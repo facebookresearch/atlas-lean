@@ -10,20 +10,25 @@ $X^n$.
 
 ## Depends on
 
+- [Set partitions of a labeled sample](../partition-valued-kingman-coalescent/sample-partition.md)
+- [Pull-back of a finite partition along a map](../../../Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/comap.md)
+- [Rate matrix of the Λ-coalescent](rate-matrix.md)
 - [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Path process of a finite continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Law of the steps driving the Λ-coalescent](input-measure.md)
+- [Transition semigroup of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
+- [The finite-dimensional distribution of the Λ-coalescent](lambda-fdd.md)
 
 ## Proof depends on
 
 - [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Finite-dimensional distributions of the path process](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
-
-## Expansion
-
-A sound expansion passes the intertwining $Q^\Lambda_{n+1} R = R\, Q^\Lambda_n$ to the matrix exponentials,
-$\exp(t Q^\Lambda_{n+1}) R = R \exp(t Q^\Lambda_n)$, and applies it factor by factor in the product formula
-for the finite-dimensional distributions (Dynkin's lumpability criterion for a deterministic
-function of a Markov chain).
+- [The finite-dimensional distributions of the Λ-coalescent path process](lambda-fdd-eq-input-measure-real.md)
+- [Restriction matrix on sample partitions](../partition-valued-kingman-coalescent/restrict-matrix.md)
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
+- [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
+- [Measurability of the chain state at a fixed time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/measurable-ctmc-path.md)
+- [Finite additivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 
 ## Sources
 

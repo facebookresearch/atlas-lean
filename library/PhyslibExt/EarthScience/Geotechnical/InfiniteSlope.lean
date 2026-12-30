@@ -319,15 +319,14 @@ lemma infiniteSlopeSafetyRatio_eqOn_porePressure_of_phi_eq_zero
 `0 ≤ phi < π / 2`, the safety ratio is antitone in the pore
 pressure on `[0, σn]`, strictly antitone there exactly when
 `0 < phi`, and constant (`c / τd`) there when `phi = 0`. The
-premise `_hc` marks the admission domain (physically
-nonnegative effective cohesion) and is not used by the
-proof. No global stability or safety certification is
+proof holds for any real effective cohesion `c`
+(no `0 ≤ c` assumption is needed). No global stability or safety certification is
 claimed. -/
 theorem infiniteSlopeSafetyRatio_porePressure_monotonicity
     {c phi gamma z beta : ℝ}
     (hgamma : 0 < gamma) (hz : 0 < z) (hbeta0 : 0 < beta)
     (hbeta : beta < Real.pi / 2)
-    (hphi0 : 0 ≤ phi) (hphi : phi < Real.pi / 2) (_hc : 0 ≤ c) :
+    (hphi0 : 0 ≤ phi) (hphi : phi < Real.pi / 2) :
     AntitoneOn
         (fun u => infiniteSlopeSafetyRatio
           (infiniteSlopeResistingStress c phi gamma z beta u)

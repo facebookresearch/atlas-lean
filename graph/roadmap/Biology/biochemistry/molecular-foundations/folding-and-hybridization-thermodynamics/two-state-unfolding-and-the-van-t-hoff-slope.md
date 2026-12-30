@@ -2,7 +2,7 @@
 
 In the constant-enthalpy two-state unfolding model $N \rightleftharpoons U$, the equilibrium constant obeys the van 't Hoff equation $d\ln K_{NU}/dT = \Delta H^\circ/(R T^2)$, a unique positive midpoint $T_m = \Delta H^\circ/\Delta S^\circ$ exists whenever $\Delta S^\circ \neq 0$ and $\Delta H^\circ/\Delta S^\circ > 0$, and the melting-curve slope at $T_m$ is $\Delta H^\circ/(4 R T_m^2)$.
 
-**Setting.** Work in the constant-enthalpy ($\Delta C_p = 0$) specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$, temperature-independent constants $\Delta H^\circ, \Delta S^\circ \in \mathbb{R}$, $\Delta G^\circ(T) = \Delta H^\circ - T\Delta S^\circ$, $K_{NU}(T) = \exp(-\Delta G^\circ(T)/(R T))$, and $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$ for $T > 0$.
+**Setting.** Work in the constant-enthalpy ($\Delta C_p = 0$) specialization of the [two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md) with gas constant $R > 0$, temperature-independent constants $\Delta H^\circ, \Delta S^\circ \in \mathbb{R}$, $\Delta G^\circ(T) = \Delta H^\circ - T\Delta S^\circ$, $K_{NU}(T) = \exp(-\Delta G^\circ(T)/(R T))$, and $\Theta_U(T) = K_{NU}(T)/(1 + K_{NU}(T))$ for $T > 0$.
 
 **Theorem.**
 
@@ -34,11 +34,16 @@ In the constant-enthalpy two-state unfolding model $N \rightleftharpoons U$, the
 
 ## Depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md)
+- [Constant heat-capacity change](../two-state-unfolding-model/has-constant-heat-capacity-change.md)
+- [Unfolding free energy](../two-state-unfolding-model/free-energy.md)
+- [Equilibrium constant](../two-state-unfolding-model/equilibrium-constant.md)
+- [Unfolded fraction](../two-state-unfolding-model/unfolded-fraction.md)
 
 ## Proof depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Positivity of the equilibrium constant](../two-state-unfolding-model/equilibrium-constant-pos.md)
+- [Constant enthalpy and entropy for zero heat-capacity change](../two-state-unfolding-model/enthalpy-entropy-constant-of-zero.md)
 
 ## Proof sketch
 

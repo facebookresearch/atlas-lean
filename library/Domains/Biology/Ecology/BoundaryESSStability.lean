@@ -31,6 +31,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Order.IntermediateValue
+import MathlibExt.Analysis.Control.Barbalat
 
 /-!
 # Asymptotic stability of boundary ESS and the four-member hypercycle
@@ -534,50 +535,6 @@ private theorem tendsto_zero_of_lyapunov_sq {W W' f f' : ℝ → ℝ} {m M : ℝ
     have hprod : W 0 < (N : ℝ) * δ := (div_lt_iff₀ hδ).mp hN
     linarith
   linarith [hWnn (t + h) (by linarith)]
-
-private theorem tendsto_deriv_zero_of_tendsto_zero {f f' f'' : ℝ → ℝ} {M : ℝ}
-    (hM : 0 < M) (hf_lim : Tendsto f atTop (𝓝 0))
-    (hfderiv : ∀ t, 0 ≤ t → HasDerivAt f (f' t) t)
-    (hf'deriv : ∀ t, 0 ≤ t → HasDerivAt f' (f'' t) t)
-    (hf''bd : ∀ t, 0 ≤ t → |f'' t| ≤ M) :
-    Tendsto f' atTop (𝓝 0) := by
-  rw [Metric.tendsto_atTop] at hf_lim ⊢
-  intro ε hε
-  set h := ε / (2 * M)
-  have hh : 0 < h := div_pos hε (by positivity)
-  obtain ⟨T₀, hT₀⟩ := hf_lim (ε * h / 4) (by positivity)
-  refine ⟨max T₀ 0, fun t ht => ?_⟩
-  have ht0 : 0 ≤ t := (le_max_right T₀ 0).trans ht
-  have htT : T₀ ≤ t := (le_max_left T₀ 0).trans ht
-  have hft : |f t| < ε * h / 4 := by
-    simpa [Real.dist_eq] using hT₀ t htT
-  have hfth : |f (t + h)| < ε * h / 4 := by
-    simpa [Real.dist_eq] using hT₀ (t + h) (by linarith)
-  obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f f' (by linarith : t < t + h)
-    (fun s hs => (hfderiv s (ht0.trans hs.1)).continuousAt.continuousWithinAt)
-    (fun s hs => hfderiv s (ht0.trans (Set.Ioo_subset_Icc_self hs).1))
-  have hc_sub : t + h - t = h := by ring
-  rw [hc_sub] at hslope
-  have hfc : |f' c| < ε / 2 := by
-    rw [hslope, abs_div, abs_of_pos hh]
-    have htri : |f (t + h) - f t| ≤ |f (t + h)| + |f t| := abs_sub _ _
-    have hsum : |f (t + h) - f t| < ε * h / 2 := by linarith
-    rw [div_lt_iff₀ hh]
-    linarith
-  have hdiff : |f' c - f' t| ≤ ε / 2 := by
-    have h1 := abs_sub_le_of_deriv_bound hc.1.le
-      (fun s hs => hf'deriv s (ht0.trans hs.1))
-      (fun s hs => hf''bd s (ht0.trans hs.1))
-    have hct : c - t ≤ h := by linarith [hc.2]
-    have h2 : M * (c - t) ≤ M * h := mul_le_mul_of_nonneg_left hct hM.le
-    have h3 : M * h = ε / 2 := by dsimp only [h]; field_simp [hM.ne']
-    linarith
-  rw [Real.dist_eq, sub_zero]
-  have htri : |f' t| ≤ |f' c - f' t| + |f' c| := by
-    have := abs_add_le (f' t - f' c) (f' c)
-    rw [sub_add_cancel, abs_sub_comm] at this
-    exact this
-  linarith
 
 /-- The payoff matrix of the **four-member hypercycle** with rates `k`:
 `a_{i, i-1} = k_i` (indices mod 4) and all other entries `0`. -/
@@ -1341,8 +1298,12 @@ private theorem hc_tendsto_d_and_ab {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [d'', M2] at hsum ⊢
     linarith
   have hd'_lim : Tendsto (hcD' k x) atTop (𝓝 0) :=
-    tendsto_deriv_zero_of_tendsto_zero hM2 hd_lim
-      (fun t ht => (hc_derivs_d_a_b hk hx hxpos ht).1) hd'_deriv hd''_bd
+    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hd_lim
+      (fun t ht => (hc_derivs_d_a_b hk hx hxpos ht).1)
+      ((convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := ⟨M2, hM2.le⟩)
+        (fun t ht => (hd'_deriv t ht).hasDerivWithinAt)
+        (fun t ht => NNReal.coe_le_coe.mp (show ‖d'' t‖ ≤ M2 by
+          simpa only [Real.norm_eq_abs] using hd''_bd t ht)))
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hd'_lim
   have heq_ev : (fun t => hcA k x t * hcB k x t) =ᶠ[atTop]
       fun t => (-(hcD' k x t / (hcC k * hcR k (x t))) - hcD k x t / 4 + hcD k x t ^ 3 / 4) / 4 := by
@@ -1526,7 +1487,11 @@ private theorem hc_tendsto_a2_sub_b2 {k : Fin 4 → ℝ} (hk : ∀ i, 0 < k i)
     dsimp only [ab'', M3] at hsum ⊢
     linarith
   have hab'_lim : Tendsto ab' atTop (𝓝 0) :=
-    tendsto_deriv_zero_of_tendsto_zero hM3 hab_lim hab_deriv hab'_deriv hab''_bd
+    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hab_lim hab_deriv
+      ((convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := ⟨M3, hM3.le⟩)
+        (fun t ht => (hab'_deriv t ht).hasDerivWithinAt)
+        (fun t ht => NNReal.coe_le_coe.mp (show ‖ab'' t‖ ≤ M3 by
+          simpa only [Real.norm_eq_abs] using hab''_bd t ht)))
   have hq_lim := hc_tendsto_div_cR hk hpmax (fun t ht => (hbd x hsimp hxpos t ht).1) hab'_lim
   have herr_lim : Tendsto (fun t => (hcA k x t ^ 2 + hcB k x t ^ 2) * hcD k x t) atTop (𝓝 0) := by
     refine squeeze_zero_norm' (a := fun t => 2 * |hcD k x t|) ?_ ?_

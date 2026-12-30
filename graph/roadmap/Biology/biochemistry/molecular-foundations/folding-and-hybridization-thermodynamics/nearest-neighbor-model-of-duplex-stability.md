@@ -24,7 +24,7 @@ Undergraduate to graduate biochemistry. NN parameters are the basis of melting-t
 
 ## Depends on
 
-None.
+- [Nearest-neighbor doublet counts](nearest-neighbor-doublet-counts.md)
 
 ## Proof depends on
 
@@ -36,7 +36,7 @@ Worked check: for the source's example $5'$-CGTTGA-$3'$ paired with its compleme
 
 A possible convention, not adopted here, would count one initiation term per duplex end; the worked example above has one end of each kind and cannot test it.
 
-Remaining decomposition before the page can be marked ready: (i) a source that states, in readable form, how initiation is applied when both ends carry the same kind of terminal pair (the 1998 paper's ref. 22 or a later unified review), before same-class duplexes can be evaluated on this page; (ii) definition pages for the doublet-count map from sequences to $\mathbb N^{10}$ and for self-complementarity; (iii) separate model pages for salt corrections and for RNA and triplex parameters. The identifiability of the ten doublet parameters from melting data is the subject of [rank deficiency of the nearest-neighbor stacking matrix](rank-deficiency-of-the-nearest-neighbor-stacking-matrix.md).
+Remaining decomposition before the page can be marked ready: (i) a source that states, in readable form, how initiation is applied when both ends carry the same kind of terminal pair (the 1998 paper's ref. 22 or a later unified review), before same-class duplexes can be evaluated on this page; (ii) a definition page for self-complementarity; (iii) separate model pages for salt corrections and for RNA and triplex parameters. See also [identifiable linear combinations of stacking parameters](identifiable-stacking-parameter-combinations.md).
 
 ## Sources
 

@@ -225,21 +225,23 @@ private theorem luckyGenPoly_eq_sum_powers (n : ℕ) :
   symm
   exact Finset.sum_subtype _ (fun f => by simp) _
 
--- The identity also holds at n = 0. The hypothesis matches the original statement.
-set_option linter.unusedVariables false in
-/-- **Factorial moments of the number of lucky cars.** Let $n \ge 1$ and $\ell \in \mathbb{N}$, let
+/-- **Factorial moments of the number of lucky cars.** Let $n, \ell \in \mathbb{N}$, let
 $X(f)$ be the number of lucky cars of a parking function $f$ of length $n$, and let
-$P_n(x) = \frac{1}{n+1} \prod_{i=0}^{n-1} \bigl((n+1-i)x + i\bigr) \in \mathbb{Q}[x]$. Then
+$P_n(x) = \frac{1}{n+1} \prod_{i=0}^{n-1} \bigl((n+1-i)x + i\bigr) \in \mathbb{Q}[x]$. Then (with
+natural subtraction $n - 1 = 0$ at $n = 0$, so $(n+1)^{n-1} = 1$ matches the single empty parking
+function with $X = 0$ and $P_0(x) = 1$)
 $$\frac{1}{(n+1)^{n-1}} \sum_f X(f)\bigl(X(f)-1\bigr)\cdots\bigl(X(f)-\ell+1\bigr) =
 \frac{P_n^{(\ell)}(1)}{(n+1)^{n-1}},$$
 where $f$ runs over the parking functions of length $n$ and $P_n^{(\ell)}$ is the $\ell$-th
-derivative of $P_n$. Since there are $(n+1)^{n-1}$ parking functions of length $n$, the left side
-is the $\ell$-th falling-factorial moment of $X$ for a uniformly random parking function.
+derivative of $P_n$. Since there are $(n+1)^{n-1}$ parking functions of length $n$ (using $0 - 1 =
+0$ at $n = 0$), the left side is the $\ell$-th falling-factorial moment of $X$ for a uniformly
+random parking function.
 
 Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
-Parking Functions", Proposition 6. -/
-theorem expected_descFactorial_luckyCount (n ℓ : ℕ)
-    (hn : 1 ≤ n) :
+Parking Functions", Proposition 6.
+The source assumes $n \ge 1$; the case $n = 0$ (with truncated exponent $0 - 1 = 0$) is derived
+here. -/
+theorem expected_descFactorial_luckyCount (n ℓ : ℕ) :
     ((∑ f ∈ Finset.univ.filter (fun f : Fin n → Fin n =>
         IsParkingFunction n f),
       ((luckyCount f).descFactorial ℓ : ℚ)) /

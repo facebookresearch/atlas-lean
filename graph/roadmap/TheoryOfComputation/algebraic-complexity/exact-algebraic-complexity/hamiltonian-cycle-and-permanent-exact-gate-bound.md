@@ -6,7 +6,7 @@ There is one real $c>0$ such that for every natural characteristic $p$ there is 
 
 ## Depends on
 
-- [Gate-list circuits](gate-lists-for-polynomial-families.md)
+- [Gate-list circuit](gate-list-circuit.md)
 
 ## Expansion
 

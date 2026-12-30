@@ -3,7 +3,7 @@
 **Theorem.** There is a fixed [HyperLTL](hyperltl.md) formula $\psi$ such that deciding, for a given Kripke structure $K$, whether $K$ satisfies $\psi$ is hard for
 [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md): model checking is PSPACE-hard in the size of the system. The formula comes from the encoding of SecLTL
 and has positive [alternation depth](hyperctl-star.md). For fixed formulas of alternation depth $0$ the problem is in [NLOGSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nl.md) in the size of the structure, by
-the complexity of HyperCTL* model checking with $k = 0$, so the hardness needs an alternation.
+the [space bounds for HyperCTL* model checking](space-bounds-for-hyperctl-star-model-checking.md) for level $1$, so the hardness needs an alternation.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ the complexity of HyperCTL* model checking with $k = 0$, so the hardness needs a
 
 ## Proof depends on
 
-- [Complexity of HyperCTL* model checking](model-checking-hyperctl-star-by-alternation-depth.md)
+- [Space bounds for HyperCTL* model checking by levels of quantifiers](space-bounds-for-hyperctl-star-model-checking.md)
 
 ## Expansion
 

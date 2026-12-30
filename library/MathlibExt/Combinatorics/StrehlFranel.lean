@@ -31,92 +31,30 @@ private theorem inner_sum (n j : ℕ) (hj : j ≤ n) :
     ∑ k ∈ Finset.range (n + 1),
         (Nat.choose n k) ^ 2 * (Nat.choose k j * Nat.choose k (n - j)) =
       (Nat.choose n j) ^ 3 := by
-  have hjm : j ≤ max j (n - j) := Nat.le_max_left _ _
-  have hnm : n - j ≤ max j (n - j) := Nat.le_max_right _ _
-  have hsub : Finset.Ico (max j (n - j)) (n + 1) ⊆ Finset.range (n + 1) := by
-    intro x hx
-    rw [Finset.mem_Ico] at hx
-    rw [Finset.mem_range]
-    exact hx.2
-  have hdrop : ∀ x ∈ Finset.range (n + 1), x ∉ Finset.Ico (max j (n - j)) (n + 1) →
-      (Nat.choose n x) ^ 2 * (Nat.choose x j * Nat.choose x (n - j)) = 0 := by
-    intro x hx hxI
-    rw [Finset.mem_range] at hx
-    rw [Finset.mem_Ico] at hxI
-    have hxm : x < max j (n - j) := lt_of_not_ge (fun hle => hxI ⟨hle, hx⟩)
-    have hdis : x < j ∨ x < n - j := by omega
-    rcases hdis with h1 | h2
-    · rw [Nat.choose_eq_zero_of_lt h1, zero_mul, mul_zero]
-    · rw [Nat.choose_eq_zero_of_lt h2, mul_zero, mul_zero]
-  have hterm : ∀ k ∈ Finset.Ico (max j (n - j)) (n + 1),
-      (Nat.choose n k) ^ 2 * (Nat.choose k j * Nat.choose k (n - j)) =
-        Nat.choose n j * Nat.choose n (n - j) *
-          (Nat.choose (n - j) (k - j) * Nat.choose j (k - (n - j))) := by
-    intro k hk
-    rw [Finset.mem_Ico] at hk
-    have h1 : j ≤ k := le_trans hjm hk.1
-    have h2 : n - j ≤ k := le_trans hnm hk.1
-    have e1 := Nat.choose_mul (n := n) (k := k) (s := j) h1
-    have e2 := Nat.choose_mul (n := n) (k := k) (s := n - j) h2
-    have hnn : n - (n - j) = j := by omega
-    rw [hnn] at e2
-    have rearr : (Nat.choose n k * Nat.choose n k) *
-          (Nat.choose k j * Nat.choose k (n - j)) =
-        (Nat.choose n k * Nat.choose k j) *
-          (Nat.choose n k * Nat.choose k (n - j)) := by ring
-    rw [pow_two, rearr, e1, e2]
+  have hmul : ∀ i ≤ n, ∀ s ≤ n, Nat.choose n (n - i) * Nat.choose (n - i) s =
+      Nat.choose n s * Nat.choose (n - s) i := by
+    intro i hi s hs
+    rcases le_or_gt s (n - i) with h | h
+    · rw [Nat.choose_mul h, Nat.choose_symm_of_eq_add (show n - s = n - i - s + i by omega)]
+    · rw [Nat.choose_eq_zero_of_lt h, Nat.choose_eq_zero_of_lt (show n - s < i by omega),
+        mul_zero, mul_zero]
+  have hterm : ∀ i ∈ Finset.range (n + 1),
+      (Nat.choose n (n + 1 - 1 - i)) ^ 2 *
+          (Nat.choose (n + 1 - 1 - i) j * Nat.choose (n + 1 - 1 - i) (n - j)) =
+        (Nat.choose n j) ^ 2 * (Nat.choose j i * Nat.choose (n - j) i) := by
+    intro i hi
+    have hin : i ≤ n := Finset.mem_range_succ_iff.mp hi
+    rw [Nat.add_sub_cancel, pow_two, mul_mul_mul_comm, hmul i hin j hj,
+      hmul i hin (n - j) (Nat.sub_le n j), Nat.sub_sub_self hj, Nat.choose_symm hj]
     ring
-  have hV : ∑ k ∈ Finset.Ico (max j (n - j)) (n + 1),
-        (Nat.choose (n - j) (k - j) * Nat.choose j (k - (n - j))) =
-      Nat.choose n (n - j) := by
-    by_cases h : j ≤ n - j
-    · have hmA : max j (n - j) = n - j := Nat.max_eq_right h
-      rw [hmA]
-      have hshape : n + 1 = (n - j) + (j + 1) := by omega
-      have hcancel : n - j + (j + 1) - (n - j) = j + 1 := by omega
-      rw [hshape, Finset.sum_Ico_eq_sum_range, hcancel]
-      have hpoint : ∀ i ∈ Finset.range (j + 1),
-          Nat.choose (n - j) ((n - j + i) - j) * Nat.choose j ((n - j + i) - (n - j)) =
-            Nat.choose j i * Nat.choose (n - j) (j - i) := by
-        intro i hi
-        rw [Finset.mem_range] at hi
-        have hsub1 : (n - j + i) - j = (n - j) - (j - i) := by omega
-        have hsub2 : (n - j + i) - (n - j) = i := by omega
-        have hle : j - i ≤ n - j := by omega
-        rw [hsub1, Nat.choose_symm hle, hsub2]
-        exact mul_comm _ _
-      rw [Finset.sum_congr rfl hpoint]
-      have hVs := vander_single j (n - j) j
-      have hjn : j + (n - j) = n := by omega
-      rw [hjn] at hVs
-      have hss : Nat.choose n (n - j) = Nat.choose n j := Nat.choose_symm hj
-      rw [hss]
-      exact hVs.symm
-    · have hlt : n - j < j := lt_of_not_ge h
-      have hle : n - j ≤ j := le_of_lt hlt
-      have hmB : max j (n - j) = j := Nat.max_eq_left hle
-      rw [hmB]
-      have hshape : n + 1 = j + ((n - j) + 1) := by omega
-      have hcancel : j + (n - j + 1) - j = (n - j) + 1 := by omega
-      rw [hshape, Finset.sum_Ico_eq_sum_range, hcancel]
-      have hpoint : ∀ i ∈ Finset.range ((n - j) + 1),
-          Nat.choose (n - j) ((j + i) - j) * Nat.choose j ((j + i) - (n - j)) =
-            Nat.choose (n - j) i * Nat.choose j ((n - j) - i) := by
-        intro i hi
-        rw [Finset.mem_range] at hi
-        have hsub1 : (j + i) - j = i := by omega
-        have hsub2 : (j + i) - (n - j) = j - ((n - j) - i) := by omega
-        have hle2 : (n - j) - i ≤ j := by omega
-        rw [hsub1, hsub2, Nat.choose_symm hle2]
-      rw [Finset.sum_congr rfl hpoint]
-      have hVs := vander_single (n - j) j (n - j)
-      have hjn : (n - j) + j = n := by omega
-      rw [hjn] at hVs
-      exact hVs.symm
-  rw [← Finset.sum_subset hsub hdrop, Finset.sum_congr rfl hterm, ← Finset.mul_sum, hV]
-  have hss : Nat.choose n (n - j) = Nat.choose n j := Nat.choose_symm hj
-  rw [hss]
-  ring
+  have hV : ∑ i ∈ Finset.range (n + 1), Nat.choose j i * Nat.choose (n - j) i =
+      Nat.choose n j := by
+    rw [← Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hj)) fun i _ hi => by
+      rw [Nat.choose_eq_zero_of_lt (by simpa using hi), zero_mul]]
+    conv_rhs => rw [← Nat.sub_add_cancel hj, vander_single (n - j) j j]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [Nat.choose_symm (Finset.mem_range_succ_iff.mp hi), mul_comm]
+  rw [← Finset.sum_range_reflect, Finset.sum_congr rfl hterm, ← Finset.mul_sum, hV, ← pow_succ]
 
 /-- **Strehl's identity for the Franel numbers.** For every natural number $n$,
 

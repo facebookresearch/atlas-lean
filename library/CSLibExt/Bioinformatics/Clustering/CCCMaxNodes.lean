@@ -741,40 +741,6 @@ theorem leaf_count [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symb
     exact Prod.ext (List.append_cancel_left (left.trans right.symm)) rfl
   rw [he, List.toFinset_card_of_nodup hd, List.length_map]
 
-private theorem site_unique {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
-    (p k : List σ) (u w : RadixTrie σ β) (hu : (k, u) ∈ RadixTrie.labeledNodes p t)
-    (hw : (k, w) ∈ RadixTrie.labeledNodes p t) :
-    u = w := by
-  induction ht generalizing p with
-  | @node v es ne hd hv hc ih =>
-    rcases (RadixTrie.mem_labeledNodes_node ..).mp hu with root | ⟨e, he, child⟩ <;>
-      rcases (RadixTrie.mem_labeledNodes_node ..).mp hw with root' | ⟨f, hf, child'⟩
-    · exact (Prod.mk.inj root).2.trans (Prod.mk.inj root').2.symm
-    · obtain ⟨q, eq, _⟩ := (hv f hf).exists_of_mem_labeledNodes _ child'
-      have hl := congrArg List.length (eq.symm.trans (Prod.mk.inj root).1)
-      have hn := List.length_pos_iff.mpr (ne _ hf)
-      simp only [List.length_append] at hl
-      omega
-    · obtain ⟨q, eq, _⟩ := (hv e he).exists_of_mem_labeledNodes _ child
-      have hl := congrArg List.length (eq.symm.trans (Prod.mk.inj root').1)
-      have hn := List.length_pos_iff.mpr (ne _ he)
-      simp only [List.length_append] at hl
-      omega
-    · obtain ⟨q, eq, _⟩ := (hv e he).exists_of_mem_labeledNodes _ child
-      obtain ⟨s, eq', _⟩ := (hv f hf).exists_of_mem_labeledNodes _ child'
-      have same := eq.symm.trans eq'
-      simp only [List.append_assoc, List.append_cancel_left_eq] at same
-      have hh := congrArg List.head? same
-      rw [List.head?_append_of_ne_nil _ (ne _ he), List.head?_append_of_ne_nil _ (ne _ hf)] at hh
-      obtain rfl := List.inj_on_of_nodup_map hd he hf hh
-      exact ih e he _ child child'
-
-/-- A single whole-edge path label cannot address two different subtrees in the compressed
-row-suffix trie built from a finite matrix. -/
-theorem nodeAt_unique [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symbol R α)} {u v}
-    (hu : NodeAt A p u) (hv : NodeAt A p v) : u = v :=
-  site_unique (RadixTrie.Valid.buildFrom (inputs A)) [] p u v hu hv
-
 private theorem shrink (A : Fin R → Fin C → α) {x y : Rectangle R} (hy : Coherent A y)
     (hc : 2 ≤ x.rowIds.card) (hs : x.rowIds ⊆ y.rowIds) (hp : x.first < x.stop)
     (hl : y.first ≤ x.first) (hr : x.stop ≤ y.stop) : Coherent A x :=

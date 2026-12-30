@@ -25,14 +25,15 @@ Hence monotonicity of $A$ is algebraically identical to firm nonexpansiveness of
 ## Depends on
 
 - [Resolvent and Cayley operator of a maximally monotone operator](resolvent-and-cayley-operator.md)
-- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
 - [Minty's surjectivity theorem](minty-surjectivity-theorem.md)
 
 ## Proof depends on
 
 - [Minty's surjectivity theorem](minty-surjectivity-theorem.md)
 - [Resolvent and Cayley operator of a maximally monotone operator](resolvent-and-cayley-operator.md)
-- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
+- [Firm nonexpansiveness through the reflected operator](firmly-nonexpansive-and-averaged-operators/firm-nonexpansiveness-through-the-reflected-operator.md)
 
 ## Sources
 

@@ -118,9 +118,9 @@ noncomputable def rootEntry (n : ℕ) : ℝ := S.largestEntry n ^ (↑(n + 1) : 
 noncomputable def growthRate : ℝ := limsup S.rootEntry atTop
 
 omit [Nonempty ι] in
-private theorem norm_eval_le {K : ℝ} (hK : 1 ≤ K) (hm : ‖S.mul‖ ≤ K) (hs : ‖S.seed‖ ≤ K)
+private theorem norm_eval_le {K : ℝ} (hm : ‖S.mul‖ ≤ K) (hs : ‖S.seed‖ ≤ K)
     (t : BinaryTree Unit) : ‖S.eval t‖ ≤ K ^ (2 * t.numNodes + 1) := by
-  have hK₀ : 0 ≤ K := zero_le_one.trans hK
+  have hK₀ : 0 ≤ K := (norm_nonneg _).trans hs
   induction t with
   | nil => simpa [eval] using hs
   | node v l r hl hr =>
@@ -139,9 +139,9 @@ private theorem norm_eval_le {K : ℝ} (hK : 1 ≤ K) (hm : ‖S.mul‖ ≤ K) (
         simp only [BinaryTree.numNodes]
         omega
 
-/-- The roots defining the growth rate are bounded above, so their limsup in the nonnegative
-setting is an ordinary real limsup. -/
-theorem exists_rootEntry_bound (hS : S.IsNonnegative) : ∃ b : ℝ, ∀ n, S.rootEntry n ≤ b := by
+/-- The roots defining the growth rate are bounded above, so their limsup is an ordinary real
+limsup. No sign condition is needed; the nonnegative setting of Bui §1 is the special case. -/
+theorem exists_rootEntry_bound : ∃ b : ℝ, ∀ n, S.rootEntry n ≤ b := by
   let K : ℝ := max 1 (max ‖S.mul‖ ‖S.seed‖)
   have hK : 1 ≤ K := le_max_left _ _
   have hm : ‖S.mul‖ ≤ K := (le_max_left _ _).trans (le_max_right _ _)
@@ -151,18 +151,19 @@ theorem exists_rootEntry_bound (hS : S.IsNonnegative) : ∃ b : ℝ, ∀ n, S.ro
     S.mem_entries_iff.mp (show S.largestEntry n ∈ S.entries n from Finset.max'_mem _ _)
   rw [BinaryTree.numLeaves_eq_numNodes_succ] at ht
   have hN : t.numNodes = n := Nat.succ.inj ht
-  have hle : S.largestEntry n ≤ (K ^ 2) ^ (n + 1) := calc
-    S.largestEntry n = S.eval t i := hi.symm
-    _ ≤ ‖S.eval t i‖ := le_abs_self _
+  have hle : |S.largestEntry n| ≤ (K ^ 2) ^ (n + 1) := calc
+    |S.largestEntry n| = ‖S.eval t i‖ := by rw [← hi, Real.norm_eq_abs]
     _ ≤ ‖S.eval t‖ := norm_le_pi_norm _ i
-    _ ≤ K ^ (2 * t.numNodes + 1) := S.norm_eval_le hK hm hs t
+    _ ≤ K ^ (2 * t.numNodes + 1) := S.norm_eval_le hm hs t
     _ ≤ (K ^ 2) ^ (n + 1) := by
       rw [hN, ← pow_mul]
       exact pow_le_pow_right₀ hK (by omega)
   unfold rootEntry
   calc
+    _ ≤ |S.largestEntry n ^ ((↑(n + 1) : ℝ)⁻¹)| := le_abs_self _
+    _ ≤ |S.largestEntry n| ^ ((↑(n + 1) : ℝ)⁻¹) := Real.abs_rpow_le_abs_rpow _ _
     _ ≤ ((K ^ 2) ^ (n + 1) : ℝ) ^ ((↑(n + 1) : ℝ)⁻¹) :=
-      Real.rpow_le_rpow (S.largestEntry_nonneg hS n) hle (by positivity)
+      Real.rpow_le_rpow (abs_nonneg _) hle (by positivity)
     _ = K ^ 2 := by
       rw [← Real.rpow_natCast_mul (sq_nonneg K),
         mul_inv_cancel₀ (by positivity : (↑(n + 1) : ℝ) ≠ 0), Real.rpow_one]

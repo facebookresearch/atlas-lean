@@ -283,6 +283,16 @@ private lemma ons_two_ne_zero {L : ℕ} [Fact (2 < L)] :
 
 /-! ## C. Edge sets of loops -/
 
+private lemma ons_portEdge_ne_seam_of_coord_eq {L : ℕ} [hL : Fact (2 < L)]
+    (coord : ZMod L × ZMod L → ZMod L) {d : ons_Dart L} {e : Sym2 (ZMod L × ZMod L)}
+    (hstep : coord d.1 = coord (ons_dirStep L d.2 d.1))
+    (hseam : e.map coord = s(0, -1)) : ons_portEdge L d ≠ e := by
+  have : Fact (1 < L) := ⟨lt_trans (by decide : 1 < 2) hL.out⟩
+  intro heq
+  have hdiag : ((ons_portEdge L d).map coord).IsDiag := hstep
+  rw [heq, hseam, Sym2.mk_isDiag_iff] at hdiag
+  exact one_ne_zero (neg_eq_zero.mp hdiag.symm)
+
 lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
     ons_xSeamEdge L (ons_portEdge L d) ↔ ons_xWrap d := by
@@ -305,18 +315,7 @@ lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 1)) from by
       rintro ⟨y, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, hm, -⟩ | ⟨hp, h0, -⟩)
-      · have h0' : p.1 = 0 := congrArg Prod.fst hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.1 = -1 := congrArg Prod.fst hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
   · exact show ons_xSeamEdge L (ons_portEdge L (p, 2)) ↔ p.1 = 0 from by
       simp only [ons_xSeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]
@@ -334,18 +333,7 @@ lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 3)) from by
       rintro ⟨y, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, hm, -⟩ | ⟨hp, h0, -⟩)
-      · have h0' : p.1 = 0 := congrArg Prod.fst hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.1 = -1 := congrArg Prod.fst hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
 
 lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
@@ -354,18 +342,7 @@ lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
   fin_cases mu <;> simp only [ons_yWrap] <;> norm_num
   · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 0)) from by
       rintro ⟨x, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, -, hm⟩ | ⟨hp, -, h0⟩)
-      · have h0' : p.2 = 0 := congrArg Prod.snd hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.2 = -1 := congrArg Prod.snd hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
   · exact show ons_ySeamEdge L (ons_portEdge L (p, 1)) ↔ p.2 = -1 from by
       simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]
@@ -383,18 +360,7 @@ lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 2)) from by
       rintro ⟨x, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, -, hm⟩ | ⟨hp, -, h0⟩)
-      · have h0' : p.2 = 0 := congrArg Prod.snd hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.2 = -1 := congrArg Prod.snd hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
   · exact show ons_ySeamEdge L (ons_portEdge L (p, 3)) ↔ p.2 = 0 from by
       simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]

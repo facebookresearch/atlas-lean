@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/coalescent-based-summary-methods/quartet-probability.md"}], "id": "af_8f95cedefa2a505a2cbdd67e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.AnchoredQuartet.quartetProbability"}}]}

@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/degree-of-a-finite-morphism-of-curves.md)
+- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/finite-morphism-of-curves-constant-degree.md)
 - [Curve function fields over a perfect field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/curve-function-fields-from-a-transcendental-elem/is-curve-over-of-transcendental-of-perfe.md)
 - [Points and places over an algebraically closed field](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/curve-models-of-a-function-field/point-equiv-place.md)
 - [Places with the same valuation ring are equal](../../divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/place/ext.md)

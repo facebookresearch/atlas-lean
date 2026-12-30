@@ -12,3 +12,5 @@ This folder covers the density of polynomial multiples of a Gaussian, the oscill
 - [The complete Cartesian oscillator eigenbasis](complete-cartesian-oscillator-eigenbasis.md)
 - [Orthonormal basis of a completed Hilbert tensor product](orthonormal-basis-of-tensor-product.md)
 - [Identifying the tensor product of two L² spaces with product-measure L²](tensor-product-of-l2-spaces.md)
+- [Degree of the oscillator Hermite polynomials](degree-of-physicists-hermite-polynomials.md)
+- [Triangular change of basis for Hermite polynomials](triangular-hermite-polynomial-basis.md)

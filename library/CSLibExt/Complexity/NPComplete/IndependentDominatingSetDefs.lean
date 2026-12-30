@@ -16,9 +16,10 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 /-!
 # INDEPENDENT DOMINATING SET: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.IndependentDominatingSetWanted` use, moved here unchanged so that
-their proofs can import them.
+The definitions that two statements use: `independentDominatingSet_mem_NP`, proved in
+`CSLibExt.Complexity.NPComplete.IndependentDominatingSetMemNP`, and
+`satDec_polyManyOneRed_independentDominatingSet`, proved in the module
+`IndependentDominatingSetSatDecPolyManyOneRedIndependentDominatingSet` of the same directory.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), INDEPENDENT DOMINATING

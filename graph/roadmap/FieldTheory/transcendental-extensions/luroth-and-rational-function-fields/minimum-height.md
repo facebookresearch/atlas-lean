@@ -23,6 +23,7 @@ generator.
 - [A polynomial relation for the indeterminate over a rational subfield](polynomial-relation.md)
 - [The indeterminate is algebraic over a nonconstant intermediate field](algebraic-indeterminate.md)
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
+- [Monic irreducible annihilators are minimal polynomials](../../extensions-and-closure/minimal-polynomials-and-integrality/monic-irreducible-annihilators.md), for the normalized relation over $K(u)$ and $E$.
 
 ## Expansion
 

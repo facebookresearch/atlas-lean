@@ -20,61 +20,31 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UndirectedPathGraphDefs
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphs
 
 /-!
-# DOMINATING SET for undirected path graphs is NP-complete
+# SAT reduces to DOMINATING SET for undirected path graphs
 
 INSTANCE: an undirected path graph `G = (V, E)`, that is, the vertex intersection graph of a
 family of paths in an undirected tree, and a positive integer `K ≤ |V|`.
 QUESTION: is there a dominating set of size `K` or less for `G`, i.e. a subset `V' ⊆ V` with
 `|V'| ≤ K` such that every vertex not in `V'` is joined to at least one member of `V'`?
 
-This is the restriction of DOMINATING SET ([GT2], `DominatingSetDefs`) to undirected path
-graphs. The instance type, the graph and the question are the parent's
-(`DominatingSet.DominatingSetInstance`, `DominatingSet.Graph`,
-`DominatingSet.DominatingSetFeasible`); `WellFormed` is the parent's plus the restriction and
-Garey and Johnson's bounds `0 < K ≤ |V|`. A graph on `Fin n` is an undirected path graph when
-there are a finite tree `T` (Mathlib's `SimpleGraph.IsTree`) and, for each vertex `v`, the vertex
-set `P v` of a path in `T` (a `SimpleGraph.Walk` with `IsPath`), such that two distinct vertices
-are adjacent exactly when their paths share a vertex of `T`.
+`UndirectedPathGraphDefs` defines the graph class, and `DominatingSetUndirectedPathGraphsDefs`
+defines `WellFormed` and the decision problem. It uses the instance type, graph and feasibility
+predicate from `DominatingSetDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in `DominatingSetUndirectedPathGraphsMemNP`.
 -/
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `Fin n`), the graph is
-an undirected path graph, and `0 < K ≤ n`. -/
-def WellFormed (i : DominatingSet.DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ IsUndirectedPathGraph (DominatingSet.Graph i) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- DOMINATING SET for undirected path graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetUndirectedPathGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSet.DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible i)
-  | none => false
-
-/-- **DOMINATING SET for undirected path graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted dominatingSetUndirectedPathGraphs_mem_NP :
-    dominatingSetUndirectedPathGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to DOMINATING SET for undirected path graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

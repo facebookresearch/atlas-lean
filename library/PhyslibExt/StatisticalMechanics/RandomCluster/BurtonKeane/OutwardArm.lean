@@ -178,7 +178,6 @@ lemma fld_outwardArm_of_distinctClusters (ω : ConfigSpace (Sym2 (Site d))) (n :
 
 lemma fld_outwardArm_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (arm : Site d → Site d)
-    (hx0y0 : x₀ ≠ y₀)
     (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
     (hdata_x : arm x₀ ∈ box d n ∧ Connected d ω x₀ (arm x₀) ∧
       (cluster d (removeSites (tfc_trifFinset ω n) ω) (arm x₀)).Infinite)
@@ -190,7 +189,7 @@ lemma fld_outwardArm_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hfar_y : Connected d (removeSite x₀ ω) (arm y₀) y₀) :
     fld_OutwardArm ω n :=
   fld_outwardArm_of_forestPeel ω n
-    (bkfl_forestPeel_of_twoTrif ω n arm hx0y0 htwo hdata_x hdata_y hocc_x hocc_y hfar_x hfar_y)
+    (bkfl_forestPeel_of_twoTrif ω n arm htwo hdata_x hdata_y hocc_x hocc_y hfar_x hfar_y)
 
 end Percolation
 

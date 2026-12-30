@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/circular-split-networks/design.md"}], "id": "af_d9415415f33f5c1e25fc0d75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.CircularSplits.design"}}]}

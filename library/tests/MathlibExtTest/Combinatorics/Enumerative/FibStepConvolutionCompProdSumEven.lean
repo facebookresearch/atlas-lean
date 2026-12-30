@@ -105,7 +105,7 @@ private lemma odd_rhs_at_seven_or_nine (n : ℕ) (hn : n = 7 ∨ n = 9) :
 
 -- Client: the odd convolution identity computes the degree-5 sum from three sequences.
 example : compProdSum (fun (i : Fin 5) k => fibStep (1 + i.val) k) 5 = 1 :=
-  (compProdSum_odd 2 1 9 (by decide) (by decide) (by decide)).trans
+  (compProdSum_odd 2 1 9 (by decide)).trans
     (odd_rhs_at_seven_or_nine 9 (Or.inr rfl))
 
 end MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven

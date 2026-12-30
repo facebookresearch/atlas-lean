@@ -27,20 +27,10 @@ example (θ x₀ m₀ k₀ : ℝ) :
       IsScalarMRACSolution θ 1 1 (fun t => if t = 0 then 1 else 0) x₀ m₀ k₀ x m k ∧
       Tendsto (fun t => x t - m t) atTop (𝓝 0) := by
   let r (t : ℝ) : ℝ := if t = 0 then 1 else 0
-  have hr : PiecewiseContinuousOnNonneg r := by
-    refine ⟨fun T _ => ⟨{0}, finite_singleton _, (continuousOn_const (c := (0 : ℝ))).congr ?_⟩,
-      ?_, ?_⟩
-    · intro t ht
-      simp [r, show t ≠ 0 from ht.2]
-    · intro t ht
-      refine ⟨0, tendsto_const_nhds.congr' ?_⟩
-      have hpos : Ioi (0 : ℝ) ∈ 𝓝[<] t := mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht)
-      filter_upwards [hpos] with s hs
-      simp [r, ne_of_gt hs]
-    · intro t ht
-      refine ⟨0, tendsto_const_nhds.congr' ?_⟩
-      filter_upwards [self_mem_nhdsWithin (s := Ioi t) (a := t)] with s hs
-      simp [r, ne_of_gt (ht.trans_lt hs)]
+  have hr (T : ℝ) (hT : 0 ≤ T) : IntervalIntegrable r volume 0 T :=
+    (intervalIntegrable_const (c := (0 : ℝ))).congr_uIoo fun t ht => by
+      rw [uIoo_of_le hT] at ht
+      simp [r, ht.1.ne']
   obtain ⟨x, m, k, hsol, -, -, hlim⟩ := scalar_model_reference_adaptive_tracking θ 1 1
     one_pos one_pos r hr ⟨1, fun t _ => by by_cases h : t = 0 <;> simp [r, h]⟩ x₀ m₀ k₀
   exact ⟨x, m, k, hsol, hlim⟩

@@ -138,11 +138,11 @@ lemma connectedContourCount_of_walkEncoding {n : ℕ}
       ≤ ((ℓ * (2 * d) ^ ℓ : ℕ) : ℝ) := by exact_mod_cast hnat
     _ = (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ := by push_cast; ring
 
-lemma peierls_long_range_order_of_walkEncoding (hd : 2 ≤ d)
+lemma peierls_long_range_order_of_walkEncoding
     (h : ∀ (n ℓ : ℕ), RealisedContourWalkEncoding d n ℓ) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       StatMech.Ising.plusMeasure d n β 0 ≠ StatMech.Ising.minusMeasure d n β 0 :=
-  StatMech.Ising.pcl_peierls_long_range_order_of_count hd
+  StatMech.Ising.pcl_peierls_long_range_order_of_count
     (fun n => connectedContourCount_of_walkEncoding (fun ℓ => h n ℓ))
 
 end Lattice

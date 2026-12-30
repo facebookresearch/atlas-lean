@@ -10,7 +10,7 @@ By Taylor's theorem, an idempotent locally finite variety without a Taylor term 
 
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](wnu-taylor-siggers-cyclic-operations.md)
 - [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Cores of finite relational structures](cores-of-finite-relational-structures.md)
+- [Is Core](is-core.md)
 - [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
 - [Minions, minion homomorphisms and pp-constructions](minions-minion-homomorphisms-pp-constructions.md)
 

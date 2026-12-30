@@ -173,36 +173,8 @@ public theorem sum_avoids213And231_eq_sum_add {M : Type*} [AddCommMonoid M] {n :
       _ = _ := by simp [Finset.sum_add_distrib]
   · simp [h]
 
-namespace ascDesGF_213_231
+open ascDesGF
 
-open Equiv.Perm
-
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
-
--- The inverse of `decomposeFin'` prepends a value and standardizes the other values.
-private noncomputable abbrev prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) : Perm (n + 2) :=
-  decomposeFin'Symm p σ
-
-private theorem card_adjacent {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop)
-    [DecidableRel r] :
-    (Finset.univ.filter fun i : Fin (n + 1) =>
-      ∃ h : i.val + 1 < n + 1, r i ⟨i.val + 1, h⟩).card =
-      ∑ i : Fin n, if r i.castSucc i.succ then 1 else 0 := by
-  rw [Finset.card_filter, Fin.sum_univ_castSucc]
-  simp
-  rfl
-
-private theorem ascents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
-    permAscents σ = ∑ i : Fin n, if σ i.castSucc < σ i.succ then 1 else 0 :=
-  card_adjacent (fun i j => σ i < σ j)
-
-private theorem descents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
-    permDescents σ = ∑ i : Fin n, if σ i.succ < σ i.castSucc then 1 else 0 :=
-  card_adjacent (fun i j => σ j < σ i)
-
-end ascDesGF_213_231
-
-open ascDesGF_213_231 in
 /-- **Ascents after prepending a value.** Let $\sigma$ be a permutation of $\{0, \dots, n\}$, let
 $p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ` be the permutation of
 $\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of $\sigma$ shifted up by
@@ -216,7 +188,6 @@ public theorem permAscents_decomposeFin'Symm {n : ℕ} (p : Fin (n + 2))
   simp [show Equiv.Perm.decomposeFin'Symm p σ 1 = p.succAbove (σ 0) from
     Equiv.Perm.decomposeFin'Symm_succ p σ 0]
 
-open ascDesGF_213_231 in
 /-- **Descents after prepending a value.** Let $\sigma$ be a permutation of $\{0, \dots, n\}$, let
 $p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ` be the permutation of
 $\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of $\sigma$ shifted up by
@@ -234,12 +205,9 @@ namespace ascDesGF_213_231
 
 open Equiv.Perm
 
-private abbrev R := MvPolynomial (Fin 2) ℚ
-private noncomputable abbrev P : R := MvPolynomial.X 0
-private noncomputable abbrev Q : R := MvPolynomial.X 1
-
-private noncomputable def weight {n : ℕ} (σ : Perm n) : R :=
-  P ^ permAscents σ * Q ^ permDescents σ
+-- The inverse of `decomposeFin'` prepends a value and standardizes the other values.
+private noncomputable abbrev prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) : Perm (n + 2) :=
+  decomposeFin'Symm p σ
 
 private noncomputable abbrev total {n : ℕ} (f : Perm n → R) : R :=
   ∑ σ ∈ Finset.univ.filter Avoids213And231, f σ

@@ -26,6 +26,8 @@ monotonicity the source uses when it raises a buyer's curve and concludes that t
 does not decrease (first-order stochastic dominance); here it is proved for the virtual objective
 directly, without Fact 1.
 
+* `rightSlope_sub_linear`, `concaveOn_sub_linear`, and `exists_maximizer_sub_linear`: elementary
+  helpers for subtracting a linear function `y * q` from a revenue curve on `[0, 1]`.
 * `add_setIntegral_virtualLaw_real_Ici_eq_sub` (threshold identity): for `y ∈ ℝ` and a maximizer
   `q` of `r(x) - y x` on `[0, 1]`, `r(0) + ∫_{(y,∞)} Pr[Φ ≥ x] dx = r(q) - y q`. It is proved by
   applying the virtual-tail integral identity to `r - y·id`. Main Lemma 4 gives an identity for a
@@ -48,18 +50,15 @@ pricing", STOC 2019, arXiv:1811.00763v1, Main Lemma 4 and the Case I.1 reduction
 
 open MeasureTheory Set Filter Topology
 
-namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
-/-- The virtual objective with a special mass `r₀`. -/
-private noncomputable def vObj {n : ℕ} (r₀ : ℝ) (r : Fin n → ℝ → ℝ) : ℝ :=
-  r₀ + ∑ i, r i 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - vTail (r i) x))
+open RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-! ## The threshold identity -/
-
-/-- Subtracting the line `y q` lowers the right slope by `y` at interior quantiles. -/
-private theorem rightSlope_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ) {u : ℝ}
+/-- For `r` concave on `[0, 1]`, real `y`, and `u ∈ (0, 1)`, `rightSlope (fun q => r q - y * q)
+u = rightSlope r u - y`. -/
+theorem rightSlope_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) :
     rightSlope (fun q => r q - y * q) u = rightSlope r u - y := by
   have h := SingleItemPricing.hasDerivWithinAt_rightSlope
@@ -69,14 +68,36 @@ private theorem rightSlope_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ)
   rw [mul_one] at h2
   exact h2.derivWithin (uniqueDiffWithinAt_Ioi u)
 
-/-- Subtracting a line keeps a curve concave on `[0, 1]`. -/
-private theorem concaveOn_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ) :
+/-- For `r` concave on `[0, 1]` and any real `y`, `q ↦ r q - y * q` is concave on `[0, 1]`. -/
+theorem concaveOn_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y : ℝ) :
     ConcaveOn ℝ (Icc 0 1) (fun q => r q - y * q) :=
   ⟨convex_Icc 0 1, fun a ha b hb s t hs ht hst => by
     have h := hr.2 ha hb hs ht hst
     simp only [smul_eq_mul] at h ⊢
     have e : s * (y * a) + t * (y * b) = y * (s * a + t * b) := by ring
     nlinarith⟩
+
+/-- For `r` continuous on `[0, 1]` and any real `y`, there exists `q ∈ [0, 1]` maximizing `x ↦ r
+x - y * x` over `[0, 1]`. -/
+theorem exists_maximizer_sub_linear (hc : ContinuousOn r (Icc 0 1)) (y : ℝ) :
+    ∃ q ∈ Icc (0 : ℝ) 1, ∀ x ∈ Icc (0 : ℝ) 1, r x - y * x ≤ r q - y * q := by
+  obtain ⟨q, hq, hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr zero_le_one)
+    (hc.sub (continuousOn_const.mul continuousOn_id) : ContinuousOn (fun x => r x - y * x) _)
+  exact ⟨q, hq, fun x hx => hm hx⟩
+
+end MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
+
+namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+
+open SharpAnonymousPricing (rightSlope_sub_linear concaveOn_sub_linear exists_maximizer_sub_linear)
+
+/-- The virtual objective with a special mass `r₀`. -/
+private noncomputable def vObj {n : ℕ} (r₀ : ℝ) (r : Fin n → ℝ → ℝ) : ℝ :=
+  r₀ + ∑ i, r i 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - vTail (r i) x))
+
+variable {r : ℝ → ℝ}
+
+/-! ## The threshold identity -/
 
 private lemma virtualQuantile_sub_linear (hr : ConcaveOn ℝ (Icc 0 1) r) (y x : ℝ) :
     virtualQuantile (fun q => r q - y * q) x = virtualQuantile r (x + y) := by
@@ -112,13 +133,6 @@ private theorem threshold_identity (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : Contin
   refine setIntegral_congr_fun measurableSet_Ioi fun x _ => ?_
   simp only [vTail]
   rw [virtualLaw_real_Ici hr, virtualLaw_real_Ici hs, virtualQuantile_sub_linear hr]
-
-/-- A continuous curve minus a line attains its maximum on `[0, 1]`. -/
-private theorem exists_maximizer_sub_linear (hc : ContinuousOn r (Icc 0 1)) (y : ℝ) :
-    ∃ q ∈ Icc (0 : ℝ) 1, ∀ x ∈ Icc (0 : ℝ) 1, r x - y * x ≤ r q - y * q := by
-  obtain ⟨q, hq, hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr zero_le_one)
-    (hc.sub (continuousOn_const.mul continuousOn_id) : ContinuousOn (fun x => r x - y * x) _)
-  exact ⟨q, hq, fun x hx => hm hx⟩
 
 /-- The threshold quantity is monotone under pointwise domination. -/
 private theorem threshold_mono {s : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r)

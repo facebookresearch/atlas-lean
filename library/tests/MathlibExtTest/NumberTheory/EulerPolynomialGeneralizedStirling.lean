@@ -19,12 +19,12 @@ open Polynomial MathlibExt.NumberTheory.EulerPolynomialFormulasWanted
 
 -- Degree one is the first degree covered by the theorem.
 example : (2 : ℚ) • eulerPoly 1 = C 2 * X - 1 := by
-  rw [← pow_one (2 : ℚ), eulerPoly_eq_sum_genStirling 1 (by decide)]
+  rw [← pow_one (2 : ℚ), eulerPoly_eq_sum_genStirling 1]
   norm_num [Finset.sum_range_succ, genStirlingPoly, eulerAlpha]
 
 -- Degree two includes the nonzero coefficient `eulerAlpha 2`.
 example : (2 : ℚ) ^ 2 • eulerPoly 2 = (C 2 * X - 1) ^ 2 - 1 := by
-  rw [eulerPoly_eq_sum_genStirling 2 (by decide)]
+  rw [eulerPoly_eq_sum_genStirling 2]
   apply Polynomial.funext
   intro x
   norm_num [Finset.sum_range_succ, genStirlingPoly, eulerAlpha, eval_smul, smul_eq_mul]

@@ -4,18 +4,11 @@ The finite-sample comparison for a reproducing kernel keeps the diagonal. The as
 
 ## Expansion
 
-- In the setting of [Integral operator and sampled matrix of a reproducing kernel](integral-operator-and-sampled-kernel-matrix.md), check the precise confidence in Proposition 10 of Rosasco, Belkin and De Vito: for $\tau>0$ the target is probability strictly greater than $1-2e^{-\tau}$ of extended enumerations $(\sigma_j)$ of $L_K$ and $(\widehat\sigma_j)$ of $G_n$ satisfying both bounds below. Account for strictness when passing from the non-strict confidence in Theorem 7.
+For a probability space $(S,\mathcal S,P)$, take a symmetric measurable $h:S\times S\to\mathbb R$ defining a compact integral operator $Hf(x)=\int_S h(x,y)f(y)\,dP(y)$ on $L^2(P)$, and independent $X_i$ of law $P$. For $n\ge1$ let $\widetilde H_n=(h(X_i,X_j)/n)_{1\le i,j\le n}$ and let $H_n$ have the same entries except for a zero diagonal.
 
-    $$
-    \sum_j(\sigma_j-\widehat\sigma_j)^2\le\frac{8\kappa^2\tau}{n},\qquad
-    \sup_j|\sigma_j-\widehat\sigma_j|\le 2\kappa\sqrt{\frac{2\tau}{n}}.
-    $$
-
-- For a probability space $(S,\mathcal S,P)$, take a symmetric measurable $h:S\times S\to\mathbb R$ defining a compact integral operator $Hf(x)=\int_S h(x,y)f(y)\,dP(y)$ on $L^2(P)$, and independent $X_i$ of law $P$. For $n\ge1$ let $\widetilde H_n=(h(X_i,X_j)/n)_{1\le i,j\le n}$ and let $H_n$ have the same entries except for a zero diagonal. Check the exact conventions for matching the positive eigenvalues in decreasing order and the negative ones in increasing order, counting multiplicities and padding with zeros.
 - Verify the strong-law criterion: does the $\ell^2$ rearrangement distance between the eigenvalue lists of $H_n$ and $H$ tend to zero almost surely exactly when $\int_{S\times S} h^2\,d(P\otimes P)<\infty$ (the Hilbert–Schmidt condition)? Separate approximation in $L^2(P\otimes P)$ by finite spectral sums and the strong law for the sample Gram matrix of the eigenfunctions from the remainder estimate by spectral comparison and a strong law for U-statistics. Check necessity via divergence of the sum of squared eigenvalues of $H_n$ when the integral is infinite.
 - Recover the summability conditions, eigenfunction normalization and eigenvalue matching for the joint central limit theorem at finitely many simple nonzero eigenvalues. For such an eigenvalue $\mu$ with eigenfunction $\phi$ and matching sample eigenvalue $\lambda_n$, check the proposed centred Gaussian limit of $\sqrt n(\lambda_n-\mu)$ with variance $\operatorname{Var}(\mu\phi(X_1)^2)$, including the joint covariances.
 - For a nonzero eigenvalue $\mu$ of multiplicity $m>1$, specify the Gaussian matrix on the eigenspace and verify the limit in distribution of the ordered $m$ eigenvalues near $\mu$, each centred at $\mu$ and scaled by $\sqrt n$, to the ordered eigenvalues of that matrix. Check when this limit is not Gaussian.
-- Check transfer of the fluctuation limits to $\widetilde H_n$ under $\int_S h(x,x)^2\,dP(x)<\infty$: verify the almost sure estimate $\|\widetilde H_n-H_n\|=\max_{i\le n}|h(X_i,X_i)|/n=o(n^{-1/2})$ in operator norm. Check what can fail without diagonal control.
 
 ## Depends on
 
@@ -40,6 +33,9 @@ The finite-sample comparison for a reproducing kernel keeps the diagonal. The as
 
 ## Proof depends on
 
+- [Confidence bound for the spectrum of a sampled reproducing kernel](kernel-spectrum-confidence.md)
+- [Matching compact spectra by sign and rank](signed-spectral-matching.md)
+- [The diagonal of a sampled kernel matrix at the fluctuation scale](kernel-diagonal-at-the-fluctuation-scale.md)
 - [Population and sample operators on the reproducing kernel space](population-and-sample-operators-in-kernel-space.md)
 - [Hilbert–Schmidt concentration of the sample kernel operator](concentration-in-reproducing-kernel-space.md)
 - [Hilbert–Schmidt bound for matching compact operator spectra](hilbert-schmidt-spectral-matching.md)
@@ -53,5 +49,7 @@ The finite-sample comparison for a reproducing kernel keeps the diagonal. The as
 
 ## Sources
 
+- L. Rosasco, M. Belkin and E. De Vito, [*On Learning with Integral Operators*](https://jmlr.org/papers/volume11/rosasco10a/rosasco10a.pdf), Journal of Machine Learning Research 11 (2010), §2.4, p. 910, equation (3), §3, p. 913, Theorem 7 and §3.2, p. 916, Proposition 10, for the distinction between non-strict confidence in the concentration estimate and strict confidence in the spectral statement.
+- A. Chatterjee and J. Huang, [*Fluctuation of the Largest Eigenvalue of a Kernel Matrix with application in Graphon-based Random Graphs*](https://arxiv.org/abs/2401.01866v3), arXiv:2401.01866v3 (2025), Appendix E, Lemma E.1, p. 48, (E.5)–(E.6), for the convention of matching by sign and rank with zero padding, not for the limit laws.
 - L. Rosasco, M. Belkin and E. De Vito, [*On Learning with Integral Operators*](https://www.jmlr.org/papers/volume11/rosasco10a/rosasco10a.pdf), Journal of Machine Learning Research 11 (2010), §3.2, p. 916, Proposition 10 and its proof (the confidence target), with §2.4, p. 910, equation (3), and §3, p. 913, Theorem 7. The discussion in §1, p. 906, gives background on the general symmetric case, not the detailed limit laws.
 - V. Koltchinskii and E. Giné, [*Random matrix approximation of spectra of integral operators*](https://doi.org/10.2307/3318636), Bernoulli 6(1) (2000), main theorems on almost sure convergence and asymptotic normality (not read; unverified).

@@ -1,13 +1,17 @@
 # Perron method and harmonic measure
 
+- [Blind calibration of disk Poisson profiles](blind-calibration-of-disk-poisson-profiles.md)
+- [Sharp radial bounds for disc temperatures](sharp-radial-bounds-for-disc-temperatures.md)
 - [Superharmonic functions](is-superharmonic-on.md)
 - [Boundary histograms from extremal disc temperatures](boundary-histograms-from-extremal-disc-temperatures.md)
 - [Upper Perron solution](upper-perron-solution.md)
+- [Annular condensers from two arclength flux profiles](annular-condensers-from-two-arclength-flux-profiles.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 - [Boundary arcs from two radial harmonic measure traces](boundary-arcs-from-two-radial-harmonic-measure-traces.md)
 - [Comparison of subharmonic and harmonic functions](subharmonic-comparison-with-harmonic-functions.md)
 - [A planar subharmonic function equals its punctured upper limit](a-planar-subharmonic-function-equals-its-punctured-upper-limit.md)
 - [Harmonic lifting on a ball](harmonic-lifting-on-a-ball.md)
+- [Sharp Green-function bounds for the harmonic measure of an off-center circular hole](harmonic-measure-of-an-off-center-small-hole.md)
 - [Harmonicity of the lower Perron envelope](harmonicity-of-the-lower-perron-envelope.md)
 - [Upper semicontinuous suprema of planar subharmonic functions](upper-semicontinuous-suprema-of-planar-subharmonic-functions.md)
 - [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
@@ -15,3 +19,4 @@
 - [Inverse capacitance of two shrinking holes in a grounded disk](capacitance-of-two-shrinking-holes-in-a-disk.md)
 - [Harmonic measure](is-harmonic-measure.md)
 - [Sharp deviation of exterior-disk harmonic measure from uniform measure](sharp-deviation-of-exterior-disk-harmonic-measure.md)
+- [Marked domains from arclength harmonic measure](marked-domains-from-arclength-harmonic-measure.md)

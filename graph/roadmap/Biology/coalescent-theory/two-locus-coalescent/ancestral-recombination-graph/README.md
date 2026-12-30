@@ -1,10 +1,18 @@
 # Ancestral recombination graph
 
+- [First jump of the two-locus ancestral counts](two-locus-first-jump.md)
+- [First-step equations for the two-locus product moment of a pair](pairwise-two-locus-product-equations.md)
 - [Tree-sequence simplification](simplification-correctness.md)
 - [msprime's segment representation of Hudson's algorithm](msprime-algorithm-refinement.md)
 - [Genealogy estimation by Relate](relate.md)
 - [Tree-sequence dating (tsdate)](tsinfer-and-tsdate.md)
 - [ARG-Needle](arg-needle.md)
+- [ARG-Needle threading instruction](arg-needle-threading-instruction.md)
+- [ARG-Needle insertion in a marginal tree](arg-needle-marginal-tree-insertion.md)
+- [ARG-Needle normalization of node times](arg-needle-normalization.md)
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Gene conversion on ancestral material](gene-conversion-tract.md)
+- [Start and length of an informative gene conversion](informative-gene-conversion.md)
+- [Time and type of the next ancestral event with conversion and crossover](conversion-and-crossover-event-law.md)

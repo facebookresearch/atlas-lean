@@ -42,7 +42,7 @@ open MetaMathlibExt.QPochhammer
 
 local notation "𝔣" => qEulerProduct
 
-section Helpers
+namespace pedNineNine_more_congruences_mod_sixteen
 
 open one_div_f1_pow_four_eight_twelve_two_dissection
 
@@ -64,7 +64,7 @@ private lemma power_lt {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0) : �
 
 set_option maxHeartbeats 1200000 in
 -- Clearing the analytic denominators produces high powers in several variables.
-private lemma ratio :
+lemma ratio :
     𝔣 4 * 𝔣 3 ^ 4 * 𝔣 36 ^ 2 * 𝔣 18 ^ 2 =
       𝔣 1 * 𝔣 12 * 𝔣 18 ^ 6 * 𝔣 3 +
       X * 𝔣 1 * 𝔣 6 ^ 2 * 𝔣 9 ^ 3 * 𝔣 36 ^ 3 +
@@ -104,7 +104,7 @@ private lemma ratio :
 
 set_option maxHeartbeats 1200000 in
 -- Clearing the analytic denominators produces high powers in several variables.
-private lemma pair :
+lemma pair :
     𝔣 1 * 𝔣 2 * 𝔣 3 * 𝔣 18 ^ 2 * 𝔣 6 * 𝔣 9 ^ 2 +
       X * 𝔣 9 ^ 3 * 𝔣 18 ^ 3 * 𝔣 3 * 𝔣 6 +
       2 * X ^ 2 * 𝔣 3 ^ 2 * 𝔣 18 ^ 6 =
@@ -140,18 +140,19 @@ private lemma pair :
 local notation "S" => (ZMod 16)⟦X⟧
 local notation "π₀" => PowerSeries.map (Int.castRingHom (ZMod 16))
 
-private noncomputable def F (k : ℕ) : S := π₀ (𝔣 k)
+-- The reductions modulo 16 of `f_k` and of the generating series of `ped_{9,9}`.
+noncomputable def F (k : ℕ) : S := π₀ (𝔣 k)
 
-private lemma red (k : ℕ) : π₀ (𝔣 k) = F k := rfl
+lemma red (k : ℕ) : π₀ (𝔣 k) = F k := rfl
 
-private noncomputable def P : S := π₀ (PowerSeries.mk pedNineNine)
+noncomputable def P : S := π₀ (PowerSeries.mk pedNineNine)
 
-private lemma unitF (k : ℕ) (hk : 1 ≤ k) : IsUnit (F k) := by
+lemma unitF (k : ℕ) (hk : 1 ≤ k) : IsUnit (F k) := by
   apply IsUnit.map
   rw [isUnit_iff_constantCoeff, constantCoeff_qEulerProduct hk]
   exact isUnit_one
 
-private lemma expF (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+lemma expF (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
     expand a ha (F b) = F (a * b) := by
   unfold F
   rw [← map_expand, expand_qEulerProduct a b ha hb]
@@ -175,15 +176,16 @@ private lemma sq (k : ℕ) (hk : k ≠ 0) : 8 * F k ^ 2 = 8 * F (2 * k) := by
   rw [h]
   linear_combination t * zero16
 
-private lemma fourth (k : ℕ) (hk : k ≠ 0) : 4 * F k ^ 4 = 4 * F (2 * k) ^ 2 := by
+lemma fourth (k : ℕ) (hk : k ≠ 0) : 4 * F k ^ 4 = 4 * F (2 * k) ^ 2 := by
   obtain ⟨t, h⟩ := square k hk
   rw [show 4 = 2 * 2 from rfl, pow_mul, h]
   linear_combination (F (2 * k) * t + t ^ 2) * zero16
 
-private noncomputable def part (d r : ℕ) (A : S) : S :=
+-- The series of the coefficients of `A` at the indices `d * n + r`.
+noncomputable def part (d r : ℕ) (A : S) : S :=
   PowerSeries.mk fun n => coeff (d * n + r) A
 
-private lemma cp (d r n : ℕ) (A : S) : coeff n (part d r A) = coeff (d * n + r) A :=
+lemma cp (d r n : ℕ) (A : S) : coeff n (part d r A) = coeff (d * n + r) A :=
   coeff_mk _ _
 
 private lemma part_mul (d r : ℕ) (hd : d ≠ 0) (hr : r < d) (A B : S) :
@@ -248,7 +250,7 @@ private lemma addPart (d r : ℕ) (A B : S) :
 
 local notation "E" => expand 3 (by decide : 3 ≠ 0)
 
-private lemma triple {A D U V W : S}
+lemma triple {A D U V W : S}
     (h : E D * A = E U + X * E V + X ^ 2 * E W) :
     D * part 3 0 A = U ∧ D * part 3 1 A = V ∧ D * part 3 2 A = W := by
   have g (r : ℕ) := congrArg (part 3 r) h
@@ -295,10 +297,11 @@ private lemma ratioPart {A B D : S} (h : F 1 * E D * A = F 4 * E B) :
   · apply ((unitF 12 (by decide)).pow 2).mul_left_cancel
     linear_combination v
 
-private noncomputable def R := part 3 1 P
-private noncomputable def T := part 3 1 R
-private noncomputable def U := part 3 0 T
-private noncomputable def V := part 3 1 T
+-- The generating series modulo 16 of `ped_{9,9}` at `3n + 1`, `9n + 4`, `27n + 4` and `27n + 13`.
+noncomputable def R := part 3 1 P
+noncomputable def T := part 3 1 R
+noncomputable def U := part 3 0 T
+noncomputable def V := part 3 1 T
 
 private lemma first : F 1 ^ 4 * F 6 * R = F 2 ^ 2 * F 3 ^ 2 * F 12 := by
   have h := congrArg π₀ pedNineNine_generatingFunction
@@ -323,7 +326,7 @@ private lemma squarePart {A B C D H Y : S}
 
 set_option maxHeartbeats 1600000 in
 -- The squared dissection requires polynomial normalization through degree sixteen.
-private lemma second : F 1 * T = 4 * F 4 * F 3 * F 6 := by
+lemma second : F 1 * T = 4 * F 4 * F 3 * F 6 := by
   have g := congrArg π₀ f2_div_f1_sq_dissection
   simp only [map_mul, map_add, map_pow, map_ofNat, map_X, red] at g
   have h : E (F 1 ^ 16 * F 6 ^ 6 * F 2) * R =
@@ -343,7 +346,7 @@ private lemma second : F 1 * T = 4 * F 4 * F 3 * F 6 := by
     F 1 ^ 3 * F 4 * F 2 ^ 7 * F 3 * F 6 ^ 3 * fourthPow 3 2 (by decide) -
     F 1 ^ 3 * F 4 * F 2 * F 3 * F 6 ^ 7 * fourthPow 1 3 (by decide)
 
-private lemma branches :
+lemma branches :
     F 1 ^ 2 * U = 4 * F 2 * F 4 ∧ F 3 * V = 4 * F 1 * F 2 * F 12 := by
   have h : F 1 * E 1 * T = F 4 * E (4 * F 1 * F 2) := by
     rw [map_one, mul_one, second, map_mul, map_mul, map_ofNat,
@@ -359,12 +362,12 @@ private lemma branches :
     linear_combination F 3 * v + F 1 * F 2 ^ 3 * F 12 * fourth 3 (by decide) -
       F 1 * F 2 * F 12 * F 6 ^ 2 * fourth 1 (by decide)
 
-private lemma sqPow (k n : ℕ) (hk : k ≠ 0) :
+lemma sqPow (k n : ℕ) (hk : k ≠ 0) :
     8 * F k ^ (2 * n) = 8 * F (2 * k) ^ n := by
   rw [pow_mul]
   exact weighted (sq k hk) n
 
-private lemma cycle : part 3 1 V = -T ∧ part 3 2 V = 8 * F 2 * F 6 ^ 3 := by
+lemma cycle : part 3 1 V = -T ∧ part 3 2 V = 8 * F 2 * F 6 ^ 3 := by
   have g := congrArg π₀ pair
   simp only [map_mul, map_add, map_pow, map_ofNat, map_X, red] at g
   have h : E (F 1 ^ 2 * F 6 ^ 2 * F 2 * F 3 ^ 2) * V =
@@ -696,12 +699,12 @@ private lemma iterate {p k c : ℕ} (hp : p.Prime) (hc : 24 * c + k = p ^ 2 * k)
     · rw [h _ (by rw [e]; exact dvd_mul_of_dvd_left (dvd_pow_self p (by decide)) _),
         shiftAt, he]
 
-private lemma negStep (n : ℕ) : coeff (9 * n + 4) T = -coeff n T := by
+lemma negStep (n : ℕ) : coeff (9 * n + 4) T = -coeff n T := by
   have h := congrArg (coeff n) cycle.1
   rw [V, cp, cp, map_neg] at h
   rwa [show 9 * n + 4 = 3 * (3 * n + 1) + 1 by omega]
 
-private lemma index (α k i : ℕ) (h : 2 * i + 1 = 3 ^ (4 * α + 2) * (2 * k + 1)) :
+lemma index (α k i : ℕ) (h : 2 * i + 1 = 3 ^ (4 * α + 2) * (2 * k + 1)) :
     (pedNineNine i : ZMod 16) = coeff k T := by
   induction α generalizing k with
   | zero =>
@@ -754,8 +757,9 @@ private lemma castCoeff (n k : ℕ) :
   rw [F, ← map_pow, ← map_ofNat π₀, ← map_mul, coeff_map]
   rfl
 
-end Helpers
+end pedNineNine_more_congruences_mod_sixteen
 
+open pedNineNine_more_congruences_mod_sixteen in
 /-- **Further congruences modulo 16 for $\mathrm{ped}_{9,9}$.** For $k \ge 1$ let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$, an integer power series in $q$, and let
 $\mathrm{ped}_{9,9}(n)$ be the coefficient of $q^n$ in $f_4 f_{18} / (f_1 f_9)$. Then for all

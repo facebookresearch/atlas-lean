@@ -15,11 +15,12 @@ It is rational with an integer-coefficient denominator of constant term $1$. Its
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-Derive the rational generating function of $u$ by multiplying the recurrence by powers of $z$ and matching coefficients. Clear the denominators in the displayed function, choose an order at least their degree and strictly above the numerator degree, and extract an integer recurrence and finite initial data for $v$. Apply the decision procedure for the fixed set $S$. No effective procedure to find $a,d$ from a description of $S$ is required: the progression parameters are fixed.
+- [Presented integer linear recurrence sequences](c-finite-sequences/presented-integer-linear-recurrence.md)
+- [Generating function of a decimated linear recurrence](general-conditional-sequences/decimation-generating-function.md)
+- [Companion Matrix](linear-recurrences-as-observations-of-matrix-dyn/companion-matrix.md)
+- [Linear recurrence sequences as observations of companion-matrix dynamics](../remaining-clauses-of-linear-recurrence-sequences-as-observed.md)
+- [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
+- [Charpoly Recurrence](linear-recurrences-as-observations-of-matrix-dyn/charpoly-recurrence.md)
 
 ## Sources
 

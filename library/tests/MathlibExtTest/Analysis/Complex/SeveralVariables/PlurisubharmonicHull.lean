@@ -33,7 +33,8 @@ example (hU : IsOpen U) (s : ℝ) : IsPlurisubharmonicOn (fun _ => s) U where
   ne_top := fun _ _ => EReal.coe_ne_top s
   upperSemicontinuousOn := upperSemicontinuousOn_const
   le_on_ball := by
-    intro a b c r g hr _ hg hc hbd t ht
+    intro a b c r g _ hg hc hbd t ht
+    have hr : 0 < r := dist_nonneg.trans_lt (mem_ball.1 ht)
     exact EReal.coe_le_coe ((Complex.isContinuousSubharmonicOn_const s isOpen_univ).2.2 c r g hr
       (subset_univ _) hg hc (fun w hw => EReal.coe_le_coe_iff.mp (hbd w hw)) t ht)
 
@@ -49,7 +50,7 @@ example (a b : Fin n → ℂ) (c : ℂ) (r : ℝ) (hr : 0 < r) (hK : K ⊆ U)
     refine ⟨hU ht, ⟨_, hbd hw⟩, fun u hu => ?_⟩
     by_contra! h
     obtain ⟨s, hs, hs'⟩ := EReal.exists_between_coe_real h
-    exact hs'.not_ge (hu.le_on_ball a b c r (fun _ => s) hr hU
+    exact hs'.not_ge (hu.le_on_ball a b c r (fun _ => s) hU
       (InnerProductSpace.harmonicOnNhd_const s) continuousOn_const
       (fun _ hx => (le_biSup u (hbd hx)).trans hs.le) t (mem_ball.mpr ht'))
   · exact subset_plurisubharmonicHull hK (hbd (mem_sphere.mpr ht'))

@@ -771,7 +771,6 @@ Roger A. Johnson, *Modern Geometry* (1929), §216, p. 147,
 public theorem trigonometric_ceva
     {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [MetricSpace P] [NormedAddTorsor V P]
-    (hdim : Module.finrank ℝ V = 2)
     (t : Affine.Triangle ℝ P) (d : Fin 3 → P)
     (hd : ∀ i, Sbtw ℝ (t.points (i + 1)) (d i) (t.points (i + 2))) :
     let α (i : Fin 3) := ∠ (t.points (i + 2)) (t.points i) (d i)

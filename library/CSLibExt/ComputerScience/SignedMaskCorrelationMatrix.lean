@@ -113,7 +113,7 @@ Sources: J. Daemen, R. Govaerts and J. Vandewalle, “Correlation Matrices”, D
 and §4, https://doi.org/10.1007/3-540-60590-8_21 (with the mask index order transposed);
 J. Daemen, *Cipher and Hash Function Design*, §5.4.2;
 C. Carlet, *Boolean Functions for Cryptography and Coding Theory*, §2.3 and §3.4. -/
-public theorem signedMaskCorrelationMatrix_spec (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
+public theorem signedMaskCorrelationMatrix_spec (n m : ℕ)
     (S : (Fin n → Bool) → (Fin m → Bool)) (u : Fin n → Bool) (v : Fin m → Bool) :
     let μ := (Cslib.Probability.PMF.uniformOfFintype (Fin n → Bool)).map
       (fun x => parity u x ^^ parity v (S x))
@@ -127,8 +127,6 @@ public theorem signedMaskCorrelationMatrix_spec (n m : ℕ) (hn : 1 ≤ n) (hm :
       (correlationMatrix S u v : ℝ) = 2 * bias μ
     := by
   classical
-  have _ := hn
-  have _ := hm
   let μ := (Cslib.Probability.PMF.uniformOfFintype (Fin n → Bool)).map
     (fun x => parity u x ^^ parity v (S x))
   have hfourier : (correlationMatrix S u v : ℝ) =

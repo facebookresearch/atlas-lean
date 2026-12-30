@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/finite-set-of-factor-le.md"}], "id": "af_4863523be80ecd4683ba4075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PerronFrobeniusLevels.finite_setOf_factor_le"}}]}

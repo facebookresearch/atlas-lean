@@ -394,8 +394,7 @@ theorem allAccessesInBounds_empty : empty.allAccessesInBounds := by
 theorem allAccessesInBounds_compose (earlier later : AccessTrace) :
     (compose earlier later).allAccessesInBounds ↔
       earlier.allAccessesInBounds ∧ later.allAccessesInBounds := by
-  simp only [allAccessesInBounds, compose, List.mem_append]
-  aesop
+  exact List.forall_mem_append
 
 @[simp]
 theorem tempPayloadAccessesLive_empty : empty.tempPayloadAccessesLive := by
@@ -405,8 +404,11 @@ theorem tempPayloadAccessesLive_empty : empty.tempPayloadAccessesLive := by
 theorem tempPayloadAccessesLive_compose (earlier later : AccessTrace) :
     (compose earlier later).tempPayloadAccessesLive ↔
       earlier.tempPayloadAccessesLive ∧ later.tempPayloadAccessesLive := by
-  simp only [tempPayloadAccessesLive, compose, List.mem_append]
-  aesop
+  exact List.forall_mem_append
+
+private theorem stackDepthMax_congr {a b : AccessTrace} (h : a.pushDepths = b.pushDepths) :
+    a.stackDepthMax = b.stackDepthMax :=
+  congrArg (List.foldl Nat.max 0) h
 
 @[simp]
 theorem stackDepthMax_empty : empty.stackDepthMax = 0 := by
@@ -563,12 +565,18 @@ theorem erase_appendMemoryEvent {α} (current : TraceResult α)
     (current.appendMemoryEvent event).erase = current.erase := by
   rfl
 
+private theorem observe_recordSuccess {α β} {current : TraceResult α}
+    (observe : TraceResult α → β) {onSuccess : α → TraceResult α}
+    (h : ∀ v, observe (onSuccess v) = observe current) :
+    observe (match current.result with | none => current | some v => onSuccess v) =
+      observe current := by
+  cases current.result <;> simp [h]
+
 @[simp]
 theorem result_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).result = current.result := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact observe_recordSuccess result fun _ => result_appendMemoryEvent _ _
 
 @[simp]
 theorem erase_recordSuccessMemoryEvent {α} (current : TraceResult α)
@@ -592,8 +600,7 @@ theorem erase_appendPolicyEvent {α} (current : TraceResult α)
 theorem result_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).result = current.result := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact observe_recordSuccess result fun _ => result_appendPolicyEvent _ _
 
 @[simp]
 theorem erase_recordSuccessPolicyEvent {α} (current : TraceResult α)
@@ -611,8 +618,7 @@ theorem accesses_prependMemoryEvent {α} (current : TraceResult α)
 theorem accesses_appendMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.appendMemoryEvent event).trace.accesses = current.trace.accesses := by
-  simp [appendMemoryEvent, AccessTrace.compose,
-    AccessTrace.singletonMemoryEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem pushDepths_prependMemoryEvent {α} (current : TraceResult α)
@@ -626,8 +632,7 @@ theorem pushDepths_appendMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.appendMemoryEvent event).trace.pushDepths =
       current.trace.pushDepths := by
-  simp [appendMemoryEvent, AccessTrace.compose,
-    AccessTrace.singletonMemoryEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem memoryEvents_prependMemoryEvent {α} (current : TraceResult α)
@@ -662,16 +667,14 @@ theorem policyEvents_appendMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.appendMemoryEvent event).trace.policyEvents =
       current.trace.policyEvents := by
-  simp [appendMemoryEvent, AccessTrace.compose,
-    AccessTrace.singletonMemoryEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem policyEvents_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).trace.policyEvents =
       current.trace.policyEvents := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact observe_recordSuccess (·.trace.policyEvents) fun _ => policyEvents_appendMemoryEvent _ _
 
 @[simp]
 theorem policyEvents_appendPolicyEvent {α} (current : TraceResult α)
@@ -706,32 +709,28 @@ theorem fuelExhausted_appendMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.appendMemoryEvent event).trace.fuelExhausted =
       current.trace.fuelExhausted := by
-  simp [appendMemoryEvent, AccessTrace.compose,
-    AccessTrace.singletonMemoryEvent]
+  exact Bool.or_false _
 
 @[simp]
 theorem accesses_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).trace.accesses =
       current.trace.accesses := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact observe_recordSuccess (·.trace.accesses) fun _ => accesses_appendMemoryEvent _ _
 
 @[simp]
 theorem pushDepths_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).trace.pushDepths =
       current.trace.pushDepths := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact observe_recordSuccess (·.trace.pushDepths) fun _ => pushDepths_appendMemoryEvent _ _
 
 @[simp]
 theorem fuelExhausted_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).trace.fuelExhausted =
       current.trace.fuelExhausted := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact observe_recordSuccess (·.trace.fuelExhausted) fun _ => fuelExhausted_appendMemoryEvent _ _
 
 @[simp]
 theorem allAccessesInBounds_recordSuccessMemoryEvent {α}
@@ -752,88 +751,77 @@ theorem stackDepthMax_prependMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.prependMemoryEvent event).trace.stackDepthMax =
       current.trace.stackDepthMax := by
-  simp only [prependMemoryEvent, AccessTrace.stackDepthMax,
-    AccessTrace.compose, AccessTrace.singletonMemoryEvent, List.nil_append]
+  exact AccessTrace.stackDepthMax_congr (pushDepths_prependMemoryEvent current event)
 
 @[simp]
 theorem stackDepthMax_appendMemoryEvent {α} (current : TraceResult α)
     (event : MergeMemoryEvent) :
     (current.appendMemoryEvent event).trace.stackDepthMax =
       current.trace.stackDepthMax := by
-  simp only [appendMemoryEvent, AccessTrace.stackDepthMax,
-    AccessTrace.compose, AccessTrace.singletonMemoryEvent, List.append_nil]
+  exact AccessTrace.stackDepthMax_congr (pushDepths_appendMemoryEvent current event)
 
 @[simp]
 theorem stackDepthMax_recordSuccessMemoryEvent {α} (current : TraceResult α)
     (event : α → MergeMemoryEvent) :
     (current.recordSuccessMemoryEvent event).trace.stackDepthMax =
       current.trace.stackDepthMax := by
-  cases hresult : current.result <;>
-    simp [recordSuccessMemoryEvent, hresult]
+  exact AccessTrace.stackDepthMax_congr (pushDepths_recordSuccessMemoryEvent current event)
 
 @[simp]
 theorem accesses_appendPolicyEvent {α} (current : TraceResult α)
     (event : PolicyEvent) :
     (current.appendPolicyEvent event).trace.accesses =
       current.trace.accesses := by
-  simp [appendPolicyEvent, AccessTrace.compose,
-    AccessTrace.singletonPolicyEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem pushDepths_appendPolicyEvent {α} (current : TraceResult α)
     (event : PolicyEvent) :
     (current.appendPolicyEvent event).trace.pushDepths =
       current.trace.pushDepths := by
-  simp [appendPolicyEvent, AccessTrace.compose,
-    AccessTrace.singletonPolicyEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem memoryEvents_appendPolicyEvent {α} (current : TraceResult α)
     (event : PolicyEvent) :
     (current.appendPolicyEvent event).trace.memoryEvents =
       current.trace.memoryEvents := by
-  simp [appendPolicyEvent, AccessTrace.compose,
-    AccessTrace.singletonPolicyEvent]
+  exact List.append_nil _
 
 @[simp]
 theorem fuelExhausted_appendPolicyEvent {α} (current : TraceResult α)
     (event : PolicyEvent) :
     (current.appendPolicyEvent event).trace.fuelExhausted =
       current.trace.fuelExhausted := by
-  simp [appendPolicyEvent, AccessTrace.compose,
-    AccessTrace.singletonPolicyEvent]
+  exact Bool.or_false _
 
 @[simp]
 theorem accesses_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).trace.accesses =
       current.trace.accesses := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact observe_recordSuccess (·.trace.accesses) fun _ => accesses_appendPolicyEvent _ _
 
 @[simp]
 theorem pushDepths_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).trace.pushDepths =
       current.trace.pushDepths := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact observe_recordSuccess (·.trace.pushDepths) fun _ => pushDepths_appendPolicyEvent _ _
 
 @[simp]
 theorem memoryEvents_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).trace.memoryEvents =
       current.trace.memoryEvents := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact observe_recordSuccess (·.trace.memoryEvents) fun _ => memoryEvents_appendPolicyEvent _ _
 
 @[simp]
 theorem fuelExhausted_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).trace.fuelExhausted =
       current.trace.fuelExhausted := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact observe_recordSuccess (·.trace.fuelExhausted) fun _ => fuelExhausted_appendPolicyEvent _ _
 
 @[simp]
 theorem allAccessesInBounds_recordSuccessPolicyEvent {α}
@@ -854,16 +842,14 @@ theorem stackDepthMax_appendPolicyEvent {α} (current : TraceResult α)
     (event : PolicyEvent) :
     (current.appendPolicyEvent event).trace.stackDepthMax =
       current.trace.stackDepthMax := by
-  simp only [appendPolicyEvent, AccessTrace.stackDepthMax,
-    AccessTrace.compose, AccessTrace.singletonPolicyEvent, List.append_nil]
+  exact AccessTrace.stackDepthMax_congr (pushDepths_appendPolicyEvent current event)
 
 @[simp]
 theorem stackDepthMax_recordSuccessPolicyEvent {α} (current : TraceResult α)
     (event : α → PolicyEvent) :
     (current.recordSuccessPolicyEvent event).trace.stackDepthMax =
       current.trace.stackDepthMax := by
-  cases hresult : current.result <;>
-    simp [recordSuccessPolicyEvent, hresult]
+  exact AccessTrace.stackDepthMax_congr (pushDepths_recordSuccessPolicyEvent current event)
 
 /-- Erasing a composed instrumented computation gives exactly ordinary
 `Option.bind`; tracing neither creates successes nor hides failures. -/
@@ -881,11 +867,7 @@ theorem bind_result_of_eq_some {α β}
     (current : TraceResult α) (next : α → TraceResult β) (value : α)
     (hresult : current.result = some value) :
     (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
+  simpa only [erase, hresult, Option.bind_some] using erase_bind current next
 
 /-- Erasing a bind agrees with an `Option.bind`: if `traced` erases to `raw`, and
 `nextTraced value` erases to `next value` for every `value` with `raw = some value`, then
@@ -898,9 +880,7 @@ theorem erase_bind_congr {α β}
       (nextTraced value).erase = next value) :
     (traced.bind nextTraced).erase = raw.bind next := by
   rw [TraceResult.erase_bind, hsource]
-  cases hraw : raw with
-  | none => simp
-  | some value => simpa [hraw] using hnext value hraw
+  exact Option.bind_congr hnext
 
 /-- The trace side of `bind`: a rejected first operation retains its local
 trace, while a successful continuation appends its trace in execution order. -/
@@ -913,6 +893,14 @@ theorem trace_bind {α β} (current : TraceResult α) (next : α → TraceResult
   | mk result trace =>
       cases result <;> rfl
 
+private theorem events_bind_eq_nil {α β γ} (events : AccessTrace → List γ)
+    (happend : ∀ a b, events (a.compose b) = events a ++ events b)
+    {current : TraceResult α} {next : α → TraceResult β}
+    (hcurrent : events current.trace = []) (hnext : ∀ v, events (next v).trace = []) :
+    events (current.bind next).trace = [] := by
+  rw [trace_bind]
+  split <;> simp [happend, hcurrent, hnext]
+
 /-- Event-freedom composes through a bind.  This is the common structural
 lemma used to pin that lower-level access helpers cannot manufacture a
 top-level merge-memory boundary. -/
@@ -921,11 +909,7 @@ theorem memoryEvents_bind_eq_nil {α β} (current : TraceResult α)
     (hcurrent : current.trace.memoryEvents = [])
     (hnext : ∀ value, (next value).trace.memoryEvents = []) :
     (current.bind next).trace.memoryEvents = [] := by
-  rw [trace_bind]
-  cases hresult : current.result with
-  | none => exact hcurrent
-  | some value =>
-      simp [AccessTrace.compose, hcurrent, hnext value]
+  exact events_bind_eq_nil AccessTrace.memoryEvents (fun _ _ => rfl) hcurrent hnext
 
 /-- Policy-event freedom composes through a bind. -/
 theorem policyEvents_bind_eq_nil {α β} (current : TraceResult α)
@@ -933,11 +917,7 @@ theorem policyEvents_bind_eq_nil {α β} (current : TraceResult α)
     (hcurrent : current.trace.policyEvents = [])
     (hnext : ∀ value, (next value).trace.policyEvents = []) :
     (current.bind next).trace.policyEvents = [] := by
-  rw [trace_bind]
-  cases hresult : current.result with
-  | none => exact hcurrent
-  | some value =>
-      simp [AccessTrace.compose, hcurrent, hnext value]
+  exact events_bind_eq_nil AccessTrace.policyEvents AccessTrace.policyEvents_compose hcurrent hnext
 
 @[simp]
 theorem memoryEvents_map {α β} (current : TraceResult α) (transform : α → β) :
@@ -1127,22 +1107,22 @@ def pendingRunPowerWrite? {κ ν} (state : MergeState κ ν) (index : Int)
       none
   captureAccess .write .pendingRuns index state.pending.size result
 
+private theorem tempPayloadRead_eq {κ ν} (storage : TempStorage κ ν) (index : Int) :
+    tempPayloadRead? storage index =
+      captureAccess .read (.tempPayload storage.backing) index storage.cells.size
+        (if 0 ≤ index then storage.cells[index.toNat]?.bind id else none) := by
+  unfold tempPayloadRead? arrayRead?
+  split
+  · match storage.cells[index.toNat]? with
+    | none | some none | some (some _) => rfl
+  · rfl
+
 @[simp]
 theorem trace_tempPayloadRead {κ ν} (storage : TempStorage κ ν) (index : Int) :
     (tempPayloadRead? storage index).trace =
       AccessTrace.singletonAccess .read (.tempPayload storage.backing)
         index storage.cells.size := by
-  by_cases hNonnegative : 0 ≤ index
-  · cases hCell : storage.cells[index.toNat]? with
-    | none =>
-        simp [tempPayloadRead?, trace_bind, arrayRead?, captureAccess,
-          hNonnegative, hCell]
-    | some cell =>
-        cases cell <;>
-          simp [tempPayloadRead?, trace_bind, arrayRead?, captureAccess,
-            pure, failure, hNonnegative, hCell]
-  · simp [tempPayloadRead?, trace_bind, arrayRead?, captureAccess,
-      hNonnegative]
+  rw [tempPayloadRead_eq, trace_captureAccess]
 
 @[simp]
 theorem trace_tempPayloadWrite {κ ν} (storage : TempStorage κ ν) (index : Int)
@@ -1156,13 +1136,7 @@ theorem trace_tempPayloadWrite {κ ν} (storage : TempStorage κ ν) (index : In
 theorem erase_tempPayloadRead {κ ν} (storage : TempStorage κ ν) (index : Int) :
     (tempPayloadRead? storage index).erase =
       if 0 ≤ index then storage.cells[index.toNat]?.bind id else none := by
-  by_cases hNonnegative : 0 ≤ index
-  · cases hCell : storage.cells[index.toNat]? with
-    | none =>
-        simp [tempPayloadRead?, hNonnegative, hCell]
-    | some cell =>
-        cases cell <;> simp [tempPayloadRead?, hNonnegative, hCell]
-  · simp [tempPayloadRead?, hNonnegative]
+  rw [tempPayloadRead_eq, erase_captureAccess]
 
 @[simp]
 theorem erase_tempPayloadWrite {κ ν} (storage : TempStorage κ ν) (index : Int)
@@ -1174,8 +1148,7 @@ theorem erase_tempPayloadWrite {κ ν} (storage : TempStorage κ ν) (index : In
             cells := storage.cells.setIfInBounds index.toNat (some entry) }
       else
         none := by
-  by_cases hBounds : 0 ≤ index ∧ index.toNat < storage.cells.size <;>
-    simp [tempPayloadWrite?, hBounds]
+  exact Option.map_ite
 
 @[simp]
 theorem erase_sortSliceKeysRead {κ ν} (slice : SortSlice κ ν) (index : Int) :
@@ -1233,18 +1206,16 @@ theorem erase_pendingRunRead {κ ν} (state : MergeState κ ν) (index : Int) :
       if 0 ≤ index then state.pending[index.toNat]? else none := by
   rfl
 
+private theorem arrayRead_result_ofNat {α} (region : AccessRegion) (array : Array α) (i : Nat) :
+    (arrayRead? region array (Int.ofNat i)).result = array[i]? := by
+  rfl
+
 /-- Reading the pending run at a natural index below `state.pending.size` returns that run. -/
 theorem pendingRunRead_result_of_bounds {κ ν} (state : MergeState κ ν)
     (index : Nat) (hindex : index < state.pending.size) :
     (TraceResult.pendingRunRead? state (Int.ofNat index)).result =
       some state.pending[index] := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat index)).erase = _
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat index := Int.natCast_nonneg _
-  rw [ite_eq_left hnonnegative]
-  have htoi : (Int.ofNat index).toNat = index := rfl
-  rw [htoi]
-  exact Array.getElem?_eq_getElem hindex
+  rw [pendingRunRead?, arrayRead_result_ofNat, Array.getElem?_eq_getElem hindex]
 
 /-- Reading the pending run at a natural index `i` returns `run` when
 `state.pending[i]? = some run`. -/
@@ -1252,11 +1223,7 @@ theorem pendingRunRead_result_of_getElem? {κ ν}
     (state : MergeState κ ν) (i : Nat) (run : PendingRun)
     (hget : state.pending[i]? = some run) :
     (TraceResult.pendingRunRead? state (Int.ofNat i)).result = some run := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some run
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
-  rw [ite_eq_left hnonnegative]
-  simpa using hget
+  rw [pendingRunRead?, arrayRead_result_ofNat, hget]
 
 @[simp]
 theorem erase_pendingRunWrite {κ ν} (state : MergeState κ ν) (index : Int)
@@ -1268,8 +1235,7 @@ theorem erase_pendingRunWrite {κ ν} (state : MergeState κ ν) (index : Int)
             pending := state.pending.setIfInBounds index.toNat run }
       else
         none := by
-  by_cases hBounds : 0 ≤ index ∧ index.toNat < state.pending.size <;>
-    simp [pendingRunWrite?, hBounds]
+  exact Option.map_ite
 
 @[simp]
 theorem erase_pendingRunPowerWrite {κ ν} (state : MergeState κ ν) (index : Int)

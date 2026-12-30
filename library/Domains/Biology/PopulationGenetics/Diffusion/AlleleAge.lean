@@ -201,13 +201,13 @@ private theorem continuous_dslope_kimuraFixation (σ a : ℝ) :
 
 /-- The integrand left of the starting point, `u(x) g(x) / (x (1 - x) u'(x))`, written with
 `dslope` so that it is continuous on `(-∞, 1)`. -/
-private noncomputable def greenLeft (σ : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
+noncomputable def greenLeft (σ : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   dslope (kimuraFixation σ) 0 x * g x /
     ((1 - x) * (kimuraSlope σ * exp (-2 * σ * x)))
 
 /-- The integrand right of the starting point, `(1 - u(x)) g(x) / (x (1 - x) u'(x))`, written
 with `dslope` so that it is continuous on `(0, ∞)`. -/
-private noncomputable def greenRight (σ : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
+noncomputable def greenRight (σ : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   dslope (kimuraFixation σ) 1 x * g x /
     (x * (kimuraSlope σ * exp (-2 * σ * x)))
 
@@ -295,7 +295,7 @@ private theorem integral_selectionGreen_split (σ : ℝ) {g : ℝ → ℝ}
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
 
 /-- FTC for the left piece. -/
-private theorem hasDerivAt_integral_greenLeft (σ : ℝ) {g : ℝ → ℝ}
+theorem hasDerivAt_integral_greenLeft (σ : ℝ) {g : ℝ → ℝ}
     (hg : Continuous g) {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun t => ∫ x in (0 : ℝ)..t, greenLeft σ g x) (greenLeft σ g q) q := by
   have hc := continuousOn_greenLeft σ hg
@@ -305,7 +305,7 @@ private theorem hasDerivAt_integral_greenLeft (σ : ℝ) {g : ℝ → ℝ}
     (hc.continuousAt (Iio_mem_nhds hq.2))
 
 /-- FTC for the right piece. -/
-private theorem hasDerivAt_integral_greenRight (σ : ℝ) {g : ℝ → ℝ}
+theorem hasDerivAt_integral_greenRight (σ : ℝ) {g : ℝ → ℝ}
     (hg : Continuous g) {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun t => ∫ x in t..1, greenRight σ g x) (-greenRight σ g q) q := by
   have hc := continuousOn_greenRight σ hg
@@ -315,7 +315,7 @@ private theorem hasDerivAt_integral_greenRight (σ : ℝ) {g : ℝ → ℝ}
     (hc.continuousAt (Ioi_mem_nhds hq.1))
 
 /-- The first derivative of the Green integral: the boundary terms cancel. -/
-private theorem hasDerivAt_integral_selectionGreen (σ : ℝ) {g : ℝ → ℝ}
+theorem hasDerivAt_integral_selectionGreen (σ : ℝ) {g : ℝ → ℝ}
     (hg : Continuous g) {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun t => ∫ x in (0 : ℝ)..1, selectionGreen σ t x * g x)
       (-2 * (kimuraSlope σ * exp (-2 * σ * q)) *

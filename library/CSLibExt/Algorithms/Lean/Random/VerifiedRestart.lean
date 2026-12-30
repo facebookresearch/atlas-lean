@@ -134,7 +134,7 @@ theorem truncate_at_budget (T : DDGTree Bool) (k : ℕ) (d : Bool) (b : ℕ → 
 /-- Given a finite upper bound `B` on expected time and a positive multiplier `c`, stop at
 `⌊c B⌋` steps. This respects the real time budget and has error at most `1/c`. -/
 theorem timeout_at_floor (T : DDGTree Bool) {answer : Bool} (h : SoundOn T answer)
-    (fallback : Bool) (B c : ℝ≥0) (_hc : 0 < c)
+    (fallback : Bool) (B c : ℝ≥0)
     (hB : T.expectedCost ⟨1 / 2, by constructor <;> norm_num⟩ (fun _ ↦ 1) ≤ B) :
     let k := ⌊c * B⌋₊
     (k : ℝ≥0) ≤ c * B ∧ fairClock {b | timeout T k fallback b ≠ answer} ≤ (c : ℝ≥0∞)⁻¹ := by
@@ -151,7 +151,7 @@ $k = \lfloor c B \rfloor$ the truncation of `T` at budget $k$ with fallback `d` 
 not just with high probability, and its answer after $k$ steps differs from `answer` with
 probability at most $c^{-1}$. -/
 theorem lasVegas_to_monteCarlo (T : DDGTree Bool) {answer : Bool} (h : LasVegasOn T answer)
-    (d : Bool) (B c : ℝ≥0) (hc : 0 < c)
+    (d : Bool) (B c : ℝ≥0)
     (hB : T.expectedCost ⟨1 / 2, by constructor <;> norm_num⟩ (fun _ ↦ 1) ≤ B) :
     let k := ⌊c * B⌋₊
     MonteCarloOn (truncate T k d) answer k (c : ℝ≥0∞)⁻¹ := by
@@ -168,7 +168,7 @@ theorem lasVegas_to_monteCarlo (T : DDGTree Bool) {answer : Bool} (h : LasVegasO
       ext b
       simp [truncate_at_budget]
     rw [hs]
-    exact (timeout_at_floor T h.1 d B c hc hB).2
+    exact (timeout_at_floor T h.1 d B c hB).2
 
 /-- A prefix of `n` rejected trials: the event on which trial `n+1` is actually run. -/
 def retryPrefix {Ω : Type*} (accept : Set Ω) (n : ℕ) : Set (ℕ → Ω) :=

@@ -34,13 +34,6 @@ open _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
 open AnalyticRealization HolomorphicDeRham HodgeRealization
 
-/-- The actual holomorphic de Rham unit is a quasi-isomorphism. Its degree
-zero map is fixed by the constant global function `1`; its higher arrows
-are the coordinate exterior derivative. -/
-public theorem_wanted holomorphic_poincare
-    (X : AnalyticRealization.ComplexScheme) (d : ℕ) [AnalyticManifold X d]
-    (D : HolomorphicDeRhamData X d) : QuasiIso D.complexUnit
-
 /-- The normalized Betti--de Rham comparison realizes smooth proper
 cohomology as a pure rational Hodge structure of weight its cohomological
 degree, with precisely the geometric brutal-cut Hodge filtration. -/

@@ -58,10 +58,11 @@ For a scheme `X`:
   `x ⊗ m ↦ x ∧ m`.
 
 The main result, `Scheme.Modules.epi_whiskerRight_wedgeVec_of_shortExact`, says: for a short
-exact sequence `0 → E₁ → E₂ → E₃ → 0` of sheaves of modules with `E₁` locally free of rank `n`
-and `E₃` invertible, the composite `⋀ⁿ E₁ ⊗ E₂ ⟶ ⋀ⁿ E₂ ⊗ E₂ ⟶ ⋀ⁿ⁺¹ E₂` is an epimorphism. Locally,
-a basis `e₁, …, eₙ` of `E₁` together with a lift `t` of a generator of `E₃` spans `E₂`, so the
-wedges `e₁ ∧ ⋯ ∧ eₙ ∧ t` generate `⋀ⁿ⁺¹ E₂`.
+exact sequence `0 → E₁ → E₂ → E₃ → 0` of sheaves of modules with `E₃` invertible, the composite
+`⋀ⁿ E₁ ⊗ E₂ ⟶ ⋀ⁿ E₂ ⊗ E₂ ⟶ ⋀ⁿ⁺¹ E₂` is an epimorphism. Locally, the image of `E₁` together with
+a lift `t` of a generator of `E₃` spans `E₂`, so `⋀ⁿ⁺¹ E₂` is spanned by wedges of `n + 1` such
+generators; after discarding those with a repeated entry, each has at most one entry `t` and is,
+up to sign, a wedge `f(e₁) ∧ ⋯ ∧ f(eₙ) ∧ m`. No basis or rank condition on `E₁` is used.
 -/
 
 @[expose] public section
@@ -173,40 +174,72 @@ private theorem exists_isFrameOn_of_isLineBundle {L : X.Modules} (hL : IsLineBun
   obtain ⟨s, hs⟩ := exists_isFrameOn_of_pullback_iso_unit U e
   exact ⟨U, hx, s, hs⟩
 
-private lemma ιMulti_comp_mem {A : Type*} [CommRing A] {M : Type*} [AddCommGroup M]
-    [Module A M] {m : ℕ} (w : Fin m → M) (P : Submodule A (⋀[A]^m M))
-    (hP : _root_.exteriorPower.ιMulti A m w ∈ P) (φ : Fin m → Fin m) :
-    _root_.exteriorPower.ιMulti A m (w ∘ φ) ∈ P := by
-  by_cases hφ : Function.Injective φ
-  · have hbij : Function.Bijective φ := Finite.injective_iff_bijective.mp hφ
-    let σ : Equiv.Perm (Fin m) := Equiv.ofBijective φ hbij
-    have : (w ∘ φ) = w ∘ σ := rfl
-    rw [this, AlternatingMap.map_perm]
-    exact P.smul_of_tower_mem _ hP
-  · rw [Function.Injective] at hφ
-    push Not at hφ
-    obtain ⟨i, j, hij, hne⟩ := hφ
-    have : _root_.exteriorPower.ιMulti A m (w ∘ φ) = 0 :=
-      AlternatingMap.map_eq_zero_of_eq _ (w ∘ φ) (by simp [hij]) hne
-    rw [this]
-    exact P.zero_mem
-
-private lemma exteriorPower_le_of_span_eq_top {A : Type*} [CommRing A] {M : Type*}
-    [AddCommGroup M] [Module A M] {m : ℕ} (w : Fin m → M)
-    (hw : Submodule.span A (Set.range w) = ⊤) (P : Submodule A (⋀[A]^m M))
-    (hP : _root_.exteriorPower.ιMulti A m w ∈ P) : ⊤ ≤ P := by
-  rw [← _root_.exteriorPower.ιMulti_family_span_of_span (n := m) A hw, Submodule.span_le]
+-- Linear algebra core: if `E₂` is spanned by `range f ∪ {t}`, then `⋀ⁿ⁺¹ E₂` is spanned by the
+-- wedges `f(e₁) ∧ ⋯ ∧ f(eₙ) ∧ m`. Stated as: any submodule containing all of these is `⊤`.
+private lemma exteriorPower_le_of_span_range_sup {A : Type*} [CommRing A] {E₁ E₂ : Type*}
+    [AddCommGroup E₁] [Module A E₁] [AddCommGroup E₂] [Module A E₂] {n : ℕ}
+    (f : E₁ →ₗ[A] E₂) (t : E₂)
+    (hspan : ∀ m : E₂, ∃ e : E₁, ∃ c : A, m = f e + c • t)
+    (P : Submodule A (⋀[A]^(n + 1) E₂))
+    (hP : ∀ (e : Fin n → E₁) (m : E₂),
+      _root_.exteriorPower.ιMulti A (n + 1) (Fin.append (fun i => f (e i)) (fun _ : Fin 1 => m))
+        ∈ P) :
+    ⊤ ≤ P := by
+  classical
+  -- step 1: any family whose entries off one index `j` lie in `range f` is in `P`
+  have hone : ∀ (u : Fin (n + 1) → E₂) (j : Fin (n + 1)),
+      (∀ i, i ≠ j → u i ∈ LinearMap.range f) → _root_.exteriorPower.ιMulti A (n + 1) u ∈ P := by
+    intro u j hu
+    let σ : Equiv.Perm (Fin (n + 1)) := Equiv.swap j (Fin.last n)
+    have hσ : ∀ i : Fin n, σ (Fin.castSucc i) ≠ j := by
+      intro i h
+      have : Fin.castSucc i = σ j := by rw [← h, Equiv.swap_apply_self]
+      rw [Equiv.swap_apply_left] at this
+      exact (Fin.castSucc_lt_last i).ne this
+    choose e he using fun i : Fin n => hu (σ (Fin.castSucc i)) (hσ i)
+    have hu' : u ∘ σ = Fin.append (fun i => f (e i)) (fun _ : Fin 1 => u (σ (Fin.last n))) := by
+      funext k
+      refine Fin.addCases (fun i => ?_) (fun i => ?_) k
+      · rw [Fin.append_left, he]; rfl
+      · rw [Fin.append_right, Function.comp_apply, Fin.fin_one_eq_zero i]
+        rfl
+    have h1 : _root_.exteriorPower.ιMulti A (n + 1) (u ∘ σ) ∈ P := by
+      rw [hu']; exact hP _ _
+    have h2 : u = (u ∘ σ) ∘ σ := by
+      funext k; simp [σ, Function.comp_apply, Equiv.swap_apply_self]
+    rw [h2, AlternatingMap.map_perm]
+    exact P.smul_of_tower_mem _ h1
+  -- step 2: use a spanning family indexed by `Option E₁` with an arbitrary linear order
+  let : LinearOrder (Option E₁) := IsWellOrder.linearOrder WellOrderingRel
+  let w : Option E₁ → E₂ := fun o => o.elim t f
+  have hw : Submodule.span A (Set.range w) = ⊤ := by
+    rw [eq_top_iff]
+    rintro m -
+    obtain ⟨e, c, rfl⟩ := hspan m
+    exact Submodule.add_mem _ (Submodule.subset_span ⟨some e, rfl⟩)
+      (Submodule.smul_mem _ _ (Submodule.subset_span ⟨none, rfl⟩))
+  rw [← _root_.exteriorPower.ιMulti_family_span_of_span (n := n + 1) A hw, Submodule.span_le]
   rintro _ ⟨s, rfl⟩
-  exact ιMulti_comp_mem w P hP _
+  let φ := Set.powersetCard.ofFinEmbEquiv.symm s
+  change _root_.exteriorPower.ιMulti A (n + 1) (w ∘ φ) ∈ P
+  have hinj : Function.Injective φ := φ.injective
+  by_cases hnone : ∃ j, φ j = none
+  · obtain ⟨j, hj⟩ := hnone
+    refine hone _ j fun i hij => ?_
+    have hi : φ i ≠ none := fun h => hij (hinj (h.trans hj.symm))
+    obtain ⟨e, he⟩ := Option.ne_none_iff_exists'.mp hi
+    exact ⟨e, by simp [w, he]⟩
+  · push Not at hnone
+    refine hone _ (Fin.last n) fun i _ => ?_
+    obtain ⟨e, he⟩ := Option.ne_none_iff_exists'.mp (hnone i)
+    exact ⟨e, by simp [w, he]⟩
 
 open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries (IsLineBundle) in
-open MathlibExt.AlgebraicGeometry.CurveVectorBundles (IsVectorBundle) in
 /-- For a short exact sequence `0 → E₁ → E₂ → E₃ → 0` of sheaves of modules on a scheme with
-`E₁` locally free of rank `n` and `E₃` invertible, the composite
-`⋀ⁿ E₁ ⊗ E₂ ⟶ ⋀ⁿ E₂ ⊗ E₂ ⟶ ⋀ⁿ⁺¹ E₂` of `⋀ⁿ` of the inclusion with the wedge map is an
-epimorphism. -/
+`E₃` invertible, the composite `⋀ⁿ E₁ ⊗ E₂ ⟶ ⋀ⁿ E₂ ⊗ E₂ ⟶ ⋀ⁿ⁺¹ E₂` of `⋀ⁿ` of the inclusion with
+the wedge map is an epimorphism. No condition on `E₁` is needed. -/
 theorem epi_whiskerRight_wedgeVec_of_shortExact {n : ℕ} (S : ShortComplex X.Modules)
-    (hS : S.ShortExact) (h₁ : IsVectorBundle S.X₁ n) (h₃ : IsLineBundle S.X₃) :
+    (hS : S.ShortExact) (h₃ : IsLineBundle S.X₃) :
     Epi (((exteriorPower X n).map S.f ▷ S.X₂) ≫ wedgeVec n S.X₂) := by
   have := hS.mono_f
   have := hS.epi_g
@@ -216,26 +249,23 @@ theorem epi_whiskerRight_wedgeVec_of_shortExact {n : ℕ} (S : ShortComplex X.Mo
     ((presheafExteriorPower X n).map S.f.val ▷ S.X₂.val) ≫ PresheafOfModules.wedgeVec n S.X₂.val
   suffices hθ : Epi ((sheafify X).map θ) by infer_instance
   refine epi_sheafify_map_of_locallySurjective θ (fun U s x hxU => ?_)
-  obtain ⟨V₁, hx₁, e', he'⟩ := h₁.exists_basis x
   obtain ⟨V₀, hx₀, u, hu⟩ := exists_isFrameOn_of_isLineBundle h₃ x
   obtain ⟨V₂, i₂, hx₂, et, het⟩ : ∃ (V₂ : X.Opens) (i : V₂ ≤ V₀), x ∈ V₂ ∧
       ∃ et : Γ(S.X₂, V₂), S.g.app V₂ et = S.X₃.presheaf.map (homOfLE i).op u := by
     obtain ⟨V₂, i, hx₂, ⟨et, het⟩⟩ :=
       (Hom.epi_iff_locallySurjective S.g).mp inferInstance V₀ u x hx₀
     exact ⟨V₂, i, hx₂, et, het⟩
-  let V : X.Opens := U ⊓ V₁ ⊓ V₂
-  have hVU : V ≤ U := inf_le_left.trans inf_le_left
-  have hV₁ : V ≤ V₁ := inf_le_left.trans inf_le_right
+  let V : X.Opens := U ⊓ V₂
+  have hVU : V ≤ U := inf_le_left
   have hV₂ : V ≤ V₂ := inf_le_right
   have hV₀ : V ≤ V₀ := hV₂.trans i₂
-  have hxV : x ∈ V := ⟨⟨hxU, hx₁⟩, hx₂⟩
+  have hxV : x ∈ V := ⟨hxU, hx₂⟩
   refine ⟨V, hVU, hxV, ?_⟩
   suffices hsurj : Function.Surjective (θ.app (op V)) from hsurj _
   let A : Type u := Γ(X, V)
   let E₁ : Type u := Γ(S.X₁, V)
   let E₂ : Type u := Γ(S.X₂, V)
   let E₃ : Type u := Γ(S.X₃, V)
-  obtain ⟨b₁, hb₁⟩ := he' V hV₁
   let u₃ : E₃ := S.X₃.presheaf.map (homOfLE hV₀).op u
   let fV : E₁ →ₗ[A] E₂ := (S.f.val.app (op V)).hom
   let gV : E₂ →ₗ[A] E₃ := (S.g.val.app (op V)).hom
@@ -249,40 +279,32 @@ theorem epi_whiskerRight_wedgeVec_of_shortExact {n : ℕ} (S : ShortComplex X.Mo
     simp only [CategoryTheory.comp_apply, mapPresheaf_app] at hnat
     rw [hnat, het, ← CategoryTheory.comp_apply, ← Functor.map_comp, ← op_comp,
       Subsingleton.elim (homOfLE hV₂ ≫ homOfLE i₂) (homOfLE hV₀)]
-  let w : Fin (n + 1) → E₂ := Fin.append (fun i => fV (b₁ i)) (fun _ : Fin 1 => etV)
-  have hw : Submodule.span A (Set.range w) = ⊤ := by
-    rw [eq_top_iff]
-    rintro m -
+  have hspan : ∀ m : E₂, ∃ e : E₁, ∃ c : A, m = fV e + c • etV := by
+    intro m
     obtain ⟨c, hc⟩ := (hu hV₀ hV₀).2 (gV m)
     have hker : S.g.app V (m - c • etV) = 0 := by
       rw [← hgV, LinearMap.map_sub, LinearMap.map_smul, hget]
       exact sub_eq_zero.2 hc.symm
-    obtain ⟨e₁, he₁⟩ := exists_app_eq_of_exact_of_app_eq_zero S hS.exact V (m - c • etV) hker
-    have hm : m = fV e₁ + c • etV := by rw [hfV, he₁, sub_add_cancel]
-    rw [hm]
-    refine Submodule.add_mem _ ?_
-      (Submodule.smul_mem _ _ (Submodule.subset_span ⟨Fin.natAdd n 0, by simp [w]⟩))
-    have : fV e₁ = ∑ i, (b₁.repr e₁ i) • fV (b₁ i) := by
-      conv_lhs => rw [← b₁.sum_repr e₁]
-      rw [map_sum]
-      exact Finset.sum_congr rfl (fun i _ => LinearMap.map_smul fV _ _)
-    rw [this]
-    exact Submodule.sum_mem _ (fun i _ =>
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨Fin.castAdd 1 i, by simp [w]⟩))
+    obtain ⟨e₁, he₁⟩ :=
+      exists_app_eq_of_exact_of_app_eq_zero S hS.exact V (m - c • etV) hker
+    exact ⟨e₁, c, by rw [hfV, he₁, sub_add_cancel]⟩
   let θV := (θ.app (op V)).hom
-  have hθV : θV ((show ((presheafExteriorPower X n).obj S.X₁.val).obj (op V) from
-      _root_.exteriorPower.ιMulti A n (fun i => b₁ i)) ⊗ₜ etV) =
+  have hθV : ∀ (e : Fin n → E₁) (m : E₂),
+      θV ((show ((presheafExteriorPower X n).obj S.X₁.val).obj (op V) from
+        _root_.exteriorPower.ιMulti A n e) ⊗ₜ m) =
         (show ((presheafExteriorPower X (n + 1)).obj S.X₂.val).obj (op V) from
-          _root_.exteriorPower.ιMulti A (n + 1) w) := by
+          _root_.exteriorPower.ιMulti A (n + 1)
+            (Fin.append (fun i => fV (e i)) (fun _ : Fin 1 => m))) := by
+    intro e m
     change _root_.exteriorPower.mulVec A E₂ n
-        (_root_.exteriorPower.map n fV (_root_.exteriorPower.ιMulti A n (fun i => b₁ i))) etV =
-      _root_.exteriorPower.ιMulti A (n + 1) w
+        (_root_.exteriorPower.map n fV (_root_.exteriorPower.ιMulti A n e)) m =
+      _root_.exteriorPower.ιMulti A (n + 1) (Fin.append (fun i => fV (e i)) (fun _ : Fin 1 => m))
     rw [_root_.exteriorPower.map_apply_ιMulti, _root_.exteriorPower.mulVec_ιMulti]
     rfl
   intro z
   have hz : (show ⋀[A]^(n + 1) E₂ from z) ∈ LinearMap.range θV := by
-    refine exteriorPower_le_of_span_eq_top w hw (LinearMap.range θV) ?_ Submodule.mem_top
-    exact ⟨_, hθV⟩
+    refine exteriorPower_le_of_span_range_sup fV etV hspan (LinearMap.range θV)
+      (fun e m => ⟨_, hθV e m⟩) Submodule.mem_top
   obtain ⟨y, hy⟩ := hz
   exact ⟨y, hy⟩
 

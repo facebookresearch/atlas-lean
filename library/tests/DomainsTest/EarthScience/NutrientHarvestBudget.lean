@@ -35,7 +35,6 @@ example :
     let N : ℕ → ℝ := fun k ↦ if k = 0 then 10 else 8
     N 1 = 8 ∧ ∀ j ≤ (1 : ℕ), 0 ≤ N j := by
   intro N
-  have h₀ : 0 ≤ N 0 := by norm_num [N]
   have hstep (k : ℕ) (hk : k < 1) : N (k + 1) = N k + 0 - 0 - 2 := by
     have : k = 0 := by omega
     subst k
@@ -46,7 +45,7 @@ example :
     rcases this with rfl | rfl <;> norm_num [N, Finset.sum_range_succ]
   exact ⟨by norm_num [N], (nutrient_stock_nonneg_iff_prefix
     (input := fun _ ↦ 0) (loss := fun _ ↦ 0) (harvest := fun _ ↦ 2)
-    h₀ (fun _ _ ↦ by norm_num) hstep).mpr hbudget⟩
+    hstep).mpr hbudget⟩
 
 -- Real stock goes 1 → -1 → 0. Both removal channels contribute to the first-season deficit;
 -- a check of the terminal budget alone would miss it.

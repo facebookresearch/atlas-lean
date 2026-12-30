@@ -1,0 +1,20 @@
+# Charged contexts: minimizer counts and density
+
+Fix an alphabet $\Sigma = \{0, \ldots, \sigma-1\}$ with $\sigma \ge 2$, positive integers $w,k$ and a total order $O$ on $\Sigma^k$. In each window of $w$ consecutive $k$-mers, the [minimizer](../minimizer-scheme.md) selects the start of the leftmost $O$-smallest $k$-mer. Dictionary order gives the lexicographic minimizer.
+
+**Two windows.** A context of $w+k$ letters is [charged](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/charged.md) when its two windows select different positions in the context. By the [charged-context lemma](../charged-minimizer-scheme-iff.md), this happens exactly when the first window selects its first $k$-mer or the second window selects its last $k$-mer. There is also a [criterion in terms of the smallest $k$-mer of the whole context](../charged-minimizer-scheme-iff-minimizer-p.md).
+
+**One string.** For a string containing at least one window, the [number of distinct positions selected](../selected-count-minimizer-scheme.md) is one plus the number of charged contexts. The [fraction selected](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/particular-density.md) uses the number of $k$-mer positions as its denominator.
+
+**Fixed order.** A minimizer is a [forward scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/is-forward.md): the selected position never moves backwards as the window slides one place to the right. The [density of a forward scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/has-density-2.md) is the probability that a uniformly random context is charged. Here density means the limit of the expected fraction selected in a uniformly random string as its length tends to infinity.
+
+**Random order.** With $O$ [drawn uniformly](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/random-order.md) independently of the string, the [density over both choices](../has-random-density-minimizer-scheme.md) averages the charged-context probability over $O$. For fixed $\epsilon > 0$ and $k > (3+\epsilon)\log_\sigma(w+1)$, the [random-minimizer density theorem](../random-minimizer-density.md) gives $2/(w+1) + o(1/w)$ as $w \to \infty$. See also the [little-o formulation](../random-minimizer-density-is-little-o.md) and the [density factor](../tendsto-random-minimizer-density-factor.md), which is the density multiplied by $w+1$.
+
+## Remarks
+
+Zheng, Kingsford and Marçais state the count as Lemma 2 (Specific Density by Charged Contexts) of their paper on polar sets: for a sequence $S$ and a minimizer, this minimizer selects as many locations as there are charged contexts, plus 1 (2021, Section 2.2.3). There they assume $S$ to be fairly long relative to these parameters (2021, Section 2.1), so the case of a string shorter than one window, which has no selected position and no context, stays implicit. In their earlier paper, the source of the Lemma and the Theorem, they write instead that counting the $k$-mers picked in a string is the same as counting the charged contexts; put differently, the density comes from charged contexts alone (2020, Section 2.1), as the later paper also says informally before its Lemma 2; read as an equality of the two counts, this is one short of their Lemma 2's count, and their conclusion is that the density equals the probability that a uniformly random context is charged.
+
+## Sources
+
+- H. Zheng, C. Kingsford and G. Marçais, "Improved design and analysis of practical minimizers", Bioinformatics 36 (Suppl. 1) (2020), Section 2.1 (Definitions 1–4, Lemma 1) and Section 2.3.1 (Theorem 3), <https://doi.org/10.1093/bioinformatics/btaa472> (PMC8248892).
+- H. Zheng, C. Kingsford and G. Marçais, "Sequence-specific minimizers via polar sets", Bioinformatics 37 (Suppl. 1) (2021), Section 2.1 (Definition 1) and Section 2.2.3 (Definition 4, Lemma 2), the count of selected positions, <https://doi.org/10.1093/bioinformatics/btab313> (PMC8686682).

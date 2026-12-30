@@ -73,18 +73,28 @@ theorem markingSurjective_minimal {A D : SSet.{u}} (f : A ⟶ D)
   refine ⟨A.σ (0 : Fin 1) a, ⟨a, rfl⟩, ?_⟩
   exact (SSet.σ_naturality_apply f (0 : Fin 1) a).trans ((congrArg (D.σ (0 : Fin 1)) ha).trans hd)
 
-/-- Vertex coverage and the actual selected-edge image condition cover the entire original target marking. -/
+/-- Vertex coverage and the actual selected-edge image condition on non-degenerate selected edges
+  cover the entire original target marking. A selected target edge that is already degenerate needs
+  no selected preimage, since vertex coverage supplies a degenerate one; requiring a selected
+  preimage for every selected edge is the special case. -/
 theorem markingSurjective_selected {A D : SSet.{u}} {E : Set (A _⦋1⦌)} {F : Set (D _⦋1⦌)}
     (f : withEdges A E ⟶ withEdges D F) (hf : Function.Surjective (f.hom.app (op ⦋0⦌)))
-    (hE : ∀ e : D _⦋1⦌, e ∈ F → ∃ a : A _⦋1⦌, a ∈ E ∧ f.hom.app (op ⦋1⦌) a = e) :
+    (hE : ∀ e : D _⦋1⦌, e ∈ F → e ∉ (min D).marking →
+      ∃ a : A _⦋1⦌, a ∈ E ∧ f.hom.app (op ⦋1⦌) a = e) :
     MarkingSurjective f := by
-  intro e he
-  rcases he with he | he
-  · obtain ⟨d, hd⟩ := he
+  have hdeg : ∀ e : D _⦋1⦌, e ∈ (min D).marking →
+      ∃ a : A _⦋1⦌, a ∈ (withEdges A E).marking ∧ f.hom.app (op ⦋1⦌) a = e := by
+    intro e he
+    obtain ⟨d, hd⟩ := he
     obtain ⟨a, ha⟩ := hf d
     refine ⟨A.σ (0 : Fin 1) a, Or.inl ⟨a, rfl⟩, ?_⟩
     exact (SSet.σ_naturality_apply f.hom (0 : Fin 1) a).trans ((congrArg (D.σ (0 : Fin 1)) ha).trans hd)
-  · obtain ⟨a, ha, h⟩ := hE e he
-    exact ⟨a, Or.inr ha, h⟩
+  intro e he
+  rcases he with he | he
+  · exact hdeg e he
+  · by_cases hm : e ∈ (min D).marking
+    · exact hdeg e hm
+    · obtain ⟨a, ha, h⟩ := hE e he hm
+      exact ⟨a, Or.inr ha, h⟩
 
 end SSet.Marked

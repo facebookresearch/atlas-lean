@@ -2,6 +2,7 @@
 
 Modules and vector spaces over topological rings with continuous operations: continuous linear, multilinear, alternating and affine maps and equivalences, closed submodules and topological complements, finite-dimensional spaces, module topologies, weak and weak-star topologies, and topologies on spaces of continuous linear maps; normed and Banach spaces are in Analysis.
 
+- [Continuous perfect pairings](continuous-perfect-pairings/README.md)
 - [Finite-dimensional subspaces are complete](complete-of-finite-dimensional.md)
 - [Closed submodule of a module equipped with a topology](closed-linear-subspace.md)
 - [Weak-star topology on the continuous dual](weak-star-topology.md)
@@ -25,3 +26,4 @@ Modules and vector spaces over topological rings with continuous operations: con
 - [Weak topologies from bilinear pairings](weak-topologies-from-bilinear-pairings/README.md)
 - [Continuous multilinear maps](continuous-multilinear-maps/README.md)
 - [Topologies defined by seminorms](topologies-defined-by-seminorms/README.md)
+- [Linear maps on finite-dimensional spaces are continuous](linear-maps-on-finite-dimensional-spaces-are-continuous.md)

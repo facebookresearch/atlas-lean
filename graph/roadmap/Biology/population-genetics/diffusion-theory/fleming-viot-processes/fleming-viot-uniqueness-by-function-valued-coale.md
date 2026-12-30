@@ -10,21 +10,24 @@ For $n = 1$ the duality reads $\mathbb E \langle f, X_t \rangle = \langle e^{tB}
 
 ## Depends on
 
-- [Fleming-Viot moment hierarchy: triangular bounded Volterra system and unique solvability](fleming-viot-moment-hierarchy-triangular-bounded.md)
-- [Fleming-Viot martingale-problem solutions satisfy the moment hierarchy (bounded mutation)](fleming-viot-martingale-problem-solutions-satisf.md)
-- [From one-time marginal uniqueness to fdd uniqueness for martingale problems](../../../../Probability/markov-chains/martingale-problems/from-one-time-marginal-uniqueness-to-fdd-uniquen.md)
+- [Fleming–Viot moment hierarchy: a triangular bounded Volterra system with unique solutions](fleming-viot-moment-hierarchy-triangular-bounded.md)
+- [Fleming–Viot martingale-problem solutions satisfy the moment hierarchy](fleming-viot-martingale-problem-solutions-satisf.md)
+- [Uniqueness of one-time marginals implies uniqueness of finite-dimensional distributions for martingale problems](../../../../Probability/markov-chains/martingale-problems/from-one-time-marginal-uniqueness-to-fdd-uniquen.md)
 
 ## Proof depends on
 
 - [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
+- [Probability measures carried by a compact set](../../../../Dynamics/ergodic-theory/invariant-laws-and-extensions/is-compact-set-of-measure-eq-one.md)
+- [Probability measures on a separable space form a metrizable space](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-separable-space-are-metrizable.md)
+- [Finite measures are determined by integrals of bounded continuous functions](../../../../MeasureTheory/measures/regular-measures/measures-determined-by-continuous-integrals.md)
+- [Duality between Fleming–Viot processes and coalescents](fleming-viot-duality-and-lookdown/fleming-viot-coalescent-duality.md)
+- [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
 
 ## Expansion
 
-A full proof page must still establish:
-
-- that the polynomials separate the points of $\mathcal M_1(E)$ and the density argument on the compact space $\mathcal M_1(E)$ with the weak topology;
-- the cases $n = 1$ and finite $E$.
+- Separation of points of $\mathcal M_1(E)$ by the polynomials $\Phi_f$ and their uniform density in $C(\mathcal M_1(E))$ for the weak topology on $\mathcal M_1(E)$.
+- The first-moment identity for $n = 1$ and the reduction to $K$-allele moment duality for finite $E$.
 
 ## Sources
 

@@ -662,13 +662,12 @@ private theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
     ∑ j ∈ Ico m n, (g (j + 1) - g j) = g n - g m := by
   rw [sum_Ico_eq_sub _ hmn, sum_range_sub, sum_range_sub]; ring
 
-/-- **Refinement estimate.** Let `h` be monotone on `[a, b]` and let `T` refine the tagged
-partition `P`. If `|f (ξₖ) - f x| ≤ ω` whenever `x` lies in the `k`-th subinterval of `P` (with
-tag `ξₖ`), then the Riemann–Stieltjes sums over `P` and `T` differ by at most `ω (h b - h a)`. -/
-theorem abs_rsSum_sub_le_of_isRefinement {f h : ℝ → ℝ} {ω : ℝ} (hh : MonotoneOn h (Icc a b))
-    (P T : TaggedPartition a b) (href : T.toPartition.IsRefinement P.toPartition)
-    (hω : ∀ k < P.n, ∀ x ∈ Icc (P.pointN k) (P.pointN (k + 1)), |f (P.tagN k) - f x| ≤ ω) :
-    |rsSum f h P - rsSum f h T| ≤ ω * (h b - h a) := by
+-- The refinement estimate with a separate oscillation bound `ω k` on each subinterval of `P`.
+theorem abs_rsSum_sub_le_sum_of_isRefinement {f h : ℝ → ℝ} (hh : MonotoneOn h (Icc a b))
+    (P T : TaggedPartition a b) (href : T.toPartition.IsRefinement P.toPartition) (ω : ℕ → ℝ)
+    (hω : ∀ k < P.n, ∀ x ∈ Icc (P.pointN k) (P.pointN (k + 1)), |f (P.tagN k) - f x| ≤ ω k) :
+    |rsSum f h P - rsSum f h T| ≤
+      ∑ k ∈ range P.n, ω k * (h (P.pointN (k + 1)) - h (P.pointN k)) := by
   obtain ⟨ψ, hψ, hψ0, hψn, hψpt⟩ := Partition.exists_index_of_isRefinement href
   set Δ : ℕ → ℝ := fun j => h (T.pointN (j + 1)) - h (T.pointN j)
   have hΔ : ∀ j, 0 ≤ Δ j := fun j =>
@@ -701,15 +700,25 @@ theorem abs_rsSum_sub_le_of_isRefinement {f h : ℝ → ℝ} {ω : ℝ} (hh : Mo
           ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), f (T.tagN j) * Δ j)|
       ≤ ∑ k ∈ range P.n, |∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), f (P.tagN k) * Δ j -
           ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), f (T.tagN j) * Δ j| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ k ∈ range P.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), ω * Δ j := by
+    _ ≤ ∑ k ∈ range P.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), ω k * Δ j := by
         refine sum_le_sum fun k hk => ?_
         rw [← sum_sub_distrib]
         refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)
         rw [← sub_mul, abs_mul, abs_of_nonneg (hΔ j)]
         exact mul_le_mul_of_nonneg_right (hω k (Finset.mem_range.mp hk) _ (htag k hk j hj)) (hΔ j)
-    _ = ω * (h b - h a) := by
-        simp_rw [← mul_sum, ← hblock]
-        rw [P.toPartition.sum_range_sub_pointN]
+    _ = ∑ k ∈ range P.n, ω k * (h (P.pointN (k + 1)) - h (P.pointN k)) := by
+        refine sum_congr rfl fun k _ => ?_
+        rw [← mul_sum, ← hblock]
+
+/-- **Refinement estimate.** Let `h` be monotone on `[a, b]` and let `T` refine the tagged
+partition `P`. If `|f (ξₖ) - f x| ≤ ω` whenever `x` lies in the `k`-th subinterval of `P` (with
+tag `ξₖ`), then the Riemann–Stieltjes sums over `P` and `T` differ by at most `ω (h b - h a)`. -/
+theorem abs_rsSum_sub_le_of_isRefinement {f h : ℝ → ℝ} {ω : ℝ} (hh : MonotoneOn h (Icc a b))
+    (P T : TaggedPartition a b) (href : T.toPartition.IsRefinement P.toPartition)
+    (hω : ∀ k < P.n, ∀ x ∈ Icc (P.pointN k) (P.pointN (k + 1)), |f (P.tagN k) - f x| ≤ ω) :
+    |rsSum f h P - rsSum f h T| ≤ ω * (h b - h a) := by
+  simpa only [← mul_sum, P.toPartition.sum_range_sub_pointN] using
+    abs_rsSum_sub_le_sum_of_isRefinement hh P T href (fun _ => ω) hω
 
 /-- **Cauchy criterion.** If for every `ε > 0` there is a partition `P` such that any two tagged
 refinements of `P` have Riemann–Stieltjes sums within `ε`, then `f` is integrable against `h`. -/

@@ -5,6 +5,7 @@
 - [Best polynomial approximation to a resolvent on a real interval](best-polynomial-approximation-to-a-resolvent.md)
 - [Chebyshev equioscillation theorem (sufficiency)](not-lt-of-equioscillates.md)
 - [De la Vallée Poussin's theorem](de-la-vallee-poussin.md)
+- [Optimal Schur sampling on an interior segment](optimal-schur-sampling-on-an-interior-segment.md)
 
 ## Related topics
 

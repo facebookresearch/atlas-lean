@@ -13,18 +13,28 @@ Conventions: a finite simplicial complex is described by its vertex set and the 
 
 ## Depends on
 
+
 - [Integral singular homology](../../algebraic-topology/homology-cohomology/hurewicz-theorem/integral-homology.md)
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [ℓ∞-cohomology of a space with real coefficients](space-l-infinity-cohomology.md)
 
 ## Proof depends on
 
-None.
+
+- [Cellular cochains bounded on deck orbits compute ℓ∞-cohomology](cellular-l-infinity-cohomology.md)
+- [Torus products have nonzero ℓ∞-cohomology for infinite fundamental group](l-infinity-torus-product-nonvanishing.md)
+- [ℓ∞-cohomology is invariant under passage to finite-index subgroups](l-infinity-finite-index-invariance.md)
+- [Adian–Rabin theorem: Markov properties of finitely presented groups are undecidable](../../../GroupTheory/presentations-and-decision-problems/isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/adian-rabin-theorem.md)
 
 ## Expansion
 
-The key input is that a connected CW complex $X$ with finite $1$-skeleton and infinite fundamental group has $H^{n+1}_{(\infty)}((S^1)^n \times X; \mathbb{R}) \ne 0$ for every $n \ge 0$: in degree $1$, the distance from a base vertex in the universal cover is an unbounded $0$-cochain with bounded coboundary, which gives a nonzero class. For clause 1 (Theorem 7.2), given a finite presentation of a group $H$ form $G = \mathbb{Z}^{n-1} \times H$. If $H$ is infinite, $H^n_{(\infty)}(G; \mathbb{R}) \ne 0$ by the nonvanishing result applied to a cellular $K(H, 1)$ with finite $1$-skeleton; if $H$ is finite, $G$ has a finite-index subgroup isomorphic to $\mathbb{Z}^{n-1}$, so it has the same $\ell^\infty$-cohomology (Remark 2.8), which vanishes in degree $n$ for dimensional reasons. Deciding vanishing would therefore decide finiteness of $H$, contradicting the Adian–Rabin theorem for the class of finite groups. Clause 2 needs a different input, a sequence of complexes rather than of presentations. It follows from Theorem 7.3 with $m = n + 1$: by Novikov's results (Section 10 of the survey of Volodin, Kuznetsov and Fomenko), for every $d \ge 6$ there is an effective sequence of finite $d$-dimensional simplicial complexes $Y_i$, each either contractible or with infinite fundamental group, such that no algorithm decides, given $i$, which case holds. Take $d \ge \max\{6, m - n + 1\}$ and let $X_i$ be the $m$-skeleton of a triangulation of $(S^1)^{n-1} \times Y_i$. Since $n < m$, $H^n_{(\infty)}(X_i; \mathbb{R}) \cong H^n_{(\infty)}((S^1)^{n-1} \times Y_i; \mathbb{R})$, which by Proposition 7.1 is nonzero exactly when $\pi_1(Y_i)$ is infinite, that is, exactly when $Y_i$ is not contractible. A good expansion links Proposition 7.1, the invariance of $\ell^\infty$-cohomology under passing to finite-index subgroups, the Adian–Rabin theorem for finiteness, and Novikov's sequence of complexes $Y_i$.
+Proposition 7.1 supplies the common nonvanishing input. In degree one, distance from a fixed vertex in the lifted $1$-skeleton is unbounded, but its cellular coboundary is bounded by $1$ in absolute value on edges. There are finitely many orbits of vertices, so orbitwise boundedness in degree zero is equivalent to uniform boundedness. Every primitive differs from the distance function by a constant, so none is bounded on orbits. For a positive-dimensional torus factor, the proof tests the product cocycle on products of long shortest paths with cubical boxes. The ratio of its value to the boundary norm grows without bound, while the boundary cells lie in finitely many deck orbits.
+
+**Finite presentations (Theorem 7.2).** From a finite presentation of $H$, construct one of $G=\mathbb Z^{n-1}\times H$ by adjoining $n-1$ mutually commuting generators and requiring them to commute with the generators of $H$. If $H$ is infinite, use a cellular $K(H,1)$ with finite $1$-skeleton and take its product with the $(n-1)$-torus. A $K(H,1)$ here is a connected CW complex with fundamental group $H$ and contractible universal cover. The product is a $K(G,1)$, so its ℓ∞-cohomology agrees with that of $G$ (Remark 2.3), and Proposition 7.1 gives nonvanishing. If $H$ is finite, apply finite-index invariance to $\mathbb Z^{n-1}\times\{1\}$. Its classifying space is the $(n-1)$-torus, which has no $n$-cells, so its degree-$n$ ℓ∞-cohomology vanishes. Thus a vanishing test would decide finiteness. The linked Adian–Rabin theorem applies because finiteness is invariant under isomorphism, the trivial group is finite and finitely presented, and no finite group contains the finitely presented group $\mathbb Z$.
+
+**Finite simplicial complexes (Theorem 7.3, $1\le n<m$, in particular $m=n+1$).** The external input is Novikov’s sequence: for each integer $d\ge 6$ an algorithm outputs a finite $d$-dimensional simplicial complex $Y_i$ on input $i\ge 0$, each $Y_i$ is either contractible or has infinite fundamental group, and no algorithm decides the contractible case from the index. Milizia invokes this result from Section 10 of Volodin, Kuznetsov and Fomenko rather than proving it. Choose $d\ge\max\{6,m-n+1\}$, compute a triangulation of $(S^1)^{n-1}\times Y_i$, and take its $m$-skeleton $X_i$. Because $m\ge 2$, this inclusion preserves the fundamental group, and because $n+1\le m$, it preserves the lifted cells and coboundaries needed in degree $n$. Thus the cellular computation identifies the degree-$n$ ℓ∞-cohomology of $X_i$ with that of the full product. Proposition 7.1 gives nonvanishing when $\pi_1(Y_i)$ is infinite. If $Y_i$ is contractible, the full product is homotopy equivalent to the $(n-1)$-torus, so its degree-$n$ ℓ∞-cohomology vanishes. A vanishing test would therefore decide which $Y_i$ are contractible.
 
 ## Sources
 

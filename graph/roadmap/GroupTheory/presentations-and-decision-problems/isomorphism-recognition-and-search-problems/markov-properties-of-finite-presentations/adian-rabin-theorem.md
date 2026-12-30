@@ -13,12 +13,16 @@ Conventions: the input is a finite presentation $\langle x_1, \dots, x_n \mid r_
 
 ## Depends on
 
+- [Markov property of finitely presented groups](markov-property-of-fp-groups.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
+- [The left factor embeds in the free product of two monoids](../../products-extensions-and-words-in-presented-group/the-monoid-presented-by-two-unital-magmas/left-factor-embeds-in-the-free-product.md)
+- [The right factor embeds in the free product of two monoids](../../products-extensions-and-words-in-presented-group/the-monoid-presented-by-two-unital-magmas/right-factor-embeds-in-the-free-product.md)
+- [Britton's lemma](../../../free-groups/free-products/brittons-lemma.md)
 
 ## Expansion
 

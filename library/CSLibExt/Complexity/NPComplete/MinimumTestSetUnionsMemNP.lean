@@ -11,10 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.MinimumTestSetUnionsDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -58,7 +60,7 @@ or adapted from another module, each with a note naming its source: the verifier
 `polyVerifyOf`, adapted from `verify`, `verify_of_decode*` and `polyVerify` of
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and stated for any raw check;
 `decodeNat_of_decode` and `size_decodeNat_le`, copies of private lemmas of that module;
-`frames_of_decode`, `natStep`, `natFinish`, `scan_nat_aux` and `scan_nat`, adapted from
+`frames_of_decode`, adapted from
 `CSLibExt.Complexity.NPComplete.KAnonymityMemNP` and the private `blocks_of_decode` of
 `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`; and `length_encode_list_le`, which
 generalizes the proof of `Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le`. The layout
@@ -74,7 +76,6 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.NPComplete.MinimumTestSet (MinimumTestSetInstance)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open Cslib.Complexity.FramedCNF (normalizeNat)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Helpers copied from other modules
@@ -144,34 +145,6 @@ private theorem frames_of_decode {α : Type} [BitstringEncoding α] {r : List Bo
   change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
--- The scan that makes a binary payload canonical: copy it, and end it with `true` if it ends
--- with `false`. Adapted from the private `natStep` and `natFinish` of `KAnonymityMemNP`.
-private def natStep : Option Bool → Bool → Option Bool × List Bool := fun _ b => (some b, [b])
-
-private def natFinish : Option Bool → List Bool
-  | some false => [true]
-  | _ => []
-
--- Adapted from the private `scan_nat_aux` and `scan_nat` of `KAnonymityMemNP`.
-private theorem scan_nat_aux : ∀ (q : Option Bool) (p : List Bool),
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q)
-  | q, [] => by simp [scan]
-  | q, b :: p => by
-    rw [scan, natStep]
-    simp only [List.cons_append, List.nil_append, scan_nat_aux (some b) p]
-    cases p with
-    | nil => rfl
-    | cons c p =>
-      cases h : (c :: p).getLast? with
-      | none => simp at h
-      | some x => simp [h]
-
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some c => cases c <;> simp [natFinish]
 
 -- `PolynomialEncoding.list_nat_encode_length_le` for lists of any type, adapted from its proof.
 private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (m : ℕ)
@@ -421,6 +394,7 @@ private def ltRaw (N v : List Bool) : Bool := decide (decodeNat v < decodeNat N)
 private def entriesRaw (N s : List Bool) : Bool := allF ltRaw N s
 
 -- A raw list of numbers without repetitions: no canonical payload occurs twice.
+open KAnonymity (natStep natFinish) in
 private def nodupRaw (s : List Bool) : Bool :=
   FrameCount.countCheck false (frameMap natStep natFinish none s) [true, true]
 
@@ -506,12 +480,7 @@ private def verify : List Bool × List Bool → Bool :=
 /-! ### The raw check reads the decoded instance -/
 
 private theorem isEmpty_eq (p : List Bool) : p.isEmpty = !decide (0 < decodeNat p) := by
-  cases p with
-  | nil => rfl
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h => by simpa using (decodeNat_eq_zero_iff _).mp h
-    simp only [List.isEmpty_cons, Nat.pos_iff_ne_zero, ne_eq, this, not_false_eq_true,
-      decide_true, Bool.not_true]
+  rw [← FrameHelpers.notEmpty_eq, Bool.not_not]
 
 -- A raw list of Booleans that decodes is the frames of its entries.
 private theorem bools_of_decode {r : List Bool} {bs : List Bool}
@@ -551,6 +520,7 @@ private theorem frameLt_trueFrames (K : List Bool) {r : List Bool} {bs : List Bo
   rw [bools_of_decode h, trueFrames_frames, frameLt, undelimitBlocks_flatten_delimit]
   simp
 
+open KAnonymity (natStep natFinish scan_nat) in
 private theorem nodupRaw_eq {r : List Bool} {s : List ℕ} (h : bitDecode r = some s) :
     nodupRaw r = decide s.Nodup := by
   obtain ⟨ps, rfl, hf⟩ := frames_of_decode h
@@ -652,6 +622,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : MinimumTestSetInstance} {c : 
 
 /-! ### The verifier is polynomial-time -/
 
+open KAnonymity (natStep natFinish) in
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame

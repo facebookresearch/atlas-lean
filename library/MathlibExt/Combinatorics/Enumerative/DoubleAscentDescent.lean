@@ -155,11 +155,39 @@ public theorem isDoubleDescentAt_decomposeFin'Symm_zero {n : ℕ} (p : Fin (n + 
     p.succAbove (σ (Fin.succ 0)) < p.succAbove (σ 0)) ↔ _
   simp [show 0 + 2 < n + 3 by omega]
 
+namespace ascDesGF
+
+abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
+abbrev R := MvPolynomial (Fin 2) ℚ
+noncomputable abbrev P : R := MvPolynomial.X 0
+noncomputable abbrev Q : R := MvPolynomial.X 1
+
+noncomputable def weight {n : ℕ} (σ : Perm n) : R :=
+  P ^ permAscents σ * Q ^ permDescents σ
+
+public theorem card_adjacent {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop)
+    [DecidableRel r] :
+    (Finset.univ.filter fun i : Fin (n + 1) =>
+      ∃ h : i.val + 1 < n + 1, r i ⟨i.val + 1, h⟩).card =
+      ∑ i : Fin n, if r i.castSucc i.succ then 1 else 0 := by
+  rw [Finset.card_filter, Fin.sum_univ_castSucc]
+  simp
+  rfl
+
+public theorem ascents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
+    permAscents σ = ∑ i : Fin n, if σ i.castSucc < σ i.succ then 1 else 0 :=
+  card_adjacent (fun i j => σ i < σ j)
+
+public theorem descents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
+    permDescents σ = ∑ i : Fin n, if σ i.succ < σ i.castSucc then 1 else 0 :=
+  card_adjacent (fun i j => σ j < σ i)
+
+end ascDesGF
+
 namespace dascDdesGF_231_312
 
 open Equiv.Perm
-
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
+open ascDesGF (Perm R)
 
 -- In an avoider, every entry between the endpoints of an inversion lies between their values.
 private def Good {n : ℕ} (σ : Perm n) : Prop :=
@@ -251,7 +279,6 @@ private theorem good_insert {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
               obtain ⟨hkj, hj0⟩ := h 0 j k h0j hjk' hk
               exact ⟨hkj, hj0.le⟩
 
-private abbrev R := MvPolynomial (Fin 2) ℚ
 private noncomputable abbrev Y : R := MvPolynomial.X 0
 private noncomputable abbrev Z : R := MvPolynomial.X 1
 

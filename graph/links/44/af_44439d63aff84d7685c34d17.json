@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/interprocedural-dataflow-analysis/same-level-valid-paths.md"}], "id": "af_44439d63aff84d7685c34d17", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.Supergraph.IsSameLevelValid"}}]}

@@ -6,6 +6,11 @@ $$[\boldsymbol x^{\boldsymbol k}]g=[\boldsymbol x^{\boldsymbol k}\boldsymbol y^{
 
 This uses the [ordinary elementary diagonal](../../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md) on each disjoint pair $(x_i,y_i)$, retaining $x_i$. It is not the univariate main diagonal of $R$.
 
+## Depends on
+
+- [Algebraic element](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/algebraic-element-and-algebraic-extension.md)
+- [Rational formal power series at the origin](rational-formal-power-series.md)
+
 ## Expansion
 
 A good expansion of Proposition 2.39 (p. 66) identifies the local-algebra and rational-witness prerequisites; the original proof cited in the chapter notes (p. 72) still needs to be checked.

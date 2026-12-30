@@ -1,19 +1,14 @@
 # Low-security observational determinism
 
-Let configurations $m = \langle M, e\rangle$ of a nondeterministic concurrent language produce event traces $m \Downarrow T$, here the sequences $T = [M_0, M_1, \dots]$ of memory states
-of the execution, and let $\approx_\zeta$ relate configurations that a low observer at level $\zeta$ cannot distinguish (see
-[security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)). For traces, $T \approx_\zeta T'$ holds if for every memory location $L$
-the sequences $T(L) = [M_0(L), M_1(L), \dots]$ and $T'(L)$ of its contents are equal up to stuttering and up to one being a prefix of the other, comparing values by $\approx_\zeta$. A program is
-*observationally deterministic* for $\zeta$ if
+Fix a transition system on configurations $m$ (for instance the configurations $\langle M, e\rangle$ of a nondeterministic concurrent language), a set of initial configurations, a memory projection giving the value $M(L)$ at each memory location $L$ of a configuration, a relation $\approx_\zeta$ on initial configurations that a low observer at level $\zeta$ cannot distinguish (see [security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)) and, at each location, an equivalence relation on its values. A run, finite or infinite, produces the event trace $T = [M_0, M_1, \dots]$ of memory states of its configurations, written $m \Downarrow T$ for a run from $m$. Two traces $T$ and $T'$ are *compatible*, $T \approx_\zeta T'$, if for every location $L$ the sequences $T(L) = [M_0(L), M_1(L), \dots]$ and $T'(L)$ of its contents are [equal up to stuttering and up to one being a prefix of the other](../stuttering-and-prefix-comparisons/location-traces-compatible.md), comparing values by the equivalence of the location. The system is *observationally deterministic* for $\zeta$ if
 
 $$m \approx_\zeta m' \wedge m \Downarrow T \wedge m' \Downarrow T' \implies T \approx_\zeta T'$$
 
-for all initial configurations: every execution looks the same to the low observer, however the scheduler resolves nondeterminism. Unlike possibilistic definitions, the
-condition is preserved by refinement of the scheduler. The relation $\approx_\zeta$ on traces is not transitive.
+for all runs from initial configurations: every execution looks the same to the low observer, however the scheduler resolves nondeterminism. The condition is [preserved by refinement of the scheduler](restrict.md), that is, by removing transitions.
 
-## Depends on
+## Remarks
 
-- [Security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)
+The source's claims beyond the statement above. On possibilistic conditions: "However, a system that satisfies the possibilistic security condition may have a refinement that does not." (Section 2.2.) "This definition has the advantage over possibilistic security properties that it is immune to refinement attacks, eliminating covert channels based on the observation of the probabilities of possible results." (Section 7.) On the relation on traces: "this decision implies that the $\approx_\zeta$ relation on traces is not an equivalence relation (transitivity fails). To see why, consider the three traces $T_1 = [v_0, v_1]$, $T_2 = [v_0, v_1, v_2]$, $T_3 = [v_0, v_1, v_3]$, we have $T_2 \approx_\zeta T_1$ and $T_1 \approx_\zeta T_3$ but $T_2 \not\approx_\zeta T_3$." (Section 2.4.)
 
 ## Sources
 

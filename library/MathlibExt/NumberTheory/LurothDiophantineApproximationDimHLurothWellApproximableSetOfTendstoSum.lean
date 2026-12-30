@@ -37,22 +37,15 @@ open scoped ENNReal Topology
 
 section Helpers
 
-open exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero (denominator_pos)
-
-private lemma digit_two {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
-    2 ≤ lurothDigitSeq x n := by
-  obtain ⟨ha, hb⟩ := lurothConvergent_lt_le x hx n
-  have h : (1 : ℝ) < lurothDigitSeq x n :=
-    sub_pos.mp (pos_of_mul_pos_left (one_div_pos.mp (ha.trans_le hb)) (Nat.cast_nonneg _))
-  exact_mod_cast h
+open exists_not_antitone_dimH_lurothWellApproximableSet_eq_zero (denominator_pos digit_ge_two)
 
 private lemma den_strict {x : ℝ} (hx : x ∈ Set.Ioc 0 1) :
     StrictMono (lurothDenominator (lurothDigitSeq x)) := by
   apply strictMono_nat_of_lt_succ
   intro n
   rw [lurothDenominator_succ]
-  have ha := digit_two hx n
-  have hb := digit_two hx (n + 1)
+  have ha := digit_ge_two hx n
+  have hb := digit_ge_two hx (n + 1)
   exact lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (by omega))
     (lt_mul_of_one_lt_right (Nat.mul_pos (denominator_pos hx n) (by omega)) hb)
 
@@ -139,7 +132,7 @@ private lemma encode_exists (a : Triple) :
   rcases a with ⟨_, x, hx, n, rfl⟩
   let d := lurothDigitSeq x
   let w : WordIndex := ⟨n, d n - 2, fun i => d i - 2⟩
-  have hd (j : ℕ) : 2 ≤ d j := digit_two hx j
+  have hd (j : ℕ) : 2 ≤ d j := digit_ge_two hx j
   have he (j : ℕ) (hj : j ≤ n) : decode w j = d j := by
     rcases hj.eq_or_lt with rfl | h
     · simp [decode, w, Nat.sub_add_cancel (hd _)]
@@ -283,7 +276,7 @@ private lemma crossing_error {x : ℝ} (hx : x ∈ Set.Ioc 0 1) (n : ℕ) :
     x - (lurothConvergent (lurothDigitSeq x) n : ℝ) ≤
       2 / (lurothDenominator (lurothDigitSeq x) (n + 1) : ℝ) := by
   have h := (lurothConvergent_lt_le x hx (n + 1)).2
-  have hd : (2 : ℝ) ≤ lurothDigitSeq x (n + 1) := by exact_mod_cast digit_two hx _
+  have hd : (2 : ℝ) ≤ lurothDigitSeq x (n + 1) := by exact_mod_cast digit_ge_two hx _
   have hq := Nat.cast_pos (α := ℝ) |>.mpr (denominator_pos hx (n + 1))
   have he := h.trans (one_div_le_one_div_of_le hq
     (le_mul_of_one_le_left hq.le (by linarith)))

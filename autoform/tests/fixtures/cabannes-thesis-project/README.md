@@ -8,10 +8,8 @@ tests use its infrastructure and its populated Cabannes thesis slice.
 Developed with [AutoformBot](https://github.com/facebookresearch/autoform-bot).
 
 The project pins stable Lean and Mathlib `v4.32.2` releases plus the upstream
-REPL commit tagged `v4.32.0`. `autoform render` writes the blueprint as MkDocs
-source for a leanblueprint-styled mathematical book with an aggregate progress
-view, direct Lean source icons, and dependency maps of the project and each
-chapter.
+REPL commit tagged `v4.32.0`. `autoform render` writes its graph's data: the
+whole-project map and the dependency catalog.
 
 Its theorem DAG deliberately shows a partial state: the Full Supervision
 chapter is proved; in the Infimum Loss chapter the infimum loss theorem is

@@ -21,7 +21,7 @@ where $\lambda_k^{(1)}$ are the Chern classes of the weight-$1$ eigensheaf of th
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
-- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-for-simple-hurwitz-numbers.md)
+- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-and-its-proof/elsv-formula-for-simple-hurwitz-numbers.md)
 
 ## Expansion
 

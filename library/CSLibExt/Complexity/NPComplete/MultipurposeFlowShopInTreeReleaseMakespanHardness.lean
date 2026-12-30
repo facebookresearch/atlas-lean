@@ -862,6 +862,28 @@ private theorem correct (k n : ℕ) (bs : Bits) (hl : bs.length = (pairs n).leng
   simp only [multipurposeFlowShopInTreeReleaseMakespanDec, bitDecode_bitEncode,
     decide_eq_true_eq, Board.wellFormed, graph_iff k n bs hl, hl, true_and]
 
+/-- **One-stage reduction from SAT.** A polynomial-time map sends every bit string to the
+encoding of a well-formed shop with a positive deadline and exactly one stage, listing all
+machines in order. The shop is feasible exactly when SAT accepts the input. -/
+public theorem exists_singleStage_reduction :
+    ∃ f : List Bool → MultipurposeFlowShopInTreeReleaseMakespanInstance,
+      IsPolyTime (fun x => bitEncode (f x)) ∧
+      (∀ x, WellFormed (f x) ∧ (f x).2.1 = [List.range (f x).1] ∧ 0 < (f x).2.2.2.2) ∧
+      ∀ x, Cslib.CookLevin.satDec x = multipurposeFlowShopInTreeReleaseMakespanDec
+        (bitEncode (f x)) := by
+  refine ⟨fun x => (input (flipKG (reduceClique x))).shop,
+    (isPolyTime_reduceClique.comp isPolyTime_flipKG).comp polyOutput,
+    fun x => ⟨Board.wellFormed _, rfl, Nat.succ_pos _⟩, fun x => ?_⟩
+  rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG]
+  simp only [reduceClique]
+  cases Cslib.CookLevin.decodeCNF x with
+  | none =>
+    simp only [noKG, flipKG, decodeKG_encodeKG, List.map_nil]
+    exact correct 1 0 [] rfl
+  | some φ =>
+    simp only [toClique, flipKG, decodeKG_encodeKG]
+    exact correct _ _ _ (by simp [cliqueBits])
+
 /-- **SAT reduces to `FMPM|intree; r_i; p_ij = 1|C_max`.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
@@ -870,15 +892,7 @@ and Johnson (1977); Brucker and Knust, *Complexity results for scheduling proble
 public theorem satDec_polyManyOneRed_multipurposeFlowShopInTreeReleaseMakespan :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec multipurposeFlowShopInTreeReleaseMakespanDec := by
-  refine ⟨_, (isPolyTime_reduceClique.comp isPolyTime_flipKG).comp polyOutput, fun x => ?_⟩
-  rw [satDec_eq_cliqueDec_reduceClique, cliqueDec_eq_indSetDec_flipKG]
-  simp only [Function.comp_apply, reduceClique]
-  cases Cslib.CookLevin.decodeCNF x with
-  | none =>
-    simp only [noKG, flipKG, decodeKG_encodeKG, List.map_nil]
-    exact correct 1 0 [] rfl
-  | some φ =>
-    simp only [toClique, flipKG, decodeKG_encodeKG]
-    exact correct _ _ _ (by simp [cliqueBits])
+  obtain ⟨f, hf, -, h⟩ := exists_singleStage_reduction
+  exact ⟨fun x => bitEncode (f x), hf, h⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopInTreeReleaseMakespan

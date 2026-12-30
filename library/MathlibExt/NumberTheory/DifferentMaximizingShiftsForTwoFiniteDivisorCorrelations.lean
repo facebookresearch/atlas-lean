@@ -5015,71 +5015,7 @@ private def witsP2 (x : ℕ) : ℕ :=
       (if x < 14 then (if x < 13 then 461085521325 else 461085521325)
       else (if x < 15 then 461085521325 else 461085521325))))
 
-private def witsP3 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then (if x < 1 then 461085521325 else 461085521325)
-      else (if x < 3 then 461085521325 else 461085521325))
-    else
-      (if x < 6 then (if x < 5 then 461085521325 else 461085521325)
-      else (if x < 7 then 461085521325 else 461085521325)))
-  else
-    (if x < 12 then
-      (if x < 10 then (if x < 9 then 461085521325 else 461085521325)
-      else (if x < 11 then 461085521325 else 461085521325))
-    else
-      (if x < 14 then (if x < 13 then 461085521325 else 461085521325)
-      else (if x < 15 then 461085521325 else 461085521325))))
-
-private def witsP4 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then (if x < 1 then 461085521325 else 461085521325)
-      else (if x < 3 then 461085521325 else 461085521325))
-    else
-      (if x < 6 then (if x < 5 then 461085521325 else 461085521325)
-      else (if x < 7 then 461085521325 else 461085521325)))
-  else
-    (if x < 12 then
-      (if x < 10 then (if x < 9 then 461085521325 else 461085521325)
-      else (if x < 11 then 461085521325 else 461085521325))
-    else
-      (if x < 14 then (if x < 13 then 461085521325 else 461085521325)
-      else (if x < 15 then 461085521325 else 461085521325))))
-
-private def witsP5 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then (if x < 1 then 461085521325 else 461085521325)
-      else (if x < 3 then 461085521325 else 461085521325))
-    else
-      (if x < 6 then (if x < 5 then 461085521325 else 461085521325)
-      else (if x < 7 then 461085521325 else 461085521325)))
-  else
-    (if x < 12 then
-      (if x < 10 then (if x < 9 then 461085521325 else 461085521325)
-      else (if x < 11 then 461085521325 else 461085521325))
-    else
-      (if x < 14 then (if x < 13 then 461085521325 else 461085521325)
-      else (if x < 15 then 461085521325 else 461085521325))))
-
-private def witsP6 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then (if x < 1 then 461085521325 else 461085521325)
-      else (if x < 3 then 461085521325 else 461085521325))
-    else
-      (if x < 6 then (if x < 5 then 461085521325 else 461085521325)
-      else (if x < 7 then 461085521325 else 461085521325)))
-  else
-    (if x < 12 then
-      (if x < 10 then (if x < 9 then 461085521325 else 461085521325)
-      else (if x < 11 then 461085521325 else 461085521325))
-    else
-      (if x < 14 then (if x < 13 then 461085521325 else 461085521325)
-      else (if x < 15 then 461085521325 else 461085521325))))
-
-private def witsP7 (x : ℕ) : ℕ :=
+private def commonWitnessTable (x : ℕ) : ℕ :=
   (if x < 8 then
     (if x < 4 then
       (if x < 2 then (if x < 1 then 461085521325 else 461085521325)
@@ -5102,12 +5038,8 @@ private def wits (n : ℕ) : ℕ :=
   let j := n / 8 % 16;
   let s := n / 128;
   let v :=
-    (if s < 4 then
-      (if s < 2 then (if s < 1 then witsP0 j else witsP1 j)
-      else (if s < 3 then witsP2 j else witsP3 j))
-    else
-      (if s < 6 then (if s < 5 then witsP4 j else witsP5 j)
-      else (if s < 7 then witsP6 j else (if s < 8 then witsP7 j else witsP8 j))));
+    (if s < 2 then (if s < 1 then witsP0 j else witsP1 j)
+    else (if s < 3 then witsP2 j else (if s < 8 then commonWitnessTable j else witsP8 j)));
   (v >>> (5 * (n % 8))) % 32
 
 private def masksP0 (x : ℕ) : ℕ :=
@@ -5270,71 +5202,7 @@ private def masksP4 (x : ℕ) : ℕ :=
         (if x < 15 then 5444559409426798761962165427323722014720
         else 5444559409426798761962165427323722014720))))
 
-private def masksP5 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then
-        (if x < 1 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 3 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))
-    else
-      (if x < 6 then
-        (if x < 5 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 7 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)))
-  else
-    (if x < 12 then
-      (if x < 10 then
-        (if x < 9 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 11 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))
-    else
-      (if x < 14 then
-        (if x < 13 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 15 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))))
-
-private def masksP6 (x : ℕ) : ℕ :=
-  (if x < 8 then
-    (if x < 4 then
-      (if x < 2 then
-        (if x < 1 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 3 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))
-    else
-      (if x < 6 then
-        (if x < 5 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 7 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)))
-  else
-    (if x < 12 then
-      (if x < 10 then
-        (if x < 9 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 11 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))
-    else
-      (if x < 14 then
-        (if x < 13 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720)
-      else
-        (if x < 15 then 5444559409426798761962165427323722014720
-        else 5444559409426798761962165427323722014720))))
-
-private def masksP7 (x : ℕ) : ℕ :=
+private def commonMaskTable (x : ℕ) : ℕ :=
   (if x < 8 then
     (if x < 4 then
       (if x < 2 then
@@ -5377,8 +5245,7 @@ private def masks (n : ℕ) : ℕ :=
       (if s < 2 then (if s < 1 then masksP0 j else masksP1 j)
       else (if s < 3 then masksP2 j else masksP3 j))
     else
-      (if s < 6 then (if s < 5 then masksP4 j else masksP5 j)
-      else (if s < 7 then masksP6 j else (if s < 8 then masksP7 j else masksP8 j))));
+      (if s < 5 then masksP4 j else (if s < 8 then commonMaskTable j else masksP8 j)));
   (v >>> (17 * (n % 8))) % 131072
 
 private def tab (n : ℕ) (k : Fin 2) (i : Fin 17) : ℕ :=

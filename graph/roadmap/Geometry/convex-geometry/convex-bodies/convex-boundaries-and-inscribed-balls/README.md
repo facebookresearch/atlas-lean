@@ -3,11 +3,23 @@
 The local bending of a smooth surface can determine the global shape of its enclosed solid. Supporting planes and nearest-point projection relate its normal directions and boundary distances to quantities in Euclidean space. An inradius question probes a different feature: curvature bounds alone do not prevent distant parts of the boundary from approaching one another.
 
 - [When local bending determines a convex side](convex-side.md)
-- [Parametrising a convex boundary from inside or from infinity](rays-and-graphs.md)
+- [A smooth strictly convex boundary is a graph along a recession direction](rays-and-graphs.md)
 - [Supporting directions and total Gaussian curvature](support-directions.md)
 - [Comparing exterior routes with travel along the boundary](exterior-routes.md)
 - [How little space a curvature-controlled boundary can enclose](small-inballs.md)
 - [When a unit ball must fit](guaranteed-inballs.md)
+- [Attaching two orientable tubes to three spheres yields a sphere and a torus](three-spheres-first-tubing.md)
+- [Attaching two orientable tubes to a sphere and a torus yields a genus-two surface](sphere-torus-second-tubing.md)
+- [Vanishing boundary homology forces vanishing first homology inside](boundary-mod-two-homology.md)
+
+## Rays, recession directions and noncompact surfaces
+
+- [A ray from an interior point meets a compact convex boundary once](unique-ray-endpoint-from-interior.md)
+- [Radial parametrization of a smooth compact convex boundary](radial-diffeomorphism-of-compact-convex-boundary.md)
+- [A ray direction propagates throughout a closed convex set](ray-direction-is-a-recession-direction.md)
+- [A closed unbounded convex set has a recession direction](recession-direction-of-closed-unbounded-convex-set.md)
+- [A noncompact properly embedded surface of positive curvature is homeomorphic to the plane](noncompact-positive-curvature-surface-is-a-plane.md)
+- [A noncompact properly embedded surface of positive curvature lies in a circular cone](noncompact-positive-curvature-surface-in-cone.md)
 
 ## Sources
 

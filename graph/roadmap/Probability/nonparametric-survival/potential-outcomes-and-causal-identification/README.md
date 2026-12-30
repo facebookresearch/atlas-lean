@@ -61,8 +61,12 @@
 
 ## Effect measures and mediation
 
+- [Constant mean differences and mean ratios collapse over an independent covariate](constant-mean-differences-and-ratios-collapse.md)
+- [A constant odds ratio is strictly attenuated by averaging](strict-attenuation-of-a-constant-odds-ratio.md)
 - [Collapsibility of effect measures without confounding](collapsibility-odds-ratio-non-collapsibility-without-confounding.md)
-- [Natural direct and indirect effects: decomposition of the total effect](natural-direct-and-indirect-effects-mediation-formula.md)
+- [Average controlled direct effect at a fixed setting](average-controlled-direct-effect-at-a-fixed-setting.md)
+- [Natural direct effect at a single unit](natural-direct-effect-at-a-single-unit.md)
+- [When the two forward natural effects add to the total effect](when-the-forward-natural-effects-add.md)
 
 ## Truncated endpoints at a horizon
 

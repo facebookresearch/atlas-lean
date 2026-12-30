@@ -373,14 +373,6 @@ section Proofs
 
 variable (H : ι → List V) (h : ℕ → V) (len : V → ℕ)
 
-private theorem iteOfPos {c : Prop} [Decidable c] {α : Sort*} {x y : α} (hc : c) :
-    (if c then x else y) = x := by
-  simp [hc]
-
-private theorem iteOfNeg {c : Prop} [Decidable c] {α : Sort*} {x y : α} (hc : ¬ c) :
-    (if c then x else y) = y := by
-  simp [hc]
-
 omit [DecidableEq ι] in
 /-- **Membership in the positions on a node.** For an oriented node `v` and a cohort position `o`,
 `o ∈ positionsOn H v` if and only if `nodeAt H o = some v`.
@@ -611,18 +603,18 @@ private theorem prefixWeight_zero_eq {R : Type*} [CommRing R] (ρ : R) (o : Pos 
   rw [forwardVec_congr (initVec H h) (K' := fun _ => switchKernel (positionsOn H (h 0)) ρ)
     fun t ht => by
       simp only [kern, baseSteps]
-      rw [List.getElem?_replicate, iteOfPos (by simpa [baseSteps] using ht)]
+      rw [List.getElem?_replicate, if_pos (by simpa [baseSteps] using ht)]
       exact stepKernel_false H ρ (h 0), hlen]
   rw [forwardVec_switchKernel _ _ _ (fun s hs => by
-    simp only [initVec, iteOfNeg (mt (mem_positionsOn H).2 hs)])]
+    simp only [initVec, if_neg (mt (mem_positionsOn H).2 hs)])]
   have hs : ∑ s', initVec (R := R) H h s' = ((positionsOn H (h 0)).card : R) := by
     simp [initVec, sum_boole, positionsOn]
   by_cases ho : nodeAt H o = some (h 0)
-  · rw [iteOfPos ((mem_positionsOn H).2 ho), iteOfPos ho, hs,
+  · rw [if_pos ((mem_positionsOn H).2 ho), if_pos ho, hs,
       ← pow_add_mul_switchCoeff ρ (positionsOn H (h 0)).card]
     simp [initVec, ho]
     ring
-  · rw [iteOfNeg (mt (mem_positionsOn H).1 ho), iteOfNeg ho]
+  · rw [if_neg (mt (mem_positionsOn H).1 ho), if_neg ho]
 
 private theorem prefixWeight_succ_eq {R : Type*} [CommRing R] (ρ : R) (b : ℕ) (o : Pos H) :
     prefixWeight H h len ρ (b + 1) o = if nodeAt H o = some (h (b + 1)) then
@@ -654,21 +646,21 @@ private theorem prefixWeight_succ_eq {R : Type*} [CommRing R] (ρ : R) (b : ℕ)
     simp only [kern, baseSteps]
     rw [List.getElem?_append_right (by omega),
       show L + (1 + t) - (baseSteps h len b).length = t + 1 by simp [L]; omega,
-      List.getElem?_cons_succ, List.getElem?_replicate, iteOfPos ht]
+      List.getElem?_cons_succ, List.getElem?_replicate, if_pos ht]
     exact stepKernel_false H ρ (h (b + 1))
   have hsupp : ∀ s ∉ positionsOn H (h (b + 1)), boundaryVec H h len ρ b s = 0 := fun s hs => by
-    simp only [boundaryVec, stepKernel, iteOfNeg (mt (mem_positionsOn H).2 hs), mul_zero,
+    simp only [boundaryVec, stepKernel, if_neg (mt (mem_positionsOn H).2 hs), mul_zero,
       sum_const_zero]
   rw [h1, h2, h3, forwardVec_switchKernel _ _ _ hsupp]
   by_cases ho : nodeAt H o = some (h (b + 1))
-  · rw [iteOfPos ((mem_positionsOn H).2 ho), iteOfPos ho]
-  · rw [iteOfNeg (mt (mem_positionsOn H).1 ho), iteOfNeg ho]
+  · rw [if_pos ((mem_positionsOn H).2 ho), if_pos ho]
+  · rw [if_neg (mt (mem_positionsOn H).1 ho), if_neg ho]
 
 private theorem prefixWeight_eq_zero {R : Type*} [CommRing R] (ρ : R) (b : ℕ) {o : Pos H}
     (ho : nodeAt H o ≠ some (h b)) : prefixWeight H h len ρ b o = 0 := by
   cases b with
-  | zero => rw [prefixWeight_zero_eq, iteOfNeg ho]
-  | succ b => rw [prefixWeight_succ_eq, iteOfNeg ho]
+  | zero => rw [prefixWeight_zero_eq, if_neg ho]
+  | succ b => rw [prefixWeight_succ_eq, if_neg ho]
 
 private theorem boundaryVec_eq {R : Type*} [CommRing R] (ρ : R) (b : ℕ) {o : Pos H}
     (ho : nodeAt H o = some (h (b + 1))) :
@@ -723,7 +715,7 @@ theorem prefixWeight_eq_classWeight {R : Type*} [CommRing R] (ρ : R) :
       prefixWeight H h len ρ b s = classWeight H h len ρ b a
   | 0, a, s, hs => by
     rw [mem_classSet_iff] at hs
-    rw [prefixWeight_zero_eq, iteOfPos hs.1, classWeight]
+    rw [prefixWeight_zero_eq, if_pos hs.1, classWeight]
   | b + 1, a, s, hs => by
     have ih := prefixWeight_eq_classWeight ρ b
     rw [mem_classSet_iff] at hs
@@ -748,11 +740,11 @@ theorem prefixWeight_eq_classWeight {R : Type*} [CommRing R] (ρ : R) :
       intro o _
       by_cases hext : 0 < (o.2 : ℕ) ∧ nodeAt H (prevPos H o) = some (h b)
       · have hc : classOf H h (b + 1) o = classOf H h b (prevPos H o) := by
-          rw [classOf, iteOfPos hext]
-        rw [iteOfPos hext.1, hc, iteOfPos (by have := classOf_le H h b (prevPos H o); omega)]
+          rw [classOf, if_pos hext]
+        rw [if_pos hext.1, hc, if_pos (by have := classOf_le H h b (prevPos H o); omega)]
         exact ih _ _ ((mem_classSet_iff H h).2 ⟨hext.2, rfl⟩)
-      · have hc : classOf H h (b + 1) o = b + 1 := by rw [classOf, iteOfNeg hext]
-        rw [hc, iteOfNeg (show ¬ (b + 1 ≠ b + 1) from fun hb => hb rfl)]
+      · have hc : classOf H h (b + 1) o = b + 1 := by rw [classOf, if_neg hext]
+        rw [hc, if_neg (show ¬ (b + 1 ≠ b + 1) from fun hb => hb rfl)]
         split_ifs with hk
         · exact prefixWeight_eq_zero H h len ρ b fun hp => hext ⟨hk, hp⟩
         · rfl
@@ -772,14 +764,14 @@ theorem prefixWeight_eq_classWeight {R : Type*} [CommRing R] (ρ : R) :
           (if classOf H h (b + 1) o ≠ b + 1 then classWeight H h len ρ b (classOf H h (b + 1) o)
             else 0) = 0 := by
         refine sum_eq_zero fun o ho => ?_
-        rw [((mem_classSet_iff H h).1 ho).2, iteOfNeg (by simp)]
+        rw [((mem_classSet_iff H h).1 ho).2, if_neg (by simp)]
       rw [hlast, add_zero]
       have hmid : ∀ a' ∈ range (b + 1), ∑ o ∈ classSet H h a' (b + 1),
           (if classOf H h (b + 1) o ≠ b + 1 then classWeight H h len ρ b (classOf H h (b + 1) o)
             else 0) = ((classSet H h a' (b + 1)).card : R) * classWeight H h len ρ b a' := by
         intro a' ha'
         have ha'b : a' ≠ b + 1 := by simp at ha'; omega
-        rw [sum_congr rfl fun o ho => by rw [((mem_classSet_iff H h).1 ho).2, iteOfPos ha'b],
+        rw [sum_congr rfl fun o ho => by rw [((mem_classSet_iff H h).1 ho).2, if_pos ha'b],
           sum_const, nsmul_eq_mul]
       rw [sum_congr rfl hmid]
       rw [hAdef, activeClasses]
@@ -790,12 +782,12 @@ theorem prefixWeight_eq_classWeight {R : Type*} [CommRing R] (ρ : R) :
       simp [he] at hne
     have hsumB : ∑ o', boundaryVec H h len ρ b o' = w * ρ * T + (1 - ρ) * A := by
       rw [← sum_subset (subset_univ (positionsOn H (h (b + 1)))) fun o _ ho => by
-        simp only [boundaryVec, stepKernel, iteOfNeg (mt (mem_positionsOn H).2 ho), mul_zero,
+        simp only [boundaryVec, stepKernel, if_neg (mt (mem_positionsOn H).2 ho), mul_zero,
           sum_const_zero]]
       rw [sum_congr rfl fun o ho => boundaryVec_eq H h len ρ b ((mem_positionsOn H).1 ho),
         sum_add_distrib, ← mul_sum, ← mul_sum, hA, sum_const, nsmul_eq_mul]
       ring
-    rw [prefixWeight_succ_eq, iteOfPos hnode, boundaryVec_eq H h len ρ b hnode, hsumB,
+    rw [prefixWeight_succ_eq, if_pos hnode, boundaryVec_eq H h len ρ b hnode, hsumB,
       hcont s hnode, hcls, classWeight]
     have hq := pow_add_mul_switchCoeff ρ w n
     change _ = ρ * (1 - ρ + (w : R) * ρ) ^ n * (A + B) +

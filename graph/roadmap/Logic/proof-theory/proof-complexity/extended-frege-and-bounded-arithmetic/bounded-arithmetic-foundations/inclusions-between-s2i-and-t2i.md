@@ -18,12 +18,18 @@ and for every $i \ge 1$, each fragment $S^i_2$ and $T^i_2$ is finitely axiomatiz
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
+- [Buss's theory $T_2$](../bounded-arithmetic-correspondences/buss-t2.md)
 - [Equivalence of PIND and LIND over BASIC](equivalence-of-pind-and-lind.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [Buss's theory $S_2$](../bounded-arithmetic-correspondences/buss-s2.md)
+- [Buss's theory $T_2$](../bounded-arithmetic-correspondences/buss-t2.md)
 - [Equivalence of PIND and LIND over BASIC](equivalence-of-pind-and-lind.md)
 
 ## Sources

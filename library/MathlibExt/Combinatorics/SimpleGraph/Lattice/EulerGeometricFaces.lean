@@ -50,11 +50,6 @@ theorem egf_loop_barrier_on_support {a : Site 2} (Vc : (hypercubicLattice 2).Wal
   push Not at hbar
   exact jec_leftRegion_bdEdge_support Vc hadj (hbar hadj)
 
-theorem egf_leftRegion_sameSide {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {x y : Site 2} (h : (latticeMinusBarrier (jec_leftRegion Vc)).Reachable x y) :
-    (x ∈ jec_leftRegion Vc ↔ y ∈ jec_leftRegion Vc) :=
-  barrier_sameSide_of_reachable (jec_leftRegion Vc) h
-
 theorem egf_rayCount_zero_above (z : Site 2) {x y : Site 2}
     (w : (hypercubicLattice 2).Walk x y) (R : ℤ)
     (hsupp : ∀ p ∈ w.support, p 1 ≤ R) (hz : R + 1 ≤ z 1) :

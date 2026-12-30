@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 
+import Mathlib.LinearAlgebra.Matrix.Unique
 import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.RingTheory.SimpleRing.Matrix
@@ -2217,16 +2218,6 @@ private def piSigma {F : Type*} [CommSemiring F] {ι : Type*} {J : ι → Type*}
   map_mul' _ _ := rfl
   commutes' _ := rfl
 
-private def functionCongr {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
-    {ι κ : Type*} (e : ι ≃ κ) : (ι → A) ≃ₐ[F] (κ → A) where
-  toFun f k := f (e.symm k)
-  invFun f i := f (e i)
-  left_inv f := by funext i; simp
-  right_inv f := by funext i; simp
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
-
 private def piReindex {F : Type*} [CommSemiring F] {ι κ : Type*}
     {A : ι → Type*} {B : κ → Type*}
     [∀ i, Semiring (A i)] [∀ j, Semiring (B j)]
@@ -2252,21 +2243,6 @@ private def piRangeSplit {F : Type*} [CommSemiring F] (A : ℕ → Type*)
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
-
-private lemma pi_empty_equiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
-    {ι : Type*} [IsEmpty ι] {B : ι → Type*} [∀ i, Semiring (B i)] [∀ i, Algebra F (B i)] :
-    Nonempty ((A × ((i : ι) → B i)) ≃ₐ[F] A) := by
-  refine ⟨{ toFun := Prod.fst
-            invFun := fun a ↦ (a, fun i ↦ isEmptyElim i)
-            left_inv := ?_
-            right_inv := fun _ ↦ rfl
-            map_mul' := fun _ _ ↦ rfl
-            map_add' := fun _ _ ↦ rfl
-            commutes' := fun _ ↦ rfl }⟩
-  intro a
-  apply Prod.ext
-  · rfl
-  · funext i; exact isEmptyElim i
 
 section
 
@@ -2430,48 +2406,10 @@ private def piFibers {F : Type*} [CommSemiring F] {ι κ : Type*} [Fintype ι]
   (piReindex (fiberReindex f c hc) (fun _ ↦ AlgEquiv.refl)).trans
     (piSigma (fun k (_ : Fin (c k)) ↦ A k))
 
-private def matrixOne (F : Type*) [Field F] [Algebra ℚ F] :
-    Matrix (Fin 1) (Fin 1) F ≃ₐ[ℚ] F where
-  toFun x := x 0 0
-  invFun x := fun _ _ ↦ x
-  left_inv x := by
-    funext i j
-    exact congrArg₂ x (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' x y := by simp [Matrix.mul_apply]
-  commutes' x := by simp [Matrix.algebraMap_eq_diagonal]
-
 private def rationalCyclotomic : CyclotomicField 1 ℚ ≃ₐ[ℚ] ℚ := by
   letI : IsCyclotomicExtension {1} ℚ ℚ :=
     IsCyclotomicExtension.singleton_one_of_algebraMap_bijective (fun x ↦ ⟨x, rfl⟩)
   exact IsCyclotomicExtension.algEquiv {1} ℚ (CyclotomicField 1 ℚ) ℚ
-
-private def singletonRangeAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A] :
-    (Range 0 0 → A) ≃ₐ[F] A where
-  toFun f := f ⟨0, Nat.zero_le _, le_refl _⟩
-  invFun x := fun _ ↦ x
-  left_inv f := by
-    funext i
-    apply congrArg f
-    apply Subtype.ext
-    change 0 = i.val
-    have := i.prop
-    omega
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
-
-private def finOneAlgEquiv {F A : Type*} [CommSemiring F] [Semiring A] [Algebra F A] :
-    (Fin 1 → A) ≃ₐ[F] A where
-  toFun f := f 0
-  invFun x := fun _ ↦ x
-  left_inv f := by funext i; exact congrArg f (Subsingleton.elim _ _)
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  commutes' _ := rfl
 
 private abbrev LinearAlgebra (p h m : ℕ) :=
   (i : LinearIndex p h m) → Matrix (Fin 1) (Fin 1) (CyclotomicField (p ^ linearLevel i) ℚ)
@@ -2497,7 +2435,8 @@ private lemma linear_formula (p h m : ℕ) (hp : p.Prime) :
   let e0 : LinearAlgebra p h m ≃ₐ[ℚ]
       ((L : Range 0 (max h m)) → Fin (linearMultiplicity p h m L.val) →
         CyclotomicField (p ^ L.val) ℚ) :=
-    (AlgEquiv.piCongrRight (fun i ↦ matrixOne _)).trans
+    (AlgEquiv.piCongrRight (fun _ ↦ by
+      convert! Matrix.uniqueAlgEquiv (m := Fin 1) (R := ℚ))).trans
       (piFibers f (fun L ↦ linearMultiplicity p h m L.val) hf
         (fun L ↦ CyclotomicField (p ^ L.val) ℚ))
   let A (L : ℕ) := Fin (linearMultiplicity p h m L) → CyclotomicField (p ^ L) ℚ
@@ -2506,18 +2445,19 @@ private lemma linear_formula (p h m : ℕ) (hp : p.Prime) :
   have eunit : Nonempty (((L : Range 0 0) → A L.val) ≃ₐ[ℚ] ℚ) := by
     have e : ((L : Range 0 0) → A L.val) ≃ₐ[ℚ] (Range 0 0 → A 0) :=
       AlgEquiv.piCongrRight (fun L ↦ AlgEquiv.cast (A := A) (by have := L.prop; omega))
-    refine ⟨e.trans (singletonRangeAlgEquiv.trans ?_)⟩
+    refine ⟨e.trans ((AlgEquiv.funUnique ℚ (Set.Icc (0 : ℕ) 0) (A 0)).trans ?_)⟩
     change (Fin (linearMultiplicity p h m 0) → CyclotomicField (p ^ 0) ℚ) ≃ₐ[ℚ] ℚ
     rw [linearMultiplicity_zero, pow_zero]
-    exact finOneAlgEquiv.trans rationalCyclotomic
+    exact (AlgEquiv.funUnique ℚ (Fin 1) _).trans rationalCyclotomic
   have elo : Nonempty (((L : Range 1 (min h m)) → A L.val) ≃ₐ[ℚ]
       ((i : Set.Icc 1 (min h m)) → Fin (p ^ i.1 + p ^ (i.1 - 1)) → CyclotomicField (p ^ i.1) ℚ)) := by
     refine ⟨AlgEquiv.piCongrRight fun L ↦ ?_⟩
-    exact functionCongr (finCongr (linearMultiplicity_low L.prop.1 L.prop.2))
+    exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (linearMultiplicity_low L.prop.1 L.prop.2))
   have ehi : Nonempty (((L : Range (min h m + 1) (max h m)) → A L.val) ≃ₐ[ℚ]
       ((i : Set.Icc (min h m + 1) (max h m)) → Fin (p ^ min h m) → CyclotomicField (p ^ i.1) ℚ)) := by
     refine ⟨AlgEquiv.piCongrRight fun L ↦ ?_⟩
-    exact functionCongr (finCongr (linearMultiplicity_high (by have := L.prop; omega) L.prop.2))
+    exact AlgEquiv.piCongrLeft' ℚ _
+      (finCongr (linearMultiplicity_high (by have := L.prop; omega) L.prop.2))
   exact ⟨e0.trans (e1.trans
     (AlgEquiv.prodCongr eunit.some (e2.trans (AlgEquiv.prodCongr elo.some ehi.some))))⟩
 
@@ -2542,12 +2482,8 @@ private lemma shell_short (p H M d : ℕ) (hMH : M ≤ H) :
       (Fin (p ^ M) → Matrix (Fin d) (Fin d) (CyclotomicField (p ^ H) ℚ))) := by
   classical
   have : IsEmpty (Range (H + 1) M) := ⟨fun L ↦ by have := L.prop; omega⟩
-  have e := pi_empty_equiv (F := ℚ)
-    (A := Fin (p ^ min H M) → Matrix (Fin d) (Fin d) (CyclotomicField (p ^ H) ℚ))
-    (B := fun L : Range (H + 1) M ↦ (ZMod (p ^ H))ˣ →
-      Matrix (Fin d) (Fin d) (CyclotomicField (p ^ L.val) ℚ))
-  refine ⟨(shell_split p H M d).trans (e.some.trans ?_)⟩
-  exact functionCongr (finCongr (congrArg (p ^ ·) (min_eq_right hMH)))
+  refine ⟨(shell_split p H M d).trans (AlgEquiv.prodUnique.trans ?_)⟩
+  exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (congrArg (p ^ ·) (min_eq_right hMH)))
 
 private lemma shell_long (p H M d : ℕ) (hp : p.Prime) (hH : 1 ≤ H) (hHM : H ≤ M) :
     Nonempty (ShellAlgebra p H M d ≃ₐ[ℚ]
@@ -2562,8 +2498,9 @@ private lemma shell_long (p H M d : ℕ) (hp : p.Prime) (hH : 1 ≤ H) (hHM : H 
       rw [← pow_succ, Nat.sub_add_cancel hH]
     rw [he, Nat.mul_sub_left_distrib, mul_one]
   refine ⟨(shell_split p H M d).trans (AlgEquiv.prodCongr ?_ ?_)⟩
-  · exact functionCongr (finCongr (congrArg (p ^ ·) (min_eq_left hHM)))
-  · exact AlgEquiv.piCongrRight fun L ↦ functionCongr (Fintype.equivFinOfCardEq hcard)
+  · exact AlgEquiv.piCongrLeft' ℚ _ (finCongr (congrArg (p ^ ·) (min_eq_left hHM)))
+  · exact AlgEquiv.piCongrRight fun _ ↦
+      AlgEquiv.piCongrLeft' ℚ _ (Fintype.equivFinOfCardEq hcard)
 
 private def piProd {F : Type*} [CommSemiring F] {ι : Type*} (A B : ι → Type u)
     [∀ i, Semiring (A i)] [∀ i, Semiring (B i)]

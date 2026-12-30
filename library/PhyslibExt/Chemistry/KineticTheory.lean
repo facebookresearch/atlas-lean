@@ -42,8 +42,8 @@ hypothesis explicit: elastic reversal of the `x`-momentum at the wall, free flig
 walls, and isotropy `⟨vx²⟩ = ⟨vy²⟩ = ⟨vz²⟩ = (1 / 3) * ⟨v²⟩`. The pressure is defined as momentum
 transfer per unit area per unit time. The identification `⟨E_k⟩ = (3 / 2) * kB * T` is a
 modeling step: it is a hypothesis of `wallPressure_mul_volume_of_kineticEnergy` and is never
-derived. The pressure lemmas carry the physical-domain hypotheses `0 < N` and `0 < m`, and the
-consistency steps also `0 < kB` and `0 < T`, although the algebra does not use them. The
+derived. The pressure lemmas keep only `0 < N` (nonempty ensemble) and assume nothing about
+the signs of `m`, `kB`, or `T`. The
 effusion rate of each gas is assumed proportional to its mean speed, `rate = k * ⟨v⟩`; this
 proportionality is a hypothesis, not derived. The factor `k` packages the hole area, the
 number density and the flow regime, and the model does not resolve `k` into these components
@@ -113,10 +113,6 @@ noncomputable def mbSpeed (R T M v : ℝ) : ℝ :=
 
 private lemma rpow_three_halves {x : ℝ} (hx : 0 ≤ x) : x ^ (3 / 2 : ℝ) = x * √x := by
   rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add' hx (by norm_num), Real.rpow_one,
-    Real.sqrt_eq_rpow]
-
-private lemma rpow_five_halves {x : ℝ} (hx : 0 ≤ x) : x ^ (5 / 2 : ℝ) = x ^ 2 * √x := by
-  rw [show (5 / 2 : ℝ) = 2 + 1 / 2 by norm_num, Real.rpow_add' hx (by norm_num), Real.rpow_two,
     Real.sqrt_eq_rpow]
 
 private lemma div_two_mul_mul {R T M : ℝ} (hR : 0 < R) (hT : 0 < T) :
@@ -329,24 +325,22 @@ lemma expect_speed_sq_of_isotropy {ι : Type*} {s : Finset ι} {vx vy vz : ι �
   rw [Finset.expect_add_distrib, Finset.expect_add_distrib, hiso.1, hiso.2.1, hiso.2.2]
   ring
 
--- `hNpos` and `hm` are frozen contract domain conditions, unused by the proof.
-set_option linter.unusedVariables false in
 /-- Elastic-wall pressure law (CH08.3): `p * V = (1 / 3) * N * m * ⟨v²⟩`.
 
-Model hypotheses: the gas is the finite ensemble `s` of `N` particles of mass `m` in a cube of
-side `L > 0` and volume `V = L ^ 3`, with wall area `L ^ 2`; particle `i` has velocity
+Model hypotheses: the gas is the finite ensemble `s` of `N > 0` particles of real mass `m` in a
+cube of side `L > 0` and volume `V = L ^ 3`, with wall area `L ^ 2`; particle `i` has velocity
 components `vx i`, `vy i`, `vz i`; a collision with the wall perpendicular to `x` reverses the
 `x`-momentum and transfers `Δp i = 2 * m * |vx i|`; a particle with `vx i ≠ 0` returns to
 that wall after the round-trip time `τ i = 2 * L / |vx i|`; and isotropy
 `⟨vx²⟩ = ⟨vy²⟩ = ⟨vz²⟩ = (1 / 3) * v2` holds for the ensemble mean `⟨·⟩ = 𝔼 i ∈ s, ·`, where
 `v2` is the mean square speed (`expect_speed_sq_of_isotropy`). `V > 0` follows from `0 < L`.
-The algebraic identity holds generally, but the lemma carries the physical-domain hypotheses
-`hNpos : 0 < N` and `hm : 0 < m`. The flight-time equation is required only for
+Positivity of `N` is retained so the ensemble average `𝔼 i ∈ s` is over a nonempty finset rather
+than Mathlib's totalized `0 / 0 = 0` default. The flight-time equation is required only for
 `vx i ≠ 0`: a particle with `vx i = 0` never reaches the wall, has `Δp i = 0`, and contributes
 `0` regardless of its `τ i`, so no infinite flight time is represented as `τ i = 0`. -/
 lemma wallPressure_mul_volume {ι : Type*} {s : Finset ι} {Δp τ vx vy vz : ι → ℝ}
-    {m L V N v2 : ℝ} (hL : 0 < L) (hV : V = L ^ 3) (hN : (s.card : ℝ) = N) (hNpos : 0 < N)
-    (hm : 0 < m) (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
+    {m L V N v2 : ℝ} (hL : 0 < L) (hV : V = L ^ 3) (hN : (s.card : ℝ) = N) (_hNpos : 0 < N)
+    (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
     (hτ : ∀ i ∈ s, vx i ≠ 0 → τ i = 2 * L / |vx i|)
     (hiso : (𝔼 i ∈ s, vx i ^ 2) = 𝔼 i ∈ s, vy i ^ 2 ∧ (𝔼 i ∈ s, vy i ^ 2) = 𝔼 i ∈ s, vz i ^ 2 ∧
       (𝔼 i ∈ s, vz i ^ 2) = 1 / 3 * v2) :
@@ -362,36 +356,33 @@ lemma wallPressure_mul_volume {ι : Type*} {s : Finset ι} {Δp τ vx vy vz : ι
     hiso.1, hiso.2.1, hiso.2.2, hN, hV]
   field_simp
 
--- `hkB` and `hT` are frozen contract domain conditions, unused by the proof.
-set_option linter.unusedVariables false in
 /-- Consistency step (CH08.3): if, besides the hypotheses of `wallPressure_mul_volume`, `hEk`
 names the mean kinetic energy `Ek = (1 / 2) * m * v2` and the identification
-`hident : Ek = (3 / 2) * kB * T` holds, then `p * V = N * kB * T`. The identification is a
-modeling step, taken as a hypothesis and not derived. The lemma also carries the
-physical-domain hypotheses `hkB : 0 < kB` and `hT : 0 < T`, which the algebra does not use. -/
+`hident : Ek = (3 / 2) * kB * T` holds for real `kB, T`, then `p * V = N * kB * T`. The
+identification is a modeling step, taken as a hypothesis and not derived. -/
 lemma wallPressure_mul_volume_of_kineticEnergy {ι : Type*} {s : Finset ι}
     {Δp τ vx vy vz : ι → ℝ} {m L V N v2 Ek kB T : ℝ} (hL : 0 < L) (hV : V = L ^ 3)
-    (hN : (s.card : ℝ) = N) (hNpos : 0 < N) (hm : 0 < m) (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
+    (hN : (s.card : ℝ) = N) (hNpos : 0 < N) (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
     (hτ : ∀ i ∈ s, vx i ≠ 0 → τ i = 2 * L / |vx i|)
     (hiso : (𝔼 i ∈ s, vx i ^ 2) = 𝔼 i ∈ s, vy i ^ 2 ∧ (𝔼 i ∈ s, vy i ^ 2) = 𝔼 i ∈ s, vz i ^ 2 ∧
       (𝔼 i ∈ s, vz i ^ 2) = 1 / 3 * v2)
-    (hEk : Ek = 1 / 2 * m * v2) (hident : Ek = 3 / 2 * kB * T) (hkB : 0 < kB) (hT : 0 < T) :
+    (hEk : Ek = 1 / 2 * m * v2) (hident : Ek = 3 / 2 * kB * T) :
     wallPressure s Δp τ (L ^ 2) * V = N * kB * T := by
-  rw [wallPressure_mul_volume hL hV hN hNpos hm hΔp hτ hiso]
+  rw [wallPressure_mul_volume hL hV hN hNpos hΔp hτ hiso]
   linear_combination (2 / 3 * N) * (hEk.symm.trans hident)
 
 /-- Molar form of the consistency step (CH08.3): with the explicit bridges `N = n * NA` and
 `R = NA * kB`, `p * V = n * R * T`. -/
 lemma wallPressure_mul_volume_molar {ι : Type*} {s : Finset ι} {Δp τ vx vy vz : ι → ℝ}
     {m L V N v2 Ek kB T n NA R : ℝ} (hL : 0 < L) (hV : V = L ^ 3) (hN : (s.card : ℝ) = N)
-    (hNpos : 0 < N) (hm : 0 < m) (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
+    (hNpos : 0 < N) (hΔp : ∀ i ∈ s, Δp i = 2 * m * |vx i|)
     (hτ : ∀ i ∈ s, vx i ≠ 0 → τ i = 2 * L / |vx i|)
     (hiso : (𝔼 i ∈ s, vx i ^ 2) = 𝔼 i ∈ s, vy i ^ 2 ∧ (𝔼 i ∈ s, vy i ^ 2) = 𝔼 i ∈ s, vz i ^ 2 ∧
       (𝔼 i ∈ s, vz i ^ 2) = 1 / 3 * v2)
-    (hEk : Ek = 1 / 2 * m * v2) (hident : Ek = 3 / 2 * kB * T) (hkB : 0 < kB) (hT : 0 < T)
+    (hEk : Ek = 1 / 2 * m * v2) (hident : Ek = 3 / 2 * kB * T)
     (hNn : N = n * NA) (hR : R = NA * kB) :
     wallPressure s Δp τ (L ^ 2) * V = n * R * T := by
-  rw [wallPressure_mul_volume_of_kineticEnergy hL hV hN hNpos hm hΔp hτ hiso hEk hident hkB hT,
+  rw [wallPressure_mul_volume_of_kineticEnergy hL hV hN hNpos hΔp hτ hiso hEk hident,
     hNn, hR]
   ring
 

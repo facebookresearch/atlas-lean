@@ -55,11 +55,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **BINARY QUADRATIC DIOPHANTINE EQUATIONS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted binaryQuadraticDiophantine_mem_NP :
-    binaryQuadraticDiophantineDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to BINARY QUADRATIC DIOPHANTINE EQUATIONS.** The reduction is polynomial-time
 and preserves the decision on every bit string.
 

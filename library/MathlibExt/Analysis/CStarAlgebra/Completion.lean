@@ -36,14 +36,14 @@ namespace CStarAlgebra
 universe uA
 
 private theorem completionMapStar_involutive
-    (A : Type uA) [NormedRing A] [StarRing A] [CStarRing A]
+    (A : Type uA) [SeminormedRing A] [StarRing A] [ContinuousStar A]
     (x : UniformSpace.Completion A) :
     UniformSpace.Completion.map (star : A → A)
         (UniformSpace.Completion.map (star : A → A) x) = x := by
   exact (UniformSpace.Completion.completionStarRing A).star_involutive x
 
 private theorem completionMapStar_add
-    (A : Type uA) [NormedRing A] [StarRing A] [CStarRing A]
+    (A : Type uA) [SeminormedRing A] [StarRing A] [ContinuousStar A]
     (x y : UniformSpace.Completion A) :
     UniformSpace.Completion.map (star : A → A) (x + y) =
       UniformSpace.Completion.map (star : A → A) x +
@@ -51,7 +51,7 @@ private theorem completionMapStar_add
   exact (UniformSpace.Completion.completionStarRing A).star_add x y
 
 private theorem completionMapStar_mul
-    (A : Type uA) [NormedRing A] [StarRing A] [CStarRing A]
+    (A : Type uA) [SeminormedRing A] [StarRing A] [ContinuousStar A]
     (x y : UniformSpace.Completion A) :
     UniformSpace.Completion.map (star : A → A) (x * y) =
       UniformSpace.Completion.map (star : A → A) y *
@@ -59,8 +59,8 @@ private theorem completionMapStar_mul
   exact (UniformSpace.Completion.completionStarRing A).star_mul x y
 
 private theorem completionMapStar_smul
-    (A : Type uA) [NormedRing A] [NormedAlgebra ℂ A]
-    [StarRing A] [StarModule ℂ A] [CStarRing A]
+    (A : Type uA) [SeminormedRing A] [NormedSpace ℂ A]
+    [StarRing A] [StarModule ℂ A] [ContinuousStar A]
     (c : ℂ) (x : UniformSpace.Completion A) :
     UniformSpace.Completion.map (star : A → A) (c • x) =
       star c • UniformSpace.Completion.map (star : A → A) x := by

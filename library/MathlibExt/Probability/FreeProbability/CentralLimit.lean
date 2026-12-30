@@ -385,17 +385,17 @@ open free_central_limit
 
 variable {A : Type*} [Ring A] [Algebra ℂ A]
 
-set_option linter.unusedVariables false in
 /-- **The free central limit theorem** (Anderson, Guionnet and Zeitouni, *An Introduction to Random
-Matrices*, Lemma 5.3.32). Let `(A, φ)` be a noncommutative probability space with a tracial state:
-`φ` is linear, `φ 1 = 1`, `φ (x y) = φ (y x)` and `φ (x⋆ x) ≥ 0`. Let `a₀, a₁, …` be free
-self-adjoint elements with `φ aᵢ = 0`, `φ (aᵢ²) = 1` and `sup_i |φ (aᵢᵏ)| < ∞` for every `k`.
-Then `X_N = N^{-1/2} (a₀ + ⋯ + a_{N-1})` converges in moments to the standard semicircle law:
-for every `p`, `φ (X_Nᵖ)` tends to the number of noncrossing pair partitions of `{1, …, p}`,
-which is the `p`-th moment of the semicircle law. -/
-public theorem free_central_limit [StarRing A] [StarModule ℂ A] (φ : A →ₗ[ℂ] ℂ) (hφ : φ 1 = 1)
-    (htrace : ∀ x y, φ (x * y) = φ (y * x)) (hpos : ∀ x, 0 ≤ φ (star x * x))
-    (a : ℕ → A) (hfree : AreFree φ hφ a) (hsa : ∀ i, IsSelfAdjoint (a i))
+Matrices*, Lemma 5.3.32). Let `(A, φ)` be a noncommutative probability space: a complex unital
+algebra `A` with a linear functional `φ : A →ₗ[ℂ] ℂ` satisfying `φ 1 = 1`. Let `a₀, a₁, …` be free
+elements with `φ aᵢ = 0`, `φ (aᵢ²) = 1` and `sup_i |φ (aᵢᵏ)| < ∞` for every `k`. Then
+`X_N = N^{-1/2} (a₀ + ⋯ + a_{N-1})` converges in moments to the standard semicircle law: for every
+`p`, `φ (X_Nᵖ)` tends to the number of noncrossing pair partitions of `{1, …, p}`, which is the
+`p`-th moment of the semicircle law.
+The source assumes a `⋆`-algebra with a tracial state and self-adjoint `aᵢ`; the purely algebraic
+version without traciality, positivity, or `⋆`-structure is derived here. -/
+public theorem free_central_limit (φ : A →ₗ[ℂ] ℂ) (hφ : φ 1 = 1)
+    (a : ℕ → A) (hfree : AreFree φ hφ a)
     (hmean : ∀ i, φ (a i) = 0) (hvar : ∀ i, φ (a i ^ 2) = 1)
     (hbdd : ∀ k : ℕ, ∃ C : ℝ, ∀ i, ‖φ (a i ^ k)‖ ≤ C) (p : ℕ) :
     Tendsto (fun N : ℕ => φ (((((Real.sqrt N)⁻¹ : ℝ) : ℂ) • ∑ i ∈ Finset.range N, a i) ^ p))

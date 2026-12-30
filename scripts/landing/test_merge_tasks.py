@@ -24,10 +24,10 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "graph"))
 
 import merge_areas  # noqa: E402
-import next_task  # noqa: E402
 import preflight  # noqa: E402
 import test_preflight as tp  # noqa: E402
 import work_in_progress  # noqa: E402
+from test_picker import picker  # noqa: E402
 
 ENTRIES = merge_areas.load((HERE.parents[1] / merge_areas.FILE).read_text(encoding="utf-8"))  # this checkout's map
 MAIN = "4" * 40
@@ -222,7 +222,7 @@ class Holding(unittest.TestCase):
     def test_the_list_names_candidates_and_preflight_decides_on_write_access(self):
         """An onboarded author without write access holds nothing for preflight, which reads GitHub live; the
         in-progress list, which asks no one's permissions, still names them: its holders are candidates, and
-        next_task.py --merge says so, and that preflight decides."""
+        `autoform merge list` says so, and that preflight decides."""
         rival = (7060, pull("outsider", "2026-11-23T16:00:00Z", "merge/graph/a"))
         self.assertIsNone(problem(github(rival)))  # preflight: #7100 holds graph
         rows = [(7060, "outsider", "2026-11-23T16:00:00Z", ["graph"]),
@@ -235,7 +235,7 @@ class Holding(unittest.TestCase):
         for as_json in (False, True):
             out = io.StringIO()
             with self.subTest(as_json=as_json), contextlib.redirect_stdout(out):
-                next_task.merge_tasks(progress, as_json, False)
+                picker.merge_tasks(progress, as_json)
                 self.assertIn("snapshot: preflight --merge-task decides, live, at each enqueue", out.getvalue())
 
     def test_the_picker_names_no_holder_that_has_lapsed_since_the_list_was_built(self):
@@ -248,7 +248,7 @@ class Holding(unittest.TestCase):
                                              "since": stamp(now - dt.timedelta(hours=24, minutes=10))}}}
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            next_task.merge_tasks(progress, True, False)
+            picker.merge_tasks(progress, True)
         self.assertIsNone(json.loads(out.getvalue())["merge_tasks"]["lean"])
 
 

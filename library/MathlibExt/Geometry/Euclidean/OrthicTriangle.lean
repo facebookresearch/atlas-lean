@@ -394,10 +394,14 @@ public theorem orthocenter_eq_orthicTriangle_incenter (t : Affine.Triangle ℝ P
   · rw [hB, ← t.affineSpan_pair_altitudeFoot_eq_altitude 1, Set.pair_comm]
     exact mem_affineSpan_pair_iff_exists_lineMap_eq.mpr ⟨_, rfl⟩
 
-/-- The altitude feet of an acute triangle in a two-dimensional real Euclidean affine space
-are affinely independent, and its orthocenter is the incenter of their triangle: it lies in
-that triangle's interior and bisects each of its three unoriented vertex angles internally.
-The vertices and their corresponding altitude feet are indexed by `0`, `1`, and `2`.
+/-- The altitude feet of an acute triangle in any real Euclidean affine space are affinely
+independent, and its orthocenter is the incenter of their triangle: it lies in that triangle's
+interior and bisects each of its three unoriented vertex angles internally. The vertices and their
+corresponding altitude feet are indexed by `0`, `1`, and `2`.
+
+Johnson, Kedlaya (not read; unverified) and Wikipedia state the theorem in the Euclidean plane;
+the general statement in an arbitrary real Euclidean affine space (without requiring dimension `2`)
+is derived here.
 
 Sources: Roger A. Johnson, *Modern Geometry* (1929), §253 d, p. 163,
 https://archive.org/details/bwb_P9-AFM-481; Kiran S. Kedlaya, *Geometry Unbound*
@@ -405,7 +409,7 @@ https://archive.org/details/bwb_P9-AFM-481; Kiran S. Kedlaya, *Geometry Unbound*
 https://kskedlaya.org/geometryunbound/gu-060118.pdf; Wikipedia, *Orthocenter*,
 revision 1368357951, section on the orthic triangle,
 https://en.wikipedia.org/w/index.php?title=Orthocenter&oldid=1368357951. -/
-public theorem exists_orthic_incenter_eq_orthocenter (_hdim : Module.finrank ℝ V = 2)
+public theorem exists_orthic_incenter_eq_orthocenter
     (t : Affine.Triangle ℝ P) (hacute : t.AcuteAngled) :
     ∃ hfeet : AffineIndependent ℝ t.altitudeFoot,
       let orthic : Affine.Triangle ℝ P := ⟨t.altitudeFoot, hfeet⟩

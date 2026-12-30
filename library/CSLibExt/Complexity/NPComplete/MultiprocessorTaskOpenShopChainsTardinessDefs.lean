@@ -19,9 +19,9 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenc
 
 In three-field notation: `OMPT2|chains; p_ij = 1|ΣT_i`.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardinessWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+These definitions are shared by the membership proof in
+`MultiprocessorTaskOpenShopChainsTardinessMemNP` and the reduction in
+`TwoMachineChainTardiness.Hardness`.
 `MultiprocessorTaskOpenShopChainsLateJobsDefs` and
 `MultiprocessorTaskOpenShopChainsWeightedCompletionDefs` build on them.
 

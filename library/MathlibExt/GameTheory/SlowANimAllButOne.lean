@@ -162,7 +162,7 @@ public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin
     omega
   by_cases hred : SlowANimReduced {n - 1} (slowANimAfter p S)
   · left
-    have h5 := slowANim_n_sub_one_option_of_reduced n hn p hp S hS hSp hred j hj
+    have h5 := slowANim_n_sub_one_option_of_reduced n hn p S hS hSp j hj
     rw [slowANimReduction_eq_self_of_reduced hred] at hs' ho'
     rw [hs, hs', ho', ho] at h5
     obtain ⟨h1, h2⟩ := h5

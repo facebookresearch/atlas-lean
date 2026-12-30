@@ -190,42 +190,49 @@ private theorem kr_pos_eigenvector_of_sq
     {K : Type*} [TopologicalSpace K]
     (T : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (hT : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (T f) x)
-    (r : ℝ) (hr : 0 < r)
+    (r : ℝ) (hr : 0 ≤ r)
     (g : C(K, ℝ)) (hg0 : g ≠ 0) (hg : ∀ x, 0 ≤ g x)
     (hgg : (T ^ 2) g = (r ^ 2) • g) :
     ∃ f : C(K, ℝ), f ≠ 0 ∧ (∀ x, 0 ≤ f x) ∧ T f = r • f := by
-  have hT2 : (T ^ 2) g = T (T g) := by rw [pow_two]; rfl
-  have hTg : ∀ x, 0 ≤ (T g) x := hT g hg
-  refine ⟨T g + r • g, ?_, ?_, ?_⟩
-  · intro hcon
-    apply hg0
-    apply ContinuousMap.ext
-    intro x
-    have hx : (T g + r • g) x = 0 := by rw [hcon]; rfl
-    simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul] at hx
-    have h1 : 0 ≤ (T g) x := hTg x
-    have h2 : 0 ≤ r * g x := mul_nonneg hr.le (hg x)
-    have e1 : (T g) x = 0 := by
-      have := (add_eq_zero_iff_of_nonneg h1 h2).mp hx
-      exact this.1
-    have e2 : r * g x = 0 := by
-      have := (add_eq_zero_iff_of_nonneg h1 h2).mp hx
-      exact this.2
-    have : g x = 0 := by
-      rcases mul_eq_zero.mp e2 with h | h
-      · linarith
-      · exact h
-    exact this
-  · intro x
-    simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul]
-    exact add_nonneg (hTg x) (mul_nonneg hr.le (hg x))
-  · have hTf : T (T g + r • g) = T (T g) + r • T g := by rw [map_add, map_smul]
-    have hTT : T (T g) = (r ^ 2) • g := by rw [← hT2, hgg]
-    rw [hTf, hTT]
-    have hrr : (r ^ 2) • g = r • (r • g) := by rw [pow_two, smul_smul]
-    rw [hrr]
-    rw [smul_add]
-    exact add_comm _ _
+  rcases hr.lt_or_eq with hr | hr0
+  · have hT2 : (T ^ 2) g = T (T g) := by rw [pow_two]; rfl
+    have hTg : ∀ x, 0 ≤ (T g) x := hT g hg
+    refine ⟨T g + r • g, ?_, ?_, ?_⟩
+    · intro hcon
+      apply hg0
+      apply ContinuousMap.ext
+      intro x
+      have hx : (T g + r • g) x = 0 := by rw [hcon]; rfl
+      simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul] at hx
+      have h1 : 0 ≤ (T g) x := hTg x
+      have h2 : 0 ≤ r * g x := mul_nonneg hr.le (hg x)
+      have e1 : (T g) x = 0 := by
+        have := (add_eq_zero_iff_of_nonneg h1 h2).mp hx
+        exact this.1
+      have e2 : r * g x = 0 := by
+        have := (add_eq_zero_iff_of_nonneg h1 h2).mp hx
+        exact this.2
+      have : g x = 0 := by
+        rcases mul_eq_zero.mp e2 with h | h
+        · linarith
+        · exact h
+      exact this
+    · intro x
+      simp only [ContinuousMap.add_apply, ContinuousMap.smul_apply, smul_eq_mul]
+      exact add_nonneg (hTg x) (mul_nonneg hr.le (hg x))
+    · have hTf : T (T g + r • g) = T (T g) + r • T g := by rw [map_add, map_smul]
+      have hTT : T (T g) = (r ^ 2) • g := by rw [← hT2, hgg]
+      rw [hTf, hTT]
+      have hrr : (r ^ 2) • g = r • (r • g) := by rw [pow_two, smul_smul]
+      rw [hrr]
+      rw [smul_add]
+      exact add_comm _ _
+  · subst hr0
+    have hT2 : (T ^ 2) g = T (T g) := by rw [pow_two]; rfl
+    have hTT : T (T g) = 0 := by rw [← hT2, hgg]; simp
+    by_cases hTg : T g = 0
+    · exact ⟨g, hg0, hg, by rw [hTg, zero_smul]⟩
+    · exact ⟨T g, hTg, hT g hg, by rw [hTT, zero_smul]⟩
 
 -- N6
 private theorem kr_one_le_norm_resolvent_mul
@@ -264,12 +271,18 @@ private theorem kr_inverse_one_sub_smul_mul_pos
 
 -- N4
 private theorem kr_resolvent_pos_of_norm_lt
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (S : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (hS : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (S f) x)
     (μ : ℝ) (hμ : ‖S‖ < μ) :
     μ ∈ resolventSet ℝ S ∧
     ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (resolvent S μ f) x := by
+  rcases isEmpty_or_nonempty K with hK | hK
+  · have : Subsingleton C(K, ℝ) := ⟨fun f g => ContinuousMap.ext fun x => isEmptyElim x⟩
+    have : Subsingleton (C(K, ℝ) →L[ℝ] C(K, ℝ)) :=
+      ⟨fun A B => ContinuousLinearMap.ext fun f => Subsingleton.elim _ _⟩
+    exact ⟨spectrum.mem_resolventSet_iff.mpr (isUnit_of_subsingleton _),
+      fun f _ x => isEmptyElim x⟩
   have hμpos : 0 < μ := lt_of_le_of_lt (norm_nonneg S) hμ
   have hμne : μ ≠ 0 := ne_of_gt hμpos
   have hμnorm : ‖S‖ < ‖μ‖ := by rwa [Real.norm_eq_abs, abs_of_pos hμpos]
@@ -343,20 +356,12 @@ private theorem kr_resolvent_pos_sub
 -- N11
 private theorem kr_sq_spectralRadius_mem_spectrum_sq
     {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
-    (a : A) (hpos : (0 : ℝ≥0∞) < spectralRadius ℝ a)
-    (hfin : spectralRadius ℝ a ≠ ⊤) :
+    (a : A) (hne : (spectrum ℝ a).Nonempty) :
     (spectralRadius ℝ a).toReal ^ 2 ∈ spectrum ℝ (a ^ 2) ∧
     ∀ μ : ℝ, (spectralRadius ℝ a).toReal ^ 2 < μ → μ ∈ resolventSet ℝ (a ^ 2) := by
   have hr_nonneg : 0 ≤ (spectralRadius ℝ a).toReal := ENNReal.toReal_nonneg
-  have hr_pos : 0 < (spectralRadius ℝ a).toReal := ENNReal.toReal_pos hpos.ne' hfin
-  have hne : (spectrum ℝ a).Nonempty := by
-    by_contra hcon
-    rw [Set.not_nonempty_iff_eq_empty] at hcon
-    have hzero : spectralRadius ℝ a = 0 := by
-      rw [spectralRadius_eq_of_unital, hcon]
-      simp
-    rw [hzero] at hpos
-    exact (lt_irrefl (0 : ℝ≥0∞) hpos).elim
+  have hfin : spectralRadius ℝ a ≠ ⊤ :=
+    (lt_of_le_of_lt (spectralRadius_le_nnNorm a) ENNReal.coe_lt_top).ne
   have hor := Real.spectralRadius_mem_spectrum_or (a := a) hne
   have hmem : (spectralRadius ℝ a).toReal ^ 2 ∈ spectrum ℝ (a ^ 2) := by
     rcases hor with h | h
@@ -410,7 +415,7 @@ private theorem kr_sq_spectralRadius_mem_spectrum_sq
 
 -- N7
 private theorem kr_resolvent_pos_of_gt
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (S : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (hS : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (S f) x)
     (ρ : ℝ)
@@ -504,13 +509,19 @@ private theorem kr_resolvent_pos_of_gt
 
 -- N8
 private theorem kr_exists_approx_pos_eigenvector
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (S : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (hS : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (S f) x)
     (ρ : ℝ) (hρ : ρ ∈ spectrum ℝ S)
     (hres : ∀ μ : ℝ, ρ < μ → μ ∈ resolventSet ℝ S)
     (δ : ℝ) (hδ : 0 < δ) :
     ∃ v : C(K, ℝ), (∀ x, 0 ≤ v x) ∧ ‖v‖ = 1 ∧ ‖S v - ρ • v‖ ≤ 2 * δ := by
+  rcases isEmpty_or_nonempty K with hK | hK
+  · have : Subsingleton C(K, ℝ) := ⟨fun f g => ContinuousMap.ext fun x => isEmptyElim x⟩
+    have : Subsingleton (C(K, ℝ) →L[ℝ] C(K, ℝ)) :=
+      ⟨fun A B => ContinuousLinearMap.ext fun f => Subsingleton.elim _ _⟩
+    rw [spectrum.of_subsingleton] at hρ
+    exact absurd hρ (Set.notMem_empty _)
   have hμρ : ρ < ρ + δ := lt_add_of_pos_right _ hδ
   have hμmem : ρ + δ ∈ resolventSet ℝ S := hres _ hμρ
   have hRpos := kr_resolvent_pos_of_gt S hS ρ hres (ρ + δ) hμρ
@@ -660,10 +671,10 @@ private theorem kr_exists_eigenvector_of_approx
 
 -- N10
 private theorem kr_exists_pos_eigenvector_of_mem_spectrum
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (S : C(K, ℝ) →L[ℝ] C(K, ℝ)) (hS_compact : IsCompactOperator S)
     (hS : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (S f) x)
-    (ρ : ℝ) (hρpos : 0 < ρ) (hρ : ρ ∈ spectrum ℝ S)
+    (ρ : ℝ) (hρpos : ρ ≠ 0) (hρ : ρ ∈ spectrum ℝ S)
     (hres : ∀ μ : ℝ, ρ < μ → μ ∈ resolventSet ℝ S) :
     ∃ v : C(K, ℝ), v ≠ 0 ∧ (∀ x, 0 ≤ v x) ∧ S v = ρ • v := by
   have happ : ∀ ε : ℝ, 0 < ε → ∃ v : C(K, ℝ),
@@ -674,14 +685,16 @@ private theorem kr_exists_pos_eigenvector_of_mem_spectrum
     refine ⟨v, hv0, hv1, ?_⟩
     have heq : 2 * (ε / 2) = ε := by ring
     rwa [heq] at hv2
-  exact kr_exists_eigenvector_of_approx S hS_compact ρ (ne_of_gt hρpos) happ
+  exact kr_exists_eigenvector_of_approx S hS_compact ρ hρpos happ
 
 /--
-**Krein–Rutman theorem for $C(K)$.** Let $K$ be a compact Hausdorff space and let $T$ be a compact
+**Krein–Rutman theorem for $C(K)$.** Let $K$ be a compact topological space (not necessarily
+Hausdorff) and let $T$ be a compact
 bounded linear operator on the real Banach space $C(K, \mathbb{R})$ of continuous real functions
 on $K$ that is positive: $Tf \ge 0$ pointwise whenever $f \ge 0$ pointwise. Let $r(T)$ be the
 spectral radius of $T$, the supremum of $|\lambda|$ over the real spectrum of $T$. If $r(T) > 0$,
 then there is a nonzero $f \in C(K, \mathbb{R})$ with $f \ge 0$ pointwise and $Tf = r(T) f$.
+The usual statement for a compact Hausdorff space $K$ is the special case.
 
 Proves `Wanted` entry `krein_rutman`.
 
@@ -692,7 +705,7 @@ Nonlinear Functional Analysis; Lean states `C(K, ℝ)` compact positive case wit
 eigenvector and nonnegativity.
 -/
 theorem krein_rutman
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [T2Space K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (T : C(K, ℝ) →L[ℝ] C(K, ℝ))
     (hT_compact : IsCompactOperator T)
     (hT_pos : ∀ f : C(K, ℝ), (∀ x, 0 ≤ f x) → ∀ x, 0 ≤ (T f) x)
@@ -724,7 +737,15 @@ theorem krein_rutman
     have hfin : spectralRadius ℝ T ≠ ⊤ :=
       (lt_of_le_of_lt hle ENNReal.coe_lt_top).ne
     have hr_pos : 0 < (spectralRadius ℝ T).toReal := ENNReal.toReal_pos hr.ne' hfin
-    have hN11 := kr_sq_spectralRadius_mem_spectrum_sq T hr hfin
+    have hne : (spectrum ℝ T).Nonempty := by
+      by_contra hcon
+      rw [Set.not_nonempty_iff_eq_empty] at hcon
+      have hzero : spectralRadius ℝ T = 0 := by
+        rw [spectralRadius_eq_of_unital, hcon]
+        simp
+      rw [hzero] at hr
+      exact (lt_irrefl (0 : ℝ≥0∞) hr).elim
+    have hN11 := kr_sq_spectralRadius_mem_spectrum_sq T hne
     have hT2_compact : IsCompactOperator ((T ^ 2 : C(K, ℝ) →L[ℝ] C(K, ℝ))) := by
       rw [pow_two]
       exact hT_compact.comp_clm T
@@ -735,8 +756,8 @@ theorem krein_rutman
       exact hT_pos _ (hT_pos _ hf) x
     obtain ⟨g, hg0, hgpos, hgg⟩ := kr_exists_pos_eigenvector_of_mem_spectrum
       (T ^ 2) hT2_compact hT2_pos ((spectralRadius ℝ T).toReal ^ 2)
-      (pow_pos hr_pos 2) hN11.1 hN11.2
-    exact kr_pos_eigenvector_of_sq T hT_pos _ hr_pos g hg0 hgpos hgg
+      (pow_pos hr_pos 2).ne' hN11.1 hN11.2
+    exact kr_pos_eigenvector_of_sq T hT_pos _ hr_pos.le g hg0 hgpos hgg
 
 end MathlibExt.Analysis.FunctionalAnalysis.KreinRutmanWanted
 end

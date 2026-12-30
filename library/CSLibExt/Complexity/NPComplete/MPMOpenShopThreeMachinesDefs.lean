@@ -16,9 +16,10 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakes
 /-!
 # MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MPMOpenShopThreeMachinesWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
+These are the definitions that both halves of the NP-completeness proof use: membership in NP,
+proved in `CSLibExt.Complexity.NPComplete.MPMOpenShopThreeMachinesMpmOpenShopThreeMachinesMemNP`,
+and the reduction from SAT, proved in
+`CSLibExt.Complexity.NPComplete.MPMOpenShopThreeMachinesHardness`.
 
 INSTANCE: machines `M_1, M_2, M_3`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
 `μ_1, …, μ_r ⊆ {M_1, M_2, M_3}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`

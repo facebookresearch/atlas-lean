@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 The six species and five reactions define the competitive-inhibition network, and
 `rateConstants` assigns the rate constants of its mass-action system.
-For `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, its mass-action field agrees with the six
+For any real rate constants `k₁, k₋₁, k₂, k₃, k₋₃`, its mass-action field agrees with the six
 rate equations. The proof expands the finite reaction sum and species products and
 normalizes the resulting polynomial identities.
 
@@ -32,7 +32,8 @@ free inhibitor and `i + y` the total inhibitor. The five reactions are
   `E + S → ES` (`k₁`), `ES → E + S` (`k₋₁`), `ES → E + P` (`k₂`),
   `E + I → EI` (`k₃`), `EI → E + I` (`k₋₃`),
 
-with `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0` (`kb`, `kb₃` in Lean). Its mass-action vector field
+with real rate constants `k₁, k₋₁, k₂, k₃, k₋₃` (`kb`, `kb₃` in Lean; positive in the biological
+setting). Its mass-action vector field
 gives the system
 
   `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
@@ -48,10 +49,10 @@ The network, its mass-action field and the Michaelis constant are the shared def
 `MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork` and
 `MathlibExt.Biology.Dynamics.MichaelisMenten`; the substrate and complex rates are the shared
 `substrateRate` and `complexRate`; the free inhibitor obeys the same binding law as the
-substrate, so its rate is `substrateRate` with `k₃`, `k₋₃`. Remark (not proved here): with
-`i ≡ y ≡ 0` the inhibitor rates vanish and the remaining conditions are those of the
-Michaelis–Menten system with `kb = k₋₁`, once the vanishing inhibitor complex rate is
-evaluated.
+substrate, so its rate is `substrateRate` with `k₃`, `k₋₃`. The theorem
+`isSolution_zero_inhibitor_iff` shows that with globally constant `i ≡ y ≡ 0`, the inhibitor
+rates vanish and the remaining conditions are exactly those of the Michaelis–Menten system
+with `kb = k₋₁`.
 
 Sources: J. Eilertsen, S. Schnell and S. Walcher, "Natural parameter conditions for singular
 perturbations of chemical and biochemical reaction networks", Bull. Math. Biol. 85 (2023),
@@ -142,6 +143,43 @@ definition reads the quotient as `0`. -/
 noncomputable def substrateDissociation (k₁ kb : ℝ) : ℝ :=
   kb / k₁
 
+/-- **Competitive inhibition without inhibitor is Michaelis–Menten.**
+When the inhibitor and inhibitor-complex concentrations are the globally constant zero
+function, the competitive-inhibition solution predicate is equivalent to the Michaelis–Menten
+solution predicate with the same substrate binding, unbinding and catalytic rates. The inhibitor
+binding and unbinding rates are unrestricted because their two rate equations vanish identically.
+
+Source: [J. Eilertsen, S. Schnell and S. Walcher, *Natural parameter conditions
+for singular perturbations of chemical and biochemical reaction networks*
+(§6.3, Eqs. (74)–(75))][eilertsen2023natural] give the mass-action equations. The formal
+equivalence is derived here. -/
+public theorem isSolution_zero_inhibitor_iff (k₁ kb k₂ k₃ kb₃ : ℝ) (s e c p : ℝ → ℝ) :
+    IsSolution k₁ kb k₂ k₃ kb₃ s (fun _ => 0) e c (fun _ => 0) p ↔
+      MathlibExt.Biology.Dynamics.MichaelisMenten.IsSolution k₁ kb k₂ s c e p := by
+  constructor
+  · intro h
+    exact
+      { hasDerivAt_substrate := h.hasDerivAt_substrate
+        hasDerivAt_complex := h.hasDerivAt_complex
+        hasDerivAt_enzyme := by
+          intro t ht
+          simpa [substrateRate] using h.hasDerivAt_enzyme t ht
+        hasDerivAt_product := h.hasDerivAt_product }
+  · intro h
+    exact
+      { hasDerivAt_substrate := h.hasDerivAt_substrate
+        hasDerivAt_inhibitor := by
+          intro t ht
+          simpa [substrateRate] using (hasDerivAt_const (x := t) (c := (0 : ℝ)))
+        hasDerivAt_complex := h.hasDerivAt_complex
+        hasDerivAt_inhibitorComplex := by
+          intro t ht
+          simpa [substrateRate] using (hasDerivAt_const (x := t) (c := (0 : ℝ)))
+        hasDerivAt_enzyme := by
+          intro t ht
+          simpa [substrateRate] using h.hasDerivAt_enzyme t ht
+        hasDerivAt_product := h.hasDerivAt_product }
+
 /-- **Mass-action system of the competitive-inhibition mechanism.**
 With `k₁, k₂, k₃, k₋₃ > 0` and `k₋₁ ≥ 0`, the mass-action vector field of
 the competitive-inhibition network at each species is the rate of the displayed system:
@@ -153,10 +191,12 @@ Eilertsen, Schnell and Walcher write it with the conservation laws `e = e₀ - c
 `c₂' = k₃ (e₀ - c₁ - c₂) (i₀ - c₂) - k₋₃ c₂`; the two forms agree on the states where those
 laws hold.
 
+No sign assumptions on the rate constants `k₁, kb, k₂, k₃, kb₃` are needed for these polynomial
+rate identities.
+
 Source: J. Eilertsen, S. Schnell and S. Walcher, Bull. Math. Biol. 85 (2023), article 48,
 the network (74) and the system (75) of arXiv:2211.10836v2, Section 6.3. -/
 public theorem massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
-    (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hk₃ : 0 < k₃) (hkb₃ : 0 < kb₃) (hkb : 0 ≤ kb)
     (x : Species → ℝ) :
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.S =
       substrateRate k₁ kb (x Species.S) (x Species.ES) (x Species.E) ∧
@@ -172,11 +212,6 @@ public theorem massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.P =
       k₂ * x Species.ES
     := by
-  have _ := hk₁
-  have _ := hk₂
-  have _ := hk₃
-  have _ := hkb₃
-  have _ := hkb
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [ReactionNetwork.massActionField, competitiveInhibition, rateConstants,
       Finset.univ, Fintype.elems, substrateRate, complexRate] <;> ring

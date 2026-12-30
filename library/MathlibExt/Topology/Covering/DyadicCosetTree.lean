@@ -68,9 +68,6 @@ private lemma anchor_iff (q : Dyadic) (j : ℤ) : j ≤ anchor q ↔ j ≤ 0 ∧
 private lemma anchor_in (q : Dyadic) : Near (anchor q) 0 q :=
   ((anchor_iff q _).mp le_rfl).2
 
-private lemma anchor_nonpos (q : Dyadic) : anchor q ≤ 0 :=
-  ((anchor_iff q _).mp le_rfl).1
-
 private lemma anchors {p q : Dyadic} {j : ℤ} (h : Near j p q) :
     min j (anchor p) = min j (anchor q) := by
   have le {p q : Dyadic} (e : Near j p q) : min j (anchor p) ≤ min j (anchor q) := by

@@ -25,9 +25,10 @@ The graph is precisely the intersection of its closed pairing equations.
 No density of the adjoint domain, closedness of the original operator,
 regularity or orthogonal complement is assumed.
 
-The compatible `StarOrderedRing` dictionary is the one used by the existing
-right-inner-product continuity API. The canonical spectral order supplies
-it for the original C-star coefficient algebra; no unit is required.
+No `StarOrderedRing` structure on Bᵐᵒᵖ is assumed: continuity of the pairing
+comes from the order-free polarization bound `norm_rightInner_le_four_mul`.
+The setting with the compatible C-star-positive order on Bᵐᵒᵖ is a special case.
+No unit is required.
 -/
 
 @[expose] public section
@@ -86,22 +87,26 @@ theorem adjointDomain_right_smul (T : DenselyDefinedRightPartialOperator B E F)
   intro x
   rw [rightInner_right_smul, rightInner_right_smul, hz x]
 
-variable [StarOrderedRing Bᵐᵒᵖ]
-
 /-- **Uniqueness of the coefficient-valued adjoint witness.**
 
 For a densely defined partial operator T between complex normed right C-star modules
-E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, any two
+E,F over a nonunital B (no compatible C-star-positive order on Bᵐᵒᵖ is needed), any two
 vectors z,z'∈E satisfying ⟨Tx,y⟩=⟨x,z⟩=⟨x,z'⟩ for every x∈dom(T) are equal.
 -/
 theorem adjointWitness_unique (T : DenselyDefinedRightPartialOperator B E F)
     {y : F} {z z' : E} (hz : IsAdjointWitness T y z) (hz' : IsAdjointWitness T y z') :
     z = z' := by
+  -- continuity from the order-free polarization bound `norm_rightInner_le_four_mul`
+  have hcont : ∀ w : E, Continuous fun x : E => rightInner (B := B) x w := fun w =>
+    AddMonoidHomClass.continuous_of_bound
+      (AddMonoidHom.mk' (fun x : E => rightInner (B := B) x w)
+        (fun a b => rightInner_add_left (B := B) a b w))
+      (4 * ‖w‖) (fun x => by
+        change ‖rightInner (B := B) x w‖ ≤ 4 * ‖w‖ * ‖x‖
+        exact (norm_rightInner_le_four_mul (B := B) x w).trans_eq (by ring))
   apply ext_rightInner (B := B)
   intro x
-  have h := Continuous.ext_on T.dense_domain
-    (continuous_rightInner_left (B := B) z)
-    (continuous_rightInner_left (B := B) z')
+  have h := Continuous.ext_on T.dense_domain (hcont z) (hcont z')
     (by
       intro u hu
       exact (hz ⟨u, hu⟩).symm.trans (hz' ⟨u, hu⟩))
@@ -110,7 +115,7 @@ theorem adjointWitness_unique (T : DenselyDefinedRightPartialOperator B E F)
 /-- **Unique adjoint witness on the full adjoint domain.**
 
 For a densely defined partial operator T between complex normed right C-star modules
-E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, every
+E,F over a nonunital B (no compatible C-star-positive order on Bᵐᵒᵖ is needed), every
 vector y in the adjoint domain has exactly one z∈E with ⟨Tx,y⟩=⟨x,z⟩ for all x∈dom(T).
 -/
 theorem existsUnique_adjointWitness (T : DenselyDefinedRightPartialOperator B E F)
@@ -221,7 +226,7 @@ theorem adjoint_graph_eq (T : DenselyDefinedRightPartialOperator B E F) :
 /-- **Closed graph of the maximal rectangular adjoint.**
 
 For a densely defined partial operator T between complex normed right C-star modules
-E,F over a nonunital B with the compatible C-star-positive order on Bᵐᵒᵖ, the graph
+E,F over a nonunital B (no compatible C-star-positive order on Bᵐᵒᵖ is needed), the graph
 of its adjoint is closed in F×E with the product norm topology.
 -/
 theorem isClosed_adjoint_graph (T : DenselyDefinedRightPartialOperator B E F) :
@@ -231,11 +236,22 @@ theorem isClosed_adjoint_graph (T : DenselyDefinedRightPartialOperator B E F) :
         {p | rightInner (B := B) (T.toPartial x) p.1 = rightInner (B := B) (x : E) p.2} := by
     ext p
     simp only [IsAdjointWitness, Set.mem_ofPred_eq, Set.mem_iInter]
+  -- continuity from the order-free polarization bound `norm_rightInner_le_four_mul`
+  have hF : ∀ v : F, Continuous fun y : F => rightInner (B := B) v y := fun v =>
+    AddMonoidHomClass.continuous_of_bound
+      (AddMonoidHom.mk' (fun y : F => rightInner (B := B) v y)
+        (fun a b => rightInner_add_right (B := B) v a b))
+      (4 * ‖v‖) (fun y => norm_rightInner_le_four_mul (B := B) v y)
+  have hE : ∀ v : E, Continuous fun y : E => rightInner (B := B) v y := fun v =>
+    AddMonoidHomClass.continuous_of_bound
+      (AddMonoidHom.mk' (fun y : E => rightInner (B := B) v y)
+        (fun a b => rightInner_add_right (B := B) v a b))
+      (4 * ‖v‖) (fun y => norm_rightInner_le_four_mul (B := B) v y)
   rw [adjoint_graph_eq, hs]
   apply isClosed_iInter
   intro x
   exact isClosed_eq
-    ((continuous_rightInner_right (B := B) (T.toPartial x)).comp continuous_fst)
-    ((continuous_rightInner_right (B := B) (x : E)).comp continuous_snd)
+    ((hF (T.toPartial x)).comp continuous_fst)
+    ((hE (x : E)).comp continuous_snd)
 
 end CStarModule.DenselyDefinedRightPartialOperator

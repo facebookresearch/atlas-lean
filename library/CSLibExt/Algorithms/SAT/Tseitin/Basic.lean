@@ -185,6 +185,23 @@ def tseitinAcc (ι : Atom → ℕ) : Proposition Atom → ℕ → CNF → (Nat �
     let ra := tseitinAcc ι A k acc
     accStep impClauses ra (tseitinAcc ι B ra.2.2 ra.2.1)
 
+/-- **One builder step agrees with one reference step.** Let $r_A = (a, C_A, k_A)$ and
+$r_B = (b, C_B, k_B)$ be operand results, $X_A$, $X_B$ permutations of $C_A$, $C_B$, and
+$\mathit{acc}$ a clause list. The builder step for $\mathit{cl}$ on $(a, X_A \cdot \mathit{acc}, k_A)$
+and $(b, X_B \cdot X_A \cdot \mathit{acc}, k_B)$, where $\cdot$ is concatenation, returns the
+literal and next gate number of the reference step on $r_A$, $r_B$, and the clause list
+$X \cdot \mathit{acc}$ for some permutation $X$ of the reference step's clauses. -/
+private theorem accStep_eq_tseitinStep (cl : Nat × Bool → Nat × Bool → Nat × Bool → CNF)
+    {ra rb : (Nat × Bool) × CNF × ℕ} {XA XB acc : CNF}
+    (hXA : XA.Perm ra.2.1) (hXB : XB.Perm rb.2.1) :
+    ∃ X : CNF, X.Perm (tseitinStep cl ra rb).2.1 ∧
+      accStep cl (ra.1, XA ++ acc, ra.2.2) (rb.1, XB ++ (XA ++ acc), rb.2.2) =
+        ((tseitinStep cl ra rb).1, X ++ acc, (tseitinStep cl ra rb).2.2) := by
+  refine ⟨cl (2 * rb.2.2 + 1, true) ra.1 rb.1 ++ (XB ++ XA), ?_, ?_⟩
+  · exact List.perm_append_comm.trans
+      (((hXB.append hXA).trans List.perm_append_comm).append_right _)
+  · simp only [accStep, tseitinStep, List.append_assoc]
+
 /-- **The linear-time Tseitin builder agrees with the reference encoding.**
 For every map $\iota$ from atoms to natural numbers, every formula $A$, every gate number $k$
 and every clause list $\mathit{acc}$, the linear-time Tseitin builder run on $A$ from gate $k$
@@ -197,30 +214,11 @@ theorem tseitinAcc_eq (ι : Atom → ℕ) (A : Proposition Atom) (k : ℕ) (acc 
       tseitinAcc ι A k acc = ((tseitinAux ι A k).1, X ++ acc, (tseitinAux ι A k).2.2) := by
   induction A generalizing k acc with
   | atom a => exact ⟨[], by simp [tseitinAux], by simp [tseitinAcc, tseitinAux]⟩
-  | and A B ihA ihB =>
+  | and A B ihA ihB | or A B ihA ihB | imp A B ihA ihB =>
     obtain ⟨XA, hXA, hA⟩ := ihA k acc
     obtain ⟨XB, hXB, hB⟩ := ihB (tseitinAux ι A k).2.2 (XA ++ acc)
-    refine ⟨andClauses (2 * (tseitinAux ι B (tseitinAux ι A k).2.2).2.2 + 1, true)
-      (tseitinAux ι A k).1 (tseitinAux ι B (tseitinAux ι A k).2.2).1 ++ (XB ++ XA), ?_, ?_⟩
-    · exact List.perm_append_comm.trans
-        (((hXB.append hXA).trans List.perm_append_comm).append_right _)
-    · simp only [tseitinAcc, hA, hB, accStep, tseitinAux, tseitinStep, List.append_assoc]
-  | or A B ihA ihB =>
-    obtain ⟨XA, hXA, hA⟩ := ihA k acc
-    obtain ⟨XB, hXB, hB⟩ := ihB (tseitinAux ι A k).2.2 (XA ++ acc)
-    refine ⟨orClauses (2 * (tseitinAux ι B (tseitinAux ι A k).2.2).2.2 + 1, true)
-      (tseitinAux ι A k).1 (tseitinAux ι B (tseitinAux ι A k).2.2).1 ++ (XB ++ XA), ?_, ?_⟩
-    · exact List.perm_append_comm.trans
-        (((hXB.append hXA).trans List.perm_append_comm).append_right _)
-    · simp only [tseitinAcc, hA, hB, accStep, tseitinAux, tseitinStep, List.append_assoc]
-  | imp A B ihA ihB =>
-    obtain ⟨XA, hXA, hA⟩ := ihA k acc
-    obtain ⟨XB, hXB, hB⟩ := ihB (tseitinAux ι A k).2.2 (XA ++ acc)
-    refine ⟨impClauses (2 * (tseitinAux ι B (tseitinAux ι A k).2.2).2.2 + 1, true)
-      (tseitinAux ι A k).1 (tseitinAux ι B (tseitinAux ι A k).2.2).1 ++ (XB ++ XA), ?_, ?_⟩
-    · exact List.perm_append_comm.trans
-        (((hXB.append hXA).trans List.perm_append_comm).append_right _)
-    · simp only [tseitinAcc, hA, hB, accStep, tseitinAux, tseitinStep, List.append_assoc]
+    simp only [tseitinAcc, tseitinAux, hA, hB]
+    exact accStep_eq_tseitinStep _ hXA hXB
 
 /-- **Tseitin CNF.** For a map $\iota$ from atoms to natural numbers and a formula $A$, run the
 linear-time Tseitin builder on $A$ with gates numbered from $0$ and the empty accumulator,

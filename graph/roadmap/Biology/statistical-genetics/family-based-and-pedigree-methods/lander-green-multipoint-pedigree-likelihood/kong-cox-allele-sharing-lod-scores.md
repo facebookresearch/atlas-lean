@@ -9,20 +9,19 @@ Let $Z$ be an allele-sharing score on the inheritance vectors $v$ of a pedigree,
 - [Linear Model](kong-cox-allele-sharing/linear-model.md)
 - [The linear model has total mass one](kong-cox-allele-sharing/sum-linear-model.md)
 - [Inheritance Vector](inheritance-vector.md)
+- [Null Mean](kong-cox-allele-sharing/null-mean.md)
+- [Null Variance](kong-cox-allele-sharing/null-variance.md)
+- [Normalized Score](kong-cox-allele-sharing/normalized-score.md)
 
 ## Proof depends on
 
 - [Admissible range of `δ`](kong-cox-allele-sharing/linear-model-nonneg.md)
-
-## Expansion
-
-1. The model: inheritance vectors, the no-linkage law, and normalized sharing scores; $\max Z > 0$ on the support because $Z$ has mean $0$ and variance $1$.
-2. Nonnegativity of $1 + \delta Z$ on the support for $-1/\max Z \le \delta \le 0$.
-3. Negativity of $P_\delta$ at a maximizer of $Z$ for $\delta < -1/\max Z$.
-4. The exponential family $P_\delta(v) \propto P_0(v) e^{\delta Z(v)}$, its normalizing constant, and its behaviour when the linear family's interval is too narrow, as a separate statement.
-5. The relation of the score test at $\delta = 0$ to the normalized nonparametric linkage statistic, as a separate statement.
+- [The bound on `δ` is sharp](kong-cox-allele-sharing/linear-model-neg-of-gt.md)
+- [Loss of support at the lower endpoint of the linear model](kong-cox-allele-sharing/support-at-lower-endpoint.md)
 
 ## Sources
 
 - A. Kong and N. J. Cox, Allele-sharing models: LOD scores and accurate linkage tests, Am. J. Hum. Genet. 61 (1997), 1179–1188, abstract. <https://doi.org/10.1086/301592>
 - P. Margaritte-Jeannin, M.-C. Babron and F. Clerget-Darpoux, On the choice of linkage statistics, BMC Proc. 1, Suppl. 1 (2007), S102, Methods. <https://doi.org/10.1186/1753-6561-1-s1-s102>
+- Kong and Cox (1997), [abstract](https://pmc.ncbi.nlm.nih.gov/articles/PMC1716027/), first two sentences, for the one-parameter model and exact likelihood ratios with missing data only.
+- Margaritte-Jeannin, Babron and Clerget-Darpoux (2007), [Methods, “Linkage statistics”](https://pmc.ncbi.nlm.nih.gov/articles/PMC2367543/), third paragraph, for the no-linkage convention $\delta=0$. For the endpoint, see [loss of support in the linear model](kong-cox-allele-sharing/support-at-lower-endpoint.md).

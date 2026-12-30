@@ -17,18 +17,22 @@ This node states a precise result.
 
 A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
-- Statement prerequisite: FNP, FP, TFNP and search reductions, with polynomially balanced relations.
-- Proof prerequisite: polynomial bit size of a bimatrix equilibrium (support enumeration and Cramer's rule).
 - Proof prerequisite: the rounding lemma for approximate equilibria.
 
 ## Depends on
 
 - [Equilibrium search problems](equilibrium-search-problems.md)
+- [Search problems](../../TheoryOfComputation/complexity-classes/total-search-problems/is-search-problem.md)
+- [The class FNP](../../TheoryOfComputation/complexity-classes/total-search-problems/fnp.md)
+- [The class FP](../../TheoryOfComputation/complexity-classes/total-search-problems/fp.md)
+- [The class TFNP](../../TheoryOfComputation/complexity-classes/total-search-problems/tfnp.md)
+- [Search reductions](../../TheoryOfComputation/complexity-classes/total-search-problems/search-red.md)
 
 ## Proof depends on
 
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
 - [Nash's theorem](nash-s-theorem/exists-is-mixed-nash.md)
+- [Short rational Nash equilibria](support-enumeration/exists-short-rat-is-bimatrix-nash.md)
 
 ## Sources
 

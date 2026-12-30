@@ -10,3 +10,7 @@ The leading bulk maxima and sharp eigenvalue rigidity for Wigner matrices, with 
 - [Leading bulk maximum of Wigner log-characteristic polynomials](wigner-leading-log-characteristic-maximum.md)
 - [Sharp constant for maximal bulk eigenvalue deviations of Wigner matrices](wigner-sharp-bulk-eigenvalue-rigidity.md)
 - [Tight coupling of the bulk maximum for Gaussian-divisible Wigner matrices](gaussian-divisible-wigner-maximum-tight-coupling.md)
+- [Smoothed maximum of centered log-characteristic values](wigner-log-characteristic-soft-maximum.md) — defines the resolvent-regularized statistic and its log-sum-exp normalization.
+- [Diagonal resolvent bounds under one-entry scaling](wigner-one-entry-resolvent-bound.md) — controls the resolvent along the path from a Wigner matrix to its entry-deleted version.
+- [Single-entry derivatives of regularized log-characteristic values](wigner-regularized-log-entry-derivatives.md) — bounds derivatives through order five by integrating resolvent trace estimates.
+- [Single-entry derivatives of the smoothed log-characteristic maximum](wigner-soft-maximum-entry-derivatives.md) — carries the resolvent estimates through log-sum-exp without a factor proportional to the grid size.

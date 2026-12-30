@@ -37,7 +37,7 @@ open _root_.Opposite NativeDerivedBimoduleCalculus NativeBoundedBimoduleModels
 open NativeRingedAdjointImageModels NativeEnhancedBimoduleQuotients
 
 universe u v uA vA uE vE
-variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Abelian C] [HasCoequalizers C]
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [HasCoequalizers C]
   [∀ X : C, PreservesColimitsOfSize.{0, 0} (tensorLeft X)]
   [∀ X : C, PreservesColimitsOfSize.{0, 0} (tensorRight X)]
   [∀ R S : Mon C, Abelian (Bimod R S)]

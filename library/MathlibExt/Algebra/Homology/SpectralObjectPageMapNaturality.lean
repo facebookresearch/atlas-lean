@@ -40,33 +40,6 @@ variable {X Y : SpectralObject C ι}
 
 namespace Hom
 
-private theorem EMap_heq_of_eq (phi : X ⟶ Y)
-    {a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ : ι}
-    (ha₀ : a₀ = b₀) (ha₁ : a₁ = b₁)
-    (ha₂ : a₂ = b₂) (ha₃ : a₃ = b₃)
-    (f₁ : a₀ ⟶ a₁) (f₂ : a₁ ⟶ a₂) (f₃ : a₂ ⟶ a₃)
-    (g₁ : b₀ ⟶ b₁) (g₂ : b₁ ⟶ b₂) (g₃ : b₂ ⟶ b₃)
-    {m₀ m₁ m₂ n₀ n₁ n₂ : ℤ}
-    (hm₀ : m₀ = n₀) (hm₁ : m₁ = n₁) (hm₂ : m₂ = n₂)
-    (hm₁' : m₀ + 1 = m₁) (hm₂' : m₁ + 1 = m₂)
-    (hn₁' : n₀ + 1 = n₁) (hn₂' : n₁ + 1 = n₂) :
-    HEq (EMap phi f₁ f₂ f₃ m₀ m₁ m₂ hm₁' hm₂')
-      (EMap phi g₁ g₂ g₃ n₀ n₁ n₂ hn₁' hn₂') := by
-  subst b₀
-  subst b₁
-  subst b₂
-  subst b₃
-  subst n₀
-  subst n₁
-  subst n₂
-  have hf₁ : f₁ = g₁ := Subsingleton.elim _ _
-  have hf₂ : f₂ = g₂ := Subsingleton.elim _ _
-  have hf₃ : f₃ = g₃ := Subsingleton.elim _ _
-  subst g₁
-  subst g₂
-  subst g₃
-  exact HEq.rfl
-
 /-- Under the canonical `EIsoH` comparisons, the map on an `E` object with
 identity outer arrows is the corresponding component of the spectral-object
 morphism. -/

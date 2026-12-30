@@ -1,9 +1,11 @@
-# Homology of a map that is a homeomorphism near a closed support
+# Homology of a map that is a homeomorphism near a support
 
-Let $f:X\to Y$ be continuous and $K\subseteq V\subseteq Y$, with $K$ closed and $V$ open.
-If $f^{-1}(V)\to V$ is a homeomorphism, the map of pairs induced by $f$ gives an isomorphism
+Let $f:X\to Y$ be continuous and $K,V\subseteq Y$ with $\overline K\subseteq\operatorname{int}V$;
+neither $K$ closed nor $V$ open is required. If $f^{-1}(V)\to V$ is a homeomorphism, the map
+of pairs induced by $f$ gives an isomorphism
 $H_i(X,X\setminus f^{-1}(K);G)\to H_i(Y,Y\setminus K;G)$ for every abelian group $G$ and
-nonnegative degree $i$. The map need not be injective away from the indicated open sets.
+nonnegative degree $i$. The case $K\subseteq V$ with $K$ closed and $V$ open is a special case.
+The map need not be injective away from the indicated sets.
 
 ## Sources
 

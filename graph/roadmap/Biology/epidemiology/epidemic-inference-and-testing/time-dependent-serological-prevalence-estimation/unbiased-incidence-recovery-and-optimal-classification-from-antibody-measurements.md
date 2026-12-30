@@ -20,14 +20,6 @@ $$D_P^*(T)=\{\mathbf r:q(T)P(\mathbf r,T)>(1-q(T))N(\mathbf r)\},\qquad D_N^*(T)
 
 These two sets miss the boundary $B(T)=\{\mathbf r:q(T)P(\mathbf r,T)=(1-q(T))N(\mathbf r)\}$, so $(D_P^*(T),D_N^*(T))$ is itself an admissible partition, and the minimizer is unique up to null sets, when $B(T)$ has zero mass under $N$ and $P(\cdot,T)$, as the source assumes; otherwise $B(T)$ may be split between the two classes arbitrarily without changing $\mathcal L$. Plugging $\widehat q(T)$ gives classification domains that move as antibody levels of the infected population rise and wane.
 
-## Depends on
-
-- [Positive predictive value of diagnostic parameters](../../sensitivity-specificity-and-predictive-values/ppv.md)
-
-## Expansion
-
-Integrating $Q$ over $D_P$ gives $Q_P(T)-N_P=\sum_{t<T}f(t)(R_P(T-t)-N_P)$, a discrete convolution of incidence with a known kernel; since $\alpha_P(1)=1$ the system is unit lower-triangular and solved by forward substitution. Each $\beta_P(T)$ is affine in an unbiased Monte Carlo estimate, and the recursion is linear, so unbiasedness propagates. The classification rule is the pointwise Bayes rule: assigning $\mathbf r$ to the class with larger prevalence-weighted density minimizes the integrand of $\mathcal L$ at every point.
-
 ## Sources
 
 - P. Bedekar, A. J. Kearsley, P. N. Patrone, "Prevalence Estimation and Optimal Classification Methods to Account for Time Dependence in Antibody Levels", *Journal of Theoretical Biology* 559 (2023), 111375, Section 2 (probability models, Eqs. (PrT), (totprob), (QP), (festimate0), (qestimate), optimal classification scheme), Appendix A (Lemma A.1, Theorem A.2), <https://doi.org/10.1016/j.jtbi.2022.111375> (preprint arXiv:2208.02127).

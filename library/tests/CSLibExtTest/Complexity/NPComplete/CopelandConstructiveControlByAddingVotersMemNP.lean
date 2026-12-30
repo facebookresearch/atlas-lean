@@ -19,9 +19,9 @@ namespace CSLibExtTest.Complexity.NPComplete.CopelandConstructiveControlByAdding
 open MetaMathlibExt.BitstringEncoding Computability
 open MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters
 
-example (α : ℚ) (h₀ : 0 ≤ α) (h₁ : α ≤ 1) :
+example (α : ℚ) (h₀ : 0 ≤ α) :
     copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP :=
-  copelandConstructiveControlByAddingVoters_mem_NP α h₀ h₁
+  copelandConstructiveControlByAddingVoters_mem_NP α h₀
 
 -- Equal ballots are separate voters. A short mask leaves the remaining ballots unselected.
 example : masked [true, false, true] [[1, 0], [0, 1], [1, 0], [0, 1]] = [[1, 0], [1, 0]] := by

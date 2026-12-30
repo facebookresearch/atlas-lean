@@ -74,10 +74,6 @@ inductive Shape (parents : List (V × V)) : Option V → List (Frame V) → Prop
       (h : Shape parents below rest) :
       Shape parents (some t) (B ++ Frame.exit t :: rest)
 
-theorem actives_base {w : List (Frame V)} (h : ∀ f ∈ w, ∃ r, f = Frame.enter none r) :
-    actives w = [] :=
-  actives_of_enters h
-
 theorem actives_block {t : V} {B rest : List (Frame V)}
     (hB : ∀ f ∈ B, ∃ y, f = Frame.enter (some t) y) :
     actives (B ++ Frame.exit t :: rest) = t :: actives rest := by
@@ -101,7 +97,7 @@ theorem Shape.anc_top {parents : List (V × V)} :
       · cases below with
         | none =>
             cases h with
-            | base w hw => simp [actives_base hw] at ha
+            | base w hw => simp [actives_of_enters hw] at ha
         | some p =>
             exact (ih p rfl a ha).tail ((hpar p).2 rfl)
 
@@ -148,7 +144,7 @@ theorem Shape.head_enter_none {parents : List (V × V)} {top : Option V} {r : V}
   cases h with
   | base _ hw =>
       subst hW
-      exact ⟨rfl, Shape.base w (fun f hf => hw f (by simp [hf])), actives_base hw⟩
+      exact ⟨rfl, Shape.base w (fun f hf => hw f (by simp [hf])), actives_of_enters hw⟩
   | cons t B rest below hB hpar hrest =>
       cases B with
       | nil => cases hW
@@ -300,7 +296,7 @@ theorem inv_initial (adj : DirectedAdjacency V) (roots : List V) : Inv adj (init
     exact ⟨r, rfl⟩)⟩
   actDisc := by
     intro t ht
-    have : actives (initial roots : Machine V).work = [] := actives_base (by
+    have : actives (initial roots : Machine V).work = [] := actives_of_enters (by
       intro f hf
       simp only [initial, enterFrames, List.mem_map] at hf
       obtain ⟨r, _, rfl⟩ := hf

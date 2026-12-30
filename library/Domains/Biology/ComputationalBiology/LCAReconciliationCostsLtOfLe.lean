@@ -723,20 +723,19 @@ private theorem raised_reconciliation {G S : Type*} [Fintype G] [Fintype S]
           hf'.2 c v (parent_le TG hcv)
 
 /-- **Monotonicity of the costs** (Wu and Zhang 2011, Theorem 2): for rooted binary trees `TG`, `TS`
-with gene leaf labels `lab` mapping gene leaves to species leaves, and two distinct
+with any gene label map `lab : G → S`, and two distinct
 reconciliations `f' ≠ f` with `f'(v) ≤ f(v)` for every gene vertex `v` (`f(v)` an
 ancestor-or-self of `f'(v)`), `gd(f') ≤ gd(f)`, `gl(f') < gl(f)` and `dc(f') < dc(f)`.
 
 Source: Wu and Zhang (2011), Theorem 2. -/
 public theorem costs_lt_of_le {G S : Type*} [Fintype G] [Fintype S]
     (TG : RootedBinTree G) (TS : RootedBinTree S) (lab : G → S)
-    (hlab : ∀ x, TG.IsLeaf x → TS.IsLeaf (lab x)) (f f' : G → S)
+    (f f' : G → S)
     (hf : IsReconciliation TG TS lab f) (hf' : IsReconciliation TG TS lab f')
     (hle : ∀ v, TS.Le (f' v) (f v)) (hne : f' ≠ f) :
     gd TG TS f' ≤ gd TG TS f ∧ gl TG TS f' < gl TG TS f ∧ dc TG TS f' < dc TG TS f
     := by
   classical
-  have _ := hlab
   let height (g : G → S) : ℕ := ∑ v, TS.dist TS.root (g v)
   have aux : ∀ n, ∀ f' : G → S, height f' = n →
       IsReconciliation TG TS lab f' → (∀ v, TS.Le (f' v) (f v)) → f' ≠ f →

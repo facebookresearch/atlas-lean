@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.RelativeLefschetz
+public import MathlibExt.AlgebraicGeometry.RelativeLefschetzComparisons
 
 /-!
 # Geometric relative hard Lefschetz
@@ -23,7 +23,7 @@ The request also asserts that the direct image `Rf_* ℚ_X[d]` is bounded
 constructible, so that its perverse cohomology is defined; it does not assume
 it. The comparison isomorphisms of the pullback/direct-image pipeline (the
 standard identifications of constant sheaves under shift and inverse image,
-and of `Rf_*` with shifts) are constructed by a request in this file rather
+and of `Rf_*` with shifts) are constructed by `hyperplaneComparisons` rather
 than assumed; being isomorphisms, they do not affect whether the power map is
 invertible. The perverse t-structure is the characterized
 `[PerverseSheafTheory Y]`, unique when it exists.
@@ -43,10 +43,6 @@ open ComplexAnalytification PerverseSheaves RelativeLefschetz
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The comparison isomorphisms of the hyperplane pipeline exist. -/
-public def_wanted hyperplaneComparisons {X Y : ComplexScheme} {f : X ⟶ Y} {n : ℕ}
-    (E : RelativeProjectiveEmbedding f n) (d k : ℕ) : HyperplaneComparisons E d k
-
 /-- Relative hard Lefschetz (Beilinson–Bernstein–Deligne, Theorem 6.2.10): let $X$ and $Y$ be
 complex varieties, with the given perverse t-structure on $Y$ (`PerverseSheafTheory Y`), $X$ smooth
 of relative dimension $d$ over $ℂ$, $f : X → Y$ proper with a closed embedding `E` of $X$ into
@@ -61,6 +57,6 @@ public theorem_wanted relative_hard_lefschetz (X Y : ComplexScheme)
     (hη : η ≠ 0) :
     ∃ hK : boundedConstructible Y (ConstructibleComplexes.normalizedDirectImage ℚ X Y f d),
       IsIso (perversePowerMap Y ⟨_, hK⟩ k
-        (hyperplaneImageMap E d k η (❰hyperplaneComparisons❱ E d k)))
+        (hyperplaneImageMap E d k η (hyperplaneComparisons E d k)))
 
 end WantedExt.AlgebraicGeometry.RelativeLefschetzWanted

@@ -840,6 +840,22 @@ private theorem exists_construction (hS : S.IsMetricWuPlane) {A B E : Pt} {ℓ :
   exact ⟨C, D, k, m, k', n, k'', hAℓ, hBℓ, hEℓ, hEk, hkℓ, hAm, hEm, hBk', hk'm, hDk, hDk', hEn,
     hBn, hDk'', hk''n, hCℓ, hCk''⟩
 
+end IsMetricWuPlane
+
+/-- In a metric Wu plane, given a line `ℓ` through `A` and `B` and a point `E` off `ℓ`, there exist
+points and lines satisfying the incidence and parallelism conditions of the symmetric-point
+construction, even when `A = B`. -/
+theorem IsSymmetricPoint.exists_construction (hS : S.IsMetricWuPlane) {A B E : Pt} {ℓ : Ln}
+    (hAℓ : S.Inc A ℓ) (hBℓ : S.Inc B ℓ) (hEℓ : ¬ S.Inc E ℓ) :
+    ∃ (C D : Pt) (k m k' n k'' : Ln), S.Inc E k ∧ S.Parallel k ℓ ∧ S.Inc A m ∧ S.Inc E m ∧
+      S.Inc B k' ∧ S.Parallel k' m ∧ S.Inc D k ∧ S.Inc D k' ∧ S.Inc E n ∧ S.Inc B n ∧
+      S.Inc D k'' ∧ S.Parallel k'' n ∧ S.Inc C ℓ ∧ S.Inc C k'' := by
+  obtain ⟨C, D, k, m, k', n, k'', h⟩ := IsMetricWuPlane.exists_construction hS hAℓ hBℓ hEℓ
+  exact ⟨C, D, k, m, k', n, k'', h.hEk, h.hkℓ, h.hAm, h.hEm, h.hBk', h.hk'm, h.hDk, h.hDk',
+    h.hEn, h.hBn, h.hDk'', h.hk''n, h.hCℓ, h.hCk''⟩
+
+namespace IsMetricWuPlane
+
 -- Next to a construction, some point is off the line `AB` and off the line `k` through `E`
 -- parallel to it: by the infinity schema, the line `m = AE` has a point other than `A` and `E`.
 private theorem Construction.exists_point (hS : S.IsMetricWuPlane) {A B C E D : Pt}

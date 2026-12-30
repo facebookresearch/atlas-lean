@@ -42,6 +42,28 @@ Source: Rogers, *Theory of Recursive Functions and Effective Computability*,
 def enumRE (e n : ℕ) : Prop :=
   (Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code e) n).Dom
 
+-- Every recursively enumerable set of naturals is one of the sets `W_e`.
+theorem exists_enumRE_of_rePred {A : ℕ → Prop} (hA : REPred A) :
+    ∃ e, ∀ n, enumRE e n ↔ A n := by
+  have hRE' : Partrec (fun a : ℕ ↦ Part.assert (A a) (fun _ ↦ Part.some ())) := hA
+  have hf' : Partrec (fun a : ℕ ↦
+      (Part.assert (A a) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))) :=
+    hRE'.map (Computable.const (0 : ℕ)).to₂
+  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.1 (Partrec.nat_iff.1 hf')
+  refine ⟨Encodable.encode c, fun n ↦ ?_⟩
+  change (Nat.Partrec.Code.eval
+    (Denumerable.ofNat Nat.Partrec.Code (Encodable.encode c)) n).Dom ↔ A n
+  rw [Denumerable.ofNat_encode, hc]
+  change ((Part.assert (A n) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))).Dom ↔ A n
+  rw [Part.map_Dom]
+  constructor
+  · intro hDom
+    obtain ⟨z, hz⟩ := Part.dom_iff_mem.1 hDom
+    obtain ⟨h, -⟩ := Part.mem_assert_iff.1 hz
+    exact h
+  · intro h
+    exact Part.dom_iff_mem.2 ⟨(), Part.mem_assert h (Part.mem_some_iff.2 rfl)⟩
+
 /-- **Productive set.** A set $A$ of natural numbers is productive when there is a partial
 recursive function $f$ such that for every natural number $e$ with $W_e \subseteq A$, where $W_e$
 is the $e$-th recursively enumerable set in the standard enumeration, $f(e)$ is defined,
@@ -82,27 +104,8 @@ Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 5.5. -/
 theorem productive_not_re {P : ℕ → Prop} (hP : Productive P) : ¬ REPred P := by
   intro hRE
   obtain ⟨f, hf, hprod⟩ := hP
-  have hRE' : Partrec (fun a : ℕ ↦ Part.assert (P a) (fun _ ↦ Part.some ())) := hRE
-  have hf' : Partrec (fun a : ℕ ↦
-      (Part.assert (P a) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))) :=
-    hRE'.map (Computable.const (0 : ℕ)).to₂
-  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.1 (Partrec.nat_iff.1 hf')
-  have henum : ∀ n, enumRE (Encodable.encode c) n ↔ P n := fun n ↦ by
-    change (Nat.Partrec.Code.eval
-      (Denumerable.ofNat Nat.Partrec.Code (Encodable.encode c)) n).Dom ↔ P n
-    rw [Denumerable.ofNat_encode, hc]
-    change ((Part.assert (P n) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))).Dom ↔ P n
-    rw [Part.map_Dom]
-    constructor
-    · intro hDom
-      obtain ⟨z, hz⟩ := Part.dom_iff_mem.1 hDom
-      obtain ⟨h, -⟩ := Part.mem_assert_iff.1 hz
-      exact h
-    · intro h
-      exact Part.dom_iff_mem.2
-        ⟨(), Part.mem_assert h (Part.mem_some_iff.2 rfl)⟩
-  obtain ⟨h, hmem, hnot⟩ :=
-    hprod (Encodable.encode c) (fun n hn ↦ (henum n).1 hn)
+  obtain ⟨e, henum⟩ := exists_enumRE_of_rePred hRE
+  obtain ⟨h, hmem, hnot⟩ := hprod e (fun n hn ↦ (henum n).1 hn)
   exact hnot ((henum _).2 hmem)
 
 /-- **An immune set is not recursively enumerable**: it would be an infinite

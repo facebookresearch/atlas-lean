@@ -164,62 +164,6 @@ private theorem hidden_coord_false {m k : ℕ} (b : Fin k → ℝ)
   simp only [bit_false, zero_mul, Real.exp_zero]
   rw [one_sub_sigmoid, one_div]
 
-private theorem score_visible_split {m k : ℕ} (a : Fin m → ℝ) (b : Fin k → ℝ)
-    (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (h : Fin k → Bool) :
-    score a b W v h =
-      (∑ j, b j * bit (h j)) + ∑ i, bit (v i) * visibleLogit a W h i := by
-  unfold score visibleLogit
-  simp_rw [mul_add]
-  rw [Finset.sum_add_distrib]
-  have hA : (∑ i, a i * bit (v i)) = ∑ i, bit (v i) * a i := by
-    apply Finset.sum_congr rfl
-    intro i _
-    ring
-  have hC : (∑ i, ∑ j, bit (v i) * W i j * bit (h j))
-      = ∑ i, bit (v i) * ∑ j, W i j * bit (h j) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  rw [hA, hC]
-  ac_rfl
-
-private theorem exp_score_visible {m k : ℕ} (a : Fin m → ℝ) (b : Fin k → ℝ)
-    (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (h : Fin k → Bool) :
-    Real.exp (score a b W v h) =
-      Real.exp (∑ j, b j * bit (h j)) *
-        ∏ i, Real.exp (bit (v i) * visibleLogit a W h i) := by
-  rw [score_visible_split, Real.exp_add]
-  congr 1
-  exact Real.exp_sum _ _
-
-private theorem visible_denom_coord {m k : ℕ} (a : Fin m → ℝ)
-    (W : Fin m → Fin k → ℝ) (h : Fin k → Bool) (i : Fin m) :
-    (∑ aval : Bool, Real.exp (bit aval * visibleLogit a W h i))
-      = 1 + Real.exp (visibleLogit a W h i) := by
-  rw [Fintype.sum_bool]
-  simp [bit_true, bit_false, one_mul, zero_mul, Real.exp_zero, add_comm]
-
-private theorem visible_coord_true {m k : ℕ} (a : Fin m → ℝ)
-    (W : Fin m → Fin k → ℝ) (h : Fin k → Bool) (i : Fin m) :
-    Real.exp (bit true * visibleLogit a W h i) /
-        (∑ aval : Bool, Real.exp (bit aval * visibleLogit a W h i))
-      = Real.sigmoid (visibleLogit a W h i) := by
-  rw [visible_denom_coord]
-  simp only [bit_true, one_mul]
-  rw [sigmoid_eq_exp_div]
-
-private theorem visible_coord_false {m k : ℕ} (a : Fin m → ℝ)
-    (W : Fin m → Fin k → ℝ) (h : Fin k → Bool) (i : Fin m) :
-    Real.exp (bit false * visibleLogit a W h i) /
-        (∑ aval : Bool, Real.exp (bit aval * visibleLogit a W h i))
-      = 1 - Real.sigmoid (visibleLogit a W h i) := by
-  rw [visible_denom_coord]
-  simp only [bit_false, zero_mul, Real.exp_zero]
-  rw [one_sub_sigmoid, one_div]
-
 /-- **The hidden conditional factorizes into sigmoids.** In a binary RBM, with $v \in \{0,1\}^m$ and
 $h \in \{0,1\}^k$, the conditional Gibbs mass of $h$ given $v$ is the product over hidden
 coordinates $j$ of $\sigma(\ell_j)$ if $h_j = 1$ and $1 - \sigma(\ell_j)$ if $h_j = 0$, where
@@ -273,35 +217,14 @@ theorem condVisible_eq_prod_sigmoid {m k : ℕ} (a : Fin m → ℝ)
     condVisible a b W v h =
       ∏ i, if v i then Real.sigmoid (visibleLogit a W h i)
         else 1 - Real.sigmoid (visibleLogit a W h i) := by
-  unfold condVisible
-  have hnum : Real.exp (score a b W v h) =
-      Real.exp (∑ j, b j * bit (h j)) *
-        ∏ i, Real.exp (bit (v i) * visibleLogit a W h i) :=
-    exp_score_visible a b W v h
-  have hden : (∑ v', Real.exp (score a b W v' h)) =
-      Real.exp (∑ j, b j * bit (h j)) *
-        ∏ i, ∑ aval : Bool, Real.exp (bit aval * visibleLogit a W h i) := by
-    have h1 : ∀ v' : Fin m → Bool, Real.exp (score a b W v' h) =
-        Real.exp (∑ j, b j * bit (h j)) *
-          ∏ i, Real.exp (bit (v' i) * visibleLogit a W h i) :=
-      fun v' => exp_score_visible a b W v' h
-    simp_rw [h1]
-    rw [← Finset.mul_sum]
-    congr 1
-    exact (Fintype.prod_sum (fun i aval => Real.exp (bit aval * visibleLogit a W h i))).symm
-  rw [hnum, hden]
-  rw [mul_div_mul_left _ _ (Real.exp_ne_zero _)]
-  rw [← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  by_cases hi : v i = true
-  · rw [ite_eq_left hi, hi]
-    exact visible_coord_true a W h i
-  · have hif : v i = false := by
-      cases hb : v i
-      · rfl
-      · simp [hb] at hi
-    rw [ite_eq_right hi, hif]
-    exact visible_coord_false a W h i
+  -- Swapping the layers and transposing the weights preserves the score.
+  let Wt := fun j i => W i j
+  have hscore (x : Fin m → Bool) : score a b W x h = score b a Wt h x := by
+    unfold score
+    rw [add_comm (∑ i, a i * bit (x i)), Finset.sum_comm]
+    simp only [Wt, mul_assoc, mul_left_comm, mul_comm]
+  have hlogit (i : Fin m) : hiddenLogit a Wt h i = visibleLogit a W h i := by
+    simp only [hiddenLogit, visibleLogit, Wt, mul_comm]
+  simpa only [condVisible, condHidden, hscore, hlogit] using condHidden_eq_prod_sigmoid b a Wt h v
 
 end Cslib.MachineLearning.RBM

@@ -37,7 +37,7 @@ NP-hard. Reversing time (start `K - 1 - σ(i)`, reversed chains, due dates `K - 
 problem to `P2|chains; pᵢ = 1; sizeᵢ|L_max` with bound `0`.
 
 A task of size `q` occupies `q` of the identical processors, so, as in
-`WantedExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsWanted` (Lloyd's
+`CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs` (Lloyd's
 concurrent task systems), the processors act as one resource of bound `m = 2` and the size is
 the task's requirement: an instance is a RESOURCE CONSTRAINED SCHEDULING instance with a partial
 order (`PrecedenceResourceSchedulingInstance` and `PrecedenceWellFormed` of

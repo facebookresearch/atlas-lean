@@ -10,18 +10,28 @@ For relatives with $\Delta_R = 0$ (parents and offspring, and unilineal second- 
 
 ## Depends on
 
+- [Single-locus model under random union of gametes](locus-model.md)
+- [Is Pair Law](../../statistical-genetics/family-based-and-pedigree-methods/risch-recurrence-risk-ratios-for-multilocus-trai/is-pair-law.md)
 - [Prevalence](../../statistical-genetics/family-based-and-pedigree-methods/risch-recurrence-risk-ratios-for-multilocus-trai/prevalence.md)
+- [Pair Affected](../../statistical-genetics/family-based-and-pedigree-methods/risch-recurrence-risk-ratios-for-multilocus-trai/pair-affected.md)
 - [Risch's recurrence-risk ratio](../../statistical-genetics/family-based-and-pedigree-methods/risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
+- [IBD-sharing probability](../linear-mixed-models-and-blup/ibd-coeff.md)
+- [Single-locus variance of actual relationship](../linear-mixed-models-and-blup/polyploid-qtl-and-genomic-regression/variance-of-actual-relationship/single-locus-variance-of-actual-relationship.md)
+- [Mean product of genotypic values of two relatives](rel-prod.md)
+- [Additive variance at a single locus](var-a.md)
+- [Dominance variance at a single locus](var-d.md)
+- [Covariance between relatives](rel-cov-eq.md)
 - [Single-locus covariance between relatives in Cockerham form](rel-cov-eq-cov.md)
 - [Malécot's recursion computes gene-dropping kinship](../pedigree-kinship-and-inbreeding/gene-drop-kinship-eq-kinship.md)
+- [Malécot's recursion for gene-dropping kinship](../pedigree-kinship-and-inbreeding/gene-drop-kinship-of-parents-eq-some.md)
+- [Genotypic value without epistasis](../fisher-s-decomposition-of-genetic-variance/total-value.md)
+- [Many-locus variance components and the covariance of relatives](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/many-locus-variance-components-and-covariance-of.md)
 
 ## Expansion
 
 1. The model: one locus, penetrance as a function of the genotype, random mating, and relatives described by their identity-by-descent probabilities.
-2. The specialization of the Cockerham-form covariance to affection indicators, with the penetrance as genotypic value.
-3. The identity for $\lambda_R - 1$ and the halving per degree when $\Delta_R = 0$ or $V_D = 0$.
-4. The additive multilocus model of the source.
-5. The role of $\lambda_R$ in the power of affected-relative-pair linkage tests, as a separate statement.
+2. The additive multilocus model of the source.
+3. The role of $\lambda_R$ in the power of affected-relative-pair linkage tests, as a separate statement.
 
 ## Sources
 

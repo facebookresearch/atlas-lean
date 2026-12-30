@@ -11,7 +11,7 @@ If $P$ is a finite $p$-group for a prime $p$ and $k$ is a field of characteristi
 
 ## Proof depends on
 
-- [Modules over a finite p-group with no invariants](../../group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/p-primary-modules-over-finite-p-groups.md)
+- [Modules over a finite p-group with no invariants](../../../GroupTheory/finite-p-groups/pprimary-modules-finite-pgroup/eq-zero-of-invariants-or-coinvariants.md)
 - [Simple module over a ring](../../../Algebra/modules/simple-module.md)
 
 ## Sources

@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.CategoryTheory.SmallObject.UniformRelativeGeneration
 public import MathlibExt.AlgebraicTopology.ModelCategory.CofibrantlyGenerated
+import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
 # Cofibrant generation from uniform relative source smallness
@@ -34,20 +35,21 @@ variable {M : Type u} [Category.{v} M] [ModelCategory M]
 /-- Small morphism properties `I` and `J` with uniform relative source smallness give
 `CofibrantGenerationData M κ` for a common regular cardinal `κ` when
 `I.rlp = trivialFibrations M` and `J.rlp = fibrations M`. In addition to the model
-category structure, this uses local smallness, coproducts of the working size and
-iterations of shape `κ.ord.ToType` for every regular `κ` (`hIteration`).
-The resulting data store the original `I` and `J`. -/
+category structure, this uses local smallness and coproducts of the working size.
+Iterations of shape `κ.ord.ToType` for every regular `κ` need not be assumed: finite
+colimits and coproducts of the working size give all colimits of that size, hence these
+iterations. The resulting data store the original `I` and `J`. -/
 theorem exists_cofibrantGenerationData_of_uniform_relative_smallness
     (I J : MorphismProperty M) [I.IsSmall.{w}] [J.IsSmall.{w}]
     [LocallySmall.{w} M] [HasCoproducts.{w} M]
     (hI : UniformRelativeSourceSmallness.{w} I)
     (hJ : UniformRelativeSourceSmallness.{w} J)
-    (hIteration : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], HasIterationOfShape κ.ord.ToType M)
     (hIrlp : I.rlp = trivialFibrations M) (hJrlp : J.rlp = fibrations M) :
     ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular) (_ : OrderBot κ.ord.ToType),
       ∃ d : CofibrantGenerationData M κ, d.I = I ∧ d.J = J := by
+  have : HasColimitsOfSize.{w, w} M := has_colimits_of_hasCoequalizers_and_coproducts
   obtain ⟨κ, hκ, hb, hIκ, hJκ⟩ :=
-    exists_common_relative_generation_cardinal I J hI hJ hIteration
+    exists_common_relative_generation_cardinal I J hI hJ (fun _ _ => inferInstance)
   let _ : Fact κ.IsRegular := hκ
   let _ : OrderBot κ.ord.ToType := hb
   exact ⟨κ, hκ, hb,

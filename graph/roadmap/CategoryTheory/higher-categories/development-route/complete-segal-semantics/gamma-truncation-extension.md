@@ -16,7 +16,8 @@ In particular, for complete $A$, the $k=0$ diagram takes the maximal groupoidal 
 
 - [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
 - [Completion preserves special Γ diagrams](gamma-completion.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
+- [The maximal core preserves equivalences and products](maximal-core-preserves-equivalences-and-products.md)
 
 ## References
 

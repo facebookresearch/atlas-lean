@@ -14,6 +14,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [General-sum stochastic game](general-sum-stochastic-game.md)
 - [Finite-horizon maximin policies in stochastic games](finite-horizon-maximin-policies.md)
 - [Induced game of unknown entries](induced-game-of-unknown-entries.md)
+- [A stochastic game and its induced game agree until an unknown entry is played](induced-game-agrees-until-an-unknown-entry.md)
 - [R-max algorithm](r-max-optimistic-model-algorithm.md)
 - [Simulation lemma for T-step average returns](simulation-lemma-for-t-step-average-returns.md)
 - [Implicit Explore or Exploit Lemma](implicit-explore-or-exploit-lemma.md)
@@ -23,6 +24,9 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
 - [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
+- [Error of in-place value iteration and of its greedy policy](in-place-value-iteration-and-its-greedy-policy.md)
+- [Known state-action MDPs are optimistic](known-state-action-mdps-are-optimistic.md)
+- [Values in an empirical known state-action MDP](values-in-an-empirical-known-state-action-mdp.md)
 - [Sample complexity of exploration of R-max](r-max-sample-complexity-of-exploration.md)
 
 ## Planning with a generative model

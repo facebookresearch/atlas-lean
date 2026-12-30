@@ -820,15 +820,25 @@ public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
 
 end
 
-private noncomputable abbrev bzPartial (w : List ℕ) (M : ℕ) : ℚ⟦X⟧ :=
+/-- **Bradley–Zhao partial qMZV sum.** For a list of natural-number weights
+$w = (k_1, \dots, k_r)$ and cutoff $M \in \mathbb{N}$, `bzPartial w M` is the formal power series
+$\sum_{0 < m_r < \cdots < m_1 < M} \prod_{j=1}^{r} (q^{m_j})^{k_j - 1} (1 - q^{m_j})^{-k_j}$
+in $\mathbb{Q}[[q]]$, where `k_j - 1` uses truncated natural-number subtraction (so a weight $0$
+contributes the factor $1$, giving e.g. `bzPartial [0] 2 = 1`). -/
+public noncomputable abbrev bzPartial (w : List ℕ) (M : ℕ) : ℚ⟦X⟧ :=
   qMZVPartial (w.map fun k => (k, Polynomial.X ^ (k - 1))) M
 
 private noncomputable abbrev bzWeight (n m : ℕ) : ℚ⟦X⟧ :=
   ((X : ℚ⟦X⟧) ^ m) ^ (n - 1) * ((1 - X ^ m)⁻¹) ^ n
 
-private lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
-    bzPartial (n :: w) M = ∑ m ∈ Finset.Ioo 0 M, bzWeight n m * bzPartial w m := by
-  simp only [bzPartial, List.map_cons, qMZVPartial_cons, bzWeight, map_pow, Polynomial.aeval_X]
+/-- **Head-part recurrence for Bradley–Zhao partial sums.** For any $n, M \in \mathbb{N}$ and
+weight list $w$, splitting according to the largest part $0 < m < M$ gives
+$\mathrm{bzPartial}(n :: w, M) = \sum_{0 < m < M} (q^m)^{n - 1} (1 - q^m)^{-n}\,
+\mathrm{bzPartial}(w, m)$, where $n - 1$ uses truncated subtraction in $\mathbb{N}$. -/
+public lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
+    bzPartial (n :: w) M = ∑ m ∈ Finset.Ioo 0 M,
+      (X ^ m) ^ (n - 1) * ((1 - X ^ m)⁻¹) ^ n * bzPartial w m := by
+  simp only [bzPartial, List.map_cons, qMZVPartial_cons, map_pow, Polynomial.aeval_X]
 
 /- Shifting the BZ letter by `i` multiplies its weight by `geom m ^ i`. Thus both the head
 and tail transformations use the existing binomial expansion with a different base letter. -/
@@ -1087,7 +1097,7 @@ private lemma bzQMZV_dual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (hw₁ : �
   let S := fun v : List ℕ => bzPartial (v.map (· + 1))
   have hs (c : ℕ) (v : List ℕ) (M : ℕ) :
       S (c :: v) M = ∑ m ∈ Ioo 0 M, bzKernel.weight m * geom m ^ c * S v m := by
-    simp only [S, List.map_cons, bzPartial_cons, bzWeight, Nat.add_sub_cancel, bzKernel, geom,
+    simp only [S, List.map_cons, bzPartial_cons, Nat.add_sub_cancel, bzKernel, geom,
       mul_pow, pow_succ]
     exact sum_congr rfl fun _ _ => by ring
   have hc (v : List ℕ) (N : ℕ) : coeff N (bzQMZV v) = coeff N (bzPartial v (N + 1)) := by

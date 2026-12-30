@@ -249,14 +249,6 @@ theorem coeff_nominalPattern {R κ ι : Type*} [CommSemiring R] [Fintype κ] [De
   rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ← map_prod, coeff_C_mul_X_pow]
   exact if_congr eq_comm rfl rfl
 
-/-- The nominal pattern of the union of two disjoint atom groups is the product of their
-patterns. -/
-lemma nominalPattern_union {R κ ι : Type*} [CommSemiring R] [DecidableEq κ] {s t : Finset κ}
-    (hst : Disjoint s t) (iso : κ → Finset ι) (a : κ → ι → R) (shift : κ → ι → ℕ) :
-    nominalPattern (s ∪ t) iso a shift =
-      nominalPattern s iso a shift * nominalPattern t iso a shift :=
-  Finset.prod_union hst
-
 /-- The coefficients of the nominal pattern of two disjoint atom groups are the Cauchy product
 (convolution) of the coefficients of the two group patterns. -/
 lemma coeff_nominalPattern_union {R κ ι : Type*} [CommSemiring R] [DecidableEq κ]
@@ -265,7 +257,8 @@ lemma coeff_nominalPattern_union {R κ ι : Type*} [CommSemiring R] [DecidableEq
     (nominalPattern (s ∪ t) iso a shift).coeff k =
       ∑ x ∈ Finset.antidiagonal k,
         (nominalPattern s iso a shift).coeff x.1 * (nominalPattern t iso a shift).coeff x.2 := by
-  rw [nominalPattern_union hst, coeff_mul]
+  rw [nominalPattern, Finset.prod_union hst, coeff_mul]
+  rfl
 
 /-- With nonnegative abundance weights, every coefficient of a nominal pattern is nonnegative. -/
 lemma coeff_nominalPattern_nonneg {R κ ι : Type*} [CommSemiring R] [PartialOrder R]

@@ -1,6 +1,6 @@
 # Plateau, support and Fourier transform of a finite box cutoff
 
-Let $d_1,\ldots,d_n>0$ have sum $e<1$. Smooth the height-one indicator of $[-1,1]$ using the
+Let $d_1,\ldots,d_n>0$ have sum $e$ (Green assumes $e<1$; the statement for arbitrary positive radii $d_j$ is derived here). Smooth the height-one indicator of $[-1,1]$ using the
 normalized boxes of these radii, obtaining $F$. Then $F(x)=1$ for $|x|\le 1-e$ and $F(x)=0$
 for $|x|>1+e$. In the convention $\widehat F(\xi)=\int F(x)e^{-2\pi ix\xi}\,dx$, the
 transform is $2\,\mathrm{sinc}(2\pi\xi)\prod_j\mathrm{sinc}(2\pi d_j\xi)$, with

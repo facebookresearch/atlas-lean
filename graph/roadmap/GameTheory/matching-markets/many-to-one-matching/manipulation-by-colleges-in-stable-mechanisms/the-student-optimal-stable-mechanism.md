@@ -1,22 +1,17 @@
 # The student-optimal stable mechanism
 
-In a [college-admissions market](college-admissions-with-responsive-preferences-and-dropping-strategies.md) with reported lists and quotas $(P, q)$, *student-proposing deferred acceptance* runs in rounds:
+Take finite sets of students and colleges, with decidable equality on both. The reported profile $(P, q)$ gives each student $s$ a strict total order $P_s$ on colleges and being unassigned, and each college $c$ a strict total order $P_c$ on students and an empty seat, together with a nonnegative integer quota $q_c$. A partner is acceptable if ranked above the outside option.
 
-- in each round, every student who is not held by a college and has an acceptable college she has not yet applied to applies to her $P_s$-best such college;
-- each college $c$ considers the students it holds together with its new applicants, holds the $P_c$-best acceptable ones up to its quota $q_c$, and rejects the others;
-- the procedure stops when no student applies, and each student is matched to the college holding her.
+In *student-proposing deferred acceptance*, start with no applications and no students held. In each round:
 
-The *student-optimal stable mechanism* (SOSM) maps every reported profile $(P, q)$ to the matching $\varphi(P, q)$ that this procedure produces. A student *applies to* a college while running the SOSM if she does so in some round.
+- Each student who is not held applies to their most preferred acceptable college among those they have not yet applied to, if any.
+- Each college considers its previously held students and its new applicants together. It holds the highest-ranked acceptable students up to its quota and rejects the rest. A college of quota zero rejects everyone.
 
-The source works with the SOSM through this procedure, including the colleges each student has applied to, which the rejection-chains algorithm continues from.
+Stop when no student applies. The *student-optimal stable mechanism* (SOSM) maps $(P, q)$ to the matching $\varphi(P, q)$ that assigns each student to the college holding them, or leaves them unassigned if none does. A student applies to a college during the procedure if they do so in some round.
 
-## Depends on
+## Related topics
 
-- [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+- [The rejection-chains algorithm](the-rejection-chains-algorithm.md) continues from the matching and applications made during deferred acceptance.
 
 ## Sources
 

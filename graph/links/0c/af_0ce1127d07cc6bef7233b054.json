@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/equilibria.md"}], "id": "af_0ce1127d07cc6bef7233b054", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.LaplaceTwoCycle.equilibria"}}]}

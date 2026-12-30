@@ -372,7 +372,7 @@ public theorem gobelSequence_asymptotic_expansion (k : ℕ) (hk : 2 ≤ k) :
   let d (n : ℕ) := (n : ℝ) ^ (R + 1)
   have herr : (fun n : ℕ => (gobelSequence k l n : ℝ) / C ^ (k ^ n) - E n)
       =O[atTop] (fun n : ℕ => (d n)⁻¹) := by
-    refine (gobelSequence_error_isBigO k l hk hl C hlim ((R + 1 : ℕ) : ℝ) (by positivity)).neg_left
+    refine (gobelSequence_error_isBigO k l hk hl C hlim ((R + 1 : ℕ) : ℝ)).neg_left
       |>.congr' ?_ (Eventually.of_forall (fun n => ?_))
     · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
       have hg : 0 ≤ (gobelSequence k l n : ℝ) := by

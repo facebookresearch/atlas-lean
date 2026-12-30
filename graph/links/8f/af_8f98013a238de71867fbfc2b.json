@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/knuth-yao-quadrangle-inequality-speedup/monotonicity-on-intervals.md"}], "id": "af_8f98013a238de71867fbfc2b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KnuthYao.MonotoneOnIntervals"}}]}

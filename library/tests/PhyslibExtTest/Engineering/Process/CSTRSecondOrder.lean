@@ -22,7 +22,7 @@ open scoped Topology
 example : Tendsto (fun t : ℝ => 4 * Real.exp (-3 * t) /
     (1 + (4 / (3 : ℝ)) * (1 - Real.exp (-3 * t)))) atTop (𝓝 0) := by
   have h := second_order_linearization 1 1 2 1 4 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
   have hlimit := (h.2.2.1 (by norm_num)).2.2
   norm_num at hlimit ⊢
   exact hlimit
@@ -30,7 +30,7 @@ example : Tendsto (fun t : ℝ => 4 * Real.exp (-3 * t) /
 -- At d = -λ/k the denominator never vanishes at a finite nonnegative time.
 example : ¬ ∃ t : ℝ, 0 ≤ t ∧ 1 + (-1 : ℝ) * (1 - Real.exp (-3 * t)) = 0 := by
   have h := second_order_linearization 1 1 2 1 (-3) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
   have hnone := not_congr h.2.2.2.2
   norm_num at hnone ⊢
 

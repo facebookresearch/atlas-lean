@@ -6,4 +6,4 @@
 - [Defined over $k$ as an equality of ideals](is-defined-over-iff.md)
 - [Polynomials in the ideal over $k$ vanish on the set](eval-of-mem-ideal-over-k.md)
 - [The ideal over $k$ of the empty set](ideal-over-k-empty.md)
-- [The ideal over $k$ reverses inclusions](ideal-over-k-anti-mono.md)
+- [Pulling back ideals along a ring homomorphism is monotone](ideal-over-k-anti-mono.md)

@@ -12,6 +12,12 @@ import MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2
 
 open MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2Wanted
 
+-- At the smallest allowed parameter, a zero summand recovers injectivity of powers.
+example (x z : ℕ) :
+    (PresentedGroup.of 0 : BS1 2) ^ x = (PresentedGroup.of 0 : BS1 2) ^ z ↔ x = z := by
+  simpa only [zero_add, pow_zero, one_mul, inv_pow, mul_inv_eq_one] using
+    (BS1.add_eq_iff (n := 2) (by decide) 0 x z).symm
+
 -- Recover the existential version of the negative answer from the public theorem.
 example : ∃ (G : Type) (_ : Group G), Group.FG G ∧ Group.IsSolvable G ∧
     ¬ (IsLocallySubgroupSeparable G ↔

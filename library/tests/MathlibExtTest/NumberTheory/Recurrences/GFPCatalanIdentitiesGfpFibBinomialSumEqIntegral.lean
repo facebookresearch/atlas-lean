@@ -66,12 +66,12 @@ example : ∫ y in (-2 : ℝ)..2, (y + 3) ^ 2 = 124 / 3 := by
       rw [zpow_add₀ two_ne_zero, zpow_add₀ two_ne_zero]
       norm_num [map_ofNat]
       ring)
-    (k := 2) le_rfl (n := 3) (by norm_num)
+    (k := 2) (n := 3) (by norm_num)
   norm_num [sum_range_succ, Nat.choose, map_ofNat] at h
   linarith
 
 -- Repeated root `1`: `Φ m = m` on `ℤ`, and both sides equal `2 ^ n k n`.
-example {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
+example {k : ℝ} {n : ℕ} (hn : 1 ≤ n) :
     ∑ i ∈ range (n + 1), (-1) ^ (n + 1) * (n.choose i : ℝ) * (k + 1) ^ i * (k - 1) ^ (n - i) *
         (-1) ^ i * ((n : ℝ) - 2 * i) = 2 ^ n * k * n := by
   have h := gfp_fib_binomial_sum_eq_integral 2 (-1) 0 (by norm_num [map_ofNat])
@@ -80,7 +80,7 @@ example {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
     (fun m => by
       norm_num [map_ofNat]
       ring)
-    hk hn
+    (k := k) hn
   norm_num [map_ofNat] at h
   rw [h]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩

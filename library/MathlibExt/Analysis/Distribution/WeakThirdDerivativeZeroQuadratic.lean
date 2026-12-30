@@ -34,14 +34,17 @@ Attribution and modification notice: adapted from the statement
 openbmb/ma-proofbench at commit 31bab4c78fd1b0c464e767d62e9202163d1e9029
 (MA-ProofBench, L. Pu et al., arXiv:2606.13782), under the MIT License above.
 The ATLAS wanted declaration renamed the statement and supplied an audited docstring.
-This revision preserves that name, proposition and docstring and supplies a new proof.
+This revision preserves that name and supplies a new proof. It weakens the hypothesis
+`MemLp f 1 (volume.restrict (Icc 0 1))` of the benchmark proposition to local integrability
+of `f` on `(0,1)`, so the benchmark proposition is the special case of an `f` integrable on
+`[0,1]`; the docstring is adapted accordingly.
 -/
 
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -65,8 +68,10 @@ open scoped ContDiff Distributions ENNReal Interval Topology
 namespace MathlibExt.Analysis.Distribution.WeakThirdDerivativeZeroQuadraticWanted
 
 private theorem compact_support_in_unit_interval {g : ℝ → ℝ}
-    (hc : HasCompactSupport g) (hs : tsupport g ⊆ Ioo (0 : ℝ) 1) :
+    (hs : tsupport g ⊆ Ioo (0 : ℝ) 1) :
     ∃ a b : ℝ, 0 < a ∧ b < 1 ∧ Function.support g ⊆ Icc a b := by
+  have hc : HasCompactSupport g :=
+    isCompact_Icc.of_isClosed_subset (isClosed_tsupport g) (hs.trans Ioo_subset_Icc_self)
   by_cases he : (tsupport g).Nonempty
   · obtain ⟨a, ha⟩ := hc.exists_isLeast he
     obtain ⟨b, hb⟩ := hc.exists_isGreatest he
@@ -96,44 +101,22 @@ private theorem contDiff_primitiveMoment {g : ℝ → ℝ} (hg : ContDiff ℝ �
     funext fun t => (hasDerivAt_primitiveMoment hg.continuous i t).deriv]
   exact (contDiff_id.pow i).mul hg
 
-private theorem primitiveMoment_eq_zero_below {g : ℝ → ℝ} {a b t : ℝ}
-    (ha : 0 < a) (hs : Function.support g ⊆ Icc a b) (ht : t < a) (i : ℕ) :
-    primitiveMoment g i t = 0 := by
-  unfold primitiveMoment
-  calc
-    _ = ∫ x in (0 : ℝ)..t, (0 : ℝ) := by
-      apply intervalIntegral.integral_congr
-      intro x hx
-      have hxa : x < a := (show x ≤ max 0 t from hx.2).trans_lt (max_lt ha ht)
-      have hzero : g x = 0 := by
-        by_contra hn
-        exact (not_le_of_gt hxa) (hs (Function.mem_support.mpr hn)).1
-      change x ^ i * g x = 0
-      rw [hzero, mul_zero]
-    _ = 0 := by simp
-
-private theorem primitiveMoment_eq_zero_above {g : ℝ → ℝ} {a b t : ℝ}
-    (ha : 0 < a) (hs : Function.support g ⊆ Icc a b) (ht : b < t) (i : ℕ)
-    (hm : ∫ x : ℝ, x ^ i * g x = 0) : primitiveMoment g i t = 0 := by
-  by_cases ht0 : 0 ≤ t
-  · rw [primitiveMoment, intervalIntegral.integral_of_le ht0,
-      setIntegral_eq_integral_of_forall_compl_eq_zero, hm]
-    intro x hx
-    by_cases h : g x = 0
-    · simp [h]
-    · exact (hx ⟨ha.trans_le (hs (Function.mem_support.mpr h)).1,
-        (hs (Function.mem_support.mpr h)).2.trans ht.le⟩).elim
-  · exact primitiveMoment_eq_zero_below ha hs (lt_trans (lt_of_not_ge ht0) ha) i
-
 /-- A test function whose first three moments vanish has a compactly supported third primitive. -/
 private theorem exists_compact_third_primitive {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g)
-    {a b : ℝ} (ha : 0 < a) (hs : Function.support g ⊆ Icc a b)
+    {a b : ℝ} (hs : Function.support g ⊆ Icc a b)
     (hm : ∀ i : Fin 3, ∫ x : ℝ, x ^ (i : ℕ) * g x = 0) :
     ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ Function.support G ⊆ Icc a b ∧
       deriv (deriv (deriv G)) = g := by
-  let P := primitiveMoment g
+  let P (i : ℕ) (t : ℝ) := primitiveMoment g i t - primitiveMoment g i a
   let G (t : ℝ) := (t ^ 2 * P 0 t - 2 * t * P 1 t + P 2 t) / 2
-  have hP (i : ℕ) := contDiff_primitiveMoment hg i
+  have hPd (i : ℕ) (t : ℝ) : HasDerivAt (P i) (t ^ i * g t) t :=
+    (hasDerivAt_primitiveMoment hg.continuous i t).sub_const _
+  have hP (i : ℕ) : ContDiff ℝ ∞ (P i) := (contDiff_primitiveMoment hg i).sub contDiff_const
+  have hPint (i : ℕ) (t : ℝ) : P i t = ∫ x in a..t, x ^ i * g x := by
+    have hint (u v : ℝ) : IntervalIntegrable (fun x => x ^ i * g x) volume u v :=
+      ((continuous_id.pow i).mul hg.continuous).intervalIntegrable _ _
+    exact intervalIntegral.integral_interval_sub_left (hint 0 t) (hint 0 a)
+  have ha0 : ∀ᵐ x ∂(volume : Measure ℝ), x ≠ a := by rw [ae_iff]; simp
   have hG : ContDiff ℝ ∞ G := by
     dsimp only [G]
     have h1 : ContDiff ℝ ∞ (fun t : ℝ => t ^ 2 * P 0 t) := (contDiff_id.pow 2).mul (hP 0)
@@ -142,9 +125,9 @@ private theorem exists_compact_third_primitive {g : ℝ → ℝ} (hg : ContDiff 
     exact ((h1.sub h2).add (hP 2)).div_const 2
   have hG' (t : ℝ) : HasDerivAt G (t * P 0 t - P 1 t) t := by
     have ht := hasDerivAt_id t
-    have h0 := hasDerivAt_primitiveMoment hg.continuous 0 t
-    have h1 := hasDerivAt_primitiveMoment hg.continuous 1 t
-    have h2 := hasDerivAt_primitiveMoment hg.continuous 2 t
+    have h0 := hPd 0 t
+    have h1 := hPd 1 t
+    have h2 := hPd 2 t
     convert (((ht.pow 2).mul h0).sub ((ht.const_mul 2).mul h1) |>.add h2).div_const 2 using 1
     · rfl
     · change t * P 0 t - P 1 t =
@@ -152,8 +135,8 @@ private theorem exists_compact_third_primitive {g : ℝ → ℝ} (hg : ContDiff 
           (2 * 1 * P 1 t + 2 * t * (t ^ (1 : ℕ) * g t)) + t ^ 2 * g t) / 2
       ring
   have hG'' (t : ℝ) : HasDerivAt (fun u => u * P 0 u - P 1 u) (P 0 t) t := by
-    have h0 := hasDerivAt_primitiveMoment hg.continuous 0 t
-    have h1 := hasDerivAt_primitiveMoment hg.continuous 1 t
+    have h0 := hPd 0 t
+    have h1 := hPd 1 t
     convert (((hasDerivAt_id t).mul h0).sub h1) using 1
     · rfl
     · change P 0 t = 1 * P 0 t + t * (t ^ (0 : ℕ) * g t) - t ^ (1 : ℕ) * g t
@@ -162,16 +145,34 @@ private theorem exists_compact_third_primitive {g : ℝ → ℝ} (hg : ContDiff 
   · intro t ht
     by_contra htb
     have hzero (i : Fin 3) : P i t = 0 := by
+      rw [hPint]
       by_cases hta : t < a
-      · exact primitiveMoment_eq_zero_below ha hs hta i
-      · have hbt : b < t := lt_of_not_ge fun h => htb ⟨le_of_not_gt hta, h⟩
-        exact primitiveMoment_eq_zero_above ha hs hbt i (hm i)
+      · calc
+          _ = ∫ x in a..t, (0 : ℝ) := by
+            apply intervalIntegral.integral_congr_ae
+            filter_upwards [ha0] with x hxa hx
+            have hzero : g x = 0 := by
+              by_contra hn
+              have hax := (hs (Function.mem_support.mpr hn)).1
+              have hxm : x ≤ max a t := hx.2
+              rw [max_eq_left hta.le] at hxm
+              exact hxa (le_antisymm hxm hax)
+            rw [hzero, mul_zero]
+          _ = 0 := by simp
+      · have hat : a ≤ t := le_of_not_gt hta
+        have hbt : b < t := lt_of_not_ge fun h => htb ⟨hat, h⟩
+        rw [intervalIntegral.integral_of_le hat,
+          setIntegral_eq_integral_of_ae_compl_eq_zero, hm i]
+        filter_upwards [ha0] with x hxa hx
+        by_cases h : g x = 0
+        · simp [h]
+        · have hm' := hs (Function.mem_support.mpr h)
+          exact (hx ⟨lt_of_le_of_ne hm'.1 (Ne.symm hxa), hm'.2.trans hbt.le⟩).elim
     exact (Function.mem_support.mp ht) (by simp [G, show P 0 t = 0 from hzero 0,
       show P 1 t = 0 from hzero 1, show P 2 t = 0 from hzero 2])
   · rw [show deriv G = (fun t => t * P 0 t - P 1 t) from funext fun t => (hG' t).deriv,
       show deriv (fun t => t * P 0 t - P 1 t) = P 0 from funext fun t => (hG'' t).deriv]
-    exact funext fun t => by simpa only [pow_zero, one_mul] using
-      (hasDerivAt_primitiveMoment hg.continuous 0 t).deriv
+    exact funext fun t => by simpa only [pow_zero, one_mul] using (hPd 0 t).deriv
 
 private def openUnit : Opens ℝ := ⟨Ioo (0 : ℝ) 1, isOpen_Ioo⟩
 private abbrev UnitTest := 𝓓(openUnit, ℝ)
@@ -208,8 +209,8 @@ private theorem linear_on_three_coordinates (A : (Fin 3 → ℝ) →ₗ[ℝ] ℝ
   ring
 
 /-- **A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of
-degree at most $2$ on $[0,1]$.** Let $f:\mathbb{R}\to\mathbb{R}$ be integrable on $[0,1]$, and
-suppose that $\int_{0}^{1} f(x)\,g'''(x)\,dx=0$ for every smooth function
+degree at most $2$ on $[0,1]$.** Let $f:\mathbb{R}\to\mathbb{R}$ be locally integrable on
+$(0,1)$, and suppose that $\int_{0}^{1} f(x)\,g'''(x)\,dx=0$ for every smooth function
 $g:\mathbb{R}\to\mathbb{R}$ whose support is contained in some closed interval
 $[s,t] \subseteq (0,1)$. Then there are real numbers $a$, $b$, $c$ such that $f(x)=a+bx+cx^2$
 for almost every $x\in[0,1]$.
@@ -220,7 +221,7 @@ Distributions, generalized functions, distribution spaces),
 -/
 public theorem ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero
   (f : ℝ → ℝ)
-  (hf : MeasureTheory.MemLp f 1 (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc 0 1)))
+  (hf : MeasureTheory.LocallyIntegrableOn f (Set.Ioo 0 1) MeasureTheory.volume)
   (hweak : ∀ g : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) g →
     (∃ a b : ℝ, Function.support g ⊆ Set.Icc a b ∧
       Set.Icc a b ⊆ Set.Ioo (0 : ℝ) 1) →
@@ -228,8 +229,7 @@ public theorem ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero
   ∃ a b c : ℝ, ∀ᵐ x ∂(MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc 0 1)),
     f x = a + b * x + c * x ^ 2 := by
   let μ : Measure ℝ := volume.restrict (Icc 0 1)
-  have hfint : Integrable f μ := hf.integrable le_rfl
-  have hfLoc : LocallyIntegrableOn f openUnit μ := hfint.locallyIntegrable.locallyIntegrableOn _
+  have hfLoc : LocallyIntegrableOn f openUnit μ := hf.mono_measure Measure.restrict_le_self
   let L := integralWeight μ f
   have hL (g : UnitTest) : L g = ∫ x, f x * g x ∂μ := integralWeight_apply hfLoc g
   have hker : testMoments.ker ≤ L.ker := by
@@ -237,9 +237,8 @@ public theorem ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero
     have hM : testMoments g = 0 := LinearMap.mem_ker.mp hg
     have hm (i : Fin 3) : ∫ x, x ^ (i : ℕ) * g x = 0 :=
       (testMoments_apply g i).symm.trans (congrFun hM i)
-    obtain ⟨a, b, ha, hb, hs⟩ := compact_support_in_unit_interval g.hasCompactSupport
-      g.tsupport_subset
-    obtain ⟨G, hG, hGsup, hderiv⟩ := exists_compact_third_primitive g.contDiff ha hs hm
+    obtain ⟨a, b, ha, hb, hs⟩ := compact_support_in_unit_interval g.tsupport_subset
+    obtain ⟨G, hG, hGsup, hderiv⟩ := exists_compact_third_primitive g.contDiff hs hm
     have hw := hweak G hG ⟨a, b, hGsup,
       fun _ hx => ⟨ha.trans_le hx.1, hx.2.trans_lt hb⟩⟩
     rw [hderiv] at hw
@@ -284,7 +283,7 @@ public theorem ae_eq_quadratic_of_integral_mul_iteratedDeriv_three_eq_zero
           integral_const_mul, integral_const_mul, hmon g 0, hmon g 1, hmon g 2]
         rfl
   have hloc : LocallyIntegrableOn (f - q) (Ioo (0 : ℝ) 1) μ :=
-    (hfint.sub hqint).locallyIntegrable.locallyIntegrableOn _
+    hfLoc.sub (hqint.locallyIntegrable.locallyIntegrableOn _)
   have hzero : ∀ᵐ x ∂μ, x ∈ Ioo (0 : ℝ) 1 → (f - q) x = 0 := by
     apply isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc
     intro g hg hc hs

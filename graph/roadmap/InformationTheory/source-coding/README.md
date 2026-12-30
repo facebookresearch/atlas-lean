@@ -14,7 +14,7 @@ Lossless compression of information sources by variable-length codes, including 
 - [Fixed-length source coding](fixed-length-source-coding/README.md)
 - [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
-- [Slepian–Wolf theorem](slepianwolf-theorem.md)
+- [Slepian–Wolf theorem](slepian-wolf-theorem/README.md)
 - [Arithmetic coding](arithmetic-coding/README.md)
 - [Joint typicality (finite iid)](joint-typicality.md)
 - [LZ78 incremental parsing and phrase-count bound](lz78-incremental-parsing-and-phrase-count-bound.md)

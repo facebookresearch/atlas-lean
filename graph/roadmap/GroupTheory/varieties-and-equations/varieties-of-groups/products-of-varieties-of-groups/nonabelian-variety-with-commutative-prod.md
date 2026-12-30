@@ -1,5 +1,13 @@
 # Kourovka Problem 2.44 (commutative relative multiplication of varieties)
 
-The proposition that there is a variety $\mathfrak M$ of groups, given by a set of laws, such that: $\mathfrak M$ contains a non-abelian group; $\mathfrak M$ has, for every $n \in \mathbb N$, $n$ pairwise distinct subvarieties (an infinite lattice of subvarieties); and the $\mathfrak M$-product is commutative: for all subvarieties $\mathfrak A, \mathfrak B$ of $\mathfrak M$ and every group $G \in \mathfrak M$, $G \in \mathfrak A\mathfrak B$ if and only if $G \in \mathfrak B\mathfrak A$, where $G \in \mathfrak A\mathfrak B$ means that $G$ has a normal subgroup in $\mathfrak A$ with quotient in $\mathfrak B$.
+The proposition asserts the existence of a variety $\mathfrak M$ of groups defined by word
+identities with three properties. It contains a nonabelian group. For every natural number
+$n$, it has $n$ subvarieties that are pairwise distinct as classes of groups. Finally,
+for any two subvarieties $\mathfrak A$ and $\mathfrak B$ of $\mathfrak M$ and any group
+$G$ in $\mathfrak M$, the group $G$ has a normal subgroup in $\mathfrak A$ with quotient in
+$\mathfrak B$ if and only if it has a normal subgroup in $\mathfrak B$ with quotient in
+$\mathfrak A$.
 
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.44 (A. I. Mal'cev).
+## Sources
+
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 2.44 (A. I. Mal'cev) (not read; unverified).

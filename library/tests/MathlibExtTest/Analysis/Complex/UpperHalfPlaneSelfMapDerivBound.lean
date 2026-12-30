@@ -31,6 +31,14 @@ example :
     simpa [f] using ((hasDerivAt_id z).const_mul (w.im : ℂ)).const_add (w.re : ℂ)
   have hm : Set.MapsTo f upperHalfPlaneSet upperHalfPlaneSet := fun z hz ↦ by
     simpa [upperHalfPlaneSet, f, mul_im] using mul_pos hw (show 0 < z.im from hz)
+  have hfI : f I = w := re_add_im w
+  have hpoint : (f I).im ≤ Real.sqrt (3 / 2 : ℝ) := by
+    rw [hfI]
+    calc w.im ≤ ‖w‖ := im_le_norm _
+      _ = 1 := by simp [w, Complex.norm_exp, Complex.mul_im]
+      _ ≤ Real.sqrt (3 / 2 : ℝ) := by
+        apply (Real.le_sqrt (by norm_num) (by norm_num)).2
+        norm_num
   have h := norm_deriv_I_le_sqrt_three_halves_of_mapsTo_upperHalfPlane f
-    (fun z _ ↦ (hf' z).differentiableAt.differentiableWithinAt) hm (re_add_im w)
+    (fun z _ ↦ (hf' z).differentiableAt.differentiableWithinAt) hm hpoint
   simpa only [(hf' I).deriv, Complex.norm_of_nonneg hw.le] using h

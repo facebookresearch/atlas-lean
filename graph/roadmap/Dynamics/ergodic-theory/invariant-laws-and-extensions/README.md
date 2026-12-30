@@ -6,7 +6,7 @@ Which probability laws can an orbit see, and how do they change when some of the
 - [The probability law of an invertible history](invertible-histories.md)
 - [Haar fibres over a measured base](haar-fibres.md)
 - [Finite clocks and powers of a transformation](finite-clocks.md)
-- [Translation coordinates from eigenfunctions](translation-coordinates.md)
+- [Translation coordinates from eigenfunctions](translation-coordinates/README.md)
 - [Bauer maximum principle for probability measures](exists-mem-extreme-points-forall-integra.md)
 - [Invariant probability measures of a family of maps](invariant-probability-measures.md)
 - [Extreme invariant measures of a family of maps](is-extreme-invariant.md)

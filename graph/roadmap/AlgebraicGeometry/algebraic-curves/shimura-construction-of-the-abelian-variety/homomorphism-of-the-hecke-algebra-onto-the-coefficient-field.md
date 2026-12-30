@@ -22,7 +22,7 @@ Hecke algebra page. In particular $K = \mathbb{Q}[a_n : n \ge 1]$ is a finite ex
 ## Proof depends on
 
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md), for $\delta\xi_n(\mu(f)) = a_n \mu(f)$
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the reversal of products by $\delta$
+- [Pullback of holomorphic $1$-forms and the dual of the differential](pullback-and-composition.md), for the reversal of products by $\delta$
 - [Decomposition of the Hecke algebra of the modular Jacobian](decomposition-of-the-hecke-algebra.md), for the finite-dimensional algebra $\mathfrak{T}$
 
 ## Expansion
@@ -38,3 +38,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 526 (the eigenfunction $f$ with $a_1 = 1$ and the field $K$; in the proof of Theorem 1).
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.3, Definition 1.16; §1.5,
+  proof of Theorem 1.31 (the eigenvalues lie in a number field); §1.7, opening paragraph (the surjection onto the
+  coefficient field).

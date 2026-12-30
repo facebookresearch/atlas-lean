@@ -2,30 +2,46 @@
 
 Let $L$ be a normal bimodal logic containing $[\mathbf{K4},\mathbf{K4}]$. If some frame in $\mathrm{Fr}\,L$ is an $\infty$-chessboard, then membership of bimodal formulas in $L$ is undecidable. This does not require $L$ to be Kripke complete.
 
+Here $\mathrm{Fr}\,L$ is the class of bimodal frames on which every formula in $L$ is valid.
+
 ## Depends on
 
+- [Normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md)
+- [Kripke frames for normal polymodal logics](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commutator](../commutator.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Bimodal chessboards](bimodal-chessboards.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md): tile types and the edge-matching rule.
-- [Undecidability of plane tiling](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md): the plane problem corresponding to the quadrant problem by the plane–quadrant equivalence cited below.
-- [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md): the ranks used to recover grid points.
-- [Diagonal enumeration of the quadrant grid](diagonal-enumeration-of-the-quadrant-grid.md): grid coordinates are indexed along diagonals, beginning at $(0,0)$.
-- [Compactness criterion for Wang tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md): the plane-square form of the finite-to-infinite tiling principle.
+- [The quadrant tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
+- [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
+- [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
+- [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Restriction of a plane tiling](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
+- [Compactness criterion for Wang tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
+- [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)
+- [Diagonal enumeration of the quadrant grid](diagonal-enumeration-of-the-quadrant-grid.md)
+- [Point-generated subframes of an n-frame](logics-between-the-commutator-of-s5-and-s5n/point-generated-subframes.md)
+- [Truth at a point depends only on the subframe the point generates](logics-between-the-commutator-of-s5-and-s5n/truth-in-point-generated-subframes.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The second proof of Theorem 2(ii) reduces **ordinary quadrant tiling** to $L$-satisfiability. The input is a finite set $\Theta$ of oriented Wang tile types. It asks for a map from $\mathbb{N}\times\mathbb{N}$ to $\Theta$ matching horizontal and vertical neighbors. There is no prescribed tile at the origin or recurrence condition. The enumeration orders the positions for the modal encoding; it does not change the tiling problem. The authors state the undecidability of this problem in §5.4, pp. 22–23, and Börger et al. give the plane–quadrant equivalence in Proposition 3.1.3.
+Write $C=[\mathbf{K4},\mathbf{K4}]$. A bimodal formula $\psi$ is *$L$-satisfiable* if $\neg\psi\notin L$. For a finite set $\Theta$ of oriented Wang tiles, tiling the quadrant means matching adjacent edges on $\mathbb N^2$, with no prescribed tile at the origin and no recurrence condition.
 
-The encoding represents grid positions by matching horizontal and vertical ranks in the two modified accessibility relations. If $\varphi_\infty \wedge \varphi_{\mathrm{grid}} \wedge \varphi_\Theta$ is satisfied at the root of a model based on a rooted frame for $[\mathbf{K4},\mathbf{K4}]$, the source extracts a tiling of every $\mathrm{plane}_n$. It uses compactness for these finite prefixes to recover a tiling of the whole quadrant. Conversely, a tiling of the quadrant supplies a valuation satisfying the conjunction at the root of any $\infty$-chessboard.
+Prerequisites still to link for the second proof of Theorem 2(ii):
 
-The direction from $L$-satisfiability also needs the Kripke completeness of $[\mathbf{K4},\mathbf{K4}]$ (§2, p. 4; used in §5.4, p. 22) and the passage to the rooted submodel generated by the satisfying world. Together these steps put an $L$-satisfiable formula at the root of a model on a rooted frame for $[\mathbf{K4},\mathbf{K4}]$, as Lemmas 1, 4 and 8 require, without assuming Kripke completeness of $L$.
-
-The proof still needs pages for the rank-forcing formula and its rank witnesses (Lemma 1), the grid and tile formulas and the perfect-rectangle extraction (Lemmas 4 and 8), satisfaction on an $\infty$-chessboard (Lemma 7), and the finite-prefix compactness step in precisely the form used here. The plane-square criterion above does not itself state that finite-prefix result. The link from the quadrant tiling problem to undecidability and the passage between $L$-satisfiability and membership must also be accounted for.
+- Kripke completeness of $C$. Every $L$-satisfiable formula holds at the root of some model on a rooted frame for $C$. Every formula true somewhere in a model on a frame in $\mathrm{Fr}\,L$ is $L$-satisfiable.
+- The effective equivalence of quadrant tiling with arbitrary horizontal and vertical matching relations and quadrant tiling with oriented Wang tiles.
+- The equivalence of three conditions on $\Theta$: it tiles the plane, it tiles the quadrant, and it tiles every finite initial segment of the diagonal enumeration. Each segment requires matches only between neighbours in that segment.
+- The effective assignment to $\Theta$ of a bimodal formula $\Phi_\Theta$, the conjunction of the rank, grid and tile formulas.
+- The rank witnesses (Lemma 1) and perfect rectangles (Lemma 4) in a model satisfying $\Phi_\Theta$ at the root of a rooted frame for $C$.
+- If $\Theta$ tiles the quadrant, some valuation on each $\infty$-chessboard satisfies $\Phi_\Theta$ at the root (Lemma 7).
+- If $\Phi_\Theta$ holds at the root of a model on a rooted frame for $C$, then $\Theta$ tiles every finite initial segment of the diagonal enumeration (Lemma 8).
 
 ## Sources
 

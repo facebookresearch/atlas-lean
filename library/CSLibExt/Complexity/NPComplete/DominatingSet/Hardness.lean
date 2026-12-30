@@ -354,7 +354,7 @@ encoding of the incidence instance. Send all other strings to the empty word. -/
       bitEncode (incidenceInstance n k (edgesOfBits n bits)) else []
   | none => []
 
-private theorem polyCover : IsPolyTime coverToDomination := by
+public theorem polyCover : IsPolyTime coverToDomination := by
   suffices coverToDomination = assemble by rw [this]; exact polyAssemble
   funext x
   unfold coverToDomination assemble cliqueToDensest

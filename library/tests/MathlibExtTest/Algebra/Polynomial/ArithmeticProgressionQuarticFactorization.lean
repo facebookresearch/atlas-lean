@@ -20,5 +20,4 @@ open Polynomial
 
 example : ¬ ∃ g h : ℤ[X], g.natDegree = 2 ∧ h.natDegree = 2 ∧
     ∑ i ∈ Finset.range 5, C ((1 : ℤ) + i) * X ^ (4 - i) = g * h := by
-  simpa using MetaMathlibExt.arithProgPoly_four_not_mul_quadratics
-    (a := 1) (d := 1) (by decide) (by decide) (by decide)
+  simpa using MetaMathlibExt.arithProgPoly_four_not_mul_quadratics (a := 1) (d := 1)

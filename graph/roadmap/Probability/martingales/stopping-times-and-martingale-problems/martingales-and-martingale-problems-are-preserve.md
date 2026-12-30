@@ -19,17 +19,23 @@ so no right limit is taken at the terminal time. Then:
 
 ## Proof depends on
 
-- [General optional stopping for uniformly integrable martingales](../optional-stopping-theorem/integral-stopped-value-at-top-eq-of-unif.md)
+- [Conditioning is unchanged by adding null sets](conditioning-is-unchanged-by-adding-null-sets.md)
+- [Lévy's downward theorem, almost sure convergence](../backwards-martingales-and-l-vy-s-downward-theore/levy-downward-ae.md)
+- [Lévy's downward theorem in L¹](../backwards-martingales-and-l-vy-s-downward-theore/levy-downward-tendsto-e-lp-norm-one.md)
+- [The usual augmentation is complete and right-continuous](the-usual-augmentation-is-complete-and-right-continuous.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Hitting times of open sets by right-continuous processes in a metric space](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/open-set-hitting-times-in-metric-spaces.md)
 
 ## Expansion
 
-A full proof establishes that $\mathbb E[Y\mid\sigma(\mathcal G\cup\mathcal N)]=\mathbb E[Y\mid\mathcal G]$ almost surely, the backward (Lévy downward) martingale convergence theorem, right-continuity of $(\mathcal F^{\mathrm{aug}}_t)$ for $t<T$, and the hitting-time statements. It should also check:
+A good expansion starts by looking for the three items in the two books below and giving the exact places. It then gives each item a page that deduces it from the
+pages listed above, item 3 with the filtration and the process extended as constants after $T$, and records two checks:
 
-- without right-continuity of $M$ the identity $\mathbb E[M_t\mid\mathcal F_{s+}]=M_s$ can fail;
-- a non-dyadic horizon such as $T=1/3$, where $\mathcal F^{\mathrm{aug}}_T=\mathcal F^P_T$ and right limits are taken only at $t<1/3$;
-- for a filtration that jumps exactly at $T$, $\mathcal F^{\mathrm{aug}}_T$ is the completed $\mathcal F_T$, with no intersection over $u>T$.
+- an example of a martingale without right-continuous paths for which $\mathbb E[M_t\mid\mathcal F_{s+}]=M_s$ fails;
+- the terminal time: for a filtration that jumps exactly at $T$, $\mathcal F^{\mathrm{aug}}_T$ is the completed $\mathcal F_T$, with no intersection over $u>T$.
 
 ## Sources
 
-- D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Grundlehren 293, Springer, 1999, <https://link.springer.com/book/10.1007/978-3-662-06400-9>, augmentation and martingales (topic).
-- I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer, 1991, <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, usual augmentation of filtrations (Ch. 1, topic).
+- D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Grundlehren 293, Springer, 1999, <https://link.springer.com/book/10.1007/978-3-662-06400-9>, augmentation and martingales (topic) (not read; unverified).
+- I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer, 1991, <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, usual augmentation of filtrations (Ch. 1, topic) (not read; unverified).
+- The three items are derived here from the pages listed above.

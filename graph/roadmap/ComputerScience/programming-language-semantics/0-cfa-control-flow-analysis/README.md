@@ -32,7 +32,7 @@
 - [Closed terms](closed.md)
 - [A term is one of its subterms](mem-subterms-self.md)
 - [Subterms of subterms](subterms-trans.md)
-- [Labels identify subterms](label-inj.md)
+- [Injectivity on a list whose mapped list has no duplicates](label-inj.md)
 - [Forgetting the labels](forget.md)
 - [Erasure to locally nameless terms](erase.md)
 - [Erasures are locally closed](erase-lc.md)

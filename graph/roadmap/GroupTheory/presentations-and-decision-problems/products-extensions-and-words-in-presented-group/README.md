@@ -6,5 +6,6 @@ Free products of groups and monoids, free products with amalgamation, HNN extens
 - [Monoid factors embed in an indexed free product](monoid-factors-embed-in-an-indexed-free-product/README.md)
 - [Factors embed in a free product with amalgamation](factors-embed-in-a-free-product-with-amalgamatio/README.md)
 - [Embedding the base group in an HNN extension](embedding-the-base-group-in-an-hnn-extension/README.md)
+- [An embedding criterion for maps of HNN extensions](hnn-embedding-criterion.md)
 - [Coxeter length](coxeter-length/README.md)
 - [Right inversions of a Coxeter group element](right-inversions-of-a-coxeter-group-element/README.md)

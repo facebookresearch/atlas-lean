@@ -5,7 +5,7 @@ Let $M$ be a matching of a finite simple graph $G$. An *$M$-alternating forest* 
 ## Depends on
 
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
 
 ## Sources
 

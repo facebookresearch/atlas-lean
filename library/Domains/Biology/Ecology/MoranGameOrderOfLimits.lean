@@ -431,8 +431,6 @@ private theorem integral_log_div_eq_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd
 
 private theorem ell_zero : ell a b c d 0 = log d - log b := by simp [ell]
 
-private theorem ell_one : ell a b c d 1 = log c - log a := by simp [ell]
-
 -- For positive payoffs, `ℓ` is monotone on `[0, 1]` when `a d ≤ b c` and antitone when
 -- `b c ≤ a d`, strictly if the inequality is strict.
 private theorem ell_le_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)

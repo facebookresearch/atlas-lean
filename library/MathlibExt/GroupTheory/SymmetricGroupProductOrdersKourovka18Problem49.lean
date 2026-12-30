@@ -341,12 +341,6 @@ private theorem insertPoint_twice {α : Type*} [DecidableEq α]
       pad (pad f) * (swap (oldPoint p) firstPoint * swap (some r) none) := by
   simp only [insertPoint, map_mul, pad_swap, oldPoint, mul_assoc]
 
-private theorem two_swaps_extend {α : Type*} [DecidableEq α]
-    (f : Perm α) (p q r s : α) :
-    pad (pad (f * swap p q * swap r s)) =
-      pad (pad f) * (swap (oldPoint p) (oldPoint q) * swap (oldPoint r) (oldPoint s)) := by
-  simp only [map_mul, pad_swap, oldPoint, mul_assoc]
-
 private theorem transitive_double_insert {α : Type*} [Finite α] [DecidableEq α]
     (f : Perm α) (p r q : α) (hf : TransitivePerm f) :
     let X := swap (oldPoint p) firstPoint * swap (oldPoint r) none
@@ -354,106 +348,16 @@ private theorem transitive_double_insert {α : Type*} [Finite α] [DecidableEq �
     let V := swap (oldPoint q) none
     TransitivePerm (pad (pad f) * (X * (U * V))) ∨
       TransitivePerm (pad (pad f) * (X * (V * U))) := by
-  -- Coincident insertion points need no change to the old cycle.
-  dsimp only
-  by_cases hpr : p = r
-  · subst r
-    left
-    by_cases hpq : p = q
-    · subst q
-      convert transitive_insertPoint (insertPoint f p) none (transitive_insertPoint f p hf) using 1
-      rw [insertPoint_twice]
-      congr 1
-      ext x : 1
-      rcases x with (_ | _ | x)
-      · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-      · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-      · by_cases hxp : x = p <;>
-          (try subst x) <;>
-          (try have hpx := Ne.symm hxp) <;>
-          simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · have hqp := Ne.symm hpq
-      convert transitive_insertPoint (insertPoint f q) (some p)
-          (transitive_insertPoint f q hf) using 1
-      rw [insertPoint_twice]
-      congr 1
-      ext x : 1
-      rcases x with (_ | _ | x)
-      · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-      · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-      · by_cases hxp : x = p <;> by_cases hxq : x = q <;>
-          (try subst x) <;>
-          (try have hpx := Ne.symm hxp) <;>
-          (try have hqx := Ne.symm hxq) <;>
-          (first | contradiction | simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *])
-  by_cases hpq : p = q
-  · subst q
-    right
-    have hrp := Ne.symm hpr
-    convert transitive_insertPoint (insertPoint f r) (some r)
-      (transitive_insertPoint f r hf) using 1
-    rw [insertPoint_twice]
-    congr 1
-    ext x : 1
-    rcases x with (_ | _ | x)
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · by_cases hxp : x = p <;> by_cases hxr : x = r <;>
-        (try subst x) <;>
-        (try have hpx := Ne.symm hxp) <;>
-        (try have hrx := Ne.symm hxr) <;>
-        (first | contradiction | simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *])
-  by_cases hrq : r = q
-  · subst q
-    left
-    have hrp := Ne.symm hpr
-    convert transitive_insertPoint (insertPoint f p) none (transitive_insertPoint f p hf) using 1
-    rw [insertPoint_twice]
-    congr 1
-    ext x : 1
-    rcases x with (_ | _ | x)
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · by_cases hxp : x = p <;> by_cases hxr : x = r <;>
-        (try subst x) <;>
-        (try have hpx := Ne.symm hxp) <;>
-        (try have hrx := Ne.symm hxr) <;>
-        simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-  have hqp := Ne.symm hpq
-  have hrp := Ne.symm hpr
-  have hqr := Ne.symm hrq
-  -- For three distinct points, a suitable three-cycle keeps the old product transitive.
-  rcases transitive_mul_three (r := r) hf hpq with h | h
-  · right
-    convert transitive_insertPoint (insertPoint _ p) (some r) (transitive_insertPoint _ p h) using 1
-    rw [insertPoint_twice, two_swaps_extend]
-    simp only [mul_assoc]
-    congr 1
-    ext x : 1
-    rcases x with (_ | _ | x)
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · by_cases hxp : x = p <;> by_cases hxr : x = r <;> by_cases hxq : x = q <;>
-        (try subst x) <;>
-        (try have hpx := Ne.symm hxp) <;>
-        (try have hrx := Ne.symm hxr) <;>
-        (try have hqx := Ne.symm hxq) <;>
-        (first | contradiction | simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *])
-  · left
-    convert transitive_insertPoint (insertPoint _ p) (some r) (transitive_insertPoint _ p h) using 1
-    rw [insertPoint_twice, two_swaps_extend]
-    simp only [mul_assoc]
-    congr 1
-    ext x : 1
-    rcases x with (_ | _ | x)
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *]
-    · by_cases hxp : x = p <;> by_cases hxr : x = r <;> by_cases hxq : x = q <;>
-        (try subst x) <;>
-        (try have hpx := Ne.symm hxp) <;>
-        (try have hrx := Ne.symm hxr) <;>
-        (try have hqx := Ne.symm hxq) <;>
-        (first | contradiction | simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, *])
+  -- Insert both letters first. They and the old point q are distinct even if p, r and q coincide.
+  have hi := transitive_insertPoint _ (some r) (transitive_insertPoint f p hf)
+  have h := transitive_mul_three (p := oldPoint q) (q := firstPoint) (r := none) hi
+    (by simp [oldPoint])
+  have hswap : swap (oldPoint q) firstPoint * swap firstPoint none =
+      swap (oldPoint q) none * swap (oldPoint q) firstPoint := by
+    rw [mul_swap_eq_swap_mul, swap_apply_right]
+    rfl
+  rw [mul_assoc, mul_assoc, hswap, insertPoint_twice] at h
+  exact h
 
 private theorem two_insert_left {α ι : Type*} [DecidableEq α]
     {f : Perm α} {tag : α → ι} (h : Tagged f tag) (q : α) :
@@ -469,11 +373,8 @@ private theorem two_insert_left {α ι : Type*} [DecidableEq α]
   refine ⟨?_, hv⟩
   have he : swap firstPoint none * swap (oldPoint q) firstPoint =
       swap (oldPoint q) firstPoint * swap (oldPoint q) none := by
-    ext x : 1
-    rcases x with (_ | _ | x)
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def]
-    · simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def]
-    · by_cases hx : x = q <;> simp [oldPoint, Perm.mul_apply, Equiv.swap_apply_def, hx]
+    rw [swap_mul_eq_mul_swap, swap_inv, swap_apply_right]
+    rfl
   rw [← he]
   exact hu
 

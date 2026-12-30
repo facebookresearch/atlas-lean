@@ -87,10 +87,12 @@ private def qsMonicSubmonoid (R : Type*) [CommRing R] : Submonoid (Polynomial R)
   mul_mem' hp hq := hp.mul hq
 
 private theorem qs_divByMonic_mul_monic
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (a : Polynomial R) {b d : Polynomial R}
     (hb : b.Monic) (hd : d.Monic) :
     (d * a) /ₘ (d * b) = a /ₘ b := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · exact Subsingleton.elim _ _
   apply (Polynomial.div_modByMonic_unique (a /ₘ b) (d * (a %ₘ b)) (hd.mul hb) ?_).1
   constructor
   · rw [mul_assoc, ← mul_add, Polynomial.modByMonic_add_div]
@@ -111,7 +113,7 @@ private theorem qs_divByMonic_mul_monic
       exact Nat.add_lt_add_left hnat d.natDegree
 
 private theorem qs_divByMonic_eq_of_localization_rel
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {a c : Polynomial R} {b d : qsMonicSubmonoid R}
     (h : Localization.r (qsMonicSubmonoid R) (a, b) (c, d)) :
     a /ₘ (b : Polynomial R) = c /ₘ (d : Polynomial R) := by
@@ -129,20 +131,20 @@ private theorem qs_divByMonic_eq_of_localization_rel
       qs_divByMonic_mul_monic c d.property b.property
 
 private def qsPolynomialPartFun
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (z : Localization (qsMonicSubmonoid R)) : Polynomial R :=
   Localization.liftOn z
     (fun a b ↦ a /ₘ (b : Polynomial R))
     qs_divByMonic_eq_of_localization_rel
 
 private theorem qsPolynomialPartFun_mk
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (a : Polynomial R) (b : qsMonicSubmonoid R) :
     qsPolynomialPartFun (Localization.mk a b) = a /ₘ (b : Polynomial R) :=
   rfl
 
 private theorem qsPolynomialPartFun_add
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (x y : Localization (qsMonicSubmonoid R)) :
     qsPolynomialPartFun (x + y) = qsPolynomialPartFun x + qsPolynomialPartFun y := by
   induction x using Localization.induction_on with
@@ -167,7 +169,7 @@ private theorem qsPolynomialPartFun_add
         _ = _ := add_comm _ _
 
 private theorem qsPolynomialPartFun_smul
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (r : R) (x : Localization (qsMonicSubmonoid R)) :
     qsPolynomialPartFun (r • x) = r • qsPolynomialPartFun x := by
   induction x using Localization.induction_on with
@@ -181,14 +183,14 @@ private theorem qsPolynomialPartFun_smul
     rw [← Polynomial.smul_eq_C_mul, Polynomial.smul_divByMonic]
 
 private def qsPolynomialPart
-    (R : Type*) [CommRing R] [Nontrivial R] :
+    (R : Type*) [CommRing R] :
     Localization (qsMonicSubmonoid R) →ₗ[R] Polynomial R where
   toFun := qsPolynomialPartFun
   map_add' := qsPolynomialPartFun_add
   map_smul' := qsPolynomialPartFun_smul
 
 private theorem qsPolynomialPart_algebraMap
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (p : Polynomial R) :
     qsPolynomialPart R
         (algebraMap (Polynomial R) (Localization (qsMonicSubmonoid R)) p) = p := by
@@ -196,10 +198,13 @@ private theorem qsPolynomialPart_algebraMap
   exact Polynomial.divByMonic_one p
 
 private theorem qs_exists_monic_lift
-    {R S : Type*} [CommRing R] [CommRing S] [Nontrivial R] [Nontrivial S]
+    {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : Function.Surjective f)
     {p : Polynomial S} (hp : p.Monic) :
     ∃ q : Polynomial R, q.Monic ∧ q.map f = p := by
+  rcases subsingleton_or_nontrivial S with hS | hS
+  · exact ⟨1, Polynomial.monic_one, Subsingleton.elim _ _⟩
+  have : Nontrivial R := f.domain_nontrivial
   let n := p.natDegree
   have hpdeg : p.degree = ((Polynomial.X : Polynomial S) ^ n).degree := by
     rw [Polynomial.degree_eq_natDegree hp.ne_zero, Polynomial.degree_X_pow]
@@ -225,7 +230,7 @@ private theorem qs_exists_monic_lift
     ring
 
 private theorem qs_map_monicSubmonoid_eq
-    {R S : Type*} [CommRing R] [CommRing S] [Nontrivial R] [Nontrivial S]
+    {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : Function.Surjective f) :
     (qsMonicSubmonoid R).map (Polynomial.mapRingHom f) = qsMonicSubmonoid S := by
   ext p
@@ -253,7 +258,7 @@ private theorem qs_monicLocalization_isFractionRing
     exact ⟨Polynomial.C p.leadingCoeff⁻¹, rfl⟩
 
 private theorem qs_nonzero_polynomial_maps_to_unit
-    {k A : Type*} [Field k] [CommRing A] [Nontrivial A]
+    {k A : Type*} [Field k] [CommRing A]
     (f : k →+* A) {p : Polynomial k} (hp : p ≠ 0) :
     IsUnit (((algebraMap (Polynomial A)
       (Localization (qsMonicSubmonoid A))).comp
@@ -283,7 +288,7 @@ private theorem qs_nonzero_polynomial_maps_to_unit
   simpa [s] using hmonic.mul hconstant
 
 private noncomputable def qsFractionToMonicLocalization
-    (k A : Type*) [Field k] [CommRing A] [Nontrivial A]
+    (k A : Type*) [Field k] [CommRing A]
     (f : k →+* A) :
     FractionRing (Polynomial k) →+*
       Localization (qsMonicSubmonoid A) :=
@@ -293,7 +298,7 @@ private noncomputable def qsFractionToMonicLocalization
         (mem_nonZeroDivisors_iff_ne_zero.mp s.property)
 
 private theorem qsFractionToMonicLocalization_algebraMap
-    (k A : Type*) [Field k] [CommRing A] [Nontrivial A]
+    (k A : Type*) [Field k] [CommRing A]
     (f : k →+* A) (p : Polynomial k) :
     qsFractionToMonicLocalization k A f
         (algebraMap (Polynomial k) (FractionRing (Polynomial k)) p) =
@@ -312,7 +317,7 @@ private def qsGenericMap
 
 private noncomputable def qsGenericSpecialization
     (k : Type*) [Field k] (n : ℕ)
-    (A : Type*) [CommRing A] [Nontrivial A]
+    (A : Type*) [CommRing A]
     (f : MvPolynomial (Fin n) k →+* A) :
     MvPolynomial (Fin n) (FractionRing (Polynomial k)) →+*
       Localization (qsMonicSubmonoid A) :=
@@ -323,7 +328,7 @@ private noncomputable def qsGenericSpecialization
 
 private theorem qs_genericSpecialization_comp_genericMap
     (k : Type*) [Field k] (n : ℕ)
-    (A : Type*) [CommRing A] [Nontrivial A]
+    (A : Type*) [CommRing A]
     (f : MvPolynomial (Fin n) k →+* A) :
     (qsGenericSpecialization k n A f).comp (qsGenericMap k n) =
       (algebraMap (Polynomial A)
@@ -413,7 +418,7 @@ private theorem qsPolynomialPart_map_residue
     exact Polynomial.map_divByMonic (IsLocalRing.residue R) s.property
 
 private def qsMatrixPolynomialPart
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} :
     Matrix ι κ (Localization (qsMonicSubmonoid R)) →ₗ[R]
       Matrix ι κ (Polynomial R) where
@@ -431,7 +436,7 @@ private def qsMatrixPolynomialPart
     exact (qsPolynomialPart R).map_smul r (A i j)
 
 private theorem qsMatrixPolynomialPart_transpose
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*}
     (A : Matrix ι κ (Localization (qsMonicSubmonoid R))) :
     qsMatrixPolynomialPart R A.transpose =
@@ -439,7 +444,7 @@ private theorem qsMatrixPolynomialPart_transpose
   rfl
 
 private theorem qsMatrixPolynomialPart_algebraMap
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {ι κ : Type*} (A : Matrix ι κ (Polynomial R)) :
     qsMatrixPolynomialPart R
         (A.map (algebraMap (Polynomial R)
@@ -469,11 +474,13 @@ private theorem qsMatrixPolynomialPart_map_residue
   exact hpart
 
 private theorem qsPolynomialPart_mul_eq_zero
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {x y : Localization (qsMonicSubmonoid R)}
     (hx : qsPolynomialPart R x = 0)
     (hy : qsPolynomialPart R y = 0) :
     qsPolynomialPart R (x * y) = 0 := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · exact Subsingleton.elim _ _
   induction x using Localization.induction_on with
   | _ x =>
     rcases x with ⟨a, b⟩
@@ -500,9 +507,13 @@ private theorem qsPolynomialPart_mul_eq_zero
             d.property.degree_mul.ge
 
 private theorem qs_isUnit_one_add_of_polynomialPart_eq_zero
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (z : Localization (qsMonicSubmonoid R))
     (hz : qsPolynomialPart R z = 0) : IsUnit (1 + z) := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · have : Subsingleton (Localization (qsMonicSubmonoid R)) :=
+      (algebraMap R (Localization (qsMonicSubmonoid R))).codomain_trivial
+    exact isUnit_of_subsingleton _
   induction z using Localization.induction_on with
   | _ z =>
     rcases z with ⟨a, b⟩
@@ -532,7 +543,7 @@ private theorem qs_isUnit_one_add_of_polynomialPart_eq_zero
       _ = 1 := Localization.mk_self (b * s)
 
 private theorem qsPolynomialPart_C_mul
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     (r : R) (z : Localization (qsMonicSubmonoid R)) :
     qsPolynomialPart R
         (algebraMap (Polynomial R) (Localization (qsMonicSubmonoid R))
@@ -543,7 +554,7 @@ private theorem qsPolynomialPart_C_mul
   rw [← Algebra.smul_def, map_smul]
 
 private theorem qsPolynomialPart_mul_of_constant_parts
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {x y : Localization (qsMonicSubmonoid R)} {r s : R}
     (hx : qsPolynomialPart R x = Polynomial.C r)
     (hy : qsPolynomialPart R y = Polynomial.C s) :
@@ -587,7 +598,7 @@ private theorem qsPolynomialPart_mul_of_constant_parts
     _ = Polynomial.C (r * s) := by rw [hx₀, hy₀, hxy₀]; simp
 
 private theorem qsPolynomialPart_prod_of_constant_parts
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {α : Type*} (t : Finset α)
     (f : α → Localization (qsMonicSubmonoid R)) (g : α → R)
     (h : ∀ i ∈ t, qsPolynomialPart R (f i) = Polynomial.C (g i)) :
@@ -603,7 +614,7 @@ private theorem qsPolynomialPart_prod_of_constant_parts
       · exact ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi)
 
 private theorem qsPolynomialPart_det_of_constant_parts
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (H : Matrix ι ι (Localization (qsMonicSubmonoid R)))
     (M : Matrix ι ι R)
@@ -623,7 +634,7 @@ private theorem qsPolynomialPart_det_of_constant_parts
       map_neg, hprod, map_neg]
 
 private theorem qs_isUnit_det_of_matrixPolynomialPart_eq_one
-    {R : Type*} [CommRing R] [Nontrivial R]
+    {R : Type*} [CommRing R]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (H : Matrix ι ι (Localization (qsMonicSubmonoid R)))
     (hH : ∀ i j, qsPolynomialPart R (H i j) =
@@ -651,7 +662,7 @@ private theorem qs_isUnit_det_of_matrixPolynomialPart_eq_one
   exact hu
 
 private def qsHorrocksMap
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} [Fintype ι]
     (A : Matrix ι κ (Localization (qsMonicSubmonoid R))) :
     Matrix κ ι (Polynomial R) →ₗ[R] Matrix κ κ (Polynomial R) :=
@@ -662,7 +673,7 @@ private def qsHorrocksMap
           (Localization (qsMonicSubmonoid R))).toLinearMap
 
 private theorem qsHorrocksMap_apply
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} [Fintype ι]
     (A : Matrix ι κ (Localization (qsMonicSubmonoid R)))
     (F : Matrix κ ι (Polynomial R)) :
@@ -672,7 +683,7 @@ private theorem qsHorrocksMap_apply
   rfl
 
 private theorem qs_exists_monic_matrix_multiple
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} [Finite ι] [Finite κ]
     (B : Matrix ι κ (Localization (qsMonicSubmonoid R))) :
     ∃ h : Polynomial R, h.Monic ∧
@@ -697,7 +708,7 @@ private theorem qs_exists_monic_matrix_multiple
   exact hij
 
 private theorem qs_horrocks_multiple_mem_range
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} [Fintype ι] [Finite κ] [DecidableEq κ]
     (A : Matrix ι κ (Localization (qsMonicSubmonoid R)))
     (B : Matrix κ ι (Localization (qsMonicSubmonoid R)))
@@ -764,19 +775,22 @@ private theorem qs_matrix_mem_maximal_smul_of_map_eq_zero
   exact (Submodule.smul_mono le_rfl le_top) hmap
 
 private def qsMatrixRemainder
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {ι κ : Type*} (h : Polynomial R) (hh : h.Monic) :
     Matrix ι κ (Polynomial R) →ₗ[R]
       Matrix ι κ (Polynomial.degreeLT R h.natDegree) :=
   LinearMap.mapMatrix <|
     (Polynomial.modByMonicHom h).codRestrict
       (Polynomial.degreeLT R h.natDegree) fun p ↦ by
+        rcases subsingleton_or_nontrivial R with hR | hR
+        · rw [Subsingleton.elim ((Polynomial.modByMonicHom h) p) 0]
+          exact Submodule.zero_mem _
         rw [Polynomial.mem_degreeLT]
         simpa [Polynomial.degree_eq_natDegree hh.ne_zero] using
           Polynomial.degree_modByMonic_lt p hh
 
 private theorem qs_quotient_finite_of_monic_smul_mem
-    (R : Type*) [CommRing R] [Nontrivial R]
+    (R : Type*) [CommRing R]
     {κ : Type*} [Finite κ]
     (N : Submodule R (Matrix κ κ (Polynomial R)))
     (h : Polynomial R) (hh : h.Monic)
@@ -826,7 +840,7 @@ private theorem qsResidueMonicMap_matrix_algebraMap
 
 private theorem qs_horrocks_range_sup_maximal_eq_top
     (R : Type*) [CommRing R] [IsLocalRing R]
-    {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+    {ι κ : Type*} [Fintype ι] [Finite κ] [DecidableEq κ]
     (A : Matrix ι κ (Localization (qsMonicSubmonoid R)))
     (B : Matrix κ ι (Localization (qsMonicSubmonoid R)))
     (hBA : B * A = 1)
@@ -842,6 +856,7 @@ private theorem qs_horrocks_range_sup_maximal_eq_top
         IsLocalRing.maximalIdeal R •
           (⊤ : Submodule R (Matrix κ κ (Polynomial R))) = ⊤ := by
   classical
+  let _ : Fintype κ := Fintype.ofFinite κ
   let k := IsLocalRing.ResidueField R
   let Q := Localization (qsMonicSubmonoid R)
   let K := Localization (qsMonicSubmonoid k)
@@ -1095,8 +1110,9 @@ private theorem qs_lift_residue_invertible_matrix
 private theorem qsMatrixEquiv.refl
     {R : Type*} [CommRing R]
     {i : Type*} [Fintype i]
-    {E : Matrix i i R} (hE : E * E = E) : qsMatrixEquiv E E :=
-  ⟨E, E, hE, hE⟩
+    {E : Matrix i i R} : qsMatrixEquiv E E := by
+  classical
+  exact ⟨E, 1, Matrix.mul_one E, Matrix.one_mul E⟩
 
 private theorem qsShear_zero {R : Type*} [CommRing R] :
     qsShear (0 : R) =
@@ -1279,11 +1295,11 @@ private theorem qs_idempotent_map
 private theorem qs_patching_zero
     {R : Type*} [CommRing R]
     {i : Type*} [Fintype i]
-    {E : Matrix i i (Polynomial R)} (hE : E * E = E) :
+    {E : Matrix i i (Polynomial R)} :
     qsMatrixEquiv (E.map (qsShear (0 : R)))
       (E.map (Polynomial.C : Polynomial R →+* Polynomial (Polynomial R))) := by
   rw [qsShear_zero]
-  exact qsMatrixEquiv.refl (qs_idempotent_map hE _)
+  exact qsMatrixEquiv.refl
 
 private theorem qs_patching_add
     {R : Type*} [CommRing R]
@@ -1327,7 +1343,7 @@ private def qsPatchingIdeal
     (E : Matrix i i (Polynomial R)) (hE : E * E = E) : Ideal R where
   carrier := {j | qsMatrixEquiv (E.map (qsShear j))
     (E.map (Polynomial.C : Polynomial R →+* Polynomial (Polynomial R)))}
-  zero_mem' := qs_patching_zero hE
+  zero_mem' := qs_patching_zero
   add_mem' hj hj' := qs_patching_add hE hj hj'
   smul_mem' r _j hj := qs_patching_mul hj r
 
@@ -1503,13 +1519,26 @@ private theorem qs_patching_member_of_localization
 private theorem qs_quillen_patching
     {R : Type*} [CommRing R] [IsDomain R]
     {i : Type*} [Fintype i]
-    (E : Matrix i i (Polynomial R)) (hE : E * E = E)
+    (E : Matrix i i (Polynomial R))
     (hlocal : ∀ (m : Ideal R) (hm : m.IsMaximal),
       let _ : m.IsPrime := hm.isPrime
       ∃ n : ℕ, qsMatrixEquiv
         (E.map (Polynomial.mapRingHom (algebraMap R (Localization.AtPrime m))))
         (1 : Matrix (Fin n) (Fin n) (Polynomial (Localization.AtPrime m)))) :
     qsMatrixEquiv E (E.map (qsConstantAtZero : Polynomial R →+* Polynomial R)) := by
+  have hE : E * E = E := by
+    obtain ⟨m, hm⟩ := Ideal.exists_maximal R
+    let _ : m.IsPrime := hm.isPrime
+    obtain ⟨n, A, B, hAB, hBA⟩ := hlocal m hm
+    have hinj : Function.Injective
+        (Polynomial.mapRingHom (algebraMap R (Localization.AtPrime m))) :=
+      Polynomial.map_injective _
+        (IsLocalization.injective (Localization.AtPrime m) m.primeCompl_le_nonZeroDivisors)
+    apply Matrix.map_injective hinj
+    change (E * E).map _ = E.map _
+    rw [Matrix.map_mul, ← hAB]
+    calc A * B * (A * B) = A * (B * A) * B := by simp only [Matrix.mul_assoc]
+      _ = A * B := by rw [hBA, Matrix.mul_one]
   let J := qsPatchingIdeal E hE
   have hJtop : J = ⊤ := by
     by_contra hne
@@ -1639,7 +1668,7 @@ private theorem qs_residue_equiv_one
   exact qs_equiv_one_fin_of_free_range Ebar hEbar
 
 private theorem qs_fin_eq_of_one_equiv_one
-    {K : Type*} [Field K] {n m : ℕ}
+    {K : Type*} [CommRing K] [Nontrivial K] {n m : ℕ}
     (h : qsMatrixEquiv (1 : Matrix (Fin n) (Fin n) K)
       (1 : Matrix (Fin m) (Fin m) K)) : n = m := by
   classical
@@ -1665,7 +1694,7 @@ private theorem qs_fin_eq_of_one_equiv_one
 private theorem qs_residue_equiv_one_same_rank
     (R : Type*) [CommRing R] [IsLocalRing R]
     {ι : Type*} [Fintype ι]
-    (E : Matrix ι ι (Polynomial R)) (hE : E * E = E)
+    (E : Matrix ι ι (Polynomial R))
     {m : ℕ}
     (hQ : qsMatrixEquiv
       (E.map (algebraMap (Polynomial R)
@@ -1677,6 +1706,17 @@ private theorem qs_residue_equiv_one_same_rank
       (1 : Matrix (Fin m) (Fin m)
         (Polynomial (IsLocalRing.ResidueField R))) := by
   classical
+  have hE : E * E = E := by
+    have halg : Function.Injective
+        (algebraMap (Polynomial R) (Localization (qsMonicSubmonoid R))) :=
+      IsLocalization.injective (Localization (qsMonicSubmonoid R)) fun _
+        (hs : _ ∈ qsMonicSubmonoid R) ↦ Polynomial.Monic.mem_nonZeroDivisors hs
+    obtain ⟨A, B, hAB, hBA⟩ := hQ
+    apply Matrix.map_injective halg
+    change (E * E).map _ = E.map _
+    rw [Matrix.map_mul, ← hAB]
+    calc A * B * (A * B) = A * (B * A) * B := by simp only [Matrix.mul_assoc]
+      _ = A * B := by rw [hBA, Matrix.mul_one]
   obtain ⟨n, hn⟩ := qs_residue_equiv_one R E hE
   let k := IsLocalRing.ResidueField R
   let K := Localization (qsMonicSubmonoid k)
@@ -1707,7 +1747,7 @@ private def qsResiduePolynomialMatrix
 private theorem qs_horrocks_adjusted_factors
     (R : Type*) [CommRing R] [IsLocalRing R]
     {ι : Type*} [Fintype ι]
-    (E : Matrix ι ι (Polynomial R)) (hE : E * E = E)
+    (E : Matrix ι ι (Polynomial R))
     {m : ℕ}
     (hQ : qsMatrixEquiv
       (E.map (algebraMap (Polynomial R)
@@ -1731,7 +1771,7 @@ private theorem qs_horrocks_adjusted_factors
     qs_monicLocalization_isFractionRing k
   let _ : Field K := IsFractionRing.toField (Polynomial k)
   obtain ⟨C, D, hCD, hDC⟩ :=
-    qs_residue_equiv_one_same_rank R E hE hQ
+    qs_residue_equiv_one_same_rank R E hQ
   obtain ⟨A, B, hAB, hBA⟩ := hQ
   let AK := A.map q
   let BK := B.map q
@@ -1824,7 +1864,7 @@ private theorem qs_horrocks_adjusted_factors
 private theorem qs_horrocks_local
     (R : Type*) [CommRing R] [IsLocalRing R]
     {ι : Type*} [Fintype ι]
-    (E : Matrix ι ι (Polynomial R)) (hE : E * E = E)
+    (E : Matrix ι ι (Polynomial R))
     {m : ℕ}
     (hQ : qsMatrixEquiv
       (E.map (algebraMap (Polynomial R)
@@ -1842,7 +1882,7 @@ private theorem qs_horrocks_local
   let bar : Polynomial R →+* Polynomial k :=
     Polynomial.mapRingHom (IsLocalRing.residue R)
   obtain ⟨A, B, hAB, hBA, hA, hB⟩ :=
-    qs_horrocks_adjusted_factors R E hE hQ
+    qs_horrocks_adjusted_factors R E hQ
   obtain ⟨F, hF⟩ := qs_horrocks_map_surjective R A B hBA hA hB
     (1 : Matrix (Fin m) (Fin m) (Polynomial R))
   let FQ := F.map alg
@@ -2010,7 +2050,7 @@ private theorem qs_free_range_of_equiv_one
 
 private theorem qs_exists_idempotent_range_equiv
     {R : Type u} [CommRing R]
-    {M : Type v} [AddCommGroup M] [Module R M]
+    {M : Type v} [AddCommMonoid M] [Module R M]
     [Module.Finite R M] [Module.Projective R M] :
     ∃ (n : ℕ) (E : Matrix (Fin n) (Fin n) R),
       E * E = E ∧ Nonempty (M ≃ₗ[R] LinearMap.range E.mulVecLin) := by
@@ -2054,7 +2094,7 @@ private theorem qs_exists_idempotent_range_equiv
 
 private theorem qs_free_of_matrix_equiv_one
     {R : Type*} [CommRing R]
-    {M : Type*} [AddCommGroup M] [Module R M]
+    {M : Type*} [AddCommMonoid M] [Module R M]
     {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {E : Matrix ι ι R}
     (e : M ≃ₗ[R] LinearMap.range E.mulVecLin)
@@ -2065,8 +2105,9 @@ private theorem qs_free_of_matrix_equiv_one
 
 private theorem qs_zero_variables
     {k : Type*} [Field k]
-    {M : Type*} [AddCommGroup M] [Module (MvPolynomial (Fin 0) k) M] :
+    {M : Type*} [AddCommMonoid M] [Module (MvPolynomial (Fin 0) k) M] :
     Module.Free (MvPolynomial (Fin 0) k) M := by
+  let : AddCommGroup M := Module.addCommMonoidToAddCommGroup (MvPolynomial (Fin 0) k)
   let e : MvPolynomial (Fin 0) k ≃+* k :=
     (MvPolynomial.isEmptyAlgEquiv k (Fin 0)).toRingEquiv
   let : Module k M := Module.compHom M e.symm.toRingHom
@@ -2141,8 +2182,8 @@ private theorem qs_idempotent_free
             rfl
           rw [heq]
           exact hmQ'
-        exact ⟨m, qs_horrocks_local A Eloc hEloc hmQloc⟩
-      have hpatch := qs_quillen_patching Ep hEp hlocal
+        exact ⟨m, qs_horrocks_local A Eloc hmQloc⟩
+      have hpatch := qs_quillen_patching Ep hlocal
       let E₀ := Ep.map Polynomial.constantCoeff
       have hE₀ : E₀ * E₀ = E₀ :=
         qs_idempotent_map hEp Polynomial.constantCoeff
@@ -2176,7 +2217,8 @@ private theorem qs_idempotent_free
 /--
 **Quillen–Suslin theorem.** Let $k$ be a field and let $n$ be a natural number. Every finitely
 generated projective module over the polynomial ring $k[x_1, \dots, x_n]$ in $n$ variables is
-free.
+free. The module's additive structure is only assumed to be a commutative monoid; over a ring it
+is automatically a group, so the usual statement for an additive group is a special case.
 
 Proof: The argument follows Quillen's induction and patching route, using Roberts'
 idempotent-matrix proof of local Horrocks; see Quillen (1976), Lam, Lang, and Dicks.
@@ -2190,7 +2232,7 @@ A. Suslin, Dokl. Akad. Nauk SSSR 229 (1976); Lam, Serre's Problem; Lean states f
 theorem quillen_suslin
     {k : Type*} [Field k]
     {n : ℕ}
-    {M : Type*} [AddCommGroup M] [Module (MvPolynomial (Fin n) k) M]
+    {M : Type*} [AddCommMonoid M] [Module (MvPolynomial (Fin n) k) M]
     [Module.Finite (MvPolynomial (Fin n) k) M]
     [Module.Projective (MvPolynomial (Fin n) k) M] :
     Module.Free (MvPolynomial (Fin n) k) M := by

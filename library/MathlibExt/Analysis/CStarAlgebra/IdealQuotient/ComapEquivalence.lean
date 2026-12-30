@@ -149,37 +149,3 @@ theorem quotientEquivComap_symm_mk
 end NormedStar
 
 end NonUnitalStarSubalgebra
-
-private theorem quotientEquivComap_canonical_norm
-    {D : Type u} {E : Type v}
-    [NonUnitalCStarAlgebra D] [NonUnitalCStarAlgebra E]
-    (e : D ≃⋆ₐ[ℂ] E) (J : ClosedStarIdeal E) :
-    let I := ClosedStarIdeal.comap e.toNonUnitalStarAlgHom J;
-    let S := NonUnitalStarSubalgebra.comap e.toNonUnitalStarAlgHom J.carrier;
-    let hCarrier : I.carrier = S := rfl;
-    letI : J.carrier.IsTwoSided := J.isTwoSided;
-    letI : S.IsTwoSided := NonUnitalStarSubalgebra.quotientEquivComap_isTwoSided e J.carrier;
-    let hClosed : IsClosed (S : Set D) :=
-      (by simpa only [hCarrier] using I.isClosed);
-    letI : IsClosed (S : Set D) := hClosed;
-    letI : NonUnitalCStarAlgebra S.Quotient :=
-      NonUnitalStarSubalgebra.Quotient.nonUnitalCStarAlgebra S;
-    letI : NonUnitalCStarAlgebra J.Quotient := J.quotientCStarAlgebra;
-    ∀ q : S.Quotient,
-      ‖NonUnitalStarSubalgebra.quotientEquivComap e J.carrier q‖ = ‖q‖ := by
-  let I := ClosedStarIdeal.comap e.toNonUnitalStarAlgHom J
-  let S := NonUnitalStarSubalgebra.comap e.toNonUnitalStarAlgHom J.carrier
-  have hCarrier : I.carrier = S := rfl
-  let : J.carrier.IsTwoSided := J.isTwoSided
-  let : S.IsTwoSided := NonUnitalStarSubalgebra.quotientEquivComap_isTwoSided e J.carrier
-  have hClosed : IsClosed (S : Set D) := by
-    simpa only [hCarrier] using I.isClosed
-  let : IsClosed (S : Set D) := hClosed
-  let : NonUnitalCStarAlgebra S.Quotient :=
-    NonUnitalStarSubalgebra.Quotient.nonUnitalCStarAlgebra S
-  let : NonUnitalCStarAlgebra J.Quotient := J.quotientCStarAlgebra
-  dsimp only
-  intro q
-  let qEquiv : S.Quotient ≃⋆ₐ[ℂ] J.Quotient :=
-    NonUnitalStarSubalgebra.quotientEquivComap e J.carrier
-  exact NonUnitalStarAlgHom.norm_map qEquiv qEquiv.injective q

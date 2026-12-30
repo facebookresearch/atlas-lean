@@ -8,3 +8,4 @@ These pages cover the scalar kernel for a constant-coefficient equation and part
 - [Exact degree of a polynomial–exponential response](exact-degree-of-a-polynomial-exponential-response.md)
 - [Removing the low powers at resonance](removing-the-low-powers-at-resonance.md)
 - [Real sinusoidal forcing from one complex response](real-sinusoidal-forcing-from-one-complex-response.md)
+- [Normalized kernel as a companion evolution entry](normalized-kernel-as-a-companion-evolution-entry.md)

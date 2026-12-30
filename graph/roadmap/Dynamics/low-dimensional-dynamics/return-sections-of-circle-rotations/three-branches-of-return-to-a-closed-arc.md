@@ -8,20 +8,31 @@ On the circle $\mathbb R/\mathbb Z$ let $R(x)=x+\theta$ where $0<\theta<1$ is ir
 
 ## Proof depends on
 
+
 - [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md) gives density of both the positive and negative orbits. For each nonzero integer $h$, the character average at $x+n\theta$ is a geometric sum divided by its length, with ratio $e^{2\pi i h\theta}\ne1$; the same holds for $-\theta$.
 - [Translation invariance of length](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/translation-invariance-of-lebesgue-measure/lebesgue-translation-invariance.md) applies on each translated piece, splitting at the circle cut when necessary.
 - [Additivity of a measure on disjoint sets](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) combines the lengths of the return pieces, including pieces with the same return time.
 - [What a return time measures](../../ergodic-theory/return-maps-and-excursions/return-clock-and-section-law.md) identifies the integral of the first positive return time with the measure of the positive sweep.
+- [A hit from a subinterval forces an endpoint hit](closed-arc-hit-at-an-endpoint.md)
+- [The earliest hit from the arc is an endpoint hit](first-arc-hit-is-an-endpoint-hit.md)
+- [The edge piece of an earliest-returning endpoint](earliest-endpoint-return-piece.md)
+- [Strict separation of the endpoint return cuts](separation-of-endpoint-return-cuts.md)
 
 ## Expansion
 
-1. **Detect a hit at an endpoint.** Write $s_n=\{n\theta\}$ for fractional part. A point $x\in I$ returns at positive time $n$ (not necessarily for the first time) precisely if $s_n\le\beta-x$ or $1-s_n\le x$. These give displacements $s_n$ to the right and $-(1-s_n)$ to the left. Thus if some $x\in[c,d]\subseteq I$ hits $I$ at time $n$, then $c$ or $d$ hits it at that time. Density ensures a positive hit for every starting point.
-2. **Locate the cuts.** Let $a=r(0)$, $b=r(\beta)$, $u=s_a$ and $v=1-s_b$. Then $0<u,v\le\beta$ and $u+v>\beta$. If $a<b$ and $u+v\le\beta$, time $b-a$ sends $\beta$ to $\beta-v-u\in I$ too soon. If $b<a$, time $a-b$ would send $0$ to $u+v\in I$ too soon. If $a=b$ then $u+v=1$.
-3. **First returns at the edges.** On $[0,\beta-u]$ the first time is $a$, with return $x+u$. An earlier rightward hit contradicts the definition of $a$; an earlier leftward hit at $n<a$ would give $1-s_n\le x\le\beta-u$, so $0$ hits at $a-n$ with displacement $u+1-s_n\le\beta$. On $[v,\beta]$ the first time is $b$, with return $x-v$: an earlier rightward hit would likewise give a return of $\beta$ at $b-n$, while an earlier leftward hit is excluded by $b$.
-4. **First return in the middle.** For $\beta-u<x<v$, a rightward hit at $n$ has $s_n<u$. Hence $n>a$ and $n-a$ sends $\beta$ into $I$, so $n\ge a+b$. A leftward hit has $1-s_n<v$, giving $n>b$ and a hit of $0$ at $n-b$. Time $a+b$ works in either case: $x+u-v$ lies in $(\beta-v,u)$. Thus the middle time is exactly $a+b$.
-5. **Exchange of intervals.** The images of the right, middle and left pieces are respectively $[0,\beta-v]$, $(\beta-v,u)$ and $[u,\beta]$. They partition $I$, so the return map is a length-preserving bijection. An edge with zero length is still an actual singleton with its own assigned return time.
-6. **The law need not see all three values.** Under normalised length the masses contributed at $a,b,a+b$ are, in that order, $(\beta-u)/\beta$, $(\beta-v)/\beta$, and $(u+v-\beta)/\beta$; add coincident contributions. For $\theta=\beta=\sqrt2-1$, one has $a=1$, $b=2$, $u=\beta$, $v=1-2\theta$. The point $0$ has time $1$, but only $2$ and $3$ have positive probability.
-7. **Integrate the return clock.** Every positive orbit meets the interior of $I$, so the positive sweep is the whole circle. For invariant circle length, Kac’s identity gives $\int_I r(x)\,dx=1$. On the three pieces the same integral is $a(\beta-u)+b(\beta-v)+(a+b)(u+v-\beta)=av+bu$. Thus $av+bu=1$, and the mean under normalised length on $I$ is $1/\beta$. Substituting $u=a\theta-\lfloor a\theta\rfloor$ and $v=\lceil b\theta\rceil-b\theta$ gives $a\lceil b\theta\rceil-b\lfloor a\theta\rfloor=1$.
+1. **Express hits in fractional-part coordinates.** For each positive integer $n$ put $s_n=n\theta-\lfloor n\theta\rfloor$. For $x\in I$, a hit at time $n$ occurs exactly when $s_n\le\beta-x$ or $1-s_n\le x$, with displacement $s_n$ or $-(1-s_n)$, respectively. Positive-orbit density supplies a hit in the interior of $I$ for every starting point.
+
+2. **Identify the cut coordinates.** For $a=r(0)$ and $b=r(\beta)$, the displacements used in the cut lemma are $u=s_a$ and $v=1-s_b$. When $a=b$ these give $u+v=1$.
+
+3. **Compute the edge whose endpoint returns later.** The earliest-endpoint lemma gives the edge formula at an endpoint with time $\min(a,b)$, and gives both formulas when $a=b$. For the other edge, prove that the first return on $[0,\beta-u]$ is $a$ with image $x+u$, and on $[v,\beta]$ it is $b$ with image $x-v$. An earlier hit in the same direction contradicts the corresponding endpoint time. On the left edge an earlier opposite-direction hit at $n<a$ gives a hit of $0$ at $a-n$ with displacement $u+1-s_n\le\beta$; on the right edge an earlier opposite-direction hit at $n<b$ gives a hit of $\beta$ at $b-n$ with leftward displacement $v+s_n\le\beta$.
+
+4. **Compute the middle branch.** For $\beta-u<x<v$, a rightward hit at $n$ requires $s_n<u$, so $n>a$ and $n-a$ sends $\beta$ into $I$. A leftward hit requires $1-s_n<v$, so $n>b$ and $n-b$ sends $0$ into $I$. Both bounds give $n\ge a+b$. At time $a+b$ the image is $x+u-v\in(\beta-v,u)$.
+
+5. **Verify the interval exchange.** The right, middle, and left pieces map onto $[0,\beta-v]$, $(\beta-v,u)$, and $[u,\beta]$, respectively. Their disjoint union is $I$, and the translations preserve length. An edge of zero length is a singleton and still has its assigned return time.
+
+6. **Compute the law and distinguish it from pointwise attainment.** Normalized length assigns branch masses $(\beta-u)/\beta$, $(\beta-v)/\beta$, and $(u+v-\beta)/\beta$ to times $a$, $b$, and $a+b$, adding masses at coincident times. For $\theta=\beta=\sqrt{2}-1$, verify $a=1$, $b=2$, $u=\beta$, and $v=1-2\theta$: time $1$ occurs at $0$, while only $2$ and $3$ have positive probability.
+
+7. **Apply Kac’s identity and compare with the branch integral.** Density makes the positive sweep the whole circle. For invariant circle length, Kac’s identity then gives $\int_I r(x)\,dx=1$. The branch formula gives $a(\beta-u)+b(\beta-v)+(a+b)(u+v-\beta)=av+bu$ for the same integral. Thus $av+bu=1$, and the normalized mean is $1/\beta$. Substitution of $u=a\theta-\lfloor a\theta\rfloor$ and $v=\lceil b\theta\rceil-b\theta$ yields $a\lceil b\theta\rceil-b\lfloor a\theta\rfloor=1$.
 
 ## Sources
 

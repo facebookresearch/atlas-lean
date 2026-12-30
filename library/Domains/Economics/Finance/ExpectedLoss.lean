@@ -64,8 +64,7 @@ this theorem retains the nonzero hypothesis. -/
 theorem expectedLoss_eq_defaultProbability_mul_conditionalExpectedLoss
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {D : Set Ω} (hD : MeasurableSet D) (hμD : μ D ≠ 0)
-    {EAD LGD : Ω → ℝ}
-    (hInt : IntegrableOn (fun ω => EAD ω * LGD ω) D μ) :
+    {EAD LGD : Ω → ℝ} :
     expectedLoss μ D EAD LGD =
       defaultProbability μ D * conditionalExpectedLoss μ D EAD LGD := by
   unfold expectedLoss defaultProbability conditionalExpectedLoss MeasureTheory.Measure.real

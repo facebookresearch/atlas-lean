@@ -20,3 +20,6 @@
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
 - [Cohen ring](cohen-ring.md)
 - [Cohen structure theorem](cohen-structure-theorem.md)
+- [Discrete valuation rings](discrete-valuation-ring.md) — one-dimensional regular local rings and their uniformizers.
+- [Complete local rings](complete-local-ring.md) — local rings recovered from the inverse limit of their quotients by powers of the maximal ideal.
+- [Complete discrete valuation rings with a specified uniformizer](complete-discrete-valuation-ring.md) — discrete valuation rings complete at their maximal ideal, with a chosen generator of that ideal.

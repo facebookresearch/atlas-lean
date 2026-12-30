@@ -62,7 +62,7 @@ public theorem heterosis_eq_variance {Ω Ω' : Type*} [MeasurableSpace Ω] [Meas
     {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
     {Q : Ω → ℝ} {Q₁ Q₂ : Ω' → ℝ} (hQ : ∀ᵐ ω ∂P, Q ω ∈ Set.Icc 0 1)
     (h₁ : IdentDistrib Q Q₁ P P') (h₂ : IdentDistrib Q Q₂ P P') (hi : IndepFun Q₁ Q₂ P')
-    {s h : ℝ} (_hs : s ∈ Set.Icc 0 1) (_hh : h ∈ Set.Icc 0 1) :
+    {s h : ℝ} (_hh : h ∈ Set.Icc 0 1) :
     let p := fun q : ℝ => ![1 - q, q]
     let w := ![![1, 1 - h * s], ![1 - h * s, 1 - s]]
     let cross := ∫ ω, ∑ i, ∑ j, p (Q₁ ω) i * p (Q₂ ω) j * w i j ∂P'

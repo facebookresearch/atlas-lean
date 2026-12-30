@@ -17,7 +17,7 @@ computed.
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
 - [Minimizations and cores of conjunctive queries](../conjunctive-queries/cores-and-minimization/minimizations-and-cores-of-conjunctive-queries.md)
 - [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 - [The k-consistency procedure for Boolean conjunctive queries](k-consistency-procedure.md)

@@ -1,3 +1,4 @@
 # Inside Tree
 
-Every actual original prefix field is transported to its literal inside carrier.
+The cell tree of the prefix `F i`, with all its fields, is transported to its literal inside
+carrier.

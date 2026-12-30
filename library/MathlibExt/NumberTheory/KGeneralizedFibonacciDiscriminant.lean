@@ -33,7 +33,7 @@ variable (hFrec : ∀ n : ℤ, 1 < n → F n = ∑ i ∈ Finset.range k, F (n - 
 include hFzero hFone hFrec in
 /-- If `F` vanishes at the indices `2 - k, …, 0`, has `F 1 = 1`, and satisfies the `k`-term
 recurrence at every index `> 1`, then `0 ≤ F t` for every integer `t ≥ 2 - k`. -/
-private lemma recurrence_nonneg_int (t : ℤ) (ht : 2 - (k : ℤ) ≤ t) : 0 ≤ F t := by
+public lemma recurrence_nonneg_int (t : ℤ) (ht : 2 - (k : ℤ) ≤ t) : 0 ≤ F t := by
   induction h : t.toNat using Nat.strong_induction_on generalizing t with
   | ind n ih =>
     rcases lt_trichotomy t 1 with h1 | rfl | h1
@@ -51,7 +51,10 @@ private lemma recurrence_nonneg (hk : 2 ≤ k) (n : ℕ) : 0 ≤ F n :=
 
 -- Subtract successive copies of the recurrence; only the two end terms differ.
 include hFrec in
-private lemma recurrence_step (hk : 2 ≤ k) {t : ℤ} (ht : 1 < t) :
+/-- Let `k ≥ 2` be a natural number. If `F : ℤ → ℤ` satisfies the `k`-term Fibonacci
+recurrence at every integer index greater than one, then
+`F (t + 1) + F (t - k) = 2 * F t` for every integer `t > 1`. -/
+public lemma recurrence_step (hk : 2 ≤ k) {t : ℤ} (ht : 1 < t) :
     F (t + 1) + F (t - (k : ℤ)) = 2 * F t := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
   have hnext := hFrec (t + 1) (by omega)

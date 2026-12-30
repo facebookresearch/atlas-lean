@@ -8,5 +8,6 @@ Equations, E-algebras and the equational calculus, Birkhoff's completeness theor
 - [The term algebra modulo E is an E-algebra](term-algebra-modulo-an-equational-theory.md)
 - [Birkhoff's completeness theorem for equational logic](birkhoff-s-completeness-theorem.md)
 - [Convergent sets of equations decide their equational theory](convergent-equational-theories-are-decidable.md)
+- [μ-expressions and their language model](mu-expressions-and-the-language-model.md)
 - [Equational theories of semirings with fixed points are Σ⁰₁-complete](equational-theories-of-semirings-with-fixed.md)
 - [Rigidity of linear-regular theories](rigidity-of-linear-regular-theories/README.md)

@@ -654,7 +654,7 @@ private lemma measure_badDyadicSet_le {μ : Measure Ω} [IsProbabilityMeasure μ
 /-- The complement of the good set is covered by infinitely many bad
 events, hence has measure zero. -/
 private lemma goodSet_ae {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℝ → Ω → ℝ} {α β K γ : ℝ} (hβ : 0 < β) (_hγ : 0 < γ) (hK : 0 ≤ K)
+    {X : ℝ → Ω → ℝ} {α β K γ : ℝ} (hβ : 0 < β) (hK : 0 ≤ K)
     (hδ : 0 < α - γ * β)
     (hX_int : ∀ s t : ℝ, Integrable (fun ω => |X s ω - X t ω| ^ β) μ)
     (hkolm : ∀ s t : ℝ, ∫ ω, |X s ω - X t ω| ^ β ∂μ ≤ K * |s - t| ^ (1 + α)) :
@@ -709,7 +709,7 @@ private lemma goodSet_ae {μ : Measure Ω} [IsProbabilityMeasure μ]
 on the dyadic rationals of `[0, 1]`. The moment-integrability correction in
 the module docstring is required for this Bochner formulation. -/
 theorem kolmogorov_ae_holder_on_dyadics {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {X : ℝ → Ω → ℝ} {α β K : ℝ} (_hα : 0 < α) (hβ : 0 < β)
+    [IsProbabilityMeasure μ] {X : ℝ → Ω → ℝ} {α β K : ℝ} (hβ : 0 < β)
     (hK : 0 ≤ K)
     (hX_int : ∀ s t : ℝ, Integrable (fun ω => |X s ω - X t ω| ^ β) μ)
     (hkolm : ∀ s t : ℝ, ∫ ω, |X s ω - X t ω| ^ β ∂μ ≤ K * |s - t| ^ (1 + α)) :
@@ -724,7 +724,7 @@ theorem kolmogorov_ae_holder_on_dyadics {Ω : Type*} [MeasurableSpace Ω] {μ : 
       rw [lt_div_iff₀ hβ] at hγα
       linarith [hγα]
     linarith
-  have hgood := goodSet_ae hβ hγ0 hK hδ hX_int hkolm
+  have hgood := goodSet_ae hβ hK hδ hX_int hkolm
   filter_upwards [hgood] with ω hω
   obtain ⟨M, hM⟩ := hω
   -- The constant `D` dominates every dyadic increment, coercing the
@@ -829,7 +829,7 @@ theorem kolmogorov_ae_holder_on_dyadics {Ω : Type*} [MeasurableSpace Ω] {μ : 
 module docstring for the necessary moment-integrability correction to the archived v1
 statement. -/
 theorem kolmogorov_continuity_theorem {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {X : ℝ → Ω → ℝ} {α β K : ℝ} (_hα : 0 < α) (hβ : 0 < β)
+    [IsProbabilityMeasure μ] {X : ℝ → Ω → ℝ} {α β K : ℝ} (hβ : 0 < β)
     (hK : 0 ≤ K)
     (hX_int : ∀ s t : ℝ, Integrable (fun ω => |X s ω - X t ω| ^ β) μ)
     (hkolm : ∀ s t : ℝ, ∫ ω, |X s ω - X t ω| ^ β ∂μ ≤ K * |s - t| ^ (1 + α)) :
@@ -841,7 +841,7 @@ theorem kolmogorov_continuity_theorem {Ω : Type*} [MeasurableSpace Ω] {μ : Me
             r ∈ dyadicRationals ∩ Set.Icc 0 1 →
             |Y q ω - Y r ω| ≤ C * |q - r| ^ γ) := by
   intro γ hγα hγ0
-  refine ⟨X, ?_, kolmogorov_ae_holder_on_dyadics _hα hβ hK hX_int hkolm γ hγα hγ0⟩
+  refine ⟨X, ?_, kolmogorov_ae_holder_on_dyadics hβ hK hX_int hkolm γ hγα hγ0⟩
   intro t
   exact Filter.Eventually.of_forall (fun ω => rfl)
 
@@ -896,14 +896,14 @@ lintegral fields supply the Bochner hypotheses internally, including when
 `M = 0`. No claim is made about the raw paths at every real time. -/
 theorem kolmogorov_ae_holder_on_dyadics_of_isKolmogorovProcess
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℝ → Ω → ℝ} {α β : ℝ} {M : NNReal} (hα : 0 < α)
+    {X : ℝ → Ω → ℝ} {α β : ℝ} {M : NNReal}
     (hX : ProbabilityTheory.IsKolmogorovProcess X μ β (1 + α) M) :
     ∀ γ : ℝ, γ < α / β → γ > 0 →
       ∀ᵐ ω ∂μ, ∃ C : ℝ, 0 < C ∧
         ∀ q r : ℝ, q ∈ dyadicRationals ∩ Set.Icc 0 1 →
           r ∈ dyadicRationals ∩ Set.Icc 0 1 →
           |X q ω - X r ω| ≤ C * |q - r| ^ γ :=
-  kolmogorov_ae_holder_on_dyadics hα hX.p_pos M.property
+  kolmogorov_ae_holder_on_dyadics hX.p_pos M.property
     (kolmogorov_integrable_moment hX) (kolmogorov_integral_moment_le hX)
 
 end MathlibExt.Probability.KolmogorovContinuity

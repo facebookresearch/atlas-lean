@@ -396,7 +396,7 @@ private theorem differences_subset {k l t : ℕ} (hk : 0 < k) (hl : 0 < l) (ht :
     obtain ⟨hn, hi⟩ := Finset.mem_product.mp hni
     obtain ⟨hn, hnt⟩ := Finset.mem_Icc.mp hn
     obtain ⟨hi, hil⟩ := Finset.mem_Icc.mp hi
-    have hstart := chuFamilyKLT_mem_block_starts hk hl ht i.toNat n.toNat
+    have hstart := chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) i.toNat n.toNat
       (by omega) (by omega)
     have hicast : (i.toNat : ℤ) = i := Int.toNat_of_nonneg (by omega)
     have hncast : (n.toNat : ℤ) = n := Int.toNat_of_nonneg hn

@@ -1,19 +1,10 @@
 # Mixed Nash equilibria put zero weight on strictly dominated strategies
 
-Let $x$ be a mixed Nash equilibrium of a finite cost-minimization game. If the pure strategy $a \in S_i$ is strictly dominated (by a pure or mixed strategy of player $i$), then $x_i(a) = 0$.
+Let $x$ be a [mixed Nash equilibrium](../is-mixed-nash.md) of a finite cost-minimization game. If the pure strategy $a \in S_i$ is [strictly dominated](strict-weak-and-strict-dominance-by-mixed-strategies.md) (by a pure or mixed strategy of player $i$), then $x_i(a) = 0$.
 
 ## Proof sketch
 
 Against the opponents' mixture $x_{-i}$, the dominating mixture has strictly smaller expected cost than $a$, so $a$ is not a best response and cannot lie in the support of an equilibrium strategy.
-
-## Depends on
-
-- [Strict dominance by a mixed strategy](strict-weak-and-strict-dominance-by-mixed-strategies.md)
-- [Mixed Nash equilibrium](../is-mixed-nash.md)
-
-## Proof depends on
-
-- [Support characterization of mixed best responses](../support-characterization-of-mixed-best-responses.md)
 
 ## Sources
 

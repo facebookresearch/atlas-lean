@@ -1,24 +1,37 @@
 # Implication of regular graph constraints over heaps is undecidable
 
-Whether every heap satisfying one regular graph constraint also satisfies another is undecidable, although satisfiability over heaps and implication over arbitrary graphs are decidable.
+Write $H\to G$ when there is a homomorphism from $H$ to $G$ preserving the two edge labels and sending only the root to the root and only the null vertex to the null vertex.
 
-**Theorem.** The implication problem for [regular graph constraints](regular-graph-constraints-over-heaps.md) over the class of heaps is undecidable: no algorithm decides, given finite graphs $G_1$ and $G_2$, whether every heap $H$ with $H \to G_1$ also satisfies $H \to G_2$.
+**Theorem.** There is no algorithm that, given two finite pointer graphs $G_1$ and $G_2$, decides whether
+
+$$
+\forall H\in\mathcal H,\qquad (H\to G_1)\ \Longrightarrow\ (H\to G_2),
+$$
+
+where $\mathcal H$ is the class of heaps. The input graphs $G_1$ and $G_2$ need not themselves be heaps.
+
+## Proof sketch
+
+Take the fixed graphs $P,Q$ that characterize corresponder graphs among heaps: a heap $H$ is a corresponder graph exactly when $H\to P$ and $H\nrightarrow Q$. Here $\nrightarrow$ means that no homomorphism exists. For any input constraint graph $G$, form the graph product $G\times P$. A heap is a counterexample to the implication from $G\times P$ to $Q$ exactly when it maps to both $G$ and $P$ but not to $Q$. Thus the implication fails exactly when some corresponder graph maps to $G$. A decision procedure for heap implication would decide the latter satisfiability problem by negating its answer.
 
 ## Depends on
 
+- [Graph](pointer-graph.md)
+- [Heap](is-heap.md)
 - [Regular graph constraints over heaps](regular-graph-constraints-over-heaps.md)
+- [The implication problem over a class](implication-problem.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Corresponder graph satisfiability is undecidable](corresponder-graph-satisfiability-is-undecidable.md)
+- [Fixed graph constraints characterize corresponder graphs](fixed-constraints-characterize-corresponder-graphs.md)
+- [Graph products express conjunction](graph-products-express-conjunction.md)
 
-## Expansion
+## Remarks
 
-The proof has two steps. First the source introduces *corresponder graphs*, heaps $\mathrm{CG}(n, k, u_1, \dots, u_{k-1}, l_1, \dots, l_{k-1})$ made of three $s_1$-chains of $2k$, $2n$ and $2n$ nodes linked by further edges, whose parameters mimic solutions of Post correspondence problem instances. Satisfiability of a constraint by some corresponder graph is undecidable, by a reduction from PCP. Second, corresponder graphs are characterized among heaps by the presence of a homomorphism to one fixed graph together with the absence of homomorphisms to finitely many fixed graphs. For a given constraint $G$, a heap is a counterexample to the implication $(G \times P) \Rightarrow Q$, with $\times$ the product of graphs (which expresses conjunction) and $P$, $Q$ the fixed characterizing graphs, exactly when it is a corresponder graph satisfying $G$. Implication is [co-recognizable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md) by an elementary argument not stated in the source: implication fails exactly when some heap is a counterexample, heaps are finite graphs that can be enumerated, and whether a heap $H$ maps homomorphically to a finite graph can be decided by trying every map.
-
-The SAS paper draws the consequence that there is no complete algorithm for statically checking procedure preconditions or postconditions expressed by regular graph constraints; the technical report states it for procedure preconditions or data-structure invariants in any specification language at least as expressive as regular graph constraints. The abstract of the technical report presents the result as a contrast to existential monadic second-order logic, which is strictly more expressive. A good expansion links pages for the two lemmas of this proof: the undecidability of satisfiability of a regular graph constraint by a corresponder graph, and the characterization of corresponder graphs by homomorphisms to finitely many fixed graphs.
+The heap restriction is essential: implication over all finite pointer graphs is equivalent to the existence of a homomorphism from $G_1$ to $G_2$ (Proposition 22). Satisfiability of a single regular graph constraint over heaps is decidable (Proposition 23). The cited version is an unrefereed technical report.
 
 ## Sources
 
-- Viktor Kuncak and Martin Rinard, "Existential Heap Abstraction Entailment Is Undecidable", in *Static Analysis (SAS 2003)*, Lecture Notes in Computer Science 2694, Springer, 2003, pp. 418–438, <https://doi.org/10.1007/3-540-44898-5_24>; read in the authors' copy at <http://people.csail.mit.edu/rinard/paper/sas03.pdf>: Definitions 1, 2 and 4–7 in Section 2 and Theorem 14 (implication over heaps), in its numbering. Also read: the earlier technical report, "Typestate Checking and Regular Graph Constraints", arXiv:cs/0408014v1, <https://arxiv.org/abs/cs/0408014v1>, where the result is Theorem 38 in Section 3.4.
+- Viktor Kuncak and Martin Rinard, *Typestate Checking and Regular Graph Constraints*, MIT-LCS-TR-863, 2002, [arXiv version 1](https://arxiv.org/pdf/cs/0408014v1). Section 3 opening, p. 8, states the theorem and the two-step reduction; Section 1, p. 2, describes the counterexample construction. See also Propositions 22, 23, 25, 35, and 37.

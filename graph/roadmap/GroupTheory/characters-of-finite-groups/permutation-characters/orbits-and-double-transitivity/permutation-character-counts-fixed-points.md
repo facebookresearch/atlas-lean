@@ -16,7 +16,8 @@ $$
 
 ## Expansion
 
-Prerequisite to attach: the trace of a permutation matrix in terms of the fixed points of its permutation (Webb, Example 4.3.4).
+- Prove that in the standard basis $\{e_x : x \in X\}$ of $\mathbb{C}[X]$, the action of each $g \in G$ is represented by the permutation matrix $P_g$ whose $(x, x)$ diagonal entry is $1$ if $g \cdot x = x$ and $0$ otherwise (Webb, 2016, Section 4.3, Example 4.3.4, p. 56).
+- Prove that the trace of a permutation matrix $P_\sigma$ on a finite index set $X$ equals the number of entries $1$ on its diagonal, namely $|\{x \in X : \sigma(x) = x\}|$ (Webb, 2016, Section 4.3, Example 4.3.4, p. 56).
 
 ## Sources
 

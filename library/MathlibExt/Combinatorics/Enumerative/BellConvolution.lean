@@ -319,7 +319,7 @@ private lemma outer_expand (n p : ℕ) :
   intro j _
   rw [bell_range j]
 
--- Shift identity for the outer sum, from `bell_range` and `choose_succ_succ`.
+-- Split the outer sum by Pascal's rule and factor out one power of `p`.
 private lemma outer_shift (n p : ℕ) :
     (∑ k ∈ Finset.range (n + 1 + 1),
       (((Nat.choose (n + 1) k : ℕ) : ℤ) * (p : ℤ) ^ (n + 1 - k) * (Nat.bell k : ℤ)))
@@ -327,92 +327,12 @@ private lemma outer_shift (n p : ℕ) :
         (((Nat.choose n k : ℕ) : ℤ) * (p : ℤ) ^ (n - k) * (Nat.bell k : ℤ)))
       + ∑ j ∈ Finset.range (n + 1),
         (((Nat.choose n j : ℕ) : ℤ) * (p : ℤ) ^ (n - j) * (Nat.bell (j + 1) : ℤ)) := by
-  have eFpeel : (∑ k ∈ Finset.range (n + 1 + 1),
-        (((Nat.choose (n + 1) k : ℕ) : ℤ) * (p : ℤ) ^ (n + 1 - k) * (Nat.bell k : ℤ)))
-      = (∑ k ∈ Finset.range (n + 1),
-        (((Nat.choose (n + 1) (k + 1) : ℕ) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) *
-            (Nat.bell (k + 1) : ℤ)))
-        + ((((Nat.choose (n + 1) 0 : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1) * ((Nat.bell 0 : ℕ) : ℤ)) := by
-    have h := Finset.sum_range_succ'
-      (fun k => (((Nat.choose (n + 1) k : ℕ) : ℤ) * (p : ℤ) ^ (n + 1 - k) * (Nat.bell k : ℤ)))
-      (n + 1)
-    simpa [show n + 1 - 0 = n + 1 from by omega] using h
-  have hterm0 : ((((Nat.choose (n + 1) 0 : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1) * ((Nat.bell 0 : ℕ) : ℤ))
-      = (p : ℤ) ^ (n + 1) := by
-    simp only [Nat.choose_zero_right, Nat.bell_zero, Nat.cast_one, one_mul, mul_one]
-  have hcsplit : ∀ k ∈ Finset.range (n + 1),
-      ((((Nat.choose (n + 1) (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) *
-          (Nat.bell (k + 1) : ℤ))
-      = ((((Nat.choose n k : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ))
-        + ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) *
-            (Nat.bell (k + 1) : ℤ)) := by
-    intro k _
-    have hcc : Nat.choose (n + 1) (k + 1) = Nat.choose n k + Nat.choose n (k + 1) :=
-      Nat.choose_succ_succ n k
-    rw [hcc]
-    push_cast
-    ring
-  have hsplitSum : (∑ k ∈ Finset.range (n + 1),
-        ((((Nat.choose (n + 1) (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) *
-            (Nat.bell (k + 1) : ℤ)))
-      = (∑ k ∈ Finset.range (n + 1),
-        ((((Nat.choose n k : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-        + (∑ k ∈ Finset.range (n + 1),
-        ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) *
-            (Nat.bell (k + 1) : ℤ))) := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl hcsplit
-  have hfirst : (∑ k ∈ Finset.range (n + 1),
-        ((((Nat.choose n k : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-      = ∑ j ∈ Finset.range (n + 1),
-        ((((Nat.choose n j : ℕ)) : ℤ) * (p : ℤ) ^ (n - j) * (Nat.bell (j + 1) : ℤ)) := by
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [show n + 1 - (k + 1) = n - k from by omega]
-  have hlast : ((((Nat.choose n (n + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (n + 1)) *
-      (Nat.bell (n + 1) : ℤ)) = 0 := by
-    have hlt : n < n + 1 := Nat.lt_succ_self n
-    rw [Nat.choose_eq_zero_of_lt hlt]; simp
-  have hS2peel : (∑ k ∈ Finset.range (n + 1),
-        ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-      = (∑ k ∈ Finset.range n,
-        ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-        + ((((Nat.choose n (n + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (n + 1)) *
-            (Nat.bell (n + 1) : ℤ)) :=
-    Finset.sum_range_succ _ n
-  have eFpeel2 : (∑ k ∈ Finset.range (n + 1),
-        (((Nat.choose n k : ℕ) : ℤ) * (p : ℤ) ^ (n - k) * (Nat.bell k : ℤ)))
-      = (∑ k ∈ Finset.range n,
-        (((Nat.choose n (k + 1) : ℕ) : ℤ) * (p : ℤ) ^ (n - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-        + ((((Nat.choose n 0 : ℕ)) : ℤ) * (p : ℤ) ^ (n - 0) * ((Nat.bell 0 : ℕ) : ℤ)) :=
-    Finset.sum_range_succ' _ n
-  have hg0 : (p : ℤ) * ((((Nat.choose n 0 : ℕ)) : ℤ) * (p : ℤ) ^ (n - 0) * ((Nat.bell 0 : ℕ) : ℤ))
-      = (p : ℤ) ^ (n + 1) := by
-    have hc0 : Nat.choose n 0 = 1 := Nat.choose_zero_right n
-    have hb0 : Nat.bell 0 = 1 := Nat.bell_zero
-    rw [hc0, hb0]
-    simp only [Nat.cast_one, Nat.sub_zero, mul_one, one_mul]
-    exact (pow_succ' ((p : ℤ)) n).symm
-  have hmatch : ∀ k ∈ Finset.range n,
-      ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ))
-      = (p : ℤ) * ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n - (k + 1)) *
-          (Nat.bell (k + 1) : ℤ)) := by
-    intro k hk
-    have hkk : k + 1 ≤ n := by
-      have hmem := Finset.mem_range.mp hk
-      omega
-    have hexp : n - k = (n - (k + 1)) + 1 := by omega
-    rw [show n + 1 - (k + 1) = n - k from by omega, hexp, pow_succ']
-    ring
-  have hmatchSum : (∑ k ∈ Finset.range n,
-        ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n + 1 - (k + 1)) * (Nat.bell (k + 1) : ℤ)))
-      = (p : ℤ) * (∑ k ∈ Finset.range n,
-        ((((Nat.choose n (k + 1) : ℕ)) : ℤ) * (p : ℤ) ^ (n - (k + 1)) *
-            (Nat.bell (k + 1) : ℤ))) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl hmatch
-  rw [eFpeel, hsplitSum, hfirst, hS2peel, hlast, add_zero, hterm0, eFpeel2, mul_add, hg0, hmatchSum]
-  ring
+  simp only [mul_assoc]
+  rw [Finset.sum_choose_succ_mul (fun i j => (p : ℤ) ^ j * i.bell) n, Finset.mul_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Nat.succ_sub (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), pow_succ]
+  ac_rfl
 
 -- Recurrence for the outer Bell-weighted sum.
 private lemma outer_rec (n p : ℕ) :

@@ -84,19 +84,17 @@ theorem leonardoPK_recurrence (p k i : ℕ) :
     leonardoPK p k (p + i + 1) = leonardoPK p k (p + i) + leonardoPK p k i + k := by
   rw [leonardoPK_succ, ite_eq_right (by omega), Nat.add_sub_cancel_left]
 
--- The statement retains both positivity hypotheses from the source.
-set_option linter.unusedVariables false in
-/-- **Partial sums of the generalized Leonardo $p$-numbers.** Let $p \ge 1$ and $k \ge 1$ be
-natural numbers, and let $\mathcal{L}_{p,k}$ denote the generalized Leonardo $p$-numbers
+/-- **Partial sums of the generalized Leonardo $p$-numbers.** Let $p$ and $k$ be natural numbers,
+and let $\mathcal{L}_{p,k}$ denote the generalized Leonardo $p$-numbers
 ($\mathcal{L}_{p,k}(j) = 1$ for $0 \le j \le p$ and
 $\mathcal{L}_{p,k}(j) = \mathcal{L}_{p,k}(j-1) + \mathcal{L}_{p,k}(j-p-1) + k$ for $j > p$).
 Then for every natural number $n$,
 $\sum_{i=0}^{n} \mathcal{L}_{p,k}(i) = \mathcal{L}_{p,k}(n+p+1) - k(n+1) - 1$.
 
 Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6, Theorem 3. -/
-theorem sum_leonardoPK (p k n : ℕ) (hp : 1 ≤ p)
-    (hk : 1 ≤ k) :
+of Integer Sequences 27 (2024), Article 24.4.6, Theorem 3.
+The source assumes $p \ge 1$ and $k \ge 1$; the cases $p = 0$ and $k = 0$ are derived here. -/
+theorem sum_leonardoPK (p k n : ℕ) :
     ∑ i ∈ Finset.range (n + 1), leonardoPK p k i =
       leonardoPK p k (n + p + 1) - (k : ℤ) * (n + 1) - 1 := by
   have diff (i : ℕ) : leonardoPK p k (p + (i + 1)) - leonardoPK p k (p + i) =

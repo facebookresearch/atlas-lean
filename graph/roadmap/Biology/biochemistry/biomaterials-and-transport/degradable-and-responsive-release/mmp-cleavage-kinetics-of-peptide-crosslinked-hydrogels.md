@@ -30,7 +30,7 @@ None.
 
 ## Expansion
 
-A mathematical page would couple Michaelis–Menten cleavage of crosslinks with enzyme diffusion into the gel and with a connectivity criterion (reverse gelation as the intact-crosslink fraction falls below the gel point of the [branching model](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md)); each assumption (enzyme not depleted, uniform cleavage, mean-field connectivity) needs a separate statement.
+A mathematical page would couple Michaelis–Menten cleavage of crosslinks with enzyme diffusion into the gel and with a connectivity criterion (reverse gelation as the intact-crosslink fraction falls below the gel point of the [branching model](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md)); each assumption (enzyme not depleted, uniform cleavage, mean-field connectivity) needs a separate statement. The case without enzyme transport, with uniform cleavage by a constant enzyme concentration, is on the page [Reverse-gelation time under Michaelis–Menten cleavage of crosslinks](reverse-gelation-time-under-michaelis-menten-cleavage-of-crosslinks.md).
 
 ## Sources
 

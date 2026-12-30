@@ -14,7 +14,6 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Slowest first passage times](slowest-first-passage-times/README.md)
 - [Stochastic cell biology, transport and inference](stochastic-cell-biology-transport-and-inference/README.md)
 - [Stochastic copolymerization](stochastic-copolymerization/README.md)
-- [Total-variation error of a finite-precision SSA step](total-variation-error-of-a-finite-precision-ssa-step.md)
 - [Mean-field exclusion with Langmuir kinetics](mean-field-exclusion-with-langmuir-kinetics/README.md)
 - [Ribosome flow model with random rates](ribosome-flow-model-with-random-rates/README.md)
 - [Robust synchronization of stochastic genetic oscillators](robust-synchronization-of-stochastic-genetic-oscillators/README.md)
@@ -28,3 +27,5 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
 - [Energy cost of sensory adaptation](energy-cost-of-sensory-adaptation/README.md)
+- [Survival law for the next reaction time](next-reaction-survival.md)
+- [Joint density of the next reaction time and channel](next-reaction-joint-density.md)

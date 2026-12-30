@@ -47,7 +47,7 @@ example : (0 ≤ modeCoeff 3 (-1) 2 1 0 ↔ criticalPressure 3 (-1) 2 - 12 * 3 /
 
 -- A client can use the pressure criterion without evaluating the coefficient.
 example : 0 ≤ modeCoeff 3 (-1) 2 2 0 := by
-  refine (modeCoeff_zero 3 (-1) 2 2 (hkc := by norm_num) (hR := by norm_num)).2.mpr ?_
+  refine (modeCoeff_zero 3 (-1) 2 2 (hR := by norm_num)).2.mpr ?_
   norm_num [sample_zero_mode_pressure]
 
 private noncomputable def unitMode (l : ℕ) (i : ℕ) (m : Fin (2 * i + 1)) : ℂ :=

@@ -155,6 +155,15 @@ theorem mergeGetmem_key_compare {κ ν} (state : MergeState κ ν) (need : PySSi
 
 /-! ## Hinted galloping -/
 
+private theorem mirrorGallopRead {β : Type*} (size : Nat)
+    (slice : SortSlice (Occurrence alpha) nu) (index : Int)
+    (next : SortSliceEntry (Occurrence alpha) nu → Option β) :
+    gallopBindOptionAcross ((mirrorSortSlice size slice).read? index) next =
+      gallopBindOptionAcross (slice.read? index)
+        (fun entry => next (mirrorSortSliceEntry size entry)) := by
+  rw [mirrorSortSlice_read]
+  cases slice.read? index <;> rfl
+
 theorem mirrorGallopLeftRightExponential (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
     (key : Occurrence alpha) (hint maxOffset lastOffset offset : Nat) :
@@ -166,16 +175,8 @@ theorem mirrorGallopLeftRightExponential (lt : BoolComparator alpha)
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftRightExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint + Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftRightExponential?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 theorem mirrorGallopLeftLeftExponential (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -188,16 +189,8 @@ theorem mirrorGallopLeftLeftExponential (lt : BoolComparator alpha)
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftLeftExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint - Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftLeftExponential?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 theorem mirrorGallopLeftBinary (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -209,17 +202,8 @@ theorem mirrorGallopLeftBinary (lt : BoolComparator alpha)
   induction fuel generalizing lower upper with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftBinary?]
-      by_cases hactive : lower < upper
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read?
-            (base + Int.ofNat (lower + (upper - lower) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftBinary?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 @[simp]
 theorem mirrorFinishGallopLeft (lt : BoolComparator alpha)
@@ -231,17 +215,7 @@ theorem mirrorFinishGallopLeft (lt : BoolComparator alpha)
         lastOffset upperOffset exponentialFuelExhausted =
       finishGallopLeft? fuel (occurrenceComparator lt) slice base key n
         lastOffset upperOffset exponentialFuelExhausted := by
-  unfold finishGallopLeft?
-  by_cases hbounds :
-      -1 ≤ lastOffset ∧ lastOffset < upperOffset ∧ upperOffset ≤ Int.ofNat n
-  · rw [if_pos hbounds, if_pos hbounds]
-    by_cases hnonnegative : 0 ≤ lastOffset + 1 ∧ 0 ≤ upperOffset
-    · rw [if_pos hnonnegative, if_pos hnonnegative]
-      by_cases hexhausted : exponentialFuelExhausted = true
-      · simp [hexhausted]
-      · simp [hexhausted, mirrorGallopLeftBinary]
-    · rw [if_neg hnonnegative, if_neg hnonnegative]
-  · rw [if_neg hbounds, if_neg hbounds]
+  simp only [finishGallopLeft?, mirrorGallopLeftBinary]
 
 theorem mirrorGallopRightLeftExponential (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -254,16 +228,8 @@ theorem mirrorGallopRightLeftExponential (lt : BoolComparator alpha)
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightLeftExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint - Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightLeftExponential?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 theorem mirrorGallopRightRightExponential (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -276,16 +242,8 @@ theorem mirrorGallopRightRightExponential (lt : BoolComparator alpha)
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightRightExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint + Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightRightExponential?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 theorem mirrorGallopRightBinary (lt : BoolComparator alpha)
     (size fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -297,17 +255,8 @@ theorem mirrorGallopRightBinary (lt : BoolComparator alpha)
   induction fuel generalizing lower upper with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightBinary?]
-      by_cases hactive : lower < upper
-      · rw [if_pos hactive, if_pos hactive, mirrorSortSlice_read]
-        cases hread : slice.read?
-            (base + Int.ofNat (lower + (upper - lower) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightBinary?, mirrorGallopRead, mirrorSortSliceEntry_key,
+        iflt_mirrorOccurrence, ih]
 
 @[simp]
 theorem mirrorFinishGallopRight (lt : BoolComparator alpha)
@@ -319,17 +268,7 @@ theorem mirrorFinishGallopRight (lt : BoolComparator alpha)
         lastOffset upperOffset exponentialFuelExhausted =
       finishGallopRight? fuel (occurrenceComparator lt) slice base key n
         lastOffset upperOffset exponentialFuelExhausted := by
-  unfold finishGallopRight?
-  by_cases hbounds :
-      -1 ≤ lastOffset ∧ lastOffset < upperOffset ∧ upperOffset ≤ Int.ofNat n
-  · rw [if_pos hbounds, if_pos hbounds]
-    by_cases hnonnegative : 0 ≤ lastOffset + 1 ∧ 0 ≤ upperOffset
-    · rw [if_pos hnonnegative, if_pos hnonnegative]
-      by_cases hexhausted : exponentialFuelExhausted = true
-      · simp [hexhausted]
-      · simp [hexhausted, mirrorGallopRightBinary]
-    · rw [if_neg hnonnegative, if_neg hnonnegative]
-  · rw [if_neg hbounds, if_neg hbounds]
+  simp only [finishGallopRight?, mirrorGallopRightBinary]
 
 @[simp]
 theorem mirrorGallopLeft (lt : BoolComparator alpha) (size : Nat)
@@ -340,28 +279,9 @@ theorem mirrorGallopLeft (lt : BoolComparator alpha) (size : Nat)
     gallopLeft? (mirrorMergeState size state) (mirrorSortSlice size slice)
         base (mirrorOccurrence size key) n hint =
       gallopLeft? state slice base key n hint := by
-  unfold gallopLeft?
-  simp only [mirrorMergeState_key_compare, hcompare]
-  split <;> try rfl
-  rw [mirrorSortSlice_read]
-  cases hread : slice.read? (base + Int.ofNat hint) with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, gallopBindOptionAcross]
-      simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-      split
-      · rw [mirrorGallopLeftRightExponential]
-        cases hexponential : gallopLeftRightExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (n - hint) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [mirrorFinishGallopLeft]
-      · rw [mirrorGallopLeftLeftExponential]
-        cases hexponential : gallopLeftLeftExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (hint + 1) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [mirrorFinishGallopLeft]
+  simp only [gallopLeft?, mirrorMergeState_key_compare, hcompare, mirrorGallopRead,
+    mirrorSortSliceEntry_key, iflt_mirrorOccurrence, mirrorGallopLeftRightExponential,
+    mirrorGallopLeftLeftExponential, mirrorFinishGallopLeft]
 
 @[simp]
 theorem mirrorGallopRight (lt : BoolComparator alpha) (size : Nat)
@@ -372,28 +292,9 @@ theorem mirrorGallopRight (lt : BoolComparator alpha) (size : Nat)
     gallopRight? (mirrorMergeState size state) (mirrorSortSlice size slice)
         base (mirrorOccurrence size key) n hint =
       gallopRight? state slice base key n hint := by
-  unfold gallopRight?
-  simp only [mirrorMergeState_key_compare, hcompare]
-  split <;> try rfl
-  rw [mirrorSortSlice_read]
-  cases hread : slice.read? (base + Int.ofNat hint) with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, gallopBindOptionAcross]
-      simp only [mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-      split
-      · rw [mirrorGallopRightLeftExponential]
-        cases hexponential : gallopRightLeftExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (hint + 1) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [mirrorFinishGallopRight]
-      · rw [mirrorGallopRightRightExponential]
-        cases hexponential : gallopRightRightExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (n - hint) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [mirrorFinishGallopRight]
+  simp only [gallopRight?, mirrorMergeState_key_compare, hcompare, mirrorGallopRead,
+    mirrorSortSliceEntry_key, iflt_mirrorOccurrence, mirrorGallopRightRightExponential,
+    mirrorGallopRightLeftExponential, mirrorFinishGallopRight]
 
 /-! ## `merge_lo` primitives -/
 
@@ -427,6 +328,13 @@ theorem mirrorMergeLoTempWrite (size : Nat)
   · simp [mirrorTempStorage, Array.map_set]
   · rfl
 
+private theorem mirrorOptionBind {α β : Type*} {value : Option α}
+    {mirror : α → α} {relabel : β → β} {next next' : α → Option β}
+    (hnext : ∀ x, value = some x → next' (mirror x) = (next x).map relabel) :
+    (value.map mirror).bind next' = (value.bind next).map relabel := by
+  rw [Option.bind_map, Option.map_bind]
+  exact Option.bind_congr hnext
+
 theorem mirrorMergeLoMemcpyDataToTemp
     (size : Nat) (site : MergeLoMemcpyCallsite)
     (hDirection : site.backings =
@@ -440,26 +348,14 @@ theorem mirrorMergeLoMemcpyDataToTemp
   induction count generalizing state destination source with
   | zero => rfl
   | succ count ih =>
-      simp only [mergeLoMemcpyDataToTemp?]
-      simp only [mirrorMergeState_data, mirrorMergeState_tempStorage,
-        mirrorMergeState_minGallop, mirrorMergeState_listlen,
-        mirrorMergeState_basekeys, mirrorMergeState_alloced,
-        mirrorMergeState_pending, mirrorMergeState_key_compare,
-        mirrorMergeState_mrCurrent, mirrorMergeState_mrE,
-        mirrorMergeState_mrMask]
-      rw [mirrorSortSlice_read]
-      cases hread : state.data.read? source with
-      | none => rfl
-      | some entry =>
-          simp only [Option.map_some, bind, Option.bind]
-          rw [mirrorMergeLoTempWrite]
-          cases hwrite : mergeLoTempWrite? state.a destination entry with
-          | none => rfl
-          | some storage =>
-              simp only [Option.map_some]
-              simpa [mirrorMergeState] using
-                ih (state := { state with a := storage })
-                  (destination := destination + 1) (source := source + 1)
+      simp only [mergeLoMemcpyDataToTemp?, mirrorMergeState_data,
+        mirrorMergeState_tempStorage, mirrorSortSlice_read, Option.bind_eq_bind]
+      apply mirrorOptionBind
+      intro entry _
+      rw [mirrorMergeLoTempWrite]
+      apply mirrorOptionBind
+      intro storage _
+      exact ih { state with a := storage } (destination + 1) (source + 1)
 
 theorem mirrorMergeLoMemcpyTempToData
     (size : Nat) (site : MergeLoMemcpyCallsite)
@@ -474,26 +370,14 @@ theorem mirrorMergeLoMemcpyTempToData
   induction count generalizing state destination source with
   | zero => rfl
   | succ count ih =>
-      simp only [mergeLoMemcpyTempToData?]
-      simp only [mirrorMergeState_data, mirrorMergeState_tempStorage,
-        mirrorMergeState_minGallop, mirrorMergeState_listlen,
-        mirrorMergeState_basekeys, mirrorMergeState_alloced,
-        mirrorMergeState_pending, mirrorMergeState_key_compare,
-        mirrorMergeState_mrCurrent, mirrorMergeState_mrE,
-        mirrorMergeState_mrMask]
-      rw [mirrorMergeLoTempRead]
-      cases hread : mergeLoTempRead? state.a source with
-      | none => rfl
-      | some entry =>
-          simp only [Option.map_some, bind, Option.bind]
-          rw [mirrorSortSlice_write]
-          cases hwrite : state.data.write? destination entry with
-          | none => rfl
-          | some data =>
-              simp only [Option.map_some]
-              simpa [mirrorMergeState] using
-                ih (state := { state with data := data })
-                  (destination := destination + 1) (source := source + 1)
+      simp only [mergeLoMemcpyTempToData?, mirrorMergeState_data,
+        mirrorMergeState_tempStorage, mirrorMergeLoTempRead, Option.bind_eq_bind]
+      apply mirrorOptionBind
+      intro entry _
+      rw [mirrorSortSlice_write]
+      apply mirrorOptionBind
+      intro data _
+      exact ih { state with data := data } (destination + 1) (source + 1)
 
 @[simp]
 theorem mirrorMergeLoInitialDataToTemp (size count : Nat)
@@ -682,42 +566,26 @@ theorem mirrorMergeLoCopyAIncr (size : Nat)
     (machine : MergeLoMachine (Occurrence alpha) nu) :
     mergeLoCopyAIncr? (mirrorMergeLoMachine size machine) =
       (mergeLoCopyAIncr? machine).map (mirrorMergeLoMachine size) := by
-  unfold mergeLoCopyAIncr?
-  simp only [mirrorMergeLoMachine_state, mirrorMergeLoMachine_aPos,
-    mirrorMergeLoMachine_dest, mirrorMergeLoMachine_bPos,
-    mirrorMergeLoMachine_na, mirrorMergeLoMachine_nb,
-    mirrorMergeLoMachine_minGallop, mirrorMergeState_tempStorage,
-    mirrorMergeState_data]
-  rw [mirrorMergeLoTempRead]
-  cases hread : mergeLoTempRead? machine.state.a machine.aPos with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, bind, Option.bind]
-      rw [mirrorSortSlice_write]
-      cases hwrite : machine.state.data.write? machine.dest entry with
-      | none => rfl
-      | some data => simp [mirrorMergeLoMachine, mirrorMergeState]
+  simp only [mergeLoCopyAIncr?, mirrorMergeLoMachine_state, mirrorMergeLoMachine_aPos,
+    mirrorMergeLoMachine_dest, mirrorMergeState_data, mirrorMergeState_tempStorage,
+    mirrorMergeLoTempRead, Option.bind_eq_bind]
+  apply mirrorOptionBind
+  intro entry _
+  rw [mirrorSortSlice_write]
+  exact mirrorOptionBind fun _ _ => rfl
 
 @[simp]
 theorem mirrorMergeLoCopyBIncr (size : Nat)
     (machine : MergeLoMachine (Occurrence alpha) nu) :
     mergeLoCopyBIncr? (mirrorMergeLoMachine size machine) =
       (mergeLoCopyBIncr? machine).map (mirrorMergeLoMachine size) := by
-  unfold mergeLoCopyBIncr?
-  simp only [mirrorMergeLoMachine_state, mirrorMergeLoMachine_aPos,
-    mirrorMergeLoMachine_dest, mirrorMergeLoMachine_bPos,
-    mirrorMergeLoMachine_na, mirrorMergeLoMachine_nb,
-    mirrorMergeLoMachine_minGallop, mirrorMergeState_tempStorage,
-    mirrorMergeState_data]
-  rw [mirrorSortSlice_read]
-  cases hread : machine.state.data.read? machine.bPos with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, bind, Option.bind]
-      rw [mirrorSortSlice_write]
-      cases hwrite : machine.state.data.write? machine.dest entry with
-      | none => rfl
-      | some data => simp [mirrorMergeLoMachine, mirrorMergeState]
+  simp only [mergeLoCopyBIncr?, mirrorMergeLoMachine_state, mirrorMergeLoMachine_bPos,
+    mirrorMergeLoMachine_dest, mirrorMergeState_data,
+    mirrorSortSlice_read, Option.bind_eq_bind]
+  apply mirrorOptionBind
+  intro entry _
+  rw [mirrorSortSlice_write]
+  exact mirrorOptionBind fun _ _ => rfl
 
 theorem mergeLoCopyAIncr_key_compare_of_eq_some {κ ν}
     (machine result : MergeLoMachine κ ν)
@@ -1121,102 +989,48 @@ theorem mirrorMergeLoLoop (lt : BoolComparator alpha) (size fuel : Nat)
   | succ fuel ih =>
       cases phase with
       | ordinary aCount bCount =>
-          simp only [mergeLoLoop?]
-          simp only [mirrorMergeLoMachine_na, mirrorMergeLoMachine_nb,
-            mirrorMergeLoMachine_state, mirrorMergeLoMachine_aPos,
-            mirrorMergeLoMachine_bPos]
+          have mirrorContinue (next : MergeLoMachine (Occurrence alpha) nu)
+              (count : Nat) (phase : MergeLoPhase)
+              (hkey : next.state.key_compare = occurrenceComparator lt) :
+              (if mergeLoCountAtLeastWord count next.minGallop then
+                mergeLoLoop? fuel (mirrorMergeLoMachine size
+                  { next with minGallop := next.minGallop + 1 }) .galloping
+              else mergeLoLoop? fuel (mirrorMergeLoMachine size next) phase) =
+                (if mergeLoCountAtLeastWord count next.minGallop then
+                  mergeLoLoop? fuel { next with minGallop := next.minGallop + 1 } .galloping
+                else mergeLoLoop? fuel next phase).map (mirrorMergeLoResult size) := by
+            split
+            · exact ih { next with minGallop := next.minGallop + 1 } .galloping hkey
+            · exact ih next phase hkey
+          simp only [mergeLoLoop?, mirrorMergeLoMachine_na, mirrorMergeLoMachine_nb,
+            mirrorMergeLoMachine_state, mirrorMergeLoMachine_aPos, mirrorMergeLoMachine_bPos]
           by_cases hactive : machine.na ≤ 1 ∨ machine.nb = 0 <;>
-            simp only [hactive, if_pos, if_false, Option.map_none]
+            simp only [hactive, ite_true, ite_false, Option.map_none]
           rw [mirrorMergeState_tempStorage, mirrorMergeLoTempRead]
-          cases hfirstA : mergeLoTempRead? machine.state.a machine.aPos with
-          | none => rfl
-          | some firstA =>
-              simp only [Option.map_some, bind, Option.bind]
-              rw [mirrorMergeState_data, mirrorSortSlice_read]
-              cases hfirstB : machine.state.data.read? machine.bPos with
-              | none => rfl
-              | some firstB =>
-                  simp only [Option.map_some]
-                  simp only [mirrorMergeState_key_compare, hcompare,
-                    mirrorSortSliceEntry_key,
-                    iflt_mirrorOccurrence]
-                  split
-                  · rw [mirrorMergeLoCopyBIncr]
-                    cases hcopy : mergeLoCopyBIncr? machine with
-                    | none => rfl
-                    | some next =>
-                        simp only [Option.map_some]
-                        have hnextCompare : next.state.key_compare =
-                            occurrenceComparator lt :=
-                          (mergeLoCopyBIncr_key_compare_of_eq_some
-                            machine next hcopy).trans hcompare
-                        let raised : MergeLoMachine (Occurrence alpha) nu :=
-                          { next with minGallop := next.minGallop + 1 }
-                        change
-                          (if next.nb = 0 then
-                              mergeLoSucceed?
-                                (mirrorMergeLoMachine size next)
-                            else if mergeLoCountAtLeastWord (bCount + 1)
-                                next.minGallop then
-                              mergeLoLoop? fuel
-                                (mirrorMergeLoMachine size raised) .galloping
-                            else
-                              mergeLoLoop? fuel
-                                (mirrorMergeLoMachine size next)
-                                (.ordinary 0 (bCount + 1))) =
-                            Option.map (mirrorMergeLoResult size)
-                              (if next.nb = 0 then mergeLoSucceed? next
-                                else if mergeLoCountAtLeastWord (bCount + 1)
-                                    next.minGallop then
-                                  mergeLoLoop? fuel raised .galloping
-                                else
-                                  mergeLoLoop? fuel next
-                                    (.ordinary 0 (bCount + 1)))
-                        split
-                        · exact mirrorMergeLoSucceed size next
-                        · split
-                          · apply ih raised .galloping
-                            simpa [raised] using hnextCompare
-                          · exact ih next (.ordinary 0 (bCount + 1))
-                              hnextCompare
-                  · rw [mirrorMergeLoCopyAIncr]
-                    cases hcopy : mergeLoCopyAIncr? machine with
-                    | none => rfl
-                    | some next =>
-                        simp only [Option.map_some]
-                        have hnextCompare : next.state.key_compare =
-                            occurrenceComparator lt :=
-                          (mergeLoCopyAIncr_key_compare_of_eq_some
-                            machine next hcopy).trans hcompare
-                        let raised : MergeLoMachine (Occurrence alpha) nu :=
-                          { next with minGallop := next.minGallop + 1 }
-                        change
-                          (if next.na = 1 then
-                              mergeLoCopyB?
-                                (mirrorMergeLoMachine size next)
-                            else if mergeLoCountAtLeastWord (aCount + 1)
-                                next.minGallop then
-                              mergeLoLoop? fuel
-                                (mirrorMergeLoMachine size raised) .galloping
-                            else
-                              mergeLoLoop? fuel
-                                (mirrorMergeLoMachine size next)
-                                (.ordinary (aCount + 1) 0)) =
-                            Option.map (mirrorMergeLoResult size)
-                              (if next.na = 1 then mergeLoCopyB? next
-                                else if mergeLoCountAtLeastWord (aCount + 1)
-                                    next.minGallop then
-                                  mergeLoLoop? fuel raised .galloping
-                                else
-                                  mergeLoLoop? fuel next
-                                    (.ordinary (aCount + 1) 0))
-                        split
-                        · exact mirrorMergeLoCopyB size next
-                        · split
-                          · apply ih raised .galloping
-                            simpa [raised] using hnextCompare
-                          · exact ih next (.ordinary (aCount + 1) 0)
-                              hnextCompare
+          apply mirrorOptionBind
+          intro firstA _
+          rw [mirrorMergeState_data, mirrorSortSlice_read]
+          apply mirrorOptionBind
+          intro firstB _
+          simp only [mirrorMergeState_key_compare, hcompare, mirrorSortSliceEntry_key,
+            iflt_mirrorOccurrence]
+          split
+          · rw [mirrorMergeLoCopyBIncr]
+            apply mirrorOptionBind
+            intro next hcopy
+            have hkey := (mergeLoCopyBIncr_key_compare_of_eq_some machine next hcopy).trans hcompare
+            by_cases hdone : next.nb = 0 <;>
+              simp only [mirrorMergeLoMachine_nb, hdone, ite_true, ite_false]
+            · exact mirrorMergeLoSucceed size next
+            · exact mirrorContinue next (bCount + 1) (.ordinary 0 (bCount + 1)) hkey
+          · rw [mirrorMergeLoCopyAIncr]
+            apply mirrorOptionBind
+            intro next hcopy
+            have hkey := (mergeLoCopyAIncr_key_compare_of_eq_some machine next hcopy).trans hcompare
+            by_cases hdone : next.na = 1 <;>
+              simp only [mirrorMergeLoMachine_na, hdone, ite_true, ite_false]
+            · exact mirrorMergeLoCopyB size next
+            · exact mirrorContinue next (aCount + 1) (.ordinary (aCount + 1) 0) hkey
       | galloping =>
           apply mirrorMergeLoGallopRound lt size machine _ _ hcompare
           intro next aCount bCount hnextCompare
@@ -1342,44 +1156,24 @@ theorem mirrorMergeHiCopyDataToTemp (size : Nat)
     (state : MergeState (Occurrence alpha) nu) (dst src : Int) :
     mergeHiCopyDataToTemp? (mirrorMergeState size state) dst src =
       (mergeHiCopyDataToTemp? state dst src).map (mirrorMergeState size) := by
-  unfold mergeHiCopyDataToTemp?
-  simp only [mirrorMergeState_data, mirrorMergeState_tempStorage,
-    mirrorMergeState_minGallop, mirrorMergeState_listlen,
-    mirrorMergeState_basekeys, mirrorMergeState_alloced,
-    mirrorMergeState_pending, mirrorMergeState_key_compare,
-    mirrorMergeState_mrCurrent, mirrorMergeState_mrE,
-    mirrorMergeState_mrMask]
-  rw [mirrorSortSlice_read]
-  cases hread : state.data.read? src with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, bind, Option.bind]
-      rw [mirrorMergeHiTempWrite]
-      cases hwrite : mergeHiTempWrite? state.a dst entry with
-      | none => rfl
-      | some storage => simp [mirrorMergeState]
+  simp only [mergeHiCopyDataToTemp?, mirrorMergeState_data, mirrorMergeState_tempStorage,
+    mirrorSortSlice_read, Option.bind_eq_bind]
+  apply mirrorOptionBind
+  intro entry _
+  rw [mirrorMergeHiTempWrite]
+  exact mirrorOptionBind fun _ _ => rfl
 
 @[simp]
 theorem mirrorMergeHiCopyTempToData (size : Nat)
     (state : MergeState (Occurrence alpha) nu) (dst src : Int) :
     mergeHiCopyTempToData? (mirrorMergeState size state) dst src =
       (mergeHiCopyTempToData? state dst src).map (mirrorMergeState size) := by
-  unfold mergeHiCopyTempToData?
-  simp only [mirrorMergeState_data, mirrorMergeState_tempStorage,
-    mirrorMergeState_minGallop, mirrorMergeState_listlen,
-    mirrorMergeState_basekeys, mirrorMergeState_alloced,
-    mirrorMergeState_pending, mirrorMergeState_key_compare,
-    mirrorMergeState_mrCurrent, mirrorMergeState_mrE,
-    mirrorMergeState_mrMask]
-  rw [mirrorMergeHiTempRead]
-  cases hread : mergeHiTempRead? state.a src with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, bind, Option.bind]
-      rw [mirrorSortSlice_write]
-      cases hwrite : state.data.write? dst entry with
-      | none => rfl
-      | some data => simp [mirrorMergeState]
+  simp only [mergeHiCopyTempToData?, mirrorMergeState_data, mirrorMergeState_tempStorage,
+    mirrorMergeHiTempRead, Option.bind_eq_bind]
+  apply mirrorOptionBind
+  intro entry _
+  rw [mirrorSortSlice_write]
+  exact mirrorOptionBind fun _ _ => rfl
 
 theorem mirrorMergeHiMemcpyDataToTemp
     (size : Nat) (site : MergeHiMemcpyCallsite)
@@ -1394,13 +1188,10 @@ theorem mirrorMergeHiMemcpyDataToTemp
   induction count generalizing state dst src with
   | zero => rfl
   | succ count ih =>
-      simp only [mergeHiMemcpyDataToTemp?]
-      rw [mirrorMergeHiCopyDataToTemp]
-      cases hcopy : mergeHiCopyDataToTemp? state dst src with
-      | none => rfl
-      | some state =>
-          simp only [Option.map_some]
-          exact ih (state := state) (dst := dst + 1) (src := src + 1)
+      simp only [mergeHiMemcpyDataToTemp?, mirrorMergeHiCopyDataToTemp, Option.bind_eq_bind]
+      apply mirrorOptionBind
+      intro afterCopy _
+      exact ih afterCopy (dst + 1) (src + 1)
 
 theorem mirrorMergeHiMemcpyTempToData
     (size : Nat) (site : MergeHiMemcpyCallsite)
@@ -1415,13 +1206,10 @@ theorem mirrorMergeHiMemcpyTempToData
   induction count generalizing state dst src with
   | zero => rfl
   | succ count ih =>
-      simp only [mergeHiMemcpyTempToData?]
-      rw [mirrorMergeHiCopyTempToData]
-      cases hcopy : mergeHiCopyTempToData? state dst src with
-      | none => rfl
-      | some state =>
-          simp only [Option.map_some]
-          exact ih (state := state) (dst := dst + 1) (src := src + 1)
+      simp only [mergeHiMemcpyTempToData?, mirrorMergeHiCopyTempToData, Option.bind_eq_bind]
+      apply mirrorOptionBind
+      intro afterCopy _
+      exact ih afterCopy (dst + 1) (src + 1)
 
 @[simp]
 theorem mirrorMergeHiInitialDataToTemp (size count : Nat)
@@ -2191,131 +1979,61 @@ theorem mirrorMergeHiLoop (lt : BoolComparator alpha) (size fuel : Nat)
     (hcompare : cursor.state.key_compare = occurrenceComparator lt) :
     mergeHiLoop? fuel (mirrorMergeHiCursor size cursor) =
       (mergeHiLoop? fuel cursor).map (mirrorMergeHiResult size) := by
+  have mirrorExit (c : MergeHiCursor (Occurrence alpha) nu)
+      {step step' : Option (MergeHiResult (Occurrence alpha) nu)}
+      (hstep : step' = step.map (mirrorMergeHiResult size)) :
+      (if c.na = 0 ∨ c.nb = 0 then mergeHiSucceed? (mirrorMergeHiCursor size c)
+        else if c.nb = 1 then mergeHiCopyA? (mirrorMergeHiCursor size c) else step') =
+      (if c.na = 0 ∨ c.nb = 0 then mergeHiSucceed? c
+        else if c.nb = 1 then mergeHiCopyA? c else step).map (mirrorMergeHiResult size) := by
+    split
+    · exact mirrorMergeHiSucceed size c
+    split
+    · exact mirrorMergeHiCopyA size c
+    · exact hstep
   induction fuel generalizing cursor with
   | zero =>
-      simp only [mergeHiLoop?, mirrorMergeHiCursor_na,
-        mirrorMergeHiCursor_nb]
-      by_cases hdone : cursor.na = 0 ∨ cursor.nb = 0
-      · simp only [hdone, if_true]
-        exact mirrorMergeHiSucceed size cursor
-      · simp only [hdone, if_false]
-        by_cases hone : cursor.nb = 1
-        · simp only [hone, if_true]
-          exact mirrorMergeHiCopyA size cursor
-        · simp only [hone, if_false]
-          exact congrArg some (mirrorMergeHiFuelExhausted size cursor)
+      simp only [mergeHiLoop?, mirrorMergeHiCursor_na, mirrorMergeHiCursor_nb]
+      apply mirrorExit
+      exact congrArg some (mirrorMergeHiFuelExhausted size cursor)
   | succ fuel ih =>
-      simp only [mergeHiLoop?, mirrorMergeHiCursor_na,
-        mirrorMergeHiCursor_nb, mirrorMergeHiCursor_phase,
-        mirrorMergeHiCursor_state, mirrorMergeHiCursor_dest,
-        mirrorMergeHiCursor_ssa, mirrorMergeHiCursor_ssb,
-        mirrorMergeHiCursor_basea, mirrorMergeHiCursor_minGallop]
-      by_cases hdone : cursor.na = 0 ∨ cursor.nb = 0
-      · simp only [hdone, if_true]
-        exact mirrorMergeHiSucceed size cursor
-      · simp only [hdone, if_false]
-        by_cases hone : cursor.nb = 1
-        · simp only [hone, if_true]
-          exact mirrorMergeHiCopyA size cursor
-        · simp only [hone, if_false]
-          cases hphase : cursor.phase with
-          | straight aCount bCount =>
-              rw [mirrorMergeState_tempStorage, mirrorMergeHiTempRead]
-              cases hright : mergeHiTempRead? cursor.state.a cursor.ssb with
-              | none => rfl
-              | some right =>
-                  simp only [Option.map_some, bind, Option.bind]
-                  rw [mirrorMergeState_data, mirrorSortSlice_read]
-                  cases hleft : cursor.state.data.read? cursor.ssa with
-                  | none => rfl
-                  | some left =>
-                      simp only [Option.map_some,
-                        mirrorMergeState_key_compare, hcompare,
-                        mirrorSortSliceEntry_key, iflt_mirrorOccurrence]
-                      split
-                      · rw [mirrorMergeHiCopyDataDecr]
-                        cases hcopy : mergeHiCopyDataDecr? cursor.state
-                            cursor.dest cursor.ssa with
-                        | none => rfl
-                        | some copied =>
-                            simp only [Option.map_some,
-                              mirrorMergeHiDataCursorResult]
-                            let nextCursor :
-                                MergeHiCursor (Occurrence alpha) nu :=
-                              { cursor with
-                                state := copied.state
-                                dest := copied.dst
-                                ssa := copied.src
-                                na := cursor.na - 1
-                                phase :=
-                                  if mergeHiCountAtLeast (aCount + 1)
-                                      cursor.minGallop then
-                                    .galloping (aCount + 1) 0
-                                  else
-                                    .straight (aCount + 1) 0
-                                minGallop :=
-                                  if mergeHiCountAtLeast (aCount + 1)
-                                      cursor.minGallop then
-                                    cursor.minGallop + 1
-                                  else
-                                    cursor.minGallop }
-                            change
-                              mergeHiLoop? fuel
-                                  (mirrorMergeHiCursor size nextCursor) =
-                                Option.map (mirrorMergeHiResult size)
-                                  (mergeHiLoop? fuel nextCursor)
-                            apply ih nextCursor
-                            calc
-                              nextCursor.state.key_compare =
-                                  cursor.state.key_compare :=
-                                mergeHiCopyDataDecr_key_compare_of_eq_some
-                                  cursor.state cursor.dest cursor.ssa copied
-                                  hcopy
-                              _ = occurrenceComparator lt := hcompare
-                      · rw [mirrorMergeHiCopyTempDecr]
-                        cases hcopy : mergeHiCopyTempDecr? cursor.state
-                            cursor.dest cursor.ssb with
-                        | none => rfl
-                        | some copied =>
-                            simp only [Option.map_some,
-                              mirrorMergeHiDataCursorResult]
-                            let nextCursor :
-                                MergeHiCursor (Occurrence alpha) nu :=
-                              { cursor with
-                                state := copied.state
-                                dest := copied.dst
-                                ssb := copied.src
-                                nb := cursor.nb - 1
-                                phase :=
-                                  if mergeHiCountAtLeast (bCount + 1)
-                                      cursor.minGallop then
-                                    .galloping 0 (bCount + 1)
-                                  else
-                                    .straight 0 (bCount + 1)
-                                minGallop :=
-                                  if mergeHiCountAtLeast (bCount + 1)
-                                      cursor.minGallop then
-                                    cursor.minGallop + 1
-                                  else
-                                    cursor.minGallop }
-                            change
-                              mergeHiLoop? fuel
-                                  (mirrorMergeHiCursor size nextCursor) =
-                                Option.map (mirrorMergeHiResult size)
-                                  (mergeHiLoop? fuel nextCursor)
-                            apply ih nextCursor
-                            calc
-                              nextCursor.state.key_compare =
-                                  cursor.state.key_compare :=
-                                mergeHiCopyTempDecr_key_compare_of_eq_some
-                                  cursor.state cursor.dest cursor.ssb copied
-                                  hcopy
-                              _ = occurrenceComparator lt := hcompare
-          | galloping aCount bCount =>
-              exact mirrorMergeHiGallopRound lt size cursor
-                (mergeHiLoop? fuel) (mergeHiLoop? fuel) hcompare
-                (fun nextCursor hnextCompare =>
-                  ih nextCursor hnextCompare)
+      simp only [mergeHiLoop?, mirrorMergeHiCursor_na, mirrorMergeHiCursor_nb,
+        mirrorMergeHiCursor_phase, mirrorMergeHiCursor_state, mirrorMergeHiCursor_dest,
+        mirrorMergeHiCursor_ssa, mirrorMergeHiCursor_ssb]
+      apply mirrorExit
+      cases hphase : cursor.phase with
+      | straight aCount bCount =>
+          have mirrorNext (next : MergeHiCursor (Occurrence alpha) nu)
+              (hkey : next.state.key_compare = cursor.state.key_compare) :
+              (mergeHiLoop? fuel next).map (mirrorMergeHiResult size) =
+                mergeHiLoop? fuel (mirrorMergeHiCursor size next) :=
+            (ih next (hkey.trans hcompare)).symm
+          rw [mirrorMergeState_tempStorage, mirrorMergeHiTempRead]
+          apply mirrorOptionBind
+          intro right _
+          rw [mirrorMergeState_data, mirrorSortSlice_read]
+          apply mirrorOptionBind
+          intro left _
+          simp only [mirrorMergeState_key_compare, hcompare, mirrorSortSliceEntry_key,
+            iflt_mirrorOccurrence]
+          split
+          · rw [mirrorMergeHiCopyDataDecr]
+            apply mirrorOptionBind
+            intro copied hcopy
+            symm
+            apply mirrorNext
+            exact mergeHiCopyDataDecr_key_compare_of_eq_some cursor.state cursor.dest
+              cursor.ssa copied hcopy
+          · rw [mirrorMergeHiCopyTempDecr]
+            apply mirrorOptionBind
+            intro copied hcopy
+            symm
+            apply mirrorNext
+            exact mergeHiCopyTempDecr_key_compare_of_eq_some cursor.state cursor.dest
+              cursor.ssb copied hcopy
+      | galloping aCount bCount =>
+          exact mirrorMergeHiGallopRound lt size cursor
+            (mergeHiLoop? fuel) (mergeHiLoop? fuel) hcompare ih
 
 @[simp]
 theorem mirrorMergeHi (lt : BoolComparator alpha) (size : Nat)
@@ -2670,6 +2388,14 @@ private theorem mergeLoLoop_comparatorFrame_of_eq_some {κ ν}
   | succ fuel ih =>
       cases phase with
       | ordinary aCount bCount =>
+          have continueFrame (next : MergeLoMachine κ ν) (count : Nat) (phase : MergeLoPhase)
+              (hstep : (if mergeLoCountAtLeastWord count next.minGallop then
+                mergeLoLoop? fuel { next with minGallop := next.minGallop + 1 } .galloping
+              else mergeLoLoop? fuel next phase) = some result) :
+              MergeComparatorFrame next.state result.state := by
+            split at hstep
+            · exact ih { next with minGallop := next.minGallop + 1 } .galloping result hstep
+            · exact ih next phase result hstep
           simp only [mergeLoLoop?, bind, Option.bind] at h
           by_cases hactive : machine.na ≤ 1 ∨ machine.nb = 0
           · simp only [hactive, if_true, reduceCtorEq] at h
@@ -2690,18 +2416,8 @@ private theorem mergeLoLoop_comparatorFrame_of_eq_some {κ ν}
                 exact hframe.trans
                   (mergeLoSucceed_comparatorFrame next result h)
               · rw [if_neg hdone] at h
-                by_cases hgallop :
-                    mergeLoCountAtLeastWord (bCount + 1) next.minGallop = true
-                · rw [if_pos hgallop] at h
-                  let raised : MergeLoMachine κ ν :=
-                    { next with minGallop := next.minGallop + 1 }
-                  have hraised :
-                      MergeComparatorFrame next.state raised.state := ⟨rfl⟩
-                  exact hframe.trans
-                    (hraised.trans (ih raised .galloping result h))
-                · rw [if_neg hgallop] at h
-                  exact hframe.trans
-                    (ih next (.ordinary 0 (bCount + 1)) result h)
+                exact hframe.trans
+                  (continueFrame next (bCount + 1) (.ordinary 0 (bCount + 1)) h)
             · simp only [hcompare, Bool.false_eq_true, if_false] at h
               rcases Option.bind_eq_some_iff.mp h with
                 ⟨next, hcopy, h⟩
@@ -2712,18 +2428,8 @@ private theorem mergeLoLoop_comparatorFrame_of_eq_some {κ ν}
                 exact hframe.trans
                   (mergeLoCopyB_comparatorFrame next result h)
               · rw [if_neg hdone] at h
-                by_cases hgallop :
-                    mergeLoCountAtLeastWord (aCount + 1) next.minGallop = true
-                · rw [if_pos hgallop] at h
-                  let raised : MergeLoMachine κ ν :=
-                    { next with minGallop := next.minGallop + 1 }
-                  have hraised :
-                      MergeComparatorFrame next.state raised.state := ⟨rfl⟩
-                  exact hframe.trans
-                    (hraised.trans (ih raised .galloping result h))
-                · rw [if_neg hgallop] at h
-                  exact hframe.trans
-                    (ih next (.ordinary (aCount + 1) 0) result h)
+                exact hframe.trans
+                  (continueFrame next (aCount + 1) (.ordinary (aCount + 1) 0) h)
       | galloping =>
           let next : MergeLoMachine κ ν → Nat → Nat →
               Option (MergeLoResult κ ν) :=
@@ -3190,96 +2896,44 @@ private theorem mergeHiLoop_comparatorFrame_of_eq_some {κ ν}
     (result : MergeHiResult κ ν)
     (h : mergeHiLoop? fuel cursor = some result) :
     MergeComparatorFrame cursor.state result.state := by
+  have exitFrame (c : MergeHiCursor κ ν) {result : MergeHiResult κ ν}
+      {step : Option (MergeHiResult κ ν)}
+      (heval : (if c.na = 0 ∨ c.nb = 0 then mergeHiSucceed? c
+        else if c.nb = 1 then mergeHiCopyA? c else step) = some result)
+      (hstep : step = some result → MergeComparatorFrame c.state result.state) :
+      MergeComparatorFrame c.state result.state := by
+    split at heval
+    · exact mergeHiSucceed_comparatorFrame c result heval
+    split at heval
+    · exact mergeHiCopyA_comparatorFrame c result heval
+    · exact hstep heval
   induction fuel generalizing cursor result with
   | zero =>
       simp only [mergeHiLoop?] at h
-      by_cases hdone : cursor.na = 0 ∨ cursor.nb = 0
-      · rw [if_pos hdone] at h
-        exact mergeHiSucceed_comparatorFrame cursor result h
-      · rw [if_neg hdone] at h
-        by_cases hone : cursor.nb = 1
-        · rw [if_pos hone] at h
-          exact mergeHiCopyA_comparatorFrame cursor result h
-        · rw [if_neg hone] at h
-          injection h with hresult
-          subst result
-          exact mergeHiFuelExhausted_comparatorFrame cursor
+      apply exitFrame cursor h
+      intro heval
+      cases heval
+      exact mergeHiFuelExhausted_comparatorFrame cursor
   | succ fuel ih =>
       simp only [mergeHiLoop?] at h
-      by_cases hdone : cursor.na = 0 ∨ cursor.nb = 0
-      · rw [if_pos hdone] at h
-        exact mergeHiSucceed_comparatorFrame cursor result h
-      · rw [if_neg hdone] at h
-        by_cases hone : cursor.nb = 1
-        · rw [if_pos hone] at h
-          exact mergeHiCopyA_comparatorFrame cursor result h
-        · rw [if_neg hone] at h
-          cases hphase : cursor.phase with
-          | straight aCount bCount =>
-              simp only [hphase] at h
-              rcases Option.bind_eq_some_iff.mp h with
-                ⟨right, hright, h⟩
-              rcases Option.bind_eq_some_iff.mp h with
-                ⟨left, hleft, h⟩
-              by_cases hlt :
-                  iflt cursor.state.key_compare right.key left.key = true
-              · rw [if_pos hlt] at h
-                rcases Option.bind_eq_some_iff.mp h with
-                  ⟨copied, hcopy, h⟩
-                let nextCursor : MergeHiCursor κ ν :=
-                  { cursor with
-                    state := copied.state
-                    dest := copied.dst
-                    ssa := copied.src
-                    na := cursor.na - 1
-                    phase :=
-                      if mergeHiCountAtLeast (aCount + 1)
-                          cursor.minGallop then
-                        .galloping (aCount + 1) 0
-                      else .straight (aCount + 1) 0
-                    minGallop :=
-                      if mergeHiCountAtLeast (aCount + 1)
-                          cursor.minGallop then
-                        cursor.minGallop + 1
-                      else cursor.minGallop }
-                have hframe : MergeComparatorFrame cursor.state
-                    nextCursor.state := by
-                  simpa [nextCursor] using
-                    (mergeHiCopyDataDecr_comparatorFrame cursor.state
-                      cursor.dest cursor.ssa copied hcopy)
-                change mergeHiLoop? fuel nextCursor = some result at h
-                exact hframe.trans (ih nextCursor result h)
-              · rw [if_neg hlt] at h
-                rcases Option.bind_eq_some_iff.mp h with
-                  ⟨copied, hcopy, h⟩
-                let nextCursor : MergeHiCursor κ ν :=
-                  { cursor with
-                    state := copied.state
-                    dest := copied.dst
-                    ssb := copied.src
-                    nb := cursor.nb - 1
-                    phase :=
-                      if mergeHiCountAtLeast (bCount + 1)
-                          cursor.minGallop then
-                        .galloping 0 (bCount + 1)
-                      else .straight 0 (bCount + 1)
-                    minGallop :=
-                      if mergeHiCountAtLeast (bCount + 1)
-                          cursor.minGallop then
-                        cursor.minGallop + 1
-                      else cursor.minGallop }
-                have hframe : MergeComparatorFrame cursor.state
-                    nextCursor.state := by
-                  simpa [nextCursor] using
-                    (mergeHiCopyTempDecr_comparatorFrame cursor.state
-                      cursor.dest cursor.ssb copied hcopy)
-                change mergeHiLoop? fuel nextCursor = some result at h
-                exact hframe.trans (ih nextCursor result h)
-          | galloping aCount bCount =>
-              simp only [hphase] at h
-              exact mergeHiGallopRound_comparatorFrame_of_eq_some cursor
-                (mergeHiLoop? fuel) (fun nextCursor nextResult hnext =>
-                  ih nextCursor nextResult hnext) result h
+      apply exitFrame cursor h
+      intro heval
+      cases hphase : cursor.phase with
+      | straight aCount bCount =>
+          simp only [hphase] at heval
+          rcases Option.bind_eq_some_iff.mp heval with ⟨right, _, heval⟩
+          rcases Option.bind_eq_some_iff.mp heval with ⟨left, _, heval⟩
+          split at heval
+          · rcases Option.bind_eq_some_iff.mp heval with ⟨copied, hcopy, heval⟩
+            exact (mergeHiCopyDataDecr_comparatorFrame cursor.state cursor.dest cursor.ssa
+              copied hcopy).trans (ih _ result heval)
+          · rcases Option.bind_eq_some_iff.mp heval with ⟨copied, hcopy, heval⟩
+            exact (mergeHiCopyTempDecr_comparatorFrame cursor.state cursor.dest cursor.ssb
+              copied hcopy).trans (ih _ result heval)
+      | galloping aCount bCount =>
+          simp only [hphase] at heval
+          exact mergeHiGallopRound_comparatorFrame_of_eq_some cursor
+            (mergeHiLoop? fuel) ih result heval
 
 private theorem mergeHi_comparatorFrame_of_eq_some {κ ν}
     (state : MergeState κ ν) (ssa ssb : Int) (na nb : Nat)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/circular-split-networks/exists-is-fit.md"}], "id": "af_575ccf7aee2102b44e9db14e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.CircularSplits.exists_isFit"}}]}

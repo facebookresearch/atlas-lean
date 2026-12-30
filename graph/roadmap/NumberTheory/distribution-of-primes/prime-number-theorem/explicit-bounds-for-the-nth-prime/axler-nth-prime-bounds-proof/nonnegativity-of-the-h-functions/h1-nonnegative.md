@@ -24,7 +24,7 @@ All terminology is defined in the statement.
 
 ## Proof depends on
 
-- [$\log n \ge 0.87 \log p_n$ for large $n$](../log-ge-eighty-seven-hundredths-log-nth-prime.md),
+- [$\log n \ge 0.87 \log p_n$ for large $n$](../axler-log-comparison-from-the-upper-bound.md),
   to bound $H_1(n)$ below by a function of $w$ alone
 
 ## Sources

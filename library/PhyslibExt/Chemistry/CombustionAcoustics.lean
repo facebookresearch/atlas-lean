@@ -453,10 +453,6 @@ private lemma hasDerivAt_const_mul' {f : ℝ → ℝ} {f' x : ℝ} (c : ℝ)
     (h : HasDerivAt f f' x) : HasDerivAt (fun y => c * f y) (c * f') x :=
   h.const_mul c
 
-private lemma hasDerivAt_mul_const' {f : ℝ → ℝ} {f' x : ℝ}
-    (h : HasDerivAt f f' x) (c : ℝ) : HasDerivAt (fun y => f y * c) (f' * c) x :=
-  h.mul_const c
-
 private lemma hasDerivAt_div_const' {f : ℝ → ℝ} {f' x : ℝ}
     (h : HasDerivAt f f' x) (c : ℝ) : HasDerivAt (fun y => f y / c) (f' / c) x :=
   h.div_const c

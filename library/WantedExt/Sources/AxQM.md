@@ -12,14 +12,17 @@ declarations).
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
 imports nor provable in a few lines from Mathlib, are ported: 12 of them. Those proved since are in
 `MathlibExt` or `CSLibExt`; those retired as duplicates of a theorem of this repository say so in
-their rows; the others are wanted, grouped by Nielsen and Chuang chapter in
-`WantedExt/QuantumInformation/NielsenChuang/`. Another 2 are listed under
+their rows; none is wanted any longer. Another 2 are listed under
 [Restated statements](#restated-statements). Each ported
 statement keeps its AxQM docstring and source context (`open`s, section variables), with
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
-replaced (Exercise 12.27, documented in its docstring), and `generalized_klein_inequality`
+replaced (Exercise 12.27, documented in its docstring), one is removed (`[Nontrivial E]` of
+Exercise 11.19, whose proved statement also covers the zero space; see its row), and
+`generalized_klein_inequality`
 (Problem 11.1) takes its section's finite dimension as a binder, as AxQM's `theorem` assumes it,
-with its docstring restated to give its hypotheses. A stratified audit of 40 AxQM tasks
+with its docstring restated to give its hypotheses; the docstring of the proved
+`commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (Theorem 2.2) is rewritten to state its
+scalars and limit its source's credit. A stratified audit of 40 AxQM tasks
 found 36 faithful to their book items, 3 with minor issues, 1 vacuous (Exercise 12.38, not
 ported), and none false. Each ported statement was also read against its cited item and checked
 for a short Mathlib proof; statements with one are listed under "Not ported" below.
@@ -88,7 +91,7 @@ remain with its rights holders, and nothing granted above extends to them.
 
 | declaration | source file | authoritative source | Lean variant/scope |
 |---|---|---|---|
-| commute_iff_exists_orthonormalBasis_forall_apply_eq_smul | WantedExt/QuantumInformation/NielsenChuang/Chapter2Wanted.lean | Nielsen and Chuang, Theorem 2.2; AxQM `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (`AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
+| commute_iff_exists_orthonormalBasis_forall_apply_eq_smul | MathlibExt/Analysis/InnerProductSpace/SimultaneousDiagonalization.lean | Nielsen and Chuang, Theorem 2.2; AxQM `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (`AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; docstring rewritten to state the scalars and limit the source's credit |
 | isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
@@ -97,7 +100,7 @@ remain with its rights holders, and nothing granted above extends to them.
 | not_forall_exists_convs_eq_of_abs_sub_le | MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean | Nielsen and Chuang, Theorem 5.1; AxQM `Real.not_forall_exists_convs_eq_of_abs_sub_le` (`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | orderFinding_good_units_card_ge | CSLibExt/Algorithms/Quantum/Shor/OrderToFactorProbability.lean | Nielsen and Chuang, Theorem 5.3; AxQM `ZMod.orderFinding_good_units_card_ge` (`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, first ported as a `theorem_wanted`; retired as a duplicate: `Cslib.Shor.card_units_good_for_factoring_ge` proves the same bound divided by `2 ^ (N.primeFactors.card - 1)`, in the real numbers and without `1 < N`; the natural-number form is derived from it in `CSLibExtTest/Algorithms/Quantum/Shor/OrderFindingGoodUnits.lean` |
 | exists_linear_isCycle_perm_transvecCount | MathlibExt/FieldTheory/Finite/GeneratorMulPermutation.lean | Nielsen and Chuang, Problem 7.1; AxQM `GaloisField.exists_linear_isCycle_perm_transvecCount` (`AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; opens `Matrix.TransvectionStruct` as the source does |
-| exists_conjStarAlgEquiv_oneDesign | MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean | Nielsen and Chuang, Exercise 11.19; AxQM `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` (`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
+| exists_conjStarAlgEquiv_oneDesign | MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean | Nielsen and Chuang, Exercise 11.19; AxQM `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` (`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | hypothesis removed: AxQM's `[Nontrivial E]` (the statement also holds on the zero space, so AxQM's statement is the special case of a nontrivial space); proved; first ported as a `theorem_wanted` |
 | generalized_klein_inequality | MathlibExt/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean | Nielsen and Chuang, Problem 11.1; AxQM `generalized_klein_inequality` (`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`, with the section's `[FiniteDimensional ℂ E] [CompleteSpace E]` as binders so that finite dimension is assumed, as in AxQM's `theorem`; docstring restated to give its hypotheses |
 | card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow | MathlibExt/Probability/Sampling/RandomSamplingErrorBound.lean | Nielsen and Chuang, Exercise 12.27; AxQM `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` (`AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | hypothesis replaced: AxQM's `ε n ≤ |E| − 2(s − 1)` by the separation `s + ε n ≤ t` between the two thresholds; proved; first ported as a `theorem_wanted` |
 
@@ -181,5 +184,5 @@ circuits, and linear-optics gates).
 
 | declaration | file | authoritative source | Lean variant/scope |
 |---|---|---|---|
-| majorize_iff_exists_sum_smul_unitary_conj | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Theorem 12.13; AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj` (`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`) | AxQM's `Majorize` written out with subset sums of eigenvalues (equivalent) |
-| majorize_iff_exists_sum_perm | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Proposition 12.11; AxQM `majorize_iff_exists_sum_perm` (`AxQM/ToMathlib/Analysis/Convex/Majorization.lean`) | AxQM's `Majorize` written out with subset sums (equivalent) |
+| majorize_iff_exists_sum_smul_unitary_conj | MathlibExt/LinearAlgebra/Matrix/Majorization.lean | Nielsen and Chuang, Theorem 12.13; AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj` (`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`) | AxQM's `Majorize` written out with subset sums of eigenvalues (equivalent) |
+| majorize_iff_exists_sum_perm | MathlibExt/LinearAlgebra/Matrix/MajorizationPermutations.lean | Nielsen and Chuang, Proposition 12.11; AxQM `majorize_iff_exists_sum_perm` (`AxQM/ToMathlib/Analysis/Convex/Majorization.lean`) | AxQM's `Majorize` written out with subset sums (equivalent) |

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.SecondOrderCopelandManipulationDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.CliqueVerify
@@ -67,9 +68,9 @@ The layout of the verifier and of its proofs, and the proof of the main theorem,
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. The helpers copied or adapted from
 private code of other modules are collected in one section of the raw part, the section on helpers
 copied from other modules, each with a note naming its source: from
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP` its private `natStep`, `natFinish`, `scan_nat_aux`,
-`scan_nat`, `canonRows`, `bitDecode_list_iff`, `guard`, `guard_iff`, `polyGuard`, `canon_iff` and
-`polyCount`; from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` its private
+`CSLibExt.Complexity.NPComplete.KAnonymityMemNP` its `canonRows`, `bitDecode_list_iff`,
+`guard`, `guard_iff`, `polyGuard`, `canon_iff` and `polyCount`; from
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` its private
 `verify`, `verify_of_decode`, `verify_of_decode_none_left`, `verify_of_decode_none_right`,
 `decodeNat_eq_of_decode` and `polyVerify`; and from
 `CSLibExt.Complexity.NPComplete.LongestCommonSubsequenceLongestCommonSubsequenceMemNP` and
@@ -798,31 +799,9 @@ Every helper of this section is copied or closely adapted from private code of a
 which a one-line note names; they are kept together so that one later change can replace them by
 shared public lemmas. -/
 
--- Copy of the private `natStep` of `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of
--- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
--- Adapted from the private `canonRows` of
+-- Adapted from `canonRows` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean` (one level of frames).
+open KAnonymity (natStep natFinish) in
 /-- The payloads of a sequence of frames, each normalized. -/
 private def normFrames : List Bool → List Bool := frameMap natStep natFinish none
 
@@ -830,7 +809,7 @@ private def normFrames : List Bool → List Bool := frameMap natStep natFinish n
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.
 private theorem normFrames_frames (bs : List (List Bool)) :
     normFrames (bs.map delimit).flatten = (bs.map fun b => delimit (normalizeNat b)).flatten := by
-  simp only [normFrames, frameMap_frames, scan_nat]
+  simp only [normFrames, frameMap_frames, KAnonymity.scan_nat]
 
 -- Adapted from the scan `ones` inside the private `polyGuard` of
 -- `library/CSLibExt/Complexity/NPComplete/KAnonymityMemNP.lean`.

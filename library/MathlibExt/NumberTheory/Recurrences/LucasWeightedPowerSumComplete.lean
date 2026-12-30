@@ -39,6 +39,7 @@ import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasParityDivisibility
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilitySubsequence
 
 /-!
 # The equation `Σ_{j=1}^k j U_j^p = U_n^q` for Lucas sequences
@@ -101,24 +102,6 @@ private theorem lucasU_pos_of_params (P : LucasSequenceParams) (hx : 1 ≤ P.p)
         have hp' : (0 : ℝ) < P.p := by exact_mod_cast (show 0 < P.p by omega)
         exact lt_of_lt_of_le (mul_pos hp' (pow_pos hαpos _)) hb
       exact_mod_cast hposR
-
-private def lucasSubParams (P : LucasSequenceParams) (m : ℕ) : LucasSequenceParams where
-  p := lucasV P m
-  q := P.q ^ m
-  q_ne_zero := pow_ne_zero m P.q_ne_zero
-
-private theorem lucasU_mul_eq (P : LucasSequenceParams) (m k : ℕ) :
-    lucasU P (m * k) = lucasU P m * lucasU (lucasSubParams P m) k := by
-  induction k using Nat.twoStepInduction with
-  | zero => simp [lucasU]
-  | one => simp [lucasU]
-  | more k ih0 ih1 =>
-    have hm : m ≤ m * (k + 1) := by rw [Nat.mul_succ]; omega
-    have hsub : m * (k + 1) - m = m * k := by simp [Nat.mul_succ]
-    rw [show m * (k + 2) = m * (k + 1) + m by rw [Nat.mul_succ],
-      lucasU_add_eq_mul_lucasV_sub P hm, hsub, ih1, ih0, lucasU_add_two]
-    dsimp [lucasSubParams]
-    ring
 
 private def discrBinomA (p D : ℤ) (k : ℕ) : ℤ :=
   ∑ j ∈ Finset.range (k / 2 + 1), (k.choose (2 * j) : ℤ) * p ^ (k - 2 * j) * D ^ j
@@ -1934,13 +1917,6 @@ private theorem inZAlpha_int (α β : ℝ) (z : ℤ) : InZAlpha α β z z :=
 
 private theorem inZAlpha_root (α β : ℝ) : InZAlpha α β α β :=
   ⟨1, 0, by simp, by simp⟩
-
-private theorem inZAlpha_add {α β x₁ y₁ x₂ y₂ : ℝ}
-    (h₁ : InZAlpha α β x₁ y₁) (h₂ : InZAlpha α β x₂ y₂) :
-    InZAlpha α β (x₁ + x₂) (y₁ + y₂) := by
-  rcases h₁ with ⟨c₁, d₁, hx₁, hy₁⟩
-  rcases h₂ with ⟨c₂, d₂, hx₂, hy₂⟩
-  refine ⟨c₁ + c₂, d₁ + d₂, ?_, ?_⟩ <;> push_cast <;> linarith
 
 private theorem inZAlpha_sub {α β x₁ y₁ x₂ y₂ : ℝ}
     (h₁ : InZAlpha α β x₁ y₁) (h₂ : InZAlpha α β x₂ y₂) :

@@ -38,7 +38,7 @@ $-u/v$, $(1-u)/v$ and $(-1-u)/v$. The source assumes $a\ne0$; the proof does not
 Source: William Stein, *Elementary Number Theory: Primes, Congruences, and Secrets*, §4.5,
 pp. 87–88, <https://wstein.org/ent/ent.pdf>. -/
 public theorem split_quadratic_root_witness (p : ℕ) [hp : Fact p.Prime] (hp4 : p % 4 = 1)
-    (a z : ZMod p) (_ha0 : a ≠ 0)
+    (a z : ZMod p)
     (hv : ((⟨1, z⟩ : QuadraticAlgebra (ZMod p) a 0) ^ ((p - 1) / 2)).im ≠ 0)
     (r : ZMod p) (hr : r ^ 2 = a) :
     let w := (⟨1, z⟩ : QuadraticAlgebra (ZMod p) a 0) ^ ((p - 1) / 2)

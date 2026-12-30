@@ -1,7 +1,6 @@
 # Evaluation of $J(U)$ by the residue theorem
 
-Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
-([fundamental imaginary quadratic discriminant](../../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), and let $M$, $\gamma$, $\Psi$, $G = \prod_p G_p$ and, for $U \ge 1$, $G(U, s)$ and $J(U)$ be as in
+Let $d > 4$ be an integer and $U \in \mathbb{R}$ (dropping the fundamental-discriminant hypothesis on $-d$ and $U \ge 1$ is derived here), and let $M$, $\gamma$, $\Psi$, $G = \prod_p G_p$ and $G(U, s)$ and $J(U)$ be as in
 [Oesterlé's fundamental identity](../../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), and fix $\sigma > 3/2$; in particular $\Psi$ extends
 holomorphically to a neighbourhood of the half-plane $\operatorname{Re} s \ge 1$ and $\gamma \Psi$ is of rapid decay at infinity in
 every vertical strip of that half-plane. Suppose moreover, completing Oesterlé's condition (C4), that $\Psi$ has a

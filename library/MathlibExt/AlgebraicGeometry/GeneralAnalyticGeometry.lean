@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.AnalyticRealization
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+public import Mathlib.AlgebraicGeometry.ResidueField
 
 /-!
 # Minimal general algebraic-to-analytic contracts
@@ -74,17 +75,14 @@ structure AffineAnalyticMap (n : ℕ) (I : Ideal (PolynomialRing n)) where
         (Ideal.Quotient.mk I f)) = polynomialMap n I f
 
 /-- Analytic realization is characterized on actual open affine presentations.
-The charts cover every complex point and are isomorphisms on stalks. -/
+The charts cover every complex point and are isomorphisms on stalks. Locality of the stalks and
+of the comparison map is not assumed separately: it follows from the charts
+(`AnalyticSpace.localRing`, `AnalyticSpace.stalk_local`). -/
 structure AnalyticSpace (X : ComplexScheme) where
   structureSheaf : TopCat.Sheaf CommRingCat (space X)
   regularMap : X.left.presheaf ⟶
     (TopCat.Presheaf.pushforward CommRingCat (AnalyticRealization.pointMap X)).obj
       structureSheaf.obj
-  localRing : ∀ p : space X,
-    IsLocalRing (_root_.TopCat.Presheaf.stalk (C := CommRingCat) structureSheaf.obj p)
-  stalk_local : ∀ p : space X,
-    letI := localRing p
-    IsLocalHom ((ringedMapOf X structureSheaf regularMap).hom.stalkMap p).hom
   charts : ∀ p : space X,
     ∃ (n : ℕ) (I : Ideal (PolynomialRing n)) (A : AffineAnalyticMap n I)
       (i : affine n I ⟶ X)
@@ -98,6 +96,84 @@ structure AnalyticSpace (X : ComplexScheme) where
 namespace AnalyticSpace
 
 variable {X Y : ComplexScheme}
+
+/-- Stalks of an analytic space are local: each is isomorphic to a stalk of a local model. -/
+theorem localRing (A : AnalyticSpace X) (p : space X) :
+    IsLocalRing (_root_.TopCat.Presheaf.stalk (C := CommRingCat) A.structureSheaf.obj p) := by
+  obtain ⟨n, I, Aff, i, c, -, -, hiso, ⟨q, rfl⟩, -⟩ := A.charts p
+  have : IsLocalRing ((PolynomialAnalyticSpaces.ringedSpace n I).presheaf.stalk q) :=
+    Aff.localRing q
+  exact (asIso (c.hom.stalkMap q)).commRingCatIsoToRingEquiv.symm.isLocalRing
+
+/-- The comparison map of an analytic space is local on stalks, by the chart squares. -/
+theorem stalk_local (A : AnalyticSpace X) (p : space X) :
+    letI := A.localRing p
+    IsLocalHom ((ringedMapOf X A.structureSheaf A.regularMap).hom.stalkMap p).hom := by
+  obtain ⟨n, I, Aff, i, c, -, -, hiso, ⟨q, rfl⟩, hc⟩ := A.charts p
+  have h1 := PresheafedSpace.stalkMap.comp c.hom
+    (ringedMapOf X A.structureSheaf A.regularMap).hom q
+  have h2 := PresheafedSpace.stalkMap.congr_hom _ _ (congrArg (fun g => g.hom) hc) q
+  have h3 := PresheafedSpace.stalkMap.comp Aff.map.hom i.left.toLRSHom.toShHom.hom q
+  have hloc : IsLocalHom (Aff.map.hom.stalkMap q).hom := by
+    have := Aff.localRing q
+    exact Aff.stalk_local q
+  have hi : IsLocalHom (i.left.toLRSHom.toShHom.hom.stalkMap (Aff.map.hom.base q)).hom :=
+    i.left.toLRSHom.prop _
+  have := hiso q
+  have hL : IsLocalHom (PresheafedSpace.Hom.stalkMap
+      (c.hom ≫ (ringedMapOf X A.structureSheaf A.regularMap).hom) q).hom := by
+    rw [show PresheafedSpace.Hom.stalkMap
+        (c.hom ≫ (ringedMapOf X A.structureSheaf A.regularMap).hom) q = _ from h2]
+    erw [h3]
+    exact @CommRingCat.isLocalHom_comp _ _ _ _ _
+      (@CommRingCat.isLocalHom_comp _ _ _ _ _ hloc hi) (isLocalHom_of_isIso _)
+  have e : (ringedMapOf X A.structureSheaf A.regularMap).hom.stalkMap (c.hom.base q) =
+      PresheafedSpace.Hom.stalkMap
+        (c.hom ≫ (ringedMapOf X A.structureSheaf A.regularMap).hom) q ≫
+        (asIso (c.hom.stalkMap q)).inv :=
+    (Iso.eq_comp_inv (asIso (c.hom.stalkMap q))).mpr h1.symm
+  rw [e]
+  exact @CommRingCat.isLocalHom_comp _ _ _ _ _ (isLocalHom_of_isIso _) hL
+
+/-- Two sections of `Y → Spec ℂ` with the same residue-field data agree. -/
+private theorem retraction_unique {Y : Scheme.{0}} (y : Y ⟶ Spec (.of ℂ)) (x : Y)
+    (φ ψ : Y.residueField x ⟶ CommRingCat.of ℂ)
+    (hφ : Spec.map φ ≫ Y.fromSpecResidueField x ≫ y = 𝟙 _)
+    (hψ : Spec.map ψ ≫ Y.fromSpecResidueField x ≫ y = 𝟙 _) : φ = ψ := by
+  obtain ⟨ι, hι⟩ := Spec.map_surjective (Y.fromSpecResidueField x ≫ y)
+  rw [← hι, ← Spec.map_comp, ← Spec.map_id, Spec.map_inj] at hφ hψ
+  have hφ' : ∀ c, φ.hom (ι.hom c) = c := fun c => congrArg (fun g => g.hom c) hφ
+  have hψ' : ∀ c, ψ.hom (ι.hom c) = c := fun c => congrArg (fun g => g.hom c) hψ
+  ext z
+  have hz : ι.hom (φ.hom z) = z := φ.hom.injective (hφ' _)
+  rw [← hz, hφ', hψ']
+
+/-- A complex point is determined by its underlying scheme point. -/
+private theorem schemePoint_injective {Y : Scheme.{0}} (y : Y ⟶ Spec (.of ℂ)) :
+    Function.Injective (ComplexPoints.schemePoint (y := y)) := by
+  intro p q h
+  apply ComplexPoints.ext
+  obtain ⟨⟨x, φ⟩, hp⟩ := (Y.SpecToEquivOfField ℂ).symm.surjective p.hom
+  obtain ⟨⟨x', ψ⟩, hq⟩ := (Y.SpecToEquivOfField ℂ).symm.surjective q.hom
+  simp only [Scheme.SpecToEquivOfField_symm_apply] at hp hq
+  have hx : x = x' := by
+    have h1 : ComplexPoints.schemePoint p = x := by
+      change p.hom.base _ = x
+      rw [← hp]
+      simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply,
+        Scheme.fromSpecResidueField_apply]
+    have h2 : ComplexPoints.schemePoint q = x' := by
+      change q.hom.base _ = x'
+      rw [← hq]
+      simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply,
+        Scheme.fromSpecResidueField_apply]
+    rw [← h1, ← h2, h]
+  subst hx
+  have hp' := p.hom_comp
+  have hq' := q.hom_comp
+  rw [← hp, Category.assoc] at hp'
+  rw [← hq, Category.assoc] at hq'
+  rw [← hp, ← hq, retraction_unique y x φ ψ hp' hq']
 
 abbrev ringed (A : AnalyticSpace X) : RingedSpace :=
   sheafRingedSpace X A.structureSheaf
@@ -136,15 +212,22 @@ def adjunction (A : AnalyticSpace X) : A.pullback ⊣ A.pushforward :=
   SheafOfModules.pullbackPushforwardAdjunction.{0} A.ringMap
 
 /-- A scheme map lifts to an actual local analytic ringed map, in the
-canonical regular-function square. -/
+canonical regular-function square. The square determines the map on points
+(`Morphism.point_map`), so it is not assumed separately. -/
 structure Morphism (A : AnalyticSpace X) (B : AnalyticSpace Y) (f : X ⟶ Y) where
   map : A.ringed ⟶ B.ringed
   square : map ≫ B.algebraic = A.algebraic ≫ f.left.toLRSHom.toShHom
-  point_map : map.hom.base = spaceMap f
   stalk_local : ∀ p : space X,
     letI := A.localRing p
     letI := B.localRing (map.hom.base p)
     IsLocalHom (map.hom.stalkMap p).hom
+
+/-- The underlying map of points is the map induced on complex points. -/
+theorem Morphism.point_map {A : AnalyticSpace X} {B : AnalyticSpace Y} {f : X ⟶ Y}
+    (M : A.Morphism B f) : M.map.hom.base = spaceMap f := by
+  ext p
+  apply schemePoint_injective Y.hom
+  exact congrArg (fun g => g.hom.base p) M.square
 
 /-- Coherent module categories are the native finite-presentation full
 subcategories on the actual algebraic and analytic structure sheaves. -/
@@ -160,9 +243,12 @@ structure CoherentPullback (A : AnalyticSpace X) : Prop where
     (A.pullback.obj F).IsFinitePresentation
   exact : PreservesFiniteLimits A.pullback
 
-def coherentFunctor (A : AnalyticSpace X) (h : A.CoherentPullback) :
+/-- The pullback restricted to coherent modules. Only preservation of finite presentation is
+needed, not exactness; for `h : A.CoherentPullback` this is the special case `h.preserves`. -/
+def coherentFunctor (A : AnalyticSpace X)
+    (h : ∀ F : X.left.Modules, F.IsFinitePresentation → (A.pullback.obj F).IsFinitePresentation) :
     AlgebraicCoherent X ⥤ A.Coherent where
-  obj F := ⟨A.pullback.obj F.obj, h.preserves F.obj F.property⟩
+  obj F := ⟨A.pullback.obj F.obj, h F.obj F.property⟩
   map f := ObjectProperty.homMk (A.pullback.map f.hom)
   map_id F := by apply ObjectProperty.hom_ext; exact A.pullback.map_id F.obj
   map_comp f g := by

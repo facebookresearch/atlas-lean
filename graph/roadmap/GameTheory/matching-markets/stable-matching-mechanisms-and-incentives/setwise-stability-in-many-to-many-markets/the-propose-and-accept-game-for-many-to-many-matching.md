@@ -1,6 +1,6 @@
 # The propose-and-accept game for many-to-many matching
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with preferences $P$, the game $\Gamma(P)$ has two stages of complete information.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with preferences $P$, the game $\Gamma(P)$ has two stages of complete information.
 
 1. Every firm $f$ simultaneously proposes a set $\eta_f \subseteq W$ of workers.
 2. After observing the profile $\eta = (\eta_f)_{f \in F}$, every worker $w$ simultaneously proposes a set $\xi_w(\eta) \subseteq F$ of firms.
@@ -14,7 +14,8 @@ A strategy profile $(\eta^*, \xi^*)$ is a *subgame-perfect Nash equilibrium* if:
 
 ## Depends on
 
-- [Many-to-many matching, pairwise and setwise stability](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md)
+- [Many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md)
+- [Many-to-many matching](../../many-to-many-stability/many-to-many-matching/definitions/matching.md)
 
 ## Proof depends on
 

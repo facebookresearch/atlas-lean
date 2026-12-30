@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/independence-of-jordan-chains.md"}], "id": "af_4180e0cc254322be3596f990", "object": [{"location": {"declaration": "LinearMap.linearIndependent_of_jordanChains"}}]}

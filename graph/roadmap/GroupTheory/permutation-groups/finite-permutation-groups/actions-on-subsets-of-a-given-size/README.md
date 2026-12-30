@@ -12,3 +12,4 @@ Source: Mathlib, [`Set.powersetCard.subMulAction`](https://github.com/leanprover
 
 - [The invariant family of subsets of prescribed cardinality](action-on-unordered-subsets.md)
 - [Transitivity on tuples gives transitivity on subsets](from-tuples-to-subsets.md)
+- [Rank of the symmetric group on $k$-subsets](rank-on-k-subsets.md)

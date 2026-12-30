@@ -10,6 +10,23 @@ with $p \ge 1$, inputs $u_{v,i} \in V$ at times $t_{v,i} \in \{t-\tau,\dots,t\}$
 
 **Corollary (interventions).** Under the same dynamics: ablating neurons $v_1,\dots,v_k$ removes all edges into and out of them in $F_\tau$; externally controlling $v_1,\dots,v_k$ during a set of times $I$ removes, for $t \in I$, all edges into them while all other edges remain.
 
+## Depends on
+
+- [Structural time-series equations](../is-structural-series.md)
+- [Unrolled causal graph](../is-unrolled-causal-graph.md)
+- [Input graph](../input-graph.md)
+- [Rolling at a bounded delay](../rolled.md)
+- [Ablation](../ablate.md)
+- [Control at selected times](../control.md)
+
+## Proof depends on
+
+- [Acyclicity from time slices](../acyclic-of-slices.md)
+- Directed local Markov property for measurable structural equations with independent noises.
+- [Recovery of the listed input variables](../rolled-input-graph.md)
+- [Rolling after ablation](../rolled-ablate.md)
+- [Rolling after control](../rolled-control.md)
+
 ## Expansion
 
 The structural equations, with acyclic contemporaneous inputs, define a DAG on neuron–time pairs whose parents are exactly the inputs of each $g_{v,t}$; independent noises make the joint law Markov with respect to that DAG, and rolling it up over the delay window recovers the input sets. No linearity or Gaussianity is assumed, in contrast to Granger causality, which presumes a stationary Gaussian vector autoregression. Estimation (the Time-Aware PC algorithm) additionally assumes faithfulness and causal sufficiency: it runs PC-type conditional-independence tests on the unrolled nodes, orients edges forward in time, rolls up the result and keeps edges that are stable under bootstrap resampling. Interventions act as graph surgery on the unrolled DAG: an ablated neuron has a fixed value, so it neither receives nor transmits influence, and an externally driven neuron's own inputs are cut only while the drive is on.

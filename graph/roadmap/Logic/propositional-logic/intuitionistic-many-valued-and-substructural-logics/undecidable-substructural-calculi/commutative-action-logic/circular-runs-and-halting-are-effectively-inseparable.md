@@ -21,7 +21,7 @@ where $\mathcal{M}$ ranges over [deterministic 3-counter machines](deterministic
 
 ## Proof depends on
 
-None.
+- [Merging two partial recursive functions on the natural numbers](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/merging-two-partial-recursive-functions.md)
 
 ## Expansion
 

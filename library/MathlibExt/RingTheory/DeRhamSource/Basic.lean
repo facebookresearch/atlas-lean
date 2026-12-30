@@ -1184,10 +1184,6 @@ private noncomputable def restrictScalarsMap {M N : Type u} [AddCommGroup M] [Mo
     conv_rhs => rw [RestrictScalars.smul_def]
     simp
 
-private theorem restrictScalarsMap_apply {M N : Type u} [AddCommGroup M] [Module B M]
-    [AddCommGroup N] [Module B N] (g : M →ₗ[B] N) (x : M) :
-    restrictScalarsMap (A := A) g x = g x := rfl
-
 /-- The factorisation of an `A`-linear map `f` through a surjective `A`-linear map `q` with
 `ker q ≤ ker f`. -/
 private noncomputable def liftOfSurjective {M N P : Type u} [AddCommGroup M] [AddCommGroup N]

@@ -12,10 +12,9 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.KummerPolynomial
-import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.RingTheory.Algebraic.Cardinality
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.RationalMultiquadraticSupport
 
 /-!
 # Dense finite-index subgroups of the absolute Galois group of the rationals
@@ -31,245 +30,20 @@ noncomputable section
 private abbrev Qbar :=
   AlgebraicClosure ℚ
 
-private abbrev V :=
-  Option Nat.Primes
+private def rt (v : Option Nat.Primes) : Qbar :=
+  (IsAlgClosed.exists_pow_nat_eq (algebraMap ℚ Qbar (v.elim (-1) fun p => (p.val : ℚ)))
+    (by decide : 0 < 2)).choose
 
-private def rad : V → ℚ
-  | none => -1
-  | some p => (p.val : ℚ)
+private lemma sq (v : Option Nat.Primes) :
+    rt v ^ 2 = algebraMap ℚ Qbar (v.elim (-1) fun p => (p.val : ℚ)) :=
+  (IsAlgClosed.exists_pow_nat_eq (algebraMap ℚ Qbar (v.elim (-1) fun p => (p.val : ℚ)))
+    (by decide : 0 < 2)).choose_spec
 
-private def rt (v : V) : Qbar :=
-  (IsAlgClosed.exists_pow_nat_eq (algebraMap ℚ Qbar (rad v)) (by decide : 0 < 2)).choose
-
-private lemma nz (v : V) : rad v ≠ 0 := by
+private lemma rn (v : Option Nat.Primes) : rt v ≠ 0 := by
+  intro e; have h := sq v; rw [e, zero_pow two_ne_zero, eq_comm, map_eq_zero] at h
   cases v with
-  | none => norm_num [rad]
-  | some p => change (p.val : ℚ) ≠ 0; exact_mod_cast p.prop.ne_zero
-
-private lemma sq (v : V) : rt v ^ 2 = (rad v : Qbar) :=
-  (IsAlgClosed.exists_pow_nat_eq (algebraMap ℚ Qbar (rad v))
-      (by decide : 0 < 2)).choose_spec
-
-private lemma rn (v : V) : rt v ≠ 0 := by
-  intro e; have h := sq v; rw [e] at h
-  exact (nz v) (by exact_mod_cast (by simpa using h.symm : (rad v : Qbar) = 0))
-
-private def bad (b : ℚ) : V → Prop
-  | none => b < 0
-  | some p => ¬Even (padicValRat p.val b)
-
-private def ok (S : Finset V) (b : ℚ) :=
-  ∀ v, bad b v → v ∈ S
-
-private lemma toggle (v w : V) (b : ℚ) (bn : b ≠ 0) :
-    bad (b / rad v) w ↔ if w = v then ¬bad b w else bad b w := by
-  classical
-    cases w with
-  | none =>
-    cases v with
-    | none =>
-      simp only [bad, rad, div_neg, div_one, neg_lt_zero, ite_true]
-      rcases lt_or_gt_of_ne bn with h | h <;> simp [h, not_lt.mpr h.le]
-    | some p =>
-      have hp : (0 : ℚ) < p.val := by exact_mod_cast p.prop.pos
-      simp [bad, rad, div_neg_iff, hp, hp.not_gt]
-  | some p =>
-    let pf : Fact p.val.Prime := ⟨p.prop⟩
-    cases v with
-    | none => simp [bad, rad, div_neg]
-    | some q =>
-      change (¬Even (padicValRat p.val (b / rad (some q)))) ↔ _
-      rw [padicValRat.div bn (nz _)]; by_cases eq : p = q
-      · subst q
-        simp only [rad, padicValRat.self p.prop.one_lt, ite_true, bad, not_not,
-          Int.even_iff]
-        omega
-      · have nd : ¬p.val ∣ q.val := fun h =>
-          eq (Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.prop q.prop).mp h))
-        simp [rad, bad, padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd nd, eq]
-
-private lemma badRad (v w : V) : bad (rad v) w ↔ w = v := by
-  cases v with
-  | none => cases w <;> simp [rad, bad]
-  | some p =>
-    cases w with
-    | none => simp [bad, rad]
-    | some q =>
-      by_cases eq : q = p
-      · subst q; simp [rad, bad, padicValRat.self p.prop.one_lt]
-      · have nd : ¬q.val ∣ p.val := fun h =>
-          eq (Subtype.ext ((Nat.prime_dvd_prime_iff_eq q.prop p.prop).mp h))
-        simp [rad, bad, eq, padicValRat.of_nat, multiplicity_eq_zero_of_not_dvd nd]
-
-private lemma insertOK (S : Finset V) (j : V) (b : ℚ) (bn : b ≠ 0) :
-    ok (insert j S) b ↔ ok S b ∨ ok S (b / rad j) := by
-  classical
-  constructor
-  · intro H; by_cases c : bad b j
-    · right; intro w h; rw [toggle _ _ _ bn] at h; by_cases e : w = j
-      · subst w; simp [c] at h
-      · exact (Finset.mem_insert.mp (H w (by simpa [e] using h))).resolve_left e
-    · left; intro w h
-      exact (Finset.mem_insert.mp (H w h)).resolve_left (fun e => c (e ▸ h))
-  · rintro (h | h) w hw
-    · exact Finset.mem_insert_of_mem (h w hw)
-    · by_cases e : w = j
-      · exact Finset.mem_insert.mpr (Or.inl e)
-      · exact
-          Finset.mem_insert_of_mem (h w ((toggle _ _ _ bn).mpr (by simpa [e] using hw)))
-
-private abbrev fieldAt (S : Finset V) :=
-  adjoin ℚ (rt '' (S : Set V))
-
-private def has (F : IntermediateField ℚ Qbar) (b : ℚ) :=
-  ∃ w ∈ F, w ^ 2 = (b : Qbar)
-
-private lemma quadraticStep (F : IntermediateField ℚ Qbar) (r : Qbar) (d : ℚ) (hd : d ≠ 0)
-    (hr : r ^ 2 = (d : Qbar)) (out : ¬has F d) :
-    let E := F⟮r⟯
-    finrank F E = 2 ∧ ∀ b : ℚ, has (E.restrictScalars ℚ) b ↔ has F b ∨ has F (b / d) := by
-  intro E
-  have no : r ∉ F := fun h => out ⟨r, h, hr⟩
-  let D : F := algebraMap ℚ F d; let f : F[X] := X ^ 2 - C D
-  have ir : Irreducible f :=
-    irreducible_X_pow_sub_C_of_prime Nat.prime_two
-      (fun w e => out ⟨w, w.prop, by exact_mod_cast congrArg Subtype.val e⟩)
-  have ev : aeval r f = 0 := by simp [f, hr, D]
-  have ii : IsIntegral F r := ⟨f, monic_X_pow_sub_C _ (by decide), ev⟩
-  let P := adjoin.powerBasis ii
-  have d2 : finrank F E = 2 := by
-    rw [adjoin.finrank ii, ←
-      minpoly.eq_of_irreducible_of_monic ir ev (monic_X_pow_sub_C _ (by decide)),
-      natDegree_X_pow_sub_C]
-  have repr (w : E) : ∃ a c : F, (w : Qbar) = a + c * r := by
-    obtain ⟨g, deg, e⟩ := P.exists_eq_aeval w
-    have dd : P.dim = 2 := P.finrank.symm.trans d2; rw [dd] at deg
-    use g.coeff 0, g.coeff 1
-    have exp :=
-      eval₂_eq_sum_range' (p := g) (n := 2) (f := algebraMap F E) (x := P.gen) (by omega)
-    rw [e, aeval_def, exp]; simp [Finset.sum_range_succ, P]
-  refine ⟨d2, ?_⟩; intro b; constructor
-  · rintro ⟨w, hw, h⟩; obtain ⟨a, c, e⟩ := repr ⟨w, hw⟩
-    change w = (a : Qbar) + c * r at e
-    have ac : (a : Qbar) = 0 ∨ (c : Qbar) = 0 := by
-      by_contra! np; apply no
-      have n : 2 * (a : Qbar) * c ≠ 0 := mul_ne_zero (mul_ne_zero (by norm_num) np.1) np.2
-      have form :
-        r =
-          ((b : Qbar) - (a : Qbar) ^ 2 - (c : Qbar) ^ 2 * (d : Qbar)) /
-            (2 * (a : Qbar) * (c : Qbar)) := by
-        apply (eq_div_iff n).mpr; rw [e] at h
-        linear_combination h - (c : Qbar) ^ 2 * hr
-      rw [form]
-      exact
-        F.div_mem
-          (F.sub_mem (F.sub_mem (F.algebraMap_mem b) (F.toSubalgebra.pow_mem a.prop 2))
-            (F.mul_mem (F.toSubalgebra.pow_mem c.prop 2) (F.algebraMap_mem d)))
-          (F.mul_mem (F.mul_mem (F.natCast_mem 2) a.prop) c.prop)
-    rcases ac with ha | hc
-    · right; use c, c.prop; push_cast; apply (eq_div_iff (by exact_mod_cast hd)).mpr
-      rw [e, ha, zero_add, mul_pow, hr] at h; exact h
-    · left; exact ⟨a, a.prop, by simpa [e, hc] using h⟩
-  · have incl (v : Qbar) (hv : v ∈ F) : v ∈ E := E.algebraMap_mem (⟨v, hv⟩ : F)
-    rintro (⟨v, hv, h⟩ | ⟨v, hv, h⟩)
-    · exact ⟨v, incl v hv, h⟩
-    · exact
-        ⟨v * r, E.mul_mem (incl v hv) (mem_adjoin_simple_self F r), by
-          rw [mul_pow, h, hr]; push_cast; field_simp⟩
-
-private lemma classify (S : Finset V) :
-    finrank ℚ (fieldAt S) = 2 ^ S.card ∧ ∀ b : ℚ, b ≠ 0 → (has (fieldAt S) b ↔ ok S b) := by
-  induction S using Finset.induction_on with
-  | empty =>
-    have f : fieldAt ∅ = ⊥ := by simp [fieldAt]
-    rw [f]; refine ⟨by simp, ?_⟩; intro b bn
-    have h : has ⊥ b ↔ IsSquare b := by
-      constructor
-      · rintro ⟨w, ⟨a, rfl⟩, e⟩; change (a : Qbar) ^ 2 = (b : Qbar) at e
-        exact
-          ⟨a, by
-            exact_mod_cast
-              (by simpa only [pow_two] using e.symm : (b : Qbar) = (a : Qbar) * a)⟩
-      · rintro ⟨a, e⟩
-        exact
-          ⟨a, ⟨a, rfl⟩, by
-            exact_mod_cast (by simpa only [pow_two] using e.symm : a ^ 2 = b)⟩
-    rw [h, Rat.isSquare_iff_even_factorization]; constructor
-    · rintro ⟨pos, ev⟩ (w | w) hw
-      · exact (pos.not_gt hw).elim
-      · exact (hw (ev w.val w.prop)).elim
-    · intro H
-      refine ⟨le_of_not_gt (fun v => Finset.notMem_empty none (H none v)), fun p hp => ?_⟩
-      by_contra odd
-      exact Finset.notMem_empty (some (⟨p, hp⟩ : Nat.Primes)) (H (some ⟨p, hp⟩) odd)
-  | @insert j S hj ih =>
-    let F := fieldAt S
-    have o : ¬has F (rad j) := fun h => hj ((ih.2 _ (nz j)).mp h j ((badRad ..).mpr rfl))
-    let E := F⟮rt j⟯
-    have eq : fieldAt (insert j S) = E.restrictScalars ℚ := by
-      rw [restrictScalars_adjoin_eq_sup]; change adjoin ℚ _ = adjoin ℚ _ ⊔ adjoin ℚ _
-      rw [← adjoin_union]; congr 1; ext w; simp [Set.mem_image, Set.mem_insert_iff]
-    obtain ⟨dim, rec⟩ := quadraticStep F (rt j) (rad j) (nz j) (sq j) o
-    rw [eq]
-    refine
-      ⟨?_, fun b bn =>
-        (rec b).trans
-          ((or_congr (ih.2 b bn) (ih.2 _ (div_ne_zero bn (nz j)))).trans
-            (insertOK S j b bn).symm)⟩
-    change finrank ℚ E = _
-    rw [← Module.finrank_mul_finrank ℚ F E, dim, show finrank ℚ F = 2 ^ S.card from ih.1,
-      Finset.card_insert_of_notMem hj, pow_succ]
-
-private lemma normalEach (S : Finset V) : Normal ℚ (fieldAt S) := by
-  induction S using Finset.induction_on with
-  | empty => rw [show fieldAt ∅ = ⊥ by simp [fieldAt]]; infer_instance
-  | @insert j S _
-    ih =>
-    have id : fieldAt (insert j S) = fieldAt S ⊔ ℚ⟮rt j⟯ := by
-      rw [fieldAt, fieldAt, ← adjoin_union]; congr 1; ext w; simp [Set.image_insert_eq]
-    have sing : fieldAt { j } = ℚ⟮rt j⟯ := by simp [fieldAt]
-    have dim := (classify { j }).1; rw [sing, Finset.card_singleton, pow_one] at dim
-    let quad : Algebra.IsQuadraticExtension ℚ ℚ⟮rt j⟯ := ⟨dim⟩
-    let ns : Normal ℚ ℚ⟮rt j⟯ := inferInstance
-    rw [id]; infer_instance
-
-private abbrev root (S : Finset V) (i : S) : fieldAt S :=
-  ⟨rt i, subset_adjoin ℚ _ ⟨i, i.prop, rfl⟩⟩
-
-private lemma uniq (S : Finset V) (e : S → Bool) :
-    ∃! σ : fieldAt S ≃ₐ[ℚ] fieldAt S,
-      ∀ j : S, σ (root S j) = if e j then -(root S j) else root S j := by
-  classical
-  let K := fieldAt S; let A := K ≃ₐ[ℚ] K
-  let :=
-    FiniteDimensional.of_finrank_pos (K := ℚ) (V := K)
-      (by rw [show finrank ℚ K = _ from (classify S).1]; positivity)
-  let gal : IsGalois ℚ K := isGalois_iff.mpr ⟨inferInstance, normalEach S⟩
-  let signs (σ : A) (v : S) : Bool := decide (σ (root S v) = -root S v)
-  have non (j : S) : root S j ≠ 0 := fun eq => rn j (congrArg Subtype.val eq)
-  have table (σ : A) (v : S) : σ (root S v) = if signs σ v then -root S v else root S v := by
-    have rr : root S v ^ 2 = algebraMap ℚ K (rad v) := Subtype.ext (sq _)
-    have eq : σ (root S v) ^ 2 = (root S v) ^ 2 := by
-      rw [← map_pow, rr, AlgEquiv.commutes]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp eq with g | g <;> simp [signs, g]
-  have inj : Function.Injective signs := by
-    intro g h eq; apply AlgEquiv.coe_toAlgHom_injective; apply adjoin_algHom_ext
-    rintro _ ⟨v, hv, rfl⟩; let i : S := ⟨v, hv⟩; change g (root S i) = h (root S i)
-    rw [table g, table h, eq]
-  have card : Nat.card A = Nat.card (S → Bool) := by
-    rw [IsGalois.card_aut_eq_finrank, (classify S).1]; simp
-  let := Fintype.ofFinite A
-  have onto :=
-    ((Fintype.bijective_iff_injective_and_card signs).mpr
-        ⟨inj, by simpa only [Fintype.card_eq_nat_card] using card⟩).2
-  obtain ⟨g, hg⟩ := onto e; refine ⟨g, fun v => by rw [← hg]; exact table .., ?_⟩
-  intro h hh; apply inj; rw [hg]; funext v; specialize hh v; cases he : e v
-  · have pos : h (root S v) = root S v := by
-      simpa only [he, Bool.false_eq_true, ite_false] using hh
-    simp only [signs, pos, decide_eq_false_iff_not]
-    exact Ne.symm (neg_ne_self.mpr (non v))
-  · have neg : h (root S v) = -root S v := by simpa only [he, ite_true] using hh
-    simp only [signs, neg, decide_true]
+  | none => norm_num at h
+  | some p => exact p.prop.ne_zero (by simpa using h)
 
 private abbrev G :=
   Gal(Qbar/ℚ)
@@ -283,13 +57,14 @@ local instance rationalSignDiscreteTopology : TopologicalSpace P2 :=
 local instance rationalSignIsDiscrete : DiscreteTopology P2 :=
   ⟨rfl⟩
 
-private noncomputable def bit (g : G) (v : V) : P2 := by
+private noncomputable def bit (g : G) (v : Option Nat.Primes) : P2 := by
   classical exact if g (rt v) = rt v then 0 else 1
 
-private lemma alternatives (g : G) (v : V) : g (rt v) = rt v ∨ g (rt v) = -rt v := by
-  apply sq_eq_sq_iff_eq_or_eq_neg.mp; rw [← map_pow, sq, map_ratCast]
+private lemma alternatives (g : G) (v : Option Nat.Primes) :
+    g (rt v) = rt v ∨ g (rt v) = -rt v := by
+  apply sq_eq_sq_iff_eq_or_eq_neg.mp; rw [← map_pow, sq, AlgEquiv.commutes]
 
-private noncomputable def signMap : G →* Multiplicative (V → P2)
+private noncomputable def signMap : G →* Multiplicative (Option Nat.Primes → P2)
     where
   toFun g := Multiplicative.ofAdd (bit g)
   map_one' := by apply Multiplicative.toAdd.injective; funext v; simp [bit]
@@ -299,7 +74,7 @@ private noncomputable def signMap : G →* Multiplicative (V → P2)
     rcases alternatives g v with a | a <;> rcases alternatives h v with b | b <;>
       simp [bit, AlgEquiv.mul_apply, a, b, nz, show (1 : P2) + 1 = 0 by decide]
 
-private lemma bitContinuous (v : V) : Continuous (fun g : G => bit g v) := by
+private lemma bitContinuous (v : Option Nat.Primes) : Continuous (fun g : G => bit g v) := by
   classical
   have h := stabilizer_isOpen_of_isIntegral (K := ℚ) (rt v)
   have c := (⟨MulAction.stabilizer G (rt v), h⟩ : OpenSubgroup G).isClosed
@@ -313,18 +88,19 @@ private lemma bitContinuous (v : V) : Continuous (fun g : G => bit g v) := by
         simp)
       continuous_const
 
-private lemma realize (S : Finset V) (a : V → P2) : ∃ g : G, ∀ v ∈ S, bit g v = a v := by
+private lemma realize (S : Finset (Option Nat.Primes)) (a : Option Nat.Primes → P2) :
+    ∃ g : G, ∀ v ∈ S, bit g v = a v := by
   classical
-  let K := fieldAt S; let normalK := normalEach S
-  obtain ⟨h, hh, _⟩ := uniq S (fun v => decide (a v.val ≠ 0))
+  obtain ⟨gal, -, -, signs⟩ := rational_multiquadratic_support_pairing_of_sq rt sq S
+  let K := adjoin ℚ (rt '' (S : Set (Option Nat.Primes))); let normalK : Normal ℚ K := gal.to_normal
+  obtain ⟨h, ⟨hh, -⟩, -⟩ := signs (fun v => decide (a v.val ≠ 0))
   obtain ⟨g, hg⟩ := AlgEquiv.restrictNormalHom_surjective (F := ℚ) (K₁ := K) Qbar h
   refine ⟨g, ?_⟩; intro v hv; let j : S := ⟨v, hv⟩
-  have eq := AlgEquiv.restrictNormal_commutes g K (root S j)
-  change
-    (algebraMap K Qbar) ((AlgEquiv.restrictNormalHom K g) (root S j)) = g (rt v) at eq
+  have eq := AlgEquiv.restrictNormal_commutes g K ⟨rt j, subset_adjoin ℚ _ ⟨j, j.prop, rfl⟩⟩
+  change (algebraMap K Qbar) ((AlgEquiv.restrictNormalHom K g) ⟨rt j, _⟩) = g (rt v) at eq
   rw [hg, hh] at eq
   have binary : ∀ t : P2, t = 0 ∨ t = 1 := by decide
-  have vm : algebraMap K Qbar (root S j) = rt v := rfl
+  have vm : algebraMap K Qbar ⟨rt j, subset_adjoin ℚ _ ⟨j, j.prop, rfl⟩⟩ = rt v := rfl
   rcases binary (a v) with z | z
   · have hz : decide (a j.val ≠ 0) = false := by change decide (a v ≠ 0) = false; simp [z]
     rw [hz] at eq; simp only [Bool.false_eq_true, ite_false, vm] at eq
@@ -337,7 +113,7 @@ private lemma realize (S : Finset V) (a : V → P2) : ∃ g : G, ∀ v ∈ S, bi
 
 private lemma signOnto : Function.Surjective signMap := by
   intro b; let a := Multiplicative.toAdd b
-  let t (s : Finset V) : Set G := {g | ∀ v ∈ s, bit g v = a v}
+  let t (s : Finset (Option Nat.Primes)) : Set G := {g | ∀ v ∈ s, bit g v = a v}
   have cl (s) : IsClosed (t s) := by
     rw [show t s = ⋂ v ∈ s, {g : G | bit g v = a v} by
     ext g; simp [t]]
@@ -380,10 +156,10 @@ private lemma ulEq {b : ℕ → P2} {v : P2}
     (hv : ∀ᶠ n in (hyperfilter ℕ : Filter ℕ), b n = v) : ul b = v := by
   obtain ⟨n, h, k⟩ := ((limiting b).choose_spec.and hv).exists; exact h.symm.trans k
 
-private noncomputable def ix : ℕ × ℕ ≃ V :=
+private noncomputable def ix : ℕ × ℕ ≃ Option Nat.Primes :=
   Classical.choice nonempty_equiv_of_countable
 
-private noncomputable def along (a : ℕ → ℕ) : (V → P2) →+ P2
+private noncomputable def along (a : ℕ → ℕ) : (Option Nat.Primes → P2) →+ P2
     where
   toFun f := ul (fun n => f (ix (n, a n)))
   map_zero' := ulEq (Eventually.of_forall fun _ => rfl)
@@ -394,23 +170,23 @@ private noncomputable def along (a : ℕ → ℕ) : (V → P2) →+ P2
       (limiting (fun n => g (ix (n, a n)))).choose_spec] with n h k
     exact congrArg₂ (· + ·) h k
 
-private lemma along_const_on (w : V → P2) (a : ℕ → ℕ) {x : P2}
+private lemma along_const_on (w : Option Nat.Primes → P2) (a : ℕ → ℕ) {x : P2}
     (h : ∀ᶠ n in atTop, w (ix (n, a n)) = x) : along a w = x :=
   ulEq (h.filter_mono Nat.hyperfilter_le_atTop)
 
-private lemma signDense {W : Type*} [AddGroup W] (f : (V → P2) →+ W)
-    (van : ∀ b : V → P2, (Function.support b).Finite → f b = 0) :
+private lemma signDense {W : Type*} [AddGroup W] (f : (Option Nat.Primes → P2) →+ W)
+    (van : ∀ b : Option Nat.Primes → P2, (Function.support b).Finite → f b = 0) :
     Dense (((f.toMultiplicative.comp signMap).ker : Set G)) := by
   classical
   let h := f.toMultiplicative.comp signMap; let U := h.ker.topologicalClosure
   let J := U.map signMap
-  have cl : IsClosed (J : Set (Multiplicative (V → P2))) :=
+  have cl : IsClosed (J : Set (Multiplicative (Option Nat.Primes → P2))) :=
     signCont.isClosedMap _ h.ker.isClosed_topologicalClosure
-  have dense : Dense (J : Set (Multiplicative (V → P2))) := by
+  have dense : Dense (J : Set (Multiplicative (Option Nat.Primes → P2))) := by
     apply dense_iff_inter_open.mpr; rintro B op ⟨b, hb⟩
-    change IsOpen (X := V → P2) B at op
+    change IsOpen (X := Option Nat.Primes → P2) B at op
     obtain ⟨I, u, hi, hu⟩ := isOpen_pi_iff.mp op b hb
-    let w (i : V) : P2 := if i ∈ I then b.toAdd i else 0
+    let w (i : Option Nat.Primes) : P2 := if i ∈ I then b.toAdd i else 0
     have wh : (Function.support w).Finite :=
       I.finite_toSet.subset fun i si => by
         change i ∈ I; by_contra neg
@@ -434,18 +210,19 @@ private lemma signDense {W : Type*} [AddGroup W] (f : (V → P2) →+ W)
       Subgroup.comap_top]
   rw [dense_iff_closure_eq]; exact congrArg SetLike.coe all
 
-private lemma finiteVanish (w : V → P2) (h : (Function.support w).Finite) (a : ℕ → ℕ) :
+private lemma finiteVanish (w : Option Nat.Primes → P2) (h : (Function.support w).Finite)
+    (a : ℕ → ℕ) :
     along a w = 0 := by
   apply along_const_on; rw [← Nat.cofinite_eq_atTop]; apply Filter.eventually_cofinite.mpr
   have inj : Injective (fun n => ix (n, a n)) := fun i j e =>
     congrArg Prod.fst (ix.injective e)
   exact h.preimage inj.injOn
 
-private noncomputable def nMap (n : ℕ) : (V → P2) →+ (Fin n → P2) :=
+private noncomputable def nMap (n : ℕ) : (Option Nat.Primes → P2) →+ (Fin n → P2) :=
   AddMonoidHom.pi fun i => along (fun _ => i.val)
 
 private lemma nOnto (n : ℕ) : Surjective (nMap n) := by
-  intro y; let w (i : V) : P2 := if h : (ix.symm i).2 < n then y ⟨_, h⟩ else 0
+  intro y; let w (i : Option Nat.Primes) : P2 := if h : (ix.symm i).2 < n then y ⟨_, h⟩ else 0
   exact
     ⟨w,
       funext fun j =>
@@ -484,7 +261,7 @@ private lemma branchInj : Injective (fun b => (branchChar b).ker) := by
     filter_upwards [eventually_gt_atTop j] with n hn; intro h
     have he := Encodable.encode_injective h; have val := List.ofFn_injective he
     exact hj (congrFun val ⟨j, hn⟩)
-  let w (v : V) : P2 := if (ix.symm v).2 = path b (ix.symm v).1 then 1 else 0
+  let w (v : Option Nat.Primes) : P2 := if (ix.symm v).2 = path b (ix.symm v).1 then 1 else 0
   have a : along (path b) w = 1 :=
     along_const_on _ _ (Eventually.of_forall fun n => by simp [w])
   have z : along (path c) w = 0 :=

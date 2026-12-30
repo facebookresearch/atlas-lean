@@ -493,138 +493,7 @@ private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ �
     simp_rw [Finset.sum_mul]
   rw [hJeq, h0eq, h1eq, ← add_div]
   refine (div_le_div_iff_of_pos_right (Real.log_pos one_lt_two)).mpr ?_
-  -- Pointwise log identity, on the support of the joint law.
-  have hpoint : ∀ (a : α₀) (x₁ : α₁) (b : β₀) (y₁ : β₁),
-      joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-        (Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-            (((p.map Prod.fst) a).toReal *
-              (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) +
-          Real.log ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
-            (((p.map Prod.snd) x₁).toReal *
-              (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) -
-          Real.log (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
-            ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal)))
-      = joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-        Real.log ((((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal /
-          ((∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) *
-            (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) := by
-    intro a x₁ b y₁
-    by_cases hJ : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) = 0
-    · simp [hJ]
-    · have hJpos : 0 < joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) :=
-        lt_of_le_of_ne (joint2Atom_nonneg p W₀ W₁ _) (Ne.symm hJ)
-      have hJ' : 0 < (p (a, x₁)).toReal * ((W₀ a) b).toReal * ((W₁ x₁) y₁).toReal := hJpos
-      have hp : 0 < (p (a, x₁)).toReal := by
-        by_contra h
-        have hz : (p (a, x₁)).toReal = 0 :=
-          le_antisymm (le_of_not_gt h) ENNReal.toReal_nonneg
-        rw [hz, zero_mul, zero_mul] at hJ'
-        exact lt_irrefl _ hJ'
-      have hw0 : 0 < ((W₀ a) b).toReal := by
-        by_contra h
-        have hz : ((W₀ a) b).toReal = 0 :=
-          le_antisymm (le_of_not_gt h) ENNReal.toReal_nonneg
-        rw [hz, mul_zero, zero_mul] at hJ'
-        exact lt_irrefl _ hJ'
-      have hw1 : 0 < ((W₁ x₁) y₁).toReal := by
-        by_contra h
-        have hz : ((W₁ x₁) y₁).toReal = 0 :=
-          le_antisymm (le_of_not_gt h) ENNReal.toReal_nonneg
-        rw [hz, mul_zero] at hJ'
-        exact lt_irrefl _ hJ'
-      have hJ0atom : 0 < ((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal := by
-        have hfib := fiber0_toReal p W₀ W₁ a b
-        have hle : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) ≤
-            ∑ x₁', ∑ y₁', joint2Atom p W₀ W₁ ((a, x₁'), (b, y₁')) :=
-          le_trans
-            (Finset.single_le_sum (fun y₁' _ =>
-              joint2Atom_nonneg p W₀ W₁ ((a, x₁), (b, y₁'))) (Finset.mem_univ y₁))
-            (Finset.single_le_sum (fun x₁' _ => Finset.sum_nonneg fun y₁' _ =>
-              joint2Atom_nonneg p W₀ W₁ ((a, x₁'), (b, y₁'))) (Finset.mem_univ x₁))
-        rw [hfib] at hle
-        exact hJpos.trans_le hle
-      have hJ1atom : 0 < ((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal := by
-        have hfib := fiber1_toReal p W₀ W₁ x₁ y₁
-        have hle : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) ≤
-            ∑ x₀, ∑ y₀, joint2Atom p W₀ W₁ ((x₀, x₁), (y₀, y₁)) :=
-          le_trans
-            (Finset.single_le_sum (fun y₀ _ =>
-              joint2Atom_nonneg p W₀ W₁ ((a, x₁), (y₀, y₁))) (Finset.mem_univ b))
-            (Finset.single_le_sum (fun x₀ _ => Finset.sum_nonneg fun y₀ _ =>
-              joint2Atom_nonneg p W₀ W₁ ((x₀, x₁), (y₀, y₁))) (Finset.mem_univ a))
-        rw [hfib] at hle
-        exact hJpos.trans_le hle
-      have hJ0fst : 0 < ((p.map Prod.fst) a).toReal := by
-        rw [PMF.toReal_map_fst_apply]
-        refine lt_of_lt_of_le hp ?_
-        exact Finset.single_le_sum (f := fun b => (p (a, b)).toReal)
-          (fun _ _ => ENNReal.toReal_nonneg) (Finset.mem_univ x₁)
-      have hJ1fst : 0 < ((p.map Prod.snd) x₁).toReal := by
-        rw [PMF.toReal_map_snd_apply]
-        refine lt_of_lt_of_le hp ?_
-        exact Finset.single_le_sum (f := fun a' => (p (a', x₁)).toReal)
-          (fun _ _ => ENNReal.toReal_nonneg) (Finset.mem_univ a)
-      have hJ0snd : 0 < ∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal :=
-        lt_of_lt_of_le hJ0atom
-          (Finset.single_le_sum
-            (f := fun a' => ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal)
-            (fun _ _ => mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
-            (Finset.mem_univ a))
-      have hJ1snd : 0 < ∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal :=
-        lt_of_lt_of_le hJ1atom
-          (Finset.single_le_sum
-            (f := fun a' => ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal)
-            (fun _ _ => mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
-            (Finset.mem_univ x₁))
-      have hYsnd : 0 < (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal := by
-        rw [joint2_snd_toReal]
-        refine lt_of_lt_of_le hJpos ?_
-        exact Finset.single_le_sum (fun x _ => joint2Atom_nonneg p W₀ W₁ (x, (b, y₁)))
-          (Finset.mem_univ (a, x₁))
-      have hAne : ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-          (((p.map Prod.fst) a).toReal *
-            (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) ≠ 0 :=
-        div_ne_zero hJ0atom.ne' (mul_ne_zero hJ0fst.ne' hJ0snd.ne')
-      have hBne : ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
-          (((p.map Prod.snd) x₁).toReal *
-            (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) ≠ 0 :=
-        div_ne_zero hJ1atom.ne' (mul_ne_zero hJ1fst.ne' hJ1snd.ne')
-      have hCne : (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
-          ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal)) ≠ 0 :=
-        div_ne_zero hJpos.ne' (mul_ne_zero hp.ne' hYsnd.ne')
-      have harg : ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-            (((p.map Prod.fst) a).toReal *
-              (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) *
-          ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
-            (((p.map Prod.snd) x₁).toReal *
-              (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) /
-          (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
-            ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal))
-        = (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal /
-          ((∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) *
-            (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal)) := by
-        have hfacJ : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) =
-            (p (a, x₁)).toReal * ((W₀ a) b).toReal * ((W₁ x₁) y₁).toReal := rfl
-        rw [hfacJ]
-        field_simp
-      calc joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-            (Real.log _ + Real.log _ - Real.log _)
-          = joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-              Real.log (((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-                (((p.map Prod.fst) a).toReal *
-                  (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) *
-                ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
-                (((p.map Prod.snd) x₁).toReal *
-                  (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) /
-              (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
-                ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal))) := by
-            rw [← Real.log_mul hAne hBne, ← Real.log_div (mul_ne_zero hAne hBne) hCne]
-        _ = joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-              Real.log ((((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal /
-                ((∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) *
-                  (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) := by
-            rw [harg]
-  -- The difference of the two sides is a KL-type sum, hence nonnegative.
+  -- Each output marginal dominates the joint output mass.
   have hle0 : ∀ (b : β₀) (y₁ : β₁),
       (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal ≤
         ∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal := by
@@ -651,6 +520,63 @@ private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ �
     refine Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun x₁ _ => ?_
     exact Finset.single_le_sum (fun y₀ _ =>
       joint2Atom_nonneg p W₀ W₁ ((a, x₁), (y₀, y₁))) (Finset.mem_univ b)
+  -- Pointwise log identity, on the support of the joint law.
+  have hpoint : ∀ (a : α₀) (x₁ : α₁) (b : β₀) (y₁ : β₁),
+      joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
+        (Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
+            (((p.map Prod.fst) a).toReal *
+              (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) +
+          Real.log ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
+            (((p.map Prod.snd) x₁).toReal *
+              (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) -
+          Real.log (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
+            ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal)))
+      = joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
+        Real.log ((((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal /
+          ((∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) *
+            (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) := by
+    intro a x₁ b y₁
+    by_cases hJ : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) = 0
+    · simp [hJ]
+    · have hJpos : 0 < joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) :=
+        lt_of_le_of_ne (joint2Atom_nonneg p W₀ W₁ _) (Ne.symm hJ)
+      have hJ' : 0 < (p (a, x₁)).toReal * ((W₀ a) b).toReal * ((W₁ x₁) y₁).toReal := hJpos
+      have hpw0 := pos_of_mul_pos_left hJ' ENNReal.toReal_nonneg
+      have hp := pos_of_mul_pos_left hpw0 ENNReal.toReal_nonneg
+      have hw0 := pos_of_mul_pos_right hpw0 ENNReal.toReal_nonneg
+      have hw1 := pos_of_mul_pos_right hJ' hpw0.le
+      have hJ0fst : 0 < ((p.map Prod.fst) a).toReal :=
+        hp.trans_le (toReal_le_map_apply p Prod.fst (a, x₁))
+      have hJ1fst : 0 < ((p.map Prod.snd) x₁).toReal :=
+        hp.trans_le (toReal_le_map_apply p Prod.snd (a, x₁))
+      have hJ0atom := mul_pos hJ0fst hw0
+      have hJ1atom := mul_pos hJ1fst hw1
+      have hYsnd : 0 < (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal := by
+        have hle := toReal_le_map_apply (joint2PMF p W₀ W₁) Prod.snd ((a, x₁), (b, y₁))
+        rw [joint2PMF_apply_toReal] at hle
+        exact hJpos.trans_le hle
+      have hJ0snd := hYsnd.trans_le (hle0 b y₁)
+      have hJ1snd := hYsnd.trans_le (hle1 b y₁)
+      have hAne := div_ne_zero hJ0atom.ne' (mul_ne_zero hJ0fst.ne' hJ0snd.ne')
+      have hBne := div_ne_zero hJ1atom.ne' (mul_ne_zero hJ1fst.ne' hJ1snd.ne')
+      have hCne := div_ne_zero hJpos.ne' (mul_ne_zero hp.ne' hYsnd.ne')
+      have harg : ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
+            (((p.map Prod.fst) a).toReal *
+              (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) *
+          ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
+            (((p.map Prod.snd) x₁).toReal *
+              (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) /
+          (joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) /
+            ((p (a, x₁)).toReal * (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal))
+        = (((joint2PMF p W₀ W₁).map Prod.snd) (b, y₁)).toReal /
+          ((∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) *
+            (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal)) := by
+        have hfacJ : joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) =
+            (p (a, x₁)).toReal * ((W₀ a) b).toReal * ((W₁ x₁) y₁).toReal := rfl
+        rw [hfacJ]
+        field_simp
+      rw [← Real.log_mul hAne hBne, ← Real.log_div (mul_ne_zero hAne hBne) hCne, harg]
+  -- The difference of the two sides is a KL-type sum, hence nonnegative.
   have hRzero : ∀ y : β₀ × β₁,
       (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') y.1).toReal) *
         (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y.2).toReal) = 0 →

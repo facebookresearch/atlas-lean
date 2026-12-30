@@ -153,22 +153,21 @@ Then:
    is finite for every $t$ and $\lambda_t \to \infty$ as $t \to \infty$, then
    $\lim_{t \to \infty} F_t(\lambda_t^{1/\theta} q) = e^{-q^{-\theta}}$ for every $q > 0$.
 
-The tail condition on $G_t$, and that $F_t$ and $G_t$ put no mass on $(-\infty, 0]$ and that $G_t$
-has total mass $1$, are the source's hypotheses, which the conclusions do not need: the first claim
-is an identity between the integrands on $(0, \infty)$, and the second follows from the first by
-integration in $t$.
+Buera and Oberfield assume the tail condition on $G_t$, that $F_t$ and $G_t$ put no mass on
+$(-\infty, 0]$, and that $G_t$ is a probability measure; the general statement without those
+assumptions (for probability measures $F_t$ and arbitrary measures $G_t$ with finite $\beta\theta$
+moment on $(0, \infty)$) is proved here.
 
 Source: F. J. Buera and E. Oberfield, "The global diffusion of ideas", Econometrica 88 (2020),
 83–114 (read in the published article as posted by E. Oberfield), Section 2, the evolution equation
 (2), Assumption 1 and Proposition 1 with equation (3), and its proof (pp. 89–90). -/
 theorem hasDerivAt_log_frontier_and_tendsto {θ β : ℝ} (hθ : 0 < θ) {F G : ℝ → Measure ℝ}
-    {α : ℝ → ℝ} (hF : ∀ t, IsProbabilityMeasure (F t)) (_hF0 : ∀ t, F t (Iic 0) = 0)
+    {α : ℝ → ℝ} (hF : ∀ t, IsProbabilityMeasure (F t))
     (hpos : ∀ t q, 0 < q → 0 < (F t (Iic q)).toReal)
-    (_hG : ∀ t, IsProbabilityMeasure (G t) ∧ G t (Iic 0) = 0) (hα : ∀ t, 0 < α t)
+    (hα : ∀ t, 0 < α t)
     (_hmoment : ∀ t, IntegrableOn (fun x : ℝ => x ^ (β * θ)) (Ioi 0) (G t))
     (hevol : ∀ t q, 0 < q → HasDerivAt (fun s => Real.log (F s (Iic q)).toReal)
-      (-∫ q' in Ioi 0, α t * (q / q' ^ β) ^ (-θ) ∂(G t)) t)
-    (_htail : ∀ t, Tendsto (fun q => q ^ (β * θ) * (1 - (G t (Iic q)).toReal)) atTop (𝓝 0)) :
+      (-∫ q' in Ioi 0, α t * (q / q' ^ β) ^ (-θ) ∂(G t)) t) :
     (∀ t q, 0 < q → HasDerivAt (fun s => Real.log (F s (Iic q)).toReal)
       (-(α t * q ^ (-θ) * ∫ x in Ioi 0, x ^ (β * θ) ∂(G t))) t) ∧
     ((∀ t, knowledgeStock α G β θ t ≠ ∞) →

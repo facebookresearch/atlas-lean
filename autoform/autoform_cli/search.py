@@ -330,7 +330,7 @@ def rank_key(
     typed: frozenset[str],
     names: Sequence[str],
 ) -> tuple[int, bool, int, bool]:
-    """Return the keys a hit sorts by first, the same for articles and library declarations.
+    """Return the keys a hit sorts by first.
 
     The best field a term matched, then whether every word occurs as typed,
     then the worst field a term needed, then whether a query word names one

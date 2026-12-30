@@ -2,7 +2,9 @@
 
 Undecidable questions about the timed languages that timed automata accept: universality, determinizability, complementability, clock minimization, deterministic membership, opacity, monitorability and timed regularity.
 
-- [Clock minimization of timed automata is undecidable](clock-minimization-of-timed-automata-is-undecida.md)
+- [Clock minimization of timed automata is undecidable](clock-minimization-is-undecidable.md)
+- [Timed words with n pairs of letters one time unit apart need n clocks](timed-words-with-n-unit-gaps-need-n-clocks.md)
+- [A timed language that needs n clocks exactly when a given automaton is not universal](universality-to-clock-minimization.md)
 - [Deterministic membership of one-clock timed automata is undecidable](deterministic-membership-for-one-clock-timed.md)
 - [Determinizability and complementability of timed automata are undecidable](determinizability-and-complementability-of-timed.md)
 - [For timed Büchi automata, determinizability and complementability are Π¹₁-hard](for-timed-buchi-automata-determinizability-and-c.md)

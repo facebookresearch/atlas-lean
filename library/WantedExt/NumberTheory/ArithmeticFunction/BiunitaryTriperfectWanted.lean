@@ -54,15 +54,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **The only biunitary triperfect number divisible by $27$ is $2160$.** For every positive
-integer $N$ divisible by $27$, $\sigma^{**}(N) = 3N$ if and only if $N = 2160$, where
-$\sigma^{**}$ is the biunitary divisor sum.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Theorem 1 (`jis-2025-25.4.5-thm-1`). -/
-public theorem_wanted sigmaBiunitary_eq_three_mul_iff_of_twentySeven_dvd (N : ℕ) (hN : 0 < N)
-    (h27 : 27 ∣ N) : sigmaBiunitary N = 3 * N ↔ N = 2160
-
 /-- **Prime factors of the biunitary divisor sum of a power of $2$.** Let $e$, $s$ and $\delta$
 be natural numbers with $\delta \in \{0, 1\}$ and $e = 2s - 1 - \delta$, suppose $e \ge 6$ and
 $e \notin \{8, 12\}$, and write $\sigma^{**}$ for the biunitary divisor sum. Then at least one of

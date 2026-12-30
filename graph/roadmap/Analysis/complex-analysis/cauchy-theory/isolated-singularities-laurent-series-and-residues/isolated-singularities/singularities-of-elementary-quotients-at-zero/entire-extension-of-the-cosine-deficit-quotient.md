@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Double pole of cosine divided by the square](double-pole-of-cosine-divided-by-the-square.md): subtract the displayed series for the cosine quotient from the reciprocal square; their negative-power terms cancel.
+- [Laurent expansion of cosine divided by the square](laurent-expansion-of-cosine-divided-by-the-square.md)
 - [A dominated series of holomorphic functions is holomorphic](../../../holomorphic-sum-of-dominated-series.md): the remaining power series converges normally on each bounded disc by its factorial denominators, hence defines a holomorphic sum.
 
 ## Sources

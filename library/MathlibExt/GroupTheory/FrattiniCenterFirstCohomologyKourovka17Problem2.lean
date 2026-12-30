@@ -891,28 +891,6 @@ private theorem sq_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g : G5) :
   have hker : g ^ 2 ∈ (QuotientGroup.mk' M).ker := MonoidHom.mem_ker.mpr hmem
   rwa [QuotientGroup.ker_mk'] at hker
 
-private theorem comm_mem_of_coatom {M : Subgroup G5} (hM : IsCoatom M) (g h : G5) :
-    g * h * g⁻¹ * h⁻¹ ∈ M := by
-  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  haveI : Group.IsNilpotent G5 := isPGroup.isNilpotent
-  have hidx : M.index = 2 := (IsPGroup.isCoatom_iff_index_eq_prime isPGroup).mp hM
-  have hnorm : M.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hcard : Nat.card (G5 ⧸ M) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have hsq : ∀ a : G5 ⧸ M, a ^ 2 = 1 := fun a => by
-    have h := (pow_card_eq_one' : a ^ Nat.card (G5 ⧸ M) = 1)
-    rwa [hcard] at h
-  have hinv : ∀ a : G5 ⧸ M, a⁻¹ = a := fun a => by
-    have h2 : a * a = 1 := by rw [← pow_two]; exact hsq a
-    exact (eq_inv_of_mul_eq_one_left h2).symm
-  have hmem : QuotientGroup.mk' M (g * h * g⁻¹ * h⁻¹) = 1 := by
-    simp only [map_mul, map_inv]
-    rw [hinv, hinv, mul_assoc, ← pow_two]
-    exact hsq _
-  have hker : g * h * g⁻¹ * h⁻¹ ∈ (QuotientGroup.mk' M).ker := MonoidHom.mem_ker.mpr hmem
-  rwa [QuotientGroup.ker_mk'] at hker
-
 private theorem sq_mem_phiSub (g : G5) : g ^ 2 ∈ phiSub := by
   rw [mem_phiSub, pow_two]
   refine ⟨?_, ?_⟩

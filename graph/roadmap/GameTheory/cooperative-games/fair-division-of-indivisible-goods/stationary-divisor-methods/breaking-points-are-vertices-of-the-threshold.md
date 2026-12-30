@@ -1,6 +1,6 @@
 # Breaking points are vertices of the threshold
 
-Let $(p, H)$ be an apportionment instance and let $\tau$ be a breaking point of $(p, H)$ with $0 < \tau < 1$. Then $\tau$ is a vertex of the threshold $\lambda_H$, and $f(p, H; \tau)$ has at least two elements. Conversely, if the populations $p_1, \dots, p_n$ are pairwise distinct, every $\delta \in (0, 1)$ for which $f(p, H; \delta)$ has at least two elements is a breaking point of $(p, H)$.
+Let $(p, H)$ be an apportionment instance with $n \ge 1$ states and let $\tau$ be a breaking point of $(p, H)$ with $0 < \tau < 1$. Then $\tau$ is a vertex of the threshold $\lambda_H$, and $f(p, H; \tau)$ has at least two elements. Conversely, if the populations $p_1, \dots, p_n$ are pairwise distinct, every $\delta \in (0, 1)$ for which $f(p, H; \delta)$ has at least two elements is a breaking point of $(p, H)$.
 
 ## Remarks
 
@@ -14,6 +14,9 @@ Near an interior breaking point $\tau$ the output is constant on one side of $\t
 
 ## Depends on
 
+- [Apportionment instance](apportionment-instance.md)
+- [δ-divisor method](delta-divisor-method.md)
+- [Breaking points](breaking-points.md)
 - [Seat lines and the threshold of an apportionment instance](seat-lines-and-the-threshold-of-an-apportionment-instance.md)
 
 ## Proof depends on

@@ -74,8 +74,10 @@ private lemma component_at_endpoint {V : Type*} {H : SimpleGraph V} {e : Sym2 V}
       rwa [← mem_edgeSet, ← (Sym2.mem_and_mem_iff h).mp ⟨hx, e.out_fst_mem⟩]
     exact ConnectedComponent.connectedComponentMk_eq_of_adj hadj
 
-/-- A matching in a vertex set uses two distinct vertices for each edge. -/
-private lemma twice_card_matching_le {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+/-- Let $G$ be a simple graph on a vertex set $V$ with decidable equality, and let $S \subseteq V$
+be finite. If $B$ is a finite set of pairwise vertex-disjoint edges of $G$ with both endpoints
+of each edge in $S$, then $2|B| \le |S|$. -/
+lemma twice_card_matching_le {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (B : Finset (Sym2 V)) (S : Finset V) (hG : ∀ e ∈ B, e ∈ G.edgeSet)
     (hB : ∀ e₁ ∈ B, ∀ e₂ ∈ B, e₁ ≠ e₂ → ∀ v : V, v ∈ e₁ → v ∉ e₂)
     (hS : ∀ e ∈ B, e.toFinset ⊆ S) : 2 * B.card ≤ S.card := by

@@ -65,46 +65,53 @@ private theorem scaled_convolution_apply (K : ℝ → ℝ) (f : ℝ → ℂ) {ε
   rw [integral_smul, Measure.integral_comp_mul_right, inv_inv, abs_of_pos hε,
     smul_smul, inv_mul_cancel₀ hε.ne', one_smul]
 
-private theorem scaled_convolution_integrand (K : ℝ → ℝ) (f : ℝ → ℂ)
-    (hKm : Measurable K) (hfm : Measurable f) (hK : Integrable K) (hf : Integrable f)
-    (ε : ℝ) :
-    ∀ᵐ x ∂(volume : Measure ℝ), Integrable (fun y => K y • f (x - ε * y)) := by
-  let g : ℝ × ℝ → ℂ := fun z => K z.1 • f (z.2 - ε * z.1)
-  have hg : Measurable g := by fun_prop
-  have hgi : Integrable g ((volume : Measure ℝ).prod volume) := by
-    refine (integrable_prod_iff hg.aestronglyMeasurable).2 ⟨?_, ?_⟩
-    · apply Eventually.of_forall
-      intro y
-      simpa only [g, sub_eq_add_neg] using (hf.comp_add_right (-(ε * y))).fun_smul (K y)
-    · have h (y : ℝ) : (∫ x, ‖g (y, x)‖) = ‖K y‖ * ∫ x, ‖f x‖ := by
-        simp only [g, norm_smul, integral_const_mul, sub_eq_add_neg]
-        rw [integral_add_right_eq_self (f := fun x => ‖f x‖)]
-      simp_rw [h]
-      exact hK.norm.mul_const _
-  exact hgi.prod_left_ae
-
 private theorem scaledConvolution_bound {K : ℝ → ℝ} {f : ℝ → ℂ}
-    (hKm : Measurable K) (hfm : Measurable f) (hK : Integrable K) (hf : Integrable f)
+    (hKm : Measurable K) (hfm : Measurable f)
     (hK_int : ∫ y, K y = 1) {ε : ℝ} (hε : 0 < ε) :
     eLpNorm
         (fun x => ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x)
         1 volume ≤ ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume := by
+  have hK : Integrable K := Integrable.of_integral_ne_zero (by rw [hK_int]; exact one_ne_zero)
   let c : ℝ → ℂ := (fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f
   let g : ℝ → ℝ → ℂ := fun x y => K y • (f (x - ε * y) - f x)
-  have hc : AEStronglyMeasurable c volume :=
-    (show Measurable (fun y : ℝ => ε⁻¹ * K (y / ε)) by fun_prop).aestronglyMeasurable.convolution
-      _ hf.aestronglyMeasurable
-  have heq : ∀ᵐ x ∂(volume : Measure ℝ), c x - f x = ∫ y, g x y := by
-    filter_upwards [scaled_convolution_integrand K f hKm hfm hK hf ε] with x hx
-    change ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x = _
-    rw [scaled_convolution_apply K f hε x]
-    simp only [g, smul_sub, integral_sub hx (hK.smul_const (f x)), integral_smul_const, hK_int,
-      one_smul]
   have hgm : Measurable (Function.uncurry fun x y => ‖g x y‖ₑ) := by
     change Measurable (fun z : ℝ × ℝ => ‖K z.2 • (f (z.1 - ε * z.2) - f z.1)‖ₑ)
     fun_prop
+  have hR : (∫⁻ x, ∫⁻ y, ‖g x y‖ₑ) =
+      ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume := by
+    rw [lintegral_lintegral_swap hgm.aemeasurable]
+    apply lintegral_congr
+    intro y
+    have hm : Measurable (fun x : ℝ => f (x - ε * y) - f x) := by fun_prop
+    simp only [g, eNorm_smul, eLpNorm_one_eq_lintegral_eNorm hm.aestronglyMeasurable]
+    exact lintegral_const_mul _ hm.eNorm
+  -- An infinite right side is trivial; otherwise Tonelli makes the integrand integrable.
+  by_cases hfin : (∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume) = ∞
+  · rw [hfin]; exact le_top
+  have hgu : Measurable (Function.uncurry g) := by
+    change Measurable (fun z : ℝ × ℝ => K z.2 • (f (z.1 - ε * z.2) - f z.1))
+    fun_prop
+  have hgi : Integrable (Function.uncurry g) ((volume : Measure ℝ).prod volume) := by
+    refine ⟨hgu.aestronglyMeasurable, ?_⟩
+    change (∫⁻ z, ‖Function.uncurry g z‖ₑ ∂((volume : Measure ℝ).prod volume)) < ∞
+    rw [lintegral_prod _ hgu.eNorm.aemeasurable]
+    change (∫⁻ x, ∫⁻ y, ‖g x y‖ₑ) < ∞
+    rw [hR]
+    exact lt_top_iff_ne_top.2 hfin
+  have hc : AEStronglyMeasurable c volume :=
+    (show Measurable (fun y : ℝ => ε⁻¹ * K (y / ε)) by fun_prop).aestronglyMeasurable.convolution
+      _ hfm.aestronglyMeasurable
+  have heq : ∀ᵐ x ∂(volume : Measure ℝ), c x - f x = ∫ y, g x y := by
+    filter_upwards [hgi.prod_right_ae] with x hx
+    have hx' : Integrable (fun y => K y • f (x - ε * y)) := by
+      refine (hx.add (hK.smul_const (f x))).congr (Eventually.of_forall fun y => ?_)
+      simp [g, smul_sub]
+    change ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x = _
+    rw [scaled_convolution_apply K f hε x]
+    simp only [g, smul_sub, integral_sub hx' (hK.smul_const (f x)), integral_smul_const, hK_int,
+      one_smul]
   change eLpNorm (c - f) 1 volume ≤ _
-  rw [eLpNorm_one_eq_lintegral_eNorm (hc.sub hf.aestronglyMeasurable)]
+  rw [eLpNorm_one_eq_lintegral_eNorm (hc.sub hfm.aestronglyMeasurable)]
   calc
     (∫⁻ x, ‖(c - f) x‖ₑ) ≤ ∫⁻ x, ∫⁻ y, ‖g x y‖ₑ := by
       apply lintegral_mono_ae
@@ -112,20 +119,39 @@ private theorem scaledConvolution_bound {K : ℝ → ℝ} {f : ℝ → ℂ}
       change ‖c x - f x‖ₑ ≤ _
       rw [hx]
       exact eNorm_integral_le_lintegral_eNorm _
-    _ = ∫⁻ y, ∫⁻ x, ‖g x y‖ₑ := lintegral_lintegral_swap hgm.aemeasurable
-    _ = ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume := by
-      apply lintegral_congr
-      intro y
-      have hm : Measurable (fun x : ℝ => f (x - ε * y) - f x) := by fun_prop
-      simp only [g, eNorm_smul, eLpNorm_one_eq_lintegral_eNorm hm.aestronglyMeasurable]
-      exact lintegral_const_mul _ hm.eNorm
+    _ = _ := hR
 
 private theorem scaledConvolution_bound_tendsto {K : ℝ → ℝ} {f : ℝ → ℂ}
-    (hKm : Measurable K) (hfm : Measurable f) (hK : Integrable K) (hf : Integrable f)
-    (htr : Tendsto (fun t : ℝ => eLpNorm (fun x => f (x - t) - f x) 1 volume)
-      (𝓝 0) (𝓝 0)) :
+    (hK : Integrable K) (hf : Integrable f) :
     Tendsto (fun ε : ℝ => ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume)
       (𝓝[>] 0) (𝓝 0) := by
+  -- Pass to measurable representatives; the integrand changes only on a null set.
+  let K' := hK.aestronglyMeasurable.mk K
+  let f' := hf.aestronglyMeasurable.mk f
+  have hKa : K =ᵐ[volume] K' := hK.aestronglyMeasurable.ae_eq_mk
+  have hfa : f =ᵐ[volume] f' := hf.aestronglyMeasurable.ae_eq_mk
+  have hφ (t : ℝ) : eLpNorm (fun x => f (x - t) - f x) 1 volume =
+      eLpNorm (fun x => f' (x - t) - f' x) 1 volume := by
+    apply eLpNorm_congr_ae
+    have h1 : (fun x => f (x - t)) =ᵐ[volume] (fun x => f' (x - t)) :=
+      (measurePreserving_sub_right volume t).quasiMeasurePreserving.ae_eq_comp hfa
+    filter_upwards [h1, hfa] with x h1 h2
+    change f (x - t) = f' (x - t) at h1
+    rw [h1, h2]
+  have hcongr : (fun ε : ℝ => ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume) =
+      (fun ε : ℝ => ∫⁻ y, ‖K' y‖ₑ * eLpNorm (fun x => f' (x - ε * y) - f' x) 1 volume) := by
+    funext ε
+    apply lintegral_congr_ae
+    filter_upwards [hKa] with y hy
+    rw [hy, hφ]
+  rw [hcongr]
+  suffices H : ∀ (K : ℝ → ℝ) (f : ℝ → ℂ), Measurable K → Measurable f → Integrable K →
+      Integrable f →
+      Tendsto (fun ε : ℝ => ∫⁻ y, ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume)
+        (𝓝[>] 0) (𝓝 0) from
+    H K' f' hK.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+      hf.aestronglyMeasurable.stronglyMeasurable_mk.measurable (hK.congr hKa) (hf.congr hfa)
+  intro K f hKm hfm hK hf
   let bound : ℝ → ℝ≥0∞ := fun y => ‖K y‖ₑ * (eLpNorm f 1 volume + eLpNorm f 1 volume)
   have hbound (t : ℝ) :
       eLpNorm (fun x => f (x - t) - f x) 1 volume ≤ eLpNorm f 1 volume + eLpNorm f 1 volume := by
@@ -145,7 +171,8 @@ private theorem scaledConvolution_bound_tendsto {K : ℝ → ℝ} {f : ℝ → �
       have hc : Continuous (fun ε : ℝ => ε * y) := continuous_id.mul continuous_const
       simpa only [zero_mul] using (hc.continuousAt (x := (0 : ℝ))).mono_left nhdsWithin_le_nhds
     simpa only [mul_zero, Function.comp_apply] using
-      ENNReal.Tendsto.const_mul (htr.comp h0) (Or.inr (by finiteness))
+      ENNReal.Tendsto.const_mul ((tendsto_eLpNorm_translate_sub hf).comp h0)
+        (Or.inr (by finiteness))
   have hmeas (ε : ℝ) :
       Measurable (fun y : ℝ => ‖K y‖ₑ * eLpNorm (fun x => f (x - ε * y) - f x) 1 volume) := by
     have h₁ : Measurable (fun z : ℝ × ℝ => f (z.2 - ε * z.1) - f z.2) := by fun_prop
@@ -177,7 +204,7 @@ private theorem dilate_quasiMeasurePreserving {ε : ℝ} (hε : ε ≠ 0) :
   exact Measure.smul_absolutelyContinuous
 
 private theorem scaledConvolution_norm_congr_ae {K K' : ℝ → ℝ} {f f' : ℝ → ℂ}
-    (hK : K =ᵐ[volume] K') (hf : f =ᵐ[volume] f') {ε : ℝ} (hε : ε ≠ 0) :
+    (hK : K =ᵐ[volume] K') (hf : f =ᵐ[volume] f') {ε : ℝ} :
     eLpNorm
         (fun x => ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x)
         1 volume =
@@ -185,6 +212,13 @@ private theorem scaledConvolution_norm_congr_ae {K K' : ℝ → ℝ} {f f' : ℝ
         (fun x =>
           ((fun y => ε⁻¹ * K' (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f') x - f' x)
         1 volume := by
+  rcases eq_or_ne ε 0 with rfl | hε
+  · have h0 (k : ℝ → ℝ) : (fun y : ℝ => (0 : ℝ)⁻¹ * k (y / 0)) = 0 := by
+      funext y; simp
+    simp only [h0, zero_convolution, Pi.zero_apply, zero_sub]
+    apply eLpNorm_congr_ae
+    filter_upwards [hf] with x hx
+    rw [hx]
   have hscaled : (fun y => ε⁻¹ * K (y / ε)) =ᵐ[volume] (fun y => ε⁻¹ * K' (y / ε)) := by
     filter_upwards [hK.comp_tendsto (dilate_quasiMeasurePreserving hε).tendsto_ae] with x hx
     change K (x / ε) = K' (x / ε) at hx
@@ -196,12 +230,11 @@ private theorem scaledConvolution_norm_congr_ae {K K' : ℝ → ℝ} {f f' : ℝ
   rw [hx]
 
 private theorem scaledConvolution_limit_of_translate
-    (htranslate : ∀ {f : ℝ → ℂ}, Integrable f →
-      Tendsto (fun t : ℝ => eLpNorm (fun x => f (x - t) - f x) 1 volume) (𝓝 0) (𝓝 0))
-    {K : ℝ → ℝ} (hK : Integrable K) (hK_int : ∫ x, K x = 1) {f : ℝ → ℂ} (hf : Integrable f) :
+    {K : ℝ → ℝ} (hK_int : ∫ x, K x = 1) {f : ℝ → ℂ} (hf : Integrable f) :
     Tendsto (fun ε : ℝ => eLpNorm
         (fun x => ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x)
         1 volume) (𝓝[>] 0) (𝓝 0) := by
+  have hK : Integrable K := Integrable.of_integral_ne_zero (by rw [hK_int]; exact one_ne_zero)
   let K' := hK.aestronglyMeasurable.mk K
   let f' := hf.aestronglyMeasurable.mk f
   have hKa : K =ᵐ[volume] K' := hK.aestronglyMeasurable.ae_eq_mk
@@ -213,20 +246,21 @@ private theorem scaledConvolution_limit_of_translate
   have hmass : ∫ y, K' y = 1 := (integral_congr_ae hKa).symm.trans hK_int
   have he : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε := self_mem_nhdsWithin
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (scaledConvolution_bound_tendsto hKm hfm hKi hfi (htranslate hfi))
+    (scaledConvolution_bound_tendsto hKi hfi)
     (Eventually.of_forall fun _ => zero_le) ?_
   filter_upwards [he] with ε hε
-  rw [scaledConvolution_norm_congr_ae hKa hfa hε.ne']
-  exact scaledConvolution_bound hKm hfm hKi hfi hmass hε
+  rw [scaledConvolution_norm_congr_ae hKa hfa]
+  exact scaledConvolution_bound hKm hfm hmass hε
 
 /-- **Approximate identity in `L¹(ℝ)`** (FourierAnalysis notes, Section 1, Theorem 4). If the
-real-valued `K ∈ L¹(ℝ)` has `∫ K = 1` and `K_ε(x) = ε⁻¹ K(x / ε)`, then `‖K_ε * f - f‖₁ → 0` as
-`ε → 0⁺` for every complex-valued `f ∈ L¹(ℝ)`. -/
-public theorem tendsto_eLpNorm_convolution_rescale_sub {K : ℝ → ℝ} (hK : Integrable K)
+real-valued `K` has `∫ K = 1` and `K_ε(x) = ε⁻¹ K(x / ε)`, then `‖K_ε * f - f‖₁ → 0` as
+`ε → 0⁺` for every complex-valued `f ∈ L¹(ℝ)`. The integral of a non-integrable function is
+taken to be `0`, so `∫ K = 1` already forces `K ∈ L¹(ℝ)`, the setting of the cited theorem. -/
+public theorem tendsto_eLpNorm_convolution_rescale_sub {K : ℝ → ℝ}
     (hK_int : ∫ x, K x = 1) {f : ℝ → ℂ} (hf : Integrable f) :
     Tendsto (fun ε : ℝ => eLpNorm
         (fun x => ((fun y => ε⁻¹ * K (y / ε)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] f) x - f x)
         1 volume) (𝓝[>] 0) (𝓝 0) := by
-  exact scaledConvolution_limit_of_translate tendsto_eLpNorm_translate_sub hK hK_int hf
+  exact scaledConvolution_limit_of_translate hK_int hf
 
 end MathlibExt.Analysis.Fourier.ApproximateIdentityRealWanted

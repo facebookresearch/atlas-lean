@@ -173,7 +173,8 @@ are independent Poisson variables with rates `exp λ`. Their compound marginal i
 `(∫ λ, exp (x * λ - exp λ) / x! * exp (φ λ)) / ∫ λ, exp (φ λ)`.
 Integrability of `exp ∘ φ` supplies the normalizable density assumed by the source.
 
-The `Q + 1` points form a nonempty increasing equally spaced grid (`h > 0`). The finite
+The `Q + 1` points form a nonempty equally spaced grid with any real step `h` (no `h > 0`
+assumption is needed for the concavity and quadrature properties). The finite
 histogram `n` includes zero-read bases. Replacing integrals by unweighted sums gives
 `gridMarginal` and `gridLogLikelihood`; the estimate maximizes the latter over
 `concaveSequences Q`. Samples of a concave `φ` satisfy this constraint.
@@ -194,7 +195,7 @@ https://doi.org/10.1371/journal.pcbi.1003494, PMCID PMC3945112. -/
 public theorem poisson_log_concave_model (φ : ℝ → ℝ)
     (hconcave : ConcaveOn ℝ Set.univ φ)
     (hintegrable : Integrable fun r => Real.exp (φ r))
-    (Q : ℕ) (η : Fin (Q + 1) → ℝ) (a h : ℝ) (hpositive : 0 < h)
+    (Q : ℕ) (η : Fin (Q + 1) → ℝ) (a h : ℝ)
     (hgrid : ∀ q, η q = a + (q : ℕ) * h) (n : ℕ →₀ ℕ) :
     IsProbabilityMeasure (volume.tilted φ) ∧
     (∀ G : ℕ, iIndepFun (fun i : Fin G => fun r : Fin G → ℝ => r i)
@@ -227,7 +228,6 @@ public theorem poisson_log_concave_model (φ : ℝ → ℝ)
           IsAcceleratedProximalAscent η n project step momentum ψ₀ u y ∧
           ∀ k, u k ∈ concaveSequences Q)
     := by
-  have _ := hpositive
   have := isProbabilityMeasure_tilted hintegrable
   refine ⟨inferInstance, ?_, compound_singleton φ hintegrable,
     hasSum_marginal hintegrable, ?_, ?_, ?_, ?_, ?_⟩

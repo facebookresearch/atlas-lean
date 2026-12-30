@@ -6,7 +6,7 @@ Over a fixed set of infinite traces, every hyperproperty (a set of sets of trace
 
 This page becomes ready once these prerequisites are stated:
 
-- Hyperproperties, hypersafety and k-safety (statement prerequisite)
+- [Hyperproperty](hyperproperty.md), [hypersafety](is-hypersafety.md) and [hyperliveness](is-hyperliveness.md) (statement prerequisite)
 - Safety-liveness decomposition (proof prerequisite)
 
 ## Sources

@@ -124,14 +124,17 @@ theorem partialSum_step_zero (φ : ℝ → ℂ) (h0 : ∀ x ∈ Ioo (-π) 0, φ 
   simpa [hmem] using hsum
 
 /-- **Fourier partial sums of the step converge to one half at the jump.** Let
-$\varphi:\mathbb R\to\mathbb C$ be $2\pi$-periodic with $\varphi(x)=0$ for $-\pi<x<0$ and
-$\varphi(x)=1$ for $0<x<\pi$, the values $\varphi(0)$ and $\varphi(\pi)$ being arbitrary, and let
+$\varphi:\mathbb R\to\mathbb C$ satisfy $\varphi(x)=0$ for $-\pi<x<0$ and
+$\varphi(x)=1$ for $0<x<\pi$, the values outside those open intervals being arbitrary, and let
 $c_n=\frac1{2\pi}\int_{-\pi}^{\pi}\varphi(x)e^{-inx}\,dx$. Then
 $\lim_{N\to\infty}s_N(\varphi;0)=1/2$, where $s_N(\varphi;0)=\sum_{n=-N}^{N}c_ne^{in\cdot0}$.
 
-Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis II*, v6.3, Exercise
-11.8.12(a), p. 207, https://www.jirka.org/ra/. -/
-theorem tendsto_partialSum_step_zero (φ : ℝ → ℂ) (_hperiod : Function.Periodic φ (2 * π))
+Lebl's Exercise 11.8.12(a) assumes $\varphi$ is $2\pi$-periodic; the statement without periodicity
+is proved here.
+
+Source: Jiří Lebl, *Basic Analysis II*, v6.3, Exercise 11.8.12(a), p. 207,
+https://www.jirka.org/ra/. -/
+theorem tendsto_partialSum_step_zero (φ : ℝ → ℂ)
     (h0 : ∀ x ∈ Ioo (-π) 0, φ x = 0) (h1 : ∀ x ∈ Ioo 0 π, φ x = 1) :
     Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.Icc (-(N : ℤ)) N, (1 / (2 * π) : ℂ) *
         (∫ x in (-π)..π, φ x * Complex.exp (-(n : ℂ) * I * x)) *

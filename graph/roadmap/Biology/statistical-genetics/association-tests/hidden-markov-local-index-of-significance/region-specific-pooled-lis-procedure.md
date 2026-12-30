@@ -18,7 +18,7 @@ over subsets of candidate haplotype-block boundaries, by dynamic programming. Th
 2. Pool the $L=\sum_c\sum_rL_{cr}$ values across all regions and chromosomes and order them, $\mathrm{LIS}_{(1)}\le\dots\le\mathrm{LIS}_{(L)}$, with hypotheses $H_{(1)},\dots,H_{(L)}$.
 3. Reject $H_{(1)},\dots,H_{(l)}$ with $l=\max\{i:\ \tfrac1i\sum_{j=1}^i\mathrm{LIS}_{(j)}\le\alpha\}$.
 
-**Theorem.** Consider the multi-region HMM above with known change points $w_c$ and known numbers of components $m_c$, and let the procedure use the LIS values $P_{\Psi_{cr}}\bigl(\theta^{(c)}_{rl}=0\mid Z^{(c)}_r\bigr)$ computed from the model's parameters. Then RSPLIS controls the global FDR at level $\alpha$, and its global false non-discovery rate is $\beta^*+o(1)$, where $\beta^*$ is the smallest FNR among all valid FDR procedures at level $\alpha$.
+**Theorem.** Consider the multi-region HMM above with known change points $w_c$ and known numbers of components $m_c$, and let the procedure use the LIS values $P_{\Psi_{cr}}\bigl(\theta^{(c)}_{rl}=0\mid Z^{(c)}_r\bigr)$ computed from the model's parameters. Then RSPLIS controls the global FDR at level $\alpha$.
 
 ## Depends on
 
@@ -30,7 +30,7 @@ over subsets of candidate haplotype-block boundaries, by dynamic programming. Th
 
 ## Expansion
 
-The running mean $\tfrac1i\sum_{j\le i}\mathrm{LIS}_{(j)}$ estimates the false discovery proportion of the top $i$ hypotheses, because each LIS is the posterior probability that its hypothesis is null; pooling all regions before thresholding spends the error budget where signals are, instead of fixing a level per region. The compound decision-theoretic optimality of LIS ranking under HMM dependence carries over because regions are independent and each has its own correctly specified HMM. Allowing region-specific parameters accommodates the different LD and signal patterns along a chromosome, which a single chromosome-wide HMM averages out. The theorem does not cover the data-driven change points, the selected $m_c$ or the EM plug-in estimates that the procedure uses in practice.
+The running mean $\tfrac1i\sum_{j\le i}\mathrm{LIS}_{(j)}$ estimates the false discovery proportion of the top $i$ hypotheses, because each LIS is the posterior probability that its hypothesis is null; pooling all regions before thresholding spends the error budget where signals are, instead of fixing a level per region. Allowing region-specific parameters accommodates the different LD and signal patterns along a chromosome, which a single chromosome-wide HMM averages out. The theorem does not cover the data-driven change points, the selected $m_c$ or the EM plug-in estimates that the procedure uses in practice.
 
 ## Sources
 

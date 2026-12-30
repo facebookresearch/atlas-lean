@@ -479,43 +479,10 @@ private lemma agree {x y : Ω} {r : ℕ} {I : ℕ → Prop} {S : Set Ω}
 
 omit [IsProbabilityMeasure μ] in
 include hT in
-private lemma measurable_variation (r : ℕ) : Measurable (zeckAdicVariation r) := by
-  let S (d : ℤ) := {x | ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d}
-  have hm (d : ℤ) : MeasurableSet (S d) := by
-    have he : S d = ⋃ n : ℕ, ⋂ k ≥ n, {x | zeckAdicTruncVariation r k x = d} := by
-      ext; simp only [S, Set.mem_ofPred_eq, Filter.eventually_atTop, Set.mem_iUnion, Set.mem_iInter]
-    rw [he]
-    refine MeasurableSet.iUnion fun _ => MeasurableSet.iInter fun k =>
-      MeasurableSet.iInter fun _ => measurableSet_eq_fun ?_ measurable_const
-    have hd (i : ℕ) : Measurable fun x : Ω => ((x i).toNat : ℤ) :=
-      (Measurable.of_discrete (f := fun b : Bool => (b.toNat : ℤ))).comp (measurable_pi_apply i)
-    exact (Finset.measurable_sum _ (fun i _ => (hd i).comp (hT.iterate r).measurable)).sub
-      (Finset.measurable_sum _ fun i _ => hd i)
-  apply measurable_to_countable'
-  intro d
-  have he : zeckAdicVariation r ⁻¹' {d} = S d ∪ ({x : Ω | 0 = d} ∩ (⋃ z, S z)ᶜ) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_union, Set.mem_inter_iff,
-      Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq]
-    by_cases ht : ∃ z, x ∈ S z
-    · obtain ⟨z, hz⟩ := ht
-      rw [zeckAdicVariation_eq_of_eventually hz]
-      exact ⟨fun e => Or.inl (e ▸ hz), fun h => h.elim (fun hd =>
-        (zeckAdicVariation_eq_of_eventually hz).symm.trans
-          (zeckAdicVariation_eq_of_eventually hd)) (fun h => (h.2 ⟨z, hz⟩).elim)⟩
-    · have hz : zeckAdicVariation r x = 0 := dite_eq_right ht
-      rw [hz]
-      exact ⟨fun e => Or.inr ⟨e, ht⟩, fun h => h.elim (fun h => (ht ⟨d, h⟩).elim) And.left⟩
-  rw [he]
-  exact (hm d).union ((measurableSet_eq_fun measurable_const measurable_const).inter
-    (MeasurableSet.iUnion hm).compl)
-
-omit [IsProbabilityMeasure μ] in
-include hT in
 private lemma observed_le (r : ℕ) (I : ℕ → Prop) :
     observed r I ≤ (inferInstance : MeasurableSpace Ω) :=
   iSup_le fun i => iSup_le fun _ =>
-    ((measurable_variation hT (P r i - P r (i - 1))).comp
+    ((measurable_zeckAdicVariation (P r i - P r (i - 1))).comp
       (hT.iterate (P r (i - 1))).measurable).comap_le
 
 -- Compare variations digit by digit, including the case of a non-stabilising sequence.

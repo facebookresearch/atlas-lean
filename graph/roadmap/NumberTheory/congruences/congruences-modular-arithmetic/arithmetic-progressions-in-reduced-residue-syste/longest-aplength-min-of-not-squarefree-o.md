@@ -1,7 +1,7 @@
 # Minimum longest progression length when $n$ is neither squarefree nor a prime power
 
 Let
-$n > 1$ be a natural number that is neither squarefree nor a prime power, $\operatorname{rad}(n)$
+$n > 1$ be a natural number, $\operatorname{rad}(n)$
 the product of its distinct prime factors and $\operatorname{gpf}(n)$ its largest prime factor.
 For an integer $m$ let $f_m(n)$ be the length of the longest arithmetic progression with positive
 common difference contained in the set $R_m(n)$ of integers $a$ with $m + 1 \le a \le m + n$ and

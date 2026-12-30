@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum.Prime
 open MetaMathlibExt Finset
 
 example : (∑ j ∈ range 27, (j : ℤ)^4) ≡ -9 [ZMOD 27] :=
-  prime_power_block_power_sum 3 4 2 1 (by decide) (by decide) (Or.inl (by decide)) (by decide)
+  prime_power_block_power_sum 3 4 2 1 (by decide) (by decide) (Or.inl (by decide))
 
 example : (∑ j ∈ range 12, (j : ℤ)^2) ≡ -10 [ZMOD 12] := by
   have hp : (12 : ℕ).primeFactors = {2,3} := by

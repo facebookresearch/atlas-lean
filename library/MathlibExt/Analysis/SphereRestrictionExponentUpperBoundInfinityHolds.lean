@@ -79,7 +79,7 @@ private theorem sphere_subset_param_image :
     · simp [sphereParam, ← hz, mul_comm, z]
     · simpa [sphereParam] using Real.cos_arccos hx2.1 hx2.2
 
-private theorem surfaceMeasure_finite : IsFiniteMeasure surfaceMeasure := by
+public theorem surfaceMeasure_finite : IsFiniteMeasure surfaceMeasure := by
   let s : Set (ℝ × ℝ) := Icc (-Real.pi) Real.pi ×ˢ Icc 0 Real.pi
   have hs : IsCompact s := isCompact_Icc.prod isCompact_Icc
   obtain ⟨K, hK⟩ := sphereParam_contDiff.contDiffOn.exists_lipschitzOnWith

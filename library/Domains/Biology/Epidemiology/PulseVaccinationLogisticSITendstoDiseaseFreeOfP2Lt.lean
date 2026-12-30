@@ -10,7 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSI
 public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero
-public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂
+public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP2
 
 /-!
 # Global convergence to the disease-free periodic solution

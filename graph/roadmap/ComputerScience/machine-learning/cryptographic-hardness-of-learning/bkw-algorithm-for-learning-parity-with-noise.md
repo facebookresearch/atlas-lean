@@ -12,6 +12,10 @@ In the *length-$k$ parity problem* with noise rate $\eta\in[0,1/2)$, each exampl
 
 **Budget.** Put $\delta=p_0-\frac12$ and $T=\lceil k/\delta^2\rceil$. Run $R=4T$ independent batches; if fewer than $T$ are hits, output an arbitrary guess (failure); otherwise take the majority of the estimates from the first $T$ hits as $c_1$. Cyclic shifts of the coordinates give the other bits.
 
+## Remarks
+
+The source's claims beyond the statement above. For $k=O(\log n\log\log n)$ the running time is polynomial in $n$, so parities on the first $O(\log n\log\log n)$ bits are learnable with random classification noise although they are not learnable in Kearns's statistical query model (Blum, Kalai and Wasserman, Sections 2.2 and 3.1).
+
 ## Sources
 
 - Avrim Blum, Adam Kalai, Hal Wasserman, "Noise-tolerant learning, the parity problem, and the statistical query model", Journal of the ACM 50(4):506–519, 2003; numbers from the preprint arXiv:cs/0010022v1: Section 3.1, Theorem 2, Lemma 3, Definition 2 and Lemma 4, and Section 2 for the statistical-query consequence.

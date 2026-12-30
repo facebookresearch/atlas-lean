@@ -16,15 +16,9 @@ $$
 \mathbb{E}\Bigl[\max_{1 \le i \le n} X_i\Bigr] \le \mathbb{E}\Bigl[\max_{1 \le i \le n} Y_i\Bigr].
 $$
 
-More generally, for any separable centered Gaussian processes $(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ on an arbitrary nonempty index set $T$ satisfying $\mathbb{E}[(X_s - X_t)^2] \le \mathbb{E}[(Y_s - Y_t)^2]$ for all $s, t \in T$, $\mathbb{E}[\sup_{t \in T} X_t] \le \mathbb{E}[\sup_{t \in T} Y_t]$.
+## Remarks
 
-## Depends on
-
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation identity
-
-## Proof depends on
-
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): evaluation of $\frac{d}{dt}\mathbb{E}[f_\beta(Z(t))]$ on the softmax $f_\beta$ and cancellation of diagonal variances
+The source's claims beyond the statement above. The cited comparison (Vershynin, Theorem 7.2.11) (not read; unverified) also has a form for separable centered Gaussian processes: for such processes $(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ on an arbitrary nonempty index set $T$, if $\mathbb{E}[(X_s - X_t)^2] \le \mathbb{E}[(Y_s - Y_t)^2]$ for all $s, t \in T$, then $\mathbb{E}[\sup_{t \in T} X_t] \le \mathbb{E}[\sup_{t \in T} Y_t]$.
 
 ## Background
 

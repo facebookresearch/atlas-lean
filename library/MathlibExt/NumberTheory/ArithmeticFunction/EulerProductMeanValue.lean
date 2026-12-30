@@ -49,28 +49,20 @@ private lemma emvF_apply {k : ℕ} (f : (Fin k → ℕ) → ℂ) (i : Fin k) {m 
 private lemma emvF_one {k : ℕ} (f : (Fin k → ℕ) → ℂ) (i : Fin k) :
     emvF f i 1 = f 1 := by
   rw [emvF_apply f i one_ne_zero]
-  have hupd : Function.update (1 : Fin k → ℕ) i 1 = 1 := by
-    funext j
-    by_cases hji : j = i
-    · subst hji
-      rw [Function.update_apply, ite_eq_left rfl, Pi.one_apply]
-    · rw [Function.update_apply, ite_eq_right hji]
-  rw [hupd]
+  exact congrArg f (Function.update_eq_self i 1)
+
+private lemma emv_mul_one {k : ℕ} (f : (Fin k → ℕ) → ℂ)
+    (hmult : ∀ a b : Fin k → ℕ, (∀ i, Nat.Coprime (a i) (b i)) →
+      f (fun i => a i * b i) = f a * f b) (n : Fin k → ℕ) :
+    f n * f 1 = f n := by
+  simpa using (hmult n 1 (fun i => Nat.coprime_one_right (n i))).symm
 
 /-- `f 1` is `0` or `1`. -/
 private lemma emv_f_one {k : ℕ} (f : (Fin k → ℕ) → ℂ)
     (hmult : ∀ a b : Fin k → ℕ, (∀ i, Nat.Coprime (a i) (b i)) →
       f (fun i => a i * b i) = f a * f b) :
     f 1 = 0 ∨ f 1 = 1 := by
-  have h11 : (fun i => (1 : Fin k → ℕ) i * (1 : Fin k → ℕ) i) = 1 := by
-    funext i
-    simp
-  have h := hmult 1 1 (fun _ => Nat.coprime_one_left 1)
-  rw [h11] at h
-  have hfac : f 1 * (f 1 - 1) = 0 := by linear_combination -h
-  rcases mul_eq_zero.mp hfac with hz | hz
-  · exact Or.inl hz
-  · exact Or.inr (sub_eq_zero.mp hz)
+  exact or_iff_not_imp_left.mpr fun h => (mul_eq_left₀ h).mp (emv_mul_one f hmult 1)
 
 /-- If `f 1 = 0` then `f` is identically `0`. -/
 private lemma emv_f_zero_of_one_zero {k : ℕ} (f : (Fin k → ℕ) → ℂ)
@@ -78,12 +70,7 @@ private lemma emv_f_zero_of_one_zero {k : ℕ} (f : (Fin k → ℕ) → ℂ)
       f (fun i => a i * b i) = f a * f b)
     (h1 : f 1 = 0) (n : Fin k → ℕ) :
     f n = 0 := by
-  have h := hmult n 1 (fun i => Nat.coprime_one_right (n i))
-  have hn : (fun i => n i * (1 : Fin k → ℕ) i) = n := by
-    funext i
-    simp
-  rw [hn, h1, mul_zero] at h
-  exact h
+  simpa [h1] using (emv_mul_one f hmult n).symm
 
 /-- Auxiliary product decomposition over a finset of coordinates. -/
 private lemma emv_prod_decomp_aux {k : ℕ} (f : (Fin k → ℕ) → ℂ)
@@ -165,30 +152,15 @@ private lemma emvF_isMultiplicative {k : ℕ} (f : (Fin k → ℕ) → ℂ) (i :
     · simp
     have hmn : m * n ≠ 0 := mul_ne_zero hm hn
     rw [emvF_apply _ _ hmn, emvF_apply _ _ hm, emvF_apply _ _ hn]
-    have hupd : Function.update (1 : Fin k → ℕ) i (m * n)
-        = (fun j => Function.update (1 : Fin k → ℕ) i m j *
-          Function.update (1 : Fin k → ℕ) i n j) := by
-      funext j
-      by_cases hji : j = i
-      · subst hji
-        rw [Function.update_apply, Function.update_apply, Function.update_apply,
-          ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl]
-      · rw [Function.update_apply, Function.update_apply, Function.update_apply,
-          ite_eq_right hji, ite_eq_right hji, ite_eq_right hji, Pi.one_apply,
-          mul_one]
-    have hcop' : ∀ j, Nat.Coprime (Function.update (1 : Fin k → ℕ) i m j)
-        (Function.update (1 : Fin k → ℕ) i n j) := by
-      intro j
-      by_cases hji : j = i
-      · subst hji
-        rw [Function.update_apply, Function.update_apply, ite_eq_left rfl,
-          ite_eq_left rfl]
-        exact hcop
-      · rw [Function.update_apply, Function.update_apply, ite_eq_right hji,
-          ite_eq_right hji]
-        exact Nat.coprime_one_left _
-    rw [hupd]
-    exact hmult _ _ hcop'
+    change f (Pi.mulSingle i (m * n)) = f (Pi.mulSingle i m) * f (Pi.mulSingle i n)
+    rw [Pi.mulSingle_mul]
+    apply hmult
+    intro j
+    by_cases hji : j = i
+    · subst j
+      simpa only [Pi.mulSingle_eq_same] using hcop
+    · rw [Pi.mulSingle_eq_of_ne hji]
+      exact Nat.coprime_one_left _
 
 /-- The Moebius convolution factor is multiplicative. -/
 private lemma emvG_isMultiplicative {k : ℕ} (f : (Fin k → ℕ) → ℂ) (i : Fin k)
@@ -275,64 +247,21 @@ private lemma emv_primePow_summable {k : ℕ} (f : (Fin k → ℕ) → ℂ)
     Summable (fun q : Nat.Primes × ℕ =>
       ‖emvG f i (((q.1 : ℕ)) ^ (q.2 + 1))‖ /
         ((((q.1 : ℕ))) : ℝ) ^ (q.2 + 1)) := by
-  have hne : ∀ q : Nat.Primes × ℕ,
-      Pi.single i (q.2 + 1) ≠ (0 : Fin k → ℕ) := by
-    intro q
-    exact Pi.single_ne_zero_iff.mpr (Nat.succ_ne_zero _)
-  let φ : Nat.Primes × ℕ →
-      { q : { p : ℕ // p.Prime } × (Fin k → ℕ) // q.2 ≠ 0 } :=
-    fun q => ⟨((⟨((q.1 : ℕ)), q.1.property⟩ : { p : ℕ // p.Prime }),
-      Pi.single i (q.2 + 1)), hne q⟩
+  let φ : Nat.Primes × ℕ → { q : { p : ℕ // p.Prime } × (Fin k → ℕ) // q.2 ≠ 0 } :=
+    fun q => ⟨(q.1, Pi.single i (q.2 + 1)), Pi.single_ne_zero_iff.mpr (Nat.succ_ne_zero _)⟩
   have hφinj : Function.Injective φ := by
     intro a b hab
-    have hval : (φ a).val = (φ b).val := congrArg Subtype.val hab
-    have hfst : (φ a).val.1 = (φ b).val.1 := congrArg Prod.fst hval
-    have hsnd : (φ a).val.2 = (φ b).val.2 := congrArg Prod.snd hval
-    have ha1 : a.1 = b.1 :=
-      Subtype.ext (congrArg Subtype.val hfst)
-    have ha2 : a.2 = b.2 := by
-      have h : Pi.single i (a.2 + 1) i = Pi.single i (b.2 + 1) i :=
-        congrArg (fun ν : Fin k → ℕ => ν i) hsnd
-      rw [Pi.single_apply, Pi.single_apply, ite_eq_left rfl,
-        ite_eq_left rfl] at h
-      omega
-    exact Prod.ext ha1 ha2
-  have hcomp := hsumm.comp_injective hφinj
-  apply hcomp.congr
-  intro q
-  obtain ⟨p, e⟩ := q
-  simp only [Function.comp_apply]
-  have hφpe : φ (p, e) = ⟨((⟨((p : ℕ)), p.property⟩ : { p : ℕ // p.Prime }),
-      Pi.single i (e + 1)), hne (p, e)⟩ := rfl
-  rw [hφpe]
-  dsimp only []
-  have hsingle0 : ∀ j : Fin k, j ≠ i →
-      emvG f j ((p : ℕ) ^ (Pi.single i (e + 1) j)) = 1 := by
-    intro j hji
-    have hsj : (Pi.single i (e + 1) : Fin k → ℕ) j = 0 := by
-      rw [Pi.single_apply, ite_eq_right hji]
-    rw [hsj, pow_zero]
-    exact (emvG_isMultiplicative f j hmult h1).map_one
-  have h0' : ∀ j ∈ (Finset.univ : Finset (Fin k)), j ≠ i →
-      emvG f j ((p : ℕ) ^ (Pi.single i (e + 1) j)) = 1 :=
-    fun j _ hji => hsingle0 j hji
-  have h1' : i ∉ (Finset.univ : Finset (Fin k)) →
-      emvG f i ((p : ℕ) ^ ((Pi.single i (e + 1) : Fin k → ℕ) i)) = 1 :=
-    fun hcon => absurd (Finset.mem_univ i) hcon
-  have hsinglei : (Pi.single i (e + 1) : Fin k → ℕ) i = e + 1 := by
-    rw [Pi.single_apply, ite_eq_left rfl]
-  have h0exp : ∀ j ∈ (Finset.univ : Finset (Fin k)), j ≠ i →
-      (Pi.single i (e + 1) : Fin k → ℕ) j = 0 := by
-    intro j _ hji
-    rw [Pi.single_apply, ite_eq_right hji]
-  have h1exp : i ∉ (Finset.univ : Finset (Fin k)) →
-      (Pi.single i (e + 1) : Fin k → ℕ) i = 0 :=
-    fun hcon => absurd (Finset.mem_univ i) hcon
-  have hsumexp : ∑ j : Fin k, (Pi.single i (e + 1) : Fin k → ℕ) j = e + 1 := by
-    rw [Finset.sum_eq_single i h0exp h1exp, Pi.single_apply, ite_eq_left rfl]
-  rw [emv_G_eq_prod f hmult h1 ((p : ℕ)) p.property (Pi.single i (e + 1)),
-    Finset.prod_eq_single i h0' h1', hsinglei, hsumexp, norm_div, norm_pow,
-    Complex.norm_natCast]
+    have h := congrArg Subtype.val hab
+    have hfst := congrArg Prod.fst h
+    have hsnd := congrArg Prod.snd h
+    exact Prod.ext hfst (Nat.succ.inj (Pi.single_injective i hsnd))
+  refine (hsumm.comp_injective hφinj).congr ?_
+  rintro ⟨p, e⟩
+  dsimp only [Function.comp_apply, φ]
+  rw [emv_G_eq_prod f hmult h1 p p.property, Fintype.sum_pi_single',
+    Fintype.prod_eq_single i, Pi.single_eq_same, norm_div, norm_pow, Complex.norm_natCast]
+  intro j hji
+  rw [Pi.single_eq_of_ne hji, pow_zero, (emvG_isMultiplicative f j hmult h1).map_one]
 
 /-- If `(p, e) ↦ F p (e + 1)` is summable over pairs of a prime `p` and `e : ℕ`, then
 for each prime `p` the sequence `e ↦ F p e` is summable. -/
@@ -368,144 +297,41 @@ private lemma emv_summable_norm_div (g : ArithmeticFunction ℂ)
     apply hprime.congr
     intro q
     simp only [hFdef, hhdef, Nat.cast_pow]
-  have hper : ∀ (p : ℕ) (hp : Nat.Prime p),
-      Summable (fun e : ℕ => h (p ^ e)) := fun p hp =>
+  have hper (p : ℕ) (hp : Nat.Prime p) : Summable (fun e : ℕ => h (p ^ e)) :=
     emv_summable_slice_of_succ (fun p e => h (p ^ e)) hF ⟨p, hp⟩
-  have hpernorm : ∀ (p : ℕ) (hp : Nat.Prime p),
-      Summable (fun n : ℕ => ‖h (p ^ n)‖) := by
+  have hpernorm : ∀ {p : ℕ}, p.Prime → Summable (fun n : ℕ => ‖h (p ^ n)‖) := by
     intro p hp
-    apply (hper p hp).congr
-    intro e
-    exact ((Real.norm_eq_abs _).trans (abs_of_nonneg (hnn _))).symm
-  have hper' : ∀ {p : ℕ}, p.Prime → Summable (fun n : ℕ ↦ ‖h (p ^ n)‖) := by
-    intro p hp
-    exact hpernorm p hp
-  have hfactor : ∀ (p : ℕ) (hp : Nat.Prime p),
-      (∑' n : ℕ, h (p ^ n)) = 1 + ∑' e : ℕ, F ((⟨p, hp⟩ : Nat.Primes), e) := by
-    intro p hp
-    have hsum_pe : Summable (fun n : ℕ => h (p ^ n)) := hper p hp
-    have hdecomp := hsum_pe.sum_add_tsum_nat_add 1
-    rw [Finset.sum_range_one] at hdecomp
-    have hp0 : h (p ^ 0) = 1 := by
-      rw [pow_zero]
-      exact h1
-    rw [hp0] at hdecomp
-    have hspe : (∑' n : ℕ, h (p ^ (n + 1)))
-        = ∑' e : ℕ, F ((⟨p, hp⟩ : Nat.Primes), e) := rfl
-    rw [← hdecomp, hspe]
-  have hS'sum : Summable (fun q : Nat.Primes => ∑' e : ℕ, F (q, e)) := hF.prod
-  have hST : (∑' q : Nat.Primes, ∑' e : ℕ, F (q, e))
-      = ∑' q : Nat.Primes × ℕ, F q := hF.tsum_prod.symm
-  -- bound for partial sums over `range (N+1)`
-  have hbound : ∀ N : ℕ, ∑ n ∈ Finset.range (N + 1), h n ≤
-      Real.exp (∑' q : Nat.Primes × ℕ, F q) := by
-    intro N
-    obtain ⟨-, hHas⟩ :=
-      EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_tsum
-        h1 hmul hper' (Finset.range (N + 1))
-    have hmemfact : ∀ n ∈ Finset.range (N + 1), n ≠ 0 →
-        n ∈ Nat.factoredNumbers (Finset.range (N + 1)) := by
-      intro n hn hne
-      rw [Nat.mem_factoredNumbers]
-      refine ⟨hne, fun p hp => ?_⟩
-      have hpdvd : p ∣ n := Nat.dvd_of_mem_primeFactorsList hp
-      have hple : p ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hpdvd
-      have hnN : n < N + 1 := Finset.mem_range.mp hn
-      exact Finset.mem_range.mpr
-        (Nat.lt_succ_of_le (le_trans hple (Nat.lt_succ_iff.mp hnN)))
-    set t : Finset ↥(Nat.factoredNumbers (Finset.range (N + 1))) :=
-      Finset.subtype (· ∈ Nat.factoredNumbers (Finset.range (N + 1)))
-        (Finset.range (N + 1)) with htdef
-    have htsum_eq : ∑ n ∈ (Finset.range (N + 1)).filter
-        (· ∈ Nat.factoredNumbers (Finset.range (N + 1))), h n
-        = ∑ i ∈ t, h (i.val) := by
-      refine Finset.sum_bij
-        (fun n hn => (⟨n, (Finset.mem_filter.mp hn).2⟩ :
-          ↥(Nat.factoredNumbers (Finset.range (N + 1))))) ?_ ?_ ?_ ?_
-      · intro n hn
-        rw [htdef]
-        exact Finset.mem_subtype.mpr (Finset.mem_filter.mp hn).1
-      · intro n1 hn1 n2 hn2 heq
-        exact congrArg Subtype.val heq
-      · intro i hi
-        have hi' : (i.val) ∈ (Finset.range (N + 1)).filter
-            (· ∈ Nat.factoredNumbers (Finset.range (N + 1))) := by
-          rw [Finset.mem_filter]
-          exact ⟨Finset.mem_subtype.mp hi, i.property⟩
-        refine ⟨i.val, hi', ?_⟩
-        exact Subtype.ext rfl
-      · intro n hn
-        rfl
-    have hfilter_eq : ∑ n ∈ (Finset.range (N + 1)).filter
-        (· ∈ Nat.factoredNumbers (Finset.range (N + 1))), h n
-        = ∑ n ∈ Finset.range (N + 1), h n := by
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro n hn hnim
-      have hn0 : n = 0 := by
-        by_contra hne
-        exact hnim (Finset.mem_filter.mpr ⟨hn, hmemfact n hn hne⟩)
-      rw [hn0]
-      exact h0
-    have hle_range : ∑ n ∈ Finset.range (N + 1), h n ≤
-        (∏ p ∈ Finset.range (N + 1) with p.Prime, ∑' n : ℕ, h (p ^ n)) := by
-      rw [← hfilter_eq, htsum_eq]
-      have hsumt := hHas.summable.sum_le_tsum t (fun i _ => hnn _)
-      rw [hHas.tsum_eq] at hsumt
-      exact hsumt
-    set u : Finset Nat.Primes :=
-      ((Finset.range (N + 1)).filter Nat.Prime).attach.image
-        (fun x => (⟨x.val, (Finset.mem_filter.mp x.property).2⟩ :
-          Nat.Primes)) with hudef
-    have hVtoU : (∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime,
-          ∑' n : ℕ, h (p ^ n))
-        = ∏ q ∈ u, (∑' n : ℕ, h (((q : ℕ)) ^ n)) := by
-      refine Finset.prod_bij
-        (fun p hp => (⟨p, (Finset.mem_filter.mp hp).2⟩ : Nat.Primes)) ?_ ?_ ?_ ?_
-      · intro p hp
-        exact Finset.mem_image.mpr
-          ⟨⟨p, hp⟩, Finset.mem_attach _ _, rfl⟩
-      · intro p1 hp1 p2 hp2 heq
-        exact congrArg Subtype.val heq
-      · intro q hq
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hq
-        exact ⟨x.val, x.property, rfl⟩
-      · intro p hp
-        rfl
-    have h0u : ∀ q ∈ u, (0 : ℝ) ≤ ∑' n : ℕ, h (((q : ℕ)) ^ n) :=
-      fun q _ => tsum_nonneg (fun n => hnn _)
-    have h1u : ∀ q ∈ u, (∑' n : ℕ, h (((q : ℕ)) ^ n))
-        ≤ Real.exp (∑' e : ℕ, F (q, e)) := by
-      intro q _
-      obtain ⟨p, hp⟩ := q
-      change (∑' n : ℕ, h (p ^ n))
-        ≤ Real.exp (∑' e : ℕ, F ((⟨p, hp⟩ : Nat.Primes), e))
-      rw [hfactor p hp]
-      have hbase := Real.add_one_le_exp
-        (∑' e : ℕ, F ((⟨p, hp⟩ : Nat.Primes), e))
-      linarith
-    have hsum_le : (∑ q ∈ u, ∑' e : ℕ, F (q, e))
-        ≤ ∑' q : Nat.Primes × ℕ, F q := by
-      have hfin := hS'sum.sum_le_tsum u
-        (fun q _ => tsum_nonneg (fun e => hnn _))
-      rw [hST] at hfin
-      exact hfin
-    have hVle : (∏ p ∈ Finset.range (N + 1) with p.Prime, ∑' n : ℕ, h (p ^ n))
-        ≤ Real.exp (∑' q : Nat.Primes × ℕ, F q) := by
-      calc (∏ p ∈ Finset.range (N + 1) with p.Prime, ∑' n : ℕ, h (p ^ n))
-          = ∏ q ∈ u, (∑' n : ℕ, h (((q : ℕ)) ^ n)) := hVtoU
-        _ ≤ ∏ q ∈ u, Real.exp (∑' e : ℕ, F (q, e)) :=
-            Finset.prod_le_prod₀ h0u h1u
-        _ = Real.exp (∑ q ∈ u, ∑' e : ℕ, F (q, e)) :=
-            (Real.exp_sum _ _).symm
-        _ ≤ Real.exp (∑' q : Nat.Primes × ℕ, F q) :=
-            Real.exp_le_exp.mpr hsum_le
-    exact hle_range.trans hVle
-  refine summable_of_sum_range_le (c := Real.exp (∑' q : Nat.Primes × ℕ, F q)) hnn
-    (fun n => ?_)
-  rcases n with _ | n
-  · rw [Finset.sum_range_zero]
-    exact (Real.exp_pos _).le
-  · exact hbound n
+    exact (hper p hp).congr fun _ => ((Real.norm_eq_abs _).trans (abs_of_nonneg (hnn _))).symm
+  have hfactor (q : Nat.Primes) : (∑' n : ℕ, h (q.val ^ n)) ≤ Real.exp (∑' e, F (q, e)) := by
+    rw [(hper q q.property).tsum_eq_zero_add, pow_zero, h1, add_comm]
+    exact Real.add_one_le_exp _
+  refine summable_of_sum_range_le (c := Real.exp (∑' q, F q)) hnn fun N => ?_
+  obtain ⟨-, hHas⟩ := EulerProduct.summable_and_hasSum_factoredNumbers_prod_filter_prime_tsum
+    h1 hmul hpernorm (Finset.range N)
+  -- Every nonzero term of the partial sum is supported on primes below N.
+  have hle : ∑ n ∈ Finset.range N, h n ≤
+      ∏ p ∈ Finset.range N with p.Prime, ∑' n : ℕ, h (p ^ n) := by
+    have hsub := hHas.summable.sum_le_tsum
+      ((Finset.range N).subtype (· ∈ Nat.factoredNumbers (Finset.range N))) (fun _ _ => hnn _)
+    rw [hHas.tsum_eq, Finset.sum_subtype_eq_sum_filter h] at hsub
+    refine le_trans (le_of_eq (Finset.sum_subset (Finset.filter_subset _ _) ?_).symm) hsub
+    intro n hn hnot
+    by_cases hz : n = 0
+    · exact hz ▸ h0
+    have hmem := Nat.mem_smoothNumbers_of_lt (Nat.pos_of_ne_zero hz) (Finset.mem_range.mp hn)
+    rw [Nat.smoothNumbers_eq_factoredNumbers] at hmem
+    exact (hnot (Finset.mem_filter.mpr ⟨hn, hmem⟩)).elim
+  -- Bound each prime's factor by the exponential of its positive-degree tail.
+  let u : Finset Nat.Primes := (Finset.range N).subtype Nat.Prime
+  refine hle.trans ?_
+  rw [← Finset.prod_subtype_eq_prod_filter (fun p => ∑' n : ℕ, h (p ^ n))]
+  calc
+    _ ≤ ∏ q ∈ u, Real.exp (∑' e, F (q, e)) :=
+      Finset.prod_le_prod₀ (fun _ _ => tsum_nonneg fun _ => hnn _) (fun q _ => hfactor q)
+    _ = Real.exp (∑ q ∈ u, ∑' e, F (q, e)) := (Real.exp_sum _ _).symm
+    _ ≤ Real.exp (∑' q, F q) := by
+      rw [Real.exp_le_exp, hF.tsum_prod]
+      exact hF.prod.sum_le_tsum u (fun _ _ => tsum_nonneg fun _ => hnn _)
 
 /-- Local factor identity at a prime: Moebius inversion against the geometric
 series. -/
@@ -521,19 +347,7 @@ private lemma emv_local_factor (F : ArithmeticFunction ℂ) (p : ℕ)
   set g : ArithmeticFunction ℂ :=
     (↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) * F with hgdef
   have hident : g * (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ) = F := by
-    have e1 : g * (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ)
-        = (↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) *
-          (F * (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ)) := by
-      rw [hgdef, mul_assoc]
-    have e2 : F * (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ)
-        = (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ) * F :=
-      mul_comm _ _
-    have e3 : (↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) *
-          ((↑ArithmeticFunction.zeta : ArithmeticFunction ℂ) * F)
-        = ((↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) *
-          (↑ArithmeticFunction.zeta : ArithmeticFunction ℂ)) * F :=
-      (mul_assoc _ _ _).symm
-    rw [e1, e2, e3, ArithmeticFunction.coe_moebius_mul_coe_zeta, one_mul]
+    rw [hgdef, mul_right_comm, ArithmeticFunction.coe_moebius_mul_coe_zeta, one_mul]
   have hdiv : ∀ e : ℕ, F (p ^ e)
       = ∑ j ∈ Finset.range (e + 1), g (p ^ j) := by
     intro e
@@ -590,37 +404,21 @@ private lemma emv_local_factor (F : ArithmeticFunction ℂ) (p : ℕ)
     have hx1' : (1 : ℂ) = x := sub_eq_zero.mp hcon
     rw [← hx1', norm_one] at hnormx
     exact lt_irrefl _ hnormx
-  have hconv : ∀ (a : ℂ) (e : ℕ), a / ((p : ℂ) ^ e) = a * x ^ e := by
-    intro a e
-    rw [hxdef, div_pow, one_pow, div_eq_mul_one_div]
+  rw [hgeo] at htsum
   have hmain : (∑' e : ℕ, g (p ^ e) * x ^ e)
       = (1 - x) * (∑' e : ℕ, F (p ^ e) * x ^ e) := by
-    have h2 := congrArg ((1 - x) * ·) (hgeo ▸ htsum)
+    have h2 := congrArg ((1 - x) * ·) htsum
     rw [mul_left_comm, mul_inv_cancel₀ hx1, mul_one] at h2
     exact h2
-  have hnormF : Summable (fun e : ℕ => ‖F (p ^ e) * x ^ e‖) := by
-    apply (summable_norm_sum_mul_range_of_summable_norm hgx hxx).congr
-    intro e
-    rw [hinner e]
-  have hnormF2 : Summable (fun e : ℕ => ‖F (p ^ e) / ((p : ℂ) ^ e)‖) := by
-    apply hnormF.congr
-    intro e
-    rw [hconv]
-  refine ⟨hnormF2, ?_⟩
-  have hF2 : (∑' e : ℕ, F (p ^ e) / ((p : ℂ) ^ e))
-      = ∑' e : ℕ, F (p ^ e) * x ^ e :=
-    tsum_congr (fun e => hconv _ _)
-  have hG2 : (∑' e : ℕ, g (p ^ e) / ((p : ℂ) ^ e))
-      = ∑' e : ℕ, g (p ^ e) * x ^ e :=
-    tsum_congr (fun e => hconv _ _)
-  have hxeq : (1 : ℂ) - 1 / ((p : ℂ)) = 1 - x := by rw [hxdef]
-  have hG2' : (∑' e : ℕ,
-      ((↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) * F) (p ^ e) /
-        ((p : ℂ) ^ e))
-      = ∑' e : ℕ, g (p ^ e) * x ^ e := by
-    rw [← hG2]
-  rw [hG2', hF2, hxeq]
-  exact hmain
+  have hnormF : Summable (fun e : ℕ => ‖F (p ^ e) * x ^ e‖) :=
+    (summable_norm_sum_mul_range_of_summable_norm hgx hxx).congr
+      (fun e => congrArg norm (hinner e))
+  simpa only [hxdef, div_eq_mul_inv, one_mul, inv_pow] using And.intro hnormF hmain
+
+private lemma emv_prod_cons {k : ℕ} (b : Fin (k + 1) → ℕ → ℂ) (q : ℕ × (Fin k → ℕ)) :
+    (∏ i, b i (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ) q i)) =
+      b 0 q.1 * ∏ i, b i.succ (q.2 i) := by
+  simp only [Fin.prod_univ_succ, Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ]
 
 /-- Product formula for absolutely summable families over `Fin k → ℕ`. -/
 private lemma emv_tsum_pi_prod {k : ℕ} (b : Fin k → ℕ → ℂ)
@@ -630,94 +428,16 @@ private lemma emv_tsum_pi_prod {k : ℕ} (b : Fin k → ℕ → ℂ)
   induction k with
   | zero =>
     refine ⟨Summable.of_finite, ?_⟩
-    have hL : (∑' ν : Fin 0 → ℕ, ∏ i, b i (ν i)) = 1 := by
-      rw [tsum_fintype]
-      simp
-    have hR : (∏ i, ∑' e, b i e) = 1 := Fin.prod_univ_zero _
-    rw [hL, hR]
+    rw [tsum_fintype]
+    simp
   | succ k ih =>
-    obtain ⟨hsumT, htsumT⟩ :=
-      ih (fun i e => b (Fin.succ i) e) (fun i => hb (Fin.succ i))
-    have htsumT' : (∑' ν : Fin k → ℕ, ∏ i, b (Fin.succ i) (ν i))
-        = ∏ i, ∑' e, b (Fin.succ i) e := by
-      have h1 : (∑' ν : Fin k → ℕ, ∏ i, b (Fin.succ i) (ν i))
-          = ∑' ν : Fin k → ℕ, ∏ i, (fun i e => b (Fin.succ i) e) i (ν i) := by
-        apply tsum_congr
-        intro ν
-        exact Finset.prod_congr rfl (fun i _ => rfl)
-      have h2 : (∏ i, ∑' e, b (Fin.succ i) e)
-          = ∏ i, ∑' e, (fun i e => b (Fin.succ i) e) i e :=
-        Finset.prod_congr rfl (fun i _ => tsum_congr (fun e => rfl))
-      rw [h1, h2]
-      exact htsumT
-    have h0 : ∀ q : ℕ × (Fin k → ℕ),
-        (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)) q 0 = q.1 := by
-      intro q
-      rw [Fin.consEquiv_apply, Fin.cons_zero]
-    have hs : ∀ (q : ℕ × (Fin k → ℕ)) (i : Fin k),
-        (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)) q (Fin.succ i) = q.2 i := by
-      intro q i
-      rw [Fin.consEquiv_apply, Fin.cons_succ]
-    have hprod : ∀ q : ℕ × (Fin k → ℕ),
-        (∏ i, b i ((Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)) q i))
-          = b 0 q.1 * ∏ i, b (Fin.succ i) (q.2 i) := by
-      intro q
-      have hY : (∏ i, b (Fin.succ i)
-            ((Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)) q (Fin.succ i)))
-          = ∏ i, b (Fin.succ i) (q.2 i) :=
-        Finset.prod_congr rfl (fun i _ => by rw [hs q i])
-      rw [Fin.prod_univ_succ, h0 q, hY]
-    have hbase := Summable.mul_norm (hb 0) hsumT
-    have hnormprod : Summable (fun q : ℕ × (Fin k → ℕ) =>
-        ‖b 0 q.1 * ∏ i, b (Fin.succ i) (q.2 i)‖) := by
-      apply hbase.congr
-      intro q
-      have hqq : (∏ i, (fun i e => b (Fin.succ i) e) i (q.2 i))
-          = ∏ i, b (Fin.succ i) (q.2 i) :=
-        Finset.prod_congr rfl (fun i _ => rfl)
-      rw [hqq]
-    have hcomp : Summable ((fun ν : Fin (k + 1) → ℕ => ‖∏ i, b i (ν i)‖) ∘
-        (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ))) := by
-      apply hnormprod.congr
-      intro q
-      simp only [Function.comp_apply]
-      rw [hprod q]
-    have hsum : Summable (fun ν : Fin (k + 1) → ℕ => ‖∏ i, b i (ν i)‖) :=
-      (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)).summable_iff.mp hcomp
-    have hmul0 := tsum_mul_tsum_of_summable_norm (hb 0) hsumT
-    have hmul : (∑' e0 : ℕ, b 0 e0)
-          * (∑' ν : Fin k → ℕ, ∏ i, b (Fin.succ i) (ν i))
-        = ∑' q : ℕ × (Fin k → ℕ), b 0 q.1 * ∏ i, b (Fin.succ i) (q.2 i) := by
-      have e1 : (∑' ν : Fin k → ℕ, ∏ i, b (Fin.succ i) (ν i))
-          = ∑' ν : Fin k → ℕ, ∏ i, (fun i e => b (Fin.succ i) e) i (ν i) := by
-        apply tsum_congr
-        intro ν
-        exact Finset.prod_congr rfl (fun i _ => rfl)
-      have e2 : (∑' q : ℕ × (Fin k → ℕ), b 0 q.1 * ∏ i, b (Fin.succ i) (q.2 i))
-          = ∑' q : ℕ × (Fin k → ℕ),
-            b 0 q.1 * ∏ i, (fun i e => b (Fin.succ i) e) i (q.2 i) := by
-        apply tsum_congr
-        intro q
-        have hqq : (∏ i, b (Fin.succ i) (q.2 i))
-            = ∏ i, (fun i e => b (Fin.succ i) e) i (q.2 i) :=
-          Finset.prod_congr rfl (fun i _ => rfl)
-        rw [hqq]
-      rw [e1, e2]
-      exact hmul0
-    have hback : (∑' q : ℕ × (Fin k → ℕ),
-          b 0 q.1 * ∏ i, b (Fin.succ i) (q.2 i))
-        = ∑' ν : Fin (k + 1) → ℕ, ∏ i, b i (ν i) := by
-      rw [← (Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)).tsum_eq
-        (fun ν : Fin (k + 1) → ℕ => ∏ i, b i (ν i))]
-      apply tsum_congr
-      intro q
-      exact (hprod q).symm
-    refine ⟨hsum, ?_⟩
-    have hR : (∏ i, ∑' e, b i e)
-        = (∑' e0 : ℕ, b 0 e0) * ∏ i, ∑' e, b (Fin.succ i) e := by
-      rw [Fin.prod_univ_succ]
-    rw [hR, ← htsumT', ← hback]
-    exact hmul.symm
+    obtain ⟨hs, ht⟩ := ih (fun i => b i.succ) (fun i => hb i.succ)
+    let E := Fin.consEquiv (fun _ : Fin (k + 1) => ℕ)
+    constructor
+    · apply E.summable_iff.mp
+      exact ((hb 0).mul_norm hs).congr fun q => congrArg norm (emv_prod_cons b q).symm
+    · rw [← E.tsum_eq, Fin.prod_univ_succ, ← ht, tsum_mul_tsum_of_summable_norm (hb 0) hs]
+      exact tsum_congr (emv_prod_cons b)
 
 /-- One-coordinate mean value from `wintner_mean_value`. -/
 private lemma emv_mean_tendsto {k : ℕ} (f : (Fin k → ℕ) → ℂ)
@@ -776,57 +496,18 @@ private lemma emv_euler_hasProd {k : ℕ} (f : (Fin k → ℕ) → ℂ)
         (1 - 1 / ((((p : ℕ))) : ℂ)) *
           ∑' e : ℕ, emvF f i ((((p : ℕ))) ^ e) / ((((p : ℕ))) : ℂ) ^ e)
       (∑' n : ℕ, emvG f i n / ((n : ℕ) : ℂ)) := by
-  have hprime := emv_primePow_summable f hmult h1 hsumm i
   have hmulG := emvG_isMultiplicative f i hmult h1
-  have ha1 : (fun n => emvG f i n / ((n : ℕ) : ℂ)) 1 = 1 := by
-    change emvG f i 1 / (((1 : ℕ)) : ℂ) = 1
-    rw [hmulG.1, Nat.cast_one, div_one]
-  have hmul : ∀ {m n : ℕ}, Nat.Coprime m n →
-      (fun n => emvG f i n / ((n : ℕ) : ℂ)) (m * n)
-        = (fun n => emvG f i n / ((n : ℕ) : ℂ)) m *
-          (fun n => emvG f i n / ((n : ℕ) : ℂ)) n := by
-    intro m n hcop
-    change emvG f i (m * n) / ((((m * n : ℕ))) : ℂ)
-      = (emvG f i m / ((m : ℕ) : ℂ)) * (emvG f i n / ((n : ℕ) : ℂ))
-    rw [hmulG.2 hcop, Nat.cast_mul, ← div_mul_div_comm]
-  have hnorm := emv_summable_norm_div (emvG f i) hmulG hprime
-  have hsum : Summable (fun n => ‖(fun n => emvG f i n / ((n : ℕ) : ℂ)) n‖) := by
-    apply hnorm.congr
-    intro n
-    show ‖emvG f i n‖ / ((n : ℕ) : ℝ)
-      = ‖(fun n => emvG f i n / ((n : ℕ) : ℂ)) n‖
-    rw [norm_div, Complex.norm_natCast]
-  have ha0 : (fun n => emvG f i n / ((n : ℕ) : ℂ)) 0 = 0 := by
-    change emvG f i 0 / (((0 : ℕ)) : ℂ) = 0
-    rw [ArithmeticFunction.map_zero, Nat.cast_zero, div_zero]
-  have hEP := EulerProduct.eulerProduct_hasProd
-    (f := fun n => emvG f i n / ((n : ℕ) : ℂ)) ha1 hmul hsum ha0
-  have hslice : ∀ p : Nat.Primes, Summable (fun e : ℕ =>
-      ‖((↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) * emvF f i)
-        ((((p : ℕ))) ^ e)‖ / (((((p : ℕ))) : ℝ) ^ e)) :=
-    fun p => emv_slice_summable f hmult h1 hsumm i p
-  have hfactor : ∀ p : Nat.Primes,
-      (∑' e : ℕ, (fun n => emvG f i n / ((n : ℕ) : ℂ)) ((((p : ℕ))) ^ e))
-        = (1 - 1 / ((((p : ℕ))) : ℂ)) *
-          ∑' e : ℕ, emvF f i ((((p : ℕ))) ^ e) / ((((p : ℕ))) : ℂ) ^ e := by
-    intro p
-    have hN82 := (emv_local_factor (emvF f i) (((p : ℕ))) p.property
-      (hslice p)).2
-    have he : (∑' e : ℕ,
-          (fun n => emvG f i n / ((n : ℕ) : ℂ)) ((((p : ℕ))) ^ e))
-        = ∑' e : ℕ, emvG f i ((((p : ℕ))) ^ e) / ((((p : ℕ))) : ℂ) ^ e := by
-      apply tsum_congr
-      intro e
-      change emvG f i ((((p : ℕ))) ^ e) / ((((((p : ℕ))) ^ e : ℕ)) : ℂ)
-        = emvG f i ((((p : ℕ))) ^ e) / ((((p : ℕ))) : ℂ) ^ e
-      rw [Nat.cast_pow]
-    rw [he]
-    exact hN82
-  have hval : (∑' n : ℕ, (fun n => emvG f i n / ((n : ℕ) : ℂ)) n)
-      = ∑' n : ℕ, emvG f i n / ((n : ℕ) : ℂ) :=
-    tsum_congr (fun n => rfl)
-  rw [hval] at hEP
-  exact hEP.congr_fun (fun p => (hfactor p).symm)
+  have hnorm := emv_summable_norm_div (emvG f i) hmulG
+    (emv_primePow_summable f hmult h1 hsumm i)
+  have hsum : Summable (fun n => ‖emvG f i n / (n : ℂ)‖) := by
+    simpa only [norm_div, Complex.norm_natCast] using hnorm
+  have hEP := (hmulG.pdiv ArithmeticFunction.isMultiplicative_id.natCast).eulerProduct_hasProd
+    hsum
+  refine hEP.congr_fun fun p => ?_
+  have hlocal := emv_local_factor (emvF f i) p p.property
+    (emv_slice_summable f hmult h1 hsumm i p)
+  simpa only [ArithmeticFunction.pdiv_apply, ArithmeticFunction.natCoe_apply,
+    ArithmeticFunction.id_apply, Nat.cast_pow, emvG] using hlocal.2.symm
 
 /-- The cube average factors as a product of one-coordinate averages. -/
 private lemma emv_cube_mean_eq {k : ℕ} (f : (Fin k → ℕ) → ℂ)

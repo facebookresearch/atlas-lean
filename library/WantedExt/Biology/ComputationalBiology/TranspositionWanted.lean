@@ -35,7 +35,9 @@ are `WellFormed` and `SortingByTranspositionsFeasible` of
 
 The cycle graph (`cycleSucc`, `cycleOf`, `oddCycles`) and the proof of Theorem 2.4
 (`add_one_le_two_mul_add_oddCycles`) are in
-`CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles`.
+`CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles`. The existential sorting bound
+implied by Corollary 6.10 is proved in
+`CSLibExt.Bioinformatics.Rearrangement.TranspositionThreeQuarters`.
 
 Sources: V. Bafna and P. A. Pevzner, "Sorting by transpositions", SIAM J. Discrete Math.
 11(2):224-240, 1998, doi:10.1137/S089548019528280X, Theorem 2.4 and Corollaries 6.10-6.11.
@@ -50,22 +52,6 @@ public import CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles
 namespace WantedExt.Biology.ComputationalBiology.TranspositionWanted
 
 open MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions
-
-/-- **Odd-cycle upper bound on the transposition distance** (implied by Bafna–Pevzner 1998,
-Corollary 6.10). Let `p` be a framed permutation of `1, …, n`: a list of length `n + 2` with
-`WellFormed (p, 0)` (the bound `0` is not read). Then some number `m` of transpositions sorts `p`
-(`SortingByTranspositionsFeasible (p, m)`) with `4m + 3 c_odd(p) ≤ 3(n + 1)`, that is
-`m ≤ (3/4)(n + 1 - c_odd(p))`; with Theorem 2.4 this is within a factor `3/2` of `d(p)`.
-
-Source: V. Bafna and P. A. Pevzner, SIAM J. Discrete Math. 11 (1998) 224-240,
-Corollary 6.10.
-
-Source: A. Labarre, *Combinatorial aspects of genome rearrangements and haplotype networks*,
-PhD thesis, Université libre de Bruxelles, 2008, Theorem 3.4,
-<https://theses.hal.science/tel-00482196v1>. -/
-theorem_wanted exists_sortsWithin_three_quarters (n : ℕ) {p : List ℕ}
-    (hlen : p.length = n + 2) (hp : WellFormed (p, 0)) :
-    ∃ m, SortingByTranspositionsFeasible (p, m) ∧ 4 * m + 3 * oddCycles n p ≤ 3 * (n + 1)
 
 /-- **Transposition diameter** (Bafna–Pevzner 1998, Corollary 6.11). Let `p` be a framed
 permutation of `1, …, n`: a list of length `n + 2` with `WellFormed (p, 0)` (the bound `0` is not

@@ -112,54 +112,10 @@ noncomputable def ttcAllocation : A ≃ H :=
 private theorem exists_best {A H : Type*} [Finite A] [Nonempty A] (M : HousingMarket A H)
     (i : A) {R : Set A} (hR : R.Nonempty) :
     ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) := by
-  have : DecidableEq A := fun a b => Classical.propDecidable _
-  have : Fintype ↥R := (Set.finite_univ.subset (Set.subset_univ R)).fintype
-  have key : ∀ s : Finset A, s.Nonempty →
-      ∃ j ∈ (s : Set A), ∀ k ∈ (s : Set A),
-        k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) := by
-    intro s
-    induction s using Finset.induction with
-    | empty =>
-      intro h
-      simp at h
-    | insert a s ha ih =>
-      intro _
-      by_cases hs : s.Nonempty
-      · obtain ⟨j, hj, hbest⟩ := ih hs
-        have hj' : j ∈ s := Finset.mem_coe.mp hj
-        by_cases heq : M.endowment a = M.endowment j
-        · have haj : a = j := M.endowment.injective heq
-          subst haj
-          exact absurd hj' ha
-        · rcases (M.pref i).total heq with hlt | hlt
-          · refine ⟨a, Finset.mem_coe.mpr (Finset.mem_insert_self a s),
-              fun k hk hka => ?_⟩
-            rw [Finset.mem_coe, Finset.mem_insert] at hk
-            rcases hk with rfl | hks
-            · exact absurd rfl hka
-            · have hks' : k ∈ (s : Set A) := Finset.mem_coe.mpr hks
-              by_cases hkj : k = j
-              · subst hkj
-                exact hlt
-              · exact (M.pref i).trans hlt (hbest k hks' hkj)
-          · refine ⟨j, Finset.mem_coe.mpr (Finset.mem_insert_of_mem hj'),
-              fun k hk hkj => ?_⟩
-            rw [Finset.mem_coe, Finset.mem_insert] at hk
-            rcases hk with rfl | hks
-            · exact hlt
-            · exact hbest k (Finset.mem_coe.mpr hks) hkj
-      · rw [Finset.not_nonempty_iff_eq_empty] at hs
-        subst hs
-        refine ⟨a, Finset.mem_coe.mpr (Finset.mem_insert_self a ∅),
-          fun k hk hka => ?_⟩
-        rw [Finset.mem_coe, Finset.mem_insert] at hk
-        simp only [Finset.notMem_empty, or_false] at hk
-        subst hk
-        exact absurd rfl hka
-  obtain ⟨x, hx⟩ := hR
-  have hne : R.toFinset.Nonempty := ⟨x, Set.mem_toFinset.mpr hx⟩
-  obtain ⟨j, hj, hbest⟩ := key R.toFinset hne
-  exact ⟨j, Set.mem_toFinset.mp hj, fun k hk hkj => hbest k (Set.mem_toFinset.mpr hk) hkj⟩
+  obtain ⟨j, hj, h⟩ :=
+    (Finite.wellFounded_of_trans_of_irrefl (InvImage (M.pref i).lt M.endowment)).has_min R hR
+  exact ⟨j, hj, fun k hk e =>
+    ((M.pref i).total (M.endowment.injective.ne e)).resolve_left (h k hk)⟩
 
 /-- If some agent `j ∈ R` has a house that agent `i` strictly prefers to the house of every
 other agent of `R`, then the top owner of `i` in `R` lies in `R`, and `i` strictly prefers its

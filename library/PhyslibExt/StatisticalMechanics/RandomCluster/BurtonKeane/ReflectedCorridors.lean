@@ -205,109 +205,29 @@ lemma bcor_corridors_RTL (n : ℕ) (hn : 1 ≤ n) (s t r : ℤ)
     (h12 : (![(n : ℤ), s] : Site 2) ≠ ![t, (n : ℤ)])
     (h23 : (![t, (n : ℤ)] : Site 2) ≠ ![(-(n : ℤ)), r]) :
     bcor_Corridors n ![(n : ℤ), s] ![t, (n : ℤ)] ![(-(n : ℤ)), r] := by
-  set W₁ : (hypercubicLattice 2).Walk ![0, 0] ![(n : ℤ), s] := sw_lshape 0 0 (n : ℤ) s with hW1
-  set W₂ : (hypercubicLattice 2).Walk ![0, 0] ![t, (n : ℤ)] :=
-    (sw_vertSeg 0 0 (n : ℤ)).append (sw_horizSeg (n : ℤ) 0 t) with hW2
-  set W₃ : (hypercubicLattice 2).Walk ![0, 0] ![(-(n : ℤ)), r] := sw_lshape 0 0 (-(n : ℤ)) r with hW3
-  have hW1supp : ∀ z : Site 2, z ∈ W₁.support ↔
-      (∃ a : ℤ, a ∈ Set.uIcc 0 (n : ℤ) ∧ z = ![a, 0]) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc 0 s ∧ z = ![(n : ℤ), a]) := by
-    intro z; rw [hW1]; exact sw_lshape_support_eq 0 0 (n : ℤ) s z
-  have hW3supp : ∀ z : Site 2, z ∈ W₃.support ↔
-      (∃ a : ℤ, a ∈ Set.uIcc 0 (-(n : ℤ)) ∧ z = ![a, 0]) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc 0 r ∧ z = ![(-(n : ℤ)), a]) := by
-    intro z; rw [hW3]; exact sw_lshape_support_eq 0 0 (-(n : ℤ)) r z
-  have hW2supp : ∀ z : Site 2, z ∈ W₂.support ↔
-      (∃ a : ℤ, a ∈ Set.uIcc 0 (n : ℤ) ∧ z = ![0, a]) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc 0 t ∧ z = ![a, (n : ℤ)]) := by
-    intro z
-    rw [hW2, Walk.mem_support_append_iff, sw_vertSeg_mem_support, sw_horizSeg_mem_support]
+  let W₁ := sw_lshape 0 0 (n : ℤ) s
+  let W₂ := (sw_vertSeg 0 0 (n : ℤ)).append (sw_horizSeg (n : ℤ) 0 t)
+  let W₃ := sw_lshape 0 0 (-(n : ℤ)) r
+  -- Distinct endpoints rule out a shared target at either top corner.
+  simp only [ne_eq, Matrix.vecCons_inj, eq_self_iff_true, and_true] at h12 h23
   refine ⟨W₁.bypass, W₂.bypass, W₃.bypass, W₁.bypass_isPath, W₂.bypass_isPath,
-    W₃.bypass_isPath, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro z hz
-    rcases (hW1supp z).mp (W₁.support_bypass_subset_support hz) with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
-    · exact bcor_mem_box (bcor_uIcc_natAbs (by simp : ((n:ℤ)).natAbs ≤ n) ha) (by simp)
-    · exact bcor_mem_box (by simp) (bcor_uIcc_natAbs hs ha)
-  · intro z hz
-    rcases (hW2supp z).mp (W₂.support_bypass_subset_support hz) with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
-    · exact bcor_mem_box (by simp) (bcor_uIcc_natAbs (by simp : ((n:ℤ)).natAbs ≤ n) ha)
-    · exact bcor_mem_box (bcor_uIcc_natAbs ht ha) (by simp)
-  · intro z hz
-    rcases (hW3supp z).mp (W₃.support_bypass_subset_support hz) with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
-    · refine bcor_mem_box ?_ (by simp)
-      have : (-(n : ℤ)).natAbs ≤ n := by simp
-      exact bcor_uIcc_natAbs this ha
-    · exact bcor_mem_box (by simp) (bcor_uIcc_natAbs hr ha)
-  · intro z h1 h2
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    rcases h1' with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ <;>
-      rcases h2' with ⟨b, hb, hz⟩ | ⟨b, hb, hz⟩
-    · have e0 := congrFun hz 0; have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0 e1
-      subst e0; rfl
-    · exfalso; have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e1
-      omega
-    · exfalso; have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      omega
-    · exfalso
-      have e0 := congrFun hz 0; have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0 e1
-      rw [Set.mem_uIcc] at ha hb
-      have hsn : s = (n : ℤ) := by omega
-      have htn : t = (n : ℤ) := by omega
-      exact h12 (by rw [hsn, htn])
-  · intro z h1 h3
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h1' with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with ⟨b, hb, hz⟩ | ⟨b, hb, hz⟩
-    · have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      rw [Set.mem_uIcc] at ha hb
-      have : a = 0 := by omega
-      subst this; rfl
-    · exfalso
-      have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      rw [Set.mem_uIcc] at ha
-      omega
-    · exfalso
-      have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      rw [Set.mem_uIcc] at hb
-      omega
-    · exfalso
-      have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      omega
-  · intro z h2 h3
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h2' with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with ⟨b, hb, hz⟩ | ⟨b, hb, hz⟩
-    · have e0 := congrFun hz 0; have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0 e1
-      rw [Set.mem_uIcc] at ha hb
-      have : a = 0 := by omega
-      subst this; ext i; fin_cases i <;> simp_all
-    · exfalso
-      have e0 := congrFun hz 0
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0
-      omega
-    · exfalso
-      have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e1
-      omega
-    · exfalso
-      have e0 := congrFun hz 0; have e1 := congrFun hz 1
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0 e1
-      rw [Set.mem_uIcc] at ha hb
-      have htn : t = (-(n : ℤ)) := by omega
-      have hrn : r = (n : ℤ) := by omega
-      exact h23 (by rw [htn, hrn])
+    W₃.bypass_isPath, ?box₁, ?box₂, ?box₃, ?_, ?_, ?_⟩
+  case box₁ | box₂ | box₃ =>
+    intro z hz
+    replace hz := Walk.support_bypass_subset_support _ hz
+    simp only [W₁, W₂, W₃, sw_lshape_support_eq, Walk.mem_support_append_iff,
+      sw_vertSeg_mem_support, sw_horizSeg_mem_support, Set.mem_uIcc] at hz
+    rcases hz with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ <;> apply bcor_mem_box <;> omega
+  -- Compare the coordinates of a common point, segment by segment.
+  all_goals
+    intro z hi hj
+    replace hi := Walk.support_bypass_subset_support _ hi
+    replace hj := Walk.support_bypass_subset_support _ hj
+    simp only [W₁, W₂, W₃, sw_lshape_support_eq, Walk.mem_support_append_iff,
+      sw_vertSeg_mem_support, sw_horizSeg_mem_support, Set.mem_uIcc] at hi hj
+    rcases hi with ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩ <;>
+      rcases hj with ⟨b, hb, hz⟩ | ⟨b, hb, hz⟩ <;>
+      simp only [Matrix.vecCons_inj, eq_self_iff_true, and_true, true_and] at hz ⊢ <;> omega
 
 /-- For `n ≥ 1` and `|y₁|, |y₂|, |x|, |y| ≤ n` with `y₁ < y₂ < n`, there are corridors in `B_n`
 to `(n, y₁)`, `(n, y₂)` and `(x, y)` whenever the third target lies on the top side (`y = n`), on

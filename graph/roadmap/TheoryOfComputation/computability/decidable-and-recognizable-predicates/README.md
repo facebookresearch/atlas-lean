@@ -9,6 +9,7 @@
 - [Bounded universal quantification preserves recursive enumerability](forall-mem.md)
 - [Searching a computable list with a computable test is computable](computable-list-any.md)
 - [Selection for r.e. relations](exists-partrec-choose.md)
+- [Merging two partial recursive functions on the natural numbers](merging-two-partial-recursive-functions.md)
 - [Existential projection preserves recursive enumerability](exists.md)
 - [Recursively enumerable predicates](recursively-enumerable-predicates.md)
 - [Recursive enumerability under pointwise equivalence](recursive-enumerability-under-pointwise-equivalence.md)

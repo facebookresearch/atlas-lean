@@ -9,7 +9,7 @@ The **coefficient gap** of $V$ is $k-i$. It measures the difference between the 
 ## Depends on
 
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
-- [The coefficient of the linear term tests simplicity](linear-coefficient.md)
+- [The coefficient of the linear term tests simplicity](linear-coefficient-criterion.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on

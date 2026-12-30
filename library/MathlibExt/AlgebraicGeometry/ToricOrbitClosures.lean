@@ -216,7 +216,9 @@ private def trivialOn (σ : Cone n) (u : Lattice n) : Prop := ∀ x ∈ σ, char
 
 private lemma trivialOn_zero : trivialOn σ 0 := by simp [trivialOn, character]
 
-private lemma trivialOn_add {u v : dualSemigroup τ} (hle : σ ≤ τ) :
+/-- Only nonnegativity of the characters on `σ` is used, so the inclusion of duals suffices;
+a face `σ ≤ τ` is the special case. -/
+private lemma trivialOn_add {u v : dualSemigroup τ} (hle : dualSemigroup τ ≤ dualSemigroup σ) :
     trivialOn σ (u.val + v.val) ↔ trivialOn σ u.val ∧ trivialOn σ v.val := by
   have add (x : RealSpace n) : character n (u.val + v.val) x =
       character n u.val x + character n v.val x := by
@@ -225,7 +227,7 @@ private lemma trivialOn_add {u v : dualSemigroup τ} (hle : σ ≤ τ) :
   · intro hz
     have eqs (x : RealSpace n) (hx : x ∈ σ) :
         character n u.val x = 0 ∧ character n v.val x = 0 :=
-      (add_eq_zero_iff_of_nonneg (u.property x (hle hx)) (v.property x (hle hx))).mp
+      (add_eq_zero_iff_of_nonneg (hle u.property x hx) (hle v.property x hx)).mp
         ((add x).symm.trans (hz x hx))
     exact ⟨fun x hx ↦ (eqs x hx).1, fun x hx ↦ (eqs x hx).2⟩
   · rintro ⟨hu, hv⟩ x hx
@@ -240,7 +242,7 @@ private def faceCharacter (h : σ ≤ τ) : Multiplicative (dualSemigroup τ) �
   · intro u v
     change (if trivialOn σ (u.toAdd.val + v.toAdd.val) then
       AddMonoidAlgebra.single (u.toAdd + v.toAdd) 1 else 0) = _
-    rw [trivialOn_add (u := u.toAdd) (v := v.toAdd) h]
+    rw [trivialOn_add (u := u.toAdd) (v := v.toAdd) (fun _ hw x hx ↦ hw x (h hx))]
     by_cases hu : trivialOn σ u.toAdd.val <;> by_cases hv : trivialOn σ v.toAdd.val <;>
       simp [hu, hv]
 
@@ -282,7 +284,7 @@ private lemma orbitIdeal_eq_ker {F : FiniteFan n} {s t : F.Face} (h : s.val.IsFa
     · rw [ite_eq_left hu]
       by_contra hn
       obtain ⟨v, hv, d, rfl⟩ := hf u (Finsupp.mem_support_iff.mpr hn)
-      exact hv ((trivialOn_add (u := d) (v := v) h.le).mp hu).2
+      exact hv ((trivialOn_add (u := d) (v := v) (fun _ hw x hx ↦ hw x (h.le hx))).mp hu).2
     · simp [hu]
   · intro hf u hu
     refine ⟨u, ?_, 0, (zero_add _).symm⟩
@@ -541,7 +543,7 @@ private def perpMonomial (h : σ ≤ τ) : Multiplicative (dualSemigroup τ) →
     AddMonoidAlgebra.single ⟨u.toAdd.val, hz⟩ 1 else 0
   map_one' := by dsimp; simp only [dite_eq_left trivialOn_zero]; rfl
   map_mul' u v := by
-    have iff := trivialOn_add (u := u.toAdd) (v := v.toAdd) h
+    have iff := trivialOn_add (u := u.toAdd) (v := v.toAdd) (fun _ hw x hx ↦ hw x (h hx))
     change (if hz : trivialOn σ (u.toAdd.val + v.toAdd.val) then
       AddMonoidAlgebra.single (⟨u.toAdd.val + v.toAdd.val, hz⟩ : perpendicular σ) (1 : ℂ)
       else 0) = _

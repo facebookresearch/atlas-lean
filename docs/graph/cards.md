@@ -1,22 +1,66 @@
-# Cards: the graph's reading level
+# Placing pages and cards
 
-A **card** groups statement pages into a reader-facing unit—a **concept card**
+**Readers find a result by where it sits.** This guide shows how to choose a folder for a
+result's page in the ATLAS graph, gather the pages of one idea into a *card*, and move or
+replace a page without breaking its old address.
+
+## Placing pages
+
+- **Follow the taxonomy** (`graph/taxonomy.json`, `graph/taxonomy/`): subject,
+  field, any depth of subfields, then topic folders (cards may group pages
+  inside a topic: [Cards](#cards)). Subjects with fields hold only field
+  folders; unplaced modules sit in `not-yet-classified/` ("Unsorted yet").
+- **List each page and subfolder on its parent folder's `README.md`.**
+  Unlisted planned pages and subfolders do not appear in site navigation.
+- **One annotation per page,** a JSON row in `graph/links/<id[3:5]>/<id>.json` that
+  credits at most one Lean declaration; folder rows carry sibling navigation.
+- For a module or folder move, follow [Moving a page](#moving-a-page).
+  A Lean PR moving declarations to a new module leaves placement
+  to the next [graph-sync batch](maintaining.md#graph-sync-batches).
+
+## Library navigation
+
+`graph/coverage/README.md` ends with a hand-written `## Library navigation`
+section (for `Domains`, `CSLibExt` and `PhyslibExt`, linked from the root's
+"Lean libraries"). Classify entries by source module and distinguish planned
+from implemented destinations. Keep that exact H2, its three H3 library
+headings and no other H2 (else regeneration refuses), and never edit the
+generated counts.
+
+## Moving a page
+
+Use `autoform move`. It keeps the page's `id` and rewrites the links to it, including the
+one in its annotation, whose file stays put. In the same PR:
+
+- record each move in the [move ledger](#move-ledger);
+- move the page's listing to its new folder's `README.md`;
+- if a module or folder changes place, update its placement in `graph/taxonomy/` (a move
+  into a card in the same topic changes none);
+- if you move, rename or delete a folder, update any placement whose `"folder"` key names it.
+
+To regroup an overfull folder, first merge the tool's `--base` (`origin/main` by default),
+then use `scripts/graph/regroup_folder.py` (`--help` / docstring for modes; run once per PR
+or pass `--fragment`). Grouping and folder titles remain your choice.
+
+## Cards
+
+<a id="cards-the-graphs-reading-level"></a>A **card** groups statement pages into a reader-facing unit—a **concept card**
 (definition with basic facts) or a **result card** (theorem with serving
 lemmas)—without replacing them: statement pages keep their annotations,
 readiness, tasks and status, and card edges derive from statement edges
 (`scripts/graph/cards.py`).
 
 Here, a *statement page* (*leaf*) is any non-folder page under `graph/roadmap/`;
-it is *credited* if its annotation names an ATLAS or Mathlib declaration, and
-*page-only* (planned) otherwise.
+it is *credited* if its annotation credits an ATLAS or Mathlib declaration, and
+*page-only* (planned) otherwise. <a id="counterparts"></a>A page-only statement
+page may record [counterparts](data.md#counterparts) in its own row.
 
-## A card is a folder
+### A card is a folder
 
 A card is a folder whose `README.md` annotation carries
 `extensions["org.atlas-wiki"]["card"]`. Convert an existing single-idea topic
 or module folder in place (nothing moves), or gather its pages into a new
-subfolder with `autoform move` (keeps ids, rewrites links) and record each move
-in the [move ledger](#move-ledger) (mint missing `id`s before moving).
+subfolder as [Moving a page](#moving-a-page) says (mint missing `id`s first).
 
 ```json
 {"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/<field>/<topic>/<card>/README.md"}],
@@ -32,7 +76,7 @@ in the [move ledger](#move-ledger) (mint missing `id`s before moving).
 
 | Field | Required | Meaning |
 |---|---|---|
-| row `id` | yes | The card's identity ([What the tools own](rules.md#what-the-tools-own)). A folder that becomes a card keeps its id; a missing one is minted fresh. |
+| row `id` | yes | The card's identity ([What the tools own](data.md#what-the-tools-own)). A folder that becomes a card keeps its id; a missing one is minted fresh. |
 | `kind` | yes | `concept` or `result`. |
 | `main_article_id` | yes | The `id` of the card's main statement. |
 | `importance` | yes | `landmark`, `key` or `supporting`, as reviewed. |
@@ -40,18 +84,18 @@ in the [move ledger](#move-ledger) (mint missing `id`s before moving).
 | `supports` | no | Ids of statement pages outside the folder that the card presents, such as shared lemmas. Shown, never counted. |
 | `seeds` | no | Provenance of an imported outline record: exactly `source`, `node` and `revision`, a full commit. |
 
-A card record belongs only on a folder-page row. The row credits no
-declaration: it has no `object`, `kind`, `status` or held marker, and no
-`org.autoform` keys other than `navigation` and `area`. The folder page has no frontmatter and uses plain
+A card record belongs only on a folder-page row. The row credits no declaration: outside
+the `card` record it has no `object`, `kind`, `status` or held marker, and no `org.autoform`
+keys other than `navigation` and `area`. The folder page has no frontmatter and uses plain
 Markdown with no raw HTML (Autoform publishes HTML as typed text):
 
 - `# Title`: concept or result name.
 - Opening (before first `##`): main statement or definition in words, with
-  every meaning-changing hypothesis ([Writing pages](rules.md#writing-pages)).
+  every meaning-changing hypothesis ([Writing pages](pages.md#writing-pages)).
 - `## Idea`: brief learner explanation (significance, intuition, proof idea or
   example).
 - `## Statements`: each statement page in the folder exactly once, main first, one top-level item each
-  opening `- [title](../page.md)` with a visible title (optional trailing note
+  opening `- [title](page.md)` with a visible title (optional trailing note
   explaining why it is there).
 - `## Background` (optional): teaching links to prerequisite cards (never count
   for readiness, status or derived edges). Elsewhere, link another card only to
@@ -64,7 +108,7 @@ Markdown with no raw HTML (Autoform publishes HTML as typed text):
 - Never `## Depends on`, `## Proof depends on` or `## Informally uses` (edges
   derive from statements; proof citations belong on the statement page).
 
-## Identity and membership
+### Identity and membership
 
 - Identity is the row `id`, whatever its path; never reuse an `id`.
 - The main statement is a statement page in the folder with an `id`. It heads
@@ -85,32 +129,7 @@ Markdown with no raw HTML (Autoform publishes HTML as typed text):
   as unassigned, never inside or below the card. No new page may take a
   folder name or an address in the move ledger.
 
-## Counterparts
-
-A planned statement page (one whose annotation links no Lean declaration) may
-record its counterparts, the Mathlib or ATLAS declarations that state its
-result or a close form, under `extensions["org.atlas-wiki"]["counterpart"]` of
-its own row, never in the links folder's defaults or a card record, as a list
-of one or more records:
-
-```json
-"counterpart": [{"mathlib": "<Mathlib name>", "relation": "weaker",
-                 "needs": [{"mathlib": "<Mathlib name>"}, {"atlas": "<ATLAS name>"}]}]
-```
-
-- Exactly one of `mathlib` or `atlas`: full Lean name without `_root_.`.
-- `relation`: `same` (states page), `stronger` (implies it), `weaker` (implied
-  by it) or `variant` (related, neither).
-- `needs` (optional): other `{"mathlib": name}` / `{"atlas": name}`
-  declarations combining with it to give the page's statement.
-
-No extra keys, no duplicate declaration in a list, and no self-reference in
-`needs`. Verify clause by clause against pinned Mathlib or project Lean before
-writing. Counterparts are data only (no credit, edges, readiness, status or
-derived data; `needs` are not prerequisites). `scripts/graph/cards.py check`
-verifies form and place; review checks existence and claim.
-
-## Derived data and checks
+### Derived data and checks
 
 `scripts/graph/cards.py rollup` writes uncommitted `build/cards.json`: card
 `uses`/`needs` from statement dependencies and the
@@ -126,9 +145,9 @@ strict check (dependencies equal Lean extraction) and `rollup`.
 
 ## Move ledger
 
-The move ledger records every change that retires an address, one JSON object a
-line, never rewritten. Paths are Autoform ids, below `roadmap/` and without
-`.md`:
+The move ledger records every change that retires an address, so that the website can send
+readers on to its replacement: one JSON object a line, never rewritten. Paths are Autoform
+ids, below `roadmap/` and without `.md`:
 
 - a moved statement page:
   `{"page": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
@@ -165,8 +184,7 @@ extracts rows appended to the frozen file) and write rows in order.
 Every row must follow the rows it builds on (prior move-in, freeing retirement,
 or retirement whose replacements lead to a move-out). Fragments without a
 vouched order must be independent: neither may write anything the other
-reads or writes. On interacting
-fragments:
+reads or writes. On interacting fragments:
 
 - new fragment sorting before an interacting base fragment:
   `python scripts/graph/card_moves.py new-moves --restamp <file>`;
@@ -180,7 +198,8 @@ final replacement may live there and move away once, by a later row. With
 new stamps are at most an hour ahead of the check's clock, and the new
 fragments satisfy the ordering rules.
 
-`python scripts/graph/cards.py moves OUTPUT.json` checks chains against the
-live annotations and roadmap: each ends at an entry with its starting `id`.
-It writes the website's move receipt. The strict check also replays changes
-since the base and fails on a missing entry with no move or retirement row.
+`python scripts/graph/cards.py moves OUTPUT.json` checks the ledger against the live
+annotations and roadmap and writes the website's move receipt. A chain of moves must end at
+an entry with its starting `id`; a retirement names another in `replaced_by`. The strict
+check also replays changes since the base and fails on a missing entry with no move or
+retirement row.

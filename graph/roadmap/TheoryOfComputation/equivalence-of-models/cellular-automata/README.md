@@ -35,7 +35,7 @@ The group conventions specialize to the lattice model below.
 - [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
 - [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
 - [Communication-bounded cellular automata](communication-bounded-cellular-automata/README.md)
-- [Conjugacy of cellular automata is undecidable](conjugacy-of-cellular-automata-is-undecidable.md)
+- [Conjugacy of cellular automata](conjugacy-of-cellular-automata/README.md)
 - [Stochastic cellular automata and their global functions](stochastic-cellular-automata-and-global-functions.md)
 - [Surjectivity is equivalent to preserving the uniform configuration measure](cellular-automaton-surjective-iff-preserves-uniform-measure.md)
 - [Surjectivity of cellular automata is undecidable in every fixed dimension at least two](cellular-automaton-surjectivity-undecidable-in-dimension-at-least-two.md)

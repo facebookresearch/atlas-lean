@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [The Lee map of a movie](lee-map-of-a-movie.md)
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](../combinatorial-link-polynomials/oriented-reidemeister-moves.md)
 - [Lee canonical orientation generators](lee-canonical-orientation-generators.md)
 
 ## Proof depends on

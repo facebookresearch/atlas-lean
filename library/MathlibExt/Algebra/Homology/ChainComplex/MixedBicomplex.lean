@@ -367,13 +367,6 @@ theorem mixedColumnMap_horizontal_comm (p : ℕ) :
   · exact (mixedColumn_isZero K (p + 1) q (by omega)).eq_of_src _ _
 
 include hComponent in
-private theorem mixedColumnMap_comm (p : ℕ) :
-    mixedColumnMap f (p + 1) ≫ mixedHorizontalMap L H' p =
-      mixedHorizontalMap K H p ≫ mixedColumnMap f p :=
-  mixedColumnMap_horizontal_comm (H := H) (f := f) (H' := H')
-    (hComponent := hComponent) (p := p)
-
-include hComponent in
 /-- Compatible original chain maps give an actual map of the native mixed bicomplexes. -/
 def mixedBicomplexMap : mixedBicomplex K H hSquare ⟶ mixedBicomplex L H' hSquare' :=
   ChainComplex.ofHom (mixedColumnMap f) (fun p => by

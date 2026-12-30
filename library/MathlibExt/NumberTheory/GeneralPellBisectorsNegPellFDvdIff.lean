@@ -143,10 +143,10 @@ private theorem cancel_unit {d n : ℕ} (k : ℕ) {x : ℤ}
   ((isUnit_one.neg.pow n).neg.pow k).dvd_mul_left.mp h
 
 /-- The first coordinate is coprime to `d` times the second. -/
-private theorem coprime {d : ℕ} (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) (hn : 0 < n) :
+private theorem coprime {d : ℕ}
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) :
     IsCoprime (negPellF d n) ((d : ℤ) * negPellG d n) := by
-  have h := negPell_gcd_eq_one d hd hneg n hn
+  have h := negPell_gcd_eq_one d hneg n
   have hc1 : IsCoprime (negPellF d n) (d : ℤ) :=
     (Int.isCoprime_iff_gcd_eq_one.mpr h.1).symm
   have hc2 : IsCoprime (negPellF d n) (negPellG d n) :=
@@ -285,7 +285,7 @@ private theorem forward {d m n : ℕ} (hd : 1 < d)
       have h5 : negPellF d n ∣ (d : ℤ) * negPellG d n * negPellG d (m % n) :=
         cancel_unit k h4
       have h6 : negPellF d n ∣ negPellG d (m % n) :=
-        (coprime hd hneg n hn).dvd_of_dvd_mul_left h5
+        (coprime hneg n).dvd_of_dvd_mul_left h5
       rcases Nat.eq_zero_or_pos (m % n) with hr0 | hrpos
       · rw [hr0] at hsplit
         refine ⟨⟨m / n, ?_⟩, ⟨k, hk⟩⟩

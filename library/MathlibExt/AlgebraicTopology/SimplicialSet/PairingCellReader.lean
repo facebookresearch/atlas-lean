@@ -29,11 +29,12 @@ namespace SSet.Subcomplex.PairingCore
 private theorem index_val_eq_of_eq {X : SSet.{u}} {x y x' y' : X.S}
     (hx : x = x') (hy : y = y')
     (h : S.IsUniquelyCodimOneFace x y) (h' : S.IsUniquelyCodimOneFace x' y')
-    {d d' : ℕ} (hd : x.dim = d) (hd' : x'.dim = d') (hdd : d = d') :
+    {d d' : ℕ} (hd : x.dim = d) (hd' : x'.dim = d') :
     (h.index hd).val = (h'.index hd').val := by
   cases hx
   cases hy
-  cases hdd
+  cases hd
+  cases hd'
   rfl
 
 private theorem simplex_map_eq_of_eq {X : SSet.{u}} {A : X.Subcomplex} {x y : A.N} (h : x = y) :
@@ -60,7 +61,7 @@ theorem rankCell_index_val :
   have hy : (h.pairing.p c.s).val.toS = (h.type₁ s).toS :=
     congrArg (fun z : A.N => z.toS) (h.type₁_pairing s).symm
   have hv := index_val_eq_of_eq hx hy (h.pairing.isUniquelyCodimOneFace c.s)
-    (h.isUniquelyCodimOneFace s) rfl rfl (rankCell_dim h f s hs)
+    (h.isUniquelyCodimOneFace s) rfl rfl
   exact hv.trans (congrArg Fin.val (h.isUniquelyCodimOneFace_index s))
 
 /-- The whole original missing-face index agrees with the indexed pairing-core index. -/

@@ -15,7 +15,6 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Data.Set.Prod
-import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -23,7 +22,6 @@ import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 import Mathlib.MeasureTheory.Measure.NullMeasurable
 import Mathlib.Order.Interval.Set.Disjoint
 import Mathlib.Topology.Order.Basic
@@ -33,7 +31,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.LurothConsecutiveDigitsLeVolumeLurothDigitsGe
 import MathlibExt.NumberTheory.LurothConsecutiveDigitsVolumeLurothCylinder
+import MathlibExt.NumberTheory.LurothConvergent
 
 /-!
 # Upper bound for a Lüroth digit superlevel set
@@ -48,51 +48,16 @@ Consecutive Digits in Lüroth Series*, INTEGERS 24 (2024), Article A67.
 -/
 
 open MeasureTheory Filter
+open MetaMathlibExt renaming lurothCylinder → cylSet
 open scoped ENNReal
 
 namespace MetaMathlibExt
 namespace volume_lurothDigits_ge_le
 
-private abbrev unitInterval := Set.Ioc (0 : ℝ) 1
-
-private theorem digit_gt_one {y : ℝ} (hy : y ∈ Set.Ioc 0 1) : 1 < lurothDigit y :=
-  Nat.lt_add_one_iff.mpr <| (Nat.one_le_floor_iff _).2 <|
-    (le_div_iff₀ hy.1).2 (by simpa using hy.2)
-
-private theorem mapsTo : Set.MapsTo lurothMap (Set.Ioc 0 1) (Set.Ioc 0 1) := by
-  intro y hy
-  let a : ℝ := ⌊1 / y⌋₊
-  have ha : 0 < a := by
-    exact Nat.cast_pos.mpr (Nat.succ_lt_succ_iff.mp (digit_gt_one hy))
-  have hlo : a * y ≤ 1 := (le_div_iff₀ hy.1).1 (Nat.floor_le (one_div_nonneg.mpr hy.1.le))
-  have hhi : 1 < (a + 1) * y := (div_lt_iff₀ hy.1).1 (Nat.lt_floor_add_one _)
-  have hmap : lurothMap y = a * ((a + 1) * y - 1) := by
-    simp [lurothMap, lurothDigit, a]
-    ring
-  rw [Set.mem_Ioc, hmap]
-  refine ⟨mul_pos ha (sub_pos.mpr hhi), ?_⟩
-  nlinarith [mul_le_mul_of_nonneg_left hlo (show 0 ≤ a + 1 by positivity)]
-
-private theorem digit_ge_two {x : ℝ} (hx : x ∈ unitInterval) (k : ℕ) :
+private theorem digit_ge_two {x : ℝ} (hx : x ∈ lurothInterval) (k : ℕ) :
     2 ≤ lurothDigitSeq x k :=
-  digit_gt_one (mapsTo.iterate k hx)
+  one_lt_lurothDigit (mapsTo_lurothMap.iterate k hx)
 
--- The digit sequence is measurable by the imported joint law of the digits, which also gives
--- the cylinder masses through `volume_lurothCylinder`.
-private theorem cylinder_measurable {n : ℕ} (c : Fin n → ℕ) :
-    MeasurableSet {x ∈ unitInterval | ∀ j : Fin n, lurothDigitSeq x j = c j} := by
-  obtain ⟨_, _, _, hmp⟩ :=
-    volume_lurothConsecutiveDigits_zero_one_integral.measurePreserving_digitSeq
-  have hset : {x ∈ unitInterval | ∀ j : Fin n, lurothDigitSeq x j = c j} =
-      (⋂ j : Fin n, (fun x => lurothDigitSeq x j) ⁻¹' {c j}) ∩ unitInterval := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage,
-      Set.mem_singleton_iff, unitInterval, Set.mem_Ioc]
-    tauto
-  rw [hset]
-  exact (MeasurableSet.iInter fun j : Fin n =>
-    ((measurable_pi_apply (j : ℕ)).comp hmp.measurable) (measurableSet_singleton _)).inter
-    measurableSet_Ioc
 private theorem oneD_integral (a : ℕ) (ha : 2 ≤ a) :
     ∫ x in Set.Ioc (a : ℝ) ((a : ℝ) + 1), (1 : ℝ) / x ^ 2 =
       1 / ((a : ℝ) * ((a : ℝ) + 1)) := by
@@ -239,10 +204,8 @@ private theorem cube_compare {m : ℕ} (a : Fin m → ℕ) (ha : ∀ i, 2 ≤ a 
   exact Finset.prod_le_prod fun i _ => coord_le a ha i
 private def levelSet {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) : Set (Fin m → ℕ) :=
   {a | (∀ i, 2 ≤ a i) ∧ y ≤ F (fun i => (a i : ℝ))}
-private def cylSet {m : ℕ} (a : Fin m → ℕ) : Set ℝ :=
-  {x ∈ unitInterval | ∀ j : Fin m, lurothDigitSeq x j = a j}
 private theorem union_eq {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) :
-    {x ∈ unitInterval | y ≤ F (fun i => (lurothDigitSeq x i : ℝ))} =
+    {x ∈ lurothInterval | y ≤ F (fun i => (lurothDigitSeq x i : ℝ))} =
       ⋃ s : levelSet F y, cylSet s.val := by
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_iUnion, cylSet, levelSet]
@@ -268,10 +231,10 @@ private theorem cyl_disjoint {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) :
   have h2 := hx2.2 i
   exact hi (h1.symm.trans h2)
 private theorem cyl_union_meas {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) :
-    volume {x ∈ unitInterval | y ≤ F (fun i => (lurothDigitSeq x i : ℝ))} =
+    volume {x ∈ lurothInterval | y ≤ F (fun i => (lurothDigitSeq x i : ℝ))} =
       ∑' s : levelSet F y, volume (cylSet s.val) := by
   rw [union_eq F y]
-  exact measure_iUnion (cyl_disjoint F y) fun s => cylinder_measurable s.val
+  exact measure_iUnion (cyl_disjoint F y) fun s => measurableSet_lurothCylinder s.val
 private theorem cube_disjoint_subtype {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) :
     Pairwise (Function.onFun Disjoint (fun s : levelSet F y => cube s.val)) := by
   intro s t hst

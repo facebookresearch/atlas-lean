@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.KruskalWallisRankSumMoments
 public import Mathlib.Data.Fintype.CardEmbedding
+import MathlibExt.Probability.Statistics.RankPowerSums
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -21,10 +22,11 @@ import Mathlib.Tactic.Ring
 
 The uniform-injection averaging identity gives finite-population sampling without replacement.
 Exchangeability and the identity that a centered population sums to zero then determine all
-five fourth-moment equality patterns. The population power sums are calculated by induction.
-These are the fourth-moment inputs of the Kruskal–Wallis null variance calculation.
+five fourth-moment equality patterns. These are the fourth-moment inputs of the Kruskal–Wallis
+null variance calculation.
 
-The proof uses the permutation-averaging lemmas from `KruskalWallisRankSumMoments`.
+The proof uses the permutation averages and centered sums from `KruskalWallisRankSumMoments`,
+and supplements `RankPowerSums` with the sums of cubes and fourth powers.
 -/
 
 set_option autoImplicit false
@@ -254,35 +256,10 @@ private theorem permAverage_zeroSum_quad_fourth (φ : Fin N → ℝ) (hφ : ∑ 
   apply (eq_div_iff (mul_ne_zero (mul_ne_zero (mul_ne_zero hN0 hN1) hN2) hN3)).2
   linear_combination hsum
 
-private lemma rank_power_one (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) = (n : ℝ) * (n + 1) / 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
-
 /-- The centered ranks sum to zero under every permutation, including the empty population. -/
 public theorem sum_centered_rank_zero (σ : Equiv.Perm (Fin N)) :
     (∑ i : Fin N, ((((σ i : Fin N) : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2)) = 0 := by
-  rw [Equiv.sum_comp σ (fun a : Fin N => ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2)]
-  simp only [Finset.sum_sub_distrib, rank_power_one, Finset.sum_const,
-    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring
-
-private lemma rank_power_two (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) ^ 2 = (n : ℝ) * (n + 1) * (2 * n + 1) / 6 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
+  exact (Equiv.sum_comp σ (centred N)).trans sum_centred
 
 private lemma rank_power_three (n : ℕ) :
     ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) ^ 3 = (n : ℝ) ^ 2 * (n + 1) ^ 2 / 4 := by
@@ -316,15 +293,10 @@ private theorem sum_centered_rank_fourth (n : ℕ) :
           (2 * ((n : ℝ) + 1)) * (((j : ℕ) : ℝ) + 1) ^ 3 +
           (3 * ((n : ℝ) + 1) ^ 2 / 2) * (((j : ℕ) : ℝ) + 1) ^ 2 -
           (((n : ℝ) + 1) ^ 3 / 2) * (((j : ℕ) : ℝ) + 1) + ((n : ℝ) + 1) ^ 4 / 16 := by ring
-  have hlinear := rank_power_one n
-  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul] at hlinear
-  have hval : (∑ j : Fin n, ((j : ℕ) : ℝ)) = (n : ℝ) * (n - 1) / 2 := by
-    linarith
-  simp only [hexpand, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    rank_power_two, rank_power_three, rank_power_four,
+  rw [Finset.sum_congr rfl (fun j _ => hexpand j), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp only [← Finset.mul_sum, sum_ranks, sum_sq_ranks, rank_power_three, rank_power_four,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  rw [hval]
   ring
 
 /-- The centered ranks `y a = a + 1 - (n + 1)/2` of the positions `a : Fin n` have sum `0`,
@@ -334,15 +306,8 @@ private lemma centered_rank_power_sums (n : ℕ) :
     let y : Fin n → ℝ := fun a => ((a : ℕ) : ℝ) + 1 - ((n : ℝ) + 1) / 2
     (∑ a, y a = 0) ∧ (∑ a, y a ^ 2 = (n : ℝ) * (n ^ 2 - 1) / 12) ∧
       (∑ a, y a ^ 4 = (n : ℝ) * (n ^ 2 - 1) * (3 * n ^ 2 - 7) / 240) := by
-  intro y
-  refine ⟨sum_centered_rank_zero (1 : Equiv.Perm (Fin n)), ?_, sum_centered_rank_fourth n⟩
-  have hexpand (a : Fin n) : y a ^ 2 =
-      (((a : ℕ) : ℝ) + 1) ^ 2 - ((n : ℝ) + 1) * (((a : ℕ) : ℝ) + 1) +
-        ((n : ℝ) + 1) ^ 2 / 4 := by dsimp [y]; ring
-  rw [Finset.sum_congr rfl (fun a _ => hexpand a), Finset.sum_add_distrib,
-    Finset.sum_sub_distrib, ← Finset.mul_sum, rank_power_two, rank_power_one]
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  ring
+  refine ⟨sum_centred (N := n), ?_, sum_centered_rank_fourth n⟩
+  simpa only [sq, centred] using sum_centred_sq (N := n)
 
 /-- **The five fourth moments of centered ranks.** Let `N ≥ 4` and let
 `Y_i = σ i + 1 - (N + 1)/2` for a uniform permutation `σ` of the `N` positions. Write

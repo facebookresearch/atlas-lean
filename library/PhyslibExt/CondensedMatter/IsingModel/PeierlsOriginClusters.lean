@@ -232,12 +232,12 @@ lemma pcc_peierlsContourBound_of_origin (n : ℕ) (β : ℝ)
     PeierlsContourBound d n β :=
   le_trans (pcc_probOriginMinus_le_sum_origin n β) hCount
 
-lemma pcc_peierls_long_range_order_of_origin (hd : 2 ≤ d)
+lemma pcc_peierls_long_range_order_of_origin
     (hCount : ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β → OriginContourCountBound d n β) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       plusMeasure d n β 0 ≠ minusMeasure d n β 0 := by
   obtain ⟨β₀, hβ₀⟩ := hCount
-  refine peierls_long_range_order' hd ⟨β₀, fun n β hβ => ?_⟩
+  refine peierls_long_range_order' ⟨β₀, fun n β hβ => ?_⟩
   exact pcc_peierlsContourBound_of_origin n β (hβ₀ n β hβ)
 
 end Ising

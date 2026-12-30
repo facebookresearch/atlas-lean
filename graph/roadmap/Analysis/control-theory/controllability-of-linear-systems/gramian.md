@@ -1,6 +1,6 @@
 # Controllability Gramian
 
-For $\dot x = A x + B u$ on finite-dimensional real inner product spaces $E$ (state) and $U$ (control) and $T \in \mathbb{R}$, the **controllability Gramian** is the operator
+For $\dot x = A x + B u$ on complete real inner product spaces $E$ (state) and $U$ (control), so that the adjoints below exist, and $T \in \mathbb{R}$, the **controllability Gramian** is the operator
 
 $$W_T = \int_0^T e^{sA} B B^* e^{sA^*} \, ds : E \to E,$$
 

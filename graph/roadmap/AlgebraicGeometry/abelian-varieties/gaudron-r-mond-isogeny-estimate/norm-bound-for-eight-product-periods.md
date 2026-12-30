@@ -8,7 +8,9 @@ where $h_F(C) = [L : \mathbb{Q}]^{-1}(\log \#(\omega / s \mathcal{O}_L) - \sum_{
 
 ## Depends on
 
+- [Number fields and their rings of integers](../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md), for $k$ and $\mathcal{O}_L$
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md)
+- [Poincaré's complete reducibility theorem](complete-reducibility/poincare-reducibility.md), for the definition of simplicity over $k$
 - [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md)
 - [Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md)
 - [Polarization](../rigidity-line-bundles-and-duality/polarization.md)
@@ -23,12 +25,7 @@ where $h_F(C) = [L : \mathbb{Q}]^{-1}(\log \#(\omega / s \mathcal{O}_L) - \sum_{
 - [Transference bound for the period lattice of a polarized abelian variety](period-lattice-transference-bound.md)
 - [Autissier's matrix lemma](autissier-matrix-lemma-proof/matrix-lemma.md)
 - [Raynaud's estimate for the Faltings height under isogeny](../stable-faltings-height/raynaud-isogeny-estimate/isogeny-height-estimate.md)
-
-## Expansion
-
-- Define a number field as a finite field extension of $\mathbb{Q}$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
-- Define a $k$-simple abelian variety over $k$ as a nonzero abelian variety over $k$ having no nonzero proper abelian subvariety defined over $k$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.4, p. 2094).
-- Prove the numerical inequality $\frac{6 \times 16^2}{(7/8)\pi}(136 + 68\log(16\pi^2)) \le e^{12.5}$ (Gaudron and Rémond 2014, proof of Lemme 8.4, p. 2094).
+- [The constant for the norms of the eight periods](../../../Analysis/inequalities/numerical-constants-of-the-gaudron-r-mond-isogen/eight-periods-constant-le-exp.md), for the bound by $e^{12.5}$ at $\varepsilon = 1/8$
 
 ## Sources
 

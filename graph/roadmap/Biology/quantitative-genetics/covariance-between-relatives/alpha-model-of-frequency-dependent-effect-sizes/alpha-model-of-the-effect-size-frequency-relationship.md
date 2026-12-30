@@ -8,13 +8,13 @@ for a single parameter $\alpha \in \mathbb{R}$. Since a biallelic variant at Har
 
 $$\mathbb{E}[2x(1 - x)\beta^2 \mid x] \;\propto\; \big(x(1 - x)\big)^{1 + \alpha}.$$
 
-Hence $\alpha = 0$ means effect sizes independent of frequency (common variants contribute more heritability), $\alpha = -1$ means every variant contributes the same expected heritability regardless of frequency, and $\alpha < 0$ means rare variants have larger effects, the signature expected under negative selection on trait-affecting alleles.
+Hence $\alpha = 0$ means that the mean squared effect $\mathbb{E}[\beta^2 \mid x]$ does not depend on frequency (common variants then contribute more expected heritability), $\alpha = -1$ means every variant contributes the same expected heritability regardless of frequency, and $\alpha < 0$ means rare variants have larger mean squared effects, a heritability bias towards rare variants that indicates some amount of negative selection.
 
-**Stabilizing selection produces $\alpha < 0$.** With Gaussian fitness $w(z) = \exp(-(M - z)^2 / (2V_S))$ centered at the population mean $M$, a causal allele with effect $\beta$ at frequency $x$ changes on average by
+**Stabilizing selection is underdominant.** With Gaussian fitness $w(z) = \exp(-(M - z)^2 / (2V_S))$ centered at the population mean $M$, a causal allele with effect $\beta$ at frequency $x$ changes on average by
 
 $$\mathbb{E}[\Delta x] \approx s_{ud}\, x(1 - x)(1 - 2x), \qquad s_{ud} = -\frac{\beta^2}{2V_S},$$
 
-where $s_{ud}$ is the selection coefficient of the heterozygote for a rare allele (genotype fitnesses $w_k \approx 1 + s_{ud}(k - 2x)^2$ for $k$ copies). This is an underdominant form in which the minor allele is always disfavored and selection strength grows with $\beta^2$; large-effect alleles are thus kept at low frequency, giving a negative relationship between $\beta^2$ and $x(1-x)$. (Correction of the source: Koch and Sunyaev's Eq. (1) prints $\mathbb{E}[\Delta x] \approx s_{ud}\, x(1-x)(\tfrac12 - x)$ with the same $s_{ud}$, which is half the value derived from the stated model: $\bar w = 1 + 2s_{ud}\,x(1-x)$ and $\mathbb{E}[\Delta x] = \tfrac{x(1-x)}{2\bar w}\tfrac{d\bar w}{dx}$.)
+where $s_{ud}$ is the selection coefficient of the heterozygote for a rare allele (genotype fitnesses $w_k \approx 1 + s_{ud}(k - 2x)^2$ for $k$ copies). This is an underdominant form in which the minor allele is always disfavored and selection strength grows with $\beta^2$; large-effect alleles are thus kept at low frequency, and such direct stabilizing selection leads to a negative correlation between minor allele frequency and effect-size magnitude. (Correction of the source: Koch and Sunyaev's Eq. (1) prints $\mathbb{E}[\Delta x] \approx s_{ud}\, x(1-x)(\tfrac12 - x)$ with the same $s_{ud}$, which is half the value derived from the stated model: $\bar w = 1 + 2s_{ud}\,x(1-x)$ and $\mathbb{E}[\Delta x] = \tfrac{x(1-x)}{2\bar w}\tfrac{d\bar w}{dx}$.)
 
 ## Depends on
 

@@ -7,8 +7,10 @@ satisfying all constraints among the $j$ variables; it is $1$-consistent if ever
 variable has a value satisfying its unary constraints, which in particular requires a nonempty domain.
 The network is strongly $k$-consistent if it is $j$-consistent for every $j \le k$. For binary networks in
 which every domain is nonempty and node consistency holds (every domain value satisfies the unary
-constraints), arc consistency coincides with strong $2$-consistency; without the node-consistency and nonempty-domain conditions they differ (an isolated
-variable with empty domain is vacuously arc consistent but not $1$-consistent).
+constraints), [strong $2$-consistency implies arc consistency, but not conversely](strong-2-consistency-implies-arc-consistency.md);
+the converse holds when every constraint between two variables is symmetric and listed in both orientations, by the Lean
+theorem `Cslib.Algorithms.Lean.ArcConsistency.arcConsistent_iff_stronglyKConsistent_two`. Without the node-consistency and
+nonempty-domain conditions they differ (an isolated variable with empty domain is vacuously arc consistent but not $1$-consistent).
 
 ## Remarks
 
@@ -16,13 +18,19 @@ For binary constraint networks, [strong k-consistency of a binary CSP](strongly-
 
 ## Expansion
 
-This node states a precise definition. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: constraint networks with finite domains and constraints of arbitrary arity given as relations (tables) on their scopes, with their primal (constraint) graph.
+Constraint networks with constraints of arbitrary arity are the [well-scoped factors](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/well-scoped.md) with values in the
+[Boolean semiring](bool-semiring.md), one for each constraint, and their constraint graph is the [primal graph](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/primal-graph.md) of these
+factors. A good expansion first compares the definitions on this page with the cited survey, and then states them for such
+networks of factors, with the binary case as a special case.
 
 ## Depends on
 
 - [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
+- [Strong 2-consistency implies arc consistency, but not conversely](strong-2-consistency-implies-arc-consistency.md)
+- [Factor](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/factor.md)
+- [Well-scoped factor](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/well-scoped.md)
+- [OR/AND Boolean semiring](bool-semiring.md)
+- [Primal graph](../../machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/primal-graph.md)
 
 ## Proof depends on
 

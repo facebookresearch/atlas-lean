@@ -64,9 +64,9 @@ public theorem perimeterPMResidueCount_le_perimeterDistinctCount_of_odd {d n : �
     _ = perimeterDistinctCount (d + 2) a n :=
       (perimeterDistinctCount_eq_perimeterResidueCount (by omega) hn ha hda).symm
     _ ≤ perimeterDistinctCount (d + 1) a n :=
-      (perimeterDistinctCount_shift_inequalities (Nat.succ_pos d) hn ha).2.1
+      (perimeterDistinctCount_shift_inequalities (d := d + 1) (n := n) ha).2.1
     _ ≤ perimeterDistinctCount d a n :=
-      (perimeterDistinctCount_shift_inequalities (by omega) hn ha).2.1
+      (perimeterDistinctCount_shift_inequalities (d := d) (n := n) ha).2.1
 
 /-- **The degenerate Alder-type inequality at every perimeter.** Let $d$ be an odd natural
 number, let $n$ be a natural number, and put $a = (d + 3)/2$. The number of partitions of

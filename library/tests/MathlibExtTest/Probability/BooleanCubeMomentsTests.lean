@@ -26,7 +26,7 @@ example : ∑ σ : Fin 1 → Bool, (∑ t : Fin 1, BooleanCube.cubeVal (σ t)) ^
 /-- `moment_algebra` at `A = 4`, `B = 2`, `C = 4`, `M = 2`. -/
 example : (2 : ℝ) ^ 3 ≤ (4 : ℝ) ^ 2 * 4 :=
   moment_algebra (4 : ℝ) (2 : ℝ) (4 : ℝ) (2 : ℝ) (by linarith) (by linarith)
-    (by linarith) (by linarith) (by linarith) (by linarith)
+    (by linarith) (by linarith) (by linarith)
 
 /-- `khintchine_lower` at `T = 2`. -/
 example : ∑ σ : Fin 2 → Bool, |∑ t : Fin 2, BooleanCube.cubeVal (σ t)|

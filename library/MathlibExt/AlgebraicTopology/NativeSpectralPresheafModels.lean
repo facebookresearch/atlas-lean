@@ -80,7 +80,8 @@ def relationLeft (E F : RawPresheaf C) (c d : C) :
   MonoidalClosed.curry
     (action C E c d ▷ componentFunctions C E F c ≫ (ihom.ev (value C E c)).app (value C F c))
 
-/-- The second relation applies the target-module action after the same whole component function. -/
+/-- The second relation applies the target-module action after the whole component function at `d`
+(the first relation uses the one at `c`). -/
 def relationRight (E F : RawPresheaf C) (c d : C) :
     componentFunctions C E F d ⟶ actionFunctions C E F (c, d) :=
   MonoidalClosed.curry

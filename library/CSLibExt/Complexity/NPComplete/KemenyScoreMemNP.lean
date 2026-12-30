@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -54,9 +54,8 @@ instance with a ballot, `m` is the length of that ballot.
   dropped (`frameLt_unframeBits`).
 * `kemenyScore_mem_NP`: KEMENY SCORE belongs to NP.
 
-The generic helpers of the section on helpers adapted from other modules follow private
-declarations of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
-`CSLibExt.Complexity.NPComplete.KAnonymityMemNP` and
+`frameLt_unframeBits` reuses `FrameLoop.blocks_of_decode`. The generic helpers adapted from
+other modules follow private declarations of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP` and
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
@@ -278,16 +277,6 @@ private theorem check_complete {i : KemenyScoreInstance} (hw : WellFormed i) {π
 /-! ### Helpers adapted from other modules
 
 Generic helpers that follow private declarations of other modules. -/
-
-/-- A bit string that decodes to a list is a sequence of frames whose payloads decode to its
-entries (adapted from the private `blocks_of_decode` of `FrameLoop.lean`). -/
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 /-- Dropping the frame bits of a sequence of frames concatenates their payloads (adapted from
 the private `unframeBits_frames` of `KAnonymityMemNP.lean`). -/

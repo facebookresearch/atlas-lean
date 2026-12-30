@@ -24,11 +24,8 @@ Rozenberg), and the source leaves the cases of three and four pairs open.
 
 ## Proof depends on
 
-- [The halting problem for binary tag systems is undecidable](../../equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
-
-## Expansion
-
-A good expansion links a page for Lemma 9 of the source, the undecidability of the halting problem for binary tag systems "with deletion number $\beta$, alphabet $\{b, c\}$ and rules of the form $b \to b$ and $c \to u_0u_1 \dots u_lb$ ($u_i \in \{b, c\}$)" started on the input $u_{\beta-1}u_\beta \dots u_lb$, which the proof of Theorem 11 reduces to the Post correspondence problem for five pairs; the source derives its theorem on binary tag systems in general from it ("Our first main Theorem (Theorem 6) follows from Lemma 9.").
+- [Halting of binary tag systems with one trivial rule is undecidable](../../equivalence-of-models/tag-systems/halting-of-binary-tag-systems-with-one-trivial-rule.md)
+- [Halting of a binary tag system reduces to the Post correspondence problem with five pairs](binary-tag-halting-reduces-to-pcp-with-five-pairs.md)
 
 ## Sources
 

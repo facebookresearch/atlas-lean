@@ -107,14 +107,23 @@ theorem existsFinally_iff_exists_le_of_diameterBound {d : ℕ} (hd : lts.Diamete
   · rintro ⟨k, _, ss, h₀, hrun, hφ⟩
     exact ⟨ss 0, h₀, Satisfies.existsFinally_iff.mpr ⟨ss, k, rfl, hrun, hφ⟩⟩
 
-/-- **Diameter completeness threshold for bounded `EF` checking.** Over a finite state
-space, existential reachability from the initial set holds if and only if one of the
-bounded instances of length at most the diameter has a witness. In particular, failure
-at all lengths up to that bound excludes reachability. This is a semantic result for
-`EF`, not a SAT encoding or a threshold for general liveness formulas.
+/-- **Completeness thresholds for bounded model checking.** Fix a labelled transition system
+with finitely many states, a set $I$ of initial states and a valuation of the atoms at each
+state. Its diameter $d$ is the least natural number such that every path of $d+1$ transitions
+can be replaced by one of at most $d$ transitions with the same endpoints, regardless of labels.
 
-Source: Biere, Cimatti, Clarke, and Zhu, *Symbolic Model Checking without BDDs*,
-TACAS 1999, Definition 19 and Theorem 20 (stated there for an atomic target). -/
+For every CTL state formula $\varphi$, some state in $I$ satisfies $\mathbf{EF}\,\varphi$
+(that is, a state satisfying $\varphi$ is reachable from $I$) if and only if, for some natural
+number $k \le d$, a path of exactly $k$ transitions starts in $I$ and ends at a state satisfying
+$\varphi$. Length zero is allowed. Thus if all these bounded checks fail, no state satisfying
+$\varphi$ is reachable from $I$. Both sides are false when $I$ is empty.
+
+A finite Kripke structure with an atomic target $p$ is the special case with a single
+transition label and $\varphi = p$. The general form is proved here.
+
+Source: [A. Biere, A. Cimatti, E. Clarke and Y. Zhu, *Symbolic Model Checking without BDDs*
+(TACAS 1999, Definition 19 and Theorem 20)][biere1999symbolic] (not read; unverified).
+This credit is for the atomic case on finite Kripke structures only. -/
 theorem existsFinally_iff_exists_le_diameter [Finite State] (initial : Set State)
     (φ : Formula Atom) :
     (∃ s ∈ initial, Satisfies lts valuation s φ.existsFinally) ↔

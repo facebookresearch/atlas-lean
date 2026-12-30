@@ -92,7 +92,7 @@ public theorem josephus_eq_mul_sub_iterate_maximumNimH_zero (k n : ℕ)
       have hpq : p ≤ q := Nat.find_min' (hit m) <| calc
         m * d ≤ (m + 1) * d := Nat.mul_le_mul_right _ (Nat.le_succ _)
         _ ≤ a q := reaches (m + 1)
-      rw [josephus_succ k m hk hm]
+      rw [josephus_succ k m]
       by_cases h : (m + 1) * d ≤ a p
       · -- The same iterate crosses both thresholds, so the remainder does not wrap.
         have hqp : q ≤ p := Nat.find_min' (hit (m + 1)) h
@@ -132,7 +132,7 @@ public theorem josephus_eq_mul_sub_iterate_maximumNimH_zero (k n : ℕ)
           have hprod := prod (m + 1)
           omega
         have hsplit : josephus k m + k - 1 = r + (q - p) * (m + 1) := by
-          have hJ := (josephus_range k m hk hm).1
+          have hJ := (josephus_range k m hm).1
           have hprod : (m + 1) * k = m * k + k := Nat.succ_mul _ _
           omega
         rw [hsplit, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr]

@@ -20,7 +20,7 @@ import MathlibExt.Analysis.InnerProductSpace.HilbertSumTensor
 
 namespace MathlibExtTest.Analysis.InnerProductSpace.HilbertSumTensor
 
-open UniformSpace TopologicalSpace MathlibExt.Analysis.InnerProductSpace.HilbertSumTensor
+open UniformSpace MathlibExt.Analysis.InnerProductSpace.HilbertSumTensor
 open scoped TensorProduct
 
 /-- The identification exists for the Hilbert sum of copies of `ℂ` tensored with `ℂ`. -/
@@ -32,8 +32,8 @@ example : ∃ U : Completion (lp (fun _ : ℕ+ => ℂ) 2 ⊗[ℂ] ℂ) ≃ₗᵢ
   (hilbertSum_tensor_unitary (H := fun _ => ℂ) (K := ℂ)).exists
 
 variable {H : ℕ+ → Type*} [∀ j, NormedAddCommGroup (H j)] [∀ j, InnerProductSpace ℂ (H j)]
-  [∀ j, CompleteSpace (H j)] [∀ j, SeparableSpace (H j)] {K : Type*} [NormedAddCommGroup K]
-  [InnerProductSpace ℂ K] [CompleteSpace K] [SeparableSpace K]
+  [∀ j, CompleteSpace (H j)] {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+  [CompleteSpace K]
 
 /-- The unitary keeps the norm `‖x‖ * ‖y‖` of a pure tensor. -/
 example (x : lp H 2) (y : K) : ∃ U : Completion (lp H 2 ⊗[ℂ] K) ≃ₗᵢ[ℂ]

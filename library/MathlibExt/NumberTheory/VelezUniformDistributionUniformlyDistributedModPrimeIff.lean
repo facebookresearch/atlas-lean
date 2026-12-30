@@ -68,7 +68,7 @@ private theorem uniformlyDistributedMod_regular
     rw [hc, mul_zero] at hz
     exact Nat.ne_of_gt hu.1 hz.symm
 
-private theorem period_mem {w : ℕ → ℤ} {m : ℕ}
+public theorem period_mem {w : ℕ → ℤ} {m : ℕ}
     (h : 0 < recurrencePeriodMod w m) :
     0 < recurrencePeriodMod w m ∧
       ∀ n : ℕ, w (n + recurrencePeriodMod w m) ≡ w n [ZMOD m] := by
@@ -78,7 +78,7 @@ private theorem period_mem {w : ℕ → ℤ} {m : ℕ}
       Set.not_nonempty_iff_eq_empty.mp hn
     simp [recurrencePeriodMod, he] at h)
 
-private theorem period_dvd {w : ℕ → ℤ} {m q : ℕ}
+public theorem period_dvd {w : ℕ → ℤ} {m q : ℕ}
     (hl : 0 < recurrencePeriodMod w m) (hq : ∀ n, w (n + q) ≡ w n [ZMOD m]) :
     recurrencePeriodMod w m ∣ q := by
   let l := recurrencePeriodMod w m

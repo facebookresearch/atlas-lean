@@ -18,14 +18,9 @@ with $[u]_{C^{0,\alpha}(B_{R/2}(x_0))} \le C R^{-\alpha - n/2} \|u\|_{L^2(B_R(x_
 
 ## Proof depends on
 
-- [Caccioppoli energy inequality for divergence-form elliptic equations](caccioppoli-inequality-for-divergence-elliptic.md)
-- [Harnack inequality for second-order uniformly elliptic equations](harnack-inequality-for-uniformly-elliptic-operators.md)
-- [Sobolev–Gagliardo–Nirenberg embedding on bounded C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/gagliardo-nirenberg-sobolev-embedding-on-domains.md)
-- [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md)
-
-## Expansion
-
-A complete decomposition either follows Moser's route (Caccioppoli estimate -> Moser $L^2$-to-$L^\infty$ iteration -> weak Harnack inequality via John–Nirenberg BMO -> Moser Harnack inequality -> geometric oscillation decay $\operatorname{osc}_{B_{R/2}} u \le (1 - \delta) \operatorname{osc}_{B_R} u$) or De Giorgi's route (truncated Caccioppoli energy inequalities for $(u - k)^+$ -> De Giorgi isoperimetric / Sobolev iteration lemma -> oscillation decrease on concentric balls).
+- [Local boundedness of weak solutions of elliptic equations](local-boundedness-of-weak-solutions.md)
+- [Decay of the oscillation of weak solutions on shrinking balls](oscillation-decay-from-the-harnack-inequality.md)
+- [Lebesgue differentiation theorem for doubling measures](../../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md), for the continuous representative.
 
 ## Sources
 

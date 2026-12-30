@@ -37,10 +37,10 @@ example (h : Nat → Nat → Fin 3) : ¬ IsUniversalOn (∅ : Finset Nat) h :=
   not_isUniversalOn_empty h
 
 /-- The bound alone still holds vacuously for the empty family. -/
-example (x y : Nat) (hxy : x ≠ y) :
+example (x y : Nat) :
     collisionCount (∅ : Finset (Nat → Fin 3)) x y * 3 ≤
       (∅ : Finset (Nat → Fin 3)).card :=
-  isUniversal_bound_empty x y hxy
+  isUniversal_bound_empty x y
 
 /-! ### Concrete collision counts -/
 

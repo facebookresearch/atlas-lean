@@ -1,10 +1,10 @@
 # Linear instability of the homogeneous state of nonlocal multi-species advection–diffusion
 
-On the flat torus $\mathbb T = \prod_{h=1}^n [0, L_h]$ ($n \ge 1$, all $L_h > 0$, periodic boundary conditions) consider $N \ge 1$ species with densities $u_i(x,t)$ moving by diffusion and nonlocal advection:
+On the flat torus $\mathbb T = \prod_{h=1}^n [0, L_h]$ ($n \in \mathbb{N}$, all $L_h > 0$, periodic boundary conditions) consider $N \in \mathbb{N}$ species with densities $u_i(x,t)$ moving by diffusion and nonlocal advection:
 
 $$\frac{\partial u_i}{\partial t} = D_i \Delta u_i + \nabla \cdot \Bigl( u_i \sum_{j=1}^N \gamma_{ij} \nabla (K * u_j) \Bigr), \qquad i = 1, \dots, N,$$
 
-where $D_i > 0$, $\gamma_{ij} \in \mathbb{R}$, and the kernel $K$ is a function on $\mathbb T$ (an $L$-periodic function on $\mathbb R^n$) that is even ($K(x) = K(-x)$), non-negative and integrable with $\int_{\mathbb T} K\,dx = 1$. For masses $p_i > 0$ put $\bar u_i = p_i/|\mathbb T|$; then $\bar u_i > 0$, $\int_{\mathbb T} \bar u_i\,dx = p_i$, and $\bar u = (\bar u_1, \dots, \bar u_N)$ is a homogeneous steady state.
+where $D_i \in \mathbb{R}$, $\gamma_{ij} \in \mathbb{R}$, and the kernel $K$ is a function on $\mathbb T$ (an $L$-periodic function on $\mathbb R^n$) that is even ($K(x) = K(-x)$), non-negative, and integrable on $\mathbb T$. For masses $p_i > 0$ put $\bar u_i = p_i/|\mathbb T|$; then $\bar u_i > 0$, $\int_{\mathbb T} \bar u_i\,dx = p_i$, and $\bar u = (\bar u_1, \dots, \bar u_N)$ is a homogeneous steady state.
 
 **Proposition (dispersion relation).** For $C^2$ periodic $v = (v_1, \dots, v_N)$, the right-hand side linearizes at $\bar u$ to $D_i \Delta v_i + \bar u_i \sum_j \gamma_{ij} \Delta (K * v_j)$. The plane waves $e^{i\kappa\cdot x}$ that are periodic on $\mathbb T$ are exactly those with $\kappa = \kappa(q) = (2\pi q_1/L_1, \dots, 2\pi q_n/L_n)$, $q \in \mathbb Z^n$ (the $q_h$ may have mixed signs). For $q \ne 0$, $|\kappa(q)|^2 > 0$ and every mode $w\, e^{\lambda t + i\kappa(q)\cdot x}$ has spatial mean zero; $\kappa$ and $-\kappa$ give the same real modes. A mode $w\, e^{\lambda t + i\kappa\cdot x}$ with $\lambda \in \mathbb C$, $w \in \mathbb C^N$, taken for all real $t$, solves the linearized equation iff $\lambda w = |\kappa|^2 \mathcal L(\kappa)\, w$, where
 

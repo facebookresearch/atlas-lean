@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Algebra.BigOperators.Fin
@@ -68,6 +69,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.MastermindSatisfiability
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.ListChecks
+  (chainTo chainToRaw chainToRaw_eq polyChainToRaw)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
   (blocks blocks_frame polyAppend polyDelimit unframeBits polyBlocks)
 open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
@@ -339,51 +342,6 @@ private theorem marks_rows {y : List Bool} {R : List Row} (h : bitDecode y = som
     obtain ⟨q₃, t₃, rfl, -, ht₃⟩ := decoded_pair_parts ht₂
     rw [bool_eq_of_decode ht₃]
     cases e <;> simp [ih, List.getLast?_append]
-
--- Consecutive entries of `L`, the last one followed by `z`, pass `Q`; `false` for the empty
--- list. Stands in for a public definition of a shared module, as do `chainToRaw`, `chainToRaw_eq`
--- and `polyChainToRaw`.
-private def chainTo {α : Type} (Q : α → α → Bool) (L : List α) (z : α) : Bool :=
-  decide (L.length = (L.tail ++ [z]).length) && (L.zip (L.tail ++ [z])).all fun q => Q q.1 q.2
-
--- Consecutive frames of `xs`, the last one followed by the frame `δ(z)`, pass `P` with the
--- context `c`.
-private def chainToRaw (P : List Bool → List Bool → List Bool → Bool) (c xs z : List Bool) :
-    Bool :=
-  all2 P c xs (afterFrame xs ++ delimit z)
-
-private theorem chainToRaw_eq {α : Type} [BitstringEncoding α]
-    {P : List Bool → List Bool → List Bool → Bool} {Q : α → α → Bool} {c xs z : List Bool}
-    {L : List α} {zv : α} (hxs : bitDecode (α := List α) xs = some L)
-    (hz : bitDecode (α := α) z = some zv)
-    (hPQ : ∀ b b' a a', bitDecode (α := α) b = some a → bitDecode (α := α) b' = some a' →
-      P c b b' = Q a a') :
-    chainToRaw P c xs z = chainTo Q L zv := by
-  obtain ⟨bs, rfl, hf⟩ := list_parts hxs
-  have hshift : afterFrame (bs.map delimit).flatten ++ delimit z =
-      ((bs.tail ++ [z]).map delimit).flatten := by
-    cases bs <;> simp
-  have hft : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) (bs.tail ++ [z])
-      (L.tail ++ [zv]) := by
-    refine List.rel_append ?_ (List.Forall₂.cons hz List.Forall₂.nil)
-    cases hf with
-    | nil => exact List.Forall₂.nil
-    | cons _ h => exact h
-  have hdec : ∀ {bs : List (List Bool)} {L : List α},
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs L →
-        bitDecode (α := List α) (bs.map delimit).flatten = some L := fun h => by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit]
-    exact List.mapM_eq_some_iff_forall₂.2 h
-  rw [chainToRaw, hshift, all2_decode (hdec hf) (hdec hft) hPQ]
-  rfl
-
-private theorem polyChainToRaw {P : List Bool → List Bool → List Bool → Bool}
-    (hP : IsPolyTime fun s =>
-      P (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)))
-    {C X Z : List Bool → List Bool} (hC : IsPolyTime C) (hX : IsPolyTime X) (hZ : IsPolyTime Z) :
-    IsPolyTime fun s => chainToRaw P (C s) (X s) (Z s) :=
-  polyAll2 hP hC hX (polyAppend (hX.comp polyAfterFrame) (hZ.comp polyDelimit))
 
 -- The colors `D`, followed by `(κ, 0, [], [])`, pass `chainTo` exactly when they increase
 -- strictly and are below `κ`; no colors pass too.

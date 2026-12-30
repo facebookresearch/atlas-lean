@@ -230,7 +230,8 @@ private theorem coeff_prime (h : 0 ∈ A) (hp : p.Prime) :
   rw [coeff, norm_div, norm_pow, Real.norm_natCast]
   exact div_le_div_of_nonneg_right hb (by positivity)
 
-private theorem recip_bounds (hp : p.Prime) :
+/-- The real reciprocal of a natural prime lies between zero and one half, inclusive. -/
+theorem recip_bounds (hp : p.Prime) :
     0 ≤ 1 / (p : ℝ) ∧ 1 / (p : ℝ) ≤ 1 / 2 := by
   exact ⟨by positivity, one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hp.two_le)⟩
 

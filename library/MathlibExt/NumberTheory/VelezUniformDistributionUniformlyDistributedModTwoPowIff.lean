@@ -42,7 +42,7 @@ private theorem periodic_count_mul (p : ℕ → Prop) [DecidablePred p] {L : ℕ
     congr 1
     funext n
     simpa [mul_comm, add_comm] using (hp.const_add n).nat_mul_eq k
-private theorem residueCount_mul {w : ℕ → ℤ} {m L : ℕ}
+public theorem residueCount_mul {w : ℕ → ℤ} {m L : ℕ}
     (hp : Function.Periodic (fun n => w n % (m : ℤ)) L) (k : ℕ) (x : ℤ) :
     residueCount w m (L * k) x = k * residueCount w m L x := by
   classical

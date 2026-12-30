@@ -56,25 +56,18 @@ example :
   · norm_num [quadraticProcess, z2, f2, fstar2, Fin.sum_univ_two]
 
 theorem excess_ge_multiplier
-    {𝒳 Ω : Type*} [MeasurableSpace 𝒳] [MeasurableSpace Ω]
-    {P : Measure (𝒳 × ℝ)} [IsProbabilityMeasure P]
+    {𝒳 Ω : Type*} [MeasurableSpace 𝒳]
+    {P : Measure (𝒳 × ℝ)}
     {F : Set (Lp ℝ 2 (P.map Prod.fst))}
-    (hclosed : IsClosed F) (hconvex : Convex ℝ F)
-    (hY : MemLp (fun z : 𝒳 × ℝ => z.2) 2 P)
-    {fstar : Lp ℝ 2 (P.map Prod.fst)} (hstar : fstar ∈ F)
-    (hmin : ∀ f ∈ F, risk squaredLoss P (fstar : 𝒳 → ℝ) ≤
-      risk squaredLoss P (f : 𝒳 → ℝ))
-    (hunique : ∀ f ∈ F, risk squaredLoss P (f : 𝒳 → ℝ) =
-      risk squaredLoss P (fstar : 𝒳 → ℝ) → f = fstar)
-    {n : ℕ} [NeZero n] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Z : Fin n → Ω → 𝒳 × ℝ} (h_indep : iIndepFun Z μ)
-    (hZ : ∀ i, Measurable (Z i)) (hlaw : ∀ i, μ.map (Z i) = P)
+    {fstar : Lp ℝ 2 (P.map Prod.fst)}
+    {n : ℕ} [NeZero n]
+    {Z : Fin n → Ω → 𝒳 × ℝ}
     {f : Lp ℝ 2 (P.map Prod.fst)} (hf : f ∈ F) (ω : Ω) :
     multiplierProcess (fun i => Z i ω) f fstar ≤
       empiricalRisk squaredLoss (fun i => Z i ω) (f : 𝒳 → ℝ) -
         empiricalRisk squaredLoss (fun i => Z i ω) (fstar : 𝒳 → ℝ) := by
   have h := empiricalRisk_squaredLoss_sub_eq_quadraticProcess_add_multiplierProcess
-    hclosed hconvex hY hstar hmin hunique h_indep hZ hlaw f hf ω
+    (Z := Z) (fstar := fstar) f hf ω
   linarith [h.1, h.2]
 
 end CSLibExtTest.ComputerScience.SquaredExcessRisk

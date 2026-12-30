@@ -2,7 +2,7 @@
 
 A feedforward ReLU network on $\mathbb{R}^{n_0}$ with $L$ hidden layers of widths $n_1, \dots, n_L$ has at most $\prod_{\ell=1}^L \sum_{j=0}^{d_\ell} \binom{n_\ell}{j}$ maximal linear regions.
 
-Let $n_0 \ge 1$ and $L \ge 1$ be integers, and let $N : \mathbb{R}^{n_0} \to \mathbb{R}^{n_{L+1}}$ be a feedforward neural network with ReLU activation $\sigma(t) = \max(t, 0)$ and $L$ hidden layers of widths $n_1, \dots, n_L \ge 1$. For each layer $\ell \in \{1, \dots, L\}$, define the bottleneck dimension
+Let $n_0, L \ge 0$ be natural numbers, and let $N : \mathbb{R}^{n_0} \to \mathbb{R}^{n_{L+1}}$ be a feedforward neural network with ReLU activation $\sigma(t) = \max(t, 0)$ and $L$ hidden layers of widths $n_1, \dots, n_L \ge 0$. For each layer $\ell \in \{1, \dots, L\}$, define the bottleneck dimension
 
 $$
 d_\ell = \min(n_0, n_1, \dots, n_{\ell - 1}).

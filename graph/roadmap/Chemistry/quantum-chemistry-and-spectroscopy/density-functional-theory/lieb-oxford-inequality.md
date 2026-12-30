@@ -22,11 +22,12 @@ Research (established). The inequality is an exact constraint built into non-emp
 
 ## Depends on
 
-None.
+- [Indirect Coulomb energy of a state](indirect-coulomb-energy.md): marginal and energy conventions
+- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): density exponent $4/3$
 
 ## Proof depends on
 
-None.
+- [Indirect Coulomb energy at fixed density](fixed-density-indirect-energy.md): infimum over states
 
 ## Expansion
 

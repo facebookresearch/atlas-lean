@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/order-dimension/has-finite-order-dimension-iff.md"}], "id": "af_6dcf9df3936b25e81328426e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FinPoset.hasFiniteOrderDimension_iff"}}]}

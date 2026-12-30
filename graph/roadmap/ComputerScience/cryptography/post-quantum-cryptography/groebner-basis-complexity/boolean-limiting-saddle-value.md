@@ -8,14 +8,6 @@ $$
 
 Both square roots are the nonnegative real square roots.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Bardet, J.-C. Faugère, B. Salvy, and P.-J. Spaenlehauer, "On the Complexity of Solving Quadratic Boolean Systems", Journal of Complexity 29(1) (2013), doi:10.1016/j.jco.2012.07.001, arXiv:1112.6263v2, Section 3.2, proof of Proposition 7, resultant computation following equation (9), p. 11.

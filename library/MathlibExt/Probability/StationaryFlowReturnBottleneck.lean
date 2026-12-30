@@ -1,0 +1,86 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Relation
+public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
+import Mathlib.Tactic
+
+/-!
+# Return bottlenecks in stationary flows
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+Vadhan describes stationary walks and edge expansion. This quantitative directed return-path
+certificate is derived from circulation balance, not a spectral expansion hypothesis. For a positive
+edge $u\to v$ on $N$ vertices, the cut condition of `returnPath` holds with $t=F(u,v)/N^2$, since
+$|S|\cdot|S^c|\le N^2$; this example is not stated as a separate theorem. -/
+
+@[expose] public section
+namespace MathlibExt.Probability.StationaryFlowReturnBottleneck
+open Finset MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- **A balanced directed table has equal cut flows.** Over a finite vertex set, if
+each row total equals the same vertex's column total, the outgoing and incoming flows of
+every cut agree. No symmetry of individual edges is required.
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+The source describes regular digraphs and stationary rows. The weighted cut identity is used here to
+quantify a return route. -/
+theorem cut (F : V → V → ℝ) (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (S : Finset V) :
+    cutCapacity F S=cutCapacity F Sᶜ := by
+  have e := sum_congr (s₁ := S) rfl (fun i _ ↦ bal i)
+  simp_rw [← sum_add_sum_compl S (fun j ↦ F _ j)] at e
+  have split i : (∑ j,F j i)=(∑ j ∈ S,F j i)+(∑ j ∈ Sᶜ,F j i) := (sum_add_sum_compl ..).symm
+  simp_rw [split,sum_add_distrib] at e
+  rw [sum_comm (s := S) (t := S) (f := fun i j ↦ F j i)] at e
+  unfold cutCapacity; simp only [← Finset.compl_eq_univ_sdiff]
+  rw [compl_compl,sum_comm (s := Sᶜ) (t := S)]; linarith
+
+/-- **Quantitative return path.** Let $F$ be a finite nonnegative real table whose row and
+column totals agree at each vertex, let $u,v$ be any vertices and $t$ any real number. If
+$|S|\cdot|S^c|\cdot t\le F(u,v)$ for every set $S$ containing $v$ but not $u$, then $v$ reaches
+$u$ by zero or more steps $i\to j$ with $t\le F(i,j)$.
+
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.4.2, pp. 35–37; §4.1.3,
+pp. 88–89)][vadhan2012pseudorandomness].
+
+Vadhan treats stationary walks and directed edge boundaries. The bottleneck certificate is derived
+without a mixing or irreducibility hypothesis. -/
+theorem returnPath (F : V → V → ℝ) (nn : ∀ i j, 0 ≤ F i j)
+    (bal : ∀ i, (∑ j, F i j) = ∑ j, F j i) (u v : V) (t : ℝ)
+    (cap : ∀ S : Finset V,v ∈ S → u ∉ S → (S.card:ℝ)*Sᶜ.card*t ≤ F u v) :
+    Relation.ReflTransGen (fun i j ↦ t ≤ F i j) v u := by
+  classical
+  by_contra no
+  let S := univ.filter (fun i ↦ Relation.ReflTransGen (fun i j ↦ t ≤ F i j) v i)
+  have sv : v ∈ S := mem_filter.mpr ⟨mem_univ _,Relation.ReflTransGen.refl⟩
+  have su : u ∉ S := fun m ↦ no (mem_filter.mp m).2
+  have ne : Sᶜ.Nonempty := ⟨u,mem_compl.mpr su⟩
+  have bound i (hi : i ∈ S) : (∑ j ∈ Sᶜ,F i j)<∑ _j ∈ Sᶜ,t := by
+    apply sum_lt_sum_of_nonempty ne; intro j hj; apply lt_of_not_ge; intro heavy
+    exact (mem_compl.mp hj) (mem_filter.mpr ⟨mem_univ _,(mem_filter.mp hi).2.tail heavy⟩)
+  have strict := sum_lt_sum_of_nonempty (show S.Nonempty from ⟨v,sv⟩) bound
+  have incoming : F u v ≤ cutCapacity F Sᶜ := by
+    unfold cutCapacity; simp only [← Finset.compl_eq_univ_sdiff]; rw [compl_compl]
+    apply le_trans _ (single_le_sum (f := fun i ↦ ∑ j ∈ S,F i j)
+      (fun i _ ↦ sum_nonneg (fun j _ ↦ nn i j)) (mem_compl.mpr su))
+    exact single_le_sum (fun j _ ↦ nn u j) sv
+  rw [← cut F bal] at incoming
+  simp only [sum_const,nsmul_eq_mul] at strict
+  change F u v ≤ ∑ i ∈ S,∑ j ∈ Sᶜ,F i j at incoming
+  nlinarith [cap S sv su]
+
+end MathlibExt.Probability.StationaryFlowReturnBottleneck

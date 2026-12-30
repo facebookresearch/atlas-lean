@@ -10,14 +10,6 @@ A timed automaton with a private location is fully execution-time opaque when th
 
 **Strategy emptiness problem.** Given a TA $\mathcal{A}$ (with its partition of actions), decide whether the set of strategies $\sigma$ such that $\mathcal{A}$ is fully ET-opaque with $\sigma$ is empty.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Without control, full ET-opacity of a timed automaton is decidable. A meta-strategy fixes only finitely many strategy changes per time unit and weak ordering constraints between them, not their exact times; the existence of a meta-strategy making a TA fully ET-opaque is decidable in exponential space and such a meta-strategy can be built.

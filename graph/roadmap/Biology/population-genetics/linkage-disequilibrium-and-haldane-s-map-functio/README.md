@@ -16,6 +16,7 @@
 - [Linkage disequilibrium after $t$ generations](linkage-diseq-iterate.md)
 - [Linkage disequilibrium tends to zero](tendsto-linkage-diseq-iterate.md)
 - [Two-locus haplotype frequencies are identified by genotype frequencies](two-locus-haplotype-frequencies-are-identified-b.md)
+- [Haplotype frequencies at several loci from genotype frequencies](haplotype-frequencies-from-genotypes-at-several-loci.md)
 
 ## Haldane's map function
 

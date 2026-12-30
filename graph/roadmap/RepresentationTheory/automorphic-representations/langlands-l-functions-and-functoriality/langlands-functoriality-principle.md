@@ -16,18 +16,48 @@ Role of the quasi-split hypothesis: without assuming $G$ is quasi-split, transfe
 
 ## Expansion
 
-Decompose into: (1) formal definition of $L$-homomorphisms $\rho \colon {}^L H \to {}^L G$ and the local unramified transfer $\rho^*$ from $\mathcal{H}(G(K_v), K_{G,v})$ to $\mathcal{H}(H(K_v), K_{H,v})$ via the Satake isomorphism; (2) weak vs. strong functoriality predicates and compatibility of partial $L$-functions; (3) local functoriality at archimedean places (Langlands classification) and unramified non-archimedean places; and (4) linkage to established proved instances (cyclic base change, automorphic induction, $\mathrm{Sym}^2/\mathrm{Sym}^3/\mathrm{Sym}^4$, and endoscopy).
+The remaining definitions and results are:
+
+- quasi-split reductive groups over a field;
+- the $L$-group ${}^L G$ of a connected reductive group over a number field, with the maps ${}^L G_v \to {}^L G$ at the places $v$ of $K$;
+- $L$-homomorphisms between the $L$-groups of connected reductive groups over a number field;
+- the Satake parameter $A_{\pi_v} \rtimes \mathrm{Frob}_v$ of an unramified representation of an unramified group that is not split over $K_v$;
+- the homomorphism $\rho^*$ of spherical Hecke algebras from $\mathcal{H}(G(K_v), K_{G,v})$ to $\mathcal{H}(H(K_v), K_{H,v})$, for hyperspecial subgroups $K_{G,v} \subset G(K_v)$ and $K_{H,v} \subset H(K_v)$, attached to an unramified $L$-homomorphism $\rho$ through the Satake isomorphisms;
+- weak functorial transfers, which match Satake parameters at almost all places, and strong ones, which match local Langlands parameters at every place;
+- the equality of the partial $L$-functions $L^S(s, \Pi, r)$ and $L^S(s, \pi, r \circ \rho)$ for a weak functorial transfer $\Pi$ of $\pi$ along $\rho$;
+- the global $L$-packets of the refined formulation;
+- the archimedean local Langlands correspondence for connected reductive groups other than $\mathrm{GL}_n$, and the local functorial transfer that it gives at the archimedean places;
+- Arthur's endoscopic transfer from classical groups to $\mathrm{GL}_N$.
 
 ## Depends on
 
 - [Automorphic Langlands L-function attached to an L-group representation](automorphic-langlands-l-function.md), for partial Langlands $L$-functions $L^S(s, \pi, r)$ and $L$-groups
 - [Tensor product theorem for automorphic representations](../automorphic-forms-on-reductive-groups/tensor-product-theorem.md), for the restricted tensor-product factorization of automorphic representations
 - [Base change and automorphic induction for GLₙ](../automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for established cyclic base change and automorphic induction instances
+- [Linear algebraic groups over local fields and their groups of rational points](../../reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for connected reductive groups over a field
+- [Semidirect product of groups](../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for the semidirect products ${}^L H$ and ${}^L G$
+- [Langlands dual group and L-group of a reductive group](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/langlands-dual-group-and-l-group.md), for the dual group with its pinned Galois action over the completions of $K$ at the finite places
+- [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic representations of $H(\mathbb{A}_K)$ and $G(\mathbb{A}_K)$
+- [Unramified Satake parameters and local Langlands L-factors for split reductive groups](../../reductive-groups-over-local-fields/reductive-structure-and-satake-theory/unramified-satake-isomorphism-and-parameters.md), for Satake parameters as semisimple conjugacy classes in the dual group at the places where the group is split
 
 ## Proof depends on
 
 - [Automorphic Langlands L-function attached to an L-group representation](automorphic-langlands-l-function.md), for the equality of partial Euler products $L^S(s, \Pi, r) = L^S(s, \pi, r \circ \rho)$
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for unramified Satake parameters and the induced map on spherical Hecke algebras
+
+## Related topics
+
+- [Weak base change for GLₙ](../automorphic-representations-of-gl-n/cyclic-base-change/weak-base-change.md), for weak transfer along cyclic extensions of number fields
+- [Weak lifting and descent in prime degree](../automorphic-representations-of-gl-n/cyclic-base-change/weak-lifting-and-descent.md), for the lifts and descents of cuspidal representations under cyclic base change
+- [Automorphic induction for a cyclic extension of prime degree](../automorphic-representations-of-gl-n/cyclic-base-change/cyclic-automorphic-induction.md)
+- [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
+- [Global Jacquet–Langlands correspondence between inner forms of GLₙ](global-jacquet-langlands-correspondence.md)
+- [Gelbart–Jacquet symmetric-square functorial lift from GL₂ to GL₃](gelbart-jacquet-symmetric-square-lift.md)
+- [Kim–Shahidi symmetric-cube and Kim symmetric-fourth functorial lifts](kim-shahidi-symmetric-cube-and-fourth-lifts.md)
+- [Endoscopic classification and base change for unitary groups](../endoscopic-classification-and-base-change-for-unitary-groups.md), for weak base change from unitary groups to $\mathrm{GL}_N$
+- [Local Langlands correspondence for GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for local parameters of representations of $\mathrm{GL}_n$ over p-adic fields
+- [Weil groups of local fields and the archimedean local Langlands correspondence for GLₙ](../../reductive-groups-over-local-fields/weil-groups-and-the-archimedean-local-langlands-correspondence.md), for local parameters of representations of $\mathrm{GL}_n(\mathbb{R})$ and $\mathrm{GL}_n(\mathbb{C})$
+- [Characters, principal series and the Langlands classification for real reductive groups](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/principal-series-of-real-reductive-groups.md), for the Langlands classification of irreducible Harish-Chandra modules
 
 ## Sources
 

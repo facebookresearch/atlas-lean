@@ -2,7 +2,7 @@
 
 A matrix entry measures parity agreement for a fixed pair of masks under uniform input. Index the matrix by the input mask first and the output mask second, and keep the sign.
 
-For $n,m\ge1$ put $V_j=\mathbb F_2^j$. Let $S:V_n\to V_m$ be any deterministic map, $u\in V_n$, $v\in V_m$; write $u\cdot x$ for the coordinate dot product modulo two. Define an integer entry and its rational normalization by
+For $n,m\ge0$ (dropping $n,m\ge1$ is derived here) put $V_j=\mathbb F_2^j$. Let $S:V_n\to V_m$ be any deterministic map, $u\in V_n$, $v\in V_m$; write $u\cdot x$ for the coordinate dot product modulo two. Define an integer entry and its rational normalization by
 
 $$
 W_S(u,v)=\sum_{x\in V_n}(-1)^{u\cdot x+v\cdot S(x)},\qquad C_S(u,v)=\frac{W_S(u,v)}{2^n}.

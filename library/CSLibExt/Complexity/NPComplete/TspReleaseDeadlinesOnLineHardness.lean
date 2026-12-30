@@ -1130,46 +1130,9 @@ private theorem gadget_iff (a : List ℕ) :
 
 open Cslib.Complexity.PolynomialEncoding
 
-private theorem size_add_le (x y : ℕ) : (x + y).size ≤ x.size + y.size + 1 := by
-  rw [Nat.size_le]
-  have hx := Nat.lt_size_self x
-  have hy := Nat.lt_size_self y
-  have h1 : 2 ^ x.size ≤ 2 ^ (x.size + y.size) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h2 : 2 ^ y.size ≤ 2 ^ (x.size + y.size) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  rw [pow_succ]
-  omega
-
-private theorem size_foldl_add : ∀ (l : List ℕ) (c : ℕ),
-    (l.foldl (fun c x => c + x) c).size ≤ c.size + (l.map fun x => x.size + 1).sum
-  | [], c => by simp
-  | x :: l, c => by
-    have h1 := size_foldl_add l (c + x)
-    have h2 := size_add_le c x
-    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
-    omega
-
-private theorem sum_size_le_encode : ∀ l : List ℕ,
-    (l.map fun x => x.size + 1).sum ≤ (BitstringEncoding.bitEncode l).length
-  | [] => by simp
-  | x :: l => by
-    have ih := sum_size_le_encode l
-    rw [PolyRaw.encode_cons, List.length_append, BitstringEncoding.length_delimit, List.map_cons,
-      List.sum_cons, PolyRaw.encode_nat, BinaryNatEncoding.length_encodeNat]
-    omega
-
-private theorem polyRaw_sum : PolyRaw (fun l : List ℕ => l.sum) := by
-  have hf : PolyRaw (fun p : ℕ × ℕ => p.1 + p.2) := PolyRaw.natAdd PolyRaw.fst PolyRaw.snd
-  have h := PolyRaw.foldl hf Polynomial.X (fun c l => by
-    have h1 := size_foldl_add l c
-    have h2 := sum_size_le_encode l
-    simp only [Polynomial.eval_X, PolyRaw.encode_nat, PolyRaw.encode_pair, List.length_append,
-      BitstringEncoding.length_delimit, BinaryNatEncoding.length_encodeNat]
-    omega)
-  refine (PolyRaw.comp (PolyRaw.pair (PolyRaw.const 0) PolyRaw.id) h).congr fun l => ?_
-  simp only [List.sum_eq_foldl_nat]
-
 private theorem polyRaw_ctx : PolyRaw ctx :=
-  PolyRaw.pair PolyRaw.length (PolyRaw.pair polyRaw_sum (PolyRaw.comp polyRaw_sum PolyRaw.succ))
+  PolyRaw.pair PolyRaw.length
+    (PolyRaw.pair PolyRaw.listSumNat (PolyRaw.listSumNat.comp PolyRaw.succ))
 
 -- Projections of a context paired with a number.
 private theorem polyRaw_cn : PolyRaw (fun q : (ℕ × ℕ × ℕ) × ℕ => q.1.1) :=

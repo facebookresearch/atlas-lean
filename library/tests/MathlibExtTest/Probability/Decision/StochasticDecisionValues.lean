@@ -88,20 +88,15 @@ private theorem weights_nonneg (i : Fin 2) : 0 ≤ weights i := by
   unfold weights
   split <;> norm_num
 
-private theorem weights_sum : ∑ i : Fin 2, weights i = 1 := by
-  norm_num [Fin.sum_univ_two, weights]
-
--- Client: check both wait-and-see comparisons and both EVPI clauses against explicit sums.
--- Do not use the theorem's local aliases for WS and HN to specify the expected result.
-example :
-    let J := fun a ↦ ∑ i : Fin 2, weights i * objective a (scenario i)
-    let wsMin := ∑ i : Fin 2, weights i * actions.inf' hActions (fun a ↦ objective a (scenario i))
-    let wsMax := ∑ i : Fin 2, weights i * actions.sup' hActions (fun a ↦ objective a (scenario i))
+-- Client: check both comparisons for arbitrary nonnegative weights, without normalization.
+example (p : Fin 2 → ℝ) (hp : ∀ i, 0 ≤ p i) :
+    let J := fun a ↦ ∑ i : Fin 2, p i * objective a (scenario i)
+    let wsMin := ∑ i : Fin 2, p i * actions.inf' hActions (fun a ↦ objective a (scenario i))
+    let wsMax := ∑ i : Fin 2, p i * actions.sup' hActions (fun a ↦ objective a (scenario i))
     let hnMin := actions.inf' hActions J
     let hnMax := actions.sup' hActions J
     wsMin ≤ hnMin ∧ hnMax ≤ wsMax ∧ 0 ≤ hnMin - wsMin ∧ 0 ≤ wsMax - hnMax := by
-  have h := wait_and_see_here_and_now actions hActions scenario weights
-    weights_nonneg weights_sum objective
+  have h := wait_and_see_here_and_now actions hActions scenario p hp objective
   simp only [expectation_eq_dotProduct, dotProduct] at h
   exact ⟨h.1.1, h.2.1, h.1.2.2.1, h.2.2.2.1⟩
 
@@ -110,7 +105,7 @@ example :
     let J := fun a ↦ ∑ i : Fin 2, weights i * objective a (scenario i)
     0 ≤ J 0 - actions.inf' hActions J ∧ 0 ≤ actions.sup' hActions J - J 1 := by
   obtain ⟨⟨_, _, _, hMin⟩, ⟨_, _, _, hMax⟩⟩ :=
-    wait_and_see_here_and_now actions hActions scenario weights weights_nonneg weights_sum objective
+    wait_and_see_here_and_now actions hActions scenario weights weights_nonneg objective
   have hMin' := hMin 0 (by simp [actions]) (fun y hy ↦ (mean_optima y hy).1)
   have hMax' := hMax 1 (by simp [actions]) (fun y hy ↦ (mean_optima y hy).2)
   simpa only [expectation_eq_dotProduct, dotProduct] using And.intro hMin' hMax'

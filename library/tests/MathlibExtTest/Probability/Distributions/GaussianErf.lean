@@ -36,6 +36,14 @@ theorem erf_zero_def : erf 0 = 0 := by
   unfold erf
   simp
 
+/-- The derivative of `erf` at `0` is `2 / √π`, and at `1` it is `2 / (√π e)`. -/
+theorem deriv_erf_zero_one : deriv erf 0 = 2 / √π ∧ deriv erf 1 = 2 / √π * rexp (-1) := by
+  refine ⟨?_, ?_⟩
+  · rw [(hasDerivAt_erf 0).deriv]
+    simp
+  · rw [(hasDerivAt_erf 1).deriv]
+    norm_num
+
 private theorem integral_exp_neg_sq_ge : 2 / 3 ≤ ∫ t in (0 : ℝ)..1, rexp (-t ^ 2) := by
   have hle : ∫ t in (0 : ℝ)..1, (1 - t ^ 2) ≤ ∫ t in (0 : ℝ)..1, rexp (-t ^ 2) :=
     integral_mono_on zero_le_one (by apply Continuous.intervalIntegrable; fun_prop)

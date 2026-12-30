@@ -1,8 +1,10 @@
 # Degenerate Gaussian prior under a geometric-mean identifiability constraint
 
-In a multiplicative count model $X_{ijk} \sim \mathrm{Poisson}(\nu_{jk}\mu_i\rho_{ijk})$ for gene $i \in \{1,\dots,q\}$, cell $j$ and batch $k$, with $\nu_{jk} \sim \mathrm{Gamma}(1/\theta_k, 1/(s_{jk}\theta_k))$ and $\rho_{ijk} \sim \mathrm{Gamma}(1/\delta_i, 1/\delta_i)$, the scale of the cell factors $s_{jk}$ and of the gene means $\mu_i$ is not identifiable. It is fixed by the restriction
+Let $q \ge 1$ be the number of genes, $\mu_1,\ldots,\mu_q$ their positive means, $\mu_0 > 0$ the prescribed geometric mean and $a_\mu > 0$ the prior log standard deviation. The restriction is
 
 $$\Big(\prod_{i=1}^q \mu_i\Big)^{1/q} = \mu_0 \iff \frac1q \sum_{i=1}^q \log\mu_i = \log\mu_0 .$$
+
+The Gaussian family in Proposition 1 is a version of the regular conditional law of the log vector given its sample mean. We use this version at $\log\mu_0$. The conditional laws in Propositions 2 and 3 hold for almost every retained log vector under its marginal law.
 
 **Proposition 1.** The prior $\mu_i \overset{\text{iid}}{\sim} \log\text{-}\mathcal N(0, a_\mu^2)$ conditioned on the restriction is
 
@@ -23,9 +25,13 @@ $$\log\mu_i \mid \log\boldsymbol\mu_{-i,r} \sim \mathcal N\Big(\tfrac12\big(q\lo
 - [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 - [Log-normal distribution](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure.md)
 
-## Expansion
+## Remarks
 
-With $M = \sum_i \log\mu_i$, the pair $(\log\boldsymbol\mu, M)$ is jointly normal with $\mathrm{Cov}(\log\boldsymbol\mu, M) = a_\mu^2\mathbf 1_q$ and $\mathrm{Var}(M) = q a_\mu^2$; Gaussian conditioning on $M = q\log\mu_0$ gives Proposition 1 (as in West and Harrison's Theorem 8.2). Propositions 2 and 3 follow from the Sherman–Morrison inverse $(I_m - \tfrac1q\mathbf 1\mathbf 1')^{-1} = I_m + \tfrac{1}{q-m}\mathbf 1\mathbf 1'$: for $m = q-1$ the conditional variance vanishes, and for $m = q-2$ it equals $a_\mu^2/2$. A sampler therefore updates $\log\boldsymbol\mu_{-r}$ with the conditionals of Proposition 3 and sets $\mu_r$ deterministically; choosing $r$ at random in each iteration avoids distorting posterior inference for a fixed reference gene.
+The source's claims beyond the statement above. Eling et al. (2018), STAR Methods, Equations 37–53 and Propositions 1–3 (not read; unverified).
+
+In a multiplicative count model $X_{ijk} \sim \mathrm{Poisson}(\nu_{jk}\mu_i\rho_{ijk})$ for gene $i \in \{1,\dots,q\}$, cell $j$ and batch $k$, with $\nu_{jk} \sim \mathrm{Gamma}(1/\theta_k, 1/(s_{jk}\theta_k))$ and $\rho_{ijk} \sim \mathrm{Gamma}(1/\delta_i, 1/\delta_i)$, the scale of the cell factors $s_{jk}$ and of the gene means $\mu_i$ is not identifiable. It is fixed by the restriction above.
+
+To avoid distorting posterior inference for a fixed reference gene, the authors' sampler draws the reference index $r$ at random each iteration. It updates $\log\boldsymbol\mu_{-r}$ using the conditional laws in Proposition 3, then determines $\mu_r$ from the geometric-mean restriction.
 
 ## Sources
 

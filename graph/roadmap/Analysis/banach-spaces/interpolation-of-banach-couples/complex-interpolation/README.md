@@ -24,4 +24,19 @@ with $T$ transfers the endpoint bounds.
 ## Statements
 
 - [Complex interpolation of Banach couples](main.md)
+- [Sum of a compatible Banach couple](compatible-sum.md)
+- [Strip functions for complex interpolation](strip-functions.md)
 - [Hadamard three-lines inequality](three-lines.md)
+- [Completeness of bounded continuous functions](bounded-functions-completeness.md)
+- [Completeness of continuous functions vanishing at infinity](vanishing-functions-completeness.md)
+- [Completeness of a quotient by a submodule](quotient-completeness.md)
+- [Completeness of the strip-function space](strip-completeness.md)
+- [Evaluation and the complex interpolation space](interpolation-space.md)
+
+## In Mathlib
+
+- [The product norm for exponent one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L792 "WithLp.prod_norm_eq_of_L1")
+- [Completeness of the product of two complete spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/ProdLp.lean#L541 "WithLp.instProdCompleteSpace")
+- [Closed kernel of a continuous linear map into a Hausdorff space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean#L669 "ContinuousLinearMap.isClosed_ker")
+- [The norm on a quotient by a closed submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Quotient.lean#L432 "Submodule.Quotient.normedAddCommGroup")
+- [Scalar multiplication on a seminormed quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Quotient.lean#L465 "Submodule.Quotient.normedSpace")

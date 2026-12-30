@@ -10,17 +10,15 @@ Both follow from the substitution $r = \Lambda(s)$, $dr = \nu(s)^{-1}\, ds$, in 
 ## Depends on
 
 - [Time-inhomogeneous martingale problem](time-inhomogeneous-martingale-problem.md)
+- [Filtrations and progressive measurability](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
 ## Proof depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](is-wright-fisher-solution.md)
-
-## Expansion
-
-A full proof page must still establish:
-
-- the change of variables in the compensator integral and the transfer of the martingale property between the filtrations $(\mathcal G_{\Lambda(t)})$ and $(\mathcal F_{\Lambda^{-1}(r)})$;
-- the restriction of the converse to $[0, \Lambda(\infty))$ when $\Lambda(\infty) < \infty$.
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
+- [Martingales indexed by a preordered set](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
 
 ## Sources
 

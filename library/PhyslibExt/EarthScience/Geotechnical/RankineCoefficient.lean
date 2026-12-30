@@ -19,20 +19,14 @@ import Mathlib.Tactic.Positivity
 
 ## i. Overview
 
-Compression-positive principal stresses `σ1 ≥ σ3 ≥ 0`, cohesion
-`c ≥ 0`, friction angle `0 ≤ φ < π / 2`. The Mohr–Coulomb
+Arbitrary real principal stresses `σ1`, `σ3` and cohesion `c`,
+with friction angle `0 ≤ φ < π / 2`. The Mohr–Coulomb
 principal-stress limit equality is an explicit material input;
-the result is its rearrangement into
+the result is its algebraic rearrangement into
 `σ3 = K_a σ1 - 2 c √K_a` with the sine form
 `K_a = (1 - sin φ) / (1 + sin φ)`, equal to the textbook
-`tan² (π/4 - φ/2)`. No wall geometry or displacement is
-included; the admission `0 ≤ σ3` excludes the tensile zone,
-and no tension-crack or tension-cutoff model is included. The
-admission premises `_horder`, `_hσ3`, and `_hc` are domain
-markers the proof does not use: the equivalence is algebraic
-for all real `σ1`, `σ3`, and `c` on the `φ` range, and
-`_horder` in fact follows from `_hσ3`, `_hc`, the angle
-bounds, and either side of the equivalence.
+`tan² (π/4 - φ/2)`. No wall geometry, displacement,
+tension-crack, or tension-cutoff model is included.
 
 ## ii. Key results
 
@@ -119,12 +113,10 @@ lemma sqrt_rankineActiveCoefficient' {φ : ℝ} (h0 : 0 ≤ φ)
   rw [div_eq_div_iff h1s.ne' hc.ne']
   linear_combination Real.cos_sq' φ
 
-/-- Main result: on the compression-positive physical domain,
-the principal-stress limit equality is the Rankine active
-formula. The underscore premises mark the admission domain
-and are not used by the proof. -/
+/-- Main result: for `0 ≤ φ < π / 2` and arbitrary real `σ1, σ3, c`,
+the principal-stress limit equality is equivalent to the Rankine active
+formula `σ3 = K_a σ1 - 2 c √K_a`. -/
 theorem rankine_principal_limit_iff {σ1 σ3 c φ : ℝ}
-    (_horder : σ3 ≤ σ1) (_hσ3 : 0 ≤ σ3) (_hc : 0 ≤ c)
     (h0 : 0 ≤ φ) (h1 : φ < Real.pi / 2) :
     (σ1 - σ3) / 2 = ((σ1 + σ3) / 2) * Real.sin φ + c * Real.cos φ ↔
       σ3 = rankineActiveCoefficient φ * σ1

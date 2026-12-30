@@ -475,7 +475,8 @@ private def onEnds {X Y : SSet.{u}} (f g : X ⟶ Y) : endsOf X ⟶ Y where
     · exact f.naturality_apply h x
     · exact g.naturality_apply h x
 
-private lemma weak_of_rlp {X Y : SSet.{u}} {p : X ⟶ Y}
+/-- A simplicial map lifting against all monomorphisms is a weak equivalence on realization. -/
+public lemma weak_of_rlp {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (MorphismProperty.monomorphisms SSet).rlp p) : WeakEquivalence p := by
   have := hp (⊥ : Y.Subcomplex).ι inferInstance
   let s₀ : CommSq (Subcomplex.isInitialBot.to X) (⊥ : Y.Subcomplex).ι p (𝟙 Y) :=

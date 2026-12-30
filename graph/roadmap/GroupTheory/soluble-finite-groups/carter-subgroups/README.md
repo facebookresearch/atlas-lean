@@ -3,6 +3,10 @@
 Nilpotent self-normalizing subgroups and Carter’s existence and conjugacy theorems for finite soluble groups.
 
 - [Carter subgroup](carter-subgroup.md)
+- [Schur–Zassenhaus theorem: existence of complements](schur-zassenhaus-existence-of-complements.md)
+- [Normalizers and inverse images under surjective homomorphisms](normalizer-of-an-inverse-image.md)
+- [Normalizer indices for lifts of coprime characteristic subgroups](normalizer-indices-for-coprime-lifts.md)
+- [Maximal nilpotent lifts across a normal p-subgroup](maximal-nilpotent-lifts.md)
 - [Carter's theorem: Carter subgroups of a soluble group are conjugate](carter-subgroups-conjugate-in-soluble-groups.md)
 - [Carter's theorem: soluble groups have Carter subgroups](carter-subgroups-exist-in-soluble-groups.md)
 - [Carter subgroup criterion](is-carter-subgroup-iff-normalizer-le.md)

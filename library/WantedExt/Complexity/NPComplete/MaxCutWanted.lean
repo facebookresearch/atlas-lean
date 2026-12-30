@@ -20,6 +20,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.MaxCutSatDecPolyManyOneRedMaxCut
 
 
 @[expose] public section
@@ -46,14 +47,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 in polynomial time. -/
 public theorem_wanted maxCut_mem_NP :
     maxCutDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAXIMUM CUT.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), MAXIMUM CUT. -/
-public theorem_wanted satDec_polyManyOneRed_maxCut :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maxCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCut

@@ -347,13 +347,6 @@ private lemma pow_le_cellCode (j : ℕ) (t : T) : 2 ^ j ≤ cellCode F radius hR
     exact (Nat.mul_le_mul_left 2 ih).trans
       ((Nat.le_add_right _ _).trans (appendRank_ge _ _))
 
-private lemma cellCode_strictMono (t : T) : StrictMono (fun j => cellCode F radius hR j t) :=
-  strictMono_nat_of_lt_succ fun j => by
-    rw [cellCode]
-    have h := appendRank_ge (cellCode F radius hR j t)
-      (splitRank F radius hR j (greedyCell F radius hR j t) t)
-    omega
-
 private lemma cellCode_eq_of_mem (j : ℕ) {s t : T} (h : s ∈ greedyCell F radius hR j t) :
     cellCode F radius hR j s = cellCode F radius hR j t := by
   induction j with

@@ -12,7 +12,7 @@ $$P(h \mid G, H) = \sum_{x \in \chi(h)} P(x \mid G, H) = \pi_c^{|h|} \sum_{x \in
 
 $$P(h_b \mid G, H) = \pi_c^{|h_b|} \sum_{a \in A_b} |S^a_b|\, R_b(a).$$
 
-**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. Therefore $P(h \mid G, H)$ is computed in $O(n \cdot m)$ time, with $n = |h|$ and $m = \max_b |A_b| \le |H|$.
+**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. In the source's unit-cost cached-index model with memoized within-node factors, $P(h \mid G, H)$ is computed in $O(n \cdot (m + 1))$ time, and hence in $O(n \cdot m)$ when $m \ge 1$, where $n$ is the number of nodes of $h$ and $m = \max_b |A_b|$. The number of active classes is at most the largest number of reference occurrences of a queried oriented node; in particular, $m \le |H|$ when no cohort member visits any queried oriented node twice.
 
 **Mutation.** With mutations independent of recombination, $P_{\mathrm{tot}}(h \mid G, H) = \sum_{h'} P_m(h \mid h')\, P_r(h' \mid G, H)$, where $P_m$ is supported on paths differing from $h$ by short non-overlapping substitutions, indels and cycles.
 
@@ -22,4 +22,5 @@ The mosaic formula is the Li–Stephens recombination process applied to every b
 
 ## Sources
 
-- Y. Rosen, J. Eizenga, B. Paten, "Modelling haplotypes with respect to reference cohort variation graphs", Bioinformatics (2017), Section 2.2 (mosaic likelihood, Eqs. 1–3), Section 2.3 (Definitions 1–4, Claim 1, Corollary 1, Eqs. 4–8), Section 2.4 (Definition 5, Claim 2, gPBWT) and Section 2.5 (mutation model, Eq. 9). <https://doi.org/10.1093/bioinformatics/btx236> (PMC5870562).
+- Y. Rosen, J. Eizenga, B. Paten, "Modelling haplotypes with respect to reference cohort variation graphs", Bioinformatics (2017), Section 2.2 (mosaic likelihood, Eqs. 1–3), Section 2.3 (Definitions 1–4, Claim 1, Corollary 1, Eqs. 4–8), Section 2.4 (Definition 5, Claim 2, gPBWT), Section 2.5 (mutation model, Eq. 9), and Supplementary Appendix A, p. 1 (`n` counts graph nodes). <https://doi.org/10.1093/bioinformatics/btx236> (PMC5870562).
+- The corrected active-class bounds are derived here, from `Domains.Biology.PopulationGenetics.LiStephensVariationGraph.card_active_le_occurrences` and `Domains.Biology.PopulationGenetics.LiStephensVariationGraph.card_active_le_cohort`.

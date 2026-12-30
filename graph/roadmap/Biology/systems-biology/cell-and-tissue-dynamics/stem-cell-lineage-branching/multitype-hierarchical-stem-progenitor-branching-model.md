@@ -13,7 +13,7 @@ with self-renewal expectations $m_{ii} \ge 0$ ($0 \le i \le K - 1$) and forward 
 ## Depends on
 
 - [Mean identity for multitype Galton–Watson processes](../../../../Probability/branching-processes/galton-watson-process/multitype-galton-watson-processes.md)
-- [Symmetric and asymmetric stem-cell division branching model](stochastic-stem-cell-symmetric-asymmetric-division-model.md)
+- [Stem cell division model](stem-cell-division-model.md)
 
 ## Proof depends on
 

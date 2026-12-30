@@ -11,9 +11,12 @@ module
 public import CSLibExt.MachineLearning.OptimisticFollowTheRegularizedLeader
 public import MathlibExt.Analysis.Convex.MirrorDescentEntropy
 public import MathlibExt.GameTheory.OptimisticHedgeFixedPoint
+public import MathlibExt.GameTheory.OptimisticHedgeSmoothness
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fin.VecNotation
 import MathlibExt.Analysis.Convex.EntropyStrongConvexity
+import MathlibExt.Analysis.Convex.StrongConvexMinimizer
 import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic.FinCases
@@ -40,6 +43,8 @@ The optimistic Hedge iterates are given by their update rule. The construction
 ## Main results
 
 * `rvu_optimisticFTRL_optimisticHedge`: the five items.
+* `rvu_all_actions_and_game`: the positive width, all action counts, tuned horizon bound,
+  playerwise game application and exact alternating weights.
 
 ## Implementation notes
 
@@ -589,5 +594,208 @@ theorem rvu_optimisticFTRL_optimisticHedge :
       linarith
     · rw [hℓ] at hx1 hupd ⊢
       exact alt_regret hη hx0 hx1 hupd b T
+
+/-! ### Optimistic Hedge for every action count and in a repeated game -/
+
+-- With losses in [0,1] and a zero initial prediction, variation is at most the horizon.
+private lemma tuned_variation_le {n T : ℕ} {η : ℝ} {ℓ : ℕ → Fin n → ℝ}
+    (hn : 2 ≤ n) (hT : 0 < T) (hη : η = min (1 / 2) (√(log n / T)))
+    (hzero : ℓ 0 = 0) (hb : ∀ t a, 0 ≤ ℓ (t + 1) a ∧ ℓ (t + 1) a ≤ 1) :
+    log n / η + η * ∑ t ∈ range T, (⨆ a, |ℓ (t + 1) a - ℓ t a|) ^ 2 ≤
+      2 * √((T : ℝ) * log n) + 2 * log n := by
+  have hL : 0 < log n := log_pos (by exact_mod_cast hn)
+  have ht : (0 : ℝ) < T := Nat.cast_pos.mpr hT
+  have hpos : 0 < η := hη.symm ▸ lt_min (by norm_num) (sqrt_pos_of_pos (div_pos hL ht))
+  have hprev : ∀ t a, 0 ≤ ℓ t a ∧ ℓ t a ≤ 1 := by
+    rintro (_ | t) a
+    · simp [hzero]
+    · exact hb t a
+  have hV : ∑ t ∈ range T, (⨆ a, |ℓ (t + 1) a - ℓ t a|) ^ 2 ≤ (T : ℝ) := by
+    suffices h : ∀ t ∈ range T, (⨆ a, |ℓ (t + 1) a - ℓ t a|) ^ 2 ≤ 1 by
+      simpa using sum_le_card_nsmul _ _ _ h
+    intro t _
+    rw [sq_le_one_iff_abs_le_one, abs_of_nonneg (Real.iSup_nonneg fun _ => abs_nonneg _)]
+    refine Real.iSup_le (fun a => abs_le.mpr ?_) zero_le_one
+    constructor <;> linarith [hb t a, hprev t a]
+  refine (add_le_add_right (mul_le_mul_of_nonneg_left hV hpos.le) _).trans ?_
+  have hmul : √(log n / T) * T = √((T : ℝ) * log n) := by
+    rw [sqrt_div hL.le, div_mul_eq_mul_div, mul_div_assoc, div_sqrt, sqrt_mul ht.le, mul_comm]
+  rw [hη]
+  rcases le_total (1 / 2 : ℝ) (√(log n / T)) with h | h
+  · rw [min_eq_left h]
+    linarith [mul_le_mul_of_nonneg_right h ht.le, sqrt_nonneg ((T : ℝ) * log n)]
+  · rw [min_eq_right h, hmul, sqrt_div hL.le, div_div_eq_mul_div, mul_comm (log _),
+      mul_div_assoc, div_sqrt, sqrt_mul ht.le]
+    linarith
+
+open MathlibExt.Analysis.Convex.MirrorDescentEntropy
+open MathlibExt.Analysis.Convex.EntropyStrongConvexity
+open MathlibExt.Analysis.Convex.StrongConvexMinimizer
+open MathlibExt.GameTheory.OptimisticHedge (optimisticHedge expWeight_const)
+
+/-- **RVU bounds for optimistic FTRL and Hedge with any positive number of actions.**
+For fixed step size $\eta > 0$, write $V_T$ and $D_T$ for the sums of squared changes in losses
+(dual norm) and plays (primal norm) from rounds $0$ through $T$. Round zero supplies the
+initial prediction. All upper bounds compare with every fixed feasible strategy.
+
+* On a subset $K$ of a real normed space `E : Type`, suppose $R$ is 1-strongly convex, bounded above
+  by $M$, and attains a minimum after adding any continuous linear functional. For continuous
+  linear losses, optimistic FTRL starting at a minimizer of $R$ and predicting the previous
+  loss has regret at most $\alpha + \eta V_T - D_T/(4\eta)$ at every horizon. Here
+  $\alpha = (M-R(x_0))/\eta$ is positive if $K$ contains two distinct points.
+* On the simplex of $n \ge 1$ actions with the one-norm, entropy is 1-strongly convex,
+  nonpositive, and equals $-\log n$ at uniform play. Starting there, multiply the weights
+  by $\exp(-\eta \ell_0)$ and then by $\exp(-\eta(2\ell_t-\ell_{t-1}))$ for $t \ge 1$,
+  normalizing each time. For every real loss sequence this gives entropy FTRL and the
+  bound with $\alpha = (\log n)/\eta$ and the infinity norm for loss differences.
+  For $n \ge 2$, $T \ge 1$, $\ell_0=0$, losses in $[0,1]^n$, and
+  $\eta = \min(1/2,\sqrt{(\log n)/T})$, regret is at most $2\sqrt{T\log n}+2\log n$.
+* Exactly when $\eta \le 1/2$ we have $\eta \le 1/(4\eta)$. In this range a causal
+  algorithm following the updates exists and every such algorithm has the RVU property
+  with these coefficients, using any positive $\alpha$ for one action. Every one-action
+  simplex algorithm has zero excess against any mass-one comparator and never moves.
+* In a finite repeated normal-form game with nonempty action sets and costs in $[0,1]$,
+  each player's actual `optimisticHedge` trajectory satisfies the updates, FTRL identification,
+  comparison, and tuned bound above, with the initial play used at both rounds zero and one.
+* For zero initial prediction and two actions with losses alternating from $(1,0)$ to $(0,1)$,
+  the losing weights are $a=1/(1+e^{-\eta})$ on odd rounds after the first and
+  $b=1/(1+e^{-2\eta})$ on even rounds. Every such run has regret at least $cT-1$ against
+  either action at every horizon, where $c=(a+b-1)/2>0$.
+
+Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
+Learning in Games*, NeurIPS 2015, arXiv:1507.00407,
+Definition 3 and Proposition 7 (not read; unverified). The strict width bound, one-action case,
+tuned rate, game application, and exact weights are derived here from the bounds and updates
+in this module. -/
+lemma rvu_all_actions_and_game :
+    (∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] (K : Set E) (R : E → ℝ) (η : ℝ)
+        (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E), StrongConvexOn K 1 R →
+        (∀ c : E →L[ℝ] ℝ, ∃ y ∈ K, IsMinOn (fun z => c z + R z) K y) → 0 < η →
+        IsOptimisticFTRLRun K R η ℓ x → ∀ M : ℝ, (∀ y ∈ K, R y ≤ M) →
+      (K.Nontrivial → 0 < (M - R (x 0)) / η) ∧
+      ∀ u ∈ K, ∀ T : ℕ, ∑ t ∈ range T, ℓ (t + 1) (x (t + 1) - u) ≤
+        (M - R (x 0)) / η + η * ∑ t ∈ range T, ‖ℓ (t + 1) - ℓ t‖ ^ 2 -
+          1 / (4 * η) * ∑ t ∈ range T, ‖x (t + 1) - x t‖ ^ 2) ∧
+    ((∀ η : ℝ, 0 < η → (η ≤ 1 / (4 * η) ↔ η ≤ 1 / 2)) ∧
+      (∀ n : ℕ, 0 < n → StrongConvexOn (simplex n) 1 (entropy : L1 n → ℝ) ∧
+        entropy (uniform n) = -log n ∧ (∀ u ∈ simplex n, entropy u ≤ 0) ∧
+        ∀ η : ℝ, 0 < η →
+          (∀ ℓ x : ℕ → Fin n → ℝ,
+            (x 0 = (fun _ => (1 : ℝ) / n) ∧ x 1 = expWeight (x 0) (fun a => -η * ℓ 0 a) ∧
+              ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) (fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))) →
+            (IsOptimisticFTRLRun (simplex n) entropy η (fun t => linearForm (ℓ t))
+                (fun t => (WithLp.toLp 1 (x t) : L1 n)) ∧
+              ∀ u : Fin n → ℝ, (∀ a, 0 ≤ u a) → ∑ a, u a = 1 → ∀ T : ℕ,
+                ∑ t ∈ range T, ∑ a, ℓ (t + 1) a * (x (t + 1) a - u a) ≤
+                  log n / η + η * ∑ t ∈ range T, (⨆ a, |ℓ (t + 1) a - ℓ t a|) ^ 2 -
+                    1 / (4 * η) * ∑ t ∈ range T, (∑ a, |x (t + 1) a - x t a|) ^ 2) ∧
+            ∀ T : ℕ, 0 < T → 2 ≤ n → η = min (1 / 2) (√(log n / T)) → ℓ 0 = 0 →
+              (∀ t a, 0 ≤ ℓ t a ∧ ℓ t a ≤ 1) →
+              ∀ u : Fin n → ℝ, (∀ a, 0 ≤ u a) → ∑ a, u a = 1 →
+                ∑ t ∈ range T, ∑ a, ℓ (t + 1) a * (x (t + 1) a - u a) ≤
+                  2 * √((T : ℝ) * log n) + 2 * log n) ∧
+          (η ≤ 1 / 2 →
+            (∃ A : SimplexAlgorithm n, ∀ ℓ, A.play ℓ 0 = (fun _ => (1 : ℝ) / n) ∧
+              A.play ℓ 1 = expWeight (A.play ℓ 0) (fun a => -η * ℓ 0 a) ∧
+              ∀ t, 1 ≤ t → A.play ℓ (t + 1) =
+                expWeight (A.play ℓ t) (fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))) ∧
+            ∀ A : SimplexAlgorithm n, (∀ ℓ, A.play ℓ 0 = (fun _ => (1 : ℝ) / n) ∧
+              A.play ℓ 1 = expWeight (A.play ℓ 0) (fun a => -η * ℓ 0 a) ∧
+              ∀ t, 1 ≤ t → A.play ℓ (t + 1) =
+                expWeight (A.play ℓ t) (fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))) →
+              ∀ δ : ℝ, 0 < δ →
+                HasRVUProperty A (if n = 1 then δ else log n / η) η (1 / (4 * η)))) ∧
+      ∀ A : SimplexAlgorithm 1, ∀ ℓ T, ∀ u : Fin 1 → ℝ, ∑ a, u a = 1 →
+        (∑ t ∈ range T, ∑ a, ℓ (t + 1) a * (A.play ℓ (t + 1) a - u a)) = 0 ∧
+          ∀ t, A.play ℓ (t + 1) = A.play ℓ t) ∧
+    (∀ (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)]
+        (cost : Fin m → (∀ i, Fin (n i)) → ℝ)
+        (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (hη : 0 < η) (i : Fin m),
+      let r := (optimisticHedge m n cost hcost η hη).val
+      let ℓ := fun t => r.2 t i
+      let y := fun t : ℕ => r.1 (t - 1) i
+      (y 0 = (fun _ => (1 : ℝ) / n i) ∧ y 1 = expWeight (y 0) (fun a => -η * ℓ 0 a) ∧
+        ∀ t, 1 ≤ t → y (t + 1) = expWeight (y t) (fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))) ∧
+      (IsOptimisticFTRLRun (simplex (n i)) entropy η (fun t => linearForm (ℓ t))
+          (fun t => (WithLp.toLp 1 (y t) : L1 (n i))) ∧
+        ∀ u : Fin (n i) → ℝ, (∀ a, 0 ≤ u a) → ∑ a, u a = 1 → ∀ T : ℕ,
+          ∑ t ∈ range T, ∑ a, ℓ (t + 1) a * (y (t + 1) a - u a) ≤
+            log (n i) / η + η * ∑ t ∈ range T, (⨆ a, |ℓ (t + 1) a - ℓ t a|) ^ 2 -
+              1 / (4 * η) * ∑ t ∈ range T, (∑ a, |y (t + 1) a - y t a|) ^ 2) ∧
+      ∀ T : ℕ, 0 < T → 2 ≤ n i → η = min (1 / 2) (√(log (n i) / T)) → ℓ 0 = 0 →
+        (∀ t a, 0 ≤ ℓ t a ∧ ℓ t a ≤ 1) →
+        ∀ u : Fin (n i) → ℝ, (∀ a, 0 ≤ u a) → ∑ a, u a = 1 →
+          ∑ t ∈ range T, ∑ a, ℓ (t + 1) a * (y (t + 1) a - u a) ≤
+            2 * √((T : ℝ) * log (n i)) + 2 * log (n i)) ∧
+    ∀ η : ℝ, 0 < η →
+      let ℓ : ℕ → Fin 2 → ℝ := fun t => if t = 0 then 0 else if t % 2 = 1 then ![1, 0] else ![0, 1]
+      let a := (1 + exp (-η))⁻¹
+      let b := (1 + exp (-(2 * η)))⁻¹
+      let c := (a + b - 1) / 2
+      0 < c ∧ ∀ x : ℕ → Fin 2 → ℝ,
+        (x 0 = (fun _ => (1 : ℝ) / 2) ∧ x 1 = expWeight (x 0) (fun i => -η * ℓ 0 i) ∧
+          ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) (fun i => -η * (2 * ℓ t i - ℓ (t - 1) i))) →
+        (∀ j : ℕ, x (2 * j + 3) 0 = a ∧ x (2 * j + 2) 1 = b) ∧
+        ∀ (d : Fin 2) (T : ℕ), c * T - 1 ≤
+          ∑ t ∈ range T, ∑ i, ℓ (t + 1) i * x (t + 1) i - ∑ t ∈ range T, ℓ (t + 1) d := by
+  obtain ⟨hftrl, hhedge, hcut, hrvu, halt⟩ := rvu_optimisticFTRL_optimisticHedge.{0}
+  refine ⟨?_, ⟨hcut, ?_, ?_⟩, ?_, ?_⟩
+  · intro E _ _ K R η ℓ x hR hmin hη hx M hM
+    refine ⟨fun hK => ?_, (hftrl E K R η ℓ x hR hmin hη hx).2 M hM⟩
+    obtain ⟨y, hy, hne⟩ := (Set.nontrivial_iff_exists_ne hx.1.1).mp hK
+    have hg := add_sq_le_of_isMinOn hR hx.1.1 hx.1.2 hy
+    have hp := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+    exact div_pos (sub_pos.mpr ((lt_add_of_pos_right _ (by positivity)).trans_le
+      (hg.trans (hM y hy)))) hη
+  · intro n hn
+    refine ⟨strongConvexOn_entropy, entropy_uniform hn, fun _ hu => entropy_nonpos hu,
+      fun η hη => ⟨?_, ?_⟩⟩
+    · rintro ℓ x ⟨hx0, hx1, hstep⟩
+      have h := hhedge n hn η hη ℓ x hx0 hx1 hstep
+      refine ⟨h, fun T hT hn' ht hzero hb u hu hu' => ?_⟩
+      exact (h.2 u hu hu' T).trans ((sub_le_self _ (by positivity)).trans
+        (tuned_variation_le hn' hT ht hzero fun t => hb (t + 1)))
+    · intro hhalf
+      obtain ⟨A, h0, h1, hs⟩ := exists_optimisticHedge hn η
+      refine ⟨⟨A, fun ℓ => ⟨h0 ℓ, h1 ℓ, hs ℓ⟩⟩, fun B hB δ hδ => ?_⟩
+      split_ifs with hn1
+      · subst n
+        refine ⟨hδ, hη, (hcut η hη).mpr hhalf, fun ℓ T u hu hu' => ?_⟩
+        obtain ⟨hb0, hb1, hbs⟩ := hB ℓ
+        have h := (hhedge 1 hn η hη ℓ _ hb0 hb1 hbs).2 u hu hu' T
+        rw [Nat.cast_one, log_one, zero_div] at h
+        exact h.trans (sub_le_sub_right (add_le_add_left hδ.le _) _)
+      · exact (hrvu n (by omega) η hη hhalf).2 B (fun ℓ => (hB ℓ).1)
+          (fun ℓ => (hB ℓ).2.1) (fun ℓ => (hB ℓ).2.2)
+  · intro A ℓ T u hu
+    have hone (t : ℕ) (a : Fin 1) : A.play ℓ t a = 1 := by
+      rw [Fin.eq_zero a]
+      simpa using A.sum_eq_one ℓ t
+    rw [Fin.sum_univ_one] at hu
+    exact ⟨by simp [hone, hu], fun t => funext fun a => (hone _ a).trans (hone _ a).symm⟩
+  · intro m n inst cost hcost η hη i r ℓ y
+    obtain ⟨hmem, hinit, hzero, _, hb, _, hstep, _⟩ :=
+      (optimisticHedge m n cost hcost η hη).property
+    have hy0 : y 0 = fun _ => (1 : ℝ) / n i := funext (hinit i)
+    have hy1 : y 1 = expWeight (y 0) (fun a => -η * ℓ 0 a) := by
+      have hsum := ((MathlibExt.GameTheory.Regret.isSimplex_iff _).mp (hmem 0 i)).2
+      have hz : ℓ 0 = 0 := hzero i
+      exact (expWeight_const hsum (c := 0) fun a => by simp [hz]).symm
+    have hupdate : ∀ t, 1 ≤ t →
+        y (t + 1) = expWeight (y t) (fun a => -η * (2 * ℓ t a - ℓ (t - 1) a)) := by
+      rintro (_ | k) ht
+      · omega
+      · exact hstep k i
+    have h := hhedge (n i) (NeZero.pos _) η hη ℓ y hy0 hy1 hupdate
+    refine ⟨⟨hy0, hy1, hupdate⟩, h, fun T hT hn ht _ _ u hu hu' => ?_⟩
+    exact (h.2 u hu hu' T).trans ((sub_le_self _ (by positivity)).trans
+      (tuned_variation_le (ℓ := ℓ) hn hT ht (hzero i) fun t => hb t i))
+  · intro η hη ℓ a b c
+    refine ⟨(halt η hη).1, ?_⟩
+    rintro x ⟨hx0, hx1, hstep⟩
+    refine ⟨fun j => ?_, (halt η hη).2 x hx0 hx1 hstep⟩
+    obtain ⟨heven, hodd⟩ := (alt_run hx0 hx1 hstep).2 j
+    have he : exp (-(2 * η)) = exp (-η) ^ 2 := by rw [sq, ← exp_add]; ring_nf
+    simp [hodd, heven, a, b, he, one_div]
 
 end Cslib.GameTheory.OptimisticHedgeRVU

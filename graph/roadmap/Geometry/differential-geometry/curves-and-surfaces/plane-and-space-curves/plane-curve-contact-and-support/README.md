@@ -16,3 +16,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [A prescribed tangent direction selects an exposed face](convex-tangent-fibers.md)
 - [An unbounded convex boundary turns by at most half a revolution](unbounded-convex-boundary-turn.md)
 - [A simple arc on one side of its chord bends toward it somewhere](simple-arc-lens-lemma.md)
+- [Vertex of a plane curve](plane-curve-vertex.md)
+- [Local osculating support forces a vertex](local-osculating-support-vertex.md)
+- [Two inner osculating contacts on a Jordan boundary](two-inner-osculating-contacts.md)
+- [Four global osculating contacts on a Jordan boundary](four-global-osculating-contacts.md)

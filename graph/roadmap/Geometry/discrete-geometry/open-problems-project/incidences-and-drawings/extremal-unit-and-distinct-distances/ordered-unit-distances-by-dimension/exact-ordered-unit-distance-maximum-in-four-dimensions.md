@@ -16,11 +16,14 @@ $$
 
 ## Proof depends on
 
+
 - The exact unordered four-dimensional result of Brass using Van Wamelen's number-theoretic result, as reported by Swanepoel in §1.1. The [two-circle construction](../unit-distance-pairs-from-two-orthogonal-circles.md) gives a lower bound from the cross-circle pairs, not the proof of this exact maximum.
+- [Four-dimensional unit-distance construction for multiples of eight](four-dimensional-unit-distance-squares.md)
+- [Ordered and unordered unit-distance counts](../../../../part-01/distinct-and-unit-distances/ordered-and-unordered-unit-distance-counts.md)
 
 ## Expansion
 
-Record separately the upper bound for arbitrary sets of $n$ points and the constructions attaining it in the two divisibility cases. Keep the threshold $n\ge5$, the disjunction between the two divisors, and the change from unordered to ordered counts explicit.
+For every integer $n\ge5$, record the upper bound for arbitrary $n$-point subsets of $\mathbb R^4$: at most $\lfloor n^2/4\rfloor+n$ unordered unit-distance pairs if $8\mid n$ or $10\mid n$, and at most $\lfloor n^2/4\rfloor+n-1$ if neither divides $n$. The inscribed-square construction attains the first bound when $8\mid n$. Record constructions attaining that same bound when $10\mid n$ but $8\nmid n$, and attaining the second bound when neither divisor applies. Each unordered unit-distance pair contributes exactly two ordered pairs.
 
 ## Sources
 

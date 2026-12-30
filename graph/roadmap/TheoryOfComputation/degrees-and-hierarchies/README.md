@@ -3,7 +3,9 @@
 Turing and many-one reducibility, Turing degrees and the jump, recursive isomorphism (Myhill), productive, creative, simple and immune sets, r.e.-completeness, and the arithmetical hierarchy.
 
 - [Productive, creative, simple and immune sets](productive-creative-simple-and-immune-sets/README.md)
+- [Many-one reduction by precomposition with a computable map](many-one-reducible-mk.md)
 - [Recursive isomorphism and 1-equivalence](recursive-isomorphism-and-1-equivalence/README.md)
+- [Many-one reducibility is transitive](many-one-reducible-trans.md)
 - [Turing reducibility](turing-reducibility/README.md)
 - [Arithmetical hierarchy](arithmetical-hierarchy/README.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)
@@ -15,6 +17,6 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Myhill's isomorphism theorem, hard direction](myhill-back-and-forth.md)
 - [Post's theorem: $\Delta_{n+1}$ sets and the jump](post-jump.md)
 - [Analytical hierarchy](analytical-hierarchy/README.md)
-- [The theory of the primitive recursive m-degrees of computable sets is hereditarily undecidable](the-theory-of-the-primitive-recursive-m-degrees.md)
+- [Primitive recursive m-degrees](primitive-recursive-m-degrees/README.md)
 - [Weihrauch reducibility](weihrauch-reducibility/README.md)
 - [Hindman](exists-computable-coloring-no-pi-three-h.md)

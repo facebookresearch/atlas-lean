@@ -468,6 +468,18 @@ private lemma invSqrtOneSub_apply_eigenvector {ℋ : Type*} [NormedAddCommGroup 
     exact h1.smul_const v
   exact hs.unique hvec_sum
 
+private lemma apply_eigenvectorBasis_and_abs_lt_one {ℋ : Type*} [norm : NormedAddCommGroup ℋ]
+    [ip : InnerProductSpace ℂ ℋ] [fd : FiniteDimensional ℂ ℋ] {X : ℋ →L[ℂ] ℋ}
+    (hX_sym : X.toLinearMap.IsSymmetric) (hX : ‖X‖ < 1) (i : Fin (Module.finrank ℂ ℋ)) :
+    let b := hX_sym.eigenvectorBasis rfl
+    let ev := hX_sym.eigenvalues rfl
+    X (b i) = (ev i : ℂ) • b i ∧ |ev i| < 1 := by
+  intro b ev
+  have hev : X (b i) = (ev i : ℂ) • b i := hX_sym.apply_eigenvectorBasis rfl i
+  refine ⟨hev, lt_of_le_of_lt ?_ hX⟩
+  simpa only [hev, norm_smul, b.orthonormal.1 i, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    using X.le_opNorm (b i)
+
 private lemma invSqrtOneSub_isSymmetric_and_sq_mul {ℋ : Type*} [NormedAddCommGroup ℋ]
     [InnerProductSpace ℂ ℋ] [FiniteDimensional ℂ ℋ] {X : ℋ →L[ℂ] ℋ}
     (hX_sym : X.toLinearMap.IsSymmetric) (hX : ‖X‖ < 1) :
@@ -478,14 +490,8 @@ private lemma invSqrtOneSub_isSymmetric_and_sq_mul {ℋ : Type*} [NormedAddCommG
   let ev := hX_sym.eigenvalues (n := Module.finrank ℂ ℋ) rfl
   have hact : ∀ i, invSqrtOneSub X (b i) = ((1 / (1 - ev i) ^ (1 / 2 : ℝ) : ℝ) : ℂ) • b i := by
     intro i
-    have hev : X (b i) = (ev i : ℂ) • b i := hX_sym.apply_eigenvectorBasis rfl i
-    have hnorm_ev : |ev i| < 1 := by
-      have h1 : ‖(ev i : ℂ) • b i‖ = |ev i| := by
-        rw [norm_smul, b.orthonormal.1 i, mul_one, Complex.norm_real, Real.norm_eq_abs]
-      have h2 : ‖X (b i)‖ ≤ ‖X‖ := by
-        simpa [b.orthonormal.1 i] using X.le_opNorm (b i)
-      rw [← h1, ← hev]
-      exact lt_of_le_of_lt h2 hX
+    obtain ⟨hev, hnorm_ev⟩ : X (b i) = (ev i : ℂ) • b i ∧ |ev i| < 1 :=
+      apply_eigenvectorBasis_and_abs_lt_one hX_sym hX i
     exact invSqrtOneSub_apply_eigenvector hX hev hnorm_ev
   constructor
   · intro u v
@@ -503,14 +509,8 @@ private lemma invSqrtOneSub_isSymmetric_and_sq_mul {ℋ : Type*} [NormedAddCommG
     simp only [map_sum, map_smul, one_apply_eq_self]
     refine Finset.sum_congr rfl fun i _ => ?_
     congr 1
-    have hev : X (b i) = (ev i : ℂ) • b i := hX_sym.apply_eigenvectorBasis rfl i
-    have hnorm_ev : |ev i| < 1 := by
-      have h1 : ‖(ev i : ℂ) • b i‖ = |ev i| := by
-        rw [norm_smul, b.orthonormal.1 i, mul_one, Complex.norm_real, Real.norm_eq_abs]
-      have h2 : ‖X (b i)‖ ≤ ‖X‖ := by
-        simpa [b.orthonormal.1 i] using X.le_opNorm (b i)
-      rw [← h1, ← hev]
-      exact lt_of_le_of_lt h2 hX
+    obtain ⟨hev, hnorm_ev⟩ : X (b i) = (ev i : ℂ) • b i ∧ |ev i| < 1 :=
+      apply_eigenvectorBasis_and_abs_lt_one hX_sym hX i
     have h1sub_pos : 0 < 1 - ev i := by linarith [(abs_lt.mp hnorm_ev).2]
     simp only [mul_apply_eq_comp, sub_apply, one_apply_eq_self, hev, map_sub, map_smul, hact]
     rw [smul_smul, smul_smul, ← sub_smul]
@@ -692,6 +692,25 @@ private lemma isUnit_sub_of_norm_mul_le_half {a b : ℋ →L[ℂ] ℋ} (ha : IsU
 private noncomputable def rieszProj (A : ℝ → (ℋ →L[ℂ] ℋ)) (μ₀ r : ℝ) (t : ℝ) : ℋ →L[ℂ] ℋ :=
   (2 * Real.pi * Complex.I)⁻¹ • ∮ z in C((μ₀ : ℂ), r), Ring.inverse (z • (1 : ℋ →L[ℂ] ℋ) - A t)
 
+private lemma continuous_circleIntegrand {E : Type*} [top : TopologicalSpace E] [act : SMul ℂ E]
+    [cont : ContinuousSMul ℂ E] {c : ℂ} {r : ℝ} {f : ℂ → E} (hr : 0 ≤ r)
+    (hf : ContinuousOn f (Metric.sphere c r)) :
+    Continuous (fun θ => deriv (circleMap c r) θ • f (circleMap c r θ)) := by
+  simp only [deriv_circleMap]
+  exact ((continuous_circleMap 0 r).mul continuous_const).smul
+    (hf.comp_continuous (continuous_circleMap c r) (circleMap_mem_sphere c hr))
+
+private lemma continuousOn_resolvent_of_isUnit {𝔸 : Type*} [ring : NormedRing 𝔸]
+    [alg : NormedAlgebra ℂ 𝔸] [geom : HasSummableGeomSeries 𝔸] {s : Set ℂ} {T : 𝔸}
+    (hunit : ∀ z ∈ s, IsUnit (z • (1 : 𝔸) - T)) :
+    ContinuousOn (fun z : ℂ => Ring.inverse (z • (1 : 𝔸) - T)) s := by
+  intro z hz
+  obtain ⟨u, hu⟩ := hunit z hz
+  have hinv := (hasStrictFDerivAt_ringInverse (𝕜 := ℂ) u).continuousAt
+  rw [hu] at hinv
+  have harg : Continuous (fun w : ℂ => w • (1 : 𝔸) - T) := by fun_prop
+  exact (hinv.comp (f := fun w : ℂ => w • (1 : 𝔸) - T) harg.continuousAt).continuousWithinAt
+
 /-- Evaluating the Riesz projection on an eigenvector of `A t` yields `v` if the eigenvalue lies
 inside the circle `C(μ₀, r)` and `0` if it lies outside. -/
 private lemma rieszProj_apply_eigenvector {T : ℋ →L[ℂ] ℋ} {μ₀ r : ℝ} (hr : 0 < r)
@@ -738,19 +757,7 @@ private lemma rieszProj_apply_eigenvector {T : ℋ →L[ℂ] ℋ} {μ₀ r : ℝ
     have hcomm : (∮ z in C((μ₀ : ℂ), r), Ring.inverse (z • (1 : ℋ →L[ℂ] ℋ) - T)) v =
         ∮ z in C((μ₀ : ℂ), r), (Ring.inverse (z • (1 : ℋ →L[ℂ] ℋ) - T)) v := by
       simp only [circleIntegral]
-      have hcont_param : Continuous (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ •
-          Ring.inverse (circleMap (μ₀ : ℂ) r θ • (1 : ℋ →L[ℂ] ℋ) - T)) := by
-        have h1 : Continuous (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) := by
-          have : (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) =
-              fun θ => circleMap 0 r θ * Complex.I := by
-            ext θ; exact deriv_circleMap _ _ _
-          rw [this]
-          exact (continuous_circleMap 0 r).mul continuous_const
-        have h2 : Continuous (fun θ : ℝ =>
-            Ring.inverse (circleMap (μ₀ : ℂ) r θ • (1 : ℋ →L[ℂ] ℋ) - T)) :=
-          hcont.comp_continuous (continuous_circleMap (μ₀ : ℂ) r)
-            (fun θ => circleMap_mem_sphere _ hr.le θ)
-        exact h1.smul h2
+      have hcont_param := continuous_circleIntegrand hr.le hcont
       have h := (ContinuousLinearMap.apply ℂ ℋ v).intervalIntegral_comp_comm
         (hcont_param.intervalIntegrable (μ := MeasureTheory.volume) 0 (2 * Real.pi))
       simpa only [ContinuousLinearMap.apply_apply, map_smul] using h.symm
@@ -866,55 +873,12 @@ private lemma rieszProj_differentiableOn_complex {A_C : ℂ → (ℋ →L[ℂ] �
   have hF_cont : ∀ u ∈ Metric.ball w (δ / 4), Continuous (F u) := by
     intro u hu
     have hu_in : u ∈ Metric.ball w₀ δ := hcb_sub (Metric.ball_subset_closedBall hu)
-    have h1 : Continuous (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) := by
-      have : (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) =
-          fun θ => circleMap 0 r θ * Complex.I := by
-        ext θ; exact deriv_circleMap _ _ _
-      rw [this]
-      exact (continuous_circleMap 0 r).mul continuous_const
-    have h2 : Continuous (fun θ : ℝ =>
-        Ring.inverse (circleMap (μ₀ : ℂ) r θ • (1 : ℋ →L[ℂ] ℋ) - A_C u)) := by
-      rw [continuous_iff_continuousAt]
-      intro θ
-      have hcm := circleMap_mem_sphere (μ₀ : ℂ) hr.le θ
-      obtain ⟨unit_u, hunit_eq⟩ := (hunit u hu_in _ hcm).1
-      have hinv_c : ContinuousAt (Ring.inverse (M₀ := ℋ →L[ℂ] ℋ)) (↑unit_u) :=
-        (hasStrictFDerivAt_ringInverse (𝕜 := ℂ) (R := ℋ →L[ℂ] ℋ) unit_u).continuousAt
-      rw [hunit_eq] at hinv_c
-      have harg_c : ContinuousAt
-          (fun t : ℝ => circleMap (μ₀ : ℂ) r t • (1 : ℋ →L[ℂ] ℋ) - A_C u) θ :=
-        (((continuous_circleMap (μ₀ : ℂ) r).smul
-          (continuous_const : Continuous (fun _ : ℝ => (1 : ℋ →L[ℂ] ℋ)))).sub
-          (continuous_const : Continuous (fun _ : ℝ => A_C u))).continuousAt
-      exact hinv_c.comp
-        (f := fun t : ℝ => circleMap (μ₀ : ℂ) r t • (1 : ℋ →L[ℂ] ℋ) - A_C u) harg_c
-    exact h1.smul h2
+    exact continuous_circleIntegrand hr.le
+      (continuousOn_resolvent_of_isUnit fun z hz => (hunit u hu_in z hz).1)
   have hF'_cont : Continuous (F' w) := by
-    have hw_in' : w ∈ Metric.ball w₀ δ := hw_in
-    have h1 : Continuous (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) := by
-      have : (fun θ : ℝ => deriv (circleMap (μ₀ : ℂ) r) θ) =
-          fun θ => circleMap 0 r θ * Complex.I := by
-        ext θ; exact deriv_circleMap _ _ _
-      rw [this]
-      exact (continuous_circleMap 0 r).mul continuous_const
-    have h2 : Continuous (fun θ : ℝ =>
-        Ring.inverse (circleMap (μ₀ : ℂ) r θ • (1 : ℋ →L[ℂ] ℋ) - A_C w)) := by
-      rw [continuous_iff_continuousAt]
-      intro θ
-      have hcm := circleMap_mem_sphere (μ₀ : ℂ) hr.le θ
-      obtain ⟨unit_u, hunit_eq⟩ := (hunit w hw_in' _ hcm).1
-      have hinv_c : ContinuousAt (Ring.inverse (M₀ := ℋ →L[ℂ] ℋ)) (↑unit_u) :=
-        (hasStrictFDerivAt_ringInverse (𝕜 := ℂ) (R := ℋ →L[ℂ] ℋ) unit_u).continuousAt
-      rw [hunit_eq] at hinv_c
-      have harg_c : ContinuousAt
-          (fun t : ℝ => circleMap (μ₀ : ℂ) r t • (1 : ℋ →L[ℂ] ℋ) - A_C w) θ :=
-        (((continuous_circleMap (μ₀ : ℂ) r).smul
-          (continuous_const : Continuous (fun _ : ℝ => (1 : ℋ →L[ℂ] ℋ)))).sub
-          (continuous_const : Continuous (fun _ : ℝ => A_C w))).continuousAt
-      exact hinv_c.comp
-        (f := fun t : ℝ => circleMap (μ₀ : ℂ) r t • (1 : ℋ →L[ℂ] ℋ) - A_C w) harg_c
-    have hconst : Continuous (fun _ : ℝ => deriv A_C w) := continuous_const
-    exact h1.smul ((h2.mul hconst).mul h2)
+    have hR := continuousOn_resolvent_of_isUnit fun z hz => (hunit w hw_in z hz).1
+    exact continuous_circleIntegrand hr.le
+      ((hR.mul (continuousOn_const (c := deriv A_C w))).mul hR)
   have hbound : ∀ u ∈ Metric.ball w (δ / 4), ∀ θ : ℝ, ‖F' u θ‖ ≤ r * (M * K * M) := by
     intro u hu θ
     have hu_in : u ∈ Metric.ball w₀ δ := hcb_sub (Metric.ball_subset_closedBall hu)
@@ -1101,17 +1065,7 @@ private lemma rieszProj_exists_intertwiner {A : ℝ → (ℋ →L[ℂ] ℋ)} {ε
     have hsym := hA_sym t ht0
     let bt := hsym.eigenvectorBasis (n := Module.finrank ℂ ℋ) rfl
     let evt := hsym.eigenvalues (n := Module.finrank ℂ ℋ) rfl
-    have hcont_inv : ContinuousOn (fun z : ℂ => Ring.inverse (z • (1 : ℋ →L[ℂ] ℋ) - A t))
-        (Metric.sphere (μ₀ : ℂ) r) := by
-      intro z hz
-      obtain ⟨unit_z, hunit_eq⟩ := (hAt_unit t ht z hz).1
-      have hinv_c : ContinuousAt (Ring.inverse (M₀ := ℋ →L[ℂ] ℋ)) (↑unit_z) :=
-        (hasStrictFDerivAt_ringInverse (𝕜 := ℂ) (R := ℋ →L[ℂ] ℋ) unit_z).continuousAt
-      rw [hunit_eq] at hinv_c
-      have harg_c : ContinuousAt (fun w : ℂ => w • (1 : ℋ →L[ℂ] ℋ) - A t) z :=
-        ((continuous_id.smul (continuous_const : Continuous (fun _ : ℂ => (1 : ℋ →L[ℂ] ℋ)))).sub
-          (continuous_const : Continuous (fun _ : ℂ => A t))).continuousAt
-      exact (hinv_c.comp (f := fun w : ℂ => w • (1 : ℋ →L[ℂ] ℋ) - A t) harg_c).continuousWithinAt
+    have hcont_inv := continuousOn_resolvent_of_isUnit fun z hz => (hAt_unit t ht z hz).1
     have hP_bt : ∀ i, P t (bt i) = bt i ∨ P t (bt i) = 0 := by
       intro i
       have hne : bt i ≠ 0 := by
@@ -1155,17 +1109,7 @@ private lemma rieszProj_exists_intertwiner {A : ℝ → (ℋ →L[ℂ] ℋ)} {ε
   -- Identify `P 0 = P₀` (the orthogonal projection onto `S = eigenspace (A 0) μ₀`).
   have hP0_eq : P 0 = P₀ := by
     have h0_in1 : (0 : ℝ) ∈ Set.Ioo (-ε₁) ε₁ := ⟨by linarith, hε₁_pos⟩
-    have hcont_inv0 : ContinuousOn (fun z : ℂ => Ring.inverse (z • (1 : ℋ →L[ℂ] ℋ) - A 0))
-        (Metric.sphere (μ₀ : ℂ) r) := by
-      intro z hz
-      obtain ⟨unit_z, hunit_eq⟩ := (hA0_unit z hz).1
-      have hinv_c : ContinuousAt (Ring.inverse (M₀ := ℋ →L[ℂ] ℋ)) (↑unit_z) :=
-        (hasStrictFDerivAt_ringInverse (𝕜 := ℂ) (R := ℋ →L[ℂ] ℋ) unit_z).continuousAt
-      rw [hunit_eq] at hinv_c
-      have harg_c : ContinuousAt (fun w : ℂ => w • (1 : ℋ →L[ℂ] ℋ) - A 0) z :=
-        ((continuous_id.smul (continuous_const : Continuous (fun _ : ℂ => (1 : ℋ →L[ℂ] ℋ)))).sub
-          (continuous_const : Continuous (fun _ : ℂ => A 0))).continuousAt
-      exact (hinv_c.comp (f := fun w : ℂ => w • (1 : ℋ →L[ℂ] ℋ) - A 0) harg_c).continuousWithinAt
+    have hcont_inv0 := continuousOn_resolvent_of_isUnit fun z hz => (hA0_unit z hz).1
     ext v
     rw [← b₀.sum_repr' v]
     simp only [map_sum, map_smul]
@@ -1464,6 +1408,40 @@ private noncomputable def submoduleMapEquiv (M : Submodule ℂ ℋ) (S : Submodu
   right_inv v := by ext; rfl
   norm_map' _ := rfl
 
+private lemma finrank_eigenspace_bounds {T : Module.End ℂ ℋ} (hT : T.IsSymmetric)
+    {n : ℕ} (hdim : Module.finrank ℂ ℋ = n) {i j : Fin n}
+    (hij : hT.eigenvalues hdim i ≠ hT.eigenvalues hdim j) :
+    let S := T.eigenspace (hT.eigenvalues hdim i : ℂ)
+    0 < Module.finrank ℂ S ∧ Module.finrank ℂ S < n := by
+  intro S
+  have hi : S ≠ ⊥ := hT.hasEigenvalue_eigenvalues hdim i
+  have hj := hT.hasEigenvalue_eigenvalues hdim j
+  have hne : (hT.eigenvalues hdim i : ℂ) ≠ (hT.eigenvalues hdim j : ℂ) := by exact_mod_cast hij
+  have hd : Disjoint S (T.eigenspace (hT.eigenvalues hdim j : ℂ)) :=
+    T.eigenspaces_iSupIndep.pairwiseDisjoint hne
+  constructor
+  · simpa using Submodule.finrank_lt_finrank_of_lt (bot_lt_iff_ne_bot.mpr hi)
+  · refine (Submodule.finrank_lt ?_).trans_eq hdim
+    intro htop
+    apply hj
+    simpa [htop, disjoint_iff] using hd
+
+-- Cancel the power off zero, then extend the identity to zero by continuity.
+private lemma eqOn_of_pow_smul_eqOn {ε : ℝ} (k : ℕ) {f g : ℝ → ℂ}
+    (hf : ContinuousAt f 0) (hg : ContinuousAt g 0)
+    (h : ∀ t ∈ Set.Ioo (-ε) ε, (t ^ k) • f t = (t ^ k) • g t) :
+    Set.EqOn f g (Set.Ioo (-ε) ε) := by
+  have hne : ∀ t ∈ Set.Ioo (-ε) ε, t ≠ 0 → f t = g t :=
+    fun t ht ht0 => (smul_right_inj (pow_ne_zero k ht0)).mp (h t ht)
+  intro t ht
+  by_cases ht0 : t = 0
+  · subst t
+    have heq : f =ᶠ[𝓝[≠] (0 : ℝ)] g := by
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (isOpen_Ioo.mem_nhds ht), self_mem_nhdsWithin]
+        with t ht ht0 using hne t ht ht0
+    exact tendsto_nhds_unique_of_eventuallyEq hf.continuousWithinAt hg.continuousWithinAt heq
+  exact hne t ht ht0
+
 /-- **Rellich's Theorem (Kato Ch. II §6.2)**: Every real-analytic family of Hermitian operators on
 a finite-dimensional complex inner-product subspace `M ⊆ ℋ` admits real-analytic eigenvalue
 branches and orthonormal real-analytic eigenvector branches on a neighborhood of `0`. -/
@@ -1701,36 +1679,7 @@ private lemma rellich_analytic_diagonalization_subspace (n : ℕ) :
     -- Check if `A 0` has two distinct eigenvalues.
     by_cases htwo : ∃ i j : Fin n, ev₀ i ≠ ev₀ j
     · obtain ⟨i₀, j₀, hij⟩ := htwo
-      let S := Module.End.eigenspace (A 0).toLinearMap (ev₀ i₀ : ℂ)
-      have hS_pos : 0 < Module.finrank ℂ S := by
-        have hmem : b₀ i₀ ∈ S := by
-          rw [Module.End.mem_eigenspace_iff]
-          exact hA0_sym.apply_eigenvectorBasis hdim i₀
-        have hne : b₀ i₀ ≠ 0 := by
-          intro h0; have := b₀.orthonormal.1 i₀; rw [h0, norm_zero] at this; norm_num at this
-        have : Nontrivial S := ⟨⟨⟨b₀ i₀, hmem⟩, 0, fun h => hne (congrArg Subtype.val h)⟩⟩
-        exact Module.finrank_pos
-      have hS_lt : Module.finrank ℂ S < n := by
-        have hmem : b₀ j₀ ∈ Sᗮ := by
-          rw [Submodule.mem_orthogonal]
-          intro u hu
-          rw [Module.End.mem_eigenspace_iff] at hu
-          have h1 : (ev₀ i₀ : ℂ) * inner ℂ u (b₀ j₀) = (ev₀ j₀ : ℂ) * inner ℂ u (b₀ j₀) := by
-            have hsym_eq : inner ℂ (A 0 u) (b₀ j₀) = inner ℂ u (A 0 (b₀ j₀)) := hA0_sym u (b₀ j₀)
-            have hu' : A 0 u = (ev₀ i₀ : ℂ) • u := hu
-            have hbj : A 0 (b₀ j₀) = (ev₀ j₀ : ℂ) • b₀ j₀ := hA0_sym.apply_eigenvectorBasis hdim j₀
-            rw [hu', hbj, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym_eq
-            exact hsym_eq
-          have hne_ev : (ev₀ i₀ : ℂ) - (ev₀ j₀ : ℂ) ≠ 0 := by
-            intro h0; exact hij (by exact_mod_cast sub_eq_zero.mp h0)
-          exact (mul_eq_zero.mp (by linear_combination h1)).resolve_left hne_ev
-        have hne : b₀ j₀ ≠ 0 := by
-          intro h0; have := b₀.orthonormal.1 j₀; rw [h0, norm_zero] at this; norm_num at this
-        have : Nontrivial Sᗮ := ⟨⟨⟨b₀ j₀, hmem⟩, 0, fun h => hne (congrArg Subtype.val h)⟩⟩
-        have hpos_orth : 0 < Module.finrank ℂ Sᗮ := Module.finrank_pos
-        have hsum : Module.finrank ℂ S + Module.finrank ℂ Sᗮ = n := by
-          rw [← hdim]; exact S.finrank_add_finrank_orthogonal
-        omega
+      obtain ⟨hS_pos, hS_lt⟩ := finrank_eigenspace_bounds hA0_sym hdim hij
       exact hsplit A ε₀ hε₀ hA_ana hA_sym (ev₀ i₀) hS_pos hS_lt
     · -- Scalar case: subtract the normalized trace `c(t) = (∑ i, Re ⟪b₀ i, A t (b₀ i)⟫) / n`.
       let trC : (M →L[ℂ] M) →L[ℂ] ℂ :=
@@ -1831,81 +1780,29 @@ private lemma rellich_analytic_diagonalization_subspace (n : ℕ) :
         push Not at hall0
         obtain ⟨k, ε₁, B, hε₁_pos, hε₁_le, hB_ana, hB0_ne, hfactor⟩ :=
           analyticOnNhd_factor_pow_zero (E := M →L[ℂ] M) hε₀ hAtilde_ana hall0
+        have hzero : (0 : ℝ) ∈ Set.Ioo (-ε₁) ε₁ := ⟨neg_lt_zero.mpr hε₁_pos, hε₁_pos⟩
+        have hB_cont0 := (hB_ana 0 hzero).continuousAt
+        have hsub := Set.Ioo_subset_Ioo (neg_le_neg hε₁_le) hε₁_le
         have hB_sym : ∀ t ∈ Set.Ioo (-ε₁) ε₁, (B t).toLinearMap.IsSymmetric := by
-          intro t ht
-          by_cases ht0 : t = 0
-          · subst ht0
-            intro u v
-            let seq : ℕ → ℝ := fun m => ε₁ / ((m : ℝ) + 2)
-            have hseq_mem : ∀ m, seq m ∈ Set.Ioo (-ε₁) ε₁ := fun m => by
-              have hpos : (0 : ℝ) < (m : ℝ) + 2 := by positivity
-              have hlt : seq m < ε₁ := by
-                rw [div_lt_iff₀ hpos]; nlinarith
-              exact ⟨by linarith [div_pos hε₁_pos hpos], hlt⟩
-            have hseq_ne : ∀ m, seq m ≠ 0 := fun m => (div_pos hε₁_pos (by positivity)).ne'
-            have hseq_tend : Tendsto seq atTop (𝓝 0) := by
-              have h1 : Tendsto (fun m : ℕ => ((m : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
-                tendsto_inv_atTop_zero.comp
-                  (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-              simpa [seq, div_eq_mul_inv] using h1.const_mul ε₁
-            have hB_seq_sym : ∀ m, inner ℂ (B (seq m) u) v = inner ℂ u (B (seq m) v) := by
-              intro m
-              have hm := hseq_mem m
-              have hm0 : seq m ∈ Set.Ioo (-ε₀) ε₀ := ⟨by linarith [hm.1], by linarith [hm.2]⟩
-              have hpow_ne : (seq m) ^ k ≠ 0 := pow_ne_zero k (hseq_ne m)
-              have hBm : B (seq m) = ((seq m) ^ k)⁻¹ • Atilde (seq m) := by
-                rw [hfactor (seq m) hm, inv_smul_smul₀ hpow_ne]
-              rw [hBm, smul_apply, smul_apply, ← Complex.coe_smul, ← Complex.coe_smul,
-                inner_smul_left, inner_smul_right, Complex.conj_ofReal]
-              exact congrArg ((((seq m) ^ k)⁻¹ : ℝ) * · : ℂ → ℂ) (hAtilde_sym (seq m) hm0 u v)
-            have hB_cont0 : ContinuousAt B 0 := (hB_ana 0 ⟨by linarith, hε₁_pos⟩).continuousAt
-            have hL : Tendsto (fun m => inner ℂ (B (seq m) u) v) atTop (𝓝 (inner ℂ (B 0 u) v)) :=
-              (((ContinuousLinearMap.apply ℂ M u).continuous.inner
-                continuous_const).continuousAt.comp hB_cont0).tendsto.comp hseq_tend
-            have hR : Tendsto (fun m => inner ℂ u (B (seq m) v)) atTop (𝓝 (inner ℂ u (B 0 v))) :=
-              ((continuous_const.inner
-                (ContinuousLinearMap.apply ℂ M v).continuous).continuousAt.comp
-                hB_cont0).tendsto.comp hseq_tend
-            simp_rw [hB_seq_sym] at hL
-            exact tendsto_nhds_unique hL hR
-          · intro u v
-            have ht0' : t ∈ Set.Ioo (-ε₀) ε₀ := ⟨by linarith [ht.1], by linarith [ht.2]⟩
-            have hpow_ne : t ^ k ≠ 0 := pow_ne_zero k ht0
-            have hBt : B t = (t ^ k)⁻¹ • Atilde t := by
-              rw [hfactor t ht, inv_smul_smul₀ hpow_ne]
-            change inner ℂ (B t u) v = inner ℂ u (B t v)
-            rw [hBt, smul_apply, smul_apply, ← Complex.coe_smul, ← Complex.coe_smul,
-              inner_smul_left, inner_smul_right, Complex.conj_ofReal]
-            exact congrArg (((t ^ k)⁻¹ : ℝ) * · : ℂ → ℂ) (hAtilde_sym t ht0' u v)
+          intro t ht u v
+          refine eqOn_of_pow_smul_eqOn k (f := fun s => inner ℂ (B s u) v)
+            (g := fun s => inner ℂ u (B s v))
+            ((hB_cont0.clm_apply continuousAt_const).inner continuousAt_const)
+            (continuousAt_const.inner (hB_cont0.clm_apply continuousAt_const)) ?_ ht
+          intro s hs
+          have h := hAtilde_sym s (hsub hs) u v
+          change inner ℂ (Atilde s u) v = inner ℂ u (Atilde s v) at h
+          rw [hfactor s hs, smul_apply, smul_apply, ← Complex.coe_smul, ← Complex.coe_smul] at h
+          rw [← inner_smul_real_left, ← inner_smul_real_right]
+          exact h
         -- Show `trC (B 0) = 0` by continuity from `t ≠ 0`.
         have htrB0 : trC (B 0) = 0 := by
-          let seq : ℕ → ℝ := fun m => ε₁ / ((m : ℝ) + 2)
-          have hseq_mem : ∀ m, seq m ∈ Set.Ioo (-ε₁) ε₁ := fun m => by
-            have hpos : (0 : ℝ) < (m : ℝ) + 2 := by positivity
-            have hlt : seq m < ε₁ := by rw [div_lt_iff₀ hpos]; nlinarith
-            exact ⟨by linarith [div_pos hε₁_pos hpos], hlt⟩
-          have hseq_ne : ∀ m, seq m ≠ 0 := fun m => (div_pos hε₁_pos (by positivity)).ne'
-          have hseq_tend : Tendsto seq atTop (𝓝 0) := by
-            have h1 : Tendsto (fun m : ℕ => ((m : ℝ) + 2)⁻¹) atTop (𝓝 0) :=
-              tendsto_inv_atTop_zero.comp
-                (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
-            simpa [seq, div_eq_mul_inv] using h1.const_mul ε₁
-          have htr_seq : ∀ m, trC (B (seq m)) = 0 := by
-            intro m
-            have hm := hseq_mem m
-            have hm0 : seq m ∈ Set.Ioo (-ε₀) ε₀ := ⟨by linarith [hm.1], by linarith [hm.2]⟩
-            have hpow_ne : (seq m) ^ k ≠ 0 := pow_ne_zero k (hseq_ne m)
-            have hBm : B (seq m) = ((seq m) ^ k)⁻¹ • Atilde (seq m) := by
-              rw [hfactor (seq m) hm, inv_smul_smul₀ hpow_ne]
-            rw [hBm, hsmul_coe, map_smul, hAtilde_tr (seq m) hm0, smul_zero]
-          have hB_cont0 : ContinuousAt B 0 := (hB_ana 0 ⟨by linarith, hε₁_pos⟩).continuousAt
-          have htend : Tendsto (fun m => trC (B (seq m))) atTop (𝓝 (trC (B 0))) :=
-            (trC.continuous.continuousAt.comp hB_cont0).tendsto.comp hseq_tend
-          have hzero_seq : (fun m => trC (B (seq m))) = fun _ => 0 := funext htr_seq
-          rw [hzero_seq] at htend
-          exact tendsto_nhds_unique htend tendsto_const_nhds
+          refine eqOn_of_pow_smul_eqOn k (f := fun t => trC (B t)) (g := fun _ => 0)
+            (trC.continuous.continuousAt.comp hB_cont0) continuousAt_const ?_ hzero
+          intro t ht
+          rw [← trC.map_smul_of_tower, ← hfactor t ht, hAtilde_tr t (hsub ht), smul_zero]
         -- Since `B 0` is Hermitian, nonzero, and traceless, it has two distinct eigenvalues.
-        have hB0_sym : (B 0).toLinearMap.IsSymmetric := hB_sym 0 ⟨by linarith, hε₁_pos⟩
+        have hB0_sym : (B 0).toLinearMap.IsSymmetric := hB_sym 0 hzero
         let bB := hB0_sym.eigenvectorBasis hdim
         let evB := hB0_sym.eigenvalues hdim
         have htwoB : ∃ i j : Fin n, evB i ≠ evB j := by
@@ -1930,36 +1827,7 @@ private lemma rellich_analytic_diagonalization_subspace (n : ℕ) :
             rw [map_smul, hBi, hall_eq i i0, hev0, Complex.ofReal_zero, zero_smul, smul_zero]
           exact hB0_ne hB0_eq0
         obtain ⟨i₀, j₀, hij⟩ := htwoB
-        let SB := Module.End.eigenspace (B 0).toLinearMap (evB i₀ : ℂ)
-        have hSB_pos : 0 < Module.finrank ℂ SB := by
-          have hmem : bB i₀ ∈ SB := by
-            rw [Module.End.mem_eigenspace_iff]; exact hB0_sym.apply_eigenvectorBasis hdim i₀
-          have hne : bB i₀ ≠ 0 := by
-            intro h0; have := bB.orthonormal.1 i₀; rw [h0, norm_zero] at this; norm_num at this
-          have : Nontrivial SB := ⟨⟨⟨bB i₀, hmem⟩, 0, fun h => hne (congrArg Subtype.val h)⟩⟩
-          exact Module.finrank_pos
-        have hSB_lt : Module.finrank ℂ SB < n := by
-          have hmem : bB j₀ ∈ SBᗮ := by
-            rw [Submodule.mem_orthogonal]
-            intro u hu
-            rw [Module.End.mem_eigenspace_iff] at hu
-            have h1 : (evB i₀ : ℂ) * inner ℂ u (bB j₀) = (evB j₀ : ℂ) * inner ℂ u (bB j₀) := by
-              have hsym_eq : inner ℂ (B 0 u) (bB j₀) = inner ℂ u (B 0 (bB j₀)) := hB0_sym u (bB j₀)
-              have hu' : B 0 u = (evB i₀ : ℂ) • u := hu
-              have hBj : B 0 (bB j₀) = (evB j₀ : ℂ) • bB j₀ :=
-                hB0_sym.apply_eigenvectorBasis hdim j₀
-              rw [hu', hBj, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym_eq
-              exact hsym_eq
-            have hne_ev : (evB i₀ : ℂ) - (evB j₀ : ℂ) ≠ 0 := by
-              intro h0; exact hij (by exact_mod_cast sub_eq_zero.mp h0)
-            exact (mul_eq_zero.mp (by linear_combination h1)).resolve_left hne_ev
-          have hne : bB j₀ ≠ 0 := by
-            intro h0; have := bB.orthonormal.1 j₀; rw [h0, norm_zero] at this; norm_num at this
-          have : Nontrivial SBᗮ := ⟨⟨⟨bB j₀, hmem⟩, 0, fun h => hne (congrArg Subtype.val h)⟩⟩
-          have hpos_orth : 0 < Module.finrank ℂ SBᗮ := Module.finrank_pos
-          have hsum : Module.finrank ℂ SB + Module.finrank ℂ SBᗮ = n := by
-            rw [← hdim]; exact SB.finrank_add_finrank_orthogonal
-          omega
+        obtain ⟨hSB_pos, hSB_lt⟩ := finrank_eigenspace_bounds hB0_sym hdim hij
         obtain ⟨ε, β, ψ, hε_pos, hε_le1, hβψ_ana, hβψ_ev⟩ :=
           hsplit B ε₁ hε₁_pos hB_ana hB_sym (evB i₀) hSB_pos hSB_lt
         have hε_le0 : ε ≤ ε₀ := le_trans hε_le1 hε₁_le

@@ -94,9 +94,9 @@ example : 1 / Phi (X ^ 2 - C 1) + 1 / Phi (X ^ 2 - C 4) ≤
 example : 1 / Phi (finiteAdditiveConvolution 2 (X ^ 2 - C 1) (X ^ 2 - C 4)) = 10 := by
   have h4 : √(4 : ℝ) = 2 := by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
-  rw [one_div_Phi_finiteAdditiveConvolution_two (monic_X_sq_sub_C 1)
+  rw [one_div_Phi_finiteAdditiveConvolution_two
       (natDegree_eq_of_degree_eq_some (degree_X_sq_sub_C 1)) (card_roots_X_sq_sub_C 1 zero_le_one)
-      (monic_X_sq_sub_C 4) (natDegree_eq_of_degree_eq_some (degree_X_sq_sub_C 4))
+      (natDegree_eq_of_degree_eq_some (degree_X_sq_sub_C 4))
       (card_roots_X_sq_sub_C 4 (by norm_num)),
     one_div_Phi_eq_of_roots_eq (roots_X_sq_sub_C 1 zero_le_one),
     one_div_Phi_eq_of_roots_eq (roots_X_sq_sub_C 4 (by norm_num)), Real.sqrt_one, h4,

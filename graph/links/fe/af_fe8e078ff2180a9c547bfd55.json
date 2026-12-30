@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/common-composites-of-polynomials/coprime-substitution.md"}], "id": "af_fe8e078ff2180a9c547bfd55", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/common-composites-of-polynomials/coprime-substitution.md"}], "id": "af_fe8e078ff2180a9c547bfd55", "object": [{"location": {"declaration": "Polynomial.gcd_comp_eq_one"}}]}

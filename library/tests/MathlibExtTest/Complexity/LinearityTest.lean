@@ -81,6 +81,6 @@ theorem disagreeProb_andFun :
 /-- `blr_soundness` at the rejection probability `3 / 8` of AND gives a linear function within
 distance `3 / 8`. -/
 example : ∃ a, disagreeProb andFun (linFun a) ≤ 3 / 8 :=
-  blr_soundness andFun (3 / 8) (by norm_num) (by rw [acceptProb_andFun]; norm_num)
+  blr_soundness andFun (3 / 8) (by rw [acceptProb_andFun]; norm_num)
 
 end MathlibExtTest.Complexity.LinearityTest

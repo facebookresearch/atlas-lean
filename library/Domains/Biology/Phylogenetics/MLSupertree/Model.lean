@@ -13,7 +13,13 @@ public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
-/-! # The maximum-likelihood supertree experiment -/
+/-!
+# The maximum-likelihood supertree experiment
+
+`MLSupertree.Attainment` proves `exists_mle` for this model. The uniform risk bound
+(`uniform_risk_tail`), convergence rate (`mle_rate`), and consistency (`mle_consistent`)
+remain in `WantedExt.Biology.MLSupertreeWanted`.
+-/
 
 open Finset MeasureTheory ProbabilityTheory InformationTheory Set
 open scoped ENNReal

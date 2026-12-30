@@ -38,13 +38,13 @@ universe u
 
 namespace Ideal
 
-/-- If every prime ideal misses some element satisfying `P`, then finitely
-many elements satisfying `P` already span the unit ideal.
+/-- In a commutative semiring, if every prime ideal misses some element satisfying `P`,
+then finitely many elements satisfying `P` already span the unit ideal.
 
 The witnesses are indexed by a finite type in the same universe as the ring,
 namely a finite subset of the set of all elements satisfying `P`. -/
 public theorem exists_finite_span_range_eq_top_of_forall_isPrime_exists_not_mem
-    {B : Type u} [CommRing B] (P : B → Prop)
+    {B : Type u} [CommSemiring B] (P : B → Prop)
     (hloc : ∀ 𝔭 : Ideal B, 𝔭.IsPrime → ∃ f : B, f ∉ 𝔭 ∧ P f) :
     ∃ (ι : Type u) (_ : Finite ι) (f : ι → B),
       Ideal.span (Set.range f) = ⊤ ∧ ∀ i : ι, P (f i) := by

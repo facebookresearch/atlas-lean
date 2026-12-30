@@ -18,6 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Squarefree
 public import MathlibExt.Data.Set.Density
+public import MathlibExt.NumberTheory.SquarefreeBinomial.RowCounts
 
 @[expose] public section
 
@@ -31,35 +32,9 @@ Natural density is `Set.HasDensity` (MathlibExt). The two questions are separate
 every `r`. formal-conjectures has no statement of this problem.
 -/
 
-/-- The number of `1 ≤ k < n` for which `n.choose k` is squarefree. -/
-def squarefreeBinomialCount (n : ℕ) : ℕ :=
-  ((Finset.Ico 1 n).filter fun k => Squarefree (n.choose k)).card
-
-/-- Erdős Problem 378, first question: for every `r`, the set of `n` for which `n.choose k` is
-squarefree for at least `r` values `1 ≤ k < n` has a natural density. -/
-def squarefreeBinomialDensityExists : Prop :=
-  ∀ r : ℕ, ∃ d : ℝ, {n : ℕ | r ≤ squarefreeBinomialCount n}.HasDensity d
-
 /-- Erdős Problem 378, second question: for every `r` that density is positive. -/
 def squarefreeBinomialDensityPos : Prop :=
   ∀ r : ℕ, ∃ d : ℝ, 0 < d ∧ {n : ℕ | r ≤ squarefreeBinomialCount n}.HasDensity d
-
-/--
-**Density of rows with many squarefree binomial coefficients exists.**
-For every $r$, the set of natural numbers $n$ such that $\binom{n}{k}$ is squarefree for at least
-$r$ values $1 \le k < n$ has a natural density.
-
-It asserts the proposition [Erdős Problem 378, first
-question](squarefree-binomial-density-exists.md).
-
-Sources:
-- T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (page read 11
-  December 2026, in a stored copy of 28 November 2026; records: "Aggarwal and Cambie have observed
-  this problem is resolved by the results of Granville and Ramaré [GrRa96] [...]").
-- A. Granville and O. Ramaré, Explicit bounds on exponential sums and the scarcity of squarefree
-  binomial coefficients, Mathematika (1996), 73–107.
--/
-public theorem_wanted squarefreeBinomialDensityExists_holds : squarefreeBinomialDensityExists
 
 /--
 **Rows with many squarefree binomial coefficients have positive density.**

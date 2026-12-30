@@ -1856,21 +1856,6 @@ private theorem gf_aux_pre_last_L {α : Type*} [Nonempty α] (K : ℕ) (l a : Fi
     (Fin.last (2 * k.val)).val / 2 := rfl
   omega
 
-private theorem gf_aux_pre_last_A {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
-    (k : Fin (K + 1)) :
-    gf_aux_pre K l a (2 * k.val + 2) (Fin.last (2 * k.val + 1)) = a k := by
-  have hk := k.isLt
-  have hv : (Fin.last (2 * k.val + 1)).val = 2 * k.val + 1 := rfl
-  have hlt : (Fin.last (2 * k.val + 1)).val / 2 < K + 1 := by omega
-  have hev : ¬ (Fin.last (2 * k.val + 1)).val % 2 = 0 := by omega
-  have hp := gf_aux_pre_odd K l a (2 * k.val + 2) _ hlt hev
-  rw [hp]
-  congr 1
-  apply Fin.ext
-  have hmk : (⟨(Fin.last (2 * k.val + 1)).val / 2, hlt⟩ : Fin (K + 1)).val =
-    (Fin.last (2 * k.val + 1)).val / 2 := rfl
-  omega
-
 private theorem gf_aux_pred_iff_pre {α : Type*} [Nonempty α] (K : ℕ) (l a : Fin (K + 1) → α)
     (m : ℕ) (hm : m ≤ 2 * K + 2) (hm3 : m ≤ 2 * K + 3)
     (x : Fin (2 * K + 3) → α) :

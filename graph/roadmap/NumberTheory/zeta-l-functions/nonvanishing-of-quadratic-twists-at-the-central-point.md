@@ -25,12 +25,8 @@ with $\varepsilon_K$ the character of $K$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the theorem of Waldspurger that gives this, with the local conditions it allows, from the cited sources; it rests on
-  the Shimura correspondence and theta lifts to forms of half-integral weight;
-- the analytic continuation of $L(E, \varepsilon_D, s)$, which for $D$ prime to $N$ is the $L$-function of the twist of
-  the newform of $E$ by $\varepsilon_D$ and Coates' $L(E^{(\varepsilon)}, s)$ of the twisted curve.
+The [quadratic-twist $L$-function](quadratic-twist-elliptic-curve-l-function.md) page defines the coefficientwise twisted Dirichlet series. Its identification with the $L$-series of the twisted newform and with the Hasse–Weil $L$-series of the twisted curve, as well as its analytic continuation, remain to be expanded. Darmon (§3.9, sketch of Theorem 3.22, pp. 40–41) invokes Waldspurger for the infinitude assertion. The precise theorem, including the local conditions it allows, and the argument via the Shimura correspondence and half-integral-weight theta lifts remain to be expanded.
 
 The proof of the rank-one theorem applies the
 [Gross–Zagier–Zhang formula](../arithmetic-geometry/gross-zagier-zhang-formula.md) to such a field, with no condition
@@ -43,6 +39,7 @@ on the parity of $D$. When $w(E) = 1$ the same proof uses instead the nonvanishi
 - [The imaginary quadratic field $\mathbb{Q}(\sqrt{-D})$](../quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/imaginary-quadratic-field.md), for $K = \mathbb{Q}(i\sqrt{\lvert D \rvert})$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the root number $w(E)$
 - [Quadratic Dirichlet character of a fundamental discriminant](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for $\varepsilon_D$
+- [Quadratic twist of an elliptic curve $L$-function](quadratic-twist-elliptic-curve-l-function.md)
 
 ## Proof depends on
 

@@ -19,12 +19,12 @@ namespace MetaMathlibExt
 
 section
 
-private noncomputable def motzkinH {K : Type*} [Ring K] (F : ℕ → PowerSeries K) :
+private noncomputable def motzkinH {K : Type*} [Semiring K] (F : ℕ → PowerSeries K) :
     ℕ → PowerSeries K
   | 0 => F 0
   | (j + 1) => F (j + 1) * motzkinH F j * PowerSeries.X
 
-private noncomputable def motzkinM {K : Type*} [Ring K] (F : ℕ → PowerSeries K) :
+private noncomputable def motzkinM {K : Type*} [Semiring K] (F : ℕ → PowerSeries K) :
     ℕ → ℕ → K :=
   fun n j => PowerSeries.coeff n (motzkinH F j)
 
@@ -49,7 +49,7 @@ private theorem F_expand {K : Type*} [Ring K]
     _ = 1 + PowerSeries.C (alpha j) * PowerSeries.X * F j +
         PowerSeries.C (beta (j + 1)) * PowerSeries.X ^ 2 * F (j + 1) * F j := by rw [hexpand]
 
-private theorem central_move {K : Type*} [Ring K] (c : K) (G H : PowerSeries K) :
+private theorem central_move {K : Type*} [Semiring K] (c : K) (G H : PowerSeries K) :
     PowerSeries.C c * PowerSeries.X ^ 2 * G * H = PowerSeries.C c * PowerSeries.X *
         (G * H * PowerSeries.X) := by
   have hXH : (PowerSeries.X : PowerSeries K) * (G * H) = (G * H) * PowerSeries.X :=
@@ -96,7 +96,7 @@ private theorem Hsucc_eq {K : Type*} [Ring K]
   rw [hH2, hH]
   exact F_mul_expand h (j + 1) (motzkinH F j * PowerSeries.X)
 
-private theorem coeff_CX_succ {K : Type*} [Ring K] (c : K) (H : PowerSeries K) (n : ℕ) :
+private theorem coeff_CX_succ {K : Type*} [Semiring K] (c : K) (H : PowerSeries K) (n : ℕ) :
     PowerSeries.coeff (n + 1) (PowerSeries.C c * PowerSeries.X * H) = c * PowerSeries.coeff n
         H := by
   rw [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/school-choice-with-strict-priorities/rejection-under-responsive-choice.md"}], "id": "af_8edee8838024a907ffecd394", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.responsiveChoice_full"}}]}

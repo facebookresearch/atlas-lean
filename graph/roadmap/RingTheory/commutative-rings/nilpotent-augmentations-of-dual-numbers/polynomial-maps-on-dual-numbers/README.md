@@ -2,7 +2,10 @@
 
 A polynomial on the dual numbers has an ordinary part and an infinitesimal part. To distinguish the functions these polynomials induce, one needs the values of both parts and the derivative of the ordinary part. Over a finite ring the same data test bijectivity, and over a finite field they give exact counts.
 
-- [Three value tables determine a polynomial function on dual numbers](equality-of-functions.md)
+- [Coordinate polynomials over the dual numbers](coordinate-polynomials.md)
+- [Evaluation in the two coordinates of a dual number](evaluation-in-two-coordinates.md)
+- [The null-polynomial test on dual numbers](null-polynomial-test.md)
+- [Three value tables determine a polynomial function on dual numbers](three-value-tables.md)
 - [The derivative test for a permutation of the dual numbers](permutation-test.md)
 - [Interpolating values and first derivatives over a finite field](value-and-derivative-interpolation.md)
 - [Three independent tables for polynomial maps on dual numbers](independent-value-tables.md)
@@ -16,4 +19,5 @@ A polynomial on the dual numbers has an ordinary part and an infinitesimal part.
 
 ## Sources
 
-- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://doi.org/10.1515/ms-2021-0039), *Mathematica Slovaca* 71 (2021), no. 5, 1063–1088. Read as [arXiv:1910.00238v4](https://arxiv.org/abs/1910.00238v4); locators refer to that version: Lemma 2.7, pp. 3–4; Theorem 3.5 and Corollaries 3.7 and 3.11, pp. 5–6; Theorem 4.1, Corollary 4.4, Lemma 4.9 and Proposition 4.10, pp. 8–10.
+- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://arxiv.org/pdf/1910.00238v4), arXiv:1910.00238v4 (2021), Definition 2.4 and Lemma 2.7, pp. 3–4; Theorem 3.5 and Corollaries 3.7 and 3.11, pp. 5–6; Theorem 4.1, Corollary 4.4, Lemma 4.9 and Proposition 4.10, pp. 8–10.
+- Hasan Al-Ezeh, Amr Ali Al-Maktry and Sophie Frisch, [*Polynomial functions on rings of dual numbers over residue class rings of the integers*](https://doi.org/10.1515/ms-2021-0039), *Mathematica Slovaca* **71** (2021), no. 5, 1063–1088 (not read; unverified).

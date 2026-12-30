@@ -21,3 +21,4 @@
 - [Patch landscape with environmental noise](noisy-patch-model.md)
 - [Invasion rate of a patch-selection strategy](invasion-rate.md)
 - [Evolutionarily stable patch-selection strategy](is-ess.md)
+- [Stochastic, evolutionary and interacting population models](exists-not-ae-tendsto-zero-or-at-top.md)

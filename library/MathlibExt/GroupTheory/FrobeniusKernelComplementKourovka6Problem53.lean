@@ -23,8 +23,7 @@ conjugator taking it into the complement.
 ## References
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
-  Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 6.53 (V. P. Shunkov):
-  <https://arxiv.org/html/1401.0300v49#p1655>.
+  Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 6.53 (V. P. Shunkov).
 * V. V. Bludov, *On Frobenius groups*, Siberian Mathematical Journal 38 (1997), no. 6,
   1054–1056, first result (zbMATH review Zbl 0941.20027): <https://doi.org/10.1007/BF02675933>.
 -/
@@ -220,7 +219,7 @@ exactly the elements of $G$ lying in no conjugate of $H$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.53
-(V. P. Shunkov), first answer, <https://arxiv.org/html/1401.0300v49#p1655>; resolution:
+(V. P. Shunkov), first answer; resolution:
 V. V. Bludov, On Frobenius groups, Siberian Math. J. 38 (1997), no. 6, 1054-1056, first result
 (zbMATH review Zbl 0941.20027), https://doi.org/10.1007/BF02675933. -/
 public theorem everyGroupEmbedsInFrobeniusKernel_holds : everyGroupEmbedsInFrobeniusKernel := by

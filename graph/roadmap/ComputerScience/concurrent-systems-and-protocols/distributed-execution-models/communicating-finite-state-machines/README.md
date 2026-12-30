@@ -16,6 +16,7 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Cancelling a shared word up to cyclic shift](cancellation-up-to-cyclic-shift.md)
 - [A subsequence bound for a growing channel word](growing-channel-subsequence-bound.md)
 - [Cyclic correspondence and recurrence in the two-channel checker](two-channel-cyclic-correspondence-checker.md)
+- [From cyclic correspondence to one lossy channel](lossy-channel-recurrence/README.md)
 - [Undecidability of recurrence in lossy channel systems](undecidability-of-lossy-channel-recurrence.md)
 - [LTL model checking of lossy channel systems is undecidable](ltl-model-checking-of-lossy-channel.md)
 - [Qualitative Büchi and Streett objectives for probabilistic lossy channel systems are undecidable](qualitative-objectives-for-probabilistic-lossy.md)

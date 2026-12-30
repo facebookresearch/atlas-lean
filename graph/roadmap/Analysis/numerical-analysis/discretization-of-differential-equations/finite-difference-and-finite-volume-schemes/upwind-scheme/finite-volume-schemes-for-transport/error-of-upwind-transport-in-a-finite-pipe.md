@@ -4,8 +4,8 @@ Let $\ell,T>0$, $N\ge1$, $\Delta x=\ell/N>0$ and $\Delta t>0$. Set $t_n=n\Delta 
 $x_i=(i+1)\Delta x$ for $i=0,\ldots,N-1$, and $x_{-1}=0$. These are nodal values, not cell averages.
 Let $u$ be a $C^2$ solution of $u_t + a u_x = 0$ with $a > 0$ on $[0, \ell] \times [0, T]$, with $\lvert u_{tt}\rvert \le B_{tt}$
 and $\lvert u_{xx}\rvert \le B_{xx}$, and run the upwind scheme $u_i^{n+1} = (1 - \nu) u_i^n + \nu u_{i-1}^n$ on a uniform grid with
-$0 < \nu = a\Delta t/\Delta x \le 1$, exact inflow values $u_{-1}^n = u(x_{-1}, t_n)=u(0,t_n)$ and initial values within $\varepsilon_0\ge0$ of the
-exact ones. Then for $n\Delta t \le T$ the maximum error satisfies
+$0 < \nu = a\Delta t/\Delta x \le 1$, exact inflow values $u_{-1}^n = u(x_{-1}, t_n)=u(0,t_n)$ and initial values within $\varepsilon_0 \in \mathbb{R}$ of the
+exact ones (no separate $\varepsilon_0 \ge 0$ hypothesis is needed). Then for $n\Delta t \le T$ the maximum error satisfies
 
 $$\max_i \lvert u_i^n - u(x_i, t_n)\rvert \le \varepsilon_0 + \frac{T}{2}\bigl(\Delta t\,B_{tt} + a\,\Delta x\,B_{xx}\bigr).$$
 

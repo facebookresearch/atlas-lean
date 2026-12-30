@@ -12,6 +12,8 @@ public import Domains.Biology.PopulationGenetics.Coalescent.SFSCovariance
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Layercake
+import MathlibExt.Probability.Distributions.CompetingExponentialClocks
+import MathlibExt.Probability.Process.PoissonProcess
 
 /-!
 # The site frequency spectrum under exponential population growth
@@ -166,22 +168,6 @@ theorem growthTime_sub_nonneg {ρ a b : ℝ} (hρ : 0 ≤ ρ) (ha : 0 ≤ a) (ha
   refine div_nonneg (sub_nonneg.2 (Real.log_le_log (one_add_mul_pos hρ ha) ?_)) hρ
   nlinarith
 
-/-- For `ρ ≥ 0`, `G(b) - G(a) ≤ b - a` for `0 ≤ a ≤ b` (the derivative of `G` is
-`1 / (1 + ρ u) ≤ 1`); with `growthTime_sub_nonneg`, `G` is `1`-Lipschitz on `[0, ∞)`. Growth
-never lengthens a coalescent epoch. -/
-theorem growthTime_sub_le {ρ a b : ℝ} (hρ : 0 ≤ ρ) (ha : 0 ≤ a) (hab : a ≤ b) :
-    growthTime ρ b - growthTime ρ a ≤ b - a := by
-  rcases hρ.eq_or_lt with rfl | hρ'
-  · simp
-  have hA := one_add_mul_pos hρ ha
-  have hB := one_add_mul_pos hρ (ha.trans hab)
-  simp only [growthTime, hρ'.ne', ↓reduceIte, ← sub_div]
-  rw [div_le_iff₀ hρ', ← Real.log_div hB.ne' hA.ne']
-  refine (Real.log_le_sub_one_of_pos (div_pos hB hA)).trans ?_
-  rw [div_sub_one hA.ne', div_le_iff₀ hA]
-  nlinarith [mul_nonneg hρ (sub_nonneg.2 hab), mul_nonneg (mul_nonneg hρ (sub_nonneg.2 hab))
-    (mul_nonneg hρ ha)]
-
 /-- For strict growth (`ρ > 0`) every nondegenerate epoch is strictly shortened:
 `G(b) - G(a) < b - a` for `0 ≤ a < b`. -/
 theorem growthTime_sub_lt {ρ a b : ℝ} (hρ : 0 < ρ) (ha : 0 ≤ a) (hab : a < b) :
@@ -198,6 +184,17 @@ theorem growthTime_sub_lt {ρ a b : ℝ} (hρ : 0 < ρ) (ha : 0 ≤ a) (hab : a 
   rw [div_sub_one hA.ne', div_le_iff₀ hA]
   nlinarith [mul_nonneg hρ.le (sub_nonneg.2 hab.le), mul_nonneg (mul_nonneg hρ.le
     (sub_nonneg.2 hab.le)) (mul_nonneg hρ.le ha)]
+
+/-- For `ρ ≥ 0`, `G(b) - G(a) ≤ b - a` for `0 ≤ a ≤ b` (the derivative of `G` is
+`1 / (1 + ρ u) ≤ 1`); with `growthTime_sub_nonneg`, `G` is `1`-Lipschitz on `[0, ∞)`. Growth
+never lengthens a coalescent epoch. -/
+theorem growthTime_sub_le {ρ a b : ℝ} (hρ : 0 ≤ ρ) (ha : 0 ≤ a) (hab : a ≤ b) :
+    growthTime ρ b - growthTime ρ a ≤ b - a := by
+  rcases hρ.eq_or_lt with rfl | hρ'
+  · simp
+  rcases hab.eq_or_lt with rfl | hab'
+  · simp
+  exact (growthTime_sub_lt hρ' ha hab').le
 
 /-- The time change `G` is measurable. -/
 theorem measurable_growthTime (ρ : ℝ) : Measurable (growthTime ρ) := by
@@ -380,18 +377,6 @@ section Kingman
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
-/-- An exponentially distributed random variable is a.s. positive. -/
-private lemma ae_pos_of_hasLaw_expMeasure {Y : Ω → ℝ} {r : ℝ} (hr : 0 < r)
-    (hY : HasLaw Y (expMeasure r) μ) : ∀ᵐ ω ∂μ, 0 < Y ω := by
-  have := isProbabilityMeasure_expMeasure hr
-  have h : ∀ᵐ x ∂expMeasure r, 0 < x := by
-    rw [ae_iff]
-    refine measure_mono_null (fun x (hx : ¬0 < x) => Set.mem_Iic.2 (not_lt.1 hx)) ?_
-    rw [← ofReal_cdf, cdf_expMeasure_eq hr]
-    simp
-  rw [← hY.map_eq] at h
-  exact ae_of_ae_map hY.aemeasurable h
-
 variable {n : ℕ} (K : KingmanTimes μ n) (ρ : ℝ)
 
 /-- The holding times of a Kingman genealogy after the Griffiths–Tavaré time change for
@@ -402,10 +387,10 @@ def growthTimes (k : ℕ) (ω : Ω) : ℝ := growthHolding ρ n (fun j => K.T j 
 /-- Kingman holding times are a.s. positive: for `μ`-almost every `ω`, `T_k(ω) > 0` for every
 `2 ≤ k ≤ n`. -/
 theorem ae_T_pos : ∀ᵐ ω ∂μ, ∀ k ∈ Icc 2 n, 0 < K.T k ω := by
-  have h : ∀ᵐ ω ∂μ, ∀ k : Icc 2 n, 0 < K.T k ω :=
-    ae_all_iff.2 fun k => ae_pos_of_hasLaw_expMeasure (KingmanTimes.choose_two_pos k.2)
-      (K.hasLaw k k.2)
-  filter_upwards [h] with ω hω k hk using hω ⟨k, hk⟩
+  refine (ae_ball_iff (Icc 2 n).countable_toSet).2 fun k hk => ?_
+  have hc := KingmanTimes.choose_two_pos hk
+  filter_upwards [PoissonProcess.ae_interarrival_pos (r := ⟨_, hc.le⟩) hc
+    fun _ => K.hasLaw k hk] with ω hω using hω 0
 
 variable {K ρ}
 
@@ -445,10 +430,9 @@ theorem ae_growthTimes_bounds (hρ : 0 ≤ ρ) : ∀ᵐ ω ∂μ, ∀ k ∈ Icc 
 `2 ≤ k ≤ n`, is integrable (it is dominated by the Kingman one). -/
 theorem integrable_growthTimes (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k)) {k : ℕ}
     (hk : k ∈ Icc 2 n) : Integrable (growthTimes K ρ k) μ := by
-  refine (K.integrable_T hk).mono' (measurable_growthTimes_apply hT k).aestronglyMeasurable ?_
+  refine (K.integrable_T hk).mono (measurable_growthTimes_apply hT k).aestronglyMeasurable ?_
   filter_upwards [ae_growthTimes_bounds (K := K) hρ] with ω hω
-  rw [Real.norm_eq_abs, abs_of_nonneg (hω k hk).1]
-  exact (hω k hk).2.1
+    using abs_le_abs_of_nonneg (hω k hk).1 (hω k hk).2.1
 
 /-- Growth never lengthens an epoch on average: `E T^ρ_k ≤ 1 / C(k,2)` for `ρ ≥ 0`, measurable
 Kingman holding times and `2 ≤ k ≤ n`. -/
@@ -463,17 +447,12 @@ theorem integral_growthTimes_le (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k)
 theorem integral_growthTimes_lt [IsProbabilityMeasure μ] (hρ : 0 < ρ)
     (hT : ∀ k, Measurable (K.T k)) {k : ℕ} (hk : k ∈ Icc 2 n) :
     μ[growthTimes K ρ k] < ((k.choose 2 : ℕ) : ℝ)⁻¹ := by
-  rw [← K.integral_T hk, ← sub_pos, ← integral_sub (K.integrable_T hk)
-    (integrable_growthTimes hρ.le hT hk)]
-  have hpos : ∀ᵐ ω ∂μ, 0 < K.T k ω - growthTimes K ρ k ω := by
-    filter_upwards [ae_growthTimes_bounds (K := K) hρ.le] with ω hω
-    exact sub_pos.2 ((hω k hk).2.2 hρ)
-  refine (integral_pos_iff_support_of_nonneg_ae (hpos.mono fun ω h => h.le)
-    ((K.integrable_T hk).sub (integrable_growthTimes hρ.le hT hk))).2 ?_
-  rw [pos_iff_ne_zero]
-  intro h0
-  obtain ⟨ω, h1, h2⟩ := (hpos.and (measure_eq_zero_iff_ae_notMem.1 h0)).exists
-  exact h2 (Function.mem_support.2 h1.ne')
+  refine (integral_growthTimes_le hρ.le hT hk).lt_of_ne fun h => ?_
+  have hb := ae_growthTimes_bounds (K := K) hρ.le
+  have he := (integral_eq_iff_of_ae_le (integrable_growthTimes hρ.le hT hk) (K.integrable_T hk)
+    (hb.mono fun ω hω => (hω k hk).2.1)).1 (h.trans (K.integral_T hk).symm)
+  obtain ⟨ω, h1, h2⟩ := (he.and hb).exists
+  exact ((h2 k hk).2.2 hρ).ne h1
 
 /-- Without growth every epoch keeps its Kingman mean: `E T^0_k = 1 / C(k,2)` for
 `2 ≤ k ≤ n` (indeed `T^0_k = T_k` for `k ≤ n`, `growthHolding_zero`). -/
@@ -583,14 +562,9 @@ time-changed holding time `T^ρ_k`, `2 ≤ k ≤ n`, is square integrable (it is
 Kingman one). -/
 theorem memLp_growthTimes (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k)) {k : ℕ}
     (hk : k ∈ Icc 2 n) : MemLp (growthTimes K ρ k) 2 μ := by
-  have hK : MemLp (K.T k) 2 μ := (K.hasLaw k hk).memLp_comp (f := id)
-    ((memLp_two_iff_integrable_sq aestronglyMeasurable_id).2
-      (by simpa using integrable_pow_expMeasure (KingmanTimes.choose_two_pos hk) 2))
-  refine hK.of_le (measurable_growthTimes_apply hT k).aestronglyMeasurable ?_
+  refine (K.memLp_T hk).of_le (measurable_growthTimes_apply hT k).aestronglyMeasurable ?_
   filter_upwards [ae_growthTimes_bounds (K := K) hρ] with ω hω
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hω k hk).1,
-    abs_of_nonneg ((hω k hk).1.trans (hω k hk).2.1)]
-  exact (hω k hk).2.1
+    using abs_le_abs_of_nonneg (hω k hk).1 (hω k hk).2.1
 
 /-- Under exponential growth, each branch-length class `L^ρ_i = sfsLength n i τ T^ρ` is
 square integrable, for `ρ ≥ 0`, a probability measure `μ`, measurable Kingman holding times and
@@ -600,27 +574,14 @@ theorem memLp_sfsLength_growth (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k))
     (hτ : MeasurableSpace.comap τ ⊤ ≤ mΩ)
     (hτ_law : ∀ ps, μ.real (τ ⁻¹' {ps}) = randomJoining (n - 1) (List.replicate n 1) ps)
     (i : ℕ) : MemLp (fun ω => sfsLength n i (τ ω) (fun k => growthTimes K ρ k ω)) 2 μ := by
-  obtain ⟨F, hF0, -⟩ := exists_finset_randomJoining (n - 1) (List.replicate n 1)
-  have hae : ∀ᵐ ω ∂μ, τ ω ∈ F := by
-    rw [ae_iff]
-    have : {ω | ¬ τ ω ∈ F} = ⋃ ps : {ps // ps ∉ F}, τ ⁻¹' {ps.1} := by
-      ext ω; simp
-    rw [this]
-    refine measure_iUnion_null fun ps => ?_
-    rw [← measureReal_eq_zero_iff, hτ_law, hF0 _ ps.2]
-  refine memLp_finsetSum _ fun k hk => ?_
-  set g : List (List ℕ) → ℝ := fun ps => ((ps.getD (n - k) []).count i : ℝ)
-  have hg : Measurable (fun ω => g (τ ω)) := by
-    rw [measurable_iff_comap_le]
-    refine le_trans ?_ hτ
-    rw [show (fun ω => g (τ ω)) = g ∘ τ from rfl, ← MeasurableSpace.comap_comp]
-    exact MeasurableSpace.comap_mono le_top
-  have hbd : MemLp (fun ω => g (τ ω)) ⊤ μ := by
-    refine memLp_top_of_bound hg.aestronglyMeasurable (∑ ps ∈ F, g ps) ?_
-    filter_upwards [hae] with ω hω
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact single_le_sum (f := g) (fun _ _ => by positivity) hω
-  exact hbd.fun_mul (memLp_growthTimes hρ hT hk)
+  have hc (k : ℕ) : Measurable fun ω => (((τ ω).getD (n - k) []).count i : ℝ) :=
+    (measurable_from_top (f := fun ps : List (List ℕ) => ((ps.getD (n - k) []).count i : ℝ))).comp
+      (measurable_iff_comap_le.2 hτ)
+  refine (memLp_sfsLength (K := K) hτ hτ_law i).of_le (Finset.measurable_sum _ fun k _ =>
+    (hc k).mul (measurable_growthTimes_apply hT k)).aestronglyMeasurable ?_
+  filter_upwards [ae_growthTimes_bounds (K := K) hρ] with ω hω
+  exact abs_le_abs_of_nonneg (sum_nonneg fun k hk => mul_nonneg (Nat.cast_nonneg _) (hω k hk).1)
+    (sum_le_sum fun k hk => mul_le_mul_of_nonneg_left (hω k hk).2.1 (Nat.cast_nonneg _))
 
 /-- Build `SFSCondMoments` for the time-changed genealogy under a probability measure `μ`:
 square integrability of the branch-length classes is automatic (`memLp_sfsLength_growth`, for
@@ -693,7 +654,6 @@ theorem integral_growthTimes_top (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k
     μ[growthTimes K ρ n] = firstCoalMean (expGrowthSize ρ) n := by
   have hk : n ∈ Icc 2 n := mem_Icc.2 ⟨hn, le_rfl⟩
   have hc := KingmanTimes.choose_two_pos hk
-  have := isProbabilityMeasure_expMeasure hc
   have hnn : 0 ≤ᵐ[μ] growthTimes K ρ n := by
     filter_upwards [ae_growthTimes_bounds (K := K) hρ] with ω hω using (hω n hk).1
   rw [Integrable.integral_eq_integral_meas_lt (integrable_growthTimes hρ hT hk) hnn,
@@ -707,11 +667,8 @@ theorem integral_growthTimes_top (hρ : 0 ≤ ρ) (hT : ∀ k, Measurable (K.T k
     exact lt_growthTime_iff hρ ht0 (hω n hk).le
   rw [measureReal_congr hset,
     (K.hasLaw n hk).measureReal_eq (p := fun y => cumRate (expGrowthSize ρ) t < y)
-      measurableSet_Ioi, show {y : ℝ | cumRate (expGrowthSize ρ) t < y} =
-      (Set.Iic (cumRate (expGrowthSize ρ) t))ᶜ by ext; simp,
-    probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_expMeasure_eq hc]
-  simp only [cumRate_expGrowthSize_nonneg hρ ht0, ↓reduceIte, neg_mul]
-  ring
+      measurableSet_Ioi, neg_mul]
+  exact expMeasure_real_Ioi_of_nonneg hc (cumRate_expGrowthSize_nonneg hρ ht0)
 
 end FirstCoalescence
 

@@ -16,17 +16,17 @@ The order on each spectrum is inclusion: *order-reflecting* means that $P\cap A\
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) and [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md), for the catenarity convention and the local overrings in the definition.
 - [Height of a prime ideal](../../../local-rings/krull-dimension/height-of-prime-ideal.md) and [Normal domain](../normal-domain.md), for height one and integral closure in the fraction field.
+- [The going-down property for a ring map](../../going-down-for-flat-maps/going-down-property.md)
 - Epstein–Shapiro, pp. 1–2, 4 and 8: going-down, perinormality, condition $(R_1)$ and universal catenarity. The test in (2) does not assume that $S$ is integral over $A$.
 
 ## Proof depends on
 
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md) and Epstein–Shapiro, Proposition 2.5 (pp. 3–4), for passing perinormality to a prime localization. The proof of Theorem 4.7(b) ⇒ (c) (p. 10) uses a valuation overring at a height-one prime to test $(R_1)$.
-- Epstein–Shapiro, Lemma 3.7 and Proposition 3.9 (p. 6), compare the height-one localizations of a going-down overring and its base. Lemma 4.3 (p. 8) controls contraction of height-one primes from the normalization in the universally catenary case. The Mori–Nagata theorem, as recalled on p. 7, gives the Krull-domain intersection description for that normalization.
-- [Integral closure commutes with localization](../integral-closure-commutes-with-localization.md) and [Lying over for injective integral ring maps](../lying-over.md), for the integral extension in the proof of (3) ⇒ (1). Epstein–Shapiro, Lemma 4.2 (p. 8), gives the localness used to show uniqueness of the prime over each prime of $A$; the proof on p. 10 uses going-down to obtain order reflection.
-
-## Expansion
-
-Formalize Theorem 4.7, pp. 9–10, keeping the contraction map and its order-reflection condition explicit in the two intermediate-ring tests.
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for passing perinormality to a prime localization.
+- [Discrete valuation rings dominating a one-dimensional local domain](../../../valuation-rings/krull-akizuki-theorem/exists-is-discrete-valuation-ring-domina.md), to test $(R_1)$ at a height-one prime.
+- [Equivalent conditions for a Noetherian local domain to be a DVR](../../../valuation-rings/discrete-valuation-rings/dimension-one-characterizations.md), for the localizations at the primes of height one.
+- [No subring lies strictly between a DVR and its fraction field](../../../valuation-rings/quotients-and-finite-algebras-of-dvrs/exists-algebra-map-eq-of-mem-subring-of.md), for a localization of the overring over a prime of height one.
+- [The normalization under (R₁) is an intersection of discrete valuation rings](normalization-as-an-intersection-of-valuation-rings.md), for the integrality of a local overring with going-down.
+- [Going-down rings between a domain and its normalization](going-down-rings-inside-the-normalization.md), for the contraction map of such an overring.
 
 ## Sources
 

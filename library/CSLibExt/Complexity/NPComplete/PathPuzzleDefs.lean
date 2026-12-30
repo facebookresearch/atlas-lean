@@ -17,8 +17,7 @@ public import MathlibExt.Computability.Complexity
 /-!
 # PATH PUZZLE (complete row and column information): definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PathPuzzleWanted` use, moved
-here unchanged so that their proofs can import them.
+A path joins two boundary doors and must meet all row and column clues.
 
 Source:
 J. Bosboom, E. D. Demaine, M. L. Demaine, A. Hesterberg, R. Kimball and J. Kopinsky, "Path

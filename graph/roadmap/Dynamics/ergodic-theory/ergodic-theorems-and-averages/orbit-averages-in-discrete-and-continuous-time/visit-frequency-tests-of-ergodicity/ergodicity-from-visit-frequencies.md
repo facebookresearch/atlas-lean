@@ -21,6 +21,7 @@ For a probability-preserving map $T$, the average of the numbers $\mu(B\cap T^{-
 - [The ergodic $L^1$ mean theorem](../../birkhoff-ergodic-theorem/birkhoff-ergodic-theorem-l1.md) gives the forward norm implication for every real integrable observable.
 - [Dynkin's $\pi$–$\lambda$ theorem](../../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md) extends the event-pair identity from generating classes, one coordinate at a time. The error from a disjoint-union tail is uniformly bounded by its marginal mass.
 - [Contraction of differences of $L^1$ averages](../../birkhoff-ergodic-theorem/integral-norm-birkhoff-average-sub-le.md) extends a norm test from a dense linear span.
+- [Ergodicity of a circle rotation](../../../ergodicity-of-circle-maps/ergodicity-of-a-circle-rotation.md) gives the ergodic part of the circle example in the comparison with weak mixing.
 
 ## Expansion
 

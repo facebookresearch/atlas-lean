@@ -80,16 +80,19 @@ private lemma fareyNumeratorCountBelow_inv_formula_of_le {n j k : ℕ} (hj : 0 <
     field_simp
     ring
 
-set_option linter.unusedVariables false in
-/-- **Theorem 2**: for `0 < k ≤ n`, with `q = ⌊n/k⌋`,
-`I_n(1/k) = n ∑_{j ≤ q} φ(j)/j - k Φ(q)
-  - ∑_{j ≤ q} ∑_{d ∣ j} μ(d) {n/d}`.
+/-- **Rank of a unit fraction in a Farey sequence.** Let $k$ and $n$ be natural numbers with
+$0 < k$, let $q = \lfloor n/k \rfloor$, and let $\{n/d\} = (n \bmod d)/d$ denote the fractional
+part. Then
+$$I_n(1/k) = n \sum_{j=1}^{q} \frac{\varphi(j)}{j} - k \sum_{j=1}^{q} \varphi(j) -
+\sum_{j=1}^{q} \sum_{d \mid j} \mu(d) \left\{\frac{n}{d}\right\},$$
+where $I_n(x)$ counts the fractions $r$ of the Farey sequence of order $n$ with $0 < r < x$,
+$\varphi$ is Euler's totient function, and $\mu$ is the Möbius function. The case $n < k$ (where
+$q = 0$ and both sides are $0$) is derived here.
 
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Theorem 2. -/
+Source: Rogelio Tomás García, "Farey Fractions with Equal Numerators and the Rank of Unit
+Fractions", INTEGERS 24 (2024), Article A63, Theorem 2. -/
 theorem fareyRank_inv_formula (k n : ℕ)
-    (hk : 0 < k) (hkn : k ≤ n) :
+    (hk : 0 < k) :
     (fareyRank n (1 / (k : ℚ)) : ℚ) =
       (n : ℚ) * ∑ j ∈ Finset.Icc 1 (n / k), (Nat.totient j : ℚ) / j -
         (k : ℚ) * ∑ j ∈ Finset.Icc 1 (n / k), (Nat.totient j : ℚ) -
@@ -122,6 +125,8 @@ theorem fareyRank_inv_formula (k n : ℕ)
       simpa [mul_comm] using this
     rw [fareyNumeratorCountBelow_eq_zero hj1 hk this.le, Nat.cast_zero]
 
+-- Retain frozen wanted binder `hc : 0 < c` unchanged after `fareyRank_inv_formula` drops `hkn`.
+set_option linter.unusedVariables false in
 /-- **Corollary 6**: for positive `c`, `k`, `p`, with
 `L = lcm(1, …, c)`, `k' = k + p L` and
 `A(c) = c ∑_{j ≤ c} φ(j)/j - Φ(c)`:
@@ -161,7 +166,7 @@ theorem fareyRank_inv_add_lcm (c k p : ℕ)
     (ArithmeticFunction.moebius d : ℚ) * (((c * u % d : ℕ) : ℚ) / d)
   have hrank (u : ℕ) (hu : 0 < u) :
       (fareyRank (c * u) (1 / (u : ℚ)) : ℚ) = (u : ℚ) * A - C u := by
-    rw [fareyRank_inv_formula u (c * u) hu (Nat.le_mul_of_pos_left u hc),
+    rw [fareyRank_inv_formula u (c * u) hu,
       Nat.mul_div_cancel c hu]
     dsimp only [A, C]
     push_cast

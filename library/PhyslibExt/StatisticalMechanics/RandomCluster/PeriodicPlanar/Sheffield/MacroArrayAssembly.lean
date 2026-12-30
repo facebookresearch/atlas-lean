@@ -23,7 +23,8 @@ to a preference grid with margins.
 `E.NormalBoundaryBandFamily mu S p` fixes one base site per side and, for every margin `m`, a
 radius `radiusSide m` such that each of the `m + 1` translates of `S` obtained by moving `0, …, m`
 steps from the base along the inward normal lies in a box of that radius attached to the side,
-and is connected inside the box to the side with probability greater than `p`. For
+and, with probability greater than `p`, some vertex of it lies in an infinite open cluster and is
+connected inside the box to the side. For
 `S = P.orbitBox N` such a family exists with `p = θ_N² - δ`, `θ_N` the probability that the box
 meets the infinite cluster, for every `δ > 0` (under FKG, translation invariance and
 uniqueness). Each margin gives a `NormalBoundaryBandSeed` (`Sheffield.BoundaryBandAssembly`).
@@ -80,8 +81,9 @@ variable {V : Type*} [DecidableEq V] [Countable V]
 
 /-- Normal boundary bands for `S` at threshold `p`: a base site for each side of a square and, for
 every margin `m`, a radius per side such that each translate of `S` by `0, …, m` steps along the
-inward normal lies in a box of that radius attached to the side and is connected inside the box to
-the side with probability greater than `p`. -/
+inward normal lies in a box of that radius attached to the side and, with probability greater than
+`p`, some vertex of it lies in an infinite open cluster and is connected inside the box to the
+side. -/
 structure PeriodicPlaneEmbedding.NormalBoundaryBandFamily
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -350,9 +352,10 @@ private lemma PeriodicGraph.shift_sub_image_shift (P : PeriodicGraph V) (base w 
     (S : Set V) : P.shift (w - base) '' (P.shift base '' S) = P.shift w '' S := by
   rw [P.shift_image_shift, add_sub_cancel]
 
-/-- Boundary scores of a grid placed inside the margins: for a translation invariant measure, every
-vertex of the bottom, top, left and right row or column of the grid is connected to the matching
-side of an explicit enlarged rectangle with probability greater than `p`. -/
+/-- Boundary scores of a grid placed inside the margins: for a translation invariant measure and
+every vertex of the bottom, top, left and right row or column of the grid, with probability greater
+than `p` some vertex of the translate of `S` placed there lies in an infinite open cluster and is
+connected, inside an explicit enlarged rectangle, to the matching side of that rectangle. -/
 lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]

@@ -4,6 +4,8 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 
 - [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
 - [Adjunction between functors](adjunction.md)
+- [The unit of a composite adjunction](composite-unit-components.md)
+- [The counit of a composite adjunction](composite-counit-components.md)
 
 - [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md)
 - [Adjoint triples, adjoint strings and cohesion](adjoint-strings-and-cohesion/README.md)

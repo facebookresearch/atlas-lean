@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/speculative-noninterference/spec-trace.md"}], "id": "af_d44b7f8b2a993e3db202707d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Security.MuASM.Program.specTrace"}}]}

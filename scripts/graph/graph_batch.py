@@ -156,8 +156,7 @@ description it does not withhold (merged_bodies). A batch's own pull request lan
 second parent is its head, never as a fix-merge, a squash or within a merge of trees: base, make and verify take the
 second parents of those merges for the heads that may be batches (merged_heads).
 
-Run it with a Python that has Autoform installed, as sync_wiki.py, and the site's Markdown
-(scripts/requirements-blueprint.txt).
+Run it with a Python that has Autoform installed, as sync_wiki.py.
 """
 
 from __future__ import annotations

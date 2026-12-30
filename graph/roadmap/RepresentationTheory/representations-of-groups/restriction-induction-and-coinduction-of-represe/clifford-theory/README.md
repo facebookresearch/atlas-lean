@@ -20,6 +20,9 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 
 - [Recognition of an induced module by its translates](induction-from-translates.md)
 - [Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)
+- [Coset decomposition of an induced module](coset-decomposition-of-an-induced-module.md)
+- [A simple inertia-group module restricts to copies of the fixed constituent](restriction-over-the-inertia-group-is-isotypic.md)
+- [The homogeneous component of a module induced from the inertia group](homogeneous-component-of-an-induced-module.md)
 - [Induction of a simple inertia-group module lying over a fixed constituent](inertia-induction-is-irreducible.md)
 - [Clifford correspondence over a fixed simple normal-subgroup module](clifford-correspondence.md)
 
@@ -27,6 +30,8 @@ Restriction to a normal subgroup keeps track of conjugate simple constituents. T
 
 - [Character formula for restriction to a normal subgroup](clifford-restriction-character.md)
 - [Simple representations of finite p-groups are induced from lines](monomiality-of-p-group-representations.md)
+- [The degree of an irreducible projective representation divides the group order](projective-degree-divides-group-order.md)
+- [Divisibility of Clifford multiplicities](clifford-multiplicity-divides-inertia-index.md)
 - [Itô’s divisibility theorem for abelian normal subgroups](ito-degree-divides-abelian-normal-index.md)
 
 Related topics: [Coinduced (induced) representation](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md), [Monomial characters](../../../finite-group-representations/induced-characters-and-brauer-induction/exists-trace-eq-sum-induced-linear-chara.md) and [Dimension of an irreducible representation divides the group order](../../../finite-group-representations/irred-dim-dvd-card.md).

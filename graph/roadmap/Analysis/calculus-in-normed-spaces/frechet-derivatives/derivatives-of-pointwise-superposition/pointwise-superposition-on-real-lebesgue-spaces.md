@@ -2,15 +2,9 @@
 
 Let $\Omega\subseteq\mathbb R^n$ be bounded and Lebesgue measurable, let $1\le p,q<\infty$, and let $\varphi:\mathbb R\to\mathbb R$ be continuous with $|\varphi(s)|\le a+b|s|^{p/q}$ for some $a,b>0$ and all real $s$. The superposition (Nemytskii) operator $N_\varphi:L^p(\Omega)\to L^q(\Omega)$ is defined by
 
-$$ (N_\varphi u)(x)=\varphi(u(x)) \quad\text{for almost every }x\in\Omega. $$
+$$(N_\varphi u)(x)=\varphi(u(x)) \quad\text{for almost every }x\in\Omega.$$
 
 Both spaces use real-valued functions modulo almost-everywhere equality.
-
-## Depends on
-
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Sources
 

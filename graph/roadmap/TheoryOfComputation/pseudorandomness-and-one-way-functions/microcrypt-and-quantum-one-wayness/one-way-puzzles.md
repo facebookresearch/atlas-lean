@@ -1,7 +1,19 @@
 # One-way puzzles
 
-A *one-way puzzle* is a pair of algorithms: a quantum polynomial-time sampler $\mathsf{Samp}(1^\lambda)\to(s,k)$ outputting a classical puzzle $s$ and a classical key $k$, and an (inefficient) verification predicate $\mathsf{Ver}(s,k')\in\{0,1\}$, such that $\mathsf{Ver}(s,k)=1$ with overwhelming probability for honestly sampled pairs, while every quantum polynomial-time adversary given $s$ outputs $k'$ with $\mathsf{Ver}(s,k')=1$ with negligible probability. One-way puzzles are a classical-output quantum relaxation of one-way functions in which the sampler is quantum.
+**One-way puzzles** (Khurana and Tomer, Definition 3.2), specified as a predicate on
+sampler/verifier pairs: the verifier `V` (on puzzle and key) is computable, a quantum
+polynomial-time sampler on `1^n` produces classical puzzle/key pairs, honest verification fails
+with negligible probability, and every non-uniform polynomial-size quantum adversary family with
+quantum advice states (`QuantumAdviceAdversary`) produces an accepted key from the puzzle with
+negligible probability. The advice states are pure state vectors; the source's advice states may
+be mixed. This records the definition without asserting existence of one-way puzzles.
+
+It differs from `oneWayPuzzle` in two ways, both following the source: the adversaries also
+receive quantum advice states, and the verifier is required to be computable (the source's
+verifier is an unbounded algorithm that halts on every input), where `oneWayPuzzle` allows any
+Boolean function. It implies `oneWayPuzzle` (`oneWayPuzzle_of_oneWayPuzzleQuantumAdvice`). The
+circuit model, probabilities and negligibility are those of `oneWayPuzzle`.
 
 ## Sources
 
-- Dakshita Khurana, Kabir Tomer, "Commitments from Quantum One-Wayness", STOC (2024), arXiv:2310.11526.
+- Dakshita Khurana and Kabir Tomer, "Commitments from Quantum One-Wayness", STOC 2024, arXiv:2310.11526v4, Definition 3.2 (pp. 13–14) and Section 3.1 (p. 12).

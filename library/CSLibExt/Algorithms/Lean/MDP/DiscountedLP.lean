@@ -93,9 +93,21 @@ section Correspondence
 variable [DecidableEq S] (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
   {π : S → A → ℝ} (hπ : IsRowStochastic π)
 
-/-- The linear pairing of a test reward with the rescaled occupancy is the sum of its policy
-values weighted by the initial weights `w`. Changing the reward leaves the occupancy unchanged. -/
-private theorem pair_occupancy (w : S → ℝ) (g : S → A → ℝ) :
+/-- **The pairing of a reward with the discounted occupancy of a stochastic policy is its weighted
+value.** Let $M$ be a Markov decision process with finite sets of states $S$ and actions $A$ whose
+transition probabilities $P(s' \mid s, a)$ are nonnegative and sum to $1$ over $s'$, let
+$0 \le \gamma < 1$, let $\pi$ be a stochastic policy, with probabilities $\pi(a \mid s) \ge 0$ that
+sum to $1$ over $a$, and let $w$ be real weights on $S$. Let
+$d_w(s, a) = (1 - \gamma) \sum_{s_0} w(s_0) \sum_{n \ge 0} \gamma^n \Pr_{s_0}(S_n = s, A_n = a)$ be
+the normalized discounted state-action occupancy of $\pi$ from $w$, where $\Pr_{s_0}$ is the law of
+the states $S_n$ and actions $A_n$ when $\pi$ is followed from $s_0$. For every real function $g$
+on $S \times A$,
+$$\sum_{(s, a) \in S \times A} \frac{d_w(s, a)}{1 - \gamma}\, g(s, a) = \sum_{s} w(s)\, V_g(s),$$
+where $V_g(s)$ is the discounted value of $\pi$ from $s$ in the process with the transitions of
+$M$ and the reward $g$; the occupancy does not depend on the reward.
+
+Source: derived here. -/
+theorem pair_occupancy (w : S → ℝ) (g : S → A → ℝ) :
     ∑ p, occupancy M γ hM hγ0 hγ1 π hπ w p / (1 - γ) * g p.1 p.2 =
       ∑ s, w s * stochPolicyValue { M with reward := g } γ hM hγ0 hγ1 π hπ s := by
   rw [sum_mul_stochPolicyValue (M := { M with reward := g }) hM hγ0 hγ1 hπ, Finset.mul_sum]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/expm1-div-le-to-real-expm1-div-ub.md"}], "id": "af_daafb1e862945f9e47cc7be0", "object": [{"location": {"declaration": "ScaledNat.expm1_div_le_toReal_expm1DivUb"}}]}

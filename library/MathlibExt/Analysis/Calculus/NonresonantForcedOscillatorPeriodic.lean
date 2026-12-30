@@ -53,6 +53,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Normed.Group.Bounded
@@ -114,17 +115,13 @@ private theorem wave_hd (ω x : ℝ) : HasDerivAt (wave ω) (carrier ω * wave �
 private theorem wave_cont (ω : ℝ) : Continuous (wave ω) :=
   (show Differentiable ℝ (wave ω) from fun x => (wave_hd ω x).differentiableAt).continuous
 
-private theorem wave_period_ne_one {ω : ℝ} (hω : 0 < ω) (h : ∀ n : ℕ, ω ≠ n) :
+private theorem wave_period_ne_one {ω : ℝ} (h : ∀ n : ℤ, ω ≠ n) :
     wave ω (2 * Real.pi) ≠ 1 := by
   intro he
-  have him : (carrier ω * ((2 * Real.pi : ℝ) : ℂ)).im = ω * (2 * Real.pi) := by
-    simp [carrier, Complex.mul_im]
-  obtain ⟨n, hn⟩ := (Complex.exp_eq_one_iff_of_im_nonneg (by rw [him]; positivity)).mp he
+  obtain ⟨n, hn⟩ := Complex.exp_eq_one_iff.mp he
   have hn_im := congrArg Complex.im hn
-  rw [him] at hn_im
-  have hn_mul : ω * (2 * Real.pi) = (n : ℝ) * (2 * Real.pi) := by
-    simpa [Complex.mul_im, Complex.mul_re, mul_assoc] using hn_im
-  exact h n (mul_right_cancel₀ (ne_of_gt Real.two_pi_pos) hn_mul)
+  have hωn : ω = n := by simpa [carrier, Complex.mul_im, Complex.mul_re] using hn_im
+  exact h n hωn
 
 -- The integrating factor turns the first-order complex equation into an integral.
 private def forcedState (ω : ℝ) (g : ℝ → ℝ) (a : ℂ) (x : ℝ) : ℂ :=
@@ -166,14 +163,14 @@ private theorem state_difference {ω : ℝ} {g : ℝ → ℝ} {a b : ℝ → ℂ
     _ = wave ω x * (a 0 - b 0) := by rw [he]
 
 -- Choose the initial state by matching endpoints, then use uniqueness of the initial value.
-private theorem exists_periodicState {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ, ω ≠ n)
+private theorem exists_periodicState {ω : ℝ} (hn : ∀ n : ℤ, ω ≠ n)
     {g : ℝ → ℝ} (hgc : Continuous g) (hper : Function.Periodic g (2 * Real.pi)) :
     ∃ z : ℝ → ℂ, (∀ x, HasDerivAt z (carrier ω * z x + (g x : ℂ)) x) ∧
       Function.Periodic z (2 * Real.pi) := by
   let T := 2 * Real.pi
   let m := wave ω T
   let J := ∫ t in 0..T, wave (-ω) t * (g t : ℂ)
-  have hm : m ≠ 1 := wave_period_ne_one hω hn
+  have hm : m ≠ 1 := wave_period_ne_one hn
   let a := m * J / (1 - m)
   let z := forcedState ω g a
   have hz (x : ℝ) : HasDerivAt z (carrier ω * z x + (g x : ℂ)) x := forcedState_hd ω hgc a x
@@ -197,7 +194,7 @@ private theorem exists_periodicState {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ
   rw [zero_add, hzT, sub_self, mul_zero] at hd
   exact sub_eq_zero.mp hd
 
-private theorem periodicState_unique {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ, ω ≠ n)
+private theorem periodicState_unique {ω : ℝ} (hn : ∀ n : ℤ, ω ≠ n)
     {g : ℝ → ℝ} {a b : ℝ → ℂ}
     (ha : ∀ x, HasDerivAt a (carrier ω * a x + (g x : ℂ)) x)
     (hb : ∀ x, HasDerivAt b (carrier ω * b x + (g x : ℂ)) x)
@@ -208,7 +205,7 @@ private theorem periodicState_unique {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ
   have eb : b (2 * Real.pi) = b 0 := by simpa only [zero_add] using hpb 0
   rw [ea, eb] at he
   have hmul : (wave ω (2 * Real.pi) - 1) * (a 0 - b 0) = 0 := by linear_combination -he
-  have hzero := (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr (wave_period_ne_one hω hn))
+  have hzero := (mul_eq_zero.mp hmul).resolve_left (sub_ne_zero.mpr (wave_period_ne_one hn))
   funext x
   exact sub_eq_zero.mp (by rw [state_difference ha hb x, hzero, mul_zero])
 
@@ -240,20 +237,18 @@ private theorem phaseState_im (ω : ℝ) (u : ℝ → ℝ) (x : ℝ) :
     (phaseState ω u x).im = ω * u x := by
   simp [phaseState, carrier, Complex.add_im, Complex.mul_re, Complex.mul_im]
 
-private theorem phaseState_periodic {ω T : ℝ} {u : ℝ → ℝ} (hu : Differentiable ℝ u)
+private theorem phaseState_periodic {ω T : ℝ} {u : ℝ → ℝ}
     (hp : Function.Periodic u T) : Function.Periodic (phaseState ω u) T := by
   intro x
-  have hadd : HasDerivAt (fun y : ℝ => y + T) 1 x := (hasDerivAt_id x).add_const T
-  have hd : HasDerivAt (fun y => u (y + T)) (deriv u (x + T)) x := by
-    simpa only [Function.comp_def, mul_one] using (hu (x + T)).hasDerivAt.comp x hadd
-  have huShift : (fun y => u (y + T)) = u := funext hp
-  rw [huShift] at hd
+  have hd : deriv u (x + T) = deriv u x := by
+    rw [← deriv_comp_add_const]
+    exact congrArg (fun F : ℝ → ℝ => deriv F x) (funext hp)
   change phaseState ω u (x + T) = phaseState ω u x
-  rw [phaseState, phaseState, ← hd.deriv, hp x]
+  rw [phaseState, phaseState, hd, hp x]
 
 private def realSolution (ω : ℝ) (z : ℝ → ℂ) (x : ℝ) : ℝ := (z x).im / ω
 
-private theorem realSolution_ode {ω : ℝ} (hω : 0 < ω) {g : ℝ → ℝ} (hgc : Continuous g)
+private theorem realSolution_ode {ω : ℝ} (hω : ω ≠ 0) {g : ℝ → ℝ} (hgc : Continuous g)
     {z : ℝ → ℂ} (hz : ∀ x, HasDerivAt z (carrier ω * z x + (g x : ℂ)) x) :
     ContDiff ℝ 2 (realSolution ω z) ∧
       ∀ x, deriv (deriv (realSolution ω z)) x + ω ^ 2 * realSolution ω z x = g x := by
@@ -262,7 +257,7 @@ private theorem realSolution_ode {ω : ℝ} (hω : 0 < ω) {g : ℝ → ℝ} (hg
     have hd := (imCLM.hasFDerivAt.comp_hasDerivAt x (hz x)).div_const ω
     convert hd using 1
     · rfl
-    · simp [carrier, Complex.add_im, Complex.mul_re, Complex.mul_im, hω.ne']
+    · simp [carrier, Complex.add_im, Complex.mul_re, Complex.mul_im, hω]
   have hr (x : ℝ) : HasDerivAt (fun t => (z t).re) (g x - ω * (z x).im) x := by
     have hd := reCLM.hasFDerivAt.comp_hasDerivAt x (hz x)
     convert hd using 1
@@ -281,16 +276,18 @@ private theorem realSolution_ode {ω : ℝ} (hω : 0 < ω) {g : ℝ → ℝ} (hg
     exact hgc.sub (continuous_const.mul (Complex.continuous_im.comp hzd.continuous))
   · intro x
     rw [hid, hrd, realSolution]
-    field_simp [hω.ne']
+    field_simp [hω]
     ring
 
-private theorem forced_oscillator {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ, ω ≠ n)
+private theorem forced_oscillator {ω : ℝ} (hn : ∀ n : ℤ, ω ≠ n)
     {g : ℝ → ℝ} (hgc : Continuous g) (hp : Function.Periodic g (2 * Real.pi)) :
     (∃! u : ℝ → ℝ, ContDiff ℝ 2 u ∧
       (∀ x : ℝ, deriv (deriv u) x + ω ^ 2 * u x = g x) ∧ Function.Periodic u (2 * Real.pi)) ∧
     (∀ u : ℝ → ℝ, ContDiff ℝ 2 u →
       (∀ x : ℝ, deriv (deriv u) x + ω ^ 2 * u x = g x) → Bornology.IsBounded (Set.range u)) := by
-  obtain ⟨z, hz, hzper⟩ := exists_periodicState hω hn hgc hp
+  have hω : ω ≠ 0 := by simpa using hn 0
+  have hωa : 0 < |ω| := abs_pos.mpr hω
+  obtain ⟨z, hz, hzper⟩ := exists_periodicState hn hgc hp
   let v := realSolution ω z
   obtain ⟨hv, hvode⟩ := realSolution_ode hω hgc hz
   have hvper : Function.Periodic v (2 * Real.pi) := by
@@ -301,13 +298,12 @@ private theorem forced_oscillator {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ, �
   constructor
   · refine ⟨v, ⟨hv, hvode, hvper⟩, ?_⟩
     rintro u ⟨hu, huode, huper⟩
-    have he := periodicState_unique hω hn (phaseState_hd hu huode) hphaseV
-      (phaseState_periodic (hu.differentiable (by norm_num)) huper)
-      (phaseState_periodic (hv.differentiable (by norm_num)) hvper)
+    have he := periodicState_unique hn (phaseState_hd hu huode) hphaseV
+      (phaseState_periodic huper) (phaseState_periodic hvper)
     funext x
     have hi := congrArg (fun a : ℝ → ℂ => (a x).im) he
     simp only [phaseState_im] at hi
-    exact mul_left_cancel₀ hω.ne' hi
+    exact mul_left_cancel₀ hω hi
   · intro u hu huode
     have hphaseU := phaseState_hd hu huode
     have hvb : Bornology.IsBounded (range v) := by
@@ -315,18 +311,18 @@ private theorem forced_oscillator {ω : ℝ} (hω : 0 < ω) (hn : ∀ n : ℕ, �
       exact (isCompact_Icc.image hv.continuous).isBounded
     obtain ⟨B, hB⟩ := isBounded_iff_forall_norm_le.mp hvb
     let C := ‖phaseState ω u 0 - phaseState ω v 0‖
-    refine isBounded_iff_forall_norm_le.mpr ⟨B + C / ω, ?_⟩
+    refine isBounded_iff_forall_norm_le.mpr ⟨B + C / |ω|, ?_⟩
     rintro _ ⟨x, rfl⟩
     have habs := abs_im_le_norm (phaseState ω u x - phaseState ω v x)
-    rw [Complex.sub_im, phaseState_im, phaseState_im, ← mul_sub, abs_mul, abs_of_pos hω,
+    rw [Complex.sub_im, phaseState_im, phaseState_im, ← mul_sub, abs_mul,
       state_difference hphaseU hphaseV x, norm_mul, wave_norm, one_mul] at habs
-    have hd : ‖u x - v x‖ ≤ C / ω := by
-      rw [Real.norm_eq_abs, le_div_iff₀ hω, mul_comm]
+    have hd : ‖u x - v x‖ ≤ C / |ω| := by
+      rw [Real.norm_eq_abs, le_div_iff₀ hωa, mul_comm]
       exact habs
     calc
       ‖u x‖ = ‖v x + (u x - v x)‖ := by rw [add_comm (v x), sub_add_cancel]
       _ ≤ ‖v x‖ + ‖u x - v x‖ := norm_add_le _ _
-      _ ≤ B + C / ω := add_le_add (hB _ (mem_range_self x)) hd
+      _ ≤ B + C / |ω| := add_le_add (hB _ (mem_range_self x)) hd
 
 /-- **Nonresonant forced oscillator.** Let $\omega > 0$ be a real number that is not an integer,
 and let $g : \mathbb{R} \to \mathbb{R}$ be continuous and $2\pi$-periodic. Then the equation
@@ -348,6 +344,14 @@ public theorem existsUnique_periodic_solution_and_isBounded_of_ne_natCast
   (∀ u : ℝ → ℝ, ContDiff ℝ 2 u →
   (∀ x : ℝ, deriv (deriv u) x + ω ^ 2 * u x = g x) →
   Bornology.IsBounded (Set.range u)) := by
-  exact forced_oscillator hωpos hω_nonint hg_cont hper
+  -- `ω > 0` and `ω ∉ ℕ` together give `ω ∉ ℤ`, the only nonresonance the proof uses
+  have hZ : ∀ n : ℤ, ω ≠ n := by
+    intro n hn
+    rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
+    · exact hω_nonint m (by simpa using hn)
+    · have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+      push_cast at hn
+      linarith
+  exact forced_oscillator hZ hg_cont hper
 
 end MathlibExt.Analysis.Calculus.NonresonantForcedOscillatorPeriodicWanted

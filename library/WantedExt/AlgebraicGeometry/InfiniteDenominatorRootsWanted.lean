@@ -11,17 +11,16 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.InfiniteDenominatorRoots
 
 /-!
-# Actual finite-root transition and infinite-root stack construction
+# Finite-root restriction and the global finite-root tower
 
-These requests construct root restriction by the literal quotient exponent,
-the coherent global finite-root tower and its actual groupoid 2-limit stack.
-The finite fibres, monoid power embeddings, root module maps, stack 2-cells,
-parameter restrictions and projection comparisons are fixed by their types.
+`finiteRootRestriction` restricts `m`-th roots to `n`-th roots by the exponent `m/n` when `n ∣ m`.
+Given a fine saturated monoid sheaf and finite root models at every positive exponent,
+`finiteRootTower` constructs the coherent global tower of those models.
 
-Source: Mattia Talpo and Angelo Vistoli,
-https://arxiv.org/abs/1410.1164v2, §§3--4. Theorem 5.24 concerns
-universal-infinite-root-preserving morphisms, and Theorem 6.16 concerns an
-independently defined Kummer-flat site; those interfaces continue separately.
+## References
+
+* [M. Talpo and A. Vistoli, *Infinite root stacks and quasi-coherent sheaves on logarithmic
+  schemes* (§3, Proposition 3.2 and p. 13)][TalpoVistoliInfiniteRoots] (not read; unverified).
 -/
 
 open CategoryTheory AlgebraicGeometry
@@ -34,13 +33,6 @@ open MathlibExt.AlgebraicGeometry.EtaleMonoidInverseImage
 
 universe u
 
-/-- Restrict actual m-th roots to n-th roots by the literal exponent m/n. -/
-def_wanted finiteRootRestriction
-    [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
-    (I : NativeDFImages.{u}) (X : Scheme.{u})
-    (A : DeligneFaltingsSheaves.MonoidSheaf X) (D : Structure A)
-    (T : Over X) (n m : Exponent) (h : n.val ∣ m.val) : RootRestriction I D T n m h
-
 /-- Construct the actual coherent stack transition maps from normalized finite root models. -/
 def_wanted finiteRootTower
     [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
@@ -48,11 +40,3 @@ def_wanted finiteRootTower
     (A : DeligneFaltingsSheaves.MonoidSheaf X) (D : Structure A)
     (hA : FiniteRootTowers.IsFineSaturated A)
     (R : FiniteModels I D) : GlobalTower I D R
-
-/-- The infinite-root stack has the actual compatible-root fibres and native projections. -/
-def_wanted infiniteRootStack
-    [∀ (T Z : Scheme.{u}) (f : T ⟶ Z), HasInverseImage f]
-    (I : NativeDFImages.{u}) (X : Scheme.{u})
-    (A : DeligneFaltingsSheaves.MonoidSheaf X) (D : Structure A)
-    (hA : FiniteRootTowers.IsFineSaturated A)
-    (R : FiniteModels I D) (K : GlobalTower I D R) : InfiniteModel I D K

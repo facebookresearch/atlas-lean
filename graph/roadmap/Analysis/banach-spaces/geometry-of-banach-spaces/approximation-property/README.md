@@ -15,3 +15,6 @@
 - [K-convexity of a Banach space](k-convexity.md)
 - [Rademacher pairing estimate for K-convexity](rademacher-pairing-estimate.md)
 - [Type–cotype duality for a K-convex Banach space](k-convex-type-cotype-duality.md)
+- [Lipschitz-free space of a pointed metric space](lipschitz-free-space.md)
+- [Uniformly discrete metric space](uniformly-discrete-metric-space.md)
+- [Lipschitz-free spaces over uniformly discrete metric spaces have the approximation property](uniformly-discrete-free-space-has-approximation-property.md)

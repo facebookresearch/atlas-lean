@@ -61,15 +61,16 @@ theorem newtonSupport_mul_subset (f g : MvPolynomial (Fin 2) k) :
   exact ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, (exponentToReal_add a b).symm⟩
 
 /-- **Vertices of a Minkowski sum of Newton polygons are exponents of the product.** If
-`a + b`, with `a` an exponent of `f` and `b` one of `g`, is an extreme point of
-`New(f) + New(g)`, then the coefficient of `x^{a+b}` in `f g` is the single nonzero product
-`f_a g_b`. -/
+`a + b` is an extreme point of `New(f) + New(g)`, then it is an exponent of `f g`. -/
 theorem add_mem_support_of_extreme (f g : MvPolynomial (Fin 2) k) {a b : Fin 2 →₀ ℕ}
-    (ha : a ∈ f.support) (hb : b ∈ g.support)
     (hext : exponentToReal (a + b) ∈
       (convexHull ℝ (newtonSupport f + newtonSupport g)).extremePoints ℝ) :
     a + b ∈ (f * g).support := by
   classical
+  -- write the extreme point as a sum of exponents `a ∈ f.support`, `b ∈ g.support`
+  obtain ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab⟩ := extremePoints_convexHull_subset hext
+  rw [← exponentToReal_injective ((exponentToReal_add a b).trans hab)] at hext ⊢
+  clear hab
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_mul,
     Finset.sum_eq_single (a, b)]
   · exact mul_ne_zero (MvPolynomial.mem_support_iff.1 ha) (MvPolynomial.mem_support_iff.1 hb)
@@ -134,6 +135,6 @@ theorem newtonPolygon_mul (f g : MvPolynomial (Fin 2) k) :
   change exponentToReal a + exponentToReal b ∈ E at he
   change exponentToReal a + exponentToReal b ∈ _
   rw [← exponentToReal_add] at he ⊢
-  exact subset_convexHull ℝ _ ⟨a + b, add_mem_support_of_extreme f g ha hb he, rfl⟩
+  exact subset_convexHull ℝ _ ⟨a + b, add_mem_support_of_extreme f g he, rfl⟩
 
 end MathlibExt.Analysis.Convex.NewtonPolygonMul

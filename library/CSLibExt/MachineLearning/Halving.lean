@@ -60,7 +60,7 @@ def halvingPredict (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : Bool :=
   !(2 * countTrue C S x ≤ (versionSpace C S).card)
 
-private theorem versionSpace_append_singleton {X : Type*}
+theorem versionSpace_append_singleton {X : Type*}
     (C : Finset (X → Bool)) (S : List (X × Bool)) (x : X) (b : Bool) :
     versionSpace C (S ++ [(x, b)]) =
       (versionSpace C S).filter (fun c => c x = b) := by

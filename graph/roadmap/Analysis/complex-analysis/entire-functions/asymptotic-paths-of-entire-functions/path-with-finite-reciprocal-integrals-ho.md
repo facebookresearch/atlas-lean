@@ -6,13 +6,8 @@ $[s, t]$ is $t - s$ whenever $0 \le s \le t$) and with $|\gamma(t)| \to \infty$ 
 such that $\int_0^\infty |f(\gamma(t))|^{-\lambda} \, dt < \infty$ for every $\lambda > 0$. The same
 path serves every $\lambda$.
 
-Source claims: T. F. Bloom, *Erdős Problems*, Problem #515: "Let $f(z)$ be an entire function, not a
-polynomial. Does there exist a locally rectifiable path $C$ tending to infinity such that, for every
-$\lambda>0$, the integral $\int_C \lvert f(z)\rvert^{-\lambda} \mathrm{d}z$ is finite?" "Huber
-[Hu57] proved that for every $\lambda>0$ there is such a path $C_\lambda$ such that this integral is
-finite." "This is true. The case when $f$ has finite order was proved by Zhang [Zh77]. The general
-case was proved by Lewis, Rossi, and Weitsman [LRW84], who in fact proved this with $\lvert f\rvert$
-replaced by $e^u$ where $u$ is any subharmonic function." As recorded in Erdős Problems,
+T. F. Bloom, *Erdős Problems*, Problem #515: Huber [Hu57], Zhang [Zh77],
+Lewis, Rossi, and Weitsman [LRW84]. As recorded in Erdős Problems,
 Problem #515, the general case is due to Lewis, Rossi and Weitsman (1984, Ark. Mat.).
 
 ## Sources

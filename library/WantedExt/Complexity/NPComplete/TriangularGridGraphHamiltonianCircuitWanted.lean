@@ -24,19 +24,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuitDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuit
-
-open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
-  (HamiltonianCycleUndirectedInstance HamiltonianCycleUndirectedFeasible)
-open MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit
-  (GridGraphHamiltonianCircuitInstance site)
 
 /-!
 # HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS is NP-complete
@@ -72,52 +64,16 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`triangularGridGraphHamiltonianCircuit_mem_NP`) and a polynomial-time
-many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
-`satDec_polyManyOneRed_triangularGridGraphHamiltonianCircuit`.
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_triangularGridGraphHamiltonianCircuit`. The problem is defined in
+`CSLibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuitDefs`. Its membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuitMemNP`.
 `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
 `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
-
-/-- Adjacency in the triangular lattice in the coordinates `(a, b)` of the point
-`a • (1, 0) + b • (1/2, √3/2)`: the squared distance `Δa² + Δa Δb + Δb²` is `1`. -/
-def TriAdj (x y : StatMech.Lattice.Site 2) : Prop :=
-  (x 0 - y 0) * (x 0 - y 0) + (x 0 - y 0) * (x 1 - y 1) + (x 1 - y 1) * (x 1 - y 1) = 1
-
-instance (x y : StatMech.Lattice.Site 2) : Decidable (TriAdj x y) :=
-  inferInstanceAs (Decidable (_ = _))
-
-/-- The edges of the triangular grid graph: the pairs `(u, v)` with `u < v < |V|` whose sites
-are adjacent in the triangular lattice. -/
-def triangularEdges (i : GridGraphHamiltonianCircuitInstance) : List (ℕ × ℕ) :=
-  (List.range i.length).flatMap fun u =>
-    ((List.range i.length).filter fun v =>
-      decide (u < v ∧ TriAdj (site (i.getD u ((0, 0), (0, 0))))
-        (site (i.getD v ((0, 0), (0, 0)))))).map fun v => (u, v)
-
-/-- The triangular grid graph as a HAMILTONIAN CIRCUIT instance: `|V|` vertices and the edges
-`triangularEdges`. -/
-def toHamiltonianInstance (i : GridGraphHamiltonianCircuitInstance) :
-    HamiltonianCycleUndirectedInstance :=
-  (i.length, triangularEdges i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS as a decision problem over bitstrings. -/
-noncomputable def triangularGridGraphHamiltonianCircuitDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GridGraphHamiltonianCircuitInstance) x with
-  | some i =>
-    decide (GridGraphHamiltonianCircuit.WellFormed i ∧
-      HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted triangularGridGraphHamiltonianCircuit_mem_NP :
-    triangularGridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

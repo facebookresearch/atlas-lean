@@ -1,6 +1,6 @@
 # Error bound for a fixed-point FIR filter
 
-Fix natural numbers $s$, $m$ and $w \ge 1$, put $\varepsilon = 2^{-s-1}$, and decode an integer code $c$ at scale $s$ as the
+Fix natural numbers $s$, $m$ and $w$ (in standard two's complement widths $w \ge 1$; the algebraic bound holds for $w = 0$ too under truncated `w - 1`), put $\varepsilon = 2^{-s-1}$, and decode an integer code $c$ at scale $s$ as the
 real number $c / 2^s$. The signed $w$-bit codes are the integers of $[K_{\min}, K_{\max}]$, where $K_{\min} = -2^{w-1}$ and
 $K_{\max} = 2^{w-1} - 1$. For real coefficients $h_0, \dots, h_{m-1}$ and inputs $x_0, \dots, x_{m-1}$ let
 $y = \sum_k h_k x_k$, and let $H_0, \dots, H_{m-1}$ and $X_0, \dots, X_{m-1}$ be integer codes within half a step of them:

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/cost-register-reachability-games/output-of-an-additive-cost-register-automaton.md"}], "id": "af_49a4394d28dc2ec15f8815e3", "object": [{"location": {"declaration": "Cslib.Games.AdditiveCostRegister.Machine.eval"}}]}

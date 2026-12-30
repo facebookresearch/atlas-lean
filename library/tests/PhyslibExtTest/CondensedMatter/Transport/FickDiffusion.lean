@@ -203,7 +203,7 @@ example (u₀ u₁ L T D : ℝ) (hL : 0 < L) (hD : 0 < D) (c cx cxx ct : ℝ →
 example (D : ℝ) : ∀ x t, deriv (fun τ => scaledSol (fun x t => x ^ 2 + 2 * D * t) 2 x τ) t
     = D * deriv (fun x' => deriv (fun u => scaledSol (fun x t => x ^ 2 + 2 * D * t) 2 u t) x')
       x :=
-  similarity_pde D 2 two_pos (fun x t => x ^ 2 + 2 * D * t) (fun x _ => 2 * x) (fun _ _ => 2)
+  similarity_pde D 2 (fun x t => x ^ 2 + 2 * D * t) (fun x _ => 2 * x) (fun _ _ => 2)
     (fun _ _ => 2 * D)
     (fun X T => by simpa using ((hasDerivAt_id' T).const_mul (2 * D)).const_add (X ^ 2))
     (fun X T => by simpa using (hasDerivAt_pow 2 X).add_const (2 * D * T))

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/step.md"}], "id": "af_76538642e7ffeab7f8ed29e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.Machines.WordRAM.step"}}]}

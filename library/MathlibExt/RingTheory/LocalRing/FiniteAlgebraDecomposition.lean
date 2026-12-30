@@ -60,34 +60,6 @@ namespace FiniteAlgebraDecompositionAux
 
 section Aux
 
-private lemma idem_eq_of_isNilpotent_sub {B : Type*} [CommRing B] {x y : B}
-    (hx : IsIdempotentElem x) (hy : IsIdempotentElem y) (hd : IsNilpotent (x - y)) :
-    x = y := by
-  obtain ⟨m, hm⟩ := hd
-  have hx2 : x * x = x := hx
-  have hy2 : y * y = y := hy
-  have h3 : (x - y) ^ 3 = x - y := by
-    linear_combination (1 + x - 3 * y) * hx2 + (3 * x - 1 - y) * hy2
-  have hodd : ∀ j : ℕ, (x - y) ^ (2 * j + 1) = x - y := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have h21 : 2 * (j + 1) + 1 = (2 * j + 1) + 2 := by ring
-      calc (x - y) ^ (2 * (j + 1) + 1) = (x - y) ^ ((2 * j + 1) + 2) := by rw [h21]
-        _ = (x - y) ^ (2 * j + 1) * (x - y) ^ 2 := by rw [pow_add]
-        _ = (x - y) * (x - y) ^ 2 := by rw [ih]
-        _ = (x - y) ^ 3 := by ring
-        _ = x - y := h3
-  have hz : x - y = 0 := by
-    have h1 : x - y = (x - y) ^ (2 * m + 1) := (hodd m).symm
-    have h2 : (x - y) ^ (2 * m + 1) = (x - y) ^ m * (x - y) ^ (m + 1) := by
-      rw [← pow_add]
-      congr 1
-      ring
-    rw [h1, h2, hm, zero_mul]
-  exact sub_eq_zero.mp hz
-
 private lemma exists_completeOrthogonalIdempotents
     (R : Type*) [CommRing R] [IsArtinianRing R] [Fintype (MaximalSpectrum R)] :
     ∃ e : MaximalSpectrum R → R, CompleteOrthogonalIdempotents e ∧
@@ -280,7 +252,7 @@ private lemma lift_idempotent (J : Ideal A)
       refine ⟨m + 1, ?_⟩
       rw [← map_sub, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
       exact Ideal.pow_mem_pow hdJ (m + 1)
-    have heq := idem_eq_of_isNilpotent_sub h1 h2 hnil
+    have heq := eq_of_isNilpotent_sub_of_isIdempotentElem h1 h2 hnil
     rwa [Ideal.Quotient.mk_eq_mk_iff_sub_mem] at heq
   have hconsist : ∀ {m n : ℕ}, m ≤ n →
       f m ≡ f n [SMOD ((IsLocalRing.maximalIdeal 𝒪) ^ m • ⊤ : Submodule 𝒪 A)] := by

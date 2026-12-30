@@ -42,29 +42,28 @@ variable {A : Type u} [Category.{v} A] [Preadditive A]
 
 private lemma horizontalTermCongr
     (n p q q' : ℕ) (hqq : q = q')
-    (h : (p + 1) + q = n + 1) (h' : (p + 1) + q' = n + 1)
-    (hLow : p + q = n) (hLow' : p + q' = n) :
+    (h : (p + 1) + q = n + 1) :
     faceToBidegreeOfEq B (p + 1) q (n + 1) h ≫
         ((AlgebraicTopology.bisimplicialAlternatingBicomplex A B).d
-          (p + 1) p).f q ≫ totalιOfEq B p q n hLow =
-      faceToBidegreeOfEq B (p + 1) q' (n + 1) h' ≫
+          (p + 1) p).f q ≫ totalιOfEq B p q n (by omega) =
+      faceToBidegreeOfEq B (p + 1) q' (n + 1) (by omega) ≫
         ((AlgebraicTopology.bisimplicialAlternatingBicomplex A B).d
-          (p + 1) p).f q' ≫ totalιOfEq B p q' n hLow' := by
+          (p + 1) p).f q' ≫ totalιOfEq B p q' n (by omega) := by
   subst q'
   rfl
 
 private lemma verticalTermCongr
     (n p qh ql qh' ql' : ℕ) (hh : qh = qh') (hl : ql = ql')
-    (h : p + qh = n + 1) (h' : p + qh' = n + 1)
-    (hLow : p + ql = n) (hLow' : p + ql' = n) :
+    (h : p + qh = n + 1)
+    (hLow : p + ql = n) :
     ((-1 : ℤ) ^ p) •
         (faceToBidegreeOfEq B p qh (n + 1) h ≫
           ((AlgebraicTopology.bisimplicialAlternatingBicomplex A B).X p).d
             qh ql ≫ totalιOfEq B p ql n hLow) =
       ((-1 : ℤ) ^ p) •
-        (faceToBidegreeOfEq B p qh' (n + 1) h' ≫
+        (faceToBidegreeOfEq B p qh' (n + 1) (by omega) ≫
           ((AlgebraicTopology.bisimplicialAlternatingBicomplex A B).X p).d
-            qh' ql' ≫ totalιOfEq B p ql' n hLow') := by
+            qh' ql' ≫ totalιOfEq B p ql' n (by omega)) := by
   subst qh'
   subst ql'
   rfl

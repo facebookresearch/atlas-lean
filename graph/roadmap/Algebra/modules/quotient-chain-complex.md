@@ -1,16 +1,37 @@
-# Quotient chain complex $C/A$ of a chain complex of $R$-modules by a subcomplex $A$: the modules $C_n/A_n$ with the boundary maps induced by $\partial$
+# Quotient of a chain complex by a subcomplex
 
-Let $R$ be a ring with identity. Let $C = (C_n, \partial_n)_{n \in \mathbb{Z}}$ be a chain complex of $R$-modules, with $R$-module homomorphisms $\partial_n \colon C_n \to C_{n-1}$ satisfying $\partial_{n-1} \circ \partial_n = 0$. Let $A$ be a subcomplex of $C$: each $A_n$ is a submodule of $C_n$ and $\partial_n(A_n) \subseteq A_{n-1}$. The *quotient chain complex* $C/A$ has the quotient module $C_n/A_n$ in degree $n$. Its boundary map $\bar\partial_n \colon C_n/A_n \to C_{n-1}/A_{n-1}$ is the $R$-module homomorphism induced by $\partial_n$ on quotient modules, $\bar\partial_n(c + A_n) = \partial_n c + A_{n-1}$. It is well defined because $\partial_n(A_n) \subseteq A_{n-1}$, and $\bar\partial_{n-1} \circ \bar\partial_n = 0$ because $\partial_{n-1} \circ \partial_n = 0$. Chain complexes of abelian groups and their quotients are the case $R = \mathbb{Z}$.
+Let $R$ be a ring with identity and $C$ a chain complex of left $R$-modules with boundaries $\partial_n\colon C_n\to C_{n-1}$ for $n\in\mathbb Z$. Let $A$ be a subcomplex: each $A_n$ is a submodule of $C_n$ and $\partial_n(A_n)\subseteq A_{n-1}$.
 
-## Expansion
+The *quotient chain complex* $C/A$ has $(C/A)_n=C_n/A_n$. Its boundary in degree $n$ is the unique $R$-linear map
 
-A good expansion of this node links each result it uses: Chain complex of modules over a ring $R$ (of abelian groups when $R = \mathbb{Z}$); Subcomplex of a chain complex of $R$-modules: submodules $A_n \subseteq C_n$ with $\partial(A_n) \subseteq A_{n-1}$, a chain complex with the restricted boundary maps; Universal property of the quotient module: a homomorphism $\varphi\colon M \to P$ of modules over a ring whose kernel contains a submodule $N$ induces a unique homomorphism $M/N \to P$ sending $x + N$ to $\varphi(x)$.
+$$
+\bar\partial_n\colon C_n/A_n\longrightarrow C_{n-1}/A_{n-1},\qquad
+c+A_n\longmapsto \partial_n(c)+A_{n-1}.
+$$
+
+The subcomplex condition makes this independent of the representative $c$. Since $\partial_{n-1}\circ\partial_n=0$, the induced maps satisfy $\bar\partial_{n-1}\circ\bar\partial_n=0$. For $R=\mathbb Z$ this is the quotient construction for chain complexes of abelian groups.
 
 ## Depends on
 
-- [Quotient module](quotient-module.md)
 - [Ring with identity](../rings-and-fields/ring-with-identity.md)
+- [Module](module.md)
+- [Linear map](linear-map.md)
+- [Submodule](submodule.md)
+- [Chain complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/chain-complex.md)
+- [Subcomplex of a chain complex of modules](../../CategoryTheory/homological-algebra/complexes-and-homology/chain-subcomplex.md)
+- [Quotient module](quotient-module.md)
+- [Universal property of the quotient module: factorization](quotient-module-lift.md). The map $c\mapsto\partial_n(c)+A_{n-1}$ vanishes on $A_n$.
+- [Universal property of the quotient module: uniqueness](quotient-module-map-uniqueness.md)
+- [Induced map between quotient modules](induced-map-quotient-modules.md)
+- [Integer modules and abelian groups](../not-yet-classified/int-equivalence.md)
+
+## Proof depends on
+
+- [Composition of induced maps between quotient modules](quotient-module-map-composition.md)
+- [The zero map induces zero on quotient modules](quotient-module-map-zero.md)
 
 ## Sources
 
-- Peter J. Hilton and Urs Stammbach, A Course in Homological Algebra, 2nd edition, Graduate Texts in Mathematics, vol. 4, Springer-Verlag, 1997.
+- Donu Arapura, [*Homological Algebra*](https://www.math.purdue.edu/~arapura/algebra/homological.pdf), Purdue University lecture notes, 1 April 2020, §1.1, pp. 3–4, §2.8, pp. 15–16, and §§8.1 and 8.4, pp. 58–60 (one-step filtrations and the quotient complex immediately before Example 8.7). With $C^j=C_{-j}$, $F^0 C^j=C^j$, $F^1 C^j=A_{-j}$ and $F^p C^j=0$ for $p\ge 2$, the quotient here is the graded piece at filtration index $0$.
+- The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [Submodule.mapQ and its formula on classes, zero maps and composites](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Quotient/Basic.lean#L165-L195) and [Submodule.quot_hom_ext](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Quotient/Defs.lean#L219-L223) for uniqueness.
+- Peter J. Hilton and Urs Stammbach, *A Course in Homological Algebra*, 2nd edition, Graduate Texts in Mathematics, vol. 4, Springer-Verlag, 1997 (not read; unverified).

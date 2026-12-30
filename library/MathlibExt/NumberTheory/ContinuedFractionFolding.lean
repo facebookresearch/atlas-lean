@@ -190,8 +190,6 @@ private theorem one_01 : (1 : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = 0 :=
   Matrix.one_apply_ne (by decide)
 private theorem one_10 : (1 : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 0 :=
   Matrix.one_apply_ne (by decide)
-private theorem one_11 : (1 : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = 1 :=
-  Matrix.one_apply_eq 1
 
 -- Evaluation from a positive start with positive entries stays positive.
 private theorem cfEval_pos : ∀ (l : List ℤ) (y : ℚ), (∀ b ∈ l, 1 ≤ b) → 0 < y →
@@ -213,7 +211,7 @@ private theorem matProd_nonneg : ∀ (l : List ℤ), (∀ b ∈ l, 1 ≤ b) →
   | nil =>
     intro ha
     rw [cfMatProd_nil]
-    simp only [one_00, one_01, one_10, one_11]
+    simp only [one_00, one_01, one_10, Matrix.one_apply_eq]
     exact ⟨zero_le_one, le_refl 0, le_refl 0, zero_le_one⟩
   | cons c l' ih =>
     intro ha
@@ -269,7 +267,7 @@ private theorem cfEval_mobius : ∀ (l : List ℤ) (y : ℚ), 0 < y →
   intro l; induction l with
   | nil =>
     intro y hy ha
-    rw [cfEval_nil, cfMatProd_nil, one_00, one_01, one_10, one_11]
+    rw [cfEval_nil, cfMatProd_nil, one_00, one_01, one_10, Matrix.one_apply_eq]
     refine ⟨?_, ?_⟩ <;> simp
   | cons c l' ih =>
     intro y hy ha

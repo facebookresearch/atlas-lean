@@ -563,7 +563,6 @@ private theorem take_padded_endpoint (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : 
 
 end irwinMeasure_open_local_mass
 
-set_option linter.unusedVariables false in
 /-- **Local structure of the Irwin measures on open intervals.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
 digit $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least
@@ -580,7 +579,6 @@ Source: Jean-François Burnol,
 Lemma 2. -/
 public theorem irwinMeasure_open_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
@@ -606,7 +604,6 @@ public theorem irwinMeasure_open_local_mass
       hAval _ hj' k hk U (fun Y _ => hpre Y), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (zpow_nonneg (Nat.cast_nonneg b) _)]
 
-set_option linter.unusedVariables false in
 /-- **Local structure of the Irwin measures on cylinders.** Let $b > 1$ and $d < b$ be natural
 numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and digit
 $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least natural
@@ -621,7 +618,7 @@ Source: Jean-François Burnol, *Measures for the
 Summation of Irwin Series*, INTEGERS 26 (2026), Article A11, Proposition 8. -/
 public theorem irwinMeasure_halfOpen_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
+    (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) :
@@ -671,7 +668,7 @@ Source: Jean-François Burnol,
 Lemma 3. -/
 public theorem irwinMeasure_halfOpen_deeper_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
+    (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
@@ -685,7 +682,7 @@ public theorem irwinMeasure_halfOpen_deeper_local_mass
           (affineScaleSet b l' x U)).toReal := by
   rcases hll'.eq_or_lt with heq | hlt
   · subst l'
-    simpa using (irwinMeasure_halfOpen_local_mass b d hb hd x l hx hdepth X hXlen hXval j hj).2
+    simpa using (irwinMeasure_halfOpen_local_mass b d hb hd x l hdepth X hXlen hXval j hj).2
       k (by split_ifs at hk <;> omega) U hU
   let A := X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b)
   obtain ⟨hAlen, hAval, hj'⟩ :=

@@ -1,6 +1,6 @@
 # Two substitutable quota preferences that differ in strong substitutability
 
-Let a firm in a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market have workers $w_1, w_2, w_3, w_4$, ranked individually in this order, and a quota of two, so only sets of at most two workers are acceptable. Consider the two rankings of the acceptable sets, from best to worst:
+Let a firm in a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) have workers $w_1, w_2, w_3, w_4$, ranked individually in this order, and a quota of two, so only sets of at most two workers are acceptable. Consider the two rankings of the acceptable sets, from best to worst:
 
 $$P_1 :\ w_1w_2,\ w_1w_3,\ w_1w_4,\ w_2w_3,\ w_2w_4,\ w_3w_4,\ w_1,\ w_2,\ w_3,\ w_4,$$
 

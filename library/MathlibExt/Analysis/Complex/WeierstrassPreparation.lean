@@ -694,6 +694,21 @@ private theorem wprep_remainder_distrib (d : ℕ) (b : Fin d → ℂ) (h : ℂ �
     refine Finset.sum_congr rfl fun i _ => ?_
     ring
 
+/-- Joint continuity of the monic polynomial in its coefficients and argument. -/
+private theorem wprep_continuous_monic (d : ℕ) :
+    Continuous (fun p : (Fin d → ℂ) × ℂ => p.2 ^ d + ∑ j : Fin d, p.1 j * p.2 ^ (j : ℕ)) :=
+  (continuous_snd.pow d).add (continuous_finsetSum _ fun j _ =>
+    ((continuous_apply j).comp continuous_fst).mul (continuous_snd.pow (j : ℕ)))
+
+/-- Continuity of the quotient on a circle free of zeros of the monic polynomial. -/
+private theorem wprep_continuousOn_div_monic {h : ℂ → ℂ} {ρ : ℝ} {d : ℕ} {b : Fin d → ℂ}
+    (hh : DifferentiableOn ℂ h (Metric.closedBall 0 ρ))
+    (hb : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ) ≠ 0) :
+    ContinuousOn (fun ζ => h ζ / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))) (Metric.sphere 0 ρ) := by
+  have hnum := hh.continuousOn.mono Metric.sphere_subset_closedBall
+  have hden := (wprep_continuous_monic d).comp ((continuous_const (y := b)).prodMk continuous_id)
+  exact hnum.div hden.continuousOn hb
+
 /-- Integrability of the moment integrands. -/
 private theorem wprep_moment_integrable
     (h : ℂ → ℂ) (ρ : ℝ) (hρ : 0 < ρ)
@@ -703,29 +718,20 @@ private theorem wprep_moment_integrable
     ∀ i : ℕ, CircleIntegrable
       (fun ζ => h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))) 0 ρ := by
   intro i
-  have hhcont : ContinuousOn h (Metric.sphere 0 ρ) :=
-    hh.continuousOn.mono Metric.sphere_subset_closedBall
-  have hAsum : Continuous fun ζ : ℂ => ∑ j : Fin d, b j * ζ ^ (j : ℕ) := by
-    refine continuous_finsetSum _ fun j _ => ?_
-    exact continuous_const.mul (continuous_pow _)
-  have hAcont : ContinuousOn
-      (fun ζ : ℂ => ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
-      (Metric.sphere 0 ρ) :=
-    ((continuous_pow d).add hAsum).continuousOn
-  have hdiv : CircleIntegrable
-      (fun ζ : ℂ => h ζ / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))) 0 ρ :=
-    (hhcont.div hAcont (fun ζ hζ => hb ζ hζ)).circleIntegrable hρ.le
-  have hpowc : ContinuousOn (fun ζ : ℂ => ζ ^ i) (Metric.sphere 0 |ρ|) := by
-    rw [abs_of_nonneg hρ.le]
-    exact (continuous_pow i).continuousOn.mono (Set.subset_univ _)
-  have e : (fun ζ => h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))
-      = (fun ζ => ζ ^ i) *
-        (fun ζ => h ζ / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))) := by
-    funext ζ
-    simp only [Pi.mul_apply]
-    ring
-  rw [e]
-  exact CircleIntegrable.continuousOn_mul hdiv hpowc
+  simp_rw [mul_div_right_comm]
+  exact ((wprep_continuousOn_div_monic hh hb).mul (continuous_pow i).continuousOn).circleIntegrable
+    hρ.le
+
+/-- A finite sum of integrable terms with vanishing circle integrals has the same properties. -/
+private theorem wprep_circleIntegral_sum_eq_zero {ι : Type*} {s : Finset ι} {ρ : ℝ}
+    {F : ι → ℂ → ℂ}
+    (h : ∀ i ∈ s, CircleIntegrable (F i) 0 ρ ∧ (∮ ζ in C((0 : ℂ), ρ), F i ζ) = 0) :
+    CircleIntegrable (fun ζ => ∑ i ∈ s, F i ζ) 0 ρ ∧
+      (∮ ζ in C((0 : ℂ), ρ), ∑ i ∈ s, F i ζ) = 0 := by
+  have hint := fun i hi => (h i hi).1
+  refine ⟨CircleIntegrable.fun_sum s hint, ?_⟩
+  rw [circleIntegral.integral_fun_sum hint]
+  exact Finset.sum_eq_zero fun i hi => (h i hi).2
 
 /-- The remainder integral vanishes. -/
 private theorem wprep_remainder_integral_eq_zero
@@ -744,99 +750,19 @@ private theorem wprep_remainder_integral_eq_zero
           (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) = 0 := by
   have hρ0 : (0 : ℝ) ≤ ρ := hρ.le
   have hint := wprep_moment_integrable h ρ hρ hh d b hb
-  have hF : ∀ i : ℕ, CircleIntegrable
-      (fun ζ => w ^ (d - 1 - i) *
-        (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ := by
-    intro i
-    have hc : ContinuousOn (fun _ : ℂ => w ^ (d - 1 - i))
-        (Metric.sphere 0 |ρ|) := by
-      rw [abs_of_nonneg hρ.le]
-      exact continuous_const.continuousOn
-    exact CircleIntegrable.continuousOn_mul (hint i) hc
-  have hG : ∀ (j : Fin d) (i : ℕ), CircleIntegrable
-      (fun ζ => (b j * w ^ ((j : ℕ) - 1 - i)) *
-        (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ := by
-    intro j i
-    have hc : ContinuousOn (fun _ : ℂ => b j * w ^ ((j : ℕ) - 1 - i))
-        (Metric.sphere 0 |ρ|) := by
-      rw [abs_of_nonneg hρ.le]
-      exact continuous_const.continuousOn
-    exact CircleIntegrable.continuousOn_mul (hint i) hc
-  have hinner : ∀ j : Fin d, CircleIntegrable
-      (∑ i ∈ Finset.range (j : ℕ), fun ζ : ℂ =>
-        (b j * w ^ ((j : ℕ) - 1 - i)) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ :=
-    fun j => CircleIntegrable.sum _ (fun i _ => hG j i)
-  have hinnerL : ∀ j : Fin d, CircleIntegrable
-      (fun ζ => ∑ i ∈ Finset.range (j : ℕ),
-        (b j * w ^ ((j : ℕ) - 1 - i)) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ := by
-    intro j
-    have heq : Set.EqOn (∑ i ∈ Finset.range (j : ℕ), fun ζ : ℂ =>
-        (b j * w ^ ((j : ℕ) - 1 - i)) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))
-        (fun ζ => ∑ i ∈ Finset.range (j : ℕ),
-          (b j * w ^ ((j : ℕ) - 1 - i)) *
-            (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))
-        (Metric.sphere 0 |ρ|) := by
-      intro ζ _
-      simp only [Finset.sum_apply]
-    exact (circleIntegrable_congr heq).mp (hinner j)
-  have hsum1 : CircleIntegrable
-      (fun ζ => ∑ i ∈ Finset.range d, w ^ (d - 1 - i) *
-        (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ := by
-    have hbase : CircleIntegrable (∑ i ∈ Finset.range d, fun ζ : ℂ =>
-        w ^ (d - 1 - i) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ :=
-      CircleIntegrable.sum _ (fun i _ => hF i)
-    have heq : Set.EqOn (∑ i ∈ Finset.range d, fun ζ : ℂ =>
-        w ^ (d - 1 - i) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))
-        (fun ζ => ∑ i ∈ Finset.range d, w ^ (d - 1 - i) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))
-        (Metric.sphere 0 |ρ|) := by
-      intro ζ _
-      simp only [Finset.sum_apply]
-    exact (circleIntegrable_congr heq).mp hbase
-  have hsum2 : CircleIntegrable
-      (fun ζ => ∑ j : Fin d, ∑ i ∈ Finset.range (j : ℕ),
-        (b j * w ^ ((j : ℕ) - 1 - i)) *
-          (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ := by
-    have hbase : CircleIntegrable (∑ j : Fin d,
-        (∑ i ∈ Finset.range (j : ℕ), fun ζ : ℂ =>
-          (b j * w ^ ((j : ℕ) - 1 - i)) *
-            (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))) 0 ρ :=
-      CircleIntegrable.sum _ (fun j _ => hinner j)
-    have heq : Set.EqOn (∑ j : Fin d,
-        (∑ i ∈ Finset.range (j : ℕ), fun ζ : ℂ =>
-          (b j * w ^ ((j : ℕ) - 1 - i)) *
-            (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))))
-        (fun ζ => ∑ j : Fin d, ∑ i ∈ Finset.range (j : ℕ),
-          (b j * w ^ ((j : ℕ) - 1 - i)) *
-            (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))))
-        (Metric.sphere 0 |ρ|) := by
-      intro ζ _
-      simp only [Finset.sum_apply]
-    exact (circleIntegrable_congr heq).mp hbase
+  have hterm (i : ℕ) (hi : i < d) (a : ℂ) :
+      CircleIntegrable (fun ζ => a * (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) 0 ρ ∧
+      (∮ ζ in C((0 : ℂ), ρ), a * (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) = 0 := by
+    refine ⟨(hint i).const_fun_smul (a := a), ?_⟩
+    rw [circleIntegral.integral_const_mul, hmom i hi, mul_zero]
+  have hsum1 := wprep_circleIntegral_sum_eq_zero (s := Finset.range d) fun i hi =>
+    hterm i (Finset.mem_range.mp hi) (w ^ (d - 1 - i))
+  have hsum2 := wprep_circleIntegral_sum_eq_zero (s := Finset.univ) fun (j : Fin d) _ =>
+    wprep_circleIntegral_sum_eq_zero (s := Finset.range (j : ℕ)) fun i hi =>
+      hterm i (lt_trans (Finset.mem_range.mp hi) j.is_lt) (b j * w ^ ((j : ℕ) - 1 - i))
   rw [circleIntegral.integral_congr hρ0
     (fun ζ _ => wprep_remainder_distrib d b h ζ w),
-    circleIntegral.integral_add hsum1 hsum2]
-  have eS1 : (∮ ζ in C((0 : ℂ), ρ), ∑ i ∈ Finset.range d, w ^ (d - 1 - i) *
-      (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) = 0 := by
-    rw [circleIntegral.integral_fun_sum (fun i hi => hF i)]
-    refine Finset.sum_eq_zero fun i hi => ?_
-    rw [circleIntegral.integral_const_mul,
-      hmom i (Finset.mem_range.mp hi), mul_zero]
-  have eS2 : (∮ ζ in C((0 : ℂ), ρ), ∑ j : Fin d, ∑ i ∈ Finset.range (j : ℕ),
-      (b j * w ^ ((j : ℕ) - 1 - i)) *
-        (h ζ * ζ ^ i / (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))) = 0 := by
-    rw [circleIntegral.integral_fun_sum (fun j _ => hinnerL j)]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [circleIntegral.integral_fun_sum (fun i _ => hG j i)]
-    refine Finset.sum_eq_zero fun i hi => ?_
-    rw [circleIntegral.integral_const_mul,
-      hmom i (lt_trans (Finset.mem_range.mp hi) j.is_lt), mul_zero]
-  rw [eS1, eS2, add_zero]
+    circleIntegral.integral_add hsum1.1 hsum2.1, hsum1.2, hsum2.2, add_zero]
 
 /-- One-variable division by a monic polynomial with vanishing moments. -/
 private theorem wprep_eq_mul_circleIntegral_of_moments_eq_zero
@@ -862,53 +788,24 @@ private theorem wprep_eq_mul_circleIntegral_of_moments_eq_zero
     intro ζ hζ hcon
     rw [mem_sphere_zero_iff_norm, hcon] at hζ
     linarith
-  have hhcont : ContinuousOn h (Metric.sphere 0 ρ) :=
-    hh.continuousOn.mono Metric.sphere_subset_closedBall
-  have hAsum : Continuous fun ζ : ℂ => ∑ j : Fin d, b j * ζ ^ (j : ℕ) := by
-    refine continuous_finsetSum _ fun j _ => ?_
-    exact continuous_const.mul (continuous_pow _)
-  have hAcont : ContinuousOn
-      (fun ζ : ℂ => ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
-      (Metric.sphere 0 ρ) :=
-    ((continuous_pow d).add hAsum).continuousOn
+  have hdiv := wprep_continuousOn_div_monic hh hb
   have hsubc : ContinuousOn (fun ζ : ℂ => ζ - w) (Metric.sphere 0 ρ) :=
     (continuous_id.sub continuous_const).continuousOn
+  have hsub : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ - w ≠ 0 :=
+    fun ζ hζ => sub_ne_zero.mpr (hζw ζ hζ)
   have hQint : CircleIntegrable (fun ζ =>
       (w ^ d + ∑ j : Fin d, b j * w ^ (j : ℕ)) *
         (h ζ / ((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)) * (ζ - w)))) 0 ρ := by
-    have hden : ContinuousOn
-        (fun ζ : ℂ => (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)) * (ζ - w))
-        (Metric.sphere 0 ρ) := hAcont.mul hsubc
-    have hne : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ,
-        (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)) * (ζ - w) ≠ 0 :=
-      fun ζ hζ => mul_ne_zero (hb ζ hζ) (sub_ne_zero.mpr (hζw ζ hζ))
-    have hcont : ContinuousOn (fun ζ : ℂ =>
-        (w ^ d + ∑ j : Fin d, b j * w ^ (j : ℕ)) *
-          (h ζ / ((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)) * (ζ - w))))
-        (Metric.sphere 0 ρ) := by
-      refine ContinuousOn.mul continuous_const.continuousOn ?_
-      exact hhcont.div hden hne
-    exact hcont.circleIntegrable hρ.le
+    simp_rw [← div_div]
+    exact (continuousOn_const.mul (hdiv.div hsubc hsub)).circleIntegrable hρ.le
   have hRint : CircleIntegrable (fun ζ => h ζ *
       (((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
         - (w ^ d + ∑ j : Fin d, b j * w ^ (j : ℕ))) / (ζ - w)) /
         (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))) 0 ρ := by
-    have hQcont : ContinuousOn (fun ζ : ℂ =>
-        ((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
-          - (w ^ d + ∑ j : Fin d, b j * w ^ (j : ℕ))) / (ζ - w))
-        (Metric.sphere 0 ρ) := by
-      refine ContinuousOn.div ?_ hsubc ?_
-      · exact hAcont.sub continuous_const.continuousOn
-      · exact fun ζ hζ => sub_ne_zero.mpr (hζw ζ hζ)
-    have hcont : ContinuousOn (fun ζ : ℂ => h ζ *
-        (((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
-          - (w ^ d + ∑ j : Fin d, b j * w ^ (j : ℕ))) / (ζ - w)) /
-          (ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ)))
-        (Metric.sphere 0 ρ) := by
-      have hmul := hhcont.mul (hQcont.div hAcont (fun ζ hζ => hb ζ hζ))
-      refine hmul.congr fun ζ _ => ?_
-      rw [Pi.mul_apply, Pi.div_apply, mul_div_assoc]
-    exact hcont.circleIntegrable hρ.le
+    have hA := (wprep_continuous_monic d).comp ((continuous_const (y := b)).prodMk continuous_id)
+    simp_rw [mul_div_right_comm]
+    exact (hdiv.mul ((hA.continuousOn.sub continuousOn_const).div hsubc hsub)).circleIntegrable
+      hρ.le
   have hR := wprep_remainder_integral_eq_zero h ρ hρ hh d b hb hmom w
   have hR0 : (∮ ζ in C((0 : ℂ), ρ), h ζ *
       (((ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ))
@@ -1009,33 +906,32 @@ private theorem wprep_setup
             exact ⟨hz, hρr⟩
     exact (hfr.differentiableOn.comp hpair hmaps)
 
+/-- At zero coefficients the monic polynomial is nonzero off the origin. -/
+private theorem wprep_monic_zero_ne_zero (d : ℕ) {ζ : ℂ} (hζ : ζ ≠ 0) :
+    ζ ^ d + ∑ j : Fin d, (0 : Fin d → ℂ) j * ζ ^ (j : ℕ) ≠ 0 := by
+  simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
+  exact pow_ne_zero _ hζ
+
 /-- The monic polynomial stays nonzero on the circle near `b = 0`. -/
 private theorem wprep_monic_ne_zero_eventually
     (d : ℕ) (ρ : ℝ) (hρ : 0 < ρ) :
     ∀ᶠ b in 𝓝 (0 : Fin d → ℂ), ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ,
       ζ ^ d + ∑ j : Fin d, b j * ζ ^ (j : ℕ) ≠ 0 := by
-  have hcont : Continuous (fun p : (Fin d → ℂ) × ℂ =>
-      p.2 ^ d + ∑ j : Fin d, p.1 j * p.2 ^ (j : ℕ)) := by
-    refine Continuous.add ?_ (continuous_finsetSum _ fun j _ => ?_)
-    · change Continuous ((Prod.snd : (Fin d → ℂ) × ℂ → ℂ) ^ d)
-      exact continuous_snd.pow d
-    · refine Continuous.mul ?_ ?_
-      · exact (continuous_apply j).comp continuous_fst
-      · change Continuous ((Prod.snd : (Fin d → ℂ) × ℂ → ℂ) ^ (j : ℕ))
-        exact continuous_snd.pow (j : ℕ)
-  have hne : ∀ ζ₀ ∈ Metric.sphere (0 : ℂ) ρ, ζ₀ ≠ 0 :=
-    fun ζ₀ hζ₀ => ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
-  have hpt : ∀ ζ₀ ∈ Metric.sphere (0 : ℂ) ρ,
-      ∀ᶠ p in 𝓝 ((0 : Fin d → ℂ), ζ₀),
-        p.2 ^ d + ∑ j : Fin d, p.1 j * p.2 ^ (j : ℕ) ≠ 0 := by
-    intro ζ₀ hζ₀
-    have hval : ((0 : Fin d → ℂ), ζ₀).2 ^ d +
-        ∑ j : Fin d, ((0 : Fin d → ℂ), ζ₀).1 j * ((0 : Fin d → ℂ), ζ₀).2 ^ (j : ℕ)
-        ≠ 0 := by
-      simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-      exact pow_ne_zero _ (hne ζ₀ hζ₀)
-    exact hcont.continuousAt.eventually_ne hval
-  exact IsCompact.eventually_forall_of_forall_eventually (isCompact_sphere _ _) hpt
+  refine IsCompact.eventually_forall_of_forall_eventually (isCompact_sphere _ _) ?_
+  intro ζ₀ hζ₀
+  exact (wprep_continuous_monic d).continuousAt.eventually_ne
+    (wprep_monic_zero_ne_zero d (ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩))
+
+/-- On the central circle the integration variable is nonzero and `f` is analytic. -/
+private theorem wprep_analyticAt_on_sphere
+    {E : Type*} [instE : NormedAddCommGroup E] [instSpace : NormedSpace ℂ E]
+    {f : E × ℂ → ℂ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
+    (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
+    {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (0 : ℂ) ρ) :
+    ζ ≠ 0 ∧ AnalyticAt ℂ f ((0 : E), ζ) := by
+  refine ⟨ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩, hfball _ ?_⟩
+  change dist ((0 : E), ζ) ((0 : E), (0 : ℂ)) < r
+  simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ)
 
 /-- Analyticity of the moment map. -/
 private theorem wprep_analyticAt_moment
@@ -1051,15 +947,8 @@ private theorem wprep_analyticAt_moment
       (p.2 ^ d + ∑ j : Fin d, p.1.2 j * p.2 ^ (j : ℕ)))
     (0, 0) 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
-    apply hfball
-    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
-    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
-  have hden : (ζ₀ ^ d + ∑ j : Fin d, ((0, 0) : E × (Fin d → ℂ)).2 j * ζ₀ ^ (j : ℕ))
-      ≠ 0 := by
-    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    exact pow_ne_zero _ hζ0
+  obtain ⟨hζ0, hf_at⟩ := wprep_analyticAt_on_sphere hρ hρr hfball hζ₀
+  have hden := wprep_monic_zero_ne_zero d hζ0
   have hfst1 : AnalyticAt ℂ (fun p : (E × (Fin d → ℂ)) × ℂ => p.1.1) ((0, 0), ζ₀) :=
     analyticAt_fst.comp analyticAt_fst
   have hfst2 : AnalyticAt ℂ (fun p : (E × (Fin d → ℂ)) × ℂ => p.1.2) ((0, 0), ζ₀) :=
@@ -1086,15 +975,10 @@ private theorem wprep_analyticAt_quotient
       ((p.2 ^ d + ∑ j : Fin d, p.1.1.2 j * p.2 ^ (j : ℕ)) * (p.2 - p.1.2)))
     ((0, 0), 0) 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
-    apply hfball
-    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
-    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
+  obtain ⟨hζ0, hf_at⟩ := wprep_analyticAt_on_sphere hρ hρr hfball hζ₀
   have hden : ((ζ₀ ^ d + ∑ j : Fin d, ((0, 0) : E × (Fin d → ℂ)).2 j * ζ₀ ^ (j : ℕ))
       * (ζ₀ - (((0, 0), 0) : (E × (Fin d → ℂ)) × ℂ).2)) ≠ 0 := by
-    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero, sub_zero]
-    exact mul_ne_zero (pow_ne_zero _ hζ0) hζ0
+    exact mul_ne_zero (wprep_monic_zero_ne_zero d hζ0) (by simpa using hζ0)
   have h111 : AnalyticAt ℂ (fun p : ((E × (Fin d → ℂ)) × ℂ) × ℂ => p.1.1.1)
       (((0, 0), 0), ζ₀) :=
     analyticAt_fst.comp (analyticAt_fst.comp analyticAt_fst)
@@ -1130,15 +1014,11 @@ private theorem wprep_analyticAt_moment_line
       (q.2 ^ d * (q.2 ^ d + ∑ j : Fin d, (q.1 • α) j * q.2 ^ (j : ℕ))))
     0 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
-    apply hfball
-    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
-    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
+  obtain ⟨hζ0, hf_at⟩ := wprep_analyticAt_on_sphere hρ hρr hfball hζ₀
   have hden : (ζ₀ ^ d * (ζ₀ ^ d + ∑ j : Fin d, ((0 : ℂ) • α) j * ζ₀ ^ (j : ℕ)))
       ≠ 0 := by
-    simp only [Pi.smul_apply, smul_eq_mul, zero_mul, Finset.sum_const_zero, add_zero]
-    exact mul_ne_zero (pow_ne_zero _ hζ0) (pow_ne_zero _ hζ0)
+    rw [zero_smul]
+    exact mul_ne_zero (pow_ne_zero _ hζ0) (wprep_monic_zero_ne_zero d hζ0)
   have h1 : AnalyticAt ℂ (fun q : ℂ × ℂ => q.1) (0, ζ₀) := analyticAt_fst
   have h2 : AnalyticAt ℂ (fun q : ℂ × ℂ => q.2) (0, ζ₀) := analyticAt_snd
   have hsmul : ∀ j : Fin d, AnalyticAt ℂ
@@ -1256,6 +1136,14 @@ private theorem wprep_moment_pointwise
   field_simp
   ring
 
+/-- Integrability of the moment integrand with a pure power denominator. -/
+private theorem wprep_pow_ratio_integrable {g : ℂ → ℂ} {ρ : ℝ} (hρ : 0 < ρ)
+    (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ)) (d k : ℕ) :
+    CircleIntegrable (fun ζ => g ζ * ζ ^ k / ζ ^ d) 0 ρ := by
+  have hb := (wprep_monic_ne_zero_eventually d ρ hρ).self_of_nhds
+  simpa only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero] using
+    wprep_moment_integrable g ρ hρ hg d 0 hb k
+
 /-- Value of the linearized map at `t = 0`. -/
 private theorem wprep_moment_line_value_zero
     {E : Type*} [NormedAddCommGroup E]
@@ -1268,29 +1156,10 @@ private theorem wprep_moment_line_value_zero
         (ζ ^ d * (ζ ^ d + ∑ j : Fin d, ((0 : ℂ) • α) j * ζ ^ (j : ℕ))))
       = ∑ j : Fin d, α j *
         (∮ ζ in C((0 : ℂ), ρ), g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d) := by
-  have hb0 : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ,
-      ζ ^ d + ∑ j : Fin d, (0 : Fin d → ℂ) j * ζ ^ (j : ℕ) ≠ 0 := by
-    intro ζ hζ
-    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    exact pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
   have hint : ∀ j : Fin d, CircleIntegrable
       (fun ζ => α j * (g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d)) 0 ρ := by
     intro j
-    have hmj := wprep_moment_integrable g ρ hρ hg d 0 hb0 ((m : ℕ) + (j : ℕ))
-    have hmj' : CircleIntegrable
-        (fun ζ => g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d) 0 ρ := by
-      simpa only [Pi.zero_apply, zero_mul, Finset.sum_const_zero,
-        add_zero] using hmj
-    have hc : ContinuousOn (fun _ : ℂ => α j) (Metric.sphere 0 |ρ|) :=
-      continuous_const.continuousOn
-    have hmj2 := CircleIntegrable.continuousOn_mul hmj' hc
-    have heq : Set.EqOn ((fun _ : ℂ => α j) *
-        (fun ζ => g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d))
-        (fun ζ => α j * (g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d))
-        (Metric.sphere 0 |ρ|) := by
-      intro ζ _
-      simp only [Pi.mul_apply]
-    exact (circleIntegrable_congr heq).mp hmj2
+    exact (wprep_pow_ratio_integrable hρ hg d ((m : ℕ) + (j : ℕ))).const_fun_smul (a := α j)
   have hterm : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ,
       f ((0 : E), ζ) * ζ ^ (m : ℕ) *
         (∑ j : Fin d, α j * ζ ^ (j : ℕ)) /
@@ -1344,21 +1213,11 @@ private theorem wprep_moment_line_eventuallyEq
   filter_upwards [hlim.eventually (wprep_monic_ne_zero_eventually d ρ hρ)]
     with t ht
   funext m
-  have hb0 : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ,
-      ζ ^ d + ∑ j : Fin d, (0 : Fin d → ℂ) j * ζ ^ (j : ℕ) ≠ 0 := by
-    intro ζ hζ
-    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    exact pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
   have hA : CircleIntegrable
       (fun ζ => f ((0 : E), ζ) * ζ ^ (m : ℕ) /
         (ζ ^ d + ∑ j : Fin d, (t • α) j * ζ ^ (j : ℕ))) 0 ρ :=
     wprep_moment_integrable _ ρ hρ hslice d (t • α) ht m
-  have hB : CircleIntegrable
-      (fun ζ => f ((0 : E), ζ) * ζ ^ (m : ℕ) / ζ ^ d) 0 ρ := by
-    have hB' := wprep_moment_integrable (fun ζ => f ((0 : E), ζ)) ρ hρ hslice
-      d 0 hb0 m
-    simpa only [Pi.zero_apply, zero_mul, Finset.sum_const_zero,
-      add_zero] using hB'
+  have hB := wprep_pow_ratio_integrable hρ hslice d m
   have h0m := wprep_moment_base_zero_coord (E := E) hρ hg hfg (f := f) m
   have hsub := circleIntegral.integral_sub hA hB
   rw [h0m, sub_zero] at hsub

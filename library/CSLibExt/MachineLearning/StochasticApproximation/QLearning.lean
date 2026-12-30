@@ -102,31 +102,6 @@ theorem ae_tendsto_optimalQ {Ω S A : Type*} {m0 : MeasurableSpace Ω} {μ : Mea
     (measurable_qBellman M γ) hw hα01 hα_div hα_sq (fun _ => one_pos) hγ0 hγ1
     (weightedMaxNorm_qBellman_sub_optimalQ_le hM hγ0 hγ1)
 
-private theorem ql_a_sum_range_update {n : ℕ → ℕ} {a : ℕ → ℝ}
-    (hn : StrictMono n) (ha0 : ∀ t, t ∉ Set.range n → a t = 0) (K : ℕ) :
-    ∑ t ∈ Finset.range (n K + 1), a t = ∑ k ∈ Finset.range (K + 1), a (n k) := by
-  have hinj : Set.InjOn n ↑(Finset.range (K + 1)) := fun k _ k' _ h => hn.injective h
-  have hsub : Finset.image n (Finset.range (K + 1)) ⊆ Finset.range (n K + 1) := by
-    intro t ht
-    rw [Finset.mem_image] at ht
-    obtain ⟨k, hk, rfl⟩ := ht
-    rw [Finset.mem_range] at hk ⊢
-    exact Nat.lt_succ_of_le (hn.monotone (Nat.le_of_lt_succ hk))
-  have hvan : ∀ t ∈ Finset.range (n K + 1),
-      t ∉ Finset.image n (Finset.range (K + 1)) → a t = 0 := by
-    intro t ht hti
-    apply ha0
-    rintro ⟨k, rfl⟩
-    apply hti
-    rw [Finset.mem_image]
-    refine ⟨k, ?_, rfl⟩
-    rw [Finset.mem_range] at ht ⊢
-    exact Nat.lt_succ_of_le (hn.le_iff_le.mp (by omega))
-  calc ∑ t ∈ Finset.range (n K + 1), a t
-      = ∑ x ∈ Finset.image n (Finset.range (K + 1)), a x :=
-        (Finset.sum_subset hsub hvan).symm
-    _ = ∑ k ∈ Finset.range (K + 1), a (n k) := Finset.sum_image hinj
-
 private theorem ql_a_div_sq_of_update {ι Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
     {α : ι → ℕ → Ω → ℝ} {n : ι → ℕ → Ω → ℕ} {Ce : ℝ}
     (hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1)
@@ -141,36 +116,17 @@ private theorem ql_a_div_sq_of_update {ι Ω : Type*} {m0 : MeasurableSpace Ω} 
   filter_upwards [hα01, hupd, hα_off, hα_div, hα_sq] with ω h01 hupd h_off hdiv hsq
   constructor
   · intro i
-    have hmono : Monotone (fun N => ∑ t ∈ Finset.range N, α i t ω) := by
-      apply monotone_nat_of_le_succ
-      intro N
-      rw [Finset.sum_range_succ]
-      exact le_add_of_nonneg_right (h01 i N).1
-    refine Filter.tendsto_atTop_atTop_of_monotone hmono ?_
-    intro b
-    obtain ⟨K, hK⟩ := Filter.eventually_atTop.mp ((hdiv i).eventually_ge_atTop b)
-    have hident := ql_a_sum_range_update (hupd i) (h_off i) K
-    refine ⟨n i K ω + 1, ?_⟩
-    calc b ≤ ∑ k ∈ Finset.range (K + 1), α i (n i k ω) ω := hK (K + 1) (Nat.le_succ K)
-      _ = ∑ t ∈ Finset.range (n i K ω + 1), α i t ω := hident.symm
+    -- A summable sequence of steps would have a summable subsequence at the update times.
+    refine (not_summable_iff_tendsto_nat_atTop_of_nonneg fun t => (h01 i t).1).mp fun hs => ?_
+    exact not_tendsto_nhds_of_tendsto_atTop (hdiv i) _
+      (hs.comp_injective (hupd i).injective).hasSum.tendsto_sum_nat
   · intro i N
-    have hleN : N ≤ n i N ω := (hupd i).id_le N
-    have hsub : Finset.range N ⊆ Finset.range (n i N ω + 1) := by
-      intro t ht
-      rw [Finset.mem_range] at ht ⊢
-      exact lt_of_lt_of_le ht (le_trans hleN (Nat.le_succ _))
-    have h0 : ∀ t ∈ Finset.range (n i N ω + 1),
-        t ∉ Finset.range N → 0 ≤ α i t ω ^ 2 := fun t _ _ => sq_nonneg _
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub h0
-    have hsq0 : ∀ t, t ∉ Set.range (fun k => n i k ω) → α i t ω ^ 2 = 0 := by
-      intro t ht
-      rw [h_off i t ht]
-      norm_num
-    have hident := ql_a_sum_range_update (hupd i) hsq0 N
-    calc ∑ t ∈ Finset.range N, α i t ω ^ 2
-        ≤ ∑ t ∈ Finset.range (n i N ω + 1), α i t ω ^ 2 := hle
-      _ = ∑ k ∈ Finset.range (N + 1), α i (n i k ω) ω ^ 2 := hident
-      _ ≤ Ce := hsq i (N + 1)
+    -- The squared steps vanish off the schedule, so reindexing preserves their sum.
+    have hs := summable_of_sum_range_le (fun k => sq_nonneg (α i (n i k ω) ω)) (hsq i)
+    have hsum := ((hupd i).injective.hasSum_iff (f := fun t => α i t ω ^ 2)
+      (fun t ht => by simp [h_off i t ht])).mp hs.hasSum
+    exact (sum_le_hasSum (Finset.range N) (fun _ _ => sq_nonneg _) hsum).trans
+      (hs.tsum_le_of_sum_range_le (hsq i))
 
 /-- **Q-learning converges with steps supported on a strictly increasing schedule**
 (Tsitsiklis 1994, Section 7: Theorem 3 for the Q-learning map, adapting Watkins and Dayan 1992,

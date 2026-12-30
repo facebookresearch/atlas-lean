@@ -62,6 +62,7 @@ import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Tower
 import Mathlib.NumberTheory.Padics.Complex
+import Mathlib.RingTheory.Adjoin.Field
 import Mathlib.RingTheory.Flat.Stability
 import Mathlib.RingTheory.HopfAlgebra.TensorProduct
 import Mathlib.RingTheory.TensorProduct.Finite
@@ -219,26 +220,6 @@ private instance tower : @IsScalarTower (Rat.localizedAt p) ℤ_[p] (PadicAlgCl 
 
 variable (H : Type*) [CommRing H] [HopfAlgebra (Rat.localizedAt p) H]
 
-private noncomputable def ptsBC :
-    ((ℤ_[p] ⊗[Rat.localizedAt p] H) →ₐ[ℤ_[p]] PadicAlgCl p) ≃
-      (H →ₐ[Rat.localizedAt p] PadicAlgCl p) :=
-  { toFun := fun F =>
-      (F.restrictScalars (Rat.localizedAt p)).comp Algebra.TensorProduct.includeRight
-    invFun := fun g => Algebra.TensorProduct.lift
-      (Algebra.ofId ℤ_[p] (PadicAlgCl p)) g (fun _ _ => Commute.all _ _)
-    left_inv := fun F => by
-      apply Algebra.TensorProduct.ext'
-      intro a h
-      simp only [Algebra.TensorProduct.lift_tmul, AlgHom.coe_comp, AlgHom.coe_restrictScalars',
-        Function.comp_apply, Algebra.TensorProduct.includeRight_apply, Algebra.ofId_apply]
-      rw [show a ⊗ₜ[Rat.localizedAt p] h = (a ⊗ₜ 1) * (1 ⊗ₜ h) from by simp, map_mul]
-      congr 1
-      rw [show (a ⊗ₜ[Rat.localizedAt p] (1 : H)) = algebraMap ℤ_[p] _ a from by
-        simp [Algebra.TensorProduct.algebraMap_apply], AlgHom.commutes]
-    right_inv := fun g => by
-      ext h
-      simp }
-
 private noncomputable def reprBC {h : H} {ι𝓡 : Type*}
     (𝓡 : Coalgebra.Repr (Rat.localizedAt p) h ι𝓡) :
     Coalgebra.Repr ℤ_[p] ((1 : ℤ_[p]) ⊗ₜ[Rat.localizedAt p] h) ι𝓡 where
@@ -249,15 +230,18 @@ private noncomputable def reprBC {h : H} {ι𝓡 : Type*}
     rw [TensorProduct.comul_tmul, CommSemiring.comul_apply, ← 𝓡.eq, TensorProduct.tmul_sum, map_sum]
     simp
 
-private theorem ptsBC_mul
+private theorem liftEquiv_symm_mul
     (F G : WithConv ((ℤ_[p] ⊗[Rat.localizedAt p] H) →ₐ[ℤ_[p]] PadicAlgCl p)) :
-    ptsBC p H (F * G).ofConv = (WithConv.toConv (ptsBC p H F.ofConv) *
-      WithConv.toConv (ptsBC p H G.ofConv)).ofConv := by
+    (AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H Qpb).symm (F * G).ofConv =
+      (WithConv.toConv ((AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H Qpb).symm F.ofConv) *
+        WithConv.toConv
+          ((AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H Qpb).symm G.ofConv)).ofConv := by
   apply AlgHom.ext
   intro h
   let 𝓡 := Coalgebra.Repr.arbitrary (Rat.localizedAt p) h
   change (F * G) ((1 : ℤ_[p]) ⊗ₜ[Rat.localizedAt p] h) =
-    (WithConv.toConv (ptsBC p H F.ofConv) * WithConv.toConv (ptsBC p H G.ofConv)) h
+    (WithConv.toConv ((AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H Qpb).symm F.ofConv) *
+      WithConv.toConv ((AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H Qpb).symm G.ofConv)) h
   rw [algHom_convMul_apply_repr F G (reprBC p H 𝓡), algHom_convMul_apply_repr _ _ 𝓡]
   exact Finset.sum_congr rfl fun i _ => rfl
 
@@ -291,63 +275,24 @@ variable {p}
 variable {H : Type*} [CommRing H] [Algebra (Rat.localizedAt p) H]
   [Module.Finite (Rat.localizedAt p) H]
 
-private theorem exists_embQ_eq_apply (φ : H →ₐ[Rp] Q) (h : H) : ∃ y : K, embQ p y = φ h := by
-  have hint : IsIntegral Rp h := Algebra.IsIntegral.isIntegral h
-  obtain ⟨P, hPmonic, hPeval⟩ := hint
-  have hP0 : P ≠ 0 := hPmonic.ne_zero
-  have hroot : (P.map (algebraMap Rp Q)).IsRoot (φ h) := by
-    rw [Polynomial.IsRoot.def, Polynomial.eval_map, ← Polynomial.aeval_def,
-      Polynomial.aeval_algHom_apply,
-      Polynomial.aeval_def, hPeval, map_zero]
-  set g : Polynomial K := P.map (algebraMap Rp K) with hg
-  have hsplit : g.Splits := IsAlgClosed.splits g
-  have hroots := hsplit.roots_map (embQ p).toRingHom
-  have hgmap : g.map (embQ p).toRingHom = P.map (algebraMap Rp Q) := by
-    rw [hg, Polynomial.map_map]
-    congr 1
-    ext r
-    exact (embQ p).commutes r
-  have hmem : φ h ∈ (g.map (embQ p).toRingHom).roots := by
-    rw [hgmap, Polynomial.mem_roots (Polynomial.map_monic_ne_zero hPmonic)]
-    exact hroot
-  rw [hroots, Multiset.mem_map] at hmem
-  obtain ⟨y, -, hy⟩ := hmem
-  exact ⟨y, hy⟩
-
-private noncomputable def lift (φ : H →ₐ[Rp] Q) : H →ₐ[Rp] K where
-  toFun h := (exists_embQ_eq_apply φ h).choose
-  map_one' := embQ_injective p (by rw [(exists_embQ_eq_apply φ 1).choose_spec, map_one, map_one])
-  map_mul' a b := embQ_injective p (by
-    rw [(exists_embQ_eq_apply φ (a * b)).choose_spec, map_mul, map_mul,
-      (exists_embQ_eq_apply φ a).choose_spec, (exists_embQ_eq_apply φ b).choose_spec])
-  map_zero' := embQ_injective p (by rw [(exists_embQ_eq_apply φ 0).choose_spec, map_zero, map_zero])
-  map_add' a b := embQ_injective p (by
-    rw [(exists_embQ_eq_apply φ (a + b)).choose_spec, map_add, map_add,
-      (exists_embQ_eq_apply φ a).choose_spec, (exists_embQ_eq_apply φ b).choose_spec])
-  commutes' r := embQ_injective p (by
-    rw [(exists_embQ_eq_apply φ (algebraMap Rp H r)).choose_spec, AlgHom.commutes, AlgHom.commutes])
-
-private theorem embQ_lift (φ : H →ₐ[Rp] Q) (h : H) : embQ p (lift φ h) = φ h :=
-  (exists_embQ_eq_apply φ h).choose_spec
-
-private theorem embQ_comp_lift (φ : H →ₐ[Rp] Q) : (embQ p).comp (lift φ) = φ :=
-  AlgHom.ext fun h => embQ_lift φ h
-
-private theorem lift_embQ_comp (ψ : H →ₐ[Rp] K) : lift ((embQ p).comp ψ) = ψ :=
-  AlgHom.ext fun h => embQ_injective p (by rw [embQ_lift]; rfl)
-
 private noncomputable def ptsQbar : WithConv (H →ₐ[Rp] Q) ≃ WithConv (H →ₐ[Rp] K) where
-  toFun F := WithConv.toConv (lift (WithConv.ofConv F))
-  invFun f := WithConv.toConv ((embQ p).comp (WithConv.ofConv f))
-  left_inv F := by simp [embQ_comp_lift]
-  right_inv f := by simp [lift_embQ_comp]
+  toFun F := WithConv.toConv <|
+    (AlgEquiv.ofInjective (embQ p) (embQ_injective p)).symm.toAlgHom.comp <|
+      F.ofConv.codRestrict (embQ p).range fun h =>
+        IsIntegral.mem_range_algHom_of_minpoly_splits
+          ((Algebra.IsIntegral.isIntegral (R := Rp) h).map F.ofConv) (IsAlgClosed.splits _) (embQ p)
+  invFun f := WithConv.toConv ((embQ p).comp f.ofConv)
+  left_inv F := by
+    ext h
+    exact congrArg Subtype.val
+      ((AlgEquiv.ofInjective (embQ p) (embQ_injective p)).apply_symm_apply _)
+  right_inv f := by
+    ext h
+    exact (AlgEquiv.ofInjective (embQ p) (embQ_injective p)).symm_apply_apply (f h)
 
 private theorem embQ_ptsQbar_apply (F : WithConv (H →ₐ[Rp] Q)) (h : H) :
     embQ p (ptsQbar F h) = F h :=
-  embQ_lift _ h
-
-private theorem ptsQbar_symm_apply (f : WithConv (H →ₐ[Rp] K)) (h : H) :
-    ptsQbar.symm f h = embQ p (f h) := rfl
+  DFunLike.congr_fun (congrArg WithConv.ofConv (ptsQbar.symm_apply_apply F)) h
 
 private theorem ptsQbar_apply_of_forall_eq (τ : Q ≃ₐ[ℚ_[p]] Q) (F G : WithConv (H →ₐ[Rp] Q))
     (hFG : ∀ h : H, G h = τ (F h)) (h : H) :
@@ -364,25 +309,13 @@ variable {p}
 variable {H : Type*} [CommRing H] [HopfAlgebra (Rat.localizedAt p) H]
   [Module.Finite (Rat.localizedAt p) H]
 
-private theorem ptsQbar_symm_mul (f g : WithConv (H →ₐ[Rp] K)) :
-    (ptsQbar.symm (f * g) : WithConv (H →ₐ[Rp] Q)) = ptsQbar.symm f * ptsQbar.symm g := by
-  classical
-  have hext : ∀ (F G : WithConv (H →ₐ[Rp] Q)), (∀ h : H, F h = G h) → F = G := by
-    intro F G hFG
-    have : WithConv.ofConv F = WithConv.ofConv G := AlgHom.ext hFG
-    simpa using congrArg WithConv.toConv this
-  apply hext
-  intro h
-  let 𝓡 := Coalgebra.Repr.arbitrary Rp h
-  rw [ptsQbar_symm_apply, algHom_convMul_apply_repr f g 𝓡,
-    algHom_convMul_apply_repr _ _ 𝓡, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_mul, ptsQbar_symm_apply, ptsQbar_symm_apply]
-
 private theorem ptsQbar_mul (F G : WithConv (H →ₐ[Rp] Q)) :
     (ptsQbar (F * G) : WithConv (H →ₐ[Rp] K)) = ptsQbar F * ptsQbar G := by
   apply ptsQbar.symm.injective
-  rw [Equiv.symm_apply_apply, ptsQbar_symm_mul, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  have h : ptsQbar.symm (ptsQbar F * ptsQbar G) =
+      ptsQbar.symm (ptsQbar F) * ptsQbar.symm (ptsQbar G) :=
+    WithConv.ofConv_injective (AlgHom.comp_convMul_distrib (embQ p) (ptsQbar F) (ptsQbar G))
+  rw [h, Equiv.symm_apply_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
 
 end hopf
 
@@ -443,15 +376,16 @@ public theorem GaloisRepAdic.exists_finiteFlat_padicInt_model_of_isFlatAt
   let HB := ℤ_[p] ⊗[Rat.localizedAt p] H0
   let E : WithConv (HB →ₐ[ℤ_[p]] PadicAlgCl p) ≃ ρ.V :=
     (((Equiv.mk WithConv.ofConv WithConv.toConv (fun _ => rfl) (fun _ => rfl)).trans
-      (FiniteFlatBaseChange.ptsBC p H0)).trans
+      (AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H0 (PadicAlgCl p)).symm).trans
       (Equiv.mk WithConv.toConv WithConv.ofConv (fun _ => rfl) (fun _ => rfl))).trans
       (FiniteFlatPoints.ptsQbar.trans e0)
   have hE : ∀ F : WithConv (HB →ₐ[ℤ_[p]] PadicAlgCl p),
       E F = e0 (FiniteFlatPoints.ptsQbar (WithConv.toConv
-        (FiniteFlatBaseChange.ptsBC p H0 (WithConv.ofConv F)))) := fun _ => rfl
+        ((AlgHom.liftEquiv (Rat.localizedAt p) ℤ_[p] H0 (PadicAlgCl p)).symm
+          (WithConv.ofConv F)))) := fun _ => rfl
   refine ⟨HB, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, E, ?_, ?_⟩
   · intro F G
-    rw [hE, hE, hE, FiniteFlatBaseChange.ptsBC_mul, WithConv.toConv_ofConv,
+    rw [hE, hE, hE, FiniteFlatBaseChange.liftEquiv_symm_mul, WithConv.toConv_ofConv,
       FiniteFlatPoints.ptsQbar_mul, he0_add]
   · intro σ F G hFG
     rw [hE, hE]

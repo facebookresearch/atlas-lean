@@ -1,25 +1,24 @@
 # Uniform convergence tests for products of complex-valued functions
 
-Let $X$ be a set and $g_n:X\to\mathbb C$ for integers $n\ge1$. For each $N$ define:
+Let $X$ be a set, $S\subseteq X$ and $g_n:X\to\mathbb C$ for integers $n\ge 0$.
+For $x\in X$ and integers $N\ge 0$, put
 
-$$S_N(x)=\sum_{n=1}^N |g_n(x)|,\qquad Q_N(x)=\prod_{n=1}^N (1+|g_n(x)|).$$
+$$
+A_N(x)=\sum_{n=1}^N |g_n(x)|,\qquad Q_N(x)=\prod_{n=1}^N (1+|g_n(x)|).
+$$
 
-1. If $Q_N$ converges uniformly on $X$ to a finite-valued function, then $S_N$ converges uniformly on $X$.
-2. Conversely, if $S_N$ converges uniformly on $X$ and its limit is bounded on $X$, then $Q_N$ converges uniformly on $X$ to a finite-valued function.
+Thus $A_0(x)=0$ and $Q_0(x)=1$. As $N\to\infty$:
 
-The sums and products both involve $|g_n|$. Only the reverse implication assumes a bounded limit for the sums.
+1. If $Q_N$ converges uniformly on $S$ to some $Q:X\to\mathbb R$, then $A_N$
+   converges uniformly on $S$ to some $L:X\to\mathbb R$.
+2. For any $L:X\to\mathbb R$, if $A_N$ converges uniformly on $S$ to $L$ and
+   $L$ is bounded above on $S$, then $Q_N$ converges uniformly on $S$ to some
+   $Q:X\to\mathbb R$.
 
-## Depends on
-
-- [Uniform convergence as convergence of the supremum errors](../uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
-- [Extended supremum norm on a set](sup-norm-on.md): uniform convergence to a finite-valued function is measured by the supremum norm of the difference; the limit itself need not have finite supremum norm except where boundedness is expressly assumed.
-- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the norm on the complex numbers is their absolute value.
-
-## Proof depends on
-
-- [Expansion of a product of affine linear polynomials](../../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): the positive tail product bounds the sum of its first-degree terms.
-- [Exponential bound on products](../../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/product-integrals-and-the-functional-delta-metho/abs-prod-one-add-le.md): apply the bound to the nonnegative entries $|g_j(x)|$ on the initial block and on the tail separately. If the sum limit is bounded above by $K$, then $Q_N\le e^K$ and $0\le Q_M-Q_N\le e^K(e^{S_M-S_N}-1)$. The last bound tends to zero uniformly as the two indices tend to infinity, by uniform convergence of $S_N$ and continuity of the exponential at zero.
-- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): uniform Cauchy control gives a pointwise limit by completeness of the real or complex numbers. Passing to that limit in the same tail estimate gives uniform convergence.
+All limits are finite-valued. The first implication requires no bound on $Q$.
+In the second, $L$ is nonnegative on $S$ as a limit of nonnegative sums, so
+being bounded above there is equivalent to being bounded there. If $S$ is
+empty, uniform convergence and boundedness on $S$ hold vacuously.
 
 ## Related topics
 

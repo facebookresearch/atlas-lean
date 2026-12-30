@@ -10,14 +10,6 @@ Let $k \in \mathbb{N}$ and let $T_k$ be the set of terms built from the variable
 
 The source's claims beyond the statement above. The page follows Maddux's definition (Maddux, pp. 311–312) and writes $T_k$ for his $T_n$, since $n$ is the dimension on the other pages of this folder.
 
-## Depends on
-
-- [Equivalence relation](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Maddux, "The equational theory of $\mathrm{CA}_3$ is undecidable", *Journal of Symbolic Logic* 45(2), 1980, pp. 311–316, [doi:10.2307/2273191](https://doi.org/10.2307/2273191); read in a scan of the published pages, whose page numbers are used: pp. 311–312 (the terms $T_n$ and derivability using the associative law).

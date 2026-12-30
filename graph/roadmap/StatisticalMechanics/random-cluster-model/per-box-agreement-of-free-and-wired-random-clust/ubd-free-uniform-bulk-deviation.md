@@ -1,13 +1,18 @@
 # Free uniform bulk deviation at $q = 2$
 
-For $d, N \in \mathbb{N}$, the free uniform bulk deviation holds when for every edge $e'$ of $\Lambda_N = \{-N, \dots, N\}^d$ and every $t \in \mathbb{R}$, there are sets $I_n$ of edges of $\Lambda_n$ and numbers $\delta_n \ge 0$ with $\delta_n \to 0$ such that $|\phi_n(e \text{ open}) - \theta^0_{e'}(\sigma(t))| \le \delta_n$ for every $e \in I_n$, and $(E(n) - |I_n|)/E(n) \to 0$ (read as $0$ when $E(n) = 0$). Here $\theta^0_e(p)$ is the [free edge density](free-edge-density.md) of $e$ at $q = 2$ (the probability that $e$ is open under the free infinite-volume random-cluster measure on $\mathbb{Z}^d$, a chosen subsequential weak limit of the free box measures), $\phi_n = \phi_{\Lambda_n,\sigma(t),2}$ is the [random-cluster probability](../random-cluster-measures-on-finite-graphs/fk-prob.md) of the nearest-neighbour graph on $\Lambda_n = \{-n, \dots, n\}^d$, $E(n)$ is the number of edges of $\Lambda_n = \{-n, \dots, n\}^d$, and $\sigma(t) = e^t/(1 + e^t)$ is the [logistic function](../convexity-of-the-free-energy-and-edge-densities/fsc-logistic.md).
+Fix $d,N\in\mathbb N$. Write $E_n$ for the set of nearest-neighbour edges of the box $\Lambda_n=\{-n,\ldots,n\}^d$. For $t\in\mathbb R$, put $p=\sigma(t)=e^t/(1+e^t)$, the [logistic function](../convexity-of-the-free-energy-and-edge-densities/fsc-logistic.md) at $t$. Let $\phi_n$ be the free [random-cluster probability](../random-cluster-measures-on-finite-graphs/fk-prob.md) on $\Lambda_n$ at $(p,2)$. For a box edge $e'$, let $\theta^0_{e'}(p)$ be its [free edge density](free-edge-density.md), the probability that the corresponding edge in $\mathbb Z^d$ is open under the chosen infinite-volume free measure at $(p,2)$.
 
-## Depends on
+Free uniform bulk deviation means that for every $e'\in E_N$ and every real $t$ there are sets $I_n\subseteq E_n$ and nonnegative real numbers $\delta_n$ for $n\in\mathbb N$ such that
 
-- [Free infinite-volume edge density](free-edge-density.md)
-- [Logistic function $e^t/(1+e^t)$](../convexity-of-the-free-energy-and-edge-densities/fsc-logistic.md)
-- [Edge marginal of a mass function](../fkg-inequality-and-monotonicity-of-random-cluste/edge-marg-prob.md)
-- [Nearest-neighbour graph on a box](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-graph.md)
-- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
-- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)
-- [Probability of an ambient FK configuration](../random-cluster-measures-on-finite-graphs/fk-prob.md)
+$$
+\left|\phi_n(e\text{ open})-\theta^0_{e'}(p)\right|\leq\delta_n
+\qquad\text{for every }n\text{ and every }e\in I_n,
+$$
+
+and, as $n\to\infty$,
+
+$$
+\delta_n\to 0,\qquad \frac{|E_n|-|I_n|}{|E_n|}\to 0.
+$$
+
+The fraction is zero when $E_n$ is empty. If $d=0$ or $N=0$, there is no reference edge in $E_N$, so the condition holds vacuously.

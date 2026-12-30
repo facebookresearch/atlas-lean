@@ -8,19 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Algebra.Colimit.DirectLimit
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Geometry.Group.WordMetric
-import Mathlib.GroupTheory.Finiteness
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.Torsion
 import Mathlib.Order.Filter.Ultrafilter.Basic
-import MathlibExt.GroupTheory.GroupClassesShared
+import MathlibExt.GroupTheory.LocallyFinite
 
 /-!
 # Embedding periodic groups in simple periodic groups
@@ -115,20 +116,24 @@ private theorem common_power (hG : ∀ g : G, IsOfFinOrder g) {s : Set G} (hs : 
     (Nat.dvd_factorial (hG g).orderOf_pos (hm (mem_image_of_mem _ hg)))⟩
 
 omit [Group H] in
-private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ IsLocallyFinite G)
-    {c : H → ℤ} {p : Columns H G} (hp : p ∈ moves G c) {t : Finset ℤ} (ht : InBand c t p) :
-    IsOfFinOrder p := by
+private theorem triangular_power {ok : ℕ → Prop} (one : ok 1)
+    (mul : ∀ n m, ok n → ok m → ok (n * m))
+    (common : ∀ s : Set G, s.Finite → ∃ n : ℕ, ok n ∧ ∀ x ∈ s, x ^ n = 1)
+    (h : ¬ IsLocallyFinite G) {c : H → ℤ} {p : Columns H G} (hp : p ∈ moves G c)
+    {t : Finset ℤ} (ht : InBand c t p) : ∃ n, ok n ∧ p ^ n = 1 := by
   induction t using Finset.induction_on_min generalizing p with
   | empty =>
     have e : p = 1 := by
       funext i
       exact Perm.ext fun z => funext fun j => ht i z j (by simp)
     rw [e]
-    exact isOfFinOrder_iff_pow_eq_one.mpr ⟨1, by decide, one_pow _⟩
+    exact ⟨1, one, one_pow _⟩
   | insert a t ha ih =>
     obtain ⟨s, hs, hd⟩ := hp.2.1
-    obtain ⟨n, hn, he⟩ := common_power hG hs
-    apply IsOfFinOrder.of_pow (n := n) _ hn.ne'
+    obtain ⟨n, hn, he⟩ := common s hs
+    suffices ∃ m, ok m ∧ (p ^ n) ^ m = 1 by
+      obtain ⟨m, hm, hm'⟩ := this
+      exact ⟨n * m, mul n m hn hm, by rw [pow_mul, hm']⟩
     apply ih ((moves G c).pow_mem hp n)
     intro i z j hj
     by_cases e : j - c i = a
@@ -149,6 +154,13 @@ private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ IsLo
           simp [disp]
       rw [pow n, he _ (hd ..), one_mul]
     · exact band_pow ht n i z j (by simp [e, hj])
+
+omit [Group H] in
+private theorem triangular_torsion (hG : ∀ g : G, IsOfFinOrder g) (h : ¬ IsLocallyFinite G)
+    {c : H → ℤ} {p : Columns H G} (hp : p ∈ moves G c) {t : Finset ℤ} (ht : InBand c t p) :
+    IsOfFinOrder p := by
+  exact isOfFinOrder_iff_pow_eq_one.mpr (triangular_power (ok := fun n => 0 < n)
+    Nat.one_pos (fun _ _ => Nat.mul_pos) (fun _ => common_power hG) h hp ht)
 
 omit [Group H] in
 /-- In the locally finite case, all orbits have size bounded by the number of possible
@@ -297,6 +309,28 @@ private theorem descending {ι : Type} [Finite ι] (P : Group.Generators H ι) [
   rw [mul_assoc] at h₃
   exact ⟨h, hh, by omega⟩
 
+private theorem infinite_layout [Infinite H] [Group.FG H] : Nonempty (Layout G H) := by
+  classical
+  obtain ⟨r, hr, hfin⟩ := Group.fg_iff.mp (inferInstance : Group.FG H)
+  let : Finite r := hfin.to_subtype
+  obtain ⟨f, hf, t, ht, hstep⟩ := descending (Group.Generators.ofSet hr)
+  refine ⟨{
+    a := fun i => 2 * f i - 2, b := fun i => 2 * f i - 1, c := fun i => 2 * f i
+    ab := fun i => by omega, ac := fun i => by omega, bc := fun i => by omega
+    ordered := fun _ i => by omega
+    near := ?_, bounded := ?_, cover := ⟨t, ht, ?_⟩ }⟩
+  · apply (finite_singleton (-1 : ℤ)).subset
+    rintro _ ⟨i, rfl⟩
+    change 2 * f i - 1 - 2 * f i = -1
+    omega
+  · intro u
+    apply ((hf u).image (2 * ·)).subset
+    rintro _ ⟨i, rfl⟩
+    exact ⟨_, mem_range_self i, mul_sub ..⟩
+  · intro i
+    obtain ⟨u, hu, e⟩ := hstep i
+    exact ⟨u, hu, by omega⟩
+
 private theorem exists_layout (hG : ∀ g : G, IsOfFinOrder g) :
     ∃ (H : Type) (_ : Group H), (∀ h : H, IsOfFinOrder h) ∧ Nonempty (Layout G H) := by
   classical
@@ -321,29 +355,11 @@ private theorem exists_layout (hG : ∀ g : G, IsOfFinOrder g) :
     let K := Subgroup.closure (s : Set G)
     let : Group.FG K := (Group.fg_iff_subgroup_fg K).mpr
       ((Subgroup.fg_iff K).mpr ⟨s, rfl, s.finite_toSet⟩)
-    obtain ⟨r, hr, hfin⟩ := Group.fg_iff.mp (inferInstance : Group.FG K)
-    let : Finite r := hfin.to_subtype
     let : Infinite K := hI
-    obtain ⟨f, hf, t, ht, hstep⟩ := descending (Group.Generators.ofSet hr)
-    refine ⟨K, inferInstance, ?_, ⟨{
-      a := fun i => 2 * f i - 2, b := fun i => 2 * f i - 1, c := fun i => 2 * f i
-      ab := fun i => by omega, ac := fun i => by omega, bc := fun i => by omega
-      ordered := fun _ i => by omega
-      near := ?_, bounded := ?_, cover := ⟨t, ht, ?_⟩ }⟩⟩
-    · intro x
-      obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (hG x)
-      exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, Subtype.ext (by simpa using he)⟩
-    · apply (finite_singleton (-1 : ℤ)).subset
-      rintro _ ⟨i, rfl⟩
-      change 2 * f i - 1 - 2 * f i = -1
-      omega
-    · intro u
-      apply ((hf u).image (2 * ·)).subset
-      rintro _ ⟨i, rfl⟩
-      exact ⟨_, mem_range_self i, mul_sub ..⟩
-    · intro i
-      obtain ⟨u, hu, e⟩ := hstep i
-      exact ⟨u, hu, by omega⟩
+    refine ⟨K, inferInstance, ?_, infinite_layout⟩
+    intro x
+    obtain ⟨n, hn, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (hG x)
+    exact isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, Subtype.ext (by simpa using he)⟩
 
 namespace Layout
 
@@ -656,12 +672,13 @@ private theorem enlarge (A : Stage) :
     SemidirectProduct.inl_injective.comp (L.injective A.torsion),
     fun _ _ => L.kill A.torsion⟩
 
-private theorem simple_limit (F : ℕ → Type) [∀ n, Group (F n)] [Nontrivial (F 0)]
-    (torsion : ∀ n, ∀ x : F n, IsOfFinOrder x) (e : ∀ n, F n →* F (n + 1))
+private theorem simple_limit_with (exp : ℕ → ℕ) (F : ℕ → Type) [∀ n, Group (F n)]
+    [Nontrivial (F 0)] (torsion : ∀ n, ∀ x : F n, ∃ k, x ^ exp k = 1)
+    (e : ∀ n, F n →* F (n + 1))
     (inj : ∀ n, Function.Injective (e n))
     (kill : ∀ n (Q : Type) [Group Q] (π : F (n + 1) →* Q) (x : F n),
       x ≠ 1 → π (e n x) = 1 → ∀ y, π (e n y) = 1) :
-    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, ∃ k, s ^ exp k = 1) ∧
       ∃ f : F 0 →* S, Function.Injective f := by
   let f (i j : ℕ) (h : i ≤ j) : F i →* F j :=
     Nat.leRecOn (motive := fun k => F i →* F k) h
@@ -718,7 +735,24 @@ private theorem simple_limit (F : ℕ → Type) [∀ n, Group (F n)] [Nontrivial
     push Not at h
     obtain ⟨x, hx, hne⟩ := h
     exact N.eq_top_iff'.mpr fun y => all x y hne hx
-  · exact DirectLimit.induction f fun i x => (g i).isOfFinOrder (torsion i x)
+  · exact DirectLimit.induction f fun i x => by
+      obtain ⟨k, hk⟩ := torsion i x
+      exact ⟨k, show (g i x) ^ exp k = 1 by rw [← map_pow, hk, map_one]⟩
+
+private theorem simple_limit (F : ℕ → Type) [∀ n, Group (F n)] [Nontrivial (F 0)]
+    (torsion : ∀ n, ∀ x : F n, IsOfFinOrder x) (e : ∀ n, F n →* F (n + 1))
+    (inj : ∀ n, Function.Injective (e n))
+    (kill : ∀ n (Q : Type) [Group Q] (π : F (n + 1) →* Q) (x : F n),
+      x ≠ 1 → π (e n x) = 1 → ∀ y, π (e n y) = 1) :
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
+      ∃ f : F 0 →* S, Function.Injective f := by
+  have ht (n : ℕ) (x : F n) : ∃ k : ℕ, x ^ (k + 1) = 1 := by
+    obtain ⟨k, hk, he⟩ := isOfFinOrder_iff_pow_eq_one.mp (torsion n x)
+    exact ⟨k - 1, by rwa [Nat.sub_add_cancel hk]⟩
+  obtain ⟨S, grp, hS, hs, emb⟩ := simple_limit_with (· + 1) F ht e inj kill
+  refine ⟨S, grp, hS, fun s => ?_, emb⟩
+  obtain ⟨k, hk⟩ := hs s
+  exact isOfFinOrder_iff_pow_eq_one.mpr ⟨k + 1, Nat.succ_pos _, hk⟩
 
 private theorem tower (A : Stage) [Nontrivial A.carrier] :
     ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ (∀ s : S, IsOfFinOrder s) ∧
@@ -727,6 +761,66 @@ private theorem tower (A : Stage) [Nontrivial A.carrier] :
   let B : ℕ → Stage := Nat.rec (motive := fun _ => Stage) A fun _ b => next b
   exact @simple_limit (fun n => (B n).carrier) (fun n => (B n).group) ‹Nontrivial A.carrier›
     (fun n => (B n).torsion) (fun n => emb (B n)) (fun n => inj (B n)) (fun n => kill (B n))
+
+private structure TwoStage (H : Type) [Group H] where
+  carrier : Type
+  [group : Group carrier]
+  two : IsPGroup 2 carrier
+  emb : H →* carrier
+  inj : Function.Injective emb
+
+attribute [local instance] TwoStage.group
+
+open SemidirectProduct in
+private theorem enlargeTwo [Infinite H] [Group.FG H] (hH : IsPGroup 2 H) (A : TwoStage H) :
+    ∃ B : TwoStage H, ∃ f : A.carrier →* B.carrier, Function.Injective f ∧
+      ∀ (Q : Type) [Group Q] (π : B.carrier →* Q) (x : A.carrier),
+        x ≠ 1 → π (f x) = 1 → ∀ y, π (f y) = 1 := by
+  -- Use the original group as the shift group at every stage. Its embedded copy forces
+  -- the triangular condition on moves, even after finite generation is lost.
+  obtain ⟨L⟩ := infinite_layout (G := A.carrier) (H := H)
+  have h : ¬ IsLocallyFinite A.carrier := by
+    intro localFin
+    obtain ⟨_, s, _, hs⟩ := Group.fg_iff'.mp (inferInstance : Group.FG H)
+    have fin := Group.IsLocallyFinite.of_injective localFin A.emb A.inj s
+    rw [hs] at fin
+    exact (inferInstance : Infinite H).not_finite (Finite.of_equiv _ Subgroup.topEquiv.toEquiv)
+  let powers := Submonoid.powers (2 : ℕ)
+  have common (s : Set A.carrier) (hs : s.Finite) : ∃ n ∈ powers, ∀ x ∈ s, x ^ n = 1 := by
+    choose k hk using isPGroup_iff_pow_pow_eq_one.mp A.two
+    obtain ⟨m, hm⟩ := (hs.image k).bddAbove
+    refine ⟨2 ^ m, ⟨m, rfl⟩, fun x hx => ?_⟩
+    have le : k x ≤ m := hm (mem_image_of_mem _ hx)
+    rw [← Nat.add_sub_of_le le, pow_add, pow_mul, hk, one_pow]
+  have ho := A.two.isOfFinOrder (by decide)
+  have hb : IsPGroup 2 (base ho L.c) := by
+    intro p
+    obtain ⟨s, hs⟩ := p.property.1
+    obtain ⟨_, ⟨k, rfl⟩, hk⟩ := triangular_power (ok := (· ∈ powers)) powers.one_mem
+      (fun _ _ => powers.mul_mem) common h p.property hs
+    exact ⟨k, Subtype.ext (by simpa using hk)⟩
+  have he : IsPGroup 2 (L.Extension ho) := by
+    have hk : IsPGroup 2 (rightHom : L.Extension ho →* H).ker := by
+      rw [← range_inl_eq_ker_rightHom]
+      exact hb.of_surjective inl.rangeRestrict inl.rangeRestrict_surjective
+    have ht := (hH.to_subgroup ⊤).comap_of_ker_isPGroup _ hk
+    rw [Subgroup.comap_top] at ht
+    exact ht.of_equiv Subgroup.topEquiv
+  let e : A.carrier →* L.Extension ho := inl.comp (L.diagonal ho)
+  have hi : Function.Injective e := inl_injective.comp (L.injective ho)
+  exact ⟨⟨_, he, e.comp A.emb, hi.comp A.inj⟩, e, hi, fun _ _ => L.kill ho⟩
+
+/-- Every infinite finitely generated 2-group in `Type` admits an injective homomorphism
+into a simple 2-group in `Type`. -/
+public theorem embedsInSimpleTwoGroup [Infinite H] [Group.FG H] (hH : IsPGroup 2 H) :
+    ∃ (S : Type) (_ : Group S), IsSimpleGroup S ∧ IsPGroup 2 S ∧
+      ∃ j : H →* S, Function.Injective j := by
+  let A : TwoStage H := ⟨H, hH, MonoidHom.id H, Function.injective_id⟩
+  choose next emb inj kill using enlargeTwo hH
+  let B : ℕ → TwoStage H := Nat.rec (motive := fun _ => TwoStage H) A fun _ b => next b
+  exact @simple_limit_with (2 ^ ·) (fun n => (B n).carrier) (fun n => (B n).group)
+    (inferInstance : Nontrivial H) (fun n => (B n).two) (fun n => emb (B n))
+    (fun n => inj (B n)) (fun n => kill (B n))
 
 end
 

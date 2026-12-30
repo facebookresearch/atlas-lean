@@ -14,17 +14,29 @@ Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $n 
 
 ## Depends on
 
-None.
+- [Time-oriented Lorentzian spacetime](../lorentzian-geometry-and-causal-structure/spacetime.md)
+- [Null tangent vectors](../lorentzian-geometry-and-causal-structure/is-null.md)
+- [Affinely parametrized geodesics](../lorentzian-geometry-and-causal-structure/is-geodesic-velocity-curve-on.md)
+- [Ricci curvature](../lorentzian-geometry-and-causal-structure/ricci.md)
+- [Null convergence condition](../lorentzian-geometry-and-causal-structure/null-convergence.md)
+- [Screen and expansion of a null geodesic congruence](null-screen-expansion.md)
+- [Null shear and twist](null-shear-and-twist.md)
+- [Spacelike immersions](is-spacelike-immersion.md)
+- [Normal vectors](is-normal-at.md)
 
 ## Proof depends on
 
-None.
+- [Curvature of a covariant derivative](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/extend-curvature.md)
+- [Bracket criterion for zero torsion](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/covariant-derivatives-and-affine-connections/torsion-of-a-tangent-connection/torsion-free-bracket-criterion.md)
+- [Screen expansion as a spacetime trace](null-screen-expansion.md)
+- [Spacetime contractions of the symmetric and alternating parts of the null field derivative](null-shear-and-twist.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Expansion
 
-This node is to be broken down. Its statement needs pages for: time-oriented Lorentzian manifolds; the Ricci tensor of a Lorentzian metric and the null convergence condition; smooth congruences of null geodesics with their screen space, expansion, shear and twist; and the Raychaudhuri equation for such congruences. Once those exist, the comparison argument below proves part 2.
-
-Part 1 for the null normals of a surface is Witten's eq. (5.11). For a general twist-free congruence it follows from the form $d\theta/d\lambda = -S_{ab} S^{ab} - R_{ab} k^a k^b$ given by Senovilla and Garfinkle, where $S_{ab} = \nabla_{(a} k_{b)}$: since $S_{ab} k^b = 0$, only the screen components of $S_{ab}$ enter, and splitting them into trace and trace-free parts gives $\theta^2/(n-2) + \sigma_{ab}\sigma^{ab}$. The shear term is nonnegative because $\sigma_{ab}$ is a real symmetric tensor on a spacelike screen. Since $\theta' \le 0$, $\theta$ stays negative after $\lambda_0$, and $\tfrac{d}{d\lambda}(1/\theta) = -\theta'/\theta^2 \ge 1/(n-2)$ gives $1/\theta(\lambda) \ge 1/\theta_0 + (\lambda - \lambda_0)/(n-2)$; the left side is negative, so $\lambda - \lambda_0 < (n-2)/|\theta_0|$. For the null normals of a surface, the divergence of $\theta$ marks a focal point of the surface along that geodesic. This is the step of the [Penrose singularity theorem](penrose-singularity-theorem.md) that uses curvature. The twist term, absent here, would enter with the opposite sign.
+- The null Raychaudhuri equation for an affinely parametrized twist-free congruence in dimension $n\ge 3$.
+- The focal-point criterion for spacelike codimension-two surfaces in terms of divergence of the null expansion along their normal geodesics.
+- The equivalence of null convergence and the null energy condition under the Einstein equations with arbitrary cosmological constant in dimension $n\ge 3$.
 
 ## Sources
 

@@ -6,6 +6,8 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 
 - [Delta-products of modal logics](delta-products-of-modal-logics.md)
 - [δ-products over finite frames are not recursively enumerable](delta-products-over-finite-frames-are-not.md)
+- [A formula for reaching a terminal state in finite δ-products](reachability-formula-for-finite-delta-products.md)
+- [Satisfiability in δ-products with a finite component expresses the reachability of a terminal state](reachability-by-satisfiability-in-finite-delta-products.md)
 - [δ-products with a discrete linear component are Π¹₁-hard](delta-products-with-a-discrete-linear-component.md)
 - [δ-products with a K component](delta-products-with-a-k-component/README.md)
 - [δ-products with a linear component are undecidable](delta-products-with-a-linear-component-are.md)
@@ -26,6 +28,7 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Undecidability of global K × K consequence](undecidability-of-global-k-times-k-consequence.md)
 - [Logics between the commutator of n copies of S5 and S5ⁿ](logics-between-the-commutator-of-s5-and-s5n/README.md)
 - [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commuting frames with the Church–Rosser property are covered by products](commuting-church-rosser-frames-are-covered-by-products.md)
 - [Undecidability with unbounded cluster-depth in product frames](unbounded-cluster-depth-product-frames.md)
 - [Horizontal and vertical ranks in a bimodal model](bimodal-model-ranks.md)
 - [Bimodal chessboards](bimodal-chessboards.md)

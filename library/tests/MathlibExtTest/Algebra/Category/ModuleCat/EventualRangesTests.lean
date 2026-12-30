@@ -258,7 +258,8 @@ example : (ULift.up (0, 1) : Carrier) ∉ ModuleCat.eventualRange tower (node 4)
   exact (by decide : (1 : ℤ) ≠ 0)
 
 example : Epi ((ModuleCat.eventualRanges tower).map (step 0)) :=
-  ModuleCat.epi_eventualRanges_map tower tower_mittagLeffler (step 0)
+  (ModuleCat.epi_iff_surjective _).mpr
+    ((tower ⋙ forget (ModuleCat.{2} ℤ)).surjective_toEventualRanges tower_mittagLeffler (step 0))
 
 example : (point 1 : ↑(limit (C := ModuleCat.{2} ℤ) tower)) ≠ 0 := by
   intro h

@@ -234,6 +234,16 @@ def mirrorReverseSliceResult (size : Nat)
     ReverseSliceResult (Occurrence alpha) nu :=
   { result with slice := mirrorSortSlice size result.slice }
 
+-- A step that returns mirrored data preserves failure and passes the mirrored
+-- value to the continuation. Only the successful continuation needs a proof.
+private theorem mirrorBind {α β : Type*} {value mirroredValue : Option α}
+    {mirror : α → α} {relabel : β → β} {next mirrored : α → Option β}
+    (step : mirroredValue = value.map mirror)
+    (h : ∀ a, mirrored (mirror a) = (next a).map relabel) :
+    mirroredValue.bind mirrored = (value.bind next).map relabel := by
+  rw [step, Option.bind_map, Option.map_bind]
+  exact Option.bind_congr fun a _ => h a
+
 @[simp]
 theorem mirrorSortSlice_copyFrom (size : Nat)
     (destination source : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -241,12 +251,7 @@ theorem mirrorSortSlice_copyFrom (size : Nat)
         (mirrorSortSlice size source) dst src =
       (destination.copyFrom? source dst src).map (mirrorSortSlice size) := by
   unfold SortSlice.copyFrom?
-  rw [mirrorSortSlice_read]
-  cases hread : source.read? src with
-  | none => simp
-  | some entry =>
-      simp only [Option.map_some]
-      exact mirrorSortSlice_write size destination dst entry
+  exact mirrorBind (mirrorSortSlice_read ..) (mirrorSortSlice_write size destination dst)
 
 @[simp]
 theorem mirrorSortSlice_copy (size : Nat)
@@ -262,10 +267,7 @@ theorem mirrorSortSlice_copyFromIncr (size : Nat)
         (mirrorSortSlice size source) dst src =
       (destination.copyFromIncr? source dst src).map (mirrorCursorResult size) := by
   unfold SortSlice.copyFromIncr?
-  rw [mirrorSortSlice_copyFrom]
-  cases hcopy : destination.copyFrom? source dst src with
-  | none => simp
-  | some updated => simp [mirrorCursorResult]
+  exact mirrorBind (mirrorSortSlice_copyFrom ..) fun _ => rfl
 
 @[simp]
 theorem mirrorSortSlice_copyFromDecr (size : Nat)
@@ -274,10 +276,7 @@ theorem mirrorSortSlice_copyFromDecr (size : Nat)
         (mirrorSortSlice size source) dst src =
       (destination.copyFromDecr? source dst src).map (mirrorCursorResult size) := by
   unfold SortSlice.copyFromDecr?
-  rw [mirrorSortSlice_copyFrom]
-  cases hcopy : destination.copyFrom? source dst src with
-  | none => simp
-  | some updated => simp [mirrorCursorResult]
+  exact mirrorBind (mirrorSortSlice_copyFrom ..) fun _ => rfl
 
 @[simp]
 theorem mirrorSortSlice_copyIncr (size : Nat)
@@ -303,10 +302,7 @@ theorem mirrorSortSlice_memcpyCore (size count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memcpyCore?]
-      rw [mirrorSortSlice_copyFrom]
-      cases hcopy : destination.copyFrom? source dst src with
-      | none => simp
-      | some updated => simp [ih]
+      exact mirrorBind (mirrorSortSlice_copyFrom ..) fun updated => ih updated (dst + 1) (src + 1)
 
 theorem mirrorSortSlice_memmoveForward (size count : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -317,10 +313,7 @@ theorem mirrorSortSlice_memmoveForward (size count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memmoveForward?]
-      rw [mirrorSortSlice_copy]
-      cases hcopy : slice.copy? dst src with
-      | none => simp
-      | some updated => simp [ih]
+      exact mirrorBind (mirrorSortSlice_copy ..) fun updated => ih updated (dst + 1) (src + 1)
 
 theorem mirrorSortSlice_memmoveBackward (size count : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -331,10 +324,7 @@ theorem mirrorSortSlice_memmoveBackward (size count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memmoveBackward?]
-      rw [mirrorSortSlice_copy]
-      cases hcopy : slice.copy? (dst + Int.ofNat count) (src + Int.ofNat count) with
-      | none => simp
-      | some updated => simp [ih]
+      exact mirrorBind (mirrorSortSlice_copy ..) fun updated => ih updated dst src
 
 @[simp]
 theorem mirrorSortSlice_memmove (size : Nat)
@@ -346,6 +336,14 @@ theorem mirrorSortSlice_memmove (size : Nat)
     simp [mirrorSortSlice_memmoveForward,
       mirrorSortSlice_memmoveBackward]
 
+-- A shared guard selects corresponding branches. Invalid inputs and early
+-- returns on fuel exhaustion already agree by reduction.
+private theorem mirrorBranch {β : Type*} {relabel : β → β} {test : Prop}
+    [dec : Decidable test] {yes no mirroredYes mirroredNo : Option β}
+    (hyes : mirroredYes = yes.map relabel) (hno : mirroredNo = no.map relabel) :
+    (if test then mirroredYes else mirroredNo) = (if test then yes else no).map relabel := by
+  rw [hyes, hno, apply_ite (Option.map relabel)]
+
 theorem mirrorReverseSliceLoop (size fuel : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (lo hi : Int) :
     reverseSliceLoop? fuel (mirrorSortSlice size slice) lo hi =
@@ -355,26 +353,11 @@ theorem mirrorReverseSliceLoop (size fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [reverseSliceLoop?]
-      by_cases hactive : lo < hi
-      · rw [if_pos hactive, if_pos hactive]
-        rw [mirrorSortSlice_read]
-        cases hleft : slice.read? lo with
-        | none => simp
-        | some left =>
-            simp only [Option.map_some]
-            rw [mirrorSortSlice_read]
-            cases hright : slice.read? hi with
-            | none => simp
-            | some right =>
-                cases hwriteLeft : slice.write? lo right with
-                | none => simp [hwriteLeft, mirrorSortSlice_write]
-                | some afterLeft =>
-                    cases hwriteRight : afterLeft.write? hi left with
-                    | none =>
-                        simp [hwriteLeft, hwriteRight, mirrorSortSlice_write]
-                    | some afterRight =>
-                        simp [hwriteLeft, hwriteRight, mirrorSortSlice_write, ih]
-      · simp [hactive, mirrorReverseSliceResult]
+      refine mirrorBranch ?_ rfl
+      refine mirrorBind (mirrorSortSlice_read ..) fun left => ?_
+      refine mirrorBind (mirrorSortSlice_read ..) fun right => ?_
+      refine mirrorBind (mirrorSortSlice_write ..) fun afterLeft => ?_
+      exact mirrorBind (mirrorSortSlice_write ..) fun swapped => ih swapped (lo + 1) (hi - 1)
 
 @[simp]
 theorem mirrorReverseSlice (size : Nat)
@@ -382,13 +365,8 @@ theorem mirrorReverseSlice (size : Nat)
     reverseSlice? (mirrorSortSlice size slice) lo hi =
       (reverseSlice? slice lo hi).map (mirrorReverseSliceResult size) := by
   unfold reverseSlice?
-  by_cases horder : lo ≤ hi
-  · rw [if_pos horder, if_pos horder]
-    by_cases hactive : lo < hi
-    · rw [if_pos hactive, if_pos hactive]
-      exact mirrorReverseSliceLoop size (hi - lo).toNat slice lo (hi - 1)
-    · simp [hactive, mirrorReverseSliceResult]
-  · simp [horder]
+  refine mirrorBranch ?_ rfl
+  exact mirrorBranch (mirrorReverseSliceLoop ..) rfl
 
 @[simp]
 theorem mirrorSortsliceReverse (size : Nat)
@@ -452,6 +430,31 @@ def mirrorDescendingScanResult (size : Nat)
     (mirrorDescendingScanResult size result).fuelExhausted =
       result.fuelExhausted := rfl
 
+-- The ascending scan and binary search return only control information.
+-- A read followed by such a probe has the same result on either slice.
+-- Both transcriptions use definitionally equal bind combinators.
+private theorem mirrorProbeRead {β : Type*} {size : Nat} {index : Int}
+    {slice : SortSlice (Occurrence alpha) nu}
+    {probe mirrored : SortSliceEntry (Occurrence alpha) nu → Option β}
+    (h : ∀ entry, mirrored (mirrorSortSliceEntry size entry) = probe entry) :
+    countRunBindOptionAcross ((mirrorSortSlice size slice).read? index) mirrored =
+      countRunBindOptionAcross (slice.read? index) probe := by
+  rw [mirrorSortSlice_read]
+  cases slice.read? index with
+  | none => rfl
+  | some entry => exact h entry
+
+-- After a probe the two continuations receive identical control information.
+private theorem mirrorAfterProbe {α β : Type*} {probe mirroredProbe : Option α}
+    {relabel : β → β} {next mirrored : α → Option β}
+    (step : mirroredProbe = probe) (h : ∀ a, mirrored a = (next a).map relabel) :
+    countRunBindOptionAcross mirroredProbe mirrored =
+      (countRunBindOptionAcross probe next).map relabel := by
+  rw [step]
+  cases probe with
+  | none => rfl
+  | some a => exact h a
+
 theorem mirrorAscendingScan (lt : BoolComparator alpha) (size fuel : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (base : Int)
     (nremaining n : Nat) :
@@ -462,21 +465,11 @@ theorem mirrorAscendingScan (lt : BoolComparator alpha) (size fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [ascendingScan?]
-      by_cases hscan : n < nremaining
-      · rw [if_pos hscan, if_pos hscan]
-        rw [mirrorSortSlice_read]
-        cases hprevious : slice.read? (base + Int.ofNat (n - 1)) with
-        | none => rfl
-        | some previous =>
-            simp only [Option.map_some, countRunBindOptionAcross]
-            rw [mirrorSortSlice_read]
-            cases hnext : slice.read? (base + Int.ofNat n) with
-            | none => rfl
-            | some next =>
-                simp only [Option.map_some]
-                rw [iflt_occurrenceComparator_mirror]
-                split <;> simp [ih]
-      · simp [hscan]
+      split
+      · refine mirrorProbeRead fun previous => ?_
+        refine mirrorProbeRead fun next => ?_
+        rw [iflt_occurrenceComparator_mirror, ih]
+      · rfl
 
 @[simp]
 theorem mirrorReverseLastEqual (size : Nat)
@@ -484,16 +477,8 @@ theorem mirrorReverseLastEqual (size : Nat)
     reverseLastEqual? (mirrorSortSlice size slice) base n neq =
       (reverseLastEqual? slice base n neq).map (mirrorReverseEqualResult size) := by
   unfold reverseLastEqual?
-  by_cases heq : neq = 0
-  · simp [heq, mirrorReverseEqualResult]
-  · rw [if_neg heq, if_neg heq]
-    dsimp only
-    rw [mirrorSortsliceReverse]
-    cases hreversed : sortsliceReverse? slice
-        (base + Int.ofNat n - Int.ofNat (neq + 1)) (neq + 1) with
-    | none => simp
-    | some reversed =>
-        simp [mirrorReverseEqualResult, mirrorReverseSliceResult]
+  refine mirrorBranch rfl ?_
+  exact mirrorBind (mirrorSortsliceReverse ..) fun _ => rfl
 
 theorem mirrorDescendingScan (lt : BoolComparator alpha) (size fuel : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -506,35 +491,14 @@ theorem mirrorDescendingScan (lt : BoolComparator alpha) (size fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [descendingScan?]
-      by_cases hscan : n < nremaining
-      · rw [if_pos hscan, if_pos hscan]
-        rw [mirrorSortSlice_read]
-        cases hprevious : slice.read? (base + Int.ofNat (n - 1)) with
-        | none => simp
-        | some previous =>
-            simp only [Option.map_some]
-            rw [mirrorSortSlice_read]
-            cases hnext : slice.read? (base + Int.ofNat n) with
-            | none => simp
-            | some next =>
-                by_cases hless :
-                    iflt (occurrenceComparator lt) next.key previous.key = true
-                · simp only [iflt_eq] at hless
-                  simp only [iflt_eq]
-                  rw [mirrorReverseLastEqual]
-                  cases hreversed : reverseLastEqual? slice base n neq with
-                  | none => simp [hless]
-                  | some reversed =>
-                      cases hfuel : reversed.fuelExhausted <;>
-                        simp [hless, hfuel, mirrorReverseEqualResult,
-                          mirrorDescendingScanResult, ih]
-                · by_cases hgreater :
-                    iflt (occurrenceComparator lt) previous.key next.key = true
-                  · simp only [iflt_eq] at hless hgreater
-                    simp [iflt_eq, hless, hgreater, mirrorDescendingScanResult]
-                  · simp only [iflt_eq] at hless hgreater
-                    simp [iflt_eq, hless, hgreater, ih]
-      · simp [hscan, mirrorDescendingScanResult]
+      refine mirrorBranch ?_ rfl
+      refine mirrorBind (mirrorSortSlice_read ..) fun previous => ?_
+      refine mirrorBind (mirrorSortSlice_read ..) fun next => ?_
+      simp only [iflt_occurrenceComparator_mirror]
+      refine mirrorBranch ?_ ?_
+      · refine mirrorBind (mirrorReverseLastEqual ..) fun reversed => ?_
+        exact mirrorBranch rfl (ih reversed.slice (n + 1) 0)
+      · exact mirrorBranch rfl (ih slice (n + 1) (neq + 1))
 
 theorem mirrorFinishDescending (lt : BoolComparator alpha) (size : Nat)
     (state : MergeState (Occurrence alpha) nu)
@@ -547,50 +511,13 @@ theorem mirrorFinishDescending (lt : BoolComparator alpha) (size : Nat)
         (mirrorCountRunResult size) := by
   unfold finishDescending?
   simp only [mirrorMergeState_key_compare, hcompare]
-  rw [mirrorDescendingScan]
-  cases hdescending : descendingScan? nremaining (occurrenceComparator lt) slice
-      base nremaining n 0 with
-  | none => simp
-  | some descending =>
-      by_cases hfuel : descending.fuelExhausted = true
-      · simp [hfuel, mirrorDescendingScanResult, mirrorCountRunResult]
-      · cases hequal : reverseLastEqual? descending.slice base descending.length
-            descending.equalTail with
-        | none =>
-            simp [hfuel, hequal, mirrorDescendingScanResult]
-        | some equalReversed =>
-            by_cases hequalFuel : equalReversed.fuelExhausted = true
-            · simp [hfuel, hequal, hequalFuel, mirrorDescendingScanResult,
-                mirrorReverseEqualResult, mirrorCountRunResult]
-            · cases hwhole : sortsliceReverse? equalReversed.slice base
-                  descending.length with
-              | none =>
-                  simp [hfuel, hequal, hequalFuel, hwhole,
-                    mirrorDescendingScanResult, mirrorReverseEqualResult]
-              | some wholeReversed =>
-                  by_cases hwholeFuel : wholeReversed.fuelExhausted = true
-                  · simp [hfuel, hequal, hequalFuel, hwhole, hwholeFuel,
-                      mirrorDescendingScanResult, mirrorReverseEqualResult,
-                      mirrorReverseSliceResult, mirrorCountRunResult]
-                  · simp only [hfuel, Bool.false_eq_true, if_false,
-                      Option.map_some, Option.bind_eq_bind, Option.bind_some,
-                      mirrorDescendingScanResult_fuel,
-                      mirrorDescendingScanResult_slice,
-                      mirrorDescendingScanResult_length,
-                      mirrorDescendingScanResult_equalTail]
-                    rw [mirrorReverseLastEqual]
-                    simp only [hequal, Option.map_some, Option.bind_some,
-                      mirrorReverseEqualResult_fuel,
-                      mirrorReverseEqualResult_slice, hequalFuel,
-                      Bool.false_eq_true, if_false]
-                    rw [mirrorSortsliceReverse]
-                    simp only [hwhole, Option.map_some, Option.bind_some,
-                      mirrorReverseSliceResult, hwholeFuel,
-                      Bool.false_eq_true, if_false]
-                    rw [mirrorAscendingScan]
-                    cases hascending : ascendingScan? nremaining
-                        (occurrenceComparator lt) wholeReversed.slice base
-                        nremaining descending.length <;> rfl
+  refine mirrorBind (mirrorDescendingScan ..) fun descending => ?_
+  refine mirrorBranch rfl ?_
+  refine mirrorBind (mirrorReverseLastEqual ..) fun equalReversed => ?_
+  refine mirrorBranch rfl ?_
+  refine mirrorBind (mirrorSortsliceReverse ..) fun wholeReversed => ?_
+  refine mirrorBranch rfl ?_
+  exact mirrorAfterProbe (mirrorAscendingScan ..) fun _ => rfl
 
 theorem mirrorCountRun (lt : BoolComparator alpha) (size : Nat)
     (state : MergeState (Occurrence alpha) nu)
@@ -601,53 +528,19 @@ theorem mirrorCountRun (lt : BoolComparator alpha) (size : Nat)
       (countRun? state slice base nremaining).map (mirrorCountRunResult size) := by
   unfold countRun?
   simp only [mirrorMergeState_key_compare, hcompare]
-  by_cases hvalid : 0 < nremaining ∧ nremaining ≤ PY_SSIZE_T_MAX
-  · rw [if_pos hvalid, if_pos hvalid, mirrorAscendingScan]
-    cases hascending : ascendingScan? nremaining (occurrenceComparator lt) slice
-        base nremaining 1 with
-    | none => simp [countRunBindOptionAcross]
-    | some ascending =>
-        cases hfuel : ascending.fuelExhausted with
-        | true => simp [countRunBindOptionAcross, hfuel, mirrorCountRunResult]
-        | false =>
-            by_cases hcomplete : ascending.length = nremaining
-            · simp [countRunBindOptionAcross, hfuel, hcomplete,
-                mirrorCountRunResult]
-            · by_cases hlong : 1 < ascending.length
-              · simp only [countRunBindOptionAcross, hfuel,
-                    Bool.false_eq_true, if_false, hcomplete, hlong, if_true]
-                rw [mirrorSortSlice_read]
-                cases hfirst : slice.read? base with
-                | none => simp
-                | some first =>
-                    simp only [Option.map_some]
-                    rw [mirrorSortSlice_read]
-                    cases hlast : slice.read? (base + Int.ofNat (ascending.length - 1)) with
-                    | none => simp
-                    | some last =>
-                        simp only [Option.map_some]
-                        by_cases hordered :
-                            occurrenceComparator lt first.key last.key = true
-                        · simp [hordered, iflt, mirrorCountRunResult]
-                        · cases hreversed : sortsliceReverse? slice base
-                              ascending.length with
-                          | none => simp [hordered, iflt, hreversed]
-                          | some reversed =>
-                              cases hreverseFuel : reversed.fuelExhausted with
-                              | true => simp [hordered, iflt, hreversed,
-                                  hreverseFuel, mirrorReverseSliceResult,
-                                  mirrorCountRunResult]
-                              | false =>
-                                  simp [hordered, iflt, hreversed, hreverseFuel,
-                                    mirrorReverseSliceResult,
-                                    mirrorFinishDescending lt size state
-                                      reversed.slice base nremaining
-                                      (ascending.length + 1) hcompare]
-              · simp only [countRunBindOptionAcross, hfuel,
-                    Bool.false_eq_true, if_false, hcomplete, hlong]
-                exact mirrorFinishDescending lt size state slice base nremaining
-                  (ascending.length + 1) hcompare
-  · simp [hvalid]
+  refine mirrorBranch ?_ rfl
+  refine mirrorAfterProbe (mirrorAscendingScan ..) fun ascending => ?_
+  have finish := fun s => mirrorFinishDescending lt size state s base nremaining
+    (ascending.length + 1) hcompare
+  refine mirrorBranch (test := ascending.fuelExhausted) rfl ?_
+  refine mirrorBranch (test := ascending.length = nremaining) rfl ?_
+  refine mirrorBranch ?_ (finish slice)
+  refine mirrorBind (mirrorSortSlice_read ..) fun first => ?_
+  refine mirrorBind (mirrorSortSlice_read ..) fun last => ?_
+  rw [iflt_occurrenceComparator_mirror]
+  refine mirrorBranch rfl ?_
+  refine mirrorBind (mirrorSortsliceReverse ..) fun reversed => ?_
+  exact mirrorBranch rfl (finish reversed.slice)
 
 /-! ## Stable binary insertion -/
 
@@ -674,15 +567,10 @@ theorem mirrorBinarysortSearch (lt : BoolComparator alpha) (size fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [binarysortSearch?]
-      by_cases hsearch : left < right
-      · rw [if_pos hsearch, if_pos hsearch, mirrorSortSlice_read]
-        cases hread : slice.read? (base + Int.ofNat ((left + right) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, binarysortBindOptionAcross]
-            rw [iflt_occurrenceComparator_mirror]
-            split <;> simp [ih]
-      · simp [hsearch]
+      split
+      · refine mirrorProbeRead fun entry => ?_
+        simp only [iflt_occurrenceComparator_mirror, ih]
+      · rfl
 
 theorem mirrorBinarysortLoop (lt : BoolComparator alpha) (size fuel : Nat)
     (state : MergeState (Occurrence alpha) nu)
@@ -696,39 +584,17 @@ theorem mirrorBinarysortLoop (lt : BoolComparator alpha) (size fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [binarysortLoop?]
-      by_cases hloop : ok < n
-      · rw [if_pos hloop, if_pos hloop, mirrorSortSlice_read]
-        cases hpivot : slice.read? (base + Int.ofNat ok) with
-        | none => simp [binarysortBindOptionAcross]
-        | some pivot =>
-            simp only [Option.map_some, binarysortBindOptionAcross]
-            simp only [mirrorMergeState_key_compare, hcompare]
-            rw [mirrorBinarysortSearch]
-            cases hsearch : binarysortSearch? (ok + 1) (occurrenceComparator lt)
-                slice base pivot 0 ok with
-            | none => simp
-            | some search =>
-                cases hfuel : search.fuelExhausted with
-                | true => simp [hfuel, mirrorBinarysortResult]
-                | false =>
-                    simp only [hfuel,
-                      Bool.false_eq_true, if_false]
-                    rw [mirrorSortSlice_memmove]
-                    cases hmove : slice.memmove?
-                        (base + Int.ofNat (search.position + 1))
-                        (base + Int.ofNat search.position) (ok - search.position) with
-                    | none => simp
-                    | some moved =>
-                        simp only [Option.map_some, Int.ofNat_eq_natCast,
-                          Option.bind_eq_bind, Option.bind_some,
-                          mirrorSortSlice_write, Option.map_bind,
-                          Function.comp_apply]
-                        rw [Option.bind_map]
-                        apply Option.bind_congr
-                        intro inserted _
-                        exact ih inserted (ok + 1)
-      · rw [if_neg hloop, if_neg hloop]
-        rfl
+      refine mirrorBranch ?_ rfl
+      rw [mirrorSortSlice_read]
+      cases slice.read? (base + Int.ofNat ok) with
+      | none => rfl
+      | some pivot =>
+          simp only [Option.map_some, binarysortBindOptionAcross, mirrorMergeState_key_compare,
+            hcompare]
+          refine mirrorAfterProbe (mirrorBinarysortSearch ..) fun search => ?_
+          refine mirrorBranch rfl ?_
+          refine mirrorBind (mirrorSortSlice_memmove ..) fun moved => ?_
+          exact mirrorBind (mirrorSortSlice_write ..) fun inserted => ih inserted (ok + 1)
 
 @[simp]
 theorem mirrorBinarysort (lt : BoolComparator alpha) (size : Nat)
@@ -739,11 +605,8 @@ theorem mirrorBinarysort (lt : BoolComparator alpha) (size : Nat)
         base n ok =
       (binarysort? state slice base n ok).map (mirrorBinarysortResult size) := by
   unfold binarysort?
-  by_cases hvalid : 1 ≤ n ∧ ok ≤ n ∧ n ≤ MAX_MINRUN.toNat
-  · rw [if_pos hvalid, if_pos hvalid]
-    split <;> apply mirrorBinarysortLoop lt size n state slice base n <;>
-      exact hcompare
-  · simp [hvalid]
+  refine mirrorBranch ?_ rfl
+  exact mirrorBinarysortLoop lt size n state slice base n _ hcompare
 
 /-! ## Canonical–mirrored semantic relations
 

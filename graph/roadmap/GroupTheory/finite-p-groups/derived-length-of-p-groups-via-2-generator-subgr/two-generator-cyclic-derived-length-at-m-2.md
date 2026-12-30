@@ -6,4 +6,4 @@ the fourth term $G^{(4)}$ of the derived series of $G$ is trivial.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.46 (B. M. Veretennikov); resolution: B. Wilkens, J. Group Theory 17 (2014), 151-174, Kourovka Archive, Problem 17.46 (Yes, it is at most 4).
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 17.46 (B. M. Veretennikov) (not read; unverified); resolution: B. Wilkens, J. Group Theory 17 (2014), 151-174, Kourovka Archive, Problem 17.46 (the derived length is bounded by $4$) (not read; unverified).

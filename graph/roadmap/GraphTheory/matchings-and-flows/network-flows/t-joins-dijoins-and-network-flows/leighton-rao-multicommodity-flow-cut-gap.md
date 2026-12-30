@@ -20,12 +20,12 @@ $$
 
 ## Expansion
 
-A complete expansion breaks this frontier theorem into modular sub-results:
-
-- **Region growing in a dual metric** (Leighton–Rao 1999, §3): given an optimal dual semimetric $d$ of volume $V_0 = \sum_e c(e) d(e)$, growing metric balls around vertices stops at a radius with boundary-to-volume ratio $O(\log n)$, either extracting a sparse cut or bounding the diameter of a high-volume core.
-- **Bourgain's $\ell_1$-embedding theorem** (Bourgain 1985; Linial–London–Rabinovich 1995): every $n$-point finite metric space embeds into $(\mathbb{R}^m, \|\cdot\|_1)$ with multiplicative distortion $O(\log n)$ via randomized subset-distance coordinates (and into $\ell_1$ with distortion $O(\log k)$ with respect to $k$ terminal pairs).
-- **Cut-cone decomposition of $\ell_1$ metrics**: expressing any finite $\ell_1$ semimetric explicitly as a nonnegative combination of at most $m n$ cut semimetrics, and extracting the best threshold cut attaining $\phi(S) \le \text{distortion} \cdot \lambda^*$.
-- **Tight $\Omega(\log n)$ lower bound on bounded-degree expanders**: proving that on a $3$-regular expander graph, $\phi^* = \Omega(1/n)$ while $\lambda^* = O(1 / (n \log n))$ because the average pairwise graph distance is $\Omega(\log n)$.
+- Region growing and the sparse-cut or small-diameter alternative.
+- Separation probabilities for random subsets at successive ball radii.
+- Logarithmic distortion of finite $\ell_1$ embeddings for all vertex pairs and for the demand pairs alone.
+- A decomposition into at most $mn$ cut semimetrics for $m$ coordinates on $n$ vertices.
+- Polynomial-time threshold cut selection for uniform demands.
+- The logarithmic lower bound on bounded-degree expanders.
 
 ## Depends on
 
@@ -35,6 +35,13 @@ A complete expansion breaks this frontier theorem into modular sub-results:
 ## Proof depends on
 
 - [Metric duality for multicommodity flow feasibility](metric-duality-for-multicommodity-flow.md)
+- [A minimizing semimetric exists even on a disconnected supply graph](../multicommodity-metric-duality/optimal-bounded-semimetric.md): the demand-normalized distance with minimum capacity cost.
+- [Pair semimetrics and bundled pseudometrics](../multicommodity-metric-duality/is-semimetric-iff-pseudo-metric.md): the pseudometric on vertices used for the distance coordinates.
+- [Distance to a nonempty set and intersection with an open ball](../../../../Topology/metric-spaces/hausdorff-distance-between-sets/distance-to-a-set-and-open-balls.md): for a nonempty sampled set $S$, the test for a coordinate $d(x,S)$ to be below a given radius.
+- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): the upper bound on the change of a single coordinate, including the empty sample.
+- [Distance in a finite $\ell_1$ product](../../../../Analysis/banach-spaces/sequence-spaces/geometry-of-finite-dimensional-p-spaces/distance-in-a-finite-l1-product.md): the distance between the vectors of subset distances, as a sum of absolute coordinate differences.
+- [Cut-cone distances realized in finite-dimensional $\ell_1$](../multicommodity-metric-duality/cut-cone-iff-pi-lp-one.md): the cut representation of the finite $\ell_1$ distance.
+- [Sparsest cut is the normalized cut-cone optimum](../multicommodity-metric-duality/cut-cone-minimum.md): the single-cut optimum among combinations with demand cost one.
 
 ## Sources
 

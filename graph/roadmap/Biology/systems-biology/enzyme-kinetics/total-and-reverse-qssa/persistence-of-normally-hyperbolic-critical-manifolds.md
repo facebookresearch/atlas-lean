@@ -12,13 +12,7 @@ A **critical manifold** is a compact $l$-dimensional submanifold $M_0 \subset \m
 
 If moreover $M_0 = \{(p_0(v), v) : v \in C\}$ is the graph of a function $p_0$ over a compact set $C \subset \mathbb{R}^l$, then $M_\varepsilon = \{(p_\varepsilon(v), v) : v \in C\}$ is the graph of a perturbation $p_\varepsilon$ of $p_0$. The flow on $M_\varepsilon$ in the slow time is $dv/d\tau = g(p_\varepsilon(v), v, \varepsilon)$, and as $\varepsilon \to 0$ it tends to the reduced flow $dv/d\tau = g(p_0(v), v, 0)$ on $M_0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Here the smooth data $f,g,M_0$ are $C^\infty$. For each fixed integer $r \ge 1$, the perturbed manifolds and diffeomorphisms are taken in class $C^r$, with $\varepsilon_0$ allowed to depend on $r$. The distance bound means that the Hausdorff distance in the maximum norm is at most $K\varepsilon$ for some $K > 0$ independent of $\varepsilon$. In the graph case $p_\varepsilon \to p_0$ and the slow vector fields converge to the reduced vector field uniformly on $C$, as $\varepsilon \downarrow 0$.
 
 ## Remarks
 

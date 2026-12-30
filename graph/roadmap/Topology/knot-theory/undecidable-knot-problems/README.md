@@ -10,3 +10,4 @@ Undecidable problems about knots: whether a curve in a surface complex is knotte
 - [An elementary word edit gives a simplicial isotopy](word-edits-give-triangle-moves.md)
 - [Word curves realize the presented fundamental group](presentation-complex-fundamental-group.md)
 - [Annular Complex](annular-complex.md)
+- [Unknotted smooth sphere embedding in codimension two](unknotted-smooth-sphere-embedding-in-codimension-two.md)

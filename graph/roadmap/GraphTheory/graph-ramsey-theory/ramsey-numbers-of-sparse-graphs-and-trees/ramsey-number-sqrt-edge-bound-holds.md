@@ -1,8 +1,8 @@
 # Resolution of Erdős Problem 546
 
-There is a real constant $C$ such that every simple graph $G$ on a finite vertex set with no isolated vertices and $m$ edges satisfies $R(G) \le 2^{C\sqrt{m}}$. Here, for a finite simple graph $F$, $R(F)$ is its diagonal Ramsey number, the least $N$ such that for every simple graph $H$ on $N$ vertices, $H$ or its complement contains a copy of $F$ as a subgraph, not necessarily induced, and $0$ if there is no such $N$. That is, the proposition [Erdős Problem 546 (Ramsey numbers of graphs with $m$ edges)](ramsey-number-sqrt-edge-bound.md) holds.
+There is a real constant $C$ such that each finite simple graph $G$ with $m$ edges and no isolated vertices has diagonal Ramsey number $R(G) \le 2^{C\sqrt{m}}$. Here $R(G)$ is the least $N$ such that every graph on $N$ vertices contains a copy of $G$ in the graph or in its complement, and is zero if no such $N$ exists. Copies need not be induced. The empty graph on no vertices is included. Thus the proposition [Erdős Problem 546 (Ramsey numbers of graphs with $m$ edges)](ramsey-number-sqrt-edge-bound.md) holds.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #546, https://www.erdosproblems.com/546.
-- B. Sudakov, A conjecture of Erdős on graph Ramsey numbers, Adv. Math. (2011), 601–609, arXiv:1002.0095, https://arxiv.org/abs/1002.0095.
+- T. F. Bloom, Erdős Problems, [Problem #546](https://www.erdosproblems.com/546) (status PROVED) (not read; unverified).
+- B. Sudakov, [*A conjecture of Erdős on graph Ramsey numbers*](https://arxiv.org/abs/1002.0095), Adv. Math. (2011), 601–609 (arXiv:1002.0095, abstract) (not read; unverified).

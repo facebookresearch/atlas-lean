@@ -19,17 +19,23 @@ meaning the ratio of the left-hand side to the right-hand side converges to $1$ 
 ## Proof depends on
 
 - [Overdamped Smoluchowski equation in a periodic potential](../brownian-ratchets-and-molecular-motors/overdamped-smoluchowski-equation-in-periodic-potential.md)
+- [Smoluchowski first-passage integral with a reflecting wall](reflecting-wall-first-passage-integral.md)
+- [Population over flux for a Smoluchowski point source](point-source-population-over-flux.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Gaussian integral](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+- [Einstein relation for Brownian motion](../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation-for-brownian-motion.md): the diffusivity convention with mobility $1/\gamma$.
 
 ## Expansion
 
-Decompose into three self-contained lemmas:
+1. Justify the limit as the reflecting wall tends to $-\infty$. Identify the limiting solution $t$ of the backward equation with the mean first-passage time to $x_c$ and verify $\lim_{x\to-\infty}P(x)t'(x)=0$ for the point source at $x_a$.
+2. Establish the two-variable Laplace asymptotic at $(x_a,x_b)$, including control of the unbounded tail under the stated integrability hypothesis:
 
-1. Exact one-dimensional flux-over-population / mean-first-passage integral identity for the steady Smoluchowski equation on $(-\infty, x_c]$ with reflecting boundary at $-\infty$, absorbing boundary $P(x_c) = 0$, point reinjection at $x_a$, and unit total population:
-
-$$k_{\mathrm{flux}}(\beta) = D \left(\int_{x_a}^{x_c} e^{\beta U(y)} \int_{-\infty}^{y} e^{-\beta U(x)}\, dx\, dy\right)^{-1}.$$
-
-2. Two-variable Laplace asymptotic expansion of the nested integral over $\{(x, y) : x \le y,\ x_a \le y \le x_c\}$ around the unique global maximizer $(x_a, x_b)$ of $U(y) - U(x)$: because $x_a$ is the unique global minimizer of $U$ on $(-\infty, x_c]$, $x_b$ is the unique global maximizer of $U$ on $[x_a, x_c]$, and $U(x) \to +\infty$ as $x \to -\infty$, one has $U(y) - U(x) \le \Delta U$ with equality uniquely at $(x_a, x_b)$ and a uniform gap away from $(x_a, x_b)$, yielding $e^{\beta\Delta U} \cdot 2\pi / (\beta \sqrt{U''(x_a)|U''(x_b)|})$.
-3. Cancellation of $\beta$ via the Einstein relation $D = (\beta\gamma)^{-1}$ to obtain the Kramers prefactor $\sqrt{U''(x_a)|U''(x_b)|} / (2\pi\gamma)$.
+    $$
+    \int_{x_a}^{x_c} e^{\beta U(y)}\int_{-\infty}^{y} e^{-\beta U(x)}\,dx\,dy
+    \sim \frac{2\pi e^{\beta\Delta U}}{\beta\sqrt{U''(x_a)|U''(x_b)|}}.
+    $$
 
 ## Sources
 

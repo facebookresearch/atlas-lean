@@ -38,8 +38,7 @@ example : initialRepetitionsC8 2 = 2 := by
 
 -- The least allowed prime has a nonempty progression since 15 · 2 + 1 is 3 modulo 7.
 example (n : ℕ) : Even (initialRepetitionsC8 (7 * n + 2)) :=
-  initialRepetitionsC8_prime_mul_add_even 7 2 n (by decide) (by decide) (by decide)
-    (by unfold IsSquare; decide)
+  initialRepetitionsC8_prime_mul_add_even 7 2 n (by unfold IsSquare; decide)
 
 -- At residue 6 the discriminant vanishes modulo 7, so it counts as a square.
 example : IsSquare ((15 * 6 + 1 : ℕ) : ZMod 7) := ⟨0, by decide⟩

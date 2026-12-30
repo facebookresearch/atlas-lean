@@ -15,8 +15,9 @@ import Mathlib.Data.Nat.Nth
 /-!
 # Rosenthal's `ℓ¹` theorem
 
-This file proves that every bounded sequence in a real or complex Banach space has either a weakly
-Cauchy subsequence or a subsequence with a uniform `ℓ¹` lower bound.
+This file proves that every bounded sequence in a real or complex normed space (not necessarily
+complete; the Banach-space case is the classical statement) has either a weakly Cauchy
+subsequence or a subsequence with a uniform `ℓ¹` lower bound.
 -/
 
 @[expose] public section
@@ -707,7 +708,7 @@ private def rosenthalCellPair {K 𝕜 : Type*} [Dist 𝕜]
   dist (f i k) u ≤ delta ∧ dist (f j k) v ≤ delta
 
 private theorem rosenthal_exists_finite_scalar_net
-    {𝕜 : Type*} [RCLike 𝕜] (B δ : ℝ) (hδ : 0 < δ) :
+    {𝕜 : Type*} [SeminormedAddCommGroup 𝕜] [ProperSpace 𝕜] (B δ : ℝ) (hδ : 0 < δ) :
     ∃ t : Finset 𝕜, ∀ z : 𝕜, ‖z‖ ≤ B → ∃ u ∈ t, dist z u ≤ δ := by
   have hcover : Metric.closedBall (0 : 𝕜) B ⊆ ⋃ u, Metric.ball u δ := by
     intro z hz
@@ -730,7 +731,7 @@ private def rosenthalGap {K alpha : Type*} [Dist alpha]
 
 private theorem rosenthal_exists_uniform_cell_pair
     {K 𝕜 : Type*} [TopologicalSpace K] [CompactSpace K]
-    [RCLike 𝕜] (f : ℕ → K → 𝕜) (hf : ∀ n, Continuous (f n))
+    [SeminormedAddCommGroup 𝕜] [ProperSpace 𝕜] (f : ℕ → K → 𝕜) (hf : ∀ n, Continuous (f n))
     (B epsilon delta : ℝ) (hdelta : 0 < delta)
     (hbound : ∀ n k, ‖f n k‖ ≤ B) {φ : ℕ → ℕ} (hφ : StrictMono φ)
     (hsep : ∀ θ : ℕ → ℕ, StrictMono θ →
@@ -828,7 +829,7 @@ private theorem rosenthal_assignmentIndices_strictMono (P : Finset ℕ) :
     split <;> split <;> omega
 
 private theorem rosenthal_cell_pair_assignments
-    {K 𝕜 : Type*} [PseudoMetricSpace 𝕜]
+    {K 𝕜 : Type*} [Dist 𝕜]
     (f : ℕ → K → 𝕜) (delta : ℝ) (u v : 𝕜)
     {φ : ℕ → ℕ} (hφ : StrictMono φ)
     (hall : ∀ θ : ℕ → ℕ, StrictMono θ →
@@ -874,7 +875,7 @@ satisfy `ℓ w ≤ ‖w‖` for all `w : 𝕜`. Then `∑ i ∈ s, |ℓ (z i)|` 
 the sum of `z i` over the `i ∈ s` with `0 ≤ ℓ (z i)`, plus the norm of the sum of `z i`
 over the `i ∈ s` with `ℓ (z i) < 0`. -/
 private theorem rosenthal_sum_abs_le_norm_add_norm
-    {𝕜 : Type*} [RCLike 𝕜] (ℓ : 𝕜 →+ ℝ) (hℓ : ∀ w, ℓ w ≤ ‖w‖)
+    {𝕜 : Type*} [SeminormedAddCommGroup 𝕜] (ℓ : 𝕜 →+ ℝ) (hℓ : ∀ w, ℓ w ≤ ‖w‖)
     (s : Finset ℕ) (z : ℕ → 𝕜) :
     (∑ i ∈ s, |ℓ (z i)|) ≤
       ‖∑ i ∈ s.filter fun i => 0 ≤ ℓ (z i), z i‖ +
@@ -908,10 +909,10 @@ private theorem rosenthal_exists_large_quadrant
   let inn := s.filter fun i => ¬0 ≤ RCLike.im (z i)
   have hre : (∑ i ∈ s, |RCLike.re (z i)|) ≤
       ‖∑ i ∈ rp, z i‖ + ‖∑ i ∈ rn, z i‖ :=
-    rosenthal_sum_abs_le_norm_add_norm RCLike.re RCLike.re_le_norm s z
+    rosenthal_sum_abs_le_norm_add_norm (𝕜 := 𝕜) RCLike.re RCLike.re_le_norm s z
   have him : (∑ i ∈ s, |RCLike.im (z i)|) ≤
       ‖∑ i ∈ ip, z i‖ + ‖∑ i ∈ inn, z i‖ :=
-    rosenthal_sum_abs_le_norm_add_norm RCLike.im RCLike.im_le_norm s z
+    rosenthal_sum_abs_le_norm_add_norm (𝕜 := 𝕜) RCLike.im RCLike.im_le_norm s z
   have htotal : (∑ i ∈ s, ‖z i‖) ≤
       ‖∑ i ∈ rp, z i‖ + ‖∑ i ∈ rn, z i‖ +
         ‖∑ i ∈ ip, z i‖ + ‖∑ i ∈ inn, z i‖ := by
@@ -986,7 +987,7 @@ private theorem rosenthal_dual_sum_error
     {𝕜 E : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (y : ℕ → E) (u v : 𝕜) (delta : ℝ)
-    (a : ℕ →₀ 𝕜) (P : Finset ℕ) (hP : P ⊆ a.support)
+    (a : ℕ →₀ 𝕜) (P : Finset ℕ)
     (g h : RosenthalDualBall 𝕜 E)
     (hgu : ∀ i ∈ a.support \ P,
       dist (rosenthalDualEval (𝕜 := 𝕜) y i g) u ≤ delta)
@@ -1040,14 +1041,16 @@ private theorem rosenthal_dual_sum_error
         ring
   have htarget : (∑ i ∈ a.support, a i * target i) =
       ∑ i ∈ P, a i * (v - u) := by
-    calc
-      (∑ i ∈ a.support, a i * target i) = ∑ i ∈ P, a i * target i := by
-        symm
-        exact Finset.sum_subset hP fun i hi hiP => by simp [target, hiP]
-      _ = ∑ i ∈ P, a i * (v - u) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        simp [target, hi]
+    have h1 : (∑ i ∈ a.support, a i * target i) = ∑ i ∈ a.support ∪ P, a i * target i :=
+      Finset.sum_subset Finset.subset_union_left fun i _ hi => by
+        rw [Finsupp.mem_support_iff, not_not] at hi
+        rw [hi, zero_mul]
+    have h2 : (∑ i ∈ P, a i * (v - u)) = ∑ i ∈ a.support ∪ P, a i * target i :=
+      calc
+        (∑ i ∈ P, a i * (v - u)) = ∑ i ∈ P, a i * target i :=
+          Finset.sum_congr rfl fun i hi => by simp [target, hi]
+        _ = _ := Finset.sum_subset Finset.subset_union_right fun i _ hi => by simp [target, hi]
+    exact h1.trans h2.symm
   have heq :
       F (∑ i ∈ a.support, a i • y i) -
           G (∑ i ∈ a.support, a i • y i) -
@@ -1100,7 +1103,7 @@ private theorem rosenthal_uniform_lower_bound_of_assignments
   let Z : 𝕜 := ∑ i ∈ P, a i * (v - u)
   have herror : ‖F S - G S - Z‖ ≤ 2 * (epsilon / 64) * total := by
     simpa [F, G, S, Z, total] using
-      rosenthal_dual_sum_error y u v (epsilon / 64) a P hP g h hgu hgv hhu
+      rosenthal_dual_sum_error y u v (epsilon / 64) a P g h hgu hgv hhu
   have hF : ‖F S‖ ≤ ‖S‖ := by
     calc
       ‖F S‖ ≤ ‖F‖ * ‖S‖ := ContinuousLinearMap.le_opNorm F S
@@ -1207,10 +1210,12 @@ private theorem rosenthal_weakCauchy_of_dualBall
           _ = epsilon := by rw [mul_inv_cancel₀ (ne_of_gt hfnorm), mul_one]
 
 private theorem rosenthal_exists_paired_subsequence_of_not_eventually_close
-    {α : Type*} [PseudoMetricSpace α] (u : ℕ → α) {ε : ℝ} (hε : 0 < ε)
+    {α : Type*} [PseudoMetricSpace α] (u : ℕ → α) {ε : ℝ}
     (h : ¬∃ N, ∀ m n, N ≤ m → N ≤ n → dist (u m) (u n) < ε) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ j, ε ≤ dist (u (φ (2 * j))) (u (φ (2 * j + 1))) := by
+  rcases le_or_gt ε 0 with hε | hε
+  · exact ⟨id, strictMono_id, fun j => hε.trans dist_nonneg⟩
   push Not at h
   have hpick : ∀ N : ℕ, ∃ a b : ℕ,
       N ≤ a ∧ a < b ∧ ε ≤ dist (u a) (u b) := by
@@ -1258,7 +1263,7 @@ private theorem rosenthal_exists_paired_subsequence_of_not_eventually_close
   exact ⟨φ, hφ, fun j => by rw [hφeven, hφodd]; exact hgap _⟩
 
 private theorem rosenthal_eventually_close_of_no_gap_paired
-    {K α : Type*} [PseudoMetricSpace α] (f : ℕ → K → α) {ε : ℝ} (hε : 0 < ε)
+    {K α : Type*} [PseudoMetricSpace α] (f : ℕ → K → α) {ε : ℝ}
     {φ : ℕ → ℕ}
     (hno : ∀ θ : ℕ → ℕ, StrictMono θ →
       ¬rosenthalPaired (rosenthalGap f ε) (φ ∘ θ)) :
@@ -1268,7 +1273,7 @@ private theorem rosenthal_eventually_close_of_no_gap_paired
   by_contra hclose
   obtain ⟨θ, hθ, hgap⟩ :=
     rosenthal_exists_paired_subsequence_of_not_eventually_close
-      (fun n => f (φ n) k) hε hclose
+      (fun n => f (φ n) k) hclose
   apply hno θ hθ
   exact ⟨k, fun j => by simpa [rosenthalGap, Function.comp_def] using hgap j⟩
 
@@ -1343,7 +1348,7 @@ private theorem rosenthal_pointwiseCauchy_or_uniformlySeparated
     have hno := hstep_nogap q (states q)
     rw [← hstates_succ q] at hno
     have hbase := rosenthal_eventually_close_of_no_gap_paired
-      f (heps q) hno k
+      f hno k
     let tailφ : ℕ → ℕ := fun j => φ (q + 1 + j)
     have htailφ : StrictMono tailφ :=
       hφ.comp fun _ _ h => Nat.add_lt_add_left h (q + 1)
@@ -1371,13 +1376,14 @@ private theorem rosenthal_pointwiseCauchy_or_uniformlySeparated
     simpa [tailφ, Nat.add_assoc] using lt_trans hclose hq
 
 /--
-**Rosenthal's $\ell^1$ theorem.** Let $E$ be a Banach space over $\mathbb{K} = \mathbb{R}$ or
-$\mathbb{C}$ and let $(x_n)_{n \in \mathbb{N}}$ be a bounded sequence in $E$. Then there is a
-strictly increasing $\varphi : \mathbb{N} \to \mathbb{N}$ such that either the subsequence
-$(x_{\varphi(n)})_{n \in \mathbb{N}}$ is weakly Cauchy, that is, for every continuous linear
-functional $f : E \to \mathbb{K}$ and every real $\varepsilon > 0$ there is $N$ with
-$|f(x_{\varphi(m)}) - f(x_{\varphi(n)})| < \varepsilon$ for all $m, n \ge N$, or
-$(x_{\varphi(n)})_{n \in \mathbb{N}}$ has a uniform $\ell^1$ lower bound.
+**Rosenthal's $\ell^1$ theorem.** Let $E$ be a normed space (not necessarily complete) over
+$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $(x_n)_{n \in \mathbb{N}}$ be a bounded sequence
+in $E$. Then there is a strictly increasing $\varphi : \mathbb{N} \to \mathbb{N}$ such that
+either the subsequence $(x_{\varphi(n)})_{n \in \mathbb{N}}$ is weakly Cauchy, that is, for every
+continuous linear functional $f : E \to \mathbb{K}$ and every real $\varepsilon > 0$ there is $N$
+with $|f(x_{\varphi(m)}) - f(x_{\varphi(n)})| < \varepsilon$ for all $m, n \ge N$, or
+$(x_{\varphi(n)})_{n \in \mathbb{N}}$ has a uniform $\ell^1$ lower bound. Rosenthal's theorem for
+a Banach space $E$ is the special case.
 
 Proves `Wanted` entry `rosenthal_l1`.
 
@@ -1387,12 +1393,13 @@ Albiac and Kalton, Sections 10.1–10.2, and Farahat's 1974 proof.
 Source: H. P. Rosenthal,
 A Characterization of Banach Spaces Containing l1, PNAS 71 (1974), 2411–2413,
 DOI 10.1073/pnas.71.6.2411, ℓ¹ dichotomy theorem; Bourgain et al., extensions; Lean states
-`RCLike` Banach bounded `Set.range` dichotomy with `StrictMono φ` and `HasUniformL1LowerBound`
-defined via `ℕ →₀ 𝕜` finitely supported coefficients.
+the `RCLike` normed-space (completeness not assumed) bounded `Set.range` dichotomy with
+`StrictMono φ` and `HasUniformL1LowerBound` defined via `ℕ →₀ 𝕜` finitely supported
+coefficients; the source's Banach-space statement is the special case.
 -/
 public theorem rosenthal_l1
     {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (x : ℕ → E) (hx : Bornology.IsBounded (Set.range x)) :
     ∃ (φ : ℕ → ℕ) (_ : StrictMono φ),
       (∀ (f : E →L[𝕜] 𝕜) (ε : ℝ), 0 < ε →

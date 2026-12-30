@@ -31,6 +31,8 @@ Together with the Aizenman–Wehr uniqueness theorem in $d \le 2$, this establis
 
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): FKG monotonicity and ergodic $0$–$1$ upgrading of $\mathbb{E}[\mu^+(\sigma_0)] > 0$ to a.s. non-uniqueness
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration for the supremum of random-field sums over contours
+- [Flipping the spins and the random fields on a finite set](flipping-spins-and-random-fields-on-a-set.md): comparison of the weights and Gaussian bounds for the change of the free energy
+- [Lattice isoperimetric bound for finite sets](../../ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/lattice-isoperimetric-bound-for-finite-sets.md): volume of a finite set against its exterior vertex boundary
 
 ## Background
 
@@ -38,7 +40,7 @@ Together with the Aizenman–Wehr uniqueness theorem in $d \le 2$, this establis
 
 ## Expansion
 
-Break along the Ding–Zhuang (2024) Peierls-style proof (or the Bricmont–Kupiainen 1988 renormalization group proof): (1) discrete isoperimetric inequality in $\mathbb{Z}^d$ ($d \ge 3$) bounding the volume enclosed by a contour of surface area $A$ by $C_d A^{d/(d-1)}$; (2) Gaussian supremum bound for the maximum random-field gain over all contours of fixed surface area $A$ containing the origin (exploiting $A^{d/(2(d-1))} = o(A)$ for $d \ge 3$); (3) shifted-field contour flipping map preserving Gaussian Radon–Nikodym control (the Ding–Zhuang field-flip involution); (4) Peierls sum convergence giving $\mathbb{E}[\mu_{\Lambda, \beta, \epsilon h}^+(\sigma_0 = -1)] < 1/2$ uniformly in $\Lambda$.
+Break along the Ding–Zhuang (2024) Peierls-style proof (or the Bricmont–Kupiainen 1988 renormalization group proof): (1) discrete isoperimetric inequality in $\mathbb{Z}^d$ ($d \ge 3$) bounding the volume enclosed by a contour of surface area $A$ by $C_d A^{d/(d-1)}$, which has [a page](../../ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/lattice-isoperimetric-bound-for-finite-sets.md) for the exterior vertex boundary; (2) Gaussian supremum bound for the maximum random-field gain over all contours of fixed surface area $A$ containing the origin (exploiting $A^{d/(2(d-1))} = o(A)$ for $d \ge 3$); (3) shifted-field contour flipping map preserving Gaussian Radon–Nikodym control (the Ding–Zhuang field-flip involution), for which [a page](flipping-spins-and-random-fields-on-a-set.md) gives the comparison of weights and the Gaussian bounds for fixed sets, also for the differences that step (2) needs; (4) Peierls sum convergence giving $\mathbb{E}[\mu_{\Lambda, \beta, \epsilon h}^+(\sigma_0 = -1)] < 1/2$ uniformly in $\Lambda$.
 
 ## Sources
 

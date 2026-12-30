@@ -2,10 +2,10 @@
 
 Let $p$ be a prime, $d$ a divisor of
 $p - 1$, and write $[p^j](x)$ for the $j$-th base-$p$ digit of a rational number $x$. For every
-positive integer $m$ and every integer $k \ge 1$, $[p^{-(k+1)}](m/d) = [p^{-k}](m/d)$; that is,
+natural number $m$ and every integer $k \ge 1$, $[p^{-(k+1)}](m/d) = [p^{-k}](m/d)$; that is,
 the base-$p$ expansion of $m/d$ is periodic with period $1$ right after the radix point.
 
-The source assumes $p$ odd; for $p = 2$ only $d = 1$ occurs.
+Booher et al. (Corollary 2) assume $p$ odd and $m > 0$; the general statement for every prime $p$ and every natural number $m$ (including $m = 0$) is derived here.
 
 ## Sources
 

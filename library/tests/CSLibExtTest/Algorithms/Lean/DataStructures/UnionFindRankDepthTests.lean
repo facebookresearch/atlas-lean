@@ -21,7 +21,7 @@ namespace Batteries.UnionFind
 find depth of `0` is at most the root's rank, with ranks `0, 5`. -/
 example : (1 : ℕ) ≤ ![0, 5] ((fun i : Fin 2 => ![1, 1] i)^[1] (0 : Fin 2)) :=
   find_depth_le_rank (p := fun i : Fin 2 => ![1, 1] i) (r := ![0, 5])
-    (by decide) 0 1 (by decide) (by decide)
+    (by decide) 0 1 (by decide)
 
 /-- The canonical union-find: nonroot parent steps raise the saved rank (`rank_lt`), so
 `rank_iterate` applies to `u.parent : ℕ → ℕ` and `u.rank`. -/
@@ -33,9 +33,8 @@ example (u : UnionFind) (x k : ℕ)
 /-- In the canonical union-find, a node whose parent chain reaches a root after `k` nonroot
 steps has depth `k` at most that root's rank. -/
 example (u : UnionFind) (x k : ℕ)
-    (hk : ∀ j < k, u.parent (u.parent^[j] x) ≠ u.parent^[j] x)
-    (hroot : u.parent (u.parent^[k] x) = u.parent^[k] x) :
+    (hk : ∀ j < k, u.parent (u.parent^[j] x) ≠ u.parent^[j] x) :
     k ≤ u.rank (u.parent^[k] x) :=
-  find_depth_le_rank (fun z h => rank_lt (self := u) (i := z) h) x k hk hroot
+  find_depth_le_rank (fun z h => rank_lt (self := u) (i := z) h) x k hk
 
 end Batteries.UnionFind

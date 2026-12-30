@@ -12,7 +12,9 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConjunctiveQueryFoldabilityDefs
 
+import CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentSatDecPolyManyOneRedConjunctiveQueryContainment
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
+import CSLibExt.Computability.Complexity.Karp.HamPathCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -43,29 +45,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryFoldability
 
 open Cslib.Complexity.Karp MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-
-private def ones : ℕ → PosNum
-  | 0 => .one
-  | n + 1 => .bit1 (ones n)
-
-/-- The index of the undistinguished variable that stands for vertex `n`: the number whose
-binary expansion is `n + 1` ones. -/
-private def vertex (n : ℕ) : ℕ := (ones n : ℕ)
-
-private theorem vertex_code (n : ℕ) :
-    bitEncode (vertex n) = List.replicate (n + 1) true := by
-  change Computability.encodeNum ((ones n : ℕ) : Num) = _
-  rw [PosNum.of_to_nat]
-  change Computability.encodePosNum (ones n) = _
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [ones, Computability.encodePosNum, List.replicate_succ, ih]
-
-private theorem vertex_injective : Function.Injective vertex := by
-  intro u v h
-  have hc := congrArg (fun n => (bitEncode n).length) h
-  simp only [vertex_code, List.length_replicate] at hc
-  omega
+open ConjunctiveQueryContainment (ones vertex vertex_code vertex_injective
+  prefixedScan prefixedScan_cons satDec_polyManyOneRed_of_coloring)
 
 private theorem vertex_succ (n : ℕ) : vertex (n + 1) = 2 * vertex n + 1 := by
   simp [vertex, ones, PosNum.cast_bit1]
@@ -283,10 +264,7 @@ private theorem scan_edges (es : List (ℕ × ℕ)) :
   | nil => rfl
   | cons e es ih =>
     obtain ⟨u, v⟩ := e
-    have hx : edgeBits ((u, v) :: es) = List.replicate u true ++
-        false :: (List.replicate v true ++ false :: edgeBits es) := by
-      simp [edgeBits, List.append_assoc]
-    rw [hx, scan_edge, ih, show graphBody ((u, v) :: es) =
+    rw [HamVerify.edgeBits_cons, scan_edge, ih, show graphBody ((u, v) :: es) =
       (0, [(2, vertex u), (2, vertex v)]) :: graphBody es from rfl, pre_bitEncode_cons,
       List.append_assoc]
 
@@ -307,27 +285,7 @@ private theorem scan_count (n : ℕ) (r : List Bool) :
 private def instPrefix : List Bool :=
   delimit (bitEncode (3 : ℕ)) ++ delimit (bitEncode relations) ++ delimit (bitEncode (0 : ℕ))
 
-private def streamStep (q : Option (Bool × Bool)) (b : Bool) :
-    Option (Bool × Bool) × List Bool :=
-  match q with
-  | none => (some (scanStep (false, false) b).1, instPrefix ++ (scanStep (false, false) b).2)
-  | some p => (some (scanStep p b).1, (scanStep p b).2)
-
-private def streamFinish : Option (Bool × Bool) → List Bool
-  | none => instPrefix
-  | some _ => tail
-
-private def streamReduce : List Bool → List Bool := scan streamStep streamFinish none
-
-private theorem stream_some (q : Bool × Bool) (x : List Bool) :
-    scan streamStep streamFinish (some q) x = scan scanStep (fun _ => tail) q x := by
-  induction x generalizing q with
-  | nil => rfl
-  | cons b x ih => simp [scan, streamStep, ih]
-
-private theorem stream_prefix (b : Bool) (x : List Bool) :
-    streamReduce (b :: x) = instPrefix ++ scan scanStep (fun _ => tail) (false, false) (b :: x) :=
-  by simp [streamReduce, scan, streamStep, stream_some, List.append_assoc]
+private def streamReduce : List Bool → List Bool := prefixedScan scanStep instPrefix tail
 
 private theorem stream_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     streamReduce (encodeE n es) = bitEncode (graphInstance n es) := by
@@ -343,9 +301,7 @@ private theorem stream_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
   have hx : encodeE n es = List.replicate n true ++ false :: edgeBits es := encodeE_eq n es
   have hs : streamReduce (encodeE n es) =
       instPrefix ++ scan scanStep (fun _ => tail) (false, false) (encodeE n es) := by
-    cases n with
-    | zero => exact stream_prefix false _
-    | succ n => exact stream_prefix true _
+    cases n <;> exact prefixedScan_cons scanStep instPrefix tail _ _
   rw [hs, hx, scan_count, scan_edges]
   change _ = delimit (bitEncode (3 : ℕ)) ++ (delimit (bitEncode relations) ++
     (delimit (bitEncode (0 : ℕ)) ++ (delimit (bitEncode (vertex n)) ++
@@ -353,9 +309,6 @@ private theorem stream_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
         bitEncode (([], palette) : ConjunctiveQuery)))))
   rw [hY, hQ]
   simp [instPrefix, tail, List.append_assoc]
-
-private theorem stream_poly : Cslib.Complexity.IsPolyTime streamReduce :=
-  polyScan streamStep streamFinish none
 
 private theorem stream_correct (n : ℕ) (es : List (ℕ × ℕ))
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
@@ -375,19 +328,6 @@ For the underlying NP-hardness result: Garey and Johnson (1979), [SR30]; Chandra
 public theorem satDec_polyManyOneRed_conjunctiveQueryFoldability :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec conjunctiveQueryFoldabilityDec := by
-  refine ⟨streamReduce ∘ Cslib.Complexity.Karp.reduceCol,
-    Cslib.Complexity.Karp.isPolyTime_reduceCol.comp stream_poly, ?_⟩
-  intro x
-  apply (Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol x).trans
-  cases hd : Cslib.CookLevin.decodeCNF x with
-  | some φ =>
-    simp only [Function.comp_apply, reduceCol, hd, toCol]
-    apply stream_correct
-    intro e he
-    exact (Cslib.Complexity.Karp.colGood_colSt φ).em_lt e (List.mem_reverse.1 he)
-  | none =>
-    simp only [Function.comp_apply, reduceCol, hd, noCol]
-    apply stream_correct
-    decide
+  exact satDec_polyManyOneRed_of_coloring (f := streamReduce) (polyScan _ _ _) stream_correct
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryFoldability

@@ -21,6 +21,9 @@ For the nonzero finitely generated module $M$ above, a good expansion bounds the
 
 ## Proof depends on
 
+- [Depth is the length of a maximal regular sequence](depth-via-regular-sequences.md)
+- [Dimension of a finite module from its annihilator](../krull-dimension/krull-dimension-of-the-support-of-a-module/quotient-by-the-annihilator.md)
+- [A minimal prime inside a given prime](../../commutative-rings/a-minimal-prime-inside-a-given-prime.md)
 - [The annihilator cuts out the support of a finite module](../graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
 - [Regular sequence on a module](../regular-sequence.md)
 - [Support of a module](../../modules/module-support.md)

@@ -213,11 +213,8 @@ private theorem xor_strict_clamp {k x z y : ℕ} (hk : k % 4 = 3) (hzy : z < y)
   rw [Nat.mod_mul_right_div_self, hRquot, hm] at hres
   exact Nat.noConfusion hres
 
-private theorem bit_value (b : Bool) (n : ℕ) : Nat.bit b n = 2 * n + b.toNat := by
-  cases b <;> rfl
-
 private theorem bit_split (n : ℕ) : Nat.bit (n.testBit 0) (n / 2) = n := by
-  rw [bit_value, Nat.testBit_zero]
+  rw [Nat.bit_val, Nat.testBit_zero]
   have h := Nat.mod_add_div n 2
   have hlt := Nat.mod_lt n (by decide : 0 < 2)
   by_cases he : n % 2 = 1
@@ -243,11 +240,11 @@ private theorem succ_odd_block (z : ℕ) : ∃ i q : ℕ, z + 1 = 2 ^ i * (2 * q
   | zero => exact ⟨0, 0, rfl⟩
   | bit b n ih =>
     cases b
-    · exact ⟨0, n, by simp [bit_value]⟩
+    · exact ⟨0, n, by simp [Nat.bit_val]⟩
     · obtain ⟨i, q, h⟩ := ih
       refine ⟨i + 1, q, ?_⟩
       calc
-        Nat.bit true n + 1 = 2 * (n + 1) := by rw [bit_value]; rfl
+        Nat.bit true n + 1 = 2 * (n + 1) := by rw [Nat.bit_val]; rfl
         _ = 2 ^ (i + 1) * (2 * q + 1) := by rw [h, pow_succ]; ring
 
 /-- At a legal-to-illegal transition, the quotient at the legal endpoint is that endpoint. -/
@@ -279,7 +276,7 @@ private theorem quotient_eq_of_transition (k x z : ℕ) (hk : k % 4 = 3)
   let a := (x / B).testBit 0
   have ha : Nat.bit a u = x / B := bit_split (x / B)
   have hx : x = r + B * (2 * u + a.toNat) := by
-    rw [← bit_value, ha]
+    rw [← Nat.bit_val, ha]
     exact (Nat.mod_add_div x B).symm
   have hlow : (x / B) &&& (2 * q) = 2 * (u &&& q) := by
     change (x / B) &&& Nat.bit false q = _

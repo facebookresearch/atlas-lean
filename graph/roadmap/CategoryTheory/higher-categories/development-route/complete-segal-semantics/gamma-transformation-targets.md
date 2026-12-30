@@ -37,7 +37,7 @@ It is a weak equivalence at every $\mathbf j$, including the empty-product compa
 - [All-arity operations of a special Γ diagram](gamma-operation-spans.md)
 - [Truncation and extension of symmetric monoidal Segal spaces](gamma-truncation-extension.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
-- [Strict higher categories and groupoids by dimension](../strict-higher-categories-groupoids.md)
+- [Strict omega-categories and strict n-categories](../strict-higher-categories-and-groupoids/strict-omega-categories.md)
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
 
 ## References

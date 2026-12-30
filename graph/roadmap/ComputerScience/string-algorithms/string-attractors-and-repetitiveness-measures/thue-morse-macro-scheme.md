@@ -8,7 +8,7 @@ The upper bound is by induction with the morphism $\mu(\mathtt{a}) = \mathtt{ab}
 
 ## Depends on
 
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 - [Grammar size $g$ and bidirectional macro scheme size $b$](grammar-and-macro-measures.md)
 - [Thue–Morse blocks](../../../Combinatorics/combinatorics-on-words/morphic-sturmian-words/thue-morse-sequence-and-its-generalizations/thue-morse-block.md)
 

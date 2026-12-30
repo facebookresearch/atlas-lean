@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/speculative-noninterference/transaction.md"}], "id": "af_1fed0370c41d5dcd962c753b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Security.MuASM.Transaction"}}]}

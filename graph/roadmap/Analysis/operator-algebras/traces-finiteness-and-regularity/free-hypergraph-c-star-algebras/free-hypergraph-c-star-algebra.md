@@ -21,11 +21,7 @@ The algebra $C^*(H)$ may be zero. For instance, if $H$ has three vertices and it
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Stating this definition needs the universal unital C\*-algebra of a presentation whose relations bound the norms of the generators: the source constructs $C^*(H)$ as the completion of the free $*$-algebra $\mathbb C[H]$ on the projections $p_v$, modulo the relations, in the supremum of the seminorms given by all its $*$-representations, which is finite because the relations bound the norm of every generator by $1$ (the paragraph after Definition 2.1 of the source, which refers to Ozawa for the construction). A good expansion adds and links a page for that construction.
+- [Universal unital C*-algebras of bounded presentations](../../c-star-seminorms-and-completions/universal-c-star-algebra-of-a-bounded-presentation.md)
 
 ## Sources
 

@@ -182,7 +182,7 @@ private lemma count_canon_support (S : List (ℕ × ℕ)) (c : ℕ → ℕ) (a :
 
 /-- Right inverse: counts of the canonical realization recover `c`. -/
 private lemma canon_count_eq_fun (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst).Nodup)
-    (c : ℕ → ℕ) (_hc : ∀ a, c a ≤ (expandSym S).count a)
+    (c : ℕ → ℕ)
     (hsup : ∀ a, a ∉ S.map Prod.fst → c a = 0) :
     (fun a => (canonSym S c).count a) = c := by
   funext a
@@ -227,7 +227,7 @@ private lemma existsUnique_sublist_iff_canon (S : List (ℕ × ℕ)) (hN : (S.ma
       have hRc : canonSym S c = Dstar := huniq _ ⟨hcanon_sub c hc, hcsum⟩
       have hcc : ∀ a, (canonSym S c).count a = Dstar.count a :=
         fun a => congrArg (List.count a) hRc
-      have hfun := canon_count_eq_fun S hN c hc hsup
+      have hfun := canon_count_eq_fun S hN c hsup
       have hfin : (fun a => Dstar.count a) = c := by
         funext a
         show Dstar.count a = c a

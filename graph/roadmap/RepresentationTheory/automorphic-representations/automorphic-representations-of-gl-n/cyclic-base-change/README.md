@@ -21,6 +21,10 @@ The [twisted trace formula and fundamental lemma for cyclic base change](../twis
 cover the unit elements and the twisted trace Paley–Wiener condition. The fundamental lemma below
 concerns all spherical Hecke functions.
 
+- [The norm map on GLₙ for a cyclic extension](norm-map-on-gl-n-for-a-cyclic-extension.md)
+- [Twisted orbital integrals on GLₙ](twisted-orbital-integrals-on-gl-n.md)
+- [Smooth transfer for cyclic base change on GLₙ](smooth-transfer-for-cyclic-base-change-on-gl-n.md)
+- [The fundamental lemma for the unit elements in cyclic base change](fundamental-lemma-for-the-unit-elements.md)
 - [The fundamental lemma for spherical Hecke functions on GLₙ](spherical-fundamental-lemma.md)
 - [Shintani's local lifting condition](shintani-lifting.md)
 - [Local base change for tempered representations of GLₙ](local-tempered-base-change.md)

@@ -11,3 +11,5 @@ Nonlocal games built from graphs and hypergraphs: undecidable decision problems 
 - [Perfect matching game of a hypergraph and quantum perfect matchings](perfect-matching-game-of-a-hypergraph.md)
 - [The 3-coloring graph associated with a synchronous game](synchronous-game-coloring-graph.md)
 - [A tracial edge-loss bound for color-symmetric strategies](color-symmetric-edge-loss-bound.md)
+- [A tracial bound for compressed losing-answer products](compressed-losing-answer-bound.md)
+- [A lower bound on synchronous game value from the 3-coloring value](synchronous-value-transfer.md)

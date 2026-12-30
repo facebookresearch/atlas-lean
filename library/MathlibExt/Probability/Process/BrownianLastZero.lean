@@ -93,8 +93,13 @@ private abbrev inc (B : ℝ≥0 → Ω → ℝ) (a : ℝ≥0) (r : ℝ≥0) (ω 
 
 private noncomputable abbrev peak (V : ℝ≥0 → Ω → ℝ) (d : ℝ≥0) (ω : Ω) := ⨆ r : Icc 0 d, V r ω
 
--- A countable dense set of evaluations realizes the maximum as a measurable path functional.
-private lemma peak_factor (d : ℝ≥0) : ∃ F : (ℝ≥0 → ℝ) → ℝ, Measurable F ∧
+/-- **The maximum of a continuous path on an interval is a measurable functional of the path.** For
+every $d \ge 0$ there is a map $F$ from the real functions on $[0, \infty)$ to $\mathbb{R}$,
+measurable for the product σ-algebra, such that $F(v) = \max_{0 \le r \le d} v(r)$ for every
+continuous $v$.
+
+Source: derived here. -/
+public lemma peak_factor (d : ℝ≥0) : ∃ F : (ℝ≥0 → ℝ) → ℝ, Measurable F ∧
     ∀ v : ℝ≥0 → ℝ, Continuous v → F v = ⨆ r : Icc 0 d, v r := by
   have : Nonempty (Icc 0 d) := ⟨⟨0, le_rfl, zero_le⟩⟩
   obtain ⟨q, hq⟩ := TopologicalSpace.exists_dense_seq (Icc 0 d)

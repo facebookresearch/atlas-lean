@@ -14,8 +14,15 @@ public import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 /-!
 # Hermitian degree and semipositive completion construction requests
 
-The ground base, native curve degrees, whole model hermitian metric,
-original quotient operations and exact positivity predicates are fixed.
+The requests include assembling archimedean points from prescribed places and classifying model
+curves. On finite horizontal curves they ask for integral sections with finite cokernel and for
+independence of the horizontal degree from the chosen section. For schemes proper over a field,
+they ask that the cohomology of a line bundle and of the structure sheaf be finite-dimensional
+in degrees 0 and 1.
+
+In the fixed-gauge completion, the requests relate strong nefness, nefness and integrability
+and concern isometries and tensor products. Preservation of these properties under pullback is
+requested for morphisms with quasi-projective source and under boundary domination.
 No metric on an arbitrary open is asserted to extend to a model.
 Modelled on Yuan--Zhang, arXiv:2105.13587v9, Sections 1.1.4, 2.5--2.6 and A.4.1.
 The completion is the fixed-gauge completion of `BoundaryMetricCompletionModels`, not
@@ -35,45 +42,15 @@ open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
 
-/-- The source archimedean normalization is fixed on every ground-field scalar. -/
-public def_wanted complexPointExtension {K : Type} [Field K] {A : AdelicField K}
-    {X : Over (Spec (.of K))} (v : A.places) (N : StandardArchimedeanPlace (A := A) v)
-    (p : MathlibExt.AlgebraicGeometry.ValuedLineFibres.Point (A.completion v) (placeScheme A X v)) :
-    {E : ComplexPointExtension (A := A) (X := X) v p // ∀ a : A.completion v,
-      E.embedding (MathlibExt.AlgebraicGeometry.ValuedLineFibres.completionUnit _ _ p
-        (MathlibExt.AlgebraicGeometry.BerkovichAnalytification.scalarMap _ _ p.schemePoint a)) =
-          N.embedding a}
-
 /-- Given the actual standard places, every archimedean valued point has a normalized extension. -/
 public def_wanted archimedeanPoints {K : Type} [Field K] {A : AdelicField K}
     (X : Over (Spec (.of K)))
     (P : ∀ (v : A.places), IsArchimedean v → StandardArchimedeanPlace (A := A) v) :
     {S : ArchimedeanPoints (A := A) (X := X) // ∀ v hv, S.place v hv = P v hv}
 
-/-- Every proper integral arithmetic curve is an actual vertical or finite horizontal curve. -/
-public theorem_wanted arithmeticCurveClassification {Y : Scheme.{0}} (C : ModelCurve Y)
-    (L : Y.Modules) (hL : IsLineBundle L) :
-    (∃ (p : ℕ) (hp : Fact p.Prime), Nonempty (@Vertical Y C L p hp)) ∨ Horizontal C
-
 /-- Finite horizontal line modules have an actual integral section and finite cokernel. -/
 public def_wanted horizontalSection {Y : Scheme.{0}} (C : ModelCurve Y) (L : Y.Modules)
     (hL : IsLineBundle L) (Q : Horizontal C) : HorizontalSection C L
-
-/-- The literal cokernel and complex-embedding formula is independent of the section. -/
-public theorem_wanted horizontalDegreeIndependent {Y : Scheme.{0}} (C : ModelCurve Y)
-    (L : Y.Modules) (Q : Horizontal C) (H : HermitianLine (curveLine C L))
-    (s t : HorizontalSection C L) : horizontalDegree C L Q H s = horizontalDegree C L Q H t
-
-/-- Finiteness of coherent cohomology in degrees $0$ and $1$: let $k$ be a field,
-$f : Y \to \operatorname{Spec} k$ a proper morphism and $L$ a line bundle on $Y$. Then the
-cohomology groups $H^0(Y, L)$, $H^1(Y, L)$, $H^0(Y, \mathcal{O}_Y)$ and $H^1(Y, \mathcal{O}_Y)$,
-computed as right derived functors of global sections with the $k$-module structure given by $f$,
-are finite-dimensional over $k$. -/
-public theorem_wanted geometricCurveFinite {k : Type} [Field k] {Y : Scheme.{0}}
-    (f : Y ⟶ Spec (.of k)) [IsProper f] (L : Y.Modules) (hL : IsLineBundle L) :
-    FiniteDimensional k (cohomology f L 0) ∧ FiniteDimensional k (cohomology f L 1) ∧
-      FiniteDimensional k (cohomology f (structureModule Y) 0) ∧
-        FiniteDimensional k (cohomology f (structureModule Y) 1)
 
 end WantedExt.AlgebraicGeometry.HermitianModels
 
@@ -88,11 +65,6 @@ open MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
 
 variable {K : Type} [Field K] {A : AdelicField K} {X : Over (Spec (.of K))}
   {L M : X.left.Modules} (G : GroundBase (K := K)) (B : EffectiveBoundary A X)
-
-/-- Strong nefness is invariant under the actual completed algebraic isometry. -/
-public theorem_wanted isometryStronglyNef (m : FixedGaugeAdelicMetric (L := L) B)
-    (n : FixedGaugeAdelicMetric (L := M) B) (H : IsIsometric B m n) (hm : IsStronglyNef G B m) :
-    IsStronglyNef G B n
 
 /-- Strongly nef model limits satisfy the source's auxiliary-line nef definition. -/
 public theorem_wanted stronglyNefNef (m : FixedGaugeAdelicMetric (L := L) B)

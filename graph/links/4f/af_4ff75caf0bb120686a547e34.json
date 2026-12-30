@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/separators-and-greedy-deletion-in-ordered-dags/exists-deletion.md"}], "id": "af_4ff75caf0bb120686a547e34", "object": [{"location": {"declaration": "OrderedDAG.exists_deletion"}}]}

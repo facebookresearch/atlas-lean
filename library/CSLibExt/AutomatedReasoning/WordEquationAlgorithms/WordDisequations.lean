@@ -66,7 +66,8 @@ private theorem evalWord_map {W : Type*} (f : V → W) (τ : W → List α)
     (τ : W → List α) : (e.renameVariables f).Satisfies τ ↔ e.Satisfies (τ ∘ f) := by
   simp only [renameVariables, WordEq.Satisfies, evalWord_map]
 
-@[simp] private theorem evalWord_append (τ : V → List α) (u v : List (α ⊕ V)) :
+/-- Evaluating a concatenation gives the concatenation of the two evaluations. -/
+@[local simp] theorem evalWord_append (τ : V → List α) (u v : List (α ⊕ V)) :
     evalWord τ (u ++ v) = evalWord τ u ++ evalWord τ v :=
   List.flatMap_append
 

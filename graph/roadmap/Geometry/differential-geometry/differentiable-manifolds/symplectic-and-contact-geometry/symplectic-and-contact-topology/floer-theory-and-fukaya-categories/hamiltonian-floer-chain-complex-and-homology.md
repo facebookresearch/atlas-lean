@@ -41,10 +41,12 @@ Let $(M, \omega)$ be a closed $2n$-dimensional symplectic manifold ($n \ge 1$). 
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
+- [Sums that are finite below every action level form a free module over the Novikov ring](sums-finite-below-every-action-level.md), for the chain module in item 1
+- [Linear maps over the Novikov ring from counts with bounded loss of action](linear-maps-from-counts-with-bounded-action-loss.md), for the algebra in items 2 and 3
 
 ## Expansion
 
-An expansion into modular sub-results separates:
+The algebra has pages of its own: a count of Floer cylinders defines a linear map over the Novikov ring as soon as it is finite below every action level, respects the action and is invariant under recapping, and $\partial^2 = 0$ is then a quadratic relation between the counts. As these pages explain, the module over $\Lambda_\omega$ in item 1 is the module of the sums over all degrees, and $CF_k$ is a subspace of it. The analysis that supplies the counts remains to be split off; an expansion into modular sub-results separates:
 
 - **Exponential decay at nondegenerate ends:** showing finite-energy Floer cylinders converge exponentially to $1$-periodic orbits as $s \to \pm\infty$ (Audin–Damian, §8.9);
 - **Transversality for Floer cylinders:** proving comeagerness of regular loops $J_t$ for index $\le 2$ connecting trajectories (Floer–Hofer–Salamon 1995);

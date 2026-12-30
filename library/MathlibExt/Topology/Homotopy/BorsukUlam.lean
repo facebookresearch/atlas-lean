@@ -499,6 +499,21 @@ private theorem bu_tkMv_support_mono {n : ℕ} {b t : Fin n → ℤ} (hbt : bu_t
 
 /-! ## Chain cardinality bound -/
 
+/-- The moved sets measured from the bottom form a chain containing the empty set. -/
+private theorem bu_tkMv_chain {n : ℕ} {σ : Finset (Fin n → ℤ)} {b : Fin n → ℤ}
+    (hσ : bu_tkChain σ) (hbσ : b ∈ σ) (hbot : ∀ z ∈ σ, bu_tkLe b z) :
+    ∅ ∈ σ.image (bu_tkMv b) ∧
+      ∀ A ∈ σ.image (bu_tkMv b), ∀ B ∈ σ.image (bu_tkMv b), A ⊆ B ∨ B ⊆ A := by
+  constructor
+  · refine Finset.mem_image.mpr ⟨b, hbσ, ?_⟩
+    rw [bu_tkMv]
+    exact Finset.filter_false_of_mem (fun _ _ h => h rfl)
+  · intro A hA B hB
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hA
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hB
+    exact (hσ.2 z hz w hw).imp (bu_tkMv_mono_of_le (hbot z hz) (hbot w hw))
+      (bu_tkMv_mono_of_le (hbot w hw) (hbot z hz))
+
 /-- The moved sets of a chain form a chain of subsets with the extremal
 properties needed for the counting argument. -/
 private theorem bu_chain_card_bound {n : ℕ} {σ : Finset (Fin n → ℤ)}
@@ -532,17 +547,7 @@ private theorem bu_chain_card_bound {n : ℕ} {σ : Finset (Fin n → ℤ)}
     exact ew.symm
   have hC : (σ.image (bu_tkMv b)).card = σ.card :=
     Finset.card_image_of_injOn hinj
-  have hmemC : ∀ A ∈ σ.image (bu_tkMv b), ∀ B ∈ σ.image (bu_tkMv b),
-      A ⊆ B ∨ B ⊆ A := by
-    intro A hA B hB
-    rw [Finset.mem_image] at hA hB
-    obtain ⟨z, hz, rfl⟩ := hA
-    obtain ⟨w, hw, rfl⟩ := hB
-    rcases hσ.2 z hz w hw with h | h
-    · exact Or.inl ((bu_tkMv_le_iff hbt (hbot z hz) (htop z hz)
-        (hbot w hw) (htop w hw)).mp h)
-    · exact Or.inr ((bu_tkMv_le_iff hbt (hbot w hw) (htop w hw)
-        (hbot z hz) (htop z hz)).mp h)
+  have hmemC := (bu_tkMv_chain hσ hbσ hbot).2
   have hsubX : ∀ A ∈ σ.image (bu_tkMv b), A ⊆ bu_tkMv b t := by
     intro A hA
     rw [Finset.mem_image] at hA
@@ -624,6 +629,25 @@ private theorem bu_mem_tkExt {α : Type*} [DecidableEq α] {C : Finset (Finset �
     {X : Finset α} {M : Finset α} :
     M ∈ bu_tkExt C X ↔ M ∈ X.powerset ∧ M ∉ C ∧ ∀ A ∈ C, A ⊆ M ∨ M ⊆ A := by
   rw [bu_tkExt, Finset.mem_filter]
+
+/-- Either element of `B \ A` fills a missing rank between `A` and `B` in the chain. -/
+private theorem bu_insert_mem_tkExt_of_gap {α : Type*} [decEq : DecidableEq α]
+    {C : Finset (Finset α)} {A B X : Finset α}
+    (hle_sub : ∀ D ∈ C, ∀ E ∈ C, D.card ≤ E.card → D ⊆ E)
+    (hA : A ∈ C) (hB : B ∈ C) (hBX : B ⊆ X) (hcard : B.card = A.card + 2)
+    (hgap : A.card + 1 ∉ C.image Finset.card) :
+    ∀ a ∈ B \ A, insert a A ∈ bu_tkExt C X := by
+  intro a ha
+  obtain ⟨haB, haA⟩ := Finset.mem_sdiff.mp ha
+  have hsub : insert a A ⊆ B := Finset.insert_subset haB (hle_sub A hA B hB (by omega))
+  refine bu_mem_tkExt.mpr ⟨Finset.mem_powerset.mpr (hsub.trans hBX), ?_, ?_⟩
+  · intro hmem
+    exact hgap (Finset.mem_image.mpr ⟨_, hmem, Finset.card_insert_of_notMem haA⟩)
+  · intro D hD
+    have hne : D.card ≠ A.card + 1 := fun he => hgap (Finset.mem_image.mpr ⟨D, hD, he⟩)
+    by_cases hle : D.card ≤ A.card
+    · exact Or.inl ((hle_sub D hD A hA hle).trans (Finset.subset_insert a A))
+    · exact Or.inr (hsub.trans (hle_sub B hB D hD (by omega)))
 
 private theorem bu_gap_lemma {α : Type*} [DecidableEq α] {X : Finset α}
     {C : Finset (Finset α)} (hsubX : ∀ A ∈ C, A ⊆ X) (hempty : ∅ ∈ C)
@@ -732,73 +756,13 @@ private theorem bu_gap_lemma {α : Type*} [DecidableEq α] {X : Finset α}
     have haBA : a ∈ B \ A := by
       rw [haa'B]
       exact Finset.mem_insert_self a {a'}
-    have haB : a ∈ B := (Finset.mem_sdiff.mp haBA).1
     have haA : a ∉ A := (Finset.mem_sdiff.mp haBA).2
     have haBA' : a' ∈ B \ A := by
       rw [haa'B]
       exact Finset.mem_insert_of_mem (Finset.mem_singleton_self a')
-    have haB' : a' ∈ B := (Finset.mem_sdiff.mp haBA').1
-    have haA' : a' ∉ A := (Finset.mem_sdiff.mp haBA').2
-    have hBX : B ⊆ X := hsubX B hB
-    have haX : a ∈ X := hBX haB
-    have haX' : a' ∈ X := hBX haB'
-    have hAX : A ⊆ X := Finset.Subset.trans (hle_sub A hA B hB (by omega)) hBX
-    have hcardA : (insert a A).card = k := by
-      rw [Finset.card_insert_of_notMem haA, hAcard]
-      omega
-    have hcardA' : (insert a' A).card = k := by
-      rw [Finset.card_insert_of_notMem haA', hAcard]
-      omega
-    have hnotC : insert a A ∉ C := by
-      intro hcon
-      exact hknot (Finset.mem_image.mpr ⟨insert a A, hcon, hcardA⟩)
-    have hnotC' : insert a' A ∉ C := by
-      intro hcon
-      exact hknot (Finset.mem_image.mpr ⟨insert a' A, hcon, hcardA'⟩)
-    have hcompA : ∀ D ∈ C, D ⊆ insert a A ∨ insert a A ⊆ D := by
-      intro D hD
-      have hDcardle : D.card ≤ X.card := Finset.card_le_card (hsubX D hD)
-      by_cases hDk : D.card = k
-      · exfalso
-        have hmemD : D.card ∈ C.image Finset.card :=
-          Finset.mem_image.mpr ⟨D, hD, rfl⟩
-        rw [hDk] at hmemD
-        exact hknot hmemD
-      · by_cases hle : D.card ≤ k - 1
-        · left
-          have hDA : D ⊆ A := hle_sub D hD A hA (by omega)
-          exact Finset.Subset.trans hDA (Finset.subset_insert a A)
-        · right
-          have hge : k + 1 ≤ D.card := by omega
-          have hBD : B ⊆ D := hle_sub B hB D hD (by omega)
-          have hAD : A ⊆ D := Finset.Subset.trans
-            (hle_sub A hA B hB (by omega)) hBD
-          exact Finset.insert_subset (hBD haB) hAD
-    have hcompA' : ∀ D ∈ C, D ⊆ insert a' A ∨ insert a' A ⊆ D := by
-      intro D hD
-      have hDcardle : D.card ≤ X.card := Finset.card_le_card (hsubX D hD)
-      by_cases hDk : D.card = k
-      · exfalso
-        have hmemD : D.card ∈ C.image Finset.card :=
-          Finset.mem_image.mpr ⟨D, hD, rfl⟩
-        rw [hDk] at hmemD
-        exact hknot hmemD
-      · by_cases hle : D.card ≤ k - 1
-        · left
-          have hDA : D ⊆ A := hle_sub D hD A hA (by omega)
-          exact Finset.Subset.trans hDA (Finset.subset_insert a' A)
-        · right
-          have hge : k + 1 ≤ D.card := by omega
-          have hBD : B ⊆ D := hle_sub B hB D hD (by omega)
-          have hAD : A ⊆ D := Finset.Subset.trans
-            (hle_sub A hA B hB (by omega)) hBD
-          exact Finset.insert_subset (hBD haB') hAD
-    have hinsAX : insert a A ∈ bu_tkExt C X := by
-      rw [bu_tkExt, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨Finset.insert_subset haX hAX, hnotC, hcompA⟩
-    have hinsa'X : insert a' A ∈ bu_tkExt C X := by
-      rw [bu_tkExt, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨Finset.insert_subset haX' hAX, hnotC', hcompA'⟩
+    have hgap : A.card + 1 ∉ C.image Finset.card := by
+      rwa [show A.card + 1 = k by omega]
+    have hins := bu_insert_mem_tkExt_of_gap hle_sub hA hB (hsubX B hB) (by omega) hgap
     have hne : insert a A ≠ insert a' A := by
       intro hcon
       have hmem : a ∈ insert a' A := by
@@ -870,8 +834,8 @@ private theorem bu_gap_lemma {α : Type*} [DecidableEq α] {X : Finset α}
       · intro hM
         rw [Finset.mem_insert, Finset.mem_singleton] at hM
         rcases hM with rfl | rfl
-        · exact hinsAX
-        · exact hinsa'X
+        · exact hins a haBA
+        · exact hins a' haBA'
     rw [hExt, Finset.card_pair_eq_two_iff.mpr hne]
 
 /-! ## Cofacet classification -/
@@ -1391,6 +1355,23 @@ private theorem bu_mem_tkBox_natAbs {n m : ℕ} {z : Fin n → ℤ} :
     rw [Int.abs_eq_natAbs]
     exact_mod_cast h1
 
+/-- If `bu_tkBdry m σ` and `m > 0`, a step from `b ∈ σ` to `t` in the box leaves some
+coordinate of absolute value `m` fixed and nonzero. -/
+private theorem bu_bdry_fixed_coord {n m : ℕ} {σ : Finset (Fin n → ℤ)} {b t : Fin n → ℤ}
+    (hm : 1 ≤ m) (hbσ : b ∈ σ) (hbt : bu_tkLe b t) (ht : t ∈ bu_tkBox n m)
+    (hbd : bu_tkBdry m σ) :
+    ∃ i ∈ Finset.univ.filter (fun i => t i ≠ 0) \ bu_tkMv b t, (b i).natAbs = m := by
+  obtain ⟨i, hi⟩ := hbd b hbσ
+  rw [Int.abs_eq_natAbs] at hi
+  have hiN : (b i).natAbs = m := by exact_mod_cast hi
+  have hbi : b i ≠ 0 := by omega
+  refine ⟨i, Finset.mem_sdiff.mpr ⟨?_, ?_⟩, hiN⟩
+  · exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, bu_tkMv_support_mono hbt i hbi⟩
+  · intro hiX
+    have hlt := bu_tkMv_natAbs_lt hbt i (Finset.mem_filter.mp hiX).2
+    have hle := bu_mem_tkBox_natAbs.mp ht i
+    omega
+
 /-- A nonempty sub-singleton is the singleton. -/
 private theorem bu_eq_singleton_of_sub {α : Type*} {s : Finset α} {c : α}
     (hsub : s ⊆ {c}) (hne : s.Nonempty) : s = {c} := by
@@ -1555,28 +1536,8 @@ private theorem bu_tight_cofacet_count {n m : ℕ} (hm : 1 ≤ m)
   have hbt : bu_tkLe b t := htop b hbσ
   have hzn : ∀ z ∈ σ, bu_tkMv b z ⊆ bu_tkMv b t ∧ z = bu_tkPt b t (bu_tkMv b z) :=
     fun z hz => bu_tkMv_normal_a hbt (hbot z hz) (htop z hz)
-  have hMvbb : bu_tkMv b b = ∅ := by
-    rw [bu_tkMv]
-    exact Finset.filter_false_of_mem (fun x _ h => h rfl)
-  have hempty : (∅ : Finset (Fin n)) ∈ σ.image (bu_tkMv b) := by
-    have hmem : bu_tkMv b b ∈ σ.image (bu_tkMv b) :=
-      Finset.mem_image.mpr ⟨b, hbσ, rfl⟩
-    rw [hMvbb] at hmem
-    exact hmem
-  have hXmem : bu_tkMv b t ∈ σ.image (bu_tkMv b) :=
-    Finset.mem_image.mpr ⟨t, htσ, rfl⟩
-  have hcompC : ∀ A ∈ σ.image (bu_tkMv b), ∀ B ∈ σ.image (bu_tkMv b),
-      A ⊆ B ∨ B ⊆ A := by
-    intro A hA B hB
-    rw [Finset.mem_image] at hA hB
-    obtain ⟨z, hz, rfl⟩ := hA
-    obtain ⟨w, hw, rfl⟩ := hB
-    rcases hchainσ.2 z hz w hw with h | h
-    · exact Or.inl ((bu_tkMv_le_iff hbt (hbot z hz) (htop z hz)
-        (hbot w hw) (htop w hw)).mp h)
-    · exact Or.inr ((bu_tkMv_le_iff hbt (hbot w hw) (htop w hw)
-        (hbot z hz) (htop z hz)).mp h)
-  have hgap := bu_gap_lemma hsubX hempty hXmem hcompC
+  obtain ⟨hempty, hcompC⟩ := bu_tkMv_chain hchainσ hbσ hbot
+  have hgap := bu_gap_lemma hsubX hempty (Finset.mem_image_of_mem _ htσ) hcompC
   have hPtinj : Set.InjOn (bu_tkPt b t)
       (↑(bu_tkExt (σ.image (bu_tkMv b)) (bu_tkMv b t)) : Set (Finset (Fin n))) := by
     intro M1 h1m M2 h2m he
@@ -1646,26 +1607,8 @@ private theorem bu_tight_cofacet_count {n m : ℕ} (hm : 1 ≤ m)
       rw [hUp, Finset.card_image_of_injOn hPtinj, hExt2]
     have hnbd : ¬ bu_tkBdry m σ := by
       intro hbd
-      obtain ⟨i, hi⟩ := hbd b hbσ
-      have hiN : (b i).natAbs = m := by
-        rw [Int.abs_eq_natAbs] at hi
-        exact_mod_cast hi
-      by_cases hiX : i ∈ bu_tkMv b t
-      · have hne : t i ≠ b i := by
-          have h := hiX
-          rw [bu_tkMv, Finset.mem_filter] at h
-          exact h.2
-        have hlt : (b i).natAbs < (t i).natAbs := bu_tkMv_natAbs_lt hbt i hne
-        have hle : (t i).natAbs ≤ m := (bu_mem_tkBox_natAbs.mp (hsub htσ)) i
-        omega
-      · rw [hXT] at hiX
-        have hbi0 : b i = 0 := by
-          by_contra hcon
-          exact hiX (Finset.mem_filter.mpr ⟨Finset.mem_univ i,
-            bu_tkMv_support_mono hbt i hcon⟩)
-        have h0 : ((0 : ℤ)).natAbs = 0 := rfl
-        rw [hbi0, h0] at hiN
-        omega
+      have hfixed := bu_bdry_fixed_coord hm hbσ hbt (hsub htσ) hbd
+      simp [hXT] at hfixed
     exact ⟨fun hbd => absurd hbd hnbd, fun _ => hcard2⟩
   · obtain ⟨c, hT, hcX, hCX⟩ := hB
     have hTX : Finset.univ.filter (fun i => t i ≠ 0) \ bu_tkMv b t = {c} := by
@@ -1782,36 +1725,7 @@ private theorem bu_tight_cofacet_count {n m : ℕ} (hm : 1 ≤ m)
     have hbdy : bu_tkBdry m σ ↔ (b c).natAbs = m := by
       constructor
       · intro hbd
-        obtain ⟨i, hi⟩ := hbd b hbσ
-        have hiN : (b i).natAbs = m := by
-          rw [Int.abs_eq_natAbs] at hi
-          exact_mod_cast hi
-        by_cases hic : i = c
-        · rw [hic] at hiN
-          exact hiN
-        · exfalso
-          by_cases hiX : i ∈ bu_tkMv b t
-          · have hne : t i ≠ b i := by
-              have h := hiX
-              rw [bu_tkMv, Finset.mem_filter] at h
-              exact h.2
-            have hlt := bu_tkMv_natAbs_lt hbt i hne
-            have hle := (bu_mem_tkBox_natAbs.mp (hsub htσ)) i
-            omega
-          · have hiT : i ∉ Finset.univ.filter (fun i => t i ≠ 0) := by
-              intro hcon
-              rw [hT] at hcon
-              rw [Finset.mem_insert] at hcon
-              rcases hcon with h | h
-              · exact hic h
-              · exact hiX h
-            have hbi0 : b i = 0 := by
-              by_contra hcon
-              exact hiT (Finset.mem_filter.mpr ⟨Finset.mem_univ i,
-                bu_tkMv_support_mono hbt i hcon⟩)
-            have h0 : ((0 : ℤ)).natAbs = 0 := rfl
-            rw [hbi0, h0] at hiN
-            omega
+        simpa [hTX] using bu_bdry_fixed_coord hm hbσ hbt (hsub htσ) hbd
       · intro hceq z hz
         have hzc : z c = b c := by
           have hsubz : bu_tkMv b z ⊆ bu_tkMv b t :=
@@ -1943,26 +1857,8 @@ private theorem bu_loose_not_bdry {n m : ℕ} (hm : 1 ≤ m)
   obtain ⟨hXT, _hCX⟩ := hLoose hc
   have hbt : bu_tkLe b t := htop b hbσ
   intro hbd
-  obtain ⟨i, hi⟩ := hbd b hbσ
-  have hiN : (b i).natAbs = m := by
-    rw [Int.abs_eq_natAbs] at hi
-    exact_mod_cast hi
-  by_cases hiX : i ∈ bu_tkMv b t
-  · have hne : t i ≠ b i := by
-      have h := hiX
-      rw [bu_tkMv, Finset.mem_filter] at h
-      exact h.2
-    have hlt : (b i).natAbs < (t i).natAbs := bu_tkMv_natAbs_lt hbt i hne
-    have hle : (t i).natAbs ≤ m := (bu_mem_tkBox_natAbs.mp (hsub htσ)) i
-    omega
-  · rw [hXT] at hiX
-    have hbi0 : b i = 0 := by
-      by_contra hcon
-      exact hiX (Finset.mem_filter.mpr ⟨Finset.mem_univ i,
-        bu_tkMv_support_mono hbt i hcon⟩)
-    have h0 : ((0 : ℤ)).natAbs = 0 := rfl
-    rw [hbi0, h0] at hiN
-    omega
+  have hfixed := bu_bdry_fixed_coord hm hbσ hbt (hsub htσ) hbd
+  simp [hXT] at hfixed
 
 private theorem bu_loose_strict_growth {n : ℕ}
     {σ : Finset (Fin n → ℤ)}
@@ -2560,28 +2456,8 @@ private theorem bu_loose_upL_card {n m : ℕ} (hm : 1 ≤ m)
     rw [hXT]
     exact hjT
   have hjt : t j = b j := bu_tkMv_eq_off j hjX
-  have hMvbb : bu_tkMv b b = ∅ := by
-    rw [bu_tkMv]
-    exact Finset.filter_false_of_mem (fun x _ h => h rfl)
-  have hempty : (∅ : Finset (Fin n)) ∈ σ.image (bu_tkMv b) := by
-    have hmem : bu_tkMv b b ∈ σ.image (bu_tkMv b) :=
-      Finset.mem_image.mpr ⟨b, hbσ, rfl⟩
-    rw [hMvbb] at hmem
-    exact hmem
-  have hXmem : bu_tkMv b t ∈ σ.image (bu_tkMv b) :=
-    Finset.mem_image.mpr ⟨t, htσ, rfl⟩
-  have hcompC : ∀ A ∈ σ.image (bu_tkMv b), ∀ B ∈ σ.image (bu_tkMv b),
-      A ⊆ B ∨ B ⊆ A := by
-    intro A hA B hB
-    rw [Finset.mem_image] at hA hB
-    obtain ⟨z, hz, rfl⟩ := hA
-    obtain ⟨w, hw, rfl⟩ := hB
-    rcases hchainσ.2 z hz w hw with h | h
-    · exact Or.inl ((bu_tkMv_le_iff hbt (hbot z hz) (htop z hz)
-        (hbot w hw) (htop w hw)).mp h)
-    · exact Or.inr ((bu_tkMv_le_iff hbt (hbot w hw) (htop w hw)
-        (hbot z hz) (htop z hz)).mp h)
-  have hgap := bu_gap_lemma hsubX hempty hXmem hcompC
+  obtain ⟨hempty, hcompC⟩ := bu_tkMv_chain hchainσ hbσ hbot
+  have hgap := bu_gap_lemma hsubX hempty (Finset.mem_image_of_mem _ htσ) hcompC
   have hExtEmpty : bu_tkExt (σ.image (bu_tkMv b)) (bu_tkMv b t) = ∅ :=
     hgap.2.1 hCX
   set s0 : ℤ := (if β then 1 else -1) with hs0def

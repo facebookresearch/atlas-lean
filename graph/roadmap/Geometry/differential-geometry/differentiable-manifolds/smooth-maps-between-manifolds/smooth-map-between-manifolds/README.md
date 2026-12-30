@@ -20,6 +20,7 @@ The basic rules match calculus: the identity is $C^n$, composites of $C^n$ maps 
 - [Pairing of C^n maps into a product](pairing-of-cn-maps-into-a-product.md) — maps into products.
 - [Charts are C^n on their domains](charts-are-cn-on-their-domains.md) — charts of a C^n manifold.
 - [C^n maps between normed spaces](cn-maps-between-normed-spaces.md) — agreement with the usual notion.
+- [Smoothness and differentiability of every finite order](smoothness-at-every-finite-order.md)
 
 ## Sources
 

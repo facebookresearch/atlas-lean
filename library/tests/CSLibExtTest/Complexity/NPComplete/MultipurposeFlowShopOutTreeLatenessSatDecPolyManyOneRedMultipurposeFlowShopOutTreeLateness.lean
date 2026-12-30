@@ -33,4 +33,15 @@ example : ∃ f : List Bool → List Bool, ComplexityTheory.IsPolyTime f ∧
   · rw [← he]
     exact satDec_of_decodeCNF_eq_none rfl
 
+/-- A decoded output has a nonempty machine pool, no restriction on machine choice,
+nonnegative due dates, and zero lateness bound. In particular it cannot have two stages. -/
+example {x : List Bool} {i : MultipurposeFlowShopOutTreeLatenessInstance} (h : OneStageOutput x)
+    (hi : BitstringEncoding.bitDecode x = some i) :
+    0 < i.1 ∧ i.2.1 = [List.range i.1] ∧ (∀ d ∈ i.2.2.1, d.2 = 0) ∧ i.2.2.2.2 = (0, 0) := by
+  rcases h with rfl | ⟨m, dates, arcs, hm, hd, -, rfl⟩
+  · contradiction
+  rw [BitstringEncoding.bitDecode_bitEncode, Option.some.injEq] at hi
+  subst i
+  exact ⟨hm, rfl, hd, rfl⟩
+
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLateness

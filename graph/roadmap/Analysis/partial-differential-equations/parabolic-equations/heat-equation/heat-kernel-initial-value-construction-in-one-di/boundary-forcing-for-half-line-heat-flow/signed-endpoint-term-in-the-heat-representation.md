@@ -16,12 +16,9 @@ The kernel derivative is in the source coordinate at $y=0$, not in the observati
 ## Proof depends on
 
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
-- [Integral of a derivative on an ordered interval](../../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integration of a derivative in the Green identity.
-- [Product rule in integral form](../../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): Ivrii integrates once in time and twice in the source coordinate in deriving (3.2.13).
-
-## Expansion
-
-Supply the justification at spatial infinity under Remark 3.2.1(d) and for the moving-time Gaussian limit in the derivation of (3.2.13), pp. 108–109; the text takes the terminal limit but supplies no spatial cutoff estimates.
+- [Representation by reflected kernels for solutions continuous up to the endpoint](reflected-kernel-representation-up-to-the-endpoint.md)
+- [Boundary limits of the endpoint integrals for heat flow on a half-line](boundary-limits-of-heat-layer-integrals.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the limits in which the endpoint and the initial time are reached
 
 ## Sources
 

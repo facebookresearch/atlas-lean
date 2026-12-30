@@ -33,9 +33,10 @@ namespace CompletelyPositiveMap
 
 universe uA uB uJ
 
+section QuadraticForm
 
-variable {A : Type uA} [NonUnitalCStarAlgebra A]
-variable {B : Type uB} [NonUnitalCStarAlgebra B]
+variable {A : Type uA} [NonUnitalSemiring A] [StarRing A] [Module ℂ A]
+variable {B : Type uB} [NonUnitalSemiring B] [StarRing B] [Module ℂ B]
 
 private theorem quadraticForm_map_star_mul_self
     (phi : A →ₗ[ℂ] B) (k : ℕ) (R : CStarMatrix (Fin k) (Fin k) A) (b : Fin k → B) :
@@ -60,6 +61,11 @@ private theorem quadraticForm_map_star_mul_self
       Finset.sum_congr rfl fun i _ => Finset.sum_comm
     _ = ∑ r : Fin k, ∑ i : Fin k, ∑ j : Fin k,
         star (b i) * phi (star (R r i) * R r j) * b j := Finset.sum_comm
+
+end QuadraticForm
+
+variable {A : Type uA} [NonUnitalCStarAlgebra A]
+variable {B : Type uB} [NonUnitalCStarAlgebra B]
 
 section CanonicalGramCriterion
 

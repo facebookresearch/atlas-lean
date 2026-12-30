@@ -14,10 +14,6 @@ Let $B$ be a commutative integral domain of characteristic zero. For every nonze
 
 - [Local nilpotence of a derivation](local-nilpotence.md)
 
-## Expansion
-
-The proof uses the last two nonzero terms in the iteration starting from an element on which the derivation is nonzero. The domain statement does not require an embedded field.
-
 ## Sources
 
 - Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), *Journal of Pure and Applied Algebra* **224** (2020), no. 4, 106201, DOI `10.1016/j.jpaa.2019.106201`. Locators in arXiv:1806.10742v1: §1.1(iii), p. 2, first assertion; the rational-subring assumption belongs to the later localization statement.

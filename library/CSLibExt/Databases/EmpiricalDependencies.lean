@@ -161,18 +161,18 @@ def UniformFD (r : Finset (Tuple A D)) (X Y : Finset A) : Prop :=
 
 /-- **Functional dependencies as fibers with one projection.** Let $A$ be a finite type of
 attributes with decidable equality, $D$ a type of values with decidable equality, and $r$ a
-nonempty finite set of tuples, partial maps from $A$ to $D$. For finite sets $X, Y \subseteq A$,
+finite set of tuples, partial maps from $A$ to $D$. For finite sets $X, Y \subseteq A$,
 the functional dependency $X \to Y$ holds in $r$ (any two tuples of $r$ that agree on every
 attribute of $X$ agree on every attribute of $Y$) if and only if, for every tuple $x$, all the
 restrictions $t|_Y$ of the tuples $t \in r$ with $t|_X = x$ are equal. Here $t|_S$ agrees with $t$
-on $S$ and is undefined outside $S$. Nonemptiness is the source's setting, where the empirical
-distribution needs a row; the proof does not use it.
+on $S$ and is undefined outside $S$.
 
 Source: [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
 Implication*, Logical Methods in Computer Science 18(1) (2022) (Lemma 2.2,
-p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); stating it with the fibers of the
-rows in place of the empirical distribution is derived here. -/
-theorem fd_iff_uniformFD (r : Finset (Tuple A D)) (_hr : r.Nonempty) (X Y : Finset A) :
+p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); Kenig and Suciu assume $r$ is
+nonempty so the empirical distribution is defined, and stating the equivalence with row fibers for
+arbitrary finite $r$ (including $r = \emptyset$) is derived here. -/
+theorem fd_iff_uniformFD (r : Finset (Tuple A D)) (X Y : Finset A) :
     (⟨X, Y⟩ : FD A).HoldsIn (r : Set (Tuple A D)) ↔ UniformFD r X Y := by
   constructor
   · intro h x y z hy hz
@@ -192,7 +192,7 @@ theorem fd_iff_uniformFD (r : Finset (Tuple A D)) (_hr : r.Nonempty) (X Y : Fins
 
 /-- **Full exchange through product counts.** Let $A$ be a finite type of attributes with
 decidable equality, $D$ a type of values with decidable equality, $U \subseteq A$ a finite set,
-and $r$ a nonempty finite set of tuples, each a partial map from $A$ to $D$ defined exactly on the
+and $r$ a finite set of tuples, each a partial map from $A$ to $D$ defined exactly on the
 attributes of $U$. Let $X, Y, Z \subseteq A$ be finite sets with $X \cup Y \cup Z = U$; they may
 overlap. For a finite set $S \subseteq A$, the restriction $t|_S$ of a tuple $t$ agrees with $t$
 on $S$ and is undefined outside $S$; for a tuple $x$, write $r_x$ for the set of tuples $t \in r$
@@ -203,14 +203,12 @@ with $t|_X = x$. The following are equivalent:
   $\lvert r_x\rvert \cdot \lvert\{t \in r_x : t|_Y = b,\ t|_Z = c\}\rvert
   = \lvert\{t \in r_x : t|_Y = b\}\rvert \cdot \lvert\{t \in r_x : t|_Z = c\}\rvert$.
 
-Nonemptiness is the source's setting, where the empirical distribution needs a row; the proof does
-not use it.
-
 Source: [B. Kenig and D. Suciu, *Integrity Constraints Revisited: From Exact to Approximate
 Implication*, Logical Methods in Computer Science 18(1) (2022) (Lemma 2.2,
-p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); stating it with row counts in place
-of conditional independence under the empirical distribution is derived here. -/
-theorem fullExchange_iff_uniformCounts (r : Finset (Tuple A D)) (_hne : r.Nonempty)
+p. 5:5)][kenig2022integrity], which attributes it to Lee (1987); Kenig and Suciu assume $r$ is
+nonempty so the empirical distribution is defined, and stating the equivalence with row counts for
+arbitrary finite $r$ (including $r = \emptyset$) is derived here. -/
+theorem fullExchange_iff_uniformCounts (r : Finset (Tuple A D))
     (U X Y Z : Finset A) (hr : IsOver U r) (hcover : X ∪ Y ∪ Z = U) :
     FullExchange r X Y Z ↔ ∀ x : Tuple A D,
       ProductCounts (r.filter fun t => t.restrict X = x) (Tuple.restrict Y) (Tuple.restrict Z) := by

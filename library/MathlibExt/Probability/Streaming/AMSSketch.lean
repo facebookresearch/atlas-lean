@@ -262,14 +262,6 @@ private theorem sq_eq_add_offDiag (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -
       ring
   simp_rw [h, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-private theorem measurable_offDiag (hmeas : ∀ i, Measurable (ε i)) (m : ι → ℝ) :
-    Measurable (offDiag ε m) := by
-  unfold offDiag
-  refine Finset.measurable_fun_sum _ fun i _ => Finset.measurable_fun_sum _ fun j _ => ?_
-  split_ifs
-  · exact measurable_const.mul ((hmeas i).mul (hmeas j))
-  · exact measurable_const
-
 omit [Fintype ι] [DecidableEq ι] in
 private theorem integrable_corr [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
     (hsign : ∀ i ω, ε i ω = 1 ∨ ε i ω = -1) (i j k l : ι) (c : ℝ) :

@@ -7,7 +7,7 @@
 - [Alternating register automata on data trees become undecidable with upward moves or two registers](part-01/alternating-register-automata-on-data-trees.md)
 - [Visibly pushdown register automata](part-01/visibly-pushdown-register-automata.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](part-01/bisimilarity-of-visibly-pushdown-register.md)
-- [Emptiness of nested data class memory automata is undecidable](part-01/emptiness-of-nested-class-memory-automata.md)
+- [Emptiness of nested data class memory automata of level two is undecidable](part-01/emptiness-of-level-two-nested-class-memory-automata.md)
 - [Nonemptiness of alternating one-register automata on data ω-words is undecidable](part-01/nonemptiness-of-alternating-one-register.md)
 - [Synchronization of nondeterministic register automata is undecidable](part-01/synchronization-of-register-automata.md)
 - [Labeled Cert](part-01/labeled-cert.md)

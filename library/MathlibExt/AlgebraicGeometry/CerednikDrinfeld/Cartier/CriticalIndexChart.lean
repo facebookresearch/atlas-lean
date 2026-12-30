@@ -133,15 +133,15 @@ theorem cartierBaseChange_mem_gradedPiece (X : FormalODModule p B) (j : Zp2 p �
   rfl
 
 theorem cartierBaseChange_id (X : FormalODModule p B) {f : B →+* B'}
-    (h : (RingHom.id B').comp f = f) (m : CartierModule p (X.map f).F) :
-    X.cartierBaseChange (RingHom.id B') h m = m :=
+    (m : CartierModule p (X.map f).F) :
+    X.cartierBaseChange (RingHom.id B') (RingHom.id_comp f) m = m :=
   CartierModule.baseChangeEq_id _ m
 
 theorem cartierBaseChange_comp {B₃ : Type*} [CommRing B₃] (X : FormalODModule p B) {f : B →+* B'}
     {f' : B →+* B''} {f'' : B →+* B₃} (g : B' →+* B'') (hg : g.comp f = f') (g' : B'' →+* B₃)
-    (hg' : g'.comp f' = f'') (hgg' : (g'.comp g).comp f = f'') (m : CartierModule p (X.map f).F) :
+    (hg' : g'.comp f' = f'') (m : CartierModule p (X.map f).F) :
     X.cartierBaseChange g' hg' (X.cartierBaseChange g hg m) = X.cartierBaseChange
-        (g'.comp g) hgg' m :=
+        (g'.comp g) (by rw [RingHom.comp_assoc, hg, hg']) m :=
   CartierModule.baseChangeEq_baseChangeEq g g' _ _ _ m
 
 theorem cartierBaseChange_injective (X : FormalODModule p B) {f : B →+* B'} {f' : B →+* B''}
@@ -306,12 +306,12 @@ variable {B' : Type v} [CommRing B'] [Algebra B₀ B'] {B'' : Type w} [CommRing 
 
 theorem cartierMap_id (X : FormalODModule p B₀) (m : cartierObj X B') : cartierMap X
     (AlgHom.id B₀ B') m = m :=
-  X.cartierBaseChange_id _ m
+  X.cartierBaseChange_id m
 
 theorem cartierMap_comp (X : FormalODModule p B₀) {B₃ : Type*} [CommRing B₃] [Algebra B₀ B₃]
     (φ : B' →ₐ[B₀] B'') (ψ : B'' →ₐ[B₀] B₃) (m : cartierObj X B') :
     cartierMap X ψ (cartierMap X φ m) = cartierMap X (ψ.comp φ) m :=
-  X.cartierBaseChange_comp _ _ _ _ _ m
+  X.cartierBaseChange_comp _ _ _ _ m
 
 variable [CharP B' p] [CharP B'' p]
 
@@ -415,31 +415,44 @@ section Transition
 
 variable [CharP B p]
 
-theorem preInvariants_succ_le (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ)
-    (hV : ∀ g ∈ X.gradedPiece j i, verschiebung (verschiebung g) ∈ X.gradedPiece j i) :
+/-- `V` maps the graded piece `i` into the graded piece `i + 1`. -/
+private theorem verschiebung_mem_gradedPiece_succ (X : FormalODModule p B) (j : Zp2 p →+* B)
+    (i : ℕ) {g : CartierModule p X.F} (hg : g ∈ X.gradedPiece j i) :
+    verschiebung g ∈ X.gradedPiece j (i + 1) := by
+  intro c
+  rw [endAct_verschiebung, hg c, homothety_verschiebung, ← pow_mul,
+    show p ^ (i + 1) * p = p ^ (i + 2) by ring, apply_teichmuller_pow_pow_add_two]
+
+/-- `V ∘ V` preserves each graded piece, since pieces are indexed modulo `2`. -/
+private theorem verschiebung_verschiebung_mem_gradedPiece (X : FormalODModule p B)
+    (j : Zp2 p →+* B) (i : ℕ) {g : CartierModule p X.F} (hg : g ∈ X.gradedPiece j i) :
+    verschiebung (verschiebung g) ∈ X.gradedPiece j i := by
+  have h := verschiebung_mem_gradedPiece_succ X j (i + 1)
+    (verschiebung_mem_gradedPiece_succ X j i hg)
+  rwa [gradedPiece_add_two] at h
+
+theorem preInvariants_succ_le (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ) :
     preInvariants X j i (n + 1) ≤ preInvariants X j i n := by
   intro m hm
   refine ⟨hm.1, ?_⟩
   obtain ⟨g, hg, hgm⟩ := hm.2
-  refine ⟨verschiebung (verschiebung g), hV g hg, ?_⟩
+  refine ⟨verschiebung (verschiebung g), verschiebung_verschiebung_mem_gradedPiece X j i hg, ?_⟩
   rw [← hgm, show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring,
     Function.iterate_add_apply (⇑(verschiebung (p := p) (Φ := X.F))) (2 * n + 1) 2 g]
   rfl
 
-theorem vPowRange_succ_le (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ)
-    (hV : ∀ g ∈ X.gradedPiece j i, verschiebung (verschiebung g) ∈ X.gradedPiece j i) :
+theorem vPowRange_succ_le (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ) :
     vPowRange X j i (2 * (n + 1)) ≤ vPowRange X j i (2 * n) := by
   rintro m ⟨g, hg, hgm⟩
-  refine ⟨verschiebung (verschiebung g), hV g hg, ?_⟩
+  refine ⟨verschiebung (verschiebung g), verschiebung_verschiebung_mem_gradedPiece X j i hg, ?_⟩
   rw [← hgm, show 2 * (n + 1) = 2 * n + 2 by ring,
     Function.iterate_add_apply (⇑(verschiebung (p := p) (Φ := X.F))) (2 * n) 2 g]
   rfl
 
-def truncTransition (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ)
-    (hV : ∀ g ∈ X.gradedPiece j i, verschiebung (verschiebung g) ∈ X.gradedPiece j i) :
+def truncTransition (X : FormalODModule p B) (j : Zp2 p →+* B) (i n : ℕ) :
     truncInvariants X j i (n + 1) →+ truncInvariants X j i n :=
-  QuotientAddGroup.map _ _ (AddSubgroup.inclusion (preInvariants_succ_le X j i n hV))
-    fun _ hm => vPowRange_succ_le X j i n hV hm
+  QuotientAddGroup.map _ _ (AddSubgroup.inclusion (preInvariants_succ_le X j i n))
+    fun _ hm => vPowRange_succ_le X j i n hm
 
 end Transition
 

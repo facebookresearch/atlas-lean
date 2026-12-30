@@ -9,6 +9,7 @@ Root, Kummer and integral comparison tests for series, rearrangements and orders
 - [Summable inverse powers on a lattice](summable-inverse-powers-on-a-lattice/README.md)
 - [Summable norms imply summability](summable-norms-imply-summability/README.md)
 - [Summing logarithms yields an infinite product](summing-logarithms-yields-an-infinite-product/README.md)
+- [Nonvanishing of a product with summable deviations from one](nonzero-product-from-summable-deviations.md)
 - [Riemann rearrangement theorem](riemann-rearrangement-theorem/README.md)
 - [Root test](root-test/README.md)
 - [Sum–integral comparisons](sum-integral-comparisons/README.md)

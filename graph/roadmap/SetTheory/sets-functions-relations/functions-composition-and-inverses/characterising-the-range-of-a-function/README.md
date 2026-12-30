@@ -9,3 +9,4 @@ Squaring an integer always gives a nonnegative integer, but two is never a squar
 ## Statements
 
 - [Two conditions identify the range (`Set.range_eq_iff`)](two-conditions-identify-the-range.md).
+- [Image containment and preimages (`Set.image_subset_iff`)](image-containment-and-preimages.md).

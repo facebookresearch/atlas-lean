@@ -7,4 +7,4 @@ all of the same colour, such that each difference $x_{i+1} - x_i$ is a prime num
 
 ## Sources
 
-- Open Problem Garden, *2-accessibility of primes*, http://www.openproblemgarden.org/op/2_accessibility_of_primes: "Is the set of prime numbers 2-accessible?"
+- Open Problem Garden, *2-accessibility of primes*, http://www.openproblemgarden.org/op/2_accessibility_of_primes

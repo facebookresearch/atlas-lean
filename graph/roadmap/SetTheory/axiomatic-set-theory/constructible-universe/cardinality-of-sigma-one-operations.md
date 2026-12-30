@@ -17,7 +17,7 @@ formula.
 
 ## Proof depends on
 
-- [Lévy reflection theorem](../transitive-models-and-absoluteness/reflection-theorem.md)
+- [Lévy reflection theorem](../transitive-models-and-absoluteness/levy-reflection.md)
 - [Countable elementary submodels of (M, ∈)](../transitive-models-and-absoluteness/countable-elementary-submodel.md)
 - [Mostowski collapse of an extensional set](../transitive-models-and-absoluteness/mostowski-collapse.md)
 

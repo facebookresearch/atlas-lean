@@ -991,23 +991,6 @@ private theorem rc_level_step {V : Type*} [Finite V] (g : V → V) (v : V)
     exact hnot (rc_level_spec g (g v))
   omega
 
-private theorem rc_root_step {V : Type*} [Finite V] (g : V → V) (v : V)
-    (hv : v ∉ Function.periodicPts g) :
-    rc_root g (g v) = rc_root g v := by
-  classical
-  have hLpos : 0 < rc_level g v := by
-    by_contra hcon
-    have h0 : rc_level g v = 0 := by omega
-    rw [rc_level_zero_iff] at h0
-    exact hv h0
-  have hdecomp : rc_level g v - 1 + 1 = rc_level g v := by omega
-  unfold rc_root
-  rw [rc_level_step g v hv]
-  have hspec : g^[rc_level g v - 1] (g v) = g^[rc_level g v] v := by
-    conv_rhs => rw [← hdecomp]
-    exact (rc_iterate_succ_right g _ v).symm
-  exact hspec
-
 private theorem rc_root_periodic {V : Type*} [Finite V] (g : V → V) (v : V) :
     rc_root g v ∈ Function.periodicPts g :=
   rc_level_spec g v

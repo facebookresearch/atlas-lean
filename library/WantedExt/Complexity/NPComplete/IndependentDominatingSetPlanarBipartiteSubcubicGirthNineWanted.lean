@@ -22,7 +22,6 @@ NP-complete if V' is required to be both a dominating set and an independent set
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNineDefs
 
@@ -38,7 +37,7 @@ girth at least `9` (no cycle of length less than `9`), and a positive integer `K
 QUESTION: does `G` contain a set `S` of pairwise non-adjacent vertices with `|S| ≤ K` such that
 every vertex of `G` is in `S` or adjacent to a vertex of `S`?
 
-This is the restriction of INDEPENDENT DOMINATING SET (`IndependentDominatingSetWanted`) to the
+This is the restriction of INDEPENDENT DOMINATING SET (`IndependentDominatingSetDefs`) to the
 ISGCI class gc_1226, bipartite ∩ girth >= 9 ∩ maximum degree 3 ∩ planar. The instance type, the
 graph and the question are the parent's
 (`IndependentDominatingSet.IndependentDominatingSetInstance`,
@@ -55,24 +54,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction from
+SAT, `satDec_polyManyOneRed_independentDominatingSetPlanarBipartiteSubcubicGirthNine`, is proved in
+`CSLibExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNineHardness`.
 -/
 
 /-- **INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at least 9 belongs
 to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted independentDominatingSetPlanarBipartiteSubcubicGirthNine_mem_NP :
     independentDominatingSetPlanarBipartiteSubcubicGirthNineDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at
-least 9.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Zverovich and Zverovich (1995); ISGCI (gc_1226); Garey and
-Johnson (1979), [GT2]. -/
-public theorem_wanted satDec_polyManyOneRed_independentDominatingSetPlanarBipartiteSubcubicGirthNine
-    :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec independentDominatingSetPlanarBipartiteSubcubicGirthNineDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNine

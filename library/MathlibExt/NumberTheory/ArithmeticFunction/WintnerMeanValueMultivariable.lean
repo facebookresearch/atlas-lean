@@ -106,30 +106,6 @@ private lemma wG_succ (k : ℕ) (f : (Fin (k + 1) → ℕ) → ℂ) (n : Fin (k 
     intro dt _
     exact ite_eq_right (mt And.left h0)
 
-/-- Sum of `μ` over divisors: `∑ d ∈ n.divisors, μ d = [n = 1]`. -/
-private lemma sum_moebius_divisors (n : ℕ) (hn : 0 < n) :
-    ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℂ) = if n = 1 then 1 else 0 := by
-  have hiff := ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq
-    (R := ℂ) (f := fun m => if m = 1 then (1 : ℂ) else 0) (g := fun _ => 1)
-  have hhyp : ∀ m > 0, ∑ i ∈ m.divisors, (if i = 1 then (1 : ℂ) else 0) = 1 := by
-    intro m hm
-    rw [Finset.sum_eq_single 1]
-    · simp
-    · intro b _ hne
-      simp [hne]
-    · intro hcon
-      exact absurd (Nat.mem_divisors.mpr ⟨one_dvd m, ne_of_gt hm⟩) hcon
-  have hcon := (hiff.mp hhyp) n hn
-  simp only [mul_one] at hcon
-  have hstep : (∑ x ∈ n.divisorsAntidiagonal, (ArithmeticFunction.moebius x.1 : ℂ))
-      = ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℂ) := by
-    have hsd := Nat.sum_divisorsAntidiagonal
-      (M := ℂ) (fun a _ => (ArithmeticFunction.moebius a : ℂ)) (n := n)
-    beta_reduce at hsd
-    exact hsd
-  rw [hstep] at hcon
-  exact hcon
-
 /-- A `Fin`-indexed sum with a divisibility test equals the divisor sum. -/
 private lemma sum_fin_divisors (N : ℕ) (H : ℕ → ℂ) :
     (∑ d : Fin N, (if (d : ℕ) + 1 ∣ N then H ((d : ℕ) + 1) else 0))
@@ -161,124 +137,6 @@ private lemma sum_fin_divisors (N : ℕ) (H : ℕ → ℂ) :
       exact Nat.sub_add_cancel hepos
   · intro d _
     rfl
-
-/-- 1D Möbius inversion in double-sum form:
-    `∑_{d | N} ∑_{c | d} μ(c) Q(d/c) = Q(N)`. -/
-private lemma moebius_inv_1d (N : ℕ) (hN : 0 < N) (Q : ℕ → ℂ) :
-    ∑ d ∈ N.divisors, ∑ c ∈ d.divisors, (ArithmeticFunction.moebius c : ℂ) * Q (d / c)
-    = Q N := by
-  have hNne : N ≠ 0 := ne_of_gt hN
-  set S : Finset (Sigma fun _ : ℕ => ℕ) := N.divisors.sigma (fun d => d.divisors) with hSdef
-  set T : Finset (Sigma fun _ : ℕ => ℕ) := N.divisors.sigma (fun e => (N / e).divisors) with hTdef
-  have collapse : (∑ d ∈ N.divisors, ∑ c ∈ d.divisors,
-        (ArithmeticFunction.moebius c : ℂ) * Q (d / c))
-      = ∑ x ∈ S,
-        (ArithmeticFunction.moebius x.2 : ℂ) * Q (x.1 / x.2) := by
-    rw [hSdef, Finset.sum_sigma]
-  have expand : (∑ e ∈ N.divisors, Q e * ∑ c ∈ (N / e).divisors, (ArithmeticFunction.moebius c : ℂ))
-      = ∑ y ∈ T,
-        Q y.1 * (ArithmeticFunction.moebius y.2 : ℂ) := by
-    rw [hTdef, Finset.sum_sigma]
-    simp only [Finset.mul_sum]
-  have hbij : (∑ x ∈ S,
-        (ArithmeticFunction.moebius x.2 : ℂ) * Q (x.1 / x.2))
-      = ∑ y ∈ T,
-        Q y.1 * (ArithmeticFunction.moebius y.2 : ℂ) := by
-    refine Finset.sum_bij ?i ?_ ?_ ?_ ?_
-    · intro a _
-      exact Sigma.mk (a.1 / a.2) a.2
-    · intro a ha
-      have ha' := Finset.mem_sigma.mp ha
-      obtain ⟨hdN, hcd⟩ := ha'
-      rw [Nat.mem_divisors] at hdN hcd
-      have hc_pos : 0 < a.2 := Nat.pos_of_dvd_of_pos hcd.1 (Nat.pos_of_ne_zero hcd.2)
-      have hd_pos : 0 < a.1 := Nat.pos_of_ne_zero hcd.2
-      have he_pos : 0 < a.1 / a.2 := Nat.div_pos (Nat.le_of_dvd hd_pos hcd.1) hc_pos
-      have he_dvd : a.1 / a.2 ∣ N := dvd_trans (Nat.div_dvd_of_dvd hcd.1) hdN.1
-      have hNe_pos : 0 < N / (a.1 / a.2) := Nat.div_pos (Nat.le_of_dvd hN he_dvd) he_pos
-      obtain ⟨j, hj⟩ := hdN.1
-      have hde : (a.1 / a.2) * a.2 = a.1 := Nat.div_mul_cancel hcd.1
-      have hN_eq : N = (a.1 / a.2) * (a.2 * j) := by
-        calc N = a.1 * j := hj
-          _ = ((a.1 / a.2) * a.2) * j := by rw [hde]
-          _ = (a.1 / a.2) * (a.2 * j) := by ring
-      have hNe : N / (a.1 / a.2) = a.2 * j := by
-        rw [hN_eq]; exact Nat.mul_div_cancel_left _ he_pos
-      rw [hTdef, Finset.mem_sigma]
-      exact ⟨Nat.mem_divisors.mpr ⟨he_dvd, hNne⟩,
-        Nat.mem_divisors.mpr ⟨⟨j, hNe⟩, ne_of_gt hNe_pos⟩⟩
-    · intro a1 ha1 a2 ha2 h
-      rw [hSdef] at ha1 ha2
-      have ha1' := Finset.mem_sigma.mp ha1
-      have ha2' := Finset.mem_sigma.mp ha2
-      obtain ⟨d1, c1⟩ := a1
-      obtain ⟨d2, c2⟩ := a2
-      simp only [Nat.mem_divisors] at ha1' ha2'
-      have h1 : d1 / c1 = d2 / c2 := congrArg Sigma.fst h
-      have h2 : c1 = c2 := congrArg Sigma.snd h
-      subst h2
-      have hc : c1 ∣ d1 := ha1'.2.1
-      have hc2 : c1 ∣ d2 := ha2'.2.1
-      have hd : d1 = d2 := by
-        have e1 := Nat.div_mul_cancel hc
-        have e2 := Nat.div_mul_cancel hc2
-        rw [h1] at e1
-        exact e1.symm.trans e2
-      subst hd
-      rfl
-    · intro b hb
-      rw [hTdef] at hb
-      obtain ⟨e, c⟩ := b
-      rw [Finset.mem_sigma] at hb
-      obtain ⟨he_mem, hc_mem⟩ := hb
-      rw [Nat.mem_divisors] at he_mem hc_mem
-      have hedvd2 : e ∣ N := he_mem.1
-      have hNediv_ne : N / e ≠ 0 := hc_mem.2
-      have hcdvd : c ∣ N / e := hc_mem.1
-      have he_pos : 0 < e := Nat.pos_of_dvd_of_pos hedvd2 hN
-      have hNediv_pos : 0 < N / e := Nat.pos_of_ne_zero hNediv_ne
-      have hc_pos : 0 < c := Nat.pos_of_dvd_of_pos hcdvd hNediv_pos
-      have ⟨j, hj⟩ := hedvd2
-      obtain ⟨k, hk⟩ := hcdvd
-      have hcc : e * (N / e) = N := Nat.mul_div_cancel' hedvd2
-      have hN_eq : N = e * (c * k) := by
-        rw [hk] at hcc
-        exact hcc.symm
-      refine ⟨Sigma.mk (e * c) c, ?_, ?_⟩
-      · rw [hSdef, Finset.mem_sigma]
-        refine ⟨Nat.mem_divisors.mpr ⟨⟨k, by rw [hN_eq]; ring⟩, hNne⟩,
-          Nat.mem_divisors.mpr ⟨⟨e, mul_comm e c⟩, mul_ne_zero (ne_of_gt he_pos) (ne_of_gt hc_pos)⟩⟩
-      · have hcc2 : e * c / c = e := Nat.mul_div_cancel _ hc_pos
-        simp [hcc2]
-    · intro a _
-      obtain ⟨d, c⟩ := a
-      exact mul_comm _ _
-  have hmu : ∀ e ∈ N.divisors, (∑ c ∈ (N / e).divisors, (ArithmeticFunction.moebius c : ℂ))
-      = (if N / e = 1 then (1 : ℂ) else 0) := by
-    intro e he
-    apply sum_moebius_divisors
-    rw [Nat.mem_divisors] at he
-    exact Nat.div_pos (Nat.le_of_dvd hN he.1) (Nat.pos_of_dvd_of_pos he.1 hN)
-  have hfin : (∑ e ∈ N.divisors, Q e * ∑ c ∈ (N / e).divisors, (ArithmeticFunction.moebius c : ℂ))
-      = ∑ e ∈ N.divisors, (if e = N then Q e else 0) := by
-    apply Finset.sum_congr rfl
-    intro e he
-    rw [hmu e he]
-    by_cases h : e = N
-    · subst h
-      rw [Nat.div_self hN]
-      simp
-    · have hne : N / e ≠ 1 := by
-        intro hcon
-        apply h
-        rw [Nat.mem_divisors] at he
-        have hNe : N = e * (N / e) := (Nat.mul_div_cancel' he.1).symm
-        rw [hcon, mul_one] at hNe
-        exact hNe.symm
-      simp [h, hne]
-  rw [collapse, hbij, ← expand, hfin, Finset.sum_ite_eq']
-  have hmem : N ∈ N.divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hNne⟩
-  simp only [hmem, ite_true]
 
 /-- Multivariable Möbius inversion: for a tuple `n` of positive integers, `f n` is the sum
 of the Möbius convolution of `f` over all tuples of positive divisors of `n`. The tuples
@@ -462,8 +320,10 @@ theorem moebius_inversion_multivariable (k : ℕ) (f : (Fin k → ℕ) → ℂ) 
         (fun e => ∑ c ∈ e.divisors,
           (ArithmeticFunction.moebius c : ℂ) * f (Fin.cons ((e / c)) (fun i => n i.succ)))
     rw [hsplit2, hstep1, houter]
-    have h1d := moebius_inv_1d (n 0) (hn 0)
-      (fun e => f (Fin.cons e (fun i => n i.succ)))
+    have h1d := ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq
+      (g := fun e => f (Fin.cons e (fun i => n i.succ))) |>.mpr
+      (fun _ _ => Nat.sum_divisorsAntidiagonal (fun c e =>
+        (ArithmeticFunction.moebius c : ℂ) * f (Fin.cons e (fun i => n i.succ)))) (n 0) (hn 0)
     have hcons : Fin.cons (n 0) (fun i => n i.succ) = n := Fin.cons_self_tail n
     have hfn : f n = f (Fin.cons (n 0) (fun i => n i.succ)) := congrArg f hcons.symm
     rw [hfn]

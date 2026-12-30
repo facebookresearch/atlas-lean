@@ -8,23 +8,37 @@ resolution, which are induced as $H$-modules for every closed subgroup $H$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+For each closed subgroup $H$ of $G$, the remaining results are:
 
-- Proposition (1.3.6)(ii): an induced $G$-module is an induced $H$-module for every closed subgroup $H$ of $G$, and
-  $A^H$ is an induced $G/H$-module when $H$ is normal; its proof uses a homeomorphism $G \cong H \times G/H$
-  (Neukirch–Schmidt–Wingberg, Chapter I, §1, Exercise 4, as cited in the proof of (1.3.6));
-- the passage from the [acyclicity of induced modules](induced-modules-are-acyclic.md) over $G$ to every closed
-  subgroup $H$, as in the proof of (1.3.7).
+- A homeomorphism $G \cong H \times G/H$ compatible with right multiplication by $H$ on $G$ and on
+  the first factor, with trivial action on the space $G/H$ of left cosets.
+- For an induced $G$-module $M$, the restriction to $H$ is induced over $H$, and if $H$ is normal,
+  the fixed subgroup $M^H$ is induced over $G/H$ (Proposition (1.3.6)(ii)).
 
 ## Depends on
 
-- [Induced modules are acyclic](induced-modules-are-acyclic.md), for $\operatorname{Ind}_G(A)$ and acyclicity
+- [Induced modules are acyclic](induced-modules-are-acyclic.md), for the continuous function module
+  $\operatorname{Ind}_G(A)$ and its $G$-action
 - [Cohomology of a profinite group with discrete coefficients](cohomology-with-discrete-coefficients.md), for
-  the cohomology of the closed subgroups $H$
+  $H^n(H,M)$ and the standard resolution terms $X^n(G,A)$ with their diagonal action
+- [Restriction of discrete abelian actions](../../discrete-topological-representations-from-group/res.md),
+  for the restricted $H$-module structure on $M$
 
 ## Proof depends on
 
-- [Induced modules are acyclic](induced-modules-are-acyclic.md), for the acyclicity over $G$, applied to $H$
+- [Subgroup invariants](../subgroup-invariants.md), for the fixed subgroup $M^H$
+- [Continuous coinduction from the trivial group](../../coinduction-from-the-trivial-group.md), for the
+  equivalence between right translation and the action on $\operatorname{Ind}_G(A)$
+- [Exponential law for the ordinary compact-open topology](../../../../../Topology/not-yet-classified/exponential-law/curry-of-t2-space.md),
+  for the homeomorphism $C(H \times G/H,A) \cong C(H,C(G/H,A))$ of continuous mapping spaces
+- [Compact-open maps into a discrete space](../../../../../Topology/function-spaces/discrete-topology-of-compact-domain.md),
+  for the discreteness of $C(G/H,A)$ and $C(G^n,A)$
+- [Topology of iterated coinduction](../../continuous-coind-smul.md), for joint continuity of the action
+  on $C(G,V)$ when the action on the coefficient module $V$ is jointly continuous
+- [Cohomology commutes with direct limits](cohomology-commutes-with-direct-limits.md), for functoriality
+  of cohomology in the coefficients
+- [Induced modules are acyclic](induced-modules-are-acyclic.md), for vanishing in positive degrees over $H$
+  with coefficients in an induced $H$-module
 
 ## Sources
 

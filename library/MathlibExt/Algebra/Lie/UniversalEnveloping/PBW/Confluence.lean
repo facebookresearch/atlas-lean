@@ -21,13 +21,13 @@ in OrderedWord(I) →₀ R. For a prefix p, suffix s and x ∈ L, insertion
 means the finite basis expansion
 Ins_(p,s)(x) = ∑_i (b.repr(x))_i Norm(p ++ [i] ++ s).
 
-For every adjacent inversion i > j, normalization satisfies
+For every adjacent pair i,j, normalization satisfies
 Norm(p ++ [i,j] ++ s) =
 Norm(p ++ [j,i] ++ s) + Ins_(p,s)([b_i,b_j]).
-The relation holds for any chosen inverted pair. By skew-symmetry
-it gives the commutator identity in all index orientations; bilinear
-basis expansion gives the corresponding identity for arbitrary
-inserted vectors x,y ∈ L.
+For an adjacent inversion i > j this is the reduction step, and it
+holds for any chosen inverted pair; by lie_self and skew-symmetry it
+extends to all index orientations. Bilinear basis expansion gives the
+corresponding identity for arbitrary inserted vectors x,y ∈ L.
 
 The weight of a word is a_(length)+its inversion count, with
 a_0 = 0 and a_(n+1) = a_n+n²+1. It decreases under an inverted
@@ -78,12 +78,21 @@ private def bracketInsertion (b : Module.Basis I R L) (p s : List I) :
 
 private theorem pair_commutator_of_basis_identities (b : Module.Basis I R L)
     (p s : List I)
-    (h : ∀ i j : I,
+    (hinv : ∀ i j : I, j < i →
       normalize b (p ++ i :: j :: s) - normalize b (p ++ j :: i :: s) =
         normalizationInsertion b p s ⁅b i, b j⁆)
     (x y : L) :
     normalizationPair b p s x y - normalizationPair b p s y x =
       normalizationInsertion b p s ⁅x, y⁆ := by
+  have h : ∀ i j : I,
+      normalize b (p ++ i :: j :: s) - normalize b (p ++ j :: i :: s) =
+        normalizationInsertion b p s ⁅b i, b j⁆ := by
+    intro i j
+    rcases lt_trichotomy j i with hji | hji | hij
+    · exact hinv i j hji
+    · subst j
+      simp only [sub_self, lie_self, map_zero]
+    · rw [← lie_skew (b i) (b j), map_neg, ← hinv j i hij, neg_sub]
   have heq : normalizationPair b p s =
       (normalizationPair b p s).flip + bracketInsertion b p s := by
     apply b.ext
@@ -117,26 +126,15 @@ private theorem pair_commutator_of_smaller_reductions
     normalizationPair b p s x y - normalizationPair b p s y x =
       normalizationInsertion b p s ⁅x, y⁆ := by
   apply pair_commutator_of_basis_identities b p s
-  intro i j
-  rcases lt_trichotomy j i with hji | hji | hij
-  · have hw : List.inversionWeight (p ++ i :: j :: s) < List.inversionWeight xs :=
-      List.inversionWeight_lt_of_length_lt (by
-        simp only [List.length_append, List.length_cons]
-        omega)
-    have h := hsmall p i j s hji hw
-    rw [reductionValue] at h
-    rw [h]
-    abel
-  · subst j
-    simp only [sub_self, lie_self, map_zero]
-  · have hw : List.inversionWeight (p ++ j :: i :: s) < List.inversionWeight xs :=
-      List.inversionWeight_lt_of_length_lt (by
-        simp only [List.length_append, List.length_cons]
-        omega)
-    have h := hsmall p j i s hij hw
-    rw [reductionValue] at h
-    rw [h, ← lie_skew (b i) (b j), map_neg]
-    abel
+  intro i j hji
+  have hw : List.inversionWeight (p ++ i :: j :: s) < List.inversionWeight xs :=
+    List.inversionWeight_lt_of_length_lt (by
+      simp only [List.length_append, List.length_cons]
+      omega)
+  have h := hsmall p i j s hji hw
+  rw [reductionValue] at h
+  rw [h]
+  abel
 
 private theorem reductionValue_overlap_eq
     (b : Module.Basis I R L) (p s : List I) (i j k : I)
@@ -349,17 +347,27 @@ private theorem normalize_reduction_of_word (b : Module.Basis I R L) (xs : List 
               (hcanonical.symm.trans hword) hca hji hsmall)
 
 /-- For a commutative ring R, an R-Lie algebra L with ordered
-R-basis b, words p,s and indices j < i, the normal form satisfies
+R-basis b, words p,s and arbitrary indices i,j, the normal form
+satisfies
 Norm(p ++ [i,j] ++ s) =
 Norm(p ++ [j,i] ++ s) + Ins_(p,s)([b_i,b_j]).
 The insertion is the basis expansion of the bracket in the same
-prefix and suffix; the inverted pair may occur anywhere in the word. -/
+prefix and suffix; the pair may occur anywhere in the word. The
+adjacent-inversion case j < i, where the left side is reduced by
+one swap, is a special case; i = j and i < j follow from it by
+lie_self and skew-symmetry. -/
 theorem normalize_adjacent_inversion (b : Module.Basis I R L)
-    (p : List I) (i j : I) (s : List I) (hji : j < i) :
+    (p : List I) (i j : I) (s : List I) :
     normalize b (p ++ i :: j :: s) =
       normalize b (p ++ j :: i :: s) +
-        normalizationInsertion b p s ⁅b i, b j⁆ :=
-  normalize_reduction_of_word b (p ++ i :: j :: s) p i j s rfl hji
+        normalizationInsertion b p s ⁅b i, b j⁆ := by
+  rcases lt_trichotomy j i with hji | hji | hij
+  · exact normalize_reduction_of_word b (p ++ i :: j :: s) p i j s rfl hji
+  · subst j
+    simp only [lie_self, map_zero, add_zero]
+  · rw [normalize_reduction_of_word b (p ++ j :: i :: s) p j i s rfl hij,
+      reductionValue, ← lie_skew (b i) (b j), map_neg]
+    abel
 
 /-- For a commutative ring R and an R-Lie algebra L with
 ordered R-basis b, every p,s and i,j satisfy
@@ -370,14 +378,8 @@ theorem normalize_basis_relation (b : Module.Basis I R L)
     (p : List I) (i j : I) (s : List I) :
     normalize b (p ++ i :: j :: s) - normalize b (p ++ j :: i :: s) =
       normalizationInsertion b p s ⁅b i, b j⁆ := by
-  rcases lt_trichotomy j i with hji | hji | hij
-  · rw [normalize_adjacent_inversion b p i j s hji]
-    abel
-  · subst j
-    simp only [sub_self, lie_self, map_zero]
-  · rw [normalize_adjacent_inversion b p j i s hij,
-      ← lie_skew (b i) (b j), map_neg]
-    abel
+  rw [normalize_adjacent_inversion b p i j s]
+  abel
 
 /-- For a commutative ring R and an R-Lie algebra L with
 ordered R-basis b, let Pair_(p,s)(x,y) be the bilinear basis
@@ -389,6 +391,7 @@ theorem normalizationPair_commutator (b : Module.Basis I R L)
     (p s : List I) (x y : L) :
     normalizationPair b p s x y - normalizationPair b p s y x =
       normalizationInsertion b p s ⁅x, y⁆ :=
-  pair_commutator_of_basis_identities b p s (normalize_basis_relation b p · · s) x y
+  pair_commutator_of_basis_identities b p s
+    (fun i j _ => normalize_basis_relation b p i j s) x y
 
 end UniversalEnvelopingAlgebra.PBW

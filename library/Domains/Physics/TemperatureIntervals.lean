@@ -140,6 +140,9 @@ not assert existence of a synthesized exchanger network.
 Either stream family may be empty. If both are empty, there are no levels or intervals and the
 existing empty cascade applies. The default in `getD` is never used for an interval endpoint.
 
+Mohanty assumes `0 < ΔTmin`; the shifted-interval construction and energy-balance identities for
+any real `ΔTmin` are derived here.
+
 Source: Dr. B. Mohanty, *Process Integration*, NPTEL course 103107094, Module 4, Lecture 13,
 *Problem Table Algorithm – 2nd Part*, shifted-temperature intervals and hot and cold utility
 targets.
@@ -147,7 +150,6 @@ targets.
 public theorem heatStreams_temperatureIntervals
     (h c : ℕ) (hotSupply hotTarget hotCapacity : Fin h → ℝ)
     (coldSupply coldTarget coldCapacity : Fin c → ℝ) (ΔTmin : ℝ)
-    (hΔ : 0 < ΔTmin)
     (hHotTemperatures : ∀ j, hotTarget j < hotSupply j)
     (hColdTemperatures : ∀ j, coldSupply j < coldTarget j)
     (hHotCapacity : ∀ j, 0 < hotCapacity j)
@@ -185,7 +187,6 @@ public theorem heatStreams_temperatureIntervals
       cascade.coldUtility = cascade.residual cascade.minimumHotUtility (Fin.last n) ∧
       0 ≤ cascade.coldUtility := by
   intro endpoints levels n upper lower width hotActive coldActive hotRate coldRate
-  have _ := hΔ
   have hlevels : levels = endpoints.sort (· ≥ ·) := rfl
   have hmem : levels.toFinset = endpoints := by
     rw [hlevels]

@@ -19,6 +19,11 @@ For an adjunction l ⊣ r in a bicategory B, construct the monad on its source w
 - [Modifications of lax transformations between lax functors](bicategorical-prerequisites/transformations/modifications-lax-lax.md)
 - [Bicategory of lax functors and lax transformations](bicategorical-prerequisites/transformations/lax-lax-bicategory.md)
 
+## Proof depends on
+
+- [Naturality of the left unitor in a bicategory](../naturality-of-the-left-unitor-in-a-bicategory.md)
+- [Exchange of left and right whiskering in a bicategory](../exchange-of-left-and-right-whiskering-in-a-bicategory.md)
+
 ## Expansion
 
 1. The monad induced by an adjunction, retaining its unit, counit and the associators in the multiplication.

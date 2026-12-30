@@ -932,60 +932,58 @@ public theorem graftAt_eq_some_of_mem {y : V} {newChild t : Tree V}
         obtain ⟨cs', hcs'⟩ := graftAtList_eq_some_of_exists hchild
         exact ⟨.node r cs', by simp [graftAt, hr, hcs']⟩
 
-
-
-
-
-private theorem mem_flatMap_graftAtList {y v : V} {newChild : Tree V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', graftAt y newChild c = some t' →
-        (v ∈ Tree.vertices t' ↔
-          v ∈ Tree.vertices c ∨ v ∈ Tree.vertices newChild)) →
-      ∀ (ds' : List (Tree V)),
-      graftAt.graftAtList y newChild ds = some ds' →
-      (v ∈ ds'.flatMap Tree.vertices ↔
-        v ∈ ds.flatMap Tree.vertices ∨ v ∈ Tree.vertices newChild) := by
-  intro ds hih ds' h
-  induction ds generalizing ds' with
-  | nil =>
-      have hnil : graftAt.graftAtList y newChild [] = none := rfl
-      rw [hnil] at h
-      cases h
-  | cons c ds ihl =>
+-- Up to permutation, grafting in a child list replaces one child and keeps all its siblings.
+private theorem graftAtList_eq_some_spec {y : V} {newChild : Tree V}
+    {cs cs' : List (Tree V)} (h : graftAt.graftAtList y newChild cs = some cs') :
+    ∃ c ∈ cs, ∃ c' rest, graftAt y newChild c = some c' ∧
+      cs.Perm (c :: rest) ∧ cs'.Perm (c' :: rest) := by
+  induction cs generalizing cs' with
+  | nil => simp [graftAt.graftAtList] at h
+  | cons c cs ih =>
       cases hc : graftAt y newChild c with
       | some c' =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              some (c' :: ds) := by simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          have hcs : (c' :: ds : List (Tree V)) = ds' := Option.some.inj h
-          rw [← hcs]
-          simp only [List.flatMap_cons, List.mem_append]
-          have hic := hih c (by simp) c' hc
-          constructor
-          · rintro (hv | hv)
-            · exact (hic.mp hv).elim (fun hv => Or.inl (Or.inl hv)) Or.inr
-            · exact Or.inl (Or.inr hv)
-          · rintro ((hv | hv) | hv)
-            · exact Or.inl (hic.mpr (Or.inl hv))
-            · exact Or.inr hv
-            · exact Or.inl (hic.mpr (Or.inr hv))
+          simp only [graftAt.graftAtList, hc, Option.some.injEq] at h
+          subst cs'
+          exact ⟨c, List.mem_cons_self, c', cs, hc, .refl _, .refl _⟩
       | none =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              (graftAt.graftAtList y newChild ds).map (c :: ·) := by
-            simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          obtain ⟨ds₀, hds₀, hds⟩ := Option.map_eq_some_iff.mp h
-          rw [← hds]
-          have hrest := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd)) ds₀ hds₀
-          simp only [List.flatMap_cons, List.mem_append]
-          constructor
-          · rintro (hv | hv)
-            · exact Or.inl (Or.inl hv)
-            · exact (hrest.mp hv).elim (fun hv => Or.inl (Or.inr hv)) Or.inr
-          · rintro ((hv | hv) | hv)
-            · exact Or.inl hv
-            · exact Or.inr (hrest.mpr (Or.inl hv))
-            · exact Or.inr (hrest.mpr (Or.inr hv))
+          simp only [graftAt.graftAtList, hc] at h
+          obtain ⟨ds, hds, rfl⟩ := Option.map_eq_some_iff.mp h
+          obtain ⟨d, hd, d', rest, hg, hp, hp'⟩ := ih hds
+          exact ⟨d, List.mem_cons_of_mem c hd, d', c :: rest, hg,
+            (hp.cons c).trans (.swap _ _ _), (hp'.cons c).trans (.swap _ _ _)⟩
+
+private theorem graftAt_node_eq_some {r y : V} {newChild t' : Tree V} {cs : List (Tree V)}
+    (h : graftAt y newChild (.node r cs) = some t') :
+    (r = y ∧ t' = .node r (cs ++ [newChild])) ∨
+      ∃ cs', graftAt.graftAtList y newChild cs = some cs' ∧ t' = .node r cs' := by
+  rw [graftAt] at h
+  split at h
+  · exact .inl ⟨by assumption, (Option.some.inj h).symm⟩
+  · obtain ⟨cs', hcs, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact .inr ⟨cs', hcs, rfl⟩
+
+omit [DecidableEq V] in
+private theorem perm_rotate3 (a b c : List V) :
+    ((a ++ b) ++ c).Perm ((a ++ c) ++ b) := by
+  rw [List.append_assoc, List.append_assoc]
+  exact List.Perm.append_left a List.perm_append_comm
+
+private theorem graftAt_eq_some_spec {y : V} {newChild t t' : Tree V}
+    (h : graftAt y newChild t = some t') :
+    t'.root = t.root ∧ (Tree.vertices t').Perm (Tree.vertices t ++ Tree.vertices newChild) := by
+  induction t using Tree.children_ind generalizing t' with
+  | node r cs ih =>
+      rcases graftAt_node_eq_some h with ⟨-, rfl⟩ | ⟨cs', hcs, rfl⟩
+      · refine ⟨rfl, List.Perm.of_eq ?_⟩
+        simp [Tree.vertices_node, List.flatMap_append]
+      · obtain ⟨c, hc, c', rest, hg, hp, hp'⟩ := graftAtList_eq_some_spec hcs
+        refine ⟨rfl, ?_⟩
+        rw [Tree.vertices_node, Tree.vertices_node, List.cons_append]
+        apply List.Perm.cons
+        refine (hp'.flatMap_right Tree.vertices).trans ?_
+        refine List.Perm.trans ?_ ((hp.flatMap_right Tree.vertices).symm.append_right _)
+        rw [List.flatMap_cons, List.flatMap_cons]
+        exact ((ih c hc hg).2.append_right _).trans (perm_rotate3 _ _ _)
 
 /-- **Vertices after grafting.** Let $t$ and $C$ be trees and $y$ a vertex. If grafting $C$ at
 $y$ in $t$, that is, attaching $C$ as a new last child of a node labelled $y$, produces the
@@ -994,198 +992,25 @@ a vertex of $C$. -/
 public theorem mem_vertices_graftAt {y v : V} {newChild : Tree V} :
     ∀ {t t' : Tree V}, graftAt y newChild t = some t' →
       (v ∈ Tree.vertices t' ↔ v ∈ Tree.vertices t ∨ v ∈ Tree.vertices newChild) := by
-  intro t
-  induction t using Tree.children_ind with
-  | node r cs ih =>
-      intro t' h
-      by_cases hr : r = y
-      · have heq : graftAt y newChild (.node r cs) =
-            some (.node r (cs ++ [newChild])) := by simp [graftAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r (cs ++ [newChild]) : Tree V) = t' :=
-          Option.some.inj h
-        rw [← hst]
-        simp only [Tree.vertices_node, List.flatMap_append, List.flatMap_cons,
-          List.flatMap_nil, List.append_nil, List.mem_cons, List.mem_append]
-        constructor
-        · rintro (hv | hv | hv)
-          · exact Or.inl (Or.inl hv)
-          · exact Or.inl (Or.inr hv)
-          · exact Or.inr hv
-        · rintro ((hv | hv) | hv)
-          · exact Or.inl hv
-          · exact Or.inr (Or.inl hv)
-          · exact Or.inr (Or.inr hv)
-      · have heq : graftAt y newChild (.node r cs) =
-            (graftAt.graftAtList y newChild cs).map (.node r) := by
-          simp [graftAt, hr]
-        rw [heq] at h
-        obtain ⟨cs', hcs', hcs⟩ := Option.map_eq_some_iff.mp h
-        rw [← hcs]
-        have hflat := mem_flatMap_graftAtList cs ih cs' hcs'
-        simp only [Tree.vertices_node, List.mem_cons]
-        constructor
-        · rintro (hv | hv)
-          · exact Or.inl (Or.inl hv)
-          · exact (hflat.mp hv).elim (fun hv => Or.inl (Or.inr hv)) Or.inr
-        · rintro ((hv | hv) | hv)
-          · exact Or.inl hv
-          · exact Or.inr (hflat.mpr (Or.inl hv))
-          · exact Or.inr (hflat.mpr (Or.inr hv))
+  intro t t' h
+  rw [(graftAt_eq_some_spec h).2.mem_iff, List.mem_append]
 
 /-- **Grafting keeps the root.** Let $T$ and $N$ be rooted ordered trees and $y$ a vertex. If
 grafting $N$ into $T$ at $y$ is defined and yields the tree $T'$, then the root of $T'$ equals the
 root of $T$. -/
 public theorem root_graftAt {y : V} {newChild : Tree V} :
     ∀ {t t' : Tree V}, graftAt y newChild t = some t' → t'.root = t.root := by
-  intro t
-  induction t using Tree.children_ind with
-  | node r cs _ =>
-      intro t' h
-      by_cases hr : r = y
-      · have heq : graftAt y newChild (.node r cs) =
-            some (.node r (cs ++ [newChild])) := by simp [graftAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r (cs ++ [newChild]) : Tree V) = t' :=
-          Option.some.inj h
-        subst hst
-        rfl
-      · have heq : graftAt y newChild (.node r cs) =
-            (graftAt.graftAtList y newChild cs).map (.node r) := by
-          simp [graftAt, hr]
-        rw [heq] at h
-        obtain ⟨cs', -, hcs⟩ := Option.map_eq_some_iff.mp h
-        rw [← hcs]
-        rfl
+  intro t t' h
+  exact (graftAt_eq_some_spec h).1
 
-private theorem adjacentList_graftAtList {y a b : V} {newChild : Tree V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', graftAt y newChild c = some t' →
-        (Adjacent a b t' ↔ Adjacent a b c ∨ Adjacent a b newChild ∨
-          (a = y ∧ b = newChild.root) ∨ (a = newChild.root ∧ b = y))) →
-      ∀ (ds' : List (Tree V)),
-      graftAt.graftAtList y newChild ds = some ds' →
-      (Adjacent.AdjacentList a b ds' ↔ Adjacent.AdjacentList a b ds ∨
-        Adjacent a b newChild ∨ (a = y ∧ b = newChild.root) ∨
-          (a = newChild.root ∧ b = y)) := by
-  intro ds hih ds' h
-  induction ds generalizing ds' with
-  | nil =>
-      have hnil : graftAt.graftAtList y newChild ([] : List (Tree V)) = none :=
-        rfl
-      rw [hnil] at h
-      cases h
-  | cons c ds ihl =>
-      cases hc : graftAt y newChild c with
-      | some c' =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              some (c' :: ds) := by simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          have hcs : (c' :: ds : List (Tree V)) = ds' := Option.some.inj h
-          rw [← hcs]
-          have hcons' : Adjacent.AdjacentList a b (c' :: ds) ↔
-              Adjacent a b c' ∨ Adjacent.AdjacentList a b ds := Iff.rfl
-          have hcons : Adjacent.AdjacentList a b (c :: ds) ↔
-              Adjacent a b c ∨ Adjacent.AdjacentList a b ds := Iff.rfl
-          rw [hcons', hcons]
-          have hic := hih c (by simp) c' hc
-          rw [hic]
-          constructor
-          · rintro ((h | h | h | h) | h)
-            · exact Or.inl (Or.inl h)
-            · exact Or.inr (Or.inl h)
-            · exact Or.inr (Or.inr (Or.inl h))
-            · exact Or.inr (Or.inr (Or.inr h))
-            · exact Or.inl (Or.inr h)
-          · rintro ((h | h) | h | h | h)
-            · exact Or.inl (Or.inl h)
-            · exact Or.inr h
-            · exact Or.inl (Or.inr (Or.inl h))
-            · exact Or.inl (Or.inr (Or.inr (Or.inl h)))
-            · exact Or.inl (Or.inr (Or.inr (Or.inr h)))
-      | none =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              (graftAt.graftAtList y newChild ds).map (c :: ·) := by
-            simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          obtain ⟨ds₀, hds₀, hds⟩ := Option.map_eq_some_iff.mp h
-          rw [← hds]
-          have hrest := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd))
-            ds₀ hds₀
-          have hcons' : Adjacent.AdjacentList a b (c :: ds₀) ↔
-              Adjacent a b c ∨ Adjacent.AdjacentList a b ds₀ := Iff.rfl
-          have hcons : Adjacent.AdjacentList a b (c :: ds) ↔
-              Adjacent a b c ∨ Adjacent.AdjacentList a b ds := Iff.rfl
-          rw [hcons', hcons, hrest]
-          constructor
-          · rintro (h | h | h | h | h)
-            · exact Or.inl (Or.inl h)
-            · exact Or.inl (Or.inr h)
-            · exact Or.inr (Or.inl h)
-            · exact Or.inr (Or.inr (Or.inl h))
-            · exact Or.inr (Or.inr (Or.inr h))
-          · rintro ((h | h) | h | h | h)
-            · exact Or.inl h
-            · exact Or.inr (Or.inl h)
-            · exact Or.inr (Or.inr (Or.inl h))
-            · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-            · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
-
-private theorem exists_root_graftAtList {y b : V} {newChild : Tree V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', graftAt y newChild c = some t' → t'.root = c.root) →
-      ∀ (ds' : List (Tree V)),
-      graftAt.graftAtList y newChild ds = some ds' →
-      ((∃ c ∈ ds', c.root = b) ↔ ∃ c ∈ ds, c.root = b) := by
-  intro ds hih ds' h
-  induction ds generalizing ds' with
-  | nil =>
-      have hnil : graftAt.graftAtList y newChild ([] : List (Tree V)) = none :=
-        rfl
-      rw [hnil] at h
-      cases h
-  | cons c ds ihl =>
-      cases hc : graftAt y newChild c with
-      | some c' =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              some (c' :: ds) := by simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          have hcs : (c' :: ds : List (Tree V)) = ds' := Option.some.inj h
-          rw [← hcs]
-          have hroot : c'.root = c.root := hih c (by simp) c' hc
-          constructor
-          · rintro ⟨d, hd, hdroot⟩
-            rw [List.mem_cons] at hd
-            rcases hd with rfl | hd
-            · exact ⟨c, List.mem_cons_self, hroot.symm.trans hdroot⟩
-            · exact ⟨d, List.mem_cons_of_mem c hd, hdroot⟩
-          · rintro ⟨d, hd, hdroot⟩
-            rw [List.mem_cons] at hd
-            rcases hd with rfl | hd
-            · exact ⟨c', List.mem_cons_self, hroot.trans hdroot⟩
-            · exact ⟨d, List.mem_cons_of_mem c' hd, hdroot⟩
-      | none =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              (graftAt.graftAtList y newChild ds).map (c :: ·) := by
-            simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          obtain ⟨ds₀, hds₀, hds⟩ := Option.map_eq_some_iff.mp h
-          rw [← hds]
-          have hrest := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd))
-            ds₀ hds₀
-          constructor
-          · rintro ⟨d, hd, hdroot⟩
-            rw [List.mem_cons] at hd
-            rcases hd with rfl | hd
-            · exact ⟨d, List.mem_cons_self, hdroot⟩
-            · obtain ⟨e, he, heroot⟩ := hrest.mp ⟨d, hd, hdroot⟩
-              exact ⟨e, List.mem_cons_of_mem c he, heroot⟩
-          · rintro ⟨d, hd, hdroot⟩
-            rw [List.mem_cons] at hd
-            rcases hd with rfl | hd
-            · exact ⟨d, List.mem_cons_self, hdroot⟩
-            · obtain ⟨e, he, heroot⟩ := hrest.mpr ⟨d, hd, hdroot⟩
-              exact ⟨e, List.mem_cons_of_mem c he, heroot⟩
+-- Separate a child and its incident edge from the rest, irrespective of sibling order.
+omit [DecidableEq V] in
+private theorem adjacent_node_of_perm_cons {a b r : V} {cs rest : List (Tree V)} {c : Tree V}
+    (hp : cs.Perm (c :: rest)) :
+    Adjacent a b (.node r cs) ↔ Adjacent a b (.node r rest) ∨ Adjacent a b c ∨
+      (a = r ∧ b = c.root) ∨ (a = c.root ∧ b = r) := by
+  simp only [adjacent_node, adjacentList_iff, hp.mem_iff, List.exists_mem_cons_iff,
+    and_or_left, eq_comm, and_comm, or_assoc, or_left_comm, or_comm]
 
 /-- **Edges after grafting.** Let $t$ and $u$ be rooted trees and $y$ a vertex, and suppose that
 grafting $u$ as a new child under $y$ in $t$ succeeds and yields the tree $t'$. Then for all
@@ -1200,140 +1025,12 @@ public theorem adjacent_graftAt {y a b : V} {newChild : Tree V} :
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro t' h
-      by_cases hr : r = y
-      · have heq : graftAt y newChild (.node r cs) =
-            some (.node r (cs ++ [newChild])) := by simp [graftAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r (cs ++ [newChild]) : Tree V) = t' :=
-          Option.some.inj h
-        rw [← hst]
-        have hmemB : (∃ c ∈ cs ++ [newChild], c.root = b) ↔
-            (∃ c ∈ cs, c.root = b) ∨ newChild.root = b := by
-          constructor
-          · rintro ⟨c, hc, hroot⟩
-            rw [List.mem_append] at hc
-            rcases hc with hc | hc
-            · exact Or.inl ⟨c, hc, hroot⟩
-            · rw [List.mem_singleton] at hc
-              exact Or.inr (hc ▸ hroot)
-          · rintro (⟨c, hc, hroot⟩ | hroot)
-            · exact ⟨c, List.mem_append_left _ hc, hroot⟩
-            · exact ⟨newChild, by simp, hroot⟩
-        have hmemA : (∃ c ∈ cs ++ [newChild], c.root = a) ↔
-            (∃ c ∈ cs, c.root = a) ∨ newChild.root = a := by
-          constructor
-          · rintro ⟨c, hc, hroot⟩
-            rw [List.mem_append] at hc
-            rcases hc with hc | hc
-            · exact Or.inl ⟨c, hc, hroot⟩
-            · rw [List.mem_singleton] at hc
-              exact Or.inr (hc ▸ hroot)
-          · rintro (⟨c, hc, hroot⟩ | hroot)
-            · exact ⟨c, List.mem_append_left _ hc, hroot⟩
-            · exact ⟨newChild, by simp, hroot⟩
-        have hlistApp : Adjacent.AdjacentList a b (cs ++ [newChild]) ↔
-            Adjacent.AdjacentList a b cs ∨ Adjacent a b newChild := by
-          rw [adjacentList_iff, adjacentList_iff]
-          constructor
-          · rintro ⟨c, hc, hadj⟩
-            rw [List.mem_append] at hc
-            rcases hc with hc | hc
-            · exact Or.inl ⟨c, hc, hadj⟩
-            · rw [List.mem_singleton] at hc
-              exact Or.inr (hc ▸ hadj)
-          · rintro (⟨c, hc, hadj⟩ | hadj)
-            · exact ⟨c, List.mem_append_left _ hc, hadj⟩
-            · exact ⟨newChild, by simp, hadj⟩
-        simp only [adjacent_node, hmemB, hmemA, hlistApp]
-        constructor
-        · rintro (⟨hra, (hex | hroot)⟩ | ⟨hrb, (hex | hroot)⟩ | h | h)
-          · exact Or.inl (Or.inl ⟨hra, hex⟩)
-          · exact Or.inr (Or.inr (Or.inl ⟨hra.symm.trans hr, hroot.symm⟩))
-          · exact Or.inl (Or.inr (Or.inl ⟨hrb, hex⟩))
-          · exact Or.inr (Or.inr (Or.inr ⟨hroot.symm, hrb.symm.trans hr⟩))
-          · exact Or.inl (Or.inr (Or.inr h))
-          · exact Or.inr (Or.inl h)
-        · rintro ((⟨hra, hex⟩ | ⟨hrb, hex⟩ | h) | h | ⟨hay, hb⟩ | ⟨ha, hby⟩)
-          · exact Or.inl ⟨hra, Or.inl hex⟩
-          · exact Or.inr (Or.inl ⟨hrb, Or.inl hex⟩)
-          · exact Or.inr (Or.inr (Or.inl h))
-          · exact Or.inr (Or.inr (Or.inr h))
-          · exact Or.inl ⟨hr.trans hay.symm, Or.inr hb.symm⟩
-          · exact Or.inr (Or.inl ⟨hr.trans hby.symm, Or.inr ha.symm⟩)
-      · have heq : graftAt y newChild (.node r cs) =
-            (graftAt.graftAtList y newChild cs).map (.node r) := by
-          simp [graftAt, hr]
-        rw [heq] at h
-        obtain ⟨cs', hcs', hcs⟩ := Option.map_eq_some_iff.mp h
-        rw [← hcs]
-        have hflat := adjacentList_graftAtList cs ih cs' hcs'
-        have hexB := exists_root_graftAtList cs
-          (fun c _ t' ht' => root_graftAt ht') cs' hcs' (b := b)
-        have hexA := exists_root_graftAtList cs
-          (fun c _ t' ht' => root_graftAt ht') cs' hcs' (b := a)
-        simp only [adjacent_node, hexB, hexA, hflat]
-        constructor
-        · rintro (⟨hra, hex⟩ | ⟨hrb, hex⟩ | h | h | h | h)
-          · exact Or.inl (Or.inl ⟨hra, hex⟩)
-          · exact Or.inl (Or.inr (Or.inl ⟨hrb, hex⟩))
-          · exact Or.inl (Or.inr (Or.inr h))
-          · exact Or.inr (Or.inl h)
-          · exact Or.inr (Or.inr (Or.inl h))
-          · exact Or.inr (Or.inr (Or.inr h))
-        · rintro ((⟨hra, hex⟩ | ⟨hrb, hex⟩ | h) | h | h | h)
-          · exact Or.inl ⟨hra, hex⟩
-          · exact Or.inr (Or.inl ⟨hrb, hex⟩)
-          · exact Or.inr (Or.inr (Or.inl h))
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-          · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
-
-
-omit [DecidableEq V] in
-private theorem perm_rotate3 (a b c : List V) :
-    ((a ++ b) ++ c).Perm ((a ++ c) ++ b) := by
-  rw [List.append_assoc, List.append_assoc]
-  exact List.Perm.append_left a List.perm_append_comm
-
-private theorem perm_flatMap_graftAtList {y : V} {newChild : Tree V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', graftAt y newChild c = some t' →
-        (Tree.vertices t').Perm (Tree.vertices c ++ Tree.vertices newChild)) →
-      ∀ (ds' : List (Tree V)),
-      graftAt.graftAtList y newChild ds = some ds' →
-      (ds'.flatMap Tree.vertices).Perm
-        (ds.flatMap Tree.vertices ++ Tree.vertices newChild) := by
-  intro ds hih ds' h
-  induction ds generalizing ds' with
-  | nil =>
-      have hnil : graftAt.graftAtList y newChild ([] : List (Tree V)) = none :=
-        rfl
-      rw [hnil] at h
-      cases h
-  | cons c ds ihl =>
-      cases hc : graftAt y newChild c with
-      | some c' =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              some (c' :: ds) := by simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          have hcs : (c' :: ds : List (Tree V)) = ds' := Option.some.inj h
-          rw [← hcs]
-          have hic := hih c (by simp) c' hc
-          simp only [List.flatMap_cons]
-          exact (hic.append_right (ds.flatMap Tree.vertices)).trans
-            (perm_rotate3 _ _ _)
-      | none =>
-          have heq : graftAt.graftAtList y newChild (c :: ds) =
-              (graftAt.graftAtList y newChild ds).map (c :: ·) := by
-            simp [graftAt.graftAtList, hc]
-          rw [heq] at h
-          obtain ⟨ds₀, hds₀, hds⟩ := Option.map_eq_some_iff.mp h
-          rw [← hds]
-          have hrest := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd))
-            ds₀ hds₀
-          simp only [List.flatMap_cons]
-          exact (hrest.append_left (Tree.vertices c)).trans
-            (List.Perm.of_eq (List.append_assoc _ _ _).symm)
+      rcases graftAt_node_eq_some h with ⟨rfl, rfl⟩ | ⟨cs', hcs, rfl⟩
+      · exact adjacent_node_of_perm_cons (List.perm_append_singleton _ _)
+      · obtain ⟨c, hc, c', rest, hg, hp, hp'⟩ := graftAtList_eq_some_spec hcs
+        rw [adjacent_node_of_perm_cons hp', adjacent_node_of_perm_cons hp, root_graftAt hg,
+          ih c hc hg]
+        simp only [or_assoc, or_left_comm, or_comm]
 
 /-- **Grafting adds the new subtree's vertices.** Let $t$ and $s$ be rooted ordered trees and $y$
 a vertex. If grafting $s$ as a new child at $y$ in $t$ succeeds and yields the tree $t'$, then the
@@ -1342,34 +1039,8 @@ $s$. -/
 public theorem perm_vertices_graftAt {y : V} {newChild : Tree V} :
     ∀ {t t' : Tree V}, graftAt y newChild t = some t' →
       (Tree.vertices t').Perm (Tree.vertices t ++ Tree.vertices newChild) := by
-  intro t
-  induction t using Tree.children_ind with
-  | node r cs ih =>
-      intro t' h
-      by_cases hr : r = y
-      · have heq : graftAt y newChild (.node r cs) =
-            some (.node r (cs ++ [newChild])) := by simp [graftAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r (cs ++ [newChild]) : Tree V) = t' :=
-          Option.some.inj h
-        rw [← hst]
-        apply List.Perm.of_eq
-        simp [Tree.vertices_node, List.flatMap_append]
-      · have heq : graftAt y newChild (.node r cs) =
-            (graftAt.graftAtList y newChild cs).map (.node r) := by
-          simp [graftAt, hr]
-        rw [heq] at h
-        obtain ⟨cs', hcs', hcs⟩ := Option.map_eq_some_iff.mp h
-        rw [← hcs]
-        have hflat := perm_flatMap_graftAtList cs ih cs' hcs'
-        have hnode : ∀ ds : List (Tree V), Tree.vertices (.node r ds) =
-            r :: ds.flatMap Tree.vertices := by
-          intro ds
-          simp [Tree.vertices_node]
-        rw [hnode cs', hnode cs]
-        exact (hflat.cons r).trans
-          (List.Perm.of_eq List.cons_append.symm)
-
+  intro t t' h
+  exact (graftAt_eq_some_spec h).2
 
 /-- **Rerooting a tree at a vertex.** For a vertex $x$ and a rooted ordered tree $T$ with root $r$,
 rerooting $T$ at $x$ is defined recursively. If $r = x$, the result is $T$ itself. Otherwise let
@@ -1427,52 +1098,24 @@ private theorem rerootAtList_eq_some_of_exists {x : V} :
           obtain ⟨c', rest, p, hrest⟩ := ih htail
           exact ⟨c', c :: rest, p, by simp [rerootAt.rerootAtList, hc, hrest]⟩
 
-private theorem rerootAtList_eq_some_spec {x : V} :
-    ∀ {cs : List (Tree V)} {c' : Tree V} {rest : List (Tree V)} {p : V},
-      rerootAt.rerootAtList x cs = some (c', rest, p) →
-      ∃ c ∈ cs, rerootAt x c = some c' ∧ p = c.root ∧
-        ∀ d : Tree V, d ∈ cs ↔ d = c ∨ d ∈ rest := by
-  intro cs
-  induction cs with
-  | nil =>
-      intro c' rest p h
-      simp [rerootAt.rerootAtList] at h
+private theorem rerootAtList_eq_some_spec {x p : V} {cs rest : List (Tree V)} {c' : Tree V}
+    (h : rerootAt.rerootAtList x cs = some (c', rest, p)) :
+    ∃ c ∈ cs, rerootAt x c = some c' ∧ p = c.root ∧ cs.Perm (c :: rest) := by
+  induction cs generalizing rest with
+  | nil => simp [rerootAt.rerootAtList] at h
   | cons c cs ih =>
-      intro c' rest p h
       cases hc : rerootAt x c with
-      | some c₀ =>
-          have heq : rerootAt.rerootAtList x (c :: cs) =
-              some (c₀, cs, c.root) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          have hpair : (c₀, cs, c.root) = (c', rest, p) := Option.some.inj h
-          obtain ⟨rfl, rfl, rfl⟩ : c' = c₀ ∧ rest = cs ∧ p = c.root := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          refine ⟨c, by simp, hc, rfl, fun d => ?_⟩
-          rw [List.mem_cons]
+      | some d =>
+          simp only [rerootAt.rerootAtList, hc, Option.some.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl, rfl⟩ := h
+          exact ⟨c, List.mem_cons_self, hc, rfl, .refl _⟩
       | none =>
-          have heq : rerootAt.rerootAtList x (c :: cs) =
-              (rerootAt.rerootAtList x cs).map
-                (fun (c', rest, p) => (c', c :: rest, p)) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          obtain ⟨⟨c₀, rest₀, p₀⟩, hrest₀, hpair⟩ := Option.map_eq_some_iff.mp h
-          obtain ⟨rfl, rfl, rfl⟩ : c' = c₀ ∧ rest = c :: rest₀ ∧ p = p₀ := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          obtain ⟨d, hd, hd', hdp, hmem⟩ := ih hrest₀
-          refine ⟨d, List.mem_cons_of_mem c hd, hd', hdp, fun e => ?_⟩
-          rw [List.mem_cons, hmem e, List.mem_cons]
-          constructor
-          · rintro (h | h | h)
-            · exact Or.inr (Or.inl h)
-            · exact Or.inl h
-            · exact Or.inr (Or.inr h)
-          · rintro (h | h | h)
-            · exact Or.inr (Or.inl h)
-            · exact Or.inl h
-            · exact Or.inr (Or.inr h)
+          simp only [rerootAt.rerootAtList, hc] at h
+          obtain ⟨⟨d, ds, q⟩, hds, heq⟩ := Option.map_eq_some_iff.mp h
+          simp only [Prod.mk.injEq] at heq
+          obtain ⟨rfl, rfl, rfl⟩ := heq
+          obtain ⟨e, he, hr, hp, hperm⟩ := ih hds
+          exact ⟨e, List.mem_cons_of_mem c he, hr, hp, (hperm.cons c).trans (.swap _ _ _)⟩
 
 /-- **Rerooting fails at an absent vertex.** For every rooted ordered tree $T$ and every vertex $x$
 that is not a vertex of $T$, rerooting $T$ at $x$ is undefined (it returns no tree). -/
@@ -1501,124 +1144,47 @@ public theorem rerootAt_eq_none_of_not_mem {x : V} :
           (mem_vertices_node.mpr (Or.inr ⟨c, hc, hxc⟩))))
       simp [rerootAt, hr, hcs]
 
-private theorem mem_rerootAtList {x v : V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', rerootAt x c = some t' →
-        (v ∈ Tree.vertices t' ↔ v ∈ Tree.vertices c)) →
-      ∀ (c' : Tree V) (rest : List (Tree V)) (p : V),
-      rerootAt.rerootAtList x ds = some (c', rest, p) →
-      (v ∈ Tree.vertices c' ∨ v ∈ rest.flatMap Tree.vertices ↔
-        v ∈ ds.flatMap Tree.vertices) := by
-  intro ds hih c' rest p h
-  induction ds generalizing c' rest p with
-  | nil =>
-      simp [rerootAt.rerootAtList] at h
-  | cons c ds ihl =>
-      cases hc : rerootAt x c with
-      | some c₀ =>
-          have heq : rerootAt.rerootAtList x (c :: ds) =
-              some (c₀, ds, c.root) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          have hpair : (c₀, ds, c.root) = (c', rest, p) := Option.some.inj h
-          obtain ⟨rfl, rfl, -⟩ : c' = c₀ ∧ rest = ds ∧ p = c.root := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          simp only [List.flatMap_cons, List.mem_append]
-          have hic := hih c (by simp) c' hc
-          constructor
-          · rintro (hv | hv)
-            · exact Or.inl (hic.mp hv)
-            · exact Or.inr hv
-          · rintro (hv | hv)
-            · exact Or.inl (hic.mpr hv)
-            · exact Or.inr hv
-      | none =>
-          have heq : rerootAt.rerootAtList x (c :: ds) =
-              (rerootAt.rerootAtList x ds).map
-                (fun (c', rest, p) => (c', c :: rest, p)) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          obtain ⟨⟨c₀, rest₀, p₀⟩, hrest₀, hpair⟩ := Option.map_eq_some_iff.mp h
-          obtain ⟨rfl, rfl, -⟩ : c' = c₀ ∧ rest = c :: rest₀ ∧ p = p₀ := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          have hrestIff := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd))
-            c' rest₀ p₀ hrest₀
-          simp only [List.flatMap_cons, List.mem_append]
-          constructor
-          · rintro (hv | hv | hv)
-            · exact Or.inr (hrestIff.mp (Or.inl hv))
-            · exact Or.inl hv
-            · exact Or.inr (hrestIff.mp (Or.inr hv))
-          · rintro (hv | hv)
-            · exact Or.inr (Or.inl hv)
-            · exact (hrestIff.mpr hv).elim Or.inl (fun hv => Or.inr (Or.inr hv))
+private theorem mem_of_rerootAt_eq_some {x : V} {t t' : Tree V} (h : rerootAt x t = some t') :
+    x ∈ Tree.vertices t := by
+  by_contra hnot
+  rw [rerootAt_eq_none_of_not_mem hnot] at h
+  cases h
 
 private theorem rerootAt_spec_of_mem {x : V} :
     ∀ {t : Tree V}, x ∈ Tree.vertices t →
-      ∃ t', rerootAt x t = some t' ∧ t'.root = x ∧
-        ∀ v : V, v ∈ Tree.vertices t' ↔ v ∈ Tree.vertices t := by
+      ∃ t', rerootAt x t = some t' ∧ t'.root = x ∧ (Tree.vertices t').Perm (Tree.vertices t) := by
   intro t
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro hx
       by_cases hr : r = x
-      · exact ⟨.node r cs, by simp [rerootAt, hr], by simp [hr],
-          fun _ => Iff.rfl⟩
-      · have hmemChild : ∀ c ∈ cs, ∀ t', rerootAt x c = some t' →
-            ∀ v : V, v ∈ Tree.vertices t' ↔ v ∈ Tree.vertices c := by
-          intro c hc t' ht' v
-          have hxc : x ∈ Tree.vertices c := by
-            by_contra hnot
-            rw [rerootAt_eq_none_of_not_mem hnot] at ht'
-            cases ht'
-          obtain ⟨t'', ht''eq, -, ht''mem⟩ := ih c hc hxc
-          have hst : t' = t'' := Option.some.inj (ht'.symm.trans ht''eq)
-          rw [hst]
-          exact ht''mem v
-        have hchild : ∃ c ∈ cs, ∃ c', rerootAt x c = some c' := by
-          rw [mem_vertices_node] at hx
-          rcases hx with hx | ⟨c, hc, hxc⟩
+      · exact ⟨.node r cs, by simp [rerootAt, hr], by simp [hr], .refl _⟩
+      · have hchild : ∃ c ∈ cs, ∃ c', rerootAt x c = some c' := by
+          rcases mem_vertices_node.mp hx with hx | ⟨c, hc, hxc⟩
           · exact absurd hx.symm hr
           · obtain ⟨c', hc', -, -⟩ := ih c hc hxc
             exact ⟨c, hc, c', hc'⟩
         obtain ⟨c', rest, p, hlist⟩ := rerootAtList_eq_some_of_exists hchild
-        obtain ⟨c₀, hc₀, hc₀eq, hp, -⟩ := rerootAtList_eq_some_spec hlist
-        have hxc₀ : x ∈ Tree.vertices c₀ := by
-          by_contra hnot
-          rw [rerootAt_eq_none_of_not_mem hnot] at hc₀eq
-          cases hc₀eq
-        obtain ⟨c₁, hc₁eq, hc₁root, hc₁mem⟩ := ih c₀ hc₀ hxc₀
-        have hc'eq : c' = c₁ := Option.some.inj (hc₀eq.symm.trans hc₁eq)
-        rw [hc'eq] at hlist
-        have hpMem : p ∈ Tree.vertices c₁ := (hc₁mem p).mpr (by
-          rw [hp]
-          exact root_mem_vertices c₀)
-        obtain ⟨t', ht'graft⟩ :=
-          graftAt_eq_some_of_mem hpMem (newChild := .node r rest)
-        have hnode : ∀ (v : V) (ds : List (Tree V)),
-            v ∈ Tree.vertices (.node r ds) ↔
-              v = r ∨ v ∈ ds.flatMap Tree.vertices := by
-          intro v ds
-          simp [Tree.vertices_node]
-        refine ⟨t', by simp [rerootAt, hr, hlist, ht'graft],
-          by rw [root_graftAt ht'graft]; exact hc₁root, ?_⟩
-        intro v
-        have hflat := mem_rerootAtList cs
-          (fun c hc t' ht' => hmemChild c hc t' ht' v) c₁ rest p hlist
-        have hgraft : v ∈ Tree.vertices t' ↔
-            v ∈ Tree.vertices c₁ ∨ v ∈ Tree.vertices (.node r rest) :=
-          mem_vertices_graftAt ht'graft
-        rw [hgraft, hnode v rest, hnode v cs]
-        constructor
-        · rintro (hv | hv | hv)
-          · exact Or.inr (hflat.mp (Or.inl hv))
-          · exact Or.inl hv
-          · exact Or.inr (hflat.mp (Or.inr hv))
-        · rintro (hv | hv)
-          · exact Or.inr (Or.inl hv)
-          · exact (hflat.mpr hv).elim Or.inl (fun hv => Or.inr (Or.inr hv))
+        obtain ⟨c, hc, hrc, rfl, hp⟩ := rerootAtList_eq_some_spec hlist
+        obtain ⟨d, hd, hroot, hperm⟩ := ih c hc (mem_of_rerootAt_eq_some hrc)
+        rw [hd] at hrc
+        cases hrc
+        have hmem := hperm.mem_iff.mpr (root_mem_vertices c)
+        obtain ⟨t', hg⟩ := graftAt_eq_some_of_mem hmem (newChild := .node r rest)
+        refine ⟨t', by simp [rerootAt, hr, hlist, hg], (root_graftAt hg).trans hroot, ?_⟩
+        refine (perm_vertices_graftAt hg).trans ?_
+        rw [Tree.vertices_node, Tree.vertices_node]
+        refine List.perm_middle.trans (List.Perm.cons r ?_)
+        refine List.Perm.trans ?_ (hp.flatMap_right Tree.vertices).symm
+        rw [List.flatMap_cons]
+        exact hperm.append_right _
+
+private theorem rerootAt_eq_some_spec {x : V} {t t' : Tree V} (h : rerootAt x t = some t') :
+    t'.root = x ∧ (Tree.vertices t').Perm (Tree.vertices t) := by
+  obtain ⟨u, hu, hspec⟩ := rerootAt_spec_of_mem (mem_of_rerootAt_eq_some h)
+  rw [hu] at h
+  cases h
+  exact hspec
 
 public theorem rerootAt_eq_some_of_mem {x : V} {t : Tree V}
     (hx : x ∈ Tree.vertices t) : ∃ t', rerootAt x t = some t' ∧ t'.root = x := by
@@ -1628,15 +1194,7 @@ public theorem rerootAt_eq_some_of_mem {x : V} {t : Tree V}
 public theorem root_rerootAt {x : V} :
     ∀ {t t' : Tree V}, rerootAt x t = some t' → t'.root = x := by
   intro t t' h
-  have hx : x ∈ Tree.vertices t := by
-    by_contra hnot
-    rw [rerootAt_eq_none_of_not_mem hnot] at h
-    cases h
-  obtain ⟨t'', ht''eq, ht''root, -⟩ := rerootAt_spec_of_mem hx
-  rw [ht''eq] at h
-  have hst : t'' = t' := Option.some.inj h
-  rw [← hst]
-  exact ht''root
+  exact (rerootAt_eq_some_spec h).1
 
 /-- **Rerooting preserves the vertex set.** Let $t$ be a rooted tree and $x$ a vertex. If
 rerooting $t$ at $x$ yields the tree $t'$, then a vertex lies in $t'$ if and only if it
@@ -1645,15 +1203,7 @@ public theorem mem_vertices_rerootAt {x v : V} :
     ∀ {t t' : Tree V}, rerootAt x t = some t' →
       (v ∈ Tree.vertices t' ↔ v ∈ Tree.vertices t) := by
   intro t t' h
-  have hx : x ∈ Tree.vertices t := by
-    by_contra hnot
-    rw [rerootAt_eq_none_of_not_mem hnot] at h
-    cases h
-  obtain ⟨t'', ht''eq, -, ht''mem⟩ := rerootAt_spec_of_mem hx
-  rw [ht''eq] at h
-  have hst : t'' = t' := Option.some.inj h
-  rw [← hst]
-  exact ht''mem v
+  exact (rerootAt_eq_some_spec h).2.mem_iff
 
 /-- **Rerooting keeps every edge.** Let $t$ be a rooted tree with no repeated vertex, and suppose
 that rerooting $t$ at a vertex $x$ yields the tree $t'$. Then for all vertices $a$ and $b$, the
@@ -1665,137 +1215,20 @@ public theorem adjacent_rerootAt {x a b : V} :
   induction t using Tree.children_ind with
   | node r cs ih =>
       intro t' hnodup h
-      by_cases hr : r = x
-      · have heq : rerootAt x (.node r cs) = some (.node r cs) := by
-          simp [rerootAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r cs : Tree V) = t' := Option.some.inj h
-        subst hst
-        exact Iff.rfl
-      · have heq : rerootAt x (.node r cs) =
-            match rerootAt.rerootAtList x cs with
-            | some (c', rest, p) => graftAt p (.node r rest) c'
-            | none => none := by
-          simp [rerootAt, hr]
-        rw [heq] at h
-        cases hlist : rerootAt.rerootAtList x cs with
+      rw [rerootAt] at h
+      split at h
+      · cases h
+        rfl
+      · cases hlist : rerootAt.rerootAtList x cs with
         | none => simp [hlist] at h
         | some q =>
             obtain ⟨c', rest, p⟩ := q
+            obtain ⟨c, hc, hrc, rfl, hp⟩ := rerootAtList_eq_some_spec hlist
             rw [hlist] at h
-            obtain ⟨c₀, hc₀, hc₀eq, hp, hmem⟩ :=
-              rerootAtList_eq_some_spec hlist
-            have hnodup' : (cs.flatMap Tree.vertices).Nodup := by
-              have hh := hnodup
-              rw [Tree.vertices_node, List.nodup_cons] at hh
-              exact hh.2
-            obtain ⟨hnodupC, -⟩ := List.nodup_flatMap.mp hnodup'
-            have hih : Adjacent a b c' ↔ Adjacent a b c₀ :=
-              ih c₀ hc₀ (hnodupC c₀ hc₀) hc₀eq
-            have hgraft : Adjacent a b t' ↔ Adjacent a b c' ∨
-                Adjacent a b (.node r rest) ∨
-                (a = p ∧ b = (Tree.node r rest).root) ∨
-                (a = (Tree.node r rest).root ∧ b = p) :=
-              adjacent_graftAt h
-            simp only [Tree.root_node] at hgraft
-            rw [hp] at hgraft
-            have hexB : (∃ c ∈ cs, c.root = b) ↔
-                c₀.root = b ∨ ∃ c ∈ rest, c.root = b := by
-              constructor
-              · rintro ⟨c, hc, hroot⟩
-                rw [hmem c] at hc
-                rcases hc with rfl | hc
-                · exact Or.inl hroot
-                · exact Or.inr ⟨c, hc, hroot⟩
-              · rintro (hroot | ⟨c, hc, hroot⟩)
-                · exact ⟨c₀, hc₀, hroot⟩
-                · exact ⟨c, (hmem c).mpr (Or.inr hc), hroot⟩
-            have hexA : (∃ c ∈ cs, c.root = a) ↔
-                c₀.root = a ∨ ∃ c ∈ rest, c.root = a := by
-              constructor
-              · rintro ⟨c, hc, hroot⟩
-                rw [hmem c] at hc
-                rcases hc with rfl | hc
-                · exact Or.inl hroot
-                · exact Or.inr ⟨c, hc, hroot⟩
-              · rintro (hroot | ⟨c, hc, hroot⟩)
-                · exact ⟨c₀, hc₀, hroot⟩
-                · exact ⟨c, (hmem c).mpr (Or.inr hc), hroot⟩
-            have hlistAdj : Adjacent.AdjacentList a b cs ↔
-                Adjacent a b c₀ ∨ Adjacent.AdjacentList a b rest := by
-              rw [adjacentList_iff, adjacentList_iff]
-              constructor
-              · rintro ⟨c, hc, hadj⟩
-                rw [hmem c] at hc
-                rcases hc with rfl | hc
-                · exact Or.inl hadj
-                · exact Or.inr ⟨c, hc, hadj⟩
-              · rintro (hadj | ⟨c, hc, hadj⟩)
-                · exact ⟨c₀, hc₀, hadj⟩
-                · exact ⟨c, (hmem c).mpr (Or.inr hc), hadj⟩
-            rw [hgraft]
-            simp only [adjacent_node, hexB, hexA, hlistAdj, hih]
-            constructor
-            · rintro (h | (⟨hra, hex⟩ | ⟨hrb, hex⟩ | h) | ⟨haq, hbr⟩ |
-                ⟨har, hbq⟩)
-              · exact Or.inr (Or.inr (Or.inl h))
-              · exact Or.inl ⟨hra, Or.inr hex⟩
-              · exact Or.inr (Or.inl ⟨hrb, Or.inr hex⟩)
-              · exact Or.inr (Or.inr (Or.inr h))
-              · exact Or.inr (Or.inl ⟨hbr.symm, Or.inl haq.symm⟩)
-              · exact Or.inl ⟨har.symm, Or.inl hbq.symm⟩
-            · rintro (⟨hra, (hqb | hex)⟩ | ⟨hrb, (hqa | hex)⟩ | h | h)
-              · exact Or.inr (Or.inr (Or.inr ⟨hra.symm, hqb.symm⟩))
-              · exact Or.inr (Or.inl (Or.inl ⟨hra, hex⟩))
-              · exact Or.inr (Or.inr (Or.inl ⟨hqa.symm, hrb.symm⟩))
-              · exact Or.inr (Or.inl (Or.inr (Or.inl ⟨hrb, hex⟩)))
-              · exact Or.inl h
-              · exact Or.inr (Or.inl (Or.inr (Or.inr h)))
-
-
-private theorem perm_rerootAtList {x : V} :
-    ∀ (ds : List (Tree V)),
-      (∀ c ∈ ds, ∀ t', rerootAt x c = some t' →
-        (Tree.vertices t').Perm (Tree.vertices c)) →
-      ∀ (c' : Tree V) (rest : List (Tree V)) (p : V),
-      rerootAt.rerootAtList x ds = some (c', rest, p) →
-      (Tree.vertices c' ++ rest.flatMap Tree.vertices).Perm
-        (ds.flatMap Tree.vertices) := by
-  intro ds hih c' rest p h
-  induction ds generalizing c' rest p with
-  | nil =>
-      simp [rerootAt.rerootAtList] at h
-  | cons c ds ihl =>
-      cases hc : rerootAt x c with
-      | some c₀ =>
-          have heq : rerootAt.rerootAtList x (c :: ds) =
-              some (c₀, ds, c.root) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          have hpair : (c₀, ds, c.root) = (c', rest, p) := Option.some.inj h
-          obtain ⟨rfl, rfl, -⟩ : c' = c₀ ∧ rest = ds ∧ p = c.root := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          have hic := hih c (by simp) c' hc
-          simp only [List.flatMap_cons]
-          exact hic.append_right _
-      | none =>
-          have heq : rerootAt.rerootAtList x (c :: ds) =
-              (rerootAt.rerootAtList x ds).map
-                (fun (c', rest, p) => (c', c :: rest, p)) := by
-            simp [rerootAt.rerootAtList, hc]
-          rw [heq] at h
-          obtain ⟨⟨c₀, rest₀, p₀⟩, hrest₀, hpair⟩ := Option.map_eq_some_iff.mp h
-          obtain ⟨rfl, rfl, -⟩ : c' = c₀ ∧ rest = c :: rest₀ ∧ p = p₀ := by
-            simp only [Prod.mk.injEq] at hpair
-            exact ⟨hpair.1.symm, hpair.2.1.symm, hpair.2.2.symm⟩
-          have hrest := ihl (fun d hd => hih d (List.mem_cons_of_mem c hd))
-            c' rest₀ p₀ hrest₀
-          simp only [List.flatMap_cons]
-          exact ((List.Perm.of_eq (List.append_assoc _ _ _).symm).trans
-            ((List.perm_append_comm.append_right _).trans
-              (List.Perm.of_eq (List.append_assoc _ _ _)))).trans
-            (hrest.append_left _)
+            rw [Tree.vertices_node, List.nodup_cons] at hnodup
+            have hcnd := (List.nodup_flatMap.mp hnodup.2).1 c hc
+            rw [adjacent_graftAt h, adjacent_node_of_perm_cons hp, ih c hc hcnd hrc]
+            simp only [Tree.root_node, and_comm, or_left_comm, or_comm]
 
 /-- **Rerooting preserves the vertices.** Let $t$ be a rooted ordered tree and $x$ a vertex. If
 rerooting $t$ at $x$ yields the tree $t'$, then the vertex list of $t'$ is a permutation of the
@@ -1803,40 +1236,8 @@ vertex list of $t$. -/
 public theorem perm_vertices_rerootAt {x : V} :
     ∀ {t t' : Tree V}, rerootAt x t = some t' →
       (Tree.vertices t').Perm (Tree.vertices t) := by
-  intro t
-  induction t using Tree.children_ind with
-  | node r cs ih =>
-      intro t' h
-      by_cases hr : r = x
-      · have heq : rerootAt x (.node r cs) = some (.node r cs) := by
-          simp [rerootAt, hr]
-        rw [heq] at h
-        have hst : (Tree.node r cs : Tree V) = t' := Option.some.inj h
-        subst hst
-        exact List.Perm.refl _
-      · have heq : rerootAt x (.node r cs) =
-            match rerootAt.rerootAtList x cs with
-            | some (c', rest, p) => graftAt p (.node r rest) c'
-            | none => none := by
-          simp [rerootAt, hr]
-        rw [heq] at h
-        cases hlist : rerootAt.rerootAtList x cs with
-        | none => simp [hlist] at h
-        | some q =>
-            obtain ⟨c', rest, p⟩ := q
-            rw [hlist] at h
-            have hgraft : (Tree.vertices t').Perm
-                (Tree.vertices c' ++ Tree.vertices (.node r rest)) :=
-              perm_vertices_graftAt h
-            have hflat := perm_rerootAtList cs ih c' rest p hlist
-            have hnode : ∀ ds : List (Tree V), Tree.vertices (.node r ds) =
-                r :: ds.flatMap Tree.vertices := by
-              intro ds
-              simp [Tree.vertices_node]
-            rw [hnode cs]
-            rw [hnode rest] at hgraft
-            exact hgraft.trans (List.perm_middle.trans (hflat.cons r))
-
+  intro t t' h
+  exact (rerootAt_eq_some_spec h).2
 
 /-- **Pruning the subtrees rooted at a vertex.** For a vertex $x$ and a rooted ordered tree $T$,
 pruning $T$ at $x$ removes every subtree of $T$ whose root is labelled $x$, keeping every other
@@ -3495,6 +2896,11 @@ private theorem findTree_some_of_mem {x : V} (hx : s.Mem x) :
   obtain ⟨t, ht, hxt⟩ := hx
   exact findTree_eq_some_of_exists ⟨t, ht, hxt⟩
 
+private theorem findTree_eq_some_of_valid {x : V} {t : Tree V} (hs : s.Valid)
+    (ht : t ∈ s.forest) (hx : x ∈ Tree.vertices t) : findTree x s.forest = some t := by
+  obtain ⟨u, hu, hum, hxu⟩ := findTree_some_of_mem (s := s) ⟨t, ht, hx⟩
+  rwa [tree_eq_of_mem_mem_of_nodup hs.1 hum ht hxu hx] at hu
+
 /-- **After access, the accessed vertex ends its preferred path.** Let $s$ be a valid link-cut
 tree state and let $x$ be a vertex of its represented forest. Then, after accessing $x$, the
 preferred-path decomposition of the new state contains a path $p$ whose last vertex is $x$, and
@@ -3643,6 +3049,12 @@ public theorem makeRoot_forest_eq {x : V} {t t' : Tree V}
     (makeRoot x s).forest = removeTree x s.forest ++ [t'] := by
   simp [makeRoot, hft, hreroot]
 
+private theorem mem_makeRoot_of_rerootAt {x : V} {t t' : Tree V}
+    (hft : findTree x s.forest = some t) (hr : rerootAt x t = some t') :
+    t' ∈ (makeRoot x s).forest := by
+  rw [makeRoot_forest_eq hft hr]
+  exact List.mem_append_right _ (by simp)
+
 /-- **Making a vertex the root installs a tree rooted there.** Let $s$ be a link-cut tree state
 and $x$ a vertex of its represented forest. After making $x$ the root, some represented tree
 has root $x$ and contains $x$ as a vertex.
@@ -3652,9 +3064,7 @@ public theorem makeRoot_root {x : V} (hx : s.Mem x) :
     ∃ t ∈ (makeRoot x s).forest, t.root = x ∧ x ∈ Tree.vertices t := by
   obtain ⟨t, hft, -, hxt⟩ := findTree_some_of_mem hx
   obtain ⟨t', ht'eq, ht'root⟩ := rerootAt_eq_some_of_mem hxt
-  have hfor : (makeRoot x s).forest = removeTree x s.forest ++ [t'] := by
-    simp [makeRoot, hft, ht'eq]
-  exact ⟨t', by rw [hfor]; exact List.mem_append_right _ (by simp), ht'root,
+  exact ⟨t', mem_makeRoot_of_rerootAt hft ht'eq, ht'root,
     (mem_vertices_rerootAt ht'eq).mpr hxt⟩
 
 /-- **Making a vertex the root keeps its connections.** Let $s$ be a valid link-cut tree state
@@ -3665,17 +3075,9 @@ Rerooting spans the same vertex set as the old tree and keeps every undirected e
 disjointness of the represented trees pins down which tree contains $x$. -/
 public theorem connected_makeRoot {x y : V} (hs : s.Valid)
     (h : s.Connected x y) : (makeRoot x s).Connected x y := by
-  obtain ⟨t₀, ht₀, hx₀, hy₀⟩ := h
-  obtain ⟨t, hft, ht, hxt⟩ := findTree_some_of_mem ⟨t₀, ht₀, hx₀⟩
-  have hteq : t = t₀ :=
-    tree_eq_of_mem_mem_of_nodup hs.1 ht ht₀ hxt hx₀
+  obtain ⟨t, ht, hxt, hyt⟩ := h
   obtain ⟨t', ht'eq, -⟩ := rerootAt_eq_some_of_mem hxt
-  have hfor : (makeRoot x s).forest = removeTree x s.forest ++ [t'] := by
-    simp [makeRoot, hft, ht'eq]
-  have hmem : t' ∈ (makeRoot x s).forest := by
-    rw [hfor]
-    exact List.mem_append_right _ (by simp)
-  have hyt : y ∈ Tree.vertices t := by rw [hteq]; exact hy₀
+  have hmem := mem_makeRoot_of_rerootAt (findTree_eq_some_of_valid hs ht hxt) ht'eq
   exact ⟨t', hmem, (mem_vertices_rerootAt ht'eq).mpr hxt,
     (mem_vertices_rerootAt ht'eq).mpr hyt⟩
 
@@ -4154,6 +3556,19 @@ private theorem exists_child_root_eq_of_adjacent_root {x y : V} {t : Tree V}
         rw [hr] at hnot
         exact hnot (List.mem_flatMap.mpr ⟨c, hc, hadj.mem_left⟩)
 
+-- After making one endpoint the root, looking up the other finds the rerooted tree.
+private theorem findTree_makeRoot_of_adjacent {x y : V} {t : Tree V} (hs : s.Valid)
+    (ht : t ∈ s.forest) (hadj : Adjacent x y t) :
+    ∃ t', rerootAt x t = some t' ∧ findTree y (makeRoot x s).forest = some t' ∧
+      (Tree.vertices t').Nodup ∧ Adjacent x y t' ∧ x ≠ y := by
+  obtain ⟨t', hr, -⟩ := rerootAt_eq_some_of_mem hadj.mem_left
+  have ht' := mem_makeRoot_of_rerootAt (findTree_eq_some_of_valid hs ht hadj.mem_left) hr
+  have hnd := (List.nodup_flatMap.mp hs.1).1 t ht
+  have hadj' := (adjacent_rerootAt hnd hr).mpr hadj
+  exact ⟨t', hr, findTree_eq_some_of_valid hs.makeRoot ht' hadj'.mem_right,
+    (perm_vertices_rerootAt hr).nodup_iff.mpr hnd, hadj',
+    fun h => not_adjacent_self_of_nodup hnd (h ▸ hadj)⟩
+
 /-- **Cutting an edge separates its endpoints.** Let $s$ be a valid link-cut tree state and
 let $x$ and $y$ be adjacent in some tree of the represented forest of $s$. After the edge
 cut of $x$ and $y$ in $s$, the vertices $x$ and $y$ are not connected: no represented tree
@@ -4162,34 +3577,10 @@ public theorem not_connected_cutEdge {x y : V} (hs : s.Valid)
     (hadj : ∃ t ∈ s.forest, Adjacent x y t) :
     ¬ (cutEdge x y s).Connected x y := by
   rw [cutEdge_eq_cut_makeRoot_of_adjacent hadj]
-  obtain ⟨t₀, ht₀, hadj₀⟩ := hadj
-  have hx₀ : x ∈ Tree.vertices t₀ := hadj₀.mem_left
-  have hy₀ : y ∈ Tree.vertices t₀ := hadj₀.mem_right
-  obtain ⟨t, hft, ht, hxt⟩ := findTree_some_of_mem ⟨t₀, ht₀, hx₀⟩
-  have hteq : t = t₀ := tree_eq_of_mem_mem_of_nodup hs.1 ht ht₀ hxt hx₀
-  subst hteq
-  have hnodup : (Tree.vertices t).Nodup :=
-    (List.nodup_flatMap.mp hs.1).1 t ht
-  obtain ⟨t', hreroot, ht'root⟩ := rerootAt_eq_some_of_mem hxt
-  have hnodup' : (Tree.vertices t').Nodup :=
-    (perm_vertices_rerootAt hreroot).nodup_iff.mpr hnodup
-  have hadj' : Adjacent x y t' := (adjacent_rerootAt hnodup hreroot).mpr hadj₀
-  have hxne : x ≠ y := fun h => not_adjacent_self_of_nodup hnodup' (h ▸ hadj')
-  have hyt' : y ∈ Tree.vertices t' :=
-    (mem_vertices_rerootAt hreroot).mpr hy₀
-  have hmk : (makeRoot x s).forest = removeTree x s.forest ++ [t'] :=
-    makeRoot_forest_eq hft hreroot
-  have ht'mem : t' ∈ (makeRoot x s).forest := by
-    rw [hmk]
-    exact List.mem_append_right _ (by simp)
-  obtain ⟨t'', hftY, ht''mem, hyt''⟩ :=
-    findTree_eq_some_of_exists ⟨t', ht'mem, hyt'⟩
-  have ht''eq : t'' = t' :=
-    tree_eq_of_mem_mem_of_nodup (Valid.makeRoot hs).1 ht''mem ht'mem
-      hyt'' hyt'
-  have hftY' : findTree y (makeRoot x s).forest = some t' := by
-    rwa [ht''eq] at hftY
-  obtain ⟨sub, hsub⟩ := findSubtree_eq_some_of_mem hyt'
+  obtain ⟨t, ht, hadj⟩ := hadj
+  obtain ⟨t', hr, hftY', hnodup', hadj', hxne⟩ := findTree_makeRoot_of_adjacent hs ht hadj
+  have ht'root := root_rerootAt hr
+  obtain ⟨sub, hsub⟩ := findSubtree_eq_some_of_mem hadj'.mem_right
   have hxnot : x ∉ Tree.vertices sub := by
     have h := root_not_mem_vertices_findSubtree hnodup' hsub (t := t')
       (y := y) (by rw [ht'root]; exact hxne.symm)
@@ -4213,20 +3604,10 @@ public theorem adjacent_cutEdge {x y a b : V} (hs : s.Valid)
     (hxy : ¬ ((a = x ∧ b = y) ∨ (a = y ∧ b = x))) :
     ∃ t ∈ (cutEdge x y s).forest, Adjacent a b t := by
   have hce := cutEdge_eq_cut_makeRoot_of_adjacent hadj
-  obtain ⟨t₀, ht₀, hadj₀⟩ := hadj
+  obtain ⟨t, ht, hadj⟩ := hadj
   obtain ⟨t₁, ht₁, hadj₁⟩ := hab
-  have hx₀ : x ∈ Tree.vertices t₀ := hadj₀.mem_left
-  have hy₀ : y ∈ Tree.vertices t₀ := hadj₀.mem_right
-  obtain ⟨t, hft, ht, hxt⟩ := findTree_some_of_mem ⟨t₀, ht₀, hx₀⟩
-  have hteq : t = t₀ := tree_eq_of_mem_mem_of_nodup hs.1 ht ht₀ hxt hx₀
-  subst hteq
-  have hnodup : (Tree.vertices t).Nodup :=
-    (List.nodup_flatMap.mp hs.1).1 t ht
-  obtain ⟨t', hreroot, ht'root⟩ := rerootAt_eq_some_of_mem hxt
-  have hnodup' : (Tree.vertices t').Nodup :=
-    (perm_vertices_rerootAt hreroot).nodup_iff.mpr hnodup
-  have hadj' : Adjacent x y t' := (adjacent_rerootAt hnodup hreroot).mpr hadj₀
-  have hxne : x ≠ y := fun h => not_adjacent_self_of_nodup hnodup' (h ▸ hadj')
+  obtain ⟨t', hreroot, hftY', hnodup', hadj', hxne⟩ := findTree_makeRoot_of_adjacent hs ht hadj
+  have ht'root := root_rerootAt hreroot
   obtain ⟨cs', c₀, ht'eq, hc₀, hc₀root⟩ :=
     exists_child_root_eq_of_adjacent_root hnodup' ht'root hadj'
   have hnodup'n : (Tree.vertices (.node x cs')).Nodup := ht'eq ▸ hnodup'
@@ -4235,26 +3616,13 @@ public theorem adjacent_cutEdge {x y a b : V} (hs : s.Valid)
     exact findSubtree_eq_child_of_root_eq hnodup'n hc₀ hc₀root hxne
   obtain ⟨rem, hprune⟩ := pruneAt_eq_some_of_root_ne (x := y) (t := t')
     (by rw [ht'root]; exact hxne)
-  have hmk : (makeRoot x s).forest = removeTree x s.forest ++ [t'] :=
-    makeRoot_forest_eq hft hreroot
-  have ht'mem : t' ∈ (makeRoot x s).forest := by
-    rw [hmk]
-    exact List.mem_append_right _ (by simp)
-  have hyt' : y ∈ Tree.vertices t' :=
-    (mem_vertices_rerootAt hreroot).mpr hy₀
-  obtain ⟨t'', hftY, ht''mem, hyt''⟩ :=
-    findTree_eq_some_of_exists ⟨t', ht'mem, hyt'⟩
-  have ht''eq : t'' = t' :=
-    tree_eq_of_mem_mem_of_nodup (Valid.makeRoot hs).1 ht''mem ht'mem
-      hyt'' hyt'
-  have hftY' : findTree y (makeRoot x s).forest = some t' := by
-    rwa [ht''eq] at hftY
   have hfor : (cutEdge x y s).forest =
       removeTree y (makeRoot x s).forest ++ [rem, c₀] := by
     rw [hce]
     exact cut_forest_eq_some hftY' hsub hprune
   by_cases ht₁t : t₁ = t
-  · subst ht₁t
+  · subst t₁
+    have hnodup := (List.nodup_flatMap.mp hs.1).1 t ht
     have hadj₁' : Adjacent a b t' :=
       (adjacent_rerootAt hnodup hreroot).mpr hadj₁
     have hat' : a ∈ Tree.vertices t' :=
@@ -4301,11 +3669,11 @@ public theorem adjacent_cutEdge {x y a b : V} (hs : s.Valid)
     · exact ⟨c₀, hc₀mem,
         adjacent_findSubtree_of_mem_mem hnodup' hsub hadj₁' ha hb⟩
   · have hx1 : x ∉ Tree.vertices t₁ := fun h =>
-      ht₁t (tree_eq_of_mem_mem_of_nodup hs.1 ht₁ ht h hxt)
+      ht₁t (tree_eq_of_mem_mem_of_nodup hs.1 ht₁ ht h hadj.mem_left)
     have hy1 : y ∉ Tree.vertices t₁ := fun h =>
-      ht₁t (tree_eq_of_mem_mem_of_nodup hs.1 ht₁ ht h hy₀)
+      ht₁t (tree_eq_of_mem_mem_of_nodup hs.1 ht₁ ht h hadj.mem_right)
     have ht₁mk : t₁ ∈ (makeRoot x s).forest := by
-      rw [hmk]
+      rw [makeRoot_forest_eq (findTree_eq_some_of_valid hs ht hadj.mem_left) hreroot]
       exact List.mem_append_left _ (mem_removeTree.mpr ⟨ht₁, hx1⟩)
     have ht₁for : t₁ ∈ (cutEdge x y s).forest := by
       rw [hfor]

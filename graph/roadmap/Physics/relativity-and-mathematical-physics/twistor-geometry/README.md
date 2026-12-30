@@ -23,3 +23,7 @@ Twistor space, its incidence with complexified Minkowski space, and the correspo
 - [Incidence is a relation between points of `ℂ𝕄` and points of `ℙ𝕋`](twistor-incident-smul-iff-and-proj-twist.md)
 - [Hermitian parametrisation of real Minkowski space](minkowski-hermitian-parametrisation.md)
 - [Rank-one spinor momentum is future null](spinor-outer-product-future-null.md)
+- [First Čech cohomology on a two-set cover](first-cech-cohomology-on-a-two-set-cover.md)
+- [Leray criterion for a two-set cover](leray-criterion-for-a-two-set-cover.md)
+- [Laurent normal form for cohomology on a twistor line](laurent-normal-form-on-a-twistor-line.md)
+- [Serre duality by contour integration on a twistor line](serre-duality-by-contour-on-a-twistor-line.md)

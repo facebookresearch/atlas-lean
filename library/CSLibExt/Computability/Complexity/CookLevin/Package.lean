@@ -17,7 +17,7 @@ licensed under the Apache License, Version 2.0
 (<https://www.apache.org/licenses/LICENSE-2.0>). Changes: module-system header and imports,
 `Cslib.Complexity.CookLevin` namespaces, deprecated lemma
 names updated, the reduction stated with the identity output encoding, and the final hardness step
-rewritten against formal-math definitions (`Hardness.lean`); module docstring rewritten for this
+rewritten against the canonical definitions (`Hardness.lean`); module docstring rewritten for this
 repository (the source's notes and status lines dropped), missing docstrings added, long lines
 wrapped.
 -/

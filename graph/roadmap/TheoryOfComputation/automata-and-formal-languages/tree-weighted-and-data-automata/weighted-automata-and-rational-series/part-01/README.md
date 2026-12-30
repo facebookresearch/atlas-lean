@@ -17,7 +17,7 @@
 - [Equivalence of max-plus weighted automata is undecidable](equivalence-of-max-plus-weighted-automata-is-undecidable.md)
 - [Probabilistic automata and cut-point languages](probabilistic-automata-and-cut-point-languages.md)
 - [Rabin's reduction theorem for isolated cut-points](rabin-s-reduction-theorem-for-isolated-cut-points.md)
-- [The emptiness problem for probabilistic automata is undecidable](emptiness-problem-for-probabilistic-automata.md)
+- [The emptiness problem for probabilistic automata is undecidable](undecidability-of-emptiness-for-probabilistic-automata.md)
 - [The value-1 problem for probabilistic automata is undecidable](value-1-problem-for-probabilistic-automata.md)
 - [Cauchy product](coeff-mul-eq-sum.md)
 - [Unit of the Cauchy product](coeff-one.md)

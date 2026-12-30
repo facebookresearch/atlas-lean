@@ -28,6 +28,10 @@ transition law and identity initial condition. Their endpoint matrices
 fix every generator of an actual point of the twisted representation
 scheme. The Betti class is the native invariant quotient of that point.
 
+The real smooth structure on the curve used by the paths, transports and
+connections is the one underlying its holomorphic atlas
+(`isManifold_real`), so it is not a separate hypothesis.
+
 Source: Hitchin, The self-duality equations on a Riemann surface (1987),
 Section 2, printed p67, and Section 9, printed pp110--112; dCHM,
 arXiv:1004.1420v2, Introduction and Sections 1.2.1--1.2.4.
@@ -50,9 +54,20 @@ open TwistedRankTwoRepresentations TwistedCharacterQuotientModels RankTwoMatrixG
 open GeneralLinearFrameSchemes ManifoldDifferentialForms
 open scoped Manifold ContDiff Matrix Matrix.Norms.Elementwise
 
+/-- The holomorphic atlas of a complex curve is a real smooth atlas: holomorphic transition maps
+are real smooth. -/
+theorem isManifold_real (C : ComplexScheme) [AnalyticRealization.AnalyticManifold C 1] :
+    IsManifold 𝓘(ℝ, Coordinates 1) ∞ (space C) where
+  compatible := by
+    intro e e' he he'
+    obtain ⟨h1, h2⟩ :=
+      (HasGroupoid.compatible (G := contDiffGroupoid ∞ 𝓘(ℂ, Coordinates 1)) he he')
+    exact ⟨h1.restrict_scalars ℝ, h2.restrict_scalars ℝ⟩
+
+attribute [local instance high] isManifold_real
+
 variable (C : ComplexScheme) [AnalyticRealization.AnalyticManifold C 1] [IsProperCurve C.hom]
   [HasConstantGlobalSections C.hom]
-  [IsManifold 𝓘(ℝ, Coordinates 1) ∞ (space C)]
 
 abbrev Punctured (puncture : space C) := {x : space C // x ≠ puncture}
 
@@ -108,7 +123,9 @@ structure LineFrames (L : C.left.Modules) where
 
 variable [ExteriorTheory ℝ (Coordinates 1) (space C)] (P : CurveNormalization (space C))
 
-/-- The degree-one determinant reference, with its actual punctured trivialization. -/
+/-- The degree-one determinant reference, with its actual punctured trivialization. The real
+smooth structure on the curve is the one underlying its holomorphic atlas (`isManifold_real`),
+not an assumption. -/
 structure ReferenceLine (puncture : space C) where
   module : C.left.Modules
   line : IsLineBundle module
@@ -156,7 +173,9 @@ def loopVelocity {puncture : space C} {x : Punctured C puncture}
   show Coordinates 1 from mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Coordinates 1) L.curve t
     (show TangentSpace 𝓘(ℝ, ℝ) t from (1 : ℝ))
 
-/-- Local fundamental solutions determine the actual framed transport endpoint. -/
+/-- Local fundamental solutions determine the actual framed transport endpoint. The real smooth
+structure on the curve is the one underlying its holomorphic atlas (`isManifold_real`), not an
+assumption. -/
 structure ParallelTransport {puncture : space C} (R : ReferenceLine C P puncture)
     {E : GeometricHiggsFamilies.TwistedBundle C.left (canonicalLine C) 2}
     (V : AnalyticFrames C E) (A : HarmonicSolution C P R V)
@@ -179,7 +198,9 @@ structure ParallelTransport {puncture : space C} (R : ReferenceLine C P puncture
 
 variable [FrameTheory 2] [GL2MatrixTheory]
 
-/-- Every matrix generator is fixed by actual parallel transport, in the native scheme fibre. -/
+/-- Every matrix generator is fixed by actual parallel transport, in the native scheme fibre. The
+real smooth structure on the curve is the one underlying its holomorphic atlas
+(`isManifold_real`), not an assumption. -/
 structure SchemeMonodromy {puncture : space C} (R : ReferenceLine C P puncture)
     (T : SurfaceMarking C puncture)
     {E : GeometricHiggsFamilies.TwistedBundle C.left (canonicalLine C) 2}

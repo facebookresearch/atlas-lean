@@ -518,23 +518,6 @@ section ProbabilityPart
 
 open Finset
 
-private theorem prefix_eq {n : ℕ} (t : Fin (n + 1) → ℝ≥0) (ht : Monotone t) (k : Fin (n + 1)) :
-    ∑ l ∈ Iic k, (Fin.cons (t 0) (fun j => t j.succ - t j.castSucc) : Fin (n + 1) → ℝ≥0) l =
-      t k := by
-  induction k using Fin.induction with
-  | zero =>
-    have hzero : Iic (0 : Fin (n + 1)) = {0} := by ext l; simp
-    simp [hzero]
-  | succ j ih =>
-    have herase : (Iic j.succ).erase j.succ = Iic j.castSucc := by
-      ext l
-      simp only [mem_erase, mem_Iic]
-      change (l ≠ j.succ ∧ l.val ≤ j.val + 1) ↔ l.val ≤ j.val
-      simp only [ne_eq, Fin.ext_iff, Fin.val_succ]
-      omega
-    rw [← add_sum_erase _ _ (mem_Iic.mpr le_rfl), herase, ih, Fin.cons_succ]
-    rw [tsub_add_cancel_of_le (ht (Fin.castSucc_le_succ j))]
-
 /-- For a finite state space, summing the initial weight times the product of `n` successive
 matrix entries over all paths gives the pairing of the initial weights with the row sums of
 `A ^ n`. -/
@@ -564,50 +547,6 @@ theorem sum_paths {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι �
 variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι]
   [DiscreteMeasurableSpace ι] [MeasurableSpace Ω]
 
-omit [Fintype ι] [DecidableEq ι] in
-private theorem measurable_path [Finite ι] {Q : Matrix ι ι ℝ} (i : ι) :
-    Measurable (fun ω => ctmcPath Q i ω : (ℕ → (ι → ι) × ℝ) → ℝ≥0 → ι) :=
-  Measurable.of_eval fun t => measurable_ctmcPath i t
-
-/-- Finite-dimensional distributions of the stationary chain at nondecreasing times. -/
-private theorem pathMeasure_real_fdd_mono {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q) {π : ι → ℝ}
-    (hπ : ∀ i, 0 ≤ π i) (hstat : π ᵥ* Q = 0) {n : ℕ}
-    (t : Fin (n + 1) → ℝ≥0) (ht : Monotone t) (j : Fin (n + 1) → ι) :
-    (ctmcPathMeasure hQ π).real {x | ∀ k, x (t k) = j k} =
-      π (j 0) * ∏ k : Fin n,
-        ctmcTransition Q ((t k.succ - t k.castSucc : ℝ≥0) : ℝ) (j k.castSucc) (j k.succ) := by
-  set s : Fin (n + 1) → ℝ≥0 := Fin.cons (t 0) (fun k => t k.succ - t k.castSucc)
-  have hst (k : Fin (n + 1)) : ∑ l ∈ Iic k, s l = t k := prefix_eq t ht k
-  let S : Set (ℝ≥0 → ι) := {x | ∀ k, x (t k) = j k}
-  have hS : MeasurableSet S := by
-    dsimp [S]
-    rw [Set.ofPred_forall]
-    exact MeasurableSet.iInter fun k => measurableSet_eq_fun (measurable_pi_apply _)
-      measurable_const
-  have happly : (ctmcPathMeasure hQ π).real S =
-      ∑ i, π i * (ctmcInputMeasure hQ).real ((fun ω => ctmcPath Q i ω) ⁻¹' S) := by
-    rw [measureReal_def, ctmcPathMeasure, Measure.sum_apply _ hS, tsum_fintype]
-    simp_rw [smul_apply, Measure.map_apply (measurable_path _) hS, smul_eq_mul]
-    rw [ENNReal.toReal_sum (fun i _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-      (measure_ne_top (ctmcInputMeasure hQ) _))]
-    simp_rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hπ _), measureReal_def]
-  have hsplit (i : ι) :
-      (ctmcInputMeasure hQ).real ((fun ω => ctmcPath Q i ω) ⁻¹' S) =
-        ctmcTransition Q (t 0) i (j 0) *
-          ∏ k : Fin n, ctmcTransition Q ((t k.succ - t k.castSucc : ℝ≥0) : ℝ)
-            (j k.castSucc) (j k.succ) := by
-    have hset : (fun ω => ctmcPath Q i ω) ⁻¹' S =
-        {ω | ∀ k, ctmcPath Q i ω (∑ l ∈ Iic k, s l) = j k} := by
-      ext ω; simp only [hst]; rfl
-    rw [hset, hQ.ctmcInputMeasure_real_ctmcPath_fdd, Fin.prod_univ_succ]
-    congr 1
-  have hfirst : ∑ i, π i * ctmcTransition Q (t 0) i (j 0) = π (j 0) :=
-    congrFun ((vecMul_eq_zero_iff_forall_vecMul_ctmcTransition π Q).mp hstat (t 0)) (j 0)
-  change (ctmcPathMeasure hQ π).real S = _
-  rw [happly]
-  simp_rw [hsplit, ← mul_assoc]
-  rw [← sum_mul, hfirst]
-
 /-- Expectation of a function of finitely many observations of `X`. -/
 private theorem integral_fdd {P : Measure Ω} [IsProbabilityMeasure P] {Q : Matrix ι ι ℝ}
     (hQ : IsRateMatrix Q) {π : ι → ℝ} (hπ : ∀ i, 0 ≤ π i) (hstat : π ᵥ* Q = 0)
@@ -624,8 +563,11 @@ private theorem integral_fdd {P : Measure Ω} [IsProbabilityMeasure P] {Q : Matr
   refine sum_congr rfl fun j _ => ?_
   rw [smul_eq_mul, mul_comm, map_measureReal_apply hY (measurableSet_singleton j)]
   congr 1
-  rw [← pathMeasure_real_fdd_mono hQ hπ hstat t ht j, ← hXlaw,
-    map_measureReal_apply hpath]
+  have hfdd := pathMeasure_real_fdd hQ hπ
+    (Fin.cons (t 0 + 0) (fun k => t k.succ - t k.castSucc)) j
+  simp_rw [shifted_prefix_eq t ht 0, add_zero, Fin.cons_succ,
+    (vecMul_eq_zero_iff_forall_vecMul_ctmcTransition π Q).mp hstat] at hfdd
+  rw [← hfdd, ← hXlaw, map_measureReal_apply hpath]
   · congr 1
     ext ω
     simp [funext_iff]

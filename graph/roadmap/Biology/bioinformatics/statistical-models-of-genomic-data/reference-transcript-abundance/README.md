@@ -11,7 +11,7 @@
 - [Likelihood eq of totals eq](likelihood-eq-of-totals-eq.md)
 - [Fiber](fiber.md)
 - [Weights mem fiber](weights-mem-fiber.md)
-- [Likelihood eq prod counts](likelihood-eq-prod-counts.md)
+- [Product along a list grouped by element multiplicity](likelihood-eq-prod-counts.md)
 - [Is Compact fiber](is-compact-fiber.md)
 - [Convex fiber](convex-fiber.md)
 - [Coordinate image fiber](coordinate-image-fiber.md)

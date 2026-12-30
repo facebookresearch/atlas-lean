@@ -17,9 +17,8 @@ public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 /-!
 # SIMPLE MAX CUT for circular-arc graphs: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.SimpleMaxCutCircularArcWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
+These definitions are used by `SimpleMaxCutCircularArcSimpleMaxCutCircularArcMemNP` and
+`SimpleMaxCutCircularArcHardness`.
 
 INSTANCE: a circular-arc graph `G = (V, E)`, that is, the intersection graph of a family of arcs
 of a circle, and a positive integer `K`.

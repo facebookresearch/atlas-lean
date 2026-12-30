@@ -73,19 +73,21 @@ private theorem mixedFace_rightHom_eq {p q : ℕ}
   exact congrArg Fin.val (x.rightHom_partner_succAbove k)
 
 /-- The unsigned boundary map of a positive-bidegree shuffle and a diagonal
-face. -/
+face, landing in the diagonal object in degree `(p + 1) + q`.  It needs no
+additive structure on the category. -/
 noncomputable def diagonalBoundaryMapPositive (p q : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle (p + 1) (q + 1))
     (i : Fin ((p + 1) + (q + 1) + 1)) :
     (B.obj (Opposite.op ⦋p + 1⦌)).obj (Opposite.op ⦋q + 1⦌) ⟶
-      (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X
-        ((p + 1) + q) :=
+      (B.obj (Opposite.op ⦋(p + 1) + q⦌)).obj (Opposite.op ⦋(p + 1) + q⦌) :=
   shuffleMap B s ≫
     ((SimplicialObject.diagonalFunctor A).obj B).δ
       (n := (p + 1) + q) (Fin.cast (by omega) i)
 
+omit [Preadditive A] in
 /-- A positive-bidegree shuffle boundary map is the bidegree map induced by
-the two composites of simplex-category morphisms. -/
+the two composites of simplex-category morphisms.  This holds in any
+category. -/
 theorem diagonalBoundaryMapPositive_eq_map (p q : ℕ)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle (p + 1) (q + 1))
     (i : Fin ((p + 1) + (q + 1) + 1)) :
@@ -102,7 +104,9 @@ theorem diagonalBoundaryMapPositive_eq_map (p q : ℕ)
   rw [← AlgebraicTopology.Bisimplicial.map_diagonal]
   exact AlgebraicTopology.Bisimplicial.map_comp _ _ _ _ _
 
-/-- Mixed partner faces induce the same unsigned bisimplicial boundary map. -/
+omit [Preadditive A] in
+/-- Mixed partner faces induce the same unsigned bisimplicial boundary map,
+in any category. -/
 theorem diagonalBoundaryMapPositive_partner (p q : ℕ)
     (x : AlgebraicTopology.EilenbergZilber.Shuffle.MixedFace (p + 1) (q + 1)) :
     diagonalBoundaryMapPositive B p q x.partner.shuffle x.partner.faceIndex =
@@ -191,8 +195,10 @@ private theorem leftBoundary_innerHom_eq {p q : ℕ}
     (AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_leftBoundaryShuffle_succAbove
       t a (Fin.cast (by omega) k))
 
+omit [Preadditive A] in
 /-- A left-boundary shuffle face is an outer face followed by the smaller
-shuffle, with the canonical total-degree transport. -/
+shuffle, with the canonical total-degree transport.  This holds in any
+category. -/
 theorem diagonalBoundaryMapPositive_leftBoundary (p q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p (q + 1))
     (a : Fin (p + 2)) :
@@ -201,10 +207,8 @@ theorem diagonalBoundaryMapPositive_leftBoundary (p q : ℕ)
         (AlgebraicTopology.EilenbergZilber.Shuffle.leftBoundaryIndex t a) =
       (B.δ a).app (Opposite.op ⦋q + 1⦌) ≫ shuffleMap B t ≫
         (eqToHom (by rw [show p + (q + 1) = (p + 1) + q by omega]) :
-          (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X
-              (p + (q + 1)) ⟶
-            (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X
-              ((p + 1) + q)) := by
+          (B.obj (Opposite.op ⦋p + (q + 1)⦌)).obj (Opposite.op ⦋p + (q + 1)⦌) ⟶
+            (B.obj (Opposite.op ⦋(p + 1) + q⦌)).obj (Opposite.op ⦋(p + 1) + q⦌)) := by
   rw [diagonalBoundaryMapPositive_eq_map]
   unfold shuffleMap
   rw [← Category.assoc]
@@ -274,8 +278,9 @@ theorem δ_comp_rightBoundaryShuffle_leftHom {p q : ℕ}
     (AlgebraicTopology.EilenbergZilber.Shuffle.leftHom_rightBoundaryShuffle_succAbove
       t b k)
 
+omit [Preadditive A] in
 /-- A right-boundary shuffle face is an inner face followed by the smaller
-shuffle. -/
+shuffle.  This holds in any category. -/
 theorem diagonalBoundaryMapPositive_rightBoundary (p q : ℕ)
     (t : AlgebraicTopology.EilenbergZilber.Shuffle (p + 1) q)
     (b : Fin (q + 2)) :

@@ -29,7 +29,7 @@ if $Q$ is not absolutely continuous with respect to $P$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §7.13 and §29.1.1, equation (29.2), for probability laws. -/
+version of August 16, 2024, equations (7.2) and (7.4), p. 116, for probability laws. -/
 noncomputable def pearson (Q P : Measure Ω) : ℝ≥0∞ :=
   if Q ≪ P then evariance (fun x => (Q.rnDeriv P x).toReal) P else ∞
 
@@ -112,9 +112,8 @@ private theorem risk {μ : Measure Ω} [IsProbabilityMeasure μ] (T : Ω → ℝ
 /-- **Hammersley–Chapman–Robbins bound.** A common Markov kernel produces a real-valued estimate
 from the observation. At parameter $t$, its squared-error risk for the scalar target $g(t)$ is
 at least its variance, which is at least the supremum of
-$(\mathbb E_s T-\mathbb E_t T)^2/\chi^2(P_s\Vert P_t)$ over $s\ne t$. The means are assumed to
-exist so the integrals are genuine expectations;
-the proof does not use this assumption. Loss, variance and divergence can be infinite.
+$(\mathbb E_s T-\mathbb E_t T)^2/\chi^2(P_s\Vert P_t)$ over $s\ne t$.
+No integrability of the estimator is assumed. Loss, variance and divergence can be infinite.
 Non-dominated alternatives
 contribute zero, as do identical observation laws. There is no unbiasedness assumption.
 
@@ -124,8 +123,7 @@ version of August 16, 2024, §29.1.1, Theorem 29.1, equation (29.2), for estimat
 parameter itself. The arbitrary index type and real-valued target here generalize that
 statement. -/
 theorem hammersley_chapman_robbins {Θ : Type*} (P : Θ → Measure Ω) [∀ t, IsProbabilityMeasure (P t)]
-    (K : Kernel Ω ℝ) [IsMarkovKernel K] (g : Θ → ℝ) (t : Θ)
-    (_means : ∀ s, Integrable (Prod.snd : Ω × ℝ → ℝ) (P s ⊗ₘ K)) :
+    (K : Kernel Ω ℝ) [IsMarkovKernel K] (g : Θ → ℝ) (t : Θ) :
     (⨆ s : {s : Θ // s ≠ t}, ENNReal.ofReal
       (((∫ z : Ω × ℝ, z.2 ∂(P s ⊗ₘ K)) - ∫ z : Ω × ℝ, z.2 ∂(P t ⊗ₘ K)) ^ 2) /
         pearson (P s) (P t)) ≤ evariance Prod.snd (P t ⊗ₘ K) ∧
@@ -134,10 +132,9 @@ theorem hammersley_chapman_robbins {Θ : Type*} (P : Θ → Measure Ω) [∀ t, 
 
 theorem unbiased_bound {Θ : Type*} (P : Θ → Measure Ω) [∀ t, IsProbabilityMeasure (P t)]
     (K : Kernel Ω ℝ) [IsMarkovKernel K] (g : Θ → ℝ) (t : Θ)
-    (means : ∀ s, Integrable (Prod.snd : Ω × ℝ → ℝ) (P s ⊗ₘ K))
     (unbiased : ∀ s, (∫ z : Ω × ℝ, z.2 ∂(P s ⊗ₘ K)) = g s) :
     (⨆ s : {s : Θ // s ≠ t}, ENNReal.ofReal ((g s - g t) ^ 2) / pearson (P s) (P t)) ≤
       evariance Prod.snd (P t ⊗ₘ K) := by
-  simpa only [unbiased] using (hammersley_chapman_robbins P K g t means).1
+  simpa only [unbiased] using (hammersley_chapman_robbins P K g t).1
 
 end MathlibExt.Probability.Statistics.HCR

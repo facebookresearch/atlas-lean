@@ -7,15 +7,6 @@ A configuration is a triple $\langle s,m,n\rangle\in\mathbb N^3$. As in a [count
 
 The notation $P:\mathfrak a\to\mathfrak b$ means a finite sequence of these steps, possibly empty, takes $\mathfrak a$ to $\mathfrak b$. These atomic steps are not the separate [indexed-list steps](counter-step.md) of the [bounded-execution model](counter-exec-n.md).
 
-## Depends on
-
-- [Counter-machine states](counter-state.md)
-- [Counter-machine instructions](counter-instr.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. Wolter and M. Zakharyaschev, “Undecidability of the unification and admissibility problems for modal and description logics,” *ACM Transactions on Computational Logic* 9(4), article 25, 2008, [doi:10.1145/1380572.1380574](https://doi.org/10.1145/1380572.1380574); read as the [authors' accepted manuscript, March 2007, 19 pp.](https://titan.dcs.bbk.ac.uk/~michael/uni0.pdf). Locators refer to that manuscript: §2, pp. 4–5, the instruction forms, the determinism assumption and the finite-run relation.

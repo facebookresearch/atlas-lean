@@ -13,7 +13,7 @@ The proof of the reverse simulation uses the single-tape model. Extending its hy
 
 ## Proof depends on
 
-- [Turing machines are simulated by weak call-by-value terms with linear overhead](turing-machines-are-simulated-by-weak-call-by-value-terms-with-linear-overhead.md)
+- [Turing machines are simulated by weak call-by-value terms with linear overhead](weak-call-by-value-terms-simulate-single-tape-turing-machines-with-linear-overhead.md)
 - [Weak call-by-value normal forms are computed in polynomial time as shared representations](weak-call-by-value-normal-forms-as-shared-representations-in-polynomial-time.md)
 
 ## Expansion

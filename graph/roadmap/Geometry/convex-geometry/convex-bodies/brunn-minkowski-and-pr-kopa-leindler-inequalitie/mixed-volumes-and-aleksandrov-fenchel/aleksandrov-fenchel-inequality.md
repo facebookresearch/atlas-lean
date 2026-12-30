@@ -17,6 +17,8 @@ Repeated application implies that for any fixed reference bodies $K_{m+1}, \dots
 
 - [Blaschke selection theorem](blaschke-selection-theorem.md)
 - [Minkowski's first and second inequalities for mixed volumes](minkowski-first-and-second-inequalities.md)
+- [Evaluating a bilinear form by matrix multiplication](../../../../../LinearAlgebra/matrix-algebra/matrices-of-bilinear-and-sesquilinear-forms/evaluating-a-bilinear-form-by-matrix-multiplication.md)
+- [Symmetry of a bilinear form in coordinates](../../../../../LinearAlgebra/matrix-algebra/matrices-of-bilinear-and-sesquilinear-forms/symmetry-of-a-bilinear-form-in-coordinates.md)
 
 ## Expansion
 

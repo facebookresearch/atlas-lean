@@ -102,6 +102,38 @@ theorem expCoord_iIndepFun :
   have : IsProbabilityMeasure (expMeasure 2) := isProbabilityMeasure_expMeasure (by norm_num)
   exact iIndepFun_infinitePi (X := fun _ (x : ℝ) ↦ x) fun _ ↦ measurable_id
 
+-- Rate zero does not give a probability law for the waiting times.
+example : expSeq 0 = 0 := by
+  have hz : gammaPDF 1 0 = 0 := by
+    funext x
+    change exponentialPDF 0 x = 0
+    simp [exponentialPDF_eq]
+  have he : expMeasure 0 = 0 := by simp [expMeasure, gammaMeasure, hz]
+  rw [expSeq, NNReal.coe_zero, he, Measure.infinitePi, dite_eq_right]
+  intro h
+  have h0 := (h 0).measure_univ
+  simp at h0
+
+-- Waiting times 2, 3, 3 give a third arrival at time 8.
+example : partialSum (seqCons 2 (fun _ ↦ 3)) 3 = 8 := by
+  rw [partialSum_seqCons_succ]
+  norm_num [partialSum]
+
+-- Taking the constant test function in memorylessness gives the survival probability.
+example : expMeasure 2 (Set.Ioi 1) = ENNReal.ofReal (Real.exp (-2)) := by
+  have := isProbabilityMeasure_expMeasure (show (0 : ℝ) < 2 by norm_num)
+  have h := lintegral_memoryless (r := 2) (by norm_num) 1 (g := fun _ ↦ 1) measurable_const
+  rw [← lintegral_indicator_one measurableSet_Ioi]
+  simpa using h
+
+example : ((expMeasure 2).prod (expSeq 2)).map (fun p ↦ seqCons p.1 p.2) = expSeq 2 := by
+  simpa using map_seqCons_expSeq (r := 2) (by norm_num)
+
+/-- The arrival times of the rate-`2` process diverge almost surely. -/
+example : ∀ᵐ ω ∂expSeq 2, Filter.Tendsto (fun n ↦ partialSum ω n) Filter.atTop Filter.atTop := by
+  simpa only [expSeq, NNReal.coe_ofNat, partialSum, arrivalTime] using
+    ae_arrivalTime_tendsto (by norm_num) expCoord_hasLaw expCoord_iIndepFun
+
 /-- **Non-vacuity of `IsPoissonProcess` at positive rate**: on the infinite product of rate-`2`
 exponential laws, the coordinate counting process is a Poisson process of rate `2`. -/
 theorem isPoissonProcess_expCount :

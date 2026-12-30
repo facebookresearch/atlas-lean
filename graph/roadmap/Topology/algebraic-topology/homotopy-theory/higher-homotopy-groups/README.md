@@ -23,3 +23,5 @@
 - [n-connected space: a nonempty space X with π_i(X, x_0) = 0 for 0 ≤ i ≤ n and every basepoint x_0](n-connected-space.md)
 - [Map $f_*\colon \pi_n(X, A, x_0) \to \pi_n(Y, B, f(x_0))$ induced on relative homotopy groups by a map of pairs $f\colon (X, A) \to (Y, B)$, $\[g\] \mapsto \[f \circ g\]$, a homomorphism for $n \ge 2$](relative-homotopy-induced-map.md)
 - [Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0](weak-homotopy-equivalence.md)
+- [Whitehead’s theorem: a weak homotopy equivalence of CW complexes is a homotopy equivalence](whitehead-theorem.md)
+- [Homotopy equivalences of CW complexes are detected by the fundamental group and the homology of universal covers](homotopy-equivalences-detected-on-universal-covers.md)

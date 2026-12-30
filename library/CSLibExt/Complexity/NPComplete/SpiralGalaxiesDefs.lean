@@ -18,10 +18,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # SPIRAL GALAXIES (TENTAI SHOW): definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.SpiralGalaxiesWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.SpiralGalaxiesWanted` states the problem and the encoding
-conventions that these definitions follow.
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.SpiralGalaxies` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`CSLibExt.Complexity.NPComplete.SpiralGalaxies` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 E. Friedman, "Spiral Galaxies Puzzles are NP-complete", manuscript, Stetson University (2002),

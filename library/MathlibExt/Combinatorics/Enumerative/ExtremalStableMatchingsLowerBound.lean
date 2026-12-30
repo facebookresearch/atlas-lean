@@ -127,10 +127,6 @@ theorem womanRank_crossedBlockProfile_blockPartner (j : Fin n) :
     womanRank (crossedBlockProfile n) j (blockPartner j) = 0 :=
   topTwo_symm_left _ _
 
-theorem womanRank_crossedBlockProfile_self {j : Fin n} (h : blockPartner j ≠ j) :
-    womanRank (crossedBlockProfile n) j j = 1 :=
-  topTwo_symm_right (Ne.symm h)
-
 /-- **Block-wise crossing.** For a choice $s$ of blocks, the matching that crosses the pairs of
 every chosen block $\{2b, 2b + 1\}$ (man $2b$ marries woman $2b + 1$ and man $2b + 1$ marries
 woman $2b$) and keeps every other agent with the partner of the same index. -/

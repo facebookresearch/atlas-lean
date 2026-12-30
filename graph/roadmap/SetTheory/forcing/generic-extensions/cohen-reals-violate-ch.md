@@ -11,7 +11,7 @@ In particular, [CH is false in this extension](../../axiomatic-set-theory/zermel
 ## Depends on
 
 - [The generic model theorem](generic-model-theorem.md)
-- [Generic extension](generic-extension.md)
+- [Valuation of forcing names and the generic extension](valuation-of-forcing-names.md)
 - [Generic filter over the ground model](generic-filter.md)
 - [Cohen forcing Fn(I, 2, ℵ₀)](cohen-forcing-conditions.md)
 - [Truth of CH in a model](../../axiomatic-set-theory/zermelo-fraenkel-axioms/continuum-hypothesis-in-a-model.md)

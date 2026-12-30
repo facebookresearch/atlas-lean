@@ -37,9 +37,9 @@ private theorem jacobiSym_swap_of_emod_four_eq_one {D : ℤ} (hD : D % 4 = 1)
       ← mul_assoc, ← pow_two, qrSign.sq_eq_one haOdd hp, one_mul]
 
 /-- **Jacobi symbols of a discriminant $D$ agree at odd primes congruent modulo $D$.** Let $p$ and
-$p'$ be odd primes and let $D$ be an integer with $D \equiv 0$ or $1 \pmod 4$ that is coprime to
-$p$. If $p' = p + D x$ for some integer $x$, then the Jacobi symbols agree:
-$\left(\frac{D}{p'}\right) = \left(\frac{D}{p}\right)$.
+$p'$ be odd primes and let $D$ be an integer with $D \equiv 0$ or $1 \pmod 4$ (Ballot assumes
+$\gcd(D, p) = 1$; the non-coprime case is derived here). If $p' = p + D x$ for some integer $x$,
+then the Jacobi symbols agree: $\left(\frac{D}{p'}\right) = \left(\frac{D}{p}\right)$.
 
 For an odd prime $p$ the Jacobi symbol $\left(\frac{D}{p}\right)$ is the Legendre symbol and agrees
 with the Kronecker symbol.
@@ -48,7 +48,7 @@ Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), 
 Lemma 1 (`integers-2026-A102-lem-1`). -/
 public theorem jacobiSym_prime_add_mul_eq {p p' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp' : p'.Prime) (hp'2 : p' ≠ 2) {D : ℤ} (hD : D % 4 = 0 ∨ D % 4 = 1)
-    (hDp : IsCoprime D p) {x : ℤ} (hx : (p' : ℤ) = p + D * x) :
+    {x : ℤ} (hx : (p' : ℤ) = p + D * x) :
     jacobiSym D p' = jacobiSym D p := by
   by_cases hD0 : D = 0
   · subst D

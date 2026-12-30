@@ -8,7 +8,7 @@ For a macro scheme, any substring either contains a phrase start or lies inside 
 
 ## Depends on
 
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 - [Grammar size $g$ and bidirectional macro scheme size $b$](grammar-and-macro-measures.md)
 - [Size $z$ of the greedy LZ77 factorization](lz77-factorization-size.md)
 - [Number $r$ of runs in the Burrows–Wheeler transform](bwt-run-count.md)

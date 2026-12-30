@@ -137,9 +137,6 @@ theorem isFO_rename {f : ℕ → ℕ} {φ : TCFO} (h : IsFO φ) : IsFO (rename f
   | «exists» _ ih => exact ih h
   | tc _ _ _ => exact h
 
-theorem isFO_shift {k : ℕ} {φ : TCFO} (h : IsFO φ) : IsFO (shift k φ) :=
-  isFO_rename h
-
 private theorem consEnv_comp_liftVar {α : Type*} (a : α) (ρ : ℕ → α) (f : ℕ → ℕ) :
     consEnv a ρ ∘ liftVar 1 f = consEnv a (ρ ∘ f) := by
   funext j

@@ -23,6 +23,16 @@ example (R : Type) [Fintype R] [Nonempty R] (A : StreamingAlgorithm (Fin 1) R 0)
   have bound := h 1 0 R A hA
   exact hc.not_ge (by simpa using bound)
 
+-- Knowing the position does not replace the missing bit.
+example (R : Type) [Fintype R] [Nonempty R] (A : ClockedAlgorithm (Fin 1) R 0) :
+    ¬ ∀ l : List (Fin 1), l.length ≤ 1 →
+      A.failProb (fun l z => |z - freqMoment 6 l| ≤ 0.1 * (freqMoment 6 l : ℝ)) l < 1 / 3 := by
+  intro hA
+  obtain ⟨c, hc, h⟩ := clocked_space_lower_bound_freqMoment 6 (by decide) (1 / 3)
+    (by norm_num) (by norm_num)
+  have bound := h 1 0 R A hA
+  exact hc.not_ge (by simpa using bound)
+
 -- A one-bit estimator can meet the guarantee with equality at the upper accuracy endpoint.
 private noncomputable def endpointEstimator : StreamingAlgorithm (Fin 1) Unit 1 where
   init _ := 0

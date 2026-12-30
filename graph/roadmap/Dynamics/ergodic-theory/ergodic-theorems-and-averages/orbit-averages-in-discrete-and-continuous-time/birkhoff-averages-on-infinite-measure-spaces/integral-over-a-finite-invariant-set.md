@@ -10,20 +10,6 @@ $$\int_E f \, d\mu = \int_E \tilde f \, d\mu.$$
 
 Here $\int_E$ is the integral against the restriction of $\mu$ to $E$. The page assumes that $f$ is real-valued.
 
-## Depends on
-
-- [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
-- [Upper limit of Birkhoff averages](../../birkhoff-ergodic-theorem/f-star.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-
-## Proof depends on
-
-- [Measure-preserving maps restricted to a preimage](restrict-preimage.md)
-- [Birkhoff averages converge almost everywhere to the Birkhoff limit](../../birkhoff-ergodic-theorem/tendsto-birkhoff-average-ae.md)
-- [Integrability of the Birkhoff limit](../../birkhoff-ergodic-theorem/integrable-birkhoff-limit.md)
-- [Birkhoff limit preserves integrals over invariant sets](../../birkhoff-ergodic-theorem/set-integral-birkhoff-limit.md)
-- [Birkhoff averages preserve the integral](../../birkhoff-ergodic-theorem/integral-birkhoff-average-of-measure-pre.md)
-
 ## Remarks
 
 The page adds the assumption that $f$ is real-valued: Benoist and Paulin state Théorème 4.3 for every function in $L^1(X, \mu)$ (p. 29), and Paulin states Théorème 2.2 for every function in $L^1(X, \mu)$ (p. 40).

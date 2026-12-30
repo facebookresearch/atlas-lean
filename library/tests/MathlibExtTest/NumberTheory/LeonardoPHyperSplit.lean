@@ -52,6 +52,6 @@ example : (1 : ℤ) * ((3 : ℕ).choose 1 : ℤ) = 3 := by
 
 -- A client can recover the ordinary value from the hyper part and the two corrections.
 example : leonardoPK 1 1 4 = incompleteLeonardoP 1 4 0 + hyperLeonardoP 1 2 1 + 3 := by
-  have h := leonardoPK_eq_incomplete_add_hyper 1 2 1 (by decide) (by decide) (by decide)
+  have h := leonardoPK_eq_incomplete_add_hyper 1 2 1 (by decide) (by decide)
   norm_num [Nat.choose_one_right] at h
   exact h

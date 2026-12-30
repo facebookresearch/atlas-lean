@@ -94,59 +94,6 @@ private theorem conv_zero {K : Type*} [Field K] (α : LaurentSeries K) :
   have eD : laurentConvDen α 1 = 1 := rfl
   rw [eN, eD, div_one, (laurentPartialQuotient_zero α).1]
 
-private theorem convDen_order_neg {K : Type*} [Field K] {α : LaurentSeries K}
-    (hα : LaurentIsIrrational α) (n : ℕ) (hn : 1 ≤ n) :
-    (laurentConvDen α (n + 1)).order < 0 := by
-  have hden := (laurentConvergent_properties α hα).2.2.1
-  have h1 : (laurentConvDen α 2).order < 0 := by
-    have h := (hden 1 le_rfl).2
-    rwa [show laurentConvDen α 1 = 1 from rfl, HahnSeries.order_one] at h
-  have aux : ∀ k : ℕ, (laurentConvDen α (k + 2)).order < 0 := by
-    intro k
-    induction k with
-    | zero => exact h1
-    | succ k ih =>
-      have h := (hden (k + 2) (by omega)).2
-      have h' : k + 2 + 1 = (k + 1) + 2 := by omega
-      rw [h'] at h
-      exact h.trans ih
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have h' : k + 1 + 1 = k + 2 := by omega
-  rw [h']
-  exact aux k
-
-private theorem convDen_order_le_two {K : Type*} [Field K] {α : LaurentSeries K}
-    (hα : LaurentIsIrrational α) (n : ℕ) (hn : 1 ≤ n) :
-    (laurentConvDen α (n + 1)).order ≤ (laurentConvDen α 2).order := by
-  have hden := (laurentConvergent_properties α hα).2.2.1
-  have aux : ∀ k : ℕ, (laurentConvDen α (k + 2)).order ≤ (laurentConvDen α 2).order := by
-    intro k
-    induction k with
-    | zero => exact le_rfl
-    | succ k ih =>
-      have h := (hden (k + 2) (by omega)).2
-      have h' : k + 2 + 1 = (k + 1) + 2 := by omega
-      rw [h'] at h
-      exact h.le.trans ih
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  have h' : k + 1 + 1 = k + 2 := by omega
-  rw [h']
-  exact aux k
-
-private theorem partialQuotient_order_neg {K : Type*} [Field K] {α : LaurentSeries K}
-    (hα : LaurentIsIrrational α) (n : ℕ) (hn : 1 ≤ n) :
-    (laurentPartialQuotient α (n + 1)).order < 0 := by
-  have hden := (laurentConvergent_properties α hα).2.2.1
-  have hsum := (laurentConvergent_properties α hα).2.2.2.1
-  have h1 := hsum (n + 1) (by omega)
-  have heq : n + 1 + 1 = n + 2 := by omega
-  rw [heq] at h1
-  rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1)] at h1
-  have h0 := hsum n hn
-  have hlt := (hden (n + 1) (by omega)).2
-  rw [heq] at hlt
-  omega
-
 /-- **Distance from an irrational Laurent series to its convergents.** Let $K$ be a field, let
 $\alpha \in K((x^{-1}))$ be irrational with convergents $P_n/Q_n$ ($n \ge 0$), and for nonzero
 $y \in K((x^{-1}))$ let $|y| = |x|^{\deg y}$, where $\deg y$ is the largest exponent of $x$
@@ -166,6 +113,8 @@ public theorem laurent_sub_convergent_order {K : Type*} [Field K] (α : LaurentS
           ∀ n : ℕ, 1 ≤ n →
             α.order < (α - laurentConvNum α (n + 1) / laurentConvDen α (n + 1)).order) := by
   have herr := (laurentConvergent_properties α hα).2.2.2.2.1
+  have hanti : StrictAnti fun j : ℕ => (laurentConvDen α (j + 1)).order :=
+    strictAnti_nat_of_succ_lt fun j => (LaurentConvergent.denominator_step α hα j).2.2.1
   constructor
   · intro h0 n
     by_cases hn : n = 0
@@ -175,16 +124,18 @@ public theorem laurent_sub_convergent_order {K : Type*} [Field K] (α : LaurentS
       exact sub_polyPart_order hα h0
     · have hn1 : 1 ≤ n := by omega
       rw [herr n hn1]
-      have hb := partialQuotient_order_neg hα n hn1
-      have hq := convDen_order_neg hα n hn1
+      obtain ⟨-, -, hlt, hstep⟩ := LaurentConvergent.denominator_step α hα n
+      have hq : (laurentConvDen α (n + 1)).order < (laurentConvDen α 1).order := hanti hn1
+      rw [(laurentConv_one α).2, HahnSeries.order_one] at hq
       omega
   · intro hpos
     refine ⟨?_, ?_⟩
     · rw [conv_zero α, polyPart_eq_zero hpos, sub_zero]
     · intro n hn
       rw [herr n hn]
-      have hb := partialQuotient_order_neg hα n hn
-      have hq := convDen_order_le_two hα n hn
+      obtain ⟨-, -, hlt, hstep⟩ := LaurentConvergent.denominator_step α hα n
+      have hq : (laurentConvDen α (n + 1)).order ≤ (laurentConvDen α 2).order :=
+        hanti.antitone hn
       have hb1 := partialQuotient_one_order hpos
       have hQ2 := congrArg HahnSeries.order (laurentConv_two α).2
       omega

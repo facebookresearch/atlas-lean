@@ -250,11 +250,6 @@ private theorem lintegral_bayesValue_le (P₀ P₁ : Measure X) [IsProbabilityMe
         lintegral_mono fun x => (bayesValue_le P₀ P₁ κ c _).trans (min_le_left _ _)
     _ = κ := by simp
 
-private theorem bayesCont_ne_top (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀] {κ c y : ℝ≥0∞}
-    (hκ : κ ≠ ∞) (hc : c ≠ ∞) (hy : y ≠ ∞) : bayesCont P₀ P₁ κ c y ≠ ∞ :=
-  ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top hc (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top, hy⟩),
-    ne_top_of_le_ne_top hκ (lintegral_bayesValue_le P₀ P₁ κ c y)⟩
-
 /-- Cross-multiplied form of the subhomogeneity of the value function. -/
 private theorem mul_bayesValue_le (P₀ P₁ : Measure X) (κ c : ℝ≥0∞) {y y' : ℝ≥0∞}
     (hyy' : y ≤ y') (hy : y ≠ 0) (hy' : y' ≠ ∞) :

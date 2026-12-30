@@ -14,13 +14,13 @@ $$
 x_i(t+1)=\frac{1}{|N_i(t)|}\sum_{j\in N_i(t)}x_j(t).
 $$
 
-Thus a point counts itself, a point at distance exactly one counts, and several points at the same location count separately. This is the [finite averaging rule](../../Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/hegselmann-krause-bounded-confidence-model.md) applied to neighborhoods on the line.
+Thus a point counts itself, a point at distance exactly one counts, and several points at the same location count separately. This is the [finite averaging rule](../../Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/hegselmann-krause-opinion.md) applied to neighborhoods on the line.
 
 **Read out the clusters.** In the terminal configuration considered in the conjecture, a cluster consists of co-located points with no point at another location within their common unit ball. Its location is that single position; its size counts all points there. The time limit is taken at fixed $\lambda$, before the high-intensity limit.
 
 ## Depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](../../Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](../../Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/hegselmann-krause-opinion.md)
 - [Finite-time convergence and clustering in Hegselmann–Krause dynamics](../../Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/hegselmann-krause-finite-time-convergence-and-clustering.md)
 
 ## Proof depends on

@@ -11,6 +11,7 @@ module
 public import CSLibExt.Crypto.SymmetricKey.CarterWegmanDUFReduction
 
 import CSLibExt.Crypto.Framework.Averaging
+import CSLibExt.Crypto.Framework.Presampling
 
 /-!
 # The nonce-based Carter–Wegman MAC
@@ -179,49 +180,12 @@ private theorem p_map_uniform_update {N T β : Type*} [Fintype N] [DecidableEq N
     (hΦ : ∀ y g z, Φ y (Function.update g ν z) = Φ y g) :
     (uniformOfFintype (N → T)).map (fun g => Φ (g ν) g) =
       (uniformOfFintype T).bind fun y => (uniformOfFintype (N → T)).map (Φ y) := by
-  let e := Equiv.funSplitAt ν T
-  have hU : uniformOfFintype (N → T) =
-      (uniformOfFintype (T × ({j // j ≠ ν} → T))).map e.symm :=
-    (Cslib.Probability.PMF.uniformOfFintype_map_equiv e.symm).symm
-  have h1 : ∀ p : T × ({j // j ≠ ν} → T), e.symm p ν = p.1 := by
-    intro p
-    simp [e, Equiv.funSplitAt, Equiv.piSplitAt]
-  have h2 : ∀ (y z : T) (r : {j // j ≠ ν} → T),
-      e.symm (z, r) = Function.update (e.symm (y, r)) ν z := by
-    intro y z r
-    funext j
-    by_cases hj : j = ν
-    · subst hj
-      simp [e, Equiv.funSplitAt, Equiv.piSplitAt]
-    · simp [e, Equiv.funSplitAt, Equiv.piSplitAt, hj]
-  have hL : (uniformOfFintype (N → T)).map (fun g => Φ (g ν) g) =
-      (uniformOfFintype T).bind fun y =>
-        (uniformOfFintype ({j // j ≠ ν} → T)).map fun r => Φ y (e.symm (y, r)) := by
-    rw [hU, PMF.map_comp, ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind]
-    congr 1
-    funext y
-    rw [PMF.map_comp]
-    congr 1
-    funext r
-    simp only [Function.comp_apply, h1]
-  have hR : ∀ y, (uniformOfFintype (N → T)).map (Φ y) =
-      (uniformOfFintype ({j // j ≠ ν} → T)).map fun r => Φ y (e.symm (y, r)) := by
-    intro y
-    rw [hU, PMF.map_comp, ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind]
-    have hz : ∀ z : T, (PMF.map (fun b => (z, b)) (uniformOfFintype ({j // j ≠ ν} → T))).map
-        (Φ y ∘ e.symm) = (uniformOfFintype ({j // j ≠ ν} → T)).map
-          (fun r => Φ y (e.symm (y, r))) := by
-      intro z
-      rw [PMF.map_comp]
-      congr 1
-      funext r
-      simp only [Function.comp_apply]
-      rw [h2 y z r, hΦ]
-    simp only [hz, PMF.bind_const]
-  rw [hL]
-  congr 1
-  funext y
-  rw [hR y]
+  let e := Fintype.equivFin N
+  let tape := e.symm.arrowCongr (Equiv.refl T)
+  simp only [← Cslib.Probability.PMF.uniformOfFintype_map_equiv tape, PMF.map_comp]
+  refine uniformOfFintype_map_apply_eq_bind (e ν) (fun y t => Φ y (t ∘ e)) ?_
+  intro y t z
+  rw [Function.update_comp_eq_of_injective _ e.injective, hΦ]
 
 /-- **Lazy sampling for nonce-respecting computations**: answering each query `(m, ν)` with
 `g ν` for a uniform function `g` is answering with fresh uniform values. -/

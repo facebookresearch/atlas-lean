@@ -149,7 +149,7 @@ private lemma finishes (y : neighborhood sq) : trajectories sq y.val 1 ∈ range
 
 universe u
 
-private theorem pushoutClosedEmbedding {A D X Y : TopCat.{u}}
+theorem pushoutClosedEmbedding {A D X Y : TopCat.{u}}
     {a : A ⟶ X} {i : A ⟶ D} {r : X ⟶ Y} {c : D ⟶ Y}
     (sq : IsPushout a i r c) (hi : IsClosedEmbedding i) : IsClosedEmbedding r := by
   let H := sq.flip.map (forget TopCat)

@@ -29,10 +29,14 @@ Here $\operatorname{disc}(g)$ is the polynomial discriminant. A positive test gi
 
 - Lemma 2.1 groups the root differences into those within and between reciprocal pairs and gives $\operatorname{disc}(f)=D\,\operatorname{disc}(g)^2$ without a monicity assumption (v2, §2, p. 6).
 - On the roots of $f$ the sign is $(-1)^{s(v)}$, since permuting whole two-element blocks is even, while on the union of the two separately tagged root sets it is $(-1)^{s(v)+e(\sigma)}$; the corresponding products of root differences therefore test the square classes of $\operatorname{disc}(f)$ and $\operatorname{disc}(f)\operatorname{disc}(g)$, respectively, which by Lemma 2.1 are the classes of $D$ and $D\operatorname{disc}(g)$ (v2, §3, p. 10).
+- [Discriminant factorization for reciprocal polynomials](reciprocal-discriminant-factorization.md)
+- [Sign of the action on reciprocal roots](sign-on-reciprocal-roots.md)
+- [Sign of the action on the tagged root sets](sign-on-tagged-root-sets.md)
 
 ## Expansion
 
-Encode the two containments by the signs of the two permutation actions, using a tagged copy of each root set in the second action.
+
+The discriminant factorization and the two sign formulas identify the relevant square classes and the alternating-group conditions. Isolate the fixed-field argument that turns each sign condition into a rational square test: use a signed square root of the discriminant for the action on the reciprocal roots, and the product of the two signed square roots for the action on the tagged union.
 
 ## Related results
 

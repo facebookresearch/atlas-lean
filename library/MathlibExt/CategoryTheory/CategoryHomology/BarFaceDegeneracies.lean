@@ -37,6 +37,17 @@ variable {C : Type u₁} [Category.{v₁} C]
   (M : CategoryTheory.Functor C A)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
+private lemma mapLeftHom_comp_eq {Δ₁ Δ₂ Δ₃ : SimplexCategoryᵒᵖ}
+    (f : Δ₁ ⟶ Δ₂) (g : Δ₂ ⟶ Δ₃) {k : Δ₁ ⟶ Δ₃} (h : f ≫ g = k)
+    (F : (nerve C).obj Δ₁) :
+    (mapLeftHom f F ≫ mapLeftHom g ((nerve C).map f F)) ≫
+      eqToHom (X := ((nerve C).map (f ≫ g) F).left)
+        (congrArg (fun a : Δ₁ ⟶ Δ₃ ↦ ((nerve C).map a F).left) h) =
+    mapLeftHom k F := by
+  subst k
+  exact (Category.comp_id _).trans (mapLeftHom_comp (C := C) f g F)
+
+omit [HasCoproducts.{max u₁ v₁} A] in
 /-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `i ≤ j.castSucc` and an
 `(n + 1)`-chain `F`, duplicating `j.succ` then deleting `i.castSucc`, followed by
 left-object transport along `SSet.δ_comp_σ_of_le_apply hij F`, equals deleting `i` then
@@ -51,22 +62,10 @@ theorem leftHom_face_degeneracy_of_le {n : ℕ}
       eqToHom (congrArg (fun K : ComposableArrows C (n + 1) ↦ K.left)
         (SSet.δ_comp_σ_of_le_apply (S := nerve C) hij F)) =
     faceLeftHom i F ≫ degeneracyLeftHom j ((nerve C).δ i F) := by
-  have hIndex : j.succ.predAbove (i.castSucc.succAbove (0 : Fin (n + 2))) =
-      i.succAbove (j.predAbove (0 : Fin (n + 2))) := by
-    exact SimplexCategory.congr_toOrderHom_apply
-      (SimplexCategory.δ_comp_σ_of_le hij) (0 : Fin (n + 2))
-  unfold degeneracyLeftHom faceLeftHom mapLeftHom
-  change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
-  rw [← F.map_comp]
-  rw [← F.map_comp]
-  conv_lhs =>
-    rhs
-    change eqToHom (congrArg F.obj hIndex)
-    exact (eqToHom_map F hIndex).symm
-  calc
-    F.map _ ≫ F.map (eqToHom hIndex) =
-        F.map (_ ≫ eqToHom hIndex) := (F.map_comp _ _).symm
-    _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
+  exact (mapLeftHom_comp_eq (C := C)
+    (SimplexCategory.σ j.succ).op (SimplexCategory.δ i.castSucc).op
+    (congrArg Quiver.Hom.op (SimplexCategory.δ_comp_σ_of_le hij)) F).trans
+    (mapLeftHom_comp (C := C) (SimplexCategory.δ i).op (SimplexCategory.σ j).op F).symm
 
 omit [HasCoproducts.{max u₁ v₁} A] in
 /-- For `i : Fin (n + 1)` and an `n`-chain `F`, duplicating `i` and then
@@ -80,22 +79,10 @@ theorem leftHom_face_degeneracy_self {n : ℕ} (i : Fin (n + 1))
       eqToHom (congrArg (fun K : ComposableArrows C n ↦ K.left)
         (SSet.δ_comp_σ_self_apply (S := nerve C) i F)) =
     𝟙 F.left := by
-  have hIndex : i.predAbove
-      (i.castSucc.succAbove (0 : Fin (n + 1))) = 0 := by
-    exact SimplexCategory.congr_toOrderHom_apply
-      (SimplexCategory.δ_comp_σ_self (i := i)) (0 : Fin (n + 1))
-  unfold degeneracyLeftHom faceLeftHom mapLeftHom
-  change (F.map _ ≫ F.map _) ≫ eqToHom _ = 𝟙 _
-  rw [← F.map_comp]
-  conv_lhs =>
-    rhs
-    change eqToHom (congrArg F.obj hIndex)
-    exact (eqToHom_map F hIndex).symm
-  calc
-    F.map _ ≫ F.map (eqToHom hIndex) =
-        F.map (_ ≫ eqToHom hIndex) := (F.map_comp _ _).symm
-    _ = F.map (𝟙 _) := congrArg F.map (Subsingleton.elim _ _)
-    _ = 𝟙 _ := F.map_id _
+  exact (mapLeftHom_comp_eq (C := C)
+    (SimplexCategory.σ i).op (SimplexCategory.δ i.castSucc).op
+    (congrArg Quiver.Hom.op (SimplexCategory.δ_comp_σ_self (i := i))) F).trans
+    (mapLeftHom_id (C := C) (Opposite.op (SimplexCategory.mk n)) F)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
 /-- For `i : Fin (n + 1)` and an `n`-chain `F`, duplicating `i` and then
@@ -109,22 +96,10 @@ theorem leftHom_face_degeneracy_succ {n : ℕ} (i : Fin (n + 1))
       eqToHom (congrArg (fun K : ComposableArrows C n ↦ K.left)
         (SSet.δ_comp_σ_succ_apply (S := nerve C) i F)) =
     𝟙 F.left := by
-  have hIndex : i.predAbove
-      (i.succ.succAbove (0 : Fin (n + 1))) = 0 := by
-    exact SimplexCategory.congr_toOrderHom_apply
-      (SimplexCategory.δ_comp_σ_succ (i := i)) (0 : Fin (n + 1))
-  unfold degeneracyLeftHom faceLeftHom mapLeftHom
-  change (F.map _ ≫ F.map _) ≫ eqToHom _ = 𝟙 _
-  rw [← F.map_comp]
-  conv_lhs =>
-    rhs
-    change eqToHom (congrArg F.obj hIndex)
-    exact (eqToHom_map F hIndex).symm
-  calc
-    F.map _ ≫ F.map (eqToHom hIndex) =
-        F.map (_ ≫ eqToHom hIndex) := (F.map_comp _ _).symm
-    _ = F.map (𝟙 _) := congrArg F.map (Subsingleton.elim _ _)
-    _ = 𝟙 _ := F.map_id _
+  exact (mapLeftHom_comp_eq (C := C)
+    (SimplexCategory.σ i).op (SimplexCategory.δ i.succ).op
+    (congrArg Quiver.Hom.op (SimplexCategory.δ_comp_σ_succ (i := i))) F).trans
+    (mapLeftHom_id (C := C) (Opposite.op (SimplexCategory.mk n)) F)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
 /-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `j.castSucc < i` and an
@@ -141,22 +116,10 @@ theorem leftHom_face_degeneracy_of_gt {n : ℕ}
       eqToHom (congrArg (fun K : ComposableArrows C (n + 1) ↦ K.left)
         (SSet.δ_comp_σ_of_gt_apply (S := nerve C) hji F)) =
     faceLeftHom i F ≫ degeneracyLeftHom j ((nerve C).δ i F) := by
-  have hIndex : j.castSucc.predAbove (i.succ.succAbove (0 : Fin (n + 2))) =
-      i.succAbove (j.predAbove (0 : Fin (n + 2))) := by
-    exact SimplexCategory.congr_toOrderHom_apply
-      (SimplexCategory.δ_comp_σ_of_gt hji) (0 : Fin (n + 2))
-  unfold degeneracyLeftHom faceLeftHom mapLeftHom
-  change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
-  rw [← F.map_comp]
-  rw [← F.map_comp]
-  conv_lhs =>
-    rhs
-    change eqToHom (congrArg F.obj hIndex)
-    exact (eqToHom_map F hIndex).symm
-  calc
-    F.map _ ≫ F.map (eqToHom hIndex) =
-        F.map (_ ≫ eqToHom hIndex) := (F.map_comp _ _).symm
-    _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
+  exact (mapLeftHom_comp_eq (C := C)
+    (SimplexCategory.σ j.castSucc).op (SimplexCategory.δ i.succ).op
+    (congrArg Quiver.Hom.op (SimplexCategory.δ_comp_σ_of_gt hji)) F).trans
+    (mapLeftHom_comp (C := C) (SimplexCategory.δ i).op (SimplexCategory.σ j).op F).symm
 
 omit [HasCoproducts.{max u₁ v₁} A] in
 /-- For `i : Fin (n + 2)`, `j : Fin (n + 1)`, `i ≤ j.castSucc` and an

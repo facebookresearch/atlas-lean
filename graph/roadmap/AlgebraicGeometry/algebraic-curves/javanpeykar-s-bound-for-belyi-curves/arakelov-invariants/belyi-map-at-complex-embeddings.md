@@ -26,7 +26,7 @@ the Wronskian is nonzero at the complex point $b_\sigma$.
 
 ## Proof depends on
 
-- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/degree-of-a-finite-morphism-of-curves.md)
+- [A finite morphism of curves has constant degree](../belyi-s-theorem-proof/finite-morphism-of-curves-constant-degree.md)
 - [The degree of a holomorphic map is its fibre degree](../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/degree-eq-fiber-degree.md)
 - [Base-change map for the cohomology of curves](../../divisors-line-bundles-and-cohomology-of-curves/native-cohomology-base-change.md)
 - [Canonical differentials on a smooth projective curve](canonical-differentials-on-a-curve.md)

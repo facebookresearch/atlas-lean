@@ -51,10 +51,6 @@ private lemma gFun_add_int (k : ℕ) (u : ℝ) (n : ℤ) : gFun k (u + n) = gFun
     ring
   simp only [gFun, round_add_intCast, hsub]
 
-private lemma gFun_fract (k : ℕ) (u : ℝ) : gFun k (Int.fract u) = gFun k u := by
-  have h : Int.fract u = u + ((-⌊u⌋ : ℤ) : ℝ) := by rw [Int.fract]; push_cast; ring
-  rw [h, gFun_add_int]
-
 private lemma continuous_gFun (k : ℕ) : Continuous (gFun k) := by
   have h : gFun k = (fun t : ℝ => (min t (1 - t)) ^ k) ∘ Int.fract := by
     funext u

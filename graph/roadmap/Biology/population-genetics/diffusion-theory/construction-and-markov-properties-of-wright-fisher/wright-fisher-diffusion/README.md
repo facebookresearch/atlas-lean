@@ -45,6 +45,7 @@
 
 - [Convergence and PDEs of the neutral Gegenbauer series](kimura-1955-eigen-series-convergence-and-pde-for.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
+- [Law and moments of the absorption time of the neutral Wright–Fisher diffusion](law-of-the-neutral-absorption-time.md)
 
 - [Robertson's limit of artificial selection](robertson-s-limit-of-artificial-selection.md)
 

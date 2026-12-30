@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/time-dependent-serological-prevalence-estimation/follows-scores.md"}], "id": "af_651a207486d2845e5d1c4273", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.SerologicalIncidence.FollowsScores"}}]}

@@ -13,8 +13,9 @@ identity; bitstrings that do not decode to a word are rejected.
 
 Schleimer proves (Theorem 5.2) that the word problem for $\operatorname{Aut}(F_m)$ is solvable in
 polynomial time, and observes (Remark 5.1) that changing the generating set alters running times
-by at most a multiplicative constant; the Kourovka Archive answers 16.109 "Yes, there is".
+by at most a multiplicative constant. Thus Problem 16.109 has a polynomial-time solution for
+every finite generating family.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.109 (V. E. Shpilrain); resolution: S. Schleimer, Polynomial-time word problems, Comment. Math. Helv. 83 (2008), 741-765, Theorem 5.2 (the word problem for Aut(F_m) is polynomial time) and Remark 5.1 (choosing a different generating set alters running times by at most a multiplicative constant); Kourovka Archive, Problem 16.109 (Yes, there is), https://wrap.warwick.ac.uk/44057/.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 16.109 (V. E. Shpilrain) (not read; unverified); resolution: S. Schleimer, Polynomial-time word problems, Comment. Math. Helv. 83 (2008), 741-765, Theorem 5.2 (the word problem for Aut(F_m) is polynomial time) and Remark 5.1 (choosing a different generating set alters running times by at most a multiplicative constant).

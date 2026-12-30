@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -57,12 +57,15 @@ private def Valid (i : SerialBatchingTotalTardinessInstance) (w : Certificate) :
   WellFormed i ∧ List.Forall₂ (fun a r => a = r.1) i.2.1 w.1 ∧
     List.Forall₂ (fits i.1 w.1) w.1 w.2 ∧ w.2.sum ≤ i.2.2
 
-private theorem asTable {α : Type} {n : ℕ} {xs : List α} (h : xs.length = n) :
+/-- A list of length `n` lists the values of a function on `Fin n` in order. -/
+theorem asTable {α : Type} {n : ℕ} {xs : List α} (h : xs.length = n) :
     ∃ f : Fin n → α, xs = List.ofFn f := by
   subst n
   exact ⟨xs.get, (List.ofFn_get xs).symm⟩
 
-private theorem table_iff {α β : Type} {n : ℕ} {f : Fin n → α} {g : Fin n → β}
+/-- Two lists tabulated over `Fin n` are related by `List.Forall₂ P` exactly when their
+entries satisfy `P` at each index. -/
+theorem table_iff {α β : Type} {n : ℕ} {f : Fin n → α} {g : Fin n → β}
     {P : α → β → Prop} : List.Forall₂ P (List.ofFn f) (List.ofFn g) ↔ ∀ j, P (f j) (g j) := by
   rw [List.forall₂_iff_get]
   simp only [List.get_eq_getElem, List.getElem_ofFn, List.length_ofFn, true_and]
@@ -141,7 +144,8 @@ private theorem complete {i : SerialBatchingTotalTardinessInstance} {b : Fin (nu
 
 /-! ### Bit-string verifier -/
 
-private abbrev Bits := List Bool
+/-- The bit strings used by the raw frame checks. -/
+abbrev Bits := List Bool
 
 -- The target in the PARTITION reduction is exactly the sum of the input list.
 private def total (x : Bits) := firstFrame (Partition.reduceToSubsetSum x)
@@ -188,7 +192,9 @@ private def verify (q : Bits × Bits) : Bool :=
   (bitDecode (α := SerialBatchingTotalTardinessInstance) q.1).isSome &&
   (bitDecode (α := Certificate) q.2).isSome && check q.1 q.2
 
-private theorem all2_iff {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+/-- If both lists decode and `P c` on any two decodable payloads tests `Q` on their values,
+the lockstep frame check accepts exactly when `List.Forall₂ Q` holds of the decoded lists. -/
+theorem all2_iff {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {P : Bits → Bits → Bits → Bool} {Q : α → β → Prop} {c x y : Bits} {as : List α} {bs : List β}
     (hx : bitDecode x = some as) (hy : bitDecode y = some bs)
     (h : ∀ a b u v, bitDecode a = some u → bitDecode b = some v → (P c a b = true ↔ Q u v)) :

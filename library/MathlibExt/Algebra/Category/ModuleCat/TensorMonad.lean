@@ -1134,11 +1134,6 @@ noncomputable abbrev forgetRight (k : Type u) (R : Type v) [CommRing k] [Ring R]
     intro x
     rfl
 
-private theorem forgetRight_eq_restrictScalars
-    (k : Type u) (R : Type v) [CommRing k] [Ring R] [Algebra k R] :
-    (forgetRight k R : ModuleCat.{max u v w} Rᵐᵒᵖ ⥤ ModuleCat.{max u v w} k) =
-      ModuleCat.restrictScalars (algebraMap k Rᵐᵒᵖ) := rfl
-
 /-- The right-module action `R ⊗ X ⟶ X`, `(r,x) ↦ x r`. -/
 noncomputable def forgetAction (k : Type u) (R : Type v) [CommRing k] [Ring R]
     [Algebra k R] (X : ModuleCat.{max u v w} Rᵐᵒᵖ) :

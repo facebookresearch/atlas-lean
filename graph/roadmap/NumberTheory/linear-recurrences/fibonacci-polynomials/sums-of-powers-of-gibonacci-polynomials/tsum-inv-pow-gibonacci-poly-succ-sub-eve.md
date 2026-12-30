@@ -2,7 +2,7 @@
 
 Let $x > 0$ be real, and let $g_n$ denote either the Fibonacci polynomials, given by $g_0 = 0$ and
 $g_1 = 1$, or the Lucas polynomials, given by $g_0 = 2$ and $g_1 = x$, both satisfying
-$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be an even natural number and
+$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be any natural number (Lin and Zhou assume $k$ is even; the shifted identity for every natural number $k$ is derived here) and
 $\lambda$ a positive integer. Then
 
 $$\sum_{n=0}^{\infty} \left(\frac{1}{g_{2n+1}^{\lambda}} - \frac{1}{g_{2n+1+2k}^{\lambda}}\right) =

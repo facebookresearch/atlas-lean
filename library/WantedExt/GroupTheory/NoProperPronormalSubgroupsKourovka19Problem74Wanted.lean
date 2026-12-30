@@ -21,7 +21,7 @@ public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-public import WantedExt.GroupTheory.HallMaximalPronormalSecondMaximalKourovka19Problem109Wanted
+public import MathlibExt.GroupTheory.PronormalSubgroup
 
 @[expose] public section
 

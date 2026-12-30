@@ -17,12 +17,8 @@ The criterion asks whether the initial variables and their $n$ exchange partners
 
 - [The cluster algebras lie between the bounds of each seed](bounds-sandwich-the-cluster-algebras.md)
 - [The two seed bounds agree for a coprime acyclic seed](coprime-acyclic-bounds.md)
-- [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
-- [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)
-
-## Expansion
-
-Section 7 passes from universal coefficients to the given coefficients in the acyclic direction. For the converse, Proposition 7.1 produces a cluster variable outside the lower bound from an induced oriented cycle.
+- [Additional free coefficients make a seed coprime](free-coefficients-make-a-seed-coprime.md), if the seed is acyclic
+- [An oriented cycle gives a cluster variable outside the lower bound](cluster-variable-outside-the-lower-bound.md), if the seed is not acyclic
 
 ## Sources
 

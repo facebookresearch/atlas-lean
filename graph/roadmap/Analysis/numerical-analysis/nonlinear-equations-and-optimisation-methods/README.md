@@ -11,5 +11,14 @@ Bisection, fixed-point iteration and Newton’s method for nonlinear equations; 
 - [Nonlinear conjugate gradient methods](nonlinear-conjugate-gradient-methods/README.md)
 - [Quasi-Newton methods](quasi-newton-methods/README.md)
 - [Trust-region methods](trust-region-methods/README.md)
-- [Adjoint formula for the gradient of an implicitly defined output](adjoint-gradient-of-an-implicitly-defined-output.md)
 - [Adjoint formula for an implicitly defined output](adjoint-gradient-eq.md)
+
+## Remarks
+
+Beyond the adjoint formula linked above, the notes make the following claims.
+
+For a scalar output with $P$ parameters, Johnson contrasts the $P$ linear solves for the state sensitivities with one solve of the transposed system for the adjoint and relates the adjoint calculation to reverse-mode differentiation (backpropagation) (§1 of the notes below) (not read; unverified).
+
+## Sources
+
+- S. G. Johnson, *Notes on adjoint methods for 18.335*, MIT, created 2006, updated April 30, 2021: §2 (Linear equations), the adjoint equation (1) and the gradient formula for $Ax = b$; §3 (Nonlinear equations), the adjoint equation (2) and the gradient formula (3); §1 on the cost comparison and the relation to backpropagation and reverse-mode differentiation. (not read; unverified)

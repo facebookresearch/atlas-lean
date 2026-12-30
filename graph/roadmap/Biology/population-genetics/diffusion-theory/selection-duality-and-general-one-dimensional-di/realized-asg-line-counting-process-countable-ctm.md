@@ -37,14 +37,16 @@ Each row of this sum has at most three nonzero terms. The jump-chain constructio
 ## Depends on
 
 - [Generator of the ancestral selection graph line-counting process](asg-generator.md)
+- [Jump-and-holding-time construction of a minimal CTMC](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/jump-and-holding-time-construction-for-minimal-ctmcs.md)
+
+## Proof depends on
+
+- [Minimal backward equation for a countable CTMC](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/minimal-backward-equation-for-countable-ctmcs.md)
+- [Non-explosion criteria and Kolmogorov equations on a countable state space](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/non-explosion-criteria-and-kolmogorov-equations.md)
 
 ## Related
 
 - [Selection duality in operator form](generator-one-sub-pow-eq-asg-generator.md)
-
-## Scope
-
-A proof page must still supply the construction of the jump process, the stopped estimate and the countable-state chain framework. The operator and stationary-weight identities are the linked statements; the full branching graph with labeled ancestral lines is not constructed here.
 
 ## Sources
 

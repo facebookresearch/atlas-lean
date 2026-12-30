@@ -333,6 +333,14 @@ theorem fixationProbFrom_one [Nontrivial V] (hG : G.Connected) (S : Finset V) :
   simp_rw [mul_div_assoc', ← sum_div]
   rw [sum_transitionMatrix_mul_potential_one]
 
+private theorem fixationProb_of_subsingleton [hV : Subsingleton V] (hG : G.Connected)
+    {r : ℝ} (hr : 0 < r) : fixationProb G (fun _ => r) (fun _ => 1) = 1 / Fintype.card V := by
+  have : Nonempty V := hG.nonempty
+  obtain ⟨v⟩ := hG.nonempty
+  have hu : ({v} : Finset V) = univ := eq_univ_of_forall fun x => by simp [Subsingleton.elim x v]
+  rw [fixationProb, Fintype.sum_subsingleton _ v, hu,
+    BirthDeathMoran.fixationProbFrom_univ (fun _ => hr) (fun _ => one_pos)]
+
 /-- **Neutral fixation probability of the birth-death Moran process on a connected graph.** Let
 `G` be a connected finite simple graph on a vertex set `V` of `n` vertices. In the birth-death
 Moran process on `G` in which mutants and residents both have fitness `1`, a single mutant placed
@@ -344,14 +352,8 @@ and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647,
 Theorem 2 (the case `r = 1`) and Section 1.4. -/
 theorem fixationProb_one (hG : G.Connected) :
     fixationProb G (fun _ => 1) (fun _ => 1) = 1 / Fintype.card V := by
-  have : Nonempty V := hG.nonempty
   rcases subsingleton_or_nontrivial V with hV | hV
-  · obtain ⟨v⟩ := hG.nonempty
-    have hu : ({v} : Finset V) = univ := eq_univ_of_forall fun x => by simp [Subsingleton.elim x v]
-    have hc : Fintype.card V = 1 := Fintype.card_eq_one_iff.mpr ⟨v, fun x => Subsingleton.elim x v⟩
-    simp only [fixationProb, hc]
-    rw [Fintype.sum_subsingleton _ v, hu,
-      BirthDeathMoran.fixationProbFrom_univ (fun _ => one_pos) (fun _ => one_pos)]
+  · exact fixationProb_of_subsingleton hG one_pos
   · simp only [fixationProb, fixationProbFrom_one hG]
     rw [← sum_div, sum_potential_singleton, div_self (potential_univ_pos hG).ne']
 
@@ -383,6 +385,28 @@ theorem exists_pow_pos_univ (hG : G.Connected) (ha : ∀ v, 0 < a v) (hb : ∀ v
     mul_pos (div_pos (BirthDeathMoran.fitness_pos ha hb T u)
       (BirthDeathMoran.sum_fitness_pos ha hb T)) (BirthDeathMoran.dispersal_pos_of_adj huv)⟩
 
+private theorem exists_pow_pos_boundary (hG : G.Connected) (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v)
+    (S : Finset V) (hS : S ∉ ({∅, univ} : Set (Finset V))) :
+    ∃ n, ∃ T ∈ ({∅, univ} : Set (Finset V)), 0 < (transitionMatrix G a b ^ n) S T := by
+  obtain ⟨n, hn⟩ := exists_pow_pos_univ hG ha hb (S := S) (fun h => hS (by simp [h]))
+  exact ⟨n, univ, by simp, hn⟩
+
+private theorem subharmonic_le_superharmonic (hG : G.Connected) (ha : ∀ v, 0 < a v)
+    (hb : ∀ v, 0 < b v) {f g : Finset V → ℝ} (hB : f ∅ ≤ g ∅ ∧ f univ ≤ g univ)
+    (hf : ∀ S, S ≠ ∅ → S ≠ univ → f S ≤ ∑ T, transitionMatrix G a b S T * f T)
+    (hg : ∀ S, S ≠ ∅ → S ≠ univ → ∑ T, transitionMatrix G a b S T * g T ≤ g S)
+    (S : Finset V) : f S ≤ g S := by
+  have : Nonempty V := hG.nonempty
+  refine sub_nonpos.mp (Matrix.nonpos_of_subharmonic
+    (BirthDeathMoran.transitionMatrix_mem_rowStochastic ha hb) (exists_pow_pos_boundary hG ha hb)
+    (d := fun T => f T - g T) (fun T hT => ?_) (fun T hT => ?_) S)
+  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hT
+    simp only [mul_sub, sum_sub_distrib]
+    exact sub_le_sub (hf T hT.1 hT.2) (hg T hT.1 hT.2)
+  · rcases hT with rfl | rfl
+    · exact sub_nonpos.mpr hB.1
+    · exact sub_nonpos.mpr hB.2
+
 -- Comparison principle: on a connected graph, with positive fitness values, a function `h` of the
 -- mutant set with `h(∅) ≤ 0` and `h(V) ≤ 1` that satisfies `h(S) ≤ ∑_T P(S, T) h(T)` at every
 -- state other than `∅` and `V` is at most the fixation probability.
@@ -391,23 +415,10 @@ theorem le_fixationProbFrom_of_subharmonic (hG : G.Connected) (ha : ∀ v, 0 < a
     (hh : ∀ S, S ≠ ∅ → S ≠ univ → h S ≤ ∑ T, transitionMatrix G a b S T * h T)
     (S : Finset V) : h S ≤ fixationProbFrom G a b S := by
   have : Nonempty V := hG.nonempty
-  have hρ := BirthDeathMoran.fixationProbFrom_eq_sum (G := G) ha hb
-  suffices key : h S - fixationProbFrom G a b S ≤ 0 by linarith
-  refine Matrix.nonpos_of_subharmonic
-    (BirthDeathMoran.transitionMatrix_mem_rowStochastic (G := G) ha hb)
-    (B := {∅, univ}) (d := fun T => h T - fixationProbFrom G a b T) (fun T hT => ?_)
-    (fun T hT => ?_) (fun T hT => ?_) S
-  · have hT0 : T ≠ ∅ := fun h => hT (by simp [h])
-    obtain ⟨n, hn⟩ := exists_pow_pos_univ hG ha hb hT0
-    exact ⟨n, univ, by simp, hn⟩
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hT
-    simp only [mul_sub, sum_sub_distrib]
-    rw [← hρ T]
-    linarith [hh T hT.1 hT.2]
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hT
-    rcases hT with rfl | rfl
-    · simp [BirthDeathMoran.fixationProbFrom_empty ha hb, h0]
-    · simp [BirthDeathMoran.fixationProbFrom_univ ha hb, h1]
+  refine subharmonic_le_superharmonic hG ha hb ?_ hh
+    (fun T _ _ => (BirthDeathMoran.fixationProbFrom_eq_sum ha hb T).ge) S
+  simp [BirthDeathMoran.fixationProbFrom_empty ha hb, BirthDeathMoran.fixationProbFrom_univ ha hb,
+    h0, h1]
 
 -- Comparison principle: on a connected graph, with positive fitness values, a function `h` of the
 -- mutant set with `h(∅) ≥ 0` and `h(V) ≥ 1` that satisfies `∑_T P(S, T) h(T) ≤ h(S)` at every
@@ -417,23 +428,10 @@ theorem fixationProbFrom_le_of_superharmonic (hG : G.Connected) (ha : ∀ v, 0 <
     (hh : ∀ S, S ≠ ∅ → S ≠ univ → ∑ T, transitionMatrix G a b S T * h T ≤ h S)
     (S : Finset V) : fixationProbFrom G a b S ≤ h S := by
   have : Nonempty V := hG.nonempty
-  have hρ := BirthDeathMoran.fixationProbFrom_eq_sum (G := G) ha hb
-  suffices key : fixationProbFrom G a b S - h S ≤ 0 by linarith
-  refine Matrix.nonpos_of_subharmonic
-    (BirthDeathMoran.transitionMatrix_mem_rowStochastic (G := G) ha hb)
-    (B := {∅, univ}) (d := fun T => fixationProbFrom G a b T - h T) (fun T hT => ?_)
-    (fun T hT => ?_) (fun T hT => ?_) S
-  · have hT0 : T ≠ ∅ := fun h => hT (by simp [h])
-    obtain ⟨n, hn⟩ := exists_pow_pos_univ hG ha hb hT0
-    exact ⟨n, univ, by simp, hn⟩
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hT
-    simp only [mul_sub, sum_sub_distrib]
-    rw [← hρ T]
-    linarith [hh T hT.1 hT.2]
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hT
-    rcases hT with rfl | rfl
-    · simp [BirthDeathMoran.fixationProbFrom_empty ha hb, h0]
-    · simp [BirthDeathMoran.fixationProbFrom_univ ha hb, h1]
+  refine subharmonic_le_superharmonic hG ha hb ?_
+    (fun T _ _ => (BirthDeathMoran.fixationProbFrom_eq_sum ha hb T).le) hh S
+  simp [BirthDeathMoran.fixationProbFrom_empty ha hb, BirthDeathMoran.fixationProbFrom_univ ha hb,
+    h0, h1]
 
 -- On a connected graph with at least two vertices, for `r ≥ 1`, the mutants started from `S` fix
 -- with probability at least `φ(S) / φ(V)`.
@@ -483,22 +481,12 @@ Section 1.4. The source's version: the same bound for `r > 1`. The case `r = 1` 
 `fixationProb_one`. -/
 theorem inv_card_le_fixationProb (hG : G.Connected) {r : ℝ} (hr : 1 ≤ r) :
     1 / Fintype.card V ≤ fixationProb G (fun _ => r) (fun _ => 1) := by
-  have : Nonempty V := hG.nonempty
   rcases subsingleton_or_nontrivial V with hV | hV
-  · obtain ⟨v⟩ := hG.nonempty
-    have hu : ({v} : Finset V) = univ := eq_univ_of_forall fun x => by simp [Subsingleton.elim x v]
-    have hc : Fintype.card V = 1 := Fintype.card_eq_one_iff.mpr ⟨v, fun x => Subsingleton.elim x v⟩
-    simp only [fixationProb, hc]
-    rw [Fintype.sum_subsingleton _ v, hu,
-      BirthDeathMoran.fixationProbFrom_univ (fun _ => by linarith) (fun _ => one_pos)]
-  · have hpos := potential_univ_pos hG
-    have hn : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
-    rw [fixationProb]
-    refine div_le_div_of_nonneg_right ?_ hn.le
-    calc (1 : ℝ) = ∑ v, potential G {v} / potential G univ := by
-          rw [← sum_div, sum_potential_singleton, div_self hpos.ne']
-      _ ≤ ∑ v, fixationProbFrom G (fun _ => r) (fun _ => 1) {v} :=
-          sum_le_sum fun v _ => potential_div_le_fixationProbFrom hG hr {v}
+  · exact (fixationProb_of_subsingleton hG (one_pos.trans_le hr)).ge
+  · rw [← fixationProb_one hG]
+    simp only [fixationProb, fixationProbFrom_one hG]
+    exact div_le_div_of_nonneg_right (sum_le_sum fun v _ =>
+      potential_div_le_fixationProbFrom hG hr {v}) (by positivity)
 
 /-- **Birth-death Moran fixation is at most `1 / n` for `r ≤ 1` on a connected graph.** Let `G`
 be a connected finite simple graph on a vertex set `V` of `n` vertices, and let `0 < r ≤ 1`. In the
@@ -512,22 +500,12 @@ Section 1.4. The source's version: the same bound for `r < 1`. The case `r = 1` 
 `fixationProb_one`. -/
 theorem fixationProb_le_inv_card (hG : G.Connected) {r : ℝ} (hr0 : 0 < r) (hr : r ≤ 1) :
     fixationProb G (fun _ => r) (fun _ => 1) ≤ 1 / Fintype.card V := by
-  have : Nonempty V := hG.nonempty
   rcases subsingleton_or_nontrivial V with hV | hV
-  · obtain ⟨v⟩ := hG.nonempty
-    have hu : ({v} : Finset V) = univ := eq_univ_of_forall fun x => by simp [Subsingleton.elim x v]
-    have hc : Fintype.card V = 1 := Fintype.card_eq_one_iff.mpr ⟨v, fun x => Subsingleton.elim x v⟩
-    simp only [fixationProb, hc]
-    rw [Fintype.sum_subsingleton _ v, hu,
-      BirthDeathMoran.fixationProbFrom_univ (fun _ => hr0) (fun _ => one_pos)]
-  · have hpos := potential_univ_pos hG
-    have hn : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
-    rw [fixationProb]
-    refine div_le_div_of_nonneg_right ?_ hn.le
-    calc ∑ v, fixationProbFrom G (fun _ => r) (fun _ => 1) {v}
-        ≤ ∑ v, potential G {v} / potential G univ :=
-          sum_le_sum fun v _ => fixationProbFrom_le_potential_div hG hr0 hr {v}
-      _ = 1 := by rw [← sum_div, sum_potential_singleton, div_self hpos.ne']
+  · exact (fixationProb_of_subsingleton hG hr0).le
+  · rw [← fixationProb_one hG]
+    simp only [fixationProb, fixationProbFrom_one hG]
+    exact div_le_div_of_nonneg_right (sum_le_sum fun v _ =>
+      fixationProbFrom_le_potential_div hG hr0 hr {v}) (by positivity)
 
 end Comparison
 
@@ -583,10 +561,7 @@ theorem extinctionProbFrom_add_fixationProbFrom (hG : G.Connected) (ha : ∀ v, 
       · exact hspec.2.1
       · rw [mem_singleton.mp hT]
         exact hspec.2.2.1)
-    (fun T hT => by
-      have hT0 : T ≠ ∅ := fun h => hT (by simp [h])
-      obtain ⟨n, hn⟩ := exists_pow_pos_univ hG ha hb hT0
-      exact ⟨n, univ, by simp, hn⟩) S
+    (by simpa using exists_pow_pos_boundary hG ha hb) S
   rwa [sum_pair univ_nonempty.ne_empty.symm] at h
 
 end Extinction
@@ -715,31 +690,33 @@ theorem fixationProb_of_isRegular {G : SimpleGraph V} [DecidableRel G.Adj] (hG :
     card_singleton, sum_const, card_univ, nsmul_eq_mul]
   field_simp
 
+private theorem one_sub_inv_le_fixationProb {G : SimpleGraph V} [decAdj : DecidableRel G.Adj]
+    (hG : G.Connected) {k : ℕ} (hk : G.IsRegularOfDegree k) {r : ℝ} (hr : 1 < r) :
+    1 - r⁻¹ ≤ fixationProb G (fun _ => r) (fun _ => 1) := by
+  have : Nonempty V := hG.nonempty
+  rw [fixationProb_of_isRegular hG hk (one_pos.trans hr)]
+  simpa only [pow_one] using one_sub_inv_pow_le_moranFixation hr (Fintype.card_ne_zero (α := V)) 1
+
 -- For `x ≥ 3`, so that `log x ≥ 1`: `exp ((log x) ^ (1 / 3) / 2) ≤ √x`.
 private theorem exp_mul_log_rpow_le_sqrt {x : ℝ} (hx : 3 ≤ x) :
     Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)) ≤ √x := by
   have hlog : 1 ≤ Real.log x := by
     rw [← Real.log_exp 1]
     exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_three])
-  have h1 : Real.log x ^ (1 / 3 : ℝ) ≤ Real.log x := by
-    calc Real.log x ^ (1 / 3 : ℝ) ≤ Real.log x ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hlog (by norm_num)
-      _ = Real.log x := Real.rpow_one _
+  have h1 : Real.log x ^ (1 / 3 : ℝ) ≤ Real.log x :=
+    Real.rpow_le_self_of_one_le hlog (by norm_num)
   calc Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)) ≤ Real.exp (Real.log x / 2) :=
         Real.exp_le_exp.mpr (by linarith)
     _ = √x := by rw [Real.exp_half, Real.exp_log (by linarith)]
 
--- If `max 3 ⌈x⌉₊ ≤ n`, then `3 ≤ n` and `x ≤ n`.
-private theorem le_of_max_ceil_le {x : ℝ} {n : ℕ} (h : max 3 ⌈x⌉₊ ≤ n) :
-    (3 : ℝ) ≤ n ∧ x ≤ n :=
-  ⟨by exact_mod_cast (le_max_left _ _).trans h, Nat.le_of_ceil_le ((le_max_right _ _).trans h)⟩
-
--- If `a > 0`, `b ≥ 0` and `(b / a) ^ 2 ≤ x`, then `b ≤ a √x`.
-private theorem le_mul_sqrt {a b x : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (h : (b / a) ^ 2 ≤ x) :
-    b ≤ a * √x := by
-  have h1 : b / a ≤ √x := (Real.le_sqrt (div_nonneg hb ha.le) ((sq_nonneg _).trans h)).mpr h
-  rw [div_le_iff₀ ha] at h1
-  linarith
+-- The common threshold for comparing a square-root term with a linear one.
+private theorem sqrt_threshold {a b : ℝ} {n : ℕ} (ha : 0 < a) (h : max 3 ⌈(b / a) ^ 2⌉₊ ≤ n) :
+    (3 : ℝ) ≤ n ∧ b * √(n : ℝ) ≤ a * n := by
+  obtain ⟨hn, hs⟩ := max_le_iff.mp h
+  refine ⟨by exact_mod_cast hn, ?_⟩
+  have hb := (div_le_iff₀' ha).mp (Real.le_sqrt_of_sq_le (Nat.le_of_ceil_le hs))
+  simpa only [mul_assoc, Real.mul_self_sqrt (Nat.cast_nonneg n)] using
+    mul_le_mul_of_nonneg_right hb (Real.sqrt_nonneg (n : ℝ))
 
 /-- **Phase transition of the birth-death Moran process on connected regular graphs.** For a
 finite simple graph `G` on a vertex set `V` of `n` vertices and `r > 0`, write `f_{G,r}` for
@@ -783,15 +760,10 @@ theorem fixationProb_phase_transition_of_isRegular :
   refine ⟨fun r' hr0 hr1 => ?_, fun r hr => ?_, fun C hC r hr => ?_⟩
   · -- extinction from at most one mutant of fitness `r' < 1`: `ρ({v}) ≤ r' ^ (n - 1)`
     set l := -Real.log r' with hl
-    have hl0 : 0 < l := by
-      have := Real.log_neg hr0 hr1
-      linarith
+    have hl0 : 0 < l := neg_pos.mpr (Real.log_neg hr0 hr1)
     refine ⟨1 / 2, by norm_num, max 3 ⌈(2 / l) ^ 2⌉₊, fun V _ _ G _ k hG hk hN S hS => ?_⟩
-    obtain ⟨hn3, hnl⟩ := le_of_max_ceil_le hN
+    obtain ⟨hn3, hlsq⟩ := sqrt_threshold hl0 hN
     set n := Fintype.card V with hn
-    have hn0 : (0 : ℝ) < n := by linarith
-    have hsq := Real.mul_self_sqrt hn0.le
-    have hlsq : 2 ≤ l * √(n : ℝ) := le_mul_sqrt hl0 (by norm_num) hnl
     have hext := extinctionProbFrom_add_fixationProbFrom hG (fun _ => hr0) (fun _ => one_pos) S
     rw [BdDbMoran.fixationProbFrom_birthDeath_eq_moranFixation hG hk hr0] at hext
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hS with h0 | h1
@@ -811,37 +783,22 @@ theorem fixationProb_phase_transition_of_isRegular :
       have := Real.exp_le_exp.mpr hkey
       linarith
   · -- fixation of a single mutant of fitness `r > 1`: `f_{G,r} ≥ 1 - r⁻¹`
-    set e := 1 - r⁻¹ with he
-    have he0 : 0 < e := by
-      have := inv_lt_one_of_one_lt₀ hr
-      linarith
-    refine ⟨1 / 2, by norm_num, max 3 ⌈(1 / e) ^ 2⌉₊, fun V _ _ G _ k hG hk hN => ?_⟩
-    obtain ⟨hn3, hne⟩ := le_of_max_ceil_le hN
-    set n := Fintype.card V with hn
-    have hn0 : (0 : ℝ) < n := by linarith
-    have hsq := Real.mul_self_sqrt hn0.le
-    have hesq : 1 ≤ e * √(n : ℝ) := le_mul_sqrt he0 (by norm_num) hne
-    have hn1 : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
-    rw [fixationProb_of_isRegular hG hk (by linarith)]
-    have hlow := one_sub_inv_pow_le_moranFixation hr (Nat.one_le_iff_ne_zero.mp hn1) 1
-    rw [pow_one] at hlow
-    refine le_trans ?_ hlow
-    rw [div_le_iff₀ hn0]
-    have hbound := exp_mul_log_rpow_le_sqrt hn3
-    nlinarith [Real.sqrt_nonneg (n : ℝ)]
+    have he0 : 0 < 1 - r⁻¹ := sub_pos.mpr (inv_lt_one_of_one_lt₀ hr)
+    refine ⟨1 / 2, by norm_num, max 3 ⌈(1 / (1 - r⁻¹)) ^ 2⌉₊, fun V _ _ G _ k hG hk hN => ?_⟩
+    obtain ⟨hn3, hesq⟩ := sqrt_threshold he0 hN
+    rw [one_mul] at hesq
+    refine le_trans ?_ (one_sub_inv_le_fixationProb hG hk hr)
+    exact (div_le_iff₀ (by linarith : (0 : ℝ) < Fintype.card V)).mpr
+      ((exp_mul_log_rpow_le_sqrt hn3).trans hesq)
   · rcases lt_trichotomy r 1 with hr1 | rfl | hr1
     · -- `r < 1`: `f_{G,r} ≤ r ^ (n - 1)`, smaller than every power of `n`
       set l := -Real.log r with hl
-      have hl0 : 0 < l := by
-        have := Real.log_neg hr hr1
-        linarith
+      have hl0 : 0 < l := neg_pos.mpr (Real.log_neg hr hr1)
       refine ⟨max 3 ⌈(4 * C / l) ^ 2⌉₊, fun V _ _ G _ k hG hk hN =>
         ⟨fun _ => ?_, fun h => absurd h hr1.ne, fun h => absurd h (not_lt.mpr hr1.le)⟩⟩
-      obtain ⟨hn3, hnl⟩ := le_of_max_ceil_le hN
+      obtain ⟨hn3, hlsq⟩ := sqrt_threshold hl0 hN
       set n := Fintype.card V with hn
       have hn0 : (0 : ℝ) < n := by linarith
-      have hsq := Real.mul_self_sqrt hn0.le
-      have hlsq : 4 * C ≤ l * √(n : ℝ) := le_mul_sqrt hl0 (by positivity) hnl
       have hn1 : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
       have hlog : Real.log n ≤ 2 * √(n : ℝ) := by
         have h := Real.log_le_rpow_div hn0.le (by norm_num : (0 : ℝ) < 1 / 2)
@@ -851,8 +808,6 @@ theorem fixationProb_phase_transition_of_isRegular :
       refine lt_of_le_of_lt (moranFixation_le_pow hr hr1 hn1) ?_
       rw [← Real.exp_log hr, ← Real.exp_nat_mul, Nat.cast_sub hn1, Nat.cast_one,
         Real.rpow_def_of_pos hn0, one_div, ← Real.exp_neg, Real.exp_lt_exp]
-      have h4 : 0 ≤ (l * √(n : ℝ) - 4 * C) * √(n : ℝ) :=
-        mul_nonneg (sub_nonneg.mpr hlsq) (Real.sqrt_nonneg _)
       have : 2 * C * √(n : ℝ) < ((n : ℝ) - 1) * l := by nlinarith
       rw [hl] at this
       nlinarith
@@ -860,22 +815,14 @@ theorem fixationProb_phase_transition_of_isRegular :
       exact ⟨0, fun V _ _ G _ k hG hk _ => ⟨fun h => absurd h (lt_irrefl 1),
         fun _ => fixationProb_one hG, fun h => absurd h (lt_irrefl 1)⟩⟩
     · -- `r > 1`: `f_{G,r} ≥ 1 - r⁻¹`, while `(log n) ^ C / n → 0`
-      set e := 1 - r⁻¹ with he
-      have he0 : 0 < e := by
-        have := inv_lt_one_of_one_lt₀ hr1
-        linarith
+      have he0 : 0 < 1 - r⁻¹ := sub_pos.mpr (inv_lt_one_of_one_lt₀ hr1)
       have hlim := ((isLittleO_log_rpow_rpow_atTop C one_pos).tendsto_div_nhds_zero).comp
         tendsto_natCast_atTop_atTop
       obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds he0))
-      refine ⟨max 1 N, fun V _ _ G _ k hG hk hVN =>
+      refine ⟨N, fun V _ _ G _ k hG hk hVN =>
         ⟨fun h => absurd h (not_lt.mpr hr1.le), fun h => absurd h hr1.ne', fun _ => ?_⟩⟩
-      have hn1 : 1 ≤ Fintype.card V := (le_max_left _ _).trans hVN
-      have h := hN _ ((le_max_right _ _).trans hVN)
-      simp only [Function.comp_apply, Real.rpow_one] at h
-      rw [fixationProb_of_isRegular hG hk hr]
-      have hlow := one_sub_inv_pow_le_moranFixation hr1 (Nat.one_le_iff_ne_zero.mp hn1) 1
-      rw [pow_one] at hlow
-      exact lt_of_lt_of_le h hlow
+      refine lt_of_lt_of_le ?_ (one_sub_inv_le_fixationProb hG hk hr1)
+      simpa only [Function.comp_apply, Real.rpow_one] using hN _ hVN
 
 end Regular
 

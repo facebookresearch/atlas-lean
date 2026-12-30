@@ -56,7 +56,7 @@ is a case of [Gromov's inequality](../gromov-inequality.md).
   components, in Yuan's Lemmas 2.15–2.16
 - [Arithmetic ampleness theorem](../arithmetic-ampleness-theorem.md), for Zhang's Corollary 4.8, the bases
   of small sections in the proof of Moriwaki's Theorem 5.3
-- [Extension of small sections and bases of small sections](../extension-of-small-sections.md), for the
+- [Bases of strictly small sections with a fixed twist](../bases-of-strictly-small-sections.md), for the
   steps of Zhang's proof of these bases
 - [Sup and $L^2$ arithmetic Euler characteristics agree to lower order](small-sections-along-a-divisor-proof/sup-and-l2-euler-characteristics-agree-to-lower-order.md)
 - [Distortion bound for a twisted difference of positive line bundles](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)

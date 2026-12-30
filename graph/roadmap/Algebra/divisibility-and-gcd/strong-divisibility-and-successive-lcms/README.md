@@ -2,7 +2,8 @@
 
 The lcm of the first $n$ terms records the common multiples of that prefix. For a strong divisibility sequence, dividing consecutive prefix lcms isolates the factor indexed by $n$. Multiplying those factors over **divisors** of $n$ reconstructs the original term up to a unit.
 
-- [Strong divisibility in a gcd-domain](strong-divisibility.md)
+- [The gcd of two positive indices](gcd-of-positive-indices.md)
+- [Strong divisibility in a gcd-domain](gcd-of-sequence-terms.md)
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 - [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
 - [Relative primality at incomparable divisor indices](incomparable-indices.md)

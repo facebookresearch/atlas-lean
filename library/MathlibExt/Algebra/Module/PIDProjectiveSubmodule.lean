@@ -20,10 +20,12 @@ public import Mathlib.SetTheory.Cardinal.Order
 /-!
 # Submodules of projective modules over a principal ideal domain
 
-Let R be a commutative domain in which every ideal is principal. Every
+Let R be a (not necessarily commutative) domain in which every left ideal is principal. Every
 submodule of a free R-module is free, with no restriction on the rank.
 Every submodule of a projective R-module is consequently projective.
 The ring and module carriers may lie in independent universes.
+The classical statement for a commutative principal ideal domain is the special case in which R is
+commutative.
 -/
 
 @[expose] public section
@@ -37,7 +39,7 @@ universe u v
 
 namespace Module.Free
 
-variable {R : Type u} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+variable {R : Type u} [Ring R] [IsDomain R] [IsPrincipalIdealRing R]
 variable {ι : Type v}
 
 private def leadingIdeal [LinearOrder ι] (N : Submodule R (ι →₀ R)) (i : ι) : Ideal R :=
@@ -195,7 +197,9 @@ private theorem finsuppSubmodule_free [LinearOrder ι] [WellFoundedLT ι]
     exact mem_of_max_support y fun i _ hi => hbounded i y hi
   exact Module.Free.of_basis (Basis.mk hp htop)
 
-/-- Over a commutative principal ideal domain, every submodule of a free semimodule is free.
+/-- Over a (not necessarily commutative) domain in which every left ideal is principal, every
+submodule of a free semimodule is free. The case of a commutative principal ideal domain is a
+special case.
 
 The module has an additive commutative monoid structure and arbitrary rank. Its carrier
 universe is independent of the scalar universe. -/
@@ -214,13 +218,14 @@ end Module.Free
 
 namespace Module.Projective
 
-variable {R : Type u} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+variable {R : Type u} [Ring R] [IsDomain R] [IsPrincipalIdealRing R]
 
-/-- Let R be a commutative principal ideal domain, M a projective
-R-module, and N an R-submodule of M. Then N is projective over R.
-No finite-generation or finite-rank condition is imposed. -/
+/-- Let R be a (not necessarily commutative) domain in which every left ideal is principal, M a
+projective R-module (an additive commutative monoid suffices), and N an R-submodule of M. Then N is
+projective over R. No finite-generation or finite-rank condition is imposed. The case of a
+commutative principal ideal domain and an additive group M is a special case. -/
 theorem submodule_of_isPrincipalIdealRing
-    {M : Type v} [AddCommGroup M] [Module R M] [Module.Projective R M]
+    {M : Type v} [AddCommMonoid M] [Module R M] [Module.Projective R M]
     (N : Submodule R M) : Module.Projective R N := by
   classical
   obtain ⟨F, addF, moduleF, freeF, ⟨i, s, hsi⟩⟩ :=

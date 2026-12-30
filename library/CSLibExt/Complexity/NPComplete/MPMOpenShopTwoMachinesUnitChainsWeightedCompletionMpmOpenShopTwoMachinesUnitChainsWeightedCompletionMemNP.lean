@@ -11,14 +11,11 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsWeightedCompletionDefs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.SSVerifierSum
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.BigOperators
@@ -37,210 +34,20 @@ start times and binary arithmetic traces for the weighted completion budget.
 
 namespace MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsWeightedCompletion
 
+open BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+
 section Helpers
 
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolynomialEncoding.Decoded
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le size_le_self)
 open Cslib.Complexity.FramedCNF
-open Cslib.Complexity.FramedCNF.NormalizeMachine (isPolyTime_normalizeNat)
-open Cslib.Complexity (isPolyTime_id)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MultipurposeFlowShopPrecedenceMakespan (StagesWellFormed completionTime Prec)
 open MultipurposeOpenShopPrecedenceMakespan
   (IsMPMOpenShopSchedule IsMPMOpenShopPrecedenceSchedule)
 open F3UnitChainsLateJobs (ChainsWellFormed)
 
 private abbrev Bits := List Bool
-
-/-- A field of a decoded value, with a polynomial-time reader on its raw encoding. -/
-private structure Reader (α β : Type) [BitstringEncoding α] [BitstringEncoding β] where
-  read : Bits → Bits
-  poly : IsPolyTime read
-  get : α → β
-  decode {x a} : bitDecode x = some a → bitDecode (read x) = some (get a)
-
-/-- A polynomial-time test with its specification on decoded inputs. -/
-private structure Check (α : Type) [BitstringEncoding α] where
-  run : Bits → Bool
-  poly : IsPolyTime run
-  holds : α → Prop
-  correct {x a} : bitDecode x = some a → (run x = true ↔ holds a)
-
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Reader.id : Reader α α :=
-  ⟨_root_.id, isPolyTime_id, _root_.id, fun h => h⟩
-
-private def Reader.const (b : β) : Reader α β :=
-  ⟨fun _ => bitEncode b, polyConst _, fun _ => b, fun _ => bitDecode_bitEncode _⟩
-
-private def Reader.fst (f : Reader α (β × γ)) : Reader α β :=
-  ⟨fun x => firstFrame (f.read x), f.poly.comp polyFirstFrame, fun a => (f.get a).1,
-    fun h => (decode_pair_fields (f.decode h)).1⟩
-
-private def Reader.snd (f : Reader α (β × γ)) : Reader α γ :=
-  ⟨fun x => afterFrame (f.read x), f.poly.comp polyAfterFrame, fun a => (f.get a).2,
-    fun h => (decode_pair_fields (f.decode h)).2⟩
-
-private def Reader.fstContext (f : Reader α β) : Reader (α × γ) β :=
-  ⟨fun x => f.read (firstFrame x), polyFirstFrame.comp f.poly, fun a => f.get a.1,
-    fun h => f.decode (decode_pair_fields h).1⟩
-
-private theorem decodeNat_of_decode {x : Bits} {n : ℕ} (h : bitDecode x = some n) :
-    decodeNat x = n :=
-  Option.some.inj h
-
-private def Reader.atD [Inhabited β] (l : Reader α (List β)) (i : Reader α ℕ) : Reader α β where
-  read x := if frameLt (i.read x) (l.read x) then frameAt (i.read x) (l.read x)
-    else bitEncode (default : β)
-  poly := polyIte (polyFrameLt i.poly l.poly) (polyFrameAt i.poly l.poly) (polyConst _)
-  get a := (l.get a).getD (i.get a) default
-  decode {x a} h := by
-    have hi := decodeNat_of_decode (i.decode h)
-    rw [frameLt_decode (l.decode h), hi]
-    by_cases hb : i.get a < (l.get a).length
-    · have hr := frameAt_decode (l.decode h) (show decodeNat (i.read x) < _ by simpa [hi])
-      simpa [hb, hi, List.getD_eq_getElem] using hr
-    · simp [hb, bitDecode_bitEncode]
-
-private def Check.and (p q : Check α) : Check α :=
-  ⟨fun x => p.run x && q.run x, combine Bool.and p.poly q.poly,
-    fun a => p.holds a ∧ q.holds a,
-    fun h => by rw [Bool.and_eq_true, p.correct h, q.correct h]⟩
-
-private def Check.not (p : Check α) : Check α :=
-  ⟨fun x => !p.run x, polyNotB p.poly, fun a => ¬p.holds a,
-    fun h => by
-      rw [Bool.not_eq_true', Bool.eq_false_iff]
-      exact not_congr (p.correct h)⟩
-
-private def Check.imp (p q : Check α) : Check α where
-  run x := !p.run x || q.run x
-  poly := combine Bool.or (polyNotB p.poly) q.poly
-  holds a := p.holds a → q.holds a
-  correct {x a} h := by
-    rw [Bool.or_eq_true, Bool.not_eq_true', Bool.eq_false_iff, q.correct h]
-    change ((¬p.run x = true) ∨ q.holds a) ↔ _
-    rw [p.correct h]
-    classical
-    tauto
-
-private theorem decodePacked {x y : Bits} {a : α} {b : β}
-    (hx : bitDecode x = some a) (hy : bitDecode y = some b) :
-    bitDecode (α := α × β) (delimit x ++ y) = some (a, b) := by
-  change (match undelimit (delimit x ++ y) with
-    | none => none
-    | some (u, v) => match bitDecode u, bitDecode v with
-      | some a', some b' => some (a', b')
-      | _, _ => none) = some (a, b)
-  simp only [undelimit_delimit, hx, hy]
-
-private def Check.all (l : Reader α (List β)) (p : Check (α × β)) : Check α where
-  run x := allF (fun c b => p.run (delimit c ++ b)) x (l.read x)
-  poly := polyAllF ((polyPack polyFirstFrame polyAfterFrame).comp p.poly)
-    isPolyTime_id l.poly
-  holds a := ∀ b ∈ l.get a, p.holds (a, b)
-  correct {x a} h := by
-    classical
-    rw [allF_decode (Q := fun b => decide (p.holds (a, b))) (l.decode h)]
-    · simp
-    · intro r b hr
-      apply Bool.eq_iff_iff.mpr
-      rw [decide_eq_true_eq, p.correct]
-      exact decodePacked h hr
-
-private def Check.any (l : Reader α (List β)) (p : Check (α × β)) : Check α where
-  run x := anyF (fun c b => p.run (delimit c ++ b)) x (l.read x)
-  poly := polyAnyF ((polyPack polyFirstFrame polyAfterFrame).comp p.poly)
-    isPolyTime_id l.poly
-  holds a := ∃ b ∈ l.get a, p.holds (a, b)
-  correct {x a} h := by
-    classical
-    rw [anyF_decode (Q := fun b => decide (p.holds (a, b))) (l.decode h)]
-    · simp
-    · intro r b hr
-      apply Bool.eq_iff_iff.mpr
-      rw [decide_eq_true_eq, p.correct]
-      exact decodePacked h hr
-
-private def Check.eq (f g : Reader α ℕ) : Check α :=
-  ⟨fun x => decide (decodeNat (f.read x) = decodeNat (g.read x)),
-    polyNatEq f.poly g.poly, fun a => f.get a = g.get a,
-    fun h => by rw [decide_eq_true_eq, decodeNat_of_decode (f.decode h),
-      decodeNat_of_decode (g.decode h)]⟩
-
-private def Check.lt (f g : Reader α ℕ) : Check α :=
-  ⟨fun x => decide (decodeNat (f.read x) < decodeNat (g.read x)),
-    polyNatLt f.poly g.poly, fun a => f.get a < g.get a,
-    fun h => by rw [decide_eq_true_eq, decodeNat_of_decode (f.decode h),
-      decodeNat_of_decode (g.decode h)]⟩
-
-private def Check.le (f g : Reader α ℕ) : Check α where
-  run := (Check.lt g f).not.run
-  poly := (Check.lt g f).not.poly
-  holds a := f.get a ≤ g.get a
-  correct h := ((Check.lt g f).not.correct h).trans Nat.not_lt
-
-private def Check.inBounds (i : Reader α ℕ) (l : Reader α (List β)) : Check α :=
-  ⟨fun x => frameLt (i.read x) (l.read x), polyFrameLt i.poly l.poly,
-    fun a => i.get a < (l.get a).length,
-    fun h => by rw [frameLt_decode (l.decode h), decide_eq_true_eq,
-      decodeNat_of_decode (i.decode h)]⟩
-
-private def Check.count (l : Reader α (List β)) (i : Reader α ℕ) : Check α :=
-  ⟨fun x => frameCountEq (i.read x) (l.read x), polyFrameCountEq i.poly l.poly,
-    fun a => (l.get a).length = i.get a,
-    fun h => by rw [frameCountEq_decode (l.decode h), decide_eq_true_eq,
-      decodeNat_of_decode (i.decode h)]⟩
-
-private def right : Reader (α × β) β := Reader.id.snd
-
-private def Check.mem (i : Reader α ℕ) (l : Reader α (List ℕ)) : Check α :=
-  let p := Check.any l (Check.eq right i.fstContext)
-  ⟨p.run, p.poly, fun a => i.get a ∈ l.get a,
-    fun h => (p.correct h).trans (by
-      change (∃ b ∈ l.get _, b = i.get _) ↔ _
-      simp)⟩
-
-private def sumTest (a b c : Bits) : Bool :=
-  Cslib.Complexity.Karp.SSVerify.ssCheck
-    (delimit (normalizeNat c) ++ (delimit (normalizeNat a) ++ delimit (normalizeNat b)))
-    [true, true]
-
-private theorem sumTest_correct (a b c : Bits) :
-    sumTest a b c = true ↔ decodeNat a + decodeNat b = decodeNat c := by
-  rw [sumTest]
-  simp only [normalizeNat_eq_encode_decode]
-  have he : Cslib.Complexity.Karp.encodeSS [decodeNat a, decodeNat b] (decodeNat c) =
-      delimit (encodeNat (decodeNat c)) ++
-        (delimit (encodeNat (decodeNat a)) ++ delimit (encodeNat (decodeNat b))) := by
-    simp [Cslib.Complexity.Karp.encodeSS]
-  rw [← he, show [true, true] = List.replicate 2 true from rfl,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode,
-    Cslib.Complexity.SSVerifierSum.pick_all _ _ (by simp)]
-  simp
-
-private def Check.add (a b c : Reader α ℕ) : Check α where
-  run x := sumTest (a.read x) (b.read x) (c.read x)
-  poly := by
-    have h := isPolyTime_normalizeNat.comp polyDelimit
-    have hf := polyAppend (c.poly.comp h) (polyAppend (a.poly.comp h) (b.poly.comp h))
-    exact (polyPair hf (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-  holds x := a.get x + b.get x = c.get x
-  correct h := by
-    rw [sumTest_correct, decodeNat_of_decode (a.decode h), decodeNat_of_decode (b.decode h),
-      decodeNat_of_decode (c.decode h)]
-
-private def Check.or (p q : Check α) : Check α where
-  run x := p.run x || q.run x
-  poly := combine Bool.or p.poly q.poly
-  holds a := p.holds a ∨ q.holds a
-  correct h := by rw [Bool.or_eq_true, p.correct h, q.correct h]
-
-private def Check.subset (l r : Reader α (List ℕ)) : Check α :=
-  Check.all l (Check.mem ((Reader.id : Reader (α × ℕ) (α × ℕ)).snd) r.fstContext)
 
 private abbrev Instance := MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance
 -- Each index is paired with its successor for the arithmetic recurrence checks.
@@ -251,138 +58,6 @@ private abbrev Operation := ℕ × ℕ × ℕ × ℕ
 private abbrev JobTrace := ℕ × List ℕ
 private abbrev Certificate := List Index × List Operation × List JobTrace × List ℕ
 private abbrev Data := Instance × Certificate
-
-private def stages (d : Reader α Data) : Reader α (List (List ℕ)) := d.fst.fst
-private def weights (d : Reader α Data) : Reader α (List ℕ) := d.fst.snd.fst
-private def arcs (d : Reader α Data) : Reader α (List (ℕ × ℕ)) := d.fst.snd.snd.fst
-private def budget (d : Reader α Data) : Reader α ℕ := d.fst.snd.snd.snd
-private def indices (d : Reader α Data) : Reader α (List Index) := d.snd.fst
-private def operations (d : Reader α Data) : Reader α (List Operation) := d.snd.snd.fst
-private def jobTraces (d : Reader α Data) : Reader α (List JobTrace) := d.snd.snd.snd.fst
-private def totals (d : Reader α Data) : Reader α (List ℕ) := d.snd.snd.snd.snd
-
-private def checkDomain : Check Data :=
-  let d : Reader (Data × Index) Data := Reader.id.fst
-  let k : Reader (Data × Index) Index := right
-  Check.all (indices Reader.id) <|
-    (Check.add k.fst (Reader.const 1) k.snd).and <|
-      (Check.eq k.fst (Reader.const 0)).or <|
-        Check.any (indices d) (Check.eq k.fst.fstContext (right : Reader
-          ((Data × Index) × Index) Index).snd)
-
-private def checkCoverage (l : Reader Data (List β)) : Check Data :=
-  Check.any (indices Reader.id) (Check.count l.fstContext (right : Reader (Data × Index) Index).fst)
-
-private def checkStageSets : Check Data :=
-  let m : Reader (Data × List ℕ) (List ℕ) := right
-  let k : Reader ((Data × List ℕ) × ℕ) ℕ := right
-  let pair : Reader ((Data × Index) × Index) ((Data × Index) × Index) := Reader.id
-  let ss := stages pair.fst.fst
-  let s := ss.atD pair.fst.snd.fst
-  let t := ss.atD pair.snd.fst
-  (Check.inBounds (Reader.const 0) (stages Reader.id)).and <|
-    (Check.all (stages Reader.id) <|
-      (Check.inBounds (Reader.const 0) m).and (Check.all m (Check.lt k (Reader.const 2)))).and <|
-    Check.all (indices Reader.id) (Check.all (indices (Reader.id : Reader (Data × Index) _).fst)
-      (((Check.inBounds pair.fst.snd.fst ss).and
-        ((Check.inBounds pair.snd.fst ss).and (Check.lt pair.fst.snd.fst pair.snd.fst))).imp
-        ((Check.subset s t).and (Check.subset t s)).not))
-
-private def checkArcList : Check Data :=
-  let ar : Reader (Data × (ℕ × ℕ)) (ℕ × ℕ) := right
-  let ws := weights (Reader.id : Reader (Data × (ℕ × ℕ)) _).fst
-  let pair : Reader ((Data × Index) × Index) ((Data × Index) × Index) := Reader.id
-  let es := arcs pair.fst.fst
-  let a := es.atD pair.fst.snd.fst
-  let b := es.atD pair.snd.fst
-  (Check.all (arcs Reader.id) ((Check.inBounds ar.fst ws).and (Check.inBounds ar.snd ws))).and <|
-    Check.all (indices Reader.id) (Check.all (indices (Reader.id : Reader (Data × Index) _).fst)
-      (((Check.inBounds pair.fst.snd.fst es).and
-        ((Check.inBounds pair.snd.fst es).and (Check.lt pair.fst.snd.fst pair.snd.fst))).imp
-        ((Check.eq a.fst b.fst).not.and (Check.eq a.snd b.snd).not)))
-
-private def checkOperations : Check Data :=
-  let r : Reader (Data × Operation) (Data × Operation) := Reader.id
-  let o := r.snd
-  let j := o.fst
-  let s := o.snd.fst
-  let t := o.snd.snd.fst
-  let m := o.snd.snd.snd
-  let ms := stages r.fst
-  let p : Reader ((Data × Operation) × Operation) _ := Reader.id
-  let a := p.fst.snd
-  let b := p.snd
-  (Check.all (operations Reader.id) <|
-    (Check.inBounds j (weights r.fst)).and <|
-    (Check.inBounds s ms).and <|
-    (Check.lt m (Reader.const 2)).and <|
-    (Check.mem m (ms.atD s)).and <|
-    Check.lt t ((jobTraces r.fst).atD j).fst).and <|
-    Check.all (operations Reader.id) (Check.all (operations r.fst) <|
-      ((Check.eq a.snd.snd.fst b.snd.snd.fst).and
-        ((Check.eq a.fst b.fst).or (Check.eq a.snd.snd.snd b.snd.snd.snd))).imp
-        ((Check.eq a.fst b.fst).and (Check.eq a.snd.fst b.snd.fst)))
-
-private def checkGrid : Check Data :=
-  let p : Reader ((Data × Index) × Index) _ := Reader.id
-  let j := p.fst.snd.fst
-  let s := p.snd.fst
-  let o : Reader (((Data × Index) × Index) × Operation) Operation := right
-  Check.all (indices Reader.id) (Check.all (indices (Reader.id : Reader (Data × Index) _).fst) <|
-    ((Check.inBounds j (weights p.fst.fst)).and (Check.inBounds s (stages p.fst.fst))).imp <|
-    Check.any (operations p.fst.fst) <|
-      (Check.eq o.fst j.fstContext).and (Check.eq o.snd.fst s.fstContext))
-
-private def checkPrecedence : Check Data :=
-  let p : Reader ((Data × (ℕ × ℕ)) × Operation) _ := Reader.id
-  let edge := p.fst.snd
-  let o := p.snd
-  Check.all (arcs Reader.id)
-    (Check.all (operations (Reader.id : Reader (Data × (ℕ × ℕ)) _).fst) <|
-      (Check.eq o.fst edge.snd).imp <|
-        Check.le ((jobTraces p.fst.fst).atD edge.fst).fst o.snd.snd.fst)
-
-private def checkObjective : Check Data :=
-  let d : Reader (Data × Index) Data := Reader.id.fst
-  let j : Reader (Data × Index) Index := right
-  let row := (jobTraces d).atD j.fst
-  let w := (weights d).atD j.fst
-  let k : Reader ((Data × Index) × Index) Index := right
-  let z := Reader.const 0
-  (Check.eq ((totals Reader.id).atD z) z).and <|
-    (Check.any (indices Reader.id) <|
-      (Check.count (weights d) j.fst).and
-        (Check.le ((totals d).atD j.fst) (budget d))).and <|
-    Check.all (indices Reader.id) <|
-      (Check.inBounds j.fst (weights d)).imp <|
-      (Check.any (indices d) <| Check.eq row.fst.fstContext k.fst).and <|
-      (Check.eq (row.snd.atD (Reader.const 0)) (Reader.const 0)).and <|
-      (Check.all (indices d) <| (Check.lt k.fst row.fst.fstContext).imp <|
-        Check.add (row.snd.fstContext.atD k.fst) w.fstContext (row.snd.fstContext.atD k.snd)).and <|
-      Check.add ((totals d).atD j.fst) (row.snd.atD row.fst) ((totals d).atD j.snd)
-
-private def scheduleCheck : Check Data :=
-  checkDomain.and <| (checkCoverage (stages Reader.id)).and <|
-    (checkCoverage (arcs Reader.id)).and <| checkStageSets.and <| checkArcList.and <|
-    checkOperations.and <| checkGrid.and <| checkPrecedence.and <| checkObjective
-
-private def verify (q : Bits × Bits) : Bool :=
-  let z := delimit q.1 ++ q.2
-  (bitDecode (α := Data) z).isSome && scheduleCheck.run z
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hD : PolyDecodable Data :=
-    by
-      dsimp [Data, Certificate, Instance, Operation, Index, JobTrace,
-        MPMOpenShopTwoMachinesUnitChainsWeightedCompletionInstance]
-      repeat first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hz := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  apply polyFromRaw (combine Bool.and (hD _ hz) (hz.comp scheduleCheck.poly))
-  rintro ⟨x, w⟩
-  simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_def, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
 
 private theorem unit_disjoint (x y : ℕ) :
     Disjoint (Finset.Ico x (x + 1)) (Finset.Ico y (y + 1)) ↔ x ≠ y := by
@@ -517,21 +192,29 @@ private def valid (i : Instance) (c : Certificate) : Prop :=
   domain c.1 ∧ covers c.1 i.1.length ∧ covers c.1 i.2.2.1.length ∧ stageCheck i c.1 ∧
     arcCheck i c.1 ∧ operationCheck i c ∧ gridCheck i c ∧ precedenceCheck i c ∧ objectiveCheck i c
 
-private theorem verify_iff {x w : Bits} :
-    verify (x, w) = true ↔ ∃ i : Instance, ∃ c : Certificate,
-      bitDecode x = some i ∧ bitDecode w = some c ∧ valid i c := by
-  constructor
-  · intro h
-    simp only [verify, Bool.and_eq_true, Option.isSome_iff_exists] at h
-    obtain ⟨⟨⟨i, c⟩, hd⟩, hr⟩ := h
-    obtain ⟨hx, hw⟩ := decode_pair_fields hd
-    rw [firstFrame_delimit] at hx
-    rw [afterFrame_delimit] at hw
-    exact ⟨i, c, hx, hw, (scheduleCheck.correct hd).mp hr⟩
-  · rintro ⟨i, c, hx, hw, hc⟩
-    have hd := decodePacked hx hw
-    simp only [verify, Bool.and_eq_true, hd, Option.isSome_some, true_and]
-    exact (scheduleCheck.correct hd).mpr hc
+-- Each bounded quantifier reads a list from the instance or the certificate. In particular
+-- the product recurrences use the supplied indices, not a loop over a binary weight.
+private theorem testValid : Test (fun z : Data => valid z.1 z.2) := by
+  simp only [valid, domain, covers, stageCheck, arcCheck, operationCheck, gridCheck,
+    precedenceCheck, objectiveCheck, completeAt, productAt, totalAt, entry, List.subset_def, ne_eq]
+  repeat' first
+    | apply Test.and
+    | apply Test.or
+    | apply Test.not
+    | apply Test.imp
+    | apply Test.all
+    | apply Test.ex
+    | apply Test.mem
+    | apply Test.eq
+    | apply Test.lt
+    | apply Test.le
+    | exact Readable.input
+    | exact Readable.const _
+    | apply Readable.fst
+    | apply Readable.snd
+    | apply Readable.len
+    | apply Readable.get
+    | apply Readable.add
 
 -- The local predecessor check makes every smaller index available to the verifier.
 private theorem covers_down {is : List Index} (hd : domain is) {n k : ℕ}
@@ -888,23 +571,6 @@ private theorem certificate_valid {i : Instance}
         rw [show entry i.2.1 j.1 = i.2.1.get k from entry_get _ k]
         simp [extendedCompletion, k, hj']
 
-private theorem encodedPair_length {β : Type} [BitstringEncoding β] (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  rw [List.length_append, length_delimit]
-
-private theorem encodedList_bound (l : List α) (m : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ m) :
-    (bitEncode l).length ≤ l.length * (2 * m + 1) := by
-  induction l with
-  | nil => exact Nat.zero_le _
-  | cons a l ih =>
-    have ha := h a (by simp)
-    have hl := ih (fun b hb => h b (by simp [hb]))
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ (l.length + 1) * _
-    rw [List.length_append, length_delimit, Nat.add_mul]
-    omega
-
 private theorem decoded_sizes {x : Bits} {i : Instance} (hx : bitDecode x = some i) :
     i.1.length ≤ x.length ∧ i.2.1.length ≤ x.length ∧
       i.2.2.1.length ≤ x.length ∧ i.2.2.2.size ≤ x.length + 1 := by
@@ -915,14 +581,11 @@ private theorem decoded_sizes {x : Bits} {i : Instance} (hx : bitDecode x = some
   have hlw : i.2.1.length ≤ w.length := decoded_list_length_le hdw
   have hle : i.2.2.1.length ≤ e.length := decoded_list_length_le hde
   have hk : i.2.2.2.size ≤ k.length + 1 := by
-    rw [← decodeNat_of_decode hdk, ← BinaryNatEncoding.length_encodeNat,
+    rw [← (Option.some.inj hdk : decodeNat k = i.2.2.2), ← BinaryNatEncoding.length_encodeNat,
       ← normalizeNat_eq_encode_decode]
     exact length_normalizeNat_le _
   simp only [hs, hw, he, List.length_append, length_delimit]
   exact ⟨by omega, by omega, by omega, by omega⟩
-
-private theorem size_le_value (n : ℕ) : n.size ≤ n :=
-  Nat.size_le.mpr Nat.lt_two_pow_self
 
 private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x = some i)
     (σ : Fin i.2.1.length → Fin i.1.length → ℕ)
@@ -952,12 +615,12 @@ private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x =
     omega
   have hidx : (bitEncode c.1).length ≤ 9 * M ^ 2 := by
     have hLen : c.1.length ≤ M := by simpa [c, certificateOf] using (show cap i + 1 ≤ M by omega)
-    have h := encodedList_bound c.1 (4 * M) (fun k hk => by
+    have h := length_bitEncode_list_le (l := c.1) (m := 4 * M) (fun k hk => by
       change k ∈ List.ofFn _ at hk
       obtain ⟨j : Fin (cap i + 1), rfl⟩ := List.mem_ofFn.mp hk
       rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      have h₁ := size_le_value j.val
-      have h₂ := size_le_value (j.val + 1)
+      have h₁ := size_le_self j.val
+      have h₂ := size_le_self (j.val + 1)
       have h₃ := j.isLt
       dsimp
       omega)
@@ -968,14 +631,14 @@ private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x =
       have hl : c.2.1.length = i.2.1.length * i.1.length := by simp [c, certificateOf]
       dsimp [cap] at hcap
       omega
-    have h := encodedList_bound c.2.1 (10 * M) (fun o ho => by
+    have h := length_bitEncode_list_le (l := c.2.1) (m := 10 * M) (fun o ho => by
       change o ∈ Finset.univ.toList.map _ at ho
       obtain ⟨⟨j, s⟩, _, rfl⟩ := List.mem_map.mp ho
-      simp only [encodeOperation, encodedPair_length, BinaryNatEncoding.length_bitEncode]
-      have h₁ := (size_le_value j.val).trans (j.isLt.le.trans (show i.2.1.length ≤ M by omega))
-      have h₂ := (size_le_value s.val).trans (s.isLt.le.trans hsM)
-      have h₃ := (size_le_value (σ j s)).trans (htM j s)
-      have h₄ := (size_le_value (a j s).val).trans (show (a j s).val ≤ M by
+      simp only [encodeOperation, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have h₁ := (size_le_self j.val).trans (j.isLt.le.trans (show i.2.1.length ≤ M by omega))
+      have h₂ := (size_le_self s.val).trans (s.isLt.le.trans hsM)
+      have h₃ := (size_le_self (σ j s)).trans (htM j s)
+      have h₄ := (size_le_self (a j s).val).trans (show (a j s).val ≤ M by
         have := (a j s).isLt
         omega)
       omega)
@@ -987,13 +650,13 @@ private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x =
   have htr : (bitEncode c.2.2.1).length ≤ 13 * M ^ 3 := by
     have hLen : c.2.2.1.length ≤ M := by
       simpa only [c, certificateOf, List.length_ofFn] using (Nat.le_of_succ_le hnM)
-    have h := encodedList_bound c.2.2.1 (6 * M ^ 2) (fun row hrow => by
+    have h := length_bitEncode_list_le (l := c.2.2.1) (m := 6 * M ^ 2) (fun row hrow => by
       change row ∈ List.ofFn (traceRow i f) at hrow
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hrow
       have hc : f j ≤ cap i := (hjob j).trans_le (completion_le_cap i σ ht j)
       let l := (traceRow i f j).2
       have hlen : l.length ≤ M := by have : l.length = f j + 1 := List.length_ofFn; omega
-      have hl := encodedList_bound l M (fun z hz => by
+      have hl := length_bitEncode_list_le (l := l) (m := M) (fun z hz => by
         change z ∈ List.ofFn _ at hz
         obtain ⟨k : Fin (f j + 1), rfl⟩ := List.mem_ofFn.mp hz
         rw [BinaryNatEncoding.length_bitEncode]
@@ -1008,15 +671,15 @@ private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x =
           (hsingle.trans hb))
       have hl' := hl.trans <| (Nat.mul_le_mul hlen (show 2 * M + 1 ≤ 3 * M by omega)).trans_eq
         (show M * (3 * M) = 3 * M ^ 2 by ring)
-      have hf : (f j).size ≤ M := (size_le_value _).trans (by omega)
+      have hf : (f j).size ≤ M := (size_le_self _).trans (by omega)
       change (bitEncode (f j, l)).length ≤ _
-      rw [encodedPair_length, BinaryNatEncoding.length_bitEncode]
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       omega)
     exact h.trans <| (Nat.mul_le_mul hLen (show 2 * (6 * M ^ 2) + 1 ≤ 13 * M ^ 2 by omega)).trans_eq
       (by ring)
   have htot : (bitEncode c.2.2.2).length ≤ 3 * M ^ 2 := by
     have hLen : c.2.2.2.length ≤ M := by simpa [c, certificateOf] using hnM
-    have h := encodedList_bound c.2.2.2 M (fun z hz => by
+    have h := length_bitEncode_list_le (l := c.2.2.2) (m := M) (fun z hz => by
       change z ∈ List.ofFn (fun j : Fin (i.2.1.length + 1) => weightedPrefix i f j) at hz
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hz
       rw [BinaryNatEncoding.length_bitEncode]
@@ -1033,7 +696,7 @@ private theorem certificate_length {x : Bits} {i : Instance} (hx : bitDecode x =
         exact Nat.zero_le _)
     exact h.trans <| (Nat.mul_le_mul hLen (show 2 * M + 1 ≤ 3 * M by omega)).trans_eq (by ring)
   change (bitEncode (c.1, c.2.1, c.2.2.1, c.2.2.2)).length ≤ _
-  simp only [encodedPair_length]
+  simp only [length_bitEncode_prod]
   calc
     _ ≤ 100 * M ^ 3 := by omega
     _ = 51200 * (x.length + 1) ^ 6 := by dsimp [M]; ring
@@ -1053,19 +716,17 @@ bounded certificate checkable in polynomial time. -/
 public theorem mpmOpenShopTwoMachinesUnitChainsWeightedCompletion_mem_NP :
     mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 51200 * (Polynomial.X + 1) ^ 6, verify, polyVerify, fun x => ?_⟩
-  constructor
-  · intro hx
-    cases h : MetaMathlibExt.BitstringEncoding.bitDecode (α := Instance) x with
-    | none => simp [mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec, h] at hx
-    | some i =>
-      have hi : WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsWeightedCompletionFeasible i := by
-        simpa [mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec, h] using hx
-      obtain ⟨c, hlen, hc⟩ := bounded_certificate h hi
-      exact ⟨MetaMathlibExt.BitstringEncoding.bitEncode c, by simpa using hlen,
-        verify_iff.mpr ⟨i, c, h, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode c, hc⟩⟩
-  · rintro ⟨w, _, hw⟩
-    obtain ⟨i, c, hi, _, hc⟩ := verify_iff.mp hw
-    simpa [mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec, hi] using valid_sound hc
+  have hi : PolyDecodable Instance := by
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_list | apply polyDecodable_prod
+  have hc : PolyDecodable Certificate := by
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_list | apply polyDecodable_prod
+  refine DecodedInputTests.mem_NP_of_checks (check := valid)
+    (good := fun i => WellFormed i ∧ MPMOpenShopTwoMachinesUnitChainsWeightedCompletionFeasible i)
+    hi hc (Polynomial.C 51200 * (Polynomial.X + 1) ^ 6) (fun x => ?_)
+    testValid (fun _ _ => valid_sound) (fun x i hx hg => ?_)
+  · cases h : bitDecode (α := Instance) x <;>
+      simp [mpmOpenShopTwoMachinesUnitChainsWeightedCompletionDec, h]
+  · obtain ⟨c, hlen, hv⟩ := bounded_certificate hx hg
+    exact ⟨c, hv, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsWeightedCompletion

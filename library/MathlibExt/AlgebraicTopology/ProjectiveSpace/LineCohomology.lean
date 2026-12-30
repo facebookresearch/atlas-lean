@@ -176,21 +176,40 @@ def cohomologyIso (n : ℕ) : (cochains G).homology n ≅ (if n = 0 ∨ n = 2 th
   exact evaluationIso G n ≪≫ ((preadditiveYoneda.obj G).map_isZero (zeroAt h₀ h₂).op).isoZero
 
 /-- **Degree-two evaluation on a generator of the projective line.** For any abelian group $G$
-and any integral homology generator $b$ of $H_2(\mathbb{CP}^1;\mathbb Z)$, evaluation at $b$
-is an isomorphism $H^2(\mathbb{CP}^1;G)\cong G$. Thus the sign of the integral coordinate
+and any integral homology generator $b$ of $H_2(\mathbb{CP}^1;\mathbb Z)$, that is, any class
+whose integer multiples exhaust the group, evaluation at $b$ is an isomorphism
+$H^2(\mathbb{CP}^1;G)\cong G$. Injectivity of $k\mapsto kb$ is not assumed: it follows because
+$H_2(\mathbb{CP}^1;\mathbb Z)\cong\mathbb Z$. Thus the sign of the integral coordinate
 can be specified by the chosen generator, without requiring a choice of cycle representative.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, pp. 191 and 198, for evaluation on cycles and its application to singular
 cohomology, and §3.2, Theorem 3.19, pp. 220–221, for the integral projective-space calculation;
 the prescribed-generator formulation is derived here. -/
-def generatorCoordinate (b : chains.homology 2) (hb : Function.Bijective (fun k : ℤ => k • b)) :
+def generatorCoordinate (b : chains.homology 2) (hb : Function.Surjective (fun k : ℤ => k • b)) :
     (cochains G).homology 2 ≅ G :=
-  let e := AddEquiv.ofBijective (zmultiplesHom _ b) hb
+  have hbij : Function.Bijective (fun k : ℤ => k • b) := by
+    obtain ⟨b₀, h₀⟩ : ∃ b₀ : chains.homology 2, Function.Bijective (fun k : ℤ => k • b₀) := by
+      let e := AddEquiv.ulift.symm.trans twoCoordinate.symm.addCommGroupIsoToAddEquiv
+      refine ⟨e (1 : ℤ), ?_⟩
+      simpa only [← map_zsmul, zsmul_eq_mul, mul_one, Int.cast_id] using e.bijective
+    refine ⟨?_, hb⟩
+    obtain ⟨m, hm⟩ := h₀.2 b
+    obtain ⟨k, hk⟩ := hb b₀
+    have hm' : m • b₀ = b := hm
+    have hk' : k • b = b₀ := hk
+    have hkm : (k * m) • b₀ = (1 : ℤ) • b₀ := by rw [mul_smul, hm', hk', one_smul]
+    have h1 : k * m = 1 := h₀.1 hkm
+    have hm0 : m ≠ 0 := by rintro rfl; simp at h1
+    intro x y hxy
+    have hxy' : x • b = y • b := hxy
+    rw [← hm', smul_smul, smul_smul] at hxy'
+    exact mul_right_cancel₀ hm0 (h₀.1 hxy')
+  let e := AddEquiv.ofBijective (zmultiplesHom _ b) hbij
   cyclicCoordinate G ((AddEquiv.ulift.trans e).toAddCommGrpIso)
 
 lemma generatorCoordinate_apply (b : chains.homology 2)
-    (hb : Function.Bijective (fun k : ℤ => k • b))
+    (hb : Function.Surjective (fun k : ℤ => k • b))
     (a : (cochains G).homology 2) :
     (generatorCoordinate G b hb).hom a = (evaluationIso G 2).hom a b := by
   change (evaluationIso G 2).hom a ((1 : ℤ) • b) = _
@@ -221,21 +240,23 @@ theorem evaluationIso_pullback_cycle {X : TopCat.{0}} (f : space ⟶ X) (n : ℕ
   exact congrArg (fun φ : chains.X n ⟶ G => φ (chains.iCycles n b)) e
 
 /-- **The normalized integral degree-two class on the projective line.** Given any generator
-$b$ of $H_2(\mathbb{CP}^1;\mathbb Z)$, there is exactly one degree-two integral singular
-cohomology class taking the value one on $b$. Its integer multiples parametrize the whole
+$b$ of $H_2(\mathbb{CP}^1;\mathbb Z)$, that is, any class whose integer multiples exhaust the
+group, there is exactly one degree-two integral singular cohomology class taking the value one
+on $b$. Its integer multiples parametrize the whole
 cohomology group bijectively.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, Theorem 3.19, pp. 220–221, for the degree-two generator. The sign
 normalization relative to a prescribed homology generator is derived here. -/
 theorem existsUnique_normalizedGenerator (b : chains.homology 2)
-    (hb : Function.Bijective (fun k : ℤ => k • b)) :
+    (hb : Function.Surjective (fun k : ℤ => k • b)) :
     ∃ x : (cochains (AddCommGrpCat.of ℤ)).homology 2,
       (evaluationIso (AddCommGrpCat.of ℤ) 2).hom x b = 1 ∧
         Function.Bijective (fun k : ℤ => k • x) ∧
         ∀ a, (evaluationIso (AddCommGrpCat.of ℤ) 2).hom a b = 1 → a = x := by
   let e := (generatorCoordinate (AddCommGrpCat.of ℤ) b hb).addCommGroupIsoToAddEquiv
-  have ev (a) : e a = (evaluationIso (AddCommGrpCat.of ℤ) 2).hom a b := generatorCoordinate_apply ..
+  have ev (a) : e a = (evaluationIso (AddCommGrpCat.of ℤ) 2).hom a b :=
+    generatorCoordinate_apply _ b hb a
   refine ⟨e.symm 1, (ev _).symm.trans (e.apply_symm_apply 1), ?_, ?_⟩
   · have he (k : ℤ) : k • e.symm 1 = e.symm k := by
       rw [← map_zsmul, zsmul_eq_mul, mul_one]; rfl

@@ -3,7 +3,10 @@
 Quantum fields, gauge charges, their symmetries and explicitly specified models of particle and string dynamics. Results internal to a model do not constitute experimental confirmation.
 
 - [Quantum field theory foundations: the free real scalar field in a box](free-scalar-field/README.md)
-- [Dirac quantization of magnetic charge](dirac-monopole-charge-quantization.md)
+- [Integer powers of the unit-circle phase](integer-powers-of-the-unit-circle-phase.md)
+- [North and south potentials for a magnetic monopole](north-and-south-monopole-potentials.md)
+- [Single-valued phase on the monopole overlap](single-valued-phase-on-the-monopole-overlap.md)
+- [Dirac quantization of magnetic charge](dirac-quantization-of-magnetic-charge.md)
 - [Closed String Oscillators](closed-string-oscillators.md)
 - [Closed String Oscillator Degeneracy](closed-string-oscillator-degeneracy.md)
 - [Closed String Vector Oscillator](closed-string-vector-oscillator.md)

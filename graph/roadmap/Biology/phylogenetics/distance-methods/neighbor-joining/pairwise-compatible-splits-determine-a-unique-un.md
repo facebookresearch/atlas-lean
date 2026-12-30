@@ -6,21 +6,31 @@ Let $\mathcal S$ be a set of nontrivial splits of $X$ that are pairwise compatib
 
 ## Depends on
 
+- [Unordered splits of $X$, including splits with a singleton side](../../inference-and-comparison/tree-space-and-likelihood-supertrees/tree-space/is-split.md)
+- [Finite systems of unordered splits](../../phylogenetic-diversity/is-split-system.md)
 - [Compatible splits](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible.md)
+- [Taxa on one side of a tree edge](side.md)
 
 ## Proof depends on
 
 - [Splits-equivalence theorem](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/splits-equivalence.md)
 - [Splits of two tree edges are compatible](side-compat.md)
+- [Complementary sets of taxa on opposite sides of a tree edge](side-swap.md)
+- [Invariance of compatibility under complementation of the first side](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-compl-left.md)
+- [Invariance of compatibility under complementation of the second side](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-compl-right.md)
+- [Nesting or disjointness of compatible sides omitting a common taxon](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-nested-or-disjoint.md)
+- [Hierarchies on a finite set](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-hierarchy.md)
+- [Completion of a nested-or-disjoint family to a hierarchy](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-hierarchy-completion.md)
 
 ## Expansion
 
 A proof page must establish:
 
-- existence by induction on $|\mathcal S|$: the star tree realizes the trivial splits, and a split compatible with all splits of the current tree is added by refining exactly one vertex into two joined by a new edge;
-- uniqueness, for instance by recovering vertices and edges from $\mathcal S^+$, so that two $X$-trees with the same split set are isomorphic by a map fixing the labels;
-- compatibility of the splits of an $X$-tree (two edges of a tree induce compatible splits);
-- a five-leaf check of the induction step, and the rejection of an incompatible pair such as $\{1,2\}\mid\{3,4,5\}$ and $\{1,3\}\mid\{2,4,5\}$.
+- exact realization of the trivial splits by the star tree for $|X|\ge3$ and by a single edge for $|X|=2$;
+- the one-vertex refinement lemma: if an $X$-tree $T$ displays all trivial splits and a nontrivial split $\sigma\notin\Sigma(T)$ is compatible with every split in $\Sigma(T)$, there is an $X$-tree $T'$ with $\Sigma(T')=\Sigma(T)\cup\{\sigma\}$ that differs from $T$ only by the refinement of one vertex into two joined by a new edge;
+- recovery of the vertices, edges and labels of an $X$-tree with split set $\mathcal S^+$, up to label-preserving isomorphism, from the hierarchy of sides of $\mathcal S^+$ omitting a fixed taxon.
+
+The five-leaf checks are a one-vertex refinement and the rejection of the incompatible pair $\{1,2\}\mid\{3,4,5\}$ and $\{1,3\}\mid\{2,4,5\}$.
 
 The [splits-equivalence theorem](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/splits-equivalence.md) states the existence of an unrooted binary tree whose splits contain $\mathcal S$; the result here is the exact, unique realization by a not necessarily binary $X$-tree.
 

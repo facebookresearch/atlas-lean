@@ -12,14 +12,14 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [finite-set McDuffness](../finite-set-mcduffness.md) in both the hypothesis and the conclusion.
 
 No separability or finiteness hypotheses beyond those in the question are assumed.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Finite-set McDuffness](../finite-set-mcduffness.md)
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+Give the spatial von Neumann tensor product $N_1\overline{\otimes} N_2$ its own definition page and link it as a statement prerequisite.
 
 ## Sources
 

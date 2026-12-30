@@ -134,13 +134,9 @@ public theorem exists_card_colorClass_le_div_minFac_of_rainbowFree_powDiff
   have hrf' : ∀ x y z : ℕ, 0 < x → 0 < y → 0 < z → x = y + z ^ k →
       ¬ (c' x ≠ c' y ∧ c' y ≠ c' z ∧ c' x ≠ c' z) :=
     fun x y z _ _ _ h => rainbowFree_powDiff_lift_of_zmod n k c hrf x y z h
-  have hpos (e : Fin 3) : ∃ x : ℕ, 0 < x ∧ c' x = e := by
-    obtain ⟨a, ha⟩ := hc e
-    refine ⟨a.val + n, by omega, ?_⟩
-    simp only [c', Nat.cast_add, ZMod.natCast_zmod_val, ZMod.natCast_self, add_zero, ha]
   have hdom (i ℓ : ℕ) (hi : 0 < i) (hbi : ((Ico i (i + ℓ)).image c').card = 2) :
       c' 1 ∈ (Ico i (i + ℓ)).image c' :=
-    color_one_dominant_of_rainbowFree_powDiff 3 k c' hpos hrf' i ℓ hi hbi
+    color_one_dominant_of_rainbowFree_powDiff 3 k c' hrf' i ℓ hi hbi
   -- Every color class has more than `n / r` elements, so each color occurs more than
   -- `t * (n / r)` times in `{1, …, t * n}`.
   have hcard (e : Fin 3) : n / r + 1 ≤ (univ.filter fun a : ZMod n => c a = e).card := by

@@ -22,14 +22,6 @@ $$
 
 The definitions of TA- and TO-security are due to van der Meyden (Definitions 3 and 4 in Section 3 of his ESORICS 2007 paper).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The notions are related by the chain: P-security implies TO-security implies ITO-security implies TA-security implies Haigh and Young's IP-security (via the intransitive purge), and none of the converses holds (Section 3.7 of Eggert's thesis, which states the chain with all implications strict; Theorem 1 of van der Meyden's ESORICS 2007 paper proves that P-security implies TO-security, TO-security implies TA-security, and TA-security implies IP-security; see also the end of Section 2.7 of the extended version, with the counterexamples of Figures 5–8). So TO-security is strictly stronger than TA-security, whose function $\mathrm{ta}$ lets an action transmit everything its domain *may* know, while $\mathrm{to}$ lets it transmit only what its domain has actually observed, its view; for transitive policies all these notions coincide. The motivating example is a downgrader policy $H \rightarrowtail D \rightarrowtail L$ in which $L$ learns about an action of $H$ only after $D$ acts, but $D$ itself never observes anything: the system is TA-secure, since $D$ may know the secret, yet not TO-secure (Figure 7 of the extended version). Van der Meyden's characterization (Proposition 1 in Section 3 of his ESORICS 2007 paper; Lemma 3.6.4 of Eggert's thesis; Proposition 1 of the extended version) uses the [purge](../information-flow/purge.md) $\mathrm{purge}_u(\alpha)$, the subsequence of the actions $a$ of $\alpha$ with $\mathrm{dom}(a) \rightarrowtail u$ (Section 2.3 of the extended version), not the intransitive purge: $M$ is TO-secure iff for all $u$ and all $\alpha, \alpha'$ with $\mathrm{purge}_u(\alpha) = \mathrm{purge}_u(\alpha')$ and $\mathrm{tview}_v(\alpha) = \mathrm{tview}_v(\alpha')$ for every $v \ne u$ with $v \rightarrowtail u$, where the transmitted view $\mathrm{tview}_v(\alpha)$ is the longest prefix of $\mathrm{view}_v(\alpha)$ ending in an action of $v$, we have $\mathrm{obs}_u(s_0 \cdot \alpha) = \mathrm{obs}_u(s_0 \cdot \alpha')$.

@@ -10,11 +10,11 @@ Let $(\mathcal S,\mathcal C,\mathcal R,\kappa)$ be a [$\kappa$-variable mass-act
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that a solution of the $\kappa$-variable mass-action system with $c_i(0)>0$ has $c_i(t)>0$ for all $t\geq0$ (stated without proof in Craciun, Nazarov and Pantea, §2.2, paragraph after Definition 2.6).
+- [Values in the stoichiometric subspace](../../reaction-network-structure/mass-action-systems/mass-action/mass-action-field-mem.md)
+- [Analyticity of the mass-action field](../../reaction-network-structure/mass-action-systems/mass-action/mass-action-field-cont-diff.md)
+- [Boundary sign of mass-action kinetics](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/mass-action-field-nonneg-of-eq-zero.md)
+- [Orthant invariance for fields Lipschitz on bounded sets](../../identifiability-and-inference/non-negative-universal-differential-equations/preserves-nonnegative-of-lipschitz-on-wi.md)
+- [Positivity of an initially present species](positivity-of-an-initially-present-species.md)
 
 ## Sources
 

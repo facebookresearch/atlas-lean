@@ -9,7 +9,9 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [Gödel's completeness theorem](g-del-s-completeness-theorem/README.md)
 - [Local first-order logic with data](local-first-order-logic-with-data/README.md)
 - [Peano arithmetic and Robinson's Q](peano-arithmetic-and-robinson-s-q/README.md)
+- [Truth of an existential formula](truth-of-an-existential-formula.md)
 - [Complete theory of a first-order structure](theory-of-structure.md)
+- [Elementary equivalence and agreement on sentences](elementary-equivalence-and-agreement-on-sentences.md)
 - [Background theories in typed first-order logic](background-theories-in-typed-first-order-logic.md)
 
 - [Intuitionistic first-order logic](intuitionistic-first-order-logic/README.md)
@@ -26,5 +28,6 @@ Syntax, proof calculi and semantics of first-order predicate logic, including so
 - [Decidability of Presburger arithmetic](decidability-of-presburger-arithmetic/README.md)
 - [Quantifier elimination for Presburger arithmetic](quantifier-elimination-for-presburger-arithmetic/README.md)
 - [Unary negation fragment](unary-negation-fragment/README.md)
+- [Truth of a finite conjunction of first-order formulas](truth-of-a-finite-conjunction.md)
 - [Undecidable fragments of first-order logic](undecidable-fragments-of-first-order-logic/README.md)
 - [Undecidable prefix classes](undecidable-prefix-classes/README.md)

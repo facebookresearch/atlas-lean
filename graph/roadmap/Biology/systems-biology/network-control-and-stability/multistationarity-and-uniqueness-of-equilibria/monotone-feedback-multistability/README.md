@@ -17,4 +17,5 @@
 
 - [Has Nondegenerate Fixed Points](has-nondegenerate-fixed-points.md)
 - [Equilibria of the positive feedback loop](bij-on-fixed-points-equilibria.md)
+- [Stability of the equilibria of a positive feedback loop](stability-of-the-equilibria-of-a-positive-feedback-loop.md)
 - [Generic convergence of the positive feedback loop](ae-tendsto-stable-equilibrium.md)

@@ -61,11 +61,6 @@ private theorem weight_le_of_supported {a b : Bits n} {L : Finset (Fin n)}
   obtain ⟨ha, hb⟩ := h i hout
   exact (Finset.mem_filter.mp hi).2.elim (· ha) (· hb)
 
-private theorem pauli_zero_zero_eq_one : pauli (0 : Bits n) 0 = 1 := by
-  classical
-  ext u v
-  simp [pauli, CSS.sign_zero, Matrix.one_apply]
-
 /-- Let `P` be an orthogonal projector ($P^{\mathsf H} = P$ and $P P = P$) on `n` qubits whose code
 has distance at least `d`, and let `L` be a set of at most $d - 1$ qubits, where $d - 1$ is computed
 in the natural numbers (so it is $0$ when $d = 0$). Then every matrix in the space

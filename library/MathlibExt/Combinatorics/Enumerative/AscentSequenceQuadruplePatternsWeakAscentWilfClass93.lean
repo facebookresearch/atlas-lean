@@ -56,36 +56,9 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
 private def Avoid (side : Bool) (w : List ℕ) : Prop :=
   ∀ ⦃a b c : ℕ⦄, [a, b, c] <+ w → ¬ Bad side a b c
 
-public theorem contains_triple (w : List ℕ) (x y z : ℕ) :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧
-        (c < a ↔ z < x) ∧ (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-
 private theorem avoid_iff (side : Bool) (w : List ℕ) :
     (∀ p ∈ patterns side, ¬ ContainsPattern w p) ↔ Avoid side w := by
   cases side <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
-
-public theorem pair_append (a b : ℕ) (u v : List ℕ) :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
-
-public theorem triple_append (a b c : ℕ) (u v : List ℕ) :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
-    or_assoc]
 
 public theorem wasc_mono (w : List ℕ) (i j : ℕ) (hij : i ≤ j) :
     wordWeakAscents (w.take i) ≤ wordWeakAscents (w.take j) := by

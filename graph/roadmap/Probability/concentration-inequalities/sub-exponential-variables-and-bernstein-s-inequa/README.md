@@ -28,6 +28,7 @@ statistics (Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
 - [Bernstein's inequality under the Bernstein condition](measure-real-abs-ge-le-of-bernstein-cond.md)
 - [Bernstein's inequality](bernstein-inequality.md)
 - [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-variables.md)
+- [Empirical Bernstein inequality of Maurer and Pontil](maurer-pontil-empirical-bernstein-inequality.md)
 
 ## Chi-square and Gaussian concentration
 

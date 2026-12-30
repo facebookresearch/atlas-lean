@@ -663,4 +663,37 @@ public theorem zeckAdicVariation_count_le (μ : Measure (ℕ → Bool))
     rw [variation_eq hx hv (hcyl n hn x hx hv)]
     exact hP
 
+/-- **Measurability of the variation.** For every $r \in \mathbb{N}$, the variation
+$\Delta^{(r)} : \{0,1\}^{\mathbb{N}} \to \mathbb{Z}$ of the Zeckendorf sum of digits is measurable
+for the product $\sigma$-algebra on the space $\{0,1\}^{\mathbb{N}}$ of binary sequences. -/
+public theorem measurable_zeckAdicVariation (r : ℕ) : Measurable (zeckAdicVariation r) := by
+  have hT : Measurable zeckOdometer := measurable_pi_iff.mpr fun k => measurable_to_bool <| by
+    simp only [Set.preimage, Set.mem_singleton_iff, zeckOdometer_apply_eq_true_iff]
+    measurability
+  let S (d : ℤ) := {x : ℕ → Bool | ∀ᶠ k in Filter.atTop, zeckAdicTruncVariation r k x = d}
+  have hm (d : ℤ) : MeasurableSet (S d) := by
+    have hTr := hT.iterate r
+    simp only [S, Filter.eventually_atTop, Set.ofPred_exists, Set.ofPred_forall]
+    refine .iUnion fun _ => .iInter fun k => .iInter fun _ =>
+      measurableSet_eq_fun ?_ measurable_const
+    unfold zeckAdicTruncVariation
+    measurability
+  refine measurable_to_countable' fun d => ?_
+  have he : zeckAdicVariation r ⁻¹' {d} = S d ∪ ({x | 0 = d} ∩ (⋃ z, S z)ᶜ) := by
+    ext x
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_union, Set.mem_inter_iff,
+      Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq]
+    by_cases ht : ∃ z, x ∈ S z
+    · obtain ⟨z, hz⟩ := ht
+      rw [zeckAdicVariation_eq_of_eventually hz]
+      exact ⟨fun e => Or.inl (e ▸ hz), fun h => h.elim (fun hd =>
+        (zeckAdicVariation_eq_of_eventually hz).symm.trans
+          (zeckAdicVariation_eq_of_eventually hd)) (fun h => (h.2 ⟨z, hz⟩).elim)⟩
+    · have hz : zeckAdicVariation r x = 0 := dite_eq_right ht
+      rw [hz]
+      exact ⟨fun e => Or.inr ⟨e, ht⟩, fun h => h.elim (fun h => (ht ⟨d, h⟩).elim) And.left⟩
+  rw [he]
+  exact (hm d).union ((measurableSet_eq_fun measurable_const measurable_const).inter
+    (MeasurableSet.iUnion hm).compl)
+
 end MetaMathlibExt

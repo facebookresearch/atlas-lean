@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/is-periodic-plus-finite.md"}], "id": "af_9fc833b99c249d454d43ce77", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.IsPeriodicPlusFinite"}}]}

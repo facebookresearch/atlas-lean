@@ -1290,45 +1290,7 @@ private theorem forall₂_mem_of_max? {Ans : Type w} [LinearOrder Ans] {ms : Lis
 
 private theorem max?_append_eq {Ans : Type w} [LinearOrder Ans] (z z' : List Ans) :
     (z ++ z').max? = (z.max?.toList ++ z'.max?.toList).max? := by
-  cases hz : z.max? with
-  | none =>
-    rw [List.max?_eq_none_iff] at hz
-    subst hz
-    cases hz' : z'.max? with
-    | none => simpa using hz'
-    | some m' => simpa [List.max?_singleton] using hz'
-  | some m =>
-    cases hz' : z'.max? with
-    | none =>
-      rw [List.max?_eq_none_iff] at hz'
-      subst hz'
-      simpa [List.max?_singleton] using hz
-    | some m' =>
-      have e : ([m] ++ [m']).max? = some (max m m') := by
-        rw [List.max?_eq_some_iff]
-        refine ⟨?_, ?_⟩
-        · rcases le_total m m' with h | h
-          · simp [max_eq_right h]
-          · simp [max_eq_left h]
-        · intro b hb
-          simp only [List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil,
-            or_false] at hb
-          rcases hb with rfl | rfl
-          · exact le_max_left _ _
-          · exact le_max_right _ _
-      simp only [Option.toList_some]
-      rw [e, List.max?_eq_some_iff]
-      obtain ⟨hm1, hm2⟩ := List.max?_eq_some_iff.mp hz
-      obtain ⟨hm1', hm2'⟩ := List.max?_eq_some_iff.mp hz'
-      refine ⟨?_, fun b hb => ?_⟩
-      · rcases le_total m m' with h | h
-        · rw [max_eq_right h]
-          exact List.mem_append_right _ hm1'
-        · rw [max_eq_left h]
-          exact List.mem_append_left _ hm1
-      · rcases List.mem_append.mp hb with hb | hb
-        · exact le_trans (hm2 b hb) (le_max_left _ _)
-        · exact le_trans (hm2' b hb) (le_max_right _ _)
+  cases z <;> cases z' <;> simp [-List.max?_cons, List.max?_cons', List.foldl_assoc]
 
 /-- **Maximization algebras with monotone functions satisfy Bellman's principle.** Let the answers
 form a linear order and the objective return the maximum: `h [] = []` and `h z = [max z]` for

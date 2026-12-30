@@ -582,17 +582,6 @@ private def kTail : ℕ → List Bool
   | 1 => [true, false]
   | (n + 2) => kTail n
 
-private theorem kTail_rev : ∀ n, kTail (n + 1) = (kTail n).reverse := by
-  intro n
-  exact Nat.twoStepInduction (motive := fun n => kTail (n + 1) = (kTail n).reverse)
-    (by rfl) (by rfl)
-    (fun n ih1 ih2 => by
-      change kTail (n + 3) = (kTail (n + 2)).reverse
-      have e1 : kTail (n + 3) = kTail (n + 1) := rfl
-      have e2 : kTail (n + 2) = kTail n := rfl
-      rw [e1, e2]
-      exact ih1) n
-
 private theorem kMorph_tail : ∀ n, fibMorph (kTail n) = [false] ++ kTail (n + 1) := by
   intro n
   exact Nat.twoStepInduction

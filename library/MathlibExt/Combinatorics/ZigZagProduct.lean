@@ -135,14 +135,6 @@ private def rotPerm (G : RotationMap V K) : Equiv.Perm (V × K) :=
   ⟨G.rot, G.rot, G.rot_rot, G.rot_rot⟩
 
 omit [DecidableEq V] [DecidableEq K] in
-private lemma dot_rotOp_comm (G : RotationMap V K) (u w : V × K → ℝ) :
-    u ⬝ᵥ rotOp G w = rotOp G u ⬝ᵥ w := by
-  simp only [dotProduct, rotOp]
-  rw [← Equiv.sum_comp (rotPerm G)]
-  change ∑ i, u (G.rot i) * w (G.rot (G.rot i)) = _
-  simp only [G.rot_rot]
-
-omit [DecidableEq V] [DecidableEq K] in
 private lemma dot_rotOp_self (G : RotationMap V K) (w : V × K → ℝ) :
     rotOp G w ⬝ᵥ rotOp G w = w ⬝ᵥ w := by
   simp only [dotProduct, rotOp]

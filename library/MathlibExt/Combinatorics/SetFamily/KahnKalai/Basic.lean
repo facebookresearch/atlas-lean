@@ -229,11 +229,6 @@ theorem mem_fragments_of_mem_minFragments {H : Finset (Finset X)} {W T : Finset 
     (h : T ∈ minFragments H W) : T ∈ fragments H W := by
   exact (mem_filter.1 h).1
 
--- Membership in the fragments.
-theorem mem_fragments {H : Finset (Finset X)} {W T : Finset X} :
-    T ∈ fragments H W ↔ ∃ S ∈ H, S \ W = T := by
-  exact mem_image
-
 end Fragments
 
 section FragmentCosts

@@ -68,6 +68,7 @@
 - [Has Minimal CTMCInput Law](has-minimal-ctmcinput-law.md)
 - [Jump-and-holding-time construction of a minimal CTMC](jump-and-holding-time-construction-for-minimal-ctmcs.md)
 - [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md)
+- [Returns and last jumps of countable chains](returns-and-last-jumps/README.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
 - [Generator of the pruned lookdown ancestral selection graph line count](pruned-lookdown-asg-line-counting-generator-froz.md)
 - [Non-explosion and stationarity of the pruned lookdown line count](non-explosion-and-stationary-law-of-the-pruned-line-count.md)

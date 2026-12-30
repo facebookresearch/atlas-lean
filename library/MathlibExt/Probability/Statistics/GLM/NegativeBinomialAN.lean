@@ -388,6 +388,36 @@ theorem fderiv_score_nbRegDensity {p : NBParam κ} (hp : 0 < nbParamShape p) (z 
     fderiv ℝ (fun t => score nbRegDensity t z) p = -nbRegObsInfo p z :=
   (hasFDerivAt_score_nbRegDensity hp z).fderiv
 
+omit [DecidableEq κ] in
+private lemma score_moments {p : NBParam κ} (hp : 0 < nbParamShape p)
+    {μ : Measure ((κ → ℝ) × ℕ)} (hs : Integrable (fun z => ‖nbRegScore p z‖ ^ 2) μ)
+    (hm : ∫ z, nbRegScore p z ∂μ = 0) :
+    Measurable (score nbRegDensity p) ∧ Integrable (fun z => ‖score nbRegDensity p z‖ ^ 2) μ ∧
+      ∫ z, score nbRegDensity p z ∂μ = 0 := by
+  rw [score_nbRegDensity_eq hp]
+  exact ⟨measurable_nbRegScore p, hs, hm⟩
+
+private lemma fderiv_score_moments {p : NBParam κ} (hp : 0 < nbParamShape p)
+    {μ : Measure ((κ → ℝ) × ℕ)} {I : NBParam κ →L[ℝ] NBParam κ}
+    (hJ : Integrable (nbRegObsInfo p) μ) (hm : ∫ z, nbRegObsInfo p z ∂μ = I) :
+    let D := fun z => fderiv ℝ (fun t => score nbRegDensity t z) p
+    StronglyMeasurable D ∧ Integrable D μ ∧ ∫ z, D z ∂μ = -I := by
+  simp only [fderiv_score_nbRegDensity hp]
+  exact ⟨(measurable_nbRegObsInfo p).neg.stronglyMeasurable, hJ.neg, by rw [integral_neg, hm]⟩
+
+private lemma score_regular_on_ball {p₀ : NBParam κ} {δ : ℝ} (hδθ : δ ≤ nbParamShape p₀)
+    {M : (κ → ℝ) × ℕ → ℝ}
+    (hM : ∀ z, ∀ p ∈ Metric.ball p₀ δ, ‖nbRegObsInfo p z - nbRegObsInfo p₀ z‖ ≤ M z * ‖p - p₀‖) :
+    (∀ z, ∀ p ∈ Metric.ball p₀ δ, DifferentiableAt ℝ (fun t => score nbRegDensity t z) p) ∧
+      ∀ z, ∀ p ∈ Metric.ball p₀ δ, ‖fderiv ℝ (fun t => score nbRegDensity t z) p -
+        fderiv ℝ (fun t => score nbRegDensity t z) p₀‖ ≤ M z * ‖p - p₀‖ := by
+  refine ⟨fun z p hp => (hasFDerivAt_score_nbRegDensity
+    (nbParamShape_pos_of_mem_ball hδθ hp) z).differentiableAt, fun z p hp => ?_⟩
+  have hp₀ := (dist_nonneg.trans_lt (Metric.mem_ball.mp hp)).trans_le hδθ
+  rw [fderiv_score_nbRegDensity (nbParamShape_pos_of_mem_ball hδθ hp),
+    fderiv_score_nbRegDensity hp₀, ← neg_sub', norm_neg]
+  exact hM z p hp
+
 /-! ### The observed information of a sample -/
 
 /-- The averaged observed information of the first `n` observations `zs 0, …, zs (n - 1)` at `p`:
@@ -612,24 +642,12 @@ theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE
       (gaussianReal 0 (⟪Ring.inverse (nbRegFisherInfo ν p₀) t, t⟫).toNNReal) P') :
     TendstoInDistribution (fun (n : ℕ) ω => √n • (phat n ω - p₀)) atTop Z (fun _ => P) P' := by
   have hp₀ : 0 < nbParamShape p₀ := hδ.trans_le hδθ
-  have hball : ∀ p ∈ Metric.ball p₀ δ, 0 < nbParamShape p :=
-    fun p hp => nbParamShape_pos_of_mem_ball hδθ hp
-  refine VectorInference.tendstoInDistribution_sqrt_smul_sub_of_likelihoodEquation hδ hX_law
-    hX_indep (fun z p hp => (hasFDerivAt_score_nbRegDensity (hball p hp) z).differentiableAt)
-    hM_meas hM_int (fun z p hp => ?_) ?_ ?_ ?_ ?_ ?_ ?_ hI hphat_meas
-    (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons hZ_meas hZ
-  · rw [fderiv_score_nbRegDensity (hball p hp), fderiv_score_nbRegDensity hp₀, ← neg_sub',
-      norm_neg]
-    exact hM z p hp
-  · rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore p₀
-  · rwa [score_nbRegDensity_eq hp₀]
-  · rwa [score_nbRegDensity_eq hp₀]
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact hJ_int.neg
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    rw [integral_neg, h_info]
+  obtain ⟨hs_diff, hM'⟩ := score_regular_on_ball hδθ hM
+  obtain ⟨hs_meas, hs_sq', hs_mean'⟩ := score_moments hp₀ hs_sq hs_mean
+  obtain ⟨hD_meas, hD_int, hD_mean⟩ := fderiv_score_moments hp₀ hJ_int h_info
+  exact VectorInference.tendstoInDistribution_sqrt_smul_sub_of_likelihoodEquation hδ hX_law
+    hX_indep hs_diff hM_meas hM_int hM' hs_meas hs_sq' hs_mean' hD_meas hD_int hD_mean hI
+    hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons hZ_meas hZ
 
 omit [DecidableEq κ] in
 /-- The joint parameter space has dimension `|κ| + 1` (coefficients and the shape). -/
@@ -676,25 +694,13 @@ theorem tendstoInDistribution_waldStatistic_nbJointMLE
     TendstoInDistribution (fun (n : ℕ) ω => n * ⟪Ihat n ω (phat n ω - p₀), phat n ω - p₀⟫)
       atTop Q (fun _ => P) P' := by
   have hp₀ : 0 < nbParamShape p₀ := hδ.trans_le hδθ
-  have hball : ∀ p ∈ Metric.ball p₀ δ, 0 < nbParamShape p :=
-    fun p hp => nbParamShape_pos_of_mem_ball hδθ hp
-  refine EstimatedInformation.tendstoInDistribution_waldStatistic_of_estimator hδ hX_law
-    hX_indep (fun z p hp => (hasFDerivAt_score_nbRegDensity (hball p hp) z).differentiableAt)
-    hM_meas hM_int (fun z p hp => ?_) ?_ ?_ ?_ ?_ ?_ ?_ hI_pos (by rw [finrank_nbParam]; omega)
-    hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons hIhat_meas hIhat
-    (by rwa [finrank_nbParam])
-  · rw [fderiv_score_nbRegDensity (hball p hp), fderiv_score_nbRegDensity hp₀, ← neg_sub',
-      norm_neg]
-    exact hM z p hp
-  · rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore p₀
-  · rwa [score_nbRegDensity_eq hp₀]
-  · rwa [score_nbRegDensity_eq hp₀]
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact hJ_int.neg
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    rw [integral_neg, h_info]
+  obtain ⟨hs_diff, hM'⟩ := score_regular_on_ball hδθ hM
+  obtain ⟨hs_meas, hs_sq', hs_mean'⟩ := score_moments hp₀ hs_sq hs_mean
+  obtain ⟨hD_meas, hD_int, hD_mean⟩ := fderiv_score_moments hp₀ hJ_int h_info
+  exact EstimatedInformation.tendstoInDistribution_waldStatistic_of_estimator hδ hX_law
+    hX_indep hs_diff hM_meas hM_int hM' hs_meas hs_sq' hs_mean' hD_meas hD_int hD_mean hI_pos
+    (by rw [finrank_nbParam]; omega) hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons)
+    hcons hIhat_meas hIhat (by rwa [finrank_nbParam])
 
 omit [DecidableEq κ] in
 /-- **Score test for the joint negative binomial parameter.** Consider negative binomial regression
@@ -722,10 +728,10 @@ theorem tendstoInDistribution_scoreStatistic_nbJointMLE
         ⟪Ring.inverse (Ihat n ω) ((√n)⁻¹ • ∑ i ∈ range n, nbRegScore p₀ (X i ω)),
           (√n)⁻¹ • ∑ i ∈ range n, nbRegScore p₀ (X i ω)⟫)
       atTop Q (fun _ => P) P' := by
+  obtain ⟨hs_meas, hs_sq', hs_mean'⟩ := score_moments hp₀ hs_sq hs_mean
   have h := EstimatedInformation.tendstoInDistribution_scoreStatistic_of_estimator hX_law
-    hX_indep (by rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore p₀)
-    (by rwa [score_nbRegDensity_eq hp₀]) (by rwa [score_nbRegDensity_eq hp₀]) hI_pos
-    (by rw [finrank_nbParam]; omega) hIhat_meas hIhat (by rwa [finrank_nbParam])
+    hX_indep hs_meas hs_sq' hs_mean' hI_pos (by rw [finrank_nbParam]; omega) hIhat_meas hIhat
+    (by rwa [finrank_nbParam])
   simpa only [score_nbRegDensity_eq hp₀] using h
 
 /-- **Wilks' theorem for the joint `(β, θ)`, simple null, generic weighted-density form**
@@ -759,27 +765,15 @@ theorem tendstoInDistribution_two_mul_logLik_sub_nbJointMLE
         (Real.log (nbRegDensity (phat n ω) (X i ω)) - Real.log (nbRegDensity p₀ (X i ω))))
       atTop Q (fun _ => P) P' := by
   have hp₀ : 0 < nbParamShape p₀ := hδ.trans_le hδθ
-  have hball : ∀ p ∈ Metric.ball p₀ δ, 0 < nbParamShape p :=
-    fun p hp => nbParamShape_pos_of_mem_ball hδθ hp
-  refine VectorInference.tendstoInDistribution_two_mul_logLikelihood_sub hδ
-    measurable_uncurry_nbRegDensity hX_law hX_indep
-    (fun z p hp => (hasGradientAt_log_nbRegDensity (hball p hp) z).differentiableAt)
-    (fun z p hp => (hasFDerivAt_score_nbRegDensity (hball p hp) z).differentiableAt)
-    hM_meas hM_int (fun z p hp => ?_) ?_ ?_ ?_ ?_ ?_ ?_ hI_pos (by rw [finrank_nbParam]; omega)
-    hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons
-    (by rwa [finrank_nbParam])
-  · rw [fderiv_score_nbRegDensity (hball p hp), fderiv_score_nbRegDensity hp₀, ← neg_sub',
-      norm_neg]
-    exact hM z p hp
-  · rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore p₀
-  · rwa [score_nbRegDensity_eq hp₀]
-  · rwa [score_nbRegDensity_eq hp₀]
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    exact hJ_int.neg
-  · simp_rw [fderiv_score_nbRegDensity hp₀]
-    rw [integral_neg, h_info]
+  obtain ⟨hs_diff, hM'⟩ := score_regular_on_ball hδθ hM
+  obtain ⟨hs_meas, hs_sq', hs_mean'⟩ := score_moments hp₀ hs_sq hs_mean
+  obtain ⟨hD_meas, hD_int, hD_mean⟩ := fderiv_score_moments hp₀ hJ_int h_info
+  exact VectorInference.tendstoInDistribution_two_mul_logLikelihood_sub hδ
+    measurable_uncurry_nbRegDensity hX_law hX_indep (fun z p hp =>
+      (hasGradientAt_log_nbRegDensity (nbParamShape_pos_of_mem_ball hδθ hp) z).differentiableAt)
+    hs_diff hM_meas hM_int hM' hs_meas hs_sq' hs_mean' hD_meas hD_int hD_mean hI_pos
+    (by rw [finrank_nbParam]; omega) hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons)
+    hcons (by rwa [finrank_nbParam])
 
 /-- **Wald test for negative binomial coefficients with an estimated shape.** Consider negative
 binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape
@@ -826,8 +820,9 @@ theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
         n * ⟪Bhat n ω (nbCoefProj (phat n ω - p₀)), nbCoefProj (phat n ω - p₀)⟫)
       atTop Q (fun _ => P) P' := by
   have hp₀ : 0 < nbParamShape p₀ := hδ.trans_le hδθ
-  have hball : ∀ p ∈ Metric.ball p₀ δ, 0 < nbParamShape p :=
-    fun p hp => nbParamShape_pos_of_mem_ball hδθ hp
+  obtain ⟨hs_diff, hM'⟩ := score_regular_on_ball hδθ hM
+  obtain ⟨hs_meas', hs_sq', hs_mean'⟩ := score_moments hp₀ hs_sq hs_mean
+  obtain ⟨hD_meas, hD_int, hD_mean⟩ := fderiv_score_moments hp₀ hJ_int h_info
   set I := nbRegFisherInfo ν p₀ with hI_def
   set B := nbCoefBlock I with hB_def
   have hI_symm : ∀ u v, ⟪I u, v⟫ = ⟪u, I v⟫ :=
@@ -836,21 +831,6 @@ theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
   have hB_pos : ∀ u, u ≠ 0 → 0 < ⟪B u, u⟫ := inner_nbCoefBlock_self_pos hI_pos
   have hB : IsUnit B := VectorInference.isUnit_of_inner_self_pos hB_pos
   have hB_symm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫ := inner_nbCoefBlock_comm hI_symm
-  -- the hypotheses of `VectorInference` in generic form
-  have hs_meas' : Measurable (score nbRegDensity p₀) := by
-    rw [score_nbRegDensity_eq hp₀]; exact measurable_nbRegScore p₀
-  have hs_sq' : Integrable (fun z => ‖score nbRegDensity p₀ z‖ ^ 2)
-      (lawOf ν nbRegDensity p₀) := by rwa [score_nbRegDensity_eq hp₀]
-  have hs_mean' : ∫ z, score nbRegDensity p₀ z ∂(lawOf ν nbRegDensity p₀) = 0 := by
-    rwa [score_nbRegDensity_eq hp₀]
-  have hM' : ∀ z, ∀ p ∈ Metric.ball p₀ δ,
-      ‖fderiv ℝ (fun t => score nbRegDensity t z) p -
-        fderiv ℝ (fun t => score nbRegDensity t z) p₀‖ ≤ M z * ‖p - p₀‖ := fun z p hp => by
-    rw [fderiv_score_nbRegDensity (hball p hp), fderiv_score_nbRegDensity hp₀, ← neg_sub',
-      norm_neg]
-    exact hM z p hp
-  have hDs : (fun z => fderiv ℝ (fun t => score nbRegDensity t z) p₀) =
-      fun z => -nbRegObsInfo p₀ z := funext (fderiv_score_nbRegDensity hp₀)
   have hs : MemLp (score nbRegDensity p₀) 2 (lawOf ν nbRegDensity p₀) :=
     (memLp_two_iff_integrable_sq_norm hs_meas'.aestronglyMeasurable).2 hs_sq'
   obtain ⟨A, hA⟩ := exists_hasLaw_inner_gaussianReal ((hX_law 0).memLp_comp hs)
@@ -861,12 +841,9 @@ theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
         fun ω => ⟪score nbRegDensity p₀ (X 0 ω), t⟫ from rfl,
       VectorInference.variance_inner_score (hX_law 0) hs_meas' hs_sq' hs_mean' t] at h
   have hT := VectorInference.tendstoInDistribution_sqrt_smul_sub_inverse_of_likelihoodEquation
-    hδ hX_law hX_indep
-    (fun z p hp => (hasFDerivAt_score_nbRegDensity (hball p hp) z).differentiableAt)
-    hM_meas hM_int hM' hs_meas' hs_sq' hs_mean'
-    (by rw [hDs]; exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable)
-    (by rw [hDs]; exact hJ_int.neg) (by rw [hDs, integral_neg, h_info]) hI hphat_meas
-    (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons A.continuous.aemeasurable hAI
+    hδ hX_law hX_indep hs_diff hM_meas hM_int hM' hs_meas' hs_sq' hs_mean' hD_meas hD_int
+    hD_mean hI hphat_meas (tendsto_measure_sum_score_ne_zero hp₀ hroot hcons) hcons
+    A.continuous.aemeasurable hAI
   have hg : Continuous fun q : NBParam κ × (EuclideanSpace ℝ κ →L[ℝ] EuclideanSpace ℝ κ) =>
       ⟪q.2 (nbCoefProj q.1), nbCoefProj q.1⟫ := by fun_prop
   have h2 := hT.continuous_comp_prodMk_of_tendstoInMeasure_const hg hBhat hBhat_meas
@@ -920,17 +897,10 @@ theorem tendstoInMeasure_nbRegAvgObsInfo
     TendstoInMeasure P (fun n ω => nbRegAvgObsInfo n (fun i => X i ω) (phat n ω)) atTop
       (fun _ => nbRegFisherInfo ν p₀) := by
   have hp₀ : 0 < nbParamShape p₀ := hδ.trans_le hδθ
-  have hball : ∀ p ∈ Metric.ball p₀ δ, 0 < nbParamShape p :=
-    fun p hp => nbParamShape_pos_of_mem_ball hδθ hp
-  have hDs : (fun z => fderiv ℝ (fun t => score nbRegDensity t z) p₀) =
-      fun z => -nbRegObsInfo p₀ z := funext (fderiv_score_nbRegDensity hp₀)
+  obtain ⟨hD_meas, hD_int, hD_mean⟩ := fderiv_score_moments hp₀ hJ_int h_info
   have hgen := EstimatedInformation.tendstoInMeasure_observedInformation_of_tendstoInMeasure hδ
-    hX_law hX_indep hM_meas hM_int (fun z p hp => by
-      rw [fderiv_score_nbRegDensity (hball p hp), fderiv_score_nbRegDensity hp₀, ← neg_sub',
-        norm_neg]
-      exact hM z p hp)
-    (by rw [hDs]; exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable)
-    (by rw [hDs]; exact hJ_int.neg) (by rw [hDs, integral_neg, h_info]) hphat_meas hcons
+    hX_law hX_indep hM_meas hM_int (score_regular_on_ball hδθ hM).2 hD_meas hD_int hD_mean
+    hphat_meas hcons
   rw [tendstoInMeasure_iff_dist] at hgen ⊢
   intro ε hε
   refine tendsto_measure_of_mem_of_nbParamShape_pos hp₀ hcons (fun n ω hpos hω => ?_) (hgen ε hε)

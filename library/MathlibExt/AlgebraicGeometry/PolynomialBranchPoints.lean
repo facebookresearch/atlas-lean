@@ -101,13 +101,13 @@ private lemma line_principal (k : Type u) [Field k] (x : (projectiveSpace k 1).l
 end Charts
 
 -- Extend the generic value over a valuation ring by the valuative criterion.
-private lemma lift_stalk {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [IsProper π]
+private lemma lift_stalk {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [UniversallyClosed π]
     (x : P) [ValuationRing (P.presheaf.stalk x)] (g : P.PartialMap P) [g.IsOver π π] :
     ∃ l : Spec (P.presheaf.stalk x) ⟶ P,
       Spec.map (P.presheaf.stalkSpecializes (genericPoint_specializes x)) ≫ l =
         g.fromFunctionField ∧ l ≫ π = P.fromSpecStalk x ≫ π := by
   have hvc : ValuativeCriterion.Existence π := by
-    have h : UniversallyClosed π := inferInstance
+    have h : UniversallyClosed π := ‹_›
     rw [UniversallyClosed.eq_valuativeCriterion] at h
     exact h.1
   let i := Spec.map (CommRingCat.ofHom (algebraMap (P.presheaf.stalk x) P.functionField))
@@ -137,7 +137,8 @@ private lemma lift_stalk {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [IsPro
 
 -- Spread the lift out around each point. Equality on the function field identifies
 -- every resulting partial map with the given rational map.
-private lemma domain_eq_top {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [IsProper π]
+private lemma domain_eq_top {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [UniversallyClosed π]
+    [LocallyOfFiniteType π]
     (hval : ∀ x : P, ValuationRing (P.presheaf.stalk x)) (g : P.PartialMap P) [g.IsOver π π] :
     g.toRationalMap.domain = ⊤ := by
   refine eq_top_iff.mpr fun x _ ↦ ?_
@@ -161,8 +162,12 @@ private lemma domain_eq_top {P S : Scheme.{u}} [IsIntegral P] (π : P ⟶ S) [Is
 
 private lemma extend {P S A : Scheme.{u}} [IsIntegral P] [S.IsSeparated] (π : P ⟶ S)
     [IsProper π] (hval : ∀ x : P, ValuationRing (P.presheaf.stalk x)) (j : A ⟶ P)
-    [IsOpenImmersion j] [Nonempty A] (a : A ⟶ P) (ha : a ≫ π = j ≫ π) :
+    [IsOpenImmersion j] (a : A ⟶ P) (ha : a ≫ π = j ≫ π) :
     ∃ f : P ⟶ P, f ≫ π = π ∧ j ≫ f = a := by
+  by_cases hA : Nonempty A
+  swap
+  · have : IsEmpty A := not_nonempty_iff.mp hA
+    exact ⟨𝟙 P, Category.id_comp _, isInitialOfIsEmpty.hom_ext _ _⟩
   have : P.IsSeparated := by
     constructor
     rw [← Limits.terminal.comp_from π]
@@ -217,14 +222,15 @@ private lemma finite_surjective {P D : Scheme.{u}} [IrreducibleSpace P] [Nonempt
   exact IsFinite.of_isProper_of_locallyQuasiFinite f
 
 private lemma unramified_restrict {P D : Scheme.{u}} (f : P ⟶ P) (d : D ⟶ P)
-    [IsOpenImmersion d] [Etale (d ≫ f)] (U : P.Opens)
+    [IsOpenImmersion d] [FormallyUnramified (d ≫ f)] (U : P.Opens)
     (h : (↑(f ⁻¹ᵁ U) : Set P) ⊆ Set.range d) : FormallyUnramified (f ∣_ U) := by
   have h' : Set.range (f ⁻¹ᵁ U).ι ⊆ Set.range d := by rwa [Scheme.Opens.range_ι]
-  have : Etale ((f ∣_ U) ≫ U.ι) := by
+  have : FormallyUnramified ((f ∣_ U) ≫ U.ι) := by
     rw [morphismRestrict_ι, ← IsOpenImmersion.lift_fac d _ h', Category.assoc]
-    infer_instance
-  have := Etale.of_comp (f ∣_ U) U.ι
-  infer_instance
+    have : Etale (IsOpenImmersion.lift d _ h') := inferInstance
+    have : FormallyUnramified (IsOpenImmersion.lift d _ h') := inferInstance
+    exact MorphismProperty.comp_mem @FormallyUnramified _ _ ‹_› ‹_›
+  exact FormallyUnramified.of_comp (f ∣_ U) U.ι
 
 section Affine
 
@@ -232,14 +238,24 @@ open Polynomial
 
 variable {k : Type u} [Field k]
 
-private lemma affine_etale (p : k[X]) (hp : 0 < p.natDegree) :
+private lemma affine_etale (p : k[X]) :
     Etale (Scheme.Opens.ι (X := Spec (CommRingCat.of k[X])) (PrimeSpectrum.basicOpen p.derivative) ≫
       Spec.map (CommRingCat.ofHom (aeval (R := k) p).toRingHom)) := by
-  rw [← basicOpenIsoSpecAway_hom_SpecMap (R := CommRingCat.of k[X]), Category.assoc,
-    ← Spec.map_comp]
-  refine @Etale.etale_comp _ _ _ _ _ inferInstance ?_
-  rw [HasRingHomProperty.Spec_iff (P := @Etale)]
-  exact etale_awayDerivative p hp
+  rcases Nat.eq_zero_or_pos p.natDegree with h0 | hp
+  · have hd : p.derivative = 0 := by
+      rw [Polynomial.eq_C_of_natDegree_eq_zero h0, Polynomial.derivative_C]
+    have : IsEmpty (Scheme.Opens.toScheme (X := Spec (CommRingCat.of k[X]))
+        (PrimeSpectrum.basicOpen p.derivative)) := by
+      rw [hd]
+      constructor
+      rintro ⟨x, hx⟩
+      exact (PrimeSpectrum.mem_basicOpen _ _).mp hx (Submodule.zero_mem _)
+    infer_instance
+  · rw [← basicOpenIsoSpecAway_hom_SpecMap (R := CommRingCat.of k[X]), Category.assoc,
+      ← Spec.map_comp]
+    refine @Etale.etale_comp _ _ _ _ _ inferInstance ?_
+    rw [HasRingHomProperty.Spec_iff (P := @Etale)]
+    exact etale_awayDerivative p hp
 
 private lemma prime_at_root [IsAlgClosed k] (q : k[X]) (hq : q ≠ 0)
     (x : PrimeSpectrum k[X]) (hx : q ∈ x.asIdeal) :
@@ -254,18 +270,21 @@ private lemma prime_at_root [IsAlgClosed k] (q : k[X]) (hq : q ≠ 0)
   obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp ha
   exact ⟨r, hr, hax⟩
 
-private lemma finite_compl_basicOpen [IsAlgClosed k] (q : k[X]) (hq : q ≠ 0) :
+-- `k[X] ⧸ (q)` is finite-dimensional, hence Artinian, so `V(q)` is finite.
+private lemma finite_compl_basicOpen (q : k[X]) (hq : q ≠ 0) :
     (↑(PrimeSpectrum.basicOpen q) : Set (PrimeSpectrum k[X]))ᶜ.Finite := by
-  classical
-  apply Set.Finite.of_finite_image (f := PrimeSpectrum.asIdeal) _
-    (show Function.Injective (PrimeSpectrum.asIdeal (R := k[X])) from
-      fun _ _ h ↦ PrimeSpectrum.ext h).injOn
-  refine (q.roots.toFinset.finite_toSet.image (fun r ↦ Ideal.span {X - C r})).subset ?_
-  rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨r, hr, hrx⟩ := prime_at_root q hq x (not_not.mp hx)
-  refine ⟨r, Multiset.mem_toFinset.mpr hr, ?_⟩
-  exact (PrincipalIdealRing.isMaximal_of_irreducible (irreducible_X_sub_C r)).eq_of_le
-    x.isPrime.ne_top (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hrx))
+  have : Module.Finite k (AdjoinRoot q) := (AdjoinRoot.powerBasis hq).finite
+  have : IsArtinianRing (AdjoinRoot q) := IsArtinianRing.of_finite k (AdjoinRoot q)
+  refine (Set.finite_range (PrimeSpectrum.comap (AdjoinRoot.mk q))).subset ?_
+  intro x hx
+  have hqx : q ∈ x.asIdeal := by simpa [PrimeSpectrum.mem_basicOpen] using hx
+  have hker : RingHom.ker (AdjoinRoot.mk q) ≤ x.asIdeal := fun a ha ↦
+    x.asIdeal.mem_of_dvd (AdjoinRoot.mk_eq_zero.mp ha) hqx
+  refine ⟨⟨x.asIdeal.map (AdjoinRoot.mk q),
+    Ideal.map_isPrime_of_surjective AdjoinRoot.mk_surjective hker⟩, ?_⟩
+  apply PrimeSpectrum.ext
+  change Ideal.comap _ (Ideal.map _ _) = _
+  rw [Ideal.comap_map_of_surjective' _ AdjoinRoot.mk_surjective, sup_eq_left.mpr hker]
 
 private lemma avoids_critical_points [IsAlgClosed k] (p : k[X]) (hp : p.derivative ≠ 0)
     (x : PrimeSpectrum k[X])
@@ -325,7 +344,6 @@ theorem polynomial_branch_points (k : Type u) [Field k] [IsAlgClosed k]
   let a : A ⟶ A := Spec.map (CommRingCat.ofHom (Polynomial.aeval p).toRingHom)
   have : IsIntegral P.left := line_integral k
   have : IsProper P.hom := ProjSpace.isProper_π k 1
-  have : Nonempty A := inferInstanceAs (Nonempty (PrimeSpectrum (Polynomial k)))
   have hval (x : P.left) : ValuationRing (P.left.presheaf.stalk x) := by
     have : IsPrincipalIdealRing (P.left.presheaf.stalk x) := line_principal k x
     infer_instance
@@ -348,7 +366,7 @@ theorem polynomial_branch_points (k : Type u) [Field k] [IsAlgClosed k]
   have : IsAffine D.toScheme := IsAffineOpen.Spec_basicOpen (R := CommRingCat.of (Polynomial k)) _
   have he : Etale ((D.ι ≫ j.left) ≫ f) := by
     rw [Category.assoc, hf, ← Category.assoc]
-    have : Etale (D.ι ≫ a) := affine_etale p hp
+    have : Etale (D.ι ≫ a) := affine_etale p
     infer_instance
   have hfin : (Set.range (D.ι ≫ j.left))ᶜ.Finite := by
     refine (((finite_compl_basicOpen p.derivative hder).image j.left).insert infinity).subset ?_

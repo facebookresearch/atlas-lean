@@ -1074,12 +1074,12 @@ private theorem union_eq_of_card (ha : StrictMono a) (hpos : ∀ i, 0 ≤ a i) (
   have hc1 := Finset.card_union_add_card_inter Z X
   have hc2 := Finset.card_union_add_card_inter (Z ∪ X) Y
   -- Nathanson's lower bound for `h^∧ A'` and `h^∧ (-A')`
-  have hYlb := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne hh
+  have hYlb := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hh
     (by rw [hTcard]; omega)).1
   have hnegcard : ((tailFinset a).image (-·)).card = k - 1 := by
     rw [Finset.card_image_of_injective _ neg_injective, hTcard]
   have hZlb := (card_restrictedSumset_ge_and_eq_iff_ap h ((tailFinset a).image (-·))
-    (hTne.image _) hh (by rw [hnegcard]; omega)).1
+    hh (by rw [hnegcard]; omega)).1
   rw [hTcard] at hYlb
   rw [hnegcard] at hZlb
   have hUcard := Finset.card_le_card hU
@@ -1401,7 +1401,7 @@ private theorem indexedAP_of_extremal
       · -- `A'` is a progression by Nathanson's inverse theorem
         have hTcard := card_tailFinset' ha (show 0 < k by omega)
         have hTne : (tailFinset a).Nonempty := by rw [← Finset.card_pos, hTcard]; omega
-        have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne
+        have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a)
           (by omega) (by rw [hTcard]; omega)).2 (by rw [hTcard]; omega) (by omega)
           (by rw [hTcard]; omega)
         rw [hTcard] at hiff
@@ -1413,7 +1413,7 @@ private theorem indexedAP_of_extremal
     obtain ⟨hUeq, hYcard⟩ := union_eq_of_card ha hpos (by omega) hk2 heq hX
     have hTcard := card_tailFinset' ha (show 0 < k by omega)
     have hTne : (tailFinset a).Nonempty := by rw [← Finset.card_pos, hTcard]; omega
-    have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a) hTne
+    have hiff := (card_restrictedSumset_ge_and_eq_iff_ap h (tailFinset a)
       (by omega) (by rw [hTcard]; omega)).2 (by rw [hTcard]; omega) (by omega)
       (by rw [hTcard]; omega)
     rw [hTcard] at hiff

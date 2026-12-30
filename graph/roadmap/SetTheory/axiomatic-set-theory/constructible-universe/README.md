@@ -15,6 +15,8 @@ pages expand the
 - [The constructible universe is a model of ZF](constructible-universe-models-zf.md)
 - [Absoluteness of the constructible hierarchy](absoluteness-of-constructible-hierarchy.md)
 - [The constructible universe satisfies V = L](constructible-universe-satisfies-v-equals-l.md)
+- [A fixed well-order on formula codes in ZF](well-order-on-formula-codes.md)
+- [Lexicographic well-orders on finite powers in ZF](lexicographic-well-orders-on-finite-powers.md)
 - [The definable power set of a well-orderable set is well-orderable](definable-power-set-of-well-orderable-set.md)
 - [The constructible levels carry definable well-orderings](well-ordering-of-constructible-levels.md)
 - [V = L implies the axiom of choice](v-equals-l-implies-choice.md)

@@ -1,6 +1,6 @@
 # Periodic upwind–diffusion scheme
 
-Let $\ell,T,\Delta x,\Delta t>0$ and $t_n=n\Delta t$. On a periodic grid of $N \ge 2$ nodes $x_j = j\,\Delta x$ with $N\Delta x = \ell$, consider $u_t + a u_x = D u_{xx}$ with $a \ge 0$ and
+Let $T,\Delta x,\Delta t>0$ (so $\ell = N\Delta x > 0$ automatically) and $t_n=n\Delta t$. On a periodic grid of $N \ge 2$ nodes $x_j = j\,\Delta x$ with $N\Delta x = \ell$, consider $u_t + a u_x = D u_{xx}$ with $a \ge 0$ and
 $D \ge 0$ and the explicit scheme
 
 $$u_j^{n+1} = (1 - \nu - 2\mu)\,u_j^n + (\nu + \mu)\,u_{j-1}^n + \mu\,u_{j+1}^n, \qquad \nu = \frac{a\Delta t}{\Delta x},\quad

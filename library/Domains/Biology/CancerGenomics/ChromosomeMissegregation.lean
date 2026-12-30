@@ -977,10 +977,6 @@ theorem sum_quasiStationary {N : ℕ} {α : ℝ} (hα : IsGreatest {x | (poly N)
   simp only [quasiStationary, ← Finset.sum_div]
   exact div_self (Finset.sum_pos (fun k _ => weight_pos hα k) Finset.univ_nonempty).ne'
 
-theorem quasiStationary_vecMul_transition {N : ℕ} {α : ℝ} (hα : (poly N).eval α = 0) (p : ℝ) :
-    quasiStationary N α ᵥ* transition N p = (1 + p * α) • quasiStationary N α := by
-  rw [quasiStationary_eq_smul, smul_vecMul, weight_vecMul_transition hα, smul_comm]
-
 /-- **The quasi-stationary law decreases with the copy number.** If $\alpha$ is the largest real
 root of $P_N$ and $v$ = `quasiStationary N α`, then $v_1 > v_2 > \dots > v_N$; in particular the
 limiting copy-number law has mode $1$, for $N = 8$ and every other $N$. The proof uses
@@ -1036,7 +1032,9 @@ theorem quasiStationary_copyNumber_law {N : ℕ} {p α : ℝ} (hp : 0 < p) (hpN 
       26460 * X ^ 2 + 11340 * X + C (2835 / 2) := by
   refine ⟨charpoly_generator N, by rw [det_scalar_sub_generator]; exact hα.1,
     re_le_of_det_generator_eq_zero hα, quasiStationary_pos hα, sum_quasiStationary hα,
-    quasiStationary_vecMul_transition hα.1, tendsto_viableLaw hp hpN hα,
+    fun p => by
+      rw [quasiStationary_eq_smul, smul_vecMul, weight_vecMul_transition hα.1, smul_comm],
+    tendsto_viableLaw hp hpN hα,
     norm_le_of_det_transition_eq_zero hp hpN hα, tendsto_viableCount_ratio hp hpN hα,
     fun n => ?_, fun i j hij => quasiStationary_lt hα hij, poly_eight⟩
   simpa using tendsto_viableCountProd_ratio hp hpN hα n

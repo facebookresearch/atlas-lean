@@ -77,13 +77,16 @@ private theorem watson_poly_exp_integrable_and_integral_eq
 /-- **Watson's lemma for Laplace integrals.** Let $g : \mathbb{R} \to \mathbb{R}$ and let
 $(c_k)_{k \ge 1}$ be real numbers such that for every $N \ge 0$,
 $g(s) - \sum_{k=1}^{N} c_k s^k = O(s^{N+1})$ as $s \to 0^+$. Suppose there is $m_0 \in \mathbb{R}$
-such that $s \mapsto g(s) e^{-ms}$ is integrable on $(0, \infty)$ for every $m \ge m_0$. Then
+such that $s \mapsto g(s) e^{-m_0 s}$ is integrable on $(0, \infty)$. Then
 for every $N \ge 0$,
 $\int_0^\infty g(s) e^{-ms} \, ds - \sum_{k=1}^{N} k! \, c_k / m^{k+1} = O(1 / m^{N+2})$ as
 $m \to \infty$.
 
 The case $N = 0$ of the hypothesis says $g(s) = O(s)$ as $s \to 0^+$: the expansion of $g$ has no
-constant term.
+constant term. Integrability at the single exponent $m_0$ implies integrability for every
+$m \ge m_0$, since $|g(s) e^{-ms}| \le |g(s) e^{-m_0 s}|$ for $s > 0$. The cited statement,
+which assumes that the Laplace integral converges for all sufficiently large $m$, is
+therefore a special case.
 
 Grounded record: `jis_grounded_f44808e9542400b9602c4bfc`
 Concept: `jis_dep_4b8d33719e173348274b207f`
@@ -98,15 +101,36 @@ theorem watson_laplace_integral_asymptotic
   (hlocal : ∀ N : ℕ, Asymptotics.IsBigO (nhdsWithin 0 (Set.Ioi 0))
     (fun s : ℝ => g s - (∑ k ∈ Finset.range N, c (k + 1) * s ^ (k + 1)))
     (fun s : ℝ => s ^ (N + 1)))
-  (hconv : ∃ m₀ : ℝ, ∀ m ≥ m₀, MeasureTheory.IntegrableOn
-    (fun s : ℝ => g s * Real.exp (-m * s)) (Set.Ioi 0)) :
+  (hconv : ∃ m₀ : ℝ, MeasureTheory.IntegrableOn
+    (fun s : ℝ => g s * Real.exp (-m₀ * s)) (Set.Ioi 0)) :
   ∀ N : ℕ, Asymptotics.IsBigO Filter.atTop
     (fun m : ℝ => (∫ s in Set.Ioi 0, g s * Real.exp (-m * s)) -
       (∑ k ∈ Finset.range N,
         ((Nat.factorial (k + 1) : ℕ) : ℝ) * c (k + 1) / m ^ (k + 2)))
     (fun m : ℝ => 1 / m ^ (N + 2)) := by
   intro N
-  obtain ⟨m₀, hconv⟩ := hconv
+  obtain ⟨m₀, hconv₀⟩ := hconv
+  -- Integrability at `m₀` propagates to every `m ≥ m₀`.
+  have hconv : ∀ m ≥ m₀, MeasureTheory.IntegrableOn
+      (fun s : ℝ => g s * Real.exp (-m * s)) (Set.Ioi 0) := by
+    intro m hm
+    have hc : Continuous (fun s : ℝ => Real.exp ((m₀ - m) * s)) := by fun_prop
+    have hmeas : MeasureTheory.AEStronglyMeasurable (fun s : ℝ => g s * Real.exp (-m * s))
+        (MeasureTheory.volume.restrict (Set.Ioi 0)) := by
+      refine (hconv₀.aestronglyMeasurable.mul hc.aestronglyMeasurable).congr ?_
+      refine Filter.Eventually.of_forall (fun s => ?_)
+      change g s * Real.exp (-m₀ * s) * Real.exp ((m₀ - m) * s) = g s * Real.exp (-m * s)
+      rw [mul_assoc, ← Real.exp_add]
+      congr 2
+      ring
+    refine MeasureTheory.Integrable.mono hconv₀ hmeas ?_
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with s hs
+    have hs' : (0 : ℝ) < s := hs
+    rw [norm_mul, norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le,
+      Real.norm_of_nonneg (Real.exp_pos _).le]
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (norm_nonneg _)
+    have := mul_le_mul_of_nonneg_right hm hs'.le
+    linarith
   have hloc := hlocal N
   rw [Asymptotics.isBigO_iff] at hloc
   obtain ⟨C, hC⟩ := hloc

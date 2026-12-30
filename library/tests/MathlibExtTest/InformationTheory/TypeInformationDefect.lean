@@ -17,8 +17,7 @@ example := by
   let p := fun _ : Bool => (1 : ℝ) / 2
   let W := fun x y : Bool => if x = y then (3 : ℝ) / 4 else 1 / 4
   have h := type_information_defect 2 (by decide) bit bit p W (by norm_num [p])
-    (by norm_num [p]) (by intro x y; dsimp [W]; split <;> norm_num)
-    (by intro x; cases x <;> norm_num [W])
+    (by intro x y; dsimp [W]; split <;> norm_num)
   have eq := h.2 (by
     funext x; cases x <;> norm_num [bit,p,Fin.sum_univ_succ] <;> decide)
   exact eq.2

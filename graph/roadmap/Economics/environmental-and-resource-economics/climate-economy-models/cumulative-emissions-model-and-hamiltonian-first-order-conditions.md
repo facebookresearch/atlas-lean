@@ -2,7 +2,7 @@
 
 This page fixes the model of Dietz and Venmans in which warming responds to cumulative CO₂ emissions with a short delay, and records the first-order conditions of its current-value Hamiltonian as identities.
 
-**Model.** The parameters are an adjustment rate $\varepsilon > 0$, a transient climate response to cumulative emissions $\zeta > 0$, a damage coefficient $\gamma > 0$, abatement-cost coefficients $\phi > 0$ and $\varphi > 0$, population growth $n$, labour-augmenting productivity growth $g$, a utility discount rate $\rho$, an elasticity parameter $\eta > 0$ with $\eta \ne 1$, and a depreciation rate $\delta$. Let $f : (0, \infty) \to (0, \infty)$ be differentiable. The state at time $t \ge 0$ is cumulative emissions $S$, warming $T$ and capital per effective worker $\hat k > 0$; the controls are consumption per effective worker $\hat c > 0$ and the emissions flow $E$. Output per effective worker is
+**Model.** The parameters are real numbers $\varepsilon, \zeta, \gamma, \phi, \varphi, n, g, \rho, \eta, \delta$ with $\eta \ne 1$, and $f : \mathbb{R} \to \mathbb{R}$ is differentiable on $(0, \infty)$ (dropping parameter positivity, positivity of $f$, $0 \le a < b$, differentiability of paths other than $\hat c$, and the state-evolution equations is derived here). The state at time $t \ge 0$ is cumulative emissions $S$, warming $T$ and capital per effective worker $\hat k > 0$; the controls are consumption per effective worker $\hat c > 0$ and the emissions flow $E$. Output per effective worker is
 
 $$
 \hat q(\hat k, E, T) = f(\hat k)\, \exp\!\Big(-\frac{\gamma}{2}T^2 + \phi E - \frac{\varphi}{2}E^2\Big),
@@ -37,46 +37,6 @@ the signs of the first two costate equations reflecting that $\lambda_S$ and $\l
 3. $\dot\lambda_T$ $= (r + \varepsilon)\lambda_T - \hat c^{-\eta}\, \hat q\, \gamma T$;
 
 4. $\dfrac{\partial \hat q}{\partial \hat k} - \delta$ $= \eta\Big(\dfrac{\dot{\hat c}}{\hat c} + g\Big) + \rho$.
-
-**Proof.** *Part 1.* $\partial H/\partial \hat c = \hat c^{-\eta} - \lambda_{\hat k}$, so $\lambda_{\hat k} = \hat c^{-\eta}$. By the chain rule $\partial \hat q/\partial E = \hat q\,(\phi - \varphi E)$, so
-
-$$
-\partial H/\partial E = -\lambda_S + \lambda_{\hat k}\, \hat q\, (\phi - \varphi E),
-$$
-
-and its vanishing gives the formula for $\lambda_S$.
-
-*Part 2.* $\partial H/\partial S = -\varepsilon\zeta\lambda_T$.
-
-*Part 3.* $\partial \hat q/\partial T = -\gamma T \hat q$, so
-
-$$
-\partial H/\partial T = \varepsilon\lambda_T - \lambda_{\hat k}\gamma T\hat q = \varepsilon\lambda_T - \hat c^{-\eta}\hat q\gamma T.
-$$
-
-*Part 4.*
-
-$$
-\partial H/\partial \hat k = \lambda_{\hat k}\big(\partial\hat q/\partial\hat k - (\delta + n + g)\big).
-$$
-
-Since $\lambda_{\hat k} = \hat c^{-\eta}$ with $\hat c > 0$ differentiable,
-
-$$
-\dot\lambda_{\hat k} = -\eta\, \hat c^{-\eta - 1}\dot{\hat c} = -\eta (\dot{\hat c}/\hat c)\lambda_{\hat k}.
-$$
-
-Dividing the costate equation for $\lambda_{\hat k}$ by $\lambda_{\hat k} > 0$ gives
-
-$$
--\eta\frac{\dot{\hat c}}{\hat c} = r - \frac{\partial \hat q}{\partial \hat k} + \delta + n + g,
-$$
-
-and substituting $r = \rho - n + (\eta - 1)g$ gives
-
-$$
-\partial\hat q/\partial\hat k - \delta = \eta\,\dot{\hat c}/\hat c + \rho + \eta g.
-$$
 
 ## Sources
 

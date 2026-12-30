@@ -42,11 +42,10 @@ No new definitions or results are introduced here.
 -/
 
 /-- Public shape of the conductive-dissipation theorem. -/
-example {k : ℝ} (hk : 0 ≤ k) {T : ℝ → ℝ} {a b z : ℝ} (hab : a ≤ b)
-    (hInt : IntervalIntegrable (fun z => k * (deriv T z) ^ 2) volume a b) :
+example {k : ℝ} (hk : 0 ≤ k) {T : ℝ → ℝ} {a b z : ℝ} (hab : a ≤ b) :
     0 ≤ k * (deriv T z) ^ 2 ∧
     0 ≤ ∫ z in a..b, k * (deriv T z) ^ 2 :=
-  EarthScience.conductive_dissipation_nonneg hk hab hInt
+  EarthScience.conductive_dissipation_nonneg hk hab
 
 /-- Derivative of the linear profile `T z = 3 * z` is `3`. -/
 private lemma deriv_linear_three (z : ℝ) : deriv (fun z : ℝ => 3 * z) z = 3 := by
@@ -70,7 +69,7 @@ private lemma dissipation_integrable :
 example : 0 ≤ (2 : ℝ) * (deriv (fun z : ℝ => 3 * z) (1 : ℝ)) ^ 2 :=
   (EarthScience.conductive_dissipation_nonneg (k := (2 : ℝ))
     (T := fun z : ℝ => 3 * z) (a := 0) (b := 1) (z := 1) (hk := by norm_num)
-    (hab := by norm_num) (hInt := dissipation_integrable)).1
+    (hab := by norm_num)).1
 
 /-- Concrete case: integrated dissipation over `[0, 1]` is exactly `18`. -/
 example : ∫ z in (0 : ℝ)..1, (2 : ℝ) * (deriv (fun z : ℝ => 3 * z) z) ^ 2 = 18 := by

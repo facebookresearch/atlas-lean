@@ -11,17 +11,17 @@ On the right $B$ acts by multiplication on outputs. In particular, each such $D:
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
 - [Linear map](../../../../../Algebra/modules/linear-map.md)
+- [Semilinear equivalences for the identity scalar map](../../../../../Algebra/modules/semilinear-equivalences/statement.md)
 - [Order of a differential operator between modules](order.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 
 ## Proof depends on
 
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
+- [Linear maps out of an extension of scalars](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
+- [Diagonal differences span the multiplication kernel](diagonal-ideal-span.md)
+- [Factoring a map through a quotient](../../../../../LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/exactness-of-precomposition-with-a-short-right-e/factoring-a-map-through-a-quotient.md)
 - [Universal values generate the module of principal parts](universal-values.md)
-
-## Expansion
-
-The remaining input is factorization of the linear map from the tensor product through its quotient by the indicated diagonal-ideal power.
 
 ## Related results
 

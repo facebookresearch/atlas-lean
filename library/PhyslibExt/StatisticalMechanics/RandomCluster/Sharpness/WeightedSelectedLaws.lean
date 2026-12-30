@@ -69,93 +69,6 @@ variable {d : Nat}
 
 /-! ## A. Single-edge bounds -/
 
-private lemma closedFiber_pairMass_eq_sum
-    {E : Type*} [Fintype E] [DecidableEq E]
-    (m : ConfigSpace E -> Real) (e : E) :
-    (∑ psi ∈ Finset.univ.filter
-        (fun psi : ConfigSpace E => psi e = false),
-      (m (setOpen e psi) + m (setClosed e psi))) =
-      ∑ omega, m omega := by
-  rw [Finset.sum_add_distrib, <- openMarginal_eq_closedFiber]
-  have hclosed :
-      (∑ psi ∈ Finset.univ.filter
-          (fun psi : ConfigSpace E => psi e = false),
-        m (setClosed e psi)) =
-        ∑ omega ∈ Finset.univ.filter
-          (fun omega : ConfigSpace E => omega e = false), m omega := by
-    apply Finset.sum_congr rfl
-    intro psi hpsi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hpsi
-    congr 1
-    funext x
-    by_cases hx : x = e
-    · subst x
-      simp [hpsi]
-    · simp [setClosed_of_ne hx]
-  rw [hclosed]
-  unfold openMarginal
-  rw [show Finset.univ.filter (fun omega : ConfigSpace E => omega e = false) =
-      Finset.univ.filter (fun omega : ConfigSpace E => ¬ omega e = true) by
-        ext omega
-        simp]
-  rw [Finset.sum_filter_add_sum_filter_not]
-
-private lemma finite_singleOpen_preimage_bound
-    {E : Type*} [Fintype E] [DecidableEq E]
-    (mu : ConfigSpace E -> Real) (e : E) (c : Real)
-    (hmu : forall omega, 0 <= mu omega)
-    (hpair : forall psi,
-      c * (mu (setOpen e psi) + mu (setClosed e psi)) <=
-        mu (setOpen e psi))
-    (A : Set (ConfigSpace E)) :
-    c * (∑ omega,
-        (setOpen e ⁻¹' A).indicator (fun _ => (1 : Real)) omega * mu omega) <=
-      ∑ omega, A.indicator (fun _ => (1 : Real)) omega * mu omega := by
-  let S := Finset.univ.filter (fun psi : ConfigSpace E => psi e = false)
-  have hlhs := closedFiber_pairMass_eq_sum
-    (fun omega => (setOpen e ⁻¹' A).indicator (fun _ => (1 : Real)) omega * mu omega) e
-  have hrhs := closedFiber_pairMass_eq_sum
-    (fun omega => A.indicator (fun _ => (1 : Real)) omega * mu omega) e
-  rw [<- hlhs, <- hrhs, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro psi hpsi
-  have hopenopen : setOpen e (setOpen e psi) = setOpen e psi := by
-    funext x
-    by_cases hx : x = e
-    · subst x
-      simp
-    · simp [setOpen_of_ne hx]
-  have hopenclosed : setOpen e (setClosed e psi) = setOpen e psi := by
-    funext x
-    by_cases hx : x = e
-    · subst x
-      simp
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
-  have hpreopen : setOpen e psi ∈ setOpen e ⁻¹' A ↔ setOpen e psi ∈ A := by
-    change setOpen e (setOpen e psi) ∈ A ↔ _
-    rw [hopenopen]
-  have hpreclosed : setClosed e psi ∈ setOpen e ⁻¹' A ↔ setOpen e psi ∈ A := by
-    change setOpen e (setClosed e psi) ∈ A ↔ _
-    rw [hopenclosed]
-  by_cases hAopen : setOpen e psi ∈ A
-  · rw [Set.indicator_of_mem (hpreopen.mpr hAopen),
-      Set.indicator_of_mem (hpreclosed.mpr hAopen),
-      Set.indicator_of_mem hAopen]
-    by_cases hAclosed : setClosed e psi ∈ A
-    · rw [Set.indicator_of_mem hAclosed]
-      simpa only [one_mul] using (hpair psi).trans
-        (le_add_of_nonneg_right (hmu (setClosed e psi)))
-    · rw [Set.indicator_of_notMem hAclosed, zero_mul, add_zero]
-      simpa only [one_mul] using hpair psi
-  · rw [Set.indicator_of_notMem (not_congr hpreopen |>.mpr hAopen),
-      Set.indicator_of_notMem (not_congr hpreclosed |>.mpr hAopen),
-      Set.indicator_of_notMem hAopen, zero_mul, zero_mul, add_zero]
-    by_cases hAclosed : setClosed e psi ∈ A
-    · rw [Set.indicator_of_mem hAclosed]
-      simpa only [one_mul, zero_mul, mul_zero, zero_add] using hmu (setClosed e psi)
-    · rw [Set.indicator_of_notMem hAclosed, zero_mul, add_zero]
-      simp
-
 lemma weightedOpenTolerance_pos {p q : Real}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q) :
     0 < FK.reducedDensity p q := by
@@ -237,11 +150,22 @@ lemma activeBCProb_singleOpen_preimage_bound
           activeBCProb G C pf q omega) <=
       ∑ omega, A.indicator (fun _ => (1 : Real)) omega *
         activeBCProb G C pf q omega := by
-  exact finite_singleOpen_preimage_bound
-    (activeBCProb G C pf q) e (FK.reducedDensity (pf e.1) q)
-    (fun omega => (activeBCProb_pos G C hpf hpf1
-      (zero_lt_one.trans_le hq) omega).le)
-    (activeBCProb_open_pair G C hpf hpf1 hq e) A
+  have sum_pairs (m : ConfigSpace G.edgeSet → ℝ) :
+      (∑ ω, m ω) = ∑ ψ ∈ Finset.univ.filter (fun ψ : ConfigSpace G.edgeSet => ψ e = false),
+        (m (setOpen e ψ) + m ψ) := by
+    rw [Finset.sum_add_distrib, ← openMarginal_eq_closedFiber]
+    simpa [openMarginal] using (Finset.sum_filter_add_sum_filter_not Finset.univ
+      (fun ω : ConfigSpace G.edgeSet => ω e = true) m).symm
+  rw [sum_pairs, sum_pairs, Finset.mul_sum]
+  refine Finset.sum_le_sum fun ψ hψ => ?_
+  have hclosed : setClosed e ψ = ψ := by simp [setClosed, (Finset.mem_filter.mp hψ).2]
+  rw [← hclosed]
+  refine le_trans ?_ (le_add_of_nonneg_right (mul_nonneg
+    (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+    (activeBCProb_pos G C hpf hpf1 (zero_lt_one.trans_le hq) _).le))
+  by_cases h : setOpen e ψ ∈ A
+  · simpa [Set.indicator, h] using activeBCProb_open_pair G C hpf hpf1 hq e ψ
+  · simp [Set.indicator, h]
 
 /-! ## B. Infinite-volume finite energy -/
 

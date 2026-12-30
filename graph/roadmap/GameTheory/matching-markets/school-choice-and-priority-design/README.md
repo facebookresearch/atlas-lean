@@ -13,4 +13,4 @@ School choice and college admissions in which schools rank students by prioritie
 ## Related topics
 
 - [Many-to-one matching](../many-to-one-matching/README.md): college admissions, reserve systems and capacity planning.
-- [School choice: justified envy and DA](../school-choice-justified-envy-and-da.md): stability in school choice as non-wastefulness and the absence of justified envy.
+- [Stability, non-wastefulness and the absence of justified envy](../school-choice-with-strict-priorities/stability-and-justified-envy.md): the characterization for individually rational assignments.

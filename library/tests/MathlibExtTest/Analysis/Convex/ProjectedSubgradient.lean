@@ -18,7 +18,6 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Boundary check `T = 1`: the average reduces to the initial point `x0`. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {proj : E → E} {f : E → ℝ} {g : ℕ → E → E} {D G : ℝ}
-    (hD : 0 < D) (hG : 0 < G)
     (hproj : ∀ u v, ‖proj u - proj v‖ ≤ ‖u - v‖)
     (xstar : E) (hprojstar : proj xstar = xstar)
     (hsub : ∀ (t : ℕ) (x y : E), f x + @inner ℝ E _ (g t x) (y - x) ≤ f y)
@@ -26,4 +25,4 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x0 : E) (hdist : ‖x0 - xstar‖ ≤ D) :
     f x0 - f xstar ≤ D * G := by
   simpa [ogdIter] using
-    sgd_rate hD hG hproj xstar hprojstar hsub hg x0 hdist (T := 1) (by norm_num)
+    sgd_rate hproj xstar hprojstar hsub hg x0 hdist (T := 1) (by norm_num)

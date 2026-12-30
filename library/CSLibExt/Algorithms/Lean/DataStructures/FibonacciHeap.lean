@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Multiset.AddSub
+import CSLibExt.Algorithms.Lean.DataStructures.RemoveMinTree
 
 /-!
 # Fibonacci min-heaps
@@ -629,15 +630,9 @@ of the remaining trees in their original order. -/
 
 theorem removeMinTree_eq_none_iff [LinearOrder α]
     (trees : List (FibonacciTree α)) : removeMinTree trees = none ↔ trees = [] := by
-  cases trees with
-  | nil => simp [removeMinTree]
-  | cons tree trees =>
-      cases found : removeMinTree trees with
-      | none => simp [removeMinTree, found]
-      | some result =>
-          rcases result with ⟨minimum, rest⟩
-          by_cases less : minimum.root < tree.root <;>
-            simp [removeMinTree, found, less]
+  refine ⟨fun h => ?_, by rintro rfl; rfl⟩
+  exact removeMinTree_spec_of_eq FibonacciTree.root FibonacciTree.elements removeMinTree
+    rfl (by intro t ts; rw [removeMinTree]; cases removeMinTree ts <;> rfl) h
 
 /-- **Minimum-tree removal in a Fibonacci forest.** Let $T$ be a list of Fibonacci trees over a
 linearly ordered type. If removing a minimum tree from $T$ returns a tree $m$ and a list $R$, then
@@ -650,48 +645,8 @@ public theorem removeMinTree_spec [LinearOrder α]
     minimum.elements + elements rest = elements trees ∧
       minimum ∈ trees ∧ rest.Sublist trees ∧
       ∀ tree ∈ trees, minimum.root ≤ tree.root := by
-  induction trees generalizing minimum rest with
-  | nil => simp [removeMinTree] at result
-  | cons tree trees ih =>
-      cases found : removeMinTree trees with
-      | none =>
-          have trees_empty := (removeMinTree_eq_none_iff trees).mp found
-          subst trees
-          simp only [removeMinTree] at result
-          simp only [Option.some.injEq, Prod.mk.injEq] at result
-          rcases result with ⟨rfl, rfl⟩
-          simp [elements]
-      | some selected =>
-          rcases selected with ⟨tailMinimum, tailRest⟩
-          have tail_spec := ih found
-          by_cases less : tailMinimum.root < tree.root
-          · simp only [removeMinTree, found, less, ite_true, Option.some.injEq,
-              Prod.mk.injEq] at result
-            rcases result with ⟨rfl, rfl⟩
-            refine ⟨?_, ?_, ?_, ?_⟩
-            · simp only [elements, List.map_cons, List.sum_cons]
-              change tailMinimum.elements + (tree.elements + elements tailRest) =
-                tree.elements + elements trees
-              rw [← tail_spec.1]
-              rw [← Multiset.add_assoc,
-                Multiset.add_comm tailMinimum.elements tree.elements,
-                Multiset.add_assoc]
-            · simp [tail_spec.2.1]
-            · exact tail_spec.2.2.1.cons_cons tree
-            · intro current member
-              simp only [List.mem_cons] at member
-              rcases member with rfl | member
-              · exact le_of_lt less
-              · exact tail_spec.2.2.2 current member
-          · simp only [removeMinTree, found, less, ite_false, Option.some.injEq,
-              Prod.mk.injEq] at result
-            rcases result with ⟨rfl, rfl⟩
-            refine ⟨by rfl, by simp, by simp, ?_⟩
-            intro current member
-            simp only [List.mem_cons] at member
-            rcases member with rfl | member
-            · exact le_rfl
-            · exact (le_of_not_gt less).trans (tail_spec.2.2.2 current member)
+  exact removeMinTree_spec_of_eq FibonacciTree.root FibonacciTree.elements removeMinTree
+    rfl (by intro t ts; rw [removeMinTree]; cases removeMinTree ts <;> rfl) result
 
 /-- **A lower bound on the roots of a valid forest bounds all its elements.** Let $\alpha$ be
 preordered and let $F$ be a valid Fibonacci forest over $\alpha$. If $m$ is at most the root of

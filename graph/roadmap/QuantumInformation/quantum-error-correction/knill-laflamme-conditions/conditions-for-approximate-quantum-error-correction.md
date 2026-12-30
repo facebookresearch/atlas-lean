@@ -1,48 +1,33 @@
 # Conditions for approximate quantum error correction
 
-For channels $\mathcal{N}, \mathcal{M}$ let $d(\mathcal{N}, \mathcal{M}) = \max_\rho \sqrt{1 - F_\rho(\mathcal{N}, \mathcal{M})}$,
-the Bures distance from the entanglement [fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
-$F_\rho$ of the two channels on a purification of $\rho$. A code with encoding channel $\mathcal{E}$ is
-*$\varepsilon$-correctable* under a noise [channel](../../quantum-operations/quantum-channel.md) $\mathcal{N}$ if some
-recovery channel $\mathcal{R}$ has $d(\mathcal{R} \mathcal{N} \mathcal{E}, \mathrm{id}) \le \varepsilon$. A code with
-projector $P$ is $\varepsilon$-correctable under $\mathcal{N}(\rho) = \sum_i E_i \rho E_i^{*}$ if and only if
+Let $P$ be the orthogonal projector onto a code in a finite-dimensional complex Hilbert space $H$, given by an isometry $V$ from a nonzero finite-dimensional complex Hilbert space $L$ of logical states with $VV^{*} = P$, let $\mathcal E(\tau) = V\tau V^{*}$ be the encoding channel, and let $\mathcal N(\rho) = \sum_i E_i\rho E_i^{*}$ be a noise [channel](../../quantum-operations/quantum-channel.md) on $H$ with finitely many Kraus operators $E_i$; let $(|i\rangle)$ be an orthonormal basis of a finite-dimensional complex Hilbert space $K$ with one vector for each Kraus operator. The code is *$\varepsilon$-correctable* under $\mathcal N$ if some recovery channel $\mathcal R$ from operators on $H$ to operators on $L$ has $d(\mathcal R\mathcal N\mathcal E,\mathrm{id}_L)\le\varepsilon$, with $d$ the [worst-case Bures distance](entanglement-fidelity-and-bures-distance-between-channels.md).
 
-$$P E_i^{*} E_j P = \lambda_{ij} P + P B_{ij} P$$
+**Theorem.**
 
-for the entries $\lambda_{ij}$ of some density operator and operators $B_{ij}$ with $d(\Lambda + \mathcal{B}, \Lambda) \le \varepsilon$,
-where $\Lambda(\rho) = \sum_{ij} \lambda_{ij} \operatorname{Tr}(\rho) |j\rangle\langle i|$ and
-$(\Lambda + \mathcal{B})(\rho) = \Lambda(\rho) + \sum_{ij} \operatorname{Tr}(\rho B_{ij}) |j\rangle\langle i|$ (on code states
-$\Lambda + \mathcal{B}$ is the complementary channel $\rho \mapsto \sum_{ij} \operatorname{Tr}(E_i \rho E_j^{*}) |i\rangle\langle j|$ of
-the noise, since $\operatorname{Tr}(E_i \rho E_j^{*}) = \operatorname{Tr}(\rho E_j^{*} E_i)$; with $|i\rangle\langle j|$ in both sums the
-map need not be a channel), both regarded as
-channels on states supported on the code, so that the maximum in $d$ ranges over code states $\rho = P \rho P$ (as in
-Bény and Oreshkov, who apply their criterion to the noise composed with the encoding). For
-$\varepsilon = 0$ this reduces to the [Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md). Choosing
-$\lambda_{ij} = \operatorname{Tr}(\sigma E_i^{*} E_j)$ for any state $\sigma$ supported on the code ($\sigma = P \sigma P$,
-equivalently $\sigma = V \tau V^{*}$ for the encoding isometry $V$ and a logical state $\tau$) gives a value of
-$\varepsilon$ at most twice the optimal one. The support condition is needed: for the noise with Kraus operators $P$ and
-$I - P$, which is the identity on the code, a state $\sigma$ supported on the orthogonal complement gives distance $1$,
-not $0$.
-
-## Expansion
-
-A sound expansion adds pages for complementary channels (from a Stinespring dilation) and Bény and Oreshkov's Theorem 1,
-which equates the optimal recovery distance $\min_{\mathcal{R}} d(\mathcal{R}\mathcal{N}, \mathcal{M})$ with the distance
-between the complementary channels optimized over the environment side, proved with Uhlmann's theorem and a minimax
-theorem; the corollary stated here follows from it, and the factor-two statement is their Corollary 3.
+1. The code is $\varepsilon$-correctable under $\mathcal N$ if and only if there are a density operator $\lambda = (\lambda_{ij})$ and operators $B_{ij}$ on $H$ with $P E_i^{*} E_j P = \lambda_{ij} P + P B_{ij} P$ for all $i, j$ and $d(\Lambda+\mathcal B,\Lambda)\le\varepsilon$, where, for operators $\tau$ on $L$, $\Lambda(\tau) = \sum_{i,j}\lambda_{ij}\operatorname{Tr}(\tau)\,|j\rangle\langle i|$ and $(\Lambda+\mathcal B)(\tau) = \Lambda(\tau) + \sum_{i,j}\operatorname{Tr}(V\tau V^{*}B_{ij})\,|j\rangle\langle i|$.
+2. For $\varepsilon = 0$ the condition of item 1 is $P E_i^{*}E_jP = \lambda_{ij}P$ for all $i, j$, the [Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md).
+3. For every state $\sigma$ on $L$, the coefficients $\lambda_{ij} = \operatorname{Tr}(V\sigma V^{*}E_i^{*}E_j)$, with $B_{ij} = PE_i^{*}E_jP - \lambda_{ij}P$, give a value of $d(\Lambda+\mathcal B,\Lambda)$ at most twice the least $\varepsilon$ for which the code is $\varepsilon$-correctable.
 
 ## Depends on
 
 - [Quantum channel](../../quantum-operations/quantum-channel.md)
-- [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
-- [The Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md)
-- [Purification and unitary equivalence of purifications](../../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md)
 - [Finite-family Kraus linear map](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/kraus/kraus-linear-map.md)
+- [Entanglement fidelity and Bures distance between quantum channels](entanglement-fidelity-and-bures-distance-between-channels.md)
+- [The Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md)
 
 ## Proof depends on
 
-- [Uhlmann's theorem](../../quantum-states-distances-and-entropy/uhlmann-s-theorem.md)
+- [Complementary channel and coherent-information representation](../../quantum-shannon-theory/quantum-channel-capacities/coherent-information-and-complementary-channel.md)
+- [Kraus form of a complementary channel](kraus-form-of-a-complementary-channel.md)
+- [Optimal recovery and the complementary channels](optimal-recovery-and-the-complementary-channels.md)
+- [Recovery within twice the distance of the complementary channel to its projection](recovery-within-twice-the-complementary-distance.md)
+- [Extremal values and multiplicativity of fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/fidelity-extremal-values-and-multiplicativity.md)
+- [Linear equivalence between matrix maps and Choi matrices](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/choi/choi-matrix-equiv.md)
+
+## Expansion
+
+A good expansion adds pages, with locators where the source gives them, for the reformulation of $\varepsilon$-correctability through the complementary channel of the encoded noise, by which the code is $\varepsilon$-correctable exactly when $d(\widehat{\mathcal N\mathcal E}, \tau \mapsto \operatorname{Tr}(\tau)\,\sigma') \le \varepsilon$ for some state $\sigma'$ on the environment (the proof of Corollary 2, p. 3), for the identification of $\Lambda+\mathcal B$ with that complementary channel on $L$, and for the concavity of the fidelity in its second argument.
 
 ## Sources
 
-- C. Bény and O. Oreshkov, *General conditions for approximate quantum error correction and near-optimal recovery channels*, Phys. Rev. Lett. 104 (2010), 120501, arXiv:0907.5391, Definition 1, equation (5), Theorem 1 and Corollaries 2 and 3.
+- Cédric Bény and Ognyan Oreshkov, "General conditions for approximate quantum error correction and near-optimal recovery channels", *Physical Review Letters* 104, 120501 (2010), doi:[10.1103/PhysRevLett.104.120501](https://doi.org/10.1103/PhysRevLett.104.120501) (not read; unverified); read in arXiv:0907.5391v4, <https://arxiv.org/abs/0907.5391v4>, whose equation numbers and page numbers are used: p. 3, Definition 1, Corollary 2 with Eq. (6) and its proof, the paragraph on the Knill–Laflamme conditions, and the guesses $\lambda_{ij} = \operatorname{Tr}(\sigma E_i^{\dagger} E_j)$ after Corollary 2. The source supplies the base statement; the order $|j\rangle\langle i|$ of the outer products in $\Lambda$ and $\Lambda+\mathcal B$, where the source writes $|i\rangle\langle j|$, and the encoded state $V\sigma V^{*}$ in item 3 are derived here.

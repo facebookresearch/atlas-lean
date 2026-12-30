@@ -24,13 +24,13 @@ example {m n n' : ℕ} (a : Fin (m + 1) → Bool) (u v : Fin n → Bool) (w : Fi
   keywordEquiv_append_iff a u v w
 
 /-- Positive check for `even_count_min_of_keywordActsCompletely`. -/
-example {m n : ℕ} (a : Fin (m + 1) → Bool) (i : ℕ) (hi : i < n) (l : List ℕ)
+example {m n : ℕ} (a : Fin (m + 1) → Bool) (i : ℕ) (l : List ℕ)
     (hl : ∀ j ∈ l, i < j)
     (hcomm : (fun u : Fin n → Bool => keywordSimpleMap a i (keywordListApply a l u)) ≠
       fun u => keywordListApply a l (keywordSimpleMap a i u))
     (hacts : ∃ x : Fin n → Bool, KeywordActsCompletely a (i :: (l ++ [i])) x) :
     ∀ j ∈ l, (∀ j' ∈ l, j ≤ j') → Even (l.count j) :=
-  even_count_min_of_keywordActsCompletely a i hi l hl hcomm hacts
+  even_count_min_of_keywordActsCompletely a i l hl hcomm hacts
 
 /-- Positive check for `card_quot_keywordEquiv_eq_sum_mStepFibonacci`: for `m = 1`
 (keyword of length `2`), the `1`-step Fibonacci numbers are identically `1`, so there are

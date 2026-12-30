@@ -86,43 +86,55 @@ theorem latchingComparisonWith_trivialCofibration (j : J)
   CategoryTheory.ReedyStructure.latchingComparisonWith_mem r f j (trivialCofibrations C)
     (fibrations C) cX hX cY hY h
 
-/-- The original component of a map with all latching cofibration corners is a source
-cofibration. -/
-theorem component_cofibration_of_latchingCorners
-    (h : ∀ j : J, cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j)) (j : J) :
+/-- The original component at `j` of a map whose latching corners at all indices of degree at
+most that of `j` are cofibrations is a source cofibration. The version assuming cofibration
+corners at every index is a special case. -/
+theorem component_cofibration_of_latchingCorners (j : J)
+    (h : ∀ k : J, r.degree k ≤ r.degree j →
+      cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f k)) :
     cofibrations C (f.app j) := by
-  have hc := latchingColimMap_cofibration r f j (fun k _ => h k)
+  have hc := latchingColimMap_cofibration r f j (fun k hk => h k hk.le)
   have hi := (cofibrations C).pushout_inl (CategoryTheory.ReedyStructure.latchingMap r F j)
     (colimMap (r.latchingTransformation f j)) hc
-  have hf := (cofibrations C).comp_mem _ _ hi (h j)
+  have hf := (cofibrations C).comp_mem _ _ hi (h j le_rfl)
   simpa only [CategoryTheory.ReedyStructure.latchingCorner_inl r] using hf
 
-/-- All trivial latching corners imply a trivial cofibration at each original component. -/
-theorem component_trivialCofibration_of_latchingCorners
-    (h : ∀ j : J, trivialCofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j)) (j
-      : J) :
+/-- Trivial latching corners at all indices of degree at most that of `j` imply a trivial
+cofibration at the original component `j`. The version assuming trivial corners at every index
+is a special case. -/
+theorem component_trivialCofibration_of_latchingCorners (j : J)
+    (h : ∀ k : J, r.degree k ≤ r.degree j →
+      trivialCofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f k)) :
     trivialCofibrations C (f.app j) := by
-  have hc := latchingColimMap_trivialCofibration r f j (fun k _ => h k)
+  have hc := latchingColimMap_trivialCofibration r f j (fun k hk => h k hk.le)
   have hi := (trivialCofibrations C).pushout_inl (CategoryTheory.ReedyStructure.latchingMap r F j)
     (colimMap (r.latchingTransformation f j)) hc
-  have hf := (trivialCofibrations C).comp_mem _ _ hi (h j)
+  have hf := (trivialCofibrations C).comp_mem _ _ hi (h j le_rfl)
   simpa only [CategoryTheory.ReedyStructure.latchingCorner_inl r] using hf
 
-/-- Genuine well founded recognition of each trivial latching corner from the original source
-weak maps. -/
-theorem latchingCorner_trivialCofibration_of_cofibration_weak
-    (hc : ∀ j : J, cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j))
-    (hw : ∀ j : J, weakEquivalences C (f.app j)) (j : J) :
+/-- Genuine well founded recognition of the trivial latching corner at `j` from cofibration
+corners and original source weak maps at all indices of degree at most that of `j`. The version
+assuming these at every index is a special case. -/
+theorem latchingCorner_trivialCofibration_of_cofibration_weak (j : J)
+    (hc : ∀ k : J, r.degree k ≤ r.degree j →
+      cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f k))
+    (hw : ∀ k : J, r.degree k ≤ r.degree j → weakEquivalences C (f.app k)) :
     trivialCofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f j) := by
-  induction j using (InvImage.wf r.degree wellFounded_lt).induction with
-  | h j ih =>
-    have hcol := latchingColimMap_trivialCofibration r f j ih
-    have hi := (trivialCofibrations C).pushout_inl (CategoryTheory.ReedyStructure.latchingMap r F j)
-      (colimMap (r.latchingTransformation f j)) hcol
-    refine ⟨hc j, ?_⟩
+  suffices H : ∀ i : J, r.degree i ≤ r.degree j →
+      trivialCofibrations C (CategoryTheory.ReedyStructure.latchingCorner r f i) from
+    H j le_rfl
+  intro i
+  induction i using (InvImage.wf r.degree wellFounded_lt).induction with
+  | h i ih =>
+    intro hij
+    have hcol := latchingColimMap_trivialCofibration r f i
+      (fun k hk => ih k hk (hk.le.trans hij))
+    have hi := (trivialCofibrations C).pushout_inl (CategoryTheory.ReedyStructure.latchingMap r F i)
+      (colimMap (r.latchingTransformation f i)) hcol
+    refine ⟨hc i hij, ?_⟩
     apply (weakEquivalences C).of_precomp _ _ hi.2
     rw [CategoryTheory.ReedyStructure.latchingCorner_inl r]
-    exact hw j
+    exact hw i hij
 
 /-- Trivial original latching corners are precisely cofibration corners with objectwise source
 weak equivalences. -/
@@ -132,9 +144,11 @@ theorem latchingCorner_trivialCofibrations_iff :
       (∀ j : J, weakEquivalences C (f.app j)) := by
   constructor
   · intro h
-    exact ⟨fun j => (h j).1, fun j => (component_trivialCofibration_of_latchingCorners r f h j).2⟩
+    exact ⟨fun j => (h j).1,
+      fun j => (component_trivialCofibration_of_latchingCorners r f j (fun k _ => h k)).2⟩
   · rintro ⟨hc, hw⟩
-    exact fun j => latchingCorner_trivialCofibration_of_cofibration_weak r f hc hw j
+    exact fun j => latchingCorner_trivialCofibration_of_cofibration_weak r f j
+      (fun k _ => hc k) (fun k _ => hw k)
 
 end Latching
 
@@ -176,42 +190,55 @@ theorem matchingComparisonWith_trivialFibration (j : J)
   CategoryTheory.ReedyStructure.matchingComparisonWith_mem r f j (cofibrations C)
     (trivialFibrations C) cX hX cY hY h
 
-/-- The original component of a map with all matching fibration corners is a source fibration. -/
-theorem component_fibration_of_matchingCorners
-    (h : ∀ j : J, fibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j)) (j : J) :
+/-- The original component at `j` of a map whose matching corners at all indices of degree at
+most that of `j` are fibrations is a source fibration. The version assuming fibration corners at
+every index is a special case. -/
+theorem component_fibration_of_matchingCorners (j : J)
+    (h : ∀ k : J, r.degree k ≤ r.degree j →
+      fibrations C (CategoryTheory.ReedyStructure.matchingCorner r f k)) :
     fibrations C (f.app j) := by
-  have hc := matchingLimMap_fibration r f j (fun k _ => h k)
+  have hc := matchingLimMap_fibration r f j (fun k hk => h k hk.le)
   have hp := (fibrations C).pullback_snd (limMap (r.matchingTransformation f j))
     (CategoryTheory.ReedyStructure.matchingMap r G j) hc
-  have hf := (fibrations C).comp_mem _ _ (h j) hp
+  have hf := (fibrations C).comp_mem _ _ (h j le_rfl) hp
   simpa only [CategoryTheory.ReedyStructure.matchingCorner_snd r] using hf
 
-/-- All trivial matching corners imply a trivial fibration at each original component. -/
-theorem component_trivialFibration_of_matchingCorners
-    (h : ∀ j : J, trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j)) (j :
-      J) :
+/-- Trivial matching corners at all indices of degree at most that of `j` imply a trivial
+fibration at the original component `j`. The version assuming trivial corners at every index is
+a special case. -/
+theorem component_trivialFibration_of_matchingCorners (j : J)
+    (h : ∀ k : J, r.degree k ≤ r.degree j →
+      trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r f k)) :
     trivialFibrations C (f.app j) := by
-  have hc := matchingLimMap_trivialFibration r f j (fun k _ => h k)
+  have hc := matchingLimMap_trivialFibration r f j (fun k hk => h k hk.le)
   have hp := (trivialFibrations C).pullback_snd (limMap (r.matchingTransformation f j))
     (CategoryTheory.ReedyStructure.matchingMap r G j) hc
-  have hf := (trivialFibrations C).comp_mem _ _ (h j) hp
+  have hf := (trivialFibrations C).comp_mem _ _ (h j le_rfl) hp
   simpa only [CategoryTheory.ReedyStructure.matchingCorner_snd r] using hf
 
-/-- Genuine well founded recognition of each trivial matching corner from the original source
-weak maps. -/
-theorem matchingCorner_trivialFibration_of_fibration_weak
-    (hc : ∀ j : J, fibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j))
-    (hw : ∀ j : J, weakEquivalences C (f.app j)) (j : J) :
+/-- Genuine well founded recognition of the trivial matching corner at `j` from fibration
+corners and original source weak maps at all indices of degree at most that of `j`. The version
+assuming these at every index is a special case. -/
+theorem matchingCorner_trivialFibration_of_fibration_weak (j : J)
+    (hc : ∀ k : J, r.degree k ≤ r.degree j →
+      fibrations C (CategoryTheory.ReedyStructure.matchingCorner r f k))
+    (hw : ∀ k : J, r.degree k ≤ r.degree j → weakEquivalences C (f.app k)) :
     trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r f j) := by
-  induction j using (InvImage.wf r.degree wellFounded_lt).induction with
-  | h j ih =>
-    have hlim := matchingLimMap_trivialFibration r f j ih
-    have hp := (trivialFibrations C).pullback_snd (limMap (r.matchingTransformation f j))
-      (CategoryTheory.ReedyStructure.matchingMap r G j) hlim
-    refine ⟨hc j, ?_⟩
+  suffices H : ∀ i : J, r.degree i ≤ r.degree j →
+      trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r f i) from
+    H j le_rfl
+  intro i
+  induction i using (InvImage.wf r.degree wellFounded_lt).induction with
+  | h i ih =>
+    intro hij
+    have hlim := matchingLimMap_trivialFibration r f i
+      (fun k hk => ih k hk (hk.le.trans hij))
+    have hp := (trivialFibrations C).pullback_snd (limMap (r.matchingTransformation f i))
+      (CategoryTheory.ReedyStructure.matchingMap r G i) hlim
+    refine ⟨hc i hij, ?_⟩
     apply (weakEquivalences C).of_postcomp _ _ hp.2
     rw [CategoryTheory.ReedyStructure.matchingCorner_snd r]
-    exact hw j
+    exact hw i hij
 
 /-- Trivial original matching corners are precisely fibration corners with objectwise source
 weak equivalences. -/
@@ -221,9 +248,11 @@ theorem matchingCorner_trivialFibrations_iff :
       (∀ j : J, weakEquivalences C (f.app j)) := by
   constructor
   · intro h
-    exact ⟨fun j => (h j).1, fun j => (component_trivialFibration_of_matchingCorners r f h j).2⟩
+    exact ⟨fun j => (h j).1,
+      fun j => (component_trivialFibration_of_matchingCorners r f j (fun k _ => h k)).2⟩
   · rintro ⟨hc, hw⟩
-    exact fun j => matchingCorner_trivialFibration_of_fibration_weak r f hc hw j
+    exact fun j => matchingCorner_trivialFibration_of_fibration_weak r f j
+      (fun k _ => hc k) (fun k _ => hw k)
 
 end Matching
 

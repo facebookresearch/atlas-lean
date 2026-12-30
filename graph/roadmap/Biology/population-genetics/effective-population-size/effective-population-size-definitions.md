@@ -3,22 +3,32 @@
 For a model of a diploid population at one biallelic neutral locus, three effective population sizes compare a
 one-generation change with that of a Wright–Fisher population of $N_e$ diploids ($2N_e$ gene copies):
 
-- the **inbreeding effective size** $N_e^{(i)}$ is defined by $1 - F_{t+1} = \bigl(1 - \frac{1}{2N_e^{(i)}}\bigr)(1 - F_t)$, where $F_t$ is the probability that two distinct gene copies of generation $t$ are identical by descent;
-- the **variance effective size** $N_e^{(v)}$ is defined by $\operatorname{Var}(p_{t+1} \mid p_t) = \dfrac{p_t (1 - p_t)}{2 N_e^{(v)}}$, where $p_t$ is the allele frequency;
-- the **eigenvalue effective size** $N_e^{(e)}$ is defined by $\lambda = 1 - \frac{1}{2 N_e^{(e)}}$, where $\lambda$ is the asymptotic multiplier of non-identity, the largest eigenvalue below $1$ of the linear recursion for the expected heterozygosity (or for the vector of non-identity probabilities). Ewens's eigenvalue effective size is defined instead from the leading non-unit eigenvalue of the transition matrix of the population's Markov chain; the two readings are not identified here.
+- the [inbreeding effective size](definitions-of-effective-population-size/inbreeding-effective-size-over-one-generation.md) $N_e^{(i)}$;
+- the [variance effective size](definitions-of-effective-population-size/variance-effective-size-over-one-generation.md) $N_e^{(v)}$;
+- the [eigenvalue effective size](definitions-of-effective-population-size/eigenvalue-effective-size.md) $N_e^{(e)}$.
 
 For the diploid Wright–Fisher model with $2N$ gene copies all three equal $N$: two distinct copies come from the
 same parental copy with probability $1/(2N)$, the binomial resampling of the
 [Wright–Fisher matrix](../wright-fisher-markov-chain/wright-fisher.md) has conditional variance $p(1 - p)/(2N)$, and expected heterozygosity
-[decays by the factor](../wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md) $1 - 1/(2N)$. In other models the three can differ, and the definitions apply
-only where the stated recursion or conditional variance holds. For a model with $M$ gene copies per generation, haploid or diploid, the definitions are
+[decays by the factor](../wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md) $1 - 1/(2N)$. In other models the three can differ.
+For a model with $M$ gene copies per generation, haploid or diploid, the definitions are
 read with $2N_e$ replaced by the number $M_e$ of gene copies of the comparison Wright–Fisher population; a
 haploid Wright–Fisher population of $M$ genes has $M_e = M$, the same as $N_e = M/2$ diploids.
 
 ## Depends on
 
+- [Inbreeding effective size over one generation](definitions-of-effective-population-size/inbreeding-effective-size-over-one-generation.md)
+- [Variance effective size over one generation](definitions-of-effective-population-size/variance-effective-size-over-one-generation.md)
+- [Eigenvalue effective size](definitions-of-effective-population-size/eigenvalue-effective-size.md)
+- [Probability of non-identity by descent under fluctuating population size](non-identity-prob.md)
 - [Neutral Wright–Fisher transition matrix](../wright-fisher-markov-chain/wright-fisher.md)
 - [Geometric decay of heterozygosity under Wright–Fisher drift](../wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+
+## Proof depends on
+
+- [Effective population size under fluctuating population size](effective-size-under-fluctuating-population-size.md)
+- [Probability of no coalescence in one Wright–Fisher generation](../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/no-coal-prob.md)
+- [Neutral Wright–Fisher frequency moments](../wright-fisher-markov-chain/independent-drift-moments.md)
 
 ## Sources
 

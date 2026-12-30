@@ -12,13 +12,8 @@ public import Domains.Biology.CancerGenomics.MutualExclusivity
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.Algebra.MvPolynomial.Equiv
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Topology.Algebra.MvPolynomial
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.FDeriv.Mul
+import MathlibExt.Analysis.Calculus.MvPolynomial
+import MathlibExt.MeasureTheory.Polynomial
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -52,73 +47,13 @@ open Domains.Biology.CancerGenomics.MutualExclusivity
 namespace Domains.Biology.CancerGenomics.MutualExclusivityRowProbabilityMapFderivInjectiveAe
 
 private theorem poly_ae (m : ℕ) (p : MvPolynomial (Fin m) ℝ) (hp : p ≠ 0) :
-    ∀ᵐ x ∂(volume : Measure (Fin m → ℝ)), eval x p ≠ 0 := by
-  classical
-  induction m with
-  | zero =>
-    rw [eq_C_of_isEmpty p] at hp ⊢
-    exact Filter.Eventually.of_forall (fun x h => hp (by simpa using h))
-  | succ m ih =>
-    let q := finSuccEquiv ℝ m p
-    have hq : q ≠ 0 := by simpa [q] using hp
-    obtain ⟨i, hi⟩ : ∃ i, q.coeff i ≠ 0 := by
-      by_contra h
-      apply hq
-      apply AddMonoidAlgebra.ext
-      apply Finsupp.ext
-      intro j
-      simpa using not_exists.mp h j
-    have ha := ih (q.coeff i) hi
-    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) 0
-    have he := (volume_preserving_piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) 0).symm
-    have hc : Continuous (fun z : ℝ × (Fin m → ℝ) => eval (e.symm z) p) :=
-      (MvPolynomial.continuous_eval p).comp (by
-        apply continuous_pi
-        intro j
-        refine Fin.cases ?_ (fun i => ?_) j
-        · simpa [e, MeasurableEquiv.piFinSuccAbove_symm_apply] using continuous_fst
-        · simp only [e, MeasurableEquiv.piFinSuccAbove_symm_apply,
-            Fin.insertNthEquiv_apply, Fin.insertNth_zero', Fin.cons_succ]
-          fun_prop)
-    have hm : MeasurableSet {z : ℝ × (Fin m → ℝ) | eval (e.symm z) p ≠ 0} :=
-      (isClosed_eq hc continuous_const).measurableSet.compl
-    have hz : ∀ᵐ z ∂(volume : Measure (ℝ × (Fin m → ℝ))), eval (e.symm z) p ≠ 0 := by
-      change ∀ᵐ z ∂((volume : Measure ℝ).prod volume), eval (e.symm z) p ≠ 0
-      rw [Measure.ae_prod_iff_ae_ae hm, Measure.ae_ae_comm hm]
-      filter_upwards [ha] with x hx
-      have hqx : Polynomial.map (eval x) q ≠ 0 := by
-        intro h
-        have h' := congrArg (fun r : Polynomial ℝ => r.coeff i) h
-        exact hx (by simpa using h')
-      have hf := Polynomial.finite_setOfPred_isRoot hqx
-      rw [ae_iff]
-      simpa [Polynomial.IsRoot.def, eval_eq_eval_mv_eval', e, q,
-        MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply,
-        Fin.insertNth_zero'] using hf.measure_zero (μ := volume)
-    rw [← he.map_eq]
-    exact (ae_map_iff he.measurable.aemeasurable
-      (isClosed_eq (MvPolynomial.continuous_eval p) continuous_const).measurableSet.compl).2 hz
+    ∀ᵐ x ∂(volume : Measure (Fin m → ℝ)), eval x p ≠ 0 :=
+  measure_eq_zero_iff_ae_notMem.mp (measure_setOf_eval_eq_zero_of_ne_zero ℝ
+    (fun _ => not_isOpen_singleton (0 : ℝ) (isOpen_discrete _)) (Fin m) p hp volume)
 
 private noncomputable def polyD (m : ℕ) (p : MvPolynomial (Fin m) ℝ)
     (x : Fin m → ℝ) : (Fin m → ℝ) →L[ℝ] ℝ :=
   ∑ j, eval x (pderiv j p) • ContinuousLinearMap.proj j
-
-private theorem poly_hasFDerivAt (m : ℕ) (p : MvPolynomial (Fin m) ℝ)
-    (x : Fin m → ℝ) : HasFDerivAt (fun y => eval y p) (polyD m p x) x := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C a => simpa [polyD, pderiv_C] using hasFDerivAt_const a x
-  | add p q hp hq =>
-    convert hp.add hq using 1
-    · ext y; simp
-    · simp [polyD, add_smul, Finset.sum_add_distrib]
-  | mul_X p k hp =>
-    convert hp.mul (hasFDerivAt_apply k x) using 1
-    · ext y; simp
-    · ext v
-      simp [polyD, Pi.single_apply, add_mul,
-        Finset.sum_add_distrib, Finset.mul_sum, apply_ite]
-      ac_rfl
 
 private noncomputable def rowPoly (n k : ℕ) : MvPolynomial (Fin 4) ℝ :=
   let d := X 1 * (1 - X 3) + (1 - X 1) * X 2
@@ -178,7 +113,8 @@ private theorem row_hasFDerivAt (n : ℕ) (θ : Fin 4 → ℝ) :
       (ContinuousLinearMap.pi (fun k : Fin (n + 1) => polyD 4 (rowPoly n k) θ)) θ := by
   apply hasFDerivAt_pi.mpr
   intro k
-  simpa only [eval_rowPoly, rowProbabilityMap] using poly_hasFDerivAt 4 (rowPoly n k) θ
+  simpa only [eval_rowPoly, rowProbabilityMap, polyD] using
+    MvPolynomial.hasFDerivAt_eval (rowPoly n k) θ
 
 private theorem selected_fderiv (n : ℕ) (hn : 4 ≤ n) (θ v : Fin 4 → ℝ) (i : Fin 4) :
     ((jacPoly n).map (eval θ)).mulVec v i =

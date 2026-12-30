@@ -1,3 +1,4 @@
 # Punctuated Ornstein–Uhlenbeck traits on Yule trees
 
-- [Central limit theorem for punctuated equilibrium on Yule trees](central-limit-theorem-for-punctuated-equilibrium.md)
+- [Punctuated equilibrium CLT with constant jumps](punctuated-equilibrium-clt-with-constant-jumps.md)
+- [Punctuated equilibrium CLT with varying jumps](punctuated-equilibrium-clt-with-varying-jumps.md)

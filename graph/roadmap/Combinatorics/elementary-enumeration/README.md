@@ -26,3 +26,4 @@ Counting basic objects under simple constraints: subsets, multisets and function
 - [Symmetric words containing a fixed multiset](symmetric-words-containing-a-fixed-multiset/README.md)
 - [Exactly `g` of finitely many events](measure-real-set-of-ncard-eq.md)
 - [Common Element Of Dense Sets](exists-sq-card-div-sum-le-card-filter-me.md)
+- [Number of functions between finite sets](number-of-functions-between-finite-sets.md)

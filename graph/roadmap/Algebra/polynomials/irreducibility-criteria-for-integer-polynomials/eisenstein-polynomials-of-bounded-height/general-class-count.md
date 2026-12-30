@@ -9,12 +9,12 @@ Here $\varphi$ is Euler’s totient and $\omega(s)$ counts distinct prime factor
 ## Depends on
 
 - [Divisibility classes for the coefficient sieve](divisibility-classes.md)
-- [Counting integers coprime to a modulus in a symmetric interval](coprime-integers.md)
+- [Uniform count of coprime integers in a symmetric interval](uniform-count-of-coprime-integers-in-a-symmetric-interval.md)
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 
-- [Counting integers coprime to a modulus in a symmetric interval](coprime-integers.md)
+- [Uniform count of coprime integers in a symmetric interval](uniform-count-of-coprime-integers-in-a-symmetric-interval.md)
 - [Number of functions agreeing with a given one on a set](../../../../Combinatorics/elementary-enumeration/functions-with-prescribed-values/card-filter-univ-eq-on.md), with no prescribed positions, for independent choices for a fixed set of coefficient positions.
 
 ## Expansion

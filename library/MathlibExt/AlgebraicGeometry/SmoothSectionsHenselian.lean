@@ -65,7 +65,7 @@ variable {R : Type u} [CommRing R] [HenselianLocalRing R]
 private theorem exists_lift_of_isStandardEtale_mvPolynomial
     {n : ℕ} (A : Type u) [CommRing A] [Algebra R A]
     [Algebra (MvPolynomial (Fin n) R) A] [IsScalarTower R (MvPolynomial (Fin n) R) A]
-    [Algebra.IsStandardEtale (MvPolynomial (Fin n) R) A]
+    [Algebra.Etale (MvPolynomial (Fin n) R) A]
     (φ : A →ₐ[R] ResidueField R) :
     ∃ ψ : A →ₐ[R] R, ∀ a, algebraMap R (ResidueField R) (ψ a) = φ a := by
   let θ : MvPolynomial (Fin n) R →ₐ[R] ResidueField R :=
@@ -124,8 +124,9 @@ private theorem exists_lift_of_isStandardEtale_mvPolynomial
 private theorem exists_lift_of_isSmoothAt
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S]
     (φ : S →ₐ[R] ResidueField R)
-    [(RingHom.ker φ).IsPrime] [Algebra.IsSmoothAt R (RingHom.ker φ)] :
+    [@Algebra.IsSmoothAt R S _ _ _ (RingHom.ker φ) (RingHom.ker_isPrime φ)] :
     ∃ ψ : S →ₐ[R] R, ∀ s, algebraMap R (ResidueField R) (ψ s) = φ s := by
+  have := RingHom.ker_isPrime φ
   obtain ⟨f, hf, n, iA, hT, hE⟩ :=
     Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial (R := R) (p := RingHom.ker φ)
   have hu : ∀ y : Submonoid.powers f, IsUnit (φ y) := by

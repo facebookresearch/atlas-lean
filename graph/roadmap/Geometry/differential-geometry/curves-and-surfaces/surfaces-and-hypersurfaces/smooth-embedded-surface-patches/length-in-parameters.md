@@ -4,11 +4,10 @@ For a smooth rank-two patch $X$, the induced metric in its parameters is the Gra
 
 ## Expansion
 
-- Complete the pointwise rank criterion: if $DX(p)^T DX(p)$ is positive definite at a parameter $p$, then $DX(p)$ has rank two.
-- Establish that $X$ preserves the Euclidean lengths of all $C^1$ parameter paths on compact intervals if and only if $g_X=I_2$ everywhere. Unit speeds in the two coordinate directions test the diagonal entries but do not determine $F=X_u\cdot X_v$.
-- For a smooth coordinate change $\phi$, establish $g_{X\circ\phi}(s)=D\phi(s)^Tg_X(\phi(s))D\phi(s)$ and show that the same surface path has the same calculated length in either chart.
-- Compute the unit sphere’s squared line element $d\theta^2+\sin^2\theta\,d\lambda^2$ for colatitude $0<\theta<\pi$ and longitude $\lambda$ in an open interval of length $2\pi$. The longitude coefficient is positive throughout the chart and vanishes at the excluded poles.
-- For a surface of revolution with a regular profile $(r(t),z(t))$ and $r(t)>0$, compute the squared line element $(r'(t)^2+z'(t)^2)\,dt^2+r(t)^2\,d\lambda^2$. The meridian and parallel directions are orthogonal, but the parallel coordinate velocity has norm $r(t)$.
+- Preservation of Euclidean lengths of all $C^1$ parameter paths on compact intervals if and only if $g_X=I_2$ everywhere; insufficiency of unit coordinate speeds to determine $F=X_u\cdot X_v$.
+- The coordinate-change law $g_{X\circ\phi}(s)=D\phi(s)^Tg_X(\phi(s))D\phi(s)$ and invariance of path length under smooth changes of chart.
+- The unit sphere metric $d\theta^2+\sin^2\theta\,d\lambda^2$ for $0<\theta<\pi$ and longitude in an open interval of length $2\pi$, with degeneration of the longitude coefficient at the excluded poles.
+- The metric $(r'(t)^2+z'(t)^2)\,dt^2+r(t)^2\,d\lambda^2$ on a surface of revolution with regular profile $(r(t),z(t))$ and $r(t)>0$, orthogonal meridians and parallels, and parallel speed $r(t)$.
 
 ## Depends on
 
@@ -23,6 +22,7 @@ For a smooth rank-two patch $X$, the induced metric in its parameters is the Gra
 
 - [Squared speed in surface coordinates](surface-chart-squared-speed.md)
 - [A regular surface chart has a positive definite Gram matrix](regular-chart-gram-positive.md)
+- [Positive definiteness of a Gram matrix and linear independence](../../../../../LinearAlgebra/positive-definite-matrices/gram-matrices/positive-definiteness-of-a-gram-matrix-and-linear-independence.md), for the converse rank test: positive definiteness of $DX(p)^T DX(p)$ implies that $DX(p)$ has rank two.
 - [Curve length in surface coordinates](surface-chart-curve-length.md)
 
 ## Sources

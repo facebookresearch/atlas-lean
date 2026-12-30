@@ -992,12 +992,6 @@ private theorem poc_aux_w0U (p : CfLaw) (hp : IsCfLaw p)
     ((poc_aux_mu p hp) ⟨0, by decide⟩).weights b = poc_aux_margX p b :=
   poc_aux_w0 p hp b
 
-private theorem poc_aux_w2U (p : CfLaw) (hp : IsCfLaw p)
-    (a : poc_aux_U ⟨2, by decide⟩) :
-    ((poc_aux_mu p hp) ⟨2, by decide⟩).weights a =
-      poc_aux_cond p true a.1 * poc_aux_cond p false a.2 :=
-  poc_aux_w2 p hp a
-
 private theorem poc_aux_outside_zero (p : CfLaw) (hp : IsCfLaw p)
     (u : (k : Fin 3) → poc_aux_U k)
     (h : u ∉ Fintype.piFinset

@@ -16,10 +16,6 @@ with $0 \ln 0 = 0$. The number of ancestral populations is chosen as the $K$ min
 
 Withholding entries rather than individuals keeps every individual and every SNP in each training fit, so $\tilde q_{i\cdot}$ and $\tilde f_{\cdot j}$ exist for every masked entry; this is the matrix analogue of Wold's cross-validation for principal components. Adding populations always raises the in-sample likelihood, but beyond the true structure the extra components fit noise and predict withheld genotypes worse, so the deviance error is minimized near the true $K$. The deviance residual is the binomial log-likelihood ratio between the saturated fit $\mu = n_{ij}$ and the prediction, so the criterion is a held-out likelihood. It replaces the model-evidence integral used by Bayesian programs, which an optimization method cannot evaluate. Its power depends on population differentiation: populations separated by very small $F_{ST}$ cannot be resolved with a given number of SNPs.
 
-## Depends on
-
-- [Admixture log-likelihood](admixture-log-lik.md)
-
 ## Sources
 
 - D. H. Alexander and K. Lange, "Enhancements to the ADMIXTURE algorithm for individual ancestry estimation", BMC Bioinformatics 12 (2011), 246, <https://doi.org/10.1186/1471-2105-12-246>, PMCID PMC3146885. Section 1 (Equation 1) and Section 2, "Cross-validation" (Equation 3).

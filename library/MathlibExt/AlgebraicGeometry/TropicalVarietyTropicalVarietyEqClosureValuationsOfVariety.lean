@@ -463,9 +463,12 @@ private lemma monomial_product (u : Fin n → ℤ) :
   simp only [← map_zpow, ← map_prod, h]
   rfl
 
-private lemma evalTorus_eq_algHom
-    (f : LaurentPoly K n) (η : LaurentPoly K n →ₐ[K] K) :
-    evalTorus f (fun i ↦ (coordinateMonomial (K := K) i).map η.toMonoidHom) = η f := by
+/-- Evaluating a Laurent polynomial at the images of the coordinate characters under a
+`K`-algebra homomorphism to `K` gives its image under that homomorphism. -/
+public lemma evalTorus_eq_algHom (f : LaurentPoly K n) (η : LaurentPoly K n →ₐ[K] K) :
+    evalTorus f (fun i ↦ (η.toMonoidHom.comp (AddMonoidAlgebra.of K (Fin n → ℤ))).toHomUnits
+      (.ofAdd (Pi.single i 1))) = η f := by
+  change evalTorus f (fun i ↦ (coordinateMonomial (K := K) i).map η.toMonoidHom) = η f
   conv_rhs => rw [← AddMonoidAlgebra.sum_coeff_single f]
   simp only [evalTorus, Finsupp.sum, map_sum]
   apply Finset.sum_congr rfl
@@ -739,7 +742,7 @@ private lemma approximate_valuation [IsAlgClosed K] (v : AddValuation K (WithTop
     rwa [← hscale, map_smul, smul_eq_mul, ← hyinv i] at H
   choose w' hw' using fun i ↦ WithTop.ne_top_iff_exists.mp (v.ne_top_iff.mpr (y i).ne_zero)
   refine ⟨w', ⟨y, fun f hf ↦ ?_, fun i ↦ (hw' i).symm⟩, fun i ↦ ?_⟩
-  · rw [evalTorus_eq_algHom f η]
+  · apply (evalTorus_eq_algHom f η).trans
     change sK (Ideal.Quotient.mk I f) = 0
     simp [Ideal.Quotient.eq_zero_iff_mem.mpr hf]
   · obtain ⟨ra, hra⟩ := WithTop.ne_top_iff_exists.mp (v.ne_top_iff.mpr (a i).ne_zero)

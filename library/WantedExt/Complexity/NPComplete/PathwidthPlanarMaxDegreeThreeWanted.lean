@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthPlanarMaxDegreeThreePathwidthPlanarMaxDegreeThreeMemNP
 
 @[expose] public section
 
@@ -61,30 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+NP membership is proved and re-exported by the module header above; only the
+polynomial-time many-one reduction remains wanted here.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, the
-graph is planar with every vertex degree at most `3`, and `0 < K`. -/
-def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsPlanar ∧ (∀ v, (Graph i).degree v ≤ 3) ∧ 0 < i.2.2
-
-open Classical in
-/-- PATHWIDTH OF PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem over bitstrings. -/
-noncomputable def pathwidthPlanarMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PathwidthChordalGraphsInstance) x with
-  | some i => decide (WellFormed i ∧ PathwidthChordalGraphs.PathwidthChordalGraphsFeasible i)
-  | none => false
-
-/-- **PATHWIDTH OF PLANAR GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted pathwidthPlanarMaxDegreeThree_mem_NP :
-    pathwidthPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to PATHWIDTH OF PLANAR GRAPHS OF MAXIMUM DEGREE 3.** The reduction is
 polynomial-time and preserves the decision on every bit string.

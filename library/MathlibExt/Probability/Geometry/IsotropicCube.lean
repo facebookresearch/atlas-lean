@@ -104,7 +104,7 @@ theorem inv_sqrt_twelve_le_bodySupremum :
   rw [← unitIntervalBody_isotropicConstant]
   exact (le_iSup (fun K : FullDimensionalBody 1 =>
     ENNReal.ofReal (bodyIsotropicConstant K)) unitIntervalBody).trans
-    (dimensionBodySupremum_le_bodySupremum (by decide))
+    (le_iSup_of_le 1 (le_iSup (fun _ : 0 < 1 => dimensionBodySupremum 1) (by decide)))
 
 theorem inv_sqrt_twelve_le_entropyIsotropicConstant :
     ENNReal.ofReal (1 / Real.sqrt 12) ≤ entropyIsotropicConstant :=

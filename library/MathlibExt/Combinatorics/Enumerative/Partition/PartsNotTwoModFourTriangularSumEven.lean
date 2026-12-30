@@ -15,7 +15,6 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Instances.ZMod
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 
@@ -129,70 +128,24 @@ private theorem pserZMod_mul_euler_fourth :
       (pentagonalSeries (ZMod 2) ^ 4) :=
     (hasProd_ite_iff_hasProd_progression (g := fun i => (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1))
       (by norm_num : 3 < 4) (fun i => 4 ∣ (i + 1)) fun i => by omega).mpr hfourth
-  have hcomb : HasProd (fun i =>
-      (if (i + 1) % 4 ≠ 2 then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j) else 1) *
-        (if 4 ∣ (i + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1) else 1))
-      (pserZMod * pentagonalSeries (ZMod 2) ^ 4) :=
-    hPser.mul hsqprod
   have hodd : HasProd (fun i => if ¬ Even (i + 1) then
       ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j) else 1)
       (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) :=
     Nat.Partition.hasProd_powerSeriesMk_card_restricted (ZMod 2) (fun i => ¬ Even i)
-  have hodd' : HasProd (fun k => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 1) * j))
-      (pentagonalSeries (ZMod 2)) := by
-    have hodd2 : HasProd (fun k => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 1) * j))
-        (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) :=
-      (hasProd_ite_iff_hasProd_progression
-        (g := fun i => ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j))
-        (by norm_num : 0 < 2) (fun i => ¬ Even (i + 1))
-        fun i => by rw [Nat.even_iff]; omega).mp hodd
-    have hdist : (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) =
-        pentagonalSeries (ZMod 2) := by
-      have hcard : (PowerSeries.mk fun n => ((Nat.Partition.odds n).card : ZMod 2)) =
-          PowerSeries.mk fun n => ((Nat.Partition.distincts n).card : ZMod 2) := by
-        ext n
-        simp [Nat.Partition.card_odds_eq_card_distincts]
-      have hdistprod : HasProd (fun i => (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1))
-          (PowerSeries.mk fun n => ((Nat.Partition.countRestricted n 2).card : ZMod 2)) := by
-        refine (Nat.Partition.hasProd_powerSeriesMk_card_countRestricted (ZMod 2)
-          (by norm_num : 0 < 2)).congr_fun fun i => ?_
-        simp [Finset.sum_range_succ]
-      rw [hcard]
-      simp only [← Nat.Partition.countRestricted_two]
-      exact (hdistprod.tprod_eq.symm.trans hpent.tprod_eq)
-    rw [hdist] at hodd2
-    exact hodd2
-  have heven : HasProd (fun k =>
-      (if (2 * k + 1) % 4 ≠ 2 then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 1) * j)
-        else 1) *
-        (if 4 ∣ (2 * k + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (2 * k + 1) else 1))
-      (pentagonalSeries (ZMod 2)) := by
-    refine hodd'.congr_fun fun k => ?_
-    have hmod : (2 * k + 1) % 4 ≠ 2 := by omega
-    have hdiv : ¬ 4 ∣ (2 * k + 1) := by omega
-    rw [ite_eq_left hmod, ite_eq_right hdiv, mul_one]
-  have hoddsub : HasProd (fun k =>
-      (if (2 * k + 2) % 4 ≠ 2 then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((2 * k + 2) * j)
-        else 1) *
-        (if 4 ∣ (2 * k + 2) then (1 : (ZMod 2)⟦X⟧) + X ^ (2 * k + 2) else 1)) 1 := by
-    refine hasProd_one.congr_fun fun k => ?_
-    symm
-    by_cases h4 : 4 ∣ (2 * k + 2)
-    · have hmod : (2 * k + 2) % 4 ≠ 2 := by
-        obtain ⟨t, ht⟩ := h4; omega
-      rw [ite_eq_left hmod, ite_eq_left h4]
-      exact (geom_mul_one_add (k := 2 * k + 2) (by omega)).symm
-    · have hmod : (2 * k + 2) % 4 = 2 := by
-        have h2 : 2 ∣ 2 * k + 2 := ⟨k + 1, by ring⟩
-        omega
-      rw [ite_eq_right (by omega : ¬ (2 * k + 2) % 4 ≠ 2), ite_eq_right h4, mul_one]
-  have hsplit := HasProd.even_mul_odd (f := fun i =>
-      (if (i + 1) % 4 ≠ 2 then ∑' j : ℕ, (X : (ZMod 2)⟦X⟧) ^ ((i + 1) * j) else 1) *
-        (if 4 ∣ (i + 1) then (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1) else 1)) heven hoddsub
-  have hval : (pentagonalSeries (ZMod 2)) * 1 =
-      pserZMod * pentagonalSeries (ZMod 2) ^ 4 :=
-    hsplit.tprod_eq.symm.trans hcomb.tprod_eq
-  exact hval.symm.trans (mul_one _)
+  have hdistprod : HasProd (fun i => (1 : (ZMod 2)⟦X⟧) + X ^ (i + 1))
+      (PowerSeries.mk fun n => ((Nat.Partition.countRestricted n 2).card : ZMod 2)) := by
+    refine (Nat.Partition.hasProd_powerSeriesMk_card_countRestricted (ZMod 2)
+      (by norm_num : 0 < 2)).congr_fun fun i => ?_
+    simp [Finset.sum_range_succ]
+  simp only [Nat.Partition.card_odds_eq_card_distincts, ← Nat.Partition.countRestricted_two] at hodd
+  rw [hdistprod.unique hpent] at hodd
+  refine (hPser.mul hsqprod).unique (hodd.congr_fun fun i => ?_)
+  by_cases h4 : 4 ∣ (i + 1)
+  · have he : Even (i + 1) := by rw [Nat.even_iff]; omega
+    rw [ite_eq_left (by omega : (i + 1) % 4 ≠ 2), ite_eq_left h4, ite_eq_right (not_not.mpr he)]
+    exact geom_mul_one_add (Nat.succ_ne_zero i)
+  · have hmod : (i + 1) % 4 ≠ 2 ↔ ¬ Even (i + 1) := by rw [Nat.even_iff]; omega
+    simp only [ite_eq_right h4, mul_one, hmod]
 
 /-- The triangular series is the inverse of the restricted-partition series modulo two. -/
 private theorem triZMod_mul_pserZMod : triZMod * pserZMod = 1 := by

@@ -30,7 +30,7 @@ website or paper prose. Exact source excerpts are kept in private review evidenc
 
 module
 
-public import WantedExt.NumberTheory.OeisA3625Wanted
+public import MathlibExt.NumberTheory.OeisA3625Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic

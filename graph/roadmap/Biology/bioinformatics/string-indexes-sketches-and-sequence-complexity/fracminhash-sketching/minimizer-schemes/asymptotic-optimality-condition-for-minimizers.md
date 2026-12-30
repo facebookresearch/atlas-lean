@@ -1,6 +1,6 @@
 # When minimizers can reach density O(1/w)
 
-Use the setting of minimizers $(w, k, O)$ over an alphabet of fixed size $\sigma \ge 2$, with density and charged contexts as in [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md). Every window of $w$ consecutive $k$-mers contains a selected position, so no scheme has density below roughly $1/w$; a family of minimizers (with $k = k(w)$) is **asymptotically optimal** if its density is $O(1/w)$ as $w \to \infty$.
+Use the setting of minimizers $(w, k, O)$ over an alphabet of fixed size $\sigma \ge 2$, with density and charged contexts as in [Charged contexts: minimizer counts and density](minimizer-counts-and-density.md). Every window of $w$ consecutive $k$-mers contains a selected position, so no scheme has density below roughly $1/w$; a family of minimizers (with $k = k(w)$) is **asymptotically optimal** if its density is $O(1/w)$ as $w \to \infty$.
 
 **Theorem (threshold on $k$).**
 
@@ -17,7 +17,15 @@ Consequently any construction of low-density minimizers yields compact universal
 
 ## Depends on
 
-- [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md)
+- [Minimizer scheme](../minimizer-scheme.md)
+- [Density of a sampling scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/has-density.md)
+- [Charged context](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/charged.md)
+
+## Proof depends on
+
+- [Charged contexts of a minimizer](../charged-minimizer-scheme-iff.md)
+- [Density of a forward scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/has-density-2.md)
+- [Density of random minimizers](../random-minimizer-density.md)
 
 ## Expansion
 

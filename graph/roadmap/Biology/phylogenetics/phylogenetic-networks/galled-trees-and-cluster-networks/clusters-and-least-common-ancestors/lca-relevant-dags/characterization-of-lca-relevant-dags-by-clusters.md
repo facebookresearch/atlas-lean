@@ -16,10 +16,6 @@
 4. $G$ has strong (CL) if and only if it is the regular DAG $\mathscr{H}(\mathfrak{C}_G)$ with $\ell\ge 0$ shortcuts added. Consequently, $G$ is regular if and only if it is shortcut-free and lca-relevant.
 5. For every *grounded* set system $\mathfrak{C}$ on $X$ (one containing all singletons $\{x\}$, $x\in X$, and not containing $\emptyset$; $X$ itself need not belong to $\mathfrak{C}$), there is a phylogenetic lca-relevant DAG $G$ with $\mathfrak{C}_G=\mathfrak{C}$; here $G$ is *phylogenetic* if no vertex has out-degree $1$ and in-degree at most $1$.
 
-## Expansion
-
-If $v\in\mathrm{LCA}_G(A)$ then $A\subseteq C_G(v)$ and every common ancestor of $C_G(v)$ is a common ancestor of $A$, so minimality for $A$ transfers to $C_G(v)$, giving statement 1. A child $u$ of $v$ with $C_G(u)=C_G(v)$ is a common ancestor of $C_G(v)$ below $v$, which is the only obstruction to $v$ being minimal, giving statement 2. Statement 3 follows by combining these with the fact that (PCC) turns comparability of clusters into ancestry. Under strong (CL), ancestry is exactly cluster inclusion, so the DAG is the Hasse diagram of its clusters plus arcs implied by transitivity, i.e. shortcuts; removing them leaves the regular DAG.
-
 ## Sources
 
 - Anna Lindeberg and Marc Hellmuth, "Simplifying and Characterizing DAGs and Phylogenetic Networks via Least Common Ancestor Constraints", Bulletin of Mathematical Biology 87 (2025), 44, <https://doi.org/10.1007/s11538-025-01419-z>; numbering as in arXiv:2411.00708: Definitions 3.2 and 3.7, Corollary 3.6, Theorems 4.4, 4.5, 4.6, 4.8 and 4.10, Corollary 4.11.

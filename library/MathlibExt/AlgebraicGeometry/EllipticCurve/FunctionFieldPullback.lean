@@ -1606,79 +1606,28 @@ theorem WeierstrassCurve.Psi2Sq_ne_zero_of_isElliptic {F : Type*} [Field F] (W :
 
 namespace FunctionFieldPullback.ZsmulDiv
 
-section PortCardMulX
-
-namespace PortCard
-
-open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point Polynomial
-open scoped Polynomial.Bivariate
-
-variable {F : Type*} [Field F] [DecidableEq F] (W : WeierstrassCurve F)
-
-private theorem zsmul_some_eq_some_of_evalEval_ψ_ne_zero {x y : F} (h : W.toAffine.Nonsingular x y)
-    {n : ℤ} (hψ : (W.ψ n).evalEval x y ≠ 0) :
-    ∃ (x' y' : F) (h' : W.toAffine.Nonsingular x' y'),
-      n • Point.some x y h = Point.some x' y' h' ∧
-        x' * (W.ψ n).evalEval x y ^ 2 = (W.φ n).evalEval x y ∧
-        x' * (W.ΨSq n).eval x = (W.Φ n).eval x := by
-  have heq : W.toAffine.Equation x y := h.left
-  have hψsq := W.evalEval_ψ_sq heq n
-  have key := zsmul_eq_smulEval W h n
-  have hVz : smulEval W x y n 2 ≠ 0 := hψ
-  have hV := key ▸ (n • Jacobian.Point.fromAffine (Point.some x y h)).nonsingular
-  have hQeq : (n • Jacobian.Point.fromAffine (Point.some x y h)) =
-      Jacobian.Point.mk hV := Jacobian.Point.ext key
-  refine ⟨smulEval W x y n 0 / smulEval W x y n 2 ^ 2,
-    smulEval W x y n 1 / smulEval W x y n 2 ^ 3,
-    (Jacobian.nonsingular_of_Z_ne_zero hVz).mp hV, ?_, ?_, ?_⟩
-  · calc n • Point.some x y h
-        = Jacobian.Point.toAffineAddEquiv W
-            (n • Jacobian.Point.fromAffine (Point.some x y h)) := by
-          rw [map_zsmul, ← Jacobian.Point.toAffineAddEquiv_symm_apply,
-            AddEquiv.apply_symm_apply]
-      _ = _ := by
-          rw [hQeq, Jacobian.Point.toAffineAddEquiv_apply]
-          exact Jacobian.Point.toAffineLift_of_Z_ne_zero hVz
-  · change (W.φ n).evalEval x y / (W.ψ n).evalEval x y ^ 2 * (W.ψ n).evalEval x y ^ 2 =
-        (W.φ n).evalEval x y
-    rw [div_mul_cancel₀ _ (pow_ne_zero 2 hψ)]
-  · change (W.φ n).evalEval x y / (W.ψ n).evalEval x y ^ 2 * (W.ΨSq n).eval x = (W.Φ n).eval x
-    rw [← hψsq, div_mul_cancel₀ _ (pow_ne_zero 2 hψ), W.evalEval_φ heq]
-
-private theorem zsmul_some_eq_some_of_eval_ΨSq_ne_zero {x y : F} (h : W.toAffine.Nonsingular x y)
-    {n : ℤ} (hn : (W.ΨSq n).eval x ≠ 0) :
-    ∃ (x' y' : F) (h' : W.toAffine.Nonsingular x' y'),
-      n • Point.some x y h = Point.some x' y' h' ∧ x' * (W.ΨSq n).eval x = (W.Φ n).eval x := by
-  have hψ : (W.ψ n).evalEval x y ≠ 0 := fun h0 =>
-    hn (by rw [← W.evalEval_ψ_sq h.left n, h0]; exact zero_pow two_ne_zero)
-  obtain ⟨x', y', h', hP, -, hx⟩ := zsmul_some_eq_some_of_evalEval_ψ_ne_zero W h hψ
-  exact ⟨x', y', h', hP, hx⟩
-
-private theorem zsmul_some_eq_zero_iff_eval_ΨSq {x y : F} (h : W.toAffine.Nonsingular x y) (n : ℤ) :
-    n • Point.some x y h = 0 ↔ (W.ΨSq n).eval x = 0 := by
-  rw [Point.smul_some_eq_zero_iff W h n, ← W.evalEval_ψ_sq h.left n]
-  exact ⟨fun h0 => by rw [h0]; exact zero_pow two_ne_zero, fun h0 => (sq_eq_zero_iff).mp h0⟩
-
-private theorem zsmul_some_eq_some_div {x y : F} (h : W.toAffine.Nonsingular x y) {n : ℤ}
-    (hψ : (W.ψ n).evalEval x y ≠ 0) :
-    ∃ (y' : F) (h' : W.toAffine.Nonsingular ((W.Φ n).eval x / (W.ΨSq n).eval x) y'),
-      n • Point.some x y h = Point.some ((W.Φ n).eval x / (W.ΨSq n).eval x) y' h' := by
-  obtain ⟨x', y', h', hP, -, hx⟩ := zsmul_some_eq_some_of_evalEval_ψ_ne_zero W h hψ
-  have hΨ : (W.ΨSq n).eval x ≠ 0 := by
-    rw [← W.evalEval_ψ_sq h.left n]; exact pow_ne_zero 2 hψ
-  obtain rfl : x' = (W.Φ n).eval x / (W.ΨSq n).eval x := by rw [eq_div_iff hΨ]; exact hx
-  exact ⟨y', h', hP⟩
-
-end PortCard
-
-end PortCardMulX
+open WeierstrassCurve WeierstrassCurve.Affine
 
 private theorem solution {F : Type*} [Field F] [DecidableEq F] (W : WeierstrassCurve F) {x y : F}
     (h : W.toAffine.Nonsingular x y) {n : ℤ} (hψ : (W.ψ n).evalEval x y ≠ 0) : ∃ (y' : F)
     (h' : W.toAffine.Nonsingular ((W.Φ n).eval x / (W.ΨSq n).eval x) y'), n •
     WeierstrassCurve.Affine.Point.some x y h = WeierstrassCurve.Affine.Point.some
-    ((W.Φ n).eval x / (W.ΨSq n).eval x) y' h' :=
-  PortCard.zsmul_some_eq_some_div W h hψ
+    ((W.Φ n).eval x / (W.ΨSq n).eval x) y' h' := by
+  rw [← W.evalEval_φ h.left n, ← W.evalEval_ψ_sq h.left n]
+  have key := zsmul_eq_smulEval W h n
+  have hVz : smulEval W x y n 2 ≠ 0 := hψ
+  have hV := key ▸ (n • Jacobian.Point.fromAffine (Point.some x y h)).nonsingular
+  have hQeq : n • Jacobian.Point.fromAffine (Point.some x y h) =
+      Jacobian.Point.mk hV := Jacobian.Point.ext key
+  refine ⟨_, (Jacobian.nonsingular_of_Z_ne_zero hVz).mp hV, ?_⟩
+  calc n • Point.some x y h
+      = Jacobian.Point.toAffineAddEquiv W
+          (n • Jacobian.Point.fromAffine (Point.some x y h)) := by
+        rw [map_zsmul, ← Jacobian.Point.toAffineAddEquiv_symm_apply, AddEquiv.apply_symm_apply]
+    _ = _ := by
+        rw [hQeq, Jacobian.Point.toAffineAddEquiv_apply]
+        exact Jacobian.Point.toAffineLift_of_Z_ne_zero hVz
+
 end FunctionFieldPullback.ZsmulDiv
 
 

@@ -19,6 +19,11 @@ A sound expansion has separate pages for:
 ## Depends on
 
 - [Interactive device state machines](interactive-device-state-machines.md)
+- [Modes of an interactive device](interactive-devices/device-modes.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

@@ -14,6 +14,6 @@
 - [Constant Iso Spec](constant-iso-spec.md)
 - [Constant Hom Equiv comp apply](constant-hom-equiv-comp-apply.md)
 - [Constant Point](constant-point.md)
-- [A monoid scheme with connected underlying scheme acts trivially on a constant scheme](eq-snd-of-connected-space.md)
-- [Connected group schemes act trivially on constant group schemes](smul-eq-snd-of-connected-space.md)
+- [A preconnected scheme with a section acts trivially on a constant scheme](eq-snd-of-connected-space.md)
+- [Preconnected group schemes act trivially on constant group schemes](smul-eq-snd-of-connected-space.md)
 - [Open images of homomorphisms of group schemes are closed](is-closed-range-of-is-open-range-of-is-m.md)

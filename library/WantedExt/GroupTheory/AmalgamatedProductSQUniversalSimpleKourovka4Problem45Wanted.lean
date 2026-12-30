@@ -44,16 +44,6 @@ amalgamated subgroups are proper.
 
 open MathlibExt.GroupTheory.SQUniversalShared
 
-/-- Kourovka 4.45(a) (P. M. Neumann): let `G` be the free product of the countable groups
-`A = G₀`, `B = G₁` amalgamating proper finite subgroups `H ≅ K` (`H = φ₀(C) ≤ A`,
-`K = φ₁(C) ≤ B` for injective `φᵢ` from a finite group `C`; the amalgamated product is Mathlib's
-pushout `Monoid.PushoutI φ`) with `|A : H| > 2` and `|B : K| ≥ 2` (indices may be infinite). Then
-`G` is SQ-universal. -/
-def finiteAmalgamSQUniversal : Prop :=
-  ∀ (G : Fin 2 → Type) [∀ i, Group (G i)] [∀ i, Countable (G i)] (C : Type) [Group C] [Finite C]
-    (φ : ∀ i, C →* G i), (∀ i, Function.Injective (φ i)) → (∀ i, (φ i).range ≠ ⊤) →
-    (φ 0).range.index ≠ 2 → IsSQUniversal (Monoid.PushoutI φ)
-
 /-- Kourovka 4.45(b) (P. M. Neumann): a free product `A *_H B` of free groups `A = F_{r₀}`,
 `B = F_{r₁}` of finite rank amalgamating proper subgroups `H ≅ K` that are free of finite rank
 (`H = φ₀(F_c)`, `K = φ₁(F_c)` for injective `φᵢ`; Mathlib's pushout `Monoid.PushoutI φ`) can be
@@ -61,23 +51,6 @@ simple. -/
 def existsSimpleAmalgamOfFreeGroups : Prop :=
   ∃ (r : Fin 2 → ℕ) (c : ℕ) (φ : ∀ i, FreeGroup (Fin c) →* FreeGroup (Fin (r i))),
     (∀ i, Function.Injective (φ i)) ∧ (∀ i, (φ i).range ≠ ⊤) ∧ IsSimpleGroup (Monoid.PushoutI φ)
-
-/--
-Resolved true: Lossov proves that a free product of countable groups `A`, `B` amalgamating finite
-proper subgroups `H`, `K` with `|A : H| > 2` and `|B : K| ≥ 2` is SQ-universal; the Kourovka Archive
-answers 4.45(a) "Yes, it is". Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in
-Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved
-Problems, Problem 4.45 (P. M. Neumann); resolution: K. I. Lossov, SQ-universality of free products
-with amalgamated finite subgroups, Siberian Math. J. 27 (1986), no. 6, 890-899; M. Burger and S.
-Mozes, Lattices in product of trees, Publ. Math. IHÉS 92 (2000), 151-194, Lossov's main theorem (O.
-V. Belegradek's zbMATH review, Zbl 0611.20021: `A *_C B` with `C` finite, `|A : C| ≥ 2`, `|B : C| ≥
-3` is SQ-universal, answering P. M. Neumann's question); Burger-Mozes, Introduction and Theorem
-5.5(5) (their simple groups are amalgams `F *_E F` of finitely generated free groups over a subgroup
-of finite index, answering Problem 4.45); Kourovka Archive of Solved Problems, Problem 4.45: a) Yes,
-it is; b) Yes, it can (but if one of the indices |A : H|, |B : K| is infinite, then no, it cannot),
-https://doi.org/10.1007/BF00970007.
--/
-public theorem_wanted finiteAmalgamSQUniversal_holds : finiteAmalgamSQUniversal
 
 /--
 Resolved true: Burger and Mozes construct simple amalgamated free products `A *_H B` of free groups

@@ -420,11 +420,12 @@ private theorem tendsto_occPoly_sub {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
 
 /-! ### Two facts about continuous processes -/
 
-/-- For a martingale and finitely many times `r ≤ t`, the integral of `Y t` over the event that
-`Y r ≤ δ` for one of them is at most that of the constant `δ`. -/
+/-- For a supermartingale and finitely many times `r ≤ t`, the integral of `Y t` over the event that
+`Y r ≤ δ` for one of them is at most that of the constant `δ`.
+The supermartingale argument is from `DominanceSweepFixationTimeVarianceIncomplete`. -/
 private theorem finite_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ) (t : ℝ≥0) (δ : ℝ)
+    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ) (t : ℝ≥0) (δ : ℝ)
     (S : Finset ℝ≥0) (ht : ∀ r ∈ S, r ≤ t) :
     (∫ ω in {ω | ∃ r ∈ S, Y r ω ≤ δ}, Y t ω ∂μ) ≤
       ∫ _ in {ω | ∃ r ∈ S, Y r ω ≤ δ}, δ ∂μ := by
@@ -459,14 +460,14 @@ private theorem finite_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
       setIntegral_union hdis hA0 (integrable_const δ).integrableOn
         (integrable_const δ).integrableOn]
     refine add_le_add (ih (fun r hr => ht r (Finset.mem_insert_of_mem hr))) ?_
-    rw [← hY.setIntegral_eq (ht a (Finset.mem_insert_self a S)) hA]
+    refine (hY.setIntegral_le (ht a (Finset.mem_insert_self a S)) hA).trans ?_
     exact setIntegral_mono_on (hY.integrable a).integrableOn
       (integrable_const δ).integrableOn hA0 fun ω hω => hω.1
 
 /-- The countable version of `finite_hit_bound` along `min (u k) t`, for `0 ≤ δ`. -/
 private theorem countable_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ)
+    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ)
     (t : ℝ≥0) (δ : ℝ) (hδ : 0 ≤ δ) (u : ℕ → ℝ≥0) :
     (∫ ω in {ω | ∃ k, Y (min (u k) t) ω ≤ δ}, Y t ω ∂μ) ≤ δ := by
   classical
@@ -503,11 +504,11 @@ private theorem countable_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
              setIntegral_le_integral (integrable_const δ) (Eventually.of_forall fun _ => hδ)
            _ = δ := by simp)
 
-/-- For a fixed time `t`, a.s. a continuous nonnegative martingale that is `0` before `t` is `0`
-at `t`. -/
+/-- For a fixed time `t`, a.s. a continuous nonnegative supermartingale that is `0` before `t`
+is `0` at `t`. -/
 private theorem fixed_time_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ) (hnn : ∀ t ω, 0 ≤ Y t ω)
+    {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ) (hnn : ∀ t ω, 0 ≤ Y t ω)
     (hc : ∀ ω, Continuous fun t => Y t ω) (u : ℕ → ℝ≥0) (hu : DenseRange u)
     (t : ℝ≥0) :
     ∀ᵐ ω ∂μ, ∀ s, s < t → Y s ω = 0 → Y t ω = 0 := by
@@ -552,10 +553,10 @@ private theorem fixed_time_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [min_eq_left (show u k ≤ t from hr.2.le)]
   exact hr.1.le
 
-/-- A nonnegative martingale with continuous paths stays at `0` once it hits `0`. -/
-private theorem ae_stay_zero_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
+/- A nonnegative supermartingale with continuous paths stays at `0` once it hits `0`. -/
+theorem ae_stay_zero_of_supermartingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ)
+    [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ} (hY : Supermartingale Y ℱ μ)
     (hnn : ∀ t ω, 0 ≤ Y t ω) (hc : ∀ ω, Continuous fun t => Y t ω) :
     ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → Y s ω = 0 → Y t ω = 0 := by
   obtain ⟨u, hu⟩ := TopologicalSpace.exists_dense_seq ℝ≥0
@@ -570,6 +571,14 @@ private theorem ae_stay_zero_of_martingale {Ω : Type*} {mΩ : MeasurableSpace �
       ((isOpen_ne_fun (hc ω) continuous_const).inter isOpen_Ioi)
       (show ({r | Y r ω ≠ 0} ∩ Ioi s).Nonempty from ⟨t, ht, hst⟩)
     exact hr.1 (hω k s hr.2 hs)
+
+/-- A nonnegative martingale with continuous paths stays at `0` once it hits `0`. -/
+private theorem ae_stay_zero_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ)
+    (hnn : ∀ t ω, 0 ≤ Y t ω) (hc : ∀ ω, Continuous fun t => Y t ω) :
+    ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → Y s ω = 0 → Y t ω = 0 :=
+  ae_stay_zero_of_supermartingale hY.supermartingale hnn hc
 
 /-- A `[0, 1]`-valued process with continuous paths whose expected occupation time of every
 `[a, 1 - a]` is bounded uniformly in time hits `{0, 1}` almost surely. -/
@@ -712,7 +721,7 @@ private theorem tendsto_integral_occRate {Y : ℝ≥0 → ℝ} (hY : Continuous 
 /-! ### Consequences of the martingale problem -/
 
 /-- The generator of a `C²` function is continuous. -/
-private theorem continuous_generator (σ : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
+theorem continuous_generator (σ : ℝ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     Continuous (generator σ f) := by
   have h1 : ContDiff ℝ 1 (deriv f) := (contDiff_succ_iff_deriv (n := 1)).1 hf |>.2.2
   have hd : Continuous (deriv f) := h1.continuous

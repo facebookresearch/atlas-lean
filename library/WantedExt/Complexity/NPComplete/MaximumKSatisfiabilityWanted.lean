@@ -52,7 +52,7 @@ over `k ≥ 2`.
 
 The instance (variable count, CNF formula as in `Cslib.Logic.LegacyPL.CNF`, bound `K`), the variable
 range condition and the question (an assignment and a sub-list of at least `K` satisfied
-clauses) are those of MAXIMUM SATISFIABILITY (`MaxSatWanted`); `WellFormed k` adds that every
+clauses) are those of MAXIMUM SATISFIABILITY (`MaxSatDefs`); `WellFormed k` adds that every
 clause has at most `k` literals, as `MaxTwoSatWanted` does for `k = 2`, and that `K` is positive
 (the source's "positive integer K").
 

@@ -162,6 +162,35 @@ theorem normalizedTarget_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
   · exact (isoClosure_le_iff _ _).mpr (normalizedTarget_le_isoClosure e P)
   · exact monotone_isoClosure (le_sup_left : P ≤ normalizedTarget e P)
 
+/-- Obtain `LocallySmall.{w} C` from `LocallySmall.{w} D` and faithfulness of `e.functor`. The
+field `hP.locallySmall` of `hP : P.IsCardinalForSmallObjectArgument κ` is a special case. -/
+theorem source_locallySmall (e : C ≌ D) [LocallySmall.{w} D] : LocallySmall.{w} C :=
+  locallySmall_of_faithful e.functor
+
+/-- Transfer `HasPushouts D` along `e` to obtain `HasPushouts C`. The field `hP.hasPushouts` of
+`hP : P.IsCardinalForSmallObjectArgument κ` is a special case. -/
+theorem source_hasPushouts (e : C ≌ D) [HasPushouts D] : HasPushouts C :=
+  Adjunction.hasColimitsOfShape_of_equivalence e.functor
+
+/-- Transfer `HasCoproducts.{w} D` along `e` to obtain `HasCoproducts.{w} C`. The field
+`hP.hasCoproducts` of `hP : P.IsCardinalForSmallObjectArgument κ` is a special case. -/
+theorem source_hasCoproducts (e : C ≌ D) [HasCoproducts.{w} D] : HasCoproducts.{w} C := by
+  intro J
+  exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
+
+/-- Obtain `HasIterationOfShape κ.ord.ToType C` from `HasIterationOfShape κ.ord.ToType D` by
+transferring colimits of that ordinal and of `Set.Iio j` at successor-limit stages `j`. No
+regularity of `κ` is needed; the field `hP.hasIterationOfShape` of
+`hP : P.IsCardinalForSmallObjectArgument κ` is a special case. -/
+theorem source_hasIteration (e : C ≌ D) (κ : Cardinal.{w}) [OrderBot κ.ord.ToType]
+    [h : HasIterationOfShape κ.ord.ToType D] : HasIterationOfShape κ.ord.ToType C :=
+  { hasColimitsOfShape :=
+      Adjunction.hasColimitsOfShape_of_equivalence e.functor
+    hasColimitsOfShape_of_isSuccLimit := fun j hj => by
+      let _ : HasColimitsOfShape (Set.Iio j) D :=
+        h.hasColimitsOfShape_of_isSuccLimit j hj
+      exact Adjunction.hasColimitsOfShape_of_equivalence e.functor }
+
 section SameCardinal
 
 variable (e : C ≌ D) (P : MorphismProperty D)
@@ -169,34 +198,6 @@ variable (e : C ≌ D) (P : MorphismProperty D)
   (hP : P.IsCardinalForSmallObjectArgument κ)
 
 include e P hP
-
-/-- Obtain `LocallySmall.{w} C` from `hP.locallySmall` and faithfulness of `e.functor`. -/
-theorem source_locallySmall : LocallySmall.{w} C := by
-  let _ : LocallySmall.{w} D := hP.locallySmall
-  exact locallySmall_of_faithful e.functor
-
-/-- Transfer `hP.hasPushouts` along `e` to obtain `HasPushouts C`. -/
-theorem source_hasPushouts : HasPushouts C := by
-  let _ : HasPushouts D := hP.hasPushouts
-  exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
-
-/-- Transfer `hP.hasCoproducts` along `e` to obtain `HasCoproducts.{w} C`. -/
-theorem source_hasCoproducts : HasCoproducts.{w} C := by
-  let _ : HasCoproducts.{w} D := hP.hasCoproducts
-  intro J
-  exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
-
-/-- Obtain `HasIterationOfShape κ.ord.ToType C` by transferring colimits of that ordinal and of
-`Set.Iio j` at successor-limit stages `j`. -/
-theorem source_hasIteration : HasIterationOfShape κ.ord.ToType C := by
-  let _ : HasIterationOfShape κ.ord.ToType D := hP.hasIterationOfShape
-  exact
-    { hasColimitsOfShape :=
-        Adjunction.hasColimitsOfShape_of_equivalence e.functor
-      hasColimitsOfShape_of_isSuccLimit := fun j hj => by
-        let _ : HasColimitsOfShape (Set.Iio j) D :=
-          hP.hasIterationOfShape.hasColimitsOfShape_of_isSuccLimit j hj
-        exact Adjunction.hasColimitsOfShape_of_equivalence e.functor }
 
 /-- If `P.IsCardinalForSmallObjectArgument κ`, then `(normalizedTarget e
 P).IsCardinalForSmallObjectArgument κ`. -/
@@ -217,10 +218,14 @@ theorem normalizedTarget_eligible :
 theorem family_eligible : (family e P).IsCardinalForSmallObjectArgument κ := by
   let _ : P.IsSmall.{w} := hP.isSmall
   let _ : (family e P).IsSmall.{w} := family_isSmall e P
-  let _ : LocallySmall.{w} C := source_locallySmall e P κ hP
-  let _ : HasPushouts C := source_hasPushouts e P κ hP
-  let _ : HasCoproducts.{w} C := source_hasCoproducts e P κ hP
-  let _ : HasIterationOfShape κ.ord.ToType C := source_hasIteration e P κ hP
+  let _ : LocallySmall.{w} D := hP.locallySmall
+  let _ : HasPushouts D := hP.hasPushouts
+  let _ : HasCoproducts.{w} D := hP.hasCoproducts
+  let _ : HasIterationOfShape κ.ord.ToType D := hP.hasIterationOfShape
+  let _ : LocallySmall.{w} C := source_locallySmall e
+  let _ : HasPushouts C := source_hasPushouts e
+  let _ : HasCoproducts.{w} C := source_hasCoproducts e
+  let _ : HasIterationOfShape κ.ord.ToType C := source_hasIteration e κ
   let _ : (normalizedTarget e P).IsCardinalForSmallObjectArgument κ :=
     normalizedTarget_eligible e P κ hP
   exact IsCardinalForSmallObjectArgument.of_fullyFaithful
@@ -229,21 +234,24 @@ theorem family_eligible : (family e P).IsCardinalForSmallObjectArgument κ := by
 
 end SameCardinal
 
+/-- The morphism property `(weakEquivalences D).inverseImage e.functor` on `C`. Only the weak
+equivalences of `D` are needed; a model structure on `D` is a special case. -/
+def weakProperty [CategoryWithWeakEquivalences D] (e : C ≌ D) : MorphismProperty C :=
+  (weakEquivalences D).inverseImage e.functor
+
+/-- The morphism property `(cofibrations D).inverseImage e.functor` on `C`. Only the cofibrations
+of `D` are needed; a model structure on `D` is a special case. -/
+def cofibrationProperty [CategoryWithCofibrations D] (e : C ≌ D) : MorphismProperty C :=
+  (cofibrations D).inverseImage e.functor
+
+/-- The morphism property `(fibrations D).inverseImage e.functor` on `C`. Only the fibrations of
+`D` are needed; a model structure on `D` is a special case. -/
+def fibrationProperty [CategoryWithFibrations D] (e : C ≌ D) : MorphismProperty C :=
+  (fibrations D).inverseImage e.functor
+
 section ModelAndData
 
 variable [ModelCategory D]
-
-/-- The morphism property `(weakEquivalences D).inverseImage e.functor` on `C`. -/
-def weakProperty (e : C ≌ D) : MorphismProperty C :=
-  (weakEquivalences D).inverseImage e.functor
-
-/-- The morphism property `(cofibrations D).inverseImage e.functor` on `C`. -/
-def cofibrationProperty (e : C ≌ D) : MorphismProperty C :=
-  (cofibrations D).inverseImage e.functor
-
-/-- The morphism property `(fibrations D).inverseImage e.functor` on `C`. -/
-def fibrationProperty (e : C ≌ D) : MorphismProperty C :=
-  (fibrations D).inverseImage e.functor
 
 /-- Apply `ModelCategory.transport e` using `cofibrationProperty e`, `fibrationProperty e`, and
 `weakProperty e` as the classes on `C`. -/

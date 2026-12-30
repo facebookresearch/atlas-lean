@@ -551,9 +551,6 @@ private theorem polyPaint (b : Bool) : IsPolyTime (paint b) := by
   rw [← h]
   exact polyScan _ _ _
 
-private theorem polyEncodeBits : IsPolyTime (bitEncode : Bits → Bits) :=
-  KeyTheorems.PHCollapse.polyEncode
-
 open Cslib.Complexity Turing TM2Program in
 private theorem polyLengthNat : IsPolyTime (fun x : Bits => encodeNat x.length) := by
   let comp := PolynomialEncoding.UnaryNat.component false
@@ -579,7 +576,7 @@ private theorem polyEdgeChunk :
   have ht := polyConst [true]
   have hu := (hb.comp (hb.comp polyTail)).comp (polyPaint false)
   have h := polyAppend (polyAppend (polyAppend (polyAppend ha ht) hu) ht) (hb.comp ha)
-  exact (h.comp polyEncodeBits).comp polyDelimit
+  exact (h.comp KeyTheorems.PHCollapse.polyEncode).comp polyDelimit
 
 private def pairedRows (u : Bits) : Bits :=
   walk (fun _ p xs => walk edgeChunk p [] xs.tail) [] [] u
@@ -636,7 +633,7 @@ private theorem pairedRows_encode (u : Bits) :
 private def universal (u : Bits) : Bits := delimit (bitEncode (paint true u))
 
 private theorem polyUniversal : IsPolyTime universal :=
-  ((polyPaint true).comp polyEncodeBits).comp polyDelimit
+  ((polyPaint true).comp KeyTheorems.PHCollapse.polyEncode).comp polyDelimit
 
 private def copies (u k : Bits) : Bits :=
   walk (fun c _ _ => c) (universal u) [] k

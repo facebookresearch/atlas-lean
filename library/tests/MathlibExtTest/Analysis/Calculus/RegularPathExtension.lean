@@ -23,7 +23,7 @@ example (γ : ℝ → ℝ) : tangentExtension (a := -1) (b := 2) (by norm_num) �
 example : let G := tangentExtension (a := (0 : ℝ)) (b := 1) zero_le_one (fun t : ℝ => t ^ 2)
     G (-1) = 0 ∧ G 2 = 3 ∧ deriv G 1 = 2 := by
   have hγ : ContDiffOn ℝ 1 (fun t : ℝ => t ^ 2) (Icc 0 1) := by fun_prop
-  obtain ⟨-, -, hd, hl, hr⟩ := tangentExtension_spec zero_lt_one hγ
+  obtain ⟨-, -, hd, hl, hr⟩ := tangentExtension_spec zero_le_one hγ
   have hv (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
       derivWithin (fun u : ℝ => u ^ 2) (Icc 0 1) t = 2 * t := by
     simpa using (hasDerivAt_pow 2 t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one t ht)
@@ -42,6 +42,6 @@ example : ∃ ε : ℝ, 0 < ε ∧ ∃ G : ℝ → Fin 2 → ℝ,
     have hd : HasDerivAt γ (fun _ : Fin 2 => (1 : ℝ)) t := hasDerivAt_pi.mpr fun _ => hasDerivAt_id' _
     rw [hd.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one t ht)]
     intro h; have := congrFun h 0; norm_num at this
-  obtain ⟨ε, hε, G, heq, hC, hvel⟩ := exists_regular_extension zero_lt_one hγ hreg
+  obtain ⟨ε, hε, G, heq, hC, hvel⟩ := exists_regular_extension hγ hreg
   refine ⟨ε, hε, G, by simpa using hC, heq (show (0 : ℝ) ∈ Icc 0 1 by norm_num), ?_⟩
   exact hvel 0 ⟨by linarith, by linarith⟩

@@ -40,8 +40,6 @@ open Domains.Biology.ActiveContractionTensor
 private noncomputable def b : Module.Basis (Fin 3) ℝ (Fin 3 → ℝ) :=
   Pi.basisFun ℝ (Fin 3)
 
-private noncomputable def collagen : Fin 2 → (Fin 3 → ℝ) := fun i => b i.castSucc
-
 private noncomputable def stretch : Fin 3 → ℝ := fun i => if i = 2 then 1 / 4 else 2
 
 private noncomputable def Fa : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) :=
@@ -52,23 +50,6 @@ private theorem stretch_zero : stretch 0 = 2 := by simp [stretch]
 private theorem stretch_one : stretch 1 = 2 := by simp [stretch]
 
 private theorem stretch_two : stretch 2 = 1 / 4 := by simp [stretch]
-
-private theorem h_collagen :
-    ∀ i : Fin 2, ∃ t : ℝ, t ≠ 0 ∧ b i.castSucc = t • collagen i := by
-  intro i
-  exact ⟨1, one_ne_zero, by simp [collagen]⟩
-
-private theorem h_transverse :
-    b 2 ∉ Submodule.span ℝ ({b 0, b 1} : Set (Fin 3 → ℝ)) := by
-  intro hmem
-  rw [Submodule.mem_span_pair] at hmem
-  obtain ⟨a, c, h⟩ := hmem
-  have h20 : b.dualBasis 2 (b 0) = 0 := by simp
-  have h21 : b.dualBasis 2 (b 1) = 0 := by simp
-  have h22 : b.dualBasis 2 (b 2) = 1 := by simp
-  have hcon := congrArg (b.dualBasis 2) h
-  simp only [map_add, map_smul, h20, h21, h22, smul_zero, add_zero] at hcon
-  exact zero_ne_one hcon
 
 private theorem h_directions (i : Fin 3) : Fa (b i) = stretch i • b i := by
   simp only [Fa, Matrix.toLin_self, Matrix.diagonal_apply, Fin.sum_univ_three]
@@ -95,8 +76,8 @@ private theorem concrete_facts :
     Fa = (2 : ℝ) • (b.dualBasis 0).smulRight (b 0) +
       (2 : ℝ) • (b.dualBasis 1).smulRight (b 1) +
       ((2 : ℝ) ^ (-2 : ℤ)) • (b.dualBasis 2).smulRight (b 2) :=
-  active_contraction_tensor _ b collagen h_collagen h_transverse Fa LinearMap.id Fa
-    stretch 2 h_decomposition h_directions stretch_zero stretch_one two_pos h_detF
+  active_contraction_tensor _ b Fa LinearMap.id Fa
+    stretch 2 h_decomposition h_directions stretch_zero stretch_one h_detF
     LinearMap.det_id
 
 private theorem concrete_dual_values :
@@ -158,8 +139,6 @@ private noncomputable def b₂ : Module.Basis (Fin 3) ℝ (Fin 3 → ℝ) :=
 private theorem b₂_eq_v (i : Fin 3) : b₂ i = v i :=
   Module.Basis.mk_apply hli hsp i
 
-private noncomputable def collagen₂ : Fin 2 → (Fin 3 → ℝ) := fun i => b₂ i.castSucc
-
 private noncomputable def stretch₂ : Fin 3 → ℝ := fun i => if i = 2 then 1 / 4 else 2
 
 private noncomputable def Fa₂ : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) :=
@@ -174,23 +153,6 @@ private noncomputable def Fe : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) :=
 private theorem stretch₂_zero : stretch₂ 0 = 2 := by simp [stretch₂]
 
 private theorem stretch₂_one : stretch₂ 1 = 2 := by simp [stretch₂]
-
-private theorem h_collagen₂ :
-    ∀ i : Fin 2, ∃ t : ℝ, t ≠ 0 ∧ b₂ i.castSucc = t • collagen₂ i := by
-  intro i
-  exact ⟨1, one_ne_zero, by simp [collagen₂]⟩
-
-private theorem h_transverse₂ :
-    b₂ 2 ∉ Submodule.span ℝ ({b₂ 0, b₂ 1} : Set (Fin 3 → ℝ)) := by
-  intro hmem
-  rw [Submodule.mem_span_pair] at hmem
-  obtain ⟨a, c, h⟩ := hmem
-  have h20 : b₂.dualBasis 2 (b₂ 0) = 0 := by rw [Module.Basis.dualBasis_apply_self b₂]; simp
-  have h21 : b₂.dualBasis 2 (b₂ 1) = 0 := by rw [Module.Basis.dualBasis_apply_self b₂]; simp
-  have h22 : b₂.dualBasis 2 (b₂ 2) = 1 := by rw [Module.Basis.dualBasis_apply_self b₂]; simp
-  have hcon := congrArg (b₂.dualBasis 2) h
-  simp only [map_add, map_smul, h20, h21, h22, smul_zero, add_zero] at hcon
-  exact zero_ne_one hcon
 
 private theorem h_directions₂ (i : Fin 3) : Fa₂ (b₂ i) = stretch₂ i • b₂ i := by
   simp only [Fa₂, Matrix.toLin_self, Matrix.diagonal_apply, Fin.sum_univ_three]
@@ -235,8 +197,8 @@ private theorem concrete_facts₂ :
     Fa₂ = (2 : ℝ) • (b₂.dualBasis 0).smulRight (b₂ 0) +
       (2 : ℝ) • (b₂.dualBasis 1).smulRight (b₂ 1) +
       ((2 : ℝ) ^ (-2 : ℤ)) • (b₂.dualBasis 2).smulRight (b₂ 2) :=
-  active_contraction_tensor _ b₂ collagen₂ h_collagen₂ h_transverse₂ (Fe.comp Fa₂) Fe Fa₂
-    stretch₂ 2 rfl h_directions₂ stretch₂_zero stretch₂_one two_pos h_detF₂ h_detFe
+  active_contraction_tensor _ b₂ (Fe.comp Fa₂) Fe Fa₂
+    stretch₂ 2 rfl h_directions₂ stretch₂_zero stretch₂_one h_detF₂ h_detFe
 
 private theorem concrete_dual_values₂ :
     b₂.dualBasis 0 (b₂ 1) = 0 ∧ b₂.dualBasis 2 (b₂ 2) = 1 := by

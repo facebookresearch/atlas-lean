@@ -12,3 +12,4 @@ Every index is seen already in a singleton subfamily. No largest finite subfamil
 - [The supremum of a union (`sSup_union`)](the-supremum-of-a-union.md). This evaluates a supremum after separating a family into two parts.
 - [Bounding the supremum of pointwise products (`iSup_mul_le`)](bounding-the-supremum-of-pointwise-products.md). This bounds the supremum of a family of products in terms of the separate suprema.
 - [Discarding a finite prefix of an increasing sequence (`Monotone.iSup_nat_add`)](discarding-a-finite-prefix-of-an-increasing-sequ.md). This describes a case where a tail subfamily already has the full supremum.
+- [When an indexed supremum is strictly above the least element](bot-lt-isup.md)

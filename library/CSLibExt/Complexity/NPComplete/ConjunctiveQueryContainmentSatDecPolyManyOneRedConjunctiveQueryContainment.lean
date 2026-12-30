@@ -14,10 +14,12 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Databases.ConjunctiveQueries
 public import CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentDefs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
-import CSLibExt.Computability.Complexity.Karp.ColorComplete
+import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
+import CSLibExt.Computability.Complexity.Karp.HamPathCheck
 import MathlibExt.Computability.TuringMachine.Composition
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
 # SAT reduces to conjunctive query containment
@@ -43,13 +45,14 @@ open Cslib.Databases.ConjunctiveQueries
 open Cslib.Complexity.Karp MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-private def ones : ℕ → PosNum
+def ones : ℕ → PosNum
   | 0 => .one
   | n + 1 => .bit1 (ones n)
 
-private def vertex (n : ℕ) : ℕ := (ones n : ℕ)
+-- Both query reductions name vertex `n` by the number whose binary expansion is `n + 1` ones.
+def vertex (n : ℕ) : ℕ := (ones n : ℕ)
 
-private theorem vertex_code (n : ℕ) :
+theorem vertex_code (n : ℕ) :
     bitEncode (vertex n) = List.replicate (n + 1) true := by
   change Computability.encodeNum ((ones n : ℕ) : Num) = _
   rw [PosNum.of_to_nat]
@@ -58,7 +61,7 @@ private theorem vertex_code (n : ℕ) :
   | zero => rfl
   | succ n ih => simp [ones, Computability.encodePosNum, List.replicate_succ, ih]
 
-private theorem vertex_injective : Function.Injective vertex := by
+theorem vertex_injective : Function.Injective vertex := by
   intro u v h
   have hc := congrArg (fun n => (bitEncode n).length) h
   simp only [vertex_code, List.length_replicate] at hc
@@ -201,10 +204,7 @@ private theorem scan_edges (es : List (ℕ × ℕ)) :
     have hout : bitEncode (graphBody ((u, v) :: es)) =
         delimit (bitEncode ((0, [vertex u, vertex v]) : ℕ × List ℕ)) ++
           bitEncode (graphBody es) := rfl
-    have hx : edgeBits ((u, v) :: es) = List.replicate u true ++
-        false :: (List.replicate v true ++ false :: edgeBits es) := by
-      simp [edgeBits, List.append_assoc]
-    rw [hx, scan_edge, ih, hout]
+    rw [HamVerify.edgeBits_cons, scan_edge, ih, hout]
 
 private theorem scan_count (n : ℕ) (r : List Bool) :
     scan scanStep (fun _ => []) (false, false) (List.replicate n true ++ false :: r) =
@@ -213,40 +213,52 @@ private theorem scan_count (n : ℕ) (r : List Bool) :
   | zero => rfl
   | succ n ih => simp [List.replicate_succ, scan, scanStep, ih]
 
+section
+
+-- Both scanners emit the header once, and the trailer only on nonempty inputs.
+variable (step : (Bool × Bool) → Bool → (Bool × Bool) × List Bool) (header trailer : List Bool)
+
+def streamStep (q : Option (Bool × Bool)) (b : Bool) :
+    Option (Bool × Bool) × List Bool :=
+  match q with
+  | none => (some (step (false, false) b).1, header ++ (step (false, false) b).2)
+  | some p => (some (step p b).1, (step p b).2)
+
+def streamFinish : Option (Bool × Bool) → List Bool
+  | none => header
+  | some _ => trailer
+
+def prefixedScan : List Bool → List Bool :=
+  scan (streamStep step header) (streamFinish header trailer) none
+
+theorem prefixedScan_cons (b : Bool) (x : List Bool) :
+    prefixedScan step header trailer (b :: x) =
+      header ++ scan step (fun _ => trailer) (false, false) (b :: x) := by
+  have stream_some (q : Bool × Bool) (xs : List Bool) :
+      scan (streamStep step header) (streamFinish header trailer) (some q) xs =
+        scan step (fun _ => trailer) q xs := by
+    induction xs generalizing q with
+    | nil => rfl
+    | cons b xs ih => simp [scan, streamStep, ih]
+  simp [prefixedScan, scan, streamStep, stream_some, List.append_assoc]
+
+end
+
 private def queryPrefix : List Bool :=
   delimit (bitEncode (([], palette) : List ℕ × List (ℕ × List ℕ))) ++ [false]
 
-private def streamStep (q : Option (Bool × Bool)) (b : Bool) :
-    Option (Bool × Bool) × List Bool :=
-  match q with
-  | none => (some (scanStep (false, false) b).1, queryPrefix ++ (scanStep (false, false) b).2)
-  | some p => (some (scanStep p b).1, (scanStep p b).2)
-
-private def streamFinish : Option (Bool × Bool) → List Bool
-  | none => queryPrefix
-  | some _ => []
-
-private def streamReduce : List Bool → List Bool := scan streamStep streamFinish none
-
-private theorem stream_some (q : Bool × Bool) (x : List Bool) :
-    scan streamStep streamFinish (some q) x = scan scanStep (fun _ => []) q x := by
-  induction x generalizing q with
-  | nil => rfl
-  | cons b x ih => simp [scan, streamStep, ih]
+private def streamReduce : List Bool → List Bool := prefixedScan scanStep queryPrefix []
 
 private theorem stream_prefix (x : List Bool) :
     streamReduce x = queryPrefix ++ scan scanStep (fun _ => []) (false, false) x := by
   cases x with
   | nil => rfl
-  | cons b x => simp [streamReduce, scan, streamStep, stream_some, List.append_assoc]
+  | cons b x => exact prefixedScan_cons scanStep queryPrefix [] b x
 
 private theorem stream_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
     streamReduce (encodeE n es) = bitEncode (graphInstance es) := by
   rw [stream_prefix, encodeE_eq, scan_count, scan_edges]
   rfl
-
-private theorem stream_poly : Cslib.Complexity.IsPolyTime streamReduce :=
-  polyScan streamStep streamFinish none
 
 private theorem stream_correct (n : ℕ) (es : List (ℕ × ℕ))
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
@@ -258,6 +270,17 @@ private theorem stream_correct (n : ℕ) (es : List (ℕ × ℕ))
     decide_eq_true_eq, graph_wellFormed, true_and, graph_feasible,
     colorable_iff_exists_colProper hb]
 
+-- A translation need only handle the loopless graphs produced by `reduceCol`.
+theorem satDec_polyManyOneRed_of_coloring {D : Cslib.Complexity.DecisionProblem}
+    {f : List Bool → List Bool} (hf : Cslib.Complexity.IsPolyTime f)
+    (h : ∀ (n : ℕ) (es : List (ℕ × ℕ)), (∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) →
+      col3Dec (encodeE n es) = D (f (encodeE n es))) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
+  refine ⟨f ∘ reduceCol, isPolyTime_reduceCol.comp hf, fun x => ?_⟩
+  obtain ⟨n, es, hx, hb⟩ := GraphColoring.Hardness.reduceCol_range x
+  rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply, hx]
+  exact h n es hb
+
 /-- **SAT reduces to CONJUNCTIVE QUERY CONTAINMENT.** The reduction is polynomial-time and
 preserves the decision on every bit string.
 
@@ -267,19 +290,6 @@ public theorem satDec_polyManyOneRed_conjunctiveQueryContainment :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec conjunctiveQueryContainmentDec
     := by
-  refine ⟨streamReduce ∘ Cslib.Complexity.Karp.reduceCol,
-    Cslib.Complexity.Karp.isPolyTime_reduceCol.comp stream_poly, ?_⟩
-  intro x
-  apply (Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol x).trans
-  cases hd : Cslib.CookLevin.decodeCNF x with
-  | some φ =>
-    simp only [Function.comp_apply, reduceCol, hd, toCol]
-    apply stream_correct
-    intro e he
-    exact (Cslib.Complexity.Karp.colGood_colSt φ).em_lt e (List.mem_reverse.1 he)
-  | none =>
-    simp only [Function.comp_apply, reduceCol, hd, noCol]
-    apply stream_correct
-    decide
+  exact satDec_polyManyOneRed_of_coloring (f := streamReduce) (polyScan _ _ _) stream_correct
 
 end MetaMathlibExt.Complexity.NPComplete.ConjunctiveQueryContainment

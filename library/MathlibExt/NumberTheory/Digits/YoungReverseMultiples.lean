@@ -289,29 +289,6 @@ private theorem chain_len (g k : ℕ) (xs ys cs : List ℕ) (h : IsCarryChain g 
     · simp [h1]
     · simp [h2]
 
-private theorem chain_take (g k : ℕ) (m : ℕ) : ∀ (xs ys cs : List ℕ),
-    IsCarryChain g k xs ys cs → IsCarryChain g k (xs.take m) (ys.take m) (cs.take (m+1)) := by
-  induction m with
-  | zero =>
-    intro xs ys cs h
-    cases h with
-    | nil c =>
-      simp only [List.take_zero]
-      exact IsCarryChain.nil c
-    | cons x y c₀ c₁ xs ys cs hstep htail =>
-      simp only [List.take_zero]
-      exact IsCarryChain.nil c₀
-  | succ m ih =>
-    intro xs ys cs h
-    cases h with
-    | nil c =>
-      simp only [List.take_nil, List.take_succ_cons]
-      exact IsCarryChain.nil c
-    | cons x y c₀ c₁ xs ys cs hstep htail =>
-      simp only [List.take_succ_cons]
-      have htail' := ih xs ys (c₁ :: cs) htail
-      exact IsCarryChain.cons x y c₀ c₁ (xs.take m) (ys.take m) _ hstep htail'
-
 private theorem chain_drop (g k : ℕ) (m : ℕ) : ∀ (xs ys cs : List ℕ),
     (h : IsCarryChain g k xs ys cs) → m ≤ xs.length →
     IsCarryChain g k (xs.drop m) (ys.drop m) (cs.drop m) := by

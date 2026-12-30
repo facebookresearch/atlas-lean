@@ -13,6 +13,7 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Galois descent bound for the last minimum of a homomorphism lattice](last-minimum-under-galois-descent.md)
 - [Submultiplicativity of last minima of homomorphism lattices](last-minimum-under-composition.md)
 - [Autissier's matrix lemma](autissier-matrix-lemma-proof/README.md)
+- [Evaluation of theta sections](evaluation-of-theta-sections/README.md)
 - [Gaudron–Rémond period theorem](period-theorem-proof/README.md)
 - [Field of definition of the endomorphisms of a product of isogenous abelian varieties](silverberg-field-of-definition.md)
 - [Last minimum of a lattice of homomorphisms from an abelian subvariety](last-minimum-from-an-abelian-subvariety.md)

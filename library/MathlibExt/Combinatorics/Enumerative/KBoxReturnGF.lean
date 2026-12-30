@@ -295,27 +295,27 @@ private theorem mem_walks {k h n : ℕ} {w : List Bool} :
   simp only [Nat.add_mul, one_mul]
   omega
 
-private noncomputable def walkGF (k h : ℕ) (z : Polynomial ℤ) :
-    PowerSeries (Polynomial ℤ) :=
-  PowerSeries.mk fun n => ∑ w ∈ walks k h n, z ^ visits (boolStep k) h w
+private theorem walks_zero (k : ℕ) : walks k 0 0 = {[]} := by
+  ext w
+  constructor
+  · intro hw
+    obtain ⟨hw, _, he⟩ := mem_walks.mp hw
+    rw [bool_rise, hw] at he
+    simpa using List.eq_nil_of_length_eq_zero (by rw [bool_length, hw]; omega)
+  · intro hw
+    have : w = [] := by simpa using hw
+    simp [this, mem_walks, Walk, Stays]
 
-private theorem walkGF_succ (k h : ℕ) (z : Polynomial ℤ) :
-    walkGF k (h + 1) z = walkGF k 0 1 * walkGF k h z := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  simp only [PowerSeries.coeff_mul, walkGF, PowerSeries.coeff_mk, one_pow, Nat.cast_succ]
+/-- Weights that factor at the first descent below the initial height give a convolution. -/
+private theorem sum_walks_cut {R : Type*} [NonUnitalNonAssocSemiring R] (k h n : ℕ)
+    (f l r : List Bool → R)
+    (score : ∀ {a b}, Walk (boolStep k) 0 a → f (a ++ true :: b) = l a * r b) :
+    (∑ w ∈ walks k (h + 1) n, f w) = ∑ ij ∈ Finset.antidiagonal n,
+      (∑ a ∈ walks k 0 ij.1, l a) * ∑ b ∈ walks k h ij.2, r b := by
   symm
-  have hsum (ij : ℕ × ℕ) :
-      (∑ _w ∈ walks k 0 ij.1, (1 : Polynomial ℤ)) *
-          (∑ w ∈ walks k h ij.2, z ^ visits (boolStep k) h w) =
-        ∑ p ∈ (walks k 0 ij.1) ×ˢ (walks k h ij.2), z ^ visits (boolStep k) h p.2 := by
-    rw [Finset.sum_product, Finset.sum_mul]
-    simp only [one_mul]
-  simp only [hsum]
+  simp only [Finset.sum_mul_sum, ← Finset.sum_product']
   rw [Finset.sum_sigma' (Finset.antidiagonal n)
-    (fun ij => walks k 0 ij.1 ×ˢ walks k h ij.2)
-    (fun _ p => z ^ visits (boolStep k) h p.2)]
+    (fun ij => walks k 0 ij.1 ×ˢ walks k h ij.2) (fun _ p => l p.1 * r p.2)]
   refine Finset.sum_bij (fun p _ => p.2.1 ++ true :: p.2.2) ?_ ?_ ?_ ?_
   · intro p hp
     obtain ⟨hn, ha, hb⟩ := (Finset.mem_sigma.mp hp).imp Finset.mem_antidiagonal.mp
@@ -340,7 +340,47 @@ private theorem walkGF_succ (k h : ℕ) (z : Polynomial ℤ) :
         Finset.mem_product.mpr ⟨mem_walks.mpr ⟨rfl, ha⟩, mem_walks.mpr ⟨rfl, hb⟩⟩⟩, rfl⟩
   · intro p hp
     have ha := (Finset.mem_product.mp (Finset.mem_sigma.mp hp).2).1
-    rw [visits_append_true (mem_walks.mp ha).2]
+    exact (score (mem_walks.mp ha).2).symm
+
+private theorem no_true_head {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    w.head? ≠ some true := by
+  cases w with
+  | nil => simp
+  | cons a w =>
+      cases a with
+      | false => simp
+      | true =>
+          have hs := (stays_iff _ _ _).mp hw.1 1 (by simp)
+          simp [boolStep] at hs
+
+private theorem sum_walks_zero_succ {R : Type*} [AddCommMonoid R] (k n : ℕ) (f : List Bool → R) :
+    (∑ w ∈ walks k 0 (n + 1), f w) = ∑ w ∈ walks k (k + 1) n, f (false :: w) := by
+  symm
+  refine Finset.sum_bij (fun w _ => false :: w) ?_ (fun _ _ _ _ h => (List.cons.inj h).2)
+    ?_ (fun _ _ => rfl)
+  · intro w hw
+    obtain ⟨hn, hw⟩ := mem_walks.mp hw
+    simpa [mem_walks, Walk, Stays, boolStep, hn, add_assoc] using hw
+  · intro w hw
+    obtain ⟨hn, hp⟩ := mem_walks.mp hw
+    rcases w with _ | ⟨_ | _, w⟩
+    · simp at hn
+    · exact ⟨w, mem_walks.mpr ⟨by simpa using hn,
+        by simpa [Walk, Stays, boolStep, add_assoc] using hp⟩, rfl⟩
+    · exact (no_true_head hp rfl).elim
+
+private noncomputable def walkGF (k h : ℕ) (z : Polynomial ℤ) :
+    PowerSeries (Polynomial ℤ) :=
+  PowerSeries.mk fun n => ∑ w ∈ walks k h n, z ^ visits (boolStep k) h w
+
+private theorem walkGF_succ (k h : ℕ) (z : Polynomial ℤ) :
+    walkGF k (h + 1) z = walkGF k 0 1 * walkGF k h z := by
+  apply PowerSeries.ext
+  intro n
+  simp only [PowerSeries.coeff_mul, walkGF, PowerSeries.coeff_mk]
+  apply sum_walks_cut
+  intro a b ha
+  simp only [Nat.cast_succ, visits_append_true ha, one_pow, one_mul]
 
 private theorem walkGF_eq_pow (k h : ℕ) (z : Polynomial ℤ) :
     walkGF k h z = walkGF k 0 1 ^ h * walkGF k 0 z := by
@@ -350,47 +390,14 @@ private theorem walkGF_eq_pow (k h : ℕ) (z : Polynomial ℤ) :
 
 private theorem walkGF_zero_height (k : ℕ) (z : Polynomial ℤ) :
     walkGF k 0 z = 1 + PowerSeries.C z * PowerSeries.X * walkGF k (k + 1) z := by
-  classical
   apply PowerSeries.ext
   intro n
   rw [mul_assoc, map_add, PowerSeries.coeff_one, PowerSeries.coeff_C_mul]
   cases n with
-  | zero =>
-    have hz : walks k 0 0 = {[]} := by
-      ext w
-      constructor
-      · intro hw
-        obtain ⟨hw, _, he⟩ := mem_walks.mp hw
-        rw [bool_rise, hw] at he
-        simpa using List.eq_nil_of_length_eq_zero (by rw [bool_length, hw]; omega)
-      · intro hw
-        have : w = [] := by simpa using hw
-        simp [this, mem_walks, Walk, Stays]
-    simp [walkGF, hz, PowerSeries.coeff_zero_X_mul, visits]
+  | zero => simp [walkGF, walks_zero, PowerSeries.coeff_zero_X_mul, visits]
   | succ n =>
-    simp only [Nat.succ_ne_zero, ite_false, zero_add, PowerSeries.coeff_succ_X_mul,
-      walkGF, PowerSeries.coeff_mk, Finset.mul_sum]
-    symm
-    refine Finset.sum_bij (fun w _ => false :: w) ?_ ?_ ?_ ?_
-    · intro w hw
-      obtain ⟨hn, hw⟩ := mem_walks.mp hw
-      simpa [mem_walks, Walk, Stays, boolStep, hn, add_assoc] using hw
-    · intro a _ b _ hab
-      exact (List.cons.inj hab).2
-    · intro w hw
-      obtain ⟨hw₁, hw₂⟩ := mem_walks.mp hw
-      cases w with
-      | nil => simp at hw₁
-      | cons b w =>
-        cases b with
-        | false =>
-          exact ⟨w, mem_walks.mpr ⟨by simpa using hw₁,
-            by simpa [Walk, Stays, boolStep, add_assoc] using hw₂⟩, rfl⟩
-        | true =>
-          have hs := (stays_iff _ _ _).mp hw₂.1 1 (by simp)
-          simp [boolStep] at hs
-    · intro w _
-      simp [visits, boolStep, pow_add]
+      simp [PowerSeries.coeff_succ_X_mul, walkGF, sum_walks_zero_succ, visits, boolStep,
+        pow_add, Finset.mul_sum]
 
 /-! ### Recovering full box blocks -/
 
@@ -1495,17 +1502,6 @@ private theorem falseTrue_append_true (a b : List Bool) :
           rw [ih, List.getLast?_cons_cons]
           omega
 
-private theorem no_true_head {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
-    w.head? ≠ some true := by
-  cases w with
-  | nil => simp
-  | cons a w =>
-      cases a with
-      | false => simp
-      | true =>
-          have hs := (stays_iff _ _ _).mp hw.1 1 (by simp)
-          simp [boolStep] at hs
-
 private theorem no_false_last {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
     w.getLast? ≠ some false := by
   intro hlast
@@ -1552,47 +1548,12 @@ private noncomputable def ascentWalkGF (k h : ℕ) (stat : List Bool → ℕ) :
 private theorem ascentWalkGF_cut (k h : ℕ) (s l : List Bool → ℕ)
     (score : ∀ {a b}, Walk (boolStep k) 0 a → s (a ++ true :: b) = l a + falseTrue b) :
     ascentWalkGF k (h + 1) s = ascentWalkGF k 0 l * ascentWalkGF k h falseTrue := by
-  classical
   apply PowerSeries.ext
   intro n
   simp only [PowerSeries.coeff_mul, ascentWalkGF, PowerSeries.coeff_mk]
-  symm
-  have hsum (ij : ℕ × ℕ) :
-      (∑ a ∈ walks k 0 ij.1, (Polynomial.X : Polynomial ℤ) ^ l a) *
-          (∑ b ∈ walks k h ij.2, (Polynomial.X : Polynomial ℤ) ^ falseTrue b) =
-        ∑ p ∈ walks k 0 ij.1 ×ˢ walks k h ij.2,
-          (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2) := by
-    rw [Finset.sum_product, Finset.sum_mul]
-    simp only [Finset.mul_sum, pow_add]
-  simp only [hsum]
-  rw [Finset.sum_sigma' (Finset.antidiagonal n)
-    (fun ij => walks k 0 ij.1 ×ˢ walks k h ij.2)
-    (fun _ p => (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2))]
-  refine Finset.sum_bij (fun p _ => p.2.1 ++ true :: p.2.2) ?_ ?_ ?_ ?_
-  · intro p hp
-    obtain ⟨hn, ha, hb⟩ := (Finset.mem_sigma.mp hp).imp Finset.mem_antidiagonal.mp
-      Finset.mem_product.mp
-    obtain ⟨ha₁, ha₂⟩ := mem_walks.mp ha
-    obtain ⟨hb₁, hb₂⟩ := mem_walks.mp hb
-    exact mem_walks.mpr ⟨by simp [List.count_append, ha₁, hb₁, hn], walk_append_true ha₂ hb₂⟩
-  · rintro ⟨ij, a, b⟩ hp ⟨ij', c, d⟩ hp' he
-    have hab := Finset.mem_product.mp (Finset.mem_sigma.mp hp).2
-    have hcd := Finset.mem_product.mp (Finset.mem_sigma.mp hp').2
-    obtain ⟨rfl, rfl⟩ := cut_injective (mem_walks.mp hab.1).2 (mem_walks.mp hcd.1).2 he
-    have hij : ij = ij' := Prod.ext
-      ((mem_walks.mp hab.1).1.symm.trans (mem_walks.mp hcd.1).1)
-      ((mem_walks.mp hab.2).1.symm.trans (mem_walks.mp hcd.2).1)
-    subst ij'
-    rfl
-  · intro w hw
-    obtain ⟨hn, hw⟩ := mem_walks.mp hw
-    obtain ⟨a, b, rfl, ha, hb⟩ := exists_cut hw
-    exact ⟨⟨(a.count false, b.count false), (a, b)⟩,
-      Finset.mem_sigma.mpr ⟨Finset.mem_antidiagonal.mpr (by simpa [List.count_append] using hn),
-        Finset.mem_product.mpr ⟨mem_walks.mpr ⟨rfl, ha⟩, mem_walks.mpr ⟨rfl, hb⟩⟩⟩, rfl⟩
-  · intro p hp
-    have ha := (Finset.mem_product.mp (Finset.mem_sigma.mp hp).2).1
-    rw [score (mem_walks.mp ha).2]
+  apply sum_walks_cut
+  intro a b ha
+  rw [score ha, pow_add]
 
 private theorem ascentWalkGF_pow (k h : ℕ) :
     ascentWalkGF k h falseTrue = ascentWalkGF k 0 falseTrue ^ (h + 1) := by
@@ -1602,23 +1563,12 @@ private theorem ascentWalkGF_pow (k h : ℕ) :
       rw [ascentWalkGF_cut k h falseTrue falseTrue falseTrue_cut, ih]
       exact (pow_succ' _ (h + 1)).symm
 
-private theorem ascentWalks_zero (k : ℕ) : walks k 0 0 = {[]} := by
-  ext w
-  constructor
-  · intro hw
-    obtain ⟨hw, _, he⟩ := mem_walks.mp hw
-    rw [bool_rise, hw] at he
-    simpa using List.eq_nil_of_length_eq_zero (by rw [bool_length, hw]; omega)
-  · intro hw
-    have : w = [] := by simpa using hw
-    simp [this, mem_walks, Walk, Stays]
-
 private theorem emptyMarkedGF (k : ℕ) :
     ascentWalkGF k 0 emptyMarked = ascentWalkGF k 0 falseTrue - 1 + 𝒕 := by
   apply PowerSeries.ext
   intro n
   cases n with
-  | zero => simp [ascentWalkGF, ascentWalks_zero, emptyMarked, falseTrue]
+  | zero => simp [ascentWalkGF, walks_zero, emptyMarked, falseTrue]
   | succ n =>
       simp only [map_add, map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, sub_zero,
         PowerSeries.coeff_succ_C, add_zero, ascentWalkGF, PowerSeries.coeff_mk]
@@ -1634,29 +1584,10 @@ private theorem ascentWalkGF_zero_height (k : ℕ) :
   apply PowerSeries.ext
   intro n
   cases n with
-  | zero => simp [ascentWalkGF, ascentWalks_zero, falseTrue]
+  | zero => simp [ascentWalkGF, walks_zero, falseTrue]
   | succ n =>
-      simp only [map_add, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, zero_add,
-        PowerSeries.coeff_succ_X_mul, ascentWalkGF, PowerSeries.coeff_mk]
-      symm
-      refine Finset.sum_bij (fun w _ => false :: w) ?_ ?_ ?_ ?_
-      · intro w hw
-        obtain ⟨hn, hw⟩ := mem_walks.mp hw
-        simpa [mem_walks, Walk, Stays, boolStep, hn, add_assoc] using hw
-      · intro a _ b _ hab
-        exact (List.cons.inj hab).2
-      · intro w hw
-        obtain ⟨hn, hp⟩ := mem_walks.mp hw
-        cases w with
-        | nil => simp at hn
-        | cons a w =>
-            cases a with
-            | false =>
-                exact ⟨w, mem_walks.mpr ⟨by simpa using hn,
-                  by simpa [Walk, Stays, boolStep, add_assoc] using hp⟩, rfl⟩
-            | true => exact (no_true_head hp rfl).elim
-      · intro w _
-        simp [headMarked, falseTrue, Nat.add_comm]
+      simp [PowerSeries.coeff_succ_X_mul, ascentWalkGF, sum_walks_zero_succ, headMarked,
+        falseTrue, Nat.add_comm]
 
 private theorem headMarkedGF (k h : ℕ) :
     ascentWalkGF k (h + 1) headMarked = ascentWalkGF k 0 falseTrue ^ (h + 1) *

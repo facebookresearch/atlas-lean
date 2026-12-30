@@ -12,6 +12,8 @@ public import Mathlib.NumberTheory.LSeries.Basic
 import Mathlib.NumberTheory.LSeries.Convolution
 import Mathlib.NumberTheory.LSeries.Convergence
 import Mathlib.NumberTheory.LSeries.Injectivity
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -19,13 +21,11 @@ import Mathlib.NumberTheory.Divisors
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Borwein's eta–Lambert correspondence
@@ -135,148 +135,32 @@ private theorem dirichlet_side_iff (a b : ℕ → ℂ) (C K : ℝ)
     rw [← hconv_eq s hs]
     exact LSeries_congr (fun {n} hn => hdiv n hn) _
 
-open scoped Classical Topology in
-/-- Uniqueness of power-series coefficients on `(0, 1)`: if the power series of `g`
-is summable and vanishes at every `x ∈ (0, 1)`, and `‖g m‖ * (1/2)^m` is summable,
-then `g` vanishes. The least index with `g m₀ ≠ 0` would satisfy
-`‖g m₀‖ ≤ x * W` for all small `x`, forcing `g m₀ = 0`. -/
+open FormalMultilinearSeries in
+/-- A power series summable and zero on `(0, 1)` has zero coefficients: its zeros
+accumulate at the origin, where the series has positive radius of convergence. -/
 private theorem coeff_eq_zero_of_tsum_pow_eq_zero (g : ℕ → ℂ)
     (hsum : ∀ x : ℝ, 0 < x → x < 1 → Summable (fun m : ℕ => g m * (x : ℂ) ^ m))
-    (hval : ∀ x : ℝ, 0 < x → x < 1 → ∑' m : ℕ, g m * (x : ℂ) ^ m = 0)
-    (hT : Summable (fun m : ℕ => ‖g m‖ * ((1 / 2 : ℝ) ^ m))) :
+    (hval : ∀ x : ℝ, 0 < x → x < 1 → ∑' m : ℕ, g m * (x : ℂ) ^ m = 0) :
     ∀ m : ℕ, g m = 0 := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨m, hmne⟩ := hcon
-  have H : ∃ k, g k ≠ 0 := ⟨m, hmne⟩
-  set m₀ := Nat.find H with hm₀def
-  have hspec : g m₀ ≠ 0 := by
-    rw [hm₀def]
-    exact Nat.find_spec H
-  have hmin : ∀ k, k < m₀ → g k = 0 := by
-    intro k hk
-    by_contra hkc
-    rw [hm₀def] at hk
-    exact absurd (Nat.find_min' H hkc) (not_le_of_gt hk)
-  set W : ℝ := (2:ℝ) ^ (m₀ + 1)
-    * (∑' n : ℕ, ‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))) with hWdef
-  have hbound : ∀ x : ℝ, 0 < x → x ≤ 1 / 2 → ‖g m₀‖ ≤ x * W := by
-    intro x hx0 hx1
-    have hx1' : x < 1 := lt_of_le_of_lt hx1 (by linarith)
-    have hG : Summable (fun m : ℕ => g m * (x : ℂ) ^ m) := hsum x hx0 hx1'
-    have hGshift : Summable
-        (fun n : ℕ => g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      (summable_nat_add_iff (m₀ + 1)).mpr hG
-    have hsplit : (∑' m : ℕ, g m * (x : ℂ) ^ m)
-        = (∑ i ∈ Finset.range (m₀ + 1), g i * (x : ℂ) ^ i)
-          + (∑' n : ℕ, g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      (HasSum.sum_range_add (f := fun m : ℕ => g m * (x : ℂ) ^ m) (k := m₀ + 1)
-        hGshift.hasSum).tsum_eq
-    have hvalx : (∑' m : ℕ, g m * (x : ℂ) ^ m) = 0 := hval x hx0 hx1'
-    rw [hvalx] at hsplit
-    have hrange : (∑ i ∈ Finset.range (m₀ + 1), g i * (x : ℂ) ^ i)
-        = g m₀ * (x : ℂ) ^ m₀ := by
-      apply Finset.sum_eq_single m₀
-      · intro i hi hne
-        have hi' := Finset.mem_range.mp hi
-        have hlt : i < m₀ := by omega
-        rw [hmin i hlt, zero_mul]
-      · intro hcon'
-        exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self m₀)) hcon'
-    rw [hrange] at hsplit
-    have htail_eq : g m₀ * (x : ℂ) ^ m₀
-        = -∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      eq_neg_of_add_eq_zero_left hsplit.symm
-    have hnormpow : ∀ k : ℕ, ‖(x : ℂ) ^ k‖ = x ^ k := fun k => by
-      rw [norm_pow, Complex.norm_of_nonneg hx0.le]
-    have hnorm : ‖g m₀‖ * x ^ m₀
-        ≤ ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-      have e1 : ‖g m₀ * (x : ℂ) ^ m₀‖ = ‖g m₀‖ * x ^ m₀ := by
-        rw [norm_mul, hnormpow]
-      have e2 : ‖g m₀ * (x : ℂ) ^ m₀‖
-          = ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-        rw [htail_eq, norm_neg]
-      have e : ‖g m₀‖ * x ^ m₀
-          = ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-        rw [← e1, e2]
-      exact le_of_eq e
-    have hH : Summable
-        (fun n : ℕ => ‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))) :=
-      (summable_nat_add_iff (m₀ + 1)).mpr hT
-    have hpoint : ∀ n : ℕ, ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖
-        ≤ x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) := by
-      intro n
-      have hxpow : x ^ (n + (m₀ + 1)) ≤ x ^ (m₀ + 1) * (1/2) ^ n := by
-        rw [pow_add x n (m₀ + 1), mul_comm (x ^ n) _]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0.le hx1 n)
-          (pow_nonneg hx0.le _)
-      have h2 : (2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)) = (1/2) ^ n := by
-        rw [pow_add (1/2 : ℝ) n (m₀ + 1), mul_comm ((1/2:ℝ) ^ n) _, ← mul_assoc,
-          ← mul_pow]
-        norm_num
-      have hA : x ^ (n + (m₀ + 1))
-          ≤ x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1))) := by
-        have heq : x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)))
-            = x ^ (m₀ + 1) * (1/2) ^ n := by
-          rw [h2]
-        rw [heq]
-        exact hxpow
-      calc ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖
-          = ‖g (n + (m₀ + 1))‖ * x ^ (n + (m₀ + 1)) := by rw [norm_mul, hnormpow]
-        _ ≤ ‖g (n + (m₀ + 1))‖
-            * (x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)))) :=
-            mul_le_mul_of_nonneg_left hA (norm_nonneg _)
-        _ = x ^ (m₀ + 1)
-            * ((2:ℝ) ^ (m₀ + 1)
-              * (‖g (n + (m₀ + 1))‖ * (1/2) ^ (n + (m₀ + 1)))) := by ring
-    have hB : Summable
-        (fun n : ℕ => x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))))) :=
-      (hH.mul_left ((2:ℝ) ^ (m₀ + 1))).mul_left (x ^ (m₀ + 1))
-    have hnormB : Summable
-        (fun n : ℕ => ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖) :=
-      hGshift.norm
-    have htail_norm : ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖
-        ≤ ∑' n : ℕ, x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) :=
-      (norm_tsum_le_tsum_norm hnormB).trans
-        (hnormB.tsum_le_tsum (fun n => hpoint n) hB)
-    have hB2 : Summable
-        (fun n : ℕ => (2:ℝ) ^ (m₀ + 1)
-          * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) :=
-      hH.mul_left _
-    have hB_eq : (∑' n : ℕ, x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))))
-        = x ^ (m₀ + 1) * W := by
-      rw [hWdef]
-      exact (hB2.tsum_mul_left (x ^ (m₀ + 1))).trans
-        (congrArg (fun t => x ^ (m₀ + 1) * t) (hH.tsum_mul_left ((2:ℝ) ^ (m₀ + 1))))
-    have hfin : ‖g m₀‖ * x ^ m₀ ≤ (x * W) * x ^ m₀ := by
-      have h := hnorm.trans (htail_norm.trans (le_of_eq hB_eq))
-      rw [pow_succ' x m₀] at h
-      calc ‖g m₀‖ * x ^ m₀ ≤ (x * x ^ m₀) * W := h
-        _ = (x * W) * x ^ m₀ := by ring
-    have hxpos : (0:ℝ) < x ^ m₀ := pow_pos hx0 m₀
-    exact le_of_mul_le_mul_right hfin hxpos
-  have hW : Filter.Tendsto (fun x : ℝ => x * W) (𝓝[>] (0:ℝ)) (𝓝 0) := by
-    have h : Filter.Tendsto (fun x : ℝ => x * W) (𝓝 (0:ℝ)) (𝓝 ((0:ℝ) * W)) :=
-      (continuous_id.mul_const _).tendsto 0
-    rw [zero_mul] at h
-    exact h.mono_left nhdsWithin_le_nhds
-  have hIic : Set.Iic (1/2 : ℝ) ∈ 𝓝 (0:ℝ) := Iic_mem_nhds (by linarith)
-  have hmem : Set.Ioi (0:ℝ) ∩ Set.Iic (1/2) ∈ 𝓝[>] (0:ℝ) :=
-    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds hIic)
-  have hev : ∀ᶠ x in 𝓝[>] (0:ℝ), ‖g m₀‖ ≤ x * W :=
-    Filter.eventually_of_mem hmem (fun x hx => by
-      have hx' := (Set.mem_inter_iff _ _ _).mp hx
-      exact hbound x hx'.1 hx'.2)
-  have hle : ‖g m₀‖ ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds hW hev
-  exact hspec (norm_eq_zero.mp (le_antisymm hle (norm_nonneg _)))
+  let p := ofScalars ℂ g
+  have hr : 0 < p.radius := by
+    let r : NNReal := 1 / 2
+    have hr₀ : 0 < r := by norm_num [r]
+    have hr₁ : (r : ℝ) < 1 := by norm_num [r]
+    refine lt_of_lt_of_le (ENNReal.coe_pos.mpr hr₀) (p.le_radius_of_summable ?_)
+    simpa only [p, ofScalars_norm, norm_mul, norm_pow, Complex.norm_of_nonneg r.coe_nonneg]
+      using (hsum r hr₀ hr₁).norm
+  have hp : p = 0 := by
+    by_contra hne
+    have hz := (p.hasFPowerSeriesOnBall hr).hasFPowerSeriesAt.locally_ne_zero hne
+    obtain ⟨ε, hε, h⟩ := Metric.nhdsWithin_basis_ball.eventually_iff.mp hz
+    obtain ⟨x, hx, hxmin⟩ := exists_between (lt_min hε zero_lt_one)
+    obtain ⟨hxε, hx1⟩ := lt_min_iff.mp hxmin
+    have hball : (x : ℂ) ∈ Metric.ball (0 : ℂ) ε := by
+      rwa [Metric.mem_ball, dist_zero_right, Complex.norm_of_nonneg hx.le]
+    exact h ⟨hball, Complex.ofReal_ne_zero.mpr hx.ne'⟩
+      ((ofScalars_sum_eq g (x : ℂ)).trans (hval x hx hx1))
+  exact fun m => congrFun ((ofScalars_series_eq_zero ℂ).mp hp) m
 
 /-- A polynomially bounded real sequence times a geometric one is summable. -/
 private lemma summable_rpow_mul_geometric (C K : ℝ) (x : ℝ) (hC : 0 ≤ C)
@@ -599,36 +483,6 @@ private lemma lambertBShift_summable (b : ℕ → ℂ) (C K : ℝ) (x : ℝ)
   exact mul_le_mul_of_nonneg_right (hb _ (Nat.le_add_left 1 n))
     (pow_nonneg hx0.le _)
 
-/-- The difference coefficients are majorized at `1/2`: the convolution part is
-bounded fiberwise by the absolutely summable Lambert double sum at `1/2`, which uses
-the growth bound on `a`, and the `b` part is bounded by its growth bound directly. -/
-private lemma lambertDiff_summable_half (a b : ℕ → ℂ) (C K : ℝ)
-    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
-    (hb : ∀ n : ℕ, 1 ≤ n → ‖b n‖ ≤ C * (n : ℝ) ^ K) :
-    Summable (fun n : ℕ => ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-      a (n+1)) - b (n+1)‖ * ((1/2:ℝ)^n)) := by
-  have hEshift0 : Summable (fun n : ℕ => ‖LSeries.convolution
-      (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
-    (lambertConvShift_summable a C K (1/2) ha (by norm_num) (by norm_num)).norm.congr
-      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
-  have hbT : Summable (fun n : ℕ => ‖b (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
-    (lambertBShift_summable b C K (1/2) hb (by norm_num) (by norm_num)).norm.congr
-      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
-  -- Multiply by `1/2` so the weights become `(1/2)^(n+1)`, matching `hEshift0` and `hbT`.
-  rw [← summable_mul_right_iff (by norm_num : (1/2:ℝ) ≠ 0)]
-  simp_rw [mul_assoc, ← pow_succ]
-  refine (hEshift0.add hbT).of_nonneg_of_le
-    (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
-    (fun n => ?_)
-  calc ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)) - b (n+1)‖
-      * (1/2)^(n+1)
-      ≤ (‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        + ‖b (n+1)‖) * (1/2)^(n+1) :=
-        mul_le_mul_of_nonneg_right (norm_sub_le _ _)
-          (pow_nonneg (by norm_num) _)
-    _ = ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        * (1/2)^(n+1) + ‖b (n+1)‖ * (1/2)^(n+1) := by ring
-
 /-- The Lambert side holds exactly when the Dirichlet convolution coefficients match. -/
 private theorem lambert_side_iff (a b : ℕ → ℂ) (C K : ℝ)
     (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
@@ -710,11 +564,10 @@ private theorem lambert_side_iff (a b : ℕ → ℂ) (C K : ℝ)
         ring
       rw [hfactor] at hsub
       exact (mul_eq_zero.mp hsub).resolve_left hxne
-    have hTg' := lambertDiff_summable_half a b C K ha hb
     have huniq := coeff_eq_zero_of_tsum_pow_eq_zero
       (fun n : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
         - b (n+1))
-      hsumG hvalG hTg'
+      hsumG hvalG
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
     have h0 : (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (k+1))
         - b (k+1) = 0 :=

@@ -1,10 +1,42 @@
 # Polygenic adaptation
 
-This page covers adaptation of a quantitative trait through small changes of allele frequencies at many loci, a topic whose results depend on the model chosen. The response of the mean of a multivariate trait to one generation of selection is $\mathbf{G} \boldsymbol{\beta}$, with $\mathbf{G}$ the additive genetic covariance matrix and $\boldsymbol{\beta}$ [Lande's selection gradient](has-gradient-at-mean-fitness-mv.md). This response alone is not a model of an adaptation process: it does not say how allele frequencies, and $\mathbf{G}$ itself, change over time.
+This page covers adaptation of a quantitative trait through small changes of allele frequencies at many loci, a topic whose results depend on the model chosen. A model must say both how selection changes those frequencies and how the changes affect the trait. The following one-generation results answer different parts of that question.
+
+**Allele frequency.** At one diploid locus let the two alleles have frequencies $p$ and $1-p$, with $0\le p\le1$. Assume random mating, nonnegative genotype fitnesses, positive mean fitness $\bar w$ and Mendelian transmission after viability selection. Write $m_0,m_1$ for the [marginal fitnesses](../../population-genetics/selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/marginal-fitness.md) of the two alleles. With $s=(m_0-m_1)/\bar w$, Wright's formula gives the exact change in the first allele's frequency:
+
+$$\Delta p=p(1-p)s.$$
+
+Here $s$ is a relative difference in marginal fitnesses, which can depend on $p$, not a fixed genotype fitness advantage.
+
+**Additive trait.** Consider a finite set of biallelic loci in Hardy–Weinberg proportions and linkage equilibrium. At locus $i$ let $p_i$ be the first allele's frequency. For a real effect $a_i$, the [genotypic values](../fisher-s-decomposition-of-genetic-variance/biallelic-value.md) are $a_i,0,-a_i$ for two, one or zero copies of that allele, respectively. The trait is the sum of these values across loci. Compare two populations satisfying these assumptions with the same effects but frequencies $p_i$ and $p_i+\Delta p_i$. The change in mean genotypic value and the initial additive genetic variance are
+
+$$\Delta\bar z=2\sum_i a_i\Delta p_i,\qquad V_A=2\sum_i a_i^2 p_i(1-p_i).$$
+
+**Selection gradient.** In a separate model, let the breeding values $A$ and phenotypes $Z$ of finitely many traits be jointly Gaussian. Assume $\operatorname{Cov}(A,Z)$ equals the additive genetic covariance matrix $\mathbf{G}=\operatorname{Cov}(A,A)$. Let $Z$ have mean $\mu$ and positive definite covariance $P$. For a bounded, measurable, nonnegative fitness function of $Z$ with positive [mean fitness](mean-fitness-mv.md) $\bar w(\mu)$, Lande's response is the [selected shift](selected-shift.md) $R$ of $A$. With the gradient taken at fixed $P$,
+
+$$R=\mathbf{G}\boldsymbol{\beta},\qquad \boldsymbol{\beta}=\nabla_\mu\log\bar w(\mu).$$
+
+For one trait the breeder's equation gives this shift as $(V_A/V_P)S$, where $V_A$ and $V_P$ are the breeding value and phenotype variances and $S$ is the selected shift of the phenotype. Neither form specifies how allele frequencies or $\mathbf G$ change over time.
+
+## Depends on
+
+- [Diploid viability selection](../../population-genetics/selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/diploid-select.md)
+- [Derivative of two-allele mean fitness](../../population-genetics/selection-theorems-and-social-evolution/baum-eagon-inequality-for-diploid-selection/has-deriv-at-diploid-mean-fitness-two.md)
+- [Wright's formula](../../population-genetics/selection-theorems-and-social-evolution/baum-eagon-inequality-for-diploid-selection/diploid-select-two-sub.md)
+- [Multilocus genotype frequencies under linkage equilibrium](../fisher-s-decomposition-of-genetic-variance/geno-freq.md)
+- [Mean genotypic value as a sum over loci](../fisher-s-decomposition-of-genetic-variance/multi-mean-eq-sum.md)
+- [Additive variance at a biallelic locus](../fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md)
+- [Additive variance as a sum over loci](../fisher-s-decomposition-of-genetic-variance/multi-add-var-eq-sum.md)
+- [Gradient of mean fitness for multivariate traits](has-gradient-at-mean-fitness-mv.md)
+- [Lande's response in terms of the selection gradient](selected-shift-breeding-eq-gradient-gene.md)
+- [Breeder's equation for a Gaussian breeding value and phenotype](breeding-response-univariate-of-var.md)
 
 ## Expansion
 
-Specify the distribution of allele effects, the assumptions on linkage, the environmental optimum and the scaling with the number of loci, then derive the response of the trait and of the allele frequencies, each as a page of its own with a source.
+Choose a sourced model specifying the distribution and scaling of effects as the number of loci grows, the initial frequencies and associations between loci, recombination, and how fitness depends on distance from an environmental optimum before and after a shift. Give separate sourced pages for:
+
+- The allele-frequency recursion. For per-copy trait effects $\mathbf{a}_i$ at locus $i$, specify when $\mathbf{a}_i^\top\boldsymbol{\beta}$ approximates the relative marginal fitness difference and with what error.
+- The trajectory of the trait mean and additive genetic covariance, including how the model treats associations generated by selection and the time interval over which its approximations hold.
 
 ## Sources
 

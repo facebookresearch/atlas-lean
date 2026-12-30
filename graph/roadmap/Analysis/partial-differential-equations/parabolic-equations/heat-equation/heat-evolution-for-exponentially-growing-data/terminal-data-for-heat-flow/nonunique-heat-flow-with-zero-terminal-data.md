@@ -30,7 +30,7 @@ Supply local bounds for the differentiated series at negative times and, for eac
 
 ## Related topics
 
-- [Tychonoff’s nonuniqueness example for the heat equation](../../heat-equation-on-euclidean-space/tychonoff-nonuniqueness-for-the-heat-equation.md)
+- [Tychonoff's nonuniqueness example for the heat equation, with its growth](../../heat-equation-on-euclidean-space/tychonoffs-example-with-a-growth-bound.md)
 
 ## Sources
 

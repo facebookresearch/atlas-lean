@@ -21,7 +21,7 @@ $$
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
 - [Stationary cross-sectional wealth distribution and aggregate asset supply](stationary-cross-sectional-wealth-distribution.md)
-- [Precautionary saving and unbounded asset accumulation when β(1 + r) ≥ 1](precautionary-saving-and-asset-divergence-at-beta-r-one.md)
+- [No stationary wealth distribution with i.i.d. earnings when β(1 + r) ≥ 1](no-stationary-wealth-law.md)
 
 ## Expansion
 

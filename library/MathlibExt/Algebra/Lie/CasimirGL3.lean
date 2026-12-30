@@ -40,9 +40,10 @@ import Mathlib.Tactic.Abel
 
 namespace CasimirGL3
 
-variable {A : Type*} [Ring A]
+variable {A : Type*} [NonUnitalRing A]
 
-/-- The three Casimir elements attached to a family `E i j` in a ring `A`:
+/-- The three Casimir elements attached to a family `E i j` in a ring `A`,
+which need not have a unit:
 the trace, the quadratic contraction, and the cubic contraction. In the
  motivating example `E i j` are the archimedean derivative operators of
 `GL₃`, acting on smooth vectors. -/

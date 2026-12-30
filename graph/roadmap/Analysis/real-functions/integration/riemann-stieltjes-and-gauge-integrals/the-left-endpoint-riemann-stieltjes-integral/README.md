@@ -6,6 +6,7 @@
 - [Net of left-endpoint partition sums](left-partition-sum.md)
 - [Existence of the left-endpoint Riemann–Stieltjes integral](left-rsintegrable.md)
 - [The left-endpoint Riemann–Stieltjes integral](left-rsintegral.md)
+- [Left-endpoint sums for the Lebesgue–Stieltjes integral](left-endpoint-sums-for-the-lebesgue-stieltjes-integral.md)
 
 ## Telescoping, constants, and summation by parts
 

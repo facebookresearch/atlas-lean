@@ -57,10 +57,20 @@ private theorem finite_disk {s : Set ℂ} (hs : derivedSet s = ∅) (r : ℝ) :
   simp [hs] at hx'
 
 -- A normalized high monomial is tiny on the disk but equals one at the exterior point.
-private theorem exterior_cutoff (p W : ℂ[X]) (K : ℕ) {r : ℝ} (hr : 0 ≤ r) {a : ℂ}
+private theorem exterior_cutoff (p W : ℂ[X]) (K : ℕ) {r : ℝ} {a : ℂ}
     (ha : r < ‖a‖) (hW : W.eval a ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     ∃ q : ℂ[X], p ∣ q ∧ W ∣ q - p ∧ (X - C a) ^ K ∣ q ∧
       ∀ z : ℂ, ‖z‖ ≤ r → ‖q.eval z - p.eval z‖ ≤ ε := by
+  rcases lt_or_ge r 0 with hr | hr
+  · -- empty disk: the cutoff with exponent `N = 0` suffices
+    let u := 1 - W * C (W.eval a)⁻¹
+    have hvu : W ∣ u - 1 := ⟨-C (W.eval a)⁻¹, by dsimp [u]; ring⟩
+    have hvpow : W ∣ u ^ K - 1 := hvu.trans (by simpa using sub_dvd_pow_sub_pow u 1 K)
+    have hlin : X - C a ∣ u := dvd_iff_isRoot.mpr (by simp [IsRoot, u, hW])
+    refine ⟨p * u ^ K, dvd_mul_right .., ?_,
+      dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hlin K) p,
+      fun z hz => absurd ((norm_nonneg z).trans hz) (not_le.mpr hr)⟩
+    simpa only [mul_sub, mul_one] using dvd_mul_of_dvd_right hvpow p
   have ha₀ := hr.trans_lt ha
   have hane := norm_pos_iff.mp ha₀
   let v := W * C (W.eval a)⁻¹
@@ -106,7 +116,7 @@ private theorem exterior_cutoff (p W : ℂ[X]) (K : ℕ) {r : ℝ} (hr : 0 ≤ r
     _ ≤ L * (ε / L) := mul_le_mul ((hM z hz').trans (le_max_right ..)) hnear (norm_nonneg _) hL.le
     _ = ε := by field_simp [hL.ne']
 
-private theorem exterior_cutoffs (W : ℂ[X]) (K : ℕ) {r : ℝ} (hr : 0 ≤ r) (B : Finset ℂ)
+private theorem exterior_cutoffs (W : ℂ[X]) (K : ℕ) {r : ℝ} (B : Finset ℂ)
     (hext : ∀ a ∈ B, r < ‖a‖ ∧ W.eval a ≠ 0) (p : ℂ[X]) {ε : ℝ} (hε : 0 < ε) :
     ∃ q : ℂ[X], p ∣ q ∧ W ∣ q - p ∧ (∀ a ∈ B, (X - C a) ^ K ∣ q) ∧
       ∀ z : ℂ, ‖z‖ ≤ r → ‖q.eval z - p.eval z‖ ≤ ε := by
@@ -117,7 +127,7 @@ private theorem exterior_cutoffs (W : ℂ[X]) (K : ℕ) {r : ℝ} (hr : 0 ≤ r)
     have ha' := hext a (Finset.mem_insert_self ..)
     obtain ⟨t, hpt, hWt, htB, ht⟩ := ih (fun b hb => hext b (Finset.mem_insert_of_mem hb)) p
       (half_pos hε)
-    obtain ⟨q, htq, hWq, hqa, hq⟩ := exterior_cutoff t W K hr ha'.1 ha'.2 (half_pos hε)
+    obtain ⟨q, htq, hWq, hqa, hq⟩ := exterior_cutoff t W K ha'.1 ha'.2 (half_pos hε)
     refine ⟨q, hpt.trans htq, ?_, ?_, ?_⟩
     · simpa only [sub_add_sub_cancel] using dvd_add hWq hWt
     · intro b hb
@@ -168,7 +178,7 @@ private theorem step_exists (S : ℕ → Set ℂ) (hS : ∀ j, derivedSet (S j) 
     simp only [W, eval_prod, eval_pow, eval_sub, eval_X, eval_C]
     exact Finset.prod_ne_zero_iff.mpr fun w hw => pow_ne_zero _ (sub_ne_zero.mpr fun he =>
       (hout ha).not_ge (he ▸ hin hw))
-  obtain ⟨q, hpq, hW, hB, hsmall⟩ := exterior_cutoffs W K (Nat.cast_nonneg n) B
+  obtain ⟨q, hpq, hW, hB, hsmall⟩ := exterior_cutoffs W K B
     (fun a ha => ⟨hout ha, hnz ha⟩) p (show 0 < (1 / 2 : ℝ) ^ (n + 1) by positivity)
   have firstRoot {a : ℂ} {q : ℂ[X]} (h : (X - C a) ^ K ∣ q) : q.eval a = 0 :=
     dvd_iff_isRoot.mp ((dvd_pow_self _ (show K ≠ 0 by dsimp [K]; omega)).trans h)

@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Data.List.GetD
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -96,12 +97,30 @@ private lemma getD_fibStepSeq (m n k : ℕ) (hk : k ≤ n) :
         exact ih (by omega)
     · rfl
 
-private lemma fibStep_add_two (m n : ℕ) :
+public lemma fibStep_add_two (m n : ℕ) :
     fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by
   rw [fibStep, fibStepSeq, List.getD_append_right _ _ _ _ (by simp [length_fibStepSeq])]
   simp only [length_fibStepSeq, Nat.sub_self, List.getD_cons_zero]
   exact Finset.sum_congr rfl fun j hj =>
     getD_fibStepSeq m (n + 1) _ (by have := (Finset.mem_Icc.mp hj).1; omega)
+
+public lemma fibStep_two_add_two (n : ℕ) :
+    fibStep 2 (n + 2) = fibStep 2 (n + 1) + fibStep 2 n := by
+  rw [fibStep_add_two]
+  norm_num [Finset.sum_Icc_succ_top]
+
+private lemma penta_rec (n : ℕ) :
+    fibStep 5 (n + 5) = fibStep 5 (n + 4) + fibStep 5 (n + 3) + fibStep 5 (n + 2) +
+      fibStep 5 (n + 1) + fibStep 5 n := by
+  rw [fibStep_add_two 5 (n + 3)]
+  norm_num [Finset.sum_Icc_succ_top]
+
+public lemma fibStep_five_add_four (n : ℕ) :
+    fibStep 5 (n + 4) = fibStep 5 (n + 3) + fibStep 5 (n + 2) + fibStep 5 (n + 1) +
+      fibStep 5 n + fibStep 5 (n - 1) := by
+  cases n with
+  | zero => decide
+  | succ n => exact penta_rec n
 
 private lemma fibStep_eq_sum_prev (m n : ℕ) (hm : 2 ≤ m) :
     fibStep m (n + m) = ∑ k ∈ Finset.range m, fibStep m (n + k) := by
@@ -367,7 +386,7 @@ lemma one_sub_sum_X_pow_mul_fibStepGF (m : ℕ) :
     simp [Finset.sum_eq_zero hz, show fibStep m 1 = 1 from rfl]
   | n + 2 => simp [fibStep_add_two m n]
 
-private lemma fibStepGF_sub_succ (m : ℕ) :
+public lemma fibStepGF_sub_succ (m : ℕ) :
     fibStepGF m - fibStepGF (m + 1) =
       -(X ^ m) * fibStepGF m * fibStepGF (m + 1) := by
   have hm := one_sub_sum_X_pow_mul_fibStepGF m
@@ -413,6 +432,22 @@ lemma fibStepGF_sub_scaled (m p : ℕ) :
       linear_combination -((1 - X) * fibStepGF (m + p)) * one_sub_sum_X_pow_mul_fibStepGF m +
         (1 - X) * fibStepGF m * one_sub_sum_X_pow_mul_fibStepGF (m + p)
     _ = _ := by rw [hshift, pow_succ]; ring
+
+public lemma fibStepGF_add_two_sub (m : ℕ) :
+    fibStepGF (m + 2) - fibStepGF m =
+      X ^ m * (1 + X) * (fibStepGF m * fibStepGF (m + 2)) := by
+  apply (IsUnit.of_mul_eq_one_right _ (mk_one_mul_one_sub_eq_one ℚ)).mul_left_cancel
+  linear_combination fibStepGF_sub_scaled m 2
+
+public lemma fibStep_convolution_succ_add (m t : ℕ) {a b : ℕ}
+    (h : fibStepGF m * fibStepGF (m + 2) = fibStepGF a * fibStepGF b) :
+    ∑ j ∈ Finset.range (t + 2), fibStep a j * fibStep b (t + 1 - j) +
+        ∑ j ∈ Finset.range (t + 1), fibStep a j * fibStep b (t - j) =
+      fibStep (m + 2) (t + 1 + m) - fibStep m (t + 1 + m) := by
+  have hc := congrArg (coeff (t + 1 + m) (R := ℚ)) (fibStepGF_add_two_sub m)
+  rw [h, mul_assoc, coeff_X_pow_mul, add_mul, one_mul, map_add, coeff_succ_X_mul] at hc
+  simp only [map_sub, coeff_fibStepGF, coeff_fibStepGF_mul] at hc
+  exact_mod_cast hc.symm
 
 /-- **A product identity for Fibonacci step generating functions of orders $m$, $m+p$,
 $m+p+q$.** Let $m, p, q$ be natural numbers. For each $k$, let

@@ -3,7 +3,7 @@
 No algorithm decides whether a controller can reach a target control state surely, almost surely or limit-surely in a two-dimensional VASS
 Markov decision process, even when it is deadlock free or when only the random player changes the counters.
 
-**Theorem (Abdulla, Ciobanu, Mayr, Sangnier and Sproston).** For [VASS Markov decision processes](vass-markov-decision-processes-and-qualitative-r.md):
+**Theorem (Abdulla, Ciobanu, Mayr, Sangnier and Sproston).** For [VASS Markov decision processes](README.md):
 
 1. the sure, almost-sure and limit-sure reachability and repeated reachability problems are undecidable for $2$-dimensional deadlock-free VASS-MDPs;
 2. the sure, almost-sure and limit-sure reachability and repeated reachability problems are undecidable for $2$-dimensional P-VASS-MDPs;
@@ -15,7 +15,16 @@ decidable in every dimension.
 
 ## Depends on
 
-- [VASS Markov decision processes and qualitative reachability](vass-markov-decision-processes-and-qualitative-r.md)
+- [Model](../model.md)
+- [Config](../config.md)
+- [Deadlock Free](../deadlock-free.md)
+- [Is PVASS](../is-pvass.md)
+- [Is One VASS](../is-one-vass.md)
+- [Objective](../objective.md)
+- [Event](../event.md)
+- [Sure](../sure.md)
+- [Almost Sure](../almost-sure.md)
+- [Limit Sure](../limit-sure.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

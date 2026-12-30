@@ -74,7 +74,7 @@ theorem integral_sum_pay_le_integral_sum_mul_of_integrable (hab : a < b)
     ∫ t, ∑ i, x t i ∂(Measure.pi fun _ : Fin m => densityLaw f a b) ≤
       ∫ t, ∑ i, ψ (t i) * p t i ∂(Measure.pi fun _ : Fin m => densityLaw f a b) := by
   have key := SingleParameter.integral_sum_payment_eq_of_integrable hab hfi hf0 hf1 hψ
-    hA.measurable_alloc hA.alloc_mem hA.integrable_pay hA.integrable_pay_update
+    hA.measurable_alloc hA.alloc_mem hA.integrable_pay
     hA.isIncentiveCompatibleOn
   have hU : 0 ≤ ∑ i, truthfulUtility
       (interimAlloc (Measure.pi fun _ : Fin m => densityLaw f a b) p i)
@@ -111,7 +111,7 @@ theorem integral_vickreyPrice_eq_of_integrable (ha : 0 ≤ a) (hab : a < b)
   have hA := isAdmissible_vickrey (m := m) (densityLaw f a b) ha
     SingleParameter.ae_densityLaw_mem_Icc
   have key := SingleParameter.integral_sum_payment_eq_of_integrable hab hfi hf0 hf1 hψ
-    hA.measurable_alloc hA.alloc_mem hA.integrable_pay hA.integrable_pay_update
+    hA.measurable_alloc hA.alloc_mem hA.integrable_pay
     hA.isIncentiveCompatibleOn
   -- A bidder reporting the lowest value `a` almost surely loses: each opponent's value exceeds
   -- `a` almost surely, since the law has no atoms. (The all-`a` profile still has a winner.)

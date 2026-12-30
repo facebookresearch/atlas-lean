@@ -57,7 +57,7 @@ example :
   intro γ hγ1 hγ0
   refine MathlibExt.Probability.KolmogorovContinuity.kolmogorov_continuity_theorem
     (X := fun _ _ => (0 : ℝ)) (μ := MeasureTheory.Measure.dirac ()) (α := 1) (β := 2) (K := 1)
-    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ γ hγ1 hγ0
+    (by norm_num) (by norm_num) ?_ ?_ γ hγ1 hγ0
   · intro s t
     have h0 : (fun ω : Unit =>
         |(fun _ _ => (0 : ℝ)) s ω - (fun _ _ => (0 : ℝ)) t ω| ^ (2 : ℝ))
@@ -92,7 +92,7 @@ example :
   intro γ hγ1 hγ0
   refine MathlibExt.Probability.KolmogorovContinuity.kolmogorov_continuity_theorem
     (X := fun t _ => t) (μ := MeasureTheory.Measure.dirac ()) (α := 1) (β := 2) (K := 1)
-    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ γ hγ1 hγ0
+    (by norm_num) (by norm_num) ?_ ?_ γ hγ1 hγ0
   · intro s t
     show MeasureTheory.Integrable (fun _ : Unit => |s - t| ^ (2 : ℝ)) (MeasureTheory.Measure.dirac ())
     exact MeasureTheory.integrable_const _

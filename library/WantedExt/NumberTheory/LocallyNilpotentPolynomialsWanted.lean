@@ -10,24 +10,13 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LocallyNilpotentPolynomials
+public import MathlibExt.NumberTheory.LocallyNilpotentPolynomialsInfinitePrimesNotDvdMulPowSub
 
 namespace MetaMathlibExt
 
 open Polynomial
 
 @[expose] public section
-
-/-- **Infinitely many primes avoid $\gamma \alpha^n - \beta$.** Let $\alpha, \beta, \gamma$ be
-nonzero integers such that $\beta \ne \gamma \alpha^k$ and $\beta \alpha^k \ne \gamma$ for every
-natural number $k$, that is, $\beta / \gamma$ is not $\alpha^k$ for any integer $k$. Then there
-are infinitely many primes $p$ such that $p$ divides none of the integers $\gamma \alpha^n - \beta$
-with $n \ge 1$.
-
-Source: Sayak Sengupta, *Locally Nilpotent Polynomials over Z*, INTEGERS 24 (2024),
-Article A13, Lemma 3.2. -/
-public theorem_wanted infinite_primes_not_dvd_mul_pow_sub (α β γ : ℤ) (hα : α ≠ 0) (hβ : β ≠ 0)
-    (hγ : γ ≠ 0) (h : ∀ k : ℕ, β ≠ γ * α ^ k ∧ β * α ^ k ≠ γ) :
-    {p : ℕ | p.Prime ∧ ∀ n : ℕ, 0 < n → ¬ (p : ℤ) ∣ γ * α ^ n - β}.Infinite
 
 
 /-- **Linear polynomials weakly locally nilpotent but not nilpotent at $1$.** Let $A$ be a finite

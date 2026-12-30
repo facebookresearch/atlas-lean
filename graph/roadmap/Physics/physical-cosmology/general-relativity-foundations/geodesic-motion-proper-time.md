@@ -6,17 +6,29 @@ Work on a smooth time-oriented spacetime of signature $(-,+,+,+)$ with $c=1$. Le
 
 Stationarity does not imply a global maximum of elapsed proper time. The null case has no proper-time parametrization and is not covered.
 
+Write $F(t,s)$ for the variation, with $F(0,s)=\gamma(s)$ and $V(s)=\partial_t F(0,s)$. Only the central curve must have unit speed in $s$.
+
 ## Depends on
 
-None.
+- [Spacetime](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/spacetime.md) — the time orientation, Lorentzian metric and Levi-Civita connection $\nabla$ (torsion-free and metric-compatible).
+- [Covariant derivative on a vector bundle](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/covariant-derivatives-and-affine-connections/covariant-derivative/covariant-derivative-on-a-vector-bundle.md) — the connection laws for sections of $TM$.
+- [Timelike vectors](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/is-timelike.md) — the velocity condition on each varied curve.
+- [Future-directed timelike vectors](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/is-future-timelike.md) — the choice of time cone for $U$.
+- [Geodesic velocity curves](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/is-geodesic-velocity-curve-on.md) — the weak geodesic condition on $[a,b]$ in terms of pairings with vector fields.
 
 ## Proof depends on
 
-None.
+- [The bracket criterion for zero torsion](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/covariant-derivatives-and-affine-connections/torsion-of-a-tangent-connection/torsion-free-bracket-criterion.md) — the bracket identity for vector fields on $M$.
+- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md) — differentiation in $t$ of the proper-time integral.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) — the endpoint term for $g(V,U)$.
+- [A smooth compactly supported cutoff](../../../Analysis/calculus-in-normed-spaces/smooth-maps/bumps-supported-in-a-prescribed-neighbourhood/a-smooth-compactly-supported-cutoff.md) — nonnegative test functions supported near any interior parameter.
+- [Nondegeneracy of the Lorentzian metric](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/nondegenerate.md) — detection of a nonzero acceleration by a tangent vector pairing.
 
 ## Expansion
 
-Construct covariant differentiation along a timelike variation and the compactly supported variation fields in a coordinate patch. Differentiate the square root at a unit timelike velocity; torsion-freeness and integration by parts remove the endpoint term. Localized test fields and nondegeneracy give the converse. Specify that varied curves need not have unit speed for the common parameter.
+- The pullback connection along $F$ and its metric product rule.
+- The interchange identity $\nabla_t\partial_s F=\nabla_s\partial_t F$ for the pullback connection.
+- Existence of a smooth endpoint-fixed timelike variation with prescribed smooth field $V$ along $\gamma$ when $V$ has compact support in an open interval $J\subset(a,b)$ with $\gamma(J)$ in one chart.
 
 ## Sources
 

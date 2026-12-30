@@ -10,19 +10,27 @@ $$
 
 Thus every universally consistent rule converges arbitrarily slowly on some distribution, and nontrivial rates require restricting the class of distributions.
 
-## Expansion
-
-Follow the construction of Devroye–Györfi–Lugosi, Theorem 7.2. Fix one distribution of $X$ on countably many atoms with probabilities $p_1\ge p_2\ge\cdots$ chosen from $(a_n)$, and index labelings by a single parameter $r\in[0,1)$ through its binary digits, $f_r(j)=b_j(r)$. For $R$ uniform, the digits are i.i.d. fair bits, so on every atom not seen in the sample the rule errs with conditional probability $1/2$; this gives, for each $n$, a lower bound on $\mathbb E_R\,\mathbb E L_n(R)$ in terms of the unseen mass $\sum_jp_j(1-p_j)^n$, which the choice of $(p_j)$ makes at least a fixed multiple of $a_n$. Because all sample sizes share the same distribution of $X$ and the same parametrized family of labelings, the averaged bounds for different $n$ concern one random object $R$; the proof of Theorem 7.2 in the source then extracts a single value $r$ (hence a single measurable $f$) satisfying the inequality simultaneously for all $n$.
-
 ## Depends on
 
 - [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
+- [Binary learning rule](../../pac-learning/replicable-private-and-universal-learning/learning-rule.md)
+- [Learning curve](../../pac-learning/replicable-private-and-universal-learning/learning-curve.md)
+- [Realizable distributions for the class of measurable classifiers](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 
 - [No free lunch, averaged over all targets](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/no-free-lunch-averaging-over-targets-on-a-finite/nfl-average.md)
+- [Atom masses with a prescribed lower bound on every tail](slow-rate-atom-masses.md)
+- [Independent fair bits from a uniform number](uniform-binary-digits.md)
+- [Classification errors on unseen atoms](unseen-atom-errors.md)
+- [Lower tail of a weighted sum of fair bits](weighted-fair-bits-lower-tail.md)
+- [One labeling for all sample sizes](one-labeling-for-all-sample-sizes.md)
+- [A measurable target gives a realizable distribution](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/map-graph-mem-realizable-family.md)
+- [The optimal error on a realizable distribution is zero](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/optimal-error-eq-zero-of-mem-realizable.md)
 
 ## Sources
 
 - L. Devroye, *Any discrimination rule can have an arbitrarily bad probability of error for finite sample size*, IEEE Transactions on Pattern Analysis and Machine Intelligence 4(2) (1982), main theorem. <https://doi.org/10.1109/TPAMI.1982.4767222>
 - L. Devroye, L. Györfi and G. Lugosi, *A Probabilistic Theory of Pattern Recognition*, Springer, Stochastic Modelling and Applied Probability 31 (1996), Chapter 7 (Theorem 7.2 and its proof). <https://doi.org/10.1007/978-1-4612-0711-5>
+- L. Devroye, [*Any Discrimination Rule Can Have an Arbitrarily Bad Probability of Error for Finite Sample Size*](https://luc.devroye.org/Devroye-Any_Discrimination_Rule_Can_Have_an_Arbitrarily_Bad_Probability_of_Error_for_Finite_Sample_Size-1982.pdf), IEEE Transactions on Pattern Analysis and Machine Intelligence 4(2) (1982), Theorem 2, p. 154 (infinitely many sample sizes), and §II, (1), p. 155 (the missing-mass bound).
+- L. Devroye, L. Györfi and G. Lugosi, [*A Probabilistic Theory of Pattern Recognition*](https://luc.devroye.org/LucDevroye+LaszloGyorfi+GaborLugosi-AProbabilisticTheoryOfPatternRecognition-10.1007_978-1-4612-0711-5-1996.pdf#page=126), Springer (1996), §7.2, Theorem 7.2, Lemma 7.1 and their proofs, pp. 114–117 (one distribution simultaneously for all sample sizes).

@@ -20,6 +20,21 @@ $$U_\Upsilon(\lambda') - U_\Upsilon(\lambda) \ge e^{-\lambda M}\big(e^{2f\beta} 
 
 Together these say that on large trees a single site's pairwise agreement statistic reveals its rate up to $O(n^{-1/2})$ error, so sites can be clustered by rate.
 
+## Depends on
+
+- [Sparsity of the selected leaf pairs](../is-sparse.md)
+- [Normalized site agreement statistic](../statistic.md)
+- [Exponential distance profile](../profile.md)
+
+## Proof depends on
+
+- Greedy construction of a sparse family of leaf pairs.
+- Conditional pairwise agreement probabilities in the Poisson tree model.
+- [Conditional mean of the statistic from the pairwise agreement law](../cond-exp-statistic.md)
+- Conditional independence of agreement indicators on edge-disjoint paths.
+- Conditional form of the [two-sided Hoeffding bound for bounded averages](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md).
+- [Separation of the exponential distance profile](../profile-separation.md)
+
 ## Expansion
 
 Under the Poisson model $\mathbb P[\sigma_a = \sigma_b] = q_\infty + p_\infty e^{-d(a,b)}$, so after centring and scaling each term has conditional mean $e^{-\Lambda_i d(a,b)}$. Given $\Lambda_i$, edge-disjoint paths make the indicators functions of disjoint sets of independent edge channels, hence conditionally independent; Hoeffding's inequality over $|\Upsilon| \ge \gamma_s n$ terms gives the concentration bound. For separation, each term satisfies $e^{-\lambda' d} - e^{-\lambda d} = e^{-\lambda d}(e^{(\lambda-\lambda')d} - 1) \ge e^{-\lambda M}(e^{2f\beta}-1)$ because $2f \le d \le M$. In practice $\Upsilon$ is unknown and is built from estimated agreement frequencies, which need only $k \ge C\log n$ sites.

@@ -39,7 +39,7 @@ truth assignment for `U` such that each clause in `C` has exactly one true liter
 
 This is POSITIVE ONE-IN-THREE 3SAT (`PositiveOneInThreeSatWanted`) restricted to instances whose
 variable-clause graph is planar (Moore and Robson's "Planar Monotone 1-in-3 SAT"). The instance
-type and the question are those of ONE-IN-THREE 3SAT (`OneInThreeSatWanted`); `WellFormed` is
+type and the question are those of ONE-IN-THREE 3SAT (`OneInThreeSatDefs`); `WellFormed` is
 POSITIVE ONE-IN-THREE 3SAT's plus planarity of the variable-clause graph, which is PLANAR 3SAT's
 `PlanarThreeSat.IncidenceGraph` (`WantedExt.Complexity.NPComplete.PlanarThreeSatWanted`, on the
 same instance type): a vertex `Sum.inl u` per variable and `Sum.inr c` per clause, with `u` and

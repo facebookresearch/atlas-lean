@@ -22,8 +22,12 @@ The projected subgradient method with constant step
 `η = D / (G √T)` and the average of the pre-update iterates
 `x₀, …, x_{T-1}` achieves
 `f x̄ - f xstar ≤ D G / √T` for a convex objective with subgradients
-bounded by `G`, positive `D` and `G`, and `T ≥ 1`. The map `proj` is
+bounded by `G` and `T ≥ 1`. The map `proj` is
 nonexpansive and fixes the comparator `xstar`, with `‖x0 - xstar‖ ≤ D`.
+No positivity of `D` or `G` is assumed: `0 ≤ G` and `0 ≤ D` follow from
+the gradient and distance bounds, and when `D = 0` or `G = 0` the step
+`D / (G √T)` is `0` (Lean's division convention) and the bound reads
+`f x̄ ≤ f xstar`.
 No minimizing property of `xstar` is assumed; choosing a minimizer gives
 the optimization-gap interpretation. This is the deterministic core of
 roadmap package ML-21 of the Atlas TCS canon roadmap (the stochastic
@@ -47,12 +51,14 @@ http://www.stanford.edu/class/ee364b/lectures/subgrad_method_notes.pdf
 The notes state a best-iterate guarantee. Here `D = R` and `T = k`;
 applying Jensen to the summed inequality gives the averaged version,
 with the comparator and nonexpansive-map assumptions stated above.
+The notes' setting with `R > 0` and `G > 0` is the special case
+`0 < D`, `0 < G` of the theorem here.
 -/
 
 open Finset
 
 /-- Jensen for the uniform average, from a global subgradient. -/
-private theorem sgd_jensen {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+private theorem sgd_jensen {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f : E → ℝ} {g : E → E}
     (hsub : ∀ x y : E, f x + @inner ℝ E _ (g x) (y - x) ≤ f y)
     (p : ℕ → E) {T : ℕ} (hT : 0 < T) :
@@ -95,12 +101,14 @@ inequality quantified over every comparison point `y`), a
 nonexpansive projection fixing `xstar`, and `‖x0 - xstar‖ ≤ D`, the
 average `x̄` of `x₀, …, x_{T-1}` with step `η = D / (G √T)`
 (so `x̄ = x0` when `T = 1`)
-satisfies `f x̄ - f xstar ≤ D G / √T`. The summed objective bound is
+satisfies `f x̄ - f xstar ≤ D G / √T`. No positivity of `D` or `G` is
+assumed; when `D = 0` or `G = 0` the step is `0` and the bound reads
+`f x̄ ≤ f xstar`, and the case `0 < D`, `0 < G` is the cited setting.
+For positive `D` and `G`, the summed objective bound is
 `ogd_regret` at the constant round cost `fun _ => f`, with the
 subgradient inequality specialized to `xstar`. -/
 theorem sgd_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {proj : E → E} {f : E → ℝ} {g : ℕ → E → E} {D G : ℝ}
-    (hD : 0 < D) (hG : 0 < G)
     (hproj : ∀ u v, ‖proj u - proj v‖ ≤ ‖u - v‖)
     (xstar : E) (hprojstar : proj xstar = xstar)
     (hsub : ∀ (t : ℕ) (x y : E), f x + @inner ℝ E _ (g t x) (y - x) ≤ f y)
@@ -108,6 +116,28 @@ theorem sgd_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x0 : E) (hdist : ‖x0 - xstar‖ ≤ D) {T : ℕ} (hT : 0 < T) :
     f ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T, ogdIter proj g (D / (G * Real.sqrt T)) x0 t)
       - f xstar ≤ D * G / Real.sqrt T := by
+  have hG0 : (0 : ℝ) ≤ G := le_trans (norm_nonneg _) (hg 0 x0)
+  have hDnn : (0 : ℝ) ≤ D := le_trans (norm_nonneg _) hdist
+  -- `G = 0`: every subgradient vanishes, so `f` is minimized at every point.
+  rcases hG0.eq_or_lt with rfl | hG
+  · have hg0 : ∀ t x, g t x = 0 := fun t x => norm_le_zero_iff.mp (hg t x)
+    have h := hsub 0 ((T : ℝ)⁻¹ • ∑ t ∈ Finset.range T,
+      ogdIter proj g (D / (0 * Real.sqrt T)) x0 t) xstar
+    rw [hg0, inner_zero_left, add_zero] at h
+    rw [mul_zero, zero_div]
+    linarith
+  -- `D = 0`: `x0 = xstar`, the step is `0`, and every iterate is `xstar`.
+  rcases hDnn.eq_or_lt with rfl | hD
+  · have hx0 : x0 = xstar := sub_eq_zero.mp (norm_le_zero_iff.mp hdist)
+    have hit : ∀ t, ogdIter proj g 0 x0 t = xstar := by
+      intro t
+      induction t with
+      | zero => exact hx0
+      | succ t ih => simp only [ogdIter, ih, zero_smul, sub_zero, hprojstar]
+    have hTne : (T : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hT.ne'
+    rw [zero_div, zero_mul, zero_div]
+    simp only [hit, Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
+      inv_mul_cancel₀ hTne, one_smul, sub_self, le_refl]
   set η : ℝ := D / (G * Real.sqrt T) with hηdef
   have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr hT
   have hsqrt_pos : 0 < Real.sqrt T := Real.sqrt_pos.mpr hTpos
@@ -145,7 +175,6 @@ theorem sgd_rate {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       ‖x0 - xstar‖ ^ 2 / (2 * η) +
         (η / 2) * ∑ t ∈ Finset.range T, ‖g t (ogdIter proj g η x0 t)‖ ^ 2 :=
     ogd_regret (f := fun _ => f) hη hLip xstar hprojstar hsub_star x0 T
-  have hG0 : (0 : ℝ) ≤ G := le_trans (norm_nonneg _) (hg 0 x0)
   have hgsum : (∑ t ∈ Finset.range T, ‖g t (ogdIter proj g η x0 t)‖ ^ 2)
       ≤ (T : ℝ) * G ^ 2 := by
     have h1 : ∀ t ∈ Finset.range T, ‖g t (ogdIter proj g η x0 t)‖ ^ 2 ≤ G ^ 2 := by

@@ -26,6 +26,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Logics.Propositional.CookReckhowProperties
 import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
@@ -775,11 +776,6 @@ private theorem polyUnary {f : Bits → Bits} (hf : IsPolyTime f) :
   have h := hf.comp (polySize Polynomial.X)
   simpa only [Function.comp_def, Polynomial.eval_X] using h
 
-private theorem polyEncodeLen : IsPolyTime (fun x : Bits => encodeNat x.length) := by
-  have h := CardinalitySubsetSum.polyFramedLength.comp polyFirstFrame
-  convert h using 2 with x
-  simpa using (firstFrame_delimit (encodeNat x.length) []).symm
-
 private theorem encodeNat_drop (n t : ℕ) : (encodeNat n).drop t = encodeNat (n / 2 ^ t) := by
   induction t with
   | zero => simp
@@ -1251,7 +1247,7 @@ private def isOddPrimeWord (u : Bits) : Bool :=
 private theorem polyIsOddPrimeWord : IsPolyTime isOddPrimeWord :=
   IsPolyTime.combine Bool.and
     (polyNotB ((polyTail.comp polyTail).comp polyIsEmpty))
-    (polyNotB (polyAnyF polyFactorOuterTest (polyPack polyEncodeLen polyNatRangeBits)
+    (polyNotB (polyAnyF polyFactorOuterTest (polyPack polyLength polyNatRangeBits)
       polyNatRangeBits))
 
 private theorem isOddPrimeWord_eq (u : Bits) :
@@ -1325,7 +1321,7 @@ private def pUnaryAt (x : Bits) (i : ℕ) : Bits :=
 
 private theorem polyPUnaryAt :
     IsPolyTime (fun s => pUnaryAt (afterFrame s) (firstFrame s).length) :=
-  polyFrameAt (polyFirstFrame.comp polyEncodeLen) (polyAfterFrame.comp polyAllPrimesBits)
+  polyFrameAt (polyFirstFrame.comp polyLength) (polyAfterFrame.comp polyAllPrimesBits)
 
 private def peAt (x : Bits) (i : ℕ) : Bits :=
   powBin (encodeNat (pUnaryAt x i).length) (List.replicate (3 * x.length + 4) false)
@@ -1335,7 +1331,7 @@ private theorem polyPeAt : IsPolyTime (fun s => peAt (afterFrame s) (firstFrame 
     have h := polyAfterFrame.comp (polySize (Polynomial.C 3 * Polynomial.X + Polynomial.C 4))
     convert h using 2 with s
     simp
-  exact polyPowBin (polyPUnaryAt.comp polyEncodeLen) he
+  exact polyPowBin (polyPUnaryAt.comp polyLength) he
 
 private theorem peAt_eq {x : Bits} {i : ℕ} (hi : i < x.length) :
     peAt x i = encodeNat (peVal x.length i) := by
@@ -1367,7 +1363,7 @@ private theorem polyQBitsAt :
     have h := polyAfterFrame.comp (polySize (Polynomial.C 2 * Polynomial.X + Polynomial.C 2))
     convert h using 2 with s
     simp
-  have hw := polyFrameAt (polyFirstFrame.comp polyEncodeLen) polyAfterFrame
+  have hw := polyFrameAt (polyFirstFrame.comp polyLength) polyAfterFrame
   exact polyDropBits ht (polyEncodeMul hw polyPeAt)
 
 private def kBitsAt (x : Bits) (i : ℕ) : Bits :=
@@ -1394,8 +1390,8 @@ private theorem polyMListBits :
     polyUnary (polyAfterFrame.comp hm)
   have heq : IsPolyTime (fun t : Bits =>
       decide ((firstFrame t).length = (firstFrame (afterFrame t)).length)) := by
-    have h := polyNatEq (polyFirstFrame.comp polyEncodeLen)
-      ((polyAfterFrame.comp polyFirstFrame).comp polyEncodeLen)
+    have h := polyNatEq (polyFirstFrame.comp polyLength)
+      ((polyAfterFrame.comp polyFirstFrame).comp polyLength)
     convert h using 2 with t
     simp
   have hpe : IsPolyTime (fun t : Bits =>

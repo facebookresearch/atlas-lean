@@ -4,7 +4,7 @@ Let $G(z)=\sum_{n\ge 1}g_nz^n$ have nonnegative real coefficients and radius of 
 
 ## Depends on
 
-- [Supercritical sequence generating function](supercritical-sequence.md)
+- [Supercritical sequence generating function](../../is-supercritical-sequence.md)
 
 ## Sources
 

@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `9db2af32bec4c1fe1731f17c030e9410961257ed`.
 Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 -/
 

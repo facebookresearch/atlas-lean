@@ -557,7 +557,7 @@ private theorem baranyai_card_graph_filter {L a : ℕ} (J : Fin L → Fin a)
 
 private theorem baranyai_extend_cnt_mem {n k L a : ℕ} {U : Finset (Fin n)}
     {A : Fin L → Fin a → Finset (Fin n)} {x : Fin n} {J : Fin L → Fin a}
-    (hG : baranyai_Good n k L a U A) (_hlt : U.card < n) (hx : x ∉ U)
+    (hG : baranyai_Good n k L a U A) (hx : x ∉ U)
     (J2 : ∀ S ⊆ U, S.card < k →
       (Finset.univ.filter (fun i : Fin L => A i (J i) = S)).card =
         (n - U.card - 1).choose (k - S.card - 1))
@@ -710,7 +710,7 @@ private theorem baranyai_step {n k L a : ℕ} {U : Finset (Fin n)}
   refine ⟨baranyai_extend A J x, h1, h2, h3, h4, ?_⟩
   intro T hTU hkT
   by_cases hxT : x ∈ T
-  · exact baranyai_extend_cnt_mem hG hlt hx J2 T hTU hxT hkT
+  · exact baranyai_extend_cnt_mem hG hx J2 T hTU hxT hkT
   · exact baranyai_extend_cnt_not_mem hG hlt hx J1 J2 T hTU hxT hkT
 
 private theorem baranyai_good_univ (n k L a : ℕ) (HLa : L * a = n.choose k)

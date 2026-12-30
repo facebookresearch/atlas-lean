@@ -133,7 +133,7 @@ private theorem test_rrKfold_one_tradeoff (eps delta alpha : ℝ) (hε : 0 ≤ e
           PMF (Transcript (fun _ => Fin 4) 1)) := rfl
   have hpost1 := tradeoff_postprocess (Fin 4) (Transcript (fun _ => Fin 4) 1)
     (rrR0 eps delta hδ0 hδ1) (rrR1 eps delta hδ0 hδ1)
-    (fun a => PMF.pure (PUnit.unit, a)) alpha hα0 hα1
+    (fun a => PMF.pure (PUnit.unit, a)) alpha hα0
   have e1 : tradeoff (Transcript (fun _ => Fin 4) 1)
       ((rrR0 eps delta hδ0 hδ1).bind fun a => PMF.pure (PUnit.unit, a))
       ((rrR1 eps delta hδ0 hδ1).bind fun a => PMF.pure (PUnit.unit, a)) alpha
@@ -187,7 +187,7 @@ private theorem test_rrKfold_one_tradeoff (eps delta alpha : ℝ) (hε : 0 ≤ e
       _ = rrR1 eps delta hδ0 hδ1 := PMF.bind_pure _
   have hpost2 := tradeoff_postprocess (Transcript (fun _ => Fin 4) 1) (Fin 4)
     (rrKfold eps delta hδ0 hδ1 1 false) (rrKfold eps delta hδ0 hδ1 1 true)
-    (fun t => PMF.pure t.2) alpha hα0 hα1
+    (fun t => PMF.pure t.2) alpha hα0
   have e2 : tradeoff (Fin 4)
       ((rrKfold eps delta hδ0 hδ1 1 false).bind fun t => PMF.pure t.2)
       ((rrKfold eps delta hδ0 hδ1 1 true).bind fun t => PMF.pure t.2) alpha
@@ -208,7 +208,7 @@ private theorem test_rrKfold_one_tradeoff (eps delta alpha : ℝ) (hε : 0 ≤ e
             alpha := hpost2
       _ = tradeoff (Fin 4) (rrR0 eps delta hδ0 hδ1)
           (rrR1 eps delta hδ0 hδ1) alpha := e2
-  have hrr := rr_tradeoff_eq_fEpsDelta eps delta alpha hε hδ0 hδ1 hα0 hα1
+  have hrr := rr_tradeoff_eq_fEpsDelta eps delta alpha hε hδ0 hδ1 hα0
   apply le_antisymm
   · calc tradeoff (Transcript (fun _ => Fin 4) 1)
             (rrKfold eps delta hδ0 hδ1 1 false)
@@ -233,7 +233,7 @@ private theorem test_rrKfold_one_PH5 (alpha : ℝ) (hα0 : 0 ≤ alpha) (hα1 : 
         (kfoldCompose (fun _ _ b => cond b QH5 PH5) 1 true) alpha :=
   rrKfold_tradeoff_le (fun _ _ b => cond b QH5 PH5) false true (Real.log 3) 0 alpha 1
     (Real.log_nonneg (by norm_num)) le_rfl zero_le_one
-    (fun _ _ _ => kovpair_PH5_QH5) hα0 hα1
+    (fun _ _ _ => kovpair_PH5_QH5) hα0
 
 /-! ## T5: the `delta = 0` endpoint -/
 
@@ -331,12 +331,12 @@ private theorem test_no_channel_point_masses :
   obtain ⟨T, hT0, hT1⟩ := hEx
   have hpost := tradeoff_postprocess (Fin 4) Bool
     (rrR0 (Real.log 3) 0 le_rfl zero_le_one)
-    (rrR1 (Real.log 3) 0 le_rfl zero_le_one) T 0 le_rfl zero_le_one
+    (rrR1 (Real.log 3) 0 le_rfl zero_le_one) T 0 le_rfl
   rw [hT0, hT1] at hpost
   have hLHS : tradeoff (Fin 4) (rrR0 (Real.log 3) 0 le_rfl zero_le_one)
       (rrR1 (Real.log 3) 0 le_rfl zero_le_one) 0 = 1 := by
     have h := rr_tradeoff_eq_fEpsDelta (Real.log 3) 0 0
-      (Real.log_nonneg (by norm_num)) le_rfl zero_le_one le_rfl zero_le_one
+      (Real.log_nonneg (by norm_num)) le_rfl zero_le_one le_rfl
     exact h.trans h_fEpsDelta_log3_zero_zero
   have hRHS : tradeoff Bool (PMF.pure true) (PMF.pure false) 0 = 0 := by
     apply le_antisymm

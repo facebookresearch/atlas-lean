@@ -47,6 +47,7 @@ linked below.
 
 ## Depends on
 
+- [Line bundles rigidified along a section](../rigidity-line-bundles-and-duality/line-bundles-rigidified-along-a-section.md)
 - [Abelian scheme](abelian-scheme.md)
 - [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and the finite flat
@@ -56,7 +57,7 @@ linked below.
 
 ## Proof depends on
 
-- [Representability of relative Picard functors](../rigidity-line-bundles-and-duality/representability-of-picard-functors.md), for the
+- [Picard representability and cohomology bounds for duality](../rigidity-line-bundles-and-duality/picard-representability-and-cohomology-bounds-for-duality.md), for the
   theorems of Artin, Grothendieck and Raynaud used above
 - [Dual abelian variety](../rigidity-line-bundles-and-duality/dual-abelian-variety.md), for biduality on the fibres
 - [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),

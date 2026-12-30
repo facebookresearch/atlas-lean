@@ -4,7 +4,9 @@ For $m \ge 3$ candidates, the Borda rule ($\alpha_l = m - l$) and the veto rule 
 
 ## Depends on
 
-- [Distortion of a voting rule](distortion-of-a-voting-rule.md)
+- [Borda rule](borda-rule.md)
+- [Veto rule](veto-rule.md)
+- [Unbounded distortion](unbounded-distortion.md)
 
 ## Proof depends on
 

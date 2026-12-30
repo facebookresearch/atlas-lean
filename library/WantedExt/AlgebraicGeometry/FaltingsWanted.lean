@@ -117,7 +117,7 @@ The dimension is the finite rank, taken to be $0$ if the quotient is infinite-di
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
 public theorem_wanted genus_eq [BundledFunctionField K F] :
-    ❰genus❱ = Module.finrank K
+    ❰genus❱ K F = Module.finrank K
       (Adele K F ⧸ integralAdele K F ⊔ (IsScalarTower.toAlgHom K F _).toLinearMap.range)
 
 /- Every function field of genus at least 2 (equivalently, every curve of geometric genus

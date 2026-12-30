@@ -902,6 +902,19 @@ theorem sum_cellBoxes_boundaryIntegral {E : Type*}
   · simp [rectangleOfBox_cellBox]
   · exact fun _ _ _ _ h ↦ D.cellBox_injective h
 
+private theorem splitMany_toCycle_integral {E : Type*}
+    [inst : NormedAddCommGroup E] [space : NormedSpace ℂ E] [complete : CompleteSpace E]
+    {B : BoxIntegral.Box (Fin 2)} (π : BoxIntegral.Prepartition B)
+    (s : Finset (Fin 2 × ℝ)) (f : ℂ → E) (hf : Continuous f) :
+    (prepartitionToBoxOverlayChain (π.biUnion fun I ↦
+      BoxIntegral.Prepartition.splitMany I s)).toCycle.integral f =
+        ∑ I ∈ π.boxes, (rectangleOfBox I).boundaryIntegral f := by
+  rw [prepartitionToBoxOverlayChain_toCycle_integral, BoxIntegral.Prepartition.biUnion_boxes,
+    BoxIntegral.Prepartition.sum_biUnion_boxes]
+  exact Finset.sum_congr rfl fun I _ ↦
+    (boundaryIntegralBoxAdditive f hf).sum_partition_boxes (by simp)
+      (BoxIntegral.Prepartition.isPartition_splitMany I s)
+
 /-- **Refining the first grid preserves its contour integral.** Let `E` be a complete complex
 normed vector space. Let `D,H` be finite grid fillings with positive, possibly different,
 scales. If `f:ℂ→E` is globally continuous, the contour integral of the refined first box
@@ -911,24 +924,9 @@ theorem leftOverlayPrepartition_toCycle_integral {E : Type*}
     (D E₁ : GridFilling) (f : ℂ → E) (hf : Continuous f) :
     (prepartitionToBoxOverlayChain (D.leftOverlayPrepartition E₁)).toCycle.integral f =
       D.toCycle.integral f := by
-  classical
-  rw [prepartitionToBoxOverlayChain_toCycle_integral,
-    leftOverlayPrepartition, BoxIntegral.Prepartition.biUnion_boxes,
-    BoxIntegral.Prepartition.sum_biUnion_boxes]
-  calc
-    ∑ I ∈ (D.leftCellPrepartition E₁).boxes,
-        ∑ J ∈ (BoxIntegral.Prepartition.splitMany I
-          (D.overlayHyperplanes E₁)).boxes,
-          (rectangleOfBox J).boundaryIntegral f =
-        ∑ I ∈ (D.leftCellPrepartition E₁).boxes,
-          (rectangleOfBox I).boundaryIntegral f := by
-      apply Finset.sum_congr rfl
-      intro I hI
-      exact (boundaryIntegralBoxAdditive f hf).sum_partition_boxes (by simp)
-        (BoxIntegral.Prepartition.isPartition_splitMany I (D.overlayHyperplanes E₁))
-    _ = D.toCycle.integral f := by
-      rw [leftCellPrepartition, cellsPrepartition, D.sum_cellBoxes_boundaryIntegral,
-        ← D.toCycle_integral]
+  rw [leftOverlayPrepartition, splitMany_toCycle_integral _ _ f hf,
+    leftCellPrepartition, cellsPrepartition, D.sum_cellBoxes_boundaryIntegral,
+    ← D.toCycle_integral]
 
 /-- **Refining the second grid preserves its contour integral.** Let `E` be a complete complex
 normed vector space. Let `D,H` be finite grid fillings with positive, possibly different,
@@ -939,24 +937,9 @@ theorem rightOverlayPrepartition_toCycle_integral {E : Type*}
     (D E₁ : GridFilling) (f : ℂ → E) (hf : Continuous f) :
     (prepartitionToBoxOverlayChain (D.rightOverlayPrepartition E₁)).toCycle.integral f =
       E₁.toCycle.integral f := by
-  classical
-  rw [prepartitionToBoxOverlayChain_toCycle_integral,
-    rightOverlayPrepartition, BoxIntegral.Prepartition.biUnion_boxes,
-    BoxIntegral.Prepartition.sum_biUnion_boxes]
-  calc
-    ∑ I ∈ (D.rightCellPrepartition E₁).boxes,
-        ∑ J ∈ (BoxIntegral.Prepartition.splitMany I
-          (D.overlayHyperplanes E₁)).boxes,
-          (rectangleOfBox J).boundaryIntegral f =
-        ∑ I ∈ (D.rightCellPrepartition E₁).boxes,
-          (rectangleOfBox I).boundaryIntegral f := by
-      apply Finset.sum_congr rfl
-      intro I hI
-      exact (boundaryIntegralBoxAdditive f hf).sum_partition_boxes (by simp)
-        (BoxIntegral.Prepartition.isPartition_splitMany I (D.overlayHyperplanes E₁))
-    _ = E₁.toCycle.integral f := by
-      rw [rightCellPrepartition, cellsPrepartition,
-        E₁.sum_cellBoxes_boundaryIntegral, ← E₁.toCycle_integral]
+  rw [rightOverlayPrepartition, splitMany_toCycle_integral _ _ f hf,
+    rightCellPrepartition, cellsPrepartition, E₁.sum_cellBoxes_boundaryIntegral,
+    ← E₁.toCycle_integral]
 
 /-- **Signed overlay integral is the difference of grid integrals.** Let `E` be a complete
 complex normed vector space. Let `D,H` be finite grid fillings with positive, possibly
@@ -1000,51 +983,26 @@ the coefficient is `c_D(v)-c_D(v-e₁)`, and at a vertical edge `v_v` it is
 noncomputable def boundaryChain (D : GridFilling) : GridEdge →₀ ℤ :=
   ∑ v ∈ D.cells, cellBoundaryChain v
 
+private theorem sum_edge_single (s : Finset GridIndex) (edge : GridIndex → GridEdge)
+    (e : GridEdge) (v : GridIndex) (h : ∀ x, edge x = e ↔ x = v) :
+    ∑ x ∈ s, (Finsupp.single (edge x) (1 : ℤ)) e = if v ∈ s then 1 else 0 := by
+  simp [Finsupp.single_apply, h]
+
 @[simp]
 private theorem sum_horizontal_single (s : Finset GridIndex) (v : GridIndex) :
     ∑ x ∈ s, (Finsupp.single (GridEdge.horizontal x) (1 : ℤ))
       (GridEdge.horizontal v) =
       if v ∈ s then 1 else 0 := by
-  classical
-  split
-  · rename_i hv
-    rw [Finset.sum_eq_single v]
-    · simp
-    · intro x hx hne
-      simp [hne]
-    · exact fun h ↦ (h hv).elim
-  · rename_i hv
-    apply Finset.sum_eq_zero
-    intro x hx
-    simp only [Finsupp.single_apply]
-    split
-    · rename_i h
-      exfalso
-      exact hv (GridEdge.horizontal.inj h ▸ hx)
-    · rfl
+  apply sum_edge_single
+  simp
 
 @[simp]
 private theorem sum_vertical_single (s : Finset GridIndex) (v : GridIndex) :
     ∑ x ∈ s, (Finsupp.single (GridEdge.vertical x) (1 : ℤ))
       (GridEdge.vertical v) =
       if v ∈ s then 1 else 0 := by
-  classical
-  split
-  · rename_i hv
-    rw [Finset.sum_eq_single v]
-    · simp
-    · intro x hx hne
-      simp [hne]
-    · exact fun h ↦ (h hv).elim
-  · rename_i hv
-    apply Finset.sum_eq_zero
-    intro x hx
-    simp only [Finsupp.single_apply]
-    split
-    · rename_i h
-      exfalso
-      exact hv (GridEdge.vertical.inj h ▸ hx)
-    · rfl
+  apply sum_edge_single
+  simp
 
 @[simp]
 private theorem sum_horizontal_succ_single
@@ -1052,32 +1010,8 @@ private theorem sum_horizontal_succ_single
     ∑ x ∈ s, (Finsupp.single (GridEdge.horizontal (x.succ i)) (1 : ℤ))
       (GridEdge.horizontal v) =
       if v.pred i ∈ s then 1 else 0 := by
-  classical
-  by_cases hp : v.pred i ∈ s
-  · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 1 := by simp [hp]
-    rw [hrhs, Finset.sum_eq_single (v.pred i)]
-    · simp
-    · intro x hx hne
-      simp only [Finsupp.single_apply]
-      split
-      · rename_i h
-        exfalso
-        apply hne
-        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.horizontal.inj h)
-      · rfl
-    · exact fun h ↦ (h hp).elim
-  · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 0 := by simp [hp]
-    rw [hrhs]
-    apply Finset.sum_eq_zero
-    intro x hx
-    simp only [Finsupp.single_apply]
-    split
-    · rename_i h
-      exfalso
-      apply hp
-      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.horizontal.inj h)]
-      exact hx
-    · rfl
+  apply sum_edge_single
+  simp [GridIndex.succ_eq_iff_eq_pred]
 
 @[simp]
 private theorem sum_vertical_succ_single
@@ -1085,32 +1019,8 @@ private theorem sum_vertical_succ_single
     ∑ x ∈ s, (Finsupp.single (GridEdge.vertical (x.succ i)) (1 : ℤ))
       (GridEdge.vertical v) =
       if v.pred i ∈ s then 1 else 0 := by
-  classical
-  by_cases hp : v.pred i ∈ s
-  · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 1 := by simp [hp]
-    rw [hrhs, Finset.sum_eq_single (v.pred i)]
-    · simp
-    · intro x hx hne
-      simp only [Finsupp.single_apply]
-      split
-      · rename_i h
-        exfalso
-        apply hne
-        exact (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h)
-      · rfl
-    · exact fun h ↦ (h hp).elim
-  · have hrhs : (if v.pred i ∈ s then (1 : ℤ) else 0) = 0 := by simp [hp]
-    rw [hrhs]
-    apply Finset.sum_eq_zero
-    intro x hx
-    simp only [Finsupp.single_apply]
-    split
-    · rename_i h
-      exfalso
-      apply hp
-      rw [← (GridIndex.succ_eq_iff_eq_pred x v i).mp (GridEdge.vertical.inj h)]
-      exact hx
-    · rfl
+  apply sum_edge_single
+  simp [GridIndex.succ_eq_iff_eq_pred]
 
 /-- **Horizontal coefficient in the summed cell-boundary chain.** Let `D` be a finite grid
 filling of scale `t>0`. Write `c_D(v)=1` for a selected integer cell `v∈ℤ²`, and `0`
@@ -2007,23 +1917,18 @@ theorem complexBoxPoint_mem_cellBox_iff (D : GridFilling)
     · apply (neg_mem_gridInterval_iff_floor D.scale_pos (v 1) z.im).2
       simpa [ownerIndex] using congrFun hz 1
 
+private theorem mem_owner_interval {t : ℝ} (ht : 0 < t) (x : ℝ) :
+    x ∈ Icc ((⌊t * x⌋ : ℝ) / t) (((⌊t * x⌋ : ℝ) + 1) / t) := by
+  have hx := (neg_mem_gridInterval_iff_floor ht ⌊t * x⌋ x).2 rfl
+  exact ⟨neg_le_neg_iff.mp hx.2, (neg_lt_neg_iff.mp hx.1).le⟩
+
 /-- **Every complex point lies in its owner cell carrier.** Let `D` be a finite grid filling
 of scale `t>0`. For each `z∈ℂ`, the closed square at `o_D(z)=(⌊t Re z⌋,⌊t Im z⌋)` contains
 `z`. The owner index need not be selected in `D`. -/
 theorem mem_owner_cell_carrier (D : GridFilling) (z : ℂ) :
     z ∈ (D.cell (D.ownerIndex z)).carrier := by
   rw [D.mem_cell_carrier_iff]
-  constructor
-  · constructor
-    · apply (div_le_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using Int.floor_le (D.scale * z.re)
-    · apply (le_div_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using (Int.lt_floor_add_one (D.scale * z.re)).le
-  · constructor
-    · apply (div_le_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using Int.floor_le (D.scale * z.im)
-    · apply (le_div_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using (Int.lt_floor_add_one (D.scale * z.im)).le
+  exact ⟨mem_owner_interval D.scale_pos z.re, mem_owner_interval D.scale_pos z.im⟩
 
 /-- **A point lies in the closure of its owner square interior.** Let `D` be a finite grid
 filling of scale `t>0`. Every `z∈ℂ` belongs to the closure of `D.cellInterior(o_D(z))`,
@@ -2037,17 +1942,7 @@ theorem mem_closure_cellInterior_ownerIndex (D : GridFilling) (z : ℂ) :
       ((D.ownerIndex z 1 : ℝ) + 1) / D.scale :=
     (div_lt_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
   rw [cellInterior, Complex.closure_reProdIm, closure_Ioo h₀.ne, closure_Ioo h₁.ne]
-  constructor
-  · constructor
-    · apply (div_le_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using Int.floor_le (D.scale * z.re)
-    · apply (le_div_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using (Int.lt_floor_add_one (D.scale * z.re)).le
-  · constructor
-    · apply (div_le_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using Int.floor_le (D.scale * z.im)
-    · apply (le_div_iff₀ D.scale_pos).2
-      simpa [ownerIndex, mul_comm] using (Int.lt_floor_add_one (D.scale * z.im)).le
+  exact ⟨mem_owner_interval D.scale_pos z.re, mem_owner_interval D.scale_pos z.im⟩
 
 /-- **Interior points have the corresponding grid owner.** Let `D` be a finite grid filling of
 scale `t>0`. If `z` lies in the open cell at `v∈ℤ²`, then `(⌊t Re z⌋,⌊t Im z⌋)=v`. -/

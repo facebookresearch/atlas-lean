@@ -65,6 +65,6 @@ field has every point as an equilibrium and the zero output. -/
 example (p : Unit) (x : ℝ) (hx : (fun (_ : Unit) (_ : ℝ) => (0 : ℝ)) p x = 0) : (0 : ℝ) = 0 :=
   output_eq_zero_of_integral_feedback (P := Unit) (E := ℝ) (p := p) (x := x)
     (fun (_ : Unit) (_ : ℝ) => (0 : ℝ)) (fun (_ : Unit) (_ : ℝ) => (0 : ℝ))
-    (fun (_ : ℝ) => (0 : ℝ)) (fun (_ : ℝ) => 0) (fun _ _ => rfl) (fun _ => hasFDerivAt_const _ _) hx
+    (fun (_ : ℝ) => 0) (fun _ _ => rfl) hx
 
 end MathlibExtTest.Biology.Dynamics.IntegralFeedback

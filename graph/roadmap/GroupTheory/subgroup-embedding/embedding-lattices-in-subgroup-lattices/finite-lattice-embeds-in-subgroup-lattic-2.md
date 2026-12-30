@@ -4,4 +4,4 @@ For every finite lattice $L$ there are a finite group $G$ and an injective map f
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.3 (G. M. Bergman); resolution: P. Pudlák and J. Tůma, Every finite lattice can be embedded in a finite partition lattice, Algebra Universalis 10 (1980), 74-95, Kourovka Archive, Problem 5.3: Yes, it can (Pudlák-Tůma); the paper's title and main theorem: every finite lattice embeds in the partition lattice of a finite set, https://doi.org/10.1007/BF02482893.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 5.3 (G. M. Bergman) (not read; unverified); resolution: P. Pudlák and J. Tůma, Every finite lattice can be embedded in a finite partition lattice, Algebra Universalis 10 (1980), 74-95; the paper's title and main theorem: every finite lattice embeds in the partition lattice of a finite set, https://doi.org/10.1007/BF02482893.

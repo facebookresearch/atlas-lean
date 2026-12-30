@@ -19,9 +19,9 @@ namespace DomainsTest.Biology.StatisticalGenetics.GoodTuring
 open Finset WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
 
 example {α : Type*} [Fintype α] [DecidableEq α] (p : α → ℝ)
-    (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1) :
+    (hp₁ : ∑ a, p a = 1) :
     expect 1 p (fun ω => (freqOfFreq ω 1 : ℝ)) = 1 := by
-  have h := expect_missingMass p hp hp₁ 0
+  have h := expect_missingMass p 0
   simpa [expect, massSeen, count, sampleProb, hp₁] using h.symm
 
 example :
@@ -29,8 +29,7 @@ example :
         (fun ω => massSeen (fun _ => (1 / 2 : ℝ)) ω 0) =
       expect 2 (fun _ : Fin 2 => (1 / 2 : ℝ))
         (fun ω => (freqOfFreq ω 1 : ℝ)) / 2 := by
-  convert expect_missingMass (fun _ : Fin 2 => (1 / 2 : ℝ))
-    (by intro a; norm_num) (by norm_num) 1 using 1
+  convert expect_missingMass (fun _ : Fin 2 => (1 / 2 : ℝ)) 1 using 1
   norm_num
 
 example :
@@ -38,8 +37,7 @@ example :
         (fun ω => massSeen (fun a => if a = 0 then (1 : ℝ) else 0) ω 0) =
       expect 3 (fun a : Fin 2 => if a = 0 then (1 : ℝ) else 0)
         (fun ω => (freqOfFreq ω 1 : ℝ)) / 3 := by
-  convert expect_missingMass (fun a : Fin 2 => if a = 0 then (1 : ℝ) else 0)
-    (by intro a; split_ifs <;> norm_num) (by norm_num) 2 using 1
+  convert expect_missingMass (fun a : Fin 2 => if a = 0 then (1 : ℝ) else 0) 2 using 1
   norm_num
 
 -- The identity for species seen `r` times, at `r = 0`, is the identity for the missing mass.

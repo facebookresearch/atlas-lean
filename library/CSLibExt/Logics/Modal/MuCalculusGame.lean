@@ -393,56 +393,16 @@ theorem sat_eq_of_closedAt (M : KripkeModel World Atom) :
       intro env env' d hagree hclosed w
       simp only [sat_dia]
       exact exists_congr fun v => and_congr Iff.rfl (ih hagree hclosed v)
-  | mu φ ih =>
+  | mu φ ih | nu φ ih =>
       intro env env' d hagree hclosed w
-      simp only [sat_mu]
-      constructor
-      · intro h S hS
-        apply h S
-        intro v hv
-        apply hS v
-        have hagree' : ∀ n, n < d + 1 →
-            extendEnv env S n = extendEnv env' S n := by
-          intro n hn
-          cases n with
-          | zero => rfl
-          | succ n => exact hagree n (by omega)
-        exact (ih hagree' hclosed v).mp hv
-      · intro h S hS
-        apply h S
-        intro v hv
-        apply hS v
-        have hagree' : ∀ n, n < d + 1 →
-            extendEnv env S n = extendEnv env' S n := by
-          intro n hn
-          cases n with
-          | zero => rfl
-          | succ n => exact hagree n (by omega)
-        exact (ih hagree' hclosed v).mpr hv
-  | nu φ ih =>
-      intro env env' d hagree hclosed w
-      simp only [sat_nu]
-      constructor
-      · rintro ⟨S, hS, hwS⟩
-        have hagree' : ∀ n, n < d + 1 →
-            extendEnv env S n = extendEnv env' S n := by
-          intro n hn
-          cases n with
-          | zero => rfl
-          | succ n => exact hagree n (by omega)
-        refine ⟨S, ?_, hwS⟩
-        intro v hv
-        exact (ih hagree' hclosed v).mp (hS v hv)
-      · rintro ⟨S, hS, hwS⟩
-        have hagree' : ∀ n, n < d + 1 →
-            extendEnv env' S n = extendEnv env S n := by
-          intro n hn
-          cases n with
-          | zero => rfl
-          | succ n => exact (hagree n (by omega)).symm
-        refine ⟨S, ?_, hwS⟩
-        intro v hv
-        exact (ih hagree' hclosed v).mp (hS v hv)
+      have hbody (S : World → Prop) (v : World) :
+          sat M (extendEnv env S) φ v ↔ sat M (extendEnv env' S) φ v := by
+        refine ih (d := d + 1) ?_ hclosed v
+        intro n hn
+        cases n with
+        | zero => rfl
+        | succ n => exact hagree n (Nat.lt_of_succ_lt_succ hn)
+      simp only [sat, hbody]
 
 /-- **Closed formulas are environment-independent.** Let $M$ be a Kripke model and $\varphi$ a
 closed μ-calculus formula, that is, one with no free variables. For any two environments

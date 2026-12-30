@@ -468,114 +468,25 @@ private theorem exists_unique_collision_pair {V C : Type*} [Fintype V]
   have hlt : (Finset.univ.image f).card < (Finset.univ : Finset V).card := by
     rw [himg, Finset.card_univ, hN]
     omega
-  have hmaps : Set.MapsTo f ↑(Finset.univ : Finset V)
-      ↑(Finset.univ.image f) := by
-    intro x _
-    rw [Finset.mem_coe]
-    exact Finset.mem_image.mpr ⟨x, Finset.mem_univ x, rfl⟩
-  obtain ⟨p, _, q, _, hpq, hfpq⟩ :=
-    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hlt hmaps
-  have key : ∀ a : V, a ≠ p → a ≠ q → f a = f p → False := by
-    intro a hap haq hfa
-    have hq : q ∈ (Finset.univ : Finset V) := Finset.mem_univ q
-    have ha : a ∈ (Finset.univ.erase q) :=
-      Finset.mem_erase.mpr ⟨haq, Finset.mem_univ a⟩
-    have hs : ((Finset.univ.erase q).erase a).card = N - 2 := by
-      rw [Finset.card_erase_of_mem ha, Finset.card_erase_of_mem hq,
-        Finset.card_univ, hN]
-      omega
-    have hp : p ∈ ((Finset.univ.erase q).erase a) := Finset.mem_erase.mpr
-      ⟨fun h => hap h.symm, Finset.mem_erase.mpr ⟨hpq, Finset.mem_univ p⟩⟩
-    have hsub : Finset.univ.image f ⊆
-        (((Finset.univ.erase q).erase a).image f) := by
-      intro c hc
-      obtain ⟨x, _, hxc⟩ := Finset.mem_image.mp hc
-      by_cases hxq : x = q
-      · subst hxq
-        exact Finset.mem_image.mpr ⟨p, hp, hfpq.trans hxc⟩
-      · by_cases hxa : x = a
-        · subst hxa
-          exact Finset.mem_image.mpr ⟨p, hp, hfa.symm.trans hxc⟩
-        · have hx : x ∈ ((Finset.univ.erase q).erase a) :=
-            Finset.mem_erase.mpr
-              ⟨hxa, Finset.mem_erase.mpr ⟨hxq, Finset.mem_univ x⟩⟩
-          exact Finset.mem_image.mpr ⟨x, hx, hxc⟩
-    have hle : (Finset.univ.image f).card ≤
-        ((((Finset.univ.erase q).erase a).image f)).card :=
-      Finset.card_le_card hsub
-    have hle2 : ((((Finset.univ.erase q).erase a).image f)).card ≤
-        (((Finset.univ.erase q).erase a)).card := Finset.card_image_le
-    omega
+  obtain ⟨p, hp, q, hq, hpq, hfpq⟩ := Finset.exists_ne_map_eq_of_card_image_lt hlt
+  -- Erasing q leaves its color at p, so the remaining N - 1 vertices have N - 1 colors.
+  have hp' := Finset.mem_erase_of_ne_of_mem hpq hp
+  have hkeep : f q ∈ (Finset.univ.erase q).image f := Finset.mem_image.mpr ⟨p, hp', hfpq⟩
+  have hinj : Set.InjOn f ↑(Finset.univ.erase q) := by
+    rw [← Finset.card_image_iff, ← Finset.insert_eq_of_mem hkeep, ← Finset.image_insert,
+      Finset.insert_erase hq, himg, Finset.card_erase_of_mem hq, Finset.card_univ, hN]
   refine ⟨p, q, hpq, hfpq, ?_⟩
-  intro y₁ y₂ hy
-  by_cases hy12 : y₁ = y₂
-  · exact Or.inl hy12
-  · by_cases hcase : (y₁ = p ∧ y₂ = q) ∨ (y₁ = q ∧ y₂ = p)
-    · exact Or.inr hcase
-    · exfalso
-      by_cases hdisj : y₁ ≠ p ∧ y₁ ≠ q ∧ y₂ ≠ p ∧ y₂ ≠ q
-      · obtain ⟨_, h1q, h2p, h2q⟩ := hdisj
-        have hq : q ∈ (Finset.univ : Finset V) := Finset.mem_univ q
-        have hy₂ : y₂ ∈ (Finset.univ.erase q) :=
-          Finset.mem_erase.mpr ⟨h2q, Finset.mem_univ y₂⟩
-        have hs : ((Finset.univ.erase q).erase y₂).card = N - 2 := by
-          rw [Finset.card_erase_of_mem hy₂, Finset.card_erase_of_mem hq,
-            Finset.card_univ, hN]
-          omega
-        have hp : p ∈ ((Finset.univ.erase q).erase y₂) :=
-          Finset.mem_erase.mpr
-            ⟨fun h => h2p h.symm,
-              Finset.mem_erase.mpr ⟨hpq, Finset.mem_univ p⟩⟩
-        have hy₁ : y₁ ∈ ((Finset.univ.erase q).erase y₂) :=
-          Finset.mem_erase.mpr
-            ⟨hy12, Finset.mem_erase.mpr ⟨h1q, Finset.mem_univ y₁⟩⟩
-        have hsub : Finset.univ.image f ⊆
-            (((Finset.univ.erase q).erase y₂).image f) := by
-          intro c hc
-          obtain ⟨x, _, hxc⟩ := Finset.mem_image.mp hc
-          by_cases hxq : x = q
-          · subst hxq
-            exact Finset.mem_image.mpr ⟨p, hp, hfpq.trans hxc⟩
-          · by_cases hxy : x = y₂
-            · subst hxy
-              exact Finset.mem_image.mpr ⟨y₁, hy₁, hy.trans hxc⟩
-            · have hx : x ∈ ((Finset.univ.erase q).erase y₂) :=
-                Finset.mem_erase.mpr
-                  ⟨hxy, Finset.mem_erase.mpr ⟨hxq, Finset.mem_univ x⟩⟩
-              exact Finset.mem_image.mpr ⟨x, hx, hxc⟩
-        have hle : (Finset.univ.image f).card ≤
-            ((((Finset.univ.erase q).erase y₂).image f)).card :=
-          Finset.card_le_card hsub
-        have hle2 : ((((Finset.univ.erase q).erase y₂).image f)).card ≤
-            (((Finset.univ.erase q).erase y₂)).card := Finset.card_image_le
-        omega
-      · have hover : y₁ = p ∨ y₁ = q ∨ y₂ = p ∨ y₂ = q := by
-          by_contra hc
-          push Not at hc
-          exact hdisj ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2⟩
-        rcases hover with hy1p | hy1q | hy2p | hy2q
-        · have h2p : y₂ ≠ p := fun h => hy12 (hy1p.trans h.symm)
-          have h2q : y₂ ≠ q := fun h => hcase (Or.inl ⟨hy1p, h⟩)
-          have hfa : f y₂ = f p := by
-            rw [← hy1p]
-            exact hy.symm
-          exact key y₂ h2p h2q hfa
-        · have h2q : y₂ ≠ q := fun h => hy12 (hy1q.trans h.symm)
-          have h2p : y₂ ≠ p := fun h => hcase (Or.inr ⟨hy1q, h⟩)
-          have hfa : f y₂ = f p := by
-            have hqq : f y₂ = f q := by
-              rw [← hy1q]
-              exact hy.symm
-            exact hqq.trans hfpq.symm
-          exact key y₂ h2p h2q hfa
-        · have h1p : y₁ ≠ p := fun h => hy12 (h.trans hy2p.symm)
-          have h1q : y₁ ≠ q := fun h => hcase (Or.inr ⟨h, hy2p⟩)
-          have hfa : f y₁ = f p := hy.trans (congrArg f hy2p)
-          exact key y₁ h1p h1q hfa
-        · have h1q : y₁ ≠ q := fun h => hy12 (h.trans hy2q.symm)
-          have h1p : y₁ ≠ p := fun h => hcase (Or.inl ⟨h, hy2q⟩)
-          have hfa : f y₁ = f p := hy.trans (congrArg f hy2q |>.trans hfpq.symm)
-          exact key y₁ h1p h1q hfa
+  intro x y hxy
+  by_cases hx : x = q
+  · subst x
+    by_cases hy : y = q
+    · exact Or.inl hy.symm
+    · exact Or.inr (Or.inr ⟨rfl, hinj (by simp [hy]) hp' (hxy.symm.trans hfpq.symm)⟩)
+  · have hx' : x ∈ Finset.univ.erase q := by simp [hx]
+    by_cases hy : y = q
+    · subst y
+      exact Or.inr (Or.inl ⟨hinj hx' hp' (hxy.trans hfpq.symm), rfl⟩)
+    · exact Or.inl (hinj hx' (by simp [hy]) hxy)
 
 /-- A color-preserving bijection gives equal color multisets. -/
 private theorem wlColors_eq_of_equiv_preserving {V W : Type*} [Fintype V]

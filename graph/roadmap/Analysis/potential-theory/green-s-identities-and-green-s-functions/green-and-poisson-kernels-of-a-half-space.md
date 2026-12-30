@@ -28,10 +28,12 @@ where $s_{n-1}$ is the area of the unit sphere and $\nu$ points out of $H$.
 - [Gradient of the free-space fundamental solution](gradient-of-the-free-space-kernel.md)
 - [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 - [The Newtonian kernel is harmonic away from the origin](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md)
-
-## Expansion
-
-Attach harmonicity of the reflected-pole correction throughout the half-space in every stated dimension, including the one-dimensional linear profile off its pole (Driver, Proposition 43.2 and Notation 43.3, pp. 897–898; §43.3, p. 918).
+- [A continuous affine map is smooth](../../calculus-in-normed-spaces/smooth-maps/smoothness-of-affine-maps-and-coordinates/a-continuous-affine-map-is-smooth.md)
+- [The linear part is the derivative](../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-linear-and-affine-maps/the-linear-part-is-the-derivative.md)
+- [Composition of continuously differentiable maps on sets](../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md)
+- [Second derivative along a line](../../calculus-in-normed-spaces/smooth-maps/line-hessian/deriv-deriv-line.md)
+- [An orthonormal-basis trace formula](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/laplacian-as-a-sum-of-second-derivatives/an-orthonormal-basis-trace-formula.md)
+- [Linear combinations of harmonic functions are harmonic](../harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md)
 
 ## Related topics
 

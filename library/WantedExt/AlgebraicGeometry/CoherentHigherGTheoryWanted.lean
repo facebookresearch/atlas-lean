@@ -53,18 +53,6 @@ immersion. -/
 public instance_wanted openRestrictionFinitePresentation {X U : Scheme.{0}} (i : U ⟶ X)
     [IsOpenImmersion i] : OpenRestrictionFinitePresentation i
 
-/-- Quillen's localization theorem for coherent sheaves: let $X$ be a Noetherian scheme and $U$ an
-open subscheme. Then the realization of the S-construction of coherent sheaves on $X$ whose
-restriction to $U$ is zero is homotopy equivalent to the homotopy fibre, over the base point, of the
-restriction map from the realization for $X$ to that for $U$, by a homotopy equivalence whose
-composite with the fibre projection is homotopic to the inclusion into the realization for $X$. -/
-public theorem_wanted localization (X : Scheme.{0}) [IsNoetherian X]
-    (U : X.Opens) (hR : ∀ (Y : Scheme.{0}) (V : Y.Opens), RestrictionFinitePresentation Y V) :
-    ∃ e : ContinuousMap.HomotopyEquiv (supportedSpace X U)
-        (homotopyFiber (@restriction X U (hR X U)) (fpBase U)),
-      Nonempty ((fiberProjection (@restriction X U (hR X U)) (fpBase U)).comp e.toFun |>.Homotopy
-        (supportedInclusion X U).hom)
-
 /-- Zariski descent for coherent G-theory: let $X$, $U$, $V$, $W$ be Noetherian schemes, with open
 immersions $i : U \to X$ and $j : V \to X$ whose images cover $X$, and open immersions $p : W \to U$
 and $q : W \to V$ forming a pullback square with $i$ and $j$. Then the realization of the

@@ -9,7 +9,9 @@ In panel and group data, the regressors of the other members of a group carry th
 ## Statements
 
 - [Identification of the local average response through a conditioning vector](identification-of-the-local-average-response.md)
-- [Local average response in a nonseparable model with an endogenous regressor](local-average-response.md): the parameter and the conditioning restriction
+- [Local average response](local-average-response-at.md): the parameter
+- [Finite-change local average response](finite-change-response.md): its finite-change version
+- [Conditioning vector](is-conditioning-vector.md): the conditioning restriction
 - [Identification of a monotone nonseparable function with an endogenous regressor](identification-of-the-structural-function.md): identification of the full function
 
 ## Sources

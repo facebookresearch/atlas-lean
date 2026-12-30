@@ -30,3 +30,10 @@ private theorem product_input (ι : Type) :
   intro x
   exact isOfFinOrder_iff_pow_eq_one.mpr ⟨Nat.card (Equiv.Perm Bool), Nat.card_pos,
     funext fun i => pow_card_eq_one' (x := x i)⟩
+
+-- The simple group is still infinite and has 2-power torsion, not just finite orders.
+example {H : Type} [Group H] [Infinite H] [Group.FG H] (h : IsPGroup 2 H) :
+    ∃ (S : Type) (_ : Group S), Infinite S ∧ IsSimpleGroup S ∧
+      ∀ x : S, ∃ k : ℕ, x ^ (2 ^ k : ℕ) = 1 := by
+  obtain ⟨S, grp, simple, two, j, hj⟩ := embedsInSimpleTwoGroup h
+  exact ⟨S, grp, Infinite.of_injective j hj, simple, two⟩

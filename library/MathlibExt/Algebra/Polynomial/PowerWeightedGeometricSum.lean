@@ -15,10 +15,11 @@ import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPowerSum
 /-!
 # Rational form of the power-weighted geometric sum
 
-For positive integers `t` and `k`, multiplication by `(1 - X) ^ (t + 1)` expresses
-`∑ n ∈ Finset.Icc 1 k, C ((n : ℤ) ^ t) * X ^ n` as the sum of two polynomials supported in
-degrees `1` through `t` and `k + 1` through `k + t + 1`, respectively. The two contributions
-are added even in degrees where the ranges overlap.
+For a positive integer `t` and any natural number `k`, multiplication by
+`(1 - X) ^ (t + 1)` expresses `∑ n ∈ Finset.Icc 1 k, C ((n : ℤ) ^ t) * X ^ n` as the sum of two
+polynomials supported in degrees `1` through `t` and `k + 1` through `k + t + 1`, respectively.
+The two contributions are added even in degrees where the ranges overlap. The source states this
+for positive `k`, which is the special case `k ≥ 1`.
 
 ## References
 
@@ -35,10 +36,8 @@ namespace MetaMathlibExt
 
 open Finset Polynomial
 
--- The proof also works for k = 0; keep the positivity hypothesis of Lemma 4.
-set_option linter.unusedVariables false in
-/-- **Rational form of the power-weighted geometric sum.** For positive integers $t$ and $k$,
-the following identity holds in $\mathbb{Z}[X]$:
+/-- **Rational form of the power-weighted geometric sum.** For a positive integer $t$ and any
+natural number $k$, the following identity holds in $\mathbb{Z}[X]$:
 
 $$(1 - X)^{t+1} \sum_{n=1}^{k} n^t X^n =
 \sum_{n=1}^{t} \Bigl(\sum_{i=0}^{n-1} (-1)^i \binom{t+1}{i} (n - i)^t\Bigr) X^n +
@@ -50,10 +49,13 @@ evaluated at $x$ divided by $(1 - x)^{t+1}$. Pointwise equality at a fixed prime
 the polynomial identity: even over $\mathbb{F}_p$, $X^p - X$ is nonzero as a polynomial but
 vanishes at every field element.
 
+The source states the lemma for positive integers $t$ and $k$; that is the special case $k \ge 1$.
+For $k = 0$ the left-hand side is $0$ and the two sums on the right-hand side cancel.
+
 Source: Chandan Kumar Vishwakarma and Rajesh P. Singh, *A Congruence Identity on Ordered
 Partitions Using Permutation Polynomials*, INTEGERS 24 (2024), Article A12, Lemma 4
 (`integers-2024-A12-lem-4`). -/
-public theorem one_sub_X_pow_mul_sum_pow_mul_X_pow (t k : ℕ) (ht : 0 < t) (hk : 0 < k) :
+public theorem one_sub_X_pow_mul_sum_pow_mul_X_pow (t k : ℕ) (ht : 0 < t) :
     (1 - X : ℤ[X]) ^ (t + 1) * ∑ n ∈ Finset.Icc 1 k, C ((n : ℤ) ^ t) * X ^ n =
       ∑ n ∈ Finset.Icc 1 t, C (∑ i ∈ Finset.range n,
           (-1) ^ i * ((t + 1).choose i : ℤ) * ((n : ℤ) - i) ^ t) * X ^ n +

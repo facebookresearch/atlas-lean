@@ -14,8 +14,8 @@ public import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.DenseSAT
-import CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm.CoverEncoding
+public import CSLibExt.Computability.Complexity.DenseSAT
+public import CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm.CoverEncoding
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -44,12 +44,12 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumDisjunctiveNormalForm
 
 open Cslib.Complexity DenseSAT Cover
 
-private abbrev Word := List Bool
+public abbrev Word := List Bool
 
 namespace Grid
 
 private def width (w : Word) := w.length + 1
-private def count (w : Word) := (decodeCNF w).length
+@[expose] public def count (w : Word) := (decodeCNF w).length
 private def height (w : Word) := count w + 1
 private def size (w : Word) := height w * width w
 private def targets (w : Word) := size w + size w + count w
@@ -58,7 +58,7 @@ private def nextPos (w : Word) (j : ℕ) := if j = count w then 0 else j + 1
 private def link (w : Word) (i j : ℕ) (b : Bool) :=
   size w + cell w i (if b then nextPos w j else j)
 private def clause (w : Word) (j : ℕ) := size w + size w + j
-private def occurs (w : Word) (i j : ℕ) (b : Bool) : Bool :=
+@[expose] public def occurs (w : Word) (i j : ℕ) (b : Bool) : Bool :=
   ((decodeCNF w)[j]?.bind fun c => c[i]?) == some (some b)
 
 private def optionSet (w : Word) (i j : ℕ) (b : Bool) : Finset ℕ :=
@@ -402,13 +402,13 @@ private theorem read_mask (b : Bool) (cs : CNF) (tail : Word) (j : ℕ) (hj : j 
     | zero => simp
     | succ j => rw [Function.iterate_succ_apply, afterFrame_delimit]; exact ih j (by simpa using hj)
 
-private theorem polyCount {f : Word → Word} (hf : IsPolyTime f) : PolyCount (count ∘ f) := by
+public theorem polyCount {f : Word → Word} (hf : IsPolyTime f) : PolyCount (count ∘ f) := by
   have h : IsPolyTime (stream (fun _ => [])) := polyScan _ _ _
   rw [show stream (fun _ => []) = fun w => List.replicate (count w) false from
     funext fun w => stream_count w []] at h
   exact hf.comp h
 
-private theorem polyOccurs {f : Word → Word} {u v : Word → ℕ} (hf : IsPolyTime f)
+public theorem polyOccurs {f : Word → Word} {u v : Word → ℕ} (hf : IsPolyTime f)
     (hu : PolyCount u) (hv : PolyCount v) (b : Bool) :
     IsPolyTime fun x => occurs (f x) (u x) (v x) b := by
   have hstream : IsPolyTime (stream (slot b)) := polyScan _ _ _

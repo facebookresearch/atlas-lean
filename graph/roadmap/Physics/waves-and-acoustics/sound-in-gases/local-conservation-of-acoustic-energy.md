@@ -20,17 +20,6 @@ $$
 
 Rienstra and Hirschberg reserve the acoustic interpretation of $E$ and $\mathbf I$ for the unsteady potential component associated with density variations. The identity itself does not require irrotational velocity.
 
-## Depends on
-
-- [Velocity potential for linear sound in three dimensions](acoustic-velocity-potential.md): the potential component in the acoustic interpretation.
-- [Linearized acoustic equations](../acoustic-helmholtz-and-radiation/linearized-acoustic-helmholtz-equation.md): the homogeneous system and the isentropic sound speed.
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): spatial divergence at fixed time.
-
-## Proof depends on
-
-- [Product rule](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): apply it along each coordinate line.
-
 ## Sources
 
 - S. W. Rienstra and A. Hirschberg, [*An Introduction to Acoustics*](https://sjoerdr.win.tue.nl/papers/boek.pdf#page=38), Eindhoven University of Technology, 6 September 2026, §2.7.1, p. 30 (which perturbations count as acoustic), and §2.7.2, (2.77a)–(2.80c), pp. 30–31 (quadratic identity and flux). The mass and force terms are zero here; $C^1$ makes the pointwise products differentiable.

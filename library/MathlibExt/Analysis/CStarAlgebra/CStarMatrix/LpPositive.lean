@@ -48,11 +48,14 @@ open scoped CStarAlgebra ENNReal BigOperators
 namespace lp
 
 universe uI uB
-variable {I : Type uI} {B : I → Type uB} [∀ i, NonUnitalCStarAlgebra (B i)]
+variable {I : Type uI} {B : I → Type uB}
+variable [∀ i, NonUnitalNormedRing (B i)] [∀ i, NormedSpace ℂ (B i)]
+variable [∀ i, StarAddMonoid (B i)] [∀ i, NormedStarGroup (B i)]
 
-/-- For an arbitrary family of nonunital complex C-star algebras Bᵢ and an index i, coordinate
-evaluation on lp B ∞ is a nonunital complex star-algebra homomorphism to Bᵢ. Its function is
-the stock continuous linear evaluation. -/
+/-- For an arbitrary family Bᵢ of nonunital normed rings that are complex normed spaces with an
+isometric additive star, and an index i, coordinate evaluation on lp B ∞ is a nonunital complex
+star-algebra homomorphism to Bᵢ. Its function is the stock continuous linear evaluation. The case
+of a family of nonunital complex C-star algebras is a special case. -/
 def evalNonUnitalStarAlgHom (i : I) : lp B ∞ →⋆ₙₐ[ℂ] B i where
   toFun := lp.evalCLM ℂ B ∞ i
   map_zero' := rfl
@@ -61,8 +64,9 @@ def evalNonUnitalStarAlgHom (i : I) : lp B ∞ →⋆ₙₐ[ℂ] B i where
   map_mul' _ _ := rfl
   map_star' _ := rfl
 
-/-- For nonunital complex C-star algebras Bᵢ, a bounded family x ∈ lp B ∞, and an index i, the
-evaluation star-algebra homomorphism sends x to xᵢ. -/
+/-- For nonunital normed rings Bᵢ that are complex normed spaces with an isometric additive star,
+a bounded family x ∈ lp B ∞, and an index i, the evaluation star-algebra homomorphism sends x to
+xᵢ. The case of nonunital complex C-star algebras Bᵢ is a special case. -/
 @[simp]
 theorem evalNonUnitalStarAlgHom_apply (i : I) (x : lp B ∞) :
     evalNonUnitalStarAlgHom i x = x i := rfl
@@ -74,7 +78,10 @@ namespace CStarMatrix
 open WithCStarModule
 
 universe uI uB uJ
-variable {I : Type uI} {B : I → Type uB} [∀ i, NonUnitalCStarAlgebra (B i)]
+variable {I : Type uI} {B : I → Type uB}
+
+section FintypeIndex
+
 variable {J : Type uJ} [Fintype J]
 
 /-- For a nonunital complex C-star algebra A, a finite index type J, and a C-star matrix M indexed
@@ -99,17 +106,32 @@ theorem norm_le_sum_entry_norm {A : Type*} [NonUnitalCStarAlgebra A]
   gcongr
   exact norm_apply_le_norm v j
 
-/-- For an index type J, a family of nonunital complex C-star algebras Bᵢ, and a matrix M
-over lp B ∞, evaluation at i gives a C-star matrix over Bᵢ with entries Mₐᵦ(i). -/
+end FintypeIndex
+
+section Coordinate
+
+variable [∀ i, NonUnitalNormedRing (B i)] [∀ i, NormedSpace ℂ (B i)]
+variable [∀ i, StarAddMonoid (B i)] [∀ i, NormedStarGroup (B i)]
+variable {J : Type uJ}
+
+/-- For an index type J, a family Bᵢ of nonunital normed rings that are complex normed spaces with
+an isometric additive star, and a matrix M over lp B ∞, evaluation at i gives a C-star matrix over
+Bᵢ with entries Mₐᵦ(i). The case of a family of nonunital complex C-star algebras is a special
+case. -/
 def lpCoordinate (M : CStarMatrix J J (lp B ∞)) (i : I) : CStarMatrix J J (B i) :=
   M.map (lp.evalNonUnitalStarAlgHom i)
 
-omit [Fintype J] in
-/-- For a C-star matrix over bounded families in nonunital complex C-star algebras Bᵢ,
-evaluating the coordinate matrix at row a and column b gives Mₐᵦ(i). -/
+/-- For a C-star matrix over bounded families in nonunital normed rings Bᵢ that are complex normed
+spaces with an isometric additive star, evaluating the coordinate matrix at row a and column b
+gives Mₐᵦ(i). The case of nonunital complex C-star algebras Bᵢ is a special case. -/
 @[simp]
 theorem lpCoordinate_apply (M : CStarMatrix J J (lp B ∞)) (i : I) (a b : J) :
     lpCoordinate M i a b = M a b i := rfl
+
+end Coordinate
+
+variable [∀ i, NonUnitalCStarAlgebra (B i)]
+variable {J : Type uJ} [Fintype J]
 
 /-- For a finite C-star matrix M over bounded families in nonunital complex C-star algebras Bᵢ,
 every coordinate matrix has norm at most the sum of the lp∞ norms of the entries of M. -/

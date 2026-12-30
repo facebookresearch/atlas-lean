@@ -118,7 +118,9 @@ theorem truncGETransition_naturality {L : CochainComplex A ℤ} (f : K ⟶ L)
     _ = K.πTruncGE lo ≫ CochainComplex.truncGEMap f lo ≫ L.truncGETransition lo hi h :=
       (CochainComplex.πTruncGE_naturality_assoc f lo _).symm
 
-private theorem πTruncGE_f_inv_of_lt (lo hi : ℤ) (h : lo < hi) :
+/-- Above its cutoff, the truncation projection is the inverse of the coordinate isomorphism of the
+truncation with K. -/
+theorem πTruncGE_f_inv_of_lt (lo hi : ℤ) (h : lo < hi) :
     (K.πTruncGE lo).f hi = (K.truncGEXIso lo hi h).inv := by
   let e := ComplexShape.embeddingUpIntGE lo
   have he : e.f (hi - lo).natAbs = hi := by
@@ -135,7 +137,9 @@ private theorem πTruncGE_f_inv_of_lt (lo hi : ℤ) (h : lo < hi) :
   simp only [HomologicalComplex.truncGEXIso, Category.assoc, Iso.inv_hom_id_assoc]
   rfl
 
-private theorem πTruncGE_f_at_cutoff (hi : ℤ) :
+/-- At its cutoff, the truncation projection is the quotient map to the opcycles followed by the
+inverse of the coordinate isomorphism of the truncation with the opcycles. -/
+theorem πTruncGE_f_at_cutoff (hi : ℤ) :
     (K.πTruncGE hi).f hi = K.pOpcycles hi ≫ (K.truncGEXIsoOpcycles hi).inv := by
   let e := ComplexShape.embeddingUpIntGE hi
   have he : e.f (0 : ℕ) = hi := by

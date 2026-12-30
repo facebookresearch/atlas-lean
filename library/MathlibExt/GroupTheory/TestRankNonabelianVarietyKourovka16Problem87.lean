@@ -30,11 +30,9 @@ This gives negative answers to both parts of Timoshenko's test rank question.
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
   Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.87 (E. I. Timoshenko).
 * Michael Kinyon, Josef Urban, and Codex gpt-6-astra,
-  [*Results on problems from the Kourovka Notebook*][kinyon-urban],
+  *Results on problems from the Kourovka Notebook*,
   preprint, version 4 (19 September 2026), Section 3.23 and Proposition 3.9.
 
-[kinyon-urban]:
-  https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.87 (E. I. Timoshenko). UnsolvedMath
@@ -260,8 +258,7 @@ preprint, version 4 (19 September 2026), Section 3.23 (Problem 16.87): the varie
 [[x, y], z] = 1 and [x, y]^p = 1 (p prime) is nonabelian (it contains UT_3(F_p)) and nonperiodic
 (it contains Z), and Proposition 3.9 shows that its free group of rank r has test rank r for
 every r ≥ 1; the Kourovka Notebook (21st issue) marks 16.87 solved (a), b) No, it is not true in
-both cases; AI solution confirmed by E. I. Timoshenko),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+both cases; AI solution confirmed by E. I. Timoshenko).
 -/
 theorem testRankVarietyAbelian_refuted : ¬ testRankVarietyAbelian := by
   intro h
@@ -284,7 +281,6 @@ $\mathrm{UT}_3(\mathbb{F}_p)$ as the nonabelian witness, see Michael Kinyon, Jos
 Codex gpt-6-astra,
 *Results on problems from the Kourovka Notebook*, preprint, version 4 (19 September 2026),
 Section 3.23 and Proposition 3.9.
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
 -/
 theorem testRankNonperiodicVarietyAllAbelian_refuted : ¬ testRankNonperiodicVarietyAllAbelian := by
   intro h

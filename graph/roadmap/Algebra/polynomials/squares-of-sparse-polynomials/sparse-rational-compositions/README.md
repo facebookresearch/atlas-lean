@@ -5,6 +5,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 ## Presentations and inner functions
 
 - [Term count of a chosen rational presentation](terms-in-a-rational-presentation.md)
+- [Coefficients after a power substitution](coefficients-after-power-substitution.md)
+- [Contracting a product with a polynomial in a power of the variable](contraction-of-a-product.md)
 - [The non-Laurent condition for a rational function](non-laurent-condition.md)
 
 ## Laurent inner function, coprime presentation

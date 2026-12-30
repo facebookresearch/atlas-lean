@@ -25,7 +25,8 @@ example : Tendsto (fun n => rationalPeak n 1) atTop (𝓝 0) ∧
 -- Right-sided intervals are enough to witness nonuniformity.
 example : ¬ TendstoUniformlyOn (fun n => deriv (rationalPeak n)) (fun _ => 0) atTop
     (Icc (0 : ℝ) 1) :=
-  rationalPeak_pointwise_counterexample.2.2.2 _ inferInstance (by simp) ⟨1, by simp, one_ne_zero⟩
+  rationalPeak_pointwise_counterexample.2.2.2 _ inferInstance (subset_closure (by simp))
+    ⟨1, by simp, one_ne_zero⟩
 
 example : ¬ DifferentiableAt ℝ (fun x : ℝ => if x = 0 then (1 : ℝ) else 0) 0 :=
   fun h => rationalPeak_pointwise_counterexample.2.1 h.continuousAt

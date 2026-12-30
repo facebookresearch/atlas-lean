@@ -30,8 +30,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitComparabilityNP
 
 @[expose] public section
 
@@ -40,63 +39,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitComparability
 open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
 
 /-!
-# HAMILTONIAN CIRCUIT on comparability graphs is NP-complete
+# Remaining SAT reduction for HAMILTONIAN CIRCUIT on comparability graphs
 
-INSTANCE: a comparability graph `G = (V, E)`.
-QUESTION: does `G` contain a Hamiltonian circuit?
-
-The instance, its well-formedness and the question are those of
-`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
-`Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
-restriction adds that the graph is a comparability graph.
-
-A comparability graph (a transitively orientable graph) is the comparability graph of a partial
-order: `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
-on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
-comparable under `r`), as in `FeedbackVertexSetComparabilityWanted`.
-
-Garey and Johnson record that HAMILTONIAN CIRCUIT remains NP-complete for bipartite graphs
-(Krishnamoorthy 1975), Johnson's Table 1 (1985) lists it as NP-complete for comparability
-graphs (citing Akiyama, Nishizeki and Saito 1980, bipartite graphs), and Müller (1996) proves it
-NP-complete for chordal bipartite graphs. Every bipartite graph is a comparability graph:
-ordering each vertex of one side below its neighbors on the other side is a strict partial order
-(there are no chains of length 2, so transitivity holds vacuously) whose comparable pairs are
-exactly the edges. Membership in NP: the certificate is a Hamiltonian circuit together with a
-transitive orientation of `G`, both checkable in polynomial time.
-
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
-
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianCircuitComparabilityDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianCircuitComparabilityDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+`hamiltonianCircuitComparability_mem_NP` proves NP membership for the bitstring language of
+well-formed comparability graphs with a Hamiltonian circuit on at least three vertices. The sole
+remaining wanted statement is a polynomial-time many-one reduction from `Cslib.CookLevin.satDec`
+to `hamiltonianCircuitComparabilityDec`.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance (a simple edge
-list on `Fin n`, `n > 0`) whose graph is a comparability graph. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on comparability graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitComparabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT on comparability graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitComparability_mem_NP :
-    hamiltonianCircuitComparabilityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on comparability graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

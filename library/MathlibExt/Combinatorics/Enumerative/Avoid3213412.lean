@@ -32,7 +32,7 @@ first two positions starts with `1`: otherwise the first one or two entries, wit
 and possibly the entry `1`, form a `321` or a `3412`. These avoiders correspond to the avoiders
 of length `n - 1` that do not start with `0`, so the counts `g_n` satisfy
 `g_n = 3 g_{n-1} - g_{n-2}` for `n ≥ 3`. The base cases and the induction on this recurrence
-follow the proof of `card_avoid_321_4123` in `MathlibExt.Combinatorics.Enumerative.Avoid3214123`.
+are shared with `card_avoid_321_4123` in `MathlibExt.Combinatorics.Enumerative.Avoid3214123`.
 
 ## References
 
@@ -65,7 +65,7 @@ private theorem hasPattern_pat3412_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 private abbrev IsAvoider {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
   ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412
 
-private abbrev Avoiders (n : ℕ) := {σ : Equiv.Perm (Fin n) // IsAvoider σ}
+private abbrev Avoiders := PairAvoiders pat321 pat3412
 
 -- Both patterns are their own inverses: an occurrence read through the inverse is one again.
 private theorem isAvoider_symm_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
@@ -244,41 +244,6 @@ private theorem card_avoiders_recurrence (n : ℕ) :
       Nat.card (Avoiders (n + 2)) := card_second_zero (n + 1)
   omega
 
--- All permutations of fewer than three entries avoid both patterns.
-private theorem card_avoiders_small (n : ℕ) (hn : n < 3) :
-    Nat.card (Avoiders n) = n.factorial := by
-  have avoids {k : ℕ} (hk : n < k) (σ : Equiv.Perm (Fin n)) (π : Fin k → Fin k) :
-      ¬ HasPattern σ π := by
-    rw [hasPattern_iff_exists_orderEmbedding]
-    rintro ⟨e, -⟩
-    have h := Nat.card_le_card_of_injective e e.injective
-    simp only [Nat.card_fin] at h
-    omega
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun σ => ⟨avoids hn σ _, avoids (by omega) σ _⟩),
-    Nat.card_perm, Nat.card_fin]
-
-private theorem card_avoiders_fib (n : ℕ) :
-    Nat.card (Avoiders (n + 1)) = Nat.fib (2 * n + 1) := by
-  induction n using Nat.twoStepInduction with
-  | zero => rw [card_avoiders_small 1 (by decide)]; decide
-  | one => rw [card_avoiders_small 2 (by decide)]; decide
-  | more n h₁ h₂ =>
-    have e₂ : 2 * (n + 1) + 1 = 2 * n + 3 := by omega
-    have e₃ : 2 * (n + 2) + 1 = 2 * n + 5 := by omega
-    rw [e₂] at h₂
-    change Nat.card (Avoiders (n + 2)) = Nat.fib (2 * n + 3) at h₂
-    change Nat.card (Avoiders (n + 3)) = Nat.fib (2 * (n + 2) + 1)
-    rw [e₃]
-    have hr := card_avoiders_recurrence n
-    rw [h₁, h₂] at hr
-    have hf₂ : Nat.fib (2 * n + 3) = Nat.fib (2 * n + 1) + Nat.fib (2 * n + 2) :=
-      Nat.fib_add_two
-    have hf₃ : Nat.fib (2 * n + 4) = Nat.fib (2 * n + 2) + Nat.fib (2 * n + 3) :=
-      Nat.fib_add_two
-    have hf₄ : Nat.fib (2 * n + 5) = Nat.fib (2 * n + 3) + Nat.fib (2 * n + 4) :=
-      Nat.fib_add_two
-    omega
-
 /-- **$(321, 3412)$-avoiding permutations are counted by odd-indexed Fibonacci numbers.** For
 every $n \ge 1$, the number of permutations of $\{0, 1, \dots, n-1\}$ that avoid both patterns
 $321$ and $3412$, that is, contain neither of them, is the Fibonacci number $F_{2n-1}$, where
@@ -291,8 +256,7 @@ public theorem card_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412} =
       Nat.fib (2 * n - 1) := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  simpa only [show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using card_avoiders_fib m
+  exact card_avoiders_fib pat321 pat3412 card_avoiders_recurrence n hn
 
 /-- **Smallest entry in the first two positions of $(321, 3412)$-avoiding permutations.** Let
 $n \ge 2$. Among the permutations $\sigma$ of $\{0, 1, \dots, n-1\}$ that avoid both patterns
@@ -318,7 +282,7 @@ public theorem card_avoid_321_3412_pos_zero_le (n : ℕ)
       Nat.fib (2 * n - 3) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hfib : Nat.card (Avoiders (m + 1)) = Nat.fib (2 * (m + 2) - 3) := by
-    rw [card_avoiders_fib m, show 2 * (m + 2) - 3 = 2 * m + 1 by omega]
+    rw [card_avoid_321_3412 (m + 1) (by omega), show 2 * (m + 2) - 3 = 2 * (m + 1) - 1 by omega]
   have hzero : (⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩ : Fin (m + 2)) = 0 := Fin.ext (by simp)
   have hone : (⟨1, hn⟩ : Fin (m + 2)) = 1 := Fin.ext (by simp)
   constructor

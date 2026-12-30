@@ -1,7 +1,7 @@
 
 # An integral identity for products of integrals
 
-Let $f$, $g$, $h$ and $z$ be real-valued Lebesgue integrable functions on $[a, b]$ such that the products $fg$, $zh$, $fh$ and $gz$ are integrable. Then
+Let $f$, $g$, $h$ and $z$ be real-valued functions on $[a, b]$ such that the products $fg$, $zh$, $fh$ and $gz$ are Lebesgue integrable on $[a, b]$ (dropping individual integrability of $f, g, h, z$ is derived here). Then
 
 $$\int_a^b fg \int_a^b zh - \int_a^b fh \int_a^b gz = \iint_{s < t} \bigl(f(s) z(t) - f(t) z(s)\bigr) \bigl(g(s) h(t) - g(t) h(s)\bigr)\, ds\, dt,$$
 

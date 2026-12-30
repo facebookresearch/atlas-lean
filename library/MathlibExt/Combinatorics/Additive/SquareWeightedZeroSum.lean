@@ -454,19 +454,20 @@ public theorem ncard_scale_unitSquares_primePower (p r k : ℕ) (hp : p.Prime)
   rw [himage]
   exact Set.ncard_image_of_injective _ hf
 
--- The exponent hypothesis alone gives the coprime splitting `n = p ^ r * m`; `hpn` is redundant.
-set_option linter.unusedVariables false in
 /-- **Square-weighted zero sums lift from a prime-power component.** Let $n \ge 2$, let $p$ be a
-prime dividing $n$, and let $r$ be the exponent of $p$ in $n$. Write $S(m)$ for the set of
+prime, and let $r$ be the exponent of $p$ in $n$. Write $S(m)$ for the set of
 nonzero squares in $\mathbb{Z}_m$. Let $x_1, \dots, x_k$ be a sequence in $\mathbb{Z}_n$ whose
 reduction $\bar x_1, \dots, \bar x_k$ modulo $p^r$ has an $S(p^r)$-weighted zero sum, that is,
 there are $b_1, \dots, b_k \in S(p^r)$ with $\sum_i b_i \bar x_i = 0$. Then there are
 $a_1, \dots, a_k \in S(n)$ with $\sum_i a_i x_i = 0$.
 
+The cited Lemma 7 of Paul and Paul assumes $p \mid n$; the general case for any prime $p$ with
+exponent $r = v_p(n)$ is proved here.
+
 Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
 Sequences 27 (2024), Article 24.6.6, Lemma 7. -/
 public theorem squareWeightedZeroSum_of_primePower_reduction (n p r k : ℕ)
-    (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n) (hval : n.factorization p = r)
+    (hn : 2 ≤ n) (hp : p.Prime) (hval : n.factorization p = r)
     (S : Fin k → ZMod n)
     (hS : HasWeightedZeroSum (squareSet (p ^ r))
       (fun i => (ZMod.cast (S i) : ZMod (p ^ r)))) :
@@ -629,14 +630,14 @@ public theorem lift_weights_on_finset {n m k : ℕ} {A : Set (ZMod n)} {B : Set 
     simpa only [hw] using hsum'
 
 private theorem hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction {n p r k : ℕ}
-    (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n) (hval : n.factorization p = r)
+    (hn : 2 ≤ n) (hp : p.Prime) (hval : n.factorization p = r)
     {S : Fin k → ZMod n}
     (h : HasConsecutiveWeightedZeroSumSubseq (squareSet (p ^ r))
       (fun i => (ZMod.cast (S i) : ZMod (p ^ r)))) :
     HasConsecutiveWeightedZeroSumSubseq (squareSet n) S := by
   obtain ⟨J, hJ, hI, b, hb, hsum⟩ := h
   obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset
-    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn hval) J hb hsum
+    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hval) J hb hsum
   exact ⟨J, hJ, hI, w, hw, hwSum⟩
 
 /-- **Prime-power bound for the square-weighted consecutive constant.** Let $n \ge 2$, let $p$ be a
@@ -661,7 +662,7 @@ public theorem weightedConsecutiveConstant_squareSet_le_primePower (n p r : ℕ)
   apply Nat.sInf_le
   exact mem_weightedConsecutiveDefiningSet.mpr
     ⟨hk, fun S => hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction
-      hn hp hpn hval (hforce (fun i => ZMod.cast (S i)))⟩
+      hn hp hval (hforce (fun i => ZMod.cast (S i)))⟩
 
 /-- **Modular subsequences and the representative weights.** For $n \ne 0$, a list in
 $\mathbb{Z}/n\mathbb{Z}$ has a nonempty $A$-weighted zero-sum subsequence if and only if

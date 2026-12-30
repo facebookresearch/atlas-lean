@@ -31,21 +31,27 @@ so $\hat N\to+\infty$ as $\hat m\downarrow0$. For a heterogeneous design no such
 ## Depends on
 
 - [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)
+- [Squared sample correlation](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/sample-corr-sq.md)
+- [Convergence in measure in the textbook ε-formulation](../../../Probability/convergence-of-measures/convergence-in-probability/tendsto-in-measure-iff-tendsto-measure-a.md)
+- [Uniform convergence as convergence of the supremum errors](../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Point mass on a measurable set](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Weak convergence against bounded continuous real functions](../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-separable-space-are-metrizable.md)
 
 ## Proof depends on
 
 - [Classical form of the recombination recursion](../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
 - [Prokhorov's theorem, sequential form on $\mathbb{R}$](../../../Probability/convergence-of-measures/prokhorov-theorem/prokhorov-sequential.md)
-
-## Expansion
-
-A full proof page must establish:
-
-- The sequence theorem: for $0<\varepsilon<N_0$ put $\delta=\min\{m_\infty(N_0-\varepsilon)-m_\infty(N_0),\,m_\infty(N_0)-m_\infty(N_0+\varepsilon)\}>0$. Eventually $\sup_{[N_0-\varepsilon,N_0+\varepsilon]}|m_K-m_\infty|<\delta/3$, and with probability tending to one $|\hat m_K-m_K(N_0)|<\delta/3$; then $m_K(N_0+\varepsilon)<\hat m_K<m_K(N_0-\varepsilon)$, so $\hat N_K\in(N_0-\varepsilon,N_0+\varepsilon)$ by continuity and strict monotonicity of $m_K$.
-- Case (b): weak convergence gives pointwise convergence of $m_K$; strict monotonicity and continuity of $m_\infty$; the Pólya-type lemma that pointwise convergence of monotone functions to a continuous limit is uniform on compact sets.
-- The common-$c$ inversion formula and its boundary conventions.
-- The two-point design $c=(0.01,0.5)$: $m_K(100)=\tfrac12(1/5+1/201)\approx0.10249$, while $(1/0.10249-1)/0.04\approx218.9\ne100$, so no single-$c$ inversion formula applies.
-- With population $r^2=0$ and positive finite-sample $\mathbb E\,\hat r^2$, the idealized map returns a finite $\hat N$ (downward bias), so a sampling term in the calibration is necessary.
+- [Unique root of a decreasing function](../../../Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/exists-unique-root-of-strict-anti-on.md)
+- [Continuous maps are Borel measurable](../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
+- [Constant functions are integrable on a finite measure space](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md)
+- [Monotone functions on a closed interval with a continuous pointwise limit converge uniformly](../../../Analysis/sequences-and-series/convergence/uniform-convergence/monotone-and-tendsto-uniformly-of-monoto.md)
 
 ## Sources
 

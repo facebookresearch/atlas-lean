@@ -693,74 +693,10 @@ private theorem ehg_parameters (k' g : ℕ) (hk : 1 ≤ k') (hg : 3 ≤ g) :
 private theorem ehg_cycle_to_injective_tuple {V : Type*} (G : SimpleGraph V) (u : V)
     (c : G.Walk u u) (hc : c.IsCycle) (j : ℕ) (hj : c.length = j + 3) :
     ∃ f : Fin (j + 3) → V, Function.Injective f ∧ ∀ i, G.Adj (f i) (f (i + 1)) := by
-  have key : ∀ x y : ℕ, x < j + 3 → y < j + 3 → c.getVert x = c.getVert y → x = y := by
-    intro x y hx hy hxy
-    have hxL : x ≤ c.length := by rw [hj]; omega
-    have hyL : y ≤ c.length := by rw [hj]; omega
-    have hLL : c.length ∈ {i | 1 ≤ i ∧ i ≤ c.length} := ⟨by rw [hj]; omega, le_refl _⟩
-    by_cases hx0 : x = 0
-    · subst hx0
-      by_cases hy0 : y = 0
-      · subst hy0; rfl
-      · exfalso
-        have hy1 : 1 ≤ y := by omega
-        have h1 : c.getVert y = c.getVert c.length := by
-          have hz : c.getVert 0 = u := SimpleGraph.Walk.getVert_zero c
-          have hl : c.getVert c.length = u := SimpleGraph.Walk.getVert_length c
-          rw [hz] at hxy
-          exact hxy.symm.trans hl.symm
-        have h2 := hc.getVert_injOn ⟨hy1, hyL⟩ hLL h1
-        rw [hj] at h2
-        omega
-    · by_cases hy0 : y = 0
-      · subst hy0
-        exfalso
-        have hx1 : 1 ≤ x := by omega
-        have h1 : c.getVert x = c.getVert c.length := by
-          have hz : c.getVert 0 = u := SimpleGraph.Walk.getVert_zero c
-          have hl : c.getVert c.length = u := SimpleGraph.Walk.getVert_length c
-          rw [hz] at hxy
-          exact hxy.trans hl.symm
-        have h2 := hc.getVert_injOn ⟨hx1, hxL⟩ hLL h1
-        rw [hj] at h2
-        omega
-      · have hx1 : 1 ≤ x := by omega
-        have hy1 : 1 ≤ y := by omega
-        exact hc.getVert_injOn ⟨hx1, hxL⟩ ⟨hy1, hyL⟩ hxy
-  have hinj : Function.Injective (fun i : Fin (j + 3) => c.getVert (i.val)) := by
-    intro a b hab
-    simp only at hab
-    have h := key a.val b.val (Fin.is_lt a) (Fin.is_lt b) hab
-    exact Fin.ext h
-  refine ⟨fun i : Fin (j + 3) => c.getVert (i.val), hinj, ?_⟩
-  intro i
-  have hi : i.val < j + 3 := Fin.is_lt i
-  have hval : ((i + 1 : Fin (j + 3))).val = (i.val + 1) % (j + 3) := by
-    rw [Fin.val_add]
-    simp
-  by_cases h : i.val + 1 < j + 3
-  · have e : ((i + 1 : Fin (j + 3))).val = i.val + 1 := by
-      rw [hval, Nat.mod_eq_of_lt h]
-    change G.Adj (c.getVert i.val) (c.getVert ((i + 1 : Fin (j + 3))).val)
-    rw [e]
-    exact SimpleGraph.Walk.adj_getVert_succ c (by rw [hj]; omega)
-  · have elast : i.val + 1 = j + 3 := by omega
-    have hiv : i.val = j + 2 := by omega
-    have e : ((i + 1 : Fin (j + 3))).val = 0 := by
-      rw [hval, elast, Nat.mod_self]
-    have hadj := SimpleGraph.Walk.adj_getVert_succ c (show j + 2 < c.length by rw [hj]; omega)
-    have e1 : c.getVert i.val = c.getVert (j + 2) := by rw [hiv]
-    have e2 : c.getVert ((i + 1 : Fin (j + 3))).val = c.getVert (j + 2 + 1) := by
-      rw [e]
-      have hz := SimpleGraph.Walk.getVert_zero c
-      have hL := SimpleGraph.Walk.getVert_length c
-      have hjj : j + 2 + 1 = c.length := by rw [hj]
-      rw [hjj]
-      exact hz.trans hL.symm
-    have hgoal : G.Adj (c.getVert i.val) (c.getVert ((i + 1 : Fin (j + 3))).val) := by
-      rw [e1, e2]
-      exact hadj
-    exact hgoal
+  obtain ⟨f⟩ := (SimpleGraph.cycleGraph_isContained_iff (by omega : 2 < j + 3)).mpr
+    ⟨u, c, hc, hj⟩
+  refine ⟨f, f.injective, fun i => f.toHom.map_adj ?_⟩
+  exact SimpleGraph.cycleGraph_adj.mpr (Or.inr (add_sub_cancel_left i 1))
 
 /-- Vertices deleted to kill all short cycles. -/
 private noncomputable def ehgDeleted (n g : ℕ) (E : Finset (Sym2 (Fin n))) : Finset (Fin n) :=

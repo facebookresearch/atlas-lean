@@ -2,7 +2,7 @@
 
 For every input law $P_X$ and every number $M \ge 2$ of messages, some code with $M$ messages has average error probability at most $\mathbb E[\exp(-(i(X; Y) - \log \frac{M - 1}{2})^{+})]$.
 
-Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{Y \mid X}$ be a Markov kernel from $\mathcal X$ to $\mathcal Y$ and let $P_X$ be a probability measure on $\mathcal X$. Let $P_{X,Y}$ be the joint law on $\mathcal X \times \mathcal Y$, with $P_{X,Y}(A \times B) = \int_A P_{Y \mid X}(B \mid x) \, P_X(dx)$ for measurable $A \subseteq \mathcal X$ and $B \subseteq \mathcal Y$, let $i$ be an [information density](information-density.md) of $P_{X,Y}$, with $\log$ and $\exp$ to its base $b > 1$, and let $(X, Y)$ be a random pair with law $P_{X,Y}$. Write $a^{+} = \max(a, 0)$ for $a \in [-\infty, +\infty]$, and $\exp(-(+\infty)) = 0$. Then for every integer $M \ge 2$ there is an [$(M, \varepsilon)$-code](m-epsilon-code.md) for $P_{Y \mid X}$ with
+Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{Y \mid X}$ be a Markov kernel from $\mathcal X$ to $\mathcal Y$ and let $P_X$ be a probability measure on $\mathcal X$. Let $P_{X,Y}$ be the joint law on $\mathcal X \times \mathcal Y$, with $P_{X,Y}(A \times B) = \int_A P_{Y \mid X}(B \mid x) \, P_X(dx)$ for measurable $A \subseteq \mathcal X$ and $B \subseteq \mathcal Y$, let $\mu$ be a σ-finite measure on $\mathcal X \times \mathcal Y$ with $P_{X,Y} \ll \mu$ and $P_X P_Y \ll \mu$, where $P_X P_Y$ is the product of the marginals of $P_{X,Y}$ (every set of $\mu$-measure $0$ has measure $0$ under both), and let $i$ be the [information density](information-density.md) of $P_{X,Y}$ with respect to $\mu$, with $\log$ and $\exp$ to its base $b > 1$, and let $(X, Y)$ be a random pair with law $P_{X,Y}$. Write $a^{+} = \max(a, 0)$ for $a \in [-\infty, +\infty]$, and $\exp(-(+\infty)) = 0$. Then for every integer $M \ge 2$ there is an [$(M, \varepsilon)$-code](m-epsilon-code.md) for $P_{Y \mid X}$ with
 
 $$\varepsilon = \mathbb E\Big[\exp\Big(-\Big(i(X; Y) - \log \frac{M - 1}{2}\Big)^{+}\Big)\Big],$$
 
@@ -17,6 +17,8 @@ The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "Th
 ## Depends on
 
 - [Information density](information-density.md)
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 - [Code with $M$ messages and average error probability at most $\varepsilon$](m-epsilon-code.md)
 
 ## Proof depends on

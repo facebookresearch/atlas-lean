@@ -1,6 +1,6 @@
 # Setwise stable and bargaining-set matchings are fixed points
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with arbitrary strict preferences,
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with arbitrary strict preferences,
 
 $$\mathrm{SW}(P) \subseteq \mathcal E(P) \qquad \text{and} \qquad \mathcal B(P) \subseteq \mathcal E(P),$$
 

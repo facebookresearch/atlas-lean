@@ -486,9 +486,6 @@ private theorem consecutive_spec (x y : Bits) :
   have hOne : decodeNat one = 1 := rfl
   simp [consecutive, hOne]
 
-private theorem frames_append (xs ys : List Bits) :
-    frames (xs ++ ys) = frames xs ++ frames ys := by simp [frames]
-
 private theorem rowChain_cons (x : Bits) (xs : List Bits) :
     rowChain (frames (x :: xs)) =
       ((List.zip (x :: xs) (xs ++ [[]])).all fun p => consecutive [] p.1 p.2) := by

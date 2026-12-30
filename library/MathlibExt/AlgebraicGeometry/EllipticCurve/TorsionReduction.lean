@@ -95,10 +95,6 @@ along the inclusion `O → K`, is `W⁄K`. -/
 theorem model_map (hW : W.IsGoodModel O) : hW.model.toAffine.map O.subtype = W⁄K :=
   rfl
 
-private theorem mem_baseChange (hW : W.IsGoodModel O) :
-    (W⁄K).a₁ ∈ O ∧ (W⁄K).a₂ ∈ O ∧ (W⁄K).a₃ ∈ O ∧ (W⁄K).a₄ ∈ O ∧ (W⁄K).a₆ ∈ O :=
-  ⟨hW.a₁_mem, hW.a₂_mem, hW.a₃_mem, hW.a₄_mem, hW.a₆_mem⟩
-
 /-- **A good model is elliptic over `K`.** For fields `F → K`, a valuation subring `O` of `K` and a
 good model `W` over `F` at `O`, the curve `W⁄K` is elliptic: its discriminant has valuation `1`,
 so it is nonzero. -/

@@ -256,7 +256,8 @@ private lemma patch_words (i : Bool)
 private lemma marking_surj : Surjective marking := by
   intro g; obtain ⟨p, h⟩ := Path.Homotopic.Quotient.mk_surjective g.asHom
   obtain ⟨pieces, eq⟩ :=
-    FundamentalGroup.exists_prod_loops_of_openCover patch hub_in cover intersect p
+    FundamentalGroup.exists_prod_loops_of_openCover patch hub_in cover
+      (fun i j _ => intersect i j) p
   have good (l : Σ i, Path (⟨hub, hub_in i⟩ : patch i) ⟨hub, hub_in i⟩) :=
     patch_words l.1 l.2
   have m :=
@@ -402,8 +403,7 @@ private lemma wedge_inj : Injective wedgeLift := by
         apply eq_univ_of_forall; intro x; rcases x.property with h | h
         · exact .inr (by change x.val.1 ≠ cut; rw [h]; exact cut_ne)
         · exact .inl (by change x.val.2 ≠ cut; rw [h]; exact cut_ne))
-      (by simpa only [inter_self] using intersect false false)
-      (by simpa only [inter_self] using intersect true true) (intersect false true)
+      (intersect false true)
       center
   change wedgeLift.ker = _ at eq; rw [eq]; apply Subgroup.normalClosure_eq_bot_iff.mpr
   rintro _ ⟨w, rfl⟩; rw [show w = 1 from Subsingleton.elim ..]; simp

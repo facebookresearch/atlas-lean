@@ -149,10 +149,10 @@ the size of the empty family, which is $0$.
 This is the collision bound of universality without its other conditions; universality also
 requires the family to be nonempty and $m > 0$, so the empty family is not universal. -/
 public theorem isUniversal_bound_empty :
-    ∀ x y : α, x ≠ y →
+    ∀ x y : α,
       collisionCount (∅ : Finset (α → Fin m)) x y * m ≤
         (∅ : Finset (α → Fin m)).card := by
-  intro x y _
+  intro x y
   simp [collisionCount]
 
 end General

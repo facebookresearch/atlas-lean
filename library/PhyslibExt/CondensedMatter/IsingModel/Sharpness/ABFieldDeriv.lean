@@ -405,7 +405,7 @@ variable {E : Type} [Fintype E] [DecidableEq E]
 
 lemma abfd_aizenmanBarsky_of_core (s : Finset E) (p : ℝ → E → ℝ)
     (A : Set (ConfigSpace E)) (hA : IsIncreasing A)
-    (J : ℝ) (hJ0 : 0 ≤ J) (Jcoef : E → ℝ)
+    (J : ℝ) (Jcoef : E → ℝ)
     (hJnn : ∀ e ∈ s, 0 ≤ Jcoef e) (hJle : ∀ e ∈ s, Jcoef e ≤ J)
     (hJsum : ∑ e ∈ s, Jcoef e = J)
     (piv : ℝ → ℝ → E → ℝ)

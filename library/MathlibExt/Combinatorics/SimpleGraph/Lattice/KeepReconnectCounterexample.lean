@@ -32,7 +32,7 @@ graph separates the upper and lower half-planes. Its restriction to graphs with 
 
 ## Main results
 
-* `StatMech.Lattice.jkr_lineH_not_finite`: the counterexample has infinitely many edges.
+* `StatMech.Lattice.jkr_lineH_edgeSet_infinite`: the counterexample has infinitely many edges.
 -/
 
 @[expose] public section
@@ -162,9 +162,6 @@ theorem jkr_lineH_edgeSet_infinite : jkr_lineH.edgeSet.Infinite := by
     refine (jkr_line_seg_mem ((n : ℤ) + 1)).mpr ?_
     have : (0:ℤ) ≤ (n : ℤ) := Int.natCast_nonneg n
     omega
-
-theorem jkr_lineH_not_finite : ¬ jkr_lineH.edgeSet.Finite :=
-  jkr_lineH_edgeSet_infinite
 
 end Lattice
 

@@ -14,3 +14,7 @@ Equi-recursive types read as regular infinite trees: the tree ordering, the Amad
 - [Solutions of systems of type equations](solutions-of-systems-of-type-equations.md)
 - [Correctness of the Amadio–Cardelli subtyping algorithm](correctness-of-the-amadio-cardelli-subtyping-algorithm.md)
 - [Structural subtyping with recursively defined type constructors is undecidable](structural-subtyping-with-type-constructors-undecidable.md)
+- [Coinductive structural subtyping for type constructors](coinductive-structural-subtyping-for-type-constructors.md) — Transparent unfolding and the width and depth rules for records and variants.
+- [Guarded BPA simulation in Greibach normal form](guarded-bpa-simulation.md) — Head transitions on words of process variables and their greatest simulation relation.
+- [Undecidability of guarded BPA simulation](undecidability-of-guarded-bpa-simulation.md) — The undecidable input problem used in the subtyping reduction.
+- [BPA simulation as structural subtyping](bpa-simulation-as-structural-subtyping.md) — The continuation encoding and its correspondence for nonempty records.

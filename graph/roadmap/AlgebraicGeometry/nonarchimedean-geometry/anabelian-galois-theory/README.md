@@ -10,7 +10,7 @@ Bridges the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-t
 - [Grothendieck's section conjecture for hyperbolic curves](grothendieck-section-conjecture.md)
 - [Hyperbolic curves and Grothendieck's anabelian Hom/Isom conjecture](hyperbolic-curves-and-isomorphism-conjecture.md)
 - [Tamagawa's anabelian theorem for affine hyperbolic curves](tamagawa-anabelian-theorem-for-affine-curves.md)
-- [Mochizuki's $p$-adic Hom-version anabelian theorem](mochizuki-padic-anabelian-theorem.md)
+- [Mochizuki's theorem over sub-p-adic fields](mochizuki-theorem-over-sub-p-adic-fields/README.md)
 - [Uchida's theorem for global function fields](uchida-theorem-for-global-function-fields.md)
 - [Pop's birational anabelian theorem for finitely generated infinite fields](pop-birational-anabelian-theorem.md)
 - [Maximal pro-$\ell$ abelian-by-central Galois quotient $\mathcal{G}_F^c$](pro-l-abelian-by-central-galois-quotient.md)

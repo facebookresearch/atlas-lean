@@ -54,7 +54,8 @@ private abbrev Cert := List Pair × List Pair × List Row
 private def shares (a b : Pair) : Prop :=
   a.1 = b.1 ∨ a.1 = b.2 ∨ a.2 = b.1 ∨ a.2 = b.2
 
-private def meets (a b : Pair) : Prop := a.1 ≤ b.2 ∧ b.1 ≤ a.2
+/-- The left endpoint of each pair is at most the right endpoint of the other. -/
+@[expose] public def meets (a b : ℕ × ℕ) : Prop := a.1 ≤ b.2 ∧ b.1 ≤ a.2
 
 private theorem shared_vertex {α : Type} (a b c d : α) :
     (∃ t, t ∈ s(a, b) ∧ t ∈ s(c, d)) ↔ a = c ∨ a = d ∨ b = c ∨ b = d := by
@@ -97,7 +98,9 @@ private theorem root_of_pairs {n : ℕ} {G : SimpleGraph (Fin n)} (p : Fin n →
   change (∃ t, t ∈ s(a u, b u) ∧ t ∈ s(a v, b v)) ↔ _
   simp only [shared_vertex, Fin.ext_iff, a, b, shares]
 
-private theorem intersects {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+/-- Two nonempty closed real intervals intersect exactly when each left endpoint is at most
+the other right endpoint. -/
+public theorem intersects {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (Set.Icc a b ∩ Set.Icc c d).Nonempty ↔ a ≤ d ∧ c ≤ b := by
   rw [Set.Icc_inter_Icc, Set.nonempty_Icc, le_inf_iff, sup_le_iff, sup_le_iff]
   simp [hab, hcd, and_comm]
@@ -152,8 +155,10 @@ private theorem root_labels {n : ℕ} {G : SimpleGraph (Fin n)}
     eq u v _ _ (hd u) (ha v), eq u v _ _ (hd u) (hd v), iff_self, and_true]
   exact fun h => hn (Sym2.eq_iff.mpr h)
 
-private theorem interval_labels {n : ℕ} {H : SimpleGraph (Fin n)} (hh : IsIntervalGraph H) :
-    ∃ t : Fin n → Pair, (∀ v, (t v).1 < 2 * n ∧ (t v).2 < 2 * n ∧ (t v).1 ≤ (t v).2) ∧
+/-- An interval graph on `Fin n` has nonempty closed intervals with natural endpoints below
+`2 * n` such that distinct vertices are adjacent exactly when their intervals meet. -/
+public theorem interval_labels {n : ℕ} {H : SimpleGraph (Fin n)} (hh : IsIntervalGraph H) :
+    ∃ t : Fin n → ℕ × ℕ, (∀ v, (t v).1 < 2 * n ∧ (t v).2 < 2 * n ∧ (t v).1 ≤ (t v).2) ∧
       ∀ u v, u ≠ v → (H.Adj u v ↔ meets (t u) (t v)) := by
   obtain ⟨l, d, hl, ha⟩ := hh
   obtain ⟨r, hb, hr⟩ := ranks l d

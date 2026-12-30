@@ -4,7 +4,12 @@ Werner's Theorem 19 gives an encoding of ZFC in the calculus of inductive constr
 
 ## Depends on
 
+
 - [ZFC as a first-order theory](zermelo-fraenkel-axioms/zfc-axioms.md).
+- [The type of well-founded set trees](type-indexed-set-trees.md)
+- [Extensional equality of set trees](set-tree-extensional-equality.md)
+- [Membership in a set tree](set-tree-membership.md)
+- [The type-theoretic description axiom](type-theoretic-description-axiom.md)
 
 ## Proof depends on
 
@@ -12,18 +17,15 @@ Werner's encodings of Zermelo set theory (Theorem 17) and ZF (Theorem 18), and t
 
 ## Expansion
 
-A sound expansion fixes the host type theory and its principles (the impredicative sort of
-propositions, the universe levels used, excluded middle and the two type-theoretic axioms), the
-first-order language of set theory, the axioms of ZFC as a set of sentences with the separation and
-replacement schemata stated with parameters and one chosen form of choice, and the structure of these
-sets with membership. It then has separate pages for each axiom or schema holding in that structure,
-translating set operations of the host into first-order satisfaction (separation and replacement for
-every first-order formula with parameters, not only for predicates or functions of the host), and for
-the statement that the structure is a model of ZFC. Images of sets under functions of the host are
-defined only for functions that respect extensional equality. That every function of the host is
-admissible for replacement, which uses the host's choice, is not first-order definability and must
-not replace the replacement schema. In Aczel's original, predicative setting (Martin-Löf type
-theory) the construction interprets constructive set theory instead; that is a separate statement.
+Specify the host calculus for Theorem 19, including its inductive rules, the role of impredicative propositions, the universe levels used by the tree interpretation, excluded middle, and the level-three type-theoretic choice principle. The type-theoretic description axiom is stated separately and is used at level three.
+
+Using the linked ZFC theory, spell out the first-order language with equality and membership, and the axiom sentences, including separation and replacement with parameters and one precise form of set-theoretic choice. The carrier and the two atomic relations are defined by the tree pages. Show that extensional equality is an equivalence relation and that membership respects it in both arguments, then give the first-order satisfaction interpretation.
+
+Give a separate satisfaction result for each axiom or schema of the chosen presentation, connecting the host constructions to first-order semantics. In particular, separation and replacement must cover every first-order formula with parameters, not merely predicates or functions of the host. Account for the Zermelo and ZF stages and the extensional choice argument before stating that the resulting structure models ZFC.
+
+Define images under host functions only for functions preserving extensional equality. State and justify separately the host-choice argument for the admissibility of arbitrary host functions for replacement: admissibility is not first-order definability and does not replace the first-order replacement schema.
+
+Treat Aczel’s interpretation of constructive set theory in predicative Martin-Löf type theory as a separate statement.
 
 ## Sources
 

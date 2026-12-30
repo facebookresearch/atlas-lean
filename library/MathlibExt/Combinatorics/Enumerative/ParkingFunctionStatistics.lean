@@ -335,20 +335,21 @@ private lemma content_eq_iff_sorted_eq {n : ℕ} {α : Type*} [LinearOrder α]
 end sum_ndpf_multisetDescent_eq
 
 open Classical sum_ndpf_multisetDescent_eq in
-set_option linter.unusedVariables false in
 /-- **Counting parking functions with a given descent set by their content.** The descent set
 of a word $w = (w_1, \dots, w_n)$ is $\{i : 1 \le i \le n - 1,\ w_i > w_{i+1}\}$. Let
-$n \in \mathbb{N}$ and $I \subseteq \{1, \dots, n - 1\}$. Then the number of parking functions of
-length $n$ with descent set $I$ equals the sum, over the nondecreasing parking functions $\beta$
-of length $n$, of the number of words of length $n$ with descent set $I$ whose multiset of
-letters is the multiset of entries of $\beta$.
+$n \in \mathbb{N}$ and let $I$ be any finite set of natural numbers (when
+$I \not\subseteq \{1, \dots, n - 1\}$, no word has descent set $I$ and both sides are $0$).
+Then the number of parking functions of length $n$ with descent set $I$ equals the sum, over the
+nondecreasing parking functions $\beta$ of length $n$, of the number of words of length $n$ with
+descent set $I$ whose multiset of letters is the multiset of entries of $\beta$.
 
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
 Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 17
-(`jis-2024-24.8.6-lem-17`). -/
-public theorem sum_ndpf_multisetDescent_eq (n : ℕ) (I : Finset ℕ)
-    (hI : I ⊆ Finset.Ico 1 n) :
+(`jis-2024-24.8.6-lem-17`).
+The source assumes $I \subseteq \{1, \dots, n - 1\}$; the general case for any finite
+$I \subset \mathbb{N}$ is derived here. -/
+public theorem sum_ndpf_multisetDescent_eq (n : ℕ) (I : Finset ℕ) :
     ∑ β ∈ ndpfSet n, (Finset.univ.filter (fun w : Fin n → Fin n =>
         Finset.univ.val.map w = Finset.univ.val.map β ∧ desSet w = I)).card =
       ((pfSet n).filter (fun f => desSet f = I)).card := by
@@ -609,7 +610,6 @@ public theorem parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
   have hmem : m ∈ I := Finset.max'_mem I hne
   have hm : m ≤ n := (Finset.mem_Ico.mp (hI hmem)).2.le
   have hmax (t) (ht : t ∈ I) : t ≤ m := Finset.le_max' I t ht
-  have hJ : I.erase m ⊆ Finset.Ico 1 n := (Finset.erase_subset m I).trans hI
   have hne' : I ≠ I.erase m := fun h => (Finset.notMem_erase m I) (h ▸ hmem)
   symm
   rw [sub_eq_iff_eq_add]
@@ -626,7 +626,7 @@ public theorem parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
         ((sum_prefix_content_eq_card β I hm hmem hmax).trans (card_content_descents_or β I _ hne'))
     _ = _ := by
       rw [Finset.sum_add_distrib, ← Nat.cast_sum, ← Nat.cast_sum,
-        sum_ndpf_multisetDescent_eq n I hI, sum_ndpf_multisetDescent_eq n _ hJ]
+        sum_ndpf_multisetDescent_eq n I, sum_ndpf_multisetDescent_eq n _]
 
 namespace card_peakless_parkingFunction_max_ties
 
@@ -1052,8 +1052,14 @@ set_option quotPrecheck false in
 local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
   compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
 
--- An order embedding preserves the prefix comparisons; the new letter compares the last two cars.
-private lemma statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
+/-- For `f : Fin (n + 1) → Fin (n + 1)`, relabel its preferences by an order embedding
+`e : Fin (n + 1) ↪o Fin (n + 2)` and append `a : Fin (n + 2)`. The adjacent comparisons
+are those of `f`, followed by `compare (e (f (Fin.last n))) a`.
+
+Source: [Cruz et al., *On Some Discrete Statistics of Parking Functions*
+(Definition 46, p. 28)][cruz2024parking] defines the comparison word. The formula for
+relabeling and appending a preference is derived here. -/
+public theorem statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     (e : Fin (n + 1) ↪o Fin (n + 2)) (a : Fin (n + 2)) :
     statEnc (n + 2) (Fin.snoc (α := fun _ => Fin (n + 2)) (e ∘ f) a) =
       Fin.snoc (n := n) (α := fun _ => Ordering) (statEnc (n + 1) f)
@@ -1073,9 +1079,16 @@ private lemma statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     | eq => exact compare_eq_iff_eq.2 (e.eq_iff_eq.2 (compare_eq_iff_eq.1 h))
     | gt => exact compare_gt_iff_gt.2 (e.lt_iff_lt.2 (compare_gt_iff_gt.1 h))
 
--- Below the new largest spot the old cars already suffice, regardless of the new preference.
-private lemma parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f)
-    (a : Fin (n + 1)) : IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
+/-- If `f : Fin n → Fin n` is a parking function, keep its zero-based preferences unchanged
+in `Fin (n + 1)` and append any preference `a : Fin (n + 1)`. The resulting sequence is a
+parking function of length `n + 1`.
+
+Source: [Cruz et al., *On Some Discrete Statistics of Parking Functions*
+(§1, p. 3)][cruz2024parking] gives the sorted-preference criterion. The extension by an
+arbitrary preference is derived here from its counting form. -/
+public theorem IsParkingFunction.snoc_castSucc_comp {n : ℕ} {f : Fin n → Fin n}
+    (hf : IsParkingFunction n f) (a : Fin (n + 1)) :
+    IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
   apply (isParkingFunction_iff_card_filter_le _ _).2
   intro k
   refine Fin.lastCases ?_ (fun j => ?_) k
@@ -1086,8 +1099,15 @@ private lemma parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsPark
     simpa [Fin.snoc_castSucc] using hi
 
 open parkingFunction_descentSet_card_eq_ascentSet valleyless_tieless_prepend_one_bijOn in
--- Reverse the cars to reuse the criterion for prepending zero to shifted preferences.
-private lemma parking_snoc_succ_zero {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
+/-- If `f : Fin n → Fin n` is a parking function, increase each zero-based preference by
+one and append the preference zero. The resulting sequence is a parking function of length
+`n + 1`.
+
+Source: [Cruz et al., *On Some Discrete Statistics of Parking Functions*
+(§1, p. 3)][cruz2024parking] characterizes parking functions by their sorted preferences.
+The extension is derived here by reversing the sequence and applying the prepend-zero criterion. -/
+public theorem IsParkingFunction.snoc_succ_comp_zero {n : ℕ} {f : Fin n → Fin n}
+    (hf : IsParkingFunction n f) :
     IsParkingFunction (n + 1) (Fin.snoc (Fin.succ ∘ f) 0) := by
   apply (parking_comp_perm Fin.revPerm _).2
   change IsParkingFunction _ (Fin.snoc (Fin.succ ∘ f) 0 ∘ Fin.rev)
@@ -1131,13 +1151,13 @@ public theorem exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ord
         exact Fin.snoc_init_self (q := w)
       cases h : w (Fin.last n) with
       | lt =>
-        exact extend Fin.castSuccOrderEmb (Fin.last (n + 1)) (parking_snoc_castSucc hf _)
+        exact extend Fin.castSuccOrderEmb (Fin.last (n + 1)) (hf.snoc_castSucc_comp _)
           (h.symm ▸ compare_lt_iff_lt.mpr (Fin.castSucc_lt_last _))
       | eq =>
-        exact extend Fin.castSuccOrderEmb (f (Fin.last n)).castSucc (parking_snoc_castSucc hf _)
+        exact extend Fin.castSuccOrderEmb (f (Fin.last n)).castSucc (hf.snoc_castSucc_comp _)
           (h.symm ▸ compare_eq_iff_eq.mpr rfl)
       | gt =>
-        exact extend (Fin.succOrderEmb _) 0 (parking_snoc_succ_zero hf)
+        exact extend (Fin.succOrderEmb _) 0 hf.snoc_succ_comp_zero
           (h.symm ▸ compare_gt_iff_gt.mpr (Fin.succ_pos _))
 
 end MetaMathlibExt

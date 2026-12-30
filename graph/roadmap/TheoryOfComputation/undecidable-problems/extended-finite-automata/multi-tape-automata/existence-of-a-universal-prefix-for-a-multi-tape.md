@@ -20,14 +20,10 @@ undecidability of whether a self-affine attractor has empty interior.
 
 ## Proof depends on
 
-- [Universality of a state of a multi-tape automaton is undecidable](universality-of-a-state-of-a-multi-tape-automato.md)
-
-## Expansion
-
-The proof modifies the reduction from the prefix Post correspondence problem used for universality: a new symbol is inserted
-after each letter of each word $u_i$ and $v_i$, and the transitions back to the start state are adjusted, so that in the
-resulting automaton the start state has a universal prefix if and only if it is universal, which happens exactly when the
-instance has no solution.
+- [The prefix Post correspondence problem is undecidable](prefix-pcp-is-undecidable.md)
+- [From prefix PCP to a three-state automaton](prefix-pcp-to-three-state-automaton.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

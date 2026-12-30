@@ -115,9 +115,6 @@ private lemma weights_mix (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) (p q : StdS
   rw [mix_weights]
   simp [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
 
-private lemma L1_w0 : L1.weights (0 : Prize) = (0 : ℝ) := by
-  unfold L1; rw [weights_mix, single1_w0]; norm_num
-
 private lemma L1_w1 : L1.weights (1 : Prize) = (1 : ℝ) := by
   unfold L1; rw [weights_mix, single1_w1]; norm_num
 

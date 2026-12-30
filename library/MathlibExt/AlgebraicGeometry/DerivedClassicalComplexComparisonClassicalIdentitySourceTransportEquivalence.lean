@@ -148,15 +148,25 @@ private def rawEquivalence (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
       eqToIso (congrArg (fun f : Y ⟶ Y => etaleModulePushforward (L.ringed f))
         e.inv_hom_id) ≪≫ rawId O L Y)
 
-private theorem rawPullback_equivalence (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
+namespace MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
+
+/-- The native étale module pullback along a scheme isomorphism is an equivalence. -/
+public theorem rawPullback_equivalence (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f] :
     (etaleModulePullback (L.ringed f)).IsEquivalence := by
   have : (etaleModulePushforward (L.ringed f)).IsEquivalence :=
     (rawEquivalence O L (asIso f)).isEquivalence_functor
   exact (etalePullPushAdjunction (L.ringed f)).isEquivalence_left_of_isEquivalence_right
+
+end MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
+
 attribute [local instance] HasDerivedCategory.standard
 
-private def derivedIso (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
+namespace MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
+
+/-- Along a scheme isomorphism, the derived étale pullback agrees with the functor induced
+on the derived categories by the exact module pullback. -/
+public def derivedIso (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f] :
     letI := rawPullback_equivalence O L f
     etaleDerivedPullback (L.derived f) ≅ (etaleModulePullback (L.ringed f)).mapDerivedCategory := by
@@ -169,6 +179,8 @@ private def derivedIso (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (etaleDerivedPullback (L.derived f)) (etaleDerivedPullbackCounit (L.derived f))
     (etaleModulePullback (L.ringed f)).mapDerivedCategoryFactors.hom
     (HomologicalComplex.quasiIso (EtaleModules O Y) (.up ℤ))
+
+end MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
 
 private theorem mapDerived_equivalence (C D : Type*) [Category* C] [Category* D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]

@@ -13,18 +13,21 @@ public import MathlibExt.Algebra.Homology.HomCochainComplex
 public import MathlibExt.Algebra.Homology.LinearHomCochainComplex
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 public import MathlibExt.Algebra.Homology.HomologicalComplex.MapHomologyIso
+public import Mathlib.RingTheory.SimpleModule.Basic
 import Mathlib.CategoryTheory.Abelian.Injective.Basic
 import Mathlib.Algebra.Category.ModuleCat.Injective
 import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 
 /-!
-# Singular cohomology over a field
+# Singular cohomology over a commutative ring and its field duality
 
-An abelian-group cochain on integral singular chains and a linear cochain on field-valued
-singular chains are specified by the same values on singular simplices. This comparison
-respects the coboundary, not just the groups in each degree. Over a field the linear dual
-is exact, so the cohomology of the linear cochains is the linear dual of homology.
+Over a commutative ring $k$, an abelian-group cochain on integral singular chains and a
+$k$-linear cochain on $k$-valued singular chains are specified by the same values on singular
+simplices. This comparison respects the coboundary, not just the groups in each degree. Over a
+semisimple commutative ring, for example a field, the linear dual is exact, so the cohomology of
+the linear cochains is the linear dual of homology. Hatcher's field-coefficient statement is the
+special case where $k$ is a field.
 
 ## References
 
@@ -42,7 +45,18 @@ universe u
 
 namespace AlgebraicTopology
 
-variable (k : Type u) [Field k] (X : TopCat.{u})
+private theorem faceFormula (k : Type u) [AddCommGroup k] {C : Type*} [Category* C]
+    [Preadditive C] [HasCoproducts.{u} C]
+    (S : SSet.{u}) {R V : C} (v : (R ⟶ V) →+ k) {n : ℕ} (φ : (S.chainComplex R).X n ⟶ V)
+    (σ : S _⦋n + 1⦌) :
+    v (S.ιChainComplex σ ≫ (S.chainComplex R).d _ n ≫ φ) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • v (S.ιChainComplex (S.δ i σ) ≫ φ) := by
+  rw [← Category.assoc, S.ιChainComplex_d, Preadditive.sum_comp, map_sum]
+  exact Finset.sum_congr rfl fun i _ => by rw [Preadditive.zsmul_comp, map_zsmul]
+
+section comparison
+
+variable (k : Type u) [CommRing k] (X : TopCat.{u})
 
 private abbrev vChains := (singularChainComplexFunctor (ModuleCat.{u} k)).obj (ModuleCat.of k k)
 private abbrev ZC := singularIntegralChainFunctor.{u}.obj X
@@ -61,7 +75,7 @@ private def vUnit : (ModuleCat.of k k ⟶ ModuleCat.of k k) ≃+ k :=
     (LinearMap.ringLmapEquivSelf k k k).toAddEquiv
 
 private def summandValues {C : Type*} [Category.{u} C] [Preadditive C] {ι : Type u}
-    [HasCoproducts.{u} C] (R V : C) : ((∐ fun _ : ι => R) ⟶ V) ≃+ (ι → (R ⟶ V)) where
+    (R V : C) [HasCoproduct fun _ : ι => R] : ((∐ fun _ : ι => R) ⟶ V) ≃+ (ι → (R ⟶ V)) where
   toFun φ σ := Sigma.ι (fun _ : ι => R) σ ≫ φ
   invFun := Sigma.desc
   left_inv _ := Sigma.hom_ext _ _ fun _ => Sigma.ι_comp_desc _ _
@@ -83,14 +97,6 @@ private def term (n : ℕ) : (Zdual k X).X n ≅ (VdualAb k X).X n :=
 
 private lemma values_term (n : ℕ) (φ : (Zdual k X).X n) :
     coordV k X n ((term k X n).hom φ) = coordZ k X n φ := (coordV k X n).apply_symm_apply _
-
-private theorem faceFormula {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{u} C]
-    (S : SSet.{u}) {R V : C} (v : (R ⟶ V) →+ k) {n : ℕ} (φ : (S.chainComplex R).X n ⟶ V)
-    (σ : S _⦋n + 1⦌) :
-    v (S.ιChainComplex σ ≫ (S.chainComplex R).d _ n ≫ φ) =
-      ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • v (S.ιChainComplex (S.δ i σ) ≫ φ) := by
-  rw [← Category.assoc, S.ιChainComplex_d, Preadditive.sum_comp, map_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [Preadditive.zsmul_comp, map_zsmul]
 
 private theorem term_comm (n : ℕ) : (term k X n).hom ≫ (VdualAb k X).d n (n + 1) =
     (Zdual k X).d n (n + 1) ≫ (term k X (n + 1)).hom := by
@@ -114,10 +120,12 @@ private theorem term_comm (n : ℕ) : (term k X n).hom ≫ (VdualAb k X).d n (n 
     _ = coordZ k X (n + 1) dφ σ := h₂.symm
     _ = _ := congrFun (values_term k X (n + 1) dφ).symm σ
 
-/-- **Two descriptions of singular cochains over a field.** Let $k$ be a field and $X$ a
-topological space. Additive $k$-valued cochains on the integral singular chains and linear
-$k$-valued cochains on the singular chains over $k$ are isomorphic as cochain complexes of
-abelian groups, with the same value on each singular simplex.
+/-- **Two descriptions of singular cochains over a commutative ring.** Let $k$ be a
+commutative ring and $X$ a topological space. Additive $k$-valued cochains on the integral
+singular chains and linear $k$-valued cochains on the singular chains over $k$ are isomorphic
+as cochain complexes of abelian groups, with the same value on each singular simplex.
+
+Hatcher states this for a field $k$; that is the special case where $k$ is a field.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, p. 198. -/
@@ -130,12 +138,13 @@ def singularFieldCochainsIso :
   Hom.isoOfComponents (term k X) (fun i _ h => by subst h; exact term_comm k X i)
 
 /-- **The cochain comparison preserves values on simplex generators.** Let $X$ be a space,
-$k$ a field, $n\geq0$ and $\phi:C_n(X;\mathbb Z)\to k$ additive. If $\psi:C_n(X;k)\to k$
+$k$ a commutative ring, $n\geq0$ and $\phi:C_n(X;\mathbb Z)\to k$ additive. If $\psi:C_n(X;k)\to k$
 is the corresponding linear cochain, then $\psi(1_k\sigma)=\phi(1_{\mathbb Z}\sigma)$
 for each singular $n$-simplex $\sigma$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, p. 198 (both cochains as functions on singular simplices). -/
+online edition, §3.1, p. 198 (both cochains as functions on singular simplices; stated there
+for a field $k$, a special case). -/
 theorem singularFieldCochainsIso_simplex (n : ℕ) (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (φ : (singularIntegralChainFunctor.obj X).X n ⟶ AddCommGrpCat.of k) :
     let S := TopCat.toSSet.obj X
@@ -150,7 +159,7 @@ private abbrev zFunctor := singularIntegralChainFunctor.{u}.op ⋙
 private abbrev vFunctor := (vChains k).op ⋙
   linearHomCochainComplexFunctor k (ModuleCat k) (ModuleCat.of k k)
 
-omit [Field k] in
+omit [CommRing k] in
 private theorem restriction {C : Type*} [Category* C] [Preadditive C] [HasCoproducts.{u} C]
     {S T : SSet.{u}} (f : S ⟶ T) {R V : C} (v : (R ⟶ V) → k) {n : ℕ}
     (φ : (T.chainComplex R).X n ⟶ V) (σ : S _⦋n⦌) :
@@ -178,6 +187,12 @@ private def cochainsNatural : zFunctor k ≅ vFunctor k ⋙
       _ = _ := (restriction k g (vUnit k)
         (show (VC k X.unop).X n ⟶ ModuleCat.of k k from ψ) σ).symm)
 
+end comparison
+
+section duality
+
+variable (k : Type u) [CommRing k] [IsSemisimpleRing k] (X : TopCat.{u})
+
 private instance exactDual :
     ((linearYoneda k (ModuleCat.{u} k)).obj (ModuleCat.of k k)).PreservesHomology := by
   let G := ModuleCat.of k k
@@ -202,10 +217,11 @@ private def fieldDualNatural (n : ℕ) :
   let b := isoWhiskerLeft (vChains k).op (isoWhiskerRight (homologyOpNatIso M (.down ℕ) n) F)
   exact a ≪≫ b
 
-/-- **Field-valued singular cohomology is the linear dual of homology.** For every space
-$X$, field $k$ and $n\geq0$, the cohomology of the linear dual of its singular $k$-chain
-complex is isomorphic, as a $k$-vector space, to $\operatorname{Hom}_k(H_n(X;k),k)$.
-There is no finite-dimensionality assumption on homology.
+/-- **Singular cohomology over a semisimple ring is the linear dual of homology.** For every space
+$X$, semisimple commutative ring $k$ and $n\geq0$, the cohomology of the linear dual of its
+singular $k$-chain complex is isomorphic, as a $k$-module, to $\operatorname{Hom}_k(H_n(X;k),k)$.
+There is no finite-dimensionality assumption on homology. Hatcher's statement over a field is
+the special case where $k$ is a field.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, pp. 198–199. -/
@@ -216,10 +232,12 @@ def singularFieldLinearDualIso (n : ℕ) :
   intro K
   exact (fieldDualNatural k n).app (op X) ≪≫ (ModuleCat.homLinearEquiv (S := k)).toModuleIso
 
-/-- **Singular cohomology is naturally dual to singular homology over a field.** For any field
-$k$ and degree $n\ge 0$, ordinary singular cohomology with coefficients in the additive group
-of $k$ is naturally isomorphic to the additive group of linear functionals on $H_n(X;k)$.
-Pullback along a continuous map corresponds to precomposition with the induced map in homology.
+/-- **Singular cohomology is naturally dual to singular homology over a semisimple ring.** For any
+semisimple commutative ring $k$ and degree $n\ge 0$, ordinary singular cohomology with
+coefficients in the additive group of $k$ is naturally isomorphic to the additive group of
+linear functionals on $H_n(X;k)$. Pullback along a continuous map corresponds to precomposition
+with the induced map in homology. Hatcher's statement for a field $k$ is the special case where
+$k$ is a field.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, pp. 198–199 (field duality) and p. 201 (pullback). -/
@@ -233,5 +251,7 @@ def singularFieldCohomologyNatIso (n : ℕ) :
   let b := Functor.isoWhiskerLeft (vFunctor k) (U.mapHomologicalComplexHomologyIso (.up ℕ) n)
   let c := Functor.isoWhiskerRight (fieldDualNatural k n) U
   exact a ≪≫ b ≪≫ c
+
+end duality
 
 end AlgebraicTopology

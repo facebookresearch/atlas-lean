@@ -2401,67 +2401,19 @@ private theorem chebyshev_cherry (n : ℕ) (hn : 4 ≤ n) {a : ℝ} (ha : 0 < a)
         Finset.sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ =>
           mul_nonneg (sq_nonneg _) (uniformProb_nonneg n _)
 
-/-- Elementary Taylor bound: for `|v| ≤ 1 / 2`, `|log (1 + v) - (v - v ^ 2 / 2)| ≤ 2 * |v| ^ 3`. -/
-private theorem abs_log_one_add_sub_le {v : ℝ} (hv : |v| ≤ 1 / 2) :
-    |Real.log (1 + v) - (v - v ^ 2 / 2)| ≤ 2 * |v| ^ 3 := by
-  have hv1 : -(1 / 2) ≤ v ∧ v ≤ 1 / 2 := abs_le.mp hv
-  let f : ℝ → ℝ := fun t => Real.log (1 + t) - (t - t ^ 2 / 2)
-  have hf0 : f 0 = 0 := by simp [f]
-  have hderiv : ∀ t ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2),
-      HasDerivAt f (t ^ 2 / (1 + t)) t := by
-    intro t ht
-    have hpos : 0 < 1 + t := by linarith [ht.1]
-    have h1 : HasDerivAt (fun s : ℝ => Real.log (1 + s)) ((1 + t)⁻¹ * 1) t :=
-      (HasDerivAt.log (hasDerivAt_id t |>.const_add 1) hpos.ne').congr_deriv (by dsimp; ring)
-    have h2 : HasDerivAt (fun s : ℝ => s - s ^ 2 / 2) (1 - t) t := by
-      have := (hasDerivAt_id t).sub ((hasDerivAt_pow 2 t).div_const 2)
-      exact this.congr_deriv (by ring)
-    have hsub := h1.sub h2
-    refine hsub.congr_deriv ?_
-    field_simp [hpos.ne']
-    ring
-  -- Apply MVT on `[0, v]` (if `0 ≤ v`) or `[v, 0]` (if `v ≤ 0`).
-  by_cases hv0 : 0 ≤ v
-  · by_cases hvz : v = 0
-    · subst hvz; simp
-    · have hvpos : 0 < v := lt_of_le_of_ne hv0 (Ne.symm hvz)
-      have hcont : ContinuousOn f (Set.Icc 0 v) := fun t ht =>
-        (hderiv t ⟨by linarith [ht.1], by linarith [ht.2]⟩).continuousAt.continuousWithinAt
-      obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f (fun t => t ^ 2 / (1 + t)) hvpos
-        hcont (fun t ht => hderiv t ⟨by linarith [ht.1], by linarith [ht.2]⟩)
-      rw [hf0, sub_zero, sub_zero, eq_div_iff hvpos.ne'] at hslope
-      have hfv : f v = c ^ 2 / (1 + c) * v := hslope.symm
-      rw [show Real.log (1 + v) - (v - v ^ 2 / 2) = f v from rfl, hfv, abs_mul,
-        abs_of_nonneg hv0, abs_div, abs_of_nonneg (sq_nonneg c),
-        abs_of_pos (by linarith [hc.1] : (0 : ℝ) < 1 + c)]
-      have hc_le : c ^ 2 ≤ v ^ 2 := by nlinarith [hc.1, hc.2]
-      have hdiv_le : c ^ 2 / (1 + c) ≤ 2 * v ^ 2 := by
-        rw [div_le_iff₀ (by linarith [hc.1] : (0 : ℝ) < 1 + c)]
-        nlinarith [hc.1, hc.2]
-      nlinarith
-  · push Not at hv0
-    have hcont : ContinuousOn f (Set.Icc v 0) := fun t ht =>
-      (hderiv t ⟨by linarith [ht.1], by linarith [ht.2]⟩).continuousAt.continuousWithinAt
-    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope f (fun t => t ^ 2 / (1 + t)) hv0
-      hcont (fun t ht => hderiv t ⟨by linarith [ht.1], by linarith [ht.2]⟩)
-    rw [hf0, zero_sub, zero_sub, eq_div_iff (by linarith : (-v) ≠ 0)] at hslope
-    have hfv : f v = c ^ 2 / (1 + c) * v := by linarith
-    rw [show Real.log (1 + v) - (v - v ^ 2 / 2) = f v from rfl, hfv, abs_mul,
-      abs_div, abs_of_nonneg (sq_nonneg c),
-      abs_of_pos (by linarith [hc.1, hv1.1] : (0 : ℝ) < 1 + c)]
-    have hc_le : c ^ 2 ≤ v ^ 2 := by nlinarith [hc.1, hc.2]
-    have hdiv_le : c ^ 2 / (1 + c) ≤ 2 * v ^ 2 := by
-      rw [div_le_iff₀ (by linarith [hc.1, hv1.1] : (0 : ℝ) < 1 + c)]
-      nlinarith [hc.1, hc.2, hv1.1]
-    have hsq : |v| ^ 2 = v ^ 2 := sq_abs v
-    rw [show |v| ^ 3 = |v| ^ 2 * |v| by ring, hsq]
-    linarith [mul_le_mul_of_nonneg_right hdiv_le (abs_nonneg v)]
-
 /-- For `|u| ≤ 1 / 2`, `|(1 - u) * log (1 - u) + (1 + u) * log (1 + u) - u ^ 2| ≤ 6 * |u| ^ 3`. -/
 private theorem abs_entropy_sub_sq_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
     |(1 - u) * Real.log (1 - u) + (1 + u) * Real.log (1 + u) - u ^ 2| ≤ 6 * |u| ^ 3 := by
-  have h1 := abs_log_one_add_sub_le hu
-  have h2 := abs_log_one_add_sub_le (v := -u) (by simpa using hu)
+  have hlog {v : ℝ} (hv : |v| ≤ 1 / 2) :
+      |Real.log (1 + v) - (v - v ^ 2 / 2)| ≤ 2 * |v| ^ 3 := by
+    have h := Real.abs_log_sub_add_sum_range_le (x := -v) (by rw [abs_neg]; linarith) 2
+    norm_num [sum_range_succ, sub_neg_eq_add] at h
+    rw [show Real.log (1 + v) - (v - v ^ 2 / 2) = -v + v ^ 2 / 2 + Real.log (1 + v) by ring]
+    refine h.trans ?_
+    calc |v| ^ 3 / (1 - |v|) ≤ |v| ^ 3 / (1 / 2) := by gcongr; linarith
+      _ = 2 * |v| ^ 3 := by ring
+  have h1 := hlog hu
+  have h2 := hlog (v := -u) (by simpa using hu)
   have hre : (1 - u) * Real.log (1 - u) + (1 + u) * Real.log (1 + u) - u ^ 2 =
       (1 + u) * (Real.log (1 + u) - (u - u ^ 2 / 2)) +
       (1 - u) * (Real.log (1 + (-u)) - (-u - (-u) ^ 2 / 2)) := by

@@ -282,15 +282,6 @@ private noncomputable def freeAlgEquiv :
 private theorem EL_symm_single (idx : Index) :
     freeAlgEquiv.symm (MonoidAlgebra.single (zWord idx) 1) = zMonomial idx := rfl
 
-private theorem hliM : LinearIndependent ℚ
-    (fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) := by
-  have h := (MonoidAlgebra.basis (FreeMonoid Bool) ℚ).linearIndependent
-  have h' : (⇑(MonoidAlgebra.basis (FreeMonoid Bool) ℚ)) =
-      (fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) := by
-    funext w
-    exact MonoidAlgebra.basis_apply ℚ w
-  rwa [h'] at h
-
 private theorem hliZ : LinearIndependent ℚ (fun idx : Index => zMonomial idx) := by
   have h := ((MonoidAlgebra.basis (FreeMonoid Bool) ℚ).map
     freeAlgEquiv.symm).linearIndependent.comp (fun idx : Index => zWord idx)

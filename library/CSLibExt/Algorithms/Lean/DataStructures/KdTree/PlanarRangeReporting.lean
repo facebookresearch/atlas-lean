@@ -388,13 +388,6 @@ private def boxCharge (lo hi A B : RankPoint) (t : KdTree 2) : Nat :=
   lineCharge A B t 0 (lo 0) + lineCharge A B t 0 (hi 0) +
     lineCharge A B t 1 (lo 1) + lineCharge A B t 1 (hi 1)
 
-private theorem fin2_forall {P : Fin 2 → Prop} : (∀ a, P a) ↔ P 0 ∧ P 1 := by
-  refine ⟨fun h => ⟨h 0, h 1⟩, fun h a => ?_⟩
-  rcases a with ⟨a, ha⟩
-  obtain ha | ha : a = 0 ∨ a = 1 := by omega
-  · subst a; exact h.1
-  · subst a; exact h.2
-
 private theorem shape_length {a n t} (hs : MedianShape a n t) : t.toList.length = n := by
   induction hs with
   | empty | leaf => rfl
@@ -451,7 +444,7 @@ private theorem visits_le_charge {a n t} (hs : MedianShape a n t) (hv : t.Valid)
         have H₃ := charge 1 (hi 1) (he 1).2
         have hex : A 0 ≤ lo 0 ∧ lo 0 ≤ B 0 ∨ A 0 ≤ hi 0 ∧ hi 0 ≤ B 0 ∨
             A 1 ≤ lo 1 ∧ lo 1 ≤ B 1 ∨ A 1 ≤ hi 1 ∧ hi 1 ≤ B 1 := by
-          rw [fin2_forall] at contained
+          rw [Fin.forall_fin_two] at contained
           have := hmeet 0
           have := hmeet 1
           omega
@@ -696,7 +689,7 @@ private theorem query_spec {α : Type} [LinearOrder α] {pts : List (α × α)} 
     omega
   · have hbox (e : Entry α) (he : e ∈ es) : inBox L U (rankOf e) ↔ within lo hi e.1.1 := by
       change (∀ a, L a ≤ rankOf e a ∧ rankOf e a ≤ U a) ↔ _
-      rw [fin2_forall]
+      rw [Fin.forall_fin_two]
       have h10 : (1 : Fin 2) ≠ 0 := by decide
       simp only [L, U, rankOf, encode, ↓reduceIte, ite_eq_right h10]
       obtain ⟨hlx, hux, hly, huy⟩ := bounds e he

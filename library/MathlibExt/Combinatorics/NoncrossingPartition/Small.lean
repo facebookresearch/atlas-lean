@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `306b05307ce5e07e232dc0c0f350c714e8df4107`.
 Original formalization by Tsutomu Okano (@toskua) with Meta Muse;
 ported with permission.
 -/
@@ -193,11 +192,6 @@ private lemma one_le_card_of_mem_parts_three {P : NoncrossingPartition 3}
     {B : Finset (Fin 3)} (hB : B ∈ P.val.parts) : 1 ≤ B.card := by
   have h_nonempty : B.Nonempty := P.val.nonempty_of_mem_parts hB
   exact one_le_card.mpr h_nonempty
-
-private lemma parts_nonempty_three (P : NoncrossingPartition 3) :
-    P.val.parts.Nonempty := by
-  rw [Finpartition.parts_nonempty_iff]
-  exact univ_ne_bot_fin_three
 
 private lemma card_erase_fin_three (a : Fin 3) :
     (Finset.univ.erase a).card = 2 := by

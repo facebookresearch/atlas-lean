@@ -1,12 +1,12 @@
 # An interior coefficient dominating the other terms
 
-Let $f(X)=\sum_{i=0}^n a_iX^{d_i}$ with $n\ge2$, nonzero integer coefficients $a_i$, and integer exponents $0=d_0<d_1<\cdots<d_n$. Suppose $f(m)=pq$ for an integer $m$, a positive prime $p$, and a nonzero integer $q$ with $|m|>|q|$.
+Let $n\ge 2$ be an integer and let $f(X)=\sum_{i=0}^n a_iX^{d_i}$, where $a_0,\ldots,a_n$ are nonzero integers and $0=d_0<d_1<\cdots<d_n$ are integer exponents. Suppose that $f(m)=pq$ for an integer $m$, a positive prime $p$, and a nonzero integer $q$ with $|m|>|q|$.
 
-If some $j\in\{1,\ldots,n-1\}$ satisfies
+If there is an index $j\in\{1,\ldots,n-1\}$ such that
 
-$$|a_j|>(|m|+|q|)^{d_n-d_j}\sum_{\substack{0\le i\le n\\ i\ne j}}|a_i|,$$
+$$|a_j|>(|m|+|q|)^{d_n-d_j}\sum_{\substack{0\le i\le n\\i\ne j}}|a_i|,$$
 
-then $f$ is irreducible in $\mathbb Q[X]$. The exponent is the difference of the actual powers of $X$, not the difference of their positions in the list.
+then $f$ is irreducible in $\mathbb Q[X]$. The exponent $d_n-d_j$ is the gap between the actual powers of $X$, not the gap between their positions in the list.
 
 ## Depends on
 
@@ -16,12 +16,18 @@ then $f$ is irreducible in $\mathbb Q[X]$. The exponent is the difference of the
 
 ## Proof depends on
 
-- [An annulus without roots gives an irreducibility test](annulus.md)
-- The weighted root estimate in Bonciocat–Bonciocat, Theorem 1.2 (p. 512, proof pp. 515–516), is the additional input. The paragraph before Corollary 1.3 on p. 513 chooses weights proportional to the absolute coefficients other than the selected one.
+- [The weighted irreducibility criterion for an interior coefficient](weighted-interior-irreducibility.md)
+- Monotonicity of integer powers of a base at least one, and monotonicity of positive real roots.
 
-## Expansion
+## Proof
 
-Specialize the weighted estimate as in Bonciocat–Bonciocat, Corollary 1.3 (p. 513).
+Write $r=|m|-|q|$, $R=|m|+|q|$, and $S=\sum_{i\ne j}|a_i|$, with the sum over $0\le i\le n$. Since $m$ and $q$ are integers and $q\ne 0$, we have $1\le r<R$. Set $\mu_k=|a_k|/S$ for $k\ne j$ and $\mu_j=1$. The weights other than $\mu_j$ sum to one, and the coefficient hypothesis gives $\mu_k|a_j|>|a_k|R^{d_n-d_j}$ for every $k\ne j$.
+
+For $k<j$, we have $r^{d_k-d_j}\le 1\le R^{d_n-d_j}$. Hence $|a_k|r^{d_k-d_j}<\mu_k|a_j|$, so the corresponding term in the maximum defining the inner radius is strictly less than $r$. For $k>j$, we have $R^{d_k-d_j}\le R^{d_n-d_j}$. Hence $|a_k|R^{d_k-d_j}<\mu_k|a_j|$, so the corresponding term in the minimum defining the outer radius is strictly greater than $R$. Both families are finite and nonempty. The weighted criterion now applies.
+
+## Example
+
+Take $f(X)=1-X+X^2+X^3+191X^4-X^5-X^6-X^7$. At $m=2$ the value is the prime $2843$, so take $q=1$. For the term of degree four, the sum of the other absolute coefficients is $7$ and the threshold is $3^{7-4}\cdot 7=189<191$. Thus $f$ is irreducible over $\mathbb Q$.
 
 ## Related results
 
@@ -31,4 +37,4 @@ Specialize the weighted estimate as in Bonciocat–Bonciocat, Corollary 1.3 (p. 
 
 ## Sources
 
-- Anca Iuliana Bonciocat and Nicolae Ciprian Bonciocat, [*The Irreducibility of Polynomials That Have One Large Coefficient and Take a Prime Value*](https://doi.org/10.4153/CMB-2009-052-9), *Canadian Mathematical Bulletin* 52 (2009), 511–520, Theorem 1.2, p. 512; Corollary 1.3 and the weight choice preceding it, p. 513; proof of Theorem 1.2, pp. 515–516.
+- Anca Iuliana Bonciocat and Nicolae Ciprian Bonciocat, [*The Irreducibility of Polynomials That Have One Large Coefficient and Take a Prime Value*](https://doi.org/10.4153/CMB-2009-052-9), *Canadian Mathematical Bulletin* 52 (2009), 511–520, Corollary 1.3 and the preceding choice of weights, p. 513; Section 3, example (i), p. 519.

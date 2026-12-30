@@ -1,5 +1,6 @@
 # Lyapunov's indirect method
 
+- [Local equilibrium portraits of two planar systems](local-portraits-of-two-planar-systems/README.md)
 - [Scalar linearized stability (conditional decay)](scalar-linearized-stability-conditional-decay/README.md)
 - [Perron’s nonautonomous counterexample](perron-s-nonautonomous-counterexample/README.md)
 - [The unstable branch of the logistic traveling-wave ODE](the-unstable-branch-of-the-logistic-traveling-wa/README.md)

@@ -1,6 +1,6 @@
 # Nondominated optional decomposition
 
-In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$ and let $\mathcal Q$ be the set of martingale measures of the market. Let $V = (V_t)_{t = 0, \dots, T}$ be an adapted process such that $V_t$ is [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md) and $Q$-integrable for every $Q \in \mathcal Q$ and $t \in \{1, \dots, T\}$. The following are equivalent:
+In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$ and let $\mathcal Q$ be the set of martingale measures of the market. Let $V = (V_t)_{t = 0, \dots, T}$ be an adapted process such that $V_t$ is [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md) and $Q$-integrable for every $Q \in \mathcal Q$ and $t \in \{1, \dots, T\}$. The following are equivalent:
 
 1. $V$ is a supermartingale under every $Q \in \mathcal Q$;
 2. there are a trading strategy $H$ and an adapted increasing process $K$ with $K_0 = 0$ such that $V_t = V_0 + H \bullet S_t - K_t$ $\mathcal P$-quasi surely for $t \in \{0, 1, \dots, T\}$.
@@ -8,7 +8,7 @@ In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondomi
 ## Depends on
 
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

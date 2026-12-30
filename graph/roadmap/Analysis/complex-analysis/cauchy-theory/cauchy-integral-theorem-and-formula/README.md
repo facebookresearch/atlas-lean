@@ -9,6 +9,7 @@
 - [Mean value property of holomorphic functions](mean-value-property-on-circles.md)
 - [Holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md)
 - [Morera's theorem](morera-theorem.md)
+- [Morera's theorem for triangles](morera-for-triangles.md)
 - [Power series expansion up to the distance to the boundary](power-series-expansion-up-to-the-boundary.md)
 - [Taylor series of a holomorphic function on an open disc](taylor-series-on-open-disc.md)
 - [Cauchy's estimate for derivatives](cauchy-estimate-for-derivatives.md)

@@ -143,115 +143,37 @@ private theorem powSum_inj_aux {b : ℕ} (hb : 2 ≤ b) :
   | _ n ih =>
     intro E1 E2 h1 h2 hc1 hc2
     have hbpos : 0 < b := by omega
-    have hS1 : (E1.map (fun k : ℕ => b ^ k)).sum = Multiset.count 0 E1 +
-        b * ((((Multiset.filter (fun k => k ≠ 0) E1).map
-          (fun k => k - 1)).map (fun k => b ^ k)).sum) := sum_split
-    have hS2 : (E2.map (fun k : ℕ => b ^ k)).sum = Multiset.count 0 E2 +
-        b * ((((Multiset.filter (fun k => k ≠ 0) E2).map
-          (fun k => k - 1)).map (fun k => b ^ k)).sum) := sum_split
-    have hc1lt : Multiset.count 0 E1 < b :=
-      lt_of_le_of_lt (Multiset.count_le_card 0 E1) hc1
-    have hc2lt : Multiset.count 0 E2 < b :=
-      lt_of_le_of_lt (Multiset.count_le_card 0 E2) hc2
-    have hmod : Multiset.count 0 E1 = Multiset.count 0 E2 := by
-      have e1 : n % b = (Multiset.count 0 E1) % b := by
-        rw [← h1, hS1, Nat.add_mul_mod_self_left]
-      have e2 : n % b = (Multiset.count 0 E2) % b := by
-        rw [← h2, hS2, Nat.add_mul_mod_self_left]
-      rw [Nat.mod_eq_of_lt hc1lt] at e1
-      rw [Nat.mod_eq_of_lt hc2lt] at e2
-      omega
     by_cases hn : n = 0
     · subst hn
       have z1 : E1 = 0 := eq_zero_of_powSum_zero hbpos h1
       have z2 : E2 = 0 := eq_zero_of_powSum_zero hbpos h2
       rw [z1, z2]
     · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
-      have hTw : ((((Multiset.filter (fun k => k ≠ 0) E1).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) =
-          ((((Multiset.filter (fun k => k ≠ 0) E2).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) := by
-        have heq : Multiset.count 0 E1 + b *
-            ((((Multiset.filter (fun k => k ≠ 0) E1).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) =
-            Multiset.count 0 E2 + b *
-            ((((Multiset.filter (fun k => k ≠ 0) E2).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) := by
-          rw [← hS1, ← hS2, h1, h2]
-        rw [hmod] at heq
-        have hmul : b *
-            ((((Multiset.filter (fun k => k ≠ 0) E1).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) =
-            b * ((((Multiset.filter (fun k => k ≠ 0) E2).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) :=
-          add_left_cancel heq
-        exact Nat.mul_left_cancel hbpos hmul
-      have hTlt : ((((Multiset.filter (fun k => k ≠ 0) E1).map
-          (fun k => k - 1)).map (fun k => b ^ k)).sum) < n := by
-        by_cases hT0 : ((((Multiset.filter (fun k => k ≠ 0) E1).map
-            (fun k => k - 1)).map (fun k => b ^ k)).sum) = 0
-        · rw [hT0] at ⊢
-          omega
-        · have hTpos : 0 < ((((Multiset.filter (fun k => k ≠ 0) E1).map
-              (fun k => k - 1)).map (fun k => b ^ k)).sum) :=
-            Nat.pos_of_ne_zero hT0
-          have h2le : 2 *
-              ((((Multiset.filter (fun k => k ≠ 0) E1).map
-              (fun k => k - 1)).map (fun k => b ^ k)).sum) ≤ b *
-              ((((Multiset.filter (fun k => k ≠ 0) E1).map
-              (fun k => k - 1)).map (fun k => b ^ k)).sum) :=
-            Nat.mul_le_mul_right _ hb
-          omega
-      have hFcard1 : ((Multiset.filter (fun k : ℕ => k ≠ 0) E1).map
-          (fun k => k - 1)).card < b := by
-        have hle : ((Multiset.filter (fun k : ℕ => k ≠ 0) E1).map
-            (fun k => k - 1)).card ≤ E1.card := by
-          calc ((Multiset.filter (fun k : ℕ => k ≠ 0) E1).map
-                (fun k => k - 1)).card
-              = (Multiset.filter (fun k => k ≠ 0) E1).card :=
-                Multiset.card_map _ _
-            _ ≤ E1.card := Multiset.card_le_card (Multiset.filter_le _ _)
-        exact lt_of_le_of_lt hle hc1
-      have hFcard2 : ((Multiset.filter (fun k : ℕ => k ≠ 0) E2).map
-          (fun k => k - 1)).card < b := by
-        have hle : ((Multiset.filter (fun k : ℕ => k ≠ 0) E2).map
-            (fun k => k - 1)).card ≤ E2.card := by
-          calc ((Multiset.filter (fun k : ℕ => k ≠ 0) E2).map
-                (fun k => k - 1)).card
-              = (Multiset.filter (fun k => k ≠ 0) E2).card :=
-                Multiset.card_map _ _
-            _ ≤ E2.card := Multiset.card_le_card (Multiset.filter_le _ _)
-        exact lt_of_le_of_lt hle hc2
-      have hF : (Multiset.filter (fun k : ℕ => k ≠ 0) E1).map
-          (fun k => k - 1) =
-          (Multiset.filter (fun k : ℕ => k ≠ 0) E2).map
-          (fun k => k - 1) :=
-        ih _ hTlt _ _ rfl hTw.symm hFcard1 hFcard2
-      have hRmem1 : ∀ k ∈ Multiset.filter (fun k : ℕ => k ≠ 0) E1,
-          k ≠ 0 := by
-        intro k hk
-        exact (Multiset.mem_filter.mp hk).2
-      have hRmem2 : ∀ k ∈ Multiset.filter (fun k : ℕ => k ≠ 0) E2,
-          k ≠ 0 := by
-        intro k hk
-        exact (Multiset.mem_filter.mp hk).2
-      have hR : Multiset.filter (fun k : ℕ => k ≠ 0) E1 =
-          Multiset.filter (fun k : ℕ => k ≠ 0) E2 := by
-        have e1 := shift_roundtrip
-          (R := Multiset.filter (fun k : ℕ => k ≠ 0) E1) hRmem1
-        have e2 := shift_roundtrip
-          (R := Multiset.filter (fun k : ℕ => k ≠ 0) E2) hRmem2
-        have hmap : ((Multiset.filter (fun k : ℕ => k ≠ 0) E1).map
-            (fun k => k - 1)).map (fun k => k + 1) =
-            ((Multiset.filter (fun k : ℕ => k ≠ 0) E2).map
-            (fun k => k - 1)).map (fun k => k + 1) := by
-          rw [hF]
-        rw [e1, e2] at hmap
-        exact hmap
-      have s1 := @split_zero E1
-      have s2 := @split_zero E2
-      rw [hmod, hR] at s1
-      exact s1.trans s2.symm
+      let tail (E : Multiset ℕ) := (E.filter (· ≠ 0)).map (· - 1)
+      let q (E : Multiset ℕ) := ((tail E).map (fun k => b ^ k)).sum
+      have peel (E : Multiset ℕ) (h : (E.map (fun k => b ^ k)).sum = n) (hc : E.card < b) :
+          (tail E).card < b ∧ n = n % b + b * q E ∧
+            E = replicate (n % b) 0 + (tail E).map (· + 1) := by
+        have hs : n = E.count 0 + b * q E := h.symm.trans sum_split
+        have hd : n % b = E.count 0 := by
+          rw [hs, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt ((count_le_card 0 E).trans_lt hc)]
+        rw [hd]
+        refine ⟨?_, hs, ?_⟩
+        · unfold tail
+          rw [card_map]
+          exact (card_le_card (filter_le _ _)).trans_lt hc
+        · unfold tail
+          rw [shift_roundtrip (R := E.filter (· ≠ 0)) (fun _ hk => (mem_filter.mp hk).2)]
+          exact split_zero
+      obtain ⟨ht1, hs1, hr1⟩ := peel E1 h1 hc1
+      obtain ⟨ht2, hs2, hr2⟩ := peel E2 h2 hc2
+      have hq : q E1 = q E2 :=
+        Nat.mul_left_cancel hbpos (Nat.add_left_cancel (hs1.symm.trans hs2))
+      have hlt : q E1 < n := by
+        have hle : 2 * q E1 ≤ b * q E1 := Nat.mul_le_mul_right _ hb
+        omega
+      have ht : tail E1 = tail E2 := ih _ hlt _ _ rfl hq.symm ht1 ht2
+      rw [hr1, hr2, ht]
 
 private theorem exists_factor_of_injOn {α γ β : Type*}
     [Inhabited α] (s : α → γ) (S : Set α) (hs : Set.InjOn s S)

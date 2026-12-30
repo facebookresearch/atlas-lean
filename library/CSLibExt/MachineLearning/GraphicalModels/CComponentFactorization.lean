@@ -670,162 +670,53 @@ theorem qFactor_eq_mul_of_not_adj {H T : Finset {i : Fin n // i ∉ L}} (hTH : T
         have heq : a = a' := Subtype.ext hval.symm
         subst heq
         exact (Finset.mem_sdiff.mp ha'R).2 haT
-  have hF : ∀ y : Fin n → α,
-      (∏ j ∈ b.latentsInto L H ∪ H.map (Function.Embedding.subtype _),
-        (b.cpt j (b.paVal j y)).weights (y j)) =
-      (∏ j ∈ b.latentsInto L T ∪ T.map (Function.Embedding.subtype _),
-        (b.cpt j (b.paVal j y)).weights (y j)) *
-      ∏ j ∈ b.latentsInto L (H \ T) ∪ (H \ T).map (Function.Embedding.subtype _),
-        (b.cpt j (b.paVal j y)).weights (y j) := by
-    intro y
-    rw [hI, Finset.prod_union hdisjI]
-  have hf : DependsOn (fun y : Fin n → α => ∏ j ∈ b.latentsInto L T ∪
-      T.map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j))
-      ((↑(b.latentsInto L T) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) := by
-    have hdep := b.dependsOn_prod_cpt
-      (b.latentsInto L T ∪ T.map (Function.Embedding.subtype _))
-    intro x y hxy
-    refine hdep (fun u hu => ?_)
-    simp only [Set.mem_union, Finset.mem_coe, Set.mem_ofPred_eq] at hu
-    rcases hu with hu | ⟨j, hj, p, hpu⟩
-    · simp only [Finset.mem_union, Finset.mem_map] at hu
-      rcases hu with huLT | ⟨a, -, rfl⟩
-      · exact hxy u (Or.inl (Finset.mem_coe.mpr huLT))
-      · exact hxy _ (Or.inr (Finset.mem_coe.mpr
-          (Finset.mem_compl.mpr (fun hcon => a.2 (hLHsubL hcon)))))
-    · by_cases huL : u ∈ L
-      · have huLT : u ∈ b.latentsInto L T :=
-          b.latentParent_mem_latentsInto L T j u hj ⟨p, hpu⟩ huL
-        exact hxy u (Or.inl (Finset.mem_coe.mpr huLT))
-      · exact hxy u (Or.inr (Finset.mem_coe.mpr
-          (Finset.mem_compl.mpr (fun hcon => huL (hLHsubL hcon)))))
-  have hg : DependsOn (fun y : Fin n → α => ∏ j ∈ b.latentsInto L (H \ T) ∪
-      (H \ T).map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j))
-      ((↑(b.latentsInto L (H \ T)) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) := by
-    have hdep := b.dependsOn_prod_cpt
-      (b.latentsInto L (H \ T) ∪ (H \ T).map (Function.Embedding.subtype _))
-    intro x y hxy
-    refine hdep (fun u hu => ?_)
-    simp only [Set.mem_union, Finset.mem_coe, Set.mem_ofPred_eq] at hu
-    rcases hu with hu | ⟨j, hj, p, hpu⟩
-    · simp only [Finset.mem_union, Finset.mem_map] at hu
-      rcases hu with huLR | ⟨a, -, rfl⟩
-      · exact hxy u (Or.inl (Finset.mem_coe.mpr huLR))
-      · exact hxy _ (Or.inr (Finset.mem_coe.mpr
-          (Finset.mem_compl.mpr (fun hcon => a.2 (hLHsubL hcon)))))
-    · by_cases huL : u ∈ L
-      · have huLR : u ∈ b.latentsInto L (H \ T) :=
-          b.latentParent_mem_latentsInto L (H \ T) j u hj ⟨p, hpu⟩ huL
-        exact hxy u (Or.inl (Finset.mem_coe.mpr huLR))
-      · exact hxy u (Or.inr (Finset.mem_coe.mpr
-          (Finset.mem_compl.mpr (fun hcon => huL (hLHsubL hcon)))))
-  have hPQ : ∀ v : Fin n, v ∈ ((↑(b.latentsInto L T) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) ∨
-      v ∈ ((↑(b.latentsInto L (H \ T)) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) := by
-    intro v
-    by_cases hv : v ∈ b.latentsInto L H
-    · rw [hLH, Finset.mem_union] at hv
-      rcases hv with hvT | hvR
-      · exact Or.inl (Or.inl (Finset.mem_coe.mpr hvT))
-      · exact Or.inr (Or.inl (Finset.mem_coe.mpr hvR))
-    · exact Or.inl (Or.inr (Finset.mem_coe.mpr (Finset.mem_compl.mpr hv)))
-  have hU : ((↑(b.latentsInto L T) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) ∩
-      ((↑(b.latentsInto L (H \ T)) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n)) ⊆ ↑((b.latentsInto L H)ᶜ) := by
-    intro v hv
-    simp only [Set.mem_inter_iff, Set.mem_union] at hv
-    obtain ⟨hvP, hvQ⟩ := hv
-    rcases hvP with hvT | hvC
-    · rcases hvQ with hvR | hvC'
-      · exact False.elim (Finset.disjoint_left.mp hdisjL (Finset.mem_coe.mp hvT)
-          (Finset.mem_coe.mp hvR))
-      · exact hvC'
-    · exact hvC
-  have hmul := marginal_mul hf hg hPQ hU (extendObs L v)
-  have bH : marginal ((fun y : Fin n → α => ∏ j ∈ b.latentsInto L T ∪
-        T.map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j)) *
-        (fun y : Fin n → α => ∏ j ∈ b.latentsInto L (H \ T) ∪
-        (H \ T).map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j)))
-      ↑((b.latentsInto L H)ᶜ) (extendObs L v) =
-      ∑ y with ∀ j ∉ b.latentsInto L H, y j = extendObs L v j,
-        ∏ j ∈ b.latentsInto L H ∪ H.map (Function.Embedding.subtype _),
-          (b.cpt j (b.paVal j y)).weights (y j) := by
+  let factor (S : Finset {i : Fin n // i ∉ L}) (y : Fin n → α) :=
+    ∏ j ∈ b.latentsInto L S ∪ S.map (Function.Embedding.subtype _),
+      (b.cpt j (b.paVal j y)).weights (y j)
+  have hF : factor H = factor T * factor (H \ T) := by
+    funext y
+    simp only [factor, Pi.mul_apply, hI, Finset.prod_union hdisjI]
+  have hMarginal (S : Finset {i : Fin n // i ∉ L}) :
+      b.qFactor L S v = marginal (factor S) (b.latentsInto L S : Set (Fin n))ᶜ (extendObs L v) := by
+    rw [b.qFactor_eq_sum_prod_latentsInto]
     unfold marginal
-    refine Finset.sum_congr ?_ (fun y _ => ?_)
-    · ext y
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · intro h j hj
-        exact h j (Finset.mem_coe.mpr (Finset.mem_compl.mpr hj))
-      · intro h v hv
-        exact h v (Finset.mem_compl.mp (Finset.mem_coe.mp hv))
-    · rw [Pi.mul_apply]
-      exact (hF y).symm
-  have bT : marginal (fun y : Fin n → α => ∏ j ∈ b.latentsInto L T ∪
-        T.map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j))
-      (↑((b.latentsInto L H)ᶜ) ∪ ((↑(b.latentsInto L T) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n))ᶜ)
-      (extendObs L v) =
-      ∑ y with ∀ j ∉ b.latentsInto L T, y j = extendObs L v j,
-        ∏ j ∈ b.latentsInto L T ∪ T.map (Function.Embedding.subtype _),
-          (b.cpt j (b.paVal j y)).weights (y j) := by
-    unfold marginal
-    refine Finset.sum_congr ?_ (fun y _ => rfl)
+    refine Finset.sum_congr ?_ (fun _ _ => rfl)
     ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h j hj
-      by_cases hjH : j ∈ b.latentsInto L H
-      · refine h j (Or.inr ?_)
-        rw [Set.mem_compl_iff]
-        intro hcon
-        simp only [Set.mem_union, Finset.mem_coe, Finset.mem_compl] at hcon
-        rcases hcon with hcon | hcon
-        · exact hj hcon
-        · exact hcon hjH
-      · exact h j (Or.inl (Finset.mem_coe.mpr (Finset.mem_compl.mpr hjH)))
-    · intro h v hv
-      rcases hv with hv | hv
-      · apply h v
-        intro hvT
-        exact Finset.mem_compl.mp (Finset.mem_coe.mp hv) (hLTsub hvT)
-      · apply h v
-        intro hvT
-        rw [Set.mem_compl_iff] at hv
-        exact hv (Or.inl (Finset.mem_coe.mpr hvT))
-  have bR : marginal (fun y : Fin n → α => ∏ j ∈ b.latentsInto L (H \ T) ∪
-        (H \ T).map (Function.Embedding.subtype _), (b.cpt j (b.paVal j y)).weights (y j))
-      (↑((b.latentsInto L H)ᶜ) ∪ ((↑(b.latentsInto L (H \ T)) ∪ ↑((b.latentsInto L H)ᶜ)) : Set (Fin n))ᶜ)
-      (extendObs L v) =
-      ∑ y with ∀ j ∉ b.latentsInto L (H \ T), y j = extendObs L v j,
-        ∏ j ∈ b.latentsInto L (H \ T) ∪ (H \ T).map (Function.Embedding.subtype _),
-          (b.cpt j (b.paVal j y)).weights (y j) := by
-    unfold marginal
-    refine Finset.sum_congr ?_ (fun y _ => rfl)
-    ext y
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h j hj
-      by_cases hjH : j ∈ b.latentsInto L H
-      · refine h j (Or.inr ?_)
-        rw [Set.mem_compl_iff]
-        intro hcon
-        simp only [Set.mem_union, Finset.mem_coe, Finset.mem_compl] at hcon
-        rcases hcon with hcon | hcon
-        · exact hj hcon
-        · exact hcon hjH
-      · exact h j (Or.inl (Finset.mem_coe.mpr (Finset.mem_compl.mpr hjH)))
-    · intro h v hv
-      rcases hv with hv | hv
-      · apply h v
-        intro hvR
-        exact Finset.mem_compl.mp (Finset.mem_coe.mp hv) (hLRsub hvR)
-      · apply h v
-        intro hvR
-        rw [Set.mem_compl_iff] at hv
-        exact hv (Or.inl (Finset.mem_coe.mpr hvR))
-  have hH := b.qFactor_eq_sum_prod_latentsInto L H v
-  have hTT := b.qFactor_eq_sum_prod_latentsInto L T v
-  have hR := b.qFactor_eq_sum_prod_latentsInto L (H \ T) v
-  rw [hH, hTT, hR, ← bH, ← bT, ← bR]
-  exact hmul
+    simp only [Finset.mem_filter, Set.mem_compl_iff, Finset.mem_coe]
+  -- Outside the fixed coordinates, each factor only uses the latents reaching its own block.
+  let fixed := (b.latentsInto L H : Set (Fin n))ᶜ
+  let support (S : Finset {i : Fin n // i ∉ L}) := (b.latentsInto L S : Set (Fin n)) ∪ fixed
+  have hDep (S : Finset {i : Fin n // i ∉ L}) : DependsOn (factor S) (support S) := by
+    refine (b.dependsOn_prod_cpt (b.latentsInto L S ∪ S.map (Function.Embedding.subtype _))).mono ?_
+    intro u hu
+    by_cases huH : u ∈ b.latentsInto L H
+    · left
+      have huL := hLHsubL huH
+      rcases hu with hu | ⟨j, hj, hpu⟩
+      · rcases Finset.mem_union.mp hu with hu | hu
+        · exact hu
+        · obtain ⟨a, -, rfl⟩ := Finset.mem_map.mp hu
+          exact (a.2 huL).elim
+      · exact b.latentParent_mem_latentsInto L S j u hj hpu huL
+    · exact Or.inr huH
+  have hCover : ∀ u, u ∈ support T ∨ u ∈ support (H \ T) := by
+    intro u
+    by_cases hu : u ∈ b.latentsInto L H
+    · rw [hLH, Finset.mem_union] at hu
+      exact hu.imp Or.inl Or.inl
+    · exact Or.inl (Or.inr hu)
+  have hOverlap : support T ∩ support (H \ T) ⊆ fixed := by
+    intro u hu
+    by_contra h
+    exact Finset.disjoint_left.mp hdisjL (hu.1.resolve_right h) (hu.2.resolve_right h)
+  have hFixed (S : Finset {i : Fin n // i ∉ L}) (hS : b.latentsInto L S ⊆ b.latentsInto L H) :
+      fixed ∪ (support S)ᶜ = (b.latentsInto L S : Set (Fin n))ᶜ := by
+    have hsub : fixed ⊆ (b.latentsInto L S : Set (Fin n))ᶜ := Set.compl_subset_compl_of_subset hS
+    unfold support
+    rw [Set.compl_union, Set.union_inter_distrib_left, Set.union_eq_self_of_subset_left hsub,
+      Set.union_compl_self, Set.inter_univ]
+  rw [hMarginal H, hF, marginal_mul (hDep T) (hDep (H \ T)) hCover hOverlap,
+    hFixed T hLTsub, hFixed (H \ T) hLRsub, hMarginal T, hMarginal (H \ T)]
 
 /-- G0 for a partition of `H` into blocks with no bidirected edge between blocks (TR (70)). -/
 theorem qFactor_eq_prod_of_not_adj {H : Finset {i : Fin n // i ∉ L}}

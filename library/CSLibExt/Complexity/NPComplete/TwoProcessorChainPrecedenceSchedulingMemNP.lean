@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedRelation
 import Mathlib.Data.List.Nodup
 
 /-!
@@ -38,7 +38,7 @@ open PrecedenceConstrainedScheduling
   (PrecedenceConstrainedSchedulingInstance PrecedenceConstrainedSchedulingFeasible
     Task taskLength Prec running)
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolynomialEncoding DecodedRelation FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 private abbrev Instance := PrecedenceConstrainedSchedulingInstance
@@ -208,21 +208,16 @@ malformed input; the operations below still run in polynomial time on all string
 
 private abbrev Bits := List Bool
 
-private def Reads {A B : Type} [BitstringEncoding B] (R : Bits → A → Prop) (f : A → B) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ x a, R x a → bitDecode (g x) = some (f a)
-
-private def Tests {A : Type} (R : Bits → A → Prop) (P : A → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ x a, R x a → (g x = true ↔ P a)
-
 private def extend {A : Type} (R : Bits → A → Prop) (x : Bits) (a : A × ℕ) : Prop :=
   R (firstFrame x) a.1 ∧ bitDecode (afterFrame x) = some a.2
 
 section
 
-variable {A B C : Type} [BitstringEncoding B] [BitstringEncoding C]
+variable {A B : Type} [BitstringEncoding B]
   {R : Bits → A → Prop} {f g h : A → ℕ} {P Q : A → Prop}
 
-private theorem Reads.up {u : A → B} (hu : Reads R u) :
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.up
+    {u : A → B} (hu : Reads R u) :
     Reads (extend R) (fun z => u z.1) := by
   obtain ⟨a, ha, he⟩ := hu
   exact ⟨_, polyFirstFrame.comp ha, fun _ _ hx => he _ _ hx.1⟩
@@ -230,28 +225,13 @@ private theorem Reads.up {u : A → B} (hu : Reads R u) :
 private theorem index (R : Bits → A → Prop) : Reads (extend R) Prod.snd :=
   ⟨_, polyAfterFrame, fun _ _ hx => hx.2⟩
 
-private theorem literal (n : ℕ) : Reads R (fun _ => n) :=
-  ⟨_, polyConst (bitEncode n), fun _ _ _ => bitDecode_bitEncode n⟩
-
-private theorem Reads.fst {u : A → B × C} (hu : Reads R u) : Reads R (fun a => (u a).1) := by
-  obtain ⟨a, ha, he⟩ := hu
-  exact ⟨_, ha.comp polyFirstFrame, fun x y hx => (decode_pair_fields (he x y hx)).1⟩
-
-private theorem Reads.snd {u : A → B × C} (hu : Reads R u) : Reads R (fun a => (u a).2) := by
-  obtain ⟨a, ha, he⟩ := hu
-  exact ⟨_, ha.comp polyAfterFrame, fun x y hx => (decode_pair_fields (he x y hx)).2⟩
-
-private theorem Tests.and (hp : Tests R P) (hq : Tests R Q) : Tests R (fun a => P a ∧ Q a) := by
-  obtain ⟨p, hp, ep⟩ := hp
-  obtain ⟨q, hq, eq⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.and hp hq, fun x a hx => by
-    rw [Bool.and_eq_true, ep x a hx, eq x a hx]⟩
-
-private theorem Tests.not (hp : Tests R P) : Tests R (fun a => ¬ P a) := by
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Tests.not
+    (hp : Tests R P) : Tests R (fun a => ¬ P a) := by
   obtain ⟨p, hp, ep⟩ := hp
   exact ⟨_, polyNotB hp, fun x a hx => by simp [← ep x a hx]⟩
 
-private theorem Tests.imp (hp : Tests R P) (hq : Tests R Q) : Tests R (fun a => P a → Q a) := by
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Tests.imp
+    (hp : Tests R P) (hq : Tests R Q) : Tests R (fun a => P a → Q a) := by
   obtain ⟨p, hp, ep⟩ := hp
   obtain ⟨q, hq, eq⟩ := hq
   refine ⟨_, IsPolyTime.combine (fun b c => !b || c) hp hq, fun x a hx => ?_⟩
@@ -262,22 +242,14 @@ private theorem Tests.imp (hp : Tests R P) (hq : Tests R Q) : Tests R (fun a => 
 private theorem value {x : Bits} {n : ℕ} (h : bitDecode x = some n) : decodeNat x = n :=
   Option.some.inj h
 
-private theorem Reads.eq (hf : Reads R f) (hg : Reads R g) : Tests R (fun a => f a = g a) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatEq hp hq, fun x a hx => by simp [value (ep x a hx), value (eq x a hx)]⟩
-
-private theorem Reads.lt (hf : Reads R f) (hg : Reads R g) : Tests R (fun a => f a < g a) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hg
-  exact ⟨_, polyNatLt hp hq, fun x a hx => by simp [value (ep x a hx), value (eq x a hx)]⟩
-
-private theorem Reads.le (hf : Reads R f) (hg : Reads R g) : Tests R (fun a => f a ≤ g a) := by
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.le
+    (hf : Reads R f) (hg : Reads R g) : Tests R (fun a => f a ≤ g a) := by
   simpa only [not_lt] using (hg.lt hf).not
 
 /-- Use the full selection of a two-item SUBSET-SUM instance. Normalisation matters because
 natural number payloads in a decodable instance need not be canonical. -/
-private theorem Reads.sum (hf : Reads R f) (hg : Reads R g) (hh : Reads R h) :
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.sum
+    (hf : Reads R f) (hg : Reads R g) (hh : Reads R h) :
     Tests R (fun a => f a + g a = h a) := by
   obtain ⟨p, hp, ep⟩ := hf
   obtain ⟨q, hq, eq⟩ := hg
@@ -293,27 +265,16 @@ private theorem Reads.sum (hf : Reads R f) (hg : Reads R g) (hh : Reads R h) :
     value (ep x a hx), value (eq x a hx), value (et x a hx), Cslib.Complexity.Karp.encodeSS,
     Cslib.Complexity.Karp.SSVerify.pick] using spec
 
-private theorem Reads.bound {l : A → List B} (hf : Reads R f) (hl : Reads R l) :
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.bound
+    {l : A → List B} (hf : Reads R f) (hl : Reads R l) :
     Tests R (fun a => f a < (l a).length) := by
   obtain ⟨p, hp, ep⟩ := hf
   obtain ⟨q, hq, eq⟩ := hl
   exact ⟨_, polyFrameLt hp hq, fun x a hx => by
     rw [frameLt_decode (eq x a hx), value (ep x a hx), decide_eq_true_eq]⟩
 
-private theorem Reads.getD {l : A → List B} (hl : Reads R l) (hf : Reads R f) (d : B) :
-    Reads R (fun a => (l a).getD (f a) d) := by
-  obtain ⟨p, hp, ep⟩ := hf
-  obtain ⟨q, hq, eq⟩ := hl
-  refine ⟨_, polyIte (polyFrameLt hp hq) (polyFrameAt hp hq) (polyConst (bitEncode d)),
-    fun x a hx => ?_⟩
-  dsimp only
-  rw [frameLt_decode (eq x a hx), ← value (ep x a hx)]
-  by_cases hj : decodeNat (p x) < (l a).length
-  · rw [ite_eq_left (decide_eq_true hj), List.getD_eq_getElem _ _ hj]
-    exact frameAt_decode (eq x a hx) hj
-  · simp [hj, bitDecode_bitEncode]
-
-private theorem Reads.all {r : A → List ℕ} {U : A → ℕ → Prop} (hr : Reads R r)
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.all
+    {r : A → List ℕ} {U : A → ℕ → Prop} (hr : Reads R r)
     (hu : Tests (extend R) (fun z => U z.1 z.2)) : Tests R (fun a => ∀ i ∈ r a, U a i) := by
   classical
   obtain ⟨p, hp, ep⟩ := hr
@@ -329,23 +290,26 @@ private theorem Reads.all {r : A → List ℕ} {U : A → ℕ → Prop} (hr : Re
     rw [Bool.eq_iff_iff, decide_eq_true_eq]
     exact eq _ (a, i) (by simp [extend, hx, hi])
 
-private theorem Reads.any {r : A → List ℕ} {U : A → ℕ → Prop} (hr : Reads R r)
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.any
+    {r : A → List ℕ} {U : A → ℕ → Prop} (hr : Reads R r)
     (hu : Tests (extend R) (fun z => U z.1 z.2)) : Tests R (fun a => ∃ i ∈ r a, U a i) := by
   simpa only [not_forall, exists_prop, not_not] using
     (hr.all (U := fun a i => ¬ U a i) hu.not).not
 
-private theorem Reads.each {r : A → List ℕ} {l : A → List B} {U : A → ℕ → Prop}
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.each
+    {r : A → List ℕ} {l : A → List B} {U : A → ℕ → Prop}
     (hr : Reads R r) (hl : Reads R l) (hu : Tests (extend R) (fun z => U z.1 z.2)) :
     Tests R (fun a => Each (r a) (l a).length (U a)) :=
   hr.all (U := fun a i => i < (l a).length → U a i) (((index R).bound hl.up).imp hu)
 
-private theorem Reads.covers {r : A → List ℕ} {l : A → List B} (hr : Reads R r)
+private theorem _root_.Cslib.Complexity.PolynomialEncoding.DecodedRelation.Reads.covers
+    {r : A → List ℕ} {l : A → List B} (hr : Reads R r)
     (hl : Reads R l) : Tests R (fun a => Covers (r a) (l a).length) := by
   unfold Covers
   refine Tests.and (hr.any ?_) (hr.all ?_)
-  · exact (index R).eq (literal 0)
+  · exact (index R).eq (Reads.const 0)
   · refine ((index R).bound hl.up).imp (hr.up.any ?_)
-    exact (index R).up.sum (literal 1) (index _)
+    exact (index R).up.sum (Reads.const 1) (index _)
 
 private theorem overlapTest {s e : A → List ℕ} (hs : Reads R s) (he : Reads R e)
     (hf : Reads R f) (hg : Reads R g) : Tests R (fun a => Overlap (s a) (e a) (f a) (g a)) :=
@@ -373,12 +337,12 @@ private theorem checkTest {x : A → Instance} {w : A → Cert} (hx : Reads R x)
   have d := hx.snd.snd.snd
   have arcs := hx.snd.snd.fst
   unfold Check
-  refine (hx.snd.fst.eq (literal 2)).and (((literal 0).lt d).and ((r.covers l).and
+  refine (hx.snd.fst.eq (Reads.const 2)).and (((Reads.const 0).lt d).and ((r.covers l).and
     ((r.covers arcs).and (Tests.and ?_ ((arcTest r s e l arcs).and ?_)))))
   · apply r.each l
     have len := l.up.getD (index R) 0
     have stop := e.up.getD (index R) 0
-    exact ((literal 0).lt len).and (((s.up.getD (index R) 0).sum len stop).and (stop.le d.up))
+    exact ((Reads.const 0).lt len).and (((s.up.getD (index R) 0).sum len stop).and (stop.le d.up))
   · apply r.each l
     apply r.up.each l.up
     apply r.up.up.each l.up.up

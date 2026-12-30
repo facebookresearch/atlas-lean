@@ -11,15 +11,12 @@
 
     with $H(\nu) = 1$ for $\nu \in \mathbb{Z}$. For $0 < \nu < 1$, $H(\nu) = 0$ exactly when $\nu = j/M$ with $0 < j < M$.
 
+## Proof sketch
+
 Parts 1 and 2 factor $e^{2\pi i \nu n}$ (resp. $e^{2\pi i f t}$) out of the sum (resp. integral), which converges absolutely because the exponential has modulus $1$. Part 3 sums a geometric series: for $\nu \notin \mathbb{Z}$, $\sum_{k<M} w^k = (1 - w^M)/(1 - w)$ with $w = e^{-2\pi i \nu} \ne 1$, and $|1 - e^{-i\theta}| = 2|\sin(\theta/2)|$.
 
-## Depends on
-
-- [Discrete-time Fourier transform](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft.md): the transform $H$ of an absolutely summable sequence
-
-## Proof depends on
-
-- [Discrete-time Fourier transform of absolutely summable sequences](../../../Analysis/harmonic-analysis/fourier-transform/discrete-time-fourier-transform-of-summable-sequences.md): at each real $\nu$, $H(\nu)$ is the absolutely convergent series $\sum_k h_k e^{-2\pi i \nu k}$
+- Discrete-time Fourier transform: the transform $H$ of an absolutely summable sequence
+- Discrete-time Fourier transform of absolutely summable sequences: at each real $\nu$, $H(\nu)$ is the absolutely convergent series $\sum_k h_k e^{-2\pi i \nu k}$
 
 ## Sources
 

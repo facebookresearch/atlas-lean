@@ -12,13 +12,20 @@ Under the standard neutral model with an outgroup, a [general linear neutrality 
 - [Fay and Wu's H statistic](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/fay-wu-h.md)
 - [Fay and Wu's H has mean zero at constant size](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/integral-fay-wu-h.md)
 
-## Expansion
+## Proof depends on
 
-1. The weight vector of each classical estimator and test (Table 1).
-2. The constraints on $\Omega$ for nonnegative weight vectors: positive part at most $1$ and negative part at least $-1$; the converse that every such nonzero vector is a difference of two nonnegative normalized weight vectors and gives a test when its variance is positive.
-3. The folded construction (Equations 11–17) and the symmetry condition for using an unfolded weight vector without an outgroup (Equations 18–20).
-4. The variance of Fay and Wu's $H$ from the spectrum covariances, and the replacement of $\theta$ and $\theta^2$ by estimates in the normalization.
+- [A test from two estimators](../linear-and-optimal-neutrality-tests/linear-neutrality-test-sub.md)
+- [Weights of classical spectrum estimators and tests](classical-neutrality-weights.md)
+- [Contrasts of nonnegative normalized weights](nonnegative-weight-contrasts.md)
+- [Folded site frequency spectrum](../../coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/folded-count.md)
+- [Weighted estimators from the folded spectrum](folded-weighted-estimator.md)
+- [Covariances of the folded frequency classes](folded-spectrum-covariances.md)
+- [Variance and standardization of folded estimators](folded-neutrality-test.md)
+- [When an unfolded weight vector can be folded](foldable-spectrum-weights.md)
+- [Fay and Wu's standardized test](../linear-and-optimal-neutrality-tests/linear-neutrality-test-fay-wu-h.md)
+- [Variance of Fay and Wu's numerator and its estimate from segregating sites](fay-wu-h-variance.md)
 
 ## Sources
 
+- G. Achaz, *Frequency spectrum neutrality tests: one for all and all for one*, Genetics 183 (2009), 249–258, [author manuscript of 21 July 2009 in the habilitation thesis](https://smile.cnrs.fr/people/achaz/achaz_hdr.pdf#page=113), manuscript pp. 3–9 (Eq. (1) and the estimator pairs following it, Eqs. (2)–(9) for unfolded weights, (10)–(16) for folded weights, (17)–(20) for conversion), p. 15 (Discussion of $h$) and p. 24 (Table 1, weights).
 - G. Achaz, Frequency spectrum neutrality tests: one for all and all for one, Genetics 183 (2009), 249–258, Model (Equations 1, 5–20) and Table 1. <https://doi.org/10.1534/genetics.109.104042>

@@ -17,8 +17,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # VERTEX K-CUT: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.VertexKCutWanted` use, moved
-here so that their proofs can import them.
+Definitions for VERTEX K-CUT, used by `CSLibExt.Complexity.NPComplete.VertexKCutMemNP` and
+`CSLibExt.Complexity.NPComplete.VertexKCutSatDecPolyManyOneRedVertexKCut`.
 
 INSTANCE: a graph `G = (V, E)`, a set `S = {s₁, t₁, …, s_k, t_k}` of special vertices, a weight
 function `w : V - S → ℕ`, and a positive integer `K`.

@@ -76,7 +76,7 @@ example : IsMESOutput tiedBallots 1 {0} ∧ IsMESOutput tiedBallots 1 {1} ∧
 example : ∃ (p : ℝ) (payment : Fin 4 → Fin 3 → ℝ), 0 < p ∧
     (∑ i, payment i 0) = p ∧ (∑ i, payment i 1) = 0 := by
   obtain ⟨p, payment, hp, _, _, _, hselected, hunselected, _⟩ :=
-    ((exists_isMESOutput_and_priceable tiedBallots 1 (by decide) (by decide)).2
+    ((exists_isMESOutput_and_priceable tiedBallots 1 (by decide)).2
       {0} (tied_output 0 (Or.inl rfl))).2.1
   exact ⟨p, payment, hp, hselected 0 (by simp), hunselected 1 (by decide)⟩
 
@@ -118,14 +118,13 @@ example : ∃ W : Finset (Fin 3), IsMESOutput singleBallots 2 W ∧
   exact ⟨{0}, single_output, by simp, by simp⟩
 
 example : ∃ W : Finset (Fin 3), IsMESOutput tiedBallots 2 W ∧ W.card ≤ 2 := by
-  obtain ⟨W, hW⟩ := (exists_isMESOutput_and_priceable tiedBallots 2 (by decide) (by decide)).1
-  exact ⟨W, hW, ((exists_isMESOutput_and_priceable tiedBallots 2
-    (by decide) (by decide)).2 W hW).1⟩
+  obtain ⟨W, hW⟩ := (exists_isMESOutput_and_priceable tiedBallots 2 (by decide)).1
+  exact ⟨W, hW, ((exists_isMESOutput_and_priceable tiedBallots 2 (by decide)).2 W hW).1⟩
 
 example : ∃ W : Finset (Fin 3), IsMESOutput (fun _ : Fin 4 => ∅) 2 W ∧ W = ∅ := by
   obtain ⟨W, hW⟩ := (exists_isMESOutput_and_priceable (fun _ : Fin 4 => (∅ : Finset (Fin 3)))
-    2 (by decide) (by decide)).1
+    2 (by decide)).1
   exact ⟨W, hW, ((exists_isMESOutput_and_priceable (fun _ : Fin 4 => (∅ : Finset (Fin 3)))
-    2 (by decide) (by decide)).2 W hW).2.2 (fun _ => rfl)⟩
+    2 (by decide)).2 W hW).2.2 (fun _ => rfl)⟩
 
 end MathlibExtTest.GameTheory.MethodOfEqualShares

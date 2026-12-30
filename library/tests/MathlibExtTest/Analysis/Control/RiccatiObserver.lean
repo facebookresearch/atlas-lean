@@ -106,7 +106,8 @@ example : Tendsto (fun t => (fun (_ : Fin 1) => Real.exp (-t)) -
       estimate (0 : M1) (fun _ => Real.exp (-t) - Real.exp (-2 * t))
         ((1 : M1) *ᵥ fun _ => Real.exp (-t))) atTop (𝓝 0) :=
   (riccati_inequality_observer (-1 : M1) (1 : M1) (1 : M1) (1 : M1)
-    (fun _ : V1 => (0 : V1))).2.2.2.2.1 1 0 0 1 1 _ _ PosDef.one neg_riccatiMatrix_example_posDef
+    (fun _ : V1 => (0 : V1))).2.2.2.2.1 1 0 0 1 1 _ _ PosSemidef.one
+    neg_riccatiMatrix_example_posDef
     isIntegralCurveOn_example_state isIntegralCurveOn_example_observer
     (fun t _ => by simpa [dotProduct] using mul_self_nonneg _)
 
@@ -120,7 +121,7 @@ example : ∃ (P Q : M1) (K : M1) (R S : M1), P.PosDef ∧ Q.PosDef ∧
     (-fromBlocks (-Q) ((1 : M1) - K * 1)ᵀ ((1 : M1) - K * 1)
       (-(((1 : ℝ) ^ 2)⁻¹ • (1 : M1)))).PosSemidef :=
   (exists_neg_riccatiMatrix_one_smul_one_posDef_iff (-1 : M1) (1 : M1) (1 : M1) (1 : M1)
-    one_pos).1 ⟨1, 1, 0, 0, PosDef.one, neg_riccatiMatrix_example_posDef⟩
+    one_ne_zero).1 ⟨1, 1, 0, 0, PosDef.one, neg_riccatiMatrix_example_posDef⟩
 
 /-! ### The bound (13) from Lipschitz continuity, and its limits -/
 

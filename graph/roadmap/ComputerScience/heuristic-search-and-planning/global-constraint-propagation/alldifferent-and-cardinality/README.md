@@ -11,3 +11,7 @@ Propagation of ALLDIFFERENT by bipartite matchings and of global cardinality con
 - [Generalized arc consistency of the global cardinality constraint by flows](gcc-gac-via-flows.md)
 - [Generalized arc consistency of the extended global cardinality constraint is NP-hard](extended-gcc-gac-np-hard.md)
 - [Generalized arc consistency of NVALUE is NP-hard](nvalue-gac-np-hard.md)
+- [Hall and overloaded intervals](hall-and-overloaded-intervals.md) — count the domains that must use values in an interval.
+- [Hall intervals characterize bound support for ALLDIFFERENT](hall-interval-bound-support.md) — identify the exact interval witnesses for failure and unsupported values.
+- [Support in a Boolean capacity inequality](boolean-capacity-propagation.md) — a tight sum forces all uncommitted indicators to zero.
+- [Bound propagation through interval thresholds](interval-threshold-bound-propagation.md) — translate interval containment and exclusion into bound updates.

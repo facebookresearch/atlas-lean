@@ -1,8 +1,7 @@
 # Capelli's theorem for $f(x^r)$
 
-Let $f \in \mathbb{Z}[x]$ be irreducible in
-$\mathbb{Z}[x]$ and let $r \ge 2$ be an integer. Then $f(x^r)$ is reducible if and only if
-either $f(x^p)$ is reducible for some prime $p$ dividing $r$, or $4$ divides $r$ and
+Let $f \in \mathbb{Z}[x]$ and let $r \ge 2$ be an integer. Then $f(x^r)$ is reducible if and
+only if either $f(x^p)$ is reducible for some prime $p$ dividing $r$, or $4$ divides $r$ and
 $f(x^4)$ is reducible. Here reducible means not irreducible in $\mathbb{Z}[x]$.
 
 ## Sources

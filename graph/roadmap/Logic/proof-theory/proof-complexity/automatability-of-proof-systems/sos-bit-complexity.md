@@ -10,16 +10,8 @@ For $n\ge1$, let (K) consist of the equations $x_i^2=x_i$ and $2x_i y_i=y_i$ for
 
 ## Proof depends on
 
-- Section 2 gives a degree-two proof modulo (K): square the linear forms $x_i-2^{2^{i-1}}y_i$ and sum them. The chain equations cancel the intervening terms. The box multipliers may all be zero; adding $(1/10)^2$ yields a proof of the relaxed bound.
-- Sections 2.1–2.2 compare coefficients of an arbitrary representation. Cauchy–Schwarz and the constant term control the box multipliers even at tolerance $1/100$, forcing doubly exponential coefficient magnitude.
-
-## Expansion
-
-**Derived here.** One can locate the bit obstruction in a particular entry of a rational Gram certificate. Write its free sum of squares as $v^{\mathsf T}Hv$ with $v=(1,x_1,\ldots,x_n,y_1,\ldots,y_n)$ and $H\succeq0$. Use rational constants for the equality multipliers and nonnegative rational constants for the box multipliers. Put $B_i=\sqrt{H_{y_i,y_i}}$; in a decomposition into affine squares, this is precisely the Euclidean norm of their $y_i$ coefficients.
-
-The coefficient inequalities give $1.4B_1\ge2$ and $1.4B_{i+1}\ge B_i^2-0.01$ for $1\le i<n$. Starting from $B_1\ge10/7>1.41$, the second inequality implies $B_{i+1}\ge B_i^2/1.41$ whenever $B_i\ge10/7$. Consequently $B_n\ge1.41((10/7)/1.41)^{2^{n-1}}$. Since $H_{y_n,y_n}=B_n^2$, writing this entry as a reduced fraction with positive denominator requires $\Omega(2^n)$ bits in its numerator. This is an encoding-specific consequence of the proof, not the wording of Theorem 1.
-
-At fixed $n$, add $(T y_n)^2$ to a certificate and subtract $T^2y_n^2$ through the last equality constraint. The represented polynomial is unchanged but the written proof can be arbitrarily long. This is why the theorem’s upper bound concerns minimum complexity.
+- [Degree-two certificate for the repeated-squaring example](repeated-squaring-degree-two-certificate.md)
+- [Degree-two certificates for the repeated-squaring example need exponentially many bits](repeated-squaring-degree-two-lower-bound.md)
 
 ## Sources
 

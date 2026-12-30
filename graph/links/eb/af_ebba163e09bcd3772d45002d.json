@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/chebyshev-function-bounds/abs-psi-sub-floor-le-mul-sqrt.md"}], "id": "af_ebba163e09bcd3772d45002d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ChebyshevFiniteRange.abs_psi_sub_floor_le_mul_sqrt"}}]}

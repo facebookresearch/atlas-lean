@@ -12,7 +12,8 @@ module
 Completed proof port; original Apache 2.0 author/license header retained.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/AlgebraicTopology/SimplicialNerve/HornThickening/Gluing.lean
 Original license: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/LICENSE
-Modifications: only import paths and the TauCeti helper namespace are adapted.
+Modifications: only import paths, the TauCeti helper namespace, and the visibility and
+comment style of the declarations on `Arr`, `arrMap` and `paths` are adapted.
 Mathematical operations, hypotheses and proof bodies are retained.
 -/
 
@@ -65,80 +66,82 @@ open SimplicialThickening (Path chainMk chainMk_obj monotone_chain)
 variable {D : Type*} [EnrichedCategory SSet.{v} D] {E : Type*} [EnrichedCategory SSet.{v} E]
   {q q' : SimplexCategoryᵒᵖ}
 
+@[expose] public section
+
 variable (D q) in
-/-- The `q`-simplices of all mapping simplicial sets of `D`, with their sources and targets. -/
-private abbrev Arr : Type _ := Σ (a b : D), (a ⟶[SSet] b).obj q
+/- The `q`-simplices of all mapping simplicial sets of `D`, with their sources and targets. -/
+abbrev Arr : Type _ := Σ (a b : D), (a ⟶[SSet] b).obj q
 
 namespace Arr
 
-/-- A `q`-simplex of `a ⟶[SSet] b` given by an element of `Arr D q` with source `a` and target
+/- A `q`-simplex of `a ⟶[SSet] b` given by an element of `Arr D q` with source `a` and target
 `b`. -/
-private def hom (u : Arr D q) {a b : D} (ha : u.1 = a) (hb : u.2.1 = b) :
+def hom (u : Arr D q) {a b : D} (ha : u.1 = a) (hb : u.2.1 = b) :
     (a ⟶[SSet] b).obj q := by
   subst ha hb
   exact u.2.2
 
-private lemma mk_hom (u : Arr D q) {a b : D} (ha : u.1 = a) (hb : u.2.1 = b) :
+lemma mk_hom (u : Arr D q) {a b : D} (ha : u.1 = a) (hb : u.2.1 = b) :
     (⟨a, b, u.hom ha hb⟩ : Arr D q) = u := by
   subst ha hb
   rfl
 
-private lemma mk_injective {a b : D} {f g : (a ⟶[SSet] b).obj q}
+lemma mk_injective {a b : D} {f g : (a ⟶[SSet] b).obj q}
     (h : (⟨a, b, f⟩ : Arr D q) = ⟨a, b, g⟩) : f = g := by
   simpa using h
 
-private lemma mk_eqToHom {a a' b b' : D} (ha : a = a') (hb : b = b')
+lemma mk_eqToHom {a a' b b' : D} (ha : a = a') (hb : b = b')
     (h : (a ⟶[SSet] b) = (a' ⟶[SSet] b')) (f : (a ⟶[SSet] b).obj q) :
     (⟨a', b', (eqToHom h).app q f⟩ : Arr D q) = ⟨a, b, f⟩ := by
   subst ha hb
   rfl
 
-/-- The action of `SimplexCategoryᵒᵖ` on `Arr D`. -/
-private def map (g : q ⟶ q') (u : Arr D q) : Arr D q' :=
+/- The action of `SimplexCategoryᵒᵖ` on `Arr D`. -/
+def map (g : q ⟶ q') (u : Arr D q) : Arr D q' :=
   ⟨u.1, u.2.1, (u.1 ⟶[SSet] u.2.1).map g u.2.2⟩
 
 variable (D) in
-/-- The identity of `a` as an element of `Arr D q`. -/
-private def id (a : D) (q : SimplexCategoryᵒᵖ) : Arr D q :=
+/- The identity of `a` as an element of `Arr D q`. -/
+def id (a : D) (q : SimplexCategoryᵒᵖ) : Arr D q :=
   ⟨a, a, (eId SSet a).app q PUnit.unit⟩
 
 open scoped Classical in
-/-- The composite of two elements of `Arr D q` (the first one if they are not composable). -/
-private noncomputable def comp : Arr D q → Arr D q → Arr D q
+/- The composite of two elements of `Arr D q` (the first one if they are not composable). -/
+noncomputable def comp : Arr D q → Arr D q → Arr D q
   | ⟨a, b, f⟩, ⟨b', c, g⟩ =>
     if h : b' = b then ⟨a, c, (eComp SSet a b c).app q (f, h ▸ g)⟩ else ⟨a, b, f⟩
 
-private lemma comp_mk {a b c : D} (f : (a ⟶[SSet] b).obj q) (g : (b ⟶[SSet] c).obj q) :
+lemma comp_mk {a b c : D} (f : (a ⟶[SSet] b).obj q) (g : (b ⟶[SSet] c).obj q) :
     comp ⟨a, b, f⟩ ⟨b, c, g⟩ = ⟨a, c, (eComp SSet a b c).app q (f, g)⟩ := by
   simp [comp]
 
-private lemma comp_fst {u v : Arr D q} (h : u.2.1 = v.1) : (comp u v).1 = u.1 := by
+lemma comp_fst {u v : Arr D q} (h : u.2.1 = v.1) : (comp u v).1 = u.1 := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, g⟩ := v
   obtain rfl : b = b' := h
   rw [comp_mk]
 
-private lemma comp_snd {u v : Arr D q} (h : u.2.1 = v.1) : (comp u v).2.1 = v.2.1 := by
+lemma comp_snd {u v : Arr D q} (h : u.2.1 = v.1) : (comp u v).2.1 = v.2.1 := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, g⟩ := v
   obtain rfl : b = b' := h
   rw [comp_mk]
 
-private lemma id_comp {a : D} {u : Arr D q} (h : u.1 = a) : comp (id D a q) u = u := by
+lemma id_comp {a : D} {u : Arr D q} (h : u.1 = a) : comp (id D a q) u = u := by
   obtain ⟨_, b, f⟩ := u
   subst h
   rw [id, comp_mk]
   congr 2
   exact congrArg (fun φ ↦ φ.app q f) (e_id_comp SSet _ b)
 
-private lemma comp_id {b : D} {u : Arr D q} (h : u.2.1 = b) : comp u (id D b q) = u := by
+lemma comp_id {b : D} {u : Arr D q} (h : u.2.1 = b) : comp u (id D b q) = u := by
   obtain ⟨a, _, f⟩ := u
   subst h
   rw [id, comp_mk]
   congr 2
   exact congrArg (fun φ ↦ φ.app q f) (e_comp_id SSet a _)
 
-private lemma assoc {u v w : Arr D q} (huv : u.2.1 = v.1) (hvw : v.2.1 = w.1) :
+lemma assoc {u v w : Arr D q} (huv : u.2.1 = v.1) (hvw : v.2.1 = w.1) :
     comp (comp u v) w = comp u (comp v w) := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, g⟩ := v
@@ -149,7 +152,7 @@ private lemma assoc {u v w : Arr D q} (huv : u.2.1 = v.1) (hvw : v.2.1 = w.1) :
   congr 2
   exact congrArg (fun φ ↦ φ.app q (f, (g, h))) (e_assoc SSet a b c d)
 
-private lemma map_comp (g : q ⟶ q') {u v : Arr D q} (h : u.2.1 = v.1) :
+lemma map_comp (g : q ⟶ q') {u v : Arr D q} (h : u.2.1 = v.1) :
     (comp u v).map g = comp (u.map g) (v.map g) := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, f'⟩ := v
@@ -162,8 +165,8 @@ private lemma map_comp (g : q ⟶ q') {u v : Arr D q} (h : u.2.1 = v.1) :
 
 end Arr
 
-/-- The action of an enriched functor on `Arr`. -/
-private def arrMap (F : EnrichedFunctor SSet.{v} E D) (u : Arr E q) : Arr D q :=
+/- The action of an enriched functor on `Arr`. -/
+def arrMap (F : EnrichedFunctor SSet.{v} E D) (u : Arr E q) : Arr D q :=
   ⟨F.obj u.1, F.obj u.2.1, (F.map u.1 u.2.1).app q u.2.2⟩
 
 private lemma arrMap_comp_functor {E' : Type*} [EnrichedCategory SSet.{v} E']
@@ -171,19 +174,19 @@ private lemma arrMap_comp_functor {E' : Type*} [EnrichedCategory SSet.{v} E']
     arrMap (F.comp SSet G) u = arrMap G (arrMap F u) :=
   rfl
 
-private lemma arrMap_map (F : EnrichedFunctor SSet.{v} E D) (g : q ⟶ q') (u : Arr E q) :
+lemma arrMap_map (F : EnrichedFunctor SSet.{v} E D) (g : q ⟶ q') (u : Arr E q) :
     arrMap F (u.map g) = (arrMap F u).map g := by
   obtain ⟨a, b, s⟩ := u
   have h := NatTrans.naturality_apply (F.map a b) g s
   exact congrArg (fun x ↦ (⟨F.obj a, F.obj b, x⟩ : Arr D q')) h
 
-private lemma arrMap_id (F : EnrichedFunctor SSet.{v} E D) (a : E) :
+lemma arrMap_id (F : EnrichedFunctor SSet.{v} E D) (a : E) :
     arrMap F (Arr.id E a q) = Arr.id D (F.obj a) q := by
   simp only [arrMap, Arr.id]
   congr 2
   exact congrArg (fun φ ↦ φ.app q PUnit.unit) (F.map_id a)
 
-private lemma arrMap_comp (F : EnrichedFunctor SSet.{v} E D) {u v : Arr E q} (h : u.2.1 = v.1) :
+lemma arrMap_comp (F : EnrichedFunctor SSet.{v} E D) {u v : Arr E q} (h : u.2.1 = v.1) :
     arrMap F (Arr.comp u v) = Arr.comp (arrMap F u) (arrMap F v) := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, g⟩ := v
@@ -193,8 +196,8 @@ private lemma arrMap_comp (F : EnrichedFunctor SSet.{v} E D) {u v : Arr E q} (h 
   congr 2
   exact congrArg (fun φ ↦ φ.app q (f, g)) (F.map_comp a b c)
 
-/-- Enriched functors with the same action on `Arr` are equal. -/
-private lemma ext_arrMap {F G : EnrichedFunctor SSet.{v} E D}
+/- Enriched functors with the same action on `Arr` are equal. -/
+lemma ext_arrMap {F G : EnrichedFunctor SSet.{v} E D}
     (h : ∀ (q : SimplexCategoryᵒᵖ) (u : Arr E q), arrMap F u = arrMap G u) : F = G := by
   have hobj (a : E) : F.obj a = G.obj a :=
     congrArg Sigma.fst (h (op ⦋0⦌) (Arr.id E a _))
@@ -211,30 +214,30 @@ section Thickening
 
 variable {J : Type v} [LinearOrder J] {K : Type v} [LinearOrder K]
 
-/-- The `t`-th path of an element of `Arr (SimplicialThickening J) q`. -/
-private def paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) : Set J :=
+/- The `t`-th path of an element of `Arr (SimplicialThickening J) q`. -/
+def paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) : Set J :=
   (u.2.2.obj t).I
 
-private lemma fst_mem_paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) :
+lemma fst_mem_paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) :
     u.1.as ∈ paths u t :=
   (u.2.2.obj t).left
 
-private lemma snd_mem_paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) :
+lemma snd_mem_paths (u : Arr (SimplicialThickening J) q) (t : Fin (q.unop.len + 1)) :
     u.2.1.as ∈ paths u t :=
   (u.2.2.obj t).right
 
-private lemma fst_le_of_mem_paths {u : Arr (SimplicialThickening J) q} {t : Fin (q.unop.len + 1)}
+lemma fst_le_of_mem_paths {u : Arr (SimplicialThickening J) q} {t : Fin (q.unop.len + 1)}
     {z : J} (h : z ∈ paths u t) : u.1.as ≤ z :=
   (u.2.2.obj t).left_le z h
 
-private lemma le_snd_of_mem_paths {u : Arr (SimplicialThickening J) q} {t : Fin (q.unop.len + 1)}
+lemma le_snd_of_mem_paths {u : Arr (SimplicialThickening J) q} {t : Fin (q.unop.len + 1)}
     {z : J} (h : z ∈ paths u t) : z ≤ u.2.1.as :=
   (u.2.2.obj t).le_right z h
 
-private lemma monotone_paths (u : Arr (SimplicialThickening J) q) : Monotone (paths u) :=
+lemma monotone_paths (u : Arr (SimplicialThickening J) q) : Monotone (paths u) :=
   monotone_chain u.2.2
 
-private lemma ext_thickening {u v : Arr (SimplicialThickening J) q} (h₁ : u.1 = v.1)
+lemma ext_thickening {u v : Arr (SimplicialThickening J) q} (h₁ : u.1 = v.1)
     (h₂ : u.2.1 = v.2.1) (h : ∀ t, paths u t = paths v t) : u = v := by
   obtain ⟨⟨x⟩, ⟨y⟩, s⟩ := u
   obtain ⟨⟨x'⟩, ⟨y'⟩, s'⟩ := v
@@ -244,20 +247,20 @@ private lemma ext_thickening {u v : Arr (SimplicialThickening J) q} (h₁ : u.1 
     ComposableArrows.ext (fun t ↦ Path.ext (h t)) fun _ _ ↦ rfl
   rfl
 
-/-- An element of `Arr (SimplicialThickening J) q` from `x` to `y` given by a monotone family of
+/- An element of `Arr (SimplicialThickening J) q` from `x` to `y` given by a monotone family of
 subsets containing `x` and `y` and contained in `[x, y]`. -/
-private def mkArr {q : SimplexCategoryᵒᵖ} (x y : J) (P : Fin (q.unop.len + 1) → Set J)
+def mkArr {q : SimplexCategoryᵒᵖ} (x y : J) (P : Fin (q.unop.len + 1) → Set J)
     (hP : Monotone P) (hx : ∀ t, x ∈ P t) (hy : ∀ t, y ∈ P t) (hxP : ∀ t, ∀ z ∈ P t, x ≤ z)
     (hPy : ∀ t, ∀ z ∈ P t, z ≤ y) : Arr (SimplicialThickening J) q :=
   ⟨⟨x⟩, ⟨y⟩, chainMk (fun t ↦ ⟨P t, hx t, hy t, hxP t, hPy t⟩) hP⟩
 
-private lemma paths_mkArr {q : SimplexCategoryᵒᵖ} (x y : J) (P : Fin (q.unop.len + 1) → Set J)
+lemma paths_mkArr {q : SimplexCategoryᵒᵖ} (x y : J) (P : Fin (q.unop.len + 1) → Set J)
     (hP : Monotone P) (hx : ∀ t, x ∈ P t) (hy : ∀ t, y ∈ P t) (hxP : ∀ t, ∀ z ∈ P t, x ≤ z)
     (hPy : ∀ t, ∀ z ∈ P t, z ≤ y) (t : Fin (q.unop.len + 1)) :
     paths (mkArr x y P hP hx hy hxP hPy) t = P t := by
   rw [paths, mkArr, chainMk_obj]
 
-private lemma paths_comp {u v : Arr (SimplicialThickening J) q} (h : u.2.1 = v.1)
+lemma paths_comp {u v : Arr (SimplicialThickening J) q} (h : u.2.1 = v.1)
     (t : Fin (q.unop.len + 1)) : paths (Arr.comp u v) t = paths u t ∪ paths v t := by
   obtain ⟨a, b, f⟩ := u
   obtain ⟨b', c, g⟩ := v
@@ -265,12 +268,12 @@ private lemma paths_comp {u v : Arr (SimplicialThickening J) q} (h : u.2.1 = v.1
   rw [Arr.comp_mk]
   rfl
 
-private lemma paths_id (x : SimplicialThickening J) (t : Fin (q.unop.len + 1)) :
+lemma paths_id (x : SimplicialThickening J) (t : Fin (q.unop.len + 1)) :
     paths (Arr.id _ x q) t = {x.as} :=
   rfl
 
-/-- A chain of paths from a vertex to itself is the identity. -/
-private lemma eq_id {u : Arr (SimplicialThickening J) q} (h : u.1 = u.2.1) :
+/- A chain of paths from a vertex to itself is the identity. -/
+lemma eq_id {u : Arr (SimplicialThickening J) q} (h : u.1 = u.2.1) :
     u = Arr.id _ u.1 q := by
   refine ext_thickening rfl h.symm fun t ↦ ?_
   rw [paths_id]
@@ -285,8 +288,8 @@ private lemma eq_id_mk {x : J}
     (⟨.mk x, .mk x, s⟩ : Arr (SimplicialThickening J) q) = Arr.id _ (.mk x) q :=
   eq_id rfl
 
-/-- A chain of paths all of which pass through `k` is a composite at `k`. -/
-private lemma exists_comp_eq (u : Arr (SimplicialThickening J) q) {k : J}
+/- A chain of paths all of which pass through `k` is a composite at `k`. -/
+lemma exists_comp_eq (u : Arr (SimplicialThickening J) q) {k : J}
     (hk : ∀ t, k ∈ paths u t) :
     ∃ u₁ u₂ : Arr (SimplicialThickening J) q, u₁.2.1 = u₂.1 ∧ u₁.2.1.as = k ∧
       Arr.comp u₁ u₂ = u := by
@@ -307,9 +310,9 @@ private lemma exists_comp_eq (u : Arr (SimplicialThickening J) q) {k : J}
   ext z
   simp
 
-/-- If `u₁ ∘ u₂ = v₁ ∘ v₂` where `u₁` ends at or below the end of `v₁`, then the part of the paths
+/- If `u₁ ∘ u₂ = v₁ ∘ v₂` where `u₁` ends at or below the end of `v₁`, then the part of the paths
 of `u₂` below the end of `v₁` connects `u₁` to `v₁` and `v₂` to `u₂`. -/
-private lemma paths_union_inter_Iic_eq {u₁ u₂ v₁ v₂ : Arr (SimplicialThickening J) q}
+lemma paths_union_inter_Iic_eq {u₁ u₂ v₁ v₂ : Arr (SimplicialThickening J) q}
     (hu : u₁.2.1 = u₂.1) (hv : v₁.2.1 = v₂.1) (h : Arr.comp u₁ u₂ = Arr.comp v₁ v₂)
     (hle : u₁.2.1.as ≤ v₁.2.1.as) (t : Fin (q.unop.len + 1)) :
     paths u₁ t ∪ (paths u₂ t ∩ Set.Iic v₁.2.1.as) = paths v₁ t ∧
@@ -351,9 +354,9 @@ private lemma paths_union_inter_Iic_eq {u₁ u₂ v₁ v₂ : Arr (SimplicialThi
         · exact absurd (hB₁ z hz') hzk'
         · exact Or.inr hz'
 
-/-- Two decompositions of a chain of paths as composites at `k ≤ k'` are related by the part of the
+/- Two decompositions of a chain of paths as composites at `k ≤ k'` are related by the part of the
 chain between `k` and `k'`. -/
-private lemma exists_comp_eq_comp {u₁ u₂ v₁ v₂ : Arr (SimplicialThickening J) q}
+lemma exists_comp_eq_comp {u₁ u₂ v₁ v₂ : Arr (SimplicialThickening J) q}
     (hu : u₁.2.1 = u₂.1) (hv : v₁.2.1 = v₂.1) (h : Arr.comp u₁ u₂ = Arr.comp v₁ v₂)
     (hle : u₁.2.1.as ≤ v₁.2.1.as) :
     ∃ m : Arr (SimplicialThickening J) q, u₁.2.1 = m.1 ∧ m.2.1 = v₂.1 ∧
@@ -409,6 +412,8 @@ private lemma exists_arrMap_functor_eq (f : K →o J) (hf : Function.Injective f
   rw [paths_arrMap_functor, paths_mkArr, Set.image_preimage_eq_of_subset (hu t)]
 
 end Thickening
+
+end
 
 /-! ### Faces of the simplicial thickening -/
 

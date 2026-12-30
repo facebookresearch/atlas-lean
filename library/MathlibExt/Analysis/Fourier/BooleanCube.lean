@@ -737,25 +737,6 @@ private theorem fourierChar_mul (S U T : Finset ι) :
   rw [← pow_add, card_inter_add_card_inter S U T]
   exact neg_one_pow_add_mul_two _ _
 
-/-- Inserting a fresh element of `V` flips the sign of `χ_V`. -/
-private theorem fourierChar_insert_of_mem_of_notMem (V S : Finset ι) (v : ι)
-    (hvV : v ∈ V) (hvS : v ∉ S) :
-    fourierChar V (insert v S) = -fourierChar V S := by
-  have hinter : V ∩ insert v S = insert v (V ∩ S) := by
-    ext x
-    simp only [Finset.mem_inter, Finset.mem_insert]
-    constructor
-    · rintro ⟨hxV, rfl | hxS⟩
-      · exact Or.inl rfl
-      · exact Or.inr ⟨hxV, hxS⟩
-    · rintro (rfl | ⟨hxV, hxS⟩)
-      · exact ⟨hvV, Or.inl rfl⟩
-      · exact ⟨hxV, Or.inr hxS⟩
-  have hnot : v ∉ V ∩ S := fun h => hvS (Finset.mem_inter.mp h |>.2)
-  unfold fourierChar
-  rw [hinter, Finset.card_insert_of_notMem hnot, pow_succ]
-  ring
-
 /-- Character sums over the cube: `∑ T, χ_V T` is `2 ^ |E|` if
 `V ∩ E = ∅` and `0` otherwise (toggle-pairing). -/
 private theorem sum_fourierChar (E V : Finset ι) :
@@ -786,8 +767,7 @@ private theorem sum_fourierChar (E V : Finset ι) :
     refine Finset.sum_eq_zero (fun S hS => ?_)
     have hvS : v ∉ S :=
       fun h => hne ((Finset.mem_powerset.mp hS) h)
-    rw [fourierChar_insert_of_mem_of_notMem V S v hvV hvS]
-    ring
+    simp [fourierChar, hvV, hvS, pow_succ]
 
 /-- Orthogonality of distinct characters over the cube. -/
 private theorem sum_fourierChar_mul (E S U : Finset ι) :
@@ -814,38 +794,6 @@ private theorem fourierCoeff_mul_two_pow (E : Finset ι) (f : Finset ι → ℝ)
   unfold fourierCoeff
   exact div_mul_cancel₀ _ (two_pow_card_ne_zero E)
 
-/-- The symmetric difference of two subcubes of `E` meets `E` trivially
-iff the two sets agree. -/
-private theorem symmDiff_inter_eq_empty_iff (E S U : Finset ι)
-    (hS : S ∈ E.powerset) (hU : U ∈ E.powerset) :
-    ((S \ U) ∪ (U \ S)) ∩ E = ∅ ↔ S = U := by
-  constructor
-  · intro h
-    have hS' : S ⊆ E := Finset.mem_powerset.mp hS
-    have hU' : U ⊆ E := Finset.mem_powerset.mp hU
-    ext x
-    constructor
-    · intro hxS
-      by_contra hxU
-      have hmem : x ∈ ((S \ U) ∪ (U \ S)) ∩ E :=
-        Finset.mem_inter.mpr
-          ⟨Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hxS, hxU⟩),
-            hS' hxS⟩
-      rw [h] at hmem
-      exact Finset.notMem_empty x hmem
-    · intro hxU
-      by_contra hxS
-      have hmem : x ∈ ((S \ U) ∪ (U \ S)) ∩ E :=
-        Finset.mem_inter.mpr
-          ⟨Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hxU, hxS⟩),
-            hU' hxU⟩
-      rw [h] at hmem
-      exact Finset.notMem_empty x hmem
-  · intro h
-    subst h
-    have : ((S \ S) ∪ (S \ S)) ∩ E = ∅ := by simp
-    exact this
-
 /-- Fourier inversion on the cube. -/
 public theorem fourier_inversion (E : Finset ι) (f : Finset ι → ℝ)
     (T : Finset ι) (hT : T ∈ E.powerset) :
@@ -854,15 +802,10 @@ public theorem fourier_inversion (E : Finset ι) (f : Finset ι → ℝ)
       (∑ S ∈ E.powerset, fourierChar U S * fourierChar T S)
         = (if U = T then (2 ^ E.card : ℝ) else 0) := by
     intro U hU
-    rw [sum_fourierChar_mul E U T]
-    by_cases hUT : U = T
-    · subst hUT
-      have hempty : ((U \ U) ∪ (U \ U)) ∩ E = ∅ := by simp
-      rw [ite_eq_left hempty, ite_eq_left rfl]
-    · have hne : ((U \ T) ∪ (T \ U)) ∩ E ≠ ∅ := by
-        intro hcon
-        exact hUT ((symmDiff_inter_eq_empty_iff E U T hU hT).mp hcon)
-      rw [ite_eq_right hne, ite_eq_right hUT]
+    have hsub : U ∪ T ⊆ E :=
+      Finset.union_subset (Finset.mem_powerset.mp hU) (Finset.mem_powerset.mp hT)
+    simp only [sum_fourierChar_mul, ← Finset.symmDiff_def,
+      Finset.inter_eq_left.mpr (Finset.symmDiff_subset_union.trans hsub), Finset.symmDiff_eq_empty]
   have hswap : (∑ S ∈ E.powerset, ∑ U ∈ E.powerset,
         f U * (fourierChar S U * fourierChar S T))
       = ∑ U ∈ E.powerset, f U * (∑ S ∈ E.powerset,

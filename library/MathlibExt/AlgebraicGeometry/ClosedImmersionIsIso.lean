@@ -41,11 +41,13 @@ public import Mathlib.RingTheory.Noetherian.Orzech
 /-!
 # A closed immersion of constant fibre rank is an isomorphism
 
-If `i : X ⟶ Y` is a closed immersion and `g : Y ⟶ S`, `f : X ⟶ S` are
-finite, flat, locally of finite presentation with `i ≫ g = f` and the
-fibres of `f` and `g` have the same rank at every point of `S`, then `i`
-is an isomorphism. The proof reduces to the affine case, where a
-surjective map between finite flat modules of the same rank is injective.
+If `i : X ⟶ Y` is a closed immersion, `g : Y ⟶ S` is finite and flat,
+`f : X ⟶ S` is flat with `i ≫ g = f`, and the fibres of `f` and `g` have the
+same rank at every point of `S`, then `i` is an isomorphism. No finite
+presentation hypothesis on `f` or `g` is needed; the source statement, which
+also assumes both locally of finite presentation, is the special case. The
+proof reduces to the affine case, where a surjective linear map from a finite
+flat module onto a module of the same rank at every prime is injective.
 -/
 
 @[expose] public section
@@ -58,26 +60,34 @@ namespace RankCountAux
 
 private lemma injective_of_surjective_of_rankAtStalk_eq
     {R A B : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
-    [Module.Finite R A] [Module.Flat R A] [Module.Finite R B] [Module.Flat R B]
+    [Module.Finite R A] [Module.Flat R A]
     (ψ : A →ₗ[R] B) (hψ : Function.Surjective ψ)
     (h : ∀ p : PrimeSpectrum R, Module.rankAtStalk A p = Module.rankAtStalk B p) :
     Function.Injective ψ := by
+  have : Module.Finite R B := Module.Finite.of_surjective ψ hψ
   apply injective_of_localized_maximal
   intro J hJ
   haveI hA : Module.Free (Localization.AtPrime J) (LocalizedModule J.primeCompl A) :=
     Module.free_of_flat_of_isLocalRing
-  haveI hB : Module.Free (Localization.AtPrime J) (LocalizedModule J.primeCompl B) :=
-    Module.free_of_flat_of_isLocalRing
   have hrank : Module.finrank (Localization.AtPrime J) (LocalizedModule J.primeCompl A) =
       Module.finrank (Localization.AtPrime J) (LocalizedModule J.primeCompl B) := by
     simpa [Module.rankAtStalk] using h ⟨J, hJ.isPrime⟩
-  let e := (LinearEquiv.ofFinrankEq _ _ hrank).symm
   let F := LocalizedModule.map J.primeCompl ψ
   have hF : Function.Surjective F := IsLocalizedModule.map_surjective _ _ _ _ hψ
-  have hinj : Function.Injective (e.toLinearMap.comp F) :=
-    OrzechProperty.injective_of_surjective_endomorphism _ (e.surjective.comp hF)
+  -- `n` linearly independent vectors in the localization of `B`
+  obtain ⟨v, hv⟩ := exists_linearIndependent_of_le_finrank
+    (R := Localization.AtPrime J) (M := LocalizedModule J.primeCompl B) hrank.le
+  let b := Module.finBasis (Localization.AtPrime J) (LocalizedModule J.primeCompl A)
+  -- a surjection from the span of `v` (free of rank `n`) onto the localization of `B`
+  let φ := F ∘ₗ b.repr.symm.toLinearMap ∘ₗ hv.linearCombinationEquiv.symm.toLinearMap
+  have hφ : Function.Surjective φ :=
+    hF.comp (b.repr.symm.surjective.comp hv.linearCombinationEquiv.symm.surjective)
+  have hinj : Function.Injective φ :=
+    OrzechProperty.injective_of_surjective_of_submodule φ hφ
   intro x y hxy
-  exact hinj (congrArg e hxy)
+  have := hinj (a₁ := hv.linearCombinationEquiv (b.repr x))
+    (a₂ := hv.linearCombinationEquiv (b.repr y)) (by simpa [φ] using hxy)
+  simpa using this
 
 end RankCountAux
 
@@ -86,11 +96,14 @@ open RankCountAux
 namespace AlgebraicGeometry
 
 /-- A closed immersion between maps of constant fibre rank is an
-isomorphism. -/
+isomorphism: if `i : X ⟶ Y` is a closed immersion, `g : Y ⟶ S` is finite and
+flat, `f = i ≫ g` is flat, and `f` and `g` have the same rank at every point
+of `S`, then `i` is an isomorphism. The source statement, which also assumes
+`f` and `g` locally of finite presentation, is the special case. -/
 theorem isIso_of_isClosedImmersion_of_finrank_comp_eq
     {X Y S : Scheme.{u}} (i : X ⟶ Y) (g : Y ⟶ S) (f : X ⟶ S) (w : i ≫ g = f)
-    [IsClosedImmersion i] [IsFinite g] [Flat g] [LocallyOfFinitePresentation g]
-    [Flat f] [LocallyOfFinitePresentation f]
+    [IsClosedImmersion i] [IsFinite g] [Flat g]
+    [Flat f]
     (h : ∀ s : ↥S, f.finrank s = g.finrank s) :
     IsIso i := by
   wlog hS : ∃ R, S = Spec R generalizing X Y S
@@ -106,8 +119,6 @@ theorem isIso_of_isClosedImmersion_of_finrank_comp_eq
       (IsPullback.of_hasPullback i V).flip.paste_horiz (IsPullback.of_hasPullback g (𝒰.f j)).flip
     rw [w] at sq
     haveI hflat' : Flat (i' ≫ g') := MorphismProperty.of_isPullback sq.flip inferInstance
-    haveI hlofp' : LocallyOfFinitePresentation (i' ≫ g') :=
-      MorphismProperty.of_isPullback sq.flip inferInstance
     have h' : ∀ s, (i' ≫ g').finrank s = g'.finrank s := fun s ↦ by
       rw [Scheme.Hom.finrank_of_isPullback _ _ _ _ sq.flip, Scheme.Hom.finrank_pullback_snd]
       exact h _
@@ -143,7 +154,7 @@ theorem isIso_of_isClosedImmersion_of_finrank_comp_eq
     exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso B).hom).2.comp
       (H.comp (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso A).inv).2)
   have hfin : IsFinite (Spec.map θ) := by rw [← w]; infer_instance
-  simp only [IsFinite.SpecMap_iff, Flat.SpecMap_iff, LocallyOfFinitePresentation.SpecMap_iff] at *
+  simp only [IsFinite.SpecMap_iff, Flat.SpecMap_iff] at *
   have h' : ∀ p, θ.hom.finrank p = φ.hom.finrank p := fun p ↦ by
     have := h p
     rwa [Scheme.Hom.finrank_SpecMap_eq_finrank ‹θ.hom.Finite› ‹θ.hom.Flat›,

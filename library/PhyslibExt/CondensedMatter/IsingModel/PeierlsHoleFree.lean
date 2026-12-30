@@ -321,7 +321,7 @@ lemma peierls_long_range_order_of_outerWinding
     lt_of_le_of_lt hbound (hβ₃ β h3)
   have hmag : 0 < fvMagOrigin (plusField 2) n (bondFinsetTouch 2 n) β 0 :=
     fvMagOrigin_pos_of_probOriginMinus_lt_half _ _ _ _ _ hlt
-  exact peierls_lro_criterion (le_refl 2) n β hmag
+  exact peierls_lro_criterion n β hmag
 
 lemma singletonOrigin_isHoleFreeBoxCluster (hd : 1 ≤ 2) (n : ℕ) :
     IsHoleFreeBoxCluster n ({origin 2} : Finset (Site 2)) := by

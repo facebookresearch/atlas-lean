@@ -22,7 +22,8 @@ where $\widehat R_0=\beta b/(\mu(\mu+\gamma))$ is the reproduction number withou
 
 ## Depends on
 
-- [Threshold dynamics of compartmental epidemic models in periodic environments](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/threshold-dynamics-in-periodic-environments.md)
+- [Next-generation operator and reproduction number in a periodic environment](../../../reproduction-numbers/basic-reproduction-number-in-periodic-environments/next-generation-operator-in-a-periodic-environment.md)
+- [The periodic reproduction number and the Floquet multipliers of the infected subsystem](../../../reproduction-numbers/basic-reproduction-number-in-periodic-environments/periodic-reproduction-number-by-floquet-multipliers.md)
 
 ## Expansion
 

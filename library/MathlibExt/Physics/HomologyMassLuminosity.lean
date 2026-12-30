@@ -216,41 +216,21 @@ public theorem homology_mass_luminosity
     field_simp at hdeq ⊢
     linarith
   have hP0_pos : ∀ x ∈ Ioo (0:ℝ) 1, 0 < P 0 x := by
+    have hanti : StrictAntiOn (P 0) (Icc 0 1) := by
+      apply strictAntiOn_of_deriv_neg (convex_Icc _ _) (hP_cont 0)
+      rw [interior_Icc]
+      intro x hx
+      rw [(hHydro 0 x hx).deriv, neg_mul, neg_mul, neg_div, neg_lt_zero]
+      have hx0 := hx.1
+      have hr0 := hr_pos 0 x hx
+      positivity
     intro x hx
-    have hsub : Icc x 1 ⊆ Icc (0:ℝ) 1 := Icc_subset_Icc hx.1.le le_rfl
-    have hC := (hP_cont 0).mono hsub
-    have hD : ∀ y ∈ Ioo x 1, HasDerivAt (P 0)
-        (-G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4)) y :=
-      fun y hy => hHydro 0 y ⟨lt_trans hx.1 hy.1, hy.2⟩
-    have hv : ∀ y ∈ Ioo x 1, -G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4) < 0 := by
-      intro y hy
-      have hy0 : y ∈ Ioo (0:ℝ) 1 := ⟨lt_trans hx.1 hy.1, hy.2⟩
-      have hr0y : 0 < r 0 y := hr_pos 0 y hy0
-      have hypos : (0:ℝ) < y := hy0.1
-      have hpos : (0:ℝ) < G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4) := by positivity
-      have hneg : -G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4)
-          = -(G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4)) := by ring
-      rw [hneg]
-      linarith
-    obtain ⟨d, hd, hdeq⟩ := exists_hasDerivAt_eq_slope _
-      (fun y => -G * M 0 ^ 2 * y / (4 * π * r 0 y ^ 4)) hx.2 hC hD
-    rw [hP_surface 0] at hdeq
-    have hpos : (0:ℝ) < 1 - x := by linarith [hx.2]
-    have hd0 : d ∈ Ioo (0:ℝ) 1 := ⟨lt_trans hx.1 hd.1, hd.2⟩
-    have hrd : r 0 d ≠ 0 := ne_of_gt (hr_pos 0 d hd0)
-    have hvc : -G * M 0 ^ 2 * d / (4 * π * r 0 d ^ 4) < 0 := hv d hd
-    have hdeq2 : P 0 x = -(-G * M 0 ^ 2 * d / (4 * π * r 0 d ^ 4)) * (1 - x) := by
-      field_simp at hdeq ⊢
-      linear_combination hdeq
-    rw [hdeq2]
-    exact mul_pos (neg_pos.mpr hvc) hpos
+    rw [← hP_surface 0]
+    exact hanti (Ioo_subset_Icc_self hx) (right_mem_Icc.mpr zero_le_one) hx.2
   have hP_ratio : ∀ x ∈ Ioo (0:ℝ) 1,
       P 1 x / P 0 x = cM ^ 2 * (cR ^ 4)⁻¹ := by
     intro x hx
-    have hP0n : P 0 x ≠ 0 := ne_of_gt (hP0_pos x hx)
-    have hPe := hP_eq x hx
-    field_simp at hPe ⊢
-    linear_combination hPe
+    exact (div_eq_iff (hP0_pos x hx).ne').mpr (hP_eq x hx)
   have hT_ratio : ∀ x ∈ Ioo (0:ℝ) 1, T 1 x / T 0 x = cμ * cM * cR⁻¹ := by
     intro x hx
     have hP0n : P 0 x ≠ 0 := ne_of_gt (hP0_pos x hx)
@@ -320,42 +300,18 @@ public theorem homology_mass_luminosity
     have key : l 1 x * cκ = cμ ^ 4 * cM ^ 3 * l 0 x := mul_right_cancel₀ hX e2
     field_simp
     linear_combination key
-  have hl_eq : ∀ x ∈ Ioo (0:ℝ) 1,
-      l 1 x = (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x := by
+  have hl_eq : EqOn (l 1) (fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x) (Ioo 0 1) := by
     intro x hx
-    have hl0n : l 0 x ≠ 0 := ne_of_gt (hl_pos 0 x ⟨hx.1, hx.2.le⟩)
-    exact (div_eq_iff hl0n).mp (hl_ratio x hx)
+    exact (div_eq_iff (hl_pos 0 x (Ioo_subset_Ioc_self hx)).ne').mp (hl_ratio x hx)
   have hL : l 1 1 = (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 1 := by
-    have hgC : ContinuousOn (l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x)
-        (Ioc 0 1) :=
-      (hl_cont 1).sub ((hl_cont 0).const_mul (cμ ^ 4 * cM ^ 3 * cκ⁻¹))
-    have hg0 : ∀ x ∈ Ioo (0:ℝ) 1,
-        (l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x) x = 0 := by
-      intro x hx
-      rw [Pi.sub_apply, hl_eq x hx, sub_self]
-    have hmem : (1:ℝ) ∈ Ioc 0 1 := ⟨by norm_num, le_rfl⟩
-    have htend : Tendsto (l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x)
-        (𝓝[Ioo (0:ℝ) 1] 1)
-        (𝓝 ((l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x) 1)) :=
-      (hgC.continuousWithinAt hmem).mono_left (nhdsWithin_mono 1 Ioo_subset_Ioc_self)
-    have hev0 : (fun _ => (0:ℝ)) =ᶠ[𝓝[Ioo (0:ℝ) 1] 1]
-        (l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x) :=
-      eventually_of_mem self_mem_nhdsWithin (fun x hx => (hg0 x hx).symm)
-    have htend0 : Tendsto (l 1 - fun x => (cμ ^ 4 * cM ^ 3 * cκ⁻¹) * l 0 x)
-        (𝓝[Ioo (0:ℝ) 1] 1) (𝓝 0) := Tendsto.congr' hev0 tendsto_const_nhds
-    have hne : (𝓝[Ioo (0:ℝ) 1] 1).NeBot := by
-      rw [show Ioo (0:ℝ) 1 = Ioi 0 ∩ Iio 1 from rfl, nhdsWithin_inter,
-        nhdsWithin_eq_nhds.mpr (Ioi_mem_nhds (by norm_num : (0:ℝ) < 1)),
-        inf_of_le_right nhdsWithin_le_nhds]
-      exact nhdsWithin_Iio_neBot le_rfl
-    have hg1 := @tendsto_nhds_unique _ _ _ _ _ _ _ _ hne htend htend0
-    rw [Pi.sub_apply] at hg1
-    exact sub_eq_zero.mp hg1
-  have hL1pos : 0 < l 0 1 := hl_pos 0 1 ⟨by norm_num, le_rfl⟩
-  have hL1n : l 0 1 ≠ 0 := ne_of_gt hL1pos
-  have hLratio : l 1 1 / l 0 1 = cμ ^ 4 * cM ^ 3 * cκ⁻¹ := by
-    field_simp at hL ⊢
-    linear_combination hL
+    have hsub : Ioc (0 : ℝ) 1 ⊆ closure (Ioo 0 1) := by
+      rw [closure_Ioo zero_ne_one]
+      exact Ioc_subset_Icc_self
+    exact hl_eq.of_subset_closure (hl_cont 1) ((hl_cont 0).const_mul _)
+      Ioo_subset_Ioc_self hsub (right_mem_Ioc.mpr zero_lt_one)
+  have hL1n : l 0 1 ≠ 0 := (hl_pos 0 1 (right_mem_Ioc.mpr zero_lt_one)).ne'
+  have hLratio : l 1 1 / l 0 1 = cμ ^ 4 * cM ^ 3 * cκ⁻¹ :=
+    (div_eq_iff hL1n).mpr hL
   intro L₁ L₂
   refine ⟨?_, ?_, ?_⟩
   · intro x hx

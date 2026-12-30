@@ -118,26 +118,26 @@ theorem sum_softmax_smul_eq_nadarayaWatson_gaussianKernel {n dk dv : ℕ} (β : 
   rw [hw, nadarayaWatson_const_mul (Real.exp_pos _).ne',
     sum_softmax_smul_eq_nadarayaWatson_exponentialKernel]
 
--- `hn`, `hdk`, `hdv` and `hβ` are unused: the general forms, for every `n`, `dk`, `dv` and `β`,
--- are `sum_softmax_smul_eq_nadarayaWatson_exponentialKernel` and
+-- `hβ` is retained to keep the positive-bandwidth regime `h = 2 / β`; the general forms for every
+-- `β` are `sum_softmax_smul_eq_nadarayaWatson_exponentialKernel` and
 -- `sum_softmax_smul_eq_nadarayaWatson_gaussianKernel`.
 set_option linter.unusedVariables false in
-/-- **Softmax self-attention is a Nadaraya–Watson kernel smoother.** Let $n,d_k,d_v ≥ 1$ be
-integers. For a query $q$ and $n$ keys in $ℝ^{d_k}$, values in $ℝ^{d_v}$, and inverse temperature
+/-- **Softmax self-attention is a Nadaraya–Watson kernel smoother.** Let $n,d_k,d_v$ be natural
+numbers. For a query $q$ and $n$ keys in $ℝ^{d_k}$, values in $ℝ^{d_v}$, and inverse temperature
 $β > 0$, the $β$-softmax-weighted sum of the values $v_j$ equals the Nadaraya–Watson estimator with
 the exponential kernel $K(q, k) = e^{β⟨q, k⟩}$. When $q$ and the $k_j$ lie on the unit sphere, this
 further equals the Nadaraya–Watson estimator with Gaussian kernel $K(r) = e^{-r^2/h}$ at bandwidth
-$h = 2/β$ applied to the distances $‖q - k_j‖$. For standard scaled dot-product attention
-$β = 1 / √d_k$.
+$h = 2/β$ applied to the distances $‖q - k_j‖$. For $n > 0$ both sides are the ordinary weighted
+average; for $n = 0$ the empty sum and totalized `0⁻¹ = 0` convention make both sides the zero
+vector. For standard scaled dot-product attention ($d_k > 0$), $β = 1 / √d_k$.
 
 Source: Tsai et al., EMNLP-IJCNLP 2019, §2.2, Definition 1 and Eq. (2) (normalised exponential
 attention). <https://aclanthology.org/D19-1443/>
 
 Source: Collins et al., NeurIPS 2024, §2 and Appendix B.1, Eq. (9) (Gaussian smoothing of scalar
 responses). <https://doi.org/10.52202/079017-2942> -/
-@[nolint unusedArguments]
 theorem softmax_attention_eq_nadaraya_watson
-    {n dk dv : ℕ} (hn : 1 ≤ n) (hdk : 1 ≤ dk) (hdv : 1 ≤ dv)
+    {n dk dv : ℕ}
     (β : ℝ) (hβ : 0 < β)
     (q : EuclideanSpace ℝ (Fin dk)) (k : Fin n → EuclideanSpace ℝ (Fin dk))
     (v : Fin n → Fin dv → ℝ) :

@@ -117,12 +117,7 @@ public theorem generalizedMotzkin_digit_prime_minus_one
       rw [hT ℓ, hT (ℓ + 1), hTp, one_mul, ← pow_succ', sub_self]
     have hLHS : 2 * A ^ 2 * M = 0 := by rw [hA]; simp
     rw [hLHS, mul_zero, hinner, mul_zero]
-  · have hAcast : (a : ZMod p) ≠ 0 := hA
-    have ha0 : a ≠ 0 := by
-      intro h
-      rw [h] at hAcast
-      exact hAcast Int.cast_zero
-    let c (i : ℕ) : ℤ :=
+  · let c (i : ℕ) : ℤ :=
       if i = 0 then 4 * a ^ 2 - b ^ 2 else if i = 1 then 2 * b else -1
     have hc0 : c 0 = 4 * a ^ 2 - b ^ 2 := by simp [c]
     have hc1 : c 1 = 2 * b := by simp [c]
@@ -136,7 +131,7 @@ public theorem generalizedMotzkin_digit_prime_minus_one
         ← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
         AddMonoidAlgebra.coeff_single, Finsupp.single_apply, LaurentPolynomial.C_apply]
       norm_num
-    have h := constantTermLinearCombination_digit_decomposition a b a (.inl ha0) c
+    have h := constantTermLinearCombination_digit_decomposition a b a c
       2 p q m k (p - 1) n hp hp2 (by omega) (by omega) (by omega) hn
     change (∑ i ∈ Finset.range 3, c i * centralTrinomial a b (n + i)) ≡
       centralTrinomial a b q *

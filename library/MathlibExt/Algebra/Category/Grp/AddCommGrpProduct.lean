@@ -32,22 +32,23 @@ namespace AddCommGrpCat
 
 variable {J : Type w} (f : J → AddCommGrpCat.{max w u})
 
-/-- The categorical product of a family of abelian groups agrees with the
-concrete pointwise product. General-index analogue of `biproductIsoPi`
+/-- For any family of abelian groups indexed by a type `J`, its chosen categorical
+product agrees with the concrete pointwise product. General-index analogue of `biproductIsoPi`
 (which requires `[Finite J]`); proved over the native
 `HasLimit.productLimitCone`. -/
-noncomputable def piIsoPi [HasProduct f] :
+noncomputable def piIsoPi :
     ∏ᶜ f ≅ AddCommGrpCat.of (∀ j, f j) :=
   limit.isoLimitCone (HasLimit.productLimitCone f)
 
 @[simp]
-theorem piIsoPi_inv_comp_π [HasProduct f] (j : J) :
+theorem piIsoPi_inv_comp_π (j : J) :
     (piIsoPi f).inv ≫ Pi.π f j =
       ofHom (Pi.evalAddMonoidHom (fun j => f j) j) :=
   limit.isoLimitCone_inv_π _ _
 
-/-- Element-level inverse law: projecting the reverse image recovers the family. -/
-theorem piIsoPi_inv_apply [HasProduct f]
+/-- Element-level inverse law: for any family of abelian groups, projecting the reverse
+image of a family of elements recovers it. -/
+theorem piIsoPi_inv_apply
     (y : ∀ j, ↥(f j)) (j : J) :
     (Pi.π f j) ((piIsoPi f).inv y) = y j := by
   have h := ConcreteCategory.congr_hom (piIsoPi_inv_comp_π f j) y

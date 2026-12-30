@@ -15,6 +15,8 @@ Free groups and free metabelian groups: subgroups (inert, compressed, retracts, 
 - [Relative orders in free groups](relative-orders-in-free-groups/README.md)
 - [Kurosh rank](kurosh-rank/README.md)
 - [Free group](free-group.md)
+- [Magnus splitting of a free group](magnus-splitting.md)
+- [Nonzero powers of distinct free generators freely generate](powers-of-distinct-generators.md)
 - [Free products and decomposition theorems](free-products/README.md)
 - [Residual properties of free groups](residual-properties-of-free-groups/README.md)
 - [Reduced words and normal forms](reduced-words-and-normal-forms/README.md)

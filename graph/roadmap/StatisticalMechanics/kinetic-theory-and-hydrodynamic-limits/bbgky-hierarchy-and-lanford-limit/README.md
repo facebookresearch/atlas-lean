@@ -38,9 +38,29 @@ The microscopic hard-sphere flow is time-reversible, whereas the limiting Boltzm
 - [Weak–strong convergence of the Boltzmann collision averages](diperna-lions-weak-strong-collision-limit.md)
 - [Passage to the integral Boltzmann equation](diperna-lions-integral-boltzmann-limit.md)
 - [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md)
-- [Golse–Saint-Raymond incompressible Navier–Stokes hydrodynamic limit](incompressible-navier-stokes-hydrodynamic-limit.md)
+- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md)
+- [Navier–Stokes–Fourier weak and Leray solutions](navier-stokes-fourier-weak-and-leray-solutions.md)
+- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md)
+- [Leray projection on $\mathbb R^3$](leray-projection-on-r3.md)
+- [Entropic convergence at rate $\varepsilon$](entropic-convergence-at-rate-epsilon.md)
+- [Flat-sharp decomposition of Boltzmann fluctuations](flat-sharp-decomposition-of-fluctuations.md)
+- [Entropy controls for the flat-sharp decomposition](entropy-controls-for-flat-sharp-decomposition.md)
+- [Compactness and infinitesimal-Maxwellian estimates for the bounded-kernel limit](bgl-compactness-and-infinitesimal-maxwellian-limit.md)
+- [Vanishing conservation defects of the flat fluctuation](vanishing-conservation-defects-of-flat-fluctuation.md)
+- [Diffusive flux limit for flat Boltzmann fluctuations](diffusive-flux-limit-for-flat-boltzmann-fluctuations.md)
+- [Strong compactness of projected velocity and Boussinesq temperature](strong-compactness-of-projected-velocity-and-boussinesq-temperature.md)
+- [Projected convection-flux limit for flat Boltzmann fluctuations](projected-convection-flux-limit-for-flat-boltzmann-fluctuations.md)
+- [Golse–Saint-Raymond weak Navier–Stokes–Fourier limit](golse-saint-raymond-weak-navier-stokes-fourier-limit.md)
+- [Well-prepared Boltzmann data give Leray solutions](well-prepared-boltzmann-data-give-leray-solutions.md)
 
 ## Sources
 
 - I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, EMS, 2013, §2.2, Remark 2.2.1, §6.2.2, and the discussion following Theorem 8, [doi:10.4171/129](https://doi.org/10.4171/129); original version in arXiv:1208.5753v2, <https://arxiv.org/abs/1208.5753v2>.
 - C. Cercignani, R. Illner, and M. Pulvirenti, *The Mathematical Theory of Dilute Gases*, Springer, 1994, Chapter 4, [doi:10.1007/978-1-4419-8524-8](https://doi.org/10.1007/978-1-4419-8524-8).
+
+## Sources for the hydrodynamic-limit expansion
+
+- F. Golse and L. Saint-Raymond, "The Navier–Stokes limit of the Boltzmann equation for bounded collision kernels", *Inventiones Mathematicae* 155 (2004), 81–161, [doi:10.1007/s00222-003-0316-5](https://doi.org/10.1007/s00222-003-0316-5).
+- F. Golse and L. Saint-Raymond, "The incompressible Navier–Stokes limit of the Boltzmann equation for hard cutoff potentials", *Journal de Mathématiques Pures et Appliquées* 91 (2009), 508–552, [doi:10.1016/j.matpur.2009.01.013](https://doi.org/10.1016/j.matpur.2009.01.013). This later hard-cutoff extension is not used to state the 2004 bounded-kernel limit pages above.
+- C. Bardos, F. Golse, and C. D. Levermore, "Fluid dynamic limits of kinetic equations II: Convergence proofs for the Boltzmann equation", *Communications on Pure and Applied Mathematics* 46 (1993), 667–753, [doi:10.1002/cpa.3160460503](https://doi.org/10.1002/cpa.3160460503).
+- L. Saint-Raymond, *Hydrodynamic Limits of the Boltzmann Equation*, Lecture Notes in Mathematics 1971, Springer, 2009, Chapter 4, Theorem 4.1.1, [doi:10.1007/978-3-540-92847-8](https://doi.org/10.1007/978-3-540-92847-8).

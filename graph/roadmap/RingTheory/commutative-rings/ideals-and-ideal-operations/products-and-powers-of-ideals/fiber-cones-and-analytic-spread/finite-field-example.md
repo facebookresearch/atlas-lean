@@ -17,10 +17,14 @@ Let $k=\mathbb F_2$ and $R=k[[X,Y]]/(XY(X+Y))$. Write $x,y$ for the images of th
 - [Minimal reductions and basic ideals](minimal-reduction.md)
 - [The fiber cone of an ideal](fiber-cone.md)
 - [Analytic spread as the dimension of the fiber cone](analytic-spread.md)
+- [Generators of a product of left ideals](../generators-of-an-ideal-product.md): for generators of a product of ideals.
+- [Equality with the product of a principal ideal and an ideal](../equality-with-a-principal-ideal-times-an-ideal.md): for the criterion for equality with a principal ideal times an ideal.
 
 ## Expansion
 
-The example tests the three nonzero linear forms over the two-element field. A separate computation in the displayed quotient is needed for the fiber and for the quadratic generator reducing the square.
+- The graded presentation of the fiber cone and its Krull dimension.
+- The three nonzero linear forms over $\mathbb F_2$ and the obstruction to a proper reduction of $I$.
+- The degree-four relations in the quotient and minimality of the quadratic reduction of $I^2$.
 
 ## Sources
 

@@ -16,7 +16,7 @@ $$
 
 - [Bar-Natan's formal Khovanov bracket and TQFT recovery](bar-natan-formal-khovanov-bracket.md)
 - [Bar-Natan delooping isomorphism in the dotted-cobordism category](bar-natan-delooping-isomorphism.md)
-- [Reidemeister moves and Reidemeister's theorem](../combinatorial-link-polynomials/reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](../combinatorial-link-polynomials/oriented-reidemeister-moves.md)
 - [Gaussian elimination lemma for cochain complexes in an additive category](../khovanov-homology/gaussian-elimination-lemma-for-complexes.md)
 
 ## Proof depends on

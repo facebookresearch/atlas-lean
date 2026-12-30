@@ -147,3 +147,8 @@
 - [Trans Ethnic Mean](trans-ethnic-mean.md)
 - [Trans Ethnic Evidence](trans-ethnic-evidence.md)
 - [Trans-ethnic fine-mapping with a shared causal set and a logistic annotation prior](trans-ethnic-paintor-shared-causal-set-likelihood.md)
+
+## Posterior risk of a sign decision
+
+- [Local False Sign Rate](local-false-sign-rate.md)
+- [The local false sign rate bounds the mass at zero](mass-zero-le-local-false-sign-rate.md)

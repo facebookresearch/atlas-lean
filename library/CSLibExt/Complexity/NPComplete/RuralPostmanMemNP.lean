@@ -120,7 +120,7 @@ private theorem listed_iff (a b : ℕ) :
     · exact ⟨e, he, Or.inl ⟨h.symm, k.symm⟩⟩
     · exact ⟨e, he, Or.inr ⟨k.symm, h.symm⟩⟩
 
-private theorem listed (h : (Graph i).Adj u v) :
+public theorem listed (h : (Graph i).Adj u v) :
     ∃ e ∈ i.2.1, s(u.val, v.val) = s(e.1, e.2.1) ∧ edgeLength i s(u, v) = e.2.2 := by
   let f : Edge → Bool := fun e => decide (s(u.val, v.val) = s(e.1, e.2.1))
   have hex := (listed_iff (i := i) u.val v.val).mpr h.2

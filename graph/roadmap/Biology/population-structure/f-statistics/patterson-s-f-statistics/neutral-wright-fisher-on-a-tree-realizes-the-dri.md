@@ -25,29 +25,20 @@ The edge increments are not required to be mutually independent.
 
 ## Proof depends on
 
+
 - [Neutral lineage second moments](martingale-orthogonality-of-drift-increments-alo.md)
 - [Single-root stochastic-graph realization](../../admixture-graph-models/admixture-graphs/admixture-graphs-as-graphical-models-soraggi-wiu.md)
+- [Partial drifts on distinct tree edges are orthogonal](../inner-product-geometry-and-realizability-of-f-st/tree-partial-drifts-orthogonal.md)
 
 ## Expansion
 
-Reveal edges in an order where each parent's frequency is known.
-Fresh randomness and the binomial mean make the new increment conditionally
-mean zero given all earlier revealed edges. Consequently distinct edge
-increments are orthogonal. This covers both ancestor/descendant edges
-and different branches, without claiming unconditional independence of
-chains whose starting frequencies are shared. Conditional application of
-the lineage formula gives the displayed length.
+Order the edges so that each parent frequency is known before its outgoing edge is revealed. Verify that the fresh binomial draws give conditional mean zero for the edge increment given the entire previously revealed history. This includes zero-step edges and starting frequencies that are off the edge’s binomial grid. Relate the resulting orthogonality argument to the stochastic-tree lemma, whose hypotheses are stated in terms of conditional independence. The root-only case has no increments.
 
-Dependence can be real: for two one-step edges with $M=2$ from root
-frequency $1/2$, the second increment is zero if the first edge fixes
-at zero or one, but its conditional variance is $1/8$ if the first edge
-stays at $1/2$. In degenerate cases the increments can be independent,
-so a universal non-independence claim would be false.
-For a three-leaf tree with edges $\rho\to A$, $\rho\to U$,
-$U\to B$, $U\to C$, orthogonality gives
-$f_3(A;B,C)=\mathbb E[(p_B-p_A)(p_C-p_A)]
-=\ell_{\rho A}+\ell_{\rho U}$. This checks the shared-path interpretation
-with the reference population and signs specified.
+Condition the neutral-lineage second-moment formula on the starting frequency of each edge, then average to obtain the displayed length.
+
+Orthogonality does not imply independence. In the chain $\rho\to U\to V$, start at $p_\rho=1/2$ and take one update with $M=2$ on each edge. Given the first increment, the second increment is zero if $P_U$ is $0$ or $1$ and has conditional variance $1/8$ if $P_U=1/2$. Independence is nevertheless possible in degenerate cases, for example if one edge takes zero steps.
+
+As a downstream check, take the three-leaf tree with edges $\rho\to A$, $\rho\to U$, $U\to B$, and $U\to C$. Expand the contrasts $p_B-p_A$ and $p_C-p_A$ in edge increments. The edge $\rho\to A$ has coefficient $-1$ in both contrasts and $\rho\to U$ has coefficient $+1$ in both. The remaining edges each occur in only one contrast. Orthogonality eliminates all products of distinct increments, so $f_3(A;B,C)=\mathbb E[(p_B-p_A)(p_C-p_A)]=\ell_{\rho A}+\ell_{\rho U}$.
 
 ## Sources
 

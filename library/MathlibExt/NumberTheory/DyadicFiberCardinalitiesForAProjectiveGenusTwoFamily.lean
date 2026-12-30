@@ -340,11 +340,6 @@ private lemma scalar (n : ℕ) (u : (R n)ˣ) (b : Bool) (t : R n) (z : Triple n)
   change homogeneous b t (u.val * z.1) (u.val * z.2.1) (u.val ^ 3 * z.2.2) = 0
   rw [scaling, h.2, mul_zero]
 
-private lemma inverseScale (n : ℕ) (u : (R n)ˣ) (z : Triple n) :
-    scale n u (scale n u⁻¹ z) = z := by
-  rcases z with ⟨x, v, y⟩
-  simp [scale, ← mul_assoc, ← mul_pow]
-
 private lemma rep (n : ℕ) (b : Bool) (t : R n) (z : Triple n) (h : validPoint n b t z) :
     ∃! w : Triple n, w ∈ canon n b t ∧ ∃ u : (R n)ˣ, scale n u z = w := by
   classical

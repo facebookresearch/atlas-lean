@@ -1,12 +1,14 @@
 # Proper normal subgroups of the generalized quaternion groups of order at least sixteen
 
-Let $n\ge4$, with $x,y$ the standard generators of $Q_{2^n}$ and $x$ of order $2^{n-1}$. The proper normal subgroups consist of every subgroup of $\langle x\rangle$ and precisely two others:
+Let $n\ge 4$ be an integer and let $G=Q_{2^n}$ be the generalized quaternion group of order $2^n$. Write $x,y$ for its standard generators, with $x$ of order $2^{n-1}$, $y^2=x^{2^{n-2}}$, and $yxy^{-1}=x^{-1}$. Put $A=\langle x\rangle$.
+
+The proper normal subgroups of $G$ are exactly the subgroups of $A$ together with the two distinct subgroups
 
 $$
-\langle x^2,y\rangle\quad\text{and}\quad\langle x^2,xy\rangle.
+H_0=\langle x^2,y\rangle,\qquad H_1=\langle x^2,xy\rangle.
 $$
 
-Each of the latter two has index two and is isomorphic to $Q_{2^{n-1}}$.
+Neither $H_0$ nor $H_1$ is contained in $A$. Each has index $2$ in $G$ and is isomorphic to $Q_{2^{n-1}}$. In particular, at $n=4$ both are isomorphic to $Q_8$.
 
 ## Depends on
 
@@ -20,15 +22,21 @@ Each of the latter two has index two and is isomorphic to $Q_{2^{n-1}}$.
 
 ## Proof depends on
 
+- [Generalized quaternion group](../is-generalized-quaternion.md)
+- [Normal subgroups meeting the other quaternion coset contain the even powers](normal-subgroup-contains-even-powers.md)
 - [The commutator subgroup and abelianization of a generalized quaternion group](commutator-and-abelianization.md)
 - [A subgroup of index two is normal](../../group-basics/cosets-index-and-normality/index-two-subgroup-is-normal.md)
+- [Quaternion relations for the even-power generator and an element in the other coset](even-power-and-coset-generator-relations.md)
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
-- [Generalized quaternion group](../is-generalized-quaternion.md)
 
 ## Expansion
 
-Conrad’s proof of Corollary 4.5 (p. 6) uses the conjugation rule of Theorem 3.2, the recognition by relations and cardinality in Theorem 3.3 (pp. 2–3), and the coset square from the proof of Theorem 4.2(1) (p. 5).
+Every element of $G$ is a power of $x$ or has the form $x^a y$ for an integer $a$. Conjugation by a power of $x$ fixes $A$ pointwise, and conjugation by $x^a y$ acts on $A$ by inversion. Thus each subgroup of $A$ is normal in $G$. All of them are proper in $G$ because $A$ has index $2$.
+
+Now let $N$ be a proper normal subgroup not contained in $A$. The coset conjugation calculation forces $D=\langle x^2\rangle$ to lie in $N$. In the quotient $G/D$, the three nonidentity elements $xD$, $yD$, and $xyD$ have order $2$ and generate the three distinct subgroups of order $2$. Since $N$ contains $D$, it is the full inverse image of its image in this quotient. That image is nontrivial and proper, and it is not $A/D=\langle xD\rangle$. The inverse images of $\langle yD\rangle$ and $\langle xyD\rangle$ are $H_0$ and $H_1$, respectively: each contains $D$ and maps onto the indicated subgroup. The inverse images are distinct and have index $2$ in $G$, so both are normal.
+
+For either $g=y$ or $g=xy$, the pair $x^2,g$ satisfies the defining quaternion relations with parameter $n-1$. Hence the standard generators of $Q_{2^{n-1}}$ map to $x^2,g$ under a surjective homomorphism onto $\langle x^2,g\rangle$. The index computation gives the target order $2^{n-1}$, so this homomorphism is an isomorphism.
 
 ## Sources
 
-Source: Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf) (PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`), §4, Corollary 4.5 and proof, p. 6.
+- Keith Conrad, [*Generalized quaternions*](https://kconrad.math.uconn.edu/blurbs/grouptheory/genquat.pdf), undated expository notes. Section 4, Corollary 4.5 and its proof (p. 6); Theorem 4.2(1), (3) and their proofs (p. 5); and Section 3, Theorems 3.2–3.3 (pp. 2–3). PDF SHA-256: `e135c1fb2750d3561c1b145410fba6911b7d1772192b78452b1fc4c73022aec9`.

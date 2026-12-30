@@ -23,6 +23,7 @@ Consequently, for every positive integer $n$ not divisible by $p$, $E[n]\cong\ma
 - [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
 - [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md)
+- [Multiplication by m is separable exactly when the characteristic does not divide m](separability-of-multiplication-by-m.md)
 - [Supersingular curves have trivial prime-power torsion](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/pow-torsion.md)
 - [Supersingularity from trivial prime-power torsion](../../elliptic-curves-over-finite-fields/supersingular-elliptic-curves/of-pow-torsion.md)
 - [Invariant factor decomposition of finite abelian groups](../../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md)

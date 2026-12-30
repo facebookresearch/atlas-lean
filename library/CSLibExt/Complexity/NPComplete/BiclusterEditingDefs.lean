@@ -17,8 +17,8 @@ public import Mathlib.Data.Fintype.Sum
 /-!
 # BICLUSTER EDITING: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.BiclusterEditingWanted` use,
-moved here unchanged so that their proofs can import them.
+The common instance format and decision problem for `BiclusterEditingMemNP` and
+`BiclusterEditingHardness`.
 
 Source:
 N. Amit, "The bicluster graph editing problem", M.Sc. thesis, Tel Aviv University (2004),

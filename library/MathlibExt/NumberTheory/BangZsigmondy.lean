@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.PrimitiveDivisor
-import Mathlib.Algebra.Polynomial.Eval.Degree
+import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicProduct
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
@@ -64,76 +64,19 @@ for some natural number $k$. -/
 public def IsBangZsigmondyExceptional (a b n : ℕ) : Prop :=
   (a = 2 ∧ b = 1 ∧ n = 6) ∨ (n = 2 ∧ ∃ k : ℕ, a + b = 2 ^ k)
 
-/-- The homogenized cyclotomic value `b ^ φ(n) · Φ_n (a / b)`, as an integer. -/
-private noncomputable def zsPhi (n a b : ℕ) : ℤ :=
-  ∑ i ∈ Finset.range (Nat.totient n + 1),
-    (Polynomial.cyclotomic n ℤ).coeff i * (a : ℤ) ^ i * (b : ℤ) ^ (Nat.totient n - i)
-
-/-- The cast of `zsPhi` is `b ^ φ(n)` times the cyclotomic evaluation at `a / b`. -/
-private theorem zsPhi_cast {n a b : ℕ} {K : Type*} [Field K] (hb : (b : K) ≠ 0) :
-    ((zsPhi n a b : ℤ) : K) = (b : K) ^ Nat.totient n *
-      Polynomial.eval ((a : K) / (b : K)) (Polynomial.cyclotomic n K) := by
-  unfold zsPhi
-  rw [Int.cast_sum, Polynomial.eval_eq_sum_range, Polynomial.natDegree_cyclotomic,
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Finset.mem_range] at hi
-  have hle : i ≤ Nat.totient n := Nat.lt_succ_iff.mp hi
-  have hcoeff : (Polynomial.cyclotomic n K).coeff i =
-      (((Polynomial.cyclotomic n ℤ).coeff i : ℤ) : K) := by
-    conv_lhs => rw [← Polynomial.map_cyclotomic n (Int.castRingHom K)]
-    rw [Polynomial.coeff_map]
-    rfl
-  rw [hcoeff, div_pow]
-  push_cast
-  have key : (b : K) ^ Nat.totient n * ((a : K) ^ i / (b : K) ^ i)
-      = (a : K) ^ i * (b : K) ^ (Nat.totient n - i) := by
-    rw [pow_sub₀ _ hb hle, div_eq_mul_inv]
-    ring
-  calc ((Polynomial.cyclotomic n ℤ).coeff i : K) * (a : K) ^ i *
-        (b : K) ^ (Nat.totient n - i)
-      = ((Polynomial.cyclotomic n ℤ).coeff i : K) *
-        ((a : K) ^ i * (b : K) ^ (Nat.totient n - i)) := by ring
-    _ = ((Polynomial.cyclotomic n ℤ).coeff i : K) *
-        ((b : K) ^ Nat.totient n * ((a : K) ^ i / (b : K) ^ i)) := by rw [key]
-    _ = (b : K) ^ Nat.totient n *
-        (((Polynomial.cyclotomic n ℤ).coeff i : K) * ((a : K) ^ i / (b : K) ^ i)) := by
-        ring
-
 /-- Bridge: for `m ≥ 1` with `b ≤ a`, the integer difference is the cast of the
 natural-number difference. -/
 private theorem zsCastSub {a b m : ℕ} (hle : b ≤ a) :
     ((a ^ m - b ^ m : ℕ) : ℤ) = (a : ℤ) ^ m - (b : ℤ) ^ m := by
   rw [Nat.cast_sub (Nat.pow_le_pow_left hle m), Nat.cast_pow, Nat.cast_pow]
 
-/-- `a ^ n - b ^ n` is the product of `zsPhi d a b` over the divisors of `n`. -/
-private theorem zsProd {a b n : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
-    (a : ℤ) ^ n - (b : ℤ) ^ n = ∏ d ∈ n.divisors, zsPhi d a b := by
-  have hbQ : (b : ℚ) ≠ 0 := by exact_mod_cast (by omega : b ≠ 0)
-  have hpos : 0 < n := hn
-  have hpoly := Polynomial.prod_cyclotomic_eq_X_pow_sub_one hpos ℚ
-  have heval := congrArg (Polynomial.eval ((a : ℚ) / (b : ℚ))) hpoly
-  simp only [Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_pow,
-    Polynomial.eval_X, Polynomial.eval_one] at heval
-  have hsum : ∑ d ∈ n.divisors, Nat.totient d = n := Nat.sum_totient n
-  have hbn : (b : ℚ) ^ n = ∏ d ∈ n.divisors, (b : ℚ) ^ Nat.totient d := by
-    conv_lhs => rw [← hsum]
-    rw [Finset.prod_pow_eq_pow_sum]
-  have hQ : (a : ℚ) ^ n - (b : ℚ) ^ n
-      = ((∏ d ∈ n.divisors, zsPhi d a b : ℤ) : ℚ) := by
-    rw [Int.cast_prod]
-    simp_rw [zsPhi_cast hbQ]
-    rw [Finset.prod_mul_distrib, ← hbn, heval, div_pow, mul_sub,
-      mul_div_cancel₀ _ (pow_ne_zero n hbQ), mul_one]
-  exact_mod_cast hQ
-
-/-- `zsPhi n a b` is positive for `n ≥ 2` and `a, b ≥ 1`. -/
+/-- `homogenizedCyclotomic n a b` is positive for `n ≥ 2` and `a, b ≥ 1`. -/
 private theorem zsPhi_pos {n a b : ℕ} (hn : 2 ≤ n) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    0 < zsPhi n a b := by
+    0 < homogenizedCyclotomic n a b := by
   have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast (by omega : b ≠ 0)
-  have hcast := zsPhi_cast (n := n) (a := a) (b := b) (K := ℝ) hbR
-  have hpos : (0 : ℝ) < ((zsPhi n a b : ℤ) : ℝ) := by
+  have hcast := homogenizedCyclotomic_cast (K := ℝ) n a b (by exact_mod_cast hbR)
+  simp only [Int.cast_natCast] at hcast
+  have hpos : (0 : ℝ) < ((homogenizedCyclotomic n a b : ℤ) : ℝ) := by
     rw [hcast]
     apply mul_pos
     · exact pow_pos (Nat.cast_pos.mpr hb) _
@@ -167,16 +110,17 @@ private theorem zsDvd_iff_order {a b m p : ℕ} [Fact p.Prime] (hpb : ¬ p ∣ b
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hpush, halg, mul_eq_zero, sub_eq_zero]
   exact ⟨fun h => h.resolve_left (pow_ne_zero m hb0), Or.inr⟩
 
-/-- If `p ∣ zsPhi n a b` with `n = p ^ k * n'` and `p ∤ n'`,
+/-- If `p ∣ homogenizedCyclotomic n a b` with `n = p ^ k * n'` and `p ∤ n'`,
 then `orderOf c = n'` where `c = a * b⁻¹` in `ZMod p`. -/
 private theorem zsOrder_of_dvd_phi {a b n p k n' : ℕ} [Fact p.Prime]
     (hpb : ¬ p ∣ b) (heq : n = p ^ k * n') (hndvd : ¬ p ∣ n')
-    (hdvd : (p : ℤ) ∣ zsPhi n a b) :
+    (hdvd : (p : ℤ) ∣ homogenizedCyclotomic n a b) :
     orderOf ((a : ZMod p) * ((b : ZMod p))⁻¹) = n' := by
   have hp : Nat.Prime p := Fact.out
   have hb0 : (b : ZMod p) ≠ 0 := fun h => hpb ((ZMod.natCast_eq_zero_iff b p).mp h)
-  have hcast := zsPhi_cast (n := n) (a := a) (b := b) (K := ZMod p) hb0
-  have hzero : (((zsPhi n a b : ℤ)) : ZMod p) = 0 :=
+  have hcast := homogenizedCyclotomic_cast (K := ZMod p) n a b (by exact_mod_cast hb0)
+  simp only [Int.cast_natCast] at hcast
+  have hzero : (((homogenizedCyclotomic n a b : ℤ)) : ZMod p) = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdvd
   rw [hcast, heq] at hzero
   have heval0 : Polynomial.eval ((a : ZMod p) / (b : ZMod p))
@@ -211,22 +155,22 @@ private theorem zsPrimitive_of_order {a b n p : ℕ} [Fact p.Prime]
     have hle : n ≤ s := Nat.le_of_dvd (by omega) hds
     omega
 
-/-- If no prime is primitive at index `n` and prime `p ∣ zsPhi n a b`,
+/-- If no prime is primitive at index `n` and prime `p ∣ homogenizedCyclotomic n a b`,
 then `p ∤ b`, `p ∤ a`, `p ∣ n`, and for `n = p ^ k * n'` with `p ∤ n'`,
 we have `k ≥ 1` and `n' ∣ p - 1`. -/
 private theorem zsNoPrim_structure {a b n p k n' : ℕ} [Fact p.Prime]
     (hp : Nat.Prime p) (hn : 2 ≤ n)
-    (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (_hba : b < a)
+    (hcop : Nat.Coprime a b) (_hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hdvd : (p : ℤ) ∣ zsPhi n a b)
+    (hdvd : (p : ℤ) ∣ homogenizedCyclotomic n a b)
     (heq : n = p ^ k * n') (hndvd : ¬ p ∣ n') :
     ¬ p ∣ b ∧ ¬ p ∣ a ∧ p ∣ n ∧ 1 ≤ k ∧ n' ∣ p - 1 := by
   have h1n : 1 ≤ n := by omega
   have hdvdZ : (p : ℤ) ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
-    have hmem : zsPhi n a b ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
-      rw [zsProd h1n hb]
+    have hmem : homogenizedCyclotomic n a b ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
+      rw [← prod_divisors_homogenizedCyclotomic h1n]
       exact Finset.dvd_prod_of_mem _ (Nat.mem_divisors_self n (by omega))
     exact dvd_trans hdvd hmem
   have hpb : ¬ p ∣ b := not_dvd_right_of_prime_dvd_pow_sub_pow hp hcop hdvdZ h1n
@@ -269,14 +213,16 @@ private theorem zsPrime_lt_of_dvd {p q k m n : ℕ} (hp : Nat.Prime p) (hq : Nat
   have hle : q ≤ p - 1 := Nat.le_of_dvd (by omega) hqdvd'
   omega
 
-/-- Any two primes dividing `zsPhi n a b` are equal when no prime is primitive at index `n`. -/
+/-- Any two primes dividing `homogenizedCyclotomic n a b` are equal when no prime is
+primitive at index `n`. -/
 private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp : Nat.Prime p) (hq : Nat.Prime q)
-    (hn : 2 ≤ n) (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
+    (hn : 2 ≤ n) (hcop : Nat.Coprime a b) (hba : b < a)
     (hno : ∀ r, Nat.Prime r →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n r)
-    (hpdvd : (p : ℤ) ∣ zsPhi n a b) (hqdvd : (q : ℤ) ∣ zsPhi n a b) :
+    (hpdvd : (p : ℤ) ∣ homogenizedCyclotomic n a b)
+    (hqdvd : (q : ℤ) ∣ homogenizedCyclotomic n a b) :
     p = q := by
   by_contra hne
   obtain ⟨kp, np', hnp'dvd, heqp⟩ :=
@@ -284,18 +230,18 @@ private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
   obtain ⟨kq, nq', hnq'dvd, heqq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) q hq.ne_one
   obtain ⟨-, -, hpn, -, hnp'⟩ :=
-    zsNoPrim_structure hp hn hcop hb hba hno hpdvd heqp hnp'dvd
+    zsNoPrim_structure hp hn hcop hba hno hpdvd heqp hnp'dvd
   obtain ⟨-, -, hqn, -, hnq'⟩ :=
-    zsNoPrim_structure hq hn hcop hb hba hno hqdvd heqq hnq'dvd
+    zsNoPrim_structure hq hn hcop hba hno hqdvd heqq hnq'dvd
   have hqp : q < p := zsPrime_lt_of_dvd hp hq hne heqp hqn hnp'
   have hpq : p < q := zsPrime_lt_of_dvd hq hp (Ne.symm hne) heqq hpn hnq'
   omega
 
-/-- `zsPhi n a b * (a ^ N - b ^ N)` divides `a ^ n - b ^ n` in ℤ
+/-- `homogenizedCyclotomic n a b * (a ^ N - b ^ N)` divides `a ^ n - b ^ n` in ℤ
 when `N ∣ n` and `N < n`. -/
 private theorem zsPhi_mul_dvd {a b n N : ℕ} (hn : 1 ≤ n) (hN1 : 1 ≤ N)
-    (hb : 1 ≤ b) (hNn : N ∣ n) (hNlt : N < n) :
-    zsPhi n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N) ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
+    (hNn : N ∣ n) (hNlt : N < n) :
+    homogenizedCyclotomic n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N) ∣ (a : ℤ) ^ n - (b : ℤ) ^ n := by
   have hn0 : n ≠ 0 := by omega
   have hmem_n : n ∈ n.divisors := Nat.mem_divisors_self n hn0
   have hsub : N.divisors ⊆ n.divisors := Nat.divisors_subset_of_dvd hn0 hNn
@@ -311,38 +257,38 @@ private theorem zsPhi_mul_dvd {a b n N : ℕ} (hn : 1 ≤ n) (hN1 : 1 ≤ N)
     intro heq
     rw [heq] at hd
     exact hnotmem hd
-  have hproddvd : (∏ d ∈ N.divisors, zsPhi d a b)
-      ∣ ∏ d ∈ n.divisors.erase n, zsPhi d a b :=
+  have hproddvd : (∏ d ∈ N.divisors, homogenizedCyclotomic d a b)
+      ∣ ∏ d ∈ n.divisors.erase n, homogenizedCyclotomic d a b :=
     Finset.prod_dvd_prod_of_subset _ _ _ hNsub
-  have hfac : ∏ d ∈ n.divisors, zsPhi d a b
-      = zsPhi n a b * ∏ d ∈ n.divisors.erase n, zsPhi d a b :=
+  have hfac : ∏ d ∈ n.divisors, homogenizedCyclotomic d a b
+      = homogenizedCyclotomic n a b * ∏ d ∈ n.divisors.erase n, homogenizedCyclotomic d a b :=
     (Finset.mul_prod_erase _ _ hmem_n).symm
-  have hmain : zsPhi n a b * (∏ d ∈ N.divisors, zsPhi d a b)
-      ∣ ∏ d ∈ n.divisors, zsPhi d a b := by
+  have hmain : homogenizedCyclotomic n a b * (∏ d ∈ N.divisors, homogenizedCyclotomic d a b)
+      ∣ ∏ d ∈ n.divisors, homogenizedCyclotomic d a b := by
     rw [hfac]
     exact mul_dvd_mul_left _ hproddvd
-  rw [zsProd hn hb, zsProd hN1 hb]
+  rw [← prod_divisors_homogenizedCyclotomic hn, ← prod_divisors_homogenizedCyclotomic hN1]
   exact hmain
 
 /-- For `1 ≤ b < a` and `N ∣ n` with `1 ≤ N < n`: if the multiplicity of the prime `p`
 in `a ^ n - b ^ n` exceeds its multiplicity in `a ^ N - b ^ N` by at most one,
-then `p ^ 2 ∤ zsPhi n a b`. -/
+then `p ^ 2 ∤ homogenizedCyclotomic n a b`. -/
 private theorem zsNotSq_of_mult_le {a b n N p : ℕ} [Fact p.Prime]
     (hN1 : 1 ≤ N) (hb : 1 ≤ b) (hba : b < a) (hNn : N ∣ n) (hNlt : N < n)
     (hmult : multiplicity p (a ^ n - b ^ n) ≤ multiplicity p (a ^ N - b ^ N) + 1) :
-    ¬ (p : ℤ) ^ 2 ∣ zsPhi n a b := by
-  have hdivInt : zsPhi n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N)
+    ¬ (p : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
+  have hdivInt : homogenizedCyclotomic n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N)
       ∣ (a : ℤ) ^ n - (b : ℤ) ^ n :=
-    zsPhi_mul_dvd (by omega) hN1 hb hNn hNlt
-  have hZpos : 0 < zsPhi n a b := zsPhi_pos (by omega) (by omega) hb
-  have hdivNat : (zsPhi n a b).toNat * (a ^ N - b ^ N) ∣ (a ^ n - b ^ n) := by
-    have h2 : ((((zsPhi n a b).toNat * (a ^ N - b ^ N) : ℕ)) : ℤ)
+    zsPhi_mul_dvd (by omega) hN1 hNn hNlt
+  have hZpos : 0 < homogenizedCyclotomic n a b := zsPhi_pos (by omega) (by omega) hb
+  have hdivNat : (homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N) ∣ (a ^ n - b ^ n) := by
+    have h2 : ((((homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N) : ℕ)) : ℤ)
         ∣ (((a ^ n - b ^ n : ℕ)) : ℤ) := by
       rw [Nat.cast_mul, Int.toNat_of_nonneg (le_of_lt hZpos),
         zsCastSub (le_of_lt hba), zsCastSub (le_of_lt hba)]
       exact hdivInt
     exact Int.natCast_dvd_natCast.mp h2
-  have hZ0 : (zsPhi n a b).toNat ≠ 0 :=
+  have hZ0 : (homogenizedCyclotomic n a b).toNat ≠ 0 :=
     fun h => not_le_of_gt hZpos (Int.toNat_eq_zero.mp h)
   have hDN0 : a ^ N - b ^ N ≠ 0 :=
     Nat.sub_ne_zero_of_lt (Nat.pow_lt_pow_left hba (by omega : N ≠ 0))
@@ -353,42 +299,42 @@ private theorem zsNotSq_of_mult_le {a b n N p : ℕ} [Fact p.Prime]
     intro h
     apply hDn0
     rw [ht, h, mul_zero]
-  have hval : multiplicity p (zsPhi n a b).toNat + multiplicity p (a ^ N - b ^ N)
+  have hval : multiplicity p (homogenizedCyclotomic n a b).toNat + multiplicity p (a ^ N - b ^ N)
       ≤ multiplicity p (a ^ n - b ^ n) := by
     have e1 : multiplicity p (a ^ n - b ^ n)
-        = multiplicity p ((zsPhi n a b).toNat * (a ^ N - b ^ N))
+        = multiplicity p ((homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N))
           + multiplicity p t := by
       conv_lhs => rw [ht]
       exact Nat.multiplicity_mul (mul_ne_zero hZ0 hDN0) ht0
-    have e2 : multiplicity p ((zsPhi n a b).toNat * (a ^ N - b ^ N))
-        = multiplicity p (zsPhi n a b).toNat + multiplicity p (a ^ N - b ^ N) :=
+    have e2 : multiplicity p ((homogenizedCyclotomic n a b).toNat * (a ^ N - b ^ N))
+        = multiplicity p (homogenizedCyclotomic n a b).toNat + multiplicity p (a ^ N - b ^ N) :=
       Nat.multiplicity_mul hZ0 hDN0
     omega
-  have hvZ : multiplicity p (zsPhi n a b).toNat ≤ 1 := by omega
+  have hvZ : multiplicity p (homogenizedCyclotomic n a b).toNat ≤ 1 := by omega
   intro hsq
-  have hsqNat : p ^ 2 ∣ (zsPhi n a b).toNat := by
-    have h2 : ((((p ^ 2 : ℕ))) : ℤ) ∣ (((zsPhi n a b).toNat : ℕ) : ℤ) := by
+  have hsqNat : p ^ 2 ∣ (homogenizedCyclotomic n a b).toNat := by
+    have h2 : ((((p ^ 2 : ℕ))) : ℤ) ∣ (((homogenizedCyclotomic n a b).toNat : ℕ) : ℤ) := by
       push_cast
       rw [Int.toNat_of_nonneg (le_of_lt hZpos)]
       exact hsq
     exact Int.natCast_dvd_natCast.mp h2
-  have h2le : 2 ≤ multiplicity p (zsPhi n a b).toNat :=
+  have h2le : 2 ≤ multiplicity p (homogenizedCyclotomic n a b).toNat :=
     (multiplicity_dvd_iff_le hZ0).mp hsqNat
   omega
 
-/-- Odd `p`: `p ^ 2 ∤ zsPhi n a b` when no prime is primitive at index `n ≥ 3`. -/
+/-- Odd `p`: `p ^ 2 ∤ homogenizedCyclotomic n a b` when no prime is primitive at index `n ≥ 3`. -/
 private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
     (hp : Nat.Prime p) (hodd : Odd p) (hn : 3 ≤ n)
     (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hdvd : (p : ℤ) ∣ zsPhi n a b) :
-    ¬ (p : ℤ) ^ 2 ∣ zsPhi n a b := by
+    (hdvd : (p : ℤ) ∣ homogenizedCyclotomic n a b) :
+    ¬ (p : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
   obtain ⟨k, n', hndvd, heq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
   obtain ⟨hpb, hpa, -, hk, -⟩ :=
-    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
+    zsNoPrim_structure hp (by omega) hcop hba hno hdvd heq hndvd
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   set N : ℕ := p ^ k' * n' with hN
   have hn_eq : n = p * N := by
@@ -436,20 +382,20 @@ private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
     rw [Nat.multiplicity_pow_sub_pow hodd hyx hxy hxp hpk'0, Nat.multiplicity_prime_pow]
   exact zsNotSq_of_mult_le hN1 hb hba hNn hNlt (by rw [eDn, eDN]; omega)
 
-/-- `p = 2`: `2 ^ 2 ∤ zsPhi n a b` when no prime is primitive at index `n ≥ 3`. -/
+/-- `p = 2`: `2 ^ 2 ∤ homogenizedCyclotomic n a b` when no prime is primitive at index `n ≥ 3`. -/
 private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
     (hn : 3 ≤ n)
     (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hdvd : (2 : ℤ) ∣ zsPhi n a b) :
-    ¬ (2 : ℤ) ^ 2 ∣ zsPhi n a b := by
+    (hdvd : (2 : ℤ) ∣ homogenizedCyclotomic n a b) :
+    ¬ (2 : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
   have hp : Nat.Prime 2 := Fact.out
   obtain ⟨k, n', hndvd, heq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) 2 hp.ne_one
   obtain ⟨hpb, hpa, -, hk, hn'dvd⟩ :=
-    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
+    zsNoPrim_structure hp (by omega) hcop hba hno hdvd heq hndvd
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   have hn'1 : n' = 1 := by
     have h1 : n' ∣ 2 - 1 := hn'dvd
@@ -494,30 +440,31 @@ private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
     exact Nat.multiplicity_prime_pow _
   exact zsNotSq_of_mult_le (p := 2) hN1 hb hba hNn hNlt (by omega)
 
-/-- If no prime is primitive at index `n ≥ 3`, `p ^ 2 ∤ zsPhi n a b`. -/
+/-- If no prime is primitive at index `n ≥ 3`, `p ^ 2 ∤ homogenizedCyclotomic n a b`. -/
 private theorem zsVal_le_one {a b n p : ℕ} [Fact p.Prime]
     (hp : Nat.Prime p) (hn : 3 ≤ n)
     (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hdvd : (p : ℤ) ∣ zsPhi n a b) :
-    ¬ (p : ℤ) ^ 2 ∣ zsPhi n a b := by
+    (hdvd : (p : ℤ) ∣ homogenizedCyclotomic n a b) :
+    ¬ (p : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
   rcases hp.eq_two_or_odd' with rfl | hodd
   · exact zsVal_two hn hcop hb hba hno hdvd
   · exact zsVal_odd hp hodd hn hcop hb hba hno hdvd
 
-/-- If no prime is primitive at index `n ≥ 3`, `zsPhi n a b = 1` or `= P`
+/-- If no prime is primitive at index `n ≥ 3`, `homogenizedCyclotomic n a b = 1` or `= P`
 for a prime `P ∣ n`. -/
 private theorem zsSmall {a b n : ℕ}
     (hn : 3 ≤ n) (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
     (hno : ∀ q, Nat.Prime q →
       ¬ IntegerSequence.IsPrimitivePrimeDivisor
         (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q) :
-    zsPhi n a b = 1 ∨ ∃ P, Nat.Prime P ∧ P ∣ n ∧ zsPhi n a b = P := by
-  have hZpos : 0 < zsPhi n a b := zsPhi_pos (by omega) (by omega) hb
-  set Z : ℕ := (zsPhi n a b).toNat with hZdef
-  have hZcast : ((Z : ℕ) : ℤ) = zsPhi n a b :=
+    homogenizedCyclotomic n a b = 1 ∨
+      ∃ P, Nat.Prime P ∧ P ∣ n ∧ homogenizedCyclotomic n a b = P := by
+  have hZpos : 0 < homogenizedCyclotomic n a b := zsPhi_pos (by omega) (by omega) hb
+  set Z : ℕ := (homogenizedCyclotomic n a b).toNat with hZdef
+  have hZcast : ((Z : ℕ) : ℤ) = homogenizedCyclotomic n a b :=
     Int.toNat_of_nonneg (le_of_lt hZpos)
   have hZ0 : Z ≠ 0 := fun h => not_le_of_gt hZpos (Int.toNat_eq_zero.mp h)
   by_cases hZ1 : Z = 1
@@ -526,18 +473,18 @@ private theorem zsSmall {a b n : ℕ}
     exact hZcast.symm
   · obtain ⟨P, hP, hPdvd⟩ := Nat.exists_prime_and_dvd hZ1
     have : Fact (Nat.Prime P) := Fact.mk hP
-    have hPZ : (P : ℤ) ∣ zsPhi n a b := by
+    have hPZ : (P : ℤ) ∣ homogenizedCyclotomic n a b := by
       have h1 : ((P : ℕ) : ℤ) ∣ ((Z : ℕ) : ℤ) :=
         Int.natCast_dvd_natCast.mpr hPdvd
       rwa [hZcast] at h1
     have huniqNat : ∀ {d : ℕ}, Nat.Prime d → d ∣ Z → d = P := by
       intro d hd hdd
-      have hddZ : (d : ℤ) ∣ zsPhi n a b := by
+      have hddZ : (d : ℤ) ∣ homogenizedCyclotomic n a b := by
         have h1 : ((d : ℕ) : ℤ) ∣ ((Z : ℕ) : ℤ) :=
           Int.natCast_dvd_natCast.mpr hdd
         rwa [hZcast] at h1
       have : Fact (Nat.Prime d) := Fact.mk hd
-      exact zsUnique_prime hd hP (by omega) hcop hb hba hno hddZ hPZ
+      exact zsUnique_prime hd hP (by omega) hcop hba hno hddZ hPZ
     have hpow : Z = P ^ Z.primeFactorsList.length :=
       Nat.eq_prime_pow_of_unique_prime_dvd hZ0 huniqNat
     have he1 : Z.primeFactorsList.length = 1 := by
@@ -550,7 +497,7 @@ private theorem zsSmall {a b n : ℕ}
       have hdvd2 : P ^ 2 ∣ Z := by
         rw [hpow]
         exact pow_dvd_pow P he2
-      have hdvd2Z : (P : ℤ) ^ 2 ∣ zsPhi n a b := by
+      have hdvd2Z : (P : ℤ) ^ 2 ∣ homogenizedCyclotomic n a b := by
         have h2 : ((((P ^ 2 : ℕ))) : ℤ) ∣ ((Z : ℕ) : ℤ) :=
           Int.natCast_dvd_natCast.mpr hdvd2
         push_cast at h2
@@ -561,7 +508,7 @@ private theorem zsSmall {a b n : ℕ}
     obtain ⟨kP, nP', hndvdP, heqP⟩ :=
       Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) P hP.ne_one
     obtain ⟨-, -, hPn, -, -⟩ :=
-      zsNoPrim_structure hP (by omega) hcop hb hba hno hPZ heqP hndvdP
+      zsNoPrim_structure hP (by omega) hcop hba hno hPZ heqP hndvdP
     refine ⟨P, hP, hPn, ?_⟩
     have hcast : ((Z : ℕ) : ℤ) = ((P : ℕ) : ℤ) := by rw [hZP]
     rwa [hZcast] at hcast
@@ -579,9 +526,9 @@ private theorem zsNormFactor (x y : ℝ) {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
     Complex.ofReal_re, Complex.ofReal_im, Complex.one_re, Complex.one_im]
   linear_combination (y ^ 2 - x * y) * hnorm
 
-/-- `(zsPhi n a b : ℝ) ^ 2` as a product over primitive `n`-th roots. -/
+/-- `(homogenizedCyclotomic n a b : ℝ) ^ 2` as a product over primitive `n`-th roots. -/
 private theorem zsNorm_sq {n a b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
-    (((zsPhi n a b : ℤ)) : ℝ) ^ 2
+    (((homogenizedCyclotomic n a b : ℤ)) : ℝ) ^ 2
       = ∏ ζ ∈ primitiveRoots n ℂ,
         (((a : ℝ) - (b : ℝ)) ^ 2
           + (a : ℝ) * (b : ℝ) * (‖(1 : ℂ) - ζ‖ ^ 2)) := by
@@ -591,7 +538,8 @@ private theorem zsNorm_sq {n a b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
   have hζ : IsPrimitiveRoot (Complex.exp (2 * ↑Real.pi * Complex.I / ↑n)) n :=
     Complex.isPrimitiveRoot_exp n hn0
   have hfac := Polynomial.cyclotomic_eq_prod_X_sub_primitiveRoots hζ
-  have hcast := zsPhi_cast (n := n) (a := a) (b := b) (K := ℂ) hbC
+  have hcast := homogenizedCyclotomic_cast (K := ℂ) n a b (by exact_mod_cast hbC)
+  simp only [Int.cast_natCast] at hcast
   rw [hfac, Polynomial.eval_prod] at hcast
   simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C] at hcast
   have hcard : (primitiveRoots n ℂ).card = Nat.totient n :=
@@ -608,11 +556,11 @@ private theorem zsNorm_sq {n a b : ℕ} (hn : 1 ≤ n) (hb : 1 ≤ b) :
     intro μ hμ
     rw [mem_primitiveRoots (by omega)] at hμ
     exact hμ.norm'_eq_one hn0
-  have hnorm : ‖(((zsPhi n a b : ℤ)) : ℂ)‖ ^ 2
+  have hnorm : ‖(((homogenizedCyclotomic n a b : ℤ)) : ℂ)‖ ^ 2
       = ∏ μ ∈ primitiveRoots n ℂ, ‖(a : ℂ) - μ * (b : ℂ)‖ ^ 2 := by
     rw [hcast, norm_prod, ← Finset.prod_pow]
-  have hLHS : ‖(((zsPhi n a b : ℤ)) : ℂ)‖ ^ 2
-      = (((zsPhi n a b : ℤ)) : ℝ) ^ 2 := by
+  have hLHS : ‖(((homogenizedCyclotomic n a b : ℤ)) : ℂ)‖ ^ 2
+      = (((homogenizedCyclotomic n a b : ℤ)) : ℝ) ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_intCast]
     ring
   rw [hLHS] at hnorm
@@ -632,22 +580,7 @@ private theorem zsNorm_one {n : ℕ} (hn : 1 ≤ n) :
     (Polynomial.eval 1 (Polynomial.cyclotomic n ℝ)) ^ 2
       = ∏ ζ ∈ primitiveRoots n ℂ, (‖(1 : ℂ) - ζ‖ ^ 2) := by
   have h := zsNorm_sq (n := n) (a := 1) (b := 1) hn le_rfl
-  have hZ : zsPhi n 1 1 = Polynomial.eval 1 (Polynomial.cyclotomic n ℤ) := by
-    have hb1 : ((1 : ℕ) : ℚ) ≠ 0 := by norm_num
-    have hcast := zsPhi_cast (n := n) (a := 1) (b := 1) (K := ℚ) hb1
-    simp only [Nat.cast_one] at hcast
-    have h1 : ((1 : ℚ) / (1 : ℚ)) = 1 := by norm_num
-    rw [h1] at hcast
-    have hphi : ((1 : ℚ)) ^ Nat.totient n = 1 := one_pow _
-    rw [hphi, one_mul] at hcast
-    have hmap : Polynomial.eval 1 (Polynomial.cyclotomic n ℚ)
-        = (((Polynomial.eval 1 (Polynomial.cyclotomic n ℤ)) : ℤ) : ℚ) := by
-      have h := Polynomial.eval_intCast_map (Int.castRingHom ℚ)
-        (Polynomial.cyclotomic n ℤ) 1
-      simpa [Polynomial.map_cyclotomic] using h
-    rw [hmap] at hcast
-    exact_mod_cast hcast
-  rw [hZ] at h
+  rw [Nat.cast_one, homogenizedCyclotomic_one_right] at h
   have hcast2 : Polynomial.eval 1 (Polynomial.cyclotomic n ℝ)
       = ((((Polynomial.eval 1 (Polynomial.cyclotomic n ℤ)) : ℤ)) : ℝ) := by
     have h := Polynomial.eval_intCast_map (Int.castRingHom ℝ)
@@ -657,10 +590,10 @@ private theorem zsNorm_one {n : ℕ} (hn : 1 ≤ n) :
   simpa using h
 
 /-- If `n = q ^ j` with `q` prime and `j ≥ 1`, and `1 ≤ b < a`,
-then `(q : ℤ) < zsPhi n a b`. -/
+then `(q : ℤ) < homogenizedCyclotomic n a b`. -/
 private theorem zsLower_primePow {n a b q j : ℕ} (hq : Nat.Prime q) (hj : 1 ≤ j)
     (heq : n = q ^ j) (hb : 1 ≤ b) (hba : b < a) :
-    (q : ℤ) < zsPhi n a b := by
+    (q : ℤ) < homogenizedCyclotomic n a b := by
   have : Fact (Nat.Prime q) := Fact.mk hq
   obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, (Nat.sub_add_cancel hj).symm⟩
   have hn1 : 1 ≤ n := by
@@ -762,21 +695,21 @@ private theorem zsLower_primePow {n a b q j : ℕ} (hq : Nat.Prime q) (hj : 1 �
     have hle : q ≤ n := Nat.le_of_dvd (by omega) hqdvd
     have hq2 := hq.two_le
     omega
-  have hZnn : (0 : ℝ) ≤ ((((zsPhi n a b : ℤ))) : ℝ) := by
+  have hZnn : (0 : ℝ) ≤ ((((homogenizedCyclotomic n a b : ℤ))) : ℝ) := by
     exact_mod_cast le_of_lt (zsPhi_pos hn2 (by omega) hb)
-  have h2 : (q : ℝ) ^ 2 < ((((zsPhi n a b : ℤ))) : ℝ) ^ 2 := by
+  have h2 : (q : ℝ) ^ 2 < ((((homogenizedCyclotomic n a b : ℤ))) : ℝ) ^ 2 := by
     rw [hsq, hqq]
     exact hlt
-  have h1 : (q : ℝ) < ((((zsPhi n a b : ℤ))) : ℝ) :=
+  have h1 : (q : ℝ) < ((((homogenizedCyclotomic n a b : ℤ))) : ℝ) :=
     lt_of_pow_lt_pow_left₀ 2 hZnn h2
   exact_mod_cast h1
 
 /-- If `n ≥ 2` is not a prime power and `1 ≤ b < a`,
-then `(3 : ℝ) ^ φ(n) ≤ (zsPhi n a b : ℝ) ^ 2`. -/
+then `(3 : ℝ) ^ φ(n) ≤ (homogenizedCyclotomic n a b : ℝ) ^ 2`. -/
 private theorem zsLower_general {n a b : ℕ} (hn : 2 ≤ n)
     (hnotpp : ∀ {p : ℕ}, p.Prime → ∀ k : ℕ, p ^ k ≠ n)
     (hb : 1 ≤ b) (hba : b < a) :
-    (3 : ℝ) ^ Nat.totient n ≤ ((((zsPhi n a b : ℤ))) : ℝ) ^ 2 := by
+    (3 : ℝ) ^ Nat.totient n ≤ ((((homogenizedCyclotomic n a b : ℤ))) : ℝ) ^ 2 := by
   have hsq := zsNorm_sq (n := n) (a := a) (b := b) (by omega : 1 ≤ n) hb
   have hone := zsNorm_one (n := n) (by omega : 1 ≤ n)
   have heval1 : Polynomial.eval 1 (Polynomial.cyclotomic n ℝ) = 1 :=
@@ -842,7 +775,7 @@ private theorem zsLower_general {n a b : ℕ} (hn : 2 ≤ n)
   have hB : ∏ μ ∈ primitiveRoots n ℂ,
         ((((a : ℝ) - (b : ℝ)) ^ 2
           + (a : ℝ) * (b : ℝ) * (‖(1 : ℂ) - μ‖ ^ 2)) ^ 3)
-      = (((((zsPhi n a b : ℤ))) : ℝ) ^ 2) ^ 3 := by
+      = (((((homogenizedCyclotomic n a b : ℤ))) : ℝ) ^ 2) ^ 3 := by
     rw [Finset.prod_pow, ← hsq]
   rw [hA, hB] at hprod
   have h27 : (27 : ℝ) ^ Nat.totient n = ((3 : ℝ) ^ Nat.totient n) ^ 3 := by
@@ -850,65 +783,12 @@ private theorem zsLower_general {n a b : ℕ} (hn : 2 ≤ n)
   rw [h27] at hprod
   exact le_of_pow_le_pow_left₀ (by norm_num) (sq_nonneg _) hprod
 
-/-- `zsPhi 6 a b = a ^ 2 - a * b + b ^ 2` for `1 ≤ b < a`. -/
-private theorem zsSix {a b : ℕ} (hb : 1 ≤ b) (hba : b < a) :
-    zsPhi 6 a b = (a : ℤ) ^ 2 - (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2 := by
-  have hab : (a : ℤ) - (b : ℤ) ≠ 0 :=
-    sub_ne_zero.mpr (by exact_mod_cast hba.ne')
-  have hZ1 : zsPhi 1 a b = (a : ℤ) - (b : ℤ) := by
-    have h := zsProd (n := 1) (a := a) (b := b) le_rfl hb
-    rw [show Nat.divisors 1 = {1} by decide, Finset.prod_singleton] at h
-    simpa [pow_one] using h.symm
-  have hZ2 : zsPhi 2 a b = (a : ℤ) + (b : ℤ) := by
-    have h := zsProd (n := 2) (a := a) (b := b) (by norm_num) hb
-    rw [show Nat.divisors 2 = {1, 2} by decide,
-      Finset.prod_pair (by norm_num)] at h
-    rw [hZ1] at h
-    have e : ((a : ℤ) - (b : ℤ)) * zsPhi 2 a b
-        = ((a : ℤ) - (b : ℤ)) * ((a : ℤ) + (b : ℤ)) := by
-      rw [← h]
-      ring
-    exact mul_left_cancel₀ hab e
-  have hZ3 : zsPhi 3 a b
-      = (a : ℤ) ^ 2 + (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2 := by
-    have h := zsProd (n := 3) (a := a) (b := b) (by norm_num) hb
-    rw [show Nat.divisors 3 = {1, 3} by decide,
-      Finset.prod_pair (by norm_num)] at h
-    rw [hZ1] at h
-    have e : ((a : ℤ) - (b : ℤ)) * zsPhi 3 a b
-        = ((a : ℤ) - (b : ℤ))
-          * ((a : ℤ) ^ 2 + (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2) := by
-      rw [← h]
-      ring
-    exact mul_left_cancel₀ hab e
-  have h6 := zsProd (n := 6) (a := a) (b := b) (by norm_num) hb
-  rw [show Nat.divisors 6 = {1, 2, 3, 6} by decide,
-    Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton] at h6
-  rw [hZ1, hZ2, hZ3] at h6
-  have hab2 : (a : ℤ) + (b : ℤ) ≠ 0 := by
-    have h1 : (0 : ℤ) < (a : ℤ) := by exact_mod_cast (by omega : 0 < a)
-    have h2 : (0 : ℤ) ≤ (b : ℤ) := by exact_mod_cast Nat.zero_le b
-    omega
-  have hab3 : (0 : ℤ) < (a : ℤ) ^ 2 + (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2 := by
-    have h1 : (0 : ℤ) < (a : ℤ) := by exact_mod_cast (by omega : 0 < a)
-    have h2 : (0 : ℤ) ≤ (a : ℤ) * (b : ℤ) :=
-      mul_nonneg (le_of_lt h1) (by exact_mod_cast Nat.zero_le b)
-    have h3 : (0 : ℤ) ≤ (b : ℤ) ^ 2 := sq_nonneg _
-    have h4 : (0 : ℤ) < (a : ℤ) ^ 2 := pow_pos h1 2
-    linarith
-  have e : ((a : ℤ) - (b : ℤ))
-        * (((a : ℤ) + (b : ℤ))
-          * (((a : ℤ) ^ 2 + (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2) * zsPhi 6 a b))
-      = ((a : ℤ) - (b : ℤ))
-        * (((a : ℤ) + (b : ℤ))
-          * (((a : ℤ) ^ 2 + (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2)
-            * ((a : ℤ) ^ 2 - (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2))) := by
-    rw [← h6]
-    ring
-  have e1 := mul_left_cancel₀ hab e
-  have e2 := mul_left_cancel₀ hab2 e1
-  exact mul_left_cancel₀ (ne_of_gt hab3) e2
+/-- `homogenizedCyclotomic 6 a b = a ^ 2 - a * b + b ^ 2`. -/
+private theorem zsSix (a b : ℕ) :
+    homogenizedCyclotomic 6 a b = (a : ℤ) ^ 2 - (a : ℤ) * (b : ℤ) + (b : ℤ) ^ 2 := by
+  simp [homogenizedCyclotomic, Polynomial.cyclotomic_six, show Nat.totient 6 = 2 by decide,
+    Finset.sum_range_succ, Polynomial.coeff_X, Polynomial.coeff_one]
+  ring
 
 /-- Auxiliary: `m ^ 2 < 3 ^ (m - 1)` for `5 ≤ m`. -/
 private theorem zsPow3 {m : ℕ} (hm : 5 ≤ m) : m ^ 2 < 3 ^ (m - 1) := by
@@ -1071,14 +951,14 @@ private theorem zsCaseTwo {a b : ℕ}
     have hpt := hp.two_le
     omega
 
-/-- Assembly, `n = 6` subcase: `zsPhi 6 a b = P` with prime `P ∣ 6`
+/-- Assembly, `n = 6` subcase: `homogenizedCyclotomic 6 a b = P` with prime `P ∣ 6`
 contradicts `(a, b) ≠ (2, 1)`. -/
 private theorem zsSixContra {a b P : ℕ} (hP : Nat.Prime P)
     (hb : 1 ≤ b) (hba : b < a)
     (hab21 : ¬ (a = 2 ∧ b = 1))
-    (hPn : P ∣ 6) (hPv : zsPhi 6 a b = (P : ℤ)) :
+    (hPn : P ∣ 6) (hPv : homogenizedCyclotomic 6 a b = (P : ℤ)) :
     False := by
-  have h6v := zsSix hb hba
+  have h6v := zsSix a b
   have hPval : (P : ℤ) = ((a : ℤ) - (b : ℤ)) ^ 2 + (a : ℤ) * (b : ℤ) := by
     rw [← hPv, h6v]
     ring
@@ -1182,12 +1062,12 @@ public theorem bangZsigmondy_exists_primitivePrimeDivisor {a b n : ℕ}
             _ ≤ _ := pow_le_pow_right₀ (by norm_num) hphi1
         linarith
       · have : Fact (Nat.Prime P) := Fact.mk hP
-        have hPZdvd : (P : ℤ) ∣ zsPhi n a b := by
+        have hPZdvd : (P : ℤ) ∣ homogenizedCyclotomic n a b := by
           rw [hPv]
         obtain ⟨kP, nP', hndvdP, heqP⟩ :=
           Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) P hP.ne_one
         obtain ⟨-, -, -, hkP, hnP'dvd⟩ :=
-          zsNoPrim_structure hP (by omega) hcop hb hba hno hPZdvd heqP hndvdP
+          zsNoPrim_structure hP (by omega) hcop hba hno hPZdvd heqP hndvdP
         have heqP' : n = nP' * P ^ kP := by
           rw [heqP]
           ring
@@ -1207,7 +1087,7 @@ public theorem bangZsigmondy_exists_primitivePrimeDivisor {a b n : ℕ}
           exact zsSixContra hP hb hba hab21 hPn hPv
         · have h13 := zsLower_general hn hnotpp hb hba
           have h15 := zsTotient_big hP hkP hnP'2 hnP'dvd heqP' hn6
-          have hPvR : ((((zsPhi n a b : ℤ))) : ℝ) = (P : ℝ) := by
+          have hPvR : ((((homogenizedCyclotomic n a b : ℤ))) : ℝ) = (P : ℝ) := by
             rw [hPv]
             norm_cast
           rw [hPvR] at h13

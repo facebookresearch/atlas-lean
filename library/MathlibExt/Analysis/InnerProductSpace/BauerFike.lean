@@ -70,66 +70,6 @@ open Metric
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [Nontrivial H]
 
-omit [Nontrivial H] [CompleteSpace H] in
-/-- Spectral mapping for the resolvent, by pure algebra: if `λ` lies in the
-spectrum of `(z • 1 - A)⁻¹`, then `λ = (z - w)⁻¹` for some `w` in the
-spectrum of `A`. The key identity is the factorisation
-`λ • 1 - (z • 1 - A)⁻¹ = (z • 1 - A)⁻¹ * (λ • ((z - λ⁻¹) • 1 - A))`. -/
-private lemma exists_mem_spectrum_of_mem_spectrum_ringInverse {A : H →L[ℂ] H}
-    {z t : ℂ} (hz : z ∉ spectrum ℂ A)
-    (ht : t ∈ spectrum ℂ (Ring.inverse (z • (1 : H →L[ℂ] H) - A))) :
-    ∃ w ∈ spectrum ℂ A, (z - w)⁻¹ = t := by
-  have hunitB : IsUnit (z • (1 : H →L[ℂ] H) - A) := by
-    by_contra hnu
-    apply hz
-    rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
-    exact hnu
-  have hRunit : IsUnit (Ring.inverse (z • (1 : H →L[ℂ] H) - A)) := by
-    obtain ⟨u, hu⟩ := hunitB
-    exact ⟨u⁻¹, by rw [← hu, Ring.inverse_unit]⟩
-  have htne : t ≠ 0 := by
-    intro ht0
-    have hneg : IsUnit (algebraMap ℂ (H →L[ℂ] H) t
-        - Ring.inverse (z • (1 : H →L[ℂ] H) - A)) := by
-      rw [ht0, map_zero, zero_sub]
-      exact hRunit.neg
-    exact (spectrum.mem_iff.mp ht) hneg
-  have e1 : t • ((z - t⁻¹) • (1 : H →L[ℂ] H) - A)
-      = t • (z • (1 : H →L[ℂ] H) - A) - 1 := by
-    rw [smul_sub, smul_sub, smul_smul, smul_smul, mul_sub, mul_inv_cancel₀ htne,
-      sub_smul, one_smul]
-    abel
-  have e2 : algebraMap ℂ (H →L[ℂ] H) t - Ring.inverse (z • (1 : H →L[ℂ] H) - A)
-      = Ring.inverse (z • (1 : H →L[ℂ] H) - A) * (t • (z • (1 : H →L[ℂ] H) - A) - 1) := by
-    rw [mul_sub, mul_one, mul_smul_comm, Ring.inverse_mul_cancel _ hunitB,
-      Algebra.algebraMap_eq_smul_one]
-  have hfac : algebraMap ℂ (H →L[ℂ] H) t - Ring.inverse (z • (1 : H →L[ℂ] H) - A)
-      = Ring.inverse (z • (1 : H →L[ℂ] H) - A)
-          * (t • ((z - t⁻¹) • (1 : H →L[ℂ] H) - A)) :=
-    e2.trans (congrArg _ e1.symm)
-  refine ⟨z - t⁻¹, ?_, by rw [sub_sub_self, inv_inv]⟩
-  by_contra hnot
-  have hunitC : IsUnit ((z - t⁻¹) • (1 : H →L[ℂ] H) - A) := by
-    by_contra hnu
-    apply hnot
-    rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
-    exact hnu
-  have hunitS : IsUnit (t • (1 : H →L[ℂ] H)) := by
-    refine ⟨⟨t • (1 : H →L[ℂ] H), t⁻¹ • (1 : H →L[ℂ] H), ?_, ?_⟩, rfl⟩
-    · rw [smul_mul_smul, mul_one, mul_inv_cancel₀ htne, one_smul]
-    · rw [smul_mul_smul, mul_one, inv_mul_cancel₀ htne, one_smul]
-  have hunitP : IsUnit (t • ((z - t⁻¹) • (1 : H →L[ℂ] H) - A)) := by
-    have hsmul : t • ((z - t⁻¹) • (1 : H →L[ℂ] H) - A)
-        = (t • (1 : H →L[ℂ] H)) * ((z - t⁻¹) • (1 : H →L[ℂ] H) - A) := by
-      rw [smul_mul_assoc, one_mul]
-    rw [hsmul]
-    exact hunitS.mul hunitC
-  have hunitL : IsUnit (algebraMap ℂ (H →L[ℂ] H) t
-      - Ring.inverse (z • (1 : H →L[ℂ] H) - A)) := by
-    rw [hfac]
-    exact hRunit.mul hunitP
-  exact (spectrum.mem_iff.mp ht) hunitL
-
 omit [Nontrivial H] in
 /-- A scalar operator is normal. -/
 private lemma isStarNormal_algebraMap (z : ℂ) :
@@ -175,11 +115,11 @@ theorem norm_ringInverse_sub_smul_one_le {A : H →L[ℂ] H} [IsStarNormal A] {z
   have hRnormal : IsStarNormal R := isStarNormal_ringInverse_sub hz
   haveI : IsStarNormal R := hRnormal
   obtain ⟨t₀, ht₀, ht₀norm⟩ := spectrum.exists_nnnorm_eq_spectralRadius R
-  have ht₀' : t₀ ∈ spectrum ℂ (Ring.inverse (z • (1 : H →L[ℂ] H) - A)) := by
-    rw [← Algebra.algebraMap_eq_smul_one]
-    exact ht₀
-  obtain ⟨w, hw, ht₀w⟩ :=
-    exists_mem_spectrum_of_mem_spectrum_ringInverse hz ht₀'
+  have hu := spectrum.notMem_iff.mp hz
+  dsimp only [R] at ht₀
+  rw [Ring.inverse_of_isUnit hu, ← spectrum.map_inv, hu.unit_spec,
+    ← spectrum.singleton_sub_eq, ← Set.image_inv_eq_inv, Set.singleton_sub, Set.image_image] at ht₀
+  obtain ⟨w, hw, ht₀w⟩ := ht₀
   have hnorm : ‖R‖₊ = ‖t₀‖₊ := by
     have h := IsStarNormal.spectralRadius_eq_nnnorm R
     exact (ENNReal.coe_inj.mp (ht₀norm.trans h)).symm

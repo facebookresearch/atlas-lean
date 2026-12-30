@@ -45,10 +45,10 @@ example : (9 : ℤ) ∣ 116505 := by decide
 
 private def params : LucasSequenceParams := ⟨5, 4, by decide⟩
 
-example (hnd : IsNondegenerateLucasPair 5 4) :
+example :
     IsLeast {x | 3 ∣ x ∧ x ∈ lucasAverageSet params} 3 ∧
     IsLeast {x | 3 ∣ x ∧ x ∈ lucasPeriodSet params} 3 ∧ lucasAllAveragesIntegral params 3 := by
-  apply isLeast_lucasAverageSet_of_three_dvd params hnd 3 (by decide) (by decide)
+  apply isLeast_lucasAverageSet_of_three_dvd params 3 (by decide) (by decide)
   intro p hp hpd
   have hp3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hpd
   subst p

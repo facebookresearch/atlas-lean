@@ -15,10 +15,16 @@ This answers a question of Meduna and Zemek. The class of GJFA languages is inco
 ## Proof depends on
 
 - [Universality of context-free grammars is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
+- [Decidability of word membership for context-free grammars, including the empty word](../../../decision-procedures/emptiness-of-context-free-grammars/tm2-decidable-mem-language.md)
+- [Primitive recursive elimination of empty and unit productions from encoded grammars](../../../decision-procedures/computable-reduction-of-context-free-grammars/primrec-reduce.md)
+- [The language of the reduced grammar: exactly the nonempty words of the original language](../../../decision-procedures/computable-reduction-of-context-free-grammars/language-reduce.md)
+- [Greibach normal form](../../context-free-grammars-and-parsing/greibach-normal-form/is-greibach-normal-form.md)
+- [The terminal head and nonterminal tail of a nonempty Greibach production](../../context-free-grammars-and-parsing/greibach-normal-form/exists-terminal-head-of-output-ne-nil.md)
 
 ## Expansion
 
-The reduction is from universality of context-free grammars, for a grammar $G$ in Greibach normal form without the empty word, with rules $B_i\to u_i$, $u_i\in\Sigma_T\Sigma_N^*$. The GJFA $M_G$ works over $\Gamma=\Sigma_T\cup\Sigma_N\cup\{b_1,\dots,b_m\}$ with five states and rules labeled by the words $b_iu_i$, $A_ib_i$ and certain two-letter words; a derivation of $G$ is recorded by rewriting $A_i$ into $A_ib_iu_i$ rather than into $u_i$, keeping the nonterminals. Words of $\Gamma^*$ that do not encode such derivations are accepted by easy paths, and a word of the shape $x_1t\,x_2t\cdots x_nt$ can only be accepted through a path inserting $b_iu_i$ next to an unmatched $A_i$, which simulates a derivation of $x_1\cdots x_n$. Hence $L(M_G)=\Gamma^*$ iff $L(G)=\Sigma_T^+$, that is, iff $G$ generates every nonempty word; the source writes $\Sigma_T^*$, but $G$ never generates the empty word, and universality of context-free grammars on nonempty words is undecidable, the empty word being a separate decidable check. The reduction uses [Greibach normal form](../../context-free-grammars-and-parsing/greibach-normal-form/is-greibach-normal-form.md) for context-free grammars. A good expansion links pages for the correctness of the construction of $M_G$ and for the conversion of a grammar without the empty word into Greibach normal form.
+- A computable conversion of an encoded context-free grammar that does not generate $\varepsilon$ into an equivalent grammar in Greibach normal form over the same terminal alphabet, with no empty productions.
+- A computable construction of the five-state GJFA $M_G$ from a grammar $G$ in this form, with explicit deletion rules. Write $\Sigma_T$ and $\Sigma_N$ for the terminal and nonterminal alphabets and $b_1,\dots,b_m$ for the auxiliary letters. For $\Gamma=\Sigma_T\cup\Sigma_N\cup\{b_1,\dots,b_m\}$, the required equivalence is $L(M_G)=\Gamma^*$ if and only if $L(G)=\Sigma_T^+$, the set of all nonempty terminal words.
 
 ## Sources
 

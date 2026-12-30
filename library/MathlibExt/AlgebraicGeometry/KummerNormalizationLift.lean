@@ -117,12 +117,14 @@ private theorem tensorEquiv_root (n : ℕ) (u : A) :
     AlgEquiv.restrictScalars_apply, AlgEquiv.trans_apply, AdjoinRoot.tensorAlgEquiv_root,
     AdjoinRoot.coe_mapAlgEquiv, AdjoinRoot.map_root]
 
+omit [IsDomain A] in
 private theorem integralClosure_eq_adjoin (n : ℕ) (u : A) (hn : IsUnit ((n : ℕ) : A)) (hu : IsUnit
   u) :
     integralClosure A (AdjoinRoot (fK K n u)) = Algebra.adjoin A {AdjoinRoot.root (fK K n u)} := by
   classical
   have hn0 : n ≠ 0 := by
     rintro rfl
+    have : Nontrivial A := (IsFractionRing.nontrivial_iff_nontrivial A K).mpr inferInstance
     simp at hn
 
   have hE : Algebra.Etale A (AdjoinRoot (fA n u)) :=
@@ -159,7 +161,7 @@ end KummerIntegralClosureKa
 
 open KummerIntegralClosureKa in
 private theorem integralClosure_eq_adjoin_root_X_pow_sub_C_of_isUnit_aux
-    {A K : Type*} [CommRing A] [IsDomain A] [IsIntegrallyClosed A]
+    {A K : Type*} [CommRing A] [IsIntegrallyClosed A]
     [Field K] [Algebra A K] [IsFractionRing A K]
     (n : ℕ) (u : A) (hn : IsUnit (n : A)) (hu : IsUnit u) :
     integralClosure A (AdjoinRoot (X ^ n - C (algebraMap A K u) : K[X])) =
@@ -253,6 +255,7 @@ private theorem τ_root (hh : h ≠ 0) (hg : g = algebraMap B F v * h ^ k) :
 end Twist
 
 
+omit [IsDomain B] in
 private theorem integralClosure_eq_adjoin_of_eq_mul_pow_aux
     (k : ℕ) (hk : IsUnit ((k : ℕ) : B)) (v : B) (hv : IsUnit v) (h : F) (hh : h ≠ 0)
     (g : F) (hg : g = algebraMap B F v * h ^ k) :
@@ -510,14 +513,15 @@ section Alg
 variable (k : ℕ) (g : X.functionField)
 
 private theorem isIntegrallyClosed_sections (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V)
-    (hnorm : ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)) : IsIntegrallyClosed Γ(X, V) := by
+    (hnorm : ∀ x ∈ V, IsIntegrallyClosed (X.presheaf.stalk x)) : IsIntegrallyClosed Γ(X, V) := by
   letI (y : PrimeSpectrum Γ(X, V)) : Algebra Γ(X, V) (X.presheaf.stalk (hV.fromSpec y)) :=
     TopCat.Presheaf.algebra_section_stalk X.presheaf _
   have hloc (P : Ideal Γ(X, V)) [hP : P.IsPrime] :
       IsLocalization.AtPrime (X.presheaf.stalk (hV.fromSpec ⟨P, hP⟩)) P :=
     hV.isLocalization_stalk' ⟨P, hP⟩ (hV.isoSpec.inv _).2
   exact IsIntegrallyClosed.of_isLocalization_maximal
-    (Rₚ := fun P _ => X.presheaf.stalk (hV.fromSpec ⟨P, inferInstance⟩)) (fun P _ => hnorm _)
+    (Rₚ := fun P _ => X.presheaf.stalk (hV.fromSpec ⟨P, inferInstance⟩))
+    (fun P _ => hnorm _ (hV.isoSpec.inv _).2)
 
 private theorem yval_eq_of_toNormalization_app_eq (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V)
     (T : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V)) (ρ : KA k g)
@@ -608,9 +612,9 @@ private theorem mk_eq_zero_of_aeval_rho_eq_zero (hk : k ≠ 0) (h : X.functionFi
 
 set_option maxHeartbeats 4000000 in
 
-private theorem existsUnique_algHom (hnorm : ∀ x : X,
+private theorem existsUnique_algHom (hnorm : ∀ x ∈ V,
   IsIntegrallyClosed (X.presheaf.stalk x)) (hk : IsUnit ((k : ℕ) : Γ(X, V)))
-    (uV : Γ(X, V)) (hu : IsUnit uV) (h : X.functionField) (hh : h ≠ 0)
+    (uV : Γ(X, V)) (hu : IsUnit uV) (h : X.functionField)
     (huV : X.germToFunctionField V uV = g / h ^ k)
     (T : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V))
     (hT : yval k g V hV T = algebraMap X.functionField (KA k g) h⁻¹ * AdjoinRoot.root _)
@@ -627,6 +631,12 @@ private theorem existsUnique_algHom (hnorm : ∀ x : X,
     rw [Nat.cast_zero, isUnit_zero_iff] at hk
     exact zero_ne_one hk
   set ρ : KA k g := algebraMap X.functionField (KA k g) h⁻¹ * AdjoinRoot.root _ with hρ
+  have hh : h ≠ 0 := by
+    rintro rfl
+    have h0 : X.germToFunctionField V uV = X.germToFunctionField V 0 := by
+      rw [huV, map_zero, zero_pow hk0, div_zero]
+    rw [X.germToFunctionField_injective V h0] at hu
+    exact not_isUnit_zero hu
 
   have hg : g = algebraMap Γ(X, V) X.functionField uV * h ^ k := by
     change g = X.germToFunctionField V uV * h ^ k
@@ -774,9 +784,11 @@ set_option maxHeartbeats 8000000 in
 open KummerChart in
 /-- **Local universal property of a normalized Kummer cover.**
 
-Let `X` be a normal integral scheme with function field `K`, `V` a nonempty affine open, `k` a
-natural number invertible on `V`, `h ≠ 0` an element of `K`, and `u` a unit on `V` whose germ
-at every point of `V` maps to `g / h ^ k` in `K`. Let `Y` be the normalization of `X` in
+Let `X` be a normal integral scheme with function field `K`, `V` an affine open, `k` a natural
+number invertible on `V`, `h` an element of `K`, and `u` a unit on `V` whose germ at every point
+of `V` maps to `g / h ^ k` in `K`. Neither `V` nonempty nor `h ≠ 0` is assumed: if `V` is empty
+then so is `Z` below and the statement is trivial, and otherwise `h ≠ 0` follows because
+`g / h ^ k` is the image of the unit `u`. Let `Y` be the normalization of `X` in
 `Spec K[t]/(t ^ k - g)`, with structure map `π : Y ⟶ X`, and let `ρ` be the class of `t`.
 Take a section `T` of `Y` over `π ⁻¹ᵁ V` whose pullback along `Spec K[t]/(t ^ k - g) ⟶ Y` is
 the restriction of `h⁻¹ * ρ`: the root normalized so that its `k`-th power is `g / h ^ k`, the
@@ -788,8 +800,8 @@ public theorem AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_i
     {X : Scheme.{u}} [IsIntegral X]
     (hnorm : ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x))
     (k : ℕ) (g : X.functionField)
-    (V : X.Opens) (hV : IsAffineOpen V) (hVne : Nonempty V) (hk : IsUnit ((k : ℕ) : Γ(X, V)))
-    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField) (hh : h ≠ 0)
+    (V : X.Opens) (hV : IsAffineOpen V) (hk : IsUnit ((k : ℕ) : Γ(X, V)))
+    (u : Γ(X, V)) (hu : IsUnit u) (h : X.functionField)
     (hval : ∀ (x : X) (hx : x ∈ V),
       algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ V x hx u) = g / h ^ k) :
     let A' := AdjoinRoot (Polynomial.X ^ k - Polynomial.C g : Polynomial X.functionField)
@@ -806,6 +818,13 @@ public theorem AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_i
         ∀ τ : Γ(Z, ⊤), Z.presheaf.map (homOfLE le_top).op τ ^ k = z.app V u →
           ∃! s : Z ⟶ Y, s ≫ π = z ∧ s.app (π ⁻¹ᵁ V) T = Z.presheaf.map (homOfLE le_top).op τ := by
   intro A' f₀ π Y T hT Z z hz τ hτ
+  rcases isEmpty_or_nonempty V with hVe | hVne
+  · -- `V = ∅` forces `Z = ∅`, and the empty scheme is initial.
+    have : IsEmpty Z := ⟨fun x => by
+      have hx : x ∈ z ⁻¹ᵁ V := by rw [hz]; trivial
+      exact hVe.false ⟨z x, hx⟩⟩
+    exact ⟨isInitialOfIsEmpty.to _, ⟨isInitialOfIsEmpty.hom_ext _ _, Subsingleton.elim _ _⟩,
+      fun _ _ => isInitialOfIsEmpty.hom_ext _ _⟩
   haveI := hVne
   change ∃! s : Z ⟶ (fK k g).normalization, s ≫ (fK k g).fromNormalization = z ∧
       s.app ((fK k g).fromNormalization ⁻¹ᵁ V) T = Z.presheaf.map (homOfLE le_top).op τ
@@ -829,7 +848,8 @@ public theorem AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_i
     rw [map_pow, map_map _ _ (𝟙 _), op_id, CategoryTheory.Functor.map_id,
       ConcreteCategory.id_apply] at h1
     exact h1
-  obtain ⟨χ, hχT, hχuniq⟩ := existsUnique_algHom k g V hV hnorm hk u hu h hh huV T hρ Γ(Z, ⊤) τ hτ'
+  obtain ⟨χ, hχT, hχuniq⟩ :=
+    existsUnique_algHom k g V hV (fun x _ => hnorm x) hk u hu h huV T hρ Γ(Z, ⊤) τ hτ'
   have hχA : ∀ a : Γ(X, V),
     χ ((fK k g).fromNormalization.app V a) = z.appLE V ⊤ hz.ge a := fun a => χ.commutes a
   obtain ⟨φ, hφ⟩ : ∃ φ : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V) ⟶ Γ(Z, ⊤),

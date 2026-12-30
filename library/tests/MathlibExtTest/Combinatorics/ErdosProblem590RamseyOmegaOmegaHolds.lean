@@ -12,10 +12,13 @@ import MathlibExt.Combinatorics.ErdosProblem590RamseyOmegaOmegaHolds
 import Mathlib.Tactic.NormNum
 
 /-!
-# A consequence of Chang's partition relation
+# Consequences of the partition relations on `ω ^ ω`
 
 Color precisely the edges crossing the first `ω` vertices blue. The blue graph is bipartite,
 so the theorem must return a red clique of full order type.
+
+Color precisely the edges between different classes of a partition into `k` classes blue. The
+blue graph has no clique of `k + 1` vertices, so one class contains a set of full order type.
 -/
 
 open Cardinal Ordinal MathlibExt.Combinatorics.ErdosProblem590Wanted
@@ -43,5 +46,27 @@ example : ∃ s : Set V, blueᶜ.IsClique s ∧ typeLT s = ω ^ ω := by
       exact hs x.property y.property hne he
     rw [hc] at hle
     norm_num at hle
+
+private def cross {k : ℕ} (c : V → Fin k) : SimpleGraph V where
+  Adj x y := c x ≠ c y
+  symm.symm _ _ h := h.symm
+  loopless.irrefl _ h := h rfl
+
+example {k : ℕ} (c : V → Fin k) :
+    ∃ s : Set V, (∀ x ∈ s, ∀ y ∈ s, c x = c y) ∧ typeLT s = ω ^ ω := by
+  rcases ramseyFiniteCardinal_holds (k + 1) (cross c)ᶜ (cross c) isCompl_compl.symm with
+    ⟨s, hs, ht⟩ | ⟨s, hs, hc⟩
+  · refine ⟨s, fun x hx y hy ↦ ?_, ht⟩
+    by_contra hne
+    exact (hs hx hy fun h ↦ hne (congrArg c h)).2 hne
+  · have hle : #s ≤ k := by
+      rw [← Cardinal.mk_fin]
+      apply Cardinal.mk_le_of_injective (f := fun x : s ↦ c x.val)
+      intro x y he
+      apply Subtype.ext
+      by_contra hne
+      exact hs x.property y.property hne he
+    rw [hc, Nat.cast_le] at hle
+    exact absurd hle (Nat.not_succ_le_self k)
 
 end MathlibExtTest.Combinatorics.ErdosProblem590RamseyOmegaOmegaHolds

@@ -65,9 +65,4 @@ theorem d1_d0 (U : Y.Opens) (a : Γ(Y, U)) : D.map U ((d0 pi).d a) = 0 := by
   simp only [one_smul] at h
   rw [h, (d0 pi).d_one (op U), wedgeSection_zero_left]
 
-theorem base_linear (V : T.Opens) (U : Y.Opens) (h : U ≤ pi ⁻¹ᵁ V)
-    (a : Γ(T, V)) (b : (forms pi 1).val.obj (op U)) :
-    D.map U ((pi.appLE V U h).hom a • b) = (pi.appLE V U h).hom a • D.map U b := by
-  rw [D.leibniz, d0_base_section, wedgeSection_zero_left, zero_add]
-
 end MathlibExt.AlgebraicGeometry.RelativeDeRhamDifferential

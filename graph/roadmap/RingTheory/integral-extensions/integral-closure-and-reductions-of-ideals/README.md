@@ -17,11 +17,13 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [The reduction test for adjoining one element to an ideal](one-element.md)
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
+- [Tight-closure cores](tight-closure-cores/README.md)
 - [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
 - [The core of an equigenerated monomial ideal in two variables](core-of-an-equigenerated-monomial-ideal-in-two-variables.md)
 
 ## Closure and local tests
 
+- [Paired formal arcs](paired-arcs/README.md)
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
 - [Rational powers of monomial ideals from Newton polyhedra](rational-powers-of-monomial-ideals/README.md)
 - [Integral closure of ideals commutes with localization](localization.md)

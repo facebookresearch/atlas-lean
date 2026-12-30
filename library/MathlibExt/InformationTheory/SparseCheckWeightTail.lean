@@ -243,10 +243,10 @@ theorem eventually_sparse_band {c γ δ R : ℝ} (hc : 0 < c) (hγ : 0 < γ) (h�
     dsimp [a] at *; linarith only [h1,h2]
   exact ⟨hprob.trans (hmean.trans (exp_le_exp.mpr he)), hmean.trans (exp_le_exp.mpr he)⟩
 
-/-- **Simultaneous logarithmic bound on row weights.** Assume $n>0$, $c>0$ and a valid entry
-probability $p=c\ln(n)/n$. With $m\le n$ independent Bernoulli rows, the probability that even
-one row has at least $(c+3)\ln(n)/\ln2$ ones is at most $1/n^2$. The hypothesis $c>0$ is kept
-because the exercise takes $c$ to be a positive constant; the proof does not use it. This
+/-- **Simultaneous logarithmic bound on row weights.** Assume $n>0$, $c \in \mathbb{R}$, and a
+valid entry probability $p=c\ln(n)/n$. With $m\le n$ independent Bernoulli rows, the probability
+that even one row has at least $(c+3)\ln(n)/\ln2$ ones is at most $1/n^2$. Guruswami, Rudra and
+Sudan take $c > 0$; the statement for arbitrary $c \in \mathbb{R}$ is proved here. This
 controls sparsity of the matrix only; it does not rule out kernel words of sublinear weight.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
@@ -254,7 +254,7 @@ Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-cod
 version of August 26, 2025, §11.7, Exercise 11.15(6), p. 232, asks for a code on the GV bound
 with logarithmic row weight. This result controls row weights alone, with explicit threshold
 and $1/n^2$ failure bound; it does not prove GV distance. -/
-theorem heavy_row_probability {m n : ℕ} (hn : 0 < n) (hm : m ≤ n) {c : ℝ} (_hc : 0 < c)
+theorem heavy_row_probability {m n : ℕ} (hn : 0 < n) (hm : m ≤ n) {c : ℝ}
     (p : unitInterval) (hp : (p : ℝ) = c * log n / n) :
     (law m n p).real {H | ∃ i, (c + 3) * log n / log 2 ≤
       ((univ.filter fun j ↦ H i j = true).card : ℝ)} ≤ 1 / (n : ℝ) ^ 2 := by

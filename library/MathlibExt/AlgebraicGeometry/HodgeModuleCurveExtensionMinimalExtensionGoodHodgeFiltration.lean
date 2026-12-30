@@ -241,7 +241,7 @@ private theorem lattice_le_of_full_fiber {p : ℤ} (hp : ∀ t : ℂ, ‖t‖ < 
   rw [Pi.basisFun_apply, SetLike.mem_coe]
   have hU : Metric.ball (0 : ℂ) 1 ⊆ {t : ℂ | ‖t‖ < 1} := fun t ht ↦ by simpa using ht
   convert latticeEmbedding_const_mem_hodgeLattice C e E (-p)
-    (e.symm (EuclideanSpace.single i 1)) zero_lt_one hU
+    (e.symm (EuclideanSpace.single i 1)) zero_lt_one
     (fun t ht ↦ by rw [neg_neg, hp t (hU ht)]; exact Submodule.mem_top) using 1
   congr 1
   funext j

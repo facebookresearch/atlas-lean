@@ -12,7 +12,11 @@ Together with the sampling characterization: no discrete set $\Gamma \subset \ma
 
 ## Expansion
 
-Locate the separation and upper-density steps in the necessity proof, and the construction of the interpolant in the sufficiency proof. For an outline, see K. Seip, Density theorems for sampling and interpolation in the Bargmann–Fock space, §§2–3, arXiv:math/9204238. There, in §2, Lemma 2.3 (a set of interpolation remains one when a point is added) is what lets Beurling's technique for the corresponding $L^\infty$ problem carry over to necessity, with a slight modification of Beurling's notion $\rho(z; \Gamma)$; in §3 the interpolant is an explicit series built from the function (2) attached to a set uniformly close to a square lattice.
+- Necessity (separation): a uniform bound on the minimum Fock norm of an interpolant for data of unit $\ell^2$ norm.
+- Necessity (strict upper density): stability of interpolation under adjoining one point (§2, Lemma 2.3) and the bound $D^+(\Gamma)<1$ for interpolation sets (modified Beurling quantity $\rho(z; \Gamma)$).
+- Sufficiency: completion to a uniformly separated set at bounded displacement from a square lattice of density below one; growth and derivative estimates for the product (§3, equation (2)); local uniform convergence, a Fock norm bound and the prescribed weighted values of the interpolation series.
+
+For an outline, see K. Seip, Density theorems for sampling and interpolation in the Bargmann–Fock space, §§2–3, arXiv:math/9204238.
 
 ## Depends on
 
@@ -24,8 +28,12 @@ Locate the separation and upper-density steps in the necessity proof, and the co
 
 - [Beurling density in phase space](beurling-density-in-phase-space.md)
 - [Bargmann–Fock sampling and interpolation sets](bargmann-fock-sampling-and-interpolation-sets.md)
+- [Reproducing property of the Fock kernel](../../complex-analysis/analytic-function-spaces/fock-space/fock-eval-clm-apply.md)
+- [Coherent states are unit vectors](../../complex-analysis/analytic-function-spaces/fock-space/norm-fock-coherent.md)
 - [Gaussian overlap of coherent states](../../complex-analysis/analytic-function-spaces/fock-space/norm-inner-fock-coherent-fock-coherent.md)
 - [Segal–Bargmann–Fock space](../time-frequency-representations/segal-bargmann-fock-space.md)
+- [Seip’s product for a perturbed square lattice](seip-perturbed-lattice-product.md)
+- [Seip–Wallstén characterization of Bargmann–Fock sampling sets](seip-bargmann-fock-sampling-characterization.md)
 
 ## Sources
 

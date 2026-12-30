@@ -4,6 +4,7 @@ Drift conditions on a function of the state that prove recurrence and positive r
 
 - [Positive recurrence and stationary probability on a countable state space](stationary-probability-and-positive-recurrence.md)
 - [Foster's recurrence criterion](foster-s-recurrence-criterion.md)
+- [Drift comparison up to a stopping time](drift-comparison-up-to-a-stopping-time.md)
 - [Foster's criterion for positive recurrence](foster-s-criterion-for-positive-recurrence.md)
 - [Convergence of an aperiodic countable Markov chain to stationarity](convergence-of-aperiodic-countable-markov-chains.md)
 - [Drift and hitting bounds for iterated random maps](drift-and-hitting-bounds-for-iterated-random-map/README.md)

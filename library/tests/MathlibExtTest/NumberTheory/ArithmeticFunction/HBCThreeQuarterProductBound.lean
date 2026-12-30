@@ -67,7 +67,7 @@ example : 15 * ∏ i ∈ Icc 1 3, (triple i : ℝ) ≤
   have hne : triple 1 ≠ ⌊1 + ((15 : ℝ) + 16) / 16⌋₊ := by
     rw [hadd, hfloor]
     decide
-  have h := hbcAdmissible_prod_le_of_ne_floor 15 16 3 (by decide) (by decide) (by decide)
+  have h := hbcAdmissible_prod_le_of_ne_floor 15 16 3 (by decide) (by decide)
     (by decide) triple (by decide) (by
       intro i hi hik
       obtain rfl | rfl : i = 1 ∨ i = 2 := by omega
@@ -92,7 +92,7 @@ example : (4 : ℝ) * 2 ^ (2 ^ 2 : ℕ) ≤ 3 ^ (2 ^ 2 : ℕ) ∧
 
 -- A client of the public bound at the shortest allowed length.
 example : (2 : ℝ) * (5 * 6) ≤ 3 ^ 4 - 3 ^ 2 := by
-  have h := hbcAdmissible_prod_le_of_ne_floor 2 1 2 (by decide) (by decide) (by decide)
+  have h := hbcAdmissible_prod_le_of_ne_floor 2 1 2 (by decide) (by decide)
     (by decide) (fun i => i + 4) (by decide) (fun i _ _ => by omega)
     (by norm_num [prod_Icc_succ_top]) (by norm_num) (by norm_num [Nat.floor_eq_iff])
   convert h using 1 <;> norm_num [prod_Icc_succ_top, Real.one_rpow]

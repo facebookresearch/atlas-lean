@@ -2,7 +2,6 @@
 
 - [Treewidth of a conjunctive query](treewidth-of-a-conjunctive-query.md)
 - [Conjunctive queries of bounded treewidth are evaluable in polynomial time](bounded-treewidth-cqs-are-evaluable-in-polynomial-time.md)
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
 - [Generalized hypertreewidth at most one is acyclicity](generalized-hypertreewidth-one-is-acyclicity.md)
 - [The k-consistency procedure for Boolean conjunctive queries](k-consistency-procedure.md)
 - [Conjunctive queries of bounded generalized hypertreewidth are evaluable in polynomial time](bounded-ghw-cqs-are-evaluable-in-polynomial-time.md)

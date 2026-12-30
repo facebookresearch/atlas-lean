@@ -1,7 +1,6 @@
 # $\tau_{-k}$ and partition convolutions modulo a prime
 
-Let $l$ be an odd prime, let $k$ be a
-natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
+Let $l$ be a prime and $k < l$ a natural number (dropping oddness of $l$ and $2 \le k$ is derived here), let $n$ be a natural number, and write $p(s)$ for the number of
 partitions of $s$. Then
 
 $$\tau_{-k}(n + 1) \equiv \sum_{s=0}^{\lfloor n/l \rfloor} \tau_{l-k}(n - ls + 1)\, p(s) \pmod{l},$$

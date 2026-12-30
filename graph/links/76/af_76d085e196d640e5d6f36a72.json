@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-rings/augmentation-ideals-of-group-rings/fox-derivative-change-of-target.md"}], "id": "af_76d085e196d640e5d6f36a72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.FoxCalculus.deriv_comp"}}]}

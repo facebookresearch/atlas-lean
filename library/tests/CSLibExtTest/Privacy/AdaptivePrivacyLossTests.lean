@@ -228,7 +228,7 @@ theorem test_log9 : Real.log 9 = 2 * Real.log 3 := by
 theorem test_decomp_allFalse :
     Real.log 9 = Real.log 3 + Real.log 3 := by
   have hdecomp := transcript_loss_decomp testCoin testK testAdj (Real.log 3) 2
-    false true testK_isDP (Real.log_nonneg (by norm_num)) trivial trivial
+    false true testK_isDP trivial trivial
     testOmega test_mem
   rw [test_mass_false, test_mass_true] at hdecomp
   simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one] at hdecomp

@@ -18,14 +18,17 @@ Neither top component is assumed to preserve $I$.
 ## Proof depends on
 
 - [Series maps and the group law for higher derivations](composition.md)
-- [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
+- [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md), for truncations
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
-
-## Expansion
-
-Use Hypothesis 3.7, not an unrestricted integrability assumption at powers of $p$. The proof inducts on $s$ and adjusts components away from multiples of $e$ by composing logarithmic correcting sequences. The index bounds and successive removal lemmas of §3 are needed to keep the error at the last index ideal-preserving.
+- [Logarithmic integrals of higher derivations](logarithmic-integrals.md)
+- [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md), for the subgroup of logarithmic sequences
+- [Right composition by a logarithmic sequence preserves the final obstruction](composition-preserves-top-obstruction.md)
+- [A component outside an additively closed set of indices is a derivation](component-outside-an-additive-set-is-a-derivation.md)
+- [A logarithmic integral spaced to start at a given index](spaced-logarithmic-corrections.md)
+- [A sequence supported on the multiples of an integer is a spaced sequence](sequences-supported-on-multiples.md)
 
 ## Sources
 
 - M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §3.2, Hypothesis 3.7, p. 16, and Theorem 3.14, pp. 18–20, in its prime-characteristic application; the theorem itself is conditional on that hypothesis. Published in *Journal of Pure and Applied Algebra* 224 (2020), article 106209.
+- The proof given with this page, by induction on $s$, is derived here.

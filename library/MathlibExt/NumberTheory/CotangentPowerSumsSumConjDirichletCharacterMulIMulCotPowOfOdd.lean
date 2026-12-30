@@ -757,7 +757,7 @@ private lemma derivative_sum {n : ℕ} (hn : 2 ≤ n) (χ : DirichletCharacter �
 -- Keep only the coefficient indices of the same parity as the exponent. The constant
 -- term in the zeroth derivative disappears because in that case the character is odd.
 open Classical in
-private lemma character_cot_power_sum {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
+private lemma character_cot_power_sum {n r : ℕ} (hn : 2 ≤ n)
     (χ : DirichletCharacter ℂ n) (hχ : χ (-1) = (-1) ^ r)
     (P : ℕ → Prop) [DecidablePred P] (hP : ∀ j, P j ↔ j % 2 = r % 2) :
     ∑ k ∈ (Icc 1 n).filter (fun k => Nat.Coprime k n),
@@ -780,7 +780,7 @@ private lemma character_cot_power_sum {n r : ℕ} (hn : 2 ≤ n) (hr : 1 ≤ r)
         (c + ∑ j ∈ J, (cotangentPowerCoeff r j : ℂ) *
           (Complex.I ^ j * ((iteratedDeriv (j - 1) Real.cot (Real.pi * k / n) : ℝ) : ℂ))) := by
       refine sum_congr rfl fun k hk ↦ ?_
-      rw [I_mul_cot_pow_eq_sum_iteratedDeriv_cot r hr _
+      rw [I_mul_cot_pow_eq_sum_iteratedDeriv_cot r _
         (angle_sin_ne_zero (coprime_angle hn hk))]
       simp only [mul_assoc, c, J]
       congr 2
@@ -848,13 +848,13 @@ public theorem sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_odd {n : ℕ} (h
               (((Polynomial.bernoulli j).eval ((k : ℚ) / χ.conductor) : ℚ) : ℂ) *
                 χ.primitiveCharacter k)
     := by
-  have hr₁ : 1 ≤ r := by obtain ⟨t, ht⟩ := hr; omega
   simpa only [root, hr.neg_one_pow, neg_add_cancel, zero_div, zero_mul, zero_add, neg_one_mul]
-    using character_cot_power_sum hn hr₁ χ (by rw [hr.neg_one_pow, hχ]) Odd
+    using character_cot_power_sum (r := r) hn χ (by rw [hr.neg_one_pow, hχ]) Odd
       (fun j ↦ by rw [Nat.odd_iff, Nat.odd_iff.mp hr])
 
 open Classical in
-/-- **Girstmair's cotangent power sums, even case.** Let $n \ge 2$, let $r \ge 2$ be even, and let
+/-- **Girstmair's cotangent power sums, even case.** Let $n \ge 2$, let $r$ be even (Girstmair
+assumes $r \ge 2$; the case $r = 0$, where the sum over $j$ is empty, is derived here), and let
 $\chi$ be a complex Dirichlet character modulo $n$ with $\chi(-1) = 1$. Let $f$ be the conductor
 of $\chi$, $\chi_f$ the primitive character modulo $f$ attached to $\chi$, and $c_{r,j}$
 Girstmair's cotangent power coefficients. Write
@@ -875,7 +875,7 @@ $y(\chi \mid 1)$ (Equation (11)).
 Source: Kurt Girstmair, *Cotangent Power Sums and Character Coordinates*, INTEGERS 25 (2025),
 Article A63, Theorem 1, second case (`integers-2025-A63-thm-1`). -/
 public theorem sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_even {n : ℕ} (hn : 2 ≤ n)
-    {r : ℕ} (hr0 : r ≠ 0) (hr : Even r) (χ : DirichletCharacter ℂ n) (hχ : χ (-1) = 1) :
+    {r : ℕ} (hr : Even r) (χ : DirichletCharacter ℂ n) (hχ : χ (-1) = 1) :
     ∑ k ∈ (Finset.Icc 1 n).filter (fun k => Nat.Coprime k n),
         starRingEnd ℂ (χ k) * (Complex.I * Real.cot (Real.pi * k / n)) ^ r =
       (∑ k ∈ Finset.Icc 1 χ.conductor, starRingEnd ℂ (χ.primitiveCharacter k) *
@@ -889,7 +889,7 @@ public theorem sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_even {n : ℕ} (
                 (((Polynomial.bernoulli j).eval ((k : ℚ) / χ.conductor) : ℚ) : ℂ) *
                   χ.primitiveCharacter k)) := by
   simpa only [root, hr.neg_one_pow, show ((1 : ℂ) + 1) / 2 = 1 by norm_num, one_mul]
-    using character_cot_power_sum hn (Nat.pos_of_ne_zero hr0) χ (by rw [hr.neg_one_pow, hχ]) Even
+    using character_cot_power_sum (r := r) hn χ (by rw [hr.neg_one_pow, hχ]) Even
       (fun j ↦ by rw [Nat.even_iff, Nat.even_iff.mp hr])
 
 end

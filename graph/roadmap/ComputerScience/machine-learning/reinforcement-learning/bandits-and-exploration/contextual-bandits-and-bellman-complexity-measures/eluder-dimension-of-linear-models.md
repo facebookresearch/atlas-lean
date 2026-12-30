@@ -1,18 +1,13 @@
 # Eluder dimension of linear models
 
-Let $\mathcal{X}$ be a set, let $p \ge 1$ be an integer, let $C_\theta$ and $C_\phi$ be real numbers, let $\phi :
-\mathcal{X} \to \mathbb{R}^p$ satisfy $\lVert \phi(x) \rVert_2 \le C_\phi$ for every $x \in \mathcal{X}$, and let
-$\mathcal{F} = \{f \mid f(x) = \theta\phi(x) \text{ for } \theta \in \mathbb{R}^{1 \times p}, \lVert \theta \rVert_2 \le
-C_\theta\}$, where $\lVert \theta \rVert_2$ is the Euclidean norm of the row $\theta$. Then for every $\varepsilon > 0$
-the [eluder dimension](eluder-dimension.md) of $\mathcal{F}$ satisfies
+Let $\mathcal{X}$ be a set, let $p$ be a natural number, let $C_\theta$ and $C_\phi$ be real numbers, let $\phi : \mathcal{X} \to \mathbb{R}^p$ satisfy $\lVert \phi(x) \rVert_2 \le C_\phi$ for every $x \in \mathcal{X}$, and let $\mathcal{F}$ be a set of functions on $\mathcal{X}$ each of which is $f(x) = \theta\phi(x)$ for some $\theta \in \mathbb{R}^{1 \times p}$ with $\lVert \theta \rVert_2 \le C_\theta$, where $\lVert \theta \rVert_2$ is the Euclidean norm of the row $\theta$. Then for every $\varepsilon > 0$ the [eluder dimension](eluder-dimension.md) of $\mathcal{F}$ is finite and satisfies
 
 $$
 \dim_E(\mathcal{F}, \varepsilon)
   \le 3p \, \frac{e}{e - 1} \log\Big[\Big(1 + \Big(\frac{2C_\phi C_\theta}{\varepsilon}\Big)^2\Big) 3\Big] + 1,
 $$
 
-where $e$ is Euler's number and $\log$ is the
-[natural logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md).
+where $e$ is Euler's number and $\log$ is the natural logarithm. No sign is assumed on $C_\phi$ and $C_\theta$: when one is negative, $\mathcal{X}$ or $\mathcal{F}$ is empty and the bound holds as well. The case $p = 0$ is included. The class of the source, all the functions $\theta\phi(x)$ with $\lVert \theta \rVert_2 \le C_\theta$, is the case where $\mathcal{F}$ is the whole class, with $p \ge 1$.
 
 ## Remarks
 
@@ -28,7 +23,7 @@ $(\mathcal{F}, \epsilon)$-dependent on $\{x_1, ..., x_n\} \subseteq \mathcal{X}$
 \mathcal{F}$, the bound $\sum_{i=1}^n \lVert f(x_i) - \tilde f(x_i) \rVert_2^2 \le \epsilon^2$ forces $\lVert f(x) -
 \tilde f(x) \rVert_2 \le \epsilon$. Osband and Van Roy's Definition 3 (p. 5) then takes $\dim_E(\mathcal{F}, \epsilon)$ to be the greatest
 length of a sequence in $\mathcal{X}$ each of whose terms is $(\mathcal{F}, \epsilon')$-independent of the earlier
-ones, for one $\epsilon' \ge \epsilon$. The statement above is their case $n = 1$, where $\theta \in \mathbb{R}^{1
+ones, for one $\epsilon' \ge \epsilon$. The statement above, for $\mathcal{F}$ the whole class with $p \ge 1$, is their case $n = 1$, where $\theta \in \mathbb{R}^{1
 \times p}$ and $4n - 1 = 3$.
 
 *Russo and Van Roy.* Their Example 7 (Section 7.2, p. 20) treats a $d$-dimensional linear model $f_\rho(a) := \langle
@@ -48,11 +43,6 @@ C_\theta/\epsilon$.
 *The two classes.* Russo and Van Roy take a set $\Theta \subset \mathbb{R}^d$ of parameters with $\lVert \rho \rVert_2
 \le S$ for $\rho \in \Theta$, and real values $\theta^T \phi(a)$. Osband and Van Roy take every $\theta \in
 \mathbb{R}^{n \times p}$ with $\lVert \theta \rVert_2 \le C_\theta$, and values in $\mathbb{R}^n$.
-
-## Depends on
-
-- [Eluder dimension](eluder-dimension.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

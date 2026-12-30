@@ -547,8 +547,6 @@ section Haplotypes
 
 variable {M : ℕ}
 
-private lemma cumulant_eq (θ : Haplotype M → ℝ) : cumulant θ = cumOf (moment θ) := rfl
-
 private lemma moment_empty (θ : Haplotype M → ℝ) (hθsum : ∑ h, θ h = 1) : moment θ ∅ = 1 := by
   simp [moment, hθsum]
 

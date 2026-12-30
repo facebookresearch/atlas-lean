@@ -138,11 +138,11 @@ theorem norm_le_wimanMaximumModulus {f : ℂ → ℂ} {r : ℝ} {z : ℂ}
       ((continuous_norm.comp hf).continuousOn)
   · exact ⟨z, by simpa [Metric.mem_sphere, abs_of_nonneg hr] using hz, rfl⟩
 
-/-- **Cubing a Wiman 2/3 bound.** Let $M$ and $\mu$ be real numbers with $M \ge 0$,
-$\mu \ge 0$ and $\log \mu \ge 0$, where $\log$ is the real logarithm with $\log 0 = 0$.
-If $M \le \mu (\log \mu)^{2/3}$, then $M^3 \le \mu^3 (\log \mu)^2$. -/
+/-- **Cubing a Wiman 2/3 bound.** Let $M$ and $\mu$ be real numbers with $M \ge 0$ and
+$\log \mu \ge 0$, where $\log$ is the real logarithm with $\log 0 = 0$ (dropping $\mu \ge 0$ is
+derived here). If $M \le \mu (\log \mu)^{2/3}$, then $M^3 \le \mu^3 (\log \mu)^2$. -/
 theorem cube_le_cube_mul_log_sq_of_wiman {M μ : ℝ}
-    (hM : 0 ≤ M) (_hμ : 0 ≤ μ) (hlog : 0 ≤ Real.log μ)
+    (hM : 0 ≤ M) (hlog : 0 ≤ Real.log μ)
     (hWiman : M ≤ μ * Real.log μ ^ (2 / 3 : ℝ)) :
     M ^ 3 ≤ μ ^ 3 * Real.log μ ^ 2 := by
   calc

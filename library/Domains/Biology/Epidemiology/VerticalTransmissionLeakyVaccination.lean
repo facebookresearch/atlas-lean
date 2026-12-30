@@ -56,8 +56,8 @@ All results hold for admissible parameters (`Params.IsAdmissible`).
   equilibrium in `Ω`) and `existsUnique_endemic` (for `R₀ > 1`, exactly one equilibrium in `Ω`
   has `E > 0`).
 
-Theorem 2, the global stability of `P₀` for `R₀ ≤ 1`, is stated in
-`WantedExt.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationWanted`. Theorem 3, on
+Theorem 2, the global asymptotic stability of `P₀` in `Ω` for `R₀ ≤ 1`, is proved in
+`Domains.Biology.Epidemiology.VerticalTransmissionDFEStability`. Theorem 3, on
 global stability of the endemic equilibrium, is proved in
 `Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationEndemicGloballyStable`.
 

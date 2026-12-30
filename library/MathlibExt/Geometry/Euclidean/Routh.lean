@@ -18,9 +18,6 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 namespace MetaMathlibExt
 
-private lemma Esymm_ofLp (w : Fin 2 → ℝ) (j : Fin 2) :
-    ((EuclideanSpace.equiv (Fin 2) ℝ).symm w).ofLp j = w j := by simp
-
 private lemma E_apply_ofLp (z : EuclideanSpace ℝ (Fin 2)) (j : Fin 2) :
     (EuclideanSpace.equiv (Fin 2) ℝ) z j = z.ofLp j := by simp
 

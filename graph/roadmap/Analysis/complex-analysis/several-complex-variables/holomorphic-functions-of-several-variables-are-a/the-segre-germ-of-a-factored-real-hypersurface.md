@@ -16,10 +16,7 @@ where $\rho$ is real-valued and real-analytic. Then $M$ contains the complex hyp
 
 - [Comap](../rings-of-convergent-power-series/comap.md): once the holomorphic complexification $R(z,\zeta,\tau)$ of $\rho$ is available, compose its germ with the complex-linear map $(z,w)\mapsto(z,0,w/2)$. Freezing the independent variables corresponding to $\bar z,\bar w$ at zero gives $w/(2i)=(w/2)R(z,0,w/2)$.
 - [Is Unit iff eval At Zero ne zero](../rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): after multiplying by two, the left side minus the right side factors as $w(1/i-R(z,0,w/2))$. The second factor has value $1/i$ at the origin, so it is a unit there. The zero set germ is consequently $w=0$, which already satisfies the real equation.
-
-## Expansion
-
-Attach the local holomorphic complexification of the real-analytic coefficient in independent variables, as used in the Segre construction on pp. 198–199 (Proposition 3.1.5, pp. 106–107).
+- [Local complexification in independent conjugate coordinates](local-complexification-in-independent-conjugate-coordinates.md): apply the theorem on $\mathbb C^n$ to $f(z,w)=\rho(z,\bar z,\operatorname{Re}w)$, obtaining its unique holomorphic complexification germ $\widetilde R(z,w,\zeta,\eta)$, where $\zeta$ and $\eta$ are independent coordinates corresponding to $\bar z$ and $\bar w$. Define $R(z,\zeta,\tau)=\widetilde R(z,\tau,\zeta,\tau)$. For real $t$ near zero, $R(z,\bar z,t)=f(z,t)=\rho(z,\bar z,t)$; in particular, $R(0,0,0)=0$. Since $R(z,\zeta,(w+\eta)/2)$ restricts to $f(z,w)$ on $(\zeta,\eta)=(\bar z,\bar w)$, uniqueness identifies it with $\widetilde R$. On the same diagonal, $\frac{w-\eta}{2i}-\frac{w+\eta}{2}R(z,\zeta,(w+\eta)/2)$ restricts to the real defining function $\operatorname{Im}w-(\operatorname{Re}w)f(z,w)$, so it is that function’s unique holomorphic complexification, as used in §6.8, Example 6.8.3, pp. 199–200.
 
 ## Sources
 

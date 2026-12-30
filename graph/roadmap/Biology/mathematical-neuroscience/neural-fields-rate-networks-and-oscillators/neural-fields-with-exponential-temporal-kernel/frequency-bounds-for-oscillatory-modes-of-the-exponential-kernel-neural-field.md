@@ -12,7 +12,8 @@ On a neutral mode, $|L(i\omega)|\le|\beta|\,\big|\tfrac{i\omega}{\alpha+i\omega}
 
 ## Depends on
 
-- [No static bifurcations and a stability bound for the exponential-kernel neural field](no-static-bifurcations-and-stability-bound-for-the-exponential-kernel-neural-field.md)
+- [Exponential kernel forbids static bifurcations](exponential-kernel-forbids-static-bifurcations.md)
+- [Stability bound for the exponential-kernel field](stability-bound-for-the-exponential-kernel-field.md)
 
 ## Sources
 

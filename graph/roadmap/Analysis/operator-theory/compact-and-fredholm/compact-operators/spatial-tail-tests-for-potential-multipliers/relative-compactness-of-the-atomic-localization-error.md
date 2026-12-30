@@ -20,10 +20,16 @@ is relatively compact with respect to $H$: $K(H-iI)^{-1}$ is compact. The attrac
 - [Vanishing resolvent tails imply relative compactness](vanishing-resolvent-tails-imply-relative-compactness.md): apply the criterion to each localized nuclear term using its zero free relative bound and to each bounded gradient-square multiplier using its vanishing exterior supremum.
 - [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): sum the compact products for the finitely many localization terms.
 - [Almost everywhere bound for a multiplication operator](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-apply-le-of-ae-bound.md): on the exterior support of a cutoff the nuclear multiplier is bounded by $\gamma_{ne}/(CR)$; no such global bound is assumed at the nucleus.
+- [Self-adjointness of the free Laplacian](../../../integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md)
+- [Relative bound from resolvents at large parameters](../relative-bounds-and-compact-resolvent-products/relative-bound-from-high-energy-resolvents.md)
+- [Banach's fixed-point theorem: existence](../../../../fixed-point-theory/banach-contraction-principle/fixed-point-is-fixed-pt.md)
+- [Surjectivity at conjugate shifts implies self-adjointness](../../../spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/surjective-shifts-imply-self-adjointness.md)
+- [The spectrum of a self-adjoint operator from its interval projections](../../../spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Relative compactness after changing the reference operator](../relative-bounds-and-compact-resolvent-products/compactness-after-changing-the-reference-operator.md)
 
 ## Expansion
 
-Attach the lifted Coulomb relative operator bound zero (Theorem 11.1, p. 277) and the transfer of relative compactness from $H_0$ to $H=H_0+V^{(N)}$ for a symmetric perturbation of relative bound below one (Lemma 6.23, p. 173), as used on pp. 280–281.
+The remaining prerequisite is that the $N$-body Coulomb potential $V^{(N)}$ is $H_0$-bounded with relative operator bound zero on $L^2(\mathbb R^{3N})$ (Theorem 11.1, p. 277).
 
 ## Sources
 

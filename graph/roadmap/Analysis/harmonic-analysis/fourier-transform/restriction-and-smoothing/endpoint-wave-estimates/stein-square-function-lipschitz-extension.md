@@ -15,7 +15,9 @@ The radius integral is extended nonnegative, and conversion to a real takes infi
 
 ## Proof depends on
 
-- [Stein square-function bound on Schwartz data](../stein-bochner-riesz-radius-square-function.md), after identifying the literal radius derivative with the angular multiplier written above.
+- [Radius derivative multiplier](../bochner-riesz-radius-derivative.md) to identify the two square functions before conversion to real values
+- [Exact square mean](../stein-square-function-l2.md) for $p=2$
+- [Strict sufficiency conjecture on Schwartz data](../stein-square-function-strict-sufficiency.md) for $2<p<\infty$
 
 ## Proof outline
 

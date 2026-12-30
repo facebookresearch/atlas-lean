@@ -7,19 +7,29 @@ Let $E$ be a compact metric space and $(K_t)_{t \ge 0}$ a family of Markov kerne
 
 ## Depends on
 
+- [Markov kernels](../../../../../Probability/kernels/markov-kernels/a-probability-law-at-every-input.md)
+- [Product σ-field on the space of all paths](../../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-space-pi.md)
+- [Markov law at a finite set of times](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/finite-law.md)
 - [Path-space measure of a Markov semigroup](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/path-measure.md)
+- [Compact-open topology on the space of continuous paths](../../../../../Topology/function-spaces/compact-open-topology/the-compact-open-topology.md)
+- [Borel σ-field of a topological space](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Law of a measurable map as a pushforward measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/pushforward-measures/transporting-a-measure-along-a-function.md)
 
 ## Proof depends on
 
+- [Ordered finite projections of the Markov path measure](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/map-ordered-path-measure.md)
+- [Finite-dimensional kernel in the initial state at ordered times](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/finite-chain-kernel.md)
 - [Dynkin's π–λ theorem](../../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Continuous modified Wright–Fisher process](modified-process.md)
+- [Finite-dimensional laws of the interval-valued neutral Wright–Fisher realization](../neutral-wright-fisher-martingale-problem/map-modified-state-comp-eq-finite-chain.md)
 
 ## Expansion
 
 A full proof page must still establish:
 
 - the equality of the Borel and cylinder $\sigma$-fields on $C([0, \infty), E)$ for separable metric $E$;
-- uniqueness of $Q_x$ from its finite-dimensional laws, and measurability in $x$ on cylinder sets, extended by a $\pi$–$\lambda$ argument;
-- the neutral case: $Q_x$ is the law of the [continuous modified Wright–Fisher process](modified-process.md) started at $x$.
+- uniqueness of $Q_x$ from its finite-dimensional laws, and measurability of $x \mapsto Q_x(A)$ for all Borel sets $A$ whenever it holds for all cylinder sets;
+- the neutral case: $Q_x$ is the law of the continuous modified Wright–Fisher process started at $x$.
 
 ## Sources
 

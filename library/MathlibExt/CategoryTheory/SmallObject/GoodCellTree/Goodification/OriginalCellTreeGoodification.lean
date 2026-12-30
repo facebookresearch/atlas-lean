@@ -44,7 +44,7 @@ structure CellTreeGoodification where
   history : letI : WellFoundedLT P := O.wellFoundedLT
     CompleteRefiningHistory O M chi
 
-variable [HasPushouts C] [IsCardinalLocallyPresentable C chi]
+variable [IsCardinalLocallyPresentable C chi]
   (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
   (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
 
@@ -56,7 +56,7 @@ def cellTreeGoodification : CellTreeGoodification O M chi := by
 include hSource hTarget in
 /-- A goodification of `O` exists for these inputs alone: a cell tree `O` on
 the carrier `P`, chosen lower-set colimit data `M` for `O.diagram`, a regular
-cardinal `chi`, pushouts in `C`, `chi`-local presentability of `C`, and
+cardinal `chi`, `chi`-local presentability of `C` (which supplies pushouts), and
 `chi`-presentability of both endpoints `(s (O.label p)).left` and
 `(s (O.label p)).right` of the label arrow of every vertex `p`. Neither a
 compact root, nor a bound on the original vertex carrier, nor an already built

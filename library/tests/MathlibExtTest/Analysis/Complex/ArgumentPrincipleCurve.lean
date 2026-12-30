@@ -65,7 +65,7 @@ example : (2 * π * I)⁻¹ * ∫ᶜ z in circlePath 0 1,
     rw [meromorphicOrderAt_rational]
     simp [h0, h3, h12]
   obtain ⟨-, h⟩ := MeromorphicOn.argument_principle isOpen_univ (fun z _ => by fun_prop)
-    (isPiecewiseC1_circlePath 0 1) injOn_circlePath_zero_one windingNumber_circlePath_zero_one
+    (isPiecewiseC1_circlePath 0 1) windingNumber_circlePath_zero_one
     (subset_univ _) (subset_univ _) hγf
   rw [h, inside_range_circlePath_zero_one]
   -- Inside the unit circle the zero divisor is `2 • [0]` and the pole divisor is `[1/2]`.

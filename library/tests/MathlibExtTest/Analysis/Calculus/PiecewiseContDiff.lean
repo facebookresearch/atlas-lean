@@ -23,8 +23,7 @@ example : ContDiffOn ℝ 1 ((Icc (-1 : ℝ) 0).piecewise (fun _ ↦ 0) (fun x �
     (Icc (-1 : ℝ) 1) := by
   have hf : ContDiff ℝ 1 (fun _ : ℝ ↦ (0 : ℝ)) := contDiff_const
   have hg : ContDiff ℝ 1 (fun x : ℝ ↦ x ^ 2) := by fun_prop
-  refine contDiffOn_piecewise_Icc (n := 1) (by norm_num) (by norm_num)
-    hf.contDiffOn hg.contDiffOn ?_
+  refine contDiffOn_piecewise_Icc (n := 1) hf.contDiffOn hg.contDiffOn ?_
   intro k hk
   have hk' : k ≤ 1 := by exact_mod_cast hk
   interval_cases k

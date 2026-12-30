@@ -40,7 +40,7 @@ private theorem three_sub_two : (((3 : ℕ) : ℤ) - ((2 : ℕ) : ℤ)) = 1 := b
 -- At `n = 0`, both sides are `τ₁(1) * p(0) = 1`.
 example : generalizedTau (-2) 1 ≡ 1 [ZMOD 3] := by
   have h := (generalizedTau_neg_succ_modEq_partition_convolution
-    2 (by decide) 3 Nat.prime_three (by decide) (by decide) 0).1
+    2 3 Nat.prime_three (by decide) 0).1
   refine h.trans ?_
   rw [show (0 : ℕ) / 3 + 1 = 1 from by decide, Finset.sum_range_one, three_sub_two]
   simp only [mul_zero, Nat.sub_zero, zero_add, Nat.cast_one, Fintype.card_unique,
@@ -50,7 +50,7 @@ example : generalizedTau (-2) 1 ≡ 1 [ZMOD 3] := by
 -- At `n = 2`, the single term is `τ₁(3) * p(0) = -1`.
 example : generalizedTau (-2) 3 ≡ -1 [ZMOD 3] := by
   have h := (generalizedTau_neg_succ_modEq_partition_convolution
-    2 (by decide) 3 Nat.prime_three (by decide) (by decide) 2).1
+    2 3 Nat.prime_three (by decide) 2).1
   refine h.trans ?_
   rw [show (2 : ℕ) / 3 + 1 = 1 from by decide, Finset.sum_range_one, three_sub_two]
   simp only [mul_zero, Nat.sub_zero, Nat.reduceAdd, Fintype.card_unique, Nat.cast_one,
@@ -60,7 +60,7 @@ example : generalizedTau (-2) 3 ≡ -1 [ZMOD 3] := by
 -- At `n = 5`, the two terms `τ₁(6) * p(0)` and `τ₁(3) * p(1)` cancel.
 example : generalizedTau (-2) 6 ≡ 0 [ZMOD 3] := by
   have h := (generalizedTau_neg_succ_modEq_partition_convolution
-    2 (by decide) 3 Nat.prime_three (by decide) (by decide) 5).1
+    2 3 Nat.prime_three (by decide) 5).1
   refine h.trans ?_
   rw [show (5 : ℕ) / 3 + 1 = 2 from by decide, Finset.sum_range_succ, Finset.sum_range_succ]
   simp only [Finset.sum_range_zero, zero_add, three_sub_two, mul_one, mul_zero, Nat.sub_zero,
@@ -72,7 +72,7 @@ example : generalizedTau (-2) 6 ≡ 0 [ZMOD 3] := by
 example : (∑ a ∈ Finset.Nat.antidiagonalTuple 2 5,
     ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡ 0 [ZMOD 3] := by
   have h := (generalizedTau_neg_succ_modEq_partition_convolution
-    2 (by decide) 3 Nat.prime_three (by decide) (by decide) 5).2
+    2 3 Nat.prime_three (by decide) 5).2
   refine h.trans ?_
   rw [show (5 : ℕ) / 3 + 1 = 2 from by decide, Finset.sum_range_succ, Finset.sum_range_succ]
   simp only [Finset.sum_range_zero, zero_add, three_sub_two, mul_one, mul_zero, Nat.sub_zero,
@@ -84,7 +84,7 @@ example : (∑ a ∈ Finset.Nat.antidiagonalTuple 2 5,
 example : (∑ a ∈ Finset.Nat.antidiagonalTuple 2 2,
     ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡ -1 [ZMOD 3] := by
   have h := (generalizedTau_neg_succ_modEq_partition_convolution
-    2 (by decide) 3 Nat.prime_three (by decide) (by decide) 2).2
+    2 3 Nat.prime_three (by decide) 2).2
   refine h.trans ?_
   rw [show (2 : ℕ) / 3 + 1 = 1 from by decide, Finset.sum_range_one, three_sub_two]
   simp only [mul_zero, Nat.sub_zero, Nat.reduceAdd, Fintype.card_unique, Nat.cast_one,

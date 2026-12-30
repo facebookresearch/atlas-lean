@@ -4,13 +4,15 @@ No algorithm decides, given a constrained homogeneous random walk in the nonnega
 
 For $C>0$ let $X_C=\{z\in\mathbb Z_+^d:\sum_iz_i< C\}$. The walk *started at* $a\in\mathbb Z_+^d$ is *stable* if there is $C>0$ such that, with probability $1$, the walk with $Q(0)=a$ visits $X_C$ infinitely often; this is the formulation of Poonen's survey, the one in which the starting point is part of the instance. Gamarnik's Definition 1 of the 2007 paper (*positive recurrence*) also requires the expected hitting time of $X_C$ to be finite from every state, and does not depend on a starting point. The dimension $d\ge0$ is part of the input, and the transition probabilities are rational numbers, given as fractions of integers.
 
-**Theorem (Gamarnik).** There is no algorithm that decides, given the dimension $d$, the rational transition probabilities $p(\Lambda,\Delta)$ of a [constrained homogeneous random walk](constrained-homogeneous-random-walks.md) in $\mathbb Z_+^d$ and a starting point $a\in\mathbb Z_+^d$, whether the walk started at $a$ is stable in this sense. This remains undecidable when all the probabilities are $0$ or $1$, i.e. for deterministic walks.
+**Theorem (Gamarnik).** There is no algorithm that decides, given the dimension $d$, the rational transition probabilities $p(\Lambda,\Delta)$ of a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$ and a starting point $a\in\mathbb Z_+^d$, whether the walk started at $a$ is stable in this sense. This remains undecidable when all the probabilities are $0$ or $1$, i.e. for deterministic walks.
 
 As a remark, the same holds, by the 2002 paper as summarized in Section 7 of the 2007 paper, for the stability of a single-station queueing system: $I$ part types, type $i$ visiting the station $J_i$ times with unit service time per visit, one part of type $i$ arriving at each multiple of a fixed integer $M$ with probability $p_i$, independently for all multiples and all types, the system $(Q, u)$ being *stable* if some finite $C$ bounds the total number of parts for infinitely many $t$ with probability $1$, and the scheduling following a *generalized priority* policy $u$, i.e. a policy whose scheduling decision is a fixed function of which buffers are nonempty.
 
 ## Depends on
 
-- [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks.md)
+- [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
+- [Markov chain of a constrained walk](constrained-homogeneous-random-walks.md)
+- [Deterministic constrained walks](deterministic-constrained-walks.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

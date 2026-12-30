@@ -47,10 +47,10 @@ namespace HopfFinitePartAux
 
 section Away
 
-variable {H : Type*} [CommRing H]
+variable {H : Type*} [CommSemiring H]
 
 private theorem eq_zero_of_subsingleton_away {g : H} (hg : IsIdempotentElem g)
-    (L : Type*) [CommRing L] [Algebra H L] [IsLocalization.Away g L] [Subsingleton L] :
+    (L : Type*) [CommSemiring L] [Algebra H L] [IsLocalization.Away g L] [Subsingleton L] :
     g = 0 := by
   have h : algebraMap H L 1 = algebraMap H L 0 := Subsingleton.elim _ _
   obtain ⟨⟨c, n, rfl⟩, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers g) L).1 h
@@ -62,19 +62,26 @@ private theorem eq_zero_of_subsingleton_away {g : H} (hg : IsIdempotentElem g)
 
 end Away
 
-section Local
+section LocalSemiring
 
-variable {R : Type*} [CommRing R] [IsLocalRing R] {H : Type*} [CommRing H] [Algebra R H]
+variable {R : Type*} [CommSemiring R] [IsLocalRing R]
 
-/-- Let `R` be a commutative local ring, let `A` and `B` be commutative `R`-algebras, and let
-`φ : A →ₐ[R] B`. If the maximal ideal of `R` extends to the unit ideal of `A`, then it extends
-to the unit ideal of `B`. -/
-private theorem map_maximalIdeal_eq_top_of_algHom {A B : Type*} [CommRing A] [CommRing B]
+/-- Let `R` be a commutative local semiring, let `A` and `B` be commutative `R`-algebras (over
+commutative semirings), and let `φ : A →ₐ[R] B`. If the maximal ideal of `R` extends to the unit
+ideal of `A`, then it extends to the unit ideal of `B`. The case of a commutative local ring and
+commutative rings `A` and `B` is a special case. -/
+private theorem map_maximalIdeal_eq_top_of_algHom {A B : Type*} [CommSemiring A] [CommSemiring B]
     [Algebra R A] [Algebra R B] (φ : A →ₐ[R] B)
     (hgen : Ideal.map (algebraMap R A) (IsLocalRing.maximalIdeal R) = ⊤) :
     Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R) = ⊤ := by
   have h := congrArg (Ideal.map (φ : A →+* B)) hgen
   rwa [Ideal.map_top, Ideal.map_map, AlgHom.comp_algebraMap] at h
+
+end LocalSemiring
+
+section Local
+
+variable {R : Type*} [CommRing R] [IsLocalRing R] {H : Type*} [CommRing H] [Algebra R H]
 
 private theorem mul_eq_zero_of_finite_away_of_map_maximalIdeal_eq_top {e f : H}
     (he : IsIdempotentElem e) (hf : IsIdempotentElem f)
@@ -147,7 +154,7 @@ end Local
 
 section MapAlong
 
-variable {R : Type*} [CommRing R] {H H' : Type*} [CommRing H] [CommRing H']
+variable {R : Type*} [CommSemiring R] {H H' : Type*} [CommSemiring H] [CommSemiring H']
   [Algebra R H] [Algebra R H']
 
 private theorem finite_away_map (φ : H →ₐ[R] H') (hφ : Function.Surjective φ) {g : H}

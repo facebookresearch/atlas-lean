@@ -18,24 +18,25 @@ open scoped Topology
 open MathlibExt.InformationTheory.FDivergence (fDiv)
 
 /-- **Local curvature puts a Pearson floor on fixed-prior divergence contraction.**
-Let a finite channel $W$ have nonnegative probability rows, and let a strictly positive
+Let a finite matrix $W$ have rows summing to $1$, and let a strictly positive
 reference input law $q$ induce a strictly positive output law. Assume a generator has the
 expansion $f(1+h)=ah+h^2g(h)$, with $g$ continuous at zero and $g(0)>0$. If a real factor
 $c$ bounds the output $f$-divergence by $c$ times input divergence from $q$ for every input
 law, the identical bound holds for Pearson divergence. Here $D_f(p\Vert q)=\sum qf(p/q)$
-and Pearson uses the generator $(u-1)^2$. The proof does not use the nonnegativity of $W$.
+and Pearson uses the generator $(u-1)^2$.
 Only the behavior near one drives the comparison.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §33.4, (33.13), p. 638, states the fixed-input Pearson coefficient bound for
 twice continuously differentiable divergence generators with positive second derivative at one.
-For finite channels with positive reference input and output masses, this formalization proves
-the comparison from the stated quadratic expansion, without assuming global smoothness or
-convexity.
+For finite matrices `W` with row sums `1` and positive reference input and output masses, this
+formalization proves the comparison from the stated quadratic expansion, without assuming
+entrywise nonnegativity of `W`, global smoothness, or convexity (Polyanskiy and Wu assume a
+Markov channel `0 ≤ W x y`; the statement without entrywise nonnegativity is derived here).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem pearson_floor_contraction {X Y : Type u} [Fintype X] [Fintype Y] (q : X → ℝ)
     (W : X → Y → ℝ) (q0 : ∀ x, 0 < q x) (qn : ∑ x, q x = 1)
-    (_w0 : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1)
+    (wn : ∀ x, ∑ y, W x y = 1)
     (f g : ℝ → ℝ) (a c : ℝ) (expansion : ∀ h, f (1 + h) = a * h + h ^ 2 * g h)
     (cg : ContinuousAt g 0) (g0 : 0 < g 0) :
     let out := fun (p : X → ℝ) y => ∑ x, p x * W x y

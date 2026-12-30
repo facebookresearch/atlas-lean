@@ -25,6 +25,14 @@
 - [The class coNP](co-np.md)
 - [The P versus NP question](the-p-versus-np-problem.md)
 
+## Reading path: reductions
+
+To see how problems in these classes are compared, start with the definition,
+then follow a worked example:
+
+1. [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+2. [SAT reduces to 3SAT](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat-dec-poly-many-one-red-sat3-dec.md)
+
 ## Canonical machine classes
 
 - [Boolean closure of canonical P](boolean-closure-of-canonical-p/README.md)

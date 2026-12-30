@@ -12,7 +12,7 @@ An EJR violation by an $\ell$-cohesive group yields a commonly approved candidat
 - [Extended justified representation](extended-justified-representation.md)
 - [Proportional justified representation](proportional-justified-representation.md)
 - [Thiele methods for approval committee elections](thiele-methods.md)
-- [Method of Equal Shares for approval committees](../method-of-equal-shares-and-the-proportional-core/method-of-equal-shares-approval.md)
+- [Method of Equal Shares for approval committees](../method-of-equal-shares-and-the-proportional-core/is-mesoutput.md)
 - [Sequential Phragmén satisfies proportional justified representation](sequential-phragmen-satisfies-pjr.md)
 
 ## Proof depends on

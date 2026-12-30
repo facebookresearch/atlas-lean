@@ -4,16 +4,6 @@ Let $Q$ be a primary ideal in a commutative ring $A$ with identity. Among the pr
 of $A$ that contain $Q$ there is a least one under inclusion: it is $\sqrt Q$. In particular,
 $\sqrt Q$ is itself prime, not just contained in each of the primes above $Q$.
 
-## Depends on
-
-- [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
-- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
-- [Primary ideals and their specified radicals](primary-ideal.md)
-
-## Proof depends on
-
-- [Primary ideals and their specified radicals](primary-ideal.md)
-
 ## Remarks
 
 For a primary ideal $Q$ of a commutative semiring with identity,

@@ -14,10 +14,13 @@ where $\inf\varnothing=\infty$. Then $N$ and $H_0$ have the same law on $\mathbb
 
 - [Independent offspring in breadth-first forest exploration](offspring-law-under-forest-exploration.md)
 - [Total size is the first zero in joint breadth-first forest exploration](joint-breadth-first-forest-first-zero.md)
+- [First passage down successive levels of the offspring walk](offspring-walk-passage-time-decomposition.md)
+- [Stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md)
 
 ## Expansion
 
-Use the stopped law of the breadth-first offspring counts and the pathwise first-zero identity, with both totals allowed to be infinite.
+
+The [passage-time decomposition](offspring-walk-passage-time-decomposition.md) gives a reduction to one root: the walk's first-zero time and the forest's total size both have laws of sums of independent one-root quantities. To finish that proof, use the [stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md) to identify the one-root laws, retaining the event that the queue never empties. The direct whole-forest proof instead applies the first-zero map to the stopped breadth-first code, assigning infinity to codes that never terminate.
 
 ## Sources
 

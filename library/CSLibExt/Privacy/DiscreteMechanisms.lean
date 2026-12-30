@@ -277,7 +277,7 @@ theorem geomUnnorm_tsum (ρ : ℝ≥0∞) :
     exact ENNReal.tsum_geometric_add_one ρ
   rw [hsplit, h1, h2]
 
-theorem geomUnnorm_tsum_ne_zero (ρ : ℝ≥0∞) (_hρ0 : 0 < ρ) (_hρ1 : ρ < 1) :
+theorem geomUnnorm_tsum_ne_zero (ρ : ℝ≥0∞) :
     ∑' z : ℤ, geomUnnorm ρ z ≠ 0 := by
   rw [geomUnnorm_tsum]
   have hsub : (1 : ℝ≥0∞) - ρ ≠ ⊤ :=
@@ -287,7 +287,7 @@ theorem geomUnnorm_tsum_ne_zero (ρ : ℝ≥0∞) (_hρ0 : 0 < ρ) (_hρ1 : ρ <
     le_add_right le_rfl
   exact ne_of_gt (lt_of_lt_of_le hpos hle)
 
-theorem geomUnnorm_tsum_ne_top (ρ : ℝ≥0∞) (_hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+theorem geomUnnorm_tsum_ne_top (ρ : ℝ≥0∞) (hρ1 : ρ < 1) :
     ∑' z : ℤ, geomUnnorm ρ z ≠ ⊤ := by
   rw [geomUnnorm_tsum]
   have hpos : (0 : ℝ≥0∞) < 1 - ρ :=
@@ -297,7 +297,7 @@ theorem geomUnnorm_tsum_ne_top (ρ : ℝ≥0∞) (_hρ0 : 0 < ρ) (hρ1 : ρ < 1
   exact ENNReal.add_ne_top.mpr ⟨hX, ENNReal.mul_ne_top hρtop hX⟩
 
 /-- Normalized mass coefficient `(1 - ρ) / (1 + ρ)`. -/
-theorem geomUnnorm_inv_tsum (ρ : ℝ≥0∞) (_hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
+theorem geomUnnorm_inv_tsum (ρ : ℝ≥0∞) (hρ1 : ρ < 1) :
     (∑' z : ℤ, geomUnnorm ρ z)⁻¹ = (1 - ρ) / (1 + ρ) := by
   have hpos : (0 : ℝ≥0∞) < 1 - ρ :=
     tsub_pos_iff_not_le.mpr (not_le.mpr hρ1)
@@ -322,15 +322,15 @@ theorem geomUnnorm_tsum_shift (ρ : ℝ≥0∞) (μ : ℤ) :
   change geomUnnorm ρ (o - μ) = geomUnnorm ρ (o + -μ)
   simp only [sub_eq_add_neg]
 
-theorem geomUnnorm_tsum_shift_ne_zero (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+theorem geomUnnorm_tsum_shift_ne_zero (ρ : ℝ≥0∞)
     (μ : ℤ) : ∑' o : ℤ, geomUnnorm ρ (o - μ) ≠ 0 := by
   rw [geomUnnorm_tsum_shift]
-  exact geomUnnorm_tsum_ne_zero ρ hρ0 hρ1
+  exact geomUnnorm_tsum_ne_zero ρ
 
-theorem geomUnnorm_tsum_shift_ne_top (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+theorem geomUnnorm_tsum_shift_ne_top (ρ : ℝ≥0∞) (hρ1 : ρ < 1)
     (μ : ℤ) : ∑' o : ℤ, geomUnnorm ρ (o - μ) ≠ ⊤ := by
   rw [geomUnnorm_tsum_shift]
-  exact geomUnnorm_tsum_ne_top ρ hρ0 hρ1
+  exact geomUnnorm_tsum_ne_top ρ hρ1
 
 theorem geomAlpha_lt_one (ε : ℝ) (hε : 0 < ε) : geomAlpha ε < 1 := by
   unfold geomAlpha
@@ -365,10 +365,8 @@ theorem natAbs_le_one_of_abs_le (x : ℤ) (h : |x| ≤ 1) : x.natAbs ≤ 1 := by
 noncomputable def geomMech {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε)
     (d : D) : PMF ℤ :=
   PMF.normalize (fun o => geomUnnorm (ENNReal.ofReal (geomAlpha ε)) (o - f d))
-    (geomUnnorm_tsum_shift_ne_zero _ (geomRho_pos ε) (geomRho_lt_one ε hε)
-      (f d))
-    (geomUnnorm_tsum_shift_ne_top _ (geomRho_pos ε) (geomRho_lt_one ε hε)
-      (f d))
+    (geomUnnorm_tsum_shift_ne_zero _ (f d))
+    (geomUnnorm_tsum_shift_ne_top _ (geomRho_lt_one ε hε) (f d))
 
 theorem geomMech_apply {D : Type*} (f : D → ℤ) (ε : ℝ) (hε : 0 < ε) (d : D)
     (o : ℤ) : geomMech f ε hε d o

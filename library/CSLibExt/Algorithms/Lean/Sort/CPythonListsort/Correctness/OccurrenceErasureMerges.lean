@@ -823,67 +823,7 @@ theorem eraseOccurrenceMergeLo (lt : BoolComparator alpha)
   | mk allocatedState outcome =>
       cases outcome with
       | guardRejected => simp
-      | reused =>
-          simp only [eraseOccurrenceMergeGetmemResult]
-          simp only [reduceCtorEq, if_false]
-          rw [eraseOccurrenceMergeLoInitialDataToTemp]
-          cases hcopy : mergeLoMemcpyDataToTemp? .initialDataToTemp rfl na
-              allocatedState 0 ssa with
-          | none => rfl
-          | some copiedState =>
-              simp only [Option.map_some, bind, Option.bind]
-              let initial : MergeLoMachine (Occurrence alpha) nu :=
-                { state := copiedState, dest := ssa, aPos := 0, bPos := ssb,
-                  na := na, nb := nb, minGallop := copiedState.min_gallop }
-              change
-                Option.bind (mergeLoCopyBIncr?
-                    (eraseOccurrenceMergeLoMachine initial)) _ =
-                  Option.map (eraseOccurrenceMergeLoResult)
-                    (Option.bind (mergeLoCopyBIncr? initial) _)
-              rw [eraseOccurrenceMergeLoCopyBIncr]
-              cases hfirst : mergeLoCopyBIncr? initial with
-              | none => rfl
-              | some machine =>
-                  simp only [Option.map_some, Option.bind_some]
-                  have hallocatedCompare : allocatedState.key_compare =
-                      state.key_compare := by
-                    have hframe := mergeGetmem_key_compare state
-                      (BitVec.ofNat 64 na)
-                    simpa [hallocated] using hframe
-                  have hmachineCompare : machine.state.key_compare =
-                      occurrenceComparator lt := by
-                    calc
-                      machine.state.key_compare = initial.state.key_compare :=
-                        mergeLoCopyBIncr_key_compare_of_eq_some initial machine
-                          hfirst
-                      _ = copiedState.key_compare := rfl
-                      _ = allocatedState.key_compare :=
-                        mergeLoMemcpyDataToTemp_key_compare_of_eq_some
-                          .initialDataToTemp rfl na allocatedState copiedState 0
-                          ssa hcopy
-                      _ = state.key_compare := hallocatedCompare
-                      _ = occurrenceComparator lt := hcompare
-                  change
-                    (if machine.nb = 0 then
-                        mergeLoSucceed? (eraseOccurrenceMergeLoMachine machine)
-                      else if machine.na = 1 then
-                        mergeLoCopyB? (eraseOccurrenceMergeLoMachine machine)
-                      else
-                        mergeLoLoop? (na + nb + 1)
-                          (eraseOccurrenceMergeLoMachine machine)
-                          (.ordinary 0 0)) =
-                      Option.map (eraseOccurrenceMergeLoResult)
-                        (if machine.nb = 0 then mergeLoSucceed? machine
-                          else if machine.na = 1 then mergeLoCopyB? machine
-                          else mergeLoLoop? (na + nb + 1) machine
-                            (.ordinary 0 0))
-                  split
-                  · exact eraseOccurrenceMergeLoSucceed machine
-                  · split
-                    · exact eraseOccurrenceMergeLoCopyB machine
-                    · exact eraseOccurrenceMergeLoLoop lt (na + nb + 1) machine
-                        (.ordinary 0 0) hmachineCompare
-      | grown =>
+      | reused | grown =>
           simp only [eraseOccurrenceMergeGetmemResult]
           simp only [reduceCtorEq, if_false]
           rw [eraseOccurrenceMergeLoInitialDataToTemp]
@@ -1871,60 +1811,7 @@ theorem eraseOccurrenceMergeHi (lt : BoolComparator alpha)
       cases outcome with
       | guardRejected =>
           simp [eraseOccurrenceMergeGetmemResult, eraseOccurrenceMergeHiResult]
-      | reused =>
-          simp only [eraseOccurrenceMergeGetmemResult]
-          rw [eraseOccurrenceMergeHiInitialDataToTemp]
-          cases hcopy : mergeHiMemcpyDataToTemp? .initialDataToTemp rfl nb
-              allocatedState 0 ssb with
-          | none => rfl
-          | some copiedState =>
-              simp only [Option.map_some, bind, Option.bind]
-              let initial : MergeState (Occurrence alpha) nu := copiedState
-              rw [eraseOccurrenceMergeHiCopyDataDecr]
-              cases hfirst : mergeHiCopyDataDecr? initial
-                  (ssb + Int.ofNat (nb - 1))
-                  (ssa + Int.ofNat (na - 1)) with
-              | none => rfl
-              | some copied =>
-                  simp only [Option.map_some,
-                    eraseOccurrenceMergeHiDataCursorResult]
-                  let cursor : MergeHiCursor (Occurrence alpha) nu :=
-                    { state := copied.state
-                      dest := copied.dst
-                      ssa := copied.src
-                      ssb := Int.ofNat (nb - 1)
-                      basea := ssa
-                      na := na - 1
-                      nb := nb
-                      minGallop := copied.state.min_gallop
-                      phase := .straight 0 0 }
-                  have hallocatedCompare : allocatedState.key_compare =
-                      state.key_compare := by
-                    have hframe := mergeGetmem_key_compare state
-                      (BitVec.ofNat 64 nb)
-                    simpa [hallocated] using hframe
-                  have hcursorCompare : cursor.state.key_compare =
-                      occurrenceComparator lt := by
-                    calc
-                      cursor.state.key_compare = initial.key_compare :=
-                        mergeHiCopyDataDecr_key_compare_of_eq_some initial
-                          (ssb + Int.ofNat (nb - 1))
-                          (ssa + Int.ofNat (na - 1)) copied hfirst
-                      _ = copiedState.key_compare := rfl
-                      _ = allocatedState.key_compare :=
-                        mergeHiMemcpyDataToTemp_key_compare_of_eq_some
-                          .initialDataToTemp rfl nb allocatedState copiedState
-                          0 ssb hcopy
-                      _ = state.key_compare := hallocatedCompare
-                      _ = occurrenceComparator lt := hcompare
-                  change
-                    mergeHiLoop? (na + nb)
-                        (eraseOccurrenceMergeHiCursor cursor) =
-                      Option.map (eraseOccurrenceMergeHiResult)
-                        (mergeHiLoop? (na + nb) cursor)
-                  exact eraseOccurrenceMergeHiLoop lt (na + nb) cursor
-                    hcursorCompare
-      | grown =>
+      | reused | grown =>
           simp only [eraseOccurrenceMergeGetmemResult]
           rw [eraseOccurrenceMergeHiInitialDataToTemp]
           cases hcopy : mergeHiMemcpyDataToTemp? .initialDataToTemp rfl nb

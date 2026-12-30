@@ -12,7 +12,12 @@ The same formula holds for autosomal markers with $\theta = \theta_A = s_A/c_A$ 
 
 ## Depends on
 
-- [Introgression of a multilocus deleterious block](introgression-of-a-multilocus-deleterious-block.md)
+- [Sex-averaged autosomal parameter](../../introgression-block/autosomal-parameter.md)
+- [Sex-averaged X-linked parameter](../../introgression-block/x-linked-parameter.md)
+
+## Proof depends on
+
+- [Comparison of X-linked and autosomal coupling](../../introgression-block/x-linked-coupling-eq.md)
 
 ## Expansion
 

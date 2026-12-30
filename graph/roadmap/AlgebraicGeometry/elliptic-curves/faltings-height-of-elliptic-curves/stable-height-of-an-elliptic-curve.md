@@ -58,17 +58,14 @@ that Deligne gives for the minimum of $h_{\mathrm{geom}}$.
   [invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
   for the independence of the archimedean terms from the choice of $\tau_\iota$, so that the terms of
   the embeddings of $k'$ above $\iota$ all equal that of $\iota$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the valuation of the minimal discriminant at a place of semistable reduction: $0$ at a place of good
-  reduction and $-v(j)$ at a place of multiplicative reduction, so $\max(0, -v(j))$ in both cases;
-  Silverman (p. 257) notes that the denominator ideal of $j$ equals $\Delta_{E/K}$ when $E/K$ has
-  everywhere semistable reduction, without proof;
-- the comparison of the sum over the finite places of $k'$ with that over the finite places of $k$,
-  through $\sum_{w \mid v} [k'_w : k_v] = [k' : k]$, for item 2.
+- [The minimal discriminant at a place of semistable reduction](minimal-discriminant-at-semistable-reduction.md)
+  and [the norm of the minimal discriminant](../reduction-and-integral-models/reduction-of-elliptic-curves/abs-norm-minimal-discriminant.md),
+  for the finite contribution in item 2 over a finite extension $k'/k$ where $E$ has semistable
+  reduction everywhere
+- [Local degrees sum to the global degree](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/sum-finrank-adic-completion-places-over.md),
+  for $\sum_{w \mid v} [k'_w : k_v] = [k' : k]$ at each finite place $v$ of $k$
+- [Comparison of the finite-place sums under extension](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/ramification-in-extensions-of-number-fields/finsum-log-max-one-adic-abv.md),
+  for the factor $[k' : k]$ in the sum of $\log \max(1, \|j\|_w)$ over the finite places of $k'$
 
 ## Sources
 

@@ -13,31 +13,8 @@ of the jump representatives or uniform conversion of arbitrary codes.
 ## Proof depends on
 
 - [Computable well-order types have Kleene notations](computable-well-orders-have-kleene-notations.md)
-
-## Expansion
-
-Moschovakis's Lemma 2D.2 gives $K_b\equiv_T L_b$ uniformly for $b\in S_1$.
-Davis's $L_b$ starts from $\varnothing$ and uses $(x)_1$ and $(x)_2$ from
-Appendix 4 at limits. This settles the base change and the change of
-coordinates within $S_1$, not the comparison with the $O$ hierarchy on
-this topic's [jump page](jump-hierarchy-along-kleene-notations.md).
-
-Two steps remain for an independent proof:
-
-1. Map each $a\in O$ to an $S_1$ notation $b$ for the same ordinal. At a
-   limit, the $O$ program is evaluated at all $t$ while the $S_1$ program
-   reads the finite-ordinal codes $t_O$. The terms at $t_O$ form a cofinal
-   subsequence because the indices $t_O$ are unbounded; the map must also
-   translate the subordinate notations.
-2. Compare Davis's $L_b$ with $H_a$ along that map, including how the
-   Davis coordinate functions and the cofinal subsequence relate to the
-   $\langle x,n\rangle$ join over all $n$ in the $O$ hierarchy. Theorem 2B.1
-   compares only two $S_1$ notations. Once the comparison is established,
-   ordinal coverage and Theorem 2B.1 can match an arbitrary $S_1$ code to
-   a translated one of the same ordinal.
-
-Do not use the characterization by $\Delta^1_1$ to fill this gap in its
-own well-ordering proof.
+- [Kleene notations map to S-one notations of the same ordinal](o-notations-map-to-s-one-notations.md)
+- [Comparing Davis's L-b with H-a along the notation map](davis-l-b-compared-with-h-a.md)
 
 ## Sources
 

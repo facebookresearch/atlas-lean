@@ -1,13 +1,13 @@
 # Superhedging from the dynamic programming recursion
 
-In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$, let $\varphi \ge 1$ be a random variable, let $\mathcal Q$ be the set of martingale measures of the market and $\mathcal Q_\varphi = \{Q \in \mathcal Q : E_Q[\varphi] < \infty\}$, and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md), bounded from above, with $|f| \le \varphi$. Then there is a trading strategy $H$ with
+In a [nondominated discrete-time market](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md) with stocks only (no options), assume $\mathrm{NA}(\mathcal P)$, let $\varphi \ge 1$ be a random variable, let $\mathcal Q$ be the set of martingale measures of the market and $\mathcal Q_\varphi = \{Q \in \mathcal Q : E_Q[\varphi] < \infty\}$, and let $f : \Omega \to \mathbb R$ be [upper semianalytic](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md), bounded from above, with $|f| \le \varphi$. Then there is a trading strategy $H$ with
 
 $$\sup_{Q \in \mathcal Q_\varphi} E_Q[f] + H \bullet S_T \ge f \quad \mathcal P\text{-quasi surely}.$$
 
 ## Depends on
 
 - [Nondominated discrete-time market and quasi-sure no-arbitrage](../robust-ftap-and-superhedging/nondominated-discrete-time-market.md)
-- [Lower and upper semianalytic functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/semianalytic-functions.md)
+- [Upper semianalytic functions](../../../../../MeasureTheory/measures/semianalytic-functions/upper-semianalytic-functions.md)
 
 ## Proof depends on
 

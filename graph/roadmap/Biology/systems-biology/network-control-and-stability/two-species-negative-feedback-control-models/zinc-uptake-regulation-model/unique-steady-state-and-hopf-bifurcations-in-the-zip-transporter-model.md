@@ -12,9 +12,29 @@ where $f(\mu) = \mu/(\mu + K)$ is the zinc influx at external zinc concentration
 
 $$\phi(x) = \gamma_3\kappa x^4 + \big(f\gamma_2(1+\gamma_1) + 1 - \gamma_3\big)\kappa x^3 + \big(\gamma_3 - \kappa - f\gamma_2\kappa\big)x^2 + (1 - \gamma_3)x - 1, \qquad f = f(\mu).$$
 
-The Jacobian determinant at $u^*$ is strictly positive.
+The Jacobian determinant at $u^*$ is strictly positive. The steady-state assertions assume $\mu>0$; well-posedness also covers $\mu=0$.
 
 **Theorem (Hopf bifurcations, fitted parameters).** For the fitted values $K = 13$, $\kappa = 20$, $\gamma_1 = 380$, $\gamma_2 = 1000$, $\gamma_3 = 1672$ and $\mu \in [0, 30]$, the steady state $u^*(\mu)$ undergoes Hopf bifurcations at two critical external zinc concentrations $\mu_1 \approx 0.19$ and $\mu_2 \approx 12.6$: a complex pair of eigenvalues of the Jacobian crosses the imaginary axis transversally at each, while the other two eigenvalues stay real and negative. Both bifurcations are supercritical, with stable orbits arising for $\mu > \mu_1$ and for $\mu < \mu_2$. A continuous path of periodic orbits connects the two Hopf points, $(u^*(\mu_1), \mu_1)$ being a source and $(u^*(\mu_2), \mu_2)$ a sink in the sense of the Alexander–Yorke / Mallet-Paret–Yorke global Hopf theory, and the orbits are asymptotically stable.
+
+## Depends on
+
+- [ZIP transporter vector field](../field.md)
+- [ZIP equilibrium quartic](../quartic.md)
+- [Jacobian matrix](../../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+- [Complex eigenvalues of a real linear map](../../../../../Dynamics/smooth-dynamics/stable-manifold-theorem/complex-eigenvalues.md)
+- [Asymptotic stability of a periodic orbit](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linearized-stability-along-periodic-orbits/asymptotic-stability-of-a-periodic-orbit.md)
+
+## Proof depends on
+
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Reduction of the ZIP steady-state equations](../field-eq-zero-iff.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
+- [Planar Hopf normal form and first Lyapunov coefficient](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/planar-hopf-normal-form-and-first-lyapunov-coefficient.md)
+- [Supercritical and subcritical planar Hopf bifurcation](../../../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/supercritical-and-subcritical-hopf-bifurcation.md)
+- [First variational equation along a periodic solution](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/linearized-stability-along-periodic-orbits/first-variation-along-a-periodic-solution.md)
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 
 ## Expansion
 

@@ -9,14 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
-import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -90,72 +88,14 @@ private lemma diag_ne_zero {y : ℂ} (h : ‖y‖ < 1) : qPochhammerInfRaw y y �
   · simpa [norm_mul, norm_pow] using
       (summable_geometric_of_lt_one (norm_nonneg y) h).mul_left ‖y‖
 
--- Twice the triangular exponents of a theta summand.
-private lemma twice_up (n : ℤ) : 2 * (((n * (n + 1) / 2).toNat : ℕ) : ℤ) = n * (n + 1) := by
-  have hn : 0 ≤ n * (n + 1) := by
-    rcases le_or_gt 0 n with h | h
-    · exact mul_nonneg h (by omega)
-    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
-  rw [Int.toNat_of_nonneg (Int.ediv_nonneg hn (by decide)), mul_comm]
-  exact Int.ediv_mul_cancel (Int.even_mul_succ_self n).two_dvd
-
-private lemma twice_down (n : ℤ) : 2 * (((n * (n - 1) / 2).toNat : ℕ) : ℤ) = n * (n - 1) := by
-  simpa only [show -n * (-n + 1) = n * (n - 1) by ring] using twice_up (-n)
-
--- The summand of `f(-x^(m+c), -x^(m-c))` as a Jacobi triple product summand.
-private lemma theta_term {x : ℂ} (hx : x ≠ 0) (m c : ℕ) (hc : c ≤ m) (n : ℤ) :
-    ramanujanThetaTerm (-x ^ (m + c)) (-x ^ (m - c)) n =
-      (-x ^ c) ^ n * (x ^ m) ^ (n * n).toNat := by
-  set u := (n * (n + 1) / 2).toNat
-  set v := (n * (n - 1) / 2).toNat
-  have hu : 2 * (u : ℤ) = n * (n + 1) := twice_up n
-  have hv : 2 * (v : ℤ) = n * (n - 1) := twice_down n
-  have huv : (u : ℤ) = n + v := by linarith only [hu, hv]
-  have hnn : (((n * n).toNat : ℕ) : ℤ) = n * n := Int.toNat_of_nonneg (mul_self_nonneg n)
-  have hL : ramanujanThetaTerm (-x ^ (m + c)) (-x ^ (m - c)) n =
-      (-1) ^ (u + v) * x ^ ((m + c) * u + (m - c) * v) := by
-    change (-x ^ (m + c)) ^ u * (-x ^ (m - c)) ^ v = _
-    rw [neg_pow (x ^ (m + c)), neg_pow (x ^ (m - c)), ← pow_mul, ← pow_mul]
-    ring
-  have hsign : (-1 : ℂ) ^ (u + v) = (-1) ^ n := by
-    rw [← zpow_natCast, Nat.cast_add, huv, add_assoc, ← two_mul,
-      zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul]
-    norm_num
-  have hexp : x ^ ((m + c) * u + (m - c) * v) = x ^ ((c : ℤ) * n) * x ^ (m * (n * n).toNat) := by
-    rw [← zpow_natCast x ((m + c) * u + (m - c) * v), ← zpow_natCast x (m * (n * n).toNat),
-      ← zpow_add₀ hx]
-    congr 1
-    push_cast [Nat.cast_sub hc, hnn]
-    linear_combination ((m : ℤ) + c) * huv + (m : ℤ) * hv
-  rw [hL, hsign, hexp, neg_eq_neg_one_mul (x ^ c), mul_zpow, ← zpow_natCast (x : ℂ) c, ←
-    zpow_mul, ← pow_mul]
-  ring
-
--- The Jacobi triple product for `f(-x^(m+c), -x^(m-c))`, `c ≤ m`.
-private lemma theta_product {x : ℂ} (hx : ‖x‖ < 1) (hx0 : x ≠ 0) (m c : ℕ) (hm : m ≠ 0)
-    (hc : c ≤ m) :
-    ramanujanThetaRaw (-x ^ (m + c)) (-x ^ (m - c)) =
-      prog x (2 * m) (2 * m) * prog x (2 * m) (m + c) * prog x (2 * m) (m - c) := by
-  have hz : (-x ^ c : ℂ) ≠ 0 := neg_ne_zero.mpr (pow_ne_zero _ hx0)
-  obtain ⟨-, -, hj⟩ := Analysis.SpecialFunctions.JacobiTripleProduct.jacobi_triple_product
-    (-x ^ c) (x ^ m) hz (norm_pow_lt hx hm)
-  rw [ramanujanThetaRaw]
-  simp_rw [theta_term hx0 m c hc]
-  rw [hj]
-  have hd : 2 * m ≠ 0 := by omega
-  have hp := ((hasProd_prog hx (2 * m) (2 * m) hd).mul
-    (hasProd_prog hx (2 * m) (m + c) hd)).mul (hasProd_prog hx (2 * m) (m - c) hd)
-  refine (hp.congr_fun (fun n => ?_)).tprod_eq
-  have hxc : x ^ c ≠ 0 := pow_ne_zero _ hx0
-  have h1 : (x ^ m) ^ (2 * n + 2) = x ^ (2 * m * n + 2 * m) := by
-    rw [← pow_mul]; congr 1; ring
-  have h2 : (x ^ m) ^ (2 * n + 1) = x ^ c * x ^ (2 * m * n + (m - c)) := by
-    rw [← pow_mul, ← pow_add]; congr 1; zify [hc]; ring
-  have h3 : x ^ (2 * m * n + (m + c)) = x ^ c * x ^ c * x ^ (2 * m * n + (m - c)) := by
-    rw [← pow_add, ← pow_add]; congr 1; zify [hc]; ring
-  rw [h1, h2, h3]
-  field_simp
-  ring
+-- The Jacobi triple product for the complementary residue classes `a` and `b` modulo 6.
+private lemma theta_product {x : ℂ} (hx : ‖x‖ < 1) (a b : ℕ) (hab : a + b = 6) :
+    ramanujanThetaRaw (-x ^ a) (-x ^ b) = prog x 6 6 * prog x 6 a * prog x 6 b := by
+  have h : -x ^ a * -x ^ b = x ^ 6 := by rw [neg_mul_neg, ← pow_add, hab]
+  have hlt : ‖-x ^ a * -x ^ b‖ < 1 := by rw [h]; exact norm_pow_lt hx (by decide)
+  have hp (r : ℕ) : qPochhammerInfRaw (x ^ r) (x ^ 6) = prog x 6 r := by
+    simp only [qPochhammerInfRaw, prog, pow_add, pow_mul, mul_comm (x ^ r)]
+  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw hlt, h, neg_neg, neg_neg, hp, hp, hp]
 
 -- The Euler products `(x^k; x^k)_∞` for `k ∣ 6`, split into residue classes modulo 6.
 private lemma euler_one {x : ℂ} (hx : ‖x‖ < 1) :
@@ -236,12 +176,9 @@ private lemma cleared {x : ℂ} (hx : ‖x‖ < 1) :
   rcases eq_or_ne x 0 with rfl | hx0
   · simp [qPochhammerInfRaw]
   have hq := theta_quartic hx hx0
-  have t₁ := theta_product hx hx0 3 2 (by norm_num) (by norm_num)
-  have t₂ := theta_product hx hx0 3 1 (by norm_num) (by norm_num)
-  have t₃ := theta_product hx hx0 3 0 (by norm_num) (by norm_num)
-  norm_num at t₁ t₂ t₃
-  rw [ramanujanThetaRaw_symm (-x) (-x ^ 5), t₁, ramanujanThetaRaw_symm (-x ^ 2) (-x ^ 4), t₂,
-    t₃] at hq
+  have t₁ := theta_product hx 1 5 rfl
+  rw [pow_one] at t₁
+  rw [t₁, theta_product hx 2 4 rfl, theta_product hx 3 3 rfl] at hq
   rw [euler_one hx, euler_two hx, euler_three hx, euler_six x]
   linear_combination (prog x 6 2 ^ 4 * prog x 6 3 ^ 4 * prog x 6 4 ^ 4 * prog x 6 6 ^ 9) * hq
 

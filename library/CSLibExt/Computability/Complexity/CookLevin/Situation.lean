@@ -282,10 +282,6 @@ def depth (M : FinTM2) : ℕ :=
   letI := M.ΛFin
   Finset.univ.sup fun l => ops (M.m l)
 
-theorem ops_le_depth (M : FinTM2) (l : M.Λ) : ops (M.m l) ≤ depth M := by
-  letI := M.ΛFin
-  exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
-
 /-- **The situation step.** Let $M$ be a finite multi-stack Turing machine, let $l$ be either a
 label of $M$ or $\mathrm{none}$ (the halted label), let $v$ be a state of $M$, and let $W$ assign
 to each stack $k$ a window, a list of entries that are symbols of $k$ or the empty cell. If
@@ -427,7 +423,9 @@ theorem res_bound (i : ℕ) (k : M.K) :
   · simp
   · next l _ =>
     have := eff_bound (E.win i) (M.m l) (E.ld (E.la i)).2 (fun _ => []) (fun _ => 0) k
-    have := ops_le_depth M l
+    have : ops (M.m l) ≤ depth M := by
+      let := M.ΛFin
+      exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
     simp only [List.length_nil] at *; omega
 
 theorem pl_le (i k : ℕ) : E.pl i k ≤ depth M := (E.res_bound i (E.kd k)).1
@@ -940,7 +938,11 @@ theorem step_agree (M : FinTM2) (c : M.Cfg) :
   | some l =>
       simp only [stepI, TM2.step, Option.getD_some, sitStep]
       have := eff_agree (depth M) S (M.m l) v (fun _ => []) (fun _ => 0)
-        (fun _ => by simpa using ops_le_depth M l)
+        (fun _ => by
+          let := M.ΛFin
+          have h : ops (M.m l) ≤ depth M :=
+            Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
+          simpa using h)
       simp only [List.nil_append, List.drop_zero] at this
       exact this
 
@@ -1256,7 +1258,9 @@ theorem stepI_height {M : FinTM2} (c : M.Cfg) (k : M.K) :
     · simp
     · next l _ =>
       have := eff_bound (winC M c) (M.m l) c.var (fun _ => []) (fun _ => 0) k
-      have := ops_le_depth M l
+      have : ops (M.m l) ≤ depth M := by
+        let := M.ΛFin
+        exact Finset.le_sup (f := fun l => ops (M.m l)) (Finset.mem_univ l)
       simp only [List.length_nil] at *; omega
   omega
 

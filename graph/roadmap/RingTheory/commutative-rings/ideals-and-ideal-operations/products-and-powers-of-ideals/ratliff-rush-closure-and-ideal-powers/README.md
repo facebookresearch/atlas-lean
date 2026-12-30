@@ -21,11 +21,15 @@ For an ideal containing a non-zero-divisor, the Ratliff–Rush closure is the la
 
 - [Sufficiently high ordinary powers are Ratliff–Rush closed](high-powers.md)
 - [Computing the closure of an ideal power from a reduction](power-test.md)
+- [Ratliff–Rush closure of a monomial ideal in two variables generated in one degree](closure-of-a-monomial-ideal-generated-in-one-degree.md)
 
 ## Limits of the closure properties
 
+- [Left ideals of the dual numbers over a division ring](dual-number-ideals.md)
 - [The colon union and eventual powers can differ without regularity](nilpotent-example.md)
-- [Ratliff–Rush closure need not preserve inclusion](failure-of-inclusion.md)
+- [Powers of the quartic monomial ideal in the inclusion counterexample](quartic-powers.md)
+- [Ratliff–Rush closure of the quartic monomial ideal in the inclusion counterexample](quartic-closure.md)
+- [Ratliff–Rush closure need not preserve inclusion](inclusion-counterexample.md)
 - [A Ratliff–Rush closed ideal that is not integrally closed](closed-not-integrally-closed.md)
 - [A Ratliff–Rush closed monomial ideal with a nonclosed square](closed-ideal-nonclosed-square.md)
 

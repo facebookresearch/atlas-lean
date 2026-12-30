@@ -205,99 +205,15 @@ private lemma exists_determined_partition {T : Ω → Ω} (hT : MeasurePreservin
       (∀ s, Determines T ζ M (η s)) ∧
       partitionEntropy μ (fun p : Fin r × (Fin r → Bool) => ξ p.1 ∩ η p.2) -
         partitionEntropy μ η < ε := by
-  classical
-  set N : ℝ := (Fintype.card (Fin r × (Fin r → Bool)) : ℝ)
-  set f : ℝ → ℝ := fun δ => δ + Real.negMulLog δ + δ * Real.log N with hf_def
-  have hf : Continuous f := by
-    have := Real.continuous_negMulLog
-    fun_prop
-  have hf0 : f 0 = 0 := by simp [f]
-  obtain ⟨δ₀, hδ₀, hδ₀f⟩ := Metric.continuous_iff.1 hf 0 ε hε
-  set ε' := δ₀ / (r * r + 1) with hε'_def
-  have hε' : 0 < ε' := by positivity
-  have happrox : ∀ i, ∃ B, MeasurableSet B ∧ (∃ n, Determines T ζ n B) ∧
-      μ (symmDiff B (ξ i)) < ENNReal.ofReal ε' :=
-    fun i => exists_determined_approx hT.measurable hζ.measurableSet hgen
-      (hξ.measurableSet i) (ENNReal.ofReal_pos.2 hε')
-  choose B hB hBΘ hBε using happrox
-  choose Ns hNs using hBΘ
-  set M := univ.sup Ns
-  set η : (Fin r → Bool) → Set Ω := fun s => ⋂ i, if s i then B i else (B i)ᶜ with hη_def
-  have hηm : ∀ s, MeasurableSet (η s) := fun s => MeasurableSet.iInter fun i => by
-    split_ifs
-    · exact hB i
-    · exact (hB i).compl
-  have hdisj : Pairwise fun s s' => Disjoint (η s) (η s') := fun s s' hss' => by
-    obtain ⟨i, hi⟩ := Function.ne_iff.1 hss'
-    refine Set.disjoint_left.2 fun x hx hx' => ?_
-    have h1 := Set.mem_iInter.1 hx i
-    have h2 := Set.mem_iInter.1 hx' i
-    cases hs : s i <;> cases hs' : s' i <;> simp_all
-  have hcover : ∀ x, x ∈ η (fun i => decide (x ∈ B i)) := fun x =>
-    Set.mem_iInter.2 fun i => by by_cases h : x ∈ B i <;> simp [h]
-  have hη : IsMeasurablePartition μ η :=
-    { measurableSet := hηm
-      aedisjoint := fun s s' h => (hdisj h).aedisjoint
-      measure_compl_iUnion := by
-        rw [show (⋃ s, η s)ᶜ = ∅ from Set.compl_empty_iff.2
-          (Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨_, hcover x⟩)]
-        exact measure_empty }
-  have hdet : ∀ s, Determines T ζ M (η s) := fun s => Determines.iInter fun i => by
-    have h := (hNs i).mono (Finset.le_sup (f := Ns) (mem_univ i))
-    split_ifs
-    · exact h
-    · exact h.compl
-  set g : Fin r → (Fin r → Bool) := fun i j => decide (j = i) with hg_def
-  have hg : Function.Injective g := fun i i' h => by
-    have := congrFun h i
-    simpa [g] using this
-  have hsub : ∀ i, ξ i \ η (g i) ⊆
-      (⋃ j, symmDiff (B j) (ξ j)) ∪ ⋃ j, ⋃ (_ : j ≠ i), ξ i ∩ ξ j := by
-    intro i x ⟨hxi, hxη⟩
-    obtain ⟨j, hj⟩ : ∃ j, x ∉ (if g i j then B j else (B j)ᶜ) := by
-      by_contra h
-      push Not at h
-      exact hxη (Set.mem_iInter.2 h)
-    by_cases hji : j = i
-    · subst hji
-      simp only [g, decide_true, ite_true] at hj
-      exact Or.inl (Set.mem_iUnion.2 ⟨j, Or.inr ⟨hxi, hj⟩⟩)
-    · simp only [g, hji, decide_false, Bool.false_eq_true, ite_false, Set.mem_compl_iff,
-        not_not] at hj
-      by_cases hxj : x ∈ ξ j
-      · exact Or.inr (Set.mem_iUnion₂.2 ⟨j, hji, hxi, hxj⟩)
-      · exact Or.inl (Set.mem_iUnion.2 ⟨j, Or.inl ⟨hj, hxj⟩⟩)
-  have hδi : ∀ i, (μ (ξ i \ η (g i))).toReal ≤ r * ε' := by
-    intro i
-    have hnull : μ (⋃ j, ⋃ (_ : j ≠ i), ξ i ∩ ξ j) = 0 :=
-      measure_iUnion_null fun j => measure_iUnion_null fun hj => hξ.aedisjoint (Ne.symm hj)
-    have h1 : μ (ξ i \ η (g i)) ≤ ∑ j, μ (symmDiff (B j) (ξ j)) :=
-      (measure_mono (hsub i)).trans ((measure_union_le _ _).trans
-        (by rw [hnull, add_zero]; exact measure_iUnion_fintype_le _ _))
-    have h2 : ∑ j, μ (symmDiff (B j) (ξ j)) ≤ ENNReal.ofReal (r * ε') := by
-      calc ∑ j, μ (symmDiff (B j) (ξ j)) ≤ ∑ _j : Fin r, ENNReal.ofReal ε' :=
-            sum_le_sum fun j _ => (hBε j).le
-        _ = ENNReal.ofReal (r * ε') := by
-          rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-            ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast]
-    exact ENNReal.toReal_le_of_le_ofReal (by positivity) (h1.trans h2)
-  set δ := ∑ i, (μ (ξ i \ η (g i))).toReal with hδ_def
-  have hδ0 : 0 ≤ δ := sum_nonneg fun _ _ => ENNReal.toReal_nonneg
-  have hδle : δ ≤ r * (r * ε') := by
-    calc δ ≤ ∑ _i : Fin r, (r * ε' : ℝ) := sum_le_sum fun i _ => hδi i
-      _ = r * (r * ε') := by simp
-  have hδlt : δ < δ₀ := by
-    have h1 : (r : ℝ) * (r * ε') = (r * r) / (r * r + 1) * δ₀ := by
-      rw [hε'_def]
-      field_simp
-    have h2 : (r * r : ℝ) / (r * r + 1) < 1 := (div_lt_one (by positivity)).2 (lt_add_one _)
-    have h3 : (r * r : ℝ) / (r * r + 1) * δ₀ < δ₀ := mul_lt_of_lt_one_left hδ₀ h2
-    linarith
-  have hfδ : f δ < ε := by
-    have := hδ₀f δ (by rw [Real.dist_eq, sub_zero, abs_of_nonneg hδ0]; exact hδlt)
-    rw [hf0, Real.dist_eq, sub_zero] at this
-    exact (le_abs_self _).trans_lt this
-  exact ⟨M, η, hη, hdet, (partitionEntropy_join_sub_le hξ hη hg).trans_lt hfδ⟩
+  obtain ⟨B, hBN, hη, -, -, hlt⟩ :=
+    exists_bool_partition_approx hξ (fun B => ∃ n, Determines T ζ n B)
+      (exists_determined_approx hT.measurable hζ.measurableSet hgen) hε
+  choose Ns hNs using hBN
+  refine ⟨univ.sup Ns, _, hη, fun s => Determines.iInter fun i => ?_, hlt⟩
+  have h := (hNs i).mono (Finset.le_sup (f := Ns) (mem_univ i))
+  split_ifs
+  · exact h
+  · exact h.compl
 
 end Approximation
 section EntropyComparison

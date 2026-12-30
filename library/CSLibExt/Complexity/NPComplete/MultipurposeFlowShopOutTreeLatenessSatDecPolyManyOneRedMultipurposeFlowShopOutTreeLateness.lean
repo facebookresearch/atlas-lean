@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessOneStage
 public import CSLibExt.Computability.CookLevin
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
@@ -267,12 +267,17 @@ private theorem chain_only {n k : ℕ} {es : List Edge} {x : Tag}
   · rfl
   · simp [leaf] at hc
 
-private theorem accepted_iff (n k : ℕ) (es : List Edge) :
-    multipurposeFlowShopOutTreeLatenessDec (bitEncode (shop (2 * n + 1) (jobs n k es))) = true ↔
-      Fits (2 * n + 1) (jobs n k es) := by
+private theorem shop_spec (n k : ℕ) (es : List Edge) :
+    OneStageOutput (bitEncode (shop (2 * n + 1) (jobs n k es))) ∧
+      (multipurposeFlowShopOutTreeLatenessDec (bitEncode (shop (2 * n + 1) (jobs n k es))) = true ↔
+        Fits (2 * n + 1) (jobs n k es)) := by
   have hn : jobs n k es ≠ [] := List.ne_nil_of_mem (mem_jobs.mpr (.inl ⟨0, by omega, rfl⟩) :
     pad 0 ∈ jobs n k es)
   have hw := wellFormed (m := 2 * n + 1) (jobs_nodup n k es) hn (fun _ h => chain_only h)
+  refine ⟨.inr ⟨_, _, _, Nat.succ_pos _, ?_, hw, rfl⟩, ?_⟩
+  · intro d hd
+    obtain ⟨x, -, rfl⟩ := List.mem_map.mp hd
+    rfl
   simp only [multipurposeFlowShopOutTreeLatenessDec, bitDecode_bitEncode, decide_eq_true_eq,
     hw, true_and]
   exact ⟨fits_of_feasible, feasible_of_fits (jobs_nodup n k es)⟩
@@ -579,7 +584,8 @@ open Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction (isPolyTime_cliq
 
 -- Use the existing pair-bit converter only to read the graph. Its empty output means rejection.
 private theorem reduceIndependent :
-    Cslib.Complexity.PolyManyOneRed indSetDec multipurposeFlowShopOutTreeLatenessDec := by
+    ∃ g : List Bool → List Bool, IsPolyTime g ∧ ∀ x,
+      indSetDec x = multipurposeFlowShopOutTreeLatenessDec (g x) ∧ OneStageOutput (g x) := by
   obtain ⟨f, hf, hbuild⟩ := rawBuild
   have hc := isPolyTime_cliqueToDensest
   let g (x : List Bool) := if (cliqueToDensest x).isEmpty then [] else
@@ -590,7 +596,7 @@ private theorem reduceIndependent :
   cases hx : decodeKG x with
   | none =>
     simp only [g, cliqueToDensest, hx, List.isEmpty_nil, ↓reduceIte, hbad]
-    exact kgDec_of_decodeKG_eq_none hx
+    exact ⟨kgDec_of_decodeKG_eq_none hx, .inl rfl⟩
   | some z =>
     obtain ⟨k, n, bits⟩ := z
     rw [decodeKG_eq_some_iff] at hx
@@ -613,9 +619,22 @@ private theorem reduceIndependent :
       have hk : k ≤ x.length := by simp [x, encodeKG]
       have he : build (x, y) = shop (2 * n + 1) (jobs n k (edgesOfBits n bits)) := by
         simp only [build, count, quota, y, min_eq_left hn, min_eq_left hk]
-      rw [hg, hbuild, he, accepted_iff, and_iff_right hb, independent_iff hb]
-      exact ⟨fits_of_independent, independent_of_fits⟩
-    · simp [hb, g, cliqueToDensest, hbad]
+      obtain ⟨hout, hfits⟩ := shop_spec n k (edgesOfBits n bits)
+      rw [hg, hbuild, he, hfits, and_iff_right hb, independent_iff hb]
+      exact ⟨⟨fits_of_independent, independent_of_fits⟩, hout⟩
+    · simp [hb, g, cliqueToDensest, hbad, OneStageOutput]
+
+/-- **SAT reduces to one-stage out-tree flow-shop lateness.** A polynomial-time reduction
+preserves the decision on every bit string and outputs either the empty string or a well-formed
+one-stage instance as specified by `OneStageOutput`. -/
+public theorem exists_satDec_reduction_oneStage :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x,
+      Cslib.CookLevin.satDec x = multipurposeFlowShopOutTreeLatenessDec (f x) ∧
+        OneStageOutput (f x) := by
+  obtain ⟨f, hf, h⟩ := Cslib.Complexity.PolyManyOneRed.trans satDec_polyManyOneRed_cliqueDec
+    cliqueDec_polyManyOneRed_indSetDec
+  obtain ⟨g, hg, hg'⟩ := reduceIndependent
+  exact ⟨g ∘ f, hf.comp hg, fun x => ⟨(h x).trans (hg' (f x)).1, (hg' (f x)).2⟩⟩
 
 /-- **SAT reduces to `FMPM|outtree; p_ij = 1|L_max`.** The reduction is polynomial-time and
 preserves the decision on every bit string.
@@ -624,8 +643,8 @@ For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3;
 and Johnson (1977); Brucker and Knust, *Complexity results for scheduling problems*. -/
 public theorem satDec_polyManyOneRed_multipurposeFlowShopOutTreeLateness :
     Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipurposeFlowShopOutTreeLatenessDec :=
-  Cslib.Complexity.PolyManyOneRed.trans satDec_polyManyOneRed_cliqueDec
-    (Cslib.Complexity.PolyManyOneRed.trans cliqueDec_polyManyOneRed_indSetDec reduceIndependent)
+      Cslib.CookLevin.satDec multipurposeFlowShopOutTreeLatenessDec := by
+  obtain ⟨f, hf, h⟩ := exists_satDec_reduction_oneStage
+  exact ⟨f, hf, fun x => (h x).1⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLateness

@@ -147,7 +147,7 @@ example : ∃ tris : Finset ((ℝ × ℝ) × (ℝ × ℝ) × (ℝ × ℝ)),
     have := Finset.card_le_card hsub
     omega
   obtain ⟨tris, htri, hdel⟩ :=
-    exists_delaunayTriangulation [(0, 0), (1, 0), (0, 1)] 3 hcard le_rfl hncol hgen3 hgen4
+    exists_delaunayTriangulation [(0, 0), (1, 0), (0, 1)] hncol hgen3 hgen4
   have hcov := htri.2.2.2.1
   -- The convex hull of the three points lies in the half-plane `x + y ≤ 1`.
   have hhalf : convexHull ℝ (↑([(0, 0), (1, 0), (0, 1)] : List (ℝ × ℝ)).toFinset :

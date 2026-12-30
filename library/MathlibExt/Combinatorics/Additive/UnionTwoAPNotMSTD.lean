@@ -38,8 +38,8 @@ for $x \ge n + 1$; its Lemma 3 treats $x \notin \mathbb{N}$.
 
 ## Main results
 
-- `not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two`: for natural numbers $n \ge 3$, $m \ge 2$,
-  $d \ge 2$ and $n + 1 \le x \le 2n - 2$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
+- `not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two`: for natural numbers $n \ge 3$, any $m$,
+  $d \ge 2$, and $x \ge n + 1$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
 - `not_isMSTDSet_intervalAP_nat_of_lt`: for natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and
   $x > n - 1$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
 
@@ -366,19 +366,20 @@ private theorem card_add_le_card_sub (n m d x : ℕ) (hn : 3 ≤ n) (hd : 2 ≤ 
     omega
   omega
 
--- Retain the named hypotheses of the source statement.
-set_option linter.unusedVariables false in
-/-- **Interval plus integer progression starting in $[n + 1, 2n - 2]$ is not MSTD.** Let
+/-- **Interval plus integer progression starting at $x \ge n + 1$ is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x$ with
-$n + 1 \le x \le 2n - 2$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
+sets of reals. For natural numbers $n \ge 3$, any $m \in \mathbb{N}$, $d \ge 2$, and
+$x \ge n + 1$, the set
+$I_n \cup J(x, m, d)$ is not an MSTD set.
+
+The cited Lemma 1 of Kumar, Mohan, and Pandey assumes $m \ge 2$ and $x \le 2n - 2$; the general
+case for arbitrary $m \in \mathbb{N}$ and $x \ge n + 1$ is proved here.
 
 Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
 with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 1
 (`integers-2026-A58-lem-1`). -/
 public theorem not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two (n m d x : ℕ) (hn : 3 ≤ n)
-    (hm : 2 ≤ m) (hd : 2 ≤ d)
-    (hx₁ : n + 1 ≤ x) (hx₂ : x ≤ 2 * n - 2) :
+    (hd : 2 ≤ d) (hx₁ : n + 1 ≤ x) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ)) := by
   have hI := image_latI n
   have hJ := image_latJ m d x

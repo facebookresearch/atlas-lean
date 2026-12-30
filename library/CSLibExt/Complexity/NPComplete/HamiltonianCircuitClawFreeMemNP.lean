@@ -42,8 +42,11 @@ open MaximumLeafSpanningTree (ascending ascending_iff gcInst)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Bits := List Bool
-private abbrev Edges := List (ℕ × ℕ)
+-- `Bits`, `Edges`, `adjacent`, `adjacent_eq`, `linked`, `linked_iff`, `vertices_le` and
+-- `polyAdjacent` are public, without pages, for reuse in
+-- `CSLibExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuitMemNP`.
+public abbrev Bits := List Bool
+public abbrev Edges := List (ℕ × ℕ)
 private abbrev Certificate := List ℕ × List ℕ
 
 /-! ### Checking edges -/
@@ -68,7 +71,7 @@ private def matchesEdge (p e : Bits) : Bool :=
   decide (decodeNat (firstFrame p) = decodeNat (firstFrame e)) &&
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame e))
 
-private def adjacent (E u v : Bits) : Bool :=
+public def adjacent (E u v : Bits) : Bool :=
   !decide (decodeNat u = decodeNat v) &&
     (anyF matchesEdge (delimit u ++ v) E || anyF matchesEdge (delimit v ++ u) E)
 
@@ -82,10 +85,10 @@ private theorem hasEdge_iff {E u v : Bits} {es : Edges} {a b : ℕ}
     simp only [matchesEdge, firstFrame_delimit, afterFrame_delimit, ha, hb, Option.some.inj hu,
       Option.some.inj hv, Prod.ext_iff, Bool.decide_and]
 
-private def linked (es : Edges) (a b : ℕ) : Bool :=
+public def linked (es : Edges) (a b : ℕ) : Bool :=
   decide (a ≠ b ∧ ((a, b) ∈ es ∨ (b, a) ∈ es))
 
-private theorem adjacent_eq {E u v : Bits} {es : Edges} {a b : ℕ}
+public theorem adjacent_eq {E u v : Bits} {es : Edges} {a b : ℕ}
     (he : bitDecode E = some es) (ha : decodeNat u = a) (hb : decodeNat v = b) :
     adjacent E u v = linked es a b := by
   rw [Bool.eq_iff_iff]
@@ -93,7 +96,7 @@ private theorem adjacent_eq {E u v : Bits} {es : Edges} {a b : ℕ}
     decide_eq_false_iff_not, Bool.or_eq_true, hasEdge_iff he ha hb, hasEdge_iff he hb ha,
     ha, hb, linked, decide_eq_true_eq]
 
-private theorem linked_iff {n : ℕ} {es : Edges} {a b : Fin n} :
+public theorem linked_iff {n : ℕ} {es : Edges} {a b : Fin n} :
     linked es a.val b.val = true ↔ (Graph (n, es)).Adj a b := by
   simp only [linked, decide_eq_true_eq, ne_eq, Fin.val_inj]
   rfl
@@ -295,9 +298,9 @@ private theorem check_sound {x w : Bits} {n : ℕ} {es : Edges} {l vs : List ℕ
   · rw [hham.length_eq, Fintype.card_fin]
     omega
 
-/-- Every vertex is an endpoint. This bound is in terms of the actual edge list, not the
-binary vertex count. -/
-private theorem vertices_le {n : ℕ} {es : Edges} (hn : 3 ≤ n)
+-- Every vertex is an endpoint. This bound is in terms of the actual edge list, not the
+-- binary vertex count.
+public theorem vertices_le {n : ℕ} {es : Edges} (hn : 3 ≤ n)
     (hg : (Graph (n, es)).IsHamiltonian) : n ≤ 2 * es.length := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
   let ends := es.flatMap fun e => [e.1, e.2]
@@ -355,7 +358,7 @@ private theorem check_complete {x : Bits} {n : ℕ} {es : Edges}
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
-private theorem polyAdjacent {E u v : Bits → Bits} (he : IsPolyTime E) (hu : IsPolyTime u)
+public theorem polyAdjacent {E u v : Bits → Bits} (he : IsPolyTime E) (hu : IsPolyTime u)
     (hv : IsPolyTime v) : IsPolyTime fun s => adjacent (E s) (u s) (v s) := by
   have f := polyFirstFrame
   have a := polyAfterFrame

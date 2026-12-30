@@ -18,6 +18,7 @@ Start with [Starting points for model-category theory](foundations.md). The scop
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
 - [Stable models for general T-spectra](stable-spectrum-models.md)
+- [Stable spectrum model prerequisites](stable-spectrum-model-prerequisites/README.md)
 
 ## Stable mappings, tensor and exactness
 

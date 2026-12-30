@@ -14,6 +14,10 @@ Establish the witness-shape presentations, their cofibrations and this record in
 - [Weak preservation, replacement choices and accessibility](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 
+## Proof depends on
+
+- [Cofibrations lift against trivial fibrations](../../../../Topology/homotopical-algebra/model-category-development/model-category-structures/cofibration-trivial-fibration-lifting.md), for the lifting axiom in item 4.
+
 ## Expansion
 
 1. The published proposition-level reflection theorem at fixed ambient height and fixed x.

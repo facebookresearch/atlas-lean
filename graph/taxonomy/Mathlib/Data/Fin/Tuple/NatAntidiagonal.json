@@ -1,1 +1,1 @@
-{"module": "Mathlib/Data/Fin/Tuple/NatAntidiagonal", "title": "Tuples of natural numbers with a prescribed sum", "to": "Combinatorics/integer-compositions"}
+{"module": "Mathlib/Data/Fin/Tuple/NatAntidiagonal", "title": "Membership in the natural tuple antidiagonal", "to": "Combinatorics/integer-compositions"}

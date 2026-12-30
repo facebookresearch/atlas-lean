@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.PhysicalJoins
--- Reuse the private sorted-list helpers of the set-semantics file instead of copying them.
-import all CSLibExt.Databases.PhysicalJoins
 
 /-!
 # Physical join operators: output multiplicities
@@ -299,153 +297,6 @@ private theorem occurrenceJoin_eq_zero_of_key_ne {A D κ : Type*} [Fintype A] [D
     occurrenceJoin (r' : Multiset (Tuple A D)) (s' : Multiset (Tuple A D)) = 0 :=
   occurrenceJoin_eq_zero fun t ht u hu hcomp => hne t ht u hu (hkey t (hr ht) u (hs hu) hcomp)
 
-/-- The merge-join auxiliary function computes the occurrence join when the fuel covers both
-inputs, both inputs are sorted by `key`, and `key` is a join key for them. Needs
-`[Fintype A]`, `[DecidableEq D]` and a linear order on the key type `κ`. -/
-private theorem coe_mergeJoinAux {A D κ : Type*} [Fintype A] [DecidableEq D]
-    [LinearOrder κ] {key : Tuple A D → κ} (n : ℕ) (r s : List (Tuple A D))
-    (hn : r.length + s.length ≤ n)
-    (hr : r.Pairwise (fun t t' => key t ≤ key t'))
-    (hs : s.Pairwise (fun u u' => key u ≤ key u'))
-    (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
-    (mergeJoinAux key n r s : Multiset (Tuple A D)) =
-      occurrenceJoin (r : Multiset (Tuple A D)) (s : Multiset (Tuple A D)) := by
-  induction n generalizing r s with
-  | zero =>
-    have hr0 : r = [] := List.length_eq_zero_iff.mp (by omega)
-    have hs0 : s = [] := List.length_eq_zero_iff.mp (by omega)
-    subst hr0
-    subst hs0
-    simp [mergeJoinAux, occurrenceJoin]
-  | succ n ih =>
-    cases r with
-    | nil =>
-      simp [mergeJoinAux, occurrenceJoin]
-    | cons t r =>
-      cases s with
-      | nil =>
-        simp [mergeJoinAux, occurrenceJoin]
-      | cons u s =>
-        simp only [mergeJoinAux]
-        by_cases hlt : key t < key u
-        · simp only [ite_eq_left hlt]
-          have hr' : r.Pairwise fun t t' => key t ≤ key t' := (List.pairwise_cons.mp hr).2
-          have hn' : r.length + (u :: s).length ≤ n := by
-            simp only [List.length_cons] at hn ⊢
-            omega
-          have hkey' : ∀ t' ∈ r, ∀ u' ∈ u :: s, Compatible t' u' → key t' = key u' :=
-            fun t' ht' u' hu' h => hkey t' (List.mem_cons_of_mem t ht') u' hu' h
-          rw [ih r (u :: s) hn' hr' hs hkey']
-          have hsplit : (↑(t :: r) : Multiset (Tuple A D)) = ↑[t] + ↑r := by
-            simp
-          have hvan : occurrenceJoin (↑[t] : Multiset (Tuple A D)) ↑(u :: s) = 0 := by
-            refine occurrenceJoin_eq_zero_of_key_ne hkey
-              (List.cons_subset_cons t (List.nil_subset r)) (List.Subset.refl _) ?_
-            intro t' ht' u' hu'
-            rw [List.mem_singleton.mp ht']
-            exact ne_of_lt (lt_of_lt_of_le hlt (pairwise_head_le hs hu'))
-          rw [hsplit, occurrenceJoin_add_left, hvan, Multiset.zero_add]
-        · by_cases hgt : key u < key t
-          · simp only [ite_eq_right hlt, ite_eq_left hgt]
-            have hs' : s.Pairwise fun u u' => key u ≤ key u' := (List.pairwise_cons.mp hs).2
-            have hn' : (t :: r).length + s.length ≤ n := by
-              simp only [List.length_cons] at hn ⊢
-              omega
-            have hkey' : ∀ t' ∈ t :: r, ∀ u' ∈ s, Compatible t' u' → key t' = key u' :=
-              fun t' ht' u' hu' h => hkey t' ht' u' (List.mem_cons_of_mem u hu') h
-            rw [ih (t :: r) s hn' hr hs' hkey']
-            have hsplit : (↑(u :: s) : Multiset (Tuple A D)) = ↑[u] + ↑s := by
-              simp
-            have hvan : occurrenceJoin (↑(t :: r) : Multiset (Tuple A D)) ↑[u] = 0 := by
-              refine occurrenceJoin_eq_zero_of_key_ne hkey (List.Subset.refl _)
-                (List.cons_subset_cons u (List.nil_subset s)) ?_
-              intro t' ht' u' hu'
-              rw [List.mem_singleton.mp hu']
-              exact ne_of_gt (lt_of_lt_of_le hgt (pairwise_head_le hr ht'))
-            rw [hsplit, occurrenceJoin_add_right, hvan, Multiset.zero_add]
-          · simp only [ite_eq_right hlt, ite_eq_right hgt]
-            have hke : key t = key u := le_antisymm (le_of_not_gt hgt) (le_of_not_gt hlt)
-            have hg1eq : (t :: r).takeWhile (fun x => decide (key x = key t)) =
-                t :: r.takeWhile (fun x => decide (key x = key t)) := by simp
-            have hg2eq : (u :: s).takeWhile (fun y => decide (key y = key t)) =
-                u :: s.takeWhile (fun y => decide (key y = key t)) := by simp [hke.symm]
-            have happ1 : ((t :: r).takeWhile fun x => decide (key x = key t)) ++
-                ((t :: r).dropWhile fun x => decide (key x = key t)) = t :: r :=
-              List.takeWhile_append_dropWhile
-            have happ2 : ((u :: s).takeWhile fun y => decide (key y = key t)) ++
-                ((u :: s).dropWhile fun y => decide (key y = key t)) = u :: s :=
-              List.takeWhile_append_dropWhile
-            have hlen1 : (((t :: r).dropWhile fun x => decide (key x = key t))).length <
-                (t :: r).length := by
-              have h := congrArg List.length happ1
-              rw [hg1eq] at h
-              simp only [List.length_append, List.length_cons] at h ⊢
-              omega
-            have hlen2 : (((u :: s).dropWhile fun y => decide (key y = key t))).length <
-                (u :: s).length := by
-              have h := congrArg List.length happ2
-              rw [hg2eq] at h
-              simp only [List.length_append, List.length_cons] at h ⊢
-              omega
-            have hn' : (((t :: r).dropWhile fun x => decide (key x = key t))).length +
-                (((u :: s).dropWhile fun y => decide (key y = key t))).length ≤ n := by
-              simp only [List.length_cons] at hlen1 hlen2 hn ⊢
-              omega
-            have hd1ord : (((t :: r).dropWhile fun x => decide (key x = key t))).Pairwise
-                fun t t' => key t ≤ key t' :=
-              List.Pairwise.sublist (List.dropWhile_sublist _) hr
-            have hd2ord : (((u :: s).dropWhile fun y => decide (key y = key t))).Pairwise
-                fun u u' => key u ≤ key u' :=
-              List.Pairwise.sublist (List.dropWhile_sublist _) hs
-            have hsubd1 : ((t :: r).dropWhile fun x => decide (key x = key t)) ⊆ (t :: r) :=
-              List.dropWhile_subset _
-            have hsubd2 : ((u :: s).dropWhile fun y => decide (key y = key t)) ⊆ (u :: s) :=
-              List.dropWhile_subset _
-            have hsubg1 : ((t :: r).takeWhile fun x => decide (key x = key t)) ⊆ (t :: r) :=
-              List.takeWhile_subset _
-            have hsubg2 : ((u :: s).takeWhile fun y => decide (key y = key t)) ⊆ (u :: s) :=
-              List.takeWhile_subset _
-            have hkey' : ∀ t' ∈ ((t :: r).dropWhile fun x => decide (key x = key t)),
-                ∀ u' ∈ ((u :: s).dropWhile fun y => decide (key y = key t)),
-                Compatible t' u' → key t' = key u' :=
-              fun t' ht' u' hu' h => hkey t' (hsubd1 ht') u' (hsubd2 hu') h
-            have hIH := ih _ _ hn' hd1ord hd2ord hkey'
-            rw [← Multiset.coe_add, coe_nestedLoopJoin, hIH]
-            have hsplit1 : ↑((t :: r).takeWhile fun x => decide (key x = key t)) +
-                  ↑((t :: r).dropWhile fun x => decide (key x = key t)) =
-                (↑(t :: r) : Multiset (Tuple A D)) := by
-              rw [Multiset.coe_add, happ1]
-            have hsplit2 : ↑((u :: s).takeWhile fun y => decide (key y = key t)) +
-                  ↑((u :: s).dropWhile fun y => decide (key y = key t)) =
-                (↑(u :: s) : Multiset (Tuple A D)) := by
-              rw [Multiset.coe_add, happ2]
-            rw [← hsplit1, ← hsplit2, occurrenceJoin_add_left, occurrenceJoin_add_right,
-              occurrenceJoin_add_right]
-            have hge1 : ∀ y ∈ t :: r, key t ≤ key y := fun y hy => pairwise_head_le hr hy
-            have hge2 : ∀ y ∈ u :: s, key t ≤ key y := by
-              intro y hy
-              rw [hke]
-              exact pairwise_head_le hs hy
-            have hvan1 : occurrenceJoin
-                (↑((t :: r).takeWhile fun x => decide (key x = key t)) :
-                  Multiset (Tuple A D))
-                ↑((u :: s).dropWhile fun y => decide (key y = key t)) = 0 := by
-              refine occurrenceJoin_eq_zero_of_key_ne hkey hsubg1 hsubd2 fun t' ht' u' hu' e3 => ?_
-              have e1 : key t' = key t := key_eq_of_mem_takeWhile ht'
-              have e2 : key u' ≠ key t := key_ne_of_mem_dropWhile hs hge2 hu'
-              rw [e3] at e1
-              exact e2 e1
-            have hvan2 : occurrenceJoin
-                (↑((t :: r).dropWhile fun x => decide (key x = key t)) :
-                  Multiset (Tuple A D))
-                ↑((u :: s).takeWhile fun y => decide (key y = key t)) = 0 := by
-              refine occurrenceJoin_eq_zero_of_key_ne hkey hsubd1 hsubg2 fun t' ht' u' hu' e3 => ?_
-              have e1 : key t' ≠ key t := key_ne_of_mem_dropWhile hr hge1 ht'
-              have e2 : key u' = key t := key_eq_of_mem_takeWhile hu'
-              rw [← e3] at e2
-              exact e1 e2
-            rw [hvan1, hvan2, Multiset.add_zero, Multiset.zero_add]
-
 /-- **Merge join computes the occurrence join (bag semantics).** Hypotheses: a linear order on
 the key type `κ`; both inputs sorted by `key` (`hr`, `hs`, as `List.Pairwise` of `≤` on keys);
 and `key` is a join key for these inputs (`hkey`): compatible tuples of `r` and `s` have equal
@@ -457,7 +308,7 @@ theorem coe_mergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOrder 
     (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
     (mergeJoin key r s : Multiset (Tuple A D)) = occurrenceJoin r s := by
   unfold mergeJoin
-  exact coe_mergeJoinAux _ _ _ le_rfl hr hs hkey
+  rw [mergeJoinAux_eq_nestedLoopJoin _ le_rfl hr hs hkey, coe_nestedLoopJoin]
 
 /-- **Sort-merge join computes the occurrence join (bag semantics).** Hypotheses: a linear
 order on the key type `κ`, and `key` is a join key for the inputs (`hkey`): compatible tuples
@@ -482,7 +333,13 @@ theorem coe_sortMergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOr
       ∀ u ∈ (s.mergeSort fun u u' => decide (key u ≤ key u')),
       Compatible t u → key t = key u :=
     fun t ht u hu h => hkey t (hperm1.mem_iff.mp ht) u (hperm2.mem_iff.mp hu) h
-  have hmain := coe_mergeJoin (pairwise_mergeSort_key r) (pairwise_mergeSort_key s) hkey'
+  have hsorted (xs : List (Tuple A D)) :
+      (xs.mergeSort fun a b => decide (key a ≤ key b)).Pairwise fun a b => key a ≤ key b := by
+    simpa only [decide_eq_true_eq] using
+      List.pairwise_mergeSort (le := fun a b => decide (key a ≤ key b))
+        (by simp only [decide_eq_true_eq]; exact fun _ _ _ => le_trans)
+        (fun a b => by simpa using le_total (key a) (key b)) xs
+  have hmain := coe_mergeJoin (hsorted r) (hsorted s) hkey'
   rw [hmain, hcoe1, hcoe2]
 
 /-- **The restriction to the common attributes is a join key.** If every tuple of the list `r`

@@ -9,6 +9,7 @@ stochastic noise. The arithmetic of the recursion is the
 - [Concatenated quantum code](concatenated-quantum-code.md)
 - [Distance of a concatenated code](distance-of-a-concatenated-code.md)
 - [Locations of a quantum circuit](locations-of-a-quantum-circuit.md)
+- [Consecutive locations of a quantum circuit](consecutive-locations-of-a-quantum-circuit.md)
 - [Local stochastic error model](local-stochastic-error-model.md)
 - [The threshold theorem](threshold-theorem.md)
 - [The $r$-filter and the ideal decoder](r-filter-and-ideal-decoder.md)

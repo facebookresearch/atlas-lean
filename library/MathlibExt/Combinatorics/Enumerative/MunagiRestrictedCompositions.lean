@@ -68,8 +68,6 @@ private theorem parseAux_cons (X cur y : ℕ) (ys : List ℕ) :
       (if y = X then cur :: parseAux X y ys else parseAux X (cur + y) ys) :=
   rfl
 
-private theorem parseBefore_nil (X : ℕ) : parseBefore X [] = [] := rfl
-
 private theorem parseBefore_cons (X x : ℕ) (xs : List ℕ) :
     parseBefore X (x :: xs) = parseAux X x xs :=
   rfl

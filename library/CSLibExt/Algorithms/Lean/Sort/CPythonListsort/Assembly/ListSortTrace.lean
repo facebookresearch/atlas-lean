@@ -634,6 +634,16 @@ theorem erase_failFromCollapseTraced (result : MergeForceCollapseResult κ ν)
       failFromCollapse? result reverse inputSize := by
   simp [failFromCollapseTraced?, failFromCollapse?]
 
+private theorem erase_listSortRunCheck (state : MergeState κ ν) (reverse : Bool)
+    (inputSize : Nat) (exhausted : Bool) (length remaining : Nat)
+    (traced : TraceResult (ListSortImplResult κ ν)) (raw : Option (ListSortImplResult κ ν))
+    (h : traced.erase = raw) :
+    (if exhausted then finishListSortTraced? state reverse inputSize (-1) true
+     else if length = 0 ∨ remaining < length then TraceResult.failure else traced).erase =
+      if exhausted then finishListSort? state reverse inputSize (-1) true
+      else if length = 0 ∨ remaining < length then none else raw := by
+  simp only [apply_ite TraceResult.erase, erase_finishListSortTraced, TraceResult.erase_failure, h]
+
 /-- Erasing the post-extension continuation's helper traces recovers its
 untraced semantic twin.  This is part of the internal top-level API so the
 safety induction can reason branchwise without duplicating the evaluator. -/
@@ -653,30 +663,10 @@ theorem erase_listSortAfterExtensionTraced
       naturalLength target extension).erase =
       listSortAfterExtension? next lo remaining reverse inputSize extension := by
   unfold listSortAfterExtensionTraced? listSortAfterExtension?
-  by_cases hfuel : extension.2.2 = true
-  · rw [if_pos hfuel, if_pos hfuel, erase_finishListSortTraced]
-  · rw [if_neg hfuel, if_neg hfuel]
-    by_cases hinvalid : extension.2.1 = 0 ∨ remaining < extension.2.1
-    · rw [if_pos hinvalid, if_pos hinvalid]
-      rfl
-    · rw [if_neg hinvalid, if_neg hinvalid, TraceResult.erase_bind,
-        hFound]
-      cases hfound : foundNewRun? extension.1 extension.2.1 with
-      | none => simp
-      | some found =>
-          simp only [Option.bind_some]
-          by_cases hsuccess :
-              found.returnCode = 0 ∧ !found.fuelExhausted
-          · rw [if_pos hsuccess, if_pos hsuccess,
-              TraceResult.erase_bind, erase_pushFormedRunTraced]
-            simpa [pushPendingRun] using
-              hNext (pushPendingRun found.state
-                { base := lo
-                  len := BitVec.ofNat 64 extension.2.1
-                  power := none })
-                (lo + extension.2.1) (remaining - extension.2.1)
-          · rw [if_neg hsuccess, if_neg hsuccess,
-              erase_failFromFoundNewRunTraced]
+  apply erase_listSortRunCheck
+  simp only [TraceResult.erase_bind, hFound, apply_ite TraceResult.erase,
+    erase_pushFormedRunTraced, Option.bind_some, hNext, erase_failFromFoundNewRunTraced]
+  rfl'
 
 /-- Erasing the post-count continuation's helper traces recovers its untraced
 semantic twin, assuming erasure for the recursive continuation and
@@ -696,52 +686,20 @@ theorem erase_listSortAfterCountTraced
       counted).erase =
       listSortAfterCount? next state lo remaining reverse inputSize counted := by
   unfold listSortAfterCountTraced? listSortAfterCount?
-  by_cases hfuel : counted.fuelExhausted = true
-  · rw [if_pos hfuel, if_pos hfuel, erase_finishListSortTraced]
-  · rw [if_neg hfuel, if_neg hfuel]
-    by_cases hinvalid : counted.length = 0 ∨ remaining < counted.length
-    · rw [if_pos hinvalid, if_pos hinvalid]
-      rfl
-    · rw [if_neg hinvalid, if_neg hinvalid]
-      let countedState : MergeState κ ν := { state with data := counted.slice }
-      let nextMinrun := minrunNext countedState.minrunState
-      let installed := installMinrunState countedState nextMinrun.state
-      let force := if remaining ≤ nextMinrun.result.toNat then
-        remaining else nextMinrun.result.toNat
-      by_cases hextend :
-          ((BitVec.ofNat 64 counted.length : PySSize).slt
-            nextMinrun.result) = true
-      · rw [if_pos hextend, if_pos hextend, TraceResult.erase_bind,
-          erase_binarysortTraced]
-        cases hsorted : binarysort? installed installed.data (Int.ofNat lo)
-            force counted.length with
-        | none => simp
-        | some sorted =>
-            simp only [Option.bind_some]
-            exact erase_listSortAfterExtensionTraced nextTraced next hNext
-              hFound lo remaining reverse inputSize counted.length
-                nextMinrun.result.toNat
-                ({ installed with data := sorted.slice }, force,
-                  sorted.fuelExhausted)
-      · rw [if_neg hextend, if_neg hextend]
-        exact erase_listSortAfterExtensionTraced nextTraced next hNext hFound
-          lo remaining reverse inputSize counted.length
-            nextMinrun.result.toNat (installed, counted.length, false)
+  apply erase_listSortRunCheck
+  simp only [apply_ite TraceResult.erase, TraceResult.erase_bind, erase_binarysortTraced,
+    erase_listSortAfterExtensionTraced nextTraced next hNext hFound]
+  rfl'
 
-private theorem listSortAfterCount_eq_scan_succ_of_count
-    (fuel : Nat) (state : MergeState κ ν) (lo remaining : Nat)
-    (reverse : Bool) (inputSize : Nat) (counted : CountRunResult κ ν)
-    (hRemaining : remaining ≠ 0)
-    (hCounted : countRun? state state.data (Int.ofNat lo) remaining =
-      some counted) :
-    listSortAfterCount?
-        (fun nextState nextLo nextRemaining =>
-          listSortScan? fuel nextState nextLo nextRemaining reverse inputSize)
-        state lo remaining reverse inputSize counted =
-      listSortScan? (fuel + 1) state lo remaining reverse inputSize := by
-  rw [listSortScan?]
-  simp only [hRemaining, if_false, hCounted]
-  rfl
+private theorem erase_listSortScanTraced_done {fuel : Nat} {state : MergeState κ ν}
+    {lo : Nat} {reverse : Bool} {inputSize : Nat}
+    (hCollapse : (mergeForceCollapseTraced? state).erase = mergeForceCollapse? state) :
+    (listSortScanTraced? fuel state lo 0 reverse inputSize).erase =
+      listSortScan? fuel state lo 0 reverse inputSize := by
+  cases fuel <;>
+    simp only [listSortScanTraced?, listSortScan?, ite_true, TraceResult.erase_bind,
+      hCollapse, apply_ite TraceResult.erase, erase_finishListSortTraced,
+      erase_failFromCollapseTraced] <;> rfl'
 
 /-- Structural top-level erasure, parameterized only by the two recursive merge
 helpers whose full-domain erasure bridges are supplied by their own modules.
@@ -759,74 +717,19 @@ theorem erase_listSortScanTraced_of_helper_erasure
       (listSortScanTraced? fuel state lo remaining reverse inputSize).erase =
         listSortScan? fuel state lo remaining reverse inputSize := by
   intro fuel
-  induction fuel with
-  | zero =>
-      intro state lo remaining reverse inputSize
-      by_cases hremaining : remaining = 0
-      · rw [listSortScanTraced?, listSortScan?, if_pos hremaining,
-          if_pos hremaining, TraceResult.erase_bind, hCollapse]
-        cases hcollapsed : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.bind_some]
-            by_cases hsuccess :
-                collapsed.returnCode = 0 ∧ !collapsed.fuelExhausted
-            · rw [if_pos hsuccess, if_pos hsuccess,
-                erase_finishListSortTraced]
-            · rw [if_neg hsuccess, if_neg hsuccess,
-                erase_failFromCollapseTraced]
-      · rw [listSortScanTraced?, listSortScan?, if_neg hremaining,
-          if_neg hremaining, TraceResult.erase_markFuelExhausted,
-          erase_finishListSortTraced]
-  | succ fuel ih =>
-      intro state lo remaining reverse inputSize
-      by_cases hremaining : remaining = 0
-      · rw [listSortScanTraced?, listSortScan?, if_pos hremaining,
-          if_pos hremaining, TraceResult.erase_bind, hCollapse]
-        cases hcollapsed : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.bind_some]
-            by_cases hsuccess :
-                collapsed.returnCode = 0 ∧ !collapsed.fuelExhausted
-            · rw [if_pos hsuccess, if_pos hsuccess,
-                erase_finishListSortTraced]
-            · rw [if_neg hsuccess, if_neg hsuccess,
-                erase_failFromCollapseTraced]
-      · rw [listSortScanTraced?, if_neg hremaining, TraceResult.erase_bind,
-          erase_countRunTraced]
-        cases hcounted : countRun? state state.data (Int.ofNat lo) remaining with
-        | none =>
-            rw [listSortScan?]
-            rw [if_neg hremaining, hcounted]
-            rfl
-        | some counted =>
-            simp only [Option.bind_some]
-            calc
-              (listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize counted).erase =
-                  listSortAfterCount?
-                    (fun nextState nextLo nextRemaining =>
-                      listSortScan? fuel nextState nextLo nextRemaining reverse
-                        inputSize)
-                    state lo remaining reverse inputSize counted :=
-                erase_listSortAfterCountTraced
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScan? fuel nextState nextLo nextRemaining reverse
-                      inputSize)
-                  (fun nextState nextLo nextRemaining =>
-                    ih nextState nextLo nextRemaining reverse inputSize)
-                  hFound state lo remaining reverse inputSize counted
-              _ = listSortScan? (fuel + 1) state lo remaining reverse
-                    inputSize :=
-                listSortAfterCount_eq_scan_succ_of_count fuel state lo remaining
-                  reverse inputSize counted hremaining hcounted
+  induction fuel <;> intro state lo remaining reverse inputSize
+  all_goals
+    by_cases hdone : remaining = 0
+    · subst remaining
+      exact erase_listSortScanTraced_done (hCollapse state)
+    rw [listSortScanTraced?, listSortScan?, ite_eq_right hdone, ite_eq_right hdone]
+  · rw [TraceResult.erase_markFuelExhausted, erase_finishListSortTraced]
+  · rename_i fuel ih
+    apply TraceResult.erase_bind_congr
+    · exact erase_countRunTraced _ _ _ _
+    · intro counted _
+      exact erase_listSortAfterCountTraced _ _ (fun s i r => ih s i r reverse inputSize)
+        hFound state lo remaining reverse inputSize counted
 
 /-- Full-domain erasure for the raw top-level evaluator, parameterized by the
 two recursive merge-helper erasure bridges.  No safety premise is used. -/
@@ -840,40 +743,11 @@ theorem erase_listSortImplTraced_of_helper_erasure
     (input : SortSlice κ ν) :
     (listSortImplTraced? lt reverse hasKeyfunc input).erase =
       listSortImpl? lt reverse hasKeyfunc input := by
-  unfold listSortImplTraced? listSortImpl?
-  by_cases hsize : input.entries.size ≤ PY_LIST_MAX
-  · rw [if_pos hsize, if_pos hsize,
-      TraceResult.erase_prependMemoryEvent]
-    let initialized := initialMergeState lt hasKeyfunc input
-    let state := initialized.1
-    by_cases hinit : (!initialized.2) = true
-    · rw [if_pos hinit, if_pos hinit,
-        TraceResult.erase_markFuelExhausted, erase_finishListSortTraced]
-    · rw [if_neg hinit, if_neg hinit]
-      by_cases hsmall : input.entries.size < 2
-      · rw [if_pos hsmall, if_pos hsmall, erase_finishListSortTraced]
-      · rw [if_neg hsmall, if_neg hsmall]
-        by_cases hreverse : reverse = true
-        · rw [if_pos hreverse, if_pos hreverse, TraceResult.erase_bind,
-            erase_listSortInitialReverseTraced]
-          cases hreversed : sortsliceReverse? state.data 0 input.entries.size with
-          | none => simp
-          | some reversed =>
-              simp only [Option.bind_some]
-              by_cases hfuel : reversed.fuelExhausted = true
-              · rw [if_pos hfuel, if_pos hfuel,
-                  erase_finishListSortTraced]
-              · rw [if_neg hfuel, if_neg hfuel]
-                exact erase_listSortScanTraced_of_helper_erasure hFound
-                  hCollapse input.entries.size
-                  { state with data := reversed.slice } 0 input.entries.size
-                  reverse input.entries.size
-        · rw [if_neg hreverse, if_neg hreverse]
-          exact erase_listSortScanTraced_of_helper_erasure hFound hCollapse
-            input.entries.size state 0 input.entries.size reverse
-            input.entries.size
-  · rw [if_neg hsize, if_neg hsize]
-    rfl
+  simp only [listSortImplTraced?, listSortImpl?, apply_ite TraceResult.erase,
+    TraceResult.erase_failure, TraceResult.erase_prependMemoryEvent,
+    TraceResult.erase_markFuelExhausted, erase_finishListSortTraced, TraceResult.erase_bind,
+    erase_listSortInitialReverseTraced, erase_listSortScanTraced_of_helper_erasure hFound hCollapse]
+  rfl'
 
 /-- Full-domain erasure for the proof-carrying public wrapper, still stated
 against explicit helper-erasure assumptions until their raw-domain bridge

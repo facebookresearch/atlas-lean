@@ -27,7 +27,9 @@ None.
 
 ## Expansion
 
-A theorem page should take one of the source's specified boundary-value problems (Section 6, uniaxial creep with fixed in-plane stretch) and prove the short-time $\sqrt t$ penetration and the long-time approach to the new equilibrium, linking to the heat-equation pages, with the dry limit excluded or treated separately. The linearization about a swollen state, giving a diffusion equation with an effective coefficient, needs its own derivation.
+[Penetration depth and relaxation rate in a gel layer](penetration-depth-and-relaxation-rate-in-a-gel-layer.md) gives the linearization about a swollen state, short-time $\sqrt t$ penetration bounds and the long-time relaxation rate for a layer with fixed in-plane stretches, one exposed face and one sealed face. It assumes a classical solution in a uniformly diffusive range away from the dry limit.
+
+For the uniaxial creep problem in Section 6, the remaining questions are existence, confinement to such a concentration range and the applicability of these bounds to the specified loading and bath data. The dry limit requires a separate result.
 
 ## Sources
 

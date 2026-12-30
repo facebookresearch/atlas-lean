@@ -83,5 +83,24 @@
 
 - [Forward-global solutions for nonnegative rates and data](exists-is-solution-of-nonneg.md)
 - [Existence of nonnegative solutions for positive σ, μ and N](exists-is-solution.md)
+- [Rates supporting an interior endemic state](interior-rates.md)
+- [Uniform persistence in the interior for SEIR with education](uniformly-persistent.md)
 - [Global stability of the SEIR model with saturated incidence and education](global-stability-of-the-seir-model-with-saturated-incidence-and-education.md)
 - [SEIR models with Coxian-distributed incubation](seir-models-with-coxian-distributed-incubation/README.md)
+
+## SEIR dynamics with saturation and education
+
+- [Parameters of the SEIR model with education](parameters.md)
+- [Exit rate from exposure](exposed-exit-rate.md)
+- [Exit rate from infection before education](uneducated-exit-rate.md)
+- [Exit rate from infection after education](educated-exit-rate.md)
+- [Saturated force of infection with education](force-of-infection.md)
+- [Vector field for the SEIR model with education](vector-field.md)
+- [Feasible region for the SEIR model with education](feasible-region.md)
+- [Disease-free state of the SEIR model with education](disease-free-state.md)
+- [Disease-free equilibrium of the SEIR model with education](disease-free-equilibrium.md)
+- [New infections at the disease-free state with education](new-infection-matrix.md)
+- [Transfers between infected classes with education](transfer-matrix.md)
+- [Basic reproduction number for the SEIR model with education](reproduction-number.md)
+- [Reproduction number formula with education](reproduction-number-eq.md)
+- [Reproduction number without transmission after education](reproduction-number-eq-of-no-transmissio.md)

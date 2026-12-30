@@ -47,4 +47,14 @@ example (g : Multiplicative (Site 2)) (e : Sym2 (Site 2)) :
   (bdp_freeIV_isTranslationInvariant (d := 2) (by norm_num) (by norm_num) g).measure_preimage
     (measurableSet_eq_fun (measurable_pi_apply e) measurable_const).nullMeasurableSet
 
+-- In dimension zero the box has one vertex. Its diagonal pair is not a reference edge.
+example (N : ℕ) : ubd_FreeUniformBulkDeviation (d := 0) N := by
+  intro e he
+  exfalso
+  rw [SimpleGraph.mem_edgeFinset] at he
+  induction e with
+  | h u v =>
+    rw [SimpleGraph.mem_edgeSet] at he
+    exact he.ne (Subtype.ext (funext fun i => Fin.elim0 i))
+
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.BulkDeviationProof

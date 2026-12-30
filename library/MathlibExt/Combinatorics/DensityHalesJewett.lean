@@ -572,22 +572,6 @@ private theorem dhjLinePoint_of_some {r s : ℕ} {α : Type*}
   | zero => exact h
   | succ i => rfl
 
-private theorem dhjSamePrefix_linePoint {r s : ℕ} {α : Type*}
-    (l : Combinatorics.Line α (Fin r)) (x y : Fin s → α) :
-    dhjSamePrefix (s + r) (dhjLinePoint l x) (dhjLinePoint l y) := by
-  induction r generalizing s with
-  | zero => exact Fin.elim0 l.proper.choose
-  | succ r ih =>
-      cases h : l.idxFun 0 with
-      | none =>
-          exact Or.inl ⟨by simpa [dhjLinePoint, dhjPrependWord] using h,
-            by simpa [dhjLinePoint, dhjPrependWord] using h⟩
-      | some a =>
-          let t := dhjLineTail l (by simp [h])
-          refine Or.inr ⟨a, dhjLinePoint t x, dhjLinePoint t y, ?_, ?_, ih t x y⟩
-          · exact dhjLinePoint_of_some l x a h
-          · exact dhjLinePoint_of_some l y a h
-
 private theorem dhjLineHJFin (α κ : Type) [Finite α] [Finite κ] :
     ∃ n : ℕ, ∀ C : (Fin n → α) → κ,
       ∃ l : Combinatorics.Line α (Fin n), ∃ c : κ, ∀ a, C (l a) = c := by

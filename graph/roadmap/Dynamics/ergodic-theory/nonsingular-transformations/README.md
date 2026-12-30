@@ -9,3 +9,5 @@ This compares which sets have zero mass, not the positive values of the measures
 ## Statements
 
 - [Preserving the null-set condition](preserving-the-null-set-condition.md) — `MeasureTheory.QuasiMeasurePreserving`.
+- [Pullback of almost-everywhere equality](pullback-of-almost-everywhere-equality.md) (`MeasureTheory.QuasiMeasurePreserving.ae_eq_comp`).
+- [Preimages under nonsingular maps preserve equality almost everywhere](nonsingular-preimages-preserve-ae-equality.md)

@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TspDefs
+public import CSLibExt.Complexity.NPComplete.TspMemNP
 
 
 @[expose] public section
@@ -36,23 +37,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Both halves of NP-completeness described in `WantedExt/README.md` are proved: membership in
+`Cslib.Complexity.NP`, `tsp_mem_NP`, in `CSLibExt.Complexity.NPComplete.TspMemNP`, and the
+polynomial-time reduction from SAT, `satDec_polyManyOneRed_tsp`, in
+`CSLibExt.Complexity.NPComplete.TspHardness`.
 -/
-
-/-- **TRAVELING SALESPERSON (SYMMETRIC) belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted tsp_mem_NP :
-    tspDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TRAVELING SALESPERSON (SYMMETRIC).** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), TRAVELING SALESPERSON PROBLEM. -/
-public theorem_wanted satDec_polyManyOneRed_tsp :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec tspDec
 
 end MetaMathlibExt.Complexity.NPComplete.Tsp

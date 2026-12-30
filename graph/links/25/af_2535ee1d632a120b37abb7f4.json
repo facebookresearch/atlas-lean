@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/instruction.md"}], "id": "af_2535ee1d632a120b37abb7f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.Machines.WordRAM.Instruction"}}]}

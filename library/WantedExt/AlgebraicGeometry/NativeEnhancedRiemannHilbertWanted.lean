@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.NativeEnhancedHolomorphicModels
 public import MathlibExt.AlgebraicGeometry.HolonomicCharacteristicSupportModels
 public import MathlibExt.AlgebraicGeometry.CanonicalOppositeRings
+public import MathlibExt.AlgebraicGeometry.NativeEnhancedRiemannHilbertCoefficientEnhancedQuotientLeftAdjoint
 
 /-!
 # Source-qualified enhanced Riemann--Hilbert reconstruction request
@@ -24,11 +25,12 @@ not supplied as an independent oracle or assumed invertible. The request is
 that this ringed mate is an isomorphism; its compatibility with the canonical
 scalar morphism of Proposition9.5.1 is a separate question, not part of it.
 
-The adjoints the reconstruction map is built from (the left adjoint of the
-enhanced quotient, the internal Hom of the coefficient tensor and the right
-adjoint of the β-pullback) are requested below and passed to the final
-request as those named holes; no unit of the quotient adjunctions is assumed
-invertible.
+The reconstruction map is built from three adjoints. The left adjoint of the
+enhanced quotient is proved in `coefficient_enhanced_quotient_left_adjoint`.
+The internal Hom of the coefficient tensor and the right adjoint of the
+β-pullback are requested below: the tensor hole is passed by name to the final
+request, while β-pullback right-adjoint existence enters universally via
+`hBetaPull`. No unit of the quotient adjunctions is assumed invertible.
 
 The structural classes assumed below are not free hypotheses: each is supplied
 by a direct request, and the statements are conditional only on those requests.
@@ -48,6 +50,8 @@ Source: DK1311.2374v2 Proposition9.5.1, Theorem9.5.3.
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+-- The structural classes on the fixed projective line and product spaces are explained above.
+set_option linter.concreteInstances false
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.NativeEnhancedRiemannHilbertWanted
@@ -61,7 +65,8 @@ open ProjectiveExponentialSectionModels ProductDifferentialOperatorModels Native
 open NativeBetaInverseCompatibility NativeOrdinaryDifferentialRepresentations PulledBetaRingModels
 open NativeIndModuleInverseModels NativeRingedIndImageModels NativeEnhancedModuleGeometry
 open NativeTemperedOPackets NativeProjectiveExponentialPackets HolomorphicCotangentModuleModels
-open BoundedIndOperationSources EnhancedIndQuotientModels BorderedIndDerivedModels EnhancedConvolutionModels
+open BoundedIndOperationSources EnhancedIndQuotientModels BorderedIndDerivedModels
+open EnhancedConvolutionModels
 open MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
 open MathlibExt.CategoryTheory.NativeOppositeBimoduleModels
 open MathlibExt.CategoryTheory.NativeDerivedBimoduleCalculus
@@ -107,17 +112,14 @@ variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (Module
   (Structure : StructureModuleSource (X × ProjectiveLine)
     (analyticCoefficients (n + 1) (X × ProjectiveLine)))
   (Operators : ProductOperatorSource n X Structure)
-  (MX : OrdinaryRingMapSource (ProductSpace X) (ProjectedXRing n X) (FullProductRing n X) Operators.xMap)
-  (MP : OrdinaryRingMapSource (ProductSpace X) (ProjectedPRing X) (FullProductRing n X) Operators.pMap)
+  (MX : OrdinaryRingMapSource (ProductSpace X) (ProjectedXRing n X) (FullProductRing n X)
+    Operators.xMap)
+  (MP : OrdinaryRingMapSource (ProductSpace X) (ProjectedPRing X) (FullProductRing n X)
+    Operators.pMap)
   (V : ProductModuleViewSource n X IX IP NX NP PX PP Structure Operators MX MP)
   (Ot : TemperedOData (n + 1) (X × ProjectiveLine))
 
-local instance enhancedOInputPreadditive (Z : TopCat.{0})
-    [HasSheafify (Opens.grothendieckTopology Z) (ModuleCat.{0} ℂ)]
-    [CompactSheafSource ℂ Z] [IndSpaceSource Z] (R S : Mon (IndSheaf ℂ Z)) :
-    Preadditive (Bimod R S) := Abelian.toPreadditive
-local instance enhancedOIndPreadditive (Z : TopCat.{0}) [CompactSheafSource ℂ Z] :
-    Preadditive (IndSheaf ℂ Z) := Abelian.toPreadditive
+attribute [local instance] enhancedOInputPreadditive enhancedOIndPreadditive
 attribute [local instance] HasDerivedCategory.standard
 
 variable [V.homView.functor.Additive] [V.tensorView.functor.Additive]
@@ -137,7 +139,8 @@ variable [TensorDerivationSource (Mon.trivial (IndSheaf ℂ (ProductSpace X)))
   (UnitOpp : OppositeMonoidSource (Mon.trivial (IndSheaf ℂ (ProductSpace X)))
     (Mon.trivial (IndSheaf ℂ (ProductSpace X))))
   (Back : OppositeBimoduleSource (Mon.trivial (IndSheaf ℂ (ProductSpace X)))
-    (InverseDXop n X IX) (Mon.trivial (IndSheaf ℂ (ProductSpace X))) (InverseDX n X IX) UnitOpp XBack)
+    (InverseDXop n X IX) (Mon.trivial (IndSheaf ℂ (ProductSpace X))) (InverseDX n X IX) UnitOpp
+      XBack)
   [Back.functor.Additive] (BE : ExactImageSource Back.functor)
 
 
@@ -167,9 +170,7 @@ open NativeEnhancedKernelFunctorModels NativeOmegaTransferModels NativeBetaModul
 open MathlibExt.CategoryTheory.NativeMonoidalBimoduleMapping
 open MathlibExt.CategoryTheory.NativeEnhancedBimoduleQuotients
 
-local instance sourceFirstBraided : (originalInverse (xProjection X) IX).Braided := IX.braided
-local instance sourceGraphBraided :
-    (originalInverse (realGraphInclusion (TopCat.of X) Real) Graph).Braided := Graph.braided
+attribute [local instance] sourceFirstBraided sourceGraphBraided
 
 variable [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
@@ -180,7 +181,8 @@ variable [HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
     (betaUnitModules (TopCat.of X) (analyticDifferentialRing n X) Ordinary Normalize))
   (Representatives : ModuleRepresentativeSource (RealInverseDX n X Real IX Graph)
     (Mon.trivial (IndSheaf ℂ (enhancedSpace (TopCat.of X)).ambient))
-      (nativeBoundaryImage n X Real IX Graph Geometry) (nativeBaseInverse n X Real IX Graph Geometry))
+      (nativeBoundaryImage n X Real IX Graph Geometry) (nativeBaseInverse n X Real IX Graph
+        Geometry))
 
 variable [HolomorphicCoefficientSheaves.SheafCondition
     (TemperedDistributionSectionModels.ComplexCoordinates n) X]
@@ -189,7 +191,8 @@ variable [HolomorphicCoefficientSheaves.SheafCondition
   (Omega : OmegaTransferSource n X)
   (OmegaFirst : BimoduleMappingSource (originalInverse (xProjection X) IX)
     (betaRing (TopCat.of X) (analyticOppositeDifferentialRing n X)) (BaseDX n X))
-  (OmegaGraph : BimoduleMappingSource (originalInverse (realGraphInclusion (TopCat.of X) Real) Graph)
+  (OmegaGraph : BimoduleMappingSource (originalInverse (realGraphInclusion (TopCat.of X) Real)
+    Graph)
     (inverseRing (xProjection X) IX (betaRing (TopCat.of X) (analyticOppositeDifferentialRing n X)))
     (ProductInverseDX n X IX))
   (RBack : OppositeMonoidSource (RYop n X Real IX Graph) (RealInverseDX n X Real IX Graph))
@@ -211,15 +214,6 @@ variable [T2Space X] [(Bimod.forget (B := KY X) (KY X)).Additive]
   (CoefficientBounded : BoundedCoefficientSource (KY X) (KY X) CoefficientExact)
   (Boundary : ProperSource ℂ (boundaryInclusion (enhancedSpace (TopCat.of X))))
   (Projection : InverseSource ℂ (baseProjection (TopCat.of X)))
-
-/-- The enhanced quotient functor, from the bounded derived category of ind-sheaves of
-$\mathbb{C}$-vector spaces on $X \times \overline{\mathbb{R}}$ (as bimodules over the unit) to
-enhanced ind-sheaves on $X$, has a left adjoint, the functor `L^E` of D'Agnolo--Kashiwara
-(arXiv:1311.2374v2, §4). As in D'Agnolo--Kashiwara, $X$ is a good space: a Hausdorff,
-second-countable complex manifold of dimension $n$. -/
-theorem_wanted coefficient_enhanced_quotient_left_adjoint [T2Space X] [SecondCountableTopology X]
-    [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X] :
-  (coefficientEnhancedQ X CoefficientExact CoefficientBounded Boundary Projection).IsRightAdjoint
 
 /-- Tensoring with a bounded coefficient complex has a right adjoint, the internal Hom of
 ind-sheaf modules (Kashiwara--Schapira, Ind-sheaves; D'Agnolo--Kashiwara, §4). -/
@@ -301,7 +295,8 @@ def_wanted actual_right_local_O_bordered_realization
   (coefficientBorderedProjection n X Real IX Graph Boundary
     BorderedCoefficientExact BorderedCoefficientBounded).obj
       ((moduleRightRepresentative (RealInverseDX n X Real IX Graph) (KY X)
-        (nativeBoundaryImage n X Real IX Graph Geometry) (nativeBaseInverse n X Real IX Graph Geometry)
+        (nativeBoundaryImage n X Real IX Graph Geometry) (nativeBaseInverse n X Real IX Graph
+          Geometry)
           Representatives).obj
             (actualEnhancedO n X IX IP NX NP PX PP Structure Operators MX MP V Ot HE Exp Plus
               Real Graph Proper Adj Image Derivation Geometry BoundedO)) ≅
@@ -338,7 +333,7 @@ theorem_wanted actual_holonomic_reconstruction_isIso
     IsIso (actualReconstructionMap n X IX IP NX NP PX PP Structure Operators MX MP V Ot HE Exp Plus
       Real Graph Proper Adj Image Derivation Geometry BoundedO Ordinary Normalize BetaExact
         Representatives CoefficientExact CoefficientBounded Boundary Projection M BoundedSolution
-        (quotientLeftAdjoint := ❰coefficient_enhanced_quotient_left_adjoint❱ n X CoefficientExact
+        (quotientLeftAdjoint := coefficient_enhanced_quotient_left_adjoint n X CoefficientExact
           CoefficientBounded Boundary Projection)
         (tensorClosed := ❰bounded_coefficient_tensor_closed❱ n X IX Real Graph)
         (betaPullRightAdjoint := hBetaPull))

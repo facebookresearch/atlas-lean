@@ -310,24 +310,21 @@ private theorem fiber_tsum_of_ne (b d : ℕ) (hb : 1 < b) (hd : d < b)
 
 end integralIrwinMeasureSucc
 
-set_option linter.unusedVariables false in
 /-- **Digit decomposition of the Irwin measures, positive index.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $j$ let $\mu_j$ be the Irwin measure of base $b$ and
-digit $d$ with index $j$. Let $f : \mathbb{R} \to \mathbb{R}$ be measurable and bounded on
+digit $d$ with index $j$. Let $f : \mathbb{R} \to \mathbb{R}$ be bounded on
 $[0, b)$, and let $k \ge 1$. Then
 $$\int_{[0,1)} f(bx)\, d\mu_k(x) =
 \frac{1}{b} \sum_{a \ne d} \int_{[0,1)} f(a + x)\, d\mu_k(x) +
 \frac{1}{b} \int_{[0,1)} f(d + x)\, d\mu_{k-1}(x),$$
 where $a$ ranges over the digits $0, 1, \dots, b - 1$ other than $d$.
 
-Measurability of $f$ is a hypothesis added to the paper's boundedness assumption.
 
 Source: Jean-François
 Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
 Article A11, Lemma 1. -/
 public theorem integral_irwinMeasure_succ
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (f : ℝ → ℝ)
-    (hf_measurable : Measurable f)
     (hf_bounded : Bornology.IsBounded (f '' Set.Ico (0 : ℝ) b))
     (k : ℕ) (hk : 1 ≤ k) :
     (∫ x in Set.Ico (0 : ℝ) 1, f (b * x) ∂irwinMeasure b d k hd) =
@@ -461,22 +458,19 @@ public theorem integral_irwinMeasure_succ
   have hne : a.val ≠ d := fun h => (Finset.mem_erase.mp ha).1 (Fin.ext h)
   rw [ite_eq_right hne]
 
-set_option linter.unusedVariables false in
 /-- **Digit decomposition of the Irwin measure, zero index.** Let $b > 1$ and $d < b$ be natural
 numbers, and let $\mu_0$ be the Irwin measure of base $b$ and digit $d$ with index $0$. For every
-measurable function $f : \mathbb{R} \to \mathbb{R}$ that is bounded on $[0, b)$,
+function $f : \mathbb{R} \to \mathbb{R}$ that is bounded on $[0, b)$,
 $$\int_{[0,1)} f(bx)\, d\mu_0(x) = f(0) +
 \frac{1}{b} \sum_{a \ne d} \int_{[0,1)} f(a + x)\, d\mu_0(x),$$
 where $a$ ranges over the digits $0, 1, \dots, b - 1$ other than $d$.
 
-Measurability of $f$ is a hypothesis added to the paper's boundedness assumption.
 
 Source:
 Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26
 (2026), Article A11, Lemma 1. -/
 public theorem integral_irwinMeasure_zero
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (f : ℝ → ℝ)
-    (hf_measurable : Measurable f)
     (hf_bounded : Bornology.IsBounded (f '' Set.Ico (0 : ℝ) b)) :
     (∫ x in Set.Ico (0 : ℝ) 1, f (b * x) ∂irwinMeasure b d 0 hd) =
       f 0 + (1 / (b : ℝ)) *
@@ -553,12 +547,12 @@ public theorem irwinMeasure_Ico_zero_one (b d : ℕ) (hb : 1 < b) (hd : d < b) (
     rw [integral_const, smul_eq_mul, mul_one, Measure.real, Measure.restrict_apply_univ]
   induction k with
   | zero =>
-    have h := integral_irwinMeasure_zero b d hb hd (fun _ => 1) measurable_const hf
+    have h := integral_irwinMeasure_zero b d hb hd (fun _ => 1) hf
     simp only [int_one, sum_except_digit b d hd] at h
     field_simp [show (b : ℝ) ≠ 0 by linarith] at h
     linarith
   | succ k ih =>
-    have h := integral_irwinMeasure_succ b d hb hd (fun _ => 1) measurable_const hf
+    have h := integral_irwinMeasure_succ b d hb hd (fun _ => 1) hf
       (k + 1) (Nat.succ_pos k)
     simp only [int_one, Nat.add_sub_cancel, ih, sum_except_digit b d hd] at h
     field_simp [show (b : ℝ) ≠ 0 by linarith] at h
@@ -582,7 +576,6 @@ public theorem irwinMeasure_Ico_rescale_digit (b d : ℕ) (hb : 1 < b) (hd : d <
   let f : ℝ → ℝ := (Ico ((a : ℝ) + s) ((a : ℝ) + t)).indicator (fun _ => 1)
   have hbR : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
   have hab : (a : ℝ) + 1 ≤ b := by exact_mod_cast (Nat.succ_le_of_lt ha)
-  have hm : Measurable f := measurable_const.indicator measurableSet_Ico
   have hf : Bornology.IsBounded (f '' Ico 0 (b : ℝ)) := by
     refine (Metric.isBounded_Icc (a := (0 : ℝ)) (b := 1)).subset ?_
     rintro _ ⟨y, _, rfl⟩
@@ -631,7 +624,7 @@ public theorem irwinMeasure_Ico_rescale_digit (b d : ℕ) (hb : 1 < b) (hd : d <
     · rw [hfiber, ite_eq_left rfl]
     · intro c _ hca
       rw [hfiber, ite_eq_right hca, ite_self]
-  have h := integral_irwinMeasure_succ b d hb hd f hm hf k hk
+  have h := integral_irwinMeasure_succ b d hb hd f hf k hk
   rw [hleft, hsum, hfiber] at h
   rw [h]
   by_cases had : a = d

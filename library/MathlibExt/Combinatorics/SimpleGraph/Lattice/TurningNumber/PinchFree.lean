@@ -70,7 +70,7 @@ theorem mid_nonempty_of_ne (d : Fin n → Fin 4) (a b : ℤ)
 
 /-- The interior of a simple closed walk has no pinch points. -/
 theorem pinch_free (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
-    (hsimple : Function.Injective (pos d)) (_hn : 3 ≤ n) (v : ℤ × ℤ) :
+    (hsimple : Function.Injective (pos d)) (v : ℤ × ℤ) :
     ¬ pinchAt (interiorCells d hclosed) v := by
   obtain ⟨vx, vy⟩ := v
   have hmemc : ∀ x y : ℤ, ((x, y) ∈ interiorCells d hclosed) ↔ rayParity d x y = 1 :=
@@ -150,12 +150,12 @@ theorem pinch_free (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
 /-- The interior of a simple closed walk has pinch count `0`. See also
   `StatMech.Onsager.WalkCellLocal.pinchCount_interiorCells_eq_zero`. -/
 theorem pinchCount_eq_zero (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
-    (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) :
+    (hsimple : Function.Injective (pos d)) :
     pinchCount (interiorCells d hclosed) = 0 := by
   unfold pinchCount
   apply Finset.sum_eq_zero
   intro v _
   unfold pinchW
-  rw [ite_eq_right (pinch_free d hclosed hsimple hn v)]
+  rw [ite_eq_right (pinch_free d hclosed hsimple v)]
 
 end StatMech.Onsager.PinchFree

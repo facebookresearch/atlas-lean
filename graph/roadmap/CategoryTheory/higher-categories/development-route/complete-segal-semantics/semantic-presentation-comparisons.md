@@ -4,7 +4,7 @@ Use the named Quillen and cosmological comparisons between the coherent-nerve, J
 
 ## Depends on
 
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md)

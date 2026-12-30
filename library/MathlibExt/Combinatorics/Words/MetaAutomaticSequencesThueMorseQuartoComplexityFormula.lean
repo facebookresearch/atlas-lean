@@ -10,8 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
-import Mathlib.Tactic.NormNum
-
 
 /-!
 # Factor complexity and right-special factors of the Thue–Morse Quarto word
@@ -470,68 +468,41 @@ private theorem dyadicValue_odd (b m : ℤ) (hm : 4 * b ≤ m) :
 
 private def quartoValue (n : ℕ) : ℤ := dyadicValue (2 ^ (Nat.log 2 n - 2)) n
 
+-- Use the same dyadic scale at n and n + 1: at the upper endpoint the two formulas agree.
+private theorem quartoValue_dyadic (n : ℕ) (hn : 4 ≤ n) :
+    ∃ k : ℕ, Nat.log 2 n = k + 2 ∧ 4 * 2 ^ k ≤ n ∧ n < 8 * 2 ^ k ∧
+      quartoValue (n + 1) = dyadicValue (2 ^ k) (n + 1) := by
+  have hmin : 2 ≤ Nat.log 2 n := Nat.le_log_of_pow_le (by decide) hn
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' hmin
+  obtain ⟨hlo, hhi⟩ := (Nat.log_eq_iff (m := k + 2) (.inl (by omega))).mp hk
+  have hpow : 2 ^ (k + 2) = 4 * 2 ^ k := by rw [pow_add, Nat.mul_comm]; rfl
+  have hpow' : 2 ^ (k + 2 + 1) = 8 * 2 ^ k := by rw [pow_succ', hpow]; omega
+  refine ⟨k, hk, by rwa [← hpow], by rwa [← hpow'], ?_⟩
+  rcases (Nat.add_one_le_of_lt hhi).lt_or_eq with h | h
+  · have hlog := Nat.log_eq_of_pow_le_of_lt_pow (hlo.trans (Nat.le_succ n)) h
+    rw [quartoValue, hlog, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+  · have hlog : Nat.log 2 (n + 1) = k + 2 + 1 := by rw [h, Nat.log_pow (by decide)]
+    rw [hpow'] at h
+    have he : (n : ℤ) + 1 = 8 * 2 ^ k := by exact_mod_cast h
+    rw [quartoValue, hlog, show k + 2 + 1 - 2 = k + 1 by omega, pow_succ', Nat.cast_add,
+      Nat.cast_one]
+    unfold dyadicValue
+    split_ifs <;> omega
+
 private theorem quartoValue_recurrence (n : ℕ) (hn : 9 ≤ n) (r : Fin 2) :
     quartoValue (2 * n + r) = quartoValue (n + r) + quartoValue (n + 1) := by
-  let k := Nat.log 2 n
-  let b : ℕ := 2 ^ (k - 2)
-  have hk : 3 ≤ k := Nat.le_log_of_pow_le (by decide) (by omega)
-  have hlog : Nat.log 2 n = k := rfl
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hbCast : (2 : ℤ) ^ (k - 2) = (b : ℤ) := by simp [b]
-  have hpow₁ : 2 ^ (k - 1) = 2 * b := by
-    have he : k - 1 = (k - 2) + 1 := by omega
-    rw [he, pow_add]
-    simp [b, Nat.mul_comm]
-  have hpow₂ : 2 ^ k = 4 * b := by
-    have he : k = (k - 2) + 2 := by omega
-    conv_lhs => rw [he, pow_add]
-    norm_num
-    omega
-  have hpow₃ : 2 ^ (k + 1) = 8 * b := by
-    have he : k + 1 = (k - 2) + 3 := by omega
-    conv_lhs => rw [he, pow_add]
-    norm_num
-    omega
-  have hpowCast₁ : (2 : ℤ) ^ (k - 1) = 2 * (b : ℤ) := by exact_mod_cast hpow₁
-  have hlower : 4 * b ≤ n := by
-    have h := Nat.pow_log_le_self 2 (by omega : n ≠ 0)
-    simpa only [hlog, hpow₂] using h
-  have hupper : n < 8 * b := by
-    have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) n
-    change n < 2 ^ (k + 1) at h
-    rwa [hpow₃] at h
-  have hlowerCast : 4 * (b : ℤ) ≤ n := by exact_mod_cast hlower
-  have hupperCast : (n : ℤ) < 8 * (b : ℤ) := by exact_mod_cast hupper
-  have hsub : k + 1 - 2 = k - 1 := by omega
-  have hnext : quartoValue (n + 1) = dyadicValue b ((n : ℤ) + 1) := by
-    by_cases hc : n + 1 < 8 * b
-    · have hl : Nat.log 2 (n + 1) = k :=
-        Nat.log_eq_of_pow_le_of_lt_pow (by rw [hpow₂]; omega) (by rwa [hpow₃])
-      simp only [quartoValue, hl, hbCast, Nat.cast_add, Nat.cast_one]
-    · have he : n + 1 = 8 * b := by omega
-      have heCast : (n : ℤ) + 1 = 8 * (b : ℤ) := by exact_mod_cast he
-      have hl : Nat.log 2 (n + 1) = k + 1 := by
-        rw [← hpow₃] at he
-        rw [he, Nat.log_pow (by decide)]
-      simp only [quartoValue, hl, hsub, hpowCast₁, Nat.cast_add, Nat.cast_one]
-      unfold dyadicValue
-      split_ifs <;> omega
-  have hr : r.val = 0 ∨ r.val = 1 := by omega
-  rcases hr with hr | hr
-  · have hl : Nat.log 2 (2 * n) = k + 1 := by
-      have h := Nat.log_two_bit (b := false) (by omega : n ≠ 0)
-      simpa only [Nat.bit_val, Bool.toNat_false, Nat.add_zero] using h
-    simp only [hr, Nat.add_zero]
-    rw [hnext]
-    simp only [quartoValue, hl, hsub, hpowCast₁, hlog, hbCast, Nat.cast_mul, Nat.cast_ofNat]
-    exact dyadicValue_even b n hlowerCast hupperCast
-  · have hl : Nat.log 2 (2 * n + 1) = k + 1 := by
-      have h := Nat.log_two_bit (b := true) (by omega : n ≠ 0)
-      simpa only [Nat.bit_val, Bool.toNat_true, Nat.add_comm] using h
-    simp only [hr]
-    rw [hnext]
-    simp only [quartoValue, hl, hsub, hpowCast₁, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    simpa only [Nat.cast_one, two_mul] using dyadicValue_odd b n hlowerCast
+  obtain ⟨k, hk, hlo, hhi, hnext⟩ := quartoValue_dyadic n (by omega)
+  have hl : 4 * (2 : ℤ) ^ k ≤ n := by exact_mod_cast hlo
+  have hlog : Nat.log 2 (2 * n + r) = k + 2 + 1 := by
+    rw [Nat.log_of_one_lt_of_le (by decide) (by omega), show (2 * n + r) / 2 = n by omega, hk]
+  conv_lhs => rw [quartoValue, hlog, show k + 2 + 1 - 2 = k + 1 by omega, pow_succ']
+  rcases show r.val = 0 ∨ r.val = 1 by omega with hr | hr
+  · simp only [hr, Nat.add_zero, Nat.cast_mul, Nat.cast_ofNat]
+    rw [hnext, quartoValue, hk, Nat.add_sub_cancel]
+    exact dyadicValue_even _ _ hl (by exact_mod_cast hhi)
+  · simp only [hr, hnext, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+    rw [← two_mul]
+    exact dyadicValue_odd _ _ hl
 
 private theorem quarto_complexity_value (n : ℕ) (hn : 9 ≤ n) :
     (wordFactorComplexity thueMorseQuarto n : ℤ) = quartoValue n := by
@@ -563,75 +534,6 @@ private theorem quarto_complexity_value (n : ℕ) (hn : 9 ≤ n) :
       have hi₂ := ih (m + 1) (by omega) (by omega)
       rw [he, quarto_complexity_recurrence m hm r, Nat.cast_add, hi₁, hi₂,
         quartoValue_recurrence m hm r]
-
-private theorem quarto_complexity_cases (n : ℕ) (hn : 16 ≤ n) :
-    (n = 2 ^ Nat.log 2 n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) = 13 * 2 ^ (Nat.log 2 n - 2) - 2) ∧
-      (2 ^ Nat.log 2 n < n ∧ n ≤ 2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          4 * n - 3 * 2 ^ (Nat.log 2 n - 2) - 4) ∧
-      (2 ^ Nat.log 2 n + 2 ^ (Nat.log 2 n - 1) < n ∧
-          n ≤ 2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          3 * n + 3 * 2 ^ (Nat.log 2 n - 2) - 3) ∧
-      (2 ^ Nat.log 2 n + 3 * 2 ^ (Nat.log 2 n - 2) < n →
-        (wordFactorComplexity thueMorseQuarto n : ℤ) =
-          2 * n + 5 * 2 ^ (Nat.log 2 n - 1) - 2) := by
-  have hp := quarto_complexity_value n (by omega)
-  let k := Nat.log 2 n
-  let b : ℕ := 2 ^ (k - 2)
-  have hk : 4 ≤ k := Nat.le_log_of_pow_le (by decide) hn
-  have hbCast : (2 : ℤ) ^ (k - 2) = (b : ℤ) := by simp [b]
-  have hpow₁ : 2 ^ (k - 1) = 2 * b := by
-    have he : k - 1 = (k - 2) + 1 := by omega
-    rw [he, pow_add]
-    simp [b, Nat.mul_comm]
-  have hpow₂ : 2 ^ k = 4 * b := by
-    have he : k = (k - 2) + 2 := by omega
-    conv_lhs => rw [he, pow_add]
-    norm_num
-    omega
-  have hpowCast₁ : (2 : ℤ) ^ (k - 1) = 2 * (b : ℤ) := by exact_mod_cast hpow₁
-  have hlog : Nat.log 2 n = k := rfl
-  simp only [quartoValue, hlog, hbCast] at hp
-  unfold dyadicValue at hp
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro h
-    have he : n = 4 * b := by simpa only [hlog, hpow₂] using h
-    have heCast : (n : ℤ) = 4 * (b : ℤ) := by exact_mod_cast he
-    simp only [heCast, ite_true] at hp
-    simpa only [hlog, hbCast] using hp
-  · intro h
-    simp only [hlog, hpow₁, hpow₂] at h
-    have hlo : 4 * (b : ℤ) < n := by exact_mod_cast h.1
-    have hhi : (n : ℤ) ≤ 6 * (b : ℤ) := by
-      have ht : n ≤ 6 * b := by omega
-      exact_mod_cast ht
-    simp only [ite_eq_right (by omega : (n : ℤ) ≠ 4 * (b : ℤ)), ite_eq_left hhi] at hp
-    simpa only [hlog, hbCast] using hp
-  · intro h
-    have hbNat : 2 ^ (k - 2) = b := rfl
-    simp only [hlog, hpow₁, hpow₂, hbNat] at h
-    have hlo : 6 * (b : ℤ) < n := by
-      have ht : 6 * b < n := by omega
-      exact_mod_cast ht
-    have hhi : (n : ℤ) ≤ 7 * (b : ℤ) := by
-      have ht : n ≤ 7 * b := by omega
-      exact_mod_cast ht
-    simp only [ite_eq_right (by omega : (n : ℤ) ≠ 4 * (b : ℤ)),
-      ite_eq_right (by omega : ¬ (n : ℤ) ≤ 6 * (b : ℤ)), ite_eq_left hhi] at hp
-    simpa only [hlog, hbCast] using hp
-  · intro h
-    have hbNat : 2 ^ (k - 2) = b := rfl
-    simp only [hlog, hpow₂, hbNat] at h
-    have hlo : 7 * (b : ℤ) < n := by
-      have ht : 7 * b < n := by omega
-      exact_mod_cast ht
-    simp only [ite_eq_right (by omega : (n : ℤ) ≠ 4 * (b : ℤ)),
-      ite_eq_right (by omega : ¬ (n : ℤ) ≤ 6 * (b : ℤ)),
-      ite_eq_right (by omega : ¬ (n : ℤ) ≤ 7 * (b : ℤ))] at hp
-    simp only [hlog, hpowCast₁]
-    omega
 
 /-- **Factor complexity and right-special factors of the Thue–Morse Quarto word.** Let
 $\mathcal{Q}$ be the Thue–Morse Quarto sequence, $p_{\mathcal{Q}}$ its factor complexity and
@@ -667,110 +569,15 @@ public theorem thueMorseQuarto_complexity_formula (n : ℕ) (hn : 16 ≤ n) :
       (3 * 2 ^ (Nat.log 2 n - 1) < n ∧ n ≤ 7 * 2 ^ (Nat.log 2 n - 2) →
         (rightSpecialFactors thueMorseQuarto n).ncard = 3) ∧
       (7 * 2 ^ (Nat.log 2 n - 2) < n → (rightSpecialFactors thueMorseQuarto n).ncard = 2) := by
-  obtain ⟨h₀, h₁, h₂, h₃⟩ := quarto_complexity_cases n hn
-  have hd : ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) =
-      wordFactorComplexity thueMorseQuarto (n + 1) - wordFactorComplexity thueMorseQuarto n := by
-    have h := wordFactorComplexity_succ_eq_add_rightSpecial thueMorseQuarto n (by omega)
-    have hi : (wordFactorComplexity thueMorseQuarto (n + 1) : ℤ) =
-        wordFactorComplexity thueMorseQuarto n + (rightSpecialFactors thueMorseQuarto n).ncard := by
-      exact_mod_cast h
-    omega
-  let k := Nat.log 2 n
-  let b : ℕ := 2 ^ (k - 2)
-  have hk : 4 ≤ k := Nat.le_log_of_pow_le (by decide) hn
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hpow₁ : 2 ^ (k - 1) = 2 * b := by
-    have he : k - 1 = (k - 2) + 1 := by omega
-    rw [he, pow_add]
-    simp [b, Nat.mul_comm]
-  have hpow₂ : 2 ^ k = 4 * b := by
-    have he : k = (k - 2) + 2 := by omega
-    conv_lhs => rw [he, pow_add]
-    norm_num
-    omega
-  have hpow₃ : 2 ^ (k + 1) = 8 * b := by
-    have he : k + 1 = (k - 2) + 3 := by omega
-    conv_lhs => rw [he, pow_add]
-    norm_num
-    omega
-  have hbNat : 2 ^ (k - 2) = b := rfl
-  have hbCast : (2 : ℤ) ^ (k - 2) = (b : ℤ) := by simp [b]
-  have hpowCast₁ : (2 : ℤ) ^ (k - 1) = 2 * (b : ℤ) := by exact_mod_cast hpow₁
-  have hlog : Nat.log 2 n = k := rfl
-  have hupper : n < 8 * b := by
-    have h := Nat.lt_pow_succ_log_self (by decide : 1 < 2) n
-    change n < 2 ^ (k + 1) at h
-    rwa [hpow₃] at h
-  have hnext (hm : n + 1 < 8 * b) : Nat.log 2 (n + 1) = k := by
-    apply Nat.log_eq_of_pow_le_of_lt_pow
-    · have h := Nat.pow_log_le_self 2 (by omega : n ≠ 0)
-      change 2 ^ k ≤ n at h
-      omega
-    · rwa [hpow₃]
-  refine ⟨h₀, h₁, h₂, h₃, hd, ?_, ?_, ?_⟩
-  · intro h
-    have hr : 4 * b < n ∧ n ≤ 6 * b := by
-      simp only [hlog, hpow₁, hpow₂] at h
-      omega
-    have hp := h₁ (by simp only [hlog, hpow₁, hpow₂]; omega)
-    obtain ⟨_, hs₁, hs₂, _⟩ := quarto_complexity_cases (n + 1) (by omega)
-    have hl := hnext (by omega)
-    have hs : (wordFactorComplexity thueMorseQuarto (n + 1) : ℤ) =
-        4 * (n + 1) - 3 * (b : ℤ) - 4 := by
-      by_cases hc : n + 1 ≤ 6 * b
-      · have ht := hs₁ (by simp only [hl, hpow₁, hpow₂]; omega)
-        simp only [hl, hbCast, Nat.cast_add, Nat.cast_one] at ht
-        omega
-      · have ht := hs₂ (by simp only [hl, hpow₁, hpow₂, hbNat]; omega)
-        simp only [hl, hbCast, Nat.cast_add, Nat.cast_one] at ht
-        have he : n = 6 * b := by omega
-        have he' : (n : ℤ) = 6 * (b : ℤ) := by exact_mod_cast he
-        omega
-    simp only [hlog, hbCast] at hp
-    have hrCast : ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) = 4 := by omega
-    exact_mod_cast hrCast
-  · intro h
-    have hr : 6 * b < n ∧ n ≤ 7 * b := by
-      simp only [hlog, hpow₁, hbNat] at h
-      omega
-    have hp := h₂ (by simp only [hlog, hpow₁, hpow₂, hbNat]; omega)
-    obtain ⟨_, _, hs₂, hs₃⟩ := quarto_complexity_cases (n + 1) (by omega)
-    have hl := hnext (by omega)
-    have hs : (wordFactorComplexity thueMorseQuarto (n + 1) : ℤ) =
-        3 * (n + 1) + 3 * (b : ℤ) - 3 := by
-      by_cases hc : n + 1 ≤ 7 * b
-      · have ht := hs₂ (by simp only [hl, hpow₁, hpow₂, hbNat]; omega)
-        simpa only [hl, hbCast, Nat.cast_add, Nat.cast_one] using ht
-      · have ht := hs₃ (by simp only [hl, hpow₂, hbNat]; omega)
-        simp only [hl, hpowCast₁, Nat.cast_add, Nat.cast_one] at ht
-        have he : n = 7 * b := by omega
-        have he' : (n : ℤ) = 7 * (b : ℤ) := by exact_mod_cast he
-        omega
-    simp only [hlog, hbCast] at hp
-    have hrCast : ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) = 3 := by omega
-    exact_mod_cast hrCast
-  · intro h
-    have hr : 7 * b < n := by simpa only [hlog, hbNat] using h
-    have hp := h₃ (by simp only [hlog, hpow₂, hbNat]; omega)
-    obtain ⟨hs₀, _, _, hs₃⟩ := quarto_complexity_cases (n + 1) (by omega)
-    have hs : (wordFactorComplexity thueMorseQuarto (n + 1) : ℤ) =
-        2 * (n + 1) + 10 * (b : ℤ) - 2 := by
-      by_cases hc : n + 1 < 8 * b
-      · have hl := hnext hc
-        have ht := hs₃ (by simp only [hl, hpow₂, hbNat]; omega)
-        simp only [hl, hpowCast₁, Nat.cast_add, Nat.cast_one] at ht
-        omega
-      · have he : n + 1 = 8 * b := by omega
-        have hl : Nat.log 2 (n + 1) = k + 1 := by
-          rw [← hpow₃] at he
-          rw [he, Nat.log_pow (by decide)]
-        have ht := hs₀ (by simpa only [hl, hpow₃] using he)
-        have hsub : k + 1 - 2 = k - 1 := by omega
-        simp only [hl, hsub, hpowCast₁] at ht
-        have he' : (n : ℤ) + 1 = 8 * (b : ℤ) := by exact_mod_cast he
-        omega
-    simp only [hlog, hpowCast₁] at hp
-    have hrCast : ((rightSpecialFactors thueMorseQuarto n).ncard : ℤ) = 2 := by omega
-    exact_mod_cast hrCast
+  obtain ⟨k, hk, _, _, hnext⟩ := quartoValue_dyadic n (by omega)
+  have hp := quarto_complexity_value n (by omega)
+  rw [quartoValue, hk, Nat.add_sub_cancel] at hp
+  have hs := (quarto_complexity_value (n + 1) (by omega)).trans hnext
+  have hd := wordFactorComplexity_succ_eq_add_ncard_rightSpecialFactors thueMorseQuarto n
+  have hcast : (2 : ℤ) ^ k = ↑(2 ^ k : ℕ) := by simp
+  simp only [hk, Nat.add_sub_cancel, show k + 2 - 1 = k + 1 by omega, pow_add, pow_one,
+    show (2 : ℕ) ^ 2 = 4 by decide, hcast] at hp hs ⊢
+  unfold dyadicValue at hp hs
+  split_ifs at hp hs <;> omega
 
 end MetaMathlibExt

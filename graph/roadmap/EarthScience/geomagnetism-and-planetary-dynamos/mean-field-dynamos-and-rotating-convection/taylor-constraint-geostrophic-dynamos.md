@@ -14,14 +14,6 @@ $$
 \int_{C(s)}(\mathbf{J}\times\mathbf{B})_\phi\,dS=0.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Taylor, J. B. (1963). The magneto-hydrodynamics of a rotating fluid and the earth's dynamo problem. *Proceedings of the Royal Society of London A* 274(1357), pp. 274-283, [DOI:10.1098/rspa.1963.0130](https://doi.org/10.1098/rspa.1963.0130), credited for the constraint as presented in Backus, Parker and Constable (1996), Ch. 6, §6.6.1, pp. 285-286, and Moffatt and Dormy (2019), Ch. 13, §13.6.1, pp. 384-385 (not read; unverified).

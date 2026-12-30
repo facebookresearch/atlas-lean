@@ -1,4 +1,4 @@
-# Dropout probability is below one
+# The logistic sigmoid function is strictly less than one
 
-For all real `γ₀`, `γ₁` and every count `x`,
-`σ(γ₀ + γ₁ x) < 1`.
+For every real number $x \in \mathbb{R}$, the logistic sigmoid $\sigma(x) = (1 + e^{-x})^{-1}$
+satisfies $\sigma(x) < 1$.

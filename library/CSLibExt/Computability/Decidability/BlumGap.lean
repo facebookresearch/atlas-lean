@@ -17,8 +17,9 @@ namespace Cslib.BlumGapWanted
 open Cslib.Decidability
 open Nat.Partrec (Code)
 
--- Bounded universal quantification over a computably chosen initial segment.
-private theorem computableBall {α : Type*} [Primcodable α] {f : α → ℕ} (hf : Computable f)
+/-- A computable predicate remains computable under universal quantification over an
+initial segment of the natural numbers whose length is computable. -/
+theorem computableBall {α : Type*} [Primcodable α] {f : α → ℕ} (hf : Computable f)
     {P : α → ℕ → Prop} (hP : ComputablePred fun z : α × ℕ => P z.1 z.2) :
     ComputablePred fun x => ∀ i < f x, P x i := by
   classical

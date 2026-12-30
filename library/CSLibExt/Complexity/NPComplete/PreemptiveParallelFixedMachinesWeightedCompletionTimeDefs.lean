@@ -18,9 +18,9 @@ public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeDef
 
 On a fixed number `m ≥ 2` of processors; in three-field notation, `Pm|pmtn|Σw_iC_i`.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTimeWanted` use,
-moved here from that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements of
+`preemptiveParallelFixedMachinesWeightedCompletionTime_mem_NP` and
+`satDec_polyManyOneRed_preemptiveParallelFixedMachinesWeightedCompletionTime` use.
 
 is NP-complete
 

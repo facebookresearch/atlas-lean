@@ -2,7 +2,7 @@
 
 Let $X$ and $Y$ be Polish spaces and let $D \subseteq X$ be an [analytic set](analytic-set.md).
 
-1. A function $f : D \to [-\infty, \infty]$ is [lower semianalytic](semianalytic-functions.md) if and only if $\{x \in D : f(x) \le c\}$ is analytic for every $c \in \mathbb R$, and equivalently if and only if $\{x \in D : f(x) < c\}$ is analytic for every $c \in [-\infty, \infty]$, and if and only if $\{x \in D : f(x) \le c\}$ is analytic for every $c \in [-\infty, \infty]$.
+1. A function $f : D \to [-\infty, \infty]$ is [lower semianalytic](../semianalytic-functions/lower-semianalytic-functions.md) if and only if $\{x \in D : f(x) \le c\}$ is analytic for every $c \in \mathbb R$, and equivalently if and only if $\{x \in D : f(x) < c\}$ is analytic for every $c \in [-\infty, \infty]$, and if and only if $\{x \in D : f(x) \le c\}$ is analytic for every $c \in [-\infty, \infty]$.
 2. Lower semianalyticity is preserved by pointwise countable infima, suprema, limits inferior and limits superior: for lower semianalytic $f_n : D \to [-\infty, \infty]$, $n \ge 1$, each of $\inf_n f_n$, $\sup_n f_n$, $\liminf_{n \to \infty} f_n$, $\limsup_{n \to \infty} f_n$ has this property.
 3. Precomposing with a Borel map preserves lower semianalyticity: for a [Borel-measurable](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) $g : X \to Y$ and a lower semianalytic $f : g(X) \to [-\infty, \infty]$, the composite $f \circ g : X \to [-\infty, \infty]$ has this property.
 4. For lower semianalytic $f, g : D \to [-\infty, \infty]$, the sum $f + g$, formed with $\infty - \infty = \infty$, is again lower semianalytic. The product $fg$, formed with $0 \cdot (\pm\infty) = 0$, is lower semianalytic when $g$ is moreover Borel-measurable and nonnegative, and also when both $f$ and $g$ are nonnegative.
@@ -10,7 +10,7 @@ Let $X$ and $Y$ be Polish spaces and let $D \subseteq X$ be an [analytic set](an
 ## Depends on
 
 - [Analytic sets](analytic-set.md)
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
+- [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on

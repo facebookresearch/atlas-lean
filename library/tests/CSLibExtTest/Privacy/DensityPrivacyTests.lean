@@ -152,42 +152,42 @@ theorem κ₂_univ (d : Fin 2) : κ₂ d Set.univ = 1 := by
 
 theorem event_empty_01 :
     κ₂ 0 ∅ ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 1 ∅ :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 0 1
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 0 1
     (show (0:Fin 2) ≠ 1 from by decide) ∅ MeasurableSet.empty
 
 theorem event_empty_10 :
     κ₂ 1 ∅ ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 0 ∅ :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 1 0
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 1 0
     (show (1:Fin 2) ≠ 0 from by decide) ∅ MeasurableSet.empty
 
 theorem event_zero_01 :
     κ₂ 0 {0} ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 1 {0} :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 0 1
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 0 1
     (show (0:Fin 2) ≠ 1 from by decide) {0} (measurableSet_singleton 0)
 
 theorem event_zero_10 :
     κ₂ 1 {0} ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 0 {0} :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 1 0
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 1 0
     (show (1:Fin 2) ≠ 0 from by decide) {0} (measurableSet_singleton 0)
 
 theorem event_one_01 :
     κ₂ 0 {1} ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 1 {1} :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 0 1
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 0 1
     (show (0:Fin 2) ≠ 1 from by decide) {1} (measurableSet_singleton 1)
 
 theorem event_one_10 :
     κ₂ 1 {1} ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 0 {1} :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 1 0
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 1 0
     (show (1:Fin 2) ≠ 0 from by decide) {1} (measurableSet_singleton 1)
 
 theorem event_univ_01 :
     κ₂ 0 Set.univ ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 1 Set.univ :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 0 1
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 0 1
     (show (0:Fin 2) ≠ 1 from by decide) Set.univ MeasurableSet.univ
 
 theorem event_univ_10 :
     κ₂ 1 Set.univ ≤ ENNReal.ofReal (Real.exp ε₂) * κ₂ 0 Set.univ :=
-  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ hε₂ bound_ρ₂ 1 0
+  density_event_bound μ₂ κ₂ ρ₂ adj₂ ε₂ meas_ρ₂ hκ₂ bound_ρ₂ 1 0
     (show (1:Fin 2) ≠ 0 from by decide) Set.univ MeasurableSet.univ
 
 theorem isMeasureDP_κ₂ : IsMeasureDP κ₂ adj₂ ε₂ 0 :=

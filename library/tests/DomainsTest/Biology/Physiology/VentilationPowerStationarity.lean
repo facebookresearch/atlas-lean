@@ -61,7 +61,7 @@ private theorem stat_at_three_half :
           (deriv (fun t => ventilationPower t t 2 R' C') (3 / 2) = 0 ↔
             deriv (fun t => ventilationPower t t 2 3 5) (3 / 2) = 0)) :=
   ventilationPower_stationarity (fun t : ℝ => t) 1 2 2 3 5
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     id_pos id_diff (3 / 2) mem_three_half
 
 -- The power is the sum of elastic power and viscous power at the instance.
@@ -96,7 +96,7 @@ example : deriv (fun t => ventilationPower t t 2 15 1) (3 / 2) = 0 ↔
 example (T : ℝ) (hT : T ∈ Set.Ioo (1 : ℝ) 2) :
     deriv (fun t => ventilationPower t t 2 3 5) T ≠ 0 := by
   have hT_inst := ventilationPower_stationarity (fun t : ℝ => t) 1 2 2 3 5
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     id_pos id_diff T hT
   have hG : stationarityFunction (fun t : ℝ => t) 3 5 T ≠ 0 := by
     obtain ⟨hlo, -⟩ := hT
@@ -159,7 +159,7 @@ private theorem G_dec_at_one :
 -- `S₀ = 1`, `R = 1`, `C = 1/π²`, the power is critical at `T = 1`.
 example : deriv (fun t => ventilationPower (5 - t) t 1 1 (1 / Real.pi ^ 2)) 1 = 0 := by
   have hstat := ventilationPower_stationarity (fun t : ℝ => 5 - t) 0 2 1 1
-    (1 / Real.pi ^ 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (1 / Real.pi ^ 2) (by norm_num) (by norm_num) (by norm_num)
     (div_pos zero_lt_one (pow_pos Real.pi_pos 2)) dec_pos dec_diff 1 mem_one
   exact hstat.2.2.1.mpr G_dec_at_one
 

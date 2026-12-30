@@ -19,6 +19,7 @@ Closure of regular languages under swaps, insertions, shuffles, projections and 
 - [Residues of occurrence counts are regular](occurrence-count-residues/README.md)
 - [Runs of an automaton for two ones separated by at most one zero](optional-gap-runs/README.md)
 - [Avoiding palindromic factors of given lengths](palindrome-factor-avoidance/README.md)
+- [First halves of accepted palindromes](palindromic-halves.md)
 - [Even-position projections of regular languages](perfect-shuffle/README.md)
 - [Bounded prefix imbalance is regular](prefix-imbalance/README.md)
 - [Final-set pairs for product automata](product-final-factor-inventory/README.md)

@@ -40,6 +40,7 @@
 - [Poisson martingales](poisson-martingales/README.md)
 - [Inhomogeneous Poisson processes by a deterministic time change](inhomogeneous-poisson-processes-by-deterministic.md)
 - [Functional law of large numbers for the unit Poisson process](functional-lln-and-clt-for-the-unit-poisson-proc.md)
+- [Functional central limit theorem for the unit Poisson process](functional-clt-for-the-unit-poisson-process.md)
 
 ## Interarrival times of a Poisson process
 

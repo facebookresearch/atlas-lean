@@ -1,6 +1,10 @@
 # Asymptotically Good Quantum LDPC Codes and Quantum Tanner Codes
 
-- [Tensor codes and dual tensor codes](tensor-codes-and-dual-tensor-codes.md)
+- [Tensor code](tensor-code.md)
+- [Dual tensor code](dual-tensor-code.md)
+- [Dual tensor code as a sum of tensor codes](dual-tensor-code-as-a-sum-of-tensor-codes.md)
+- [Dual tensor code as an orthogonal complement](dual-tensor-code-as-an-orthogonal-complement.md)
+- [Dimension of a tensor code](dimension-of-a-tensor-code.md)
 - [Product-expansion of a pair of codes](product-expansion-of-a-pair-of-codes.md)
 - [Quantum Tanner codes](quantum-tanner-codes.md)
 - [Random pairs of codes and their duals are product-expanding](random-pairs-of-codes-are-product-expanding.md)

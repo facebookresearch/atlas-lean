@@ -13,14 +13,17 @@ Let $L,M,N$ be modules over a commutative $A$-algebra $B$, with $A$ commutative 
 
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Principal parts represent differential operators of bounded order](representation.md)
+- [A vanishing power of a sum of commuting elements](../../../../commutative-rings/ideals-and-ideal-operations/vanishing-power-of-a-sum-of-commuting-elements.md)
 
 ## Expansion
 
-The proof needs the map from principal parts of order $p+q$ into the tensor product of the two principal-parts algebras, with the middle scalar actions identified.
+- The map $P^{p+q}_{B/A}\to P^q_{B/A}\otimes_B P^p_{B/A}$ with the right $B$-action on the first algebra and the left $B$-action on the second.
+- The induced map $P^{p+q}_{B/A}(L)\to P^q_{B/A}(P^p_{B/A}(L))$ and its value on universal elements.
 
 ## Related results
 
 - [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Product Map ker pow eq bot](../../../augmented-weil-algebras/augmentation/product-map-ker-pow-eq-bot.md)
 
 ## Sources
 

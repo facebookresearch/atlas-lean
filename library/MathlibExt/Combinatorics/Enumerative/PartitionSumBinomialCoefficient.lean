@@ -208,11 +208,6 @@ private lemma nest_eq_zero : ∀ (m : ℕ) (s : Fin m → ℕ) (n : ℕ),
       have hlt : n - suffixSum s 0 < s 0 := by omega
       rw [Nat.choose_eq_zero_of_lt hlt, zero_mul]
 
-private lemma prod_fact_cons {m : ℕ} (x : ℕ) (t : Fin m → ℕ) :
-    ∏ i : Fin (m + 1), Nat.factorial ((Fin.cons x t : Fin (m + 1) → ℕ) i) =
-      x.factorial * ∏ i : Fin m, Nat.factorial (t i) := by
-  rw [Fin.prod_univ_succ]
-  simp [Fin.cons_zero, Fin.cons_succ]
 
 /-- For `x : ℕ` and `t : Fin m → ℕ`, the multinomial coefficient of `Fin.cons x t` over
 `Finset.univ` equals `(x + ∑ i, t i).choose x` times the multinomial coefficient of `t`. -/

@@ -19,15 +19,9 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "triang
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Complexity.NPComplete.PolarityDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.PolarityTriangleFreeDefs
 
 @[expose] public section
 
@@ -56,42 +50,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The remaining statement is the polynomial-time many-one reduction from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.PolarityTriangleFreeMemNP`.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev PolarityTriangleFreeInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : PolarityTriangleFreeInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and the graph is
-triangle-free. -/
-def WellFormed (i : PolarityTriangleFreeInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).CliqueFree 3
-
-/-- The graph is polar. -/
-def PolarityTriangleFreeFeasible (i : PolarityTriangleFreeInstance) : Prop :=
-  IsPolar (Graph i)
-
-open Classical in
-/-- POLARITY ON TRIANGLE-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def polarityTriangleFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PolarityTriangleFreeInstance) x with
-  | some i => decide (WellFormed i ∧ PolarityTriangleFreeFeasible i)
-  | none => false
-
-/-- **POLARITY ON TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted polarityTriangleFree_mem_NP :
-    polarityTriangleFreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to POLARITY ON TRIANGLE-FREE GRAPHS.** The reduction is polynomial-time and
 preserves the decision on every bit string.

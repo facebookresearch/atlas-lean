@@ -34,7 +34,7 @@ Source: K. Conrad, [*Integral solutions of $x^3-2y^3=1$*](https://kconrad.math.u
 §5, Example 5.1, the paragraph after it, and equation (5.1), p. 7. There the bound
 $(1/3)^{1/(3-1)}=3^{-1/2}$ is the condition for $a^x$ to be analytic. -/
 public theorem norm_cbrt_two_sub_one_pow_three_sub_one_sq_lt {K : Type*} [NormedField K]
-    [NormedAlgebra ℚ_[3] K] [IsUltrametricDist K] (_hK : Module.finrank ℚ_[3] K = 3)
+    [NormedAlgebra ℚ_[3] K] [IsUltrametricDist K]
     (t : K) (ht : t ^ 3 = 2) : let π := 1 + t; let v := t - 1
     ‖π‖ ^ 3 = 1 / 3 ∧ ‖v - 1‖ ^ 3 = 1 / 3 ∧ v ^ 3 - 1 = -3 * t * v ∧
       ‖v ^ 3 - 1‖ = 1 / 3 ∧ ‖v ^ 3 - 1‖ ^ 2 < 1 / 3 ∧ 1 / 3 < ‖v - 1‖ ^ 2 := by

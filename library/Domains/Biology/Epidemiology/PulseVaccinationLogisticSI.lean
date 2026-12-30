@@ -60,7 +60,7 @@ function `I e^{(σ + g) t / 2}` is nonincreasing.
 Global convergence to `(𝒮, 0)` for `p₂(T) < p < p₁(T)` (Theorem A (3)) is in
 `WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted`. Permanence for
 `0 < p < p₂(T)` (the first half of Theorem A (4)) is proved in
-`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂`. Convergence to the
+`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP2`. Convergence to the
 endemic equilibrium for `p = 0` (Theorem A (5)) is proved in
 `Domains.Biology.Epidemiology.PulseVaccinationLogisticSITendstoEndemicOfPEqZero`.
 
@@ -823,9 +823,6 @@ theorem floquetInfected_diseaseFree (hA : 0 < P.A) (hT : 0 < T) (hp0 : 0 ≤ p) 
       exp (P.β₀ * (P.A * T + log (1 - p)) - (P.σ + P.g) * T) := by
   rw [floquetInfected, intervalIntegral_diseaseFree hA hT hp0 hp1]
 
-private theorem exp_lt_one_iff' (x : ℝ) : exp x < 1 ↔ x < 0 := by
-  rw [← exp_zero, exp_lt_exp]
-
 /-- **Infected multiplier of the disease-free periodic solution below one.** For
 `A, β₀, σ + g, T > 0` and `0 ≤ p < 1`, `λ₂ < 1` at `(𝒮, 0)` if and only if `R_p < 1`.
 
@@ -837,7 +834,7 @@ theorem floquetInfected_diseaseFree_lt_one_iff (hA : 0 < P.A) (hβ : 0 < P.β₀
     P.floquetInfected T (P.diseaseFree T p) < 1 ↔ P.pulseReproductionNumber T p < 1 := by
   have hc : 0 < P.criticalLevel := div_pos hσg hβ
   have hS : P.criticalLevel * P.β₀ = P.σ + P.g := div_mul_cancel₀ _ hβ.ne'
-  rw [floquetInfected_diseaseFree hA hT hp0 hp1, exp_lt_one_iff',
+  rw [floquetInfected_diseaseFree hA hT hp0 hp1, Real.exp_lt_one_iff,
     pulseReproductionNumber_eq_div hA hT hp0 hp1, div_lt_one (mul_pos hc hT)]
   constructor
   · intro h
@@ -919,7 +916,7 @@ dynamics, bifurcations and seasonality", arXiv:2312.02306v2 (2024), Section 7, p
 3 (1). -/
 theorem floquetInfected_zero_lt_one (hσg : 0 < P.σ + P.g) (hT : 0 < T) :
     P.floquetInfected T 0 < 1 := by
-  rw [floquetInfected_zero, exp_lt_one_iff']
+  rw [floquetInfected_zero, Real.exp_lt_one_iff]
   nlinarith
 
 end Floquet

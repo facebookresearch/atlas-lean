@@ -717,114 +717,53 @@ lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_o
       mu hFKG hTI hunique template htemplateHit
   refine ⟨radius, ?_⟩
   intro width height hwidth hheight hconnector
-  let bottom : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
+  let gridScore (side : Real → Real → Real → Real → Set V)
+      (n : Nat) (v : PreferenceGridVertex (width n) (height n)) : Real :=
     mu.real (E.rectSideConnectionEvent
       (-(M n : Real)) (M n + width n : Real)
       (-(M n : Real)) (M n + height n : Real)
       ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectBottomBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
+      (side (-(M n : Real)) (M n + width n : Real)
         (-(M n : Real)) (M n + height n : Real)))
-  let top : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectTopBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let left : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectLeftBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let right : (n : Nat) →
-      PreferenceGridVertex (width n) (height n) → Real := fun n v =>
-    mu.real (E.rectSideConnectionEvent
-      (-(M n : Real)) (M n + width n : Real)
-      (-(M n : Real)) (M n + height n : Real)
-      ((template n).image (P.shift (preferenceGridSite v)) : Set V)
-      (E.rectRightBoundaryVertices
-        (-(M n : Real)) (M n + width n : Real)
-        (-(M n : Real)) (M n + height n : Real)))
-  let pBottom : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
+  let squareScore (side : Real → Real → Real → Real → Set V)
+      (z : Nat → Site 2) (n : Nat) : Real :=
+    mu.real (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
       (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zBottom n)) : Set V)
-      (E.rectBottomBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pTop : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zTop n)) : Set V)
-      (E.rectTopBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pLeft : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zLeft n)) : Set V)
-      (E.rectLeftBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  let pRight : Nat → Real := fun n => mu.real
-    (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-      (-(M n : Real)) (M n : Real)
-      ((P.orbitBox n).image (P.shift (zRight n)) : Set V)
-      (E.rectRightBoundaryVertices (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)))
-  apply hcross width height hwidth hheight (fun _ => 0)
+      ((P.orbitBox n).image (P.shift (z n)) : Set V)
+      (side (-(M n : Real)) (M n : Real) (-(M n : Real)) (M n : Real)))
+  specialize hcross width height hwidth hheight (fun _ => 0)
     (fun n => -(M n : Real)) (fun n => (M n + width n : Real))
     (fun n => -(M n : Real)) (fun n => (M n + height n : Real))
-    bottom top left right pBottom pTop pLeft pRight
+    (gridScore E.rectBottomBoundaryVertices) (gridScore E.rectTopBoundaryVertices)
+    (gridScore E.rectLeftBoundaryVertices) (gridScore E.rectRightBoundaryVertices)
+    (squareScore E.rectBottomBoundaryVertices zBottom) (squareScore E.rectTopBoundaryVertices zTop)
+    (squareScore E.rectLeftBoundaryVertices zLeft) (squareScore E.rectRightBoundaryVertices zRight)
+  simp only [zero_add] at hcross
+  refine hcross ?_ hconnector (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+    ?_ ?_ ?_ ?_ hbottomLimit htopLimit hleftLimit hrightLimit
   · intro n v
-    simpa only [template, zero_add] using
-      E.fourShiftTemplate_preferenceGrid_subset_rect
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n)
-        (hleft n) (hright n) (hbottom n) (htop n) v
-  · intro n v
-    simpa only [zero_add] using hconnector n v
-  · intro n v
-    simp [bottom]
-  · intro n v
-    simp [top]
-  · intro n v
-    simp [left]
-  · intro n v
-    simp [right]
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
-  · exact fun _ => measureReal_le_one
+    exact E.fourShiftTemplate_preferenceGrid_subset_rect
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n)
+      (hleft n) (hright n) (hbottom n) (htop n) v
   · intro n i
-    simpa only [pBottom, bottom, template] using
-      E.rectBottomConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) i
+    exact E.rectBottomConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) i
   · intro n i
-    simpa only [pTop, top, template] using
-      E.rectTopConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) i
+    exact E.rectTopConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) i
   · intro n j
-    simpa only [pLeft, left, template] using
-      E.rectLeftConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) j
+    exact E.rectLeftConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) j
   · intro n j
-    simpa only [pRight, right, template] using
-      E.rectRightConnection_fourShiftTemplate_le mu hTI
-        (M n) (width n) (height n) (P.orbitBox n)
-        (zLeft n) (zRight n) (zBottom n) (zTop n) j
-  · simpa only [pBottom] using hbottomLimit
-  · simpa only [pTop] using htopLimit
-  · simpa only [pLeft] using hleftLimit
-  · simpa only [pRight] using hrightLimit
+    exact E.rectRightConnection_fourShiftTemplate_le mu hTI
+      (M n) (width n) (height n) (P.orbitBox n)
+      (zLeft n) (zRight n) (zBottom n) (zTop n) j
 
 lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_crossing_max_tendsto_one_of_coordinateBounds
     (E : PeriodicPlaneEmbedding P)
@@ -928,95 +867,24 @@ lemma exists_commonSquare_fourShift_crossing_max_tendsto_one_of_coordinateBounds
           (-(M n : Real)) (M n + width n : Real)
           (-(M n : Real)) (M n + height n : Real))))
         atTop (nhds 1) := by
-  obtain ⟨M, baseL, baseR, baseB, baseT,
-      hleft, hright, hbottom, htop,
-      hleftLimit, hrightLimit, hbottomLimit, htopLimit⟩ :=
+  obtain ⟨M, baseL, baseR, baseB, baseT, hplacements⟩ :=
     E.exists_commonSquare_fourBoundaryPlacements mu hFKG hTI hunique
       (fun n => n) (fun _ => le_rfl)
+  have hshiftBox (b z : Site 2) (n : Nat) :
+      P.shift z '' (P.shift b '' (P.orbitBox n : Set V)) =
+        ((P.orbitBox n).image (P.shift (b + z)) : Set V) := by
+    rw [P.shift_image_shift, Finset.coe_image]
+  simp only [hshiftBox] at hplacements
+  obtain ⟨hleft, hright, hbottom, htop,
+      hleftLimit, hrightLimit, hbottomLimit, htopLimit⟩ := hplacements
   let zLeft : Nat → Site 2 := fun n => baseL n + commonRectLeftShift M n
   let zRight : Nat → Site 2 := fun n => baseR n + commonRectRightShift M n
   let zBottom : Nat → Site 2 := fun n => baseB n + commonRectBottomShift M n
   let zTop : Nat → Site 2 := fun n => baseT n + commonRectTopShift M n
-  have hshiftSet (z b : Site 2) (n : Nat) :
-      P.shift z '' (P.shift b '' (P.orbitBox n : Set V)) =
-        P.shift (b + z) '' (P.orbitBox n : Set V) := by
-    ext x
-    constructor
-    · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-      exact ⟨u, hu, P.shift_add b z u⟩
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨P.shift b u, ⟨u, hu, rfl⟩, (P.shift_add b z u).symm⟩
-  have hfinsetSet (z : Site 2) (n : Nat) :
-      ((P.orbitBox n).image (P.shift z) : Set V) =
-        P.shift z '' (P.orbitBox n : Set V) := by
-    ext x
-    simp
-  have hleft' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zLeft n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zLeft]
-    rw [← hshiftSet]
-    exact hleft n
-  have hright' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zRight n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zRight]
-    rw [← hshiftSet]
-    exact hright n
-  have hbottom' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zBottom n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zBottom]
-    rw [← hshiftSet]
-    exact hbottom n
-  have htop' (n : Nat) :
-      ((P.orbitBox n).image (P.shift (zTop n)) : Set V) ⊆
-        E.rectVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real) := by
-    rw [hfinsetSet]
-    dsimp only [zTop]
-    rw [← hshiftSet]
-    exact htop n
-  have hleftLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zLeft n)) : Set V)
-        (E.rectLeftBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zLeft, ← hshiftSet] using hleftLimit
-  have hrightLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zRight n)) : Set V)
-        (E.rectRightBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zRight, ← hshiftSet] using hrightLimit
-  have hbottomLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zBottom n)) : Set V)
-        (E.rectBottomBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zBottom, ← hshiftSet] using hbottomLimit
-  have htopLimit' : Tendsto (fun n => mu.real
-      (E.rectSideConnectionEvent (-(M n : Real)) (M n : Real)
-        (-(M n : Real)) (M n : Real)
-        ((P.orbitBox n).image (P.shift (zTop n)) : Set V)
-        (E.rectTopBoundaryVertices (-(M n : Real)) (M n : Real)
-          (-(M n : Real)) (M n : Real)))) atTop (nhds 1) := by
-    simpa only [hfinsetSet, zTop, ← hshiftSet] using htopLimit
-  obtain ⟨radius, hcross⟩ :=
+  exact ⟨M, zLeft, zRight, zBottom, zTop,
     E.exists_fourShiftTemplate_crossing_max_tendsto_one_of_coordinateBounds
       mu hFKG hTI hunique M zLeft zRight zBottom zTop
-        hleft' hright' hbottom' htop' hleftLimit' hrightLimit'
-          hbottomLimit' htopLimit'
-  exact ⟨M, zLeft, zRight, zBottom, zTop, radius, hcross⟩
+      hleft hright hbottom htop hleftLimit hrightLimit hbottomLimit htopLimit⟩
 
 end PeriodicPlaneEmbedding
 

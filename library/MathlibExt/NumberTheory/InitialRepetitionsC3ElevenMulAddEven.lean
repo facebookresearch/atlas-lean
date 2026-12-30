@@ -44,7 +44,7 @@ public theorem initialRepetitionsC3_eleven_mul_add_even (n : ℕ) :
       Even (initialRepetitionsC3 (11 * n + 9)) := by
   -- Each nonsquare condition is checked by enumerating the possible roots in `ZMod 11`.
   refine ⟨?_, ?_, ?_⟩ <;>
-    exact initialRepetitionsC3_prime_mul_add_even 11 _ n (by decide) (by decide) (by decide)
+    exact initialRepetitionsC3_prime_mul_add_even 11 _ n
       (by unfold IsSquare; decide) (by unfold IsSquare; decide)
 
 end MetaMathlibExt

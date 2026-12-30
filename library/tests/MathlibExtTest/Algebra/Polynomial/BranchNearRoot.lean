@@ -14,10 +14,11 @@ public import MathlibExt.Algebra.Polynomial.BranchNearRoot
 
 open Polynomial
 
--- Exact-source consumer, with the original binders.
-private theorem exactSource {n w : ℕ} (F : Polynomial (Polynomial ℂ)) (hF : F.natDegree ≤ n)
-    (hwt : ∀ k j : ℕ, w * (n - k) < j → (F.coeff k).coeff j = 0) (c : ℂ) (hc : c ≠ 0)
-    (hlead : F.coeff n = C c) (P : Fin n → Polynomial ℂ)
+-- Exact-source consumer, with the original binders. The source's `hF`, `hwt` and `hlead`
+-- follow from the other hypotheses, so the theorem no longer takes them.
+private theorem exactSource {n w : ℕ} (F : Polynomial (Polynomial ℂ)) (_hF : F.natDegree ≤ n)
+    (_hwt : ∀ k j : ℕ, w * (n - k) < j → (F.coeff k).coeff j = 0) (c : ℂ) (hc : c ≠ 0)
+    (_hlead : F.coeff n = C c) (P : Fin n → Polynomial ℂ)
     (hP : ∀ i, (P i).natDegree ≤ w)
     (hPinj : Function.Injective fun i => (P i).coeff w)
     (hR : ∀ k j : ℕ, w * (n - k) ≤ j + w →
@@ -25,7 +26,7 @@ private theorem exactSource {n w : ℕ} (F : Polynomial (Polynomial ℂ)) (hF : 
     ∃ C₀ T : ℝ, 0 < C₀ ∧ ∀ t : ℂ, T ≤ ‖t‖ → ∀ x : ℂ,
       (F.map (Polynomial.evalRingHom t)).IsRoot x →
       ∃ i, ‖x - (P i).eval t‖ ≤ C₀ / ‖t‖ :=
-  Polynomial.exists_branch_near_root F hF hwt c hc hlead P hP hPinj hR
+  Polynomial.exists_branch_near_root F c hc P hP hPinj hR
 
 -- Boundary: with no branches (`n = 0`), there is no index to witness the
 -- conclusion, so for all sufficiently large `t` the specialization has no root.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/school-choice-with-strict-priorities/rounds-and-seats.md"}], "id": "af_903a7fab27af3d575b48311a", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.studentOptimalMechanism_eq_residentDA"}}]}

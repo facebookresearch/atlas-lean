@@ -18,7 +18,6 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
 import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.MulAction
@@ -204,10 +203,6 @@ private noncomputable def mkBCF
     rw [abs_le]
     constructor <;> linarith
 
-private theorem mkBCF_apply
-    {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]
-    (f : W → ℝ) (hf : Continuous f) (x : W) : mkBCF f hf x = f x := rfl
-
 /-- A bounded continuous function on a nonempty compact space attains its maximum. -/
 private theorem exists_max_attain
     {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]
@@ -215,63 +210,6 @@ private theorem exists_max_attain
   obtain ⟨z₀, -, hz₀⟩ :=
     isCompact_univ.exists_isMaxOn Set.univ_nonempty f.continuous.continuousOn
   exact ⟨z₀, fun z => isMaxOn_iff.mp hz₀ z (Set.mem_univ _)⟩
-
-/-- ENNReal subtraction reverses strict inequality on compacta: helper for outer regularity. -/
-private theorem ennreal_sub_lt_of_lt {a b r : ℝ≥0∞}
-    (ha : a ≠ ∞) (hb : b ≠ ∞) (hr : r ≠ ∞) (hbr : b < r) (hra : r ≤ a) :
-    a - r < a - b := by
-  have hba : b ≤ a := hbr.le.trans hra
-  have h1 : (a - r).toReal < (a - b).toReal := by
-    rw [ENNReal.toReal_sub_of_le hra ha, ENNReal.toReal_sub_of_le hba ha]
-    have hbr' : b.toReal < r.toReal := (ENNReal.toReal_lt_toReal hb hr).mpr hbr
-    linarith
-  have h2 : a - r ≠ ∞ := ne_top_of_le_ne_top ha tsub_le_self
-  have h3 : a - b ≠ ∞ := ne_top_of_le_ne_top ha tsub_le_self
-  exact (ENNReal.toReal_lt_toReal h2 h3).mp h1
-
-/-- A finite Borel measure on a compact metric space is regular. -/
-private instance regular_of_finite_compact_metric
-    {W : Type*} [MetricSpace W] [CompactSpace W]
-    [MeasurableSpace W] [BorelSpace W]
-    {μ : Measure W} [IsFiniteMeasure μ] : μ.Regular := by
-  have hfin : IsFiniteMeasureOnCompacts μ := ⟨by
-    intro K hK
-    exact lt_of_le_of_lt (measure_mono (Set.subset_univ _)) (measure_lt_top μ _)⟩
-  have hinner_open : μ.InnerRegularWRT IsCompact IsOpen :=
-    innerRegularWRT_isCompact_isOpen μ
-  have hinner_meas : μ.InnerRegularWRT (fun s ↦ IsCompact s ∧ IsClosed s) MeasurableSet :=
-    innerRegular_isCompact_isClosed_measurableSet_of_finite μ
-  have houter : μ.OuterRegular := ⟨fun {A} hA r hr => by
-    by_cases hrU : r ≤ μ Set.univ
-    · have hAfin : μ A ≠ ∞ := measure_ne_top μ A
-      have hUfin : μ Set.univ ≠ ∞ := measure_ne_top μ Set.univ
-      have hrfin : r ≠ ∞ := ne_top_of_le_ne_top hUfin hrU
-      have hcompl : μ Aᶜ = μ Set.univ - μ A := measure_compl hA hAfin
-      have hr'lt : μ Set.univ - r < μ Aᶜ := by
-        rw [hcompl]
-        exact ennreal_sub_lt_of_lt hUfin hAfin hrfin hr hrU
-      obtain ⟨K, hKA, ⟨hKcomp, hKclosed⟩, hr'K⟩ :=
-        hinner_meas hA.compl (μ Set.univ - r) hr'lt
-      have hKfin : μ K ≠ ∞ := measure_ne_top μ K
-      have hKmeas : MeasurableSet K := hKclosed.measurableSet
-      have hKU : μ K ≤ μ Set.univ := measure_mono (Set.subset_univ _)
-      refine ⟨Kᶜ, fun x hx => ?_, hKclosed.isOpen_compl, ?_⟩
-      · simp only [Set.mem_compl_iff]
-        exact fun hKx => hKA hKx hx
-      · rw [measure_compl hKmeas hKfin]
-        have h1 : (μ Set.univ - μ K).toReal < r.toReal := by
-          rw [ENNReal.toReal_sub_of_le hKU hUfin]
-          have hr'K' : (μ Set.univ - r).toReal < (μ K).toReal := by
-            have hsub : μ Set.univ - r ≠ ∞ :=
-              ne_top_of_le_ne_top hUfin tsub_le_self
-            exact (ENNReal.toReal_lt_toReal hsub hKfin).mpr hr'K
-          rw [ENNReal.toReal_sub_of_le hrU hUfin] at hr'K'
-          linarith
-        have h2 : μ Set.univ - μ K ≠ ∞ := ne_top_of_le_ne_top hUfin tsub_le_self
-        exact (ENNReal.toReal_lt_toReal h2 hrfin).mp h1
-    · exact ⟨Set.univ, Set.subset_univ _, isOpen_univ, lt_of_not_ge hrU⟩⟩
-  exact Measure.Regular.mk (toIsFiniteMeasureOnCompacts := hfin)
-    (toOuterRegular := houter) hinner_open
 
 /-- Sum of a pair of bounded continuous functions as a function on the product. -/
 private noncomputable def phiPlusPsi
@@ -861,20 +799,6 @@ private theorem exists_posFunctional
       rw [i1, i0, add_zero]
     exact hL1
   exact ⟨(-F (0, 1))⁻¹ • Λ, hposPim, hPimPhi, hlePim, h1Pim⟩
-
-/-- The first marginal of a finite measure is finite. -/
-private instance isFiniteMeasure_map_fst
-    {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure (X × Y)} [IsFiniteMeasure μ] :
-    IsFiniteMeasure (μ.map Prod.fst) :=
-  Measure.isFiniteMeasure_map μ Prod.fst
-
-/-- The second marginal of a finite measure is finite. -/
-private instance isFiniteMeasure_map_snd
-    {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure (X × Y)} [IsFiniteMeasure μ] :
-    IsFiniteMeasure (μ.map Prod.snd) :=
-  Measure.isFiniteMeasure_map μ Prod.snd
 
 /-- Pullback of a compactly supported function along `Prod.fst`. -/
 private noncomputable def fstCC

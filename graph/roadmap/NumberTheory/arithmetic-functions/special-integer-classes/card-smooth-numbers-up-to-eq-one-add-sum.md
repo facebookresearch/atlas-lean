@@ -1,9 +1,10 @@
 # Smooth-number counting recursion
 
-For real $x,y\ge1$, let $\Psi(x,y)$ count the positive
+For real $x \ge 1$ and $y \in \mathbb{R}$, let $\Psi(x,y)$ count the positive
 integers at most $x$ all of whose prime factors are at most $y$, including $1$. Then
-$\Psi(x,y)=1+\sum_{p\le\min(x,y)}\Psi(x/p,p)$, with the sum over primes. The bound $y\ge1$
-is the source's domain convention.
+$\Psi(x,y)=1+\sum_{p\le\min(x,y)}\Psi(x/p,p)$, with the sum over primes.
+Granville's equation (3.10) assumes $y \ge 1$; the statement for arbitrary $y \in \mathbb{R}$ is
+proved here.
 
 ## Sources
 

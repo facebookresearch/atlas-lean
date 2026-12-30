@@ -55,7 +55,7 @@ Source: NPTEL, *Design of Evaporator*, Module 3, Lecture 2, §4 (economy) and Le
 §7.1 (single-effect balances). The constant-heat-capacity, zero-elevation specialization and
 its economy bound are derived here. -/
 public theorem single_effect_evaporator {F P V S xF xP Ls Lv cp Tb TF : ℝ}
-    (hF : 0 < F) (hxF : 0 < xF) (hxFP : xF ≤ xP) (hxP₁ : xP ≤ 1)
+    (hF : 0 < F) (hxF : 0 < xF) (hxFP : xF ≤ xP) (_hxP₁ : xP ≤ 1)
     (hLs : 0 < Ls) (hLv : 0 < Lv) (hcp : 0 ≤ cp) (hT : TF ≤ Tb)
     (hmass : F = P + V) (hsolids : F * xF = P * xP) :
     let energyBalanced := energyResidual (fun _ : Fin 1 => S * Ls) 0
@@ -75,8 +75,7 @@ public theorem single_effect_evaporator {F P V S xF xP Ls Lv cp Tb TF : ℝ}
     exact mul_le_mul_of_nonneg_left hxFP hF.le
   have hV : 0 ≤ V := by linarith only [hmass, hPF]
   obtain ⟨_, _, hsplit, _⟩ := two_product_formula F P V xF xP 0 hF hP hV
-    ⟨hxF.le, hxFP.trans hxP₁⟩ ⟨hxP.le, hxP₁⟩ ⟨le_rfl, zero_le_one⟩ hmass
-    (by simpa only [mul_zero, add_zero] using hsolids)
+    hmass (by simpa only [mul_zero, add_zero] using hsolids)
   have hproduct : P = F * xF / xP := by
     have hyield := (hsplit hxP.ne').1
     rw [sub_zero, sub_zero] at hyield

@@ -253,14 +253,11 @@ private lemma hL : Filter.Tendsto
     Filter.atTop (nhds (3/2*Real.log 2)) :=
   hM2.congr' hML
 
-private lemma c12 : Filter.Tendsto (fun _ : ℕ => (1/2:ℝ)) Filter.atTop (nhds (1/2)) :=
-  tendsto_const_nhds
-
 private lemma hAf : Filter.Tendsto (fun N:ℕ => (H (4*N+1) - Real.log (((4*N+1 : ℕ)):ℝ))
       - 1/2*(H (2*N) - Real.log (((2*N : ℕ)):ℝ)) - 1/2*(H N - Real.log ((N:ℝ))))
     Filter.atTop (nhds (Real.eulerMascheroniConstant - 1/2*Real.eulerMascheroniConstant
       - 1/2*Real.eulerMascheroniConstant)) :=
-  (u1.sub (c12.mul u2)).sub (c12.mul u3)
+  (u1.sub (tendsto_const_nhds.mul u2)).sub (tendsto_const_nhds.mul u3)
 
 private lemma hS_eq : ∀ N:ℕ, ((H (4*N+1) - Real.log (((4*N+1 : ℕ)):ℝ))
       - 1/2*(H (2*N) - Real.log (((2*N : ℕ)):ℝ)) - 1/2*(H N - Real.log ((N:ℝ)))

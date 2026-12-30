@@ -16,7 +16,9 @@ Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0.
 The upstream NOTICE also credits Mathlib and its respective authors under Apache 2.0.
 The proof below uses tensor coordinates instead of the source's double basis sum;
-it does not require the source's finite-dimensionality assumption.
+it does not require the source's finite-dimensionality assumption, nor that `L` be a
+field or `A` be commutative: the source's statement (`L` a field extension of `K`, `A` a
+finite-dimensional commutative `K`-algebra) is the special case.
 -/
 
 module
@@ -41,15 +43,16 @@ open scoped TensorProduct
 
 namespace Algebra.TensorProduct
 
-variable {K L A P : Type*} [Field K] [Field L] [Algebra K L]
-  [CommRing A] [Algebra K A] (pt : P → A →ₐ[K] L)
+variable {K L A P : Type*} [Field K] [CommSemiring L] [Nontrivial L] [Algebra K L]
+  [Ring A] [Algebra K A] (pt : P → A →ₐ[K] L)
 
-/-- **A separating family of points detects zero.** Let `K` be a field, `L` a field extension
-of `K`, `A` a commutative `K`-algebra, and `pt : P → (A →ₐ[K] L)` any family of `K`-algebra
-maps into `L`, not necessarily all of them. If the scalar-extended evaluation map
+/-- **A separating family of points detects zero.** Let `K` be a field, `L` a nontrivial
+commutative `K`-algebra (for instance a field extension of `K`), `A` a `K`-algebra, not
+necessarily commutative, and `pt : P → (A →ₐ[K] L)` any family of `K`-algebra maps into `L`,
+not necessarily all of them. If the scalar-extended evaluation map
 `L ⊗[K] A → (P → L)` is injective, an element of `A` at which every map of the family vanishes
 is zero. The index `P` and the algebra may be infinite, and the evaluation map need not be
-surjective. -/
+surjective. The case of a field extension `L` and a commutative `A` is a special case. -/
 theorem eq_zero_of_forall_point_eq_zero
     (hinj : Function.Injective
       (lift (Algebra.ofId L (P → L)) (AlgHom.pi pt)
@@ -60,25 +63,29 @@ theorem eq_zero_of_forall_point_eq_zero
   ext p
   simpa using ha p
 
-/-- **A separating family of points detects algebra maps.** Let `K` be a field, `L` a field
-extension of `K`, `A` a commutative `K`-algebra, and `pt : P → (A →ₐ[K] L)` any family of
-`K`-algebra maps into `L`, not necessarily all of them. If the scalar-extended evaluation map
+/-- **A separating family of points detects algebra maps.** Let `K` be a field, `L` a
+nontrivial commutative `K`-algebra (for instance a field extension of `K`), `A` a `K`-algebra,
+not necessarily commutative, and `pt : P → (A →ₐ[K] L)` any family of `K`-algebra maps into
+`L`, not necessarily all of them. If the scalar-extended evaluation map
 `L ⊗[K] A → (P → L)` is injective, two `K`-algebra maps from a `K`-algebra `B` into `A` that
-agree after composition with every map of the family are equal. -/
+agree after composition with every map of the family are equal. The case of a field extension
+`L` and a commutative `A` is a special case. -/
 theorem algHom_eq_of_forall_point_comp_eq {B : Type*} [Semiring B] [Algebra K B]
     (hinj : Function.Injective
       (lift (Algebra.ofId L (P → L)) (AlgHom.pi pt)
         (fun _ _ => Commute.all _ _) : L ⊗[K] A →ₐ[L] (P → L)))
     {u u' : B →ₐ[K] A} (h : ∀ p, (pt p).comp u = (pt p).comp u') : u = u' := by
   ext b
-  rw [← sub_eq_zero]
-  refine eq_zero_of_forall_point_eq_zero pt hinj _ fun p => ?_
-  rw [map_sub, sub_eq_zero]
-  exact DFunLike.congr_fun (h p) b
+  apply includeRight_injective (A := L) (algebraMap K L).injective
+  apply hinj
+  ext p
+  simpa using DFunLike.congr_fun (h p) b
 
 /-- If the scalar-extended evaluation map is injective, a tensor vanishing at
 all pairs of selected algebraic points is zero. The algebra and the point
-index may be infinite; no closedness or perfection assumption is needed. -/
+index may be infinite; no closedness or perfection assumption is needed. Here `K` is a
+field, `L` any nontrivial commutative `K`-algebra and `A` any `K`-algebra; the source's case
+of a field extension `L` and a finite-dimensional commutative `A` is a special case. -/
 theorem eq_zero_of_forall_lift_apply_eq_zero
     (hinj : Function.Injective
       (lift (Algebra.ofId L (P → L)) (AlgHom.pi pt)

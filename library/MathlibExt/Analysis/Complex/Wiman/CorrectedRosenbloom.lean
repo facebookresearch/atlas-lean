@@ -144,7 +144,7 @@ theorem wimanMajorant_le_eight_mul_maximumTerm
       8 * wimanMaximumTerm f (Real.exp x) *
         (1 + Real.sqrt (iteratedDeriv 2 (wimanGrowth f) x)) := by
   by_cases hne : ∃ n, wimanTaylorCoefficient f n ≠ 0
-  · rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf hne x]
+  · rw [iteratedDeriv_two_wimanGrowth_eq_variance f hf x]
     let μ : Measure ℕ := wimanTiltedMeasure f x
     let _ : IsProbabilityMeasure μ := by
       dsimp [μ]

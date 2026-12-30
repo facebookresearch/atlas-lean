@@ -15,7 +15,7 @@ A quota leaves a seat unavailable to a majority applicant even when no minority 
 
 ## Related topics
 
-- [School choice: justified envy and DA](../../school-choice-justified-envy-and-da.md): the model without affirmative action.
+- [The school-choice model and stability](../../school-choice-with-strict-priorities/school-choice-model.md): the model without affirmative action.
 
 ## Sources
 

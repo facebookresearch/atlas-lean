@@ -7,6 +7,7 @@
 - [Announcement elimination](announcement-elimination.md)
 - [The announcement translation is free of announcements and common knowledge](the-announcement-translation-is-announcement-free.md)
 - [Formulas of public announcement logic](pal-formulas.md)
+- [The calculus and canonical model of multi-agent K](multi-agent-k/README.md)
 - [Soundness and completeness of multi-agent K](soundness-and-completeness-of-multi-agent-k.md)
 - [Theorems of public announcement logic](pal-derivable.md)
 - [Completeness of public announcement logic](completeness-of-public-announcement-logic/README.md)

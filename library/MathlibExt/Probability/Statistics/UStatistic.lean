@@ -80,7 +80,8 @@ noncomputable def hoeffdingProj (μ : Measure α) {m : ℕ} (h : (Fin m → α) 
     h (fun j => if hj : (j : ℕ) < c then y ⟨j, hj⟩ else z ⟨j - c, by have := j.isLt; omega⟩)
     ∂(Measure.pi fun _ => μ)
 
-private theorem measurePreserving_coordinates {α I J : Type*} [MeasurableSpace α]
+-- Restricting a sample to the coordinates chosen by an embedding `f` preserves the product law.
+theorem measurePreserving_coordinates {α I J : Type*} [MeasurableSpace α]
     [Fintype I] [Fintype J] (μ : Measure α) [IsProbabilityMeasure μ] (f : I ↪ J) :
     MeasurePreserving (fun x : J → α => x ∘ f)
       (Measure.pi fun _ => μ) (Measure.pi fun _ => μ) := by
@@ -93,7 +94,8 @@ private theorem measurePreserving_coordinates {α I J : Type*} [MeasurableSpace 
   simpa only [Function.comp_def, (measurePreserving_eval (fun _ : J => μ) _).map_eq]
     using hmap
 
-private theorem integral_comp_of_measurePreserving_aesm {X Y : Type*} [MeasurableSpace X]
+-- Change of variables along a measure-preserving map, for an a.e. strongly measurable integrand.
+theorem integral_comp_of_measurePreserving_aesm {X Y : Type*} [MeasurableSpace X]
     [MeasurableSpace Y] {P : Measure X} {Q : Measure Y} {Φ : X → Y}
     (hΦ : MeasurePreserving Φ P Q) {F : Y → ℝ} (hF : AEStronglyMeasurable F Q) :
     ∫ x, F (Φ x) ∂P = ∫ y, F y ∂Q := by

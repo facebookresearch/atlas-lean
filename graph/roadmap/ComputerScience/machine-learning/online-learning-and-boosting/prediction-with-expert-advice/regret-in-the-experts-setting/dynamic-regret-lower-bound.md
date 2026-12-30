@@ -12,10 +12,6 @@ So regret against the class of all action sequences is linear in $T$.
 
 In each round the adversary computes $p_t$ (determined by the past), picks an action $g_t$ of minimum probability, so $p_t(g_t) \le 1/N$, and gives loss $0$ to $g_t$ and $1$ to all other actions. The algorithm then loses $1 - p_t(g_t) \ge 1 - 1/N$ per round, while the sequence $g$ loses nothing.
 
-## Depends on
-
-- [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
-
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4.

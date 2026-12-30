@@ -34,7 +34,7 @@ example (n : ℕ) (m k l : Fin n → ℕ) (ε : (i : Fin n) → Fin (k i) → un
 private lemma readLaw_noReads (e : Fin 0 → unitInterval) (g : ℕ) (hg : g ≤ 1) :
     (readLaw 1 g 0 e).real {orderedReads 0 0} = 1 := by
   have h := (genotype_likelihood 1 (fun _ => 1) (fun _ => g) (fun _ => 0) (fun _ => 0)
-    (fun _ => e) (fun _ => le_rfl) (fun _ => hg) (fun _ => le_rfl)).1 0
+    (fun _ => e) (fun _ => le_rfl) (fun _ => hg)).1 0
   simpa [likelihoodFormula] using h
 
 -- One haploid sample without reads: the site likelihood is one.

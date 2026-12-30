@@ -2,7 +2,7 @@
 
 Under a constant heat-capacity change $\Delta C_p$, integrating $d\Delta H^\circ/dT = \Delta C_p$ and $d\Delta S^\circ/dT = \Delta C_p/T$ from a melting temperature $T_m$ gives the Gibbs–Helmholtz protein stability curve $\Delta G^\circ(T)$, whose equilibrium constant obeys $d\ln K_{NU}/dT = \Delta H^\circ(T)/(R T^2)$.
 
-**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md) with gas constant $R > 0$ and constant heat-capacity change $\Delta C_p \in \mathbb{R}$. Assume there exists a melting temperature $T_m > 0$ at which $\Delta G^\circ(T_m) = 0$, and write $\Delta H_0 = \Delta H^\circ(T_m) \in \mathbb{R}$ for the unfolding enthalpy at $T_m$.
+**Setting.** Work in the constant-$\Delta C_p$ specialization of the [two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md) with gas constant $R > 0$ and constant heat-capacity change $\Delta C_p \in \mathbb{R}$. Assume there exists a melting temperature $T_m > 0$ at which $\Delta G^\circ(T_m) = 0$, and write $\Delta H_0 = \Delta H^\circ(T_m) \in \mathbb{R}$ for the unfolding enthalpy at $T_m$.
 
 **Theorem.**
 
@@ -26,12 +26,15 @@ Under a constant heat-capacity change $\Delta C_p$, integrating $d\Delta H^\circ
 
 ## Depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Two-state unimolecular unfolding equilibrium model](../two-state-unfolding-model/two-state-unfolding-model.md)
+- [Constant heat-capacity change](../two-state-unfolding-model/has-constant-heat-capacity-change.md)
+- [Unfolding free energy](../two-state-unfolding-model/free-energy.md)
+- [Equilibrium constant](../two-state-unfolding-model/equilibrium-constant.md)
 - [Two-state unfolding equilibrium and the van 't Hoff slope at the melting temperature](two-state-unfolding-and-the-van-t-hoff-slope.md)
 
 ## Proof depends on
 
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
+- [Positivity of the equilibrium constant](../two-state-unfolding-model/equilibrium-constant-pos.md)
 
 ## Proof sketch
 

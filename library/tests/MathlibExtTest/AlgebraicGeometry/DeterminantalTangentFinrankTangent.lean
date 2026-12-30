@@ -24,14 +24,14 @@ open WantedExt.AlgebraicGeometry.DeterminantalTangentWanted
 example {k : Type*} [Field k] :
     Module.finrank k (tangent 0 (0 : Matrix (Fin 2) (Fin 3) k)) = 0 := by
   simpa using finrank_tangent (r := 0) (0 : Matrix (Fin 2) (Fin 3) k)
-    (by simp) (by decide) (by decide)
+    (by simp)
 
 example : Module.finrank ℚ (tangent 1 (Matrix.diagonal ![(1 : ℚ), 0])) = 3 := by
   exact finrank_tangent (Matrix.diagonal ![(1 : ℚ), 0])
-    (by rw [Matrix.rank_diagonal]; decide) (by decide) (by decide)
+    (by rw [Matrix.rank_diagonal]; decide)
 
 example {k : Type*} [Field k] (A : Matrix (Fin 2) (Fin 3) k) (hA : A.rank = 1) :
     Module.finrank k (tangent 1 A) = 4 :=
-  finrank_tangent A hA (by decide) (by decide)
+  finrank_tangent A hA
 
 end MathlibExtTest.AlgebraicGeometry.DeterminantalTangentFinrankTangent

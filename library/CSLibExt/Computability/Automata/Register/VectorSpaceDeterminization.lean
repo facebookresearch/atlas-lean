@@ -523,6 +523,22 @@ private theorem exists_codim_one_step {C A : Finset VecF2}
     exact Nat.not_lt.mpr (hA₀_max W₁ hW₁_mem) hlt_W₁
   exact ⟨A₀, a₀, hA₀_sub, hCA₀, Finset.card_lt_card hA₀_ssub, ha₀A, ha₀_not, hW₁_eq_A.symm, hdisj⟩
 
+private theorem isSubspace2_zero : IsSubspace2 ({0} : Finset VecF2) := by
+  simp [IsSubspace2]
+
+private theorem IsSubspace2.inter {A B : Finset VecF2} (hA : IsSubspace2 A) (hB : IsSubspace2 B) :
+    IsSubspace2 (A ∩ B) := by
+  simp only [IsSubspace2, Finset.mem_inter]
+  exact ⟨⟨hA.1, hB.1⟩, fun u hu v hv => ⟨hA.2 u hu.1 v hv.1, hB.2 u hu.2 v hv.2⟩⟩
+
+private theorem exists_vanishing_tail (S : Finset VecF2) :
+    ∃ M : ℕ, ∀ v ∈ S, ∀ i : ℕ, v (M + i) = 0 := by
+  let T := S.biUnion Finsupp.support
+  refine ⟨T.sup id + 1, fun v hv i => Finsupp.notMem_support_iff.mp fun hi => ?_⟩
+  have hle : T.sup id + 1 + i ≤ T.sup id :=
+    Finset.le_sup (f := id) (Finset.mem_biUnion.mpr ⟨v, hv, hi⟩)
+  omega
+
 /-- **Extension of linear isomorphisms between finite subspaces.** Let $A$ be a finite subspace of
 `VecF2` (`IsSubspace2`) and let $f$ be additive on $A$ ($f(u + v) = f(u) + f(v)$ for $u, v \in A$)
 and injective on $A$. Then some $g \in \mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ satisfies
@@ -548,12 +564,8 @@ theorem exists_relAut_extending {A : Finset VecF2} (hA : IsSubspace2 A)
       · refine ⟨1, fun a ha => ?_⟩
         rw [← hA_zero] at ha
         rw [Finset.mem_singleton.mp ha, one_smul, hf0]
-      · have h0_sub : IsSubspace2 ({0} : Finset VecF2) :=
-          ⟨Finset.mem_singleton_self 0, fun u hu v hv => by
-            rw [Finset.mem_singleton.mp hu, Finset.mem_singleton.mp hv, add_zero]
-            exact Finset.mem_singleton_self 0⟩
-        obtain ⟨A₀, a₀, hA₀, _, hA₀_lt, ha₀A, ha₀_not, hA_eq, _⟩ :=
-          exists_codim_one_step h0_sub hA (Finset.singleton_subset_iff.mpr hA.1) hA_zero
+      · obtain ⟨A₀, a₀, hA₀, _, hA₀_lt, ha₀A, ha₀_not, hA_eq, _⟩ :=
+          exists_codim_one_step isSubspace2_zero hA (Finset.singleton_subset_iff.mpr hA.1) hA_zero
         have hA₀A : A₀ ⊆ A := hA_eq ▸ Finset.subset_union_left
         obtain ⟨g₀, hg₀⟩ := ih A₀.card (lt_of_lt_of_le hA₀_lt hcard) hA₀ le_rfl
           (fun u hu v hv => hf_add u (hA₀A hu) v (hA₀A hv))
@@ -566,14 +578,8 @@ theorem exists_relAut_extending {A : Finset VecF2} (hA : IsSubspace2 A)
               _ = g₀ • b₀ := rfl
               _ = f b₀ := hg₀ b₀ hb₀
           exact ha₀_not (hf_inj (Finset.mem_coe.mpr ha₀A) (Finset.mem_coe.mpr (hA₀A hb₀)) hEq ▸ hb₀)
-        let allS := (A₀ ∪ {a₀, b₀}).biUnion Finsupp.support
-        let k := allS.sup id + 1
-        have hk_van : ∀ v ∈ A₀ ∪ {a₀, b₀}, v k = 0 := by
-          intro v hv
-          by_contra hvk
-          have hmem : k ∈ allS := Finset.mem_biUnion.mpr ⟨v, hv, Finsupp.mem_support_iff.mpr hvk⟩
-          have hle : k ≤ allS.sup id := Finset.le_sup (f := id) hmem
-          omega
+        obtain ⟨k, hk⟩ := exists_vanishing_tail (A₀ ∪ {a₀, b₀})
+        have hk_van : ∀ v ∈ A₀ ∪ {a₀, b₀}, v k = 0 := fun v hv => hk v hv 0
         obtain ⟨τ_a, hτa_fix, hτa_w⟩ := exists_aut_move_to_fresh_basis hA₀ ha₀_not
           (fun u hu => hk_van u (Finset.mem_union_left _ hu))
           (hk_van a₀ (Finset.mem_union_right _ (by simp)))
@@ -614,91 +620,92 @@ private theorem exists_basis_over {C A : Finset VecF2} (hC : IsSubspace2 C) (hA 
           c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) →
         c₁ = c₂ ∧ m₁ = m₂) := by
   classical
-  have hstrong : ∀ (n : ℕ) {A : Finset VecF2}, IsSubspace2 A → C ⊆ A → A.card ≤ n →
-      ∃ (m : ℕ) (vs : Fin m → VecF2), m ≤ A.card ∧
-        (∀ c ∈ C, ∀ mask : Fin m → Bool,
-          c + (∑ i : Fin m, if mask i then vs i else 0) ∈ A) ∧
-        (∀ a ∈ A, ∃ c ∈ C, ∃ mask : Fin m → Bool,
-          c + (∑ i : Fin m, if mask i then vs i else 0) = a) ∧
-        (∀ c₁ ∈ C, ∀ c₂ ∈ C, ∀ m₁ m₂ : Fin m → Bool,
-          c₁ + (∑ i : Fin m, if m₁ i then vs i else 0) =
-            c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) →
-          c₁ = c₂ ∧ m₁ = m₂) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro A hA hCA hcard
-      by_cases hEq : C = A
-      · subst hEq
-        refine ⟨0, Fin.elim0, Nat.zero_le _, fun c hc _ => by simpa using hc,
-          fun a ha => ⟨a, ha, Fin.elim0, by simp⟩,
-          fun c₁ _ c₂ _ m₁ m₂ h => ⟨by simpa using h, funext fun i => i.elim0⟩⟩
-      · obtain ⟨A₀, a₀, hA₀, hCA₀, hA₀_lt, ha₀A, ha₀_not, hA_eq, hdisj⟩ :=
-          exists_codim_one_step hC hA hCA hEq
-        obtain ⟨m₀, vs₀, hm₀_le, hmem₀, hsurj₀, hinj₀⟩ :=
-          ih A₀.card (lt_of_lt_of_le hA₀_lt hcard) hA₀ hCA₀ le_rfl
-        let vs : Fin (m₀ + 1) → VecF2 := Fin.snoc vs₀ a₀
-        have hsum_snoc : ∀ mask : Fin (m₀ + 1) → Bool,
-            (∑ i : Fin (m₀ + 1), if mask i then vs i else 0) =
-              (∑ i : Fin m₀, if mask i.castSucc then vs₀ i else 0) +
-                (if mask (Fin.last m₀) then a₀ else 0) := fun mask => by
-          rw [Fin.sum_univ_castSucc]
-          simp [vs, Fin.snoc_castSucc, Fin.snoc_last]
-        refine ⟨m₀ + 1, vs, by omega, ?_, ?_, ?_⟩
-        · intro c hc mask
-          rw [hsum_snoc, ← add_assoc]
-          have hbase := hmem₀ c hc (fun i => mask i.castSucc)
-          rw [hA_eq]
-          cases mask (Fin.last m₀)
-          · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
-            exact Finset.mem_union_left _ hbase
-          · simp only [↓reduceIte]
-            rw [add_comm _ a₀]
-            exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hbase)
-        · intro a ha
-          rw [hA_eq] at ha
-          rcases Finset.mem_union.mp ha with ha0 | ha1
-          · obtain ⟨c, hc, mask₀, rfl⟩ := hsurj₀ a ha0
-            refine ⟨c, hc, Fin.snoc mask₀ false, ?_⟩
-            rw [hsum_snoc]; simp [Fin.snoc_castSucc, Fin.snoc_last]
-          · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ha1
-            obtain ⟨c, hc, mask₀, rfl⟩ := hsurj₀ u hu
-            refine ⟨c, hc, Fin.snoc mask₀ true, ?_⟩
-            rw [hsum_snoc]; simp [Fin.snoc_castSucc, Fin.snoc_last]; abel
-        · intro c₁ hc₁ c₂ hc₂ m₁ m₂ h
-          rw [hsum_snoc m₁, hsum_snoc m₂] at h
-          let u₁ := c₁ + ∑ i : Fin m₀, if m₁ i.castSucc then vs₀ i else 0
-          let u₂ := c₂ + ∑ i : Fin m₀, if m₂ i.castSucc then vs₀ i else 0
-          have hu₁A₀ : u₁ ∈ A₀ := hmem₀ c₁ hc₁ _
-          have hu₂A₀ : u₂ ∈ A₀ := hmem₀ c₂ hc₂ _
-          have h' : u₁ + (if m₁ (Fin.last m₀) then a₀ else 0) =
-              u₂ + (if m₂ (Fin.last m₀) then a₀ else 0) := by simpa [u₁, u₂, add_assoc] using h
-          cases hm₁L : m₁ (Fin.last m₀) <;> cases hm₂L : m₂ (Fin.last m₀)
-          · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
-            obtain ⟨hcEq, hmEq⟩ := hinj₀ c₁ hc₁ c₂ hc₂ _ _ h'
-            refine ⟨hcEq, funext fun i => ?_⟩
-            exact Fin.lastCases (by rw [hm₁L, hm₂L]) (fun j => congrFun hmEq j) i
-          · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
-            rw [add_comm u₂ a₀] at h'
-            exact absurd (h' ▸ Finset.mem_image_of_mem (a₀ + ·) hu₂A₀)
-              (Finset.disjoint_left.mp hdisj hu₁A₀)
-          · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
-            rw [add_comm u₁ a₀] at h'
-            exact absurd (h'.symm ▸ Finset.mem_image_of_mem (a₀ + ·) hu₁A₀)
-              (Finset.disjoint_left.mp hdisj hu₂A₀)
-          · simp only [hm₁L, hm₂L, ↓reduceIte] at h'
-            have huEq : u₁ = u₂ := by
-              have := congrArg (· + a₀) h'
-              simpa [add_cancel_right] using this
-            obtain ⟨hcEq, hmEq⟩ := hinj₀ c₁ hc₁ c₂ hc₂ _ _ huEq
-            refine ⟨hcEq, funext fun i => ?_⟩
-            exact Fin.lastCases (by rw [hm₁L, hm₂L]) (fun j => congrFun hmEq j) i
-  exact hstrong A.card hA hCA le_rfl
+  induction A using Finset.strongInductionOn with
+  | _ A ih =>
+    by_cases hEq : C = A
+    · subst hEq
+      refine ⟨0, Fin.elim0, Nat.zero_le _, fun c hc _ => by simpa using hc,
+        fun a ha => ⟨a, ha, Fin.elim0, by simp⟩,
+        fun c₁ _ c₂ _ m₁ m₂ h => ⟨by simpa using h, funext fun i => i.elim0⟩⟩
+    · obtain ⟨A₀, a₀, hA₀, hCA₀, hA₀_lt, ha₀A, ha₀_not, hA_eq, hdisj⟩ :=
+        exists_codim_one_step hC hA hCA hEq
+      obtain ⟨m₀, vs₀, hm₀_le, hmem₀, hsurj₀, hinj₀⟩ :=
+        ih A₀ ⟨hA_eq ▸ Finset.subset_union_left, fun h => ha₀_not (h ha₀A)⟩ hA₀ hCA₀
+      let vs : Fin (m₀ + 1) → VecF2 := Fin.snoc vs₀ a₀
+      have hsum_snoc : ∀ mask : Fin (m₀ + 1) → Bool,
+          (∑ i : Fin (m₀ + 1), if mask i then vs i else 0) =
+            (∑ i : Fin m₀, if mask i.castSucc then vs₀ i else 0) +
+              (if mask (Fin.last m₀) then a₀ else 0) := fun mask => by
+        rw [Fin.sum_univ_castSucc]
+        simp [vs, Fin.snoc_castSucc, Fin.snoc_last]
+      refine ⟨m₀ + 1, vs, by omega, ?_, ?_, ?_⟩
+      · intro c hc mask
+        rw [hsum_snoc, ← add_assoc]
+        have hbase := hmem₀ c hc (fun i => mask i.castSucc)
+        rw [hA_eq]
+        cases mask (Fin.last m₀)
+        · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
+          exact Finset.mem_union_left _ hbase
+        · simp only [↓reduceIte]
+          rw [add_comm _ a₀]
+          exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hbase)
+      · intro a ha
+        rw [hA_eq] at ha
+        rcases Finset.mem_union.mp ha with ha0 | ha1
+        · obtain ⟨c, hc, mask₀, rfl⟩ := hsurj₀ a ha0
+          refine ⟨c, hc, Fin.snoc mask₀ false, ?_⟩
+          rw [hsum_snoc]; simp [Fin.snoc_castSucc, Fin.snoc_last]
+        · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ha1
+          obtain ⟨c, hc, mask₀, rfl⟩ := hsurj₀ u hu
+          refine ⟨c, hc, Fin.snoc mask₀ true, ?_⟩
+          rw [hsum_snoc]; simp [Fin.snoc_castSucc, Fin.snoc_last]; abel
+      · intro c₁ hc₁ c₂ hc₂ m₁ m₂ h
+        rw [hsum_snoc m₁, hsum_snoc m₂] at h
+        let u₁ := c₁ + ∑ i : Fin m₀, if m₁ i.castSucc then vs₀ i else 0
+        let u₂ := c₂ + ∑ i : Fin m₀, if m₂ i.castSucc then vs₀ i else 0
+        have hu₁A₀ : u₁ ∈ A₀ := hmem₀ c₁ hc₁ _
+        have hu₂A₀ : u₂ ∈ A₀ := hmem₀ c₂ hc₂ _
+        have h' : u₁ + (if m₁ (Fin.last m₀) then a₀ else 0) =
+            u₂ + (if m₂ (Fin.last m₀) then a₀ else 0) := by simpa [u₁, u₂, add_assoc] using h
+        cases hm₁L : m₁ (Fin.last m₀) <;> cases hm₂L : m₂ (Fin.last m₀)
+        · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
+          obtain ⟨hcEq, hmEq⟩ := hinj₀ c₁ hc₁ c₂ hc₂ _ _ h'
+          refine ⟨hcEq, funext fun i => ?_⟩
+          exact Fin.lastCases (by rw [hm₁L, hm₂L]) (fun j => congrFun hmEq j) i
+        · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
+          rw [add_comm u₂ a₀] at h'
+          exact absurd (h' ▸ Finset.mem_image_of_mem (a₀ + ·) hu₂A₀)
+            (Finset.disjoint_left.mp hdisj hu₁A₀)
+        · simp only [hm₁L, hm₂L, Bool.false_eq_true, ↓reduceIte, add_zero] at h'
+          rw [add_comm u₁ a₀] at h'
+          exact absurd (h'.symm ▸ Finset.mem_image_of_mem (a₀ + ·) hu₁A₀)
+            (Finset.disjoint_left.mp hdisj hu₂A₀)
+        · simp only [hm₁L, hm₂L, ↓reduceIte] at h'
+          have huEq : u₁ = u₂ := by
+            have := congrArg (· + a₀) h'
+            simpa [add_cancel_right] using this
+          obtain ⟨hcEq, hmEq⟩ := hinj₀ c₁ hc₁ c₂ hc₂ _ _ huEq
+          refine ⟨hcEq, funext fun i => ?_⟩
+          exact Fin.lastCases (by rw [hm₁L, hm₂L]) (fun j => congrFun hmEq j) i
 
-/-- Direct-sum decomposition of `addSpan (A ∪ B)` when `IsSubspace2 A`, `IsSubspace2 B`, and `vs` is
-a basis of `A` over `A ∩ B`: every element of `addSpan (A ∪ B)` decomposes uniquely as
-`b + ∑ i, if mask i then vs i else 0` with `b ∈ B`. -/
-private theorem addSpan_union_decomp {A B : Finset VecF2} (hA : IsSubspace2 A) (hB : IsSubspace2 B)
+private theorem aut_sum_mask {m : ℕ} (g : VecF2Aut) (vs : Fin m → VecF2) (mask : Fin m → Bool) :
+    g • (∑ i, if mask i then vs i else 0) = ∑ i, if mask i then g • vs i else 0 := by
+  rw [aut_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  cases mask i
+  · exact aut_zero g
+  · rfl
+
+private theorem sum_mask_xor {m : ℕ} (vs : Fin m → VecF2) (m₁ m₂ : Fin m → Bool) :
+    (∑ i, if m₁ i then vs i else 0) + (∑ i, if m₂ i then vs i else 0) =
+      ∑ i, if Bool.xor (m₁ i) (m₂ i) then vs i else 0 := by
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  cases m₁ i <;> cases m₂ i <;> simp
+
+section BasisExtension
+
+variable {A B : Finset VecF2} (hA : IsSubspace2 A) (hB : IsSubspace2 B)
     {m : ℕ} {vs : Fin m → VecF2}
     (hmemA : ∀ c ∈ A ∩ B, ∀ mask : Fin m → Bool,
       c + (∑ i : Fin m, if mask i then vs i else 0) ∈ A)
@@ -706,7 +713,14 @@ private theorem addSpan_union_decomp {A B : Finset VecF2} (hA : IsSubspace2 A) (
       c + (∑ i : Fin m, if mask i then vs i else 0) = a)
     (hinjA : ∀ c₁ ∈ A ∩ B, ∀ c₂ ∈ A ∩ B, ∀ m₁ m₂ : Fin m → Bool,
       c₁ + (∑ i : Fin m, if m₁ i then vs i else 0) =
-        c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) → c₁ = c₂ ∧ m₁ = m₂) :
+        c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) → c₁ = c₂ ∧ m₁ = m₂)
+
+include hA hB hmemA hsurjA hinjA
+
+/-- Direct-sum decomposition of `addSpan (A ∪ B)` when `IsSubspace2 A`, `IsSubspace2 B`, and `vs` is
+a basis of `A` over `A ∩ B`: every element of `addSpan (A ∪ B)` decomposes uniquely as
+`b + ∑ i, if mask i then vs i else 0` with `b ∈ B`. -/
+private theorem addSpan_union_decomp :
     (∀ x ∈ addSpan (A ∪ B), ∃ b ∈ B, ∃ mask : Fin m → Bool,
       b + (∑ i : Fin m, if mask i then vs i else 0) = x) ∧
     (∀ b₁ ∈ B, ∀ b₂ ∈ B, ∀ m₁ m₂ : Fin m → Bool,
@@ -730,21 +744,13 @@ private theorem addSpan_union_decomp {A B : Finset VecF2} (hA : IsSubspace2 A) (
     rw [hT_split, ← hc_eq]; abel
   · intro b₁ hb₁ b₂ hb₂ m₁ m₂ h
     let mXor : Fin m → Bool := fun i => Bool.xor (m₁ i) (m₂ i)
-    have hxor_sum : (∑ i : Fin m, if m₁ i then vs i else 0) +
-        (∑ i : Fin m, if m₂ i then vs i else 0) =
-          ∑ i : Fin m, if mXor i then vs i else 0 := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      change (if m₁ i = true then vs i else 0) + (if m₂ i = true then vs i else 0) =
-        if Bool.xor (m₁ i) (m₂ i) = true then vs i else 0
-      cases m₁ i <;> cases m₂ i <;> simp [add_self_vec]
     have hb_eq : b₁ + b₂ = ∑ i : Fin m, if mXor i then vs i else 0 := by
       have h1 := congrArg (fun z => b₁ + z + (∑ i : Fin m, if m₂ i then vs i else 0)) h
       change b₁ + (b₁ + (∑ i : Fin m, if m₁ i then vs i else 0)) +
           (∑ i : Fin m, if m₂ i then vs i else 0) =
         b₁ + (b₂ + (∑ i : Fin m, if m₂ i then vs i else 0)) +
           (∑ i : Fin m, if m₂ i then vs i else 0) at h1
-      rw [add_cancel_left, hxor_sum, ← add_assoc b₁ b₂ _, add_cancel_right] at h1
+      rw [add_cancel_left, sum_mask_xor, ← add_assoc b₁ b₂ _, add_cancel_right] at h1
       exact h1.symm
     have hmem_AB : (b₁ + b₂) ∈ A ∩ B := by
       refine Finset.mem_inter.mpr ⟨?_, hB.2 b₁ hb₁ b₂ hb₂⟩
@@ -768,16 +774,7 @@ private theorem addSpan_union_decomp {A B : Finset VecF2} (hA : IsSubspace2 A) (
 
 /-- Given `a ∈ addSpan (A ∪ B)` under `addSpan_union_decomp`, apply the unique decomposition map
 sending `b + ∑ mask vs[i] ↦ b + ∑ mask ws[i]` and show it is additive on `addSpan (A ∪ B)`. -/
-private noncomputable def extendFromBasis {A B : Finset VecF2}
-    (hA : IsSubspace2 A) (hB : IsSubspace2 B) {m : ℕ} {vs : Fin m → VecF2}
-    (hmemA : ∀ c ∈ A ∩ B, ∀ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) ∈ A)
-    (hsurjA : ∀ a ∈ A, ∃ c ∈ A ∩ B, ∃ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) = a)
-    (hinjA : ∀ c₁ ∈ A ∩ B, ∀ c₂ ∈ A ∩ B, ∀ m₁ m₂ : Fin m → Bool,
-      c₁ + (∑ i : Fin m, if m₁ i then vs i else 0) =
-        c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) → c₁ = c₂ ∧ m₁ = m₂)
-    (ws : Fin m → VecF2) (x : VecF2) : VecF2 := by
+private noncomputable def extendFromBasis (ws : Fin m → VecF2) (x : VecF2) : VecF2 := by
   classical
   exact if hx : x ∈ addSpan (A ∪ B) then
     let hdec := (addSpan_union_decomp hA hB hmemA hsurjA hinjA).1 x hx
@@ -786,16 +783,8 @@ private noncomputable def extendFromBasis {A B : Finset VecF2}
     b + ∑ i : Fin m, if mask i then ws i else 0
   else 0
 
-private theorem extendFromBasis_spec {A B : Finset VecF2}
-    (hA : IsSubspace2 A) (hB : IsSubspace2 B) {m : ℕ} {vs : Fin m → VecF2}
-    (hmemA : ∀ c ∈ A ∩ B, ∀ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) ∈ A)
-    (hsurjA : ∀ a ∈ A, ∃ c ∈ A ∩ B, ∃ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) = a)
-    (hinjA : ∀ c₁ ∈ A ∩ B, ∀ c₂ ∈ A ∩ B, ∀ m₁ m₂ : Fin m → Bool,
-      c₁ + (∑ i : Fin m, if m₁ i then vs i else 0) =
-        c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) → c₁ = c₂ ∧ m₁ = m₂)
-    (ws : Fin m → VecF2) {b : VecF2} (hb : b ∈ B) (mask : Fin m → Bool) :
+private theorem extendFromBasis_spec (ws : Fin m → VecF2) {b : VecF2} (hb : b ∈ B)
+    (mask : Fin m → Bool) :
     extendFromBasis hA hB hmemA hsurjA hinjA ws
       (b + ∑ i : Fin m, if mask i then vs i else 0) =
         b + ∑ i : Fin m, if mask i then ws i else 0 := by
@@ -823,16 +812,7 @@ private theorem extendFromBasis_spec {A B : Finset VecF2}
     rw [hbeq, hmask]
   · exact absurd hx h_in
 
-private theorem extendFromBasis_add {A B : Finset VecF2}
-    (hA : IsSubspace2 A) (hB : IsSubspace2 B) {m : ℕ} {vs : Fin m → VecF2}
-    (hmemA : ∀ c ∈ A ∩ B, ∀ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) ∈ A)
-    (hsurjA : ∀ a ∈ A, ∃ c ∈ A ∩ B, ∃ mask : Fin m → Bool,
-      c + (∑ i : Fin m, if mask i then vs i else 0) = a)
-    (hinjA : ∀ c₁ ∈ A ∩ B, ∀ c₂ ∈ A ∩ B, ∀ m₁ m₂ : Fin m → Bool,
-      c₁ + (∑ i : Fin m, if m₁ i then vs i else 0) =
-        c₂ + (∑ i : Fin m, if m₂ i then vs i else 0) → c₁ = c₂ ∧ m₁ = m₂)
-    (ws : Fin m → VecF2) {x y : VecF2}
+private theorem extendFromBasis_add (ws : Fin m → VecF2) {x y : VecF2}
     (hx : x ∈ addSpan (A ∪ B)) (hy : y ∈ addSpan (A ∪ B)) :
     extendFromBasis hA hB hmemA hsurjA hinjA ws (x + y) =
       extendFromBasis hA hB hmemA hsurjA hinjA ws x +
@@ -844,22 +824,58 @@ private theorem extendFromBasis_add {A B : Finset VecF2}
       (b₁ + ∑ i : Fin m, if m₁ i then u i else 0) +
         (b₂ + ∑ i : Fin m, if m₂ i then u i else 0) =
           (b₁ + b₂) + ∑ i : Fin m, if mXor i then u i else 0 := fun u => by
-    have hxor : (∑ i : Fin m, if m₁ i then u i else 0) +
-        (∑ i : Fin m, if m₂ i then u i else 0) =
-          ∑ i : Fin m, if mXor i then u i else 0 := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      change (if m₁ i = true then u i else 0) + (if m₂ i = true then u i else 0) =
-        if Bool.xor (m₁ i) (m₂ i) = true then u i else 0
-      cases m₁ i <;> cases m₂ i <;> simp [add_self_vec]
-    calc (b₁ + ∑ i, if m₁ i then u i else 0) + (b₂ + ∑ i, if m₂ i then u i else 0)
-        = (b₁ + b₂) + ((∑ i, if m₁ i then u i else 0) + (∑ i, if m₂ i then u i else 0)) := by abel
-      _ = (b₁ + b₂) + ∑ i, if mXor i then u i else 0 := by rw [hxor]
+    rw [add_add_add_comm, sum_mask_xor]
   rw [hsum_eq vs,
     extendFromBasis_spec hA hB hmemA hsurjA hinjA ws (hB.2 b₁ hb₁ b₂ hb₂) mXor,
     extendFromBasis_spec hA hB hmemA hsurjA hinjA ws hb₁ m₁,
     extendFromBasis_spec hA hB hmemA hsurjA hinjA ws hb₂ m₂,
     hsum_eq ws]
+
+end BasisExtension
+
+private theorem sum_stdBasis_apply {m : ℕ} (M : ℕ) (mask : Fin m → Bool) (i : Fin m) :
+    (∑ j, if mask j then stdBasis (M + j.val) else 0) (M + i.val) = if mask i then 1 else 0 := by
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
+  · cases mask i <;> simp [stdBasis]
+  · intro j _ hji
+    cases mask j
+    · rfl
+    · exact Finsupp.single_eq_of_ne fun h => hji (Fin.ext (Nat.add_left_cancel h.symm))
+
+-- Move a basis of A over A ∩ B to consecutive coordinates unused by B, fixing B.
+private theorem exists_aut_to_stdBasis {A B : Finset VecF2} (hA : IsSubspace2 A)
+    (hB : IsSubspace2 B) (M : ℕ) (hM : ∀ b ∈ B, ∀ i : ℕ, b (M + i) = 0) :
+    ∃ (g : VecF2Aut) (m : ℕ), m ≤ A.card ∧ (∀ b ∈ B, g • b = b) ∧
+      ∀ a ∈ A, ∃ b ∈ B, ∃ mask : Fin m → Bool,
+        g • a = b + ∑ i, if mask i then stdBasis (M + i.val) else 0 := by
+  obtain ⟨m, vs, hm, hmem, hsurj, hinj⟩ :=
+    exists_basis_over (hA.inter hB) hA Finset.inter_subset_left
+  let ws : Fin m → VecF2 := fun i => stdBasis (M + i.val)
+  let f := extendFromBasis hA hB hmem hsurj hinj ws
+  have hf_inj : Set.InjOn f (addSpan (A ∪ B) : Set VecF2) := by
+    intro x hx y hy heq
+    have hdec := (addSpan_union_decomp hA hB hmem hsurj hinj).1
+    obtain ⟨b₁, hb₁, m₁, rfl⟩ := hdec x hx
+    obtain ⟨b₂, hb₂, m₂, rfl⟩ := hdec y hy
+    dsimp only [f] at heq
+    rw [extendFromBasis_spec hA hB hmem hsurj hinj ws hb₁ m₁,
+        extendFromBasis_spec hA hB hmem hsurj hinj ws hb₂ m₂] at heq
+    have hm_eq : m₁ = m₂ := by
+      funext i
+      have hi := congrArg (fun v : VecF2 => v (M + i.val)) heq
+      simp only [ws, Finsupp.add_apply, hM b₁ hb₁, hM b₂ hb₂, zero_add, sum_stdBasis_apply] at hi
+      cases h₁ : m₁ i <;> cases h₂ : m₂ i <;> simp [h₁, h₂] at hi ⊢
+    subst m₂
+    rw [add_right_cancel heq]
+  obtain ⟨g, hg⟩ := exists_relAut_extending (isSubspace2_addSpan (A ∪ B))
+    (fun _ hx _ hy => extendFromBasis_add hA hB hmem hsurj hinj ws hx hy) hf_inj
+  refine ⟨g, m, hm, fun b hb => ?_, fun a ha => ?_⟩
+  · rw [hg b (subset_addSpan _ (Finset.mem_union_right _ hb))]
+    simpa using extendFromBasis_spec hA hB hmem hsurj hinj ws hb (fun _ => false)
+  · rw [hg a (subset_addSpan _ (Finset.mem_union_left _ ha))]
+    obtain ⟨b, hb, mask, rfl⟩ := hsurj a ha
+    have hbB := (Finset.mem_inter.mp hb).2
+    exact ⟨b, hbB, mask, extendFromBasis_spec hA hB hmem hsurj hinj ws hbB mask⟩
 
 /-- Let $C$, $A$, $B$ be finite sets of vectors with `addSpan C = C`. Then some automorphism
 of $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ fixes $C$ pointwise and maps $A \setminus C$ to a set
@@ -867,107 +883,24 @@ disjoint from $B \setminus C$. -/
 theorem exists_fresh_vecF2 {C A B : Finset VecF2}
     (hC : addSpan C = C) :
     ∃ g : VecF2Aut, (∀ c ∈ C, g • c = c) ∧ Disjoint ((A \ C).image (g • ·)) (B \ C) := by
-  classical
-  have hCs := addSpan_eq_self_iff.mp hC
-  let A₁ := addSpan (C ∪ A)
-  have hA₁ : IsSubspace2 A₁ := isSubspace2_addSpan _
-  have hCA₁ : C ⊆ A₁ := Finset.subset_union_left.trans (subset_addSpan _)
-  have hAA₁ : A ⊆ A₁ := Finset.subset_union_right.trans (subset_addSpan _)
-  have hCA₁_inter : A₁ ∩ C = C := Finset.inter_eq_right.mpr hCA₁
-  obtain ⟨m, vs, _, hmem, hsurj, hinj⟩ := exists_basis_over hCs hA₁ hCA₁
-  let M := ((A₁ ∪ B).biUnion Finsupp.support).sup id + 1
-  let ws : Fin m → VecF2 := fun i => stdBasis (M + i.1)
-  have hmem' : ∀ c ∈ A₁ ∩ C, ∀ mask : Fin m → Bool,
-      c + (∑ i, if mask i then vs i else 0) ∈ A₁ :=
-    fun c hc => hmem c (hCA₁_inter ▸ hc)
-  have hsurj' : ∀ a ∈ A₁, ∃ c ∈ A₁ ∩ C, ∃ mask : Fin m → Bool,
-      c + (∑ i, if mask i then vs i else 0) = a :=
-    fun a ha => by
-      obtain ⟨c, hc, mask, heq⟩ := hsurj a ha
-      exact ⟨c, hCA₁_inter.symm ▸ hc, mask, heq⟩
-  have hinj' : ∀ c₁ ∈ A₁ ∩ C, ∀ c₂ ∈ A₁ ∩ C, ∀ m₁ m₂ : Fin m → Bool,
-      c₁ + (∑ i, if m₁ i then vs i else 0) = c₂ + (∑ i, if m₂ i then vs i else 0) →
-      c₁ = c₂ ∧ m₁ = m₂ :=
-    fun c₁ hc₁ c₂ hc₂ => hinj c₁ (hCA₁_inter ▸ hc₁) c₂ (hCA₁_inter ▸ hc₂)
-  let f := extendFromBasis hA₁ hCs hmem' hsurj' hinj' ws
-  have hA₁C_eq : addSpan (A₁ ∪ C) = A₁ := by
-    rw [Finset.union_eq_left.mpr hCA₁, addSpan_eq_self_iff.mpr hA₁]
-  have hf_add : ∀ u ∈ A₁, ∀ v ∈ A₁, f (u + v) = f u + f v := fun u hu v hv =>
-    extendFromBasis_add hA₁ hCs hmem' hsurj' hinj' ws (hA₁C_eq.symm ▸ hu) (hA₁C_eq.symm ▸ hv)
-  have hvan_above : ∀ v ∈ A₁ ∪ B, ∀ i : Fin m, v (M + i.1) = 0 := by
-    intro v hv i
-    by_contra hvi
-    have hmemS : M + i.1 ∈ (A₁ ∪ B).biUnion Finsupp.support :=
-      Finset.mem_biUnion.mpr ⟨v, hv, Finsupp.mem_support_iff.mpr hvi⟩
-    have hle : M + i.1 ≤ ((A₁ ∪ B).biUnion Finsupp.support).sup id :=
-      Finset.le_sup (f := id) hmemS
-    omega
-  have hws_eval : ∀ (mask : Fin m → Bool) (i : Fin m),
-      (∑ j : Fin m, if mask j then ws j else 0) (M + i.1) = if mask i then 1 else 0 := by
-    intro mask i
-    have heval : ∀ s : Finset (Fin m),
-        (∑ j ∈ s, if mask j then ws j else 0) (M + i.1) =
-          ∑ j ∈ s, (if mask j then ws j else 0) (M + i.1) := by
-      intro s; induction s using Finset.induction_on with
-      | empty => rfl
-      | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
-    rw [heval, Finset.sum_eq_single i]
-    · cases mask i <;> simp [ws, stdBasis]
-    · intro j _ hji
-      cases mask j
-      · rfl
-      · simp only [↓reduceIte, ws, stdBasis]
-        exact Finsupp.single_eq_of_ne (by intro hEq; exact hji (Fin.ext (by omega)))
-    · intro hbad; exact absurd (Finset.mem_univ i) hbad
-  have hf_inj : Set.InjOn f (A₁ : Set VecF2) := by
-    intro x₁ hx₁ x₂ hx₂ hEq
-    obtain ⟨c₁, hc₁, m₁, rfl⟩ := hsurj x₁ (Finset.mem_coe.mp hx₁)
-    obtain ⟨c₂, hc₂, m₂, rfl⟩ := hsurj x₂ (Finset.mem_coe.mp hx₂)
-    change extendFromBasis hA₁ hCs hmem' hsurj' hinj' ws _ =
-      extendFromBasis hA₁ hCs hmem' hsurj' hinj' ws _ at hEq
-    rw [extendFromBasis_spec hA₁ hCs hmem' hsurj' hinj' ws hc₁ m₁,
-        extendFromBasis_spec hA₁ hCs hmem' hsurj' hinj' ws hc₂ m₂] at hEq
-    have hm_eq : m₁ = m₂ := by
-      funext i
-      have hi := congrArg (fun v : VecF2 => v (M + i.1)) hEq
-      simp only [Finsupp.add_apply,
-        hvan_above c₁ (Finset.mem_union_left _ (hCA₁ hc₁)) i,
-        hvan_above c₂ (Finset.mem_union_left _ (hCA₁ hc₂)) i,
-        zero_add, hws_eval] at hi
-      cases hm1 : m₁ i <;> cases hm2 : m₂ i
-      · rfl
-      · simp [hm1, hm2] at hi
-      · simp [hm1, hm2] at hi
-      · rfl
-    subst hm_eq
-    have hc_eq : c₁ = c₂ := by
-      have := congrArg (· + ∑ i : Fin m, if m₁ i then ws i else 0) hEq
-      simpa [add_cancel_right] using this
-    rw [hc_eq]
-  obtain ⟨g, hg⟩ := exists_relAut_extending hA₁ hf_add hf_inj
-  refine ⟨g, fun c hc => ?_, ?_⟩
-  · rw [hg c (hCA₁ hc)]
-    simpa using extendFromBasis_spec hA₁ hCs hmem' hsurj' hinj' ws hc (fun _ => false)
-  · refine Finset.disjoint_left.mpr fun y hy1 hy2 => ?_
-    obtain ⟨a, haAC, rfl⟩ := Finset.mem_image.mp hy1
-    obtain ⟨haA, ha_notC⟩ := Finset.mem_sdiff.mp haAC
-    obtain ⟨hbB, hb_notC⟩ := Finset.mem_sdiff.mp hy2
-    obtain ⟨c, hc, mask, rfl⟩ := hsurj a (hAA₁ haA)
-    rw [hg _ (hAA₁ haA)] at hbB
-    change extendFromBasis hA₁ hCs hmem' hsurj' hinj' ws _ ∈ B at hbB
-    rw [extendFromBasis_spec hA₁ hCs hmem' hsurj' hinj' ws hc mask] at hbB
-    have hmask_false : ∀ i : Fin m, mask i = false := by
-      intro i
-      have hi := hvan_above _ (Finset.mem_union_right _ hbB) i
-      rw [Finsupp.add_apply, hvan_above c (Finset.mem_union_left _ (hCA₁ hc)) i,
-        zero_add, hws_eval] at hi
-      cases hm : mask i
-      · rfl
-      · simp [hm] at hi
-    have hmask_eq : mask = fun _ => false := funext hmask_false
-    subst hmask_eq
-    simp only [Bool.false_eq_true, ↓reduceIte, Finset.sum_const_zero, add_zero] at ha_notC
-    exact ha_notC hc
+  obtain ⟨M, hM⟩ := exists_vanishing_tail (C ∪ B)
+  obtain ⟨g, m, _, hfix, hmap⟩ := exists_aut_to_stdBasis (isSubspace2_addSpan A)
+    (addSpan_eq_self_iff.mp hC) M (fun c hc => hM c (Finset.mem_union_left _ hc))
+  refine ⟨g, hfix, Finset.disjoint_left.mpr ?_⟩
+  intro y hy hyB
+  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hy
+  obtain ⟨hb, hnot⟩ := Finset.mem_sdiff.mp hyB
+  obtain ⟨c, hc, mask, heq⟩ := hmap a (subset_addSpan A (Finset.mem_sdiff.mp ha).1)
+  have hzero : mask = fun _ => false := by
+    funext i
+    have hi := hM _ (Finset.mem_union_right _ hb) i.val
+    rw [heq, Finsupp.add_apply, hM c (Finset.mem_union_left _ hc), zero_add,
+      sum_stdBasis_apply] at hi
+    cases hm : mask i
+    · rfl
+    · simp [hm] at hi
+  apply hnot
+  simpa [heq, hzero] using hc
 
 /-- Let $A$, $B$ be finite sets of vectors, each equal to its `addSpan`, and let $g_1, g_2$ be
 automorphisms such that for every $u \in A$: $g_1 u \in B \iff g_2 u \in B$, and $g_1 u \in B$
@@ -983,10 +916,7 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
   have hA₁ : IsSubspace2 A₁ := addSpan_eq_self_iff.mp (by
     change addSpan (A.image (g₁ • ·)) = A.image (g₁ • ·)
     rw [addSpan_smul, hA])
-  have hC₁ : IsSubspace2 (A₁ ∩ B) := ⟨Finset.mem_inter.mpr ⟨hA₁.1, hBs.1⟩,
-    fun u hu v hv => Finset.mem_inter.mpr
-      ⟨hA₁.2 u (Finset.mem_inter.mp hu).1 v (Finset.mem_inter.mp hv).1,
-       hBs.2 u (Finset.mem_inter.mp hu).2 v (Finset.mem_inter.mp hv).2⟩⟩
+  have hC₁ := hA₁.inter hBs
   obtain ⟨m, vs, _, hmem, hsurj, hinj⟩ := exists_basis_over hC₁ hA₁ Finset.inter_subset_left
   let ws : Fin m → VecF2 := fun i => g₂ • (g₁⁻¹ • vs i)
   let f := extendFromBasis hA₁ hBs hmem hsurj hinj ws
@@ -1022,20 +952,10 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
       cases mask i
       · exact hAs.1
       · exact hvs_memA i
-    have hg₂_asum : g₂ • asum = ∑ i : Fin m, if mask i then ws i else 0 := by
-      change g₂ • (∑ i : Fin m, if mask i then g₁⁻¹ • vs i else 0) = _
-      rw [aut_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      cases mask i
-      · exact aut_zero g₂
-      · rfl
+    have hg₂_asum : g₂ • asum = ∑ i : Fin m, if mask i then ws i else 0 :=
+      aut_sum_mask g₂ (fun i => g₁⁻¹ • vs i) mask
     have hg₁_asum : g₁ • asum = ∑ i : Fin m, if mask i then vs i else 0 := by
-      change g₁ • (∑ i : Fin m, if mask i then g₁⁻¹ • vs i else 0) = _
-      rw [aut_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      cases mask i
-      · exact aut_zero g₁
-      · exact smul_inv_smul g₁ (vs i)
+      simp only [asum, aut_sum_mask, smul_inv_smul]
     have hb_eq_g₂ : g₂ • asum = b := by
       rw [hg₂_asum]
       have := congrArg (b + ·) hdiff
@@ -1061,7 +981,7 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
     have hgu_span : g₁ • u ∈ addSpan (A₁ ∪ B) := subset_addSpan _ (Finset.mem_union_left _ hgu_A₁)
     obtain ⟨c, hcC₁, mask, hc_eq⟩ := hsurj (g₁ • u) hgu_A₁
     rw [hσ (g₁ • u) hgu_span, ← hc_eq]
-    dsimp [f]
+    dsimp only [f]
     rw [extendFromBasis_spec hA₁ hBs hmem hsurj hinj ws (Finset.mem_inter.mp hcC₁).2 mask]
     obtain ⟨a_c, ha_cA, hac_eq⟩ := Finset.mem_image.mp (Finset.mem_inter.mp hcC₁).1
     have hc_g₂ : g₂ • a_c = c := by
@@ -1069,23 +989,8 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
       exact ((hagree a_c ha_cA).2 hg₁_in_B).symm.trans hac_eq
     have hu_eq : u = a_c + ∑ i : Fin m, if mask i then g₁⁻¹ • vs i else 0 := by
       apply MulAction.injective g₁
-      change g₁ • u = g₁ • (a_c + ∑ i : Fin m, if mask i then g₁⁻¹ • vs i else 0)
-      rw [aut_add, hac_eq, aut_sum]
-      have hsum_vs : (∑ i : Fin m, g₁ • (if mask i then g₁⁻¹ • vs i else 0)) =
-          ∑ i : Fin m, if mask i then vs i else 0 := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        cases mask i
-        · exact aut_zero g₁
-        · exact smul_inv_smul g₁ (vs i)
-      rw [hsum_vs, hc_eq]
-    have hgoal_rhs : g₂ • u = c + ∑ i : Fin m, if mask i then ws i else 0 := by
-      rw [hu_eq, aut_add, hc_g₂, aut_sum]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      cases mask i
-      · exact aut_zero g₂
-      · rfl
-    exact hgoal_rhs.symm
+      simp only [aut_add, hac_eq, aut_sum_mask, smul_inv_smul, hc_eq]
+    rw [hu_eq, aut_add, hc_g₂, aut_sum_mask]
 
 /-- Let $U$, $S$ be finite sets of vectors, each equal to its `addSpan`. Every automorphism of
 $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ fixing $U \cap S$ pointwise lies in the subgroup generated by
@@ -1096,122 +1001,37 @@ theorem support_inter_vecF2 {U S : Finset VecF2}
     g ∈ Subgroup.closure ({σ : VecF2Aut | ∀ u ∈ U, σ • u = u} ∪
       {σ : VecF2Aut | ∀ u ∈ S, σ • u = u}) := by
   classical
-  have hUs := addSpan_eq_self_iff.mp hU
-  have hSs := addSpan_eq_self_iff.mp hS
-  let C₀ := S ∩ U
-  have hC₀ : IsSubspace2 C₀ := ⟨Finset.mem_inter.mpr ⟨hSs.1, hUs.1⟩,
-    fun x hx y hy => Finset.mem_inter.mpr
-      ⟨hSs.2 x (Finset.mem_inter.mp hx).1 y (Finset.mem_inter.mp hy).1,
-       hUs.2 x (Finset.mem_inter.mp hx).2 y (Finset.mem_inter.mp hy).2⟩⟩
-  -- Step 1: Move `S` over `C₀` to fresh coordinates `S̃` via `β ∈ Fix(U)`.
-  obtain ⟨m, bs, _, hmemS, hsurjS, hinjS⟩ := exists_basis_over hC₀ hSs Finset.inter_subset_left
-  let M := ((U ∪ S ∪ U.image (g • ·)).biUnion Finsupp.support).sup id + 1
-  let es : Fin m → VecF2 := fun j => stdBasis (M + j.1)
-  let f_β := extendFromBasis hSs hUs hmemS hsurjS hinjS es
-  have hvan_above : ∀ v ∈ U ∪ S ∪ U.image (g • ·), ∀ j : Fin m, v (M + j.1) = 0 := by
-    intro v hv j
-    by_contra hvj
-    have hmemM : M + j.1 ∈ (U ∪ S ∪ U.image (g • ·)).biUnion Finsupp.support :=
-      Finset.mem_biUnion.mpr ⟨v, hv, Finsupp.mem_support_iff.mpr hvj⟩
-    have hle : M + j.1 ≤ ((U ∪ S ∪ U.image (g • ·)).biUnion Finsupp.support).sup id :=
-      Finset.le_sup (f := id) hmemM
-    omega
-  have hes_eval : ∀ (mask : Fin m → Bool) (j : Fin m),
-      (∑ i : Fin m, if mask i then es i else 0) (M + j.1) = if mask j then 1 else 0 := by
-    intro mask j
-    have heval : ∀ s : Finset (Fin m),
-        (∑ i ∈ s, if mask i then es i else 0) (M + j.1) =
-          ∑ i ∈ s, (if mask i then es i else 0) (M + j.1) := by
-      intro s; induction s using Finset.induction_on with
-      | empty => rfl
-      | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
-    rw [heval, Finset.sum_eq_single j]
-    · cases mask j <;> simp [es, stdBasis]
-    · intro i _ hij
-      cases mask i
-      · rfl
-      · simp only [↓reduceIte, es, stdBasis]
-        exact Finsupp.single_eq_of_ne (by intro hEq; exact hij (Fin.ext (by omega)))
-    · intro hbad; exact absurd (Finset.mem_univ j) hbad
-  have hfβ_inj : Set.InjOn f_β (addSpan (S ∪ U) : Set VecF2) := by
-    intro x₁ hx₁ x₂ hx₂ hEq
-    obtain ⟨u₁, hu₁, m₁, rfl⟩ :=
-      (addSpan_union_decomp hSs hUs hmemS hsurjS hinjS).1 x₁ (Finset.mem_coe.mp hx₁)
-    obtain ⟨u₂, hu₂, m₂, rfl⟩ :=
-      (addSpan_union_decomp hSs hUs hmemS hsurjS hinjS).1 x₂ (Finset.mem_coe.mp hx₂)
-    dsimp [f_β] at hEq
-    rw [extendFromBasis_spec hSs hUs hmemS hsurjS hinjS es hu₁ m₁,
-        extendFromBasis_spec hSs hUs hmemS hsurjS hinjS es hu₂ m₂] at hEq
-    have hm_eq : m₁ = m₂ := by
-      funext j
-      have hj := congrArg (fun v : VecF2 => v (M + j.1)) hEq
-      simp only [Finsupp.add_apply,
-        hvan_above u₁ (Finset.mem_union_left _ (Finset.mem_union_left _ hu₁)) j,
-        hvan_above u₂ (Finset.mem_union_left _ (Finset.mem_union_left _ hu₂)) j,
-        zero_add, hes_eval] at hj
-      cases hm1 : m₁ j <;> cases hm2 : m₂ j
-      · rfl
-      · simp [hm1, hm2] at hj
-      · simp [hm1, hm2] at hj
-      · rfl
-    subst hm_eq
-    have hu_eq : u₁ = u₂ := by
-      have := congrArg (· + ∑ i : Fin m, if m₁ i then es i else 0) hEq
-      simpa [add_cancel_right] using this
-    rw [hu_eq]
-  obtain ⟨β, hβ⟩ := exists_relAut_extending (isSubspace2_addSpan (S ∪ U))
-    (fun _ hx _ hy => extendFromBasis_add hSs hUs hmemS hsurjS hinjS es hx hy) hfβ_inj
-  have hβ_fixU : ∀ u ∈ U, β • u = u := fun u hu => by
-    rw [hβ u (subset_addSpan _ (Finset.mem_union_right _ hu))]
-    simpa using extendFromBasis_spec hSs hUs hmemS hsurjS hinjS es hu (fun _ => false)
+  -- Step 1: Move S away from gU outside U, fixing U pointwise.
+  obtain ⟨β, hβ_fixU, hdisj⟩ := exists_fresh_vecF2 (A := S) (B := U.image (g • ·)) hU
   let Stilde := S.image (β • ·)
   have hStilde_cl : addSpan Stilde = Stilde := by
     change addSpan (S.image (β • ·)) = S.image (β • ·)
     rw [addSpan_smul, hS]
-  -- Every element of `Stilde` with all coordinates `≥ M` zero lies in `C₀`!
-  have hStilde_low : ∀ y ∈ Stilde, (∀ j : Fin m, y (M + j.1) = 0) → y ∈ C₀ := by
-    intro y hy hlow
-    obtain ⟨s, hsS, rfl⟩ := Finset.mem_image.mp hy
-    obtain ⟨c, hcC₀, mask, rfl⟩ := hsurjS s hsS
-    have hs_span : c + (∑ i : Fin m, if mask i then bs i else 0) ∈ addSpan (S ∪ U) :=
-      subset_addSpan _ (Finset.mem_union_left _ hsS)
-    rw [hβ _ hs_span] at hlow ⊢
-    change ∀ j : Fin m, extendFromBasis hSs hUs hmemS hsurjS hinjS es _ (M + j.1) = 0 at hlow
-    change extendFromBasis hSs hUs hmemS hsurjS hinjS es _ ∈ C₀
-    rw [extendFromBasis_spec hSs hUs hmemS hsurjS hinjS es (Finset.mem_inter.mp hcC₀).2 mask]
-      at hlow ⊢
-    have hmask0 : mask = fun _ => false := funext fun j => by
-      have hj := hlow j
-      rw [Finsupp.add_apply,
-        hvan_above c (Finset.mem_union_left _ (Finset.mem_union_left _
-          (Finset.mem_inter.mp hcC₀).2)) j, zero_add, hes_eval] at hj
-      cases hmj : mask j
-      · rfl
-      · simp [hmj] at hj
-    rw [hmask0]; simpa using hcC₀
+  have hStilde_inter : ∀ y ∈ Stilde, y ∈ U ∪ U.image (g • ·) → y ∈ S ∩ U := by
+    intro y hy hyU
+    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hy
+    by_cases hsU : s ∈ U
+    · rw [hβ_fixU s hsU]
+      exact Finset.mem_inter.mpr ⟨hs, hsU⟩
+    · have hnot : β • s ∉ U := by
+        intro hb
+        have heq : β • s = s := MulAction.injective β (hβ_fixU _ hb)
+        exact hsU (heq ▸ hb)
+      exact absurd (Finset.mem_sdiff.mpr ⟨(Finset.mem_union.mp hyU).resolve_left hnot, hnot⟩)
+        (Finset.disjoint_left.mp hdisj (Finset.mem_image_of_mem _ (Finset.mem_sdiff.mpr ⟨hs, hsU⟩)))
   -- Step 2: Patch `1` and `g` on `U` fixing `Stilde` via `exists_fixing_eq_of_agree_vecF2`!
   have hagree_U : ∀ u ∈ U, ((1 : VecF2Aut) • u ∈ Stilde ↔ g • u ∈ Stilde) ∧
       ((1 : VecF2Aut) • u ∈ Stilde → (1 : VecF2Aut) • u = g • u) := by
     intro u hu
     rw [one_smul]
-    constructor
-    · constructor
-      · intro huSt
-        have huC₀ : u ∈ C₀ := hStilde_low u huSt fun j =>
-          hvan_above u (Finset.mem_union_left _ (Finset.mem_union_left _ hu)) j
-        rw [hg u hu (Finset.mem_inter.mp huC₀).1]
-        exact huSt
-      · intro hguSt
-        have hguC₀ : g • u ∈ C₀ := hStilde_low (g • u) hguSt fun j =>
-          hvan_above (g • u) (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hu)) j
-        obtain ⟨hguS, hguU⟩ := Finset.mem_inter.mp hguC₀
-        have hg_fix_gu : g • (g • u) = g • u := hg (g • u) hguU hguS
-        have hu_eq : u = g • u := MulAction.injective g hg_fix_gu.symm
-        rwa [hu_eq]
-    · intro huSt
-      have huC₀ : u ∈ C₀ := hStilde_low u huSt fun j =>
-        hvan_above u (Finset.mem_union_left _ (Finset.mem_union_left _ hu)) j
-      exact (hg u hu (Finset.mem_inter.mp huC₀).1).symm
+    have hfix : u ∈ Stilde → u = g • u := fun huSt =>
+      (hg u hu (Finset.mem_inter.mp (hStilde_inter u huSt (Finset.mem_union_left _ hu))).1).symm
+    refine ⟨⟨fun huSt => hfix huSt ▸ huSt, ?_⟩, hfix⟩
+    intro hguSt
+    obtain ⟨hguS, hguU⟩ := Finset.mem_inter.mp
+      (hStilde_inter _ hguSt (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hu)))
+    have heq : g • u = u := MulAction.injective g (hg _ hguU hguS)
+    rwa [heq] at hguSt
   obtain ⟨γ, hγ_fixSt, hγ_U⟩ := exists_fixing_eq_of_agree_vecF2 hStilde_cl hU 1 g hagree_U
   -- Decompose `g = γ * (γ⁻¹ * g)` and `γ = β * (β⁻¹ * γ * β) * β⁻¹`!
   let δS : VecF2Aut := β⁻¹ * γ * β
@@ -1254,78 +1074,14 @@ theorem exists_universal_vecF2 (N : ℕ) :
     rw [Finset.card_image_of_injective _ stdBasis_injective, Finset.card_range]
   refine ⟨S₀, addSpan_idem E, hE_card ▸ card_addSpan_le E, ?_⟩
   intro S hS hScard
-  have hSs := addSpan_eq_self_iff.mp hS
-  have h0s : IsSubspace2 ({0} : Finset VecF2) :=
-    ⟨Finset.mem_singleton_self 0, fun u hu v hv => by
-      rw [Finset.mem_singleton.mp hu, Finset.mem_singleton.mp hv, add_zero]
-      exact Finset.mem_singleton_self 0⟩
-  have hS0_inter : S ∩ {0} = {0} :=
-    Finset.inter_eq_right.mpr (Finset.singleton_subset_iff.mpr hSs.1)
-  obtain ⟨m, vs, hm_le, hmem, hsurj, hinj⟩ :=
-    exists_basis_over h0s hSs (Finset.singleton_subset_iff.mpr hSs.1)
-  have hmN : m ≤ N := hm_le.trans hScard
-  let ws : Fin m → VecF2 := fun i => stdBasis i.1
-  have hmem' : ∀ c ∈ S ∩ {0}, ∀ mask : Fin m → Bool,
-      c + (∑ i, if mask i then vs i else 0) ∈ S :=
-    fun c hc => hmem c (hS0_inter ▸ hc)
-  have hsurj' : ∀ a ∈ S, ∃ c ∈ S ∩ {0}, ∃ mask : Fin m → Bool,
-      c + (∑ i, if mask i then vs i else 0) = a :=
-    fun a ha => by
-      obtain ⟨c, hc, mask, heq⟩ := hsurj a ha
-      exact ⟨c, hS0_inter.symm ▸ hc, mask, heq⟩
-  have hinj' : ∀ c₁ ∈ S ∩ {0}, ∀ c₂ ∈ S ∩ {0}, ∀ m₁ m₂ : Fin m → Bool,
-      c₁ + (∑ i, if m₁ i then vs i else 0) = c₂ + (∑ i, if m₂ i then vs i else 0) →
-      c₁ = c₂ ∧ m₁ = m₂ :=
-    fun c₁ hc₁ c₂ hc₂ => hinj c₁ (hS0_inter ▸ hc₁) c₂ (hS0_inter ▸ hc₂)
-  let f := extendFromBasis hSs h0s hmem' hsurj' hinj' ws
-  have hS_union0 : addSpan (S ∪ {0}) = S := by
-    rw [Finset.union_eq_left.mpr (Finset.singleton_subset_iff.mpr hSs.1), hS]
-  have hf_inj : Set.InjOn f (S : Set VecF2) := by
-    intro x₁ hx₁ x₂ hx₂ hEq
-    obtain ⟨c₁, hc₁, m₁, rfl⟩ := hsurj x₁ (Finset.mem_coe.mp hx₁)
-    obtain ⟨c₂, hc₂, m₂, rfl⟩ := hsurj x₂ (Finset.mem_coe.mp hx₂)
-    change extendFromBasis hSs h0s hmem' hsurj' hinj' ws _ =
-      extendFromBasis hSs h0s hmem' hsurj' hinj' ws _ at hEq
-    rw [extendFromBasis_spec hSs h0s hmem' hsurj' hinj' ws hc₁ m₁,
-        extendFromBasis_spec hSs h0s hmem' hsurj' hinj' ws hc₂ m₂,
-        Finset.mem_singleton.mp hc₁, Finset.mem_singleton.mp hc₂, zero_add, zero_add] at hEq
-    rw [Finset.mem_singleton.mp hc₁, Finset.mem_singleton.mp hc₂, zero_add, zero_add]
-    have hm_eq : m₁ = m₂ := by
-      funext i
-      have hi := congrArg (fun v : VecF2 => v i.1) hEq
-      have heval : ∀ (mask : Fin m → Bool),
-          (∑ j : Fin m, if mask j then ws j else 0) i.1 = if mask i then 1 else 0 := by
-        intro mask
-        have hsum_ap : ∀ s : Finset (Fin m),
-            (∑ j ∈ s, if mask j then ws j else 0) i.1 =
-              ∑ j ∈ s, (if mask j then ws j else 0) i.1 := by
-          intro s; induction s using Finset.induction_on with
-          | empty => rfl
-          | insert a t ha ih =>
-              rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
-        rw [hsum_ap, Finset.sum_eq_single i]
-        · cases mask i <;> simp [ws, stdBasis]
-        · intro j _ hji
-          cases mask j
-          · rfl
-          · simp only [↓reduceIte, ws, stdBasis]
-            exact Finsupp.single_eq_of_ne (fun h => hji (Fin.ext h.symm))
-        · intro hbad; exact absurd (Finset.mem_univ i) hbad
-      rw [heval m₁, heval m₂] at hi
-      cases hm1 : m₁ i <;> cases hm2 : m₂ i
-      · rfl
-      · simp [hm1, hm2] at hi
-      · simp [hm1, hm2] at hi
-      · rfl
-    rw [hm_eq]
-  obtain ⟨g, hg⟩ := exists_relAut_extending hSs
-    (fun _ hx _ hy => extendFromBasis_add hSs h0s hmem' hsurj' hinj' ws
-      (hS_union0.symm ▸ hx) (hS_union0.symm ▸ hy)) hf_inj
+  obtain ⟨g, m, hm, _, hmap⟩ := exists_aut_to_stdBasis (addSpan_eq_self_iff.mp hS)
+    isSubspace2_zero 0 (by simp)
+  have hmN := hm.trans hScard
   refine ⟨g, fun y hy => ?_⟩
   obtain ⟨x, hxS, rfl⟩ := Finset.mem_image.mp hy
-  obtain ⟨c, hc, mask, rfl⟩ := hsurj x hxS
-  rw [hg _ hxS, extendFromBasis_spec hSs h0s hmem' hsurj' hinj' ws hc mask,
-    Finset.mem_singleton.mp hc, zero_add]
+  obtain ⟨c, hc, mask, heq⟩ := hmap x hxS
+  rw [heq, Finset.mem_singleton.mp hc, zero_add]
+  simp only [Nat.zero_add]
   exact (isSubspace2_addSpan E).sum_mem _ _ fun i _ => by
     cases mask i
     · exact zero_mem_addSpan E

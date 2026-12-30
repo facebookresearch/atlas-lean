@@ -116,18 +116,16 @@ public theorem energyKcal_shares {carb fat protein : ℝ} (he : 0 < energyKcal c
     exact div_self he.ne'
   · rw [energyKcal_eq_mass_and_fat]
 
-/-- Transferring `x` grams from carbohydrate to fat, with `0 ≤ x ≤ carb`, increases the
+/-- Transferring any real amount `x` from carbohydrate to fat increases the
 estimate by `5 * x` kilocalories. This is the difference of the FAO §3.5.1 factors. -/
-public theorem energyKcal_replace_carb_with_fat {carb fat protein x : ℝ}
-    (_hx : 0 ≤ x ∧ x ≤ carb) :
+public theorem energyKcal_replace_carb_with_fat {carb fat protein x : ℝ} :
     energyKcal (carb - x) (fat + x) protein - energyKcal carb fat protein = 5 * x := by
   unfold energyKcal
   ring
 
-/-- Transferring `x` grams from protein to fat, with `0 ≤ x ≤ protein`, increases the
+/-- Transferring any real amount `x` from protein to fat increases the
 estimate by `5 * x` kilocalories. This is the difference of the FAO §3.5.1 factors. -/
-public theorem energyKcal_replace_protein_with_fat {carb fat protein x : ℝ}
-    (_hx : 0 ≤ x ∧ x ≤ protein) :
+public theorem energyKcal_replace_protein_with_fat {carb fat protein x : ℝ} :
     energyKcal carb (fat + x) (protein - x) - energyKcal carb fat protein = 5 * x := by
   unfold energyKcal
   ring

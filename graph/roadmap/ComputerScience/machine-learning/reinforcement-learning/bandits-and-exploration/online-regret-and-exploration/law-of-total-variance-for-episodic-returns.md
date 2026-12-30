@@ -16,14 +16,6 @@ $$
 
 and both sides are at most $H^2$.
 
-## Depends on
-
-- [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write $G = \sum_h r_h(x_h, \pi_h(x_h))$ and $V_h = V_h^\pi$. The Bellman equation $V_h(x_h) = r_h(x_h, \pi_h(x_h)) + [P_h V_{h+1}](x_h, \pi_h(x_h))$ and $V_{H+1} = 0$ make the sum telescope:

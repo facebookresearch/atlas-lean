@@ -23,3 +23,5 @@ Decision problems about the lattices of closed subspaces of Hilbert spaces, the 
 - [Projector partial Boolean structure](projector-structure.md)
 - [Finite-dimensional projector class](projector-class-fin-dim.md)
 - [Projector class](projector-class.md)
+- [Quantum homomorphisms between finite relational structures](hilbert-space-quantum-homomorphism.md)
+- [Quantum homomorphisms reduce to strong projector satisfiability on the same space](quantum-homomorphism-to-strong-sat.md)

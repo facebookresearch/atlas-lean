@@ -317,6 +317,15 @@ theorem lastColorNRA_track_run (c : Label) {b : Atom} {u : List (Label × Atom)}
   · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
       rfl, h.symm, rfl, hg, rfl⟩
 
+private theorem IsColorWord.append_singleton {w : List (Label × Atom)} {x : Label × Atom}
+    (hw : IsColorWord w) (hx : x.1 ≠ .query) : IsColorWord (w ++ [x]) :=
+  hw.append fun p hp => by rwa [List.mem_singleton.mp hp]
+
+private theorem LastLabelIs.append_singleton_of_ne {w : List (Label × Atom)} {b : Atom} {c : Label}
+    {x : Label × Atom} (hl : LastLabelIs w b c) (hx : x.2 ≠ b) : LastLabelIs (w ++ [x]) b c := by
+  obtain ⟨u, v, rfl, hb⟩ := hl
+  exact ⟨u, v ++ [x], by simp, by simp [hb, hx.symm]⟩
+
 /-- For a nonquery colour `c`, after reading a word from the initial state: in `idle` the word
 contains only colours and the configuration is initial; in `track` the word contains only colours
 and the stored atom last occurred with label `c`; in `done` the word belongs to
@@ -337,75 +346,28 @@ theorem lastColorNRA_run_inv {c : Label} (hc : c ≠ .query) {w : List (Label ×
       cases hnil
       obtain ⟨t, ht, hsrc, hlab, hdst, hg, hregs⟩ := hs
       obtain ⟨hidle, htrack, -⟩ := ih h₁
-      rcases mem_lastColorNRA_rules.mp ht with rfl | rfl | rfl | rfl | rfl | rfl
+      rw [← hdst]
+      -- From idle, skip either colour or store the current atom.
+      rcases mem_lastColorNRA_rules.mp ht with rfl | rfl | rfl | ht
+      case inl | inr.inl =>
+        obtain ⟨hw, rfl⟩ := hidle hsrc.symm
+        exact ⟨fun _ => ⟨hw.append_singleton (by simp [← hlab]), Config.ext hdst.symm hregs⟩,
+          nofun, nofun⟩
       · obtain ⟨hw, rfl⟩ := hidle hsrc.symm
-        have hcol : IsColorWord (w ++ [x]) :=
-          hw.append fun p hp => by
-            rw [List.mem_singleton.mp hp, ← hlab]
-            simp
-        refine ⟨fun _ => ⟨hcol, Config.ext hdst.symm hregs⟩, fun h => ?_, fun h => ?_⟩ <;>
-          rw [← hdst] at h <;> cases h
-      · obtain ⟨hw, rfl⟩ := hidle hsrc.symm
-        have hcol : IsColorWord (w ++ [x]) :=
-          hw.append fun p hp => by
-            rw [List.mem_singleton.mp hp, ← hlab]
-            simp
-        refine ⟨fun _ => ⟨hcol, Config.ext hdst.symm hregs⟩, fun h => ?_, fun h => ?_⟩ <;>
-          rw [← hdst] at h <;> cases h
-      · obtain ⟨hw, rfl⟩ := hidle hsrc.symm
-        have hcol : IsColorWord (w ++ [x]) :=
-          hw.append fun p hp => by
-            rw [List.mem_singleton.mp hp, ← hlab]
-            exact hc
-        refine ⟨fun h => ?_, fun _ => ⟨x.2, hregs.trans (update_some_zero _ _), hcol, ?_⟩,
-          fun h => ?_⟩
-        · rw [← hdst] at h
-          cases h
-        · refine ⟨w, [], ?_, by simp⟩
-          rw [show x = (c, x.2) from Prod.ext hlab.symm rfl]
-        · rw [← hdst] at h
-          cases h
+        refine ⟨nofun, fun _ => ⟨x.2, hregs.trans (update_some_zero _ _),
+          hw.append_singleton (by rwa [← hlab]), w, [], ?_, by simp⟩, nofun⟩
+        rw [show x = (c, x.2) from Prod.ext hlab.symm rfl]
+      -- From track, read a different atom in either colour or match the query.
+      rcases ht with rfl | rfl | rfl
       all_goals
-        obtain ⟨b, hb, hw, ⟨u₁, u₂, hu, hbu⟩⟩ := htrack hsrc.symm
+        obtain ⟨b, hb, hw, hl⟩ := htrack hsrc.symm
         rw [hb] at hg
-      · have hxb : x.2 ≠ b := evalPartial_regNeGuard.mp hg
-        have hcol : IsColorWord (w ++ [x]) :=
-          hw.append fun p hp => by
-            rw [List.mem_singleton.mp hp, ← hlab]
-            simp
-        refine ⟨fun h => ?_, fun _ => ⟨b, hregs.trans hb, hcol, u₁, u₂ ++ [x], ?_, ?_⟩,
-          fun h => ?_⟩
-        · rw [← hdst] at h
-          cases h
-        · simp [hu]
-        · simp only [List.map_append, List.map_cons, List.map_nil, List.mem_append,
-            List.mem_singleton, not_or]
-          exact ⟨hbu, Ne.symm hxb⟩
-        · rw [← hdst] at h
-          cases h
-      · have hxb : x.2 ≠ b := evalPartial_regNeGuard.mp hg
-        have hcol : IsColorWord (w ++ [x]) :=
-          hw.append fun p hp => by
-            rw [List.mem_singleton.mp hp, ← hlab]
-            simp
-        refine ⟨fun h => ?_, fun _ => ⟨b, hregs.trans hb, hcol, u₁, u₂ ++ [x], ?_, ?_⟩,
-          fun h => ?_⟩
-        · rw [← hdst] at h
-          cases h
-        · simp [hu]
-        · simp only [List.map_append, List.map_cons, List.map_nil, List.mem_append,
-            List.mem_singleton, not_or]
-          exact ⟨hbu, Ne.symm hxb⟩
-        · rw [← hdst] at h
-          cases h
-      · have hxb : x.2 = b := evalPartial_regEqGuard.mp hg
-        refine ⟨fun h => ?_, fun h => ?_, fun _ => ?_⟩
-        · rw [← hdst] at h
-          cases h
-        · rw [← hdst] at h
-          cases h
-        · rw [show x = (.query, b) from Prod.ext hlab.symm hxb]
-          exact append_query_mem_lastColorLang_iff.mpr ⟨hw, u₁, u₂, hu, hbu⟩
+      case inl | inr.inl =>
+        exact ⟨nofun, fun _ => ⟨b, hregs.trans hb, hw.append_singleton (by simp [← hlab]),
+          hl.append_singleton_of_ne (evalPartial_regNeGuard.mp hg)⟩, nofun⟩
+      have hxb : x.2 = b := evalPartial_regEqGuard.mp hg
+      rw [show x = (.query, b) from Prod.ext hlab.symm hxb]
+      exact ⟨nofun, nofun, fun _ => append_query_mem_lastColorLang_iff.mpr ⟨hw, hl⟩⟩
 
 /-- **One register recognizes the last queried colour.** For `c ≠ query` (`red` or `blue`), the
 one-register automaton `lastColorNRA M c` recognizes `lastColorLang c`.

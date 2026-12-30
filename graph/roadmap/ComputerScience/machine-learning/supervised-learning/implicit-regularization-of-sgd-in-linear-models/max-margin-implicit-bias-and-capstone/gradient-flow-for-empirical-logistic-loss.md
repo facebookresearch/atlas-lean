@@ -18,18 +18,6 @@ $$
 
 (Scaling $\mathcal{L}$ by $1/n$ rescales time $t \mapsto t / n$ without changing the trajectory curve or directional limits.)
 
-## Depends on
-
-- [Derivative of the softplus function](../../logistic-regression-and-support-vector-machines/has-deriv-at-log-one-add-exp.md)
-- [Negative log-likelihood of logistic regression](../../logistic-regression-and-support-vector-machines/logistic-nll.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
-
-## Proof depends on
-
-- [Derivative of the softplus function](../../logistic-regression-and-support-vector-machines/has-deriv-at-log-one-add-exp.md)
-- [Negative log-likelihood of logistic regression](../../logistic-regression-and-support-vector-machines/logistic-nll.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
-
 ## Sources
 
 - G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society (2012), Chapter 2 (global Picard–Lindelöf existence and uniqueness for globally Lipschitz vector fields). <https://doi.org/10.1090/gsm/140>

@@ -19,13 +19,34 @@ Pairwise summation uses a balanced tree of height $\lceil \log_2 n \rceil$; sequ
 height $n - 1$. Two parallel schedules realized by trees of height at most $h$ may return different values, but
 both satisfy the bounds with that $h$; a fixed tree gives a deterministic result.
 
-## Expansion
+**Underflow and overflow.** They matter only for the assumption that each addition satisfies the model, where
+$a$ and $b$ are the computed values of the two children. With rounding to nearest, ties to even, $p \ge 1$
+significant bits and $u = 2^{-p}$, the model holds
 
-This node states a precise result. A good expansion adds a page for the pending prerequisite below and
-links it under the dependency sections, and states separately how underflow and overflow are excluded or
-accounted for.
+- for every sum when the exponent is unbounded, so that nothing underflows or overflows
+  ([the standard model for rounding](../floating-point-rounding/exists-fl-eq-mul-one-add.md));
+- in a bounded format with last-place exponents in $[q_{\min}, q_{\max}]$, for every sum whose exact value $a + b$ is
+  a number of the format, which [rounding leaves unchanged](../floating-point-rounding/fl-eq-self.md), or lies in the
+  normal range, $2^{q_{\min} + p - 1} \le \lvert a + b \rvert \le (2^p - 1)\, 2^{q_{\max}}$
+  ([the standard model in the normal range](../floating-point-rounding/exists-fl-eq-mul-one-add-of-normal.md)). Such
+  a sum neither overflows nor loses accuracy to underflow.
 
-- Statement prerequisite: the standard model of floating-point addition with unit roundoff $u$.
+## Depends on
+
+- [Round to nearest, ties to even](../floating-point-rounding/fl.md)
+- [Unit roundoff](rounded-summation-error-bound/unit-roundoff.md)
+- [Floating-point numbers of a bounded format](../floating-point-rounding/is-float-in.md)
+- [The standard model for rounding](../floating-point-rounding/exists-fl-eq-mul-one-add.md): the model for an
+  addition when the exponent is unbounded, the number rounded being the exact sum $a + b$.
+- [The standard model in the normal range](../floating-point-rounding/exists-fl-eq-mul-one-add-of-normal.md): the
+  model for an addition in a bounded format when the exact sum lies in the normal range.
+- [Floating-point numbers round to themselves](../floating-point-rounding/fl-eq-self.md): an exact sum that is a
+  number of the format has no rounding error.
+
+## Related topics
+
+- [IEEE operations agree with rounding in the normal range](../floating-point-rounding/ieee-operations-agree-with-rounding-in-the-normal-range.md):
+  the value an IEEE addition of two finite numbers returns when the exact sum lies in the normal range.
 
 ## Sources
 

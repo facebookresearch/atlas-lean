@@ -1039,8 +1039,7 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.53 (A. Lucchini); re
 Muliarchyk, Coprime generation through coset counts: a counterexample to Kourovka Notebook
 Problem 16.53, preprint (2026), Section 1, p. 1, Theorem 1 (for every d ≥ 2 finite groups A_d,
 B_d ≤ G_d = ⟨A_d, B_d⟩ with coprime orders, d(A_d) = d(B_d) = d and d(G_d) = d + 2); the Kourovka
-Notebook (21st issue) marks 16.53 solved (No, not always),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_16_53_solution.pdf.
+Notebook (21st issue) marks 16.53 solved (No, not always).
 -/
 public theorem coprimeGeneratedRankBound_refuted : ¬ coprimeGeneratedRankBound :=
   concrete_refutation

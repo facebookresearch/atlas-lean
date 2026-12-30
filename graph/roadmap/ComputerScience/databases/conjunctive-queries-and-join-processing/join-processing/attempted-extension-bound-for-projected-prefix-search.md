@@ -16,11 +16,16 @@ enumerator.
 ## Depends on
 
 - [Projected CQ prefix enumeration and correctness](projected-cq-prefix-enumeration-and-correctness.md)
+- [Range restriction](../conjunctive-queries/safe.md)
+- [Answers of a conjunctive query with constants](../conjunctive-queries/answers-2.md)
+- [Order of the distinct head variables](../conjunctive-queries/head-order.md)
+- [Active domain including the query constants](../conjunctive-queries/active-domain.md)
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
 - [Projected CQ prefix enumeration and correctness](projected-cq-prefix-enumeration-and-correctness.md)
+- [Safe answer sets are finite](../conjunctive-queries/finite-answers.md)
 
 ## Sources
 

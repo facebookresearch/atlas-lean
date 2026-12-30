@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Nat.Notation
 
 /-!
 # No solutions of `n^x + (5p)^y = z^2` when `n ≡ p ≡ 1 (mod 4)`
@@ -37,15 +37,14 @@ private theorem sum_pow_ne_sq_of_mod_four_one {a b : ℕ} (ha : a % 4 = 1) (hb :
     rcases hz4 with h4 | h4 | h4 | h4 <;> rw [Nat.pow_mod, h4] <;> decide
   omega
 
--- The source assumes that `p` is prime; the argument modulo `4` does not use it.
-set_option linter.unusedVariables false in
-/-- **No solutions of $n^x + (5p)^y = z^2$ when $n \equiv p \equiv 1 \pmod 4$.** Let $p$ be a
-prime and $n$ a natural number with $n \equiv 1 \pmod 4$ and $p \equiv 1 \pmod 4$. Then there
-are no natural numbers $x$, $y$, $z$ with $n^x + (5p)^y = z^2$.
+/-- **No solutions of $n^x + (5p)^y = z^2$ when $n \equiv p \equiv 1 \pmod 4$.** Let $n$ and $p$
+be natural numbers with $n \equiv 1 \pmod 4$ and $p \equiv 1 \pmod 4$. Then there are no natural
+numbers $x$, $y$, $z$ with $n^x + (5p)^y = z^2$.
 
 Source: Suton Tadee, "On the Diophantine Equation
-`n^x + (5p)^y = z^2`", Theorem 2. -/
-theorem no_solution_mod_four_one (n p : ℕ) (hp : p.Prime)
+`n^x + (5p)^y = z^2`", Theorem 2.
+The source assumes $p$ is prime; the case of arbitrary $p \equiv 1 \pmod 4$ is derived here. -/
+theorem no_solution_mod_four_one (n p : ℕ)
     (hn : n % 4 = 1) (hp4 : p % 4 = 1) :
     ¬ ∃ x y z : ℕ, n ^ x + (5 * p) ^ y = z ^ 2 := by
   rintro ⟨x, y, z, h⟩
@@ -70,7 +69,7 @@ theorem five_pow_add_four_pow_mul_add_one_ne_sq
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
     change (4 ^ (k + 1) * p + 1) % 4 = 1
     have hmul : (4 ^ (k + 1) * p) % 4 = 0 := by
-      rw [pow_succ, mul_right_comm, Nat.mul_mod]
+      rw [Nat.pow_succ, Nat.mul_right_comm, Nat.mul_mod]
       simp
     rw [Nat.add_mod, hmul]
   exact sum_pow_ne_sq_of_mod_four_one h₁ h₂ x y z

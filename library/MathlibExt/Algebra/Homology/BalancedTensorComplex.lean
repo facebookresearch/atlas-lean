@@ -108,8 +108,8 @@ def summandMap (n : ℤ) (i : {pq : ℤ × ℤ // pq.1 + pq.2 = n}) :
 def differential (n : ℤ) : degree R M N n →ₗ[ℤ] degree R M N (n + 1) :=
   DirectSum.toModule ℤ _ _ (summandMap R M N n)
 
-theorem apply_aux {V W X Y : Type*} [AddCommGroup V] [AddCommGroup W] [AddCommGroup X]
-    [AddCommGroup Y] [Module ℤ V] [Module ℤ W] [Module ℤ X] [Module ℤ Y]
+theorem apply_aux {V W X Y : Type*} [AddCommMonoid V] [AddCommMonoid W] [AddCommMonoid X]
+    [AddCommMonoid Y] [Module ℤ V] [Module ℤ W] [Module ℤ X] [Module ℤ Y]
     (a : W →ₗ[ℤ] X) (f : V →ₗ[ℤ] W) (b : Y →ₗ[ℤ] X) (g : V →ₗ[ℤ] Y) (c : ℤ) (y : V) :
     (a ∘ₗ f + c • (b ∘ₗ g)) y = a (f y) + c • b (g y) :=
   rfl
@@ -131,6 +131,7 @@ theorem summandMap_mk (p q n : ℤ) (h : p + q = n) (m : (M.X p).carrier)
             ((N.d q (q + 1)).hom x)) := by
   refine (apply_aux _ _ _ _ _ _).trans ?_
   rw [firstMap_mk, secondMap_mk]
+  rfl
 
 theorem differential_pure (p q n : ℤ) (h : p + q = n) (m : (M.X p).carrier)
     (x : (N.X q).carrier) :
@@ -140,22 +141,22 @@ theorem differential_pure (p q n : ℤ) (h : p + q = n) (m : (M.X p).carrier)
   rw [Units.smul_def]
   exact (DirectSum.toModule_lof ℤ _ _).trans (summandMap_mk R M N p q n h m x)
 
-theorem dd_aux {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
+theorem dd_aux {X Y Z : Type*} [AddCommMonoid X] [AddCommMonoid Y] [AddCommMonoid Z]
     [Module ℤ X] [Module ℤ Y] [Module ℤ Z] (D₀ : X →ₗ[ℤ] Y) (D : Y →ₗ[ℤ] Z) (a₀ : X)
     (a₁ a₂ : Y) (b₁ c b₂ : Z) (e₀ e₁ : ℤ) (h₀ : D₀ a₀ = a₁ + e₀ • a₂)
     (hA : D a₁ = b₁ + e₁ • c) (hB : D a₂ = c + e₀ • b₂) (hb₁ : b₁ = 0) (hb₂ : b₂ = 0)
     (he : e₁ = -e₀) : D (D₀ a₀) = 0 := by
   subst hb₁ hb₂ he
-  rw [h₀, map_add, map_zsmul, hA, hB, zsmul_zero, add_zero, zero_add, neg_zsmul,
-    neg_add_cancel]
+  rw [h₀, map_add, LinearMap.map_smul, hA, hB, smul_zero, add_zero, zero_add,
+    ← add_smul, neg_add_cancel, zero_smul]
 
-theorem apply_zero_left_aux {U V W X : Type*} [AddCommGroup U] [AddCommGroup V]
-    [AddCommGroup W] [AddCommGroup X] [Module ℤ U] [Module ℤ V] [Module ℤ W] [Module ℤ X]
+theorem apply_zero_left_aux {U V W X : Type*} [AddCommMonoid U] [AddCommMonoid V]
+    [AddCommMonoid W] [AddCommMonoid X] [Module ℤ U] [Module ℤ V] [Module ℤ W] [Module ℤ X]
     (L : W →ₗ[ℤ] X) (B : V →ₗ[ℤ] U →ₗ[ℤ] W) (x : U) : L (B 0 x) = 0 := by
   simp
 
-theorem apply_zero_right_aux {U V W X : Type*} [AddCommGroup U] [AddCommGroup V]
-    [AddCommGroup W] [AddCommGroup X] [Module ℤ U] [Module ℤ V] [Module ℤ W] [Module ℤ X]
+theorem apply_zero_right_aux {U V W X : Type*} [AddCommMonoid U] [AddCommMonoid V]
+    [AddCommMonoid W] [AddCommMonoid X] [Module ℤ U] [Module ℤ V] [Module ℤ W] [Module ℤ X]
     (L : W →ₗ[ℤ] X) (B : V →ₗ[ℤ] U →ₗ[ℤ] W) (m : V) : L (B m 0) = 0 := by
   simp
 

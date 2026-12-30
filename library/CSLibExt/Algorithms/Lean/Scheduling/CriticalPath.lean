@@ -208,30 +208,10 @@ private theorem negEdges_map_involutive {n : Nat} (l : List (Edge n)) :
     congr 1
     exact negEdges_involutive e
 
-/-- Endpoint-flipping negation is an involution on edge occurrences. -/
-private theorem revNegEdges_involutive {n : Nat} (e : Edge n) :
-    { source := ({ source := e.target, target := e.source, weight := -e.weight } :
-        Edge n).target,
-      target := ({ source := e.target, target := e.source, weight := -e.weight } :
-        Edge n).source,
-      weight := -({ source := e.target, target := e.source, weight := -e.weight } :
-        Edge n).weight } = e := by
-  obtain ⟨s, t, w⟩ := e
-  change ({ source := s, target := t, weight := - -w } : Edge n) = ⟨s, t, w⟩
-  rw [neg_neg]
-
 /-- Mapping endpoint-flipping negation twice restores the occurrence list. -/
 private theorem revNegEdges_map_involutive {n : Nat} (l : List (Edge n)) :
-    ((l.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).map
-      fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)) = l := by
-  induction l with
-  | nil => rfl
-  | cons e es ih =>
-    simp only [List.map_cons, ih]
-    congr 1
-    exact revNegEdges_involutive e
+    revNegEdges (revNegEdges l) = l := by
+  simp [revNegEdges, Function.comp_def]
 
 /-- The mapped path weight is the negated sum. -/
 private theorem pathWeight_map_neg {n : Nat} (p : List (Edge n)) :
@@ -245,19 +225,9 @@ private theorem pathWeight_map_neg {n : Nat} (p : List (Edge n)) :
 
 /-- The reversed mapped path weight is the negated sum. -/
 private theorem pathWeight_reverse_map {n : Nat} (p : List (Edge n)) :
-    pathWeight (((p.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).reverse)) =
-      -pathWeight p := by
-  induction p with
-  | nil => simp [pathWeight]
-  | cons e es ih =>
-    have hhead : Edge.weight
-        ({ source := e.target, target := e.source, weight := -e.weight } : Edge n) =
-        -e.weight := rfl
-    simp only [List.map_cons, List.reverse_cons]
-    rw [pathWeight_append_edge, hhead, ih]
-    simp only [pathWeight, List.map_cons, List.sum_cons, neg_add]
-    omega
+    pathWeight (revNegEdges p).reverse = -pathWeight p := by
+  simpa only [pathWeight, revNegEdges, List.map_reverse, List.sum_reverse, List.map_map,
+    Function.comp_def] using pathWeight_map_neg p
 
 /-- The chain condition transfers through weight negation. -/
 private theorem isChain_neg_map {n : Nat} (q : List (Edge n)) :
@@ -278,28 +248,6 @@ private theorem isChain_neg_map {n : Nat} (q : List (Edge n)) :
       simp only [List.map_cons] at ih
       rw [ih]
 
-/-- The chain condition transfers through reversal and endpoint-flipping. -/
-private theorem isChain_map_revneg {n : Nat} (q : List (Edge n)) :
-    (q.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).IsChain
-        (fun x y => y.target = x.source) ↔
-      q.IsChain (fun x y => x.target = y.source) := by
-  induction q with
-  | nil => simp
-  | cons e es ih =>
-    cases es with
-    | nil => simp
-    | cons f fs =>
-      simp only [List.map_cons, List.isChain_cons_cons]
-      have hrel : (({ source := f.target, target := f.source, weight := -f.weight } :
-          Edge n).target =
-          ({ source := e.target, target := e.source, weight := -e.weight } :
-          Edge n).source) ↔
-          (e.target = f.source) := eq_comm
-      rw [hrel]
-      simp only [List.map_cons] at ih
-      rw [ih]
-
 /-- Mapped last-target projection agrees with the unmapped one. -/
 private theorem getLast?_map_neg_target {n : Nat} (q : List (Edge n)) :
     (((q.map fun e => ({ e with weight := -e.weight } : Edge n)).getLast?).map
@@ -313,22 +261,9 @@ private theorem getLast?_map_neg_target {n : Nat} (q : List (Edge n)) :
 
 /-- Reversing and mapping twice restores the occurrence list. -/
 private theorem map_reverse_involutive {n : Nat} (q : List (Edge n)) :
-    (((((q.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).reverse).map
-      fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } :
-        Edge n)).reverse)) = q := by
-  induction q with
-  | nil => rfl
-  | cons e es ih =>
-    obtain ⟨s, t, w⟩ := e
-    have hrev1 : ∀ y : Edge n, [y].reverse = [y] := fun y => rfl
-    simp only [List.map_cons, List.reverse_cons, List.map_append,
-      List.reverse_append, List.map_nil, hrev1, ih]
-    have hff : ({ source := s, target := t, weight := - -w } : Edge n) = ⟨s, t, w⟩ := by
-      simp only [neg_neg]
-    rw [hff]
-    rfl
+    (revNegEdges (revNegEdges q).reverse).reverse = q := by
+  simp only [revNegEdges, List.map_reverse, List.reverse_reverse]
+  exact revNegEdges_map_involutive q
 
 /-- Negation preserves the weight-forgetting graph. (`C2`, private) -/
 private theorem negEdges_toDirectedAdjacency {n : Nat} (edges : List (Edge n)) :
@@ -412,99 +347,30 @@ private theorem revNegEdges_edge_iff {n : Nat} {edges : List (Edge n)}
     refine ⟨{ source := e'.target, target := e'.source, weight := -e'.weight },
       List.mem_map.mpr ⟨e', he', rfl⟩, htgt, hsrc⟩
 
-/-- Reversing a weighted path from `u` to `v` and negating its weights gives a weighted path
-from `v` to `u` along any edge list that contains the new edges. (`C2`, private) -/
-private theorem isWeightedPath_reverse_map_revneg {n : Nat} {E E' : List (Edge n)}
-    {u v : Fin n} {q : List (Edge n)} (h : IsWeightedPath E u v q)
-    (hmem : ∀ y ∈ (q.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).reverse, y ∈ E') :
-    IsWeightedPath E' v u ((q.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).reverse) := by
-  unfold IsWeightedPath at h ⊢
-  obtain ⟨-, hchain, hends⟩ := h
-  refine ⟨hmem, List.isChain_reverse.mpr ((isChain_map_revneg q).mpr hchain), ?_⟩
-  cases q with
-  | nil =>
-    simpa using hends.symm
-  | cons first rest =>
-    obtain ⟨hsrc, htgt⟩ := hends
-    have hne : (((first :: rest).map fun e =>
-        ({ source := e.target, target := e.source, weight := -e.weight } :
-          Edge n)).reverse) ≠ [] := by
-      simp only [List.map_cons, List.reverse_cons]
-      cases hL : ((rest.map fun e =>
-        ({ source := e.target, target := e.source, weight := -e.weight } :
-          Edge n)).reverse) with
-      | nil => simp
-      | cons y ys => simp
-    cases hp : (((first :: rest).map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } :
-        Edge n)).reverse) with
-    | nil => exact absurd hp hne
-    | cons gfirst grest =>
-      refine ⟨?_, ?_⟩
-      · have hhead : ((((first :: rest).map fun e =>
-          ({ source := e.target, target := e.source, weight := -e.weight } :
-            Edge n)).reverse).head?) =
-          (((first :: rest).getLast?).map fun e =>
-          ({ source := e.target, target := e.source, weight := -e.weight } :
-            Edge n)) := by
-          rw [List.head?_reverse, List.getLast?_map]
-        rw [hp] at hhead
-        cases hq : (first :: rest).getLast? with
-        | none =>
-          rw [hq] at htgt
-          exact absurd htgt (by simp)
-        | some x =>
-          rw [hq] at hhead htgt
-          have hx : x.target = v := Option.some_inj.mp htgt
-          have heq := Option.some_inj.mp hhead
-          rw [heq]
-          exact hx
-      · have hlast : ((((first :: rest).map fun e =>
-          ({ source := e.target, target := e.source, weight := -e.weight } :
-            Edge n)).reverse).getLast?) =
-          (((first :: rest).head?).map fun e =>
-          ({ source := e.target, target := e.source, weight := -e.weight } :
-            Edge n)) := by
-          rw [List.getLast?_reverse, List.head?_map]
-        rw [hp] at hlast
-        rw [hlast]
-        change some (first.source) = some u
-        rw [hsrc]
+/-- Reversing a weighted path gives a path in the transposed network. (`C2`, private) -/
+private theorem isWeightedPath_reverse_map_revneg {n : Nat} {E : List (Edge n)}
+    {u v : Fin n} {q : List (Edge n)} (h : IsWeightedPath E u v q) :
+    IsWeightedPath (revNegEdges E) v u (revNegEdges q).reverse := by
+  induction q generalizing u with
+  | nil => simpa [IsWeightedPath, revNegEdges] using (show u = v from h.2.2).symm
+  | cons first rest ih =>
+    simp only [revNegEdges, List.map_cons, List.reverse_cons]
+    refine isWeightedPath_append_edge (ih (isWeightedPath_tail h)) ?_ rfl h.2.2.1
+    exact List.mem_map_of_mem (h.1 first (by simp))
 
 /-- Weighted paths transfer across reversal with negated total weight. (`C2`, private) -/
 private theorem isWeightedPath_revNegEdges_iff {n : Nat} {edges : List (Edge n)}
     {a b : Fin n} {q : List (Edge n)} :
     IsWeightedPath (revNegEdges edges) b a q ↔
-      ∃ p, IsWeightedPath edges a b p ∧
-        q = (p.map fun e =>
-            { source := e.target, target := e.source, weight := -e.weight }).reverse ∧
+      ∃ p, IsWeightedPath edges a b p ∧ q = (revNegEdges p).reverse ∧
         pathWeight q = -pathWeight p := by
   constructor
   · intro h
-    refine ⟨((q.map fun e =>
-      ({ source := e.target, target := e.source, weight := -e.weight } : Edge n)).reverse),
-      isWeightedPath_reverse_map_revneg h ?_, ?_, ?_⟩
-    · intro y hy
-      obtain ⟨hmem, -, -⟩ := h
-      unfold revNegEdges at hmem
-      rw [List.mem_reverse] at hy
-      obtain ⟨x, hxq, rfl⟩ := List.mem_map.mp hy
-      obtain ⟨e', he', rfl⟩ := List.mem_map.mp (hmem x hxq)
-      simpa [revNegEdges_involutive] using he'
-    · exact (map_reverse_involutive q).symm
-    · conv_lhs => rw [(map_reverse_involutive q).symm]
-      exact pathWeight_reverse_map _
-  · rintro ⟨p, hp, hq, hw⟩
-    subst hq
-    refine isWeightedPath_reverse_map_revneg hp ?_
-    obtain ⟨hmem, -, -⟩ := hp
-    unfold revNegEdges
-    intro y hy
-    rw [List.mem_reverse] at hy
-    obtain ⟨x, hxp, rfl⟩ := List.mem_map.mp hy
-    exact List.mem_map.mpr ⟨x, hmem x hxp, rfl⟩
+    refine ⟨(revNegEdges q).reverse, ?_, (map_reverse_involutive q).symm, ?_⟩
+    · simpa only [revNegEdges_map_involutive] using isWeightedPath_reverse_map_revneg h
+    · rw [pathWeight_reverse_map, neg_neg]
+  · rintro ⟨p, hp, rfl, -⟩
+    exact isWeightedPath_reverse_map_revneg hp
 
 /-- Acyclicity transfers to the reversed negated list. (`C2`, private) -/
 private theorem isAcyclic_revNegEdges {n : Nat} {edges : List (Edge n)}
@@ -596,9 +462,7 @@ private theorem reachable_revNegEdges_iff {n : Nat} (edges : List (Edge n))
     obtain ⟨p, hp, _, _⟩ := (isWeightedPath_revNegEdges_iff).mp hq
     exact ⟨p, hp⟩
   · rintro ⟨p, hp⟩
-    refine ⟨(p.map fun e =>
-      { source := e.target, target := e.source, weight := -e.weight }).reverse, ?_⟩
-    exact (isWeightedPath_revNegEdges_iff).mpr ⟨p, hp, rfl, pathWeight_reverse_map p⟩
+    exact ⟨_, isWeightedPath_reverse_map_revneg hp⟩
 
 /-- The forward run on negated edges succeeds on acyclic input. (`C3`) -/
 public theorem forward_run_ok {n : Nat} (edges : List (Edge n)) (s : Fin n)
@@ -708,11 +572,7 @@ public theorem longestToSink_spec {n : Nat} {edges : List (Edge n)} {t : Fin n}
     have hpb : pathWeight p = b := by omega
     refine ⟨⟨p, hp, hpb⟩, ?_⟩
     intro p' hp'
-    have hq' : IsWeightedPath (revNegEdges edges) t v
-        ((p'.map fun e =>
-          { source := e.target, target := e.source, weight := -e.weight }).reverse) :=
-      (isWeightedPath_revNegEdges_iff).mpr ⟨p', hp', rfl, pathWeight_reverse_map p'⟩
-    have hle := hmin _ hq'
+    have hle := hmin _ (isWeightedPath_reverse_map_revneg hp')
     rw [pathWeight_reverse_map p'] at hle
     omega
   · rintro ⟨⟨p, hp, hpb⟩, hmax⟩
@@ -721,24 +581,14 @@ public theorem longestToSink_spec {n : Nat} {edges : List (Edge n)} {t : Fin n}
       exfalso
       have hne :=
         (DAGShortestPaths.dagShortestPaths_distance_eq_none_iff _ _ _ hr _).mp hdist
-      have hq : IsWeightedPath (revNegEdges edges) t v
-          ((p.map fun e =>
-            { source := e.target, target := e.source, weight := -e.weight }).reverse) :=
-        (isWeightedPath_revNegEdges_iff).mpr ⟨p, hp, rfl, pathWeight_reverse_map p⟩
-      have hreach : (toDirectedAdjacency (revNegEdges edges)).Reachable t v :=
-        reachable_iff_exists_isWeightedPath.mpr ⟨_, hq⟩
-      exact hne hreach
+      exact hne (reachable_iff_exists_isWeightedPath.mpr ⟨_, isWeightedPath_reverse_map_revneg hp⟩)
     | some val =>
       have hval : val = -b := by
         obtain ⟨hex, hmin⟩ :=
           DAGShortestPaths.dagShortestPaths_distance_spec _ _ _ hr _ _ hdist
         obtain ⟨q, hq, hwq⟩ := hex
         obtain ⟨p0, hp0, _, hweight0⟩ := (isWeightedPath_revNegEdges_iff).mp hq
-        have hq' : IsWeightedPath (revNegEdges edges) t v
-            ((p.map fun e =>
-              { source := e.target, target := e.source, weight := -e.weight }).reverse) :=
-          (isWeightedPath_revNegEdges_iff).mpr ⟨p, hp, rfl, pathWeight_reverse_map p⟩
-        have hle := hmin _ hq'
+        have hle := hmin _ (isWeightedPath_reverse_map_revneg hp)
         rw [pathWeight_reverse_map p] at hle
         have hmax0 := hmax p0 hp0
         omega

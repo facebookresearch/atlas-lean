@@ -444,15 +444,6 @@ private theorem supported_even_iff {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → �
   rw [← accepts_iff, ← scalarTest_spec]
   exact even_threshold hk x b hb
 
-private theorem supported_odd_iff {k : ℕ} (x : Fin (k + 1) → ℕ) (b : ℕ) (hb : ¬ Even b) :
-    let Z := (Finset.univ.filter fun i => x i = 0).card
-    let P := (Finset.univ.filter fun i => exceptional b (x i)).card
-    Supported x b ↔ Z ≤ 1 ∧ (∑ i, debt b (x i)) + P ≤
-      b / 2 + (if Z = 0 ∧ 0 < P then 1 else 0) := by
-  dsimp only
-  rw [← accepts_iff, ← scalarTest_spec]
-  exact odd_threshold x b hb
-
 private structure Tally where
   spent : ℕ
   zeros : ℕ

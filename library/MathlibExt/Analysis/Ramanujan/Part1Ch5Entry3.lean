@@ -98,22 +98,6 @@ private theorem aux_eval_Dexp_X_pow (a : ℕ → ℂ) (h x : ℂ) (k : ℕ) :
   intro n hn
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 
-private theorem aux_eval_Dexp_at_self (a : ℕ → ℂ) (h : ℂ) (k : ℕ) :
-    (chapter5DerivativeExpansion a h (Polynomial.X ^ k : ℂ[X])).eval h =
-      h ^ k * ∑ n ∈ range (k + 1), a n * ((Nat.descFactorial k n : ℕ) : ℂ) := by
-  rw [aux_eval_Dexp_X_pow]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro n hn
-  have hnk : n ≤ k := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
-  have hpow : h ^ n * h ^ (k - n) = h ^ k := by
-    rw [← pow_add]
-    congr 1
-    omega
-  calc a n * h ^ n * ↑(Nat.descFactorial k n) * h ^ (k - n)
-      = (h ^ n * h ^ (k - n)) * (a n * ↑(Nat.descFactorial k n)) := by ring
-    _ = h ^ k * (a n * ↑(Nat.descFactorial k n)) := by rw [hpow]
-
 private theorem aux_eval_Dexp_at_zero (a : ℕ → ℂ) (h : ℂ) (k : ℕ) :
     (chapter5DerivativeExpansion a h (Polynomial.X ^ k : ℂ[X])).eval 0 =
       a k * h ^ k * ((k.factorial : ℕ) : ℂ) := by

@@ -49,10 +49,10 @@ Deligne and Serre use this step in §8.6, at a prime `p ∤ Nℓ`, for the Frobe
 eigenvalues are roots of unity of order at most `A`. Here the field, the matrix size and the
 exponent are arbitrary.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526 ("les valeurs propres de l'élément de Frobenius $F_{p,\rho}$ sont
-des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$, donc d'ordre
-≤ A)"). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6,
+p. 526)][deligne1974formes], where for $p \nmid N\ell$ the eigenvalues of the Frobenius element of
+$\rho$ at $p$ are roots of unity of order at most $A$, since the image of $\rho$ is isomorphic to
+$G_\ell$ and so has order at most $A$. -/
 theorem pow_eq_one_of_isRoot_charpoly {F : Type*} [Field F] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {M : Matrix ι ι F} {n : ℕ} (hM : M ^ n = 1) {μ : F}
     (hμ : M.charpoly.IsRoot μ) : μ ^ n = 1 := by
@@ -84,10 +84,10 @@ theorem pow_eq_one_of_isRoot_charpoly {F : Type*} [Field F] {ι : Type*} [Fintyp
 multiplicity. If `M ^ n = 1`, then `charpoly M = ∏ (X - α)` over a multiset of `n`-th roots of
 unity `α ∈ R`, with multiplicity.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526, the eigenvalue step ("les valeurs propres de l'élément de Frobenius
-$F_{p,\rho}$ sont des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$,
-donc d'ordre ≤ A)"). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6,
+p. 526)][deligne1974formes], the eigenvalue step: for $p \nmid N\ell$ the eigenvalues of the
+Frobenius element of $\rho$ at $p$ are roots of unity of order at most $A$, as the image of $\rho$
+is isomorphic to $G_\ell$ and so has order at most $A$. -/
 theorem exists_charpoly_eq_prod_of_pow_eq_one {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m R} {n : ℕ} (hn : 0 < n) (hM : M ^ n = 1)
     (hroots : (X ^ n - 1 : R[X]).roots.card = n) :

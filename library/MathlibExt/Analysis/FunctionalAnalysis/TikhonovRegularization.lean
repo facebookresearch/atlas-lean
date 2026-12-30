@@ -300,9 +300,11 @@ theorem norm_le_of_tikhonov_normal_equations (A : H →L[𝕜] K) (b : K) (Λ : 
   rw [le_div_iff₀ hΛ, mul_comm ‖x‖ Λ]
   exact h1.trans h2
 
-/-- Solutions of the Tikhonov normal equations tend to `0` as `Λ → ∞`. -/
+/-- Solutions of the Tikhonov normal equations tend to `0` as `Λ → ∞`. No sign condition on
+the parameters `Λ n` is needed: since `Λ n → ∞`, eventually `Λ n > 0`, and the stability bound
+applies from then on. -/
 theorem tendsto_tikhonov_solution_zero (A : H →L[𝕜] K) (b : K) (Λ : ℕ → ℝ)
-    (hΛ : ∀ n, 0 < Λ n) (hΛtop : Tendsto Λ atTop atTop) (x : ℕ → H)
+    (hΛtop : Tendsto Λ atTop atTop) (x : ℕ → H)
     (hx : ∀ n, tikhonovOperator A (Λ n) (x n) = (A†) b) :
     Tendsto x atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -313,7 +315,7 @@ theorem tendsto_tikhonov_solution_zero (A : H →L[𝕜] K) (b : K) (Λ : ℕ �
     simpa [div_eq_mul_inv] using h2
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hgtop
   · exact Filter.Eventually.of_forall fun n => norm_nonneg _
-  · exact Filter.Eventually.of_forall fun n =>
-      norm_le_of_tikhonov_normal_equations A b (Λ n) (hΛ n) (hx n)
+  · filter_upwards [hΛtop.eventually_gt_atTop 0] with n hn
+    exact norm_le_of_tikhonov_normal_equations A b (Λ n) hn (hx n)
 
 end MathlibExt.Analysis.FunctionalAnalysis.TikhonovRegularization

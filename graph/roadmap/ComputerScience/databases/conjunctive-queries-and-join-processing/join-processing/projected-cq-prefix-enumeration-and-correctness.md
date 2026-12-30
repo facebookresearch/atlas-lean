@@ -12,20 +12,31 @@ has length $0$, exactly when $Q$ is true; for example $\mathrm{Answer}(c) \mathr
 an original derivation from the acyclic Boolean evaluation result, not a theorem quoted from the cited
 source.
 
-## Expansion
-
-This page becomes ready once a published source states this prefix enumeration, its prefix invariant and its
-call count; the cited source gives output-polynomial evaluation of acyclic queries by Yannakakis' method, not this
-enumerator.
-
 ## Depends on
 
 - [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
+- [Join tree and its path condition](has-join-tree.md)
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answer sets for queries with constants in the head and body](../conjunctive-queries/answers-2.md)
+- [Range restriction on head variables](../conjunctive-queries/safe.md)
+- [Active domain including query constants](../conjunctive-queries/active-domain.md)
+- [A fixed order of the distinct head variables by last occurrence](../conjunctive-queries/head-order.md)
+- [Head reconstruction with constants and repeated variables](../conjunctive-queries/reconstruct.md)
 
 ## Proof depends on
 
 - [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md)
+- [Active-domain membership of safe answer entries](../conjunctive-queries/mem-active-domain-of-mem-answers.md)
+- [Safe query answers as reconstructions of head valuations](../conjunctive-queries/mem-answers-iff-reconstruct.md)
+
+## Expansion
+
+A residual-query lemma is still needed: fixing a head prefix preserves the join tree, and the residual
+query is nonempty if and only if that prefix extends to a satisfying assignment.
+
+This page becomes ready once a published source states this prefix enumeration, its prefix invariant and its
+call count; the cited source gives output-polynomial evaluation of acyclic queries by Yannakakis' method, not this
+enumerator.
 
 ## Sources
 

@@ -8,6 +8,7 @@
 ## Real and complex decompositions
 
 - [Partial fraction decomposition over $\mathbb{C}$](rat-func-partial-fractions-complex.md)
+- [Twisted Mahler residues](twisted-mahler-residues/README.md)
 - [Partial fraction decomposition over $\mathbb{R}$](rat-func-partial-fractions-real.md)
 
 The two field-specific results above find suitable factors for a rational function. The results below instead start with specified monic factors and recover numerators of degree less than their respective factors. The algebra-valued formula uses inverses of those factors in the target.
@@ -17,3 +18,7 @@ The two field-specific results above find suitable factors for a rational functi
 - [Partial fractions in an algebra where the factors are invertible](partial-fractions-in-an-algebra.md)
 
 For the classical field formulas, see Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), §2, Lemma 2.3 and the paragraph preceding Lemma 2.5, pp. 3–5.
+
+## Bivariate summability
+
+- [Two-shift summability of a bivariate partial fraction](two-shift-summability-of-a-bivariate-partial-fraction.md)

@@ -9,14 +9,22 @@ For these specified presentation maps, extraction respects identity and composit
 - [Homotopy bicategories of complete two-fold Segal objects](homotopy-bicategory.md)
 - [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
 - [Pseudofunctor](../pseudofunctors-transformations.md)
+- [Strictly unitary pseudofunctors](../../strictly-unitary-pseudofunctors/statement.md)
+- [The identity strictly unitary pseudofunctor](../../strictly-unitary-pseudofunctors/identity-strictly-unitary-pseudofunctor.md)
+- [Composition of strictly unitary pseudofunctors](../../strictly-unitary-pseudofunctors/composition-of-strictly-unitary-pseudofunctors.md)
+
+## Proof depends on
+
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
 
 ## Expansion
 
-1. Actual object and hom-category maps of the two-quasi-category presentation and Ho.
-2. Normal pseudofunctor compositor and identity constraints from the Tamsamani reflection universal property.
-3. Identity and composition of the specified presentation maps and the corresponding extraction functor.
-4. Reflection-choice comparisons and fibrant-presentation weak comparisons, retaining the full pseudofunctor data.
-5. Preservation of bicategorical adjunctions and the resulting duality of one-cells in endomorphism hom-categories under composition. A comparison for object duality under an external monoidal product additionally retains the actual monoidal bicategory structures and a strong monoidal comparison; no such structure is inferred from an unstructured presentation map.
+1. The object and hom-category maps of the two-quasi-category presentation and of Ho.
+2. The universal property of Tamsamani reflection and the compositor and unit constraints of the extracted normal pseudofunctor.
+3. The identity and composition laws for extraction on the specified presentation maps.
+4. Comparisons between reflection choices and biequivalences between the homotopy bicategories of weakly equivalent fibrant presentations, with their full pseudofunctor data.
+5. Preservation of adjunctions and of one-cell duality in endomorphism categories with composition as tensor product.
+6. Preservation of object duality for an external tensor product under a strong monoidal comparison of specified monoidal bicategories.
 
 ## References
 

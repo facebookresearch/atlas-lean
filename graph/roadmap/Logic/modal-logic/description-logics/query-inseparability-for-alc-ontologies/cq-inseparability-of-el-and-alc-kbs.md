@@ -8,7 +8,7 @@ Theorem 21 of the source (p. 15): $\Sigma$-CQ inseparability of an $\mathcal{EL}
 
 ## Depends on
 
-- [EL concepts and TBoxes](el-concepts-and-tboxes.md)
+- [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)

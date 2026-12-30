@@ -63,7 +63,8 @@ private theorem wordLength_basis [DecidableEq ι] (b : FreeGroupBasis ι G) (g :
     rw [← hm]
     exact FreeGroup.norm_mk_le.trans hw
 
-private abbrev Words (ι : Type*) (n : ℕ) :=
+/-- Reduced words of length $n \in \mathbb{N}$ in signed letters from a set $I$. -/
+abbrev Words (ι : Type*) (n : ℕ) :=
   {w : List (ι × Bool) // w.length = n ∧ IsReduced w}
 
 private abbrev After {ι : Type*} (a : ι × Bool) (n : ℕ) :=
@@ -147,7 +148,8 @@ private theorem card_after [Finite ι] (a : ι × Bool) (n : ℕ) :
     simp only [ih, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
       ← Nat.card_eq_fintype_card, card_excluding, pow_succ']
 
-private theorem card_words_succ (ι : Type*) [Finite ι] (n : ℕ) :
+/-- For $m,n\in\mathbb{N}$, $m$ generators give $2m(2m-1)^n$ reduced words of length $n+1$. -/
+theorem card_words_succ (ι : Type*) [Finite ι] (n : ℕ) :
     Nat.card (Words ι (n + 1)) = 2 * Nat.card ι * (2 * Nat.card ι - 1) ^ n := by
   classical
   let _ := Fintype.ofFinite (ι × Bool)

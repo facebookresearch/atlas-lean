@@ -10,7 +10,7 @@ $0\le s<1$.
 ## Proof depends on
 
 - [Uniform convergence](unweighted-coefficient-uniform-convergence.md)
-- [Nonnegativity of the finite coefficient](finite-coefficient-nonnegative.md)
+- [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
 
 ## Expansion
 

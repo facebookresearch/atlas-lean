@@ -85,15 +85,6 @@ public theorem_wanted nthPrime_lt_mul_log_nthPrime_sub_one_sub_inv_log (n : ℕ)
       n * (Real.log (Nat.nth Nat.Prime (n - 1) : ℝ) - 1 -
         1 / Real.log (Nat.nth Nat.Prime (n - 1) : ℝ))
 
-/-- **Lower bound for $\log n$ in terms of the logarithm of the $n$-th prime.** Let $p_n$ denote
-the $n$-th prime, so that $p_1 = 2$. For every integer $n \ge 234057667276344608$,
-$\log n \ge 0.914 \log p_n$.
-
-Source: Qianxi Zhang and Xinhua Xiong, *New Refinements of Mandl's Inequality*,
-INTEGERS 25 (2025), Article A58, Lemma 6, inequality (15) (`integers-2025-A58-lem-6`). -/
-public theorem_wanted mul_log_nthPrime_le_log (n : ℕ) (hn : 234057667276344608 ≤ n) :
-    0.914 * Real.log (Nat.nth Nat.Prime (n - 1) : ℝ) ≤ Real.log n
-
 /-- **Lower bounds for the $n$-th prime in terms of its logarithm.** Let $p_n$ denote the $n$-th
 prime, so that $p_1 = 2$, and put $L = \log p_n$. Then
 $p_n > n\left(L - 1 - \frac{1.109}{L}\right)$ for every integer $n \ge 2621506158680$,

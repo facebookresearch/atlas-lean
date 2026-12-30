@@ -72,7 +72,7 @@ public theorem tsum_div_centralBinom_mul_eq_multisection {m : ℕ} (hm : 1 ≤ m
       (1 / m : ℂ) * ∑ j ∈ Finset.range m, (w ^ j * z) ^ n / (Nat.centralBinom n : ℂ) =
         if m ∣ n then z ^ n / (Nat.centralBinom n : ℂ) else 0 := by
     simp_rw [mul_pow, pow_right_comm w _ n, mul_div_assoc]
-    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hm hw.pow_eq_one]
+    rw [← Finset.sum_mul, MathlibExt.Quantum.RootsFilter.roots_filter w hw.pow_eq_one]
     simp only [hw.pow_eq_one_iff_dvd]
     split <;> simp [hm0]
   rw [← Summable.tsum_finsetSum hs, ← tsum_mul_left]

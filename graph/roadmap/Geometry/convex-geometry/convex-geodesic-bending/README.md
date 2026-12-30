@@ -7,4 +7,6 @@ A geodesic follows a locally straight course on a surface, but its tangent can t
 - [Angle with the outward support normal](angle-with-the-outward-support-normal.md)
 - [Length bound by projection from the unit sphere](length-bound-by-projection-from-the-unit-sphere.md)
 - [Total turn bound from an inner ball](turn-bound-from-an-inner-ball.md)
-- [What a universal bound for shortest arcs controls](shortest-arc-turn.md)
+- [Universal bound on the turn of shortest paths on convex surfaces](universal-turn-bound-for-shortest-paths.md)
+- [A shortest path on a convex polyhedron can turn more than a full turn](shortest-path-turning-more-than-a-full-turn.md)
+- [Turn is lower semicontinuous under pointwise convergence](lower-semicontinuity-of-turn.md)

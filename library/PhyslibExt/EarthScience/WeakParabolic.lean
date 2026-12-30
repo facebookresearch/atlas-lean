@@ -189,40 +189,6 @@ structure IsWeakParabolicSolution (t0 t1 : ℝ) (κ F u ux : ℝ → ℝ → ℝ
 
 /-! ## B. Differences of solutions -/
 
-/-- An `L²` function on `[0,1]` is interval integrable on every `[0,x]`, `x ∈ [0,1]`. -/
-private lemma weakH10_memLp_intervalIntegrable (g : ℝ → ℝ)
-    (hg : MemLp g 2 (volume.restrict (Set.Icc 0 1))) (x : ℝ)
-    (hx : x ∈ Set.Icc (0 : ℝ) 1) :
-    IntervalIntegrable g volume 0 x := by
-  have hIntOn : IntegrableOn g (Set.Icc 0 1) volume := hg.integrable one_le_two
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hx.1]
-  exact hIntOn.mono_set (fun t ht => ⟨ht.1.le, ht.2.trans hx.2⟩)
-
-/-- The difference of two `H¹₀(0,1)` functions is an `H¹₀(0,1)` function whose weak
-derivative is the difference of the weak derivatives. -/
-private lemma exists_weakH10_sub (a b : WeakH10) :
-    ∃ c : WeakH10, c.toFun = a.toFun - b.toFun ∧ c.weakDeriv = a.weakDeriv - b.weakDeriv := by
-  refine ⟨{ toFun := a.toFun - b.toFun
-            weakDeriv := a.weakDeriv - b.weakDeriv
-            weakDeriv_memLp := a.weakDeriv_memLp.sub b.weakDeriv_memLp
-            toFun_eq_integral := fun x hx => ?_
-            integral_weakDeriv_eq_zero := ?_ }, rfl, rfl⟩
-  · have h1 := weakH10_memLp_intervalIntegrable _ a.weakDeriv_memLp x hx
-    have h2 := weakH10_memLp_intervalIntegrable _ b.weakDeriv_memLp x hx
-    calc (a.toFun - b.toFun) x = a.toFun x - b.toFun x := rfl
-      _ = (∫ t in (0 : ℝ)..x, a.weakDeriv t) - ∫ t in (0 : ℝ)..x, b.weakDeriv t := by
-          rw [a.toFun_eq_integral x hx, b.toFun_eq_integral x hx]
-      _ = ∫ t in (0 : ℝ)..x, a.weakDeriv t - b.weakDeriv t :=
-          (intervalIntegral.integral_sub h1 h2).symm
-      _ = ∫ t in (0 : ℝ)..x, (a.weakDeriv - b.weakDeriv) t := rfl
-  · have h1 := weakH10_memLp_intervalIntegrable _ a.weakDeriv_memLp 1 ⟨zero_le_one, le_rfl⟩
-    have h2 := weakH10_memLp_intervalIntegrable _ b.weakDeriv_memLp 1 ⟨zero_le_one, le_rfl⟩
-    calc ∫ t in (0 : ℝ)..1, (a.weakDeriv - b.weakDeriv) t
-        = ∫ t in (0 : ℝ)..1, a.weakDeriv t - b.weakDeriv t := rfl
-      _ = (∫ t in (0 : ℝ)..1, a.weakDeriv t) - ∫ t in (0 : ℝ)..1, b.weakDeriv t :=
-          intervalIntegral.integral_sub h1 h2
-      _ = 0 := by rw [a.integral_weakDeriv_eq_zero, b.integral_weakDeriv_eq_zero, sub_zero]
-
 lemma iterated_eq_product
     {t0 t1 : ℝ} (ht : t0 < t1)
     (g : ℝ → ℝ → ℝ)
@@ -441,7 +407,7 @@ theorem weak_parabolic_unique
     · filter_upwards [hu.profile, hu'.profile] with t ht ht'
       obtain ⟨h, hh1, hh2⟩ := ht
       obtain ⟨h', hh1', hh2'⟩ := ht'
-      obtain ⟨c, hc1, hc2⟩ := exists_weakH10_sub h' h
+      obtain ⟨c, hc1, hc2⟩ := weakH10_sub h h'
       exact ⟨c, hc1 ▸ hh1'.sub hh1, hc2 ▸ hh2'.sub hh2⟩
     · intro φ hφ
       exact (weak_parabolic_sub ht u' ux' u ux

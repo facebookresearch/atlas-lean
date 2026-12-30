@@ -41,9 +41,9 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
 public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 import Mathlib.Tactic.Abel
@@ -73,6 +73,12 @@ inverse: on a cycle `z` the composite is `z - c(∂z) = z` modulo `B₁`, where 
 map sending a point `y` to `⟨c_y⟩`.
 
 `H₁` is computed as cycles modulo boundaries through `ShortComplex.abHomologyIso`.
+
+## References
+
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.A,
+  Theorem 2A.1 and its proof, pp. 166–168. Page numbers here are those of that edition.
 -/
 
 namespace MathlibExt.Topology.HurewiczWanted
@@ -583,6 +589,98 @@ private lemma pathSimplex_edge (σ : (S X) _⦋1⦌) : pathSimplex (edge σ) = �
   ext w
   simp [edge, stdPath]
 
+/- Path relations tested by functions on singular edges. -/
+
+section EdgeRelations
+
+variable {Z A : Type} [TopologicalSpace Z] [AddCommGroup A]
+
+/- The singular edge traced by a path, with its starting point at vertex zero. -/
+public noncomputable def _root_.Path.singularEdge {a b : Z} (p : Path a b) :
+    (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌ := pathSimplex p
+
+/- The two faces of a path are its terminal and initial point, in that order. -/
+public lemma _root_.Path.singularEdge_faces {a b : Z} (p : Path a b) :
+    let T := TopCat.toSSet.obj (TopCat.of Z)
+    T.δ 0 p.singularEdge = TopCat.toSSetObj₀Equiv.symm b ∧
+      T.δ 1 p.singularEdge = TopCat.toSSetObj₀Equiv.symm a :=
+  ⟨δ_zero_pathSimplex p, δ_one_pathSimplex p⟩
+
+/- Tracing a path commutes with a continuous map of spaces. -/
+public lemma _root_.Path.singularEdge_map {Y : Type} [TopologicalSpace Y] (f : C(Z, Y))
+    {a b : Z} (p : Path a b) : (p.map f.continuous).singularEdge =
+      (TopCat.toSSet.map (TopCat.ofHom f)).app _ p.singularEdge := by rfl
+
+/- Every singular edge is traced by some path with its actual endpoints. -/
+public lemma _root_.Path.exists_singularEdge (s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌) :
+    ∃ (a b : Z) (p : Path a b), p.singularEdge = s := ⟨_, _, edge s, pathSimplex_edge s⟩
+
+/- A function on singular edges satisfying the triangle identity sends concatenation to
+addition and respects homotopy relative to the endpoints. -/
+public theorem _root_.Path.singularEdge_relations
+    (f : (TopCat.toSSet.obj (TopCat.of Z)) _⦋1⦌ → A)
+    (h : ∀ s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋2⦌,
+      let T := TopCat.toSSet.obj (TopCat.of Z)
+      f (T.δ 0 s) - f (T.δ 1 s) + f (T.δ 2 s) = 0) :
+    (∀ {a b c : Z} (p : Path a b) (q : Path b c),
+      f (p.trans q).singularEdge = f p.singularEdge + f q.singularEdge) ∧
+    (∀ {a b : Z} {p q : Path a b}, p.Homotopic q → f p.singularEdge = f q.singularEdge) := by
+  let F := descGen f
+  have kills : F.comp ((K Z).d 2 1).hom = 0 := by
+    apply hom_ext_gen
+    intro s
+    simpa [F, d_gen_two, descGen_gen] using h s
+  have vanish {z : (K Z).X 1} (hz : z ∈ B Z) : F z = 0 := by
+    obtain ⟨t, rfl⟩ := hz
+    exact DFunLike.congr_fun kills t
+  constructor
+  · intro a b c p q
+    have e := vanish (trans_mem p q)
+    symm
+    simpa only [F, map_sub, map_add, descGen_gen, sub_eq_zero, Path.singularEdge] using e
+  · intro a b p q h'
+    have e := vanish (homotopic_mem h')
+    simpa only [F, map_sub, descGen_gen, sub_eq_zero, Path.singularEdge] using e
+
+/- Paths with common endpoints trace equal singular edges only if they coincide. -/
+public lemma _root_.Path.singularEdge_injective {a b : Z} :
+    Function.Injective (Path.singularEdge (a := a) (b := b)) := by
+  intro p q h
+  have e := congrArg toMap₁ h
+  change toMap₁ (ofMap₁ _) = toMap₁ (ofMap₁ _) at e
+  rw [toMap₁_ofMap₁, toMap₁_ofMap₁] at e
+  ext t
+  have et := ContinuousMap.congr_fun e (StdSimplex.homeomorphI.symm t)
+  simpa using et
+
+/- The three ordered sides of a singular triangle are represented by paths: the
+$01$-side followed by the $12$-side is endpoint-homotopic to the $02$-side. -/
+public lemma _root_.Path.singularTriangle (s : (TopCat.toSSet.obj (TopCat.of Z)) _⦋2⦌) :
+    let T := TopCat.toSSet.obj (TopCat.of Z)
+    ∃ (a b c : Z) (p : Path a b) (q : Path b c) (r : Path a c),
+      p.singularEdge = T.δ 2 s ∧ q.singularEdge = T.δ 0 s ∧ r.singularEdge = T.δ 1 s ∧
+      (p.trans q).Homotopic r := by
+  let f := toMap₂ s
+  let a : StdSimplex ℝ (Fin 3) := StdSimplex.single 0
+  let b : StdSimplex ℝ (Fin 3) := StdSimplex.single 1
+  let c : StdSimplex ℝ (Fin 3) := StdSimplex.single 2
+  let p : Path a b := (stdPath.map (face 2).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  let q : Path b c := (stdPath.map (face 0).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  let r : Path a c := (stdPath.map (face 1).continuous).cast (by rw [face_single]; rfl)
+    (by rw [face_single]; rfl)
+  have := simplyConnected_stdSimplex
+  have es : ofMap₂ (toMap₂ s) = s := (TopCat.toSSetObjEquiv _ _).symm_apply_apply s
+  refine ⟨f a, f b, f c, p.map f.continuous, q.map f.continuous, r.map f.continuous, ?_, ?_, ?_, ?_⟩
+  all_goals try
+    change ofMap₁ _ = _
+    conv_rhs => rw [← es, δ_ofMap₂]
+    congr 1; ext w; simp [p, q, r, stdPath, f]
+  · rw [← Path.map_trans]; exact (SimplyConnectedSpace.paths_homotopic _ _).map f
+
+end EdgeRelations
+
 private lemma symm_trans_cancel {a b c : X} (γ : Path.Homotopic.Quotient a b)
     (δ : Path.Homotopic.Quotient b c) : γ.symm.trans (γ.trans δ) = δ := by
   rw [← Path.Homotopic.Quotient.trans_assoc, Path.Homotopic.Quotient.symm_trans,
@@ -778,3 +876,145 @@ public theorem hurewicz_h1_abelianization
 end Topology.Hurewicz
 
 end MathlibExt.Topology.HurewiczWanted
+
+namespace AlgebraicTopology
+
+open MathlibExt.Topology.HurewiczWanted.Topology.Hurewicz
+open CategoryTheory Opposite Convexity
+open scoped Simplicial
+
+variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- **The degree-one Hurewicz homomorphism assigns a homology class to a loop.**
+For a topological space $X$ and $x\in X$, a loop at $x$ defines an integral singular one-cycle.
+Taking its class gives a homomorphism $h_x:\pi_1(X,x)\to H_1(X;\mathbb Z)$, with loop
+concatenation corresponding to addition. No path-connectedness assumption is needed.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166. -/
+public noncomputable def loopHurewicz (x : X) :
+    FundamentalGroup X x →* Multiplicative (IntegralHomology 1 X : Type) :=
+  MonoidHom.mk' (fun g => Multiplicative.ofAdd ((homologyIso X).inv (h₁ x g))) fun a b => by
+    change (homologyIso X).inv (h₁ x (a * b)) = _
+    rw [h₁_mul]
+    exact (homologyIso X).inv.hom.map_add _ _
+
+/-- **A based loop gives an integral singular one-cycle.** Let $X$ be a topological space,
+$x\in X$, and $\gamma$ a loop at $x$. The singular $1$-simplex parametrized by $\gamma$,
+taken with coefficient $1$, defines an integral one-cycle in $X$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166. -/
+public noncomputable def loopCycle {x : X} (γ : Path x x) :
+    (((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).obj
+      (TopCat.of X)).cycles 1 :=
+  ((K X).cyclesIsoSc' 2 1 0 (by simp) (by simp)).inv
+    ((SC X).abCyclesIso.inv ⟨gen (pathSimplex γ), cycle_loop x γ⟩)
+
+public theorem loopCycle_chain {x : X} (γ : Path x x) :
+    let T := TopCat.toSSet.obj (TopCat.of X)
+    let σ := ((TopCat.of X).toSSetObjEquiv (op ⦋1⦌)).symm
+      (γ.toContinuousMap.comp ⟨StdSimplex.homeomorphI, StdSimplex.homeomorphI.continuous⟩)
+    ((T.chainComplex (AddCommGrpCat.of ℤ)).iCycles 1) (loopCycle γ) =
+      T.ιChainComplex (R := AddCommGrpCat.of ℤ) σ (1 : ℤ) := by
+  let z : (SC X).g.hom.ker := ⟨gen (pathSimplex γ), cycle_loop x γ⟩
+  exact (ConcreteCategory.congr_hom ((K X).cyclesIsoSc'_inv_iCycles 2 1 0 (by simp) (by simp))
+    ((SC X).abCyclesIso.inv z)).trans ((SC X).abCyclesIso_inv_apply_iCycles z)
+
+@[simp] public theorem loopHurewicz_fromPath {x : X} (γ : Path x x) :
+    (loopHurewicz x (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ))).toAdd =
+      ((((singularChainComplexFunctor AddCommGrpCat.{0}).obj (AddCommGrpCat.of ℤ)).obj
+        (TopCat.of X)).homologyπ 1) (loopCycle γ) := by
+  let S := SC X
+  let z : S.g.hom.ker := ⟨gen (pathSimplex γ), cycle_loop x γ⟩
+  let d := S.abLeftHomologyData
+  let e := (K X).homologyIsoSc' 2 1 0 (by simp) (by simp)
+  have h := ConcreteCategory.congr_hom d.π_comp_homologyIso_inv z
+  have h' := ConcreteCategory.congr_hom ((K X).π_homologyIsoSc'_inv 2 1 0 (by simp) (by simp))
+    (S.abCyclesIso.inv z)
+  exact (congrArg (fun t => e.inv t) h).trans h'
+
+private noncomputable def loopAbelianizationEquiv [PathConnectedSpace X] (x : X) :
+    Additive (Group.Abelianization (FundamentalGroup X x)) ≃+ (IntegralHomology 1 X : Type) :=
+  (hurewiczEquiv x).trans (homologyIso X).addCommGroupIsoToAddEquiv.symm
+
+private theorem loopAbelianizationEquiv_of [PathConnectedSpace X] (x : X)
+    (g : FundamentalGroup X x) :
+    loopAbelianizationEquiv x (Additive.ofMul (Group.Abelianization.of g)) =
+      (loopHurewicz x g).toAdd := rfl
+
+/-- **The loop homomorphism is surjective with kernel the commutator subgroup.**
+Let $X$ be a path-connected topological space and $x\in X$. Every integral first homology class
+is the class of a loop at $x$, and a based loop has zero homology class exactly when its class
+in $\pi_1(X,x)$ belongs to the commutator subgroup.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, pp. 166–168. -/
+public theorem loopHurewicz_surjective_ker [PathConnectedSpace X] (x : X) :
+    Function.Surjective (loopHurewicz x) ∧
+      (loopHurewicz x).ker = commutator (FundamentalGroup X x) := by
+  let e := loopAbelianizationEquiv x
+  have fac (g : FundamentalGroup X x) := (loopAbelianizationEquiv_of x g).symm
+  constructor
+  · intro z
+    obtain ⟨a, ha⟩ := e.surjective z.toAdd
+    obtain ⟨g, hg⟩ := Group.Abelianization.surjective_of _ a.toMul
+    exact ⟨g, Multiplicative.toAdd.injective ((fac g).trans
+      ((congrArg (fun b => e (Additive.ofMul b)) hg).trans ha))⟩
+  · rw [← Group.Abelianization.ker_of]
+    ext g
+    change (loopHurewicz x g).toAdd = 0 ↔ Additive.ofMul (Group.Abelianization.of g) = 0
+    rw [fac, map_eq_zero_iff e e.injective]
+
+/-- **Abelian loop invariants factor uniquely through first homology.** Let $X$ be a
+path-connected topological space, $x\in X$, and $A$ an abelian group. Each homomorphism
+$k:\pi_1(X,x)\to A$ factors uniquely as $\ell\circ h_x$, where $h_x$ sends loops to their
+integral homology classes and $\ell:H_1(X;\mathbb Z)\to A$ is a homomorphism.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, pp. 166–168. -/
+public theorem loopHurewicz_existsUnique_lift [PathConnectedSpace X] (x : X) {A : Type*}
+    [AddCommGroup A] (k : FundamentalGroup X x →* Multiplicative A) :
+    ∃! l : (IntegralHomology 1 X : Type) →+ A, ∀ g, l (loopHurewicz x g).toAdd = (k g).toAdd := by
+  let e := loopAbelianizationEquiv x
+  let l := (MonoidHom.toAdditiveLeft (Group.Abelianization.lift k)).comp e.symm.toAddMonoidHom
+  have hl (g : FundamentalGroup X x) : l (loopHurewicz x g).toAdd = (k g).toAdd := by
+    rw [← loopAbelianizationEquiv_of]
+    change ((Group.Abelianization.lift k) (e.symm (e _)).toMul).toAdd = _
+    rw [e.symm_apply_apply]
+    rfl
+  refine ⟨l, hl, fun m hm => AddMonoidHom.ext fun z => ?_⟩
+  obtain ⟨g, hg⟩ := (loopHurewicz_surjective_ker x).1 (Multiplicative.ofAdd z)
+  exact (congrArg m (congrArg Multiplicative.toAdd hg)).symm.trans
+    ((hm g).trans ((hl g).symm.trans (congrArg l (congrArg Multiplicative.toAdd hg))))
+
+/-- **Taking the homology class of a loop commutes with continuous maps.** Let $X,Y$ be
+topological spaces, $x\in X$, and $f:X\to Y$ continuous. For $g\in\pi_1(X,x)$, pushing the
+class $h_x(g)$ forward in first integral homology gives $h_{f(x)}(f_*g)$.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.A, Theorem 2A.1, p. 166, for the loop construction, and p. 168, for the
+description of this map as $[f]\mapsto f_*(\alpha)$; §4.2, p. 370, for the naturality of Hurewicz
+maps (not read; unverified). -/
+public theorem loopHurewicz_naturality (f : C(X, Y)) (x : X) (g : FundamentalGroup X x) :
+    (((singularHomologyFunctor AddCommGrpCat.{0} 1).obj (AddCommGrpCat.of ℤ)).map
+      (TopCat.ofHom f)) (loopHurewicz x g).toAdd =
+        (loopHurewicz (f x) (FundamentalGroup.map f x g)).toAdd := by
+  obtain ⟨p⟩ := g
+  induction p using Path.Homotopic.Quotient.ind with | mk γ =>
+  let c := SSet.chainComplexMap (TopCat.toSSet.map (TopCat.ofHom f)) (AddCommGrpCat.of ℤ)
+  change HomologicalComplex.homologyMap c 1
+    ((loopHurewicz x (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ))).toAdd) =
+      (loopHurewicz (f x) (FundamentalGroup.fromPath
+        (Path.Homotopic.Quotient.mk (γ.map f.continuous)))).toAdd
+  rw [loopHurewicz_fromPath, loopHurewicz_fromPath]
+  refine (ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality c 1)
+    (loopCycle γ)).trans (congrArg ((K Y).homologyπ 1) ?_)
+  apply (AddCommGrpCat.mono_iff_injective ((K Y).iCycles 1)).mp inferInstance
+  have hi := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i c 1) (loopCycle γ)
+  have hgen := ConcreteCategory.congr_hom (SSet.ι_chainComplexMap_f (S X) (S Y)
+    (TopCat.toSSet.map (TopCat.ofHom f)) (AddCommGrpCat.of ℤ) (pathSimplex γ)) (1 : ℤ)
+  exact hi.trans ((congrArg (c.f 1) (loopCycle_chain γ)).trans
+    (hgen.trans (loopCycle_chain (γ.map f.continuous)).symm))
+
+end AlgebraicTopology

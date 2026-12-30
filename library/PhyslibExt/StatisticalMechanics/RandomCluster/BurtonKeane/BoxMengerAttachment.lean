@@ -61,8 +61,8 @@ variable {d : ℕ}
 
 lemma bma_internal_of_edgesIn {R : Set (Site d)} {W : Finset (Sym2 (Site d))}
     (hW : ∀ e ∈ W, ∀ p, p ∈ e → p ∈ R) :
-    ∀ u v, u ∈ R → s(u, v) ∈ W → v ∈ R := by
-  intro u v _ hmem
+    ∀ u v, s(u, v) ∈ W → v ∈ R := by
+  intro u v hmem
   exact hW _ hmem v (Sym2.mem_mk_right u v)
 
 lemma bma_internal_of_edgesIn_disjoint {R S : Set (Site d)} {W : Finset (Sym2 (Site d))}
@@ -81,7 +81,7 @@ lemma bma_internal_union {R₁ R₂ R₃ : Set (Site d)} {W₁ W₂ W₃ : Finse
   intro u v hu hmem
   rw [Finset.mem_union, Finset.mem_union] at hmem
   rcases hmem with (h | h) | h
-  · exact bma_internal_of_edgesIn h1 u v hu h
+  · exact bma_internal_of_edgesIn h1 u v h
   · exact bma_internal_of_edgesIn_disjoint h2 hd12 u v hu h
   · exact bma_internal_of_edgesIn_disjoint h3 hd13 u v hu h
 

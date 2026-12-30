@@ -12,10 +12,9 @@ public import CSLibExt.Complexity.NPComplete.MaximumCommonInducedSubgraphDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -56,10 +55,6 @@ endpoints of the edges of `E_k` that are not entries of `L_k`, and `d_k = n_k - 
   with the SUBSET-SUM verifier `Cslib.Complexity.Karp.SSVerify.ssCheck` (`polyNatAdd`), and so is
   `checkRaw` (`polyCheckRaw`); `checkRaw_eq` relates it to `check`.
 * `maximumCommonInducedSubgraph_mem_NP`: MAXIMUM COMMON INDUCED SUBGRAPH belongs to NP.
-
-The helpers `polyNatAdd` and `size_decodeNat_le` are copies of private lemmas of
-`CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP` and
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
 @[expose] public section
@@ -69,6 +64,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MaximumCommonInducedSubgraph
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
 
 /-! ### The check on decoded instances -/
 
@@ -530,38 +526,6 @@ private theorem check_complete {i : MaximumCommonInducedSubgraphInstance} (hw : 
   · exact Nat.sub_le _ _
   · exact Nat.sub_le _ _
   · simp [As, Bs]
-
-/-! ### Copied helpers -/
-
--- Copy of the private `polyNatAdd` of `MaximumWeightConnectedSubgraphMemNP.lean`.
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s => delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      ((hb.comp hn).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have h := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hin
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      Cslib.Complexity.Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext s
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) =
-      Cslib.Complexity.Karp.encodeSS [decodeNat (a s), decodeNat (b s)] (decodeNat (c s)) := by
-    simp [Cslib.Complexity.Karp.encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  simp only [Function.comp_apply, he]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
--- Copy of the private `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 /-! ### The check on raw bit strings -/
 

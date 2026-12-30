@@ -11,8 +11,14 @@ whose generalized hypertreewidth is still at most $k$.
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [GHW](../generalized-hypertree-decompositions/ghw.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
 - [The k-consistency procedure for Boolean conjunctive queries](k-consistency-procedure.md)
+
+## Proof depends on
+
+- [Generalized Hypertree Decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md)
+- [Width](../generalized-hypertree-decompositions/width.md)
 
 ## Sources
 

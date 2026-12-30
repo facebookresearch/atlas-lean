@@ -11,8 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
@@ -76,31 +76,9 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 Each declaration of this section copies or adapts a private declaration of another module, named
 in its comment. -/
 
--- Copy of the private `natStep` of `KAnonymityMemNP.lean`.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
--- Copy of the private `natFinish` of `KAnonymityMemNP.lean`.
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- Copy of the private `scan_nat_aux` of `KAnonymityMemNP.lean`.
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
--- Copy of the private `scan_nat` of `KAnonymityMemNP.lean`.
-private theorem scan_nat (p : List Bool) :
-    scan natStep natFinish none p = FramedCNF.normalizeNat p := by
-  rw [scan_nat_aux, FramedCNF.normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
--- The frames of a list of natural numbers, each written in canonical binary. Adapted from the
--- private `canonRows` of `KAnonymityMemNP.lean`, which does this on two levels of frames.
+-- The frames of a list of natural numbers, each written in canonical binary. Adapted from
+-- `canonRows` of `KAnonymityMemNP.lean`, which does this on two levels of frames.
+open KAnonymity (natStep natFinish) in
 private def canonRaw : List Bool → List Bool := frameMap natStep natFinish none
 
 -- On the canonical encoding of a list of natural numbers, the multiplicity check counts the
@@ -378,7 +356,7 @@ private theorem canonRaw_eq {Sw : List Bool} {S : List ℕ} (h : bitDecode Sw = 
   rw [decode_list_nat] at h
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
   rw [canonRaw, blocks_decode_sound hb, frameMap_frames, encode_decoded_nat_blocks]
-  simp only [scan_nat]
+  simp only [KAnonymity.scan_nat]
 
 -- The bound of the multiplicity check has one bit more than the decoded list has entries.
 private theorem length_bound {Lw : List Bool} {L : List ℕ} (h : bitDecode Lw = some L) :
@@ -440,7 +418,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hL := hW.comp hA
   have hcount : IsPolyTime fun s => FrameCount.countCheck false (canonRaw (firstFrame (W s)))
       (delimit [] ++ frameMarks (afterFrame (W s))) :=
-    (polyPair (hS.comp (polyFrameMap natStep natFinish none))
+    (polyPair (hS.comp (polyFrameMap KAnonymity.natStep KAnonymity.natFinish none))
       (polyPack hnil (hL.comp (polyScan marksStep (fun _ => []) false)))).comp
       (FrameCount.isPolyTime_countCheck false)
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and

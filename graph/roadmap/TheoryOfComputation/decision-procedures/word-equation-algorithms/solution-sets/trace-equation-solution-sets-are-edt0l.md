@@ -8,12 +8,12 @@ $$
 \{ (\pi h(c_1), \dots, \pi h(c_k)) : h \in R \} = \{ (\sigma(X_1), \dots, \sigma(X_k)) : \sigma \text{ solves } (U, V, \mu) \text{ in } M(A, \rho) \} .
 $$
 
-Thus the solution set is an effectively computable [EDT0L](edt0l-language.md) set of $k$-tuples of traces. Furthermore, $(U, V, \mu)$ has a solution if and only if $\mathcal{A}$ accepts a nonempty set, and it has infinitely many solutions if and only if $\mathcal{A}$ has a directed cycle; both conditions can be tested nondeterministically in the same space. The result extends to finite systems of trace equations. With one resource shared by all letters this covers equations over free monoids with involution.
+Thus the solution set is an effectively computable [EDT0L](involutive-edt0l-subset.md) set of $k$-tuples of traces. Furthermore, $(U, V, \mu)$ has a solution if and only if $\mathcal{A}$ accepts a nonempty set, and it has infinitely many solutions if and only if $\mathcal{A}$ has a directed cycle; both conditions can be tested nondeterministically in the same space. The result extends to finite systems of trace equations. With one resource shared by all letters this covers equations over free monoids with involution.
 
 ## Depends on
 
 - [Trace equations with recognizable constraints](trace-equations-with-constraints.md)
-- [EDT0L language](edt0l-language.md)
+- [EDT0L subset of a monoid with involution](involutive-edt0l-subset.md)
 
 ## Proof depends on
 

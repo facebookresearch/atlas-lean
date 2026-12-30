@@ -4,6 +4,7 @@ First-order modal logics with Kripke semantics, and the undecidability of their 
 
 - [Quantified modal logic $\mathbf{Q}L$](quantified-modal-logic-ql.md)
 - [One-variable first-order modal logics Q¹K and Q¹S5](one-variable-first-order-modal-logics-q1k-and.md)
+- [Łoś's theorem for one-variable formulas in constant-domain models](los-theorem-for-constant-domain-models.md)
 - [First-order modal logics of single Kripke frames](first-order-modal-logics-of-linear-frames.md)
 - [Two-variable monadic quantified modal logics](two-variable-monadic-quantified-modal-logics/README.md)
 - [Conservative extensions and uniform interpolants in Q¹S5 and Q¹K](conservative-extensions-and-uniform-interpolants/README.md)

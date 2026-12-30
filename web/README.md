@@ -78,7 +78,7 @@ build's addresses.
 ## Graph data
 
 The map's data (`dependencies/map/data/`) and the dependency catalog (`dependencies/index.json`) are the output of
-AutoformBot's render of the graph at X, after a Lean build. Render in a dedicated checkout of X (`lean-facts` rewrites
+autoform's render of the graph at X, after a Lean build. Render in a dedicated checkout of X (`lean-facts` rewrites
 pages and annotations: [What the tools own](../docs/graph/rules.md#what-the-tools-own)), with Python 3.11 to 3.14, uv
 and the toolchain in `lean-toolchain`, in Bash:
 

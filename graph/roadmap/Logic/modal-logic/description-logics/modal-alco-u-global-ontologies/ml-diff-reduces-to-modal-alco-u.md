@@ -14,11 +14,13 @@ The source's claims beyond the statement above. Item (1), and item (2) for conce
 
 - [Concepts of the one-variable modal logic with the elsewhere quantifier](ml-diff-concepts.md)
 - [Modal free description logics with non-rigid designators](../modal-free-description-logics-with-non-rigid.md)
+- [Decision problems on bitstrings](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
+- [Polynomial-time computable functions](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 
-None.
+- [Closure of polynomial-time functions under composition](../../../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
 
 ## Expansion
 

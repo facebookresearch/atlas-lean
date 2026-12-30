@@ -26,17 +26,6 @@ $$
 \left.\frac{d}{d\varepsilon}\mathcal T[X+\varepsilon h]\right|_{\varepsilon=0}=0.
 $$
 
-## Depends on
-
-- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md), with Lebesgue measure for the travel time.
-
-## Proof depends on
-
-- [Directional derivative from the gradient](../../../Analysis/real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md), for varying the speed along the path.
-- [Derivative of the norm away from zero](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-fderiv-at-norm.md), for the speed of a varied path.
-- [Differentiation under an integrable derivative bound](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for varying the travel-time integral.
-- [Integrating a derivative between ordered endpoints](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for the endpoint term.
-
 ## Related topics
 
 - [Snell's law from stationarity at a plane interface](refractive-snell-from-stationary.md)

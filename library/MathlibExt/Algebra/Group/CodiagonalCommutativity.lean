@@ -13,9 +13,11 @@ import Mathlib.Algebra.Group.Prod
 /-!
 # Commutativity from the original two-factor codiagonal
 
-A monoid homomorphism from two copies of a monoid whose restrictions to
-both original factors are identities forces the original multiplication
-to commute. The resulting commutative structure keeps every old operation.
+A unit-preserving multiplicative map `A × A →* A` on a type with a multiplication
+and a two-sided unit (`MulOneClass`) whose restrictions to both original factors
+are identities forces the original multiplication to commute. The case of a
+monoid homomorphism from two copies of a monoid is a special case. On a monoid
+or a group, the resulting commutative structure keeps every old operation.
 -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,13 +25,15 @@ universe u
 
 namespace MonoidHom.CodiagonalCommutativity
 
-section Monoid
-variable {A : Type u} [Monoid A] (m : A × A →* A)
+section MulOneClass
+variable {A : Type u} [MulOneClass A] (m : A × A →* A)
   (hl : ∀ a, m (a, 1) = a) (hr : ∀ a, m (1, a) = a)
 
 include hl hr
 
-/-- The original multiplication commutes through the actual cross factors of the product. -/
+/-- The original multiplication commutes through the actual cross factors of the product.
+Only the unit laws are used, so `A` need only be a `MulOneClass`; the monoid case is a
+special case. -/
 theorem mul_comm (a b : A) : a * b = b * a := by
   calc
     a * b = m (a, 1) * m (1, b) := congrArg₂ (fun x y => x * y) (hl a).symm (hr b).symm
@@ -37,6 +41,14 @@ theorem mul_comm (a b : A) : a * b = b * a := by
     _ = m ((1, b) * (a, 1)) := congrArg m (by apply Prod.ext <;> simp)
     _ = m (1, b) * m (a, 1) := map_mul m _ _
     _ = b * a := congrArg₂ (fun x y => x * y) (hr b) (hl a)
+
+end MulOneClass
+
+section Monoid
+variable {A : Type u} [Monoid A] (m : A × A →* A)
+  (hl : ∀ a, m (a, 1) = a) (hr : ∀ a, m (1, a) = a)
+
+include hl hr
 
 /-- The original monoid operations have the proved commutative structure. -/
 @[instance_reducible]

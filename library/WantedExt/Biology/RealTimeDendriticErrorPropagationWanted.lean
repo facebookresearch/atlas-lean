@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.NeuronalLeastActionWanted
-import all WantedExt.Biology.NeuronalLeastActionWanted
+public import Domains.Biology.Neuroscience.NeuronalLeastActionDynamics
 public import Mathlib
 
 @[expose] public section

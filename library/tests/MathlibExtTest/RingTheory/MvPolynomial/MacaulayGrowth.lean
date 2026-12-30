@@ -17,17 +17,15 @@ open MvPolynomial AlgebraicGeometry.HilbertFunctor
 universe u
 
 -- Consumer with the original binders.
-example (n d : ℕ) (hd : 1 ≤ d) (K : Type) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K))
-    (hJ : ∀ p ∈ J, ∀ i : ℕ, homogeneousComponent i p ∈ J) :
+example (n d : ℕ) (hd : 1 ≤ d) (K : Type) [Field K] (J : Ideal (MvPolynomial (Fin (n + 1)) K)) :
     Module.finrank K (piece J (d + 1)) ≤ Nat.macaulayPow d (Module.finrank K (piece J d)) :=
-  MvPolynomial.finrank_piece_succ_le_macaulayPow n d hd K J hJ
+  MvPolynomial.finrank_piece_succ_le_macaulayPow n d hd K J
 
 -- The same consumer in a higher universe.
 example (n d : ℕ) (hd : 1 ≤ d) (K : Type u) [Field K]
-    (J : Ideal (MvPolynomial (Fin (n + 1)) K))
-    (hJ : ∀ p ∈ J, ∀ i : ℕ, homogeneousComponent i p ∈ J) :
+    (J : Ideal (MvPolynomial (Fin (n + 1)) K)) :
     Module.finrank K (piece J (d + 1)) ≤ Nat.macaulayPow d (Module.finrank K (piece J d)) :=
-  MvPolynomial.finrank_piece_succ_le_macaulayPow n d hd K J hJ
+  MvPolynomial.finrank_piece_succ_le_macaulayPow n d hd K J
 
 /-! ### The projective Hilbert-growth formulation -/
 

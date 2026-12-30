@@ -19,54 +19,6 @@ private theorem coeff_C_Xpow_mul (R : Type _) [CommRing R] (c : R) (nn k : ℕ) 
   · simp only [h, ite_true, Nat.not_le.mpr h, ite_false, mul_zero]
   · simp only [h, ite_false, Nat.le_of_not_lt h, ite_true]
 
-private theorem coeff_Xpow_mul_aux (R : Type _) [CommRing R] (nn k : ℕ) (p : PowerSeries R) :
-    PowerSeries.coeff k (PowerSeries.X ^ nn * p) =
-      if k < nn then 0 else PowerSeries.coeff (k - nn) p := by
-  rw [PowerSeries.coeff_X_pow_mul']
-  by_cases h : k < nn
-  · simp only [h, ite_true, Nat.not_le.mpr h, ite_false]
-  · simp only [h, ite_false, Nat.le_of_not_lt h, ite_true]
-
-private theorem F_mul_eq (R : Type _) [CommRing R] (a : R) :
-    (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) *
-      PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ)
-      = 1 := by
-  apply PowerSeries.mul_invOfUnit
-  simp
-
-private theorem F_coeff_eq (R : Type _) [CommRing R] (a : R) (k : ℕ) :
-    PowerSeries.coeff k (PowerSeries.invOfUnit
-      (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ))
-    - (if k < 1 then 0 else a * PowerSeries.coeff (k - 1) (PowerSeries.invOfUnit
-      (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)))
-    - (if k < 2 then 0 else PowerSeries.coeff (k - 2) (PowerSeries.invOfUnit
-      (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)))
-    = if k = 0 then 1 else 0 := by
-  have hmul := F_mul_eq R a
-  have h0 := congrArg (PowerSeries.coeff k) hmul
-  rw [PowerSeries.coeff_one] at h0
-  have h1 : (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) *
-        PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ)
-        = PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ)
-        - (PowerSeries.C a * PowerSeries.X ^ 1 * PowerSeries.invOfUnit
-            (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ))
-        - (PowerSeries.X ^ 2 * PowerSeries.invOfUnit
-            (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ)) := by
-    ring
-  have hexpand : PowerSeries.coeff k
-      ((1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) *
-        PowerSeries.invOfUnit (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2) (1 : Rˣ))
-      = PowerSeries.coeff k (PowerSeries.invOfUnit
-        (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ))
-      - (if k < 1 then 0 else a * PowerSeries.coeff (k - 1) (PowerSeries.invOfUnit
-        (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)))
-      - (if k < 2 then 0 else PowerSeries.coeff (k - 2) (PowerSeries.invOfUnit
-        (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ))) := by
-    rw [h1]
-    simp only [map_sub, coeff_C_Xpow_mul, coeff_Xpow_mul_aux]
-  rw [hexpand] at h0
-  exact h0
-
 private theorem f0' (R : Type _) [CommRing R] (a : R) :
     PowerSeries.coeff 0 (PowerSeries.invOfUnit
       (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)) = 1 := by
@@ -75,9 +27,10 @@ private theorem f0' (R : Type _) [CommRing R] (a : R) :
 private theorem f1' (R : Type _) [CommRing R] (a : R) :
     PowerSeries.coeff 1 (PowerSeries.invOfUnit
       (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)) = a := by
-  have h := F_coeff_eq R a 1
-  norm_num at h
-  exact sub_eq_zero.mp h
+  have h := congrArg (PowerSeries.coeff 1) (PowerSeries.mul_invOfUnit
+    (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) 1 (by simp))
+  simpa [sub_mul, mul_assoc, PowerSeries.coeff_succ_X_mul 0, PowerSeries.coeff_X_pow_mul',
+    PowerSeries.coeff_one, sub_eq_zero] using h
 
 private theorem frec' (R : Type _) [CommRing R] (a : R) (k : ℕ) (hk : 2 ≤ k) :
     PowerSeries.coeff k (PowerSeries.invOfUnit
@@ -86,53 +39,14 @@ private theorem frec' (R : Type _) [CommRing R] (a : R) (k : ℕ) (hk : 2 ≤ k)
       (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ))
     + PowerSeries.coeff (k - 2) (PowerSeries.invOfUnit
       (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) (1 : Rˣ)) := by
-  have h := F_coeff_eq R a k
-  have hk0 : k ≠ 0 := by omega
-  have hk1 : ¬ k < 1 := by omega
-  have hk2 : ¬ k < 2 := by omega
-  simp only [hk0, ite_false, hk1, hk2] at h
+  have h := congrArg (PowerSeries.coeff k) (PowerSeries.mul_invOfUnit
+    (1 - PowerSeries.C a * PowerSeries.X - PowerSeries.X ^ 2 : PowerSeries R) 1 (by simp))
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  simp only [sub_mul, one_mul, mul_assoc, map_sub, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul', ite_eq_left hk,
+    PowerSeries.coeff_one, j.succ_ne_zero, ite_false] at h
+  rw [Nat.add_sub_cancel]
   linear_combination h
-
-private theorem G_mul_eq (R : Type _) [CommRing R] (b : R) (n : ℕ) (hn : n ≠ 0) :
-    (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) *
-      PowerSeries.invOfUnit (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ)
-      = 1 := by
-  apply PowerSeries.mul_invOfUnit
-  simp only [map_sub, map_one, map_mul, map_pow, PowerSeries.constantCoeff_C,
-    PowerSeries.constantCoeff_X, mul_zero, sub_zero, zero_pow hn, sub_zero, Units.val_one]
-
-private theorem G_coeff_eq (R : Type _) [CommRing R] (b : R) (n k : ℕ) (hn : n ≠ 0) :
-    PowerSeries.coeff k (PowerSeries.invOfUnit
-      (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ))
-    - (if k < 1 then 0 else b * PowerSeries.coeff (k - 1) (PowerSeries.invOfUnit
-      (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ)))
-    - (if k < n then 0 else PowerSeries.coeff (k - n) (PowerSeries.invOfUnit
-      (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ)))
-    = if k = 0 then 1 else 0 := by
-  have hmul := G_mul_eq R b n hn
-  have h0 := congrArg (PowerSeries.coeff k) hmul
-  rw [PowerSeries.coeff_one] at h0
-  have h1 : (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) *
-        PowerSeries.invOfUnit (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ)
-        = PowerSeries.invOfUnit (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ)
-        - (PowerSeries.C b * PowerSeries.X ^ 1 * PowerSeries.invOfUnit
-            (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ))
-        - (PowerSeries.X ^ n * PowerSeries.invOfUnit
-            (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ)) := by
-    ring
-  have hexpand : PowerSeries.coeff k
-      ((1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) *
-        PowerSeries.invOfUnit (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n) (1 : Rˣ))
-      = PowerSeries.coeff k (PowerSeries.invOfUnit
-        (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ))
-      - (if k < 1 then 0 else b * PowerSeries.coeff (k - 1) (PowerSeries.invOfUnit
-        (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ)))
-      - (if k < n then 0 else PowerSeries.coeff (k - n) (PowerSeries.invOfUnit
-        (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ))) := by
-    rw [h1]
-    simp only [map_sub, coeff_C_Xpow_mul, coeff_Xpow_mul_aux]
-  rw [hexpand] at h0
-  exact h0
 
 private theorem g0' (R : Type _) [CommRing R] (b : R) (n : ℕ) :
     PowerSeries.coeff 0 (PowerSeries.invOfUnit
@@ -145,10 +59,13 @@ private theorem grec_low (R : Type _) [CommRing R] (b : R) (n k : ℕ) (hn : n �
       (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ))
     = b * PowerSeries.coeff (k - 1) (PowerSeries.invOfUnit
       (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ)) := by
-  have h := G_coeff_eq R b n k hn
-  have hk0 : k ≠ 0 := by omega
-  have hk1' : ¬ k < 1 := by omega
-  simp only [hk0, ite_false, hk1', hkn, ite_true, sub_zero] at h
+  have h := congrArg (PowerSeries.coeff k) (PowerSeries.mul_invOfUnit
+    (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) 1 (by simp [hn]))
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  simp only [sub_mul, one_mul, mul_assoc, map_sub, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul', ite_eq_right hkn.not_ge,
+    PowerSeries.coeff_one, j.succ_ne_zero, ite_false] at h
+  rw [Nat.add_sub_cancel]
   linear_combination h
 
 private theorem grec_high (R : Type _) [CommRing R] (b : R) (n k : ℕ) (hn : 1 ≤ n) (hkn : n ≤ k) :
@@ -159,11 +76,13 @@ private theorem grec_high (R : Type _) [CommRing R] (b : R) (n k : ℕ) (hn : 1 
     + PowerSeries.coeff (k - n) (PowerSeries.invOfUnit
       (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) (1 : Rˣ)) := by
   have hn0 : n ≠ 0 := by omega
-  have h := G_coeff_eq R b n k hn0
-  have hk0 : k ≠ 0 := by omega
-  have hk1' : ¬ k < 1 := by omega
-  have hkn' : ¬ k < n := by omega
-  simp only [hk0, ite_false, hk1', hkn'] at h
+  have h := congrArg (PowerSeries.coeff k) (PowerSeries.mul_invOfUnit
+    (1 - PowerSeries.C b * PowerSeries.X - PowerSeries.X ^ n : PowerSeries R) 1 (by simp [hn0]))
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  simp only [sub_mul, one_mul, mul_assoc, map_sub, PowerSeries.coeff_C_mul,
+    PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X_pow_mul', ite_eq_left hkn,
+    PowerSeries.coeff_one, j.succ_ne_zero, ite_false] at h
+  rw [Nat.add_sub_cancel]
   linear_combination h
 
 private theorem fib_add_aux (R : Type _) [CommRing R] (F : ℕ → R) (a : R)

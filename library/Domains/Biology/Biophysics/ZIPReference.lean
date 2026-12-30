@@ -25,8 +25,8 @@ namespace Domains.Biology.Biophysics.ZIPReference
 open MathlibExt.Biology.Biophysics.Pharmacodynamics (response response_eq)
 
 /-- **The zero interaction potency reference is Bliss independence of the fitted Hill curves.**
-Let $m_1,m_2>0$ be the half-saturation doses, $\lambda_1,\lambda_2>0$ the Hill exponents, and
-$x_1,x_2\ge 0$ the doses. With real powers, set $A=(x_1/m_1)^{\lambda_1}$ and
+Let $m_1,m_2>0$ be the half-saturation doses, $\lambda_1,\lambda_2 \in \mathbb{R}$ the Hill
+exponents, and $x_1,x_2\ge 0$ the doses. With real powers, set $A=(x_1/m_1)^{\lambda_1}$ and
 $B=(x_2/m_2)^{\lambda_2}$.
 The single-agent responses have baseline $0$ and maximal increment $1$, hence are
 $y_1=A/(1+A)$ and $y_2=B/(1+B)$.
@@ -40,17 +40,16 @@ $$
 =\frac{A+B+AB}{(1+A)(1+B)}=y_1+y_2-y_1y_2.
 $$
 
-The final expression is the Bliss independence reference. The model's positive Hill exponent
-hypotheses are retained as `_hh₁` and `_hh₂`; the algebraic identity only needs the powers of
-the nonnegative dose ratios to be nonnegative.
+The final expression is the Bliss independence reference.
 
 Source: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, *Searching for drug synergy in
 complex dose–response landscapes using an interaction potency model*, Comput. Struct. Biotechnol.
 J. 13 (2015), 504–513, §2.2, Eqs. (12)–(16) and Appendix A1,
 https://doi.org/10.1016/j.csbj.2015.09.001. Derived here: the factorization uses
-nonnegative dose-to-potency ratios and applies at zero dose without taking reciprocal doses. -/
+nonnegative dose-to-potency ratios, applies at zero dose without taking reciprocal doses, and drops
+the source's positivity hypotheses on the Hill exponents $\lambda_1, \lambda_2$. -/
 public theorem zipReference_eq_bliss (m₁ m₂ h₁ h₂ x₁ x₂ : ℝ)
-    (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (_hh₁ : 0 < h₁) (_hh₂ : 0 < h₂)
+    (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
     (hx₁ : 0 ≤ x₁) (hx₂ : 0 ≤ x₂) :
     let A := (x₁ / m₁) ^ h₁
     let B := (x₂ / m₂) ^ h₂

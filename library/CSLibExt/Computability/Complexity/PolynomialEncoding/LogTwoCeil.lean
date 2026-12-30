@@ -227,7 +227,11 @@ theorem ceil_mul_log_two_eq (M : ℕ) (hM : 1 ≤ M) :
 
 /-! ### Polynomial time -/
 
-private theorem size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size := by
+/-- **Bit length of a product.** For all natural numbers $a$ and $b$, the bit length of $a b$ is
+at most the sum of the bit lengths of $a$ and $b$.
+
+Source: derived here. -/
+theorem size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size := by
   rw [Nat.size_le, pow_add]
   exact Nat.mul_lt_mul'' (Nat.lt_size_self a) (Nat.lt_size_self b)
 
@@ -295,6 +299,24 @@ private theorem length_encode_natList (l : List ℕ) :
     simp only [PolyRaw.encode_cons, List.length_append, length_delimit,
       BinaryNatEncoding.length_bitEncode, ih, List.map_cons, List.sum_cons, List.length_cons]
     ring
+
+-- Each addition grows the accumulator by at most the bit length of the summand plus one.
+theorem PolyRaw.listSumNat : PolyRaw (fun l : List ℕ => l.sum) := by
+  have bound (l : List ℕ) (c : ℕ) :
+      (l.foldl (· + ·) c).size ≤ c.size + (l.map Nat.size).sum + l.length := by
+    induction l generalizing c with
+    | nil => simp
+    | cons a l ih =>
+      simp only [List.foldl_cons, List.map_cons, List.sum_cons, List.length_cons]
+      have := size_add_le c a
+      exact (ih (c + a)).trans (by omega)
+  have h := PolyRaw.foldl (f := fun p : ℕ × ℕ => p.1 + p.2)
+    (PolyRaw.natAdd PolyRaw.fst PolyRaw.snd) Polynomial.X fun c l => by
+      simp only [Polynomial.eval_X, PolyRaw.encode_pair, List.length_append, length_delimit,
+        BinaryNatEncoding.length_bitEncode, length_encode_natList]
+      exact (bound l c).trans (by omega)
+  exact ((PolyRaw.pair (PolyRaw.const 0) PolyRaw.id).comp h).congr fun l => by
+    rw [List.sum_eq_foldl]
 
 private theorem lnTwoFold_length (st : ℕ × ℕ × ℕ) (l : List ℕ) :
     (bitEncode (l.foldl (fun c a => lnTwoStep (c, a).1 (c, a).2) st)).length ≤

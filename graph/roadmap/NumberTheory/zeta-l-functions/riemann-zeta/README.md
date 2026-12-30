@@ -14,6 +14,8 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Franel–Landau theorem](franel-landau.md)
 - [Franel's bound for the discrepancy of Farey sequences](franel-landau-farey-discrepancy-bound.md)
 - [Kachi–Tzermias infinite products for $\zeta(3)$](zeta-three-infinite-product-formulas.md)
+- [The Dirichlet series of the Riemann zeta function](zeta-dirichlet-series.md)
+- [Bose–Einstein integral with an exponential weight](bose-einstein-integral.md)
 - [Meromorphy of the Riemann zeta function](meromorphic-on-riemann-zeta.md)
 - [Ramanujan's formula for the alternating zeta function at $-r$](ramanujan-part1-ch7-entry2-faulhaber.md)
 - [Even zeta values and Bernoulli numbers](zeta-even-integers-bernoulli.md)

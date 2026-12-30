@@ -16,14 +16,14 @@ $$
 
 - [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](../gaussian-multiplicative-chaos/kahane-gaussian-multiplicative-chaos-existence.md)
-- [Hu–Miller–Peres Hausdorff dimension of thick points of the 2D GFF](hu-miller-peres-gff-thick-points-dimension.md)
+- [Hausdorff dimension](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-dimension/dimension-as-a-critical-exponent.md)
 
 ## Proof depends on
 
 - [Thick points of the planar Gaussian free field](thick-points-of-planar-gff.md)
 - [Circle averages of the planar GFF](../gaussian-multiplicative-chaos/circle-average-process-of-the-gff.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](../gaussian-multiplicative-chaos/kahane-gaussian-multiplicative-chaos-existence.md)
-- [Hu–Miller–Peres Hausdorff dimension of thick points of the 2D GFF](hu-miller-peres-gff-thick-points-dimension.md)
+- [Hu–Miller–Peres dimension of exact GFF thick points](gff-exact-thick-points-dimension.md)
 
 ## Sources
 

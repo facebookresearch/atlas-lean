@@ -40,7 +40,7 @@ example :
         (PowerSeries.X ^ ([true, false].length) +
           (1 - (Fintype.card Bool : PowerSeries ℤ) * PowerSeries.X) *
             corrSeries [true, false]) = corrSeries [true, false] :=
-  avoidSeries_mul_eq [true, false] (by decide) (by decide)
+  avoidSeries_mul_eq [true, false] (by decide)
 
 /-- Concrete check of `lintegral_waitingTime`: expected waiting time for `TT` is `2 + 4 = 6`. -/
 example :

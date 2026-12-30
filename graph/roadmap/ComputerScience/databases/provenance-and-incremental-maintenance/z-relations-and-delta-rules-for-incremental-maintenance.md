@@ -2,17 +2,14 @@
 
 A $\mathbb{Z}$-relation is a finitely supported function from tuples to $\mathbb{Z}$. Under pointwise
 addition $\mathbb{Z}$-relations form an abelian group; bags and sets embed as $\mathbb{Z}$-relations with
-nonnegative, respectively $\{0,1\}$-valued, multiplicities. Selection, projection and union are linear
+nonnegative, respectively $\{0,1\}$-valued, multiplicities. Selection and projection are linear
 (group homomorphisms), so for such an operator $Q$ and a change $\Delta R$,
-$Q(R + \Delta R) - Q(R) = Q(\Delta R)$. Natural join is bilinear:
+$Q(R + \Delta R) - Q(R) = Q(\Delta R)$. Union, which adds multiplicities, is linear in the pair of its arguments:
+$(R + \Delta R) \cup (R' + \Delta R') - R \cup R' = \Delta R \cup \Delta R'$. Natural join is bilinear:
 
 $$(R + \Delta R) \bowtie (S + \Delta S) - R \bowtie S = \Delta R \bowtie S + R \bowtie \Delta S + \Delta R \bowtie \Delta S.$$
 
-Duplicate elimination is not linear.
-
-## Depends on
-
-- [K-relations and positive relational algebra over a semiring](k-relations-and-positive-relational-algebra-over-a-semiring.md)
+On a heading that admits at least one tuple, duplicate elimination is not additive.
 
 ## Sources
 

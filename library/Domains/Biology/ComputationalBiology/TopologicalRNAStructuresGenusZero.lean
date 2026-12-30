@@ -163,7 +163,8 @@ theorem skip_succAbove {m : ℕ} (p : Fin (m + 1)) (z : Fin m) (h : p.succAbove 
 def delFun {m : ℕ} (σ : PartialChordDiagram (m + 1)) (p : Fin (m + 1)) (z : Fin m) : Fin m :=
   if h : σ.1 (p.succAbove z) = p then z else skip p _ h
 
-theorem sigma_sigma {n : ℕ} (σ : PartialChordDiagram n) (x : Fin n) : σ.1 (σ.1 x) = x := by
+/-- Following the pairing twice returns to the original vertex. -/
+public theorem sigma_sigma {n : ℕ} (σ : PartialChordDiagram n) (x : Fin n) : σ.1 (σ.1 x) = x := by
   rw [← Perm.mul_apply, σ.2, Perm.one_apply]
 
 theorem delFun_involutive {m : ℕ} (σ : PartialChordDiagram (m + 1)) (p : Fin (m + 1)) :
@@ -395,7 +396,8 @@ theorem not_mem_crossing_of_rotate_fixed {k : ℕ} (σ : PartialChordDiagram (k 
     rw [hdb] at hv
     split_ifs at hv <;> omega
 
-theorem two_mul_arcCount {n : ℕ} (σ : PartialChordDiagram n) :
+/-- Each arc contributes two paired vertices; unpaired vertices are precisely the fixed points. -/
+public theorem two_mul_arcCount {n : ℕ} (σ : PartialChordDiagram n) :
     2 * σ.arcCount = #(univ.filter fun x : Fin n => σ.1 x ≠ x) := by
   classical
   have hswap : #(univ.filter fun i : Fin n => σ.1 i < i) = σ.arcCount := by
@@ -2186,3 +2188,74 @@ public theorem genFun_zero_functional_equation {lam r : ℕ} (_hlam : 1 ≤ lam)
   GenusZero.functional_equation lam r hr
 
 end WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted
+
+namespace Domains.Biology.ComputationalBiology.TopologicalRNAStructures.GenusZero
+
+private theorem genus_delete_fixed_pos {k : ℕ} (s : PartialChordDiagram (k + 1 + 1))
+    (p : Fin (k + 1 + 1)) (hp : s.1 p = p) : s.genus = (delete s p).genus := by
+  have hb := cqc_boundary_delete s p (Or.inl hp)
+  have hrot : finRotate _ (s.1 p) ≠ p := by rw [hp]; exact finRotate_ne_self p
+  rw [ite_eq_right hrot, add_zero] at hb
+  have ha := arcCount_delete s p
+  rw [ite_eq_left hp,add_zero] at ha
+  simp only [PartialChordDiagram.genus, PartialChordDiagram.boundaryCount_eq_cycleQuotientCount,
+    PartialChordDiagram.boundaryPerm,hb,ha]
+
+private theorem genus_delete_fixed {k : ℕ} (s : PartialChordDiagram (k + 1))
+    (p : Fin (k + 1)) (hp : s.1 p = p) : s.genus = (delete s p).genus := by
+  cases k with
+  | zero =>
+    have h₁ : s.genus = 0 := genus_eq_zero_iff s |>.mpr (fun ⟨a,b,_,_,hab,_⟩ => by
+      have he : a = b := Fin.ext (by have h₁ := a.isLt; have h₂ := b.isLt; omega)
+      exact hab.ne he)
+    have h₂ : (delete s p).genus = 0 := (genus_eq_zero_iff _).mpr (fun ⟨a,_⟩ => a.elim0)
+    rw [h₁,h₂]
+  | succ k => exact genus_delete_fixed_pos s p hp
+
+/-- An increasing relabeling preserves genus when all vertices outside its image are unpaired. -/
+public theorem genus_eq_of_orderEmbedding {m n : ℕ} (e : Fin m ↪o Fin n)
+    (s : PartialChordDiagram n) (t : PartialChordDiagram m)
+    (he : ∀ i, s.1 (e i) = e (t.1 i)) (hf : ∀ j ∉ Set.range e, s.1 j = j) : s.genus = t.genus := by
+  classical
+  by_cases hsur : Function.Surjective e
+  · have hn : m = n := by
+      simpa using Fintype.card_congr (Equiv.ofBijective e ⟨e.injective,hsur⟩)
+    subst n
+    let u := OrderIso.ofSurjective e hsur
+    have hu : u = OrderIso.refl _ := Subsingleton.elim ..
+    have hid (i : Fin m) : e i = i := DFunLike.congr_fun hu i
+    have ht : s = t := by
+      apply Subtype.ext
+      exact Equiv.ext fun i => by simpa only [hid] using he i
+    rw [ht]
+  · obtain ⟨p,hp⟩ : ∃ p, p ∉ Set.range e := by simpa [Function.Surjective] using hsur
+    cases n with
+    | zero => exact p.elim0
+    | succ k =>
+      have hm (i : Fin m) : e i ≠ p := fun h => hp ⟨i,h⟩
+      let f := fun i => skip p (e i) (hm i)
+      have hfe (i : Fin m) : p.succAbove (f i) = e i := succAbove_skip ..
+      let g := OrderEmbedding.ofStrictMono f (fun i j hij =>
+        Fin.succAbove_lt_succAbove_iff.mp (by rw [hfe,hfe]; exact e.strictMono hij))
+      have hg (i : Fin m) : p.succAbove (g i) = e i := hfe i
+      rw [genus_delete_fixed s p (hf _ hp)]
+      apply genus_eq_of_orderEmbedding g
+      · intro i
+        refine Fin.succAbove_right_injective (p := p) ?_
+        have hne : s.1 (p.succAbove (g i)) ≠ p := by rw [hg,he]; exact hm _
+        rw [delete_apply,delFun_eq_of_ne s p _ hne,hg,hg,he]
+      · intro j hj
+        have hsj : p.succAbove j ∉ Set.range e := fun ⟨i,hi⟩ =>
+          hj ⟨i, Fin.succAbove_right_injective ((hg i).trans hi)⟩
+        have hf' := hf _ hsj
+        have hne : s.val (p.succAbove j) ≠ p := by rw [hf']; exact Fin.succAbove_ne p j
+        apply Fin.succAbove_right_injective
+        rw [delete_apply,delFun_eq_of_ne s p _ hne,hf']
+termination_by n
+
+/-- A genus-zero diagram contains no two interleaved arcs on its linear backbone. -/
+public theorem not_interleaved_of_genus_zero {n : ℕ} {s : PartialChordDiagram n} (h : s.genus = 0) :
+    ¬ ∃ a b c d : Fin n, a < b ∧ b < c ∧ c < d ∧ s.1 a = c ∧ s.1 b = d :=
+  (genus_eq_zero_iff s).mp h
+
+end Domains.Biology.ComputationalBiology.TopologicalRNAStructures.GenusZero

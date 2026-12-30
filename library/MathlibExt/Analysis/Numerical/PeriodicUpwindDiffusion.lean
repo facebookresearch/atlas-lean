@@ -347,7 +347,7 @@ https://www.uni-muenster.de/imperia/md/content/physik_tp/lectures/ws2016-2017/nu
 -/
 theorem periodic_upwind_diffusion_scheme_properties {N : ℕ} [NeZero N]
     (hN : 2 ≤ N) {ℓ T dx dt a D : ℝ}
-    (hℓ : 0 < ℓ) (hT : 0 < T) (hdx : 0 < dx) (hdt : 0 < dt)
+    (hT : 0 < T) (hdx : 0 < dx) (hdt : 0 < dt)
     (hgrid : (N : ℝ) * dx = ℓ) (ha : 0 ≤ a) (hD : 0 ≤ D) :
     let ν := a * dt / dx
     let μ := D * dt / dx ^ 2
@@ -389,7 +389,6 @@ theorem periodic_upwind_diffusion_scheme_properties {N : ℕ} [NeZero N]
       (∀ n, t (n + 1) ≤ T → E (n + 1) ≤ E n + dt * C) ∧
       (∀ n, t n ≤ T → E n ≤ ε₀ + T * C))
     := by
-  have _ := hℓ
   intro ν μ t hcfl
   have hν : 0 ≤ ν := div_nonneg (mul_nonneg ha hdt.le) hdx.le
   have hμ : 0 ≤ μ := div_nonneg (mul_nonneg hD hdt.le) (sq_nonneg dx)

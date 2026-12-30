@@ -251,26 +251,14 @@ private theorem leg_supported {X Y : Finset ℕ} {p : BendPath} {a : Leg}
   simp only [legs, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl <;> exact ⟨hp _ (by simp [nodes]), hp _ (by simp [nodes])⟩
 
-private theorem min_mem {S : Finset ℕ} {a b : ℕ} (ha : a ∈ S) (hb : b ∈ S) :
-    min a b ∈ S := by
-  by_cases h : a ≤ b
-  · simpa [min_eq_left h] using ha
-  · simpa [min_eq_right (by omega : b ≤ a)] using hb
-
-private theorem max_mem {S : Finset ℕ} {a b : ℕ} (ha : a ∈ S) (hb : b ∈ S) :
-    max a b ∈ S := by
-  by_cases h : a ≤ b
-  · simpa [max_eq_right h] using hb
-  · simpa [max_eq_left (by omega : b ≤ a)] using ha
-
 private theorem bounds_supported {X Y : Finset ℕ} {a b : Leg}
     (ha : supported X Y a.1 ∧ supported X Y a.2)
     (hb : supported X Y b.1 ∧ supported X Y b.2) :
     supported X Y (lower a b) ∧ supported X Y (upper a b) :=
-  ⟨⟨max_mem (min_mem ha.1.1 ha.2.1) (min_mem hb.1.1 hb.2.1),
-      max_mem (min_mem ha.1.2 ha.2.2) (min_mem hb.1.2 hb.2.2)⟩,
-    ⟨min_mem (max_mem ha.1.1 ha.2.1) (max_mem hb.1.1 hb.2.1),
-      min_mem (max_mem ha.1.2 ha.2.2) (max_mem hb.1.2 hb.2.2)⟩⟩
+  ⟨⟨Std.MaxEqOr.elim (Std.MinEqOr.elim ha.1.1 ha.2.1) (Std.MinEqOr.elim hb.1.1 hb.2.1),
+      Std.MaxEqOr.elim (Std.MinEqOr.elim ha.1.2 ha.2.2) (Std.MinEqOr.elim hb.1.2 hb.2.2)⟩,
+    ⟨Std.MinEqOr.elim (Std.MaxEqOr.elim ha.1.1 ha.2.1) (Std.MaxEqOr.elim hb.1.1 hb.2.1),
+      Std.MinEqOr.elim (Std.MaxEqOr.elim ha.1.2 ha.2.2) (Std.MaxEqOr.elim hb.1.2 hb.2.2)⟩⟩
 
 private theorem ranked_overlap {X Y : Finset ℕ} {a b : Leg}
     (ha : supported X Y a.1 ∧ supported X Y a.2)

@@ -8,5 +8,5 @@ question](squarefree-binomial-density-exists.md).
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (page read 11 December 2026, in a stored copy of 28 November 2026; records: "Aggarwal and Cambie have observed this problem is resolved by the results of Granville and Ramaré [GrRa96] [...]").
+- T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (page read 11 December 2026, in a stored copy of 28 November 2026).
 - A. Granville and O. Ramaré, Explicit bounds on exponential sums and the scarcity of squarefree binomial coefficients, Mathematika (1996), 73–107.

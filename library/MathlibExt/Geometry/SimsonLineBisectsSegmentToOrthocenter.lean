@@ -53,71 +53,6 @@ open EuclideanGeometry
 
 namespace Affine.Triangle
 
-private theorem proj_orthogonalProjection_line {V P : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] (a b p : P) :
-    (orthogonalProjection (line[ℝ, a, b]) p : P) =
-      (⟪(b -ᵥ a : V), (p -ᵥ a : V)⟫ / ‖(b -ᵥ a : V)‖ ^ 2) • (b -ᵥ a : V) +ᵥ a := by
-  let u : V := b -ᵥ a
-  let t : ℝ := ⟪u, p -ᵥ a⟫ / ‖u‖ ^ 2
-  change (orthogonalProjection (line[ℝ, a, b]) p : P) = t • u +ᵥ a
-  apply (coe_orthogonalProjection_eq_iff_mem (s := line[ℝ, a, b])).2
-  refine ⟨?_, ?_⟩
-  · rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
-    exact ⟨t, by rw [AffineMap.lineMap_apply]⟩
-  · rw [direction_affineSpan, vectorSpan_pair_rev,
-      Submodule.mem_orthogonal_singleton_iff_inner_right]
-    change ⟪u, p -ᵥ (t • u +ᵥ a)⟫ = 0
-    rw [vsub_vadd_eq_vsub_sub, inner_sub_right, real_inner_smul_right,
-      real_inner_self_eq_norm_sq]
-    by_cases hu : u = 0
-    · simp [hu]
-    · dsimp only [t]
-      rw [div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hu)), sub_self]
-
-private theorem proj_faceOpposite_eq_line {V P : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P]
-    (s : Affine.Triangle ℝ P) (p : P) (i j k : Fin 3)
-    (h : ({i} : Set (Fin 3))ᶜ = {j, k}) :
-    (((s.faceOpposite i).orthogonalProjectionSpan p : P)) =
-      (orthogonalProjection (line[ℝ, s.points j, s.points k]) p : P) := by
-  unfold Affine.Simplex.orthogonalProjectionSpan
-  refine orthogonalProjection_congr ?_ rfl
-  rw [Affine.Simplex.range_faceOpposite_points, h, Set.image_pair]
-
-private theorem smul_of_areaForm_eq_zero {V : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [Fact (Module.finrank ℝ V = 2)]
-    (ρ : Orientation ℝ V (Fin 2)) {u v : V} (hu : u ≠ 0)
-    (hz : ρ.areaForm u v = 0) : ∃ r : ℝ, r • u = v := by
-  by_cases h : 0 ≤ ⟪u, v⟫
-  · obtain ⟨r, _, hr⟩ :=
-      ((ρ.nonneg_inner_and_areaForm_eq_zero_iff_sameRay u v).mp ⟨h, hz⟩).exists_nonneg_left hu
-    exact ⟨r, hr⟩
-  · have hv : 0 ≤ ⟪u, -v⟫ := by rw [inner_neg_right]; exact neg_nonneg.mpr (le_of_not_ge h)
-    have hz' : ρ.areaForm u (-v) = 0 := by rw [map_neg, hz, neg_zero]
-    obtain ⟨r, _, hr⟩ :=
-      ((ρ.nonneg_inner_and_areaForm_eq_zero_iff_sameRay u (-v)).mp
-        ⟨hv, hz'⟩).exists_nonneg_left hu
-    exact ⟨-r, by rw [neg_smul, hr, neg_neg]⟩
-
-private theorem coords_of_areaForm_ne_zero {V : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [Fact (Module.finrank ℝ V = 2)]
-    (ρ : Orientation ℝ V (Fin 2)) {u v : V} (hu : u ≠ 0)
-    (h : ρ.areaForm u v ≠ 0) (q : V) : ∃ x y : ℝ, q = x • u + y • v := by
-  let x := ρ.areaForm q v / ρ.areaForm u v
-  let y := ρ.areaForm u q / ρ.areaForm u v
-  let z := q - (x • u + y • v)
-  have h₁ : ρ.areaForm u z = 0 := by
-    simp only [z, map_sub, map_add, map_smul, smul_eq_mul, Orientation.areaForm_apply_self,
-      mul_zero, zero_add, y, div_mul_cancel₀ _ h, sub_self]
-  have h₂ : ρ.areaForm z v = 0 := by
-    simp only [z, map_sub, map_add, map_smul, LinearMap.sub_apply, LinearMap.add_apply,
-      LinearMap.smul_apply, smul_eq_mul, Orientation.areaForm_apply_self, mul_zero, add_zero,
-      x, div_mul_cancel₀ _ h, sub_self]
-  obtain ⟨r, hr⟩ := smul_of_areaForm_eq_zero ρ hu h₁
-  rw [← hr, map_smul, LinearMap.smul_apply, smul_eq_mul, mul_eq_zero] at h₂
-  have hz : z = 0 := by rw [← hr, h₂.resolve_right h, zero_smul]
-  exact ⟨x, y, sub_eq_zero.mp hz⟩
-
 /-- **The Simson line bisects the segment to the orthocenter.** Let `t` be a nondegenerate
 triangle with vertices `A = t.points 0`, `B = t.points 1`, `C = t.points 2` in a
 two-dimensional real Euclidean affine space, with circumcircle `Γ = t.circumsphere` and
@@ -172,20 +107,10 @@ public theorem simson_line_bisects_segment_to_orthocenter {V P : Type*}
     (affineIndependent_iff_not_collinear_of_ne (k := ℝ) (p := t.points)
       (by decide : (0 : Fin 3) ≠ 1) (by decide : (0 : Fin 3) ≠ 2)
       (by decide : (1 : Fin 3) ≠ 2)).mp t.independent
-  have huv : ρ.areaForm u v ≠ 0 := by
-    intro hz
-    apply hnc
-    rw [collinear_iff_of_mem (Set.mem_insert a _)]
-    obtain ⟨r, hr⟩ := smul_of_areaForm_eq_zero ρ hu hz
-    refine ⟨u, ?_⟩
-    intro w hw
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl | rfl
-    · exact ⟨0, by simp⟩
-    · exact ⟨1, by change b = 1 • (b -ᵥ a : V) +ᵥ a; simp⟩
-    · exact ⟨r, by rw [hr]; change c = (c -ᵥ a : V) +ᵥ a; simp⟩
-  obtain ⟨x, y, hq⟩ := coords_of_areaForm_ne_zero ρ hu huv q
-  obtain ⟨xh, yh, hH⟩ := coords_of_areaForm_ne_zero ρ hu huv (H -ᵥ a)
+  have huv : ρ.areaForm u v ≠ 0 :=
+    (Simplex.collinear_iff_areaForm_vsub_eq_zero ρ a b c).not.mp hnc
+  obtain ⟨x, y, hq⟩ := Simplex.exists_pair_coeffs ρ hu huv q
+  obtain ⟨xh, yh, hH⟩ := Simplex.exists_pair_coeffs ρ hu huv (H -ᵥ a)
   have hm : m ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hu)
   have hn : n ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hv)
   have hk : ⟪u, v⟫ = k := rfl
@@ -291,19 +216,19 @@ public theorem simson_line_bisects_segment_to_orthocenter {V P : Type*}
   let β := (k * x + n * y) / n
   let ζ := ((k - m) * (x - 1) + (n - k) * y) / L
   have hZ : Z = α • u +ᵥ a := by
-    rw [show Z = _ from proj_faceOpposite_eq_line t p 2 0 1
+    rw [show Z = _ from Simplex.orthogonalProjectionSpan_faceOpposite_eq_line t p 2 0 1
       (by ext i; fin_cases i <;> decide)]
-    rw [proj_orthogonalProjection_line, show (b -ᵥ a : V) = u from rfl,
+    rw [Simplex.projection_line_eq, show (b -ᵥ a : V) = u from rfl,
       show (p -ᵥ a : V) = q from rfl, hU]
   have hY : Y = β • v +ᵥ a := by
-    rw [show Y = _ from proj_faceOpposite_eq_line t p 1 0 2
+    rw [show Y = _ from Simplex.orthogonalProjectionSpan_faceOpposite_eq_line t p 1 0 2
       (by ext i; fin_cases i <;> decide)]
-    rw [proj_orthogonalProjection_line, show (c -ᵥ a : V) = v from rfl,
+    rw [Simplex.projection_line_eq, show (c -ᵥ a : V) = v from rfl,
       show (p -ᵥ a : V) = q from rfl, hV]
   have hX : X = ζ • (v - u) +ᵥ b := by
-    rw [show X = _ from proj_faceOpposite_eq_line t p 0 1 2
+    rw [show X = _ from Simplex.orthogonalProjectionSpan_faceOpposite_eq_line t p 0 1 2
       (by ext i; fin_cases i <;> decide)]
-    rw [proj_orthogonalProjection_line, hUV, hL, hvu]
+    rw [Simplex.projection_line_eq, hUV, hL, hvu]
   have hx : (X -ᵥ Z : V) = (1 - ζ - α) • u + ζ • v := by
     rw [hX, hZ, show b = u +ᵥ a from (vsub_vadd b a).symm, vadd_vadd,
       vadd_vsub_vadd_cancel_right, smul_sub, sub_smul, sub_smul, one_smul]
@@ -381,6 +306,11 @@ public theorem simson_line_bisects_segment_to_orthocenter {V P : Type*}
   have hYmem : Y ∈ affineSpan ℝ ({X, Y, Z} : Set P) := subset_affineSpan ℝ _ (by simp)
   have hXmem : X ∈ affineSpan ℝ ({X, Y, Z} : Set P) := subset_affineSpan ℝ _ (by simp)
   have hM : M ∈ affineSpan ℝ ({X, Y, Z} : Set P) := by
+    have hM_of_area {W : P} (hW : W ∈ affineSpan ℝ ({X, Y, Z} : Set P)) (hne : W ≠ Z)
+        (hz : ρ.areaForm (W -ᵥ Z : V) (M -ᵥ Z : V) = 0) : M ∈ affineSpan ℝ ({X, Y, Z} : Set P) := by
+      obtain ⟨r, hr⟩ := Simplex.exists_smul_of_areaForm_zero ρ (vsub_ne_zero.mpr hne) hz
+      rw [← AffineSubspace.vsub_right_mem_direction_iff_mem hZmem, ← hr]
+      exact Submodule.smul_mem _ r (AffineSubspace.vsub_mem_direction hW hZmem)
     by_cases hYZ : Y = Z
     · by_cases hXZ : X = Z
       · exfalso
@@ -447,26 +377,8 @@ public theorem simson_line_bisects_segment_to_orthocenter {V P : Type*}
         have harea2 : ρ.areaForm (X -ᵥ Z : V) (M -ᵥ Z : V) = 0 := by
           rw [hMmid, hpZ0, hHZ2, midpoint_eq_smul_add, zero_add, map_smul, hxZ, hE2form,
             hP2, zero_mul, smul_zero]
-        have hXZne : (X -ᵥ Z : V) ≠ 0 := vsub_ne_zero.mpr hXZ
-        obtain ⟨r, hr⟩ := smul_of_areaForm_eq_zero ρ hXZne harea2
-        have hMline : M = r • (X -ᵥ Z : V) +ᵥ Z := by
-          calc M = (M -ᵥ Z : V) +ᵥ Z := (vsub_vadd M Z).symm
-            _ = r • (X -ᵥ Z : V) +ᵥ Z := by rw [hr]
-        rw [hMline]
-        have hdir : r • (X -ᵥ Z : V) ∈ (affineSpan ℝ ({X, Y, Z} : Set P)).direction := by
-          apply Submodule.smul_mem
-          exact AffineSubspace.vsub_mem_direction hXmem hZmem
-        exact AffineSubspace.vadd_mem_of_mem_direction hdir hZmem
-    · have hYZne : (Y -ᵥ Z : V) ≠ 0 := vsub_ne_zero.mpr hYZ
-      obtain ⟨r, hr⟩ := smul_of_areaForm_eq_zero ρ hYZne harea1
-      have hMline : M = r • (Y -ᵥ Z : V) +ᵥ Z := by
-        calc M = (M -ᵥ Z : V) +ᵥ Z := (vsub_vadd M Z).symm
-          _ = r • (Y -ᵥ Z : V) +ᵥ Z := by rw [hr]
-      rw [hMline]
-      have hdir : r • (Y -ᵥ Z : V) ∈ (affineSpan ℝ ({X, Y, Z} : Set P)).direction := by
-        apply Submodule.smul_mem
-        exact AffineSubspace.vsub_mem_direction hYmem hZmem
-      exact AffineSubspace.vadd_mem_of_mem_direction hdir hZmem
+        exact hM_of_area hXmem hXZ harea2
+    · exact hM_of_area hYmem hYZ harea1
   have hset : ({X, Y, Z, M} : Set P) = insert M {X, Y, Z} := by
     ext w
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]

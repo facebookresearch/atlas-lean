@@ -159,8 +159,8 @@ private theorem qf_a_qMax_sub_le {Q Q' : S × A → K} {d : K}
   exact h1.trans (add_le_add_right (Finset.le_sup' (fun b => Q' (s, b)) (Finset.mem_univ b)) d)
 
 omit [Fintype S] in
-/-- State maxima differ by at most the pointwise bound. -/
-private theorem qf_a_abs_qMax_sub_le {Q Q' : S × A → K} {d : K}
+-- State maxima differ by at most the pointwise bound.
+theorem abs_qMax_sub_le {Q Q' : S × A → K} {d : K}
     (h : ∀ p, |Q p - Q' p| ≤ d) (s : S) :
     |qMax Q s - qMax Q' s| ≤ d := by
   rw [abs_le]
@@ -181,7 +181,7 @@ theorem abs_qBellman_sub_le {M : MDP S A K} {γ : K} (hM : M.Stochastic) (hγ : 
     |qBellman M γ Q p - qBellman M γ Q' p| ≤ γ * d := by
   obtain ⟨s, a⟩ := p
   change |qValue M γ (qMax Q) s a - qValue M γ (qMax Q') s a| ≤ γ * d
-  exact abs_qValue_sub_le hM hγ (fun s => qf_a_abs_qMax_sub_le h s) s a
+  exact abs_qValue_sub_le hM hγ (fun s => abs_qMax_sub_le h s) s a
 
 /-! ## Real values: contraction, regularity and the fixed point `Q*` -/
 

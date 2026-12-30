@@ -28,6 +28,13 @@ genuinely additive map. Hyers answered in 1941: if
 `A` with `‖f x - A x‖ ≤ δ` for all `x`, and `A` is unique. The approximating
 map is the limit of the dyadic rescalings `2 ^ (-n) • f (2 ^ n • x)`.
 
+Here the domain needs no norm. Hyers' theorem holds for maps from any
+additive commutative monoid (with `2 ^ n • x` read as an `ℕ`-multiple),
+uniqueness for any additive monoid, and the Jensen form for any real vector
+space. Hyers' statement for maps between real Banach spaces is the special
+case of a real normed domain. Only the continuous version uses a norm on the
+domain.
+
 This is a companion to the Banach-space / Hahn–Banach material of
 `v1/Atlas/IntroductionToFunctionalAnalysis` (in particular the one-step
 Hahn–Banach extension and the norming-functional corollaries: here the
@@ -57,7 +64,10 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.HyersUlam
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   [NormedSpace ℝ E] [NormedSpace ℝ F] [CompleteSpace F]
 
-/-- The dyadic approximants `2 ^ (-n) • f (2 ^ n • x)` used in Hyers' proof. -/
+/-- The dyadic approximants `2 ^ (-n) • f (2 ^ n • x)` of Hyers' construction
+on a real normed space. The proof of `exists_addMonoidHom_of_additive_defect`
+uses the `ℕ`-multiple form `2 ^ (-n) • f ((2 ^ n : ℕ) • x)` instead, which needs
+only addition on the domain. -/
 noncomputable def approx (f : E → F) (x : E) (n : ℕ) : F :=
   ((2 : ℝ) ^ n)⁻¹ • f ((2 : ℝ) ^ n • x)
 
@@ -67,27 +77,31 @@ theorem norm_nsmul_eq {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
   rw [← Nat.cast_smul_eq_nsmul ℝ n x, norm_smul, Real.norm_natCast]
 
 /-- **Hyers' theorem (Hyers–Ulam stability of the Cauchy equation).** If
-`f : E → F` between real normed spaces, with `F` complete, satisfies
-`‖f (x + y) - f x - f y‖ ≤ δ` for all `x, y`, then there is an additive map
-`A : E →+ F` with `‖f x - A x‖ ≤ δ` for all `x`. The bound `δ` is sharp:
-for `f x = x + c` on `ℝ` the defect is `‖c‖` and the best additive
-approximant is the identity, at distance exactly `‖c‖`. -/
-theorem exists_addMonoidHom_of_additive_defect {f : E → F} {δ : ℝ}
+`f : E → F`, from an additive commutative monoid `E` to a real Banach space
+`F`, satisfies `‖f (x + y) - f x - f y‖ ≤ δ` for all `x, y`, then there is an
+additive map `A : E →+ F` with `‖f x - A x‖ ≤ δ` for all `x`. Hyers' theorem
+for maps between real Banach spaces is the special case of a real normed `E`.
+The bound `δ` is sharp: for `f x = x + c` on `ℝ` the defect is `‖c‖` and the
+best additive approximant is the identity, at distance exactly `‖c‖`. -/
+theorem exists_addMonoidHom_of_additive_defect {E : Type*} [AddCommMonoid E]
+    {f : E → F} {δ : ℝ}
     (hf : ∀ x y, ‖f (x + y) - f x - f y‖ ≤ δ) :
     ∃ A : E →+ F, ∀ x, ‖f x - A x‖ ≤ δ := by
+  -- The dyadic approximants, with `2 ^ n • x` an `ℕ`-multiple.
+  set g : E → ℕ → F := fun x n => ((2 : ℝ) ^ n)⁻¹ • f ((2 ^ n : ℕ) • x) with hg
   -- The doubling estimate: the defect at `(y, y)` controls `f (2 • y) - 2 • f y`.
-  have hdouble : ∀ y, ‖f ((2 : ℝ) • y) - (2 : ℝ) • f y‖ ≤ δ := by
+  have hdouble : ∀ y, ‖f ((2 : ℕ) • y) - (2 : ℝ) • f y‖ ≤ δ := by
     intro y
     have h := hf y y
     rw [sub_sub] at h
-    rw [two_smul, two_smul]
+    rw [two_nsmul, two_smul]
     exact h
   -- The approximants move by at most `δ / 2 ^ (n + 1)` in one step.
   have hstep : ∀ (x : E) (n : ℕ),
-      dist (approx f x n) (approx f x (n + 1)) ≤ δ / 2 / 2 ^ n := by
+      dist (g x n) (g x (n + 1)) ≤ δ / 2 / 2 ^ n := by
     intro x n
-    have hpow : (2 : ℝ) ^ (n + 1) • x = (2 : ℝ) • ((2 : ℝ) ^ n • x) := by
-      rw [pow_succ, mul_smul, smul_comm]
+    have hpow : (2 ^ (n + 1) : ℕ) • x = (2 : ℕ) • ((2 ^ n : ℕ) • x) := by
+      rw [pow_succ', mul_smul]
     have hcoeff : ((2 : ℝ) ^ n)⁻¹ = 2 * ((2 : ℝ) ^ (n + 1))⁻¹ := by
       rw [pow_succ, mul_inv_rev, ← mul_assoc,
         mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_mul]
@@ -97,51 +111,51 @@ theorem exists_addMonoidHom_of_additive_defect {f : E → F} {δ : ℝ}
       field_simp
       rw [pow_succ]
       ring
-    have hmain : approx f x (n + 1) - approx f x n =
+    have hmain : g x (n + 1) - g x n =
         ((2 : ℝ) ^ (n + 1))⁻¹ •
-          (f ((2 : ℝ) • ((2 : ℝ) ^ n • x)) - (2 : ℝ) • f ((2 : ℝ) ^ n • x)) := by
-      show ((2 : ℝ) ^ (n + 1))⁻¹ • f ((2 : ℝ) ^ (n + 1) • x) -
-          ((2 : ℝ) ^ n)⁻¹ • f ((2 : ℝ) ^ n • x) = _
+          (f ((2 : ℕ) • ((2 ^ n : ℕ) • x)) - (2 : ℝ) • f ((2 ^ n : ℕ) • x)) := by
+      show ((2 : ℝ) ^ (n + 1))⁻¹ • f ((2 ^ (n + 1) : ℕ) • x) -
+          ((2 : ℝ) ^ n)⁻¹ • f ((2 ^ n : ℕ) • x) = _
       rw [hpow, hcoeff, ← smul_smul, smul_sub,
-        smul_comm (((2 : ℝ) ^ (n + 1))⁻¹) (2 : ℝ) (f ((2 : ℝ) ^ n • x))]
+        smul_comm (((2 : ℝ) ^ (n + 1))⁻¹) (2 : ℝ) (f ((2 ^ n : ℕ) • x))]
     rw [dist_eq_norm, norm_sub_rev, hmain, norm_smul,
       Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ ((2 : ℝ) ^ (n + 1))⁻¹)]
     calc ((2 : ℝ) ^ (n + 1))⁻¹ *
-            ‖f ((2 : ℝ) • ((2 : ℝ) ^ n • x)) - (2 : ℝ) • f ((2 : ℝ) ^ n • x)‖
+            ‖f ((2 : ℕ) • ((2 ^ n : ℕ) • x)) - (2 : ℝ) • f ((2 ^ n : ℕ) • x)‖
         ≤ ((2 : ℝ) ^ (n + 1))⁻¹ * δ :=
           mul_le_mul_of_nonneg_left (hdouble _) (by positivity)
       _ = δ / 2 / 2 ^ n := hcoeff2
   -- Hence the approximants form a Cauchy sequence, and `F` is complete.
-  have hCauchy : ∀ x, CauchySeq (approx f x) :=
+  have hCauchy : ∀ x, CauchySeq (g x) :=
     fun x => cauchySeq_of_le_geometric_two (fun n => hstep x n)
-  have hlim : ∀ x, ∃ a, Filter.Tendsto (approx f x) Filter.atTop (nhds a) :=
+  have hlim : ∀ x, ∃ a, Filter.Tendsto (g x) Filter.atTop (nhds a) :=
     fun x => cauchySeq_tendsto_of_complete (hCauchy x)
   choose A hA using hlim
   -- The limit is within `δ` of `f`: the geometric-series bound on the
-  -- distance from `approx f x 0 = f x` to the limit.
+  -- distance from `g x 0 = f x` to the limit.
   have hbound : ∀ x, ‖f x - A x‖ ≤ δ := by
     intro x
-    have h0 : approx f x 0 = f x := by simp [approx]
+    have h0 : g x 0 = f x := by simp [hg]
     have hd := dist_le_of_le_geometric_two_of_tendsto₀ (fun n => hstep x n) (hA x)
     rw [h0, dist_eq_norm] at hd
     exact hd
   -- The limit is additive: the scaled defect `2 ^ (-n) • δ` tends to `0`.
   have hadd : ∀ x y, A (x + y) = A x + A y := by
     intro x y
-    have hbound_n : ∀ n, ‖approx f (x + y) n - (approx f x n + approx f y n)‖ ≤
+    have hbound_n : ∀ n, ‖g (x + y) n - (g x n + g y n)‖ ≤
         ((2 : ℝ) ^ n)⁻¹ * δ := by
       intro n
-      have e : approx f (x + y) n - (approx f x n + approx f y n) =
-          ((2 : ℝ) ^ n)⁻¹ • (f ((2 : ℝ) ^ n • x + (2 : ℝ) ^ n • y) -
-            f ((2 : ℝ) ^ n • x) - f ((2 : ℝ) ^ n • y)) := by
-        show ((2 : ℝ) ^ n)⁻¹ • f ((2 : ℝ) ^ n • (x + y)) -
-            (((2 : ℝ) ^ n)⁻¹ • f ((2 : ℝ) ^ n • x) +
-              ((2 : ℝ) ^ n)⁻¹ • f ((2 : ℝ) ^ n • y)) = _
-        rw [smul_add (((2 : ℝ) ^ n)) x y,
-          ← smul_add (((2 : ℝ) ^ n)⁻¹) (f ((2 : ℝ) ^ n • x)) (f ((2 : ℝ) ^ n • y)),
+      have e : g (x + y) n - (g x n + g y n) =
+          ((2 : ℝ) ^ n)⁻¹ • (f ((2 ^ n : ℕ) • x + (2 ^ n : ℕ) • y) -
+            f ((2 ^ n : ℕ) • x) - f ((2 ^ n : ℕ) • y)) := by
+        show ((2 : ℝ) ^ n)⁻¹ • f ((2 ^ n : ℕ) • (x + y)) -
+            (((2 : ℝ) ^ n)⁻¹ • f ((2 ^ n : ℕ) • x) +
+              ((2 : ℝ) ^ n)⁻¹ • f ((2 ^ n : ℕ) • y)) = _
+        rw [smul_add ((2 ^ n : ℕ)) x y,
+          ← smul_add (((2 : ℝ) ^ n)⁻¹) (f ((2 ^ n : ℕ) • x)) (f ((2 ^ n : ℕ) • y)),
           ← smul_sub (((2 : ℝ) ^ n)⁻¹)
-            (f ((2 : ℝ) ^ n • x + (2 : ℝ) ^ n • y))
-            (f ((2 : ℝ) ^ n • x) + f ((2 : ℝ) ^ n • y)),
+            (f ((2 ^ n : ℕ) • x + (2 ^ n : ℕ) • y))
+            (f ((2 ^ n : ℕ) • x) + f ((2 ^ n : ℕ) • y)),
           sub_sub]
       rw [e, norm_smul,
         Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ ((2 : ℝ) ^ n)⁻¹)]
@@ -158,12 +172,12 @@ theorem exists_addMonoidHom_of_additive_defect {f : E → F} {δ : ℝ}
       rw [h3]
       simpa using h2.mul tendsto_const_nhds
     have hdiff : Filter.Tendsto
-        (fun n => approx f (x + y) n - (approx f x n + approx f y n))
+        (fun n => g (x + y) n - (g x n + g y n))
         Filter.atTop (nhds 0) :=
       tendsto_zero_iff_norm_tendsto_zero.mpr
         (squeeze_zero (fun n => norm_nonneg _) hbound_n hlim0)
     have hlim2 : Filter.Tendsto
-        (fun n => approx f (x + y) n - (approx f x n + approx f y n))
+        (fun n => g (x + y) n - (g x n + g y n))
         Filter.atTop (nhds (A (x + y) - (A x + A y))) :=
       (hA (x + y)).sub ((hA x).add (hA y))
     have hEq := tendsto_nhds_unique hlim2 hdiff
@@ -173,11 +187,11 @@ theorem exists_addMonoidHom_of_additive_defect {f : E → F} {δ : ℝ}
   rw [add_zero] at h
   exact add_left_cancel (by rw [add_zero]; exact h.symm)
 
-omit [NormedSpace ℝ E] [CompleteSpace F] in
-/-- **Uniqueness in Hyers' theorem.** Two additive maps both within `δ` of
-the same `f` are equal: their difference is additive, hence `n`-homogeneous,
-while staying bounded by `2 * δ`. -/
-theorem eq_of_forall_norm_sub_le {f : E → F} {δ : ℝ}
+omit [CompleteSpace F] in
+/-- **Uniqueness in Hyers' theorem.** Two additive maps from an additive
+monoid `E`, both within `δ` of the same `f`, are equal: their difference is
+additive, hence `n`-homogeneous, while staying bounded by `2 * δ`. -/
+theorem eq_of_forall_norm_sub_le {E : Type*} [AddMonoid E] {f : E → F} {δ : ℝ}
     {A₁ A₂ : E →+ F} (h₁ : ∀ x, ‖f x - A₁ x‖ ≤ δ)
     (h₂ : ∀ x, ‖f x - A₂ x‖ ≤ δ) : A₁ = A₂ := by
   ext x
@@ -221,8 +235,9 @@ private theorem norm_two_smul_sub_le {G : Type*} [NormedAddCommGroup G] [NormedS
 (Jensen) defect `‖f ((1/2) • (x + y)) - (1/2) • (f x + f y)‖` is `≤ δ` for
 all `x, y`, then `f` is within `4 * δ` of an additive map plus the constant
 `f 0`. The factor `4` comes from doubling the two Jensen estimates at
-`(x + y, 0)` and `(x, y)`. -/
-theorem exists_addMonoidHom_of_jensen_defect {f : E → F} {δ : ℝ}
+`(x + y, 0)` and `(x, y)`. The domain `E` need only be a real vector space. -/
+theorem exists_addMonoidHom_of_jensen_defect {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {f : E → F} {δ : ℝ}
     (hf : ∀ x y, ‖f ((1 / 2 : ℝ) • (x + y)) - (1 / 2 : ℝ) • (f x + f y)‖ ≤ δ) :
     ∃ A : E →+ F, ∀ x, ‖f x - A x - f 0‖ ≤ 4 * δ := by
   have hg : ∀ x y, ‖(f (x + y) - f 0) - (f x - f 0) - (f y - f 0)‖ ≤ 4 * δ := by
@@ -258,11 +273,16 @@ particular if `f` itself is continuous), the additive approximant from
 Hyers' theorem is continuous, hence a continuous real-linear map. The proof:
 continuity of `f` at `0` bounds `f` on a small ball, so the approximant is
 bounded on that ball, and an additive map bounded on a ball is continuous
-at `0` by the dyadic scaling argument. -/
+at `0` by the dyadic scaling argument. No sign condition on `δ` is needed:
+the defect at `(0, 0)` gives `0 ≤ ‖f 0‖ ≤ δ`. -/
 theorem exists_continuousLinearMap_of_additive_defect_of_continuousAt
-    {f : E → F} {δ : ℝ} (hδ : 0 ≤ δ) (hf : ∀ x y, ‖f (x + y) - f x - f y‖ ≤ δ)
+    {f : E → F} {δ : ℝ} (hf : ∀ x y, ‖f (x + y) - f x - f y‖ ≤ δ)
     (hcont : ContinuousAt f 0) :
     ∃ A : E →L[ℝ] F, ∀ x, ‖f x - A x‖ ≤ δ := by
+  have hδ : 0 ≤ δ := by
+    have h := hf 0 0
+    rw [add_zero, sub_sub, norm_sub_rev, add_sub_cancel_right] at h
+    exact (norm_nonneg _).trans h
   obtain ⟨A₀, hA₀⟩ := exists_addMonoidHom_of_additive_defect hf
   -- `f` is bounded on some ball around `0`.
   have hball : ∃ r : ℝ, 0 < r ∧ ∀ x, ‖x‖ < r → ‖f x‖ ≤ ‖f 0‖ + 1 := by

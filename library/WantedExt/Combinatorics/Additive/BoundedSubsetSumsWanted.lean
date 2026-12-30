@@ -26,7 +26,9 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsCardBoundedSubs
 # Subset and subsequence sums with bounded numbers of terms (statements)
 
 Statement-only targets from Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers
-of Terms*, INTEGERS 24 (2024), Article A116.
+of Terms*, INTEGERS 24 (2024), Article A116. The Yang–Chen theorem for five or more
+terms is proved in `MathlibExt.Combinatorics.Additive.YangChen`, the four-term case in
+`MathlibExt.Combinatorics.Additive.YangChenFour`.
 
 * `boundedSubsetSums α β A` is `Σ^β_α(A)`, the sums of subsets `B ⊆ A` with
   `α ≤ |B| ≤ |A| - β`.
@@ -45,40 +47,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open scoped Pointwise
-
-/-! ## The generalized `h`-fold sumset (Yang and Chen) -/
-
-/-- **Yang–Chen inverse theorem for at least five terms.** Let $k \ge 5$ and $h \ge 2$ be integers,
-let $\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $h \le r_0 + \dots + r_{k-1} - 2$,
-and let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$,
-with $A = \{a_0, \dots, a_{k-1}\}$, the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly
-$L(\bar r, h)$ elements if and only if $A$ is an arithmetic progression of length $k$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 3 (Yang and Chen) (`integers-2024-A116-thm-3`). -/
-public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_iff_isAP {k : ℕ} (hk : 5 ≤ k)
-    (r : Fin k → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h + 2 ≤ ∑ i, r i)
-    (a : Fin k → ℤ) (ha : StrictMono a) :
-    ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      (Set.range a).IsAPOfLength k
-
-/-- **Yang–Chen inverse theorem for four terms.** Let $a_0 < a_1 < a_2 < a_3$ be integers,
-$A = \{a_0, a_1, a_2, a_3\}$, $\bar r = (r_0, r_1, r_2, r_3)$ positive integers and $h \ge 2$ an
-integer with $h \le r_0 + r_1 + r_2 + r_3 - 2$, and let $L(\bar r, h)$ be the Yang–Chen bound.
-If $r_1 = r_2 = 1$, then the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly
-$L(\bar r, h)$ elements if and only if $a_1 - a_0 = a_3 - a_2$. If $r_1 \ge 2$ or $r_2 \ge 2$,
-then $h^{(\bar r)}A$ has exactly $L(\bar r, h)$ elements if and only if $A$ is an arithmetic
-progression of length $4$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 5 (Yang and Chen) (`integers-2024-A116-thm-5`). -/
-public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_four (a : Fin 4 → ℤ)
-    (ha : StrictMono a) (r : Fin 4 → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h)
-    (hhr : h + 2 ≤ r 0 + r 1 + r 2 + r 3) :
-    (r 1 = 1 → r 2 = 1 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      a 1 - a 0 = a 3 - a 2)) ∧
-    (2 ≤ r 1 ∨ 2 ≤ r 2 → (((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
-      (Set.range a).IsAPOfLength 4))
 
 /-! ## Direct and inverse theorems for subset sums -/
 
@@ -176,60 +144,6 @@ public theorem_wanted boundedSubsequenceSums_inverse_of_pos {k : ℕ} (hk : 2 �
       (((boundedSubsequenceSums α β (repetitionSequence b t)).card : ℤ) =
           yangChenBound (Fin.cons (h - α - β) t : Fin (k + 1) → ℕ) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧ Finset.univ.image b = e • Finset.Icc 1 (k : ℤ)))
-
-/-- **Inverse theorem for bounded subsequence sums of nonnegative sequences containing zero.** Let
-$m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
-$A = \{a_0, a_1, \dots, a_m\}$, let $t_0, t_1, \dots, t_m$ be positive integers, let
-$\mathcal{A}$ be the sequence in which each $a_i$ occurs $t_i$ times, and let
-$h = t_0 + t_1 + \dots + t_m$. Let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
-$\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, and write $E$ for the equality
-$|\Sigma^\beta_\alpha(\mathcal{A})| = L(\bar r, h - \beta)$, where $L$ is the Yang–Chen bound.
-For an integer $e$ and a set $X$ write $e \cdot X = \{e x : x \in X\}$. Then:
-(a) if $m = 2$ and $t_1 = 1$, then $E$ holds; if $m = 2$ and $t_1 \ge 2$, then $E$ holds if and
-only if $A = e \cdot \{0, 1, 2\}$ for some integer $e > 0$;
-(b) if $m = 3$ and $t_1 = t_2 = 1$, then $E$ holds if and only if $A = \{0, x, y, x + y\}$ for
-some integers $0 < x < y$; if $m = 3$ and $t_1 \ge 2$ or $t_2 \ge 2$, then $E$ holds if and only
-if $A = e \cdot \{0, 1, 2, 3\}$ for some integer $e > 0$;
-(c) if $m \ge 4$, then $E$ holds if and only if $A = e \cdot \{0, 1, \dots, m\}$ for some integer
-$e > 0$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 18 (`integers-2024-A116-thm-18`). -/
-public theorem_wanted boundedSubsequenceSums_inverse_of_nonneg_zero {m : ℕ} (hm : 2 ≤ m)
-    (b : Fin m → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin (m + 1) → ℕ)
-    (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
-    (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
-    (m = 2 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
-      ((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-        yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β)) ∧
-    (m = 2 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (2 : ℤ))) ∧
-    (m = 3 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
-      t ⟨2, Nat.lt_succ_of_le hm⟩ = 1 →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ x y : ℤ, 0 < x ∧ x < y ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = {0, x, y, x + y})) ∧
-    (m = 3 → 2 ≤ t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ ∨
-      2 ≤ t ⟨2, Nat.lt_succ_of_le hm⟩ →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (3 : ℤ))) ∧
-    (4 ≤ m →
-      (((boundedSubsequenceSums α β
-          (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → ℤ) t)).card : ℤ) =
-          yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ↔
-        ∃ e : ℤ, 0 < e ∧
-          Finset.univ.image (Fin.cons 0 b : Fin (m + 1) → ℤ) = e • Finset.Icc 0 (m : ℤ)))
 
 /-- **Inverse theorem for bounded subsequence sums of mixed-sign sequences containing zero.** Let
 $1 \le n \le p$, let $c_1 < \dots < c_n < 0 < d_1 < \dots < d_p$ be integers and

@@ -4,6 +4,7 @@
 - [A function nonincreasing along an orbit is constant on its ω-limit set](exists-forall-eq-of-mem-omega-limit.md)
 - [LaSalle's invariance principle](lasalle.md)
 - [Dissipation in Liénard systems](dissipation-in-li-nard-systems/README.md)
+- [Average Lyapunov functions for semiflows on compact spaces](average-lyapunov-functions-for-semiflows.md)
 
 ## Related topics
 

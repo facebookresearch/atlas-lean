@@ -2,10 +2,15 @@
 
 Unification and admissibility of inference rules for modal and hybrid logics, and the logics for which both problems are undecidable.
 
+The hybrid language $\mathcal{H}_2$ has [propositional variables, nominals and two boxes](hybrid-formulas-with-two-boxes.md) $\Box$ and $\Box_h$. A *substitution* for $\mathcal{H}_2$ maps propositional variables to $\mathcal{H}_2$-formulas and leaves nominals unchanged. Satisfiability is PSPACE-complete for [$\mathbf{K}_{\mathcal{H}_2}$](minimal-hybrid-logic-with-two-boxes.md) and EXPTIME-complete for [$\mathbf{K}_{\mathcal{H}_2} \oplus 45$](hybrid-logic-of-transitive-frames-with-the-universal-box.md) (Wolter and Zakharyaschev, 2008, Fact 4.1, recalled there from Areces, Blackburn and Marx). $\mathcal{H}_2$ is the two-operator fragment of the minimal hybrid language $\mathcal{H}$ with infinitely many boxes and nominals; under the standard correspondence between modal and description languages, the multimodal version is a notational variant of the description logic $\mathcal{ALCO}$.
+
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)
 - [Unification problem for a modal logic](unification-problem-for-a-modal-logic.md)
 - [Admissibility problem for inference rules](admissibility-problem-for-inference-rules.md)
-- [Hybrid logics with two boxes and nominals](hybrid-logics-with-two-boxes-and-nominals.md)
+- [Hybrid formulas with two boxes and nominals](hybrid-formulas-with-two-boxes.md)
+- [Hybrid models with two accessibility relations](hybrid-models-with-two-relations.md)
+- [The minimal hybrid logic with two boxes](minimal-hybrid-logic-with-two-boxes.md)
+- [The hybrid logic of transitive frames with a universal second box](hybrid-logic-of-transitive-frames-with-the-universal-box.md)
 - [Chagrov's transitive configuration frame](chagrov-configuration-frame.md)
 - [The modal formula encoding a Minsky reachability query](minsky-reachability-modal-formula.md)
 - [The markers and selectors in Chagrov's frame](chagrov-frame-markers-and-selectors.md)

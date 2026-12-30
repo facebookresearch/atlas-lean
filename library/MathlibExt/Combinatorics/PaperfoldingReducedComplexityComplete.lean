@@ -32,78 +32,6 @@ namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open InfiniteWord
 
-private theorem redWord_skip_middle (a b c : Bool) (w : List Bool) (h : c = !a) :
-    redWord (a :: b :: c :: w) = a :: redWord (c :: w) := by
-  subst c
-  cases a <;> cases b <;> simp [redWord]
-
-private theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
-    paperfoldingSeq (2 * (j + m)) = !paperfoldingSeq (2 * j) := by
-  rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq]
-  omega
-
-private theorem factorList_succ (n i : ℕ) :
-    factorList paperfoldingSeq (n + 1) i =
-      paperfoldingSeq i :: factorList paperfoldingSeq n (i + 1) := by
-  simp only [factorList, List.ofFn_succ, factor_apply, Fin.val_zero, Nat.add_zero]
-  congr 2
-  funext s
-  change paperfoldingSeq (i + (s.val + 1)) = paperfoldingSeq (i + 1 + s.val)
-  rw [Nat.add_right_comm, Nat.add_assoc]
-
-private theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
-    (h : redWord (b :: w) = List.iterate Bool.not b k) :
-    redWord (a :: b :: w) =
-      List.iterate Bool.not a (k + (decide (a ≠ b)).toNat) := by
-  cases a <;> cases b <;> simp [redWord, h]
-
-private theorem red_factor_one (i : ℕ) :
-    redWord (factorList paperfoldingSeq 1 i) = List.iterate Bool.not (paperfoldingSeq i) 1 := by
-  simp [factorList, redWord]
-
-private theorem red_factor_succ (k i a : ℕ)
-    (h : redWord (factorList paperfoldingSeq (k + 1) (i + 1)) =
-      List.iterate Bool.not (paperfoldingSeq (i + 1)) a) :
-    redWord (factorList paperfoldingSeq (k + 1 + 1) i) =
-      List.iterate Bool.not (paperfoldingSeq i)
-        (a + (decide (paperfoldingSeq i ≠ paperfoldingSeq (i + 1))).toNat) := by
-  simp only [factorList_succ] at h ⊢
-  exact redWord_cons_iterate _ _ _ _ h
-
-private theorem red_factor_even_start (k j r a : ℕ)
-    (h : redWord (factorList paperfoldingSeq (r + 1) (2 * (j + k))) =
-      List.iterate Bool.not (paperfoldingSeq (2 * (j + k))) a) :
-    redWord (factorList paperfoldingSeq (2 * k + r + 1) (2 * j)) =
-      List.iterate Bool.not (paperfoldingSeq (2 * j)) (k + a) := by
-  induction k generalizing j with
-  | zero => simpa using h
-  | succ k ih =>
-    have htail := ih (j + 1) (by simpa only [Nat.add_assoc, Nat.add_comm 1 k] using h)
-    have hstep : factorList paperfoldingSeq (2 * (k + 1) + r + 1) (2 * j) =
-        paperfoldingSeq (2 * j) :: paperfoldingSeq (2 * j + 1) ::
-          factorList paperfoldingSeq (2 * k + r + 1) (2 * (j + 1)) := by
-      rw [show 2 * (k + 1) + r + 1 = (2 * k + r + 1) + 1 + 1 by omega, factorList_succ,
-        factorList_succ, show 2 * j + 1 + 1 = 2 * (j + 1) by omega]
-    rw [hstep, show 2 * k + r + 1 = (2 * k + r) + 1 by omega, factorList_succ,
-      redWord_skip_middle _ _ _ _ (paperfoldingSeq_even_add j 1 rfl), ← factorList_succ,
-      show (2 * k + r) + 1 = 2 * k + r + 1 by omega, htail,
-      paperfoldingSeq_even_add j 1 rfl]
-    simp only [Nat.succ_add, List.iterate]
-
-private theorem red_even_length_even_start (k j : ℕ) :
-    redWord (factorList paperfoldingSeq (2 * (k + 1)) (2 * j)) =
-      List.iterate Bool.not (paperfoldingSeq (2 * j))
-        (k + 1 + (decide (paperfoldingSeq (2 * (j + k)) ≠
-          paperfoldingSeq (2 * (j + k) + 1))).toNat) := by
-  have h1 : redWord (factorList paperfoldingSeq 2 (2 * (j + k))) =
-      List.iterate Bool.not (paperfoldingSeq (2 * (j + k)))
-        (1 + (decide (paperfoldingSeq (2 * (j + k)) ≠
-          paperfoldingSeq (2 * (j + k) + 1))).toNat) :=
-    red_factor_succ 0 (2 * (j + k)) 1 (red_factor_one _)
-  simpa only [show 2 * k + 1 + 1 = 2 * (k + 1) by omega, Nat.add_assoc] using
-    red_factor_even_start k j 1 _ h1
-
 private theorem altWord_injective (base : ℕ) (hbase : 1 ≤ base) :
     Function.Injective (fun p : Bool × Fin 3 => List.iterate Bool.not p.1 (base + p.2.val)) := by
   rintro ⟨a₁, r₁⟩ ⟨a₂, r₂⟩ h
@@ -156,13 +84,15 @@ private theorem equal_endpoints_mod_four_three (m : ℕ) (a b : Bool) :
       simp [show (2 * t + 1) % 2 = 1 by omega]
     · rwa [show 2 * t + 2 * m + 1 = 2 * s + 1 by omega, paperfoldingSeq_odd]
 
+open rhoRed_paperfolding_two_mul in
 private theorem red_mod_four_three_even_start (m j : ℕ) :
     redWord (factorList paperfoldingSeq (4 * m + 3) (2 * j)) =
       List.iterate Bool.not (paperfoldingSeq (2 * j)) (2 * m + 2) := by
   have h := red_factor_even_start (2 * m + 1) j 0 1 (red_factor_one _)
   simpa only [show 2 * (2 * m + 1) + 0 + 1 = 4 * m + 3 by omega,
-    show 2 * m + 1 + 1 = 2 * m + 2 by omega] using h
+    show 1 + (2 * m + 1) = 2 * m + 2 by omega] using h
 
+open rhoRed_paperfolding_two_mul in
 private theorem red_mod_four_three_odd_start (m j : ℕ) :
     redWord (factorList paperfoldingSeq (4 * m + 3) (2 * j + 1)) =
       List.iterate Bool.not (paperfoldingSeq j)
@@ -173,7 +103,9 @@ private theorem red_mod_four_three_odd_start (m j : ℕ) :
     have hp : (j + 1 + 2 * m) % 2 = (j + 1) % 2 := by omega
     simp only [paperfoldingSeq_even, hp]
   have htail := red_even_length_even_start (2 * m) (j + 1)
-  rw [hlast, show 2 * (j + 1 + 2 * m) + 1 = 2 * (j + 2 * m + 1) + 1 by omega,
+  simp only [reducedWord, firstLetterAndChange] at htail
+  rw [Nat.add_right_comm (2 * m) _ 1, hlast,
+    show 2 * (j + 1 + 2 * m) + 1 = 2 * (j + 2 * m + 1) + 1 by omega,
     paperfoldingSeq_odd] at htail
   have hred := red_factor_succ (4 * m + 1) (2 * j + 1) _ (by
     simpa only [show 4 * m + 1 + 1 = 2 * (2 * m + 1) by omega,
@@ -223,9 +155,9 @@ private theorem rhoRed_paperfolding_four_mul_add_three (m : ℕ) :
 private theorem red_eight_mul_add_five_even_start (n j : ℕ) :
     redWord (factorList paperfoldingSeq (8 * n + 5) (2 * j)) =
       List.iterate Bool.not (paperfoldingSeq (2 * j)) (4 * n + 3) := by
-  have h := red_factor_even_start (4 * n + 2) j 0 1 (red_factor_one _)
-  simpa only [show 2 * (4 * n + 2) + 0 + 1 = 8 * n + 5 by omega,
-    show 4 * n + 2 + 1 = 4 * n + 3 by omega] using h
+  simpa only [show 4 * (2 * n + 1) + 1 = 8 * n + 5 by omega,
+    show 2 * (2 * n + 1) + 1 = 4 * n + 3 by omega] using
+    red_paperfolding_mod_four_one_even_start (2 * n + 1) j
 
 private theorem red_eight_mul_add_five_odd_start (n j : ℕ) :
     redWord (factorList paperfoldingSeq (8 * n + 5) (2 * j + 1)) =
@@ -233,18 +165,9 @@ private theorem red_eight_mul_add_five_odd_start (n j : ℕ) :
         (4 * n + 2 +
           (decide (paperfoldingSeq (2 * j) ≠ paperfoldingSeq (j + 4 * n + 2))).toNat +
           (decide (paperfoldingSeq j ≠ !paperfoldingSeq (2 * j))).toNat) := by
-  have hlast : paperfoldingSeq (2 * (j + 1 + (4 * n + 1))) = paperfoldingSeq (2 * j) := by
-    have hp : (j + 1 + (4 * n + 1)) % 2 = j % 2 := by omega
-    simp only [paperfoldingSeq_even, hp]
-  have htail := red_even_length_even_start (4 * n + 1) (j + 1)
-  rw [hlast, show 2 * (j + 1 + (4 * n + 1)) + 1 = 2 * (j + 4 * n + 2) + 1 by omega,
-    paperfoldingSeq_odd] at htail
-  have hred := red_factor_succ (8 * n + 3) (2 * j + 1) _ (by
-    simpa only [show 8 * n + 3 + 1 = 2 * (4 * n + 1 + 1) by omega,
-      show 2 * j + 1 + 1 = 2 * (j + 1) by omega] using htail)
-  simpa only [show 8 * n + 3 + 1 + 1 = 8 * n + 5 by omega,
-    show 2 * j + 1 + 1 = 2 * (j + 1) by omega, paperfoldingSeq_even_add j 1 rfl,
-    paperfoldingSeq_odd, show 4 * n + 1 + 1 = 4 * n + 2 by omega] using hred
+  simpa only [show 4 * (2 * n + 1) + 1 = 8 * n + 5 by omega,
+    show 2 * (2 * n + 1) = 4 * n + 2 by omega, Nat.add_assoc j (4 * n) 2] using
+    red_paperfolding_mod_four_one_odd_start (2 * n + 1) j (by omega)
 
 private theorem exists_odd_pair_eight_mul_add_five (n : ℕ) (a : Bool) :
     ∃ t, paperfoldingSeq t = a ∧ paperfoldingSeq (t + (2 * n + 1)) = !a := by

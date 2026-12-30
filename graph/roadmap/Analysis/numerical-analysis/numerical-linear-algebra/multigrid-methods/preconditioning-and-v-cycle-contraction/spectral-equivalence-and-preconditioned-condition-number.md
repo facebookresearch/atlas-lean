@@ -25,8 +25,8 @@ $$
 
 ## Depends on
 
-- [Convergence of preconditioned conjugate gradients](../../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md)
-- [The conjugate gradient error bound in terms of the condition number](../../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm-iterate-sub-le-cond-num.md)
+- [State of the conjugate gradient method](../../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/state.md)
+- [Energy norm induced by a matrix](../../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm.md)
 
 ## Proof depends on
 

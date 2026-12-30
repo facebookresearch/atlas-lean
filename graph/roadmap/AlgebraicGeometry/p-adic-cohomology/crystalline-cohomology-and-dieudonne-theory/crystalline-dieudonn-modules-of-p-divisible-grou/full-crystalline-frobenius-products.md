@@ -1,7 +1,6 @@
 # Full Crystalline Frobenius Products
 
-The crystalline Frobenius and Verschiebung of a $p$-divisible group over a semiperfect ring
-compose to $p$: let $p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal
+The crystalline Frobenius and Verschiebung of a $p$-divisible group compose to $p$: let $p$ be a prime, $R$ a commutative ring of characteristic $p$ (no separate semiperfectness hypothesis is needed once the data below are supplied), $A$ the universal
 PD hull of $W(R^\flat) \to R$ with its identification of residue ring with $R$, $F_0$ a PD
 endomorphism of $A$ lifting the Witt vector Frobenius, and φ its completion on $A_{\mathrm{cris}}$,
 with divided powers on the finite stages of $A_{\mathrm{cris}}$ compatible with φ (`PDStages`,

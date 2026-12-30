@@ -2,7 +2,7 @@
 
 **Lemma.** In a Lorentzian vector space of signature $(-, +, \dots, +)$, if $\xi$ is spacelike then some future-directed timelike $p$ has $E = -g(p, \xi) < 0$, while if $\xi$ is future-directed timelike then $E > 0$ for every nonzero future-directed causal $p$. This is the kinematic core of the Penrose process.
 
-Setting. $(V, g)$ is a real vector space of dimension at least two with a time-oriented Lorentzian inner product of signature $(-, +, \dots, +)$. For $p, \xi \in V$ put $E_\xi(p) = -g(p, \xi)$.
+Setting. $(V, g)$ is a real vector space of dimension $n + 1$ ($n \ge 0$) with a time-oriented Lorentzian inner product of signature $(-, +, \dots, +)$ (Galloway, Penrose and Floyd, and Wald assume $n \ge 1$; the statement for all $n \ge 0$, where clause 1 is vacuous at $n = 0$, is derived here). For $p, \xi \in V$ put $E_\xi(p) = -g(p, \xi)$.
 
 1. If $g(\xi, \xi) > 0$, there is a future-directed timelike $p$ with $E_\xi(p) < 0$.
 2. If $\xi$ is future-directed timelike, then $E_\xi(p) > 0$ for every nonzero future-directed causal $p$.

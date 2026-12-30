@@ -191,8 +191,8 @@ lemma simonConst_simonWeight_nonneg [Fintype V] [DecidableEq V] (G : SimpleGraph
     (boundaryTargets : Finset V) (hβ : 0 ≤ β) (hJ : ∀ e, 0 ≤ J e)
     (hcorr : ∀ x, 0 ≤ expectationJ G β (couplingIn J S) {o, x}) :
     0 ≤ simonConst S (simonWeight G β J S o) boundaryTargets :=
-  simonConst_nonneg S (simonWeight G β J S o) boundaryTargets
-    (simonWeight_nonneg G β J S o hβ hJ hcorr)
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    simonWeight_nonneg G β J S o hβ hJ hcorr _ _
 
 end Reduction
 

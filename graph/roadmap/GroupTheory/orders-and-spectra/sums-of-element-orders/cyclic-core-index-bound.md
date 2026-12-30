@@ -22,11 +22,8 @@ In particular, if $|A|\geq [G:A]$, then $K\neq 1$. Properness of $A$ is essentia
 
 ## Proof depends on
 
-The prerequisite results still to be separated are described under Expansion.
-
-## Expansion
-
-Introduce the faithful coset action of G/K with cyclic point stabilizer A/K and the bound on the order of a cyclic point stabilizer in a faithful finite transitive permutation group. Transfer that bound back to the two subgroup indices.
+- [The kernel of the action on cosets is the normal core](../../permutation-groups/group-actions/kernel-of-action-on-cosets-is-normal-core.md): $G/K$ acts faithfully and transitively on the $[G:A] \ge 2$ cosets of $A$, with point stabilizer $A/K$.
+- [Cyclic point stabilizers are smaller than the degree](../../permutation-groups/finite-permutation-groups/cyclic-point-stabilizers-are-smaller-than-the-degree.md): applied to that action, it gives $[A:K] < [G:A]$.
 
 ## Sources
 

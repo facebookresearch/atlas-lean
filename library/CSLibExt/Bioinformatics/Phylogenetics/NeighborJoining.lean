@@ -912,68 +912,16 @@ private lemma sepI_union {X : Type*} [Fintype X] [DecidableEq X] {B a b c : Fins
   have hna := not_out_of_in (B := B) ha
   have hnb := not_out_of_in (B := B) hb
   have hnc := not_out_of_in (B := B) hc
-  have hna' : a ⊆ univ \ B → ¬ a ⊆ B := fun h h' => hna h' h
-  have hnb' : b ⊆ univ \ B → ¬ b ⊆ B := fun h h' => hnb h' h
-  have hnc' : c ⊆ univ \ B → ¬ c ⊆ B := fun h h' => hnc h' h
-  unfold sepI
-  simp only [Finset.union_subset_iff]
-  by_cases hai : a ⊆ B
-  · by_cases hbi : b ⊆ B
-    · simp only [hai, hbi, hna hai, hnb hbi, true_and, and_false, ite_false]
-      split_ifs <;> norm_num
-    · by_cases hbo : b ⊆ univ \ B
-      · -- `a ∪ b` is split by `B`, so `c` lies on one side
-        have hcio : c ⊆ B ∨ c ⊆ univ \ B := by
-          rcases in_or_out_of_cpt (s := c) cBU (Finset.disjoint_union_left.mpr ⟨hac, hbc⟩)
-            (fun h => hbi (Finset.union_subset_iff.mp h).2)
-            (fun h => hna hai (Finset.union_subset_iff.mp h).1) with h | h
-          · exact Or.inl h.1
-          · exact Or.inr h.1
-        rcases hcio with h | h
-        · simp only [hai, hbi, hbo, hna hai, h, hnc h, and_false,
-            and_true, ite_false, ite_true]
-          norm_num
-        · simp only [hai, hbi, hbo, hna hai, h, hnc' h, and_false,
-            and_true, ite_false, ite_true]
-          norm_num
-      · rcases in_or_out_of_cpt (s := c) cBb hbc hbi hbo with h | h
-        · simp only [hai, hbi, hbo, hna hai, h.1, hnc h.1, and_false,
-            ite_false]
-          norm_num
-        · exact absurd hai (hna' (h.2 a hab.symm))
-  · by_cases hao : a ⊆ univ \ B
-    · by_cases hbo : b ⊆ univ \ B
-      · simp only [hai, hao, hbo, hnb' hbo, true_and, false_and, and_false, ite_false]
-        split_ifs <;> norm_num
-      · by_cases hbi : b ⊆ B
-        · have hcio : c ⊆ B ∨ c ⊆ univ \ B := by
-            rcases in_or_out_of_cpt (s := c) cBU (Finset.disjoint_union_left.mpr ⟨hac, hbc⟩)
-              (fun h => hai (Finset.union_subset_iff.mp h).1)
-              (fun h => hbo (Finset.union_subset_iff.mp h).2) with h | h
-            · exact Or.inl h.1
-            · exact Or.inr h.1
-          rcases hcio with h | h
-          · simp only [hai, hbi, hbo, hao, h, hnc h, and_false,
-              and_true, ite_false, ite_true]
-            norm_num
-          · simp only [hai, hbi, hbo, hao, h, hnc' h, and_false,
-              and_true, ite_false, ite_true]
-            norm_num
-        · rcases in_or_out_of_cpt (s := c) cBb hbc hbi hbo with h | h
-          · exact absurd (h.2 a hab.symm) hai
-          · simp only [hai, hbi, hbo, hao, h.1, hnc' h.1, and_false,
-              and_true, ite_false]
-            norm_num
-    · -- `a` is split by `B`: `b` and `c` lie on the same side
-      rcases in_or_out_of_cpt (s := c) cBa hac hai hao with h | h
-      · have hbB := h.2 b hab
-        simp only [hai, hao, hbB, hnb hbB, h.1, hnc h.1, and_false,
-          and_true, ite_false]
-        norm_num
-      · have hbB := h.2 b hab
-        simp only [hai, hao, hbB, hnb' hbB, h.1, hnc' h.1, and_false,
-          and_true, ite_false]
-        norm_num
+  -- If `B` cuts a cluster, all the other clusters lie together on one side.
+  have outside {r s : Finset X} (hr : Cpt B r) (hrs : Disjoint r s)
+      (hi : ¬ r ⊆ B) (ho : ¬ r ⊆ univ \ B) : s ⊆ B ∨ s ⊆ univ \ B :=
+    (in_or_out_of_cpt hr hrs hi ho).imp And.left And.left
+  have cutA := outside cBa (Finset.disjoint_union_right.mpr ⟨hab, hac⟩)
+  have cutB := outside cBb (Finset.disjoint_union_right.mpr ⟨hab.symm, hbc⟩)
+  have cutU := outside cBU (Finset.disjoint_union_left.mpr ⟨hac, hbc⟩)
+  simp only [Finset.union_subset_iff] at cutA cutB cutU
+  simp only [sepI, Finset.union_subset_iff]
+  grind only
 
 private lemma treeD_union {X : Type*} [Fintype X] [DecidableEq X] {E : Type*} [Fintype E]
     {A : E → Finset X} (w : E → ℝ) (hA : SplitSys A) {a b c : Finset X} {ea eb eU : E}
@@ -1445,39 +1393,16 @@ private lemma inv_join {X : Type*} [Fintype X] [DecidableEq X] {E : Type*}
         rcases mem_joined_iff.mp ht with rfl | ⟨ht, -, -⟩
         · exact hU
         · exact h t ht
-      have hone : ∀ c ∈ S, (A e = c ∨ univ \ A e = c) → A e ∈ insert (a ∪ b) C ∨
-          univ \ A e ∈ insert (a ∪ b) C ∨ (A e).card ≤ 1 ∨ (univ \ A e).card ≤ 1 := by
-        intro c hc hce
-        rcases hce with h' | h' <;> rcases hI.small c hc with h1 | h1 <;> rw [← h'] at h1
-        · exact Or.inr (Or.inr (Or.inl h1.le))
-        · exact Or.inl (Finset.mem_insert_of_mem h1)
-        · exact Or.inr (Or.inr (Or.inr h1.le))
-        · exact Or.inr (Or.inl (Finset.mem_insert_of_mem h1))
+      -- When the join crosses the split, one side is an old cluster.
+      have small {s : Finset X} (hs : s ∈ S) : s.card ≤ 1 ∨ s ∈ insert (a ∪ b) C :=
+        (hI.small s hs).imp (fun h1 => h1.le) Finset.mem_insert_of_mem
+      have ha₁ := small ha
+      have hb₁ := small hb
       rcases h a ha with ha' | ha' <;> rcases h b hb with hb' | hb'
       · exact Or.inr (Or.inr (Or.inr (Or.inr (hact (Or.inl (Finset.union_subset ha' hb'))))))
-      · rcases eq_of_cpt_union hane hbne hcU ha' hb' with h' | h'
-        · rcases hone a ha (Or.inl h') with h'' | h'' | h'' | h''
-          · exact Or.inl h''
-          · exact Or.inr (Or.inl h'')
-          · exact Or.inr (Or.inr (Or.inl h''))
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h'')))
-        · rcases hone b hb (Or.inr h') with h'' | h'' | h'' | h''
-          · exact Or.inl h''
-          · exact Or.inr (Or.inl h'')
-          · exact Or.inr (Or.inr (Or.inl h''))
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h'')))
-      · rcases eq_of_cpt_union hbne hane (Finset.union_comm a b ▸ hcU) hb' ha'
-          with h' | h'
-        · rcases hone b hb (Or.inl h') with h'' | h'' | h'' | h''
-          · exact Or.inl h''
-          · exact Or.inr (Or.inl h'')
-          · exact Or.inr (Or.inr (Or.inl h''))
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h'')))
-        · rcases hone a ha (Or.inr h') with h'' | h'' | h'' | h''
-          · exact Or.inl h''
-          · exact Or.inr (Or.inl h'')
-          · exact Or.inr (Or.inr (Or.inl h''))
-          · exact Or.inr (Or.inr (Or.inr (Or.inl h'')))
+      · rcases eq_of_cpt_union hane hbne hcU ha' hb' with he | he <;> rw [he] <;> tauto
+      · rcases eq_of_cpt_union hbne hane (Finset.union_comm a b ▸ hcU) hb' ha' with he | he <;>
+          rw [he] <;> tauto
       · exact Or.inr (Or.inr (Or.inr (Or.inr (hact (Or.inr (Finset.union_subset ha' hb'))))))
 
 /-- Joining two clusters whose union is a side keeps the cluster dissimilarity equal to the

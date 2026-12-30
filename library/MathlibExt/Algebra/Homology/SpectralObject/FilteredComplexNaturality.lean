@@ -18,11 +18,12 @@ public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 /-!
 # Naturality of spectral objects from monomorphic complex diagrams
 
-A natural transformation between diagrams induces canonical maps on all interval
-quotients. For monomorphic cochain diagrams, these quotient maps commute with the
-connecting homology morphisms and therefore give a morphism of the constructed spectral
-objects. The construction preserves identities and composition; category, morphism and
-index universes are independent. No connecting-map compatibility is an input.
+A natural transformation between diagrams in a category with zero morphisms and cokernels
+induces canonical maps on all interval quotients. For monomorphic cochain diagrams, these
+quotient maps commute with the connecting homology morphisms and therefore give a morphism
+of the constructed spectral objects. The construction preserves identities and
+composition; category, morphism and index universes are independent. No connecting-map
+compatibility is an input.
 -/
 
 @[expose] public section
@@ -36,7 +37,9 @@ universe u v uI vI
 
 namespace CategoryTheory.Abelian.SpectralObject
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+section Cokernels
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasCokernels C]
   {ι : Type uI} [Category.{vI} ι]
   {F G H : ι ⥤ C}
 
@@ -106,7 +109,12 @@ def intervalQuotientSequenceNatMap (η : F ⟶ G) (S : ComposableArrows ι 2) :
     exact ((intervalQuotientNatTrans η).naturality
       ((mapFunctorArrows ι 0 2 1 2 2).app S)).symm
 
+end Cokernels
+
 section Cochain
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+  {ι : Type uI} [Category.{vI} ι]
 
 variable {F G H : ι ⥤ CochainComplex C ℤ}
 

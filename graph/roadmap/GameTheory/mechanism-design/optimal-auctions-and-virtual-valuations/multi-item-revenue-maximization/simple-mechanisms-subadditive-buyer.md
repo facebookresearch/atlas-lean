@@ -8,7 +8,7 @@ Generalize the core-tail decomposition: subadditivity allows splitting the value
 
 ## Depends on
 
-- [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
+- [Separate-selling revenue SREV of an additive buyer with independent item values](additive-buyer-srev-brev-rev.md)
 
 ## Proof depends on
 

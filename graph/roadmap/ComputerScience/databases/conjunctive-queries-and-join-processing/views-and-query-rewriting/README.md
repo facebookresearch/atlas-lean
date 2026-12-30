@@ -12,15 +12,23 @@
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
 - [Determinacy of finite regular path queries is undecidable](determinacy-of-finite-regular-path-queries.md)
 - [Determinacy of regular path queries is undecidable](determinacy-of-regular-path-queries-is-undecidable.md)
+- [Finite non-determinacy of regular path queries is recursively enumerable](finite-nondeterminacy-of-regular-path-queries-is-recognizable.md)
 - [Finite determinacy of conjunctive queries is undecidable](finite-determinacy-of-cqs-is-undecidable.md)
 - [Unrestricted determinacy of conjunctive queries is undecidable](unrestricted-cq-determinacy-is-undecidable.md)
 - [Disjunctive mappings and UCQ rewritings over the source](disjunctive-mappings-and-source-rewritings.md)
 - [Disjunctive mapping rewritability is undecidable](disjunctive-mapping-rewritability-undecidable.md)
 - [First-order queries over unary conjunctive views](first-order-unary-conjunctive-view-queries.md)
-- [Finite satisfiability of first-order queries over unary conjunctive views with inequalities is undecidable](ucv-queries-with-inequality-views-undecidable.md)
+- [Finite satisfiability of first-order queries over unary conjunctive views with inequalities is undecidable](finite-satisfiability-over-inequality-views-undecidable.md)
+- [The unary views encoding a counter-machine run](counter-machine-conditions-in-unary-views.md)
+- [Finite models of the counter-machine conditions carry a halting run](finite-models-of-the-counter-machine-conditions.md)
 - [Bidirectional lenses](bidirectional-lenses/README.md)
 - [Of Total well Behaved On iff](of-total-well-behaved-on-iff.md)
 - [Of Total very Well Behaved On iff](of-total-very-well-behaved-on-iff.md)
 - [Structures on the domain `ℕ`](structure.md)
 - [Satisfaction of a query body in a structure](struct-satisfies.md)
 - [Answers of a query in a structure](struct-answers.md)
+- [The empty-tape output sets are recursively inseparable](empty-tape-output-sets-are-recursively-inseparable.md) — no decidable test separates machines returning $1$ from machines returning $0$ on the empty tape.
+- [Finite and impossible grid shadings are recursively inseparable](finite-and-impossible-grid-shadings-are-inseparable.md) — separates the finite-witness case from the case with no shading at all.
+- [Escape characterizes path-query nondeterminacy](escape-characterizes-path-query-nondeterminacy.md) — red–green requests turn unrestricted nondeterminacy into a winning-strategy condition.
+- [Reduction from grid shading to finite path-query determinacy](grid-shading-to-finite-path-query-determinacy.md) — finite shadings give finite counterexamples, while impossible shadings give unrestricted determinacy.
+- [The disjunctive mapping instance associated with a datalog rewriting instance](datalog-to-disjunctive-mapping-instance.md)

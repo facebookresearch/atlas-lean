@@ -253,13 +253,6 @@ theorem optimum_succ_le {n k : ℕ} (hk : k < n) (T : Fin n → Tree V)
 section
 omit [Fintype I]
 
-/-- Within the observed union, maximum-weight spanning arborescences are exactly the
-minimum-distance spanning trees of that union. Both optimizations use the same domain. -/
-theorem union_min_iff_max [Finite V] (T : I → Tree V) (A : Finset I) (R : Tree V) :
-    (R.1 ⊆ support T A ∧ ∀ S : Tree V, S.1 ⊆ support T A → cost T A R ≤ cost T A S) ↔
-      (R.1 ⊆ support T A ∧ ∀ S : Tree V, S.1 ⊆ support T A → weight T A S ≤ weight T A R) :=
-  and_congr_right' (forall_congr' fun S ↦ imp_congr_right fun _ ↦ cost_le_iff_weight_le T A R S)
-
 /-- A nonempty input family has a distance-minimizing spanning arborescence in its union. This
 minimum compares only against trees supported on the union, not trees using unseen edges. -/
 theorem exists_union_min (T : I → Tree V) (A : Finset I) (hA : A.Nonempty) :

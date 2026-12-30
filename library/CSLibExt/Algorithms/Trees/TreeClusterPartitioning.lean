@@ -583,15 +583,6 @@ private theorem sameCluster_insert_nil {C : Finset (List Bool)} {p q : List Bool
     · exact ⟨fun _ => List.nil_prefix, fun _ => List.nil_prefix⟩
     · exact h s hs
 
-private theorem rootConnected_insert_nil {C : Finset (List Bool)} {p : List Bool} :
-    RootConnected (insert [] C) p ↔ RootConnected C p := by
-  constructor
-  · intro h s hs; exact h s (Finset.mem_insert_of_mem hs)
-  · intro h s hs hne
-    rcases Finset.mem_insert.1 hs with rfl | hs
-    · exact absurd rfl hne
-    · exact h s hs hne
-
 private theorem clusters_insert_nil (T : BranchLengthTree Lf) (C : Finset (List Bool)) :
     clusters T (insert [] C) = clusters T C := by
   simp only [clusters]

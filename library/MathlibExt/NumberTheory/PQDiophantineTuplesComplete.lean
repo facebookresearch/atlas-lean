@@ -89,19 +89,6 @@ namespace PQDiophantineTuplesCompleteHelpers
 
 /-! ### Part 1: Factorization, divisibility, and valuation-minimum helpers -/
 
-private theorem eq_pow_padicValNat_mul_pow_padicValNat {p q n : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (hn : n ≠ 0) (hs : n.primeFactors ⊆ {p, q}) :
-    n = p ^ padicValNat p n * q ^ padicValNat q n := by
-  let : Fact p.Prime := ⟨hp⟩
-  let : Fact q.Prime := ⟨hq⟩
-  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_eq_factorization hp,
-    Nat.multiplicity_eq_factorization hq]
-  calc
-    n = n.factorization.prod (· ^ ·) := (Nat.prod_factorization_pow_eq_self hn).symm
-    _ = ∏ r ∈ ({p, q} : Finset ℕ), r ^ n.factorization r :=
-      n.factorization.prod_of_support_subset hs (· ^ ·) (fun _ _ ↦ pow_zero _)
-    _ = _ := Finset.prod_pair hpq
-
 private theorem factor_of_mem {p q a b c d x y : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (hS : IsSDiophantineTuple {p, q} {a, b, c, d})
     (hx : x ∈ ({a, b, c, d} : Finset ℕ)) (hy : y ∈ ({a, b, c, d} : Finset ℕ)) (hxy : x ≠ y) :
@@ -201,30 +188,11 @@ private theorem extra_pattern_impossible {p q a b c d : ℕ} (hp : p.Prime) (hq 
   have hq4_ac : q ^ β₄ ∣ a * c + 1 :=
     h₂ ▸ dvd_mul_of_dvd_right (pow_dvd_pow q hβ₄₂.le) _
   have hqb : q ^ β₄ < b := lt_of_dvd_mul_add_one ha hab hq4_ac hq4_bc
-  have hs14 : a * b + 1 ∣ b * c + 1 := by
-    rw [h₁, h₄, ← hα₁₄]
-    exact Nat.mul_dvd_mul_left _ (pow_dvd_pow q hβ₁₄.le)
-  have hca : a * b + 1 ∣ c - a := by
-    have h1 : a * b + 1 ∣ a * b + 1 := dvd_rfl
-    have h2 : a * b + 1 ∣ c * b + 1 := by rwa [mul_comm c b]
-    exact dvd_sub_of_dvd_mul_add_one (hab.trans hbc) h1 h2
-  obtain ⟨v, hv⟩ := hca
-  have hvpos : 0 < v := by
-    by_contra! h0
-    have : v = 0 := by omega
-    rw [this, mul_zero] at hv
-    omega
-  have hc_eq : c = a + (a * b + 1) * v := by omega
   have hqsplit : b * c + 1 = (a * b + 1) * q ^ (β₄ - β₁) := by
     rw [h₁, h₄, ← hα₁₄, mul_assoc, ← pow_add, Nat.add_sub_of_le hβ₁₄.le]
-  have hbv : b * v + 1 = q ^ (β₄ - β₁) := by
-    apply Nat.eq_of_mul_eq_mul_left (Nat.succ_pos (a * b))
-    calc (a * b + 1) * (b * v + 1) = b * (a + (a * b + 1) * v) + 1 := by ring
-      _ = b * c + 1 := by rw [← hc_eq]
-      _ = (a * b + 1) * q ^ (β₄ - β₁) := hqsplit
-  have hble : b < q ^ (β₄ - β₁) := by
-    have : b ≤ b * v := Nat.le_mul_of_pos_right b hvpos
-    omega
+  have hble : b < q ^ (β₄ - β₁) :=
+    lt_quotient_of_mul_add_one_eq_mul (hab.trans hbc) (ha.trans hab) (mul_one _).symm
+      (by rwa [mul_comm c b])
   have hqle : q ^ (β₄ - β₁) ≤ q ^ β₄ := Nat.pow_le_pow_right hq.one_lt.le (Nat.sub_le _ _)
   omega
 
@@ -444,23 +412,10 @@ private theorem caseV_impossible {a b c K : ℕ} (ha : 0 < a) (hab : a < b) (hbc
     (h4 : b * c + 1 = (a * b + 1) * K) (hK_ac : K ∣ a * c + 1) (hK_bc : K ∣ b * c + 1) :
     False := by
   have hKb : K < b := lt_of_dvd_mul_add_one ha hab hK_ac hK_bc
-  have hca : a * b + 1 ∣ c - a := by
-    have h2 : a * b + 1 ∣ c * b + 1 := by rw [mul_comm c b, h4]; exact dvd_mul_right _ _
-    exact dvd_sub_of_dvd_mul_add_one (hab.trans hbc) dvd_rfl h2
-  obtain ⟨v, hv⟩ := hca
-  have hvpos : 0 < v := by
-    by_contra! h0
-    have : v = 0 := by omega
-    rw [this, mul_zero] at hv
-    omega
-  have hc : c = a + (a * b + 1) * v := by omega
-  have hbv : b * v + 1 = K := by
-    apply Nat.eq_of_mul_eq_mul_left (Nat.succ_pos (a * b))
-    calc (a * b + 1) * (b * v + 1) = b * (a + (a * b + 1) * v) + 1 := by ring
-      _ = b * c + 1 := by rw [← hc]
-      _ = (a * b + 1) * K := h4
-  have : b ≤ b * v := Nat.le_mul_of_pos_right b hvpos
-  omega
+  have hbK : b < K :=
+    lt_quotient_of_mul_add_one_eq_mul (hab.trans hbc) (ha.trans hab) (mul_one _).symm
+      (by rwa [mul_comm c b])
+  exact hKb.not_ge hbK.le
 
 /-- Eliminates Table 2 Cases VII and XIV (`bc + 1 = X * Y` with `X < b` and `Y < c`). -/
 private theorem impossible_of_bc_factor_lt {b c X Y : ℕ}
@@ -609,24 +564,9 @@ private theorem caseII_IV_impossible_of_products {a b c d P T M U : ℕ}
     (h₅ : b * d + 1 = P * M * T) (h₆ : c * d + 1 = P * M * U) : False := by
   have hPpos : 0 < P := h₁ ▸ Nat.succ_pos _
   have hTpos : 0 < T := by omega
-  -- `c = b + P * v` with `a * v + 1 = T`, hence `a < T`
-  have hcb : P ∣ c - b := by
-    have h1 : P ∣ b * a + 1 := by rw [mul_comm, h₁]
-    have h2 : P ∣ c * a + 1 := by rw [mul_comm, h₂]; exact dvd_mul_right P T
-    exact dvd_sub_of_dvd_mul_add_one hbc h1 h2
-  obtain ⟨v, hv⟩ := hcb
-  have hvpos : 0 < v := by
-    by_contra! h0; have : v = 0 := by omega
-    rw [this, mul_zero] at hv; omega
-  have hc_eq : c = b + P * v := by omega
-  have hav : a * v + 1 = T := by
-    apply Nat.eq_of_mul_eq_mul_left hPpos
-    calc P * (a * v + 1) = a * (b + P * v) + 1 := by rw [← h₁]; ring
-      _ = a * c + 1 := by rw [← hc_eq]
-      _ = P * T := h₂
-  have haT : a < T := by
-    have : a ≤ a * v := Nat.le_mul_of_pos_right a hvpos
-    omega
+  have haT : a < T :=
+    lt_quotient_of_mul_add_one_eq_mul (m := P) (u := 1) hbc ha
+      (by rw [mul_comm b a, h₁, mul_one]) (by rwa [mul_comm c a])
   -- `d = a + P * w` with `b * w + 1 = M * T`
   have hda : P ∣ d - a := by
     have h1 : P ∣ a * b + 1 := h₁ ▸ dvd_rfl
@@ -640,19 +580,7 @@ private theorem caseII_IV_impossible_of_products {a b c d P T M U : ℕ}
       _ = b * d + 1 := by rw [← hd_eq]
       _ = P * (M * T) := by rw [h₅, mul_assoc]
   -- `d < U` and `b * U < c * T`, giving `a * b * w < T^2` and hence `a * M ≤ T`
-  have hUT : T < U := by
-    have h : b * d + 1 < c * d + 1 := by nlinarith
-    rw [h₅, h₆] at h
-    exact Nat.lt_of_mul_lt_mul_left h
-  have hdU : d < U := by
-    have hcop_d : d.Coprime (P * M) :=
-      Nat.Coprime.of_dvd_right (h₅ ▸ dvd_mul_right (P * M) T) (by simp)
-    have hdvd : d ∣ U - T := by
-      apply hcop_d.dvd_of_dvd_mul_left
-      rw [Nat.mul_sub, ← h₆, ← h₅, Nat.add_sub_add_right, ← Nat.sub_mul]
-      exact dvd_mul_left d (c - b)
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hUT) hdvd
-    omega
+  have hdU : d < U := lt_quotient_of_mul_add_one_eq_mul hbc (by omega) h₅ h₆
   have hbU : b * U < c * T := by
     apply Nat.lt_of_mul_lt_mul_left (a := P * M)
     calc P * M * (b * U) = b * (P * M * U) := by ring
@@ -708,90 +636,6 @@ private theorem caseII_IV_impossible_of_products {a b c d P T M U : ℕ}
   subst hMT
   have := (Nat.coprime_self M).1 hcop
   omega
-
-/-- Eliminates Table 1 Case III with `β₁ > 0` (elementary, all primes `p ≠ q`). -/
-private theorem caseIII_pos_impossible {a b c d P B K M L : ℕ}
-    (ha : 0 < a) (hab : a < b) (hbc : b < c) (hcd : c < d) (hP : 0 < P) (hB : 2 ≤ B)
-    (h₁ : a * b + 1 = P * B) (h₂ : a * c + 1 = B * K * L)
-    (h₃ : a * d + 1 = P * B * K) (h₄ : b * c + 1 = B * K * (P * M))
-    (h₆ : P * M * B ∣ c * d + 1) : False := by
-  have hc : 0 < c := ha.trans (hab.trans hbc)
-  have hpb : 0 < P * B := Nat.mul_pos hP (by omega)
-  have hcD : c < P * M := by
-    have hlt : L < P * M := by
-      have h : a * c + 1 < b * c + 1 := by nlinarith
-      rw [h₂, h₄] at h
-      exact Nat.lt_of_mul_lt_mul_left h
-    have hcop : c.Coprime (B * K) :=
-      Nat.Coprime.of_dvd_right (h₂ ▸ dvd_mul_right (B * K) L) (by simp)
-    have hdvd : c ∣ P * M - L := by
-      apply hcop.dvd_of_dvd_mul_left
-      rw [Nat.mul_sub, ← h₄, ← h₂, Nat.add_sub_add_right, ← Nat.sub_mul]
-      exact dvd_mul_left c (b - a)
-    have hLpos : 0 < L := by
-      cases L with
-      | zero => simp at h₂
-      | succ _ => exact Nat.succ_pos _
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) hdvd
-    omega
-  have hBK : B * K ≤ b := by
-    by_contra! h
-    have hle := Nat.mul_le_mul (show b + 1 ≤ B * K by omega) (show c + 1 ≤ P * M by omega)
-    rw [← h₄] at hle
-    nlinarith
-  have hca : P * B ∣ c - a := by
-    have h2 : P * B ∣ c * b + 1 := by rw [mul_comm c b, h₄]; exact ⟨M * K, by ring⟩
-    exact dvd_sub_of_dvd_mul_add_one (hab.trans hbc) (h₁ ▸ dvd_rfl) h2
-  obtain ⟨w, hw⟩ := hca
-  have hwpos : 0 < w := by
-    by_contra! h0; have : w = 0 := by omega
-    rw [this, mul_zero] at hw; omega
-  have hc_eq : c = a + P * B * w := by omega
-  have hbw : b * w + 1 = M * K := by
-    apply Nat.eq_of_mul_eq_mul_left hpb
-    calc P * B * (b * w + 1) = b * (a + P * B * w) + 1 := by rw [← h₁]; ring
-      _ = b * c + 1 := by rw [← hc_eq]
-      _ = P * B * (M * K) := by rw [h₄]; ring
-  have hwM : B * w < M := by
-    apply Nat.lt_of_mul_lt_mul_left (a := K)
-    calc K * (B * w) = B * K * w := by ring
-      _ ≤ b * w := Nat.mul_le_mul_right w hBK
-      _ < M * K := by omega
-      _ = K * M := mul_comm M K
-  have hdb : P * M * B ∣ d - b := by
-    have h1 : P * M * B ∣ b * c + 1 := ⟨K, by rw [h₄]; ring⟩
-    have h2 : P * M * B ∣ d * c + 1 := by rwa [mul_comm d c]
-    exact dvd_sub_of_dvd_mul_add_one (hbc.trans hcd) h1 h2
-  obtain ⟨z, hz⟩ := hdb
-  have hzpos : 0 < z := by
-    by_contra! h0; have : z = 0 := by omega
-    rw [this, mul_zero] at hz; omega
-  have hd_eq : d = b + P * M * B * z := by omega
-  have haz : a * M * z + 1 = K := by
-    apply Nat.eq_of_mul_eq_mul_left hpb
-    calc P * B * (a * M * z + 1) = (P * B) + a * (P * B) * M * z := by ring
-      _ = (a * b + 1) + a * (P * B) * M * z := by rw [← h₁]
-      _ = a * (b + P * M * B * z) + 1 := by ring
-      _ = a * d + 1 := by rw [← hd_eq]
-      _ = P * B * K := h₃
-  have haMK : a * M < K := by
-    have : a * M ≤ a * M * z := Nat.le_mul_of_pos_right _ hzpos
-    omega
-  have hcform : c = a * M * K + w := calc
-    c = a + P * B * w := hc_eq
-    _ = a + (a * b + 1) * w := by rw [← h₁]
-    _ = a * (b * w + 1) + w := by ring
-    _ = a * M * K + w := by rw [hbw]; ring
-  have hKac : K ∣ a * c + 1 := h₂ ▸ dvd_mul_of_dvd_left (dvd_mul_left K B) L
-  have hKaw : K ∣ a * w + 1 := by
-    have heq : a * c + 1 = a * (a * M) * K + (a * w + 1) := by rw [hcform]; ring
-    exact (Nat.dvd_add_iff_right (dvd_mul_left K (a * (a * M)))).2 (heq ▸ hKac)
-  have hlt : a * w + 1 < K := by
-    have h1 : w + 1 ≤ B * w := by nlinarith
-    have h2 : a * w + 1 ≤ a * (B * w) := by nlinarith
-    have h3 : a * (B * w) < a * M := Nat.mul_lt_mul_of_pos_left hwM ha
-    omega
-  exact (not_lt_of_ge (Nat.le_of_dvd (Nat.succ_pos _) hKaw)) hlt
 
 end PQDiophantineTuplesCompleteHelpers
 
@@ -1174,7 +1018,7 @@ public theorem not_exists_sDiophantine_quadruple_of_mod_four_eq_three {p q : ℕ
       set β₃ := padicValNat q (a * d + 1)
       set β₅ := padicValNat q (b * d + 1)
       by_cases hβ₁ : 0 < β₁
-      · -- `β₁ > 0`: `caseIII_pos_impossible`
+      · -- `β₁ > 0`: `sDiophantine_caseIII_impossible_of_products`
         have hB : 2 ≤ q ^ β₁ := hq.two_le.trans (by
           simpa only [pow_one] using pow_le_pow_right₀ hq.one_lt.le hβ₁)
         have hqsplit : q ^ β₃ = q ^ β₁ * q ^ (β₃ - β₁) := by
@@ -1192,7 +1036,8 @@ public theorem not_exists_sDiophantine_quadruple_of_mod_four_eq_three {p q : ℕ
         have h6' : p ^ α₁ * p ^ (α₄ - α₁) * q ^ β₁ ∣ c * d + 1 := by
           rw [h₆, ← h.2.2.2.2.2.2.1, ← hpsplit]
           exact Nat.mul_dvd_mul_right (pow_dvd_pow p (by omega)) _
-        exact caseIII_pos_impossible ha hab hbc hcd (pow_pos hp.pos _) hB h₁ h2' h3' h4' h6'
+        exact sDiophantine_caseIII_impossible_of_products ha hab hbc hcd (pow_pos hp.pos _) hB
+          h₁ h2' h3' h4' h6'
       · -- `β₁ = 0`: either `q = 2` (parity) or `q ≠ 2` (System 4)
         have hβ₁0 : β₁ = 0 := by omega
         by_cases hq2 : q = 2

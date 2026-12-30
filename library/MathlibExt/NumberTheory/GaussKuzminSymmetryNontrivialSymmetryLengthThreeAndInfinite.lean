@@ -65,14 +65,14 @@ private theorem determinant (a : List ℕ) :
     rw [convergentMatrix_cons, Matrix.det_mul, ih]
     simp [Matrix.det_fin_two, pow_succ, mul_comm]
 
-private theorem reverse_matrix (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
+private theorem reverse_matrix (a : List ℕ) :
     convergentMatrix a.reverse = (convergentMatrix a).transpose := by
-  rw [(convergentMatrix_reverse_append_cons a ha 1 (by decide)).1]
+  rw [(convergentMatrix_reverse_append_cons a 1).1]
   exact (Matrix.eta_fin_two (convergentMatrix a).transpose).symm
 
-private theorem characteristic_reverse (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
+private theorem characteristic_reverse (a : List ℕ) :
     characteristicNumber a.reverse = characteristicNumber a := by
-  simp [characteristicNumber, reverse_matrix a ha, mul_comm]
+  simp [characteristicNumber, reverse_matrix a, mul_comm]
 
 /-- For a string `a` of positive integers, the entries of `convergentMatrix a` cast to `ℝ` satisfy
 `0 ≤ M₀₁`, `0 ≤ M₀₀`, `0 ≤ M₁₀`, `0 < M₁₁` and `M₀₀ * M₁₁ - M₀₁ * M₁₀ = (-1) ^ a.length`. -/
@@ -94,7 +94,7 @@ private theorem cylinder_interval (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) :
           ((convergentMatrix a 1 1 : ℝ) + (convergentMatrix a 1 0 : ℝ))) := by
   have hr : ∀ x ∈ a.reverse, 0 < x := fun x hx => ha x (List.mem_reverse.mp hx)
   have h := (cfCylinder_reverse_append_cons_ae_eq a.reverse hr 1 (by decide)).1
-  simp only [List.reverse_reverse, List.length_reverse, reverse_matrix a ha,
+  simp only [List.reverse_reverse, List.length_reverse, reverse_matrix a,
     Matrix.transpose_apply] at h
   obtain ⟨-, -, hr0, hq, hd⟩ := convergentMatrix_real_bounds_and_det a ha
   have hsum : (0 : ℝ) < (convergentMatrix a 1 1 : ℝ) + (convergentMatrix a 1 0 : ℝ) := by linarith
@@ -218,14 +218,14 @@ private theorem triple (x y z : ℕ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
   have hc := (gaussKuzminMass_eq_iff_characteristicNumber_eq b [x, y, z] hb ha
     (congrArg (· % 2) hp.length_eq)).1 hm
   have hrev : characteristicNumber [z, y, x] = characteristicNumber [x, y, z] :=
-    characteristic_reverse [x, y, z] ha
+    characteristic_reverse [x, y, z]
   rcases permutations_three x y z b hp with rfl | rfl | rfl | rfl | rfl | rfl
   · exact hn rfl
   · have hyz : y ≠ z := by intro h; subst z; exact hn rfl
     have h := characteristicNumber_swap_ne z y x hz hy hx hyz.symm
     apply h
     have hc' : characteristicNumber [y, z, x] = characteristicNumber [x, z, y] :=
-      characteristic_reverse [x, z, y] hb
+      characteristic_reverse [x, z, y]
     exact hrev.trans (hc.symm.trans hc'.symm)
   · have hxy : x ≠ y := by intro h; subst y; exact hn rfl
     exact characteristicNumber_swap_ne x y z hx hy hz hxy hc.symm
@@ -233,7 +233,7 @@ private theorem triple (x y z : ℕ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
     exact characteristicNumber_swap_ne z y x hz hy hx hyz.symm (hrev.trans hc.symm)
   · have hxy : x ≠ y := by intro h; subst y; exact hr rfl
     have hc' : characteristicNumber [y, x, z] = characteristicNumber [z, x, y] :=
-      characteristic_reverse [z, x, y] hb
+      characteristic_reverse [z, x, y]
     exact characteristicNumber_swap_ne x y z hx hy hz hxy (hc.symm.trans hc'.symm)
   · exact hr rfl
 
@@ -259,10 +259,10 @@ private theorem append_digit (a : List ℕ) (d : ℕ) :
     convergentMatrix (a ++ [d]) = convergentMatrix a * !![0, 1; 1, (d : ℤ)] := by
   simp [convergentMatrix]
 
-private theorem stable_extend (a : List ℕ) (ha : ∀ x ∈ a, 0 < x)
+private theorem stable_extend (a : List ℕ)
     (hst : IsStableString a) (t : ℕ) : IsStableString (t :: a.reverse ++ [2 * t]) := by
   unfold IsStableString at hst ⊢
-  simp [append_matrix, convergentMatrix_cons, convergentMatrix_nil, reverse_matrix a ha, hst,
+  simp [append_matrix, convergentMatrix_cons, convergentMatrix_nil, reverse_matrix a, hst,
     Matrix.mul_apply, Fin.sum_univ_two]
   ring
 
@@ -322,7 +322,7 @@ private theorem plus_symmetry (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (hne : a 
   have hc : characteristicNumber (2 :: b.reverse ++ [1]) =
       characteristicNumber (2 :: 1 :: b) := by
     simp [characteristicNumber, append_matrix, convergentMatrix_cons, convergentMatrix_nil,
-      reverse_matrix b hb, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, hstable]
+      reverse_matrix b, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, hstable]
     ring
   have hp : (2 :: b.reverse ++ [1]).Perm (plus a) := by
     rw [hap]
@@ -386,7 +386,7 @@ private theorem stable_family (n : ℕ) (hn : 2 ≤ n) :
           have he := congrArg List.head? h
           simpa using he
         · intro t
-          refine ⟨?_, ?_, stable_extend a hpos hstable (t + 1)⟩
+          refine ⟨?_, ?_, stable_extend a hstable (t + 1)⟩
           · simp only [List.length_append, List.length_cons, List.length_reverse]
             change (f 0).length + 1 + 1 = n
             omega
@@ -435,7 +435,7 @@ public theorem isStableString_families :
       ∀ n : ℕ, 2 ≤ n →
         {a : List ℕ | a.length = n ∧ (∀ x ∈ a, 0 < x) ∧ IsStableString a}.Infinite := by
   refine ⟨fun t _ => ⟨stable_pair t, stable_triple t⟩,
-    fun a ha hs t _ => stable_extend a ha hs t, ?_⟩
+    fun a _ hs t _ => stable_extend a hs t, ?_⟩
   intro n hn
   obtain ⟨f, hf, hmem⟩ := stable_family n hn
   refine (Set.infinite_range_of_injective hf).mono ?_

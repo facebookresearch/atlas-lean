@@ -522,10 +522,6 @@ private theorem circleSeries_hasSum_sq {u : ℕ → ℂ} (hu : Summable (fun n =
   exact (circleHasSum_natCast_iff (f := fun k => ‖circleCoeff u k‖ ^ 2)
     (fun n => by simp only [circleCoeff, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)])).mpr hLp
 
-private theorem circleSeries_parseval {u : ℕ → ℂ} (hu : Summable (fun n => ‖u n‖)) :
-    (∫ x : AddCircle (1 : ℝ), ‖circleSeries u x‖ ^ 2 ∂haarAddCircle) = ∑' n : ℕ, ‖u n‖ ^ 2 :=
-  (circleSeries_hasSum_sq hu).tsum_eq.symm
-
 end
 
 section EFOnCircle

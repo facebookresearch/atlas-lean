@@ -9,16 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Moebius
 import Mathlib.Algebra.Polynomial.Degree.TrailingDegree
 import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
-# Möbius sums over variable powers of monic polynomials
+# Möbius and divisor sums over variable powers of monic polynomials
 
-We define the variable power and minimum exponent, and prove a bound for the Möbius sum over
-monic polynomials whose variable power has bounded degree.
+We define the variable power and minimum exponent, and bound two sums over monic polynomials
+whose variable power has bounded degree. For the unsigned sum we bound the number of monic
+divisors by separating the irreducibles of small degree from those of large degree.
 -/
 
 open Polynomial UniqueFactorizationMonoid
@@ -144,6 +146,14 @@ private theorem mul_natDegree_le (κ : F[X] → ℕ) (r : F[X]) :
   · intro hz
     obtain ⟨p, hp, hp0⟩ := Multiset.mem_map.mp hz
     exact pow_ne_zero _ (ne_zero_of_mem_normalizedFactors hp) hp0
+
+private theorem natDegree_le_div {κ : F[X] → ℕ}
+    (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {N : ℕ} {r : F[X]}
+    (hr : (kappaPow κ r).natDegree ≤ N) : r.natDegree ≤ N / kappaMin κ := by
+  let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} := ⟨⟨X, monic_X, irreducible_X⟩⟩
+  have hk : 2 ≤ kappaMin κ := le_ciInf fun P ↦ hκ P P.2.1 P.2.2
+  rw [Nat.le_div_iff_mul_le (by omega : 0 < kappaMin κ), mul_comm]
+  exact (mul_natDegree_le κ r).trans hr
 
 -- Terms divisible by p² vanish. Pair each remaining multiple of p with its quotient by p.
 open Classical in
@@ -276,15 +286,9 @@ public theorem abs_sum_moebius_kappaPow_le {F : Type*} [Field F] [Fintype F]
           ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f}, (moebius ℓ : ℝ)| ≤
       (Fintype.card F : ℝ) ^ ((N : ℝ) / kappaMin κ) := by
   classical
-  let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} := ⟨⟨X, monic_X, irreducible_X⟩⟩
-  have hk : 2 ≤ kappaMin κ := le_ciInf fun P ↦ hκ P P.2.1 P.2.2
-  have hkpos : 0 < kappaMin κ := by omega
   let d := N / kappaMin κ
   let S := {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N}
-  have hdegree {r : F[X]} (hr : r ∈ S) : r.natDegree ≤ d :=
-    (Nat.le_div_iff_mul_le hkpos).mpr (by
-      rw [mul_comm]
-      exact (mul_natDegree_le κ r).trans hr.2)
+  have hdegree {r : F[X]} (hr : r ∈ S) : r.natDegree ≤ d := natDegree_le_div hκ hr.2
   have hS : S.Finite := (finite_natDegree_le d).subset fun _ hr ↦ hdegree hr
   let s := hS.toFinset
   have hmem (r : F[X]) : r ∈ s ↔ r ∈ S := Set.Finite.mem_toFinset _
@@ -320,9 +324,184 @@ public theorem abs_sum_moebius_kappaPow_le {F : Type*} [Field F] [Fintype F]
         by exact_mod_cast hcard)
     _ ≤ (Fintype.card F : ℝ) ^ ((N : ℝ) / kappaMin κ) := by
       rw [← Real.rpow_natCast]
-      refine Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast
-        (Fintype.one_lt_card (α := F)).le) ((le_div_iff₀ (by exact_mod_cast hkpos)).mpr ?_)
-      exact_mod_cast Nat.div_mul_le_self N (kappaMin κ)
+      exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast
+        (Fintype.one_lt_card (α := F)).le) Nat.cast_div_le
+
+namespace sum_divisors_kappaPow_isBigO
+
+open abs_sum_moebius_kappaPow_le
+
+variable {F : Type*} [Field F]
+
+-- A monic divisor is determined by the multiplicities of the primes dividing g.
+open Classical in
+private theorem card_monic_dvd_le_prod {g : F[X]} (hg : g ≠ 0) :
+    Nat.card {f : F[X] // f.Monic ∧ f ∣ g} ≤
+      ∏ p ∈ (normalizedFactors g).toFinset, ((normalizedFactors g).count p + 1) := by
+  let s := normalizedFactors g
+  have hsub (f : {f : F[X] // f.Monic ∧ f ∣ g}) : normalizedFactors f.val ≤ s :=
+    (dvd_iff_normalizedFactors_le_normalizedFactors f.2.1.ne_zero hg).mp f.2.2
+  let encode (f : {f : F[X] // f.Monic ∧ f ∣ g}) (p : s.toFinset) : Fin (s.count p.val + 1) :=
+    ⟨(normalizedFactors f.val).count p.val, Nat.lt_succ_of_le
+      (Multiset.count_le_of_le _ (hsub f))⟩
+  have hinj : Function.Injective encode := by
+    intro f f' he
+    have heq : normalizedFactors f.val = normalizedFactors f'.val := by
+      apply Multiset.ext.mpr
+      intro p
+      by_cases hp : p ∈ s
+      · exact congrArg Fin.val (congrFun he ⟨p, Multiset.mem_toFinset.mpr hp⟩)
+      · rw [Multiset.count_eq_zero_of_notMem (mt (Multiset.mem_of_le (hsub f)) hp),
+          Multiset.count_eq_zero_of_notMem (mt (Multiset.mem_of_le (hsub f')) hp)]
+    apply Subtype.ext
+    simpa only [prod_normalizedFactors_eq f.2.1.ne_zero, f.2.1.normalize_eq_self,
+      prod_normalizedFactors_eq f'.2.1.ne_zero, f'.2.1.normalize_eq_self] using
+      congrArg Multiset.prod heq
+  refine (Nat.card_le_card_of_injective encode hinj).trans_eq ?_
+  rw [Nat.card_pi]
+  simp only [Nat.card_fin]
+  exact Finset.prod_coe_sort s.toFinset (fun p ↦ s.count p + 1)
+
+-- For large degrees d, b^d ≥ 2 absorbs all n+1 choices. For small degrees
+-- Bernoulli's inequality gives a constant independent of the multiplicity n.
+private theorem multiplicity_bound {b : ℝ} (hb : 1 < b) {D : ℕ} (hD : 2 < b ^ D)
+    {d : ℕ} (hd : 0 < d) (n : ℕ) :
+    (n : ℝ) + 1 ≤ (if d ≤ D then 1 + (b - 1)⁻¹ else 1) * b ^ (n * d) := by
+  have hb0 := zero_lt_one.trans hb
+  split
+  · have h : (n : ℝ) * (b - 1) ≤ b ^ n := by
+      have hpow := one_add_mul_le_pow (by linarith : -2 ≤ b - 1) n
+      rw [add_sub_cancel] at hpow
+      linarith
+    calc
+      _ ≤ b ^ n / (b - 1) + b ^ n :=
+        add_le_add ((le_div_iff₀ (by linarith : 0 < b - 1)).mpr h) (one_le_pow₀ hb.le)
+      _ = (1 + (b - 1)⁻¹) * b ^ n := by rw [div_eq_mul_inv]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (pow_le_pow_right₀ hb.le (Nat.le_mul_of_pos_right n hd)) (by positivity)
+  · rename_i h
+    rw [one_mul, mul_comm n, pow_mul]
+    exact (show (n : ℝ) + 1 ≤ 2 ^ n by exact_mod_cast Nat.lt_two_pow_self (n := n)).trans
+      (pow_le_pow_left₀ (by norm_num) (hD.le.trans (pow_le_pow_right₀ hb.le (by omega))) n)
+
+private theorem divisor_bound (F : Type*) [Field F] [Finite F] {b : ℝ} (hb : 1 < b) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ g : F[X], g ≠ 0 →
+      (Nat.card {f : F[X] // f.Monic ∧ f ∣ g} : ℝ) ≤ A * b ^ g.natDegree := by
+  classical
+  obtain ⟨D, hD⟩ := pow_unbounded_of_one_lt 2 hb
+  let small := (finite_natDegree_le (F := F) D).toFinset
+  let c := 1 + (b - 1)⁻¹
+  have hc : 1 ≤ c := le_add_of_nonneg_right (inv_nonneg.mpr (sub_nonneg.mpr hb.le))
+  have hb0 := zero_lt_one.trans hb
+  refine ⟨c ^ small.card, (one_le_pow₀ hc).trans' zero_le_one, ?_⟩
+  intro g hg
+  let s := normalizedFactors g
+  have hdeg : (∑ p ∈ s.toFinset, s.count p * p.natDegree) = g.natDegree := by
+    simpa only [Finset.sum_multiset_map_count, smul_eq_mul, Nat.cast_id] using
+      sum_natDegree_normalizedFactors g
+  have hsmall : (s.toFinset.filter fun p ↦ p.natDegree ≤ D) ⊆ small := by
+    intro p hp
+    exact (Set.Finite.mem_toFinset _).mpr (Finset.mem_filter.mp hp).2
+  calc
+    _ ≤ ∏ p ∈ s.toFinset, ((s.count p : ℝ) + 1) := by
+      exact_mod_cast card_monic_dvd_le_prod hg
+    _ ≤ ∏ p ∈ s.toFinset, (if p.natDegree ≤ D then c else 1) *
+          b ^ (s.count p * p.natDegree) := by
+      refine Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) fun p hp ↦ ?_
+      have hp' := (Polynomial.mem_normalizedFactors_iff hg).mp (Multiset.mem_toFinset.mp hp)
+      exact multiplicity_bound hb hD hp'.1.natDegree_pos _
+    _ ≤ _ := by
+      rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdeg,
+        ← Finset.prod_filter, Finset.prod_const]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hc (Finset.card_le_card hsmall))
+        (by positivity)
+
+private theorem cast_finsum_le {α : Type*} {s : Set α} (hs : s.Finite) {w : α → ℕ}
+    {B : ℝ} (hw : ∀ x ∈ s, (w x : ℝ) ≤ B) :
+    ((∑ᶠ x ∈ s, w x : ℕ) : ℝ) ≤ Nat.card s * B := by
+  rw [finsum_mem_eq_finite_toFinset_sum _ hs, Nat.cast_sum, Nat.card_eq_card_finite_toFinset hs,
+    ← nsmul_eq_mul]
+  exact Finset.sum_le_card_nsmul _ _ _ fun x hx ↦ hw x (hs.mem_toFinset.mp hx)
+
+-- The coefficients through degree d determine any polynomial of degree at most d.
+private theorem card_le_pow_succ [Fintype F] {s : Set F[X]} {d : ℕ}
+    (hs : ∀ r ∈ s, r.natDegree ≤ d) : Nat.card s ≤ Fintype.card F ^ (d + 1) := by
+  let incl : s → degreeLT F (d + 1) := fun r ↦ ⟨r.val, mem_degreeLT.mpr
+    (degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le (hs r r.2)))⟩
+  have hinj : Function.Injective incl := fun _ _ h ↦
+    Subtype.ext (congrArg (fun p : degreeLT F (d + 1) ↦ p.val) h)
+  simpa only [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin] using
+    Nat.card_le_card_of_injective _
+      ((degreeLTEquiv F (d + 1)).injective.comp hinj)
+
+end sum_divisors_kappaPow_isBigO
+
+open Filter Asymptotics abs_sum_moebius_kappaPow_le sum_divisors_kappaPow_isBigO
+
+/-- **Divisor-count bound over $\kappa$-th powers of monic polynomials.** Let $F$ be a finite
+field with $q$ elements and let $\kappa$ assign a natural number to each polynomial in $F[T]$,
+with $\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$ write
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of $\kappa(P)$
+over the monic irreducible $P$. Then for every $\varepsilon > 0$, as $N \to \infty$,
+
+$$\sum_{r \text{ monic},\ \deg r^\kappa \le N} \ \sum_{f \mid r^\kappa} \ \sum_{\ell \mid f} 1 =
+O\left(q^{(1/\kappa_{\min} + \varepsilon) N}\right),$$
+
+where $f$ runs over the monic divisors of $r^\kappa$ and $\ell$ over the monic divisors of $f$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 8, eq. (7)
+(`integers-2026-A80-lem-8`). -/
+public theorem sum_divisors_kappaPow_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ => ((∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N},
+        ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
+          Nat.card {ℓ : F[X] // ℓ.Monic ∧ ℓ ∣ f} : ℕ) : ℝ)) =O[atTop]
+      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N) := by
+  classical
+  let q : ℝ := Fintype.card F
+  have hq : 1 < q := by
+    dsimp [q]
+    exact_mod_cast Fintype.one_lt_card (α := F)
+  have hq0 := zero_lt_one.trans hq
+  let b := q ^ (ε / 2)
+  have hb : 1 < b := Real.one_lt_rpow hq (by positivity)
+  have hb0 := zero_lt_one.trans hb
+  obtain ⟨A, hA, hdiv⟩ := divisor_bound F hb
+  refine isBigO_of_le' (c := q * A ^ 2) atTop fun N ↦ ?_
+  let S := {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N}
+  have hd : ∀ r ∈ S, r.natDegree ≤ N / kappaMin κ :=
+    fun _ hr ↦ natDegree_le_div hκ hr.2
+  have hS : S.Finite := (finite_natDegree_le _).subset hd
+  have hcard : (Nat.card S : ℝ) ≤ q ^ ((N : ℝ) / kappaMin κ) * q := by
+    calc
+      _ ≤ q ^ (N / kappaMin κ + 1) := by
+        dsimp [q]
+        exact_mod_cast card_le_pow_succ hd
+      _ ≤ _ := by
+        rw [pow_succ, ← Real.rpow_natCast]
+        exact mul_le_mul_of_nonneg_right
+          (Real.rpow_le_rpow_of_exponent_le hq.le Nat.cast_div_le) hq0.le
+  have hbound (g : F[X]) (hg : g ≠ 0) (hgN : g.natDegree ≤ N) :
+      (Nat.card {f : F[X] // f.Monic ∧ f ∣ g} : ℝ) ≤ A * b ^ N :=
+    (hdiv g hg).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hb.le hgN) hA)
+  simp only [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg
+    (Real.rpow_nonneg (show 0 ≤ (Fintype.card F : ℝ) from hq0.le) _)]
+  calc
+    _ ≤ (Nat.card S : ℝ) * ((A * b ^ N) * (A * b ^ N)) := by
+      refine cast_finsum_le hS fun r hr ↦ ?_
+      have hg := (kappaPow_monic κ r).ne_zero
+      refine (cast_finsum_le (finite_monic_dvd hg) (B := A * b ^ N) fun f hf ↦
+        hbound f hf.1.ne_zero ((natDegree_le_of_dvd hf.2 hg).trans hr.2)).trans ?_
+      exact mul_le_mul_of_nonneg_right (hbound _ hg hr.2) (by positivity)
+    _ ≤ (q ^ ((N : ℝ) / kappaMin κ) * q) * ((A * b ^ N) * (A * b ^ N)) :=
+      mul_le_mul_of_nonneg_right hcard (by positivity)
+    _ = q * A ^ 2 * q ^ ((1 / (kappaMin κ : ℝ) + ε) * N) := by
+      rw [show (1 / (kappaMin κ : ℝ) + ε) * N =
+        N / (kappaMin κ : ℝ) + (ε / 2 * N + ε / 2 * N) by ring,
+        Real.rpow_add hq0, Real.rpow_add hq0, Real.rpow_mul_natCast hq0.le]
+      dsimp [b]
+      ring
 
 end
 

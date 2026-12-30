@@ -71,10 +71,6 @@ article): Section 3.2, Lemma 1 (p. 92), and its proof in the Appendix.
 -/
 theorem integral_identity_products_of_integrals
     (a b : ℝ) (f g h z : ℝ → ℝ)
-    (_hf : MeasureTheory.IntegrableOn f (Set.Icc a b) MeasureTheory.volume)
-    (_hg : MeasureTheory.IntegrableOn g (Set.Icc a b) MeasureTheory.volume)
-    (_hh : MeasureTheory.IntegrableOn h (Set.Icc a b) MeasureTheory.volume)
-    (_hz : MeasureTheory.IntegrableOn z (Set.Icc a b) MeasureTheory.volume)
     (hfg : MeasureTheory.IntegrableOn (fun x => f x * g x) (Set.Icc a b)
       MeasureTheory.volume)
     (hzh : MeasureTheory.IntegrableOn (fun x => z x * h x) (Set.Icc a b)

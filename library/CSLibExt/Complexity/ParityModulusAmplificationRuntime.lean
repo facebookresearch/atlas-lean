@@ -2170,15 +2170,6 @@ private theorem roundCursor_run (a c : Nat) (v : Option Bool) :
   simpa only [roundCursorMachine, roundLaneValue, List.append_nil] using
     cursor_run roundLaneBase roundLaneArity roundLaneCount a c v (fun _ => [])
 
-private theorem roundCursor_copyOffsets (a c : Nat) :
-    (roundOps a).filterMap (fun op => match op with
-      | .copy k => some k
-      | _ => none) =
-      [roundLaneValue a c 0, roundLaneValue a c 1, roundLaneValue a c 2, roundLaneValue a c 3,
-        roundLaneValue a c 4, roundLaneValue a c 5, roundLaneValue a c 6] := by
-  simp [roundOps, roundLaneValue, roundLaneCount, roundLaneArity, roundLaneBase]
-  omega
-
 private theorem roundCursor_copyCounts (a c : Nat) (j : Fin 7) :
     roundLaneValue a c (Fin.natAdd 7 (Fin.castAdd 9 j)) = c := by
   let k (i : Fin 7) : RoundNumericLane := Fin.natAdd 7 (Fin.castAdd 9 i)

@@ -159,10 +159,9 @@ theorem vickrey_truthful_dominant {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n)
       have hu' : vickreyUtility v (Function.update b i v) i = 0 := ite_eq_right hw'
       rw [hu, hu']
 
-/-- Individual rationality of truthful bidding for nonnegative
-valuations. -/
+/-- Individual rationality of truthful bidding for any real valuation. -/
 theorem vickrey_ir {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n)
-    (i : Fin n) {v : ℝ} (hv : 0 ≤ v) (b : Fin n → ℝ) :
+    (i : Fin n) {v : ℝ} (b : Fin n → ℝ) :
     0 ≤ vickreyUtility v (Function.update b i v) i := by
   by_cases hw' : vickreyWinner (Function.update b i v) = i
   · have hu' : vickreyUtility v (Function.update b i v) i
@@ -177,7 +176,6 @@ theorem vickrey_ir {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n)
         exact Function.update_self _ _ _
       rw [hself] at hmax
       exact hmax
-    have _ : 0 ≤ v := hv
     linarith
   · have hu' : vickreyUtility v (Function.update b i v) i = 0 := ite_eq_right hw'
     rw [hu']

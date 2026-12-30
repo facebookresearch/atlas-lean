@@ -16,14 +16,16 @@ public import MathlibExt.AlgebraicGeometry.Modules.LocallyFreeOfRank
 /-!
 # Sections vanishing to all orders at a point of an integral scheme
 
-Let `X` be an integral locally noetherian scheme, `x` a point of `X` and `E` a sheaf of modules
-on `X` that is locally free of rank `r`. The restriction of a global section `s` of `E` to the
-`n`-th infinitesimal neighbourhood `Spec 𝒪_{X,x}/𝔪_x^{n+1}` of `x` is the image of its germ in
-`E_x / 𝔪_x^{n+1} E_x`. If it vanishes for every `n`, then `s = 0`
+Let `X` be an integral scheme, `x` a point of `X` whose local ring `𝒪_{X,x}` is noetherian and
+`E` a sheaf of modules on `X` that is locally free of rank `r`. The restriction of a global
+section `s` of `E` to the `n`-th infinitesimal neighbourhood `Spec 𝒪_{X,x}/𝔪_x^{n+1}` of `x` is
+the image of its germ in `E_x / 𝔪_x^{n+1} E_x`. If it vanishes for every `n`, then `s = 0`
 (`AlgebraicGeometry.Scheme.Modules.eq_zero_of_forall_germ_mem_maximalIdeal_pow_smul_top`).
 
 The stalk `E_x` is a finitely generated module over the noetherian local ring `𝒪_{X,x}`, so
-Krull's intersection theorem puts the germ of `s` in `⋂ₙ 𝔪_x^n E_x = 0`. A section with a zero
+Krull's intersection theorem puts the germ of `s` in `⋂ₙ 𝔪_x^n E_x = 0`. Only the local ring at
+`x` needs to be noetherian; an integral locally noetherian scheme, the setting of the cited
+source, is the special case in which this holds at every point. A section with a zero
 germ vanishes on a neighbourhood of `x`; on an open where `E` has a basis its coordinates are
 functions on an integral scheme vanishing on a nonempty open subset, hence zero.
 
@@ -43,7 +45,8 @@ functions on an integral scheme vanishing on a nonempty open subset, hence zero.
 * L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), proof of Lemme 1.4.2
   of the chapter « L'image directe », p. 129: the injectivity of the restriction of the sections
   of a line bundle to the infinitesimal neighbourhoods of the unit section, of which the
-  statement here is the form at a point of an integral scheme.
+  statement here is the form at a point of an integral scheme. The integral locally noetherian
+  setting is the special case in which every local ring is noetherian.
 -/
 
 @[expose] public section
@@ -141,9 +144,9 @@ theorem eq_zero_of_germ_eq_zero [IsIntegral X] {E : X.Modules} {r : ℕ} (hE : I
   rw [← E.presheaf.germ_res_apply (homOfLE (inf_le_left : U ⊓ V ≤ U)) y ⟨hy, hyV⟩, hsUV,
     map_zero]
 
-/-- Let `X` be an integral locally noetherian scheme, `x` a point of `X` with local ring
-`𝒪_{X,x}` and maximal ideal `𝔪_x`, and `E` a sheaf of modules on `X` that is locally free of rank
-`r`. Let `s` be a global section of `E` whose germ `s_x` lies in `𝔪_x^{n+1} E_x` for every `n`:
+/-- Let `X` be an integral scheme, `x` a point of `X` whose local ring `𝒪_{X,x}` is noetherian,
+with maximal ideal `𝔪_x`, and `E` a sheaf of modules on `X` that is locally free of rank `r`.
+Let `s` be a global section of `E` whose germ `s_x` lies in `𝔪_x^{n+1} E_x` for every `n`:
 its restriction to every infinitesimal neighbourhood `Spec 𝒪_{X,x}/𝔪_x^{n+1}` of `x`, the image
 of `s_x` in `E_x / 𝔪_x^{n+1} E_x`, is zero. Then `s = 0`.
 
@@ -153,7 +156,8 @@ injectivity of the restriction to the infinitesimal neighbourhoods of the unit s
 proof of Lemme 1.4.2 of the chapter « L'image directe » of Moret-Bailly, *Pinceaux de variétés
 abéliennes*, Astérisque 129 (1985), p. 129. -/
 theorem eq_zero_of_forall_germ_mem_maximalIdeal_pow_smul_top [IsIntegral X]
-    [IsLocallyNoetherian X] (x : X) {E : X.Modules} {r : ℕ} (hE : IsVectorBundle E r)
+    (x : X) [IsNoetherianRing (X.presheaf.stalk x)] {E : X.Modules} {r : ℕ}
+    (hE : IsVectorBundle E r)
     (s : Γ(E, ⊤))
     (hs : ∀ n : ℕ, E.presheaf.germ ⊤ x trivial s ∈
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ (n + 1) •

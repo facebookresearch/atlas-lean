@@ -1,18 +1,16 @@
 # Kendall's tau bridge function for the truncated Gaussian copula
 
-**Gaussian copula model.** A random vector $x = (x_1, \dots, x_p)^\top$ follows the Gaussian copula (nonparanormal) model $x \sim \mathrm{NPN}(0, \Sigma, f)$ if there are strictly increasing functions $f_1, \dots, f_p$ with $(f_1(x_1), \dots, f_p(x_p))^\top \sim N(0, \Sigma)$ and $\sigma_{jj} = 1$.
+**Truncated Gaussian copula model.** Let $u$ have a probability law on $\mathbb R^p$. Suppose that strictly increasing functions $f_1,\ldots,f_p:\mathbb R\to\mathbb R$ transform $u$ into a centred Gaussian vector $(f_1(u_1),\ldots,f_p(u_p))$ with positive semidefinite covariance matrix $\Sigma=(\sigma_{jk})$ and unit diagonal. The matrix may be singular.
 
-**Truncated Gaussian copula model.** $x$ follows the truncated Gaussian copula model if there is $u \sim \mathrm{NPN}(0, \Sigma, f)$ and positive constants $c_1, \dots, c_p$ with
+Fix distinct coordinates $j,k$ and positive cutoffs $c_j,c_k$. For $\ell\in\{j,k\}$ put
 
-$$x_j = \mathbf 1(u_j > c_j)\, u_j \qquad (j = 1, \dots, p),$$
+$$x_\ell = \mathbf 1(u_\ell > c_\ell)\,u_\ell,\qquad \delta_\ell=f_\ell(c_\ell).$$
 
-so each coordinate is either exactly zero or positive and continuous. Write $\delta_j = f_j(c_j)$; then $P(x_j = 0) = \Phi(\delta_j)$.
+**Bridge identity.** Let $(x'_j,x'_k)$ be an independent copy of $(x_j,x_k)$. The [population Kendall tau-a](../../../../../Probability/nonparametric-survival/kendall-tau-a/kendall-tau.md) of the observed pair satisfies
 
-**Bridge function.** For an i.i.d. sample $(x_{j1}, x_{k1}), \dots, (x_{jn}, x_{kn})$ let
+$$\mathbb E\big[\operatorname{sign}(x_j-x'_j)\operatorname{sign}(x_k-x'_k)\big] = F(\sigma_{jk};\delta_j,\delta_k).$$
 
-$$\hat\tau_{jk} = \frac{2}{n(n-1)} \sum_{1 \le i < i' \le n} \operatorname{sign}(x_{ji} - x_{ji'})\, \operatorname{sign}(x_{ki} - x_{ki'}).$$
-
-If $(x_j, x_k)$ follows the truncated Gaussian copula with latent correlation $\sigma_{jk}$, then $\mathbb E(\hat\tau_{jk}) = F(\sigma_{jk}; \delta_j, \delta_k)$ with
+A tie in either coordinate contributes zero, including a tie at zero. For a latent correlation $\sigma\in[-1,1]$ the [bridge function](../../../../../Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/bridge.md) is
 
 $$F(\sigma; \delta_j, \delta_k) = -2\,\Phi_4(-\delta_j, -\delta_k, 0, 0; \Sigma_{4a}) + 2\,\Phi_4(-\delta_j, -\delta_k, 0, 0; \Sigma_{4b}),$$
 
@@ -20,13 +18,23 @@ where $\Phi_4(\cdot\,; \Sigma_4)$ is the cdf of a centred four-dimensional norma
 
 $$\Sigma_{4a} = \begin{pmatrix} 1 & 0 & \tfrac{1}{\sqrt2} & -\tfrac{\sigma}{\sqrt2} \\ 0 & 1 & -\tfrac{\sigma}{\sqrt2} & \tfrac{1}{\sqrt2} \\ \tfrac{1}{\sqrt2} & -\tfrac{\sigma}{\sqrt2} & 1 & -\sigma \\ -\tfrac{\sigma}{\sqrt2} & \tfrac{1}{\sqrt2} & -\sigma & 1 \end{pmatrix}, \qquad \Sigma_{4b} = \begin{pmatrix} 1 & \sigma & \tfrac{1}{\sqrt2} & \tfrac{\sigma}{\sqrt2} \\ \sigma & 1 & \tfrac{\sigma}{\sqrt2} & \tfrac{1}{\sqrt2} \\ \tfrac{1}{\sqrt2} & \tfrac{\sigma}{\sqrt2} & 1 & \sigma \\ \tfrac{\sigma}{\sqrt2} & \tfrac{1}{\sqrt2} & \sigma & 1 \end{pmatrix}.$$
 
-Moreover $F$ is strictly increasing in $\sigma$, so it is invertible.
+**Sample form.** For an i.i.d. sample $(x_{j1},x_{k1}),\ldots,(x_{jn},x_{kn})$ of size $n\ge 2$, let
 
-**Estimator.** With $n_{0j}$ the number of exact zeros of variable $j$, the moment estimator $\hat\delta_j = \Phi^{-1}(n_{0j}/n)$ is plugged in and $\hat\sigma_{jk} = F^{-1}(\hat\tau_{jk}; \hat\delta_j, \hat\delta_k)$, computed as the unique minimiser of $\{F(\sigma) - \hat\tau_{jk}\}^2$. The element-wise matrix $\hat\Sigma$ is projected to the nearest positive semidefinite correlation matrix and passed to a sparse inverse-covariance (neighbourhood-selection or graphical-lasso) estimator to obtain partial-correlation networks.
+$$\hat\tau_{jk} = \frac{2}{n(n-1)} \sum_{1 \le i < i' \le n} \operatorname{sign}(x_{ji} - x_{ji'})\, \operatorname{sign}(x_{ki} - x_{ki'}).$$
 
-## Expansion
+Equivalently, $\mathbb E(\hat\tau_{jk})=F(\sigma_{jk};\delta_j,\delta_k)$, where the expected sample tau-a equals the population tau-a (`ProbabilityTheory.integral_sampleKendallTau`).
 
-Because $f_j$ is strictly increasing, $\operatorname{sign}(x_{ji} - x_{ji'}) = \operatorname{sign}\{f_j(u_{ji}) - f_j(u_{ji'})\}$ whenever both observations are non-zero, so Kendall's $\tau$ only sees the latent Gaussian ranks; pairs with one or two zeros contribute according to the truncation events $\{f_j(u_j) \le \delta_j\}$. Splitting $\mathbb E\{\operatorname{sign}(\cdot)\operatorname{sign}(\cdot)\}$ over zero and non-zero events writes each term as an orthant probability of a four-dimensional Gaussian vector built from scaled latent differences and latent levels, which yields the two four-dimensional cdfs. In the untruncated limit $\delta_j, \delta_k \to -\infty$ the bridge reduces to the classical $\mathbb E\hat\tau = \tfrac{2}{\pi}\arcsin \sigma$.
+## Remarks
+
+The source's claims beyond the statement above. For fixed finite thresholds, $F$ is strictly increasing in $\sigma$ on $(-1,1)$, so it has an inverse on its image (`strictMonoOn_bridge`).
+
+**Estimator.** The zero probability is $P(x_j=0)=\Phi(\delta_j)$, with $\Phi$ the standard normal cdf (`IsCopulaLaw.prob_zero`). Let $n_{0j}$ count the exact zeros among the $n$ observations of coordinate $j$. For $0<n_{0j}<n$, the [moment estimate](../../../../../Probability/statistical-estimation/kendall-s-tau-for-a-truncated-gaussian-copula/threshold-estimate.md) is $\hat\delta_j=\Phi^{-1}(n_{0j}/n)$; neither extreme count gives a finite estimate. Given finite estimates for both coordinates, the [pairwise fit](../../../../../Probability/statistical-estimation/fitting-the-pairwise-truncated-gaussian-bridge/is-pair-fit.md) minimises
+
+$$\big(F(\sigma;\hat\delta_j,\hat\delta_k)-\hat\tau_{jk}\big)^2\qquad(-1\le\sigma\le 1).$$
+
+Uniqueness on this closed interval is a separate assertion (`existsUnique_bridge_leastSquares`). The fit is an exact inverse only for attainable values of $\hat\tau_{jk}$. The [matrix fitting procedure](../../../../../Probability/statistical-estimation/fitting-the-pairwise-truncated-gaussian-bridge/README.md) projects the elementwise estimates to a nearest positive semidefinite correlation matrix in Frobenius distance before sparse inverse-covariance estimation by neighbourhood selection or graphical lasso.
+
+**Classical Gaussian copula limit.** The following limit is a separate statement, not attributed here to the cited paper. For fixed $\sigma\in[-1,1]$, as both latent cutoffs tend independently to $-\infty$, the bridge tends to $\tfrac{2}{\pi}\arcsin\sigma$ (`tendsto_bridge_no_truncation` in `WantedExt.Probability.TruncatedGaussianCopulaWanted`).
 
 ## Sources
 

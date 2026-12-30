@@ -17,7 +17,7 @@ versions of the complete graph.
 
 ## Depends on
 
-- [Fixation bound from the average out-degree](fixation-bound-from-average-out-degree.md)
+- [Fixation bound from the average out-degree](../fixation-prob-le-average-out-degree.md)
 
 ## Proof depends on
 

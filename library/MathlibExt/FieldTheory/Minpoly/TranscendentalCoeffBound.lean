@@ -33,39 +33,15 @@ public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 import Mathlib.FieldTheory.IntermediateField.Basic
+import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PrincipalIdealDomain
 import Mathlib.RingTheory.Valuation.LocalSubring
 
 @[expose] public section
 
 open Polynomial
 open scoped IntermediateField.algebraAdjoinAdjoin
-
-private theorem isIntegrallyClosed_adjoin_singleton_of_transcendental_aux
-    {L : Type*} [Field L] {F : Type*} [CommRing F] [IsDomain F] [Algebra L F]
-    (x : F) (hxL : Transcendental L x) :
-    IsIntegrallyClosed (Algebra.adjoin L ({x} : Set F)) := by
-  classical
-  have hinj : Function.Injective (Polynomial.aeval (R := L) x) :=
-    transcendental_iff_injective.mp hxL
-  have hrange : (Polynomial.aeval (R := L) x).range = Algebra.adjoin L ({x} : Set F) :=
-    (Algebra.adjoin_singleton_eq_range_aeval L x).symm
-  let e : Polynomial L ≃ₐ[L] Algebra.adjoin L ({x} : Set F) :=
-    (AlgEquiv.ofInjective (Polynomial.aeval (R := L) x) hinj).trans
-      (Subalgebra.equivOfEq _ _ hrange)
-  haveI : IsPrincipalIdealRing (Algebra.adjoin L ({x} : Set F)) := by
-    constructor
-    intro I
-    obtain ⟨a, ha⟩ := IsPrincipalIdealRing.principal (I.comap e.toRingHom)
-    refine ⟨e a, ?_⟩
-    show I = Ideal.span {e a}
-    rw [← Ideal.map_comap_of_surjective e.toRingHom e.surjective I,
-      show Ideal.comap e.toRingHom I = Ideal.span {a} from ha,
-      Ideal.map_span, Set.image_singleton]
-    rfl
-  infer_instance
 
 private theorem natDegree_le_of_aeval_mul_inv_pow_mem_adjoin_inv_aux
     {L : Type*} [Field L] {F : Type*} [Field F] [Algebra L F]
@@ -144,10 +120,8 @@ public theorem Polynomial.natDegree_aeval_symm_minpoly_adjoin_coeff_le_of_transc
       ← Polynomial.aeval_def]
     exact hpy
   set g : F := f * (x ^ m)⁻¹ with hg
-  haveI hICx : IsIntegrallyClosed (Algebra.adjoin L ({x} : Set F)) :=
-    isIntegrallyClosed_adjoin_singleton_of_transcendental_aux x hxL
-  haveI hICy : IsIntegrallyClosed (Algebra.adjoin L ({y} : Set F)) :=
-    isIntegrallyClosed_adjoin_singleton_of_transcendental_aux y hyL
+  have := hxL.uniqueFactorizationMonoid_adjoin
+  have := hyL.uniqueFactorizationMonoid_adjoin
   have hfallV : ∀ V : ValuationSubring F,
       (Algebra.adjoin L ({x} : Set F) : Set F) ⊆ (V : Set F) → f ∈ V := by
     intro V hLxV

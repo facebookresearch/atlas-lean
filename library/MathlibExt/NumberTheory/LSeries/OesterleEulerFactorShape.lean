@@ -82,9 +82,9 @@ Oesterlé's Euler factor `G_p` (`eulerFactor`) satisfies:
 * if `c_k = 0` for every `k ≥ 3`, then there are `a` and `b`, each one of `α_p`, `β_p` or `0`, with
   `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})` for every `s` with `Re s > 1/2`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
-§3.5 (pp. 318–319): the step from the vanishing coefficients to the shape of `G_p`. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3, conditions
+(C1) and (C2) (p. 314), as used in §3.5 (pp. 318–319))][oesterle1985nombres]: the step from the
+vanishing coefficients to the shape of `G_p`. -/
 theorem eulerFactor_eq_of_eulerFactorCoeff_eq_zero {α β α' β' : ℕ → ℂ} {p : ℕ} (hp : p.Prime)
     (hα' : ‖α' p‖ ≤ √p) (hβ' : ‖β' p‖ ≤ √p) :
     ((∀ k, 1 ≤ k → eulerFactorCoeff (α p) (β p) (α' p) (β' p) k = 0) →

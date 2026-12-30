@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Data.Nat.Choose.Cast
+import MathlibExt.Analysis.SpecialFunctions.ConfluentHypergeometric
 
 /-! # Shifted Jacobi and Gegenbauer polynomials
 
@@ -265,113 +266,6 @@ theorem integral_shiftedJacobi_mul_shiftedJacobi {a b : ℝ} (ha : 0 < a) (hb : 
   have : ((n : ℝ) * (n + a + b - 1) - m * (m + a + b - 1)) * I = 0 := by linarith
   exact (mul_eq_zero.1 this).resolve_left hne
 
-private lemma integrableOn_rpow_mul_exp_neg_mul {c r : ℝ} (hc : 0 < c) (hr : 0 < r) :
-    IntegrableOn (fun t : ℝ => t ^ (c - 1) * exp (-(r * t))) (Set.Ioi 0) := by
-  have h := (integrableOn_Ioi_comp_mul_left_iff (fun x : ℝ => exp (-x) * x ^ (c - 1)) 0 hr).2
-    (by simpa using Real.GammaIntegral_convergent hc)
-  refine IntegrableOn.congr_fun (h.const_mul (r ^ (c - 1))⁻¹) (fun t ht => ?_) measurableSet_Ioi
-  have hr' : r ^ (c - 1) ≠ 0 := (Real.rpow_pos_of_pos hr _).ne'
-  rw [Real.mul_rpow hr.le (le_of_lt ht)]
-  field_simp
-
-private lemma Gamma_mul_Gamma_eq_integral_Ioi {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    Gamma a * Gamma b =
-      (∫ s in Set.Ioi (0 : ℝ), s ^ (b - 1) * (1 / (1 + s)) ^ (a + b)) * Gamma (a + b) := by
-  set F : ℝ → ℝ → ℝ := fun x s => x ^ (a + b - 1) * s ^ (b - 1) * exp (-(x * (1 + s)))
-    with hF
-  have eF : ∀ x s, F x s = x ^ (a + b - 1) * exp (-x) * (s ^ (b - 1) * exp (-(x * s))) := by
-    intro x s; simp only [hF]; rw [mul_add, mul_one, neg_add, Real.exp_add]; ring
-  have hs_int : ∀ x : ℝ, 0 < x →
-      ∫ s in Set.Ioi (0 : ℝ), F x s = exp (-x) * x ^ (a - 1) * Gamma b := by
-    intro x hx
-    simp_rw [eF]
-    rw [integral_const_mul, Real.integral_rpow_mul_exp_neg_mul_Ioi hb hx,
-      Real.div_rpow zero_le_one hx.le, Real.one_rpow]
-    have e : x ^ (a + b - 1) = x ^ (a - 1) * x ^ b := by
-      rw [← Real.rpow_add hx]; ring_nf
-    rw [e]
-    have hxb : x ^ b ≠ 0 := (Real.rpow_pos_of_pos hx b).ne'
-    field_simp
-  have hx_int : ∀ s : ℝ, 0 < s → ∫ x in Set.Ioi (0 : ℝ), F x s =
-      s ^ (b - 1) * (1 / (1 + s)) ^ (a + b) * Gamma (a + b) := by
-    intro s hs
-    have e : ∀ x, F x s = s ^ (b - 1) * (x ^ (a + b - 1) * exp (-((1 + s) * x))) := by
-      intro x; simp only [hF]; ring_nf
-    simp_rw [e]
-    rw [integral_const_mul, Real.integral_rpow_mul_exp_neg_mul_Ioi (by linarith) (by linarith)]
-    ring
-  have hint : Integrable (Function.uncurry F)
-      ((volume.restrict (Set.Ioi (0 : ℝ))).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
-    have hmeas : Measurable (Function.uncurry F) := by
-      show Measurable fun p : ℝ × ℝ => p.1 ^ (a + b - 1) * p.2 ^ (b - 1) * exp (-(p.1 * (1 + p.2)))
-      fun_prop
-    rw [integrable_prod_iff hmeas.aestronglyMeasurable]
-    constructor
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-      have h := (integrableOn_rpow_mul_exp_neg_mul hb hx).const_mul (x ^ (a + b - 1) * exp (-x))
-      exact h.congr (Filter.Eventually.of_forall fun s => (eF x s).symm)
-    · have hG : IntegrableOn (fun x : ℝ => exp (-x) * x ^ (a - 1) * Gamma b) (Set.Ioi 0) :=
-        (Real.GammaIntegral_convergent ha).mul_const _
-      refine hG.congr ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-      rw [← hs_int x hx]
-      refine setIntegral_congr_fun measurableSet_Ioi (fun s hs => ?_)
-      have hs' : (0 : ℝ) < s := hs
-      have hx' : (0 : ℝ) < x := hx
-      rw [Real.norm_of_nonneg]
-      · rfl
-      · show 0 ≤ x ^ (a + b - 1) * s ^ (b - 1) * exp (-(x * (1 + s)))
-        positivity
-  calc Gamma a * Gamma b = ∫ x in Set.Ioi (0 : ℝ), exp (-x) * x ^ (a - 1) * Gamma b := by
-        rw [Real.Gamma_eq_integral ha, integral_mul_const]
-    _ = ∫ x in Set.Ioi (0 : ℝ), ∫ s in Set.Ioi (0 : ℝ), F x s :=
-        setIntegral_congr_fun measurableSet_Ioi (fun x hx => (hs_int x hx).symm)
-    _ = ∫ s in Set.Ioi (0 : ℝ), ∫ x in Set.Ioi (0 : ℝ), F x s := integral_integral_swap hint
-    _ = ∫ s in Set.Ioi (0 : ℝ), s ^ (b - 1) * (1 / (1 + s)) ^ (a + b) * Gamma (a + b) :=
-        setIntegral_congr_fun measurableSet_Ioi (fun s hs => hx_int s hs)
-    _ = _ := integral_mul_const _ _
-
-private lemma integral_Ioi_eq_integral_beta (a b : ℝ) :
-    ∫ s in Set.Ioi (0 : ℝ), s ^ (b - 1) * (1 / (1 + s)) ^ (a + b) =
-      ∫ x in (0 : ℝ)..1, x ^ (a - 1) * (1 - x) ^ (b - 1) := by
-  rw [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
-  have himg : (fun t : ℝ => (1 + t)⁻¹) '' Set.Ioi 0 = Set.Ioo 0 1 := by
-    ext x
-    constructor
-    · rintro ⟨t, ht, rfl⟩
-      have ht' : (0 : ℝ) < t := ht
-      exact ⟨by positivity, inv_lt_one_of_one_lt₀ (by linarith)⟩
-    · rintro ⟨hx0, hx1⟩
-      refine ⟨x⁻¹ - 1, ?_, ?_⟩
-      · simp only [Set.mem_Ioi, sub_pos]
-        exact (one_lt_inv₀ hx0).2 hx1
-      · simp
-  rw [← himg, integral_image_eq_integral_abs_deriv_smul (f := fun t => (1 + t)⁻¹)
-    (f' := fun t => -1 / (1 + t) ^ 2)
-    measurableSet_Ioi
-    (fun t ht => (((hasDerivAt_id' t).const_add 1).inv
-      (by have ht' : (0 : ℝ) < t := ht; linarith)).hasDerivWithinAt)
-    (fun t₁ _ t₂ _ h => by simpa using h)]
-  refine setIntegral_congr_fun measurableSet_Ioi (fun t ht => ?_)
-  have ht' : (0 : ℝ) < t := ht
-  have h1t : 0 < 1 + t := by linarith
-  have hu0 : 0 < (1 + t)⁻¹ := inv_pos.2 h1t
-  have e1 : 1 - (1 + t)⁻¹ = t * (1 + t)⁻¹ := by field_simp; ring
-  have e2 : |(-1 / (1 + t) ^ 2)| = ((1 + t)⁻¹) ^ 2 := by
-    rw [abs_div, abs_neg, abs_one, abs_pow, abs_of_pos h1t, inv_pow, one_div]
-  have e3 : ((1 + t)⁻¹) ^ (a + b) =
-      ((1 + t)⁻¹) ^ (a - 1) * ((1 + t)⁻¹) ^ (b - 1) * ((1 + t)⁻¹) ^ 2 := by
-    rw [show a + b = (a - 1) + (b - 1) + 2 by ring, Real.rpow_add hu0, Real.rpow_add hu0,
-      Real.rpow_two]
-  simp only [smul_eq_mul]
-  rw [one_div, e3, e2, e1, Real.mul_rpow ht'.le hu0.le]
-  ring
-
-private lemma integral_weight {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∫ x in (0 : ℝ)..1, x ^ (a - 1) * (1 - x) ^ (b - 1) = Gamma a * Gamma b / Gamma (a + b) := by
-  rw [Gamma_mul_Gamma_eq_integral_Ioi ha hb, integral_Ioi_eq_integral_beta a b,
-    mul_div_assoc, div_self (Real.Gamma_pos_of_pos (by linarith)).ne', mul_one]
-
 private lemma shiftedJacobi_zero (a b : ℝ) : shiftedJacobi a b 0 = 1 := by
   simp [shiftedJacobi]
 
@@ -380,7 +274,9 @@ theorem integral_shiftedJacobi_zero_sq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∫ x in (0 : ℝ)..1, (shiftedJacobi a b 0).eval x ^ 2 * (x ^ (a - 1) * (1 - x) ^ (b - 1)) =
       Gamma a * Gamma b / Gamma (a + b) := by
   simp only [shiftedJacobi_zero, eval_one, one_pow, one_mul]
-  exact integral_weight ha hb
+  simpa only [zero_mul, Real.exp_zero, one_mul,
+    MetaMathlibExt.GeneralizedHypergeometric.confluentHypergeometric_zero, mul_one] using
+    MetaMathlibExt.GeneralizedHypergeometric.integral_exp_mul_rpow_mul_one_sub_rpow ha hb 0
 
 private lemma derivative_shiftedJacobi_succ (a b : ℝ) (n : ℕ) :
     derivative (shiftedJacobi a b (n + 1)) =

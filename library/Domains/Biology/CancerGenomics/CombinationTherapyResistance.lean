@@ -615,8 +615,6 @@ private lemma mem_support_jumpPMF {E S : Type*} [Fintype E] (r : E → S → ℝ
 
 /-! ### Phase flag and size changes along the jump chain -/
 
-private lemma total_mark (M : ℕ) (z : State k) : total (mark M z) = total z := rfl
-
 private lemma afterEvent_snd (p : Params k) (e : Event k) (z : State k) :
     (afterEvent p e z).2 = (z.2 || decide (total (afterEvent p e z) = p.M)) := by
   rcases e with ⟨σ, _ | A⟩ <;> rfl

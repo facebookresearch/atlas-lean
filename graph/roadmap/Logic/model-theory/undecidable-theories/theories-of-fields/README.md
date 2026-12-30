@@ -27,3 +27,7 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Adjoining a square root of p gives the prescribed quadratic residue extension](residue-after-adjoining-root-of-p.md)
 - [An existential ring formula for the valuation ring in Dittmann’s construction](existential-formula-for-valuation-ring.md)
 - [An existential ring formula for the maximal ideal in Dittmann’s construction](existential-formula-for-maximal-ideal.md)
+- [A valuation extension of index prime to $q$](ziegler-prime-to-q-valuation-extension.md) — A finite extension of degree prime to $q$ admits a prolongation of any discrete valuation with value-group index prime to $q$.
+- [Adjoining a $q$-th root without enlarging the value group](ziegler-qth-root-preserves-value-group.md) — A suitable root of an element of $q$-divisible value can be adjoined with a prolongation having the same value group.
+- [Ziegler's valuation-controlled tower](ziegler-valuation-controlled-tower.md) — Four recurring construction steps preserve valuation witnesses for nonpowers while adjoining elements of degree prime to $q$.
+- [Ziegler's definitions by $q$-th powers](ziegler-qth-power-definability.md) — The nonpowers in the tower union give ring formulas for the constant field and the polynomial ring.

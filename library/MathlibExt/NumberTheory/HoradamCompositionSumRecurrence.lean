@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.Enumerative.Composition
 public import MathlibExt.Combinatorics.Enumerative.ToeplitzHessenbergDetGenFun
+public import MathlibExt.Combinatorics.Enumerative.WeightedCompositionSum
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -95,73 +96,33 @@ public theorem toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
   rw [hH] at hf
   linear_combination hf
 
-namespace horadam_composition_sum_recurrence
+open WeightedComposition
 
-open PowerSeries
-
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
--- Splitting off the first block gives the composition/series identity, as in
--- `MathlibExt.NumberTheory.GibonacciCompositionSum`.
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
-private noncomputable def compositionSum (w : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ∑ c : Composition n, (c.blocks.map w).prod
-
-private lemma compositionSeries (w : ℕ → ℂ) :
+open PowerSeries in
+/- For semiring weights `w`, the composition series `S` satisfies `S = 1 + X * (W * S)`,
+where the coefficient of degree `j` in `W` is `w (j + 1)`. -/
+public lemma WeightedComposition.compositionSeries {R : Type*} [inst : Semiring R] (w : ℕ → R) :
     mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
   ext n
   cases n with
-  | zero => simp [compositionSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
+  | zero => simp [compositionSum_zero]
   | succ n =>
     rw [map_add, coeff_succ_X_mul, coeff_mk, coeff_one, ite_eq_right (Nat.succ_ne_zero _),
       zero_add, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
         (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionSum w)))]
-    simp only [coeff_mk]
-    let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-    unfold compositionSum
-    rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    change (((i.val + 1) :: c.blocks).map w).prod = _
-    rw [List.map_cons, List.prod_cons]
+    simpa only [coeff_mk] using compositionSum_succ w n
+
+namespace horadam_composition_sum_recurrence
+
+open PowerSeries
 
 private def blockWeight (q d e : ℂ) (j : ℕ) : ℂ := ((q + e) * j - e) * d ^ (j - 1)
 
 private lemma compositionSum_eq (q d e : ℂ) (n : ℕ) :
     compositionSum (blockWeight q d e) n =
       ∑ c : Composition n, d ^ (n - c.length) *
-        ∏ i : Fin c.length, ((q + e) * (c.blocksFun i : ℂ) - e) := by
-  refine Finset.sum_congr rfl fun c _ => ?_
-  have hsum : ∑ i : Fin c.length, (c.blocksFun i - 1) = n - c.length := by
-    rw [Finset.sum_tsub_distrib _ (fun i _ => c.one_le_blocksFun i), c.sum_blocksFun]
-    simp
-  rw [← c.ofFn_blocksFun, List.map_ofFn, List.prod_ofFn]
-  simp only [Function.comp_apply, blockWeight, Finset.prod_mul_distrib]
-  rw [Finset.prod_pow_eq_pow_sum, hsum, mul_comm]
+        ∏ i : Fin c.length, ((q + e) * (c.blocksFun i : ℂ) - e) :=
+  Finset.sum_congr rfl fun c _ => prod_map_mul_pow (fun j => (q + e) * j - e) d c
 
 -- The affine coefficients have zero second difference after removing the common powers.
 private lemma affineGeometricSeries {R : Type*} [CommRing R] (u v z : R) :

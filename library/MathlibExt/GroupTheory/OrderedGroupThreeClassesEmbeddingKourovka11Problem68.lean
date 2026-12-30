@@ -52,7 +52,7 @@ with a two-sided invariant order. Such a conjugacy would give the dilation a squ
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
   Notebook*, 21st issue (2026), Archive of Solved Problems, Problems 5.4 (V. V. Bludov) and
-  11.68 (B. Neumann). https://arxiv.org/html/1401.0300v49#p1589
+  11.68 (B. Neumann).
 * V. V. Bludov, *Completion of Linearly Ordered Groups*, Algebra and Logic 44 (2005), no. 6,
   370–380. The square-root obstruction is the method of Lemma 3.1; Corollary 3.7 (p. 379) obtains
   nonconjugacy from the obstruction. https://doi.org/10.1007/s10469-005-0036-6

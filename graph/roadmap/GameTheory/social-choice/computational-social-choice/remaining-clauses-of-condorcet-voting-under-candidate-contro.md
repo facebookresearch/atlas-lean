@@ -16,7 +16,9 @@ deleted, and the instance is a yes-instance if and only if $\lvert B \rvert \le 
 
 ## Depends on
 
-- [Election control problems](election-control-problems.md)
+- [Control by deleting candidates](control-by-deleting-candidates.md)
+- [Immunity, susceptibility, vulnerability and resistance to control](immunity-susceptibility-vulnerability-and-resistance-to-control.md)
+- [Condorcet Rule](../election-control/condorcet-rule.md)
 
 ## Sources
 

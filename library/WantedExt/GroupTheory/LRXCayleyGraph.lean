@@ -10,7 +10,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Closure
 public import Mathlib.GroupTheory.Perm.Fin
-public import WantedExt.GraphTheory.AMR11Problem33Wanted
+public import MathlibExt.GraphTheory.CayleyReturn.Walk
 
 /-!
 # The LRX Cayley graph of the symmetric group

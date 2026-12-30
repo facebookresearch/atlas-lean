@@ -23,7 +23,8 @@ with livestock recruitment $A$, vaccination rate $\nu$, vaccine waning $\delta$,
 
 ## Depends on
 
-- [Threshold dynamics of compartmental epidemic models in periodic environments](../next-generation-matrix-and-the-basic-reproductio/threshold-dynamics-in-periodic-environments.md)
+- [Next-generation operator and reproduction number in a periodic environment](next-generation-operator-in-a-periodic-environment.md)
+- [The periodic reproduction number and the Floquet multipliers of the infected subsystem](periodic-reproduction-number-by-floquet-multipliers.md)
 
 ## Expansion
 

@@ -8,4 +8,4 @@ obtained by permuting the factors has exactly $k$ elements.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.50 (S. Kohl); P. Monticone, preprint, 2026, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/05/18_50.pdf; W. van Doorn, E. Judin, P. Monticone and D. Morrison, On some problems from the Kourovka Notebook, preprint, arXiv:2607.17477 (2026), arXiv:2607.17477 abstract: for every 1 ≤ k ≤ n! there is a group containing n distinct elements whose n! ordered products take exactly k distinct values, https://arxiv.org/abs/2607.17477.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Problem 18.50 (S. Kohl); P. Monticone, preprint, 2026; W. van Doorn, E. Judin, P. Monticone and D. Morrison, On some problems from the Kourovka Notebook, preprint, arXiv:2607.17477 (2026), arXiv:2607.17477 abstract: for every 1 ≤ k ≤ n! there is a group containing n distinct elements whose n! ordered products take exactly k distinct values, https://arxiv.org/abs/2607.17477.

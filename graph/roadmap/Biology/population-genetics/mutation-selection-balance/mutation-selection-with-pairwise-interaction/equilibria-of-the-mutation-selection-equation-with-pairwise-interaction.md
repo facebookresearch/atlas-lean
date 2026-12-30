@@ -1,6 +1,6 @@
 # Equilibria of the mutation–selection equation with pairwise interaction
 
-**Model.** Two types: type $0$ (fit) and type $1$ (unfit). Type $0$ reproduces at the extra selective rate $s\ge0$ and at the extra interactive rate $\gamma(1-y)$, $\gamma\ge0$, where $y$ is the type-1 frequency (a type-0 individual reproduces if a random partner is also type $0$). Both types mutate at rate $u>0$, to type $0$ with probability $\nu_0$ and to type $1$ with probability $\nu_1=1-\nu_0$. In an infinite population,
+**Model.** Two types: type $0$ (fit) and type $1$ (unfit). Type $0$ reproduces at the extra selective rate $s\ge0$ and at the extra interactive rate $\gamma(1-y)$ (Baake, Cordero, and Hummel assume $\gamma \ge 0$; the ODE existence/uniqueness, diploid equivalence, and $\gamma \to 0^+$ limit hold for arbitrary real $\gamma$, while the equilibrium and convergence cases condition explicitly on $\gamma = 0$ or $\gamma > 0$, as derived here), where $y$ is the type-1 frequency (a type-0 individual reproduces if a random partner is also type $0$). Both types mutate at rate $u>0$, to type $0$ with probability $\nu_0$ and to type $1$ with probability $\nu_1=1-\nu_0$. In an infinite population,
 
 $$\frac{dy}{dt}=-y(1-y)\big[s+\gamma(1-y)\big]+u\nu_1(1-y)-u\nu_0y,\qquad y(0)=y_0\in[0,1].$$
 
@@ -21,10 +21,6 @@ $$\bar y_\pm=\frac{\gamma+s\pm\sqrt{(\gamma+s)^2-4u\gamma}}{2\gamma}.$$
 - in $\Theta_2^b\cup\Theta_3$: $y_\infty(y_0)=\bar y_-$ if $y_0<\bar y_+$, $=\bar y_+$ if $y_0=\bar y_+$, and $=1$ if $y_0>\bar y_+$ (bistability: a rare beneficial mutant dies out).
 
 As $\gamma\to0$, $\bar y_-\to u/s$, recovering the genic case.
-
-## Expansion
-
-With $\nu_0=0$ the right-hand side factors as $+(1-y)\big[\gamma y^2-(\gamma+s)y+u\big]$ (it equals $u>0$ at $y=0$), so the interior equilibria are the roots of a quadratic with discriminant $(\gamma+s)^2-4u\gamma$, which vanishes exactly at $u=u^\star$: a saddle-node bifurcation. On $[0,1]$ the sign of the quadratic decides stability; when both roots lie in $(0,1)$, $\bar y_+$ is a threshold separating the basins of $\bar y_-$ and $1$. Interaction ($\gamma>s$) thus creates an Allee-type effect for the fit type, which the classical genic model ($\gamma=0$) lacks.
 
 ## Sources
 

@@ -19,7 +19,7 @@ where $|B(x,r)|$ is Lebesgue volume.
 
 ## Proof depends on
 
-- [Sobolev representative from ball averages](sobolev-representative-from-ball-averages.md): gives the average representative and Lebesgue points off sets of zero inhomogeneous capacity, with continuity off open sets of arbitrarily small capacity.
+- [Sobolev ball averages on Euclidean space](sobolev-ball-averages-on-euclidean-space.md): gives the average representative and Lebesgue points off sets of zero inhomogeneous capacity, with continuity off open sets of arbitrarily small capacity.
 
 ## Expansion
 

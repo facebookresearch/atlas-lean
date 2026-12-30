@@ -9,6 +9,7 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [Rapid decay of cusp forms](rapid-decay-of-cusp-forms.md)
 - [Harish-Chandra's finiteness theorem for automorphic forms](harish-chandra-finiteness-theorem.md)
 - [Discreteness of the cuspidal spectrum](discreteness-of-the-cuspidal-spectrum.md)
+- [Decomposition of the weighted cuspidal space with a fixed central character](decomposition-of-the-weighted-cuspidal-space.md)
 - [Weighted cuspidal spectrum with a fixed central character](weighted-cuspidal-spectrum-with-a-fixed-central-character.md)
 - [Tensor product theorem for automorphic representations](tensor-product-theorem.md)
 - [Eisenstein series and their meromorphic continuation](eisenstein-series.md)

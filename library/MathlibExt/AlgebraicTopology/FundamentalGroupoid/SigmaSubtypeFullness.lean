@@ -17,7 +17,10 @@ public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 
 A componentwise continuous map between sigma spaces induces a full
 fundamental-groupoid functor when every source component is path connected
-and every target component is simply connected.  It is essentially
+and any two paths with the same endpoints in a target component are
+homotopic rel endpoints.  The target components need not be path connected;
+the case of simply connected target components is a special
+case.  It is essentially
 surjective when every source component is nonempty and every target
 component is path connected.  These statements apply in particular to
 componentwise subtype inclusions.
@@ -54,11 +57,14 @@ theorem map_apply (f : ∀ i, C(A i, B i)) (i : ι) (a : A i) :
     map A B f ⟨i, a⟩ = ⟨i, f i a⟩ :=
   rfl
 
-/-- Any map from a path-connected space to a simply connected space is full
-on fundamental groupoids. -/
+/-- Any map from a path-connected space to a space in which any two paths with
+the same endpoints are homotopic rel endpoints is full on fundamental
+groupoids.  The target need not be path connected; a simply
+connected target is a special case. -/
 theorem mapFullOfPathConnectedSimplyConnected
     {S : Type v} {T : Type w} [TopologicalSpace S] [TopologicalSpace T]
-    [PathConnectedSpace S] [SimplyConnectedSpace T] (f : C(S, T)) :
+    [PathConnectedSpace S] [∀ x y : T, Subsingleton (Path.Homotopic.Quotient x y)]
+    (f : C(S, T)) :
     (FundamentalGroupoid.map f).Full where
   map_surjective {a b} q := by
     let p : Path.Homotopic.Quotient a.as b.as :=
@@ -68,9 +74,13 @@ theorem mapFullOfPathConnectedSimplyConnected
     exact Subsingleton.elim _ _
 
 /-- A componentwise sigma map is full when each source component is path
-connected and each target component is simply connected. -/
+connected and, in each target component, any two paths with the same
+endpoints are homotopic rel endpoints.  The target components need not be
+path connected; simply connected target components are a
+special case. -/
 theorem mapFull (f : ∀ i, C(A i, B i))
-    [∀ i, PathConnectedSpace (A i)] [∀ i, SimplyConnectedSpace (B i)] :
+    [∀ i, PathConnectedSpace (A i)]
+    [∀ i (x y : B i), Subsingleton (Path.Homotopic.Quotient x y)] :
     (FundamentalGroupoid.map (map A B f)).Full where
   map_surjective {a b} q := by
     rcases a with ⟨⟨i, a⟩⟩

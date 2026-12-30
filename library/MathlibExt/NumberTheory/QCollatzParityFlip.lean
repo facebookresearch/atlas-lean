@@ -26,7 +26,7 @@ $T_{A,B}^n(U + q^n V)$ and $T_{A,B}^n(U)$ have different constant terms.
 Source: Kenneth G. Monks, *On q-Analogs of the 3x+1 Dynamical System*, Journal of Integer
 Sequences 28 (2025), Article 25.6.8, Corollary 9 (`jis-2025-25.6.8-cor-9`). -/
 public theorem qCollatz_iterate_parity_flip (A B : PowerSeries (ZMod 2))
-    (hA : constantCoeff A ≠ 0) (hB : constantCoeff B ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
+    (hA : constantCoeff A ≠ 0) (n : ℕ) (U V : PowerSeries (ZMod 2))
     (hV : constantCoeff V ≠ 0) :
     constantCoeff ((qCollatz A B)^[n] (U + X ^ n * V)) ≠
       constantCoeff ((qCollatz A B)^[n] U) := by
@@ -35,7 +35,7 @@ public theorem qCollatz_iterate_parity_flip (A B : PowerSeries (ZMod 2))
     simpa only [Function.iterate_zero_apply, pow_zero, one_mul, map_add, ne_eq, add_eq_left]
       using hV
   | succ n =>
-    obtain ⟨W, hW, heq⟩ := qCollatz_iterate_add_X_pow_mul A B hA hB n U V hV (n + 1) le_rfl
+    obtain ⟨W, hW, heq⟩ := qCollatz_iterate_add_X_pow_mul A B hA n U V hV (n + 1) le_rfl
     rw [heq, Nat.sub_self, pow_zero, one_mul, map_add]
     simpa only [ne_eq, add_eq_left] using hW
 

@@ -51,7 +51,9 @@ structure RectangleDAGData (X : Type uX) (Y : Type uY) (O : Type uO) (V : Type u
   rectangle : V → Set (X × Y)
   output : (v : V) → (¬ ∃ w, graph.Adj v w) → O
 
-/-- **Rectangle-DAGs for a total two-party search problem.** A labelled directed graph is
+/-- **Rectangle-DAGs for a two-party search problem.** For any search relation `S ⊆ X × Y × O`
+(every `RectangleDAG` and the seven conditions below already imply `S` is total), a labelled
+directed graph is
 represented by `RectangleDAG` exactly when it is acyclic, its root has no incoming edges,
 its out-degree is at most two, every vertex label is a combinatorial rectangle, its root
 label is the full input product, every non-sink rectangle is covered by its children's
@@ -69,7 +71,7 @@ and its applications", CSR (2017); P. Pudlák, "On extracting computations from 
 proofs", FSTTCS (2010); A. Garg, M. Göös, P. Kamath and D. Sokolov, "Monotone circuit lower bounds
 from resolution", STOC (2018), Theory of Computing 16 (2020), §§2.1–2.2. -/
 public theorem rectangleDAG_model (X : Type uX) (Y : Type uY) (O : Type uO) (V : Type uV)
-    [Fintype V] (S : Set (X × Y × O)) (hTotal : ∀ x y, ∃ o, (x, y, o) ∈ S) :
+    [Fintype V] (S : Set (X × Y × O)) :
     (∀ d : RectangleDAGData X Y O V,
       (∃ D : RectangleDAG V X Y O (fun x y o => (x, y, o) ∈ S),
         D.root = d.root ∧
@@ -91,9 +93,6 @@ public theorem rectangleDAG_model (X : Type uX) (Y : Type uY) (O : Type uO) (V :
       D.size = Fintype.card V)
     := by
   classical
-  -- The source's totality hypothesis `hTotal` is retained, although the seven conditions
-  -- and every `RectangleDAG` already make `S` total.
-  have _ := hTotal
   refine ⟨?_, fun _ => rfl⟩
   intro d
   constructor

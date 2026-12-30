@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.UnitaryDivisor
+import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 
 /-!
 # Biunitary divisors
@@ -211,5 +212,69 @@ theorem sigmaBiunitary_oneHundredTwenty : sigmaBiunitary 120 = 3 * 120 := by
   decide
 
 end
+
+open Finset
+
+/-- **The biunitary divisor sum of a prime power.** For a prime $p$ and $e > 0$,
+$\sigma^{**}(p^e)$ is the sum of $p^i$ over $0 \le i \le e$ with $2 i \ne e$. -/
+public theorem prime_power_sum (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
+    sigmaBiunitary (p ^ e) = ∑ i ∈ Finset.range (e + 1),
+      if 2 * i = e then 0 else p ^ i := by
+  have hmem (i : ℕ) (hi : i ≤ e) :
+      gcdUnitary (p ^ i) (p ^ e / p ^ i) = 1 ↔ 2 * i ≠ e := by
+    rw [Nat.pow_div hi hp.pos]
+    constructor
+    · intro h hmid
+      have heq : e - i = i := by omega
+      have hm : p ^ i ∈ (p ^ i).unitaryDivisors := by
+        simp [Nat.unitaryDivisors_prime_pow hp]
+      rw [heq] at h
+      have hle := le_gcdUnitary hm hm
+      rw [h] at hle
+      exact (Nat.one_lt_pow (by omega : i ≠ 0) hp.one_lt).not_ge hle
+    · intro hmid
+      obtain ⟨h₁, h₂⟩ := gcdUnitary_mem_unitaryDivisors
+        (pow_ne_zero i hp.ne_zero) (pow_ne_zero (e - i) hp.ne_zero)
+      simp only [Nat.unitaryDivisors_prime_pow hp, Finset.mem_insert,
+        Finset.mem_singleton] at h₁ h₂
+      rcases h₁ with h | h
+      · exact h
+      rcases h₂ with h' | h'
+      · exact h'
+      have heq := Nat.pow_right_injective hp.two_le (h.symm.trans h')
+      omega
+  rw [sigmaBiunitary, biunitaryDivisors, Finset.sum_filter, Nat.sum_divisors_prime_pow hp]
+  apply Finset.sum_congr rfl
+  intro i hi
+  simp [hmem i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)), ite_not]
+
+/-- **Factorization of the biunitary divisor sum of a prime power.** For a prime $p$ and
+positive exponent $g$, the sum equals the product of $p^{\lfloor g/2\rfloor+1}+1$ and the
+geometric sum from exponent $0$ through $\lfloor (g-1)/2\rfloor$. -/
+public theorem sigmaBiunitary_prime_pow_eq_mul_sum {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
+    sigmaBiunitary (p ^ g) = (p ^ (g / 2 + 1) + 1) * ∑ i ∈ range ((g + 1) / 2), p ^ i := by
+  let n := g / 2 + 1
+  let k := (g + 1) / 2
+  have hsplit : g + 1 = n + k := by dsimp [n, k]; omega
+  have hblocks : n = k ∨ n = k + 1 := by dsimp [n, k]; omega
+  let f (i : ℕ) := if 2 * i = g then 0 else p ^ i
+  have hsum : sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), f i :=
+    prime_power_sum p g hp hg
+  have low : ∑ i ∈ range k, f i = ∑ i ∈ range k, p ^ i := by
+    apply sum_congr rfl
+    intro i hi
+    have := mem_range.mp hi
+    simp [f, show 2 * i ≠ g by omega]
+  have lowBlock : ∑ i ∈ range n, f i = ∑ i ∈ range k, p ^ i := by
+    rcases hblocks with h | h
+    · rwa [h]
+    · rw [h, sum_range_succ, low]
+      simp [f, show 2 * k = g by omega]
+  change sigmaBiunitary (p ^ g) = (p ^ n + 1) * ∑ i ∈ range k, p ^ i
+  rw [hsum, hsplit, sum_range_add, lowBlock, add_mul, one_mul, add_comm, mul_sum]
+  congr 1
+  apply sum_congr rfl
+  intro i _
+  simp [f, show 2 * (n + i) ≠ g by omega, pow_add]
 
 end MetaMathlibExt

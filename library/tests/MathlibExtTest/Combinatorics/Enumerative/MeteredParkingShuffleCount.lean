@@ -106,4 +106,18 @@ example : (univ.filter fun f : Fin 3 → Fin 4 =>
     (by decide) (by decide) (by decide)
   exact h.trans (by decide)
 
+-- With constant parts the two positions in s hold 3 + 1 and the remaining position holds 1.
+example : parkingShuffleJoin (m' := 3) (n := 5) (k := 3) (by decide)
+    (⟨{0, 2}, by decide⟩ : {s : Finset (Fin 3) // s.card = 5 - 3})
+    (fun _ => 1 : Fin 1 → Fin 2) (fun _ => 1 : Fin 2 → Fin 2) = ![4, 1, 4] := by
+  decide
+
+-- The inverse of the decomposition assembles a parking shuffle from a valid triple of parts.
+example :
+    ((parkingShuffleEquiv (m' := 3) (n := 5) (k := 3) (by decide) (by decide)).symm
+      ⟨⟨{0, 2}, by decide⟩, ⟨(fun _ => 1 : Fin 1 → Fin 2), by decide⟩,
+        ⟨(fun _ => 0 : Fin 2 → Fin 2), by decide⟩⟩ : Fin 3 → Fin 5) = ![3, 1, 3] := by
+  rw [parkingShuffleEquiv_symm_apply_coe]
+  decide
+
 end MetaMathlibExt

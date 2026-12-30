@@ -2,18 +2,18 @@
 
 **Question as posed (TOPP 37).** How many edge-connected unions of $n$ unit square lattice cells are there, separately up to translations, up to translations and rotations, and up to translations, rotations and reflections? For the translation-only count $t(n)$, what is the exact exponential growth constant $\lim_{n\to\infty} t(n)^{1/n}$?
 
+Here $n$ ranges over the positive integers. The three counts sought are $t(n)$, $c(n)$ and $f(n)$, respectively. The second question asks for the value of the limit, not its existence.
+
 ## Depends on
 
-- [Fixed polycubes](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/fixed-polycube.md)
+- [Square-lattice polyominoes of a given order](square-lattice-polyomino.md)
+- [Polyomino counts by symmetry](polyomino-counts-by-symmetry.md)
+- [Existence of the fixed polyomino growth constant](existence-of-the-fixed-polyomino-growth-constant.md)
 
 ## Proof depends on
 
 The question does not assume an answer.
 
-## Expansion
-
-Keep translations, rotations and reflections separate when comparing sequences; corner contact by itself does not connect two lattice cells.
-
 ## Sources
 
-- [The Open Problems Project, problem 37](https://topp.openproblem.net/p37).
+- [The Open Problems Project, Problem 37, *Counting Polyominoes*](https://topp.openproblem.net/p37), revision of 14 December 2026, Statement (enumeration), Status/Conjectures and Partial and Related Results, first paragraph (the open question about the exact value of the limit).

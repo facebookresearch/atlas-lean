@@ -2,6 +2,8 @@
 
 A minimal surface has zero first-order change of area when its boundary is held fixed. This condition can be read from the slope field of a graph or, in conformal parameters, from the ordinary Laplacian of the position vector. Holomorphic primitives give explicit immersions on which one can compare the induced metric, curvature and global behaviour of a parametrisation.
 
+- [First variation of the area density on one sheet](area-density-variation.md)
+- [Boundary flux of a tangent field on a surface](tangential-boundary-flux.md)
 - [Area variation with the boundary held fixed](area-variation.md)
 - [The height equation and Scherk’s graph](height-equation.md)
 - [Harmonic position in conformal parameters](harmonic-position.md)

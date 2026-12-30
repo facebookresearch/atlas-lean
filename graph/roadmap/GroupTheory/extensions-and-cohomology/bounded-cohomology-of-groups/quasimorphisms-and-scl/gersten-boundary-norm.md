@@ -11,6 +11,10 @@ where $C_2(G;\mathbb{R})$ is the space of real $2$-chains, $\partial A$ is the b
 ## Depends on
 
 - [Group](../../../group-basics/group.md)
+- [Inhomogeneous group chains](../../../../RepresentationTheory/group-cohomology/group-homology-and-cohomology/inhomogeneous-group-chains.md)
+- [Boundary of a group two-chain](../../../../RepresentationTheory/group-cohomology/low-degree-group-homology-and-cohomology/boundary-of-a-group-two-chain.md)
+- [One-boundaries in group homology](../../../../RepresentationTheory/group-cohomology/low-degree-group-homology-and-cohomology/one-boundaries-in-group-homology.md)
+- [L1 norm eq sum](../../../../Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/l1-norm-eq-sum.md)
 
 ## Proof depends on
 

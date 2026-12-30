@@ -80,7 +80,7 @@ namespace IsExchangeablePair
 theorem swap (h : IsExchangeablePair μ X Y) : IsExchangeablePair μ Y X := ProbabilityTheory.IdentDistrib.symm h
 
 /-- Applying the same measurable function to both statistics preserves exchangeability. -/
-theorem map_comp (h : IsExchangeablePair μ X Y) (hX : Measurable X) (hY : Measurable Y)
+theorem map_comp (h : IsExchangeablePair μ X Y)
     {f : ℝ → ℝ} (hf : Measurable f) :
     IsExchangeablePair μ (fun ω => f (X ω)) (fun ω => f (Y ω)) := by
   have hff : Measurable fun p : ℝ × ℝ => (f p.1, f p.2) :=
@@ -143,7 +143,7 @@ theorem measure_abs_sub (h : IsExchangeablePair μ X Y) (hX : Measurable X) (hY 
 theorem measure_le_logRatio (h : IsExchangeablePair μ X Y) (hX : Measurable X)
     (hY : Measurable Y) (t : ℝ) :
     μ {ω | t ≤ log (X ω) - log (Y ω)} = μ {ω | log (X ω) - log (Y ω) ≤ -t} :=
-  (h.map_comp hX hY Real.measurable_log).measure_le_sub hX.log hY.log t
+  (h.map_comp Real.measurable_log).measure_le_sub hX.log hY.log t
 
 /-- The same statement for the ratio itself, the form used for relative EHH: the probability
 that the ratio exceeds `c` equals the probability that it falls below `1 / c`. -/

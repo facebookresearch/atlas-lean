@@ -24,6 +24,9 @@ None.
 
 The proof is Stokes' theorem $\oint_\Gamma E\cdot ds = \int_S (\nabla\times E)\cdot n\, dA$ followed by differentiation under the integral sign in $t$ (continuous $\partial_t B$ on a compact set). A good expansion adds a page for the Kelvin–Stokes theorem for an oriented $C^2$ surface in $\mathbb R^3$, first for a parametrized patch $\Phi : [0,1]^2 \to \mathbb R^3$ by pulling back to Green's theorem in the plane, and a page for the moving-circuit form with the $v\times B$ term.
 
+- Prove that for every $t\in J$, $\oint_\Gamma E(\cdot,t)\cdot ds=\int_S(\nabla\times E)(\cdot,t)\cdot n\,dA$ (used without proof in Feynman et al., 2010, §17-1, Eq. (17.2)).
+- Prove that for every $t\in J$, $\frac{d}{dt}\int_S B(\cdot,t)\cdot n\,dA=\int_S\frac{\partial B}{\partial t}(\cdot,t)\cdot n\,dA$ (stated without proof in Feynman et al., 2010, §17-1, Eq. (17.3)).
+
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 17-1, Eqs. (17.1)–(17.3), and Section 17-2; free online edition, California Institute of Technology, [Chapter 17](https://www.feynmanlectures.caltech.edu/II_17.html).

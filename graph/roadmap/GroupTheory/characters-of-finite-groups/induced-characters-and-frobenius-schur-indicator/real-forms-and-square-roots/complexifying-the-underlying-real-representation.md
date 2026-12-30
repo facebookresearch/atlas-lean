@@ -11,9 +11,18 @@ $$
 - [Isomorphism classes of simple representations](../../burnside-s-p-a-q-b-theorem/irr.md)
 - [Base change of a representation](../../../../RepresentationTheory/representations-of-groups/absolutely-irreducible-representations/base-change.md)
 
+## Proof depends on
+
+- [Character of dual representation equals conjugate](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/char-dual-eq-conj.md)
+- [Characters determine finite-dimensional representations](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/characters-determine-representations.md)
+
 ## Expansion
 
-Attach the scalar-extension decomposition with the conjugate representation in Conrad, §2, p. 3, and the dual formulation of Robbin, §2, Lemma 7, p. 4.
+- Prove that the map $\mathbb{C} \otimes_{\mathbb{R}} \mathbb{C} \to \mathbb{C} \times \mathbb{C}$ given by $a \otimes b \mapsto (ab, a\bar{b})$ is an isomorphism of $\mathbb{C}$-algebras (with $\mathbb{C}$ acting on the left tensor factor) that transports multiplication by the right tensor factor to the standard $\mathbb{C}$-action on the first factor and complex-conjugate multiplication on the second factor (stated without proof in Conrad, 2017, Section 2, proof of Theorem 2.1(i), p. 3).
+- Prove that identifying $\mathbb{C} \otimes_{\mathbb{R}} V_{\mathbb{R}} \cong (\mathbb{C} \otimes_{\mathbb{R}} \mathbb{C}) \otimes_{\mathbb{C}} V$ and applying $\mathbb{C} \otimes_{\mathbb{R}} \mathbb{C} \cong \mathbb{C} \times \mathbb{C}$ gives an isomorphism of complex $G$-representations $\mathbb{C} \otimes_{\mathbb{R}} V_{\mathbb{R}} \cong V \oplus \overline{V}$, where $\overline{V}$ is the complex conjugate representation of $V$ (Conrad, 2017, Section 2, proof of Theorem 2.1(i), p. 3).
+- Prove that the character of the complex conjugate representation $\overline{V}$ satisfies $\chi_{\overline{V}}(g) = \overline{\chi_V(g)}$ for all $g \in G$ (stated without proof in Conrad, 2017, Section 1, p. 1).
+- Prove that the character of the dual representation $V^*$ satisfies $\chi_{V^*}(g) = \overline{\chi_V(g)}$ for all $g \in G$ ([Character of dual representation equals conjugate](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/char-dual-eq-conj.md)).
+- Prove that if $\chi_{\overline{V}} = \chi_{V^*}$, then $\overline{V} \cong V^*$ as complex representations of $G$ ([Characters determine finite-dimensional representations](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/characters-determine-representations.md)).
 
 ## Sources
 

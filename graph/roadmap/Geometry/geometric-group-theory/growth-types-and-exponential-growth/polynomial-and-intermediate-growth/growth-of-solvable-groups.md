@@ -9,20 +9,24 @@ A finitely generated solvable group has polynomial growth if and only if it is v
 - [Polynomial growth](../../growth-of-groups/has-polynomial-growth.md)
 - [Finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 - [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Virtually nilpotent group](virtually-nilpotent-group.md)
 
 ## Proof depends on
 
 - [Virtually nilpotent groups have polynomial growth](has-polynomial-growth-of-virtually-nilpo.md)
-
-Further prerequisites to separate are described under Expansion.
+- [Growth function of a generating family](../../growth-of-groups/growth.md)
+- [Growth rate of a finitely generated group](../../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/growth-rate.md)
+- [Groups of exponential growth](../../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md)
+- [A polynomial divided by the exponential tends to zero](../../../../Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/polynomial-growth-is-slower-than-exponential-gro/a-polynomial-divided-by-the-exponential-tends-to.md)
+- [Homomorphisms are Lipschitz for word lengths](../../actions-and-coarse-geometry/comparing-generating-sets/exists-word-length-le-mul-of-monoid-hom.md)
+- [Generators of a normal subgroup from the intersection of a word ball with one coset](cyclic-quotient-generators-from-one-word-ball.md)
+- [A group is solvable exactly when it has a subnormal series with abelian factors](../../../../GroupTheory/soluble-finite-groups/derived-series-and-solvability/a-group-is-solvable-exactly-when-it-has-a-subnormal-series-with-abelian-factors.md)
+- [Correspondence theorem for groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
+- [Polycyclic group](../../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-polycyclic.md)
 
 ## Expansion
 
-Separate the Milnor–Wolf dichotomy for the converse: a finitely generated solvable group that is not virtually nilpotent has exponential growth, via Milnor's lemma on extensions of $\mathbb{Z}$ by finitely generated groups and Wolf's treatment of polycyclic groups.
-
-## Background
-
-- [Gromov's polynomial growth theorem](virtually-nilpotent-of-has-polynomial-gr.md): the general theorem for all finitely generated groups.
+The Milnor–Wolf dichotomy states that a finitely generated solvable group that is not virtually nilpotent has exponential growth. The missing input is Wolf's theorem for polycyclic groups.
 
 ## Sources
 

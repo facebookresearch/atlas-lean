@@ -32,7 +32,7 @@ example : ∃ C : ℕ → Set ℕ, Antitone C ∧ (∀ n, C n ⊆ {1, 2}) ∧
     change 1 * 1 ∈ E ↔ 1 ∈ E
     rw [one_mul]
   obtain ⟨C, hanti, hCA, hshift, hCF⟩ :=
-    exists_decreasing_sequence_of_idempotent_mem hF hsub (A := {1, 2})
+    exists_decreasing_sequence_of_idempotent_mem (F := F) (A := {1, 2})
       ⟨pure 1, hp, hid, Ultrafilter.mem_pure.mpr (Set.mem_insert 1 _)⟩
   have hex : ∃ m, 2 ∉ C m := by
     by_cases h : 2 ∈ C 0

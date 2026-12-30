@@ -6,7 +6,7 @@ There is one real $c>0$ such that for every natural characteristic $p$ there is 
 
 ## Depends on
 
-- [Laurent-series approximating circuits](../exact-algebraic-complexity/gate-lists-for-polynomial-families.md)
+- [Laurent-series approximating circuit](../exact-algebraic-complexity/laurent-series-approximating-circuit.md)
 
 ## Expansion
 

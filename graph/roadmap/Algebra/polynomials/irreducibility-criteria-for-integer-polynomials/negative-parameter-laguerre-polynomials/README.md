@@ -10,4 +10,4 @@ Here the Laguerre parameter varies with the degree as $-1-n-r$. The two articles
 
 ## Related results
 
-- [Reducible degrees for diagonal Laguerre polynomials](https://github.com/facebookresearch/atlas-lean/blob/8d8b2c17782d63f33867d5887e1bff1b8445fa0d/graph/roadmap/Algebra/orthogonal-polynomials/diagonal-laguerre-polynomials/reducible-degrees.md): the diagonal family uses parameter $+n$ instead.
+- [Reducible degrees for diagonal Laguerre polynomials](../../../orthogonal-polynomials/diagonal-laguerre-polynomials/reducible-degrees-of-diagonal-laguerre-polynomials.md): the diagonal family uses parameter $+n$ instead.

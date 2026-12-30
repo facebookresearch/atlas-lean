@@ -53,7 +53,7 @@ private def degAt {d : ℕ} (k : ℕ) (a : Idx d) (n : ℕ) := k ^ a.1.val * n +
 private noncomputable def extract {d : ℕ} (k : ℕ) (a : Idx d) (f : ℕ → ℂ) (N : ℕ) :=
   if a.2 ≤ N ∧ k ^ a.1.val ∣ N - a.2 then f ((N - a.2) / k ^ a.1.val) else 0
 
-private theorem coeff_relation {k d : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → Polynomial ℂ)
+private theorem coeff_relation {k d : ℕ} (hk : 0 < k) (p : Fin (d + 1) → Polynomial ℂ)
     (F : PowerSeries ℂ) (h : ∑ i, (p i).toPowerSeries *
       PowerSeries.subst ((PowerSeries.X : PowerSeries ℂ) ^ k ^ i.val) F = 0) (N : ℕ) :
     ∑ a ∈ terms p, fac p a * extract k a (fun n => PowerSeries.coeff n F) N = 0 := by
@@ -83,7 +83,7 @@ private theorem coeff_relation {k d : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → P
   simp only [fac, extract]
   split_ifs <;> simp_all
 
-private theorem extract_self {d k : ℕ} (hk : 2 ≤ k) (a : Idx d) (f : ℕ → ℂ) (n : ℕ) :
+private theorem extract_self {d k : ℕ} (hk : 0 < k) (a : Idx d) (f : ℕ → ℂ) (n : ℕ) :
     extract k a f (degAt k a n) = f n := by
   have hpos : 0 < k ^ a.1.val := pow_pos (by omega) _
   simp [extract, degAt, Nat.mul_div_cancel_left _ hpos]
@@ -185,9 +185,9 @@ private theorem entire_mahler_polynomial {k d : ℕ} (hk : 2 ≤ k)
       exact (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR hnm) (norm_nonneg _)).trans
         (hM m (by omega))
     have bound := isolate ht (fac p) (fun a => extract k a f N)
-      (coeff_relation hk p F h N) _ hv
+      (coeff_relation (show 0 < k by omega) p F h N) _ hv
     change A * ‖extract k t f (degAt k t n)‖ ≤ K * (M / R ^ (n + 1)) at bound
-    rw [extract_self hk, ← mul_div_assoc] at bound
+    rw [extract_self (show 0 < k by omega), ← mul_div_assoc] at bound
     have hh := (le_div_iff₀ (pow_pos hRp _)).mp bound
     rw [pow_succ] at hh
     apply (le_div_iff₀ (mul_pos hRp hA)).mpr
@@ -248,9 +248,9 @@ private theorem mahler_coeff_geometric {k d : ℕ} (hk : 2 ≤ k)
         omega
       exact (ih m hmn).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR (by omega)) hC)
     have bound := isolate ht (fac p) (fun a => extract k a f N)
-      (coeff_relation hk p F h N) _ hpre
+      (coeff_relation (show 0 < k by omega) p F h N) _ hpre
     change A * ‖extract k t f (degAt k t n)‖ ≤ K * (C * R ^ (n - 1)) at bound
-    rw [extract_self hk] at bound
+    rw [extract_self (show 0 < k by omega)] at bound
     have hpow : R ^ (n - 1) * R = R ^ n := by rw [← pow_succ, show n - 1 + 1 = n by omega]
     apply (mul_le_mul_iff_right₀ hA).mp
     calc A * ‖f n‖ ≤ K * (C * R ^ (n - 1)) := bound
@@ -319,7 +319,7 @@ private theorem finite_exceptional_set_empty (k d : ℕ) (hk : 2 ≤ k) (E : Set
   have hh : t * u y = u y := hunique (y := y) (by rw [mul_pow, ht.pow_eq_one, one_mul, hu])
   exact ht.ne_one (by omega) (mul_right_cancel₀ huz (hh.trans (one_mul _).symm))
 
-private theorem mahler_multiple {k d : ℕ} (hk : 2 ≤ k)
+private theorem mahler_multiple {k d : ℕ} (hk : 0 < k)
     (F : PowerSeries ℂ) (p : Fin (d + 1) → Polynomial ℂ) (hnz : ∃ i, p i ≠ 0)
     (h : ∑ i, (p i).toPowerSeries *
       PowerSeries.subst ((PowerSeries.X : PowerSeries ℂ) ^ k ^ i.val) F = 0)
@@ -360,7 +360,7 @@ private theorem rational_of_entire_multiple {k d : ℕ} (hk : 2 ≤ k)
     (Q : Polynomial ℂ) (hQ : Q ≠ 0)
     (hent : ∀ R : ℝ, 1 ≤ R → ∃ C, ∀ n, ‖PowerSeries.coeff n (Q.toPowerSeries * F)‖ * R ^ n ≤ C) :
     ∃ P Q : Polynomial ℂ, Q ≠ 0 ∧ F * Q.toPowerSeries = P.toPowerSeries := by
-  obtain ⟨r, hr, he⟩ := mahler_multiple hk F p hnz h Q hQ
+  obtain ⟨r, hr, he⟩ := mahler_multiple (show 0 < k by omega) F p hnz h Q hQ
   obtain ⟨P, hP⟩ := entire_mahler_polynomial hk _ r hr he hent
   exact ⟨P, Q, hQ, (mul_comm ..).trans hP⟩
 
@@ -544,9 +544,13 @@ private noncomputable def solveTerm {ι : Type*} [Fintype ι] (p : ι → Polyno
 private theorem continues_power_step {ι : Type*} [Fintype ι] {p : ι → Polynomial ℂ}
     {e : ι → ℕ} (he : ∀ i, 0 < e i) {q : Polynomial ℂ} {f : ℂ → ℂ} {n : ℕ} (hn : 0 < n)
     (hf : MeromorphicNFAt f 0) (hrel : solveTerm p e q f =ᶠ[𝓝[≠] 0] fun z => f (z ^ n))
-    {R S : ℝ} (hS : 0 < S) (hmap : ∀ z : ℂ, ‖z ^ n‖ < S → ∀ i, ‖z ^ e i‖ < R)
+    {R S : ℝ} (hmap : ∀ z : ℂ, ‖z ^ n‖ < S → ∀ i, ‖z ^ e i‖ < R)
     (hR : Continues f R) : Continues f S := by
   classical
+  by_cases hS : 0 < S
+  swap
+  · exact ⟨f, fun z hz => by rw [ball_eq_empty.mpr (not_lt.mp hS)] at hz; exact hz.elim,
+      EventuallyEq.rfl⟩
   obtain ⟨g, hg, heq⟩ := hR
   let T := ‖selectRoot hn (S : ℂ)‖
   have hTS : T ^ n = S := by
@@ -575,30 +579,36 @@ private theorem continues_power_step {ι : Type*} [Fintype ι] {p : ι → Polyn
         ((hg (by simpa using hmap z hzS i)).meromorphicAt.comp_analyticAt (analyticAt_id.pow (e i)))
     exact hsum.neg.div (AnalyticOnNhd.eval_polynomial q z trivial).meromorphicAt
 
-private theorem glue_disks {ι : Type*} [Nonempty ι] {f : ℂ → ℂ} {r : ι → ℝ} (hr : ∀ i, 0 < r i)
+private theorem glue_disks {ι : Type*} {f : ℂ → ℂ} {r : ι → ℝ}
     (h : ∀ i, Continues f (r i)) : ∃ g : ℂ → ℂ,
     MeromorphicNFOn g (⋃ i, ball 0 (r i)) ∧ g =ᶠ[𝓝 0] f := by
   classical
   choose g hg he using h
   let U (i : ι) := ball (0 : ℂ) (r i)
+  have hpos {i : ι} {z : ℂ} (hi : z ∈ U i) : 0 < r i :=
+    (norm_nonneg z).trans_lt (mem_ball_zero_iff.mp hi)
   have hagree {i j : ι} {z : ℂ} (hi : z ∈ U i) (hj : z ∈ U j) : g i z = g j z := by
     let S := ball (0 : ℂ) (min (r i) (r j))
     have hSi : S ⊆ U i := ball_subset_ball (min_le_left ..)
     have hSj : S ⊆ U j := ball_subset_ball (min_le_right ..)
     apply nf_identity (convex_ball (0 : ℂ) (min (r i) (r j))).isPreconnected
       (fun _ hx => hg i (hSi hx)) (fun _ hx => hg j (hSj hx))
-      (mem_ball_self (lt_min (hr i) (hr j))) ((he i).trans (he j).symm)
+      (mem_ball_self (lt_min (hpos hi) (hpos hj))) ((he i).trans (he j).symm)
     exact lt_min (mem_ball.mp hi) (mem_ball.mp hj)
   let G (z : ℂ) := if hz : ∃ i, z ∈ U i then g hz.choose z else 0
   have hloc {i : ι} {z : ℂ} (hz : z ∈ U i) : G =ᶠ[𝓝 z] g i := by
     filter_upwards [isOpen_ball.eventually_mem hz] with w hw
     have hwi : ∃ j, w ∈ U j := ⟨i, hw⟩
     simpa only [G, dite_eq_left hwi] using hagree hwi.choose_spec hw
-  let j : ι := Classical.choice inferInstance
-  refine ⟨G, ?_, (hloc (i := j) (mem_ball_self (hr j))).trans (he j)⟩
-  intro z hz
-  obtain ⟨i, hi⟩ := mem_iUnion.mp hz
-  exact (meromorphicNFAt_congr (hloc hi)).mpr (hg i hi)
+  by_cases hne : ∃ j, 0 < r j
+  · obtain ⟨j, hj⟩ := hne
+    refine ⟨G, ?_, (hloc (i := j) (mem_ball_self hj)).trans (he j)⟩
+    intro z hz
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hz
+    exact (meromorphicNFAt_congr (hloc hi)).mpr (hg i hi)
+  · refine ⟨f, fun z hz => ?_, EventuallyEq.rfl⟩
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hz
+    exact (hne ⟨i, hpos hi⟩).elim
 
 private theorem extend_inward {ι : Type*} [Fintype ι] {p : ι → Polynomial ℂ}
     {e : ι → ℕ} {q : Polynomial ℂ} {f : ℂ → ℂ} {n k : ℕ} (hn : 0 < n) (hk : 2 ≤ k)
@@ -609,7 +619,7 @@ private theorem extend_inward {ι : Type*} [Fintype ι] {p : ι → Polynomial �
   have hbase : Continues f r := ⟨f, fun _ hz => (hfr hz).meromorphicNFAt, EventuallyEq.rfl⟩
   have hind {s : ℝ} (hs : 0 < s) (hs1 : s < 1) (h : Continues f (s ^ k)) : Continues f s := by
     have hek (i : ι) : 0 < e i := (Nat.mul_pos hn (by omega : 0 < k)).trans_le (he i)
-    apply continues_power_step hek hn hf.meromorphicNFAt hrel hs _ h
+    apply continues_power_step hek hn hf.meromorphicNFAt hrel _ h
     intro z hz i
     rw [norm_pow] at hz ⊢
     have hz1 : ‖z‖ ≤ 1 := by
@@ -633,8 +643,7 @@ private theorem extend_inward {ι : Type*} [Fintype ι] {p : ι → Polynomial �
         exact fun hb => ih (hind (pow_pos hs _) (pow_lt_one₀ hs.le hs1 (by positivity)) hb)
     exact hdown j hx
   let I := {s : ℝ // 0 < s ∧ s < 1}
-  let : Nonempty I := ⟨⟨1 / 2, by norm_num, by norm_num⟩⟩
-  obtain ⟨g, hg, heq⟩ := glue_disks (r := fun s : I => s.val) (fun s => s.property.1)
+  obtain ⟨g, hg, heq⟩ := glue_disks (r := fun s : I => s.val)
     (fun s => hsmall _ s.property.1 s.property.2)
   refine ⟨g, fun z hz => hg ?_, heq⟩
   rw [mem_ball, dist_zero_right] at hz
@@ -678,7 +687,7 @@ private theorem represents_iff (F : PowerSeries ℂ) (f : ℂ → ℂ) :
     FormalMultilinearSeries.coeff_ofScalars,
     zero_add, smul_eq_mul, mul_comm]
 
-private theorem realize {F : PowerSeries ℂ} {C R : ℝ} (hR : 1 ≤ R)
+private theorem realize {F : PowerSeries ℂ} {C R : ℝ} (hR : 0 < R)
     (hb : ∀ n, ‖PowerSeries.coeff n F‖ ≤ C * R ^ n) : Represents F (scalarSeries F).sum := by
   let r : NNReal := ⟨R⁻¹, by positivity⟩
   have hpos : 0 < (r : ENNReal) := by exact_mod_cast (show 0 < r from inv_pos.mpr (by linarith))
@@ -778,20 +787,22 @@ private theorem represented_zero {f : ℂ → ℂ} (hf : Represents 0 f) : f =�
   simpa using hz.tsum_eq.symm
 
 private theorem entire_coeff_bounds {F : PowerSeries ℂ} {f : ℂ → ℂ} (h : Represents F f)
-    (hf : Differentiable ℂ f) (R : ℝ) (hR : 1 ≤ R) :
+    (hf : Differentiable ℂ f) (R : ℝ) :
     ∃ C, ∀ n, ‖PowerSeries.coeff n F‖ * R ^ n ≤ C := by
   obtain ⟨r, hr⟩ := (represents_iff ..).mp h
   have htop : HasFPowerSeriesOnBall f (scalarSeries F) 0 ⊤ := hr.r_eq_top_of_exists
     fun _t ht => ⟨_, hf.differentiableOn.hasFPowerSeriesOnBall ht⟩
-  let s : NNReal := ⟨R, by linarith⟩
+  let s : NNReal := ⟨|R|, abs_nonneg R⟩
   have hs : (s : ENNReal) < (scalarSeries F).radius := ENNReal.coe_lt_top.trans_le htop.r_le
   have hsum := (scalarSeries F).summable_norm_mul_pow hs
   have hbd := hsum.tendsto_atTop_zero.bddAbove_range
   obtain ⟨C, hC⟩ := hbd
   refine ⟨C, fun n => ?_⟩
   have hh := hC (Set.mem_range_self n)
-  change ‖scalarSeries F n‖ * R ^ n ≤ C at hh
-  rwa [scalarSeries, FormalMultilinearSeries.ofScalars_norm] at hh
+  change ‖scalarSeries F n‖ * |R| ^ n ≤ C at hh
+  rw [scalarSeries, FormalMultilinearSeries.ofScalars_norm] at hh
+  exact (mul_le_mul_of_nonneg_left ((le_abs_self (R ^ n)).trans_eq (abs_pow R n))
+    (norm_nonneg _)).trans hh
 
 private noncomputable def activeCoeffs {d : ℕ} (p : Fin (d + 1) → Polynomial ℂ)
     : Finset (Fin (d + 1)) := by
@@ -822,7 +833,7 @@ private theorem isolate_germ {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ι 
   rw [Finset.sum_coe_sort, div_eq_iff hcoef, mul_comm]
   exact neg_eq_of_add_eq_zero_left ((add_comm ..).trans hh)
 
-private theorem mahler_germ {k d : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → Polynomial ℂ)
+private theorem mahler_germ {k d : ℕ} (hk : 0 < k) (p : Fin (d + 1) → Polynomial ℂ)
     {F : PowerSeries ℂ} {f : ℂ → ℂ} (hf : Represents F f)
     (h : ∑ i, (p i).toPowerSeries * PowerSeries.subst (PowerSeries.X ^ k ^ i.val) F = 0) :
     ∀ᶠ z in 𝓝 (0 : ℂ), (∑ i, (p i).eval z * f (z ^ k ^ i.val)) = 0 := by
@@ -847,7 +858,7 @@ private theorem global_of_top {ι : Type*} [Fintype ι] {p : ι → Polynomial �
     | succ i ih =>
       rw [pow_succ k, pow_mul]
       have hS : 1 < R ^ (k ^ i) := one_lt_pow₀ hR (pow_pos hkpos i).ne'
-      apply continues_power_step he hn hf hrel (by positivity) _ ih
+      apply continues_power_step he hn hf hrel _ ih
       intro z hz j
       rw [norm_pow] at hz ⊢
       by_cases hz1 : 1 ≤ ‖z‖
@@ -855,7 +866,7 @@ private theorem global_of_top {ι : Type*} [Fintype ι] {p : ι → Polynomial �
         rw [← pow_mul]
         exact (pow_le_pow_right₀ hz1 (hem j)).trans_lt hz
       · exact (pow_le_one₀ (norm_nonneg _) (le_of_not_ge hz1)).trans_lt hS
-  obtain ⟨g, hg, heq⟩ := glue_disks (fun _ => pow_pos (by linarith) _) hstep
+  obtain ⟨g, hg, heq⟩ := glue_disks hstep
   refine ⟨g, fun z _ => hg ?_, heq⟩
   obtain ⟨b, hb⟩ := pow_unbounded_of_one_lt ‖z‖ hR
   refine mem_iUnion.mpr ⟨b, ?_⟩
@@ -872,7 +883,7 @@ private theorem continuation_ends {d k : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) �
   classical
   let s := activeCoeffs p
   have hs (i) : i ∈ s ↔ p i ≠ 0 := by simp [s, activeCoeffs]
-  have hg := mahler_germ hk p hf h
+  have hg := mahler_germ (show 0 < k by omega) p hf h
   have ha := ((represents_iff ..).mp hf).analyticAt
   have hkpos : 0 < k := by omega
   constructor
@@ -963,7 +974,8 @@ private theorem rational_after_global {k d m : ℕ} (hk : 2 ≤ k) (p : Fin (d +
   obtain ⟨Q, hQ, hQan⟩ := clear_poles hmer
     (ode_poles_on_of_represents isPreconnected_univ (Set.mem_univ 0) hg hmer q hq hODE)
   exact rational_of_entire_multiple hk F p hnz h Q hQ
-    (entire_coeff_bounds (represents_poly_mul hg Q) (fun x => (hQan x trivial).differentiableAt))
+    (fun R _ => entire_coeff_bounds (represents_poly_mul hg Q)
+      (fun x => (hQan x trivial).differentiableAt) R)
 
 private theorem rational_after_circle {k d m : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → Polynomial ℂ)
     (hnz : ∃ i, p i ≠ 0) {F : PowerSeries ℂ}
@@ -973,7 +985,7 @@ private theorem rational_after_circle {k d m : ℕ} (hk : 2 ≤ k) (p : Fin (d +
     (hc : ∃ R : ℝ, 1 < R ∧ Continues (scalarSeries F).sum R) :
     ∃ P Q : Polynomial ℂ, Q ≠ 0 ∧ F * Q.toPowerSeries = P.toPowerSeries := by
   obtain ⟨C, B, _, hB, hb⟩ := mahler_coeff_geometric hk F p hnz h
-  have hf := realize hB hb
+  have hf := realize (by linarith) hb
   obtain ⟨R, hR, hc⟩ := hc
   obtain ⟨g, hmer, hgf⟩ := (continuation_ends hk p hnz hf h).2 R hR hc
   apply rational_after_global hk p hnz (g := g) _ hmer h q hq hODE
@@ -1207,10 +1219,16 @@ private theorem asc_bound {j m r n : ℕ} (hj : j ≤ m) :
 private theorem ode_geometric {m L : ℕ} (p : Fin (m + 1) → Polynomial ℂ)
     (hp : ∀ i, (p i).natDegree ≤ L) (F : PowerSeries ℂ)
     (h : ∑ i, (p i).toPowerSeries * (⇑(PowerSeries.derivative))^[i.val] F = 0)
-    {B : ℝ} (hB : 1 ≤ B) (ht : 0 < ‖(p (Fin.last m)).coeff 0‖)
+    {B : ℝ} (ht : 0 < ‖(p (Fin.last m)).coeff 0‖)
     (hW : odeWeight p L ≤ B * ‖(p (Fin.last m)).coeff 0‖) :
     ∃ C : ℝ, ∀ j, ‖PowerSeries.coeff j F‖ ≤ C * B ^ j := by
   classical
+  have hB : 1 ≤ B := by
+    have h1 : ‖(p (Fin.last m)).coeff 0‖ ≤ odeWeight p L := by
+      unfold odeWeight
+      exact single_le_sum (f := fun a : Fin (m + 1) × ℕ => ‖(p a.1).coeff a.2‖)
+        (fun _ _ => norm_nonneg _) (a := ((Fin.last m, 0) : Fin (m + 1) × ℕ)) (by simp [grid])
+    exact le_of_mul_le_mul_right (by linarith : 1 * ‖(p (Fin.last m)).coeff 0‖ ≤ B * _) ht
   let c := fun j => PowerSeries.coeff j F
   let s := grid m L
   let top : Fin (m + 1) × ℕ := (Fin.last m, 0)
@@ -1332,7 +1350,7 @@ private theorem center_ode {t : ℂ} {g : ℂ → ℂ} (ht : AnalyticAt ℂ g t)
     add_comm z t] using hz
 
 private theorem extends_of_coeff_bound {g : ℂ → ℂ} (hg : MeromorphicNFOn g (ball 0 1))
-    {a t : ℂ} (ht : t ∈ ball (0 : ℂ) 1) {B C : ℝ} (hB : 1 ≤ B)
+    {a t : ℂ} (ht : t ∈ ball (0 : ℂ) 1) {B C : ℝ} (hB : 0 < B)
     (ha : dist a t < B⁻¹) {F : PowerSeries ℂ} (hF : Represents F (fun z => g (t + z)))
     (hb : ∀ n, ‖PowerSeries.coeff n F‖ ≤ C * B ^ n) : BoundaryExtension g a := by
   classical
@@ -1382,7 +1400,6 @@ private theorem extends_of_coeff_bound {g : ℂ → ℂ} (hg : MeromorphicNFOn g
 -- constant depends on the center. Choose an interior center closer than the uniform radius.
 private theorem ordinary_point (g : ℂ → ℂ) (m : ℕ) (q : ℕ → Polynomial ℂ)
     (hg : MeromorphicNFOn g (ball 0 1))
-    (hp : {x ∈ ball (0 : ℂ) 1 | meromorphicOrderAt g x < 0}.Finite)
     (he : ∀ x ∈ ball (0 : ℂ) 1, (∑ j ∈ range (m + 1), (q j).eval *
       (deriv : (ℂ → ℂ) → ℂ → ℂ)^[j] g) =ᶠ[𝓝[≠] x] 0) (a : ℂ) (ha : ‖a‖ = 1)
     (hnz : (q m).eval a ≠ 0) : BoundaryExtension g a := by
@@ -1409,6 +1426,8 @@ private theorem ordinary_point (g : ℂ → ℂ) (m : ℕ) (q : ℕ → Polynomi
   have hlt : W a < B * A a := by dsimp [B]; field_simp; linarith
   have hnear := (isOpen_lt hW (continuous_const.mul hA)).mem_nhds hlt
   have hpos' := (isOpen_lt continuous_const hA).mem_nhds hpos
+  have hp : {x ∈ ball (0 : ℂ) 1 | meromorphicOrderAt g x < 0}.Finite :=
+    finite_ode_poles _ g m q (fun h0 => hnz (by rw [h0, Polynomial.eval_zero])) he
   have havo := hp.isClosed.compl_mem_nhds (x := a) (by simp [ha])
   have hcl : a ∈ closure (ball (0 : ℂ) 1) := by
     rw [closure_ball _ (by norm_num : (1 : ℝ) ≠ 0)]
@@ -1422,9 +1441,9 @@ private theorem ordinary_point (g : ℂ → ℂ) (m : ℕ) (q : ℕ → Polynomi
   have han := ((hg ht).meromorphicOrderAt_nonneg_iff_analyticAt).mp
     (not_lt.mp (fun hn => hW'.2.1 ⟨ht, hn⟩))
   obtain ⟨F, hF, hODE⟩ := center_ode han m q (he t ht)
-  obtain ⟨C, hb⟩ := ode_geometric (P t) (hL t) F hODE hB ((htop t).symm ▸ hW'.1.2)
+  obtain ⟨C, hb⟩ := ode_geometric (P t) (hL t) F hODE ((htop t).symm ▸ hW'.1.2)
     (by rw [htop]; exact hW'.1.1.le)
-  exact extends_of_coeff_bound hg ht hB hW'.2.2 hF hb
+  exact extends_of_coeff_bound hg ht (by linarith) hW'.2.2 hF hb
 
 private theorem boundary_mul {g : ℂ → ℂ} {a : ℂ} (h : BoundaryExtension g a) (Q : Polynomial ℂ) :
     BoundaryExtension (fun z => Q.eval z * g z) a := by
@@ -1491,7 +1510,7 @@ private theorem finish_circle {k d m : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → 
     ∃ R : ℝ, 1 < R ∧ Continues (scalarSeries F).sum R := by
   classical
   obtain ⟨C, B, _, hB, hb⟩ := mahler_coeff_geometric hk F p hnz h
-  have hf := realize hB hb
+  have hf := realize (by linarith) hb
   obtain ⟨g, hg, hgf⟩ := (continuation_ends hk p hnz hf h).1
   have hRep : Represents F g := by
     filter_upwards [hgf, hf] with z he hz
@@ -1500,14 +1519,15 @@ private theorem finish_circle {k d m : ℕ} (hk : 2 ≤ k) (p : Fin (d + 1) → 
     (mem_ball_self one_pos) hRep hg q hq hODE
   have hfin := finite_ode_poles _ _ _ _ ht hb_eq
   obtain ⟨Q, hQ, hH⟩ := clear_poles hg hfin
-  obtain ⟨r, hr, he⟩ := mahler_multiple hk F p hnz h Q hQ
+  obtain ⟨r, hr, he⟩ := mahler_multiple (show 0 < k by omega) F p hnz h Q hQ
   let H (z : ℂ) := Q.eval z * g z
-  have ha := boundary_all_of_mahler hk r hr hH (mahler_germ hk r (represents_poly_mul hRep Q) he)
+  have ha := boundary_all_of_mahler hk r hr hH
+    (mahler_germ (show 0 < k by omega) r (represents_poly_mul hRep Q) he)
     (show {a : ℂ | ‖a‖ = 1 ∧ ¬BoundaryExtension H a}.Finite by
       apply (Polynomial.finite_setOfPred_isRoot ht).subset
       rintro a ⟨hu, hn⟩
       by_contra hnot
-      exact hn (boundary_mul (ordinary_point g t b hg hfin hb_eq a hu hnot) Q))
+      exact hn (boundary_mul (ordinary_point g t b hg hb_eq a hu hnot) Q))
   obtain ⟨R, hR, G, hG, hGH⟩ := circle_glue (fun z hz => (hH z hz).meromorphicNFAt) ha
   let U := ball (0 : ℂ) R
   let v (z : ℂ) := G z / Q.eval z

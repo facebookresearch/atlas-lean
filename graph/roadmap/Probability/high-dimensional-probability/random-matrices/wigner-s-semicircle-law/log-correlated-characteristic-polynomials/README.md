@@ -21,3 +21,7 @@ Random matrix characteristic polynomials as one-dimensional log-correlated Gauss
 - [Strong Szegő limit theorem and linear statistics of the CUE](strong-szego-limit-theorem-and-cue-linear-statistics.md)
 - [Mesoscopic linear-statistics CLT and scale invariance of log-correlated fluctuations](mesoscopic-clt-for-gue-and-wigner-linear-statistics.md)
 - [Thick points of random matrix characteristic polynomials and multifractal spectrum](thick-points-of-characteristic-polynomials-and-gmc.md)
+- [Dyadic convergence of the real OPUC derivative measures](opuc-real-derivative-measure-convergence.md) — Almost-sure weak convergence to a finite nonatomic measure on the circle.
+- [Marked arc maxima of the real OPUC field](opuc-marked-arc-maxima.md) — Record each arc's centered height and complex polynomial profile.
+- [Phase reconstruction of the circular characteristic-polynomial maximum](opuc-phase-reconstruction-of-circular-maximum.md) — Recover the centered determinant maximum from the complex arc profiles.
+- [Sequential Poisson comparison for marked OPUC maxima](opuc-marked-maxima-poisson-comparison.md) — Compact-height approximations with a common exponential exceedance comparison.

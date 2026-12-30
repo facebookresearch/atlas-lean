@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/extended-frege-and-bounded-arithmetic/bounded-arithmetic-correspondences/buss-standard-model.md"}], "id": "af_8ea516a1d2039164d5dfce3d", "object": [{"location": {"declaration": "Cslib.Logic.FOL.BoundedArithmetic.instNat"}}]}

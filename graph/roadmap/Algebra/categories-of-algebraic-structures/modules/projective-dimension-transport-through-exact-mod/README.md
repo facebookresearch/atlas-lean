@@ -10,3 +10,7 @@
 - [Has Projective Dimension LT equivalence iff](has-projective-dimension-lt-equivalence.md)
 - [Has Projective Dimension LE equivalence iff](has-projective-dimension-le-equivalence.md)
 - [Projective Dimension equivalence](projective-dimension-equivalence.md)
+
+## Cards
+
+- [Projective dimension is invariant under a semilinear equivalence](projective-dimension-is-invariant-under-a-semili/README.md)

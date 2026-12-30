@@ -30,13 +30,13 @@ example : normalizedArity 1 = 2 := by rfl
 example : normalizedArity 2 = 2 := by rfl
 example : normalizedArity 4 = 4 := by rfl
 
-example (d i k : Nat) (hd : 2 ≤ d) (hk : k < d) :
+example (d i k : Nat) (hk : k < d) :
     daryParent d (daryChild d i k) = i :=
-  daryParent_child hd hk
+  daryParent_child hk
 
-example (d i : Nat) (hd : 2 ≤ d) (hi : 0 < i) :
+example (d i : Nat) (hi : 0 < i) :
     daryParent d i < i :=
-  daryParent_lt hd hi
+  daryParent_lt hi
 
 example {α : Type} [LinearOrder α] (heap : DaryMinHeap α) (value : α) :
     DaryHeapOrdered heap.arity (heap.push value).data :=

@@ -11,6 +11,8 @@ module
 public import MathlibExt.NumberTheory.QuadraticForms.FormClassCorrespondence
 public import MathlibExt.NumberTheory.NumberField.OrderClassGroup
 public import MathlibExt.NumberTheory.NumberField.OrderOfConductor
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
@@ -728,5 +730,24 @@ theorem natCard_classGroup_integralClosure_eq_gaussClassNumber [NumberField K] {
   have h := natCard_classGroup_orderOfConductor_eq_gaussClassNumber hD σ hδ hσ h𝒪 1 one_pos
   rw [orderOfConductor_one] at h
   simpa using h
+
+theorem classNumber_eq_gauss_of_discr_neg [NumberField K] (hK : Module.finrank ℚ K = 2)
+    (hD : discr K < 0) : classNumber K = MetaMathlibExt.gaussClassNumber (discr K) := by
+  obtain ⟨δ, hδ⟩ := exists_sq_eq_discr hK
+  let σ := Classical.choice (inferInstance : Nonempty (K →+* ℂ))
+  let s : ℂ := Complex.I * (Real.sqrt |(discr K : ℝ)| : ℂ)
+  have hs : s ^ 2 = (discr K : ℂ) := by
+    have hr : (Real.sqrt |(discr K : ℝ)|) ^ 2 = -(discr K : ℝ) := by
+      rw [Real.sq_sqrt (abs_nonneg _), abs_of_neg (by exact_mod_cast hD)]
+    simp only [s, mul_pow, Complex.I_sq, ← Complex.ofReal_pow, hr, Complex.ofReal_neg,
+      Complex.ofReal_intCast, neg_mul, one_mul, neg_neg]
+  have hσ : σ δ ^ 2 = s ^ 2 := by rw [hs, ← map_pow, hδ, map_intCast]
+  obtain ⟨γ, hγ, hpos⟩ : ∃ γ : K, γ ^ 2 = discr K ∧ σ γ = s := by
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ hσ with h | h
+    · exact ⟨δ, hδ, h⟩
+    · exact ⟨-δ, by simpa using hδ, by simp [h]⟩
+  rw [classNumber, ← Nat.card_eq_fintype_card]
+  exact natCard_classGroup_integralClosure_eq_gaussClassNumber hD σ hγ hpos
+    (mem_integralClosure_iff_of_sq_eq_discr hK hγ)
 
 end NumberField

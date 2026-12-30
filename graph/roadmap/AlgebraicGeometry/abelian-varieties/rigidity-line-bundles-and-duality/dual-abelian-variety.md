@@ -63,13 +63,14 @@ constructs $A^\vee$ instead as the quotient of $A$ by $K(L)$, after Mumford's *A
 
 ## Depends on
 
+- [Line bundles rigidified along a section](line-bundles-rigidified-along-a-section.md)
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for the Cartier dual of $\operatorname{Ker}(f)$ in 3
 
 ## Proof depends on
 
-- [Representability of relative Picard functors](representability-of-picard-functors.md), for the
+- [Picard representability and cohomology bounds for duality](picard-representability-and-cohomology-bounds-for-duality.md), for the
   Picard scheme of $A$, its tangent space and the bound $\dim_k H^1(A, \mathcal{O}_A) \le \dim A$
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   the Mumford bundle, $K(L)$ and its finiteness for ample $L$

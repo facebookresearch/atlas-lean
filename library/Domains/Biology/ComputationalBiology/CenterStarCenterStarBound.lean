@@ -242,96 +242,6 @@ private theorem induced_ge_pairDist (s : Option α → Option α → ℝ) {k : �
       (X i) (X j) := ⟨hac i, hac j⟩
   exact hD_le (X i) (X j) _ hval
 
-private theorem sum_partition {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.1 < p.2, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.2 < p.1, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.1 = p.2, g p := by
-  have h1 : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2, g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), g p :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have h2 : ∑ p ∈ ((Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2).filter fun p => p.2 < p.1, g p +
-      ∑ p ∈ ((Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2).filter fun p => ¬ p.2 < p.1, g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2, g p :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have hG : ((Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => ¬ p.1 < p.2)).filter (fun p => p.2 < p.1) =
-      (Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => p.2 < p.1) := by
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h
-      exact h.2
-    · intro h
-      exact ⟨not_lt.mpr (le_of_lt h), h⟩
-  have hD : ((Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => ¬ p.1 < p.2)).filter (fun p => ¬ p.2 < p.1) =
-      (Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => p.1 = p.2) := by
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h
-      exact le_antisymm (not_lt.mp h.2) (not_lt.mp h.1)
-    · intro h
-      rw [h]
-      exact ⟨lt_irrefl _, lt_irrefl _⟩
-  rw [hG, hD] at h2
-  linarith [h1, h2]
-
-private theorem sum_swap_eq {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.2 < p.1, g p =
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, g p.swap := by
-  apply Finset.sum_bij (fun p _ => p.swap)
-  · intro p hp
-    obtain ⟨a, b⟩ := p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-    exact hp
-  · intro p _ q _ h
-    have h2 := congrArg Prod.swap h
-    simpa using h2
-  · intro q hq
-    obtain ⟨a, b⟩ := q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq
-    exact ⟨(b, a), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq⟩, rfl⟩
-  · intro p _
-    rw [Prod.swap_swap]
-
-private theorem sum_diag_eq {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 = p.2, g p =
-    ∑ i, g (i, i) := by
-  apply Finset.sum_bij (fun p _ => p.1)
-  · intro p _
-    exact Finset.mem_univ _
-  · intro p hp q hq h
-    obtain ⟨a, b⟩ := p
-    obtain ⟨c, d⟩ := q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq h
-    rw [Prod.mk.injEq]
-    constructor
-    · exact h
-    · rw [← hp, ← hq, h]
-  · intro b _
-    exact ⟨(b, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
-  · intro a ha
-    obtain ⟨x, y⟩ := a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    subst ha
-    rfl
-
 /-- If `g : Fin k × Fin k → ℝ` satisfies `g (b, a) = g (a, b)` for all `a b`, then its sum over
 all pairs is twice its sum over the pairs with `p.1 < p.2` plus its diagonal sum
 `∑ i, g (i, i)`. -/
@@ -344,11 +254,18 @@ private theorem sum_eq_two_mul_sum_lt_add_diag {k : ℕ} (g : Fin k × Fin k →
       fun p => p.2 < p.1, g p =
       ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
       fun p => p.1 < p.2, g p := by
-    rw [sum_swap_eq g]
-    apply Finset.sum_congr rfl
-    rintro ⟨a, b⟩ -
-    exact hg a b
-  linarith [sum_partition g, hswap, sum_diag_eq g]
+    apply Finset.sum_equiv (Equiv.prodComm _ _)
+    · intro p; simp
+    · exact fun p _ => hg p.2 p.1
+  rw [two_mul, ← Finset.sum_diag Finset.univ g, Finset.diag_eq_filter, Finset.univ_product_univ]
+  rw (occs := .pos [1]) [← hswap]
+  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  rintro ⟨i, j⟩ -
+  rcases lt_trichotomy i j with h | rfl | h
+  · simp [h, h.not_gt, h.ne]
+  · simp
+  · simp [h, h.not_gt, h.ne']
 
 private theorem sum_unordered_add {k : ℕ} (f : Fin k → ℝ) :
     ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter

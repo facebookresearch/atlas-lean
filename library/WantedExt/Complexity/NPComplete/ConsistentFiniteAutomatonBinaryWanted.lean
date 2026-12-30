@@ -22,17 +22,11 @@ Information and Control 37 (1978), 302-320, doi:10.1016/S0019-9958(78)90562-4.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonWanted
+public import CSLibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary
-
-open MetaMathlibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomaton
 
 /-!
 # CONSISTENT FINITE AUTOMATON over a binary alphabet is NP-complete
@@ -62,43 +56,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The membership obligation is stated here; the reduction from SAT (`Cslib.CookLevin.satDec`)
+is proved in `CSLibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary`.
 -/
-
-/-- An instance: the strings `P` to accept and `N` to reject, as lists of letters `0` and `1`,
-and the state bound `K`. -/
-abbrev ConsistentFiniteAutomatonBinaryInstance := List (List ℕ) × List (List ℕ) × ℕ
-
-/-- The MINIMUM INFERRED FINITE STATE AUTOMATON instance with alphabet `{0, 1}` and the same
-`P`, `N` and `K`. -/
-abbrev withBinaryAlphabet (i : ConsistentFiniteAutomatonBinaryInstance) :
-    MinimumInferredFiniteStateAutomatonInstance :=
-  (2, i.1, i.2.1, i.2.2)
-
-open Classical in
-/-- CONSISTENT FINITE AUTOMATON over a binary alphabet as a decision problem over bitstrings. -/
-noncomputable def consistentFiniteAutomatonBinaryDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConsistentFiniteAutomatonBinaryInstance) x with
-  | some i => decide (WellFormed (withBinaryAlphabet i) ∧
-      MinimumInferredFiniteStateAutomatonFeasible (withBinaryAlphabet i))
-  | none => false
 
 /-- **CONSISTENT FINITE AUTOMATON over a binary alphabet belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted consistentFiniteAutomatonBinary_mem_NP :
     consistentFiniteAutomatonBinaryDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CONSISTENT FINITE AUTOMATON over a binary alphabet.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann (2000), MINIMUM CONSISTENT FINITE
-AUTOMATON; Lingg, de Oliveira Oliveira and Wolf (2024). -/
-public theorem_wanted satDec_polyManyOneRed_consistentFiniteAutomatonBinary :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec consistentFiniteAutomatonBinaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary

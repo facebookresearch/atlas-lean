@@ -16,18 +16,25 @@ Here the indexing tuples are ordered, and each factor is an integer greater than
 
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md): the formal polynomial ring $\mathbb F_q[x,y]$.
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md): polynomial maps given by tuples of formal polynomials.
 - [Number of ordered factorizations](../../../../Combinatorics/integer-partitions/young-diagrams-statistics/perfect-and-double-perfect-partitions/ordered-factorization-count.md), for the integer tuples in the formula.
 
 ## Proof depends on
 
 - [Number of plane polynomial automorphisms of exact degree](plane-automorphism-count-by-ordered-factorizations.md), for the count of automorphisms of exact degree.
 - [Normalized factors and the degree of a plane polynomial automorphism](normalized-triangular-factors.md)
+- [Extending a linearly independent set within a larger set](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md): extension of a linearly independent set to a basis.
+- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md): composition of polynomial maps by substitution.
+- [Recognizing constant polynomials by total degree zero](../../multivariate-polynomials-and-their-coefficients/units-and-nilpotents-in-multivariate-polynomials/total-degree-zero.md): constants as the polynomials of total degree zero.
+- [Counting a finite Cartesian product](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/counting-a-finite-cartesian-product/counting-a-finite-cartesian-product.md): the cardinality of a finite product.
 
 For $\deg f=n>1$, Drensky–Yu count pairs $(f,g)$ with $\deg g<n$. Their proof uses the Jung–van der Kulk description: once one such companion $g$ is fixed, the other lower-degree companions are $cg+d$ with $c\ne0$ and $c,d\in\mathbb F_q$.
 
 ## Expansion
 
-Formalize the count via lower-degree companions and the separate linear case in Drensky–Yu, Theorem 2.2(i) (pp. 8–9).
+- The count in terms of $p_n$ of automorphism pairs $(f,g)=(\varphi(x),\varphi(y))$ with $\deg f=n>\deg g$ and $n>1$, in Drensky–Yu, Theorem 2.2(i) (pp. 8–9).
+- The description of the lower-degree companions of each coordinate $f$ of degree $n>1$ as $\{cg_0+d : c\in\mathbb F_q^\times,\ d\in\mathbb F_q\}$ for some companion $g_0$ of degree less than $n$.
 
 ## Related results
 

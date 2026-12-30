@@ -19,7 +19,7 @@ example :
     (∑ σ : Equiv.Perm (Fin 3), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
       Fintype.card (Function.fixedPoints σ) * 0 ^ (Fintype.card (Function.fixedPoints σ) - 1)) =
       -3 := by
-  have h := sum_perm_sign_falling_fixedPoints_mul_pow 3 1 (by decide) (by decide) (by decide) 0
+  have h := sum_perm_sign_falling_fixedPoints_mul_pow 3 1 (by decide) (by decide) 0
   norm_num [Nat.factorial, Finset.prod_range_succ] at h
   exact h
 
@@ -28,7 +28,7 @@ example :
     (∑ σ : Equiv.Perm (Fin 3), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
       ((Fintype.card (Function.fixedPoints σ) : ℝ) *
         (Fintype.card (Function.fixedPoints σ) - (1 : ℝ)))) = 6 := by
-  have h := sum_perm_sign_falling_fixedPoints_mul_pow 3 2 (by decide) (by decide) (by decide) 1
+  have h := sum_perm_sign_falling_fixedPoints_mul_pow 3 2 (by decide) (by decide) 1
   norm_num [Nat.factorial, Finset.prod_range_succ] at h
   exact h
 

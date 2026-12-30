@@ -808,11 +808,6 @@ private theorem mem_indices {n : Nat} (i : Fin n) : i ∈ indices n := by
 private def rows : List Row := (indices 6).flatMap fun i ↦ (indices 5).flatMap fun j ↦
   (indices 4).flatMap fun k ↦ (indices 3).map fun l ↦ (i, j, k, l)
 
-private theorem mem_rows (r : Row) : r ∈ rows := by
-  rcases r with ⟨i, j, k, l⟩
-  exact List.mem_flatMap.2 ⟨i, mem_indices i, List.mem_flatMap.2 ⟨j, mem_indices j,
-    List.mem_flatMap.2 ⟨k, mem_indices k, List.mem_map.2 ⟨l, mem_indices l, rfl⟩⟩⟩⟩
-
 private abbrev Word := List Bool
 private abbrev WPair := Word × Word
 private abbrev s := false

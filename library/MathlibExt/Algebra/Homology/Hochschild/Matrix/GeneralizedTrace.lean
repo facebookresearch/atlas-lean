@@ -23,7 +23,7 @@ public import Mathlib.Logic.Equiv.Fin.Rotate
 /-!
 # Generalized trace on coefficient tensor words
 
-Let k be a commutative ring, A,M k-modules and ι a finite index type.
+Let k be a commutative semiring, A,M k-modules and ι a finite index type.
 The k-linear generalized trace
 Tr_n:Mat_ι(M)⊗[k]Mat_ι(A)^{⊗n}→M⊗[k]A^{⊗n}
 sums over closed index cycles:
@@ -36,7 +36,9 @@ Entrywise k-linear maps of coefficient and algebra modules preserve
 the formula. For ground scalar matrices U_0,…,U_n, the trace of
 their coefficient-scaled word is tr(U_0⋯U_n) times the underlying tensor.
 
-Reference: J.-L. Loday, Cyclic Homology, §§1.2.0–1.2.2.
+Reference: J.-L. Loday, Cyclic Homology, §§1.2.0–1.2.2. Loday works over a
+commutative ring k; that setting is the special case in which k is a ring
+and A,M are abelian groups. No negation is used here.
 -/
 
 @[expose] public section
@@ -49,9 +51,9 @@ namespace ModuleCat.Algebra.Hochschild.Matrix
 
 universe u v w z v' w'
 
-variable (k : Type u) [CommRing k] (ι : Type z)
-variable {A : Type v} [AddCommGroup A] [Module k A]
-variable {M : Type w} [AddCommGroup M] [Module k M]
+variable (k : Type u) [CommSemiring k] (ι : Type z)
+variable {A : Type v} [AddCommMonoid A] [Module k A]
+variable {M : Type w} [AddCommMonoid M] [Module k M]
 
 variable [Fintype ι]
 
@@ -78,7 +80,7 @@ theorem matrixTensorEquiv_tmul [DecidableEq ι] (U : Matrix ι ι k) (m : M) (i 
     TensorProduct.piScalarRight_apply, TensorProduct.piScalarRightHom_tmul]
   rfl
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 The generalized trace is the k-linear sum over closed cycles of
 n+1 indices, with the coefficient entry first and the last algebra
@@ -92,7 +94,7 @@ def generalizedTrace (n : ℕ) :
       (PiTensorProduct.map fun j : Fin n =>
         Matrix.entryLinearMap k A (γ j.succ) (γ (j.succ + 1)))
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 For X∈Mat_ι(M) and B_j∈Mat_ι(A), the trace is
 ∑_{i_0,…,i_n}X_{i_0,i_1}⊗(B_1)_{i_1,i_2}⊗⋯⊗(B_n)_{i_n,i_0},
@@ -151,7 +153,7 @@ private theorem corner_summand_eq_zero (b : ι) (n : ℕ) (m : M) (a : Fin n →
         (Matrix.single_apply_of_row_ne (Ne.symm hj) b (γ (j.succ + 1)) (a j))
     rw [(PiTensorProduct.tprod k).map_coord_zero j hz, TensorProduct.tmul_zero]
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 For b∈ι, generalized trace of the corner-inserted tensor
 E_{bb}(m)⊗E_{bb}(a_1)⊗⋯⊗E_{bb}(a_n) is m⊗a_1⊗⋯⊗a_n. -/
@@ -172,7 +174,7 @@ theorem generalizedTrace_corner_tprod (b : ι) (n : ℕ) (m : M) (a : Fin n → 
     _ = m ⊗ₜ[k] PiTensorProduct.tprod k a := by
       simp only [Matrix.singleLinearMap_apply, Matrix.single_apply, eq_comm, ite_and, ite_true]
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 For b∈ι, the full k-linear composite of corner tensor inclusion
 followed by generalized trace is id_{C_n(A,M)}. -/
@@ -193,7 +195,7 @@ theorem generalizedTrace_comp_cornerTensor (b : ι) (n : ℕ) :
 
 end Corner
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 In degree zero, Tr_0(X⊗empty)=tr(X)⊗empty,
 where tr(X)=∑_{i∈ι}X_{ii} is the additive matrix trace. -/
@@ -219,7 +221,7 @@ theorem generalizedTrace_zero (m : Matrix ι ι M) :
       (TensorProduct.sum_tmul Finset.univ _ _).symm
     _ = _ := rfl
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 If ι is empty, the generalized trace is zero in every degree. -/
 theorem generalizedTrace_of_isEmpty [IsEmpty ι] (n : ℕ) :
@@ -231,8 +233,8 @@ theorem generalizedTrace_of_isEmpty [IsEmpty ι] (n : ℕ) :
 
 section Naturality
 
-variable {B : Type v'} [AddCommGroup B] [Module k B]
-variable {N : Type w'} [AddCommGroup N] [Module k N]
+variable {B : Type v'} [AddCommMonoid B] [Module k B]
+variable {N : Type w'} [AddCommMonoid N] [Module k N]
 
 /-- Let k be commutative, A,M,B,N k-modules in independent
 carrier universes and ι finite. For k-linear f:M→N and g:A→B,
@@ -269,7 +271,7 @@ def traceWeight (n : ℕ) (U₀ : Matrix ι ι k) (U : Fin n → Matrix ι ι k)
   exact ∑ γ : Fin (n + 1) → ι,
     U₀ (γ 0) (γ 1) * ∏ j : Fin n, U j (γ j.succ) (γ (j.succ + 1))
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 For U_0,…,U_n∈Mat_ι(k), scaling m and the tail a_j
 entrywise gives trace equal to the closed-cycle weight times
@@ -428,7 +430,7 @@ theorem traceWeight_eq_trace_product [DecidableEq ι] (n : ℕ)
     _ = Matrix.trace (U₀ * (List.ofFn U).prod) := by
       simp only [W, List.ofFn_cons, List.prod_cons, Matrix.trace, Matrix.diag_apply]
 
-/-- Let k be a commutative ring, A and M k-modules, and ι a finite
+/-- Let k be a commutative semiring, A and M k-modules, and ι a finite
 index type. Set C_n(A,M)=M⊗[k]A^{⊗n}.
 For ι with decidable equality, entrywise ground-matrix scaling gives
 Tr_n((U_0•m)⊗(U_1•a_1)⊗⋯⊗(U_n•a_n))

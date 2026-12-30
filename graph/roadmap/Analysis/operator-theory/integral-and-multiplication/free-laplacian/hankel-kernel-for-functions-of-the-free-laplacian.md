@@ -24,15 +24,21 @@ The transform is understood by truncating the $s$-integral and taking its limit 
 ## Depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](../../../function-spaces/fourier-sobolev-spaces/weighted-fourier-realization.md)
+- [Angular-frequency Fourier transform in square mean](../../../harmonic-analysis/modulation-spaces-and-uncertainty/angular-frequency-fourier-transform-in-square-mean.md)
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [A function constant on norm spheres](../../../normed-groups-and-fields/radial-functions/a-function-constant-on-norm-spheres.md)
 - [Bessel function of the first kind](../../../special-functions/bessel-functions/bessel-j.md)
+- [Raising the order of a radial Hankel transform by differentiation](../../../special-functions/bessel-functions/order-raising-for-the-modified-hankel-transform.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
+- [$L^2$ Fourier transforms as limits of integrals over balls](../../../harmonic-analysis/time-frequency-representations/l2-fourier-transforms-as-limits-of-integrals-over-balls.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 

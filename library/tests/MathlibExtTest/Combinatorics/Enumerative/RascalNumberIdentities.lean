@@ -47,7 +47,7 @@ example :
 example :
     ∑ i ∈ Finset.Icc (1 : ℕ) 4, ∑ j ∈ Finset.Icc (1 : ℕ) (i - 1), rascalZ (i : ℤ) (j : ℤ) =
       21 := by
-  rw [sum_sum_rascalZ 4 (by decide)]
+  rw [sum_sum_rascalZ 4]
   decide
 
 -- Row 4 alternates to `1 - 4 + 5 - 4 + 1 = -1`, and row 5 to `0`.
@@ -64,17 +64,17 @@ example :
 
 -- `(R_{5,1} - 1) (R_{5,2} - 1) = 4 * 6`, which is `2! * (4 * 3)` and `(2!) ^ 2 * C(4, 2)`.
 example : ∏ k ∈ Finset.Icc (1 : ℕ) 2, (rascalZ ((5 : ℕ) : ℤ) (k : ℤ) - 1) = 24 := by
-  rw [prod_rascalZ_sub_one_eq_factorial_mul 5 2 (by decide) (by decide)]
+  rw [prod_rascalZ_sub_one_eq_factorial_mul 5 2 (by decide)]
   decide
 
 example : ∏ k ∈ Finset.Icc (1 : ℕ) 2, (rascalZ ((5 : ℕ) : ℤ) (k : ℤ) - 1) = 24 := by
-  rw [← factorial_sq_mul_choose_eq_prod 5 2 (by decide) (by decide)]
+  rw [← factorial_sq_mul_choose_eq_prod 5 2 (by decide)]
   decide
 
 -- At `m = n` the product vanishes, since `R_{n,n} = 1`.
 example (n : ℕ) (hn : 1 ≤ n) :
     ∏ k ∈ Finset.Icc 1 n, (rascalZ (n : ℤ) (k : ℤ) - 1) = 0 := by
-  rw [← factorial_sq_mul_choose_eq_prod n n hn le_rfl, Nat.choose_eq_zero_of_lt (by omega)]
+  rw [← factorial_sq_mul_choose_eq_prod n n le_rfl, Nat.choose_eq_zero_of_lt (by omega)]
   simp
 
 end MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted

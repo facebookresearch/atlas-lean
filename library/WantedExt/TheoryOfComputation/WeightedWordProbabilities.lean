@@ -11,6 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalSum
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesNullMeasurableLimAvgValue
 
 /-!
 # Weighted word values under Markov sources
@@ -19,6 +21,10 @@ Michaliszyn and Otop, *Non-deterministic weighted automata evaluated over Markov
 JCSS 108 (2020), 118–136; corrected version arXiv:1908.04625v2, §2.1 and Theorem 6.
 The two transcendence assertions concern different objects: a CDF height for finite
 words, but a **location** of mass one for infinite words.
+
+Proved and moved to
+`CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalSum`:
+`exists_transcendental_sum`.
 -/
 
 @[expose] public section
@@ -68,10 +74,6 @@ section InfiniteWords
 variable [MeasurableSpace α] [MeasurableSingletonClass α]
   [MeasurableSpace S] [MeasurableSingletonClass S]
 
-/-- Remark 2: the infimum over runs is measurable for the completion of the word law. -/
-theorem_wanted nullMeasurable_limAvgValue (A : WeightedNFA α Q) (M : MarkovSource α S) :
-    NullMeasurable A.limAvgValue M.wordLaw
-
 /-- Remark 1: isolated missing runs do not force an infinite expectation; positive
 probability of words with no run does. -/
 theorem_wanted limAvg_expectation_eq_top_iff (A : WeightedNFA α Q) (M : MarkovSource α S) :
@@ -84,18 +86,6 @@ section Transcendence
 
 local instance (n : ℕ) : MeasurableSpace (List (Fin n)) := ⊤
 local instance (n : ℕ) : MeasurableSingletonClass (List (Fin n)) := ⟨fun _ => trivial⟩
-
-/-- Theorem 6(1). For uniform letter-or-stop draws there is an integer-weight
-sum automaton with a transcendental CDF height at a rational threshold, and there is an
-integer-weight sum automaton with a finite transcendental expectation. -/
-theorem_wanted exists_transcendental_sum :
-    (∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
-      ∃ (r : ℚ) (d : ℝ), Transcendental ℚ d ∧
-        wordCDF (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue r = ENNReal.ofReal d ∧
-        0 ≤ d) ∧
-    (∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
-      ∃ e : ℝ, Transcendental ℚ e ∧
-        signedMean (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue = e)
 
 /-- Theorem 6(2). Under iid uniform letters, almost every word has the *same*
 transcendental value, which is also the expectation. The mass at that value is one. -/

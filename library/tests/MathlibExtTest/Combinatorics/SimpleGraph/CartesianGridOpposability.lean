@@ -47,28 +47,28 @@ private theorem not_isOpposable_of_isAlmostOpposable {V : Type*} [Fintype V] [De
 
 -- Two even sides: `P₂ □ P₂`, the 4-cycle, is opposable and not almost opposable.
 example : IsOpposable (cartesianGrid (k := 2) fun _ => 2) :=
-  (cartesianGrid_opposability (by decide) _ fun _ => by decide).2 (by decide)
+  (cartesianGrid_opposability _ fun _ => by decide).2 (by decide)
 
 example : ¬ IsAlmostOpposable (cartesianGrid (k := 2) fun _ => 2) := fun h => by
-  have := (cartesianGrid_opposability (by decide) _ fun _ => by decide).1.1 h
+  have := (cartesianGrid_opposability _ fun _ => by decide).1.1 h
   revert this
   decide
 
 -- No even side: `P₃ □ P₃` is almost opposable and not opposable.
 example : IsAlmostOpposable (cartesianGrid (k := 2) fun _ => 3) :=
-  (cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide)
+  (cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide)
 
 example : ¬ IsOpposable (cartesianGrid (k := 2) fun _ => 3) :=
   not_isOpposable_of_isAlmostOpposable _
-    ((cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide))
+    ((cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide))
 
 -- One even side: `P₂ □ P₃` is almost opposable and not opposable.
 example : IsAlmostOpposable (cartesianGrid ![2, 3]) :=
-  (cartesianGrid_opposability (by decide) _ (by decide)).1.2 (by decide)
+  (cartesianGrid_opposability _ (by decide)).1.2 (by decide)
 
 example : ¬ IsOpposable (cartesianGrid ![2, 3]) :=
   not_isOpposable_of_isAlmostOpposable _
-    ((cartesianGrid_opposability (by decide) _ (by decide)).1.2 (by decide))
+    ((cartesianGrid_opposability _ (by decide)).1.2 (by decide))
 
 -- The same two conclusions without `cartesianGrid_opposability`, by searching the game tree:
 -- the second player wins Snort on the 4-cycle, so it is not almost opposable, and the first
@@ -94,31 +94,31 @@ example : ¬ IsOpposable (cartesianGrid ![2, 3]) := fun h => by
 -- Paths, `k = 1`: at most one side length is even, so every path on at least one vertex is
 -- almost opposable and not opposable.
 example : IsAlmostOpposable (cartesianGrid (k := 1) fun _ => 1) :=
-  (cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide)
+  (cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide)
 
 example : IsAlmostOpposable (cartesianGrid (k := 1) fun _ => 4) :=
-  (cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide)
+  (cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide)
 
 example : ¬ IsOpposable (cartesianGrid (k := 1) fun _ => 2) :=
   not_isOpposable_of_isAlmostOpposable _
-    ((cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide))
+    ((cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide))
 
 example : ¬ IsOpposable (cartesianGrid (k := 1) fun _ => 5) :=
   not_isOpposable_of_isAlmostOpposable _
-    ((cartesianGrid_opposability (by decide) _ fun _ => by decide).1.2 (by decide))
+    ((cartesianGrid_opposability _ fun _ => by decide).1.2 (by decide))
 
 -- Three dimensions: two even sides give an opposable grid that is not almost opposable, and one
 -- even side an almost opposable grid.
 example : IsOpposable (cartesianGrid ![2, 4, 3]) :=
-  (cartesianGrid_opposability (by decide) _ (by decide)).2 (by decide)
+  (cartesianGrid_opposability _ (by decide)).2 (by decide)
 
 example : ¬ IsAlmostOpposable (cartesianGrid ![2, 4, 3]) := fun h => by
-  have := (cartesianGrid_opposability (by decide) _ (by decide)).1.1 h
+  have := (cartesianGrid_opposability _ (by decide)).1.1 h
   revert this
   decide
 
 example : IsAlmostOpposable (cartesianGrid ![3, 4, 5]) :=
-  (cartesianGrid_opposability (by decide) _ (by decide)).1.2 (by decide)
+  (cartesianGrid_opposability _ (by decide)).1.2 (by decide)
 
 -- Positive side lengths are needed: a side of length 0 leaves no vertices, so this grid is not
 -- almost opposable, although at most one of its side lengths is even.

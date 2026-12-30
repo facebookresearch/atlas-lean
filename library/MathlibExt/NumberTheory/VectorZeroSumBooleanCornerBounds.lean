@@ -35,7 +35,7 @@ not use it.
 Source: P. L. Clark, [*Number Theory: A Contemporary Introduction*](https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf),
 Chapter 15, §1.3, p. 191, gives the corner construction and attributes the upper bound
 to Harborth. -/
-public theorem vector_zero_sum_boolean_corner_bounds (n d : ℕ) (hn : 2 ≤ n) (_hd : 1 ≤ d) :
+public theorem vector_zero_sum_boolean_corner_bounds (n d : ℕ) (hn : 2 ≤ n) :
     let I := (Fin d → Bool) × Fin (n - 1)
     let corner (i : I) (j : Fin d) : ZMod n := if i.1 j then 1 else 0
     Fintype.card I = 2 ^ d * (n - 1) ∧

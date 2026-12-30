@@ -14,11 +14,13 @@ represents $\succsim$. A lottery is *interior* if it gives every prize positive 
 
 **Lemma.** Suppose $\succsim$ has a regular finite additive EU representation. Let $\beta$ be interior and let $x$ be a menu such that $w_i(\beta) = \max_{\alpha \in x \cup \{\beta\}} w_i(\alpha)$ for some $i$. Then there is a finite set $x'$ of lotteries such that $\beta$ is an approximate improvement for $x \cup x'$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. The source's construction:
 

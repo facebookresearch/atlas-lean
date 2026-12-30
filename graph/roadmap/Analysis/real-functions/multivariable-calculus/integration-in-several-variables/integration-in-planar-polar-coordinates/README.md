@@ -9,3 +9,4 @@ At radius $r$, an angular increment sweeps an arc of length proportional to $r$.
 ## Statements
 
 - [The radial factor in the plane integral](the-radial-factor-in-the-plane-integral.md) (`integral_comp_polarCoord_symm`)
+- [Nonnegative polar integration on the complex plane](nonnegative-polar-integration-on-the-complex-plane.md), for lower integrals with values in $[0,\infty]$ (`Complex.lintegral_comp_polarCoord_symm`).

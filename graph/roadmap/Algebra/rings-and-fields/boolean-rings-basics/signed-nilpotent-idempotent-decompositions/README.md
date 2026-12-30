@@ -12,7 +12,7 @@ Allowing the idempotent in a decomposition to enter with either sign leads to a 
 - [Boolean ring](../boolean-ring.md)
 - [Clean commutative ring](https://github.com/facebookresearch/atlas-lean/blob/d169c4a71bf4665ccbf4f73743179d9cb733a7dc/graph/roadmap/RingTheory/commutative-rings/clean-commutative-rings/clean-decomposition.md)
 - [An idempotent in the image of a ring map with nil kernel lifts](https://github.com/facebookresearch/atlas-lean/blob/bb48284e3e579a84f8b3a85415224d346ba99751/graph/roadmap/Algebra/rings-and-fields/idempotent-lifts-through-nil-ideals/lifting-one-idempotent.md)
-- [A Boolean quotient test for strongly nil-clean rings](https://github.com/facebookresearch/atlas-lean/blob/3e45f4b0f825f3436674338a8b5953b3647a63f5/graph/roadmap/Algebra/rings-and-fields/boolean-rings-basics/strongly-nil-clean-rings.md)
+- [A Boolean quotient test for strongly nil-clean rings](../strong-nil-cleanness-by-field-factors.md)
 
 ## Sources
 

@@ -1,36 +1,40 @@
 # Equivalence and rationality of pomset automata are undecidable
 
-For finite pomset automata without further restrictions, no algorithm decides whether two states accept the same pomset
-language, and none decides whether the language of a state is series-parallel rational.
+In both problems the input includes a finite [pomset automaton](pomset-automaton-data.md)
+$A$ over a finite alphabet. There is no well-nestedness requirement. Write $L_A(q)$ for the language of pomsets
+accepted at state $q$.
 
-Let $A$ range over finite [pomset automata](pomset-automata-and-series-parallel-rational-lan.md).
+**Theorem.** Neither of the following problems is decidable:
 
-**Theorem.** The following problems are undecidable:
-
-1. given a finite PA $A$ and states $q, q'$ of $A$, does $L_A(q) = L_A(q')$ hold?
-2. given a finite PA $A$ and a state $q$ of $A$, is $L_A(q)$ an spr-language?
-
-The second result explains why the Kleene theorem of the source needs the restriction to well-nested pomset automata: without
-it, finiteness of the automaton does not guarantee a rational language, and rationality cannot even be decided.
+1. **Equivalence.** Given $A$ and two states $q, q'$ of $A$, is $L_A(q) = L_A(q')$?
+2. **Rationality.** Given $A$ and a state $q$ of $A$, does some series-parallel rational expression denote $L_A(q)$?
 
 ## Depends on
 
-- [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
+- [Pomset automaton data](pomset-automaton-data.md)
+- [Language accepted at a state of a pomset automaton](pomset-automata-and-series-parallel-rational-lan.md)
+- [Series-parallel rational languages](series-parallel-rational-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Finite pomset automata for context-free pomset grammars](exists-finite-pa-of-grammar.md)
+- [Words as finite totally ordered pomsets](exists-word-iff.md)
+- [Kleene's theorem for word languages](../../regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md)
 - [Equivalence of context-free grammars is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-eq.md)
 - [Regularity of context-free languages is undecidable](../../../undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Informally uses
 
-Finite pomset automata accept exactly the pomset languages of context-free pomset grammars: a finite automaton gives a grammar
-with one nonterminal per state, and a grammar is turned into an automaton whose states are its nonterminals and the subterms of
-its rules, with $\delta(a, a) = \top$ and $\gamma$ splitting parallel and sequential subterms. Ordinary context-free grammars
-on words are context-free pomset grammars without parallel products, so the classical undecidable problems for context-free
-grammars (Bar-Hillel, Perles and Shamir; Greibach) carry over to pomset automata; the source records the two problems above as
-a corollary of this correspondence. A good expansion links a page for the correspondence between finite pomset automata and context-free pomset grammars, from which the source derives these results.
+- [Context-free pomset grammars for finite pomset automata](exists-grammar-of-finite-pa.md)
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Kappé et al. (arXiv:1812.03058v2, Lemma 2.9(i), p. 6) state that if a series-parallel rational expression denotes only
+words, then an ordinary regular expression denotes the same word language.
 
 ## Sources
 

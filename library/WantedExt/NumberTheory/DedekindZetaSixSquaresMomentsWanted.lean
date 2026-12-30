@@ -16,6 +16,9 @@ Coefficients of the Dedekind Zeta Function over a Polynomial in Six Variables*, 
 For a number field `K`, `a_K(n)` is the number of integral ideals of `𝓞 K` of norm `n`, and
 `S_ℓ(x) = ∑_{x₁² + ⋯ + x₆² ≤ x} a_K(x₁² + ⋯ + x₆²)^ℓ = ∑_{1 ≤ n ≤ x} r₆(n) a_K(n)^ℓ`
 (the paper's equation (12); the zero vector is left out, as in that equation).
+
+Proved targets (`dirichletLFunction_mod_four_fourth_moment_le`) are re-exported via the
+module header above.
 -/
 module
 
@@ -27,24 +30,13 @@ public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import WantedExt.NumberTheory.SquaresTriangularRepresentationsWanted
+public import MathlibExt.NumberTheory.DedekindZetaSixSquaresMomentsDirichletLFunctionModFourFourthMomentLe
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Complex NumberField
-
-/-- **Fourth moment of the $L$-function modulo $4$.** Let $\chi$ be a nontrivial Dirichlet
-character modulo $4$ and let $\varepsilon > 0$. Then there is a real constant $C$ such that for
-every real $T \ge 1$, $\int_1^T |L(1/2 + it, \chi)|^4 \, dt \le C\, T^{1 + \varepsilon}$.
-
-Source: Naveen K. Godara and Prashant Tiwari, *The Higher Power Moments of the Coefficients of
-the Dedekind Zeta Function over a Polynomial in Six Variables*, INTEGERS 25 (2025), Article
-A101, Lemma 5, third display (`integers-2025-A101-lem-5`). -/
-public theorem_wanted dirichletLFunction_mod_four_fourth_moment_le {ε : ℝ} (hε : 0 < ε)
-    (χ : DirichletCharacter ℂ 4) (hχ : χ ≠ 1) :
-    ∃ C : ℝ, ∀ T : ℝ, 1 ≤ T →
-      ∫ t in (1 : ℝ)..T, ‖χ.LFunction (1 / 2 + t * I)‖ ^ 4 ≤ C * T ^ (1 + ε)
 
 /-- **Coefficients of the Dedekind zeta function.** For a number field $K$ with ring of integers
 $\mathcal{O}_K$ and a natural number $n$, $a_K(n)$ is the number of ideals of $\mathcal{O}_K$ of

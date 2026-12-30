@@ -83,10 +83,10 @@ private theorem epoch_intervals_sum {q : ℕ} (hq : 0 < q) (h : PiecewiseHistory
   rw [sum_congr rfl (fun j _ => he j), ← mul_sum, sum_range_sub', hp]
   simp [p]
 
-private theorem saturating_lower_bound {n l : ℕ} (hn : 2 ≤ n) (hl : 0 < l)
+private theorem saturating_lower_bound {n l : ℕ} (hl : 0 < l)
     (hs : ∀ q, 0 < q → spectrumSet n q ⊆ spectrumSet n l) : (n + 1) / 2 ≤ l := by
   by_contra hlt
-  have hg := coalSet_strict_growth hn hl (by omega : l < (n + 1) / 2)
+  have hg := coalSet_strict_growth hl (by omega : l < (n + 1) / 2)
   have hback : coalSet n (l + 1) ⊆ coalSet n l := by
     intro c hc
     obtain ⟨v, hv, he⟩ := hs (l + 1) (by omega) ⟨c, hc, rfl⟩
@@ -418,6 +418,6 @@ public theorem finite_epoch_saturation {n : ℕ} (hn : 2 ≤ n) :
   · intro q hq
     exact Set.image_mono (coalSet_saturating_upper_bound hn q hq)
   · intro l hl hs
-    exact saturating_lower_bound hn hl hs
+    exact saturating_lower_bound hl hs
 
 end Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra

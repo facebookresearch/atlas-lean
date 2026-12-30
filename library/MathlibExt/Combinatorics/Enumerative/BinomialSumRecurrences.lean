@@ -156,23 +156,22 @@ private theorem shiftedBinomialStepSum_recurrence_of_window.exists_recurrence [N
 
 end BinomialStepSums
 
--- The residue-vector proof only needs `k ≠ 0`; retain the hypotheses and named arguments.
-set_option linter.unusedVariables false in
 /-- **Window criterion for step sums of binomial coefficients.** Let $\alpha, k, \gamma, p, s$
-be natural numbers with $\alpha > 1$, $k > 1$, $\gamma \ge 1$ and $p < k$, and let
-$\delta_1, \delta_2, \ldots$ be integers. For $n \in \mathbb{N}$ let $c(n)$ be the sum of
-$\binom{\alpha n}{m}$ over all $m$ with $0 \le m \le \alpha n$ and
-$m \equiv \gamma n + p \pmod{k}$, that is, $c(n) = \sum_{j \in \mathbb{Z}}
-\binom{\alpha n}{\gamma n + p + kj}$. If $c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n$
-with $s \le n \le k^2 + s - 1$, then $c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n \ge s$.
+be natural numbers with $k > 1$, and let $\delta_1, \delta_2, \ldots$ be integers. For
+$n \in \mathbb{N}$ let $c(n)$ be the sum of $\binom{\alpha n}{m}$ over all $m$ with
+$0 \le m \le \alpha n$ and $m \equiv \gamma n + p \pmod{k}$. If
+$c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n$ with $s \le n \le k^2 + s - 1$, then
+$c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n \ge s$.
 
 The coefficients $\delta_i$ need only work for this one residue $p$; the source's hypothesis,
 with one family $\delta_i$ for every $p$, is a special case.
 
 Source: Eduardo H. M. Brietzke, *Recurrence Relations for Sums of Binomial Coefficients and
-Some Generalizations*, Journal of Integer Sequences 27 (2024), Article 24.3.4, Proposition 8. -/
-public theorem binomialStepSum_recurrence_of_window (α k γ p s : ℕ) (hα : 1 < α)
-    (hk : 1 < k) (hγ : 1 ≤ γ) (hp : p < k) (δ : ℕ → ℤ) :
+Some Generalizations*, Journal of Integer Sequences 27 (2024), Article 24.3.4, Proposition 8.
+The source assumes $\alpha > 1$, $\gamma \ge 1$, and $p < k$; the general case is derived
+here. -/
+public theorem binomialStepSum_recurrence_of_window (α k γ p s : ℕ)
+    (hk : 1 < k) (δ : ℕ → ℤ) :
     let c : ℕ → ℤ := fun n =>
       ∑ m ∈ (Finset.range (α * n + 1)).filter (fun m => m % k = (γ * n + p) % k),
         ((α * n).choose m : ℤ)
@@ -184,24 +183,21 @@ public theorem binomialStepSum_recurrence_of_window (α k γ p s : ℕ) (hα : 1
   exact linearRecurrence_of_finite_window c a δ k s (k ^ 2 + s - 1) ha
     (by have : k ≤ k ^ 2 := Nat.le_pow (by decide); omega) hc
 
--- As for the unshifted sums, the recurrence only needs the modulus to be nonzero.
-set_option linter.unusedVariables false in
 /-- **Window criterion for shifted step sums of binomial coefficients.** Let
-$\alpha, \beta, k, \gamma, p, s$ be natural numbers with $\alpha > 1$, $k > 1$, $\gamma > 1$ and
-$p < k$, and let $\delta_1, \delta_2, \ldots$ be integers. For $n \in \mathbb{N}$ let $c(n)$ be
-the sum of $\binom{\alpha n + \beta}{m}$ over all $m$ with $0 \le m \le \alpha n + \beta$ and
-$m \equiv \gamma n + p \pmod{k}$, that is,
-$c(n) = \sum_{j \in \mathbb{Z}} \binom{\alpha n + \beta}{\gamma n + p + kj}$. If
-$c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n$ with $s \le n \le k^2 + s - 1$, then
-$c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n \ge s$.
+$\alpha, \beta, k, \gamma, p, s$ be natural numbers with $k > 1$, and let
+$\delta_1, \delta_2, \ldots$ be integers. For $n \in \mathbb{N}$ let $c(n)$ be the sum of
+$\binom{\alpha n + \beta}{m}$ over all $m$ with $0 \le m \le \alpha n + \beta$ and
+$m \equiv \gamma n + p \pmod{k}$. If $c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n$ with
+$s \le n \le k^2 + s - 1$, then $c(n) = \sum_{i=1}^{s} \delta_i c(n - i)$ for all $n \ge s$.
 
 The coefficients $\delta_i$ need only work for this one residue $p$; the source's hypothesis,
 with one family $\delta_i$ for every $p$, is a special case.
 
 Source: Eduardo H. M. Brietzke, *Recurrence Relations for Sums of Binomial Coefficients and
-Some Generalizations*, Journal of Integer Sequences 27 (2024), Article 24.3.4, Theorem 9. -/
+Some Generalizations*, Journal of Integer Sequences 27 (2024), Article 24.3.4, Theorem 9.
+The source assumes $\alpha > 1$, $\gamma > 1$, and $p < k$; the general case is derived here. -/
 public theorem shiftedBinomialStepSum_recurrence_of_window (α β k γ p s : ℕ)
-    (hα : 1 < α) (hk : 1 < k) (hγ : 1 < γ) (hp : p < k) (δ : ℕ → ℤ) :
+    (hk : 1 < k) (δ : ℕ → ℤ) :
     let c : ℕ → ℤ := fun n =>
       ∑ m ∈ (Finset.range (α * n + β + 1)).filter (fun m => m % k = (γ * n + p) % k),
         ((α * n + β).choose m : ℤ)
@@ -271,11 +267,8 @@ section RationalRiordan
 
 open Polynomial
 
--- `hh₁` is kept from the statement: it makes `h` have order exactly `ν`, which the recurrence
--- does not need.
-set_option linter.unusedVariables false in
 /-- **Step sums of a rational Riordan array satisfy a common recurrence.** Let
-$g_1, g_2, h_1, h_2 \in \mathbb{Z}[x]$ with $g_2(0) = h_1(0) = h_2(0) = 1$, let $\nu \ge 1$ and
+$g_1, g_2, h_1, h_2 \in \mathbb{Z}[x]$ with $g_2(0) = h_2(0) = 1$, let $\nu \ge 1$ and
 $k \ge 1$ be natural numbers, and in $\mathbb{Q}[[x]]$ let $g = g_1/g_2$ and
 $h = x^\nu h_1/h_2$. For $p, n \in \mathbb{N}$ let
 $a_p(n) = \sum_{j=0}^{n} [x^n]\, g h^{kj+p}$. Then there are $r \in \mathbb{N}$ and integers
@@ -287,9 +280,9 @@ over all $j \ge 0$.
 
 Source: Eduardo H. M. Brietzke, *Recurrence Relations for Sums of Binomial Coefficients and
 Some Generalizations*, Journal of Integer Sequences 27 (2024), Article 24.3.4,
-Proposition 11. -/
+Proposition 11. The source assumes $h_1(0) = 1$; the general case is derived here. -/
 public theorem rationalRiordan_stepSum_linearRecurrence (g₁ g₂ h₁ h₂ : ℤ[X]) (ν : ℕ)
-    (hg₂ : g₂.eval 0 = 1) (hh₁ : h₁.eval 0 = 1) (hh₂ : h₂.eval 0 = 1) (hν : 1 ≤ ν)
+    (hg₂ : g₂.eval 0 = 1) (hh₂ : h₂.eval 0 = 1) (hν : 1 ≤ ν)
     (k : ℕ) (hk : 0 < k) :
     let toQ : ℤ[X] → PowerSeries ℚ := fun q => ((q.map (Int.castRingHom ℚ)) : PowerSeries ℚ)
     let g : PowerSeries ℚ := toQ g₁ * (toQ g₂)⁻¹

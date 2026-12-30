@@ -18,6 +18,10 @@ public import MathlibExt.AlgebraicGeometry.MotivicCanonicalPowerBetaPrimeC
 These are construction and comparison requests on the actual native
 finite-cycle sheaf, quotient torsors, permutation/cokernel bundles,
 coefficient cones, Thom classes and geometric classifying colimit.
+Over any field, the approximation request asks for the free-locus quotients of a finite group
+with specified constant-group geometry and the zero-block maps between stages.
+Over a perfect field $k$ with a prime $ℓ$ invertible in $k$, the requests for existence and
+uniqueness of the based prime class take a basepoint of the approximation of $BS_ℓ$ as input.
 They do not assume P^0, Cartan, Bockstein identities or operation laws
 as fields of a provider.
 
@@ -58,11 +62,6 @@ open MotivicCanonicalPowerModels MotivicPowerCoefficients MotivicPowerSuspension
 def_wanted geometricFiniteGroupApproximation (k H : Type) [Field k] [Group H] [Fintype H]
     [Gconst : ConstantGroupGeometry (k := k) (H := H)] :
     GeometricApproximation (k := k) (H := H)
-
-/-- The actual regular identity vector represents the trivial torsor point. -/
-def_wanted geometricTrivialTorsorPoint (k H : Type) [Field k] [Group H] [Fintype H]
-    [Gconst : ConstantGroupGeometry (k := k) (H := H)] (P : SmoothProductSystem k)
-    (G : GeometricApproximation (k := k) (H := H)) : BasedApproximation P G
 
 /-- The permutation bundle diagram of $S_ℓ$: for a field $k$, a prime $ℓ$, the given constant group
 geometry of the symmetric group $S_ℓ$ (`Gconst`) and a geometric approximation `G` of its
@@ -114,13 +113,6 @@ variable {k : Type} [Field k]
   (hRep : ∀ (X : PointedSpaces (k := k)) (p q : ℤ) (V₁ : ModuleCat.{1} ℤ),
     Function.Bijective (Rep.map X p q V₁))
   (hSmash : ∀ W : PointedSpaces (k := k), SmashLocalizationSource A W)
-
-/-- Smashing with a pointed space preserves motivic weak equivalences: over a perfect field $k$, for
-the given standard schemes `A` and every pointed motivic space $W$, the functor $X ↦ X ∧ W$ followed
-by localization to the motivic homotopy category inverts motivic weak equivalences
-(`SmashLocalizationSource A W`). -/
-theorem_wanted nativeSmashLocalization [PerfectField k] (W : PointedSpaces (k := k)) :
-    SmashLocalizationSource A W
 
 /-- The suspension isomorphisms of mod-$ℓ$ motivic cohomology (Voevodsky, Theorem 2.4): over a
 perfect field $k$, for a prime $ℓ$ invertible in $k$, the given motivic interface data and an

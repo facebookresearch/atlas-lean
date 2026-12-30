@@ -9,6 +9,7 @@ The Lagrange form of the interpolating polynomial can be rewritten so that evalu
 - [Barycentric weights for Chebyshev points](barycentric-weights-for-chebyshev-points.md)
 - [The Lebesgue constant is bounded below by the ratio of the barycentric weights](lebesgue-constant-bounded-below-by-the-weight-ratio.md)
 - [Lebesgue constants of equispaced points grow exponentially](lebesgue-constants-of-equispaced-points-grow-exponentially.md)
+- [Derivative of a Lagrange basis polynomial at another node](off-diagonal-lagrange-basis-derivative.md)
 
 ## Related topics
 

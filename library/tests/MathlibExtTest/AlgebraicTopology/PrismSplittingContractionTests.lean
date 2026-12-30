@@ -70,13 +70,16 @@ private theorem faceLaws (d : ℕ) :
   { zero := by rw [prism_constant]; ext x; rfl
     last := by rw [prism_constant]; ext x; rfl
     early := fun r hr j hj => by rw [prism_constant, prism_constant]; ext x; rfl
-    late := fun r hr j hj hj' => by rw [prism_constant, prism_constant]; ext x; rfl
+    late := fun r j hj hj' => by rw [prism_constant, prism_constant]; ext x; rfl
     middle := fun r hr => by rw [prism_constant, prism_constant] }
 
 private def splitHomotopy : SimplicialObject.Homotopy constantTrue constantTrue :=
   SplittingPrismFaceDescent.toHomotopy split prescribed constantTrue constantTrue
     (by rw [prism_constant]; ext x; rfl)
-    (by rw [prism_constant]; ext x; rfl) faceLaws
+    (by rw [prism_constant]; ext x; rfl) fun d =>
+      have h := faceLaws d
+      ⟨by rw [h.zero], by rw [h.last], fun r hr j hj => by rw [h.early r hr j hj],
+        fun r j hj hj' => by rw [h.late r j hj hj'], fun r hr => by rw [h.middle r hr]⟩
 
 example : splitHomotopy.h (0 : Fin 1) = (↾fun _ => true) := prism_constant _
 example : splitHomotopy.h (1 : Fin 2) ≫ Q.δ (Fin.last 2) = constantTrue.app (op ⦋1⦌) :=

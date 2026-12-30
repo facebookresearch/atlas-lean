@@ -603,16 +603,6 @@ private lemma abs_tan_le_tan_of_mem {r y : ℝ} (hr0 : 0 < r)
   rw [abs_le]
   constructor <;> linarith
 
-private lemma tan_lt_one_of_le_pi_div_four {r : ℝ} (hr0 : 0 ≤ r)
-    (hr1 : r ≤ Real.pi / 4) : Real.tan r ≤ 1 := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have hrmem : r ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hpmem : Real.pi / 4 ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have h := (Real.strictMonoOn_tan.le_iff_le hrmem hpmem).mpr hr1
-  rwa [Real.tan_pi_div_four] at h
-
 private lemma abs_sin_lt_one_of_mem_Ioo {y : ℝ}
     (hy : y ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)) : |Real.sin y| < 1 := by
   have hcos : 0 < Real.cos y := Real.cos_pos_of_mem_Ioo hy

@@ -68,36 +68,6 @@ public theorem isEdgeBoundedShortestPathWeight_iff {n : Nat}
         path.length - 1 ≤ r ∧ pathWeight weight path = distance) := by
   rfl
 
-private lemma weightedPath_cons_cons_unsnoc {n : Nat}
-    (weight : Matrix (Fin n) (Fin n) (WithTop Int))
-    {source target first second : Fin n} (rest : List (Fin n))
-    (hpath : IsWeightedPath weight source target (first :: second :: rest)) :
-    ∃ pivot initial,
-      IsWeightedPath weight source pivot initial ∧
-      weight pivot target ≠ ⊤ ∧
-      first :: second :: rest = initial ++ [target] := by
-  induction rest generalizing source first second with
-  | nil =>
-      have hsource : first = source := by simpa using hpath.head_eq
-      have htarget : second = target := by simpa using hpath.getLast_eq
-      subst first
-      subst second
-      have hedge : weight source target ≠ ⊤ :=
-        (List.isChain_cons_cons.mp hpath.isChain).1
-      exact ⟨source, [source],
-        List.isChainFromTo_singleton, hedge, rfl⟩
-  | cons third rest induction =>
-      have hsource : first = source := by simpa using hpath.head_eq
-      subst first
-      have hedge : weight source second ≠ ⊤ :=
-        (List.isChain_cons_cons.mp hpath.isChain).1
-      have htail :
-          IsWeightedPath weight second target (second :: third :: rest) :=
-        hpath.of_cons_cons
-      obtain ⟨pivot, initial, hinitial, hlast, hdecomp⟩ := induction htail
-      refine ⟨pivot, source :: initial, hinitial.cons hedge, hlast, ?_⟩
-      simpa using congrArg (List.cons source) hdecomp
-
 private lemma edgeBounded_inf_add {n r : Nat}
     (weight previous : Matrix (Fin n) (Fin n) (WithTop Int))
     (hdiagonal : ∀ j : Fin n, weight j j = 0)
@@ -106,46 +76,34 @@ private lemma edgeBounded_inf_add {n r : Nat}
     (i j : Fin n) :
     IsEdgeBoundedShortestPathWeight weight (r + 1) i j
       (Finset.univ.inf fun k : Fin n => previous i k + weight k j) := by
+  have weight_snoc {k : Fin n} {p : List (Fin n)}
+      (hp : IsWeightedPath weight i k p) (he : weight k j ≠ ⊤) :
+      pathWeight weight (p ++ [j]) = pathWeight weight p + weight k j := by
+    simpa [pathWeight] using
+      Internal.pathWeight_append_tail weight hp (Internal.weightedPath_pair weight he)
   constructor
   · intro path hpath hbound
-    cases path with
-    | nil => exact False.elim (hpath.ne_nil rfl)
-    | cons first tail =>
-        cases tail with
-        | nil =>
-            have hij : i = j := by
-              simpa using hpath.head_eq.symm.trans hpath.getLast_eq
-            subst j
-            have hpreviousZero : previous i i ≤ 0 := by
-              simpa [pathWeight] using
-                (hprevious i i).1 [i]
-                  List.isChainFromTo_singleton (by simp)
-            apply Finset.inf_le_of_le (Finset.mem_univ i)
-            simpa [hdiagonal i, pathWeight] using hpreviousZero
-        | cons second rest =>
-            obtain ⟨k, initial, hinitial, hedge, hdecomp⟩ :=
-              weightedPath_cons_cons_unsnoc weight rest hpath
-            have hinitialBound : initial.length - 1 ≤ r := by
-              have hbound' := hbound
-              rw [hdecomp, List.length_append] at hbound'
-              simp only [List.length_singleton, Nat.add_sub_cancel] at hbound'
-              have hinitialPos := hinitial.length_pos
-              omega
-            have hpair : IsWeightedPath weight k j [k, j] :=
-              Internal.weightedPath_pair weight hedge
-            have hweight :
-                pathWeight weight (first :: second :: rest) =
-                  pathWeight weight initial + weight k j := by
-              rw [hdecomp]
-              simpa [pathWeight] using
-                (Internal.pathWeight_append_tail weight hinitial hpair)
-            apply Finset.inf_le_of_le (Finset.mem_univ k)
-            calc
-              previous i k + weight k j ≤
-                  pathWeight weight initial + weight k j :=
-                add_le_add_left
-                  ((hprevious i k).1 initial hinitial hinitialBound) _
-              _ = pathWeight weight (first :: second :: rest) := hweight.symm
+    have hsplit : path.dropLast ++ [j] = path := by
+      rw [← hpath.getLast_eq, List.dropLast_append_getLast]
+    by_cases hnil : path.dropLast = []
+    · rw [hnil, List.nil_append] at hsplit
+      subst path
+      have hji : j = i := hpath.head_eq
+      subst j
+      apply Finset.inf_le_of_le (Finset.mem_univ i)
+      simpa [hdiagonal i] using (hprevious i i).1 [i] List.isChainFromTo_singleton (by simp)
+    · let k := path.dropLast.getLast hnil
+      have hinitial : IsWeightedPath weight i k path.dropLast :=
+        ⟨hpath.isChain.dropLast, hnil, (List.head_dropLast hnil).trans hpath.head_eq, rfl⟩
+      have hedge : weight k j ≠ ⊤ := by
+        rw [← hpath.getLast_eq]
+        exact hpath.isChain.rel_getLast_dropLast hnil
+      have hlen : path.dropLast.length - 1 ≤ r := by
+        rw [List.length_dropLast]
+        omega
+      apply Finset.inf_le_of_le (Finset.mem_univ k)
+      rw [← hsplit, weight_snoc hinitial hedge]
+      exact add_le_add_left ((hprevious i k).1 _ hinitial hlen) _
   · by_cases htop :
         (Finset.univ.inf fun k : Fin n => previous i k + weight k j) = ⊤
     · exact Or.inl htop
@@ -162,21 +120,12 @@ private lemma edgeBounded_inf_add {n r : Nat}
       rcases (hprevious i k).2 with hpreviousTop |
         ⟨initial, hinitial, hinitialBound, hinitialWeight⟩
       · exact False.elim (hpreviousFinite hpreviousTop)
-      · have hpair : IsWeightedPath weight k j [k, j] :=
-          Internal.weightedPath_pair weight hedge
-        refine ⟨initial ++ [j], ?_, ?_, ?_⟩
-        · simpa using Internal.weightedPath_append_tail weight hinitial hpair
+      · refine ⟨initial ++ [j], hinitial.snoc hedge, ?_, ?_⟩
         · have hinitialPos := hinitial.length_pos
           simp only [List.length_append, List.length_singleton]
           omega
-        · calc
-            pathWeight weight (initial ++ [j]) =
-                pathWeight weight initial + weight k j := by
-              simpa [pathWeight] using
-                (Internal.pathWeight_append_tail weight hinitial hpair)
-            _ = previous i k + weight k j := by rw [hinitialWeight]
-            _ = Finset.univ.inf
-                (fun k : Fin n => previous i k + weight k j) := hk.symm
+        · rw [weight_snoc hinitial hedge, hinitialWeight]
+          exact hk.symm
 
 end Cslib.Algorithms.Lean.FloydWarshall
 

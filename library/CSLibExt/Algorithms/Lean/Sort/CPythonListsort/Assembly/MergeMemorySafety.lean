@@ -178,33 +178,16 @@ theorem listSortImpl_mergeMemory_safe
   rcases listSortImplTraced_safe lt reverse hasKeyfunc input hSize hMode with
     ⟨result, hSafe⟩
   exact ⟨result,
-    { resultEq := hSafe.resultEq
-      returnCode := hSafe.returnCode
-      resultFuel := hSafe.resultFuel
+    { hSafe with
       traceFuel := hSafe.traceSafety.fuel
-      exactErasure := hSafe.exactErasure
-      rawResultEq := by
-        calc
-          listSortImpl? lt reverse hasKeyfunc input =
-              (listSortImplTraced? lt reverse hasKeyfunc input).erase :=
-            hSafe.exactErasure.symm
-          _ = (listSortImplTraced? lt reverse hasKeyfunc input).result := rfl
-          _ = some result := hSafe.resultEq
+      rawResultEq := hSafe.exactErasure.symm.trans hSafe.resultEq
       allAccessesInBounds := hSafe.traceSafety.accessesInBounds
       tempPayloadAccessesLive := hSafe.traceSafety.tempAccessesLive
       stackDepthMax := hSafe.traceSafety.stackDepth
       stackDepthBelowCapacity := by norm_num [MAX_MERGE_PENDING]
-      initialPhysicalBound := by
-        have hInitial := initialMergeState_package lt hasKeyfunc input hSize hMode
-        simpa [MergeMemorySnapshot.PhysicalBound,
-          MergeMemorySnapshot.ofState] using hInitial.physicalSlotsBound
-      memoryLifecycle := hSafe.memoryLifecycle
-      finalTempInvariant := hSafe.finalTempInvariant
-      finalValuesMode := hSafe.finalValuesMode
-      finalHasValues := hSafe.finalHasValues
-      finalPhysicalBound := hSafe.finalPhysicalBound
-      memcpyProvenance :=
-        mergeMemcpyCallsiteProvenance (κ := κ) (ν := ν) }⟩
+      initialPhysicalBound :=
+        (initialMergeState_package lt hasKeyfunc input hSize hMode).physicalSlotsBound
+      memcpyProvenance := mergeMemcpyCallsiteProvenance (κ := κ) (ν := ν) }⟩
 
 /-- Public aggregate theorem.  The values-mode premise is discharged by the
 validated `ListSortInput`; the only separate proof premise is the platform
@@ -213,36 +196,9 @@ theorem listSort_mergeMemory_safe
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX) :
     ∃ result, ListSortMergeMemorySafetyPost lt reverse input result := by
-  rcases listSortTraced_safe lt reverse input hSize with ⟨result, hSafe⟩
-  exact ⟨result,
-    { resultEq := hSafe.resultEq
-      returnCode := hSafe.returnCode
-      resultFuel := hSafe.resultFuel
-      traceFuel := hSafe.traceSafety.fuel
-      exactErasure := hSafe.exactErasure
-      rawResultEq := by
-        calc
-          listSort? lt reverse input =
-              (listSortTraced? lt reverse input).erase :=
-            hSafe.exactErasure.symm
-          _ = (listSortTraced? lt reverse input).result := rfl
-          _ = some result := hSafe.resultEq
-      allAccessesInBounds := hSafe.traceSafety.accessesInBounds
-      tempPayloadAccessesLive := hSafe.traceSafety.tempAccessesLive
-      stackDepthMax := hSafe.traceSafety.stackDepth
-      stackDepthBelowCapacity := by norm_num [MAX_MERGE_PENDING]
-      initialPhysicalBound := by
-        have hInitial := initialMergeState_package lt input.hasKeyfunc
-          input.slice hSize input.valuesMode
-        simpa [MergeMemorySnapshot.PhysicalBound,
-          MergeMemorySnapshot.ofState] using hInitial.physicalSlotsBound
-      memoryLifecycle := hSafe.memoryLifecycle
-      finalTempInvariant := hSafe.finalTempInvariant
-      finalValuesMode := hSafe.finalValuesMode
-      finalHasValues := hSafe.finalHasValues
-      finalPhysicalBound := hSafe.finalPhysicalBound
-      memcpyProvenance :=
-        mergeMemcpyCallsiteProvenance (κ := κ) (ν := ν) }⟩
+  rcases listSortImpl_mergeMemory_safe lt reverse input.hasKeyfunc input.slice hSize
+      input.valuesMode with ⟨result, hSafe⟩
+  exact ⟨result, { hSafe with }⟩
 
 /-- Ordinary unkeyed-array specialization of the public aggregate theorem. -/
 theorem listSort_unkeyedArray_mergeMemory_safe
@@ -326,6 +282,19 @@ def growthSummaries :
 
 end MergeMemoryRegression
 
+private theorem listSort_mergeMemory_empty_trace
+    (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
+    (hEmpty : input.slice.entries.size = 0) :
+    let state := (initialMergeState lt input.hasKeyfunc input.slice).1
+    (listSortTraced? lt reverse input).trace.memoryEvents =
+        [.initial (MergeMemorySnapshot.ofState state), listSortCleanupMemoryEvent state] ∧
+      (MergeMemorySnapshot.ofState state).hasValues = input.hasKeyfunc := by
+  have hSize : input.slice.entries.size ≤ PY_LIST_MAX := by simp [hEmpty]
+  have hPackage := initialMergeState_package lt input.hasKeyfunc input.slice hSize input.valuesMode
+  refine ⟨?_, hPackage.hasValues⟩
+  simp [listSortTraced?, listSortImplTraced?, hEmpty, hPackage.minrunStopped,
+    finishListSortTraced?, TraceResult.pure, AccessTrace.empty]
+
 /-- Kernel-checked exact empty unkeyed history: initialization is followed
 immediately by cleanup, with no directional call between them. -/
 theorem listSort_mergeMemory_empty_unkeyed_trace_regression :
@@ -337,23 +306,9 @@ theorem listSort_mergeMemory_empty_unkeyed_trace_regression :
       [.initial (MergeMemorySnapshot.ofState state),
         .cleanup (MergeMemorySnapshot.ofState state)
           (MergeMemorySnapshot.ofState (mergeFreemem state))] := by
-  dsimp only
-  have hSize : MergeMemoryRegression.emptyUnkeyed.slice.entries.size ≤
-      PY_LIST_MAX := by
-    simp [MergeMemoryRegression.emptyUnkeyed,
-      ListSortInput.unkeyedAs]
-  have hPackage := initialMergeState_package MergeMemoryRegression.natLt
-    MergeMemoryRegression.emptyUnkeyed.hasKeyfunc
-    MergeMemoryRegression.emptyUnkeyed.slice hSize
-    MergeMemoryRegression.emptyUnkeyed.valuesMode
-  have hSmall : MergeMemoryRegression.emptyUnkeyed.slice.entries.size < 2 := by
-    simp [MergeMemoryRegression.emptyUnkeyed,
-      ListSortInput.unkeyedAs]
-  simp [listSortTraced?, listSortImplTraced?, hSize,
-    hPackage.minrunStopped, hSmall, finishListSortTraced?,
-    listSortCleanupMemoryEvent, TraceResult.pure,
-    TraceResult.appendMemoryEvent, TraceResult.prependMemoryEvent,
-    AccessTrace.empty, AccessTrace.singletonMemoryEvent, AccessTrace.compose]
+  refine (listSort_mergeMemory_empty_trace MergeMemoryRegression.natLt false
+    MergeMemoryRegression.emptyUnkeyed ?_).1
+  simp [MergeMemoryRegression.emptyUnkeyed, ListSortInput.unkeyedAs]
 
 /-- Kernel-checked exact empty keyed history.  Besides excluding any merge
 call, the second conjunct pins the otherwise-vacuous keyed mode bit to true. -/
@@ -367,25 +322,9 @@ theorem listSort_mergeMemory_empty_keyed_trace_regression :
           .cleanup (MergeMemorySnapshot.ofState state)
             (MergeMemorySnapshot.ofState (mergeFreemem state))] ∧
       (MergeMemorySnapshot.ofState state).hasValues = true := by
-  dsimp only
-  have hSize : MergeMemoryRegression.emptyKeyed.slice.entries.size ≤
-      PY_LIST_MAX := by
-    simp [MergeMemoryRegression.emptyKeyed, ListSortInput.keyed]
-  have hPackage := initialMergeState_package MergeMemoryRegression.natLt
-    MergeMemoryRegression.emptyKeyed.hasKeyfunc
-    MergeMemoryRegression.emptyKeyed.slice hSize
-    MergeMemoryRegression.emptyKeyed.valuesMode
-  have hSmall : MergeMemoryRegression.emptyKeyed.slice.entries.size < 2 := by
-    simp [MergeMemoryRegression.emptyKeyed, ListSortInput.keyed]
-  constructor
-  · simp [listSortTraced?, listSortImplTraced?, hSize,
-      hPackage.minrunStopped, hSmall, finishListSortTraced?,
-      listSortCleanupMemoryEvent, TraceResult.pure,
-      TraceResult.appendMemoryEvent, TraceResult.prependMemoryEvent,
-      AccessTrace.empty, AccessTrace.singletonMemoryEvent,
-      AccessTrace.compose]
-  · exact hPackage.hasValues.trans (by
-      simp [MergeMemoryRegression.emptyKeyed, ListSortInput.keyed])
+  refine listSort_mergeMemory_empty_trace MergeMemoryRegression.natLt false
+    MergeMemoryRegression.emptyKeyed ?_
+  simp [MergeMemoryRegression.emptyKeyed, ListSortInput.keyed]
 
 /-- The full aggregate post is independently kernel-inhabited for the same
 nontrivial `merge_lo` fixture; it does not consume the executable regression. -/

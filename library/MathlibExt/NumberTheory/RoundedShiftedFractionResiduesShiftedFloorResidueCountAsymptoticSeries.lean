@@ -204,7 +204,7 @@ public theorem shiftedFloorResidueCount_asymptotic_series (r m : ℕ)
   let F (i : ℕ) : ℝ := (⌊x / b i⌋ : ℝ) - (⌊x / (b i + 1)⌋ : ℝ)
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hxn : x ≤ n := sub_le_self _ hν₀
-  have ht := shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν
+  have ht := shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν
   have hq : ∀ d ∈ s, 1 ≤ q d := by
     refine (Finset.card_filter_eq_iff (s := s) (p := fun d => 1 ≤ q d)).mp ?_
     simpa [s, q, x] using ht.1

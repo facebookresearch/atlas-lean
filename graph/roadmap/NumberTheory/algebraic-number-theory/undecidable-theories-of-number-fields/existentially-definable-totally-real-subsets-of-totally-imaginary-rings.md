@@ -1,0 +1,29 @@
+# Existentially definable totally real subsets of rings of integers of totally imaginary quadratic extensions
+
+For a field $F$ of algebraic numbers, let $F^{(2)}$ be the compositum, in a fixed algebraic closure, of all extensions of $F$ of degree at most $2$. A field of algebraic numbers is *totally real* when all its elements are [totally real](jr-number-of-a-set-of-totally-real-numbers.md), and *totally imaginary* when none of its embeddings into $\mathbb C$ is real.
+
+Let $K_0$ be totally real, write $K_1$ for the largest totally real subfield of $K_0^{(2)}$, let $K\supseteq K_1$ be totally real, and let $L$ be a quadratic extension of $K$ that is totally imaginary. Then there is a subset $X$ of the [ring of integers](../number-fields-embeddings/ring-of-integers.md) $\mathcal O_L$, defined in $\mathcal O_L$ by an existential formula of the language of rings, such that
+
+$$
+\mathcal O_{K_0}\subseteq X\subseteq\mathcal O_K.
+$$
+
+## Remarks
+
+The source's claims beyond the statement above. Springer notes that the formula defining $X$ does not depend on the choice of $K_0$, $K_1$, $K$ or $L$ (Remark 3.4).
+
+## Depends on
+
+- [The JR-number of a set of totally real algebraic numbers](jr-number-of-a-set-of-totally-real-numbers.md)
+- [Integral closure of ℤ in a field and the ring of integers of a number field](../number-fields-embeddings/ring-of-integers.md)
+- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
+
+## Proof depends on
+
+- [$R_{m,L}$ is a subring of the ring of integers with a positive existential definition](non-maximal-orders-and-their-units/r-m-l-is-an-existentially-definable-subring.md)
+- [Squares of units of $R_{2,L}$ lie in $R_{2,K}$](non-maximal-orders-and-their-units/squares-of-units-of-r-2-l-lie-in-r-2-k.md)
+- [$32d$ as a signed sum of squares of units and their inverses in $R_{2,K_1}$](thirty-two-d-from-squares-of-units-of-r-2-k-1.md)
+
+## Sources
+
+- Caleb Springer, *Definability and decidability for rings of integers in totally imaginary fields*, Bull. Lond. Math. Soc. 56 (2024), no. 1, 306–318, doi:[10.1112/blms.12933](https://doi.org/10.1112/blms.12933) (not read; unverified); read in [arXiv:2207.00140v3](https://arxiv.org/abs/2207.00140v3) (CC BY 4.0), whose numbering and pages are used: Theorem 3.3 and Remark 3.4, with Section 2 (Definition 2.1, Lemma 2.2, Corollary 2.7) and Lemmas 3.1 and 3.2 for its proof.

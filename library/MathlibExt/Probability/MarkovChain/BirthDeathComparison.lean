@@ -215,15 +215,19 @@ private theorem fixationProb_of_le_eq_one (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 �
     fixationProb a b N i = 1 := by
   rw [fixationProb_of_le hi, fixationProb_self hle ha0 hb0 haN hbN]
 
--- Under the conditions on the weights, the first-step equation as a balance of increments at an
--- interior state.
+-- The first-step balance holds at every level: the weights vanish at the endpoints,
+-- and both increments vanish above `N` since the fixation probability is constant there.
 private theorem up_mul_sub_eq (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
-    (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) {i : ℕ} (hi0 : 0 < i)
-    (hiN : i < N) :
+    (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) (i : ℕ) :
     a i * (fixationProb a b N (i + 1) - fixationProb a b N i) =
       b i * (fixationProb a b N i - fixationProb a b N (i - 1)) := by
-  have := fixationProb_eq_firstStep hle ha0 hb0 haN hbN hi0 hiN
-  linarith
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · rw [ha0, hb0, zero_mul, zero_mul]
+  rcases lt_trichotomy i N with hiN | rfl | hiN
+  · linarith [fixationProb_eq_firstStep hle ha0 hb0 haN hbN hi0 hiN]
+  · rw [haN, hbN, zero_mul, zero_mul]
+  · rw [fixationProb_of_le (show N ≤ i + 1 by omega), fixationProb_of_le hiN.le,
+      fixationProb_of_le (show N ≤ i - 1 by omega), sub_self, mul_zero, mul_zero]
 
 -- Telescoping: the increments of the fixation probability over `{0, …, N}` add up to `1`.
 private theorem sum_increments (hN : N ≠ 0) (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
@@ -268,7 +272,7 @@ theorem fixationProb_le_succ_of_down_pos (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤
       set j := N - 1 - k with hj
       have hj0 : 0 < j := by omega
       have hjN : j < N := by omega
-      have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN hj0 hjN
+      have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN j
       have hbj := hb j hj0 hjN
       have haj := (hle j hjN.le).1
       have hidx1 : N - 1 - (k + 1) + 1 = j := by omega
@@ -328,7 +332,7 @@ theorem fixationProb_le_succ_of_up_pos (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b
       intro hk
       obtain ⟨ih1, ih2⟩ := ih (by omega)
       have hk0 : 0 < k + 1 := by omega
-      have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN hk0 hk
+      have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN (k + 1)
       have hak := ha (k + 1) hk0 hk
       have hbk := (hle (k + 1) hk.le).2.1
       rw [Nat.add_sub_cancel] at hbal
@@ -438,55 +442,21 @@ theorem fixationProb_comp_le_of_comparison (hP : P ∈ Matrix.rowStochastic ℝ 
     (hu : ∀ x ∉ B, u x = ∑ y, P x y * u y) (huB : ∀ z ∈ B, fixationProb a b N (κ z) ≤ u z)
     (x : X) : fixationProb a b N (κ x) ≤ u x := by
   set φ := fixationProb a b N
-  have hone : ∀ i, N ≤ i → φ i = 1 := fun i hi =>
-    fixationProb_of_le_eq_one hle ha0 hb0 haN hbN hi
-  have hmono := fixationProb_le_succ_of_down_pos hle ha0 hb0 haN hbN hb
-  have key := Matrix.nonpos_of_subharmonic hP hB (d := fun y => φ (κ y) - u y) (fun y hy => ?_)
-    (fun z hz => by linarith [huB z hz]) x
-  · linarith
-  have hexp := Matrix.sum_mul_comp_eq_of_skipFree (Matrix.sum_row_of_mem_rowStochastic hP y)
-    (hκ y) φ
-  have hZp : 0 ≤ ∑ z with κ z = κ y + 1, P y z :=
-    sum_nonneg fun z _ => Matrix.nonneg_of_mem_rowStochastic hP
-  have hZm : 0 ≤ ∑ z with κ z + 1 = κ y, P y z :=
-    sum_nonneg fun z _ => Matrix.nonneg_of_mem_rowStochastic hP
-  set Zp := ∑ z with κ z = κ y + 1, P y z
-  set Zm := ∑ z with κ z + 1 = κ y, P y z
-  have hsplit : ∑ z, P y z * (φ (κ z) - u z) = ∑ z, P y z * φ (κ z) - ∑ z, P y z * u z := by
-    simp only [mul_sub, sum_sub_distrib]
-  rw [hsplit, hexp, ← hu y hy]
-  -- it remains to show `0 ≤ Δ⁺ Z⁺ - Δ⁻ Z⁻`
-  have hdp := hmono (κ y)
-  suffices 0 ≤ (φ (κ y + 1) - φ (κ y)) * Zp - (φ (κ y) - φ (κ y - 1)) * Zm by linarith
-  rcases Nat.eq_zero_or_pos (κ y) with h0 | h0
-  · have : Zm = 0 := by
-      simp only [Zm]
-      refine sum_eq_zero fun z hz => ?_
-      simp only [mem_filter] at hz
-      omega
-    rw [this, mul_zero, sub_zero]
-    exact mul_nonneg (by linarith) hZp
-  rcases lt_or_ge (κ y) N with hlt | hge
-  · have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN h0 hlt
-    have hdm : 0 ≤ φ (κ y) - φ (κ y - 1) := by
-      have := hmono (κ y - 1)
-      rw [Nat.sub_add_cancel h0] at this
-      linarith
-    have h1 : (φ (κ y + 1) - φ (κ y)) * a (κ y) ≤ (φ (κ y + 1) - φ (κ y)) * Zp :=
-      mul_le_mul_of_nonneg_left (hup y hy) (by linarith)
-    have h2 : (φ (κ y) - φ (κ y - 1)) * Zm ≤ (φ (κ y) - φ (κ y - 1)) * b (κ y) :=
-      mul_le_mul_of_nonneg_left (hdown y hy) hdm
-    nlinarith
-  · have hdp0 : φ (κ y + 1) - φ (κ y) = 0 := by
-      rw [hone _ hge, hone _ (by omega), sub_self]
-    rw [hdp0, zero_mul, zero_sub, neg_nonneg]
-    rcases hge.eq_or_lt with hN | hN
-    · have hbN' : b (κ y) = 0 := by rw [← hN]; exact hbN
-      have hZm0 : Zm = 0 := le_antisymm (by have := hdown y hy; rwa [hbN'] at this) hZm
-      rw [hZm0, mul_zero]
-    · have : φ (κ y) - φ (κ y - 1) = 0 := by
-        rw [hone _ hN.le, hone _ (by omega), sub_self]
-      rw [this, zero_mul]
+  refine sub_nonpos.mp (Matrix.nonpos_of_subharmonic hP hB (d := fun y => φ (κ y) - u y)
+    ?_ (fun z hz => sub_nonpos.mpr (huB z hz)) x)
+  intro y hy
+  simp only [mul_sub, sum_sub_distrib]
+  rw [← hu y hy, sub_le_sub_iff_right,
+    Matrix.sum_mul_comp_eq_of_skipFree (Matrix.sum_row_of_mem_rowStochastic hP y) (hκ y) φ,
+    le_sub_iff_add_le, add_le_add_iff_left]
+  have hmono : Monotone φ := monotone_nat_of_le_succ
+    (fixationProb_le_succ_of_down_pos hle ha0 hb0 haN hbN hb)
+  have hdp := sub_nonneg.mpr (hmono (Nat.le_succ (κ y)))
+  have hdm := sub_nonneg.mpr (hmono (Nat.sub_le (κ y) 1))
+  have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN (κ y)
+  rw [mul_comm (a _), mul_comm (b _)] at hbal
+  exact (mul_le_mul_of_nonneg_left (hdown y hy) hdm).trans
+    (hbal.symm.le.trans (mul_le_mul_of_nonneg_left (hup y hy) hdp))
 
 /-- **Upper bound by a birth–death chain.** Let `P` be a stochastic matrix on a finite state space
 `X`, `B` a set of states that every state `x ∉ B` reaches (`Pⁿ(x, z) > 0` for some `n` and some
@@ -514,54 +484,20 @@ theorem le_fixationProb_comp_of_comparison (hP : P ∈ Matrix.rowStochastic ℝ 
     (hu : ∀ x ∉ B, u x = ∑ y, P x y * u y) (huB : ∀ z ∈ B, u z ≤ fixationProb a b N (κ z))
     (x : X) : u x ≤ fixationProb a b N (κ x) := by
   set φ := fixationProb a b N
-  have hone : ∀ i, N ≤ i → φ i = 1 := fun i hi =>
-    fixationProb_of_le_eq_one hle ha0 hb0 haN hbN hi
-  have hmono := fixationProb_le_succ_of_up_pos hle ha0 hb0 haN hbN ha
-  have key := Matrix.nonpos_of_subharmonic hP hB (d := fun y => u y - φ (κ y)) (fun y hy => ?_)
-    (fun z hz => by linarith [huB z hz]) x
-  · linarith
-  have hexp := Matrix.sum_mul_comp_eq_of_skipFree (Matrix.sum_row_of_mem_rowStochastic hP y)
-    (hκ y) φ
-  have hZp : 0 ≤ ∑ z with κ z = κ y + 1, P y z :=
-    sum_nonneg fun z _ => Matrix.nonneg_of_mem_rowStochastic hP
-  have hZm : 0 ≤ ∑ z with κ z + 1 = κ y, P y z :=
-    sum_nonneg fun z _ => Matrix.nonneg_of_mem_rowStochastic hP
-  set Zp := ∑ z with κ z = κ y + 1, P y z
-  set Zm := ∑ z with κ z + 1 = κ y, P y z
-  have hsplit : ∑ z, P y z * (u z - φ (κ z)) = ∑ z, P y z * u z - ∑ z, P y z * φ (κ z) := by
-    simp only [mul_sub, sum_sub_distrib]
-  rw [hsplit, hexp, ← hu y hy]
-  -- it remains to show `Δ⁺ Z⁺ - Δ⁻ Z⁻ ≤ 0`
-  have hdp := hmono (κ y)
-  suffices (φ (κ y + 1) - φ (κ y)) * Zp - (φ (κ y) - φ (κ y - 1)) * Zm ≤ 0 by linarith
-  rcases Nat.eq_zero_or_pos (κ y) with h0 | h0
-  · have hZm0 : Zm = 0 := by
-      simp only [Zm]
-      refine sum_eq_zero fun z hz => ?_
-      simp only [mem_filter] at hz
-      omega
-    have ha0' : a (κ y) = 0 := by rw [h0]; exact ha0
-    have hZp0 : Zp = 0 := le_antisymm (by have := hup y hy; rwa [ha0'] at this) hZp
-    rw [hZm0, hZp0]
-    simp
-  rcases lt_or_ge (κ y) N with hlt | hge
-  · have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN h0 hlt
-    have hdm : 0 ≤ φ (κ y) - φ (κ y - 1) := by
-      have := hmono (κ y - 1)
-      rw [Nat.sub_add_cancel h0] at this
-      linarith
-    have h1 : (φ (κ y + 1) - φ (κ y)) * Zp ≤ (φ (κ y + 1) - φ (κ y)) * a (κ y) :=
-      mul_le_mul_of_nonneg_left (hup y hy) (by linarith)
-    have h2 : (φ (κ y) - φ (κ y - 1)) * b (κ y) ≤ (φ (κ y) - φ (κ y - 1)) * Zm :=
-      mul_le_mul_of_nonneg_left (hdown y hy) hdm
-    nlinarith
-  · have hdp0 : φ (κ y + 1) - φ (κ y) = 0 := by
-      rw [hone _ hge, hone _ (by omega), sub_self]
-    have hdm : 0 ≤ φ (κ y) - φ (κ y - 1) := by
-      have := hmono (κ y - 1)
-      rw [Nat.sub_add_cancel h0] at this
-      linarith
-    rw [hdp0, zero_mul, zero_sub, neg_nonpos]
-    exact mul_nonneg hdm hZm
+  refine sub_nonpos.mp (Matrix.nonpos_of_subharmonic hP hB (d := fun y => u y - φ (κ y))
+    ?_ (fun z hz => sub_nonpos.mpr (huB z hz)) x)
+  intro y hy
+  simp only [mul_sub, sum_sub_distrib]
+  rw [← hu y hy, sub_le_sub_iff_left,
+    Matrix.sum_mul_comp_eq_of_skipFree (Matrix.sum_row_of_mem_rowStochastic hP y) (hκ y) φ,
+    sub_le_iff_le_add, add_le_add_iff_left]
+  have hmono : Monotone φ := monotone_nat_of_le_succ
+    (fixationProb_le_succ_of_up_pos hle ha0 hb0 haN hbN ha)
+  have hdp := sub_nonneg.mpr (hmono (Nat.le_succ (κ y)))
+  have hdm := sub_nonneg.mpr (hmono (Nat.sub_le (κ y) 1))
+  have hbal := up_mul_sub_eq hle ha0 hb0 haN hbN (κ y)
+  rw [mul_comm (a _), mul_comm (b _)] at hbal
+  exact (mul_le_mul_of_nonneg_left (hup y hy) hdp).trans
+    (hbal.le.trans (mul_le_mul_of_nonneg_left (hdown y hy) hdm))
 
 end MathlibExt.Probability.BirthDeathChain

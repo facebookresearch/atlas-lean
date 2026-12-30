@@ -28,6 +28,8 @@ Every virtually special group $G$ is linear over $\mathbb{Z}$, residually finite
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Basic algebraic and algorithmic properties of CAT(0) groups](../cat-0-geometry-and-flat-torus/cat0-group-basic-properties.md)
 - [RFRS criterion without normality](rfrs-criterion-without-normality.md)
+- [Restricting a finite-index subgroup](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/restricting-a-finite-index-subgroup.md)
+- [Indices multiply along a subgroup chain](../../../../GroupTheory/group-basics/coset-spaces-and-quotient-groups/multiplicativity-of-index-in-a-subgroup-chain/indices-multiply-along-a-subgroup-chain.md)
 
 ## Sources
 

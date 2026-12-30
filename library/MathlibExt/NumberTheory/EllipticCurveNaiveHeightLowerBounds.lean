@@ -62,7 +62,6 @@ private theorem coeffNorm_le_of_curve_eq {a b u v H : ℝ} (hH : 1 ≤ H)
       add_le_add (le_mul_of_one_le_right (by positivity) (hH.trans hH₃)) hb
     _ = (4 + 2 * |a|) * H ^ 3 := by ring
 
-set_option linter.unusedVariables false in
 /-- **Height lower bound on $y^2 = x^3 + ax + b$ when $|a|$ is small.** Let $a, b \in \mathbb{Z}$
 with $ab \ne 0$ and $4a^3 + 27b^2 \ne 0$, let $\lVert p \rVert = \sqrt{2 + a^2 + b^2}$, and suppose
 $1 + |a| < \lVert p \rVert^{1/2}/1.782$. For $u, v \in \mathbb{Q}$ let
@@ -72,10 +71,9 @@ $uv \ne 0$ satisfies $H(u, v) > \lVert p \rVert^{1/6}/1.634$.
 
 Source: Dimitrios Poulakis, *Lower Bounds for the Height of Rational Points of Elliptic
 Curves*, INTEGERS 25 (2025), Article A66, Corollary 1 (`integers-2025-A66-cor-1`). -/
-public theorem naiveHeight_gt_of_small_linear_coeff (a b : ℤ) (hab : a * b ≠ 0)
-    (hE : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0)
+public theorem naiveHeight_gt_of_small_linear_coeff (a b : ℤ)
     (hsmall : 1 + |(a : ℝ)| < Real.sqrt (2 + a ^ 2 + b ^ 2) ^ ((1 : ℝ) / 2) / 1.782) (u v : ℚ)
-    (huv : u * v ≠ 0) (hP : v ^ 2 = u ^ 3 + a * u + b) :
+    (hP : v ^ 2 = u ^ 3 + a * u + b) :
     Real.sqrt (2 + a ^ 2 + b ^ 2) ^ ((1 : ℝ) / 6) / 1.634 < Height.mulHeight ![u, v, 1] := by
   let H := Height.mulHeight ![u, v, 1]
   let N := Real.sqrt (2 + (a : ℝ) ^ 2 + (b : ℝ) ^ 2)

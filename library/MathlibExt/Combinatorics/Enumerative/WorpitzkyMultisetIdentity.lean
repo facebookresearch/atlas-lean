@@ -816,10 +816,6 @@ private def wmiDesClass {m K : ℕ} (w : Fin K → Fin m) : ℕ :=
   (Finset.univ.filter (fun j : Fin K =>
     ∃ h : j.val + 1 < K, w j > w ⟨j.val + 1, h⟩)).card + 1
 
-private theorem wmiDesClass_le_max {m K : ℕ} (w : Fin K → Fin m) :
-    wmiDesClass w ≤ max 1 K :=
-  wmi_descent_succ_le_max w
-
 private theorem wmi_regroup (m : ℕ) (k : Fin m → ℕ) (x : ℕ) :
     (∑ w : wmiWords m k,
       Nat.choose (x + (∑ i, k i) - wmiDesClass w.1) (∑ i, k i)) =
@@ -832,7 +828,7 @@ private theorem wmi_regroup (m : ℕ) (k : Fin m → ℕ) (x : ℕ) :
     intro w _
     exact Finset.mem_Icc.mpr ⟨Nat.one_le_iff_ne_zero.mpr (by
       unfold wmiDesClass
-      omega), wmiDesClass_le_max w.1⟩
+      omega), wmi_descent_succ_le_max w.1⟩
   rw [← Finset.sum_fiberwise_of_maps_to hmap
     (fun w => Nat.choose (x + (∑ i, k i) - wmiDesClass w.1) (∑ i, k i))]
   apply Finset.sum_congr rfl

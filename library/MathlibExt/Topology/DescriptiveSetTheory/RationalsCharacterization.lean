@@ -724,6 +724,68 @@ private theorem isGoodS_swap {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSp
     obtain ⟨hX, hY⟩ := hgood.2.2.2.2.2 c hcs q p n hptc hboundc
     exact ⟨hY, hX⟩
 
+/-- If each replacement is unmatched or has bound `N`, every new matched block has bound `N`. -/
+private theorem new_match_bound_of_replace {X Y : Type*}
+    {s u : Set (Block X Y)} {b : Block X Y} {N : ℕ}
+    (hu : ∀ c ∈ u, c.pt = none ∨ c.bound = N) :
+    ∀ c ∈ u ∪ (s \ {b}), ∀ p q, c.pt = some (p, q) → c ∈ s ∨ c.bound = N := by
+  rintro c (hc | hc) p q hpt
+  · exact Or.inr ((hu c hc).resolve_left (by simp [hpt]))
+  · exact Or.inl hc.1
+
+/-- Swapping a refinement of the swapped blocks gives a refinement of the original blocks. -/
+private theorem refine_of_swap {X Y : Type*} {s : Set (Block X Y)} {t : Set (Block Y X)}
+    (href : ∀ d ∈ t, ∃ c ∈ Block.swap '' s, d.UX ⊆ c.UX ∧ d.UY ⊆ c.UY) :
+    ∀ d ∈ Block.swap '' t, ∃ c ∈ s, d.UX ⊆ c.UX ∧ d.UY ⊆ c.UY := by
+  rintro _ ⟨d, hd, rfl⟩
+  obtain ⟨_, ⟨c, hc, rfl⟩, hY, hX⟩ := href d hd
+  exact ⟨c, hc, hX, hY⟩
+
+/-- Matches that persist on the swapped side still persist after swapping back. -/
+private theorem persist_of_swap {X Y : Type*} {s : Set (Block X Y)} {t : Set (Block Y X)}
+    (hper : ∀ b ∈ Block.swap '' s, ∀ p q, b.pt = some (p, q) → ∃ d ∈ t, d.pt = some (p, q)) :
+    ∀ b ∈ s, ∀ p q, b.pt = some (p, q) → ∃ d ∈ Block.swap '' t, d.pt = some (p, q) := by
+  intro b hb p q hpt
+  obtain ⟨d, hd, hdpt⟩ := hper _ (Set.mem_image_of_mem _ hb) q p ((b.swap_pt q p).mpr hpt)
+  exact ⟨d.swap, Set.mem_image_of_mem _ hd, (d.swap_pt p q).mpr hdpt⟩
+
+/-- Swapping back preserves the bound on newly matched blocks. -/
+private theorem new_match_bound_of_swap {X Y : Type*}
+    {s : Set (Block X Y)} {t : Set (Block Y X)} {N : ℕ}
+    (hbnd : ∀ d ∈ t, ∀ p q, d.pt = some (p, q) → d ∈ Block.swap '' s ∨ d.bound = N) :
+    ∀ d ∈ Block.swap '' t, ∀ p q, d.pt = some (p, q) → d ∈ s ∨ d.bound = N := by
+  rintro _ ⟨d, hd, rfl⟩ p q hpt
+  rcases hbnd d hd q p ((d.swap_pt p q).mp hpt) with ⟨c, hc, rfl⟩ | h
+  · exact Or.inl (by rw [Block.swap_swap]; exact hc)
+  · exact Or.inr h
+
+/-- Two successive block refinements refine the original blocks. -/
+private theorem refine_trans {X Y : Type*} {s s₁ s₂ : Set (Block X Y)}
+    (h₁ : ∀ d ∈ s₁, ∃ c ∈ s, d.UX ⊆ c.UX ∧ d.UY ⊆ c.UY)
+    (h₂ : ∀ d ∈ s₂, ∃ c ∈ s₁, d.UX ⊆ c.UX ∧ d.UY ⊆ c.UY) :
+    ∀ d ∈ s₂, ∃ c ∈ s, d.UX ⊆ c.UX ∧ d.UY ⊆ c.UY := by
+  intro d hd
+  obtain ⟨e, he, hX, hY⟩ := h₂ d hd
+  obtain ⟨c, hc, hX', hY'⟩ := h₁ e he
+  exact ⟨c, hc, hX.trans hX', hY.trans hY'⟩
+
+/-- Matches persist through two successive match-preserving steps. -/
+private theorem persist_trans {X Y : Type*} {s s₁ s₂ : Set (Block X Y)}
+    (h₁ : ∀ b ∈ s, ∀ p q, b.pt = some (p, q) → ∃ d ∈ s₁, d.pt = some (p, q))
+    (h₂ : ∀ b ∈ s₁, ∀ p q, b.pt = some (p, q) → ∃ d ∈ s₂, d.pt = some (p, q)) :
+    ∀ b ∈ s, ∀ p q, b.pt = some (p, q) → ∃ d ∈ s₂, d.pt = some (p, q) := by
+  intro b hb p q hpt
+  obtain ⟨d, hd, hdpt⟩ := h₁ b hb p q hpt
+  exact h₂ d hd p q hdpt
+
+/-- If both steps assign bound `N` to each new matched block, so does their composition. -/
+private theorem new_match_bound_trans {X Y : Type*} {s s₁ s₂ : Set (Block X Y)} {N : ℕ}
+    (h₁ : ∀ b ∈ s₁, ∀ p q, b.pt = some (p, q) → b ∈ s ∨ b.bound = N)
+    (h₂ : ∀ b ∈ s₂, ∀ p q, b.pt = some (p, q) → b ∈ s₁ ∨ b.bound = N) :
+    ∀ b ∈ s₂, ∀ p q, b.pt = some (p, q) → b ∈ s ∨ b.bound = N := by
+  intro b hb p q hpt
+  exact (h₂ b hb p q hpt).elim (fun h => h₁ b h p q hpt) Or.inr
+
 /-- Forward extension: match a new X-point. -/
 private theorem exists_forwardS {X Y : Type*}
     [PseudoMetricSpace X] [PseudoMetricSpace Y] [T2Space X] [T2Space Y]
@@ -793,21 +855,8 @@ private theorem exists_forwardS {X Y : Type*}
         exact Set.mem_insert c1 _
       have hc1s' : c1 ∈ t ∪ (s \ {b}) := Set.mem_union_left _ hc1t
       have hpt1 : c1.pt = some (xstar, ystar) := by rw [hc1]
-      have hbnd_new : ∀ b' ∈ t ∪ (s \ {b}), ∀ p q, b'.pt = some (p, q) →
-          b' ∈ s ∨ b'.bound = N := by
-        intro b' hb' p q hpt
-        rw [Set.mem_union] at hb'
-        rcases hb' with hct | hcold
-        · rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hct
-          rcases hct with rfl | rfl
-          · right
-            rw [hc1]
-          · rw [hc2] at hpt
-            exact absurd hpt.symm (Option.some_ne_none _)
-        · left
-          exact (Set.mem_sdiff _).mp hcold |>.1
       exact ⟨t ∪ (s \ {b}), hgood', hrefine, hpersist, ⟨ystar, c1, hc1s', hpt1⟩,
-        hbnd_new⟩
+        new_match_bound_of_replace (by simp [ht, hc1, hc2])⟩
     · rename_i val
       obtain ⟨s0, t0⟩ := val
       have hclopen := hgood.2.1 b hb
@@ -1045,24 +1094,8 @@ private theorem exists_forwardS {X Y : Type*}
         exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
       have hc2s' : c2 ∈ t ∪ (s \ {b}) := Set.mem_union_left _ hc2t
       have hpt2 : c2.pt = some (xstar, ystar) := by rw [hc2]
-      have hbnd_new : ∀ b' ∈ t ∪ (s \ {b}), ∀ p q, b'.pt = some (p, q) →
-          b' ∈ s ∨ b'.bound = N := by
-        intro b' hb' p q hpt
-        rw [Set.mem_union] at hb'
-        rcases hb' with hct | hcold
-        · rw [ht] at hct
-          simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hct
-          rcases hct with rfl | rfl | rfl
-          · right
-            rw [hc1]
-          · right
-            rw [hc2]
-          · rw [hc3] at hpt
-            exact absurd hpt.symm (Option.some_ne_none _)
-        · left
-          exact (Set.mem_sdiff _).mp hcold |>.1
       exact ⟨t ∪ (s \ {b}), hgood', hrefine, hpersist, ⟨ystar, c2, hc2s', hpt2⟩,
-        hbnd_new⟩
+        new_match_bound_of_replace (by simp [ht, hc1, hc2, hc3])⟩
 
 /-- Backward extension: match a new Y-point, via the forward step on swapped blocks. -/
 private theorem exists_backwardS {X Y : Type*}
@@ -1078,30 +1111,10 @@ private theorem exists_backwardS {X Y : Type*}
   obtain ⟨t', hgood', href', hper', hmatch', hbnd'⟩ :=
     exists_forwardS hgoodSwap ystar N
   obtain ⟨s_, d', hd', hpt'⟩ := hmatch'
-  refine ⟨Block.swap '' t', isGoodS_swap hgood', ?_, ?_, ?_, ?_⟩
-  · intro c' hc'
-    obtain ⟨d, hd, rfl⟩ := (Set.mem_image _ _ _).mp hc'
-    obtain ⟨d0, hd0, hX0, hY0⟩ := href' d hd
-    obtain ⟨c, hc, rfl⟩ := (Set.mem_image _ _ _).mp hd0
-    exact ⟨c, hc, hY0, hX0⟩
-  · intro b hb p q hpt
-    have hbSwap : Block.swap b ∈ Block.swap '' s := Set.mem_image_of_mem _ hb
-    have hptSwap : (Block.swap b).pt = some (q, p) := (Block.swap_pt b q p).mpr hpt
-    obtain ⟨d', hd', hptd'⟩ := hper' (Block.swap b) hbSwap q p hptSwap
-    exact ⟨Block.swap d', Set.mem_image_of_mem _ hd',
-      (Block.swap_pt d' p q).mpr hptd'⟩
-  · exact ⟨s_, Block.swap d', Set.mem_image_of_mem _ hd',
-      (Block.swap_pt d' s_ ystar).mpr hpt'⟩
-  · intro b' hb' p q hpt
-    obtain ⟨d, hd, rfl⟩ := (Set.mem_image _ _ _).mp hb'
-    have hptd : d.pt = some (q, p) := (Block.swap_pt d p q).mp hpt
-    rcases hbnd' d hd q p hptd with h | h
-    · obtain ⟨c, hc, rfl⟩ := (Set.mem_image _ _ _).mp h
-      left
-      rw [Block.swap_swap]
-      exact hc
-    · right
-      exact h
+  exact ⟨Block.swap '' t', isGoodS_swap hgood', refine_of_swap href', persist_of_swap hper',
+    ⟨s_, Block.swap d', Set.mem_image_of_mem _ hd',
+      (Block.swap_pt d' s_ ystar).mpr hpt'⟩,
+    new_match_bound_of_swap hbnd'⟩
 
 /-- One back-and-forth stage: match the next X-point and the next Y-point. -/
 private theorem exists_stepS {X Y : Type*}
@@ -1119,22 +1132,8 @@ private theorem exists_stepS {X Y : Type*}
   obtain ⟨t1, b1, hb1, hpt1⟩ := hmatch1
   obtain ⟨s2, hgood2, href2, hper2, hmatch2, hbnd2⟩ :=
     exists_backwardS hgood1 v N
-  refine ⟨s2, hgood2, ?_, ?_, ?_, hmatch2, ?_⟩
-  · intro c' hc'
-    obtain ⟨c1, hc1, hX1, hY1⟩ := href2 c' hc'
-    obtain ⟨c, hc, hX, hY⟩ := href1 c1 hc1
-    exact ⟨c, hc, hX1.trans hX, hY1.trans hY⟩
-  · intro b hb p q hpt
-    obtain ⟨b1', hb1', hpt1'⟩ := hper1 b hb p q hpt
-    exact hper2 b1' hb1' p q hpt1'
-  · obtain ⟨b1', hb1', hpt1'⟩ := hper2 b1 hb1 _ _ hpt1
-    exact ⟨t1, b1', hb1', hpt1'⟩
-  · intro b' hb' p q hpt
-    rcases hbnd2 b' hb' p q hpt with h | h
-    · rcases hbnd1 b' h p q hpt with h' | h'
-      · exact Or.inl h'
-      · exact Or.inr h'
-    · exact Or.inr h
+  exact ⟨s2, hgood2, refine_trans href1 href2, persist_trans hper1 hper2,
+    ⟨t1, hper2 b1 hb1 _ _ hpt1⟩, hmatch2, new_match_bound_trans hbnd1 hbnd2⟩
 
 /-- Refinement composes across stages. -/
 private theorem refine_le_of_step {X Y : Type*} (S : ℕ → Set (Block X Y))
@@ -1151,9 +1150,7 @@ private theorem refine_le_of_step {X Y : Type*} (S : ℕ → Set (Block X Y))
     intro hjk c' hc'
     rcases lt_or_eq_of_le hjk with hlt | heq
     · have hle : j ≤ k := by omega
-      obtain ⟨c1, hc1, hX1, hY1⟩ := href k c' hc'
-      obtain ⟨c, hc, hX, hY⟩ := IH hle c1 hc1
-      exact ⟨c, hc, hX1.trans hX, hY1.trans hY⟩
+      exact refine_trans (IH hle) (href k) c' hc'
     · subst heq
       exact ⟨c', hc', Subset.rfl, Subset.rfl⟩
 
@@ -1174,8 +1171,7 @@ private theorem persist_le_of_step {X Y : Type*} (S : ℕ → Set (Block X Y))
     intro hjk b hb p q hpt
     rcases lt_or_eq_of_le hjk with hlt | heq
     · have hle : j ≤ k := by omega
-      obtain ⟨b1, hb1, hpt1⟩ := IH hle b hb p q hpt
-      exact hper k b1 hb1 p q hpt1
+      exact persist_trans (IH hle) (hper k) b hb p q hpt
     · subst heq
       exact ⟨b, hb, hpt⟩
 
@@ -1327,21 +1323,8 @@ private theorem exists_shrinkXS {X Y : Type*}
     have hc1s' : c1 ∈ t ∪ (s \ {b}) := Set.mem_union_left _ hc1t
     have hpt1 : c1.pt = some (xstar, t0) := by rw [hc1]
     have hbnd1 : c1.bound = N := by rw [hc1]
-    have hbnd_new : ∀ b' ∈ t ∪ (s \ {b}), ∀ p q, b'.pt = some (p, q) →
-        b' ∈ s ∨ b'.bound = N := by
-      intro b' hb' p q hpt
-      rw [Set.mem_union] at hb'
-      rcases hb' with hct | hcold
-      · rw [ht, Set.mem_insert_iff, Set.mem_singleton_iff] at hct
-        rcases hct with rfl | rfl
-        · right
-          rw [hc1]
-        · rw [hc2] at hpt
-          exact absurd hpt.symm (Option.some_ne_none _)
-      · left
-        exact (Set.mem_sdiff _).mp hcold |>.1
     exact ⟨t ∪ (s \ {b}), hgood', hrefine, hpersist, ⟨t0, c1, hc1s', hpt1, hbnd1⟩,
-      hbnd_new⟩
+      new_match_bound_of_replace (by simp [ht, hc1, hc2])⟩
   · obtain ⟨s', hgood', href', hper', hmatch', hbnd'⟩ :=
       exists_forwardS hgood xstar N
     obtain ⟨t, b', hb', hpt'⟩ := hmatch'
@@ -1366,30 +1349,10 @@ private theorem exists_shrinkYS {X Y : Type*}
   obtain ⟨t', hgood', href', hper', hmatch', hbnd'⟩ :=
     exists_shrinkXS hgoodSwap ystar N
   obtain ⟨s_, d', hd', hpt', hbN'⟩ := hmatch'
-  refine ⟨Block.swap '' t', isGoodS_swap hgood', ?_, ?_, ?_, ?_⟩
-  · intro c' hc'
-    obtain ⟨d, hd, rfl⟩ := (Set.mem_image _ _ _).mp hc'
-    obtain ⟨d0, hd0, hX0, hY0⟩ := href' d hd
-    obtain ⟨c, hc, rfl⟩ := (Set.mem_image _ _ _).mp hd0
-    exact ⟨c, hc, hY0, hX0⟩
-  · intro b hb p q hpt
-    have hbSwap : Block.swap b ∈ Block.swap '' s := Set.mem_image_of_mem _ hb
-    have hptSwap : (Block.swap b).pt = some (q, p) := (Block.swap_pt b q p).mpr hpt
-    obtain ⟨d', hd', hptd'⟩ := hper' (Block.swap b) hbSwap q p hptSwap
-    exact ⟨Block.swap d', Set.mem_image_of_mem _ hd',
-      (Block.swap_pt d' p q).mpr hptd'⟩
-  · exact ⟨s_, Block.swap d', Set.mem_image_of_mem _ hd',
-      (Block.swap_pt d' s_ ystar).mpr hpt', hbN'⟩
-  · intro b' hb' p q hpt
-    obtain ⟨d, hd, rfl⟩ := (Set.mem_image _ _ _).mp hb'
-    have hptd : d.pt = some (q, p) := (Block.swap_pt d p q).mp hpt
-    rcases hbnd' d hd q p hptd with h | h
-    · obtain ⟨c, hc, rfl⟩ := (Set.mem_image _ _ _).mp h
-      left
-      rw [Block.swap_swap]
-      exact hc
-    · right
-      exact h
+  exact ⟨Block.swap '' t', isGoodS_swap hgood', refine_of_swap href', persist_of_swap hper',
+    ⟨s_, Block.swap d', Set.mem_image_of_mem _ hd',
+      (Block.swap_pt d' s_ ystar).mpr hpt', hbN'⟩,
+    new_match_bound_of_swap hbnd'⟩
 
 /-- Shrink a list of `X`-points with a common bound. -/
 private theorem exists_shrink_listXS {X Y : Type*}
@@ -1417,26 +1380,14 @@ private theorem exists_shrink_listXS {X Y : Type*}
     obtain ⟨s2, hgood2, href2, hper2, hmatch2, hbnd2⟩ :=
       exists_shrinkXS hgood1 x N
     obtain ⟨y0, b0, hb0, hpt0, hbN0⟩ := hmatch2
-    refine ⟨s2, hgood2, ?_, ?_, ?_, ?_⟩
-    · intro c' hc'
-      obtain ⟨c1, hc1, hX1, hY1⟩ := href2 c' hc'
-      obtain ⟨c, hc, hX, hY⟩ := href1 c1 hc1
-      exact ⟨c, hc, hX1.trans hX, hY1.trans hY⟩
-    · intro b hb p q hpt
-      obtain ⟨b1, hb1, hpt1⟩ := hper1 b hb p q hpt
-      exact hper2 b1 hb1 p q hpt1
-    · intro y hy
-      rw [List.mem_cons] at hy
-      rcases hy with rfl | hmem
-      · exact ⟨y0, b0, hb0, hpt0, hbN0⟩
-      · obtain ⟨t, b1, hb1, hpt1, hbN1⟩ := hmatch1 y hmem
-        exact ⟨t, bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1⟩
-    · intro b' hb' p q hpt
-      rcases hbnd2 b' hb' p q hpt with h | h
-      · rcases hbnd1 b' h p q hpt with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr h'
-      · exact Or.inr h
+    refine ⟨s2, hgood2, refine_trans href1 href2, persist_trans hper1 hper2, ?_,
+      new_match_bound_trans hbnd1 hbnd2⟩
+    intro y hy
+    rw [List.mem_cons] at hy
+    rcases hy with rfl | hmem
+    · exact ⟨y0, b0, hb0, hpt0, hbN0⟩
+    · obtain ⟨t, b1, hb1, hpt1, hbN1⟩ := hmatch1 y hmem
+      exact ⟨t, bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1⟩
 
 /-- Shrink a list of `Y`-points with a common bound. -/
 private theorem exists_shrink_listYS {X Y : Type*}
@@ -1464,28 +1415,14 @@ private theorem exists_shrink_listYS {X Y : Type*}
     obtain ⟨s2, hgood2, href2, hper2, hmatch2, hbnd2⟩ :=
       exists_shrinkYS hgood1 y N
     obtain ⟨x0, b0, hb0, hpt0, hbN0⟩ := hmatch2
-    refine ⟨s2, hgood2, ?_, ?_, ?_, ?_⟩
-    · intro c' hc'
-      obtain ⟨c1, hc1, hX1, hY1⟩ := href2 c' hc'
-      obtain ⟨c, hc, hX, hY⟩ := href1 c1 hc1
-      exact ⟨c, hc, hX1.trans hX, hY1.trans hY⟩
-    · intro b hb p q hpt
-      obtain ⟨b1, hb1, hpt1⟩ := hper1 b hb p q hpt
-      exact hper2 b1 hb1 p q hpt1
-    · intro z hz
-      rw [List.mem_cons] at hz
-      rcases hz with rfl | hmem
-      · exact ⟨x0, b0, hb0, hpt0, hbN0⟩
-      · obtain ⟨s_, b1, hb1, hpt1, hbN1⟩ := hmatch1 z hmem
-        obtain ⟨b2, hb2, hpt2, hbN2⟩ :=
-          bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1
-        exact ⟨s_, b2, hb2, hpt2, hbN2⟩
-    · intro b' hb' p q hpt
-      rcases hbnd2 b' hb' p q hpt with h | h
-      · rcases hbnd1 b' h p q hpt with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr h'
-      · exact Or.inr h
+    refine ⟨s2, hgood2, refine_trans href1 href2, persist_trans hper1 hper2, ?_,
+      new_match_bound_trans hbnd1 hbnd2⟩
+    intro z hz
+    rw [List.mem_cons] at hz
+    rcases hz with rfl | hmem
+    · exact ⟨x0, b0, hb0, hpt0, hbN0⟩
+    · obtain ⟨s_, b1, hb1, hpt1, hbN1⟩ := hmatch1 z hmem
+      exact ⟨s_, bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1⟩
 
 /-- One full stage: match the first `N+1` points on each side with bound `N`. -/
 private theorem exists_stageXS {X Y : Type*}
@@ -1511,25 +1448,13 @@ private theorem exists_stageXS {X Y : Type*}
     exists_shrink_listXS hgood ((List.range (N + 1)).map eX) N
   obtain ⟨s2, hgood2, href2, hper2, hmatch2, hbnd2⟩ :=
     exists_shrink_listYS hgood1 ((List.range (N + 1)).map eY) N
-  refine ⟨s2, hgood2, ?_, ?_, ?_, ?_, ?_⟩
-  · intro c' hc'
-    obtain ⟨c1, hc1, hX1, hY1⟩ := href2 c' hc'
-    obtain ⟨c, hc, hX, hY⟩ := href1 c1 hc1
-    exact ⟨c, hc, hX1.trans hX, hY1.trans hY⟩
-  · intro b hb p q hpt
-    obtain ⟨b1, hb1, hpt1⟩ := hper1 b hb p q hpt
-    exact hper2 b1 hb1 p q hpt1
+  refine ⟨s2, hgood2, refine_trans href1 href2, persist_trans hper1 hper2, ?_, ?_,
+    new_match_bound_trans hbnd1 hbnd2⟩
   · intro i hi
     obtain ⟨t, b1, hb1, hpt1, hbN1⟩ := hmatch1 (eX i) (hLXmem i hi)
     exact ⟨t, bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1⟩
   · intro j hj
     exact hmatch2 (eY j) (hLYmem j hj)
-  · intro b' hb' p q hpt
-    rcases hbnd2 b' hb' p q hpt with h | h
-    · rcases hbnd1 b' h p q hpt with h' | h'
-      · exact Or.inl h'
-      · exact Or.inr h'
-    · exact Or.inr h
 
 /-- The back-and-forth sequence exists with all stage invariants. -/
 private theorem exists_backforth_sequence {X Y : Type*}
@@ -1674,38 +1599,9 @@ private theorem match_memYS {X Y : Type*}
 /-- For every `ε > 0` and every `m`, some `N ≥ m` has `1 / (N + 1) < ε`. -/
 private theorem exists_ge_one_div_lt {ε : ℝ} (hε : 0 < ε) (m : ℕ) :
     ∃ N : ℕ, m ≤ N ∧ 1 / ((N + 1 : ℕ) : ℝ) < ε := by
-  have harch : ∃ N0 : ℕ, 1 / ((N0 + 1 : ℕ) : ℝ) < ε := by
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-    refine ⟨N, ?_⟩
-    have hNpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by
-      have h : (0 : ℕ) < N + 1 := by omega
-      exact_mod_cast h
-    have h1ε_lt : (1 : ℝ) / ε < ((N + 1 : ℕ) : ℝ) := by
-      have hNN1 : (N : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-        have hle : N ≤ N + 1 := by omega
-        exact_mod_cast hle
-      exact lt_of_lt_of_le hN hNN1
-    have h1εpos : (0 : ℝ) < 1 / ε := one_div_pos.mpr hε
-    have h := one_div_lt_one_div_of_lt h1εpos h1ε_lt
-    have hone : (1 : ℝ) / (1 / ε) = ε := by
-      rw [one_div, one_div, inv_inv]
-    rw [hone] at h
-    exact h
-  obtain ⟨N0, hN0⟩ := harch
-  let N : ℕ := Nat.max m N0
-  have hmN : m ≤ N := Nat.le_max_left m N0
-  have hN0N : N0 ≤ N := Nat.le_max_right m N0
-  have hNε : 1 / ((N + 1 : ℕ) : ℝ) < ε := by
-    have hpos1 : (0 : ℝ) < ((N0 + 1 : ℕ) : ℝ) := by
-      have h : (0 : ℕ) < N0 + 1 := by omega
-      exact_mod_cast h
-    have hle : ((N0 + 1 : ℕ) : ℝ) ≤ ((N + 1 : ℕ) : ℝ) := by
-      have hleN : N0 + 1 ≤ N + 1 := by omega
-      exact_mod_cast hleN
-    have hle_div : 1 / ((N + 1 : ℕ) : ℝ) ≤ 1 / ((N0 + 1 : ℕ) : ℝ) :=
-      one_div_le_one_div_of_le hpos1 hle
-    exact lt_of_le_of_lt hle_div hN0
-  exact ⟨N, hmN, hNε⟩
+  simpa only [Nat.cast_add, Nat.cast_one] using
+    ((eventually_ge_atTop m).and
+      ((tendsto_order.1 tendsto_one_div_add_atTop_nhds_zero_nat).2 ε hε)).exists
 
 /--
 Every nonempty countable metrizable space with no isolated points is homeomorphic to Q.

@@ -98,69 +98,74 @@ private theorem pendingRunRead_ofNat_safe (state : MergeState κ ν) (index : Na
       (TraceResult.pendingRunRead? state (Int.ofNat index)) :=
   pendingRunRead_safe state (Int.ofNat index) ⟨Int.natCast_nonneg _, hindex⟩
 
-/-- With at least three pending runs, the selector succeeds and returns the
-lower pair index `size - 3` when the length of run `size - 3` is signed-less
-than the length of run `size - 1`, and the top pair index `size - 2`
-otherwise. -/
-private theorem forceCollapseIndexTraced_result_of_three (state : MergeState κ ν)
+private theorem bind_result_safe {α β} {current : TraceResult α} {next : α → TraceResult β}
+    {value : α} {result : β} (hvalue : current.result = some value)
+    (hsafe : MovementTraceSafe current)
+    (hnext : (next value).result = some result ∧ MovementTraceSafe (next value)) :
+    (current.bind next).result = some result ∧ MovementTraceSafe (current.bind next) :=
+  ⟨(TraceResult.bind_result_of_eq_some current next value hvalue).trans hnext.1,
+    MovementTraceSafe.bind current next value hvalue hsafe hnext.2⟩
+
+private theorem forceCollapseIndexTraced_of_two (state : MergeState κ ν)
+    (hsize : state.pending.size = 2) :
+    forceCollapseIndexTraced? state = TraceResult.pure 0 := by
+  simp [forceCollapseIndexTraced?, hsize]
+
+/-- With at least three pending runs, the selector safely reads the lower
+neighbor and then the upper neighbor. It selects the lower pair exactly when
+the lower neighbor's length is smaller under signed comparison. -/
+private theorem forceCollapseIndexTraced_of_three (state : MergeState κ ν)
     (hthree : 2 < state.pending.size) :
+    (forceCollapseIndexTraced? state).trace =
+      (TraceResult.pendingRunRead? state (Int.ofNat (state.pending.size - 2 - 1))).trace.compose
+        (TraceResult.pendingRunRead? state (Int.ofNat (state.pending.size - 2 + 1))).trace ∧
     (forceCollapseIndexTraced? state).result =
       some (if state.pending[state.pending.size - 2 - 1].len.slt
           state.pending[state.pending.size - 2 + 1].len then
-        state.pending.size - 2 - 1 else state.pending.size - 2) := by
+        state.pending.size - 2 - 1 else state.pending.size - 2) ∧
+    MovementTraceSafe (forceCollapseIndexTraced? state) := by
   have hmany : 1 < state.pending.size := by omega
   have hpositive : 0 < state.pending.size - 2 := by omega
-  unfold forceCollapseIndexTraced?
-  simp only [hmany, hpositive, ↓reduceIte]
-  rw [TraceResult.bind_result_of_eq_some _ _ _
-    (TraceResult.pendingRunRead_result_of_bounds state (state.pending.size - 2 - 1)
-      (by omega))]
-  change Option.map _ _ = _
-  rw [TraceResult.pendingRunRead_result_of_bounds state (state.pending.size - 2 + 1)
-    (by omega)]
-  rfl
+  have hlower : state.pending.size - 2 - 1 < state.pending.size := by omega
+  have hupper : state.pending.size - 2 + 1 < state.pending.size := by omega
+  have hprevious := TraceResult.pendingRunRead_result_of_bounds state _ hlower
+  simp only [forceCollapseIndexTraced?, hmany, hpositive, ↓reduceIte]
+  constructor
+  · rw [TraceResult.trace_bind, hprevious]
+    rfl
+  · refine bind_result_safe hprevious (pendingRunRead_ofNat_safe state _ hlower) ?_
+    refine ⟨?_, MovementTraceSafe.map _ _ (pendingRunRead_ofNat_safe state _ hupper)⟩
+    change Option.map _ _ = _
+    rw [TraceResult.pendingRunRead_result_of_bounds state _ hupper]
+    rfl
 
 /-- Erasing the selector trace recovers the reviewed transcription exactly. -/
 @[simp]
 theorem erase_forceCollapseIndexTraced (state : MergeState κ ν) :
     (forceCollapseIndexTraced? state).erase = forceCollapseIndex? state := by
-  by_cases hthree : 2 < state.pending.size
-  · have hmany : 1 < state.pending.size := by omega
-    have hpositive : 0 < state.pending.size - 2 := by omega
-    have hlower : state.pending.size - 2 - 1 < state.pending.size := by omega
-    have hupper : state.pending.size - 2 + 1 < state.pending.size := by omega
-    change (forceCollapseIndexTraced? state).result = _
-    rw [forceCollapseIndexTraced_result_of_three state hthree]
-    unfold forceCollapseIndex?
-    simp only [hmany, hpositive, ↓reduceIte]
-    rw [Array.getElem?_eq_getElem hlower, Array.getElem?_eq_getElem hupper]
-    split_ifs with hcomparison <;> simp [hcomparison]
-  · unfold forceCollapseIndexTraced? forceCollapseIndex?
-    by_cases hmany : 1 < state.pending.size
-    · have hpositive : ¬0 < state.pending.size - 2 := by omega
-      simp [hmany, hpositive]
-    · simp [hmany, TraceResult.erase_failure]
+  unfold forceCollapseIndexTraced? forceCollapseIndex?
+  by_cases hmany : 1 < state.pending.size
+  · by_cases hpositive : 0 < state.pending.size - 2
+    · have hnonneg (i : Nat) : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
+      simp only [hmany, hpositive, ↓reduceIte, TraceResult.erase_bind, TraceResult.erase_map,
+        TraceResult.erase_pendingRunRead, hnonneg, Option.map_eq_bind, Function.comp_def,
+        apply_ite some]
+      rfl
+    · simp [hmany, hpositive]
+  · simp [hmany]
 
 /-- The neighboring-length selector performs ordinary pending-stack reads but
 never emits a merge-memory lifecycle boundary. -/
 theorem forceCollapseIndexTraced_memoryEvents_eq_nil
     (state : MergeState κ ν) :
     (forceCollapseIndexTraced? state).trace.memoryEvents = [] := by
-  unfold forceCollapseIndexTraced?
+  by_cases hthree : 2 < state.pending.size
+  · rw [(forceCollapseIndexTraced_of_three state hthree).1]
+    rfl
   by_cases hmany : 1 < state.pending.size
-  · rw [if_pos hmany]
-    dsimp only
-    by_cases hpositive : 0 < state.pending.size - 2
-    · rw [if_pos hpositive]
-      apply TraceResult.memoryEvents_bind_eq_nil
-      · simp [TraceResult.trace_pendingRunRead,
-          AccessTrace.singletonAccess]
-      · intro previous
-        simp [TraceResult.memoryEvents_map,
-          TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-    · rw [if_neg hpositive]
-      rfl
-  · rw [if_neg hmany]
+  · rw [forceCollapseIndexTraced_of_two state (by omega)]
+    rfl
+  · rw [forceCollapseIndexTraced?, ite_eq_right hmany]
     rfl
 
 /-- The event-free selector is the identity merge-memory segment on its
@@ -183,47 +188,14 @@ theorem forceCollapseIndexTraced_safe (state : MergeState κ ν)
       MovementTraceSafe (forceCollapseIndexTraced? state) ∧
       (forceCollapseIndexTraced? state).erase = forceCollapseIndex? state ∧
       (i + 2 = state.pending.size ∨ i + 3 = state.pending.size) := by
-  let topPair := state.pending.size - 2
-  by_cases hpositive : 0 < topPair
-  · have hthree : 2 < state.pending.size := by
-      dsimp [topPair] at hpositive
-      omega
-    have hlower : topPair - 1 < state.pending.size := by omega
-    have hupper : topPair + 1 < state.pending.size := by omega
-    let previous := state.pending[topPair - 1]
-    have hprevious :
-        (TraceResult.pendingRunRead? state
-          (Int.ofNat (topPair - 1))).result = some previous :=
-      TraceResult.pendingRunRead_result_of_bounds state _ hlower
-    have hpreviousSafe := pendingRunRead_ofNat_safe state (topPair - 1) hlower
-    have hfollowingSafe := pendingRunRead_ofNat_safe state (topPair + 1) hupper
-    have hselectorSafe : MovementTraceSafe
-        ((TraceResult.pendingRunRead? state
-          (Int.ofNat (topPair - 1))).bind fun previous =>
-            (TraceResult.pendingRunRead? state
-              (Int.ofNat (topPair + 1))).map fun following =>
-                if previous.len.slt following.len then topPair - 1
-                else topPair) := by
-      apply MovementTraceSafe.bind _ _ previous hprevious hpreviousSafe
-      exact MovementTraceSafe.map _ _ hfollowingSafe
-    refine ⟨if previous.len.slt state.pending[topPair + 1].len then topPair - 1
-        else topPair, forceCollapseIndexTraced_result_of_three state hthree, ?_,
-      erase_forceCollapseIndexTraced state, ?_⟩
-    · simpa [forceCollapseIndexTraced?, hmany, hpositive, topPair] using
-        hselectorSafe
-    · split_ifs <;> omega
-  · have htopPair : topPair = 0 := by omega
-    have hsize : state.pending.size = 2 := by
-      dsimp [topPair] at hpositive
-      omega
-    refine ⟨0, ?_, ?_, erase_forceCollapseIndexTraced state, ?_⟩
-    · simp [forceCollapseIndexTraced?, hsize]
-      rfl
-    · simpa [forceCollapseIndexTraced?, hsize] using
-        (MovementTraceSafe.pure (0 : Nat))
-    · left
-      dsimp [topPair] at htopPair
-      omega
+  by_cases hthree : 2 < state.pending.size
+  · obtain ⟨_, hresult, hsafe⟩ := forceCollapseIndexTraced_of_three state hthree
+    refine ⟨_, hresult, hsafe, erase_forceCollapseIndexTraced state, ?_⟩
+    split_ifs <;> omega
+  · have hsize : state.pending.size = 2 := by omega
+    have herase := erase_forceCollapseIndexTraced state
+    rw [forceCollapseIndexTraced_of_two state hsize] at herase ⊢
+    exact ⟨0, rfl, MovementTraceSafe.pure _, herase, Or.inl hsize.symm⟩
 
 /-- With at least three pending runs, the selector observes precisely the two
 neighboring lengths in the reviewed sequential Lean transcription's order.
@@ -237,26 +209,9 @@ theorem forceCollapseIndexTraced_neighbor_access_order
        { kind := .read, region := .pendingRuns,
           index := Int.ofNat (state.pending.size - 1),
           extent := state.pending.size }] := by
-  have hmany : 1 < state.pending.size := by omega
-  have hlower : state.pending.size - 3 < state.pending.size := by omega
-  let previous := state.pending[state.pending.size - 3]
-  have hprevious :
-      (TraceResult.pendingRunRead? state
-        (Int.ofNat (state.pending.size - 3))).result =
-        some previous := TraceResult.pendingRunRead_result_of_bounds state _ hlower
-  unfold forceCollapseIndexTraced?
-  rw [if_pos hmany]
-  dsimp only
-  have hpositive : 0 < state.pending.size - 2 := by omega
-  rw [if_pos hpositive]
-  have hlowerEq : state.pending.size - 2 - 1 =
-      state.pending.size - 3 := by omega
-  have hupperEq : state.pending.size - 2 + 1 =
-      state.pending.size - 1 := by omega
-  rw [hlowerEq, hupperEq]
-  simp only [TraceResult.trace_bind, hprevious,
-    TraceResult.trace_pendingRunRead, TraceResult.map, AccessTrace.compose,
-    AccessTrace.singletonAccess]
+  rw [(forceCollapseIndexTraced_of_three state hthree).1,
+    show state.pending.size - 2 - 1 = state.pending.size - 3 by omega,
+    show state.pending.size - 2 + 1 = state.pending.size - 1 by omega]
   rfl
 
 /-- A two-run stack takes the top-pair branch without reading neighboring
@@ -265,8 +220,8 @@ theorem forceCollapseIndexTraced_two_runs
     (state : MergeState κ ν) (hsize : state.pending.size = 2) :
     (forceCollapseIndexTraced? state).result = some 0 ∧
       (forceCollapseIndexTraced? state).trace.accesses = [] := by
-  simp [forceCollapseIndexTraced?, hsize, TraceResult.pure,
-    AccessTrace.empty]
+  rw [forceCollapseIndexTraced_of_two state hsize]
+  exact ⟨rfl, rfl⟩
 
 /-- The trace of a successful iteration contains the selector observations,
 the complete delegated `merge_at` trace, and the recursive trace in exactly
@@ -303,6 +258,14 @@ theorem mergeForceCollapseLoop_fuel_tracks_merge
     List.length_cons] at hbeforeSize hafterSize
   omega
 
+private theorem mergeForceCollapseLoopTraced_of_small (fuel : Nat) (state : MergeState κ ν)
+    (hsmall : state.pending.size ≤ 1) :
+    mergeForceCollapseLoopTraced? fuel state =
+      TraceResult.pure (mergeForceCollapseSuccessResult state) := by
+  cases fuel with
+  | zero => rw [mergeForceCollapseLoopTraced?, ite_eq_left hsmall]
+  | succ => rw [mergeForceCollapseLoopTraced?, ite_eq_right (not_lt_of_ge hsmall)]
+
 /-- A positive-fuel singleton execution is the normal success arm: it performs
 no indexed access and does not mark fuel exhaustion. -/
 theorem mergeForceCollapseLoopTraced_singleton_no_access
@@ -314,8 +277,8 @@ theorem mergeForceCollapseLoopTraced_singleton_no_access
     (mergeForceCollapseLoopTraced? (fuel + 1) state).trace.accesses = [] ∧
     (mergeForceCollapseLoopTraced? (fuel + 1)
       state).trace.fuelExhausted = false := by
-  simp [mergeForceCollapseLoopTraced?, hsize,
-    mergeForceCollapseSuccessResult, TraceResult.pure, AccessTrace.empty]
+  rw [mergeForceCollapseLoopTraced_of_small _ state hsize.le]
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- The complete evaluator's empty and singleton fast paths both succeed
 without indexed accesses or a synthetic fuel marker. -/
@@ -326,13 +289,8 @@ theorem mergeForceCollapseTraced_small_no_access
       some (0, false) ∧
     (mergeForceCollapseTraced? state).trace.accesses = [] ∧
     (mergeForceCollapseTraced? state).trace.fuelExhausted = false := by
-  by_cases hempty : state.pending.size = 0
-  · simp [mergeForceCollapseTraced?, hempty,
-      mergeForceCollapseLoopTraced?, mergeForceCollapseSuccessResult,
-      TraceResult.pure, AccessTrace.empty]
-  · have hsingleton : state.pending.size = 1 := by omega
-    simpa [mergeForceCollapseTraced?, hsingleton] using
-      mergeForceCollapseLoopTraced_singleton_no_access 0 state hsingleton
+  rw [mergeForceCollapseTraced?, mergeForceCollapseLoopTraced_of_small _ state hsmall]
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- The independently observable zero-fuel arm erases to the same exhausted
 result as the reviewed loop transcription. -/
@@ -457,9 +415,10 @@ private theorem mergeForceCollapseLoopTraced_safe
         have hmergeSafe : MovementTraceSafe (mergeAtTraced? state i) :=
           ⟨hmerge.traceFuel, hmerge.noPushes, hmerge.accessesInBounds,
             hmerge.tempAccessesLive⟩
-        have hmergeRaw : mergeAt? state i = some merged := by
-          rw [← hmerge.exactErasure]
-          exact hmerge.resultEq
+        have hindexRaw : forceCollapseIndex? state = some i :=
+          hindexErasure.symm.trans hindexResult
+        have hmergeRaw : mergeAt? state i = some merged :=
+          hmerge.exactErasure.symm.trans hmerge.resultEq
         rcases mergeAt_preserves_pendingLayout state scanned i merged hlayout
             hmergeRaw with
           ⟨before, left, right, after, hbeforeLength, hbeforePending,
@@ -483,89 +442,51 @@ private theorem mergeForceCollapseLoopTraced_safe
         have hsuccess :
             merged.returnCode = 0 ∧ !merged.fuelExhausted := by
           exact ⟨hmerge.returnCode, by simp [hmerge.resultFuel]⟩
-        have htailSafe : MovementTraceSafe
-            ((mergeAtTraced? state i).bind fun merged =>
-              if merged.returnCode = 0 ∧ !merged.fuelExhausted then
-                mergeForceCollapseLoopTraced? remaining merged.state
-              else
-                TraceResult.pure
-                  (mergeForceCollapseFromMergeAt merged)) := by
-          apply MovementTraceSafe.bind _ _ merged hmerge.resultEq hmergeSafe
-          rw [if_pos hsuccess]
-          exact hrest.traceSafe
-        have hfullSafe : MovementTraceSafe
-            (mergeForceCollapseLoopTraced? (remaining + 1) state) := by
-          simp only [mergeForceCollapseLoopTraced?, hmany, if_true]
-          exact MovementTraceSafe.bind _ _ i hindexResult hindexSafe htailSafe
-        have hresult :
-            (mergeForceCollapseLoopTraced? (remaining + 1) state).result =
-              some result := by
-          simp only [mergeForceCollapseLoopTraced?, hmany, if_true]
-          rw [TraceResult.bind_result_of_eq_some _ _ i hindexResult]
-          rw [TraceResult.bind_result_of_eq_some _ _ merged hmerge.resultEq]
-          rw [if_pos hsuccess]
-          exact hrest.resultEq
-        have hexact :
-            (mergeForceCollapseLoopTraced? (remaining + 1) state).erase =
-              mergeForceCollapseLoop? (remaining + 1) state := by
-          simp only [mergeForceCollapseLoopTraced?, mergeForceCollapseLoop?,
-            hmany, if_true, TraceResult.erase_bind]
-          rw [hindexErasure]
-          have hindexRaw : forceCollapseIndex? state = some i := by
-            rw [← hindexErasure]
-            exact hindexResult
-          rw [hindexRaw]
-          simp only [Option.bind_some]
-          rw [hmerge.exactErasure, hmergeRaw]
-          simp only [Option.bind_some, if_pos hsuccess]
-          exact hrest.exactErasure
-        have htraceOrder :
-            (mergeForceCollapseLoopTraced? (remaining + 1) state).trace =
-              (forceCollapseIndexTraced? state).trace.compose
-                ((mergeAtTraced? state i).trace.compose
-                  (mergeForceCollapseLoopTraced? remaining
-                    merged.state).trace) :=
-          mergeForceCollapseLoopTraced_merge_trace_order remaining state i
-            merged hmany hindexResult hmerge.resultEq hsuccess
+        have hloop :
+            (mergeForceCollapseLoopTraced? (remaining + 1) state).result = some result ∧
+            MovementTraceSafe (mergeForceCollapseLoopTraced? (remaining + 1) state) := by
+          rw [mergeForceCollapseLoopTraced?, ite_eq_left hmany]
+          refine bind_result_safe hindexResult hindexSafe ?_
+          refine bind_result_safe hmerge.resultEq hmergeSafe ?_
+          rw [ite_eq_left hsuccess]
+          exact ⟨hrest.resultEq, hrest.traceSafe⟩
+        have htraceOrder := mergeForceCollapseLoopTraced_merge_trace_order remaining state i
+          merged hmany hindexResult hmerge.resultEq hsuccess
+        have hmemoryEvents {P : MergeMemoryEvent → Prop}
+            (hfirst : ∀ e ∈ (mergeAtTraced? state i).trace.memoryEvents, P e)
+            (hlater : ∀ e ∈ (mergeForceCollapseLoopTraced? remaining
+              merged.state).trace.memoryEvents, P e) :
+            ∀ e ∈ (mergeForceCollapseLoopTraced? (remaining + 1) state).trace.memoryEvents,
+              P e := by
+          rw [htraceOrder, AccessTrace.memoryEvents_compose,
+            forceCollapseIndexTraced_memoryEvents_eq_nil, List.nil_append,
+            AccessTrace.memoryEvents_compose]
+          exact List.forall_mem_append.mpr ⟨hfirst, hlater⟩
         refine ⟨result, ?_⟩
         exact
-          { resultEq := hresult
+          { resultEq := hloop.1
             returnCode := hrest.returnCode
             resultFuel := hrest.resultFuel
-            traceSafe := hfullSafe
-            exactErasure := hexact
+            traceSafe := hloop.2
+            exactErasure := by
+              refine hloop.1.trans ?_
+              simp only [mergeForceCollapseLoop?, ite_eq_left hmany, hindexRaw, hmergeRaw,
+                ite_eq_left hsuccess]
+              exact hrest.resultEq.symm.trans hrest.exactErasure
             tempInvariant := hrest.tempInvariant
             tempLive := hrest.tempLive
             valuesMode := hrest.valuesMode
             hasValuesFrame := hrest.hasValuesFrame.trans
               hmerge.hasValuesFrame
             memoryEventsValid := by
-              rw [htraceOrder,
-                AccessTrace.memoryEventsValid_compose,
-                AccessTrace.memoryEventsValid_compose]
-              refine ⟨?_, hmerge.memoryEventsValid, ?_⟩
-              · simp [AccessTrace.memoryEventsValid,
-                  forceCollapseIndexTraced_memoryEvents_eq_nil]
-              · simpa [hmerge.hasValuesFrame] using
-                  hrest.memoryEventsValid
-            onlyMergeMemoryEvents := by
-              rw [htraceOrder,
-                AccessTrace.onlyMergeMemoryEvents_compose,
-                AccessTrace.onlyMergeMemoryEvents_compose]
-              refine ⟨?_, hmerge.onlyMergeMemoryEvents,
-                hrest.onlyMergeMemoryEvents⟩
-              simp [AccessTrace.onlyMergeMemoryEvents,
-                forceCollapseIndexTraced_memoryEvents_eq_nil]
-            memoryEventsBounded := by
-              intro hbound
-              rw [htraceOrder,
-                AccessTrace.mergeMemoryEventsBounded_compose,
-                AccessTrace.mergeMemoryEventsBounded_compose]
-              refine ⟨?_, hmerge.memoryEventsBounded hbound, ?_⟩
-              · simp [AccessTrace.mergeMemoryEventsBounded,
-                  forceCollapseIndexTraced_memoryEvents_eq_nil]
-              · exact hrest.memoryEventsBounded
-                  (hmerge.physicalSlotsBound hbound)
+              refine hmemoryEvents hmerge.memoryEventsValid ?_
+              rw [← hmerge.hasValuesFrame]
+              exact hrest.memoryEventsValid
+            onlyMergeMemoryEvents :=
+              hmemoryEvents hmerge.onlyMergeMemoryEvents hrest.onlyMergeMemoryEvents
+            memoryEventsBounded := fun hbound =>
+              hmemoryEvents (hmerge.memoryEventsBounded hbound)
+                (hrest.memoryEventsBounded (hmerge.physicalSlotsBound hbound))
             physicalSlotsBound := by
               intro hbound
               exact hrest.physicalSlotsBound
@@ -581,58 +502,35 @@ private theorem mergeForceCollapseLoopTraced_safe
                 hrest.stableFrame
             pendingLayout := hrest.pendingLayout
             singleton := hrest.singleton }
-      · have hsizeOne : state.pending.size = 1 := by
-          have hsizePositive : 0 < state.pending.size := by
-            have := List.length_pos_of_ne_nil hnonempty
-            simpa using this
-          omega
+      · have hsizeOne : state.pending.size = 1 := by omega
         have hlistLength : state.pending.toList.length = 1 := by
           simpa only [Array.length_toList] using hsizeOne
-        rcases List.length_eq_one_iff.mp hlistLength with ⟨run, hruns⟩
-        let result := mergeForceCollapseSuccessResult state
-        have hpure : MovementTraceSafe (TraceResult.pure result) :=
-          MovementTraceSafe.pure result
-        refine ⟨result, ?_⟩
+        have hdone := mergeForceCollapseLoopTraced_of_small (remaining + 1) state hsizeOne.le
+        have htrace : (mergeForceCollapseLoopTraced? (remaining + 1) state).trace =
+            AccessTrace.empty := congrArg TraceResult.trace hdone
+        refine ⟨mergeForceCollapseSuccessResult state, ?_⟩
         exact
-          { resultEq := by
-              simp only [mergeForceCollapseLoopTraced?, hmany, if_false]
-              change (TraceResult.pure result).result = some result
-              rfl
+          { resultEq := congrArg TraceResult.result hdone
             returnCode := rfl
             resultFuel := rfl
-            traceSafe := by
-              simpa [mergeForceCollapseLoopTraced?, hmany, result] using hpure
+            traceSafe := by rw [hdone]; exact MovementTraceSafe.pure _
             exactErasure := by
-              simp only [mergeForceCollapseLoopTraced?,
-                mergeForceCollapseLoop?, hmany, if_false,
-                TraceResult.erase_pure]
+              rw [hdone, mergeForceCollapseLoop?, ite_eq_right hmany]
               rfl
             tempInvariant := hInv
             tempLive := hLive
             valuesMode := hMode
             hasValuesFrame := rfl
-            memoryEventsValid := by
-              simp [mergeForceCollapseLoopTraced?, hmany,
-                AccessTrace.memoryEventsValid, TraceResult.pure,
-                AccessTrace.empty]
-            onlyMergeMemoryEvents := by
-              simp [mergeForceCollapseLoopTraced?, hmany,
-                AccessTrace.onlyMergeMemoryEvents, TraceResult.pure,
-                AccessTrace.empty]
-            memoryEventsBounded := by
-              intro _
-              simp [mergeForceCollapseLoopTraced?, hmany,
-                AccessTrace.mergeMemoryEventsBounded, TraceResult.pure,
-                AccessTrace.empty]
+            memoryEventsValid := by simp [htrace]
+            onlyMergeMemoryEvents := by simp [htrace]
+            memoryEventsBounded := by simp [htrace]
             physicalSlotsBound := fun hbound => hbound
             memorySegment := by
-              refine ⟨[], ?_, ?_⟩
-              · simp [mergeForceCollapseLoopTraced?, hmany,
-                  TraceResult.pure, AccessTrace.empty]
-              · rfl
+              rw [htrace]
+              exact ⟨[], rfl, rfl⟩
             stableFrame := MergeForceCollapseStableFrame.refl state
             pendingLayout := hlayout
-            singleton := ⟨run, hruns⟩ }
+            singleton := List.length_eq_one_iff.mp hlistLength }
 
 /-- Full public postcondition for a source-admitted final collapse. -/
 structure MergeForceCollapseSafetyPost

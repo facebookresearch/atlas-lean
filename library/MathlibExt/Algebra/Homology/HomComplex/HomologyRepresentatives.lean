@@ -20,11 +20,13 @@ public import MathlibExt.Algebra.Homology.HomComplex.Map
 /-!
 # Hom-complex classes, shifts and triangle representatives
 
-In an abelian category, applying Hom(Z, -) to an integer cochain complex
-identifies it with the Hom complex from the degree-zero complex Z[0].
+In a preadditive category with a zero object, applying Hom(Z, -) to an integer cochain
+complex identifies it with the Hom complex from the degree-zero complex Z[0].
 The comparison is natural in the target complex. Its homology classes are
 represented by cocycles, compatibly with postcomposition, shifts and the
-boundary maps of triangles.
+boundary maps of triangles. The cocycle-class map, its surjectivity and the shifted-Hom
+equivalence need only a preadditive category. The usual statements for an abelian category
+are the special case of these results.
 -/
 
 @[expose] public section
@@ -34,10 +36,10 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits Opposite
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object and K an integer cochain complex. Write F_Z=Hom_C(Z,−)
-and H_Z(K)=HomComplex(Z[0],K). The cochain-complex isomorphism e_K : F_Z(K) ≅ H_Z(K)
+/-- Let C be preadditive with a zero object, Z an object and K an integer cochain complex. Write
+F_Z=Hom_C(Z,−) and H_Z(K)=HomComplex(Z[0],K). The cochain-complex isomorphism e_K : F_Z(K) ≅ H_Z(K)
 is `Hom.isoOfComponents` with degree-n component
 `(Cochain.fromSingleEquiv (zero_add n)).symm.toAddCommGrpIso`.
 Thus its component sends f : Z → K^n to `Cochain.fromSingleMk f (zero_add n)`;
@@ -52,9 +54,9 @@ def mappedComplexIsoHomSingle (Z : C) (K : CochainComplex C ℤ) :
   ext f
   exact CochainComplex.HomComplex.Cochain.δ_fromSingleMk f (zero_add i) j j (zero_add j)
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and n ∈ ℤ. The degree-n component of
-F_Z(K) ≅ HomComplex(Z[0],K) sends f : Z → K^n to the degree-n homogeneous cochain determined by
-f at source degree zero, namely fromSingleMk f. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and n ∈ ℤ.
+The degree-n component of F_Z(K) ≅ HomComplex(Z[0],K) sends f : Z → K^n to the degree-n homogeneous
+cochain determined by f at source degree zero, namely fromSingleMk f. -/
 @[simp] theorem mappedComplexIsoHomSingle_hom_apply (Z : C)
     (K : CochainComplex C ℤ) (n : ℤ) (f : Z ⟶ K.X n) :
     @DFunLike.coe
@@ -67,9 +69,9 @@ f at source degree zero, namely fromSingleMk f. -/
       (ConcreteCategory.hom ((mappedComplexIsoHomSingle Z K).hom.f n)) f =
       CochainComplex.HomComplex.Cochain.fromSingleMk f (zero_add n) := rfl
 
-/-- Let C be abelian, Z an object and g : K → L a cochain map. If e_K : F_Z(K) ≅ HomComplex(Z[0],K)
-and e_L are the canonical comparisons, then F_Z(g) ≫ e_L.hom = e_K.hom ≫
-HomComplex.map(𝟙 Z[0],g). -/
+/-- Let C be preadditive with a zero object, Z an object and g : K → L a cochain map. If
+e_K : F_Z(K) ≅ HomComplex(Z[0],K) and e_L are the canonical comparisons, then
+F_Z(g) ≫ e_L.hom = e_K.hom ≫ HomComplex.map(𝟙 Z[0],g). -/
 theorem mappedComplexIsoHomSingle_naturality (Z : C)
     {K L : CochainComplex C ℤ} (g : K ⟶ L) :
     ((preadditiveCoyoneda.obj (op Z)).mapHomologicalComplex (.up ℤ)).map g ≫
@@ -93,10 +95,10 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CochainComplex.HomComplex
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable (K L : CochainComplex C ℤ) (q : ℤ)
 
-/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. For
+/-- Let C be preadditive, K,L integer cochain complexes and q ∈ ℤ. For
 `h = leftHomologyData K L q`, the additive cocycle-class map is the composite
 `h.π ≫ h.homologyIso.inv`. On a cocycle z it has value `h.homologyIso.inv (h.π z)`.
 Equivalently, it is `CohomologyClass.mk z` transported by `(homologyAddEquiv K L q).symm`
@@ -104,8 +106,8 @@ to the native homology object. -/
 def cocycleClassMap : AddCommGrpCat.of (Cocycle K L q) ⟶ (HomComplex K L).homology q :=
   (leftHomologyData K L q).π ≫ (leftHomologyData K L q).homologyIso.inv
 
-/-- Let C be abelian, K,L integer cochain complexes, q ∈ ℤ and z a degree-q Hom-complex cocycle. The
-additive equivalence homologyAddEquiv sends cocycleClassMap(z) to CohomologyClass.mk(z),
+/-- Let C be preadditive, K,L integer cochain complexes, q ∈ ℤ and z a degree-q Hom-complex cocycle.
+The additive equivalence homologyAddEquiv sends cocycleClassMap(z) to CohomologyClass.mk(z),
 the class of z modulo homogeneous coboundaries. -/
 theorem homologyAddEquiv_cocycleClassMap (z : Cocycle K L q) :
     homologyAddEquiv K L q (cocycleClassMap K L q z) = CohomologyClass.mk z := by
@@ -116,7 +118,7 @@ theorem homologyAddEquiv_cocycleClassMap (z : Cocycle K L q) :
   simpa only [homologyAddEquiv, Iso.addCommGroupIsoToAddEquiv,
     AddCommGrpCat.comp_apply] using! (ConcreteCategory.congr_hom h z)
 
-/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. The map from degree-q cocycles to
+/-- Let C be preadditive, K,L integer cochain complexes and q ∈ ℤ. The map from degree-q cocycles to
 H^q(HomComplex(K,L)) is the composite of the lift to cycles of the forgetful map z ↦ z.val and
 the canonical homology projection π_q. The cocycle equation δz=0 supplies this lift. -/
 theorem cocycleClassMap_eq :
@@ -143,9 +145,9 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CochainComplex.HomComplex
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. There is an additive equivalence
+/-- Let C be preadditive, K,L integer cochain complexes and q ∈ ℤ. There is an additive equivalence
 H^q(HomComplex(K,L)) ≅ Hom_{K(C)}([K],[L][q]), where K(C) is the homotopy category of integer
 cochain complexes. It sends the class of a cocycle to the quotient class of the corresponding
 cochain map K → L[q], followed by the quotient shift comparison. -/
@@ -158,8 +160,8 @@ def homologyShiftedHomEquiv (K L : CochainComplex C ℤ) (q : ℤ) :
       (Linear.homCongr ℤ (Iso.refl ((HomotopyCategory.quotient C (.up ℤ)).obj K))
         (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso q).app L)).toAddEquiv)
 
-/-- Let C be abelian, K,L integer cochain complexes, q ∈ ℤ and z a degree-q cocycle from K to L. The
-shifted-Hom equivalence sends cocycleClassMap(z) to z.shiftedHom : [K] → [L][q] in the
+/-- Let C be preadditive, K,L integer cochain complexes, q ∈ ℤ and z a degree-q cocycle from K to L.
+The shifted-Hom equivalence sends cocycleClassMap(z) to z.shiftedHom : [K] → [L][q] in the
 homotopy category: the quotient homotopy class of the cochain map represented by z. -/
 theorem homologyShiftedHomEquiv_cocycleClassMap
     (K L : CochainComplex C ℤ) (q : ℤ) (z : Cocycle K L q) :
@@ -180,11 +182,11 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CochainComplex.HomComplex
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, g : K → L a cochain map and q ∈ ℤ. For a degree-q cocycle z from
-Z[0] to K, the homology map induced by HomComplex.map(𝟙 Z[0],g) sends [z] to the canonical
-class of z postcomposed with g. -/
+/-- Let C be preadditive with a zero object, Z an object, g : K → L a cochain map and q ∈ ℤ. For a
+degree-q cocycle z from Z[0] to K, the homology map induced by HomComplex.map(𝟙 Z[0],g) sends [z] to
+the canonical class of z postcomposed with g. -/
 theorem cocycleClassMap_postcomp (Z : C) {K L : CochainComplex C ℤ}
     (g : K ⟶ L) (q : ℤ)
     (z : Cocycle ((CochainComplex.singleFunctor C 0).obj Z) K q) :
@@ -231,9 +233,10 @@ theorem cocycleClassMap_postcomp (Z : C) {K L : CochainComplex C ℤ}
     exact congrArg (fun a => a ≫ B.homologyπ q) hc
   simpa only [t, AddCommGrpCat.comp_apply] using! (ConcreteCategory.congr_hom h z)
 
-/-- Let C be abelian, K,L integer cochain complexes and q ∈ ℤ. The canonical class map from degree-q
-cocycles to H^q(HomComplex(K,L)) is surjective: every homology class is represented by a cocycle
-z. -/
+omit [HasZeroObject C] in
+/-- Let C be preadditive, K,L integer cochain complexes and q ∈ ℤ. The canonical class map from
+degree-q cocycles to H^q(HomComplex(K,L)) is surjective: every homology class is represented by a
+cocycle z. -/
 theorem cocycleClassMap_surjective (K L : CochainComplex C ℤ) (q : ℤ) :
     Function.Surjective (cocycleClassMap K L q) := by
   intro x
@@ -243,9 +246,10 @@ theorem cocycleClassMap_surjective (K L : CochainComplex C ℤ) (q : ℤ) :
   rw [homologyAddEquiv_cocycleClassMap]
   exact hz
 
-/-- Let C be abelian, Z an object, g : K → L a cochain map, q ∈ ℤ and x ∈ H^q(HomComplex(Z[0],K)).
-Under the shifted-Hom equivalences, the image of x by H^q(HomComplex.map(𝟙 Z[0],g)) is the
-shifted homotopy morphism representing x followed by [g][q] : [K][q] → [L][q]. -/
+/-- Let C be preadditive with a zero object, Z an object, g : K → L a cochain map, q ∈ ℤ and
+x ∈ H^q(HomComplex(Z[0],K)). Under the shifted-Hom equivalences, the image of x by
+H^q(HomComplex.map(𝟙 Z[0],g)) is the shifted homotopy morphism representing x followed by
+[g][q] : [K][q] → [L][q]. -/
 theorem homologyShiftedHomEquiv_postcomp (Z : C) {K L : CochainComplex C ℤ}
     (g : K ⟶ L) (q : ℤ)
     (x : (HomComplex ((singleFunctor C 0).obj Z) K).homology q) :
@@ -269,9 +273,9 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a ∈ ℤ.
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a ∈ ℤ.
 Write e_K : F_Z(K) ≅ HomComplex(Z[0],K) for `mappedComplexIsoHomSingle`, and let
 σ_{a,K} : F_Z(K[a]) ≅ F_Z(K)[a] be the mapped-Coyoneda shift isomorphism.
 The target-shift comparison is the composite
@@ -286,9 +290,10 @@ def homSingleShiftIso (Z : C) (K : CochainComplex C ℤ) (a : ℤ) :
       (.up ℤ)).commShiftIso a).symm.app K ≪≫
       mappedComplexIsoHomSingle Z (K⟦a⟧)
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. For f : Z → K^{q+a},
-the degree-q component of h_{a,K} sends the homogeneous cochain from Z[0] to K of degree q+a
-determined by f to the degree-q cochain from Z[0] to K[a] determined by that same f. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+For f : Z → K^{q+a}, the degree-q component of h_{a,K} sends the homogeneous cochain from Z[0] to K
+of degree q+a determined by f to the degree-q cochain from Z[0] to K[a] determined by that same
+f. -/
 theorem homSingleShiftIso_hom_fromSingle (Z : C) (K : CochainComplex C ℤ)
     (a q : ℤ) (f : Z ⟶ K.X (q + a)) :
     (homSingleShiftIso Z K a).hom.f q
@@ -313,11 +318,11 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. The map u from degree-q
-cocycles of HomComplex(Z[0],K[a]) to HomComplex(Z[0],K)[a]^q first forgets the cocycle condition
-and then applies the inverse degree-q component of h_{a,K}. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+The map u from degree-q cocycles of HomComplex(Z[0],K[a]) to HomComplex(Z[0],K)[a]^q first forgets
+the cocycle condition and then applies the inverse degree-q component of h_{a,K}. -/
 def homSingleShiftCycleInclusion (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     AddCommGrpCat.of
       (CochainComplex.HomComplex.Cocycle
@@ -326,9 +331,10 @@ def homSingleShiftCycleInclusion (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) 
   AddCommGrpCat.ofHom (CochainComplex.HomComplex.Cocycle.toCochainAddMonoidHom _ _ q) ≫
     (homSingleShiftIso Z K a).inv.f q
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. The transported
-inclusion u = homSingleShiftCycleInclusion satisfies u ≫ d_{HomComplex(Z[0],K)[a],q,q+1} = 0, so
-its values lie in the cycles of the shifted Hom complex. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+The transported inclusion u = homSingleShiftCycleInclusion satisfies
+u ≫ d_{HomComplex(Z[0],K)[a],q,q+1} = 0, so its values lie in the cycles of the shifted Hom
+complex. -/
 theorem homSingleShiftCycleInclusion_cycle (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     homSingleShiftCycleInclusion Z K a q ≫
       ((CochainComplex.HomComplex
@@ -351,9 +357,9 @@ theorem homSingleShiftCycleInclusion_cycle (Z : C) (K : CochainComplex C ℤ) (a
   change (c ≫ g.f q) ≫ B.d q (q + 1) = 0
   rw [Category.assoc, hg, ← Category.assoc, hz, zero_comp]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. Write h :
-HomComplex(Z[0],K)[a] ≅ HomComplex(Z[0],K[a]) and u for the transported cocycle inclusion. The
-canonical cycle-class map into H^q(HomComplex(Z[0],K[a])) followed by H^q(h.inv) equals
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+Write h : HomComplex(Z[0],K)[a] ≅ HomComplex(Z[0],K[a]) and u for the transported cocycle inclusion.
+The canonical cycle-class map into H^q(HomComplex(Z[0],K[a])) followed by H^q(h.inv) equals
 liftCycles(u) followed by the homology projection of HomComplex(Z[0],K)[a]. -/
 theorem homSingleShiftCycleClassMap (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     CochainComplex.HomComplex.cocycleClassMap _ (K⟦a⟧) q ≫
@@ -386,12 +392,12 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. Follow the inclusion of
-degree-q cocycles of HomComplex(Z[0],K[a]) into HomComplex(Z[0],K)[a]^q by the middle component
-of its homology-shift short-complex comparison. The resulting map sends z to the underlying
-degree-(q+a) cochain of z.rightUnshift, from Z[0] to K. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+Follow the inclusion of degree-q cocycles of HomComplex(Z[0],K[a]) into HomComplex(Z[0],K)[a]^q by
+the middle component of its homology-shift short-complex comparison. The resulting map sends z to
+the underlying degree-(q+a) cochain of z.rightUnshift, from Z[0] to K. -/
 theorem homSingleShiftCycleInclusion_rightUnshift
     (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     homSingleShiftCycleInclusion Z K a q ≫
@@ -443,11 +449,11 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. The isomorphism χ_{a,q}
-: H^q(HomComplex(Z[0],K[a])) ≅ H^{q+a}(HomComplex(Z[0],K)) is induced by the inverse of h_{a,K},
-followed by the canonical homology shift of the complex HomComplex(Z[0],K). -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+The isomorphism χ_{a,q} : H^q(HomComplex(Z[0],K[a])) ≅ H^{q+a}(HomComplex(Z[0],K)) is induced by the
+inverse of h_{a,K}, followed by the canonical homology shift of the complex HomComplex(Z[0],K). -/
 def homSingleShiftHomologyIso (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     (CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) (K⟦a⟧)).homology q ≅
       (CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K).homology (q + a) :=
@@ -456,9 +462,9 @@ def homSingleShiftHomologyIso (Z : C) (K : CochainComplex C ℤ) (a q : ℤ) :
     (CochainComplex.ShiftSequence.shiftIso AddCommGrpCat.{v} a q (q + a)
       (by omega)).app (CochainComplex.HomComplex ((CochainComplex.singleFunctor C 0).obj Z) K)
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. If z is a degree-q
-cocycle from Z[0] to K[a], then χ_{a,q} sends its canonical class to the canonical class of
-z.rightUnshift, a degree-(q+a) cocycle from Z[0] to K. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+If z is a degree-q cocycle from Z[0] to K[a], then χ_{a,q} sends its canonical class to the
+canonical class of z.rightUnshift, a degree-(q+a) cocycle from Z[0] to K. -/
 theorem homSingleShiftHomologyIso_cocycleClassMap (Z : C)
     (K : CochainComplex C ℤ) (a q : ℤ)
     (z : CochainComplex.HomComplex.Cocycle ((CochainComplex.singleFunctor C 0).obj Z) (K⟦a⟧) q) :
@@ -582,12 +588,12 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, T a triangle of integer cochain complexes with d : T₃ → T₁[1], q
-∈ ℤ and x ∈ H^q(HomComplex(Z[0],T₃)). Write ψ for the shifted-Hom equivalence and χ for the
-single-Hom target-shift comparison. Then ψ_{T₁,q+1}(χ_{1,q}(H^q(postcomp(d))(x))) equals the
-degree-q-to-(q+1) boundary of Hom_{K(C)}([Z[0]],−) on the quotient triangle applied to
+/-- Let C be preadditive with a zero object, Z an object, T a triangle of integer cochain complexes
+with d : T₃ → T₁[1], q ∈ ℤ and x ∈ H^q(HomComplex(Z[0],T₃)). Write ψ for the shifted-Hom equivalence
+and χ for the single-Hom target-shift comparison. Then ψ_{T₁,q+1}(χ_{1,q}(H^q(postcomp(d))(x)))
+equals the degree-q-to-(q+1) boundary of Hom_{K(C)}([Z[0]],−) on the quotient triangle applied to
 ψ_{T₃,q}(x). It uses the actual map d and shift-add order 1,q. -/
 theorem homSingleShiftHomology_boundary (Z : C)
     (T : Triangle (CochainComplex C ℤ)) (q : ℤ)
@@ -623,21 +629,22 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a ∈ ℤ. Write e_K : F_Z(K) ≅
-HomComplex(Z[0],K), h_{a,K} for the single-Hom shift isomorphism and σ_{a,K} : F_Z(K[a]) ≅
-F_Z(K)[a] for the Coyoneda shift comparison. Then e_{K[a]}.hom ≫ h_{a,K}.inv = σ_{a,K}.hom ≫
-e_K.hom[a] as cochain maps. -/
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a ∈ ℤ.
+Write e_K : F_Z(K) ≅ HomComplex(Z[0],K), h_{a,K} for the single-Hom shift isomorphism and
+σ_{a,K} : F_Z(K[a]) ≅ F_Z(K)[a] for the Coyoneda shift comparison. Then
+e_{K[a]}.hom ≫ h_{a,K}.inv = σ_{a,K}.hom ≫ e_K.hom[a] as cochain maps. -/
 theorem mappedComplexIsoHomSingle_shift (Z : C) (K : CochainComplex C ℤ) (a : ℤ) :
     (mappedComplexIsoHomSingle Z (K⟦a⟧)).hom ≫ (homSingleShiftIso Z K a).inv =
       (((preadditiveCoyoneda.obj (op Z)).mapHomologicalComplex (.up ℤ)).commShiftIso a).hom.app K ≫
         (mappedComplexIsoHomSingle Z K).hom⟦a⟧' := by
   simp [homSingleShiftIso, Category.assoc]
 
-/-- Let C be abelian, Z an object, K an integer cochain complex and a,q ∈ ℤ. Let e_K : F_Z(K) ≅
-HomComplex(Z[0],K), σ : F_Z(K[a]) ≅ F_Z(K)[a], s : H^q(F_Z(K)[a]) ≅ H^{q+a}(F_Z(K)) and χ :
-H^q(HomComplex(Z[0],K[a])) ≅ H^{q+a}(HomComplex(Z[0],K)) be the canonical comparisons. Then
+/-- Let C be preadditive with a zero object, Z an object, K an integer cochain complex and a,q ∈ ℤ.
+Let e_K : F_Z(K) ≅ HomComplex(Z[0],K), σ : F_Z(K[a]) ≅ F_Z(K)[a],
+s : H^q(F_Z(K)[a]) ≅ H^{q+a}(F_Z(K)) and
+χ : H^q(HomComplex(Z[0],K[a])) ≅ H^{q+a}(HomComplex(Z[0],K)) be the canonical comparisons. Then
 H^q(e_{K[a]}.hom) ≫ χ.hom = H^q(σ.hom) ≫ s.hom ≫ H^{q+a}(e_K.hom). -/
 theorem mappedComplexIsoHomSingle_homology_shift (Z : C)
     (K : CochainComplex C ℤ) (a q : ℤ) :
@@ -668,14 +675,14 @@ set_option autoImplicit false
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 universe u v
 namespace CategoryTheory.DerivedCoyoneda
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
-/-- Let C be abelian, Z an object, T a triangle of integer cochain complexes with d : T₃ → T₁[1], q
-∈ ℤ and x ∈ H^q(F_Z(T₃)), where F_Z=Hom_C(Z,−). Apply H^q(F_Z(d)), then the Coyoneda shift
-comparison H^q(F_Z(T₁[1])) → H^q(F_Z(T₁)[1]), and the homology shift to degree q+1. Under F_Z(K)
-≅ HomComplex(Z[0],K) and the shifted-Hom equivalence, this result is the covariant Hom boundary
-of the quotient triangle applied to the shifted homotopy morphism representing x. Every arrow
-uses the actual third map d and the canonical shift comparisons. -/
+/-- Let C be preadditive with a zero object, Z an object, T a triangle of integer cochain complexes
+with d : T₃ → T₁[1], q ∈ ℤ and x ∈ H^q(F_Z(T₃)), where F_Z=Hom_C(Z,−). Apply H^q(F_Z(d)), then the
+Coyoneda shift comparison H^q(F_Z(T₁[1])) → H^q(F_Z(T₁)[1]), and the homology shift to degree q+1.
+Under F_Z(K) ≅ HomComplex(Z[0],K) and the shifted-Hom equivalence, this result is the covariant Hom
+boundary of the quotient triangle applied to the shifted homotopy morphism representing x. Every
+arrow uses the actual third map d and the canonical shift comparisons. -/
 theorem mappedCoyoneda_triangle_representative (Z : C)
     (T : Triangle (CochainComplex C ℤ)) (q : ℤ)
     (x : (((preadditiveCoyoneda.obj (op Z)).mapHomologicalComplex (.up ℤ)).obj

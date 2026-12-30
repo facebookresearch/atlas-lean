@@ -160,12 +160,6 @@ private theorem mem_choices {N M j : ℕ} {s : Finset ℕ} :
       j ∈ Icc 1 M ∧ s ⊆ optionalParts M j ∧ j ^ 2 + s.val.sum = N := by
   simp [choices]
 
-private theorem count_val (a : ℕ) (s : Finset ℕ) :
-    s.val.count a = if a ∈ s then 1 else 0 := by
-  split
-  · exact Multiset.nodup_iff_count_eq_one.mp s.nodup a ‹_›
-  · exact Multiset.count_eq_zero.mpr ‹_›
-
 private def makePartition {N M j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N M) : Nat.Partition N where
   parts := Multiset.replicate (j ^ 2) 1 + s.val
@@ -181,8 +175,9 @@ private def makePartition {N M j : ℕ} {s : Finset ℕ}
 private theorem fits_make {N M j : ℕ} {s : Finset ℕ}
     (h : (⟨j, s⟩ : Σ _ : ℕ, Finset ℕ) ∈ choices N M) : fits (makePartition h) M j := by
   intro a
-  simp only [makePartition, Multiset.count_add, Multiset.count_replicate, count_val,
-    Nat.le_add_right, true_and, Nat.add_le_add_iff_left]
+  simp only [makePartition, Multiset.count_add, Multiset.count_replicate,
+    Multiset.count_eq_of_nodup s.nodup, mem_val, Nat.le_add_right, true_and,
+    Nat.add_le_add_iff_left]
   have hs := (mem_choices.mp h).2.1
   by_cases ha : a ∈ s
   · simp [ha, hs ha]
@@ -218,7 +213,8 @@ private theorem c3_card {N M : ℕ} (hNM : N ≤ M) (hM : 0 < M) :
     have hs : Multiset.replicate (j ^ 2) 1 + s.val = p.parts := by
       ext a
       have ha := hf a
-      simp only [Multiset.count_add, Multiset.count_replicate, count_val, s, mem_filter]
+      simp only [Multiset.count_add, Multiset.count_replicate,
+        Multiset.count_eq_of_nodup s.nodup, mem_val, s, mem_filter]
       generalize (if 1 = a then j ^ 2 else 0) = base at ha ⊢
       by_cases ho : a ∈ optionalParts M j
       · simp only [ho, true_and, ↓reduceIte] at ha ⊢
@@ -549,21 +545,19 @@ private theorem coeff_euler_cube_eq_zero {p N : ℕ}
 
 end initialRepetitionsC3_prime_mul_add_even
 
--- The proof uses the two nonsquare hypotheses for any modulus.
-set_option linter.unusedVariables false in
-/-- **Parity of $c_3$ on residue classes modulo a prime.** Let $c_3$ be the initial-repetitions
-partition function of Nyirenda and Mugwangwavari. Let $p \ge 5$ be a prime and let $r$ be an
-integer with $1 \le r \le p - 1$ such that neither $12r + 1$ nor $8r + 1$ is a square modulo $p$.
-Then $c_3(pn + r)$ is even for every integer $n \ge 0$.
+/-- **Parity of $c_3$ on residue classes modulo $p$.** Let $c_3$ be the initial-repetitions
+partition function of Nyirenda and Mugwangwavari. Let $p$ and $r$ be natural numbers such that
+neither $12r + 1$ nor $8r + 1$ is a square in $\mathbb{Z}/p\mathbb{Z}$. Then $c_3(pn + r)$ is
+even for every natural number $n$.
 
-Here $x$ is a square modulo $p$ when $x \equiv y^2 \pmod{p}$ for some integer $y$, so multiples
-of $p$ count as squares.
+Here $x$ is a square in $\mathbb{Z}/p\mathbb{Z}$ when $x = y^2$ for some
+$y \in \mathbb{Z}/p\mathbb{Z}$, so multiples of $p$ count as squares.
 
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 7 (`integers-2025-A32-thm-7`). -/
-public theorem initialRepetitionsC3_prime_mul_add_even (p r n : ℕ) (hp : p.Prime)
-    (hp5 : 5 ≤ p) (hr : r ∈ Finset.Icc 1 (p - 1))
+Source: derived here for arbitrary natural $p$ and $r$; the case where $p \ge 5$ is prime and
+$1 \le r \le p - 1$ is John Greene and James A. Sellers, *Extending Recent Parity Results of
+Nyirenda and Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025),
+Article A32, Theorem 7 (`integers-2025-A32-thm-7`). -/
+public theorem initialRepetitionsC3_prime_mul_add_even (p r n : ℕ)
     (h12 : ¬ IsSquare ((12 * r + 1 : ℕ) : ZMod p)) (h8 : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) :
     Even (initialRepetitionsC3 (p * n + r)) := by
   open initialRepetitionsC3_prime_mul_add_even PowerSeries in

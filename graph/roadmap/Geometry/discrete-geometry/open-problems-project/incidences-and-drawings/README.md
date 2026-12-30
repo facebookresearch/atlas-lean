@@ -24,10 +24,13 @@
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
+- [TOPP 46: Orthogonal point-drawings on the cubic lattice](orthogonal-point-drawings-on-the-cubic-lattice.md)
+- [TOPP 46: One bend per edge is not enough, and regular graphs decide the two-bend question](one-bend-is-not-enough-on-the-cubic-lattice.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane/README.md)
 - TOPP 58: [Avoiding monochromatic copies of a fixed triangle](avoiding-monochromatic-copies-of-a-fixed-triangle.md)
+- [TOPP 58: Strip colourings without monochromatic copies of a triangle](strip-colourings-without-monochromatic-copies-of-a-triangle.md)
 - TOPP 61: [Counting unobstructed common tangents to four unit balls](counting-unobstructed-common-tangents-to-four-unit-balls.md)
 - TOPP 69: [Straight-line drawings with isosceles triangular faces](straight-line-drawings-with-isosceles-triangular-faces/README.md)
 - TOPP 65: [Murty's magic configurations](murty-s-magic-configurations/README.md)
@@ -39,6 +42,7 @@
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](yao-yao-cone-counts/README.md)
 - [Yao–Yao spanner cone counts](yao-yao-cone-counts/README.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
+- [Delaunay stretch in convex position](delaunay-stretch-in-convex-position/README.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
 - [TOPP 75: The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
 - [TOPP 75: A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)

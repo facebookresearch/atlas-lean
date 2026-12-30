@@ -20,8 +20,18 @@ Under PDA the rooted and unrooted cherry laws merge in total variation (Theorem 
 
 ## Depends on
 
-- [Exact cherry distribution of unrooted PDA trees](exact-cherry-distribution-of-unrooted-pda-trees.md)
+- [Uniform cherry probability](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob.md)
+- [PDA cherry mean](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-mean.md)
+- [PDA cherry variance](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-variance.md)
+- [PDA pitchfork mean](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-mean.md)
 - [Cherry distribution of unrooted YHK trees](cherry-distribution-of-unrooted-yhk-trees.md)
+
+## Proof depends on
+
+- [Distribution of the cherry count](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob-cherry-count-eq.md)
+- [Mean cherry count](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-mean-eq.md)
+- [Variance of the cherry count](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-variance-eq.md)
+- [The PDA pitchfork mean formula](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-mean-eq.md)
 
 ## Expansion
 

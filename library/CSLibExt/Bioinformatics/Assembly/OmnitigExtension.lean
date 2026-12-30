@@ -183,10 +183,6 @@ private theorem getElem_ext_last {f g : E} {W : List E}
     (f :: W ++ [g])[W.length + 1] = g := by
   simp
 
-private theorem getElem_ext_succ {f g : E} {W : List E} {k : ℕ} (hk : k < W.length)
-    (h : k + 1 < (f :: W ++ [g]).length) : (f :: W ++ [g])[k + 1] = W[k] := by
-  simp [List.getElem_append_left hk]
-
 private theorem getElem_ext_of_le {f g : E} {W : List E} {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ W.length)
     (h : k < (f :: W ++ [g]).length) : (f :: W ++ [g])[k] = W[k - 1] := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩

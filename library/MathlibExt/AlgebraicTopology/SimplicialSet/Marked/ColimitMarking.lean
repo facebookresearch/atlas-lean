@@ -10,32 +10,37 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialSet.Marked.Colimits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import Mathlib.CategoryTheory.Limits.Types.Filtered
+import Mathlib.CategoryTheory.Adjunction.Evaluation
 
 /-!
-# Original marked edges in small colimits
+# Original marked edges in colimits
 
-Every marked edge of an actual small colimit comes from a marked edge
-at an original stage. The universal map to the image-generated colimit
-has the original identity as its underlying map. Degenerate edges also
-come from stages, using evaluation at the original vertices. The statement
-keeps every original stage map and imposes no fibrancy or base hypothesis.
+Every marked edge of an actual colimit, of any shape `J : Type w` with
+`[Category.{v} J]`, comes from a marked edge at an original stage; the
+small-colimit case (`J : Type u`, `[SmallCategory J]`) is a special case.
+The universal map to the image-generated colimit has the original identity
+as its underlying map. Degenerate edges also come from stages, using
+evaluation at the original vertices, which preserves colimits of every
+shape because evaluation is a left adjoint. The statement keeps every
+original stage map and imposes no fibrancy or base hypothesis.
 -/
 
 noncomputable section
-universe u
+universe u v w
 open CategoryTheory Limits Opposite
 open scoped Simplicial
 
 namespace SSet.Marked
 
-/-- Marked edges of an actual small colimit are exactly images of original marked stage edges. -/
-theorem mem_marking_of_isColimit_iff {J : Type u} [SmallCategory J]
+/-- Marked edges of an actual colimit, of arbitrary shape, are exactly images of original marked
+stage edges. The small-colimit statement is the special case `J : Type u`, `[SmallCategory J]`. -/
+theorem mem_marking_of_isColimit_iff {J : Type w} [Category.{v} J]
     {F : J ⥤ Marked.{u}} {c : Cocone F} (hc : IsColimit c) (e : c.pt.toSSet _⦋1⦌) :
     e ∈ c.pt.marking ↔ ∃ (j : J) (b : (F.obj j).toSSet _⦋1⦌),
       b ∈ (F.obj j).marking ∧ (c.ι.app j).hom.app (op ⦋1⦌) b = e := by
   constructor
   · intro he
-    let _ : PreservesColimitsOfSize.{u, u} forget.{u} := forgetPreservesColimits
+    let _ : PreservesColimitsOfSize.{v, w} forget.{u} := forgetPreservesColimits
     let cU := forget.mapCocone c
     have hcU : IsColimit cU := isColimitOfPreserves forget hc
     let c' := colimitCocone F cU
@@ -53,6 +58,9 @@ theorem mem_marking_of_isColimit_iff {J : Type u} [SmallCategory J]
         (c.ι.app j).hom.app (op ⦋1⦌) b = e) at hm
     rcases hm with ⟨x, hx⟩ | hm
     · let ev := (evaluation (SimplexCategoryᵒᵖ) (Type u)).obj (op ⦋0⦌)
+      let _ : PreservesColimitsOfSize.{v, w} ev :=
+        (evaluationAdjunctionLeft (Type u)
+          (op ⦋0⦌ : SimplexCategoryᵒᵖ)).leftAdjoint_preservesColimits
       have hc₀ := isColimitOfPreserves ev hcU
       obtain ⟨j, y, hy⟩ := Types.jointly_surjective_of_isColimit hc₀ x
       refine ⟨j, (F.obj j).toSSet.σ 0 y, (F.obj j).degenerate_mem y, ?_⟩

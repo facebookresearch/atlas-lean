@@ -25,7 +25,7 @@
 
 ## Beyond the symmetric island model
 
-- [Pairwise mutation counts from an integrable coalescence time](expected-pairwise-differences-equal-theta-times.md)
+- [Pairwise mutation counts from an integrable coalescence time](pairwise-mutation-counts/README.md)
 - [Size-weighted within-deme coalescence-time invariance](strobeck-nagylaki-invariance-size-weighted-mean.md)
 - [A two-lineage isolation-with-migration law across a population split](isolation-and-isolation-with-migration-two-linea.md)
 

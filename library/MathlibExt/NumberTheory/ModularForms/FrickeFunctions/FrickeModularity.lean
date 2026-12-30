@@ -31,7 +31,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
-import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionQExpansion
+public import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionQExpansion
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPQExpansion
 
 /-!
 # Modularity of the Fricke functions
@@ -66,60 +67,12 @@ namespace FrickeFunctions.FrickeModularity
 noncomputable section
 
 open Complex Real
+open WLight (periodPairOfTau periodPairOfTau_ω₁ periodPairOfTau_ω₂)
+open WeierstrassPQExpansion.Aux (smulPeriodPair mem_smulPeriodPair_lattice smulLatticeEquiv
+  smulLatticeEquiv_coe weierstrassP_smulPeriodPair)
+open WeierstrassPTorsionQExpansion.AuxR2 (eq_periodPairOfTau wpNorm frickeH)
+
 namespace Aux
-
-section B1_homogeneity
-
-open PeriodPair
-
-private def smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) : PeriodPair where
-  ω₁ := a * L.ω₁
-  ω₂ := a * L.ω₂
-  indep := LinearIndependent.pair_iff.mpr fun s t hst => by
-    refine LinearIndependent.pair_iff.mp L.indep s t ?_
-    have h0 : a * (s • L.ω₁ + t • L.ω₂) = 0 := by
-      rw [mul_add, mul_smul_comm, mul_smul_comm]; exact hst
-    exact (mul_eq_zero.mp h0).resolve_left ha
-
-@[scoped simp] private lemma smulPeriodPair_ω₁ (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
-    (smulPeriodPair a ha L).ω₁ = a * L.ω₁ := rfl
-
-@[scoped simp] private lemma smulPeriodPair_ω₂ (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
-    (smulPeriodPair a ha L).ω₂ = a * L.ω₂ := rfl
-
-private lemma mem_smulPeriodPair_lattice {a : ℂ} (ha : a ≠ 0) (L : PeriodPair) {x : ℂ} :
-    x ∈ (smulPeriodPair a ha L).lattice ↔ ∃ y ∈ L.lattice, x = a * y := by
-  simp only [mem_lattice, smulPeriodPair_ω₁, smulPeriodPair_ω₂]
-  constructor
-  · rintro ⟨m, n, h⟩
-    exact ⟨(m : ℂ) * L.ω₁ + (n : ℂ) * L.ω₂, ⟨m, n, rfl⟩, by rw [← h]; ring⟩
-  · rintro ⟨y, ⟨m, n, h⟩, rfl⟩
-    exact ⟨m, n, by rw [← h]; ring⟩
-
-private def smulLatticeEquiv (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
-    L.lattice ≃ (smulPeriodPair a ha L).lattice where
-  toFun l := ⟨a * l, (mem_smulPeriodPair_lattice ha L).mpr ⟨l, l.2, rfl⟩⟩
-  invFun l := ⟨a⁻¹ * l, by
-    obtain ⟨y, hy, hxy⟩ := (mem_smulPeriodPair_lattice ha L).mp l.2
-    rw [hxy, inv_mul_cancel_left₀ ha]; exact hy⟩
-  left_inv l := Subtype.ext (inv_mul_cancel_left₀ ha _)
-  right_inv l := Subtype.ext (mul_inv_cancel_left₀ ha _)
-
-@[scoped simp] private lemma smulLatticeEquiv_coe (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (l :
-    L.lattice) :
-    ((smulLatticeEquiv a ha L) l : ℂ) = a * l := rfl
-
-private theorem weierstrassP_smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (z : ℂ) :
-    weierstrassP (smulPeriodPair a ha L) (a * z) = a⁻¹ ^ 2 * weierstrassP L z := by
-  have key : ∀ u : ℂ, 1 / (a * u) ^ 2 = a⁻¹ ^ 2 * (1 / u ^ 2) := fun u => by
-    simp [one_div, mul_pow, inv_pow, mul_comm]
-  simp only [weierstrassP]
-  rw [← (smulLatticeEquiv a ha L).tsum_eq, ← tsum_mul_left]
-  congr with l
-  simp only [smulLatticeEquiv_coe]
-  rw [show a * z - a * (l : ℂ) = a * (z - l) by ring, key, key, mul_sub]
-
-end B1_homogeneity
 
 section R4aFloor
 open scoped UpperHalfPlane Manifold MatrixGroups
@@ -130,21 +83,6 @@ open CuspForm
 open Polynomial
 open Real.Polynomial
 open Filter
-
-private def periodPairOfTau (τ : ℍ) : PeriodPair where
-  ω₁ := (τ : ℂ)
-  ω₂ := 1
-  indep := LinearIndependent.pair_iff.mpr fun s t hst ↦ by
-    have him : s * (τ : ℂ).im = 0 := by
-      have := congrArg Complex.im hst
-      simpa [Complex.add_im, Complex.smul_im, smul_eq_mul] using this
-    have hs : s = 0 :=
-      (mul_eq_zero.mp him).resolve_right (UpperHalfPlane.coe_im τ ▸ τ.im_ne_zero)
-    subst hs
-    simpa using hst
-
-@[scoped simp] private lemma periodPairOfTau_ω₁ (τ : ℍ) : (periodPairOfTau τ).ω₁ = (τ : ℂ) := rfl
-@[scoped simp] private lemma periodPairOfTau_ω₂ (τ : ℍ) : (periodPairOfTau τ).ω₂ = 1 := rfl
 
 private def zetaN (N : ℕ) : ℂ := cexp (2 * π * I / N)
 
@@ -157,9 +95,6 @@ private def wpTail (N a₁ a₂ : ℕ) (p : ℕ+ × ℕ+) (τ : ℂ) : ℂ :=
     (zetaN N ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N + a₁) * (p.2 : ℕ)) +
       (zetaN N)⁻¹ ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N - a₁) * (p.2 : ℕ)) -
         2 * qN N τ ^ ((p.1 : ℕ) * N * (p.2 : ℕ)))
-
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
-  PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
 
 private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
   (2 * π * I) ^ 2 *
@@ -211,8 +146,6 @@ private def wpNormSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
 private lemma wpTorsionSeries_eq (N a₁ a₂ : ℕ) (τ : ℂ) :
     wpTorsionSeries N a₁ a₂ τ = (2 * π * I) ^ 2 * wpNormSeries N a₁ a₂ τ := rfl
 
-private def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
-
 private abbrev WpIdx : Type := Unit ⊕ ℕ+ ⊕ ((ℕ+ × ℕ+) × Fin 3)
 
 private def wpMonCoeff (N a₁ a₂ : ℕ) : WpIdx → ℂ
@@ -250,8 +183,6 @@ private lemma wpMonCoeff_mem_kN (N a₁ a₂ : ℕ) (i : WpIdx) : wpMonCoeff N a
     · exact mul_mem (natCast_mem_kN N _) (zetaN_inv_pow_mem_kN N _)
     · simp only [Fin.reduceFinMk, Matrix.cons_val]
       exact mul_mem (neg_mem (by exact_mod_cast natCast_mem_kN N 2)) (natCast_mem_kN N _)
-
-private def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : ℍ → ℂ) * wpNorm N a₁ a₂
 
 private theorem r2_package {N : ℕ} (hN : N ≠ 0) :
     (∀ a₁ a₂ : ℕ, a₁ < N → a₂ < N → (a₁ ≠ 0 ∨ a₂ ≠ 0) →
@@ -664,7 +595,8 @@ private lemma denom_mapGL_eq_denomZ (γ : SL(2, ℤ)) (τ : ℍ) :
     denom (mapGL ℝ γ) τ = denomZ γ τ := by
   simp [denom, denomZ]
 
-private def wpNormZ (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ := wpNorm N (a 0).val (a 1).val τ
+@[expose]
+public def wpNormZ (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ := wpNorm N (a 0).val (a 1).val τ
 
 private lemma wpNormZ_eq (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) :
     wpNormZ N a τ = ((2 * π * I) ^ 2)⁻¹ *
@@ -676,7 +608,7 @@ private theorem wpNormZ_slash {N : ℕ} [NeZero N] (a : Fin 2 → ZMod N) (γ : 
   rw [wpNormZ_eq, wpNormZ_eq, weierstrassP_frickeTorsionPt_slash]
   ring
 
-private def frickeF (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
+@[expose] public def frickeF (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
   -(ModularForm.E₄ τ * ModularForm.E₆ τ / ModularForm.discriminant τ) / 2592 * wpNormZ N a τ
 
 private theorem frickeF_slash {N : ℕ} [NeZero N] (a : Fin 2 → ZMod N) (γ : SL(2, ℤ)) (τ : ℍ) :
@@ -729,7 +661,7 @@ private lemma vecMulSL_ne_zero {N : ℕ} {a : Fin 2 → ZMod N} (ha : a ≠ 0) (
   have := congrArg (fun b ↦ vecMulSL N b γ⁻¹) h
   simpa [← vecMulSL_mul, vecMulSL_one, vecMulSL_zero] using this
 
-private abbrev FrickeIdx (N : ℕ) : Type := {a : Fin 2 → ZMod N // a ≠ 0}
+public abbrev FrickeIdx (N : ℕ) : Type := {a : Fin 2 → ZMod N // a ≠ 0}
 
 private scoped instance (N : ℕ) [NeZero N] : Fintype (FrickeIdx N) :=
     by unfold FrickeIdx; infer_instance
@@ -738,7 +670,7 @@ private def frickeIdxPerm (N : ℕ) (γ : SL(2, ℤ)) : Equiv.Perm (FrickeIdx N)
   (vecMulSLEquiv N γ).subtypeEquiv fun a ↦
     ⟨fun ha ↦ vecMulSL_ne_zero ha γ, fun h ha ↦ h (by rw [ha]; exact vecMulSL_zero N γ)⟩
 
-private theorem frickeF_hperm {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) :
+public theorem frickeF_hperm {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) :
     ∃ σ : Equiv.Perm (FrickeIdx N), ∀ (i : FrickeIdx N) (τ : ℍ),
       frickeF N i.1 (γ • τ) = frickeF N (σ i).1 τ :=
   ⟨frickeIdxPerm N γ, fun i τ ↦ frickeF_slash i.1 γ τ⟩
@@ -761,7 +693,7 @@ private theorem frickeF_mul_discriminant {N : ℕ} (a : Fin 2 → ZMod N) (τ : 
   simp only [frickeF, frickeH, wpNormZ, Pi.mul_apply]
   field_simp
 
-private theorem mdifferentiable_frickeF {N : ℕ} [NeZero N] (i : FrickeIdx N) :
+public theorem mdifferentiable_frickeF {N : ℕ} [NeZero N] (i : FrickeIdx N) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (frickeF N i.1) := by
   obtain ⟨h1, h2, h0⟩ := frickeIdx_hyps i
   have hW : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (wpNormZ N i.1) := mdifferentiable_wpNorm h1 h2 h0
@@ -978,18 +910,6 @@ private theorem frickeF_faithful {N : ℕ} [NeZero N] (γ : SL(2, ℤ))
 
 end B3_spelling2
 
-section R4aBridge
-
-open Aux
-open UpperHalfPlane hiding I
-open scoped Manifold MatrixGroups ModularForm
-
-private lemma periodPair_ext' {L₁ L₂ : PeriodPair} (h₁ : L₁.ω₁ = L₂.ω₁)
-    (h₂ : L₁.ω₂ = L₂.ω₂) : L₁ = L₂ := by
-  cases L₁; cases L₂; simp_all
-
-end R4aBridge
-
 end Aux
 open scoped FrickeFunctions.FrickeModularity.Aux
 
@@ -1010,12 +930,9 @@ variable (N : ℕ) [NeZero N]
 
 omit [NeZero N] in
 include hL hW hfricke in
-private theorem fricke_eq_frickeF : fricke = frickeF N := by
-  have hLpp : ∀ τ : ℍ, L τ = periodPairOfTau τ := fun τ =>
-    periodPair_ext' ((hL τ).1.trans (periodPairOfTau_ω₁ τ).symm)
-      ((hL τ).2.trans (periodPairOfTau_ω₂ τ).symm)
+public theorem fricke_eq_frickeF : fricke = frickeF N := by
   funext v τ
-  rw [hfricke, hW, hLpp τ]
+  rw [hfricke, hW, eq_periodPairOfTau L hL]
   with_unfolding_all rfl
 
 omit [NeZero N] in

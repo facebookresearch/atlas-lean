@@ -543,12 +543,6 @@ private theorem finiteAction_bound {c : X → ι → ℝ} (p : X → ι → X)
         exact mul_le_mul (hc x j) (hf _) (abs_nonneg _) ((abs_nonneg _).trans (hc x j))
     _ = _ := by simp [mul_assoc]
 
-private theorem finiteAction_measurable {A : Type*} [MeasurableSpace A]
-    (c : X → ι → ℝ) (p : X → ι → X) (f : A → X → ℝ)
-    (hf : ∀ x, Measurable (fun a => f a x)) (x : X) :
-    Measurable (fun a => finiteAction c p (f a) x) :=
-  Finset.measurable_fun_sum _ fun j _ => measurable_const.mul (hf (p x j))
-
 private theorem integral_finiteAction {A : Type*} [MeasurableSpace A] (μ : Measure A)
     (c : X → ι → ℝ) (p : X → ι → X) (f : A → X → ℝ)
     (hf : ∀ x, Integrable (fun a => f a x) μ) (x : X) :

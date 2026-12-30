@@ -16,14 +16,6 @@ $$
 
 Part 2 is why a single recorded paralyzable rate does not determine the true rate without an independent indication of which branch applies.
 
-## Depends on
-
-- [Non-paralyzable dead-time correction](non-paralyzable-dead-time-correction.md)
-
-## Proof depends on
-
-- [Non-paralyzable dead-time correction](non-paralyzable-dead-time-correction.md)
-
 ## Expansion
 
 $m_p'(n) = (1 - n\tau)e^{-n\tau}$ is positive below $1/\tau$ and negative above, which gives part 1; part 2 follows from part 1 by the intermediate value theorem on each monotone branch, with $m_p(0) = 0$ and the limit $0$ at infinity. Part 3 is $e^{n\tau} \ge 1 + n\tau$, strict for $n\tau \ne 0$. The rate formula is the probability $e^{-n\tau}$ that a Poisson stream has no event in an interval of length $\tau$, multiplied by the arrival rate.

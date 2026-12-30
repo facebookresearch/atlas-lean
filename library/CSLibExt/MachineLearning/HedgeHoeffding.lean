@@ -158,9 +158,15 @@ private lemma hpsi_nonneg (μ : ℝ) (hμ : μ ∈ Set.Icc (0 : ℝ) 1) (s : ℝ
   rw [hpsi_zero] at h
   exact h
 
-/-- Hoeffding's lemma, core inequality: for `μ ∈ [0, 1]` and `s ≤ 0`,
-`1 + μ (e ^ s - 1) ≤ e ^ (s * μ + s ^ 2 / 8)`. -/
-private lemma hoeffding_core (μ s : ℝ) (hμ : μ ∈ Set.Icc (0 : ℝ) 1)
+/-- **The two-point case of Hoeffding's lemma.** For real numbers $\mu \in [0, 1]$ and $s \le 0$,
+$$1 + \mu (e^s - 1) \le e^{s \mu + s^2 / 8}.$$ The left side is the mean of $e^{s X}$ for a random
+variable $X$ with values in $\{0, 1\}$ and mean $\mu$.
+
+Source: for a random variable with values in $\{0, 1\}$, this is Hoeffding's inequality $E[e^{h (X -
+E X)}] \le e^{h^2 (b - a)^2 / 8}$ for $a \le X \le b$, in W. Hoeffding, *Probability inequalities
+for sums of bounded random variables*, Journal of the American Statistical Association 58, 13–30,
+1963, (4.12)–(4.16), p. 22 (not read; unverified). -/
+theorem hoeffding_core (μ s : ℝ) (hμ : μ ∈ Set.Icc (0 : ℝ) 1)
     (hs : s ≤ 0) :
     1 + μ * (Real.exp s - 1) ≤ Real.exp (s * μ + s ^ 2 / 8) := by
   have hpos1 : (0 : ℝ) < hD μ s := hD_pos μ hμ s

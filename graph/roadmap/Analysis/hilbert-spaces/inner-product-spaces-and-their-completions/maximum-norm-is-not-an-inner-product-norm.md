@@ -9,14 +9,17 @@ Let $I=[a,b]$ with $a<b$. On the space of complex-valued continuous functions on
 - [Extended supremum norm on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+- [Supremum norm of a continuous map on a compact space](../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/supremum-norm.md)
 
 ## Proof depends on
 
-- [Jordan–von Neumann characterization of inner-product norms](jordan-von-neumann-characterization.md)
+- [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [Pointwise bounds for the supremum seminorm on a nonempty compact space](supremum-norm-bound-on-a-nonempty-compact-space.md)
+- [Parallelogram law for a seminorm induced by a Hermitian form](parallelogram-law-for-induced-seminorms.md)
 
 ## Expansion
 
-Supply the verification of the maximum-norm obstruction asserted before Theorem 0.23 (§0.3, p. 23), for which Problem 0.20 on p. 25 treats the unit interval.
+The missing result is the existence, for every $a<b$, of continuous functions $f,g:[a,b]\to\mathbb C$ with $N(f)=N(g)=1$ and $N(f+g)=N(f-g)=2$.
 
 ## Sources
 
@@ -24,4 +27,6 @@ Supply the verification of the maximum-norm obstruction asserted before Theorem 
 
 ## Related topics
 
+- [Jordan–von Neumann characterization of inner-product norms](jordan-von-neumann-characterization.md)
+- [Completeness of continuous functions in the maximum norm](../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/maximum-norm-completeness.md)
 - [The $\ell^p$ norm on $\mathbb{R}^2$ comes from no inner product unless $p = 2$](../../banach-spaces/sequence-spaces/geometry-of-finite-dimensional-p-spaces/not-inner-product-space-pi-lp-two.md)

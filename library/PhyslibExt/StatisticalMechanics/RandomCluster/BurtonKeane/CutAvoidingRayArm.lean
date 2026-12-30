@@ -108,7 +108,6 @@ lemma bc35_globalCutArm_of_singleCutTfree (ω : ConfigSpace (Sym2 (Site d))) (n 
 
 lemma bc35_globalCutArm_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
-    (hx0box : x₀ ∈ box d n)
     (hydata : ∀ i, y i ∈ box d n ∧ x₀ ≠ y i ∧ Connected d ω x₀ (y i))
     (hyinj : Function.Injective y)
     (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ ∃ i, x = y i)

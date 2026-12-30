@@ -98,7 +98,7 @@ theorem cc_eq_four' (d : Fin (m + 3) → Fin 4) (hclosed : ∑ i, stepOf (d i) =
   have hle : eulerChar (InteriorCells.interiorCells d hclosed) ≤ 1 := by
     rw [interiorCells_bridge d hclosed hsimple hreflexfree]
     exact CellEulerFaithful.eulerChar_interiorCells_le_one d hclosed hsimple hreflexfree
-  have hpinch := PinchFree.pinchCount_eq_zero d hclosed hsimple hn
+  have hpinch := PinchFree.pinchCount_eq_zero d hclosed hsimple
   have h1 := MasterCorner.cornerDiff_eq_weight_mul_cc d hclosed hsimple hn hreflexfree
   have h2 := cornerDiff_eq (InteriorCells.interiorCells d hclosed)
   rw [hpinch] at h2

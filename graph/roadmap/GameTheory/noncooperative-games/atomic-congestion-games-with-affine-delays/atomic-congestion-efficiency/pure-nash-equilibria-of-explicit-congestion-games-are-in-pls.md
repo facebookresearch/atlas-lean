@@ -10,7 +10,7 @@ The local-search instance takes the potential as cost and the best improving mov
 
 - [Congestion game](../../potential-games/congestion-game.md)
 - [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
-- [Explicit encoding and size of finite games](../../explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
+- [Bitstring encodings](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bitstring-encoding.md)
 
 ## Proof depends on
 

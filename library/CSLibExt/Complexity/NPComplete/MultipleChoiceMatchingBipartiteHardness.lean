@@ -2477,16 +2477,14 @@ private theorem polyReduceMCM : IsPolyTime reduceMCM :=
   let hCyc := polyRunCyc.comp (polyNthFrame 1)
   polyPack hN (polyPack (polyAppend hSel hCyc) (hN.comp polyTail))
 
-/-- **SAT reduces to MULTIPLE CHOICE MATCHING for bipartite graphs, classes of at most 2 edges and
-`K = |V|/2`.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT55], comment; Itai, Rodeh and
-Tanimoto (1978); Itai and Rodeh (1977). -/
-public theorem satDec_polyManyOneRed_multipleChoiceMatchingBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipleChoiceMatchingBipartiteDec := by
+/-- **SAT reduction with well-formed output.** Every input, including a malformed one, is sent
+to the canonical encoding of a well-formed bipartite multiple choice matching instance with the
+same decision, in polynomial time. -/
+public theorem exists_wellFormed_sat_reduction :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x, ∃ i : MultipleChoiceMatchingInstance,
+      f x = bitEncode i ∧ WellFormed i ∧
+        Cslib.CookLevin.satDec x = multipleChoiceMatchingBipartiteDec (bitEncode i) := by
   refine ⟨reduceMCM ∘ reduceCol, isPolyTime_reduceCol.comp polyReduceMCM, fun x => ?_⟩
-  apply (satDec_eq_col3Dec_reduceCol x).trans
   have hrange : ∃ n es, reduceCol x = encodeE n es ∧ 1 ≤ n ∧ 1 ≤ es.length ∧
       ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 := by
     unfold reduceCol
@@ -2520,7 +2518,21 @@ public theorem satDec_polyManyOneRed_multipleChoiceMatchingBipartite :
       (delimit (bitEncode (selEdges n ++ cycEdges n es)) ++
         encodeNat (3 * n * (es.length + 2)))
     simp only [bitEncode_eq_flatMap, List.flatMap_append]
-  rw [hout]
+  refine ⟨target n es, hout, target_wellFormed hn hm, ?_⟩
+  rw [satDec_eq_col3Dec_reduceCol, hEq]
   exact target_dec_eq hn hm hb
+
+/-- **SAT reduces to MULTIPLE CHOICE MATCHING for bipartite graphs, classes of at most 2 edges and
+`K = |V|/2`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT55], comment; Itai, Rodeh and
+Tanimoto (1978); Itai and Rodeh (1977). -/
+public theorem satDec_polyManyOneRed_multipleChoiceMatchingBipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipleChoiceMatchingBipartiteDec := by
+  obtain ⟨f, hf, h⟩ := exists_wellFormed_sat_reduction
+  refine ⟨f, hf, fun x => ?_⟩
+  obtain ⟨i, hi, -, he⟩ := h x
+  rwa [hi]
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartite

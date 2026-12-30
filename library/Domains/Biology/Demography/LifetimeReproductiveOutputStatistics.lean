@@ -61,9 +61,10 @@ output.** For the same process, the variance of lifetime output from state `j` i
 `CV = diag(ρ₁)⁻¹ √V`; at a state with nonzero mean, Crow's opportunity for selection is
 `I = CV²`; and at a state with positive variance, the skewness is
 `(ρ₃ − 3 ρ₂ ρ₁ + 2 ρ₁³) V^(−3/2)`. All are computed from the actual lifetime output.
-Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
-column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
-a living state has finite moments of every positive order.
+Here `τ` and `α` are arbitrary natural numbers (Caswell and van Daalen–Caswell assume `τ, α ≥ 1`;
+the degenerate cases `τ = 0` or `α = 0` are derived here), the column-stochastic transition matrix
+`P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of a living state has finite moments of
+every positive order.
 
 Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
 output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
@@ -72,7 +73,7 @@ https://doi.org/10.1371/journal.pone.0020809; S. F. van Daalen and H. Caswell,
 Theoretical Ecology 10 (2017), 355–374, Theorem 1, Eqs. (2)–(4), (10)–(24),
 https://doi.org/10.1007/s12080-017-0335-2. -/
 theorem lifetime_reproductive_output_statistics
-    (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+    (τ α : ℕ)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
     (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
     (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
@@ -94,7 +95,7 @@ theorem lifetime_reproductive_output_statistics
         Real.rpow (V j) (-3 / 2 : ℝ)) := by
   intro ρ V CV I Sk
   have hμ := hprocess.2.1
-  have hmom := lifetime_reproductive_output_moments τ α hτ hα U M hP hU q μ hprocess
+  have hmom := lifetime_reproductive_output_moments τ α U M hP hU q μ hprocess
   dsimp only at hmom
   obtain ⟨-, hL, -⟩ := hmom
   have hL1 : ∀ j, Integrable lifetimeOutput (μ j) := fun j => by simpa using hL 1 le_rfl j

@@ -11,12 +11,13 @@ module
 public import CSLibExt.Complexity.NPComplete.ChainedBlockDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Fintype.EquivFin
 
@@ -38,7 +39,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ChainedBlock
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open SimpleGraph
 
 private abbrev Mark := Bool × ℕ × ℕ × ℕ × ℕ
@@ -837,56 +838,12 @@ private theorem testAccept {D : Bits → Input → Prop} (h : Readable D id) : T
   exact ⟨fun ⟨hw, e⟩ => ⟨hw, (eu s ⟨w, hw⟩ hr).mp e⟩,
     fun ⟨hw, e⟩ => ⟨hw, (eu s ⟨w, hw⟩ hr).mpr e⟩⟩
 
+-- The boundary tests use this Boolean specification on raw tapes.
 private def Valid (x w : Bits) : Prop :=
   ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Accept (i, c)
 
 open Classical in
 private noncomputable def verify (q : Bits × Bits) : Bool := decide (Valid q.1 q.2)
-
-private theorem verify_poly : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  let X := fun s => unframeBits (firstFrame s)
-  let W := fun s => unframeBits (afterFrame s)
-  have hx : IsPolyTime X := polyFirstFrame.comp hu
-  have hw : IsPolyTime W := polyAfterFrame.comp hu
-  let D := fun s (u : Input) => bitDecode (X s) = some u.1 ∧ bitDecode (W s) = some u.2
-  have readInput : Readable D id := by
-    refine ⟨_, polyPack hx hw, ?_⟩
-    rintro s ⟨i, c⟩ ⟨hi, hc⟩
-    have somePair : (bitDecode (α := Input) (delimit (X s) ++ W s)).isSome = true := by
-      rw [decode_pair_isSome, firstFrame_delimit, afterFrame_delimit, hi, hc, undelimit_delimit]
-      rfl
-    obtain ⟨⟨a, d⟩, he⟩ := Option.isSome_iff_exists.mp somePair
-    have hh := decode_pair_fields he
-    simp only [firstFrame_delimit, afterFrame_delimit, hi, hc, Option.some.injEq] at hh
-    exact hh.1.symm ▸ hh.2.symm ▸ he
-  obtain ⟨g, hg, eg⟩ := testAccept readInput
-  have hn := polyDecodable_nat
-  have hi : PolyDecodable ChainedBlockInstance :=
-    polyDecodable_list (polyDecodable_list (polyDecodable_prod polyDecodable_bool hn))
-  have hm : PolyDecodable Mark := polyDecodable_prod polyDecodable_bool
-    (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn)))
-  have hc : PolyDecodable Certificate := polyDecodable_prod hn
-    (polyDecodable_prod (polyDecodable_list hn) (polyDecodable_list (polyDecodable_list hm)))
-  have check := IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hi _ hx) (hc _ hw)) hg
-  refine polyFromRaw check ?_
-  rintro ⟨x, w⟩
-  have ex : X (bitEncode (x, w)) = x := by
-    change unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)) = x
-    rw [firstFrame_delimit, unframeBits_encode]
-  have ew : W (bitEncode (x, w)) = w := by
-    change unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w)) = w
-    rw [afterFrame_delimit, unframeBits_encode]
-  rw [Bool.eq_iff_iff]
-  cases h₁ : bitDecode (α := ChainedBlockInstance) x with
-  | none => simp [ex, ew, verify, Valid, h₁]
-  | some i =>
-    cases h₂ : bitDecode (α := Certificate) w with
-    | none => simp [ex, ew, verify, Valid, h₂]
-    | some c =>
-      have hd : D (bitEncode (x, w)) (i, c) := by simp [D, ex, ew, h₁, h₂]
-      simp only [verify, decide_eq_true_eq, Bool.and_eq_true]
-      simpa [ex, ew, Valid, h₁, h₂] using eg _ _ hd
 
 /-! ### A polynomial bound on the witness -/
 
@@ -909,17 +866,10 @@ private theorem accepts (hw : WellFormed i) (hr : Rules f) {n : ℕ}
 private theorem matrix_bound [BitstringEncoding X] {m n k : ℕ} (v : Fin m → X)
     (hm : m ≤ n) (hv : ∀ j, (bitEncode (v j)).length ≤ k) :
     (bitEncode (List.ofFn v)).length ≤ n * (2 * k + 1) := by
-  refine le_trans ?_ (Nat.mul_le_mul_right (2 * k + 1) hm)
-  clear hm
-  induction m with
-  | zero => simp only [List.ofFn_zero, zero_mul]; exact le_rfl
-  | succ m ih =>
-    have ht := ih (fun j => v j.succ) (fun j => hv j.succ)
-    rw [List.ofFn_succ]
-    change (delimit (bitEncode (v 0)) ++ bitEncode (List.ofFn fun j : Fin m => v j.succ)).length ≤ _
-    rw [List.length_append, length_delimit, Nat.succ_mul m]
-    have := hv 0
-    omega
+  refine Decoded.list_bound (m := n) (a := k) (by simpa using hm) ?_
+  intro a ha
+  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
+  exact hv j
 
 private theorem mark_bound {m : Mark} {k : ℕ} (h : Bounded k m) :
     (bitEncode m).length ≤ 7 * k + 6 := by
@@ -978,22 +928,26 @@ checkable in polynomial time. -/
 public theorem chainedBlock_mem_NP :
     chainedBlockDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨bound, verify, verify_poly, fun x => ?_⟩
-  have hv (w : Bits) : verify (x, w) = true ↔ Valid x w := by
-    unfold verify
-    exact decide_eq_true_iff
-  simp only [hv, Valid]
-  cases hx : bitDecode (α := ChainedBlockInstance) x with
-  | none => simp [chainedBlockDec, hx]
-  | some i =>
-    simp only [chainedBlockDec, hx, decide_eq_true_eq, Option.some.injEq]
-    constructor
-    · rintro ⟨hw, sol⟩
-      obtain ⟨f, hr, hf⟩ := annotate sol
-      obtain ⟨hb, hrows, hcols⟩ := certificate_bound hx hf
-      exact ⟨_, hb, i, certificate (x.length + 1) f, rfl, bitDecode_bitEncode _,
-        accepts hw hr hrows hcols⟩
-    · rintro ⟨_, -, _, c, rfl, -, hc, hr⟩
-      exact ⟨⟨fun r h => (hc.2.1 r h).trans hc.1.symm, hc.2.2.1⟩, hr.sound⟩
+  have hn := polyDecodable_nat
+  have hi : PolyDecodable ChainedBlockInstance :=
+    polyDecodable_list (polyDecodable_list (polyDecodable_prod polyDecodable_bool hn))
+  have hm : PolyDecodable Mark := polyDecodable_prod polyDecodable_bool
+    (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn)))
+  have hc : PolyDecodable Certificate := polyDecodable_prod hn
+    (polyDecodable_prod (polyDecodable_list hn) (polyDecodable_list (polyDecodable_list hm)))
+  -- Only the outer test uses ordinary decoding. Inside, the relation also tracks
+  -- the readiness guard and the dependent cell coordinates.
+  have hcheck : DecodedInputTests.Checks Accept :=
+    testAccept (D := fun s w => bitDecode s = some w) DecodedInputTests.Reads.self
+  refine DecodedInputTests.mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ ChainedBlockFeasible i)
+    (check := fun i c => Accept (i, c)) hi hc bound (fun x => ?_) hcheck ?_ ?_
+  · cases hx : bitDecode (α := ChainedBlockInstance) x <;> simp [chainedBlockDec, hx]
+  · rintro i c ⟨h, hr⟩
+    exact ⟨⟨fun r hr => (h.2.1 r hr).trans h.1.symm, h.2.2.1⟩, hr.sound⟩
+  · rintro x i hx ⟨hw, sol⟩
+    obtain ⟨f, hr, hf⟩ := annotate sol
+    obtain ⟨hb, hrows, hcols⟩ := certificate_bound hx hf
+    exact ⟨_, accepts hw hr hrows hcols, hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ChainedBlock

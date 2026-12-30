@@ -11,3 +11,7 @@ Subtyping of binary session types under asynchronous communication, where a subt
 - [Single-consuming queue machine](single-consuming-queue-machine.md)
 - [Finite-control encoding for a single-consuming queue machine](single-consuming-finite-control-encoding.md)
 - [Queue-content encoding for a single-consuming queue machine](single-consuming-queue-encoding.md)
+- [Queue-machine acceptance](queue-machine-acceptance.md) — Defines the deterministic queue model and acceptance by emptying the queue.
+- [Queue machines simulate Turing-machine acceptance](queue-machine-simulation-of-turing-machines.md) — Translates a Turing machine into a queue machine accepting exactly the same input words.
+- [Queue-machine acceptance is undecidable](queue-machine-acceptance-undecidable.md) — Transfers Turing-machine acceptance undecidability to the empty-queue test.
+- [Queue-machine session-type encoding](queue-machine-session-type-encoding.md) — Defines the queue-content and finite-control types used in the subtyping reduction.

@@ -7,3 +7,5 @@ These pages cover harmonic functions with prescribed radial derivative on a circ
 - [Fourier weights for the radial Neumann response](fourier-weights-for-the-radial-neumann-response.md)
 - [Interior logarithmic Neumann kernel](interior-logarithmic-neumann-kernel.md)
 - [Exterior logarithmic Neumann kernel](exterior-logarithmic-neumann-kernel.md)
+- [Radial Euler solutions for circle modes](radial-euler-solutions-for-circle-modes.md)
+- [Separated harmonic modes bounded at infinity](separated-modes-bounded-at-infinity.md)

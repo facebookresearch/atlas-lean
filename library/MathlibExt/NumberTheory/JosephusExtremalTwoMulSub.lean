@@ -46,7 +46,7 @@ public theorem extremal_two_mul_sub (k : ℕ) (hk : 2 ≤ k) :
       IsHighExtremal k (2 * k - 2) ∧
         IsLowExtremal k (2 * k - 1)) := by
   have h1k : 1 ≤ 2 * k - 2 := by omega
-  have hrng := MetaMathlibExt.josephus_range k (2 * k - 2) hk h1k
+  have hrng := MetaMathlibExt.josephus_range k (2 * k - 2) h1k
   refine ⟨fun hle => ?_, fun hlt => ?_⟩
   · have hlow : IsLowExtremal k (2 * k - 2) := ⟨hrng.1, hle⟩
     have hshift : 2 * k - 3 + 1 = 2 * k - 2 := by omega
@@ -57,7 +57,7 @@ public theorem extremal_two_mul_sub (k : ℕ) (hk : 2 ≤ k) :
     exact ⟨hhigh, hlow⟩
   · have hkle : k ≤ MetaMathlibExt.josephus k (2 * k - 2) := by omega
     have h2k : 2 * k - 1 = (2 * k - 2) + 1 := by omega
-    have hJ := MetaMathlibExt.josephus_succ k (2 * k - 2) hk h1k
+    have hJ := MetaMathlibExt.josephus_succ k (2 * k - 2)
     have hmod : (MetaMathlibExt.josephus k (2 * k - 2) + k - 1) % (2 * k - 1)
         = MetaMathlibExt.josephus k (2 * k - 2) - k := by
       have e : MetaMathlibExt.josephus k (2 * k - 2) + k - 1

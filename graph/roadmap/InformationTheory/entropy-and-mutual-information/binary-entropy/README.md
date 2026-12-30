@@ -9,3 +9,4 @@ At $p=1/2$ the two alternatives are equally surprising and the entropy is $\log 
 ## Statements
 
 - [Entropy of two complementary probabilities](entropy-of-two-complementary-probabilities.md) (`Real.binEntropy`)
+- [Binary entropy as a sum of weighted logarithms](binary-entropy-as-a-sum-of-weighted-logarithms.md): the form with a logarithm of each argument rather than its reciprocal.

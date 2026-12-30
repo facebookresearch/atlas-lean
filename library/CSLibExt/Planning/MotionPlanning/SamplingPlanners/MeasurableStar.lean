@@ -781,15 +781,14 @@ private theorem measurable_rewireLink {S : Type}
     measurable_snd.comp measurable_snd
   exact hO.link.comp (hs.prodMk hw)
 
-/-- Rewiring improvement test is measurable. -/
-private theorem measurable_rewireLt {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+/-- The proposed and current costs of the vertex being rewired are jointly measurable. -/
+private theorem measurable_rewireCostPair {S : Type} [dec : DecidableEq S]
+    [m : MeasurableSpace S] [meq : MeasurableEq S] {O : Oracles S}
     (hO : OraclesMeasurable O) :
     Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S => decide (ccLt
-        (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-          (O.cost q.1.2.2.2.1 q.2.2))
-        (costToCome q.2.1.1 q.2.2))) := by
+      (List (S × (Int × Nat)) × List (S × S)) × S =>
+      (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1) (O.cost q.1.2.2.2.1 q.2.2),
+        costToCome q.2.1.1 q.2.2)) := by
   have hs : Measurable (fun q : (ℕ × List S × S × S × S) ×
       (List (S × (Int × Nat)) × List (S × S)) × S => q.1.2.2.2.1) :=
     measurable_fst.comp (measurable_snd.comp
@@ -800,24 +799,21 @@ private theorem measurable_rewireLt {S : Type} [DecidableEq S]
   have hcosts : Measurable (fun q : (ℕ × List S × S × S × S) ×
       (List (S × (Int × Nat)) × List (S × S)) × S => q.2.1.1) :=
     measurable_fst.comp (measurable_fst.comp measurable_snd)
-  have hcostSW : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      O.cost q.1.2.2.2.1 q.2.2) :=
-    hO.cost.comp (hs.prodMk hw)
-  have hctcS : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      costToCome q.2.1.1 q.1.2.2.2.1) :=
-    measurable_costToCome.comp (hcosts.prodMk hs)
-  have hctcW : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      costToCome q.2.1.1 q.2.2) :=
-    measurable_costToCome.comp (hcosts.prodMk hw)
-  have haddS : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-        (O.cost q.1.2.2.2.1 q.2.2)) :=
-    measurable_ccAdd.comp (hctcS.prodMk hcostSW)
-  exact measurable_ccLt_decide.comp (haddS.prodMk hctcW)
+  have hcostSW := hO.cost.comp (hs.prodMk hw)
+  have hctcS := measurable_costToCome.comp (hcosts.prodMk hs)
+  have hctcW := measurable_costToCome.comp (hcosts.prodMk hw)
+  exact (measurable_ccAdd.comp (hctcS.prodMk hcostSW)).prodMk hctcW
+
+/-- Rewiring improvement test is measurable. -/
+private theorem measurable_rewireLt {S : Type} [DecidableEq S]
+    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+    (hO : OraclesMeasurable O) :
+    Measurable (fun q : (ℕ × List S × S × S × S) ×
+      (List (S × (Int × Nat)) × List (S × S)) × S => decide (ccLt
+        (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
+          (O.cost q.1.2.2.2.1 q.2.2))
+        (costToCome q.2.1.1 q.2.2))) := by
+  exact measurable_ccLt_decide.comp (measurable_rewireCostPair hO)
 
 /-- Rewiring shifted costs are measurable. -/
 private theorem measurable_rewireShifted {S : Type} [DecidableEq S]
@@ -837,10 +833,6 @@ private theorem measurable_rewireShifted {S : Type} [DecidableEq S]
       (List (S × (Int × Nat)) × List (S × S)) × S => q.1.2.2.1) :=
     measurable_fst.comp
       (measurable_snd.comp (measurable_snd.comp measurable_fst))
-  have hs : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S => q.1.2.2.2.1) :=
-    measurable_fst.comp (measurable_snd.comp
-      (measurable_snd.comp (measurable_snd.comp measurable_fst)))
   have hw : Measurable (fun q : (ℕ × List S × S × S × S) ×
       (List (S × (Int × Nat)) × List (S × S)) × S => q.2.2) :=
     measurable_snd.comp measurable_snd
@@ -850,74 +842,12 @@ private theorem measurable_rewireShifted {S : Type} [DecidableEq S]
   have hedges : Measurable (fun q : (ℕ × List S × S × S × S) ×
       (List (S × (Int × Nat)) × List (S × S)) × S => q.2.1.2) :=
     measurable_snd.comp (measurable_fst.comp measurable_snd)
-  have hcostSW : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      O.cost q.1.2.2.2.1 q.2.2) :=
-    hO.cost.comp (hs.prodMk hw)
-  have hctcS : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      costToCome q.2.1.1 q.1.2.2.2.1) :=
-    measurable_costToCome.comp (hcosts.prodMk hs)
-  have hctcW : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      costToCome q.2.1.1 q.2.2) :=
-    measurable_costToCome.comp (hcosts.prodMk hw)
-  have haddS : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-        (O.cost q.1.2.2.2.1 q.2.2)) :=
-    measurable_ccAdd.comp (hctcS.prodMk hcostSW)
-  have hdelta : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      pairDelta
-        (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-          (O.cost q.1.2.2.2.1 q.2.2))
-        (costToCome q.2.1.1 q.2.2)) :=
-    measurable_pairDelta.comp (haddS.prodMk hctcW)
+  have hdelta := measurable_pairDelta.comp (measurable_rewireCostPair hO)
   have hsucc : Measurable (fun q : (ℕ × List S × S × S × S) ×
       (List (S × (Int × Nat)) × List (S × S)) × S => q.1.1 + 1) :=
     Measurable.of_discrete.comp hn
-  have hshiftOther : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      (q.2.1.2, q.1.2.2.1, q.2.2,
-        pairDelta
-          (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-            (O.cost q.1.2.2.2.1 q.2.2))
-          (costToCome q.2.1.1 q.2.2),
-        q.2.1.1)) :=
-    hedges.prodMk (hstart.prodMk (hw.prodMk (hdelta.prodMk hcosts)))
-  have hshiftArg : Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      ((q.2.1.2, q.1.2.2.1, q.2.2,
-        pairDelta
-          (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-            (O.cost q.1.2.2.2.1 q.2.2))
-          (costToCome q.2.1.1 q.2.2),
-        q.2.1.1), q.1.1 + 1)) :=
-    hshiftOther.prodMk hsucc
-  have hshiftComp := measurable_shift_varying.comp hshiftArg
-  have heqS : (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S =>
-      shiftCostsPair q.2.1.2 q.1.2.2.1 q.2.2 (q.1.1 + 1)
-        (pairDelta
-          (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-            (O.cost q.1.2.2.2.1 q.2.2))
-          (costToCome q.2.1.1 q.2.2)) q.2.1.1) =
-      (fun p : (List (S × S) × S × S × (Int × Nat) ×
-          List (S × (Int × Nat))) × ℕ =>
-        shiftCostsPair p.1.1 p.1.2.1 p.1.2.2.1 p.2 p.1.2.2.2.1
-          p.1.2.2.2.2) ∘
-        (fun q : (ℕ × List S × S × S × S) ×
-          (List (S × (Int × Nat)) × List (S × S)) × S =>
-          ((q.2.1.2, q.1.2.2.1, q.2.2,
-            pairDelta
-              (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-                (O.cost q.1.2.2.2.1 q.2.2))
-              (costToCome q.2.1.1 q.2.2),
-            q.2.1.1), q.1.1 + 1)) := by
-    rfl
-  rw [heqS]
-  exact hshiftComp
+  have hshift := hedges.prodMk (hstart.prodMk (hw.prodMk (hdelta.prodMk hcosts)))
+  exact measurable_shift_varying.comp (hshift.prodMk hsucc)
 
 /-- Rewiring replaced edges are measurable. -/
 private theorem measurable_rewireReplaced {S : Type} [DecidableEq S]
@@ -1516,80 +1446,35 @@ private theorem measurable_extendForbid {S : Type} [DecidableEq S]
   rw [heq]
   exact hcomp
 
-/-- Initial recomputed costs are measurable. -/
-private theorem measurable_extendCosts0 {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
-    (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
-    Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
-      recomputeCosts O
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-        start) := by
-  have hverts' := measurable_extendVerts' (S := S) hO start
-  have hedges0 := measurable_extendEdges0 (S := S) hO radiusOf start
-  have hstart : Measurable (fun _ : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S => start) := measurable_const
-  have harg : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-        start)) :=
-    hverts'.prodMk (hedges0.prodMk hstart)
-  have hcomp := (measurable_recomputeCosts (S := S) hO).comp harg
-  have heq : (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      recomputeCosts O
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-        start) =
-      (fun q : List S × List (S × S) × S =>
-        recomputeCosts O q.1 q.2.1 q.2.2) ∘
-        (fun p : List S × List (S × S) ×
-          List (S × (Int × Nat)) × S =>
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-            start)) := by
-    rfl
-  rw [heq]
-  exact hcomp
+/-- Costs on the extended vertices are measurable for any measurable choice of edges,
+both before and after rewiring. -/
+private theorem measurable_extendCosts {S : Type} [dec : DecidableEq S]
+    [m : MeasurableSpace S] [meq : MeasurableEq S] {O : Oracles S}
+    (hO : OraclesMeasurable O) (start : S)
+    {edges : List S × List (S × S) × List (S × (Int × Nat)) × S → List (S × S)}
+    (hedges : Measurable edges) :
+    Measurable (fun p => recomputeCosts O
+      (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1) (edges p) start) := by
+  exact (measurable_recomputeCosts hO).comp
+    ((measurable_extendVerts' hO start).prodMk (hedges.prodMk (measurable_const (a := start))))
+
+/-- Edges obtained by inserting the steered vertex under `parentVal` and rewiring. -/
+private def extendRewiredEdges {S : Type} [dec : DecidableEq S] (O : Oracles S)
+    (radiusOf : ℕ → ℚ) (start : S) (p : List S × List (S × S) × List (S × (Int × Nat)) × S) :
+    List (S × S) :=
+  let u := nearest O p.1 start p.2.2.2
+  let x := O.steer u p.2.2.2
+  let parent := parentVal O p.1 p.2.2.1 radiusOf u x
+  let edges0 := (parent, x) :: p.2.1
+  let forbid := parentChain edges0 start parent p.1.length
+  rewireAux O (recomputeCosts O (x :: p.1) edges0 start) radiusOf p.1.length
+    forbid start x parent p.1 edges0
 
 /-- Rewired edges are measurable. -/
 private theorem measurable_extendEdges' {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
     (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
-    Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
-      rewireAux O
-        (recomputeCosts O
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start)
-        radiusOf p.1.length
-        (parentChain
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1.length)
-        start
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-        (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-        p.1
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)) := by
+    Measurable (extendRewiredEdges O radiusOf start) := by
   have hvert : Measurable (fun p : List S × List (S × S) ×
       List (S × (Int × Nat)) × S => p.1) := measurable_fst
   have hn : Measurable (fun p : List S × List (S × S) ×
@@ -1601,258 +1486,27 @@ private theorem measurable_extendEdges' {S : Type} [DecidableEq S]
   have hparent := measurable_extendParent (S := S) hO radiusOf start
   have hedges0 := measurable_extendEdges0 (S := S) hO radiusOf start
   have hforbid := measurable_extendForbid (S := S) hO radiusOf start
-  have hcosts0 := measurable_extendCosts0 (S := S) hO radiusOf start
-  have hdelta : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      (p.1.length,
-        parentChain
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1.length,
-        start,
-        O.steer (nearest O p.1 start p.2.2.2) p.2.2.2,
-        parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))) :=
-    hn.prodMk (hforbid.prodMk (hstart.prodMk (hx.prodMk hparent)))
-  have hbeta : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      (recomputeCosts O
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-        start,
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))) :=
-    hcosts0.prodMk hedges0
-  have harg : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      ((p.1.length,
-        parentChain
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1.length,
-        start,
-        O.steer (nearest O p.1 start p.2.2.2) p.2.2.2,
-        parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)),
-        (recomputeCosts O
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start,
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)),
-        p.1)) :=
-    hdelta.prodMk (hbeta.prodMk hvert)
-  have hcomp := (measurable_rewireAuxFun (S := S) hO radiusOf).comp harg
-  have heq : (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      rewireAux O
-        (recomputeCosts O
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start)
-        radiusOf p.1.length
-        (parentChain
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-          start
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1.length)
-        start
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-        (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-        p.1
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)) =
-      (fun q : (ℕ × List S × S × S × S) ×
-        (List (S × (Int × Nat)) × List (S × S)) × List S =>
-        rewireAux O q.2.1.1 radiusOf q.1.1 q.1.2.1 q.1.2.2.1 q.1.2.2.2.1
-          q.1.2.2.2.2 q.2.2 q.2.1.2) ∘
-        (fun p : List S × List (S × S) ×
-          List (S × (Int × Nat)) × S =>
-          ((p.1.length,
-            parentChain
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1.length,
-            start,
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2,
-            parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)),
-            (recomputeCosts O
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start,
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)),
-            p.1)) := by
-    rfl
-  rw [heq]
-  exact hcomp
+  have hcosts0 := measurable_extendCosts hO start hedges0
+  have hparams := hn.prodMk (hforbid.prodMk (hstart.prodMk (hx.prodMk hparent)))
+  have hstate := hcosts0.prodMk hedges0
+  exact (measurable_rewireAuxFun hO radiusOf).comp (hparams.prodMk (hstate.prodMk hvert))
 
-/-- Final recomputed costs are measurable. -/
-private theorem measurable_extendCosts' {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
+/-- The state returned by the successful branch of `extendStar`. -/
+private def extendStarUpdate {S : Type} [dec : DecidableEq S] (O : Oracles S)
+    (radiusOf : ℕ → ℚ) (start : S) (p : List S × List (S × S) × List (S × (Int × Nat)) × S) :
+    List S × List (S × S) × List (S × (Int × Nat)) :=
+  let verts' := O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1
+  let edges' := extendRewiredEdges O radiusOf start p
+  (verts', edges', recomputeCosts O verts' edges' start)
+
+/-- The extended vertices, rewired edges and final cost table are jointly measurable. -/
+private theorem measurable_extendStarUpdate {S : Type} [dec : DecidableEq S]
+    [m : MeasurableSpace S] [meq : MeasurableEq S] {O : Oracles S}
     (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
-    Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
-      recomputeCosts O
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-        (rewireAux O
-          (recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start)
-          radiusOf p.1.length
-          (parentChain
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start
-            (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1.length)
-          start
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))
-        start) := by
-  have hverts' := measurable_extendVerts' (S := S) hO start
-  have hedges' := measurable_extendEdges' (S := S) hO radiusOf start
-  have hstart : Measurable (fun _ : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S => start) := measurable_const
-  have harg : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-        rewireAux O
-          (recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start)
-          radiusOf p.1.length
-          (parentChain
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start
-            (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1.length)
-          start
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-        start)) :=
-    hverts'.prodMk (hedges'.prodMk hstart)
-  have hcomp := (measurable_recomputeCosts (S := S) hO).comp harg
-  have heq : (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      recomputeCosts O
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-        (rewireAux O
-          (recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start)
-          radiusOf p.1.length
-          (parentChain
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start
-            (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1.length)
-          start
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))
-        start) =
-      (fun q : List S × List (S × S) × S =>
-        recomputeCosts O q.1 q.2.1 q.2.2) ∘
-        (fun p : List S × List (S × S) ×
-          List (S × (Int × Nat)) × S =>
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-            rewireAux O
-              (recomputeCosts O
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-                ((parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                  O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-                start)
-              radiusOf p.1.length
-              (parentChain
-                ((parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                  O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-                start
-                (parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-                p.1.length)
-              start
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-            start)) := by
-    rfl
-  rw [heq]
-  exact hcomp
+    Measurable (extendStarUpdate O radiusOf start) := by
+  have hedges' := measurable_extendEdges' hO radiusOf start
+  have hcosts' := measurable_extendCosts hO start hedges'
+  exact (measurable_extendVerts' hO start).prodMk (hedges'.prodMk hcosts')
 
 /-- RRT* one-step extension is measurable. -/
 private theorem measurable_extendStarFun {S : Type} [DecidableEq S]
@@ -1860,69 +1514,6 @@ private theorem measurable_extendStarFun {S : Type} [DecidableEq S]
     (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
     Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
       extendStar O p.1 p.2.1 p.2.2.1 radiusOf start p.2.2.2) := by
-  have hverts' := measurable_extendVerts' (S := S) hO start
-  have hedges' := measurable_extendEdges' (S := S) hO radiusOf start
-  have hcosts' := measurable_extendCosts' (S := S) hO radiusOf start
-  have hconstr : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-        rewireAux O
-          (recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start)
-          radiusOf p.1.length
-          (parentChain
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start
-            (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1.length)
-          start
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-        recomputeCosts O
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-          (rewireAux O
-            (recomputeCosts O
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start)
-            radiusOf p.1.length
-            (parentChain
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1.length)
-            start
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-            (parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1
-            ((parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))
-          start)) :=
-    hverts'.prodMk (hedges'.prodMk hcosts')
   have hvert : Measurable (fun p : List S × List (S × S) ×
       List (S × (Int × Nat)) × S => p.1) := measurable_fst
   have hedges : Measurable (fun p : List S × List (S × S) ×
@@ -1936,198 +1527,30 @@ private theorem measurable_extendStarFun {S : Type} [DecidableEq S]
     hvert.prodMk (hedges.prodMk hcosts)
   have houter := measurableSet_extendOuter (S := S) hO start
   have hnonempty := measurableSet_extendNonempty (S := S) hO radiusOf start
-  have hcondSet : MeasurableSet {p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S |
-      (O.free p.2.2.2 = true ∧
-        O.free (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-        O.link (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-        O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 ∉ p.1) ∧
-        candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ []} := by
-    have hinter := houter.inter hnonempty
-    have heqSet : {p : List S × List (S × S) ×
-        List (S × (Int × Nat)) × S |
-        (O.free p.2.2.2 = true ∧
-          O.free (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-          O.link (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 ∉ p.1) ∧
-          candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ []} =
-        {p : List S × List (S × S) × List (S × (Int × Nat)) × S |
-          O.free p.2.2.2 = true ∧
-            O.free (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-              = true ∧
-            O.link (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 ∉ p.1} ∩
-          {p : List S × List (S × S) × List (S × (Int × Nat)) × S |
-            candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ []} := by
-      rfl
-    rw [heqSet]
-    exact hinter
-  have hite : Measurable (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      if (O.free p.2.2.2 = true ∧
-          O.free (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-          O.link (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 ∉ p.1) ∧
-          candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ []
-      then (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-        rewireAux O
-          (recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start)
-          radiusOf p.1.length
-          (parentChain
-            ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-            start
-            (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1.length)
-          start
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-          (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-          p.1
-          ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-        recomputeCosts O
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-          (rewireAux O
-            (recomputeCosts O
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start)
-            radiusOf p.1.length
-            (parentChain
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1.length)
-            start
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-            (parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1
-            ((parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))
-          start)
-      else (p.1, p.2.1, p.2.2.1)) :=
-    Measurable.ite hcondSet hconstr hid
   have heqFun : (fun p : List S × List (S × S) ×
       List (S × (Int × Nat)) × S =>
       extendStar O p.1 p.2.1 p.2.2.1 radiusOf start p.2.2.2) =
       (fun p : List S × List (S × S) ×
         List (S × (Int × Nat)) × S =>
-        if (O.free p.2.2.2 = true ∧
-            O.free (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-              = true ∧
-            O.link (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) = true ∧
-            O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 ∉ p.1) ∧
-            candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ []
-        then (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1,
-          rewireAux O
-            (recomputeCosts O
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start)
-            radiusOf p.1.length
-            (parentChain
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-              start
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1.length)
-            start
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-            (parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-            p.1
-            ((parentVal O p.1 p.2.2.1 radiusOf
-              (nearest O p.1 start p.2.2.2)
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-              O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1),
-          recomputeCosts O
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-            (rewireAux O
-              (recomputeCosts O
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1)
-                ((parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                  O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-                start)
-              radiusOf p.1.length
-              (parentChain
-                ((parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                  O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-                start
-                (parentVal O p.1 p.2.2.1 radiusOf
-                  (nearest O p.1 start p.2.2.2)
-                  (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-                p.1.length)
-              start
-              (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2)
-              (parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-              p.1
-              ((parentVal O p.1 p.2.2.1 radiusOf
-                (nearest O p.1 start p.2.2.2)
-                (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-                O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1))
-            start)
+        let u := nearest O p.1 start p.2.2.2
+        let x := O.steer u p.2.2.2
+        if (O.free p.2.2.2 = true ∧ O.free x = true ∧ O.link u x = true ∧ x ∉ p.1) ∧
+            candidates O p.1 radiusOf u x ≠ []
+        then extendStarUpdate O radiusOf start p
         else (p.1, p.2.1, p.2.2.1)) := by
     funext p
-    simp only [extendStar]
+    simp only [extendStar, extendStarUpdate, extendRewiredEdges]
     cases hc : candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
       (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) with
     | nil =>
         simp [hc, chooseParent]
     | cons h t =>
-        have hne : candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-            (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) ≠ [] := by
-          simp [hc]
         have hcp := chooseParent_eq_parentVal O p.1 p.2.2.1 radiusOf
           (nearest O p.1 start p.2.2.2)
           (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) h t hc
         simp [hcp]
   rw [heqFun]
-  exact hite
+  exact Measurable.ite (houter.inter hnonempty) (measurable_extendStarUpdate hO radiusOf start) hid
 
 /-- RRT* auxiliary run equals a fold. -/
 private theorem rrtStarAux_eq_foldl {S : Type} [DecidableEq S] (O : Oracles S)

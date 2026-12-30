@@ -398,10 +398,10 @@ private theorem columns_ne_of_card_two_six (n : ℕ) :
     have : c ≠ 1 := by intro h; simp [h] at hcO
     omega
   let r (a k : ℕ) : ℤ := (a ^ (k + 1) / n % a : ℕ)
-  have hstep (a k : ℕ) (ha : a < n) (hcop : Nat.Coprime a n) :
+  have hstep (a k : ℕ) (ha : a < n) :
       (n : ℤ) * r a k + (a ^ (k + 1) % n : ℕ) =
       (a : ℤ) * (a ^ k % n : ℕ) := by
-    have h := repetend_digit_sub_eq n a 1 0 k 0 (by omega) hcop
+    have h := repetend_digit_sub_eq n a 1 0 k 0 (by omega)
     simp only [Nat.zero_mul, pow_zero, pow_one, Nat.zero_add,
       Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt ha, Nat.div_eq_of_lt hn, Nat.zero_mod,
       Nat.cast_zero, Nat.cast_one, one_mul, mul_zero, sub_self, zero_sub] at h
@@ -430,11 +430,11 @@ private theorem columns_ne_of_card_two_six (n : ℕ) :
         (n : ℤ) * r a 2 = (a : ℤ) * (n - d) - n + 1 ∧
         r a 3 = a - 1 ∧ r a 4 = a - 1 - r a 1 ∧ r a 5 = a - 1 - r a 2 := by
     obtain ⟨h2, h3, h4, h5, h6⟩ := hh
-    have h1 := hstep a 1 ha hcop
-    have h2' := hstep a 2 ha hcop
-    have h3' := hstep a 3 ha hcop
-    have h4' := hstep a 4 ha hcop
-    have h5' := hstep a 5 ha hcop
+    have h1 := hstep a 1 ha
+    have h2' := hstep a 2 ha
+    have h3' := hstep a 3 ha
+    have h4' := hstep a 4 ha
+    have h5' := hstep a 5 ha
     simp only [Nat.reduceAdd, h2, h3, h4, h5, h6, pow_one, Nat.mod_eq_of_lt ha,
       Nat.cast_sub (le_of_lt hd), Nat.cast_sub (le_of_lt ha), Nat.cast_sub (by omega : 1 ≤ n),
       Nat.cast_one] at h1 h2' h3' h4' h5'

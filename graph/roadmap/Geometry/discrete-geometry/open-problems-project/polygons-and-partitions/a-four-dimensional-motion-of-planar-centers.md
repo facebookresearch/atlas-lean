@@ -6,15 +6,7 @@ $$
 x_i(t)=\bigl(m_i+\cos(\pi t)d_i,\ \sin(\pi t)d_i\bigr),\qquad 0\leq t\leq1,
 $$
 
-are analytic, join $(p_i,0)$ to $(q_i,0)$, and make every pairwise distance nonincreasing. They need not stay in the original plane.
-
-## Depends on
-
-- [Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md): the distances at the two ends are ordered pair by pair.
-
-## Proof depends on
-
-For a pair $i,j$ put $A=\|p_i-p_j\|^2$ and $B=\|q_i-q_j\|^2$. Expanding the squared distance in the two orthogonal factors gives $(A+B+(A-B)\cos(\pi t))/2$. Since $A\geq B$ and the cosine decreases from $1$ to $-1$ on this parameter interval, the squared distance, and hence the distance, is nonincreasing.
+are analytic, join $(p_i,0)$ to $(q_i,0)$, and make every pairwise distance nonincreasing.
 
 ## Sources
 

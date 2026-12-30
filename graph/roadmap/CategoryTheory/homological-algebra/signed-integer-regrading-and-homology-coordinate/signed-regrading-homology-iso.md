@@ -2,4 +2,5 @@
 
 The homology isomorphism of signed regrading.
 
-In an abelian category, the signed three-term comparison gives H^k(C^d) ≅ H_{d−k}(C).
+In a preadditive category with homology, the signed three-term comparison gives
+H^k(C^d) ≅ H_{d−k}(C). Every abelian category is a special case.

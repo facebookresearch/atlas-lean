@@ -49,6 +49,25 @@ If $K=0$, treat it separately without taking a maximum over an empty family: the
 ## Depends on
 
 - [Stationary-kernel discretization for pairwise SMC hidden Markov models](pairwise-smc-hmm-psmc-discretized-tmrca-hidden-s.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Exponential law](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
+- [Distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
+
+## Proof depends on
+
+- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Closed tail probability of the unit exponential law](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-martingale-remainder-and-bootstrap/measure-ici.md)
+- [Open tail probability of the unit exponential law](../../../../Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-martingale-remainder-and-bootstrap/measure-real-ioi.md)
+- [Maximal total variation distance characterizes mutual singularity](../../../../MeasureTheory/absolute-continuity-densities/variation-distance-overlap/mutually-singular-iff-tv-dist-eq-mass-ad.md)
+- [Total variation norm is twice the supremum over events](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
+- [Convergence in distribution through bounded continuous functions](../../../../Probability/convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md)
+- [Integrals against the exponential law](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-exp-measure-eq-set-integral.md)
+- [Integrating against a measure with a density](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+- [Lebesgue measure of a left-closed, right-open interval](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/left-closed-interval.md)
+- [Integral of a constant](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Total variation of a measure given by an integrable density](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/density-variation.md)
 
 ## Sources
 

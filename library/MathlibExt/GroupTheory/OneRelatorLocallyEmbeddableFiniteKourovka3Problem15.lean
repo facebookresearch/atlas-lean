@@ -25,8 +25,8 @@ product-preserving map of a specified finite subset into a finite group.
 ## References
 
 * E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
-  Notebook*, 21st issue, Archive of Solved Problems, Problem 3.15(a) (M. I. Kargapolov),
-  https://arxiv.org/html/1401.0300v49#p1508. It records Yu. I. Merzlyakov's (1969)
+  Notebook*, 21st issue, Archive of Solved Problems, Problem 3.15(a) (M. I. Kargapolov).
+  It records Yu. I. Merzlyakov's (1969)
   finite-submodel obstruction for $\mathrm{BS}(2,3)$; here the words are separated by permutations.
 * A. I. Budkin and V. A. Gorbunov, *Quasivarieties of algebraic systems*, Algebra and Logic **14**
   (1975), no. 2, 73–84, https://doi.org/10.1007/BF01668420, cited by the Archive for the negative
@@ -175,20 +175,17 @@ private theorem finite_conj_commute {A : Type} [Group A] [Finite A] {a b : A}
   rw [hc]
   exact ((Commute.refl b).pow_left 3).pow_left _
 
-/-- **The Baumslag–Solitar group $\mathrm{BS}(2,3)$ is not LEF.** Some finite subset of this group
-admits no injective map into a finite group that preserves its products. -/
-theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := by
+-- The obstruction survives in any quotient where the two words remain distinct.
+public theorem not_locallyEmbeddable_of {G : Type} [Group G] {a b : G}
+    (h : a * b ^ 2 = b ^ 3 * a) (hnc : ¬ Commute (a * b * a⁻¹) b) :
+    ¬ IsLocallyEmbeddableIntoFinite G := by
   classical
-  intro h
-  let a : BS23 := PresentedGroup.of 0
-  let b : BS23 := PresentedGroup.of 1
+  intro hG
   let c := a * b * a⁻¹
   -- Include the factors and products needed for the relator and the two separated words.
-  let M : Finset BS23 := {1, a, a⁻¹, b, b ^ 2, b ^ 3, a * b ^ 2, b ^ 3 * a,
+  let M : Finset G := {1, a, a⁻¹, b, b ^ 2, b ^ 3, a * b ^ 2, b ^ 3 * a,
     a * b, c, c * b, b * c}
-  obtain ⟨A, _, _, f, hinj, htable⟩ := isLocallyEmbeddableIntoFinite_iff_mul_eq.mp h M
-  have hmul (x : BS23) (hx : x ∈ M) (y : BS23) (hy : y ∈ M)
-      (hxy : x * y ∈ M) : f (x * y) = f x * f y := ((htable x hx y hy (x * y) hxy).2 rfl).symm
+  obtain ⟨A, _, _, f, hinj, hmul⟩ := hG M
   have h1 : f 1 = 1 := by
     have he := hmul 1 (by simp [M]) 1 (by simp [M]) (by simp [M])
     exact mul_left_cancel (by simpa only [mul_one, one_mul] using he.symm)
@@ -206,7 +203,7 @@ theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := b
     calc
       f a * f b ^ 2 = f (a * b ^ 2) := by rw [← h2, hmul _ (by simp [M]) _ (by simp [M])
         (by simp [M])]
-      _ = f (b ^ 3 * a) := congrArg f bs23_relation
+      _ = f (b ^ 3 * a) := congrArg f h
       _ = f b ^ 3 * f a := by rw [hmul _ (by simp [M]) _ (by simp [M]) (by simp [M]), h3]
   have hc : f c = f a * f b * (f a)⁻¹ := by
     dsimp only [c]
@@ -214,10 +211,15 @@ theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := b
       hmul _ (by simp [M]) _ (by simp [M]) (by simp [M]), hi]
   have hcb := hmul c (by simp [M]) b (by simp [M]) (by simp [M])
   have hbc := hmul b (by simp [M]) c (by simp [M]) (by simp [M])
-  apply bs23_conj_not_commute
+  apply hnc
   apply hinj (x₁ := c * b) (x₂ := b * c) (by simp [M]) (by simp [M])
   rw [hcb, hbc, hc]
   exact (finite_conj_commute hrel).eq
+
+/-- **The Baumslag–Solitar group $\mathrm{BS}(2,3)$ is not LEF.** Some finite subset of this group
+admits no injective map into a finite group that preserves its products. -/
+theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := by
+  exact not_locallyEmbeddable_of bs23_relation bs23_conj_not_commute
 
 /--
 **Negation of Kourovka 3.15(a) on local embeddability of one-relator groups, as a statement.**

@@ -5,14 +5,12 @@ Let $D:B\to B$ be a derivation of a commutative ring with identity. It is **loca
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [A relative derivation with values in a semimodule](../../differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md), with $R=\mathbb{Z}$ and $A=M=B$
+- [Definition of iteration of a self-map](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/definition-of-iteration-of-a-self-map.md), applied to $D:B\to B$
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-The remaining local prerequisite is a statement defining a derivation and its iterates as maps from the ring to itself.
 
 ## Sources
 

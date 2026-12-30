@@ -12,6 +12,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [A function continuous on $[0,1]$ with vanishing moments is zero on $[0,1]$](eq-on-zero-of-integral-mul-pow-eq-zero.md)
 - [Cauchy's formula for the twice-iterated integral](interval-integral-interval-integral-eq-i.md)
 - [Derivative of an interval integral at the upper endpoint](derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Almost-everywhere derivative of a Banach-valued interval integral](ae-derivative-of-a-banach-valued-interval-integral.md)
 - [The integral of $x f(x) f'(x)$ equals $-1/2$](integral-mul-mul-deriv-eq-neg-half.md)
 - [Uniformly continuous integrable functions vanish at infinity](tendsto-cocompact-zero-of-integrable.md)
 - [Change of variables in the Lebesgue integral on the line](change-of-variables-on-an-interval.md)

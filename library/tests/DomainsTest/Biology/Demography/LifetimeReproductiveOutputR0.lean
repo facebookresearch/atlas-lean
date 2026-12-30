@@ -60,7 +60,7 @@ theorem mean_witness : lifetimeMoments (μW (Measure.dirac 2)) 1 0 = 2 := by
 
 -- The theorem then gives `R₀ = 2` for `F = e₀ (2)ᵀ` and `U = 0`.
 example : R0 (vecMulVec (Pi.single 0 1) ![(2 : ℝ)]) (1 - 0) = 2 := by
-  have h := lifetime_reproductive_output_R0 1 1 one_pos one_pos 0 1 colStochastic
+  have h := lifetime_reproductive_output_R0 1 1 0 1 colStochastic
     spectralRadius_lt (qW (Measure.dirac 2)) (μW (Measure.dirac 2))
     (isRewardProcess (Measure.dirac 2) fun k _ => integrable_dirac (by simp))
   dsimp only at h

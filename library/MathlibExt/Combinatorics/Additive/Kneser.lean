@@ -465,103 +465,27 @@ private lemma disjoint_smul_mulStab
   exact subset_trans has hst
 
 @[to_additive]
-private lemma disjoint_mul_sub_card_le
-    {α : Type*} [CommGroup α] [DecidableEq α] {a : α} (b : α) {s t C : Finset α} (has : a ∈ s)
-    (hsC : Disjoint t (a • C.mulStab))
-    (hst : (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab ⊆ C.mulStab) :
-    (#C.mulStab : ℤ) -
-        #(s ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab) ≤
-      #((s ∪ t) * C.mulStab) -
-        #((s ∪ t) * (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab) := by
-  obtain rfl | hC := C.eq_empty_or_nonempty
-  · simp
-  calc
-    (#C.mulStab : ℤ) -
-          #(s ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab) =
-        #(a • C.mulStab \
-            (s ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab)) := by
-      rw [card_sdiff_of_subset
-          (subset_trans (mul_subset_mul_left hst)
-            (subset_trans (mul_subset_mul_right inter_subset_right) _)),
-        card_smul_finset, Int.ofNat_sub]
-      · apply le_trans (card_le_card (mul_subset_mul_left hst))
-        apply
-          le_trans (card_le_card inter_mul_subset)
-            (le_of_le_of_eq (card_le_card inter_subset_right) _)
-        rw [smul_mul_assoc, mulStab_mul_mulStab, card_smul_finset]
-      · simp only [smul_mul_assoc, mulStab_mul_mulStab, Subset.rfl]
-    _ ≤ #((s ∪ t) * C.mulStab) -
-          #((s ∪ t) * (s ∩ a • C.mulStab * (t ∩ b • C.mulStab)).mulStab) := by
-      rw [← Int.ofNat_sub (card_le_card (mul_subset_mul_left hst)),
-        ← card_sdiff_of_subset (mul_subset_mul_left hst)]
-      norm_cast
-      gcongr #?_
-      refine fun x hx => mem_sdiff.mpr ⟨?_, ?_⟩
-      · apply smul_finset_subset_smul (mem_union_left t has) (mem_sdiff.mp hx).1
-      have hx' := (mem_sdiff.mp hx).2
-      contrapose hx'
-      obtain ⟨y, hyst, d, hd, hxyd⟩ := mem_mul.mp hx'
-      obtain ⟨c, hc, hcx⟩ := mem_smul_finset.mp (mem_sdiff.mp hx).1
-      rw [← hcx, ← eq_mul_inv_iff_mul_eq] at hxyd
-      have hyC : y ∈ a • C.mulStab := by
-        rw [hxyd, smul_mul_assoc, smul_mem_smul_finset_iff, ← mulStab_mul_mulStab]
-        apply mul_mem_mul hc ((mem_mulStab hC).mpr (inv_smul_eq_iff.mpr _))
-        exact Eq.symm ((mem_mulStab hC).mp (hst hd))
-      replace hyst : y ∈ s := by
-        apply or_iff_not_imp_right.mp (mem_union.mp hyst)
-        contrapose hsC
-        exact not_disjoint_iff.mpr ⟨y, hsC, hyC⟩
-      rw [eq_mul_inv_iff_mul_eq, hcx] at hxyd
-      rw [← hxyd]
-      exact mul_mem_mul (mem_inter.mpr ⟨hyst, hyC⟩) hd
-
-@[to_additive]
 private lemma inter_mul_sub_card_le
-    {α : Type*} [CommGroup α] [DecidableEq α] {a : α} {s t C : Finset α} (has : a ∈ s)
-    (hst : (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab ⊆ C.mulStab) :
-    (#C.mulStab : ℤ) -
-          #(s ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) -
-        #(t ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) ≤
-      #((s ∪ t) * C.mulStab) -
-        #((s ∪ t) * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) := by
-  obtain rfl | hC := C.eq_empty_or_nonempty
-  · simp
-  calc
-    (#C.mulStab : ℤ) -
-            #(s ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) -
-          #(t ∩ a • C.mulStab * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) ≤
-        #(a • C.mulStab \
-            ((s ∩ a • C.mulStab ∪ t ∩ a • C.mulStab) *
-              (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab)) := by
-      rw [card_sdiff_of_subset, Int.ofNat_sub (card_le_card _), card_smul_finset]
-      · grw [union_mul, le_sub_iff_add_le, card_union_le]
-        norm_num
-      all_goals
-        apply subset_trans (mul_subset_mul_left hst)
-        rw [← union_inter_distrib_right]
-        refine subset_trans (mul_subset_mul_right inter_subset_right) ?_
-        simp only [smul_mul_assoc, mulStab_mul_mulStab, Subset.rfl]
-    _ ≤ #((s ∪ t) * C.mulStab) -
-          #((s ∪ t) * (s ∩ a • C.mulStab * (t ∩ a • C.mulStab)).mulStab) := by
-      rw [← Int.ofNat_sub (card_le_card (mul_subset_mul_left hst)),
-        ← card_sdiff_of_subset (mul_subset_mul_left hst)]
-      norm_cast
-      apply card_le_card
-      refine fun x hx => mem_sdiff.mpr ⟨?_, ?_⟩
-      · apply smul_finset_subset_smul (mem_union_left t has) (mem_sdiff.mp hx).1
-      have hx' := (mem_sdiff.mp hx).2
-      contrapose hx'
-      rw [← union_inter_distrib_right]
-      obtain ⟨y, hyst, d, hd, hxyd⟩ := mem_mul.mp hx'
-      obtain ⟨c, hc, hcx⟩ := mem_smul_finset.mp (mem_sdiff.mp hx).1
-      rw [← hcx, ← eq_mul_inv_iff_mul_eq] at hxyd
-      have hyC : y ∈ a • C.mulStab := by
-        rw [hxyd, smul_mul_assoc, smul_mem_smul_finset_iff, ← mulStab_mul_mulStab]
-        apply mul_mem_mul hc ((mem_mulStab hC).mpr (inv_smul_eq_iff.mpr _))
-        exact Eq.symm ((mem_mulStab hC).mp (hst hd))
-      rw [eq_mul_inv_iff_mul_eq, hcx] at hxyd
-      rw [← hxyd]
-      exact mul_mem_mul (mem_inter.mpr ⟨hyst, hyC⟩) hd
+    {α : Type*} [CommGroup α] [DecidableEq α] {a : α} {s t C D : Finset α}
+    (ha : a ∈ s ∪ t) (hD : D ⊆ C.mulStab) :
+    (#C.mulStab : ℤ) - #(s ∩ a • C.mulStab * D) - #(t ∩ a • C.mulStab * D) ≤
+      #((s ∪ t) * C.mulStab) - #((s ∪ t) * D) := by
+  have hu : #(a • C.mulStab ∪ (s ∪ t) * D) ≤ #((s ∪ t) * C.mulStab) :=
+    card_le_card (union_subset (smul_finset_subset_smul ha) (mul_subset_mul_left hD))
+  have hi : #(a • C.mulStab ∩ ((s ∪ t) * D)) ≤
+      #(s ∩ a • C.mulStab * D) + #(t ∩ a • C.mulStab * D) := by
+    refine le_trans ?_ (card_union_le _ _)
+    rw [← union_mul, ← union_inter_distrib_right]
+    apply card_le_card
+    intro x hx
+    obtain ⟨hxC, hxD⟩ := mem_inter.mp hx
+    obtain ⟨y, hy, d, hd, rfl⟩ := mem_mul.mp hxD
+    refine mul_mem_mul (mem_inter.mpr ⟨hy, ?_⟩) hd
+    rw [← smul_mem_smul_finset_iff d, smul_comm d a, smul_mulStab (hD hd), smul_eq_mul, mul_comm]
+    exact hxC
+  have hcard := card_union_add_card_inter (a • C.mulStab) ((s ∪ t) * D)
+  rw [card_smul_finset] at hcard
+  omega
 
 @[to_additive sumset_card_lt]
 private lemma product_card_lt
@@ -678,7 +602,7 @@ private theorem mul_kneser
   have ht₁ne : t₁.Nonempty := ⟨_, hbt₁⟩
   set C₁ := C ∪ s₁ * t₁
   set C₂ := C ∪ s₂ * t₂
-  set H₁ := (s₁ * t₁).mulStab with hH₁
+  set H₁ := (s₁ * t₁).mulStab
   set H₂ := (s₂ * t₂).mulStab
   have hC₁st : C₁ ⊆ s * t := union_subset hCst (mul_subset_mul hs₁s ht₁t)
   have hC₂st : C₂ ⊆ s * t := union_subset hCst (mul_subset_mul hs₂s ht₂t)
@@ -699,27 +623,23 @@ private theorem mul_kneser
   have aux1₁ :=
     mul_aux1 (ih _ _ hst₁) hCcard
       (not_le.1 fun h => hCmin _ (hC₁stab.trans_ssubset hH₁H) ⟨hC₁st, h⟩) hC₁stab hCst₁
+  have ha_bound := inter_mul_sub_card_le (mem_union_left t ha) hH₁H.subset
+  rw [← hH, ← hs₁, ← ht₂] at ha_bound
   obtain ht₂ | ht₂ne := t₂.eq_empty_or_nonempty
-  · have aux₁_contr :=
-      disjoint_mul_sub_card_le b (hs₁s has₁) (disjoint_iff_inter_eq_empty.2 ht₂) hH₁H.subset
-    linarith [aux1₁, aux₁_contr, Int.natCast_nonneg #(t₁ * (s₁ * t₁).mulStab)]
-  obtain hs₂ | hs₂ne := s₂.eq_empty_or_nonempty
-  · have aux1₁_contr :
-      (#C.mulStab : ℤ) - #(t₁ * (s₁ * t₁).mulStab) ≤
-        #((s ∪ t) * C.mulStab) - #((s ∪ t) * (s₁ * t₁).mulStab) := by
-      simpa [union_comm, mul_comm s₁ t₁] using
-        disjoint_mul_sub_card_le a (ht₁t hbt₁) (disjoint_iff_inter_eq_empty.2 hs₂)
-          (by rw [mul_comm]; exact hH₁H.subset)
-    linarith [aux1₁, aux1₁_contr, Int.natCast_nonneg #(s₁ * (s₁ * t₁).mulStab)]
+  · rw [ht₂, empty_mul, card_empty, Nat.cast_zero, sub_zero] at ha_bound
+    linarith only [aux1₁, ha_bound, Int.natCast_nonneg #(t₁ * H₁)]
+  obtain hs₂_empty | hs₂ne := s₂.eq_empty_or_nonempty
+  · have hb_bound := inter_mul_sub_card_le (mem_union_right s hb) hH₁H.subset
+    rw [← hH, ← hs₂, hs₂_empty, empty_mul, card_empty, Nat.cast_zero, sub_zero, ← ht₁] at hb_bound
+    linarith only [aux1₁, hb_bound, Int.natCast_nonneg #(s₁ * H₁)]
   have hC₂stab : C₂.mulStab = H₂ := mulStab_union hs₂ne ht₂ne (by rwa [mul_comm]) hCst₂
   have hH₂H : H₂ ⊂ H := mulStab_mul_ssubset_mulStab hs₂ne ht₂ne (by rwa [mul_comm])
   have aux1₂ :=
     mul_aux1 (ih _ _ hst₂) hCcard
       (not_le.1 fun h => hCmin _ (hC₂stab.trans_ssubset hH₂H) ⟨hC₂st, h⟩) hC₂stab hCst₂
   obtain habH | habH := eq_or_ne (a • H) (b • H)
-  · rw [hH₁, hs₁, ht₁, ← habH, hH] at hH₁H
-    refine aux1₁.not_ge ?_
-    simp only [hs₁, ht₁, ← habH, inter_mul_sub_card_le (hs₁s has₁) hH₁H.subset, H]
+  · rw [ht₂, habH, ← ht₁] at ha_bound
+    exact aux1₁.not_ge ha_bound
   set S := a • H \ (s₁ ∪ t₂) with hS
   set T := b • H \ (s₂ ∪ t₁) with hT
   have hST : Disjoint S T :=

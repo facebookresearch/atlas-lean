@@ -301,94 +301,59 @@ theorem deliver_eq_none_iff {id : Fin (n + 1) → ℕ} {s : State n} {k : Fin (n
     simp only [h, reduceCtorEq, iff_false]
     split_ifs <;> simp
 
+-- Removing the oldest message subtracts its weight at the receiving process.
+private theorem chanSum_pop (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    {c : Fin (n + 1) → List (Fin (n + 1))} {k j : Fin (n + 1)} {rest : List (Fin (n + 1))}
+    (hc : c k = j :: rest) : chanSum w (Function.update c k rest) + w k j = chanSum w c := by
+  have hu := chanSum_update w c k rest
+  rw [hc, List.map_cons, List.sum_cons, ← add_assoc] at hu
+  exact Nat.add_right_cancel hu
+
+-- Appending a message adds its weight at the new channel.
+private theorem chanSum_append (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    (c : Fin (n + 1) → List (Fin (n + 1))) (k j : Fin (n + 1)) :
+    chanSum w (Function.update c k (c k ++ [j])) = chanSum w c + w k j := by
+  have hu := chanSum_update w c k (c k ++ [j])
+  rw [List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
+    add_comm _ (w k j), ← add_assoc] at hu
+  exact Nat.add_right_cancel hu
+
+-- A delivery replaces the head's weight by its weight at the successor only if forwarded.
+private theorem chanSum_deliver (w : Fin (n + 1) → Fin (n + 1) → ℕ)
+    {id : Fin (n + 1) → ℕ} {s t : State n} {k j : Fin (n + 1)} {rest : List (Fin (n + 1))}
+    (hc : s.chan k = j :: rest) (h : deliver id s k = some t) :
+    chanSum w t.chan + w k j = chanSum w s.chan + (if id k < id j then w (succ k) j else 0) := by
+  simp only [deliver, hc] at h
+  by_cases hlt : id k < id j
+  · rw [ite_eq_left hlt] at h ⊢
+    rw [← Option.some.inj h]
+    dsimp only
+    rw [chanSum_append, add_right_comm, chanSum_pop w hc]
+  · rw [ite_eq_right hlt] at h ⊢
+    rw [add_zero]
+    split at h <;> rw [← Option.some.inj h] <;> exact chanSum_pop w hc
+
 -- One delivery: how the potential, the messages in flight and the forwards change.
 private theorem step_counts {id : Fin (n + 1) → ℕ} {s t : State n} {k : Fin (n + 1)} (hs : Inv id s)
     (h : deliver id s k = some t) :
     potential id t + 1 = potential id s ∧
       ∃ j rest, s.chan k = j :: rest ∧
         inFlight t + 1 = inFlight s + (if id k < id j then 1 else 0) := by
-  unfold deliver at h
-  split at h
-  · simp at h
-  · rename_i j rest hchan
-    have hjk : j ∈ s.chan k := by rw [hchan]; simp
-    have htrav := travelled_le_hops hs hjk
-    refine (fun hp hf => ⟨hp, j, rest, hchan, hf⟩) ?_ ?_ <;>
-    · split_ifs at h with hlt heq
-      · -- forward
-        have ht := (Option.some.inj h).symm
-        have hjne : k ≠ j := fun he => by rw [he] at hlt; exact lt_irrefl _ hlt
-        have hsk : succ k ≠ k := fun hs' => hjne (eq_of_succ_eq_self hs' j).symm
-        have hts : travelled j (succ k) = travelled j k + 1 := by
-          rw [travelled_succ hjne, travelled_of_ne hjne]
-        have hck : Function.update s.chan k rest (succ k) = s.chan (succ k) :=
-          Function.update_of_ne hsk _ _
-        have htc : t.chan = Function.update (Function.update s.chan k rest) (succ k)
-            (s.chan (succ k) ++ [j]) := by rw [ht]; simp only [hck]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           have h2 := chanSum_update (weight id) (Function.update s.chan k rest) (succ k)
-             (s.chan (succ k) ++ [j])
-           rw [hchan] at h1
-           rw [hck] at h2
-           simp only [List.map_cons, List.sum_cons, List.map_append, List.map_nil,
-             List.sum_append, List.sum_nil] at h1 h2
-           have hw : weight id (succ k) j + 1 = weight id k j := by
-             unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           have h2 := chanSum_update (fun _ _ => 1) (Function.update s.chan k rest) (succ k)
-             (s.chan (succ k) ++ [j])
-           rw [hchan] at h1
-           rw [hck] at h2
-           simp only [List.map_cons, List.sum_cons, List.map_append, List.map_nil,
-             List.sum_append, List.sum_nil] at h1 h2
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
-      · -- leader
-        have ht := (Option.some.inj h).symm
-        have heqh : travelled j k = hops id j := by
-          rw [heq] at htrav ⊢
-          exact le_antisymm htrav (hops_le_travelled (heq ▸ hlt))
-        have htc : t.chan = Function.update s.chan k rest := by rw [ht]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           have hw : weight id k j = 1 := by unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
-      · -- discard
-        have ht := (Option.some.inj h).symm
-        have heqh : travelled j k = hops id j := le_antisymm htrav (hops_le_travelled hlt)
-        have htc : t.chan = Function.update s.chan k rest := by rw [ht]
-        first
-        | (have h1 := chanSum_update (weight id) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           have hw : weight id k j = 1 := by unfold weight; omega
-           unfold potential
-           rw [htc]
-           omega)
-        | (have h1 := chanSum_update (fun _ _ => 1) s.chan k rest
-           rw [hchan] at h1
-           simp only [List.map_cons, List.sum_cons] at h1
-           unfold inFlight
-           rw [htc]
-           simp only [hlt, ↓reduceIte]
-           omega)
+  have hne : s.chan k ≠ [] := fun hc => by simp [deliver, hc] at h
+  obtain ⟨j, rest, hc⟩ := List.exists_cons_of_ne_nil hne
+  refine ⟨?_, j, rest, hc, chanSum_deliver (fun _ _ => 1) hc h⟩
+  have htrav := travelled_le_hops hs (show j ∈ s.chan k by simp [hc])
+  have hw : weight id k j = 1 + (if id k < id j then weight id (succ k) j else 0) := by
+    unfold weight
+    split_ifs with hlt
+    · have hkj : k ≠ j := ne_of_apply_ne id hlt.ne
+      rw [travelled_succ hkj, ← travelled_of_ne hkj]
+      omega
+    · have := hops_le_travelled hlt
+      omega
+  have hp := chanSum_deliver (weight id) hc h
+  rw [hw, ← add_assoc] at hp
+  exact Nat.add_right_cancel hp
 
 -- Initially the potential is the total of the hops.
 private theorem potential_initial (id : Fin (n + 1) → ℕ) :

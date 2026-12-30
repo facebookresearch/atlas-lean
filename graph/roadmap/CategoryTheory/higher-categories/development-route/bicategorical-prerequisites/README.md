@@ -7,6 +7,8 @@ The pages below state definitions and results for bicategories, their functors, 
 - [Postcomposition between hom-categories](postcomposing.md)
 - [Lax functor between bicategories](lax-functors.md)
 - [Adjunction in a bicategory](adjunctions.md)
+- [Existence of a left adjoint of a one-cell](existence-of-a-left-adjoint-of-a-one-cell.md)
+- [Existence of a right adjoint of a one-cell](existence-of-a-right-adjoint-of-a-one-cell.md)
 - [Adjoint equivalence in a bicategory](adjoint-equivalences.md)
 - [Mate equivalence in a bicategory](mates.md)
 - [Mates preserve vertical pasting](mates-vertical-pasting.md)

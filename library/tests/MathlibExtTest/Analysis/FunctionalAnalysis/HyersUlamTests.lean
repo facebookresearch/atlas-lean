@@ -102,7 +102,7 @@ example : ∃ A : ℝ →L[ℝ] ℝ, A = ContinuousLinearMap.id ℝ ℝ ∧
     simp
   have hcont : ContinuousAt (fun x : ℝ => x) 0 := continuousAt_id
   obtain ⟨A, hA⟩ := exists_continuousLinearMap_of_additive_defect_of_continuousAt
-    (f := fun x : ℝ => x) (δ := 0) le_rfl hdef hcont
+    (f := fun x : ℝ => x) (δ := 0) hdef hcont
   have hAeq : A = ContinuousLinearMap.id ℝ ℝ := by
     refine ContinuousLinearMap.ext fun x => ?_
     have h := hA x

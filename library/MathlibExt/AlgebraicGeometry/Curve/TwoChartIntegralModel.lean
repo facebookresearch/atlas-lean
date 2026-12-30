@@ -73,8 +73,15 @@ public abbrev chartIncl {S S' : Set F} (h : S ⊆ S') : chartAlg R F S →ₐ[R]
 
 variable {R F j}
 
-public theorem exists_pow_mul_mem_adjoin {S : Set F} {s : F} (hs : s ∈ S) (hs0 : s ≠ 0) {x : F}
+public theorem exists_pow_mul_mem_adjoin {S : Set F} {s : F} (hs : s ∈ S) {x : F}
     (hx : x ∈ Algebra.adjoin R (insert s⁻¹ S)) : ∃ n : ℕ, s ^ n * x ∈ Algebra.adjoin R S := by
+  by_cases hs0 : s = 0
+  · -- `s = 0`: then `insert s⁻¹ S = insert 0 S` generates `Algebra.adjoin R S`, so `n = 0` works.
+    subst hs0
+    rw [inv_zero] at hx
+    exact ⟨0, by
+      rw [pow_zero, one_mul]
+      exact Algebra.adjoin_le (Set.insert_subset_iff.mpr ⟨zero_mem _, Algebra.subset_adjoin⟩) hx⟩
   have hsA : s ∈ Algebra.adjoin R S := Algebra.subset_adjoin hs
   obtain ⟨n, hn⟩ := Algebra.pow_smul_mem_of_smul_subset_of_mem_adjoin s (insert s⁻¹ S)
     (Algebra.adjoin R S) (by
@@ -98,7 +105,7 @@ public theorem isLocalization_away_adjoin {S T : Set F} {s : F} (hs : s ∈ S) (
     refine (IsUnit.of_mul_eq_one ⟨s⁻¹, Algebra.subset_adjoin hsT⟩ (Subtype.ext ?_)).pow n
     exact mul_inv_cancel₀ hs0
   · intro z
-    obtain ⟨n, hn⟩ := exists_pow_mul_mem_adjoin hs hs0 (Algebra.adjoin_mono hTS z.2)
+    obtain ⟨n, hn⟩ := exists_pow_mul_mem_adjoin hs (Algebra.adjoin_mono hTS z.2)
     refine ⟨(⟨s ^ n * z, hn⟩, ⟨⟨s, Algebra.subset_adjoin hs⟩ ^ n, n, rfl⟩), Subtype.ext ?_⟩
     exact mul_comm _ _
   · intro x y h

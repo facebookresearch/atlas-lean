@@ -21,11 +21,10 @@ private theorem sqrt_two_inv_add_inv : (√2)⁻¹ + (2 + √2)⁻¹ = 1 := by
 
 -- For α = √2 the conjugate exponent is β = 2 + √2, so β - 2 = α: the right-hand side is the
 -- Beatty sequence of α itself.
-private theorem sqrt_two {n : ℤ} (hn : 0 < n) :
+private theorem sqrt_two {n : ℤ} :
     ⌊(√2)⁻¹ * (beattySeq (2 + √2) n : ℝ)⌋ - ⌊(√2)⁻¹ * ((beattySeq (√2) n + 1 : ℤ) : ℝ)⌋ =
       beattySeq (√2) n := by
-  have h := beatty_floor_inv_sub_eq_floor_sub_two irrational_sqrt_two one_lt_sqrt_two
-    (by linarith [sqrt_two_lt_three_halves]) sqrt_two_inv_add_inv hn
+  have h := beatty_floor_inv_sub_eq_floor_sub_two one_lt_sqrt_two sqrt_two_inv_add_inv (n := n)
   rwa [add_sub_cancel_left] at h
 
 -- At n = 3 the terms are a₃ = ⌊3√2⌋ = 4 and b₃ = ⌊3(2 + √2)⌋ = 10.
@@ -40,7 +39,7 @@ example : ⌊(√2)⁻¹ * 10⌋ - ⌊(√2)⁻¹ * 5⌋ = 4 := by
     rw [beattySeq, Int.floor_eq_iff]
     push_cast
     constructor <;> linarith
-  have h := sqrt_two (n := 3) (by decide)
+  have h := sqrt_two (n := 3)
   rw [ha, hb] at h
   norm_num at h
   exact h

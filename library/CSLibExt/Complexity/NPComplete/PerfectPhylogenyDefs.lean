@@ -15,10 +15,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # PERFECT PHYLOGENY: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PerfectPhylogenyWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PerfectPhylogenyWanted` states the problem and the encoding
-conventions that these definitions follow.
+A well-formed instance describes a nonempty list of species by their character states.
+The decision problem rejects malformed inputs and requires every state class to induce a
+preconnected subgraph of a single tree.
 
 Source:
 H. L. Bodlaender, M. R. Fellows, and T. J. Warnow, "Two strikes against perfect phylogeny",

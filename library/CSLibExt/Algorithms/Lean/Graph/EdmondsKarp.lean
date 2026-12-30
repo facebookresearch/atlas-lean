@@ -452,7 +452,7 @@ private theorem localDelta_swap {V : Type*} [DecidableEq V]
     by_cases hvu : u = second ∧ v = first <;>
       simp [huv, hvu, and_comm]
 
-private theorem edgeDelta_swap {V : Type*} [DecidableEq V]
+theorem edgeDelta_swap {V : Type*} [DecidableEq V]
     (path : List V) (u v : V) :
     edgeDelta path v u = -edgeDelta path u v := by
   induction path with
@@ -924,17 +924,6 @@ def edmondsKarp {n : Nat} (capacity : Fin n → Fin n → Nat)
     (source sink : Fin n) : Flow n :=
   if source = sink then zeroFlow n
   else run capacity source sink (sourceCapacity capacity source + 1) (zeroFlow n)
-
-private theorem step_feasible {n : Nat}
-    (capacity : Fin n → Fin n → Nat) (source sink : Fin n)
-    (flow : Flow n) (feasible : IsFeasible capacity source sink flow) :
-    IsFeasible capacity source sink (step capacity source sink flow) := by
-  unfold step
-  split
-  · exact feasible
-  · rename_i path pathResult
-    exact augment_pathBottleneck_feasible capacity source sink flow feasible path
-      (shortestPath_sound pathResult).1
 
 private theorem run_feasible {n : Nat}
     (capacity : Fin n → Fin n → Nat) (source sink : Fin n)

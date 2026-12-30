@@ -9,7 +9,7 @@ in $b$.
 
 ## Related topics
 
-- [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+- [Virtual surplus maximization is revenue optimal](optimality-of-virtual-surplus-maximization.md)
 
 ## Sources
 

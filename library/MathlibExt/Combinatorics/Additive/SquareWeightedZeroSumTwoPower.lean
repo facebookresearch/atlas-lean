@@ -47,19 +47,17 @@ namespace MetaMathlibExt
 
 open scoped Pointwise
 
--- Keep the source's unit hypothesis even though the reduction hypothesis suffices.
-set_option linter.unusedVariables false in
 /-- **Square-weighted zero-sum free unit triples modulo even powers of two.** Let $r$ be a nonzero
-even natural number, and let $x_1, x_2, x_3$ be units of $\mathbb{Z}_{2^r}$ that are each
-congruent to $1$ modulo $4$. Write $S(2^r)$ for the set of nonzero squares in $\mathbb{Z}_{2^r}$.
-Then $(x_1, x_2, x_3)$ has no $S(2^r)$-weighted zero-sum subsequence: there are no non-empty set
-$J$ of indices and weights $a_j \in S(2^r)$ for $j \in J$ with $\sum_{j \in J} a_j x_j = 0$.
+even natural number, and let $x_1, x_2, x_3 \in \mathbb{Z}_{2^r}$ be elements each congruent to $1$
+modulo $4$ (which automatically makes each $x_i$ a unit in $\mathbb{Z}_{2^r}$). Write $S(2^r)$ for
+the set of nonzero squares in $\mathbb{Z}_{2^r}$. Then $(x_1, x_2, x_3)$ has no $S(2^r)$-weighted
+zero-sum subsequence: there are no non-empty set $J$ of indices and weights $a_j \in S(2^r)$ for
+$j \in J$ with $\sum_{j \in J} a_j x_j = 0$.
 
 Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
 Sequences 27 (2024), Article 24.6.6, Lemma 10. -/
 public theorem no_squareWeightedSubseq_three_units_twoPower (r : ℕ)
     (hr0 : r ≠ 0) (hrEven : Even r) (S : Fin 3 → ZMod (2 ^ r))
-    (hunit : ∀ i, IsUnit (S i))
     (hred : ∀ i, (ZMod.cast (S i) : ZMod 4) = 1) :
     ¬HasWeightedZeroSumSubseq (squareSet (2 ^ r)) S := by
   classical
@@ -204,15 +202,8 @@ public theorem exists_triple_avoiding_squareWeights_evenSquare (n : ℕ)
     by_cases hp₂ : p = 2
     · subst p
       apply no_squareWeightedSubseq_three_units_twoPower _ (by omega) ⟨k, by omega⟩ T
-      · intro j
-        change IsUnit (f (t j : ZMod n))
-        rw [map_natCast, ZMod.isUnit_natCast_iff_not_dvd_pow Nat.prime_two (by omega)]
-        intro hd
-        have heq := congrArg (ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)) (hmod₂ j)
-        simp only [map_natCast, map_one, (ZMod.natCast_eq_zero_iff _ _).mpr hd, zero_ne_one]
-          at heq
-      · intro j
-        simpa [residues] using hred j
+      intro j
+      simpa [residues] using hred j
     · let : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
       apply no_squareWeightedSubseq_pair_and_prime_of_reduction _ _ hp (by omega) ⟨k, by omega⟩
         (z p) (hz p hpm hp₂).1 (hz p hpm hp₂).2 T

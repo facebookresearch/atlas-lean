@@ -174,8 +174,13 @@ theorem truncatedDiscountedValue_eq_sum (γ : ℝ) (T : ℕ) :
       ring
 
 omit [DecidableEq S] in
--- With finitely many states and actions, the rewards are bounded.
-private theorem abs_reward_le_sum (s : S) (a : A) :
+/-- **Every reward of a Markov decision process with finitely many states and actions is at most,
+in absolute value, the sum of the absolute values of all its rewards.** Let a Markov decision
+process have finitely many states and actions and real rewards $r(s, a)$. Then
+$|r(s, a)| \le \sum_{s'} \sum_{a'} |r(s', a')|$ for every state $s$ and every action $a$.
+
+Source: derived here. -/
+theorem abs_reward_le_sum (s : S) (a : A) :
     |M.reward s a| ≤ ∑ s', ∑ a', |M.reward s' a'| :=
   (Finset.single_le_sum (f := fun a' => |M.reward s a'|) (fun _ _ => abs_nonneg _)
       (Finset.mem_univ a)).trans
@@ -243,27 +248,30 @@ theorem discountedValue_le_truncatedDiscountedValue_add {γ C : ℝ} (hγ0 : 0 �
         rw [tsum_mul_left, tsum_geometric_of_lt_one hγ0 hγ1, div_eq_mul_inv]
         ring
 
-/-- **Epsilon-horizon time truncation for a discounted Markov decision process.** Let $M$ be a
-stochastic Markov decision process with finitely many states and actions whose reward at each
-state $i$ is $R(i)$ whatever the action, with $0 \le R(i) \le R_{\max}$; let $0 \le \gamma < 1$ and
-$\varepsilon > 0$, and let $\pi$ be any history-dependent randomized policy. For a state $i$ and
-$T \in \mathbb{N}$ let $V^\pi(i, T)$ be the $T$-step discounted return of $\pi$ from $i$: the
-expectation of $R(i_1) + \gamma R(i_2) + \dots + \gamma^{T-1} R(i_T)$ over the paths
-$i_1 = i, i_2, i_3, \dots$ of $\pi$ started at $i$. Then, with no condition on $T$, for every
-state $i$ the limit $V^\pi(i) = \lim_{T \to \infty} V^\pi(i, T)$ exists and is the discounted
-value $\sum_{t \ge 0} \gamma^t \, \mathbb{E}[R(i_{t+1})]$ of $\pi$ from $i$. Moreover, for every
-$T \in \mathbb{N}$ such that $R_{\max} \le \varepsilon(1-\gamma)$ or
+/-- **Epsilon-horizon time truncation.** Let $M$ be a stochastic Markov decision process with
+finitely many states and actions whose reward at each state $i$ is $R(i)$ whatever the action, with
+$0 \le R(i) \le R_{\max}$; let $0 \le \gamma < 1$ and $\varepsilon > 0$, and let $\pi$ be any
+history-dependent randomized policy, which may be restricted to given sets of available actions at
+each state. For a state $i$ and $T \in \mathbb{N}$ let $V^\pi(i, T)$ be the $T$-step discounted
+return of $\pi$ from $i$: the expectation of $R(i_1) + \gamma R(i_2) + \dots + \gamma^{T-1} R(i_T)$
+over the paths $i_1 = i, i_2, i_3, \dots$ of $\pi$ started at $i$, which is $0$ for $T = 0$. Then,
+with no condition on $T$, for every state $i$ the limit $V^\pi(i) = \lim_{T \to \infty} V^\pi(i, T)$
+exists and is the discounted value $\sum_{t \ge 0} \gamma^t \, \mathbb{E}[R(i_{t+1})]$ of $\pi$ from
+$i$. Moreover, for every $T \in \mathbb{N}$ such that $R_{\max} \le \varepsilon(1-\gamma)$ or
 $$T \ge \frac{1}{1-\gamma}\,\log\frac{R_{\max}}{\varepsilon(1-\gamma)},$$
 the $\varepsilon$-horizon time with $\log$ the natural logarithm, every state $i$ satisfies
 $$V^\pi(i, T) \le V^\pi(i) \le V^\pi(i, T) + \varepsilon.$$
+With no states, both conclusions hold vacuously.
 
-Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Section 4, Lemma 2 and its proof, equations (9)–(14), with
-payoffs attached to states: the proof bounds the discounted tail along every path and averages over
-the paths of the policy. A. L. Strehl, L. Li and M. L. Littman, "Reinforcement Learning in Finite
-MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009), 2413–2444, proof of
-Theorem 10, which applies the lemma to every state and policy with rewards in the unit interval and
-$H = \frac{1}{1-\gamma}\ln\frac{1}{\varepsilon(1-\gamma)}$. -/
+Source: [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time*
+(Section 4, Lemma 2 and its proof, equations (9)–(14), pp. 215–216)][kearns2002nearoptimal], for
+any policy of their model, whose policies map states to actions (Definition 2, p. 212) and whose
+payoffs are random, attached to states, with means $R(i)$ between $0$ and $R_{\max}$ through which
+the returns are defined (Definitions 1 and 4, pp. 211–212); the rewards here are those means. The
+source defines $V^\pi(i)$ as the limit of the $T$-step returns (p. 213); that this limit exists is
+derived here. For $R_{\max} = 0$ the source's logarithm is undefined; that case, and the statement
+for history-dependent randomized policies, restricted to available actions or not, are derived
+here. -/
 theorem epsilon_horizon_truncation {R : S → ℝ} {Rmax γ ε : ℝ}
     (hR : ∀ s a, M.reward s a = R s) (hR0 : ∀ s, 0 ≤ R s) (hRmax : ∀ s, R s ≤ Rmax)
     (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) :

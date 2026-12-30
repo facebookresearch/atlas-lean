@@ -45,8 +45,8 @@ CC BY 4.0.
 
 Ranks `n` are arbitrary finite. Part (b) is stated for every rank and refuted, which says that
 for some finite rank no such pair exists ("not always"); the refutation works in rank three. The
-free metabelian group of rank `n` is `F_n / F_n''`. Part (a), for free groups, is not proved here
-and stays a wanted statement.
+free metabelian group of rank `n` is `F_n / F_n''`. Part (a), for free groups, is proved in
+`MathlibExt.GroupTheory.FreeGroupEndomorphismsDeterminedByTwoElementsKourovka13Problem66`.
 -/
 
 @[ext]

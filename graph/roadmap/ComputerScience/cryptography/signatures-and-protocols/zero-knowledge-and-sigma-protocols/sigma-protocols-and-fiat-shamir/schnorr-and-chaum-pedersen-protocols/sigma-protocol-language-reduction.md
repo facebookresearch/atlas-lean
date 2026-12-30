@@ -12,6 +12,10 @@ Conversations of $P$ are conversations of $P'$ on the mapped statement, so accep
 - [Completeness of a Sigma protocol](../../zero-knowledge-proofs/complete.md)
 - [Perfect special honest-verifier zero knowledge](../../zero-knowledge-proofs/special-hvzk.md)
 
+## Proof depends on
+
+- [Language reductions transfer special HVZK of Sigma protocols](sigma-protocol-language-reduction-special-hvzk.md)
+
 ## Sources
 
 - D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.

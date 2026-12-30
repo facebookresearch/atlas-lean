@@ -24,15 +24,15 @@ example : let G := invFun (fun w : Fin 2 → ℝ => w ^ 3)
     DifferentiableAt ℝ G (![1, -2] ^ (3 : ℕ)) ∧
       ¬DifferentiableAt ℝ G (![0, -2] ^ (3 : ℕ)) := by
   have hL := leftInverse_invFun (cube_properties 2).1.injective
-  refine ⟨(inverse_differentiableAt_iff hL ![1, -2]).mpr (fun i => ?_), fun hd => ?_⟩
+  refine ⟨(inverse_differentiableAt_iff ![1, -2] (.of_forall hL)).mpr (fun i => ?_), fun hd => ?_⟩
   · fin_cases i <;> norm_num
-  · exact ((inverse_differentiableAt_iff hL ![0, -2]).mp hd 0) rfl
+  · exact ((inverse_differentiableAt_iff ![0, -2] (.of_forall hL)).mp hd 0) rfl
 
 -- In dimension zero the coordinate condition is vacuous, so the non-differentiability claim
 -- does not mistakenly include the unique point of that space.
 example : DifferentiableAt ℝ (invFun (fun w : Fin 0 → ℝ => w ^ 3)) 0 := by
   have hL := leftInverse_invFun (cube_properties 0).1.injective
-  have h := (inverse_differentiableAt_iff hL (0 : Fin 0 → ℝ)).mpr (fun i => i.elim0)
+  have h := (inverse_differentiableAt_iff (0 : Fin 0 → ℝ) (.of_forall hL)).mpr (fun i => i.elim0)
   rw [zero_pow (by decide : 3 ≠ 0)] at h
   exact h
 

@@ -79,9 +79,8 @@ private theorem predictions :
     norm_num [prediction, parameters, latents, prior, WithLp.ofLp_smul, WithLp.ofLp_add]
 
 example : ∀ l : Fin 3, ((covariance l)⁻¹).PosDef := by
-  exact (neg_log_jointDensity_eq (L := 2) (by norm_num) (fun _ => 2) (by decide)
-    (fun _ => ℝ) prediction
-    (fun l t => ((contDiff_id.const_smul t).add contDiff_const)) parameters
+  exact (neg_log_jointDensity_eq (L := 2) (fun _ => 2)
+    (fun _ => ℝ) prediction parameters
     covariance covariance_pos prior).1
 
 example : -Real.log (jointDensity (fun _ => 2) (fun _ : Fin 2 => ℝ) prediction parameters
@@ -89,9 +88,8 @@ example : -Real.log (jointDensity (fun _ => 2) (fun _ : Fin 2 => ℝ) prediction
     (1583 / 60 : ℝ) + Real.log (4 * Real.pi) + Real.log (6 * Real.pi) +
       Real.log (10 * Real.pi) := by
   let _ : Invertible (5 : ℝ) := invertibleOfNonzero (by norm_num)
-  have h := (neg_log_jointDensity_eq (L := 2) (by norm_num) (fun _ => 2) (by decide)
-    (fun _ => ℝ) prediction
-    (fun l t => ((contDiff_id.const_smul t).add contDiff_const)) parameters
+  have h := (neg_log_jointDensity_eq (L := 2) (fun _ => 2)
+    (fun _ => ℝ) prediction parameters
     covariance covariance_pos prior).2 observation latents
   rw [h]
   rw [Fin.sum_univ_three, Fin.sum_univ_three]

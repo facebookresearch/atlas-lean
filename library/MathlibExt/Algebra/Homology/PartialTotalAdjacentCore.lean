@@ -23,6 +23,9 @@ Let `B` be a first-quadrant bicomplex in an abelian category. Consecutive interv
 increasing first-page filtration have upper stages `m` and `m+1`, giving a composable pair of
 cochain filtration maps.
 
+The chain-level comparisons of adjacent step charts need only a preadditive category with finite
+coproducts, the setting of the partial-total steps; the abelian case is a special case.
+
 The interval-to-step isomorphisms identify this pair with the corresponding partial-total step
 map and adjacent upper-stage map. All source, middle, and target coordinates are included in
 the diagram isomorphism.
@@ -41,13 +44,15 @@ universe v u
 
 namespace HomologicalComplex₂
 
+local notation "core" =>
+  CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
+
+section Abelian
+
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
 variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ))
-
-local notation "core" =>
-  CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
 
 /-- The map of consecutive first-page upper filtration stages.
 
@@ -113,7 +118,18 @@ noncomputable def partialTotalE₁AdjacentDiagramIso (m q : ℕ) :
           B.partialTotalE₁CoreSuccessorMap m q ≫ (e₁.app 1).hom
     rw [Iso.hom_inv_id_assoc]
 
-/-- The lower stage of step `m+1` is isomorphic to the upper stage of step `m`. -/
+end Abelian
+
+section Preadditive
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [Limits.HasFiniteCoproducts C]
+
+variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
+  (ComplexShape.down ℕ))
+
+/-- The lower stage of step `m+1` is isomorphic to the upper stage of step `m`.
+
+This needs only a preadditive category with finite coproducts. -/
 def partialTotalAdjacentStepChainIso (m : ℕ) :
     (B.partialTotalStepShortComplex (m + 1)).X₁ ≅
       (B.partialTotalStepShortComplex m).X₂ :=
@@ -128,7 +144,9 @@ theorem partialTotalE₁MiddleIndex (m q : ℕ) :
 
 /-- The upper component of `partialTotalE₁StepIso p q`, followed by the equality
 isomorphism from the step middle object to `partialTotal p`, equals
-`partialTotalE₁UpperIso p q`. -/
+`partialTotalE₁UpperIso p q`.
+
+This needs only a preadditive category with finite coproducts. -/
 theorem partialTotalE₁StepIso_upper_stage (p q : ℕ) :
     (B.partialTotalE₁StepIso p q).app 1 ≪≫
         eqToIso (B.partialTotalStepShortComplex_X₂ p) =
@@ -143,7 +161,9 @@ theorem partialTotalE₁StepIso_upper_stage (p q : ℕ) :
 
 /-- The lower component of `partialTotalE₁StepIso (m + 1) q`, followed by the equality
 isomorphism from the successor step source to `partialTotal m`, equals
-`partialTotalE₁LowerSuccIso m q`. -/
+`partialTotalE₁LowerSuccIso m q`.
+
+This needs only a preadditive category with finite coproducts. -/
 theorem partialTotalE₁StepIso_lower_stage (m q : ℕ) :
     (B.partialTotalE₁StepIso (m + 1) q).app 0 ≪≫
         eqToIso (B.partialTotalStepShortComplex_X₁_succ m) =
@@ -152,7 +172,9 @@ theorem partialTotalE₁StepIso_lower_stage (m q : ℕ) :
   simp only [Iso.trans_refl]
 
 /-- Equality transport of the common chain-filtration endpoint, followed by
-`partialTotalE₁LowerSuccIso m q`, equals `partialTotalE₁UpperIso m q` on homs. -/
+`partialTotalE₁LowerSuccIso m q`, equals `partialTotalE₁UpperIso m q` on homs.
+
+This needs only a preadditive category with finite coproducts. -/
 @[reassoc]
 theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
@@ -165,7 +187,9 @@ theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
 
 /-- Equality transport of the common chain-filtration endpoint, followed by the
 successor lower step chart and `partialTotalAdjacentStepChainIso m`, equals the
-preceding upper step chart on homs. -/
+preceding upper step chart on homs.
+
+This needs only a preadditive category with finite coproducts. -/
 @[reassoc]
 theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
@@ -181,6 +205,15 @@ theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [h₁, h₀]
   exact B.partialTotalE₁LowerSuccIso_index_upper m q
+
+end Preadditive
+
+section Abelian
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
+  (ComplexShape.down ℕ))
 
 /-- Each component `i` of `partialTotalE₁CochainStepIso p q` is heterogeneously equal
 to the image of component `i` of `partialTotalE₁StepIso p q` under cochain extension. -/
@@ -283,6 +316,8 @@ def partialTotalSpectralObjectHNatIso (n : ℤ) :
 theorem partialTotalSpectralObjectHNatIso_app (n : ℤ) {i j : EInt} (h : i ≤ j) :
     (B.partialTotalSpectralObjectHNatIso n).app (ComposableArrows.mk₁ (homOfLE h)) =
       B.partialTotalSpectralObjectHObjIso n h := rfl
+
+end Abelian
 
 end HomologicalComplex₂
 

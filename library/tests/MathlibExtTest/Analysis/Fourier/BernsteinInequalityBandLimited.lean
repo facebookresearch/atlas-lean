@@ -35,6 +35,7 @@ example : ∃ f : SchwartzMap ℝ ℂ,
     change ((b ξ : ℂ) ≠ 0) ↔ b ξ ≠ 0
     simp
   obtain ⟨C, hC, h⟩ := exists_norm_deriv_toLp_le_of_support_fourier_subset_ball
-  exact ⟨f, hs, C, hC, h 1 le_rfl f hs.subset, h ∞ le_top f hs.subset⟩
+  have hs' := hs.subset.trans Metric.ball_subset_closedBall
+  exact ⟨f, hs, C, hC, h 1 le_rfl f hs', h ∞ le_top f hs'⟩
 
 end MathlibExtTest.Analysis.Fourier.BernsteinInequalityBandLimited

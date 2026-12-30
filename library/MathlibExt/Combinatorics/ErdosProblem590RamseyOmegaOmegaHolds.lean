@@ -24,13 +24,10 @@ import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
-# The triangle partition relation on `ω ^ ω`
+# Finite partition relations on `ω ^ ω`
 
-We encode mixed-length pairs by their alternating runs and the cumulative lengths of those
-runs. Ramsey thinning for terminating readers gives each run count a single color on a tail.
-Three paths can realize that count on all three pairs, so in a triangle-free graph it is red.
-This supplies mutually red finite-power blocks. Inside a block of type `ω^(2n)`, either one
-blue neighborhood already contains a red `ω^n`, or an independent transversal has that type.
+This module proves the partition relation `ω ^ ω → (ω ^ ω, m)²` for every finite `m`
+(`ramseyFiniteCardinal_holds`) and its case `m = 3` (`ramseyOmegaOmega_holds`).
 -/
 
 @[expose] public section
@@ -44,6 +41,18 @@ namespace MathlibExt.Combinatorics.ErdosProblem590Wanted
 /-- The `ω^ω` Ramsey statement (established). -/
 def ramseyOmegaOmega : Prop :=
   OrdinalCardinalRamsey (ω ^ ω : Ordinal.{u}) (ω ^ ω : Ordinal.{u}) (3 : Cardinal.{u})
+
+/-! Source record `FC-ErdosProblem590`, ported from FormalConjectures
+`ErdosProblems/590.lean` (`theorem erdos_590` and its `two`,
+`ge_three_false`, and `finite_cardinal` variants) and checked against
+erdosproblems.com/590. `OrdinalCardinalRamsey` is MathlibExt's (ported from
+FC's `FormalConjecturesForMathlib`). Status: resolved (Chang [Ch72], Specker
+[Sp57], Milnor, Larson [La73]). -/
+
+/-- The finite-cardinal `ω^ω` Ramsey statements (established). -/
+def ramseyFiniteCardinal : Prop :=
+  ∀ (m : ℕ),
+    OrdinalCardinalRamsey (ω ^ ω : Ordinal.{u}) (ω ^ ω : Ordinal.{u}) (m : Cardinal.{u})
 
 private inductive Query where
   | leaf (color : Bool)
@@ -792,62 +801,36 @@ private theorem prepend_pair {p q rs} (h : Braid p q rs) {a b : ℕ} (hab : a < 
     simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp]
     exact ⟨⟨hab, fun _ hz ↦ hab.trans (low _ hz)⟩, low, h.increasing⟩
 
-private structure Demo (k t : ℕ) where
-  xs : List ℕ
-  ys : List ℕ
-  zs : List ℕ
-  xy : List (List ℕ)
-  xz : List (List ℕ)
-  yz : List (List ℕ)
-  pairXY : Braid (t :: xs) ((t + 1) :: ys) xy
-  pairXZ : Braid (t :: xs) ((t + 2) :: zs) xz
-  pairYZ : Braid ((t + 1) :: ys) ((t + 2) :: zs) yz
-  sizeXY : xy.length = k
-  sizeXZ : xz.length = k
-  sizeYZ : yz.length = k
-  low : ∀ x ∈ xs ++ ys ++ zs, t + 2 < x
-  bounds : xs.length < k ∧ ys.length < k ∧ zs.length < k
-
--- The two base schedules are XYZ and XYZYX. Prepending XYZ adds two alternating runs
--- in every two-letter projection, so these schedules realize every form length ≥ 2.
-private def demo : (k t : ℕ) → Demo (k + 2) t
-  | 0, t => by
-    refine ⟨[], [], [], [[t], [t+1]], [[t], [t+2]], [[t+1], [t+2]], ?_, ?_, ?_,
-      rfl, rfl, rfl, by simp, by decide⟩ <;>
-      constructor <;> simp [leftRuns, rightRuns, List.pairwise_cons]
-  | 1, t => by
-    refine ⟨[t+4], [t+3], [], [[t], [t+1,t+3], [t+4]], [[t], [t+2], [t+4]],
-      [[t+1], [t+2], [t+3]], ?_, ?_, ?_, rfl, rfl, rfl, by simp, by simp⟩ <;>
-      constructor <;> simp [leftRuns, rightRuns, List.pairwise_cons]
+-- The two base schedules are X₀⋯Xₘ₋₁ and X₀⋯Xₘ₋₁Xₘ₋₁⋯X₀. Prepending X₀⋯Xₘ₋₁ adds two
+-- alternating runs in every two-letter projection, so these realize every form length ≥ 2.
+private theorem schedule (m : ℕ) : ∀ k t : ℕ, ∃ P : ℕ → List ℕ,
+    (∀ i < m, (∀ x ∈ P i, t + m ≤ x) ∧ (P i).length < k + 2) ∧
+    ∀ i j, i < j → j < m →
+      ∃ rs, Braid ((t + i) :: P i) ((t + j) :: P j) rs ∧ rs.length = k + 2
+  | 0, t => ⟨fun _ ↦ [], by simp, fun i j hij _ ↦
+      ⟨[[t + i], [t + j]], by constructor <;> simp [leftRuns, rightRuns, hij], rfl⟩⟩
+  | 1, t => ⟨fun i ↦ [t + 2 * m - i], by simp; omega, fun i j hij hj ↦
+      ⟨[[t + i], [t + j, t + 2 * m - j], [t + 2 * m - i]],
+        by constructor <;> simp [leftRuns, rightRuns]; omega, rfl⟩⟩
   | k + 2, t => by
-    let d := demo k (t+3)
-    let x := (t+3) :: d.xs
-    let y := (t+3+1) :: d.ys
-    let z := (t+3+2) :: d.zs
-    have low : ∀ v ∈ x ++ y ++ z, t+2 < v := by
-      intro v hv
-      have h := d.low v
-      simp only [x,y,z,List.mem_append,List.mem_cons] at hv
-      simp only [List.mem_append] at h
-      grind
-    refine ⟨x, y, z, [t] :: [t+1] :: d.xy, [t] :: [t+2] :: d.xz,
-      [t+1] :: [t+2] :: d.yz, prepend_pair d.pairXY (by omega) ?_,
-      prepend_pair d.pairXZ (by omega) ?_, prepend_pair d.pairYZ (by omega) ?_,
-      by simp [d.sizeXY], by simp [d.sizeXZ], by simp [d.sizeYZ], low, ?_⟩
-    · intro v hv
-      have := low v (List.mem_append_left z hv)
+    obtain ⟨P, hP, hB⟩ := schedule m k (t + m)
+    have low (i : ℕ) (hi : i < m) : ∀ x ∈ (t + m + i) :: P i, t + m ≤ x := by
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · omega
+      · have := (hP i hi).1 x hx
+        omega
+    refine ⟨fun i ↦ (t + m + i) :: P i, fun i hi ↦ ⟨low i hi, ?_⟩, fun i j hij hj ↦ ?_⟩
+    · have := (hP i hi).2
+      simp only [List.length_cons]
       omega
-    · intro v hv
-      apply low
-      simp only [List.mem_append] at hv ⊢
-      tauto
-    · intro v hv
-      apply low
-      simp only [List.mem_append] at hv ⊢
-      tauto
-    · have h := d.bounds
-      simp only [x,y,z,List.length_cons]
-      omega
+    · obtain ⟨rs, h, hl⟩ := hB i j hij hj
+      refine ⟨[t + i] :: [t + j] :: rs, prepend_pair h (by omega) (fun z hz ↦ ?_), by simp [hl]⟩
+      rcases List.mem_append.mp hz with hz | hz
+      · have := low i (hij.trans hj) z hz
+        omega
+      · have := low j hj z hz
+        omega
 
 private def word (e : ℕ ↪o ℕ) (r : ℕ) (ts : List ℕ) := collect (lookup e r 0 ts) ts
 
@@ -862,8 +845,19 @@ private theorem eval_path (e : ℕ ↪o ℕ) (col : List ℕ → List ℕ → Bo
     (pathChart e b (b :: q) hy hq (head_lower hy)) h hab (fun _ ↦ braid_dis h)
     (cut.trans_le ((clock_strict e).id_le _)) (hc _)
 
-private theorem different_paths (G : SimpleGraph (List ℕ))
-    (tri : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False) :
+private theorem not_cliqueFree_of_family {V : Type*} (G : SimpleGraph V) {m : ℕ} (f : Fin m → V)
+    (h : ∀ i j, i < j → G.Adj (f i) (f j)) : ¬ G.CliqueFree m :=
+  let g : SimpleGraph.completeGraph (Fin m) →g G := ⟨f, fun {i j} hij ↦
+    (lt_or_gt_of_ne hij).elim (h i j) (fun h' ↦ (h j i h').symm)⟩
+  SimpleGraph.IsContained.not_cliqueFree ⟨⟨g, SimpleGraph.Hom.injective_of_top_hom g⟩⟩
+
+private theorem cliqueFree_comap {V W : Type*} (G : SimpleGraph W) (f : V → W) {m : ℕ}
+    (hG : G.CliqueFree m) : (G.comap f).CliqueFree m := by
+  by_contra h
+  obtain ⟨g⟩ := (SimpleGraph.not_cliqueFree_iff_top_isContained m).mp h
+  exact not_cliqueFree_of_family G (f ∘ g) (fun _ _ hij ↦ g.toHom.map_adj hij.ne) hG
+
+private theorem different_paths (G : SimpleGraph (List ℕ)) {m : ℕ} (hG : G.CliqueFree m) :
     ∃ e : ℕ ↪o ℕ, ∀ a b p q, a < b → (a :: p).Pairwise (· < ·) →
       (b :: q).Pairwise (· < ·) → (∀ t ∈ a :: p, t ∉ b :: q) →
       2 * (a :: p).length < a → (b :: q).length ≤ b →
@@ -873,23 +867,17 @@ private theorem different_paths (G : SimpleGraph (List ℕ))
   obtain ⟨e, he⟩ := stabilize_family (formQuery col)
   choose c hc using he
   have red (k : ℕ) : c (k+2) = false := by
-    let t := 2*k + 10
-    let d := demo k t
-    have hh := d.bounds
-    have xy := eval_path e col c hc d.pairXY (by omega)
-      (by rw [d.sizeXY]; dsimp [t]; omega) (by simp [t]; omega) (by simp [t]; omega)
-    have xz := eval_path e col c hc d.pairXZ (by omega)
-      (by rw [d.sizeXZ]; dsimp [t]; omega) (by simp [t]; omega) (by simp [t]; omega)
-    have yz := eval_path e col c hc d.pairYZ (by omega)
-      (by rw [d.sizeYZ]; dsimp [t]; omega) (by simp [t]; omega) (by simp [t]; omega)
-    rw [d.sizeXY] at xy
-    rw [d.sizeXZ] at xz
-    rw [d.sizeYZ] at yz
-    cases h : c (k+2) with
-    | false => rfl
-    | true =>
-      rw [h] at xy xz yz
-      exact (tri _ _ _ (of_decide_eq_true xy) (of_decide_eq_true yz) (of_decide_eq_true xz)).elim
+    by_contra hne
+    obtain ⟨P, hP, hB⟩ := schedule m k (k + 3)
+    refine not_cliqueFree_of_family G
+      (fun i : Fin m ↦ word e (k + 3 + i) ((k + 3 + i) :: P i)) (fun i j hij ↦ ?_) hG
+    obtain ⟨rs, h, hl⟩ := hB i j hij j.isLt
+    have hi := (hP i i.isLt).2
+    have hj := (hP j j.isLt).2
+    have hh := eval_path e col c hc h (by omega) (by omega)
+      (by simp only [List.length_cons]; omega) (by simp only [List.length_cons]; omega)
+    rw [hl, Bool.eq_true_of_not_eq_false hne] at hh
+    exact of_decide_eq_true hh
   refine ⟨e, fun a b p q hab hp hq hd ca cb ↦ ?_⟩
   obtain ⟨rs, h⟩ := make_braid a p (b :: q) hp hq
     (fun z hz ↦ hab.trans_le (head_lower hq z hz)) hd
@@ -959,10 +947,10 @@ private theorem grid_mono (n : ℕ) {ι : Type*} [Finite ι] (f : Grid n → ι)
     refine ⟨OrderEmbedding.ofStrictMono emb hm, v, fun x ↦ ?_⟩
     exact (hc _ _).trans (Nat.nth_mem_of_infinite hA _)
 
-private theorem transversal {ι V : Type*} [Countable ι] [Nonempty ι]
-    (G : SimpleGraph V) (F : ι → ι → V)
+private theorem transversal {ι κ V : Type*} [Countable ι] [Nonempty ι]
+    (G : SimpleGraph V) (F : ι → κ → V)
     (avail : ∀ i (s : Finset V), ∃ j, ∀ x ∈ s, ¬ G.Adj x (F i j)) :
-    ∃ g : ι → ι, ∀ i j, i ≠ j → ¬ G.Adj (F i (g i)) (F j (g j)) := by
+    ∃ g : ι → κ, ∀ i j, i ≠ j → ¬ G.Adj (F i (g i)) (F j (g j)) := by
   classical
   let _ := Encodable.ofCountable ι
   let enumerate : ℕ → ι := Function.invFun Encodable.encode
@@ -985,49 +973,66 @@ private theorem transversal {ι V : Type*} [Countable ι] [Nonempty ι]
   · exact safe hl
   · exact fun h ↦ safe hl h.symm
 
--- Thin within a single square of finite rank. If no neighborhood is large in a fiber,
+-- Read a pair of addresses as one longer address, compared lexicographically.
+private def join (k : ℕ) : (n : ℕ) → Grid n → Grid k → Grid (k + n)
+  | 0, _, y => y
+  | n + 1, x, y => toLex ((ofLex x).1, join k n (ofLex x).2 y)
+
+private theorem join_lt_left (k n : ℕ) {x x' : Grid n} (h : x < x') (y y' : Grid k) :
+    join k n x y < join k n x' y' := by
+  induction n with
+  | zero => exact False.elim (lt_irrefl _ ((Subsingleton.elim x x') ▸ h))
+  | succ n ih =>
+    rcases Prod.Lex.lt_iff.mp h with hl | ⟨he, hl⟩
+    · exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl hl)
+    · exact Prod.Lex.toLex_lt_toLex.mpr (Or.inr ⟨he, ih hl⟩)
+
+private theorem join_lt_right (k n : ℕ) (x : Grid n) {y y' : Grid k} (h : y < y') :
+    join k n x y < join k n x y' := by
+  induction n with
+  | zero => exact h
+  | succ n ih => exact Prod.Lex.toLex_lt_toLex.mpr (Or.inr ⟨rfl, ih _⟩)
+
+-- Thin within a single block of finite rank. If no neighborhood is large in a fiber,
 -- any finite set of old vertices can be avoided there by monochromatic thinning.
-private theorem red_block {V : Type*} [LinearOrder V] (G : SimpleGraph V)
-    (tri : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False) (n : ℕ)
-    (F : Grid n ×ₗ Grid n ↪o V) : ∃ f : Grid n ↪o V, ∀ x y, ¬ G.Adj (f x) (f y) := by
+private theorem red_block (n m : ℕ) (G : SimpleGraph (Grid (n * m)))
+    (hG : G.CliqueFree (m + 1)) : ∃ f : Grid n ↪o Grid (n * m), ∀ x y, ¬ G.Adj (f x) (f y) := by
   classical
-  let hall (i j : Grid n) := F (toLex (i, j))
-  by_cases h : ∃ (z : V) (i : Grid n) (g : Grid n ↪o Grid n), ∀ j, G.Adj z (hall i (g j))
-  · obtain ⟨z, i, g, h⟩ := h
-    let emb := fun j ↦ hall i (g j)
-    have hm : StrictMono emb := fun _ _ hlt ↦
-      F.strictMono (Prod.Lex.toLex_lt_toLex.mpr (Or.inr ⟨rfl, g.strictMono hlt⟩))
-    exact ⟨OrderEmbedding.ofStrictMono emb hm, fun x y he ↦ tri _ _ _ (h x) he (h y)⟩
-  · have avail (i : Grid n) (s : Finset V) : ∃ j, ∀ z ∈ s, ¬ G.Adj z (hall i j) := by
-      by_contra! hbad
-      choose z hz hb using hbad
-      obtain ⟨g, c, hc⟩ := grid_mono n (fun j ↦ (⟨z j, hz j⟩ : ↥s))
-      exact h ⟨c.val, i, g, fun j ↦ by
-        have hh : z (g j) = c.val := congrArg Subtype.val (hc j)
-        rw [← hh]
-        exact hb _⟩
-    let _ : Nonempty (Grid n) := ⟨gridZero n⟩
-    obtain ⟨g, hg⟩ := transversal G hall avail
-    have hm : StrictMono (fun i ↦ hall i (g i)) := fun _ _ hlt ↦
-      F.strictMono (Prod.Lex.toLex_lt_toLex.mpr (Or.inl hlt))
-    refine ⟨OrderEmbedding.ofStrictMono _ hm, fun x y ↦ ?_⟩
-    by_cases e : x = y
-    · subst y
-      exact G.loopless.irrefl _
-    · exact hg x y e
+  induction m with
+  | zero => exact ((SimpleGraph.cliqueFree_one.mp hG).false (gridZero _)).elim
+  | succ m ih =>
+    let hall (i : Grid n) (j : Grid (n * m)) : Grid (n * (m + 1)) := join (n * m) n i j
+    by_cases h : ∃ (z : Grid (n * (m + 1))) (i : Grid n) (g : Grid (n * m) ↪o Grid (n * m)),
+        ∀ j, G.Adj z (hall i (g j))
+    · obtain ⟨z, i, g, h⟩ := h
+      let emb : Grid (n * m) ↪o Grid (n * (m + 1)) := OrderEmbedding.ofStrictMono
+        (fun j ↦ hall i (g j)) (fun _ _ hlt ↦ join_lt_right _ _ _ (g.strictMono hlt))
+      obtain ⟨f, hf⟩ := ih (G.comap emb) fun s hs ↦ hG _
+        (((hs.map (f := emb.toEmbedding)).mono (SimpleGraph.map_comap_le _ _)).insert (a := z)
+          (by
+            intro b hb
+            obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hb
+            exact h j))
+      exact ⟨f.trans emb, hf⟩
+    · have avail (i : Grid n) (s : Finset (Grid (n * (m + 1)))) :
+          ∃ j, ∀ z ∈ s, ¬ G.Adj z (hall i j) := by
+        by_contra! hbad
+        choose z hz hb using hbad
+        obtain ⟨g, c, hc⟩ := grid_mono (n * m) (fun j ↦ (⟨z j, hz j⟩ : ↥s))
+        exact h ⟨c.val, i, g, fun j ↦ by
+          have hh : z (g j) = c.val := congrArg Subtype.val (hc j)
+          rw [← hh]
+          exact hb _⟩
+      let _ : Nonempty (Grid n) := ⟨gridZero n⟩
+      obtain ⟨g, hg⟩ := transversal G hall avail
+      refine ⟨OrderEmbedding.ofStrictMono (fun i ↦ hall i (g i))
+        (fun _ _ hlt ↦ join_lt_left _ _ hlt _ _), fun x y ↦ ?_⟩
+      by_cases e : x = y
+      · subst y
+        exact G.loopless.irrefl _
+      · exact hg x y e
 
 private abbrev Vert := (ω ^ ω : Ordinal.{u}).ToType
-
-private theorem triangle_clique {α : Type u} (G : SimpleGraph α) {x y z : α}
-    (hxy : G.Adj x y) (hyz : G.Adj y z) (hxz : G.Adj x z) :
-    ∃ s : Set α, G.IsClique s ∧ #s = 3 := by
-  classical
-  have ht : G.IsNClique 3 ({x, y, z} : Finset α) :=
-    SimpleGraph.is3Clique_triple_iff.mpr ⟨hxy, hxz, hyz⟩
-  refine ⟨↑({x, y, z} : Finset α), ht.isClique, ?_⟩
-  change #↥({x, y, z} : Finset α) = 3
-  rw [Cardinal.mk_coe_finset, ht.card_eq]
-  rfl
 
 private theorem type_le_embedding {A B : Type u} [LinearOrder A] [WellFoundedLT A]
     [LinearOrder B] [WellFoundedLT B] (f : A ↪o B) : typeLT A ≤ typeLT B := by
@@ -1052,11 +1057,6 @@ private theorem ahead_prefix (p : List ℕ) {x y} (h : Ahead x y) : Ahead (p ++ 
   induction p with
   | nil => exact h
   | cons a p ih => exact .next a ih
-
-private theorem ahead_append {x y} (h : Ahead x y) (p q : List ℕ) : Ahead (x ++ p) (y ++ q) := by
-  induction h with
-  | head h => exact .head h
-  | next a _ ih => exact .next a ih
 
 private def address : (n : ℕ) → Grid n → List ℕ
   | 0, _ => []
@@ -1093,7 +1093,7 @@ private theorem level_lt {n m : ℕ} (hn : n < m) : district n 0 < district m 0 
   rw [district_eq, district_eq]
   exact Nat.add_lt_add (Nat.mul_self_lt_mul_self (by omega)) hn
 
-private theorem level_size (n : ℕ) : 2*(2*n+1) < district n 0 := by
+private theorem level_size (n : ℕ) : 2*(n+1) < district n 0 := by
   rw [district_eq]
   have h := Nat.le_mul_of_pos_left (4*n+8+0) (by omega : 0 < 4*n+8+0)
   omega
@@ -1234,45 +1234,33 @@ private noncomputable def vertex (xs : List ℕ) : Vert.{u} :=
   Ordinal.ToType.mk ⟨rankWord xs, (rank_bound xs).trans_le
     (Ordinal.opow_le_opow_right omega0_pos (Ordinal.omega0_le.mp le_rfl _))⟩
 
-private def coords (n : ℕ) (x : Grid n ×ₗ Grid n) := address n (ofLex x).1 ++ address n (ofLex x).2
-
-private theorem coords_length (n : ℕ) (x : Grid n ×ₗ Grid n) : (coords n x).length = 2*n := by
-  simp [coords, address_length, two_mul]
-
-private noncomputable def pathEmbedding (e : ℕ ↪o ℕ) (n : ℕ) : Grid n ×ₗ Grid n ↪o Vert.{u} :=
+private noncomputable def pathEmbedding (e : ℕ ↪o ℕ) (n : ℕ) : Grid n ↪o Vert.{u} :=
   OrderEmbedding.ofStrictMono (fun x ↦ vertex (word e (district n 0)
-    (district n 0 :: times n 0 (coords n x)))) (by
+    (district n 0 :: times n 0 (address n x)))) (by
     intro x y hxy
-    have ahead : Ahead (coords n x) (coords n y) := by
-      rcases Prod.Lex.lt_iff.mp hxy with h | ⟨he,h⟩
-      · exact ahead_append (address_lt _ h) _ _
-      · simp only [coords,he]
-        exact ahead_prefix _ (address_lt _ h)
     apply Ordinal.ToType.mk.strictMono
     apply rank_ahead
     · unfold word
       rw [word_eq_emit _ _ _ _ (times_sorted ..).nodup,
         word_eq_emit _ _ _ _ (times_sorted ..).nodup]
       apply ahead_prefix
-      apply emit_ahead _ _ _ _ _ ahead le_rfl
+      apply emit_ahead _ _ _ _ _ (address_lt _ hxy) le_rfl
       have := level_size n
-      rw [coords_length]
+      rw [address_length]
       omega
     · unfold word
       rw [word_eq_emit _ _ _ _ (times_sorted ..).nodup,
         word_eq_emit _ _ _ _ (times_sorted ..).nodup]
-      have hx := emit_length e (district n 0) 0 (district n 0 :: times n 0 (coords n x))
-      have hy := emit_length e (district n 0) 0 (district n 0 :: times n 0 (coords n y))
+      have hx := emit_length e (district n 0) 0 (district n 0 :: times n 0 (address n x))
+      have hy := emit_length e (district n 0) 0 (district n 0 :: times n 0 (address n y))
       simp only [previous, Nat.add_zero, Nat.zero_add, List.length_cons, time_length,
-        coords_length] at hx hy
+        address_length] at hx hy
       exact hx.trans hy.symm)
 
-private theorem mixedBlocks (G : SimpleGraph Vert.{u})
-    (tri : ∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → False) :
-    ∃ F : (n : ℕ) → (Grid n ×ₗ Grid n ↪o Vert.{u}),
+private theorem mixedBlocks (G : SimpleGraph Vert.{u}) {m : ℕ} (hG : G.CliqueFree m) :
+    ∃ F : (n : ℕ) → (Grid n ↪o Vert.{u}),
       ∀ i j, i < j → ∀ x y, ¬ G.Adj (F i x) (F j y) := by
-  obtain ⟨e, he⟩ := different_paths (G.comap vertex)
-    (fun x y z ↦ tri (vertex x) (vertex y) (vertex z))
+  obtain ⟨e, he⟩ := different_paths (G.comap vertex) (cliqueFree_comap G vertex hG)
   refine ⟨pathEmbedding e, fun i j hij x y ↦ he _ _ _ _ (level_lt hij)
     (times_sorted ..) (times_sorted ..) ?_ ?_ ?_⟩
   · intro t hx hy
@@ -1285,8 +1273,8 @@ private theorem mixedBlocks (G : SimpleGraph Vert.{u})
     obtain ⟨k, hk⟩ := owned i _ hx
     obtain ⟨l, hl⟩ := owned j _ hy
     exact district_disjoint hij.ne (hk.symm.trans hl)
-  · simpa only [List.length_cons, time_length, coords_length] using level_size i
-  · simp only [List.length_cons, time_length, coords_length]
+  · simpa only [List.length_cons, time_length, address_length] using level_size i
+  · simp only [List.length_cons, time_length, address_length]
     have := level_size j
     omega
 
@@ -1303,40 +1291,52 @@ pair partition relation (red clique of order type beta or blue clique of cardina
 ramseyFiniteCardinal for m = 0, 1, 2 is trivial and m >= 3 is Milner/Larson; noRamseyOmegaN is
 itself the negative statement Specker proved, so its polarity is holds. All four hold. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Chang [Ch72]: omega^omega -> (omega^omega, 3)^2, per erdosproblems.com/590.
-Source: Erdős Problems #590, https://www.erdosproblems.com/590. Moved from
-`OpenConjectures/Combinatorics/ErdosProblem590`.
+This target holds: Milner (extending Chang) and Larson [La73]: omega^omega -> (omega^omega, m)^2
+for every finite m (m <= 2 trivial), per erdosproblems.com/590. Source: Erdős Problems #590,
+https://www.erdosproblems.com/590. Moved from `OpenConjectures/Combinatorics/ErdosProblem590`.
 -/
-public theorem ramseyOmegaOmega_holds : ramseyOmegaOmega := by
+public theorem ramseyFiniteCardinal_holds : ramseyFiniteCardinal := by
   classical
-  intro red blue hc
-  by_cases hb : ∃ s, blue.IsClique s ∧ #s = 3
+  intro m red blue hc
+  by_cases hb : ∃ s, blue.IsClique s ∧ #s = m
   · exact Or.inr hb
   left
-  have tri : ∀ x y z, blue.Adj x y → blue.Adj y z → blue.Adj x z → False :=
-    fun _ _ _ hxy hyz hxz ↦ hb (triangle_clique blue hxy hyz hxz)
-  obtain ⟨F, hf⟩ := mixedBlocks blue tri
-  have each (n : ℕ) := red_block (blue.comap (F n))
-    (fun x y z ↦ tri (F n x) (F n y) (F n z)) n (OrderIso.refl _).toOrderEmbedding
+  have free : blue.CliqueFree m := fun s hs ↦ hb ⟨s, hs.isClique, by simp [hs.card_eq]⟩
+  obtain ⟨F, hf⟩ := mixedBlocks blue free
+  have each (n : ℕ) := red_block n (m + 1) (blue.comap (F (n * (m + 1))))
+    (cliqueFree_comap blue _ (free.mono (by omega)))
   choose f h using each
-  let S : Set Vert := {v | ∃ n x, F n (f n x) = v}
+  let S : Set Vert := {v | ∃ n x, F (n * (m + 1)) (f n x) = v}
   refine ⟨S, ?_, le_antisymm ?_ ?_⟩
   · rintro _ ⟨i, x, rfl⟩ _ ⟨j, y, rfl⟩ hne
     rw [hc.eq_compl, SimpleGraph.compl_adj]
     refine ⟨hne, ?_⟩
     rcases lt_trichotomy i j with hij | rfl | hji
-    · exact hf i j hij _ _
+    · exact hf _ _ (Nat.mul_lt_mul_of_pos_right hij m.succ_pos) _ _
     · exact h i x y
-    · exact fun hb' ↦ hf j i hji _ _ hb'.symm
+    · exact fun hb' ↦ hf _ _ (Nat.mul_lt_mul_of_pos_right hji m.succ_pos) _ _ hb'.symm
   · simpa only [Ordinal.type_toType] using
       type_le_embedding (OrderEmbedding.subtype (fun x ↦ x ∈ S))
   · apply grid_sup_bound
     intro n
     let g : ULift.{_} (Grid n) ↪o S := OrderEmbedding.ofStrictMono
-      (fun x ↦ ⟨F n (f n x.down), n, x.down, rfl⟩) (fun _ _ hlt ↦
-        (F n).strictMono ((f n).strictMono hlt))
+      (fun x ↦ ⟨F (n * (m + 1)) (f n x.down), n, x.down, rfl⟩) (fun _ _ hlt ↦
+        (F (n * (m + 1))).strictMono ((f n).strictMono hlt))
     have ht : Ordinal.lift.{_} (typeLT (Grid n)) ≤ typeLT S := by
       simpa using type_le_embedding g
     rwa [grid_type, lift_finite_power] at ht
+
+/--
+Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour
+pair partition relation (red clique of order type beta or blue clique of cardinality c).
+ramseyFiniteCardinal for m = 0, 1, 2 is trivial and m >= 3 is Milner/Larson; noRamseyOmegaN is
+itself the negative statement Specker proved, so its polarity is holds. All four hold. This
+records external mathematics; no external Lean proof was replayed or imported by this migration.
+This target holds: Chang [Ch72]: omega^omega -> (omega^omega, 3)^2, per erdosproblems.com/590.
+Source: Erdős Problems #590, https://www.erdosproblems.com/590. Moved from
+`OpenConjectures/Combinatorics/ErdosProblem590`.
+-/
+public theorem ramseyOmegaOmega_holds : ramseyOmegaOmega := by
+  simpa [ramseyOmegaOmega] using ramseyFiniteCardinal_holds 3
 
 end MathlibExt.Combinatorics.ErdosProblem590Wanted

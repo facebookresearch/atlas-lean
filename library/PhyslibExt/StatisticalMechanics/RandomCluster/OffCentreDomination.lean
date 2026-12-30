@@ -114,30 +114,34 @@ def ocd_AdjMatch : Prop := ∀ x y, Gin.Adj x y ↔ Gout.Adj (ιV x) (ιV y)
 ### A.2. Gluing configurations
 -/
 
-/-- The configuration on `G_out` that equals the inner configuration `ω` on inner edges and the
-outer configuration `ψ` elsewhere. -/
+/-- The configuration on `G_out` that equals the inner configuration `ω` on all pairs of inner
+vertices (images under `ι`, loops and non-edges included) and the outer configuration `ψ`
+elsewhere. -/
 noncomputable def ocd_psiExt (ψ : ConfigSpace (Sym2 Vout)) (ω : ConfigSpace (Sym2 Vin)) :
     ConfigSpace (Sym2 Vout) :=
   fun e => if h : e ∈ Set.range (ocd_innerEdge ιV) then ω h.choose else ψ e
 
-/-- The restriction of a configuration on `G_out` to the edges of `G_in`, read through `ι`. -/
+/-- The restriction of a configuration on `G_out` to all unordered pairs of vertices of `G_in`,
+loops and non-edges included, read through `ι`. -/
 noncomputable def ocd_innerRestrict (ρ : ConfigSpace (Sym2 Vout)) : ConfigSpace (Sym2 Vin) :=
   fun e => ρ (ocd_innerEdge ιV e)
 
-/-- The finite set of inner edges of `G_out`. -/
+/-- The finite set of all unordered pairs of inner vertices of `G_out`, loops and non-edges
+included: the image under `ι` of the pairs of vertices of `G_in`. -/
 noncomputable def ocd_innerEdgeFinset : Finset (Sym2 Vout) :=
   Finset.univ.image (ocd_innerEdge ιV)
 
 variable {Gin Gout ιV}
 
-/-- Membership in the inner edge set is membership in the image of the edge map. -/
+/-- A pair of vertices of `G_out` lies in `ocd_innerEdgeFinset` iff it is the image under `ι` of a
+pair of vertices of `G_in`. -/
 lemma ocd_mem_innerEdgeFinset {e : Sym2 Vout} :
     e ∈ ocd_innerEdgeFinset (Vin := Vin) ιV ↔ e ∈ Set.range (ocd_innerEdge ιV) := by
   unfold ocd_innerEdgeFinset
   rw [Finset.mem_image]
   simp only [Finset.mem_univ, true_and, Set.mem_range]
 
-/-- The glued configuration takes the inner value on inner edges. -/
+/-- The glued configuration takes the inner value on all pairs of inner vertices. -/
 lemma ocd_psiExt_innerEdge (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym2 Vout))
     (ω : ConfigSpace (Sym2 Vin)) (e : Sym2 Vin) :
     ocd_psiExt ιV ψ ω (ocd_innerEdge ιV e) = ω e := by
@@ -147,7 +151,7 @@ lemma ocd_psiExt_innerEdge (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym
   congr 1
   exact ocd_innerEdge_injective ιV hι hmem.choose_spec
 
-/-- The glued configuration takes the outer value off the inner edges. -/
+/-- The glued configuration takes the outer value off the pairs of inner vertices. -/
 lemma ocd_psiExt_eq_psi_of_not_range (ψ : ConfigSpace (Sym2 Vout))
     (ω : ConfigSpace (Sym2 Vin)) {e : Sym2 Vout}
     (he : e ∉ Set.range (ocd_innerEdge ιV)) : ocd_psiExt ιV ψ ω e = ψ e := by
@@ -165,15 +169,15 @@ lemma ocd_psiExt_innerEdge_pair (hι : Function.Injective ιV) (ψ : ConfigSpace
     (ω : ConfigSpace (Sym2 Vin)) : ocd_innerRestrict ιV (ocd_psiExt ιV ψ ω) = ω := by
   funext e; rw [ocd_innerRestrict, ocd_psiExt_innerEdge hι]
 
-/-- A glued configuration agrees with the outer configuration off the inner edges. -/
+/-- A glued configuration agrees with the outer configuration off the pairs of inner vertices. -/
 lemma ocd_agreesOff_psiExt (ψ : ConfigSpace (Sym2 Vout)) (ω : ConfigSpace (Sym2 Vin)) :
     AgreesOff (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ (ocd_psiExt ιV ψ ω) := by
   intro e he
   rw [ocd_mem_innerEdgeFinset] at he
   exact ocd_psiExt_eq_psi_of_not_range ψ ω he
 
-/-- A configuration that agrees with `ψ` off the inner edges is the gluing of `ψ` with its own
-restriction. -/
+/-- A configuration that agrees with `ψ` off the pairs of inner vertices is the gluing of `ψ` with
+its own restriction. -/
 lemma ocd_psiExt_innerRestrict_of_agreesOff
     {ψ ρ : ConfigSpace (Sym2 Vout)}
     (hρ : AgreesOff (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ ρ) :
@@ -188,9 +192,9 @@ lemma ocd_psiExt_innerRestrict_of_agreesOff
     have : e ∉ ocd_innerEdgeFinset (Vin := Vin) ιV := by rw [ocd_mem_innerEdgeFinset]; exact hmem
     exact (hρ e this).symm
 
-/-- The configurations agreeing with `ψ` off the inner edges are exactly the gluings of `ψ` with
-inner configurations. -/
-lemma ocd_condFibre_eq_image_psiExt (hι : Function.Injective ιV) (ψ : ConfigSpace (Sym2 Vout)) :
+/-- The configurations agreeing with `ψ` off the pairs of inner vertices are exactly the gluings of
+`ψ` with inner configurations. -/
+lemma ocd_condFibre_eq_image_psiExt (ψ : ConfigSpace (Sym2 Vout)) :
     condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ
       = Finset.univ.image (ocd_psiExt ιV ψ) := by
   ext ρ
@@ -350,7 +354,7 @@ lemma ocd_psiWiredGraph_eq_sup (hι : Function.Injective ιV) (ψ : ConfigSpace 
     · exact Or.inr hclique
 
 /-- Both endpoints of an inner image edge are inner vertices. -/
-lemma ocd_innerImageGraph_adj_inner (hι : Function.Injective ιV) (ω : ConfigSpace (Sym2 Vin))
+lemma ocd_innerImageGraph_adj_inner (ω : ConfigSpace (Sym2 Vin))
     {u v : Vout} (h : (ocd_innerImageGraph Gout ιV ω).Adj u v) :
     ocd_IsInnerVert ιV u ∧ ocd_IsInnerVert ιV v := by
   obtain ⟨_, _, hr⟩ := h
@@ -428,7 +432,7 @@ lemma ocd_innerGraph_reachable_of_fullGraph (hι : Function.Injective ιV)
       obtain ⟨x₀, hKx₀, hout⟩ := ih
       rw [SimpleGraph.sup_adj] at hadj
       rcases hadj with himg | hoadj
-      · obtain ⟨hu, hw⟩ := ocd_innerImageGraph_adj_inner hι ω himg
+      · obtain ⟨hu, hw⟩ := ocd_innerImageGraph_adj_inner ω himg
         obtain ⟨u', rfl⟩ := hu
         obtain ⟨w', rfl⟩ := hw
         have hKu' : (ocd_innerGraph Gin Gout ιV bdryOut ω ψ).Reachable x₀ u' :=
@@ -458,7 +462,7 @@ lemma ocd_fullGraph_adj_of_outside (hι : Function.Injective ιV) (ω : ConfigSp
     (ocd_outsideGraph Gout ιV bdryOut ψ).Adj u w := by
   rw [ocd_psiWiredGraph_eq_sup hι, SimpleGraph.sup_adj] at h
   rcases h with himg | hout
-  · exact absurd (ocd_innerImageGraph_adj_inner hι ω himg).1 hu
+  · exact absurd (ocd_innerImageGraph_adj_inner ω himg).1 hu
   · exact hout
 
 variable (Gin Gout ιV bdryOut)
@@ -751,15 +755,15 @@ lemma ocd_inducedBcZ_psi (hι : Function.Injective ιV) (hadjm : ocd_AdjMatch Gi
         (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ
       = bcZ Gin (ocd_inducedWiring Gout ιV bdryOut ψ) p q
           * ocd_psiShift Gout ιV bdryOut ψ p q := by
-  rw [inducedBcZ, ocd_condFibre_eq_image_psiExt hι,
+  rw [inducedBcZ, ocd_condFibre_eq_image_psiExt,
     Finset.sum_image (fun a _ b _ h => by
       have := congrArg (ocd_innerRestrict ιV) h
       rwa [ocd_innerRestrict_psiExt hι, ocd_innerRestrict_psiExt hι] at this),
     bcZ, Finset.sum_mul]
   exact Finset.sum_congr rfl (fun ω _ => ocd_bcWeight_psiExt hι hadjm ψ ω)
 
-/-- Conditioned on `ψ` off the inner edges, the outer wired measure of a glued configuration is
-the induced-wiring FK measure of the inner configuration. -/
+/-- Conditioned on `ψ` off the pairs of inner vertices, the outer wired measure of a glued
+configuration is the induced-wiring FK measure of the inner configuration. -/
 lemma ocd_condBcProb_psiExt_eq_bcProb (hι : Function.Injective ιV)
     (hadjm : ocd_AdjMatch Gin Gout ιV)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
@@ -793,7 +797,7 @@ lemma ocd_condBcProb_psiExt_sum_eq_inducedBox (hι : Function.Injective ιV)
     rw [ite_eq_right hρ, mul_zero]
   rw [← Finset.sum_subset (Finset.subset_univ (condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ))
     (fun ρ _ hρ => hsupp ρ hρ)]
-  rw [ocd_condFibre_eq_image_psiExt hι]
+  rw [ocd_condFibre_eq_image_psiExt]
   rw [Finset.sum_image (fun a _ b _ h => by
     have := congrArg (ocd_innerRestrict ιV) h
     rwa [ocd_innerRestrict_psiExt hι, ocd_innerRestrict_psiExt hι] at this)]

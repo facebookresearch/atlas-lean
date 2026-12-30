@@ -108,7 +108,7 @@ private theorem limit_of_optimal_slopes (b : ℕ → ℝ)
     (hb : ∀ n, 0 < n → IsMinOn (centeredRisk (coin halfProb) law claim n) Set.univ (b n)) :
     Filter.Tendsto b Filter.atTop (nhds 1) := by
   obtain ⟨ha, hv⟩ := parameters
-  apply (tendsto_credibilityFactor (a := 1 / 16) (v := 1 / 8) (by norm_num) (by norm_num)).congr'
+  apply (tendsto_credibilityFactor (a := 1 / 16) (v := 1 / 8) (by norm_num)).congr'
   filter_upwards [Filter.eventually_gt_atTop 0] with n hn
   have hpos : 0 < variance (classMean law claim) (coin halfProb) +
       (∫ θ, variance claim (law θ) ∂coin halfProb) / n := by rw [ha, hv]; positivity

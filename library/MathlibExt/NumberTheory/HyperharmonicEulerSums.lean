@@ -357,9 +357,10 @@ private lemma boundary_convergence (z : ℂ) (b d : ℕ) (hz : z.re < b + 1) :
   rw [norm_div, hn, div_right_comm]
   exact div_le_div_of_nonneg_right (hbound n) (by positivity)
 
--- After summing the difference, the value at depth d + 1 is the previous
--- value divided by b + 1 - z.
-private lemma boundary_hasSum (z : ℂ) (b d : ℕ) (hz : z.re < b + 1) :
+/-- For natural numbers $b,d$ and complex $z$ with $\operatorname{Re} z < b+1$, the series
+$$\sum_{n\ge 0}\frac{b!}{(n+b+1)!}[X^d]\prod_{j=0}^{n-1}(X+z+j)$$
+converges to $1/(b+1-z)^{d+1}$. -/
+lemma boundary_hasSum (z : ℂ) (b d : ℕ) (hz : z.re < b + 1) :
     HasSum (fun n : ℕ => boundary z b n d / (n + b + 1)) (1 / (b + 1 - z) ^ (d + 1)) := by
   let D : ℂ := b + 1 - z
   have hD : D ≠ 0 := by

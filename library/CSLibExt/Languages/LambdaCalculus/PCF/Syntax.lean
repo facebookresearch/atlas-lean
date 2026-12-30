@@ -248,23 +248,8 @@ def instantiate (body : Tm (A :: Γ) B) (a : Tm Γ A) : Tm Γ B :=
   subst (Sub.single a) body
 
 theorem subst_congr {σ τ : Sub Γ Δ} (h : ∀ {A} (x : Var Γ A), σ x = τ x)
-    (t : Tm Γ A) : subst σ t = subst τ t := by
-  induction t generalizing Δ with
-  | var x => exact h x
-  | lam body ih =>
-      simp only [subst]
-      congr 1
-      apply ih
-      intro C x
-      cases x with
-      | zero => rfl
-      | succ x => simp [h]
-  | app f a ihf iha => simp [ihf h, iha h]
-  | zero => rfl
-  | succ t ih => simp [ih h]
-  | pred t ih => simp [ih h]
-  | ifz t s₁ s₂ iht ih₁ ih₂ => simp [iht h, ih₁ h, ih₂ h]
-  | fix t ih => simp [ih h]
+    (t : Tm Γ A) : subst σ t = subst τ t :=
+  congrArg (fun s : Sub Γ Δ => subst s t) (funext₂ @h)
 
 @[simp] theorem subst_id (t : Tm Γ A) : subst Sub.id t = t := by
   induction t with
@@ -312,9 +297,8 @@ private theorem rename_eq_subst (ρ : Ren Γ Δ) (t : Tm Γ A) :
   simpa only [subst_id, Sub.id] using (subst_rename ρ (Sub.id : Sub Δ Δ) t)
 
 theorem rename_congr {ρ ρ' : Ren Γ Δ} (h : ∀ {A} (x : Var Γ A), ρ x = ρ' x)
-    (t : Tm Γ A) : rename ρ t = rename ρ' t := by
-  rw [rename_eq_subst, rename_eq_subst]
-  exact subst_congr (fun x => by rw [h x]) t
+    (t : Tm Γ A) : rename ρ t = rename ρ' t :=
+  congrArg (fun r : Ren Γ Δ => rename r t) (funext₂ @h)
 
 /-- **Renaming a PCF term by the identity.** For every context $\Gamma$, type $A$ and term $t$ of
 type $A$ in $\Gamma$, renaming $t$ along the identity renaming of $\Gamma$ gives $t$. -/

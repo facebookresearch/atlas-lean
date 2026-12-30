@@ -87,23 +87,6 @@ private theorem hasDerivAt_budget_log_add (c u v : ℝ) (hu : u ≠ 0) :
     rw [show (0 : ℝ) + 1 * v = v by ring, show u + 0 * v = u by ring]
   rwa [e] at h4
 
-private theorem hasDerivAt_budget_log_sub (c u v : ℝ) (hu : u ≠ 0) :
-    HasDerivAt (fun ε : ℝ => c * Real.log (u - ε * v)) (-(c * (v / u))) 0 := by
-  have h1 : HasDerivAt (fun ε : ℝ => ε * v) (1 * v) 0 :=
-    (hasDerivAt_id 0).mul_const v
-  have h2 : HasDerivAt (fun ε : ℝ => u - ε * v) (0 - 1 * v) 0 :=
-    (hasDerivAt_const 0 u).sub h1
-  have h3 : HasDerivAt (fun ε : ℝ => Real.log (u - ε * v))
-      ((0 - 1 * v) / (u - 0 * v)) 0 :=
-    h2.log (by simpa using hu)
-  have h4 : HasDerivAt (fun ε : ℝ => c * Real.log (u - ε * v))
-      (c * ((0 - 1 * v) / (u - 0 * v))) 0 :=
-    HasDerivAt.const_mul c h3
-  have e : c * ((0 - 1 * v) / (u - 0 * v)) = -(c * (v / u)) := by
-    rw [show (0 : ℝ) - 1 * v = -v by ring, show u - 0 * v = u by ring]
-    ring
-  rwa [e] at h4
-
 /-- **First-order condition at an Eisenberg–Gale optimum.** Let `x` be an optimal solution, `v`
 a direction and `δ > 0`, such that for every `ε ∈ (0, δ]` the allocation `x + ε • v` is
 nonnegative (`0 ≤ x i k + ε * v i k`), oversells no good

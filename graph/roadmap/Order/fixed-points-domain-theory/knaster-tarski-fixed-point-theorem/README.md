@@ -14,6 +14,7 @@ The infimum $m$ of all pre-fixed points $\{a : f(a) \le a\}$ is below each of th
 - [Greatest fixed point of a monotone map](gfp.md): the dual definition.
 - [The greatest fixed point of a monotone map on a complete lattice](is-greatest-gfp.md): the dual statement.
 - [The fixed points of a monotone map form a complete lattice](fixed-points-complete-lattice.md): the full theorem.
+- [Davis's characterization of complete lattices](fixed-point-property-implies-complete.md): the converse needs only the existence of a fixed point for each monotone self-map.
 
 ## Sources
 

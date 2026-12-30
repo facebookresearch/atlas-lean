@@ -50,7 +50,7 @@ public theorem runLengthTransform_linearRecurrence_eq_linearRep (r : ℕ)
   let γ (b : ℕ) := if b = 0 then Z else A
   have hpow (c : ℕ) : (A ^ c *ᵥ w) 0 = S c := by
     simpa only [single_one_dotProduct] using
-      (linearRecurrence_eq_companion_pow r d S hS0 hrec c).symm
+      (linearRecurrence_eq_companion_pow r d S hrec c).symm
   have hreset (x : Fin (r + 1) → ℤ) : Z *ᵥ x = x 0 • w := by
     funext i
     simp [Z, mulVec_apply_eq_sum, mul_comm]

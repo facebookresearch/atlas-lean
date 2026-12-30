@@ -21,7 +21,7 @@ private theorem hT (k i : ℕ) :
 
 -- n = 2 with E_0 = 1 and E_2 = -1: the right-hand side is binom(3, 2) T(1, 2) + T(2, 2) = 5.
 example : ∑ k ∈ range (2 + 1), (((2 + 1).choose (k + 1) : ℕ) : ℚ) * T k 2 = 5 := by
-  have h := sum_eulerNumber_mul_sum_centralPowerSum (n := 2) (by norm_num) T hT
+  have h := sum_eulerNumber_mul_sum_centralPowerSum (n := 2) T hT
   have hE : chapter5EulerEven 1 = -1 := by
     rw [chapter5EulerEven_step 1 one_ne_zero]
     simp [chapter5EulerEven_zero]
@@ -36,4 +36,4 @@ example :
         ∑ ν ∈ range (3 + 2), (((3 + 1).choose ν : ℕ) : ℚ) * T ν (3 - k) +
       (2 ^ (3 + 1) - 1) * ((if 3 % 2 = 1 then 0 else chapter5EulerEven (3 / 2) : ℤ) : ℚ) =
     ∑ k ∈ range (3 + 1), (((3 + 1).choose (k + 1) : ℕ) : ℚ) * T k 3 :=
-  sum_eulerNumber_mul_sum_centralPowerSum (n := 3) (by norm_num) T hT
+  sum_eulerNumber_mul_sum_centralPowerSum (n := 3) T hT

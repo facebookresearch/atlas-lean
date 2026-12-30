@@ -15,7 +15,7 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Matrix.Mul
 
-import MathlibExt.Probability.BrownianMotionExistence
+import MathlibExt.Probability.BrownianTimeInversion
 import Mathlib.Tactic.Linarith
 import Mathlib.Order.LiminfLimsup
 
@@ -46,8 +46,8 @@ The algebraic steps are
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.weighted_drift`, and
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.weighted_log_solution`.
 
-`WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.brownian_sublinear` uses time
-inversion and a continuous modification. The pathwise growth bound combines
+`ProbabilityTheory.IsBrownianReal.ae_div_time_tendsto_zero` gives sublinear growth by
+Brownian time inversion. The pathwise growth bound combines
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.scalar_barrier`,
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.linear_noise_bound`,
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.drift_nonpos_above`, and
@@ -55,7 +55,7 @@ inversion and a continuous modification. The pathwise growth bound combines
 Resource exhaustion supplies the drift thresholds.
 `WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted.exclusion_of_solution`
 proves the result using only the logarithmic-form solution, coefficient positivity, resource
-exhaustion, Brownian continuity and sublinear growth, measurability, and null-direction
+exhaustion, Brownian continuity and sublinear growth, and null-direction
 hypotheses. The remaining source hypotheses are retained for faithfulness in the public theorem;
 the proof does not need them. The public wrapper weakens the private result by those
 source premises. Finally,
@@ -220,40 +220,6 @@ private theorem weighted_log_solution (n m : ℕ) {Ω : Type*} [mΩ : Measurable
   rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, hintegral]
   simp [sub_eq_add_neg, neg_mul]
 
-private theorem brownian_sublinear {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (B : ℝ≥0 → Ω → ℝ)
-    (hB : IsBrownianReal B P) (hm : ∀ t, Measurable (B t)) :
-    ∀ᵐ ω ∂P, Tendsto (fun t : ℝ≥0 => B t ω / (t : ℝ)) atTop (𝓝 0) := by
-  obtain ⟨W, _, hWcont, hWeq, hWB⟩ :=
-    hB.toIsPreBrownianReal.inv.exists_isBrownianReal_modification
-      (fun t => measurable_const.mul (hm _))
-  let T := {t : ℝ≥0 // 0 < t}
-  obtain ⟨s, hcount, hdense⟩ := TopologicalSpace.exists_countable_dense T
-  have hae : ∀ᵐ ω ∂P, ∀ t ∈ s, W t.val ω = (t.val : ℝ) * B (1 / t.val) ω := by
-    let := hcount.to_subtype
-    have hall : ∀ᵐ ω ∂P, ∀ t : s, W t.val.val ω =
-        (t.val.val : ℝ) * B (1 / t.val.val) ω :=
-      ae_all_iff.mpr fun t => hWeq t.val.val
-    exact hall.mono fun ω h t ht => h ⟨t, ht⟩
-  filter_upwards [hB.cont, hWB.tendsto_nhds_zero, hae] with ω hcont hzero heq
-  have hC : Continuous (fun t : T => (t.val : ℝ) * B (1 / t.val) ω) := by
-    have hinv : Continuous (fun t : T => (1 : ℝ≥0) / t.val) :=
-      continuous_const.div continuous_subtype_val (fun t => ne_of_gt t.property)
-    exact (NNReal.continuous_coe.comp continuous_subtype_val).mul (hcont.comp hinv)
-  have hall : (fun t : T => W t.val ω) =
-      (fun t : T => (t.val : ℝ) * B (1 / t.val) ω) :=
-    Continuous.ext_on hdense ((hWcont ω).comp continuous_subtype_val) hC heq
-  have hinv : Tendsto (fun t : ℝ≥0 => 1 / t) atTop (𝓝 0) := by
-    apply NNReal.tendsto_coe.mp
-    simpa [Function.comp_def] using
-      tendsto_inv_atTop_zero.comp (NNReal.tendsto_coe_atTop.mpr
-        (tendsto_id : Tendsto (fun t : ℝ≥0 => t) atTop atTop))
-  apply (hzero.comp hinv).congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ≥0)] with t ht
-  have htinv : 0 < (1 : ℝ≥0) / t := div_pos zero_lt_one ht
-  have h := congrFun hall ⟨1 / t, htinv⟩
-  simpa [div_eq_mul_inv, mul_comm] using h
-
 private theorem scalar_barrier (f e a : ℝ → ℝ) (hf : Continuous f)
     (ha : ∀ t, 0 ≤ t → IntervalIntegrable a volume 0 t)
     (hidentity : ∀ t, 0 ≤ t → f t = f 0 + (∫ s in (0 : ℝ)..t, a s) + e t - e 0)
@@ -396,11 +362,10 @@ private theorem minimum_weighted_le (n : ℕ) (c y : Fin n → ℝ) (z δ : ℝ)
 
 private theorem exclusion_of_solution
     (n m : ℕ) [NeZero n]
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     (𝓕 : Filtration ℝ≥0 mΩ) (Γ σ : Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ≥0 → Ω → Fin n → ℝ)
     (hBrownian : ∀ i, IsBrownianReal (fun t ω => B t ω i) P)
-    (hadapted : Adapted 𝓕 B)
     (α : Fin n → ℝ) (b : Matrix (Fin n) (Fin m) ℝ)
     (hb : ∀ i j, 0 ≤ b i j) (hrows : ∀ i, 0 < ∑ j, b i j)
     (R : Fin m → (Fin n → ℝ) → ℝ)
@@ -434,8 +399,7 @@ private theorem exclusion_of_solution
     (orientedDirection n α σ c) hnull' (hsolution x₀ hx₀)
   have hBlim : ∀ᵐ ω ∂P, ∀ i, Tendsto (fun t : ℝ≥0 => B t ω i / (t : ℝ))
       atTop (𝓝 0) := ae_all_iff.mpr fun i =>
-    brownian_sublinear P (fun t ω => B t ω i) (hBrownian i)
-      (fun _ => hadapted.measurable.eval)
+    (hBrownian i).ae_div_time_tendsto_zero
   have hBcont : ∀ᵐ ω ∂P, ∀ i, Continuous (fun t => B t ω i) :=
     ae_all_iff.mpr fun i => (hBrownian i).cont
   have hnoise : ∀ᵐ ω ∂P, ∀ i, Tendsto
@@ -596,10 +560,10 @@ public theorem competitive_exclusion_linear_noise
         (fun t : ℝ≥0 => ((Real.log (minimumDensity n (X x₀ t ω)) / (t : ℝ) : ℝ) : EReal))
         atTop ≤ ((-(K / S) : ℝ) : EReal)
     := by
-  exact (fun _ _ _ _ _ _ _ _ _ _ =>
-    exclusion_of_solution n m P 𝓕 Γ σ B hBrownian hadapted
+  exact (fun _ _ _ _ _ _ _ _ _ _ _ _ =>
+    exclusion_of_solution n m P 𝓕 Γ σ B hBrownian
       α b hb hrows R hexhaustion c hc hnull hK X hsolution)
-    hmore hcovariance hindependent hincrements hresources hFnonneg hFzero
-    hFunbounded hrmin hcomparable
+    hmore ‹IsProbabilityMeasure P› hcovariance hindependent hadapted
+    hincrements hresources hFnonneg hFzero hFunbounded hrmin hcomparable
 
 end WantedExt.Biology.CompetitiveExclusionLinearNoiseWanted

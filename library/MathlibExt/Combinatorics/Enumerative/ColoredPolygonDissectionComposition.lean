@@ -57,7 +57,7 @@ private theorem succ_mul_coloredDyckPathCount_eq (γ : ℕ → ℕ) {n k : ℕ} 
   have h₂ : (n.factorial : ℚ) ≠ 0 := by positivity
   have hq : ((n + 1 : ℕ) : ℚ) * coloredDyckPathCount γ n k =
       ((n + 1).choose k : ℚ) * coloredCompositionCount γ n k := by
-    rw [coloredDyckPathCount_eq_partialBell γ hn, coloredCompositionCount_eq_partialBell γ hn]
+    rw [coloredDyckPathCount_eq_partialBell γ hn, coloredCompositionCount_eq_partialBell γ]
     field_simp
     push_cast
     linear_combination (partialBellPolynomial n k fun j => (j.factorial : ℚ) * γ j) * hf.symm

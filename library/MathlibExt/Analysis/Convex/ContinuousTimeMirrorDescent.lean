@@ -931,7 +931,6 @@ Sources: S. Bubeck, M. B. Cohen, Y. T. Lee, J. R. Lee and A. Mądry,
 S. Bubeck, M. B. Cohen, J. R. Lee and Y. T. Lee,
 *Metrical Task Systems on Trees via Mirror Descent and Unfair Gluing*, SODA (2019),
 SIAM Journal on Computing 50(3) (2021), arXiv:1807.04404. -/
-@[nolint unusedArguments]
 public theorem continuous_time_mirror_descent_exists_unique
     (N : ℕ) (K : Set (EuclideanSpace ℝ (Fin N)))
     (hKcompact : IsCompact K) (hKconvex : Convex ℝ K)
@@ -940,12 +939,6 @@ public theorem continuous_time_mirror_descent_exists_unique
     (α : ℝ) (hα : 0 < α)
     (hstrong : ∀ x ∈ K, ∀ y ∈ K,
       α / 2 * ‖y - x‖ ^ 2 ≤ bregman Φ (fderiv ℝ Φ) x y)
-    (Hinv : EuclideanSpace ℝ (Fin N) →
-      EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
-    (hinverse : ∀ x ∈ K,
-      (hessian Φ x).comp (Hinv x) = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin N)) ∧
-      (Hinv x).comp (hessian Φ x) = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin N)))
-    (hHinv : ContinuousOn Hinv K)
     (c : ℝ → EuclideanSpace ℝ (Fin N)) (hc : ContinuousOn c (Set.Ici 0))
     (x₀ : EuclideanSpace ℝ (Fin N)) (hx₀ : x₀ ∈ K) :
     ∃ x : ℝ → EuclideanSpace ℝ (Fin N),

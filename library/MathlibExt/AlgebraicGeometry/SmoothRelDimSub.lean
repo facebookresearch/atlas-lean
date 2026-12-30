@@ -61,8 +61,7 @@ private noncomputable def omegaLocEquiv {R T : Type u} [CommRing R] [CommRing T]
   (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale R T T').symm
 
 private theorem exists_kaehler_equiv_prod (R S C : Type u) [CommRing R] [CommRing S] [CommRing C]
-    [Algebra R S] [Algebra S C] [Algebra R C] [IsScalarTower R S C] [Algebra.FormallySmooth S C]
-    [Module.Projective C Ω[C⁄S]] :
+    [Algebra R S] [Algebra S C] [Algebra R C] [IsScalarTower R S C] [Algebra.FormallySmooth S C] :
     Nonempty (Ω[C⁄R] ≃ₗ[C] (C ⊗[S] Ω[S⁄R]) × Ω[C⁄S]) := by
   have hex : Function.Exact (KaehlerDifferential.mapBaseChange R S C)
       (KaehlerDifferential.map R S C C) :=
@@ -116,7 +115,7 @@ private theorem free_and_rank_kaehler_atPrime {R T : Type u} [CommRing R] [CommR
 
 private theorem rank_kaehler_eq_sub {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
     [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
-    [Algebra.IsStandardSmooth R S] [Nontrivial T]
+    [Module.Free S Ω[S⁄R]] [Nontrivial T]
     (a b : ℕ)
     (hb : RingHom.Locally (RingHom.IsStandardSmoothOfRelativeDimension b) (algebraMap S T))
     (ha : RingHom.Locally (RingHom.IsStandardSmoothOfRelativeDimension a) (algebraMap R T)) :
@@ -135,7 +134,6 @@ private theorem rank_kaehler_eq_sub {R S T : Type u} [CommRing R] [CommRing S] [
   haveI : Algebra.FormallySmooth S T := hTS.formallySmooth
   haveI : Algebra.FormallySmooth T C := Algebra.FormallySmooth.of_isLocalization 𝔪.primeCompl
   haveI : Algebra.FormallySmooth S C := Algebra.FormallySmooth.comp S T C
-  haveI : Module.Projective C Ω[C⁄S] := Module.Projective.of_free
   obtain ⟨e⟩ := exists_kaehler_equiv_prod R S C
   have hsum : (a : Cardinal) = Module.rank S Ω[S⁄R] + b := by
     rw [← hra, e.rank_eq, rank_prod', rank_baseChange_eq C Ω[S⁄R], hrb]

@@ -54,35 +54,47 @@ open MathlibExt.Analysis.Convex.SelfConcordant
 
 namespace WantedExt.Analysis.Convex.SelfConcordantWanted
 
+/-- If `v` is differentiable at `t` with `0 < v t` and `|v'(t)| ≤ 2 v(t)^{3/2}`, then
+`s ↦ v(s)^{-1/2}` has derivative `v'(t) · (-1/2) v(t)^{-3/2}` at `t`, of norm at most `1`. -/
+private theorem hasDerivAt_rpow_neg_half {v : ℝ → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t)
+    (hpos : 0 < v t) (hderiv : |deriv v t| ≤ 2 * v t ^ (3 / 2 : ℝ)) :
+    HasDerivAt (fun s => v s ^ (-1 / 2 : ℝ))
+      (deriv v t * ((-1 / 2 : ℝ) * v t ^ (-3 / 2 : ℝ))) t ∧
+      ‖deriv v t * ((-1 / 2 : ℝ) * v t ^ (-3 / 2 : ℝ))‖ ≤ 1 := by
+  have hn : HasDerivAt (fun s => v s ^ (-1 / 2 : ℝ))
+      (deriv v t * ((-1 / 2 : ℝ) * v t ^ (-3 / 2 : ℝ))) t := by
+    have h := hv.hasDerivAt.rpow_const (p := -1 / 2) (Or.inl hpos.ne')
+    rw [show (-1 / 2 : ℝ) - 1 = -3 / 2 by norm_num] at h
+    simpa only [mul_assoc] using h
+  refine ⟨hn, ?_⟩
+  let a := v t ^ (3 / 2 : ℝ)
+  let z := v t ^ (-3 / 2 : ℝ)
+  have hz : 0 ≤ z := Real.rpow_nonneg hpos.le _
+  have habs : |(-1 / 2 : ℝ)| = 1 / 2 := by norm_num
+  have haz : a * z = 1 := by
+    dsimp only [a, z]
+    rw [← Real.rpow_add hpos, show (3 / 2 : ℝ) + (-3 / 2) = 0 by ring, Real.rpow_zero]
+  change ‖deriv v t * ((-1 / 2 : ℝ) * z)‖ ≤ 1
+  rw [Real.norm_eq_abs, abs_mul, abs_mul, habs, abs_of_nonneg hz]
+  calc
+    |deriv v t| * (1 / 2 * z) ≤ (2 * a) * (1 / 2 * z) :=
+      mul_le_mul_of_nonneg_right hderiv (mul_nonneg (by norm_num) hz)
+    _ = a * z := by ring
+    _ = 1 := haz
+
 private theorem hasDerivAt_psi_eps {w : ℝ → ℝ} {t ε : ℝ} (hw : DifferentiableAt ℝ w t)
     (hw₀ : 0 ≤ w t) (hderiv : |deriv w t| ≤ 2 * w t ^ (3 / 2 : ℝ)) (hε : 0 < ε) :
     HasDerivAt (fun s => (w s + ε) ^ (-1 / 2 : ℝ))
       (deriv w t * ((-1 / 2 : ℝ) * (w t + ε) ^ (-3 / 2 : ℝ))) t ∧
       ‖deriv w t * ((-1 / 2 : ℝ) * (w t + ε) ^ (-3 / 2 : ℝ))‖ ≤ 1 := by
   have hpos : 0 < w t + ε := add_pos_of_nonneg_of_pos hw₀ hε
-  have hn : HasDerivAt (fun s => (w s + ε) ^ (-1 / 2 : ℝ))
-      (deriv w t * ((-1 / 2 : ℝ) * (w t + ε) ^ (-3 / 2 : ℝ))) t := by
-    have h := (hw.hasDerivAt.add_const ε).rpow_const (p := -1 / 2) (Or.inl hpos.ne')
-    rw [show (-1 / 2 : ℝ) - 1 = -3 / 2 by norm_num] at h
-    simpa only [mul_assoc] using h
-  refine ⟨hn, ?_⟩
-  let a := (w t + ε) ^ (3 / 2 : ℝ)
-  let z := (w t + ε) ^ (-3 / 2 : ℝ)
-  have hz : 0 ≤ z := Real.rpow_nonneg hpos.le _
-  have hpow : w t ^ (3 / 2 : ℝ) ≤ a :=
+  have hpow : w t ^ (3 / 2 : ℝ) ≤ (w t + ε) ^ (3 / 2 : ℝ) :=
     Real.rpow_le_rpow hw₀ (le_add_of_nonneg_right hε.le) (by norm_num)
-  have hwz : |deriv w t| ≤ 2 * a := (hderiv).trans (mul_le_mul_of_nonneg_left hpow (by norm_num))
-  have habs : |(-1 / 2 : ℝ)| = 1 / 2 := by norm_num
-  have haz : a * z = 1 := by
-    dsimp only [a, z]
-    rw [← Real.rpow_add hpos, show (3 / 2 : ℝ) + (-3 / 2) = 0 by ring, Real.rpow_zero]
-  change ‖deriv w t * ((-1 / 2 : ℝ) * z)‖ ≤ 1
-  rw [Real.norm_eq_abs, abs_mul, abs_mul, habs, abs_of_nonneg hz]
-  calc
-    |deriv w t| * (1 / 2 * z) ≤ (2 * a) * (1 / 2 * z) :=
-      mul_le_mul_of_nonneg_right hwz (mul_nonneg (by norm_num) hz)
-    _ = a * z := by ring
-    _ = 1 := haz
+  have hwz : |deriv w t| ≤ 2 * (w t + ε) ^ (3 / 2 : ℝ) :=
+    hderiv.trans (mul_le_mul_of_nonneg_left hpow (by norm_num))
+  have h := hasDerivAt_rpow_neg_half (v := fun s => w s + ε) (hw.add_const ε) hpos
+    (by rwa [deriv_add_const])
+  simpa only [deriv_add_const] using h
 
 private theorem abs_psi_eps_sub_le {w : ℝ → ℝ} {b ε : ℝ}
     (hε : 0 < ε) (hw : ∀ t ∈ Icc 0 b, DifferentiableAt ℝ w t)
@@ -239,39 +251,17 @@ private theorem second_deriv_bounds_of_pos {w : ℝ → ℝ}
   have h1m_ne : (1 - r * t) ≠ 0 := ne_of_gt h1m_pos
   have h1p_ne : (1 + r * t) ≠ 0 := ne_of_gt h1p_pos
   have hn : ∀ s ∈ Icc 0 1, HasDerivAt (fun u => w u ^ (-1 / 2 : ℝ))
-      (deriv w s * ((-1 / 2 : ℝ) * w s ^ (-3 / 2 : ℝ))) s := by
-    intro s hs
-    have hne : w s ≠ 0 := ne_of_gt (hpos s hs)
-    have h := ((hw s hs).hasDerivAt).rpow_const (p := -1 / 2) (Or.inl hne)
-    rw [show (-1 / 2 : ℝ) - 1 = -3 / 2 by norm_num] at h
-    simpa only [mul_assoc] using h
-  have hnr : ∀ s ∈ Icc 0 1,
-      ‖deriv w s * ((-1 / 2 : ℝ) * w s ^ (-3 / 2 : ℝ))‖ ≤ 1 := by
-    intro s hs
-    have hpos_s : 0 < w s := hpos s hs
-    let a := w s ^ (3 / 2 : ℝ)
-    let z := w s ^ (-3 / 2 : ℝ)
-    have hz : 0 ≤ z := Real.rpow_nonneg hpos_s.le _
-    have hwz : |deriv w s| ≤ 2 * a := hderiv s hs
-    have habs : |(-1 / 2 : ℝ)| = 1 / 2 := by norm_num
-    have haz : a * z = 1 := by
-      dsimp only [a, z]
-      rw [← Real.rpow_add hpos_s, show (3 / 2 : ℝ) + (-3 / 2) = 0 by ring, Real.rpow_zero]
-    change ‖deriv w s * ((-1 / 2 : ℝ) * z)‖ ≤ 1
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, habs, abs_of_nonneg hz]
-    calc
-      |deriv w s| * (1 / 2 * z) ≤ (2 * a) * (1 / 2 * z) :=
-        mul_le_mul_of_nonneg_right hwz (mul_nonneg (by norm_num) hz)
-      _ = a * z := by ring
-      _ = 1 := haz
+      (deriv w s * ((-1 / 2 : ℝ) * w s ^ (-3 / 2 : ℝ))) s ∧
+      ‖deriv w s * ((-1 / 2 : ℝ) * w s ^ (-3 / 2 : ℝ))‖ ≤ 1 := fun s hs =>
+    hasDerivAt_rpow_neg_half (hw s hs) (hpos s hs) (hderiv s hs)
   have hsub : Icc 0 t ⊆ Icc 0 1 := fun u hu => ⟨hu.1, hu.2.trans ht1⟩
   have h1 : ∀ u ∈ Icc 0 t, HasDerivWithinAt (fun u => w u ^ (-1 / 2 : ℝ))
       (deriv w u * ((-1 / 2 : ℝ) * w u ^ (-3 / 2 : ℝ))) (Icc 0 t) u := by
     intro u hu
-    exact (hn u (hsub hu)).hasDerivWithinAt
+    exact (hn u (hsub hu)).1.hasDerivWithinAt
   have h2 : ∀ u ∈ Ico 0 t, ‖deriv w u * ((-1 / 2 : ℝ) * w u ^ (-3 / 2 : ℝ))‖ ≤ 1 := by
     intro u hu
-    exact hnr u (hsub (Ico_subset_Icc_self hu))
+    exact (hn u (hsub (Ico_subset_Icc_self hu))).2
   have hmv := norm_image_sub_le_of_norm_deriv_le_segment' h1 h2 t ⟨ht0, le_rfl⟩
   rw [Real.norm_eq_abs, one_mul, sub_zero] at hmv
   have hsqrt0 : w 0 ^ (-1 / 2 : ℝ) = (√(w 0))⁻¹ := rpow_neg_half_eq_inv_sqrt hw0_nn
@@ -398,103 +388,52 @@ private theorem hasDerivAt_l1 {r t : ℝ} (hr_nn : 0 ≤ r)
   have hdiv := hconst.fun_div hlin (by simpa using hne)
   simpa [pow_two] using hdiv
 
+/-- Second-order comparison on `[0, 1]`: if `f` and `g` have derivatives `f'`, `g'` at every
+point of `Icc 0 1`, `f'` and `g'` have derivatives `f''`, `g''` there, and `f'' ≤ g''` on
+`Icc 0 1`, then `f 1 - f 0 - f' 0 ≤ g 1 - g 0 - g' 0`. -/
+private theorem sub_sub_deriv_le_of_second_deriv_le {f f' f'' g g' g'' : ℝ → ℝ}
+    (hf : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt f (f' t) t)
+    (hf' : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt f' (f'' t) t)
+    (hg : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt g (g' t) t)
+    (hg' : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt g' (g'' t) t)
+    (hle : ∀ t ∈ Icc (0 : ℝ) 1, f'' t ≤ g'' t) :
+    f 1 - f 0 - f' 0 ≤ g 1 - g 0 - g' 0 := by
+  have hd : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (g - f) (g' t - f' t) t :=
+    fun t ht => (hg t ht).sub (hf t ht)
+  have hd' : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt (g' - f') (g'' t - f'' t) t :=
+    fun t ht => (hg' t ht).sub (hf' t ht)
+  -- `g' - f'` is monotone on `[0, 1]`, since its derivative `g'' - f''` is nonnegative there.
+  have hmono : MonotoneOn (g' - f') (Icc 0 1) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
+      (fun t ht => (hd' t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hd' t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+      (fun t ht => ?_)
+    rw [(hd' t (interior_subset ht)).deriv]
+    linarith [hle t (interior_subset ht)]
+  -- Hence the derivative `g' - f'` of `g - f` is at least its value at `0` on `[0, 1]`.
+  have h0mem : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have h1mem : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have h := (convex_Icc 0 1).mul_sub_le_image_sub_of_le_deriv (f := g - f) (C := g' 0 - f' 0)
+    (fun t ht => (hd t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (hd t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+    (fun t ht => by
+      rw [(hd t (interior_subset ht)).deriv]
+      exact hmono h0mem (interior_subset ht) (interior_subset ht).1)
+    0 h0mem 1 h1mem zero_le_one
+  simp only [Pi.sub_apply, sub_zero, mul_one] at h
+  linarith
+
 private theorem upper_bound_of_second_deriv {φ : ℝ → ℝ} {r : ℝ} (hr_nn : 0 ≤ r)
     (hr_lt : r < 1) (hφ : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ φ t)
     (hφ₁ : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ (deriv φ) t)
     (hub : ∀ t ∈ Icc (0 : ℝ) 1, deriv (deriv φ) t ≤ r ^ 2 / (1 - r * t) ^ 2) :
     φ 1 ≤ φ 0 + deriv φ 0 + (-Real.log (1 - r) - r) := by
-  set u : ℝ → ℝ := -(fun y : ℝ => Real.log (1 - r * y)) with hu_def
-  set u1 : ℝ → ℝ := fun s : ℝ => r / (1 - r * s) with hu1_def
-  have hu_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt u (u1 t) t := by
-    intro t ht
-    have h := hasDerivAt_u hr_nn hr_lt ht
-    simpa [hu_def, hu1_def] using h
-  have hu1_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
-      HasDerivAt u1 (r ^ 2 / (1 - r * t) ^ 2) t := by
-    intro t ht
-    simpa [hu1_def] using hasDerivAt_u1 hr_nn hr_lt ht
-  set f1 : ℝ → ℝ := deriv φ - u1 with hf1_def
-  have hf1_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
-      HasDerivAt f1 (deriv (deriv φ) t - r ^ 2 / (1 - r * t) ^ 2) t := by
-    intro t ht
-    have h1 : HasDerivAt (deriv φ) (deriv (deriv φ) t) t := (hφ₁ t ht).hasDerivAt
-    have h2 := hu1_deriv t ht
-    simpa [hf1_def] using h1.sub h2
-  have hf1_cont : ContinuousOn f1 (Icc 0 1) := by
-    have hφc : ContinuousOn (deriv φ) (Icc 0 1) := fun x hx =>
-      (hφ₁ x hx).continuousAt.continuousWithinAt
-    have hu1c : ContinuousOn u1 (Icc 0 1) := fun x hx =>
-      (hu1_deriv x hx).continuousAt.continuousWithinAt
-    simpa [hf1_def] using hφc.sub hu1c
-  have hf1_diff : DifferentiableOn ℝ f1 (interior (Icc 0 1)) := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    exact ((hf1_deriv x hxIcc).differentiableAt).differentiableWithinAt
-  have hf1_nonpos : ∀ x ∈ interior (Icc (0 : ℝ) 1), deriv f1 x ≤ 0 := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    have hderiv_eq : deriv f1 x = deriv (deriv φ) x - r ^ 2 / (1 - r * x) ^ 2 :=
-      (hf1_deriv x hxIcc).deriv
-    rw [hderiv_eq]
-    have := hub x hxIcc
-    linarith
-  have hanti1 : AntitoneOn f1 (Icc 0 1) :=
-    antitoneOn_of_deriv_nonpos (convex_Icc 0 1) hf1_cont hf1_diff hf1_nonpos
-  have h0mem : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
-  have h1mem : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hle1 : ∀ t ∈ Icc (0 : ℝ) 1, f1 t ≤ f1 0 := fun t ht => hanti1 h0mem ht ht.1
-  set C : ℝ := f1 0 with hC_def
-  set lin : ℝ → ℝ := fun t : ℝ => t * C with hlin_def
-  have hlin_deriv : ∀ t : ℝ, HasDerivAt lin C t := by
-    intro t
-    simpa [hlin_def] using (hasDerivAt_id t).mul_const C
-  set d : ℝ → ℝ := φ - u - lin with hd_def
-  have hd_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt d (f1 t - C) t := by
-    intro t ht
-    have hφ_at : HasDerivAt φ (deriv φ t) t := (hφ t ht).hasDerivAt
-    have hu_at := hu_deriv t ht
-    have hlin_at := hlin_deriv t
-    have hsub1 := hφ_at.sub hu_at
-    have hsub2 := hsub1.sub hlin_at
-    have heq_f1 : f1 t = deriv φ t - u1 t := by simp [hf1_def, Pi.sub_apply]
-    simpa [hd_def, Pi.sub_apply, heq_f1] using hsub2
-  have hd_cont : ContinuousOn d (Icc 0 1) := by
-    have hφc : ContinuousOn φ (Icc (0 : ℝ) 1) := fun x hx =>
-      (hφ x hx).continuousAt.continuousWithinAt
-    have huc : ContinuousOn u (Icc (0 : ℝ) 1) := fun x hx =>
-      (hu_deriv x hx).continuousAt.continuousWithinAt
-    have hlinc : ContinuousOn lin (Icc (0 : ℝ) 1) := fun x hx =>
-      (hlin_deriv x).continuousAt.continuousWithinAt
-    simpa [hd_def] using (hφc.sub huc).sub hlinc
-  have hd_diff : DifferentiableOn ℝ d (interior (Icc (0 : ℝ) 1)) := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    exact ((hd_deriv x hxIcc).differentiableAt).differentiableWithinAt
-  have hd_nonpos : ∀ x ∈ interior (Icc (0 : ℝ) 1), deriv d x ≤ 0 := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    have hderiv_eq : deriv d x = f1 x - C := (hd_deriv x hxIcc).deriv
-    rw [hderiv_eq]
-    have hle := hle1 x hxIcc
-    simpa [hC_def] using hle
-  have hanti_d : AntitoneOn d (Icc 0 1) :=
-    antitoneOn_of_deriv_nonpos (convex_Icc 0 1) hd_cont hd_diff hd_nonpos
-  have hle_d : d 1 ≤ d 0 := hanti_d h0mem h1mem zero_le_one
-  have hu0 : u 0 = 0 := by simp [hu_def, Pi.neg_apply]
-  have hu1_eval : u 1 = -Real.log (1 - r) := by simp [hu_def, Pi.neg_apply, mul_one]
-  have hu1_0 : u1 0 = r := by simp [hu1_def]
-  have hlin0 : lin 0 = 0 := by simp [hlin_def]
-  have hlin1 : lin 1 = C := by simp [hlin_def]
-  have hf1_0 : f1 0 = deriv φ 0 - r := by
-    have : f1 0 = deriv φ 0 - u1 0 := by simp [hf1_def, Pi.sub_apply]
-    rw [hu1_0] at this
-    exact this
-  have hC_eq : C = deriv φ 0 - r := by simpa [hC_def] using hf1_0
-  have hd0 : d 0 = φ 0 := by
-    simp [hd_def, Pi.sub_apply, hu0, hlin0]
-  have hd1 : d 1 = φ 1 - u 1 - C := by
-    simp [hd_def, Pi.sub_apply, hlin1]
-  rw [hd0, hd1, hu1_eval, hC_eq] at hle_d
+  have h := sub_sub_deriv_le_of_second_deriv_le (f := φ) (f' := deriv φ)
+    (f'' := deriv (deriv φ)) (g := -(fun y : ℝ => Real.log (1 - r * y)))
+    (g' := fun s => r / (1 - r * s)) (g'' := fun t => r ^ 2 / (1 - r * t) ^ 2)
+    (fun t ht => (hφ t ht).hasDerivAt) (fun t ht => (hφ₁ t ht).hasDerivAt)
+    (fun t ht => hasDerivAt_u hr_nn hr_lt ht) (fun t ht => hasDerivAt_u1 hr_nn hr_lt ht) hub
+  simp at h
   linarith
 
 private theorem lower_bound_of_second_deriv {φ : ℝ → ℝ} {r : ℝ} (hr_nn : 0 ≤ r)
@@ -502,99 +441,12 @@ private theorem lower_bound_of_second_deriv {φ : ℝ → ℝ} {r : ℝ} (hr_nn 
     (hφ₁ : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ (deriv φ) t)
     (hlow : ∀ t ∈ Icc (0 : ℝ) 1, r ^ 2 / (1 + r * t) ^ 2 ≤ deriv (deriv φ) t) :
     φ 0 + deriv φ 0 + (-Real.log (1 + r) + r) ≤ φ 1 := by
-  set l : ℝ → ℝ := -(fun y : ℝ => Real.log (1 + r * y)) with hl_def
-  set l1 : ℝ → ℝ := fun s : ℝ => -r / (1 + r * s) with hl1_def
-  have hl_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt l (l1 t) t := by
-    intro t ht
-    have h := hasDerivAt_l hr_nn ht
-    simpa [hl_def, hl1_def] using h
-  have hl1_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
-      HasDerivAt l1 (r ^ 2 / (1 + r * t) ^ 2) t := by
-    intro t ht
-    simpa [hl1_def] using hasDerivAt_l1 hr_nn ht
-  set f1 : ℝ → ℝ := deriv φ - l1 with hf1_def
-  have hf1_deriv : ∀ t ∈ Icc (0 : ℝ) 1,
-      HasDerivAt f1 (deriv (deriv φ) t - r ^ 2 / (1 + r * t) ^ 2) t := by
-    intro t ht
-    have h1 : HasDerivAt (deriv φ) (deriv (deriv φ) t) t := (hφ₁ t ht).hasDerivAt
-    have h2 := hl1_deriv t ht
-    simpa [hf1_def] using h1.sub h2
-  have hf1_cont : ContinuousOn f1 (Icc 0 1) := by
-    have hφc : ContinuousOn (deriv φ) (Icc (0 : ℝ) 1) := fun x hx =>
-      (hφ₁ x hx).continuousAt.continuousWithinAt
-    have hl1c : ContinuousOn l1 (Icc (0 : ℝ) 1) := fun x hx =>
-      (hl1_deriv x hx).continuousAt.continuousWithinAt
-    simpa [hf1_def] using hφc.sub hl1c
-  have hf1_diff : DifferentiableOn ℝ f1 (interior (Icc (0 : ℝ) 1)) := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    exact ((hf1_deriv x hxIcc).differentiableAt).differentiableWithinAt
-  have hf1_nonneg : ∀ x ∈ interior (Icc (0 : ℝ) 1), 0 ≤ deriv f1 x := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    have hderiv_eq : deriv f1 x = deriv (deriv φ) x - r ^ 2 / (1 + r * x) ^ 2 :=
-      (hf1_deriv x hxIcc).deriv
-    rw [hderiv_eq]
-    have := hlow x hxIcc
-    linarith
-  have hmono1 : MonotoneOn f1 (Icc 0 1) :=
-    monotoneOn_of_deriv_nonneg (convex_Icc 0 1) hf1_cont hf1_diff hf1_nonneg
-  have h0mem : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
-  have h1mem : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hle1 : ∀ t ∈ Icc (0 : ℝ) 1, f1 0 ≤ f1 t := fun t ht => hmono1 h0mem ht ht.1
-  set C : ℝ := f1 0 with hC_def
-  set lin : ℝ → ℝ := fun t : ℝ => t * C with hlin_def
-  have hlin_deriv : ∀ t : ℝ, HasDerivAt lin C t := by
-    intro t
-    simpa [hlin_def] using (hasDerivAt_id t).mul_const C
-  set d : ℝ → ℝ := φ - l - lin with hd_def
-  have hd_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt d (f1 t - C) t := by
-    intro t ht
-    have hφ_at : HasDerivAt φ (deriv φ t) t := (hφ t ht).hasDerivAt
-    have hl_at := hl_deriv t ht
-    have hlin_at := hlin_deriv t
-    have hsub1 := hφ_at.sub hl_at
-    have hsub2 := hsub1.sub hlin_at
-    have heq_f1 : f1 t = deriv φ t - l1 t := by simp [hf1_def, Pi.sub_apply]
-    simpa [hd_def, Pi.sub_apply, heq_f1] using hsub2
-  have hd_cont : ContinuousOn d (Icc 0 1) := by
-    have hφc : ContinuousOn φ (Icc (0 : ℝ) 1) := fun x hx =>
-      (hφ x hx).continuousAt.continuousWithinAt
-    have hlc : ContinuousOn l (Icc (0 : ℝ) 1) := fun x hx =>
-      (hl_deriv x hx).continuousAt.continuousWithinAt
-    have hlinc : ContinuousOn lin (Icc (0 : ℝ) 1) := fun x hx =>
-      (hlin_deriv x).continuousAt.continuousWithinAt
-    simpa [hd_def] using (hφc.sub hlc).sub hlinc
-  have hd_diff : DifferentiableOn ℝ d (interior (Icc (0 : ℝ) 1)) := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    exact ((hd_deriv x hxIcc).differentiableAt).differentiableWithinAt
-  have hd_nonneg : ∀ x ∈ interior (Icc (0 : ℝ) 1), 0 ≤ deriv d x := by
-    intro x hx
-    have hxIcc : x ∈ Icc (0 : ℝ) 1 := interior_subset hx
-    have hderiv_eq : deriv d x = f1 x - C := (hd_deriv x hxIcc).deriv
-    rw [hderiv_eq]
-    have hle := hle1 x hxIcc
-    simpa [hC_def] using hle
-  have hmono_d : MonotoneOn d (Icc 0 1) :=
-    monotoneOn_of_deriv_nonneg (convex_Icc 0 1) hd_cont hd_diff hd_nonneg
-  have hle_d : d 0 ≤ d 1 := hmono_d h0mem h1mem zero_le_one
-  have hl0 : l 0 = 0 := by simp [hl_def, Pi.neg_apply]
-  have hl1_eval : l 1 = -Real.log (1 + r) := by simp [hl_def, Pi.neg_apply, mul_one]
-  have hl1_0 : l1 0 = -r := by simp [hl1_def]
-  have hlin0 : lin 0 = 0 := by simp [hlin_def]
-  have hlin1 : lin 1 = C := by simp [hlin_def]
-  have hf1_0 : f1 0 = deriv φ 0 - -r := by
-    have : f1 0 = deriv φ 0 - l1 0 := by simp [hf1_def, Pi.sub_apply]
-    rw [hl1_0] at this
-    exact this
-  have hC_eq : C = deriv φ 0 + r := by
-    simpa [hC_def, sub_neg_eq_add] using hf1_0
-  have hd0 : d 0 = φ 0 := by
-    simp [hd_def, Pi.sub_apply, hl0, hlin0]
-  have hd1 : d 1 = φ 1 - l 1 - C := by
-    simp [hd_def, Pi.sub_apply, hlin1]
-  rw [hd0, hd1, hl1_eval, hC_eq] at hle_d
+  have h := sub_sub_deriv_le_of_second_deriv_le (f := -(fun y : ℝ => Real.log (1 + r * y)))
+    (f' := fun s => -r / (1 + r * s)) (f'' := fun t => r ^ 2 / (1 + r * t) ^ 2) (g := φ)
+    (g' := deriv φ) (g'' := deriv (deriv φ))
+    (fun t ht => hasDerivAt_l hr_nn ht) (fun t ht => hasDerivAt_l1 hr_nn ht)
+    (fun t ht => (hφ t ht).hasDerivAt) (fun t ht => (hφ₁ t ht).hasDerivAt) hlow
+  simp at h
   linarith
 
 /-- **Bounds on a self-concordant function in the Dikin ellipsoid.** If `F` is self-concordant on

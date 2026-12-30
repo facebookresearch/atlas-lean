@@ -19,8 +19,11 @@ Both problems remain undecidable for sentences that also lie in the guarded frag
 - [Grid tiling system](grid-tiling-system.md)
 - [Tiling of the natural-number grid](natural-number-grid-tiling.md)
 - [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)
+- [Grid tilings from square completion](grid-tilings-from-square-completion.md)
 
 ## Expansion
+
+The reduction still needs a soundness theorem for a corrected encoding: every model must contain a nonempty set of tile-labelled points with legal adjacencies, successors in both directions and a completing square for every pair of horizontal and vertical moves from the same point, all within that set.
 
 The grid step requires a sound two-variable fluted sentence $\varphi_{\mathrm{grid}}$ with equality interpreted as identity and $T_1,T_2$ interpreted as transitive relations. In the construction of Section 4.1, local successor existence and square completion (Lemma 24, equations (33)–(34)) are used to obtain a map from $\mathbb N^2$ into each model that preserves horizontal and vertical successors. The map need not be injective.
 

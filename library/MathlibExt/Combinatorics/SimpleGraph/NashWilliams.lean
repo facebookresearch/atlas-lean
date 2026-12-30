@@ -63,65 +63,25 @@ private theorem nw_reachable_sup_edge_cases {V : Type*} (L : SimpleGraph V)
 /-- N2 auxiliary: given bridging `L`-paths `u ~ a` and `b ~ v`,
 the two one-edge extensions have the same reachability. -/
 private theorem nw_reachable_sup_edge_eq_aux {V : Type*} (L : SimpleGraph V)
-    (a b u v : V) (huv : ¬ L.Reachable u v)
-    (h1 : L.Reachable u a) (h2 : L.Reachable b v) (p q : V) :
+    (a b u v : V) (h1 : L.Reachable u a) (h2 : L.Reachable b v) (p q : V) :
     (L ⊔ SimpleGraph.edge a b).Reachable p q ↔
       (L ⊔ SimpleGraph.edge u v).Reachable p q := by
-  have hne : u ≠ v := fun h => huv (h ▸ SimpleGraph.Reachable.refl _)
-  have hneAB : a ≠ b := by
-    intro h
-    apply huv
-    subst h
-    exact h1.trans h2
-  have habEdge : (L ⊔ SimpleGraph.edge a b).Adj a b :=
-    SimpleGraph.sup_adj _ _ _ _ |>.mpr (Or.inr
-      (SimpleGraph.edge_adj _ _ _ _ |>.mpr ⟨Or.inl ⟨rfl, rfl⟩, hneAB⟩))
-  have hbaEdge : (L ⊔ SimpleGraph.edge a b).Adj b a :=
-    SimpleGraph.sup_adj _ _ _ _ |>.mpr (Or.inr
-      (SimpleGraph.edge_adj _ _ _ _ |>.mpr ⟨Or.inr ⟨rfl, rfl⟩, hneAB.symm⟩))
-  have huvEdge : (L ⊔ SimpleGraph.edge u v).Adj u v :=
-    SimpleGraph.sup_adj _ _ _ _ |>.mpr (Or.inr
-      (SimpleGraph.edge_adj _ _ _ _ |>.mpr ⟨Or.inl ⟨rfl, rfl⟩, hne⟩))
-  have hvuEdge : (L ⊔ SimpleGraph.edge u v).Adj v u :=
-    SimpleGraph.sup_adj _ _ _ _ |>.mpr (Or.inr
-      (SimpleGraph.edge_adj _ _ _ _ |>.mpr ⟨Or.inr ⟨rfl, rfl⟩, hne.symm⟩))
-  have key1 : ∀ x y : V, (L ⊔ SimpleGraph.edge a b).Adj x y →
-      (L ⊔ SimpleGraph.edge u v).Reachable x y := by
-    intro x y hxy
-    rw [SimpleGraph.sup_adj] at hxy
-    rcases hxy with hL2 | he
-    · exact SimpleGraph.Reachable.mono le_sup_left hL2.reachable
-    · rw [SimpleGraph.edge_adj] at he
-      obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩ := he
-      · exact ((SimpleGraph.Reachable.mono le_sup_left h1.symm).trans
-          huvEdge.reachable).trans
-          (SimpleGraph.Reachable.mono le_sup_left h2.symm)
-      · exact ((SimpleGraph.Reachable.mono le_sup_left h2).trans
-          hvuEdge.reachable).trans
-          (SimpleGraph.Reachable.mono le_sup_left h1)
-  have key2 : ∀ x y : V, (L ⊔ SimpleGraph.edge u v).Adj x y →
-      (L ⊔ SimpleGraph.edge a b).Reachable x y := by
-    intro x y hxy
-    rw [SimpleGraph.sup_adj] at hxy
-    rcases hxy with hL2 | he
-    · exact SimpleGraph.Reachable.mono le_sup_left hL2.reachable
-    · rw [SimpleGraph.edge_adj] at he
-      obtain ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩ := he
-      · exact ((SimpleGraph.Reachable.mono le_sup_left h1).trans
-          habEdge.reachable).trans
-          (SimpleGraph.Reachable.mono le_sup_left h2)
-      · exact ((SimpleGraph.Reachable.mono le_sup_left h2.symm).trans
-          hbaEdge.reachable).trans
-          (SimpleGraph.Reachable.mono le_sup_left h1.symm)
-  constructor
-  · intro h
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h ⊢
-    exact Relation.ReflTransGen.lift' id
-      (fun x y hxy => (SimpleGraph.reachable_iff_reflTransGen x y).mp (key1 x y hxy)) _ _ h
-  · intro h
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h ⊢
-    exact Relation.ReflTransGen.lift' id
-      (fun x y hxy => (SimpleGraph.reachable_iff_reflTransGen x y).mp (key2 x y hxy)) _ _ h
+  have transfer {x y z w : V} (hxz : L.Reachable x z) (hwy : L.Reachable w y)
+      (h : (L ⊔ SimpleGraph.edge x y).Reachable p q) :
+      (L ⊔ SimpleGraph.edge z w).Reachable p q := by
+    have hzw : (L ⊔ SimpleGraph.edge z w).Reachable z w := by
+      have hle : SimpleGraph.edge z w ≤ L ⊔ SimpleGraph.edge z w := le_sup_right
+      rcases (SimpleGraph.edge_le_iff _).mp hle with rfl | hadj
+      · exact .rfl
+      · exact hadj.reachable
+    have liftReach {r s : V} : L.Reachable r s → (L ⊔ SimpleGraph.edge z w).Reachable r s :=
+      SimpleGraph.Reachable.mono le_sup_left
+    have hxy := (liftReach hxz).trans (hzw.trans (liftReach hwy))
+    rcases nw_reachable_sup_edge_cases L x y p q h with hpq | ⟨hpx, hyq⟩ | ⟨hpy, hxq⟩
+    · exact liftReach hpq
+    · exact (liftReach hpx).trans (hxy.trans (liftReach hyq))
+    · exact (liftReach hpy).trans (hxy.symm.trans (liftReach hxq))
+  exact ⟨transfer h1.symm h2.symm, transfer h1 h2⟩
 
 /-- N2. Edge exchange preserves the connectivity partition. -/
 private theorem nw_reachable_sup_edge_eq_of_not_reachable {V : Type*}
@@ -131,20 +91,9 @@ private theorem nw_reachable_sup_edge_eq_of_not_reachable {V : Type*}
       (L ⊔ SimpleGraph.edge u v).Reachable p q := by
   rcases nw_reachable_sup_edge_cases L a b u v hab with hL | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact absurd hL huv
-  · exact nw_reachable_sup_edge_eq_aux L a b u v huv h1 h2 p q
-  · -- mirror image: swap the roles of a and b via edge symmetry
-    have ecomm : SimpleGraph.edge a b = SimpleGraph.edge b a := by
-      apply SimpleGraph.edgeSet_inj.mp
-      rw [SimpleGraph.edgeSet_edge, SimpleGraph.edgeSet_edge]
-      ext e
-      simp only [Set.mem_sdiff, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨hmem, hdiag⟩
-        exact ⟨hmem.trans Sym2.eq_swap, hdiag⟩
-      · rintro ⟨hmem, hdiag⟩
-        exact ⟨hmem.trans Sym2.eq_swap.symm, hdiag⟩
-    rw [ecomm]
-    exact nw_reachable_sup_edge_eq_aux L b a u v huv h1 h2 p q
+  · exact nw_reachable_sup_edge_eq_aux L a b u v h1 h2 p q
+  · rw [SimpleGraph.edge_comm a b]
+    exact nw_reachable_sup_edge_eq_aux L b a u v h1 h2 p q
 
 /-- N3. Every edge of the unique path in a forest separates its ends. -/
 private theorem nw_not_reachable_deleteEdges_of_mem_path {V : Type*}
@@ -264,26 +213,12 @@ private theorem nwForest_update_of_ne {V : Type*} {k : ℕ} [DecidableEq V]
     (S : Finset (Sym2 V)) (R : Set (Sym2 V)) (c : Sym2 V → Fin k) (x y : Sym2 V)
     (j : Fin k) (hji : j ≠ c y) :
     nwForest S R (Function.update c x (c y)) y j = nwForest S R c x j := by
-  apply SimpleGraph.edgeSet_inj.mp
+  apply congrArg SimpleGraph.fromEdgeSet
   ext e
-  simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff,
-    Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨hS, hR, hney, hce⟩, hdiag⟩
-    have hex : e ≠ x := by
-      rintro rfl
-      rw [Function.update_self] at hce
-      exact hji hce.symm
-    have hupd : Function.update c x (c y) e = c e := Function.update_of_ne hex _ _
-    rw [hupd] at hce
-    exact ⟨⟨hS, hR, hex, hce⟩, hdiag⟩
-  · rintro ⟨⟨hS, hR, hex, hce⟩, hdiag⟩
-    have hney : e ≠ y := by
-      rintro rfl
-      exact hji hce.symm
-    have hupd : Function.update c x (c y) e = c e := Function.update_of_ne hex _ _
-    rw [hupd]
-    exact ⟨⟨hS, hR, hney, hce⟩, hdiag⟩
+  simp only [Set.mem_ofPred_eq, Function.update_apply]
+  by_cases hex : e = x
+  · simp [hex, hji.symm]
+  · by_cases hey : e = y <;> simp [hex, hey, hji.symm]
 
 /-- N6(b). The updated class is the old class minus `y` plus the new edge. -/
 private theorem nwForest_update_self {V : Type*} {k : ℕ} [DecidableEq V]
@@ -291,27 +226,13 @@ private theorem nwForest_update_self {V : Type*} {k : ℕ} [DecidableEq V]
     (hxS : x ∈ S) (hxR : x ∈ R) (hxy : y ≠ x) {u v : V} (hxuv : x = s(u, v)) :
     nwForest S R (Function.update c x (c y)) y (c y) =
       ((nwForest S R c x (c y)).deleteEdges {y}) ⊔ SimpleGraph.edge u v := by
-  apply SimpleGraph.edgeSet_inj.mp
+  rw [nwForest, nwForest, SimpleGraph.deleteEdges_fromEdgeSet, SimpleGraph.edge,
+    ← SimpleGraph.fromEdgeSet_union, ← hxuv]
+  apply congrArg SimpleGraph.fromEdgeSet
   ext e
-  simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, SimpleGraph.edgeSet_sup,
-    SimpleGraph.edgeSet_deleteEdges, SimpleGraph.edgeSet_edge, Set.mem_sdiff,
-    Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨⟨hS, hR, hney, hce⟩, hdiag⟩
-    by_cases hex : e = x
-    · subst hex
-      exact Or.inr ⟨hxuv, hdiag⟩
-    · have hupd : Function.update c x (c y) e = c e := Function.update_of_ne hex _ _
-      rw [hupd] at hce
-      exact Or.inl ⟨⟨⟨hS, hR, hex, hce⟩, hdiag⟩, hney⟩
-  · rintro (⟨⟨⟨hS, hR, hex, hce⟩, hdiag⟩, hney⟩ | ⟨heu, hdiag⟩)
-    · have hupd : Function.update c x (c y) e = c e := Function.update_of_ne hex _ _
-      rw [hupd]
-      exact ⟨⟨hS, hR, hney, hce⟩, hdiag⟩
-    · have hex : e = x := heu.trans hxuv.symm
-      subst hex
-      rw [Function.update_self]
-      exact ⟨⟨hxS, hxR, hxy.symm, rfl⟩, hdiag⟩
+  by_cases hex : e = x
+  · simp [hex, hxS, hxR, hxy.symm]
+  · simp [Function.update_apply, hex, and_assoc, and_left_comm, and_comm]
 
 /-- N6(c). A class is itself minus `y` plus the edge `y`. -/
 private theorem nwForest_eq_deleteEdges_sup_edge {V : Type*} {k : ℕ}
@@ -319,22 +240,9 @@ private theorem nwForest_eq_deleteEdges_sup_edge {V : Type*} {k : ℕ}
     (hyS : y ∈ S) (hyR : y ∈ R) (hxy : y ≠ x) {a b : V} (hyab : y = s(a, b)) :
     nwForest S R c x (c y) =
       ((nwForest S R c x (c y)).deleteEdges {y}) ⊔ SimpleGraph.edge a b := by
-  apply SimpleGraph.edgeSet_inj.mp
-  ext e
-  simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, SimpleGraph.edgeSet_sup,
-    SimpleGraph.edgeSet_deleteEdges, SimpleGraph.edgeSet_edge, Set.mem_sdiff,
-    Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨⟨hS, hR, hnex, hce⟩, hdiag⟩
-    by_cases hey : e = y
-    · subst hey
-      exact Or.inr ⟨hyab, hdiag⟩
-    · exact Or.inl ⟨⟨⟨hS, hR, hnex, hce⟩, hdiag⟩, hey⟩
-  · rintro (⟨⟨⟨hS, hR, hnex, hce⟩, hdiag⟩, _⟩ | ⟨heu, hdiag⟩)
-    · exact ⟨⟨hS, hR, hnex, hce⟩, hdiag⟩
-    · have hey : e = y := heu.trans hyab.symm
-      subst hey
-      exact ⟨⟨hyS, hyR, hxy, rfl⟩, hdiag⟩
+  rw [SimpleGraph.deleteEdges, SimpleGraph.edge, ← hyab]
+  refine (sdiff_sup_cancel (SimpleGraph.fromEdgeSet_mono ?_)).symm
+  exact Set.singleton_subset_iff.mpr ⟨hyS, hyR, hxy, rfl⟩
 
 /-- N6(d). Monotonicity of `nwForest` in `R`, and below `G`. -/
 private theorem nwForest_mono_univ {V : Type*} {k : ℕ}

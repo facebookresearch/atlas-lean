@@ -15,8 +15,8 @@ public import Mathlib.Data.Finset.Card
 /-!
 # MATRIX DOMINATION: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.MatrixDominationWanted` use,
-moved here unchanged so that their proofs can import them.
+These are the definitions of MATRIX DOMINATION. `MatrixDominationMemNP` proves that it belongs to
+NP, and `MatrixDominationHardness` reduces SAT to it.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

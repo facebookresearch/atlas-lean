@@ -44,9 +44,8 @@ private theorem levi_repr_eq_dual
   simp
 
 private noncomputable def leviTraceKernel
-    {K L M : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
-    [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
-    [Module.Finite K M] : LieIdeal K L where
+    {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
+    [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M] : LieIdeal K L where
   __ := LinearMap.ker (LieModule.traceForm K L M)
   lie_mem := by
     intro x y hy
@@ -106,10 +105,12 @@ private theorem leviTraceKernel_isSolvable
 
 private theorem levi_traceForm_nondegenerate
     {K L M : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
-    [Module.Finite K L] [LieAlgebra.IsSemisimple K L]
+    [LieAlgebra.IsSemisimple K L]
     [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
     [Module.Finite K M] [LieModule.IsFaithful K L M] :
     (LieModule.traceForm K L M).Nondegenerate := by
+  have : Module.Finite K L := Module.Finite.of_injective (LieModule.toEnd K L M).toLinearMap
+    (LieModule.IsFaithful.injective_toEnd (R := K) (L := L) (M := M))
   let I := leviTraceKernel (K := K) (L := L) (M := M)
   have hsolv : LieAlgebra.IsSolvable I := leviTraceKernel_isSolvable
   let _ : LieAlgebra.IsSolvable I := hsolv
@@ -121,7 +122,7 @@ private theorem levi_traceForm_nondegenerate
 private noncomputable def leviCasimir
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] [AddCommGroup M] [Module K M] [LieRingModule L M]
-    [LieModule K L M] [Module.Free K M] [Module.Finite K M]
+    [LieModule K L M]
     (hβ : (LieModule.traceForm K L M).Nondegenerate) : Module.End K M := by
   classical
   let b := Module.Free.chooseBasis K L
@@ -131,7 +132,7 @@ private noncomputable def leviCasimir
 private theorem levi_trace_casimir
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] [AddCommGroup M] [Module K M] [LieRingModule L M]
-    [LieModule K L M] [Module.Free K M] [Module.Finite K M]
+    [LieModule K L M]
     (hβ : (LieModule.traceForm K L M).Nondegenerate) :
     LinearMap.trace K M (leviCasimir hβ) = (Module.finrank K L : K) := by
   classical
@@ -165,7 +166,7 @@ private theorem levi_lie_dualBasis
 private theorem levi_casimir_commute
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] [AddCommGroup M] [Module K M] [LieRingModule L M]
-    [LieModule K L M] [Module.Free K M] [Module.Finite K M]
+    [LieModule K L M]
     (hβ : (LieModule.traceForm K L M).Nondegenerate) (x : L) :
     Commute (leviCasimir hβ) (LieModule.toEnd K L M x) := by
   classical
@@ -206,7 +207,7 @@ private theorem levi_casimir_commute
 private theorem levi_casimir_range_le
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
     [Module.Finite K L] [AddCommGroup M] [Module K M] [LieRingModule L M]
-    [LieModule K L M] [Module.Free K M] [Module.Finite K M]
+    [LieModule K L M]
     (hβ : (LieModule.traceForm K L M).Nondegenerate) (W : Submodule K M)
     (hW : ∀ (x : L) (m : M), LieModule.toEnd K L M x m ∈ W) :
     LinearMap.range (leviCasimir hβ) ≤ W := by
@@ -292,8 +293,8 @@ private theorem levi_lie_top_eq_top
 
 private theorem levi_codim_one_action_mem
     {K L M : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [LieAlgebra.IsSemisimple K L] [AddCommGroup M] [Module K M]
-    [LieRingModule L M] [LieModule K L M] [Module.Finite K M]
+    (hperf : ⁅(⊤ : LieIdeal K L), (⊤ : LieIdeal K L)⁆ = ⊤) [AddCommGroup M] [Module K M]
+    [LieRingModule L M] [LieModule K L M]
     (W : LieSubmodule K L M) (hW : Module.finrank K (M ⧸ W) = 1) :
     ∀ (x : L) (m : M), ⁅x, m⁆ ∈ W := by
   let Q := M ⧸ W
@@ -313,7 +314,7 @@ private theorem levi_codim_one_action_mem
     exact hbracket x y
   have hker : LieModule.ker K L Q = ⊤ := by
     apply top_unique
-    rw [← levi_lie_top_eq_top]
+    rw [← hperf]
     exact hle
   intro x m
   apply (LieSubmodule.Quotient.mk_eq_zero W).mp
@@ -351,7 +352,7 @@ private def leviZeroFitting
     exact Module.End.mapsTo_maxGenEigenspace_of_comm (hc x) 0 hm
 
 private theorem levi_finrank_quotient_comap
-    {K L M : Type*} [Field K] [LieRing L]
+    {K L M : Type*} [CommRing K] [LieRing L]
     [AddCommGroup M] [Module K M] [LieRingModule L M]
     (V W : LieSubmodule K L M) (hVW : V ⊔ W = ⊤) :
     Module.finrank K (V ⧸ W.comap V.incl) = Module.finrank K (M ⧸ W) := by
@@ -484,7 +485,7 @@ private theorem levi_codim_one_complement_aux
     have hVP : IsCompl V.toSubmodule P := by
       rw [hV]
       exact LinearMap.isCompl_iSup_ker_pow_iInf_range_pow c
-    have haction := levi_codim_one_action_mem W hquot
+    have haction := levi_codim_one_action_mem levi_lie_top_eq_top W hquot
     have hcW : LinearMap.range c ≤ W.toSubmodule := by
       apply levi_casimir_range_le hβ W.toSubmodule
       intro x m
@@ -729,9 +730,8 @@ private theorem levi_lie_mem_HomVanishing_of_mem_scalarMaps
   obtain ⟨a, ha⟩ := f.2
   exact levi_lie_mem_HomVanishing_of_scalar W ha x
 
-/-- Weyl's complete reducibility theorem for finite-dimensional modules over a
-semisimple Lie algebra in characteristic zero. -/
-public theorem _root_.LieModule.exists_isCompl_of_isSemisimple
+-- Weyl's theorem for a finite-dimensional Lie algebra; the public form below reduces to it.
+private theorem levi_exists_isCompl_of_isSemisimple_of_finite
     {K L M : Type*} [Field K] [CharZero K] [LieRing L]
     [LieAlgebra K L] [Module.Finite K L] [LieAlgebra.IsSemisimple K L]
     [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
@@ -806,6 +806,103 @@ public theorem _root_.LieModule.exists_isCompl_of_isSemisimple
     · change t.1 (m - (t.1 m).1) = 0
       rw [LinearMap.map_sub, htApply (t.1 m), sub_self]
     · abel
+
+/-- Weyl's complete reducibility theorem for finite-dimensional modules over a
+semisimple Lie algebra in characteristic zero. The Lie algebra itself need not be
+finite-dimensional: the classical statement, for a finite-dimensional Lie algebra, is the special
+case. The kernel of the action has an ideal complement, which acts faithfully on the module and so
+is finite-dimensional and semisimple, and the submodules for it are those for the whole algebra. -/
+public theorem _root_.LieModule.exists_isCompl_of_isSemisimple
+    {K L M : Type*} [Field K] [CharZero K] [LieRing L]
+    [LieAlgebra K L] [LieAlgebra.IsSemisimple K L]
+    [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
+    [Module.Finite K M] (W : LieSubmodule K L M) :
+    ∃ U : LieSubmodule K L M, IsCompl W U := by
+  classical
+  let I : LieIdeal K L := LieModule.ker K L M
+  obtain ⟨H, hIH⟩ := exists_isCompl I
+  -- every element splits as `i + h`
+  have hsplit : ∀ x : L, ∃ i ∈ I, ∃ h ∈ H, i + h = x := by
+    intro x
+    have hx : x ∈ I ⊔ H := by rw [hIH.sup_eq_top]; exact LieSubmodule.mem_top x
+    rw [LieSubmodule.mem_sup] at hx
+    exact hx
+  have hIact : ∀ i ∈ I, ∀ m : M, ⁅i, m⁆ = 0 := by
+    intro i hi m
+    have hi' : LieModule.toEnd K L M i = 0 := hi
+    simpa using LinearMap.congr_fun hi' m
+  -- `H` acts faithfully, hence is finite-dimensional
+  have hinj : Function.Injective (LieModule.toEnd K H M) := by
+    intro x y hxy
+    apply Subtype.ext
+    have hker : x.1 - y.1 ∈ I := by
+      change LieModule.toEnd K L M (x.1 - y.1) = 0
+      rw [map_sub, sub_eq_zero]
+      exact hxy
+    have hH : x.1 - y.1 ∈ H := H.sub_mem x.2 y.2
+    have hz : x.1 - y.1 ∈ I ⊓ H := ⟨hker, hH⟩
+    rw [hIH.inf_eq_bot] at hz
+    exact sub_eq_zero.mp hz
+  have : Module.Finite K H := Module.Finite.of_injective (LieModule.toEnd K H M).toLinearMap hinj
+  -- `H` has trivial radical
+  have hrad : HasTrivialRadical K H := by
+    refine ⟨?_⟩
+    change sSup {J : LieIdeal K H | IsSolvable J} = ⊥
+    rw [sSup_eq_bot]
+    intro J hJ
+    have : IsSolvable J := hJ
+    -- the image of `J` in `L` is an ideal of `L`
+    let J' : LieIdeal K L :=
+      { carrier := {x | ∃ h : J, (h : H).1 = x}
+        add_mem' := by
+          rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
+          exact ⟨a + b, rfl⟩
+        zero_mem' := ⟨0, rfl⟩
+        smul_mem' := by
+          rintro c _ ⟨a, rfl⟩
+          exact ⟨c • a, rfl⟩
+        lie_mem := by
+          rintro x _ ⟨a, rfl⟩
+          obtain ⟨i, hi, h, hh, rfl⟩ := hsplit x
+          have hia : ⁅i, ((a : H) : L)⁆ = 0 := by
+            have hmem : ⁅i, ((a : H) : L)⁆ ∈ I ⊓ H :=
+              ⟨lie_mem_left K L I i _ hi, H.lie_mem (a : H).2⟩
+            rw [hIH.inf_eq_bot] at hmem
+            exact hmem
+          let ha' : J := ⟨⁅(⟨h, hh⟩ : H), (a : H)⁆, J.lie_mem a.2⟩
+          refine ⟨ha', ?_⟩
+          change ⁅h, ((a : H) : L)⁆ = ⁅i + h, ((a : H) : L)⁆
+          rw [add_lie, hia, zero_add] }
+    let f : J →ₗ⁅K⁆ J' :=
+      { toFun := fun a => ⟨(a : H).1, a, rfl⟩
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl
+        map_lie' := fun {_ _} => rfl }
+    have hf : Function.Surjective f := by
+      rintro ⟨_, a, rfl⟩
+      exact ⟨a, rfl⟩
+    have : IsSolvable J' := hf.lieAlgebra_isSolvable
+    have hJ' : J' = ⊥ := HasTrivialRadical.eq_bot_of_isSolvable J'
+    rw [eq_bot_iff]
+    intro a ha
+    have hmem : (a : L) ∈ J' := ⟨⟨a, ha⟩, rfl⟩
+    rw [hJ'] at hmem
+    exact (LieSubmodule.mem_bot _).mpr (Subtype.ext hmem)
+  have : LieAlgebra.IsSemisimple K H := inferInstance
+  -- restrict `W` to `H`, complement it there, and come back
+  let WH : LieSubmodule K H M :=
+    { W.toSubmodule with lie_mem := fun {x m} hm => W.lie_mem hm }
+  obtain ⟨UH, hUH⟩ := levi_exists_isCompl_of_isSemisimple_of_finite WH
+  let U : LieSubmodule K L M :=
+    { UH.toSubmodule with
+      lie_mem := by
+        intro x m hm
+        obtain ⟨i, hi, h, hh, rfl⟩ := hsplit x
+        rw [add_lie, hIact i hi m, zero_add]
+        exact UH.lie_mem (x := (⟨h, hh⟩ : H)) hm }
+  refine ⟨U, ?_⟩
+  rw [← LieSubmodule.isCompl_toSubmodule] at hUH ⊢
+  exact hUH
 
 private noncomputable def leviFactorAction
     {K L M : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
@@ -887,7 +984,7 @@ private noncomputable def leviUnfactorSubmodule
 
 private theorem levi_factor_exists_isCompl
     {K L M : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
-    [Module.Finite K L] (I : LieIdeal K L)
+    (I : LieIdeal K L)
     [LieAlgebra.IsSemisimple K (L ⧸ I)]
     [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
     [Module.Finite K M]
@@ -1085,13 +1182,14 @@ private theorem levi_quotient_radical_isSemisimple
 private theorem levi_split_central_kernel
     {K L G : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [Module.Finite K L]
-    [LieRing G] [LieAlgebra K G] [Module.Finite K G]
+    [LieRing G] [LieAlgebra K G]
     [LieAlgebra.IsSemisimple K G] (q : L →ₗ⁅K⁆ G)
     (hq : Function.Surjective q)
     (hcentral : ∀ x ∈ q.ker, ∀ y : L, ⁅x, y⁆ = 0) :
     ∃ S : LieSubalgebra K L, LieAlgebra.IsSemisimple K S ∧
       ((q.ker : Submodule K L) + (S : Submodule K L) = ⊤) ∧
       ((q.ker : Submodule K L) ⊓ (S : Submodule K L) = ⊥) := by
+  have : Module.Finite K G := Module.Finite.of_surjective q.toLinearMap hq
   let rangeIncl : q.range →ₗ⁅K⁆ G := q.range.incl
   have hRangeIncl : Function.Bijective rangeIncl := by
     constructor
@@ -1244,7 +1342,7 @@ private def leviTheta
     rw [RingHom.id_apply, SetLike.val_smul, smul_lie]
 
 private theorem levi_lie_le_range_theta
-    {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
+    {K L : Type*} [CommRing K] [LieRing L] [LieAlgebra K L]
     (I : LieIdeal K L) (hI : IsLieAbelian I)
     (f : leviHomScalarMaps (L := L) I) (hf : ∀ r : I, f.1 r = r) :
     (⁅I, (⊤ : LieSubmodule K L (leviHomScalarMaps I))⁆ :
@@ -1480,10 +1578,11 @@ private theorem leviSubalgebraComapKerToKer_injective
 private theorem levi_radical_comap_semisimple
     {K L G : Type*} [Field K]
     [LieRing L] [LieAlgebra K L] [Module.Finite K L]
-    [LieRing G] [LieAlgebra K G] [Module.Finite K G] (q : L →ₗ⁅K⁆ G)
+    [LieRing G] [LieAlgebra K G] (q : L →ₗ⁅K⁆ G)
     (hq : Function.Surjective q) (T : LieSubalgebra K G)
     [LieAlgebra.IsSemisimple K T] [LieAlgebra.IsSolvable q.ker] :
     LieAlgebra.radical K (T.comap q) = (leviSubalgebraComapMap q T).ker := by
+  have : Module.Finite K G := Module.Finite.of_surjective q.toLinearMap hq
   let qT := leviSubalgebraComapMap q T
   have hqT : Function.Surjective qT := leviSubalgebraComapMap_surjective q hq T
   have _ : LieAlgebra.IsSolvable qT.ker :=

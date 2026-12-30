@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.Topology.MetricSpace.Thickening
-import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
+public import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
 
 /-!
 # The classical zero-free region of the Riemann zeta function
@@ -82,13 +82,12 @@ private lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : �
   · rwa [frontier_ball s0 hR.ne']
   · rwa [closure_ball s0 hR.ne']
 
-/-- The zero-free case of Landau's lemma. If `g` is holomorphic on the closed disc of radius `R`
-around `s0`, has no zero in the closed disc of radius `R / 3`, and satisfies
-`‖g z‖ ≤ exp M * ‖g s0‖` on the boundary circle, then `‖g'(s) / g(s)‖ ≤ 72 M / R` whenever
-`‖s - s0‖ ≤ R / 6`. The proof takes a holomorphic logarithm `h` of `g / g s0` on the disc of radius
-`R / 3` (a primitive of `g' / g`), bounds `‖h‖` by the Borel–Carathéodory theorem since
-`Re h ≤ M`, and bounds `h'` by a Cauchy estimate. -/
-private lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
+/-- **Zero-free case of Landau's lemma.** Let $g : \mathbb C \to \mathbb C$ be complex
+differentiable on the closed disc of radius $R > 0$ around $s_0$ and nonvanishing on the
+concentric closed disc of radius $R/3$. Suppose $M > 0$ and
+$|g(z)| \le e^M |g(s_0)|$ whenever $|z-s_0| = R$. Then for $|s-s_0| \le R/6$,
+$|g'(s)/g(s)| \le 72 M/R$. -/
+lemma norm_deriv_div_le {g : ℂ → ℂ} {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
     (hg : DifferentiableOn ℂ g (closedBall s0 R))
     (hg0 : ∀ z ∈ closedBall s0 (R / 3), g z ≠ 0)
     (hB : ∀ z ∈ sphere s0 R, ‖g z‖ ≤ Real.exp M * ‖g s0‖)
@@ -357,15 +356,15 @@ private theorem neg_re_logDeriv_le_of_zero {f : ℂ → ℂ} {s0 s ρ₀ : ℂ} 
   rw [hlog, Complex.add_re]
   linarith
 
-/-- Norm of a complex power of a positive natural number. -/
-private lemma norm_chapter7NatCpow {n : ℕ} (hn : 0 < n) (r : ℂ) :
+-- Norm of a complex power of a positive natural number.
+lemma norm_chapter7NatCpow {n : ℕ} (hn : 0 < n) (r : ℂ) :
     ‖chapter7NatCpow n r‖ = (n : ℝ) ^ r.re := by
   unfold chapter7NatCpow
   exact Complex.norm_natCast_cpow_of_pos hn r
 
-/-- The Euler–Maclaurin expansion of `ζ s` with one Bernoulli correction, valid for `s ≠ 1` and
-`Re s > -2`. -/
-private lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re) :
+-- The Euler–Maclaurin expansion of `ζ s` with one Bernoulli correction, valid for `s ≠ 1` and
+-- `Re s > -2`.
+lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re) :
     riemannZeta s = chapter7PowerSum (-s) 2 - chapter7NatCpow 2 (-s + 1) / (-s + 1)
       - chapter7NatCpow 2 (-s) / 2 - chapter7Entry1Term (-s) 2 0
       + powerSumRemainderFactor 1 (-s) * powerSumTail 1 (-s) 2 := by
@@ -376,8 +375,8 @@ private lemma riemannZeta_eq_expansion {s : ℂ} (hs1 : s ≠ 1) (hs : -2 < s.re
   rw [h]
   ring
 
-/-- The integral tail of the expansion is bounded when `Re s ≥ -3 / 2`. -/
-private lemma norm_powerSumTail_le {C : ℝ} (hC : ∀ x, ‖bernoulliKernel (2 * 1 + 1) x‖ ≤ C) {s : ℂ}
+-- The integral tail of the expansion is bounded when `Re s ≥ -3 / 2`.
+lemma norm_powerSumTail_le {C : ℝ} (hC : ∀ x, ‖bernoulliKernel (2 * 1 + 1) x‖ ≤ C) {s : ℂ}
     (hs : -3 / 2 ≤ s.re) : ‖powerSumTail 1 (-s) 2‖ ≤ 2 * C := by
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   set a : ℝ := -s.re - 3 with ha_def
@@ -419,9 +418,9 @@ private lemma two_rpow_le {x : ℝ} {n : ℕ} (hx : x ≤ n) : (2 : ℝ) ^ x ≤
   rw [← Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num) hx
 
-/-- **Polynomial growth of `ζ`.** For `Re s ≥ -3 / 2` and `|Im s| ≥ 1`,
-`‖ζ s‖ ≤ C * (‖s‖ + 2) ^ 3`. -/
-private lemma norm_riemannZeta_le : ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -3 / 2 ≤ s.re → 1 ≤ |s.im| →
+-- **Polynomial growth of `ζ`.** For `Re s ≥ -3 / 2` and `|Im s| ≥ 1`,
+-- `‖ζ s‖ ≤ C * (‖s‖ + 2) ^ 3`.
+lemma norm_riemannZeta_le : ∃ C : ℝ, 0 < C ∧ ∀ s : ℂ, -3 / 2 ≤ s.re → 1 ≤ |s.im| →
     ‖riemannZeta s‖ ≤ C * (‖s‖ + 2) ^ 3 := by
   obtain ⟨CB, hCB⟩ := bernoulliKernel_norm_le 1 one_pos
   have hCB0 : 0 ≤ CB := (norm_nonneg _).trans (hCB 0)

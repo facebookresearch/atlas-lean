@@ -4,6 +4,8 @@ Fix a nonconstant nonsquare $D\in\mathbb C[t]$ admitting a fundamental solution 
 
 $$\#\mathcal R(D)\le\deg(u)-1.$$
 
+Here $u'$ is the formal derivative of $u$. For each positive integer $n$, $v_n$ is the coefficient of the formal square root $\sqrt D$ in $(u+v\sqrt D)^n$. Its new part $v_n^{\mathrm{new}}$ retains the linear factors absent from all earlier terms, with their full multiplicities in $v_n$.
+
 The bound counts distinct complex numbers $\alpha$, not pairs $(n,\alpha)$, indices of whole solutions, or a sum of multiplicities over $n$.
 
 ## Depends on
@@ -19,12 +21,16 @@ The bound counts distinct complex numbers $\alpha$, not pairs $(n,\alpha)$, indi
 - [Different Pell indices select disjoint root sets](distinct-new-fibers.md)
 - [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md)
-
-At roots of $v$ the value of $u$ is $1$ or $-1$, neither of which occurs among the primitive cosine values at index greater than one.
+- [Root multiplicity in a product](multiplicities-and-distinct-roots/product-multiplicity.md)
+- [Degree of the formal derivative of a nonconstant polynomial](multiplicities-and-distinct-roots/derivative-degree.md)
+- [Membership in the multiset of roots](multiplicities-and-distinct-roots/root-membership.md)
+- [The number of distinct elements of a multiset](multiplicities-and-distinct-roots/distinct-elements.md)
 
 ## Expansion
 
-Combine the two index cases with the degree bound for the zeros of $u'$ in Kalaydzhieva’s proof of Theorem 2.3, pp. 8–9.
+- Nonconstancy of the first coordinate $u$.
+- At roots of $v$ the value of $u$ is $1$ or $-1$, neither of which occurs among the primitive cosine values at index greater than one.
+- Equality of the repeated-root set of $v_n$ with the union of the repeated-root sets of $v_m^{\mathrm{new}}$ over the positive divisors $m$ of $n$.
 
 ## Sources
 

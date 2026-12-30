@@ -19,20 +19,19 @@ namespace DomainsTest.Biology.SingleInputStructuralControllability
 
 open WantedExt.Biology.SingleInputStructuralControllabilityWanted
 
--- Two-node network exercising both cases of the nodal hypothesis: node `0` has
+-- Two-node network exercising both ways a node can carry a parameter: node `0` has
 -- nonzero intrinsic dynamics, while node `1` has a self-link but zero intrinsic
--- dynamics.
+-- dynamics. So no node lacks both, and the nodal hypothesis holds.
 private def testA : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![0, 3]
 
 private def testP : Fin 2 → ℝ := ![2, 0]
 
-private theorem testNodal : ∀ i, testP i ≠ 0 ∨ testA i i ≠ 0 := by
-  intro i
+private theorem testNodal :
+    ∀ i j, testP i = 0 → testA i i = 0 → testP j = 0 → testA j j = 0 → i = j := by
+  intro i _ hp hA _ _
   fin_cases i
-  · left
-    norm_num [testP]
-  · right
-    norm_num [testA, Matrix.diagonal_apply_eq]
+  · norm_num [testP] at hp
+  · norm_num [testA, Matrix.diagonal_apply_eq] at hA
 
 -- The two-node network admits a controllable realization with the all-ones input.
 example : HasControllableRealization testA testP (fun _ (_ : Fin 1) => 1) :=

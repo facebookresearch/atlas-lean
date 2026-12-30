@@ -191,15 +191,15 @@ private theorem hyperLeonardoP_add_aux (p m n k : ℕ) (hp : 1 ≤ p) (hn : 1 �
           rw [show (n + 1) + i = n + (i + 1) by omega,
             show k - 1 - i = k - (i + 1) by omega]
 
-set_option linter.unusedVariables false in
 /-- **Binomial addition formula for hyper Leonardo $p$-numbers.** For natural numbers $p \ge 1$,
-$n \ge 1$, $m \ge 1$ and $k \ge m$, the hyper Leonardo $p$-numbers satisfy
+$n \ge 1$, $m$, and $k \ge m$, the hyper Leonardo $p$-numbers satisfy
 $$\mathcal{L}^{(k)}_{p,n+m} = \sum_{i=0}^{m} \binom{m}{i} \mathcal{L}^{(k-i)}_{p,n+i}.$$
 
 Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 9. -/
+Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 9.
+The source assumes $m \ge 1$; the case $m = 0$ is derived here. -/
 public theorem hyperLeonardoP_add (p n m k : ℕ) (hp : 1 ≤ p) (hn : 1 ≤ n)
-    (hm : 1 ≤ m) (hmk : m ≤ k) :
+    (hmk : m ≤ k) :
     hyperLeonardoP p (n + m) k =
       ∑ i ∈ Finset.range (m + 1), (m.choose i : ℤ) * hyperLeonardoP p (n + i) (k - i) :=
   hyperLeonardoP_add_aux p m n k hp hn hmk

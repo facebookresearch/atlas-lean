@@ -130,13 +130,6 @@ private theorem flatPtsOn_zero {E6 : Type*} [NormedAddCommGroup E6] [NormedSpace
     have hfalse : False := by omega
     exact hfalse.elim
 
-private theorem flatPtsOn_antitone {E6 : Type*} [NormedAddCommGroup E6]
-    [NormedSpace ℝ E6] {F6 : Type*} [NormedAddCommGroup F6] [NormedSpace ℝ F6]
-    (g : E6 → F6) (U : Set E6) {k₁ k₂ : ℕ} (hle : k₁ ≤ k₂) :
-    flatPtsOn g U k₂ ⊆ flatPtsOn g U k₁ := by
-  intro x hx
-  refine ⟨hx.1, fun j h1 hj => hx.2 j h1 (le_trans hj hle)⟩
-
 -- Helper N1: null sets transfer along continuous linear equivalences.
 private theorem addHaar_image_equiv_null_iff
     (F1 G1 : Type*) [NormedAddCommGroup F1] [NormedSpace ℝ F1] [FiniteDimensional ℝ F1]

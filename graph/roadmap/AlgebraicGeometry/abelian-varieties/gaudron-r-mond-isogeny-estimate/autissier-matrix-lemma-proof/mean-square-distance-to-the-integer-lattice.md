@@ -1,7 +1,7 @@
 # Mean square distance to the integer lattice
 
 Let $g$ be a nonnegative integer and $Y$ a real symmetric positive definite $g \times g$ matrix,
-with the [distance](distance-to-the-integer-lattice.md) $\psi_Y$ to $\mathbb{Z}^g$ and the
+with the [distance](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/int-lattice-dist.md) $\psi_Y$ to $\mathbb{Z}^g$ and the
 [inhomogeneous minimum](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/inhomogeneous-minimum.md) $\mu(Y)$.
 Let $\nu$ be the Lebesgue measure on $\mathbb{R}^g$ and $F = [0, 1]^g$. Then
 

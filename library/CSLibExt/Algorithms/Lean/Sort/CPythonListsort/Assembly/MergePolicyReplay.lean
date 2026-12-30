@@ -490,18 +490,6 @@ private theorem forestMergeCost_append_leaf
 keeps all index arithmetic local to replay and lets downstream users consume
 the semantic equalities without reopening the implementation. -/
 
-private theorem list_eq_take_append_get_drop_of_getElem?_eq_some {α}
-    {xs : List α} {i : Nat} {x : α} (h : xs[i]? = some x) :
-    xs = xs.take i ++ x :: xs.drop (i + 1) := by
-  have hi : i < xs.length := (List.getElem?_eq_some_iff.mp h).1
-  have hdrop : xs.drop i = x :: xs.drop (i + 1) := by
-    have hx : xs[i] = x := by
-      simpa [List.getElem?_eq_getElem hi] using h
-    rw [List.drop_eq_getElem_cons hi, hx]
-  calc
-    xs = xs.take i ++ xs.drop i := (List.take_append_drop i xs).symm
-    _ = xs.take i ++ x :: xs.drop (i + 1) := by rw [hdrop]
-
 private theorem replay_merge_decomposition
     {forest : List SpannedMergeTree} {event : LogicalMergeEvent}
     {left right : SpannedMergeTree}

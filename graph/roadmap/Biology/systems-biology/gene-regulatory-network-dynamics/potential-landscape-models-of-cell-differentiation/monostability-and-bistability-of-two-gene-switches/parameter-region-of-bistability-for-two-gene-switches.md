@@ -1,6 +1,6 @@
 # Parameter region of bistability for two-gene switches
 
-**Setting.** The system $\dot x = \alpha f(y) - x$, $\dot y = \beta g(x) - y$ on $\mathbb{R}_+^2$ with $f, g$ both increasing or both decreasing and $\gamma^{1/2}$-convex, at least one strictly (see [$\gamma^{1/2}$-convexity criterion for at most bistability of two-gene switches](gamma-half-convexity-criterion-for-at-most-bistability.md)).
+**Setting.** The system $\dot x = \alpha f(y) - x$, $\dot y = \beta g(x) - y$ on $\mathbb{R}_+^2$ with $f, g$ both increasing or both decreasing and $\gamma^{1/2}$-convex, at least one strictly (see [$\gamma^{1/2}$-convexity criterion for at most bistability of two-gene switches](gamma-half-convexity-criterion-for-two-gene-odes.md)).
 
 **Theorem (mono/bistability alternative).** Let
 
@@ -27,7 +27,8 @@ and, by the alternative above, $G_1(E_1^>)$ lies in the bistable region and the 
 
 ## Depends on
 
-- [$\gamma^{1/2}$-convexity criterion for at most bistability of two-gene switches](gamma-half-convexity-criterion-for-at-most-bistability.md)
+- [Gamma-half-convexity criterion for two-gene ODEs](gamma-half-convexity-criterion-for-two-gene-odes.md)
+- [Gamma-half-convexity criterion for cyclic ODEs](gamma-half-convexity-criterion-for-cyclic-odes.md)
 - [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
 
 ## Expansion

@@ -1,6 +1,7 @@
 # Counting and the polynomial hierarchy
 
-- [The BP and parity operators on complexity classes](the-bp-and-parity-operators-on-complexity.md)
+- [The BP operator on complexity classes](the-bp-operator-on-complexity-classes.md)
+- [The parity operator on complexity classes](the-parity-operator-on-complexity-classes.md)
 - [Pairwise-independent hashing by affine maps over GF(2)](pairwise-independent-hashing-by-affine-maps.md)
 - [Bits](bits.md)
 - [Seed](seed.md)

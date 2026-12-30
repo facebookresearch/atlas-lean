@@ -42,7 +42,7 @@ theorem test_sum_three :
         ((LaurentPolynomial.T 0 + LaurentPolynomial.T 0) +
           (-(LaurentPolynomial.T (-1) + LaurentPolynomial.T 1) +
             (LaurentPolynomial.T (-3) + LaurentPolynomial.T 3)))) := by
-  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3 (by norm_num)).1
+  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3).1
   rw [test_solSet_three] at hmain
   rw [hmain]
   have e1 : ((-1 : LaurentPolynomial ℤ) ^ 1) = -1 := pow_one _
@@ -61,14 +61,14 @@ theorem test_sum_three :
 theorem test_uniq_pos (h' : ℕ) (a' : ℤ) (hh' : 1 ≤ h')
     (e' : (h' : ℤ) * (h' + 1 + 2 * a') = 2 * 3) (hab : |a'| = |(2 : ℤ)|) :
     h' = 1 ∧ a' = 2 := by
-  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3 (by norm_num)).2
+  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3).2
   exact hmain h' 1 a' 2 hh' (by norm_num) e' (by norm_num) hab
 
 -- A solution for `n = 3` with `|a| = 1` is `(3, -1)`.
 theorem test_uniq_neg (h' : ℕ) (a' : ℤ) (hh' : 1 ≤ h')
     (e' : (h' : ℤ) * (h' + 1 + 2 * a') = 2 * 3) (hab : |a'| = |(-1 : ℤ)|) :
     h' = 3 ∧ a' = -1 := by
-  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3 (by norm_num)).2
+  have hmain := (kasselReutenauer_C_div_pow_eq_sum 3).2
   exact hmain h' 3 a' (-1) hh' (by norm_num) e' (by norm_num) hab
 
 end MathlibExtTest.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum

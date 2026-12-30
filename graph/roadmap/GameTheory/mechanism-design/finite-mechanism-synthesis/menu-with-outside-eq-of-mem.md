@@ -1,3 +1,4 @@
-# Menu With Outside eq of mem
+# Inserting an existing member of a finite set leaves it unchanged
 
-An outside option already on the menu adds nothing.
+Let $\alpha$ be a type with decidable equality. For any finite set $s \subseteq \alpha$ and any
+element $a \in s$, inserting $a$ into $s$ yields $s$.

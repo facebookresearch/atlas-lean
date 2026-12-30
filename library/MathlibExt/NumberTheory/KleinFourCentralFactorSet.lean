@@ -38,8 +38,6 @@ private abbrev v (i j : B) : G :=
 
 private lemma bitNeg (a : B) : -a = a := by revert a; decide +kernel
 
-private lemma bitTwo : (2 : B) = 0 := by decide
-
 private def form (t : T) (p : G × G) : B :=
   t.1 * p.1.toAdd.1 * p.2.toAdd.1 + t.2.1 * p.1.toAdd.2 * p.2.toAdd.2 +
     t.2.2 * p.1.toAdd.2 * p.2.toAdd.1

@@ -17,10 +17,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # PIPE LINK: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PipeLinkWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PipeLinkWanted` states the problem and the encoding conventions
-that these definitions follow.
+Each grid entry is a blank (`0`), a straight or corner pipe (`1` through `6`), or a crossing
+(`7`). The loop is a circuit of the grid graph: it covers every square, uses each segment at
+most once, and follows the given pieces exactly. At repeated squares both passages must be
+straight, including a passage across the end of the circuit's dart list. The decision problem
+rejects malformed grids and bitstrings that fail to decode.
 
 Source:
 A. Uejima, H. Suzuki and A. Okada, "The Complexity of Generalized Pipe Link Puzzles",

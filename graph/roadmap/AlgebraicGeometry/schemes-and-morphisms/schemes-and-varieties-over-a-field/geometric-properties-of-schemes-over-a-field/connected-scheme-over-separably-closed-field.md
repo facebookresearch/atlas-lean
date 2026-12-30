@@ -6,28 +6,16 @@ if and only if $X$ is connected.
 
 ## Depends on
 
+- [Separably closed field](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
+- [Connected sets](../../../../Topology/general-topology/connectedness/connected-sets/connected-sets.md), for connectedness of the underlying space
 - [Geometrically irreducible morphisms are geometrically connected](geometrically-connected.md),
   for geometric connectedness (Mathlib's `AlgebraicGeometry.GeometricallyConnected`)
 
 ## Proof depends on
 
-- [Geometric connectedness of affine schemes](geometrically-connected-spec-iff.md), for
-  $\operatorname{Spec} K$ geometrically connected over $k$ once the $k$-algebra $K$ is
-- Its other inputs are listed under Expansion.
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- that over a separably algebraically closed field $k$, a $k$-algebra is geometrically connected
-  exactly when its spectrum is connected (Stacks, Lemma 10.48.4, Tag 037U); so every field extension
-  $K$ of $k$ is geometrically connected over $k$;
-- that for schemes $Z$ and $X$ over a field $k$ with $Z$ geometrically connected, the projection
-  $Z \times_k X \to X$ induces a bijection between connected components (Stacks, Lemma 33.7.4,
-  Tag 0385), applied to $Z = \operatorname{Spec} K$.
-
-Together these give the bijection between the connected components of $X_K$ and of $X$ for every
-field extension $K/k$ (Stacks, Lemma 33.7.6), and the statement follows.
+- [Geometric connectedness of algebras over a separably closed field](algebras-over-a-separably-closed-field.md)
+- [Geometric connectedness of affine schemes](geometrically-connected-spec-iff.md)
+- [Connected components of a product with a geometrically connected scheme](product-connected-components.md)
 
 ## Sources
 

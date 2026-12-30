@@ -12,18 +12,23 @@ $$
 
 ## Depends on
 
-- [Chebyshev's psi function in a residue class](../../primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/psi-residue-class.md)
-- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Chebyshev's psi function in a residue class](../../primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/psi-residue-class.md) — the sum over positive integers $n$ in the class $a$ modulo $q$.
+- [Von Mangoldt function](../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/the-von-mangoldt-function/von-mangoldt-function.md) — the weight $\Lambda(n)$, equal to $\log p$ on positive powers of a prime $p$.
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md) — the number $\varphi(q)$ of reduced classes for each positive integer $q$.
 
 ## Proof depends on
 
-- [Chebyshev's psi function in a residue class](../../primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/psi-residue-class.md)
-- [Multiplicative large sieve inequality for primitive Dirichlet characters](multiplicative-large-sieve-inequality.md)
+- [Orthogonality of Dirichlet characters at a unit](dirichlet-character-orthogonality.md)
+- [Dirichlet characters correspond to primitive characters at divisor levels](../../../zeta-l-functions/dirichlet-l-functions/conductors-and-primitive-dirichlet-characters/equiv-primitive-inducer.md)
+- [Supermultiplicativity of Euler's totient](totient-supermultiplicativity.md)
+- [Two mean bounds for reciprocals of Euler's totient](../../../arithmetic-functions/divisor-totient-functions/totient-functions/reciprocal-totient-means.md)
 - [Siegel–Walfisz theorem for Chebyshev's function in residue classes](../../primes-in-progressions/siegel-walfisz-theorem/siegel-walfisz.md)
+- [Multiplicative large sieve inequality for primitive Dirichlet characters](multiplicative-large-sieve-inequality.md)
+- [Explicit bound for the difference of the Chebyshev functions](../../prime-number-theorem/psi-sub-theta-le-sqrt-add-cbrt.md)
 
 ## Expansion
 
-Break the proof into: (1) expanding the inner sum over $(a, q) = 1$ via Dirichlet character orthogonality into $\frac{1}{\varphi(q)} \sum_{\chi \ne \chi_0 \pmod q} |\psi(x, \chi)|^2 + O(x^2 (\log x)^{-2A})$ using the Prime Number Theorem for the principal character; (2) splitting moduli into small conductors $q_1 \le (\log x)^B$ (controlled individually by the Siegel–Walfisz theorem) and large conductors $(\log x)^B < q_1 \le Q$; (3) reducing non-primitive characters to their inducing primitive characters $\chi^* \pmod{q_1}$ at a negligible prime-divisor loss; and (4) applying the multiplicative large sieve inequality to $\sum_{q_1 \le Q} \frac{q_1}{\varphi(q_1)} \sum_{\chi^* \pmod{q_1}}^* |\psi(x, \chi^*)|^2 \le (x + Q^2)\sum_{n \le x} \Lambda(n)^2 \ll (x + Q^2) x \log x$ and summing over multiples $q = q_1 r \le Q$.
+The remaining inputs are the prime-divisor error bound for induced character sums, the weighted second-moment estimates on dyadic conductor intervals and the separate asymptotic estimate for Montgomery's refinement.
 
 ## Sources
 

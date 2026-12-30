@@ -46,12 +46,12 @@ variable {A : Type u} [Category.{v} A] [Preadditive A]
   (B : SimplicialObject (SimplicialObject A))
 
 /-- The unsigned map associated to one shuffle, applying the outer
-degeneracy first and then the inner degeneracy. -/
+degeneracy first and then the inner degeneracy.  It lands in the diagonal
+object in degree `p + q` and needs no additive structure on the category. -/
 noncomputable def shuffleMap {p q : ℕ}
     (s : AlgebraicTopology.EilenbergZilber.Shuffle p q) :
     (B.obj (Opposite.op ⦋p⦌)).obj (Opposite.op ⦋q⦌) ⟶
-      (AlgebraicTopology.BisimplicialAlexanderWhitney.diagonalAlternatingComplex B).X
-        (p + q) :=
+      (B.obj (Opposite.op ⦋p + q⦌)).obj (Opposite.op ⦋p + q⦌) :=
   AlgebraicTopology.Bisimplicial.map B s.leftHom s.rightHom
 
 /-- The signed map associated to one shuffle, applying the outer degeneracy
@@ -71,8 +71,9 @@ noncomputable def shuffleBidegree (p q : ℕ) :
         (p + q) :=
   ∑ s : AlgebraicTopology.EilenbergZilber.Shuffle p q, shuffleSummand B s
 
-omit [Limits.HasFiniteCoproducts A] in
-/-- Naturality of an unsigned bisimplicial shuffle map. -/
+omit [Preadditive A] [Limits.HasFiniteCoproducts A] in
+/-- Naturality of an unsigned bisimplicial shuffle map, in any category (no
+additive structure is needed). -/
 theorem shuffleMap_naturality
     {B B' : SimplicialObject (SimplicialObject A)} (f : B ⟶ B')
     {p q : ℕ} (s : AlgebraicTopology.EilenbergZilber.Shuffle p q) :

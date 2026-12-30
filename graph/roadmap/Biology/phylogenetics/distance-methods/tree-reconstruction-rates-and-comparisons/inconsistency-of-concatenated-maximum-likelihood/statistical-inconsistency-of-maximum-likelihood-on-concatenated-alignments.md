@@ -14,6 +14,24 @@ $$\mathbb E\bigl[\mathrm{pars}_Z(\chi) - \mathrm{pars}_Y(\chi)\bigr] = \frac{1}{
 
 where $\mathrm{pars}_W(\chi)$ is the parsimony score of $\chi$ on $W$. By Ewens' sampling formula, the allele configurations with one allele of size $2$ and one of size $4$, and with two alleles of size $3$, have probabilities $\frac34\epsilon + O(\epsilon^2)$ and $\frac13\epsilon + O(\epsilon^2)$.
 
+## Depends on
+
+- [The multispecies coalescent](../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md) for gene-tree topologies.
+- Gene-tree branch lengths and the symmetric $r$-state site law.
+- Concatenated likelihood with common branch lengths and ties among optimal topologies.
+- [Fitch's algorithm](../../../likelihood-and-parsimony/small-parsimony-problem/fitch.md) for site scores.
+- [Ewens sampling formula](../../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md).
+
+## Proof depends on
+
+- [Fitch's small-parsimony identity](../../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md).
+- [Ewens probabilities for the two informative configurations](../informative-probabilities.md).
+- [Six-leaf expected parsimony gap under uniform allocation](../expected-gap-sub-linear-is-big-o.md).
+- The exchangeable infinite-alleles site law on the Kingman genealogy.
+- A six-taxon multispecies coalescent approximation preserving the score gap under finite-state substitution.
+- Low-rate bounds on optimised log likelihood in terms of parsimony.
+- Concentration of site frequencies across independent loci, uniform in locus length.
+
 ## Expansion
 
 In the anomaly zone of the multispecies coalescent, the most frequent gene tree differs from the species tree. That alone does not make concatenation fail, so the proof compares expected likelihood scores. At low substitution rates, the per-site log-likelihood of a tree is, up to a common factor, $-\log(1/\theta)$ times the parsimony score plus lower-order terms. The tree with the smaller expected parsimony score therefore wins once there are many sites. Choosing a six-taxon species tree in which coalescence is fast enough that the data behave nearly like a single coalescent sample, the lemma shows that the wrong shape scores better by an amount of order $\epsilon$. Concentration over $g$ independent loci turns this expectation gap into a wrong ML tree with probability tending to $1$, whatever $\ell(g)$ is.

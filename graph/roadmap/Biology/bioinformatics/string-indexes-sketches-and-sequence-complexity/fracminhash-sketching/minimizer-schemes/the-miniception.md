@@ -18,8 +18,19 @@ For $w \approx (x - 1)k$ with $x > 2$, a dynamic program over the same recurrenc
 
 ## Depends on
 
-- [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md)
+- [Minimizer scheme](../minimizer-scheme.md)
+- [Random order on $k$-mers](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/random-order.md)
+- [Charged context](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/charged.md)
+- [Density of a uniformly drawn scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/has-random-density.md)
 - [When minimizers can reach density O(1/w)](asymptotic-optimality-condition-for-minimizers.md)
+
+## Proof depends on
+
+- [Charged contexts and the smallest $k$-mer of the context](../charged-minimizer-scheme-iff-minimizer-p.md)
+- [Probability of a repeated $k$-mer in a random context](../uniform-prob-has-repeated-tmer-context-l.md)
+- [Position of the smallest $k$-mer under a random order](../expect-minimizer-pos-eq.md)
+- [Density of a forward scheme](../../../sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/has-density-2.md)
+- [Density of random minimizers](../random-minimizer-density.md)
 
 ## Expansion
 

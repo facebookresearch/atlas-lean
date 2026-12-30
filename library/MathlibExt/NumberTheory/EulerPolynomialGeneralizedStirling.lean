@@ -40,20 +40,18 @@ namespace MathlibExt.NumberTheory.EulerPolynomialFormulasWanted
 /-- **Euler polynomials via generalized Stirling polynomials.** Let $E_n(x)$ denote the Euler
 polynomial, $\alpha_k$ the Taylor coefficients of $(2 + 2z)/(2 + 2z + z^2)$, and
 $S(n, k, x) = \frac{1}{k!} \sum_{j=0}^{k} \binom{k}{j} (-1)^{k-j} (x + j)^n$ the generalized
-Stirling polynomial. For every integer $n \ge 1$, as polynomials in $x$ with rational
+Stirling polynomial. For every natural number $n$, as polynomials in $x$ with rational
 coefficients, $2^n E_n(x) = \sum_{k=0}^{n} k! \, \alpha_k \, S(n, k, 2x - 1)$.
 
 Source: Nouara Mokhtari, Rachid Boumahdi, and Farid
 Bencherif, "Generalizations of Several Explicit Formulas
-for Euler Polynomials", Theorem 4.2. -/
-theorem eulerPoly_eq_sum_genStirling (n : ℕ)
-    (hn : 1 ≤ n) :
+for Euler Polynomials", Theorem 4.2.
+The source assumes $n \ge 1$; the case $n = 0$ (where both sides equal $1$) is derived here. -/
+theorem eulerPoly_eq_sum_genStirling (n : ℕ) :
     (2 : ℚ) ^ n • eulerPoly n =
       ∑ k ∈ Finset.range (n + 1),
         ((Nat.factorial k : ℚ) * eulerAlpha k) •
           (genStirlingPoly n k).comp (C 2 * X - 1) := by
-  -- Retain the source's positive-degree hypothesis; the half-argument identity needs no bound.
-  have _ := hn
   have hcomp : (C (1 / 2 : ℚ) * (X + 1)).comp (C 2 * X - 1) = X := by
     simp only [mul_comp, C_comp, add_comp, X_comp, one_comp, sub_add_cancel]
     rw [← mul_assoc, ← C_mul]

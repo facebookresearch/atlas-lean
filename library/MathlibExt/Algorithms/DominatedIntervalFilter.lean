@@ -482,12 +482,6 @@ private theorem score_le_of_key_lt {i j : ι} (h : key S i < key S j) :
   · exact le_of_lt h
   · exact le_of_eq h
 
-private theorem score_le_of_key_le {i j : ι} (h : key S i ≤ key S j) :
-    (S i).score ≤ (S j).score := by
-  rcases lt_or_eq_of_le h with h | h
-  · exact score_le_of_key_lt h
-  · rw [key_injective h]
-
 private theorem start_le_of_key_lt {i j : ι} (h : key S i < key S j)
     (hs : (S i).score = (S j).score) : (S i).start ≤ (S j).start := by
   rcases Prod.Lex.lt_iff.mp h with h | ⟨-, h⟩

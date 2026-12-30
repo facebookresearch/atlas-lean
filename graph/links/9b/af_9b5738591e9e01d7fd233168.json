@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/linear-reservoir-catchment/parallel-reservoir-space-rule.md"}], "id": "af_9b5738591e9e01d7fd233168", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/linear-reservoir-catchment/parallel-reservoir-space-rule.md"}], "id": "af_9b5738591e9e01d7fd233168", "object": [{"location": {"declaration": "Domains.EarthScience.ParallelReservoirSpaceRule"}}]}

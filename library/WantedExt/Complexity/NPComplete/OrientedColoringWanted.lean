@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.OrientedColoringDefs
+public import CSLibExt.Complexity.NPComplete.OrientedColoringSatDecPolyManyOneRedOrientedColoring
 
 @[expose] public section
 
@@ -59,13 +60,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted orientedColoring_mem_NP (k : ℕ) (hk : 4 ≤ k) :
     orientedColoringDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ORIENTED k-COLORING for every fixed `k ≥ 4`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Klostermeyer and MacGillivray (2004); Sopena (2016). -/
-public theorem_wanted satDec_polyManyOneRed_orientedColoring (k : ℕ) (hk : 4 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (orientedColoringDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.OrientedColoring

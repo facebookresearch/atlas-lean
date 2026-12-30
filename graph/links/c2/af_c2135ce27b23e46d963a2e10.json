@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/determinism.md"}], "id": "af_c2135ce27b23e46d963a2e10", "object": [{"location": {"declaration": "Cslib.Automata.Register.RegisterAutomaton.IsDeterministic"}}]}

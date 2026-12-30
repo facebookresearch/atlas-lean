@@ -3,6 +3,7 @@
 Whole-forest breadth-first search puts all roots in the same queue before examining their descendants. The offspring code records steps only while vertices are examined. Its stopped law is distinct from the choice of a particular continuation using independent padding after the queue empties.
 
 - [Breadth-first forest queue and offspring code](offspring-law-under-forest-exploration.md)
+- [Executable prefixes and contents of a queue with batch arrivals](executable-prefixes-and-contents-of-a-queue-with-batch-arrivals.md)
 - [Stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md)
 - [Stopped breadth-first code of an ordered Galton–Watson forest](whole-forest-stopped-breadth-first-code.md)
 - [First-passage levels of a finite forest explored tree by tree](tree-by-tree-forest-first-passage.md)
@@ -10,6 +11,7 @@ Whole-forest breadth-first search puts all roots in the same queue before examin
 - [Galton–Watson total progeny has the law of the first zero of the offspring walk](galton-watson-total-progeny-first-zero-law.md)
 - [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
 - [Single-tree first-passage coding in preorder and breadth-first order](single-tree-first-passage-coding.md)
+- [First passage down successive levels of the offspring walk](offspring-walk-passage-time-decomposition.md)
 
 ## Sources
 

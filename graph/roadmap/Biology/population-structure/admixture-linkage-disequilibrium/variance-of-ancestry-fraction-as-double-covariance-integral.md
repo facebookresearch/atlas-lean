@@ -8,16 +8,24 @@ $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,d
 
 - [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
 - [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Covariance as an integral of centred real variables](../../../Probability/moments/variances-and-covariances/covariance-as-a-centred-product-integral/covariance-as-an-integral-of-centred-real-variab.md)
 
 ## Proof depends on
 
+- [Transition function of the two-state chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-sticky-equal-input-kernel-on-a-finite-state/ctmc-transition-two-state-rate.md)
+- [Covariance under the sticky kernel](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-sticky-equal-input-kernel-on-a-finite-state/covariance-sticky-kernel.md)
+- [Mean of an affine image](../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/scales-of-measurement/integral-const-mul-add-const.md)
+- [Variance of an affine image](../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/scales-of-measurement/variance-const-mul-add-const.md)
 - [Variance of the integral of a bounded process](../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/variance-integral.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Expansion
 
-- Find a source for the boundedness and joint [measurability](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) of the ancestry-indicator process $(I_x)_{0\le x\le L}$ on $\Omega \times [0, L]$, which the interchange of expectation and integrals before Equation (A15) needs.
+- Boundedness and joint measurability of the ancestry indicator $(\omega,x)\mapsto I_x(\omega)$ on $\Omega\times[0,L]$.
+- Validity of the interchange of expectation and the double integral before Equation (A15).
+- Pointwise mean $\mathbb E[I_x]=\alpha$ and covariance $\operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}$ for $x,y\in[0,L]$.
 
 ## Remarks
 

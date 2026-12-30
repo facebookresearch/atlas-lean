@@ -205,13 +205,16 @@ Differentiability is stated componentwise, with one-sided derivatives allowed
 at the endpoints (`HasDerivWithinAt` on `Set.Icc 0 T`); `0 ≤ T` fixes the
 nonempty-horizon regime.
 
+Palsson and Heinrich–Schuster consider networks with `1 ≤ m` and `1 ≤ r`; the broader statement
+for arbitrary `m r : ℕ` is derived here.
+
 Sources: B. Ø. Palsson, _Systems Biology: Constraint-based Reconstruction and
 Analysis_, Cambridge University Press (2015), Part III,
 https://doi.org/10.1017/cbo9781139854610; R. Heinrich and S. Schuster,
 _The Regulation of Cellular Systems_, Springer (1996), Ch. 2, §§2.2–2.3,
 https://doi.org/10.1007/978-1-4613-1161-4. -/
 public theorem stoichiometricFourSubspace_conservationPools
-    (m r : ℕ) (hm : 1 ≤ m) (hr : 1 ≤ r) (S : Matrix (Fin m) (Fin r) ℝ) :
+    (m r : ℕ) (S : Matrix (Fin m) (Fin r) ℝ) :
     (Module.finrank ℝ (LinearMap.ker S.mulVecLin) = r - S.rank ∧
       Module.finrank ℝ (LinearMap.ker Sᵀ.mulVecLin) = m - S.rank) ∧
     (IsCompl (LinearMap.ker S.mulVecLin) (LinearMap.range Sᵀ.mulVecLin) ∧
@@ -226,10 +229,6 @@ public theorem stoichiometricFourSubspace_conservationPools
           (∀ t ∈ Set.Icc 0 T, ∀ i,
             HasDerivWithinAt (fun s => x s i) ((S *ᵥ v t) i) (Set.Icc 0 T) t) →
           ∀ t ∈ Set.Icc 0 T, c ⬝ᵥ x t = c ⬝ᵥ x 0 ∧ x t - x 0 ∈ LinearMap.range S.mulVecLin := by
-  -- The pinned statement requires `1 ≤ m` and `1 ≤ r`, though the proof below
-  -- needs no lower bound on the dimensions.
-  have _ : 0 < m := hm
-  have _ : 0 < r := hr
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
   · exact finrank_ker_mulVecLin m r S
   · exact finrank_ker_transpose_mulVecLin m r S

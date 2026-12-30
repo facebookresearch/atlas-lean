@@ -1,7 +1,7 @@
 # Deciding generalized hypertreewidth at most k is NP-complete
 
 Fix an integer $k \ge 2$. Deciding whether a given conjunctive query $q$ lies in $\mathrm{GHW}(k)$, that is, has
-[generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md) at most $k$, is
+[generalized hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md) at most $k$, is
 [NP-complete](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md). Equivalently, deciding
 whether a finite hypergraph $H$ whose hyperedges are nonempty and cover every vertex satisfies $\mathrm{ghw}(H) \le k$
 is NP-complete.
@@ -14,7 +14,9 @@ which are recognized with a join tree constructed in
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [GHW](../generalized-hypertree-decompositions/ghw.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
+- [Generalized hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth.md)
 - [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

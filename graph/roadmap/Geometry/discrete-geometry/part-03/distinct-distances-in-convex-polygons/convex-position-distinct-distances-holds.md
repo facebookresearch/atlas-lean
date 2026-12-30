@@ -1,8 +1,9 @@
 # Erdős problem 93: distinct distances in convex polygons
 
-This result proves the proposition stated as [Statement of Erdős problem 93: distinct distances in convex polygons](convex-position-distinct-distances.md). Precisely, for every finite set $A \subset \mathbb{R}^2$ of $n$ points in convex position (no point of $A$ lies in the convex hull of the others), the number of distinct values $\lVert x - y \rVert$ with $x, y \in A$, $x \ne y$, is at least $\lfloor n/2 \rfloor$.
+Let $A$ be a finite set of $n$ points in the Euclidean plane, none in the convex hull of the
+others. Then the distances between distinct points of $A$ take at least $\lfloor n/2\rfloor$
+different values. If $n=0$ or $n=1$, the distance set is empty.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #93. https://www.erdosproblems.com/93
-- E. Altman, On a problem of P. Erdős, Amer. Math. Monthly (1963), 148–157.
+- T. F. Bloom, *Erdős Problems*, [Problem 93](https://www.erdosproblems.com/93) (not read; unverified). The resolution is credited to [E. Altman, *On a problem of P. Erdős*, American Mathematical Monthly (1963), pp. 148–157 (not read; unverified)](<https://www.erdosproblems.com/93>).

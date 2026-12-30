@@ -57,12 +57,11 @@ private theorem mem_boundedSubsequenceSums_iff {G : Type*} [AddCommMonoid G] [De
 end boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem
 
 open boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem in
-set_option linter.unusedVariables false in
 /-- **Bounded subsequence sums as a generalized h-fold sumset when zero is a term.** Let $G$ be
 an abelian group, let $m$ be a natural number, let $a_1, \dots, a_m$ be distinct nonzero elements
-of $G$, and put $a_0 = 0$. Let $t_0, \dots, t_m$ be positive integers, let $\mathcal{A}$ be the
+of $G$, and put $a_0 = 0$. Let $t_0, \dots, t_m$ be natural numbers, let $\mathcal{A}$ be the
 sequence in which each $a_i$ occurs $t_i$ times, and let $h = t_0 + \dots + t_m$ be its length.
-If $\alpha, \beta$ are natural numbers with $\alpha \ge 1$, $\beta \le h - 1$ and
+If $\alpha, \beta$ are natural numbers with $\beta \le h - 1$ and
 $\alpha + \beta \le h$, then $\Sigma^\beta_\alpha(\mathcal{A})$, the set of sums of subsequences
 of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$ terms, equals the generalized
 $(h - \beta)$-fold sumset $(h - \beta)^{(\bar r)} A$ of $A = (a_0, a_1, \dots, a_m)$ with
@@ -70,11 +69,13 @@ $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, that is, the set of sums
 $\sum_{j=0}^{m} s_j a_j$ with $0 \le s_j \le r_j$ for all $j$ and $\sum_j s_j = h - \beta$.
 
 Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Lemma 5 (`integers-2024-A116-lem-5`). -/
+(2024), Article A116, Lemma 5 (`integers-2024-A116-lem-5`),
+stated there for positive multiplicities $t_i$ and $\alpha \ge 1$; the general case is derived
+here. -/
 public theorem boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem
     {G : Type*} [AddCommGroup G] [DecidableEq G] {m : ℕ} (b : Fin m → G)
-    (hb : Function.Injective b) (hb0 : ∀ i, b i ≠ 0) (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i)
-    (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
+    (hb : Function.Injective b) (hb0 : ∀ i, b i ≠ 0) (t : Fin (m + 1) → ℕ)
+    (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
     boundedSubsequenceSums α β (repetitionSequence (Fin.cons 0 b : Fin (m + 1) → G) t) =
       generalizedHFoldSumset (Fin.cons 0 b : Fin (m + 1) → G)
         (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) := by
@@ -111,10 +112,9 @@ public theorem boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem
     · simp [Fin.sum_univ_succ, Fin.tail]
 
 open boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem in
-set_option linter.unusedVariables false in
 /-- **Bounded subsequence sums as a generalized h-fold sumset when zero is not a term.** Let $G$
-be an abelian group and let $a_1, \dots, a_k$ be distinct nonzero elements of $G$. Let
-$t_1, \dots, t_k$ be positive integers, let $\mathcal{A}$ be the sequence in which each $a_i$
+be an abelian group and let $a_1, \dots, a_k$ be distinct elements of $G$. Let
+$t_1, \dots, t_k$ be natural numbers, let $\mathcal{A}$ be the sequence in which each $a_i$
 occurs $t_i$ times, and let $h = t_1 + \dots + t_k$ be its length. If $\alpha, \beta$ are natural
 numbers with $\alpha \ge 1$ and $\alpha + \beta \le h - 1$, then $\Sigma^\beta_\alpha(\mathcal{A})$,
 the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and at most $h - \beta$
@@ -124,10 +124,12 @@ $\bar r = (h - \alpha - \beta, t_1, \dots, t_k)$, that is, the set of sums
 $\sum_{j=0}^{k} s_j a_j$ with $0 \le s_j \le r_j$ for all $j$ and $\sum_j s_j = h - \beta$.
 
 Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Lemma 4 (`integers-2024-A116-lem-4`). -/
+(2024), Article A116, Lemma 4 (`integers-2024-A116-lem-4`),
+stated there for nonzero $a_i$ and positive multiplicities $t_i$; the general case is derived
+here. -/
 public theorem boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem
     {G : Type*} [AddCommGroup G] [DecidableEq G] {k : ℕ} (b : Fin k → G)
-    (hb : Function.Injective b) (hb0 : ∀ i, b i ≠ 0) (t : Fin k → ℕ) (ht : ∀ i, 0 < t i)
+    (hb : Function.Injective b) (t : Fin k → ℕ)
     (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ h) :
     boundedSubsequenceSums α β (repetitionSequence b t) =
       generalizedHFoldSumset (Fin.cons 0 b : Fin (k + 1) → G)

@@ -11,11 +11,7 @@ Let $f(X)=\sum_{i=0}^n a_iX^i$ be a nonconstant polynomial with $a_i\in\{-1,1\}$
 ## Proof depends on
 
 - [A dominant leading coefficient and a single integer value](dominant-leading.md)
-- Bonciocat–Bonciocat, pp. 513–514, deduce Corollary 1.7 from Proposition 1.5; for a prime value the cofactor is one and the sum in that proposition is a finite geometric sum.
-
-## Expansion
-
-Specialize the leading-coefficient test as in Bonciocat–Bonciocat, Corollary 1.7 (p. 514).
+- [A sum of distinct powers is less than any higher power](../../../big-operators/finite-geometric-sums/geom-sum-lt.md)
 
 ## Related results
 

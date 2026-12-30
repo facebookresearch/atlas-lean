@@ -47,17 +47,21 @@ fails without convexity of `f` (see the tests).
 namespace MathlibExt.SupportingGradient
 
 /-- `g` is a *supporting gradient* of `f` at `x` relative to the feasible set `S`: the affine
-minorant `y ↦ f x + g (y - x)` lies below `f` on `S`. -/
-def IsSupportingGradient {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+minorant `y ↦ f x + g (y - x)` lies below `f` on `S`. No norm is needed: `E` is any real vector
+space with a topology, and a real normed space is the special case. -/
+def IsSupportingGradient {E : Type*} [AddCommGroup E] [TopologicalSpace E] [Module ℝ E]
     (f : E → ℝ) (S : Set E) (x : E) (g : E →L[ℝ] ℝ) : Prop :=
   ∀ y ∈ S, f x + g (y - x) ≤ f y
 
 /-- **Certificate of global optimality.** If `g` supports `f` at `x` on `S` and `g` is
 nonnegative on every feasible direction `y - x` (`y ∈ S`), then `x` minimizes `f` on `S`. For a
 feasible candidate `x ∈ S` this says `x` is a global minimizer on `S`; the inequality does not
-need membership, and, as in Mathlib's `IsMinOn`, membership is not part of the conclusion. -/
-theorem isMinOn_of_isSupportingGradient {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℝ} {S : Set E} {x : E} {g : E →L[ℝ] ℝ} (hsupp : IsSupportingGradient f S x g)
+need membership, and, as in Mathlib's `IsMinOn`, membership is not part of the conclusion. No
+norm is needed: `E` is any real vector space with a topology, and a real normed space is the
+special case. -/
+theorem isMinOn_of_isSupportingGradient {E : Type*} [AddCommGroup E] [TopologicalSpace E]
+    [Module ℝ E] {f : E → ℝ} {S : Set E} {x : E} {g : E →L[ℝ] ℝ}
+    (hsupp : IsSupportingGradient f S x g)
     (hdir : ∀ y ∈ S, 0 ≤ g (y - x)) : IsMinOn f S x := by
   rw [isMinOn_iff]
   intro y hy

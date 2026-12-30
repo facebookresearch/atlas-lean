@@ -1,8 +1,7 @@
 # Private ERM and DP-SCO setup
 
 On a nonempty closed convex feasible set of diameter at
-most `D` in Euclidean space, convex `L`-Lipschitz losses have attained empirical and population
-minima, and Euclidean projection is unique. Population finiteness is expressed by integrability
+most `D` in Euclidean space, `L`-Lipschitz losses have attained empirical and population minima (dropping convexity of the losses and differential privacy of the mechanism is derived here), and Euclidean projection is unique. Population finiteness is expressed by integrability
 at one feasible point and measurable losses at every feasible point; Lipschitzness propagates
 integrability. Both risks are continuous and their randomized expectations are integrable.
 

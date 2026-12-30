@@ -12,11 +12,9 @@ $\forall x\,(x \in V)$, that is, $\forall x\ \exists \alpha \in \mathrm{On}\ (x 
 
 ## Proof depends on
 
-The source poses this as Exercise 1.11(4). A proof must justify passage from Foundation to membership in a stage and the converse, over the stated theory without Foundation; the exercise does not specify a proof.
-
-## Expansion
-
-A proof must justify passage from Foundation to membership in a stage and the converse, over the stated theory without Foundation; the exercise does not specify a proof. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+- [Foundation is equivalent to ∈-induction over ZF without Foundation](../zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
+- [Least ordinals in ZF without Foundation](least-ordinal-in-zf-without-foundation.md)
+- [Successors and suprema of ordinals in ZF without Foundation](successors-and-suprema-of-ordinals-in-zf-without-foundation.md)
 
 ## Sources
 

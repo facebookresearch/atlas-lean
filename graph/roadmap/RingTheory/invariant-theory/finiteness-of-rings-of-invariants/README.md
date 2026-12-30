@@ -6,7 +6,9 @@
 
 ## Linear actions
 
+- [Noether numbers of modular cyclic modules](noether-numbers-of-modular-cyclic-modules/README.md)
 - [Linear change of variables by an invertible matrix](linear-subst.md)
+- [Vector and covector invariants](vector-and-covector-invariants/README.md)
 - [Invariant polynomial of a matrix group](is-invariant.md)
 - [Separating and generating degree bounds](separating-and-generating-degree-bounds/README.md)
 - [Linear algebraic subgroup of GL_n(C)](is-algebraic.md)

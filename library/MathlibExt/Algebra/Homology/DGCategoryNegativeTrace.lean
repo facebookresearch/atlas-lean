@@ -38,26 +38,33 @@ universe u
 variable {k : Type u} [CommRing k] {C : DGCat k}
 
 /-- The Connes map of a mixed trace anticommutes with the trace differential, elementwise: for
-`y` in degree `p`, `d (ε y) + ε (d y) = 0`, with the degrees given up to equality. -/
-private theorem connes_d_add_connes (M : TraceMixedModel C) (p a b p₁ : ℤ) (ha : a = p - 1)
-    (hb : b = p) (hp₁ : p₁ = p + 1) (h₁ : p + -1 = a) (h₂ : p₁ + -1 = b)
+`y` in degree `p`, `d (ε y) + ε (d y) = 0`, with the degrees given up to equality. For
+`p₁ ≠ p + 1` both differentials vanish, so only the typing equalities are assumed. -/
+private theorem connes_d_add_connes (M : TraceMixedModel C) (p a b p₁ : ℤ)
+    (h₁ : p + -1 = a) (h₂ : p₁ + -1 = b)
     (y : M.total.complex.X p) :
     M.total.complex.d a b ((M.connes.v p a h₁).hom y) +
       (M.connes.v p₁ b h₂).hom (M.total.complex.d p p₁ y) = 0 := by
-  subst a
-  subst b
-  subst p₁
-  have h := δ_v (-1) 0 (by omega) M.connes p p (by omega) (p - 1) (p + 1) (by omega) rfl
-  rw [M.closed] at h
-  simpa using (ConcreteCategory.congr_hom h y).symm
+  by_cases hp : p₁ = p + 1
+  · have ha : a = p - 1 := by omega
+    have hb : p = b := by omega
+    subst ha
+    subst hb
+    subst hp
+    have h := δ_v (-1) 0 (by omega) M.connes p p (by omega) (p - 1) (p + 1) (by omega) rfl
+    rw [M.closed] at h
+    simpa using (ConcreteCategory.congr_hom h y).symm
+  · rw [M.total.complex.shape a b (by simp only [ComplexShape.up_Rel]; omega),
+      M.total.complex.shape p p₁ (by simp only [ComplexShape.up_Rel]; omega)]
+    simp
 
 /-- The Connes map of a mixed trace squares to zero, elementwise, with the degrees given up to
 equality. -/
-private theorem connes_connes_apply (M : TraceMixedModel C) (p a b : ℤ) (ha : a = p - 1)
-    (hb : b = p - 2) (h₁ : p + -1 = a) (h₂ : a + -1 = b) (y : M.total.complex.X p) :
+private theorem connes_connes_apply (M : TraceMixedModel C) (p a b : ℤ)
+    (h₁ : p + -1 = a) (h₂ : a + -1 = b) (y : M.total.complex.X p) :
     (M.connes.v a b h₂).hom ((M.connes.v p a h₁).hom y) = 0 := by
-  subst a
-  subst b
+  obtain rfl : a = p - 1 := by omega
+  obtain rfl : b = p - 2 := by omega
   have h := Cochain.comp_v M.connes M.connes (show (-1 : ℤ) + -1 = -2 from rfl) p (p - 1)
     (p - 2) (by omega) (by omega)
   rw [M.square] at h
@@ -76,7 +83,7 @@ private theorem differential_sq_succ (M : TraceMixedModel C) (n : ℤ) (j : ℕ)
       (M.connes.v (n + 1 - 2 * (j : ℤ)) (n + 1 + 1 - 2 * ((j + 1 : ℕ) : ℤ)) (by omega)).hom
         (M.total.complex.d (n - 2 * (j : ℤ)) (n + 1 - 2 * (j : ℤ)) y + z) = 0 := by
   rw [map_add, map_add, HomologicalComplex.d_comp_d_apply, zero_add, hz, add_zero]
-  exact connes_d_add_connes M (n - 2 * (j : ℤ)) _ _ _ (by omega) (by omega) (by omega) _ _ y
+  exact connes_d_add_connes M (n - 2 * (j : ℤ)) _ _ _ _ _ y
 
 /-- The negative-cyclic product differential `d + u ε` of a mixed trace squares to zero. -/
 private theorem differential_comp_differential (M : TraceMixedModel C) (n : ℤ) :
@@ -103,8 +110,7 @@ private theorem differential_comp_differential (M : TraceMixedModel C) (n : ℤ)
             incoming (mixedTrace M) 0 n j x) = 0 := by
       rcases j with _ | j
       · exact map_zero _
-      · exact connes_connes_apply M (n - 2 * (j : ℤ)) _ _ (by omega) (by omega) (by omega) _
-          (x j)
+      · exact connes_connes_apply M (n - 2 * (j : ℤ)) _ _ _ _ (x j)
     exact differential_sq_succ M n j (x (j + 1)) (x j) _ hz
 
 end MathlibExt.Algebra.Homology.DGCategoryNegativeTrace
@@ -119,9 +125,11 @@ open MathlibExt.Algebra.Homology.DGCategoryNegativeTrace
 
 universe u
 
-/-- Assemble the full source [[u]] completed product, retaining every coefficient and differential. -/
+/-- Assemble the full source [[u]] completed product, retaining every coefficient and differential.
+It is defined over any commutative ring `k`; the source's setting of a base field is the special
+case where `k` is a field. -/
 @[nolint defsWithUnderscore]
-def dg_category_negative_trace (k : Type u) [Field k] (C : DGCat k)
+def dg_category_negative_trace (k : Type u) [CommRing k] (C : DGCat k)
     (M : TraceMixedModel C) : NegativeTraceModel M where
   complex := CochainComplex.of (term (mixedTrace M) 0) (fun n => differential (mixedTrace M) 0 n)
     (by exact differential_comp_differential M)

@@ -23,11 +23,12 @@ Kovtanyuk, Kuttler, Koshel and Chebotarev's results on the anti-tumor therapy mo
 `Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsIsOptimal` proves existence of a
 constrained optimal control under condition (6) (`exists_isOptimal`, Theorem 1) and the penalized
 optimality system for continuously differentiable `d` (`exists_isAdjointState`, Theorem 4).
-Under the standing hypotheses, the three results below remain wanted:
+`Domains.Biology.CancerGenomics.DrugWindowTumorControlPenalty` proves that the penalized problem
+has a solution for every `ε > 0` (`exists_isPenaltyOptimal`, Theorem 2).
+Under the standing hypotheses, the two results below remain wanted:
 
 * `existsUnique_isState`: for each supply `u ∈ L²(0, T)`, the state equation has a unique weak
   solution (Lemma 2);
-* `exists_isPenaltyOptimal`: for every `ε > 0`, the penalized problem has a solution (Theorem 2);
 * `exists_tendsto_isOptimal`: under condition (6), penalized solutions converge along a sequence
   `ε → 0⁺` to a constrained optimal solution (Theorem 3).
 
@@ -70,19 +71,6 @@ public theorem_wanted existsUnique_isState {n : ℕ} (M : Model n) (hM : M.Hypot
       ∀ y₁ g₁ y₂ g₂, M.IsState u y₁ g₁ → M.IsState u y₂ g₂ →
         Function.uncurry y₁ =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry y₂ ∧
           Function.uncurry g₁ =ᵐ[volume.restrict (cylinder M.Ω M.T)] Function.uncurry g₂
-
-/-- **Existence of a penalized optimal control.** Let the problem `P` satisfy (i)–(ii) with
-`λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`). Then for every `ε > 0` the penalized
-Problem (P_ε) has a solution: a supply `u ∈ L²(0, T)` with state `(y, g)` minimizing
-`J_ε(y, u) = J(y, u) + ε⁻¹ (∫_{(0, T)} (s - s₊)₊² + ∫_{(t₀, T)} (s₋ - s)₊²)` among all supplies in
-`L²(0, T)` with a state (`Problem.IsPenaltyOptimal`).
-
-Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
-anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 2,
-https://doi.org/10.48550/arXiv.2407.08345. -/
-public theorem_wanted exists_isPenaltyOptimal {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ y g u, P.IsPenaltyOptimal ε y g u
 
 /-- **Penalty approximation of the drug-window-constrained optimal control.** Let the problem `P`
 satisfy (i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`) and the window

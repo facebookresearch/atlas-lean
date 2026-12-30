@@ -234,9 +234,6 @@ theorem clampValue_of_mem {h z : ℝ} (hz : z ∈ Icc 0 h) : clampValue h z = z 
 theorem monotone_clampValue (h : ℝ) : Monotone (clampValue h) :=
   fun _ _ hab => max_le_max le_rfl (min_le_min le_rfl hab)
 
-theorem continuous_clampValue (h : ℝ) : Continuous (clampValue h) :=
-  continuous_const.max (continuous_const.min continuous_id)
-
 /-- **Virtual score** of bidder `i` at report `z`: the virtual value of the clamped report. On
 the support `[0, h i]` it is Myerson's virtual value `φᵢ(z)`. -/
 noncomputable def score {n : ℕ} (f : Fin n → ℝ → ℝ) (h : Fin n → ℝ)
@@ -285,7 +282,7 @@ theorem continuous_score (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) 
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Continuous (score f h hf1 i) :=
   (continuousOn_virtualValue (hh i) (hfc i) (hfpos i) (hf1 i)).comp_continuous
-    (continuous_clampValue (h i)) (clampValue_mem (hh i).le)
+    (continuous_const.max (continuous_const.min continuous_id)) (clampValue_mem (hh i).le)
 
 theorem monotone_score (hh : ∀ i, 0 < h i)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i))) (i : Fin n) :
@@ -731,7 +728,6 @@ theorem integral_sum_scorePay_eq_Icc (hσ : ∀ j, Measurable (σ j))
         ∂(Measure.pi (valueLaw f a b)) := by
   rw [integral_sum_payment_eq f a b hab hfc hfpos hf1 (measurable_scoreAlloc hσ)
     (fun t i => scoreAlloc_mem_Icc t i) (integrable_scorePay_Icc hσ ha hab hfc hfpos hf1)
-    (fun i s _ => integrable_scorePay_update_Icc hσ hab hfc hfpos hf1 i s)
     (score_bic_Icc hσ hσm ha hab hfc hfpos hf1)]
   rw [Finset.sum_eq_zero fun i _ => score_truthfulUtility_of_nonpos _ (ha i) (hσa i), sub_zero]
 
@@ -756,7 +752,7 @@ theorem integral_sum_pay_le_scorePay_Icc (hσ : ∀ j, Measurable (σ j))
   have hp01 : ∀ t i, p t i ∈ Icc (0 : ℝ) 1 :=
     fun t i => mem_Icc_of_mem_feasibleSet (hadm.alloc_mem t) i
   rw [integral_sum_payment_eq f a b hab hfc hfpos hf1 hadm.measurable_alloc hp01
-    hadm.integrable_pay hadm.integrable_pay_update hadm.bic,
+    hadm.integrable_pay hadm.bic,
     integral_sum_scorePay_eq_Icc hσ hσm ha hσa hab hfc hfpos hf1]
   have hU : 0 ≤ ∑ i, truthfulUtility
       (interimAlloc (Measure.pi (valueLaw f a b)) p i)
@@ -1003,13 +999,6 @@ theorem optimalMechanism_isDSIC (hh : ∀ i, 0 < h i)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i))) :
     (optimalMechanism f h hf1).IsDSIC :=
   scoreMechanism_isDSIC (monotone_score hh hreg)
-
-theorem optimalMechanism_isIndividuallyRational :
-    (optimalMechanism f h hf1).IsIndividuallyRational :=
-  scoreMechanism_isIndividuallyRational
-
-theorem optimalMechanism_isNormalized : (optimalMechanism f h hf1).IsNormalized :=
-  scoreMechanism_isNormalized
 
 /-- **Integrable payments of the virtual-score auction** under the product of value laws with
 continuous, strictly positive densities of mass one on `[0, h i]`, `h i > 0`. -/

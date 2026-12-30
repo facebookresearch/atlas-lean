@@ -38,7 +38,7 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.ScottishBook24Wanted
 
 open Filter Set Topology
 
-private theorem exists_small_large {E : Type*} [NormedAddCommGroup E] (f : E →+ ℝ)
+private theorem exists_small_large {E : Type*} [SeminormedAddCommGroup E] (f : E →+ ℝ)
     (hf : ¬ Continuous f) {r : ℝ} (hr : 0 < r) (M : ℝ) :
     ∃ x, ‖x‖ < r ∧ M < ‖f x‖ := by
   have h : ¬ ContinuousAt f 0 := fun h₀ ↦ hf (continuous_of_continuousAt_zero f h₀)
@@ -59,10 +59,10 @@ private theorem exists_small_large {E : Type*} [NormedAddCommGroup E] (f : E →
   exact (div_lt_iff₀ hε |>.1 ((le_max_right _ _).trans_lt hk)).trans_le
     (mul_le_mul_of_nonneg_left hfx hk₀.le)
 
-private noncomputable def cantorSum {E : Type*} [NormedAddCommGroup E]
+private noncomputable def cantorSum {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     (u : ℕ → E) (a : ℕ → Bool) : E := ∑' i, if a i then u i else 0
 
-private theorem summable_cantorTerms {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+private theorem summable_cantorTerms {E : Type*} [SeminormedAddCommGroup E] [CompleteSpace E]
     {u : ℕ → E} (hu : Summable fun i ↦ ‖u i‖) (a : ℕ → Bool) :
     Summable fun i ↦ if a i then u i else 0 :=
   hu.of_norm_bounded fun i ↦ by split <;> simp

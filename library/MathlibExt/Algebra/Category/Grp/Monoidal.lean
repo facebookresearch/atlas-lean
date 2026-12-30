@@ -47,11 +47,11 @@ open CategoryTheory MonoidalCategory TensorProduct
 @[expose] public section
 
 /-- For a commutative semiring `R` and `R`-modules `M`, `N`, additive
-maps from `M ⊗[R] N` to an additive commutative monoid `P` are equal
+maps from `M ⊗[R] N` to a type `P` with an addition are equal
 if their values agree on every pure tensor `x ⊗ y`. -/
 private theorem TensorProduct.extAdd {R : Type*} [CommSemiring R] {M N P₂ : Type*}
-    [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P₂] [Module R M] [Module R N]
-    {F : Type*} [FunLike F (M ⊗[R] N) P₂] [AddMonoidHomClass F (M ⊗[R] N) P₂]
+    [AddCommMonoid M] [AddCommMonoid N] [Add P₂] [Module R M] [Module R N]
+    {F : Type*} [FunLike F (M ⊗[R] N) P₂] [AddHomClass F (M ⊗[R] N) P₂]
     {g h : F} (H : ∀ (x : M) (y : N), g (x ⊗ₜ y) = h (x ⊗ₜ y)) : g = h := by
   apply DFunLike.ext _ _ fun t ↦ t.inductionOn H fun x y ha hb ↦ by
     simp only [map_add, ha, hb]
@@ -62,11 +62,11 @@ additive maps to `P₃` are equal if they agree on every
 `(x ⊗ y) ⊗ z`. No linearity of these two maps is required. -/
 private theorem TensorProduct.ext_threefoldAdd {R R₂ : Type*} [CommSemiring R]
     [CommSemiring R₂] {M N M₂ P₃ : Type*}
-    [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid M₂] [AddCommMonoid P₃]
+    [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid M₂] [Add P₃]
     [Module R M] [Module R N] [Module R₂ M₂]
     [Module R₂ M] [SMulCommClass R R₂ M]
     {F : Type*} [FunLike F (M ⊗[R] N ⊗[R₂] M₂) P₃]
-    [AddMonoidHomClass F (M ⊗[R] N ⊗[R₂] M₂) P₃]
+    [AddHomClass F (M ⊗[R] N ⊗[R₂] M₂) P₃]
     {g h : F} (H : ∀ (x : M) (y : N) (z : M₂), g (x ⊗ₜ y ⊗ₜ z) = h (x ⊗ₜ y ⊗ₜ z)) :
     g = h := by
   apply TensorProduct.extAdd

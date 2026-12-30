@@ -65,9 +65,6 @@ private def idempotentFunctor {Z : C} (q : Z ⟶ Z) (hq : q ≫ q = q) : Index �
 private theorem idempotentFunctor_zero {Z : C} (q : Z ⟶ Z) (hq : q ≫ q = q) :
     (idempotentFunctor q hq).map (SingleObj.toEnd Idem (0 : Idem)).asHom = q := rfl
 
-private theorem idempotentFunctor_one {Z : C} (q : Z ⟶ Z) (hq : q ≫ q = q) :
-    (idempotentFunctor q hq).map (𝟙 (SingleObj.star Idem)) = 𝟙 Z := rfl
-
 -- Original under-root maps retain root naturality through their actual Under.w law.
 private def rootTransformation {X : C} {Z : Under X} (q : Z ⟶ Z) (hq : q ≫ q = q) :
     (Functor.const Index).obj X ⟶ idempotentFunctor q hq ⋙ Under.forget X where

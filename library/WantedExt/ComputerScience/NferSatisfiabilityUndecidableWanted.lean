@@ -25,12 +25,10 @@ agrees with satisfiability on every well-formed specification.
 
 ## References
 
-* Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free Nfer*,
-  arXiv:2407.03155v4 (2026), the version read: Section 2 and Tables 1 and 2 (syntax and
-  semantics), the opening of Section 3 (the satisfiability problem) and Theorem 1 in Section 3.1
-  (undecidability). It revises and extends their paper in Runtime Verification (RV 2024), Lecture
-  Notes in Computer Science 15191, Springer, 2024, pp. 174–191,
-  https://doi.org/10.1007/978-3-031-74234-7_11.
+* [S. Kauffman, K. G. Larsen and M. Zimmermann, *The Complexity of Data-Free Nfer*
+  (arXiv:2407.03155v4, 2026, §2, Tables 1 and 2, §3 and Theorem 1 in §3.1)][kauffman2026nferv4].
+* [S. Kauffman, K. G. Larsen and M. Zimmermann, *The Complexity of Data-Free Nfer*
+  (RV 2024, pp. 174–191)][kauffman2024nfer] (not read; unverified).
 -/
 
 namespace Cslib.Nfer
@@ -49,10 +47,12 @@ $\Sigma'$ and $\eta_T$, that is, to the existence of a nonempty trace whose even
 identifiers in $\Sigma'$ and whose evaluation by $D$, along every evaluation order of $D$,
 contains an interval with identifier $\eta_T$.
 
-Source: Sean Kauffman, Kim Guldstrand Larsen and Martin Zimmermann, *The Complexity of Data-Free
-Nfer*, arXiv:2407.03155v4 (2026), Theorem 1 in Section 3.1, p. 6, for the satisfiability problem
-defined at the opening of Section 3, p. 5. That version revises and extends their paper in Runtime
-Verification (RV 2024), Lecture Notes in Computer Science 15191, Springer, 2024, pp. 174–191. -/
+Source: [S. Kauffman, K. G. Larsen and M. Zimmermann, *The Complexity of Data-Free Nfer*
+(arXiv:2407.03155v4, 2026, §2 and Tables 1–2 for the rules, §3, p. 5 for satisfiability,
+§3.1, Theorem 1, p. 6 for undecidability)][kauffman2026nferv4]. Conference version:
+[S. Kauffman, K. G. Larsen and M. Zimmermann, *The Complexity of Data-Free Nfer*
+(RV 2024, pp. 174–191, Theorem 1)][kauffman2024nfer] (not read; unverified).
+The encoding and the formulation by agreement on well-formed inputs are conventions here. -/
 public theorem_wanted not_tm2Decidable_satisfiable :
     ¬∃ p : Specification × List ℕ × ℕ → Prop, TM2Decidable p ∧
       ∀ (D : Specification) (inputs : List ℕ) (target : ℕ), D.WellFormed →

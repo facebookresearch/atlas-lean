@@ -316,148 +316,23 @@ private theorem split_weak_duality {V : Type*} [Fintype V] [DecidableEq V]
     exact hle u v
   omega
 
-/-- Every `ReflTransGen` path yields a chain list with the same endpoints. -/
-private theorem reflTransGen_to_chain {W : Type*} (r : W → W → Prop) {a b : W}
-    (h : Relation.ReflTransGen r a b) :
-    ∃ l : List W, l.head? = some a ∧ l.getLast? = some b ∧ List.IsChain r l := by
-  induction h using Relation.ReflTransGen.head_induction_on
-  next => exact ⟨[b], rfl, by simp, List.isChain_singleton b⟩
-  next a' c' hstep _ ih =>
-    obtain ⟨l, hhead, hlast, hchain⟩ := ih
-    match l, hhead, hlast, hchain with
-    | [], hhead, _, _ =>
-        simp only [List.head?_nil] at hhead
-        exact absurd hhead (by simp)
-    | y :: l, hhead, hlast, hchain =>
-        refine ⟨a' :: y :: l, rfl, ?_, ?_⟩
-        · rw [List.getLast?_cons_cons]
-          exact hlast
-        · rw [List.isChain_cons_cons]
-          simp only [List.head?_cons] at hhead
-          rw [← Option.some_inj.mp hhead] at hstep
-          exact ⟨hstep, hchain⟩
-
-/-- Every chain contains a nodup chain with the same endpoints and a subset
-of vertices (strong induction on length). -/
-private theorem chain_to_nodup_aux {W : Type*}
-    (r : W → W → Prop) :
-    ∀ (n : ℕ) (l : List W), l.length ≤ n →
-    ∀ {a b : W}, l.head? = some a → l.getLast? = some b → List.IsChain r l →
-    ∃ l' : List W, (∀ y ∈ l', y ∈ l) ∧ l'.head? = some a ∧
-      l'.getLast? = some b ∧ List.IsChain r l' ∧ l'.Nodup := by
-  classical
-  intro n
-  induction n with
-  | zero =>
-      intro l hlen a b hhead _ _
-      have hempty : l = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hlen)
-      subst hempty
-      simp only [List.head?_nil] at hhead
-      exact absurd hhead (by simp)
-  | succ n ih =>
-      intro l hlen a b hhead hlast hchain
-      match l, hhead, hlast, hchain with
-      | [], hhead, _, _ =>
-          simp only [List.head?_nil] at hhead
-          exact absurd hhead (by simp)
-      | [x], hhead, hlast, hchain =>
-          exact ⟨[x], fun _ h => h, hhead, hlast, hchain, List.nodup_singleton x⟩
-      | x :: y :: t, hhead, hlast, hchain =>
-          have hx : x = a := by
-            simp only [List.head?_cons] at hhead
-            exact Option.some_inj.mp hhead
-          have hlast_t : (y :: t).getLast? = some b := by
-            rw [List.getLast?_cons_cons] at hlast
-            exact hlast
-          have hchain_t : List.IsChain r (y :: t) := hchain.tail
-          have hlen_lt : (y :: t).length ≤ n := by
-            have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-            omega
-          by_cases hmem : x ∈ y :: t
-          · obtain ⟨s, t', hsplit⟩ := List.mem_iff_append.mp hmem
-            have hlen_splice : (x :: t').length ≤ n := by
-              have e1 := congrArg List.length hsplit
-              rw [List.length_append] at e1
-              have e2 : (x :: y :: t).length = (y :: t).length + 1 := rfl
-              have e3 : (x :: t').length = t'.length + 1 := rfl
-              have e4 : (x :: t').length = t'.length + 1 := rfl
-              omega
-            have hhead_splice : (x :: t').head? = some a := by
-              rw [hx]
-              rfl
-            have hlast_splice : (x :: t').getLast? = some b := by
-              have e1 : (x :: y :: t).getLast? = (y :: t).getLast? := by
-                rw [List.getLast?_cons_cons]
-              have e2 : (y :: t).getLast? = (x :: t').getLast? := by
-                rw [hsplit]
-                exact List.getLast?_append_of_ne_nil s (by simp)
-              rw [← e2, ← e1]
-              exact hlast
-            have hchain_xt' : List.IsChain r (x :: t') := by
-              have hchain_s : List.IsChain r (s ++ x :: t') := by
-                rw [← hsplit]
-                exact hchain_t
-              match t', hchain_s with
-              | [], _ => exact List.isChain_singleton x
-              | z :: t'', hchain_s =>
-                  have hr : r x z := by
-                    have h := (List.isChain_append_cons_cons.mp hchain_s).2.1
-                    exact h
-                  exact List.isChain_cons_cons.mpr
-                    ⟨hr, (hchain_s.right_of_append.tail)⟩
-            obtain ⟨l', hsub, hh', hl', hc', hn'⟩ :=
-              ih (x :: t') hlen_splice hhead_splice hlast_splice hchain_xt'
-            refine ⟨l', fun z hz => ?_, hh', hl', hc', hn'⟩
-            have hzmem : z ∈ x :: t' := hsub z hz
-            simp only [List.mem_cons] at hzmem
-            rcases hzmem with rfl | hzmem
-            · exact List.mem_cons_self
-            · have : z ∈ y :: t := by
-                rw [hsplit]
-                exact List.mem_append_right s (List.mem_cons_of_mem x hzmem)
-              exact List.mem_cons_of_mem x this
-          · by_cases hnodup : (y :: t).Nodup
-            · exact ⟨x :: y :: t, fun _ h => h, hhead, hlast, hchain,
-                List.nodup_cons.mpr ⟨hmem, hnodup⟩⟩
-            · have hhead_t : (y :: t).head? = some y := rfl
-              obtain ⟨t'', hsub, hh'', hl'', hc'', hn''⟩ :=
-                ih (y :: t) hlen_lt hhead_t hlast_t hchain_t
-              have hxn't : x ∉ t'' := fun hcon => hmem (hsub x hcon)
-              have hrxy : r x y := (List.isChain_cons_cons.mp hchain).1
-              have hhead_new : (x :: t'').head? = some a := by
-                rw [hx]
-                rfl
-              have hlast_new : (x :: t'').getLast? = some b := by
-                match t'', hh'', hl'', hc'' with
-                | [], hh'', _, _ =>
-                    simp only [List.head?_nil] at hh''
-                    exact absurd hh'' (by simp)
-                | z :: t''', _, hl'', _ =>
-                    rw [List.getLast?_cons_cons]
-                    exact hl''
-              have hchain_new : List.IsChain r (x :: t'') := by
-                apply List.IsChain.cons hc''
-                intro z hz
-                rw [hh''] at hz
-                have hzy : y = z := by simpa using hz
-                rw [← hzy]
-                exact hrxy
-              refine ⟨x :: t'', fun z hz => ?_, hhead_new, hlast_new, hchain_new,
-                List.nodup_cons.mpr ⟨hxn't, hn''⟩⟩
-              simp only [List.mem_cons] at hz
-              rcases hz with rfl | hz
-              · exact List.mem_cons_self
-              · exact List.mem_cons_of_mem x (hsub z hz)
-
 /-- Reachability yields a nodup chain list with the same endpoints. -/
 private theorem reflTransGen_to_nodup {W : Type*} (r : W → W → Prop) {a b : W}
     (h : Relation.ReflTransGen r a b) :
     ∃ l : List W, l.head? = some a ∧ l.getLast? = some b ∧ List.IsChain r l ∧
       l.Nodup := by
-  obtain ⟨l, hhead, hlast, hchain⟩ := reflTransGen_to_chain r h
-  obtain ⟨l', _, hh', hl', hc', hn'⟩ :=
-    chain_to_nodup_aux r l.length l le_rfl hhead hlast hchain
-  exact ⟨l', hh', hl', hc', hn'⟩
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨[b], rfl, rfl, .singleton _, List.nodup_singleton _⟩
+  | @head x y hxy _ ih =>
+    obtain ⟨l, hhead, hlast, hc, hn⟩ := ih
+    by_cases hx : x ∈ l
+    · -- The suffix starting at x already connects x to b without repetitions.
+      obtain ⟨s, t, rfl⟩ := List.mem_iff_append.mp hx
+      rw [List.getLast?_append_cons] at hlast
+      exact ⟨x :: t, rfl, hlast, hc.right_of_append, hn.of_append_right⟩
+    · obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.mp hhead
+      exact ⟨x :: y :: t, rfl, List.getLast?_cons_cons.trans hlast, .cons_cons hxy hc,
+        List.nodup_cons.mpr ⟨hx, hn⟩⟩
 
 /-- Consecutive pair in a list, via indices. -/
 private def isListStep {W : Type*} (l : List W) (a b : W) : Prop :=
@@ -1145,66 +1020,15 @@ private theorem chain_leaving_step {W : Type*} (r : W → W → Prop)
     (hhead : l.head? = some a) (hlast : l.getLast? = some b)
     (ha : a ∈ C) (hb : b ∉ C) :
     ∃ x y, isListStep l x y ∧ x ∈ C ∧ y ∉ C ∧ r x y := by
-  classical
-  suffices h : ∀ (n : ℕ) (l : List W), l.length ≤ n → ∀ {a b : W},
-      List.IsChain r l → l.head? = some a → l.getLast? = some b →
-      a ∈ C → b ∉ C → ∃ x y, isListStep l x y ∧ x ∈ C ∧ y ∉ C ∧ r x y by
-    exact h l.length l le_rfl hc hhead hlast ha hb
-  intro n
-  induction n with
-  | zero =>
-      intro l hlen a b hc hhead hlast ha hb
-      have hempty : l = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hlen)
-      subst hempty
-      simp only [List.head?_nil] at hhead
-      exact absurd hhead (by simp)
-  | succ n ih =>
-      intro l hlen a b hc hhead hlast ha hb
-      match l, hlen, hc, hhead, hlast, ha, hb with
-      | [], _, _, hhead, _, _, _ =>
-          simp only [List.head?_nil] at hhead
-          exact absurd hhead (by simp)
-      | [x], _, _, hhead, hlast, ha, hb =>
-          have hxa : x = a := by simpa using hhead
-          have hxb : x = b := by simpa using hlast
-          subst hxa
-          subst hxb
-          exact absurd ha hb
-      | x :: y :: t, hlen, hc, hhead, hlast, ha, hb =>
-          have hxa : x = a := by simpa using hhead
-          subst hxa
-          by_cases hy : y ∈ C
-          · have hc_t := hc.tail
-            have hhead_t : (y :: t).head? = some y := rfl
-            have hlast_t : (y :: t).getLast? = some b := by
-              rw [List.getLast?_cons_cons] at hlast
-              exact hlast
-            have hlen_t : (y :: t).length ≤ n := by
-              have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-              omega
-            obtain ⟨u, v, hstep, huC, hvC, hrv⟩ :=
-              ih (y :: t) hlen_t hc_t hhead_t hlast_t hy hb
-            obtain ⟨i, hi, hi1, ha', hb'⟩ := hstep
-            have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-            have hi1' : i + 1 < (x :: y :: t).length := by omega
-            have hi2 : i + 1 + 1 < (x :: y :: t).length := by omega
-            refine ⟨u, v, ⟨i + 1, hi1', hi2, ?_, ?_⟩, huC, hvC, hrv⟩
-            · have : ((x :: y :: t)[i + 1]'hi1' : W) = (y :: t)[i]'hi := rfl
-              rw [this]
-              exact ha'
-            · have : ((x :: y :: t)[i + 1 + 1]'hi2 : W) = (y :: t)[i + 1]'hi1 := rfl
-              rw [this]
-              exact hb'
-          · have e : (x :: y :: t).length = t.length + 2 := rfl
-            have hlen0 : 0 < (x :: y :: t).length := by omega
-            have h1lt : 1 < (x :: y :: t).length := by omega
-            have h01 : 0 + 1 < (x :: y :: t).length := by omega
-            have hx0 : (x :: y :: t)[0]'hlen0 = x := rfl
-            have hy1 : (x :: y :: t)[1]'h1lt = y := rfl
-            have hstep : isListStep (x :: y :: t) x y :=
-              ⟨0, hlen0, h01, hx0, hy1⟩
-            have hrxy : r x y := (List.isChain_cons_cons.mp hc).1
-            exact ⟨x, y, hstep, ha, hy, hrxy⟩
+  have h : ¬ l.IsChain (fun x y => x ∈ C → y ∈ C) := by
+    intro hstay
+    apply hb
+    refine hstay.induction (· ∈ C) l (fun _ _ hxy => hxy) ?_ b (List.mem_of_getLast? hlast)
+    intro hne
+    rwa [(List.head_eq_iff_head?_eq_some hne).mpr hhead]
+  obtain ⟨i, hi, hstep⟩ := List.exists_not_getElem_of_not_isChain h
+  obtain ⟨hin, hout⟩ := not_imp.mp hstep
+  exact ⟨l[i], l[i + 1], ⟨i, Nat.lt_of_succ_lt hi, hi, rfl, rfl⟩, hin, hout, hc.getElem i hi⟩
 
 /-- A split-network cut yields a separator no larger than its capacity. -/
 private theorem cut_to_separator {V : Type*} [Fintype V] [DecidableEq V]

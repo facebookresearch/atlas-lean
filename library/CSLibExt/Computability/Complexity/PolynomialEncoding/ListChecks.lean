@@ -10,7 +10,9 @@ module
 
 public import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 public import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameDistinct
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Complexity.KeyTheorems.OWFImpliesPNeNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -100,6 +102,33 @@ theorem getD_map_of_lt {α β : Type*} {L : List α} {g : α → β} {k : ℕ} (
     (a : α) (b : β) : (L.map g).getD k b = g (L.getD k a) := by
   rw [List.getD_eq_getElem _ _ (by simpa using hk), List.getD_eq_getElem _ _ hk]
   simp
+
+/-! ### Distinct values on frames -/
+
+-- From `CSLibExt.Complexity.NPComplete.DirectedHamiltonianPathMemNP` and `SnakeCubeMemNP`.
+@[expose] def distinctBy {α : Type} [DecidableEq α] (f : List Bool → α) (xs : List Bool) : Bool :=
+  distinctFrames xs &&
+    allF (fun l a => allF (fun b c => !decide (f b = f c) || decide (b = c)) a l) xs xs
+
+theorem distinctBy_iff {α : Type} [DecidableEq α] (f : List Bool → α)
+    {xs : List Bool} {ps : List (List Bool)} (h : undelimitBlocks xs = some ps) :
+    distinctBy f xs = true ↔ (ps.map f).Nodup := by
+  rw [distinctBy, Bool.and_eq_true, distinctFrames_iff h]
+  simp only [allF, h, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, decide_eq_true_eq, or_iff_not_imp_left, not_not]
+  exact ⟨fun ⟨hd, hi⟩ => hd.map_on hi, fun hd => ⟨hd.of_map f, List.inj_on_of_nodup_map hd⟩⟩
+
+open MetaMathlibExt.Complexity.KeyTheorems.OWFImpliesPNeNP (polyListEq) in
+theorem polyDistinctBy {α : Type} [DecidableEq α] {f : List Bool → α}
+    (hf : IsPolyTime fun s => decide (f (firstFrame s) = f (afterFrame s)))
+    {xs : List Bool → List Bool} (hx : IsPolyTime xs) :
+    IsPolyTime fun s => distinctBy f (xs s) := by
+  have same := (StreamScan.polyPair polyFirstFrame polyAfterFrame).comp polyListEq
+  have inner : IsPolyTime fun s => !decide (f (firstFrame s) = f (afterFrame s)) ||
+      decide (firstFrame s = afterFrame s) := combine Bool.or (polyNotB hf) same
+  exact combine Bool.and (polyDistinctFrames hx) (polyAllF (P := fun l a =>
+    allF (fun b c => !decide (f b = f c) || decide (b = c)) a l)
+    (polyAllF inner polyAfterFrame polyFirstFrame) hx hx)
 
 /-! ### Consecutive entries -/
 
@@ -279,6 +308,17 @@ theorem ssCheck_delimit_normalizeNat_append (t : List Bool) (L : List ℕ) (w : 
   unfold ssCheck
   rw [hd]
   exact beq_eq_decide _ _
+
+-- From `CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP`.
+@[expose] def sumInstance (a b c : List Bool) : List Bool :=
+  delimit (normalizeNat c) ++ (delimit (normalizeNat a) ++ delimit (normalizeNat b))
+
+theorem ssCheck_sumInstance (a b c : List Bool) :
+    ssCheck (sumInstance a b c) [true, true] =
+      decide (decodeNat a + decodeNat b = decodeNat c) := by
+  simpa [sumInstance, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+    Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, pick] using
+    ssCheck_delimit_normalizeNat_append c [decodeNat a, decodeNat b] [true, true]
 
 /-- **Checking a successor of binary naturals is polynomial-time.** Write $\mathrm{val}(p)$ for the
 natural number that the binary decoding of natural numbers assigns to a bit string $p$, canonical or

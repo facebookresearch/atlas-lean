@@ -115,10 +115,11 @@ theorem nw_corner_neighbours (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i
     have hstep : stepOf (2 : Fin 4) = (-1, 0) := rfl
     rw [hstep] at h; exact h
 
-/-- In a simple walk, distinct north-then-west corners sit at distinct vertices. -/
+/-- In a simple walk, distinct indices `i ≠ j` have distinct successor vertices
+`pos d (i + 1) ≠ pos d (j + 1)` (in particular, distinct north-then-west corners sit at distinct
+vertices). -/
 theorem nw_corners_distinct_pos (d : Fin n → Fin 4) (hsimple : Function.Injective (pos d))
-    {i j : Fin n} (hij : i ≠ j)
-    (_hi : d i = 1) (_hi2 : d (i + 1) = 2) (_hj : d j = 1) (_hj2 : d (j + 1) = 2) :
+    {i j : Fin n} (hij : i ≠ j) :
     pos d (i + 1) ≠ pos d (j + 1) := by
   intro h
   exact hij (add_right_cancel (hsimple h))

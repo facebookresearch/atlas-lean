@@ -17,20 +17,26 @@ The construction also gives (Theorem 3.6): for the specific field $\mathbf{K}$ b
 
 ## Proof depends on
 
-
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Effective finite-field point tests by extension degree](effective-finite-field-point-tests.md)
 - [Smooth affine point tests determine the existential theory of a regular extension](smooth-affine-points-existential-theory.md)
+- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
+- [Order of the subgroup fixing an intermediate field](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/order-of-the-fixing-subgroup.md)
+- [Finite subgroups of a cyclic group are determined by their orders](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md)
 
 ## Expansion
 
-For the point tests, take $q=p$ and $n=l$ in the [effective finite-field family](effective-finite-field-point-tests.md). This gives a computable choice of $V_l$ for each prime $l$, with no points over $\mathbb F_{p^m}$ when $m\mid l$ and at least one point when $\operatorname{lcm}(m,l)\ge 4l$.
+- Effective finite-field point tests indexed by primes.
+- The regular extension $\mathbf K/\mathbb F_p(t)$ with Ershov’s local–global principle (Proposition 3.1).
+- The smooth affine point comparison (Lemma 4.1) and equality of existential theories for $\mathbf K$ and $\mathbb F_p((s))$.
+- Anscombe and Fehm’s existential decidability result for $\mathbb F_p((s))$ and existential decidability of $\mathbf K$ (Proposition 4.3).
+- Residue-field prescriptions in cyclic quartic extensions of $\mathbb F_p(t)$ and of $\mathbf K$ (Lemmas 3.4–3.5).
+- The residue-field criterion (Lemma 3.3), finite patterns of rational points for primes greater than four and arbitrary such patterns in a cyclic quartic extension of $\mathbf K^*$.
+- The many-one reduction to the existential theory of the quartic extension, including the two small primes, and existential undecidability for an undecidable set of primes (Theorem 3.6).
+- The unique proper intermediate field strictly above the base, the two separable quadratic steps and the change in existential decidability.
+- Finiteness of the relative algebraic closure of $\mathbb F_p$ in the chosen quadratic base field (Corollary 4.4).
 
-The remaining base-field argument is to construct $\mathbf K$ regular over $\mathbb F_p(t)$ with Ershov’s local–global principle (Proposition 3.1), and to show that smooth geometrically integral affine varieties over $\mathbb F_p$ have points over $\mathbf K$ exactly when they have points over $\mathbb F_p((s))$ (Lemma 4.1). The [smooth-affine criterion](smooth-affine-points-existential-theory.md) turns that comparison into equality of existential theories. Decidability then uses Anscombe and Fehm’s result for $\mathbb F_p((s))$, as in Proposition 4.3.
-
-For the quartic construction, the remaining steps are to prescribe residue-field behavior in cyclic degree-$4$ extensions, first over $\mathbb F_p(t)$ and then over $\mathbf K$ (Lemmas 3.4–3.5), and to use the residue-field criterion of Lemma 3.3 to realize every finite pattern of presence and absence of $V_l$-points for primes $l>4$. Saturation then gives one cyclic degree-$4$ extension $L/\mathbf K^*$ satisfying $V_l(L)\ne\varnothing$ exactly when $l\in S$ for all primes $l>4$. The effective translation of these point tests into existential ring sentences gives the many-one reduction, with membership for the two smaller primes handled separately. Choosing $S$ undecidable makes the existential theory of $L$ undecidable (Theorem 3.6).
-
-Finally, the existential decidability of $\mathbf K^*$ and the existential undecidability of $L$ force one of the two separable quadratic steps through the unique intermediate field $L_0$ to have a decidable base and an undecidable top, in the existential sense. The finite-algebraic-constants conclusion uses that $\mathbb F_p$ is relatively algebraically closed in $\mathbf K^*$ and $L/\mathbf K^*$ is finite (Corollary 4.4). Dittmann credits Kesavan Thanagopal’s thesis, Theorem 3.3.1, with a characteristic-zero example obtained by a similar method.
+Dittmann credits Kesavan Thanagopal’s thesis, Theorem 3.3.1, with a characteristic-zero example obtained by a similar method.
 
 ## Sources
 

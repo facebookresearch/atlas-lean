@@ -13,12 +13,21 @@ If in addition the weighted integral $\int_l^r (s(y) - s(l))(s(r) - s(y))\, m(dy
 ## Depends on
 
 - [Scale function and exit probabilities for one-dimensional diffusions (process level)](scale-function-and-exit-probabilities-for-one-di.md)
+- [Backward generator of a one-dimensional diffusion](diffusion-generator.md)
+- [Martingale problems](../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+- [Stroock–Varadhan diffusion tests](../../../../Probability/stochastic-calculus/stochastic-differential-equations/feynman-kac-and-stroock-varadhan/stroock-varadhan-diffusion-martingale-problem.md)
 
-## Expansion
+## Proof depends on
 
-1. The identity for nonnegative $g$, then for bounded signed $g$ under the weighted integrability.
-2. Checks: Brownian motion on $(0, 1)$ has $\mathbb{E}_x \tau = x(1 - x)$. For the neutral Wright–Fisher diffusion, $s(y) = y$ and $m(dy) = 2\, dy/(y(1 - y))$ has infinite total mass, but $\int_0^1 y(1 - y)\, m(dy) = 2 < \infty$, so the real-valued clause applies.
-3. Signed $g$ without the weighted integrability is excluded from the real-valued claim.
+- [Continuity and compact support give integrability](../../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-of-compactly-supported-continuous/continuity-and-compact-support-give-integrabilit.md)
+- [Differentiating an indefinite integral at a point of continuity](../../../../MeasureTheory/differentiation-of-measures/real-line-differentiation/has-deriv-at-integral-iic-of-continuous.md)
+- [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Monotone convergence theorem with suprema](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
+- [Approximation of nonnegative measurable functions by simple functions](../../../../MeasureTheory/integration/approximation-by-simple-functions/exists-monotone-tendsto.md)
 
 ## Sources
 

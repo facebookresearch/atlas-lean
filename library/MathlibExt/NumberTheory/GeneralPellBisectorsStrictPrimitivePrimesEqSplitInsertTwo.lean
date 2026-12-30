@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber
-import Mathlib.Algebra.QuadraticAlgebra.Int
+public import Mathlib.Algebra.QuadraticAlgebra.Int
 import Mathlib.RingTheory.QuadraticAlgebra
 import Mathlib.RingTheory.Ideal.Int
 import MathlibExt.NumberTheory.NumberField.QuadraticUnitsModConductor
@@ -36,7 +36,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem integral_equivalence (a b : ℤ)
+theorem integral_equivalence (a b : ℤ)
     (hfund : Int.IsFundamentalDiscr (QuadraticAlgebra.discr a b))
     (hdisc : ¬ IsSquare (QuadraticAlgebra.discr (a : ℚ) (b : ℚ)))
     (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
@@ -61,7 +61,7 @@ private theorem integral_equivalence (a b : ℤ)
   dsimp [f, QuadraticAlgebra.lift]
   simp [Algebra.smul_def]
 
-private theorem half_integral_coordinates (d k : ℤ) (hd : 1 < d) (hsq : Squarefree d)
+theorem half_integral_coordinates (d k : ℤ) (hd : 1 < d) (hsq : Squarefree d)
     (hk : d = 1 + 4 * k) (K : Type*) [Field K] [NumberField K]
     (hK : Module.finrank ℚ K = 2) (s : K) (hs : s ^ 2 = d) :
     ∃ e : QuadraticAlgebra ℤ k 1 ≃ₐ[ℤ] NumberField.RingOfIntegers K,

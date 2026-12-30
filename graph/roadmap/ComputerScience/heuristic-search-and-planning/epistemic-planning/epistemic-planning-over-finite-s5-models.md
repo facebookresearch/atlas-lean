@@ -1,22 +1,26 @@
 # Epistemic planning over finite S5 models is undecidable with one fixed action
 
-Epistemic planning is undecidable for two agents and finite S5 initial states over at most six propositions, even with one fixed action as the whole repertoire and a fixed goal; only the initial state is part of the input.
-
-**Theorem.** With $Ag = \{a, b\}$, there are an action $F$ and a formula $\varphi$ of the form $\hat{C}_{Ag}\, \psi$ such that the following restriction of the [epistemic planning problem](epistemic-planning-problem.md) is undecidable. Input: a finite S5 state $S$ over at most six propositions. Question: is there $m \ge 0$ such that $S \otimes F \otimes \cdots \otimes F$ ($m$ times) is defined and satisfies $\varphi$?
+**Theorem.** Fix the agents $Ag=\{a,b\}$ and the available propositions $AP=\{p_1,\ldots,p_5,\heartsuit\}$. There exist a pointed S5 action $F$ and an epistemic formula $\psi$, both over this signature, for which the following problem is undecidable: given a finite pointed S5 state $S$ over this signature, determine whether there is an integer $m\ge 0$ such that $S\otimes F^m$ is defined and satisfies $\widehat C_{Ag}\psi$. Here $S\otimes F^m$ denotes $m$ successive product updates by $F$, each of which must be applicable, and $S\otimes F^0=S$. The modality $\widehat C_{Ag}\psi$ holds at the actual world if some world reachable by zero or more steps along either agent's relation satisfies $\psi$. Neither the action nor the goal is part of the input.
 
 ## Depends on
 
 - [The epistemic planning problem](epistemic-planning-problem.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Finite linear epistemic states](finite-linear-epistemic-state.md)
+- [Finite linear update simulates a cellular automaton step](finite-linear-update-simulates-cellular-step.md)
+- [The modal word test on a finite linear state](finite-linear-modal-word-test.md)
+- [Pattern reachability for Smith's cellular automaton is undecidable](smith-cellular-automaton-pattern-reachability.md)
 
 ## Expansion
 
-Smith showed that every $m$-symbol $n$-state Turing machine is simulated by a one-dimensional three-neighbor cellular automaton with $m + 2n$ symbols and a blank background; applied to Minsky's 4-symbol 7-state universal machine this gives an 18-symbol universal automaton $\mathcal{A}_{Smith}$ and a finite word $h$ such that it is undecidable whether the configuration $\cdots\_\,\alpha\,\_\cdots$ (blank outside a finite word $\alpha$) evolves into one containing $h$. A finite support is encoded as a finite linear state: worlds $-n, \dots, n$ forming a chain linked alternately by $R_a$ and $R_b$, the symbol of each cell encoded in five propositions $p_1, \dots, p_5$ and a sixth proposition $\heartsuit$ marking the even worlds. One application of the fixed action $F_{Smith}$ performs one synchronous step of the automaton through its pre- and postconditions, and the goal $\hat{C}_{Ag}\, \mathit{wenc}(h)$ searches the chain for the pattern $h$. Two further fixed actions shifting the chain remove the common knowledge operator from the goal (the source's Corollary 3).
+Choose a five-bit code for Smith's 18-symbol alphabet with the blank coded as all zeroes. Take $F$ to be the action supplied by the update lemma for Smith's local rule, and take $\psi=\operatorname{wenc}(h_{\mathrm{Smith}})$, the modal word test for the fixed halting word. Neither choice depends on the input word.
+
+Given an input word $\alpha$ for the cellular automaton, append zero to three blanks so that the resulting length $L$ is congruent to $3$ modulo $4$. Place the padded word on the interval from $-(L-1)/2$ to $(L-1)/2$ and fill all other cells with blanks, obtaining a configuration $c_0$. Padding by blanks and translating the configuration do not change pattern reachability. Set $n=(L+3)/2$; this is odd and leaves two blank cells at each end of the interval from $-n$ to $n$. Thus the finite linear input $S_n(c_0)$ is effectively computable. If $c_t$ is the configuration after $t$ automaton steps, induction using the update lemma identifies the state after $t$ updates with $S_{n+2t}(c_t)$, preserving its actual world.
+
+Write $N=n+2t$ for the interval radius at step $t$. The word $h_{\mathrm{Smith}}$ has length two and contains a nonblank symbol. If it occurs starting at cell $k$, some $j$ equal to $k$ or $k+1$ is nonblank, so $-N+2\le j\le N-2$. In particular, both $k$ and $k+2$ lie in the interval. This last bound matters because the modal test makes a rightward step even after reading the last letter. The word-test lemma now gives the test at world $k$; conversely, a world passing the test gives an occurrence in $c_t$. Every world on the chain is reachable from world $0$, so the fixed goal holds after exactly those numbers of updates at which the halting word occurs. This gives a reduction from the undecidable pattern-reachability problem.
 
 ## Sources
 
-- Sébastien Lê Cong, Sophie Pinchinat and François Schwarzentruber, "Small undecidable problems in epistemic planning", *Proceedings of the Twenty-Seventh International Joint Conference on Artificial Intelligence (IJCAI 2018)*, 4780–4786, 2018, <https://doi.org/10.24963/ijcai.2018/664>; read as the open-access proceedings version, <https://www.ijcai.org/proceedings/2018/0664.pdf>: Theorems 1 and 2 and Corollary 1 in Section 3, and Corollary 3 in Section 5.
+- Sébastien Lê Cong, Sophie Pinchinat, and François Schwarzentruber, “Small Undecidable Problems in Epistemic Planning,” *IJCAI 2018*, pp. 4780–4786, <https://ijcai.org/proceedings/2018/0664.pdf>, §3.1, Theorem 1 and footnote 5; §3.2, finite linear states and the input encoding; §3.3, Theorem 2 and Corollary 1.

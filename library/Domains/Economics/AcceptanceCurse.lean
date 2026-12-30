@@ -331,7 +331,7 @@ private theorem identity_le {a b : ℝ} {f g h z : ℝ → ℝ} (hf : Integrable
       0 ≤ (f s * z t - f t * z s) * (g s * h t - g t * h s)) :
     (∫ x in Icc a b, f x * h x) * (∫ x in Icc a b, g x * z x) ≤
       (∫ x in Icc a b, f x * g x) * ∫ x in Icc a b, z x * h x := by
-  have e := integral_identity_products_of_integrals a b f g h z hf hg hh hz hfg hzh hfh hgz
+  have e := integral_identity_products_of_integrals a b f g h z hfg hzh hfh hgz
   have hT : MeasurableSet {q : ℝ × ℝ | q ∈ Icc a b ×ˢ Icc a b ∧ q.1 < q.2} :=
     (measurableSet_Icc.prod measurableSet_Icc).inter
       (measurableSet_lt measurable_fst measurable_snd)

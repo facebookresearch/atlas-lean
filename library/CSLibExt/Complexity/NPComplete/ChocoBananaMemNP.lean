@@ -234,15 +234,16 @@ private theorem complete {i : ChocoBananaInstance} (hf : ChocoBananaFeasible i) 
 only on related inputs. Binding a variable packs the old context before its raw frame payload.
 -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
-private def Reads {Γ α : Type} [BitstringEncoding α] (D : Γ → Bits → Prop) (f : Γ → α) : Prop :=
+@[expose]
+public def Reads {Γ α : Type} [BitstringEncoding α] (D : Γ → Bits → Prop) (f : Γ → α) : Prop :=
   ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ g s, D g s → bitDecode (r s) = some (f g)
 
-private def Checks {Γ : Type} (D : Γ → Bits → Prop) (P : Γ → Prop) : Prop :=
+@[expose] public def Checks {Γ : Type} (D : Γ → Bits → Prop) (P : Γ → Prop) : Prop :=
   ∃ r : Bits → Bool, IsPolyTime r ∧ ∀ g s, D g s → (r s = true ↔ P g)
 
-private def extend {Γ : Type} (D : Γ → Bits → Prop) (α : Type) [BitstringEncoding α]
+public def extend {Γ : Type} (D : Γ → Bits → Prop) (α : Type) [BitstringEncoding α]
     (p : Γ × α) (s : Bits) : Prop :=
   D p.1 (firstFrame s) ∧ bitDecode (afterFrame s) = some p.2
 
@@ -251,22 +252,22 @@ section Tests
 variable {Γ α β : Type} [BitstringEncoding α] [BitstringEncoding β] {D : Γ → Bits → Prop}
   {P Q : Γ → Prop} {f : Γ → α} {u v : Γ → ℕ} {l : Γ → List α}
 
-private theorem Reads.up (h : Reads D f) : Reads (extend D β) (fun p => f p.1) := by
+public theorem Reads.up (h : Reads D f) : Reads (extend D β) (fun p => f p.1) := by
   obtain ⟨r, hr, he⟩ := h
   exact ⟨_, polyFirstFrame.comp hr, fun p s hs => he _ _ hs.1⟩
 
-private theorem boundVar : Reads (extend D α) Prod.snd :=
+public theorem boundVar : Reads (extend D α) Prod.snd :=
   ⟨_, polyAfterFrame, fun _ _ h => h.2⟩
 
-private theorem Reads.fst {a : Γ → α × β} (h : Reads D a) : Reads D (fun g => (a g).1) := by
+public theorem Reads.fst {a : Γ → α × β} (h : Reads D a) : Reads D (fun g => (a g).1) := by
   obtain ⟨r, hr, he⟩ := h
   exact ⟨_, hr.comp polyFirstFrame, fun g s hs => (decode_pair_fields (he g s hs)).1⟩
 
-private theorem Reads.snd {a : Γ → α × β} (h : Reads D a) : Reads D (fun g => (a g).2) := by
+public theorem Reads.snd {a : Γ → α × β} (h : Reads D a) : Reads D (fun g => (a g).2) := by
   obtain ⟨r, hr, he⟩ := h
   exact ⟨_, hr.comp polyAfterFrame, fun g s hs => (decode_pair_fields (he g s hs)).2⟩
 
-private theorem literal (a : α) : Reads D (fun _ => a) :=
+public theorem literal (a : α) : Reads D (fun _ => a) :=
   ⟨_, polyConst (bitEncode a), fun _ _ _ => bitDecode_bitEncode a⟩
 
 private theorem Reads.nat (h : Reads D u) :
@@ -301,19 +302,19 @@ private theorem Reads.lenEq (hl : Reads D l) (hu : Reads D u) :
   refine ⟨_, polyFrameCountEq ha hr, fun g s hs => ?_⟩
   rw [frameCountEq_decode (he g s hs), ea g s hs, decide_eq_true_eq]
 
-private theorem Reads.eq (hu : Reads D u) (hv : Reads D v) : Checks D (fun g => u g = v g) := by
+public theorem Reads.eq (hu : Reads D u) (hv : Reads D v) : Checks D (fun g => u g = v g) := by
   obtain ⟨a, ha, ea⟩ := hu.nat
   obtain ⟨b, hb, eb⟩ := hv.nat
   refine ⟨_, polyNatEq ha hb, fun g s hs => ?_⟩
   rw [ea g s hs, eb g s hs, decide_eq_true_eq]
 
-private theorem Reads.lt (hu : Reads D u) (hv : Reads D v) : Checks D (fun g => u g < v g) := by
+public theorem Reads.lt (hu : Reads D u) (hv : Reads D v) : Checks D (fun g => u g < v g) := by
   obtain ⟨a, ha, ea⟩ := hu.nat
   obtain ⟨b, hb, eb⟩ := hv.nat
   refine ⟨_, polyNatLt ha hb, fun g s hs => ?_⟩
   rw [ea g s hs, eb g s hs, decide_eq_true_eq]
 
-private theorem Reads.next (hu : Reads D u) (hv : Reads D v) :
+public theorem Reads.next (hu : Reads D u) (hv : Reads D v) :
     Checks D (fun g => u g + 1 = v g) := by
   obtain ⟨a, ha, ea⟩ := hu.nat
   obtain ⟨b, hb, eb⟩ := hv.nat
@@ -324,30 +325,30 @@ private theorem Reads.next (hu : Reads D u) (hv : Reads D v) :
 private theorem Checks.congr (h : Checks D P) (he : ∀ g, P g ↔ Q g) : Checks D Q :=
   (show P = Q from funext fun g => propext (he g)) ▸ h
 
-private theorem Checks.and (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ∧ Q g) := by
+public theorem Checks.and (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ∧ Q g) := by
   obtain ⟨r, hr, he⟩ := h
   obtain ⟨a, ha, ea⟩ := h'
   refine ⟨_, combine Bool.and hr ha, fun g s hs => ?_⟩
   rw [Bool.and_eq_true, he g s hs, ea g s hs]
 
-private theorem Checks.not (h : Checks D P) : Checks D (fun g => ¬ P g) := by
+public theorem Checks.not (h : Checks D P) : Checks D (fun g => ¬ P g) := by
   obtain ⟨r, hr, he⟩ := h
   refine ⟨_, polyNotB hr, fun g s hs => ?_⟩
   simp [← he g s hs]
 
-private theorem Checks.or (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ∨ Q g) :=
+public theorem Checks.or (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ∨ Q g) :=
   (h.not.and h'.not).not.congr fun _ => by tauto
 
-private theorem Checks.imp (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g → Q g) :=
+public theorem Checks.imp (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g → Q g) :=
   (h.not.or h').congr fun _ => by tauto
 
-private theorem Checks.iff (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ↔ Q g) :=
+public theorem Checks.iff (h : Checks D P) (h' : Checks D Q) : Checks D (fun g => P g ↔ Q g) :=
   ((h.imp h').and (h'.imp h)).congr fun _ => by tauto
 
 private theorem Reads.le (hu : Reads D u) (hv : Reads D v) : Checks D (fun g => u g ≤ v g) :=
   (hv.lt hu).not.congr fun _ => not_lt
 
-private theorem Checks.all {R : Γ → α → Prop} (hl : Reads D l)
+public theorem Checks.all {R : Γ → α → Prop} (hl : Reads D l)
     (h : Checks (extend D α) (fun p => R p.1 p.2)) : Checks D (fun g => ∀ a ∈ l g, R g a) := by
   classical
   obtain ⟨r, hr, he⟩ := hl
@@ -362,11 +363,11 @@ private theorem Checks.all {R : Γ → α → Prop} (hl : Reads D l)
   rw [allF_decode (he g s hs) hh]
   simp
 
-private theorem Checks.ex {R : Γ → α → Prop} (hl : Reads D l)
+public theorem Checks.ex {R : Γ → α → Prop} (hl : Reads D l)
     (h : Checks (extend D α) (fun p => R p.1 p.2)) : Checks D (fun g => ∃ a ∈ l g, R g a) :=
   (Checks.all (R := fun g a => ¬ R g a) hl h.not).not.congr fun _ => by simp
 
-private theorem Reads.mem {ns : Γ → List ℕ} (hu : Reads D u) (hl : Reads D ns) :
+public theorem Reads.mem {ns : Γ → List ℕ} (hu : Reads D u) (hl : Reads D ns) :
     Checks D (fun g => u g ∈ ns g) :=
   (Checks.ex (R := fun g a => u g = a) hl (hu.up.eq boundVar)).congr fun _ => by simp
 

@@ -165,21 +165,21 @@ private lemma covariance_of_gaussian {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
 
 /-! ### First and second moments for an arbitrary finite-second-moment input -/
 
-/-- On a probability space, for `R` positive semidefinite and `Z` measurable with law `N(0, R)`,
+/-- On a probability space, for any matrix `R` and `Z` measurable with law `N(0, R)`,
 the channel output `H X + Z` of a finite-second-moment input `X` has a finite second moment. -/
 theorem memLp_two_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
+    [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ}
     {X : Ω → EuclideanSpace ℝ κ} {Z : Ω → EuclideanSpace ℝ ι} (hZ : Measurable Z)
     (hZlaw : μ.map Z = multivariateGaussian 0 R) (hX2 : MemLp X 2 μ) :
     MemLp (fun ω => toEuclideanLin H (X ω) + Z ω) 2 μ := by
   exact (memLp_toEuclideanLin H hX2).add (memLp_two_of_gaussian hZ hZlaw)
 
-/-- **Output mean**: on a probability space, for `R` positive semidefinite, `Z` measurable with
+/-- **Output mean**: on a probability space, for any matrix `R`, `Z` measurable with
 law `N(0, R)` and a finite-second-moment input `X` with mean `m`, `E[H X + Z] = H m`. -/
 theorem integral_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
+    [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ}
     {X : Ω → EuclideanSpace ℝ κ} {Z : Ω → EuclideanSpace ℝ ι} (hZ : Measurable Z)
     (hZlaw : μ.map Z = multivariateGaussian 0 R) (hX2 : MemLp X 2 μ)
     {m : EuclideanSpace ℝ κ} (hm : ∫ ω, X ω ∂μ = m) :
@@ -192,12 +192,13 @@ theorem integral_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω
   simpa using this
 
 /-- **Output covariance**: `Cov(H X + Z) = H K Hᵀ + R`, entrywise, on a probability space, for
-`R` positive semidefinite and measurable `X` and `Z`, with `Z ~ N(0, R)` independent of an
-arbitrary finite-second-moment input `X` with covariance `K`. -/
+`R` positive semidefinite and measurable `Z ~ N(0, R)` independent of an arbitrary
+finite-second-moment input `X` with covariance `K` (measurability of `X` is implied by
+`MemLp X 2 μ`). -/
 theorem covariance_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
-    {X : Ω → EuclideanSpace ℝ κ} {Z : Ω → EuclideanSpace ℝ ι} (hX : Measurable X)
+    {X : Ω → EuclideanSpace ℝ κ} {Z : Ω → EuclideanSpace ℝ ι}
     (hZ : Measurable Z) (hind : IndepFun X Z μ) (hZlaw : μ.map Z = multivariateGaussian 0 R)
     (hX2 : MemLp X 2 μ) {K : Matrix κ κ ℝ}
     (hK : ∀ a b, cov[fun ω => X ω a, fun ω => X ω b; μ] = K a b) (i j : ι) :
@@ -319,8 +320,8 @@ theorem output_moments_of_const_input {Ω : Type*} {mΩ : MeasurableSpace Ω} {�
   have hK0 : ∀ a b, cov[fun ω => (fun _ : Ω => c) ω a, fun ω => (fun _ : Ω => c) ω b; μ] =
       (0 : Matrix κ κ ℝ) a b := fun a b => by
     simp
-  refine ⟨integral_output H hR hZ hZlaw hXc (by simp), hK0, fun i j => ?_⟩
-  have := covariance_output H hR measurable_const hZ (indepFun_const_left c Z) hZlaw hXc hK0 i j
+  refine ⟨integral_output H hZ hZlaw hXc (by simp), hK0, fun i j => ?_⟩
+  have := covariance_output H hR hZ (indepFun_const_left c Z) hZlaw hXc hK0 i j
   simpa using this
 
 /-! ### The leaf bundle -/
@@ -348,9 +349,9 @@ theorem linearGaussianChannel_law_and_moments {Ω : Type*} {mΩ : MeasurableSpac
         fun ω => (toEuclideanLin H (X ω) + Z ω) j; μ] = (H * K * Hᵀ + R) i j) ∧
       K.trace + ‖m‖ ^ 2 = ∫ ω, ‖X ω‖ ^ 2 ∂μ := by
   exact ⟨map_prod_eq_compProd_noiseKernel H hX hZ hind hZlaw,
-    memLp_two_output H hR.posSemidef hZ hZlaw hX2,
-    integral_output H hR.posSemidef hZ hZlaw hX2 hm,
-    covariance_output H hR.posSemidef hX hZ hind hZlaw hX2 hK,
+    memLp_two_output H hZ hZlaw hX2,
+    integral_output H hZ hZlaw hX2 hm,
+    covariance_output H hR.posSemidef hZ hind hZlaw hX2 hK,
     trace_add_norm_sq_eq_integral_norm_sq hX2 hm hK⟩
 
 end MathlibExt.InformationTheory.LinearGaussianJointLaw

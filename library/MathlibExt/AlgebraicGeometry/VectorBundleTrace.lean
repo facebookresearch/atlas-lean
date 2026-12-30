@@ -170,7 +170,10 @@ private def traceMap (hE : IsVectorBundle E r) : endSheaf X E ⟶ structureModul
     naturality := fun {U V} f => ModuleCat.hom_ext (LinearMap.ext fun a =>
       trSection_res hE (U := U.unop) a (V := V.unop) f.unop.le) }
 
-private lemma basic_restriction (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (f : Γ(X, U)) :
+/-- For a vector bundle of finite rank on a scheme, restriction from an affine open
+`U` to the principal open of a section `f` of the structure sheaf on `U` localizes the
+module of sections away from `f`, by `Scheme.Modules.isLocalizedModule_basicOpen_of_locally`. -/
+public lemma basic_restriction (hE : IsVectorBundle E r) (hU : IsAffineOpen U) (f : Γ(X, U)) :
     IsLocalizedModule.Away f (E.val.map (homOfLE (X.basicOpen_le f)).op).hom := by
   apply Scheme.Modules.isLocalizedModule_basicOpen_of_locally E U f _ hU
   intro x

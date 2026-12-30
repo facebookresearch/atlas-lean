@@ -11,7 +11,7 @@ module
 import MathlibExt.Geometry.ErdosProblem353IsoscelesTriangleHolds
 
 /-!
-# Isosceles triangles outside a disk
+# Isosceles triangles and trapezoids outside a disk
 
 The area-one existence theorem gives an isosceles triangle whose vertices all have norm
 larger than 100. Cyclically relabeling its vertices makes the two equal sides consecutive.
@@ -53,5 +53,13 @@ example : ∃ a b c : ℝ², 100 < ‖a‖ ∧ 100 < ‖b‖ ∧ 100 < ‖c‖ �
   · refine ⟨c, a, b, hc', ha', hb', hi, ?_⟩
     rw [Set.insert_comm c a, Set.pair_comm c b]
     exact hv
+
+-- Even deleting a finite-measure part of the plane cannot prevent the trapezoid.
+example (S : Set ℝ²) (hS : MeasurableSet S) (hvol : volume S ≠ ⊤) :
+    ∃ a ∉ S, ∃ b ∉ S, ∃ c ∉ S, ∃ d ∉ S, IsIsoscelesTrapezoid a b c d ∧
+      volume (convexHull ℝ ({a, b, c, d} : Set ℝ²)) = 1 := by
+  have hu : volume (Set.univ : Set ℝ²) = ⊤ := measure_univ_of_isAddLeftInvariant volume
+  apply MathlibExt.Geometry.ErdosProblem353Wanted.conjecture_holds Sᶜ hS.compl
+  simpa only [Set.compl_eq_univ_sdiff] using measure_sdiff_eq_top hu hvol
 
 end MathlibExtTest.Geometry.ErdosProblem353IsoscelesTriangleHolds

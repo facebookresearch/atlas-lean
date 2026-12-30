@@ -83,9 +83,9 @@ example : ∃ ι : Type, Cardinal.mk ι = 1 ∧
       SheafOfModules.free ι) :=
   exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension 1
 
-/-- The same over any nontrivial commutative base `R`, with the caller's algebra structure on
-`MvPolynomial (Fin 1) R`. -/
-example (R : Type) [CommRing R] [Nontrivial R] : ∃ ι : Type, Cardinal.mk ι = 1 ∧
+/-- The same over any commutative base `R` (including the zero ring), with the caller's algebra
+structure on `MvPolynomial (Fin 1) R`. -/
+example (R : Type) [CommRing R] : ∃ ι : Type, Cardinal.mk ι = 1 ∧
     Nonempty ((Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial (Fin 1) R)))).kaehler ≅
       SheafOfModules.free ι) :=
   exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension 1

@@ -55,15 +55,10 @@ bitstrings decoding to malformed instances, are no-instances. Each integer coord
 `(p, q)` of naturals standing for `p - q`, and `T` is the set of the listed points (a repeated
 point does not change it).
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, this module states
+the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`). Membership in
+`Cslib.Complexity.NP` is proved in `CSLibExt.Complexity.NPComplete.MinimumManhattanNetworkMemNP`.
 -/
-
-/-- **MINIMUM MANHATTAN NETWORK belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted minimumManhattanNetwork_mem_NP :
-    minimumManhattanNetworkDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM MANHATTAN NETWORK.** The reduction is polynomial-time and preserves
 the decision on every bit string.

@@ -9,18 +9,24 @@ Here $\oplus$ is the Hessenberg sum, also called the natural sum of ordinals. Wr
 ## Depends on
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
+- [Ordinal-valued Euclidean norm](ordinal-valued-euclidean-norm.md)
+- [The first-entry function on nonzero elements](division-stage-first-entry.md)
 - [The first division stage gives the least Euclidean norm](first-entry-in-the-division-stages.md)
 - [For ordinals, inclusion is membership or equality](../../../../SetTheory/axiomatic-set-theory/transitive-sets-and-von-neumann-ordinals/ordinal-subset-iff-member-or-equal.md), for the order on norm values.
+- [Cantor normal form in base $\omega$](../../../../SetTheory/ordinals/cantor-normal-form-to-an-ordinal-base/the-recursive-base-expansion-of-an-ordinal.md)
 
 ## Proof depends on
 
+- [Ordinal division stages](ordinal-division-stages.md)
 - [The first division stage gives the least Euclidean norm](first-entry-in-the-division-stages.md)
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
 
 The cited lemma is Lenstra’s product estimate for the minimal Euclidean norm. Conidis–Nielsen–Tombs identify the earlier proof and do not reproduce it; the construction of $\tau$ alone is not being cited as a proof of the estimate.
 
 ## Expansion
 
-Formalize Lemma 3.3 of arXiv:1703.02631v2 (§3, p. 3) using the Hessenberg sum of §2 (p. 2). Retain the inequality; do not replace it by an equality or assume it for arbitrary Euclidean functions.
+- The Hessenberg sum of ordinals in the coefficient convention of arXiv:1703.02631v2, §2, p. 2.
+- The recursive characterization of this sum: for any ordinals $\alpha,\beta$, the ordinal $\alpha\oplus\beta$ is the least ordinal strictly greater than every $\alpha'\oplus\beta$ with $\alpha'<\alpha$ and every $\alpha\oplus\beta'$ with $\beta'<\beta$.
 
 ## Related results
 

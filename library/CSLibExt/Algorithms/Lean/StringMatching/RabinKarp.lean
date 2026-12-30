@@ -134,12 +134,6 @@ private lemma rkRoll_lt (d q h t outgoing incoming : Nat) (hq : 0 < q) :
     (rkRoll d q h t outgoing incoming).ret < q := by
   rw [rkRoll_ret]
   exact Nat.mod_lt _ hq
-
-private lemma rkCleared_lt (q h t outgoing : Nat) (hq : 0 < q) (ht : t < q) :
-    (if t < outgoing * h % q then t + q - outgoing * h % q
-      else t - outgoing * h % q) < q := by
-  have hr : outgoing * h % q < q := Nat.mod_lt _ hq
-  split <;> omega
 private lemma rkCleared_cast (q h t outgoing : Nat) (hq : 0 < q) :
     ((if t < outgoing * h % q then t + q - outgoing * h % q
       else t - outgoing * h % q : Nat) : ZMod q) =

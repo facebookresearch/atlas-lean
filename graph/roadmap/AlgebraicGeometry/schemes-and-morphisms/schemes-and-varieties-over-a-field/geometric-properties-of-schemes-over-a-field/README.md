@@ -10,4 +10,6 @@
 - [Geometric irreducibility descends along field extensions](geometrically-irreducible-iff-pullback-s.md)
 - [Irreducible components under algebraic base field extensions](image-fst-mem-irreducible-components-of.md)
 - [Irreducible component through a point from the algebraic closure](exists-unique-mem-irreducible-components.md)
+- [Geometric connectedness of algebras over a separably closed field](algebras-over-a-separably-closed-field.md)
+- [Connected components of a product with a geometrically connected scheme](product-connected-components.md)
 - [A connected scheme over a separably closed field is geometrically connected](connected-scheme-over-separably-closed-field.md)

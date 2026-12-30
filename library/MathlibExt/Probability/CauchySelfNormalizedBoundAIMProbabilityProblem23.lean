@@ -8,19 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Process.Filtration
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Integral.Lebesgue.Map
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Probability.CondVar
 import Mathlib.Probability.ConditionalExpectation
-import Mathlib.Probability.Martingale.Basic
-import Mathlib.Probability.Process.Filtration
 import MathlibExt.Probability.Statistics.Sequential.Ville
 
 /-!
@@ -80,8 +80,9 @@ private lemma quad_le_half (lam u : ℝ) : lam * u - (lam ^ 2 / 2) * u ^ 2 ≤ 1
   rw [h]
   linarith [sq_nonneg (lam * u - 1)]
 
-/-- The one-step exponential factor `exp (λ u - (λ² / 2) u²)`. -/
-private noncomputable def stepFactor (lam : ℝ) (u : ℝ) : ℝ :=
+-- The one-step exponential factor `exp (λ u - (λ² / 2) u²)`.
+@[nolint docBlame]
+noncomputable def stepFactor (lam : ℝ) (u : ℝ) : ℝ :=
   Real.exp (lam * u - (lam ^ 2 / 2) * u ^ 2)
 
 private lemma stepFactor_nonneg (lam u : ℝ) : 0 ≤ stepFactor lam u := Real.exp_nonneg _
@@ -163,42 +164,34 @@ private lemma integrable_stepFactor_comp {α : Type*} {mα : MeasurableSpace α}
   Integrable.of_bound ((continuous_stepFactor lam).comp_aestronglyMeasurable hf) (Real.exp (1 / 2))
     (ae_of_all _ fun a => stepFactor_norm_le lam (f a))
 
-/-- De la Peña's one-step bound: the one-step factor has mean at most `1` under the standard
-Cauchy law. -/
-private lemma integral_stepFactor_cauchy (lam : ℝ) :
-    ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1) ≤ 1 := by
-  have hgint : Integrable (stepFactor lam) (cauchyMeasure 0 1) :=
-    integrable_stepFactor_comp (cauchyMeasure 0 1) lam id aestronglyMeasurable_id
-  have hgnint : Integrable (fun u => stepFactor lam (-u)) (cauchyMeasure 0 1) :=
-    integrable_stepFactor_comp (cauchyMeasure 0 1) lam Neg.neg measurable_neg.aestronglyMeasurable
-  have hsymm : ∫ u, stepFactor lam (-u) ∂(cauchyMeasure 0 1)
-      = ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1) := by
-    have h := MeasureTheory.integral_map (μ := cauchyMeasure 0 1) (φ := Neg.neg)
-      (f := stepFactor lam) measurable_neg.aemeasurable
-      (continuous_stepFactor lam).aestronglyMeasurable
-    rw [map_neg_cauchyMeasure] at h
-    exact h.symm
-  have havg : ∫ u, stepFactor lam u ∂(cauchyMeasure 0 1)
-      = ∫ u, (stepFactor lam u + stepFactor lam (-u)) / 2 ∂(cauchyMeasure 0 1) := by
-    rw [integral_div, integral_add hgint hgnint, hsymm]
+-- De la Peña's one-step bound: if `Y` is measurable and `-Y` has the same law as `Y` under a
+-- probability measure `μ`, the one-step factor of `Y` has mean at most `1`.
+theorem integral_stepFactor_comp_le_one {Ω : Type*} {m0 : MeasurableSpace Ω}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (Y : Ω → ℝ) (hY : Measurable Y)
+    (hsymm : μ.map (fun ω => -Y ω) = μ.map Y) (lam : ℝ) :
+    ∫ ω, stepFactor lam (Y ω) ∂μ ≤ 1 := by
+  have hint : Integrable (fun ω => stepFactor lam (Y ω)) μ :=
+    integrable_stepFactor_comp μ lam Y hY.aestronglyMeasurable
+  have hnint : Integrable (fun ω => stepFactor lam (-Y ω)) μ :=
+    integrable_stepFactor_comp μ lam (fun ω => -Y ω) hY.neg.aestronglyMeasurable
+  have hneg : ∫ ω, stepFactor lam (-Y ω) ∂μ = ∫ ω, stepFactor lam (Y ω) ∂μ := by
+    rw [← integral_map (φ := fun ω => -Y ω) hY.neg.aemeasurable
+        (continuous_stepFactor lam).aestronglyMeasurable,
+      ← integral_map hY.aemeasurable (continuous_stepFactor lam).aestronglyMeasurable, hsymm]
+  have havg : ∫ ω, stepFactor lam (Y ω) ∂μ
+      = ∫ ω, (stepFactor lam (Y ω) + stepFactor lam (-Y ω)) / 2 ∂μ := by
+    rw [integral_div, integral_add hint hnint, hneg]
     ring
   rw [havg]
-  calc ∫ u, (stepFactor lam u + stepFactor lam (-u)) / 2 ∂(cauchyMeasure 0 1)
-      ≤ ∫ u, 1 ∂(cauchyMeasure 0 1) :=
-        integral_mono ((hgint.add hgnint).div_const 2) (integrable_const 1)
-          (fun u => stepFactor_avg_le_one lam u)
+  calc ∫ ω, (stepFactor lam (Y ω) + stepFactor lam (-Y ω)) / 2 ∂μ
+      ≤ ∫ ω, (1 : ℝ) ∂μ :=
+        integral_mono ((hint.add hnint).div_const 2) (integrable_const 1)
+          (fun ω => stepFactor_avg_le_one lam (Y ω))
     _ = 1 := by simp
 
-/-- If `Y` is measurable and has the standard Cauchy law under `μ`, then
-`∫ ω, stepFactor lam (Y ω) ∂μ ≤ 1`. -/
-private lemma integral_stepFactor_comp_le_one {Ω : Type*} {m0 : MeasurableSpace Ω}
-    (μ : Measure Ω) (Y : Ω → ℝ) (hY : Measurable Y) (hlaw : μ.map Y = cauchyMeasure 0 1)
-    (lam : ℝ) : ∫ ω, stepFactor lam (Y ω) ∂μ ≤ 1 := by
-  rw [← integral_map hY.aemeasurable (continuous_stepFactor lam).aestronglyMeasurable, hlaw]
-  exact integral_stepFactor_cauchy lam
-
-/-- The exponential process `exp (λ S_t - (λ² / 2) (V_t + m))`. -/
-private noncomputable def expProcess {Ω : Type*} (X : ℕ → Ω → ℝ) (lam m : ℝ) (t : ℕ)
+-- The exponential process `exp (λ S_t - (λ² / 2) (V_t + m))`.
+@[nolint docBlame]
+noncomputable def expProcess {Ω : Type*} (X : ℕ → Ω → ℝ) (lam m : ℝ) (t : ℕ)
     (ω : Ω) : ℝ :=
   Real.exp (lam * (∑ i ∈ Finset.range t, X i ω)
     - (lam ^ 2 / 2) * ((∑ i ∈ Finset.range t, X i ω ^ 2) + m))
@@ -247,7 +240,7 @@ private lemma stronglyAdapted_expProcess_shift {Ω : Type*} {m0 : MeasurableSpac
     StronglyAdapted (Filtration.natural X hXstrong)
       (fun t => expProcess X lam m (t + 1)) := by
   intro t
-  show StronglyMeasurable[Filtration.natural X hXstrong t] (expProcess X lam m (t + 1))
+  change StronglyMeasurable[Filtration.natural X hXstrong t] (expProcess X lam m (t + 1))
   apply stronglyMeasurable_expProcess_of
   intro i hi
   simp only [Finset.mem_range] at hi
@@ -288,7 +281,7 @@ private lemma integrable_expProcess {Ω : Type*} {m0 : MeasurableSpace Ω} (μ :
 private lemma condExp_expProcess_succ_le {Ω : Type*} {m0 : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ℕ → Ω → ℝ)
     (hXstrong : ∀ i, StronglyMeasurable (X i))
-    (hXindep : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = cauchyMeasure 0 1)
+    (hXindep : iIndepFun X μ) (hsymm : ∀ i, μ.map (fun ω => -X i ω) = μ.map (X i))
     (lam m : ℝ) (hm : 0 ≤ m) (t : ℕ) :
     μ[expProcess X lam m (t + 1 + 1) | Filtration.natural X hXstrong t]
       ≤ᵐ[μ] expProcess X lam m (t + 1) := by
@@ -300,7 +293,8 @@ private lemma condExp_expProcess_succ_le {Ω : Type*} {m0 : MeasurableSpace Ω}
   have hMint : Integrable (expProcess X lam m (t + 1 + 1)) μ :=
     integrable_expProcess μ X (fun i => (hXstrong i).measurable) lam m hm (t + 1 + 1)
   have hZmean : ∫ ω, stepFactor lam (X (t + 1) ω) ∂μ ≤ 1 :=
-    integral_stepFactor_comp_le_one μ (X (t + 1)) (hXstrong (t + 1)).measurable (hlaw (t + 1)) lam
+    integral_stepFactor_comp_le_one μ (X (t + 1)) (hXstrong (t + 1)).measurable (hsymm (t + 1))
+      lam
   have hfg : Integrable ((expProcess X lam m (t + 1))
       * (fun ω => stepFactor lam (X (t + 1) ω))) μ := by
     have heq : (expProcess X lam m (t + 1)) * (fun ω => stepFactor lam (X (t + 1) ω))
@@ -362,52 +356,44 @@ private lemma condExp_expProcess_succ_le {Ω : Type*} {m0 : MeasurableSpace Ω}
         mul_le_mul_of_nonneg_left hZmean hMnonneg
     _ = expProcess X lam m (t + 1) ω := mul_one _
 
-/-- The shifted exponential process is a supermartingale for the natural filtration. -/
-private lemma supermartingale_expProcess_shift {Ω : Type*} {m0 : MeasurableSpace Ω}
+-- For independent increments, each with a law invariant under negation, the shifted exponential
+-- process is a supermartingale for the natural filtration.
+theorem supermartingale_expProcess_shift {Ω : Type*} {m0 : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ℕ → Ω → ℝ)
     (hXstrong : ∀ i, StronglyMeasurable (X i))
-    (hXindep : iIndepFun X μ) (hlaw : ∀ i, μ.map (X i) = cauchyMeasure 0 1)
+    (hXindep : iIndepFun X μ) (hsymm : ∀ i, μ.map (fun ω => -X i ω) = μ.map (X i))
     (lam m : ℝ) (hm : 0 ≤ m) :
     Supermartingale (fun t => expProcess X lam m (t + 1)) (Filtration.natural X hXstrong)
       μ := by
   apply supermartingale_nat (stronglyAdapted_expProcess_shift X hXstrong lam m)
     (fun t => integrable_expProcess μ X (fun i => (hXstrong i).measurable) lam m hm (t + 1))
   intro t
-  exact condExp_expProcess_succ_le μ X hXstrong hXindep hlaw lam m hm t
+  exact condExp_expProcess_succ_le μ X hXstrong hXindep hsymm lam m hm t
 
-/--
-Resolved true: Howard, Ramdas, McAuliffe and Sekhon prove that i.i.d. standard Cauchy increments
-satisfy `P(∃ t, S_t / (V_t + m) ≥ x) ≤ exp(-2 m x²)` for all `x, m > 0` (de la Peña's
-self-normalized bound for symmetric increments needs no moments), and the AimPL remark records the
-inequality as known; for `m = 0` or `x = 0` the bound is `1`. Source: AimPL: Stein's method and
-applications in high-dimensional statistics, Problem 1.15, http://aimpl.org/steinhd/1/ (remark: the
-inequality is Example 4 of arXiv:1808.03204 and holds for any symmetric increments); resolution: S.
-R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, Time-uniform Chernoff bounds via nonnegative
-supermartingales, Probab. Surv. 17 (2020), 257-317, arXiv:1808.03204, Example 5 (Cauchy increments)
-of arXiv v8, eq. (4.24) (Example 4 in the version the AimPL remark cites): for i.i.d. standard
-Cauchy increments and any x, m > 0, P(∃ t ∈ ℕ : S_t / ([S]_t + m) ≥ x) ≤ exp(-2 m x²), [S]_t = ∑
-ΔS_i², from de la Peña's bound for conditionally symmetric increments (Lemma 3(d)) and Corollary 6,
-https://doi.org/10.1214/18-PS321.
--/
-public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
-  intro Ω _ _ X hmeas hindep hlaw m x hm hx
+-- Ville's step: if the shifted exponential process with `λ = 2 x` is a supermartingale for the
+-- natural filtration and the first one-step factor has mean at most `1`, then the probability that
+-- `S_t / (V_t + m) > x` for some `t` is at most `exp (-2 m x²)`.
+theorem measure_exists_lt_div_le_of_supermartingale {Ω : Type*} {m0 : MeasurableSpace Ω}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ℕ → Ω → ℝ) (hmeas : ∀ i, Measurable (X i))
+    (m x : ℝ) (hm : 0 ≤ m) (hx : 0 ≤ x)
+    (hsup : Supermartingale (fun t => expProcess X (2 * x) m (t + 1))
+      (Filtration.natural X fun i => (hmeas i).stronglyMeasurable) μ)
+    (h0 : ∫ ω, stepFactor (2 * x) (X 0 ω) ∂μ ≤ 1) :
+    μ {ω | ∃ t : ℕ,
+        x < (∑ i ∈ Finset.range t, X i ω) / (∑ i ∈ Finset.range t, X i ω ^ 2 + m)} ≤
+      ENNReal.ofReal (Real.exp (-2 * m * x ^ 2)) := by
   by_cases hx0 : x = 0
   · subst hx0
     have hRHS : ENNReal.ofReal (Real.exp (-2 * m * (0 : ℝ) ^ 2)) = 1 := by simp
     rw [hRHS]
     exact prob_le_one
   · have hxpos : 0 < x := hx.lt_of_ne (Ne.symm hx0)
-    have hXstrong : ∀ i, StronglyMeasurable (X i) := fun i => (hmeas i).stronglyMeasurable
     set M' : ℕ → Ω → ℝ := fun t => expProcess X (2 * x) m (t + 1) with hM'
-    have hsup : Supermartingale M' (Filtration.natural X hXstrong) volume :=
-      supermartingale_expProcess_shift volume X hXstrong hindep hlaw (2 * x) m hm
     have hnonneg : 0 ≤ M' := fun _ _ => Real.exp_nonneg _
-    have hVille := Supermartingale.ville_maximal_ineq (μ := volume) hsup hnonneg
+    have hVille := Supermartingale.ville_maximal_ineq (μ := μ) hsup hnonneg
       (show (0 : ℝ) < 1 by norm_num)
     rw [one_mul] at hVille
-    have hZ0mean : ∫ ω, stepFactor (2 * x) (X 0 ω) ∂volume ≤ 1 :=
-      integral_stepFactor_comp_le_one volume (X 0) (hmeas 0) (hlaw 0) (2 * x)
-    have hM0 : ∫ ω, M' 0 ω ∂volume ≤ Real.exp (-2 * m * x ^ 2) := by
+    have hM0 : ∫ ω, M' 0 ω ∂μ ≤ Real.exp (-2 * m * x ^ 2) := by
       have hsplit0 : ∀ ω, M' 0 ω
           = stepFactor (2 * x) (X 0 ω) * Real.exp (-(((2 * x) ^ 2 / 2) * m)) := by
         intro ω
@@ -418,8 +404,8 @@ public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
           simp only [Finset.sum_range_zero, mul_zero, zero_add, zero_sub]
         simp only [hM']
         rw [h1, hM0, mul_comm]
-      have hconst : ∫ ω, M' 0 ω ∂volume
-          = (∫ ω, stepFactor (2 * x) (X 0 ω) ∂volume)
+      have hconst : ∫ ω, M' 0 ω ∂μ
+          = (∫ ω, stepFactor (2 * x) (X 0 ω) ∂μ)
             * Real.exp (-(((2 * x) ^ 2 / 2) * m)) := by
         have hfun : (fun ω => M' 0 ω)
             = fun ω => stepFactor (2 * x) (X 0 ω) * Real.exp (-(((2 * x) ^ 2 / 2) * m)) :=
@@ -429,9 +415,9 @@ public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
       have hexp_nonneg : 0 ≤ Real.exp (-(((2 * x) ^ 2 / 2) * m)) := Real.exp_nonneg _
       have hexp_eq : -(((2 * x) ^ 2 / 2) * m) = -2 * m * x ^ 2 := by ring
       rw [hexp_eq] at hexp_nonneg ⊢
-      calc (∫ ω, stepFactor (2 * x) (X 0 ω) ∂volume) * Real.exp (-2 * m * x ^ 2)
+      calc (∫ ω, stepFactor (2 * x) (X 0 ω) ∂μ) * Real.exp (-2 * m * x ^ 2)
           ≤ 1 * Real.exp (-2 * m * x ^ 2) :=
-            mul_le_mul_of_nonneg_right hZ0mean hexp_nonneg
+            mul_le_mul_of_nonneg_right h0 hexp_nonneg
         _ = Real.exp (-2 * m * x ^ 2) := one_mul _
     have hsub : {ω | ∃ t : ℕ,
           x < (∑ i ∈ Finset.range t, X i ω) / (∑ i ∈ Finset.range t, X i ω ^ 2 + m)}
@@ -474,12 +460,36 @@ public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
         rw [← Real.exp_zero]
         apply Real.exp_le_exp.mpr
         linarith [hexp_pos]
-    calc volume {ω | ∃ t : ℕ,
+    calc μ {ω | ∃ t : ℕ,
             x < (∑ i ∈ Finset.range t, X i ω) / (∑ i ∈ Finset.range t, X i ω ^ 2 + m)}
-        ≤ volume {ω | ∃ n, 1 ≤ M' n ω} := measure_mono hsub
-      _ = ENNReal.ofReal (volume.real {ω | ∃ n, 1 ≤ M' n ω}) := by
+        ≤ μ {ω | ∃ n, 1 ≤ M' n ω} := measure_mono hsub
+      _ = ENNReal.ofReal (μ.real {ω | ∃ n, 1 ≤ M' n ω}) := by
           rw [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
       _ ≤ ENNReal.ofReal (Real.exp (-2 * m * x ^ 2)) :=
           ENNReal.ofReal_le_ofReal (le_trans hVille hM0)
+
+/--
+Resolved true: Howard, Ramdas, McAuliffe and Sekhon prove that i.i.d. standard Cauchy increments
+satisfy `P(∃ t, S_t / (V_t + m) ≥ x) ≤ exp(-2 m x²)` for all `x, m > 0` (de la Peña's
+self-normalized bound for symmetric increments needs no moments), and the AimPL remark records the
+inequality as known; for `m = 0` or `x = 0` the bound is `1`. Source: AimPL: Stein's method and
+applications in high-dimensional statistics, Problem 1.15, http://aimpl.org/steinhd/1/ (remark: the
+inequality is Example 4 of arXiv:1808.03204 and holds for any symmetric increments); resolution: S.
+R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, Time-uniform Chernoff bounds via nonnegative
+supermartingales, Probab. Surv. 17 (2020), 257-317, arXiv:1808.03204, Example 5 (Cauchy increments)
+of arXiv v8, eq. (4.24) (Example 4 in the version the AimPL remark cites): for i.i.d. standard
+Cauchy increments and any x, m > 0, P(∃ t ∈ ℕ : S_t / ([S]_t + m) ≥ x) ≤ exp(-2 m x²), [S]_t = ∑
+ΔS_i², from de la Peña's bound for conditionally symmetric increments (Lemma 3(d)) and Corollary 6,
+https://doi.org/10.1214/18-PS321.
+-/
+public theorem cauchySelfNormalizedBound_holds : cauchySelfNormalizedBound := by
+  intro Ω _ _ X hmeas hindep hlaw m x hm hx
+  have hsymm : ∀ i, volume.map (fun ω => -X i ω) = volume.map (X i) := fun i => by
+    rw [show (fun ω => -X i ω) = Neg.neg ∘ X i from rfl,
+      ← Measure.map_map measurable_neg (hmeas i), hlaw i, map_neg_cauchyMeasure]
+  exact measure_exists_lt_div_le_of_supermartingale volume X hmeas m x hm hx
+    (supermartingale_expProcess_shift volume X (fun i => (hmeas i).stronglyMeasurable) hindep
+      hsymm (2 * x) m hm)
+    (integral_stepFactor_comp_le_one volume (X 0) (hmeas 0) (hsymm 0) (2 * x))
 
 end MathlibExt.Probability.CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted

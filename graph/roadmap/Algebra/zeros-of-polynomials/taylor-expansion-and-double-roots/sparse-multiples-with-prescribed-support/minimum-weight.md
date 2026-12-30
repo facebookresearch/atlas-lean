@@ -7,18 +7,21 @@ For each $k$-element set $J\subseteq\{0,\ldots,n-1\}$, there is exactly one moni
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Monic polynomials of fixed degree](../../../polynomials/univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/statement.md)
 - [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for field characteristic.
 - [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md)
 
 ## Proof depends on
 
-- Mattarei uses the bound of Brindza, as recalled in Lemma 1 (v2, p. 1): in characteristic zero a nonzero root of multiplicity at least $k$ forces weight at least $k+1$. The corresponding bound in degree less than the characteristic is discussed on v2 p. 2.
-- In equation (3) (v2, p. 4), requiring zero coefficients outside the prescribed support gives a square linear system for the coefficients of the quotient by $(X+1)^k$, once its leading coefficient is fixed. The weight bound shows that the homogeneous system has trivial kernel. Setting the leading coefficient to one then gives a unique solution, with no additional zero coefficients.
-- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), applied to the $k$ positions below the leading term.
+- [Weight bound for a nonzero root of high multiplicity](weight-bound.md), for Brindza's lower bound $k+1$ in characteristic zero (Mattarei, v2, Lemma 1, p. 1) and its extension to degree below the characteristic (v2, p. 2).
+- [Maximal minors of the binomial coefficient matrix for multiplication by $(X+1)^k$](binomial-minors.md), for the determinant of Mattarei's square system (v2, equation (3), p. 4) in the lower coefficients of the monic quotient, with product coefficients zero outside $J\cup\{n\}$.
+- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), for the number of choices of $J$.
 
 ## Expansion
 
-Formalize the support uniqueness and count in Mattarei, Theorem 3 (v2, p. 2), including the stated extension to characteristic greater than the degree.
+- The trivial kernel of the homogeneous system associated with equation (3).
+- The unique monic quotient of degree $n-k$ whose product with $(X+1)^k$ has support exactly $J\cup\{n\}$.
+- The count of monic multiples of minimum weight in characteristic zero and in characteristic greater than $n$ (Mattarei, Theorem 3 and the following paragraph, v2, p. 2).
 
 ## Related results
 

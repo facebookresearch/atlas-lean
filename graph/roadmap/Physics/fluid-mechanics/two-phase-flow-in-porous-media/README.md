@@ -1,3 +1,6 @@
 # Two-phase flow in porous media
 
-- [Riemann solution of the Buckley-Leverett equation](riemann-solution-of-the-buckley-leverett-equation.md)
+The Buckley–Leverett injection problem takes the scalar conservation law as given. For the model without capillarity or gravity, see [immiscible displacement and fractional flow](../flow-in-porous-media/immiscible-displacement-and-fractional-flow.md).
+
+- [Tangency point for a Buckley–Leverett flux](buckley-leverett-tangency-point.md)
+- [Buckley–Leverett rarefaction and shock](buckley-leverett-injection-wave.md)

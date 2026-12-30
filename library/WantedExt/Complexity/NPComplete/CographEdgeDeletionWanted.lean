@@ -38,7 +38,7 @@ Natanzon, Shamir and Sharan record that El-Mallah and Colbourn proved COGRAPH DE
 NP-complete. This is the deletion-only variant of `CographEditingWanted` (which allows both
 additions and deletions). The graph after the deletion is a `SimpleGraph` `H` on the same
 vertices with `H ≤ G`; the deleted edges are `G.edgeSet \ H.edgeSet`, as in
-`ClusterDeletionWanted`. `H` is `P₄`-free when the path on four vertices (Mathlib's
+`ClusterDeletionDefs`. `H` is `P₄`-free when the path on four vertices (Mathlib's
 `SimpleGraph.pathGraph 4`) is not an induced subgraph of `H` (Mathlib's
 `SimpleGraph.IsIndContained`), as in `CographEditingWanted`; the `P₄`-free graphs are exactly
 the cographs.

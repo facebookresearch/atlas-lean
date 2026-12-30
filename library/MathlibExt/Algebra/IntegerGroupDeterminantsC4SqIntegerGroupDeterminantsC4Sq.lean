@@ -30,6 +30,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqIntegerGroupDet
 import Mathlib.NumberTheory.SumTwoSquares
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqEven
 
 /-!
 # Integer group determinants of `C₄ × C₄`
@@ -51,53 +52,6 @@ private theorem detFour_apply {R : Type*} [CommRing R] (v : Fin 4 → R) :
     fin_cases i <;> rfl
   exact hv ▸ circulantDetFour_eq (v 0) (v 1) (v 2) (v 3)
 
-private theorem detFour_alpha (a : Fin 4 × Fin 4 → ℤ) :
-    circulantDetFour (fun i => (c4SqAlpha a i : ℂ)) =
-      (c4SqBeta a : ℂ) * (c4SqGamma a : ℂ) := by
-  simp only [detFour_apply, c4SqBeta, c4SqGamma, map_add, map_sub, map_pow]
-
-private theorem det_factorization (a : Fin 4 × Fin 4 → ℤ) :
-    (circulant a).det = (circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a)) *
-      (Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a)) := by
-  let F (j r : Fin 4) := ∑ s : Fin 4, Complex.I ^ (j.val * s.val) * (a (r, s) : ℂ)
-  have hb (r : Fin 4) : F 0 r = (c4SqB a r : ℂ) := by
-    simp [F, Fin.sum_univ_four, c4SqB_apply]
-  have hc (r : Fin 4) : F 2 r = (c4SqC a r : ℂ) := by
-    norm_num [F, Fin.sum_univ_four, c4SqC_apply]
-    ring
-  have ha (r : Fin 4) : F 1 r = (c4SqAlpha a r : ℂ) := by
-    fin_cases r <;> norm_num [F, Fin.sum_univ_four, c4SqAlpha, c4SqD_eq,
-      GaussianInt.toComplex_def] <;> ring
-  have hs (r : Fin 4) : F 3 r = star (F 1 r) := by
-    norm_num [F, Fin.sum_univ_four]
-  have hconj : circulantDetFour (F 3) = star (circulantDetFour (F 1)) := by
-    simp only [detFour_apply, hs, star_mul, star_add, star_sub, star_pow]
-    exact mul_comm _ _
-  apply Int.cast_injective (α := ℂ)
-  change Int.castRingHom ℂ (circulant a).det = _
-  rw [RingHom.map_det, RingHom.mapMatrix_apply, Matrix.map_circulant,
-    c4Sq_groupDet_eq_prod_circulantDetFour]
-  change (∏ j : Fin 4, circulantDetFour (F j)) = _
-  rw [Fin.prod_univ_four, hconj, funext hb, funext hc, funext ha, detFour_alpha]
-  simp only [Int.cast_mul, GaussianInt.intCast_complex_norm,
-    ← Complex.mul_conj, star_mul, starRingEnd_apply]
-  simp only [circulantDetFour, Int.cast_det, Matrix.map_circulant]
-  ring
-
-private theorem detFour_mod_two (v : Fin 4 → ℤ) :
-    circulantDetFour v ≡ (v 0 + v 2) + (v 1 + v 3) [ZMOD 2] := by
-  have h : ∀ x y s t : ZMod 2, ((x + s) ^ 2 - (y + t) ^ 2) *
-      ((x - s) ^ 2 + (y - t) ^ 2) = (x + s) + (y + t) := by decide
-  rw [detFour_apply]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 2).mp
-  push_cast
-  exact h _ _ _ _
-
-private theorem mul_dvd_pow_sixteen {x y : ℤ} (i j : ℕ)
-    (hx : (2 : ℤ) ^ i ∣ x) (hy : (2 : ℤ) ^ j ∣ y) (hij : 16 ≤ i + j) :
-    (2 : ℤ) ^ 16 ∣ x * y := by
-  exact (pow_dvd_pow 2 hij).trans (by rw [pow_add]; exact mul_dvd_mul hx hy)
-
 private theorem dvd_or_exact {x : ℤ} (i : ℕ) (hx : (2 : ℤ) ^ i ∣ x) :
     (2 : ℤ) ^ (i + 1) ∣ x ∨ ∃ t : ℤ, x = 2 ^ i * (2 * t + 1) := by
   obtain ⟨q, rfl⟩ := hx
@@ -107,144 +61,6 @@ private theorem dvd_or_exact {x : ℤ} (i : ℕ) (hx : (2 : ℤ) ^ i ∣ x) :
     exact mul_dvd_mul_left _ (Int.dvd_iff_emod_eq_zero.mpr h)
   · right
     exact ⟨q / 2, congrArg _ (by omega)⟩
-
-private theorem even_det_cases (a : Fin 4 × Fin 4 → ℤ) (h : ¬ Odd (circulant a).det) :
-    (∃ p ∈ primesFiveModEight, ∃ m : ℤ, (circulant a).det = 2 ^ 15 * p * (2 * m + 1)) ∨
-      (2 : ℤ) ^ 16 ∣ (circulant a).det := by
-  let b := c4SqB a
-  let c := c4SqC a
-  let e := c4SqD a
-  let D := circulantDetFour b * circulantDetFour c
-  let N := Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a)
-  have hpar := (c4Sq_groupDet_congr_mod_two a).1.trans (detFour_mod_two b)
-  have hp : b 0 + b 2 ≡ b 1 + b 3 [ZMOD 2] := by
-    rw [Int.odd_iff] at h
-    simp only [Int.ModEq] at hpar ⊢
-    omega
-  have hbc (i : Fin 4) : b i ≡ c i [ZMOD 2] := by
-    simp only [b, c, c4SqB_apply, c4SqC_apply, Int.ModEq]
-    omega
-  rw [show (circulant a).det = D * N from det_factorization a]
-  obtain ⟨hDe, hDo, hDa, hDp⟩ := c4Sq_circulantDetFour_product_two_power a
-  obtain ⟨hNe, hNo⟩ := c4Sq_norm_beta_gamma_two_power a
-  by_cases h₀ : b 0 + b 2 ≡ 0 [ZMOD 2]
-  · have h₁ := hp.symm.trans h₀
-    have he₀ : b 0 ≡ b 2 [ZMOD 2] := by
-      simp only [Int.ModEq] at h₀ ⊢
-      omega
-    have he₁ : b 1 ≡ b 3 [ZMOD 2] := by
-      simp only [Int.ModEq] at h₁ ⊢
-      omega
-    have uniform {r : ℤ} (h01 : b 0 ≡ b 1 [ZMOD 2]) (hr : b 0 ≡ r [ZMOD 2])
-        (i : Fin 4) : b i ≡ r [ZMOD 2] := by
-      fin_cases i
-      · exact hr
-      · exact h01.symm.trans hr
-      · exact he₀.symm.trans hr
-      · exact he₁.symm.trans (h01.symm.trans hr)
-    have hprime (hd : ∃ t : ℤ, D = 2 ^ 11 * (2 * t + 1))
-        (hn : ∃ t : ℤ, N = 2 ^ 4 * (2 * t + 1))
-        (hq : b 0 * b 2 + b 1 * b 3 + c 0 * c 2 + c 1 * c 3 ≡ 2 [ZMOD 4]) :
-        ∃ p ∈ primesFiveModEight, ∃ m : ℤ, D * N = 2 ^ 15 * p * (2 * m + 1) := by
-      obtain ⟨s, hs⟩ := hd
-      obtain ⟨p, hp', t, ht⟩ := c4Sq_norm_beta_gamma_prime_factor a h₀ h₁ hn hq
-      exact ⟨p, hp', 2 * s * t + s + t, by rw [hs, show N = _ from ht]; ring⟩
-    -- The row sums modulo four determine whether the norm product has exact valuation four.
-    by_cases hsum : b 0 + b 1 + b 2 + b 3 ≡ c 0 + c 1 + c 2 + c 3 [ZMOD 4]
-    · have hn : (2 : ℤ) ^ 8 ∣ N := (hNe h₀ h₁).2 hsum
-      have hd : (2 : ℤ) ^ 8 ∣ D := by
-        by_cases h01 : b 0 ≡ b 1 [ZMOD 2]
-        · by_cases h0e : b 0 ≡ 0 [ZMOD 2]
-          · have hall := uniform h01 h0e
-            by_cases hs : b 0 + b 1 + b 2 + b 3 ≡ 2 [ZMOD 4]
-            · obtain ⟨t, ht⟩ := (hDe hall).1 ⟨hs, hsum.symm.trans hs⟩
-              exact ⟨2 * t + 1, ht⟩
-            · exact (pow_dvd_pow 2 (by decide : 8 ≤ 12)).trans ((hDe hall).2 (fun hh => hs hh.1))
-          · have h0o : b 0 ≡ 1 [ZMOD 2] := by
-              simp only [Int.ModEq] at h0e ⊢
-              omega
-            have hall := uniform h01 h0o
-            by_cases hs : b 0 + b 1 + b 2 + b 3 ≡ 2 [ZMOD 4]
-            · obtain ⟨t, ht⟩ := (hDo hall).1 ⟨hs, hsum.symm.trans hs⟩
-              exact ⟨2 * t + 1, ht⟩
-            · exact (pow_dvd_pow 2 (by decide : 8 ≤ 11)).trans ((hDo hall).2 (fun hh => hs hh.1))
-        · by_cases hs : b 0 - b 2 ≡ 2 [ZMOD 4] ∧ b 1 - b 3 ≡ 2 [ZMOD 4] ∧
-              c 0 - c 2 ≡ 2 [ZMOD 4] ∧ c 1 - c 3 ≡ 2 [ZMOD 4]
-          · obtain ⟨t, ht⟩ := (hDa he₀ he₁ h01).1 hs
-            exact (pow_dvd_pow 2 (by decide : 8 ≤ 10)).trans ⟨2 * t + 1, ht⟩
-          · exact (pow_dvd_pow 2 (by decide : 8 ≤ 11)).trans ((hDa he₀ he₁ h01).2 hs)
-      exact Or.inr (mul_dvd_pow_sixteen 8 8 hd hn (by decide))
-    · have hn := (hNe h₀ h₁).1 hsum
-      have hn4 : (2 : ℤ) ^ 4 ∣ N := by
-        obtain ⟨t, ht⟩ := hn
-        exact ⟨2 * t + 1, ht⟩
-      have hs : ¬ (b 0 + b 1 + b 2 + b 3 ≡ 2 [ZMOD 4] ∧
-          c 0 + c 1 + c 2 + c 3 ≡ 2 [ZMOD 4]) := fun hh => hsum (hh.1.trans hh.2.symm)
-      by_cases h01 : b 0 ≡ b 1 [ZMOD 2]
-      · by_cases h0e : b 0 ≡ 0 [ZMOD 2]
-        · have hall := uniform h01 h0e
-          exact Or.inr (mul_dvd_pow_sixteen 12 4 ((hDe hall).2 hs) hn4 (by decide))
-        · have h0o : b 0 ≡ 1 [ZMOD 2] := by
-            simp only [Int.ModEq] at h0e ⊢
-            omega
-          have hall := uniform h01 h0o
-          rcases dvd_or_exact 11 ((hDo hall).2 hs) with hd | hd
-          · exact Or.inr (mul_dvd_pow_sixteen 12 4 hd hn4 (by decide))
-          · exact Or.inl (hprime hd hn ((c4Sq_cross_sum_mod_four_of_two_power a).1 hall hd))
-      · have hdiff : ¬ (b 0 - b 2 ≡ 2 [ZMOD 4] ∧ b 1 - b 3 ≡ 2 [ZMOD 4] ∧
-            c 0 - c 2 ≡ 2 [ZMOD 4] ∧ c 1 - c 3 ≡ 2 [ZMOD 4]) := by
-          intro ⟨h02, h13, hc02, hc13⟩
-          have hb0 := hbc 0
-          have hb1 := hbc 1
-          simp only [Int.ModEq] at h02 h13 hc02 hc13 hb0 hb1 hsum
-          omega
-        rcases dvd_or_exact 11 ((hDa he₀ he₁ h01).2 hdiff) with hd | hd
-        · exact Or.inr (mul_dvd_pow_sixteen 12 4 hd hn4 (by decide))
-        · exact Or.inl (hprime hd hn
-            ((c4Sq_cross_sum_mod_four_of_two_power a).2 he₀ he₁ h01 hd hn))
-  · have h₀' : b 0 + b 2 ≡ 1 [ZMOD 2] := by
-      simp only [Int.ModEq] at h₀ ⊢
-      omega
-    have h₁ := hp.symm.trans h₀'
-    let u := e 0 + e 2
-    let v := e 4 + e 6
-    let s := e 1 + e 3
-    let t := e 5 + e 7
-    let d := (u * t + v * s) *
-      ((e 0 - e 2) * (e 1 - e 3) + (e 4 - e 6) * (e 5 - e 7))
-    have hd : d ≡ 2 [ZMOD 4] ∨ d ≡ 0 [ZMOD 4] := by
-      have h₂ : u + v ≡ 1 [ZMOD 2] := by
-        simp only [b, c4SqB_apply, Int.ModEq] at h₀'
-        simp [u, v, e, c4SqD_eq, Int.ModEq]
-        omega
-      have h₃ : s + t ≡ 1 [ZMOD 2] := by
-        simp only [b, c4SqB_apply, Int.ModEq] at h₁
-        simp [s, t, e, c4SqD_eq, Int.ModEq]
-        omega
-      have hz : ∀ w x y z : ZMod 2, w + x = 1 → y + z = 1 →
-          (w * z + x * y) * (w * y + x * z) = 0 := by decide
-      have hzero : d ≡ 0 [ZMOD 2] := by
-        apply (ZMod.intCast_eq_intCast_iff _ _ 2).mp
-        simp only [d, u, v, s, t, Int.cast_mul, Int.cast_add, Int.cast_sub, Int.cast_zero,
-          ZModModule.sub_eq_add]
-        exact hz _ _ _ _ (by exact_mod_cast (ZMod.intCast_eq_intCast_iff _ _ 2).mpr h₂)
-          (by exact_mod_cast (ZMod.intCast_eq_intCast_iff _ _ 2).mpr h₃)
-      simp only [Int.ModEq] at hzero ⊢
-      omega
-    let P := (b 0 + b 2) * (b 1 + b 3)
-    let Q := (c 0 + c 2) * (c 1 + c 3)
-    by_cases hD : (P ≡ 3 [ZMOD 8] ∨ P ≡ -3 [ZMOD 8]) ∧
-        (Q ≡ 3 [ZMOD 8] ∨ Q ≡ -3 [ZMOD 8])
-    · have hd8 := (hDp h₀' h₁).1 hD
-      rcases hd with hd | hd
-      · exact Or.inl (c4Sq_groupDet_factors_prime_factor a h₀' h₁ hd8 ((hNo h₀' h₁).1 hd))
-      · obtain ⟨k, hk⟩ := hd8
-        exact Or.inr (mul_dvd_pow_sixteen 8 8 ⟨2 * k + 1, hk⟩ ((hNo h₀' h₁).2 hd) (by decide))
-    · have hd9 := (hDp h₀' h₁).2 hD
-      rcases hd with hd | hd
-      · obtain ⟨k, hk⟩ := (hNo h₀' h₁).1 hd
-        exact Or.inr (mul_dvd_pow_sixteen 9 7 hd9 ⟨2 * k + 1, hk⟩ (by decide))
-      · exact Or.inr (mul_dvd_pow_sixteen 9 8 hd9 ((hNo h₀' h₁).2 hd) (by decide))
 
 private theorem square_with_residue (x r : ℤ)
     (hx : x % 8 = r % 8 ∨ x % 8 = (-r) % 8) :
@@ -305,7 +121,7 @@ private theorem exceptional_witness (t : Fin 4) (k u v w x y z : ℤ) :
   let a := exceptionalCoefficients t k u v w x y z
   refine ⟨a, ?_⟩
   change (circulant a).det = _
-  rw [det_factorization, (c4Sq_norm_beta_gamma_eq a).1, (c4Sq_norm_beta_gamma_eq a).2,
+  rw [c4Sq_groupDet_factorization, (c4Sq_norm_beta_gamma_eq a).1, (c4Sq_norm_beta_gamma_eq a).2,
     detFour_apply, detFour_apply]
   fin_cases t <;> norm_num [a, exceptionalCoefficients, c4SqB_apply, c4SqC_apply, c4SqD_eq] <;>
     ring
@@ -426,10 +242,10 @@ public theorem integerGroupDeterminants_c4Sq :
     · rcases odd_mem_integerGroupDeterminants_c4Sq hz h with h' | h'
       · exact Or.inl (Or.inl (Or.inl h'))
       · exact Or.inr h'
-    · obtain ⟨a, rfl⟩ := hz
-      rcases even_det_cases a h with hp | hd
-      · exact Or.inl (Or.inl (Or.inr hp))
+    · obtain ⟨hdvd, hprime⟩ := even_mem_integerGroupDeterminants_c4Sq hz
+      rcases dvd_or_exact 15 (hdvd (Int.not_odd_iff_even.mp h).two_dvd) with hd | ht
       · exact Or.inl (Or.inr hd)
+      · exact Or.inl (Or.inl (Or.inr (hprime ht)))
   · intro z hz
     rcases hz with ((⟨m, rfl⟩ | ⟨p, hp, m, rfl⟩) | ⟨m, rfl⟩) | he
     · exact (c4Sq_integerGroupDeterminants_basic_members m).1

@@ -24,12 +24,6 @@ namespace MetaMathlibExt
 /-- Explicit 2D determinant used to turn collinearity into polynomial equations. -/
 private def D2 {k : Type*} [CommRing k] (x y : Fin 2 → k) : k := x 0 * y 1 - x 1 * y 0
 
-private theorem D2_smul_right {k : Type*} [CommRing k] (x y : Fin 2 → k) (t : k) :
-    D2 x (t • y) = t * D2 x y := by
-  unfold D2
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
-
 private theorem D2_self {k : Type*} [CommRing k] (x : Fin 2 → k) : D2 x x = 0 := by
   unfold D2
   ring

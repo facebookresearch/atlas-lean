@@ -8,5 +8,5 @@ Mathlib's [Ideal.IsIntegral.under_lt_under](https://github.com/leanprover-commun
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(2), pp. 84–85.
-- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.20, Tag 00GT, https://stacks.math.columbia.edu/tag/00GT (version 58aa526; read 10 December 2026), which states that distinct primes with the same contraction are not nested for any integral ring map $R \to S$, injective or not.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(2), pp. 84–85.
+- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.20, Tag 00GT, https://stacks.math.columbia.edu/tag/00GT (revision 58aa526), which states that distinct primes with the same contraction are not nested for any integral ring map $R \to S$, injective or not.

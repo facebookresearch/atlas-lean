@@ -21,13 +21,22 @@ The source first proves, for the same fields, that for some finite set of parame
 
 ## Proof depends on
 
+
 - [Robinson's arithmetic Q](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/qtheory.md)
+- [Addition of indices on a Frobenius orbit](addition-on-frobenius-orbits.md)
+- [Divisibility of Frobenius indices detected at a simple zero or pole](divisibility-on-frobenius-orbits.md)
+- [Frobenius powers give rational points on a quadratic elliptic twist](frobenius-points-on-an-elliptic-twist.md)
+- [Parameter-free sentence translation for interpretations of Robinson arithmetic](parameter-removal-via-robinson-q.md)
 
 ## Expansion
 
-By Julia Robinson, multiplication of positive integers is first-order definable from addition and divisibility, so the theory of $(\mathbb{Z}_{>0}, +, \mid)$ is undecidable, and it suffices to build in $K$ a first-order model of $(\mathbb{Z}_{>0}, +, \mid)$. Viewing $K$ as a function field in one variable over $F(x_2, \dots, x_n)$, fix $t \in K$ with a simple zero or pole. If the set $\{(x, x^{p^s}) : x \in K,\ s \ge 0\}$, or just the powers $t^{p^s}$, is definable, the integers $s$ are represented by $t^{p^s}$ and addition and divisibility become definable relations among these elements. The source defines these $p$-th powers by generalizing earlier equations when the constant field is algebraic over a finite field, and, for higher transcendence degree of the constant field, as $x$-coordinates of rational points on a suitable elliptic curve, using a theorem of Moret-Bailly on ranks of elliptic curves that is available only in odd characteristic. This gives undecidability with finitely many parameters. To remove them, the source uses Robinson's arithmetic Q, which is finitely axiomatized and essentially undecidable (every consistent extension is undecidable): the sentences $\psi$ such that $K$ satisfies "for all parameter values $\bar w$, if the interpretation with $\bar w$ satisfies the axioms of Q then it satisfies $\psi$" form a consistent extension of Q, hence an undecidable set, and these statements are parameter-free sentences about $K$.
+Julia Robinson's definition of multiplication from addition and divisibility on the positive integers (Lemma 2.5), and the resulting undecidability of that arithmetic structure, are separate prerequisites. For a function field in several variables, absorb all but one variable into the base field as in Remark 2.3. The construction requires an element $t$ with a simple zero or pole; in the elliptic-curve case this may require the fractional-linear change of variable at the end of Section 4.
 
-A good expansion adds and links pages for Robinson's definition of multiplication of positive integers from addition and divisibility, the definition of $p$-th powers in $K$ (with Moret-Bailly's theorem on ranks of elliptic curves), and the essential undecidability of Robinson's arithmetic Q.
+For the coding $s\mapsto t^{p^s}$ with $s>0$, the [addition test](addition-on-frobenius-orbits.md) uses the binary Frobenius relation, and the [divisibility test](divisibility-on-frobenius-orbits.md) uses the ternary relation recording the same Frobenius exponent on $t$ and on an arbitrary element. Proposition 2.6 and Corollary 2.7 supply the separate passage from definability of the orbit of $t$ to definability of those two relations.
+
+The orbit itself requires two constructions. For a one-variable function field with constants algebraic over a finite field, Section 3 uses previously established undecidability when the constants admit a degree-$p$ extension and develops a separate construction when they do not. This is the branch that also covers characteristic $2$ in the theorem. For constants of positive transcendence degree, the [elliptic-twist point calculation](frobenius-points-on-an-elliptic-twist.md) gives the indicated $q$-power coordinates, not an exact definition of the orbit. The odd-characteristic application of Moret-Bailly's theorem on elliptic-curve point groups (Theorem 4.2), definability of the subgroup and its coordinates, and the rational-function equations that isolate the required powers (Proposition 2.12 and Section 4) are additional steps.
+
+Combining the orbit construction with the arithmetic interpretation yields undecidability with finitely many named field elements (Theorem 2.1). Passing from positive integers to nonnegative arithmetic gives a fiber satisfying $Q$. The [parameter-free translation](parameter-removal-via-robinson-q.md) tests each arithmetic sentence over all parameter tuples that give models of $Q$. Their common theory is a consistent extension of $Q$, since it is true in the distinguished copy of nonnegative arithmetic. The essential undecidability of the finitely axiomatized theory $Q$ is the separate input that makes this common theory undecidable and completes the reduction to the parameter-free ring theory.
 
 ## Sources
 

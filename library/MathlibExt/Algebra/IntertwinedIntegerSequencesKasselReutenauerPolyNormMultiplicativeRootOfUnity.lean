@@ -23,9 +23,11 @@ import Mathlib.Analysis.Complex.Basic
 /-!
 # Multiplicativity of Kassel–Reutenauer polynomials at small roots of unity
 
-For positive coprime inputs, the norms of the Kassel–Reutenauer polynomials evaluated at
+For coprime inputs, the norms of the Kassel–Reutenauer polynomials evaluated at
 `q + q⁻¹` are multiplicative when `q` is a primitive root of order 1, 2, 3 or 4. The proof
 uses the odd-divisor formula at 2, -2, -1 and 0, and quadratic characters modulo 3, 4 and 8.
+The source states this for positive inputs; when an input is `0` both sides vanish, since
+`P̄₀ = 0`.
 
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
 Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.2
@@ -54,12 +56,16 @@ private theorem odd_sum_product (m n : ℕ) (hmn : m.Coprime n) (f : ℕ → ℤ
   intro a ha
   by_cases h : Odd a <;> simp [h]
 
-private theorem eval_signed_odd_sum (n : ℕ) (hn : 1 ≤ n) (x : ℤ) (g : ℤ → ℤ)
+private theorem eval_signed_odd_sum (n : ℕ) (x : ℤ) (g : ℤ → ℤ)
     (heval : ∀ k : ℕ, (chebyshevCPartialSum k).eval x = g k)
     (hreflect : ∀ r : ℤ, g (-r - 1) = -g r) :
     (kasselReutenauerPoly n).eval x =
       ∑ d ∈ n.divisors.filter Odd, g (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : kasselReutenauerPoly 0 = 0 := by
+      simp [kasselReutenauerPoly, kasselReutenauerCoeff]
+    simp [h0]
   rw [kasselReutenauerPoly_eq_oddDivisor_sum n hn]
   simp only [eval_sub, eval_finsetSum, Finset.sum_filter, apply_ite, heval, eval_zero]
   rw [← Finset.sum_sub_distrib]
@@ -76,11 +82,11 @@ private theorem eval_signed_odd_sum (n : ℕ) (hn : 1 ≤ n) (x : ℤ) (g : ℤ 
       rw [Int.toNat_of_nonneg hr', hreflect, neg_neg]
   · simp [ho]
 
-private theorem eval_two_odd_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_two_odd_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval (2 : ℤ) =
       ∑ d ∈ n.divisors.filter Odd, (2 * ((n / d : ℕ) : ℤ) - (d : ℤ)) := by
   classical
-  rw [eval_signed_odd_sum n hn 2 (fun r => 2 * r + 1) partial_sum_two (by intro r; ring)]
+  rw [eval_signed_odd_sum n 2 (fun r => 2 * r + 1) partial_sum_two (by intro r; ring)]
   apply Finset.sum_congr rfl
   intro d hd
   have hhalf : 2 * (((d + 1) / 2 : ℕ) : ℤ) = (d : ℤ) + 1 := by
@@ -124,13 +130,11 @@ private theorem odd_cofactor_sum_eq (n : ℕ) (ho : Odd n) :
     exact ho.of_dvd_nat (Nat.dvd_of_mem_divisors hd)
   rw [hf, Nat.sum_div_divisors]
 
-private theorem eval_two_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
+private theorem eval_two_mul (m n : ℕ) (hmn : m.Coprime n) :
     (kasselReutenauerPoly (m * n)).eval (2 : ℤ) =
       (kasselReutenauerPoly m).eval (2 : ℤ) *
         (kasselReutenauerPoly n).eval (2 : ℤ) := by
-  have hmnpos : 1 ≤ m * n := by simpa using Nat.mul_le_mul hm hn
-  rw [eval_two_odd_sum (m * n) hmnpos, eval_two_odd_sum m hm, eval_two_odd_sum n hn]
+  rw [eval_two_odd_sum (m * n), eval_two_odd_sum m, eval_two_odd_sum n]
   simp only [Finset.sum_sub_distrib, ← Finset.mul_sum]
   rw [odd_cofactor_sum_mul m n hmn, odd_divisor_sum_mul m n hmn]
   have ho : Odd m ∨ Odd n := by
@@ -159,7 +163,7 @@ private theorem root_one (q : ℂ) (hq : IsPrimitiveRoot q 1) : q + q⁻¹ = 2 :
   norm_num [h]
 
 private theorem norm_mul_one (q : ℂ) (hq : IsPrimitiveRoot q 1) (m n : ℕ)
-    (hm : 1 ≤ m) (hn : 1 ≤ n) (hmn : m.Coprime n) :
+    (hmn : m.Coprime n) :
     ‖aeval (q + q⁻¹) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval (q + q⁻¹) (kasselReutenauerPoly m)‖ *
         ‖aeval (q + q⁻¹) (kasselReutenauerPoly n)‖ := by
@@ -167,7 +171,7 @@ private theorem norm_mul_one (q : ℂ) (hq : IsPrimitiveRoot q 1) (m n : ℕ)
   change ‖aeval ((2 : ℤ) : ℂ) (kasselReutenauerPoly (m * n))‖ =
     ‖aeval ((2 : ℤ) : ℂ) (kasselReutenauerPoly m)‖ *
       ‖aeval ((2 : ℤ) : ℂ) (kasselReutenauerPoly n)‖
-  rw [aeval_int, aeval_int, aeval_int, eval_two_mul m n hm hn hmn, Int.cast_mul, norm_mul]
+  rw [aeval_int, aeval_int, aeval_int, eval_two_mul m n hmn, Int.cast_mul, norm_mul]
 
 private theorem partial_sum_neg_two (r : ℕ) :
     (chebyshevCPartialSum r).eval (-2 : ℤ) = ((r : ℤ).negOnePow : ℤ) := by
@@ -178,15 +182,15 @@ private theorem partial_sum_neg_two (r : ℕ) :
     simp [Nat.cast_add, Int.negOnePow_add, Int.coe_negOnePow_natCast]
     ring
 
-private theorem eval_neg_two_odd_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_neg_two_odd_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval (-2 : ℤ) =
       ∑ d ∈ n.divisors.filter Odd,
         ((((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)).negOnePow : ℤ) := by
-  apply eval_signed_odd_sum n hn (-2) (fun r => (r.negOnePow : ℤ)) partial_sum_neg_two
+  apply eval_signed_odd_sum n (-2) (fun r => (r.negOnePow : ℤ)) partial_sum_neg_two
   intro r
   simp [Int.negOnePow_sub, Int.negOnePow_neg]
 
-private theorem neg_two_summand (n d : ℕ) (hd : d ∈ n.divisors) (ho : Odd d) :
+private theorem neg_two_summand (n d : ℕ) (hd : d ∣ n) (ho : Odd d) :
     ((((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)).negOnePow : ℤ) =
       (((n : ℤ) + 1).negOnePow : ℤ) * ZMod.χ₄ (d : ZMod 4) := by
   have hod : d % 2 = 1 := Nat.odd_iff.mp ho
@@ -194,20 +198,21 @@ private theorem neg_two_summand (n d : ℕ) (hd : d ∈ n.divisors) (ho : Odd d)
     ← Units.val_mul, ← Int.negOnePow_add]
   apply congrArg Units.val
   apply (Int.negOnePow_eq_iff _ _).mpr
-  have hp := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)
+  have hp := Nat.mul_div_cancel' hd
   have hp' := congrArg (fun t : ℕ => t % 2) hp
   simp only [Nat.mul_mod, hod, one_mul, Nat.mod_mod] at hp'
   rw [Int.even_iff]
   omega
 
-private theorem eval_neg_two_character (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_neg_two_character (n : ℕ) :
     (kasselReutenauerPoly n).eval (-2 : ℤ) =
       (((n : ℤ) + 1).negOnePow : ℤ) *
         ∑ d ∈ n.divisors.filter Odd, ZMod.χ₄ (d : ZMod 4) := by
-  rw [eval_neg_two_odd_sum n hn, Finset.mul_sum]
+  rw [eval_neg_two_odd_sum n, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro d hd
-  exact neg_two_summand n d (Finset.mem_filter.mp hd).1 (Finset.mem_filter.mp hd).2
+  exact neg_two_summand n d (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1)
+    (Finset.mem_filter.mp hd).2
 
 private theorem character_sum_mul (N m n : ℕ) (χ : MulChar (ZMod N) ℤ)
     (hmn : m.Coprime n) :
@@ -220,14 +225,12 @@ private theorem character_sum_mul (N m n : ℕ) (χ : MulChar (ZMod N) ℤ)
 private theorem norm_neg_one_pow (r : ℤ) : ‖((r.negOnePow : ℤ) : ℂ)‖ = 1 := by
   rcases Int.units_eq_one_or r.negOnePow with h | h <;> simp [h]
 
-private theorem norm_neg_two_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
+private theorem norm_neg_two_mul (m n : ℕ) (hmn : m.Coprime n) :
     ‖aeval ((-2 : ℤ) : ℂ) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval ((-2 : ℤ) : ℂ) (kasselReutenauerPoly m)‖ *
         ‖aeval ((-2 : ℤ) : ℂ) (kasselReutenauerPoly n)‖ := by
-  have hpos : 1 ≤ m * n := by simpa using Nat.mul_le_mul hm hn
-  rw [aeval_int, aeval_int, aeval_int, eval_neg_two_character (m * n) hpos,
-    eval_neg_two_character m hm, eval_neg_two_character n hn]
+  rw [aeval_int, aeval_int, aeval_int, eval_neg_two_character (m * n),
+    eval_neg_two_character m, eval_neg_two_character n]
   simp only [Int.cast_mul, norm_mul, norm_neg_one_pow, one_mul]
   rw [character_sum_mul 4 m n ZMod.χ₄ hmn, Int.cast_mul, norm_mul]
 
@@ -248,7 +251,7 @@ private theorem partial_sum_zero (k : ℕ) :
         ((2 * (k : ℤ) + 1 : ℤ) : ZMod 8) + 4 := by push_cast; ring
     rw [heq, hs]
 
-private theorem zero_summand (n d : ℕ) (hd : d ∈ n.divisors) (ho : Odd d) :
+private theorem zero_summand (n d : ℕ) (hd : d ∣ n) (ho : Odd d) :
     ZMod.χ₈' ((2 * (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) + 1 : ℤ) : ZMod 8) =
       ZMod.χ₈' ((2 * (n : ℤ) - 1 : ℤ) : ZMod 8) * ZMod.χ₈' (d : ZMod 8) := by
   have hfinite : ∀ c d : ZMod 8, d.val % 2 = 1 →
@@ -267,10 +270,10 @@ private theorem zero_summand (n d : ℕ) (hd : d ∈ n.divisors) (ho : Odd d) :
   have hp : (d : ZMod 8) * (n / d : ℕ) = (n : ZMod 8) := by
     simpa only [Nat.cast_mul] using
       congrArg (fun t : ℕ => (t : ZMod 8))
-        (Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd))
+        (Nat.mul_div_cancel' hd)
   simpa only [hp] using hfinite (n / d) d hod
 
-private theorem eval_zero_character (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_zero_character (n : ℕ) :
     (kasselReutenauerPoly n).eval (0 : ℤ) =
       ZMod.χ₈' ((2 * (n : ℤ) - 1 : ℤ) : ZMod 8) *
         ∑ d ∈ n.divisors.filter Odd, ZMod.χ₈' (d : ZMod 8) := by
@@ -280,11 +283,12 @@ private theorem eval_zero_character (n : ℕ) (hn : 1 ≤ n) :
     rw [heq, Int.cast_neg, ← neg_one_mul, map_mul]
     have h : ZMod.χ₈' (-1 : ZMod 8) = -1 := by decide
     rw [h, neg_one_mul]
-  rw [eval_signed_odd_sum n hn 0 (fun r => ZMod.χ₈' ((2 * r + 1 : ℤ) : ZMod 8))
+  rw [eval_signed_odd_sum n 0 (fun r => ZMod.χ₈' ((2 * r + 1 : ℤ) : ZMod 8))
     partial_sum_zero hreflect, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro d hd
-  exact zero_summand n d (Finset.mem_filter.mp hd).1 (Finset.mem_filter.mp hd).2
+  exact zero_summand n d (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1)
+    (Finset.mem_filter.mp hd).2
 
 private theorem norm_zero_sign (n : ℕ) :
     ‖(ZMod.χ₈' ((2 * (n : ℤ) - 1 : ℤ) : ZMod 8) : ℂ)‖ = 1 := by
@@ -296,14 +300,12 @@ private theorem norm_zero_sign (n : ℕ) :
     split_ifs <;> simp
   rcases h with h | h <;> rw [h] <;> simp
 
-private theorem norm_zero_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
+private theorem norm_zero_mul (m n : ℕ) (hmn : m.Coprime n) :
     ‖aeval ((0 : ℤ) : ℂ) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval ((0 : ℤ) : ℂ) (kasselReutenauerPoly m)‖ *
         ‖aeval ((0 : ℤ) : ℂ) (kasselReutenauerPoly n)‖ := by
-  have hpos : 1 ≤ m * n := by simpa using Nat.mul_le_mul hm hn
-  rw [aeval_int, aeval_int, aeval_int, eval_zero_character (m * n) hpos,
-    eval_zero_character m hm, eval_zero_character n hn]
+  rw [aeval_int, aeval_int, aeval_int, eval_zero_character (m * n),
+    eval_zero_character m, eval_zero_character n]
   simp only [Int.cast_mul, norm_mul, norm_zero_sign, one_mul]
   rw [character_sum_mul 8 m n ZMod.χ₈' hmn, Int.cast_mul, norm_mul]
 
@@ -318,9 +320,11 @@ private theorem character_three_finite (c d : ZMod 3) :
   revert c d
   decide
 
-private theorem even_divisor_sum (n : ℕ) (hn : 1 ≤ n) (he : Even n) (f : ℕ → ℤ) :
+private theorem even_divisor_sum (n : ℕ) (he : Even n) (f : ℕ → ℤ) :
     ∑ d ∈ n.divisors.filter Even, f d = ∑ d ∈ (n / 2).divisors, f (2 * d) := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   have h2n : n = 2 * (n / 2) := by obtain ⟨j, hj⟩ := he; omega
   have hn2 : n / 2 ≠ 0 := by omega
   apply Finset.sum_bij (fun d _ => d / 2)
@@ -382,33 +386,33 @@ private theorem character_three_sum_zero (n : ℕ) (hn : (n : ZMod 3) = 2) :
   change character_three_sum n = -character_three_sum n at hs
   omega
 
-private theorem odd_character_three_sum (n : ℕ) (hn : 1 ≤ n) (he : Even n) :
+private theorem odd_character_three_sum (n : ℕ) (he : Even n) :
     (∑ d ∈ n.divisors.filter Odd, character_three (d : ZMod 3)) =
       character_three_sum n + character_three_sum (n / 2) := by
   have h := parity_sum n (fun d => character_three (d : ZMod 3))
-  rw [even_divisor_sum n hn he] at h
+  rw [even_divisor_sum n he] at h
   simp only [Nat.cast_mul, Nat.cast_ofNat, map_mul, character_three_two, neg_one_mul,
     Finset.sum_neg_distrib] at h
   change _ - character_three_sum (n / 2) = character_three_sum n at h
   omega
 
-private theorem odd_cofactor_three_sum (n : ℕ) (hn : 1 ≤ n) (he : Even n) :
+private theorem odd_cofactor_three_sum (n : ℕ) (he : Even n) :
     (∑ d ∈ n.divisors.filter Odd, character_three (n / d : ℕ)) =
       character_three_sum n - character_three_sum (n / 2) := by
   have h := parity_sum n (fun d => character_three (n / d : ℕ))
-  rw [even_divisor_sum n hn he] at h
+  rw [even_divisor_sum n he] at h
   simp only [← Nat.div_div_eq_div_mul] at h
   rw [Nat.sum_div_divisors (n / 2) (fun d : ℕ => character_three (d : ZMod 3)),
     Nat.sum_div_divisors n (fun d : ℕ => character_three (d : ZMod 3))] at h
   change _ + character_three_sum (n / 2) = character_three_sum n at h
   omega
 
-private theorem odd_character_three_pair (n : ℕ) (hn : 1 ≤ n) :
+private theorem odd_character_three_pair (n : ℕ) :
     (∑ d ∈ n.divisors.filter Odd, character_three (d : ZMod 3)) +
       (∑ d ∈ n.divisors.filter Odd, character_three (n / d : ℕ)) =
         2 * character_three_sum n := by
   rcases Nat.even_or_odd n with he | ho
-  · rw [odd_character_three_sum n hn he, odd_cofactor_three_sum n hn he]
+  · rw [odd_character_three_sum n he, odd_cofactor_three_sum n he]
     ring
   · have hf : n.divisors.filter Odd = n.divisors := by
       apply Finset.filter_eq_self.mpr
@@ -418,12 +422,12 @@ private theorem odd_character_three_pair (n : ℕ) (hn : 1 ≤ n) :
     change character_three_sum n + character_three_sum n = _
     ring
 
-private theorem odd_character_three_eq_sum (n : ℕ) (hn : 1 ≤ n)
+private theorem odd_character_three_eq_sum (n : ℕ)
     (hcast : (n : ZMod 3) = 1) :
     (∑ d ∈ n.divisors.filter Odd, character_three (d : ZMod 3)) =
       character_three_sum n := by
   rcases Nat.even_or_odd n with he | ho
-  · rw [odd_character_three_sum n hn he]
+  · rw [odd_character_three_sum n he]
     have h2 : (n / 2 : ℕ) = (2 : ZMod 3) := by
       have h2n : n = 2 * (n / 2) := by obtain ⟨j, hj⟩ := he; omega
       have hp : (2 : ZMod 3) * (n / 2 : ℕ) = 1 := by
@@ -466,7 +470,7 @@ private theorem partial_sum_neg_one (k : ℕ) :
       ring_nf
       rw [show (7 : ZMod 3) = 1 by decide]
 
-private theorem eval_neg_one_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem eval_neg_one_sum (n : ℕ) :
     (kasselReutenauerPoly n).eval (-1 : ℤ) =
       if (n : ZMod 3) = 0 then -2 * character_three_sum n
       else character_three_sum n := by
@@ -476,7 +480,7 @@ private theorem eval_neg_one_sum (n : ℕ) (hn : 1 ≤ n) :
     rw [heq, Int.cast_neg, ← neg_one_mul, map_mul]
     have h : character_three (-1 : ZMod 3) = -1 := by decide
     rw [h, neg_one_mul]
-  rw [eval_signed_odd_sum n hn (-1)
+  rw [eval_signed_odd_sum n (-1)
     (fun r => character_three ((2 * r + 1 : ℤ) : ZMod 3)) partial_sum_neg_one hreflect]
   have hs (d : ℕ) (hd : d ∈ n.divisors.filter Odd) :
       character_three ((2 * (((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) + 1 : ℤ) : ZMod 3) =
@@ -498,11 +502,11 @@ private theorem eval_neg_one_sum (n : ℕ) (hn : 1 ≤ n) :
   rw [Finset.sum_congr rfl hs]
   by_cases hz : (n : ZMod 3) = 0
   · simp only [hz, ite_true, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
-    have hpair := odd_character_three_pair n hn
+    have hpair := odd_character_three_pair n
     omega
   · by_cases h1 : (n : ZMod 3) = 1
     · simp only [h1, ite_true]
-      exact odd_character_three_eq_sum n hn h1
+      exact odd_character_three_eq_sum n h1
     · have h2 : (n : ZMod 3) = 2 := by
         have hfinite : ∀ z : ZMod 3, z ≠ 0 → z ≠ 1 → z = 2 := by decide
         exact hfinite _ hz h1
@@ -519,13 +523,11 @@ private theorem character_three_sum_mul (m n : ℕ) (hmn : m.Coprime n) :
     (fun p : ℕ × ℕ => character_three ((p.1 * p.2 : ℕ) : ZMod 3))]
   simp only [Nat.cast_mul, map_mul, Finset.sum_product, Finset.sum_mul_sum]
 
-private theorem eval_neg_one_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
+private theorem eval_neg_one_mul (m n : ℕ) (hmn : m.Coprime n) :
     (kasselReutenauerPoly (m * n)).eval (-1 : ℤ) =
       (kasselReutenauerPoly m).eval (-1 : ℤ) *
         (kasselReutenauerPoly n).eval (-1 : ℤ) := by
-  have hpos : 1 ≤ m * n := by simpa using Nat.mul_le_mul hm hn
-  rw [eval_neg_one_sum (m * n) hpos, eval_neg_one_sum m hm, eval_neg_one_sum n hn,
+  rw [eval_neg_one_sum (m * n), eval_neg_one_sum m, eval_neg_one_sum n,
     character_three_sum_mul m n hmn]
   have hnot : ¬ ((m : ZMod 3) = 0 ∧ (n : ZMod 3) = 0) := by
     rintro ⟨hm0, hn0⟩
@@ -539,12 +541,11 @@ private theorem eval_neg_one_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
   all_goals simp only [hm0, hn0, false_or, or_false, ite_true, ite_false]
   all_goals ring
 
-private theorem norm_neg_one_mul (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n)
-    (hmn : m.Coprime n) :
+private theorem norm_neg_one_mul (m n : ℕ) (hmn : m.Coprime n) :
     ‖aeval ((-1 : ℤ) : ℂ) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval ((-1 : ℤ) : ℂ) (kasselReutenauerPoly m)‖ *
         ‖aeval ((-1 : ℤ) : ℂ) (kasselReutenauerPoly n)‖ := by
-  rw [aeval_int, aeval_int, aeval_int, eval_neg_one_mul m n hm hn hmn, Int.cast_mul, norm_mul]
+  rw [aeval_int, aeval_int, aeval_int, eval_neg_one_mul m n hmn, Int.cast_mul, norm_mul]
 
 private theorem root_two (q : ℂ) (hq : IsPrimitiveRoot q 2) : q + q⁻¹ = -2 := by
   have h := hq.eq_neg_one_of_two_right
@@ -583,7 +584,7 @@ private theorem root_four (q : ℂ) (hq : IsPrimitiveRoot q 4) : q + q⁻¹ = 0 
 
 /-- **Multiplicativity at roots of unity of order at most 4.** Let $q \in \mathbb{C}$ be a primitive
 $d$-th root of unity with $d \in \{1, 2, 3, 4\}$, and let $\bar P_n$ be the Kassel–Reutenauer
-polynomials. Then for all coprime integers $m, n \ge 1$,
+polynomials. Then for all coprime natural numbers $m, n$,
 $$
 |\bar P_{mn}(q + q^{-1})| = |\bar P_m(q + q^{-1})| \, |\bar P_n(q + q^{-1})|.
 $$
@@ -591,23 +592,26 @@ $$
 Since $|q| = 1$, $|\bar P_n(q + q^{-1})|$ is the absolute value $|P_n(q)|$ of the paper's
 polynomial $P_n(q) = q^{n-1} \bar P_n(q + q^{-1})$, so $n \mapsto |P_n(q)|$ is multiplicative.
 
+The source's Proposition 2.2 is the special case $m, n \ge 1$. If $m = 0$ or $n = 0$, both sides
+are $0$, since $\bar P_0 = 0$ by the library's convention.
+
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
 Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.2
 (`jis-2026-26.4.4-prop-2`). -/
 public theorem kasselReutenauerPoly_norm_multiplicative_rootOfUnity (q : ℂ) (d : ℕ)
-    (hd : d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4) (hq : IsPrimitiveRoot q d) (m n : ℕ) (hm : 1 ≤ m)
-    (hn : 1 ≤ n) (hmn : m.Coprime n) :
+    (hd : d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4) (hq : IsPrimitiveRoot q d) (m n : ℕ)
+    (hmn : m.Coprime n) :
     ‖aeval (q + q⁻¹) (kasselReutenauerPoly (m * n))‖ =
       ‖aeval (q + q⁻¹) (kasselReutenauerPoly m)‖ * ‖aeval (q + q⁻¹) (kasselReutenauerPoly n)‖
     := by
   rcases hd with rfl | rfl | rfl | rfl
-  · exact norm_mul_one q hq m n hm hn hmn
+  · exact norm_mul_one q hq m n hmn
   · rw [root_two q hq]
-    simpa only [Int.cast_neg, Int.cast_ofNat] using norm_neg_two_mul m n hm hn hmn
+    simpa only [Int.cast_neg, Int.cast_ofNat] using norm_neg_two_mul m n hmn
   · rw [root_three q hq]
-    simpa only [Int.cast_neg, Int.cast_one] using norm_neg_one_mul m n hm hn hmn
+    simpa only [Int.cast_neg, Int.cast_one] using norm_neg_one_mul m n hmn
   · rw [root_four q hq]
-    simpa only [Int.cast_zero] using norm_zero_mul m n hm hn hmn
+    simpa only [Int.cast_zero] using norm_zero_mul m n hmn
 
 end
 

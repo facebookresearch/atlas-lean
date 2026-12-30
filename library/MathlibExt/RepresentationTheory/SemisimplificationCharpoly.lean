@@ -27,8 +27,7 @@ public import MathlibExt.LinearAlgebra.Charpoly.CompositionSeries
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, §6.12, p. 523.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§6.12, p. 523)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -140,8 +139,9 @@ statement gives only a semisimple `σ` of the same dimension with the same chara
 at every `g`; in the classical construction `σ` is the semisimplification of `ρ`, the direct sum of
 its composition factors, which is not proved here.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, §6.12, p. 523 ("Soit φ la semi-simplifiée de $\tilde\rho_\lambda$"). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§6.12,
+p. 523)][deligne1974formes], where $\varphi$ is taken to be the semisimplification of
+$\tilde\rho_\lambda$. -/
 theorem exists_semisimple_charpoly_eq {k : Type u} [Field k] {G : Type v} [Group G] {V : Type w}
     [AddCommGroup V] [Module k V] [FiniteDimensional k V] (ρ : Representation k G V) :
     ∃ (W : Type w) (_ : AddCommGroup W) (_ : Module k W) (_ : FiniteDimensional k W)

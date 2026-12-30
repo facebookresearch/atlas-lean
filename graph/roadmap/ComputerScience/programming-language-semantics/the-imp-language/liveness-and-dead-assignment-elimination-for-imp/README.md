@@ -3,7 +3,7 @@
 Live-variables analysis for the while language [IMP](../operational-semantics-of-imp/README.md), computed by recursion on the command rather than on a control-flow graph, its correctness as a simulation property of the [big-step semantics](../operational-semantics-of-imp/big-step.md), and the elimination of assignments to dead variables that it justifies. True liveness refines the analysis so that a variable read only by a dead assignment is dead too.
 
 - [Live variables of an IMP command](live-variables-of-an-imp-command.md)
-- [Gen and kill sets of an IMP command](gen-and-kill-sets-of-an-imp-command.md)
+- [Gen and kill sets of an IMP command](gen-and-kill-analysis/README.md)
 - [Liveness is a gen/kill analysis](liveness-is-a-gen-kill-analysis.md)
 - [Live variables of a loop are closed under its body](live-variables-of-a-loop-are-closed-under-its.md)
 - [Coincidence for IMP expressions](coincidence-for-imp-expressions.md)

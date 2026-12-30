@@ -122,12 +122,31 @@ private lemma mulOnH (m n : ℕ) (X : TopCat.{0}) (A : AddCommGrpCat.{0}) :
   rw [G.map_nsmul, G.map_id]
   rfl
 
-private lemma red_ker (m n : ℕ) [NeZero m] (X : TopCat.{0}) :
+-- At `m = 0` the reduction `ℤ → ZMod 0` is bijective, so both sides are trivial.
+private lemma red_ker (m n : ℕ) (X : TopCat.{0}) :
     ((H n X).map (red m)).hom.ker = (nsmulAddMonoidHom (α := (H n X).obj Z) m).range := by
-  have he := ShortComplex.ab_exact_iff_range_eq_ker.mp ((chainSequence_exact m X).homology_exact₂ n)
-  change ((H n X).map (m • 𝟙 Z)).hom.range = ((H n X).map (red m)).hom.ker at he
-  rw [mulOnH] at he
-  exact he.symm
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · have hbij : Function.Bijective (red 0).hom := by
+      constructor
+      · intro a b h
+        change ((a : ℤ) : ZMod 0) = ((b : ℤ) : ZMod 0) at h
+        simpa using h
+      · intro y
+        exact ⟨(y : ℤ), by change ((y : ℤ) : ZMod 0) = y; simp⟩
+    have : IsIso (red 0) := (ConcreteCategory.isIso_iff_bijective _).mpr hbij
+    have hinj : Function.Injective ((H n X).map (red 0)).hom :=
+      (AddCommGrpCat.mono_iff_injective _).mp inferInstance
+    rw [(AddMonoidHom.ker_eq_bot_iff _).mpr hinj]
+    ext x
+    simp only [AddSubgroup.mem_bot, AddMonoidHom.mem_range, nsmulAddMonoidHom_apply, zero_smul,
+      exists_const]
+    exact eq_comm
+  · have : NeZero m := ⟨hm.ne'⟩
+    have he := ShortComplex.ab_exact_iff_range_eq_ker.mp
+      ((chainSequence_exact m X).homology_exact₂ n)
+    change ((H n X).map (m • 𝟙 Z)).hom.range = ((H n X).map (red m)).hom.ker at he
+    rw [mulOnH] at he
+    exact he.symm
 
 private lemma beta_range (m n : ℕ) [NeZero m] (X : TopCat.{0}) :
     (beta m n X).hom.range = (nsmulAddMonoidHom (α := (H n X).obj Z) m).ker := by

@@ -9,12 +9,11 @@ Let finitely many agents, at least one, have real-valued monotone costs $c_i : 2
 
 ## Depends on
 
-- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
-- [Envy cycle](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-envy-cycle.md)
+- [Envy-freeness up to one chore](../is-ef1.md)
 
 ## Proof depends on
 
-- [Envy-cycle rotation preserves EFX and weakly improves every agent](../efx-allocations-charity-and-counterexamples/envy-cycle-rotation-preserves-efx.md)
+- [Envy cycle](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-envy-cycle.md)
 
 ## Sources
 

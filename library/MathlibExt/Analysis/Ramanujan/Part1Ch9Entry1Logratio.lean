@@ -932,43 +932,6 @@ private lemma entry1_tendsto_of_uniform (S : ℕ → ℝ → ℝ) (L : ℝ → �
     rw [hxNeg, hsym]
     exact lt_of_le_of_lt hbound (by linarith)
 
-private lemma entry1_r1_tendsto (a u : ℝ)
-    (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (hu : |u| < Real.pi) :
-    Tendsto (fun N => ∑ k ∈ range N, chapter9Entry1CosineTerm 1 a u k)
-      atTop (𝓝 (chapter9Entry1Constant 1 a)) := by
-  have hsum : Summable (chapter9Entry1ConstantTerm 1 a) :=
-    entry1_const_summable 1 a (by norm_num)
-  have hC : Tendsto (fun N => ∑ k ∈ range N, chapter9Entry1ConstantTerm 1 a k)
-      atTop (𝓝 (∑' k, chapter9Entry1ConstantTerm 1 a k)) :=
-    hsum.tendsto_sum_tsum_nat
-  have hR0 : Tendsto
-      (fun N : ℕ => ∫ s in (0 : ℝ)..u, (entry1_g a s) * Real.sin (2 * N * s))
-      atTop (𝓝 0) := by
-    refine entry1_tendsto_of_uniform
-      (fun N v => ∫ s in (0 : ℝ)..v, (entry1_g a s) * Real.sin (2 * N * s))
-      (fun _ => 0) u (fun N v => ?_) (fun ε hε => ?_)
-    · rw [entry1_odd_integral _ (entry1_integrand_odd a N) (-v),
-        entry1_odd_integral _ (entry1_integrand_odd a N) v, abs_neg]
-    · simpa only [sub_zero] using entry1_rl_nonneg a |u| (abs_nonneg u) hu ε hε
-  have hdecomp : ∀ N : ℕ, (∑ k ∈ range N, chapter9Entry1CosineTerm 1 a u k) =
-      (∑ k ∈ range N, chapter9Entry1ConstantTerm 1 a k) +
-        (∫ s in (0 : ℝ)..u, (entry1_g a s) * Real.sin (2 * N * s)) := by
-    intro N
-    have hbase := entry1_base_identity N a u ha hu
-    linear_combination hbase
-  have hadd := hC.add hR0
-  have hC0 : (∑' k, chapter9Entry1ConstantTerm 1 a k) + 0 =
-      chapter9Entry1Constant 1 a := by
-    unfold chapter9Entry1Constant
-    ring
-  rw [hC0] at hadd
-  have hfun : (fun N : ℕ => ∑ k ∈ range N, chapter9Entry1CosineTerm 1 a u k) =
-      (fun N : ℕ => (∑ k ∈ range N, chapter9Entry1ConstantTerm 1 a k) +
-        (∫ s in (0 : ℝ)..u, (entry1_g a s) * Real.sin (2 * N * s))) :=
-    funext hdecomp
-  rw [hfun]
-  exact hadd
-
 private lemma entry1_integral_cos_mul (c u : ℝ) (hc : c ≠ 0) :
     (∫ s in (0 : ℝ)..u, Real.cos (c * s)) = Real.sin (c * u) / c := by
   have hderiv : ∀ s ∈ Set.uIcc 0 u,

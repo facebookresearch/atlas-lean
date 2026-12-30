@@ -23,7 +23,6 @@ import Mathlib.Topology.NhdsWithin
 import MathlibExt.Combinatorics.Enumerative.CarlitzBetaClosedForms
 import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsExtendedCarlitzBetaEqTsum
 import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsTendstoQInterpolantDivQBracket
-import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
 
 /-!
 # Extended Carlitz $q$-Bernoulli numbers, $q$-Stirling expansions, and Bernoulli limits
@@ -355,81 +354,6 @@ private theorem phi_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ} (hr : 0
   rw [Nat.add_sub_cancel, inner_sum_eq hq0 hq1 m k]
   ring
 
-/-- The explicit polynomial interpolating `q^{k(k-1)/2} ∑_{i<N} q^{ir} [i]_k` at `q^N`. -/
-private noncomputable def fallingInterpPoly (q : ℝ) (r k : ℕ) : Polynomial ℝ :=
-  (Polynomial.X - Polynomial.C 1) *
-    (Polynomial.C (((q - 1) ^ (k + 1))⁻¹) *
-      ((∏ j ∈ range k, (Polynomial.X - Polynomial.C (q ^ (j + 1)))) *
-        ∑ ℓ ∈ range r, Polynomial.C (q ^ (ℓ * k) *
-          (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-            ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-          Polynomial.X ^ (r - ℓ - 1)))
-
-private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ}
-    (hr : 0 < r) (k N : ℕ) :
-    (fallingInterpPoly q r k).eval (q ^ N) = q ^ (k * (k - 1) / 2) *
-      ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) := by
-  have hq1' : q - 1 ≠ 0 := sub_ne_zero.mpr hq1
-  rw [sum_qpow_mul_qFalling q hq0 hq1 r k N hr]
-  have hB : (∑ ℓ ∈ range r, Polynomial.C (q ^ (ℓ * k) *
-      (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-      Polynomial.X ^ (r - ℓ - 1)).eval (q ^ N) =
-      ∑ ℓ ∈ range r, (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-        (q ^ N) ^ (r - ℓ - 1) := by
-    rw [← Polynomial.coe_evalRingHom, map_sum]
-    refine sum_congr rfl fun ℓ _ => ?_
-    simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul, Polynomial.eval_pow]
-  have hEval : (fallingInterpPoly q r k).eval (q ^ N) =
-      ((q ^ N - 1) * ∏ j ∈ range k, ((q ^ N : ℝ) - q ^ (j + 1))) *
-        ((((q - 1) ^ (k + 1))⁻¹) *
-          ∑ ℓ ∈ range r,
-            (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-              ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-            (q ^ N) ^ (r - ℓ - 1)) := by
-    simp only [fallingInterpPoly, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
-      Polynomial.eval_C, Polynomial.eval_prod, hB]
-    ring
-  rw [hEval]
-  have hfactor (j : ℕ) : qBracket q ((N : ℝ) - j) = (q ^ N - q ^ j) / (q ^ j * (q - 1)) := by
-    rw [qBracket, Real.rpow_sub hq0, Real.rpow_natCast, Real.rpow_natCast]
-    field_simp [pow_ne_zero j hq0.ne', hq1']
-  have hden : (∏ j ∈ range (k + 1), q ^ j) * (q - 1) ^ (k + 1) =
-      ∏ j ∈ range (k + 1), (q ^ j * (q - 1)) := by
-    rw [prod_mul_distrib, prod_const, card_range]
-  have hfall : ∏ j ∈ range (k + 1), qBracket q ((N : ℝ) - j) =
-      (∏ j ∈ range (k + 1), ((q ^ N : ℝ) - q ^ j)) /
-        ((∏ j ∈ range (k + 1), q ^ j) * (q - 1) ^ (k + 1)) := by
-    rw [hden, ← prod_div_distrib]
-    exact prod_congr rfl fun j _ => hfactor j
-  have hprod : ∏ j ∈ range (k + 1), q ^ j = q ^ (k * (k - 1) / 2) * q ^ k := by
-    rw [prod_range_succ, prod_pow_eq_pow_sum, sum_range_id]
-  have hfull : (q ^ N - 1) * ∏ j ∈ range k, ((q ^ N : ℝ) - q ^ (j + 1)) =
-      ∏ j ∈ range (k + 1), ((q ^ N : ℝ) - q ^ j) := by
-    rw [prod_range_succ', pow_zero, mul_comm]
-  have hSB : (∑ ℓ ∈ range r, q ^ ((r - ℓ - 1) * N + (ℓ + 1) * k) *
-      (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) =
-      q ^ k * ∑ ℓ ∈ range r,
-        (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-          ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
-        (q ^ N) ^ (r - ℓ - 1) := by
-    rw [mul_sum]
-    refine sum_congr rfl fun ℓ hℓ => ?_
-    have hden0 : ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j) ≠ 0 := by
-      have hℓ' : ℓ < r := mem_range.mp hℓ
-      refine prod_ne_zero_iff.mpr fun j hj => ?_
-      have hj' : j < ℓ + 1 := mem_range.mp hj
-      have hjr : j < k + r := by omega
-      rw [← Nat.cast_sub hjr.le]
-      exact qBracket_natCast_ne_zero hq0 hq1 (by omega)
-    rw [pow_add, pow_mul' q (r - ℓ - 1) N, add_mul, one_mul, pow_add]
-    field_simp [hden0]
-  rw [hfall, hprod, hfull, hSB]
-  field_simp [pow_ne_zero (k + 1) hq1', pow_ne_zero k hq0.ne',
-    pow_ne_zero (k * (k - 1) / 2) hq0.ne']
-
 /-- Polynomial whose evaluation at `q^N` is `∑_{i<N} q^{ir} [i]^n`, built from Theorem 2.3. -/
 private noncomputable def powerSumPoly (q : ℝ) (r n : ℕ) : Polynomial ℝ :=
   Polynomial.C (((q - 1) ^ n)⁻¹) *
@@ -758,7 +682,8 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
               ((∏ j ∈ range (r - 1 - i), qBracket q ((j : ℝ) + 1)) *
                 qBracket q ((k + i + 1 : ℕ) : ℝ)) := by
   refine ⟨?_, fun k => phi_eq hq0 hq1 hr k⟩
-  let P : Polynomial ℝ := ∑ k ∈ range (n + 1), Polynomial.C (S n k) * fallingInterpPoly q r k
+  obtain ⟨F, hF⟩ := exists_qFalling_sum_interpolant q hq0 hq1 r hr
+  let P : Polynomial ℝ := ∑ k ∈ range (n + 1), Polynomial.C (S n k) * F k
   have hPeq : P = powerSumPoly q r n := by
     have hinf : (Set.range (fun N : ℕ => (q : ℝ) ^ (N + 1))).Infinite :=
       Set.infinite_range_of_injective ((pow_right_injective₀ hq0 hq1).comp Nat.succ_injective)
@@ -767,30 +692,13 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
       rintro y ⟨N, rfl⟩
       simp only [Set.mem_ofPred_eq]
       rw [powerSumPoly_eval hq0 hq1 hr n (N + 1)]
-      have hPeval : P.eval (q ^ (N + 1)) = ∑ k ∈ range (n + 1),
-          S n k * (fallingInterpPoly q r k).eval (q ^ (N + 1)) := by
-        dsimp only [P]
-        rw [← Polynomial.coe_evalRingHom, map_sum]
-        refine sum_congr rfl fun k _ => ?_
-        simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul]
-      rw [hPeval]
-      calc ∑ k ∈ range (n + 1), S n k * (fallingInterpPoly q r k).eval (q ^ (N + 1))
-          = ∑ k ∈ range (n + 1), S n k * (q ^ (k * (k - 1) / 2) *
-              ∑ i ∈ range (N + 1), q ^ (i * r) *
-                ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) := by
-            refine sum_congr rfl fun k _ => ?_
-            rw [fallingInterpPoly_eval hq0 hq1 hr k (N + 1)]
-        _ = ∑ i ∈ range (N + 1), q ^ (r * i) * ∑ k ∈ range (n + 1),
-              q ^ (k * (k - 1) / 2) * S n k * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) := by
-            simp_rw [mul_sum]
-            rw [sum_comm]
-            refine sum_congr rfl fun i _ => ?_
-            refine sum_congr rfl fun k _ => ?_
-            rw [mul_comm r i]
-            ring
-        _ = ∑ i ∈ range (N + 1), q ^ (r * i) * qBracket q i ^ n := by
-            refine sum_congr rfl fun i _ => ?_
-            rw [← hS n (i : ℝ)]
+      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, hF]
+      simp_rw [hS n, mul_sum]
+      rw [sum_comm]
+      refine sum_congr rfl fun i _ => ?_
+      refine sum_congr rfl fun k _ => ?_
+      rw [mul_comm r i]
+      ring
     exact Polynomial.eq_of_infinite_eval_eq P (powerSumPoly q r n) (hinf.mono hsub)
   have hlim1 : Tendsto (fun x : ℝ => P.eval (q ^ x) / qBracket q x) (𝓝[≠] 0)
       (𝓝 (extendedCarlitzBetaPoly q r n 0)) := by
@@ -803,17 +711,14 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
             ∏ j ∈ range (i + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) * S n k)) := by
     have heq : (fun x : ℝ => P.eval (q ^ x) / qBracket q x) =
         fun x : ℝ => ∑ k ∈ range (n + 1),
-          ((fallingInterpPoly q r k).eval (q ^ x) / qBracket q x) * S n k := by
+          ((F k).eval (q ^ x) / qBracket q x) * S n k := by
       funext x
-      dsimp only [P]
-      rw [← Polynomial.coe_evalRingHom, map_sum, sum_div]
+      simp only [P, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C, sum_div]
       refine sum_congr rfl fun k _ => ?_
-      simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul]
       ring
     rw [heq]
     refine tendsto_finsetSum (range (n + 1)) fun k _ => ?_
-    have hk := tendsto_qInterpolant_div_qBracket q hq0 hq1 r k hr (fallingInterpPoly q r k)
-      (fun N _ => fallingInterpPoly_eval hq0 hq1 hr k N)
+    have hk := tendsto_qInterpolant_div_qBracket q hq0 hq1 r k hr (F k) (fun N _ => hF k N)
     exact hk.mul_const (S n k)
   exact tendsto_nhds_unique hlim1 hlim2
 

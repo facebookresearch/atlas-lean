@@ -59,13 +59,6 @@ namespace MetaMathlibExt
 
 section Helpers
 
-private theorem nondegenerate_neg_p {P Q : ℤ} (h : IsNondegenerateLucasPair P Q) :
-    IsNondegenerateLucasPair (-P) Q := by
-  refine ⟨h.1, fun α β hsum hprod hfin => h.2 (-α) (-β) ?_ ?_ ?_⟩
-  · rw [← neg_add, hsum, Int.cast_neg, neg_neg]
-  · simpa using hprod
-  · simpa using hfin
-
 private theorem coprime_sum_factor (params : LucasSequenceParams) (n : ℕ) (h2 : 2 ∣ n)
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     IsCoprime (n : ℤ) (params.p - params.q - 1) ∧ params.p - params.q - 1 ≠ 0 := by
@@ -109,7 +102,7 @@ Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Averag
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.21
 (`integers-2024-A36-thm-2-21`). -/
 public theorem isLeast_lucasAverageSet_of_six_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (n : ℕ) (hn : 0 < n) (h6 : 6 ∣ n)
+    (_hnd : IsNondegenerateLucasPair params.p params.q) (n : ℕ) (hn : 0 < n) (h6 : 6 ∣ n)
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
@@ -117,8 +110,8 @@ public theorem isLeast_lucasAverageSet_of_six_dvd (params : LucasSequenceParams)
   have h2 : 2 ∣ n := (show 2 ∣ 6 by decide).trans h6
   have h3 : 3 ∣ n := (show 3 ∣ 6 by decide).trans h6
   let negParams : LucasSequenceParams := ⟨-params.p, params.q, params.q_ne_zero⟩
-  have hneg := isLeast_lucasAverageSet_of_three_dvd negParams (nondegenerate_neg_p hnd)
-    n hn h3 (fun ℓ hℓ hd => ⟨(hcong ℓ hℓ hd).1.neg, (hcong ℓ hℓ hd).2⟩)
+  have hneg := isLeast_lucasAverageSet_of_three_dvd negParams n hn h3
+    (fun ℓ hℓ hd => ⟨(hcong ℓ hℓ hd).1.neg, (hcong ℓ hℓ hd).2⟩)
   have hnegPer : n ∈ lucasPeriodSet negParams := hneg.2.1.1.2
   obtain ⟨_, hcop, hperiodNeg⟩ := hnegPer
   -- At an even return index only the term congruent to zero changes sign.

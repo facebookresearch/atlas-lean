@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Fintype.BigOperators
+import MathlibExt.Combinatorics.Enumerative.Partition.ConstantBlockGather
 
 /-!
 # Colored partitions and Euler-type identities
@@ -30,8 +31,7 @@ open Multiset
 
 namespace ncard_constantBlockPartitions_eq_doubleCompositions
 
-private def IsConstant (b : Multiset ℕ) : Prop :=
-  ∃ x c : ℕ, 0 < c ∧ b = replicate c x
+open ConstantBlockGather
 
 private def blockPartitions (n : ℕ) : Set (Multiset (Multiset ℕ)) :=
   {P | (∀ b ∈ P, IsConstant b) ∧ P.join.card = n ∧
@@ -39,152 +39,6 @@ private def blockPartitions (n : ℕ) : Set (Multiset (Multiset ℕ)) :=
 
 private abbrev DoubleComposition (n : ℕ) :=
   Σ c : Composition n, (i : Fin c.length) → Nat.Partition (c.blocksFun i)
-
-private lemma replicate_eq_iff {m l x y : ℕ} (hm : 0 < m) :
-    replicate m x = replicate l y ↔ m = l ∧ x = y := by
-  constructor
-  · intro h
-    have hx : x ∈ replicate l y := h ▸ mem_replicate.mpr ⟨hm.ne', rfl⟩
-    exact ⟨by simpa only [card_replicate] using congrArg Multiset.card h, eq_of_mem_replicate hx⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
--- Read the sizes of the blocks whose common value is `x`.
-private def group (P : Multiset (Multiset ℕ)) (x : ℕ) : Multiset ℕ :=
-  (P.filter (x ∈ ·)).map card
-
-private lemma mem_group {P : Multiset (Multiset ℕ)} {x m : ℕ}
-    (hP : ∀ b ∈ P, IsConstant b) : m ∈ group P x ↔ 0 < m ∧ replicate m x ∈ P := by
-  constructor
-  · intro hm
-    obtain ⟨b, hb, rfl⟩ := mem_map.mp hm
-    obtain ⟨hb, hx⟩ := mem_filter.mp hb
-    obtain ⟨y, l, hl, rfl⟩ := hP b hb
-    obtain rfl := eq_of_mem_replicate hx
-    simpa only [card_replicate] using And.intro hl hb
-  · rintro ⟨hm, hb⟩
-    exact mem_map.mpr ⟨_, mem_filter.mpr ⟨hb, mem_replicate.mpr ⟨hm.ne', rfl⟩⟩,
-      card_replicate _ _⟩
-
-private lemma count_group {P : Multiset (Multiset ℕ)} {x m : ℕ}
-    (hP : ∀ b ∈ P, IsConstant b) (hm : 0 < m) :
-    (group P x).count m = P.count (replicate m x) := by
-  unfold group
-  rw [count_map, filter_filter]
-  have hfilter : P.filter (fun b => m = b.card ∧ x ∈ b) = P.filter (replicate m x = ·) := by
-    refine filter_congr fun b hb => ?_
-    constructor
-    · rintro ⟨hcard, hx⟩
-      obtain ⟨y, l, _, rfl⟩ := hP b hb
-      obtain rfl := eq_of_mem_replicate hx
-      simp only [card_replicate] at hcard
-      rw [hcard]
-    · rintro rfl
-      exact ⟨(card_replicate m x).symm, mem_replicate.mpr ⟨hm.ne', rfl⟩⟩
-  rw [hfilter, ← count_eq_card_filter_eq]
-
--- At position `i`, rebuild each block using the common value `i + 1`.
-private def gather {k : ℕ} (sizes : Fin k → Multiset ℕ) : Multiset (Multiset ℕ) :=
-  (↑(List.finRange k) : Multiset (Fin k)).bind fun i =>
-    (sizes i).map fun m => replicate m (i.val + 1)
-
-private lemma mem_gather {k : ℕ} {sizes : Fin k → Multiset ℕ} {b : Multiset ℕ} :
-    b ∈ gather sizes ↔ ∃ i, ∃ m ∈ sizes i, replicate m (i.val + 1) = b := by
-  simp [gather]
-
-private lemma gather_constant {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) : ∀ b ∈ gather sizes, IsConstant b := by
-  intro b hb
-  obtain ⟨i, m, hm, rfl⟩ := mem_gather.mp hb
-  exact ⟨_, _, hpos i m hm, rfl⟩
-
-private lemma card_join_gather {k : ℕ} (sizes : Fin k → Multiset ℕ) :
-    (gather sizes).join.card = (List.ofFn fun i => (sizes i).sum).sum := by
-  simp only [gather, card_join, map_bind, sum_bind, map_map, Function.comp_apply,
-    card_replicate, map_id', map_coe, sum_coe, List.ofFn_eq_map]
-
-private lemma support_gather {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) (hne : ∀ i, sizes i ≠ 0) :
-    (gather sizes).join.toFinset = Finset.Icc 1 k := by
-  ext x
-  rw [mem_toFinset, mem_join, Finset.mem_Icc]
-  constructor
-  · rintro ⟨b, hb, hx⟩
-    obtain ⟨i, m, _, rfl⟩ := mem_gather.mp hb
-    obtain rfl := eq_of_mem_replicate hx
-    have := i.isLt
-    omega
-  · intro hx
-    let i : Fin k := ⟨x - 1, by omega⟩
-    have hi : i.val + 1 = x := by dsimp [i]; omega
-    obtain ⟨m, hm⟩ := Multiset.exists_mem_of_ne_zero (hne i)
-    exact ⟨_, mem_gather.mpr ⟨i, m, hm, rfl⟩, mem_replicate.mpr ⟨(hpos i m hm).ne', hi.symm⟩⟩
-
-private lemma count_gather {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) (i : Fin k) (m : ℕ) :
-    (gather sizes).count (replicate m (i.val + 1)) = (sizes i).count m := by
-  unfold gather
-  rw [count_bind]
-  have hterm : ∀ j : Fin k,
-      ((sizes j).map fun l => replicate l (j.val + 1)).count (replicate m (i.val + 1)) =
-        if j = i then (sizes i).count m else 0 := by
-    intro j
-    split_ifs with hj
-    · subst hj
-      exact count_map_eq_count' (fun l => replicate l (j.val + 1)) (sizes j)
-        (fun a b h => by simpa only [card_replicate] using congrArg card h) m
-    · rw [count_eq_zero]
-      intro hmem
-      obtain ⟨l, hl, heq⟩ := mem_map.mp hmem
-      have hval := ((replicate_eq_iff (hpos j l hl)).mp heq).2
-      exact hj (Fin.ext (Nat.add_right_cancel hval))
-  have hfinRange : (↑(List.finRange k) : Multiset (Fin k)) = (Finset.univ : Finset (Fin k)).val :=
-    rfl
-  rw [hfinRange]
-  change ∑ j : Fin k,
-      ((sizes j).map fun l => replicate l (j.val + 1)).count (replicate m (i.val + 1)) = _
-  simp [hterm]
-
-private lemma group_gather {k : ℕ} {sizes : Fin k → Multiset ℕ}
-    (hpos : ∀ i m, m ∈ sizes i → 0 < m) (i : Fin k) :
-    group (gather sizes) (i.val + 1) = sizes i := by
-  have hconst := gather_constant hpos
-  ext m
-  by_cases hm : 0 < m
-  · rw [count_group hconst hm, count_gather hpos i m]
-  · have hm0 : m = 0 := by omega
-    subst hm0
-    have h1 : (group (gather sizes) (i.val + 1)).count 0 = 0 :=
-      count_eq_zero.mpr fun h => by have := ((mem_group hconst).mp h).1; omega
-    have h2 : (sizes i).count 0 = 0 :=
-      count_eq_zero.mpr fun h => by have := hpos i 0 h; omega
-    rw [h1, h2]
-
-private lemma gather_group {P : Multiset (Multiset ℕ)} {k : ℕ}
-    (hconst : ∀ b ∈ P, IsConstant b) (hsupp : P.join.toFinset = Finset.Icc 1 k) :
-    gather (fun i : Fin k => group P (i.val + 1)) = P := by
-  have hpos : ∀ (i : Fin k) m, m ∈ group P (i.val + 1) → 0 < m :=
-    fun _ _ hm => ((mem_group hconst).mp hm).1
-  ext b
-  by_cases hb : ∃ (i : Fin k) (m : ℕ), 0 < m ∧ b = replicate m (i.val + 1)
-  · obtain ⟨i, m, hm, rfl⟩ := hb
-    rw [count_gather hpos i m, count_group hconst hm]
-  · have h1 : (gather (fun i : Fin k => group P (i.val + 1))).count b = 0 := by
-      rw [count_eq_zero]
-      intro hmem
-      obtain ⟨i, m, hm, rfl⟩ := mem_gather.mp hmem
-      exact hb ⟨i, m, hpos i m hm, rfl⟩
-    have h2 : P.count b = 0 := by
-      rw [count_eq_zero]
-      intro hmem
-      obtain ⟨x, m, hm, rfl⟩ := hconst b hmem
-      have hx : x ∈ P.join.toFinset :=
-        mem_toFinset.mpr (mem_join.mpr ⟨_, hmem, mem_replicate.mpr ⟨hm.ne', rfl⟩⟩)
-      rw [hsupp, Finset.mem_Icc] at hx
-      let i : Fin k := ⟨x - 1, by omega⟩
-      have hi : i.val + 1 = x := by dsimp [i]; omega
-      exact hb ⟨i, m, hm, by rw [hi]⟩
-    rw [h1, h2]
 
 private def parts {n : ℕ} (c : DoubleComposition n) (i : Fin c.1.length) : Multiset ℕ :=
   (c.2 i).parts
@@ -236,22 +90,11 @@ private lemma assemble_injective {n : ℕ} : Function.Injective (@assemble n) :=
 private lemma assemble_surjective {n : ℕ} : Function.Surjective (@assemble n) := by
   rintro ⟨P, hconst, hcard, k, hsupp⟩
   let sizes (x : ℕ) := group P (x + 1)
-  have hsum (i : Fin k) : 0 < (sizes i.val).sum := by
-    have hx : i.val + 1 ∈ P.join := by
-      rw [← mem_toFinset, hsupp, Finset.mem_Icc]
-      have := i.isLt
-      omega
-    obtain ⟨b, hb, hx⟩ := mem_join.mp hx
-    obtain ⟨x, m, hm, rfl⟩ := hconst b hb
-    have heq := eq_of_mem_replicate hx
-    have hmem : m ∈ sizes i.val :=
-      (mem_group hconst).mpr ⟨hm, by simpa only [heq] using hb⟩
-    exact hm.trans_le (le_sum_of_mem hmem)
   let c : Composition n :=
     ⟨List.ofFn fun i : Fin k => (sizes i.val).sum,
       fun hm => by
         obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hm
-        exact hsum i,
+        exact sum_group_pos hsupp i,
       by rw [← card_join_gather, gather_group hconst hsupp, hcard]⟩
   have hlen : c.length = k := List.length_ofFn
   have hsize (i : Fin c.length) : (sizes i.val).sum = c.blocksFun i := by
@@ -709,10 +552,14 @@ appears twice, equals the number of such partitions of $n$, with repetition allo
 even part is colored by a composition whose summands are all even. The same holds when each part
 $k$ is colored by a composition in $S$ with sum at most $k$.
 
+Naranjo and Ramírez assume every entry of every list in $S$ is positive; the broader statement
+for an arbitrary set $S$ of `List ℕ` closed under entrywise doubling and halving of all-even lists
+is derived here.
+
 Source: Beimar J. Naranjo and José L. Ramírez, *On Colored Partitions and Euler-Type
 Identities*, INTEGERS 26 (2026), Article A20, Theorem 5 (`integers-2026-A20-thm-5`). -/
 public theorem generalized_euler_partition_theorem (S : Set (List ℕ))
-    (hS : ∀ c ∈ S, ∀ x ∈ c, 0 < x) (hdouble : ∀ c ∈ S, c.map (2 * ·) ∈ S)
+    (hdouble : ∀ c ∈ S, c.map (2 * ·) ∈ S)
     (hhalf : ∀ c ∈ S, (∀ x ∈ c, Even x) → c.map (· / 2) ∈ S) (n : ℕ) :
     {M : Multiset (ℕ × List ℕ) | M.Nodup ∧ (∀ x ∈ M, 0 < x.1 ∧ x.2 ∈ S ∧ x.2.sum = x.1) ∧
         (M.map Prod.fst).sum = n}.ncard =
@@ -722,7 +569,6 @@ public theorem generalized_euler_partition_theorem (S : Set (List ℕ))
         (M.map Prod.fst).sum = n}.ncard =
       {M : Multiset (ℕ × List ℕ) | (∀ x ∈ M, 0 < x.1 ∧ x.2 ∈ S ∧ x.2.sum ≤ x.1 ∧
         (Even x.1 → ¬ ∀ y ∈ x.2, Even y)) ∧ (M.map Prod.fst).sum = n}.ncard := by
-  let _ := hS
   let dbl : ℕ × List ℕ → ℕ × List ℕ := fun x => (2 * x.1, x.2.map (2 * ·))
   let hlf : ℕ × List ℕ → ℕ × List ℕ := fun x => (x.1 / 2, x.2.map (· / 2))
   let Red : ℕ × List ℕ → Prop := fun x => Even x.1 ∧ ∀ y ∈ x.2, Even y
@@ -794,7 +640,7 @@ public theorem euler_partition_theorem_restrictedCompositions (ℓ n : ℕ) :
     obtain ⟨k, rfl⟩ := hev z hz
     omega
   simpa only [S, Set.mem_ofPred_eq, and_assoc] using
-    (generalized_euler_partition_theorem S hS hdouble hhalf n).1
+    (generalized_euler_partition_theorem S hdouble hhalf n).1
 
 open GeneralizedEulerBijection in
 /-- **Colored partitions with different parts.** A colored part is a pair $(m, j)$ of integers

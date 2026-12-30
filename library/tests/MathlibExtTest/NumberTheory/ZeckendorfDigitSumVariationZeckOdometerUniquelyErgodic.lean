@@ -69,4 +69,10 @@ private theorem invariant_measure_charges_both_digits :
   rintro ν ⟨hνprob, hνX, hνT, _, _⟩
   exact huniq ν ⟨hνprob, hνX, hνT⟩
 
+-- Every iterate of the odometer, such as adding three, is continuous.
+example : Continuous zeckOdometer^[3] := continuous_zeckOdometer.iterate 3
+
+-- The Zeckendorf-adic integers form a compact subset of the Cantor space.
+example : IsCompact zeckAdic := isClosed_zeckAdic.isCompact
+
 end MathlibExtTest.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerUniquelyErgodic

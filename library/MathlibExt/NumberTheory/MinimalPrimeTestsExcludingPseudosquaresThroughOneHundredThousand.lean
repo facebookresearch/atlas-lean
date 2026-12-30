@@ -141,9 +141,6 @@ private theorem symbol (n : ℕ) (i : Fin 11) : passes n i = true ↔ pass n (q 
   have : NeZero (q i) := ⟨qpos.ne'⟩
   rw [symbolOld, passIff]
 
-private def pack : List ℕ → ℕ :=
-  List.foldr (fun x acc ↦ x + 2 ^ 17 * acc) 0
-
 private def valBlock0 : Array ℕ :=
   #[670596786460954227882367782093405159441, 1755247601772508091083837049755039563865,
     1675494773872689666637157386171026898961, 5376065879280689444419391947183903342705,

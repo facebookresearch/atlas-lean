@@ -18,6 +18,7 @@ import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.NumberTheory.NumberField.Ideal.KummerDedekind
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.SelmerClosureInertiaAtTwentyThree
 
 /-!
 # A sextic two-division field and two Frobenius polynomials
@@ -30,105 +31,6 @@ the mod-two action; residue calculations distinguish the actions at two and thre
 namespace MetaMathlibExt
 open NumberField Module Polynomial Ideal
 noncomputable section
-private def rootPerm {F : Type*} [Field F] [Algebra ℚ F] (r : Fin 3 → F)
-    (inj : Function.Injective r) (stable : ∀ (σ : Gal(F/ℚ)) i, ∃ j, r j = σ (r i)) :
-    Gal(F/ℚ) →* Equiv.Perm (Fin 3) := by
-  let idx (σ : Gal(F/ℚ)) i := (stable σ i).choose
-  have E (σ i) : r (idx σ i) = σ (r i) := (stable σ i).choose_spec
-  exact { toFun := fun σ ↦ {
-            toFun := idx σ, invFun := idx σ⁻¹
-            left_inv := fun i ↦ inj (by rw [E, E]; exact σ.symm_apply_apply _)
-            right_inv := fun i ↦ inj (by rw [E, E]; exact σ.apply_symm_apply _) }
-          map_one' := Equiv.ext fun i ↦ inj (E 1 i)
-          map_mul' := fun a b ↦ Equiv.ext fun i ↦ inj (by
-            change r (idx (a * b) i) = r (idx a (idx b i)); rw [E, E, E]; rfl) }
-
-private lemma rootPerm_apply {F : Type*} [Field F] [Algebra ℚ F] (r : Fin 3 → F) (inj) (stable)
-    (σ : Gal(F/ℚ)) (i) : r (rootPerm r inj stable σ i) = σ (r i) := (stable σ i).choose_spec
-
-private lemma fullAction {F : Type*} [Field F] [NumberField F] [IsGalois ℚ F] (r : Fin 3 → F)
-    (inj : Function.Injective r) (stable : ∀ (σ : Gal(F/ℚ)) i, ∃ j, r j = σ (r i))
-    (gen : Algebra.adjoin ℚ (Set.range r) = ⊤) (tw : 2 ∣ finrank ℚ F) (th : 3 ∣ finrank ℚ F) :
-    ∃ ρ : Gal(F/ℚ) ≃* Equiv.Perm (Fin 3), ∀ σ i, r (ρ σ i) = σ (r i) := by
-  classical
-  let f := rootPerm r inj stable
-  have faithful : Function.Injective f := by
-    intro a b h; apply AlgEquiv.coe_toAlgHom_injective
-    apply AlgHom.ext_of_adjoin_eq_top gen; rintro _ ⟨i, rfl⟩
-    exact (rootPerm_apply r inj stable a i).symm.trans ((congrArg (fun u : Equiv.Perm
-      (Fin 3) ↦ r (u i)) h).trans (rootPerm_apply r inj stable b i))
-  have bound := Nat.card_le_card_of_injective f faithful
-  have size : Nat.card (Equiv.Perm (Fin 3)) = 6 := by rw [Nat.card_eq_fintype_card]; decide
-  rw [size, IsGalois.card_aut_eq_finrank] at bound
-  have six := (show Nat.Coprime 2 3 by decide).mul_dvd_of_dvd_of_dvd tw th
-  have pos := Module.finrank_pos (R:=ℚ) (M:=F)
-  have card : Nat.card Gal(F/ℚ) = Nat.card (Equiv.Perm (Fin 3)) := by
-    rw [size, IsGalois.card_aut_eq_finrank]; omega
-  have card' : Fintype.card Gal(F/ℚ) = Fintype.card (Equiv.Perm (Fin 3)) := by
-    simpa only [Nat.card_eq_fintype_card] using card
-  let ρ := MulEquiv.ofBijective f ((Fintype.bijective_iff_injective_and_card _).2 ⟨faithful, card'⟩)
-  exact ⟨ρ, rootPerm_apply r inj stable⟩
-
-private lemma two_dvd {F : Type*} [Field F] [NumberField F] (x : F) (n : ℕ) (hn : 0 < n)
-    (hx : x ^ 2 = -(n : F)) : 2 ∣ finrank ℚ F := by
-  let g : ℚ[X] := X ^ 2 + C (n : ℚ)
-  have d : g.natDegree = 2 := by dsimp [g]; compute_degree!
-  have irr : Irreducible g := irreducible_of_degree_le_three_of_not_isRoot (by simp [d])
-    (fun y ↦ by simp only [IsRoot, g, eval_add, eval_pow, eval_X, eval_C]; positivity)
-  have v : aeval x g = 0 := by simp [g, hx]
-  have min := minpoly.eq_of_irreducible_of_monic irr v (show g.Monic by dsimp [g]; monicity!)
-  rw [←d, min]; exact minpoly.degree_dvd (Algebra.IsIntegral.isIntegral x)
-
-private def f (R : Type*) [CommRing R] : R[X] := X ^ 3 + X + 1
-
-private lemma two_action {K : Type*} [Field K] [NumberField K] [IsGalois ℚ K]
-    (r : Fin 3 → 𝓞 K) (su : r 0 + r 1 + r 2 = 0) (pa : r 0 * r 1 + r 0 * r 2 + r 1 * r 2 = 1)
-    (pr : r 0 * r 1 * r 2 = -1) (gen : Algebra.adjoin ℚ (Set.range (fun i ↦ (r i : K))) = ⊤) :
-    ∃ ρ : Gal(K/ℚ) ≃* Equiv.Perm (Fin 3), ∀ σ i, r (ρ σ i) = σ • r i := by
-  let v (i : Fin 3) := (r i : K)
-  have s : v 0 + v 1 + v 2 = 0 := congrArg Subtype.val su
-  have a : v 0 * v 1 + v 0 * v 2 + v 1 * v 2 = 1 := congrArg Subtype.val pa
-  have b : v 0 * v 1 * v 2 = -1 := congrArg Subtype.val pr
-  let Δ := (v 0 - v 1) * (v 0 - v 2) * (v 1 - v 2)
-  have disc : Δ ^ 2 = -(31:K) := by
-    calc _ = (v 0 + v 1 + v 2) ^ 2 * (v 0 * v 1 + v 0 * v 2 + v 1 * v 2) ^ 2 -
-               4 * (v 0 * v 1 + v 0 * v 2 + v 1 * v 2) ^ 3 - 4 * (v 0 + v 1 + v 2) ^ 3 * (v 0
-                 * v 1 * v 2) -
-               27 * (v 0 * v 1 * v 2) ^ 2 + 18 * (v 0 + v 1 + v 2) * (v 0 * v 1 + v 0 * v 2
-                 + v 1 * v 2) * (v 0 * v 1 * v 2) := by dsimp [Δ]; ring
-         _ = _ := by rw [s, a, b]; norm_num
-  have dif : Δ ≠ 0 := by intro e; rw [e] at disc; norm_num at disc
-  have inj : Function.Injective v := by
-    intro i j he
-    fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; apply dif; dsimp [Δ]; simp_all)
-  have eq (x : K) : x ^ 3 + x + 1 = (x - v 0) * (x - v 1) * (x - v 2) := by
-    linear_combination x ^ 2 * s - x * a + b
-  have root (i) : v i ^ 3 + v i + 1 = 0 := by rw [eq]; fin_cases i <;> simp
-  have stable (σ : Gal(K/ℚ)) (i) : ∃ j, v j = σ (v i) := by
-    have h := congrArg σ (root i)
-    simp only [map_add, map_pow, map_one, map_zero] at h; rw [eq] at h
-    rcases mul_eq_zero.mp h with h|h
-    · rcases mul_eq_zero.mp h with h|h; exacts [⟨0, (sub_eq_zero.mp h).symm⟩, ⟨1,
-      (sub_eq_zero.mp h).symm⟩]
-    · exact ⟨2, (sub_eq_zero.mp h).symm⟩
-  have mon : (f ℤ).Monic := by dsimp [f]; monicity!
-  have modIrr : Irreducible (f (ZMod 2)) := irreducible_of_degree_le_three_of_not_isRoot
-    (by have d : (f (ZMod 2)).natDegree = 3 := by dsimp [f]; compute_degree!
-        simp [d]) (by
-          intro t; simpa [f,IsRoot] using (by decide : ∀ x : ZMod 2, x^3+x+1 ≠ 0) t)
-  have intIrr := mon.irreducible_of_irreducible_map (Int.castRingHom (ZMod 2)) _ (by simpa [f]
-    using modIrr)
-  have ratIrr : Irreducible (f ℚ) := by
-    simpa [f] using (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast
-      mon.isPrimitive).mp intIrr
-  have van : aeval (v 0) (f ℚ)=0 := by simpa [f] using root 0
-  have m := minpoly.eq_of_irreducible_of_monic ratIrr van (show (f ℚ).Monic by dsimp [f]; monicity!)
-  have deg : (f ℚ).natDegree = 3 := by dsimp [f]; compute_degree!
-  have th : 3 ∣ finrank ℚ K := by
-    rw [←deg, m]; exact minpoly.degree_dvd (Algebra.IsIntegral.isIntegral _)
-  obtain ⟨ρ, H⟩ := fullAction v inj stable gen (two_dvd Δ 31 (by decide) disc) th
-  exact ⟨ρ, fun σ i ↦ RingOfIntegers.ext (H σ i)⟩
-
 private def coordA {K : Type*} [Field K] (b : K) :=
   (60 * b ^ 5 + 441 * b ^ 4 + 700 * b ^ 3 + 3945 * b ^ 2 + 5368 * b + 4004) / 28983
 private def coordB {K : Type*} [Field K] (b : K) :=
@@ -368,7 +270,8 @@ public theorem sextic_two_division_field_and_frobenius {K : Type*} [Field K] [Nu
     · exact xx
     · exact yy
     · change z ∈ C; rw [show z = -(x+y) by linear_combination S]; exact C.neg_mem (C.add_mem xx yy)
-  obtain ⟨ρ, act⟩ := two_action r su pa pr gen
+  obtain ⟨ρ, act⟩ := exists_mulEquiv_perm_of_cubic_roots (p := 1) (q := 1) (by decide) (by decide)
+    (by norm_num) r su (by simpa using pa) (by simpa using pr) gen
   have rank : finrank ℚ K = 6 := by
     rw [←IsGalois.card_aut_eq_finrank, Nat.card_congr ρ.toEquiv, Nat.card_eq_fintype_card]; decide
   let g : ℚ[X] := X ^ 6 + 14 * X ^ 4 - 20 * X ^ 3 + 49 * X ^ 2 - 140 * X + 379

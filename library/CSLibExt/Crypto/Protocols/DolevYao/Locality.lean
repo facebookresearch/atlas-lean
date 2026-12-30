@@ -179,80 +179,53 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
       exact Or.inr ⟨huU, h1⟩
     rw [hfix] at hmem
     exact hmem
-  have key : ∀ {w : Msg A}
-      (d : Deducible (↑S : Set (Msg A)) w),
-      (w ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → w ∈ saturation S t) ∧
-      (∀ a b : Msg A, Msg.pair a b ∈ w.subterms →
-        Msg.pair a b ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
-        a ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → a ∈ saturation S t) ∧
-      (∀ a b : Msg A, Msg.pair a b ∈ w.subterms →
-        Msg.pair a b ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
-        b ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → b ∈ saturation S t) ∧
-      (∀ a k : Msg A, Msg.senc a k ∈ w.subterms →
-        Msg.senc a k ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
-        a ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → a ∈ saturation S t) ∧
-      (∀ a k : Msg A, Msg.aenc a (Msg.pk k) ∈ w.subterms →
-        Msg.aenc a (Msg.pk k) ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
-        a ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → a ∈ saturation S t) := by
+  let Reached (w : Msg A) : Prop :=
+    w ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) → w ∈ saturation S t
+  -- For a subterm outside the bound, record the conclusions of its decomposition rules.
+  let SubtermFacts (w : Msg A) : Prop :=
+    ∀ v ∈ w.subterms, v ∉ (↑(subtermSet (insert t S)) : Set (Msg A)) →
+      match v with
+      | .pair a b => Reached a ∧ Reached b
+      | .senc a _ => Reached a
+      | .aenc a (.pk _) => Reached a
+      | _ => True
+  have subtermFacts_of_mem {w v : Msg A} (hw : SubtermFacts w) (hv : v ∈ w.subterms) :
+      SubtermFacts v :=
+    fun u hu => hw u (Msg.subterms_trans hu hv)
+  have compose {m n w : Msg A} (hm : Reached m ∧ SubtermFacts m)
+      (hn : Reached n ∧ SubtermFacts n)
+      (hw : w = Msg.pair m n ∨ w = Msg.senc m n ∨ w = Msg.aenc m n) :
+      Reached w ∧ SubtermFacts w := by
+    have hsub : w.subterms = {w} ∪ m.subterms ∪ n.subterms := by
+      rcases hw with rfl | rfl | rfl <;> rfl
+    constructor
+    · intro hwB
+      have hmB := hBclosed w m hwB (by simp [hsub, Msg.mem_subterms_self])
+      have hnB := hBclosed w n hwB (by simp [hsub, Msg.mem_subterms_self])
+      exact hstep w hwB (Or.inl ⟨m, hm.1 hmB, n, hn.1 hnB, hw⟩)
+    · intro v hv hnot
+      simp only [hsub, Finset.mem_union, Finset.mem_singleton] at hv
+      rcases hv with (rfl | h) | h
+      · rcases hw with rfl | rfl | rfl
+        · exact ⟨hm.1, hn.1⟩
+        · exact hm.1
+        · cases n <;> simp [hm.1]
+      · exact hm.2 _ h hnot
+      · exact hn.2 _ h hnot
+  have key : ∀ {w : Msg A}, Deducible (↑S : Set (Msg A)) w → Reached w ∧ SubtermFacts w := by
     intro w d
     induction d
     case mem =>
       rename_i m hS
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro _
-        exact subset_saturation S t (Finset.mem_coe.mp hS)
-      · intro a b hst hnot _
-        exact absurd (hBclosed m _ (hSB m (Finset.mem_coe.mp hS)) hst) hnot
-      · intro a b hst hnot _
-        exact absurd (hBclosed m _ (hSB m (Finset.mem_coe.mp hS)) hst) hnot
-      · intro a k hst hnot _
-        exact absurd (hBclosed m _ (hSB m (Finset.mem_coe.mp hS)) hst) hnot
-      · intro a k hst hnot _
-        exact absurd (hBclosed m _ (hSB m (Finset.mem_coe.mp hS)) hst) hnot
+      refine ⟨fun _ => subset_saturation S t (Finset.mem_coe.mp hS), ?_⟩
+      intro v hv hnot
+      exact absurd (hBclosed m v (hSB m (Finset.mem_coe.mp hS)) hv) hnot
     case pair =>
       rename_i m n _d1 _d2 ih1 ih2
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro hpairB
-        have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ hpairB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hnB : n ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ hpairB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hmS : m ∈ saturation S t := ih1.1 hmB
-        have hnS : n ∈ saturation S t := ih2.1 hnB
-        refine hstep _ hpairB ?_
-        rw [oneStep_iff]
-        exact Or.inl ⟨m, n, rfl, hmS, hnS⟩
-      · intro a b h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · simp only [Msg.pair.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          exact ih1.1 haB
-        · exact ih1.2.1 a b h hnot haB
-        · exact ih2.2.1 a b h hnot haB
-      · intro a b h hnot hbB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · simp only [Msg.pair.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          exact ih2.1 hbB
-        · exact ih1.2.2.1 a b h hnot hbB
-        · exact ih2.2.2.1 a b h hnot hbB
-      · intro a k h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.2.1 a k h hnot haB
-        · exact ih2.2.2.2.1 a k h hnot haB
-      · intro a k h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.2.2 a k h hnot haB
-        · exact ih2.2.2.2.2 a k h hnot haB
+      exact compose ih1 ih2 (Or.inl rfl)
     case fst =>
       rename_i m n _d ih
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨?_, ?_⟩
       · intro hmB
         by_cases hpairB : Msg.pair m n ∈
           (↑(subtermSet (insert t S)) : Set (Msg A))
@@ -260,26 +233,11 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           refine hstep _ hmB ?_
           rw [oneStep_iff]
           exact Or.inr (Or.inl ⟨n, hpairS⟩)
-        · exact ih.2.1 m n (Msg.mem_subterms_self _) hpairB hmB
-      · intro a b h hnot haB
-        have h2 : Msg.pair a b ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.1 a b h2 hnot haB
-      · intro a b h hnot hbB
-        have h2 : Msg.pair a b ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.1 a b h2 hnot hbB
-      · intro a k h hnot haB
-        have h2 : Msg.senc a k ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.2.1 a k h2 hnot haB
-      · intro a k h hnot haB
-        have h2 : Msg.aenc a (Msg.pk k) ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.2.2 a k h2 hnot haB
+        · exact (ih.2 _ (Msg.mem_subterms_self _) hpairB).1 hmB
+      · exact subtermFacts_of_mem ih.2 (by simp [Msg.subterms, Msg.mem_subterms_self])
     case snd =>
       rename_i m n _d ih
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨?_, ?_⟩
       · intro hnB
         by_cases hpairB : Msg.pair m n ∈
           (↑(subtermSet (insert t S)) : Set (Msg A))
@@ -287,65 +245,14 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           refine hstep _ hnB ?_
           rw [oneStep_iff]
           exact Or.inr (Or.inr (Or.inl ⟨m, hpairS⟩))
-        · exact ih.2.2.1 m n (Msg.mem_subterms_self _) hpairB hnB
-      · intro a b h hnot haB
-        have h2 : Msg.pair a b ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.1 a b h2 hnot haB
-      · intro a b h hnot hbB
-        have h2 : Msg.pair a b ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.1 a b h2 hnot hbB
-      · intro a k h hnot haB
-        have h2 : Msg.senc a k ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.2.1 a k h2 hnot haB
-      · intro a k h hnot haB
-        have h2 : Msg.aenc a (Msg.pk k) ∈ (Msg.pair m n).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih.2.2.2.2 a k h2 hnot haB
+        · exact (ih.2 _ (Msg.mem_subterms_self _) hpairB).2 hnB
+      · exact subtermFacts_of_mem ih.2 (by simp [Msg.subterms, Msg.mem_subterms_self])
     case senc =>
       rename_i m k _d1 _d2 ih1 ih2
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro hsencB
-        have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ hsencB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hkB : k ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ hsencB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hmS : m ∈ saturation S t := ih1.1 hmB
-        have hkS : k ∈ saturation S t := ih2.1 hkB
-        refine hstep _ hsencB ?_
-        rw [oneStep_iff]
-        exact Or.inr (Or.inr (Or.inr (Or.inl ⟨m, k, rfl, hmS, hkS⟩)))
-      · intro a b h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.1 a b h hnot haB
-        · exact ih2.2.1 a b h hnot haB
-      · intro a b h hnot hbB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.1 a b h hnot hbB
-        · exact ih2.2.2.1 a b h hnot hbB
-      · intro a k' h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · simp only [Msg.senc.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          exact ih1.1 haB
-        · exact ih1.2.2.2.1 a k' h hnot haB
-        · exact ih2.2.2.2.1 a k' h hnot haB
-      · intro a k' h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.2.2 a k' h hnot haB
-        · exact ih2.2.2.2.2 a k' h hnot haB
+      exact compose ih1 ih2 (Or.inr (Or.inl rfl))
     case sdec =>
       rename_i m k _d1 _d2 ih1 ih2
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨?_, ?_⟩
       · intro hmB
         by_cases hsencB : Msg.senc m k ∈
           (↑(subtermSet (insert t S)) : Set (Msg A))
@@ -357,66 +264,14 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           refine hstep _ hmB ?_
           rw [oneStep_iff]
           exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨k, hsencS, hkS⟩))))
-        · exact ih1.2.2.2.1 m k (Msg.mem_subterms_self _) hsencB hmB
-      · intro a b h hnot haB
-        have h2 : Msg.pair a b ∈ (Msg.senc m k).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.1 a b h2 hnot haB
-      · intro a b h hnot hbB
-        have h2 : Msg.pair a b ∈ (Msg.senc m k).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.1 a b h2 hnot hbB
-      · intro a k' h hnot haB
-        have h2 : Msg.senc a k' ∈ (Msg.senc m k).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.2.1 a k' h2 hnot haB
-      · intro a k' h hnot haB
-        have h2 : Msg.aenc a (Msg.pk k') ∈ (Msg.senc m k).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.2.2 a k' h2 hnot haB
+        · exact ih1.2 _ (Msg.mem_subterms_self _) hsencB hmB
+      · exact subtermFacts_of_mem ih1.2 (by simp [Msg.subterms, Msg.mem_subterms_self])
     case aenc =>
       rename_i m k _d1 _d2 ih1 ih2
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · intro haencB
-        have hmB : m ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ haencB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hkB : k ∈ (↑(subtermSet (insert t S)) : Set (Msg A)) :=
-          hBclosed _ _ haencB (by simp [Msg.subterms, Msg.mem_subterms_self])
-        have hmS : m ∈ saturation S t := ih1.1 hmB
-        have hkS : k ∈ saturation S t := ih2.1 hkB
-        refine hstep _ haencB ?_
-        rw [oneStep_iff]
-        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-          (Or.inl ⟨m, k, rfl, hmS, hkS⟩)))))
-      · intro a b h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.1 a b h hnot haB
-        · exact ih2.2.1 a b h hnot haB
-      · intro a b h hnot hbB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.1 a b h hnot hbB
-        · exact ih2.2.2.1 a b h hnot hbB
-      · intro a k' h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · cases h
-        · exact ih1.2.2.2.1 a k' h hnot haB
-        · exact ih2.2.2.2.1 a k' h hnot haB
-      · intro a k' h hnot haB
-        simp only [Msg.subterms, Finset.mem_union, Finset.mem_singleton] at h
-        rcases h with (h | h) | h
-        · simp only [Msg.aenc.injEq] at h
-          obtain ⟨rfl, _⟩ := h
-          exact ih1.1 haB
-        · exact ih1.2.2.2.2 a k' h hnot haB
-        · exact ih2.2.2.2.2 a k' h hnot haB
+      exact compose ih1 ih2 (Or.inr (Or.inr rfl))
     case adec =>
       rename_i m k _d1 _d2 ih1 ih2
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨?_, ?_⟩
       · intro hmB
         by_cases haencB : Msg.aenc m (Msg.pk k) ∈
           (↑(subtermSet (insert t S)) : Set (Msg A))
@@ -430,23 +285,8 @@ theorem mem_saturation_of_deducible {A : Type u} [DecidableEq A] {S : Finset (Ms
           rw [oneStep_iff]
           exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
             (Or.inr ⟨k, haencS, hkS⟩)))))
-        · exact ih1.2.2.2.2 m k (Msg.mem_subterms_self _) haencB hmB
-      · intro a b h hnot haB
-        have h2 : Msg.pair a b ∈ (Msg.aenc m (Msg.pk k)).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.1 a b h2 hnot haB
-      · intro a b h hnot hbB
-        have h2 : Msg.pair a b ∈ (Msg.aenc m (Msg.pk k)).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.1 a b h2 hnot hbB
-      · intro a k' h hnot haB
-        have h2 : Msg.senc a k' ∈ (Msg.aenc m (Msg.pk k)).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.2.1 a k' h2 hnot haB
-      · intro a k' h hnot haB
-        have h2 : Msg.aenc a (Msg.pk k') ∈ (Msg.aenc m (Msg.pk k)).subterms :=
-          Msg.subterms_trans h (by simp [Msg.subterms, Msg.mem_subterms_self])
-        exact ih1.2.2.2.2 a k' h2 hnot haB
+        · exact ih1.2 _ (Msg.mem_subterms_self _) haencB hmB
+      · exact subtermFacts_of_mem ih1.2 (by simp [Msg.subterms, Msg.mem_subterms_self])
   exact (key h).1 htB
 
 /-- **Locality** (Cortier and Kremer, Proposition 3.2, with locality as in Definition 3.6,

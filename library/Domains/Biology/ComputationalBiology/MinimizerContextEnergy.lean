@@ -92,7 +92,7 @@ namespace Domains.Biology.ComputationalBiology.MinimizerContextEnergy
 
 open Finset Filter Topology
 open scoped BigOperators
-open MetaMathlibExt.WordCounting (card_image_range_succ)
+open MetaMathlibExt.WordCounting (card_blocks_eq_le card_image_range_succ)
 open Domains.Biology.ComputationalBiology.ModMinimizer
 open Domains.Biology.ComputationalBiology.ForwardSchemeDensity
 open Domains.Biology.ComputationalBiology.RandomMinimizerDensity
@@ -698,47 +698,6 @@ public theorem isEnergySpender_iff [Fintype α] [DecidableEq α] {w k : ℕ} (hw
 
 /-! ### Probability of energy savers and spenders -/
 
-private theorem card_tmer_eq_le [Fintype α] [DecidableEq α] {n t x y : ℕ} (hxy : x < y)
-    (hx : x + t ≤ n) (hy : y + t ≤ n) :
-    (univ.filter fun s : Fin n → α => tmer s t x hx = tmer s t y hy).card ≤
-      Fintype.card α ^ (n - t) := by
-  let g : Fin (n - t) → Fin n := fun q =>
-    if h : (q : ℕ) < y then ⟨q, by omega⟩ else ⟨q + t, by omega⟩
-  have hinj : Set.InjOn (fun s : Fin n → α => fun q => s (g q))
-      (univ.filter fun s : Fin n → α => tmer s t x hx = tmer s t y hy : Finset _) := by
-    intro s hs s' hs' hss
-    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hs hs'
-    have key : ∀ v : ℕ, ∀ hv : v < n, s ⟨v, hv⟩ = s' ⟨v, hv⟩ := by
-      intro v
-      induction v using Nat.strong_induction_on with
-      | _ v ih =>
-        intro hv
-        by_cases h1 : v < y
-        · have := congrFun hss ⟨v, by omega⟩
-          simpa [g, h1] using this
-        by_cases h2 : y + t ≤ v
-        · have := congrFun hss ⟨v - t, by omega⟩
-          have hg : g ⟨v - t, by omega⟩ = ⟨v, hv⟩ := by
-            simp only [g, show ¬ (v - t < y) by omega, ↓reduceDIte]
-            ext
-            simp only
-            omega
-          simpa [hg] using this
-        · have e1 : s ⟨x + (v - y), by omega⟩ = s ⟨y + (v - y), by omega⟩ :=
-            congrFun hs ⟨v - y, by omega⟩
-          have e2 : s' ⟨x + (v - y), by omega⟩ = s' ⟨y + (v - y), by omega⟩ :=
-            congrFun hs' ⟨v - y, by omega⟩
-          have hp : (⟨v, hv⟩ : Fin n) = ⟨y + (v - y), by omega⟩ := Fin.ext (by simp; omega)
-          rw [hp, ← e1, ← e2]
-          exact ih _ (by omega) _
-    funext p
-    exact key p.1 p.2
-  calc (univ.filter fun s : Fin n → α => tmer s t x hx = tmer s t y hy).card
-      ≤ (univ : Finset (Fin (n - t) → α)).card :=
-        Finset.card_le_card_of_injOn _ (fun _ _ => mem_univ _) hinj
-    _ = Fintype.card α ^ (n - t) := by
-        rw [card_univ, Fintype.card_fun, Fintype.card_fin]
-
 private theorem uniformProb_le_of_card_le [Fintype α] {n e : ℕ} (P : (Fin n → α) → Prop)
     [DecidablePred P] (N : ℕ) (hn : e ≤ n) (hn0 : 0 < n)
     (hP : (univ.filter P).card ≤ N * Fintype.card α ^ (n - e)) :
@@ -784,7 +743,11 @@ public theorem uniformProb_isEnergySaver_le [Fintype α] [DecidableEq α] {w k :
       ≤ (univ.biUnion Q).card := card_le_card hsub
     _ ≤ ∑ x : Fin w, (Q x).card := card_biUnion_le
     _ ≤ ∑ _x : Fin w, Fintype.card α ^ (w + k - k) :=
-        sum_le_sum fun x _ => card_tmer_eq_le (by have := x.2; omega) _ _
+        sum_le_sum fun x _ => by
+          have h := card_blocks_eq_le (α := α) (n := w + k) (t := k) x.2 le_rfl
+          rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h
+          exact le_trans (card_le_card (monotone_filter_right univ
+            fun _ _ e j _ _ => congrFun e j)) h
     _ = w * Fintype.card α ^ (w + k - k) := by
         rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
 
@@ -829,8 +792,11 @@ public theorem uniformProb_isEnergySpender_le [Fintype α] [DecidableEq α] {w k
       _ ≤ (∑ y : Fin (w + 1), ∑ x : Fin y, (Q y x).card) * 2 :=
           Nat.mul_le_mul_right _ (card_biUnion_le.trans (sum_le_sum fun y _ => card_biUnion_le))
       _ ≤ (∑ y : Fin (w + 1), ∑ _x : Fin y, Fintype.card α ^ (w + k - k)) * 2 :=
-          Nat.mul_le_mul_right _ (sum_le_sum fun y _ => sum_le_sum fun x _ =>
-            card_tmer_eq_le x.2 _ _)
+          Nat.mul_le_mul_right _ (sum_le_sum fun y _ => sum_le_sum fun x _ => by
+            have h := card_blocks_eq_le (α := α) (n := w + k) (t := k) x.2 (by omega)
+            rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h
+            exact le_trans (card_le_card (monotone_filter_right univ
+              fun _ _ e j _ _ => congrFun e j)) h)
       _ = w * (w + 1) * Fintype.card α ^ (w + k - k) := by
           simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
           rw [← sum_mul, mul_comm _ (Fintype.card α ^ _), mul_assoc, hgauss]

@@ -70,12 +70,6 @@ private theorem measurePreserving_comp_embedding (μ : Measure α) [IsProbabilit
   rw [← h₁.map_eq, Measure.map_map hf h₁.measurable]
   exact h₂.map_eq
 
-private theorem integral_comp_measurePreserving {X Y : Type*} [MeasurableSpace X]
-    [MeasurableSpace Y] {P : Measure X} {Q : Measure Y} {Φ : X → Y}
-    (hΦ : MeasurePreserving Φ P Q) {F : Y → ℝ} (hF : AEStronglyMeasurable F Q) :
-    ∫ x, F (Φ x) ∂P = ∫ y, F y ∂Q := by
-  rw [← integral_map hΦ.aemeasurable (hΦ.map_eq.symm ▸ hF), hΦ.map_eq]
-
 private theorem memLp_uStatistic (μ : Measure α) [IsProbabilityMeasure μ] {m n : ℕ}
     {h : (Fin m → α) → ℝ} (hh : MemLp h 2 (Measure.pi fun _ => μ)) :
     MemLp (uStatistic h) 2 (Measure.pi fun _ : Fin n => μ) := by
@@ -226,7 +220,7 @@ theorem tendstoInDistribution_uStatistic {α : Type*} [MeasurableSpace α]
   have hvar : Var[X 0; P] = v := by
     rw [(hφ 0).variance_fun_comp hgm.aemeasurable, hv, variance_congr hGg]
   have hmean : P[X 0] = θ := by
-    rw [integral_comp_measurePreserving (hφ 0) hgm.aestronglyMeasurable,
+    rw [integral_comp_of_measurePreserving_aesm (hφ 0) hgm.aestronglyMeasurable,
       ← integral_congr_ae hGg, integral_hoeffdingProj_one μ hh]
   -- The central limit theorem for the projection terms, scaled by `m`.
   have hclt := (tendstoInDistribution_inv_sqrt_mul_sum_sub HasLaw.id hX0 hindep
@@ -268,7 +262,7 @@ theorem tendstoInDistribution_uStatistic {α : Type*} [MeasurableSpace α]
     have hint (n : ℕ) : ∫ ω, D n (fun i : Fin n => ω i) ^ 2 ∂P =
         (n : ℝ) * ∫ x, (uStatistic h x - hajekProjection μ h x) ^ 2
           ∂(Measure.pi fun _ : Fin n => μ) := by
-      rw [integral_comp_measurePreserving (hr n) (F := fun x => D n x ^ 2)
+      rw [integral_comp_of_measurePreserving_aesm (hr n) (F := fun x => D n x ^ 2)
           ((hDm n).aestronglyMeasurable.pow 2),
         ← integral_const_mul]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)

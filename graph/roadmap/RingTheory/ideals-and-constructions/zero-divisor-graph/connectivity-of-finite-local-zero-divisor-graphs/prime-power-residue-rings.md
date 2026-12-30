@@ -17,8 +17,7 @@ The numerical statement concerns the graph on **nonzero** zero divisors and the 
 
 - [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md)
 - [One annihilator witness forces equality of the cut parameters](annihilator-witness.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 
 ## Expansion
 

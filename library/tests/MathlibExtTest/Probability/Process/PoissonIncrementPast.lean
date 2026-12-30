@@ -19,7 +19,7 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMe
   {N : ℝ≥0 → Ω → ℕ} {r s t : ℝ≥0}
 
 -- The past can include observations at both the start of the interval and an earlier time.
-example (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ u, Measurable (N u))
+example (hN : IsPoissonProcess N r P) (hm : ∀ u, Measurable (N u))
     (hst : s ≤ t) (u : ℝ≥0) (hu : u ≤ s) (a b : ℝ) :
     let D := fun ω ↦ (N t ω : ℝ) - N s ω
     let A := {ω | a ≤ (N u ω : ℝ)} ∩ {ω | (N s ω : ℝ) ≤ b}
@@ -27,15 +27,15 @@ example (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ u, Measurable (N u)
   intro D A
   have hmR (v) : Measurable (fun ω ↦ (N v ω : ℝ)) :=
     (measurable_of_countable (Nat.cast : ℕ → ℝ)).comp (hm v)
-  have h := (hN.indep_future_increment_natural_past hr hm hst).1
+  have h := (hN.indep_future_increment_natural_past hm hst).1
   apply (Indep_iff _ _ _).mp h
   · exact ⟨_, measurableSet_Ioi, rfl⟩
   · exact ((measurable_naturalFiltration hmR hu) measurableSet_Ici).inter
       ((measurable_naturalFiltration hmR (le_refl s)) measurableSet_Iic)
 
 -- A zero-length interval is allowed at any observation time.
-example (hN : IsPoissonProcess N r P) (hr : 0 < r) (hm : ∀ u, Measurable (N u)) :
+example (hN : IsPoissonProcess N r P) (hm : ∀ u, Measurable (N u)) :
     Indep (MeasurableSpace.comap (fun _ : Ω ↦ (0 : ℝ)) inferInstance)
       (naturalFiltration (fun u ω ↦ (N u ω : ℝ))
         (fun u ↦ (measurable_of_countable _).comp (hm u)) s) P := by
-  simpa only [sub_self] using (hN.indep_future_increment_natural_past hr hm (le_refl s)).1
+  simpa only [sub_self] using (hN.indep_future_increment_natural_past hm (le_refl s)).1

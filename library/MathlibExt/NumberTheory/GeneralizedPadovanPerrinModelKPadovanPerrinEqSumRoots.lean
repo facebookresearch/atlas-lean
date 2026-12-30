@@ -59,7 +59,7 @@ private theorem kPadovanPerrin_separable_aux (k : ℕ) (hk : 2 ≤ k) :
     (X ^ 3 - X - C (k : ℂ)).Separable := by
   have hkq : (2 : ℚ) ≤ (k : ℚ) := by exact_mod_cast hk
   have hsq : (4 : ℚ) ≤ (k : ℚ) ^ 2 := by nlinarith [hkq]
-  have h := padovanPerrin_charPoly_separable_of_p_eq_one 1 k 2 zero_lt_one (by omega) zero_lt_two
+  have h := padovanPerrin_charPoly_separable_of_p_eq_one 1 k 2 zero_lt_one zero_lt_two
     (by norm_num; nlinarith [hsq])
   rwa [show (2 : ℕ) + 1 = 3 by rfl, Nat.cast_one, C_1, one_mul] at h
 

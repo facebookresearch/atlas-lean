@@ -23,20 +23,16 @@ example {u : ℕ → ℝ} {L : ℝ} (h : Tendsto u atTop (𝓝 L)) :
 -- Interpolating a corner function at both endpoints, with exact agreement for every n.
 example : ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval x) abs atTop (Icc (-1) 1) ∧
     ∀ n, (p n).eval (-1) = 1 ∧ (p n).eval 1 = 1 := by
-  have hs : (({-1, 1} : Finset ℝ) : Set ℝ) ⊆ Icc (-1) 1 := by
-    intro x hx
-    simp at hx
-    rcases hx with rfl | rfl <;> norm_num
   obtain ⟨p, hp, he⟩ := exists_tendstoUniformlyOn_polynomial_interpolating
-    continuous_abs.continuousOn _ hs
+    (a := -1) (b := 1) continuous_abs.continuousOn {-1, 1}
   exact ⟨p, hp, fun n => ⟨by simpa using he n (-1) (by simp), by simpa using he n 1 (by simp)⟩⟩
 
 -- With no nodes the constraint is vacuous, even on a degenerate interval.
 example : ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval x) id atTop (Icc 4 4) := by
   obtain ⟨p, h, _⟩ := exists_tendstoUniformlyOn_polynomial_interpolating
-    (a := (4 : ℝ)) (b := 4) continuousOn_id ∅ (by simp)
+    (a := (4 : ℝ)) (b := 4) continuousOn_id ∅
   exact ⟨p, h⟩
 
 example : ∃ p : ℕ → ℝ[X], TendstoUniformlyOn (fun n x => (p n).eval x) abs atTop (Icc (-2) 2) ∧
     ∀ n, (p n).eval 0 = 0 :=
-  exists_tendstoUniformlyOn_abs_eval_zero (a := 2) (by norm_num)
+  exists_tendstoUniformlyOn_abs_eval_zero (a := 2)

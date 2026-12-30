@@ -273,7 +273,11 @@ private lemma one_sub_one_add_mul_exp_neg_le {p : ℝ} (hp : 0 ≤ p) :
   simp at this
   linarith
 
-private lemma exp_neg_le_quadratic {p : ℝ} (hp : 0 ≤ p) :
+/-- **For $p \ge 0$, $e^{-p}$ is at most $1 - p + p^2/2$.** For every real $p \ge 0$,
+$$e^{-p} \le 1 - p + \frac{p^2}{2}.$$
+
+Source: derived here. -/
+lemma exp_neg_le_quadratic {p : ℝ} (hp : 0 ≤ p) :
     Real.exp (-p) ≤ 1 - p + p ^ 2 / 2 := by
   have h := Real.quadratic_le_exp_of_nonneg hp
   have hexp : Real.exp (-p) * Real.exp p = 1 := by

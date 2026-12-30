@@ -441,25 +441,6 @@ private theorem croch_prefix_cover {A T : Type*} (f : A → List T)
         · rw [hzt, htp]
           simp [List.append_assoc]
 
-private theorem croch_prefix_cover_or_tail {A T : Type*} (f : A → List T)
-    (hne : ∀ a, f a ≠ []) {z : List T} (hz : z ≠ []) (w : List A) (C : List T)
-    (hp : z.IsPrefix (w.flatMap f ++ C)) :
-    (∃ l a r p s, w = l ++ a :: r ∧ f a = p ++ s ∧
-      z = l.flatMap f ++ p ∧ p ≠ []) ∨
-      ∃ p s, C = p ++ s ∧ z = w.flatMap f ++ p ∧ p ≠ [] := by
-  by_cases hlen : z.length ≤ (w.flatMap f).length
-  · exact Or.inl (croch_prefix_cover f hne hz ((List.isPrefix_append_of_length hlen).mp hp))
-  · right
-    obtain ⟨q, hq⟩ := hp
-    rcases List.append_eq_append_iff.mp hq with ⟨s, hws, -⟩ | ⟨t, hzt, hC⟩
-    · have hwlen := congrArg List.length hws
-      simp only [List.length_append] at hwlen
-      omega
-    · refine ⟨t, q, hC, hzt, ?_⟩
-      rintro rfl
-      simp only [List.append_nil] at hzt
-      exact hlen (le_of_eq (congrArg List.length hzt))
-
 private theorem croch_proper_prefix_cut_or_tail {A T : Type*} (f : A → List T)
     (w : List A) (C : List T) {z q : List T} (hq : q ≠ [])
     (hcut : z ++ q = w.flatMap f ++ C) :

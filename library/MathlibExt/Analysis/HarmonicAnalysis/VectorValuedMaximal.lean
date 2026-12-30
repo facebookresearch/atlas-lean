@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.HarmonicAnalysis.VectorValuedMaximalWanted
 open MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal
 
 -- First-crossing intervals for levels at or above a fixed bottom level.
-private theorem weak_above (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (c : ℝ≥0∞) (a : ℤ) :
+private theorem weak_above (f w : ℝ → ℝ≥0∞) (c : ℝ≥0∞) (a : ℤ) :
     c * (∫⁻ x in {x | ∃ n : ℕ, c < dyadicAverage (a + n) f x}, w x) ≤
       ∫⁻ x, f x * dyadicMaximalFunction w x := by
   classical
@@ -79,7 +79,7 @@ private theorem weak_above (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (c : �
     _ ≤ (∫⁻ z in Q i, f z) * (⨍⁻ z in Q i, w z) := by
       rw [mul_comm c, ← measure_mul_setLAverage f hfin]
       gcongr
-    _ = ∫⁻ z in Q i, f z * (⨍⁻ y in Q i, w y) := (lintegral_mul_const _ hf).symm
+    _ ≤ ∫⁻ z in Q i, f z * (⨍⁻ y in Q i, w y) := lintegral_mul_const_le _ _
     _ ≤ _ := by
       apply setLIntegral_mono' (hm i)
       intro z hz
@@ -87,7 +87,7 @@ private theorem weak_above (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (c : �
       refine le_trans ?_ (le_iSup (fun k => dyadicAverage k w z) (a + i.val.1))
       simp only [dyadicAverage, mem_dyadicInterval_iff.mp hz, eNorm_eq_self, Q, le_refl]
 
-private theorem weighted_weak (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (c : ℝ≥0∞) :
+private theorem weighted_weak (f w : ℝ → ℝ≥0∞) (c : ℝ≥0∞) :
     c * (∫⁻ x in {x | c < dyadicMaximalFunction f x}, w x) ≤
       ∫⁻ x, f x * dyadicMaximalFunction w x := by
   let W (N : ℕ) := {x | ∃ n : ℕ, c < dyadicAverage (-(N : ℤ) + n) f x}
@@ -113,7 +113,7 @@ private theorem weighted_weak (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (c 
   apply iSup_le
   intro N
   rw [withDensity_apply _ (hm N)]
-  exact weak_above f w hf c (-N)
+  exact weak_above f w c (-N)
 
 private noncomputable abbrev kernel (r t : ℝ) := ENNReal.ofReal (r * t ^ (r - 1))
 
@@ -161,7 +161,7 @@ private theorem weak_tail (f w : ℝ → ℝ≥0∞) (hf : Measurable f) (s : �
     simp only [eNorm_eq_self] at ha
     exact hk.not_ge (ha.trans ((add_le_add_left hle s).trans_eq (mul_two s).symm))
   refine (mul_le_mul_of_nonneg_left (lintegral_mono_set sub) zero_le).trans
-    ((weighted_weak g w (hf.indicator hs) s).trans_eq ?_)
+    ((weighted_weak g w s).trans_eq ?_)
   rw [← lintegral_indicator hs]
   apply lintegral_congr
   intro x
@@ -213,63 +213,208 @@ local notation "M" => dyadicMaximalFunction
 
 private noncomputable abbrev scalarConst (p : ℝ) := ENNReal.ofReal ((p / (p - 1)) ^ p)
 
-private theorem scalar {f : ℝ → ℝ≥0∞} (hf : Measurable f) {p : ℝ} (hp : 1 < p) :
+private theorem scalar {f : ℝ → ℝ≥0∞} (hf : AEMeasurable f) {p : ℝ} (hp : 1 < p) :
     ∫⁻ x, M f x ^ p ≤ scalarConst p * ∫⁻ x, f x ^ p := by
   simpa only [eNorm_eq_self] using lintegral_rpow_dyadicMaximalFunction_le
-    (f := f) (by simpa only [eNorm_eq_self] using hf.aemeasurable) hp
+    (f := f) (by simpa only [eNorm_eq_self] using hf) hp
 
 private noncomputable abbrev powerSum (s : Finset ℕ) (f : ℕ → ℝ → ℝ≥0∞) (q : ℝ) (x : ℝ) :=
   ∑ i ∈ s, f i x ^ q
 
 private theorem measurable_powerSum (s : Finset ℕ) {f : ℕ → ℝ → ℝ≥0∞}
-    (hf : ∀ i, Measurable (f i)) (q : ℝ) : Measurable (powerSum s f q) :=
-  Finset.measurable_fun_sum s fun i _ => (hf i).pow_const _
+    (hf : ∀ i ∈ s, Measurable (f i)) (q : ℝ) : Measurable (powerSum s f q) :=
+  Finset.measurable_fun_sum s fun i hi => (hf i hi).pow_const _
 
-private theorem weighted_sum (s : Finset ℕ) {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i, Measurable (f i))
+private theorem weighted_sum (s : Finset ℕ) {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i ∈ s, Measurable (f i))
     {w : ℝ → ℝ≥0∞} (hw : Measurable w) {q : ℝ} (hq : 1 < q) :
     ∫⁻ x, powerSum s (fun i => M (f i)) q x * w x ≤
       weightedConst q * ∫⁻ x, powerSum s f q x * M w x := by
   simp only [powerSum, Finset.sum_mul]
   rw [lintegral_finsetSum, lintegral_finsetSum, Finset.mul_sum]
-  · exact Finset.sum_le_sum fun i _ => weighted_strong (hf i) hw hq
-  · exact fun i _ => ((hf i).pow_const q).mul (measurable_dyadicMaximalFunction w)
+  · exact Finset.sum_le_sum fun i hi => weighted_strong (hf i hi) hw hq
+  · exact fun i hi => ((hf i hi).pow_const q).mul (measurable_dyadicMaximalFunction w)
   · exact fun i _ => ((measurable_dyadicMaximalFunction _).pow_const q).mul hw
 
-private theorem diagonal (s : Finset ℕ) {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i, Measurable (f i))
+private theorem diagonal (s : Finset ℕ) {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i ∈ s, AEMeasurable (f i))
     {p : ℝ} (hp : 1 < p) :
     ∫⁻ x, powerSum s (fun i => M (f i)) p x ≤ scalarConst p * ∫⁻ x, powerSum s f p x := by
   unfold powerSum
-  rw [lintegral_finsetSum, lintegral_finsetSum, Finset.mul_sum]
-  · exact Finset.sum_le_sum fun i _ => scalar (hf i) hp
-  · exact fun i _ => (hf i).pow_const p
-  · exact fun i _ => (measurable_dyadicMaximalFunction _).pow_const p
+  rw [lintegral_finsetSum', lintegral_finsetSum', Finset.mul_sum]
+  · exact Finset.sum_le_sum fun i hi => scalar (hf i hi) hp
+  · exact fun i hi => (hf i hi).pow_const p
+  · exact fun i _ => ((measurable_dyadicMaximalFunction _).pow_const p).aemeasurable
 
-private theorem sum_energy_finite {r : ℝ} (hr : 1 < r) (s : Finset ℕ) {g : ℕ → ℝ → ℝ≥0∞}
-    (hg : ∀ i, Measurable (g i)) (hfin : ∀ i ∈ s, (∫⁻ x, g i x ^ r) < ∞) :
+private theorem sum_energy_finite {r : ℝ} (hr : 0 < r) (s : Finset ℕ) {g : ℕ → ℝ → ℝ≥0∞}
+    (hg : ∀ i ∈ s, AEMeasurable (g i)) (hfin : ∀ i ∈ s, (∫⁻ x, g i x ^ r) < ∞) :
     (∫⁻ x, (∑ i ∈ s, g i x) ^ r) < ∞ := by
   induction s using Finset.induction_on with
-  | empty => simp [ENNReal.zero_rpow_of_pos (zero_lt_one.trans hr)]
+  | empty => simp [ENNReal.zero_rpow_of_pos hr]
   | insert i s hi ih =>
     simp only [Finset.sum_insert hi]
-    exact ENNReal.lintegral_rpow_add_lt_top_of_lintegral_rpow_lt_top
-      (hg i).aemeasurable (hfin i (Finset.mem_insert_self _ _))
-      (ih fun j hj => hfin j (Finset.mem_insert_of_mem hj)) hr.le
+    have ih' := ih (fun j hj => hg j (Finset.mem_insert_of_mem hj))
+      fun j hj => hfin j (Finset.mem_insert_of_mem hj)
+    rcases le_or_gt 1 r with h1 | h1
+    · exact ENNReal.lintegral_rpow_add_lt_top_of_lintegral_rpow_lt_top
+        (hg i (Finset.mem_insert_self _ _)) (hfin i (Finset.mem_insert_self _ _)) ih' h1
+    · refine (lintegral_mono fun x => ENNReal.rpow_add_le_add_rpow _ _ hr.le h1.le).trans_lt ?_
+      rw [lintegral_add_left' ((hg i (Finset.mem_insert_self _ _)).pow_const r)]
+      exact ENNReal.add_lt_top.mpr ⟨hfin i (Finset.mem_insert_self _ _), ih'⟩
 
-private theorem cancel_energy {X K : ℝ≥0∞} {r u : ℝ} (hru : r.HolderConjugate u) (hX : X ≠ ∞)
-    (h : X ≤ K * X ^ u⁻¹) : X ≤ K ^ r := by
+private theorem cancel_energy {X K : ℝ≥0∞} {r u : ℝ} (hr : 0 < r) (hru : r⁻¹ + u⁻¹ = 1)
+    (hX : X ≠ ∞) (h : X ≤ K * X ^ u⁻¹) : X ≤ K ^ r := by
   rcases eq_or_ne X 0 with rfl | h₀
   · exact zero_le
-  apply (ENNReal.rpow_inv_le_iff hru.pos).mp
+  apply (ENNReal.rpow_inv_le_iff hr).mp
   apply (ENNReal.mul_le_mul_iff_left (ENNReal.rpow_pos (pos_iff_ne_zero.2 h₀) hX).ne'
-    (ENNReal.rpow_ne_top_of_nonneg hru.symm.inv_nonneg hX)).mp
-  rwa [← ENNReal.rpow_add _ _ h₀ hX, hru.inv_add_inv_eq_one, ENNReal.rpow_one]
+    (ENNReal.rpow_ne_top_of_ne_zero h₀ hX)).mp
+  rwa [← ENNReal.rpow_add _ _ h₀ hX, hru, ENNReal.rpow_one]
 
--- When p/q > 1, test the finite sum against its (p/q - 1)-st power.
-private theorem outer_large {p q : ℝ} (hq : 1 < q) (hpq : q < p) :
+private theorem maximal_factor {f g h : ℝ → ℝ≥0∞} (hg : AEMeasurable g) (hh : AEMeasurable h)
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
+    (hfac : ∀ y, f y ≤ g y ^ a * h y ^ b) (x : ℝ) :
+    M f x ≤ M g x ^ a * M h x ^ b := by
+  refine iSup_le fun k => ?_
+  calc
+    dyadicAverage k f x ≤ dyadicAverage k g x ^ a * dyadicAverage k h x ^ b := by
+      simp only [dyadicAverage, eNorm_eq_self, laverage]
+      exact (lintegral_mono hfac).trans
+        (ENNReal.lintegral_mul_norm_pow_le (hg.restrict.smul_measure _) (hh.restrict.smul_measure _)
+          ha hb hab)
+    _ ≤ _ := by
+      apply mul_le_mul' (ENNReal.rpow_le_rpow (le_iSup (fun j => dyadicAverage j g x) k) ha)
+        (ENNReal.rpow_le_rpow (le_iSup (fun j => dyadicAverage j h x) k) hb)
+
+-- Interpolate the diagonal bound and the pointwise supremum bound by factoring the input.
+private theorem outer_small {p q : ℝ} (hp : 1 < p) (hpq : p ≤ q) (s : Finset ℕ)
+    {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i, Measurable (f i)) :
+    ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) ≤
+      scalarConst p * ∫⁻ x, powerSum s f q x ^ (p / q) := by
+  have key : ∀ {f : ℕ → ℝ → ℝ≥0∞}, (∀ i, Measurable (f i)) → (∀ i x, f i x ≠ ∞) →
+      ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) ≤
+        scalarConst p * ∫⁻ x, powerSum s f q x ^ (p / q) := by
+    intro f hf hft
+    let a := p / q
+    let b := 1 - a
+    have hp₀ := zero_lt_one.trans hp
+    have hq₀ := hp₀.trans_le hpq
+    have ha : 0 < a := div_pos hp₀ hq₀
+    have hb : 0 ≤ b := sub_nonneg.mpr ((div_le_one hq₀).mpr hpq)
+    have hab : a + b = 1 := by dsimp [b]; ring
+    have haq : a * q = p := div_mul_cancel₀ _ hq₀.ne'
+    have hpa : p⁻¹ * a = q⁻¹ := by dsimp [a]; field_simp
+    have hqp : q⁻¹ * p = a := by dsimp [a]; ring
+    -- Write each coordinate as gᵢᵃ Hᵇ, with H the pointwise ℓ^q norm. Both Hᵖ and
+    -- the sum of the gᵢᵖ equal Fᵃ, so the two scalar bounds have the same right-hand side.
+    let F := powerSum s f q
+    let H := fun x => F x ^ q⁻¹
+    let g := fun i x => (f i x ^ q / F x ^ b) ^ p⁻¹
+    have hF := measurable_powerSum s (fun i _ => hf i) q
+    have hH : Measurable H := hF.pow_const _
+    have hg (i) : Measurable (g i) := (((hf i).pow_const q).div (hF.pow_const b)).pow_const _
+    have hFt (x) : F x ≠ ∞ := ENNReal.sum_ne_top.mpr fun i _ =>
+      ENNReal.rpow_ne_top_of_nonneg hq₀.le (hft i x)
+    have hg_sum (x) : powerSum s g p x = F x ^ a := by
+      simp only [powerSum, g, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp₀.ne', ENNReal.rpow_one,
+        div_eq_mul_inv, ← Finset.sum_mul]
+      change F x / F x ^ b = F x ^ a
+      rcases eq_or_ne (F x) 0 with hz | hz
+      · simp [hz, ENNReal.zero_rpow_of_pos ha]
+      · calc
+          _ = F x ^ (1 - b) := by
+            rw [ENNReal.rpow_sub 1 b hz (hFt x), ENNReal.rpow_one]
+          _ = _ := by rw [show 1 - b = a by dsimp [b]; ring]
+    have hfac (i) (hi : i ∈ s) (x) : f i x ≤ g i x ^ a * H x ^ b := by
+      rcases eq_or_ne (F x) 0 with hz | hz
+      · have hi₀ : f i x ^ q = 0 := nonpos_iff_eq_zero.mp <| hz ▸
+          (Finset.single_le_sum_of_canonicallyOrdered (f := fun j => f j x ^ q) hi : _ ≤ F x)
+        have : f i x = 0 := (ENNReal.rpow_eq_zero_iff.mp hi₀).elim And.left
+          (fun h => (hq₀.not_gt h.2).elim)
+        simp [this]
+      · have hden₀ := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hz) (hFt x) (p := b * q⁻¹)).ne'
+        have hdent := ENNReal.rpow_ne_top_of_nonneg (mul_nonneg hb (inv_nonneg.mpr hq₀.le)) (hFt x)
+        simp only [g, H, ← ENNReal.rpow_mul, hpa, ENNReal.div_rpow_of_nonneg _ _ (inv_nonneg.mpr
+          hq₀.le), mul_inv_cancel₀ hq₀.ne', ENNReal.rpow_one, mul_comm q⁻¹ b,
+          ENNReal.div_mul_cancel hden₀ hdent, le_refl]
+    let G := powerSum s (fun i => M (g i)) p
+    let V := fun x => M H x ^ p
+    have hpoint (x) : powerSum s (fun i => M (f i)) q x ^ a ≤ G x ^ a * V x ^ b := by
+      have hsum : powerSum s (fun i => M (f i)) q x ≤ G x * (M H x ^ (b * q)) := by
+        unfold G powerSum
+        rw [Finset.sum_mul]
+        refine Finset.sum_le_sum fun i hi => ?_
+        have h := ENNReal.rpow_le_rpow (maximal_factor (hg i).aemeasurable hH.aemeasurable ha.le hb
+          hab (hfac i hi) x) hq₀.le
+        simpa only [ENNReal.mul_rpow_of_nonneg _ _ hq₀.le, ← ENNReal.rpow_mul, haq] using h
+      refine (ENNReal.rpow_le_rpow hsum ha.le).trans_eq ?_
+      simp only [V, ENNReal.mul_rpow_of_nonneg _ _ ha.le, ← ENNReal.rpow_mul,
+        show b * q * a = p * b by rw [mul_comm a q] at haq; rw [← haq]; ring]
+    let Z := scalarConst p * ∫⁻ x, F x ^ a
+    have hG : ∫⁻ x, G x ≤ Z := by
+      simpa only [hg_sum] using diagonal s (fun i _ => (hg i).aemeasurable) hp
+    have hV : ∫⁻ x, V x ≤ Z := by
+      simpa only [H, ← ENNReal.rpow_mul, hqp] using scalar hH.aemeasurable hp
+    calc
+      _ ≤ ∫⁻ x, G x ^ a * V x ^ b := lintegral_mono hpoint
+      _ ≤ (∫⁻ x, G x) ^ a * (∫⁻ x, V x) ^ b := ENNReal.lintegral_mul_norm_pow_le
+        (measurable_powerSum s (fun i _ => measurable_dyadicMaximalFunction (g i)) p).aemeasurable
+        ((measurable_dyadicMaximalFunction H).pow_const p).aemeasurable ha.le hb hab
+      _ ≤ Z ^ a * Z ^ b := mul_le_mul' (ENNReal.rpow_le_rpow hG ha.le) (ENNReal.rpow_le_rpow hV hb)
+      _ = Z := by rw [← ENNReal.rpow_add_of_nonneg _ _ ha.le hb, hab, ENNReal.rpow_one]
+  have hp₀ : 0 < p := zero_lt_one.trans hp
+  have hq₀ : 0 < q := hp₀.trans_le hpq
+  have hpq₀ : 0 < p / q := div_pos hp₀ hq₀
+  rcases eq_or_ne (∫⁻ x, powerSum s f q x ^ (p / q)) ∞ with hY | hY
+  · have hC : scalarConst p ≠ 0 := by
+      simp only [scalarConst, ne_eq, ENNReal.ofReal_eq_zero, not_le]
+      have : 0 < p / (p - 1) := div_pos hp₀ (by linarith)
+      positivity
+    rw [hY, ENNReal.mul_top hC]
+    exact le_top
+  -- Replace the values `∞` by `0`; on `s` this changes each coordinate only on a null set.
+  let g : ℕ → ℝ → ℝ≥0∞ := fun i x => if f i x = ∞ then 0 else f i x
+  have hg (i) : Measurable (g i) :=
+    Measurable.ite ((hf i) (measurableSet_singleton ⊤)) measurable_const (hf i)
+  have hgt (i x) : g i x ≠ ∞ := by by_cases h : f i x = ∞ <;> simp [g, h]
+  have hfin : ∀ᵐ x, powerSum s f q x ^ (p / q) < ∞ :=
+    ae_lt_top ((measurable_powerSum s (fun i _ => hf i) q).pow_const _) hY
+  have hae (i) (hi : i ∈ s) : g i =ᵐ[volume] f i := by
+    filter_upwards [hfin] with x hx
+    have hne : f i x ≠ ∞ := by
+      intro h
+      have h1 : f i x ^ q ≤ powerSum s f q x :=
+        Finset.single_le_sum_of_canonicallyOrdered (f := fun j => f j x ^ q) hi
+      rw [h, ENNReal.top_rpow_of_pos hq₀, top_le_iff] at h1
+      rw [h1, ENNReal.top_rpow_of_pos hpq₀] at hx
+      exact lt_irrefl _ hx
+    simp [g, hne]
+  have hM (i) (hi : i ∈ s) : M (g i) = M (f i) := by
+    have hav (k : ℤ) (x : ℝ) : dyadicAverage k (g i) x = dyadicAverage k (f i) x := by
+      unfold dyadicAverage
+      exact laverage_congr (ae_restrict_of_ae ((hae i hi).fun_comp fun t => ‖t‖ₑ))
+    funext x
+    simp only [dyadicMaximalFunction, hav]
+  have hL : ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) =
+      ∫⁻ x, powerSum s (fun i => M (g i)) q x ^ (p / q) := by
+    refine lintegral_congr fun x => ?_
+    congr 1
+    exact Finset.sum_congr rfl fun i hi => by simp only [hM i hi]
+  have hR : ∫⁻ x, powerSum s f q x ^ (p / q) = ∫⁻ x, powerSum s g q x ^ (p / q) := by
+    apply lintegral_congr_ae
+    filter_upwards [(Filter.eventually_all_finset s).mpr hae] with x hx
+    congr 1
+    exact Finset.sum_congr rfl fun i hi => by rw [hx i hi]
+  rw [hL, hR]
+  exact key hg hgt
+
+-- For p ≤ q this is `outer_small`. When p/q > 1, test the finite sum against its
+-- (p/q - 1)-st power.
+private theorem outer_large {p q : ℝ} (hq : 1 < q) (hp : 1 < p) :
     ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ (s : Finset ℕ) (f : ℕ → ℝ → ℝ≥0∞), (∀ i, Measurable (f i)) →
       (∫⁻ x, powerSum s f q x ^ (p / q)) < ∞ →
       ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) ≤
         C * ∫⁻ x, powerSum s f q x ^ (p / q) := by
+  rcases le_or_gt p q with hpq | hpq
+  · exact ⟨_, ENNReal.ofReal_ne_top, fun s f hf _ => outer_small hp hpq s hf⟩
   let r := p / q
   let u := Real.conjExponent r
   have hq₀ := zero_lt_one.trans hq
@@ -285,14 +430,16 @@ private theorem outer_large {p q : ℝ} (hq : 1 < q) (hpq : q < p) :
   let H := powerSum s (fun i => M (f i)) q
   let X := ∫⁻ x, H x ^ r
   let Y := ∫⁻ x, F x ^ r
-  have hH := measurable_powerSum s (fun i => measurable_dyadicMaximalFunction (f i)) q
-  have hF := measurable_powerSum s hf q
+  have hH := measurable_powerSum s (fun i _ => measurable_dyadicMaximalFunction (f i)) q
+  have hF := measurable_powerSum s (fun i _ => hf i) q
   -- Scalar boundedness makes the finite sum integrable to the power r before cancellation.
   have hX : X < ∞ := by
-    refine sum_energy_finite hr s (fun i => (measurable_dyadicMaximalFunction (f i)).pow_const q)
+    refine sum_energy_finite (zero_lt_one.trans hr) s
+      (fun i _ => ((measurable_dyadicMaximalFunction (f i)).pow_const q).aemeasurable)
       fun i hi => ?_
     simp_rw [← ENNReal.rpow_mul, hqr]
-    refine (scalar (hf i) (hq.trans hpq)).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_)
+    refine (scalar (hf i).aemeasurable (hq.trans hpq)).trans_lt
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_)
     refine lt_of_le_of_lt (lintegral_mono fun x => ?_) hfin
     change f i x ^ p ≤ F x ^ r
     rw [← hqr, ENNReal.rpow_mul]
@@ -301,7 +448,8 @@ private theorem outer_large {p q : ℝ} (hq : 1 < q) (hpq : q < p) :
   let w := fun x => H x ^ (r - 1)
   have hw : Measurable w := hH.pow_const _
   have hMw : ∫⁻ x, M w x ^ u ≤ scalarConst u * X := by
-    simpa only [w, ← ENNReal.rpow_mul, hru.sub_one_mul_conj] using scalar hw hru.symm.lt
+    simpa only [w, ← ENNReal.rpow_mul, hru.sub_one_mul_conj] using
+      scalar hw.aemeasurable hru.symm.lt
   have hXw : X = ∫⁻ x, H x * w x := by
     apply lintegral_congr
     intro x
@@ -313,98 +461,13 @@ private theorem outer_large {p q : ℝ} (hq : 1 < q) (hpq : q < p) :
     simp only [Pi.mul_apply, one_div] at hh
     exact hh.trans (mul_le_mul_of_nonneg_left (ENNReal.rpow_le_rpow hMw hru.symm.inv_nonneg)
       zero_le)
-  have h := hXw.le.trans ((weighted_sum s hf hw hq).trans
+  have h := hXw.le.trans ((weighted_sum s (fun i _ => hf i) hw hq).trans
     (mul_le_mul_of_nonneg_left hpair zero_le))
   rw [ENNReal.mul_rpow_of_nonneg _ _ hru.symm.inv_nonneg] at h
-  have hcancel := cancel_energy hru hX.ne (K := K * Y ^ r⁻¹) (h.trans_eq (by dsimp [K]; ac_rfl))
+  have hcancel := cancel_energy hru.pos hru.inv_add_inv_eq_one hX.ne (K := K * Y ^ r⁻¹)
+    (h.trans_eq (by dsimp [K]; ac_rfl))
   simpa only [ENNReal.mul_rpow_of_nonneg _ _ hru.nonneg, ← ENNReal.rpow_mul,
     inv_mul_cancel₀ hru.ne_zero, ENNReal.rpow_one] using hcancel
-
-private theorem maximal_factor {f g h : ℝ → ℝ≥0∞} (hg : Measurable g) (hh : Measurable h)
-    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)
-    (hfac : ∀ y, f y ≤ g y ^ a * h y ^ b) (x : ℝ) :
-    M f x ≤ M g x ^ a * M h x ^ b := by
-  refine iSup_le fun k => ?_
-  calc
-    dyadicAverage k f x ≤ dyadicAverage k g x ^ a * dyadicAverage k h x ^ b := by
-      simp only [dyadicAverage, eNorm_eq_self, laverage]
-      exact (lintegral_mono hfac).trans
-        (ENNReal.lintegral_mul_norm_pow_le hg.aemeasurable hh.aemeasurable ha hb hab)
-    _ ≤ _ := by
-      apply mul_le_mul' (ENNReal.rpow_le_rpow (le_iSup (fun j => dyadicAverage j g x) k) ha)
-        (ENNReal.rpow_le_rpow (le_iSup (fun j => dyadicAverage j h x) k) hb)
-
--- Interpolate the diagonal bound and the pointwise supremum bound by factoring the input.
-private theorem outer_small {p q : ℝ} (hp : 1 < p) (hpq : p ≤ q) (s : Finset ℕ)
-    {f : ℕ → ℝ → ℝ≥0∞} (hf : ∀ i, Measurable (f i)) (hft : ∀ i x, f i x ≠ ∞) :
-    ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) ≤
-      scalarConst p * ∫⁻ x, powerSum s f q x ^ (p / q) := by
-  let a := p / q
-  let b := 1 - a
-  have hp₀ := zero_lt_one.trans hp
-  have hq₀ := hp₀.trans_le hpq
-  have ha : 0 < a := div_pos hp₀ hq₀
-  have hb : 0 ≤ b := sub_nonneg.mpr ((div_le_one hq₀).mpr hpq)
-  have hab : a + b = 1 := by dsimp [b]; ring
-  have haq : a * q = p := div_mul_cancel₀ _ hq₀.ne'
-  have hpa : p⁻¹ * a = q⁻¹ := by dsimp [a]; field_simp
-  have hqp : q⁻¹ * p = a := by dsimp [a]; ring
-  -- Write each coordinate as gᵢᵃ Hᵇ, with H the pointwise ℓ^q norm. Both Hᵖ and
-  -- the sum of the gᵢᵖ equal Fᵃ, so the two scalar bounds have the same right-hand side.
-  let F := powerSum s f q
-  let H := fun x => F x ^ q⁻¹
-  let g := fun i x => (f i x ^ q / F x ^ b) ^ p⁻¹
-  have hF := measurable_powerSum s hf q
-  have hH : Measurable H := hF.pow_const _
-  have hg (i) : Measurable (g i) := (((hf i).pow_const q).div (hF.pow_const b)).pow_const _
-  have hFt (x) : F x ≠ ∞ := ENNReal.sum_ne_top.mpr fun i _ =>
-    ENNReal.rpow_ne_top_of_nonneg hq₀.le (hft i x)
-  have hg_sum (x) : powerSum s g p x = F x ^ a := by
-    simp only [powerSum, g, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp₀.ne', ENNReal.rpow_one,
-      div_eq_mul_inv, ← Finset.sum_mul]
-    change F x / F x ^ b = F x ^ a
-    rcases eq_or_ne (F x) 0 with hz | hz
-    · simp [hz, ENNReal.zero_rpow_of_pos ha]
-    · calc
-        _ = F x ^ (1 - b) := by
-          rw [ENNReal.rpow_sub 1 b hz (hFt x), ENNReal.rpow_one]
-        _ = _ := by rw [show 1 - b = a by dsimp [b]; ring]
-  have hfac (i) (hi : i ∈ s) (x) : f i x ≤ g i x ^ a * H x ^ b := by
-    rcases eq_or_ne (F x) 0 with hz | hz
-    · have hi₀ : f i x ^ q = 0 := nonpos_iff_eq_zero.mp <| hz ▸
-        (Finset.single_le_sum_of_canonicallyOrdered (f := fun j => f j x ^ q) hi : _ ≤ F x)
-      have : f i x = 0 := (ENNReal.rpow_eq_zero_iff.mp hi₀).elim And.left
-        (fun h => (hq₀.not_gt h.2).elim)
-      simp [this]
-    · have hden₀ := (ENNReal.rpow_pos (pos_iff_ne_zero.mpr hz) (hFt x) (p := b * q⁻¹)).ne'
-      have hdent := ENNReal.rpow_ne_top_of_nonneg (mul_nonneg hb (inv_nonneg.mpr hq₀.le)) (hFt x)
-      simp only [g, H, ← ENNReal.rpow_mul, hpa, ENNReal.div_rpow_of_nonneg _ _ (inv_nonneg.mpr
-        hq₀.le), mul_inv_cancel₀ hq₀.ne', ENNReal.rpow_one, mul_comm q⁻¹ b,
-        ENNReal.div_mul_cancel hden₀ hdent, le_refl]
-  let G := powerSum s (fun i => M (g i)) p
-  let V := fun x => M H x ^ p
-  have hpoint (x) : powerSum s (fun i => M (f i)) q x ^ a ≤ G x ^ a * V x ^ b := by
-    have hsum : powerSum s (fun i => M (f i)) q x ≤ G x * (M H x ^ (b * q)) := by
-      unfold G powerSum
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun i hi => ?_
-      have h := ENNReal.rpow_le_rpow (maximal_factor (hg i) hH ha.le hb hab (hfac i hi) x) hq₀.le
-      simpa only [ENNReal.mul_rpow_of_nonneg _ _ hq₀.le, ← ENNReal.rpow_mul, haq] using h
-    refine (ENNReal.rpow_le_rpow hsum ha.le).trans_eq ?_
-    simp only [V, ENNReal.mul_rpow_of_nonneg _ _ ha.le, ← ENNReal.rpow_mul,
-      show b * q * a = p * b by rw [mul_comm a q] at haq; rw [← haq]; ring]
-  let Z := scalarConst p * ∫⁻ x, F x ^ a
-  have hG : ∫⁻ x, G x ≤ Z := by
-    simpa only [hg_sum] using diagonal s hg hp
-  have hV : ∫⁻ x, V x ≤ Z := by
-    simpa only [H, ← ENNReal.rpow_mul, hqp] using scalar hH hp
-  calc
-    _ ≤ ∫⁻ x, G x ^ a * V x ^ b := lintegral_mono hpoint
-    _ ≤ (∫⁻ x, G x) ^ a * (∫⁻ x, V x) ^ b := ENNReal.lintegral_mul_norm_pow_le
-      (measurable_powerSum s (fun i => measurable_dyadicMaximalFunction (g i)) p).aemeasurable
-      ((measurable_dyadicMaximalFunction H).pow_const p).aemeasurable ha.le hb hab
-    _ ≤ Z ^ a * Z ^ b := mul_le_mul' (ENNReal.rpow_le_rpow hG ha.le) (ENNReal.rpow_le_rpow hV hb)
-    _ = Z := by rw [← ENNReal.rpow_add_of_nonneg _ _ ha.le hb, hab, ENNReal.rpow_one]
 
 /-- **Dyadic Fefferman–Stein vector-valued maximal inequality.** For `1 < p, q < ∞` there is a
 finite constant `C` such that for every sequence of measurable functions `f_i : ℝ → ℝ`,
@@ -420,15 +483,7 @@ public theorem exists_lintegral_tsum_rpow_dyadicMaximalFunction_le {p q : ℝ}
         C * ∫⁻ x, (∑' i, ‖f i x‖ₑ ^ q) ^ (p / q) := by
   have hq := zero_lt_one.trans _hq
   have hr := div_pos (zero_lt_one.trans _hp) hq
-  have finite_bound : ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ (s : Finset ℕ) (f : ℕ → ℝ → ℝ≥0∞),
-      (∀ i, Measurable (f i)) → (∀ i x, f i x ≠ ∞) → (∫⁻ x, powerSum s f q x ^ (p / q)) < ∞ →
-      ∫⁻ x, powerSum s (fun i => M (f i)) q x ^ (p / q) ≤
-        C * ∫⁻ x, powerSum s f q x ^ (p / q) := by
-    rcases le_or_gt p q with hpq | hpq
-    · exact ⟨_, ENNReal.ofReal_ne_top, fun s _ hf ht _ => outer_small _hp hpq s hf ht⟩
-    · obtain ⟨C, hC, h⟩ := outer_large _hq hpq
-      exact ⟨C, hC, fun s f hf _ => h s f hf⟩
-  obtain ⟨C, hC, h⟩ := finite_bound
+  obtain ⟨C, hC, h⟩ := outer_large _hq _hp
   refine ⟨C + 1, ENNReal.add_ne_top.mpr ⟨hC, ENNReal.one_ne_top⟩, ?_⟩
   intro f hf
   let g := fun i x => ‖f i x‖ₑ
@@ -441,9 +496,9 @@ public theorem exists_lintegral_tsum_rpow_dyadicMaximalFunction_le {p q : ℝ}
     lintegral_mono fun x => ENNReal.rpow_le_rpow (sum_le_tsum (Finset.range n)) hr.le
   simp_rw [ENNReal.tsum_eq_iSup_nat, ENNReal.iSup_rpow_of_pos hr]
   rw [lintegral_iSup]
-  · refine iSup_le fun n => (h _ g hg (fun i x => eNorm_ne_top) ((hle n).trans_lt hY.lt_top)).trans
+  · refine iSup_le fun n => (h _ g hg ((hle n).trans_lt hY.lt_top)).trans
       (mul_le_mul' le_self_add (hle n))
-  · exact fun n => (measurable_powerSum (Finset.range n) (fun i =>
+  · exact fun n => (measurable_powerSum (Finset.range n) (fun i _ =>
       measurable_dyadicMaximalFunction (g i)) q).pow_const _
   · intro n m hnm x
     exact ENNReal.rpow_le_rpow (Finset.sum_le_sum_of_subset (Finset.range_mono hnm)) hr.le

@@ -9,6 +9,7 @@ For a number larger than one, a factorisation using the unit repeats the origina
 ## Statements
 
 - [Primality tested by a two-factor decomposition](primality-tested-by-a-two-factor-decomposition.md) — `Nat.prime_iff_not_exists_mul_eq`.
+- [The least prime factor does not exceed its cofactor](least-prime-factor-and-cofactor.md) (`Nat.minFac_le_div`), a bound on the two factors when the number is composite.
 
 ## In Mathlib
 

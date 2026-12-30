@@ -142,11 +142,13 @@ def gammaUnitBaseChange (B : FamilyModel M U Q L V X) {A A' : SAlg k} (f : A ⟶
   (gammaValueIso B A (B.model A).unit).hom ≫ unitHomBaseChange B f ≫
     (gammaValueIso B A' (B.model A').unit).inv
 
-/-- Compactness uses the actual Hom(O_XA,-) and actual coproduct diagrams. -/
+/-- Compactness uses the actual Hom(O_XA,-) and actual coproduct diagrams.
+The additive Hom functor out of the structure object (`preadditiveCoyoneda`) must send every
+small coproduct to a coproduct of abelian groups. -/
 def IsCompactAt (B : FamilyModel M U Q L V X) (A : SAlg k) : Prop :=
   letI := B.coproducts A
   ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-    (coyoneda.obj (op (DGHomotopyCategory.of (LargeScalar k) (B.model A).unit)))
+    (preadditiveCoyoneda.obj (op (DGHomotopyCategory.of (LargeScalar k) (B.model A).unit)))
 
 /-- PTVV O-compactness quantifies every base algebra and every genuine perfect object. -/
 def IsOCompact (B : FamilyModel M U Q L V X) : Prop :=

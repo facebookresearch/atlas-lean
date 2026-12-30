@@ -16,7 +16,7 @@ public import CSLibExt.Complexity.NPComplete.EdgePartitionIntoTrianglesDefs
 # EDGE PARTITION INTO TRIANGLES for K₄-free graphs: definitions
 
 The definitions that the statements of
-`WantedExt.Complexity.NPComplete.EdgePartitionIntoTrianglesK4FreeWanted` use, moved here so that
+`CSLibExt.Complexity.NPComplete.EdgePartitionIntoTrianglesK4FreeHardness` use, moved here so that
 their proofs can import them.
 
 INSTANCE: a graph `G = (V, E)` containing no complete subgraph on four vertices.

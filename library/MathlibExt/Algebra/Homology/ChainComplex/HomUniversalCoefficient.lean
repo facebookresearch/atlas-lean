@@ -2046,41 +2046,9 @@ lemma homUctCokernelIso_π_hom (P : ChainComplex C ℤ) (Q : CochainComplex C �
         (homUctCokernelIso P Q n hI hZ).hom =
       (homUctImagesCohomologyIso P Q (n - 1) n (by omega) hI).hom ≫
         (homUctProductPresentation P (fun p => Q.homology (n - 1 - p))).g := by
-  let U := AddCommGrpCat.uliftFunctor.{w, v}
-  let G := homCochainComplex (cyclesZeroComplex P) Q
-  let F := homCochainComplex (outgoingImageZeroComplex P) Q
-  let A : ShortComplex AddCommGrpCat.{max v w} :=
-    homUctProductPresentation P (fun p => Q.homology (n - 1 - p))
-  let d : U.obj (G.homology (n - 1)) ⟶ U.obj (F.homology n) :=
-    U.map ((homCyclesSequence_shortExact P Q hI).δ (n - 1) n
-      (ComplexShape.up_mk (n - 1) n (by omega)))
-  let ε : A.X₁ ≅ A.X₁ :=
-    (DistribMulAction.toAddEquiv A.X₁ ((n - 1) + 1).negOnePow).toAddCommGrpIso
-  let a : U.obj (G.homology (n - 1)) ≅ A.X₁ :=
-    homUctCyclesCohomologyIso P Q (n - 1) hZ ≪≫ ε
-  let b : U.obj (F.homology n) ≅ A.X₂ :=
-    homUctImagesCohomologyIso P Q (n - 1) n (by omega) hI
-  have h : d ≫ b.hom = a.hom ≫ A.f :=
-    homUctConnecting_square P Q (n - 1) n (by omega) hI hZ
-  let m : cokernel d ≅ cokernel A.f := cokernel.mapIso d A.f a b h
-  let t : cokernel A.f ≅ A.X₃ :=
-    homUctPresentationCokernelIso P (fun p => Q.homology (n - 1 - p)) hZ
-  let E : cokernel d ≅ A.X₃ := homUctCokernelIso P Q n hI hZ
-  let πd : U.obj (F.homology n) ⟶ cokernel d := cokernel.π d
-  let πA : A.X₂ ⟶ cokernel A.f := cokernel.π A.f
-  have hPack : E = m ≪≫ t := rfl
-  have hPackHom : E.hom = m.hom ≫ t.hom :=
-    congrArg (fun e : cokernel d ≅ A.X₃ => e.hom) hPack
-  have hm : πd ≫ m.hom = b.hom ≫ πA := by
-    dsimp only [m, cokernel.mapIso, cokernel.map]
-    exact cokernel.π_desc _ _ _
-  have ht : πA ≫ t.hom = A.g :=
-    homUctPresentationCokernelIso_π_hom P (fun p => Q.homology (n - 1 - p)) hZ
-  change πd ≫ E.hom = b.hom ≫ A.g
-  exact (congrArg (fun f => πd ≫ f) hPackHom).trans
-    ((Category.assoc πd m.hom t.hom).symm.trans
-      ((congrArg (fun f => f ≫ t.hom) hm).trans
-        ((Category.assoc b.hom πA t.hom).trans (congrArg (fun f => b.hom ≫ f) ht))))
+  refine (cokernel.π_desc_assoc _ _ _ _).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  exact whisker_eq _ (homUctPresentationCokernelIso_π_hom P _ hZ)
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
 chain complex, Q an integer cochain complex, and n an integer. Let I⁰(P) and Z⁰(P) be the
@@ -2158,73 +2126,9 @@ lemma homUctKernelIso_hom_inclusion (P : ChainComplex C ℤ) (Q : CochainComplex
       kernel.ι (AddCommGrpCat.uliftFunctor.{w, v}.map
         ((homCyclesSequence_shortExact P Q hI).δ n (n + 1) (ComplexShape.up_mk n (n + 1) rfl))) ≫
         (homUctCyclesCohomologyIso P Q n hZ).hom := by
-  let U := AddCommGrpCat.uliftFunctor.{w, v}
-  let G := homCochainComplex (cyclesZeroComplex P) Q
-  let F := homCochainComplex (outgoingImageZeroComplex P) Q
-  let A : ShortComplex AddCommGrpCat.{max v w} :=
-    homUctProductPresentation P (fun p => Q.homology (n - p))
-  let T : AddCommGrpCat.{max v w} := AddCommGrpCat.of
-    (∀ p : ℤ, ULift.{w, v} (P.homology p ⟶ Q.homology (n - p)))
-  let d : U.obj (G.homology n) ⟶ U.obj (F.homology (n + 1)) :=
-    U.map ((homCyclesSequence_shortExact P Q hI).δ n (n + 1)
-      (ComplexShape.up_mk n (n + 1) rfl))
-  let f : A.X₁ ⟶ A.X₂ := A.f
-  let ε₁ : A.X₁ ≅ A.X₁ :=
-    (DistribMulAction.toAddEquiv A.X₁ (n + 1).negOnePow).toAddCommGrpIso
-  let ε₂ : A.X₂ ≅ A.X₂ :=
-    (DistribMulAction.toAddEquiv A.X₂ (n + 1).negOnePow).toAddCommGrpIso
-  let a : U.obj (G.homology n) ≅ A.X₁ := homUctCyclesCohomologyIso P Q n hZ
-  let b₀ : U.obj (F.homology (n + 1)) ≅ A.X₂ :=
-    homUctImagesCohomologyIso P Q n (n + 1) rfl hI
-  let b : U.obj (F.homology (n + 1)) ≅ A.X₂ := b₀ ≪≫ ε₂.symm
-  have h₁ : d ≫ b₀.hom = a.hom ≫ ε₁.hom ≫ f :=
-    homUctConnecting_square P Q n (n + 1) rfl hI hZ
-  have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom := by
-    apply AddCommGrpCat.ext
-    intro x
-    change f.hom (((n + 1).negOnePow : ℤ) • x) =
-      ((n + 1).negOnePow : ℤ) • f.hom x
-    exact f.hom.map_zsmul ((n + 1).negOnePow : ℤ) x
-  have hb : b.hom = b₀.hom ≫ ε₂.inv := rfl
-  have h : d ≫ b.hom = a.hom ≫ f := by
-    have hFirst : d ≫ b.hom = (d ≫ b₀.hom) ≫ ε₂.inv :=
-      (congrArg (fun t : U.obj (F.homology (n + 1)) ⟶ A.X₂ => d ≫ t) hb).trans
-        (Category.assoc d b₀.hom ε₂.inv).symm
-    have hSquare : (d ≫ b₀.hom) ≫ ε₂.inv =
-        (a.hom ≫ ε₁.hom ≫ f) ≫ ε₂.inv :=
-      congrArg (fun t : U.obj (G.homology n) ⟶ A.X₂ => t ≫ ε₂.inv) h₁
-    have hAssoc : (a.hom ≫ ε₁.hom ≫ f) ≫ ε₂.inv =
-        a.hom ≫ ((ε₁.hom ≫ f) ≫ ε₂.inv) :=
-      Category.assoc a.hom (ε₁.hom ≫ f) ε₂.inv
-    have hUnit : a.hom ≫ ((ε₁.hom ≫ f) ≫ ε₂.inv) =
-        a.hom ≫ ((f ≫ ε₂.hom) ≫ ε₂.inv) :=
-      congrArg (fun t : A.X₁ ⟶ A.X₂ => a.hom ≫ (t ≫ ε₂.inv)) h₂
-    have hPost : a.hom ≫ ((f ≫ ε₂.hom) ≫ ε₂.inv) =
-        a.hom ≫ (f ≫ (ε₂.hom ≫ ε₂.inv)) :=
-      congrArg (fun t : A.X₁ ⟶ A.X₂ => a.hom ≫ t)
-        (Category.assoc f ε₂.hom ε₂.inv)
-    have hCancel : a.hom ≫ (f ≫ (ε₂.hom ≫ ε₂.inv)) = a.hom ≫ f :=
-      (congrArg (fun t : A.X₂ ⟶ A.X₂ => a.hom ≫ (f ≫ t)) ε₂.hom_inv_id).trans
-        (congrArg (fun t : A.X₁ ⟶ A.X₂ => a.hom ≫ t) (Category.comp_id f))
-    exact hFirst.trans (hSquare.trans (hAssoc.trans (hUnit.trans (hPost.trans hCancel))))
-  let m : kernel d ≅ kernel f := kernel.mapIso d f a b h
-  let t : kernel f ≅ T := homUctHomKernelIso P (fun p => Q.homology (n - p))
-  let E : kernel d ≅ T := homUctKernelIso P Q n hI hZ
-  let κ : T ⟶ A.X₁ := homUctHomKernelInclusion P (fun p => Q.homology (n - p))
-  let ιd : kernel d ⟶ U.obj (G.homology n) := kernel.ι d
-  let ιA : kernel f ⟶ A.X₁ := kernel.ι f
-  have hPack : E = m ≪≫ t := rfl
-  have hPackHom : E.hom = m.hom ≫ t.hom :=
-    congrArg (fun e : kernel d ≅ T => e.hom) hPack
-  have hm : m.hom ≫ ιA = ιd ≫ a.hom := by
-    dsimp only [m, kernel.mapIso, kernel.map]
-    exact kernel.lift_ι _ _ _
-  have ht : t.hom ≫ κ = ιA :=
-    homUctHomKernelIso_hom_inclusion P (fun p => Q.homology (n - p))
-  change E.hom ≫ κ = ιd ≫ a.hom
-  exact (congrArg (fun f => f ≫ κ) hPackHom).trans
-    ((Category.assoc m.hom t.hom κ).trans
-      ((congrArg (fun f => m.hom ≫ f) ht).trans hm))
+  refine (Category.assoc _ _ _).trans ?_
+  rw [homUctHomKernelIso_hom_inclusion]
+  exact kernel.lift_ι _ _ _
 
 omit [HasExt.{w} C] in
 private lemma projectiveUctCycles (P : ChainComplex C ℤ)

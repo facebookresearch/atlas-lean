@@ -14,24 +14,22 @@ from the partition of $\mathbb N$ into singletons. Then:
 
 ## Proof depends on
 
+- [Consistency of finite Kingman path laws under restriction](strong-path-level-restriction-consistency-of-the.md)
+- [Holding times and jump chain of Kingman's $n$-coalescent](holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Generator of Kingman's block-counting process](../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Uniqueness of a joint law from its distribution function](../../../MeasureTheory/measures/uniqueness-of-measures-on-euclidean-space/ext-of-iic-pi.md)
+- [Kingman holding times](../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Distribution function of an exponential random variable](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
+- [Mean of an exponentially distributed random variable](../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-eq-inv-of-exp-measure.md)
 - [Expected time to the most recent common ancestor of a sample](../kingman-s-coalescent-and-watterson-s-estimator/integral-tmrca.md)
-
-## Expansion
-
-A sound expansion proves (1) from the construction of the process on $\mathbb N$, as in the source. For
-(2), let $M_n$ be the time at which the restriction of the process to $\{1, \dots, n\}$ has one block.
-Under the restriction coupling $M_n$ is nondecreasing in $n$, and the time until the whole process has one
-block is $\sup_n M_n$. Each $M_n$ has the law of a sum of independent $\mathrm{Exp}\binom k2$ variables,
-$2 \le k \le n$, so $\mathbb E M_n = 2(1 - 1/n)$, and monotone convergence gives (2). Note that $M_n$ is
-not the sum of the holding times of the process on $\mathbb N$ in its states with $2, \dots, n$ blocks: for
-$n = 2$ the two sampled individuals merge at one of the jump times of the whole process, not after the
-holding time in the state with two blocks. For (3), once (1) holds, the number of blocks of the process on
-$\mathbb N$ is a pure death process entering from infinity, whose holding times $T_k$ in the states with
-$k$ blocks are independent with $T_k \sim \mathrm{Exp}\binom k2$. The time $\tau_k = \sum_{j > k} T_j$ to reach
-$k$ blocks has mean $2/k$ and variance $\sum_{j > k} \binom j2^{-2} = O(k^{-3})$, so $k \tau_k \to 2$ almost
-surely (Chebyshev and Borel–Cantelli along $k = j^2$, with monotonicity in between), and inverting
-$k \mapsto \tau_k$ gives $t N_t \to 2$. The same limit is the case $\Lambda = \delta_0$ of the
-[almost sure asymptotics of the number of blocks of a Λ-coalescent](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/the-number-of-blocks-of-a-coalescent-is-asymptot.md).
+- [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Kingman's coalescent as the $\Lambda$-coalescent with $\Lambda = \delta_0$](../coalescents/merger-rate-dirac-zero.md)
+- [The Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
+- [The entrance dichotomy and finite expected absorption of a Λ-coalescent](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/entrance-dichotomy-and-finite-expected-absorption.md)
+- [Second moments of the holding times](../kingman-s-coalescent-and-watterson-s-estimator/integral-t-mul-t.md)
+- [Chebyshev's inequality](../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [First Borel–Cantelli lemma](../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [Almost sure asymptotics of the number of blocks of a Λ-coalescent](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/the-number-of-blocks-of-a-coalescent-is-asymptot.md)
 
 ## Sources
 

@@ -333,11 +333,6 @@ private theorem tailLoss_nextAction (m : ℕ) (t : Fin (6 * m + 1)) :
   · exact periodLoss_nextAction _
   · simp [nextAction]
 
--- The sum of a function of the rounds over `6m + 1` rounds: the periodic rounds and the last.
-private theorem sum_tail (m : ℕ) (f : Fin (6 * m + 1) → ℝ) :
-    ∑ t, f t = ∑ t : Fin (6 * m), f t.castSucc + f (Fin.last _) :=
-  Fin.sum_univ_castSucc f
-
 /-- **The ratio of swap to external regret is unbounded.** On three actions, for every real $M$
 there are a horizon $T$, deterministic plays, each round's weights being the point mass at one
 action, and binary losses $\ell_t \in \{0, 1\}^3$ over $T$ rounds with external regret
@@ -354,7 +349,7 @@ theorem exists_externalRegret_pos_lt_swapRegret_div (M : ℝ) :
         M < swapRegret play loss / externalRegret play loss := by
   set m := ⌈M⌉₊
   have hplayed : ∑ t, tailLoss m t (tailAction m t) = 3 * m + 1 := by
-    rw [sum_tail]
+    rw [Fin.sum_univ_castSucc]
     simp only [tailLoss, tailAction, Fin.val_castSucc, Fin.is_lt, ite_true, Fin.val_last,
       lt_irrefl, ite_false]
     rw [Fin.sum_univ_eq_sum_range (fun t => periodLoss (phase t) (periodAction (phase t))),
@@ -363,7 +358,7 @@ theorem exists_externalRegret_pos_lt_swapRegret_div (M : ℝ) :
     ring
   have hcum : ∀ i, cumulativeLoss (tailLoss m) i = 3 * m + ![1, 0, 0] i := by
     intro i
-    rw [cumulativeLoss, sum_tail]
+    rw [cumulativeLoss, Fin.sum_univ_castSucc]
     simp only [tailLoss, Fin.val_castSucc, Fin.is_lt, ite_true, Fin.val_last, lt_irrefl,
       ite_false]
     rw [Fin.sum_univ_eq_sum_range (fun t => periodLoss (phase t) i),

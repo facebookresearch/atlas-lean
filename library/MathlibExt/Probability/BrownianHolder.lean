@@ -166,7 +166,7 @@ theorem IsBrownianReal.ae_holderOnWith {Ω : Type*} [MeasurableSpace Ω] {P : Me
       _ = _ := by ring
   have hK : 0 ≤ (T : ℝ) ^ (β / 2) * m := by positivity
   have hdy := MathlibExt.Probability.KolmogorovContinuity.kolmogorov_ae_holder_on_dyadics
-    hκ hβpos hK hX_int hkolm γ hγlt hγpos
+    hβpos hK hX_int hkolm γ hγlt hγpos
   filter_upwards [hdy, hB.cont] with ω hCω hcont
   obtain ⟨C, hC, hCdy⟩ := hCω
   have hXc : Continuous fun r ↦ X r ω :=

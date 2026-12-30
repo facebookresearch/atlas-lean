@@ -1,6 +1,6 @@
 # The fixed-point operator of many-to-many matching
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market with workers $W$, firms $F$ and preferences $P$, a *pre-matching* is a pair $\nu = (\nu_F, \nu_W)$ of maps $\nu_F : F \to 2^W$ and $\nu_W : W \to 2^F$, with no consistency required between them. Write $\nu(f) = \nu_F(f)$ and $\nu(w) = \nu_W(w)$. A pre-matching is a matching exactly when $f \in \nu(w)$ if and only if $w \in \nu(f)$.
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) with workers $W$, firms $F$ and preferences $P$, a *pre-matching* is a pair $\nu = (\nu_F, \nu_W)$ of maps $\nu_F : F \to 2^W$ and $\nu_W : W \to 2^F$, with no consistency required between them. Write $\nu(f) = \nu_F(f)$ and $\nu(w) = \nu_W(w)$. A pre-matching is a matching exactly when $f \in \nu(w)$ if and only if $w \in \nu(f)$.
 
 For a pre-matching $\nu$, a firm $f$ and a worker $w$, let
 
@@ -16,7 +16,9 @@ The *$T$-algorithm* iterates $T$ from a pre-matching $\nu$; it *stops at* $\nu'$
 
 ## Depends on
 
-- [Many-to-many matching, pairwise and setwise stability](many-to-many-matching-pairwise-and-setwise-stability.md)
+- [Many-to-many matching market](many-to-many-matching/definitions/market.md)
+- [Many-to-many matching](many-to-many-matching/definitions/matching.md)
+- [Choice of a partner set](many-to-many-matching/definitions/choice.md)
 
 ## Proof depends on
 

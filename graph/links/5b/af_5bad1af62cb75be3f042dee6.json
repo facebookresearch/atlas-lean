@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/quantifier-instantiation/essentially-uninterpreted-clauses/relevant-domains.md"}], "id": "af_5bad1af62cb75be3f042dee6", "object": [{"location": {"declaration": "Cslib.Logic.EssentiallyUninterpreted.relevantDomains"}}]}

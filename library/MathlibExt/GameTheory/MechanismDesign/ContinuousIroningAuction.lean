@@ -283,7 +283,7 @@ theorem integral_sum_pay_le_ironedPay
     fun t i => mem_Icc_of_mem_feasibleSet (hadm.alloc_mem t) i
   have hq01 : ∀ t i, scoreAlloc (ironedScore h bar) t i ∈ Icc (0 : ℝ) 1 := scoreAlloc_mem_Icc
   rw [integral_sum_payment_eq f (fun _ => 0) h hh hfc hfpos hf1 hadm.measurable_alloc hp01
-    hadm.integrable_pay hadm.integrable_pay_update hadm.bic,
+    hadm.integrable_pay hadm.bic,
     integral_sum_ironedPay_eq hh hfc hfpos hbar,
     integral_finsetSum _ fun i _ =>
       integrable_virtualValue_mul hh hfc hfpos hadm.measurable_alloc hp01 i]

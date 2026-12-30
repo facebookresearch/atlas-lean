@@ -8,20 +8,31 @@ $$\sum_{i=1}^{m_n}\Pr\bigl(N_{n,i}(A)\ge1\bigr)\to\mu(A),\qquad \sum_{i=1}^{m_n}
 
 In particular, let $F$ be a distribution function on $(0,\infty)$ with $F(0)=0$ and finite mean $m$, and for each $n$ let $N_{n,1},\dots,N_{n,n}$ be independent stationary renewal processes whose interarrival times have the law of $nU$, $U\sim F$ (time-dilated copies of one renewal law). Then $\sum_{i=1}^nN_{n,i}$ converges in distribution to a homogeneous Poisson process of rate $1/m$.
 
-## Expansion
-
-Compute the void probabilities of the superposition as a product over the array and take logarithms, using the null-array property to linearize; the first condition gives Poisson void probabilities and the second excludes multiple points in the limit, and Kallenberg's convergence criterion for simple limits concludes. For the renewal example, a stationary renewal process with interarrival law nU has, by the equilibrium forward-recurrence formula, P(N_{n,1}((0,a]) >= 1) = (nm)^{-1} times the integral from 0 to a of (1 - F(u/n)) du, so n times this probability tends to a/m by dominated convergence since F(0+) = F(0) = 0. Two points in (0, a] require an interarrival time at most a after the first point, so P(N_{n,1}((0,a]) >= 2) <= (a/(nm)) F(a/n), and n times this bound tends to (a/m) F(0+) = 0.
-
 ## Depends on
 
+- [Locally finite counting measure](../../high-dimensional-probability/random-matrices/poisson-level-spacing/is-locally-finite-counting.md)
+- [Vague topology](../../high-dimensional-probability/random-matrices/poisson-level-spacing/vague-topology.md)
+- [Convergence in distribution for the vague topology](../../high-dimensional-probability/random-matrices/poisson-level-spacing/converges-in-distribution-vague.md)
+- [Independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Poisson random measure with σ-finite intensity](../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
 - [Poisson process](../poisson-processes/is-poisson-process.md)
 - [Renewal processes](../renewal-processes/renewal-processes.md)
 
 ## Proof depends on
 
-- [Renyi's theorem: void probabilities determine simple point processes](renyi-void-probability-theorem.md)
+- [Rényi’s characterization of a Poisson process by void probabilities](renyi-poisson-characterization.md)
 - [Kallenberg's convergence criterion for point processes](kallenberg-point-process-convergence-criterion.md)
 - [Elementary renewal theorem](../renewal-processes/elementary-renewal-theorem.md)
+- [Two-sided bound for $\log(1 - x)$](../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-bounds.md)
+- [Poisson point process with finite intensity](../poisson-point-processes/poisson-point-process.md)
+- [Point counts of a Poisson point process are Poisson](../poisson-point-processes/map-apply-eq-poisson-measure.md)
+- [Coordinates of a product of probability spaces are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Time-average laws of excess and age](../renewal-age-and-excess/time-average-excess-and-age-laws.md)
+- [Density of the equilibrium residual measure](../../queueing-theory/equilibrium-residual-service-measures/equilibrium-residual-measure-eq-with-den.md)
+- [Renewal function of the equilibrium renewal process](../renewal-processes/lintegral-count-of-has-law-equilibrium-r.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [The cdf is continuous exactly at the non-atoms](../../distributions/distribution-functions/cumulative-distribution-function/continuous-at-cdf-iff-measure-singleton.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources
 

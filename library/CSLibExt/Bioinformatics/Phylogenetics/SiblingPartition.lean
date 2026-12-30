@@ -335,31 +335,13 @@ private theorem IsGreedyOrder.eq_of_mem_iff {n : ℕ} {L L' : List (Finset ℕ)}
       rw [isGreedyOrder_cons] at h h'
       have hBB' : B = B' := by
         by_contra hne
-        have hB'L : B' ∈ L := by
-          rcases List.mem_cons.mp ((hmem B').mpr (by simp)) with h | h
-          · exact absurd h.symm hne
-          · exact h
-        have hBL' : B ∈ L' := by
-          rcases List.mem_cons.mp ((hmem B).mp (by simp)) with h | h
-          · exact absurd h hne
-          · exact h
-        exact absurd ((h.1.2 B' hB'L h'.1.1).trans (h'.1.2 B hBL' h.1.1)) (lt_irrefl _)
+        have hB'L := List.mem_of_ne_of_mem (Ne.symm hne) ((hmem B').mpr List.mem_cons_self)
+        have hBL' := List.mem_of_ne_of_mem hne ((hmem B).mp List.mem_cons_self)
+        exact lt_asymm (h.1.2 B' hB'L h'.1.1) (h'.1.2 B hBL' h.1.1)
       subst hBB'
-      have hBL := (List.nodup_cons.mp hn).1
-      have hBL' := (List.nodup_cons.mp hn').1
+      have hperm := (List.perm_ext_iff_of_nodup hn hn').mpr hmem
       congr 1
-      refine ih h.2 h'.2 (List.nodup_cons.mp hn).2 (List.nodup_cons.mp hn').2 fun C => ?_
-      constructor
-      · intro hC
-        rcases List.mem_cons.mp ((hmem C).mp (List.mem_cons_of_mem _ hC)) with h | h
-        · subst h
-          exact absurd hC hBL
-        · exact h
-      · intro hC
-        rcases List.mem_cons.mp ((hmem C).mpr (List.mem_cons_of_mem _ hC)) with h | h
-        · subst h
-          exact absurd hC hBL'
-        · exact h
+      exact ih h.2 h'.2 hn.of_cons hn'.of_cons fun _ => hperm.cons_inv.mem_iff
 
 private theorem min_ne_of_disjoint {B B' : Finset ℕ} (hB : B.Nonempty) (hd : Disjoint B B') :
     B.min ≠ B'.min := by
@@ -473,46 +455,27 @@ private theorem IsLabellingWith.eq {base : Finset ℕ → ℕ} {n : ℕ} {H R : 
     | cons C' o' =>
       obtain ⟨hnd, hmem, hgr⟩ := h
       obtain ⟨hnd', hmem', hgr'⟩ := h'
-      have hCo := (List.nodup_cons.mp hnd).1
       have hiff : ∀ E, E ∈ C :: o ↔ E ∈ C' :: o' := fun E => (hmem E).trans (hmem' E).symm
       rw [List.map_cons, isGreedyOrder_cons] at hgr hgr'
       have hCC' : C = C' := by
         by_contra hne
-        have hCo' : C ∈ o' := by
-          rcases List.mem_cons.mp ((hiff C).mp (by simp)) with h | h
-          · exact absurd h hne
-          · exact h
-        have hC'o : C' ∈ o := by
-          rcases List.mem_cons.mp ((hiff C').mpr (by simp)) with h | h
-          · exact absurd h.symm hne
-          · exact h
+        have hCo' := List.mem_of_ne_of_mem hne ((hiff C).mp List.mem_cons_self)
+        have hC'o := List.mem_of_ne_of_mem (Ne.symm hne) ((hiff C').mpr List.mem_cons_self)
         have e1 := image_labelWith_eq hiff hgr.1.1
         have e2 := image_labelWith_eq (fun E => (hiff E).symm) hgr'.1.1
         have l1 := hgr'.1.2 _ (List.mem_map_of_mem hCo') (e1 ▸ hgr.1.1)
         have l2 := hgr.1.2 _ (List.mem_map_of_mem hC'o) (e2 ▸ hgr'.1.1)
         rw [e1] at l1
         rw [e2] at l2
-        exact absurd (l1.trans l2) (lt_irrefl _)
+        exact lt_asymm l1 l2
       subst hCC'
-      rw [labelWith_cons base n hCo] at hgr
-      rw [labelWith_cons base n (List.nodup_cons.mp hnd').1] at hgr'
+      rw [labelWith_cons base n hnd.notMem] at hgr
+      rw [labelWith_cons base n hnd'.notMem] at hgr'
       congr 1
-      refine ih (R := R.erase C) ⟨(List.nodup_cons.mp hnd).2, fun E => ?_, hgr.2⟩
-        ⟨(List.nodup_cons.mp hnd').2, fun E => ?_, hgr'.2⟩
-      · rw [Finset.mem_erase, ← hmem, List.mem_cons]
-        constructor
-        · intro hE
-          exact ⟨fun h => hCo (h ▸ hE), Or.inr hE⟩
-        · rintro ⟨hne, h | h⟩
-          · exact absurd h hne
-          · exact h
-      · rw [Finset.mem_erase, ← hmem', List.mem_cons]
-        constructor
-        · intro hE
-          exact ⟨fun h => (List.nodup_cons.mp hnd').1 (h ▸ hE), Or.inr hE⟩
-        · rintro ⟨hne, h | h⟩
-          · exact absurd h hne
-          · exact h
+      refine ih (R := R.erase C) ⟨hnd.of_cons, fun E => ?_, hgr.2⟩
+        ⟨hnd'.of_cons, fun E => ?_, hgr'.2⟩
+      · rw [Finset.mem_erase, ← hmem, ← hnd.mem_erase_iff, List.erase_cons_head]
+      · rw [Finset.mem_erase, ← hmem', ← hnd'.mem_erase_iff, List.erase_cons_head]
 
 private theorem exists_isLabellingWith_aux {S : Finset ℕ} {H : Finset (Finset ℕ)}
     (hF : IsPhylogeneticForest S H) (m : ℕ) :

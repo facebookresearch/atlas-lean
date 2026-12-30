@@ -29,11 +29,14 @@ import Mathlib.Tactic.Ring
 This module defines the finite additive convolution of polynomials, the functional $\Phi$ of a
 real polynomial and the inverse-$\Phi$ inequality, and proves the inequality in degrees 2 and 3.
 
-* For a natural number $n$ and polynomials $p, q$ over a field of characteristic zero, let $a_i$
-  be the coefficient of $X^{n-i}$ in $p$ and $b_j$ that of $X^{n-j}$ in $q$. Then
-  `finiteAdditiveConvolution n p q` is $p \boxplus_n q = \sum_{k=0}^{n} c_k X^{n-k}$, where
+* For a natural number $n$ and polynomials $p, q$ over a field, let $a_i$ be the coefficient of
+  $X^{n-i}$ in $p$ and $b_j$ that of $X^{n-j}$ in $q$. Then `finiteAdditiveConvolution n p q` is
+  $p \boxplus_n q = \sum_{k=0}^{n} c_k X^{n-k}$, where
   $c_k = \sum_{i+j=k} \frac{(n-i)!\,(n-j)!}{n!\,(n-k)!}\, a_i b_j$. The inputs need not be
-  monic, and their coefficients of $X^m$ for $m > n$ are not used.
+  monic, and their coefficients of $X^m$ for $m > n$ are not used. Over a field of
+  characteristic zero, the setting of the source, no factorial in the formula vanishes; in
+  positive characteristic a vanishing denominator gives zero, as in
+  `Polynomial.finiteFreeAdditiveConvolution`.
 * For a real polynomial $p$, `Phi p` is $\infty$ when $p$ has a repeated real root, and otherwise
   $\sum_{\lambda} \bigl(\sum_{\mu \ne \lambda} 1 / (\lambda - \mu)\bigr)^2$, where $\lambda$
   and $\mu$ range over the real roots of $p$, read as an extended nonnegative real. Roots that
@@ -67,7 +70,8 @@ roots $a, b$ and $c, d$, the convolution is monic with real roots whose squared 
 $(a - b)^2 + (c - d)^2$ (`finiteAdditiveConvolution_two` gives its coefficients), while
 $1 / \Phi$ of a monic quadratic with real roots $a, b$ is $(a - b)^2 / 2$
 (`one_div_Phi_eq_of_roots_eq`). So for such quadratics the inequality is an equality
-(`one_div_Phi_finiteAdditiveConvolution_two`).
+(`one_div_Phi_finiteAdditiveConvolution_two`). Monicity is not needed there: $\Phi$ depends only
+on the roots and $\boxplus_2$ is bilinear, so the leading coefficients drop out.
 
 In degree 3, a monic cubic $x^3 + B x^2 + C x + D$ is $y^3 + P y + Q$ in $y = x + B / 3$, with
 $P = C - B^2 / 3$ and $Q = D - B C / 3 + 2 B^3 / 27$; for monic cubics, $P$ and $Q$ add under
@@ -105,9 +109,10 @@ variable {F : Type} [Field F]
 
 @[expose] public section
 
-/-- The finite additive convolution of `p` and `q`. -/
-@[nolint unusedArguments]
-noncomputable def finiteAdditiveConvolution [CharZero F]
+/-- The finite additive convolution of `p` and `q`, over any field. Over a field of characteristic
+zero, the setting of the source, no factorial in the formula vanishes; that setting is a special
+case. -/
+noncomputable def finiteAdditiveConvolution
     (n : ℕ) (p q : Polynomial F) : Polynomial F :=
   let c := fun k => ∑ ij ∈ Finset.antidiagonal (k : ℕ),
       ((Nat.factorial (n - ij.1)) * (Nat.factorial (n - ij.2)) : F) /
@@ -153,22 +158,27 @@ def fourPropThree : Prop :=
 end
 
 -- `finiteAdditiveConvolution` is the formula of `Polynomial.finiteFreeAdditiveConvolution`.
-public theorem finiteAdditiveConvolution_eq_finiteFreeAdditiveConvolution [CharZero F] (n : ℕ)
+public theorem finiteAdditiveConvolution_eq_finiteFreeAdditiveConvolution (n : ℕ)
     (p q : F[X]) :
     finiteAdditiveConvolution n p q = Polynomial.finiteFreeAdditiveConvolution n p q := by
   simp only [finiteAdditiveConvolution, Polynomial.finiteFreeAdditiveConvolution, smul_eq_C_mul]
 
 -- The convolution in degree 2, coefficient by coefficient.
-public theorem finiteAdditiveConvolution_two [CharZero F] (p q : F[X]) :
+public theorem finiteAdditiveConvolution_two [NeZero (2 : F)] (p q : F[X]) :
     finiteAdditiveConvolution 2 p q =
       C (p.coeff 2 * q.coeff 2) * X ^ 2 + C (p.coeff 2 * q.coeff 1 + p.coeff 1 * q.coeff 2) * X +
         C (p.coeff 2 * q.coeff 0 + p.coeff 1 * q.coeff 1 / 2 + p.coeff 0 * q.coeff 2) := by
+  have h2 : (2 : F) ≠ 0 := NeZero.ne 2
   simp only [finiteAdditiveConvolution, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    Finset.sum_range_succ, Finset.sum_range_zero, smul_eq_C_mul]
-  norm_num [Nat.factorial]
-  rw [← C_mul, ← C_mul]
+    Finset.sum_range_succ, Finset.sum_range_zero, smul_eq_C_mul, zero_add]
+  simp only [Nat.factorial, Nat.succ_eq_add_one, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
+    Nat.reduceSub, Nat.reduceAdd, Nat.sub_zero, Nat.sub_self, zero_add, pow_zero, pow_one]
+  simp only [mul_one, one_mul]
   congr 1
-  ring
+  · congr 1
+    · congr 2; field_simp
+    · congr 2; field_simp
+  · congr 1; field_simp
 
 private theorem coeff_X_sub_C_mul_X_sub_C (a b : ℝ) :
     ((X - C a) * (X - C b)).coeff 2 = 1 ∧ ((X - C a) * (X - C b)).coeff 1 = -(a + b) ∧
@@ -216,39 +226,65 @@ public theorem one_div_Phi_eq_of_roots_eq {p : ℝ[X]} {a b : ℝ} (h : p.roots 
     change 1 / ENNReal.ofReal (2 / (a - b) ^ 2) = _
     rw [one_div, ← ENNReal.ofReal_inv_of_pos hpos, inv_div]
 
--- For monic real quadratics with two real roots each, the inverse-Φ inequality is an equality.
-public theorem one_div_Phi_finiteAdditiveConvolution_two {p q : ℝ[X]} (hp : p.Monic)
-    (hpd : p.natDegree = 2) (hpr : p.roots.card = 2) (hq : q.Monic) (hqd : q.natDegree = 2)
+-- For real quadratics with two real roots each, the inverse-Φ inequality is an equality.
+public theorem one_div_Phi_finiteAdditiveConvolution_two {p q : ℝ[X]}
+    (hpd : p.natDegree = 2) (hpr : p.roots.card = 2) (hqd : q.natDegree = 2)
     (hqr : q.roots.card = 2) :
     1 / Phi (finiteAdditiveConvolution 2 p q) = 1 / Phi p + 1 / Phi q := by
-  obtain ⟨a, b, hpab, rfl⟩ := exists_eq_X_sub_C_mul_X_sub_C hp hpd hpr
-  obtain ⟨c, d, hqcd, rfl⟩ := exists_eq_X_sub_C_mul_X_sub_C hq hqd hqr
-  obtain ⟨hp2, hp1, hp0⟩ := coeff_X_sub_C_mul_X_sub_C a b
-  obtain ⟨hq2, hq1, hq0⟩ := coeff_X_sub_C_mul_X_sub_C c d
-  -- The roots of the convolution are `(S ± √D) / 2`.
-  set D := (a - b) ^ 2 + (c - d) ^ 2 with hD
-  have hD0 : 0 ≤ D := by positivity
-  set S := a + b + (c + d) with hS
-  set μ := (S + √D) / 2 with hμ
-  set ν := (S - √D) / 2 with hν
-  have hconv : finiteAdditiveConvolution 2 ((X - C a) * (X - C b)) ((X - C c) * (X - C d)) =
-      (X - C μ) * (X - C ν) := by
-    have hsum : μ + ν = S := by rw [hμ, hν]; ring
-    have hprod : μ * ν = a * b + c * d + (a + b) * (c + d) / 2 := by
-      rw [hμ, hν]
-      nlinarith [Real.sq_sqrt hD0]
-    have e : (X - C μ) * (X - C ν) = X ^ 2 - C (μ + ν) * X + C (μ * ν) := by
-      simp only [map_add, map_mul]
+  -- The monic case.
+  have monic {p q : ℝ[X]} (hp : p.Monic) (hpd : p.natDegree = 2) (hpr : p.roots.card = 2)
+      (hq : q.Monic) (hqd : q.natDegree = 2) (hqr : q.roots.card = 2) :
+      1 / Phi (finiteAdditiveConvolution 2 p q) = 1 / Phi p + 1 / Phi q := by
+    obtain ⟨a, b, hpab, rfl⟩ := exists_eq_X_sub_C_mul_X_sub_C hp hpd hpr
+    obtain ⟨c, d, hqcd, rfl⟩ := exists_eq_X_sub_C_mul_X_sub_C hq hqd hqr
+    obtain ⟨hp2, hp1, hp0⟩ := coeff_X_sub_C_mul_X_sub_C a b
+    obtain ⟨hq2, hq1, hq0⟩ := coeff_X_sub_C_mul_X_sub_C c d
+    -- The roots of the convolution are `(S ± √D) / 2`.
+    set D := (a - b) ^ 2 + (c - d) ^ 2 with hD
+    have hD0 : 0 ≤ D := by positivity
+    set S := a + b + (c + d) with hS
+    set μ := (S + √D) / 2 with hμ
+    set ν := (S - √D) / 2 with hν
+    have hconv : finiteAdditiveConvolution 2 ((X - C a) * (X - C b)) ((X - C c) * (X - C d)) =
+        (X - C μ) * (X - C ν) := by
+      have hsum : μ + ν = S := by rw [hμ, hν]; ring
+      have hprod : μ * ν = a * b + c * d + (a + b) * (c + d) / 2 := by
+        rw [hμ, hν]
+        nlinarith [Real.sq_sqrt hD0]
+      have e : (X - C μ) * (X - C ν) = X ^ 2 - C (μ + ν) * X + C (μ * ν) := by
+        simp only [map_add, map_mul]
+        ring
+      rw [finiteAdditiveConvolution_two, hp2, hp1, hp0, hq2, hq1, hq0, e, hsum, hprod, hS]
+      simp only [div_eq_mul_inv, map_add, map_mul, map_neg, map_one]
       ring
-    rw [finiteAdditiveConvolution_two, hp2, hp1, hp0, hq2, hq1, hq0, e, hsum, hprod, hS]
-    simp only [div_eq_mul_inv, map_add, map_mul, map_neg, map_one]
+    rw [hconv, one_div_Phi_eq_of_roots_eq (roots_X_sub_C_mul_X_sub_C μ ν),
+      one_div_Phi_eq_of_roots_eq hpab, one_div_Phi_eq_of_roots_eq hqcd,
+      ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 1
+    rw [show μ - ν = √D by rw [hμ, hν]; ring, Real.sq_sqrt hD0, hD]
     ring
-  rw [hconv, one_div_Phi_eq_of_roots_eq (roots_X_sub_C_mul_X_sub_C μ ν),
-    one_div_Phi_eq_of_roots_eq hpab, one_div_Phi_eq_of_roots_eq hqcd,
-    ← ENNReal.ofReal_add (by positivity) (by positivity)]
-  congr 1
-  rw [show μ - ν = √D by rw [hμ, hν]; ring, Real.sq_sqrt hD0, hD]
-  ring
+  -- `Φ` sees only the roots, and the convolution is bilinear, so leading coefficients drop out.
+  have normal {p : ℝ[X]} (hpd : p.natDegree = 2) (hpr : p.roots.card = 2) :
+      ∃ (l : ℝ) (p' : ℝ[X]), l ≠ 0 ∧ p'.Monic ∧ p'.natDegree = 2 ∧ p'.roots.card = 2 ∧
+        p = C l * p' := by
+    have hl : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (by rintro rfl; simp at hpd)
+    have hl' : p.leadingCoeff⁻¹ ≠ 0 := inv_ne_zero hl
+    refine ⟨p.leadingCoeff, C p.leadingCoeff⁻¹ * p, hl,
+      monic_C_mul_of_mul_leadingCoeff_eq_one (inv_mul_cancel₀ hl), ?_, ?_, ?_⟩
+    · rw [natDegree_C_mul hl', hpd]
+    · rw [roots_C_mul _ hl', hpr]
+    · rw [← mul_assoc, ← C_mul, mul_inv_cancel₀ hl, C_1, one_mul]
+  have phi_scale (l : ℝ) (hl : l ≠ 0) (r : ℝ[X]) : Phi (C l * r) = Phi r := by
+    unfold Phi; rw [roots_C_mul _ hl]
+  have conv_scale (l m : ℝ) (r s : ℝ[X]) : finiteAdditiveConvolution 2 (C l * r) (C m * s) =
+      C (l * m) * finiteAdditiveConvolution 2 r s := by
+    rw [finiteAdditiveConvolution_two, finiteAdditiveConvolution_two]
+    simp only [coeff_C_mul, mul_add, ← mul_assoc, ← C_mul]
+    congr 3 <;> ring_nf
+  obtain ⟨l, p', hl, hp', hpd', hpr', rfl⟩ := normal hpd hpr
+  obtain ⟨m, q', hm, hq', hqd', hqr', rfl⟩ := normal hqd hqr
+  rw [conv_scale, phi_scale _ (mul_ne_zero hl hm), phi_scale _ hl, phi_scale _ hm]
+  exact monic hp' hpd' hpr' hq' hqd' hqr'
 
 /--
 For real polynomials $p$ and $q$ that are monic of degree 2 and each have 2 real roots counted with
@@ -262,11 +298,11 @@ every degree $n$; this is its case $n = 2$.
 -/
 public theorem fourPropTwo_holds : fourPropTwo := by
   intro p q hpd hpr hqd hqr hp hq
-  exact (one_div_Phi_finiteAdditiveConvolution_two hp (natDegree_eq_of_degree_eq_some hpd) hpr hq
+  exact (one_div_Phi_finiteAdditiveConvolution_two (natDegree_eq_of_degree_eq_some hpd) hpr
     (natDegree_eq_of_degree_eq_some hqd) hqr).ge
 
 -- The convolution in degree 3, coefficient by coefficient.
-public theorem finiteAdditiveConvolution_three [CharZero F] (p q : F[X]) :
+public theorem finiteAdditiveConvolution_three [NeZero (2 : F)] [NeZero (3 : F)] (p q : F[X]) :
     finiteAdditiveConvolution 3 p q =
       C (p.coeff 3 * q.coeff 3) * X ^ 3 +
         C (p.coeff 3 * q.coeff 2 + p.coeff 2 * q.coeff 3) * X ^ 2 +
@@ -274,9 +310,19 @@ public theorem finiteAdditiveConvolution_three [CharZero F] (p q : F[X]) :
         C (p.coeff 3 * q.coeff 0 + 1 / 3 * (p.coeff 2 * q.coeff 1 + p.coeff 1 * q.coeff 2) +
           p.coeff 0 * q.coeff 3) := by
   simp only [finiteAdditiveConvolution, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-    Finset.sum_range_succ, Finset.sum_range_zero, smul_eq_C_mul]
-  norm_num [Nat.factorial]
-  ring
+    Finset.sum_range_succ, Finset.sum_range_zero, smul_eq_C_mul, zero_add]
+  simp only [Nat.factorial, Nat.succ_eq_add_one, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
+    Nat.reduceSub, Nat.reduceAdd, Nat.sub_zero, Nat.sub_self, zero_add, pow_zero, pow_one]
+  have h2 : (2 : F) ≠ 0 := NeZero.ne 2
+  have h3 : (3 : F) ≠ 0 := NeZero.ne 3
+  simp only [mul_one, one_mul]
+  congr 1
+  · congr 1
+    · congr 1
+      · congr 2; field_simp
+      · congr 2; field_simp
+    · congr 2; field_simp
+  · congr 1; field_simp; ring
 
 private theorem coeff_cubic (a b c d : F) :
     (C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).coeff 3 = a ∧
@@ -419,11 +465,15 @@ public theorem one_div_Phi_eq_of_roots_eq_three {p : ℝ[X]} {a b c : ℝ} (h : 
     simp
 
 -- The real inequality behind the degree-3 case, in the centred coefficients.
-private theorem key_ineq {P₁ Q₁ P₂ Q₂ : ℝ} (hP₁ : P₁ ≤ 0) (hP₂ : P₂ ≤ 0)
+private theorem key_ineq {P₁ Q₁ P₂ Q₂ : ℝ}
     (hD₁ : 0 ≤ -4 * P₁ ^ 3 - 27 * Q₁ ^ 2) (hD₂ : 0 ≤ -4 * P₂ ^ 3 - 27 * Q₂ ^ 2) :
     2 * (-4 * P₁ ^ 3 - 27 * Q₁ ^ 2) / (-6 * P₁) ^ 2 +
         2 * (-4 * P₂ ^ 3 - 27 * Q₂ ^ 2) / (-6 * P₂) ^ 2 ≤
       2 * (-4 * (P₁ + P₂) ^ 3 - 27 * (Q₁ + Q₂) ^ 2) / (-6 * (P₁ + P₂)) ^ 2 := by
+  have hP₁ : P₁ ≤ 0 := by
+    by_contra! h; nlinarith [pow_pos h 3, sq_nonneg Q₁]
+  have hP₂ : P₂ ≤ 0 := by
+    by_contra! h; nlinarith [pow_pos h 3, sq_nonneg Q₂]
   rcases hP₁.lt_or_eq with h₁ | rfl
   · rcases hP₂.lt_or_eq with h₂ | rfl
     · have h₁₂ : P₁ + P₂ < 0 := by linarith
@@ -493,13 +543,11 @@ public theorem fourPropThree_holds : fourPropThree := by
     obtain ⟨gr, gr'⟩ := gaps_eq hre
     obtain ⟨hP, hQ⟩ := cubicP_cubicQ_finiteAdditiveConvolution_three hp3 hq3
     rw [one_div_Phi_eq_of_roots_eq_three hrr, gr, gr', hP, hQ]
-    have hP₁ : cubicP p ≤ 0 := by linarith [sq_nonneg (a - b), sq_nonneg (a - c), sq_nonneg (b - c)]
-    have hP₂ : cubicP q ≤ 0 := by linarith [sq_nonneg (d - e), sq_nonneg (d - f), sq_nonneg (e - f)]
     have hD₁ : 0 ≤ -4 * cubicP p ^ 3 - 27 * cubicQ p ^ 2 := by rw [← gp']; positivity
     have hD₂ : 0 ≤ -4 * cubicP q ^ 3 - 27 * cubicQ q ^ 2 := by rw [← gq']; positivity
     rw [← ENNReal.ofReal_add (div_nonneg (mul_nonneg zero_le_two hD₁) (sq_nonneg _))
       (div_nonneg (mul_nonneg zero_le_two hD₂) (sq_nonneg _))]
-    exact ENNReal.ofReal_le_ofReal (key_ineq hP₁ hP₂ hD₁ hD₂)
+    exact ENNReal.ofReal_le_ofReal (key_ineq hD₁ hD₂)
   · have hle : (finiteAdditiveConvolution 3 p q).roots.card ≤ 1 := by
       have h1 := card_roots' (finiteAdditiveConvolution 3 p q)
       have h2 := card_roots_ne_two hrd

@@ -11,12 +11,11 @@ with error at most $\varepsilon$ on every input uses
 $\Omega\big(\sqrt{m m'/(\ell \ell')}\big)$ queries in the worst case, with implicit constant depending
 only on $\varepsilon$.
 
-## Expansion
+## Depends on
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Quantum query (oracle) model.
+- [Query algorithm](query-algorithm.md)
+- [Bit oracle](bit-oracle.md)
+- [Bounded-error computation](computes-within.md) on $D = \{0,1\}^N$
 
 ## Sources
 

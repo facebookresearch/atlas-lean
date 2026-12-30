@@ -95,7 +95,7 @@ private theorem model (d : ℝ) :
     2 1 0 1 (by intro i; norm_num) (Set.Ioo 0 1) isOpen_Ioo (convex_Ioo 0 1)
     (concentration d) (speciesFlux d) (fun i _ => if i = 0 then -1 else 1)
     (fun _ _ => 1) (fun _ => 1) Set.univ isOpen_univ (Set.subset_univ _)
-    hc.contDiffOn hJ.contDiffOn (by fun_prop) hpde (by intro j; norm_num [Fin.sum_univ_two])
+    hc.contDiffOn hJ.contDiffOn hpde (by intro j; norm_num [Fin.sum_univ_two])
 
 private theorem weightedFlux (d t : ℝ) :
     ControlVolumes.boxOutwardFlux (n := 2) 0 1

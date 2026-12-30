@@ -13,10 +13,7 @@ This description by roots determines a product up to a nonzero complex scalar; t
 
 None; this is a definition.
 
-## Expansion
-
-Distinguish first occurrence of a factor from its multiplicity in the new-part definition of Kalaydzhieva, p. 2 and the end of §1, p. 7.
-
 ## Sources
 
 - Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), Proc. Amer. Math. Soc. 150 (2022), 3771–3785; arXiv:2101.12180v1, introduction, p. 2; §1, (3)–(4), p. 5, and the identification of the new part at the end of §1, p. 7.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), arXiv:2101.12180v1 (2021), introduction, p. 2 (multiplicities in the split into old and new factors); §1, final paragraph, p. 7 (normalization for $n>1$); §2.2, proof of Theorem 2.3, p. 8 ($v_1^{\mathrm{new}}=v$), and the paragraph after the proof of Corollary 2.4, p. 9 (exact multiplicity for $n>1$).

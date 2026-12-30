@@ -14,7 +14,7 @@ For the hardness side, the absence of a WNU polymorphism of the core yields no T
 ## Depends on
 
 - [The Feder–Vardi Dichotomy Conjecture and its algebraic form](feder-vardi-dichotomy-conjecture.md)
-- [Cores of finite relational structures](cores-of-finite-relational-structures.md)
+- [Has Core](has-core.md)
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](wnu-taylor-siggers-cyclic-operations.md)
 - [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
 - [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)

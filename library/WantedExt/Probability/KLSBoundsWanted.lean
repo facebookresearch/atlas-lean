@@ -13,9 +13,14 @@ public import MathlibExt.Probability.Geometry.KLSLowerBound
 public import MathlibExt.Probability.Geometry.KLSPoincareCheeger
 public import MathlibExt.Probability.Geometry.StdGaussianInverseCheeger
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound
+public import MathlibExt.Probability.KLSBoundsLeeVempala2024Bound
 
 /-!
 # KLS source bounds and comparison requests
+
+Proved and moved to `MathlibExt.Probability.KLSBoundsKannanLovaszSimonovits1995Bound`:
+`kannanLovaszSimonovits1995_bound`.
 -/
 
 @[expose] public section
@@ -25,26 +30,6 @@ open scoped ENNReal
 open MathlibExt.Probability.ThinShell
 
 namespace MathlibExt.Probability.KLS
-
-/-- **Kannan–Lovász–Simonovits bound on the KLS constant.** There are a real $C > 0$ and an
-integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
-$\psi_n \in [0, \infty]$ satisfies $\psi_n \le C \sqrt{n}$.
-
-Source: Kannan, Lovasz and Simonovits, DCG 13 (1995), 541--560;
-optimizationproblems `constants/20c.md`, KLS1995 row. -/
-public theorem_wanted kannanLovaszSimonovits1995_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.sqrt n)
-
-/-- **Lee–Vempala bound on the KLS constant.** There are a real $C > 0$ and an integer $N \ge 3$
-such that for every $n \ge N$ the dimensional KLS constant $\psi_n \in [0, \infty]$ satisfies
-$\psi_n \le C n^{1/4}$.
-
-Source: Lee and Vempala, Ann. of Math. 199 (2024), 1--104;
-optimizationproblems `constants/20c.md`, LV2024 row. -/
-public theorem_wanted leeVempala2024_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      dimensionalKlsConstant n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (1 / 4))
 
 /-- **Chen's subpolynomial bound on the KLS constant, weaker form.** There are a real $C > 0$ and
 an integer $N \ge 3$ such that for every $n \ge N$ the dimensional KLS constant
@@ -112,18 +97,6 @@ Klartag arXiv:2303.14938v1 states the weaker lower coefficient `1/9`, not `1/pi`
 public theorem_wanted catalogue_poincare_lower_bound {n : ℕ} (hn : 0 < n)
     {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
     ENNReal.ofReal (1 / Real.pi) * inverseCheegerConstant μ ^ 2 ≤
-      smoothPoincareConstant μ
-
-/-- **Lower Poincaré–Cheeger comparison with coefficient 1/9.** Let $n \ge 1$ and let $\mu$ be an
-isotropic log-concave probability measure on $\mathbb{R}^n$, with inverse Cheeger constant
-$\psi(\mu) \in [0, \infty]$ and smooth Poincaré constant $C_P(\mu) \in [0, \infty]$. Then
-$\frac{1}{9} \psi(\mu)^2 \le C_P(\mu)$.
-
-Source: Klartag, arXiv:2303.14938v1, equation comparing `psi` and `C_P`.
-The locally Lipschitz-to-smooth approximation remains part of the requested proof. -/
-public theorem_wanted klartag2023_poincare_lower_bound {n : ℕ} (hn : 0 < n)
-    {μ : Measure (EuclideanSpace ℝ (Fin n))} (hμ : IsIsotropicLogConcave μ) :
-    ENNReal.ofReal (1 / 9) * inverseCheegerConstant μ ^ 2 ≤
       smoothPoincareConstant μ
 
 /-- **Dimensional KLS constant versus thin-shell variance, up to a squared logarithm.** Let

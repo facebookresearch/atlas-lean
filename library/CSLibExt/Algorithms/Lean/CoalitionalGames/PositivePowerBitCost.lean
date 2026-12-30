@@ -187,10 +187,6 @@ theorem positivePowerCapped_time (w : List ℕ) (q : ℕ) (i : Fin w.length) :
   simp only [positivePowerCapped, TimeM.time_bind, capWeightsTimed_time, capWeightsTimed_ret, h]
   omega
 
-theorem le_of_mem_capWeights {w : List ℕ} {q x : ℕ} (hx : x ∈ capWeights w q) : x ≤ q := by
-  obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
-  exact min_le_right _ _
-
 /-- **Every operand of the subset-sum phase is below `2 q`, for `q > 0`.** For a positive quota
 `q`, write `xs` for the capped weights of the players other than `i` and `Lₖ` for the list of sums
 the phase saves after `k` of them. Then every capped weight is at most `q`; for every
@@ -205,9 +201,12 @@ theorem capped_operands_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.leng
       (∀ z ∈ (exactSubsetSumSums xs (q - 1)).ret, z < q) ∧
       (exactSubsetSum xs (q - 1)).ret + (capWeights w q).get (capEquiv w q i) < 2 * q := by
   intro xs
+  have hcap : ∀ x ∈ capWeights w q, x ≤ q := fun _ hx => by
+    obtain ⟨_, -, rfl⟩ := List.mem_map.1 hx
+    exact min_le_right _ _
   have hxs : ∀ x ∈ xs, x ≤ q := fun x hx =>
-    le_of_mem_capWeights ((otherWeights_sublist _ _).subset hx)
-  refine ⟨fun x hx => le_of_mem_capWeights hx, ?_, ?_, ?_⟩
+    hcap x ((otherWeights_sublist _ _).subset hx)
+  refine ⟨hcap, ?_, ?_, ?_⟩
   · intro k hk z hz
     have hz' := ((exactSubsetSumSums_mem _ _ z).1 hz).1
     have hx := hxs _ (List.getElem_mem hk)
@@ -216,7 +215,7 @@ theorem capped_operands_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.leng
     have := ((exactSubsetSumSums_mem _ _ z).1 hz).1
     omega
   · have h1 := (exactSubsetSum_optimal xs (q - 1)).2.1
-    have h2 := le_of_mem_capWeights (List.get_mem (capWeights w q) (capEquiv w q i))
+    have h2 := hcap _ (List.get_mem (capWeights w q) (capEquiv w q i))
     omega
 
 /-- **The strict operand bound needs `q > 0`.** For the quota `0`, the saved sum `0` of the

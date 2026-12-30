@@ -8,7 +8,9 @@ Soundness: IT-MAC openings over the field $\mathbb{F}$ are binding with error $1
 
 ## Depends on
 
-- [Vector oblivious linear evaluation and IT-MACs](vole-correlations-and-it-macs.md)
+- [VOLE correlations](vole-correlations.md)
+- [Sampling VOLE from uniform coins](../sample-eq-map-uniform.md)
+- [Checking an IT-MAC opening](../is-authenticated-iff.md)
 - [Zero-knowledge interactive proofs](../zero-knowledge-interactive-proofs.md)
 
 ## Proof depends on

@@ -195,17 +195,16 @@ private theorem fibAB_succ_mul_discriminant (a b : ℂ) (k : ℕ) :
         rw [lucasAB_add_two a b k]
         ring
 
--- The stated identity keeps the source's nonzero-discriminant hypothesis.
-set_option linter.unusedVariables false in
-/-- **Discriminant times an (a, b)-Fibonacci number.** Let $a$ and $b$ be complex numbers with
-$a^2 + 4b \ne 0$, and write $F_n$ and $L_n$ for the $(a,b)$-Fibonacci and $(a,b)$-Lucas
-numbers. Then for every natural number $m$,
+/-- **Discriminant times an (a, b)-Fibonacci number.** Let $a$ and $b$ be complex numbers, and
+write $F_n$ and $L_n$ for the $(a,b)$-Fibonacci and $(a,b)$-Lucas numbers. Then for every natural
+number $m$,
 $$(a^2 + 4b) F_{m+1} = L_{m+2} + b L_m.$$
 
 Source: Emil Daniel Schwab, "Fibonacci Numbers
 via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Corollary 4. -/
-theorem disc_mul_fibAB (a b : ℂ) (hΔ : a ^ 2 + 4 * b ≠ 0)
+Unitary Convolution", Corollary 4.
+The source assumes $a^2 + 4b \ne 0$; the case $a^2 + 4b = 0$ is derived here. -/
+theorem disc_mul_fibAB (a b : ℂ)
     (m : ℕ) :
     (a ^ 2 + 4 * b) * fibAB a b (m + 1) =
       lucasAB a b (m + 2) + b * lucasAB a b m := by
@@ -378,17 +377,16 @@ theorem sum_neg_one_pow_jacobsthal (n : ℕ) :
   · simpa only [lucasAB_one, show fibAB 1 2 (1 + 1) = 1 by norm_num [fibAB],
       sub_self, mul_zero, add_zero] using oddL
 
--- The stated identity assumes c ≠ 0, although the induction also works at zero.
-set_option linter.unusedVariables false in
 /-- **Sums of (a, b)-Fibonacci numbers weighted by powers of c.** Let $a, b, c$ be complex
-numbers with $c \ne 0$ and $c^2 - ac - b \ne 0$, and let $(F_n)$ be the $(a, b)$-Fibonacci
-numbers. Then for every integer $n \ge 1$,
+numbers with $c^2 - ac - b \ne 0$, and let $(F_n)$ be the $(a, b)$-Fibonacci numbers. Then for
+every integer $n \ge 1$ (using $0^0 = 1$ when $c = 0$ and $i = n$),
 $$\sum_{i=1}^{n} c^{n-i} F_i = \frac{c^{n+1} - c F_{n+1} - b F_n}{c^2 - ac - b}.$$
 
 Source: Emil Daniel Schwab, "Fibonacci Numbers
 via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 12. -/
-theorem sum_c_pow_fibAB (a b c : ℂ) (hc : c ≠ 0)
+Unitary Convolution", Theorem 12.
+The source assumes $c \ne 0$; the case $c = 0$ is derived here. -/
+theorem sum_c_pow_fibAB (a b c : ℂ)
     (hc2 : c ^ 2 - a * c - b ≠ 0) (n : ℕ) (hn : 1 ≤ n) :
     ∑ i ∈ Finset.Icc 1 n, c ^ (n - i) * fibAB a b i =
       (c ^ (n + 1) - c * fibAB a b (n + 1) - b * fibAB a b n) /

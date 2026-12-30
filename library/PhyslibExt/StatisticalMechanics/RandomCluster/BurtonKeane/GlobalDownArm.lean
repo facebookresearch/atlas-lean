@@ -242,7 +242,7 @@ private lemma bc31_not_mem_trifFinset_of_cover {ω : ConfigSpace (Sym2 (Site d))
 
 lemma bc31_globalCutDownArmData_of_uniqueTrif_singleCut
     (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (rank : Site d → ℕ ×ₗ ℕ)
-    {x₀ a : Site d} (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
+    {x₀ a : Site d}
     (habox : a ∈ box d n) (haconn : Connected d ω x₀ a) (hax0 : a ≠ x₀)
     (hainf : (cluster d (removeSite x₀ ω) a).Infinite)
     (huniq : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀) :

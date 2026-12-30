@@ -31,6 +31,7 @@
 - [Measure](measure.md)
 - [To RWValuation](to-rwvaluation.md)
 - [Least cut point for a piecewise constant density](exists-unique-is-least-cut-2.md)
+- [Rational answers to Robertson–Webb queries](rational-answers-to-robertson-webb-queries.md)
 - [Eval nonneg](eval-nonneg.md)
 - [Eval self](eval-self.md)
 - [Eval mono right](eval-mono-right.md)

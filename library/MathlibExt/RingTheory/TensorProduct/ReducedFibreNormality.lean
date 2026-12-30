@@ -84,7 +84,7 @@ private theorem mem_span_of_isIntegral_mk_aux {B : Type*} [CommRing B] (ϖ : B)
   have := (Ideal.Quotient.eq_zero_iff_mem (I := Ideal.span {ϖ})).mpr hbn
   simpa only [map_pow] using this
 
-private theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux
+public theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux
     {B : Type*} [CommRing B] (ϖ : B) (hϖ : ϖ ∈ nonZeroDivisors B)
     [IsReduced (B ⧸ Ideal.span {ϖ})]
     (L : Type*) [CommRing L] [Algebra B L] [IsLocalization.Away ϖ L] :

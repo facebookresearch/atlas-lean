@@ -115,12 +115,13 @@ theorem integral_quadratic_multivariateGaussian {ι : Type*} [Fintype ι] [Decid
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, ofLp_sub, Pi.sub_apply, mul_add,
     Finset.sum_add_distrib, hsym]
 
-/-- Gaussian quadratic forms are integrable: under `N(m, S)` with `S` positive semidefinite,
-`x ↦ (x - q)ᵀ A (x - q)` is integrable for any real matrix `A`. -/
+/-- Gaussian quadratic forms are integrable: under `multivariateGaussian m S`, for any real
+matrices `S` and `A`, `x ↦ (x - q)ᵀ A (x - q)` is integrable (when `S` is positive semidefinite
+it is the covariance matrix; otherwise `multivariateGaussian m S` is the point mass at `m` by
+`multivariateGaussian_of_not_posSemidef`). -/
 theorem integrable_quadratic_multivariateGaussian {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (m q : EuclideanSpace ℝ ι) (S A : Matrix ι ι ℝ) (hS : S.PosSemidef) :
+    (m q : EuclideanSpace ℝ ι) (S A : Matrix ι ι ℝ) :
     Integrable (fun x => ofLp (x - q) ⬝ᵥ A *ᵥ ofLp (x - q)) (multivariateGaussian m S) := by
-  have _ := hS
   simp_rw [quad_expand]
   refine integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => ?_
   simp only [ofLp_sub, Pi.sub_apply]
@@ -224,8 +225,8 @@ private theorem integrable_llr_multivariateGaussian_of_density {ι : Type*} [Fin
     Integrable (llr (multivariateGaussian m S) (multivariateGaussian q T))
       (multivariateGaussian m S) := by
   refine Integrable.congr ?_ (llr_multivariateGaussian_ae_of_density m q S T hS hT hdS hdT).symm
-  have h1 := integrable_quadratic_multivariateGaussian m m S S⁻¹ hS.posSemidef
-  have h2 := integrable_quadratic_multivariateGaussian m q S T⁻¹ hS.posSemidef
+  have h1 := integrable_quadratic_multivariateGaussian m m S S⁻¹
+  have h2 := integrable_quadratic_multivariateGaussian m q S T⁻¹
   exact (((integrable_const _).sub h1).add h2).div_const 2
 
 /-! ### Headline -/
@@ -251,8 +252,8 @@ private theorem klDiv_multivariateGaussian_of_density {ι : Type*} [Fintype ι] 
   rw [klDiv_of_ac_of_integrable hac hint, probReal_univ, probReal_univ, add_sub_cancel_right,
     integral_congr_ae (llr_multivariateGaussian_ae_of_density m q S T hS hT hdS hdT)]
   congr 1
-  have h1 := integrable_quadratic_multivariateGaussian m m S S⁻¹ hS.posSemidef
-  have h2 := integrable_quadratic_multivariateGaussian m q S T⁻¹ hS.posSemidef
+  have h1 := integrable_quadratic_multivariateGaussian m m S S⁻¹
+  have h2 := integrable_quadratic_multivariateGaussian m q S T⁻¹
   have hc : Integrable (fun _ : EuclideanSpace ℝ ι => Real.log (T.det / S.det))
       (multivariateGaussian m S) := integrable_const _
   have h3 : Integrable (fun a : EuclideanSpace ℝ ι => Real.log (T.det / S.det) -

@@ -15,10 +15,18 @@ Conventions: the solutions range over $\mathbb{N}_{>0}$; multiplication of two v
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](h10-over-n-with-nine-unknowns.md)
+- [The simpler Hilbert's tenth problem (SHTP) is undecidable](../../../Logic/first-order-logic/undecidable-fragments-of-first-order-logic/two-variable-logic-and-its-extensions/percentage-quantifiers/simpler-hilbert-s-tenth-problem-is-undecidable.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-For each $k$, solvability of polynomial systems over $\mathbb{N}$ reduces to solvability with all unknowns in $\mathbb{N}_{>k}$, by trying all assignments of the values $0, \dots, k$ to subsets of the unknowns; so Hilbert's tenth problem restricted to solutions greater than $1$ is undecidable. It then suffices to define multiplication of numbers greater than $1$ by a system of equations over $\widetilde{N}$. Divisibility is Diophantine because $m \mid n$ exactly when $2^m - 1 \mid 2^n - 1$, that is, when $2^n + z = z \cdot 2^m + 1$ for some $z$; the strict order is Diophantine through $x + z = y$. Further lemmas define the binary logarithm and squaring, and multiplication follows from $2z + x^2 + y^2 = (x + y)^2$. Rewriting a polynomial system in Skolem form, with equations $x_i = x_j x_k$, $x_i = x_j + x_k$, $x_i = x_j + 1$ and $x_i = x_j$, replacing each multiplication by its definition (Lemma 2.8), and adding the condition $x > 1$ (Diophantine by Lemma 2.5) for every variable that occurs only in equations of the last three types, gives a system over $\widetilde{N}$ equivalent to the original one over $\mathbb{N}_{>1}$ (proof of Theorem 2.9). A good expansion links a page for the undecidability of Hilbert's tenth problem over $\mathbb{N}$, from the DPRM theorem and the undecidability of halting, from which Corollary 2.2 starts, and spells out Lemmas 2.3–2.8.
+Both the nine-variable problem and SHTP allow zero. A full expansion should cover:
+
+- Undecidability of Hilbert's tenth problem with solutions restricted to $\mathbb{N}_{>1}$.
+- Diophantine definitions of divisibility, strict order, the binary logarithm and squaring over $\widetilde{N}$, with their precise domains.
+- A Diophantine definition over $\widetilde{N}$ of multiplication of integers greater than $1$.
+- A computable reduction from polynomial solvability over $\mathbb{N}_{>1}$ to $\mathcal{DP}(\widetilde{N})$.
 
 ## Sources
 

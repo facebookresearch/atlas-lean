@@ -25,10 +25,8 @@ converges uniformly for $x\in C$, with partial sums indexed by the finite subset
 
 ## Expansion
 
-The two estimates have different roles. The fractional ideal estimate concerns translations
-of a single Schwartz function on the whole real vector space $K_\infty$. The adelic estimate
-also needs a common fractional ideal for all shifts in $C$ and all summands of $f$.
-A breakdown should distinguish these steps and retain uniformity over the compact set in each.
+- A summable majorant for $|g(t+u)|$ indexed by $u\in\Lambda$, uniform in $t\in B$.
+- A common fractional ideal for all contributing shifts, uniform in $x\in C$ and over the finite family of tensors.
 
 ## Depends on
 
@@ -39,8 +37,10 @@ A breakdown should distinguish these steps and retain uniformity over the compac
 
 ## Proof depends on
 
-- [A common denominator on a compact set of finite adeles](../../../../RingTheory/dedekind-domains/exists-ne-zero-forall-mul-apply-mem-adic.md), applied to differences between the supports of the finite-adele factors and the projection of $C$.
-- [Summability above the rank of a discrete subgroup](../../../../Analysis/sequences-and-series/convergence/convergence-tests/summable-inverse-powers-on-a-lattice/summability-above-the-rank-of-a-discrete-subgrou.md), for a summable majorant outside a bounded part of the lattice.
+- [Polynomial decay of Schwartz maps and their derivatives](../../../../Analysis/distributions/schwartz-space/polynomial-decay-of-schwartz-maps-and-their-derivatives.md), for $\|z\|^k|g(z)|\le C_k$ on $K_\infty$ with $k>\operatorname{rank}_{\mathbb Z}\Lambda$.
+- [Summability above the rank of a discrete subgroup](../../../../Analysis/sequences-and-series/convergence/convergence-tests/summable-inverse-powers-on-a-lattice/summability-above-the-rank-of-a-discrete-subgrou.md)
+- [A common denominator for a compact set of finite adeles](../../../../RingTheory/dedekind-domains/exists-ne-zero-forall-mul-apply-mem-adic.md)
+- [The Weierstrass bound for an indexed family](../../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md)
 
 ## Sources
 

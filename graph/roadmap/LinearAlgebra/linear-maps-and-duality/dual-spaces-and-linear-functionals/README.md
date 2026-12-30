@@ -9,6 +9,7 @@ Dual spaces and dual bases of perfect pairings, finite families of linear functi
 - [A linear form vanishing on the common kernel of finitely many linear forms lies in their span](form-vanishing-on-common-kernel-lies-in-span.md)
 - [Finite families of functionals and evaluation maps](evaluation-maps/README.md)
 - [Exactness of dual maps](exact-dual-map-of-exact.md)
+- [Natural-number dimension of the dual space](natural-number-dimension-of-the-dual.md)
 - [Sum Comp Family](exists-eq-sum-comp-iff.md)
 
 - [The coordinate pairing on basis vectors](the-coordinate-pairing-on-basis-vectors/README.md)

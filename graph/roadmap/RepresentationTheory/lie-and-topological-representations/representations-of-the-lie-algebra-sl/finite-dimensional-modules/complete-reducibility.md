@@ -16,10 +16,8 @@ Every finite-dimensional complex $\mathfrak{sl}_2$-module is isomorphic to a fin
 - [Nilpotence and the weights in the kernel of the raising operator](the-kernel-of-the-raising-operator.md)
 - [The lowering string from a highest-weight vector in an irreducible module](highest-weight-string-basis.md)
 - [Spectral projectors of a square matrix](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/spectral-projectors.md), for the decomposition into generalized eigenspaces over $\mathbb C$.
-
-## Expansion
-
-Attach the composition filtration and the Lie-invariance of the generalized Casimir eigenspaces.
+- [Existence of a composition series for a finite-dimensional algebra module](../../../../Algebra/modules/finite-dimensional-algebra-modules/radicals-filtrations-and-indecomposables/existence-of-a-simple-filtration.md)
+- [Brackets add generalized eigenvalues of the action of a Lie algebra element](generalized-weight-shifts.md)
 
 ## Sources
 

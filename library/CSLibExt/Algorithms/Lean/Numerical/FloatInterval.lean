@@ -631,75 +631,55 @@ def constF (p : ℕ) (qmin qmax : ℤ) (q : ℚ) : Option RatInterval := do
   let u ← ruChecked p qmin qmax q
   pure ⟨l, u⟩
 
+-- Each checked operation rounds the two endpoints of its exact rational result.
+private theorem checkedEndpoints_spec (p : ℕ) (qmin qmax : ℤ) (I : RatInterval)
+    {K : RatInterval}
+    (h : (do
+      let l ← rdChecked p qmin qmax I.lower
+      let u ← ruChecked p qmin qmax I.upper
+      pure ⟨l, u⟩ : Option RatInterval) = some K) :
+    (K.lower ≤ I.lower ∧ I.upper ≤ K.upper) ∧
+      (1 ≤ p → qmin ≤ qmax → I.lower ≤ I.upper → IsFloatInterval p qmin qmax K) := by
+  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
+  obtain rfl := Option.some.inj hK
+  obtain ⟨hlo, rfl⟩ := rdChecked_eq_some_iff.mp hl
+  obtain ⟨hhi, rfl⟩ := ruChecked_eq_some_iff.mp hu
+  have hrd := rd_le p qmin I.lower
+  have hru := le_ru p qmin I.upper
+  refine ⟨⟨hrd, hru⟩, ?_⟩
+  intro hp hq hI
+  exact ⟨hrd.trans (hI.trans hru), rd_isFloatIn hp hq hlo, ru_isFloatIn hp hq hhi⟩
+
 /-- **Rounded addition stays in the format.** Under valid format bounds, a successful
 step on float intervals yields a float interval. -/
 theorem addF_isFloatInterval {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
     {I J K : RatInterval} (hI : IsFloatInterval p qmin qmax I)
     (hJ : IsFloatInterval p qmin qmax J) (h : addF p qmin qmax I J = some K) :
-    IsFloatInterval p qmin qmax K := by
-  rw [addF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨hxl, rfl⟩ := hl
-  obtain ⟨hxu, rfl⟩ := hu
-  refine ⟨?_, ?_, ?_⟩
-  · exact (rd_le _ _ _).trans ((add_le_add hI.1 hJ.1).trans (le_ru _ _ _))
-  · exact rd_isFloatIn hp hq hxl
-  · exact ru_isFloatIn hp hq hxu
+    IsFloatInterval p qmin qmax K :=
+  (checkedEndpoints_spec p qmin qmax (I.add J) h).2 hp hq (add_le_add hI.1 hJ.1)
 
 /-- **Rounded addition widens.** A successful step encloses the exact interval sum,
 with no format hypotheses. -/
 theorem addF_widen {p : ℕ} {qmin qmax : ℤ} {I J K : RatInterval}
     (h : addF p qmin qmax I J = some K) :
-    K.lower ≤ (I.add J).lower ∧ (I.add J).upper ≤ K.upper := by
-  rw [addF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨-, rfl⟩ := hl
-  obtain ⟨-, rfl⟩ := hu
-  simp only [RatInterval.add_lower, RatInterval.add_upper]
-  exact ⟨rd_le _ _ _, le_ru _ _ _⟩
+    K.lower ≤ (I.add J).lower ∧ (I.add J).upper ≤ K.upper :=
+  (checkedEndpoints_spec p qmin qmax (I.add J) h).1
 
 /-- **Rounded subtraction stays in the format.** Under valid format bounds, a successful
 step on float intervals yields a float interval. -/
 theorem subF_isFloatInterval {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
     {I J K : RatInterval} (hI : IsFloatInterval p qmin qmax I)
     (hJ : IsFloatInterval p qmin qmax J) (h : subF p qmin qmax I J = some K) :
-    IsFloatInterval p qmin qmax K := by
-  rw [subF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨hxl, rfl⟩ := hl
-  obtain ⟨hxu, rfl⟩ := hu
-  refine ⟨?_, ?_, ?_⟩
-  · exact (rd_le _ _ _).trans ((sub_le_sub hI.1 hJ.1).trans (le_ru _ _ _))
-  · exact rd_isFloatIn hp hq hxl
-  · exact ru_isFloatIn hp hq hxu
+    IsFloatInterval p qmin qmax K :=
+  (checkedEndpoints_spec p qmin qmax (I.sub J) h).2 hp hq (sub_le_sub hI.1 hJ.1)
 
 /-- **Rounded subtraction widens.** A successful step encloses the exact interval
 difference, with no format hypotheses. -/
 theorem subF_widen {p : ℕ} {qmin qmax : ℤ} {I J K : RatInterval}
     (h : subF p qmin qmax I J = some K) :
-    K.lower ≤ (I.sub J).lower ∧ (I.sub J).upper ≤ K.upper := by
-  rw [subF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨-, rfl⟩ := hl
-  obtain ⟨-, rfl⟩ := hu
-  simp only [RatInterval.sub_lower, RatInterval.sub_upper]
-  exact ⟨rd_le _ _ _, le_ru _ _ _⟩
+    K.lower ≤ (I.sub J).lower ∧ (I.sub J).upper ≤ K.upper :=
+  (checkedEndpoints_spec p qmin qmax (I.sub J) h).1
 
 /-- **Rounded multiplication outputs a float interval.** Under valid format bounds
 (`1 ≤ p`, `qmin ≤ qmax`), whenever `mulF p qmin qmax I J = some K` succeeds on arbitrary
@@ -707,40 +687,15 @@ rational intervals `I, J`, the output `K` is a float interval. -/
 theorem mulF_isFloatInterval {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
     {I J K : RatInterval} (h : mulF p qmin qmax I J = some K) :
     IsFloatInterval p qmin qmax K := by
-  rw [mulF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨hxl, rfl⟩ := hl
-  obtain ⟨hxu, rfl⟩ := hu
-  have h1 : min (min (I.lower * J.lower) (I.lower * J.upper))
-      (min (I.upper * J.lower) (I.upper * J.upper)) ≤ I.lower * J.lower :=
-    (min_le_left _ _).trans (min_le_left _ _)
-  have h2 : I.lower * J.lower ≤ max (max (I.lower * J.lower) (I.lower * J.upper))
-      (max (I.upper * J.lower) (I.upper * J.upper)) :=
-    (le_max_left _ _).trans (le_max_left _ _)
-  refine ⟨?_, ?_, ?_⟩
-  · exact (rd_le _ _ _).trans (h1.trans (h2.trans (le_ru _ _ _)))
-  · exact rd_isFloatIn hp hq hxl
-  · exact ru_isFloatIn hp hq hxu
+  apply (checkedEndpoints_spec p qmin qmax (I.mul J) h).2 hp hq
+  simp
 
 /-- **Rounded multiplication widens.** A successful step encloses the exact interval
 product, with no format hypotheses. -/
 theorem mulF_widen {p : ℕ} {qmin qmax : ℤ} {I J K : RatInterval}
     (h : mulF p qmin qmax I J = some K) :
-    K.lower ≤ (I.mul J).lower ∧ (I.mul J).upper ≤ K.upper := by
-  rw [mulF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨-, rfl⟩ := hl
-  obtain ⟨-, rfl⟩ := hu
-  simp only [RatInterval.mul_lower, RatInterval.mul_upper]
-  exact ⟨rd_le _ _ _, le_ru _ _ _⟩
+    K.lower ≤ (I.mul J).lower ∧ (I.mul J).upper ≤ K.upper :=
+  (checkedEndpoints_spec p qmin qmax (I.mul J) h).1
 
 /-- **Negation preserves float intervals.** Negating a float interval yields a float
 interval, with no format hypotheses. -/
@@ -760,35 +715,15 @@ theorem neg_isFloatInterval {p : ℕ} {qmin qmax : ℤ} {I : RatInterval}
 constant step yields a float interval. -/
 theorem constF_isFloatInterval {p : ℕ} {qmin qmax : ℤ} (hp : 1 ≤ p) (hq : qmin ≤ qmax)
     {q : ℚ} {K : RatInterval} (h : constF p qmin qmax q = some K) :
-    IsFloatInterval p qmin qmax K := by
-  rw [constF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨hxl, rfl⟩ := hl
-  obtain ⟨hxu, rfl⟩ := hu
-  refine ⟨?_, ?_, ?_⟩
-  · exact (rd_le _ _ _).trans (le_ru _ _ _)
-  · exact rd_isFloatIn hp hq hxl
-  · exact ru_isFloatIn hp hq hxu
+    IsFloatInterval p qmin qmax K :=
+  (checkedEndpoints_spec p qmin qmax (RatInterval.ofRat q) h).2 hp hq le_rfl
 
 /-- **Rounded constants widen.** A successful constant step encloses the exact singleton,
 with no format hypotheses. -/
 theorem constF_widen {p : ℕ} {qmin qmax : ℤ} {q : ℚ} {K : RatInterval}
     (h : constF p qmin qmax q = some K) :
-    K.lower ≤ (RatInterval.ofRat q).lower ∧ (RatInterval.ofRat q).upper ≤ K.upper := by
-  rw [constF] at h
-  obtain ⟨l, hl, h₂⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨u, hu, hK⟩ := Option.bind_eq_some_iff.mp h₂
-  obtain rfl := Option.some.inj hK
-  rw [rdChecked_eq_some_iff] at hl
-  rw [ruChecked_eq_some_iff] at hu
-  obtain ⟨-, rfl⟩ := hl
-  obtain ⟨-, rfl⟩ := hu
-  simp only [RatInterval.ofRat_lower, RatInterval.ofRat_upper]
-  exact ⟨rd_le _ _ _, le_ru _ _ _⟩
+    K.lower ≤ (RatInterval.ofRat q).lower ∧ (RatInterval.ofRat q).upper ≤ K.upper :=
+  (checkedEndpoints_spec p qmin qmax (RatInterval.ofRat q) h).1
 
 /-- Stepwise outward-rounded evaluation of an interval expression.
 Variable intervals pass through after the `floatOk` check on both endpoints

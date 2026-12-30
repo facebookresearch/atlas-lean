@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/intein-based-integral-feedback-control/deterministic-adaptation.md"}], "id": "af_d0f606973b55c721ce54c1b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.InteinFeedback.deterministic_adaptation"}}]}

@@ -35,10 +35,13 @@ Theorem 7.2 of the source lists the third case without a rank condition; the pos
 - [Density of a set](../../additive-number-theory/natural-and-logarithmic-density/has-density.md)
 - [Mordell–Weil rank of an elliptic curve](../../arithmetic-geometry/mordell-weil-rank-of-an-elliptic-curve.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Integrality outside a set of height-one primes](../../../RingTheory/dedekind-domains/the-ring-of-s-integers/integrality-outside-a-set-of-height-one-primes.md)
 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Allowing no prime denominators recovers the Dedekind domain](../../../RingTheory/dedekind-domains/the-ring-of-s-integers/s-integers-for-the-empty-set.md)
+- [Allowing all height-one primes in denominators gives the fraction field](../../../RingTheory/dedekind-domains/the-ring-of-s-integers/s-integers-for-all-height-one-primes.md)
 
 ## Expansion
 

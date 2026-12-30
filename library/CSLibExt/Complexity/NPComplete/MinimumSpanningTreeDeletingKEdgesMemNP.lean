@@ -37,10 +37,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdges
 
 open SimpleGraph
 
+/-- A weighted edge `(u, v, w)`: its endpoints `u` and `v`, and its weight `w`. -/
 public abbrev Edge := ℕ × ℕ × ℕ
+/-- A list of weighted edges. -/
 public abbrev Edges := List Edge
+/-- The endpoints `(u, v)` of a weighted edge `(u, v, w)`, in the same order. -/
 public abbrev ends (e : Edge) := (e.1, e.2.1)
 
+/-- The edge list `E` describes a simple graph on `Fin n`: all endpoints are below `n`, there are
+no self-loops, and no edge is listed twice in either orientation, even with different weights. -/
 @[expose] public def Simple (n : ℕ) (E : Edges) : Prop :=
   (E.map ends).Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2.1 < n ∧ e.1 ≠ e.2.1 ∧
     (e.2.1, e.1) ∉ E.map ends
@@ -52,15 +57,20 @@ private def GoodCut (T R : Edges) (e : Edge) (S : List ℕ) : Prop :=
 
 variable {n : ℕ} {E L T R : Edges} {e : Edge}
 
-private theorem Simple.nodup (h : Simple n E) : E.Nodup := h.1.of_map _
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then `E` has no repeated entries. -/
+public theorem Simple.nodup (h : Simple n E) : E.Nodup := h.1.of_map _
 
-private theorem Simple.restrict (h : Simple n E) (hs : L ⊆ E) (hd : L.Nodup) : Simple n L := by
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then so does every duplicate-free
+list `L` whose entries all belong to `E`. -/
+public theorem Simple.restrict (h : Simple n E) (hs : L ⊆ E) (hd : L.Nodup) : Simple n L := by
   refine ⟨hd.map_on fun a ha b hb => (List.nodup_map_iff_inj_on h.nodup).mp h.1
     a (hs ha) b (hs hb), fun a ha => ?_⟩
   obtain ⟨h₁, h₂, h₃, h₄⟩ := h.2 a (hs ha)
   exact ⟨h₁, h₂, h₃, fun hm => h₄ (List.map_subset _ hs hm)⟩
 
-private theorem graph_mono (h : L ⊆ E) : edgesGraph n L ≤ edgesGraph n E := by
+/-- If every entry of the edge list `L` belongs to the edge list `E`, then the graph of `L` on
+`Fin n` is a subgraph of the graph of `E`. -/
+public theorem graph_mono (h : L ⊆ E) : edgesGraph n L ≤ edgesGraph n E := by
   intro u v
   simp only [edgesGraph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj]
   exact fun ⟨hne, ha⟩ => ⟨hne, ha.imp (fun h' => List.map_subset ends h h')
@@ -76,7 +86,9 @@ private theorem graph_cons (hu : e.1 < n) (hv : e.2.1 < n) (L : Edges) :
     Fin.ext_iff, List.map_cons, List.mem_cons, Prod.mk.injEq]
   tauto
 
-private theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E.length := by
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then the graph of `E` on `Fin n` has
+exactly `E.length` edges. -/
+public theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E.length := by
   induction E with
   | nil =>
     have h0 : edgesGraph n [] = ⊥ := by
@@ -100,7 +112,9 @@ private theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E
       exact hd
     rw [eq, Set.union_singleton, Set.ncard_insert_of_notMem hm, ih hs, List.length_cons]
 
-private theorem tree_size (h : Simple n T) (ht : (edgesGraph n T).IsTree) : T.length + 1 = n := by
+/-- If `T` describes a simple graph on `Fin n` (`Simple n T`) and the graph of `T` on `Fin n` is a
+tree, then `T.length + 1 = n`. -/
+public theorem tree_size (h : Simple n T) (ht : (edgesGraph n T).IsTree) : T.length + 1 = n := by
   simpa only [graph_card h, Nat.card_fin] using ht.ncard_edgeSet_add_one
 
 private theorem tree_of_size (h : Simple n T) (ha : (edgesGraph n T).IsAcyclic)
@@ -611,9 +625,13 @@ private theorem Reads.zip {u : α → List γ} {s : β → γ → Prop} (hl : Re
     Bool.eq_iff_iff.mpr ((t (pack_ok hb hc)).trans decide_eq_true_iff.symm))]
   simp [List.forall₂_iff_zip, Prod.forall]
 
-/-- At a nonempty list, test its head against its entire tail. On failure leave the state
-unchanged, so that it will still be nonempty when the iteration budget expires. -/
-private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
+/-- **Testing a relation between the entries of a list.** Let `α` and `β` be types with bit string
+encodings, let `l` assign to each `a : α` a list of elements of `β`, and let `s` be a relation on
+`β`. Suppose that a polynomial-time map sends every bit string that decodes to some `a` to one that
+decodes to `l a`, and that a polynomial-time test decides `s b c` on every bit string that decodes
+to some `(b, c)`. Then a polynomial-time test decides, on every bit string that decodes to some `a`,
+whether `s b c` holds for each entry `b` of `l a` and each later entry `c`. -/
+public theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
     (hs : Tests fun x : β × β => s x.1 x.2) : Tests fun a => (l a).Pairwise s := by
   have test : Tests fun x : β × List β => ∀ b ∈ x.2, s x.1 b := by
     apply Reads.all (r := fun (x : β × List β) b => s x.1 b) Reads.input.snd
@@ -622,6 +640,8 @@ private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
       fun hx => h (pack_ok (decode_pair_fields (decode_pair_fields hx).1).1
         (decode_pair_fields hx).2)⟩
   obtain ⟨F, hp, h⟩ := test
+  -- At a nonempty list, test its head against its entire tail. On failure leave the state
+  -- unchanged, so that it will still be nonempty when the iteration budget expires.
   let step (x : Bits) := if F x then afterFrame x else x
   have hi : IsPolyTime (fun x : Bits => x) := ⟨Turing.idComputableInPolyTime bitEncode⟩
   have hstep : IsPolyTime step := polyIte hp polyAfterFrame hi

@@ -123,10 +123,12 @@ theorem isDomain_and_isIntegrallyClosed_of_isIntegrallyClosed_of_isLocalization_
 
 end Algebra.Smooth
 
-/-- The localization of a smooth algebra at a prime is a domain and
-integrally closed. -/
+/-- The localization of a smooth algebra over an integrally closed domain at a prime is a
+domain and integrally closed. The adapted source states this over a unique factorization
+domain; that version is the special case where `R` is a UFD, since a UFD is integrally
+closed. -/
 theorem Algebra.Smooth.isDomain_and_isIntegrallyClosed_of_isLocalization_atPrime
-    (R : Type u) [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R]
+    (R : Type u) [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S]
     (p : Ideal S) [p.IsPrime] (Sₚ : Type u) [CommRing Sₚ] [Algebra S Sₚ]
     [IsLocalization.AtPrime Sₚ p] :

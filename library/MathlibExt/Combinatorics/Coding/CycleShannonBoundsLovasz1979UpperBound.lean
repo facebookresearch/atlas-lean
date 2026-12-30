@@ -213,119 +213,36 @@ private theorem inner_umbrellaC7 (j k : Fin 7) :
     + (Real.cos (4 * Real.pi * j / 7) * Real.cos (4 * Real.pi * k / 7)
       + Real.sin (4 * Real.pi * j / 7) * Real.sin (4 * Real.pi * k / 7)) * s2
 
-private theorem c7nonadj_diff {u v : Fin 7} (huv : u ≠ v)
-    (hadj : ¬ (SimpleGraph.cycleGraph 7).Adj u v) :
-    ((u : ℤ) - v) = 2 ∨ ((u : ℤ) - v) = 3 ∨ ((u : ℤ) - v) = 4 ∨ ((u : ℤ) - v) = 5 ∨
-    ((u : ℤ) - v) = -2 ∨ ((u : ℤ) - v) = -3 ∨ ((u : ℤ) - v) = -4 ∨
-    ((u : ℤ) - v) = -5 := by
-  rw [SimpleGraph.cycleGraph_adj] at hadj
-  revert u v
-  decide
-
-private theorem c7cosA {m : ℤ} (hm : m = 2 ∨ m = 5 ∨ m = -2 ∨ m = -5) :
-    Real.cos (2 * Real.pi * m / 7) = Real.cos (4 * Real.pi / 7)
-    ∧ Real.cos (4 * Real.pi * m / 7) = Real.cos (6 * Real.pi / 7) := by
-  rcases hm with rfl | rfl | rfl | rfl
-  · constructor
-    · congr 1
-      push_cast
-      ring
-    · have e : 4 * Real.pi * ((2 : ℤ) : ℝ) / 7
-          = -(6 * Real.pi / 7) + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi, Real.cos_neg]
-  · constructor
-    · have e : 2 * Real.pi * ((5 : ℤ) : ℝ) / 7
-          = -(4 * Real.pi / 7) + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi, Real.cos_neg]
-    · have e : 4 * Real.pi * ((5 : ℤ) : ℝ) / 7
-          = 6 * Real.pi / 7 + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi]
-  · constructor
-    · have e : 2 * Real.pi * ((-2 : ℤ) : ℝ) / 7
-          = -(4 * Real.pi / 7) := by push_cast; ring
-      rw [e, Real.cos_neg]
-    · have e : 4 * Real.pi * ((-2 : ℤ) : ℝ) / 7
-          = 6 * Real.pi / 7 - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi]
-  · constructor
-    · have e : 2 * Real.pi * ((-5 : ℤ) : ℝ) / 7
-          = 4 * Real.pi / 7 - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi]
-    · have e : 4 * Real.pi * ((-5 : ℤ) : ℝ) / 7
-          = -(6 * Real.pi / 7) - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi, Real.cos_neg]
-
-private theorem c7cosB {m : ℤ} (hm : m = 3 ∨ m = 4 ∨ m = -3 ∨ m = -4) :
-    Real.cos (2 * Real.pi * m / 7) = Real.cos (6 * Real.pi / 7)
-    ∧ Real.cos (4 * Real.pi * m / 7) = Real.cos (2 * Real.pi / 7) := by
-  rcases hm with rfl | rfl | rfl | rfl
-  · constructor
-    · congr 1
-      push_cast
-      ring
-    · have e : 4 * Real.pi * ((3 : ℤ) : ℝ) / 7
-          = -(2 * Real.pi / 7) + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi, Real.cos_neg]
-  · constructor
-    · have e : 2 * Real.pi * ((4 : ℤ) : ℝ) / 7
-          = -(6 * Real.pi / 7) + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi, Real.cos_neg]
-    · have e : 4 * Real.pi * ((4 : ℤ) : ℝ) / 7
-          = 2 * Real.pi / 7 + 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_add_two_pi]
-  · constructor
-    · have e : 2 * Real.pi * ((-3 : ℤ) : ℝ) / 7
-          = -(6 * Real.pi / 7) := by push_cast; ring
-      rw [e, Real.cos_neg]
-    · have e : 4 * Real.pi * ((-3 : ℤ) : ℝ) / 7
-          = 2 * Real.pi / 7 - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi]
-  · constructor
-    · have e : 2 * Real.pi * ((-4 : ℤ) : ℝ) / 7
-          = 6 * Real.pi / 7 - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi]
-    · have e : 4 * Real.pi * ((-4 : ℤ) : ℝ) / 7
-          = -(2 * Real.pi / 7) - 2 * Real.pi := by push_cast; ring
-      rw [e, Real.cos_sub_two_pi, Real.cos_neg]
-
 private theorem umbrellaC7_orth :
     IsOrthogonalLabeling (SimpleGraph.cycleGraph 7) umbrellaC7 := by
   intro u v huv hadj
   rw [inner_umbrellaC7]
-  have hdiff := c7nonadj_diff huv hadj
-  rcases hdiff with h | h | h | h | h | h | h | h
-  · rw [h]
-    have hc := c7cosA (Or.inl rfl)
-    rw [hc.1, hc.2]
-    exact c7orthA
-  · rw [h]
-    have hc := c7cosB (Or.inl rfl)
-    rw [hc.1, hc.2]
-    exact c7orthB
-  · rw [h]
-    have hc := c7cosB (Or.inr (Or.inl rfl))
-    rw [hc.1, hc.2]
-    exact c7orthB
-  · rw [h]
-    have hc := c7cosA (Or.inr (Or.inl rfl))
-    rw [hc.1, hc.2]
-    exact c7orthA
-  · rw [h]
-    have hc := c7cosA (Or.inr (Or.inr (Or.inl rfl)))
-    rw [hc.1, hc.2]
-    exact c7orthA
-  · rw [h]
-    have hc := c7cosB (Or.inr (Or.inr (Or.inl rfl)))
-    rw [hc.1, hc.2]
-    exact c7orthB
-  · rw [h]
-    have hc := c7cosB (Or.inr (Or.inr (Or.inr rfl)))
-    rw [hc.1, hc.2]
-    exact c7orthB
-  · rw [h]
-    have hc := c7cosA (Or.inr (Or.inr (Or.inr rfl)))
-    rw [hc.1, hc.2]
-    exact c7orthA
+  -- In units of π / 7, cosine identifies angles equal up to sign modulo 14.
+  let matchesAngle (d a b : ℤ) := 14 ∣ a * d - b ∨ 14 ∣ a * d + b
+  have hdiff : let d := (u : ℤ) - v
+      (matchesAngle d 2 4 ∧ matchesAngle d 4 6) ∨
+      (matchesAngle d 2 6 ∧ matchesAngle d 4 2) := by
+    rw [SimpleGraph.cycleGraph_adj] at hadj
+    unfold matchesAngle
+    revert u v
+    decide
+  have hcos {d a b : ℤ} (h : matchesAngle d a b) :
+      Real.cos (a * Real.pi * d / 7) = Real.cos (b * Real.pi / 7) := by
+    rcases h with ⟨k, hk⟩ | ⟨k, hk⟩
+    · refine (congrArg Real.cos ?_).trans (Real.cos_add_int_mul_two_pi _ k)
+      have he : (a : ℝ) * d - b = 14 * k := by exact_mod_cast hk
+      linear_combination Real.pi / 7 * he
+    · refine (congrArg Real.cos ?_).trans (Real.cos_int_mul_two_pi_sub _ k)
+      have he : (a : ℝ) * d + b = 14 * k := by exact_mod_cast hk
+      linear_combination Real.pi / 7 * he
+  rcases hdiff with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+  all_goals
+    have hc₁ := hcos h₁
+    have hc₂ := hcos h₂
+    simp only [Int.cast_ofNat] at hc₁ hc₂
+    rw [hc₁, hc₂]
+  · exact c7orthA
+  · exact c7orthB
 
 private theorem umbrellaC7_norm (v : Fin 7) :
     ‖umbrellaC7 v‖ ^ 2 = 7 * Real.cos (Real.pi / 7) / 2 := by

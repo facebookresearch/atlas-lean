@@ -17,7 +17,6 @@ pp. 21–24, Lemma 1.58 to Remark 1.65 and diagram (1.35), and §1.3.3, p. 25, P
 - [The function i_G of a finite Galois extension of local fields](the-function-i-g.md)
 - [The function i_G of a quotient](the-function-i-g-of-a-quotient.md)
 - [Ramification groups form a decreasing filtration by normal subgroups](ramification-groups-form-a-decreasing-filtration.md)
-- [Higher ramification groups through a uniformizer](higher-ramification-groups-through-a-uniformizer.md)
 - [Quotients of the unit filtration of a local field](quotients-of-the-unit-filtration.md)
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md)
 - [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md)

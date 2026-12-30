@@ -6,7 +6,10 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 
 - [Normal polymodal logic](normal-polymodal-logic.md)
 - [Fusion of normal modal logics](fusion-of-normal-modal-logics.md)
+- [Axioms for a fusion of normal modal logics](axioms-for-a-fusion.md)
+- [Conservativity of the fusion of two consistent modal logics](conservativity-of-a-fusion.md)
 - [A finitely nontrivial property of normal modal logics](finitely-nontrivial-property.md)
+- [Expanding a general frame by universal relations](general-frame-expansion.md)
 - [Adding unused modalities is conservative](adding-unused-modalities-is-conservative.md)
 - [A consistent logic adds no theorems in an independent signature](conservative-extension-by-fusion.md)
 - [Consistency of finitely axiomatized polymodal logics is undecidable](consistency-of-finitely-axiomatized-logics.md)

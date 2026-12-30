@@ -88,12 +88,8 @@ private theorem moveB_up {K Λ : Type} [DecidableEq K]
   obtain ⟨v', S', hr, ha, hb, hfr⟩ := moveB_run hM hab (S a) (S a) [] v S
     (by simp) rfl rfl
   have hS' : S' = update (update S a []) b ((S a).reverse ++ S b) := by
-    funext k
-    by_cases hkb : k = b
-    · subst hkb; simpa using hb
-    · by_cases hka : k = a
-      · subst hka; simpa [hkb] using ha
-      · simpa [hka, hkb] using hfr k hka hkb
+    rw [eq_update_iff, forall_update_iff S (fun k ys => k ≠ b → S' k = ys)]
+    exact ⟨by simpa using hb, fun _ => ha, hfr⟩
   exact ⟨v', hS' ▸ hr⟩
 
 private theorem copyB_up {K Λ : Type} [DecidableEq K]
@@ -108,14 +104,12 @@ private theorem copyB_up {K Λ : Type} [DecidableEq K]
   obtain ⟨S', hr, ha, htn, hb, hfr⟩ := copyB_run h1 h2 hab hat hbt (fun _ => rfl) (fun _ => rfl)
     (S a) [] v S (by simp) rfl (by rw [ht]; rfl)
   have hS' : S' = update S b ((S a).map gb ++ S b) := by
-    funext k
-    by_cases hkb : k = b
-    · subst hkb; simpa using hb
-    · by_cases hka : k = a
-      · subst hka; simpa [hkb] using ha
-      · by_cases hkt : k = t
-        · subst hkt; simpa [hkb, ht] using htn
-        · simpa [hkb] using hfr k hka hkb hkt
+    refine eq_update_iff.mpr ⟨hb, fun k hkb => ?_⟩
+    by_cases hka : k = a
+    · subst k; exact ha
+    by_cases hkt : k = t
+    · subst k; exact htn
+    exact hfr k hka hkb hkt
   exact hS' ▸ hr
 
 private theorem blockDelimit_up {K Λ : Type} [DecidableEq K]
@@ -129,12 +123,8 @@ private theorem blockDelimit_up {K Λ : Type} [DecidableEq K]
   obtain ⟨S', hr, ha, hb, hfr⟩ := FramedCNF.Block.run_delimit hM hab id (fun _ => rfl)
     payload tail v S (by simpa using hS)
   have hS' : S' = update (update S a tail) b (payload.reverse ++ S b) := by
-    funext k
-    by_cases hkb : k = b
-    · subst hkb; simpa using hb
-    · by_cases hka : k = a
-      · subst hka; simpa [hkb] using ha
-      · simpa [hka, hkb] using hfr k hka hkb
+    rw [eq_update_iff, forall_update_iff S (fun k ys => k ≠ b → S' k = ys)]
+    exact ⟨by simpa using hb, fun _ => ha, hfr⟩
   exact hS' ▸ hr
 
 private theorem push_step {K Λ : Type} [DecidableEq K]
@@ -384,54 +374,44 @@ private def substSt (inp tmpl b1 b2 b3 b4 tmp revOut out : List Bool) : SubstK �
   | .inp => inp | .tmpl => tmpl | .b1 => b1 | .b2 => b2 | .b3 => b3 | .b4 => b4
   | .tmp => tmp | .revOut => revOut | .out => out
 
+private theorem substReadOne (S : SubstK → List Bool) (r : List Bool) (v : Bool)
+    (hT : S .tmpl = true :: r) :
+    Run substProg 1 ⟨some .loop, v, S⟩ ⟨some .after1, true, update S .tmpl r⟩ :=
+  Run.single (by simp [substProg, TM2.stepAux, hT])
+
+private theorem substReadTwo (S : SubstK → List Bool) (r : List Bool) (v : Bool)
+    (hT : S .tmpl = true :: true :: r) :
+    Run substProg 2 ⟨some .loop, v, S⟩ ⟨some .after11, true, update S .tmpl r⟩ :=
+  (substReadOne S (true :: r) v hT).trans (Run.single (by simp [substProg, TM2.stepAux]))
+
+private theorem substReadThird (S : SubstK → List Bool) (c : Bool) (r : List Bool)
+    (hT : S .tmpl = c :: r) :
+    Run substProg 1 ⟨some .after11, true, S⟩
+      ⟨some (if c then .after111 else .after110), c, update S .tmpl r⟩ :=
+  Run.single (by cases c <;> simp [substProg, TM2.stepAux, hT])
+
 private theorem substCopy_run (k : SubstK) (cA cB : SubstLab) (d1 d2 : Bool)
     (hk : k ≠ .tmp ∧ .revOut ≠ SubstK.tmp ∧ k ≠ .revOut)
     (hA : substProg cA = moveB k .tmp some id cA cB)
     (hB : substProg cB = splitB .tmp k .revOut some id id cB .loop)
-    (hL : (d1 = false ∧ d2 = false ∧ cA = .c1a) ∨ (d1 = false ∧ d2 = true ∧ cA = .c2a) ∨
-      (d1 = true ∧ d2 = false ∧ cA = .c3a) ∨ (d1 = true ∧ d2 = true ∧ cA = .c4a))
+    (hL : cA = if d1 then (if d2 then .c4a else .c3a) else if d2 then .c2a else .c1a)
     (S : SubstK → List Bool) (r : List Bool) (v : Bool)
     (hT : S .tmpl = true :: true :: d1 :: d2 :: r) (hTmp : S .tmp = [])
     (hkt : k ≠ .tmpl) :
     Run substProg (2 * (S k).length + 6) ⟨some .loop, v, S⟩
       ⟨some .loop, false, update (update S .tmpl r) .revOut (S k ++ S .revOut)⟩ := by
-  have s1 : Run substProg 1 ⟨some .loop, v, S⟩
-      ⟨some .after1, true, update S .tmpl (true :: d1 :: d2 :: r)⟩ :=
-    Run.single (by simp [substProg, TM2.stepAux, hT])
-  have s2 : Run substProg 1 ⟨some .after1, true, update S .tmpl (true :: d1 :: d2 :: r)⟩
-      ⟨some .after11, true, update S .tmpl (d1 :: d2 :: r)⟩ :=
-    Run.single (by simp [substProg, TM2.stepAux])
-  have s34 : Run substProg 2 ⟨some .after11, true, update S .tmpl (d1 :: d2 :: r)⟩
+  have s12 := substReadTwo S (d1 :: d2 :: r) v hT
+  have s3 := substReadThird (update S .tmpl (d1 :: d2 :: r)) d1 (d2 :: r) (by simp)
+  rw [update_idem] at s3
+  have s4 : Run substProg 1
+      ⟨some (if d1 then .after111 else .after110), d1, update S .tmpl (d2 :: r)⟩
       ⟨some cA, d2, update S .tmpl r⟩ := by
-    rcases hL with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · have s3 : Run substProg 1 ⟨some .after11, true, update S .tmpl (false :: false :: r)⟩
-          ⟨some .after110, false, update S .tmpl (false :: r)⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux])
-      have s4 : Run substProg 1 ⟨some .after110, false, update S .tmpl (false :: r)⟩
-          ⟨some .c1a, false, update S .tmpl r⟩ := Run.single (by simp [substProg, TM2.stepAux])
-      exact s3.trans s4
-    · have s3 : Run substProg 1 ⟨some .after11, true, update S .tmpl (false :: true :: r)⟩
-          ⟨some .after110, false, update S .tmpl (true :: r)⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux])
-      have s4 : Run substProg 1 ⟨some .after110, false, update S .tmpl (true :: r)⟩
-          ⟨some .c2a, true, update S .tmpl r⟩ := Run.single (by simp [substProg, TM2.stepAux])
-      exact s3.trans s4
-    · have s3 : Run substProg 1 ⟨some .after11, true, update S .tmpl (true :: false :: r)⟩
-          ⟨some .after111, true, update S .tmpl (false :: r)⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux])
-      have s4 : Run substProg 1 ⟨some .after111, true, update S .tmpl (false :: r)⟩
-          ⟨some .c3a, false, update S .tmpl r⟩ := Run.single (by simp [substProg, TM2.stepAux])
-      exact s3.trans s4
-    · have s3 : Run substProg 1 ⟨some .after11, true, update S .tmpl (true :: true :: r)⟩
-          ⟨some .after111, true, update S .tmpl (true :: r)⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux])
-      have s4 : Run substProg 1 ⟨some .after111, true, update S .tmpl (true :: r)⟩
-          ⟨some .c4a, true, update S .tmpl r⟩ := Run.single (by simp [substProg, TM2.stepAux])
-      exact s3.trans s4
+    rw [hL]
+    exact Run.single (by cases d1 <;> cases d2 <;> simp [substProg, TM2.stepAux])
   have hcp := copyB_up hA hB hk.1 hk.2.1 hk.2.2 d2 (update S .tmpl r) (by simp [hTmp])
   simp only [update_of_ne hkt, update_of_ne (show SubstK.revOut ≠ .tmpl by decide),
     List.map_id] at hcp
-  exact (((s1.trans s2).trans s34).trans hcp).of_eq (by omega)
+  exact (((s12.trans s3).trans s4).trans hcp).of_eq (by omega)
 
 private theorem substLoop_run (b1 b2 b3 b4 : List Bool) (M : ℕ)
     (h1 : b1.length ≤ M) (h2 : b2.length ≤ M) (h3 : b3.length ≤ M) (h4 : b4.length ≤ M)
@@ -450,160 +430,85 @@ private theorem substLoop_run (b1 b2 b3 b4 : List Bool) (M : ℕ)
       update (substSt [] t b1.reverse b2.reverse b3.reverse b4.reverse [] acc []) .revOut acc' =
       substSt [] t b1.reverse b2.reverse b3.reverse b4.reverse [] acc' [] := by
     intro t acc acc'; funext k; cases k <;> rfl
+  let st (t acc : List Bool) := substSt [] t b1.reverse b2.reverse b3.reverse b4.reverse [] acc []
+  let runs (t out : List Bool) := ∀ (acc : List Bool) (v : Bool),
+    ∃ v', RunLe substProg (t.length * (2 * M + 6) + 1)
+      ⟨some .loop, v, st t acc⟩ ⟨some .rev, v', st [] (out.reverse ++ acc)⟩
+  have consume (tok block r : List Bool) (hne : tok ≠ []) (ih : runs r (subst4Eval b1 b2 b3 b4 r))
+      (step : ∀ acc v, RunLe substProg (2 * M + 6)
+        ⟨some .loop, v, st (tok ++ r) acc⟩ ⟨some .loop, false, st r (block.reverse ++ acc)⟩) :
+      runs (tok ++ r) (block ++ subst4Eval b1 b2 b3 b4 r) := by
+    intro acc v
+    obtain ⟨v', hr⟩ := ih (block.reverse ++ acc) false
+    refine ⟨v', ?_⟩
+    rw [List.reverse_append, List.append_assoc]
+    apply ((step acc v).trans hr).mono
+    have ht := List.length_pos_of_ne_nil hne
+    rw [List.length_append, Nat.add_mul]
+    nlinarith
   induction t using subst4Eval.induct with
   | case1 =>
     intro acc v
     exact ⟨true, (Run.single (by simp [substProg, TM2.stepAux, substSt, subst4Eval])).le (by simp)⟩
   | case2 r ih =>
+    apply consume tokF [false] r (by decide) ih
     intro acc v
-    have hs : Run substProg 1
-        ⟨some .loop, v,
-          substSt [] (false :: r) b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .loop, false, substSt [] r b1.reverse b2.reverse b3.reverse b4.reverse []
-          (false :: acc) []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT, hUpR])
-    obtain ⟨v', hr⟩ := ih (false :: acc) false
-    have hrun : RunLe substProg ((false :: r).length * (2 * M + 6) + 1) _ _ :=
-      ((hs.le le_rfl).trans hr).mono (by simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_cons, List.append_assoc, List.cons_append,
-      List.nil_append] using hrun⟩
+    exact (Run.single (by simp [tokF, st, substProg, TM2.stepAux, substSt, hUpT, hUpR])).le
+      (by omega)
   | case3 =>
     intro acc v
-    have h1s : Run substProg 1
-        ⟨some .loop, v, substSt [] [true] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after1, true, substSt [] [] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    have h2s : Run substProg 1
-        ⟨some .after1, true, substSt [] [] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .rev, true, substSt [] [] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt])
-    exact ⟨true, (h1s.trans h2s).le (by simp)⟩
+    have h1s := substReadOne (st [true] acc) [] v rfl
+    simp only [st, hUpT] at h1s
+    exact ⟨true, (h1s.trans (Run.single (by simp [substProg, TM2.stepAux, substSt, subst4Eval]))).le
+      (by simp)⟩
   | case4 r ih =>
+    apply consume tokT [true] r (by decide) ih
     intro acc v
-    have h1s : Run substProg 1
-        ⟨some .loop, v, substSt [] (true :: false :: r)
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after1, true, substSt [] (false :: r)
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    have h2s : Run substProg 1
-        ⟨some .after1, true, substSt [] (false :: r)
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .loop, false, substSt [] r b1.reverse b2.reverse b3.reverse b4.reverse []
-          (true :: acc) []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT, hUpR])
-    obtain ⟨v', hr⟩ := ih (true :: acc) false
-    have hrun : RunLe substProg ((true :: false :: r).length * (2 * M + 6) + 1) _ _ :=
-      (((h1s.trans h2s).le le_rfl).trans hr).mono (by
-        simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_cons, List.append_assoc, List.cons_append,
-      List.nil_append] using hrun⟩
+    have h1s := substReadOne (st (tokT ++ r) acc) (false :: r) v rfl
+    simp only [st, hUpT] at h1s
+    exact (h1s.trans (Run.single (by simp [st, substProg, TM2.stepAux, substSt, hUpT, hUpR]))).le
+      (by omega)
   | case5 =>
     intro acc v
-    have h1s : Run substProg 1
-        ⟨some .loop, v, substSt [] [true, true]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after1, true, substSt [] [true]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    have h2s : Run substProg 1
-        ⟨some .after1, true, substSt [] [true]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after11, true, substSt [] []
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    have h3s : Run substProg 1
-        ⟨some .after11, true, substSt [] [] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .rev, true, substSt [] [] b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt])
-    exact ⟨true, ((h1s.trans h2s).trans h3s).le (by simp)⟩
+    have h12 := substReadTwo (st [true, true] acc) [] v rfl
+    simp only [st, hUpT] at h12
+    exact ⟨true, (h12.trans (Run.single (by simp [substProg, TM2.stepAux, substSt, subst4Eval]))).le
+      (by simp)⟩
   | case6 c =>
     intro acc v
-    have h1s : Run substProg 1
-        ⟨some .loop, v, substSt [] [true, true, c]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after1, true, substSt [] [true, c]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    have h2s : Run substProg 1
-        ⟨some .after1, true, substSt [] [true, c]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-        ⟨some .after11, true, substSt [] [c]
-          b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-      Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-    cases c with
-    | false =>
-      have h3s : Run substProg 1
-          ⟨some .after11, true, substSt [] [false]
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-          ⟨some .after110, false, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-      have h4s : Run substProg 1
-          ⟨some .after110, false, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-          ⟨some .rev, true, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux, substSt])
-      exact ⟨true, (((h1s.trans h2s).trans h3s).trans h4s).le (by simp)⟩
-    | true =>
-      have h3s : Run substProg 1
-          ⟨some .after11, true, substSt [] [true]
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-          ⟨some .after111, true, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux, substSt, hUpT])
-      have h4s : Run substProg 1
-          ⟨some .after111, true, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩
-          ⟨some .rev, true, substSt [] []
-            b1.reverse b2.reverse b3.reverse b4.reverse [] acc []⟩ :=
-        Run.single (by simp [substProg, TM2.stepAux, substSt])
-      exact ⟨true, (((h1s.trans h2s).trans h3s).trans h4s).le (by simp)⟩
+    have h12 := substReadTwo (st [true, true, c] acc) [c] v rfl
+    have h3 := substReadThird (st [c] acc) c [] rfl
+    simp only [st, hUpT] at h12 h3
+    exact ⟨true, ((h12.trans h3).trans (Run.single (by
+      cases c <;> simp [substProg, TM2.stepAux, substSt, subst4Eval]))).le (by simp)⟩
   | case7 r ih =>
+    apply consume tok1 b1 r (by decide) ih
     intro acc v
-    have hc := substCopy_run .b1 .c1a .c1b false false (by decide) rfl rfl (by simp)
-      (substSt [] (true :: true :: false :: false :: r)
-        b1.reverse b2.reverse b3.reverse b4.reverse [] acc []) r v rfl rfl (by decide)
-    simp only [hUpT, hUpR, substSt, List.length_reverse] at hc
-    obtain ⟨v', hr⟩ := ih (b1.reverse ++ acc) false
-    have hrun :
-        RunLe substProg ((true :: true :: false :: false :: r).length * (2 * M + 6) + 1) _ _ :=
-      ((hc.le le_rfl).trans hr).mono (by simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_append, List.append_assoc] using hrun⟩
+    have hc := substCopy_run .b1 .c1a .c1b false false (by decide) rfl rfl rfl
+      (st (tok1 ++ r) acc) r v rfl rfl (by decide)
+    simp only [st, hUpT, hUpR, substSt, List.length_reverse] at hc
+    exact hc.le (by omega)
   | case8 r ih =>
+    apply consume tok2 b2 r (by decide) ih
     intro acc v
-    have hc := substCopy_run .b2 .c2a .c2b false true (by decide) rfl rfl (by simp)
-      (substSt [] (true :: true :: false :: true :: r)
-        b1.reverse b2.reverse b3.reverse b4.reverse [] acc []) r v rfl rfl (by decide)
-    simp only [hUpT, hUpR, substSt, List.length_reverse] at hc
-    obtain ⟨v', hr⟩ := ih (b2.reverse ++ acc) false
-    have hrun :
-        RunLe substProg ((true :: true :: false :: true :: r).length * (2 * M + 6) + 1) _ _ :=
-      ((hc.le le_rfl).trans hr).mono (by simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_append, List.append_assoc] using hrun⟩
+    have hc := substCopy_run .b2 .c2a .c2b false true (by decide) rfl rfl rfl
+      (st (tok2 ++ r) acc) r v rfl rfl (by decide)
+    simp only [st, hUpT, hUpR, substSt, List.length_reverse] at hc
+    exact hc.le (by omega)
   | case9 r ih =>
+    apply consume tok3 b3 r (by decide) ih
     intro acc v
-    have hc := substCopy_run .b3 .c3a .c3b true false (by decide) rfl rfl (by simp)
-      (substSt [] (true :: true :: true :: false :: r)
-        b1.reverse b2.reverse b3.reverse b4.reverse [] acc []) r v rfl rfl (by decide)
-    simp only [hUpT, hUpR, substSt, List.length_reverse] at hc
-    obtain ⟨v', hr⟩ := ih (b3.reverse ++ acc) false
-    have hrun :
-        RunLe substProg ((true :: true :: true :: false :: r).length * (2 * M + 6) + 1) _ _ :=
-      ((hc.le le_rfl).trans hr).mono (by simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_append, List.append_assoc] using hrun⟩
+    have hc := substCopy_run .b3 .c3a .c3b true false (by decide) rfl rfl rfl
+      (st (tok3 ++ r) acc) r v rfl rfl (by decide)
+    simp only [st, hUpT, hUpR, substSt, List.length_reverse] at hc
+    exact hc.le (by omega)
   | case10 r ih =>
+    apply consume tok4 b4 r (by decide) ih
     intro acc v
-    have hc := substCopy_run .b4 .c4a .c4b true true (by decide) rfl rfl (by simp)
-      (substSt [] (true :: true :: true :: true :: r)
-        b1.reverse b2.reverse b3.reverse b4.reverse [] acc []) r v rfl rfl (by decide)
-    simp only [hUpT, hUpR, substSt, List.length_reverse] at hc
-    obtain ⟨v', hr⟩ := ih (b4.reverse ++ acc) false
-    have hrun :
-        RunLe substProg ((true :: true :: true :: true :: r).length * (2 * M + 6) + 1) _ _ :=
-      ((hc.le le_rfl).trans hr).mono (by simp only [List.length_cons, Nat.succ_mul]; omega)
-    exact ⟨v', by simpa only [subst4Eval, List.reverse_append, List.append_assoc] using hrun⟩
+    have hc := substCopy_run .b4 .c4a .c4b true true (by decide) rfl rfl rfl
+      (st (tok4 ++ r) acc) r v rfl rfl (by decide)
+    simp only [st, hUpT, hUpR, substSt, List.length_reverse] at hc
+    exact hc.le (by omega)
 
 private theorem isPolyTime_subst4Fn : IsPolyTime subst4Fn := by
   let comp : Host.Comp := {
@@ -1212,29 +1117,26 @@ private theorem gridVEInner_eq (v m : ℕ) :
 private theorem gridVEInner_zero (v m : ℕ) : gridVEInner v 0 m = gridVERow v m := by
   rw [gridVEInner_eq v m m 0 (Nat.zero_add m)]; simp [gridVERow]
 
+private theorem grid_length_le {n width : ℕ} {row : ℕ → List Bool}
+    (h : ∀ i < n, (row i).length ≤ width) :
+    ((List.range n).flatMap row).length ≤ n * width := by
+  rw [List.length_flatMap]
+  refine (List.sum_le_length_nsmul _ width ?_).trans (by simp)
+  intro x hx
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hx
+  exact h i (List.mem_range.mp hi)
+
 private theorem gridVE_length_le (n m : ℕ) :
     (gridVE n m).length ≤ n * m * (n + 2 * m + 3) := by
-  have hrow : ∀ v < n, (gridVERow v m).length ≤ m * (n + 2 * m + 3) := fun v hv => by
-    have haux : ∀ k ≤ m, ((List.range k).flatMap fun e =>
-        List.replicate v true ++ false :: List.replicate e true ++ false ::
-        List.replicate ((e + 1) % m) true ++ [false]).length ≤ k * (n + 2 * m + 3) := by
-      intro k hk; induction k with
-      | zero => simp
-      | succ k ih =>
-        rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append]
-        have h1 := ih (by omega)
-        have hmod : (k + 1) % m ≤ m := Nat.le_of_lt (Nat.mod_lt _ (by omega))
-        simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]
-        nlinarith
-    exact haux m le_rfl
-  have haux : ∀ k ≤ n, ((List.range k).flatMap fun v => gridVERow v m).length ≤
-      k * m * (n + 2 * m + 3) := by
-    intro k hk; induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append]
-      have h1 := ih (by omega); have h2 := hrow k (by omega); nlinarith
-  exact haux n le_rfl
+  rw [gridVE, Nat.mul_assoc]
+  apply grid_length_le
+  intro v hv
+  unfold gridVERow
+  apply grid_length_le
+  intro e he
+  have hmod := Nat.mod_lt (e + 1) (show 0 < m by omega)
+  simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]
+  omega
 
 private inductive GridK | inp | vRem | vCnt | eRem | eCnt | tmp | revOut | out
   deriving DecidableEq
@@ -1542,32 +1444,22 @@ def portGridFn (x : List Bool) : List Bool :=
 
 private theorem portRowAux_cons_none (v e : ℕ) (b : Bool) (r : List Bool)
     (h1 : readUnaryLength (b :: r) = none) : portRowAux v e (b :: r) = [] := by
-  rw [portRowAux]; split
-  · rfl
-  · rename_i u r1 heq; rw [h1] at heq; cases heq
+  rw [portRowAux]; split <;> grind
 
 private theorem portRowAux_cons_some_none (v e : ℕ) (b : Bool) (r : List Bool)
     (u : ℕ) (r1 : List Bool) (h1 : readUnaryLength (b :: r) = some (u, r1))
     (h2 : readUnaryLength r1 = none) : portRowAux v e (b :: r) = [] := by
   rw [portRowAux]; split
-  · simp_all
-  · rename_i u' r1' heq
-    rw [h1] at heq; cases heq
-    split
-    · rfl
-    · simp_all
+  · grind
+  · split <;> grind
 
 private theorem portRowAux_cons_some_some (v e : ℕ) (b : Bool) (r : List Bool)
     (u : ℕ) (r1 : List Bool) (w : ℕ) (r2 : List Bool)
     (h1 : readUnaryLength (b :: r) = some (u, r1)) (h2 : readUnaryLength r1 = some (w, r2)) :
     portRowAux v e (b :: r) = portRecord v e u w ++ portRowAux v (e + 1) r2 := by
   rw [portRowAux]; split
-  · simp_all
-  · rename_i u' r1' heq
-    rw [h1] at heq; cases heq
-    split
-    · simp_all
-    · rename_i w' r2' heq2; rw [h2] at heq2; cases heq2; rfl
+  · grind
+  · split <;> grind
 
 private theorem portRowAux_edgeBits (v : ℕ) (es : List (ℕ × ℕ)) :
     ∀ e : ℕ, portRowAux v e (edgeBits es) =
@@ -1674,6 +1566,13 @@ private def popTrueStmt (k : PortK) (next : PortLab) :
   .peek k (fun _ o => o == some true) <| .branch id
     (.pop k (fun _ _ => false) (.goto fun _ => next)) (.goto fun _ => next)
 
+private def portReadBakStmt (dst : PortK) (self next : PortLab) :
+    TM2.Stmt (fun _ : PortK => Bool) PortLab Bool :=
+  .peek .inp (fun _ o => o.isNone) <| .branch id (.goto fun _ => .clnRow) <|
+    .pop .inp (fun _ o => o.getD false) <| .branch id
+      (.push .edgesBak (fun _ => true) <| .push dst (fun _ => true) <| .goto fun _ => self)
+      (.push .edgesBak (fun _ => false) <| .goto fun _ => next)
+
 private def portProg : PortLab → TM2.Stmt (fun _ : PortK => Bool) PortLab Bool
   | .readN =>
       .peek .inp (fun _ o => o.isNone) <| .branch id (.goto fun _ => .done) <|
@@ -1685,16 +1584,8 @@ private def portProg : PortLab → TM2.Stmt (fun _ : PortK => Bool) PortLab Bool
   | .eLoop =>
       .peek .inp (fun _ o => o.isNone) <|
         .branch id (.goto fun _ => .clnRow) (.goto fun _ => .readU)
-  | .readU =>
-      .peek .inp (fun _ o => o.isNone) <| .branch id (.goto fun _ => .clnRow) <|
-        .pop .inp (fun _ o => o.getD false) <| .branch id
-          (.push .edgesBak (fun _ => true) <| .push .uBuf (fun _ => true) <| .goto fun _ => .readU)
-          (.push .edgesBak (fun _ => false) <| .goto fun _ => .readW)
-  | .readW =>
-      .peek .inp (fun _ o => o.isNone) <| .branch id (.goto fun _ => .clnRow) <|
-        .pop .inp (fun _ o => o.getD false) <| .branch id
-          (.push .edgesBak (fun _ => true) <| .push .wBuf (fun _ => true) <| .goto fun _ => .readW)
-          (.push .edgesBak (fun _ => false) <| .goto fun _ => .cmpU)
+  | .readU => portReadBakStmt .uBuf .readU .readW
+  | .readW => portReadBakStmt .wBuf .readW .cmpU
   | .cmpU =>
       .peek .vCnt (fun _ o => o.isNone) <| .branch id
         (.peek .uBuf (fun _ o => o.isNone) <| .branch id
@@ -1749,127 +1640,71 @@ private def portSt (inp vRem vCnt edgesBak eCnt uBuf wBuf vTmp revOut out : List
   | .uBuf => uBuf | .wBuf => wBuf | .vTmp => vTmp | .revOut => revOut | .out => out
 
 -- Generic unary reader with backup stack for `.readU` and `.readW`.
-private theorem portReadBak_some (dst : PortK) (self next : PortLab)
-    (h1 : dst ≠ .inp ∧ dst ≠ .edgesBak)
-    (hM : portProg self =
-      .peek .inp (fun _ o => o.isNone) (.branch id (.goto fun _ => .clnRow)
-        (.pop .inp (fun _ o => o.getD false) (.branch id
-          (.push .edgesBak (fun _ => true) (.push dst (fun _ => true) (.goto fun _ => self)))
-          (.push .edgesBak (fun _ => false) (.goto fun _ => next)))))) :
-    ∀ (u : ℕ) (r : List Bool) (v : Bool) (S : PortK → List Bool),
-      S .inp = List.replicate u true ++ false :: r →
-      Run portProg (u + 1) ⟨some self, v, S⟩
-        ⟨some next, false,
-          update (update (update S .inp r) .edgesBak
-            (false :: (List.replicate u true ++ S .edgesBak))) dst
-            (List.replicate u true ++ S dst)⟩ := by
-  intro u; induction u with
-  | zero =>
-    intro r v S hS
-    apply Run.single
-    have hE : update (update (update S .inp r) .edgesBak (false :: S .edgesBak)) dst (S dst) =
-        update (update S .inp r) .edgesBak (false :: S .edgesBak) := by
-      funext k; by_cases hkd : k = dst
-      · subst hkd; simp [h1.1, h1.2]
-      · simp [hkd]
-    simp [hM, TM2.stepAux, hS, hE]
-  | succ u ih =>
-    intro r v S hS
-    let S1 := update (update (update S .inp (List.replicate u true ++ false :: r))
-      .edgesBak (true :: S .edgesBak)) dst (true :: S dst)
-    have s1 : Run portProg 1 ⟨some self, v, S⟩ ⟨some self, true, S1⟩ := by
-      apply Run.single
-      simp [hM, TM2.stepAux, hS, S1, List.replicate_succ, show PortK.edgesBak ≠ .inp by decide,
-        h1.1, h1.2]
-    have hr := ih r true S1 (by simp [S1, h1.1.symm, show PortK.inp ≠ .edgesBak by decide])
-    have hEnd : update (update (update S1 .inp r) .edgesBak
-        (false :: (List.replicate u true ++ S1 .edgesBak))) dst
-        (List.replicate u true ++ S1 dst) =
-        update (update (update S .inp r) .edgesBak
-          (false :: (List.replicate (u + 1) true ++ S .edgesBak))) dst
-          (List.replicate (u + 1) true ++ S dst) := by
-      funext k
-      have hrep : ∀ xs : List Bool,
-          List.replicate u true ++ true :: xs = List.replicate (u + 1) true ++ xs := fun xs => by
-        rw [List.replicate_add]; simp
-      by_cases hkd : k = dst
-      · subst hkd; simp [S1, hrep]
-      · by_cases hkb : k = .edgesBak
-        · subst hkb; simp [S1, h1.2.symm, hrep]
-        · by_cases hki : k = .inp
-          · subst hki; simp [S1, hkd, hkb]
-          · simp [S1, hkd, hkb, hki]
-    rw [hEnd] at hr
-    exact (s1.trans hr).of_eq (by omega)
-
-private theorem portReadBak_none (dst : PortK) (self next : PortLab)
-    (h1 : dst ≠ .inp ∧ dst ≠ .edgesBak)
-    (hM : portProg self =
-      .peek .inp (fun _ o => o.isNone) (.branch id (.goto fun _ => .clnRow)
-        (.pop .inp (fun _ o => o.getD false) (.branch id
-          (.push .edgesBak (fun _ => true) (.push dst (fun _ => true) (.goto fun _ => self)))
-          (.push .edgesBak (fun _ => false) (.goto fun _ => next)))))) :
-    ∀ (inp : List Bool) (v : Bool) (S : PortK → List Bool),
-      S .inp = inp → readUnaryLength inp = none →
-      ∃ dAcc, dAcc.length ≤ (S dst).length + inp.length ∧
-        RunLe portProg (inp.length + 1) ⟨some self, v, S⟩
-          ⟨some .clnRow, true,
-            update (update (update S .inp []) .edgesBak
-              (inp.reverse ++ S .edgesBak)) dst dAcc⟩ := by
-  intro inp; induction inp with
+private theorem portReadBak_run (dst : PortK) (self next : PortLab)
+    (h1 : dst ≠ .inp ∧ dst ≠ .edgesBak) (hM : portProg self = portReadBakStmt dst self next)
+    (inp : List Bool) (v : Bool) (S : PortK → List Bool) (hS : S .inp = inp) :
+    match readUnaryLength inp with
+    | none => Run portProg (inp.length + 1) ⟨some self, v, S⟩
+        ⟨some .clnRow, true, update (update (update S .inp []) .edgesBak
+          (inp.reverse ++ S .edgesBak)) dst (inp.reverse ++ S dst)⟩
+    | some (u, r) => Run portProg (u + 1) ⟨some self, v, S⟩
+        ⟨some next, false, update (update (update S .inp r) .edgesBak
+          (false :: (List.replicate u true ++ S .edgesBak))) dst
+          (List.replicate u true ++ S dst)⟩ := by
+  induction inp generalizing v S with
   | nil =>
-    intro v S hS _
-    refine ⟨S dst, by simp, (Run.single ?_).le (by simp)⟩
-    have hE : update (update (update S .inp []) .edgesBak (S .edgesBak)) dst (S dst) = S := by
-      funext k
-      by_cases hkd : k = dst
-      · subst hkd; simp
-      · by_cases hkb : k = .edgesBak
-        · subst hkb; simp [hkd]
-        · by_cases hki : k = .inp
-          · subst hki; simp [hkd, hkb, hS]
-          · simp [hkd, hkb, hki]
-    simp [hM, TM2.stepAux, hS, hE]
+    have hE : update S .inp [] = S := update_eq_self_iff.mpr hS.symm
+    apply Run.single
+    simp [hM, portReadBakStmt, TM2.stepAux, hS, hE]
   | cons b inp ih =>
-    intro v S hS hn
     cases b with
-    | false => simp [readUnaryLength] at hn
+    | false =>
+      apply Run.single
+      have hE : update (update (update S .inp inp) .edgesBak (false :: S .edgesBak)) dst
+          (S dst) = update (update S .inp inp) .edgesBak (false :: S .edgesBak) := by
+        rw [update_eq_self_iff]; simp [h1.1, h1.2]
+      simp [hM, portReadBakStmt, TM2.stepAux, hS, hE]
     | true =>
-      have hn' : readUnaryLength inp = none := by simpa [readUnaryLength] using hn
       let S1 := update (update (update S .inp inp) .edgesBak (true :: S .edgesBak)) dst
         (true :: S dst)
       have s1 : Run portProg 1 ⟨some self, v, S⟩ ⟨some self, true, S1⟩ := by
         apply Run.single
-        simp [hM, TM2.stepAux, hS, S1, show PortK.edgesBak ≠ .inp by decide, h1.1, h1.2]
-      obtain ⟨dAcc, hlen, hr⟩ := ih true S1
-        (by simp [S1, h1.1.symm, show PortK.inp ≠ .edgesBak by decide]) hn'
-      have hEnd : update (update (update S1 .inp []) .edgesBak (inp.reverse ++ S1 .edgesBak)) dst
-          dAcc = update (update (update S .inp []) .edgesBak ((true :: inp).reverse ++ S .edgesBak))
-            dst dAcc := by
+        simp [hM, portReadBakStmt, TM2.stepAux, hS, S1, h1.1, h1.2]
+      have hr := ih true S1 (by simp [S1, h1.1.symm])
+      have hEnd (r bak d : List Bool) :
+          update (update (update S1 .inp r) .edgesBak bak) dst d =
+          update (update (update S .inp r) .edgesBak bak) dst d := by
         funext k
         by_cases hkd : k = dst
-        · subst hkd; simp
+        · subst k; simp
         · by_cases hkb : k = .edgesBak
-          · subst hkb; simp [S1, h1.2.symm, List.reverse_cons, List.append_assoc]
+          · subst k; simp [hkd]
           · by_cases hki : k = .inp
-            · subst hki; simp [hkd, hkb]
+            · subst k; simp [hkd, hkb]
             · simp [S1, hkd, hkb, hki]
-      rw [hEnd] at hr
-      exact ⟨dAcc, by simp [S1] at hlen ⊢; omega,
-        ((s1.le le_rfl).trans hr).mono (by simp; omega)⟩
+      rcases hu : readUnaryLength inp with _ | ⟨u, r⟩
+      · simp only [readUnaryLength, hu, Option.map_none, hEnd] at hr ⊢
+        simpa [S1, h1.2.symm, List.reverse_cons, List.append_assoc, Nat.add_comm 1] using
+          s1.trans hr
+      · simp only [readUnaryLength, hu, Option.map_some, hEnd] at hr ⊢
+        simpa [S1, h1.2.symm, List.replicate_add, List.append_assoc, Nat.add_comm 1] using
+          s1.trans hr
+
+private def portEmitBits (m : Fin 5) (vc ec : ℕ) : List Bool :=
+  let tag : ℕ := if m = 0 then 0 else if m = 1 then 1 else 2
+  let d : ℕ :=
+    if m = 0 ∨ m = 1 then 0 else if m = 2 then vc else if m = 3 then vc - 1 else vc - 2
+  List.replicate vc true ++ false :: List.replicate ec true ++ false ::
+    List.replicate tag true ++ false :: List.replicate d true ++ [false]
 
 private theorem portEmit_run (m : Fin 5) (inp vRem eBak acc : List Bool) (vc ec : ℕ) (v : Bool) :
-    let tag : ℕ := if m = 0 then 0 else if m = 1 then 1 else 2
-    let d : ℕ :=
-      if m = 0 ∨ m = 1 then 0 else if m = 2 then vc else if m = 3 then vc - 1 else vc - 2
-    let recBits := List.replicate vc true ++ false :: List.replicate ec true ++ false ::
-      List.replicate tag true ++ false :: List.replicate d true ++ [false]
     ∃ v', RunLe portProg (4 * vc + 2 * ec + 15)
       ⟨some (.emV1 m), v, portSt inp vRem (List.replicate vc true) eBak (List.replicate ec true)
         [] [] [] acc []⟩
       ⟨some .eLoop, v', portSt inp vRem (List.replicate vc true) eBak (List.replicate (ec + 1) true)
-        [] [] [] (recBits.reverse ++ acc) []⟩ := by
-  intro tag d recBits
+        [] [] [] ((portEmitBits m vc ec).reverse ++ acc) []⟩ := by
+  unfold portEmitBits
+  extract_lets tag d
   have hUpR : ∀ a a', update (portSt inp vRem (List.replicate vc true) eBak (List.replicate ec true)
       [] [] [] a []) .revOut a' =
       portSt inp vRem (List.replicate vc true) eBak (List.replicate ec true) [] [] [] a' [] := by
@@ -1986,8 +1821,8 @@ private theorem portEmit_run (m : Fin 5) (inp vRem eBak acc : List Bool) (vc ec 
       portSt inp vRem (List.replicate vc true) eBak (List.replicate (ec + 1) true)
         [] [] [] a5 [] := by funext k; cases k <;> simp [portSt, List.replicate_succ]
   simp only [portSt, hUpE] at sinc
-  have ha5 : a5 = recBits.reverse ++ acc := by
-    dsimp only [a5, a4, a3, a2, a1, recBits]
+  have ha5 : a5 = (portEmitBits m vc ec).reverse ++ acc := by
+    dsimp only [a5, a4, a3, a2, a1, portEmitBits, d, tag]
     simp [List.reverse_append, List.reverse_replicate, List.append_assoc]
   have hpre := ((hcpV.trans spV).trans hcpE).trans spE
   have hpost := spf.trans sinc
@@ -2004,108 +1839,61 @@ private theorem portELoop_run (B : ℕ) (vRem : List Bool) (vc : ℕ) (hvc : vc 
             (List.replicate ec true) [] [] [] acc []⟩
           ⟨some .clnRow, v', portSt [] vRem (List.replicate vc true) (inp.reverse ++ eBak)
             eCnt' uBuf' wBuf' [] ((portRowAux vc ec inp).reverse ++ acc) []⟩ := by
-  intro inp eBak ec
-  induction ec, inp using portRowAux.induct generalizing eBak with
-  | case1 ec =>
-    intro acc v hB
-    exact ⟨true, List.replicate ec true, [], [], by simp at hB ⊢; omega, by simp, by simp,
-      (Run.single (by simp [portProg, TM2.stepAux, portSt, portRowAux])).le (by simp)⟩
-  | case2 ec b r h1 =>
-    intro acc v hB
+  intro inp
+  induction inp using WellFounded.induction (measure List.length).wf with
+  | h inp ih =>
+    intro eBak ec acc v hB
+    rcases inp with _ | ⟨b, r⟩
+    · exact ⟨true, List.replicate ec true, [], [], by simp at hB ⊢; omega, by simp, by simp,
+        (Run.single (by simp [portProg, TM2.stepAux, portSt, portRowAux])).le (by simp)⟩
     have s0 : Run portProg 1
         ⟨some .eLoop, v, portSt (b :: r) vRem (List.replicate vc true) eBak
           (List.replicate ec true) [] [] [] acc []⟩
         ⟨some .readU, false, portSt (b :: r) vRem (List.replicate vc true) eBak
           (List.replicate ec true) [] [] [] acc []⟩ :=
       Run.single (by simp [portProg, TM2.stepAux, portSt])
-    obtain ⟨uAcc', huLen, hru⟩ := portReadBak_none .uBuf .readU .readW (by decide) rfl
-      (b :: r) false (portSt (b :: r) vRem (List.replicate vc true) eBak
-        (List.replicate ec true) [] [] [] acc []) rfl h1
-    have hSt : update (update (update (portSt (b :: r) vRem (List.replicate vc true) eBak
-        (List.replicate ec true) [] [] [] acc []) .inp []) .edgesBak ((b :: r).reverse ++ eBak))
-        .uBuf uAcc' =
-        portSt [] vRem (List.replicate vc true) ((b :: r).reverse ++ eBak)
-          (List.replicate ec true) uAcc' [] [] acc [] := by funext k; cases k <;> rfl
-    simp only [portSt] at hru huLen; rw [hSt] at hru
-    refine ⟨true, List.replicate ec true, uAcc', [], by simp at hB ⊢; omega,
-      by simp at huLen hB ⊢; omega, by simp, ?_⟩
-    have hrun : RunLe portProg ((b :: r).length * (12 * B + 35) + 2) _ _ :=
-      ((s0.le le_rfl).trans hru).mono (by simp only [List.length_cons, Nat.succ_mul]; nlinarith)
-    rw [portRowAux_cons_none _ _ _ _ h1]; simpa using hrun
-  | case3 ec b r u r1 h1 h2 =>
-    intro acc v hB
-    have e1 := (readUnaryLength_eq_some_iff _ _ _).1 h1
-    have l1 : (b :: r).length = u + 1 + r1.length := by
-      rw [e1, List.length_append, List.length_replicate, List.length_cons]; omega
-    have s0 : Run portProg 1
-        ⟨some .eLoop, v, portSt (b :: r) vRem (List.replicate vc true) eBak
-          (List.replicate ec true) [] [] [] acc []⟩
-        ⟨some .readU, false, portSt (b :: r) vRem (List.replicate vc true) eBak
-          (List.replicate ec true) [] [] [] acc []⟩ :=
-      Run.single (by simp [portProg, TM2.stepAux, portSt])
-    have hru := portReadBak_some .uBuf .readU .readW (by decide) rfl u r1 false
+    have hru := portReadBak_run .uBuf .readU .readW (by decide) rfl (b :: r) false
       (portSt (b :: r) vRem (List.replicate vc true) eBak (List.replicate ec true) [] [] [] acc [])
-      e1
-    let eBakU := false :: (List.replicate u true ++ eBak)
-    have hSu : update (update (update (portSt (b :: r) vRem (List.replicate vc true) eBak
-        (List.replicate ec true) [] [] [] acc []) .inp r1) .edgesBak eBakU) .uBuf
-        (List.replicate u true ++ []) =
-        portSt r1 vRem (List.replicate vc true) eBakU (List.replicate ec true)
-          (List.replicate u true) [] [] acc [] := by funext k; cases k <;> simp [portSt]
-    simp only [portSt] at hru; rw [hSu] at hru
-    obtain ⟨wAcc', hwLen, hrw⟩ := portReadBak_none .wBuf .readW .cmpU (by decide) rfl
-      r1 false (portSt r1 vRem (List.replicate vc true) eBakU (List.replicate ec true)
-        (List.replicate u true) [] [] acc []) rfl h2
-    have hrev : r1.reverse ++ eBakU = (b :: r).reverse ++ eBak := by
-      simp [eBakU, e1, List.reverse_append, List.reverse_replicate, List.append_assoc]
-    have hSw : update (update (update (portSt r1 vRem (List.replicate vc true) eBakU
-        (List.replicate ec true) (List.replicate u true) [] [] acc []) .inp []) .edgesBak
-        (r1.reverse ++ eBakU)) .wBuf wAcc' =
-        portSt [] vRem (List.replicate vc true) ((b :: r).reverse ++ eBak)
-          (List.replicate ec true) (List.replicate u true) wAcc' [] acc [] := by
-      funext k; cases k <;> simp [portSt, hrev]
-    simp only [portSt] at hrw hwLen; rw [hSw] at hrw
-    refine ⟨true, List.replicate ec true, List.replicate u true, wAcc',
-      by simp at hB ⊢; omega, by simp; omega, by simp at hwLen ⊢; omega, ?_⟩
-    have hrun : RunLe portProg ((b :: r).length * (12 * B + 35) + 2) _ _ :=
-      (((s0.trans hru).le le_rfl).trans hrw).mono (by
-        simp only [List.length_cons, Nat.succ_mul] at l1 ⊢; nlinarith)
-    rw [portRowAux_cons_some_none _ _ _ _ _ _ h1 h2]; simpa using hrun
-  | case4 ec b r u r1 h1 w r2 h2 _ ih =>
-    intro acc v hB
+      rfl
+    have hSu (rest bak us : List Bool) :
+        update (update (update (portSt (b :: r) vRem (List.replicate vc true) eBak
+          (List.replicate ec true) [] [] [] acc []) .inp rest) .edgesBak bak) .uBuf us =
+        portSt rest vRem (List.replicate vc true) bak (List.replicate ec true) us [] [] acc [] := by
+      funext k; cases k <;> rfl
+    rcases h1 : readUnaryLength (b :: r) with _ | ⟨u, r1⟩
+    · simp only [h1, portSt, List.append_nil, hSu] at hru
+      refine ⟨true, List.replicate ec true, (b :: r).reverse, [], by simp at hB ⊢; omega,
+        by simp at hB ⊢; omega, by simp, ?_⟩
+      rw [portRowAux_cons_none _ _ _ _ h1, List.reverse_nil, List.nil_append]
+      exact (s0.trans hru).le (by simp only [List.length_cons, Nat.succ_mul]; nlinarith)
     have e1 := (readUnaryLength_eq_some_iff _ _ _).1 h1
-    have e2 := (readUnaryLength_eq_some_iff _ _ _).1 h2
     have l1 : (b :: r).length = u + 1 + r1.length := by
       rw [e1, List.length_append, List.length_replicate, List.length_cons]; omega
+    let eBakU := false :: (List.replicate u true ++ eBak)
+    simp only [h1, portSt, List.append_nil, hSu] at hru
+    have hrw := portReadBak_run .wBuf .readW .cmpU (by decide) rfl r1 false
+      (portSt r1 vRem (List.replicate vc true) eBakU (List.replicate ec true)
+        (List.replicate u true) [] [] acc []) rfl
+    have hSw (rest bak ws : List Bool) :
+        update (update (update (portSt r1 vRem (List.replicate vc true) eBakU
+          (List.replicate ec true) (List.replicate u true) [] [] acc []) .inp rest) .edgesBak bak)
+          .wBuf ws = portSt rest vRem (List.replicate vc true) bak (List.replicate ec true)
+            (List.replicate u true) ws [] acc [] := by
+      funext k; cases k <;> rfl
+    have hrevU : r1.reverse ++ eBakU = (b :: r).reverse ++ eBak := by
+      simp [eBakU, e1, List.reverse_append, List.reverse_replicate, List.append_assoc]
+    rcases h2 : readUnaryLength r1 with _ | ⟨w, r2⟩
+    · simp only [h2, portSt, List.append_nil, hSw, hrevU] at hrw
+      refine ⟨true, List.replicate ec true, List.replicate u true, r1.reverse,
+        by simp at hB ⊢; omega, by simp; omega, by simp; omega, ?_⟩
+      rw [portRowAux_cons_some_none _ _ _ _ _ _ h1 h2, List.reverse_nil, List.nil_append]
+      exact ((s0.trans hru).trans hrw).le (by
+        simp only [List.length_cons, Nat.succ_mul] at l1 ⊢; nlinarith)
+    have e2 := (readUnaryLength_eq_some_iff _ _ _).1 h2
     have l2 : r1.length = w + 1 + r2.length := by
       rw [e2, List.length_append, List.length_replicate, List.length_cons]; omega
-    have s0 : Run portProg 1
-        ⟨some .eLoop, v, portSt (b :: r) vRem (List.replicate vc true) eBak
-          (List.replicate ec true) [] [] [] acc []⟩
-        ⟨some .readU, false, portSt (b :: r) vRem (List.replicate vc true) eBak
-          (List.replicate ec true) [] [] [] acc []⟩ :=
-      Run.single (by simp [portProg, TM2.stepAux, portSt])
-    have hru := portReadBak_some .uBuf .readU .readW (by decide) rfl u r1 false
-      (portSt (b :: r) vRem (List.replicate vc true) eBak (List.replicate ec true) [] [] [] acc [])
-      e1
-    let eBakU := false :: (List.replicate u true ++ eBak)
-    have hSu : update (update (update (portSt (b :: r) vRem (List.replicate vc true) eBak
-        (List.replicate ec true) [] [] [] acc []) .inp r1) .edgesBak eBakU) .uBuf
-        (List.replicate u true ++ []) =
-        portSt r1 vRem (List.replicate vc true) eBakU (List.replicate ec true)
-          (List.replicate u true) [] [] acc [] := by funext k; cases k <;> simp [portSt]
-    simp only [portSt] at hru; rw [hSu] at hru
-    have hrw := portReadBak_some .wBuf .readW .cmpU (by decide) rfl w r2 false
-      (portSt r1 vRem (List.replicate vc true) eBakU (List.replicate ec true)
-        (List.replicate u true) [] [] acc []) e2
     let eBak1 := false :: (List.replicate w true ++ eBakU)
-    have hSw : update (update (update (portSt r1 vRem (List.replicate vc true) eBakU
-        (List.replicate ec true) (List.replicate u true) [] [] acc []) .inp r2) .edgesBak eBak1)
-        .wBuf (List.replicate w true ++ []) =
-        portSt r2 vRem (List.replicate vc true) eBak1 (List.replicate ec true)
-          (List.replicate u true) (List.replicate w true) [] acc [] := by
-      funext k; cases k <;> simp [portSt]
-    simp only [portSt] at hrw; rw [hSw] at hrw
+    simp only [h2, portSt, List.append_nil, hSw] at hrw
     obtain ⟨v1, target, htar, hcu⟩ := cmpLoop_run (M := portProg) (a := PortK.vCnt) (b := .uBuf)
       (t := .vTmp) (self := .cmpU) (dr := .drU) (rsEq := .rsU 0) (rsLt := .rsU 1)
       (rsGt := .rsU 2) (onEq := .drW0) (onLt := .cmpW false) (onGt := .cmpW true)
@@ -2137,12 +1925,8 @@ private theorem portELoop_run (B : ℕ) (vRem : List Bool) (vc : ℕ) (hvc : vc 
               [] [] [] acc [] := by funext k; cases k <;> rfl
         rw [hst0] at hcw
         obtain ⟨v2, hem⟩ := portEmit_run 0 r2 vRem eBak1 acc vc ec false
-        have hrec : portRecord vc ec u w =
-            List.replicate vc true ++ false :: List.replicate ec true ++ false ::
-            List.replicate (if (0 : Fin 5) = 0 then 0 else if (0 : Fin 5) = 1 then 1 else 2) true ++
-            false :: List.replicate (if (0 : Fin 5) = 0 ∨ (0 : Fin 5) = 1 then 0
-              else if (0 : Fin 5) = 2 then vc else if (0 : Fin 5) = 3 then vc - 1
-              else vc - 2) true ++ [false] := by simp [portRecord, hvu]
+        have hrec : portRecord vc ec u w = portEmitBits 0 vc ec := by
+          simp [portRecord, portEmitBits, hvu]
         rw [← hrec] at hem
         exact ⟨v2, (hcw.trans hem).mono (by omega)⟩
       · simp only [hvu, ↓reduceIte] at htar
@@ -2174,49 +1958,26 @@ private theorem portELoop_run (B : ℕ) (vRem : List Bool) (vc : ℕ) (hvc : vc 
             rw [htw]; dsimp only [m]; split_ifs <;> rfl
           rw [htw'] at hcw
           obtain ⟨v3, hem⟩ := portEmit_run m r2 vRem eBak1 acc vc ec v2
-          have hrec : portRecord vc ec u w =
-              List.replicate vc true ++ false :: List.replicate ec true ++ false ::
-              List.replicate (if m = 0 then 0 else if m = 1 then 1 else 2) true ++ false ::
-              List.replicate (if m = 0 ∨ m = 1 then 0 else if m = 2 then vc else
-                if m = 3 then vc - 1 else vc - 2) true ++ [false] := by
-            unfold portRecord dummyRank
-            cases uLt with
-            | false =>
-              have hnu : ¬ u < vc := by
-                intro h; have := huLt.2 h; cases this
-              by_cases hvw : vc = w
-              · have hm1 : m = 1 := by simp [m, hvw]
-                rw [hm1]; simp [hvu, ← hvw]
-              · by_cases hvwlt : vc < w
-                · have hnw : ¬ w < vc := by omega
-                  have hm2 : m = 2 := by simp [m, mLt, hvw, hvwlt]
-                  rw [hm2]; simp [hvu, hvw, hnu, hnw]
-                · have hgw : w < vc := by omega
-                  have hm3 : m = 3 := by simp [m, mGt, hvw, hvwlt]
-                  rw [hm3]; simp [hvu, hvw, hnu, hgw]
-            | true =>
-              have hgu : u < vc := huLt.1 rfl
-              by_cases hvw : vc = w
-              · have hm1 : m = 1 := by simp [m, hvw]
-                rw [hm1]; simp [hvu, ← hvw]
-              · by_cases hvwlt : vc < w
-                · have hnw : ¬ w < vc := by omega
-                  have hm3 : m = 3 := by simp [m, mLt, hvw, hvwlt]
-                  rw [hm3]; simp [hvu, hvw, hgu, hnw]
-                · have hgw : w < vc := by omega
-                  have hm4 : m = 4 := by simp [m, mGt, hvw, hvwlt]
-                  rw [hm4]; simp [hvu, hvw, hgu, hgw]; rfl
+          have hrec : portRecord vc ec u w = portEmitBits m vc ec := by
+            by_cases hvw : vc = w
+            · simp [portRecord, portEmitBits, m, hvu, ← hvw]
+            have hw : w < vc ↔ ¬vc < w := by omega
+            cases uLt <;> by_cases hlt : vc < w <;>
+              simp [portRecord, portEmitBits, dummyRank, hvu, hvw, hw, hlt, ← huLt, m, mLt, mGt,
+                Nat.sub_sub]
           rw [← hrec] at hem
           exact ⟨v3, (hcw.trans hem).mono (by omega)⟩
         by_cases hvult : vc < u
         · simp only [hvult, ↓reduceIte] at htar; subst htar; exact hCmpW false (by simp; omega)
         · simp only [hvult, ↓reduceIte] at htar; subst htar; exact hCmpW true (by simp; omega)
     obtain ⟨v2, hstepEmit⟩ := hstepEmit
-    obtain ⟨v', eCnt', uBuf', wBuf', heL, huL, hwL, htail⟩ := ih eBak1
+    have hshort : r2.length < (b :: r).length :=
+      (length_lt_of_readUnaryLength h2).trans (length_lt_of_readUnaryLength h1)
+    obtain ⟨v', eCnt', uBuf', wBuf', heL, huL, hwL, htail⟩ := ih r2 hshort eBak1 (ec + 1)
       ((portRecord vc ec u w).reverse ++ acc) v2 (by omega)
     have hrev : r2.reverse ++ eBak1 = (b :: r).reverse ++ eBak := by
-      simp only [eBak1, eBakU, e1, e2, List.reverse_append, List.reverse_cons,
-        List.reverse_replicate, List.append_assoc, List.cons_append, List.nil_append]
+      rw [← hrevU, e2]
+      simp [eBak1, List.reverse_append, List.reverse_replicate, List.append_assoc]
     have hacc : (portRowAux vc (ec + 1) r2).reverse ++ ((portRecord vc ec u w).reverse ++ acc) =
         (portRowAux vc ec (b :: r)).reverse ++ acc := by
       rw [portRowAux_cons_some_some _ _ _ _ _ _ _ _ h1 h2, List.reverse_append, List.append_assoc]
@@ -2310,49 +2071,25 @@ private theorem portVLoop_run (B : ℕ) (eb : List Bool) (heb : eb.length ≤ B)
     rw [hacc] at hfull'
     exact ⟨v', vc', hfull'⟩
 
-private theorem portReadN_some (n : ℕ) (eb : List Bool) (v : Bool) :
-    ∀ (vAcc : List Bool),
-      Run portProg (n + 1)
-        ⟨some .readN, v, portSt (List.replicate n true ++ false :: eb) vAcc [] [] [] [] [] [] [] []⟩
+private theorem portReadN_run (x vAcc : List Bool) (v : Bool) :
+    match readUnaryLength x with
+    | none => Run portProg (x.length + 1)
+        ⟨some .readN, v, portSt x vAcc [] [] [] [] [] [] [] []⟩
+        ⟨some .done, true, portSt [] (x.reverse ++ vAcc) [] [] [] [] [] [] [] []⟩
+    | some (n, eb) => Run portProg (n + 1)
+        ⟨some .readN, v, portSt x vAcc [] [] [] [] [] [] [] []⟩
         ⟨some .vLoop, false,
           portSt eb (List.replicate n true ++ vAcc) [] [] [] [] [] [] [] []⟩ := by
-  induction n generalizing v with
-  | zero =>
-    intro vAcc; apply Run.single
-    have he : update (portSt (false :: eb) vAcc [] [] [] [] [] [] [] []) .inp eb =
-        portSt eb vAcc [] [] [] [] [] [] [] [] := by funext k; cases k <;> rfl
-    simpa [portProg, TM2.stepAux, portSt] using congrArg (TM2.Cfg.mk (some PortLab.vLoop) false) he
-  | succ n ih =>
-    intro vAcc
-    have s1 : Run portProg 1
-        ⟨some .readN, v, portSt (true :: (List.replicate n true ++ false :: eb))
-          vAcc [] [] [] [] [] [] [] []⟩
-        ⟨some .readN, true, portSt (List.replicate n true ++ false :: eb)
-          (true :: vAcc) [] [] [] [] [] [] [] []⟩ := by
-      apply Run.single
-      have he : update (update (portSt (true :: (List.replicate n true ++ false :: eb))
-          vAcc [] [] [] [] [] [] [] []) .inp (List.replicate n true ++ false :: eb))
-          .vRem (true :: vAcc) =
-          portSt (List.replicate n true ++ false :: eb) (true :: vAcc) [] [] [] [] [] [] [] [] := by
-        funext k; cases k <;> rfl
-      simpa [portProg, TM2.stepAux, portSt] using congrArg (TM2.Cfg.mk (some PortLab.readN) true) he
-    have hr := ih true (true :: vAcc)
-    have h1 : List.replicate n true ++ true :: vAcc = List.replicate (n + 1) true ++ vAcc := by
-      rw [List.replicate_add]; simp
-    rw [h1] at hr
-    exact (s1.trans hr).of_eq (by omega)
-
-private theorem portReadN_none (x vAcc : List Bool) (v : Bool) (hn : readUnaryLength x = none) :
-    ∃ vAcc', RunLe portProg (x.length + 1)
-      ⟨some .readN, v, portSt x vAcc [] [] [] [] [] [] [] []⟩
-      ⟨some .done, true, portSt [] vAcc' [] [] [] [] [] [] [] []⟩ := by
   induction x generalizing vAcc v with
-  | nil => exact ⟨vAcc, (Run.single (by simp [portProg, TM2.stepAux, portSt])).le (by simp)⟩
+  | nil => exact Run.single (by simp [portProg, TM2.stepAux, portSt])
   | cons b x ih =>
     cases b with
-    | false => simp [readUnaryLength] at hn
+    | false =>
+      apply Run.single
+      have he : update (portSt (false :: x) vAcc [] [] [] [] [] [] [] []) .inp x =
+          portSt x vAcc [] [] [] [] [] [] [] [] := by funext k; cases k <;> rfl
+      simp [portProg, TM2.stepAux, portSt, he]
     | true =>
-      have hn' : readUnaryLength x = none := by simpa [readUnaryLength] using hn
       have s1 : Run portProg 1
           ⟨some .readN, v, portSt (true :: x) vAcc [] [] [] [] [] [] [] []⟩
           ⟨some .readN, true, portSt x (true :: vAcc) [] [] [] [] [] [] [] []⟩ := by
@@ -2362,8 +2099,12 @@ private theorem portReadN_none (x vAcc : List Bool) (v : Bool) (hn : readUnaryLe
             portSt x (true :: vAcc) [] [] [] [] [] [] [] [] := by funext k; cases k <;> rfl
         simpa [portProg, TM2.stepAux, portSt] using
           congrArg (TM2.Cfg.mk (some PortLab.readN) true) he
-      obtain ⟨vAcc', hr⟩ := ih (true :: vAcc) true hn'
-      exact ⟨vAcc', ((s1.le le_rfl).trans hr).mono (by simp; omega)⟩
+      have hr := ih (true :: vAcc) true
+      rcases hu : readUnaryLength x with _ | ⟨n, eb⟩
+      · simp only [readUnaryLength, hu, Option.map_none] at hr ⊢
+        simpa [List.reverse_cons, List.append_assoc, Nat.add_comm 1] using s1.trans hr
+      · simp only [readUnaryLength, hu, Option.map_some] at hr ⊢
+        simpa [List.replicate_add, List.append_assoc, Nat.add_comm 1] using s1.trans hr
 
 theorem isPolyTime_portGridFn : IsPolyTime portGridFn := by
   let comp : Host.Comp := {
@@ -2380,19 +2121,17 @@ theorem isPolyTime_portGridFn : IsPolyTime portGridFn := by
   have hpoly : (Polynomial.C 60 * (Polynomial.X + 1) ^ 3).eval x.length =
       60 * (x.length + 1) ^ 3 := by simp
   rw [hpoly]
+  have hrn := portReadN_run x [] false
   cases hu : readUnaryLength x with
   | none =>
-    obtain ⟨vAcc', hr⟩ := portReadN_none x [] false hu
-    exact ⟨true, portSt [] vAcc' [] [] [] [] [] [] [] [],
-      hr.mono (by nlinarith [sq_nonneg x.length]), by simp [portGridFn, hu, portSt]⟩
+    simp only [hu, List.append_nil] at hrn
+    exact ⟨true, _, hrn.le (by nlinarith [sq_nonneg x.length]), by simp [portGridFn, hu, portSt]⟩
   | some p =>
     obtain ⟨n, eb⟩ := p
     have hx := (readUnaryLength_eq_some_iff _ _ _).1 hu
     have hlen : x.length = n + 1 + eb.length := by
       rw [hx, List.length_append, List.length_replicate, List.length_cons]; omega
-    have hrn := portReadN_some n eb false []
-    simp only [List.append_nil] at hrn
-    rw [← hx] at hrn
+    simp only [hu, List.append_nil] at hrn
     obtain ⟨w1, vc', hvl⟩ := portVLoop_run x.length eb (by omega) (List.replicate n true)
       0 [] false (by simp; omega)
     simp only [List.length_replicate, Nat.zero_add, List.map_id', List.append_nil] at hvl
@@ -2402,16 +2141,10 @@ theorem isPolyTime_portGridFn : IsPolyTime portGridFn := by
       (portSt eb [] (List.replicate vc' true) [] [] [] [] [] res.reverse [])
     simp only [portSt, List.length_reverse] at hrev
     have hreslen : res.length ≤ n * eb.length * (3 * x.length + 6) := by
-      have haux : ∀ k ≤ n, ((List.range k).flatMap fun v => portRowAux v 0 eb).length ≤
-          k * eb.length * (3 * x.length + 6) := by
-        intro k hk; induction k with
-        | zero => simp
-        | succ k ih =>
-          rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append]
-          have h1 := ih (by omega)
-          have h2 := portRowAux_length_le k x.length (by omega) eb 0 (by omega)
-          nlinarith
-      exact haux n le_rfl
+      rw [Nat.mul_assoc]
+      apply grid_length_le
+      intro k hk
+      exact portRowAux_length_le k x.length (by omega) eb 0 (by omega)
     have hnle : n ≤ x.length := by omega
     have heble : eb.length ≤ x.length := by omega
     have h1 : n * (x.length * (12 * x.length + 35) + 5 * x.length + 12) ≤

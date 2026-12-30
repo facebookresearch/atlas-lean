@@ -2,7 +2,7 @@
 
 Permanent molecular dipoles $p_0$ in thermal equilibrium in a field $E$ align on average as $\langle\cos\theta\rangle = L(p_0 E/kT)$, the Langevin function, for $E \ge 0$, giving, to first order, the weak-field polarization $P = N p_0^2 E/(3kT)$.
 
-Let $N > 0$ molecules per unit volume each carry a dipole of magnitude $p_0 > 0$ with energy $U = -p_0 E\cos\theta$ in a uniform field $E$ along an axis, where $\theta$ is the angle to that axis, and let their directions be distributed on the sphere with density proportional to the Boltzmann factor $e^{-U/kT}$, $T > 0$, where $k > 0$ is Boltzmann's constant. The average $\langle\cos\theta\rangle$, the ratio of integrals below, and the polarization $P = N p_0 \langle\cos\theta\rangle$ along the axis are given by the same formulas for every real $E$, a negative $E$ being the reversed field. With $x = p_0 E/(kT)$, for $E \ge 0$,
+Let $N, p_0 \in \mathbb{R}$ (dropping $N > 0$ and $p_0 > 0$ is derived here), with energy $U = -p_0 E\cos\theta$ in a uniform field $E$ along an axis, where $\theta$ is the angle to that axis, and let their directions be distributed on the sphere with density proportional to the Boltzmann factor $e^{-U/kT}$, $T > 0$, where $k > 0$ is Boltzmann's constant. The average $\langle\cos\theta\rangle$, the ratio of integrals below, and the polarization $P = N p_0 \langle\cos\theta\rangle$ along the axis are given by the same formulas for every real $E$, a negative $E$ being the reversed field. With $x = p_0 E/(kT)$, for $E \ge 0$,
 
 $$\langle \cos\theta \rangle = \frac{\int_0^\pi \cos\theta\, e^{x\cos\theta} \sin\theta\, d\theta}{\int_0^\pi e^{x\cos\theta} \sin\theta\, d\theta} = L(x) := \coth x - \frac1x \quad (x \neq 0), \qquad L(0) = 0,$$
 

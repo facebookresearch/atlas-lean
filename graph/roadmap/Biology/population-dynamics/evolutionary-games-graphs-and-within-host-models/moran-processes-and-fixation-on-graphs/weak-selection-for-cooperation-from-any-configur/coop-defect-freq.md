@@ -1,9 +1,9 @@
 # Local frequency of cooperator-defector paths
 
-$f_{10}(x, S)$, the number of paths
-$x \sim y \sim z$ with $y$ a cooperator and $z$ a defector when the cooperators are the vertices of
-$S$, $\sum_{y,z} A_{xy} A_{yz} [y \in S] [z \notin S]$, divided by the square of the degree of
-$x$, with $x / 0$ read as $0$ at a vertex without neighbours.
+$f_{10}(x, S)$, the number of walks
+$x \sim y \sim z$ ($z = x$ allowed) with $y$ a cooperator and $z$ a defector when the cooperators
+are the vertices of $S$, $\sum_{y,z} A_{xy} A_{yz} [y \in S] [z \notin S]$, divided by the square of
+the degree of $x$, with $x / 0$ read as $0$ at a vertex without neighbours.
 
 ## Sources
 

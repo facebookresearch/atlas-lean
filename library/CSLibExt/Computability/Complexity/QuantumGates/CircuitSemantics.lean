@@ -54,7 +54,11 @@ private theorem conj_mul_self_re_nonneg (z : ℂ) :
   rw [conj_mul_self_re_eq_normSq]
   exact Complex.normSq_nonneg z
 
-private theorem qNumOf_lt_pow (x : List Bool) : qNumOf x < 2 ^ x.length := by
+/-- **The index of a bit string is below $2^{|x|}$.** For every bit string $x$, the basis index
+whose bits are $x$ is less than $2^{|x|}$.
+
+Source: derived here. -/
+theorem qNumOf_lt_pow (x : List Bool) : qNumOf x < 2 ^ x.length := by
   induction x with
   | nil => simp [qNumOf]
   | cons hd tl ih =>
