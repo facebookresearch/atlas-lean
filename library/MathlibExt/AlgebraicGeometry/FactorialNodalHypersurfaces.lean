@@ -386,10 +386,6 @@ private lemma plateau {V : Submodule ℂ A} {k : ℕ} {x : V}
     ext v
     simp only [dualMap_apply, tc z y]
   have : Nontrivial B := finrank_pos_iff.mp hpos
-  have : Nontrivial (Dual ℂ B) := by
-    obtain ⟨v, hv⟩ := exists_ne (0 : B)
-    obtain ⟨f, hf⟩ := Projective.exists_dual_ne_zero ℂ hv
-    exact ⟨⟨f, 0, fun h => hf (by rw [h]; rfl)⟩⟩
   obtain ⟨χ, f, hf, hφ⟩ := Module.End.exists_common_eigenvector_of_commute
     (fun y => (T y).dualMap) (fun y z => LinearMap.ext (td y z))
   obtain ⟨p, hp⟩ := B.subtype.exists_leftInverse_of_injective B.ker_subtype
@@ -703,71 +699,80 @@ private lemma eval_scale (p : Forms) : Polynomial.eval 1 (scale q p) = q p := by
   have e : (Polynomial.evalRingHom 1).comp (scale q) = q := by ext <;> simp [scale]
   exact DFunLike.congr_fun e p
 
-/-- The coefficients of `scale q p` are images of forms. -/
-private lemma scale_lift (p : Forms) (n : ℕ) :
-    ∃ g : Forms, g.IsHomogeneous n ∧ (scale q p).coeff n = q g := by
-  have e := sum_homogeneousComponent p
-  rw [← e, map_sum, Polynomial.finsetSum_coeff]
-  by_cases h : n ∈ Finset.range (p.totalDegree + 1)
-  · refine ⟨homogeneousComponent n p, homogeneousComponent_isHomogeneous _ _, ?_⟩
-    rw [Finset.sum_eq_single_of_mem n h]
-    · rw [scale_pure q (homogeneousComponent_isHomogeneous _ _),
-        Polynomial.coeff_monomial, Finsupp.single_apply, ite_eq_left rfl]
-    · intro i _ hi
-      rw [scale_pure q (homogeneousComponent_isHomogeneous _ _),
-        Polynomial.coeff_monomial, Finsupp.single_apply, ite_eq_right hi]
-  · refine ⟨0, (homogeneousSubmodule (Fin 5) ℂ n).zero_mem, ?_⟩
-    rw [map_zero]
-    apply Finset.sum_eq_zero
-    intro i hi
-    rw [scale_pure q (homogeneousComponent_isHomogeneous _ _),
-        Polynomial.coeff_monomial, Finsupp.single_apply,
-      ite_eq_right (show i ≠ n from fun e => h (e ▸ hi))]
+/-- The coefficient of `Tⁿ` in `scale q p` is the image of the component of `p` of degree `n`. -/
+private lemma coeff_scale (p : Forms) (n : ℕ) :
+    (scale q p).coeff n = q (homogeneousComponent n p) := by
+  conv_lhs => rw [← sum_homogeneousComponent p, map_sum, Polynomial.finsetSum_coeff]
+  simp only [scale_pure q (homogeneousComponent_isHomogeneous _ p), Polynomial.coeff_monomial,
+    Finsupp.single_apply, Finset.sum_ite_eq']
+  split_ifs with h
+  · rfl
+  · rw [homogeneousComponent_eq_zero n p (by simpa using h), map_zero]
 
 private lemma scale_lead (s : R →+* Polynomial R) (hq : Function.Surjective q)
     (h : ∀ p, s (q p) = scale q p) (x : R) :
     s (s x).leadingCoeff = Polynomial.monomial (s x).natDegree (s x).leadingCoeff := by
   obtain ⟨p, rfl⟩ := hq x
-  rw [h]
-  obtain ⟨g, hg, e⟩ := scale_lift q p (scale q p).natDegree
-  rw [Polynomial.leadingCoeff, e, h, scale_pure q hg]
+  rw [h, Polynomial.leadingCoeff, coeff_scale, h,
+    scale_pure q (homogeneousComponent_isHomogeneous _ _)]
 
 end Scale
 
 /-! ### The coordinate ring is a domain -/
 
-/-- The substitution of `0` for the first `k` variables. -/
-private def truncateVars (k : ℕ) : Forms →+* Forms :=
-  eval₂Hom C (fun i => if i.val < k then 0 else X i)
+/-- The substitution of `G i` for the variables `xᵢ` with `i ∈ s`. -/
+private def substVars (G : Fin 5 → Forms) (s : Finset (Fin 5)) : Forms →+* Forms :=
+  eval₂Hom C (fun i => if i ∈ s then G i else X i)
 
-private lemma trunc_lt {k : ℕ} (hk : k < 5) :
-    RingHom.ker (truncateVars k) < RingHom.ker (truncateVars (k + 1)) := by
-  have hcomp : (truncateVars (k + 1)).comp (truncateVars k) = truncateVars (k + 1) := by
-    ext x
-    · simp [truncateVars]
-    · by_cases h : x.val < k
-      · simp [truncateVars, h, h.le]
-      · simp [truncateVars, h]
-  apply lt_of_le_not_ge
-  · intro p hp
-    rw [RingHom.mem_ker] at hp ⊢
-    exact (DFunLike.congr_fun hcomp p).symm.trans (by simp [hp])
-  · intro h
-    have ht : X (⟨k, hk⟩ : Fin 5) ∈ RingHom.ker (truncateVars (k + 1)) := by
-      simp [RingHom.mem_ker, truncateVars]
-    have := h ht
-    simp [RingHom.mem_ker, truncateVars, X_ne_zero] at this
+/-- Let the ideal `K` contain `xᵢ - G i` for all `i ∈ s`, where `G i` is not `xᵢ` and is unchanged
+when `G j` is substituted for the `xⱼ` with `j` in any subset of `s`. Then the height of `K` is at
+least the number of elements of `s`. -/
+private lemma card_le_height {K : Ideal Forms} {G : Fin 5 → Forms} {s : Finset (Fin 5)}
+    (hK : ∀ i ∈ s, X i - G i ∈ K) (hX : ∀ i ∈ s, G i ≠ X i)
+    (hG : ∀ i ∈ s, ∀ t ⊆ s, substVars G t (G i) = G i) : (s.card : ℕ∞) ≤ K.height := by
+  have he : (Ideal.Quotient.mk K).comp (substVars G s) = Ideal.Quotient.mk K := by
+    ext i
+    · simp [substVars]
+    · by_cases hi : i ∈ s
+      · simpa [substVars, hi] using ((Ideal.Quotient.mk_eq_mk_iff_sub_mem _ _).mpr (hK i hi)).symm
+      · simp [substVars, hi]
+  refine le_trans ?_ (Ideal.height_mono ((Ideal.ker_le_comap _).trans_eq
+    ((RingHom.comap_ker _ _).trans ((congrArg RingHom.ker he).trans Ideal.mk_ker))))
+  clear hK he
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    have hs := Finset.subset_insert a s
+    let p := substVars G s
+    let q := substVars G (insert a s)
+    have hpq : q.comp p = q := by
+      refine MvPolynomial.ringHom_ext (fun c => by simp [p, q, substVars]) fun x => ?_
+      by_cases hx : x ∈ s
+      · simpa [p, q, substVars, hx] using hG x (hs hx) _ subset_rfl
+      · simp [p, q, substVars, hx]
+    have lt : RingHom.ker p < RingHom.ker q := by
+      refine lt_of_le_not_ge ((Ideal.ker_le_comap p).trans_eq
+        ((RingHom.comap_ker q p).trans (congrArg RingHom.ker hpq))) fun h => ?_
+      have ha' := Finset.mem_insert_self a s
+      have hz : p (X a - G a) = 0 := h (by
+        rw [RingHom.mem_ker, map_sub, hG a ha' _ subset_rfl]; simp [q, substVars])
+      rw [map_sub, hG a ha' s hs, sub_eq_zero] at hz
+      exact hX a ha' (by simpa [p, substVars, ha] using hz.symm)
+    have := RingHom.ker_isPrime p
+    have := RingHom.ker_isPrime q
+    rw [Finset.card_insert_of_notMem ha, Nat.cast_add, Nat.cast_one]
+    exact (add_le_add_left (ih (fun i hi => hX i (hs hi)) fun i hi t ht =>
+      hG i (hs hi) t (ht.trans hs)) 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime lt)
 
-private lemma trunc_height (k : ℕ) (hk : k ≤ 5) :
-    (k : ℕ∞) ≤ (RingHom.ker (truncateVars k)).height := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have := RingHom.ker_isPrime (truncateVars k)
-    have := RingHom.ker_isPrime (truncateVars (k + 1))
-    rw [Nat.cast_succ]
-    exact (add_le_add_left (ih (by omega)) 1).trans
-      (Ideal.height_add_one_le_of_lt_of_isPrime (trunc_lt hk))
+/-- If the origin is the only common zero of a set of polynomials, the radical of their ideal
+contains the variables. -/
+private lemma X_mem_radical {S : Set Forms}
+    (hz : ∀ v : Fin 5 → ℂ, (∀ p ∈ S, eval v p = 0) → v = 0) (i : Fin 5) :
+    X i ∈ (Ideal.span S).radical := by
+  rw [← vanishingIdeal_zeroLocus_eq_radical (K := ℂ), zeroLocus_span]
+  refine mem_vanishingIdeal_iff.mpr fun v hv => ?_
+  rw [aeval_eq_eval, eval_X, hz v (by simpa only [Set.mem_ofPred_eq, aeval_eq_eval] using hv)]
+  rfl
 
 /-- Fewer than five polynomials that vanish at the origin have another common zero. -/
 private theorem exists_common_zero_of_finite (S : Set Forms) (hs : S.Finite) (hc : S.ncard < 5)
@@ -778,23 +783,13 @@ private theorem exists_common_zero_of_finite (S : Set Forms) (hs : S.Finite) (hc
   have htop := ne_top_of_le_ne_top (RingHom.ker_isPrime _).ne_top hle
   have hu := Ideal.height_span_le_ncard_of_span_ne_top hs htop
   by_contra h
-  have hlow : RingHom.ker (truncateVars 5) ≤ (Ideal.span S).radical := by
-    rw [← vanishingIdeal_zeroLocus_eq_radical (K := ℂ), zeroLocus_span]
-    intro p hp
-    apply mem_vanishingIdeal_iff.mpr
-    intro v hv
-    have hv' : ∀ g ∈ S, eval v g = 0 := by
-      simpa only [Set.mem_ofPred_eq, aeval_eq_eval] using hv
-    have hv0 : v = 0 := by_contra fun hv0 => h ⟨v, hv0, hv'⟩
-    have he : (eval (0 : Fin 5 → ℂ)).comp (truncateVars 5) = eval (0 : Fin 5 → ℂ) := by
-      ext <;> simp [truncateVars]
-    rw [aeval_eq_eval, hv0, ← he, RingHom.comp_apply, RingHom.mem_ker.mp hp, map_zero]
+  have hX := X_mem_radical (S := S) fun v hv => by_contra fun hv0 => h ⟨v, hv0, hv⟩
   have hl : (5 : ℕ∞) ≤ (Ideal.span S).height := by
     rw [Ideal.height_eq_inf_minimalPrimes]
-    apply le_iInf₂
-    intro J hJ
-    exact (trunc_height 5 le_rfl).trans (Ideal.height_mono
-      (hlow.trans (hJ.isPrime.radical_le_iff.mpr hJ.le)))
+    refine le_iInf₂ fun J hJ => ?_
+    simpa using card_le_height (K := J) (G := 0) (s := Finset.univ)
+      (fun i _ => by simpa using hJ.isPrime.radical_le_iff.mpr hJ.le (hX i))
+      (fun i _ => (X_ne_zero i).symm) (fun _ _ _ _ => map_zero _)
   exact (not_le.mpr hc) (by exact_mod_cast hl.trans hu)
 
 private theorem exists_common_zero {g h : Forms} (hg : eval 0 g = 0) (hh : eval 0 h = 0) :
@@ -821,9 +816,8 @@ private lemma pure_factor {g h : Forms} {d : ℕ} (hf : (g * h).IsHomogeneous d)
   obtain ⟨hg, hh⟩ := mul_ne_zero_iff.mp h0
   rw [spread_mul hs hg hh, Nat.add_eq_zero_iff] at hw
   have he := eq_lead_of_spread_zero s hs hl hw.1
-  obtain ⟨p, hp, heq⟩ := scale_lift (RingHom.id Forms) g (s g).natDegree
-  have e : g = p := he.trans heq
-  exact ⟨_, e.symm ▸ hp⟩
+  obtain ⟨n, e⟩ : ∃ n, g = homogeneousComponent n g := ⟨_, he.trans (coeff_scale _ g _)⟩
+  exact ⟨n, by rw [e]; exact homogeneousComponent_isHomogeneous n g⟩
 
 private lemma pure_nonunit_zero {p : Forms} {n : ℕ} (hp : p.IsHomogeneous n)
     (hp0 : p ≠ 0) (hu : ¬IsUnit p) : eval 0 p = 0 := by
@@ -916,11 +910,9 @@ private theorem cone_ufd {d : ℕ} {f : Forms} (hf : f.IsHomogeneous d) [IsDomai
   intro x hi hw
   have e := eq_lead_of_spread_zero s hs hl hw
   obtain ⟨p, rfl⟩ := hq x
-  rw [h, Polynomial.leadingCoeff] at e
-  obtain ⟨g, hg, eg⟩ := scale_lift q p (scale q p).natDegree
-  rw [eg] at e
+  rw [h, Polynomial.leadingCoeff, coeff_scale] at e
   rw [e] at hi ⊢
-  exact hp _ g hg hi
+  exact hp _ _ (homogeneousComponent_isHomogeneous _ _) hi
 
 /-! ### The nodes impose independent conditions -/
 
@@ -1057,14 +1049,14 @@ private lemma cut_rel {p : ι → PP} {L g : Forms} {n : ℕ} (hL : L.IsHomogene
   obtain ⟨w, rfl⟩ := Ideal.mem_span_singleton.mp hv
   let s := scale (EV p).toRingHom
   have eu : s u = 0 := RingHom.mem_ker.mp hu
-  obtain ⟨z, hz, ez⟩ := scale_lift (EV p).toRingHom w n
-  refine ⟨z, hz, ?_⟩
+  have ez := coeff_scale (EV p).toRingHom w n
+  refine ⟨homogeneousComponent n w, homogeneousComponent_isHomogeneous _ _, ?_⟩
   have he : s (u + L * w) = Polynomial.monomial 1 (EV p L) * s w := by
     rw [map_add, eu, zero_add, map_mul]; exact congrArg (· * s w) (scale_pure _ hL)
   rw [show s (u + L * w) = Polynomial.monomial (n + 1) (EV p (u + L * w)) from
     scale_pure _ hg] at he
   have eh := congrArg (fun q : Polynomial (ι → ℂ) => q.coeff (n + 1)) he
-  change (s w).coeff n = EV p z at ez
+  change (s w).coeff n = EV p (homogeneousComponent n w) at ez
   simpa only [Polynomial.coeff_monomial_mul, Polynomial.coeff_monomial,
     Finsupp.single_eq_same, ez] using eh
 
@@ -1384,6 +1376,61 @@ private lemma form_ne_zero {f : Forms} (hn : HasOnlyFinitelyManyNodes f) : f ≠
   have h := hn.2 P hP
   simp [h0] at h
 
+/-- For elements `x` and `a` of a commutative ring `A`, the preimage in `A` of the ideal of
+`A / (x)` generated by the class of `a` is `(x, a)`. -/
+private lemma comap_span_mk {A : Type} [CommRing A] (x a : A) :
+    (Ideal.span {Ideal.Quotient.mk (Ideal.span {x}) a}).comap (Ideal.Quotient.mk (Ideal.span {x})) =
+      Ideal.span {x, a} := by
+  rw [← Set.image_singleton, ← Ideal.map_span,
+    Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective, Ideal.mk_ker, sup_comm,
+    ← Ideal.span_insert]
+
+/-- If `g` divides `a * b - y * t`, the products of the classes of `y` and `t` and of the classes of
+`a` and `b` modulo `g` are equal. -/
+private lemma mk_mul_eq {g a b y t : Forms} (h : g ∣ a * b - y * t) :
+    Ideal.Quotient.mk (Ideal.span {g}) y * Ideal.Quotient.mk (Ideal.span {g}) t =
+      Ideal.Quotient.mk (Ideal.span {g}) a * Ideal.Quotient.mk (Ideal.span {g}) b := by
+  rw [← map_mul, ← map_mul, eq_comm, Ideal.Quotient.mk_eq_mk_iff_sub_mem]
+  exact Ideal.mem_span_singleton.mpr h
+
+/-- In a commutative domain, let `y ≠ 0` and let the products of `y` with `a, b, c, d` be `w * x`,
+`u * v`, `u * x` and `w * v`. Then `a * b = c * d`. -/
+private lemma cross_mul {R : Type} [CommRing R] [IsDomain R] {y a b c d u v w x : R} (hy : y ≠ 0)
+    (ha : y * a = w * x) (hb : y * b = u * v) (hc : y * c = u * x) (hd : y * d = w * v) :
+    a * b = c * d := by
+  apply mul_left_cancel₀ (mul_ne_zero hy hy)
+  linear_combination y * b * ha + w * x * hb - y * d * hc - u * x * hd
+
+/-- If the ideal `I` of `ℂ[x₀, …, x₄]` has height at least `n` and `g` lies in no minimal prime of
+`I` of height at most `n`, then `I + (g)` has height at least `n + 1`. -/
+private lemma height_sup_singleton {I : Ideal Forms} {n : ℕ} {g : Forms} (hi : (n : ℕ∞) ≤ I.height)
+    (hg : ∀ K ∈ I.minimalPrimes, K.height ≤ n → g ∉ K) :
+    (↑(n + 1 : ℕ) : ℕ∞) ≤ (I ⊔ Ideal.span {g}).height := by
+  rw [Ideal.height_eq_inf_minimalPrimes, Nat.cast_succ]
+  refine le_iInf₂ fun P hp => ?_
+  have := hp.isPrime
+  obtain ⟨hIP, hgP⟩ := sup_le_iff.mp hp.le
+  obtain ⟨K, hk, hle⟩ := Ideal.exists_minimalPrimes_le hIP
+  have := hk.isPrime
+  by_cases hc : K.height ≤ n
+  · have hlt := lt_of_le_not_ge hle fun h =>
+      hg K hk hc (h (P.span_singleton_le_iff_mem.mp hgP))
+    exact (add_le_add_left (hi.trans (Ideal.height_mono hk.le)) 1).trans
+      (Ideal.height_add_one_le_of_lt_of_isPrime hlt)
+  · exact (Order.add_one_le_of_lt (lt_of_not_ge hc)).trans (Ideal.height_mono hle)
+
+/-- If the prime polynomial `f` does not divide `g`, the ideal `(f, g)` has height at least two. -/
+private lemma two_le_height {f g : Forms} (hf : Prime f) (h : ¬f ∣ g) :
+    (2 : ℕ∞) ≤ (Ideal.span {f, g}).height := by
+  have := (Ideal.span_singleton_prime hf.ne_zero).mpr hf
+  rw [Ideal.span_insert]
+  refine height_sup_singleton (n := 1) ?_ ?_
+  · exact_mod_cast Ideal.one_le_height_span_singleton_of_mem_nonZeroDivisors
+      (mem_nonZeroDivisors_of_ne_zero hf.ne_zero)
+  · rw [Ideal.minimalPrimes_eq_subsingleton_self]
+    rintro _ rfl _
+    rwa [Ideal.mem_span_singleton]
+
 /-- A form whose class is irreducible lies in a homogeneous prime of height two that contains
 `f`. -/
 private lemma surface_component {d n : ℕ} {f g : Forms} (hf : f.IsHomogeneous d)
@@ -1391,15 +1438,9 @@ private lemma surface_component {d n : ℕ} {f g : Forms} (hf : f.IsHomogeneous 
     (hi : Irreducible (Ideal.Quotient.mk (Ideal.span {f}) g)) :
     ∃ J : Ideal Forms, J.IsPrime ∧ J.IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) ∧
       J.height = 2 ∧ f ∈ J ∧ g ∈ J := by
-  classical
-  let q := Ideal.Quotient.mk (Ideal.span {f})
-  have hqf : q f = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
   have notop : Ideal.span {f, g} ≠ ⊤ := by
-    intro ht
-    have e := congrArg (Ideal.map q) ht
-    rw [Ideal.map_span, Set.image_insert_eq, Set.image_singleton, hqf, Ideal.span_insert,
-      Ideal.span_singleton_eq_bot.mpr rfl, bot_sup_eq, Ideal.map_top] at e
-    exact hi.not_isUnit (Ideal.span_singleton_eq_top.mp e)
+    rw [← comap_span_mk, Ne, Ideal.comap_eq_top_iff, Ideal.span_singleton_eq_top]
+    exact hi.not_isUnit
   obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ notop
   obtain ⟨J, hJ, _⟩ := Ideal.exists_minimalPrimes_le hle
   have hj := hJ.isPrime
@@ -1414,21 +1455,12 @@ private lemma surface_component {d n : ℕ} {f g : Forms} (hf : f.IsHomogeneous 
     exact ⟨Ideal.mem_homogeneousCore_of_homogeneous_of_mem ⟨d, hf⟩ fj,
       Ideal.mem_homogeneousCore_of_homogeneous_of_mem ⟨n, hg⟩ gj⟩
   · apply le_antisymm
-    · let S : Finset Forms := {f, g}
-      have he : (S : Set Forms) = {f, g} := by simp [S]
-      have hc : S.card ≤ 2 := (Finset.card_insert_le _ _).trans (by simp)
-      exact (Ideal.height_le_card_of_mem_minimalPrimes_span_finset (s := S)
-        (p := J) (by rwa [he])).trans (by exact_mod_cast hc)
-    · have := (Ideal.Quotient.isDomain_iff_prime (Ideal.span {f})).mp
-        (inferInstance : IsDomain (Cone f))
-      have l : (⊥ : Ideal Forms) < Ideal.span {f} := bot_lt_iff_ne_bot.mpr
-        (fun h => hf0 (Ideal.span_singleton_eq_bot.mp h))
-      have r : Ideal.span {f} < J := lt_of_le_not_ge (J.span_singleton_le_iff_mem.mpr fj)
-        (fun h => hi.ne_zero (Ideal.Quotient.eq_zero_iff_mem.mpr (h gj)))
-      have hl := Ideal.height_add_one_le_of_lt_of_isPrime l
-      rw [Ideal.height_bot, zero_add] at hl
-      exact (show (2 : ℕ∞) = 1 + 1 by norm_num).le.trans
-        ((add_le_add_left hl 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime r))
+    · exact (Ideal.height_le_encard_of_mem_minimalPrimes_span hJ).trans
+        ((Set.encard_insert_le _ _).trans (by norm_num [Set.encard_singleton]))
+    · have hp : Prime f := (Ideal.span_singleton_prime hf0).mp
+        ((Ideal.Quotient.isDomain_iff_prime _).mp (inferInstance : IsDomain (Cone f)))
+      exact (two_le_height hp fun h => hi.ne_zero
+        ((Ideal.Quotient.eq_zero_iff_dvd _ _).mpr h)).trans (Ideal.height_mono hJ.le)
 
 /-- If a prime that contains `g` is generated by `f` and one more element, then the irreducible
 class of `g` is prime. -/
@@ -1437,19 +1469,12 @@ private lemma prime_of_surface {f g : Forms}
     (J : Ideal Forms) (hj : J.IsPrime) (hg : g ∈ J) {a : Forms} (he : J = Ideal.span {f, a}) :
     Prime (Ideal.Quotient.mk (Ideal.span {f}) g) := by
   let q := Ideal.Quotient.mk (Ideal.span {f})
-  have hqf : q f = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
-  have hle : RingHom.ker q ≤ J := by
-    intro x hx
-    rw [he, Ideal.span_insert]
-    exact (show Ideal.span {f} ≤ Ideal.span {f} ⊔ Ideal.span {a} from le_sup_left)
-      (Ideal.Quotient.eq_zero_iff_mem.mp (RingHom.mem_ker.mp hx))
-  have hp := Ideal.map_isPrime_of_surjective (f := q) Ideal.Quotient.mk_surjective hle
-  have e : Ideal.map q J = Ideal.span {q a} := by
-    rw [he, Ideal.map_span, Set.image_insert_eq, Set.image_singleton, hqf, Ideal.span_insert,
-      Ideal.span_singleton_eq_bot.mpr rfl, bot_sup_eq]
-  have hm : q g ∈ Ideal.map q J := Ideal.mem_map_of_mem q hg
-  rw [e] at hp hm
-  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hm
+  have e : J = (Ideal.span {q a}).comap q := he.trans (comap_span_mk f a).symm
+  have hp := Ideal.map_isPrime_of_surjective (f := q) Ideal.Quotient.mk_surjective
+    (e ▸ Ideal.ker_le_comap q)
+  rw [e, Ideal.map_comap_of_surjective q Ideal.Quotient.mk_surjective] at hp
+  rw [e, Ideal.mem_comap] at hg
+  obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hg
   have hu := (hi.isUnit_or_isUnit hc).resolve_left
     (fun h => hp.ne_top (Ideal.span_singleton_eq_top.mpr h))
   rw [← Ideal.span_singleton_prime hi.ne_zero]
@@ -1748,15 +1773,8 @@ private lemma regular5 (F : Fin 5 → Forms)
     (hz : ∀ v : Vec5, (∀ i, eval v (F i) = 0) → v = 0) :
     ∃ y : Fin 5 → Forms, IsWeaklyRegular Forms (List.ofFn y) ∧
       ∀ i, y i ∈ Ideal.span (Set.range F) := by
-  let I := Ideal.span (Set.range F)
-  have hx (i : Fin 5) : X i ∈ I.radical := by
-    rw [← vanishingIdeal_zeroLocus_eq_radical (K := ℂ)]
-    apply mem_vanishingIdeal_iff.mpr
-    intro v hv
-    have he (j) : eval v (F j) = 0 := by
-      rw [← aeval_eq_eval]; exact (mem_zeroLocus_iff.mp hv) _ (Ideal.subset_span ⟨j, rfl⟩)
-    rw [aeval_eq_eval, eval_X, hz v he]; rfl
-  choose k hk using show ∀ i, ∃ n : ℕ, (X i : Forms) ^ n ∈ I from hx
+  choose k hk using show ∀ i, ∃ n : ℕ, (X i : Forms) ^ n ∈ Ideal.span (Set.range F) from
+    X_mem_radical fun v hv => hz v fun i => hv _ ⟨i, rfl⟩
   exact ⟨_, pow_regular k, hk⟩
 
 /-- Five forms of degrees `w i + 1` are the products of the variables with a matrix whose
@@ -1780,17 +1798,15 @@ private lemma matrix_of_forms (F : Fin 5 → Forms) (w : Fin 5 → ℕ)
     have h : (pderiv j (F i)).IsHomogeneous (w i) := by simpa using (hF i).pderiv (i := j)
     exact h.C_mul _
 
-/-- The component of degree `d` of a multiple of the form `a` of degree `m` is a multiple of `a` by
-a form of degree `d - m`. -/
-private lemma degree_piece {a : Forms} {m : ℕ} (ha : a.IsHomogeneous m) (p : Forms) (d : ℕ) :
-    ∃ b : Forms, b.IsHomogeneous (d - m) ∧
-      (scale (RingHom.id Forms) (p * a)).coeff d = b * a := by
-  rw [map_mul, scale_pure _ ha, ← Polynomial.C_mul_X_pow_eq_monomial, ← mul_assoc,
-    Polynomial.coeff_mul_X_pow', Polynomial.coeff_mul_C, RingHom.id_apply]
-  by_cases h : m ≤ d
-  · obtain ⟨b, hb, he⟩ := scale_lift (RingHom.id Forms) p (d - m)
-    exact ⟨b, hb, by simp only [h, ↓reduceIte, he, RingHom.id_apply]⟩
-  · exact ⟨0, isHomogeneous_zero _ _ _, by simp [h]⟩
+/-- The component of degree `d` of the product of `p` and of the form `a` of degree `m` is the
+component of `p` of degree `d - m` times `a` if `m ≤ d`, and zero otherwise. -/
+private lemma component_mul {a : Forms} {m : ℕ} (ha : a.IsHomogeneous m) (p : Forms) (d : ℕ) :
+    homogeneousComponent d (p * a) =
+      if m ≤ d then homogeneousComponent (d - m) p * a else 0 := by
+  have h (q : Forms) (n : ℕ) : (DirectSum.decompose (homogeneousSubmodule (Fin 5) ℂ) q n : Forms) =
+      homogeneousComponent n q := decomposition.decompose'_apply q n
+  simpa only [h] using
+    DirectSum.coe_decompose_mul_of_right_mem (homogeneousSubmodule (Fin 5) ℂ) (a := p) d ha
 
 /-- If the form `a` lies in `I + (b)` for a homogeneous ideal `I` and a form `b` of larger degree,
 it lies in `I`. -/
@@ -1801,11 +1817,7 @@ private lemma drop_high_term {I : Ideal Forms}
   obtain ⟨u, hu, v, hv, e⟩ := Submodule.mem_sup.mp h
   obtain ⟨z, rfl⟩ := Ideal.mem_span_singleton.mp hv
   have he : homogeneousComponent n (b * z) = 0 := by
-    rw [← sum_homogeneousComponent z, Finset.mul_sum, map_sum]
-    apply Finset.sum_eq_zero
-    intro i hi
-    rw [homogeneousComponent_of_mem (hb.mul (homogeneousComponent_isHomogeneous i z)),
-      ite_eq_right (by omega)]
+    rw [mul_comm, component_mul hb, ite_eq_right (by omega)]
   have ht := congrArg (homogeneousComponent n) e
   rw [map_add, he, add_zero, homogeneousComponent_eq_self ha] at ht
   exact ht ▸ homogeneousComponent_mem_of_mem hI hu n
@@ -1855,9 +1867,7 @@ private lemma thick_zero {L : Forms} {B : Fin 4 → Forms}
     (hz : ∀ v : Vec5, eval v L = 0 → (∀ i, eval v (B i) = 0) → v = 0) (r : ℕ)
     (v : Vec5) (h : ∀ i, eval v (thick L B r i) = 0) : v = 0 := by
   apply hz
-  · have hh : eval v (L ^ (r + 1)) = 0 := h 0
-    rw [map_pow] at hh
-    exact by_contra (fun he => pow_ne_zero _ he hh)
+  · simpa [thick] using h 0
   · intro i; simpa [thick] using h i.succ
 
 /-- If `L ^ k * b` lies in the ideal of the four forms `B i`, then `b` lies in the ideal of the five
@@ -2084,16 +2094,17 @@ private theorem obstruction_mem {d : ℕ} {f L : Forms} (hd : 3 ≤ d) (hf : f.I
       exact obstruction_gradient hf0 ht hdiag i
     rw [mul_comm]; exact Ideal.mem_colon_span_singleton.mp (he hb)
 
+/-- The ideal generated by a form is homogeneous. -/
+private lemma homog_singleton {g : Forms} {n : ℕ} (hg : g.IsHomogeneous n) :
+    (Ideal.span {g}).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) :=
+  Ideal.homogeneous_span _ _ (by rintro _ rfl; exact ⟨n, hg⟩)
+
 /-- If `a` lies in `I + (g)` for a homogeneous ideal `I` and a form `g` of degree larger than the
 total degree of `a`, it lies in `I`. -/
 private lemma remove_high {I : Ideal Forms} (hi : I.IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ))
     {g : Forms} {n : ℕ} (hg : g.IsHomogeneous n) {a : Forms} (ha : a.totalDegree < n)
     (h : a ∈ I ⊔ Ideal.span {g}) : a ∈ I := by
-  have hh : (I ⊔ Ideal.span {g}).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) := by
-    apply hi.sup
-    apply Ideal.homogeneous_span
-    rintro y (rfl : y = g)
-    exact ⟨n, hg⟩
+  have hh := hi.sup (homog_singleton hg)
   rw [← sum_homogeneousComponent a]
   apply I.sum_mem
   intro i hy
@@ -2115,24 +2126,16 @@ private lemma remove_first {x b c e t : Forms} {n nb nc' ne : ℕ}
     simp [B]; tauto
   have hz' (v : Vec5) (hv : eval v x = 0) (h : ∀ i, eval v (B i) = 0) : v = 0 := by
     apply hz v hv (h 1) (h 2) (h 3)
-    have he' : eval v (t ^ N) = 0 := h 0
-    rw [map_pow] at he'
-    exact by_contra fun h0 => pow_ne_zero _ h0 he'
+    simpa [B, N] using h 0
   have hbi : Ideal.span {b, c, e} ≤ Ideal.span (Set.range B) := by
     rw [hB, Ideal.span_insert (t ^ N)]; exact le_sup_right
   have hp' := cancel_thick hz' p.totalDegree 1 (b := p) (by rw [pow_one]; exact hbi hp)
   have hI : (Ideal.span {b, c, e}).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) := by
-    apply Ideal.homogeneous_span
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    rintro _ (rfl|rfl|rfl) <;> first | exact ⟨_, hb⟩ | exact ⟨_, hc⟩ | exact ⟨_, he⟩
+    rw [Ideal.span_insert, Ideal.span_insert]
+    exact (homog_singleton hb).sup ((homog_singleton hc).sup (homog_singleton he))
   have hJ : (Ideal.span (Set.range B)).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) := by
-    apply Ideal.homogeneous_span
-    rintro _ ⟨i, rfl⟩
-    fin_cases i
-    · exact ⟨_, ht.pow N⟩
-    · exact ⟨_, hb⟩
-    · exact ⟨_, hc⟩
-    · exact ⟨_, he⟩
+    rw [hB, Ideal.span_insert]
+    exact (homog_singleton (ht.pow N)).sup hI
   rw [thick, Fin.range_cons, Ideal.span_insert, sup_comm] at hp'
   have hl : p.totalDegree < n * (p.totalDegree + 1) := by nlinarith
   have hmem := remove_high hJ (hx.pow _) hl hp'
@@ -2150,17 +2153,13 @@ private lemma remove_second {x b c e t : Forms} {n nb mc ne : ℕ}
   let N := p.totalDegree + 1
   have hh : p ∈ Ideal.span {b ^ N, c, e} := by
     apply remove_first (hb.pow N) hc he ht hx hn
-    · intro v h₁ h₂
-      rw [map_pow] at h₂
-      exact hz v h₁ (by_contra fun h => pow_ne_zero _ h h₂)
+    · exact fun v h₁ h₂ => hz v h₁ (by simpa [N] using h₂)
     · rw [Ideal.span_insert]
       exact Submodule.mem_sup_right hp
   rw [Ideal.span_insert, sup_comm] at hh
   have hi : (Ideal.span {c, e}).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) := by
-    apply Ideal.homogeneous_span; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    rintro _ (rfl|rfl)
-    · exact ⟨_, hc⟩
-    · exact ⟨_, he⟩
+    rw [Ideal.span_insert]
+    exact (homog_singleton hc).sup (homog_singleton he)
   exact remove_high hi (hb.pow N) (by dsimp [N]; nlinarith) hh
 
 /-- If the origin is the only common zero of the forms `x, b, c, e, t`, then `x` is a nonzerodivisor
@@ -2173,14 +2172,11 @@ private lemma remove_third {x b c e t : Forms} {n : ℕ}
   let N := p.totalDegree + 1
   have hh : p ∈ Ideal.span {c ^ N, e} := by
     apply remove_second hb (hc.pow N) he ht hx hn hn
-    · intro v h₁ h₂ h₃
-      rw [map_pow] at h₃
-      exact hz v h₁ h₂ (by_contra fun h => pow_ne_zero _ h h₃)
+    · exact fun v h₁ h₂ h₃ => hz v h₁ h₂ (by simpa [N] using h₃)
     · rw [Ideal.span_insert]; exact Submodule.mem_sup_right hp
   rw [Ideal.span_insert, sup_comm] at hh
-  have hi : (Ideal.span {e}).IsHomogeneous (homogeneousSubmodule (Fin 5) ℂ) := by
-    apply Ideal.homogeneous_span; rintro _ (rfl : _ = e); exact ⟨_, he⟩
-  exact Ideal.mem_span_singleton.mp (remove_high hi (hc.pow N) (by dsimp [N]; nlinarith) hh)
+  exact Ideal.mem_span_singleton.mp
+    (remove_high (homog_singleton he) (hc.pow N) (by dsimp [N]; nlinarith) hh)
 
 /-- If the origin is the only common zero of four forms `s i` and a linear form, the relations
 between the `s i` are combinations of the Koszul relations. -/
@@ -2219,10 +2215,22 @@ private lemma koszul_four {s : Patch → Forms} {t : Forms} {n : ℕ}
   · apply mul_left_cancel₀ h3
     linear_combination -hcd + s 2 * hu
 
-/-- A symmetric relation holds for all triples if it holds for the sorted ones. -/
+/-- A relation on triples of patches that is invariant under the exchange of neighbours holds for
+all triples if it holds for those with equal first two entries and for the four increasing ones. -/
 private lemma sorted_three (R : Patch → Patch → Patch → Prop)
     (hleft : ∀ i j k, R i j k → R j i k) (hright : ∀ i j k, R i j k → R i k j)
-    (h : ∀ i j k, i ≤ j → j ≤ k → R i j k) (i j k : Patch) : R i j k := by
+    (hdiag : ∀ i j, R i i j) (h₀ : R 0 1 2) (h₁ : R 0 1 3) (h₂ : R 0 2 3) (h₃ : R 1 2 3)
+    (i j k : Patch) : R i j k := by
+  have h (i j k) (hij : i ≤ j) (hjk : j ≤ k) : R i j k := by
+    rcases hij.eq_or_lt with rfl | hij
+    · exact hdiag _ _
+    rcases hjk.eq_or_lt with rfl | hjk
+    · exact hleft _ _ _ (hright _ _ _ (hdiag _ _))
+    rcases (show ∀ i j k : Fin 4, i < j → j < k →
+        (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 1 ∧ k = 3) ∨
+        (i = 0 ∧ j = 2 ∧ k = 3) ∨ (i = 1 ∧ j = 2 ∧ k = 3) by decide) i j k hij hjk with
+      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+      assumption
   rcases le_total i j with hij | hij
   · rcases le_total j k with hjk | hjk
     · exact h i j k hij hjk
@@ -2300,7 +2308,13 @@ private lemma solve_defect {s : Patch → Forms} {T : PairData} {E : TripleData}
   refine ⟨V, hV, fun i j k => ?_⟩
   rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem]
   change R i j k = 0
-  apply sorted_three (fun i j k => R i j k = 0) _ _ _ i j k
+  have h1 := congrArg Q hu
+  have h2 := congrArg Q hv
+  have h3' := congrArg Q hw
+  have h4 := congrArg Q hx
+  have qf : Q f = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
+  simp only [map_sub, map_mul, map_add, qf, zero_mul, sub_zero, add_zero] at h1 h2 h3' h4
+  apply sorted_three (fun i j k => R i j k = 0) _ _ hrep₁ _ _ _ _ i j k
   · intro i j k he
     have hh := hcy i j i k
     rw [hrep₁, hrepl, he] at hh
@@ -2309,59 +2323,27 @@ private lemma solve_defect {s : Patch → Forms} {T : PairData} {E : TripleData}
     have hh := hcy i j k j
     rw [hrepl, hrep₂, he] at hh
     simpa [show Q (s j) ≠ 0 from hreg j] using hh
-  · intro i j k hij hjk
-    rcases hij.eq_or_lt with h | h
-    · subst j; exact hrep₁ _ _
-    rcases hjk.eq_or_lt with e | e
-    · subst k; exact hrep₂ _ _
-    have h1 := congrArg Q hu
-    have h2 := congrArg Q hv
-    have h3' := congrArg Q hw
-    have h4 := congrArg Q hx
-    have qf : Q f = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
-    simp only [map_sub, map_mul, map_add, qf, zero_mul, sub_zero, add_zero] at h1 h2 h3' h4
-    have q : (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 1 ∧ k = 3) ∨
-        (i = 0 ∧ j = 2 ∧ k = 3) ∨ (i = 1 ∧ j = 2 ∧ k = 3) := by
-      exact (show ∀ i j k : Fin 4, i < j → j < k →
-          (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 1 ∧ k = 3) ∨
-          (i = 0 ∧ j = 2 ∧ k = 3) ∨ (i = 1 ∧ j = 2 ∧ k = 3) by decide) i j k h e
-    rcases q with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-      norm_num [R, del2, V, W, h1, h2, h3', h4]
+  all_goals norm_num [R, del2, V, W, h1, h2, h3', h4]
 
-/-- The component of `a` of degree `n`. -/
-private def part (n : ℕ) (a : Forms) := (scale (RingHom.id Forms) a).coeff n
-
-private lemma pure_part (n : ℕ) (a : Forms) : (part n a).IsHomogeneous n := by
-  obtain ⟨b, hb, he⟩ := scale_lift (RingHom.id Forms) a n
-  exact (show part n a = b from he).symm ▸ hb
-
-private lemma part_self {n : ℕ} {a : Forms} (ha : a.IsHomogeneous n) : part n a = a := by
-  rw [part, scale_pure _ ha, Polynomial.coeff_monomial, Finsupp.single_eq_same, RingHom.id_apply]
-
-private lemma extract_coeff {a : Forms} {m : ℕ} (ha : a.IsHomogeneous m) (p : Forms) (n : ℕ) :
-    (scale (RingHom.id Forms) (p * a)).coeff (n + m) =
-      (scale (RingHom.id Forms) p).coeff n * a := by
-  rw [map_mul, scale_pure _ ha, RingHom.id_apply, mul_comm, Polynomial.coeff_monomial_mul, mul_comm]
-
+/-- If `a` is a form of degree `n`, the component of degree `n + m` of `a * b` is `a` times the
+component of `b` of degree `m`. -/
 private lemma part_mul {n : ℕ} {a : Forms} (ha : a.IsHomogeneous n) (b : Forms) (m : ℕ) :
-    part (n + m) (a * b) = a * part m b := by
-  rw [mul_comm a, add_comm n, mul_comm a]
-  exact extract_coeff ha b m
+    homogeneousComponent (n + m) (a * b) = a * homogeneousComponent m b := by
+  rw [mul_comm, component_mul ha, ite_eq_left (Nat.le_add_right n m), Nat.add_sub_cancel_left,
+    mul_comm]
 
+/-- A form that divides `b` divides every component of `b`. -/
 private lemma part_dvd {n : ℕ} {a b : Forms} (ha : a.IsHomogeneous n) (hab : a ∣ b) (m : ℕ) :
-    a ∣ part m b := by
+    a ∣ homogeneousComponent m b := by
   obtain ⟨z, rfl⟩ := hab
-  obtain ⟨u, _, he⟩ := degree_piece ha z m
-  rw [mul_comm, part, he]; exact dvd_mul_left _ _
+  rw [mul_comm, component_mul ha]
+  split_ifs
+  exacts [dvd_mul_left _ _, dvd_zero _]
 
 private lemma part_del (n : ℕ) {s : Patch → Forms} (hs : ∀ i, (s i).IsHomogeneous n) (U : PairData)
-    (i j k : Patch) : part (n + (n + n)) (del2 s U i j k) =
-      del2 s (fun i j => part (n + n) (U i j)) i j k := by
-  have hadd (l : ℕ) (a b : Forms) : part l (a + b) = part l a + part l b := by
-    simp [part]
-  have hsub (l : ℕ) (a b : Forms) : part l (a - b) = part l a - part l b := by
-    simp [part]
-  rw [del2, hadd, hsub, part_mul (hs i), part_mul (hs j), part_mul (hs k)]; rfl
+    (i j k : Patch) : homogeneousComponent (n + (n + n)) (del2 s U i j k) =
+      del2 s (fun i j => homogeneousComponent (n + n) (U i j)) i j k := by
+  rw [del2, map_add, map_sub, part_mul (hs i), part_mul (hs j), part_mul (hs k)]; rfl
 
 /-- If the defect is the coboundary of `V` modulo `f`, then the error of the cocycle condition times
 `T k i` is the coboundary of the component of `f ^ (m + 1) * V` of the right degree, modulo
@@ -2372,7 +2354,7 @@ private lemma lift_congruence {s : Patch → Forms} {T : PairData} {E : TripleDa
     (ht : CocycleMod s T E (f ^ (m + 1))) (V : PairData)
     (hV : ∀ i j k, f ∣ defect T E i j k - del2 s V i j k) (i j k : Patch) :
     f ^ (m + 2) ∣ T k i * (T i j * T j k - s j * T i k) -
-      del2 s (fun i j => part (n + n) (f ^ (m + 1) * V i j)) i j k := by
+      del2 s (fun i j => homogeneousComponent (n + n) (f ^ (m + 1) * V i j)) i j k := by
   let U : PairData := fun i j => f ^ (m + 1) * V i j
   let D := T k i * (T i j * T j k - s j * T i k)
   have hD : D.IsHomogeneous (n + (n + n)) :=
@@ -2385,8 +2367,7 @@ private lemma lift_congruence {s : Patch → Forms} {T : PairData} {E : TripleDa
     rw [ht i j k, pow_succ f (m + 1)]
     linear_combination f ^ (m + 1) * hz
   have hh := part_dvd (hf.pow _) he (n + (n + n))
-  have hsub (l : ℕ) (a b : Forms) : part l (a - b) = part l a - part l b := by simp [part]
-  rw [hsub, part_self hD, part_del n hs] at hh
+  rw [map_sub, homogeneousComponent_eq_self hD, part_del n hs] at hh
   exact hh
 
 /-- The corrected functions `T i j * (s i * s j - U i j)` satisfy the cocycle condition modulo
@@ -2431,7 +2412,7 @@ private theorem lift_step {d : ℕ} {f L : Forms} (hd : 3 ≤ d) (hf : f.IsHomog
   have := isDomain_cone hd hf hn
   have hm := obstruction_mem hd hf hn hind hL ha hs hT hz ht hdiag
   obtain ⟨V, hv, hv'⟩ := solve_defect (form_ne_zero hn) hs (by omega) hL hz hreg ht hdiag hm
-  let U : PairData := fun i j => part (q + 1 + (q + 1)) (f ^ (m + 1) * V i j)
+  let U : PairData := fun i j => homogeneousComponent (q + 1 + (q + 1)) (f ^ (m + 1) * V i j)
   let T' : PairData := fun i j => T i j * (s i * s j - U i j)
   have hu (i j) : f ^ (m + 1) ∣ U i j := part_dvd (hf.pow _) (dvd_mul_right _ _) _
   choose E' he using fun i j k => correct_triple ht hdiag hu i j k
@@ -2439,8 +2420,8 @@ private theorem lift_step {d : ℕ} {f L : Forms} (hd : 3 ≤ d) (hf : f.IsHomog
   refine ⟨T', E', ?_, ?_, ?_, he⟩
   · intro i j
     rw [show 3 * (q + 1) = q + 1 + (q + 1 + (q + 1)) by omega]
-    exact (hT i j).mul (((hs i).mul (hs j)).sub (pure_part _ _))
-  · intro i; simp [T', hdiag, U, hv, part]; ring
+    exact (hT i j).mul (((hs i).mul (hs j)).sub (homogeneousComponent_isHomogeneous _ _))
+  · intro i; simp [T', hdiag, U, hv]; ring
   · intro i j
     dsimp [T']
     rw [mul_sub, sub_right_comm, sub_self, zero_sub, dvd_neg]
@@ -2552,69 +2533,21 @@ section SmallPrimes
 /-- The ideals of the polynomial ring. -/
 private abbrev Id5 := Ideal Forms
 
-/-- The substitution `xᵢ ↦ (vᵢ / vᵣ) xᵣ` for the `i ∈ s`. -/
-private def restrictVars (v : Vec5) (r : Fin 5) (s : Finset (Fin 5)) : Forms →+* Forms :=
-  eval₂Hom C (fun i => if i ∈ s then C (v i / v r) * X r else X i)
-
-private lemma restrict_height (v : Vec5) (r : Fin 5) (s : Finset (Fin 5)) (hr : r ∉ s) :
-    (s.card : ℕ∞) ≤ (RingHom.ker (restrictVars v r s)).height := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    have hr' : r ∉ s := fun h => hr (Finset.mem_insert_of_mem h)
-    have har : a ≠ r := fun h => hr (h ▸ Finset.mem_insert_self _ _)
-    let p := restrictVars v r s
-    let q := restrictVars v r (insert a s)
-    have hpq : q.comp p = q := by
-      ext x
-      · simp [p, q, restrictVars]
-      · by_cases hx : x ∈ s <;> simp [p, q, restrictVars, hx, hr', har.symm]
-    have lt : RingHom.ker p < RingHom.ker q := by
-      apply lt_of_le_not_ge
-      · intro x hx
-        rw [RingHom.mem_ker] at hx ⊢
-        exact (DFunLike.congr_fun hpq x).symm.trans (by simp [hx])
-      intro h
-      have hm : X a - C (v a / v r) * X r ∈ RingHom.ker q := by
-        simp [q, restrictVars, hr', har.symm, RingHom.mem_ker]
-      have hz := RingHom.mem_ker.mp (h hm)
-      have ht := congrArg (eval (Pi.single a 1 : Vec5)) hz
-      simp [p, restrictVars, ha, hr', har.symm] at ht
-    have := RingHom.ker_isPrime p
-    have := RingHom.ker_isPrime q
-    rw [Finset.card_insert_of_notMem ha, Nat.cast_add, Nat.cast_one]
-    exact (add_le_add_left (ih hr') 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime lt)
-
 /-- An ideal of height at most three does not contain all linear forms that vanish at `P`. -/
 private lemma off_line {K : Id5} (hk : K.height ≤ 3) (P : PP) :
     ∃ a : Forms, a.IsHomogeneous 1 ∧ eval P.rep a = 0 ∧ a ∉ K := by
   obtain ⟨r, hr⟩ := Function.ne_iff.mp P.rep_ne_zero
   change P.rep r ≠ 0 at hr
-  let s := Finset.univ.erase r
-  let p := restrictVars P.rep r s
-  let q := Ideal.Quotient.mk K
   by_contra! h
-  have he : q.comp p = q := by
-    ext i
-    · simp [p, restrictVars]
-    · by_cases hi : i ∈ s
-      · have hm : X i - C (P.rep i / P.rep r) * X r ∈ K := by
-          apply h _ ((isHomogeneous_X ℂ i).sub ((isHomogeneous_X ℂ r).C_mul _))
-          simp [div_mul_cancel₀ _ hr]
-        have hx : q (X i - C (P.rep i / P.rep r) * X r) = 0 :=
-          Ideal.Quotient.eq_zero_iff_mem.mpr hm
-        rw [map_sub, sub_eq_zero] at hx
-        rw [RingHom.comp_apply]
-        simpa only [p, restrictVars, eval₂Hom_X', hi, ↓reduceIte] using hx.symm
-      · simp [p, restrictVars, hi]
-  have le : RingHom.ker p ≤ K := by
-    intro x hx
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    change q x = 0
-    exact (DFunLike.congr_fun he x).symm.trans (by simp [RingHom.mem_ker.mp hx])
-  have h4 := (restrict_height P.rep r s (Finset.notMem_erase _ _)).trans
-    ((Ideal.height_mono le).trans hk)
-  norm_num [s] at h4
+  have h4 := (card_le_height (G := fun i => C (P.rep i / P.rep r) * X r) (s := Finset.univ.erase r)
+    (fun i _ => h _ ((isHomogeneous_X ℂ i).sub ((isHomogeneous_X ℂ r).C_mul _))
+      (by simp [div_mul_cancel₀ _ hr]))
+    (fun i hi he => by
+      have ht := congrArg (eval (Pi.single i 1 : Vec5)) he
+      simp [(Finset.ne_of_mem_erase hi).symm] at ht)
+    (fun i _ t ht => by
+      simp [substVars, show r ∉ t from fun h => Finset.notMem_erase _ _ (ht h)])).trans hk
+  norm_num at h4
 
 /-- A prime of height at most three does not contain all partial derivatives of `f`. -/
 private lemma jac_away {d : ℕ} {f : Forms} (hf : f.IsHomogeneous d)
@@ -2736,11 +2669,7 @@ private lemma loc_principal {A : Type} [CommRing A] [IsDomain A] [IsNoetherianRi
   obtain ⟨p, hp', hprime⟩ := hmp.exists_mem_prime_of_ne_bot hneq
   obtain ⟨a, ha, rfl⟩ := (Ideal.mem_map_iff_of_surjective q hq).mp hp'
   let I := (Ideal.span {q a}).comap q
-  have e : I = Ideal.span {x, a} := by
-    have e₀ := Ideal.comap_map_of_surjective' q hq (Ideal.span {a})
-    rw [Ideal.map_span, Set.image_singleton, show RingHom.ker q = Ideal.span {x} from Ideal.mk_ker,
-      sup_comm, ← Ideal.span_insert] at e₀
-    exact e₀
+  have e : I = Ideal.span {x, a} := comap_span_mk x a
   have hI : I.IsPrime := (Ideal.span_singleton_prime hprime.ne_zero).mpr hprime |>.comap q
   have hIle : I ≤ P := by
     rw [e, Ideal.span_le, Set.insert_subset_iff, Set.singleton_subset_iff]
@@ -2749,13 +2678,12 @@ private lemma loc_principal {A : Type} [CommRing A] [IsDomain A] [IsNoetherianRi
     refine lt_of_le_not_ge (Ideal.ker_le_comap _) ?_
     exact fun h => hprime.ne_zero (RingHom.mem_ker.mp (h (show a ∈ I from
       Ideal.mem_comap.mpr (Ideal.subset_span (Set.mem_singleton _)))))
-  have hl : (⊥ : Ideal A) < RingHom.ker q := by
-    rw [show RingHom.ker q = Ideal.span {x} from Ideal.mk_ker]
-    exact bot_lt_iff_ne_bot.mpr (fun he => hx (Ideal.span_singleton_eq_bot.mp he))
   have := RingHom.ker_isPrime q
-  have hl₁ := Ideal.height_add_one_le_of_lt_of_isPrime hl
+  have hl₁ : 1 ≤ (RingHom.ker q).height := by
+    rw [show RingHom.ker q = Ideal.span {x} from Ideal.mk_ker]
+    exact Ideal.one_le_height_span_singleton_of_mem_nonZeroDivisors
+      (mem_nonZeroDivisors_of_ne_zero hx)
   have hl₂ := Ideal.height_add_one_le_of_lt_of_isPrime hlt
-  rw [Ideal.height_bot, zero_add] at hl₁
   refine ⟨a, ha, Eq.trans ?_ e⟩
   by_contra hne
   have lt := Ideal.height_add_one_le_of_lt_of_isPrime (lt_of_le_of_ne hIle (Ne.symm hne))
@@ -2818,20 +2746,6 @@ section TraceCharts
 
 local notation "𝒢" => homogeneousSubmodule (Fin 5) ℂ
 
-private lemma part_eq (p : Forms) (n : ℕ) : part n p = homogeneousComponent n p := by
-  have hs := congrArg (scale (RingHom.id Forms)) (sum_homogeneousComponent p)
-  rw [map_sum] at hs
-  rw [part, ← hs, Polynomial.finsetSum_coeff]
-  rw [Finset.sum_eq_single n]
-  · rw [scale_pure _ (homogeneousComponent_isHomogeneous _ _), Polynomial.coeff_monomial,
-      Finsupp.single_eq_same, RingHom.id_apply]
-  · intro b _ hb
-    rw [scale_pure _ (homogeneousComponent_isHomogeneous _ _), Polynomial.coeff_monomial,
-      Finsupp.single_apply, ite_eq_right hb]
-  · intro h
-    rw [Finset.mem_range] at h
-    rw [homogeneousComponent_eq_zero _ _ (by omega), map_zero, Polynomial.coeff_zero]
-
 private lemma homog_le {J I : Id5} (hj : J.IsHomogeneous 𝒢)
     (h : ∀ (n : ℕ) (a : Forms), a.IsHomogeneous n → a ∈ J → a ∈ I) : J ≤ I := by
   intro p hp
@@ -2853,7 +2767,7 @@ private lemma homog_colon {J I : Id5} (hj : J.IsHomogeneous 𝒢) (hi : I.IsHomo
   apply Submodule.mem_colon_singleton.mpr
   have hprod : b * p ∈ I := by rw [mul_comm]; exact Submodule.mem_colon.mp hp b he
   have hh := homogeneousComponent_mem_of_mem hi hprod (m + n)
-  rw [← part_eq, part_mul hb, part_eq] at hh
+  rw [part_mul hb] at hh
   exact hh
 
 /-- A homogeneous ideal is generated by its forms of degree at most some `N`. -/
@@ -2876,18 +2790,10 @@ private lemma homog_gens {J : Id5} (hj : J.IsHomogeneous 𝒢) :
 private lemma proper_line {K : Id5} (hk : K.height ≤ 4) :
     ∃ l : Forms, l.IsHomogeneous 1 ∧ l ∉ K := by
   by_contra! h
-  let q := Ideal.Quotient.mk K
-  have he : q.comp (truncateVars 5) = q := by
-    ext i
-    · simp [truncateVars]
-    · have e : q (X i) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (h _ (isHomogeneous_X ℂ i))
-      simp [truncateVars, e]
-  have le : RingHom.ker (truncateVars 5) ≤ K := by
-    intro x hx
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    exact (DFunLike.congr_fun he x).symm.trans (by simp [RingHom.mem_ker.mp hx])
-  have he' := (trunc_height 5 le_rfl).trans ((Ideal.height_mono le).trans hk)
-  norm_num at he'
+  have h5 := (card_le_height (K := K) (G := 0) (s := Finset.univ)
+    (fun i _ => by simpa using h _ (isHomogeneous_X ℂ i)) (fun i _ => (X_ne_zero i).symm)
+    (fun _ _ _ _ => map_zero _)).trans hk
+  norm_num at h5
 
 /-- The polynomials that multiply `J` into `(f, y)`. For `y ∈ J` that `f` does not divide, dividing
 their classes by `y` gives the dual of the ideal `J` of the coordinate ring. -/
@@ -2903,10 +2809,7 @@ private lemma bad_iff {f y s a b : Forms} {K : Id5} (hfk : f ∈ K)
   let q := Ideal.Quotient.mk (Ideal.span {f})
   have hq : q y ≠ 0 := fun h =>
     hy (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp h))
-  have eq : q (a * b) = q y * q s := by
-    have h : q (a * b - y * s) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr he)
-    rwa [map_sub, map_mul q y, sub_eq_zero] at h
+  have eq : q (a * b) = q y * q s := (map_mul q a b).trans (mk_mul_eq he).symm
   constructor
   · intro h
     obtain ⟨u, hu, v, hv, h⟩ := Submodule.mem_sup.mp h
@@ -3065,27 +2968,16 @@ private lemma choose_cuts (Good : Forms → Prop) (n : ℕ)
     obtain ⟨B, hb, hh⟩ := ih (fun U hu hp => h U hu (fun P hP =>
       ⟨(hp P hP).1, (hp P hP).2.trans (by exact_mod_cast Nat.lt_succ_self n)⟩))
     let I := Ideal.span (Set.range B)
-    let U := {K | K ∈ I.minimalPrimes ∧ K.height < ↑(n + 1 : ℕ)}
+    let U := {K | K ∈ I.minimalPrimes ∧ K.height ≤ n}
     have hu : U.Finite := (I.finite_minimalPrimes_of_isNoetherianRing Forms).subset fun _ h => h.1
-    obtain ⟨g, hg, hne⟩ := h U hu (fun K hK => ⟨hK.1.isPrime, hK.2⟩)
+    obtain ⟨g, hg, hne⟩ := h U hu (fun K hK =>
+      ⟨hK.1.isPrime, hK.2.trans_lt (by exact_mod_cast n.lt_succ_self)⟩)
     refine ⟨Fin.cons g B, ?_, ?_⟩
     · intro i; cases i using Fin.cases with
       | zero => exact hg
       | succ i => simpa using hb i
-    rw [Fin.range_cons, Ideal.span_insert, Ideal.height_eq_inf_minimalPrimes]
-    apply le_iInf₂
-    intro P hp
-    have := hp.isPrime
-    have hle : I ≤ P := (sup_le_iff.mp hp.le).2
-    have hgp := P.span_singleton_le_iff_mem.mp (sup_le_iff.mp hp.le).1
-    obtain ⟨K, hk, hl⟩ := Ideal.exists_minimalPrimes_le hle
-    have := hk.isPrime
-    by_cases hkn : K.height < ↑(n + 1 : ℕ)
-    · have hlt := lt_of_le_not_ge hl (fun he => hne K ⟨hk, hkn⟩ (he hgp))
-      rw [Nat.cast_succ]
-      exact (add_le_add_left (hh.trans (Ideal.height_mono hk.le)) 1).trans
-        (Ideal.height_add_one_le_of_lt_of_isPrime hlt)
-    · exact (le_of_not_gt hkn).trans (Ideal.height_mono hl)
+    rw [Fin.range_cons, Ideal.span_insert, sup_comm]
+    exact height_sup_singleton hh fun K hk hc => hne K ⟨hk, hc⟩
 
 private lemma forms_dim : ringKrullDim Forms = 5 := by
   simp [Forms, Nat.card_eq_fintype_card]
@@ -3112,53 +3004,40 @@ private lemma height_five {I : Id5} (h : 5 ≤ I.height) {v : Vec5}
   have he := congrArg (Polynomial.eval 0) (RingHom.mem_ker.mp hm)
   simpa [scale] using he
 
-/-- Some linear form that vanishes at no point of the finite set `S` raises the height of `I` from
-four to five. -/
-private lemma final_linear {I : Id5} {S : Set PP} (hS : S.Finite) (hi : 4 ≤ I.height) :
+/-- For an ideal `I` of height at least `n ≤ 4` and a finite set `S` of points, some linear form
+that vanishes at no point of `S` generates together with `I` an ideal of height at least `n + 1`. -/
+private lemma final_linear {I : Id5} {S : Set PP} {n : ℕ} (hS : S.Finite) (hn : n ≤ 4)
+    (hi : (n : ℕ∞) ≤ I.height) :
     ∃ L : Forms, L.IsHomogeneous 1 ∧ (∀ P ∈ S, eval P.rep L ≠ 0) ∧
-      5 ≤ (I ⊔ Ideal.span {L}).height := by
+      (↑(n + 1 : ℕ) : ℕ∞) ≤ (I ⊔ Ideal.span {L}).height := by
   classical
-  let U := {K | K ∈ I.minimalPrimes ∧ K.height ≤ 4}
+  let U := {K | K ∈ I.minimalPrimes ∧ K.height ≤ n}
   have hu : U.Finite := (I.finite_minimalPrimes_of_isNoetherianRing Forms).subset fun _ h => h.1
   have := hu.to_subtype
   have := hS.to_subtype
   let B : (↥U ⊕ ↥S) → Id5 := Sum.elim Subtype.val (fun p => RingHom.ker (eval p.val.rep))
   obtain ⟨L, _, hl, he⟩ := avoid_in_degree (J := ⊤) (n := 1) B (by
     rintro (⟨K, hK⟩ | ⟨P, hP⟩)
-    · obtain ⟨l, hl, he⟩ := proper_line hK.2
+    · obtain ⟨l, hl, he⟩ := proper_line (hK.2.trans (by exact_mod_cast hn))
       exact ⟨l, Submodule.mem_top, hl, he⟩
     · obtain ⟨i, hi⟩ := Function.ne_iff.mp P.rep_ne_zero
       exact ⟨X i, Submodule.mem_top, isHomogeneous_X ℂ i, fun h => hi (by
         rw [← eval_X (f := P.rep)]; exact RingHom.mem_ker.mp h)⟩)
-  refine ⟨L, hl, fun P hP h => he (.inr ⟨P, hP⟩) (RingHom.mem_ker.mpr h), ?_⟩
-  rw [Ideal.height_eq_inf_minimalPrimes]
-  apply le_iInf₂
-  intro P hp
-  have := hp.isPrime
-  obtain ⟨K, hk, hle⟩ := Ideal.exists_minimalPrimes_le (show I ≤ P from (sup_le_iff.mp hp.le).1)
-  have := hk.isPrime
-  have hLp := P.span_singleton_le_iff_mem.mp (sup_le_iff.mp hp.le).2
-  by_cases hc : K.height ≤ 4
-  · have hlt := lt_of_le_not_ge hle (fun h => he (.inl ⟨K, hk, hc⟩) (h hLp))
-    exact (add_le_add_left (hi.trans (Ideal.height_mono hk.le)) 1).trans
-      (Ideal.height_add_one_le_of_lt_of_isPrime hlt)
-  · exact (show (5 : ℕ∞) ≤ K.height from Order.add_one_le_of_lt (lt_of_not_ge hc)).trans
-      (Ideal.height_mono hle)
+  exact ⟨L, hl, fun P hP h => he (.inr ⟨P, hP⟩) (RingHom.mem_ker.mpr h),
+    height_sup_singleton hi fun K hk hc => he (.inl ⟨K, hk, hc⟩)⟩
 
 /-- If the product of two forms `a` and `b` lies in `(f, y)`, it is a multiple of `y` by a form,
 modulo `f`. -/
-private lemma quotient_pair {d r N : ℕ} {f y a b : Forms} (hf : f.IsHomogeneous d)
-    (hy : y.IsHomogeneous r) (ha : a.IsHomogeneous N) (hb : b.IsHomogeneous N)
+private lemma quotient_pair {d r l m : ℕ} {f y a b : Forms} (hf : f.IsHomogeneous d)
+    (hy : y.IsHomogeneous r) (ha : a.IsHomogeneous l) (hb : b.IsHomogeneous m)
     (hm : a * b ∈ Ideal.span {f, y}) :
-    ∃ t : Forms, t.IsHomogeneous (N + N - r) ∧ f ∣ a * b - y * t := by
+    ∃ t : Forms, t.IsHomogeneous (l + m - r) ∧ f ∣ a * b - y * t := by
   obtain ⟨x, z, hz⟩ := Ideal.mem_span_pair.mp hm
-  obtain ⟨u, _, hu⟩ := degree_piece hf x (N + N)
-  obtain ⟨t, ht, he⟩ := degree_piece hy z (N + N)
-  refine ⟨t, ht, u, ?_⟩
-  have eq : u * f + t * y = a * b := by
-    rw [← hu, ← he, ← Polynomial.coeff_add, ← map_add, hz]
-    exact part_self (ha.mul hb)
-  linear_combination -eq
+  have h := part_dvd hf (show f ∣ a * b - z * y from ⟨x, by linear_combination -hz⟩) (l + m)
+  rw [map_sub, homogeneousComponent_eq_self (ha.mul hb), component_mul hy] at h
+  split_ifs at h
+  · exact ⟨_, homogeneousComponent_isHomogeneous _ z, by rwa [mul_comm y]⟩
+  · exact ⟨0, isHomogeneous_zero _ _ _, by rwa [mul_zero]⟩
 
 /-- The form `s` of degree `2 * N - r` is not divisible by `f`, and `y * s` is modulo `f` the
 product of a form in `J` and a form in its dual, both of degree `N`. -/
@@ -3269,10 +3148,9 @@ private lemma exists_atlas {d r : ℕ} {f y : Forms} (hd : 3 ≤ d) (hf : f.IsHo
     (choose_patch hd hf hn hy hyr hj ht hfj hyj hN
       (fun K h => h₁ K fun m hm => h m (by dsimp [N]; omega))
       (fun K h => h₂ K fun m hm => h m (by dsimp [N]; omega)))
-  obtain ⟨L, hL, ha, htop⟩ := final_linear hn.1 (by exact_mod_cast hht :
-    4 ≤ (Ideal.span (Set.range s)).height)
+  obtain ⟨L, hL, ha, htop⟩ := final_linear hn.1 le_rfl hht
   have hz (v : Vec5) (hl : eval v L = 0) (he : ∀ i, eval v (s i) = 0) : v = 0 := by
-    apply height_five htop
+    apply height_five (show 5 ≤ _ from htop)
     refine sup_le (Ideal.span_le.mpr ?_) ((RingHom.ker _).span_singleton_le_iff_mem.mpr ?_)
     · rintro _ ⟨i, rfl⟩
       rw [SetLike.mem_coe, RingHom.mem_ker, scale_pure _ (hs i).1, he i, map_zero]
@@ -3295,18 +3173,11 @@ private lemma exists_atlas {d r : ℕ} {f y : Forms} (hd : 3 ≤ d) (hf : f.IsHo
   let Q := Ideal.Quotient.mk (Ideal.span {f})
   have hq : Q y ≠ 0 := fun h =>
     hy (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp h))
-  have hmul (i j) : Q y * Q (T i j) = Q (a i) * Q (b j) := by
-    have h : Q (a i * b j - y * T i j) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr (repr i j))
-    rw [map_sub, map_mul, map_mul, sub_eq_zero] at h
-    exact h.symm
+  have hmul (i j) : Q y * Q (T i j) = Q (a i) * Q (b j) := mk_mul_eq (repr i j)
   have hdiv (i j k) : f ∣ T i j * T j k - s j * T i k := by
-    rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem, map_sub, sub_eq_zero]
-    apply mul_left_cancel₀ (mul_ne_zero hq hq)
-    change Q y * Q y * Q (T i j * T j k) = Q y * Q y * Q (s j * T i k)
-    rw [map_mul, map_mul, ← hdiag j, mul_mul_mul_comm (Q y) (Q y),
-      mul_mul_mul_comm (Q y) (Q y), hmul, hmul, hmul, hmul]
-    ring
+    rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem, map_sub, sub_eq_zero,
+      map_mul, map_mul, ← hdiag j]
+    exact cross_mul hq (hmul i j) (hmul j k) (hmul j j) (hmul i k)
   choose E hE using hdiv
   refine ⟨N, hN, ⟨⟨L, s, T, E, a, b, hL, ha, hz, ?_, hpos, by exact_mod_cast hht,
     fun i => ⟨h₃ i, h₄ i⟩, fun i => ⟨h₅ i, h₆ i⟩, repr, hdeg, hdiag, hE⟩⟩⟩
@@ -3487,33 +3358,18 @@ private lemma exact_mod_two (h : RegularPatches s n L) {g : Forms} (hg : g ≠ 0
     · simp [t, hij]
     · simp [t, hij, not_lt.mpr hij.le]
   have hcy (i j k) : del2 s t i j k = 0 := by
-    apply sorted_three (fun i j k => del2 s t i j k = 0) _ _ _ i j k
+    apply sorted_three (fun i j k => del2 s t i j k = 0) _ _ (fun i j => by simp [del2, t])
+      _ _ _ _ i j k
     · intro i j k e
       dsimp [del2] at e ⊢
       rw [skew j i]; linear_combination -e
     · intro i j k e
       dsimp [del2] at e ⊢
       rw [skew k j]; linear_combination -e
-    · intro i j k hij hjk
-      rcases hij.eq_or_lt with heq | h₁
-      · subst j; simp [del2, t]
-      rcases hjk.eq_or_lt with heq | h₂
-      · subst k; simp [del2, t]
-      have hb := hB i j k
-      have e : B i j k = del2 s V i j k := by
-        have q : (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 1 ∧ k = 3) ∨
-            (i = 0 ∧ j = 2 ∧ k = 3) ∨ (i = 1 ∧ j = 2 ∧ k = 3) :=
-          (show ∀ i j k : Fin 4, i < j → j < k →
-          (i = 0 ∧ j = 1 ∧ k = 2) ∨ (i = 0 ∧ j = 1 ∧ k = 3) ∨
-          (i = 0 ∧ j = 2 ∧ k = 3) ∨ (i = 1 ∧ j = 2 ∧ k = 3) by decide) i j k h₁ h₂
-        rcases q with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-        · exact hx
-        · exact hw
-        · exact hv
-        · exact hu
-      rw [e] at hb
-      simp only [del2, t, h₁, h₂, h₁.trans h₂, ↓reduceIte, r] at hb ⊢
-      linear_combination hb
+    · linear_combination (norm := (simp [del2, t, r, V]; ring)) hB 0 1 2 + g * hx
+    · linear_combination (norm := (simp [del2, t, r, V]; ring)) hB 0 1 3 + g * hw
+    · linear_combination (norm := (simp [del2, t, r, V]; ring)) hB 0 2 3 + g * hv
+    · linear_combination (norm := (simp [del2, t, r, V]; ring)) hB 1 2 3 + g * hu
   obtain ⟨a, ha⟩ := h.exact_two t hcy
   refine ⟨a, fun i j => ?_⟩
   rw [← ha]
@@ -3595,10 +3451,9 @@ private lemma divide_patch {n m : ℕ} {g L : Forms} (hg : g ≠ 0) {r : ℕ} (h
     (ha : ∀ i, (a i).IsHomogeneous (n + m)) (he : ∀ i j, g ∣ d1 s a i j) :
     ∃ b : Forms, b.IsHomogeneous m ∧ ∀ i, g ∣ a i - s i * b := by
   obtain ⟨b, hb⟩ := h.exact_mod_one hg a he
-  refine ⟨part m b, pure_part .., fun i => ?_⟩
+  refine ⟨homogeneousComponent m b, homogeneousComponent_isHomogeneous _ _, fun i => ?_⟩
   have hp := part_dvd hg' (hb i) (n + m)
-  have hsub (x y : Forms) : part (n + m) (x - y) = part (n + m) x - part (n + m) y := by simp [part]
-  rwa [hsub, part_self (ha i), part_mul (h.homogeneous i)] at hp
+  rwa [map_sub, homogeneousComponent_eq_self (ha i), part_mul (h.homogeneous i)] at hp
 
 /-- The product of a lifted section and of a lifted section of the dual system is a form `P` modulo
 `f ^ (m + 1)`. -/
@@ -3628,13 +3483,11 @@ private lemma make_product {n m p q k : ℕ} {f L : Forms} [IsDomain (Cone f)]
     dsimp [a, d1]; linear_combination B j * hx - Y i * hz
   obtain ⟨P, hP, hp⟩ := divide_patch (pow_ne_zero _ hf0) (hf.pow (m + 1)) hh ha hc
   refine ⟨P, hP, ?_, hp⟩
-  let Q := residual f
-  have heq : Q (a 0 - s 0 ^ (3 ^ m) * P) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr
-    (Ideal.mem_span_singleton.mpr ((dvd_pow_self f (Nat.succ_ne_zero m)).trans (hp 0)))
-  dsimp [a, Q] at heq
-  rw [map_sub, sub_eq_zero, map_mul, map_mul, map_pow, ey, eb] at heq
+  have heq := mk_mul_eq (show f ∣ Y 0 * B 0 - s 0 ^ (3 ^ m) * P from
+    (dvd_pow_self f (Nat.succ_ne_zero m)).trans (hp 0))
+  rw [map_pow, ey, eb] at heq
   apply mul_left_cancel₀ (pow_ne_zero (3 ^ m) (hreg 0))
-  rw [← heq, twice_half, pow_succ, pow_add]
+  rw [heq, twice_half, pow_succ, pow_add]
   have hz := he 0
   rw [map_mul] at hz
   linear_combination (residual f (s 0) ^ half m) ^ 2 * u * v * hz
@@ -3656,11 +3509,7 @@ private lemma minors_zero {α : Type} {A : α → α → Forms} {u v : α → Fo
     (hf : Prime f) (ht : ¬f ∣ t) (h : ∀ i j, f ^ m ∣ u i * v j - t * A i j)
     (i j c : α) : f ^ m ∣ A i j * A c c - A i c * A c j := by
   let Q := Ideal.Quotient.mk (Ideal.span {f ^ m})
-  have he (a b) : Q t * Q (A a b) = Q (u a) * Q (v b) := by
-    have eq : Q (u a * v b - t * A a b) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr
-      (Ideal.mem_span_singleton.mpr (h a b))
-    rw [map_sub, map_mul, map_mul, sub_eq_zero] at eq
-    exact eq.symm
+  have he (a b) : Q t * Q (A a b) = Q (u a) * Q (v b) := mk_mul_eq (h a b)
   have hd : f ^ m ∣ t ^ 2 * (A i j * A c c - A i c * A c j) := by
     rw [← Ideal.mem_span_singleton]
     apply Ideal.Quotient.eq_zero_iff_mem.mp
@@ -3721,54 +3570,16 @@ private abbrev Ternary := MvPolynomial (Fin 3) ℂ
 /-- The ternary forms of degree `k`. -/
 private abbrev H3 (k : ℕ) := homogeneousSubmodule (Fin 3) ℂ k
 
-/-- Some linear form raises the height of an ideal of height `n ≤ 4`. -/
-private lemma linear_step {I : Id5} {n : ℕ} (hn : n ≤ 4) (hi : (n : ℕ∞) ≤ I.height) :
-    ∃ L : Forms, L.IsHomogeneous 1 ∧ (↑(n + 1 : ℕ) : ℕ∞) ≤ (I ⊔ Ideal.span {L}).height := by
-  classical
-  let U := {K | K ∈ I.minimalPrimes ∧ K.height ≤ n}
-  have hu : U.Finite := (I.finite_minimalPrimes_of_isNoetherianRing Forms).subset fun _ h => h.1
-  have := hu.to_subtype
-  obtain ⟨L, _, hl, he⟩ := avoid_in_degree (J := ⊤) (n := 1) (fun i : U => i.val) (fun i => by
-    obtain ⟨l, h, hl⟩ := proper_line (i.property.2.trans (by exact_mod_cast hn))
-    exact ⟨l, Submodule.mem_top, h, hl⟩)
-  refine ⟨L, hl, ?_⟩
-  rw [Ideal.height_eq_inf_minimalPrimes, Nat.cast_succ]
-  apply le_iInf₂
-  intro P hp
-  have := hp.isPrime
-  obtain ⟨K, hk, hle⟩ := Ideal.exists_minimalPrimes_le (show I ≤ P from (sup_le_iff.mp hp.le).1)
-  have := hk.isPrime
-  have hLp := P.span_singleton_le_iff_mem.mp (sup_le_iff.mp hp.le).2
-  by_cases hc : K.height ≤ n
-  · have hlt := lt_of_le_not_ge hle (fun h => he ⟨K, hk, hc⟩ (h hLp))
-    exact (add_le_add_left (hi.trans (Ideal.height_mono hk.le)) 1).trans
-      (Ideal.height_add_one_le_of_lt_of_isPrime hlt)
-  · exact (Order.add_one_le_of_lt (lt_of_not_ge hc)).trans (Ideal.height_mono hle)
-
 /-- If the prime form `f` does not divide the form `s`, the origin is the only common zero of `f`,
 `s` and some three linear forms. -/
 private lemma supplementary {d n : ℕ} {f s : Forms} (hf : f.IsHomogeneous d)
     (hs : s.IsHomogeneous n) (hp : Prime f) (h : ¬ f ∣ s) :
     ∃ B : Fin 3 → Forms, (∀ i, (B i).IsHomogeneous 1) ∧
       ∀ v : Vec5, eval v f = 0 → eval v s = 0 → (∀ i, eval v (B i) = 0) → v = 0 := by
-  have hi : (2 : ℕ∞) ≤ (Ideal.span {f, s}).height := by
-    have := (Ideal.span_singleton_prime hp.ne_zero).mpr hp
-    have h₁ : (⊥ : Id5) < Ideal.span {f} := bot_lt_iff_ne_bot.mpr
-      (fun he => hp.ne_zero (Ideal.span_singleton_eq_bot.mp he))
-    have hl := Ideal.height_add_one_le_of_lt_of_isPrime h₁
-    rw [Ideal.height_bot, zero_add] at hl
-    rw [Ideal.height_eq_inf_minimalPrimes]
-    apply le_iInf₂
-    intro K hK
-    have := hK.isPrime
-    have lt : Ideal.span {f} < K := lt_of_le_not_ge
-      (K.span_singleton_le_iff_mem.mpr (hK.le (Ideal.subset_span (by simp))))
-      (fun he => h (Ideal.mem_span_singleton.mp (he (hK.le (Ideal.subset_span (by simp))))))
-    exact (add_le_add_left hl 1).trans (Ideal.height_add_one_le_of_lt_of_isPrime lt)
-  obtain ⟨x, hx, h1⟩ := linear_step (n := 2) (by decide) (I := Ideal.span {f, s})
-    (by exact_mod_cast hi)
-  obtain ⟨y, hy, h2⟩ := linear_step (by decide) h1
-  obtain ⟨z, hz, h3⟩ := linear_step (by decide) h2
+  obtain ⟨x, hx, _, h1⟩ := final_linear (S := ∅) (n := 2) Set.finite_empty (by decide)
+    (by exact_mod_cast two_le_height hp h)
+  obtain ⟨y, hy, _, h2⟩ := final_linear Set.finite_empty (by decide) h1
+  obtain ⟨z, hz, _, h3⟩ := final_linear Set.finite_empty (by decide) h2
   refine ⟨![x, y, z], fun i => ?_, fun v hv hv' he => ?_⟩
   · fin_cases i <;> first | exact hx | exact hy | exact hz
   have hmem {p : Forms} {k : ℕ} (hp : p.IsHomogeneous k) (e : eval v p = 0) :
@@ -3895,11 +3706,7 @@ private lemma two_mult {d k : ℕ} {f : Forms} (hf : f.IsHomogeneous d) (hp : Pr
   obtain ⟨t, ht, _, hreg⟩ := find_mult hf (show s.val.IsHomogeneous (2 * k) from s.property)
     hp hfs (by omega) (by omega) hk V hV
   let Q := residual f
-  have eq : Ideal.comap Q (Ideal.span {Q s.val}) = Ideal.span {f, s.val} := by
-    have he := Ideal.comap_map_of_surjective' Q Ideal.Quotient.mk_surjective (Ideal.span {s.val})
-    rw [Ideal.map_span, Set.image_singleton, show RingHom.ker Q = Ideal.span {f} from Ideal.mk_ker,
-      sup_comm, ← Ideal.span_insert] at he
-    exact he
+  have eq : Ideal.comap Q (Ideal.span {Q s.val}) = Ideal.span {f, s.val} := comap_span_mk f s.val
   refine ⟨![s, t], fun i => ?_, ?_, ?_⟩
   · fin_cases i <;> assumption
   · exact fun he => hfs (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp he))
@@ -3932,31 +3739,32 @@ variable {d : ℕ} {f : Forms}
 /-- The component of degree `j` of an element of the coordinate ring; it is zero for negative
 `j`. -/
 private def pr (f : Forms) (j : ℤ) (x : Cone f) : Cone f :=
-  if 0 ≤ j then residual f (part j.toNat (Classical.choose
+  if 0 ≤ j then residual f (homogeneousComponent j.toNat (Classical.choose
     (show ∃ p, residual f p = x from Ideal.Quotient.mk_surjective x))) else 0
 
 private lemma pr_mk (hf : f.IsHomogeneous d) (j : ℤ) (p : Forms) :
-    pr f j (residual f p) = if 0 ≤ j then residual f (part j.toNat p) else 0 := by
+    pr f j (residual f p) = if 0 ≤ j then residual f (homogeneousComponent j.toNat p) else 0 := by
   unfold pr
   split_ifs with hj
   · have h := (show ∃ u, residual f u = residual f p from Ideal.Quotient.mk_surjective _)
     have he : f ∣ h.choose - p := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp
       (show residual f _ = 0 by rw [map_sub, h.choose_spec, sub_self]))
-    have h0 : residual f (part j.toNat (h.choose - p)) = 0 :=
+    have h0 : residual f (homogeneousComponent j.toNat (h.choose - p)) = 0 :=
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr (part_dvd hf he _))
-    change residual f (part _ h.choose) = _
-    simpa [part, sub_eq_zero] using h0
+    change residual f (homogeneousComponent _ h.choose) = _
+    simpa [sub_eq_zero] using h0
   · rfl
 
 private lemma pr_pure (hf : f.IsHomogeneous d) {i : ℕ} {p : Forms} (hp : p.IsHomogeneous i) :
-    pr f (i : ℤ) (residual f p) = residual f p := by simp [pr_mk hf, part_self hp]
+    pr f (i : ℤ) (residual f p) = residual f p := by
+  simp [pr_mk hf, homogeneousComponent_eq_self hp]
 
 private lemma pr_add (hf : f.IsHomogeneous d) (j : ℤ) (x y : Cone f) :
     pr f j (x + y) = pr f j x + pr f j y := by
   obtain ⟨u, rfl⟩ := (Ideal.Quotient.mk_surjective x : ∃ p, residual f p = x)
   obtain ⟨v, rfl⟩ := (Ideal.Quotient.mk_surjective y : ∃ p, residual f p = y)
   rw [← map_add, pr_mk hf, pr_mk hf, pr_mk hf]
-  split <;> simp [part]
+  split <;> simp
 
 private lemma pr_zero (hf : f.IsHomogeneous d) (j : ℤ) : pr f j 0 = 0 := by
   simpa using (pr_add hf j 0 0).symm
@@ -3971,10 +3779,7 @@ private lemma pr_mul (hf : f.IsHomogeneous d) (j : ℤ) {i : ℕ} {p : Forms} (h
   rw [← map_mul, pr_mk hf, pr_mk hf]
   split_ifs with h₁ h₂ h₃
   · rw [show j.toNat = i + (j - i).toNat by omega, part_mul hp, map_mul]
-  · have e : part j.toNat (p * u) = 0 := by
-      rw [part, map_mul, scale_pure _ hp, ← Polynomial.C_mul_X_pow_eq_monomial,
-        mul_comm, ← mul_assoc, Polynomial.coeff_mul_X_pow', ite_eq_right (by omega)]
-    rw [e, map_zero, mul_zero]
+  · rw [mul_comm p, component_mul hp, ite_eq_right (by omega), map_zero, mul_zero]
   · omega
   · rw [mul_zero]
 
@@ -3982,8 +3787,7 @@ private lemma pr_finite (hf : f.IsHomogeneous d) (x : Cone f) :
     ∃ n : ℕ, ∀ j : ℤ, n < j → pr f j x = 0 := by
   obtain ⟨u, rfl⟩ := (Ideal.Quotient.mk_surjective x : ∃ p, residual f p = x)
   refine ⟨u.totalDegree, fun j hj => ?_⟩
-  rw [pr_mk hf, ite_eq_left (by omega), part_eq, homogeneousComponent_eq_zero _ _ (by omega),
-    map_zero]
+  rw [pr_mk hf, ite_eq_left (by omega), homogeneousComponent_eq_zero _ _ (by omega), map_zero]
 
 private lemma pr_rescale (hf : f.IsHomogeneous d) (j : ℤ) (c : ℂ) (x : Cone f) :
     pr f j (c • x) = c • pr f j x := by
@@ -4001,39 +3805,14 @@ section FiniteDefect
 private lemma RegularPatches.large {s : Patch → Forms} {n : ℕ} {L : Forms}
     (h : RegularPatches s n L) : ∃ N : ℕ, ∀ k ≥ N, ∀ g : Forms, g.IsHomogeneous k →
       g ∈ Ideal.span (Set.range s) ⊔ Ideal.span {L} := by
-  classical
-  let B : Fin 5 → Forms := Fin.cons L s
-  have hb : ∀ v : Vec5, (∀ i, eval v (B i) = 0) → v = 0 := by
-    intro v hv
-    exact h.zero v (hv 0) (fun i => hv i.succ)
-  let I := Ideal.span (Set.range B)
-  have he (i : Fin 5) : X i ∈ I.radical := by
-    rw [← vanishingIdeal_zeroLocus_eq_radical (K := ℂ)]
-    apply mem_vanishingIdeal_iff.mpr
-    intro v hv
-    have hz (j) : eval v (B j) = 0 := by
-      rw [← aeval_eq_eval]; exact (mem_zeroLocus_iff.mp hv) _ (Ideal.subset_span ⟨j, rfl⟩)
-    rw [aeval_eq_eval, eval_X, hb v hz]; rfl
-  choose r hr using show ∀ i, ∃ a : ℕ, (X i : Forms) ^ a ∈ I from he
-  refine ⟨(∑ i, r i) + 1, fun k hk g hg => ?_⟩
-  rw [sup_comm, ← Ideal.span_insert, ← Fin.range_cons]
-  change g ∈ I
-  let u := fun i => Finsupp.single i (r i)
-  have hl : Ideal.span ((fun t => monomial t (1 : ℂ)) '' Set.range u) ≤ I := by
-    apply Ideal.span_le.mpr
-    rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    change monomial (Finsupp.single i (r i)) 1 ∈ I
-    rw [← X_pow_eq_monomial]; exact hr i
-  apply hl
-  rw [mem_ideal_span_monomial_image]
-  intro t ht
-  have hd := hg.degree_eq_sum_deg_support ht
-  by_contra! he
-  have hm (i : Fin 5) : t i ≤ r i := le_of_not_ge (fun h =>
-    he _ ⟨i, rfl⟩ (Finsupp.single_le_iff.mpr h))
-  have hu := (Finset.sum_le_sum (s := t.support) (fun i _ => hm i)).trans
-    (Finset.sum_le_sum_of_subset (Finset.subset_univ _))
-  omega
+  have hb (i : Fin 5) : X i ∈ (Ideal.span (Set.range s) ⊔ Ideal.span {L}).radical := by
+    rw [sup_comm, ← Ideal.span_insert]
+    exact X_mem_radical (S := insert L (Set.range s)) (fun v hv => h.zero v
+      (hv L (Set.mem_insert _ _)) fun i => hv _ (Set.mem_insert_of_mem _ ⟨i, rfl⟩)) i
+  obtain ⟨N, hN⟩ := Ideal.exists_pow_le_of_le_radical_of_fg
+    (Ideal.span_le.mpr (Set.range_subset_iff.mpr hb)) (fg_idealOfVars (Fin 5) ℂ)
+  refine ⟨N, fun k hk g hg => hN ((mem_pow_idealOfVars_iff _ _).mpr fun x hx => ?_)⟩
+  exact hk.trans (hg.degree_eq_sum_deg_support hx).le
 
 /-- Modulo the `s i`, the products of the powers of `L` with finitely many polynomials span the
 polynomial ring. -/
@@ -4077,14 +3856,13 @@ private lemma RegularPatches.low_span {s : Patch → Forms} {n : ℕ} {L : Forms
         exact hle' (he hp)
       obtain ⟨a, ha, b, hb, he⟩ := Submodule.mem_sup.mp (hN k (by omega) p hp)
       obtain ⟨y, rfl⟩ := Ideal.mem_span_singleton.mp hb
-      have he' := congrArg (part k) he
-      have hadd : part k (a + L * y) = part k a + part k (L * y) := by simp [part]
-      have hl : part k (L * y) = L * part (k - 1) y := by
-        convert part_mul h.linear y (k - 1) using 2; omega
-      rw [hadd, hl, part_self hp] at he'
+      have he' := congrArg (homogeneousComponent k) he
+      have hl : homogeneousComponent k (L * y) = L * homogeneousComponent (k - 1) y := by
+        simpa only [Nat.add_sub_cancel' (show 1 ≤ k by omega)] using part_mul h.linear y (k - 1)
+      rw [map_add, hl, homogeneousComponent_eq_self hp] at he'
       rw [← he']
-      exact W.add_mem (hle (by rw [part_eq]; exact homogeneousComponent_mem_of_mem hi ha k))
-        (hmul (ih (k - 1) (by omega) _ (pure_part ..)))
+      exact W.add_mem (hle (homogeneousComponent_mem_of_mem hi ha k))
+        (hmul (ih (k - 1) (by omega) _ (homogeneousComponent_isHomogeneous _ _)))
   refine ⟨A, fun p => ?_⟩
   rw [← sum_homogeneousComponent p]
   exact W.sum_mem fun i _ => hall i _ (homogeneousComponent_isHomogeneous i p)
@@ -4540,22 +4318,19 @@ private lemma tagged_zero {F : Tower f s n} {Z : Patch → Forms} {p k m : ℕ}
     linear_combination ht' + f ^ (m + 1) * ha
   let r := n * half (m + 1) + (p + k)
   have hs (i) : (S i).IsHomogeneous (n * 3 ^ (m + 1)) := (h.homogeneous i).pow _
-  refine ⟨fun i => part r (W i), fun i => pure_part .., fun i => ?_, fun i j => ?_⟩
+  refine ⟨fun i => homogeneousComponent r (W i),
+    fun i => homogeneousComponent_isHomogeneous _ _, fun i => ?_, fun i j => ?_⟩
   · have hd : f ∣ W i - Y i := by
       refine ⟨-(f ^ m * x i), ?_⟩
       dsimp [W]; ring
     have hp' := part_dvd hf hd r
-    have hsub (p q : Forms) : part r (p - q) = part r p - part r q := by simp [part]
-    rw [← Ideal.Quotient.eq_zero_iff_dvd, hsub,
-      part_self (show (Y i).IsHomogeneous r from hy i), map_sub, sub_eq_zero, he] at hp'
-    exact hp'
+    rwa [← Ideal.Quotient.eq_zero_iff_dvd, map_sub, homogeneousComponent_eq_self
+      (show (Y i).IsHomogeneous r from hy i), map_sub, sub_eq_zero, he] at hp'
   · let t := n * 3 ^ (m + 1) + r
     have hp' := part_dvd (hf.pow _) (hq i j) t
-    have hsub (p q : Forms) : part t (p - q) = part t p - part t q := by simp [part]
-    rw [hsub] at hp'
+    rw [map_sub] at hp'
     dsimp only [t, T] at hp'
-    rw [part_mul (hs i), part_mul ((F.obj (m + 1)).pure i j)] at hp'
-    exact hp'
+    rwa [part_mul (hs i), part_mul ((F.obj (m + 1)).pure i j)] at hp'
 
 private lemma tag_cocycle (F : Tower f s n) (m : ℕ) (hf0 : f ≠ 0) (Y : Patch → Forms) (e : PairData)
     (he : ∀ i j, s i ^ (3 ^ (m + 1)) * Y j - (F.obj (m + 1)).T i j * Y i = f ^ (m + 1) * e i j)
@@ -4790,24 +4565,6 @@ private theorem formal_pairing {d n : ℕ} {f L : Forms} (hd : 3 ≤ d) (hf : f.
     · exact (ht i).1.2
     · exact (ht i).2
 
-/-- If the product of two forms `a` and `b` lies in `(f, y)`, its class is a multiple of the class
-of `y` by the class of a form. -/
-private lemma component_quotient {d r l m : ℕ} {f y a b : Forms} (hf : f.IsHomogeneous d)
-    (hy : y.IsHomogeneous r) (ha : a.IsHomogeneous l) (hb : b.IsHomogeneous m)
-    (hm : a * b ∈ Ideal.span {f, y}) :
-    ∃ t : Forms, t.IsHomogeneous (l + m - r) ∧
-      residual f y * residual f t = residual f a * residual f b := by
-  obtain ⟨x, z, hz⟩ := Ideal.mem_span_pair.mp hm
-  obtain ⟨u, _, hu⟩ := degree_piece hf x (l + m)
-  obtain ⟨t, ht, he⟩ := degree_piece hy z (l + m)
-  have eq : u * f + t * y = a * b := by
-    rw [← hu, ← he, ← Polynomial.coeff_add, ← map_add, hz]
-    exact part_self (ha.mul hb)
-  have hz' : residual f f = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
-  have h := congrArg (residual f) eq
-  rw [map_add, map_mul, hz', mul_zero, zero_add, mul_comm t, map_mul, map_mul] at h
-  exact ⟨t, ht, h⟩
-
 /-- If the transition functions of the atlas lift to all powers of `f`, then for each form `z ∈ J`
 the table with first row `y, b j`, first column `y, z` and some fourth entry is paired. -/
 private lemma tower_pairing {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d)
@@ -4817,15 +4574,11 @@ private lemma tower_pairing {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d)
     (z : Forms) (hz : z ∈ J) (m : ℕ) (hm : z.IsHomogeneous m) (j : Patch) :
     ∃ e : Cone f, Paired f (![![residual f y, residual f (A.b j)], ![residual f z, e]]) := by
   let Q := residual f
-  have hmul (i j) : Q y * Q (A.T i j) = Q (A.a i) * Q (A.b j) := by
-    have h : Q (A.a i * A.b j - y * A.T i j) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr (A.repr i j))
-    rw [map_sub, map_mul, map_mul, sub_eq_zero] at h
-    exact h.symm
+  have hmul (i j) : Q y * Q (A.T i j) = Q (A.a i) * Q (A.b j) := mk_mul_eq (A.repr i j)
   have hs (i) : Q y * Q (A.s i) = Q (A.a i) * Q (A.b i) := by rw [← A.diag i, hmul]
   have hmem (i) : z * A.b i ∈ Ideal.span {f, y} := by
     rw [mul_comm]; exact Submodule.mem_colon.mp (A.hb i).1 _ hz
-  choose c hc hc' using fun i => component_quotient hf hy hm (A.hb i).2 (hmem i)
+  choose c hc hc' using fun i => quotient_pair hf hy hm (A.hb i).2 (hmem i)
   let Z : Two → Patch → Forms := ![A.b, c]
   let W : Two → Patch → Forms := ![A.a, fun i => A.T i j]
   let p : Two → ℕ := ![N, m + N - r]
@@ -4836,7 +4589,7 @@ private lemma tower_pairing {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d)
   have eZ (k i) : Q y * Q (Z k i) = Q (U k) * Q (A.b i) := by
     fin_cases k
     · rfl
-    · exact hc' i
+    · exact mk_mul_eq (hc' i)
   have eW (k i) : Q y * Q (W k i) = Q (A.a i) * Q (V k) := by
     fin_cases k
     · exact mul_comm _ _
@@ -4846,7 +4599,7 @@ private lemma tower_pairing {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d)
     · rfl
     · rfl
     · exact mul_comm _ _
-    · exact hc' j
+    · exact mk_mul_eq (hc' j)
   refine ⟨Q (c j), formal_pairing hd hf hf0 A.linear A.degree A.regular A.base F Z W p q
     ?_ ?_ ?_ ?_ M ?_⟩
   · intro k i; fin_cases k
@@ -4856,23 +4609,14 @@ private lemma tower_pairing {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d)
     · exact (A.ha i).2
     · exact A.pure i j
   · intro k i l
-    rw [hF, map_mul, map_mul]
-    apply mul_left_cancel₀ (mul_ne_zero hy0 hy0)
-    change Q y * Q y * (Q (A.T i l) * Q (Z k i)) = Q y * Q y * (Q (A.s i) * Q (Z k l))
-    rw [mul_mul_mul_comm (Q y) (Q y), mul_mul_mul_comm (Q y) (Q y), hmul, eZ, hs, eZ]
-    ring
+    rw [hF, map_mul, map_mul, mul_comm]
+    exact cross_mul hy0 (eZ k i) (hmul i l) (hs i) (eZ k l)
   · intro k i l
     rw [hF, map_mul, map_mul]
-    apply mul_left_cancel₀ (mul_ne_zero hy0 hy0)
-    change Q y * Q y * (Q (A.T l i) * Q (W k i)) = Q y * Q y * (Q (A.s i) * Q (W k l))
-    rw [mul_mul_mul_comm (Q y) (Q y), mul_mul_mul_comm (Q y) (Q y), hmul, eW, hs, eW]
-    ring
+    exact cross_mul hy0 (hmul l i) (eW k i) (hs i) (eW k l)
   · intro i k l
     rw [map_mul]
-    apply mul_left_cancel₀ (mul_ne_zero hy0 hy0)
-    change Q y * Q y * (Q (Z k i) * Q (W l i)) = Q y * Q y * (Q (A.s i) * M k l)
-    rw [mul_mul_mul_comm (Q y) (Q y), mul_mul_mul_comm (Q y) (Q y), eZ, eW, hs, em]
-    ring
+    exact cross_mul hy0 (eZ k i) (eW l i) (hs i) (em k l)
 
 /-- If the transition functions of an atlas of `J` lift to all powers of `f`, then `J` is generated
 by `f` and `y`. -/
@@ -4891,9 +4635,8 @@ private lemma tower_cut {d r N : ℕ} {f y : Forms} {J : Id5} (hd : 3 ≤ d) (hf
   obtain ⟨j, hj'⟩ := hex
   have hnot : ¬ Q y ∣ Q (A.b j) := by
     rintro ⟨b, hb⟩
-    have h : Q (A.a j * A.b j - y * A.T j j) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr (A.repr j j))
-    rw [A.diag, map_sub, map_mul, map_mul, hb, mul_left_comm, sub_eq_zero] at h
+    have h : Q y * Q (A.T j j) = Q (A.a j) * Q (A.b j) := mk_mul_eq (A.repr j j)
+    rw [A.diag, hb, mul_left_comm] at h
     have he := mul_left_cancel₀ hi.ne_zero h
     obtain ⟨u, rfl⟩ := (Ideal.Quotient.mk_surjective b : ∃ u, Q u = b)
     have hm : A.a j * u - A.s j ∈ Ideal.span {f} := Ideal.Quotient.eq_zero_iff_mem.mp
