@@ -16,14 +16,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.PathwidthDefs
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKMemNP
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
@@ -32,16 +28,19 @@ import Mathlib.Tactic.Positivity
 /-!
 # Pathwidth of planar graphs of maximum degree three belongs to NP
 
-`pathwidthPlanarMaxDegreeThree_mem_NP` proves NP membership for the decision problem
-`pathwidthPlanarMaxDegreeThreeDec`. The verifier checks the edge list and the positive
-width bound in `WellFormed`. It checks the degree bound by comparing four neighbors
-and certifies planarity with three rankings. For each edge, every other active vertex
-must rank above both endpoints in some coordinate.
+The verifier checks that the edge list describes a simple graph on `Fin n` and that the
+width bound `K` is positive. Its table must cover every edge endpoint. Comparing four
+neighbors at a time checks that the maximum degree is at most three. To certify planarity,
+each row gives three ranks. For any two equal or adjacent vertices in the table, every
+other vertex in the table must rank strictly above both in some coordinate.
 
-Each active vertex also receives an interval and a slot. Adjacent vertices have
-overlapping intervals, and intersecting intervals of distinct vertices use different
-slots. This bounds the bag sizes. Isolated vertices can be added in singleton bags,
-so the certificate needs only quadratically many bits even for a binary vertex count.
+Each row also gives an interval and a slot in `0, …, K`. Adjacent vertices have
+overlapping intervals, and distinct vertices with overlapping intervals use different
+slots. Isolated vertices can be added in singleton bags.
+
+For a well-formed instance admitting a path decomposition of width at most `K`,
+`makeTable` supplies a table with at most two rows per edge. Its encoding has length
+at most `17 L²`, where `L` is the length of the canonical instance encoding.
 -/
 
 @[expose] public section
@@ -761,10 +760,8 @@ end
 /-! ### Compressing the drawing and the intervals -/
 
 open PathwidthChordalGraphs (Graph PathwidthChordalGraphsInstance PathwidthChordalGraphsFeasible)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MinimumKConnectedSubgraphFixedK (Bits fieldId fieldConst rawPair)
-open MinimumKConnectedSubgraphFixedK renaming Field → Reads, Test → Checks
 
 private abbrev Input := PathwidthChordalGraphsInstance
 
@@ -954,7 +951,6 @@ private lemma recover {i : Input} {s : Finset (Fin i.1)} {p : Fin i.1 → Triple
 /-! ### A table indexed by edge endpoints -/
 
 private abbrev Row := ℕ × Triple × Triple
-private abbrev Cert := List (ℕ × ℕ) × List Row
 
 private def linked (E : List (ℕ × ℕ)) (a b : ℕ) :=
   a ≠ b ∧ ((a, b) ∈ E ∨ (b, a) ∈ E)
@@ -972,25 +968,25 @@ private def checkRows (E : List (ℕ × ℕ)) (K : ℕ) (R : List Row) :=
     c.1 ≠ a.1 → c.1 ≠ b.1 → beats a.2.1 b.2.1 c.2.1) ∧
   ∀ u ∈ R, ∀ a ∈ R, ∀ b ∈ R, ∀ c ∈ R, ∀ d ∈ R, star E u a b c d
 
-private def Accept (i : Input) (w : Cert) :=
-  GraphColoring.Verification.ok i.1 i.1 i.2.1 w.1 = true ∧
-    0 < i.2.2 ∧ checkRows i.2.1 i.2.2 w.2
+private def Accept (i : Input) (R : List Row) :=
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    0 < i.2.2 ∧ checkRows i.2.1 i.2.2 R
 
 private lemma link {i : Input} {a b : Fin i.1} :
     linked i.2.1 a.val b.val ↔ (Graph i).Adj a b :=
   and_congr (not_congr Fin.val_inj) Iff.rfl
 
-private lemma accepted {i : Input} {w : Cert} (h : Accept i w) :
+private lemma accepted {i : Input} {R : List Row} (h : Accept i R) :
     WellFormed i ∧ PathwidthChordalGraphsFeasible i := by
   classical
   obtain ⟨hg, hk, edge, single, pair, tri, five⟩ := h
-  let s := univ.filter fun v : Fin i.1 => ∃ r ∈ w.2, r.1 = v.val
+  let s := univ.filter fun v : Fin i.1 => ∃ r ∈ R, r.1 = v.val
   have act (a b) (e : (Graph i).Adj a b) : a ∈ s := by
     refine mem_filter.mpr ⟨mem_univ _, ?_⟩
     rcases (link.mpr e).2 with h | h
     · exact (edge _ h).1
     exact (edge _ h).2
-  have rows (a : Fin i.1) : ∃ r : Row, a ∈ s → r ∈ w.2 ∧ r.1 = a.val := by
+  have rows (a : Fin i.1) : ∃ r : Row, a ∈ s → r ∈ R ∧ r.1 = a.val := by
     by_cases ha : a ∈ s
     · obtain ⟨r, hr⟩ := (mem_filter.mp ha).2
       exact ⟨r, fun _ => hr⟩
@@ -1008,7 +1004,7 @@ private lemma accepted {i : Input} {w : Cert} (h : Accept i w) :
     have H := five _ (mem u hu) _ (mem a ha) _ (mem b hb) _ (mem c hc) _ (mem d hd)
     simp only [star, key u hu, key a ha, key b hb, key c hc, key d hd, Fin.val_inj] at H
     exact H (link.mpr ea) (link.mpr eb) (link.mpr ec) (link.mpr ed)
-  refine ⟨⟨(GraphColoring.Verification.sound hg).1, planar (r := fun v => (r v).2.1) ?_ act,
+  refine ⟨⟨hg, planar (r := fun v => (r v).2.1) ?_ act,
     (degreeTest _).mp deg, hk⟩, recover (p := fun v => (r v).2.2) ?_ act⟩
   · intro a ha b hb e c hc ca cb
     have H := tri _ (mem a ha) _ (mem b hb) _ (mem c hc)
@@ -1067,137 +1063,42 @@ private lemma rowBits {n : ℕ} {a : Row} (h : a.1 < n ∧ small n a.2.1 ∧ sma
     (bitEncode a).length ≤ 17 * n.size + 8 := by
   have triple (b : Triple) (hb : small n b) :
       (bitEncode b).length ≤ 5 * n.size + 2 := by
-    change (delimit (bitEncode b.1) ++ (delimit (bitEncode b.2.1) ++ bitEncode b.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     have := Nat.size_le_size hb.1
     have := Nat.size_le_size hb.2.1
     have := Nat.size_le_size hb.2.2
     omega
-  change (delimit (bitEncode a.1) ++ (delimit (bitEncode a.2.1) ++ bitEncode a.2.2)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  rw [PolyRaw.length_encode_prod a, PolyRaw.length_encode_prod a.2,
+    BinaryNatEncoding.length_bitEncode]
   have := Nat.size_le_size h.1.le
   have := triple _ h.2.1
   have := triple _ h.2.2
   omega
 
-private lemma witness {x : Bits} {i : Input} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : PathwidthChordalGraphsFeasible i) :
-    ∃ w, Accept i w ∧ (bitEncode w).length ≤ 256 * (x.length + 1) ^ 2 := by
+private lemma witness {i : Input} (hw : WellFormed i) (hf : PathwidthChordalGraphsFeasible i) :
+    ∃ R, Accept i R ∧ (bitEncode R).length ≤ 17 * (bitEncode i).length ^ 2 := by
   obtain ⟨R, hr, count, rows⟩ := makeTable hw hf
-  have hc : GraphColoring.GraphColoringFeasible (i.1, i.2.1, i.1) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph, Graph] using
-      (Graph i).colorable_of_fintype
-  obtain ⟨C, check, num, colors⟩ := GraphColoring.Verification.complete
-    (K := i.1) hw.1 hc
-  refine ⟨(C, R), ⟨check, hw.2.2.2, hr⟩, ?_⟩
-  have edges : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have width : i.1.size ≤ x.length + 1 := by
-    obtain ⟨u, v, eq, hu, -⟩ := decoded_pair_parts hx
-    rw [← Option.some.inj hu, eq, List.length_append, length_delimit]
-    exact (MinimumEquivalentDigraph.size_decodeNat_le u).trans (by omega)
-  have table := MinimumEquivalentDigraph.length_encode_list_le R (17 * i.1.size + 8)
-    (fun _ h => rowBits (rows _ h))
-  have tr := table.trans (Nat.mul_le_mul (count.trans (Nat.mul_le_mul_left 2 edges))
-    (show 2 * (17 * i.1.size + 8) + 1 ≤ 34 * x.length + 51 by omega))
-  have col := GraphColoring.Verification.witness_length_le C _ colors
-  have tc := col.trans (Nat.mul_le_mul (num.le.trans edges)
-    (show 6 * (2 * i.2.1.length) + 3 ≤ 12 * x.length + 3 by omega))
-  change (delimit (bitEncode C) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith [Nat.zero_le (x.length ^ 2)]
+  refine ⟨R, ⟨hw.1, hw.2.2.2, hr⟩, ?_⟩
+  have len : 2 * i.1.size + 1 + (2 * i.2.1.length + 1) ≤ (bitEncode i).length := by
+    rw [PolyRaw.length_encode_prod i, PolyRaw.length_encode_prod i.2,
+      BinaryNatEncoding.length_bitEncode]
+    have := PolyRaw.length_le_encode_list i.2.1
+    omega
+  calc
+    (bitEncode R).length ≤ R.length * (2 * (17 * i.1.size + 8) + 1) :=
+      PolyRaw.length_encode_list_le _ _ fun _ h => rowBits (rows _ h)
+    _ ≤ (bitEncode i).length * (17 * (bitEncode i).length) :=
+      Nat.mul_le_mul (by omega) (by omega)
+    _ = _ := by ring
 
+attribute [local fun_prop] PolyRaw.le
 
-/-! ### Polynomial verification by bounded quantification over the rows -/
-
-section
-
-variable {A : Type} [BitstringEncoding A]
-
-private lemma implies {P Q : A → Prop} (p : Checks P) (q : Checks Q) :
-    Checks fun a => P a → Q a := by
-  simpa only [imp_iff_not_or] using p.not.or q
-
-private lemma adjacent {E : A → List (ℕ × ℕ)} {a b : A → ℕ} (e : Reads E)
-    (u : Reads a) (v : Reads b) : Checks fun x => linked (E x) (a x) (b x) :=
-  (u.eq v).not.and ((u.edge v e).or (v.edge u e))
-
-private lemma testPair {E : A → List (ℕ × ℕ)} {a b : A → Row} (e : Reads E)
-    (u : Reads a) (v : Reads b) :
-    Checks fun x => (linked (E x) (a x).1 (b x).1 → overlap (a x).2.2 (b x).2.2) ∧
-      ((a x).1 ≠ (b x).1 → overlap (a x).2.2 (b x).2.2 → (a x).2.2.2.2 ≠ (b x).2.2.2.2) := by
-  have i := u.snd.snd
-  have j := v.snd.snd
-  have ov := (i.fst.le j.snd.fst).and (j.fst.le i.snd.fst)
-  exact (implies (adjacent e u.fst v.fst) ov).and
-    (implies (u.fst.eq v.fst).not (implies ov (i.snd.snd.eq j.snd.snd).not))
-
-private lemma testRanks {E : A → List (ℕ × ℕ)} {a b c : A → Row} (e : Reads E)
-    (u : Reads a) (v : Reads b) (w : Reads c) :
-    Checks fun x => (a x).1 = (b x).1 ∨ linked (E x) (a x).1 (b x).1 →
-      (c x).1 ≠ (a x).1 → (c x).1 ≠ (b x).1 → beats (a x).2.1 (b x).2.1 (c x).2.1 := by
-  have i := u.snd.fst
-  have j := v.snd.fst
-  have k := w.snd.fst
-  have first := (i.fst.lt k.fst).and (j.fst.lt k.fst)
-  have second := (i.snd.fst.lt k.snd.fst).and (j.snd.fst.lt k.snd.fst)
-  have third := (i.snd.snd.lt k.snd.snd).and (j.snd.snd.lt k.snd.snd)
-  exact implies ((u.fst.eq v.fst).or (adjacent e u.fst v.fst))
-    (implies (w.fst.eq u.fst).not (implies (w.fst.eq v.fst).not (first.or (second.or third))))
-
-private lemma testStar {E : A → List (ℕ × ℕ)} {u a b c d : A → Row} (e : Reads E)
-    (o : Reads u) (i : Reads a) (j : Reads b) (k : Reads c) (l : Reads d) :
-    Checks fun x => star (E x) (u x) (a x) (b x) (c x) (d x) := by
-  have eq := (i.fst.eq j.fst).or ((i.fst.eq k.fst).or ((i.fst.eq l.fst).or
-    ((j.fst.eq k.fst).or ((j.fst.eq l.fst).or (k.fst.eq l.fst)))))
-  exact implies (adjacent e o.fst i.fst) (implies (adjacent e o.fst j.fst)
-    (implies (adjacent e o.fst k.fst) (implies (adjacent e o.fst l.fst) eq)))
-
-end
-
-private abbrev Data := Input × Cert
-private abbrev One := Data × Row
-private abbrev Two := One × Row
-private abbrev ThreeRows := Two × Row
-private abbrev Four := ThreeRows × Row
-
-private lemma testRows : Checks fun x : Data => checkRows x.1.2.1 x.1.2.2 x.2.2 := by
-  have x := fieldId (A := Data)
-  have e := fieldId (A := Data × (ℕ × ℕ))
-  have q := fieldId (A := (Data × (ℕ × ℕ)) × Row)
-  have cover := x.fst.snd.fst.all ((e.fst.snd.snd.any (q.snd.fst.eq q.fst.snd.fst)).and
-    (e.fst.snd.snd.any (q.snd.fst.eq q.fst.snd.snd)))
-  have a := fieldId (A := One)
-  have b := fieldId (A := Two)
-  have c := fieldId (A := ThreeRows)
-  have d := fieldId (A := Four)
-  have f := fieldId (A := Four × Row)
-  have r := x.snd.snd
-  have s := a.fst.snd.snd
-  have t := b.fst.fst.snd.snd
-  have u := c.fst.fst.fst.snd.snd
-  have v := d.fst.fst.fst.fst.snd.snd
-  have p := a.snd.snd.snd
-  have one := r.all ((p.fst.le p.snd.fst).and (p.snd.snd.le a.fst.fst.snd.snd))
-  have two := r.all (s.all (testPair b.fst.fst.fst.snd.fst b.fst.snd b.snd))
-  have three := r.all (s.all (t.all (testRanks c.fst.fst.fst.fst.snd.fst
-    c.fst.fst.snd c.fst.snd c.snd)))
-  have five := r.all (s.all (t.all (u.all (v.all (testStar f.fst.fst.fst.fst.fst.fst.snd.fst
-    f.fst.fst.fst.fst.snd f.fst.fst.fst.snd f.fst.fst.snd f.fst.snd f.snd)))))
-  exact cover.and (one.and (two.and (three.and five)))
-
-private lemma testAccept : Checks fun x : Data => Accept x.1 x.2 := by
-  have x := fieldId (A := Data)
-  refine MinimumKConnectedSubgraphFixedK.Test.and
-    (p := fun y : Data => GraphColoring.Verification.ok y.1.1 y.1.1 y.1.2.1 y.2.1 = true)
-    ?_ (((fieldConst 0).lt x.fst.snd.snd).and testRows)
-  obtain ⟨N, hn, n⟩ := x.fst.fst
-  obtain ⟨E, he, e⟩ := x.fst.snd.fst
-  obtain ⟨C, hc, c⟩ := x.snd.fst
-  have input := StreamScan.polyPair (polyPack hn (polyPack he hn)) hc
-  refine ⟨_, input.comp GraphColoring.Verification.isPolyTime_gcCheck, fun s y h => ?_⟩
-  have eq := MaximumLeafSpanningTree.gcCheck_eq (n s y h) (e s y h) (c s y h)
-  simpa only [MaximumLeafSpanningTree.gcInst, List.append_assoc, Function.comp_apply] using
-    iff_of_eq (congrArg (· = true) eq)
+open Classical in
+private lemma testAccept : PolyRaw fun z : Input × List Row => decide (Accept z.1 z.2) := by
+  simp only [Accept, checkRows, star, linked, beats, overlap, ← List.dedup_eq_self,
+    Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem]
+  simp only [imp_iff_not_or, ne_eq, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
 
 /-- **PATHWIDTH OF PLANAR GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
@@ -1205,25 +1106,21 @@ public theorem pathwidthPlanarMaxDegreeThree_mem_NP :
     pathwidthPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
     := by
   classical
-  obtain ⟨P, poly, correct⟩ := testAccept
-  have n := polyDecodable_nat
-  have pairs := polyDecodable_list (polyDecodable_prod n n)
-  have triple := polyDecodable_prod n (polyDecodable_prod n n)
-  have input : PolyDecodable Input := polyDecodable_prod n (polyDecodable_prod pairs n)
-  have cert : PolyDecodable Cert := polyDecodable_prod pairs
-    (polyDecodable_list (polyDecodable_prod n (polyDecodable_prod triple triple)))
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check
-    (P := fun i => WellFormed i ∧ PathwidthChordalGraphsFeasible i)
-    (check := fun i w => decide (Accept i w)) (R := fun x w => P (delimit x ++ w))
-    ?_ ?_ input cert (fun hx hw => (polyPack hx hw).comp poly)
-    (Polynomial.C 256 * (Polynomial.X + 1) ^ 2) ?_ ?_
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ct := polyCanonical_prod c (polyCanonical_prod c c)
+  have dt := polyDecodable_prod d (polyDecodable_prod d d)
+  refine mem_NP_of_polyRaw (P := fun i : Input => WellFormed i ∧ PathwidthChordalGraphsFeasible i)
+    (polyCanonical_prod c (polyCanonical_prod (polyCanonical_list (polyCanonical_prod c c)) c))
+    (polyDecodable_prod d (polyDecodable_prod (polyDecodable_list (polyDecodable_prod d d)) d))
+    (polyCanonical_list (polyCanonical_prod c (polyCanonical_prod ct ct)))
+    (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod dt dt)))
+    ?_ testAccept (fun _ _ h => accepted (of_decide_eq_true h))
+    (Polynomial.C 17 * Polynomial.X ^ 2) ?_
   · intro x
     cases h : bitDecode (α := Input) x <;> simp [pathwidthPlanarMaxDegreeThreeDec, h]
-  · intro x w i c hx hw
-    exact Bool.eq_iff_iff.mpr ((correct _ _ (rawPair hx hw)).trans (by simp))
-  · exact fun _ _ h => accepted (of_decide_eq_true h)
-  · rintro x i hx ⟨hw, hf⟩
-    obtain ⟨w, check, len⟩ := witness hx hw hf
-    exact ⟨w, decide_eq_true check, by simpa using len⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨R, check, len⟩ := witness hw hf
+    exact ⟨R, decide_eq_true check, by simpa using len⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthPlanarMaxDegreeThree
