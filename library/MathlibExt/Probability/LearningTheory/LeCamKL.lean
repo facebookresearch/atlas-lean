@@ -12,10 +12,9 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import MathlibExt.InformationTheory.FiniteEntropy
+import MathlibExt.InformationTheory.LogSum
 import MathlibExt.InformationTheory.Pinsker
 
 @[expose] public section
@@ -44,7 +43,7 @@ private theorem pmf_toReal_sum_one {α : Type*} [Fintype α] (p : PMF α) :
     _ = (1 : ENNReal).toReal := by rw [hsum]
     _ = 1 := ENNReal.toReal_one
 
-private theorem pmf_toReal_support {α : Type*} [Fintype α] (p q : PMF α)
+private theorem pmf_toReal_support {α : Type*} (p q : PMF α)
     (hsupp : ∀ a, (q a) = 0 → (p a) = 0) (a : α)
     (h : (q a).toReal = 0) : (p a).toReal = 0 := by
   rw [ENNReal.toReal_eq_zero_iff] at h ⊢
@@ -67,146 +66,21 @@ private theorem log_sum_ineq {ι : Type*} (s : Finset ι) (u v : ι → ℝ)
     (hsupp : ∀ a ∈ s, v a = 0 → u a = 0) :
     (∑ a ∈ s, u a) * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) ≤
       ∑ a ∈ s, u a * Real.log (u a / v a) := by
-  by_cases hU0 : ∑ a ∈ s, u a = 0
-  · have hUa : ∀ a ∈ s, u a = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg hu).mp hU0
-    have hRHS : ∑ a ∈ s, u a * Real.log (u a / v a) = 0 := by
-      apply Finset.sum_eq_zero
-      intro a ha
-      rw [hUa a ha, zero_mul]
-    simp [hU0, hRHS]
-  · by_cases hV0 : ∑ a ∈ s, v a = 0
-    · exact absurd (sum_eq_zero_of_support s u v hv hsupp hV0) hU0
-    · have hUpos : 0 < ∑ a ∈ s, u a :=
-        lt_of_le_of_ne (Finset.sum_nonneg (fun a ha => hu a ha))
-          (fun h => hU0 h.symm)
-      have hVpos : 0 < ∑ a ∈ s, v a :=
-        lt_of_le_of_ne (Finset.sum_nonneg (fun a ha => hv a ha))
-          (fun h => hV0 h.symm)
-      have hpoint : ∀ a ∈ s, u a * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) +
-          (u a - ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a) ≤
-          u a * Real.log (u a / v a) := by
-        intro a ha
-        by_cases hu0 : u a = 0
-        · have hWv : (0:ℝ) ≤ ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a :=
-            mul_nonneg (le_of_lt (div_pos hUpos hVpos)) (hv a ha)
-          simp only [hu0, zero_mul, zero_add]
-          linarith [hWv]
-        · have hu' : 0 < u a := lt_of_le_of_ne (hu a ha) (fun h => hu0 h.symm)
-          have hv' : 0 < v a := by
-            apply lt_of_le_of_ne (hv a ha)
-            intro h
-            exact hu0 (hsupp a ha h.symm)
-          set t : ℝ := (v a * (∑ a ∈ s, u a)) / (u a * (∑ a ∈ s, v a)) with ht
-          have htpos : 0 < t := by
-            rw [ht]
-            exact div_pos (mul_pos hv' hUpos) (mul_pos hu' hVpos)
-          have hlog := Real.log_le_sub_one_of_pos htpos
-          have e1 : Real.log t =
-              Real.log (v a * (∑ a ∈ s, u a)) - Real.log (u a * (∑ a ∈ s, v a)) := by
-            rw [ht]
-            exact Real.log_div (mul_ne_zero hv'.ne' hUpos.ne')
-              (mul_ne_zero hu'.ne' hVpos.ne')
-          have e2 : Real.log (v a * (∑ a ∈ s, u a)) =
-              Real.log (v a) + Real.log (∑ a ∈ s, u a) :=
-            Real.log_mul hv'.ne' hUpos.ne'
-          have e3 : Real.log (u a * (∑ a ∈ s, v a)) =
-              Real.log (u a) + Real.log (∑ a ∈ s, v a) :=
-            Real.log_mul hu'.ne' hVpos.ne'
-          have e4 : Real.log (u a / v a) = Real.log (u a) - Real.log (v a) :=
-            Real.log_div hu'.ne' hv'.ne'
-          have e5 : Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) =
-              Real.log (∑ a ∈ s, u a) - Real.log (∑ a ∈ s, v a) :=
-            Real.log_div hUpos.ne' hVpos.ne'
-          have ekey : Real.log (u a / v a) =
-              Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) - Real.log t := by
-            linarith [e1, e2, e3, e4, e5]
-          have hut : u a * t = ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a := by
-            rw [ht]
-            have h1 : u a * (∑ a ∈ s, v a) ≠ 0 :=
-              mul_ne_zero hu'.ne' hVpos.ne'
-            have h2 : (∑ a ∈ s, v a) ≠ 0 := hVpos.ne'
-            have h3 : u a ≠ 0 := hu'.ne'
-            field_simp
-          have hmul : u a * Real.log t ≤ u a * (t - 1) :=
-            mul_le_mul_of_nonneg_left hlog (le_of_lt hu')
-          have hmul2 : u a * Real.log t ≤
-              ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a - u a := by
-            calc u a * Real.log t ≤ u a * (t - 1) := hmul
-              _ = u a * t - u a := by ring
-              _ = ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a - u a := by rw [hut]
-          rw [ekey]
-          have hexpand : u a * (Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) -
-              Real.log t) = u a * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) -
-              u a * Real.log t := by ring
-          rw [hexpand]
-          linarith [hmul2]
-      have hsum := Finset.sum_le_sum hpoint
-      rw [Finset.sum_add_distrib] at hsum
-      have hUC : ∑ a ∈ s, u a * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) =
-          (∑ a ∈ s, u a) * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) :=
-        (Finset.sum_mul s u _).symm
-      have hWV : ∑ a ∈ s, (u a - ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) * v a) = 0 := by
-        rw [Finset.sum_sub_distrib, ← Finset.mul_sum,
-          div_mul_cancel₀ (∑ a ∈ s, u a) hVpos.ne', sub_self]
-      rw [hUC, hWV, add_zero] at hsum
-      exact hsum
-
-private theorem binary_pinsker_r0 (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    2 * (0 - s) ^ 2 ≤
-      0 * Real.log (0 / s) + (1 - 0) * Real.log ((1 - 0) / (1 - s)) :=
-  MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc (u := 0) (v := s)
-    (by norm_num) (by norm_num) hs0 hs1
-
-private theorem binary_pinsker_r1 (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    2 * (1 - s) ^ 2 ≤
-      1 * Real.log (1 / s) + (1 - 1) * Real.log ((1 - 1) / (1 - s)) :=
-  MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc (u := 1) (v := s)
-    (by norm_num) (by norm_num) hs0 hs1
-
-/-- Binary Pinsker in the strictly interior case, from the Csiszar-Kullback-Pinsker
-inequality applied to the two-point vectors `(r, 1 - r)` and `(s, 1 - s)`. -/
-private theorem binary_pinsker_main (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
-    (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    2 * (r - s) ^ 2 ≤
-      r * Real.log (r / s) + (1 - r) * Real.log ((1 - r) / (1 - s)) := by
-  have h := MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker
-    ![r, 1 - r] ![s, 1 - s]
-    (fun i => by fin_cases i <;> simp <;> linarith)
-    (fun i => by fin_cases i <;> simp <;> linarith)
-    (by simp [Fin.sum_univ_two])
-    (by simp [Fin.sum_univ_two])
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
-  have habs : |1 - r - (1 - s)| = |r - s| := by
-    rw [show 1 - r - (1 - s) = -(r - s) by ring, abs_neg]
-  rw [habs, ← two_mul, mul_pow, sq_abs] at h
-  linarith [h]
+  have h := Real.sum_mul_log_sum_div_sum_le_sum_mul_log_div (s.filter fun a => v a ≠ 0) u v
+    (fun a ha => hu a (mem_filter.mp ha).1)
+    (fun a ha => (hv a (mem_filter.mp ha).1).lt_of_ne (mem_filter.mp ha).2.symm)
+  rwa [sum_filter_of_ne (f := u) (fun a ha => mt (hsupp a ha)), sum_filter_ne_zero,
+    sum_filter_of_ne (fun a ha hne => mt (hsupp a ha) (left_ne_zero_of_mul hne))] at h
 
 private theorem binary_pinsker (r s : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (h0 : s = 0 → r = 0) (h1 : s = 1 → r = 1) :
     2 * (r - s) ^ 2 ≤
       r * Real.log (r / s) + (1 - r) * Real.log ((1 - r) / (1 - s)) := by
-  by_cases hs0' : s = 0
-  · subst hs0'
-    have hr : r = 0 := h0 rfl
-    subst hr
-    simp [Real.log_one]
-  · by_cases hs1' : s = 1
-    · subst hs1'
-      have hr : r = 1 := h1 rfl
-      subst hr
-      simp [Real.log_one]
-    · have hs0pos : 0 < s := lt_of_le_of_ne hs0 (fun h => hs0' h.symm)
-      have hs1pos : s < 1 := lt_of_le_of_ne hs1 hs1'
-      by_cases hr0' : r = 0
-      · subst hr0'
-        exact binary_pinsker_r0 s hs0pos hs1pos
-      · by_cases hr1' : r = 1
-        · subst hr1'
-          exact binary_pinsker_r1 s hs0pos hs1pos
-        · exact binary_pinsker_main r
-            (lt_of_le_of_ne hr0 (fun h => hr0' h.symm))
-            (lt_of_le_of_ne hr1 hr1') s hs0pos hs1pos
+  rcases hs0.eq_or_lt with hs | hs
+  · simp [h0 hs.symm, ← hs]
+  rcases hs1.eq_or_lt with ht | ht
+  · simp [h1 ht, ht]
+  exact MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc hr0 hr1 hs ht
 
 /-- Le Cam's bound in KL form: for two distributions on a finite
 type, any test's two error probabilities sum to at least
