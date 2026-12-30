@@ -90,11 +90,7 @@ variable {d : S → ℝ} {e : S ≃ Bool}
 -- A statement about every state is one about the two states.
 private theorem forall_state {P : S → Prop} :
     (∀ s, P s) ↔ P (e.symm true) ∧ P (e.symm false) := by
-  refine ⟨fun h => ⟨h _, h _⟩, fun h s => ?_⟩
-  have hs := e.symm_apply_apply s
-  cases hb : e s with
-  | false => rw [hb] at hs; rw [← hs]; exact h.2
-  | true => rw [hb] at hs; rw [← hs]; exact h.1
+  rw [← e.symm.forall_congr_right, Bool.forall_bool, and_comm]
 
 -- The delivery in the up state exceeds the one in the down state by at most the dividend
 -- difference.
@@ -310,30 +306,10 @@ private theorem expectedUtility_lt_update_some [DecidableEq S] (hE : EconomyCond
   rw [h0, hsum]
   nlinarith [mul_pos hβ (sub_pos.2 hu)]
 
--- A traded contract has a buyer and a seller.
-omit [Fintype S] in
-private theorem exists_neg_and_pos {x : H → DebtPlan S E.contracts} {k : E.contracts}
-    (hclear : ∑ h, (x h).position k = 0) (htr : ∃ h, (x h).position k ≠ 0) :
-    (∃ h, (x h).position k < 0) ∧ ∃ h, 0 < (x h).position k := by
-  obtain ⟨h₀, h₀ne⟩ := htr
-  constructor
-  · by_contra hcon
-    push Not at hcon
-    exact h₀ne ((Finset.sum_eq_zero_iff_of_nonneg (fun h _ => hcon h)).1 hclear h₀
-      (Finset.mem_univ _))
-  · by_contra hcon
-    push Not at hcon
-    exact h₀ne ((Finset.sum_eq_zero_iff_of_nonpos (fun h _ => hcon h)).1 hclear h₀
-      (Finset.mem_univ _))
-
 -- `max 0` is subadditive.
 private theorem max_zero_add_sub_le (u v : ℝ) : max 0 (u + v) - max 0 u ≤ max 0 v := by
-  have h1 : u ≤ max 0 u := le_max_right _ _
-  have h2 : v ≤ max 0 v := le_max_right _ _
-  have h3 : 0 ≤ max 0 u := le_max_left _ _
-  have h4 : 0 ≤ max 0 v := le_max_left _ _
-  have : max 0 (u + v) ≤ max 0 u + max 0 v := max_le (by linarith) (by linarith)
-  linarith
+  simpa only [sub_le_iff_le_add', zero_add] using
+    max_add_add_le_max_add_max (a := (0 : ℝ)) (b := 0) (c := u) (d := v)
 
 -- The replicating portfolio of a payoff `w`: `y` units of the asset and `φ` units of `j*` sold.
 private theorem replicate {a b p q dU dD wU wD y φ : ℝ} (hp : p = a * dU + b * dD)
@@ -526,7 +502,10 @@ theorem price_eq_of_traded (hE : EconomyConditions E)
     dsimp only
     rw [maxMinDebt, min_eq_right hnd.2.le, min_eq_left hnd.2.le, min_self]
     ring
-  · obtain ⟨⟨hb, hbuy⟩, ⟨hs, hsell⟩⟩ := exists_neg_and_pos (heq.2.2.2.2.2.2.1 k) htr
+  · have hsum := heq.2.2.2.2.2.2.1 k
+    have htrade : ∃ h ∈ Finset.univ, (x h).position k ≠ 0 := by simpa using htr
+    obtain ⟨hb, -, hbuy⟩ := Finset.exists_neg_of_sum_zero_of_exists_nonzero _ hsum htrade
+    obtain ⟨hs, -, hsell⟩ := Finset.exists_pos_of_sum_zero_of_exists_nonzero _ hsum htrade
     exact le_antisymm (price_le_of_buyer hE hnd hj heq hp hπ hne hbuy)
       (le_price_of_seller hE hnd hj heq hp hπ hne hsell)
 

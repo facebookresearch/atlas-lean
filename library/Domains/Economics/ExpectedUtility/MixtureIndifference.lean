@@ -54,23 +54,10 @@ open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein (wasserstein
 /-! ### The counterexample -/
 
 -- The function `m ↦ max(m, 2m)` is strictly increasing.
-private lemma max_two_mul_lt_iff {a b : ℝ} : max a (2 * a) < max b (2 * b) ↔ a < b := by
-  constructor
-  · intro h
-    by_contra hab
-    push Not at hab
-    have : max b (2 * b) ≤ max a (2 * a) := max_le_max hab (by linarith)
-    linarith
-  · intro h
-    rcases le_total 0 a with ha | ha <;> rcases le_total 0 b with hb | hb
-    · rw [max_eq_right (by linarith), max_eq_right (by linarith)]; linarith
-    · linarith
-    · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; linarith
-    · rw [max_eq_left (by linarith), max_eq_left (by linarith)]; linarith
-
--- The same for non-strict inequalities.
 private lemma max_two_mul_le_iff {a b : ℝ} : max a (2 * a) ≤ max b (2 * b) ↔ a ≤ b := by
-  rw [← not_lt, ← not_lt, max_two_mul_lt_iff]
+  have hmono : StrictMono fun m : ℝ => max m (2 * m) :=
+    fun _ _ h => max_lt_max h (mul_lt_mul_of_pos_left h zero_lt_two)
+  exact hmono.le_iff_le
 
 /-- **The mean through a kinked increasing function is indifferent to mixtures but is not an
 expected utility.** For a probability measure $\mu$ on the real numbers let
