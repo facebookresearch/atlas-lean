@@ -11,7 +11,6 @@ module
 public import MathlibExt.Probability.Statistics.Measurement.Scales
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.HasLaw
-import MathlibExt.Probability.Distributions.BetaOrderStatistic
 
 /-!
 # Distribution-freeness of ranks under continuity
@@ -398,8 +397,12 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
         = (fun ω => sampleRank (fun j => X j ω)) ⁻¹' {r} := rfl
     rw [hset, ← Measure.map_apply_of_aemeasurable hae_rank (measurableSet_singleton r),
       hUnif.map_eq]
-  have hsorted : Measurable (fun x : Fin n → ℝ => orderStatistic x) :=
-    measurable_pi_iff.2 measurable_orderStatistic
+  have hsorted : Measurable (fun x : Fin n → ℝ => orderStatistic x) := by
+    refine measurable_pi_iff.2 fun i => measurable_of_Iic fun t => ?_
+    simp only [Set.preimage, Set.mem_Iic, orderStatistic_le_iff, Finset.card_filter]
+    refine measurableSet_le measurable_const (Finset.measurable_sum _ fun j _ => ?_)
+    exact Measurable.ite (measurableSet_le (measurable_pi_apply j) measurable_const)
+      measurable_const measurable_const
   have hmeasA : ∀ (r : Fin n → ℕ) (T : Set (Fin n → ℝ)), MeasurableSet T →
       MeasurableSet {x : Fin n → ℝ | sampleRank x = r ∧ orderStatistic x ∈ T} := by
     intro r T hT
