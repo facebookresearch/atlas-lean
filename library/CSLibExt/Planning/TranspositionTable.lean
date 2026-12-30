@@ -150,36 +150,6 @@ private theorem visit_length_le {m : ℕ}
       rw [← heq]
       exact Nat.succ_le_succ (h a T q hfa)
 
-private theorem visit_mono (h : ∀ a T, T ≤ (f a T).2.1) (l : List (P.Action s))
-    (T : State → ℕ) : T ≤ (tablePass.visit P s f l T).2.1 := by
-  induction l generalizing T with
-  | nil => simp [tablePass.visit]
-  | cons a l ih =>
-    cases hfa : (f a T).1 with
-    | none =>
-      rw [visit_cons_none hfa]
-      exact (h a T).trans (ih _)
-    | some q =>
-      rw [visit_cons_some hfa]
-      exact h a T
-
-private theorem visit_frame {m : ℕ}
-    (h : ∀ a T u, m ≤ T u → (f a T).2.1 u = T u ∧ (f a T).2.2 u = 0)
-    (l : List (P.Action s)) (T : State → ℕ) (u : State) (hu : m ≤ T u) :
-    (tablePass.visit P s f l T).2.1 u = T u ∧ (tablePass.visit P s f l T).2.2 u = 0 := by
-  induction l generalizing T with
-  | nil => simp [tablePass.visit]
-  | cons a l ih =>
-    obtain ⟨h1, h2⟩ := h a T u hu
-    cases hfa : (f a T).1 with
-    | none =>
-      rw [visit_cons_none hfa]
-      obtain ⟨h3, h4⟩ := ih (f a T).2.1 (by rw [h1]; exact hu)
-      exact ⟨h3.trans h1, by simp [h2, h4]⟩
-    | some q =>
-      rw [visit_cons_some hfa]
-      exact ⟨h1, h2⟩
-
 private theorem visit_count {m : ℕ}
     (h : ∀ a T u, T u + (f a T).2.2 u ≤ (f a T).2.1 u ∧ (f a T).2.1 u ≤ max (T u) m)
     (l : List (P.Action s)) (T : State → ℕ) (u : State) :
@@ -211,7 +181,7 @@ private def ClosedOn (P : Problem State) (E : Set State) (T : State → ℕ) : P
 private theorem visit_fail {s : State}
     {f : (a : P.Action s) → (State → ℕ) →
       Option (P.Solution (P.step s a)) × (State → ℕ) × (State → ℕ)} {m : ℕ}
-    (hmono : ∀ a T, T ≤ (f a T).2.1)
+    (hcount : ∀ a T u, T u + (f a T).2.2 u ≤ (f a T).2.1 u ∧ (f a T).2.1 u ≤ max (T u) m)
     (hfail : ∀ a T, (f a T).1 = none →
       (¬ P.goal (P.step s a) ∧ (m = 0 ∨ m ≤ (f a T).2.1 (P.step s a))) ∧
         ∀ E, ClosedOn P E T → ClosedOn P E (f a T).2.1)
@@ -231,7 +201,7 @@ private theorem visit_fail {s : State}
       refine ⟨fun a' ha' => ?_, fun E hE => h2 E (h5 E hE)⟩
       rcases List.mem_cons.1 ha' with rfl | ha'
       · refine ⟨h3, h4.imp id fun h => h.trans ?_⟩
-        exact visit_mono hmono l _ _
+        exact Nat.le_of_add_right_le (visit_count hcount l _ _).1
       · exact h1 a' ha'
 
 -- In a table closed off the empty set, no plan of at most `T t ≥ 1` actions from `t` reaches a
@@ -288,11 +258,9 @@ private theorem tablePass_succ_of_lt {n : ℕ} {s : State} {T : State → ℕ} (
 
 -- The facts on one pass, by induction on the limit.
 private theorem tablePass_props (n : ℕ) (s : State) (T : State → ℕ) :
-    T ≤ (tablePass P actions n s T).2.1 ∧
-    (∀ u, n ≤ T u → (tablePass P actions n s T).2.1 u = T u ∧
-      (tablePass P actions n s T).2.2 u = 0) ∧
     (∀ u, T u + (tablePass P actions n s T).2.2 u ≤ (tablePass P actions n s T).2.1 u ∧
       (tablePass P actions n s T).2.1 u ≤ max (T u) (if u = s then n else n - 1)) ∧
+    (tablePass P actions n s T).2.2 s ≤ min n 1 ∧
     ((tablePass P actions n s T).1 = none →
       (¬ P.goal s ∧ (n = 0 ∨ n ≤ (tablePass P actions n s T).2.1 s)) ∧
         ∀ E, ClosedOn P E T → ClosedOn P E (tablePass P actions n s T).2.1) := by
@@ -300,16 +268,16 @@ private theorem tablePass_props (n : ℕ) (s : State) (T : State → ℕ) :
   | zero =>
     obtain ⟨h1, h2⟩ := tablePass_zero actions s T
     rw [h1]
-    refine ⟨le_rfl, fun u _ => ⟨rfl, rfl⟩, fun u => ⟨by simp, le_max_left _ _⟩,
+    refine ⟨fun u => ⟨by simp, le_max_left _ _⟩, by simp,
       fun h => ⟨⟨h2.1 h, Or.inl rfl⟩, fun E hE => hE⟩⟩
   | succ n ih =>
     by_cases hg : P.goal s
     · rw [tablePass_succ_of_goal actions T hg]
-      exact ⟨le_rfl, fun u _ => ⟨rfl, rfl⟩, fun u => ⟨by simp, le_max_left _ _⟩,
+      exact ⟨fun u => ⟨by simp, le_max_left _ _⟩, by simp,
         fun h => absurd h (by simp)⟩
     by_cases hT : n + 1 ≤ T s
     · rw [tablePass_succ_of_le actions hg hT]
-      exact ⟨le_rfl, fun u _ => ⟨rfl, rfl⟩, fun u => ⟨by simp, le_max_left _ _⟩,
+      exact ⟨fun u => ⟨by simp, le_max_left _ _⟩, by simp,
         fun _ => ⟨⟨hg, Or.inr hT⟩, fun E hE => hE⟩⟩
     push Not at hT
     rw [tablePass_succ_of_lt actions hg hT]
@@ -318,13 +286,10 @@ private theorem tablePass_props (n : ℕ) (s : State) (T : State → ℕ) :
         Option (P.Solution (P.step s a)) × (State → ℕ) × (State → ℕ) :=
       fun a T' => tablePass P actions n (P.step s a) T' with hf
     set l := @FinEnum.toList _ (actions s)
-    have hmono : ∀ a T', T' ≤ (f a T').2.1 := fun a T' => (ih (P.step s a) T').1
-    have hframe : ∀ a T' u, n ≤ T' u → (f a T').2.1 u = T' u ∧ (f a T').2.2 u = 0 :=
-      fun a T' u hu => (ih (P.step s a) T').2.1 u hu
     have hcount : ∀ a T' u, T' u + (f a T').2.2 u ≤ (f a T').2.1 u ∧
         (f a T').2.1 u ≤ max (T' u) n := by
       intro a T' u
-      obtain ⟨h1, h2⟩ := (ih (P.step s a) T').2.2.1 u
+      obtain ⟨h1, h2⟩ := (ih (P.step s a) T').1 u
       refine ⟨h1, h2.trans (max_le_max le_rfl ?_)⟩
       split_ifs <;> omega
     have hT₁s : T₁ s = n + 1 := by simp [hT₁]
@@ -334,32 +299,21 @@ private theorem tablePass_props (n : ℕ) (s : State) (T : State → ℕ) :
       by_cases hu : u = s
       · rw [hu, hT₁s]; exact hT.le
       · rw [hT₁u u hu]
-    have hvs := visit_frame hframe l T₁ s (by rw [hT₁s]; omega)
-    refine ⟨hTT₁.trans (visit_mono hmono l T₁), fun u hu => ?_, fun u => ?_, fun hnone => ?_⟩
-    · -- An entry at least `n + 1` is not at `s` and stays.
-      have hus : u ≠ s := by rintro rfl; omega
-      obtain ⟨h1, h2⟩ := visit_frame hframe l T₁ u (by rw [hT₁u u hus]; omega)
-      refine ⟨h1.trans (hT₁u u hus), ?_⟩
-      simp [h2, hus]
-    · obtain ⟨h1, h2⟩ := visit_count hcount l T₁ u
-      by_cases hus : u = s
+    -- The children have limit `n`, so they cannot raise the new entry `n + 1` or expand `s`.
+    have hv := visit_count hcount l T₁
+    obtain ⟨hlo, hhi⟩ := hv s
+    rw [hT₁s] at hlo hhi
+    have hvs : (tablePass.visit P s f l T₁).2.1 s = n + 1 := by omega
+    have hcs : (tablePass.visit P s f l T₁).2.2 s = 0 := by omega
+    refine ⟨fun u => ?_, by simp [hcs], fun hnone => ?_⟩
+    · by_cases hus : u = s
       · subst hus
-        refine ⟨?_, ?_⟩
-        · simp only [Pi.add_apply, Pi.single_eq_same]
-          rw [hT₁s] at h1
-          omega
-        · rw [hT₁s] at h2
-          simp only [↓reduceIte]
-          exact h2.trans (max_le (le_max_right _ _) (by omega))
-      · rw [hT₁u u hus] at h1 h2
-        refine ⟨?_, ?_⟩
-        · simp only [Pi.add_apply, Pi.single_apply, hus, ↓reduceIte]
-          omega
-        · simpa [hus] using h2
+        simp only [Pi.add_apply, Pi.single_eq_same, hcs, hvs, ↓reduceIte]
+        omega
+      · simpa [hus, hT₁u u hus] using hv u
     · -- A failing pass: closedness is kept, with the new entry `n + 1` at `s`.
-      obtain ⟨hch, hcl⟩ := visit_fail hmono (fun a T' h => (ih (P.step s a) T').2.2.2 h) l T₁
-        hnone
-      refine ⟨⟨hg, Or.inr (by rw [hvs.1, hT₁s])⟩, fun E hE => ?_⟩
+      obtain ⟨hch, hcl⟩ := visit_fail hcount (fun a T' => (ih (P.step s a) T').2.2) l T₁ hnone
+      refine ⟨⟨hg, Or.inr hvs.ge⟩, fun E hE => ?_⟩
       have hE₁ : ClosedOn P (insert s E) T₁ := by
         intro t ht h1
         have hts : t ≠ s := fun h => ht (h ▸ Set.mem_insert _ _)
@@ -371,7 +325,7 @@ private theorem tablePass_props (n : ℕ) (s : State) (T : State → ℕ) :
       intro t ht h1
       by_cases hts : t = s
       · subst hts
-        rw [hvs.1, hT₁s]
+        rw [hvs]
         refine ⟨hg, fun a => ?_⟩
         obtain ⟨h2, h3⟩ := hch a (FinEnum.mem_toList a)
         exact ⟨h2, by simpa using h3⟩
@@ -415,7 +369,7 @@ theorem tablePass_eq_none_iff (n : ℕ) (s : State) :
     (tablePass P actions n s 0).1 = none ↔ ∀ p : P.Solution s, n < p.1.length := by
   constructor
   · intro hnone p
-    obtain ⟨⟨hg, hn⟩, hcl⟩ := (tablePass_props actions n s 0).2.2.2 hnone
+    obtain ⟨⟨hg, hn⟩, hcl⟩ := (tablePass_props actions n s 0).2.2 hnone
     have hT := hcl ∅ (fun t _ h => absurd h (by simp))
     by_contra hlen
     push Not at hlen
@@ -431,25 +385,6 @@ theorem tablePass_eq_none_iff (n : ℕ) (s : State) :
     | none => rfl
     | some p => exact absurd (tablePass_length_le actions hr) (not_le.2 (h p))
 
--- The start of a pass is expanded at most once, and not at all with limit `0`.
-private theorem tablePass_count_self (n : ℕ) (s : State) (T : State → ℕ) :
-    (tablePass P actions n s T).2.2 s ≤ min n 1 := by
-  cases n with
-  | zero => simp [(tablePass_zero actions s T).1]
-  | succ n =>
-    by_cases hg : P.goal s
-    · simp [tablePass_succ_of_goal actions T hg]
-    by_cases hT : n + 1 ≤ T s
-    · simp [tablePass_succ_of_le actions hg hT]
-    push Not at hT
-    rw [tablePass_succ_of_lt actions hg hT]
-    have hframe : ∀ a T' u, n ≤ T' u → (tablePass P actions n (P.step s a) T').2.1 u = T' u ∧
-        (tablePass P actions n (P.step s a) T').2.2 u = 0 :=
-      fun a T' u hu => (tablePass_props actions n (P.step s a) T').2.1 u hu
-    have h := (visit_frame hframe (@FinEnum.toList _ (actions s))
-      (Function.update T s (n + 1)) s (by simp)).2
-    simp [h]
-
 /-- **From the table $0$, a pass with a table and limit $n$ expands its start at most
 $\min(n, 1)$ times and every other state at most $n - 1$ times.** For a deterministic search
 problem, every limit $n$ and start $s$, the pass with limit $n$ from $s$ and the table equal to $0$
@@ -459,10 +394,11 @@ expanding a state means looking at its successors. With $n = 0$ it expands no st
 Source: derived here. -/
 theorem tablePass_expansions_le (n : ℕ) (s t : State) :
     (tablePass P actions n s 0).2.2 t ≤ if t = s then min n 1 else n - 1 := by
+  obtain ⟨hcount, hself, -⟩ := tablePass_props actions n s 0
   split_ifs with hts
   · subst hts
-    exact tablePass_count_self actions n t 0
-  · obtain ⟨h1, h2⟩ := (tablePass_props actions n s 0).2.2.1 t
+    exact hself
+  · obtain ⟨h1, h2⟩ := hcount t
     simp only [Pi.zero_apply, zero_add, hts, ↓reduceIte, zero_le, max_eq_right] at h1 h2
     exact h1.trans h2
 
