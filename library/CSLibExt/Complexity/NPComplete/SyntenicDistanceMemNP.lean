@@ -10,17 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SyntenicDistanceDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
-import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Fold
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
 
 /-!
 # SYNTENIC DISTANCE belongs to NP
@@ -40,17 +37,14 @@ This module proves `syntenicDistance_mem_NP`: the decision problem `syntenicDist
 --
 -- Moves keep the union of the chromosomes. When the instance is well-formed, fusing all of `G₁`
 -- and splitting into `G₂` gives a move sequence of length below `|G₁| + |G₂|`, so a shortest
--- sequence is short whatever `K` is. Every intermediate list has at most `|G₁|` plus the number
--- of moves chromosomes, each a list of distinct genes of `G₁`, and at most `|G₂|` swaps put the
--- chromosomes in the order of `G₂`.
+-- sequence is short whatever `K` is. In the witness built by `complete` with `m` moves, each
+-- intermediate list has at most `|G₁| + m` chromosomes, each a list of distinct genes of `G₁`.
+-- The final `|G₂|` swap records put the chromosomes in the order of `G₂`.
 
 namespace MetaMathlibExt.Complexity.NPComplete.SyntenicDistance
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit
-  (length_bitEncode_prod length_bitEncode_list_le length_bitEncode_le_of_mem)
-open DecodedInputTests
 
 /-! ### Genomes of chromosome lists and move sequences -/
 
@@ -536,7 +530,7 @@ private theorem build_swaps {U : Finset ℕ} {N : ℕ} : ∀ (G Pre L : Chroms),
     rw [genome_cons] at h
     obtain ⟨A, l, C, rfl, hl, hAC⟩ := split_one h
     have hs' : Small U N (Pre ++ [l] ++ (A ++ C)) :=
-      hs.sub (by simp) (by
+      hs.sub (by simp [Nat.add_assoc]) (by
         intro c hc; simp only [List.mem_append, List.mem_singleton] at hc ⊢; tauto)
     obtain ⟨ss, M, hl', hok, he, hsim, hrs⟩ := build_swaps G (Pre ++ [l]) (A ++ C) hAC hs'
     refine ⟨(Pre, [], C, A, [l], [l], A) :: ss, l :: M, by simp [hl'], ?_, ⟨by simp [before], ?_⟩,
@@ -572,117 +566,75 @@ private theorem linked_iff (G H : Chroms) (rs : List Rec) :
     | cons r rs ih => rw [Linked, List.cons_append, List.forall₂_cons, ih r]
   simpa [endpoint, before, after] using chain (endpoint G) (endpoint H)
 
-section
+private def sameGenes (a b : List ℕ) : Bool :=
+  a.all (fun x => decide (x ∈ b)) && b.all (fun x => decide (x ∈ a))
 
-variable {X α : Type} [BitstringEncoding X] [BitstringEncoding α]
+private def sameChroms (L M : Chroms) : Bool :=
+  decide (L.length = M.length) && (L.zip M).all fun p => sameGenes p.1 p.2
 
-private theorem readFlatten {l : X → List (List α)} (hl : Reads l) :
-    Reads fun x => (l x).flatten := by
-  simpa only [List.flatMap_def, List.map_id] using!
-    MultipleDepotVehicleScheduling.Calc.flatMap hl (g := fun _ => id) Reads.self.snd
+private def check (z : SyntenicDistanceInstance × Cert) : Bool :=
+  let i := z.1
+  let rs := z.2.1 ++ z.2.2
+  decide (0 < i.1.length) && decide (0 < i.2.1.length) &&
+    ((i.1 ++ i.2.1).all fun c => decide (0 < c.length) && decide c.Nodup) &&
+    sameGenes i.1.flatten i.2.1.flatten && decide (z.2.1.length ≤ i.2.2) &&
+    (z.2.1.all fun r =>
+      let p := r.2.2.2.1
+      let q := r.2.2.2.2.1
+      let s := r.2.2.2.2.2.1
+      let t := r.2.2.2.2.2.2
+      decide (p.length = 1) && decide (s.length = 1) && decide (q.length ≤ 1) &&
+        decide (t.length ≤ 1) && (decide (0 < q.length) || decide (0 < t.length)) &&
+        ((p ++ q ++ (s ++ t)).all fun c => decide (0 < c.length)) &&
+        sameGenes (p ++ q).flatten (s ++ t).flatten) &&
+    (z.2.2.all fun r => sameChroms r.2.2.2.2.2.1 r.2.2.2.2.1 &&
+      sameChroms r.2.2.2.2.2.2 r.2.2.2.1) &&
+    ((endpoint i.1 :: rs).zip (rs ++ [endpoint i.2.1])).all fun p =>
+      sameChroms (after p.1) (before p.2)
 
-private theorem readAppend {l m : X → List α} (hl : Reads l) (hm : Reads m) :
-    Reads fun x => l x ++ m x := by
-  simpa using readFlatten (BusRouting.Reads.cons hl (MultipleDepotVehicleScheduling.Calc.single hm))
+private theorem check_iff (i : SyntenicDistanceInstance) (c : Cert) :
+    check (i, c) = true ↔ accept i c := by
+  have zip {A : Type} (R : A → A → Prop) (l m : List A) :
+      List.Forall₂ R l m ↔ l.length = m.length ∧ ∀ p ∈ l.zip m, R p.1 p.2 := by
+    simp only [List.forall₂_iff_zip, Prod.forall]
+  simp only [check, sameChroms, sameGenes, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+    decide_eq_true_eq, List.length_pos_iff, accept, WellFormed, MoveOK, SwapOK, linked_iff, Sim,
+    zip, List.length_cons, List.length_append, List.length_nil, Nat.zero_add, true_and, eq_self,
+    Finset.Subset.antisymm_iff, Finset.subset_iff, List.mem_toFinset, and_assoc]
 
-private theorem checkNonempty {l : X → List α} (hl : Reads l) : Checks fun x => l x ≠ [] := by
-  simpa using (Checks.lengthEq hl (Reads.const 0)).not
+attribute [local fun_prop] PolyRaw PolyRaw.id PolyRaw.comp PolyRaw.const PolyRaw.pair PolyRaw.cons
+  PolyRaw.append PolyRaw.fst PolyRaw.snd PolyRaw.zip PolyRaw.flatten PolyRaw.length PolyRaw.listMap
+  PolyRaw.le PolyRaw.lt PolyRaw.eqNat PolyRaw.listPairwise
 
-private theorem checkGenes {l m : X → List ℕ} (hl : Reads l) (hm : Reads m) :
-    Checks fun x => (l x).toFinset = (m x).toFinset := by
-  simp only [Finset.Subset.antisymm_iff, Finset.subset_iff, List.mem_toFinset]
-  apply Checks.and
-  · apply Checks.all hl
-    exact Checks.mem Reads.self.snd hm.lift
-  · apply Checks.all hm
-    exact Checks.mem Reads.self.snd hl.lift
-
-private theorem checkSim {l m : X → Chroms} (hl : Reads l) (hm : Reads m) :
-    Checks fun x => Sim (l x) (m x) := by
-  unfold Sim
-  apply BusRouting.Reads.zip hl hm
-  exact checkGenes Reads.self.snd.fst Reads.self.snd.snd
-
-private theorem checkWellFormed {i : X → SyntenicDistanceInstance} (hi : Reads i) :
-    Checks fun x => WellFormed (i x) := by
-  unfold WellFormed
-  apply Checks.and (checkNonempty hi.fst)
-  apply Checks.and (checkNonempty hi.snd.fst)
-  apply Checks.and
-  · apply Checks.all (readAppend hi.fst hi.snd.fst)
-    apply Checks.and (checkNonempty Reads.self.snd)
-    refine ⟨_, BanksWinner.polyNodupNat polyAfterFrame, fun h => ?_⟩
-    simp [(decode_pair_fields h).2]
-  exact checkGenes (readFlatten hi.fst) (readFlatten hi.snd.fst)
-
-private theorem checkMove {r : X → Rec} (hr : Reads r) : Checks fun x => MoveOK (r x) := by
-  have p := hr.snd.snd.snd.fst
-  have q := hr.snd.snd.snd.snd.fst
-  have s := hr.snd.snd.snd.snd.snd.fst
-  have t := hr.snd.snd.snd.snd.snd.snd
-  have pq := readAppend p q
-  have st := readAppend s t
-  unfold MoveOK
-  apply Checks.and (Checks.lengthEq p (Reads.const 1))
-  apply Checks.and (Checks.lengthEq s (Reads.const 1))
-  apply Checks.and (Checks.lengthLe q (Reads.const 1))
-  apply Checks.and (Checks.lengthLe t (Reads.const 1))
-  apply Checks.and ((checkNonempty q).or (checkNonempty t))
-  apply Checks.and
-  · apply Checks.all (readAppend pq st)
-    exact checkNonempty Reads.self.snd
-  exact checkGenes (readFlatten pq) (readFlatten st)
-
-private theorem checkLinked {g h : X → Chroms} {rs : X → List Rec}
-    (hg : Reads g) (hh : Reads h) (hr : Reads rs) : Checks fun x => Linked (g x) (rs x) (h x) := by
-  have he := Reads.const (α := X)
-    (([], [], [], [], [], []) : Chroms × Chroms × Chroms × Chroms × Chroms × Chroms)
-  simp only [linked_iff, endpoint]
-  apply BusRouting.Reads.zip (BusRouting.Reads.cons (hg.pair he) hr)
-    (BusRouting.Reads.snoc hr (hh.pair he))
-  have z := (Reads.self (α := X × Rec × Rec)).snd
-  have r := z.fst
-  have s := z.snd
-  exact checkSim
-    (readAppend (readAppend (readAppend (readAppend r.fst r.snd.snd.snd.snd.snd.fst) r.snd.fst)
-      r.snd.snd.snd.snd.snd.snd) r.snd.snd.fst)
-    (readAppend (readAppend (readAppend (readAppend s.fst s.snd.snd.snd.fst) s.snd.fst)
-      s.snd.snd.snd.snd.fst) s.snd.snd.fst)
-
-end
-
-private theorem checkPoly : Checks fun z : SyntenicDistanceInstance × Cert => accept z.1 z.2 := by
-  have z := Reads.self (α := SyntenicDistanceInstance × Cert)
-  unfold accept
-  apply Checks.and (checkWellFormed z.fst)
-  apply Checks.and (Checks.lengthLe z.snd.fst z.fst.snd.snd)
-  apply Checks.and
-  · apply Checks.all z.snd.fst
-    exact checkMove Reads.self.snd
-  apply Checks.and
-  · apply Checks.all z.snd.snd
-    unfold SwapOK
-    have r := (Reads.self (α := (SyntenicDistanceInstance × Cert) × Rec)).snd
-    exact (checkSim r.snd.snd.snd.snd.snd.fst r.snd.snd.snd.snd.fst).and
-      (checkSim r.snd.snd.snd.snd.snd.snd r.snd.snd.snd.fst)
-  exact checkLinked z.fst.fst z.fst.snd.fst (readAppend z.snd.fst z.snd.snd)
+private theorem checkPoly : PolyRaw check := by
+  have band : PolyRaw (fun p : Bool × Bool => p.1 && p.2) := .boolOp Bool.and .fst .snd
+  have bor : PolyRaw (fun p : Bool × Bool => p.1 || p.2) := .boolOp Bool.or .fst .snd
+  have neg : PolyRaw (fun b : Bool => !b) := .of_bool (isPolyTime_fun_not isPolyTime_fun_id)
+  have distinct (l : List ℕ) : decide l.Nodup =
+      decide (l.Pairwise fun x y => (!decide (x = y)) = true) := by
+    simp [List.nodup_iff_pairwise_ne]
+  -- Map the predicate over the list, then test the resulting bits with `isPolyTime_all`.
+  let every := fun bs : List Bool => bs.all id
+  have he : PolyRaw every := .of_bits
+    (isPolyTime_all (p := fun _ b => b) isPolyTime_fun_id isPolyTime_prod_snd)
+  have all {α : Type} (l : List α) (p : α → Bool) : l.all p = every (l.map p) := by
+    simp [every, List.all_map]
+  have mem (x : ℕ) (l : List ℕ) : decide (x ∈ l) = l.any (fun y => decide (y = x)) := by
+    rw [Bool.eq_iff_iff]
+    simp
+  unfold check sameChroms sameGenes endpoint before after
+  simp only [distinct, mem, List.any_eq_not_all_not, all]
+  fun_prop
 
 -- Keep the executable check on raw pairs for the certificate examples.
 private def certCheck (x w : List Bool) : Bool :=
   (bitDecode (α := Cert) w).any fun c =>
-    (bitDecode (α := SyntenicDistanceInstance) x).any fun i => by
-      letI : Decidable (accept i c) := by
-        have zip {A : Type} (R : A → A → Prop) (l m : List A) :
-            List.Forall₂ R l m ↔ l.length = m.length ∧ ∀ p ∈ l.zip m, R p.1 p.2 := by
-          simp only [List.forall₂_iff_zip, Prod.forall]
-        simp only [accept, WellFormed, MoveOK, SwapOK, linked_iff, Sim, zip]
-        infer_instance
-      exact decide (accept i c)
+    (bitDecode (α := SyntenicDistanceInstance) x).any fun i => check (i, c)
 
 private theorem certCheck_iff {x w : List Bool} : certCheck x w = true ↔
     ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ accept i c := by
   cases hx : bitDecode (α := SyntenicDistanceInstance) x <;>
-    cases hw : bitDecode (α := Cert) w <;> simp [certCheck, hx, hw]
+    cases hw : bitDecode (α := Cert) w <;> simp [certCheck, hx, hw, check_iff]
 
 /-! ### Short certificates -/
 
@@ -695,7 +647,7 @@ private theorem chrom_len {U : Finset ℕ} {B : ℕ} (hB : ∀ a ∈ U, a.size �
 
 private theorem small_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size ≤ B) {L : Chroms}
     (h : Small U N L) : (bitEncode L).length ≤ N * (2 * (U.card * (2 * B + 1)) + 1) :=
-  (length_bitEncode_list_le (l := L) fun c hc => chrom_len hB (h.2 c hc).1 (h.2 c hc).2).trans
+  (PolyRaw.length_encode_list_le L _ fun c hc => chrom_len hB (h.2 c hc).1 (h.2 c hc).2).trans
     (Nat.mul_le_mul_right _ h.1)
 
 private theorem rec_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size ≤ B) {r : Rec}
@@ -710,33 +662,38 @@ private theorem rec_len {U : Finset ℕ} {B N : ℕ} (hB : ∀ a ∈ U, a.size �
   have := small_len hB hq
   have := small_len hB hs
   have := small_len hB ht
-  simp only [length_bitEncode_prod]
+  simp only [PolyRaw.length_encode_prod]
   dsimp only at *
   generalize N * (2 * (U.card * (2 * B + 1)) + 1) = K at *
   omega
 
-private theorem complete {x : List Bool} {i : SyntenicDistanceInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : SyntenicDistanceFeasible i) :
-    ∃ c : Cert, accept i c ∧ (bitEncode c).length ≤ 3000 * (x.length + 1) ^ 4 := by
+-- For a yes-instance encoded in `n` bits, `complete` uses at most `2n` moves and `n` swaps.
+private noncomputable def certBound : Polynomial ℕ :=
+  let n := Polynomial.X
+  let record := 13 * (3 * n * (2 * (n * (2 * n + 1)) + 1)) + 6
+  2 * (2 * n * (2 * record + 1)) + 1 + n * (2 * record + 1)
+
+private theorem complete {i : SyntenicDistanceInstance} (hw : WellFormed i)
+    (hf : SyntenicDistanceFeasible i) :
+    ∃ c : Cert, accept i c ∧ (bitEncode c).length ≤ certBound.eval (bitEncode i).length := by
   obtain ⟨m, hmK, hm, p⟩ := short_path hw hf
-  have hG : i.1.length ≤ x.length := decoded_fst_list_length_le hx
-  have hH : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  have hm' : m ≤ 2 * x.length := by rw [two_mul]; exact hm.trans (Nat.add_le_add hG hH)
-  have hN : i.1.length + m ≤ 3 * x.length := by omega
-  have hfirst := (decode_pair_fields hx).1
-  have hlen : (firstFrame x).length ≤ x.length := by have := length_frames x; omega
-  have hU : i.1.flatten.toFinset.card ≤ x.length := by
+  set n := (bitEncode i).length
+  have hlen := PolyRaw.length_encode_fst_le i
+  have hG : i.1.length ≤ n := (PolyRaw.length_le_encode_list _).trans hlen
+  have hH : i.2.1.length ≤ n := (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  have hm' : m ≤ 2 * n := by rw [two_mul]; exact hm.trans (Nat.add_le_add hG hH)
+  have hN : i.1.length + m ≤ 3 * n := by omega
+  have hU : i.1.flatten.toFinset.card ≤ n := by
     refine (List.toFinset_card_le _).trans ?_
     rw [List.length_flatten]
-    exact (sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hfirst).trans hlen
-  have hB : ∀ a ∈ i.1.flatten.toFinset, a.size ≤ x.length + 1 := by
+    exact (sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
+      (bitDecode_bitEncode i.1)).trans hlen
+  have hB : ∀ a ∈ i.1.flatten.toFinset, a.size ≤ n := by
     intro a ha
     obtain ⟨c, hc, hac⟩ := List.mem_flatten.mp (List.mem_toFinset.mp ha)
-    have := FlowShopScheduling.Verification.decoded_rows_encode_length_le hfirst
-    have := length_bitEncode_le_of_mem hc
-    have h := length_bitEncode_le_of_mem hac
-    rw [BinaryNatEncoding.length_bitEncode] at h
-    omega
+    rw [← BinaryNatEncoding.length_bitEncode]
+    exact (PolyRaw.length_encode_mem_le hac).trans ((PolyRaw.length_encode_mem_le hc).trans hlen)
   have h₁ : Small i.1.flatten.toFinset (i.1.length + m) i.1 :=
     ⟨by omega, fun c hc => ⟨(hw.2.2.1 c (List.mem_append_left _ hc)).2, fun a ha =>
       List.mem_toFinset.mpr (List.mem_flatten.mpr ⟨c, hc, ha⟩)⟩⟩
@@ -744,42 +701,35 @@ private theorem complete {x : List Bool} {i : SyntenicDistanceInstance} (hx : bi
   obtain ⟨ss, M', hl', hsok, he', hsim, hrs'⟩ := build_swaps i.2.1 [] M hg (by simpa using hsm)
   refine ⟨(ms, ss), ⟨hw, hl ▸ hmK, hok, hsok, linked_of_exact (Sim.refl _)
     (he.append (by simpa using he')) hsim⟩, ?_⟩
-  have e₁ := length_bitEncode_list_le (l := ms) fun r hr => rec_len hB (hrs r hr)
-  have e₂ := length_bitEncode_list_le (l := ss) fun r hr => rec_len hB (hrs' r hr)
+  have e₁ := PolyRaw.length_encode_list_le ms _ fun r hr => rec_len hB (hrs r hr)
+  have e₂ := PolyRaw.length_encode_list_le ss _ fun r hr => rec_len hB (hrs' r hr)
   rw [hl] at e₁
   rw [hl'] at e₂
-  rw [length_bitEncode_prod]
-  set n := x.length
-  have hR : 13 * ((i.1.length + m) * (2 * (i.1.flatten.toFinset.card * (2 * (n + 1) + 1)) + 1))
-      + 6 ≤ 13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6 := by
-    gcongr
-  generalize 13 * ((i.1.length + m) * (2 * (i.1.flatten.toFinset.card * (2 * (n + 1) + 1)) + 1))
-    + 6 = R at e₁ e₂ hR
-  calc 2 * (bitEncode ms).length + 1 + (bitEncode ss).length
-      ≤ 2 * (m * (2 * R + 1)) + 1 + i.2.1.length * (2 * R + 1) := by omega
-    _ ≤ 2 * (2 * n * (2 * (13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6) + 1)) + 1 +
-        n * (2 * (13 * (3 * n * (2 * (n * (2 * (n + 1) + 1)) + 1)) + 6) + 1) := by gcongr
-    _ ≤ 3000 * (n + 1) ^ 4 := by nlinarith [Nat.zero_le n, Nat.zero_le (n ^ 2), Nat.zero_le (n ^ 3)]
+  rw [PolyRaw.length_encode_prod]
+  refine (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 e₁) 1) e₂).trans ?_
+  simp only [certBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_one, Polynomial.eval_ofNat]
+  gcongr
 
 /-- **SYNTENIC DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem syntenicDistance_mem_NP :
     syntenicDistanceDec ∈ Cslib.Complexity.NP := by
   classical
-  have chroms : PolyDecodable Chroms := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have inst : PolyDecodable SyntenicDistanceInstance :=
-    polyDecodable_prod chroms (polyDecodable_prod chroms polyDecodable_nat)
-  have rc : PolyDecodable Rec := polyDecodable_prod chroms (polyDecodable_prod chroms
-    (polyDecodable_prod chroms (polyDecodable_prod chroms (polyDecodable_prod chroms
-      (polyDecodable_prod chroms chroms)))))
-  have cert : PolyDecodable Cert := polyDecodable_prod (polyDecodable_list rc)
-    (polyDecodable_list rc)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ SyntenicDistanceFeasible i)
-    (check := accept) inst cert (Polynomial.C 3000 * (Polynomial.X + 1) ^ 4)
-    (fun x => ?_) checkPoly (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  have hc := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  have rc : PolyCanonical Rec := by repeat' first | exact hc | apply polyCanonical_prod
+  have rd : PolyDecodable Rec := by repeat' first | exact hd | apply polyDecodable_prod
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ SyntenicDistanceFeasible i)
+    (polyCanonical_prod hc (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod hd (polyDecodable_prod hd polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list rc) (polyCanonical_list rc))
+    (polyDecodable_prod (polyDecodable_list rd) (polyDecodable_list rd))
+    (fun x => ?_) checkPoly (fun i c h => sound ((check_iff i c).mp h))
+    certBound (fun i hg => ?_)
   · cases hx : bitDecode (α := SyntenicDistanceInstance) x <;> simp [syntenicDistanceDec, hx]
-  · obtain ⟨c, ha, hl⟩ := complete hx hg.1 hg.2
-    exact ⟨c, ha, by simpa using hl⟩
+  · obtain ⟨c, ha, hl⟩ := complete hg.1 hg.2
+    exact ⟨c, (check_iff i c).mpr ha, hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SyntenicDistance
 
