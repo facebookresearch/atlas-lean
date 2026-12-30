@@ -28,39 +28,29 @@ namespace MathlibExt.GraphTheory.KirchhoffEffectiveResistanceWanted
 open MathlibExt.Combinatorics.SimpleGraph.MatrixTreeWanted
 open Matrix
 
+/-- For a simple graph `G` on a finite vertex set and any set `S` of unordered pairs of vertices,
+the number of spanning trees of `G` with no edge in `S` is the number of spanning trees of
+`G.deleteEdges S`. -/
+private theorem card_trees_disjoint {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (S : Set (Sym2 V)) [DecidableRel (G.deleteEdges S).Adj] :
+    Nat.card {T : {T : G.Subgraph // IsSpanningTree T} // Disjoint T.1.edgeSet S} =
+      numSpanningTrees (G.deleteEdges S) := by
+  rw [numSpanningTrees_eq_card_trees]
+  refine Nat.card_congr (((spanningTreeSubgraphEquiv G).subtypeEquiv
+    (q := fun K => Disjoint K.1.edgeSet S) fun _ => Iff.rfl).trans
+      ((Equiv.subtypeSubtypeEquivSubtypeInter _ fun K : SimpleGraph V => Disjoint K.edgeSet S).trans
+        (Equiv.subtypeEquivRight fun K => ?_)))
+  rw [SimpleGraph.deleteEdges, le_sdiff, SimpleGraph.disjoint_fromEdgeSet, and_right_comm]
+
 private theorem card_trees_delete_edge_add {V : Type*} [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (u v : V) [DecidableRel (G.deleteEdges {s(u, v)}).Adj] :
     Nat.card {T : G.Subgraph // IsSpanningTree T ∧ T.Adj u v} +
         numSpanningTrees (G.deleteEdges {s(u, v)}) = numSpanningTrees G := by
   classical
-  let S := {T : G.Subgraph // IsSpanningTree T}
-  let p : S → Prop := fun T => T.1.Adj u v
-  let A := {H : SimpleGraph V // H ≤ G ∧ H.IsTree}
-  let H := G.deleteEdges {s(u, v)}
-  have hle (K : SimpleGraph V) : K ≤ H ↔ K ≤ G ∧ ¬ K.Adj u v := by
-    constructor
-    · intro h
-      exact ⟨h.trans (G.deleteEdges_le _), fun huv => (SimpleGraph.deleteEdges_adj.mp (h huv)).2
-        (Set.mem_singleton _)⟩
-    · rintro ⟨h, huv⟩ a b hab
-      refine SimpleGraph.deleteEdges_adj.mpr ⟨h hab, ?_⟩
-      simp only [Set.mem_singleton_iff, Sym2.eq_iff]
-      rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · exact huv hab
-      · exact huv hab.symm
-  have havoid : {T : S // ¬ p T} ≃ {K : SimpleGraph V // K ≤ H ∧ K.IsTree} := by
-    refine ((spanningTreeSubgraphEquiv G).subtypeEquiv
-      (q := fun K : A => ¬ K.1.Adj u v) (fun _ => Iff.rfl)).trans ?_
-    refine (Equiv.subtypeSubtypeEquivSubtypeInter
-      (fun K : SimpleGraph V => K ≤ G ∧ K.IsTree) (fun K => ¬ K.Adj u v)).trans
-      (Equiv.subtypeEquivRight ?_)
-    intro K
-    rw [hle]
-    tauto
-  have hin := Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter
-    (IsSpanningTree (G := G)) (fun T => T.Adj u v))
-  rw [numSpanningTrees_eq_card_trees H, ← Nat.card_congr havoid, ← hin, ← Nat.card_sum]
-  exact Nat.card_congr (Equiv.sumCompl p)
+  rw [← card_trees_disjoint, ← Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter
+    (IsSpanningTree (G := G)) fun T => T.Adj u v), ← Nat.card_sum]
+  simp only [Set.disjoint_singleton_right, SimpleGraph.Subgraph.mem_edgeSet]
+  exact Nat.card_congr (Equiv.sumCompl fun T : {T : G.Subgraph // IsSpanningTree T} => T.1.Adj u v)
 
 private theorem det_grounded_lapMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
@@ -79,130 +69,27 @@ section WeightedMatrixTree
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- Determinant after replacing one row by the row plus a multiple of `u`. -/
-private theorem det_updateRow_add_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Matrix ι ι ℝ) (i : ι) (u : ι → ℝ) (t : ℝ) :
-    (M.updateRow i (M i + t • u)).det = M.det + t * (M.updateRow i u).det := by
-  rw [Matrix.det_updateRow_add, Matrix.updateRow_eq_self, Matrix.det_updateRow_smul]
-
-/-- Determinant after replacing two distinct rows by rows plus multiples of `u` and `-u`:
-the quadratic term vanishes because the two new rows are proportional. -/
-private theorem det_updateRow_add_smul_neg {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (M : Matrix ι ι ℝ) {i j : ι} (hij : i ≠ j) (u : ι → ℝ) (t : ℝ) :
-    (M.updateRow i (M i + t • u) |>.updateRow j (M j + t • (-u))).det =
-      M.det + t * ((M.updateRow i u).det - (M.updateRow j u).det) := by
-  have hN := det_updateRow_add_smul M i u t
-  have hcommA : (M.updateRow i (M i + t • u)).updateRow j (M j) =
-      M.updateRow i (M i + t • u) := by
-    rw [Matrix.updateRow_comm M hij, Matrix.updateRow_eq_self]
-  have hmain : (M.updateRow i (M i + t • u) |>.updateRow j (M j + t • (-u))).det =
-      (M.updateRow i (M i + t • u)).det +
-        t * ((M.updateRow i (M i + t • u)).updateRow j (-u)).det := by
-    rw [Matrix.det_updateRow_add, hcommA, Matrix.det_updateRow_smul]
-  rw [hmain, hN]
-  have hzero : ((M.updateRow i (M i + t • u)).updateRow j (-u)).det =
-      - (M.updateRow j u).det := by
-    have hcommB : (M.updateRow i (M i + t • u)).updateRow j (-u) =
-        (M.updateRow j (-u)).updateRow i (M i + t • u) :=
-      Matrix.updateRow_comm M hij _ _
-    have hcommC : (M.updateRow j (-u)).updateRow i (M i) = M.updateRow j (-u) := by
-      rw [Matrix.updateRow_comm M hij.symm, Matrix.updateRow_eq_self]
-    have hstep : ((M.updateRow i (M i + t • u)).updateRow j (-u)).det =
-        (M.updateRow j (-u)).det +
-          t * ((M.updateRow j (-u)).updateRow i u).det := by
-      rw [hcommB, Matrix.det_updateRow_add, hcommC, Matrix.det_updateRow_smul]
-    rw [hstep]
-    have hdet0 : ((M.updateRow j (-u)).updateRow i u).det = 0 := by
-      have hcommD : (M.updateRow j (-u)).updateRow i u =
-          (M.updateRow i u).updateRow j (-u) :=
-        Matrix.updateRow_comm M hij.symm _ _
-      have hneg : (-u : ι → ℝ) = (-1 : ℝ) • u := by
-        funext k; simp [Pi.neg_apply]
-      rw [hcommD, hneg, Matrix.det_updateRow_smul]
-      have hrow : ((M.updateRow i u).updateRow j u) i = ((M.updateRow i u).updateRow j u) j := by
-        simp [hij]
-      rw [Matrix.det_zero_of_row_eq hij hrow, mul_zero]
-    rw [hdet0, mul_zero, add_zero]
-    have hneg : (-u : ι → ℝ) = (-1 : ℝ) • u := by
-      funext k; simp [Pi.neg_apply]
-    rw [hneg, Matrix.det_updateRow_smul]
-    ring
-  rw [hzero]
-  ring
-
-/-- The network Laplacian entry is affine in each conductance. -/
-private theorem weightedLaplacianEntry_update_affine (c : Sym2 V → ℝ) (e₀ : Sym2 V) (t : ℝ)
-    (u v : V) :
-    (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c e₀ t) s(u, y)
-      else if G.Adj u v then -(Function.update c e₀ t) s(u, v) else 0)
-    = (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c e₀ 0) s(u, y)
-      else if G.Adj u v then -(Function.update c e₀ 0) s(u, v) else 0)
-      + t * ((if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c e₀ 1) s(u, y)
-      else if G.Adj u v then -(Function.update c e₀ 1) s(u, v) else 0)
-      - (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c e₀ 0) s(u, y)
-      else if G.Adj u v then -(Function.update c e₀ 0) s(u, v) else 0)) := by
-  have hpoint : ∀ e : Sym2 V, Function.update c e₀ t e =
-      Function.update c e₀ 0 e +
-        t * (Function.update c e₀ 1 e - Function.update c e₀ 0 e) := by
-    intro e
-    by_cases he : e = e₀
-    · subst he
-      simp only [Function.update_self]
-      ring
-    · have h1 : Function.update c e₀ t e = c e := Function.update_of_ne he t c
-      have h2 : Function.update c e₀ 0 e = c e := Function.update_of_ne he 0 c
-      have h3 : Function.update c e₀ 1 e = c e := Function.update_of_ne he 1 c
-      rw [h1, h2, h3]
-      ring
-  by_cases huv : u = v
-  · subst huv
-    simp only [↓reduceIte]
-    have hsum : (∑ y ∈ G.neighborFinset u, (Function.update c e₀ t) s(u, y)) =
-        ∑ y ∈ G.neighborFinset u, ((Function.update c e₀ 0) s(u, y) +
-          t * ((Function.update c e₀ 1) s(u, y) - (Function.update c e₀ 0) s(u, y))) :=
-      Finset.sum_congr rfl fun y _ => hpoint _
-    rw [hsum, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
-  · simp only [huv, ↓reduceIte]
-    by_cases hadj : G.Adj u v
-    · simp only [hadj, ↓reduceIte]
-      rw [hpoint]
-      ring
-    · simp only [hadj, ↓reduceIte]
-      ring
-
-/-- The difference between the Laplacian entries at conductances `1` and `0` on one
-unordered pair `s(a, b)` is supported on the rows and columns of `a` and `b`. -/
-private theorem diffEntry_eq (c : Sym2 V → ℝ) {a b : V} (hab : a ≠ b) (x : V)
-    (i j : {y : V // y ≠ x}) :
-    (if i.1 = j.1 then ∑ y ∈ G.neighborFinset i.1, (Function.update c s(a, b) 1) s(i.1, y)
-      else if G.Adj i.1 j.1 then -(Function.update c s(a, b) 1) s(i.1, j.1) else 0)
-    - (if i.1 = j.1 then ∑ y ∈ G.neighborFinset i.1, (Function.update c s(a, b) 0) s(i.1, y)
-      else if G.Adj i.1 j.1 then -(Function.update c s(a, b) 0) s(i.1, j.1) else 0)
-    = if i.1 = a then (if j.1 = a then (if G.Adj a b then (1:ℝ) else 0)
-        else if j.1 = b then -(if G.Adj a b then (1:ℝ) else 0) else 0)
-      else if i.1 = b then (if j.1 = b then (if G.Adj a b then (1:ℝ) else 0)
-        else if j.1 = a then -(if G.Adj a b then (1:ℝ) else 0) else 0)
-      else 0 := by
-  by_cases hij : i.1 = j.1
-  · have hdiff (e : Sym2 V) : Function.update c s(a, b) 1 e - Function.update c s(a, b) 0 e =
-        if e = s(a, b) then (1 : ℝ) else 0 := by
-      simp only [Function.update_apply]
-      split <;> simp
-    simp only [← hij, ↓reduceIte, ← Finset.sum_sub_distrib, hdiff, Sym2.eq_iff]
-    by_cases hia : i.1 = a
-    · simp [hia, hab, Finset.sum_ite_eq']
-    by_cases hib : i.1 = b
-    · simp [hib, hab.symm, Finset.sum_ite_eq', G.adj_comm b a]
-    · simp [hia, hib]
-  · simp only [hij, ↓reduceIte]
-    by_cases he : s(i.1, j.1) = s(a, b)
-    · rw [he, Function.update_self, Function.update_self]
-      rcases Sym2.eq_iff.mp he with ⟨hia, hjb⟩ | ⟨hib, hja⟩
-      · simp [hia, hjb, hab.symm, neg_ite]
-      · simp [hib, hja, hab, hab.symm, G.adj_comm b a, neg_ite]
-    · rw [Function.update_of_ne he, Function.update_of_ne he, sub_self]
-      rw [Sym2.eq_iff] at he
-      grind
+/-- For a square real matrix `M` with a finite index type, real vectors `u` and `v` and a real
+number `t`, the determinant of `M + t • u vᵀ` is `det M` plus `t` times the determinant of `M`
+bordered by the column `-u`, the row `v` and the corner entry `0`. In particular it is affine in
+`t`. -/
+private theorem det_add_smul_vecMulVec_eq_border {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : Matrix ι ι ℝ) (u v : ι → ℝ) (t : ℝ) :
+    (M + t • vecMulVec u v).det =
+      M.det + t * (fromBlocks M (replicateCol Unit (-u)) (replicateRow Unit v) 0).det := by
+  let N : Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℝ := fromBlocks M 0 (replicateRow Unit v) 1
+  have h₀ : N.updateCol (.inr ()) (Sum.elim 0 1) = N := by
+    ext (i | i) (j | j) <;> simp [N]
+  have h₁ : N.updateCol (.inr ()) (Sum.elim (-u) 0) =
+      fromBlocks M (replicateCol Unit (-u)) (replicateRow Unit v) 0 := by
+    ext (i | i) (j | j) <;> simp [N]
+  have h : fromBlocks M (replicateCol Unit (t • -u)) (replicateRow Unit v) 1 =
+      N.updateCol (.inr ()) ((Sum.elim 0 1 : ι ⊕ Unit → ℝ) + t • Sum.elim (-u) 0) := by
+    ext (i | i) (j | j) <;> simp [N]
+  have := congrArg det h
+  rwa [det_updateCol_add, det_updateCol_smul, h₀, h₁, det_fromBlocks_one₂₂, ← vecMulVec_eq,
+    smul_neg, neg_vecMulVec, smul_vecMulVec, sub_neg_eq_add, det_fromBlocks_zero₁₂, det_one,
+    mul_one] at this
 
 /-- The reduced weighted Laplacian: the dart-multigraph Laplacian with the row and
 column of `x` removed. -/
@@ -212,92 +99,37 @@ private noncomputable def reducedWeightedLaplacian (c : Sym2 V → ℝ) (x : V) 
     (fun d => c d.edge / 2)).submatrix (Subtype.val : {y : V // y ≠ x} → V)
     (Subtype.val : {y : V // y ≠ x} → V)
 
-/-- Entries of the reduced weighted Laplacian. -/
-private theorem reducedLaplacian_entry (c : Sym2 V → ℝ) (x : V)
-    (i j : {y : V // y ≠ x}) :
-    reducedWeightedLaplacian G c x i j
-    = if i.1 = j.1 then ∑ y ∈ G.neighborFinset i.1, c s(i.1, y)
-      else if G.Adj i.1 j.1 then -c s(i.1, j.1) else 0 := by
-  change ((EndpointMapMultigraph.laplacian (fun d : G.Dart => d.fst) (fun d : G.Dart => d.snd)
-    (fun d => c d.edge / 2)).submatrix (Subtype.val : {y : V // y ≠ x} → V)
-    (Subtype.val : {y : V // y ≠ x} → V)) i j = _
-  rw [Matrix.submatrix_apply, EndpointMapMultigraph.laplacian_dart_apply]
+/-- Let `H` be a graph on the finite vertex set of `G` such that every edge of `H` is an edge of
+`G`. If the conductances `c` are `1` on the edges of `H` and `0` on the other edges of `G`, then the
+weighted Laplacian of `G` with the row and column of `x` removed is the Laplacian matrix of `H` with
+the same row and column removed. -/
+private theorem reducedWeightedLaplacian_eq_lapMatrix (H : SimpleGraph V) [DecidableRel H.Adj]
+    (c : Sym2 V → ℝ) (x : V)
+    (hH : ∀ u v, (if G.Adj u v then c s(u, v) else 0) = if H.Adj u v then 1 else 0) :
+    reducedWeightedLaplacian G c x = (H.lapMatrix ℝ).submatrix Subtype.val Subtype.val := by
+  rw [reducedWeightedLaplacian, EndpointMapMultigraph.laplacian_dart_eq_diagonal_sub]
+  simp only [hH, ← SimpleGraph.degree_eq_sum_if_adj]
+  rfl
 
-/-- Laplacian entries in the row of `u` do not see the conductance of `s(a, b)` when no
-edge `s(u, w)` of `G` at `u` equals `s(a, b)`. -/
-private theorem entry_update_eq_of_forall_adj_ne (c : Sym2 V → ℝ) {a b : V}
-    {u : V} (hne : ∀ w, G.Adj u w → s(u, w) ≠ s(a, b)) (k : ℝ) (v : V) :
-    (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c s(a, b) k) s(u, y)
-      else if G.Adj u v then -(Function.update c s(a, b) k) s(u, v) else 0)
-    = (if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
-      else if G.Adj u v then -c s(u, v) else 0) := by
-  by_cases huv : u = v
-  · subst huv
-    simp only [↓reduceIte]
-    refine Finset.sum_congr rfl fun y hy => ?_
-    rw [Function.update_of_ne (hne y ((G.mem_neighborFinset u y).mp hy)) k c]
-  · simp only [huv, ↓reduceIte]
-    by_cases hadj : G.Adj u v
-    · simp only [hadj, ↓reduceIte]
-      rw [Function.update_of_ne (hne v hadj) k c]
-    · simp only [hadj, ↓reduceIte]
-
-/-- Laplacian entries in a row whose vertex is not an endpoint of `s(a, b)` do not see
-the conductance of `s(a, b)`. -/
-private theorem entry_update_eq_of_ne (c : Sym2 V → ℝ) {a b : V}
-    {u : V} (hua : u ≠ a) (hub : u ≠ b) (k : ℝ) (v : V) :
-    (if u = v then ∑ y ∈ G.neighborFinset u, (Function.update c s(a, b) k) s(u, y)
-      else if G.Adj u v then -(Function.update c s(a, b) k) s(u, v) else 0)
-    = (if u = v then ∑ y ∈ G.neighborFinset u, c s(u, y)
-      else if G.Adj u v then -c s(u, v) else 0) := by
-  refine entry_update_eq_of_forall_adj_ne G c (fun w _ h => ?_) k v
-  rw [Sym2.eq_iff] at h
-  rcases h with (⟨h1, -⟩ | ⟨h1, -⟩)
-  · exact hua h1
-  · exact hub h1
-
-/-- The row of the reduced Laplacian at vertex `i` for the difference between
-conductance `1` and conductance `0` on the pair `s(a, b)`. -/
-private def updateRowDiff (c : Sym2 V → ℝ) {a b : V} (x : V) (i : V) :
-    {y : V // y ≠ x} → ℝ := fun j =>
-  (if i = j.1 then ∑ y ∈ G.neighborFinset i, (Function.update c s(a, b) 1) s(i, y)
-    else if G.Adj i j.1 then -(Function.update c s(a, b) 1) s(i, j.1) else 0)
-  - (if i = j.1 then ∑ y ∈ G.neighborFinset i, (Function.update c s(a, b) 0) s(i, y)
-    else if G.Adj i j.1 then -(Function.update c s(a, b) 0) s(i, j.1) else 0)
-
-/-- The row differences at the two endpoints of `s(a, b)` are negatives of each other. -/
-private theorem updateRowDiff_neg (c : Sym2 V → ℝ) {a b : V} (hab : a ≠ b) (x : V)
-    (ha : a ≠ x) (hb : b ≠ x) (j : {y : V // y ≠ x}) :
-    updateRowDiff (G := G) c (a := a) (b := b) x b j =
-      - updateRowDiff (G := G) c (a := a) (b := b) x a j := by
-  change (if b = j.1 then ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) 1) s(b, y)
-      else if G.Adj b j.1 then -(Function.update c s(a, b) 1) s(b, j.1) else 0)
-    - (if b = j.1 then ∑ y ∈ G.neighborFinset b, (Function.update c s(a, b) 0) s(b, y)
-      else if G.Adj b j.1 then -(Function.update c s(a, b) 0) s(b, j.1) else 0)
-    = -((if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) 1) s(a, y)
-      else if G.Adj a j.1 then -(Function.update c s(a, b) 1) s(a, j.1) else 0)
-    - (if a = j.1 then ∑ y ∈ G.neighborFinset a, (Function.update c s(a, b) 0) s(a, y)
-      else if G.Adj a j.1 then -(Function.update c s(a, b) 0) s(a, j.1) else 0))
-  have hb := diffEntry_eq (G := G) c hab x (⟨b, hb⟩ : {y : V // y ≠ x}) j
-  have ha := diffEntry_eq (G := G) c hab x (⟨a, ha⟩ : {y : V // y ≠ x}) j
-  dsimp only at hb ha
-  rw [hb, ha]
-  by_cases hja : j.1 = a
-  · simp [hja, hab, hab.symm]
-  · by_cases hjb : j.1 = b
-    · simp [hjb, hab.symm]
-    · simp [hja, hjb]
-
-/-- For row `k` and column `j` distinct from the grounded vertex `x`, the reduced weighted
-Laplacian entry is affine in the conductance of `s(a, b)`. Its slope is the value at `j` of
-`updateRowDiff` for row `k`. -/
-private theorem reducedLaplacian_entry_update_affine (c : Sym2 V → ℝ) {a b : V} (x : V)
-    (s : ℝ) (k j : {y : V // y ≠ x}) :
-    reducedWeightedLaplacian G (Function.update c s(a, b) s) x k j
-      = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x k j
-        + s * updateRowDiff (G := G) c (a := a) (b := b) x k.1 j := by
-  rw [reducedLaplacian_entry, reducedLaplacian_entry]
-  exact weightedLaplacianEntry_update_affine G c s(a, b) s k.1 j.1
+/-- For a dart `d` of the finite graph `G`, changing the conductance of the edge under `d` from `0`
+to a real number `t` adds `t • w wᵀ` to the reduced weighted Laplacian. Here `w` is the column of
+`d` in the oriented incidence matrix, `1` at `d.fst` and `-1` at `d.snd`, with the entry of `x`
+removed. -/
+private theorem reducedWeightedLaplacian_update (c : Sym2 V → ℝ) (d : G.Dart) (x : V) (t : ℝ) :
+    reducedWeightedLaplacian G (Function.update c d.edge t) x =
+      reducedWeightedLaplacian G (Function.update c d.edge 0) x +
+        t • vecMulVec (fun i => (if d.fst = i.1 then 1 else 0) - if d.snd = i.1 then 1 else 0)
+          (fun i => (if d.fst = i.1 then 1 else 0) - if d.snd = i.1 then 1 else 0) := by
+  ext i j
+  rw [Matrix.add_apply, ← sub_eq_iff_eq_add']
+  simp only [reducedWeightedLaplacian, submatrix_apply, EndpointMapMultigraph.laplacian_apply,
+    EndpointMapMultigraph.orientedIncidence_apply, ← Finset.sum_sub_distrib]
+  rw [Fintype.sum_eq_add d d.symm d.symm_ne.symm]
+  · simp [vecMulVec_apply]
+    ring
+  · rintro e ⟨h, h'⟩
+    rw [Function.update_of_ne, Function.update_of_ne, sub_self] <;>
+      simp [SimpleGraph.dart_edge_eq_iff, h, h']
 
 /-- The determinant of the reduced weighted Laplacian is affine in each
 conductance. -/
@@ -307,109 +139,26 @@ private theorem det_reducedWeightedLaplacian_update_affine (c : Sym2 V → ℝ) 
       = (reducedWeightedLaplacian G (Function.update c e₀ 0) x).det
         + t * ((reducedWeightedLaplacian G (Function.update c e₀ 1) x).det
           - (reducedWeightedLaplacian G (Function.update c e₀ 0) x).det) := by
-  refine Sym2.ind ?_ e₀
-  intro a b
-  by_cases hab : a = b
-  · have hne : ∀ u w : V, G.Adj u w → s(u, w) ≠ s(a, b) := by
-      intro u w huw h
-      rw [Sym2.eq_iff] at h
-      rcases h with (⟨h1, h2⟩ | ⟨h1, h2⟩)
-      · exact huw.ne (h1.trans (hab.trans h2.symm))
-      · exact huw.ne (h1.trans (hab.symm.trans h2.symm))
-    have hmat : ∀ k : ℝ, reducedWeightedLaplacian G (Function.update c s(a, b) k) x
-        = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x := by
-      intro k
-      apply Matrix.ext
-      intro i j
-      rw [reducedLaplacian_entry, reducedLaplacian_entry,
-        entry_update_eq_of_forall_adj_ne G c (hne i.1) k j.1,
-        entry_update_eq_of_forall_adj_ne G c (hne i.1) 0 j.1]
-    rw [hmat t, hmat 1]
-    simp
-  · -- By the symmetry `s(a, b) = s(b, a)` we may assume that `b` is not grounded.
-    wlog hbx : b ≠ x generalizing a b with H
-    · have hax : a ≠ x := fun h => hab (h.trans (not_not.mp hbx).symm)
-      rw [Sym2.eq_swap (a := a) (b := b)]
-      exact H b a (Ne.symm hab) hax
-    -- Rows of vertices other than `a` and `b` do not see the conductance of `s(a, b)`.
-    have hother : ∀ (s : ℝ) (k j : {y : V // y ≠ x}), k.1 ≠ a → k.1 ≠ b →
-        reducedWeightedLaplacian G (Function.update c s(a, b) s) x k j
-          = reducedWeightedLaplacian G (Function.update c s(a, b) 0) x k j := by
-      intro s k j hka hkb
-      rw [reducedLaplacian_entry, reducedLaplacian_entry,
-        entry_update_eq_of_ne G c (u := k.1) hka hkb s j.1,
-        entry_update_eq_of_ne G c (u := k.1) hka hkb 0 j.1]
-    by_cases hax : a = x
-    · have hmat : ∀ s : ℝ,
-          reducedWeightedLaplacian G (Function.update c s(a, b) s) x
-            = (reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
-              ⟨b, hbx⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
-                + s • updateRowDiff (G := G) c (a := a) (b := b) x b) := by
-        intro s
-        apply Matrix.ext
-        intro k j
-        by_cases hk : k = ⟨b, hbx⟩
-        · rw [hk]
-          simp only [Matrix.updateRow_apply, ↓reduceIte]
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          exact reducedLaplacian_entry_update_affine G c x s ⟨b, hbx⟩ j
-        · rw [Matrix.updateRow_apply, ite_eq_right hk]
-          exact hother s k j (fun h => k.2 (h.trans hax)) (fun h => hk (Subtype.ext h))
-      rw [hmat t, hmat 1, det_updateRow_add_smul, det_updateRow_add_smul]
-      ring
-    · have hne_ij : (⟨a, hax⟩ : {y : V // y ≠ x}) ≠ ⟨b, hbx⟩ := by
-        intro h
-        exact hab (congrArg Subtype.val h)
-      have hmat : ∀ s : ℝ,
-          reducedWeightedLaplacian G (Function.update c s(a, b) s) x
-            = ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x).updateRow
-              ⟨a, hax⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨a, hax⟩
-                + s • updateRowDiff (G := G) c (a := a) (b := b) x a)).updateRow
-              ⟨b, hbx⟩ ((reducedWeightedLaplacian G (Function.update c s(a, b) 0) x) ⟨b, hbx⟩
-                + s • (-updateRowDiff (G := G) c (a := a) (b := b) x a)) := by
-        intro s
-        apply Matrix.ext
-        intro k j
-        by_cases hka : k = ⟨a, hax⟩
-        · rw [hka]
-          simp only [Matrix.updateRow_apply, hne_ij, ↓reduceIte]
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          exact reducedLaplacian_entry_update_affine G c x s ⟨a, hax⟩ j
-        · by_cases hkb : k = ⟨b, hbx⟩
-          · rw [hkb]
-            simp only [Matrix.updateRow_apply, ↓reduceIte]
-            simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.neg_apply]
-            rw [reducedLaplacian_entry_update_affine G c x s ⟨b, hbx⟩ j,
-              updateRowDiff_neg (G := G) c hab x hax hbx j]
-          · simp only [Matrix.updateRow_apply, ite_eq_right hkb, ite_eq_right hka]
-            exact hother s k j (fun h => hka (Subtype.ext h)) (fun h => hkb (Subtype.ext h))
-      rw [hmat t, hmat 1, det_updateRow_add_smul_neg _ hne_ij,
-        det_updateRow_add_smul_neg _ hne_ij]
-      ring
+  by_cases he : e₀ ∈ G.edgeSet
+  · obtain ⟨d, rfl⟩ : ∃ d : G.Dart, d.edge = e₀ := by
+      induction e₀ using Sym2.ind with
+      | _ a b => exact ⟨⟨(a, b), he⟩, rfl⟩
+    rw [reducedWeightedLaplacian_update G c d x t, reducedWeightedLaplacian_update G c d x 1,
+      det_add_smul_vecMulVec_eq_border, det_add_smul_vecMulVec_eq_border]
+    ring
+  · have h (s : ℝ) : reducedWeightedLaplacian G (Function.update c e₀ s) x =
+        reducedWeightedLaplacian G c x := by
+      have hd (d : G.Dart) : d.edge ≠ e₀ := fun h => he (h ▸ d.edge_mem)
+      simp only [reducedWeightedLaplacian, Function.update_of_ne (hd _)]
+    simp only [h, sub_self, mul_zero, add_zero]
 
 open Classical in
-/-- The weighted spanning-tree sum as a sum over a finset of subgraphs. -/
-private theorem weightedTreeSum_eq_filterSum (c : Sym2 V → ℝ) :
-    (∑ᶠ T : {T : G.Subgraph // IsSpanningTree T}, ∏ᶠ e ∈ T.1.edgeSet, c e)
-      = ∑ T ∈ Finset.univ.filter (fun T : G.Subgraph => IsSpanningTree T),
-        ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, c e := by
-  have : Fintype {T : G.Subgraph // IsSpanningTree T} := Fintype.ofFinite _
-  rw [finsum_eq_sum_of_fintype]
-  refine Finset.sum_bij (fun T _ => T.1) ?_ ?_ ?_ ?_
-  · intro T _
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, T.2⟩
-  · intro T₁ _ T₂ _ h
-    exact Subtype.ext h
-  · intro T hT
-    rw [Finset.mem_filter] at hT
-    exact ⟨⟨T, hT.2⟩, Finset.mem_univ _, rfl⟩
-  · intro T _
-    have : Fintype ↥T.1.edgeSet := Fintype.ofFinite _
-    rw [finprod_mem_eq_toFinset_prod]
-    have hset : T.1.edgeSet.toFinset = (Set.toFinite T.1.edgeSet).toFinset := by
-      ext e
-      simp [Set.mem_toFinset]
-    rw [hset]
+/-- On the finite vertex set `V`, the weighted spanning-tree sum of `G` with conductances `c` is a
+`Finset` sum of `Finset` products. -/
+private theorem weightedTreeSum_eq_sum (c : Sym2 V → ℝ) :
+    (∑ᶠ T : {T : G.Subgraph // IsSpanningTree T}, ∏ᶠ e ∈ T.1.edgeSet, c e) =
+      ∑ T : {T : G.Subgraph // IsSpanningTree T}, ∏ e ∈ T.1.edgeSet.toFinset, c e := by
+  simp only [finsum_eq_sum_of_fintype, finprod_mem_eq_toFinset_prod]
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- The weighted spanning-tree sum is affine in each conductance. -/
@@ -425,49 +174,14 @@ private theorem weightedTreeSum_update_affine [Finite V] (c : Sym2 V → ℝ) (e
             ∏ᶠ e ∈ T.1.edgeSet, (Function.update c e₀ 0) e)) := by
   classical
   have : Fintype V := Fintype.ofFinite V
-  rw [weightedTreeSum_eq_filterSum, weightedTreeSum_eq_filterSum,
-    weightedTreeSum_eq_filterSum]
-  have hprod : ∀ T : G.Subgraph,
-      ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ t) e
-        = ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 0) e
-          + t * (∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 1) e
-            - ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 0) e) := by
-    intro T
-    by_cases hmem : e₀ ∈ (Set.toFinite T.edgeSet).toFinset
-    · have hrest : ∀ s : ℝ, ∏ e ∈ (Set.toFinite T.edgeSet).toFinset.erase e₀,
-          (Function.update c e₀ s) e
-          = ∏ e ∈ (Set.toFinite T.edgeSet).toFinset.erase e₀, c e := by
-        intro s
-        refine Finset.prod_congr rfl fun e he => ?_
-        exact Function.update_of_ne (Finset.ne_of_mem_erase he) s c
-      have hexpand : ∀ s : ℝ, ∏ e ∈ (Set.toFinite T.edgeSet).toFinset,
-          (Function.update c e₀ s) e
-          = (Function.update c e₀ s) e₀ *
-            ∏ e ∈ (Set.toFinite T.edgeSet).toFinset.erase e₀, c e := by
-        intro s
-        rw [← Finset.mul_prod_erase _ _ hmem, hrest]
-      rw [hexpand t, hexpand 0, hexpand 1]
-      simp only [Function.update_self]
-      ring
-    · have heq : ∀ s : ℝ, ∏ e ∈ (Set.toFinite T.edgeSet).toFinset,
-          (Function.update c e₀ s) e
-          = ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, c e := by
-        intro s
-        refine Finset.prod_congr rfl fun e he => ?_
-        have hne : e ≠ e₀ := by
-          intro h
-          exact hmem (h ▸ he)
-        exact Function.update_of_ne hne s c
-      rw [heq t, heq 0, heq 1]
-      ring
-  have hsum : (∑ T ∈ Finset.univ.filter (fun T : G.Subgraph => IsSpanningTree T),
-        ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ t) e)
-      = ∑ T ∈ Finset.univ.filter (fun T : G.Subgraph => IsSpanningTree T),
-        (∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 0) e
-          + t * (∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 1) e
-            - ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, (Function.update c e₀ 0) e)) :=
-    Finset.sum_congr rfl fun T _ => hprod T
-  rw [hsum, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
+  simp only [weightedTreeSum_eq_sum]
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun T _ => ?_
+  by_cases h : e₀ ∈ T.1.edgeSet.toFinset
+  · simp only [Finset.prod_update_of_mem h]
+    ring
+  · simp only [Finset.prod_update_of_notMem h]
+    ring
 
 /-- The weighted matrix-tree theorem for `0`/`1` conductances: the spanning-tree sum
 counts the spanning trees of the subgraph of edges of conductance `1`, and the
@@ -477,159 +191,19 @@ private theorem weightedTreeSum_eq_det_of_bool (c : Sym2 V → ℝ) (x : V)
     (∑ᶠ T : {T : G.Subgraph // IsSpanningTree T}, ∏ᶠ e ∈ T.1.edgeSet, c e)
       = (reducedWeightedLaplacian G c x).det := by
   classical
-  set S : Set (Sym2 V) := {e | e ∈ G.edgeSet ∧ c e = 0} with hS
-  set H : SimpleGraph V := G.deleteEdges S with hH
-  have hHle : H ≤ G := G.deleteEdges_le S
-  have hHadj : ∀ {u v : V}, H.Adj u v ↔ G.Adj u v ∧ c s(u, v) = 1 := by
-    intro u v
-    rw [hH, SimpleGraph.deleteEdges_adj]
-    constructor
-    · rintro ⟨hadj, hnot⟩
-      refine ⟨hadj, ?_⟩
-      rcases hc s(u, v) with h0 | h1
-      · exact absurd ⟨(SimpleGraph.mem_edgeSet G).mpr hadj, h0⟩ hnot
-      · exact h1
-    · rintro ⟨hadj, h1⟩
-      refine ⟨hadj, ?_⟩
-      rintro ⟨-, h0⟩
-      rw [h1] at h0
-      exact one_ne_zero h0
-  have hLHS : (∑ᶠ T : {T : G.Subgraph // IsSpanningTree T}, ∏ᶠ e ∈ T.1.edgeSet, c e)
-      = ((Finset.univ.filter (fun T : G.Subgraph =>
-          IsSpanningTree T ∧ ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1)).card : ℝ) := by
-    rw [weightedTreeSum_eq_filterSum]
-    have hterm : ∀ T : G.Subgraph, ∏ e ∈ (Set.toFinite T.edgeSet).toFinset, c e
-        = if (∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1) then (1:ℝ) else 0 := by
-      intro T
-      by_cases hP : ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1
-      · rw [ite_eq_left hP]
-        exact Finset.prod_eq_one hP
-      · rw [ite_eq_right hP]
-        have hex : ∃ e ∈ (Set.toFinite T.edgeSet).toFinset, c e ≠ 1 := by
-          by_contra hcon
-          apply hP
-          intro e he
-          by_contra hne
-          exact hcon ⟨e, he, hne⟩
-        obtain ⟨e, he, hne⟩ := hex
-        have h0 : c e = 0 := (hc e).elim id (fun h1 => absurd h1 hne)
-        exact Finset.prod_eq_zero he h0
-    rw [Finset.sum_congr rfl fun T _ => hterm T]
-    calc (∑ T ∈ Finset.univ.filter (fun T : G.Subgraph => IsSpanningTree T),
-            (if (∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1) then (1:ℝ) else 0))
-          = (((Finset.univ.filter (fun T : G.Subgraph => IsSpanningTree T)).filter
-              (fun T : G.Subgraph =>
-                ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1)).card : ℝ) := by
-            exact Finset.sum_boole (fun T : G.Subgraph =>
-              ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1) _
-        _ = ((Finset.univ.filter (fun T : G.Subgraph =>
-              IsSpanningTree T ∧ ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1)).card : ℝ) := by
-            rw [Finset.filter_filter]
-  have hcard : (Finset.univ.filter (fun T : G.Subgraph =>
-        IsSpanningTree T ∧ ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1)).card
-      = numSpanningTrees H := by
-    have hcard2 : numSpanningTrees H
-        = (Finset.univ.filter (fun H' : SimpleGraph V => H' ≤ H ∧ H'.IsTree)).card := by
-      rw [numSpanningTrees_eq_card_trees, Nat.card_eq_fintype_card, Fintype.card_subtype]
-    rw [hcard2]
-    set S₁ : Finset G.Subgraph := Finset.univ.filter (fun T : G.Subgraph =>
-      IsSpanningTree T ∧ ∀ e ∈ (Set.toFinite T.edgeSet).toFinset, c e = 1) with hS₁
-    refine Finset.card_bij (fun (T : G.Subgraph) (_ : T ∈ S₁) => T.spanningCoe) ?_ ?_ ?_
-    · intro T hT
-      simp only [hS₁, Finset.mem_filter, Finset.mem_univ, true_and] at hT
-      rw [Finset.mem_filter]
-      obtain ⟨⟨hspan, htree⟩, hP⟩ := hT
-      refine ⟨Finset.mem_univ _, ?_, ?_⟩
-      · rw [SimpleGraph.le_iff_adj]
-        intro u v hadj
-        rw [SimpleGraph.Subgraph.spanningCoe_adj] at hadj
-        exact hHadj.mpr ⟨hadj.adj_sub, hP _ (by
-          rw [Set.Finite.mem_toFinset]
-          exact (SimpleGraph.Subgraph.mem_edgeSet).mpr hadj)⟩
-      · exact (SimpleGraph.Iso.isTree_iff (T.spanningCoeEquivCoeOfSpanning hspan)).mpr htree
-    · intro T₁ hT₁ T₂ hT₂ h
-      apply SimpleGraph.Subgraph.ext
-      · simp only [hS₁, Finset.mem_filter, Finset.mem_univ, true_and] at hT₁ hT₂
-        have hv1 := SimpleGraph.Subgraph.isSpanning_iff.mp hT₁.1.1
-        have hv2 := SimpleGraph.Subgraph.isSpanning_iff.mp hT₂.1.1
-        rw [hv1, hv2]
-      · funext v w
-        rw [← SimpleGraph.Subgraph.spanningCoe_adj, h, SimpleGraph.Subgraph.spanningCoe_adj]
-    · intro H' hH'
-      rw [Finset.mem_filter] at hH'
-      obtain ⟨-, hleH, htree⟩ := hH'
-      have hleG : H' ≤ G := hleH.trans hHle
-      refine ⟨SimpleGraph.toSubgraph H' hleG, ?_, ?_⟩
-      · rw [hS₁, Finset.mem_filter]
-        refine ⟨Finset.mem_univ _, ⟨SimpleGraph.toSubgraph.isSpanning H' hleG, ?_⟩, ?_⟩
-        · have hspan_eq : (SimpleGraph.toSubgraph H' hleG).spanningCoe = H' := by
-            apply SimpleGraph.ext
-            funext v w
-            rw [SimpleGraph.Subgraph.spanningCoe_adj, SimpleGraph.toSubgraph_adj]
-          have h1 : (SimpleGraph.toSubgraph H' hleG).spanningCoe.IsTree :=
-            hspan_eq.symm ▸ htree
-          exact (SimpleGraph.Iso.isTree_iff (SimpleGraph.Subgraph.spanningCoeEquivCoeOfSpanning _
-            (SimpleGraph.toSubgraph.isSpanning H' hleG))).mp h1
-        · intro e he
-          rw [Set.Finite.mem_toFinset] at he
-          induction e using Sym2.ind with
-          | _ u v =>
-          have hadj : (SimpleGraph.toSubgraph H' hleG).Adj u v :=
-            (SimpleGraph.Subgraph.mem_edgeSet).mp he
-          rw [SimpleGraph.toSubgraph_adj] at hadj
-          exact (hHadj.mp (hleH hadj)).2
-      · have hspan_eq : (SimpleGraph.toSubgraph H' hleG).spanningCoe = H' := by
-          apply SimpleGraph.ext
-          funext v w
-          rw [SimpleGraph.Subgraph.spanningCoe_adj, SimpleGraph.toSubgraph_adj]
-        exact hspan_eq
-  have hRHS : (reducedWeightedLaplacian G c x).det = (numSpanningTrees H : ℝ) := by
-    have hmat : reducedWeightedLaplacian G c x
-        = (H.lapMatrix ℝ).submatrix (Subtype.val : {y : V // y ≠ x} → V)
-          (Subtype.val : {y : V // y ≠ x} → V) := by
-      apply Matrix.ext
-      intro i j
-      rw [reducedLaplacian_entry, Matrix.submatrix_apply]
-      simp only [SimpleGraph.lapMatrix, Matrix.sub_apply, SimpleGraph.degMatrix,
-        Matrix.diagonal_apply, SimpleGraph.adjMatrix_apply]
-      by_cases hij : i.1 = j.1
-      · obtain rfl : i = j := Subtype.ext hij
-        simp only [↓reduceIte]
-        have hsum : (∑ y ∈ G.neighborFinset i.1, c s(i.1, y)) = (H.degree i.1 : ℝ) := by
-          have h1 : ∀ y ∈ G.neighborFinset i.1, c s(i.1, y)
-              = if c s(i.1, y) = 1 then (1:ℝ) else 0 := by
-            intro y _
-            rcases hc s(i.1, y) with h0 | h1
-            · simp [h0]
-            · simp [h1]
-          rw [Finset.sum_congr rfl h1, Finset.sum_boole]
-          have hfin : (G.neighborFinset i.1).filter (fun y => c s(i.1, y) = 1)
-              = H.neighborFinset i.1 := by
-            ext y
-            simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset]
-            constructor
-            · rintro ⟨hadj, h1⟩
-              exact hHadj.mpr ⟨hadj, h1⟩
-            · intro hadj
-              exact ⟨(hHadj.mp hadj).1, (hHadj.mp hadj).2⟩
-          rw [hfin, ← SimpleGraph.card_neighborFinset_eq_degree]
-        rw [hsum]
-        have hirr : ¬ H.Adj i.1 i.1 := fun h => H.irrefl h
-        simp only [↓reduceIte, hirr, sub_zero]
-      · by_cases hadj : G.Adj i.1 j.1
-        · by_cases hH' : H.Adj i.1 j.1
-          · have hc1 : c s(i.1, j.1) = 1 := (hHadj.mp hH').2
-            simp [hij, hadj, hH', hc1]
-          · have hc0 : c s(i.1, j.1) = 0 := by
-              rcases hc s(i.1, j.1) with h0 | h1
-              · exact h0
-              · exact absurd (hHadj.mpr ⟨hadj, h1⟩) hH'
-            simp [hij, hadj, hH', hc0]
-        · have hH' : ¬ H.Adj i.1 j.1 := fun h => hadj (hHadj.mp h).1
-          simp [hij, hadj, hH']
-    rw [hmat]
-    exact det_grounded_lapMatrix H x
-  rw [hLHS, hcard, hRHS]
+  have hprod (T : G.Subgraph) : ∏ e ∈ T.edgeSet.toFinset, c e =
+      if Disjoint T.edgeSet {e | c e = 0} then 1 else 0 := by
+    split_ifs with h
+    · exact Finset.prod_eq_one fun e he => (hc e).resolve_left
+        (Set.disjoint_left.mp h (Set.mem_toFinset.mp he))
+    · obtain ⟨e, he, h0⟩ := Set.not_disjoint_iff.mp h
+      exact Finset.prod_eq_zero (Set.mem_toFinset.mpr he) h0
+  rw [weightedTreeSum_eq_sum, reducedWeightedLaplacian_eq_lapMatrix G
+    (G.deleteEdges {e | c e = 0}) c x, det_grounded_lapMatrix, ← card_trees_disjoint,
+    Nat.card_eq_fintype_card, Fintype.card_subtype, ← Finset.sum_boole]
+  · exact Finset.sum_congr rfl fun T _ => hprod T.1
+  · intro u v
+    rcases hc s(u, v) with h | h <;> simp [h]
 
 /-- Two functions of the conductances, each affine in each coordinate and equal
 on `0`/`1` conductances, are equal everywhere. -/
@@ -641,83 +215,22 @@ private theorem eq_of_affine_of_bool {E : Type*} [Finite E] [DecidableEq E]
       = Gc (Function.update c e 0) + t * (Gc (Function.update c e 1) - Gc (Function.update c e 0)))
     (h01 : ∀ c : E → ℝ, (∀ e, c e = 0 ∨ c e = 1) → F c = Gc c) :
     ∀ c, F c = Gc c := by
-  have : Fintype E := Fintype.ofFinite E
-  have key : ∀ n : ℕ, ∀ c : E → ℝ,
-      (Finset.univ.filter (fun e => c e ≠ 0 ∧ c e ≠ 1)).card ≤ n → F c = Gc c := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro c hle
-      by_cases hbad : (Finset.univ.filter (fun e => c e ≠ 0 ∧ c e ≠ 1)).card = 0
-      · apply h01
-        intro e
-        by_contra hcon
-        have hbad2 : c e ≠ 0 ∧ c e ≠ 1 :=
-          ⟨fun h0 => hcon (Or.inl h0), fun h1 => hcon (Or.inr h1)⟩
-        have hmem : e ∈ Finset.univ.filter (fun e => c e ≠ 0 ∧ c e ≠ 1) :=
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hbad2⟩
-        rw [Finset.card_eq_zero] at hbad
-        rw [hbad] at hmem
-        exact Finset.notMem_empty e hmem
-      · have hpos : 0 < (Finset.univ.filter (fun e => c e ≠ 0 ∧ c e ≠ 1)).card :=
-          Nat.pos_of_ne_zero hbad
-        obtain ⟨e, he⟩ := Finset.card_pos.mp hpos
-        rw [Finset.mem_filter] at he
-        obtain ⟨-, he0, he1⟩ := he
-        have hupd : ∀ (s : ℝ), s = 0 ∨ s = 1 →
-            (Finset.univ.filter (fun e' => (Function.update c e s) e' ≠ 0
-              ∧ (Function.update c e s) e' ≠ 1)).card
-              < (Finset.univ.filter (fun e' => c e' ≠ 0 ∧ c e' ≠ 1)).card := by
-          intro s hs
-          apply Finset.card_lt_card
-          rw [Finset.ssubset_iff_subset_ne]
-          refine ⟨?_, ?_⟩
-          · intro e' he'
-            rw [Finset.mem_filter] at he' ⊢
-            refine ⟨Finset.mem_univ _, ?_⟩
-            obtain ⟨-, h0, h1⟩ := he'
-            have hne : e' ≠ e := by
-              intro h
-              subst h
-              rw [Function.update_self] at h0 h1
-              rcases hs with rfl | rfl
-              · exact h0 rfl
-              · exact h1 rfl
-            rw [Function.update_of_ne hne s c] at h0 h1
-            exact ⟨h0, h1⟩
-          · intro heq
-            have hmem : e ∈ Finset.univ.filter (fun e' => c e' ≠ 0 ∧ c e' ≠ 1) :=
-              Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨he0, he1⟩⟩
-            have hnot : e ∉ Finset.univ.filter (fun e' => (Function.update c e s) e' ≠ 0
-                ∧ (Function.update c e s) e' ≠ 1) := by
-              intro hmem2
-              rw [Finset.mem_filter] at hmem2
-              obtain ⟨-, h0, h1⟩ := hmem2
-              rw [Function.update_self] at h0 h1
-              rcases hs with rfl | rfl
-              · exact h0 rfl
-              · exact h1 rfl
-            exact hnot (heq ▸ hmem)
-        have hlt0 := hupd 0 (Or.inl rfl)
-        have hlt1 := hupd 1 (Or.inr rfl)
-        have ih0 := ih _ (Nat.lt_of_lt_of_le hlt0 hle) (Function.update c e 0) le_rfl
-        have ih1 := ih _ (Nat.lt_of_lt_of_le hlt1 hle) (Function.update c e 1) le_rfl
-        have hself : Function.update c e (c e) = c := by
-          funext e'
-          by_cases h : e' = e
-          · subst h
-            rw [Function.update_self]
-          · rw [Function.update_of_ne h (c e) c]
-        calc F c = F (Function.update c e (c e)) := by rw [hself]
-          _ = F (Function.update c e 0)
-              + c e * (F (Function.update c e 1) - F (Function.update c e 0)) :=
-            hF c e (c e)
-          _ = Gc (Function.update c e 0)
-              + c e * (Gc (Function.update c e 1) - Gc (Function.update c e 0)) := by
-            rw [ih0, ih1]
-          _ = Gc (Function.update c e (c e)) := (hG c e (c e)).symm
-          _ = Gc c := by rw [hself]
-  exact fun c => key _ c le_rfl
+  classical
+  have key (s : Finset E) : ∀ c : E → ℝ, (∀ e ∉ s, c e = 0 ∨ c e = 1) → F c = Gc c := by
+    induction s using Finset.induction_on with
+    | empty => exact fun c hc => h01 c fun e => hc e (Finset.notMem_empty e)
+    | insert a s _ ih =>
+      intro c hc
+      have h (r : ℝ) (hr : r = 0 ∨ r = 1) :
+          F (Function.update c a r) = Gc (Function.update c a r) := by
+        refine ih _ fun e he => ?_
+        by_cases hea : e = a
+        · rwa [hea, Function.update_self]
+        · rw [Function.update_of_ne hea]
+          exact hc e (by simp [hea, he])
+      rw [← Function.update_eq_self a c, hF, hG, h 0 (.inl rfl), h 1 (.inr rfl)]
+  have := Fintype.ofFinite E
+  exact fun c => key Finset.univ c fun e he => absurd (Finset.mem_univ e) he
 
 end WeightedMatrixTree
 
@@ -732,49 +245,18 @@ private theorem grounded_lapMatrix_delete_edge {V : Type*} [Fintype V] [Decidabl
         A.updateCol i ((fun x => A x i) - Pi.single i 1) := by
   classical
   dsimp only
-  let H := G.deleteEdges {s(u, v)}
-  have hadj {x y : V} (hx : x ≠ v) : H.Adj x y ↔ G.Adj x y ∧ ¬ (x = u ∧ y = v) := by
-    simp [H, SimpleGraph.deleteEdges_adj, hx]
-  have hdeg {x : V} (hx : x ≠ v) :
-      (H.degree x : ℝ) = (G.degree x : ℝ) - if x = u then 1 else 0 := by
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
-    by_cases hxu : x = u
-    · subst x
-      have hfin : H.neighborFinset u = (G.neighborFinset u).erase v := by
-        ext y
-        simp [Finset.mem_erase, SimpleGraph.mem_neighborFinset, hadj huv.ne, and_comm]
-      have hmem := (G.mem_neighborFinset u v).2 huv
-      rw [hfin, Finset.card_erase_of_mem hmem, Nat.cast_sub (Finset.card_pos.mpr ⟨v, hmem⟩)]
-      simp
-    · have hfin : H.neighborFinset x = G.neighborFinset x := by
-        ext y
-        simp [SimpleGraph.mem_neighborFinset, hadj hx, hxu]
-      simp [hfin, hxu]
-  let A : Matrix {x : V // x ≠ v} {x : V // x ≠ v} ℝ :=
-    (G.lapMatrix ℝ).submatrix Subtype.val Subtype.val
-  let i : {x : V // x ≠ v} := ⟨u, huv.ne⟩
-  change (H.lapMatrix ℝ).submatrix Subtype.val Subtype.val =
-    A.updateCol i ((fun x => A x i) - Pi.single i 1)
+  have h := reducedWeightedLaplacian_update G 1 ⟨(u, v), huv⟩ v 1
+  rw [reducedWeightedLaplacian_eq_lapMatrix G G _ v
+      fun a b => by simp [Function.update_apply],
+    reducedWeightedLaplacian_eq_lapMatrix G (G.deleteEdges {s(u, v)}) _ v
+      fun a b => by by_cases hab : s(a, b) = s(u, v) <;> simp [hab]] at h
+  rw [eq_sub_of_add_eq h.symm]
   ext x y
-  have hxy : H.Adj x.1 y.1 ↔ G.Adj x.1 y.1 := by simp [hadj x.2, y.2]
-  have hdeg' : (H.degree x.1 : ℝ) = (G.degree x.1 : ℝ) - if x = i then 1 else 0 := by
-    simpa only [Subtype.ext_iff] using hdeg x.2
-  have hentry : (H.lapMatrix ℝ) x.1 y.1 =
-      A x y - if x = i ∧ y = i then 1 else 0 := by
-    simp only [A, Matrix.submatrix_apply, SimpleGraph.lapMatrix, Matrix.sub_apply,
-      SimpleGraph.degMatrix, Matrix.diagonal_apply, SimpleGraph.adjMatrix_apply, hxy]
-    by_cases h : x = y
-    · subst y
-      simp only [ite_true, and_self, hdeg']
-      ring
-    · have hval : x.1 ≠ y.1 := fun h' => h (Subtype.ext h')
-      have hne : ¬ (x = i ∧ y = i) := fun ⟨hx, hy⟩ => h (hx.trans hy.symm)
-      simp [hval, hne]
-  rw [Matrix.submatrix_apply, hentry]
-  by_cases hy : y = i
-  · subst y
-    simp [Pi.single_apply]
-  · simp [hy]
+  by_cases hy : y = ⟨u, huv.ne⟩
+  · subst hy
+    simp [vecMulVec_apply, Pi.single_apply, Subtype.ext_iff, x.2.symm, huv.ne', eq_comm]
+  · have hy' : u ≠ y := fun h => hy (Subtype.ext h.symm)
+    simp [vecMulVec_apply, hy, hy', y.2.symm]
 
 private theorem exists_grounded_potential {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {u v : V} (huv : G.Adj u v) :
