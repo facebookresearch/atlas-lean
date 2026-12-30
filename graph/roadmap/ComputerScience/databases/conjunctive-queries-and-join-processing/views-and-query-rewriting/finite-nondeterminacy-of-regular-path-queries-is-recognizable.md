@@ -8,15 +8,17 @@ Consider the instances that consist of a finite alphabet $\Sigma$, finitely many
 - [Language denoted by a regular expression](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Graph databases and regular path queries](../../datalog/graph-databases-and-regular-path-queries.md)
 
 ## Proof depends on
 
-- [Kleene's theorem](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md)
-- [Graph databases and regular path queries](../../datalog/graph-databases-and-regular-path-queries.md), for the decision of a regular path query on a finite graph by a search in its product with a finite automaton
+- [Listing graph pairs with a common vertex numbering](listing-graph-pairs-with-a-common-vertex-numbering.md)
+- [Comparing path answers on numbered graphs](comparing-path-answers-on-numbered-graphs.md)
+- [Enumerable languages are recognizable](../../../../TheoryOfComputation/computability/enumerators/tm2-recognizable-of-enumerates.md)
 
 ## Expansion
 
-A good expansion gives a page to the listing of all pairs of finite graphs over a finite alphabet, up to a common renaming of the vertices, by a machine.
+Check the graph-domain convention and input coding against Theorem I.1 and the following remark. Enumerate triples of an instance code, a union size and a table index. Output the instance only if the pair passes the vertex and edge tests, agrees on every view and disagrees on the target. Use full masks if both graphs must have the same vertex set.
 
 ## Related topics
 
