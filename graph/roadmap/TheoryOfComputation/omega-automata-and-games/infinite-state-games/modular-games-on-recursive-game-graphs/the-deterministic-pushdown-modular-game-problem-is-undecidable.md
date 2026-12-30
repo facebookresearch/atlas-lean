@@ -4,7 +4,7 @@ The pushdown modular game problem on [recursive game graphs](modular-games-on-re
 
 ## Remarks
 
-The source's claims beyond the statement above. The source traces the undecidability to the stack of the specification automaton, which moves independently of the calls and returns made in the game graph (§3, p. 264). For winning conditions given by visibly pushdown automata, whose stack follows the calls and returns, the problem is decidable (§4, pp. 265–267; see [the complexity of visibly pushdown modular games](visibly-pushdown-modular-games.md)).
+The source's claims beyond the statement above. The source traces the undecidability to the stack of the specification automaton, which moves independently of the calls and returns made in the game graph (§3, p. 264). For winning conditions given by visibly pushdown automata, whose stack follows the calls and returns, the problem is decidable (§4, pp. 265–267; see [modular games with nondeterministic visibly pushdown winning conditions are decidable in doubly exponential time](nondeterministic-vpa-modular-games-in-2exptime.md)).
 
 ## Depends on
 
