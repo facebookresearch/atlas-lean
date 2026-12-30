@@ -497,20 +497,46 @@ variable {σ τ : Type*}
 
 theorem subst_zero_of_constantCoeff_eq_zero {f : MvPowerSeries σ R}
     (hf : f.constantCoeff = 0) :
-    subst (fun _ : σ => (0 : MvPowerSeries τ R)) f = 0 := by
-  classical
-  ext d
-  rw [map_zero, coeff_subst HasSubst.zero, finsum_eq_zero_of_forall_eq_zero]
-  intro e
-  by_cases he : e = 0
-  · subst he
-    simp [coeff_zero_eq_constantCoeff_apply, hf]
-  · obtain ⟨i, hi⟩ : ∃ i : σ, e i ≠ 0 := by
-      by_contra hc
-      exact he (Finsupp.ext fun a => not_ne_iff.mp fun hne => hc ⟨a, hne⟩)
-    have hz : (e.prod fun _ n => (0 : MvPowerSeries τ R) ^ n) = 0 :=
-      Finset.prod_eq_zero (Finsupp.mem_support_iff.mpr hi) (by simp [zero_pow hi])
-    rw [hz, map_zero, smul_zero]
+    subst (fun _ : σ => (0 : MvPowerSeries τ R)) f = 0 :=
+  subst_zero_of_constantCoeff_zero hf
+
+/-- If `Sum.elim u v` and `b` both admit substitution, then substituting `u` and `v` for the two
+blocks of variables of `q`, and then `b` for the variables of the result, is the same as
+substituting `b` into each `u j` and `v j` first. -/
+private theorem subst_subst_sumElim {α β : Type*} {u : α → MvPowerSeries σ R}
+    {v : β → MvPowerSeries σ R} {b : σ → MvPowerSeries τ R} (huv : HasSubst (Sum.elim u v))
+    (hb : HasSubst b) (q : MvPowerSeries (α ⊕ β) R) :
+    subst b (subst (Sum.elim u v) q)
+      = subst (Sum.elim (fun j => subst b (u j)) fun j => subst b (v j)) q := by
+  rw [subst_comp_subst_apply huv hb]
+  congr 1
+  funext s
+  rcases s with j | j <;> rfl
+
+/-- For finite index types `ι` and `σ` and series `φ j` with zero constant coefficient, applying a
+ring homomorphism `f` to the coefficients commutes with substituting into `q` the copies of
+`φ` in the left and in the right block of variables. -/
+private theorem map_subst_sumElim_X {S ι : Type*} [CommRing S] [Finite ι] [Finite σ]
+    (f : R →+* S) {φ : ι → MvPowerSeries σ R} (hφ : ∀ j, (φ j).constantCoeff = 0)
+    (q : MvPowerSeries (ι ⊕ ι) R) :
+    MvPowerSeries.map f (subst (Sum.elim
+        (fun j => subst (fun l => (X (Sum.inl l) : MvPowerSeries (σ ⊕ σ) R)) (φ j))
+        fun j => subst (fun l => (X (Sum.inr l) : MvPowerSeries (σ ⊕ σ) R)) (φ j)) q)
+      = subst (Sum.elim
+        (fun j => subst (fun l => (X (Sum.inl l) : MvPowerSeries (σ ⊕ σ) S))
+          (MvPowerSeries.map f (φ j)))
+        fun j => subst (fun l => (X (Sum.inr l) : MvPowerSeries (σ ⊕ σ) S))
+          (MvPowerSeries.map f (φ j))) (MvPowerSeries.map f q) := by
+  have hX : ∀ e : σ → σ ⊕ σ, HasSubst fun l => (X (e l) : MvPowerSeries (σ ⊕ σ) R) :=
+    fun e => hasSubst_of_constantCoeff_zero fun l => constantCoeff_X (e l)
+  have h0 : ∀ (e : σ → σ ⊕ σ) j, (subst (fun l => (X (e l) : MvPowerSeries (σ ⊕ σ) R))
+      (φ j)).constantCoeff = 0 :=
+    fun e j => constantCoeff_subst_eq_zero (hX e) (fun l => constantCoeff_X (e l)) (hφ j)
+  rw [map_subst (hasSubst_of_constantCoeff_zero (Sum.forall.mpr ⟨h0 Sum.inl, h0 Sum.inr⟩))]
+  congr 1
+  funext s
+  rcases s with j | j <;>
+    simp only [Sum.elim_inl, Sum.elim_inr, map_subst (hX _), map_X]
 
 theorem le_order_finsuppProd_pow {c : σ → MvPowerSeries τ R}
     (hc0 : ∀ j, (c j).constantCoeff = 0) (e : σ →₀ ℕ) :
@@ -526,78 +552,20 @@ theorem homogeneousComponent_finsuppProd_pow [DecidableEq σ] {c : σ → MvPowe
     (e : σ →₀ ℕ) :
     homogeneousComponent e.degree (e.prod fun j n => (c j) ^ n) =
       monomial e (1 : R) := by
-  classical
-  suffices H : ∀ n : ℕ, ∀ e : σ →₀ ℕ, e.degree = n →
-      homogeneousComponent n (e.prod fun j m => (c j) ^ m) = monomial e (1 : R) by
-    exact H e.degree e rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n IH =>
-    intro e hen
-    rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0
-      have he : e = 0 := (Finsupp.degree_eq_zero_iff e).mp hen
-      subst he
-      rw [Finsupp.prod_zero_index]
-      ext d
-      rw [coeff_homogeneousComponent, coeff_monomial]
-      by_cases hd : d = 0
-      · subst hd
-        simp
-      · rw [if_neg (fun hcon => hd ((Finsupp.degree_eq_zero_iff d).mp hcon)), if_neg hd]
-    · have he0 : e ≠ 0 := by
-        intro hcon
-        subst hcon
-        rw [map_zero] at hen
-        omega
-      obtain ⟨j, hj⟩ : ∃ j : σ, e j ≠ 0 := by
-        by_contra hc
-        exact he0 (Finsupp.ext fun a => not_ne_iff.mp fun hne => hc ⟨a, hne⟩)
-      set e' : σ →₀ ℕ := e - Finsupp.single j 1 with he'def
-      have hsplit : Finsupp.single j 1 + e' = e :=
-        add_tsub_cancel_of_le (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr hj))
-      have hdeg' : e'.degree = n - 1 := by
-        have hcongr := congrArg Finsupp.degree hsplit
-        rw [map_add, Finsupp.degree_single] at hcongr
-        omega
-      have hP : (e.prod fun j' m => (c j') ^ m)
-          = c j * (e'.prod fun j' m => (c j') ^ m) := by
-        rw [← hsplit, Finsupp.prod_add_index' (fun _ => pow_zero _)
-          (fun a b₁ b₂ => pow_add _ b₁ b₂),
-          Finsupp.prod_single_index (h := fun s' n' => (c s') ^ n') (pow_zero (c j)),
-          pow_one]
-      have hone : (1 : ℕ∞) ≤ (c j).order :=
-        one_le_order_iff_constCoeff_eq_zero.mpr (hc0 j)
-      have hord' : ((n - 1 : ℕ) : ℕ∞) ≤ (e'.prod fun j' m => (c j') ^ m).order := by
-        rw [← hdeg']
-        exact le_order_finsuppProd_pow hc0 e'
-      have hcomp : homogeneousComponent n (c j * e'.prod fun j' m => (c j') ^ m)
-          = homogeneousComponent 1 (c j)
-            * homogeneousComponent (n - 1) (e'.prod fun j' m => (c j') ^ m) := by
-        have hmul := homogeneousComponent_mul_of_le_order (f := c j)
-          (g := e'.prod fun j' m => (c j') ^ m) hone hord'
-        rwa [show 1 + (n - 1) = n by omega] at hmul
-      have hXj : homogeneousComponent 1 (c j) = monomial (Finsupp.single j 1) (1 : R) := by
-        ext d
-        rw [coeff_homogeneousComponent, coeff_monomial]
-        by_cases hd : d.degree = 1
-        · obtain ⟨a, rfl⟩ : ∃ a, Finsupp.single a 1 = d := by
-            have hmem : d ∈ {d' : σ →₀ ℕ | d'.degree = 1} := hd
-            rw [← Finsupp.range_single_one] at hmem
-            exact hmem
-          rw [if_pos hd, hc1 j a]
-          by_cases hja : j = a
-          · subst hja
-            simp
-          · rw [if_neg hja, if_neg]
-            intro hcon
-            exact hja (Finsupp.single_left_injective one_ne_zero hcon).symm
-        · rw [if_neg hd, if_neg]
-          intro hcon
-          subst hcon
-          exact hd (Finsupp.degree_single j 1)
-      rw [hP, hcomp, hXj, IH (n - 1) (by omega) e' hdeg', monomial_mul_monomial, one_mul,
-        hsplit]
+  have hcc : ∀ j, ∀ d : σ →₀ ℕ, d.degree < 2 → coeff d (c j) = coeff d (X j) := by
+    intro j d hd
+    rcases Nat.lt_or_ge d.degree 1 with h0 | h1
+    · obtain rfl : d = 0 := (Finsupp.degree_eq_zero_iff d).mp (by omega)
+      rw [coeff_zero_eq_constantCoeff_apply, hc0, coeff_zero_X]
+    · obtain ⟨a, rfl⟩ := Finsupp.range_single_one.ge (show d.degree = 1 by omega)
+      rw [hc1, coeff_index_single_X]
+      simp only [eq_comm]
+  ext d
+  rw [coeff_homogeneousComponent]
+  by_cases hd : d.degree = e.degree
+  · rw [ite_eq_left hd, coeff_finsuppProd_pow_sub_congr one_le_two hc0 constantCoeff_X hcc
+      (by omega), monomial_one_eq]
+  · rw [ite_eq_right hd, coeff_monomial, ite_eq_right (by rintro rfl; exact hd rfl)]
 
 theorem coeff_finsuppProd_pow_of_degree_eq [DecidableEq σ] {c : σ → MvPowerSeries σ R}
     (hc0 : ∀ j, (c j).constantCoeff = 0)
@@ -628,14 +596,7 @@ theorem eq_zero_of_subst_eq_zero [Finite σ] [DecidableEq σ] {c : σ → MvPowe
         · rw [IH e.degree hlt e rfl, zero_smul]
         · rw [coeff_finsuppProd_pow_of_degree_eq hc0 hc1 (by rw [hd, heq]),
             if_neg (fun hcon => hne hcon.symm), smul_zero]
-        · have horder : ((Finsupp.degree d : ℕ) : ℕ∞)
-              < (e.prod fun s' n' => (c s') ^ n').order := by
-            refine lt_of_lt_of_le ?_ (le_order_finsuppProd_pow hc0 e)
-            rw [hd]
-            exact_mod_cast hgt
-          have hcz : coeff d (e.prod fun s' n' => (c s') ^ n') = 0 :=
-            coeff_of_lt_order horder
-          rw [hcz, smul_zero]
+        · rw [coeff_finsuppProd_pow_eq_zero_of_degree_lt hc0 (hd.trans_lt hgt), smul_zero]
   ext d
   rw [map_zero]
   exact key d.degree d rfl
@@ -674,19 +635,10 @@ theorem coeff_single_subst {σ' : Type*} [Fintype σ'] {c : σ' → MvPowerSerie
       subst he0
       rw [Finsupp.prod_zero_index, coeff_one,
         if_neg (Finsupp.single_ne_zero.mpr one_ne_zero), smul_zero]
-    · obtain ⟨a, rfl⟩ : ∃ a, Finsupp.single a 1 = e := by
-        have hmem' : e ∈ {d' : σ' →₀ ℕ | d'.degree = 1} := heq
-        rw [← Finsupp.range_single_one] at hmem'
-        exact hmem'
+    · obtain ⟨a, rfl⟩ := Finsupp.range_single_one.ge heq
       exact absurd (Finset.mem_image_of_mem _ (Finset.mem_univ a)) hmem
-    · have horder : (((Finsupp.single t 1).degree : ℕ) : ℕ∞)
-          < (e.prod fun s' n' => (c s') ^ n').order := by
-        refine lt_of_lt_of_le ?_ (le_order_finsuppProd_pow hc0 e)
-        rw [Finsupp.degree_single]
-        exact_mod_cast hgt
-      have hcz : coeff (Finsupp.single t 1) (e.prod fun s' n' => (c s') ^ n') = 0 :=
-        coeff_of_lt_order horder
-      rw [hcz, smul_zero]
+    · rw [coeff_finsuppProd_pow_eq_zero_of_degree_lt hc0 (by rwa [Finsupp.degree_single]),
+        smul_zero]
 
 end Subst
 
@@ -759,100 +711,29 @@ theorem subst_elim_assoc {a b c : Fin g → MvPowerSeries τ R}
         (F.toPowerSeries i)
       = subst (Sum.elim a fun j => subst (Sum.elim b c) (F.toPowerSeries j))
         (F.toPowerSeries i) := by
-  have hT0 : ∀ s : Fin g ⊕ (Fin g ⊕ Fin g),
-      ((Sum.elim a (Sum.elim b c)) s).constantCoeff = 0 := by
-    rintro (j | j | j)
-    exacts [ha j, hb j, hc j]
-  have hT : HasSubst (Sum.elim a (Sum.elim b c)) := hasSubst_of_constantCoeff_zero hT0
-  have hzB : ∀ s : Fin g ⊕ Fin g, ((Sum.elim
-      (fun l => (X (Sum.inl l) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun l => X (Sum.inr (Sum.inl l))) s).constantCoeff = 0 := by
-    rintro (l | l) <;> simp [constantCoeff_X]
-  have hzC : ∀ s : Fin g ⊕ Fin g, ((Sum.elim
-      (fun l => (X (Sum.inr (Sum.inl l)) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun l => X (Sum.inr (Sum.inr l))) s).constantCoeff = 0 := by
-    rintro (l | l) <;> simp [constantCoeff_X]
-  have hB := hasSubst_of_constantCoeff_zero hzB
-  have hC := hasSubst_of_constantCoeff_zero hzC
-  have hA : HasSubst (Sum.elim
-      (fun j => subst (Sum.elim
-        (fun l => (X (Sum.inl l) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-        fun l => X (Sum.inr (Sum.inl l))) (F.toPowerSeries j))
-      fun j => X (Sum.inr (Sum.inr j))) := by
-    apply hasSubst_of_constantCoeff_zero
-    rintro (j | j)
-    · exact constantCoeff_subst_eq_zero hB hzB (F.constantCoeff_eq_zero j)
-    · exact constantCoeff_X _
-  have hA' : HasSubst (Sum.elim
-      (fun j => (X (Sum.inl j) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun j => subst (Sum.elim
-        (fun l => (X (Sum.inr (Sum.inl l)) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-        fun l => X (Sum.inr (Sum.inr l))) (F.toPowerSeries j)) := by
-    apply hasSubst_of_constantCoeff_zero
-    rintro (j | j)
-    · exact constantCoeff_X _
-    · exact constantCoeff_subst_eq_zero hC hzC (F.constantCoeff_eq_zero j)
+  have hT : HasSubst (Sum.elim a (Sum.elim b c)) :=
+    hasSubst_of_constantCoeff_zero (Sum.forall.mpr ⟨ha, Sum.forall.mpr ⟨hb, hc⟩⟩)
+  have h1 : ∀ l : Fin g, (X (Sum.inl l) :
+      MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R).constantCoeff = 0 := fun _ => constantCoeff_X _
+  have h2 : ∀ l : Fin g, (X (Sum.inr (Sum.inl l)) :
+      MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R).constantCoeff = 0 := fun _ => constantCoeff_X _
+  have h3 : ∀ l : Fin g, (X (Sum.inr (Sum.inr l)) :
+      MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R).constantCoeff = 0 := fun _ => constantCoeff_X _
   have key := congrArg (subst (R := R) (Sum.elim a (Sum.elim b c))) (F.assoc i)
-  rw [subst_comp_subst_apply hA hT, subst_comp_subst_apply hA' hT] at key
-  have hBfam : (fun t => subst (Sum.elim a (Sum.elim b c)) ((Sum.elim
-      (fun l => (X (Sum.inl l) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun l => X (Sum.inr (Sum.inl l))) t)) = Sum.elim a b := by
-    funext t
-    rcases t with l | l <;> simp [subst_X hT]
-  have hCfam : (fun t => subst (Sum.elim a (Sum.elim b c)) ((Sum.elim
-      (fun l => (X (Sum.inr (Sum.inl l)) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun l => X (Sum.inr (Sum.inr l))) t)) = Sum.elim b c := by
-    funext t
-    rcases t with l | l <;> simp [subst_X hT]
-  have hAfam : (fun s => subst (Sum.elim a (Sum.elim b c)) ((Sum.elim
-      (fun j => subst (Sum.elim
-        (fun l => (X (Sum.inl l) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-        fun l => X (Sum.inr (Sum.inl l))) (F.toPowerSeries j))
-      fun j => X (Sum.inr (Sum.inr j))) s))
-      = Sum.elim (fun j => subst (Sum.elim a b) (F.toPowerSeries j)) c := by
-    funext s
-    rcases s with j | j
-    · show subst (Sum.elim a (Sum.elim b c)) (subst (Sum.elim
-          (fun l => (X (Sum.inl l) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-          fun l => X (Sum.inr (Sum.inl l))) (F.toPowerSeries j))
-        = subst (Sum.elim a b) (F.toPowerSeries j)
-      rw [subst_comp_subst_apply hB hT, hBfam]
-    · simp [subst_X hT]
-  have hA'fam : (fun s => subst (Sum.elim a (Sum.elim b c)) ((Sum.elim
-      (fun j => (X (Sum.inl j) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-      fun j => subst (Sum.elim
-        (fun l => (X (Sum.inr (Sum.inl l)) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-        fun l => X (Sum.inr (Sum.inr l))) (F.toPowerSeries j)) s))
-      = Sum.elim a fun j => subst (Sum.elim b c) (F.toPowerSeries j) := by
-    funext s
-    rcases s with j | j
-    · simp [subst_X hT]
-    · show subst (Sum.elim a (Sum.elim b c)) (subst (Sum.elim
-          (fun l => (X (Sum.inr (Sum.inl l)) : MvPowerSeries (Fin g ⊕ (Fin g ⊕ Fin g)) R))
-          fun l => X (Sum.inr (Sum.inr l))) (F.toPowerSeries j))
-        = subst (Sum.elim b c) (F.toPowerSeries j)
-      rw [subst_comp_subst_apply hC hT, hCfam]
-  rw [hAfam, hA'fam] at key
-  exact key
+  rw [subst_subst_sumElim (hasSubst_elim (constantCoeff_subst_elim F h1 h2) h3) hT,
+    subst_subst_sumElim (hasSubst_elim h1 (constantCoeff_subst_elim F h2 h3)) hT] at key
+  simpa only [subst_subst_sumElim (hasSubst_elim h1 h2) hT,
+    subst_subst_sumElim (hasSubst_elim h2 h3) hT, subst_X hT, Sum.elim_inl, Sum.elim_inr] using key
 
 theorem subst_elim_comm [IsComm F] {a b : Fin g → MvPowerSeries τ R}
     (ha : ∀ i, (a i).constantCoeff = 0) (hb : ∀ i, (b i).constantCoeff = 0) (i : Fin g) :
     subst (Sum.elim a b) (F.toPowerSeries i)
       = subst (Sum.elim b a) (F.toPowerSeries i) := by
   have hT : HasSubst (Sum.elim b a) := hasSubst_elim hb ha
-  have hswap : HasSubst (Sum.elim
-      (fun j => (X (Sum.inr j) : MvPowerSeries (Fin g ⊕ Fin g) R))
-      fun j => X (Sum.inl j)) :=
-    hasSubst_of_constantCoeff_zero (by rintro (j | j) <;> simp [constantCoeff_X])
   have key := congrArg (subst (R := R) (Sum.elim b a)) (IsComm.comm (F := F) i)
-  rw [subst_comp_subst_apply hswap hT] at key
-  have hfam : (fun s => subst (Sum.elim b a) ((Sum.elim
-      (fun j => (X (Sum.inr j) : MvPowerSeries (Fin g ⊕ Fin g) R))
-      fun j => X (Sum.inl j)) s)) = Sum.elim a b := by
-    funext s
-    rcases s with j | j <;> simp [subst_X hT]
-  rw [hfam] at key
-  exact key
+  rw [subst_subst_sumElim
+    (hasSubst_elim (fun _ => constantCoeff_X _) fun _ => constantCoeff_X _) hT] at key
+  simpa only [subst_X hT, Sum.elim_inl, Sum.elim_inr] using key
 
 theorem subst_elim_exchange [IsComm F] {a b c d : Fin g → MvPowerSeries τ R}
     (ha : ∀ i, (a i).constantCoeff = 0) (hb : ∀ i, (b i).constantCoeff = 0)
@@ -861,29 +742,10 @@ theorem subst_elim_exchange [IsComm F] {a b c d : Fin g → MvPowerSeries τ R}
         fun j => subst (Sum.elim c d) (F.toPowerSeries j)) (F.toPowerSeries i)
       = subst (Sum.elim (fun j => subst (Sum.elim a c) (F.toPowerSeries j))
         fun j => subst (Sum.elim b d) (F.toPowerSeries j)) (F.toPowerSeries i) := by
-  have hcd : ∀ j, (subst (Sum.elim c d) (F.toPowerSeries j)).constantCoeff = 0 :=
-    constantCoeff_subst_elim F hc hd
-  have hbd : ∀ j, (subst (Sum.elim b d) (F.toPowerSeries j)).constantCoeff = 0 :=
-    constantCoeff_subst_elim F hb hd
-  rw [subst_elim_assoc F ha hb hcd i]
-  have hinner : ∀ j, subst (Sum.elim b fun j' => subst (Sum.elim c d) (F.toPowerSeries j'))
-      (F.toPowerSeries j)
-      = subst (Sum.elim c fun j' => subst (Sum.elim b d) (F.toPowerSeries j'))
-        (F.toPowerSeries j) := by
-    intro j
-    rw [← subst_elim_assoc F hb hc hd j]
-    have hswap : (fun j' => subst (Sum.elim b c) (F.toPowerSeries j'))
-        = fun j' => subst (Sum.elim c b) (F.toPowerSeries j') :=
-      funext fun j' => subst_elim_comm F hb hc j'
-    rw [hswap]
-    exact subst_elim_assoc F hc hb hd j
-  have houter : (fun j => subst (Sum.elim b fun j' => subst (Sum.elim c d)
-      (F.toPowerSeries j')) (F.toPowerSeries j))
-      = fun j => subst (Sum.elim c fun j' => subst (Sum.elim b d) (F.toPowerSeries j'))
-        (F.toPowerSeries j) :=
-    funext hinner
-  rw [houter]
-  exact (subst_elim_assoc F ha hc hbd i).symm
+  rw [subst_elim_assoc F ha hb (constantCoeff_subst_elim F hc hd),
+    subst_elim_assoc F ha hc (constantCoeff_subst_elim F hb hd)]
+  simp only [← subst_elim_assoc F hb hc hd, ← subst_elim_assoc F hc hb hd,
+    subst_elim_comm F hb hc]
 
 end Transport
 
@@ -902,157 +764,52 @@ theorem eq_X_of_subst_self {σ : Type*} [Finite σ] [DecidableEq σ]
       sub_self]
   exact sub_eq_zero.mp (eq_zero_of_subst_eq_zero hu0 hu1 hv)
 
+/-- Write `F(a, b)` for the family obtained by substituting `a` and `b` for the two blocks of
+variables of the formal group law `F`. Let `a` and `b` have zero constant coefficients and linear
+parts adding up to the identity matrix. If `u = F(a, b)` satisfies `F(a(u), b(u)) = u`, then
+`F(a, b)` is the family of variables. -/
+private theorem subst_elim_eq_X {a b : Fin g → MvPowerSeries (Fin g) R}
+    (ha : ∀ j, (a j).constantCoeff = 0) (hb : ∀ j, (b j).constantCoeff = 0)
+    (hlin : linearPart a + linearPart b = 1)
+    (hidem : ∀ j, subst (Sum.elim
+        (fun k => subst (fun l => subst (Sum.elim a b) (F.toPowerSeries l)) (a k))
+        fun k => subst (fun l => subst (Sum.elim a b) (F.toPowerSeries l)) (b k))
+        (F.toPowerSeries j) = subst (Sum.elim a b) (F.toPowerSeries j)) (i : Fin g) :
+    subst (Sum.elim a b) (F.toPowerSeries i) = X i := by
+  have hu0 := constantCoeff_subst_elim F ha hb
+  refine eq_X_of_subst_self (u := fun j => subst (Sum.elim a b) (F.toPowerSeries j)) hu0
+    (fun j j' => ?_) (fun j => ?_) i
+  · simpa [linearPart, Matrix.one_apply] using
+      congrFun (congrFun ((linearPart_subst_elim F ha hb).trans hlin) j) j'
+  · exact (subst_subst_sumElim (hasSubst_elim ha hb) (hasSubst_of_constantCoeff_zero hu0) _).trans
+      (hidem j)
+
+/-- Substituting any family `a` that admits substitution into the zero series gives zero. -/
+private theorem subst_zero_right {σ τ : Type*} {a : σ → MvPowerSeries τ R} (ha : HasSubst a) :
+    subst a (0 : MvPowerSeries σ R) = 0 := by
+  rw [← coe_substAlgHom ha, map_zero]
+
 theorem subst_elim_X_zero (i : Fin g) :
     subst (Sum.elim (fun j => (X j : MvPowerSeries (Fin g) R)) fun _ => 0)
       (F.toPowerSeries i) = X i := by
-  have hXz : ∀ s : Fin g ⊕ Fin g, ((Sum.elim (fun j => (X j : MvPowerSeries (Fin g) R))
-      fun _ => (0 : MvPowerSeries (Fin g) R)) s).constantCoeff = 0 := by
-    rintro (j | j)
-    · simp [constantCoeff_X]
-    · simp
-  have hzero : ∀ j : Fin g,
-      ((fun _ : Fin g => (0 : MvPowerSeries (Fin g) R)) j).constantCoeff = 0 :=
-    fun _ => map_zero _
-  have hu0 : ∀ j, (subst (Sum.elim (fun j' => (X j' : MvPowerSeries (Fin g) R)) fun _ => 0)
-      (F.toPowerSeries j)).constantCoeff = 0 :=
-    fun j => constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hXz) hXz
-      (F.constantCoeff_eq_zero j)
-  have hu1 : ∀ j j', coeff (Finsupp.single j' 1)
-      (subst (Sum.elim (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0)
-        (F.toPowerSeries j)) = if j = j' then 1 else 0 := by
-    have hlin := linearPart_subst_elim F (a := fun j => (X j : MvPowerSeries (Fin g) R))
-      (b := fun _ => 0) (fun j => constantCoeff_X j) (fun _ => map_zero _)
-    rw [linearPart_X, linearPart_zero, add_zero] at hlin
-    intro j j'
-    simpa [linearPart, Matrix.of_apply, Matrix.one_apply]
-      using congrFun (congrFun hlin j) j'
-  have hz2 : (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      = fun _ : Fin g ⊕ Fin g => (0 : MvPowerSeries (Fin g) R) := by
-    funext s
-    rcases s with s | s <;> rfl
-  have hFzz : (fun j => subst (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      fun _ => 0) (F.toPowerSeries j)) = fun _ : Fin g => (0 : MvPowerSeries (Fin g) R) := by
-    funext j
-    rw [hz2]
-    exact subst_zero_of_constantCoeff_eq_zero (F.constantCoeff_eq_zero j)
-  have hsu2 : HasSubst (Sum.elim (fun j' => (X j' : MvPowerSeries (Fin g) R)) fun _ => 0) :=
-    hasSubst_of_constantCoeff_zero hXz
-  have hsut : HasSubst (fun j' => subst (Sum.elim
-      (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0) (F.toPowerSeries j')) :=
-    hasSubst_of_constantCoeff_zero hu0
-  have hassoc' : ∀ j, subst (Sum.elim (fun j' => subst (Sum.elim
-      (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0) (F.toPowerSeries j'))
-      fun _ => 0) (F.toPowerSeries j)
-      = subst (Sum.elim (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0)
-        (F.toPowerSeries j) := by
-    intro j
-    have h1 := subst_elim_assoc F (a := fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-      (b := fun _ => 0) (c := fun _ => 0) (fun j'' => constantCoeff_X j'') hzero hzero j
-    rwa [hFzz] at h1
-  have hidem : ∀ j, subst (fun j' => subst (Sum.elim
-      (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0) (F.toPowerSeries j'))
-      (subst (Sum.elim (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0)
-        (F.toPowerSeries j))
-      = subst (Sum.elim (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0)
-        (F.toPowerSeries j) := by
-    intro j
-    rw [subst_comp_subst_apply hsu2 hsut]
-    have hfam : (fun s => subst (fun j' => subst (Sum.elim
-        (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0) (F.toPowerSeries j'))
-        ((Sum.elim (fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-          (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))) s))
-        = Sum.elim (fun j' => subst (Sum.elim
-            (fun j'' => (X j'' : MvPowerSeries (Fin g) R)) fun _ => 0)
-            (F.toPowerSeries j')) (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R)) := by
-      funext s
-      rcases s with j' | j'
-      · simp only [Sum.elim_inl]
-        exact subst_X hsut j'
-      · simp only [Sum.elim_inr]
-        rw [← coe_substAlgHom hsut, map_zero]
-    rw [hfam]
-    exact hassoc' j
-  exact eq_X_of_subst_self hu0 hu1 hidem i
+  have hX : ∀ j : Fin g, (X j : MvPowerSeries (Fin g) R).constantCoeff = 0 := constantCoeff_X
+  have h0 : ∀ _ : Fin g, (0 : MvPowerSeries (Fin g) R).constantCoeff = 0 := fun _ => map_zero _
+  have hu := hasSubst_of_constantCoeff_zero (constantCoeff_subst_elim F hX h0)
+  refine subst_elim_eq_X F hX h0 (by rw [linearPart_X, linearPart_zero, add_zero]) (fun j => ?_) i
+  simpa only [subst_X hu, subst_zero_right hu, Sum.elim_lam_const_lam_const,
+    subst_zero_of_constantCoeff_eq_zero (F.constantCoeff_eq_zero _)]
+    using subst_elim_assoc F hX h0 h0 j
 
 theorem subst_elim_zero_X (i : Fin g) :
     subst (Sum.elim (fun _ => 0) fun j => (X j : MvPowerSeries (Fin g) R))
       (F.toPowerSeries i) = X i := by
-  have hzX : ∀ s : Fin g ⊕ Fin g, ((Sum.elim (fun _ => (0 : MvPowerSeries (Fin g) R))
-      fun j => (X j : MvPowerSeries (Fin g) R)) s).constantCoeff = 0 := by
-    rintro (j | j)
-    · simp
-    · simp [constantCoeff_X]
-  have hzero : ∀ j : Fin g,
-      ((fun _ : Fin g => (0 : MvPowerSeries (Fin g) R)) j).constantCoeff = 0 :=
-    fun _ => map_zero _
-  have hu0 : ∀ j, (subst (Sum.elim (fun _ => 0) fun j' => (X j' : MvPowerSeries (Fin g) R))
-      (F.toPowerSeries j)).constantCoeff = 0 :=
-    fun j => constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hzX) hzX
-      (F.constantCoeff_eq_zero j)
-  have hu1 : ∀ j j', coeff (Finsupp.single j' 1)
-      (subst (Sum.elim (fun _ => 0) fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-        (F.toPowerSeries j)) = if j = j' then 1 else 0 := by
-    have hlin := linearPart_subst_elim F (a := fun _ => 0)
-      (b := fun j => (X j : MvPowerSeries (Fin g) R)) (fun _ => map_zero _)
-      (fun j => constantCoeff_X j)
-    rw [linearPart_X, linearPart_zero, zero_add] at hlin
-    intro j j'
-    simpa [linearPart, Matrix.of_apply, Matrix.one_apply]
-      using congrFun (congrFun hlin j) j'
-  have hz2 : (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      = fun _ : Fin g ⊕ Fin g => (0 : MvPowerSeries (Fin g) R) := by
-    funext s
-    rcases s with s | s <;> rfl
-  have hFzz : (fun j => subst (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      fun _ => 0) (F.toPowerSeries j)) = fun _ : Fin g => (0 : MvPowerSeries (Fin g) R) := by
-    funext j
-    rw [hz2]
-    exact subst_zero_of_constantCoeff_eq_zero (F.constantCoeff_eq_zero j)
-  have hsu2 : HasSubst (Sum.elim (fun _ => (0 : MvPowerSeries (Fin g) R))
-      fun j' => (X j' : MvPowerSeries (Fin g) R)) :=
-    hasSubst_of_constantCoeff_zero hzX
-  have hsut : HasSubst (fun j' => subst (Sum.elim (fun _ => 0)
-      fun j'' => (X j'' : MvPowerSeries (Fin g) R)) (F.toPowerSeries j')) :=
-    hasSubst_of_constantCoeff_zero hu0
-  have hassoc' : ∀ j, subst (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-      fun j' => subst (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-        fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-        (F.toPowerSeries j')) (F.toPowerSeries j)
-      = subst (Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-        fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-        (F.toPowerSeries j) := by
-    intro j
-    have h1 := subst_elim_assoc F (a := fun _ => 0) (b := fun _ => 0)
-      (c := fun j'' => (X j'' : MvPowerSeries (Fin g) R)) hzero hzero
-      (fun j'' => constantCoeff_X j'') j
-    rw [hFzz] at h1
-    exact h1.symm
-  have hidem : ∀ j, subst (fun j' => subst (Sum.elim (fun _ => 0)
-      fun j'' => (X j'' : MvPowerSeries (Fin g) R)) (F.toPowerSeries j'))
-      (subst (Sum.elim (fun _ => 0) fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-        (F.toPowerSeries j))
-      = subst (Sum.elim (fun _ => 0) fun j'' => (X j'' : MvPowerSeries (Fin g) R))
-        (F.toPowerSeries j) := by
-    intro j
-    rw [subst_comp_subst_apply hsu2 hsut]
-    have hfam : (fun s => subst (fun j' => subst (Sum.elim (fun _ => 0)
-        fun j'' => (X j'' : MvPowerSeries (Fin g) R)) (F.toPowerSeries j'))
-        ((Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-          fun j'' => (X j'' : MvPowerSeries (Fin g) R)) s))
-        = Sum.elim (fun _ : Fin g => (0 : MvPowerSeries (Fin g) R))
-            fun j' => subst (Sum.elim (fun _ => 0)
-              fun j'' => (X j'' : MvPowerSeries (Fin g) R)) (F.toPowerSeries j') := by
-      funext s
-      rcases s with j' | j'
-      · simp only [Sum.elim_inl]
-        rw [← coe_substAlgHom hsut, map_zero]
-      · simp only [Sum.elim_inr]
-        exact subst_X hsut j'
-    rw [hfam]
-    exact hassoc' j
-  exact eq_X_of_subst_self hu0 hu1 hidem i
+  have hX : ∀ j : Fin g, (X j : MvPowerSeries (Fin g) R).constantCoeff = 0 := constantCoeff_X
+  have h0 : ∀ _ : Fin g, (0 : MvPowerSeries (Fin g) R).constantCoeff = 0 := fun _ => map_zero _
+  have hu := hasSubst_of_constantCoeff_zero (constantCoeff_subst_elim F h0 hX)
+  refine subst_elim_eq_X F h0 hX (by rw [linearPart_X, linearPart_zero, zero_add]) (fun j => ?_) i
+  simpa only [subst_X hu, subst_zero_right hu, Sum.elim_lam_const_lam_const,
+    subst_zero_of_constantCoeff_eq_zero (F.constantCoeff_eq_zero _)]
+    using (subst_elim_assoc F h0 h0 hX j).symm
 
 end Unit
 
@@ -1574,39 +1331,17 @@ theorem subst_elim_zero_right {a : Fin g → MvPowerSeries τ R}
     (ha : ∀ j, (a j).constantCoeff = 0) (i : Fin g) :
     subst (Sum.elim a fun _ => 0) (F.toPowerSeries i) = a i := by
   have hsa : HasSubst a := hasSubst_of_constantCoeff_zero ha
-  have hX0 : HasSubst (Sum.elim (fun j => (X j : MvPowerSeries (Fin g) R))
-      (fun _ => 0) : Fin g ⊕ Fin g → MvPowerSeries (Fin g) R) :=
-    hasSubst_elim (fun j => constantCoeff_X j) fun _ => map_zero _
-  have hfam : (fun s : Fin g ⊕ Fin g => subst a
-      ((Sum.elim (fun j => (X j : MvPowerSeries (Fin g) R))
-        (fun _ => 0) : Fin g ⊕ Fin g → MvPowerSeries (Fin g) R) s))
-      = (Sum.elim a (fun _ => 0) : Fin g ⊕ Fin g → MvPowerSeries τ R) := by
-    funext s
-    rcases s with j | j
-    · show subst a (X j) = a j
-      exact subst_X hsa j
-    · show subst a (0 : MvPowerSeries (Fin g) R) = 0
-      rw [← coe_substAlgHom hsa, map_zero]
-  rw [← hfam, ← subst_comp_subst_apply hX0 hsa, subst_elim_X_zero F i, subst_X hsa]
+  have h := subst_subst_sumElim (hasSubst_elim constantCoeff_X fun _ => map_zero _) hsa
+    (F.toPowerSeries i)
+  simpa only [subst_elim_X_zero, subst_X hsa, subst_zero_right hsa] using h.symm
 
 theorem subst_elim_zero_left {a : Fin g → MvPowerSeries τ R}
     (ha : ∀ j, (a j).constantCoeff = 0) (i : Fin g) :
     subst (Sum.elim (fun _ => 0) a) (F.toPowerSeries i) = a i := by
   have hsa : HasSubst a := hasSubst_of_constantCoeff_zero ha
-  have h0X : HasSubst (Sum.elim (fun _ => 0)
-      (fun j => (X j : MvPowerSeries (Fin g) R)) : Fin g ⊕ Fin g → MvPowerSeries (Fin g) R) :=
-    hasSubst_elim (fun _ => map_zero _) fun j => constantCoeff_X j
-  have hfam : (fun s : Fin g ⊕ Fin g => subst a
-      ((Sum.elim (fun _ => 0)
-        (fun j => (X j : MvPowerSeries (Fin g) R)) : Fin g ⊕ Fin g → MvPowerSeries (Fin g) R) s))
-      = (Sum.elim (fun _ => 0) a : Fin g ⊕ Fin g → MvPowerSeries τ R) := by
-    funext s
-    rcases s with j | j
-    · show subst a (0 : MvPowerSeries (Fin g) R) = 0
-      rw [← coe_substAlgHom hsa, map_zero]
-    · show subst a (X j) = a j
-      exact subst_X hsa j
-  rw [← hfam, ← subst_comp_subst_apply h0X hsa, subst_elim_zero_X F i, subst_X hsa]
+  have h := subst_subst_sumElim (hasSubst_elim (fun _ => map_zero _) constantCoeff_X) hsa
+    (F.toPowerSeries i)
+  simpa only [subst_elim_zero_X, subst_X hsa, subst_zero_right hsa] using h.symm
 
 end UnitGeneral
 
@@ -1624,139 +1359,43 @@ theorem coeff_subst_elim_sub_homogeneous {a y E : Fin g → MvPowerSeries τ R}
   have hE0 : ∀ j, (E j).constantCoeff = 0 := by
     intro j
     by_contra hcon
-    have h1 : coeff (0 : τ →₀ ℕ) (E j) ≠ 0 := by
-      rwa [coeff_zero_eq_constantCoeff_apply]
-    have h2 := hE j 0 h1
-    rw [(Finsupp.degree_eq_zero_iff (0 : τ →₀ ℕ)).mpr rfl] at h2
+    have h := hE j 0 (by rwa [coeff_zero_eq_constantCoeff_apply])
+    rw [map_zero] at h
     omega
   have hfam : ∀ s : Fin g ⊕ Fin g,
-      ((Sum.elim a fun j => y j - E j) s).constantCoeff = 0 := by
-    rintro (j | j)
-    · exact ha j
-    · show (y j - E j).constantCoeff = 0
-      rw [map_sub, hy j, hE0 j, sub_zero]
-  have hfam' : ∀ s : Fin g ⊕ Fin g, ((Sum.elim a y) s).constantCoeff = 0 := by
-    rintro (j | j)
-    exacts [ha j, hy j]
-
-  have key : ∀ m : (Fin g ⊕ Fin g) →₀ ℕ,
-      coeff d (m.prod fun s l => (Sum.elim a fun j => y j - E j) s ^ l)
-        = coeff d (m.prod fun s l => (Sum.elim a y) s ^ l)
-          - ∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1 then coeff d (E j) else 0 := by
-    intro m
-    by_cases hm : ∃ j : Fin g, m = Finsupp.single (Sum.inr j) 1
-    · obtain ⟨j, rfl⟩ := hm
-      rw [Finsupp.prod_single_index
-          (h := fun s l => (Sum.elim a fun j' => y j' - E j') s ^ l) (pow_zero _),
-        Finsupp.prod_single_index (h := fun s l => (Sum.elim a y) s ^ l) (pow_zero _),
-        pow_one, pow_one, Finset.sum_eq_single j
-          (fun j' _ hj' => if_neg fun hcon =>
-            hj' (Sum.inr_injective (Finsupp.single_left_injective one_ne_zero hcon.symm)))
-          (fun hcon => absurd (Finset.mem_univ j) hcon), if_pos rfl]
-      show coeff d (y j - E j) = coeff d (y j) - coeff d (E j)
-      rw [map_sub]
-    · rw [Finset.sum_eq_zero (fun j _ => if_neg fun hcon => hm ⟨j, hcon⟩), sub_zero]
-      rcases Nat.lt_or_ge m.degree 2 with hm2 | hm2
-      · rcases Nat.lt_or_ge m.degree 1 with hm1 | hm1
-        · have hm0 : m = 0 := (Finsupp.degree_eq_zero_iff m).mp (by omega)
-          subst hm0
-          rw [Finsupp.prod_zero_index, Finsupp.prod_zero_index]
-        · have hmem : m ∈ {d' : (Fin g ⊕ Fin g) →₀ ℕ | d'.degree = 1} := by
-            show m.degree = 1
-            omega
-          rw [← Finsupp.range_single_one] at hmem
-          obtain ⟨s, hs⟩ := hmem
-          have hs' : Finsupp.single s 1 = m := hs
-          rcases s with j | j
-          · rw [← hs', Finsupp.prod_single_index
-                (h := fun s' l => (Sum.elim a fun j' => y j' - E j') s' ^ l) (pow_zero _),
-              Finsupp.prod_single_index (h := fun s' l => (Sum.elim a y) s' ^ l)
-                (pow_zero _), pow_one, pow_one]
-            rfl
-          · exact absurd ⟨j, hs'.symm⟩ hm
-      · have hcc : ∀ s : Fin g ⊕ Fin g, ∀ e : τ →₀ ℕ, e.degree < N →
-            coeff e ((Sum.elim a fun j => y j - E j) s) = coeff e ((Sum.elim a y) s) := by
-          rintro (j | j) e he
-          · rfl
-          · show coeff e (y j - E j) = coeff e (y j)
-            have hEe : coeff e (E j) = 0 := by
-              by_contra hcon
-              have := hE j e hcon
-              omega
-            rw [map_sub, hEe, sub_zero]
-        exact coeff_finsuppProd_pow_sub_congr hN hfam hfam' hcc (by omega)
-
-  have hsplit : (fun m : (Fin g ⊕ Fin g) →₀ ℕ =>
-      coeff m (F.toPowerSeries i)
-        • coeff d (m.prod fun s l => (Sum.elim a fun j => y j - E j) s ^ l))
-      = fun m =>
-        coeff m (F.toPowerSeries i) • coeff d (m.prod fun s l => (Sum.elim a y) s ^ l)
-          - coeff m (F.toPowerSeries i)
-            • (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1 then coeff d (E j) else 0) := by
-    funext m
-    rw [key m, smul_sub]
-  have hfin1 : (Function.support fun m : (Fin g ⊕ Fin g) →₀ ℕ =>
-      coeff m (F.toPowerSeries i)
-        • coeff d (m.prod fun s l => (Sum.elim a y) s ^ l)).Finite := by
-    refine Set.Finite.subset (Finsupp.finite_of_degree_le (σ := Fin g ⊕ Fin g) d.degree) ?_
-    intro m hm
-    show m.degree ≤ d.degree
-    by_contra hcon
-    apply hm
-    show coeff m (F.toPowerSeries i)
-      • coeff d (m.prod fun s l => (Sum.elim a y) s ^ l) = 0
-    rw [coeff_finsuppProd_pow_eq_zero_of_degree_lt hfam' (by omega), smul_zero]
-  have hfin2 : (Function.support fun m : (Fin g ⊕ Fin g) →₀ ℕ =>
-      coeff m (F.toPowerSeries i)
-        • (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1
-            then coeff d (E j) else 0)).Finite := by
-    refine Set.Finite.subset
-      (Set.finite_range fun j : Fin g => Finsupp.single (Sum.inr j) 1) ?_
-    intro m hm
-    by_contra hmem
-    apply hm
-    show coeff m (F.toPowerSeries i)
-      • (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1 then coeff d (E j) else 0) = 0
-    have hz : (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1
-        then coeff d (E j) else 0) = 0 :=
-      Finset.sum_eq_zero fun j _ => if_neg fun hcon => hmem ⟨j, hcon.symm⟩
-    rw [hz, smul_zero]
-  have hδ : (∑ᶠ m : (Fin g ⊕ Fin g) →₀ ℕ, coeff m (F.toPowerSeries i)
-      • (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1 then coeff d (E j) else 0))
-      = coeff d (E i) := by
-    rw [finsum_eq_finsetSum_of_support_subset _
-      (s := Finset.univ.image fun j : Fin g => Finsupp.single (Sum.inr j) 1)
-      (fun m hm => ?_),
-      Finset.sum_image (fun j _ j' _ hjj =>
-        Sum.inr_injective (Finsupp.single_left_injective one_ne_zero hjj))]
-    · have hterm : ∀ j : Fin g,
-          coeff (Finsupp.single (Sum.inr j) 1) (F.toPowerSeries i)
-            • (∑ j' : Fin g, if (Finsupp.single (Sum.inr j) 1 : (Fin g ⊕ Fin g) →₀ ℕ)
-                = Finsupp.single (Sum.inr j') 1 then coeff d (E j') else 0)
-          = (if i = j then 1 else 0) * coeff d (E j) := by
-        intro j
-        rw [F.coeff_single_inr i j, Finset.sum_eq_single j
-          (fun j' _ hj' => if_neg fun hcon =>
-            hj' (Sum.inr_injective
-              (Finsupp.single_left_injective one_ne_zero hcon)).symm)
-          (fun hcon => absurd (Finset.mem_univ j) hcon), if_pos rfl, smul_eq_mul]
-      rw [Finset.sum_congr rfl fun j _ => hterm j,
-        Finset.sum_eq_single i
-          (fun j _ hj => by rw [if_neg fun hcon => hj hcon.symm, zero_mul])
-          (fun hcon => absurd (Finset.mem_univ i) hcon), if_pos rfl, one_mul]
-    · by_contra hmem
-      apply hm
-      show coeff m (F.toPowerSeries i)
-        • (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1 then coeff d (E j) else 0) = 0
-      have hz : (∑ j : Fin g, if m = Finsupp.single (Sum.inr j) 1
-          then coeff d (E j) else 0) = 0 :=
-        Finset.sum_eq_zero fun j _ => if_neg fun hcon => hmem (by
-          rw [hcon]
-          exact Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_univ j)))
-      rw [hz, smul_zero]
-  rw [coeff_subst (hasSubst_of_constantCoeff_zero hfam),
-    coeff_subst (hasSubst_of_constantCoeff_zero hfam'), hsplit,
-    finsum_sub_distrib hfin1 hfin2, hδ]
+      ((Sum.elim a fun j => y j - E j) s).constantCoeff = 0 :=
+    Sum.forall.mpr ⟨ha, fun j => by rw [Sum.elim_inr, map_sub, hy j, hE0 j, sub_zero]⟩
+  have hfam' : ∀ s : Fin g ⊕ Fin g, ((Sum.elim a y) s).constantCoeff = 0 :=
+    Sum.forall.mpr ⟨ha, hy⟩
+  have hs := hasSubst_of_constantCoeff_zero hfam
+  have hs' := hasSubst_of_constantCoeff_zero hfam'
+  set G := F.toPowerSeries i - X (Sum.inr i) with hG
+  have hG0 : ∀ j, coeff (Finsupp.single (Sum.inr j) 1) G = 0 := by
+    intro j
+    rw [hG, map_sub, F.coeff_single_inr, coeff_index_single_X]
+    simp only [Sum.inr.injEq, eq_comm, sub_self]
+  have key : coeff d (subst (Sum.elim a fun j => y j - E j) G)
+      = coeff d (subst (Sum.elim a y) G) := by
+    rw [coeff_subst hs, coeff_subst hs']
+    refine finsum_congr fun m => ?_
+    rcases Nat.lt_or_ge m.degree 2 with hm | hm
+    · rcases Nat.lt_or_ge m.degree 1 with hm1 | hm1
+      · obtain rfl : m = 0 := (Finsupp.degree_eq_zero_iff m).mp (by omega)
+        rw [Finsupp.prod_zero_index, Finsupp.prod_zero_index]
+      · obtain ⟨j | j, rfl⟩ := Finsupp.range_single_one.ge (show m.degree = 1 by omega)
+        · simp only [Finsupp.prod_single_index, pow_zero, Sum.elim_inl]
+        · simp only [hG0, zero_smul]
+    · congr 1
+      refine coeff_finsuppProd_pow_sub_congr hN hfam hfam' ?_ (by omega)
+      rintro (j | j) e he
+      · rfl
+      · have hEe : coeff e (E j) = 0 := by
+          by_contra hcon
+          exact he.ne (hE j e hcon)
+        rw [Sum.elim_inr, Sum.elim_inr, map_sub, hEe, sub_zero]
+  rw [← sub_add_cancel (F.toPowerSeries i) (X (Sum.inr i)), ← hG, subst_add hs, subst_add hs',
+    map_add, map_add, key, subst_X hs, subst_X hs', Sum.elim_inr, Sum.elim_inr, map_sub,
+    add_sub_assoc]
 
 end Perturb
 
@@ -1895,15 +1534,9 @@ theorem subst_elim_negSeries {a : Fin g → MvPowerSeries τ R}
       rintro (j | j) e he
       · rfl
       · exact coeff_negSeries_eq_negApprox F a he j
-    have hfam1 : ∀ s : Fin g ⊕ Fin g,
-        ((Sum.elim a (negSeries F a)) s).constantCoeff = 0 := by
-      rintro (j | j)
-      exacts [ha j, hneg j]
-    have hfam2 : ∀ s : Fin g ⊕ Fin g,
-        ((Sum.elim a (negApprox F a d.degree)) s).constantCoeff = 0 := by
-      rintro (j | j)
-      exacts [ha j, constantCoeff_negApprox F a _ j]
-    rw [coeff_subst_congr hfam1 hfam2 hagree (F.toPowerSeries i) (le_refl d.degree)]
+    rw [coeff_subst_congr (Sum.forall.mpr ⟨ha, hneg⟩)
+      (Sum.forall.mpr ⟨ha, constantCoeff_negApprox F a _⟩) hagree (F.toPowerSeries i)
+      (le_refl d.degree)]
     exact coeff_subst_elim_negApprox F ha (le_refl d.degree) hd0 i
 
 theorem coeff_single_negSeries {a : Fin g → MvPowerSeries τ R}
@@ -1933,88 +1566,43 @@ theorem subst_subst_elim {u v : Fin g → MvPowerSeries τ R}
     {b : τ → MvPowerSeries τ' R} (hb : HasSubst b) (i : Fin g) :
     subst b (subst (Sum.elim u v) (F.toPowerSeries i))
       = subst (Sum.elim (fun j => subst b (u j)) fun j => subst b (v j))
-        (F.toPowerSeries i) := by
-  rw [subst_comp_subst_apply (hasSubst_elim hu hv) hb]
-  congr 1
-  funext s
-  rcases s with j | j <;> rfl
+        (F.toPowerSeries i) :=
+  subst_subst_sumElim (hasSubst_elim hu hv) hb _
+
+/-- Write `F(a, b)` for the family obtained by substituting `a` and `b` for the two blocks of
+variables of the formal group law `F`. If `y`, `a` and `z` have zero constant coefficients,
+`F(y, a) = 0` and `F(a, z) = 0`, then `y = z`. -/
+private theorem eq_of_subst_elim_eq_zero {y a z : Fin g → MvPowerSeries τ R}
+    (hy : ∀ j, (y j).constantCoeff = 0) (ha : ∀ j, (a j).constantCoeff = 0)
+    (hz : ∀ j, (z j).constantCoeff = 0)
+    (hya : ∀ i, subst (Sum.elim y a) (F.toPowerSeries i) = 0)
+    (haz : ∀ i, subst (Sum.elim a z) (F.toPowerSeries i) = 0) : y = z := by
+  funext j
+  simpa only [hya, haz, subst_elim_zero_left F hz, subst_elim_zero_right F hy]
+    using (subst_elim_assoc F hy ha hz j).symm
 
 theorem subst_elim_negSeries_left {a : Fin g → MvPowerSeries τ R}
     (ha : ∀ j, (a j).constantCoeff = 0) (i : Fin g) :
     subst (Sum.elim (negSeries F a) a) (F.toPowerSeries i) = 0 := by
   have hy : ∀ j, (negSeries F a j).constantCoeff = 0 := constantCoeff_negSeries F a
-  have hz : ∀ j, (negSeries F (negSeries F a) j).constantCoeff = 0 :=
-    constantCoeff_negSeries F _
-  have tup1 : ∀ j, subst (Sum.elim (negSeries F a) (negSeries F (negSeries F a)))
-      (F.toPowerSeries j) = 0 := subst_elim_negSeries F hy
-  have haz : a = negSeries F (negSeries F a) := by
-    funext j
-    have s1 : a j = subst (Sum.elim a fun _ => 0) (F.toPowerSeries j) :=
-      (subst_elim_zero_right F ha j).symm
-    have s2 : (fun _ : Fin g => (0 : MvPowerSeries τ R))
-        = fun j' => subst (Sum.elim (negSeries F a) (negSeries F (negSeries F a)))
-            (F.toPowerSeries j') := by
-      funext j'
-      exact (tup1 j').symm
-    have s3 : subst (Sum.elim a fun j' => subst (Sum.elim (negSeries F a)
-          (negSeries F (negSeries F a))) (F.toPowerSeries j')) (F.toPowerSeries j)
-        = subst (Sum.elim (fun j' => subst (Sum.elim a (negSeries F a))
-            (F.toPowerSeries j')) (negSeries F (negSeries F a))) (F.toPowerSeries j) :=
-      (subst_elim_assoc F ha hy hz j).symm
-    have s4 : (fun j' => subst (Sum.elim a (negSeries F a)) (F.toPowerSeries j'))
-        = fun _ : Fin g => (0 : MvPowerSeries τ R) := by
-      funext j'
-      exact subst_elim_negSeries F ha j'
-    rw [s1, s2, s3, s4, subst_elim_zero_left F hz j]
+  have haz : a = negSeries F (negSeries F a) :=
+    eq_of_subst_elim_eq_zero F ha hy (constantCoeff_negSeries F _) (subst_elim_negSeries F ha)
+      (subst_elim_negSeries F hy)
   nth_rewrite 2 [haz]
-  exact tup1 i
+  exact subst_elim_negSeries F hy i
 
 theorem negSeries_unique {a y : Fin g → MvPowerSeries τ R}
     (ha : ∀ j, (a j).constantCoeff = 0) (hy : ∀ j, (y j).constantCoeff = 0)
     (h : ∀ i, subst (Sum.elim a y) (F.toPowerSeries i) = 0) :
-    y = negSeries F a := by
-  have hneg : ∀ j, (negSeries F a j).constantCoeff = 0 := constantCoeff_negSeries F a
-  funext j
-  have s1 : y j = subst (Sum.elim (fun _ => 0) y) (F.toPowerSeries j) :=
-    (subst_elim_zero_left F hy j).symm
-  have s2 : (fun _ : Fin g => (0 : MvPowerSeries τ R))
-      = fun j' => subst (Sum.elim (negSeries F a) a) (F.toPowerSeries j') := by
-    funext j'
-    exact (subst_elim_negSeries_left F ha j').symm
-  have s3 : subst (Sum.elim (fun j' => subst (Sum.elim (negSeries F a) a)
-        (F.toPowerSeries j')) y) (F.toPowerSeries j)
-      = subst (Sum.elim (negSeries F a) fun j' => subst (Sum.elim a y)
-          (F.toPowerSeries j')) (F.toPowerSeries j) :=
-    subst_elim_assoc F hneg ha hy j
-  have s4 : (fun j' => subst (Sum.elim a y) (F.toPowerSeries j'))
-      = fun _ : Fin g => (0 : MvPowerSeries τ R) := by
-    funext j'
-    exact h j'
-  rw [s1, s2, s3, s4, subst_elim_zero_right F hneg j]
+    y = negSeries F a :=
+  (eq_of_subst_elim_eq_zero F (constantCoeff_negSeries F a) ha hy
+    (subst_elim_negSeries_left F ha) h).symm
 
 theorem negSeries_unique_left {a y : Fin g → MvPowerSeries τ R}
     (ha : ∀ j, (a j).constantCoeff = 0) (hy : ∀ j, (y j).constantCoeff = 0)
     (h : ∀ i, subst (Sum.elim y a) (F.toPowerSeries i) = 0) :
-    y = negSeries F a := by
-
-  have hneg : ∀ j, (negSeries F a j).constantCoeff = 0 := constantCoeff_negSeries F a
-  funext j
-  have s1 : y j = subst (Sum.elim y fun _ => 0) (F.toPowerSeries j) :=
-    (subst_elim_zero_right F hy j).symm
-  have s2 : (fun _ : Fin g => (0 : MvPowerSeries τ R))
-      = fun j' => subst (Sum.elim a (negSeries F a)) (F.toPowerSeries j') := by
-    funext j'
-    exact (subst_elim_negSeries F ha j').symm
-  have s3 : subst (Sum.elim y fun j' => subst (Sum.elim a (negSeries F a))
-        (F.toPowerSeries j')) (F.toPowerSeries j)
-      = subst (Sum.elim (fun j' => subst (Sum.elim y a) (F.toPowerSeries j'))
-          (negSeries F a)) (F.toPowerSeries j) :=
-    (subst_elim_assoc F hy ha hneg j).symm
-  have s4 : (fun j' => subst (Sum.elim y a) (F.toPowerSeries j'))
-      = fun _ : Fin g => (0 : MvPowerSeries τ R) := by
-    funext j'
-    exact h j'
-  rw [s1, s2, s3, s4, subst_elim_zero_left F hneg j]
+    y = negSeries F a :=
+  eq_of_subst_elim_eq_zero F hy ha (constantCoeff_negSeries F a) h (subst_elim_negSeries F ha)
 
 end Group
 
@@ -2069,15 +1657,7 @@ theorem negSeries_elim_add [IsComm F] {a b : Fin g → MvPowerSeries τ R}
   refine (negSeries_unique F (fun j => constantCoeff_subst_elim F ha hb j)
     (fun j => constantCoeff_subst_elim F hna hnb j) fun i => ?_).symm
   rw [subst_elim_exchange F ha hb hna hnb i]
-  have hzl : (fun j => subst (Sum.elim a (negSeries F a)) (F.toPowerSeries j))
-      = fun _ : Fin g => (0 : MvPowerSeries τ R) := by
-    funext j
-    exact subst_elim_negSeries F ha j
-  have hzr : (fun j => subst (Sum.elim b (negSeries F b)) (F.toPowerSeries j))
-      = fun _ : Fin g => (0 : MvPowerSeries τ R) := by
-    funext j
-    exact subst_elim_negSeries F hb j
-  rw [hzl, hzr]
+  simp only [subst_elim_negSeries F ha, subst_elim_negSeries F hb]
   exact subst_elim_zero_right F (fun _ => map_zero _) i
 
 end NegSeriesMore
@@ -2339,44 +1919,8 @@ theorem map (h : IsLawHom F G φ) (f : B →+* B') :
   refine ⟨fun i => ?_, fun i => ?_⟩
   · show constantCoeff (MvPowerSeries.map f (φ i)) = 0
     rw [MvPowerSeries.constantCoeff_map, h.1 i, map_zero]
-  · have hXl : ∀ l : Fin 2, constantCoeff
-        ((MvPowerSeries.X (Sum.inl l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) = 0 :=
-      fun l => constantCoeff_X _
-    have hXr : ∀ l : Fin 2, constantCoeff
-        ((MvPowerSeries.X (Sum.inr l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) = 0 :=
-      fun l => constantCoeff_X _
-    have hA : HasSubst (Sum.elim
-        (fun j => subst
-          (fun l => (MvPowerSeries.X (Sum.inl l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) (φ j))
-        fun j => subst
-          (fun l => (MvPowerSeries.X (Sum.inr l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) (φ j)) := by
-      apply hasSubst_of_constantCoeff_zero
-      rintro (j | j)
-      · exact constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hXl) hXl (h.1 j)
-      · exact constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hXr) hXr (h.1 j)
-    have key := congrArg (MvPowerSeries.map f) (h.2 i)
-    rw [map_subst F.hasSubst_toPowerSeries, map_subst hA] at key
-    have hAmap : (fun s => MvPowerSeries.map f (Sum.elim
-        (fun j => subst
-          (fun l => (MvPowerSeries.X (Sum.inl l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) (φ j))
-        (fun j => subst
-          (fun l => (MvPowerSeries.X (Sum.inr l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B)) (φ j)) s))
-        = Sum.elim
-          (fun j => subst
-            (fun l => (MvPowerSeries.X (Sum.inl l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B'))
-              (MvPowerSeries.map f (φ j)))
-          (fun j => subst
-            (fun l => (MvPowerSeries.X (Sum.inr l) : MvPowerSeries (Fin 2 ⊕ Fin 2) B'))
-              (MvPowerSeries.map f (φ j))) := by
-      funext s
-      rcases s with j | j
-      · show MvPowerSeries.map f (subst _ (φ j)) = _
-        rw [map_subst (hasSubst_of_constantCoeff_zero hXl)]
-        simp only [MvPowerSeries.map_X, Sum.elim_inl]
-      · show MvPowerSeries.map f (subst _ (φ j)) = _
-        rw [map_subst (hasSubst_of_constantCoeff_zero hXr)]
-        simp only [MvPowerSeries.map_X, Sum.elim_inr]
-    rw [hAmap] at key
+  · have key := congrArg (MvPowerSeries.map f) (h.2 i)
+    rw [map_subst F.hasSubst_toPowerSeries, MvFormalGroup.map_subst_sumElim_X f h.1] at key
     exact key
 
 end IsLawHom
@@ -2394,12 +1938,7 @@ theorem Series.map_addVia (f : B →+* B') (F : MvFormalGroup 2 B) (φ ψ : Seri
   funext i
   show MvPowerSeries.map f (subst (Sum.elim φ ψ) (F.toPowerSeries i)) =
     subst (Sum.elim (φ.map f) (ψ.map f)) (MvPowerSeries.map f (F.toPowerSeries i))
-  have hS : HasSubst (Sum.elim φ ψ) := by
-    apply hasSubst_of_constantCoeff_zero
-    rintro (j | j)
-    · exact hφ j
-    · exact hψ j
-  rw [map_subst hS]
+  rw [map_subst (MvFormalGroup.hasSubst_elim hφ hψ)]
   congr 1
   funext s
   rcases s with j | j <;> rfl
@@ -2958,29 +2497,14 @@ theorem frobenius_frobenius (a : 𝕆) : WittVector.frobenius (WittVector.froben
     ← card_GF, FiniteField.pow_card]
 
 theorem exists_pow_ne : ∃ ω : GaloisField p 2, ω ^ p ≠ ω := by
-  classical
-  by_contra h
-  push Not at h
+  by_contra! h
   have hp1 : 1 < p := (Fact.out : p.Prime).one_lt
-  set P : Polynomial (GaloisField p 2) := Polynomial.X ^ p - Polynomial.X with hP
-  have hP0 : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hp1
-  have hdeg : P.natDegree = p := Polynomial.natDegree_X_pow_sub_X hp1
-  have hroots : ∀ ω : GaloisField p 2, ω ∈ P.roots := by
-    intro ω
-    rw [Polynomial.mem_roots hP0, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, h ω, sub_self]
-  have hcard : Fintype.card (GaloisField p 2) ≤ p := by
-    calc Fintype.card (GaloisField p 2) = (Finset.univ : Finset (GaloisField p 2)).card :=
-          Finset.card_univ.symm
-      _ ≤ P.roots.toFinset.card :=
-          Finset.card_le_card fun ω _ => Multiset.mem_toFinset.mpr (hroots ω)
-      _ ≤ Multiset.card P.roots := Multiset.toFinset_card_le _
-      _ ≤ P.natDegree := Polynomial.card_roots' P
-      _ = p := hdeg
-  rw [card_GF, sq] at hcard
-  have : p * p ≤ p * 1 := by simpa using hcard
-  have := Nat.le_of_mul_le_mul_left this (by omega)
-  omega
+  have hcard := Polynomial.card_le_degree_of_subset_roots (Z := Finset.univ)
+    (p := (Polynomial.X ^ p - Polynomial.X : Polynomial (GaloisField p 2))) fun ω _ => by
+      rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero hp1), Polynomial.IsRoot,
+        Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, h ω, sub_self]
+  rw [Finset.card_univ, card_GF, Polynomial.natDegree_X_pow_sub_X hp1] at hcard
+  exact absurd hcard (not_le.mpr (lt_self_pow₀ hp1 one_lt_two))
 
 theorem exists_isUnit_frobenius_sub : ∃ a : 𝕆, IsUnit (WittVector.frobenius a - a) := by
   obtain ⟨ω, hω⟩ := exists_pow_ne (p := p)
@@ -3396,36 +2920,9 @@ theorem map_homIdentity₁ (f : 𝕆 →+* B) {F : Fin 1 → MvPowerSeries (Fin 
           (MvPowerSeries.map f φ))
         fun _ : Fin 1 => subst (fun l => (X (Sum.inr l) : MvPowerSeries (Fin 1 ⊕ Fin 1) B))
           (MvPowerSeries.map f φ)) (MvPowerSeries.map f G) := by
-  have hXl : ∀ l : Fin 1, constantCoeff
-      ((X (Sum.inl l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) = 0 := fun l => constantCoeff_X _
-  have hXr : ∀ l : Fin 1, constantCoeff
-      ((X (Sum.inr l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) = 0 := fun l => constantCoeff_X _
-  have hA : HasSubst (Sum.elim
-      (fun _ : Fin 1 => subst (fun l => (X (Sum.inl l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) φ)
-      fun _ : Fin 1 => subst (fun l => (X (Sum.inr l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) φ) := by
-    apply hasSubst_of_constantCoeff_zero
-    rintro (j | j)
-    · exact constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hXl) hXl hφ
-    · exact constantCoeff_subst_eq_zero (hasSubst_of_constantCoeff_zero hXr) hXr hφ
   have key := congrArg (MvPowerSeries.map f) h
-  rw [map_subst (hasSubst_of_constantCoeff_zero hF), map_subst hA] at key
-  have hAmap : (fun s => MvPowerSeries.map f (Sum.elim
-      (fun _ : Fin 1 => subst (fun l => (X (Sum.inl l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) φ)
-      (fun _ : Fin 1 => subst (fun l => (X (Sum.inr l) : MvPowerSeries (Fin 1 ⊕ Fin 1) 𝕆)) φ) s))
-      = Sum.elim
-        (fun _ : Fin 1 => subst (fun l => (X (Sum.inl l) : MvPowerSeries (Fin 1 ⊕ Fin 1) B))
-          (MvPowerSeries.map f φ))
-        fun _ : Fin 1 => subst (fun l => (X (Sum.inr l) : MvPowerSeries (Fin 1 ⊕ Fin 1) B))
-          (MvPowerSeries.map f φ) := by
-    funext s
-    rcases s with j | j
-    · show MvPowerSeries.map f (subst _ φ) = _
-      rw [map_subst (hasSubst_of_constantCoeff_zero hXl)]
-      simp only [MvPowerSeries.map_X, Sum.elim_inl]
-    · show MvPowerSeries.map f (subst _ φ) = _
-      rw [map_subst (hasSubst_of_constantCoeff_zero hXr)]
-      simp only [MvPowerSeries.map_X, Sum.elim_inr]
-  rw [hAmap] at key
+  rw [map_subst (hasSubst_of_constantCoeff_zero hF),
+    MvFormalGroup.map_subst_sumElim_X f fun _ : Fin 1 => hφ] at key
   exact key
 
 variable (j : Zp2 p →+* B)
@@ -4551,10 +4048,8 @@ theorem cell_add (i i' : Fin 2) (e e' : MvFormalGroup.End (sigmaBar j)) :
   · congr 1
     funext s
     rcases s with m | m <;> rw [Fin.fin_one_eq_zero m] <;> rfl
-  · have h00 : (Sum.elim (fun _ : Fin 1 => (0 : MvPowerSeries (Fin 2) B))
-        fun _ : Fin 1 => (0 : MvPowerSeries (Fin 2) B)) = fun _ => 0 := by
-      funext s; rcases s with m | m <;> rfl
-    rw [h00, MvFormalGroup.subst_zero_of_constantCoeff_eq_zero (constantCoeff_sigmaBarSeries j)]
+  · rw [Sum.elim_lam_const_lam_const,
+      MvFormalGroup.subst_zero_of_constantCoeff_eq_zero (constantCoeff_sigmaBarSeries j)]
 
 theorem cell_zero (i i' : Fin 2) : cell j i i' 0 = 0 := by
   apply MvFormalGroup.Hom.ext
@@ -4609,21 +4104,29 @@ theorem entry_add (i i' : Fin 2) (E E' : MvFormalGroup.End (modB j).F) :
     exact constantCoeff_subst_eq_zero (incl j i').hasSubst_toPowerSeries (incl j i').constantCoeff_eq_zero
       (E'.constantCoeff_eq_zero m)
 
+/-- For `B` a commutative ring of characteristic `p`, `j : Zp2 p →+* B` and endomorphisms `e`
+and `e'` of `sigmaBar j`, the sum of `cell j 0 k e` and `cell j 1 k' e'` is given by the pair of
+series obtained by evaluating `e` at the variable `X k` and `e'` at the variable `X k'`. -/
+private theorem toPowerSeries_cell_add_cell (k k' : Fin 2)
+    (e e' : MvFormalGroup.End (sigmaBar j)) :
+    (cell j 0 k e + cell j 1 k' e').toPowerSeries =
+      ![subst (fun _ : Fin 1 => (X k : MvPowerSeries (Fin 2) B)) (e.toPowerSeries 0),
+        subst (fun _ : Fin 1 => (X k' : MvPowerSeries (Fin 2) B)) (e'.toPowerSeries 0)] := by
+  have h := constantCoeff_subst_X_toPowerSeries j
+  funext l
+  rw [MvFormalGroup.End.toPowerSeries_add, toPowerSeries_cell, toPowerSeries_cell]
+  dsimp only
+  rw [subst_elim_modB_F j (constantCoeff_single₂ 0 (h k e)) (constantCoeff_single₂ 1 (h k' e'))]
+  revert l
+  exact Fin.forall_fin_two.mpr ⟨subst_elim_sigmaBar_zero_right j (h k e),
+    subst_elim_sigmaBar_zero_left j (h k' e')⟩
+
 theorem one_eq_cell_add_cell : (1 : MvFormalGroup.End (modB j).F) = cell j 0 0 1 + cell j 1 1 1 := by
   apply MvFormalGroup.Hom.ext
-  funext l
-  rw [MvFormalGroup.End.toPowerSeries_one, MvFormalGroup.End.toPowerSeries_add, toPowerSeries_cell,
-    toPowerSeries_cell, MvFormalGroup.End.toPowerSeries_one, subst_X (hasSubst_fin1' (B := B) (constantCoeff_X _)),
-    subst_X (hasSubst_fin1' (B := B) (constantCoeff_X _))]
-  dsimp only
-  rw [subst_elim_modB_F j (constantCoeff_single₂ 0 (constantCoeff_X _)) (constantCoeff_single₂ 1 (constantCoeff_X _)),
-    single₂_apply, single₂_apply]
-  revert l
-  refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-  · rw [if_pos rfl, if_neg zero_ne_one]
-    exact (subst_elim_sigmaBar_zero_right j (constantCoeff_X _)).symm
-  · rw [if_neg one_ne_zero, if_pos rfl]
-    exact (subst_elim_sigmaBar_zero_left j (constantCoeff_X _)).symm
+  rw [toPowerSeries_cell_add_cell, MvFormalGroup.End.toPowerSeries_one,
+    MvFormalGroup.End.toPowerSeries_one, subst_X (hasSubst_fin1' (constantCoeff_X _)),
+    subst_X (hasSubst_fin1' (constantCoeff_X _))]
+  exact funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
 
 theorem eq_sum_cell_entry (E : MvFormalGroup.End (modB j).F) :
     E = cell j 0 0 (entry j 0 0 E) + cell j 0 1 (entry j 0 1 E) +
@@ -4644,37 +4147,14 @@ theorem eq_sum_cell_entry (E : MvFormalGroup.End (modB j).F) :
 theorem actEnd_eq (a : 𝕆) :
     (modB j).actEnd a = cell j 0 0 (rho j a) + cell j 1 1 (rho j (WittVector.frobenius a)) := by
   apply MvFormalGroup.Hom.ext
-  funext l
-  rw [MvFormalGroup.End.toPowerSeries_add, FormalODModule.actEnd_toPowerSeries, toPowerSeries_cell,
-    toPowerSeries_cell]
-  dsimp only
-  rw [subst_elim_modB_F j (constantCoeff_single₂ 0 (constantCoeff_subst_X_toPowerSeries j _ _))
-      (constantCoeff_single₂ 1 (constantCoeff_subst_X_toPowerSeries j _ _)),
-    single₂_apply, single₂_apply, modB_act]
-  revert l
-  refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-  · rw [if_pos rfl, if_neg zero_ne_one, chi_zero, RingHom.id_apply]
-    exact (subst_elim_sigmaBar_zero_right j (constantCoeff_subst_X_toPowerSeries j 0 (rho j a))).symm
-  · rw [if_neg one_ne_zero, if_pos rfl, chi_one]
-    exact (subst_elim_sigmaBar_zero_left j
-      (constantCoeff_subst_X_toPowerSeries j 1 (rho j (WittVector.frobenius a)))).symm
+  rw [toPowerSeries_cell_add_cell]
+  exact funext (Fin.forall_fin_two.mpr ⟨modB_act j a 0, modB_act j a 1⟩)
 
 theorem varpiEnd_eq : (modB j).varpiEnd = cell j 0 1 (rho j (p : 𝕆)) + cell j 1 0 1 := by
   apply MvFormalGroup.Hom.ext
-  funext l
-  rw [MvFormalGroup.End.toPowerSeries_add, FormalODModule.varpiEnd_toPowerSeries, toPowerSeries_cell,
-    toPowerSeries_cell]
-  dsimp only
-  rw [subst_elim_modB_F j (constantCoeff_single₂ 0 (constantCoeff_subst_X_toPowerSeries j _ _))
-      (constantCoeff_single₂ 1 (constantCoeff_subst_X_toPowerSeries j _ _)),
-    single₂_apply, single₂_apply]
-  revert l
-  refine Fin.forall_fin_two.mpr ⟨?_, ?_⟩
-  · rw [if_pos rfl, if_neg zero_ne_one, modB_varpi_zero]
-    exact (subst_elim_sigmaBar_zero_right j (constantCoeff_subst_X_toPowerSeries j 1 (rho j (p : 𝕆)))).symm
-  · rw [if_neg one_ne_zero, if_pos rfl, modB_varpi_one, MvFormalGroup.End.toPowerSeries_one,
-      subst_X (hasSubst_of_constantCoeff_zero fun _ => constantCoeff_X _)]
-    exact (subst_elim_sigmaBar_zero_left j (constantCoeff_X _)).symm
+  rw [toPowerSeries_cell_add_cell]
+  exact funext (Fin.forall_fin_two.mpr ⟨modB_varpi_zero j,
+    (modB_varpi_one j).trans (subst_X (hasSubst_fin1' (constantCoeff_X _)) 0).symm⟩)
 
 end Biproduct
 
