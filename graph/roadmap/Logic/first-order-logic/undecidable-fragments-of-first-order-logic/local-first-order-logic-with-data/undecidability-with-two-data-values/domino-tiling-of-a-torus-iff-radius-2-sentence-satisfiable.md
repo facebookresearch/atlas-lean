@@ -11,7 +11,8 @@ Let $\mathcal D$ be a [domino system](../../../../modal-logic/undecidable-modal-
 ## Proof depends on
 
 - [The 2-view of a node with one diagonal comparison](radius-2-view-with-one-diagonal-comparison.md)
-- [Tilings of square tori and commuting permutations](torus-tilings-and-commuting-permutations.md)
+- [Tilings of a square torus are labellings of its two shifts](tilings-of-a-square-torus-label-its-two-shifts.md), for the model built from a tiling
+- [Labellings of commuting permutations give torus tilings](labellings-of-commuting-permutations-give-torus-tilings.md), for the tiling read off a model
 
 ## Expansion
 
