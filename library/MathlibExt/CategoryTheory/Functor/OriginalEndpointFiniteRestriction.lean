@@ -38,9 +38,9 @@ under this inclusion; thinness of the native preorder categories gives the
 identity and composition laws.
 
 Source: derived here. -/
-def originalEndpointFiniteIndexFunctor : I ⥤ OriginalEndpointIndex I :=
+def originalEndpointFiniteIndexFunctor : I ⥤ WithBotTop I :=
   Monotone.functor
-    (show Monotone (WithBotTop.coe : I → OriginalEndpointIndex I) from WithBotTop.coe_monotone)
+    (show Monotone (WithBotTop.coe : I → WithBotTop I) from WithBotTop.coe_monotone)
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C]
   (F : I ⥤ C) (K : C) (ι : F ⟶ (Functor.const I).obj K)

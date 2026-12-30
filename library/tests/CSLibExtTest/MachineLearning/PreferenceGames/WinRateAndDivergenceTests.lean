@@ -112,7 +112,8 @@ theorem half2_toReal (x : Fin 2) : (half2 x).toReal = 1 / 2 := by
 -- The answer `0` is above the answer `1`: the win rate of `(1, 0)` against `(1/2, 1/2)` is `3/4`.
 theorem two_answers_win_rate : preference (scorePreference ![1, 0]) sure0 half2 = 3 / 4 := by
   unfold preference preferenceAgainst
-  simp only [Fin.sum_univ_two, half2_toReal, sure0_toReal.1, sure0_toReal.2, scorePreference]
+  simp only [Fin.sum_univ_two, half2_toReal, sure0_toReal.1, sure0_toReal.2, scorePreference,
+    Cslib.MachineLearning.RankRewards.credit]
   norm_num
 
 -- The divergence of `(1, 0)` from `(1/2, 1/2)` is `log 2`.

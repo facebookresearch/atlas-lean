@@ -16,10 +16,11 @@ The mean of an integrand over a domain divided into $K$ strata of weights $w_i$ 
 stratified sampling: a policy chooses the stratum of each of $n$ samples, possibly at random and
 depending on the earlier samples. With $T_i$ samples of a stratum whose samples have variance
 $\sigma_i^2$, the variance of the stratified estimate for a fixed allocation is $\sum_i w_i^2
-\sigma_i^2 / T_i$, and the best allocation for known variances gives $(\sum_i w_i \sigma_i)^2/n$
-(neither is formalized). The regret of a policy is the mean of the first quantity minus the second.
-In the worst case over strata with Bernoulli samples, every policy has regret at least
-$k^{1/3}/(100\, n^{4/3})$ for $K = 2k$ strata of equal weights and $n \ge 64000\, k$.
+\sigma_i^2 / T_i$, and the continuous allocation optimum for known variances, over real $T_i > 0$ of
+sum $n$, is $(\sum_i w_i \sigma_i)^2/n$ (neither is formalized). The regret of a policy is the mean
+of the first quantity, with $\max(T_i, 1)$ in place of $T_i$, minus the second. In the worst case
+over strata with Bernoulli samples, every policy has regret at least $k^{1/3}/(100\, n^{4/3})$ for
+$K = 2k$ strata of equal weights and $n \ge 64000\, k$.
 
 ## Main statements
 

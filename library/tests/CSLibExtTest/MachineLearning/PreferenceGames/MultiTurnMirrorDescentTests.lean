@@ -17,6 +17,8 @@ import Mathlib.Tactic
 /-!
 # Self-play mirror descent in a multi-turn preference game: tests
 
+The items are stated for `α > 0` and a reference policy with full support.
+
 * One turn: the rate `2 D² / (α² (t + 1))` when `|P - 1/2| ≤ D/2`, whatever the reference
   policy.
 * The game of one turn whose final state is the action: its regularized preference is the one of
@@ -32,8 +34,8 @@ open Finset Cslib.MachineLearning.PreferenceGame.MultiTurn
 
 variable {S Y : Type*} [Fintype S] [Fintype Y]
 
-/-- For one turn and `|P - 1/2| ≤ D/2`, the divergence of an equilibrium from the iterate `t ≥ 1`
-is at most `2 D² / (α² (t + 1))`. -/
+/-- For `α > 0`, a full-support reference policy, one turn and `|P - 1/2| ≤ D/2`, the divergence of
+an equilibrium from the iterate `t ≥ 1` is at most `2 D² / (α² (t + 1))`. -/
 theorem divergence_mtpo_le_of_horizon_eq_one (G : Game S Y) (hG : G.horizon = 1) {α : ℝ}
     (hα : 0 < α) {μ : ℕ → S → Y → ℝ} (hμ1 : IsPolicy μ) (hμ : ∀ h x y, 0 < μ h x y) {m : ℝ}
     (hm : 0 < m) (hmμ : ∀ h < G.horizon, ∀ x y, m ≤ μ h x y) {D : ℝ}
@@ -91,7 +93,8 @@ theorem regularizedPreference_oneTurn (α : ℝ) (μ π π' : ℕ → Y → Y �
 
 variable [MeasurableSpace Y] [MeasurableSingletonClass Y]
 
-/-- For one turn, the regularized preference is the one of `RegularizedNash`. -/
+/-- For one turn and a full-support reference policy, the regularized preference is the one of
+`RegularizedNash`. -/
 theorem regularizedPreference_oneTurn_eq {α : ℝ} {μ : PMF Y} (hμ : ∀ y, μ y ≠ 0) (p p' : PMF Y) :
     regularizedPreference (oneTurn P hP y₀) α (toPolicy μ) (toPolicy p) (toPolicy p') =
       Cslib.MachineLearning.PreferenceGame.regularizedPreference P μ α p p' := by
@@ -99,7 +102,8 @@ theorem regularizedPreference_oneTurn_eq {α : ℝ} {μ : PMF Y} (hμ : ∀ y, �
     InformationTheory.toReal_klDiv_toMeasure fun a h ↦ absurd h (hμ a),
     InformationTheory.toReal_klDiv_toMeasure fun a h ↦ absurd h (hμ a)]
   simp only [Cslib.MachineLearning.PreferenceGame.preference,
-    Cslib.MachineLearning.PreferenceGame.preferenceAgainst, toPolicy, kl, mul_sum]
+    Cslib.MachineLearning.PreferenceGame.preferenceAgainst, toPolicy, kl,
+    MathlibExt.GameTheory.RegularizedReplicator.relEntropy, mul_sum]
   congr 2
   exact sum_congr rfl fun y _ ↦ sum_congr rfl fun y' _ ↦ by ring
 
@@ -130,14 +134,14 @@ noncomputable def halfGame (y₀ : Y) : Game Y Y :=
   oneTurn (fun _ _ ↦ 1 / 2) (fun _ _ ↦ by norm_num) y₀
 
 omit [MeasurableSpace Y] [MeasurableSingletonClass Y] in
-/-- With the indifferent preference `P ≡ 1/2`, the reference policy is an equilibrium and every
-iterate equals it. -/
+/-- For `α > 0`, a full-support reference policy and the indifferent preference `P ≡ 1/2`, the
+reference policy is an equilibrium and every iterate equals it. -/
 theorem mtpo_halfGame {α : ℝ} (hα : 0 < α) {μ : ℕ → Y → Y → ℝ} (hμ1 : IsPolicy μ)
     (hμ : ∀ h x y, 0 < μ h x y) :
     IsEquilibrium (halfGame y₀) α μ μ ∧ ∀ t, mtpo (halfGame y₀) α μ t = μ := by
   unfold halfGame
   have hkl0 : ∀ h x, kl (μ h x) (μ h x) = 0 := fun h x ↦ by
-    simp [kl, div_self (hμ h x _).ne']
+    simp [MathlibExt.GameTheory.RegularizedReplicator.relEntropy, div_self (hμ h x _).ne']
   refine ⟨⟨hμ1, fun π' hπ' ↦ ?_⟩, ?_⟩
   · rw [regularizedPreference_oneTurn, hkl0]
     have hpref : ∑ y, ∑ y', μ 0 y₀ y * π' 0 y₀ y' * (1 / 2 : ℝ) = 1 / 2 := by

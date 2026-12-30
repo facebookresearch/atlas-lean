@@ -105,7 +105,7 @@ theorem tie_after_cut {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
       field_simp
       ring)).symm
   have hcut : cutAtOne (tie 10) = tie 1 := by
-    simp only [cutAtOne, rewardedBy, tie, MDP.mk.injEq, and_true]
+    simp only [cutAtOne, rewardedBy, OptimalPolicySets.withReward, tie, MDP.mk.injEq, and_true]
     funext s a
     fin_cases a <;> norm_num
   refine ⟨?_, by rw [hfirst], by rw [hopt 10 (by norm_num)]⟩

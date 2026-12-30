@@ -109,7 +109,7 @@ theorem originalEndpointIntervalQuotientIso_naturality
       (originalEndpointIntervalQuotientIso F K ι T).hom =
     (originalEndpointIntervalQuotientIso F K ι S).hom ≫
       (intervalQuotientFunctor F).map φ := by
-  let E : I ⥤ OriginalEndpointIndex I := originalEndpointFiniteIndexFunctor
+  let E : I ⥤ WithBotTop I := originalEndpointFiniteIndexFunctor
   let G := originalZeroFullEndpointFunctor F K ι
   let fS := G.map (E.map S.hom)
   let fT := G.map (E.map T.hom)
@@ -170,7 +170,7 @@ theorem originalEndpointIntervalQuotientSequence_eq (S : ComposableArrows I 2) :
     intervalQuotientSequence (originalZeroFullEndpointFunctor F K ι)
         ((originalEndpointFiniteIndexFunctor.mapComposableArrows 2).obj S) =
       intervalQuotientSequence F S := by
-  let E : I ⥤ OriginalEndpointIndex I := originalEndpointFiniteIndexFunctor
+  let E : I ⥤ WithBotTop I := originalEndpointFiniteIndexFunctor
   let G := originalZeroFullEndpointFunctor F K ι
   let T := (E.mapComposableArrows 2).obj S
   let X := F.obj (S.obj' 0)
@@ -208,7 +208,7 @@ variable {I : Type w} [Preorder I]
   (F : I ⥤ CochainComplex C ℤ) (K : CochainComplex C ℤ)
   (ι : F ⟶ (Functor.const I).obj K)
   (hF : ∀ {i j : I} (f : i ⟶ j), Mono (F.map f))
-  (hF' : ∀ {i j : OriginalEndpointIndex I} (f : i ⟶ j),
+  (hF' : ∀ {i j : WithBotTop I} (f : i ⟶ j),
     Mono ((originalZeroFullEndpointFunctor F K ι).map f))
 
 /-- **The native finite connecting maps are the original connecting maps.**

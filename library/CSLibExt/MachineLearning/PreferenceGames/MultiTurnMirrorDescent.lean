@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import CSLibExt.MachineLearning.HedgeHoeffding
+public import MathlibExt.GameTheory.RegularizedReplicatorConvergence
 import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 import MathlibExt.InformationTheory.Pinsker
 
@@ -20,13 +21,13 @@ A multi-turn preference game has finite sets `S` of states and `Y` of actions, `
 initial law `ν`, transition probabilities `p_h(x' | x, y)` and a preference `P(x, x')` between
 final states with `P(x, x') + P(x', x) = 1` (`Game`); the bounds below assume
 `|P(x, x') - 1/2| ≤ D/2`, which holds with `D = 1` when `0 ≤ P ≤ 1`. Two policies are compared
-by the probability that the final state of one is preferred to the final state of an independent
-trajectory of the other (`preference`), regularized by `α` times the divergences of the two
-policies from a reference policy `μ` (`regularizedPreference`); an equilibrium is a policy whose
-regularized preference over every policy is at least `1/2` (`IsEquilibrium`). Self-play mirror
-descent (`mtpo`) updates a policy at every turn and state by
-`π'(y) ∝ μ(y)^{αη} π(y)^{1-αη} exp (η Q(y))`, where `Q` are the regularized action values of `π`
-against itself.
+by the expected preference score of the final state of one over the final state of an independent
+trajectory of the other (`preference`), a probability when `P` takes values in `[0, 1]`, regularized
+by `α` times the divergences of the two policies from a reference policy `μ`
+(`regularizedPreference`); an equilibrium is a policy whose regularized preference over every policy
+is at least `1/2` (`IsEquilibrium`). Self-play mirror descent (`mtpo`) updates a policy at every
+turn and state by `π'(y) ∝ μ(y)^{αη} π(y)^{1-αη} exp (η Q(y))`, where `Q` are the regularized action
+values of `π` against itself.
 
 * `divergence_mtpo_le`: one step decreases the divergence from an equilibrium by the factor
   `1 - αη` up to a second-order term; the action values of the iterates have oscillation at most
@@ -71,7 +72,8 @@ structure Game (S Y : Type*) [Fintype S] where
   /-- The probability `p_h(x' | x, y)` of the state `x'` after the action `y` in the state `x` at
   turn `h`. -/
   trans : ℕ → S → Y → S → ℝ
-  /-- The preference `P(x, x')`, the probability that the final state `x` is preferred to `x'`. -/
+  /-- The preference score `P(x, x')` of the final state `x` over `x'`, the probability that `x` is
+  preferred to `x'` when `P` takes values in `[0, 1]`. -/
   pref : S → S → ℝ
   /-- The initial law is nonnegative. -/
   init_nonneg : ∀ x, 0 ≤ init x
@@ -108,10 +110,12 @@ noncomputable def stateLaw (G : Game S Y) (π : ℕ → S → Y → ℝ) : ℕ �
 
 /-- **Kullback–Leibler divergence of two real vectors.** For real vectors $p$ and $q$ indexed by a
 finite set $Y$, $\mathrm{KL}(p \,\|\, q) = \sum_y p(y) \log (p(y) / q(y))$, where $p(y)/q(y)$ is
-read as $0$ when $q(y) = 0$, and $\log x$ means $\log |x|$ for $x \ne 0$ and $\log 0 = 0$.
+read as $0$ when $q(y) = 0$, and $\log x$ means $\log |x|$ for $x \ne 0$ and $\log 0 = 0$; another
+name for `MathlibExt.GameTheory.RegularizedReplicator.relEntropy`.
 
 Source: introduced here as notation. -/
-noncomputable def kl (p q : Y → ℝ) : ℝ := ∑ y, p y * log (p y / q y)
+noncomputable abbrev kl (p q : Y → ℝ) : ℝ :=
+  MathlibExt.GameTheory.RegularizedReplicator.relEntropy p q
 
 /-- **Divergence of two policies of a multi-turn game.** Let a multi-turn preference game have
 finite sets $S$ of states and $Y$ of actions, $H$ turns, an initial law $\nu$ on $S$, transition
@@ -124,7 +128,7 @@ Source: the divergence of policies of L. Shani, A. Rosenberg, A. Cassel, O. Lang
 A. Zipori, H. Noga, O. Keller, B. Piot, I. Szpektor, A. Hassidim, Y. Matias and R. Munos,
 *Multi-turn Reinforcement Learning from Preference Human Feedback*, arXiv:2405.14655, version of 2
 December 2024, Section 3, where Lemma 3.1 shows that it is the Kullback–Leibler divergence of the
-laws of the trajectories (not formalized here). -/
+laws of the trajectories when the second policy has full support (not formalized here). -/
 noncomputable def divergence (G : Game S Y) (π π' : ℕ → S → Y → ℝ) : ℝ :=
   ∑ h ∈ range G.horizon, ∑ x, stateLaw G π h x * kl (π h x) (π' h x)
 
@@ -142,9 +146,9 @@ noncomputable def prefAgainst (G : Game S Y) (π' : ℕ → S → Y → ℝ) (x 
 finite sets $S$ of states and $Y$ of actions, $H$ turns, an initial law $\nu$ on $S$, transition
 weights $p_h(x' \mid x, y)$ and a preference $P(x, x')$ between final states. For policies $\pi$ and
 $\pi'$ with laws $d^\pi_H$ and $d^{\pi'}_H$ of the final state, $\mathcal{P}(\pi \succ \pi') =
-\sum_x \sum_{x'} d^\pi_H(x)\, d^{\pi'}_H(x')\, P(x, x')$: the probability that the final state of
-$\pi$ is preferred to the final state of an independent trajectory of $\pi'$, when the laws are
-probability vectors.
+\sum_x \sum_{x'} d^\pi_H(x)\, d^{\pi'}_H(x')\, P(x, x')$: when the laws are probability vectors, the
+expected preference score of the final state of $\pi$ over the final state of an independent
+trajectory of $\pi'$, a probability when $P$ takes values in $[0, 1]$.
 
 Source: the preference between policies of L. Shani, A. Rosenberg, A. Cassel, O. Lang, D.
 Calandriello, A. Zipori, H. Noga, O. Keller, B. Piot, I. Szpektor, A. Hassidim, Y. Matias and R.
@@ -474,7 +478,7 @@ private theorem kl_step_le [Nonempty Y] {σ π μ Q : Y → ℝ} {α η b : ℝ}
       ring
   have hkl : kl σ (fun y ↦ π y * exp (η * (Q y - α * log (π y / μ y))) / Z) =
       kl σ π - η * ∑ y, σ y * (Q y - α * log (π y / μ y)) + log Z := by
-    simp only [kl]
+    simp only [kl, MathlibExt.GameTheory.RegularizedReplicator.relEntropy]
     rw [sum_congr rfl fun y _ ↦ hterm y, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul,
       hσ1, one_mul]
   have hσg : ∑ y, σ y * (Q y - α * log (π y / μ y)) =
@@ -491,7 +495,8 @@ private theorem kl_step_le [Nonempty Y] {σ π μ Q : Y → ℝ} {α η b : ℝ}
     rw [sum_congr rfl fun y _ ↦ this y, sum_sub_distrib, ← mul_sum, sum_sub_distrib]
     rfl
   have hπg : ∑ y, π y * (Q y - α * log (π y / μ y)) = ∑ y, π y * Q y - α * kl π μ := by
-    simp only [kl, mul_sub, sum_sub_distrib, mul_sum]
+    simp only [kl, MathlibExt.GameTheory.RegularizedReplicator.relEntropy, mul_sub,
+      sum_sub_distrib, mul_sum]
     exact congrArg _ (sum_congr rfl fun y _ ↦ by ring)
   have hH := log_sum_exp_le (g := fun y ↦ Q y - α * log (π y / μ y)) hπ hπ1 hη hb
   rw [hπg] at hH
@@ -572,7 +577,8 @@ private theorem div_step_le [Nonempty Y] (G : Game S Y) {α η : ℝ} {μ σ π 
 
 /-! ### Oscillations -/
 
--- The Kullback–Leibler divergence of two probability vectors is nonnegative.
+-- The Kullback–Leibler divergence of two probability vectors is nonnegative when the second one has
+-- full support.
 private theorem kl_nonneg {p q : Y → ℝ} (hp : ∀ y, 0 ≤ p y) (hq : ∀ y, 0 < q y)
     (h : ∑ y, p y = ∑ y, q y) : 0 ≤ kl p q :=
   (Real.sum_mul_log_div_nonneg_eq_zero_iff p q hp (fun y ↦ (hq y).le)
@@ -598,7 +604,7 @@ private theorem mul_kl_le_of_osc {p q : Y → ℝ} {α c : ℝ} (hα : 0 < α) (
     have := (le_abs_self _).trans (hc y y₀)
     linarith
   calc α * kl p q = ∑ y, p y * (α * log (p y / q y)) := by
-        rw [kl, mul_sum]
+        rw [kl, MathlibExt.GameTheory.RegularizedReplicator.relEntropy, mul_sum]
         exact sum_congr rfl fun y _ ↦ by ring
     _ ≤ ∑ y, p y * c := sum_le_sum fun y _ ↦ mul_le_mul_of_nonneg_left (hy y) (hp y).le
     _ = c := by rw [← sum_mul, hp1, one_mul]
@@ -942,7 +948,9 @@ private theorem eq_of_isEquilibrium [Nonempty Y] (G : Game S Y) {α : ℝ} (hα 
       linarith
     have hP := MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_nonneg
       (τ h x) (mtpo G α μ t h x) (hτ.1.1 h x) (hπ h x) (hτ.1.2 h x) (hπ1.2 h x)
-    exact hP.trans (by simpa [kl] using mul_le_mul_of_nonneg_left h3 (by norm_num : (0:ℝ) ≤ 2))
+    exact hP.trans (by
+      simpa [MathlibExt.GameTheory.RegularizedReplicator.relEntropy] using
+        mul_le_mul_of_nonneg_left h3 (by norm_num : (0:ℝ) ≤ 2))
   funext y₀
   by_contra hne
   set D := ∑ y, |σ h x y - σ' h x y|
@@ -986,19 +994,20 @@ private theorem eq_of_isEquilibrium [Nonempty Y] (G : Game S Y) {α : ℝ} (hα 
 equilibrium of a multi-turn preference game from the iterate $t \ge 1$ of self-play mirror descent
 is at most $2 H s^2 / (\alpha^2 (t + 1))$.** Consider a game with finite sets of states and actions,
 $H$ turns $h = 0, \dots, H - 1$, an initial law, transition probabilities $p_h(x' \mid x, y)$ and a
-preference $P(x, x')$ between final states with $P(x, x') + P(x', x) = 1$ and $|P(x, x') - 1/2| \le
-D/2$, so $D = 1$ when $0 \le P \le 1$. A policy $\pi$ chooses the action in the state $x$ at the
-turn $h$ with the probabilities $\pi_h(y \mid x)$, and $d^\pi_h$ is the law of the state at the turn
-$h$ when the actions are drawn from $\pi$. Let $\mu$ be a reference policy with $\mu_h(y \mid x) >
-0$ and let $\alpha > 0$.
+preference $P(x, x')$ between final states with $P(x, x') + P(x', x) = 1$ and
+$|P(x, x') - 1/2| \le D/2$; one may take $D = 1$ when $0 \le P \le 1$. A policy $\pi$ chooses the
+action in the state $x$ at the turn $h$ with the probabilities $\pi_h(y \mid x)$, and $d^\pi_h$ is
+the law of the state at the turn $h$ when the actions are drawn from $\pi$. Let $\mu$ be a reference
+policy with $\mu_h(y \mid x) > 0$ and let $\alpha > 0$.
 
 The divergence of two policies is $\mathcal{D}(\pi \,\|\, \pi') = \sum_{h < H} \sum_x d^\pi_h(x)\,
 \mathrm{KL}(\pi_h(\cdot \mid x) \,\|\, \pi'_h(\cdot \mid x))$. Let $\mathcal{P}(\pi \succ \pi')$ be
-the probability that the final state of $\pi$ is preferred to the final state of an independent
-trajectory of $\pi'$, and $\mathcal{P}_\alpha(\pi \succ \pi') = \mathcal{P}(\pi \succ \pi') - \alpha
-\mathcal{D}(\pi \,\|\, \mu) + \alpha \mathcal{D}(\pi' \,\|\, \mu)$ the regularized preference. An
-equilibrium is a policy $\pi^\star$ with $\mathcal{P}_\alpha(\pi^\star \succ \pi') \ge 1/2$ for
-every policy $\pi'$.
+the expected preference score of the final state of $\pi$ over the final state of an independent
+trajectory of $\pi'$, a probability when $P$ takes values in $[0, 1]$, and
+$\mathcal{P}_\alpha(\pi \succ \pi') = \mathcal{P}(\pi \succ \pi') -
+\alpha \mathcal{D}(\pi \,\|\, \mu) + \alpha \mathcal{D}(\pi' \,\|\, \mu)$ the regularized
+preference. An equilibrium is a policy $\pi^\star$ with
+$\mathcal{P}_\alpha(\pi^\star \succ \pi') \ge 1/2$ for every policy $\pi'$.
 
 For a policy $\pi$ let $Q^\pi_h(x, y)$ be the expected preference of the final state over the final
 state of an independent trajectory of $\pi$, minus $\alpha$ times the divergences of $\pi$ from

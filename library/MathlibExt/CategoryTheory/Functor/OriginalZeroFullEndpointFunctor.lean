@@ -42,13 +42,6 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C]
   {I : Type w} [Preorder I] (F : I ⥤ C) (K : C)
   (ι : F ⟶ (Functor.const I).obj K)
 
-/-- **The actual zero/full endpoint index.** For the given preorder $I$, the
-extended index is $\mathrm{WithBot}(\mathrm{WithTop}(I))$: its bottom is zero,
-its top is the full object, and every original $i\in I$ remains a finite index.
-
-Source: derived here. -/
-abbrev OriginalEndpointIndex (I : Type w) := WithBot (WithTop I)
-
 /-- **The same objects at finite indices and the actual two endpoints.**
 
 Let $C$ be a category with zero object and zero morphisms, $I$ a preorder, $F:I\to C$ the given
@@ -59,7 +52,7 @@ For the given $C,I,F,K,\iota$, define $F^+(⊥)=0$, $F^+(⊤)=K$ and
 $F^+(i)=F(i)$ for each original finite index.
 
 Source: derived here. -/
-def originalEndpointObj : OriginalEndpointIndex I → C :=
+def originalEndpointObj : WithBotTop I → C :=
   WithBotTop.rec 0 F.obj K
 
 /-- **The endpoint maps are the original diagram maps and inclusions.**
@@ -73,7 +66,7 @@ the map $i\to⊤$ is $\iota_i$, every map from $⊥$ is zero, and the
 map at $⊤$ is its identity. The remaining endpoint directions have no arrows.
 
 Source: derived here. -/
-def originalEndpointMap {i j : OriginalEndpointIndex I} (f : i ⟶ j) :
+def originalEndpointMap {i j : WithBotTop I} (f : i ⟶ j) :
     originalEndpointObj F K i ⟶ originalEndpointObj F K j := by
   induction i using WithBotTop.rec with
   | bot => exact 0
@@ -102,7 +95,7 @@ finite composition law is the original law of $F$, and its finite-to-top law is
 the original naturality of $\iota$.
 
 Source: derived here. -/
-def originalZeroFullEndpointFunctor : OriginalEndpointIndex I ⥤ C where
+def originalZeroFullEndpointFunctor : WithBotTop I ⥤ C where
   obj := originalEndpointObj F K
   map f := originalEndpointMap F K ι f
   map_id i := by
@@ -115,8 +108,8 @@ def originalZeroFullEndpointFunctor : OriginalEndpointIndex I ⥤ C where
       exact F.map_id i
     | top => rfl
   map_comp {i j k} f g := by
-    have topTarget {l : OriginalEndpointIndex I}
-        (h : (⊤ : OriginalEndpointIndex I) ≤ l) : l = ⊤ := by
+    have topTarget {l : WithBotTop I}
+        (h : (⊤ : WithBotTop I) ≤ l) : l = ⊤ := by
       induction l using WithBotTop.rec with
       | bot => exact (WithBot.not_coe_le_bot (⊤ : WithTop I) h).elim
       | coe l =>
@@ -125,7 +118,7 @@ def originalZeroFullEndpointFunctor : OriginalEndpointIndex I ⥤ C where
       | top => rfl
     induction i using WithBotTop.rec with
     | bot =>
-      exact (show IsZero (originalEndpointObj F K (⊥ : OriginalEndpointIndex I)) from
+      exact (show IsZero (originalEndpointObj F K (⊥ : WithBotTop I)) from
         isZero_zero C).eq_of_src _ _
     | coe i =>
       induction j using WithBotTop.rec with
@@ -185,7 +178,7 @@ Source: derived here. -/
 lemma originalZeroFullEndpointFunctor_map_mono
     (hF : ∀ {i j : I} (f : i ⟶ j), Mono (F.map f))
     (hι : ∀ i : I, Mono (ι.app i))
-    {i j : OriginalEndpointIndex I} (f : i ⟶ j) :
+    {i j : WithBotTop I} (f : i ⟶ j) :
     Mono ((originalZeroFullEndpointFunctor F K ι).map f) := by
   induction i using WithBotTop.rec with
   | bot =>

@@ -9,15 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
+public import CSLibExt.Algorithms.Lean.MDP.OptimalPolicySets
 
 /-!
 # What clipped rewards can cost
 
 In the training of V. Mnih et al., *Human-level control through deep reinforcement learning*, Nature
 518 (2015), 529–533, Methods, section *Training details* (not read; unverified), rewards are cut to
-$[-1, 1]$. For nonnegative rewards this is a cut at one: every prize of size at least one then
-counts as one. Take a policy that is optimal, or nearly optimal, for the cut rewards. How much of
-the optimum for the true rewards can it lose?
+$[-1, 1]$. For rewards that are zero or at least one this is a cut at one: every prize then counts
+as one. Take a policy that is optimal, or nearly optimal, for the cut rewards. How much of the
+optimum for the true rewards can it lose?
 
 **Setting.** A Markov decision process with finite sets of states and actions, the actions nonempty,
 transition probabilities $P(s, a, s')$ and a discount $0 \le \gamma < 1$. The reward $r(s, a)$ is a
@@ -87,30 +88,31 @@ variable {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A] [Nonempty A]
 
 /-- **The process with other rewards.** For a Markov decision process and real rewards
 $\tilde r(s, a)$, the process with the same states, actions and transition values and the rewards
-$\tilde r(s, a)$.
+$\tilde r(s, a)$; another name for `OptimalPolicySets.withReward`.
 
 Source: introduced here. -/
-def rewardedBy (M : MDP S A ℝ) (r : S → A → ℝ) : MDP S A ℝ where
-  reward := r
-  prob := M.prob
+abbrev rewardedBy (M : MDP S A ℝ) (r : S → A → ℝ) : MDP S A ℝ :=
+  OptimalPolicySets.withReward M r
 
 /-- **Rewards cut at one.** For a Markov decision process with real rewards $r(s, a)$, the process
 with the same transition values and the rewards $\min(r(s, a), 1)$.
 
-Source: for nonnegative rewards, this is the reward clipping of V. Mnih et al., *Human-level control
-through deep reinforcement learning*, Nature 518 (2015), 529–533, Methods, section *Training
-details* (not read; unverified), which cuts positive rewards at $1$ and negative rewards at $-1$.
-Introduced here: the cut at one alone, for rewards of any sign, which leaves negative rewards
-unchanged. -/
+Source: for rewards equal to zero or at least one this agrees with sign clipping, in which positive
+rewards become $1$ and negative rewards $-1$, as in the reward clipping of V. Mnih et al.,
+*Human-level control through deep reinforcement learning*, Nature 518 (2015), 529–533, Methods,
+section *Training details* (not read; unverified). Introduced here: the cut at one alone, for
+rewards of any sign, which leaves all rewards below $1$ unchanged. -/
 def cutAtOne (M : MDP S A ℝ) : MDP S A ℝ :=
   rewardedBy M fun s a => min (M.reward s a) 1
 
 /-- **Rewards cut to $[-1, 1]$.** For a Markov decision process with real rewards $r(s, a)$, the
 process with the same transition values and the rewards $\max(-1, \min(r(s, a), 1))$.
 
-Source: this is the reward clipping of V. Mnih et al., *Human-level control through deep
-reinforcement learning*, Nature 518 (2015), 529–533, Methods, section *Training details* (not read;
-unverified), with positive rewards cut at $1$ and negative rewards cut at $-1$. -/
+Source: for rewards equal to zero or of absolute value at least one this agrees with sign clipping,
+in which positive rewards become $1$ and negative rewards $-1$, as in the reward clipping of V. Mnih
+et al., *Human-level control through deep reinforcement learning*, Nature 518 (2015), 529–533,
+Methods, section *Training details* (not read; unverified). Introduced here: the cut for all
+rewards, which leaves those between $-1$ and $1$ unchanged. -/
 def cutBoth (M : MDP S A ℝ) : MDP S A ℝ :=
   rewardedBy M fun s a => max (-1) (min (M.reward s a) 1)
 
@@ -135,7 +137,8 @@ private theorem stochValue_rewardedBy_smul {M : MDP S A ℝ} {γ : ℝ} (hM : M.
   rw [← mrpValue_smul]
   congr 1
   funext s
-  simp only [policyReward, rewardedBy, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [policyReward, rewardedBy, OptimalPolicySets.withReward, Pi.smul_apply, smul_eq_mul,
+    Finset.mul_sum]
   exact Finset.sum_congr rfl fun a _ => by ring
 
 /-- **For a finite process with transition probabilities, $0 \le \gamma < 1$ and rewards $\tilde r$
@@ -221,7 +224,7 @@ theorem cut_at_one {M : MDP S A ℝ} {γ B : ℝ} (hM : M.Stochastic) (hγ0 : 0 
         = β * (1 / B) * optimalValue M γ hM hγ0 hγ1 s := by ring
       _ ≤ stochValue M γ hM hγ0 hγ1 π s := this
   · obtain ⟨r, P⟩ := M
-    simp only [cutAtOne, rewardedBy, MDP.mk.injEq, and_true]
+    simp only [cutAtOne, rewardedBy, OptimalPolicySets.withReward, MDP.mk.injEq, and_true]
     funext s a
     exact min_eq_left (h s a)
 
@@ -341,7 +344,7 @@ private theorem twoRoutes_optimal {B p γ : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
 -- With prizes of size at least one, the cut process has the prize `1` on the long route.
 private theorem cutAtOne_twoRoutes {B p : ℝ} (hB : 1 ≤ B) :
     cutAtOne (twoRoutes B p) = twoRoutes 1 p := by
-  simp only [cutAtOne, rewardedBy, twoRoutes, MDP.mk.injEq, and_true]
+  simp only [cutAtOne, rewardedBy, OptimalPolicySets.withReward, twoRoutes, MDP.mk.injEq, and_true]
   funext s a
   fin_cases s <;> simp [hB]
 
@@ -502,7 +505,7 @@ theorem prizes_counted (M : MDP S A ℝ) {r : S → A → ℝ} (hr : ∀ s a, r 
   have key : ∀ q : S → A → ℝ, (∀ s a, q s a = 0 ∨ 1 ≤ q s a) →
       cutAtOne (rewardedBy M q) = rewardedBy M (fun s a => if q s a = 0 then 0 else 1) := by
     intro q hq
-    simp only [cutAtOne, rewardedBy, MDP.mk.injEq, and_true]
+    simp only [cutAtOne, rewardedBy, OptimalPolicySets.withReward, MDP.mk.injEq, and_true]
     funext s a
     rcases hq s a with h | h
     · simp [h]
@@ -510,7 +513,7 @@ theorem prizes_counted (M : MDP S A ℝ) {r : S → A → ℝ} (hr : ∀ s a, r 
       simp [hne, h]
   refine ⟨key r hr, fun r' hr' hzero => ?_⟩
   rw [key r hr, key r' hr']
-  simp only [rewardedBy, MDP.mk.injEq, and_true]
+  simp only [rewardedBy, OptimalPolicySets.withReward, MDP.mk.injEq, and_true]
   funext s a
   simp only [hzero s a]
 
@@ -572,7 +575,8 @@ private theorem prizeThenLoss_optimal {K γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ 
 -- With a loss of at least one, cutting the rewards to `[-1, 1]` turns the loss into `-1`.
 private theorem cutBoth_prizeThenLoss {K : ℝ} (hK : 1 ≤ K) :
     cutBoth (prizeThenLoss K) = prizeThenLoss 1 := by
-  simp only [cutBoth, rewardedBy, prizeThenLoss, MDP.mk.injEq, and_true]
+  simp only [cutBoth, rewardedBy, OptimalPolicySets.withReward, prizeThenLoss, MDP.mk.injEq,
+    and_true]
   funext s a
   fin_cases s
   · simp

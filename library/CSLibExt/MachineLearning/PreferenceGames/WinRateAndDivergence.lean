@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.PreferenceGames.RegularizedNash
+public import CSLibExt.MachineLearning.RankRewards
 public import MathlibExt.Probability.MarkovMixing
 import MathlibExt.Probability.FiniteProbability
 import MathlibExt.InformationTheory.DonskerVaradhanSubgaussian
@@ -91,11 +92,21 @@ variable {Y : Type*} [Fintype Y]
 
 /-- **The preference function given by a score.** Let $Y$ be a set and $r : Y \to \mathbb{R}$ a
 score. For $x, y \in Y$ the preference $s_r(x, y)$ is $1$ if $r(x) > r(y)$, $0$ if $r(x) < r(y)$ and
-$1/2$ if $r(x) = r(y)$.
+$1/2$ if $r(x) = r(y)$: the credit of the answer $x$ against the answer $y$ in the rewards by rank.
 
 Source: introduced here. -/
-noncomputable def scorePreference (r : Y → ℝ) (x y : Y) : ℝ :=
-  if r y < r x then 1 else if r x < r y then 0 else 1 / 2
+noncomputable abbrev scorePreference (r : Y → ℝ) (x y : Y) : ℝ :=
+  Cslib.MachineLearning.RankRewards.credit r x y
+
+omit [Fintype Y] in
+-- The preference by cases on the strict comparisons.
+private theorem scorePreference_eq (r : Y → ℝ) (x y : Y) :
+    scorePreference r x y = if r y < r x then 1 else if r x < r y then 0 else 1 / 2 := by
+  unfold scorePreference Cslib.MachineLearning.RankRewards.credit
+  rcases lt_trichotomy (r x) (r y) with h | h | h
+  · simp [h, h.ne, not_lt.2 h.le]
+  · simp [h]
+  · simp [h]
 
 omit [Fintype Y] in
 /-- **The preference given by a score is a preference function.** For a set $Y$ and a score $r : Y
@@ -107,9 +118,9 @@ theorem scorePreference_spec (r : Y → ℝ) :
     (∀ x y, 0 ≤ scorePreference r x y) ∧
       ∀ x y, scorePreference r x y + scorePreference r y x = 1 := by
   refine ⟨fun x y ↦ ?_, fun x y ↦ ?_⟩
-  · unfold scorePreference
+  · rw [scorePreference_eq]
     split_ifs <;> norm_num
-  · unfold scorePreference
+  · rw [scorePreference_eq, scorePreference_eq]
     rcases lt_trichotomy (r x) (r y) with h | h | h
     · simp [h, not_lt.2 h.le]
     · simp [h]
@@ -663,7 +674,7 @@ theorem total_variation_bound_attained (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     ring
   · rw [preference_eq_double_sum, Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three,
       Fin.sum_univ_three]
-    simp only [hp, hq, scorePreference]
+    simp only [hp, hq, scorePreference_eq]
     norm_num
     ring
 
@@ -794,7 +805,7 @@ theorem six_is_the_best_constant (c : ℝ) (hc : 6 < c) :
   have hg : ∀ k, preferenceAgainst s q k = h k + 1 / 2 := by
     intro k
     unfold preferenceAgainst
-    simp only [hq, s, scorePreference, ← Finset.mul_sum]
+    simp only [hq, s, scorePreference_eq, ← Finset.mul_sum]
     rw [Fin.sum_univ_eq_sum_range (fun y : ℕ ↦ if (y : ℝ) < ((k : ℕ) : ℝ) then (1 : ℝ)
       else if ((k : ℕ) : ℝ) < y then 0 else 1 / 2), sum_range_rank k.isLt, hhdef]
     field_simp

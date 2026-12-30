@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.DiscountedLP
+public import CSLibExt.Algorithms.Lean.MDP.OptimalPolicySets
 public import Mathlib.Analysis.Convex.Hull
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Convex.Topology
@@ -71,10 +72,10 @@ variable {S A κ : Type*} [Fintype S] [Fintype A]
 
 /-- **A process with another reward.** For a Markov decision process $M$ with states $S$ and actions
 $A$ and a reward $g : S \to A \to \mathbb{R}$, the process with the transition probabilities of $M$
-and the reward $g$.
+and the reward $g$; another name for `OptimalPolicySets.withReward`.
 
 Source: introduced here as notation. -/
-def withReward (M : MDP S A ℝ) (g : S → A → ℝ) : MDP S A ℝ := { M with reward := g }
+abbrev withReward (M : MDP S A ℝ) (g : S → A → ℝ) : MDP S A ℝ := OptimalPolicySets.withReward M g
 
 /-- **Vector of the values of a stationary policy for several rewards.** Let $M$ be a Markov
 decision process with finite sets of states $S$ and actions $A$ whose transition probabilities
@@ -393,7 +394,7 @@ theorem valueVector_oneState {A : Type*} [Fintype A] (hγ0 : 0 ≤ γ) (hγ1 : �
     refine (eq_stochPolicyValue (M := withReward (oneState A) (r i)) (oneState_stochastic A)
       hγ0 hγ1 hπ fun s => ?_).symm
     have hq : ∀ a, qValue (withReward (oneState A) (r i)) γ (fun _ => c) s a = r i () a + γ * c :=
-      fun a => by simp [qValue, withReward, oneState]
+      fun a => by simp [qValue, OptimalPolicySets.withReward, oneState]
     simp only [hq, mul_add, sum_add_distrib, ← sum_mul, hπ.2 s, one_mul]
     rw [hc]
     field_simp
