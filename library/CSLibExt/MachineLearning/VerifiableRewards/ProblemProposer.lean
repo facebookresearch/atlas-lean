@@ -30,26 +30,28 @@ set of allowed problems. In a run, at every step $t = 0, 1, \dots$ the proposer 
 problem of largest reward at the current ability $\theta_t$, with ties broken in any way, and the
 solver takes one step on it, which gives $\theta_{t+1}$.
 
-* `failure_reward`: paid for failures, $1 - p$, the proposer writes the hardest problem, of
-  difficulty $d_{\max}$, as long as the ability is below $d_{\max}$; each step raises the ability by
-  at most $\eta e^{\theta_t - d_{\max}}$, so reaching $d_{\max}$ takes $T$ steps with
+* `failure_reward`: for $\eta \ge 0$, paid for failures, $1 - p$, the proposer writes the hardest
+  problem, of difficulty $d_{\max}$, as long as the ability is below $d_{\max}$; each step raises
+  the ability by at most $\eta e^{\theta_t - d_{\max}}$, so reaching $d_{\max}$ takes $T$ steps with
   $\eta T \ge e^{d_{\max} - \theta_0} - 1$: a time exponential in the distance.
 * `uncertainty_reward`: paid for uncertainty, $p(1 - p)$, which is at most $1/4$ and equal to $1/4$
   only for the coin problem and for a difficulty equal to the ability, the proposer who may use the
   coin problem writes only coin problems when the initial ability is not one of the difficulties,
   and the ability never changes.
-* `progress_reward`: paid for progress, the increase of the success probability on the written
-  problem after the step, the proposer never writes the coin problem when a difficulty is allowed;
-  the progress is at most a quarter of the gain of ability, and at least $\eta e^{-2s - \eta/4}/16$
-  on a difficulty within $s$ of the ability, so while some allowed difficulty is within $s$ of the
-  ability, every step raises it by at least $\eta e^{-2s - \eta/4}/4$.
+* `progress_reward`: for $\eta > 0$, paid for progress, the increase of the success probability on
+  the written problem after the step, the proposer never writes the coin problem when a difficulty
+  is allowed; the progress is at most a quarter of the gain of ability, and at least
+  $\eta e^{-2s - \eta/4}/16$ on a difficulty within $s$ of the ability, so while some allowed
+  difficulty is within $s$ of the ability, every step raises it by at least
+  $\eta e^{-2s - \eta/4}/4$.
 
-**Reading.** A reward for uncertainty sends the proposer to problems whose answer is random, like
-an agent rewarded for surprise that stays in front of a source of noise; a reward for progress does
-not, since nothing can be learned from a random answer. With the coin problem allowed, the proposer
-paid for failures writes only coin problems once the ability exceeds $d_{\max}$, since the coin then
-pays $1/2$, more than every difficulty, and the ability stops (not formalized). Nothing is claimed
-on how progress can be measured with few samples, on several solvers, or on language models.
+**Reading.** With the coin available and no difficulty equal to the initial ability, uncertainty
+forces the coin, like an agent rewarded for surprise that stays in front of a source of noise; with
+a difficulty available and $\eta > 0$, progress excludes it, since nothing can be learned from a
+random answer. With the coin problem allowed, the proposer paid for failures writes only coin
+problems once the ability exceeds $d_{\max}$, since the coin then pays $1/2$, more than every
+difficulty, and the ability stops (not formalized). Nothing is claimed on how progress can be
+measured with few samples, on several solvers, or on language models.
 
 ## References
 
@@ -336,18 +338,18 @@ theorem uncertainty_reward :
       rw [(hrun t).2.2, ih.1, abilityStep, ih.2]
     exact ⟨hq (t + 1) hnext, hnext⟩
 
-/-- **A proposer paid for the progress of the solver never writes the coin problem when a difficulty
-is allowed, and while some difficulty is within $s$ of the ability every step of size $\eta > 0$
-raises it by at least $\eta e^{-2s - \eta/4}/4$.** The solver has a real ability $\theta$. A problem
-is either a problem of real difficulty $d$, solved with probability $\sigma(\theta - d)$, where
-$\sigma(z) = 1/(1 + e^{-z})$, or the coin problem, whose right answer is random: it is solved with
-probability $1/2$ whatever the ability. One exact gradient step of size $\eta$ on the success
-probability of a problem of difficulty $d$ changes $\theta$ into $\theta + \eta\, p(1 - p)$ with
-$p = \sigma(\theta - d)$, and a step on the coin problem changes nothing. The proposer knows the
-exact success probabilities and has a finite set of allowed problems. In a run, at every step
-$t = 0, 1, \dots$ the proposer writes an allowed problem of largest reward at the current ability
-$\theta_t$, with ties broken in any way, and the solver takes one step on it, which gives
-$\theta_{t+1}$.
+/-- **With positive step size $\eta$, a proposer paid for the progress of the solver never writes
+the coin problem when a difficulty is allowed, and while some difficulty is within $s$ of the
+ability every step raises it by at least $\eta e^{-2s - \eta/4}/4$.** The solver has a real ability
+$\theta$. A problem is either a problem of real difficulty $d$, solved with probability
+$\sigma(\theta - d)$, where $\sigma(z) = 1/(1 + e^{-z})$, or the coin problem, whose right answer is
+random: it is solved with probability $1/2$ whatever the ability. One exact gradient step of size
+$\eta$ on the success probability of a problem of difficulty $d$ changes $\theta$ into
+$\theta + \eta\, p(1 - p)$ with $p = \sigma(\theta - d)$, and a step on the coin problem changes
+nothing. The proposer knows the exact success probabilities and has a finite set of allowed
+problems. In a run, at every step $t = 0, 1, \dots$ the proposer writes an allowed problem of
+largest reward at the current ability $\theta_t$, with ties broken in any way, and the solver takes
+one step on it, which gives $\theta_{t+1}$.
 
 Let the reward be the progress, the success probability of the written problem after the step
 minus its success probability before. Then, for every real $\eta$:

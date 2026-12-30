@@ -38,8 +38,9 @@ meanings, $f_* \nu(x) = \sum_{f(y) = x} \nu(y)$.
   $\frac{1}{|Y|} \sum_x |f^{-1}(x)|\, P(f(y), x)$, so it depends on the numbers of copies.
 * `copies_change_mean_winner`: if $P(x', z) < P(x, z)$ for every meaning $x' \ne x$, there is a
   constant $K$ such that, whenever the copies of $z$ are more than $K$ times the other texts, the
-  copies of $x$ have a strictly larger mean win rate than every other text. When $x \ne z$, the
-  hypothesis at $x' = z$ reads $P(z, z) < P(x, z)$, so that $x$ beats $z$ if $P(z, z) = 1/2$.
+  copies of $x$ have a strictly larger mean win rate than every text with a different meaning. When
+  $x \ne z$, the hypothesis at $x' = z$ reads $P(z, z) < P(x, z)$, so that $x$ beats $z$ if
+  $P(z, z) = 1/2$.
 
 Preferences that depend on the wording are not treated.
 
@@ -295,12 +296,12 @@ theorem meanWinRate_eq [DecidableEq X] (P : X → X → ℝ) (f : Y → X) (y : 
 
 omit [Fintype X] [Fintype Y] in
 /-- **If $x$ is preferred to $z$ more than every other meaning is, enough copies of $z$ give every
-copy of $x$ a strictly larger mean win rate than every other text.** Let $X$ be a finite set
-(meanings), $P : X \times X \to \mathbb{R}$, and $x, z \in X$ with $P(x', z) < P(x, z)$ for every
-$x' \ne x$. Then there is $K \in \mathbb{R}$ such that, for every finite set $Y$ (texts) and every
-$f : Y \to X$ with $K\, |\{y : f(y) \ne z\}| < |\{y : f(y) = z\}|$, every $y$ with $f(y) = x$ and
-every $y'$ with $f(y') \ne x$ satisfy $B(y') < B(y)$, where $B(y) = \frac{1}{|Y|} \sum_{w \in Y}
-P(f(y), f(w))$.
+copy of $x$ a strictly larger mean win rate than every text with a different meaning.** Let $X$ be a
+finite set (meanings), $P : X \times X \to \mathbb{R}$, and $x, z \in X$ with $P(x', z) < P(x, z)$
+for every $x' \ne x$. Then there is $K \in \mathbb{R}$ such that, for every finite set $Y$ (texts)
+and every $f : Y \to X$ with $K\, |\{y : f(y) \ne z\}| < |\{y : f(y) = z\}|$, every $y$ with
+$f(y) = x$ and every $y'$ with $f(y') \ne x$ satisfy $B(y') < B(y)$, where
+$B(y) = \frac{1}{|Y|} \sum_{w \in Y} P(f(y), f(w))$.
 
 Source: derived here. It shows that the text of best mean win rate fails the independence of clones,
 a criterion for voting rules introduced by T. N. Tideman, *Independence of Clones as a Criterion for

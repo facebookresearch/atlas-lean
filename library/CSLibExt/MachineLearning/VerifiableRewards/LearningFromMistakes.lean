@@ -46,9 +46,9 @@ chance; with `b > 0` every wrong answer raises the odds of the right one.
 While the odds are below `1`, a wrong answer lowers `1/x` by at least `ηb/(1 + ηb)`, since
 `1 - e^{-v} ≥ v/(1 + v)`, and a right answer never raises it; when `ηb ≥ 1`, a wrong answer at odds
 below `1/(ηb)` lowers `1/x` by at least `ηb/2`, and one at odds between `1/(ηb)` and `1` raises the
-log-odds by at least `1`. From odds at least `1`, the expected number of wrong answers is at most
-the expected increase of the log-odds over `η`, which is at most `log` of the expected odds, and
-one attempt raises the expected odds by at most `C`.
+log-odds by at least `1`. For `η > 0`, `0 ≤ b ≤ 1` and `x₀ ≥ 1`, the expected number of mistakes is
+at most `(E[ℓ_T] - ℓ₀)/η ≤ log(E[x_T]/x₀)/η`; each attempt increases the expected odds by at most
+`C`.
 
 ## References
 

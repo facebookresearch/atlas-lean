@@ -237,8 +237,8 @@ Source: derived here. For a checkpoint cost $C$ and a mean time $T_f$ between fa
 *A First Order Approximation to the Optimum Checkpoint Interval*, Communications of the ACM 17
 (1974) gives the first-order optimum interval $\sqrt{2 C T_f}$ between checkpoints, in a model where
 a failure is noticed when it happens and the work since the last checkpoint is lost (not read;
-unverified); here a block is checked at its end and written again in full when it is wrong, and the
-best length is about $\sqrt{c/\lambda}$. -/
+unverified); here a block is checked at its end and written again in full when it is wrong, and as
+$c\lambda$ tends to zero the best real length is asymptotic to $\sqrt{c/\lambda}$. -/
 theorem best_block_length {p c : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hc : 0 < c) :
     0 < bestLength p c ∧
     bestLength p c ^ 2 + c * bestLength p c = c / Real.log p⁻¹ ∧

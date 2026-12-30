@@ -26,9 +26,9 @@ Difficulties `0` and `log 3`, so that the success probabilities are rational:
 * Paid for uncertainty: with the coin and the difficulty `log 3`, every run from the ability `0`
   stays at `0`. A tie: with the coin and the difficulty `0`, both pay `1/4` at the ability `0`, and
   writing the problem of difficulty `0` moves the ability.
-* Paid for progress: with the coin and the difficulty `0`, every run writes the problem of
-  difficulty `0`, and a run is constructed. With the step size `4 log 3` from the ability `0`, the
-  progress is exactly `1/4` and the ability reaches `log 3`.
+* Paid for progress, with positive step size: with the coin and the difficulty `0`, every run writes
+  the problem of difficulty `0`, and a run is constructed. With the step size `4 log 3` from the
+  ability `0`, the progress is exactly `1/4` and the ability reaches `log 3`.
 -/
 
 open Real
@@ -125,7 +125,8 @@ example (η : ℝ) :
 
 /-! ### Paid for progress -/
 
--- With the coin and the difficulty `0`, every run writes the problem of difficulty `0`.
+-- With positive step size, the coin and the difficulty `0`, every run writes the problem of
+-- difficulty `0`.
 example {η : ℝ} (hη : 0 < η) {θ : ℕ → ℝ} {q : ℕ → Option ℝ}
     (hrun : IsProposerRun (fun θ q ↦ successProb (abilityStep η θ q) q - successProb θ q)
       {none, some 0} η θ q) (t : ℕ) : q t = some 0 := by

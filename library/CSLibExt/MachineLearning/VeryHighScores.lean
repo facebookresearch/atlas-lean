@@ -43,9 +43,10 @@ the answer given that the score is at least $t$.
 * `higher_bar_can_hurt`: in an example with a polynomial tail the probability of the good answer
   rises to $4/5$ at the threshold $1$, then falls back to $1/2$.
 
-**Reading.** What a very high score proves depends on the tail of the error. When $G(s + h)/G(s) \to
-0$ for every $h > 0$, it proves that the answer is one of the best; when these ratios tend to $1$,
-it proves nothing on the answer; when they tend to $e^{-\lambda h}$, it amounts to the tilt
+**Reading.** What a very high score proves depends on the tail of the error. When
+$G(s + h)/G(s) \to 0$ for every $h > 0$, for strictly positive $q$ the conditional probability of a
+maximizer tends to one as $t$ tends to infinity; when these ratios tend to $1$, a very high score
+proves nothing on the answer; when they tend to $e^{-\lambda h}$, it amounts to the tilt
 $e^{\lambda v}$. Nothing is claimed on errors that depend on the answer, on the best of $n$ answers
 or on learned judges.
 

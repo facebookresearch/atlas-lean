@@ -15,12 +15,12 @@ public import CSLibExt.MachineLearning.StochasticApproximation.QLearning
 
 An asynchronous stochastic-approximation iteration
 `x i (t + 1) = x i t + α i t * (F (x t) i - x i t + w i t + b i t)` with a weighted maximum-norm
-contraction `F`, centred noise `w` and a bias `b` that tends to `0` almost surely converges
-almost surely to the fixed point of `F`, provided that its iterates stay bounded
-(`ae_tendsto_of_contraction_of_tendsto_bias`). Tabular SARSA is such an iteration for the
-Q-form Bellman operator `qBellman`, with the bias
-`γ ∑_y p(s, a, y) ∑_b π_t(b | y) (Q_t(y, b) - max_c Q_t(y, c))`, which vanishes when the
-policies become greedy (`ae_tendsto_optimalQ_sarsa`).
+contraction `F`, centred noise `w` and a bias `b` that tends to `0` almost surely converges almost
+surely to the fixed point of `F`, provided that its iterates stay bounded and under the step-size,
+filtration and noise hypotheses below (`ae_tendsto_of_contraction_of_tendsto_bias`). Tabular SARSA
+is such an iteration for the Q-form Bellman operator `qBellman`, with the bias
+`γ ∑_y p(s, a, y) ∑_b π_t(b | y) (Q_t(y, b) - max_c Q_t(y, c))`, which vanishes when the policies
+become greedy (`ae_tendsto_optimalQ_sarsa`).
 
 ## Implementation notes
 
@@ -91,8 +91,8 @@ $b_t(i)$ are $\mathcal F_{t+1}$-measurable. Assume:
 1. almost surely $0 \le \alpha_t(i) \le 1$, $\sum_t \alpha_t(i) = \infty$ and
 $\sum_{t < n} \alpha_t(i)^2 \le C$ for all $i$ and $n$, for a constant $C$;
 2. given $\mathcal F_t$, the noise $w_t(i)$ is centred, with conditional second moment at most
-$A + B M_t^2$, where $M_t = \max_{s \le t} \max_j |x_s(j)|$ (in the form of the positive and
-negative parts of the noise having the same conditional expectation);
+$\max(0, A + B M_t^2)$, where $M_t = \max_{s \le t} \max_j |x_s(j)|$ (in the form of the positive
+and negative parts of the noise having the same conditional expectation);
 3. almost surely $b_t(i) \to 0$ for every $i$;
 4. for positive weights $v$ and $\|y\|_v = \max_i |y(i)| / v(i)$, there are $x^*$ and $\beta < 1$
 with $\|F(y) - x^*\|_v \le \beta \|y - x^*\|_v$ for every $y$;

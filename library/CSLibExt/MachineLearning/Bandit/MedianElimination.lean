@@ -15,18 +15,19 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Median elimination
 
-Median elimination finds, with probability at least $1 - \delta$, an arm of a stochastic bandit
-whose mean is within $\varepsilon$ of the largest mean, from
-$O((K / \varepsilon^2) \log (1/\delta))$ samples for $K$ arms. In each round it samples every
+For $K \ge 1$ arms with independent $[0, 1]$-valued samples of fixed mean per arm,
+$0 < \varepsilon \le 1$ and $0 < \delta \le 1/2$, median elimination finds, with probability at
+least $1 - \delta$, an arm of a stochastic bandit whose mean is within $\varepsilon$ of the largest
+mean, from $O((K / \varepsilon^2) \log (1/\delta))$ samples. In each round it samples every
 remaining arm the same number of times and keeps the half of the arms with the largest empirical
 means.
 
 * `medianElimination`: the sets of arms $S_0 \supseteq S_1 \supseteq \dots$ of median elimination,
   as a function of a table of samples.
-* `medianElimination_pac`: for $K$ arms, $|S_\ell| = \lfloor K / 2^\ell \rfloor$ for
+* `medianElimination_pac`: for $K \ge 1$ arms, $|S_\ell| = \lfloor K / 2^\ell \rfloor$ for
   $\ell \le \lfloor \log_2 K \rfloor$, and the last set is a single arm; for independent samples in
   $[0, 1]$, this arm is within $\varepsilon$ of the best with probability at least $1 - \delta$; and
-  for $\delta \le 1$ the number of samples is at most
+  for $0 < \delta \le 1$ and $\varepsilon > 0$ the number of samples is at most
   $2K + (32K/\varepsilon^2)(9 \log(6/\delta) + 72 \log 2)$.
 
 ## Conventions

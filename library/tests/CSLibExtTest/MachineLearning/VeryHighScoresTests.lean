@@ -23,11 +23,11 @@ import Mathlib.Tactic.Positivity
 * The example of the higher threshold: the good answer has probability `4/5` at the threshold `1`
   and `16/25` at the threshold `3`.
 * Two answers of values `0` and `1` with probabilities `1/2`, for four tails, as the threshold
-  grows: the tail `e^{-s^2}` for `s ≥ 0` (and `1` before) makes the good answer win; the tail
+  grows: the tail `e^{-s^2}` for `s ≥ 0` (and `1` before) makes the good answer win; the weight
   `e^{-s}` and the logistic tail `1 / (1 + e^s)` give the probability `e / (1 + e)` to the good
   answer; the tail `(1 + s)^{-2}` for `s ≥ 0` (and `1` before) gives it back `1/2`.
 
-Every hypothesis of the statements is proved.
+The first two tests assume positivity of `G`, and `constant_values` assumes normalized weights.
 -/
 
 open Finset Filter Topology Cslib.MachineLearning.VeryHighScores
@@ -87,8 +87,9 @@ theorem thin_tail :
     (fun z => by fin_cases z <;> norm_num) ⟨1, rfl⟩).1 hratio 1
   simpa [Fin.sum_univ_two] using h
 
-/-- **An exponential tail.** With the tail `e^{-s}`, the probability of the good answer tends to
-`e / (1 + e)`, the tilt of the original law by `e^v`. -/
+/-- **An exponential tail.** With the weight `e^{-s}`, which agrees with the exponential tail for
+`s ≥ 0` and exceeds one for `s < 0`, the probability of the good answer tends to `e / (1 + e)`, the
+tilt of the original law by `e^v`. -/
 theorem exponential_tail :
     Tendsto (fun t => selected (fun _ : Fin 2 => (1 / 2 : ℝ)) ![0, 1] (fun s => Real.exp (-s))
       t 1) atTop (𝓝 (Real.exp 1 / (1 + Real.exp 1))) := by

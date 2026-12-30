@@ -23,12 +23,12 @@ coefficient `β` and a number `v`, let
 times the log-ratios of the first `t` tokens of a prefix `h`.
 
 * `logRatioValue`: these values.
-* `logRatioValue_spec`: for every policy with positive next-token probabilities and `β ≠ 0` they
-  satisfy the soft Bellman equations between consecutive tokens, and the terminal error `r − Q_T`
-  equals `β log (π*/π) + V* − v`, where `π*` is the reference law tilted by the reward, for `β > 0`
-  the optimal law of KL-regularized reward maximization over whole sequences, and `V* = β log Z`;
-  and the law of `π` is the reference law tilted by `Q_T`.
-* `logRatioValue_terminal_error_spec`: for such a policy and `β > 0`, bounds on the terminal error
+* `logRatioValue_spec`: if both the policy and the reference have positive next-token probabilities
+  and `β ≠ 0`, they satisfy the soft Bellman equations between consecutive tokens, and the terminal
+  error `r − Q_T` equals `β log (π*/π) + V* − v`, where `π*` is the reference law tilted by the
+  reward, for `β > 0` the optimal law of KL-regularized reward maximization over whole sequences,
+  and `V* = β log Z`; and the law of `π` is the reference law tilted by `Q_T`.
+* `logRatioValue_terminal_error_spec`: for such policies and `β > 0`, bounds on the terminal error
   control `V* − v`, the two divergences between `π*` and the law of `π`, and the objective of `π`;
   the error vanishes exactly at the optimum; and its mean square under any law splits into a
   variance and a squared bias.

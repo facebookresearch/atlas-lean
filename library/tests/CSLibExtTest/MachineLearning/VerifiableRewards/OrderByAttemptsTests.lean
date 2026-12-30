@@ -30,11 +30,13 @@ open Cslib.MachineLearning.VerifiableRewards.OrderByAttempts
 
 namespace CSLibExtTest.MachineLearning.VerifiableRewards.OrderByAttempts
 
-/-- **Half the problems for certain against a third of every problem.** With two problems of
-weight $1/2$, a model that fails the first with probability $0$ and the second with probability $1$
-leaves $1/2$ unsolved after $k \ge 1$ attempts. A model that fails every problem with probability
-$2/3$ leaves $(2/3)^k$ unsolved: more at one attempt, less from two attempts on, and after ten
-attempts its solved share $1 - (2/3)^{10}$ is above $0.98$. The change happens at $K = 2$. -/
+/-- **Half the problems for certain against a third of every problem.** On each problem the attempts
+are independent with the same failure probability, and shares refer to expectations. With two
+problems of weight $1/2$, a model that fails the first with probability $0$ and the second with
+probability $1$ leaves $1/2$ unsolved after $k \ge 1$ attempts. A model that fails every problem
+with probability $2/3$ leaves $(2/3)^k$ unsolved: more at one attempt, less from two attempts on,
+and after ten attempts its solved share $1 - (2/3)^{10}$ is above $0.98$. The change happens at
+$K = 2$. -/
 theorem half_against_third :
     (∀ k, 1 ≤ k → unsolved (fun _ : Fin 2 => (1 / 2 : ℝ)) ![0, 1] k = 1 / 2) ∧
       (1 / 2 : ℝ) < 2 / 3 ∧ ((2 : ℝ) / 3) ^ 2 < 1 / 2 ∧ (98 / 100 : ℝ) < 1 - (2 / 3) ^ 10 ∧
@@ -50,10 +52,11 @@ theorem half_against_third :
   rw [hval 2 (by norm_num)] at this
   norm_num at this
 
-/-- **The steady model never loses when its failure probability is the mean.** With two problems
-of weight $1/2$ and failure probabilities $0$ and $1$, of mean $1/2$, a model that fails every
-problem with probability $1/2$ leaves $(1/2)^k$ unsolved after $k$ attempts, never more than the
-other model. -/
+/-- **The steady model never loses when its failure probability is the mean.** On each problem the
+attempts are independent with the same failure probability, and shares refer to expectations. With
+two problems of weight $1/2$ and failure probabilities $0$ and $1$, of mean $1/2$, a model that
+fails every problem with probability $1/2$ leaves $(1/2)^k$ unsolved after $k$ attempts, never more
+than the other model. -/
 theorem steady_at_the_mean (k : ℕ) :
     (1 / 2 : ℝ) ^ k ≤ unsolved (fun _ : Fin 2 => (1 / 2 : ℝ)) ![0, 1] k := by
   refine (steady_against_uneven (ω := fun _ : Fin 2 => (1 / 2 : ℝ)) (b := ![0, 1])
@@ -71,9 +74,10 @@ theorem steady_at_the_largest (k : ℕ) :
     (fun x => by fin_cases x <;> simp) (by norm_num)).2.1 (fun x _ => ?_) k
   fin_cases x <;> simp
 
-/-- **A problem that is never solved.** With two problems of weight $1/2$, a model that fails each
-with probability $1/2$ leaves fewer problems unsolved after $k \ge 2$ attempts than a model that
-solves the first for certain and never solves the second. -/
+/-- **A problem that is never solved.** On each problem the attempts are independent with the same
+failure probability, and shares refer to expectations. With two problems of weight $1/2$, a model
+that fails each with probability $1/2$ leaves fewer problems unsolved after $k \ge 2$ attempts than
+a model that solves the first for certain and never solves the second. -/
 theorem never_solved_problem (k : ℕ) (hk : 2 ≤ k) :
     unsolved (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1 / 2, 1 / 2] k <
       unsolved (fun _ : Fin 2 => (1 / 2 : ℝ)) ![0, 1] k := by

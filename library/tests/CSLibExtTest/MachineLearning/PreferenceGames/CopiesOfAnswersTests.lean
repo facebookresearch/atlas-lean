@@ -21,7 +21,7 @@ $0$ is the only Nash policy.
   has the largest mean win rate, $3/5$, against $29/50$ for the text of meaning $0$; the Nash
   policies on texts are still the laws whose image is the point mass at $0$.
 * With enough copies of meaning $2$, every copy of meaning $1$ has a strictly larger mean win rate
-  than every other text.
+  than every text with a different meaning.
 * Two copies of a meaning: the uniform law on the two copies of a Condorcet winner is a Nash
   policy on texts.
 -/
@@ -88,7 +88,7 @@ theorem nash_texts (ν : PMF (Fin 5)) :
 
 /-- **Enough copies of meaning `2`.** Meaning `1` is preferred
 to meaning `2` more than every other meaning is, so with enough copies of meaning `2` every copy of
-meaning `1` has a strictly larger mean win rate than every other text. -/
+meaning `1` has a strictly larger mean win rate than every text with a different meaning. -/
 theorem enough_copies :
     ∃ K : ℝ, ∀ {Y : Type} [Fintype Y] (f : Y → Fin 3),
       K * ((univ.filter fun y => f y ≠ 2).card : ℝ) < (univ.filter fun y => f y = 2).card →

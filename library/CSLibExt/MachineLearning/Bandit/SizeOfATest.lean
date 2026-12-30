@@ -43,12 +43,12 @@ $c = \sigma/\sqrt{2\pi}$.
 * `bestTestSize_examples`: for $r = 100$, $n^* = 100$ when $N = 1000$, and $4925 < n^* < 4926$ when
   $N = 10^6$.
 
-**Reading.** The best test takes less than a third of the users, and a small share of them when
-they are many: for a fixed $r$ its size grows like $\sqrt N$. For $N = 10^6$ and $r = 100$, that is
-$s^2 = 50 \sigma^2$, fewer than $1\,\%$ of the users are in the test. A larger $r$, that is more
-noise or smaller differences, asks for a larger test (not formalized). Nothing is claimed for
-unknown $\sigma$ or $s$, for several versions, for a test that may stop early or for a prior with a
-nonzero mean.
+**Reading.** For $r, c, N > 0$ in the real-valued relaxation, $2n^* < N/3$ and at fixed $r$, $n^*$
+grows like $\sqrt N$: the best test takes a small share of the users when they are many. For
+$N = 10^6$ and $r = 100$, that is $s^2 = 50 \sigma^2$, fewer than $1\,\%$ of the users are in the
+test. A larger $r$, that is more noise or smaller differences, asks for a larger test (not
+formalized). Nothing is claimed for unknown $\sigma$ or $s$, for several versions, for a test that
+may stop early or for a prior with a nonzero mean.
 
 ## References
 
@@ -66,10 +66,11 @@ namespace Cslib.MachineLearning.Bandit
 /-- **Gain of a test.** For real numbers $c$, $r$, $N$ and $n$, the gain of a test with $n$ users
 per version among $N$ users is
 $$G(n) = c\,(N - 2n) \sqrt{\frac{n}{n + r}},$$
-with the convention $t/0 = 0$ and $\sqrt t = 0$ for $t < 0$. For $c = \sigma/\sqrt{2\pi}$ and
-$r = 2s^2/\sigma^2$ it is the expected gain of the test, over giving each of two versions to half of
-the users, when the difference of the versions has the prior law $\mathcal N(0, \sigma^2)$ and one
-result has the standard deviation $s$.
+with the convention $t/0 = 0$ and $\sqrt t = 0$ for $t < 0$. For $\sigma \ge 0$, $0 < n \le N/2$ and
+independent Gaussian measurement error of variance $2s^2/n$, with $c = \sigma/\sqrt{2\pi}$ and
+$r = 2s^2/\sigma^2$, it is the expected gain of the test, over giving each of two versions to half
+of the users, when the difference of the versions has the prior law $\mathcal N(0, \sigma^2)$ and
+one result has the standard deviation $s$.
 
 Source: introduced here. Background: E. M. Feit and R. Berman, *Test & Roll: Profit-Maximizing A/B
 Tests*, Marketing Science 38, 2019 (not read; unverified). -/

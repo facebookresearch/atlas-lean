@@ -23,13 +23,14 @@ on bandits with rewards in $[0, 1]$, and what do the coins lose?
 **Setting.** A stochastic bandit with $k$ arms has reward laws $P_1, \dots, P_k$ on $\mathbb{R}$. In
 each round a policy $\pi$ chooses an arm with a law that depends on the arms and the rewards seen so
 far, and the reward is drawn from the law of that arm, afresh in every round; the canonical model is
-the law of the history of $n$ rounds. The policy with coins draws the coins itself: for every reward
-$x$ it receives, a new coin, independent of everything else, that shows $1$ with probability
-$\bar x = \max(0, \min(x, 1))$; it gives the coins to $\pi$ in place of the rewards and plays the
-arm that $\pi$ chooses. As a policy it is written $\tilde\pi$: the law of its arm given only the
-arms and the rewards seen so far, the coins being averaged out. It depends on $\pi$ and not on the
-reward laws. The Bernoulli bandit of the clipped means, $\nu^\circ$, pays $1$ on arm $i$ with
-probability $\int \bar x \, dP_i(x)$, the mean of $P_i$ when $P_i([0, 1]) = 1$.
+the law of the history of $n$ rounds. The policy with coins draws the coins itself: for each
+observed reward $x$ it draws a fresh uniform $U$ independent of the observations and prior
+randomization, and reports $1$ if and only if $U \le \bar x = \max(0, \min(x, 1))$; it gives these
+coins to $\pi$ in place of the rewards and plays the arm that $\pi$ chooses. As a policy it is
+written $\tilde\pi$: the law of its arm given only the arms and the rewards seen so far, the coins
+being averaged out. It depends on $\pi$ and not on the reward laws. The Bernoulli bandit of the
+clipped means, $\nu^\circ$, pays $1$ on arm $i$ with probability $\int \bar x \, dP_i(x)$, the mean
+of $P_i$ when $P_i([0, 1]) = 1$.
 
 * `coinProb`: the clipped reward $\bar x = \max(0, \min(x, 1))$.
 * `coinWeight`: the probability $\bar x$ or $1 - \bar x$ that the coin of $x$ shows $1$ or $0$.
@@ -38,7 +39,8 @@ probability $\int \bar x \, dP_i(x)$, the mean of $P_i$ when $P_i([0, 1]) = 1$.
   $\pi$, fed with them, chooses the arms of $h$.
 * `totalWeight`: $W(h) = \sum_b w(h, b)$.
 * `coinArmProb`: the probability $\tilde\pi(a \mid h)$ that $\pi$ chooses $a$, averaged over the
-  coins given the arms and the rewards of $h$.
+  coins given the arms and the rewards of $h$, for $W(h) > 0$; it is zero otherwise, while `coinLaw`
+  falls back to $\pi$.
 * `coinLaw`: the law of the arm of the policy with coins after a history.
 * `coinPolicy`: the policy with coins $\tilde\pi$.
 * `coinBandit`: the Bernoulli bandit $\nu^\circ$ of the clipped means.

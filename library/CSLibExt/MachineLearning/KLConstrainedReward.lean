@@ -18,9 +18,9 @@ At one prompt `x`, let `p = π_ref(· | x)` charge every response and let the re
 non-constant. The tilted policies `q_s = optimalPolicy r π_ref s⁻¹ x`, `s ≥ 0`, solve the problem of
 maximizing `E_q[r]` over the response distributions `q` with `KL(q ‖ p) ≤ ε`
 (`isGreatest_klBudget`): `KL(q_s ‖ p)` is strictly increasing in `s` and takes exactly the values in
-`[0, κ)`, where `κ = -log p(Y*)` and `Y*` is the set of maximizers of the reward; for `ε < κ` the
-budget is attained by exactly one `s`, `q_s` is the unique maximizer, and the maximum is
-`min_{t > 0} (ε + log Z(t)) / t`; for `ε ≥ κ` the maximum is the largest reward.
+`[0, κ)`, where `κ = -log p(Y*)` and `Y*` is the set of maximizers of the reward; for `0 ≤ ε < κ`
+the budget is attained by exactly one `s`, `q_s` is the unique maximizer, and, if `ε > 0`, the
+maximum is `min_{t > 0} (ε + log Z(t)) / t`; for `ε ≥ κ` the maximum is the largest reward.
 
 The proof rests on the identity `s E_δ[r] - KL(δ ‖ p) = log Z(s) - KL(δ ‖ q_s)`, which is
 `sub_eq_log_partitionFunction_sub_klDiv` multiplied by `s`, and on the closed form

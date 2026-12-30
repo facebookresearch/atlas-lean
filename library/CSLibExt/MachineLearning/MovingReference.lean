@@ -48,16 +48,17 @@ reference unchanged.
 Restarting from the last checkpoint weakens the penalty: $t$ rounds with the coefficient $\beta$ are
 one round with $\beta/t$, and for $\beta > 0$, with ever more rounds, the policy concentrates on the
 best answers that the reference allows. Early stopping of natural policy gradient with a step
-$\eta > 0$ is a KL penalty, with the coefficient $1/(\eta t)$; plain policy gradient need not be, as
-the example shows, and among the policies with the expected reward of a tuned policy, the tuned one
-is the closest to the reference (`InformationTheory.tilted_information_projection`). Nothing is
-claimed on approximate optimization, sampled rewards, or a reference that is reset with other data.
+$\eta > 0$ is, for $t \ge 1$ steps, a KL penalty with the coefficient $1/(\eta t)$; plain policy
+gradient need not be, as the example shows, and among the policies with the expected reward of a
+tuned policy, the tuned one is the closest to the reference
+(`InformationTheory.tilted_information_projection`). Nothing is claimed on approximate optimization,
+sampled rewards, or a reference that is reset with other data.
 
 ## Implementation notes
 
 The tuned policy is `KLRegularizedReward.optimalPolicy`, defined for every real coefficient; its law
 is the exponential tilt of the law of the reference by $r/\beta$. Two tunings compose because the
-exponents add, the identity that Mathlib's `MeasureTheory.Measure.tilted_tilted` states for
+exponents add, the identity that Mathlib's `MeasureTheory.tilted_tilted` states for
 measures, and a tuning with the reward $s/b$ and the coefficient $1$ is a tuning with $s$ and $b$
 (`VerifiableRewards.optimalPolicy_const_mul_add`). The limit in `roundsPolicy_eq` is the case of
 finitely many answers of `InformationTheory.tilted_score_concentration`, proved here directly. The
