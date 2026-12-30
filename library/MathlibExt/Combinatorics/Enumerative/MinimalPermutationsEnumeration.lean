@@ -420,175 +420,29 @@ private def exclA (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
 
 private def exclB (d : ℕ) (a : Fin (d + 1)) :
     Finset (Finset (Fin (d + 2))) :=
-  (Finset.powersetCard (a.val + 1) Finset.univ).filter
-    (fun L => L ⊆ topLarge d a)
+  Finset.powersetCard (a.val + 1) (topLarge d a)
 
 private theorem exclA_card (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
     (exclA d a hpos).card = d + 2 - a.val := by
-  let t1 : Fin (d + 2) := ⟨d + 2 - a.val, by have ha := a.isLt; omega⟩
-  have htop : topSmall d a hpos = Finset.Ici t1 := rfl
-  have hIio_card : (Finset.Iio t1).card = d + 2 - a.val := by
-    simp only [Fin.card_Iio]
-    rfl
-  have himg : exclA d a hpos =
-      Finset.image (fun m : Fin (d + 2) => insert m (topSmall d a hpos))
-        (Finset.Iio t1) := by
-    ext L
-    simp only [exclA, Finset.mem_filter, Finset.mem_powersetCard,
-      Finset.mem_image, Finset.mem_Iio]
-    constructor
-    · intro h
-      obtain ⟨⟨hsub, hcard⟩, htopsub⟩ := h
-      obtain ⟨m, hm, heq⟩ := Finset.exists_eq_insert_iff.mpr
-        ⟨htopsub, by rw [topSmall_card d a hpos, hcard]⟩
-      have hlt : m < t1 := by
-        have hni : m ∉ Finset.Ici t1 := by
-          rw [← htop]
-          exact hm
-        simp only [Finset.mem_Ici, not_le] at hni
-        exact hni
-      exact ⟨m, hlt, heq⟩
-    · intro h
-      obtain ⟨m, hlt, rfl⟩ := h
-      have hni : m ∉ topSmall d a hpos := by
-        rw [htop]
-        simp only [Finset.mem_Ici, not_le]
-        exact hlt
-      have hcard : (insert m (topSmall d a hpos)).card = a.val + 1 := by
-        rw [Finset.card_insert_of_notMem hni, topSmall_card d a hpos]
-      have hsub : insert m (topSmall d a hpos) ⊆ Finset.univ :=
-        Finset.subset_univ _
-      exact ⟨⟨hsub, hcard⟩, Finset.subset_insert m _⟩
-  rw [himg]
-  have hinj : Set.InjOn (fun m : Fin (d + 2) => insert m (topSmall d a hpos))
-      (Finset.Iio t1) := by
-    intro m1 hm1 m2 hm2 h
-    have h1 : m1 ∉ topSmall d a hpos := by
-      rw [htop]
-      simp only [Finset.mem_Ici, not_le]
-      exact Finset.mem_Iio.mp hm1
-    have h' : insert m1 (topSmall d a hpos) = insert m2 (topSmall d a hpos) := h
-    have hmem : m1 ∈ insert m2 (topSmall d a hpos) := by
-      rw [← h']
-      exact Finset.mem_insert_self m1 _
-    rcases Finset.mem_insert.mp hmem with rfl | hmem2
-    · rfl
-    · exact absurd hmem2 h1
-  have hcard := Finset.card_image_of_injOn hinj
-  rw [hcard, hIio_card]
+  simpa [exclA, topSmall_card] using
+    Finset.card_filter_powersetCard_subset (topSmall d a hpos) Finset.univ (a.val + 1)
+      (Finset.subset_univ _) (by simp [topSmall_card])
 
 private theorem exclB_card (d : ℕ) (a : Fin (d + 1)) :
     (exclB d a).card = a.val + 2 := by
-  have himg : exclB d a =
-      Finset.image (fun M : Fin (d + 2) => (topLarge d a).erase M)
-        (topLarge d a) := by
-    ext L
-    simp only [exclB, Finset.mem_filter, Finset.mem_powersetCard,
-      Finset.mem_image]
-    constructor
-    · intro h
-      obtain ⟨⟨hsub, hcard⟩, hsub2⟩ := h
-      obtain ⟨M, hM, hins⟩ := Finset.exists_eq_insert_iff.mpr
-        ⟨hsub2, by rw [hcard, topLarge_card d a]⟩
-      have hMmem : M ∈ topLarge d a := by
-        rw [← hins]
-        exact Finset.mem_insert_self M L
-      have heq : (topLarge d a).erase M = L := by
-        rw [← hins, Finset.erase_insert hM]
-      exact ⟨M, hMmem, heq⟩
-    · intro h
-      obtain ⟨M, hM, rfl⟩ := h
-      have hcard : ((topLarge d a).erase M).card = a.val + 1 := by
-        rw [Finset.card_erase_of_mem hM, topLarge_card d a]
-        omega
-      have hsub : (topLarge d a).erase M ⊆ Finset.univ :=
-        Finset.subset_univ _
-      exact ⟨⟨hsub, hcard⟩, Finset.erase_subset _ _⟩
-  rw [himg]
-  have hinj : Set.InjOn (fun M : Fin (d + 2) => (topLarge d a).erase M)
-      (topLarge d a) := by
-    intro M1 hM1 M2 hM2 h
-    have h' : (topLarge d a).erase M1 = (topLarge d a).erase M2 := h
-    have hni : M1 ∉ (topLarge d a).erase M2 := by
-      rw [← h']
-      intro hm
-      have := Finset.mem_erase.mp hm
-      exact this.1 rfl
-    have hmem1 : M1 ∈ topLarge d a := Finset.mem_coe.mp hM1
-    have hne : ¬ M1 ≠ M2 := by
-      intro hne2
-      exact hni (Finset.mem_erase.mpr ⟨hne2, hmem1⟩)
-    exact not_not.mp hne
-  have hcard := Finset.card_image_of_injOn hinj
-  rw [hcard, topLarge_card d a]
+  rw [exclB, Finset.card_powersetCard, topLarge_card]
+  exact Nat.choose_succ_self_right (a.val + 1)
 
 private theorem topSmall_subset_topLarge (d : ℕ) (a : Fin (d + 1))
-    (hpos : 0 < a.val) : topSmall d a hpos ⊆ topLarge d a := by
-  intro x hx
-  simp only [topSmall, topLarge, Finset.mem_Ici] at hx ⊢
-  have ha := a.isLt
-  have hle : (⟨d - a.val, by omega⟩ : Fin (d + 2)) ≤
-      (⟨d + 2 - a.val, by have ha := a.isLt; omega⟩ : Fin (d + 2)) := by
-    simp only [Fin.le_def]
-    omega
-  exact le_trans hle hx
+    (hpos : 0 < a.val) : topSmall d a hpos ⊆ topLarge d a :=
+  Finset.Ici_subset_Ici.mpr (Nat.sub_le_sub_right (Nat.le_add_right d 2) a.val)
 
 private theorem exclInter_card (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
     (exclA d a hpos ∩ exclB d a).card = 2 := by
-  have hsub := topSmall_subset_topLarge d a hpos
-  have hsdiff : ((topLarge d a \ topSmall d a hpos).card) = 2 := by
-    have h1 := topLarge_card d a
-    have h2 := topSmall_card d a hpos
-    have h3 := Finset.card_sdiff_of_subset hsub
-    omega
-  have himg : exclA d a hpos ∩ exclB d a =
-      Finset.image (fun x : Fin (d + 2) => insert x (topSmall d a hpos))
-        (topLarge d a \ topSmall d a hpos) := by
-    ext L
-    simp only [Finset.mem_inter, exclA, exclB, Finset.mem_filter,
-      Finset.mem_powersetCard, Finset.mem_image, Finset.mem_sdiff]
-    constructor
-    · intro h
-      obtain ⟨⟨⟨hsub, hcard⟩, hsmall⟩, ⟨⟨_, _⟩, hlarge⟩⟩ := h
-      obtain ⟨x, hx, heq⟩ := Finset.exists_eq_insert_iff.mpr
-        ⟨hsmall, by rw [topSmall_card d a hpos, hcard]⟩
-      have hxlarge : x ∈ topLarge d a := by
-        apply hlarge
-        rw [← heq]
-        exact Finset.mem_insert_self x _
-      exact ⟨x, ⟨hxlarge, hx⟩, heq⟩
-    · intro h
-      obtain ⟨x, ⟨hxlarge, hsmall2⟩, rfl⟩ := h
-      have hni : x ∉ topSmall d a hpos := hsmall2
-      have hcard : (insert x (topSmall d a hpos)).card = a.val + 1 := by
-        rw [Finset.card_insert_of_notMem hni, topSmall_card d a hpos]
-      have hsub : insert x (topSmall d a hpos) ⊆ Finset.univ :=
-        Finset.subset_univ _
-      have hsmall : topSmall d a hpos ⊆ insert x (topSmall d a hpos) :=
-        Finset.subset_insert x _
-      have hlarge : insert x (topSmall d a hpos) ⊆ topLarge d a := by
-        intro y hy
-        simp only [Finset.mem_insert] at hy
-        rcases hy with rfl | hy2
-        · exact hxlarge
-        · exact topSmall_subset_topLarge d a hpos hy2
-      exact ⟨⟨⟨hsub, hcard⟩, hsmall⟩, ⟨⟨hsub, hcard⟩, hlarge⟩⟩
-  rw [himg]
-  have hinj : Set.InjOn (fun x : Fin (d + 2) => insert x (topSmall d a hpos))
-      (↑(topLarge d a \ topSmall d a hpos) : Set (Fin (d + 2))) := by
-    intro x1 hx1 x2 hx2 h
-    have hx1' : x1 ∈ topLarge d a \ topSmall d a hpos :=
-      Finset.mem_coe.mp hx1
-    have h1 : x1 ∉ topSmall d a hpos := (Finset.mem_sdiff.mp hx1').2
-    have h' : insert x1 (topSmall d a hpos) = insert x2 (topSmall d a hpos) := h
-    have hmem : x1 ∈ insert x2 (topSmall d a hpos) := by
-      rw [← h']
-      exact Finset.mem_insert_self x1 _
-    rcases Finset.mem_insert.mp hmem with rfl | hmem2
-    · rfl
-    · exact absurd hmem2 h1
-  have hcard := Finset.card_image_of_injOn hinj
-  rw [hcard, hsdiff]
+  rw [exclA, exclB, Finset.filter_inter, ← Finset.powersetCard_inter, Finset.univ_inter]
+  simpa [topSmall_card, topLarge_card] using
+    Finset.card_filter_powersetCard_subset _ _ (a.val + 1) (topSmall_subset_topLarge d a hpos)
+      (by simp [topSmall_card])
 
 private theorem exclUnion_card (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
     (exclA d a hpos ∪ exclB d a).card = d + 2 := by
@@ -646,6 +500,12 @@ private theorem vals_disjoint_union (d : ℕ) (σ : Equiv.Perm (Fin (d + 2)))
         simp only [secondVals, Finset.mem_image, Finset.mem_univ, true_and]
         exact ⟨i, by rw [heq]⟩)
   exact ⟨hdisj, hunion⟩
+
+private theorem mpe_secondVals_eq_compl (d : ℕ) (σ : Equiv.Perm (Fin (d + 2)))
+    (a : Fin (d + 1)) :
+    secondVals d σ a = (firstVals d σ a)ᶜ := by
+  obtain ⟨hdisj, hunion⟩ := vals_disjoint_union d σ a
+  rw [Finset.compl_eq_univ_sdiff, ← hunion, Finset.union_sdiff_cancel_left hdisj]
 
 private theorem prevPos_eq_block1 (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
     prevPos d a hpos = block1Pos d a ⟨a.val - 1, by omega⟩ := by
@@ -779,36 +639,13 @@ private theorem right_failure_of_memB (d : ℕ) (σ : Equiv.Perm (Fin (d + 2)))
     (hpos : 0 < a.val) (hlt : a.val < d)
     (hB : firstVals d σ a ∈ exclB d a) :
     σ (nextPos d a hlt) < σ a.castSucc := by
-  have hsubL : firstVals d σ a ⊆ topLarge d a := by
-    simp only [exclB, Finset.mem_filter] at hB
-    exact hB.2
-  have hdisjU := vals_disjoint_union d σ a
-  have hcompl : secondVals d σ a = (firstVals d σ a)ᶜ := by
-    ext y
-    simp only [Finset.mem_compl]
-    constructor
-    · intro hy
-      have := Finset.disjoint_right.mp hdisjU.1 hy
-      exact this
-    · intro hy
-      have hun : y ∈ firstVals d σ a ∪ secondVals d σ a := by
-        rw [hdisjU.2]
-        exact Finset.mem_univ y
-      simp only [Finset.mem_union] at hun
-      rcases hun with h1 | h2
-      · exact absurd h1 hy
-      · exact h2
+  have hsubL : firstVals d σ a ⊆ topLarge d a := (Finset.mem_powersetCard.mp hB).1
   have hbot_sub : Finset.Iio (⟨d - a.val, by omega⟩ : Fin (d + 2)) ⊆
       secondVals d σ a := by
+    rw [mpe_secondVals_eq_compl]
     intro y hy
-    simp only [Finset.mem_Iio] at hy
-    rw [hcompl]
-    simp only [Finset.mem_compl]
-    intro hyL
-    have hyT : y ∈ topLarge d a := hsubL hyL
-    simp only [topLarge, Finset.mem_Ici] at hyT
-    have hle : (⟨d - a.val, by omega⟩ : Fin (d + 2)) ≤ y := hyT
-    exact absurd (lt_of_lt_of_le hy hle) (lt_irrefl _)
+    exact Finset.mem_compl.mpr fun hyL =>
+      (Finset.mem_Iio.mp hy).not_ge (Finset.mem_Ici.mp (hsubL hyL))
   have hcardR := secondVals_card d σ a
   have hcardB : (Finset.Iio (⟨d - a.val, by omega⟩ : Fin (d + 2))).card =
       d - a.val := by
@@ -1003,8 +840,7 @@ private theorem mpe_mem_exclB_of_right_failure (d : ℕ)
     simp only [topLarge, Finset.mem_Ici]
     change d - a.val ≤ x.val
     omega
-  simp only [exclB, Finset.mem_filter, Finset.mem_powersetCard]
-  exact ⟨⟨Finset.subset_univ _, firstVals_card d σ a⟩, hsub⟩
+  exact Finset.mem_powersetCard.mpr ⟨hsub, firstVals_card d σ a⟩
 
 private def mpeGood (d : ℕ) (σ : Equiv.Perm (Fin (d + 2))) : Prop :=
   (Finset.univ.filter fun i : Fin (d + 1) =>
@@ -1088,23 +924,6 @@ private theorem mpeGood_backward (d : ℕ) (σ : Equiv.Perm (Fin (d + 2)))
   have hdesc : (Finset.univ.filter fun i : Fin (d + 1) =>
       σ i.castSucc > σ i.succ).card = d := by omega
   exact ⟨hdesc, minimal_of_bridges d σ a ha hpos hlt hleft hright⟩
-
-private theorem mpe_secondVals_eq_compl (d : ℕ) (σ : Equiv.Perm (Fin (d + 2)))
-    (a : Fin (d + 1)) :
-    secondVals d σ a = (firstVals d σ a)ᶜ := by
-  have hpartition := vals_disjoint_union d σ a
-  ext x
-  simp only [Finset.mem_compl]
-  constructor
-  · intro hxR hxL
-    exact Finset.disjoint_left.mp hpartition.1 hxL hxR
-  · intro hxL
-    have hx : x ∈ firstVals d σ a ∪ secondVals d σ a := by
-      rw [hpartition.2]
-      exact Finset.mem_univ x
-    rcases Finset.mem_union.mp hx with hx' | hx'
-    · exact absurd hx' hxL
-    · exact hx'
 
 private theorem mpe_block1_eq (d : ℕ) (σ τ : Equiv.Perm (Fin (d + 2)))
     (a : Fin (d + 1))
@@ -1409,8 +1228,7 @@ private theorem mpeConstruct_memB_of_gap_descent (d : ℕ) (a : Fin (d + 1))
     simp only [topLarge, Finset.mem_Ici]
     change d - a.val ≤ (L.orderEmbOfFin hL i).val
     omega
-  simp only [exclB, Finset.mem_filter, Finset.mem_powersetCard]
-  exact ⟨⟨Finset.subset_univ _, hL⟩, hsubL⟩
+  exact Finset.mem_powersetCard.mpr ⟨hsubL, hL⟩
 
 private theorem mpeConstruct_gap_ascent (d : ℕ) (a : Fin (d + 1))
     (L : Finset (Fin (d + 2))) (hL : L.card = a.val + 1)
@@ -1628,11 +1446,8 @@ private theorem mpePerms_card_sum (d : ℕ) :
 private theorem mpe_excl_union_subset (d : ℕ) (a : Fin (d + 1))
     (hpos : 0 < a.val) :
     exclA d a hpos ∪ exclB d a ⊆
-      Finset.powersetCard (a.val + 1) Finset.univ := by
-  intro L hL
-  rcases Finset.mem_union.mp hL with hA | hB
-  · exact (Finset.mem_filter.mp hA).1
-  · exact (Finset.mem_filter.mp hB).1
+      Finset.powersetCard (a.val + 1) Finset.univ :=
+  Finset.union_subset (Finset.filter_subset _ _) (Finset.powersetCard_mono (Finset.subset_univ _))
 
 private theorem mpeAllowed_card (d : ℕ) (a : Fin (d + 1)) (hpos : 0 < a.val) :
     (mpeAllowed d a hpos).card = Nat.choose (d + 2) (a.val + 1) - (d + 2) := by
