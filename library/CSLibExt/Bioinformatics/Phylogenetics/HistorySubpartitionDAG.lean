@@ -535,16 +535,6 @@ private theorem card_lt_cladeUnion {ℓ : Y} {U : Finset (Finset Y)} (hU : IsSub
   have := Finset.card_pos.2 (hU.1 D hD)
   omega
 
-omit [DecidableEq Y] in
-/-- A node other than `ρ` is reachable from the target of the edge leaving `ρ`. -/
-private theorem reflTransGen_of_ua_edge {r v : SDAGNode Y}
-    (hone : ∀ y, (SDAGNode.ua, y) ∈ E → y = r) (hv : Relation.ReflTransGen (Edge E) SDAGNode.ua v)
-    (hvua : v ≠ SDAGNode.ua) :
-    Relation.ReflTransGen (Edge E) r v := by
-  rcases Relation.ReflTransGen.cases_head hv with rfl | ⟨d, hd, hdv⟩
-  · exact absurd rfl hvua
-  · exact hone d hd ▸ hdv
-
 namespace IsHistorySDAG
 
 variable (h : IsHistorySDAG V E)
@@ -645,108 +635,50 @@ theorem isHistory_iff :
   constructor
   · rintro ⟨-, hua, hpair⟩
     refine ⟨?_, hua⟩
-    obtain ⟨e₀, he₀⟩ := Finset.card_eq_one.1 hua
-    have hone : ∀ y, (SDAGNode.ua, y) ∈ E → y = e₀.2 := by
-      intro y hy
-      have : (SDAGNode.ua, y) ∈ E.filter fun e => e.1 = SDAGNode.ua :=
-        Finset.mem_filter.2 ⟨hy, rfl⟩
-      rw [he₀, Finset.mem_singleton] at this
-      rw [← this]
-    have hmem : e₀ ∈ E.filter fun e => e.1 = SDAGNode.ua := by
-      rw [he₀]
-      exact Finset.mem_singleton_self e₀
-    have he₀E : e₀ ∈ E := (Finset.mem_filter.1 hmem).1
-    -- Uniqueness of the descending edge of a node-clade pair.
-    have huniq : ∀ ℓ U, SDAGNode.node ℓ U ∈ V → ∀ w₁ w₂, (SDAGNode.node ℓ U, w₁) ∈ E →
-        (SDAGNode.node ℓ U, w₂) ∈ E → cladeUnion w₁ = cladeUnion w₂ → w₁ = w₂ := by
-      intro ℓ U hv w₁ w₂ h₁ h₂ heq
-      have hC := h.descends ℓ U w₁ h₁
-      have hcard := hpair ℓ U hv _ hC
-      have m₁ : (SDAGNode.node ℓ U, w₁) ∈ E.filter
-          fun e => e.1 = SDAGNode.node ℓ U ∧ cladeUnion e.2 = cladeUnion w₁ :=
-        Finset.mem_filter.2 ⟨h₁, rfl, rfl⟩
-      have m₂ : (SDAGNode.node ℓ U, w₂) ∈ E.filter
-          fun e => e.1 = SDAGNode.node ℓ U ∧ cladeUnion e.2 = cladeUnion w₁ :=
-        Finset.mem_filter.2 ⟨h₂, rfl, heq.symm⟩
-      have := Finset.card_le_one.1 hcard.le _ m₁ _ m₂
-      exact (Prod.mk.inj this).2
-    -- Two parents of a node reachable from a common node other than `ρ` coincide.
-    have key : ∀ n, ∀ u ∈ V, u ≠ SDAGNode.ua → (cladeUnion u).card = n → ∀ x y c,
-        Relation.ReflTransGen (Edge E) u x → Relation.ReflTransGen (Edge E) u y →
-        (x, c) ∈ E → (y, c) ∈ E → x = y := by
-      intro n
-      induction n using Nat.strong_induction_on with
-      | _ n ih =>
-        intro u hu hua' hn x y c hx hy hxc hyc
-        have hcV := (h.edge_mem _ hxc).2
-        have hcua : c ≠ SDAGNode.ua := fun hc => h.not_mem_to_ua _ (hc ▸ hxc)
-        cases u with
-        | ua => exact absurd rfl hua'
-        | node ℓ U =>
-          have hUpart := h.isSubpartition ℓ U hu
-          have hcne : (cladeUnion c).Nonempty := by
-            cases c with
-            | ua => exact absurd rfl hcua
-            | node ℓc Uc => exact cladeUnion_nonempty (h.isSubpartition ℓc Uc hcV)
-          -- A child `d` of `u` from which `c` is reachable has the clade of `c` when `c` is a
-          -- child of `u` too.
-          have same_clade : ∀ d d', (SDAGNode.node ℓ U, d) ∈ E → (SDAGNode.node ℓ U, d') ∈ E →
-              cladeUnion c ⊆ cladeUnion d → cladeUnion c ⊆ cladeUnion d' →
-              cladeUnion d = cladeUnion d' := by
-            intro d d' hd hd' hcd hcd'
-            by_contra hne
-            have hdisj := hUpart.2.1 _ (h.descends ℓ U d hd) _ (h.descends ℓ U d' hd') hne
-            obtain ⟨a, ha⟩ := hcne
-            exact Finset.disjoint_left.1 hdisj (hcd ha) (hcd' ha)
-          rcases Relation.ReflTransGen.cases_head hx with rfl | ⟨c₁, hc₁, hc₁x⟩ <;>
-            rcases Relation.ReflTransGen.cases_head hy with hyu | ⟨c₂, hc₂, hc₂y⟩
-          · exact hyu
-          · -- `x = u`: then `c` is a child of `u` and is reachable from the child `c₂`.
-            have hc₂ua : c₂ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₂)
-            have hcc₂ : cladeUnion c ⊆ cladeUnion c₂ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₂y hyc) hc₂ua
-            have hcl := same_clade c c₂ hxc hc₂ le_rfl hcc₂
-            have : c = c₂ := huniq ℓ U hu c c₂ hxc hc₂ hcl
-            subst this
-            exact absurd (Relation.TransGen.tail' hc₂y hyc) (h.not_transGen_self c)
-          · subst hyu
-            have hc₁ua : c₁ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₁)
-            have hcc₁ : cladeUnion c ⊆ cladeUnion c₁ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₁x hxc) hc₁ua
-            have hcl := same_clade c c₁ hyc hc₁ le_rfl hcc₁
-            have : c = c₁ := huniq ℓ U hu c c₁ hyc hc₁ hcl
-            subst this
-            exact absurd (Relation.TransGen.tail' hc₁x hxc) (h.not_transGen_self c)
-          · have hc₁ua : c₁ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₁)
-            have hc₂ua : c₂ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₂)
-            have hcc₁ : cladeUnion c ⊆ cladeUnion c₁ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₁x hxc) hc₁ua
-            have hcc₂ : cladeUnion c ⊆ cladeUnion c₂ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₂y hyc) hc₂ua
-            have : c₁ = c₂ := huniq ℓ U hu c₁ c₂ hc₁ hc₂ (same_clade c₁ c₂ hc₁ hc₂ hcc₁ hcc₂)
-            subst this
-            have hlt := (h.edge_cladeUnion hc₁ hua').2
-            rw [hn] at hlt
-            exact ih _ hlt c₁ (h.edge_mem _ hc₁).2 hc₁ua rfl x y c hc₁x hc₂y hxc hyc
     intro a b c hac hbc
-    have hrV : e₀.2 ∈ V := (h.edge_mem _ he₀E).2
-    have hrua : e₀.2 ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua e₀.1 (by
-      rw [← h']; exact he₀E)
-    by_cases ha : a = SDAGNode.ua <;> by_cases hb : b = SDAGNode.ua
-    · rw [ha, hb]
-    · subst ha
-      have hc : c = e₀.2 := hone c hac
-      subst hc
-      have hbr := reflTransGen_of_ua_edge hone (h.reachable b (h.edge_mem _ hbc).1) hb
-      exact absurd (Relation.TransGen.tail' hbr hbc) (h.not_transGen_self _)
-    · subst hb
-      have hc : c = e₀.2 := hone c hbc
-      subst hc
-      have har := reflTransGen_of_ua_edge hone (h.reachable a (h.edge_mem _ hac).1) ha
-      exact absurd (Relation.TransGen.tail' har hac) (h.not_transGen_self _)
-    · exact key _ e₀.2 hrV hrua rfl a b c
-        (reflTransGen_of_ua_edge hone (h.reachable a (h.edge_mem _ hac).1) ha)
-        (reflTransGen_of_ua_edge hone (h.reachable b (h.edge_mem _ hbc).1) hb) hac hbc
+    -- Keep only edges that can lead to the common child `c`.
+    let R (u v : SDAGNode Y) := Edge E u v ∧ Relation.ReflTransGen (Edge E) v c
+    obtain ⟨ℓ, hℓ⟩ : (cladeUnion c).Nonempty := by
+      cases c with
+      | ua => exact (h.not_mem_to_ua a hac).elim
+      | node k U => exact cladeUnion_nonempty (h.isSubpartition k U (h.edge_mem _ hac).2)
+    have mem {u v} (huv : R u v) : ℓ ∈ cladeUnion v :=
+      h.cladeUnion_subset_of_reflTransGen huv.2 (fun heq => h.not_mem_to_ua u (heq ▸ huv.1)) hℓ
+    -- Sibling clades containing `ℓ` coincide, and each clade has just one descending edge.
+    have huniq : Relator.RightUnique R := by
+      intro u x y hx hy
+      cases u with
+      | ua =>
+        exact congrArg Prod.snd (Finset.card_le_one.1 hua.le
+          (.ua, x) (Finset.mem_filter.2 ⟨hx.1, rfl⟩) (.ua, y) (Finset.mem_filter.2 ⟨hy.1, rfl⟩))
+      | node k U =>
+        have hu := (h.edge_mem _ hx.1).1
+        have hC := h.descends k U x hx.1
+        have heq : cladeUnion y = cladeUnion x := by
+          by_contra hne
+          have hd := (h.isSubpartition k U hu).2.1 _ (h.descends k U y hy.1) _ hC hne
+          exact Finset.disjoint_left.1 hd (mem hy) (mem hx)
+        exact congrArg Prod.snd (Finset.card_le_one.1 (hpair k U hu _ hC).le
+          (.node k U, x) (Finset.mem_filter.2 ⟨hx.1, rfl, rfl⟩)
+          (.node k U, y) (Finset.mem_filter.2 ⟨hy.1, rfl, heq⟩))
+    have path {x} (hxc : Edge E x c) : Relation.ReflTransGen R .ua x := by
+      have hx := h.reachable x (h.edge_mem _ hxc).1
+      replace hxc := Relation.ReflTransGen.single hxc
+      induction hx with
+      | refl => exact .refl
+      | tail _ huv ih => exact (ih (.head huv hxc)).tail ⟨huv, hxc⟩
+    -- A nonempty path between parents must start by visiting `c`, giving a cycle.
+    have eq_of_path {x y} (hxc : Edge E x c) (hyc : Edge E y c)
+        (hxy : Relation.ReflTransGen R x y) : x = y := by
+      rcases hxy.cases_head with heq | ⟨d, hxd, hdy⟩
+      · exact heq
+      · have hdc : d = c := huniq hxd ⟨hxc, .refl⟩
+        subst d
+        have hcy : Relation.ReflTransGen (Edge E) c y :=
+          Relation.ReflTransGen.mono (r := R) (fun _ _ e => e.1) _ _ hdy
+        exact (h.not_transGen_self c (Relation.TransGen.tail' hcy hyc)).elim
+    exact (Relation.ReflTransGen.total_of_right_unique huniq (path hac) (path hbc)).elim
+      (eq_of_path hac hbc) (fun hba => (eq_of_path hbc hac hba).symm)
   · rintro ⟨ht, hua⟩
     refine ⟨h, hua, fun ℓ U hv C hC => ?_⟩
     obtain ⟨w, hw, hwC⟩ := h.exists_descending ℓ U hv C hC
