@@ -95,34 +95,26 @@ private theorem arc_word_spec [Finite V] [DecidableEq V] (hm : M.IsMatching) {a 
       have := hc.three_le_length; omega
     · simpa only [Walk.length_takeUntil] using C.length_takeUntil_lt_length xC eq
   have pref (D : G.Walk b b) (dg : D.toSubgraph = B.toSubgraph) (dl : D.length = B.length)
-      (dc : D.IsCycle) (j : ℕ) (hj : j < D.length) (he : Even j) (endpt : D.getVert j = x)
-      (word : D.support.take (j + 1) = arcWord C.support x) :
-      ∃ p : G.Walk b x, p.IsPath ∧ p.toSubgraph ≤ B.toSubgraph ∧ p.length < B.length ∧
-        Even p.length ∧ Alt M 0 p ∧ p.support = arcWord C.support x := by
-    let p := (D.take j).copy rfl endpt
+      (dc : D.IsCycle) (j : ℕ) (hj : j < D.length) (he : Even j) :
+      ∃ p : G.Walk b (D.getVert j), p.IsPath ∧ p.toSubgraph ≤ B.toSubgraph ∧
+        p.length < B.length ∧ Even p.length ∧ Alt M 0 p ∧ p.support = D.support.take (j + 1) := by
     obtain ⟨hD, hbase⟩ := eq_cycle_data dg dl dc hB hb
-    have len : p.length = j := by simp [p, Walk.take_length, min_eq_left hj.le]
-    refine ⟨p, (Walk.isPath_copy ..).mpr (dc.isPath_take hj), ?_, len ▸ dl ▸ hj, len ▸ he, ?_, ?_⟩
-    · change ((D.take j).copy rfl endpt).toSubgraph ≤ _
-      have copy_eq {u v w : V} (t : G.Walk u v) (eq : v = w) :
-          (t.copy rfl eq).toSubgraph = t.toSubgraph := by cases eq; rfl
-      rw [copy_eq, ← dg]
-      have sup := congrArg Walk.toSubgraph (D.append_take_drop_eq j)
-      rw [Walk.toSubgraph_append] at sup; exact sup ▸ le_sup_left
+    have len : (D.take j).length = j := by simp [Walk.take_length, min_eq_left hj.le]
+    refine ⟨D.take j, dc.isPath_take hj, ?_, by omega, by rwa [len], ?_, D.support_take j⟩
+    · have sup := congrArg Walk.toSubgraph (D.append_take_drop_eq j)
+      rw [Walk.toSubgraph_append] at sup; exact dg ▸ sup ▸ le_sup_left
     · intro i hi; rw [len] at hi
-      simpa [p, Walk.getVert_copy, Walk.take_getVert, min_eq_right hi.le,
-        min_eq_right (show i + 1 ≤ j by omega)] using cycle_alt hm hD hbase i (lt_trans hi hj)
-    · simpa [p, Walk.support_copy, Walk.support_take] using word
+      simpa [Walk.take_getVert, min_eq_right hi.le, min_eq_right (show i + 1 ≤ j by omega)]
+        using cycle_alt hm hD hbase i (lt_trans hi hj)
   by_cases e : k % 2 = 0
-  · exact pref C hg hl hc k hlt (Nat.even_iff.mpr e) hk (by simp [arcWord, k] at e ⊢; simp [e])
+  · have h := pref C hg hl hc k hlt (Nat.even_iff.mpr e)
+    rw [hk] at h; simpa only [arcWord, k, ite_eq_left e] using h
   · have bl := hB.2
-    have even : Even (C.length - k) := by rw [Nat.even_iff]; omega
-    apply pref C.reverse (C.toSubgraph_reverse.trans hg) ((Walk.length_reverse _).trans hl)
-      hc.reverse (C.length - k) (by rw [Walk.length_reverse]; omega) even
-    · rw [Walk.getVert_reverse, Nat.sub_sub_self hlt.le]; exact hk
-    · change _ = (if k % 2 = 0 then _ else _)
-      rw [ite_eq_right e, Walk.support_reverse, Walk.length_support]
-      congr 1; omega
+    have h := pref C.reverse (C.toSubgraph_reverse.trans hg) ((Walk.length_reverse _).trans hl)
+      hc.reverse (C.length - k) (by rw [Walk.length_reverse]; omega) (by rw [Nat.even_iff]; omega)
+    rw [Walk.getVert_reverse, Nat.sub_sub_self hlt.le, hk, Walk.support_reverse,
+      show C.length - k + 1 = C.support.length - k by rw [Walk.length_support]; omega] at h
+    simpa only [arcWord, k, ite_eq_right e] using h
 
 /-- **Even alternating arc of a blossom.** In a finite graph with a matching $M$, for every
 vertex $x$ of a blossom with base $b$ there is a simple path from $b$ to $x$ along its cycle
@@ -378,13 +370,9 @@ private theorem outside_missed [Finite V] (hm : M.IsMatching) {a b : V} {B : G.W
     ∀ z : Option D, z ∉ K.verts ↔ f z ∉ M.verts := by
   intro D K f z
   obtain ⟨hmK, kept, base⟩ := blossomContraction_isMatching M hm hB hb
-  have outside {y : V} (hy : M.Adj b y) : y ∈ D := by
-    intro hin
-    have hny : IsBlossomBase M B y := ⟨hin, by
-      rintro ⟨w, hym, hc⟩
-      have eq := hm.eq_of_adj_left hym hy.symm
-      exact hb.2 ⟨y, hy, eq ▸ hc.symm⟩⟩
-    exact (M.adj_sub hy).ne ((existsUnique_blossomBase M hm hB).unique hb hny)
+  have outside {y : V} (hy : M.Adj b y) : y ∈ D := fun hin ↦
+    (M.adj_sub hy).ne ((existsUnique_blossomBase M hm hB).unique hb ⟨hin, fun ⟨_, hym, hc⟩ ↦
+      hb.2 ⟨y, hy, hm.eq_of_adj_left hym hy.symm ▸ hc.symm⟩⟩)
   apply not_congr
   constructor
   · intro hz; obtain ⟨y, hy, _⟩ := hmK hz
@@ -641,97 +629,61 @@ private theorem exposed_max [Finite V] (hm : M.IsMatching) {a b : V} {B : G.Walk
     exact push p.reverse ht ⟨hp.1.reverse, hp.2.2.1, hp.2.1, by simpa using hp.2.2.2.1,
       alt_reverse hp.2.2.2.2 (by have := hp.2.2.2.1; omega)⟩
 
--- Moving the exposed vertex by two stem edges is just swapping its label with that of the
--- matched endpoint. This permutation preserves cardinality and fixes every other matching edge.
-private theorem swap_two {x y z : V} (hm : M.IsMatching) (hx : x ∉ M.verts)
-    (hxy : G.Adj x y) (hyz : M.Adj y z) :
-    ∃ N : G.Subgraph, N.IsMatching ∧ N.edgeSet.ncard = M.edgeSet.ncard ∧ z ∉ N.verts ∧
-      ∀ {a d}, s(a, d) ≠ s(x, y) → s(a, d) ≠ s(y, z) → (N.Adj a d ↔ M.Adj a d) := by
-  classical
-  let f := Equiv.swap x z
-  have fi (a : V) : f (f a) = a := by simp [f]
-  have fz : f z = x := by simp [f]
-  have fy : f y = y := Equiv.swap_apply_of_ne_of_ne hxy.ne.symm (M.adj_sub hyz).ne
-  have classify {a d : V} (h : M.Adj a d) :
-      (f a = a ∧ f d = d) ∨ (a = z ∧ d = y) ∨ (a = y ∧ d = z) := by
-    by_cases haz : a = z
-    · subst a; exact .inr (.inl ⟨rfl, hm.eq_of_adj_left h hyz.symm⟩)
-    by_cases hdz : d = z
-    · subst d; exact .inr (.inr ⟨hm.eq_of_adj_left h.symm hyz.symm, rfl⟩)
-    exact .inl ⟨Equiv.swap_apply_of_ne_of_ne (fun e ↦ hx (e ▸ h.fst_mem)) haz,
-      Equiv.swap_apply_of_ne_of_ne (fun e ↦ hx (e ▸ h.snd_mem)) hdz⟩
-  have mapAdj {a d : V} (h : M.Adj a d) : G.Adj (f a) (f d) := by
-    rcases classify h with ⟨ea, ed⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · simpa only [ea, ed] using M.adj_sub h
-    · simpa only [fz, fy] using hxy
-    · simpa only [fz, fy] using hxy.symm
-  let N : G.Subgraph := {
-    verts := f ⁻¹' M.verts
-    Adj := fun a d ↦ M.Adj (f a) (f d)
-    adj_sub := fun h ↦ by simpa only [fi] using mapAdj h
-    edge_vert := fun h ↦ h.fst_mem
-    symm := ⟨fun _ _ h ↦ h.symm⟩ }
-  have hN : N.IsMatching := by
-    intro a ha; obtain ⟨d, hd, hu⟩ := hm ha
-    refine ⟨f d, by change M.Adj (f a) (f (f d)); rwa [fi], ?_⟩
-    intro e he; have eq := hu (f e) he; exact (fi e).symm.trans (congrArg f eq)
-  have edges : Sym2.map f '' N.edgeSet = M.edgeSet := by
-    apply Set.Subset.antisymm
-    · rintro _ ⟨⟨a, d⟩, h, rfl⟩; exact h
-    · rintro ⟨a, d⟩ h; refine ⟨s(f a, f d), ?_, ?_⟩
-      · change M.Adj a d at h; change M.Adj (f (f a)) (f (f d)); simpa only [fi] using h
-      · simp only [Sym2.map_mk, fi]
-  have count := Set.ncard_image_of_injective N.edgeSet (Sym2.map.injective f.injective)
-  rw [edges] at count
-  have unchanged {a d : V} (h : M.Adj a d) : M.Adj (f a) (f d) ∨ s(a, d) = s(y, z) := by
-    rcases classify h with ⟨ea, ed⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact .inl (by simpa only [ea, ed] using h)
-    · exact .inr Sym2.eq_swap
-    · exact .inr rfl
-  refine ⟨N, hN, count.symm, by change f z ∉ M.verts; rwa [fz], ?_⟩
-  intro a d hn1 hn2
-  change M.Adj (f a) (f d) ↔ M.Adj a d
-  constructor
-  · intro h; rcases unchanged h with ok | bad
-    · simpa only [fi] using ok
-    · have eq := congrArg (Sym2.map f) bad
-      simp only [Sym2.map_mk, fi, fy, fz] at eq
-      exact (hn1 (eq.trans Sym2.eq_swap)).elim
-  · exact fun h ↦ (unchanged h).resolve_right hn2
-
-private theorem flip_stem {M : G.Subgraph} {r b : V} (P : G.Walk r b)
+/-- **Exposing the end of an even stem.** In a finite simple graph, let $M$ be a matching and
+$P$ a simple path of even length from $r$ to $b$, with $r$ missed by $M$, whose edges alternate
+starting outside $M$. Then some matching $N$ has as many edges as $M$, misses $b$, and agrees with
+$M$ on every edge outside $P$. For a nontrivial path, remove its last edge from $M$ and augment
+along the rest of the path. -/
+private theorem flip_stem [Finite V] {M : G.Subgraph} {r b : V} (P : G.Walk r b)
     (hm : M.IsMatching) (hr : r ∉ M.verts)
     (hp : P.IsPath) (he : Even P.length) (ha : Alt M 0 P) :
     ∃ N : G.Subgraph, N.IsMatching ∧ N.edgeSet.ncard = M.edgeSet.ncard ∧ b ∉ N.verts ∧
       ∀ {u v}, s(u, v) ∉ P.edgeSet → (N.Adj u v ↔ M.Adj u v) := by
-  cases P with
-  | nil => exact ⟨M, hm, rfl, hr, fun _ ↦ Iff.rfl⟩
-  | @cons x y b hxy p =>
-    cases p with
-    | nil => simp at he
-    | @cons _ z _ hyz t =>
-      obtain ⟨_, hA⟩ := alt_cons.mp ha
-      obtain ⟨hzM, hT⟩ := alt_cons.mp hA
-      obtain ⟨N, hN, hc, hz, frame⟩ := swap_two hm hr hxy (hzM.mpr (by decide))
-      have hyt := ((Walk.cons_isPath_iff hyz t).mp hp.of_cons).2
-      have atail : Alt N 0 t := by
-        intro i hi
-        have no (i : ℕ) : t.getVert i ≠ y := fun e ↦ hyt (e ▸ t.getVert_mem_support i)
-        have away {u v : V} (hu : u ≠ y) (hv : v ≠ y) : s(u, v) ≠ s(r, y) ∧ s(u, v) ≠ s(y, z) := by
-          constructor <;> intro eq
-          all_goals
-            have hit : y ∈ s(u, v) := by rw [eq]; simp
-            exact (Sym2.mem_iff.mp hit).elim (fun h ↦ hu h.symm) (fun h ↦ hv h.symm)
-        obtain ⟨aa, bb⟩ := away (no i) (no (i + 1))
-        exact (frame aa bb).trans ((hT i hi).trans (by omega))
-      have evenT : Even t.length := by
-        rw [Nat.even_iff] at he ⊢; simp only [Walk.length_cons] at he; omega
-      obtain ⟨L, hL, cL, hb, fr⟩ := flip_stem t hN hz hp.of_cons.of_cons evenT atail
-      refine ⟨L, hL, cL.trans hc, hb, ?_⟩
-      intro u v hout
-      have no : s(u, v) ≠ s(r, y) ∧ s(u, v) ≠ s(y, z) ∧ s(u, v) ∉ t.edges := by
-        simpa only [Walk.mem_edgeSet, Walk.edges_cons, List.mem_cons, not_or] using hout
-      exact (fr no.2.2).trans (frame no.1 no.2.1)
+  classical
+  let _ := Fintype.ofFinite V
+  cases P using Walk.concatRec with
+  | Hnil => exact ⟨M, hm, rfl, hr, fun _ ↦ Iff.rfl⟩
+  | @Hconcat r y b q hyb =>
+    have chain := (chain_iff_alt hr).mpr ha
+    rw [Walk.edges_concat, List.concat_eq_append] at chain
+    obtain ⟨hq, fresh⟩ := (Walk.isPath_concat hyb).mp hp
+    rw [Walk.length_concat, Nat.even_iff] at he
+    have last : s(y, b) ∈ M.edgeSet := by
+      have h := ha q.length (by simp)
+      rw [← Walk.length_concat q hyb, Walk.getVert_length] at h
+      simpa [Walk.concat_eq_append, Walk.getVert_append] using h.mpr (by omega)
+    have disj : ∀ e ∈ M.edgeSet, ∀ f ∈ M.edgeSet, e ≠ f → ∀ v ∈ e, v ∉ f := by
+      intro e he f hf ne v ve vf
+      obtain ⟨x, rfl⟩ := Sym2.mem_iff_exists.mp ve
+      obtain ⟨z, rfl⟩ := Sym2.mem_iff_exists.mp vf
+      exact ne (congrArg _ (hm.eq_of_adj_left he hf))
+    let S := M.edgeSet.toFinset.erase s(y, b)
+    have memS (e) : e ∈ S ↔ e ≠ s(y, b) ∧ e ∈ M.edgeSet := by simp [S]
+    have away {e : Sym2 V} (h : e ∈ S) := disj _ last _ ((memS e).mp h).2 ((memS e).mp h).1.symm
+    have aug : IsAugmentingWalk S q := by
+      refine ⟨fun e ↦ hr (e ▸ Subgraph.Adj.fst_mem last), hq.support_nodup,
+        fun e h hz ↦ hr (M.mem_verts_of_mem_edge ((memS e).mp h).2 hz),
+        fun e h ↦ away h _ (Sym2.mem_mk_left ..), ?_, by omega⟩
+      refine chain.left_of_append.imp_of_mem_imp fun e f he hf ne ↦ ?_
+      have inS {e} (h : e ∈ q.edges) : e ∈ S ↔ e ∈ M.edgeSet := (memS e).trans
+        (and_iff_right fun eq ↦ fresh (q.snd_mem_support_of_mem_edges (eq ▸ h)))
+      rwa [inS he, inS hf]
+    obtain ⟨sub, mat, card⟩ := aug.symmDiff_isMatching
+      (fun e h ↦ M.edgeSet_subset ((memS e).mp h).2)
+      (fun e h f h' ↦ disj e ((memS e).mp h).2 f ((memS f).mp h').2)
+    obtain ⟨N, hN, edges⟩ := exists_matching_with_edgeSet G _ sub mat
+    have memN (u v) : N.Adj u v ↔ s(u, v) ∈ S ∧ s(u, v) ∉ q.edges ∨ s(u, v) ∈ q.edges ∧
+        s(u, v) ∉ S := by
+      rw [← Subgraph.mem_edgeSet, edges, Finset.mem_coe, Finset.mem_symmDiff, List.mem_toFinset]
+    refine ⟨N, hN, ?_, fun hb ↦ ?_, fun {u v} out ↦ ?_⟩
+    · rw [edges, Set.ncard_coe_finset, card, Finset.card_erase_add_one (by simpa using last),
+        Set.ncard_eq_toFinset_card']
+    · obtain ⟨z, hz, _⟩ := hN hb
+      rcases (memN b z).mp hz with ⟨h, _⟩ | ⟨h, _⟩
+      · exact away h b (Sym2.mem_mk_right ..) (Sym2.mem_mk_left ..)
+      · exact fresh (q.fst_mem_support_of_mem_edges h)
+    · rw [memN, memS, Subgraph.mem_edgeSet]
+      simp only [Walk.edgeSet_concat, Set.mem_insert_iff, Walk.mem_edgeSet] at out; tauto
 
 /-- **Matching edge at the contracted vertex of a flower.** A surviving vertex is matched to
 that vertex exactly when the stem is nonempty and the surviving vertex is the penultimate
