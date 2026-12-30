@@ -325,50 +325,30 @@ private theorem m_notMem_core {m d k t : ℤ} (h : Conditions m d k) :
   intro hm
   exact two_mul_notMem_core_add h (Finset.mem_add.mpr ⟨m, hm, m, hm, by omega⟩)
 
+private theorem insert_add_insert (C : Finset ℤ) (p : ℤ) :
+    insert p C + insert p C = insert (p + p) (({p} + C) ∪ (C + C)) := by
+  rw [Finset.insert_eq, Finset.union_add, Finset.add_union, Finset.add_union,
+    Finset.singleton_add_singleton, add_comm C ({p} : Finset ℤ), Finset.union_assoc,
+    Finset.union_left_idem, Finset.singleton_union]
+
+private theorem insert_sub_insert (C : Finset ℤ) (p : ℤ) (hne : C.Nonempty) :
+    insert p C - insert p C = (({p} - C) ∪ -({p} - C)) ∪ (C - C) := by
+  rw [Finset.insert_eq, Finset.union_sub, Finset.sub_union, Finset.sub_union,
+    Finset.singleton_sub_singleton, sub_self, neg_sub, Finset.union_assoc,
+    Finset.singleton_union, Finset.insert_eq_of_mem, Finset.union_assoc]
+  exact Finset.mem_union_right _ (Finset.mem_union_right _ hne.zero_mem_sub)
+
 private theorem odd_add {m d k t : ℤ} (h : Conditions m d k) (ht : 0 ≤ t) :
     insert m (core m d k t) + insert m (core m d k t) =
       insert (2 * m) (core m d k t + core m d k t) := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-    rcases Finset.mem_insert.mp ha with ham | ha
-    · subst a
-      rcases Finset.mem_insert.mp hb with hbm | hb
-      · subst b
-        simp [two_mul]
-      · exact Finset.mem_insert.mpr (Or.inr
-          (add_core_subset h ht (Finset.mem_add.mpr ⟨m, by simp, b, hb, rfl⟩)))
-    · rcases Finset.mem_insert.mp hb with hbm | hb
-      · subst b
-        exact Finset.mem_insert.mpr (Or.inr
-          (add_core_subset h ht (Finset.mem_add.mpr ⟨m, by simp, a, ha, by omega⟩)))
-      · exact Finset.mem_insert.mpr (Or.inr (Finset.add_mem_add ha hb))
-  · intro hz
-    rcases Finset.mem_insert.mp hz with hz | hz
-    · subst z
-      exact Finset.mem_add.mpr ⟨m, by simp, m, by simp, by omega⟩
-    · exact Finset.add_subset_add (Finset.subset_insert _ _) (Finset.subset_insert _ _) hz
+  rw [insert_add_insert, Finset.union_eq_right.mpr (add_core_subset h ht), two_mul]
 
 private theorem odd_sub {m d k t : ℤ} (h : Conditions m d k) (ht : 0 ≤ t) :
     insert m (core m d k t) - insert m (core m d k t) =
       core m d k t - core m d k t := by
-  apply Finset.Subset.antisymm
-  · intro z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hz
-    rcases Finset.mem_insert.mp ha with ham | ha
-    · subst a
-      rcases Finset.mem_insert.mp hb with hbm | hb
-      · subst b
-        exact Finset.mem_sub.mpr ⟨0, zero_mem_core h, 0, zero_mem_core h, by omega⟩
-      · exact sub_core_subset h ht (Finset.mem_sub.mpr ⟨m, by simp, b, hb, rfl⟩)
-    · rcases Finset.mem_insert.mp hb with hbm | hb
-      · subst b
-        obtain ⟨u, hu, v, hv, he⟩ := Finset.mem_sub.mp
-          (sub_core_subset h ht (Finset.mem_sub.mpr ⟨m, by simp, a, ha, rfl⟩))
-        exact Finset.mem_sub.mpr ⟨v, hv, u, hu, by omega⟩
-      · exact Finset.sub_mem_sub ha hb
-  · exact Finset.sub_subset_sub (Finset.subset_insert _ _) (Finset.subset_insert _ _)
+  rw [insert_sub_insert _ _ ⟨0, zero_mem_core h⟩, Finset.union_eq_right]
+  refine Finset.union_subset (sub_core_subset h ht) ?_
+  simpa only [neg_sub] using Finset.neg_subset_neg (sub_core_subset h ht)
 
 private theorem odd_card {m d k t : ℤ} (h : Conditions m d k) (ht : 0 ≤ t) :
     (insert m (core m d k t) + insert m (core m d k t)).card =
@@ -417,18 +397,14 @@ private theorem even_add_subset {m d k t : ℤ} (h : Conditions m d k) (ht : 0 �
     let S := insert m (core m d k t)
     let p := (k + t + 2) * m - d
     insert p S + insert p S ⊆ (S + S) ∪ newSums m d k t := by
-  intro S p z hz
-  obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-  rcases Finset.mem_insert.mp ha with hap | ha
-  · subst a
-    rcases Finset.mem_insert.mp hb with hbp | hb
-    · subst b
-      exact Finset.mem_union.mpr (Or.inr (by simp [newSums, p, two_mul]))
-    · exact endpoint_add_mem h ht hb
-  · rcases Finset.mem_insert.mp hb with hbp | hb
-    · subst b
-      simpa only [add_comm] using endpoint_add_mem h ht ha
-    · exact Finset.mem_union.mpr (Or.inl (Finset.add_mem_add ha hb))
+  intro S p
+  rw [insert_add_insert, Finset.insert_subset_iff]
+  refine ⟨Finset.mem_union_right _ (by simp [newSums, p, two_mul]),
+    Finset.union_subset ?_ Finset.subset_union_left⟩
+  apply Finset.add_subset_iff.mpr
+  intro a ha b hb
+  rw [Finset.mem_singleton.mp ha]
+  exact endpoint_add_mem h ht hb
 
 private theorem block_card {m d k : ℤ} (h : Conditions m d k) :
     ((block m d).card : ℤ) = m - 1 := by
@@ -971,46 +947,20 @@ private theorem shiftBand_card {S : Finset ℤ} {n L u v : ℤ} (hn : 0 < n) (hu
 -- Indices of translated copies add in `[0, 2t]` and subtract in `[-t, t]`.
 private theorem copy_add (S : Finset ℤ) (n t : ℤ) (ht : 0 ≤ t) :
     shiftBand S n 0 t + shiftBand S n 0 t = shiftBand (S + S) n 0 (2 * t) := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp hz
-    obtain ⟨a, ha, i, hi, hi', rfl⟩ := mem_shiftBand.mp hx
-    obtain ⟨b, hb, j, hj, hj', rfl⟩ := mem_shiftBand.mp hy
-    exact mem_shiftBand.mpr ⟨a + b, Finset.add_mem_add ha hb, i + j, by omega, by omega, by ring⟩
-  · intro hz
-    obtain ⟨x, hx, q, hq, hq', rfl⟩ := mem_shiftBand.mp hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hx
-    let i := min q t
-    have hi : 0 ≤ i := le_min hq ht
-    have hi' : i ≤ t := min_le_right _ _
-    have hj : 0 ≤ q - i := sub_nonneg.mpr (min_le_left _ _)
-    have hj' : q - i ≤ t := by dsimp [i]; omega
-    exact Finset.mem_add.mpr ⟨a + i * n, mem_shiftBand.mpr ⟨a, ha, i, hi, hi', rfl⟩,
-      b + (q - i) * n, mem_shiftBand.mpr ⟨b, hb, q - i, hj, hj', rfl⟩, by ring⟩
+  rw [shiftBand, shiftBand, add_add_add_comm, ← AddMonoidHom.coe_mulRight,
+    ← Finset.image_add, int_Icc_add_Icc _ _ _ _ ht ht, zero_add, two_mul]
 
 private theorem copy_sub (S : Finset ℤ) (n t : ℤ) :
     shiftBand S n 0 t - shiftBand S n 0 t = shiftBand (S - S) n (-t) t := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hz
-    obtain ⟨a, ha, i, hi, hi', rfl⟩ := mem_shiftBand.mp hx
-    obtain ⟨b, hb, j, hj, hj', rfl⟩ := mem_shiftBand.mp hy
-    exact mem_shiftBand.mpr ⟨a - b, Finset.sub_mem_sub ha hb, i - j, by omega, by omega, by ring⟩
-  · intro hz
-    obtain ⟨x, hx, q, hq, hq', rfl⟩ := mem_shiftBand.mp hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hx
-    let i := max q 0
-    let j := max (-q) 0
-    have hi : 0 ≤ i := le_max_right _ _
-    have hi' : i ≤ t := max_le hq' (by omega)
-    have hj : 0 ≤ j := le_max_right _ _
-    have hj' : j ≤ t := max_le (by omega) (by omega)
-    have hqij : i - j = q := by dsimp [i, j]; omega
-    rw [← hqij]
-    exact Finset.mem_sub.mpr ⟨a + i * n, mem_shiftBand.mpr ⟨a, ha, i, hi, hi', rfl⟩,
-      b + j * n, mem_shiftBand.mpr ⟨b, hb, j, hj, hj', rfl⟩, by ring⟩
+  obtain ht | ht := lt_or_ge t 0
+  · simp [shiftBand, Icc_eq_empty_of_lt ht, Icc_eq_empty_of_lt (show t < -t by omega)]
+  have hneg : -Icc (0 : ℤ) t = Icc (-t) 0 := by
+    ext z
+    rw [Finset.mem_neg', mem_Icc, mem_Icc]
+    omega
+  rw [shiftBand, shiftBand, add_sub_add_comm, sub_eq_add_neg (image _ _),
+    ← AddMonoidHom.coe_mulRight, ← Finset.image_neg, ← Finset.image_add, hneg,
+    int_Icc_add_Icc _ _ _ _ ht (neg_nonpos.mpr ht), zero_add, add_zero]
 
 private theorem base_add_bounds {S : Finset ℤ} {n : ℤ} (hS : ∀ a ∈ S, 0 ≤ a ∧ a < n)
     {x : ℤ} (hx : x ∈ S + S) : 0 ≤ x ∧ x < 2 * n := by
@@ -1148,119 +1098,49 @@ private theorem copy_endpoint_filters {S : Finset ℤ} {n t : ℤ} (hn : 0 < n) 
 private theorem insert_endpoint_add_card (C : Finset ℤ) (p : ℤ) (hC : ∀ a ∈ C, a < p) :
     (insert p C + insert p C).card =
       (C + C).card + (C.filter (fun a ↦ p + a ∉ C + C)).card + 1 := by
-  let P := (C.filter (fun a ↦ p + a ∉ C + C)).image (p + ·)
-  have hP : p + p ∉ P := by
-    intro hz
-    obtain ⟨a, ha, he⟩ := mem_image.mp hz
-    have := hC a (mem_filter.mp ha).1
-    omega
-  have hp : p + p ∉ C + C := by
-    intro hz
+  have himage : {p} + C = C.image (p + ·) := image₂_singleton_left
+  rw [insert_add_insert, himage, card_insert_of_notMem, ← card_sdiff_add_card,
+    sdiff_eq_filter, filter_image, card_image_of_injective _ (add_right_injective p),
+    add_comm _ (C + C).card]
+  rw [mem_union, not_or]
+  constructor
+  · simpa using (show p ∉ C from fun hp ↦ (lt_irrefl p) (hC p hp))
+  · intro hz
     obtain ⟨a, ha, b, hb, he⟩ := Finset.mem_add.mp hz
-    have := hC a ha
-    have := hC b hb
-    omega
-  have hnew : (insert p C + insert p C) \ (C + C) = insert (p + p) P := by
-    ext z
-    constructor
-    · intro hz
-      obtain ⟨hz, hf⟩ := mem_sdiff.mp hz
-      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-      rcases mem_insert.mp ha with hap | ha <;> rcases mem_insert.mp hb with hbp | hb
-      · subst a b
-        exact mem_insert_self _ _
-      · subst a
-        exact mem_insert_of_mem (mem_image.mpr ⟨b, mem_filter.mpr ⟨hb, hf⟩, rfl⟩)
-      · subst b
-        have hf' : p + a ∉ C + C := by simpa only [add_comm] using hf
-        exact mem_insert_of_mem (mem_image.mpr ⟨a, mem_filter.mpr ⟨ha, hf'⟩, add_comm _ _⟩)
-      · exact (hf (Finset.add_mem_add ha hb)).elim
-    · intro hz
-      rcases mem_insert.mp hz with rfl | hz
-      · exact mem_sdiff.mpr ⟨Finset.add_mem_add (mem_insert_self _ _) (mem_insert_self _ _), hp⟩
-      · obtain ⟨a, ha, rfl⟩ := mem_image.mp hz
-        obtain ⟨ha, hf⟩ := mem_filter.mp ha
-        exact mem_sdiff.mpr ⟨Finset.add_mem_add (mem_insert_self _ _) (mem_insert_of_mem ha), hf⟩
-  have hc := card_sdiff_add_card_eq_card
-    (Finset.add_subset_add (subset_insert p C) (subset_insert p C))
-  rw [hnew, card_insert_of_notMem hP] at hc
-  have hcard : P.card = (C.filter (fun a ↦ p + a ∉ C + C)).card :=
-    card_image_of_injective _ (fun x y (h : p + x = p + y) ↦ by omega)
-  omega
+    exact (add_lt_add (hC a ha) (hC b hb)).ne he
 
 -- The new differences are the positive ones from the endpoint and their negatives.
 private theorem insert_endpoint_sub_card (C : Finset ℤ) (p : ℤ) (hC : ∀ a ∈ C, a < p)
     (hne : C.Nonempty) :
     (insert p C - insert p C).card =
       (C - C).card + 2 * (C.filter (fun a ↦ p - a ∉ C - C)).card := by
-  let P := (C.filter (fun a ↦ p - a ∉ C - C)).image (p - ·)
-  let N := P.image (fun a ↦ -a)
-  have hP (z : ℤ) : z ∈ P ↔ ∃ a ∈ C, p - a ∉ C - C ∧ p - a = z := by
-    simp only [P, mem_image, mem_filter, and_assoc]
+  let P := ({p} - C) \ (C - C)
   have hpos (z : ℤ) (hz : z ∈ P) : 0 < z := by
-    obtain ⟨a, ha, _, rfl⟩ := (hP z).mp hz
+    have hz' := (mem_sdiff.mp hz).1
+    rw [Finset.singleton_sub] at hz'
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hz'
     exact sub_pos.mpr (hC a ha)
-  have hN (z : ℤ) : z ∈ N ↔ -z ∈ P := by simp [N, mem_image, neg_eq_iff_eq_neg]
-  have hnew : (insert p C - insert p C) \ (C - C) = P ∪ N := by
-    ext z
-    constructor
-    · intro hz
-      obtain ⟨hz, hf⟩ := mem_sdiff.mp hz
-      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hz
-      rcases mem_insert.mp ha with hap | ha <;> rcases mem_insert.mp hb with hbp | hb
-      · subst a b
-        obtain ⟨c, hc⟩ := hne
-        exact (hf (Finset.mem_sub.mpr ⟨c, hc, c, hc, by omega⟩)).elim
-      · subst a
-        exact mem_union_left _ ((hP _).mpr ⟨b, hb, hf, rfl⟩)
-      · subst b
-        have hf' : p - a ∉ C - C := fun h ↦ hf (by
-          simpa only [neg_sub] using neg_mem_difference h)
-        exact mem_union_right _ ((hN _).mpr ((hP _).mpr ⟨a, ha, hf', by omega⟩))
-      · exact (hf (Finset.sub_mem_sub ha hb)).elim
-    · intro hz
-      rcases mem_union.mp hz with hz | hz
-      · obtain ⟨a, ha, hf, rfl⟩ := (hP z).mp hz
-        exact mem_sdiff.mpr ⟨Finset.sub_mem_sub (mem_insert_self _ _) (mem_insert_of_mem ha), hf⟩
-      · obtain ⟨a, ha, hf, he⟩ := (hP (-z)).mp ((hN z).mp hz)
-        have hz : z = a - p := by omega
-        subst z
-        exact mem_sdiff.mpr ⟨Finset.sub_mem_sub (mem_insert_of_mem ha) (mem_insert_self _ _),
-          fun h ↦ hf (by simpa only [neg_sub] using neg_mem_difference h)⟩
-  have hc := card_sdiff_add_card_eq_card
-    (Finset.sub_subset_sub (subset_insert p C) (subset_insert p C))
-  have hcard : P.card = (C.filter (fun a ↦ p - a ∉ C - C)).card :=
-    card_image_of_injective _ (fun x y (h : p - x = p - y) ↦ by omega)
-  rw [hnew, card_union_neg_image hpos, hcard] at hc
-  omega
+  have hneg : P.image (fun z ↦ -z) = -({p} - C) \ (C - C) := by
+    simp only [P, image_sdiff _ _ neg_injective, image_neg_eq_neg, neg_sub]
+  rw [insert_sub_insert C p hne, ← card_sdiff_add_card, union_sdiff_distrib, ← hneg,
+    card_union_neg_image hpos, add_comm _ (C - C).card]
+  unfold P
+  rw [Finset.singleton_sub, sdiff_eq_filter, filter_image,
+    card_image_of_injective _ sub_right_injective]
 
 private theorem odd_copies (S : Finset ℤ) (n : ℤ) (A : ℕ → Finset ℤ) (h1 : A 1 = S)
     (hodd : ∀ l ≥ 1, A (2 * l + 1) = A (2 * l - 1) ∪ (S + {(l : ℤ) * n})) :
     ∀ t : ℕ, A (2 * t + 1) = shiftBand S n 0 t := by
   intro t
   induction t with
-  | zero =>
-    have hB : shiftBand S n 0 0 = S := by
-      ext z
-      rw [mem_shiftBand]
-      constructor
-      · rintro ⟨a, ha, j, hj, hj', rfl⟩
-        simpa [le_antisymm hj' hj] using ha
-      · intro hz
-        exact ⟨z, hz, 0, le_rfl, le_rfl, by simp⟩
-    simpa [hB] using h1
+  | zero => simpa [shiftBand, singleton_zero] using h1
   | succ t ih =>
-    rw [hodd (t + 1) (Nat.succ_pos _), show 2 * (t + 1) - 1 = 2 * t + 1 by omega, ih]
-    ext z
-    simp only [mem_union, mem_shiftBand, Finset.mem_add, mem_singleton, Nat.cast_succ]
-    constructor
-    · rintro (⟨a, ha, j, hj, hj', rfl⟩ | ⟨a, ha, _, rfl, rfl⟩)
-      · exact ⟨a, ha, j, hj, by omega, rfl⟩
-      · exact ⟨a, ha, (t : ℤ) + 1, by omega, le_rfl, rfl⟩
-    · rintro ⟨a, ha, j, hj, hj', rfl⟩
-      by_cases h : j = (t : ℤ) + 1
-      · exact Or.inr ⟨a, ha, j * n, by rw [h], rfl⟩
-      · exact Or.inl ⟨a, ha, j, hj, by omega, rfl⟩
+    have hI : Icc (0 : ℤ) (t + 1) = Icc 0 (t : ℤ) ∪ {(t : ℤ) + 1} := by
+      ext i
+      simp only [mem_Icc, mem_union, mem_singleton]
+      omega
+    rw [hodd (t + 1) (Nat.succ_pos _), show 2 * (t + 1) - 1 = 2 * t + 1 by omega, ih,
+      Nat.cast_succ, shiftBand, shiftBand, hI, image_union, image_singleton, Finset.add_union]
 
 end ShiftedCopies
 
