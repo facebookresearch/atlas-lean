@@ -31,10 +31,11 @@ Here $i^2=-1$, the angle is measured in radians and the integral uses Lebesgue m
 - [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Recurrence of the gamma function](../gamma-function/gamma-function-recurrence.md)
+- [Integral of a decaying complex exponential](../../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-complex-exponential.md), for $\Gamma(1)=1$.
 
 ## Expansion
 
-- The even and odd cosine moments over a full turn.
+- Check the angular-average identity against NIST DLMF §10.9, including the complex argument, the negative sign in the exponential and the full-turn convention.
 
 ## Sources
 
