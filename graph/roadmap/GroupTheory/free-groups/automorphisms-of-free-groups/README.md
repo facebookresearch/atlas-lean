@@ -14,3 +14,7 @@ The groups Aut(F_n) and Out(F_n): fixed points and fixed subgroups of automorphi
 - [Word problem for automorphism groups of free groups](word-problem-for-automorphism-groups-of-free-gro/README.md)
 - [Outer automorphism group of a free group](out-free-group.md)
 - [Outer automorphisms of the free group of rank two](exists-out-free-group-two-mul-equiv-gl.md)
+- [Edge path in a graph](is-edge-path.md)
+- [Graph representative of an automorphism](graph-representative.md)
+- [Weighted train-track condition](is-weighted-train-track.md)
+- [Exponential growth from a weighted train track](exists-exponential-cyclic-length-of-trai.md)
