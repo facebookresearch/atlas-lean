@@ -216,15 +216,11 @@ private theorem pair_stable (ht : pairsOnly tab) (n m : ℕ)
     PairScan tab k n w = PairScan tab k m w := by
   induction n generalizing m w with
   | zero =>
-    have h : w = [] := by simpa using hn
-    subst w
+    obtain rfl := List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)
     cases m <;> rfl
   | succ n ih =>
     cases m with
-    | zero =>
-      have h : w = [] := by simpa using hm
-      subst w
-      rfl
+    | zero => rw [List.length_eq_zero_iff.mp (Nat.le_zero.mp hm)]; rfl
     | succ m =>
       cases w with
       | nil => rfl
@@ -246,15 +242,11 @@ private theorem block_stable (keys : List (Letter α × ℕ)) (n m : ℕ)
     BlockScan keys k n w = BlockScan keys k m w := by
   induction n generalizing m w with
   | zero =>
-    have h : w = [] := by simpa using hn
-    subst w
+    obtain rfl := List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)
     cases m <;> rfl
   | succ n ih =>
     cases m with
-    | zero =>
-      have h : w = [] := by simpa using hm
-      subst w
-      rfl
+    | zero => rw [List.length_eq_zero_iff.mp (Nat.le_zero.mp hm)]; rfl
     | succ m =>
       cases w with
       | nil => rfl
@@ -303,8 +295,7 @@ private theorem pair_append (ht : pairsOnly tab)
       PairScan tab k n u ++ PairScan tab k w.length w := by
   induction n generalizing u with
   | zero =>
-    have hnil : u = [] := by simpa using hn
-    subst u
+    obtain rfl := List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)
     simp [PairScan]
   | succ n ih =>
     cases u with
@@ -350,8 +341,7 @@ private theorem block_append (keys : List (Letter α × ℕ))
       BlockScan keys k n u ++ BlockScan keys k w.length w := by
   induction n generalizing u with
   | zero =>
-    have hnil : u = [] := by simpa using hn
-    subst u
+    obtain rfl := List.length_eq_zero_iff.mp (Nat.le_zero.mp hn)
     simp [BlockScan]
   | succ n ih =>
     cases u with

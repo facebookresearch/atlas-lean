@@ -221,9 +221,6 @@ private theorem trim {u q : List α} (h : ∃ t, u = t ++ q) :
   obtain ⟨t, rfl⟩ := h
   simp
 
-private theorem head_of_append {u v : List α} {b : α} (h : u.head? = some b) :
-    (u ++ v).head? = some b := by simp [List.head?_append, h]
-
 private theorem cut_guard [DecidableEq α] (w : List α) (a : α) (hw : w.head? = some a) :
     let p := w.takeWhile (· == a)
     let t := w.drop p.length
@@ -285,7 +282,7 @@ private theorem cut_spec [DecidableEq α] (w : List α) :
         rintro rfl
         apply hn
         rw [← hr]
-        exact head_of_append ha
+        exact List.mem_head?_append_of_mem_head? ha
       · intro ha
         refine ⟨c, by simpa using hq, ?_⟩
         rintro rfl
@@ -324,7 +321,8 @@ private theorem pop_spec [DecidableEq α] (L R : Finset α) (w : List α) (hd : 
   intro a ha b hb
   constructor
   · intro he
-    obtain ⟨c, hc, h⟩ := front.2 b hb (by rw [← back.1]; exact head_of_append he)
+    obtain ⟨c, hc, h⟩ := front.2 b hb (by
+      rw [← back.1]; exact List.mem_head?_append_of_mem_head? he)
     exact ⟨c, h, fun e => Finset.disjoint_left.mp hd (e ▸ ha) hc⟩
   · intro he
     obtain ⟨c, hc, h⟩ := back.2 a ha he
@@ -468,7 +466,7 @@ theorem separated_variable {σ : V → List α} {u : List α} {v : V} {w : List 
     apply no_crossing_suffix h
     apply (crossing_cons σ (.inl a) (.inr v :: w) a b).mpr
     right
-    exact ⟨rfl, by rw [eval_cons]; exact head_of_append hv, by simp⟩
+    exact ⟨rfl, by rw [eval_cons]; exact List.mem_head?_append_of_mem_head? hv, by simp⟩
   · intro hv hw
     exact no_crossing_suffix h ((crossing_cons ..).mpr (.inr ⟨hv, hw, by simp⟩))
 
@@ -498,7 +496,7 @@ private theorem shielded_append (σ : V → List α) (a b : α) {l r : List (α 
       obtain ⟨h, h'⟩ := hl u v t rfl
       refine ⟨h, fun hv => ?_⟩
       obtain ⟨c, hc, hn⟩ := h' hv
-      exact ⟨c, head_of_append hc, hn⟩
+      exact ⟨c, List.mem_head?_append_of_mem_head? hc, hn⟩
 
 private theorem shielded_not_crossing {σ : V → List α} {a b : α} {w : List (α ⊕ V)}
     (hne : ∀ v, Sum.inr v ∈ w → σ v ≠ []) (l : List (α ⊕ V))
@@ -559,25 +557,8 @@ private theorem shielded_expose (f : V → View α) (a b : α)
         exact shielded_letters _ _ _ _
       · intro l u r he
         rw [List.append_assoc, List.singleton_append] at he
-        have hl : l = (f v).1.map Sum.inl ∧ u = v ∧ r = (f v).2.2.map Sum.inl := by
-          rcases List.append_eq_append_iff.mp he with ⟨t, ht, e⟩ | ⟨t, ht, e⟩
-          · cases t with
-            | nil =>
-              simp only [List.append_nil, List.nil_append, List.cons.injEq, Sum.inr.injEq] at e ht
-              exact ⟨ht, e.1.symm, e.2.symm⟩
-            | cons y t =>
-              simp only [List.cons_append, List.cons.injEq] at e
-              have hu : Sum.inr u ∈ (f v).2.2.map (Sum.inl (β := V)) := by rw [e.2]; simp
-              simp at hu
-          · cases t with
-            | nil =>
-              simp only [List.append_nil, List.nil_append, List.cons.injEq, Sum.inr.injEq] at e ht
-              exact ⟨ht.symm, e.1, e.2⟩
-            | cons y t =>
-              simp only [List.cons_append, List.cons.injEq] at e
-              have hu : Sum.inr u ∈ (f v).1.map (Sum.inl (β := V)) := by rw [ht, ← e.1]; simp
-              simp at hu
-        obtain ⟨rfl, rfl, rfl⟩ := hl
+        obtain ⟨rfl, hv, rfl⟩ := (List.append_cons_inj_of_notMem (by simp) (by simp)).mp he
+        obtain rfl := Sum.inr.inj hv.symm
         constructor
         · intro hu
           obtain ⟨c, hc, hn⟩ := (hg u).1 hu

@@ -273,38 +273,11 @@ private def SignedHolds (σ : V → List α) (p : Proposition (WordEq α V)) : B
 private def Controls (good reduced source : Prop) : Prop :=
   (reduced → source) ∧ (good → source → reduced)
 
-private theorem controls_and {g a b p q : Prop} (hp : Controls g a p) (hq : Controls g b q) :
-    Controls g (a ∧ b) (p ∧ q) := by
+private theorem controls_connectives {g a b p q : Prop} (hp : Controls g a p)
+    (hq : Controls g b q) :
+    Controls g (a ∧ b) (p ∧ q) ∧ Controls g (a ∨ b) (p ∨ q) := by
   unfold Controls at *
-  tauto
-
-private theorem controls_or {g a b p q : Prop} (hp : Controls g a p) (hq : Controls g b q) :
-    Controls g (a ∨ b) (p ∨ q) := by
-  unfold Controls at *
-  tauto
-
-private theorem controls_not_and {g a b p q : Prop}
-    (hp : Controls g a (¬p)) (hq : Controls g b (¬q)) : Controls g (a ∨ b) (¬(p ∧ q)) := by
-  classical
-  unfold Controls at *
-  tauto
-
-private theorem controls_not_or {g a b p q : Prop}
-    (hp : Controls g a (¬p)) (hq : Controls g b (¬q)) : Controls g (a ∧ b) (¬(p ∨ q)) := by
-  unfold Controls at *
-  tauto
-
-private theorem controls_imp {g a b p q : Prop}
-    (hp : Controls g a (¬p)) (hq : Controls g b q) : Controls g (a ∨ b) (p → q) := by
-  classical
-  unfold Controls at *
-  tauto
-
-private theorem controls_not_imp {g a b p q : Prop}
-    (hp : Controls g a p) (hq : Controls g b (¬q)) : Controls g (a ∧ b) (¬(p → q)) := by
-  classical
-  unfold Controls at *
-  tauto
+  grind
 
 private theorem sat_positive_spec [DecidableEq α] (p : Proposition (WordEq α V))
     {letters : List α} (complete : ∀ a, a ∈ letters) (τ : ExtendedVars α V → List α)
@@ -323,23 +296,21 @@ private theorem sat_positive_spec [DecidableEq α] (p : Proposition (WordEq α V
     | true => simp [Controls, toPositiveWithPolarity, SignedHolds, Holds]
   | falsum => cases polarity <;> simp [Controls, toPositiveWithPolarity, SignedHolds, Holds]
   | and p q hp hq =>
-    cases polarity
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or]
-      exact controls_not_and (hp false) (hq false)
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_and]
-      exact controls_and (hp true) (hq true)
+    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
+    · rw [not_and_or]
+      exact (controls_connectives (hp false) (hq false)).2
+    · exact (controls_connectives (hp true) (hq true)).1
   | or p q hp hq =>
-    cases polarity
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_and]
-      exact controls_not_or (hp false) (hq false)
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or]
-      exact controls_or (hp true) (hq true)
+    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
+    · rw [not_or]
+      exact (controls_connectives (hp false) (hq false)).1
+    · exact (controls_connectives (hp true) (hq true)).2
   | imp p q hp hq =>
-    cases polarity
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_and]
-      exact controls_not_imp (hp true) (hq false)
-    · simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or]
-      exact controls_imp (hp false) (hq true)
+    cases polarity <;> simp only [toPositiveWithPolarity, SignedHolds, Holds, sat_or, sat_and]
+    · rw [not_imp]
+      exact (controls_connectives (hp true) (hq false)).1
+    · rw [imp_iff_not_or]
+      exact (controls_connectives (hp false) (hq true)).2
 
 /-- If `letters` lists every alphabet letter, a substitution satisfies a
 proposition of word equations exactly when it extends to a substitution
