@@ -244,56 +244,15 @@ private theorem generator_comm_dots {n r : ℕ} {a b : Fin r → Fin n → ZMod 
 private theorem generator_eq_groupElem_singleton {n r : ℕ}
     {a b : Fin r → Fin n → ZMod 2} {c : Fin r → ℂ} (j : Fin r) :
     generator a b c j = groupElem a b c {j} := by
-  show generator a b c j
-    = (List.ofFn fun k : Fin r => if k ∈ ({j} : Finset (Fin r)) then generator a b c k
-      else 1).prod
-  rw [show (fun k : Fin r => if k ∈ ({j} : Finset (Fin r)) then generator a b c k else 1)
-      = (fun k => if k = j then generator a b c k else 1) from ?_]
-  · have onehot : ∀ (M : Type) [Monoid M] (m : ℕ) (g : Fin m → M) (t : Fin m),
-        (List.ofFn fun k => if k = t then g k else 1).prod = g t := by
-      intro M _ m
-      induction m with
-      | zero => intro g t; exact t.elim0
-      | succ m ih =>
-        intro g t
-        rw [List.ofFn_succ, List.prod_cons]
-        rcases Fin.eq_zero_or_eq_succ t with rfl | ⟨t', rfl⟩
-        · rw [ite_eq_left rfl]
-          have htail : (List.ofFn fun i : Fin m =>
-              if i.succ = (0 : Fin (m + 1)) then g i.succ else 1).prod = 1 := by
-            apply List.prod_eq_one
-            intro x hx
-            rw [List.mem_ofFn] at hx
-            obtain ⟨i, hi⟩ := hx
-            rw [ite_eq_right (Fin.succ_ne_zero i)] at hi
-            exact hi.symm
-          rw [htail, mul_one]
-        · have h0 : (0 : Fin (m + 1)) ≠ t'.succ :=
-            fun h => Fin.succ_ne_zero t' h.symm
-          have hfun : (fun i : Fin m => if i.succ = t'.succ then g i.succ else 1)
-              = (fun i : Fin m => if i = t' then g i.succ else 1) := by
-            funext i
-            simp only [Fin.succ_inj]
-          rw [ite_eq_right h0, hfun, one_mul]
-          exact ih _ _
-    exact (onehot _ r (fun k => generator a b c k) j).symm
-  · funext k
-    simp only [Finset.mem_singleton]
+  rw [groupElem, List.ofFn_eq_map, List.prod_map_eq_pow_single j, List.count_finRange, pow_one]
+  · simp
+  · intro k hkj _
+    simp [hkj]
 
 /-- The empty subset product is `1`. -/
 private theorem groupElem_empty {n r : ℕ} (a b : Fin r → Fin n → ZMod 2)
     (c : Fin r → ℂ) : groupElem a b c ∅ = 1 := by
-  have hfun : (fun j : Fin r => if j ∈ (∅ : Finset (Fin r)) then generator a b c j else 1)
-      = fun _ => 1 := by
-    funext j
-    rw [ite_eq_right (Finset.notMem_empty j)]
-  show (List.ofFn _).prod = 1
-  rw [hfun]
-  apply List.prod_eq_one
-  intro x hx
-  rw [List.mem_ofFn] at hx
-  obtain ⟨i, hi⟩ := hx
-  exact hi.symm
+  simp only [groupElem, List.ofFn_eq_map, Finset.notMem_empty, ite_false, List.prod_map_one]
 
 /-- A subset product squares to `1`. -/
 private theorem groupElem_self_mul {n r : ℕ} {a b : Fin r → Fin n → ZMod 2}
@@ -367,37 +326,15 @@ private theorem sums_eq_zero_of_groupElem_eq_one {n r : ℕ} {a b : Fin r → Fi
   rw [hσeq] at h1
   have hentry := congrFun (congrFun h1 (∑ j ∈ T, a j)) 0
   simp only [Matrix.smul_apply, smul_eq_mul, pauli, Matrix.of_apply, zero_add,
-    eq_self_iff_true, ite_true, dotProduct_zero, sign_zero, mul_one,
-    Matrix.one_apply] at hentry
+    ite_true, dotProduct_zero, sign_zero, mul_one, Matrix.one_apply] at hentry
   by_cases hA0 : (∑ j ∈ T, a j) = 0
   · rw [ite_eq_left hA0] at hentry
     rw [hA0, hentry, one_smul] at h1
-    have hBv : ∀ v : Fin n → ZMod 2, sign ((∑ j ∈ T, b j) ⬝ᵥ v) = 1 := by
-      intro v
-      have hv := congrFun (congrFun h1 v) v
-      simp only [pauli, Matrix.of_apply, add_zero, eq_self_iff_true, ite_true,
-        Matrix.one_apply] at hv
-      exact hv
-    have hB0 : (∑ j ∈ T, b j) = 0 := by
-      have hdot : ∀ v : Fin n → ZMod 2, (∑ j ∈ T, b j) ⬝ᵥ v = 0 := by
-        intro v
-        apply sign_inj
-        rw [hBv v]
-        exact sign_zero.symm
-      funext i
-      have hi := hdot (fun j => if j = i then 1 else 0)
-      have hBe : (∑ j ∈ T, b j) ⬝ᵥ (fun j => if j = i then (1 : ZMod 2) else 0)
-          = (∑ j ∈ T, b j) i := by
-        simp only [dotProduct]
-        rw [Finset.sum_eq_single i]
-        · simp
-        · intro j _ hji
-          simp [hji]
-        · intro hj
-          exact absurd (Finset.mem_univ i) hj
-      rw [hBe] at hi
-      simpa using hi
-    exact ⟨hA0, hB0⟩
+    refine ⟨hA0, dotProduct_eq_zero_iff.mp ?_⟩
+    intro v
+    apply sign_inj
+    simpa only [pauli, Matrix.of_apply, add_zero, ite_true, Matrix.one_apply_eq, sign_zero] using
+      congrFun (congrFun h1 v) v
   · rw [ite_eq_right hA0] at hentry
     exact absurd hentry hσne
 
@@ -503,53 +440,16 @@ private noncomputable def resB {n r : ℕ} {a b : Fin r → Fin n → ZMod 2} {c
 private theorem trace_pauli_eq_zero_of_ne {n : ℕ} (A B : Fin n → ZMod 2)
     (h : A ≠ 0 ∨ B ≠ 0) : (pauli A B).trace = 0 := by
   classical
-  have htr : (pauli A B).trace = ∑ v, (if v = v + A then sign (B ⬝ᵥ v) else 0) := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.diag_apply, pauli, Matrix.of_apply]
-  have hcase : ∀ A' : Fin n → ZMod 2, A' ≠ 0 →
-      (∑ v, (if v = v + A' then sign (B ⬝ᵥ v) else 0)) = 0 := by
-    intro A' hA'
-    have hneg : ∀ v : Fin n → ZMod 2, ¬ v = v + A' := by
-      intro v hcon
-      apply hA'
-      have hAA : v + A' = v + 0 := by
-        rw [add_zero]
-        exact hcon.symm
-      exact add_left_cancel_iff.mp hAA
-    exact Finset.sum_eq_zero (fun v _ => ite_eq_right (hneg v))
-  rw [htr]
-  rcases h with hA | hB
-  · exact hcase A hA
-  · by_cases hA0 : A = 0
-    · subst hA0
-      have hif : ∀ v : Fin n → ZMod 2, (if v = v + 0 then sign (B ⬝ᵥ v) else 0)
-          = sign (B ⬝ᵥ v) := by
-        intro v
-        rw [add_zero, ite_eq_left rfl]
-      simp only [hif]
-      have hex : ∃ c ∈ (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n)),
-          c ⬝ᵥ B ≠ 0 := by
-        obtain ⟨i, hi⟩ := Function.ne_iff.mp hB
-        refine ⟨(fun j => if j = i then 1 else 0), Submodule.mem_top, ?_⟩
-        have hce : (fun j => if j = i then (1 : ZMod 2) else 0) ⬝ᵥ B = B i := by
-          simp only [dotProduct]
-          rw [Finset.sum_eq_single i]
-          · simp
-          · intro j _ hji
-            simp [hji]
-          · intro hj
-            exact absurd (Finset.mem_univ i) hj
-        rw [hce]
-        simpa using hi
-      have hsum := sum_sign_eq_zero
-        (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n)) hex
-      have hcongr : ∀ v : Fin n → ZMod 2, sign (B ⬝ᵥ v)
-          = (if v ∈ (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n))
-            then sign (v ⬝ᵥ B) else 0) := by
-        intro v
-        rw [ite_eq_left Submodule.mem_top, dotProduct_comm]
-      rw [Finset.sum_congr rfl (fun v _ => hcongr v)]
-      exact hsum
-    · exact hcase A hA0
+  simp only [Matrix.trace, Matrix.diag_apply, pauli, Matrix.of_apply, left_eq_add]
+  by_cases hA : A = 0
+  · obtain ⟨i, hi⟩ := Function.ne_iff.mp (h.resolve_left (not_not.mpr hA))
+    have hex : ∃ c ∈ (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n)), c ⬝ᵥ B ≠ 0 := by
+      refine ⟨Pi.single i 1, Submodule.mem_top, ?_⟩
+      rw [single_dotProduct, one_mul]
+      exact hi
+    simpa only [hA, ite_true, Submodule.mem_top, dotProduct_comm] using
+      sum_sign_eq_zero (⊤ : Cslib.CodingTheory.LinearCode (ZMod 2) (Fin n)) hex
+  · simp [hA]
 
 /-- Commuting involutive generators with linearly independent binary labels give `2 ^ r`
 distinct products. -/
