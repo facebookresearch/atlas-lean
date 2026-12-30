@@ -302,21 +302,6 @@ theorem mappedPathAssociator (a b c d : B)
     (evaluationFunctor a d).mapIso
         (eqToIso (C := HomCategory a d) (Path.comp_assoc p q r)) =
       (structuralPathEvaluation (B := B)).map₂Iso (α_ p₀ q₀ r₀) := by
-  dsimp only
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  let q₀ :
-    LocallyDiscrete.mk (C := Paths B) (b : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (c : Paths B) := ⟨q⟩
-  let r₀ :
-    LocallyDiscrete.mk (C := Paths B) (c : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (d : Paths B) := ⟨r⟩
-  change (evaluationFunctor a d).mapIso
-      (eqToIso (C := HomCategory a d) (Path.comp_assoc p q r)) =
-    (structuralPathEvaluation (B := B)).map₂Iso
-      (eqToIso (show (p₀ ≫ q₀) ≫ r₀ = p₀ ≫ (q₀ ≫ r₀) from
-        Discrete.ext (Path.comp_assoc p q r)))
   exact mappedPathEqualityIso a d (Path.comp_assoc p q r)
 
 /-- The actual mapped left unitor is evaluation of the induced left-unit
@@ -328,15 +313,6 @@ theorem mappedPathLeftUnitor (a b : B) (p : Path a b) :
     (evaluationFunctor a b).mapIso
         (eqToIso (C := HomCategory a b) (Path.nil_comp p)) =
       (structuralPathEvaluation (B := B)).map₂Iso (λ_ p₀) := by
-  dsimp only
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  change (evaluationFunctor a b).mapIso
-      (eqToIso (C := HomCategory a b) (Path.nil_comp p)) =
-    (structuralPathEvaluation (B := B)).map₂Iso
-      (eqToIso (show 𝟙 (LocallyDiscrete.mk (C := Paths B) (a : Paths B)) ≫ p₀ = p₀ from
-        Discrete.ext (Path.nil_comp p)))
   exact mappedPathEqualityIso a b (Path.nil_comp p)
 
 /-- The actual mapped right unitor is evaluation of the induced right-unit
@@ -348,15 +324,6 @@ theorem mappedPathRightUnitor (a b : B) (p : Path a b) :
     (evaluationFunctor a b).mapIso
         (eqToIso (C := HomCategory a b) (Path.comp_nil p)) =
       (structuralPathEvaluation (B := B)).map₂Iso (ρ_ p₀) := by
-  dsimp only
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  change (evaluationFunctor a b).mapIso
-      (eqToIso (C := HomCategory a b) (Path.comp_nil p)) =
-    (structuralPathEvaluation (B := B)).map₂Iso
-      (eqToIso (show p₀ ≫ 𝟙 (LocallyDiscrete.mk (C := Paths B) (b : Paths B)) = p₀ from
-        Discrete.ext (Path.comp_nil p)))
   exact mappedPathEqualityIso a b (Path.comp_nil p)
 
 /-- The structural concatenation cap chosen by the native free inclusion and
@@ -469,12 +436,7 @@ theorem concatEvaluationIso_naturality (a b c : B)
         (pathEvalConcatIso p' q').hom =
       (pathEvalConcatIso p q).hom ≫
         ((η.hom ▷ pathEval q) ≫ (pathEval p' ◁ θ.hom)) := by
-  have h := (concatEvaluationIso a b c).hom.naturality (η ×ₘ θ)
-  change (evaluationFunctor a c).map ((concatFunctor a b c).map (η ×ₘ θ)) ≫
-      (pathEvalConcatIso p' q').hom =
-    (pathEvalConcatIso p q).hom ≫
-      ((η.hom ▷ pathEval q) ≫ (pathEval p' ◁ θ.hom)) at h
-  exact h
+  exact (concatEvaluationIso a b c).hom.naturality (η ×ₘ θ)
 
 /-- The whole chosen isomorphism is the real compositor of the native
 inclusion followed by the native lift, at the native discrete path arrows. -/
@@ -511,22 +473,7 @@ theorem pathEvalConcatIso_associator {a b c d : B}
         (α_ (pathEval p) (pathEval q) (pathEval r)).hom ≫
         pathEval p ◁ (pathEvalConcatIso q r).inv ≫
         (pathEvalConcatIso p (q.comp r)).inv := by
-  dsimp only
-  let E : LocallyDiscrete (Paths B) ⥤ᵖ B :=
-    (FreeBicategory.inclusion B).comp (FreeBicategory.lift (Prefunctor.id B))
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  let q₀ :
-    LocallyDiscrete.mk (C := Paths B) (b : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (c : Paths B) := ⟨q⟩
-  let r₀ :
-    LocallyDiscrete.mk (C := Paths B) (c : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (d : Paths B) := ⟨r⟩
-  change E.map₂ (α_ p₀ q₀ r₀).hom =
-    (E.mapComp (p₀ ≫ q₀) r₀).hom ≫ (E.mapComp p₀ q₀).hom ▷ E.map r₀ ≫
-      (α_ (E.map p₀) (E.map q₀) (E.map r₀)).hom ≫
-      E.map p₀ ◁ (E.mapComp q₀ r₀).inv ≫ (E.mapComp p₀ (q₀ ≫ r₀)).inv
+  intro E p₀ q₀ r₀
   exact E.map₂_associator p₀ q₀ r₀
 
 /-- Left-unitor compatibility, retaining both the source path-unitor
@@ -541,16 +488,7 @@ theorem pathEvalConcatIso_left_unitor {a b : B} (p : Path a b) :
       (pathEvalConcatIso (Path.nil : Path a a) p).hom ≫
         (E.mapId (LocallyDiscrete.mk (C := Paths B) (a : Paths B))).hom ▷ pathEval p ≫
         (λ_ (pathEval p)).hom := by
-  dsimp only
-  let E : LocallyDiscrete (Paths B) ⥤ᵖ B :=
-    (FreeBicategory.inclusion B).comp (FreeBicategory.lift (Prefunctor.id B))
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  change E.map₂ (λ_ p₀).hom =
-    (E.mapComp (𝟙 (LocallyDiscrete.mk (C := Paths B) (a : Paths B))) p₀).hom ≫
-      (E.mapId (LocallyDiscrete.mk (C := Paths B) (a : Paths B))).hom ▷ E.map p₀ ≫
-      (λ_ (E.map p₀)).hom
+  intro E p₀
   exact E.map₂_left_unitor p₀
 
 /-- Right-unitor compatibility for the same chosen caps, without erasing
@@ -565,16 +503,7 @@ theorem pathEvalConcatIso_right_unitor {a b : B} (p : Path a b) :
       (pathEvalConcatIso p (Path.nil : Path b b)).hom ≫
         pathEval p ◁ (E.mapId (LocallyDiscrete.mk (C := Paths B) (b : Paths B))).hom ≫
         (ρ_ (pathEval p)).hom := by
-  dsimp only
-  let E : LocallyDiscrete (Paths B) ⥤ᵖ B :=
-    (FreeBicategory.inclusion B).comp (FreeBicategory.lift (Prefunctor.id B))
-  let p₀ :
-    LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  change E.map₂ (ρ_ p₀).hom =
-    (E.mapComp p₀ (𝟙 (LocallyDiscrete.mk (C := Paths B) (b : Paths B)))).hom ≫
-      E.map p₀ ◁ (E.mapId (LocallyDiscrete.mk (C := Paths B) (b : Paths B))).hom ≫
-      (ρ_ (E.map p₀)).hom
+  intro E p₀
   exact E.map₂_right_unitor p₀
 
 /-- Evaluation of the right-associated triple of induced path hom-categories. -/
@@ -697,23 +626,9 @@ theorem concatAssocImageIso_hom_app (a b c d : B)
     Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, concatAssocEvalLeftIso_hom_app,
     concatAssocEvalRightIso_inv_app, horizontalAssociatorNatIso_hom_app,
     tripleEvaluationFunctor_obj]
-  have hMapped := congrArg Iso.hom (mappedPathAssociator a b c d p q r)
-  have hCap := pathEvalConcatIso_associator p q r
-  dsimp only at hMapped hCap
-  have h := hMapped.trans hCap
-  change (evaluationFunctor a d).map
-      (eqToHom (C := HomCategory a d) (Path.comp_assoc p q r)) =
-    (pathEvalConcatIso (p.comp q) r).hom ≫
-      (pathEvalConcatIso p q).hom ▷ pathEval r ≫
-      (α_ (pathEval p) (pathEval q) (pathEval r)).hom ≫
-      pathEval p ◁ (pathEvalConcatIso q r).inv ≫
-      (pathEvalConcatIso p (q.comp r)).inv at h
-  exact (Category.assoc
-    (pathEvalConcatIso (p.comp q) r).hom
-    ((pathEvalConcatIso p q).hom ▷ pathEval r)
-    ((α_ (pathEval p) (pathEval q) (pathEval r)).hom ≫
-      pathEval p ◁ (pathEvalConcatIso q r).inv ≫
-      (pathEvalConcatIso p (q.comp r)).inv)).trans h.symm
+  have h := (congrArg Iso.hom (mappedPathAssociator a b c d p q r)).trans
+    (pathEvalConcatIso_associator p q r)
+  exact (Category.assoc _ _ _).trans h.symm
 
 /-- The full natural associator of actual concatenation on all original two-cells.
 The components are chosen path eqToIso cells; their naturality is reflected through
@@ -905,12 +820,9 @@ theorem concatLeftUnitImageIso_hom_app (a b : B) (p : HomCategory a b) :
     (concatLeftUnitImageIso a b).hom.app p =
       (evaluationFunctor a b).map
         (eqToHom (C := HomCategory a b) (Path.nil_comp p)) := by
-  have hMapped := congrArg Iso.hom (mappedPathLeftUnitor a b p)
-  have hCap := pathEvalConcatIso_left_unitor p
-  dsimp only at hMapped hCap
-  have h := hMapped.trans hCap
-  have hApp := congrArg Iso.hom (concatLeftUnitImageIso_app a b p)
-  exact hApp.trans h.symm
+  have h := (congrArg Iso.hom (mappedPathLeftUnitor a b p)).trans
+    (pathEvalConcatIso_left_unitor p)
+  exact (congrArg Iso.hom (concatLeftUnitImageIso_app a b p)).trans h.symm
 
 /-- At a path `p : HomCategory a b`, the forward component of
 `concatRightUnitImageIso a b` is `evaluationFunctor a b` applied to the equality cell
@@ -919,12 +831,9 @@ theorem concatRightUnitImageIso_hom_app (a b : B) (p : HomCategory a b) :
     (concatRightUnitImageIso a b).hom.app p =
       (evaluationFunctor a b).map
         (eqToHom (C := HomCategory a b) (Path.comp_nil p)) := by
-  have hMapped := congrArg Iso.hom (mappedPathRightUnitor a b p)
-  have hCap := pathEvalConcatIso_right_unitor p
-  dsimp only at hMapped hCap
-  have h := hMapped.trans hCap
-  have hApp := congrArg Iso.hom (concatRightUnitImageIso_app a b p)
-  exact hApp.trans h.symm
+  have h := (congrArg Iso.hom (mappedPathRightUnitor a b p)).trans
+    (pathEvalConcatIso_right_unitor p)
+  exact (congrArg Iso.hom (concatRightUnitImageIso_app a b p)).trans h.symm
 
 /-- The full left unitor of concatenation on all original two-cells. Its
 components are exactly the native path-left-unit equality isomorphisms. -/
@@ -1143,22 +1052,8 @@ theorem concatAssocLeft_map_third (a b c d : B)
     {r r' : HomCategory c d} (η : r ⟶ r') :
     (concatAssocLeftFunctor a b c d).map (𝟙 p ×ₘ (𝟙 q ×ₘ η)) =
       (concatWhiskerLeftFunctor a c d (p.comp q)).map η := by
-  let H : Category.{w} (HomCategory a c) :=
-    (inferInstance : Category.{w}
-      (InducedCategory (a ⟶ c) (pathEval (B := B) (a := a) (b := c))))
-  have hId := (concatFunctor a b c).map_id (p, q)
-  have h := congrArg
-    (fun ξ : @Quiver.Hom (HomCategory a c) H.toCategoryStruct.toQuiver
-        ((concatFunctor a b c).obj (p, q)) ((concatFunctor a b c).obj (p, q)) =>
-      (concatFunctor a c d).map (ξ ×ₘ η)) hId
-  change (concatFunctor a c d).map
-      ((concatFunctor a b c).map (𝟙 p ×ₘ 𝟙 q) ×ₘ η) =
-    (concatWhiskerLeftFunctor a c d (p.comp q)).map η
-  simp only [CategoryTheory.prod_id] at h
-  change (concatFunctor a c d).map
-      ((concatFunctor a b c).map (𝟙 p ×ₘ 𝟙 q) ×ₘ η) =
-    (concatWhiskerLeftFunctor a c d (p.comp q)).map η at h
-  exact h
+  exact congrArg (fun ξ => (concatFunctor a c d).map (ξ ×ₘ η))
+    ((concatFunctor a b c).map_id (p, q))
 
 /-- `concatAssocRightFunctor` sends `𝟙 p ×ₘ (𝟙 q ×ₘ η)` to the image of `η` under
 `concatWhiskerLeftFunctor b c d q`, then under `concatWhiskerLeftFunctor a b d p`,
@@ -1191,22 +1086,8 @@ theorem concatAssocRight_map_first (a b c d : B)
     (q : HomCategory b c) (r : HomCategory c d) :
     (concatAssocRightFunctor a b c d).map (η ×ₘ (𝟙 q ×ₘ 𝟙 r)) =
       (concatWhiskerRightFunctor a b d (q.comp r)).map η := by
-  let H : Category.{w} (HomCategory b d) :=
-    (inferInstance : Category.{w}
-      (InducedCategory (b ⟶ d) (pathEval (B := B) (a := b) (b := d))))
-  have hId := (concatFunctor b c d).map_id (q, r)
-  have h := congrArg
-    (fun ξ : @Quiver.Hom (HomCategory b d) H.toCategoryStruct.toQuiver
-        ((concatFunctor b c d).obj (q, r)) ((concatFunctor b c d).obj (q, r)) =>
-      (concatFunctor a b d).map (η ×ₘ ξ)) hId
-  change (concatFunctor a b d).map
-      (η ×ₘ (concatFunctor b c d).map (𝟙 q ×ₘ 𝟙 r)) =
-    (concatWhiskerRightFunctor a b d (q.comp r)).map η
-  simp only [CategoryTheory.prod_id] at h
-  change (concatFunctor a b d).map
-      (η ×ₘ (concatFunctor b c d).map (𝟙 q ×ₘ 𝟙 r)) =
-    (concatWhiskerRightFunctor a b d (q.comp r)).map η at h
-  exact h
+  exact congrArg (fun ξ => (concatFunctor a b d).map (η ×ₘ ξ))
+    ((concatFunctor b c d).map_id (q, r))
 
 /-- `concatAssocLeftFunctor` sends `𝟙 p ×ₘ (η ×ₘ 𝟙 r)` to the image of `η` under
 `concatWhiskerLeftFunctor a b c p`, then under `concatWhiskerRightFunctor a c d r`,
@@ -1236,12 +1117,7 @@ theorem concat_id_whiskerLeft (a b : B)
     (concatWhiskerLeftFunctor a a b (Path.nil : HomCategory a a)).map η =
       ((concatLeftUnitorNatIso a b).app p).hom ≫ η ≫
         ((concatLeftUnitorNatIso a b).app p').inv := by
-  have h := (NatIso.naturality_2 (concatLeftUnitorNatIso a b) η).symm
-  change
-    (concatWhiskerLeftFunctor a a b (Path.nil : HomCategory a a)).map η =
-      ((concatLeftUnitorNatIso a b).app p).hom ≫ η ≫
-        ((concatLeftUnitorNatIso a b).app p').inv at h
-  exact h
+  exact (NatIso.naturality_2 (concatLeftUnitorNatIso a b) η).symm
 
 /-- Unit conjugation on the right, without an assumed identity map on two-cells. -/
 theorem concat_whiskerRight_id (a b : B)
@@ -1249,12 +1125,7 @@ theorem concat_whiskerRight_id (a b : B)
     (concatWhiskerRightFunctor a b b (Path.nil : HomCategory b b)).map η =
       ((concatRightUnitorNatIso a b).app p).hom ≫ η ≫
         ((concatRightUnitorNatIso a b).app p').inv := by
-  have h := (NatIso.naturality_2 (concatRightUnitorNatIso a b) η).symm
-  change
-    (concatWhiskerRightFunctor a b b (Path.nil : HomCategory b b)).map η =
-      ((concatRightUnitorNatIso a b).app p).hom ≫ η ≫
-        ((concatRightUnitorNatIso a b).app p').inv at h
-  exact h
+  exact (NatIso.naturality_2 (concatRightUnitorNatIso a b) η).symm
 
 /-- Left whiskering by a concatenation `p.comp q` is conjugate, by the concatenation associator, to
 whiskering by `q` and then by `p`:
@@ -1332,60 +1203,9 @@ theorem concat_pentagon (a b c d e : B)
           (((concatAssociatorNatIso b c d e).app (q, (r, s))).hom) =
       ((concatAssociatorNatIso a c d e).app (p.comp q, (r, s))).hom ≫
         ((concatAssociatorNatIso a b c e).app (p, (q, r.comp s))).hom := by
-  change
-    (concatWhiskerRightFunctor a d e s).map
-          (eqToHom (C := HomCategory a d) (Path.comp_assoc p q r)) ≫
-        eqToHom (C := HomCategory a e) (Path.comp_assoc p (q.comp r) s) ≫
-        (concatWhiskerLeftFunctor a b e p).map
-          (eqToHom (C := HomCategory b e) (Path.comp_assoc q r s)) =
-      eqToHom (C := HomCategory a e) (Path.comp_assoc (p.comp q) r s) ≫
-        eqToHom (C := HomCategory a e) (Path.comp_assoc p q (r.comp s))
-  let h1 :
-      (((p.comp q).comp r).comp s : HomCategory a e) =
-        (p.comp (q.comp r)).comp s :=
-    congrArg (fun t : HomCategory a d => t.comp s) (Path.comp_assoc p q r)
-  let h2 :
-      ((p.comp (q.comp r)).comp s : HomCategory a e) =
-        p.comp ((q.comp r).comp s) :=
-    Path.comp_assoc p (q.comp r) s
-  let h3 :
-      (p.comp ((q.comp r).comp s) : HomCategory a e) =
-        p.comp (q.comp (r.comp s)) :=
-    congrArg (fun t : HomCategory b e => p.comp t) (Path.comp_assoc q r s)
-  let h4 :
-      (((p.comp q).comp r).comp s : HomCategory a e) =
-        (p.comp q).comp (r.comp s) :=
-    Path.comp_assoc (p.comp q) r s
-  let h5 :
-      ((p.comp q).comp (r.comp s) : HomCategory a e) =
-        p.comp (q.comp (r.comp s)) :=
-    Path.comp_assoc p q (r.comp s)
-  have hRight :
-      (concatWhiskerRightFunctor a d e s).map
-          (eqToHom (C := HomCategory a d) (Path.comp_assoc p q r)) =
-        eqToHom (C := HomCategory a e) h1 :=
-    CategoryTheory.eqToHom_map (concatWhiskerRightFunctor a d e s) (Path.comp_assoc p q r)
-  have hLeft :
-      (concatWhiskerLeftFunctor a b e p).map
-          (eqToHom (C := HomCategory b e) (Path.comp_assoc q r s)) =
-        eqToHom (C := HomCategory a e) h3 :=
-    CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b e p) (Path.comp_assoc q r s)
-  rw [hRight, hLeft]
-  change eqToHom (C := HomCategory a e) h1 ≫
-      eqToHom (C := HomCategory a e) h2 ≫ eqToHom (C := HomCategory a e) h3 =
-    eqToHom (C := HomCategory a e) h4 ≫ eqToHom (C := HomCategory a e) h5
-  calc
-    eqToHom (C := HomCategory a e) h1 ≫
-        eqToHom (C := HomCategory a e) h2 ≫ eqToHom (C := HomCategory a e) h3 =
-      eqToHom (C := HomCategory a e) h1 ≫
-        eqToHom (C := HomCategory a e) (h2.trans h3) :=
-      congrArg (fun t => eqToHom (C := HomCategory a e) h1 ≫ t)
-        (CategoryTheory.eqToHom_trans (C := HomCategory a e) h2 h3)
-    _ = eqToHom (C := HomCategory a e) (h1.trans (h2.trans h3)) :=
-      CategoryTheory.eqToHom_trans (C := HomCategory a e) h1 (h2.trans h3)
-    _ = eqToHom (C := HomCategory a e) (h4.trans h5) := rfl
-    _ = eqToHom (C := HomCategory a e) h4 ≫ eqToHom (C := HomCategory a e) h5 :=
-      (CategoryTheory.eqToHom_trans (C := HomCategory a e) h4 h5).symm
+  simp only [Iso.app_hom, concatAssociatorNatIso_hom_app]
+  erw [eqToHom_map, eqToHom_map, eqToHom_trans, eqToHom_trans, eqToHom_trans]
+  rfl
 
 /-- The triangle for the chosen empty-word unitors. The identity cap used to
 construct their naturality is not replaced by an assumed identity two-cell map. -/
@@ -1397,41 +1217,10 @@ theorem concat_triangle (a b c : B)
           (((concatLeftUnitorNatIso b c).app q).hom) =
       (concatWhiskerRightFunctor a b c q).map
         (((concatRightUnitorNatIso a b).app p).hom) := by
-  change
-    eqToHom (C := HomCategory a c)
-          (Path.comp_assoc p (Path.nil : Path b b) q) ≫
-        (concatWhiskerLeftFunctor a b c p).map
-          (eqToHom (C := HomCategory b c) (Path.nil_comp q)) =
-      (concatWhiskerRightFunctor a b c q).map
-        (eqToHom (C := HomCategory a b) (Path.comp_nil p))
-  let h1 :
-      ((p.comp (Path.nil : Path b b)).comp q : HomCategory a c) =
-        p.comp ((Path.nil : Path b b).comp q) :=
-    Path.comp_assoc p (Path.nil : Path b b) q
-  let h2 :
-      (p.comp ((Path.nil : Path b b).comp q) : HomCategory a c) = p.comp q :=
-    congrArg (fun t : HomCategory b c => p.comp t) (Path.nil_comp q)
-  let hRight :
-      ((p.comp (Path.nil : Path b b)).comp q : HomCategory a c) = p.comp q :=
-    congrArg (fun t : HomCategory a b => t.comp q) (Path.comp_nil p)
-  have hLeftMap :
-      (concatWhiskerLeftFunctor a b c p).map
-          (eqToHom (C := HomCategory b c) (Path.nil_comp q)) =
-        eqToHom (C := HomCategory a c) h2 :=
-    CategoryTheory.eqToHom_map (concatWhiskerLeftFunctor a b c p) (Path.nil_comp q)
-  have hRightMap :
-      (concatWhiskerRightFunctor a b c q).map
-          (eqToHom (C := HomCategory a b) (Path.comp_nil p)) =
-        eqToHom (C := HomCategory a c) hRight :=
-    CategoryTheory.eqToHom_map (concatWhiskerRightFunctor a b c q) (Path.comp_nil p)
-  rw [hLeftMap, hRightMap]
-  change eqToHom (C := HomCategory a c) h1 ≫ eqToHom (C := HomCategory a c) h2 =
-    eqToHom (C := HomCategory a c) hRight
-  calc
-    eqToHom (C := HomCategory a c) h1 ≫ eqToHom (C := HomCategory a c) h2 =
-        eqToHom (C := HomCategory a c) (h1.trans h2) :=
-      CategoryTheory.eqToHom_trans (C := HomCategory a c) h1 h2
-    _ = eqToHom (C := HomCategory a c) hRight := rfl
+  simp only [Iso.app_hom, concatAssociatorNatIso_hom_app, concatLeftUnitorNatIso_hom_app,
+    concatRightUnitorNatIso_hom_app]
+  erw [eqToHom_map, eqToHom_map, eqToHom_trans]
+  rfl
 
 /-- The bicategory of strings of a bicategory `B`: its objects are those of `B`, its 1-cells `a ⟶ b`
 are finite strings (paths) of composable 1-cells of `B`, composed by concatenation, and its 2-cells
