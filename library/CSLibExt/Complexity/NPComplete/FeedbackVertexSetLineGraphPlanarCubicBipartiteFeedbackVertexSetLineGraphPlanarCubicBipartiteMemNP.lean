@@ -18,9 +18,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
 import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartite
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Composition
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import Mathlib.Order.FixedPoints
@@ -33,10 +34,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Feedback vertex set on line graphs of planar cubic bipartite graphs belongs to NP
 
-`feedbackVertexSetLineGraphPlanarCubicBipartite_mem_NP` proves membership using a quadratic
-certificate. One row per input vertex records the endpoints of a root edge, its rank in a
-vertical sweep, and a depth in the surviving forest. The certificate also lists the two-coloring
-of the root graph and the vertices to delete.
+`feedbackVertexSetLineGraphPlanarCubicBipartite_mem_NP` proves membership with a check on
+decoded certificates. One row per input vertex records the endpoints of a root edge, its rank in
+a vertical sweep, and a depth in the surviving forest. The certificate also lists the
+two-coloring of the root graph and the vertices to delete. If `N` is the length of the canonical
+encoding of a yes-instance, then some accepted certificate has an encoding of length at most
+`1024 * (N + 1) ^ 2`.
 
 The verifier checks the endpoint incidences, the line graph adjacency relation and the two
 orders. A monotone fixed point reconstructs a crossing-free drawing from consistent orders.
@@ -931,36 +934,19 @@ private theorem readMem {α : Type} [Inhabited α] {L : List α} {a : α} (h : a
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp h
   exact ⟨⟨i, hi⟩, List.getD_eq_getElem _ _ hi⟩
 
-private theorem rowsSize (R : List Row) (b : ℕ)
-    (h : ∀ a ∈ R, a.1 < b ∧ a.2.1 < b ∧ a.2.2.1 < b ∧ a.2.2.2 < b) :
-    (bitEncode R).length ≤ R.length * (14 * b + 7) := by
-  have sz (v : ℕ) (h : v < b) : v.size ≤ b :=
-    Nat.size_le.mpr (h.trans Nat.lt_two_pow_self)
-  induction R with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons a R ih =>
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := h a (by simp)
-    have le := ih fun v hv => h v (by simp [hv])
-    simp only [PolyRaw.encode_cons, PolyRaw.encode_prod, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode, List.length_cons, Nat.add_mul]
-    have := sz _ h₁
-    have := sz _ h₂
-    have := sz _ h₃
-    have := sz _ h₄
-    omega
-
-private theorem complete {x : List Bool} {i : FeedbackVertexSetInstance}
-    (hx : bitDecode x = some i) (h : WellFormed i ∧ FeedbackVertexSetFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 1024 * (x.length + 1) ^ 2 ∧ valid (i, w) := by
+private theorem complete {i : FeedbackVertexSetInstance}
+    (h : WellFormed i ∧ FeedbackVertexSetFeasible i) :
+    ∃ w : Cert, valid (i, w) ∧
+      (bitEncode w).length ≤ 1024 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨n, es, K⟩ := i
   obtain ⟨⟨hw, hg⟩, hf⟩ := h
   obtain ⟨ds, d, dk, dn, dsb, db, pe⟩ := depths hf
   obtain ⟨R, C, len, hl, hr⟩ := makeRows hg d
   subst n
-  refine ⟨(R, C, ds), ?_, hw, rfl, dk, hl, pe _ (fun i => (hr i).2)⟩
+  refine ⟨(R, C, ds), ⟨hw, rfl, dk, hl, pe _ (fun i => (hr i).2)⟩, ?_⟩
   obtain ⟨cm, rn⟩ := ordersBound hl
-  have ex := decoded_middle_list_length_le hx
-  let b := 4 * (x.length + 1)
+  have ex := decoded_middle_list_length_le (bitDecode_bitEncode (R.length, es, K))
+  let b := 4 * ((bitEncode (R.length, es, K)).length + 1)
   have rb : R.length ≤ b := by unfold b; omega
   have cb : C.length ≤ b := by unfold b; omega
   have ls := bounded_nat_list_encode_length_le ds b (dn.trans rb)
@@ -968,319 +954,66 @@ private theorem complete {x : List Bool} {i : FeedbackVertexSetInstance}
   have lc := bounded_nat_list_encode_length_le C b cb fun v hv => by
     obtain ⟨i, rfl⟩ := readMem hv
     exact (hl.1 i).1.trans_le (by unfold b; omega)
-  have lr := (rowsSize R b fun v hv => by
+  have sz {v : ℕ} (h : v < b) : v.size ≤ b := Nat.size_le.mpr (h.trans Nat.lt_two_pow_self)
+  have lr := (PolyRaw.length_encode_list_le R (7 * b + 3) fun v hv => by
     obtain ⟨i, rfl⟩ := readMem hv
     have h := hl.2.1 i
-    exact ⟨(h.1.trans h.2.1).trans_le cb, h.2.1.trans_le cb, (hr i).1.trans_le rb,
-      (hr i).2 ▸ (db i).trans_le rb⟩).trans (Nat.mul_le_mul_right _ rb)
-  simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
+    have h₁ := sz ((h.1.trans h.2.1).trans_le cb)
+    have h₂ := sz (h.2.1.trans_le cb)
+    have h₃ := sz ((hr i).1.trans_le rb)
+    have h₄ := sz ((hr i).2 ▸ (db i).trans_le rb)
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    omega).trans (Nat.mul_le_mul_right _ rb)
+  simp only [PolyRaw.length_encode_prod (R, C, ds), PolyRaw.length_encode_prod (C, ds)]
   unfold b at ls lc lr
   nlinarith
 
-/-! ### Polynomial-time tests on decoded data -/
+/-! ### Checking the certificate in polynomial time -/
 
-section Tests
+open scoped Classical in
+private theorem every_eq (n : ℕ) (P : ℕ → Prop) :
+    decide (every n P) = (List.range n).all fun i => decide (P i) := by
+  rw [Bool.eq_iff_iff]
+  simp [every, Fin.forall_iff]
 
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+open scoped Classical in
+private theorem count_eq (n : ℕ) (P : ℕ → Prop) :
+    count n P = ((List.range n).filter fun i => decide (P i)).length := by
+  rw [← List.map_coe_finRange_eq_range, List.filter_map, List.length_map]
+  rfl
 
-open Classical in
-private noncomputable def truth (p : Prop) : Bool := decide p
+attribute [local fun_prop] PolyRaw.le
 
-@[simp] private theorem truth_iff {p : Prop} : truth p = true ↔ p := by
-  simp [truth]
-
-private def Checks (P : α → Prop) := PolyRaw (fun a => truth (P a))
-
-variable {P Q : α → Prop} {f g : α → ℕ} {l : α → List β}
-
-private theorem checksOf {b : α → Bool} (hb : PolyRaw b) (h : ∀ a, b a = true ↔ P a) :
-    Checks P := by
-  apply hb.congr
-  intro a
-  exact Bool.eq_iff_iff.mpr ((h a).trans truth_iff.symm)
-
-private theorem ckAnd (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ∧ Q a) :=
-  checksOf (PolyRaw.boolOp Bool.and hp hq) fun _ => by simp
-
-private theorem ckOr (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ∨ Q a) :=
-  checksOf (PolyRaw.boolOp Bool.or hp hq) fun _ => by simp
-
-private theorem ckNot (hp : Checks P) : Checks (fun a => ¬ P a) :=
-  checksOf (PolyRaw.ite hp (PolyRaw.const false) (PolyRaw.const true)) fun a => by
-    by_cases h : P a <;> simp [truth, h]
-
-private theorem ckImp (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using ckOr (ckNot hp) hq
-
-private theorem ckIff (hp : Checks P) (hq : Checks Q) : Checks (fun a => P a ↔ Q a) := by
-  simp only [iff_iff_implies_and_implies]
-  exact ckAnd (ckImp hp hq) (ckImp hq hp)
-
-private theorem ckEq (hf : PolyRaw f) (hg : PolyRaw g) : Checks (fun a => f a = g a) :=
-  checksOf ((hf.pair hg).comp PolyRaw.natEq) fun _ => by simp
-
-private theorem ckLt (hf : PolyRaw f) (hg : PolyRaw g) : Checks (fun a => f a < g a) :=
-  checksOf ((hf.pair hg).comp PolyRaw.natLt) fun _ => by simp
-
-private theorem select {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Checks (fun z : α × β => p z.1 z.2)) :
-    PolyRaw (fun a => (l a).filter fun i => truth (p a i)) := by
-  let step (a : α) (i : β) := if truth (p a i) then [i] else []
-  refine (hl.listFlatMap (f := step)
-    (PolyRaw.ite hp (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr ?_
-  intro a
-  induction l a with
-  | nil => rfl
-  | cons v vs ih =>
-    rw [List.flatMap_cons, List.filter_cons, ih]
-    by_cases h : p a v <;> simp [step, h]
-
-private theorem ckAll {p : α → β → Prop} (hl : PolyRaw l)
-    (hp : Checks (fun z : α × β => p z.1 z.2)) :
-    Checks (fun a => ∀ v ∈ l a, p a v) := by
-  have bad := select (p := fun a i => ¬p a i) hl (ckNot hp)
-  apply checksOf (((bad.comp PolyRaw.length).pair (PolyRaw.const 0)).comp PolyRaw.natEq)
-  intro a
-  simp [List.filter_eq_nil_iff]
-
-private theorem ckEvery {p : α → ℕ → Prop} (hl : PolyRaw l)
-    (hp : Checks (fun z : α × ℕ => p z.1 z.2)) :
-    Checks (fun a => every (l a).length (p a)) := by
-  simpa only [List.mem_range, every, Fin.forall_iff] using
-    ckAll (p := p) (hl.comp PolyRaw.rangeLength) hp
-
-private theorem rawCount {p : α → ℕ → Prop} (hl : PolyRaw l)
-    (hp : Checks (fun z : α × ℕ => p z.1 z.2)) :
-    PolyRaw (fun a => count (l a).length (p a)) := by
-  classical
-  refine ((select (p := p) (hl.comp PolyRaw.rangeLength) hp).comp PolyRaw.length).congr ?_
-  intro a
-  rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _), List.toFinset_filter,
-    List.toFinset_range, count]
-  symm
-  apply Finset.card_bij (fun i _ => i.val)
-  · intro i hi
-    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr i.isLt,
-      truth_iff.mpr (Finset.mem_filter.mp hi).2⟩
-  · exact fun _ _ _ _ h => Fin.ext h
-  · intro i hi
-    obtain ⟨lt, h⟩ := Finset.mem_filter.mp hi
-    exact ⟨⟨i, Finset.mem_range.mp lt⟩,
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, truth_iff.mp h⟩, rfl⟩
-
--- Take a singleton slice, append a fallback, and read the first frame.
-private theorem rawRead [Inhabited β] (hl : PolyRaw l) (hf : PolyRaw f) :
-    PolyRaw (fun a => readAt (l a) (f a)) := by
-  have head : PolyRaw (fun xs : List β => xs.headD default) := by
-    refine ⟨_, (StreamScan.polyAppend polyId
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
-        (bitEncode [(default : β)]))).comp polyFirstFrame, ?_⟩
-    intro xs
-    simp only [Function.comp_apply, ← PolyRaw.encode_append]
-    cases xs <;> simp [PolyRaw.encode_cons, firstFrame_delimit]
-  refine (((hl.pair hf).comp PolyRaw.dropTakeOne).comp head).congr ?_
-  intro a
-  by_cases h : f a < (l a).length
-  · rw [List.drop_eq_getElem_cons h, readAt, List.getD_eq_getElem _ _ h]
-    rfl
-  · simp [List.drop_eq_nil_of_le (le_of_not_gt h), readAt, h]
-
-private theorem ckMem {l : α → List ℕ} (hf : PolyRaw f) (hl : PolyRaw l) :
-    Checks (fun a => f a ∈ l a) := by
-  have h := ckAll (p := fun a i => ¬ f a = i) hl
-    (ckNot (ckEq (PolyRaw.fst.comp hf) PolyRaw.snd))
-  simpa using ckNot h
-
-private theorem ckEdge {es : α → Edges} (hf : PolyRaw f) (hg : PolyRaw g) (he : PolyRaw es) :
-    Checks (fun a => (f a, g a) ∈ es a) := by
-  have h := ckAll (p := fun a e => ¬ (f a = e.1 ∧ g a = e.2)) he
-    (ckNot (ckAnd (ckEq (PolyRaw.fst.comp hf) (PolyRaw.snd.comp PolyRaw.fst))
-      (ckEq (PolyRaw.fst.comp hg) (PolyRaw.snd.comp PolyRaw.snd))))
-  simpa [← Prod.ext_iff] using ckNot h
-
-private theorem ckJoins {es : α → Edges} (he : PolyRaw es) (hf : PolyRaw f) (hg : PolyRaw g) :
-    Checks (fun a => joins (es a) (f a) (g a)) :=
-  ckAnd (ckNot (ckEq hf hg)) (ckOr (ckEdge hf hg he) (ckEdge hg hf he))
-
-private theorem ckEnds {r : α → Row} (hr : PolyRaw r) (hf : PolyRaw f) :
-    Checks (fun a => ends (r a) (f a)) :=
-  ckOr (ckEq hf (hr.comp PolyRaw.fst)) (ckEq hf ((hr.comp PolyRaw.snd).comp PolyRaw.fst))
-
-open PolyRaw in
-private theorem ckOrder {r s t : α → Row} (hr : PolyRaw r) (hs : PolyRaw s)
-    (ht : PolyRaw t) (hf : PolyRaw f) :
-    Checks (fun a => orderOK (r a) (s a) (t a) (f a)) := by
-  have rank {u : α → Row} (h : PolyRaw u) := ((h.comp snd).comp snd).comp fst
-  exact ckImp (ckEnds ht hf) (ckImp (ckLt (hs.comp fst) hf)
-    (ckImp (ckLt hf ((hs.comp snd).comp fst))
-      (ckIff (ckLt (rank hr) (rank hs)) (ckLt (rank ht) (rank hs)))))
-
-open PolyRaw in
-private theorem ckNodup {es : α → Edges} (he : PolyRaw es) :
-    Checks (fun a => (es a).Nodup) := by
-  have eq (L : Edges) : L.Nodup ↔ every L.length (fun i => every L.length fun j =>
-      (readAt L i).1 = (readAt L j).1 → (readAt L i).2 = (readAt L j).2 → i = j) := by
-    have e (i : Fin L.length) : readAt L i = L.get i := List.getD_eq_getElem _ _ i.isLt
-    rw [List.nodup_iff_injective_get]
-    constructor
-    · intro h i j
-      rw [e, e]
-      exact fun h₁ h₂ => congrArg Fin.val (h (Prod.ext h₁ h₂))
-    · intro h i j hij
-      apply Fin.ext
-      have hh := h i j
-      rw [e, e, hij] at hh
-      exact hh rfl rfl
-  simp only [eq]
-  apply ckEvery he
-  apply ckEvery (fst.comp he)
-  have L : PolyRaw (fun z : (α × ℕ) × ℕ => es z.1.1) := fst.comp (fst.comp he)
-  have i := rawRead L (fst.comp snd)
-  have j := rawRead L snd
-  exact ckImp (ckEq (i.comp fst) (j.comp fst)) (ckImp (ckEq (i.comp snd) (j.comp snd))
-    (ckEq (fst.comp snd) snd))
-
-open PolyRaw in
-private theorem ckFormed {u : α → FeedbackVertexSetInstance} (hu : PolyRaw u) :
-    Checks (fun a => FeedbackVertexSet.WellFormed (u a)) := by
-  have E := (hu.comp snd).comp fst
-  unfold FeedbackVertexSet.WellFormed
-  refine ckAnd (ckNodup E) ?_
-  apply ckAll E
-  have X : PolyRaw (fun z : α × (ℕ × ℕ) => z.2.1) := snd.comp fst
-  have Y : PolyRaw (fun z : α × (ℕ × ℕ) => z.2.2) := snd.comp snd
-  have N : PolyRaw (fun z : α × (ℕ × ℕ) => (u z.1).1) := fst.comp (hu.comp fst)
-  exact ckAnd (ckLt X N) (ckAnd (ckLt Y N) (ckAnd (ckNot (ckEq X Y))
-    (ckNot (ckEdge Y X (fst.comp E)))))
-
-open PolyRaw in
-private theorem ckLayout {R : α → List Row} {C : α → List ℕ} {es : α → Edges}
-    (hr : PolyRaw R) (hc : PolyRaw C) (he : PolyRaw es) :
-    Checks (fun a => layout (R a).length (C a).length (es a) (readAt (R a)) (readAt (C a))) := by
-  have row : PolyRaw (fun z : α × ℕ => readAt (R z.1) z.2) := rawRead (fst.comp hr) snd
-  unfold layout
-  refine ckAnd ?_ (ckAnd ?_ ?_)
-  · apply ckEvery hc
-    refine ckAnd (ckLt (rawRead (fst.comp hc) snd) (const 2)) (ckEq ?_ (const 3))
-    apply rawCount (fst.comp hr)
-    exact ckEnds (rawRead (fst.comp (fst.comp hr)) snd) (fst.comp snd)
-  · apply ckEvery hr
-    have A := row.comp fst
-    have B := (row.comp snd).comp fst
-    exact ckAnd (ckLt A B) (ckAnd (ckLt B (fst.comp (hc.comp PolyRaw.length)))
-      (ckNot (ckEq (rawRead (fst.comp hc) A) (rawRead (fst.comp hc) B))))
-  apply ckEvery hr
-  apply ckEvery (fst.comp hr)
-  have L : PolyRaw (fun z : (α × ℕ) × ℕ => R z.1.1) := fst.comp (fst.comp hr)
-  have i := rawRead L (fst.comp snd)
-  have j := rawRead L snd
-  have ij : Checks (fun z : (α × ℕ) × ℕ => z.1.2 = z.2) := ckEq (fst.comp snd) snd
-  refine ckAnd (ckImp (ckEq (((i.comp snd).comp snd).comp fst)
-    (((j.comp snd).comp snd).comp fst)) ij) ?_
-  refine ckAnd (ckImp (ckEq (i.comp fst) (j.comp fst))
-    (ckImp (ckEq ((i.comp snd).comp fst) ((j.comp snd).comp fst)) ij)) ?_
-  refine ckAnd (ckIff (ckJoins (fst.comp (fst.comp he)) (fst.comp snd) snd)
-    (ckAnd (ckNot ij) (ckOr (ckEnds j (i.comp fst)) (ckEnds j ((i.comp snd).comp fst))))) ?_
-  apply ckEvery L
-  have k : PolyRaw (fun z : ((α × ℕ) × ℕ) × ℕ => readAt (R z.1.1.1) z.2) :=
-    rawRead (fst.comp L) snd
-  exact ckAnd (ckOrder (fst.comp i) (fst.comp j) k (fst.comp (i.comp fst)))
-    (ckOrder (fst.comp i) (fst.comp j) k (fst.comp ((i.comp snd).comp fst)))
-
-end Tests
-
-open PolyRaw in
-private theorem ckPeel {α : Type} [BitstringEncoding α]
-    {R : α → List Row} {es : α → Edges} {ds : α → List ℕ}
-    (hr : PolyRaw R) (he : PolyRaw es) (hd : PolyRaw ds) :
-    Checks (fun a => peel (R a).length (es a) (readAt (R a)) (ds a)) := by
-  unfold peel
-  apply ckEvery hr
-  apply ckEvery (fst.comp hr)
-  have L : PolyRaw (fun z : (α × ℕ) × ℕ => R z.1.1) := fst.comp (fst.comp hr)
-  have E : PolyRaw (fun z : (α × ℕ) × ℕ => es z.1.1) := fst.comp (fst.comp he)
-  have D : PolyRaw (fun z : (α × ℕ) × ℕ => ds z.1.1) := fst.comp (fst.comp hd)
-  have i : PolyRaw (fun z : (α × ℕ) × ℕ => z.1.2) := fst.comp snd
-  have j : PolyRaw (fun z : (α × ℕ) × ℕ => z.2) := snd
-  have di := (((rawRead L i).comp snd).comp snd).comp snd
-  have dj := (((rawRead L j).comp snd).comp snd).comp snd
-  refine ckImp (ckNot (ckMem i D)) (ckImp (ckNot (ckMem j D))
-    (ckImp (ckJoins E i j) (ckAnd (ckNot (ckEq di dj)) ?_)))
-  apply ckEvery L
-  have k : PolyRaw (fun z : ((α × ℕ) × ℕ) × ℕ => z.2) := snd
-  have dk := (((rawRead (fst.comp L) k).comp snd).comp snd).comp snd
-  exact ckImp (ckNot (ckMem k (fst.comp D))) (ckImp (ckJoins (fst.comp E) (fst.comp i) k)
-    (ckImp (ckLt (fst.comp dj) (fst.comp di))
-      (ckImp (ckLt dk (fst.comp di)) (ckEq (fst.comp j) k))))
-
-private abbrev Input := FeedbackVertexSetInstance × Cert
-
-open PolyRaw in
-private theorem ckValid : Checks valid := by
-  have I : PolyRaw (fun z : Input => z.1) := fst
-  have R : PolyRaw (fun z : Input => z.2.1) := snd.comp fst
-  have C : PolyRaw (fun z : Input => z.2.2.1) := (snd.comp snd).comp fst
-  have D : PolyRaw (fun z : Input => z.2.2.2) := (snd.comp snd).comp snd
-  have E := (I.comp snd).comp fst
-  have budget : Checks (fun z : Input => z.2.2.2.length ≤ z.1.2.2) := by
-    simpa only [not_lt] using ckNot (ckLt ((I.comp snd).comp snd) (D.comp PolyRaw.length))
-  exact ckAnd (ckFormed I) (ckAnd (ckEq (I.comp fst) (R.comp PolyRaw.length))
-    (ckAnd budget (ckAnd (ckLayout R C E) (ckPeel R E D))))
-
-/-! ### Decoding both bitstrings and proving membership -/
-
-private noncomputable def verify (z : List Bool × List Bool) :=
-  (bitDecode (α := Input) (delimit z.1 ++ z.2)).elim false fun a => truth (valid a)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have canon : PolyCanonical Input := by
-    repeat' first | exact polyCanonical_nat | apply polyCanonical_list | apply polyCanonical_prod
-  have dec : PolyDecodable Input := by
-    repeat' first | exact polyDecodable_nat | apply polyDecodable_list | apply polyDecodable_prod
-  have run := PolyRaw.decodeElim canon dec (g := fun a => truth (valid a)) ckValid false
-  have raw : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have pack := polyPack (polyFirstFrame.comp raw) (polyAfterFrame.comp raw)
-  apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw (pack.comp run)
-  rintro ⟨x, w⟩
-  simp only [Function.comp_apply, PolyRaw.encode_pair, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-private theorem verify_iff (x w : List Bool) : verify (x, w) = true ↔
-    ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ valid (i, c) := by
-  change (bitDecode (α := FeedbackVertexSetInstance × Cert) (delimit x ++ w)).elim
-    false (fun a => truth (valid a)) = true ↔ _
-  cases h : bitDecode (α := FeedbackVertexSetInstance × Cert) (delimit x ++ w) with
-  | none =>
-    have bad := decode_pair_isSome (α := FeedbackVertexSetInstance) (β := Cert) (delimit x ++ w)
-    rw [h, undelimit_delimit, firstFrame_delimit, afterFrame_delimit] at bad
-    constructor
-    · simp
-    · rintro ⟨i, c, hi, hc, _⟩
-      simp [hi, hc] at bad
-  | some a =>
-    obtain ⟨i, c⟩ := a
-    obtain ⟨hi, hc⟩ := decode_pair_fields h
-    rw [firstFrame_delimit] at hi
-    rw [afterFrame_delimit] at hc
-    simp [hi, hc]
+open scoped Classical in
+private theorem polyValid : PolyRaw fun z => decide (valid z) := by
+  have ball {α : Type} (l : List α) (P : α → Prop) [Decidable (∀ x ∈ l, P x)] :
+      decide (∀ x ∈ l, P x) = l.all fun x => decide (P x) := by
+    rw [Bool.eq_iff_iff]
+    simp
+  simp only [valid, FeedbackVertexSet.WellFormed, ← List.dedup_eq_self, Bool.decide_and, ball]
+  simp only [layout, peel, orderOK, joins, ends, readAt, imp_iff_not_or,
+    iff_iff_and_or_not_and_not, ne_eq, count_eq, every_eq, Bool.decide_and, Bool.decide_or,
+    decide_not]
+  fun_prop
 
 /-- **FEEDBACK VERTEX SET on line graphs of planar cubic bipartite graphs belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem feedbackVertexSetLineGraphPlanarCubicBipartite_mem_NP :
     feedbackVertexSetLineGraphPlanarCubicBipartiteDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 1024 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  constructor
-  · intro h
-    unfold feedbackVertexSetLineGraphPlanarCubicBipartiteDec at h
-    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-    | none => simp [hx] at h
-    | some i =>
-      simp only [hx, decide_eq_true_eq] at h
-      obtain ⟨w, hw, hv⟩ := complete hx h
-      exact ⟨bitEncode w, by simpa using hw,
-        (verify_iff _ _).mpr ⟨i, w, hx, bitDecode_bitEncode _, hv⟩⟩
-  · rintro ⟨w, _, hw⟩
-    obtain ⟨i, c, hi, _, hv⟩ := (verify_iff _ _).mp hw
-    simpa [feedbackVertexSetLineGraphPlanarCubicBipartiteDec, hi] using sound hv
+  classical
+  have pc : PolyCanonical FeedbackVertexSetInstance ∧ PolyCanonical Cert := by
+    constructor <;>
+      repeat' first | exact polyCanonical_nat | apply polyCanonical_list | apply polyCanonical_prod
+  have pd : PolyDecodable FeedbackVertexSetInstance ∧ PolyDecodable Cert := by
+    constructor <;>
+      repeat' first | exact polyDecodable_nat | apply polyDecodable_list | apply polyDecodable_prod
+  refine mem_NP_of_polyRaw pc.1 pd.1 pc.2 pd.2
+    (P := fun i => WellFormed i ∧ FeedbackVertexSetFeasible i) (fun x => ?_) polyValid
+    (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 1024 * (Polynomial.X + 1) ^ 2) fun i h => ?_
+  · unfold feedbackVertexSetLineGraphPlanarCubicBipartiteDec
+    cases bitDecode (α := FeedbackVertexSetInstance) x <;> simp
+  · obtain ⟨w, hv, hw⟩ := complete h
+    exact ⟨w, decide_eq_true hv, by simpa using hw⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetLineGraphPlanarCubicBipartite
