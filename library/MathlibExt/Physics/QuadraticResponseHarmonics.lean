@@ -11,12 +11,11 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -76,93 +75,28 @@ private theorem quadratic_expand (a b A₁ A₂ ω₁ ω₂ t : ℝ) :
     Real.cos_two_mul, Real.cos_two_mul, add_mul, sub_mul, Real.cos_add, Real.cos_sub]
   ring
 
--- Differentiating twice, a cosine sum that vanishes identically stays zero with each coefficient
--- multiplied by the square of its frequency.
-private theorem cos_sum_second_deriv (s : Finset ℝ) (c : ℝ → ℝ)
-    (h : ∀ t, ∑ ν ∈ s, c ν * Real.cos (ν * t) = 0) :
-    ∀ t, ∑ ν ∈ s, c ν * ν ^ 2 * Real.cos (ν * t) = 0 := by
-  have hcos : ∀ ν t : ℝ, HasDerivAt (fun t => Real.cos (ν * t)) (-Real.sin (ν * t) * ν) t := by
-    intro ν t
-    simpa using ((hasDerivAt_id t).const_mul ν).cos
-  have hsin : ∀ ν t : ℝ, HasDerivAt (fun t => Real.sin (ν * t)) (Real.cos (ν * t) * ν) t := by
-    intro ν t
-    simpa using ((hasDerivAt_id t).const_mul ν).sin
-  have h1 : ∀ t, ∑ ν ∈ s, c ν * (-Real.sin (ν * t) * ν) = 0 := by
-    intro t
-    have hd : HasDerivAt (fun t => ∑ ν ∈ s, c ν * Real.cos (ν * t))
-        (∑ ν ∈ s, c ν * (-Real.sin (ν * t) * ν)) t :=
-      HasDerivAt.fun_sum (A := fun ν t => c ν * Real.cos (ν * t)) fun ν _ =>
-        (hcos ν t).const_mul (c ν)
-    rw [show (fun t => ∑ ν ∈ s, c ν * Real.cos (ν * t)) = fun _ => 0 from funext h] at hd
-    exact hd.unique (hasDerivAt_const t 0)
-  intro t
-  have hd : HasDerivAt (fun t => ∑ ν ∈ s, c ν * (-Real.sin (ν * t) * ν))
-      (∑ ν ∈ s, c ν * (-(Real.cos (ν * t) * ν) * ν)) t :=
-    HasDerivAt.fun_sum (A := fun ν t => c ν * (-Real.sin (ν * t) * ν)) fun ν _ =>
-      (((hsin ν t).neg).mul_const ν).const_mul (c ν)
-  rw [show (fun t => ∑ ν ∈ s, c ν * (-Real.sin (ν * t) * ν)) = fun _ => 0 from funext h1] at hd
-  have h2 := hd.unique (hasDerivAt_const t 0)
-  rw [← neg_eq_zero, ← h2, ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun ν _ => by ring
-
--- Cosines at distinct nonnegative frequencies are linearly independent: they are eigenvectors of
--- the second derivative with the distinct eigenvalues `-ν ^ 2`.
-private theorem cos_sum_coeff_eq_zero (F : Finset ℝ) (hF : ∀ ν ∈ F, 0 ≤ ν) (c : ℝ → ℝ)
-    (h : ∀ t, ∑ ν ∈ F, c ν * Real.cos (ν * t) = 0) : ∀ ν ∈ F, c ν = 0 := by
-  classical
-  induction F using Finset.induction_on generalizing c with
-  | empty => simp
-  | @insert μ F hμ ih =>
-    have hF' : ∀ ν ∈ F, 0 ≤ ν := fun ν hν => hF ν (Finset.mem_insert_of_mem hν)
-    have hμ0 : 0 ≤ μ := hF μ (Finset.mem_insert_self μ F)
-    have h2 := cos_sum_second_deriv _ c h
-    have hc : ∀ t, ∑ ν ∈ F, c ν * (μ ^ 2 - ν ^ 2) * Real.cos (ν * t) = 0 := by
-      intro t
-      have e1 := h t
-      have e2 := h2 t
-      rw [Finset.sum_insert hμ] at e1 e2
-      have hsplit : ∑ ν ∈ F, c ν * (μ ^ 2 - ν ^ 2) * Real.cos (ν * t) =
-          μ ^ 2 * ∑ ν ∈ F, c ν * Real.cos (ν * t) - ∑ ν ∈ F, c ν * ν ^ 2 * Real.cos (ν * t) := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        exact Finset.sum_congr rfl fun ν _ => by ring
-      rw [hsplit]
-      linear_combination μ ^ 2 * e1 - e2
-    have hzero := ih hF' (fun ν => c ν * (μ ^ 2 - ν ^ 2)) hc
-    have hF0 : ∀ ν ∈ F, c ν = 0 := by
-      intro ν hν
-      have hne : μ ^ 2 - ν ^ 2 ≠ 0 := by
-        intro h0
-        have : ν = μ := (pow_left_inj₀ (hF' ν hν) hμ0 two_ne_zero).mp (by linarith)
-        exact hμ (this ▸ hν)
-      exact (mul_eq_zero.mp (hzero ν hν)).resolve_right hne
-    have hμc : c μ = 0 := by
-      have e := h 0
-      rw [Finset.sum_insert hμ, Finset.sum_eq_zero fun ν hν => by rw [hF0 ν hν, zero_mul]] at e
-      simpa using e
-    intro ν hν
-    rcases Finset.mem_insert.mp hν with rfl | hν
-    · exact hμc
-    · exact hF0 ν hν
-
--- A sum over frequency–coefficient pairs, regrouped by frequency.
-private theorem sum_eq_sum_fiber (s : Finset (ℝ × ℝ)) (F : Finset ℝ) (hF : ∀ p ∈ s, p.1 ∈ F)
-    (t : ℝ) :
-    ∑ p ∈ s, p.2 * Real.cos (p.1 * t) =
-      ∑ ν ∈ F, (∑ p ∈ s with p.1 = ν, p.2) * Real.cos (ν * t) := by
-  rw [← Finset.sum_fiberwise_of_maps_to hF (fun p => p.2 * Real.cos (p.1 * t))]
-  refine Finset.sum_congr rfl fun ν _ => ?_
-  rw [Finset.sum_mul]
-  exact Finset.sum_congr rfl fun p hp => by rw [(Finset.mem_filter.mp hp).2]
-
--- With distinct frequencies, the coefficients at the frequency of a pair `p` add up to `p.2`.
-private theorem fiber_sum_eq (s : Finset (ℝ × ℝ)) (hs : Set.InjOn Prod.fst (s : Set (ℝ × ℝ)))
-    {p : ℝ × ℝ} (hp : p ∈ s) {ν : ℝ} (hν : p.1 = ν) : ∑ q ∈ s with q.1 = ν, q.2 = p.2 := by
-  subst hν
-  have hmem : p ∈ s.filter (fun q => q.1 = p.1) := Finset.mem_filter.mpr ⟨hp, rfl⟩
-  rw [Finset.sum_eq_single_of_mem p hmem]
-  intro q hq hqp
-  exact absurd (hs (Finset.mem_coe.mpr (Finset.mem_filter.mp hq).1) (Finset.mem_coe.mpr hp)
-    (Finset.mem_filter.mp hq).2) hqp
+-- Cosines at distinct nonnegative frequencies are linearly independent: for finitely many such
+-- frequencies `ν` and a small `d > 0`, they are eigenvectors of `f ↦ f (· + d) + f (· - d)` with
+-- the distinct eigenvalues `2 * cos (ν * d)`.
+private theorem linearIndepOn_cos :
+    LinearIndepOn ℝ (fun ν t : ℝ => Real.cos (ν * t)) (Set.Ici 0) := by
+  refine linearIndepOn_of_finite _ fun F hF hfin => ?_
+  obtain ⟨M, hM⟩ := hfin.bddAbove
+  obtain ⟨d, hd, hmem⟩ : ∃ d > 0, ∀ ν ∈ F, ν * d ∈ Set.Icc 0 Real.pi := by
+    refine ⟨Real.pi / (|M| + 1), by positivity, fun ν hν => ⟨?_, ?_⟩⟩
+    · exact mul_nonneg (hF hν) (by positivity)
+    · rw [mul_div_assoc', div_le_iff₀ (by positivity), mul_comm]
+      exact mul_le_mul_of_nonneg_left (by linarith [hM hν, le_abs_self M]) Real.pi_pos.le
+  refine Module.End.eigenvectors_linearIndependent'
+    (LinearMap.funLeft ℝ ℝ (· + d) + LinearMap.funLeft ℝ ℝ (· - d))
+    (fun ν : F => 2 * Real.cos (ν * d)) (fun ν μ h => Subtype.ext ?_) _ fun ν =>
+      ⟨Module.End.mem_eigenspace_iff.mpr (funext fun t => ?_), fun h => ?_⟩
+  · exact mul_right_cancel₀ hd.ne' <| Real.injOn_cos (hmem ν ν.2) (hmem μ μ.2) <|
+      mul_left_cancel₀ two_ne_zero h
+  · change Real.cos (ν * (t + d)) + Real.cos (ν * (t - d)) = 2 * Real.cos (ν * d) * Real.cos (ν * t)
+    rw [mul_add, mul_sub, Real.cos_add, Real.cos_sub]
+    ring
+  · simpa using congrFun h 0
 
 -- Two finite cosine expansions with distinct nonnegative frequencies and nonzero coefficients
 -- that agree everywhere have the same pairs.
@@ -171,41 +105,28 @@ private theorem cos_expansion_unique (s S : Finset (ℝ × ℝ))
     (hS : ∀ p ∈ S, 0 ≤ p.1 ∧ p.2 ≠ 0) (hSi : Set.InjOn Prod.fst (S : Set (ℝ × ℝ)))
     (h : ∀ t, ∑ p ∈ s, p.2 * Real.cos (p.1 * t) = ∑ p ∈ S, p.2 * Real.cos (p.1 * t)) :
     s = S := by
-  classical
-  set F := s.image Prod.fst ∪ S.image Prod.fst with hFdef
-  have hsF : ∀ p ∈ s, p.1 ∈ F := fun p hp =>
-    Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp)
-  have hSF : ∀ p ∈ S, p.1 ∈ F := fun p hp =>
-    Finset.mem_union_right _ (Finset.mem_image_of_mem _ hp)
-  have hF0 : ∀ ν ∈ F, 0 ≤ ν := by
-    intro ν hν
-    rcases Finset.mem_union.mp hν with h1 | h1
-    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h1
-      exact (hs p hp).1
-    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h1
-      exact (hS p hp).1
-  have hzero := cos_sum_coeff_eq_zero F hF0
-    (fun ν => (∑ p ∈ s with p.1 = ν, p.2) - ∑ p ∈ S with p.1 = ν, p.2) fun t => by
-      have e := h t
-      rw [sum_eq_sum_fiber s F hsF t, sum_eq_sum_fiber S F hSF t] at e
-      simp only [sub_mul, Finset.sum_sub_distrib]
-      linarith
-  -- each pair of one expansion is a pair of the other
-  have key : ∀ s₁ s₂ : Finset (ℝ × ℝ), (∀ p ∈ s₁, 0 ≤ p.1 ∧ p.2 ≠ 0) →
-      Set.InjOn Prod.fst (s₁ : Set (ℝ × ℝ)) → Set.InjOn Prod.fst (s₂ : Set (ℝ × ℝ)) →
-      (∀ p ∈ s₁, (∑ q ∈ s₁ with q.1 = p.1, q.2) = ∑ q ∈ s₂ with q.1 = p.1, q.2) → s₁ ⊆ s₂ := by
-    intro s₁ s₂ h1 hi1 hi2 heq p hp
-    have e := heq p hp
-    rw [fiber_sum_eq s₁ hi1 hp rfl] at e
-    have hne : (∑ q ∈ s₂ with q.1 = p.1, q.2) ≠ 0 := e ▸ (h1 p hp).2
-    obtain ⟨q, hq, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-    have hq' := Finset.mem_filter.mp hq
-    rw [fiber_sum_eq s₂ hi2 hq'.1 hq'.2] at e
-    have hqp : q = p := Prod.ext hq'.2 e.symm
-    exact hqp ▸ hq'.1
-  exact Finset.Subset.antisymm
-    (key s S hs hsi hSi fun p hp => sub_eq_zero.mp (hzero p.1 (hsF p hp)))
-    (key S s hS hSi hsi fun p hp => (sub_eq_zero.mp (hzero p.1 (hSF p hp))).symm)
+  -- the pairs of each expansion form the graph of a finitely supported coefficient function
+  have key : ∀ u : Finset (ℝ × ℝ), (∀ p ∈ u, 0 ≤ p.1 ∧ p.2 ≠ 0) →
+      Set.InjOn Prod.fst (u : Set (ℝ × ℝ)) → ∃ f ∈ Finsupp.supported ℝ ℝ (Set.Ici 0),
+        f.graph = u ∧ Finsupp.linearCombination ℝ (fun ν t : ℝ => Real.cos (ν * t)) f =
+          fun t => ∑ p ∈ u, p.2 * Real.cos (p.1 * t) := by
+    intro u h0 hi
+    have hval : ∀ p ∈ u, (∑ q ∈ u, Finsupp.single q.1 q.2) p.1 = p.2 := fun p hp => by
+      rw [Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem p hp fun q hq hqp =>
+        Finsupp.single_eq_of_ne fun e => hqp (hi hq hp e.symm), Finsupp.single_eq_same]
+    refine ⟨∑ p ∈ u, Finsupp.single p.1 p.2, Submodule.sum_mem _ fun p hp =>
+      Finsupp.single_mem_supported ℝ p.2 (h0 p hp).1, ?_, ?_⟩
+    · ext p
+      refine Finsupp.mem_graph_iff.trans ⟨fun ⟨h1, h2⟩ => ?_, fun hp => ⟨hval p hp, (h0 p hp).2⟩⟩
+      obtain ⟨q, hq, hqp⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+        ((Finsupp.finsetSum_apply _ _ _).symm.trans_ne (h1.trans_ne h2))
+      have e : q.1 = p.1 := (Finsupp.single_apply_ne_zero.mp hqp).1.symm
+      rwa [← Prod.ext e ((hval q hq).symm.trans (e ▸ h1))]
+    · ext t
+      simp
+  obtain ⟨f, hf, rfl, hfs⟩ := key s hs hsi
+  obtain ⟨g, hg, rfl, hgS⟩ := key S hS hSi
+  rw [linearIndepOn_iffₛ.mp linearIndepOn_cos f hf g hg (hfs.trans ((funext h).trans hgS.symm))]
 
 /-- A memoryless response `y = a * x + b * x ^ 2` to a two-tone cosine input has the
 explicit constant, fundamental, second-harmonic, sum-frequency and difference-frequency
@@ -307,15 +228,13 @@ public theorem quadraticResponse_harmonics (a b A₁ A₂ ω₁ ω₂ : ℝ) :
     have hzc : Continuous z := by
       simp only [z]
       fun_prop
-    have hper : Function.Periodic z T := by
-      intro t
-      simp only [z]
-      rw [mul_add, hωT, Real.cos_add_two_pi]
+    have hT : 2 * (Real.pi / ω) = T := (mul_div_assoc ..).symm
     -- half a period later the argument of `f` changes sign, and `f` is odd
-    have hhalf : ∀ t, z (t + Real.pi / ω) = -z t := by
+    have hhalf : Function.Antiperiodic z (Real.pi / ω) := by
       intro t
       simp only [z]
       rw [mul_add, mul_div_cancel₀ _ hω.ne', Real.cos_add_pi, mul_neg, hodd]
+    have hper : Function.Periodic z T := hT ▸ hhalf.periodic_two_mul
     have heven : ∀ t, z (-t) = z t := by
       intro t
       simp only [z]
@@ -327,16 +246,7 @@ public theorem quadraticResponse_harmonics (a b A₁ A₂ ω₁ ω₂ : ℝ) :
         _ _
     · -- a half-period shift negates the integrand; the integral over a period is shift-invariant
       set g : ℝ → ℝ := fun t => z t * Real.cos ((2 * (n : ℝ)) * ω * t) with hg
-      have hgper : Function.Periodic g T := by
-        intro t
-        simp only [g]
-        have harg : (2 * (n : ℝ)) * ω * (t + T) =
-            (2 * (n : ℝ)) * ω * t + ((2 * n : ℕ) : ℝ) * (2 * Real.pi) := by
-          rw [← hωT]
-          push_cast
-          ring
-        rw [hper t, harg, Real.cos_add_nat_mul_two_pi]
-      have hgshift : ∀ t, g (t + Real.pi / ω) = -g t := by
+      have hgshift : Function.Antiperiodic g (Real.pi / ω) := by
         intro t
         simp only [g]
         have harg : (2 * (n : ℝ)) * ω * (t + Real.pi / ω) =
@@ -344,11 +254,12 @@ public theorem quadraticResponse_harmonics (a b A₁ A₂ ω₁ ω₂ : ℝ) :
           field_simp
         rw [hhalf t, harg, Real.cos_add_nat_mul_two_pi]
         ring
+      have hgper : Function.Periodic g T := hT ▸ hgshift.periodic_two_mul
       have h1 : ∫ t in 0..T, g (t + Real.pi / ω) = ∫ t in 0..T, g t := by
         rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm T,
           hgper.intervalIntegral_add_eq (Real.pi / ω) 0, zero_add]
       have h2 : ∫ t in 0..T, g (t + Real.pi / ω) = -∫ t in 0..T, g t := by
-        simp only [hgshift, intervalIntegral.integral_neg]
+        simp only [hgshift _, intervalIntegral.integral_neg]
       change ∫ t in 0..T, g t = 0
       linarith
     · -- reflecting `t ↦ T - t` negates the integrand, since `z` is even and `T`-periodic
