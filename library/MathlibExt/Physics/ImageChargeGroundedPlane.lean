@@ -108,35 +108,18 @@ private lemma radial_integral (A p : ℝ) (hA : 0 < A) (hp : 1 < p) :
       (∫ u : EuclideanSpace ℝ (Fin 2), (A + ‖u‖ ^ 2) ^ (-p)) =
         π * A ^ (1 - p) / (p - 1) := by
   have hi := radial_profile_integral A p hA hp
-  have hie : IntegrableOn (fun r : ℝ => r ^ (Module.finrank ℝ
-      (EuclideanSpace ℝ (Fin 2)) - 1) • (A + r ^ 2) ^ (-p)) (Set.Ioi 0) := by
-    simpa only [finrank_euclideanSpace, Fintype.card_fin, Nat.reduceSub,
-      pow_one, smul_eq_mul] using hi.1
-  refine ⟨(integrable_fun_norm_addHaar
-    (volume : Measure (EuclideanSpace ℝ (Fin 2)))
-    (f := fun r : ℝ => (A + r ^ 2) ^ (-p))).mpr hie, ?_⟩
-  rw [integral_fun_norm_addHaar (volume : Measure (EuclideanSpace ℝ (Fin 2)))
-    (fun r : ℝ => (A + r ^ 2) ^ (-p))]
-  have area : volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1) = π := by
-    rw [measureReal_def, EuclideanSpace.volume_ball_fin_two]
-    norm_num [pi_nonneg]
-  simp only [finrank_euclideanSpace, Fintype.card_fin, Nat.reduceSub, pow_one,
-    smul_eq_mul, nsmul_eq_mul, area]
-  rw [hi.2]
+  refine ⟨(integrable_fun_norm_addHaar volume (f := fun r : ℝ => (A + r ^ 2) ^ (-p))).mpr
+    (by simpa using hi.1), ?_⟩
+  rw [integral_fun_norm_addHaar volume (fun r : ℝ => (A + r ^ 2) ^ (-p))]
+  simp [measureReal_def, pi_nonneg, hi.2]
   field_simp [sub_ne_zero.mpr hp.ne']
-  ring
 
 private lemma kernel_decay (c : EuclideanSpace ℝ (Fin 3)) :
     Tendsto (fun x => ‖x - c‖⁻¹)
       (comap (fun x : EuclideanSpace ℝ (Fin 3) => ‖x‖) atTop) (𝓝 0) := by
-  have hn : Tendsto (fun x : EuclideanSpace ℝ (Fin 3) => ‖x‖)
-      (comap (fun x : EuclideanSpace ℝ (Fin 3) => ‖x‖) atTop) atTop := tendsto_comap
-  have ht := tendsto_atTop_add_const_right _ (-‖c‖) hn
-  have hs : Tendsto (fun x : EuclideanSpace ℝ (Fin 3) => ‖x - c‖)
-      (comap (fun x : EuclideanSpace ℝ (Fin 3) => ‖x‖) atTop) atTop := by
-    apply tendsto_atTop_mono (fun x => norm_sub_norm_le x c)
-    simpa only [sub_eq_add_neg] using ht
-  exact tendsto_inv_atTop_zero.comp hs
+  rw [comap_norm_atTop]
+  exact tendsto_inv_atTop_zero.comp
+    (tendsto_norm_atTop_iff_cobounded.mpr (tendsto_sub_const_cobounded c))
 
 private lemma plane_norm_sq (a : ℝ) (u : EuclideanSpace ℝ (Fin 2)) :
     ‖(!₂[u 0, u 1, 0] : EuclideanSpace ℝ (Fin 3)) - !₂[0, 0, a]‖ ^ 2 =
@@ -172,17 +155,9 @@ private lemma plane_field (a ε₀ q : ℝ) (ha : 0 < a) (hε : 0 < ε₀)
   refine ⟨hg.differentiableAt.hasGradientAt, ?_⟩
   rw [hg.gradient]
   have hB : 0 < a ^ 2 + u 0 ^ 2 + u 1 ^ 2 := by positivity
-  have hs : ‖x - !₂[0, 0, a]‖ ^ 2 = a ^ 2 + u 0 ^ 2 + u 1 ^ 2 := by
-    dsimp [x]
-    rw [plane_norm_sq]
-    simp [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_succ]
-    ring
-  have hi : ‖x - !₂[0, 0, -a]‖ ^ 2 = a ^ 2 + u 0 ^ 2 + u 1 ^ 2 := by
-    dsimp [x]
-    rw [plane_norm_sq]
-    simp [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_succ]
-    ring
-  rw [hs, hi]
+  have hs (b : ℝ) : ‖x - !₂[0, 0, b]‖ ^ 2 = b ^ 2 + u 0 ^ 2 + u 1 ^ 2 := by
+    rw [plane_norm_sq, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, add_assoc]
+  rw [hs, hs, neg_sq]
   rw [show (-3 / 2 : ℝ) = -(3 / 2) by ring, Real.rpow_neg hB.le]
   ext i
   fin_cases i <;>
@@ -194,9 +169,7 @@ private lemma radial_force_integral (a C : ℝ) (ha : 0 < a) :
     let f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) := fun u =>
       (C * (a ^ 2 + ‖u‖ ^ 2) ^ (-3 : ℝ)) • (!₂[0, 0, a] - !₂[u 0, u 1, 0])
     Integrable f ∧ (∫ u, f u) = (C * π / (2 * a ^ 3)) • EuclideanSpace.single 2 1 := by
-  dsimp only
-  set f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) := fun u =>
-    (C * (a ^ 2 + ‖u‖ ^ 2) ^ (-3 : ℝ)) • (!₂[0, 0, a] - !₂[u 0, u 1, 0])
+  intro f
   have hB (u : EuclideanSpace ℝ (Fin 2)) : 0 < a ^ 2 + ‖u‖ ^ 2 := by positivity
   have hnorm (u : EuclideanSpace ℝ (Fin 2)) :
       ‖f u‖ = ‖C‖ * (a ^ 2 + ‖u‖ ^ 2) ^ (-(5 / 2 : ℝ)) := by
@@ -315,21 +288,7 @@ public theorem imageCharge_groundedPlane {a ε₀ : ℝ} (ha : 0 < a) (hε : 0 <
     ‖F‖ = q ^ 2 / (4 * π * ε₀ * (2 * a) ^ 2) ∧
     (q ≠ 0 → F 2 < 0)
     := by
-  dsimp only
-  set s : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, a]
-  set sImage : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, -a]
-  set H : Set (EuclideanSpace ℝ (Fin 3)) := {x | 0 ≤ x 2 ∧ x ≠ s}
-  set φ : EuclideanSpace ℝ (Fin 3) → ℝ := fun x =>
-    q / (4 * π * ε₀) * (‖x - s‖⁻¹ - ‖x - sImage‖⁻¹)
-  set regular : EuclideanSpace ℝ (Fin 3) → ℝ := fun x =>
-    -(q / (4 * π * ε₀)) * ‖x - sImage‖⁻¹
-  set E : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun x => -gradient φ x
-  set plane : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) := fun u => !₂[u 0, u 1, 0]
-  set e₃ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 1
-  set σ : EuclideanSpace ℝ (Fin 2) → ℝ := fun u => ε₀ * (E (plane u)) 2
-  set forceDensity : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) := fun u =>
-    (q * σ u / (4 * π * ε₀ * ‖s - plane u‖ ^ 3)) • (s - plane u)
-  set F : EuclideanSpace ℝ (Fin 3) := ∫ u, forceDensity u
+  intro s sImage H φ regular E plane e₃ σ forceDensity F
   have hsource : ‖s - sImage‖ = 2 * a := by
     apply (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp
     simp [s, sImage, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_succ]
@@ -409,12 +368,7 @@ public theorem imageCharge_groundedPlane {a ε₀ : ℝ} (ha : 0 < a) (hε : 0 <
     rw [hsigma_radial, hd]
     apply congrArg (fun t : ℝ => t • (s - plane u))
     have hB : 0 < a ^ 2 + ‖u‖ ^ 2 := by positivity
-    have hp : (a ^ 2 + ‖u‖ ^ 2) ^ (-3 : ℝ) =
-        (a ^ 2 + ‖u‖ ^ 2) ^ (-(3 / 2 : ℝ)) *
-          (a ^ 2 + ‖u‖ ^ 2) ^ (-(3 / 2 : ℝ)) := by
-      rw [← rpow_add hB]
-      norm_num
-    rw [hp]
+    rw [show (-3 : ℝ) = -(3 / 2) + -(3 / 2) by norm_num, rpow_add hB]
     simp only [rpow_neg hB.le]
     dsimp [C]
     field_simp
