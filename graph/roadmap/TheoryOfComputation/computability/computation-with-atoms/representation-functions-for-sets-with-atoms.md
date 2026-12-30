@@ -4,6 +4,8 @@ As in the source, every set with atoms here is legal, that is, hereditarily fini
 
 If $\mathrm{encode}$ is a representation function of an alphabet $A$, a word $a_1\cdots a_n\in A^*$ is represented by the string $\mathrm{encode}(a_1)\#\mathrm{encode}(a_2)\#\cdots\mathrm{encode}(a_n)\#$ over $\{0,1,\#\}$, in which the code of each letter is followed by $\#$, and the empty word by the empty string; this writes the source's list of letter codes as one string. For a language $L\subseteq A^*$, $\mathrm{encode}(L)$ is the set of representations of the words of $L$, a set of strings without atoms.
 
+For a finitely supported language $L$ over a legal orbit-finite alphabet with equality atoms, [coding equivalence for nondeterministic Turing machines with atoms](coding-equivalence-for-nondeterministic-atom-machines.md) relates recognition of $L$ with atoms to recognition of $\mathrm{encode}(L)$ without them.
+
 ## Depends on
 
 - [Turing machines over orbit-finite alphabets](orbit-finite-turing-machines.md)
