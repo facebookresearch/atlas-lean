@@ -61,11 +61,6 @@ open scoped Simplicial
 
 universe u
 
-/-- The native coefficient lift preserves every original full projective-module value and action. -/
-def_wanted native_large_projective_module_lift (k : Type u) [CommRing k]
-    (UL : CochainLiftModel k) (T : DGCat k) (M : RightModule k T)
-    (h : IsCofibrantModule M) : LargeProjectiveModuleLift UL T M
-
 variable (O : ∀ Z : Scheme.{u}, EtaleStructureSource Z) [SourceTheory.{u}]
   (L : EtalePullbackSystem O)
   (J : ∀ A : CommRingCat.{u}, AffineEtaleModuleSource O A)
