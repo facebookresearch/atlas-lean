@@ -157,14 +157,15 @@ variable {M}
 abbrev Closed {U : RegularUnitSystem M} {X : Prestack k} (G : QCohEnhancement M U X) :=
   ForgetEnrichment (Cochains (LargeScalar k)) G.category
 
-/-- Global tensor/monoidal data realize exactly the same full source section tensor. -/
+/-- A monoidal enhancement realizes the tensor on global sections and equips the category of
+closed morphisms with a symmetric monoidal structure. Its braiding is the one supplied by
+that symmetric structure. -/
 structure MonoidalEnhancement {U : RegularUnitSystem M} {X : Prestack k}
     (G : QCohEnhancement M U X) {T : TensorFibrationModel M} (F : TensorSectionModel M T X) where
   tensor : EnrichedFunctor (Cochains (LargeScalar k)) (G.category × G.category) G.category
   nerve : NerveTensorModel tensor
   realization : nerve.map ≫ G.realization = (G.realization ⊗ₘ G.realization) ≫ F.map
   [monoidal : MonoidalCategory (Closed G)]
-  [braided : BraidedCategory (Closed G)]
   [symmetric : SymmetricCategory (Closed G)]
   unit_eq : (𝟙_ (Closed G)) = ForgetEnrichment.of _ G.unit
   tensor_obj : ∀ E K : G.category,
@@ -181,6 +182,13 @@ structure MonoidalEnhancement {U : RegularUnitSystem M} {X : Prestack k}
 variable {U : RegularUnitSystem M} {X : Prestack k} {G : QCohEnhancement M U X}
     {T : TensorFibrationModel M} {F : TensorSectionModel M T X}
 
+/-- Obtain the braiding from the same symmetric structure used for the symmetry laws. -/
+abbrev MonoidalEnhancement.braided (H : MonoidalEnhancement G F) :
+    letI := H.monoidal
+    BraidedCategory (Closed G) := by
+  letI := H.monoidal
+  exact H.symmetric.toBraidedCategory
+
 /-- The actual left unitor, transported through the normalized tensor and unit objects. -/
 def leftUnitor (H : MonoidalEnhancement G F) (E : G.category) :
     (ForgetEnrichment.of _ (H.tensor.obj (G.unit, E)) : Closed G) ⟶ ForgetEnrichment.of _ E := by
@@ -195,15 +203,23 @@ def rightUnitor (H : MonoidalEnhancement G F) (E : G.category) :
   exact eqToHom (H.tensor_obj E G.unit).symm ≫
     (𝟙 _ ⊗ₘ eqToHom H.unit_eq.symm) ≫ (ρ_ (ForgetEnrichment.of _ E : Closed G)).hom
 
-/-- The actual symmetry morphism of the normalized global tensor. -/
+/-- The symmetry of the normalized global tensor transports the braiding of the symmetric
+monoidal structure along the tensor object identifications. -/
 def symmetry (H : MonoidalEnhancement G F) (E K : G.category) :
     (ForgetEnrichment.of _ (H.tensor.obj (E, K)) : Closed G) ⟶
       ForgetEnrichment.of _ (H.tensor.obj (K, E)) := by
   letI := H.monoidal
-  letI := H.braided
+  letI := H.symmetric
   exact eqToHom (H.tensor_obj E K).symm ≫
     (β_ (ForgetEnrichment.of _ E : Closed G) (ForgetEnrichment.of _ K)).hom ≫
       eqToHom (H.tensor_obj K E)
+
+/-- Exchanging the two factors twice is the identity, including the object transports. -/
+theorem symmetry_comp_symmetry (H : MonoidalEnhancement G F) (E K : G.category) :
+    symmetry H E K ≫ symmetry H K E = 𝟙 _ := by
+  let _ := H.monoidal
+  let _ := H.symmetric
+  simp [symmetry]
 
 /-- The actual global associator retains all three source tensor objects. -/
 def associator (H : MonoidalEnhancement G F) (A E K : G.category) :
