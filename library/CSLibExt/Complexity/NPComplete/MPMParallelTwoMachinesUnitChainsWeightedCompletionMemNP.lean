@@ -10,103 +10,183 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespanMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.Preimage
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Weighted completion on two multipurpose machines with unit jobs in chains
 
-Use the makespan language with a loose deadline to certify well-formedness, in particular
-that the precedence relation consists of chains. Independently check a schedule in job order.
-Each row records a job index, a subtotal before that job, a machine and a start time. Starting
-at index zero, the verifier checks the next index and charges each weighted completion to the
-increase in subtotal, using the input bound in place of the final subtotal. This works for
-zero weights too: the small witness comes from ranking occupied times, not from dividing the
-bound by a weight.
+The certificate has one row per job, in job order: a chain label, a machine and a start time. The
+verifier checks the machine sets, the unit times, the arcs, that jobs starting together use
+different machines, and the total weighted completion time.
+
+To certify that the arcs form chains, the verifier checks that every arc joins jobs with equal
+labels and increasing start times, that jobs with equal labels do not start together, and that of
+two jobs with equal labels the later one ends an arc from a job starting no earlier than the other.
+Two jobs with equal labels are then joined by a path, so no job has two immediate predecessors or
+two immediate successors. For a yes-instance, the certificate that `complete` builds labels each job
+by a representative of its component of the precedence graph, and ranks the occupied times, so that
+every start time is smaller than the number of jobs. This works for zero weights too: the small
+start times come from the ranking, not from dividing the bound by a weight.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MultiPurposeJobShopThreeJobs (Operation opLength eligible IsMPMJobShopSchedule)
+open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MultiPurposeJobShopThreeJobs (Operation opLength)
+open MultiprocessorTaskFlowShopTreeLateness (ImmediatePredecessor)
 open UnitFlowShopPrecedenceMakespan (Prec)
 open MultipurposeParallelTwoMachinesUnitChainsMakespan
-  (MultipurposeParallelTwoMachinesUnitChainsMakespanInstance
-    MultipurposeParallelTwoMachinesUnitChainsMakespanFeasible
-    multipurposeParallelTwoMachinesUnitChainsMakespanDec
-    multipurposeParallelTwoMachinesUnitChainsMakespan_mem_NP)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+  (MultipurposeParallelTwoMachinesUnitChainsMakespanInstance IsChains)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Relation (TransGen ReflTransGen)
 
 private abbrev Input := MPMParallelTwoMachinesUnitChainsWeightedCompletionInstance
 private abbrev Job := List (ℕ × List ℕ)
-private abbrev Row := (ℕ × ℕ) × (ℕ × ℕ)
+-- The chain label, the machine and the start time of a job.
+private abbrev Row := ℕ × ℕ × ℕ
 private abbrev count (i : Input) := i.1.1.2.1.length
-private abbrev bound (i : Input) := i.1.1.2.2
 private abbrev BaseOK (i : Input) :=
   MultipurposeParallelTwoMachinesUnitChainsMakespan.WellFormed i.1
-private abbrev entry (s : List Row) (j : ℕ) : Row := s.getD j ((0, 0), (0, 0))
-private abbrev price (i : Input) (u : ℕ → ℕ × ℕ) (j : ℕ) := i.2.getD j 0 * ((u j).2 + 1)
+private abbrev entry (s : List Row) (j : ℕ) : Row := s.getD j (0, 0, 0)
+private abbrev price (i : Input) (u : ℕ → ℕ) (j : ℕ) := i.2.getD j 0 * (u j + 1)
 
-private def fits (job : Job) (r : Row) : Prop := ∀ o ∈ job, r.2.1 ∈ o.2
+-- The job is one unit operation, its machines are among `1` and `2`, and its row uses one of them.
+private def fits (job : Job) (r : Row) : Bool :=
+  decide (job.length = 1) && job.all fun o => decide (o.1 = 1) &&
+    o.2.all (fun m => decide (m = 1) || decide (m = 2)) && decide (r.2.1 ∈ o.2)
 
-private def charge (s : List Row) (K w : ℕ) (r : Row) : Prop :=
-  let k := r.1.1 + 1
-  let c := r.1.2 + w * (r.2.2 + 1)
-  if k < s.length then (entry s k).1.1 = k ∧ c ≤ (entry s k).1.2 else c ≤ K
+-- The arc `e` joins two of the `n` jobs, with equal labels and increasing start times.
+private def forward (n : ℕ) (s : List Row) (e : ℕ × ℕ) : Bool :=
+  decide (e.1 < n) && decide (e.2 < n) && decide ((entry s e.1).1 = (entry s e.2).1) &&
+    decide ((entry s e.1).2.2 < (entry s e.2).2.2)
 
-private def valid (i : Input) (s : List Row) : Prop :=
-  (count i = s.length ∧ ∀ j < s.length, fits (i.1.1.2.1.getD j []) (entry s j)) ∧
-  (i.2.length = s.length ∧ ∀ j < s.length, charge s (bound i) (i.2.getD j 0) (entry s j)) ∧
-  (entry s 0).1.1 = 0 ∧
-  (∀ r ∈ s, ∀ q ∈ s, r.2 = q.2 → r.1.1 = q.1.1) ∧
-  ∀ e ∈ i.1.2, (entry s e.1).2.2 < (entry s e.2).2.2
+-- If the jobs `j ≠ k` start together, then they have different machines and labels. If `k` starts
+-- after `j` and has the same label, then it ends an arc from a job starting no earlier than `j`.
+private def apart (E : List (ℕ × ℕ)) (s : List Row) (j k : ℕ) : Bool :=
+  (decide (j = k) || !decide ((entry s j).2.2 = (entry s k).2.2) ||
+    (!decide ((entry s j).2.1 = (entry s k).2.1) && !decide ((entry s j).1 = (entry s k).1))) &&
+  (!decide ((entry s j).1 = (entry s k).1) || !decide ((entry s j).2.2 < (entry s k).2.2) ||
+    E.any fun e => decide (e.2 = k) && !decide ((entry s e.1).2.2 < (entry s j).2.2))
 
-private theorem ledger {i : Input} {s : List Row} (h : valid i s) :
-    (∀ j < s.length, (entry s j).1.1 = j) ∧
-    (∑ j ∈ Finset.range (count i), price i (fun k => (entry s k).2) j) ≤ bound i := by
-  let f := price i (fun k => (entry s k).2)
-  have inv (j : ℕ) (hj : j ≤ s.length) :
-      if j < s.length then (entry s j).1.1 = j ∧
-        (∑ k ∈ Finset.range j, f k) ≤ (entry s j).1.2
-      else (∑ k ∈ Finset.range j, f k) ≤ bound i := by
-    induction j with
-    | zero =>
-      split
-      · exact ⟨h.2.2.1, by simp⟩
-      · simp
-    | succ j ih =>
-      have hj' : j < s.length := hj
-      specialize ih hj'.le
-      rw [ite_eq_left hj'] at ih
-      obtain ⟨idx, le⟩ := ih
-      have step := h.2.1.2 j hj'
-      unfold charge at step
-      simp only [idx] at step
-      have le' := Nat.add_le_add_right le (f j)
-      rw [Finset.sum_range_succ]
-      split
-      · rw [ite_eq_left ‹_›] at step
-        exact ⟨step.1, le'.trans step.2⟩
-      · rw [ite_eq_right ‹_›] at step
-        exact le'.trans step
-  refine ⟨fun j hj => ?_, ?_⟩
-  · have hj' := inv j hj.le
-    rw [ite_eq_left hj] at hj'
-    exact hj'.1
-  · rw [h.1.1]
-    simpa only [lt_self_iff_false, ite_false] using inv s.length le_rfl
+-- The verifier. Rows past the last job are ignored.
+private def check (i : Input) (s : List Row) : Bool :=
+  decide (i.1.1.1 = 2) && decide (i.2.length = count i) && i.1.2.all (forward (count i) s) &&
+  ((List.range (count i)).all fun j => fits (i.1.1.2.1.getD j []) (entry s j) &&
+    (List.range (count i)).all (apart i.1.2 s j)) &&
+  !decide (i.1.1.2.2 < ((List.range (count i)).map (price i fun j => (entry s j).2.2)).sum)
 
-/-! ### Passing between operations and rows -/
+attribute [local fun_prop] PolyRaw.listSum in
+private theorem polyRaw_check : PolyRaw fun z : Input × List Row => check z.1 z.2 := by
+  unfold check forward fits apart entry price
+  fun_prop
+
+/-! ### Labels certify chains -/
+
+-- Suppose that every arc joins jobs with equal labels `c` and increasing times `t`; that if jobs
+-- `j` and `k` have equal labels and `t j < t k`, then some arc ends at `k` and starts at a job `l`
+-- with `t j ≤ t l`; and that jobs with equal labels and equal times are equal. Then the arcs are
+-- acyclic and form chains.
+private theorem chains_of_labels {i : MultipurposeParallelTwoMachinesUnitChainsMakespanInstance}
+    {c t : Fin i.1.2.1.length → ℕ} (arc : ∀ j k, Prec i.2 j k → c j = c k ∧ t j < t k)
+    (link : ∀ j k, c j = c k → t j < t k → ∃ l, Prec i.2 l k ∧ t j ≤ t l)
+    (inj : ∀ j k, t j = t k → c j = c k → j = k) :
+    (∀ j : Fin i.1.2.1.length, ¬TransGen (Prec i.2) j j) ∧ IsChains i := by
+  have mono (j k) (h : TransGen (Prec i.2) j k) : c j = c k ∧ t j < t k := by
+    induction h with
+    | single h => exact arc _ _ h
+    | tail _ h ih => exact ⟨ih.1.trans (arc _ _ h).1, ih.2.trans (arc _ _ h).2⟩
+  have path (j k) (hc : c j = c k) (ht : t j < t k) : TransGen (Prec i.2) j k := by
+    induction hm : t k using Nat.strong_induction_on generalizing k with
+    | _ m ih =>
+      obtain ⟨l, hl, le⟩ := link j k hc ht
+      obtain ⟨hcl, hlt⟩ := arc l k hl
+      rcases le.eq_or_lt with eq | lt
+      · exact .single (inj j l eq (hc.trans hcl.symm) ▸ hl)
+      · exact .tail (ih _ (hm ▸ hlt) l (hc.trans hcl.symm) lt rfl) hl
+  have comparable (j k) (hc : c j = c k) :
+      j = k ∨ TransGen (Prec i.2) j k ∨ TransGen (Prec i.2) k j := by
+    rcases lt_trichotomy (t j) (t k) with h | h | h
+    · exact .inr (.inl (path j k hc h))
+    · exact .inl (inj j k h hc)
+    · exact .inr (.inr (path k j hc.symm h))
+  refine ⟨fun j h => lt_irrefl _ (mono j j h).2, fun j a b ha hb => ?_, fun j a b ha hb => ?_⟩
+  · rcases comparable a b ((mono _ _ ha.1).1.symm.trans (mono _ _ hb.1).1) with h | h | h
+    · exact h
+    · exact (hb.2 a ⟨ha.1, h⟩).elim
+    · exact (ha.2 b ⟨hb.1, h⟩).elim
+  · rcases comparable a b ((mono _ _ ha.1).1.trans (mono _ _ hb.1).1.symm) with h | h | h
+    · exact h
+    · exact (ha.2 b ⟨h, hb.1⟩).elim
+    · exact (hb.2 a ⟨h, ha.1⟩).elim
+
+-- Conversely, if the arcs form chains and increase the times `t`, then some labels below the
+-- number of jobs satisfy, together with `t`, the three hypotheses of `chains_of_labels`.
+private theorem labels_of_chains {i : MultipurposeParallelTwoMachinesUnitChainsMakespanInstance}
+    (hc : IsChains i) {t : Fin i.1.2.1.length → ℕ} (inc : ∀ j k, Prec i.2 j k → t j < t k) :
+    ∃ c : Fin i.1.2.1.length → ℕ, (∀ j, c j < i.1.2.1.length) ∧
+      (∀ j k, Prec i.2 j k → c j = c k) ∧
+      (∀ j k, c j = c k → t j < t k → ∃ l, Prec i.2 l k ∧ t j ≤ t l) ∧
+      ∀ j k, t j = t k → c j = c k → j = k := by
+  have mono (j k) (h : TransGen (Prec i.2) j k) : t j < t k := by
+    induction h with
+    | single h => exact inc _ _ h
+    | tail _ h ih => exact ih.trans (inc _ _ h)
+  -- Every path refines to a path of immediate predecessors.
+  have cover (j k : Fin i.1.2.1.length) (h : TransGen (Prec i.2) j k) :
+      TransGen (ImmediatePredecessor i.2) j k := by
+    induction hd : t k - t j using Nat.strong_induction_on generalizing j k with
+    | _ d ih =>
+      by_cases hn : ∃ l, TransGen (Prec i.2) j l ∧ TransGen (Prec i.2) l k
+      · obtain ⟨l, hj, hk⟩ := hn
+        have := mono _ _ hj
+        have := mono _ _ hk
+        exact (ih _ (by omega) _ _ hj rfl).trans (ih _ (by omega) _ _ hk rfl)
+      · exact .single ⟨h, not_exists.mp hn⟩
+  have comparable (j k : Fin i.1.2.1.length) (h : Relation.EqvGen (Prec i.2) j k) :
+      ReflTransGen (ImmediatePredecessor i.2) j k ∨
+        ReflTransGen (ImmediatePredecessor i.2) k j := by
+    induction h with
+    | rel _ _ h => exact .inl (cover _ _ (.single h)).to_reflTransGen
+    | refl => exact .inl .refl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ h₁ h₂ =>
+      rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂
+      · exact .inl (h₁.trans h₂)
+      · rw [← Relation.reflTransGen_swap] at h₁ h₂
+        exact (h₁.total_of_right_unique (by exact fun _ _ _ => hc.2 _ _ _) h₂).symm.imp
+          Relation.reflTransGen_swap.mp Relation.reflTransGen_swap.mp
+      · exact h₁.total_of_right_unique (fun _ _ _ => hc.1 _ _ _) h₂
+      · exact .inr (h₂.trans h₁)
+  have path (j k) (h : ReflTransGen (ImmediatePredecessor i.2) j k) :
+      j = k ∨ t j < t k ∧ ∃ l, Prec i.2 l k ∧ t j ≤ t l := by
+    refine (Relation.reflTransGen_iff_eq_or_transGen.mp h).imp Eq.symm fun h => ?_
+    replace h : TransGen (Prec i.2) j k := Relation.TransGen.lift' id (fun _ _ h => h.1) _ _ h
+    refine ⟨mono _ _ h, ?_⟩
+    cases h with
+    | single h => exact ⟨_, h, le_rfl⟩
+    | tail h' h => exact ⟨_, h, (mono _ _ h').le⟩
+  have key (j k : Fin i.1.2.1.length)
+      (h : (Quot.mk (Prec i.2) j).out.val = (Quot.mk (Prec i.2) k).out.val) :=
+    comparable j k (Quot.eqvGen_exact (by
+      rw [← Quot.out_eq (Quot.mk _ j), Fin.ext h, Quot.out_eq]))
+  refine ⟨fun j => (Quot.mk (Prec i.2) j).out.val, fun j => Fin.isLt _,
+    fun j k h => congrArg (·.out.val) (Quot.sound h), fun j k h ht => ?_, fun j k ht h => ?_⟩
+  all_goals rcases key j k h with h | h <;> rcases path _ _ h with h | ⟨h, l⟩
+  · exact (ht.ne (congrArg t h)).elim
+  · exact l
+  · exact (ht.ne' (congrArg t h)).elim
+  · exact (h.not_gt ht).elim
+  · exact h
+  · exact (h.ne ht).elim
+  · exact h.symm
+  · exact (h.ne' ht).elim
+
+/-! ### Soundness and completeness -/
 
 private def operationEquiv {i : Input} (h : BaseOK i) : Fin (count i) ≃ Operation i.1.1 where
   toFun j := ⟨j, ⟨0, by rw [(h.2.1 _ (List.get_mem _ j)).1]; decide⟩⟩
@@ -120,8 +200,8 @@ private def operationEquiv {i : Input} (h : BaseOK i) : Fin (count i) ≃ Operat
 private theorem unitTime {i : Input} (h : BaseOK i) (t : Operation i.1.1) :
     opLength i.1.1 t = 1 := (h.2.1 _ (List.get_mem _ t.1)).2 _ (List.get_mem _ t.2)
 
-private theorem total {i : Input} (h : BaseOK i) (u : ℕ → ℕ × ℕ) :
-    (∑ t : Operation i.1.1, weight i t.1 * ((u t.1.val).2 + opLength i.1.1 t)) =
+private theorem total {i : Input} (h : BaseOK i) (u : ℕ → ℕ) :
+    (∑ t : Operation i.1.1, weight i t.1 * (u t.1.val + opLength i.1.1 t)) =
       ∑ j ∈ Finset.range (count i), price i u j := by
   rw [← Fin.sum_univ_eq_sum_range]
   symm
@@ -130,33 +210,51 @@ private theorem total {i : Input} (h : BaseOK i) (u : ℕ → ℕ × ℕ) :
   rw [unitTime h]
   rfl
 
-private theorem sound {i : Input} {s : List Row} (hw : BaseOK i) (h : valid i s) :
+-- An instance with an accepted certificate is well formed and feasible.
+private theorem sound {i : Input} {s : List Row} (h : check i s = true) :
     WellFormed i ∧ MPMParallelTwoMachinesUnitChainsWeightedCompletionFeasible i := by
-  obtain ⟨idx, cost⟩ := ledger h
-  have hj (j : Fin (count i)) : j.val < s.length := h.1.1 ▸ j.isLt
-  let u := fun j => (entry s j).2
-  refine ⟨⟨hw, h.2.1.1.trans h.1.1.symm⟩, fun t => (u t.1.val).1, fun t => (u t.1.val).2,
-    ⟨?_, ?_, ?_⟩, ?_, (total hw u).le.trans cost⟩
-  · intro t
-    have hr := h.1.2 _ (hj t.1)
-    rw [List.getD_eq_getElem _ _ t.1.isLt] at hr
-    exact hr _ (List.get_mem _ t.2)
-  · intro t t' hn hm _ _
+  simp only [check, forward, fits, apart, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    List.all_eq_true, List.any_eq_true, List.mem_range, Bool.not_eq_true', decide_eq_false_iff_not,
+    not_lt] at h
+  obtain ⟨⟨⟨⟨hm, hl⟩, arcs⟩, rows⟩, cost⟩ := h
+  have each (j : Fin (count i)) := (rows j j.isLt).1
+  simp only [List.getD_eq_getElem _ _ (Fin.isLt _), ← List.get_eq_getElem] at each
+  obtain ⟨acyclic, chains⟩ := chains_of_labels (i := i.1) (c := fun j => (entry s j).1)
+    (t := fun j => (entry s j).2.2) (fun j k h => ⟨(arcs _ h).1.2, (arcs _ h).2⟩)
+    (fun j k hc ht => by
+      obtain (h | h) | ⟨e, he, hk, le⟩ := ((rows j j.isLt).2 k k.isLt).2
+      · exact (h hc).elim
+      · exact (h.not_gt ht).elim
+      · exact ⟨⟨e.1, (arcs e he).1.1.1⟩, show (e.1, k.val) ∈ i.1.2 from hk ▸ he, le⟩)
+    fun j k ht hc => by
+      obtain (h | h) | h := ((rows j j.isLt).2 k k.isLt).1
+      · exact Fin.ext h
+      · exact (h ht).elim
+      · exact (h.2 hc).elim
+  have hw : BaseOK i := by
+    refine ⟨⟨hm, ?_, ?_, ?_⟩, ?_, ⟨fun e he => (arcs e he).1.1, acyclic⟩, chains⟩ <;>
+      rw [List.forall_mem_iff_get]
+    · exact fun j => List.ne_nil_of_length_pos (by rw [(each j).1]; decide)
+    · exact fun j o ho => List.ne_nil_of_mem ((each j).2 o ho).2
+    · intro j o ho m hmo
+      have := ((each j).2 o ho).1.2 m hmo
+      omega
+    · exact fun j => ⟨(each j).1, fun o ho => ((each j).2 o ho).1.1⟩
+  refine ⟨⟨hw, hl⟩, fun t => (entry s t.1).2.1, fun t => (entry s t.1).2.2,
+    ⟨fun t => ((each t.1).2 _ (List.get_mem _ t.2)).2, ?_, ?_⟩, ?_,
+    (total hw fun j => (entry s j).2.2).le.trans cost⟩
+  · intro t t' hn ha _ _
     rw [unitTime hw, unitTime hw]
-    by_cases ht : (u t.1.val).2 = (u t'.1.val).2
-    · have mem (j : Fin (count i)) : entry s j.val ∈ s := by
-        rw [entry, List.getD_eq_getElem _ _ (hj j)]
-        exact List.getElem_mem _
-      have he := h.2.2.2.1 _ (mem t.1) _ (mem t'.1) (Prod.ext hm ht)
-      rw [idx _ (hj t.1), idx _ (hj t'.1)] at he
-      exact (hn ((operationEquiv hw).symm.injective (Fin.ext he))).elim
-    · exact lt_or_gt_of_ne ht
+    obtain (h | h) | h := ((rows t.1 t.1.isLt).2 t'.1 t'.1.isLt).1
+    · exact (hn ((operationEquiv hw).symm.injective (Fin.ext h))).elim
+    · exact lt_or_gt_of_ne h
+    · exact (h.1 ha).elim
   · intro j k l hk
-    have := (hw.2.1 _ (List.get_mem _ j)).1
+    have := (each j).1
     omega
   · intro t t' hp
     rw [unitTime hw]
-    exact h.2.2.2.2 _ hp
+    exact (arcs _ hp).2
 
 -- Rank the occupied times. A strict inequality between two of them remains strict.
 private theorem ranks {n : ℕ} (t : Fin n → ℕ) :
@@ -175,18 +273,12 @@ private theorem ranks {n : ℕ} (t : Fin n → ℕ) :
       exact Finset.mem_filter.mpr ⟨hx, lt.trans hjk⟩
     · exact lt_irrefl _ (Finset.mem_filter.mp (sub (Finset.mem_filter.mpr ⟨mem j, hjk⟩))).2
 
-private abbrev loose (i : Input) (D : ℕ) :
-    MultipurposeParallelTwoMachinesUnitChainsMakespanInstance :=
-  ((i.1.1.1, i.1.1.2.1, D), i.1.2)
-
-private def small (i : Input) (r : Row) : Prop :=
-  r.1.1 < count i ∧ r.1.2 ≤ bound i ∧ r.2.1 ≤ 2 ∧ r.2.2 < count i
-
+-- A well-formed feasible instance has an accepted certificate with one row per job, whose labels
+-- and start times are below the number of jobs and whose machines are at most `2`.
 private theorem complete {i : Input} (hw : WellFormed i)
-    (hf : MPMParallelTwoMachinesUnitChainsWeightedCompletionFeasible i)
-    {D : ℕ} (hd : count i ≤ D) :
-    MultipurposeParallelTwoMachinesUnitChainsMakespanFeasible (loose i D) ∧
-      ∃ s, valid i s ∧ ∀ r ∈ s, small i r := by
+    (hf : MPMParallelTwoMachinesUnitChainsWeightedCompletionFeasible i) :
+    ∃ s, check i s = true ∧ s.length = count i ∧
+      ∀ r ∈ s, r.1 < count i ∧ r.2.1 ≤ 2 ∧ r.2.2 < count i := by
   obtain ⟨a, t, hs, hp, hc⟩ := hf
   let e := operationEquiv hw.1
   obtain ⟨b, hb, mono⟩ := ranks (fun j => t (e j))
@@ -195,416 +287,95 @@ private theorem complete {i : Input} (hw : WellFormed i)
     apply mono
     change t (e (e.symm p)) < t (e (e.symm q))
     simpa only [Equiv.apply_symm_apply] using (show t p < t q from h)
-  have excl (p q : Operation i.1.1) (hn : p ≠ q) (ha : a p = a q) : b p.1 ≠ b q.1 := by
-    have pos (r) : 0 < opLength i.1.1 r := by rw [unitTime hw.1]; decide
-    exact (hs.2.1 p q hn ha (pos p) (pos q)).elim (fun h => (inc p q h).ne)
-      (fun h => (inc q p h).ne')
-  constructor
-  · refine ⟨a, fun p => b p.1, ⟨hs.1, ?_, ?_⟩, ?_, ?_⟩
-    · intro p q hn ha _ _
-      change b p.1 + opLength i.1.1 p ≤ b q.1 ∨ b q.1 + opLength i.1.1 q ≤ b p.1
-      rw [unitTime hw.1, unitTime hw.1]
-      exact lt_or_gt_of_ne (excl p q hn ha)
-    · intro j k l hkl
-      have := (hw.1.2.1 _ (List.get_mem _ j)).1
-      change l.val = k.val + 1 at hkl
-      omega
-    · intro p q h
-      change b p.1 + opLength i.1.1 p ≤ b q.1
-      rw [unitTime hw.1]
-      exact inc p q (hp p q h)
-    · intro p
-      change b p.1 + opLength i.1.1 p ≤ D
-      rw [unitTime hw.1]
-      exact (hb p.1).1.trans_le hd
-  let u (j : ℕ) := if h : j < count i then (a (e ⟨j, h⟩), b ⟨j, h⟩) else (0, 0)
-  have hu (j : Fin (count i)) : u j.val = (a (e j), b j) := by simp [u]
-  let subtotal (j : ℕ) := ∑ k ∈ Finset.range j, price i u k
-  have cap (j) (hj : j ≤ count i) : subtotal j ≤ bound i := by
-    refine (Finset.sum_le_sum_of_subset (f := price i u) (Finset.range_mono hj)).trans ?_
-    rw [← total hw.1]
-    refine le_trans (Finset.sum_le_sum fun p _ => ?_) hc
-    rw [hu p.1]
-    apply Nat.mul_le_mul_left
-    apply Nat.add_le_add_right
-    have h := (hb (e.symm p)).2
-    rw [Equiv.apply_symm_apply] at h
-    exact h
-  let row (j : Fin (count i)) : Row := ((j.val, subtotal j.val), u j.val)
-  let s := List.ofFn row
+  have arc (j k) (h : Prec i.1.2 j k) : b j < b k := inc (e j) (e k) (hp (e j) (e k) h)
+  obtain ⟨c, hcn, hca, link, inj⟩ := labels_of_chains hw.1.2.2.2 arc
+  let s := List.ofFn fun j => (c j, a (e j), b j)
   have len : s.length = count i := List.length_ofFn
-  have atRow (j : Fin (count i)) : entry s j.val = row j := by
-    rw [entry, List.getD_eq_getElem _ _ (show j.val < s.length by rw [len]; exact j.isLt)]
+  have atRow (j : Fin (count i)) : entry s j.val = (c j, a (e j), b j) := by
+    rw [entry, List.getD_eq_getElem _ _ (len.symm ▸ j.isLt)]
     exact List.getElem_ofFn _
-  refine ⟨s, ⟨⟨len.symm, ?_⟩, ⟨hw.2.trans len.symm, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
-  · rw [len]
-    intro j hj
-    let k : Fin (count i) := ⟨j, hj⟩
-    rw [atRow k, List.getD_eq_getElem _ _ hj]
-    intro o ho
-    obtain ⟨l, rfl⟩ := List.get_of_mem ho
-    have eq : (⟨k, l⟩ : Operation i.1.1) = e k := (e.apply_symm_apply ⟨k, l⟩).symm
-    change (u k.val).1 ∈ eligible i.1.1 ⟨k, l⟩
-    rw [hu, eq]
-    exact hs.1 _
-  · rw [len]
-    intro j hj
-    rw [atRow ⟨j, hj⟩]
-    change if j + 1 < s.length then (entry s (j+1)).1.1 = j + 1 ∧
-      subtotal j + price i u j ≤ (entry s (j+1)).1.2 else subtotal j + price i u j ≤ bound i
-    have succ : subtotal j + price i u j = subtotal (j+1) := (Finset.sum_range_succ _ _).symm
-    rw [len, succ]
-    split
-    · rw [atRow ⟨j+1, ‹_›⟩]
-      exact ⟨rfl, le_rfl⟩
-    · exact cap _ hj
-  · by_cases h : 0 < count i
-    · rw [atRow ⟨0, h⟩]
-    · rw [entry, List.getD_eq_default _ _ (by omega)]
-  · intro r hr q hq he
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hq
-    change u j.val = u k.val at he
-    rw [hu, hu, Prod.mk.injEq] at he
-    by_cases h : j = k
-    · rw [h]
-    · exact (excl _ _ (e.injective.ne h) he.1 he.2).elim
-  · intro p h
-    obtain ⟨hj, hk⟩ := hw.1.2.2.1.1 p h
-    let j : Fin (count i) := ⟨p.1, hj⟩
-    let k : Fin (count i) := ⟨p.2, hk⟩
-    rw [atRow j, atRow k]
-    change (u j.val).2 < (u k.val).2
-    rw [hu, hu]
-    exact inc _ _ (hp (e j) (e k) h)
-  · intro r hr
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    have hm := (hw.1.1.2.2.2 _ (List.get_mem _ j) _ (List.get_mem _ (e j).2) _ (hs.1 (e j))).2
-    rw [hw.1.1.1] at hm
-    refine ⟨j.isLt, cap _ j.isLt.le, ?_⟩
-    change (u j.val).1 ≤ 2 ∧ (u j.val).2 < count i
-    rw [hu]
-    exact ⟨hm, (hb j).1⟩
-
-/-! ### Checking the schedule on raw frames -/
-
-private abbrev pack (a b : Bits) := delimit a ++ b
-private abbrev readTwo (x : Bits) := (decodeNat (firstFrame x), decodeNat (afterFrame x))
-private def readRow (x : Bits) : Row := (readTwo (firstFrame x), readTwo (afterFrame x))
-private abbrev jobsAndBound (x : Bits) := afterFrame (firstFrame (firstFrame x))
-
-private def fitsRaw (_ job r : Bits) : Bool :=
-  allF (fun m o => anyF (fun a b => decide (decodeNat a = decodeNat b)) m (afterFrame o))
-    (firstFrame (afterFrame r)) job
-
-private def chargeRaw (c w r : Bits) : Bool :=
-  let s := firstFrame c
-  let k := encodeNat ((readRow r).1.1 + 1)
-  let cost := (readRow r).1.2 + decodeNat w * ((readRow r).2.2 + 1)
-  if frameLt k s then
-    decide ((readRow (frameAt k s)).1.1 = decodeNat k) &&
-      !decide ((readRow (frameAt k s)).1.2 < cost)
-  else !decide (decodeNat (afterFrame c) < cost)
-
-private def separate (r q : Bits) : Bool :=
-  !(decide ((readRow r).2.1 = (readRow q).2.1) && decide ((readRow r).2.2 = (readRow q).2.2)) ||
-    decide ((readRow r).1.1 = (readRow q).1.1)
-
-private def forward (s e : Bits) : Bool :=
-  decide ((readRow (frameAt (firstFrame e) s)).2.2 < (readRow (frameAt (afterFrame e) s)).2.2)
-
-private def checkRows (x s : Bits) : Bool :=
-  all2 fitsRaw [] (firstFrame (jobsAndBound x)) s &&
-  all2 chargeRaw (pack s (afterFrame (jobsAndBound x))) (afterFrame x) s &&
-  decide ((readRow (frameAt [] s)).1.1 = 0) &&
-  allF (fun u r => allF separate r u) s s && allF forward s (afterFrame (firstFrame x))
-
-private theorem readTwo_eq {x : Bits} {p : ℕ × ℕ} (h : bitDecode x = some p) : readTwo x = p :=
-  Prod.ext (Option.some.inj (decode_pair_fields h).1) (Option.some.inj (decode_pair_fields h).2)
-
-private theorem readRow_eq {x : Bits} {r : Row} (h : bitDecode x = some r) : readRow x = r :=
-  Prod.ext (readTwo_eq (decode_pair_fields h).1) (readTwo_eq (decode_pair_fields h).2)
-
-private theorem lookup {y : Bits} {s : List Row} (hy : bitDecode y = some s) (j : Bits) :
-    readRow (frameAt j y) = entry s (decodeNat j) := by
-  by_cases hj : decodeNat j < s.length
-  · rw [entry, List.getD_eq_getElem _ _ hj, readRow_eq (frameAt_decode hy hj)]
-  change (undelimitBlocks y).bind (List.mapM bitDecode) = some s at hy
-  obtain ⟨bs, hb, hbs⟩ := Option.bind_eq_some_iff.mp hy
-  have hl := length_eq_of_mapM_eq_some bitDecode hbs
-  rw [entry, List.getD_eq_default _ _ (by omega), frameAt, hb]
-  change readRow (bs.getD (decodeNat j) []) = _
-  rw [List.getD_eq_default _ _ (by omega)]
-  rfl
-
-private theorem zipped {α : Type} [BitstringEncoding α] {x y c : Bits}
-    {xs : List α} {s : List Row} (hx : bitDecode x = some xs) (hy : bitDecode y = some s)
-    (d : α) (Q : α → Row → Prop) {P : Bits → Bits → Bits → Bool}
-    (h : ∀ a b v r, bitDecode a = some v → bitDecode b = some r → (P c a b = true ↔ Q v r)) :
-    all2 P c x y = true ↔ xs.length = s.length ∧ ∀ j < s.length, Q (xs.getD j d) (entry s j) := by
-  classical
-  rw [all2_decode (Q := fun v r => decide (Q v r)) hx hy fun a b v r ha hb =>
-    Bool.eq_iff_iff.mpr (by rw [decide_eq_true_eq, h a b v r ha hb])]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.forall_mem_iff_getElem]
-  refine and_congr_right fun hl => forall_congr' fun j => ?_
-  by_cases hj : j < s.length
-  · have hv : j < xs.length := hl.symm ▸ hj
-    have hz : j < (xs.zip s).length := by simp [hl, hj]
-    simp only [hz, hj, forall_const, List.getElem_zip, entry, List.getD_eq_getElem _ _ hv,
-      List.getD_eq_getElem _ _ hj]
-    exact ⟨fun h => h True.intro, fun h _ => h⟩
-  · simp [List.length_zip, hl, hj]
-
-private theorem fitsRaw_iff {a b : Bits} {v : Job} {r : Row} (ha : bitDecode a = some v)
-    (hb : bitDecode b = some r) : fitsRaw [] a b = true ↔ fits v r := by
-  unfold fitsRaw fits
-  rw [allF_decode (Q := fun o => decide (r.2.1 ∈ o.2)) ha]
-  · simp
-  intro p o hp
-  rw [anyF_decode (Q := fun m => decide (r.2.1 = m)) (decode_pair_fields hp).2]
-  · apply Bool.eq_iff_iff.mpr
-    simp
-  intro q m hq
-  have hm : decodeNat q = m := Option.some.inj hq
-  have hr : decodeNat (firstFrame (afterFrame b)) = r.2.1 :=
-    congrArg (fun z => z.2.1) (readRow_eq hb)
-  rw [hm, hr]
-
-private theorem chargeRaw_iff {a b y z : Bits} {s : List Row} {K w : ℕ} {r : Row}
-    (hy : bitDecode y = some s) (hz : bitDecode z = some K)
-    (ha : bitDecode a = some w) (hb : bitDecode b = some r) :
-    chargeRaw (pack y z) a b = true ↔ charge s K w r := by
-  have hw : decodeNat a = w := Option.some.inj ha
-  have hk : decodeNat z = K := Option.some.inj hz
-  simp only [chargeRaw, pack, firstFrame_delimit, afterFrame_delimit, readRow_eq hb,
-    hw, hk, frameLt_decode hy, lookup hy, decode_encodeNat, decide_eq_true_eq, charge]
-  split <;> simp [not_lt]
-
-private theorem checkRows_iff {x y : Bits} {i : Input} {s : List Row}
-    (hx : bitDecode x = some i) (hy : bitDecode y = some s) :
-    checkRows x y = true ↔ valid i s := by
-  classical
-  obtain ⟨hm, hw⟩ := decode_pair_fields hx
-  obtain ⟨hb, he⟩ := decode_pair_fields hm
-  obtain ⟨hj, hk⟩ := decode_pair_fields (decode_pair_fields hb).2
-  let sep (r : Row) := ∀ q ∈ s, r.2 = q.2 → r.1.1 = q.1.1
-  have hs : allF (fun u r => allF separate r u) y y = s.all fun r => decide (sep r) := by
-    refine allF_decode hy fun p r hp => ?_
-    rw [allF_decode (Q := fun q => decide (r.2 = q.2 → r.1.1 = q.1.1)) hy]
-    · apply Bool.eq_iff_iff.mpr
-      simp only [List.all_eq_true, decide_eq_true_eq, sep]
-    intro t q ht
-    apply Bool.eq_iff_iff.mpr
-    simp [separate, readRow_eq hp, readRow_eq ht, Prod.ext_iff, imp_iff_not_or]
-  have hf : allF forward y (afterFrame (firstFrame x)) = i.1.2.all fun e =>
-      decide ((entry s e.1).2.2 < (entry s e.2).2.2) := by
-    refine allF_decode he fun p e hp => ?_
-    have h₁ : decodeNat (firstFrame p) = e.1 := congrArg Prod.fst (readTwo_eq hp)
-    have h₂ : decodeNat (afterFrame p) = e.2 := congrArg Prod.snd (readTwo_eq hp)
-    rw [forward, lookup hy, lookup hy, h₁, h₂]
-  unfold checkRows
-  simp only [Bool.and_eq_true, jobsAndBound, zipped hj hy [] fits (P := fitsRaw)
-    (c := []) (fun _ _ _ _ => fitsRaw_iff), zipped hw hy 0 (charge s (bound i))
-    (P := chargeRaw) (c := pack y (afterFrame (jobsAndBound x)))
-    (fun _ _ _ _ => chargeRaw_iff hy hk), hs, hf, lookup hy, decide_eq_true_eq,
-    List.all_eq_true, valid, and_assoc]
-  rfl
-
-/-! ### Running time -/
-
-private theorem polyCharge : IsPolyTime fun z => chargeRaw (firstFrame z)
-    (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have c := F.comp F
-  have r := A.comp A
-  have one := polyConst [true]
-  have k := polyEncodeAdd ((r.comp F).comp F) one
-  have prod := polyEncodeMul (A.comp F) (polyEncodeAdd ((r.comp A).comp A) one)
-  have cost := polyEncodeAdd ((r.comp F).comp A) prod
-  have nxt := (polyFrameAt k c).comp F
-  have check := polyIteB (polyFrameLt k c)
-    (combine Bool.and (polyNatEq (nxt.comp F) k) (polyNotB (polyNatLt (nxt.comp A) cost)))
-    (polyNotB (polyNatLt (F.comp A) cost))
-  convert check using 2 with z
-  simp only [Function.comp_apply, decode_encodeNat, show decodeNat [true] = 1 from rfl,
-    chargeRaw, readRow, readTwo]
-  split <;> apply Bool.eq_iff_iff.mpr <;>
-    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq]
-  · exact and_congr Iff.rfl decide_eq_false_iff_not
-  · exact decide_eq_false_iff_not
-
-private theorem polyRows {x s : Bits → Bits} (hx : IsPolyTime x) (hs : IsPolyTime s) :
-    IsPolyTime fun z => checkRows (x z) (s z) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have fit : IsPolyTime fun z => fitsRaw (firstFrame z) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z)) := by
-    apply polyAllF _ (((A.comp A).comp A).comp F) (A.comp F)
-    exact polyAnyF (P := fun a b => decide (decodeNat a = decodeNat b)) (polyNatEq F A) F (A.comp A)
-  have sep : IsPolyTime fun z => separate (firstFrame z) (afterFrame z) :=
-    combine Bool.or (polyNotB (combine Bool.and
-      (polyNatEq ((F.comp A).comp F) ((A.comp A).comp F))
-      (polyNatEq ((F.comp A).comp A) ((A.comp A).comp A))))
-      (polyNatEq ((F.comp F).comp F) ((A.comp F).comp F))
-  have arcs : IsPolyTime fun z => forward (firstFrame z) (afterFrame z) :=
-    polyNatLt (((polyFrameAt (A.comp F) F).comp A).comp A)
-      (((polyFrameAt (A.comp A) F).comp A).comp A)
-  have data := ((hx.comp F).comp F).comp A
-  have eligibleRows := polyAll2 (P := fitsRaw) fit (polyConst []) (data.comp F) hs
-  have costs := polyAll2 (P := chargeRaw) polyCharge (polyPack hs (data.comp A)) (hx.comp A) hs
-  have start := polyNatEq (((polyFrameAt (polyConst []) hs).comp F).comp F) (polyConst [])
-  have disjoint := polyAllF (P := fun u r => allF separate r u)
-    (polyAllF (P := separate) sep A F) hs hs
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and eligibleRows costs) start) disjoint) (polyAllF arcs hs ((hx.comp F).comp A))
-
--- Ending the deadline payload with a one gives a canonical number at least as large as
--- the input length. No arithmetic on the (possibly very large) deadline is needed here.
-private def makespanInput (x : Bits) : Bits :=
-  pack (pack (firstFrame (firstFrame (firstFrame x)))
-    (pack (firstFrame (jobsAndBound x)) (x ++ [true]))) (afterFrame (firstFrame x))
-
-private theorem polyMakespan : IsPolyTime makespanInput := by
-  have self : IsPolyTime (id : Bits → Bits) :=
-    polyFromRaw (f := unframeBits) (polyBlocks [] (fun b => [b]) (fun _ => [])) unframeBits_encode
-  have m := polyFirstFrame.comp polyFirstFrame
-  exact polyPack (polyPack (m.comp polyFirstFrame)
-    (polyPack ((m.comp polyAfterFrame).comp polyFirstFrame) (polyAppend self (polyConst [true]))))
-    (polyFirstFrame.comp polyAfterFrame)
-
-private theorem pack_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {x y : Bits} {a : α} {b : β} (ha : bitDecode x = some a) (hb : bitDecode y = some b) :
-    bitDecode (pack x y) = some (a, b) := by
-  change (match undelimit (delimit x ++ y) with
-    | none => none
-    | some (p, q) => match bitDecode (α := α) p, bitDecode (α := β) q with
-      | some u, some v => some (u, v)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  simp [ha, hb]
-
-private theorem makespan_decode {x : Bits} {i : Input} (hx : bitDecode x = some i) :
-    bitDecode (makespanInput x) = some (loose i (decodeNat (x ++ [true]))) := by
-  obtain ⟨hm, he⟩ := decode_pair_fields (decode_pair_fields hx).1
-  obtain ⟨hn, hd⟩ := decode_pair_fields hm
-  exact pack_decode (pack_decode hn (pack_decode (decode_pair_fields hd).1 rfl)) he
-
-private def verify (p : Polynomial ℕ) (V : Bits × Bits → Bool) (q : Bits × Bits) : Bool :=
-  let y := firstFrame q.2
-  let w := afterFrame q.2
-  (bitDecode (α := Input) q.1).isSome && (bitDecode (α := List Row) y).isSome &&
-    checkRows q.1 y && decide (w.length ≤ p.eval q.1.length) && V (q.1, w)
-
-private theorem polyVerify (p : Polynomial ℕ) {V : Bits × Bits → Bool} (hv : IsPolyTime V) :
-    IsPolyTime (verify p V) := by
-  have raw : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp raw
-  have cert := polyAfterFrame.comp raw
-  have y := cert.comp polyFirstFrame
-  have w := cert.comp polyAfterFrame
-  have n := polyDecodable_nat
-  have pair := polyDecodable_prod n n
-  have jobs := polyDecodable_list (polyDecodable_list (polyDecodable_prod n (polyDecodable_list n)))
-  have inst : PolyDecodable Input := polyDecodable_prod (polyDecodable_prod
-    (polyDecodable_prod n (polyDecodable_prod jobs n)) (polyDecodable_list pair))
-    (polyDecodable_list n)
-  have rows : PolyDecodable (List Row) := polyDecodable_list (polyDecodable_prod pair pair)
-  have checks := combine Bool.and (combine Bool.and (inst _ x) (rows _ y)) (polyRows x y)
-  have size := (polyPair (x.comp (polySize p)) w).comp polyLengthLe
-  refine polyFromRaw (combine Bool.and (combine Bool.and checks size) ((polyPair x w).comp hv)) ?_
-  rintro ⟨a, b⟩
-  have henc : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [henc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    List.length_replicate, verify]
-
-/-! ### Witness size and correctness -/
-
-open Cslib.Complexity.FramedCNF in
-private theorem sizes {x : Bits} {i : Input} (hx : bitDecode x = some i) :
-    count i ≤ x.length ∧ (bound i).size ≤ x.length + 1 ∧ count i ≤ decodeNat (x ++ [true]) := by
-  have hd := (decode_pair_fields (decode_pair_fields (decode_pair_fields hx).1).1).2
-  have length : (jobsAndBound x).length ≤ x.length := by
-    have := length_frames x
-    have := length_frames (firstFrame x)
-    have := length_frames (firstFrame (firstFrame x))
-    unfold jobsAndBound
+  have two {j o m} (ho : o ∈ i.1.1.2.1.get j) (h : m ∈ o.2) : m = 1 ∨ m = 2 := by
+    have := hw.1.1.2.2.2 _ (List.get_mem _ j) o ho m h
+    rw [hw.1.1.1] at this
     omega
-  have hc := (decoded_fst_list_length_le hd).trans length
-  have hs := length_normalizeNat_le (afterFrame (jobsAndBound x))
-  have hk : decodeNat (afterFrame (jobsAndBound x)) = bound i :=
-    Option.some.inj (decode_pair_fields hd).2
-  rw [normalizeNat_eq_encode_decode, hk, BinaryNatEncoding.length_encodeNat] at hs
-  have big : (decodeNat (x ++ [true])).size = x.length + 1 := by
-    rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
-    simp [normalizeNat]
-  have hle : (decodeNat (x ++ [true])).size ≤ decodeNat (x ++ [true]) :=
-    Nat.size_le.mpr Nat.lt_two_pow_self
-  have := length_afterFrame_le (jobsAndBound x)
-  change count i ≤ x.length at hc
-  exact ⟨hc, by omega, by omega⟩
-
-private theorem rows_size {i : Input} {s : List Row} {B : ℕ} (hn : count i ≤ B)
-    (hk : (bound i).size ≤ B) (ht : 2 ≤ B) (hs : ∀ r ∈ s, small i r) :
-    (bitEncode s).length ≤ s.length * (18 * B + 9) := by
-  induction s with
-  | nil => exact Nat.zero_le _
-  | cons r s ih =>
-    obtain ⟨⟨hj, hc, hm, hb⟩, tail⟩ := List.forall_mem_cons.mp hs
-    have size (n : ℕ) (h : n ≤ B) : n.size ≤ B :=
-      (show n.size ≤ n from Nat.size_le.mpr Nat.lt_two_pow_self).trans h
-    have hi := size _ (hj.le.trans hn)
-    have hp := (Nat.size_le_size hc).trans hk
-    have ha := size _ (hm.trans ht)
-    have hs' := size _ (hb.le.trans hn)
-    specialize ih tail
-    change (delimit (delimit (bitEncode r.1) ++ bitEncode r.2) ++ bitEncode s).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.succ_mul s.length]
-    omega
-
-private noncomputable def allowance (p : Polynomial ℕ) : Polynomial ℕ :=
-  let B := Polynomial.X + Polynomial.C 2
-  Polynomial.C 2 * (B * (Polynomial.C 18 * B + Polynomial.C 9)) + 1 + p
+  refine ⟨s, ?_, len, fun r hr => ?_⟩
+  · simp only [check, forward, fits, apart, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+      List.all_eq_true, List.any_eq_true, List.mem_range, Bool.not_eq_true',
+      decide_eq_false_iff_not, not_lt]
+    refine ⟨⟨⟨⟨hw.1.1.1, hw.2⟩, fun p h => ?_⟩, fun j hj => ⟨?_, fun k hk => ⟨?_, ?_⟩⟩⟩, ?_⟩
+    · obtain ⟨hj, hk⟩ := hw.1.2.2.1.1 p h
+      rw [atRow ⟨p.1, hj⟩, atRow ⟨p.2, hk⟩]
+      exact ⟨⟨⟨hj, hk⟩, hca ⟨p.1, hj⟩ ⟨p.2, hk⟩ h⟩, arc ⟨p.1, hj⟩ ⟨p.2, hk⟩ h⟩
+    · rw [atRow ⟨j, hj⟩, List.getD_eq_getElem _ _ hj]
+      obtain ⟨h₁, h₂⟩ := hw.1.2.1 _ (List.get_mem _ ⟨j, hj⟩)
+      refine ⟨h₁, fun o ho => ⟨⟨h₂ o ho, fun m hm => two (j := ⟨j, hj⟩) ho hm⟩, ?_⟩⟩
+      obtain ⟨l, rfl⟩ := List.get_of_mem ho
+      rw [show e ⟨j, hj⟩ = ⟨⟨j, hj⟩, l⟩ from e.apply_symm_apply ⟨⟨j, hj⟩, l⟩]
+      exact hs.1 _
+    · rw [atRow ⟨j, hj⟩, atRow ⟨k, hk⟩]
+      by_cases h : j = k
+      · exact .inl (.inl h)
+      by_cases ht : b ⟨j, hj⟩ = b ⟨k, hk⟩
+      · refine .inr ⟨fun ha => ?_, fun hc => h (congrArg Fin.val (inj _ _ ht hc))⟩
+        have pos (r) : 0 < opLength i.1.1 r := by rw [unitTime hw.1]; decide
+        exact (hs.2.1 _ _ (fun he => h (congrArg (fun p => p.1.val) he)) ha (pos _) (pos _)).elim
+          (fun h => (inc _ _ h).ne ht) fun h => (inc _ _ h).ne' ht
+      · exact .inl (.inr ht)
+    · rw [atRow ⟨j, hj⟩, atRow ⟨k, hk⟩]
+      by_cases hc : c ⟨j, hj⟩ = c ⟨k, hk⟩
+      · by_cases ht : b ⟨j, hj⟩ < b ⟨k, hk⟩
+        · obtain ⟨l, hl, le⟩ := link _ _ hc ht
+          exact .inr ⟨_, hl, rfl, by rw [atRow l]; exact le⟩
+        · exact .inl (.inr (not_lt.mp ht))
+      · exact .inl (.inl hc)
+    · refine (total hw.1 fun j => (entry s j).2.2).ge.trans (le_trans ?_ hc)
+      refine Finset.sum_le_sum fun p _ => Nat.mul_le_mul_left _ (Nat.add_le_add_right ?_ _)
+      rw [atRow p.1]
+      exact (hb p.1).2.trans_eq (congrArg t (e.apply_symm_apply p))
+  · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
+    exact ⟨hcn j, (two (List.get_mem _ (e j).2) (hs.1 (e j))).elim (·.trans_le (by decide)) (·.le),
+      (hb j).1⟩
 
 /-- **`PMPM2|chains; p_i=1|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem mpmParallelTwoMachinesUnitChainsWeightedCompletion_mem_NP :
     mpmParallelTwoMachinesUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨p, V, hv, spec⟩ := comp_mem_NP
-    multipurposeParallelTwoMachinesUnitChainsMakespan_mem_NP polyMakespan
-  refine ⟨allowance p, verify p V, polyVerify p hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [mpmParallelTwoMachinesUnitChainsWeightedCompletionDec, hx, verify]
-  | some i =>
-    specialize spec x
-    simp only [Function.comp_apply, multipurposeParallelTwoMachinesUnitChainsMakespanDec,
-      makespan_decode hx, decide_eq_true_eq] at spec
-    simp only [mpmParallelTwoMachinesUnitChainsWeightedCompletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hn, hk, hd⟩ := sizes hx
-      obtain ⟨feas, s, ok, hs⟩ := complete hw hf hd
-      obtain ⟨w, len, acc⟩ := spec.mp ⟨hw.1, feas⟩
-      refine ⟨pack (bitEncode s) w, ?_, ?_⟩
-      · let B := x.length + 2
-        have hr := rows_size (B := B) (by unfold B; omega) (by unfold B; omega)
-          (by unfold B; omega) hs
-        have sl : s.length ≤ B := ok.1.1.symm.le.trans (hn.trans (by unfold B; omega))
-        have h := hr.trans (Nat.mul_le_mul_right _ sl)
-        simp only [pack, List.length_append, length_delimit, allowance, Polynomial.eval_add,
-          Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one]
-        exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 h) 1) len
-      · have hc := (checkRows_iff hx (bitDecode_bitEncode s)).mpr ok
-        simp [verify, pack, firstFrame_delimit, afterFrame_delimit, hx, hc, len, acc]
-    · rintro ⟨w, -, ha⟩
-      cases hy : bitDecode (α := List Row) (firstFrame w) with
-      | none => simp [verify, hy] at ha
-      | some s =>
-        simp only [verify, hx, hy, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-          decide_eq_true_eq] at ha
-        obtain ⟨⟨rows, len⟩, acc⟩ := ha
-        exact sound (spec.mpr ⟨_, len, acc⟩).1 ((checkRows_iff hx hy).mp rows)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧
+      MPMParallelTwoMachinesUnitChainsWeightedCompletionFeasible i)
+    (polyCanonical_prod (polyCanonical_prod (polyCanonical_prod cn (polyCanonical_prod
+      (polyCanonical_list (polyCanonical_list (polyCanonical_prod cn (polyCanonical_list cn)))) cn))
+      (polyCanonical_list (polyCanonical_prod cn cn))) (polyCanonical_list cn))
+    (polyDecodable_prod (polyDecodable_prod (polyDecodable_prod dn (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_list (polyDecodable_prod dn (polyDecodable_list dn)))) dn))
+      (polyDecodable_list (polyDecodable_prod dn dn))) (polyDecodable_list dn))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn)))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn)))
+    (fun x => ?_) polyRaw_check (fun _ _ => sound)
+    (Polynomial.X * (10 * (Polynomial.X + 2) + 5)) fun i h => ?_
+  · cases h : bitDecode (α := Input) x <;>
+      simp [mpmParallelTwoMachinesUnitChainsWeightedCompletionDec, h]
+  obtain ⟨s, hs, hl, small⟩ := complete h.1 h.2
+  have hn : count i ≤ (bitEncode i).length := (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le i.1.1.2).trans ((PolyRaw.length_encode_snd_le i.1.1).trans
+      ((PolyRaw.length_encode_fst_le i.1).trans (PolyRaw.length_encode_fst_le i))))
+  have size (m : ℕ) (h : m ≤ count i + 2) : (bitEncode m).length ≤ (bitEncode i).length + 2 := by
+    have := Cslib.Complexity.PolyTimeKit.size_le_self m
+    rw [BinaryNatEncoding.length_bitEncode]
+    omega
+  refine ⟨s, hs, (PolyRaw.length_encode_list_le s (5 * ((bitEncode i).length + 2) + 2)
+    fun r hr => ?_).trans ?_⟩
+  · obtain ⟨h₁, h₂, h₃⟩ := small r hr
+    have := size r.1 (by omega)
+    have := size r.2.1 (by omega)
+    have := size r.2.2 (by omega)
+    rw [PolyRaw.length_encode_prod r, PolyRaw.length_encode_prod r.2]
+    omega
+  · rw [hl]
+    refine (Nat.mul_le_mul_right _ hn).trans_eq ?_
+    simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_ofNat]
+    ring
 
 end MetaMathlibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion
