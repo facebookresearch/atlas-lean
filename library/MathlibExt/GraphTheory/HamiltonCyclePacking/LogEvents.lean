@@ -83,8 +83,23 @@ theorem pr_not_scattered_le {n t : ℕ} {p Q : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1
   let P₄ : Fin n × Fin n × Fin n × Fin n → Finset (Sym2 (Fin n)) → Prop := fun a S =>
     ({s(a.1, a.2.1), s(a.2.1, a.2.2.1), s(a.2.2.1, a.2.2.2), s(a.2.2.2, a.1)} :
       Finset (Sym2 (Fin n))) ⊆ S ∧ ∀ y ∈ ({a.1} : Finset (Fin n)), #{u | s(y, u) ∈ S} ≤ t
-  have c5 : ∀ a b c d e : Fin n, #({a, b, c, d, e} : Finset (Fin n)) ≤ 3 + 2 := fun a b c d e =>
-    (card_insert_le _ _).trans (Nat.succ_le_succ card_le_four)
+  -- a configuration of four pairs along a walk `x, c, z, d, y`, closed when `x = y`
+  have walk : ∀ x y c z d : Fin n, [x, c, z, d].Nodup → [y, c, z, d].Nodup →
+      pr (completeBoard n) p (fun S =>
+        ({s(x, c), s(c, z), s(z, d), s(d, y)} : Finset (Sym2 (Fin n))) ⊆ S ∧
+          ∀ v ∈ ({x, y} : Finset (Fin n)), #{u | s(v, u) ∈ S} ≤ t) ≤
+        p ^ 4 * Q ^ #({x, y} : Finset (Fin n)) := by
+    intro x y c z d hx hy
+    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_iff,
+      List.nodup_nil, and_true] at hx hy
+    have h2 : #({s(x, c), s(c, z), s(z, d), s(d, y)} : Finset (Sym2 (Fin n))) = 4 := by
+      rw [card_insert_of_notMem, card_insert_of_notMem, card_pair] <;>
+        simp only [mem_insert, mem_singleton, ne_eq, Sym2.eq_iff] <;> grind
+    rw [← h2]
+    refine hconf {x, y, c, z, d} {x, y} _ (fun e he => ?_) (by simp) (by intro w; simp; tauto)
+      ((card_insert_le _ _).trans (Nat.succ_le_succ card_le_four))
+    simp only [mem_insert, mem_singleton] at he
+    rcases he with rfl | rfl | rfl | rfl <;> refine mem_completeBoard.mpr ?_ <;> grind
   have b₁ : ∀ a ∈ I₁, pr (completeBoard n) p (P₁ a) ≤ p * Q ^ 2 := by
     intro a ha
     have h2 : a.1 ≠ a.2 := (mem_filter.mp ha).2
@@ -109,79 +124,12 @@ theorem pr_not_scattered_le {n t : ℕ} {p Q : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1
   have b₃ : ∀ a ∈ I₃, pr (completeBoard n) p (P₃ a) ≤ p ^ 4 * Q ^ 2 := by
     rintro ⟨x, y, c, z, d⟩ ha
     have h2 : [x, y, c, z, d].Nodup := (mem_filter.mp ha).2
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_iff,
-      List.nodup_nil, and_true] at h2
-    obtain ⟨⟨h3, h4, h5, h6⟩, ⟨h7, h8, h9⟩, ⟨h10, h11⟩, h12⟩ := h2
-    have h13 := hconf {x, y, c, z, d} {x, y} {s(x, c), s(c, z), s(z, d), s(d, y)}
-      (by
-        intro e he
-        simp only [mem_insert, mem_singleton] at he
-        rcases he with rfl | rfl | rfl | rfl <;> refine mem_completeBoard.mpr ?_
-        · exact h4
-        · exact h10
-        · exact h12
-        · exact fun h => h9 h.symm)
-      (by simp) (by intro w; simp; tauto) (c5 _ _ _ _ _)
-    have h14 : #({s(x, c), s(c, z), s(z, d), s(d, y)} : Finset (Sym2 (Fin n))) = 4 := by
-      rw [card_insert_of_notMem, card_insert_of_notMem, card_pair]
-      · intro h
-        rcases Sym2.eq_iff.mp h with ⟨h, -⟩ | ⟨h, -⟩
-        · exact h12 h
-        · exact h8 h.symm
-      · simp only [mem_insert, mem_singleton, not_or]
-        constructor <;> intro h <;> rcases Sym2.eq_iff.mp h with ⟨h, h'⟩ | ⟨h, h'⟩
-        · exact h10 h
-        · exact h11 h
-        · exact h11 h
-        · exact h7 h.symm
-      · simp only [mem_insert, mem_singleton, not_or]
-        refine ⟨?_, ?_, ?_⟩ <;> intro h <;> rcases Sym2.eq_iff.mp h with ⟨h, h'⟩ | ⟨h, h'⟩
-        · exact h4 h
-        · exact h5 h
-        · exact h5 h
-        · exact h6 h
-        · exact h6 h
-        · exact h3 h
-    rw [h14, card_pair h3] at h13
-    exact h13
+    have h3 := walk x y c z d (h2.sublist (by simp)) h2.of_cons
+    rwa [card_pair fun h => by simp [h] at h2] at h3
   have b₄ : ∀ a ∈ I₄, pr (completeBoard n) p (P₄ a) ≤ p ^ 4 * Q := by
     rintro ⟨x, c, z, d⟩ ha
     have h2 : [x, c, z, d].Nodup := (mem_filter.mp ha).2
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, not_false_iff,
-      List.nodup_nil, and_true] at h2
-    obtain ⟨⟨h3, h4, h5⟩, ⟨h6, h7⟩, h8⟩ := h2
-    have h13 := hconf {x, c, z, d} {x} {s(x, c), s(c, z), s(z, d), s(d, x)}
-      (by
-        intro e he
-        simp only [mem_insert, mem_singleton] at he
-        rcases he with rfl | rfl | rfl | rfl <;> refine mem_completeBoard.mpr ?_
-        · exact h3
-        · exact h6
-        · exact h8
-        · exact fun h => h5 h.symm)
-      (by simp) (by intro w; simp; tauto) (card_le_four.trans (by norm_num))
-    have h14 : #({s(x, c), s(c, z), s(z, d), s(d, x)} : Finset (Sym2 (Fin n))) = 4 := by
-      rw [card_insert_of_notMem, card_insert_of_notMem, card_pair]
-      · intro h
-        rcases Sym2.eq_iff.mp h with ⟨h, -⟩ | ⟨h, -⟩
-        · exact h8 h
-        · exact h4 h.symm
-      · simp only [mem_insert, mem_singleton, not_or]
-        constructor <;> intro h <;> rcases Sym2.eq_iff.mp h with ⟨h, h'⟩ | ⟨h, h'⟩
-        · exact h6 h
-        · exact h7 h
-        · exact h7 h
-        · exact h3 h.symm
-      · simp only [mem_insert, mem_singleton, not_or]
-        refine ⟨?_, ?_, ?_⟩ <;> intro h <;> rcases Sym2.eq_iff.mp h with ⟨h, h'⟩ | ⟨h, h'⟩
-        · exact h3 h
-        · exact h4 h
-        · exact h4 h
-        · exact h5 h
-        · exact h5 h
-        · exact h7 h'
-    rw [h14, card_singleton, pow_one] at h13
-    exact h13
+    simpa [P₄] using walk x x c z d h2 h2
   have hcard : ∀ {ι : Type} [Fintype ι] (I : Finset ι) (N : ℕ), Fintype.card ι = N →
       ∀ b : ℝ, 0 ≤ b →
       (#I : ℝ) * b ≤ (N : ℝ) * b := fun I N hN b hb => by
@@ -203,29 +151,27 @@ theorem pr_not_scattered_le {n t : ℕ} {p Q : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1
   obtain ⟨e₁, e₂, e₃, e₄⟩ := hall
   have hne : ∀ x y, s(x, y) ∈ S → x ≠ y := fun x y h => mem_completeBoard.mp (hS h)
   have low : ∀ x ∈ lowSet S t, #{u | s(x, u) ∈ S} ≤ t := fun x hx => mem_lowSet.mp hx
+  have low₂ : ∀ x ∈ lowSet S t, ∀ y ∈ lowSet S t, ∀ z ∈ ({x, y} : Finset (Fin n)),
+      #{u | s(z, u) ∈ S} ≤ t := by
+    intro x hx y hy z hz
+    rw [mem_insert, mem_singleton] at hz
+    rcases hz with rfl | rfl
+    · exact low _ hx
+    · exact low _ hy
   have k₁ : ∀ x ∈ lowSet S t, ∀ y ∈ lowSet S t, s(x, y) ∉ S := by
     intro x hx y hy h
-    refine e₁ ⟨(x, y), mem_filter.mpr ⟨mem_univ _, hne x y h⟩, ?_, ?_⟩
-    · intro e he; rw [mem_singleton] at he; exact he ▸ h
-    · intro z hz
-      rw [mem_insert, mem_singleton] at hz
-      rcases hz with rfl | rfl
-      · exact low _ hx
-      · exact low _ hy
+    refine e₁ ⟨(x, y), mem_filter.mpr ⟨mem_univ _, hne x y h⟩, ?_, low₂ x hx y hy⟩
+    intro e he; rw [mem_singleton] at he; exact he ▸ h
   have k₂ : ∀ v, ∀ x ∈ lowSet S t, ∀ y ∈ lowSet S t, s(x, v) ∈ S → s(y, v) ∈ S → x = y := by
     intro v x hx y hy h h'
     by_contra hxy
-    refine e₂ ⟨(x, y, v), mem_filter.mpr ⟨mem_univ _, hxy, hne _ _ h, hne _ _ h'⟩, ?_, ?_⟩
-    · intro e he
-      rw [mem_insert, mem_singleton] at he
-      rcases he with rfl | rfl
-      · exact h
-      · exact h'
-    · intro z hz
-      rw [mem_insert, mem_singleton] at hz
-      rcases hz with rfl | rfl
-      · exact low _ hx
-      · exact low _ hy
+    refine e₂ ⟨(x, y, v), mem_filter.mpr ⟨mem_univ _, hxy, hne _ _ h, hne _ _ h'⟩, ?_,
+      low₂ x hx y hy⟩
+    intro e he
+    rw [mem_insert, mem_singleton] at he
+    rcases he with rfl | rfl
+    · exact h
+    · exact h'
   refine hno ⟨k₁, fun v => card_le_one.mpr fun x hx y hy => ?_, fun a ha => card_le_one.mpr
     fun c hc d hd => ?_⟩
   · obtain ⟨h2, h3⟩ := mem_filter.mp hx
@@ -242,38 +188,21 @@ theorem pr_not_scattered_le {n t : ℕ} {p Q : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1
     have had := hne _ _ h4
     have hyc : y ≠ c := fun h => k₁ x hx y hy (h ▸ h3)
     have hxd : x ≠ d := fun h => k₁ y hy x hx (h ▸ h5)
+    have hsub : ({s(x, c), s(c, a), s(a, d), s(d, y)} : Finset (Sym2 (Fin n))) ⊆ S := by
+      intro e he
+      simp only [mem_insert, mem_singleton] at he
+      rcases he with rfl | rfl | rfl | rfl
+      · exact h3
+      · rw [Sym2.eq_swap]; exact h2
+      · exact h4
+      · rw [Sym2.eq_swap]; exact h5
     by_cases hxy : x = y
     · subst hxy
-      refine e₄ ⟨(x, c, a, d), mem_filter.mpr ⟨mem_univ _, ?_⟩, ?_, ?_⟩
-      · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-          not_false_iff,
-          List.nodup_nil, and_true]
-        exact ⟨⟨hxc, hxa, hxd⟩, ⟨hac.symm, hcd⟩, had⟩
-      · intro e he
-        simp only [mem_insert, mem_singleton] at he
-        rcases he with rfl | rfl | rfl | rfl
-        · exact h3
-        · rw [Sym2.eq_swap]; exact h2
-        · exact h4
-        · rw [Sym2.eq_swap]; exact h5
+      refine e₄ ⟨(x, c, a, d), mem_filter.mpr ⟨mem_univ _, ?_⟩, hsub, ?_⟩
+      · simp [*, hac.symm]
       · intro z hz; rw [mem_singleton] at hz; exact hz ▸ low _ hx
-    · refine e₃ ⟨(x, y, c, a, d), mem_filter.mpr ⟨mem_univ _, ?_⟩, ?_, ?_⟩
-      · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-          not_false_iff,
-          List.nodup_nil, and_true]
-        exact ⟨⟨hxy, hxc, hxa, hxd⟩, ⟨hyc, hya, hyd⟩, ⟨hac.symm, hcd⟩, had⟩
-      · intro e he
-        simp only [mem_insert, mem_singleton] at he
-        rcases he with rfl | rfl | rfl | rfl
-        · exact h3
-        · rw [Sym2.eq_swap]; exact h2
-        · exact h4
-        · rw [Sym2.eq_swap]; exact h5
-      · intro z hz
-        rw [mem_insert, mem_singleton] at hz
-        rcases hz with rfl | rfl
-        · exact low _ hx
-        · exact low _ hy
+    · refine e₃ ⟨(x, y, c, a, d), mem_filter.mpr ⟨mem_univ _, ?_⟩, hsub, low₂ x hx y hy⟩
+      simp [*, hac.symm]
 
 /-- The pairs inside a set of vertices. -/
 noncomputable def pairsIn {n : ℕ} (U : Finset (Fin n)) : Finset (Sym2 (Fin n)) :=
