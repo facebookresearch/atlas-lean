@@ -57,10 +57,28 @@ private theorem natCast_cpow_I_mul_eq {n : ℕ} (hn : 0 < n) (u : ℝ) :
   push_cast
   ring_nf
 
+private lemma dirichlet_eq_sum_cexp {N : ℕ} (hN : 1 ≤ N) (b : ℕ → ℂ) (u : ℝ) :
+    ∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * u) =
+      ∑ n ∈ Finset.Icc N (2 * N), b n * cexp (↑(Real.log n * u) * I) := by
+  refine Finset.sum_congr rfl fun n hn => ?_
+  rw [natCast_cpow_I_mul_eq (hN.trans (Finset.mem_Icc.mp hn).1)]
+
+private lemma integral_add_const_window {f : ℝ → ℝ} {t r : ℝ}
+    (hf : IntervalIntegrable f volume (t - r) (t + r)) (c : ℝ) :
+    ∫ u in (t - r)..(t + r), (f u + c) = (∫ u in (t - r)..(t + r), f u) + 2 * r * c := by
+  rw [intervalIntegral.integral_add hf intervalIntegrable_const,
+    intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
+private lemma card_dyadic_le {N : ℕ} (hN : 1 ≤ N) :
+    ((Finset.Icc N (2 * N)).card : ℝ) ≤ 2 * N := by
+  rw [Nat.card_Icc]
+  exact_mod_cast (show 2 * N + 1 - N ≤ 2 * N by omega)
+
 -- `T^{η j} ≥ T^{101}` once `j ≥ 101/η`.
 private theorem rpow_le_pow_ceil {T η : ℝ} (hT : 1 ≤ T) (hη : 0 < η) :
     T ^ (101 : ℝ) ≤ (T ^ η) ^ ⌈101 / η⌉₊ := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
+  rw [← Real.rpow_mul_natCast (by linarith)]
   refine Real.rpow_le_rpow_of_exponent_le hT ?_
   have := Nat.le_ceil (101 / η)
   rw [div_le_iff₀ hη] at this
@@ -97,11 +115,7 @@ public theorem localAverageBound : LocalAverageBound := by
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hT : 1 ≤ T := hN1.trans hNT
   have hTη : 1 ≤ T ^ η := Real.one_le_rpow hT hη.le
-  have hD : ∀ u : ℝ, ∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * u) =
-      ∑ n ∈ Finset.Icc N (2 * N), b n * cexp (↑(Real.log n * u) * I) := fun u =>
-    Finset.sum_congr rfl fun n hn => by
-      rw [natCast_cpow_I_mul_eq (by have := (Finset.mem_Icc.mp hn).1; omega)]
-  simp_rw [hD]
+  simp_rw [dirichlet_eq_sum_cexp hN b]
   set F : ℝ → ℝ := fun u => ‖∑ n ∈ Finset.Icc N (2 * N), b n * cexp (↑(Real.log n * u) * I)‖
     with hF
   have hlam : ∀ n ∈ Finset.Icc N (2 * N),
@@ -119,13 +133,9 @@ public theorem localAverageBound : LocalAverageBound := by
     (T ^ η) (by linarith)
   rw [mul_one, one_mul] at key
   have hS : ∑ n ∈ Finset.Icc N (2 * N), ‖b n‖ ≤ 2 * T := by
-    calc ∑ n ∈ Finset.Icc N (2 * N), ‖b n‖ ≤ ∑ n ∈ Finset.Icc N (2 * N), (1 : ℝ) :=
-          Finset.sum_le_sum fun n _ => hb n
-      _ = N + 1 := by
-          rw [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul, mul_one]
-          push_cast [show 2 * N + 1 - N = N + 1 by omega]
-          ring
-      _ ≤ 2 * T := by linarith
+    refine (Finset.sum_le_card_nsmul _ _ 1 fun n _ => hb n).trans ?_
+    rw [nsmul_eq_mul, mul_one]
+    exact (card_dyadic_le hN).trans (by gcongr)
   have htail := tail_le hB0 hS hT (rpow_le_pow_ceil hT hη)
   have hFint : IntervalIntegrable F volume (t - T ^ η) (t + T ^ η) := by
     refine Continuous.intervalIntegrable ?_ _ _
@@ -133,17 +143,12 @@ public theorem localAverageBound : LocalAverageBound := by
     fun_prop
   have hint0 : 0 ≤ ∫ u in (t - T ^ η)..(t + T ^ η), F u :=
     intervalIntegral.integral_nonneg (by linarith) fun u _ => norm_nonneg _
-  have hsplit : ∫ u in (t - T ^ η)..(t + T ^ η), (F u + C * T ^ (-100 : ℝ)) =
-      (∫ u in (t - T ^ η)..(t + T ^ η), F u) + 2 * T ^ η * (C * T ^ (-100 : ℝ)) := by
-    rw [intervalIntegral.integral_add hFint intervalIntegrable_const,
-      intervalIntegral.integral_const, smul_eq_mul]
-    ring
   have hCA : A ≤ C := (le_max_left _ _).trans (le_max_left _ _)
   have hCB : 2 * B ≤ C := (le_max_right _ _).trans (le_max_left _ _)
   have hC1 : 1 ≤ C := le_max_right _ _
   have hTneg : 0 ≤ T ^ (-100 : ℝ) := by positivity
   change F t ≤ C * ∫ u in (t - T ^ η)..(t + T ^ η), (F u + C * T ^ (-100 : ℝ))
-  rw [hsplit]
+  rw [integral_add_const_window hFint]
   have h2 : 2 * B ≤ C * (2 * T ^ η * C) := by
     have h3 : C ≤ C * C := le_mul_of_one_le_right (by linarith) hC1
     have h4 : C * C ≤ C * (2 * T ^ η * C) := by
@@ -212,9 +217,7 @@ public theorem expSumLocalAverageBound : ExpSumLocalAverageBound := by
     rw [inv_le_iff_one_le_mul₀ hc0] at this
     linarith
   set w : ℝ := T ^ η' / (2 * c * T) with hw
-  have hTη' : T ^ η' ≤ T := by
-    calc T ^ η' ≤ T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hT (by linarith)
-      _ = T := Real.rpow_one T
+  have hTη' : T ^ η' ≤ T := Real.rpow_le_self_of_one_le hT (by linarith)
   have hw0 : 0 < w := by positivity
   have hw1 : w ≤ 1 := by
     rw [hw, div_le_one (by positivity)]
@@ -261,25 +264,18 @@ public theorem expSumLocalAverageBound : ExpSumLocalAverageBound := by
       exact lt_of_lt_of_le (by positivity) hv'.1
     simp only [hG, expSum_eq_of_pos W hpos]
   -- Step 3: enlarge the window.
+  have hwindow (z : ℝ) (hz : |z| ≤ w) : |v * Real.exp z - v| ≤ T ^ η / T := by
+    calc |v * Real.exp z - v| = v * |Real.exp z - 1| := by
+          rw [← mul_sub_one, abs_mul, abs_of_pos hv0]
+      _ ≤ c * (2 * |z|) := mul_le_mul hvc (Real.abs_exp_sub_one_le (hz.trans hw1))
+          (abs_nonneg _) hc0.le
+      _ ≤ c * (2 * w) := by gcongr
+      _ = T ^ η' / T := by rw [hw]; field_simp
+      _ ≤ T ^ η / T := div_le_div_of_nonneg_right hTηη hT0.le
   have hlow : v - T ^ η / T ≤ v * Real.exp (-w) := by
-    have := Real.abs_exp_sub_one_le (x := -w) (by rw [abs_neg, abs_of_pos hw0]; exact hw1)
-    rw [abs_neg, abs_of_pos hw0] at this
-    have h5 : v * (1 - Real.exp (-w)) ≤ c * (2 * w) := by
-      have : 1 - Real.exp (-w) ≤ 2 * w := by linarith [neg_abs_le (Real.exp (-w) - 1)]
-      exact mul_le_mul hvc this (by linarith [Real.exp_le_one_iff.mpr (by linarith : -w ≤ 0)])
-        hc0.le
-    have h6 : c * (2 * w) = T ^ η' / T := by rw [hw]; field_simp
-    have h7 : T ^ η' / T ≤ T ^ η / T := div_le_div_of_nonneg_right hTηη hT0.le
-    nlinarith
+    linarith [(abs_le.mp (hwindow (-w) (by rw [abs_neg, abs_of_pos hw0]))).1]
   have hupp : v * Real.exp w ≤ v + T ^ η / T := by
-    have := Real.abs_exp_sub_one_le (x := w) (by rw [abs_of_pos hw0]; exact hw1)
-    rw [abs_of_pos hw0] at this
-    have h5 : v * (Real.exp w - 1) ≤ c * (2 * w) := by
-      have : Real.exp w - 1 ≤ 2 * w := (le_abs_self _).trans this
-      exact mul_le_mul hvc this (by linarith [Real.add_one_le_exp w]) hc0.le
-    have h6 : c * (2 * w) = T ^ η' / T := by rw [hw]; field_simp
-    have h7 : T ^ η' / T ≤ T ^ η / T := div_le_div_of_nonneg_right hTηη hT0.le
-    nlinarith
+    linarith [(abs_le.mp (hwindow w (abs_of_pos hw0).le)).2]
   have hmid : v * Real.exp (-w) ≤ v * Real.exp w :=
     mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) hv0.le
   have h3 : ∫ v' in (v * Real.exp (-w))..(v * Real.exp w), ‖expSum W v'‖ ≤
@@ -355,7 +351,7 @@ private theorem sum_norm_sq_shift_le {N : ℕ} (hN : 1 ≤ N) {b : ℕ → ℂ}
   have hD2 : ∀ y : ℝ, ((‖∑ n ∈ S, b n * (n : ℂ) ^ (I * ↑y)‖ ^ 2 : ℝ) : ℂ) =
       ∑ n₁ ∈ S, ∑ n₂ ∈ S, b n₁ * starRingEnd ℂ (b n₂) * cexp (↑(y * L n₁ n₂) * I) := by
     intro y
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, map_sum, Finset.sum_mul_sum]
+    rw [ofReal_norm_sq, map_sum, Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun n₁ h₁ => Finset.sum_congr rfl fun n₂ h₂ => ?_
     rw [natCast_cpow_I_mul_eq (hpos n₁ h₁), natCast_cpow_I_mul_eq (hpos n₂ h₂), map_mul,
       cexp_conj]
@@ -416,32 +412,35 @@ private theorem sum_norm_sq_shift_le {N : ℕ} (hN : 1 ≤ N) {b : ℕ → ℂ}
 
 /-! ### Lemma 11.4 -/
 
+-- Integrate `(t * f + g)² ≥ 0` and bound the discriminant of the resulting quadratic.
+private lemma sq_intervalIntegral_mul_le {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : IntervalIntegrable (fun x => f x ^ 2) volume a b)
+    (hfg : IntervalIntegrable (fun x => f x * g x) volume a b)
+    (hg : IntervalIntegrable (fun x => g x ^ 2) volume a b) :
+    (∫ x in a..b, f x * g x) ^ 2 ≤ (∫ x in a..b, f x ^ 2) * ∫ x in a..b, g x ^ 2 := by
+  have h (t : ℝ) : 0 ≤ (∫ x in a..b, f x ^ 2) * (t * t) +
+      2 * (∫ x in a..b, f x * g x) * t + ∫ x in a..b, g x ^ 2 := by
+    rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_add (hf.mul_const _)
+        ((hfg.const_mul _).mul_const _), ← intervalIntegral.integral_add
+        ((hf.mul_const _).add ((hfg.const_mul _).mul_const _)) hg]
+    exact intervalIntegral.integral_nonneg hab fun x _ => by nlinarith [sq_nonneg (t * f x + g x)]
+  have hd := discrim_le_zero h
+  unfold discrim at hd
+  linarith
+
 -- Cauchy–Schwarz on an interval: `(∫ f)² ≤ (b - a) ∫ f²`.
 private theorem sq_intervalIntegral_le {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : IntervalIntegrable f volume a b)
     (hf2 : IntervalIntegrable (fun x => f x ^ 2) volume a b) :
     (∫ x in a..b, f x) ^ 2 ≤ (b - a) * ∫ x in a..b, f x ^ 2 := by
-  rcases hab.eq_or_lt with h | h
-  · subst h; simp
-  have hba : 0 < b - a := by linarith
-  set J := ∫ x in a..b, f x with hJ
-  set m := J / (b - a) with hm
-  have hle : ∫ x in a..b, (2 * m * f x - m ^ 2) ≤ ∫ x in a..b, f x ^ 2 :=
-    intervalIntegral.integral_mono_on hab ((hf.const_mul _).sub intervalIntegrable_const) hf2
-      fun x _ => by nlinarith [sq_nonneg (f x - m)]
-  rw [intervalIntegral.integral_sub (hf.const_mul _) intervalIntegrable_const,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul] at hle
-  have e : 2 * m * J - (b - a) * m ^ 2 = J ^ 2 / (b - a) := by rw [hm]; field_simp; ring
-  rw [e, div_le_iff₀ hba] at hle
-  linarith
+  simpa only [one_mul, one_pow, intervalIntegral.integral_const, smul_eq_mul, mul_one] using
+    sq_intervalIntegral_mul_le (f := fun _ => 1) (g := f) hab intervalIntegrable_const
+      (by simpa only [one_mul] using hf) hf2
 
 private theorem continuous_dirichlet (N : ℕ) (hN : 1 ≤ N) (b : ℕ → ℂ) :
     Continuous fun y : ℝ => ∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * ↑y) := by
-  have : (fun y : ℝ => ∑ n ∈ Finset.Icc N (2 * N), b n * (n : ℂ) ^ (I * ↑y)) =
-      fun y : ℝ => ∑ n ∈ Finset.Icc N (2 * N), b n * cexp (↑(Real.log n * y) * I) :=
-    funext fun y => Finset.sum_congr rfl fun n hn => by
-      rw [natCast_cpow_I_mul_eq (by have := (Finset.mem_Icc.mp hn).1; omega)]
-  rw [this]
+  simp_rw [dirichlet_eq_sum_cexp hN b]
   fun_prop
 
 private theorem expSum_one (W : Finset ℝ) : expSum W 1 = W.card := by
@@ -474,7 +473,6 @@ public theorem energyCubicMomentBound_of_localAverageBound (h : LocalAverageBoun
   have hη₁0 : 0 < η₁ := lt_min (by linarith) one_pos
   obtain ⟨C₀, hC₀⟩ := h η₁ hη₁0
   set C₁ : ℝ := |C₀| with hC₁
-  have hC₁0 : 0 ≤ C₁ := abs_nonneg _
   refine ⟨48 * C₁ ^ 2 + 24 * C₁ ^ 4, fun N b σ T T₀ W hN hNT hb hW hsep hlarge => ?_⟩
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hN0 : (0 : ℝ) < N := by linarith
@@ -486,11 +484,9 @@ public theorem energyCubicMomentBound_of_localAverageBound (h : LocalAverageBoun
   have hD0 : ∀ y, 0 ≤ D y := fun y => norm_nonneg _
   set ρ : ℝ := T ^ η₁ with hρ
   have hρ1 : 1 ≤ ρ := Real.one_le_rpow hT hη₁0.le
-  have hρT : ρ ≤ T := by
-    calc ρ ≤ T ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hT (min_le_right _ _)
-      _ = T := Real.rpow_one T
+  have hρT : ρ ≤ T := Real.rpow_le_self_of_one_le hT (min_le_right _ _)
   have hρ2 : ρ ^ 2 ≤ T ^ η := by
-    rw [hρ, ← Real.rpow_natCast, ← Real.rpow_mul hT0.le]
+    rw [hρ, ← Real.rpow_mul_natCast hT0.le]
     exact Real.rpow_le_rpow_of_exponent_le hT (by push_cast; linarith [min_le_left (η / 2) 1])
   have hTη : 1 ≤ T ^ η := Real.one_le_rpow hT hη.le
   have hTneg : T ^ (-100 : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hT (by norm_num)
@@ -507,16 +503,11 @@ public theorem energyCubicMomentBound_of_localAverageBound (h : LocalAverageBoun
     intro t a hat
     have hloc := hC₀ N b T t hN hNT hb
     have hint : IntervalIntegrable D volume (t - ρ) (t + ρ) := hDc.intervalIntegrable _ _
-    have hsplit : ∫ u in (t - ρ)..(t + ρ), (D u + C₀ * T ^ (-100 : ℝ)) =
-        (∫ u in (t - ρ)..(t + ρ), D u) + 2 * ρ * (C₀ * T ^ (-100 : ℝ)) := by
-      rw [intervalIntegral.integral_add hint intervalIntegrable_const,
-        intervalIntegral.integral_const, smul_eq_mul]
-      ring
     have hI0 : 0 ≤ ∫ u in (t - ρ)..(t + ρ), D u :=
       intervalIntegral.integral_nonneg (by linarith) fun u _ => hD0 u
     set I₁ := ∫ u in (t - ρ)..(t + ρ), D u with hI₁
     change D t ≤ C₀ * ∫ u in (t - ρ)..(t + ρ), (D u + C₀ * T ^ (-100 : ℝ)) at hloc
-    rw [hsplit] at hloc
+    rw [integral_add_const_window hint] at hloc
     have hb1 : D t ≤ C₁ * I₁ + 2 * C₁ ^ 2 := by
       have h1 : C₀ * I₁ ≤ C₁ * I₁ := mul_le_mul_of_nonneg_right (le_abs_self _) hI0
       have h2 : C₀ * (2 * ρ * (C₀ * T ^ (-100 : ℝ))) ≤ 2 * C₁ ^ 2 := by
@@ -534,8 +525,7 @@ public theorem energyCubicMomentBound_of_localAverageBound (h : LocalAverageBoun
       have hat' := abs_le.mp hat
       refine intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
         (Filter.Eventually.of_forall fun y => sq_nonneg (D y)) ((hDc.pow 2).intervalIntegrable _ _)
-    have hsq : D t ^ 2 ≤ 2 * (C₁ * I₁) ^ 2 + 2 * (2 * C₁ ^ 2) ^ 2 := by
-      nlinarith [hD0 t, sq_nonneg (C₁ * I₁ - 2 * C₁ ^ 2), mul_nonneg hC₁0 hI0]
+    have hsq := (pow_le_pow_left₀ (hD0 t) hb1 2).trans add_sq_le
     have h4 : (C₁ * I₁) ^ 2 ≤ C₁ ^ 2 * (2 * ρ * ∫ y in (a - 2 * ρ)..(a + 2 * ρ), D y ^ 2) := by
       rw [mul_pow]
       exact mul_le_mul_of_nonneg_left (hCS.trans (mul_le_mul_of_nonneg_left hmono
@@ -548,7 +538,7 @@ public theorem energyCubicMomentBound_of_localAverageBound (h : LocalAverageBoun
     have h1 : (N : ℝ) ^ σ ≤ D t := hlarge t ht
     have h2 : ((N : ℝ) ^ σ) ^ 2 ≤ D t ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
     have h3 : (N : ℝ) ^ (-2 * σ) * ((N : ℝ) ^ σ) ^ 2 = 1 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul hN0.le, ← Real.rpow_add hN0]
+      rw [← Real.rpow_mul_natCast hN0.le, ← Real.rpow_add hN0]
       convert Real.rpow_zero (N : ℝ) using 2
       push_cast
       ring
@@ -673,18 +663,7 @@ private theorem separated_filter_floor_emod {W : Finset ℝ} (hsep : Separated W
     have := Int.abs_sub_lt_one_of_floor_eq_floor h
     linarith
   have hdvd : (K : ℤ) ∣ ⌊t⌋ - ⌊s⌋ := Int.ModEq.dvd (hsj.trans htj.symm)
-  obtain ⟨m, hm⟩ := hdvd
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    apply hfl
-    linarith
-  have hKm : (K : ℝ) ≤ |((⌊t⌋ - ⌊s⌋ : ℤ) : ℝ)| := by
-    rw [hm, Int.cast_mul, abs_mul, Int.cast_natCast, abs_of_nonneg (by positivity)]
-    have : (1 : ℝ) ≤ |(m : ℝ)| := by
-      rw [← Int.cast_abs]
-      exact_mod_cast Int.one_le_abs hm0
-    nlinarith [Nat.cast_nonneg (α := ℝ) K]
-  have hK1 : (1 : ℝ) ≤ K := by rw [hK]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) ⌈X⌉₊]
+  have hKm := (Int.cast_le (R := ℝ)).mpr (Int.le_abs_of_dvd (sub_ne_zero.mpr hfl.symm) hdvd)
   have hXK : X ≤ (K : ℝ) - 1 := by
     rw [hK]; push_cast; linarith [Nat.le_ceil X]
   have fs1 := Int.floor_le s
@@ -692,13 +671,9 @@ private theorem separated_filter_floor_emod {W : Finset ℝ} (hsep : Separated W
   have ft1 := Int.floor_le t
   have ft2 := Int.lt_floor_add_one t
   push_cast at hKm
-  rcases le_or_gt 0 ((⌊t⌋ : ℝ) - ⌊s⌋) with h | h
-  · rw [abs_of_nonneg h] at hKm
-    rw [abs_sub_comm, abs_of_nonneg (by linarith)]
-    linarith
-  · rw [abs_of_neg h] at hKm
-    rw [abs_of_nonneg (by linarith)]
-    linarith
+  rcases le_abs.mp hKm with h | h
+  · exact (show X ≤ -(s - t) by linarith).trans (neg_le_abs _)
+  · exact (show X ≤ s - t by linarith).trans (le_abs_self _)
 
 -- The second moment bound transferred from `T^ε`-separated to `1`-separated sets.
 private theorem exists_l2_bound_of_one_separated (h82 : ExpSumL2Bound) {ε : ℝ} (hε : 0 < ε)
@@ -799,23 +774,13 @@ private theorem le_abs_div_sub_div {n₁ n₂ m₁ m₂ : ℕ} {B : ℝ} (hn₂ 
     Nat.mul_dvd_mul (Nat.gcd_dvd_left _ _) (hg ▸ Nat.gcd_dvd_right m₁ m₂)
   have hdvd2 : d * d ∣ m₁ * n₂ :=
     Nat.mul_dvd_mul (hg ▸ Nat.gcd_dvd_left m₁ m₂) (Nat.gcd_dvd_right _ _)
-  have hdvd : ((d * d : ℕ) : ℤ) ∣ |((n₁ * m₂ : ℕ) : ℤ) - ((m₁ * n₂ : ℕ) : ℤ)| :=
-    (dvd_abs _ _).mpr (dvd_sub (Int.natCast_dvd_natCast.mpr hdvd1)
-      (Int.natCast_dvd_natCast.mpr hdvd2))
-  have hle : ((d * d : ℕ) : ℤ) ≤ |((n₁ * m₂ : ℕ) : ℤ) - ((m₁ * n₂ : ℕ) : ℤ)| :=
-    Int.le_of_dvd (abs_pos.mpr hcross) hdvd
-  have hle' : (d : ℝ) ^ 2 ≤ |(n₁ : ℝ) * m₂ - m₁ * n₂| := by
-    have := (Int.cast_le (R := ℝ)).mpr hle
-    push_cast at this
-    nlinarith [this]
-  have hB : (0 : ℝ) < B := hn₂'.trans_le hnB
+  have hdvd := dvd_sub (Int.natCast_dvd_natCast.mpr hdvd1) (Int.natCast_dvd_natCast.mpr hdvd2)
+  have hle := (Int.cast_le (R := ℝ)).mpr (Int.le_abs_of_dvd hcross hdvd)
+  push_cast at hle
   rw [div_sub_div _ _ hn₂'.ne' hm₂'.ne', abs_div, abs_of_pos (mul_pos hn₂' hm₂'),
-    div_le_div_iff₀ (by positivity) (mul_pos hn₂' hm₂')]
-  have hnm : (n₂ : ℝ) * m₂ ≤ B ^ 2 := by nlinarith
-  calc (d : ℝ) ^ 2 * (n₂ * m₂) ≤ |(n₁ : ℝ) * m₂ - n₂ * m₁| * B ^ 2 := by
-        rw [show (n₂ : ℝ) * m₁ = m₁ * n₂ by ring]
-        exact mul_le_mul hle' hnm (by positivity) (abs_nonneg _)
-    _ = _ := rfl
+    mul_comm (n₂ : ℝ) (m₁ : ℝ), sq, sq]
+  exact div_le_div₀ (abs_nonneg _) hle (mul_pos hn₂' hm₂')
+    (mul_le_mul hnB hmB hm₂'.le (hn₂'.le.trans hnB))
 
 -- Pairs `(n₁, n₂) ∈ [N, 2N]²` with `gcd = d` whose fraction lies in a window of length `2h`.
 private theorem card_gcd_window_le {N : ℕ} (hN : 1 ≤ N) {d : ℕ} (hd : 1 ≤ d) {h y : ℝ}
@@ -965,30 +930,15 @@ private theorem integral_cube_le {f : ℝ → ℝ} {a b A E : ℝ} (hab : a ≤ 
     (hf4 : IntervalIntegrable (fun x => f x ^ 4) volume a b) (hA : 0 < A) (hE : 0 < E)
     (h2 : ∫ x in a..b, f x ^ 2 ≤ A) (h4 : ∫ x in a..b, f x ^ 4 ≤ E) :
     ∫ x in a..b, f x ^ 3 ≤ Real.sqrt A * Real.sqrt E := by
-  have hsA : 0 < Real.sqrt A := Real.sqrt_pos.mpr hA
-  have hsE : 0 < Real.sqrt E := Real.sqrt_pos.mpr hE
-  set l := Real.sqrt E / Real.sqrt A with hl
-  have hl0 : 0 < l := div_pos hsE hsA
-  have hpt : ∀ x, f x ^ 3 ≤ (l * f x ^ 2 + f x ^ 4 / l) / 2 := fun x => by
-    have : (l * f x ^ 2 + f x ^ 4 / l) / 2 - f x ^ 3 = f x ^ 2 * (f x - l) ^ 2 / (2 * l) := by
-      field_simp; ring
-    have h0 : 0 ≤ f x ^ 2 * (f x - l) ^ 2 / (2 * l) := by positivity
-    linarith
-  calc ∫ x in a..b, f x ^ 3 ≤ ∫ x in a..b, (l * f x ^ 2 + f x ^ 4 / l) / 2 :=
-        intervalIntegral.integral_mono_on hab hf3
-          (((hf2.const_mul l).add (hf4.div_const l)).div_const 2) fun x _ => hpt x
-    _ = (l * (∫ x in a..b, f x ^ 2) + (∫ x in a..b, f x ^ 4) / l) / 2 := by
-        rw [intervalIntegral.integral_div, intervalIntegral.integral_add (hf2.const_mul l)
-          (hf4.div_const l), intervalIntegral.integral_const_mul, intervalIntegral.integral_div]
-    _ ≤ (l * A + E / l) / 2 := by gcongr
-    _ = Real.sqrt A * Real.sqrt E := by
-        rw [hl]
-        have hA' : A = Real.sqrt A ^ 2 := (Real.sq_sqrt hA.le).symm
-        have hE' : E = Real.sqrt E ^ 2 := (Real.sq_sqrt hE.le).symm
-        rw [hA', hE']
-        field_simp
-        rw [Real.sqrt_sq hsA.le, Real.sqrt_sq hsE.le]
-        ring
+  have h3 (x : ℝ) : f x * f x ^ 2 = f x ^ 3 := (pow_succ' _ 2).symm
+  have h4' (x : ℝ) : (f x ^ 2) ^ 2 = f x ^ 4 := (pow_mul _ 2 2).symm
+  have hcs := sq_intervalIntegral_mul_le (f := f) (g := fun x => f x ^ 2) hab hf2
+    (by simpa only [h3] using hf3) (by simpa only [h4'] using hf4)
+  simp only [h3, h4'] at hcs
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, Real.sq_sqrt hA.le, Real.sq_sqrt hE.le]
+  exact hcs.trans (mul_le_mul h2 h4 (intervalIntegral.integral_nonneg hab fun x _ =>
+    by positivity) hA.le)
 
 /-! ### Lemma 11.8 -/
 
@@ -1003,16 +953,18 @@ private theorem card_le_energy (W : Finset ℝ) : (W.card : ℝ) ≤ energy W :=
     · simpa using congrArg Prod.fst h
   exact_mod_cast this
 
--- `(x + y)³ ≤ 4 (x³ + y³)` for `x, y ≥ 0`.
-private theorem add_pow_three_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    (x + y) ^ 3 ≤ 4 * (x ^ 3 + y ^ 3) := by
-  nlinarith [mul_nonneg (add_nonneg hx hy) (sq_nonneg (x - y))]
+private lemma card_le_sqrt_card_mul_sqrt_energy (W : Finset ℝ) :
+    (W.card : ℝ) ≤ Real.sqrt W.card * Real.sqrt (energy W) := by
+  rw [← Real.sqrt_mul (Nat.cast_nonneg _)]
+  apply Real.le_sqrt_of_sq_le
+  rw [sq]
+  exact mul_le_mul_of_nonneg_left (card_le_energy W) (Nat.cast_nonneg _)
 
-private theorem card_product_Icc_le {N : ℕ} :
-    (((Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N))).card : ℝ) ≤ 4 * (N : ℝ) ^ 2 + 4 := by
-  rw [Finset.card_product, Nat.card_Icc]
-  push_cast [show 2 * N + 1 - N = N + 1 by omega]
-  nlinarith [sq_nonneg ((N : ℝ) - 1)]
+private lemma card_dyadic_pairs_le {N : ℕ} (hN : 1 ≤ N) :
+    (((Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N))).card : ℝ) ≤ 8 * (N : ℝ) ^ 2 := by
+  rw [Finset.card_product, Nat.cast_mul, ← sq]
+  exact (pow_le_pow_left₀ (Nat.cast_nonneg _) (card_dyadic_le hN) 2).trans
+    (by nlinarith [sq_nonneg (N : ℝ)])
 
 -- The cube of the local average bound: `|R(v)|³ ≤ 16 c³ T τ² ∫_{v-h}^{v+h} |R|³ + 4 c³` for
 -- `h = τ / T`.
@@ -1029,9 +981,10 @@ private theorem norm_expSum_cube_le {W : Finset ℝ} {T τ c v : ℝ} (hT : 1 �
   have hJ0 : 0 ≤ J := intervalIntegral.integral_nonneg (by linarith) fun v _ => norm_nonneg _
   have hTn : 0 ≤ T ^ (-100 : ℝ) := by positivity
   have hTn1 : T ^ (-100 : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hT (by norm_num)
-  have h2 : ‖expSum W v‖ ^ 3 ≤ 4 * ((c * T * J) ^ 3 + (c * T ^ (-100 : ℝ)) ^ 3) :=
-    (pow_le_pow_left₀ (norm_nonneg _) hloc 3).trans (add_pow_three_le (by positivity)
-      (by positivity))
+  have h2 : ‖expSum W v‖ ^ 3 ≤ 4 * ((c * T * J) ^ 3 + (c * T ^ (-100 : ℝ)) ^ 3) := by
+    refine (pow_le_pow_left₀ (norm_nonneg _) hloc 3).trans ?_
+    rw [show (4 : ℝ) = 2 ^ (3 - 1 : ℕ) by norm_num]
+    exact add_pow_le (by positivity) (mul_nonneg hc hTn) 3
   have h3 : J ^ 3 ≤ (2 * h) ^ 2 * ∫ v' in (v - h)..(v + h), ‖expSum W v'‖ ^ 3 := by
     have := cube_intervalIntegral_le (by linarith : v - h ≤ v + h)
       (fun v => norm_nonneg (expSum W v))
@@ -1070,16 +1023,11 @@ private theorem sum_cube_le_of_large {N : ℕ} (hN : 1 ≤ N) {T D η η' c C₂
   set X : ℝ := Real.sqrt W.card * Real.sqrt (energy W) with hX
   have hcard1 : (1 : ℝ) ≤ W.card := by exact_mod_cast Finset.card_pos.mpr hWne
   have hEW := card_le_energy W
-  have hX1 : 1 ≤ X := by
-    rw [hX]
-    calc (1 : ℝ) ≤ W.card := hcard1
-      _ = Real.sqrt W.card * Real.sqrt W.card := (Real.mul_self_sqrt (Nat.cast_nonneg _)).symm
-      _ ≤ Real.sqrt W.card * Real.sqrt (energy W) :=
-          mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hEW) (Real.sqrt_nonneg _)
+  have hX1 : 1 ≤ X := hcard1.trans (card_le_sqrt_card_mul_sqrt_energy W)
   set τ : ℝ := T ^ η' with hτ
   have hτ1 : 1 ≤ τ := Real.one_le_rpow hT hη'.le
   have hτ4 : τ ^ 4 ≤ T ^ η := by
-    rw [hτ, ← Real.rpow_natCast, ← Real.rpow_mul hT0.le]
+    rw [hτ, ← Real.rpow_mul_natCast hT0.le]
     exact Real.rpow_le_rpow_of_exponent_le hT (by push_cast; linarith)
   have hτT : 4 * τ ≤ T := by
     have h1 : τ ≤ Real.sqrt T := by
@@ -1138,11 +1086,8 @@ private theorem sum_cube_le_of_large {N : ℕ} (hN : 1 ≤ N) {T D η η' c C₂
         = Real.sqrt C₂ * Real.sqrt c₄ * (Real.sqrt τ * Real.sqrt τ) * (Real.sqrt W.card *
           Real.sqrt (energy W)) := by ring
       _ = _ := by rw [hτs]
-  have hPcard : (P.card : ℝ) ≤ 8 * (N : ℝ) ^ 2 := by
-    have := (Nat.cast_le (α := ℝ)).mpr (Finset.card_filter_le (S ×ˢ S)
-      fun p : ℕ × ℕ => (Nat.gcd p.1 p.2 : ℝ) ≤ D)
-    have h2 := card_product_Icc_le (N := N)
-    nlinarith
+  have hPcard : (P.card : ℝ) ≤ 8 * (N : ℝ) ^ 2 :=
+    (Nat.cast_le.mpr (Finset.card_filter_le _ _)).trans (card_dyadic_pairs_le hN)
   set s := Real.sqrt (C₂ * c₄) with hs
   have hs0 : 0 ≤ s := Real.sqrt_nonneg _
   set Q : ℝ := T ^ η * (D * T + (N : ℝ) ^ 2) * X with hQ
@@ -1199,23 +1144,12 @@ private theorem sum_cube_le_of_small {N : ℕ} (hN : 1 ≤ N) {T T₀ D : ℝ} {
     ∑ p ∈ (Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N)),
       (if (Nat.gcd p.1 p.2 : ℝ) ≤ D then ‖expSum W ((p.1 : ℝ) / p.2)‖ ^ 3 else 0) ≤
       2312 * (N : ℝ) ^ 2 * (Real.sqrt W.card * Real.sqrt (energy W)) := by
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hcardT := card_le_add_one_of_separated (by linarith) hW hsep
   have hW17 : (W.card : ℝ) ≤ 17 := by linarith
-  have hEW := card_le_energy W
-  have hXW : (W.card : ℝ) ≤ Real.sqrt W.card * Real.sqrt (energy W) :=
-    calc (W.card : ℝ) = Real.sqrt W.card * Real.sqrt W.card :=
-          (Real.mul_self_sqrt (Nat.cast_nonneg _)).symm
-      _ ≤ Real.sqrt W.card * Real.sqrt (energy W) :=
-          mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hEW) (Real.sqrt_nonneg _)
-  have hSN := card_product_Icc_le (N := N)
-  have hSN' : (((Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N))).card : ℝ) ≤
-      8 * (N : ℝ) ^ 2 := by nlinarith
   have h1 : (W.card : ℝ) ^ 2 ≤ 289 := by nlinarith [Nat.cast_nonneg (α := ℝ) W.card]
-  have h3 : (W.card : ℝ) ^ 3 ≤ 289 * (Real.sqrt W.card * Real.sqrt (energy W)) :=
-    calc (W.card : ℝ) ^ 3 = (W.card : ℝ) ^ 2 * (W.card : ℝ) := by ring
-      _ ≤ 289 * (W.card : ℝ) := mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ ≤ _ := by linarith
+  have h3 : (W.card : ℝ) ^ 3 ≤ 289 * (Real.sqrt W.card * Real.sqrt (energy W)) := by
+    rw [pow_succ]
+    exact mul_le_mul h1 (card_le_sqrt_card_mul_sqrt_energy W) (by positivity) (by norm_num)
   calc ∑ p ∈ (Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N)),
         (if (Nat.gcd p.1 p.2 : ℝ) ≤ D then ‖expSum W ((p.1 : ℝ) / p.2)‖ ^ 3 else 0)
       ≤ ∑ p ∈ (Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N)), (W.card : ℝ) ^ 3 := by
@@ -1226,7 +1160,7 @@ private theorem sum_cube_le_of_small {N : ℕ} (hN : 1 ≤ N) {T T₀ D : ℝ} {
     _ = ((Finset.Icc N (2 * N)) ×ˢ (Finset.Icc N (2 * N))).card * (W.card : ℝ) ^ 3 := by
         rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 8 * (N : ℝ) ^ 2 * (289 * (Real.sqrt W.card * Real.sqrt (energy W))) :=
-        mul_le_mul hSN' h3 (by positivity) (by positivity)
+        mul_le_mul (card_dyadic_pairs_le hN) h3 (by positivity) (by positivity)
     _ = 2312 * (N : ℝ) ^ 2 * (Real.sqrt W.card * Real.sqrt (energy W)) := by ring
 
 /-- **Small gcd terms.** Assume the second and fourth moment bounds
