@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.BranchingProcess.SizeDependentSplittingLaplaceLinearLimitPow
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BranchingProcess.SizeDependentSplitting
 public import Mathlib
@@ -67,21 +68,5 @@ theorem_wanted tendsto_linearLimit {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
         (𝓝 (linearLimit v U z₀ ω))) ∧
       MemLp (linearLimit v U z₀) 2 μ ∧ ∫ ω, linearLimit v U z₀ ω ∂μ = z₀ ∧
       Var[linearLimit v U z₀; μ] = z₀ * (1 - v) / (1 + v)
-
-/-- **Branching property of the linear replication limit.** Let `U` be an array of independent
-variables uniform on `[0, 1]` under a probability measure `μ` and `0 < v ≤ 1`. For every initial
-number `z₀` and `s ≥ 0`,
-`∫ exp (-s linearLimit v U z₀) dμ = (∫ exp (-s linearLimit v U 1) dμ) ^ z₀`: the limit started from
-`z₀` individuals has the Laplace transform of a sum of `z₀` independent copies of the limit started
-from one.
-
-Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
-when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, the display
-`W(Z₀) = ∑_{i=1}^{Z₀} W_i` after Eq. (4), https://doi.org/10.1007/s00285-017-1154-1. -/
-theorem_wanted laplace_linearLimit_pow {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
-    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (s : ℝ) (hs : 0 ≤ s) :
-    ∫ ω, Real.exp (-s * linearLimit v U z₀ ω) ∂μ =
-      (∫ ω, Real.exp (-s * linearLimit v U 1 ω) ∂μ) ^ z₀
 
 end WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted
