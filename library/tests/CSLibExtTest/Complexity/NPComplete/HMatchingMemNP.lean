@@ -67,11 +67,12 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool), Cslib.
       simp [hMatchingDec, hd] at h
 
 -- Two paths (some edges reversed) and two isolated vertices. A row gives the four images
--- in vertex order and then its tag. Test the actual checker as well as the NP interface.
+-- in vertex order and then its row number. Test the actual checker as well as the NP interface.
 private def twoPaths : List (ℕ × ℕ) := [(0, 1), (1, 2), (4, 5), (6, 5)]
 
 private def runCheck (x : List Bool) (second : List ℕ) (j : ℕ) : Bool :=
-  verify 4 edges (x, bitEncode [([0, 1, 2, 3], 0), (second, j)])
+  let w := bitEncode [([0, 1, 2, 3], 0), (second, j)]
+  (bitDecode (α := HMatchingInstance × List Row) (delimit x ++ w)).any (check 4 edges)
 
 private def input := bitEncode ((8, twoPaths, 2) : HMatchingInstance)
 
@@ -79,7 +80,7 @@ private def input := bitEncode ((8, twoPaths, 2) : HMatchingInstance)
 -- Noncanonical encodings of both 8 and 2.
 #guard runCheck (delimit [false, false, false] ++ delimit (bitEncode twoPaths) ++ [false])
   [4, 5, 6, 7] 1
--- Repeated tag; overlap at the isolated vertex; collision inside a copy; missing edge.
+-- Repeated row number; overlap at the isolated vertex; collision inside a copy; missing edge.
 #guard !runCheck input [4, 5, 6, 7] 0
 #guard !runCheck input [4, 5, 6, 3] 1
 #guard !runCheck input [4, 5, 6, 6] 1
