@@ -1311,104 +1311,17 @@ private theorem mhCount_eq_sum_choose_mul_dyck (L : ℕ) (h : ℤ) :
     mhCount L h =
       ∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) h := by
   induction L generalizing h with
-  | zero =>
-    rw [mhCount_zero]
-    have hbase : (∑ j ∈ Finset.range (0 + 1),
-        Nat.choose 0 j * mhDyckCount (0 - j) h) = (if h = 0 then 1 else 0) := by
-      rw [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      split_ifs with hh
-      · subst hh
-        simp [mhDyckCount_zero]
-      · simp [mhDyckCount_zero, hh]
-    rw [hbase]
+  | zero => simp [mhCount_zero, mhDyckCount_zero]
   | succ L ih =>
-    by_cases hneg : h < 0
-    · rw [mhCount_of_neg hneg, eq_comm]
-      apply Finset.sum_eq_zero
-      intro j _
-      rw [mhDyckCount_of_neg hneg, mul_zero]
-    · push Not at hneg
-      rw [mhCount_succ_of_nonneg hneg, ih (h - 1), ih h, ih (h + 1)]
-      have hS : (∑ j ∈ Finset.range (L + 1 + 1),
-            Nat.choose (L + 1) j * mhDyckCount (L + 1 - j) h) =
-          (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) (h - 1)) +
-          (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) h) +
-          (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) (h + 1)) := by
-        have e1 : (∑ j ∈ Finset.range (L + 1 + 1),
-              Nat.choose (L + 1) j * mhDyckCount (L + 1 - j) h) =
-            (∑ j ∈ Finset.range (L + 1),
-              Nat.choose (L + 1) (j + 1) * mhDyckCount (L + 1 - (j + 1)) h) +
-            Nat.choose (L + 1) 0 * mhDyckCount (L + 1 - 0) h :=
-          Finset.sum_range_succ' _ _
-        have e2 : ∀ j ∈ Finset.range (L + 1),
-            Nat.choose (L + 1) (j + 1) * mhDyckCount (L + 1 - (j + 1)) h =
-            (Nat.choose L j * mhDyckCount (L - j) h +
-             Nat.choose L (j + 1) * mhDyckCount (L - j) h) := by
-          intro j _
-          have ec : Nat.choose (L + 1) (j + 1) =
-              Nat.choose L j + Nat.choose L (j + 1) :=
-            Nat.choose_succ_succ' L j
-          have ed : L + 1 - (j + 1) = L - j := by omega
-          rw [ec, ed, add_mul]
-        have e3 : Nat.choose (L + 1) 0 * mhDyckCount (L + 1 - 0) h =
-            mhDyckCount (L + 1) h := by
-          have e0 : L + 1 - 0 = L + 1 := by omega
-          rw [Nat.choose_zero_right, e0, one_mul]
-        have eD := mhDyckCount_succ_of_nonneg (d := L) (h := h) hneg
-        have eB : (∑ j ∈ Finset.range (L + 1),
-              Nat.choose L (j + 1) * mhDyckCount (L - j) h) +
-            mhDyckCount L (h - 1) + mhDyckCount L (h + 1) =
-            (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) (h - 1)) +
-            (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) (h + 1)) := by
-          have etop : Nat.choose L (L + 1) * mhDyckCount (L - L) h = 0 := by
-            rw [Nat.choose_eq_zero_of_lt (Nat.lt_succ_self L), zero_mul]
-          have eBmain : (∑ j ∈ Finset.range (L + 1),
-                Nat.choose L (j + 1) * mhDyckCount (L - j) h) =
-              (∑ j ∈ Finset.range L,
-                Nat.choose L (j + 1) * mhDyckCount (L - (j + 1)) (h - 1)) +
-              (∑ j ∈ Finset.range L,
-                Nat.choose L (j + 1) * mhDyckCount (L - (j + 1)) (h + 1)) := by
-            have hexp : ∀ j ∈ Finset.range L,
-                Nat.choose L (j + 1) * mhDyckCount (L - j) h =
-                (Nat.choose L (j + 1) * mhDyckCount (L - (j + 1)) (h - 1) +
-                 Nat.choose L (j + 1) * mhDyckCount (L - (j + 1)) (h + 1)) := by
-              intro j hj
-              rw [Finset.mem_range] at hj
-              have eidx : L - j = (L - (j + 1)) + 1 := by omega
-              rw [eidx, mhDyckCount_succ_of_nonneg hneg, mul_add]
-            rw [Finset.sum_range_succ, etop, add_zero,
-              Finset.sum_congr rfl hexp, Finset.sum_add_distrib]
-          have eshift : ∀ h' : ℤ, (∑ j ∈ Finset.range L,
-                Nat.choose L (j + 1) * mhDyckCount (L - (j + 1)) h') +
-              mhDyckCount L h' =
-              ∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) h' := by
-            intro h'
-            have es := Finset.sum_range_succ'
-              (fun i => Nat.choose L i * mhDyckCount (L - i) h') L
-            change (∑ j ∈ Finset.range (L + 1),
-              Nat.choose L j * mhDyckCount (L - j) h') =
-              (∑ k ∈ Finset.range L,
-                Nat.choose L (k + 1) * mhDyckCount (L - (k + 1)) h') +
-              Nat.choose L 0 * mhDyckCount (L - 0) h' at es
-            have e0 : Nat.choose L 0 * mhDyckCount (L - 0) h' =
-                mhDyckCount L h' := by
-              rw [Nat.choose_zero_right, Nat.sub_zero, one_mul]
-            rw [e0] at es
-            exact es.symm
-          have r1 := eshift (h - 1)
-          have r2 := eshift (h + 1)
-          rw [eBmain]
-          omega
-        have e2sum : (∑ j ∈ Finset.range (L + 1),
-              Nat.choose (L + 1) (j + 1) * mhDyckCount (L + 1 - (j + 1)) h) =
-            (∑ j ∈ Finset.range (L + 1), Nat.choose L j * mhDyckCount (L - j) h) +
-            (∑ j ∈ Finset.range (L + 1),
-              Nat.choose L (j + 1) * mhDyckCount (L - j) h) := by
-          rw [← Finset.sum_add_distrib]
-          exact Finset.sum_congr rfl e2
-        rw [e1, e2sum, e3, eD]
-        omega
-      exact hS.symm
+    rcases lt_or_ge h 0 with hneg | hh
+    · simp [mhCount_of_neg hneg, mhDyckCount_of_neg hneg]
+    have split := Finset.sum_choose_succ_mul (fun _ d => mhDyckCount d h) L
+    simp only [Nat.cast_id] at split
+    rw [split, mhCount_succ_of_nonneg hh, add_right_comm, ih, ih, ih, ← Finset.sum_add_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Nat.succ_sub (Nat.le_of_lt_succ (Finset.mem_range.mp hj)),
+      mhDyckCount_succ_of_nonneg hh, mul_add]
 
 private theorem mhDyckCount_eq_zero_of {d : ℕ} {h : ℤ} (hne : mhDyckCount d h ≠ 0) :
     0 ≤ h ∧ h ≤ (d : ℤ) ∧ ((d : ℤ) - h) % 2 = 0 := by
@@ -1537,79 +1450,11 @@ private theorem mh_sum_mhCount_eq_sum_choose (n : ℕ) (h : ℤ) (hne : h ≠ 0)
     (∑ L ∈ Finset.range n, mhCount L h) =
       ∑ j ∈ Finset.range (n + 1), Nat.choose n j * mhDyckCount (n - 1 - j) h := by
   induction n with
-  | zero =>
-    rw [Finset.sum_range_zero]
-    have hbase : (∑ j ∈ Finset.range (0 + 1),
-        Nat.choose 0 j * mhDyckCount (0 - 1 - j) h) = 0 := by
-      rw [Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-      have e0 : (0 : ℕ) - 1 - 0 = 0 := by omega
-      rw [e0]
-      simp [mhDyckCount_zero, hne]
-    rw [hbase]
+  | zero => simp [mhDyckCount_zero, hne]
   | succ n ih =>
-    rw [Finset.sum_range_succ]
-    have e1 : (∑ j ∈ Finset.range (n + 1 + 1),
-          Nat.choose (n + 1) j * mhDyckCount (n + 1 - 1 - j) h) =
-        (∑ j ∈ Finset.range (n + 1),
-          Nat.choose (n + 1) (j + 1) * mhDyckCount (n + 1 - 1 - (j + 1)) h) +
-        Nat.choose (n + 1) 0 * mhDyckCount (n + 1 - 1 - 0) h :=
-      Finset.sum_range_succ' _ _
-    have e2 : ∀ j ∈ Finset.range (n + 1),
-        Nat.choose (n + 1) (j + 1) * mhDyckCount (n + 1 - 1 - (j + 1)) h =
-        (Nat.choose n j * mhDyckCount (n - 1 - j) h +
-         Nat.choose n (j + 1) * mhDyckCount (n - 1 - j) h) := by
-      intro j _
-      have ec : Nat.choose (n + 1) (j + 1) =
-          Nat.choose n j + Nat.choose n (j + 1) :=
-        Nat.choose_succ_succ' n j
-      have ed : n + 1 - 1 - (j + 1) = n - 1 - j := by omega
-      rw [ec, ed, add_mul]
-    have e2sum : (∑ j ∈ Finset.range (n + 1),
-          Nat.choose (n + 1) (j + 1) * mhDyckCount (n + 1 - 1 - (j + 1)) h) =
-        (∑ j ∈ Finset.range (n + 1), Nat.choose n j * mhDyckCount (n - 1 - j) h) +
-        (∑ j ∈ Finset.range (n + 1),
-          Nat.choose n (j + 1) * mhDyckCount (n - 1 - j) h) := by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl e2
-    have e3 : Nat.choose (n + 1) 0 * mhDyckCount (n + 1 - 1 - 0) h =
-        mhDyckCount n h := by
-      have e0 : n + 1 - 1 - 0 = n := by omega
-      rw [Nat.choose_zero_right, e0, one_mul]
-    have e4 : (∑ j ∈ Finset.range (n + 1),
-          Nat.choose n (j + 1) * mhDyckCount (n - 1 - j) h) +
-        mhDyckCount n h =
-        ∑ j ∈ Finset.range (n + 1), Nat.choose n j * mhDyckCount (n - j) h := by
-      have hL : (∑ j ∈ Finset.range (n + 1),
-            Nat.choose n (j + 1) * mhDyckCount (n - 1 - j) h) =
-          ∑ j ∈ Finset.range n,
-            Nat.choose n (j + 1) * mhDyckCount (n - (j + 1)) h := by
-        have etop : Nat.choose n (n + 1) * mhDyckCount (n - 1 - n) h = 0 := by
-          rw [Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n), zero_mul]
-        rw [Finset.sum_range_succ, etop, add_zero]
-        apply Finset.sum_congr rfl
-        intro j _
-        have eidx : n - 1 - j = n - (j + 1) := by omega
-        rw [eidx]
-      have es : (∑ j ∈ Finset.range (n + 1), Nat.choose n j * mhDyckCount (n - j) h) =
-          (∑ j ∈ Finset.range n,
-            Nat.choose n (j + 1) * mhDyckCount (n - (j + 1)) h) +
-          mhDyckCount n h := by
-        have es0 := Finset.sum_range_succ'
-          (fun i => Nat.choose n i * mhDyckCount (n - i) h) n
-        change (∑ j ∈ Finset.range (n + 1),
-          Nat.choose n j * mhDyckCount (n - j) h) =
-          (∑ k ∈ Finset.range n,
-            Nat.choose n (k + 1) * mhDyckCount (n - (k + 1)) h) +
-          Nat.choose n 0 * mhDyckCount (n - 0) h at es0
-        have e0 : Nat.choose n 0 * mhDyckCount (n - 0) h = mhDyckCount n h := by
-          rw [Nat.choose_zero_right, Nat.sub_zero, one_mul]
-        rw [e0] at es0
-        exact es0
-      rw [hL]
-      exact es.symm
-    have hN11 := mhCount_eq_sum_choose_mul_dyck n h
-    rw [e1, e2sum, e3, ih]
-    omega
+    rw [Finset.sum_range_succ, ih, mhCount_eq_sum_choose_mul_dyck, add_comm]
+    simpa only [Nat.cast_id, Nat.sub_right_comm _ _ 1, Nat.add_sub_cancel] using
+      (Finset.sum_choose_succ_mul (fun _ d => mhDyckCount (d - 1) h) n).symm
 
 private theorem mhDyckCount_odd_eq_wanted_term (n j k : ℕ) (hk : 1 ≤ k) :
     ((mhDyckCount (n - 1 - j) (2 * (k : ℤ) - 1) : ℕ) : ℚ) =
