@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Rademacher
 import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 import Mathlib.Analysis.Real.OfDigits
+import Mathlib.Topology.Algebra.Order.Support
 
 /-!
 # Null images and the inverse-modulus integral
@@ -83,26 +84,18 @@ private lemma gapWeight_nonneg {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
   rw [gapWeight, gapTail_step hs n]
   linarith [hv n]
 
-private lemma gapWeight_sum {v : ℕ → ℝ} (n : ℕ) :
-    ∑ k ∈ Finset.range n, gapWeight v k = gapTail v 0 - gapTail v n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, gapWeight]
-    ring
-
 private lemma gapWeight_hasSum {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
     (hs : Summable (fun n => (2 : ℝ) ^ n * v n)) :
     HasSum (gapWeight v) (gapTail v 0) := by
   rw [hasSum_iff_tendsto_nat_of_nonneg (gapWeight_nonneg hv hs)]
-  simp_rw [gapWeight_sum]
+  simp_rw [gapWeight, Finset.sum_range_sub' (gapTail v)]
   simpa using tendsto_const_nhds.sub (gapTail_tendsto hv hs)
 
 private lemma gapWeight_tail {v : ℕ → ℝ} (hv : ∀ n, 0 ≤ v n)
     (hs : Summable (fun n => (2 : ℝ) ^ n * v n)) (n : ℕ) :
     ∑' k, gapWeight v (k + n) = gapTail v n := by
   have h := (gapWeight_hasSum hv hs).summable.sum_add_tsum_nat_add n
-  rw [(gapWeight_hasSum hv hs).tsum_eq, gapWeight_sum] at h
+  simp_rw [(gapWeight_hasSum hv hs).tsum_eq, gapWeight, Finset.sum_range_sub' (gapTail v)] at h ⊢
   linarith
 
 private noncomputable def gapCode (v : ℕ → ℝ) (a : ℕ → Fin 2) : ℝ :=
@@ -402,14 +395,6 @@ private lemma relaxedEnergy_le {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
   exact iInf_le_of_le u (iInf_le_of_le ⟨C, hu⟩ (iInf_le_of_le hc
     (iInf_le_of_le hb (iInf_le_of_le he le_rfl))))
 
-private lemma ennreal_mul_rpow_iInf {ι : Sort*} {c : ℝ≥0∞} {p : ℝ}
-    (hc0 : c ≠ 0) (hct : c ≠ ∞) (hp : 0 < p) (g : ι → ℝ≥0∞) :
-    c * (⨅ i, g i) ^ p = ⨅ i, c * (g i) ^ p := by
-  exact Monotone.map_iInf_of_continuousAt
-    ((ENNReal.continuous_const_mul hct).comp ENNReal.continuous_rpow_const).continuousAt
-    (fun a b hab => mul_le_mul le_rfl (ENNReal.rpow_le_rpow hab hp.le)
-      (by positivity) (by positivity)) (by simp [hp, hc0])
-
 private lemma relaxedEnergy_volume {d : ℕ} {p : ℝ} (hp : Real.HolderConjugate (d : ℝ) p)
     (S : Set (EuclideanSpace ℝ (Fin d))) :
     volume S ≤ (1 + lintegralPowLePowLIntegralFDerivConst
@@ -430,7 +415,7 @@ private lemma relaxedEnergy_volume {d : ℕ} {p : ℝ} (hp : Real.HolderConjugat
       (mul_le_mul (le_add_left le_rfl) le_rfl (by positivity) (by positivity)))
   change volume S ≤ c * (relaxedEnergy d S) ^ p
   rw [relaxedEnergy]
-  simp_rw [ennreal_mul_rpow_iInf hc0 hct hp.symm.pos]
+  simp_rw [ENNReal.iInf_rpow_of_pos hp.symm.pos, ENNReal.mul_iInf_of_ne hc0 hct]
   refine le_iInf fun u => le_iInf fun hu => le_iInf fun hc => le_iInf fun hb => le_iInf fun he => ?_
   obtain ⟨C, hC⟩ := hu
   exact hbound u hC hc he
@@ -566,29 +551,6 @@ private lemma relaxedEnergy_finite {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d
       (lipschitz_energy_finite (collarCutoff_lipschitz S zero_lt_one)
         (collarCutoff_compact hS hb zero_lt_one))
 
-private lemma compactSupport_max {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : HasCompactSupport f) (hg : HasCompactSupport g) :
-    HasCompactSupport (fun x => max (f x) (g x)) := by
-  apply HasCompactSupport.of_support_subset_isCompact (hf.union hg)
-  intro x hx
-  by_contra hn
-  simp only [mem_union, not_or] at hn
-  have hfx := image_eq_zero_of_notMem_tsupport hn.1
-  have hgx := image_eq_zero_of_notMem_tsupport hn.2
-  exact hx (by simp [hfx, hgx])
-
-private lemma fderiv_zero_of_zero_nonneg {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : ∀ x, 0 ≤ f x) {x : EuclideanSpace ℝ (Fin d)} (hx : f x = 0) :
-    fderiv ℝ f x = 0 := by
-  apply IsLocalMin.fderiv_eq_zero
-  exact Filter.Eventually.of_forall (fun y => by simpa only [hx] using hf y)
-
-private lemma fderiv_zero_of_one_le {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hf : ∀ x, f x ≤ 1) {x : EuclideanSpace ℝ (Fin d)} (hx : f x = 1) :
-    fderiv ℝ f x = 0 := by
-  apply IsLocalMax.fderiv_eq_zero
-  exact Filter.Eventually.of_forall (fun y => by simpa only [hx] using hf y)
-
 private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace ℝ (Fin d))}
     (hS : S.Nonempty) (hb : Bornology.IsBounded S) {r : ℝ} (hr : 0 < r)
     {u : EuclideanSpace ℝ (Fin d) → ℝ} {C : ℝ≥0} (hu : LipschitzWith C u)
@@ -616,7 +578,8 @@ private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace �
     filter_upwards [hv.ae_differentiableAt (μ := volume), hu.ae_differentiableAt (μ := volume),
       hw.ae_differentiableAt (μ := volume)] with x hvx hux hwx
     by_cases hx : x ∈ S ∪ T
-    · rw [fderiv_zero_of_one_le (fun y => (hwb y).2) (hwe x hx)]
+    · rw [IsLocalMax.fderiv_eq_zero (f := w) (a := x)
+        (Eventually.of_forall fun y => (hwb y).2.trans_eq (hwe x hx).symm)]
       simp [eNorm_eq_nnNorm]
     · by_cases hxt : x ∈ thickening r S
       · rw [indicator_of_mem (show x ∈ thickening r S \ (S ∪ T) from ⟨hxt, hx⟩)]
@@ -627,11 +590,12 @@ private lemma relaxedEnergy_excision_aux {d : ℕ} {S T : Set (EuclideanSpace �
         simpa only [ofReal_norm] using ENNReal.ofReal_le_ofReal hn
       · rw [indicator_of_notMem (show x ∉ thickening r S \ (S ∪ T) from fun h => hxt h.1), zero_add]
         have hz : fderiv ℝ v x = 0 :=
-          fderiv_zero_of_zero_nonneg (fun y => (hvb y).1) (collarCutoff_zero hS hr hxt)
+          IsLocalMin.fderiv_eq_zero
+            (Eventually.of_forall fun y => (collarCutoff_zero hS hr hxt).trans_le (hvb y).1)
         have hh := fderiv_max_le hvx hux hwx
         change ‖fderiv ℝ w x‖ₑ ≤ ‖fderiv ℝ v x‖ₑ + ‖fderiv ℝ u x‖ₑ at hh
         simpa only [hz, eNorm_eq_nnNorm, nnNorm_zero, ENNReal.coe_zero, zero_add] using hh
-  have hwc := compactSupport_max hvc huc
+  have hwc := hvc.sup huc
   apply (relaxedEnergy_le hw hwc hwb (fun x hx => hwe x (Or.inl hx))).trans
   apply (lintegral_mono_ae hbound).trans
   rw [lintegral_add_right _ (measurable_fderiv ℝ u).eNorm]
@@ -754,10 +718,6 @@ private lemma modulus_increment_bound {d : ℕ} {ω : ℝ → ℝ}
     nlinarith
   convert (le_div_iff₀ hR).mpr hh using 1
   ring
-
-private lemma sum_Ico_add_singleton {f : ℕ → ℝ} {n m : ℕ} (h : n ≤ m) :
-    ∑ k ∈ Finset.Ico n (m + 1), f k = ∑ k ∈ Finset.Ico n m, f k + f m := by
-  rw [Finset.sum_Ico_succ_top h]
 
 private lemma next_large_exists {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hns : ¬ Summable a)
     {L : ℕ → ℕ → ℝ} {B : ℝ} (hB : ∀ n m, ∑ k ∈ Finset.Ico (n + 1) m, L n k ≤ B)
@@ -918,7 +878,7 @@ private lemma multiscale_subsequence {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) (hn
       _ = 2 * s k := mul_comm _ _
   have hprefix : ∀ k, ∑ i ∈ Finset.Ico n₀ (u (k + 1) + 1), a i ≤ (2 * (B + 1) + A) * s k := by
     intro k
-    rw [sum_Ico_add_singleton (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))]
+    rw [Finset.sum_Ico_succ_top (by simpa only [← hu0] using hu.monotone (Nat.zero_le (k + 1)))]
     have h1 := (hsum k).trans (mul_le_mul_of_nonneg_left (hsumb k) (by linarith : 0 ≤ B + 1))
     have ha_le : a (u k) ≤ s k := by
       calc
@@ -2102,19 +2062,6 @@ private lemma grid_pair_estimate {d : ℕ} {ω : ℝ → ℝ} (hct : ContinuousO
   rw [← mul_assoc, mul_comm (collarRadius d ω v) (B : ℝ), hBr] at h'
   nlinarith
 
-private lemma power_difference_bound {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hyx : y ≤ x) (n : ℕ) :
-    x ^ (n + 1) - y ^ (n + 1) ≤ (n + 1 : ℝ) * x ^ n * (x - y) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hpow := pow_le_pow_left₀ hy hyx (n + 1)
-    have h1 := mul_le_mul_of_nonneg_left ih hx
-    have h2 := mul_le_mul_of_nonneg_right hpow (sub_nonneg.mpr hyx)
-    simp only [pow_succ] at hpow h2
-    push_cast
-    simp only [pow_succ] at h1 ⊢
-    nlinarith
-
 private lemma multiscale_volume_summable {d : ℕ} {Q H E D B : ℝ}
     (hQ : 1 < Q) (hH : 0 < H) (hE : 0 < E) (hD : 0 < D)
     {R X : ℕ → ℝ} (hR : ∀ n, 0 < R n) (hX : ∀ n, 0 < X n)
@@ -2615,12 +2562,9 @@ private lemma interval_embedding_summable {d D : ℕ} (hd : 2 ≤ d) (hD : 1 < D
         ⋃ j ∈ children, gridCell ω F (w M) j))
       have hy : Y ^ d ≤ X n ^ d := by rw [hYpow]; linarith
       exact (pow_le_pow_iff_left₀ hY.le (hX n).le (by omega : d ≠ 0)).mp hy
-    have hdiff := power_difference_bound (hX n).le hY.le hYX (d - 1)
-    rw [Nat.sub_add_cancel (by omega : 1 ≤ d)] at hdiff
-    have hdim : ((d - 1 : ℕ) : ℝ) + 1 = d := by
-      rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-      ring
-    rw [hdim, hYpow] at hdiff
+    have hdiff := (le_abs_self _).trans (abs_pow_sub_pow_le (X n) Y d)
+    rw [abs_of_nonneg (sub_nonneg.mpr hYX), abs_of_pos (hX n), abs_of_pos hY, max_eq_left hYX,
+      mul_assoc, mul_comm (X n - Y), hYpow] at hdiff
     have hvd := hvol.trans hdiff
     change T n N ≤ 12 * (volume (gridCell ω F (w n) (i n) \
       ⋃ j ∈ children, gridCell ω F (w M) j)).toReal +
@@ -2754,16 +2698,6 @@ private lemma annular_partition {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (ha : St
     refine ⟨n, ?_, ?_⟩
     · simpa only [hn] using hm
     · exact le_of_not_gt (Nat.find_min hex (by omega))
-
-private lemma annular_partition_disjoint {r : ℕ → ℝ} (ha : Antitone r) :
-    Pairwise (fun n m => Disjoint (Ioc (r (n + 1)) (r n)) (Ioc (r (m + 1)) (r m))) := by
-  intro n m hnm
-  wlog h : n < m generalizing n m
-  · exact (this hnm.symm (lt_of_le_of_ne (le_of_not_gt h) hnm.symm)).symm
-  apply disjoint_left.mpr
-  intro x hx hy
-  have hh := ha (Nat.succ_le_iff.mpr h)
-  linarith [hx.1,hy.2]
 
 private lemma geometric_tail_from_differences {r : ℕ → ℝ} (hr : ∀ n, 0 ≤ r n) (ha : Antitone r)
     (ht : Tendsto r atTop (𝓝 0)) {q : ℝ} (hq : 1 < q)
@@ -2904,7 +2838,8 @@ private lemma dyadic_integral_series {d : ℕ} (hd : 0 < d) {ω : ℝ → ℝ}
   have heq : (∫⁻ t in Ioc 0 (r 0), ENNReal.ofReal (inverseRoot d ω t)) =
       ∑' n, ∫⁻ t in Ioc (r (n + 1)) (r n), ENNReal.ofReal (inverseRoot d ω t) := by
     rw [← annular_partition hr (dyadicRadius_antitone hct hm hc hz) ht]
-    exact lintegral_iUnion (fun _ => measurableSet_Ioc) (annular_partition_disjoint ha) _
+    exact lintegral_iUnion (fun _ => measurableSet_Ioc)
+      ((pairwise_disjoint_on _).2 fun _ _ h => (Ioc_disjoint_Ioc_of_le (ha h)).symm) _
   constructor
   · intro hfinite
     have hfin := hfinite
