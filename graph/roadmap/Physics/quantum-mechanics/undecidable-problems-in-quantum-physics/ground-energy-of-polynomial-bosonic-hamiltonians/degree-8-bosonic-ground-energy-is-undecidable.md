@@ -19,6 +19,7 @@ The source's claims beyond the statement above. Chabaud, Joseph, Mehraban and Mo
 
 ## Proof depends on
 
+- [A bounded-coefficient Hamiltonian for quadratic systems](a-bounded-coefficient-hamiltonian-for-quadratic-systems.md)
 - [Polynomials in the number operators have the values of the polynomial as eigenvalues](polynomials-in-number-operators-have-their-values-as-eigenvalues.md)
 - [Bounded quadratic Diophantine systems for recursively enumerable sets](bounded-quadratic-diophantine-systems-for-recursively-enumerable-sets.md)
 - [The halting problem is undecidable by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
@@ -26,7 +27,7 @@ The source's claims beyond the statement above. Chabaud, Joseph, Mehraban and Mo
 
 ## Expansion
 
-A good expansion adds a page for the Hamiltonian built from a bounded quadratic system, with its degree and the bound on its normal-form coefficients.
+Check the reduction in the commit message for a single choice of the coefficient bound and gap polynomial that works for every recursively enumerable set. Compare the input conventions with Definition 5.2 of the cited paper.
 
 ## Sources
 
