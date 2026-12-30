@@ -14,20 +14,19 @@ subspace topology. Then:
 
 ## Proof depends on
 
-- [Compactness of the additive adele quotient](../adelic-groups-and-measures/compact-adele-quotient.md)
-- [Discreteness of the principal adeles: finiteness on compact sets](../adelic-groups-and-measures/principal-adeles-on-compacts.md)
-- [The scaling homomorphism of an additive Haar measure](../../../../MeasureTheory/haar-measure/the-distributive-haar-character/the-scaling-homomorphism-of-an-additive-haar-mea.md)
-- [Haar modulus of an idele with trivial finite part](../adelic-groups-and-measures/the-haar-character-of-ideles-with-trivial-finite/distrib-haar-char-eq-prod-norm-pow-mult.md), for the scaling at the infinite places
-- [Compactness of the completed ring of integers](is-compact-adic-completion-integers.md)
-- [Finite residue field of a completed number ring](finite-residue-field.md), for the scaling at the finite places
+- [Haar measure of the adeles scales by the adelic norm](haar-measure-scaling-by-the-adelic-norm.md), for the multiplication by a norm-one idele and for compact sets of large measure
+- [A fundamental box for the principal adeles](../adelic-groups-and-measures/adelic-fundamental-domain.md), for a Borel set of finite measure that represents every class modulo $K$ exactly once
+- [Compactness of the completed ring of integers](is-compact-adic-completion-integers.md), for the finite measure of that box
+- [The norm-one ideles are a closed subspace of the adeles](norm-one-ideles-are-closed-in-the-adeles.md), for the compactness of $T$ in the idele topology
 - [Adelic norm](adelic-norm.md)
 - [Principal ideles have norm one](principal-ideles-le-norm-one-ideles.md)
-- [The principal ideles are discrete](principal-ideles-discrete.md)
+- [The principal ideles are discrete](principal-ideles-discrete.md), for the Hausdorff property in 2
+
+The proof also uses three facts of Mathlib. Blichfeldt's theorem, `MeasureTheory.exists_pair_mem_lattice_not_disjoint_vadd`, says for a countable group with a fundamental domain that a measurable set of larger measure has two distinct points congruent modulo the group; it is applied to $K$ acting on $\mathbb{A}_K$ by translation. A discrete subgroup of a Hausdorff topological group is closed, `Subgroup.isClosed_of_discreteTopology`. The quotient of a topological group by a closed normal subgroup is Hausdorff.
 
 ## Expansion
 
-A good expansion gives pages for the scaling of the Haar measure of the adele ring by the adelic norm of an arbitrary idele, for the bound on the measure of a set
-of adeles with no two points congruent modulo $K$, and for the embedding of $\mathbb{I}_K$ as a closed subset of $\mathbb{A}_K \times \mathbb{A}_K$ by $a \mapsto (a, a^{-1})$.
+The steps are listed under Proof depends on. It remains to compare the statement with the source below.
 
 ## Sources
 
