@@ -12,6 +12,8 @@ For $W > 0$, a square-integrable signal whose spectrum is limited to the band $[
 - [Sampling Kernel Sin](sampling-kernel-sin.md)
 - [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md)
 - [The sharp sampling bound near Nyquist after erasing consecutive samples](near-nyquist-sampling-with-a-missing-block.md)
+- [Erased-block sample energy and the complementary-arc concentration matrix](erased-block-energy-and-the-complementary-arc-concentration-matrix.md)
+- [Smallest eigenvalue of a narrow-arc concentration matrix](smallest-eigenvalue-of-a-narrow-arc-concentration-matrix.md)
 - [The sampling map: aliasing and noninjectivity](sampling-map-aliasing-and-noninjectivity.md)
 
 ## Related topics

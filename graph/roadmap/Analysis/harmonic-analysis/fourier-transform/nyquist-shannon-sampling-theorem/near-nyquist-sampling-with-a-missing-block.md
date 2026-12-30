@@ -22,25 +22,15 @@ The power and constant refer to the squared-energy fraction, not the ratio of no
 
 ## Proof depends on
 
-- [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/slepian-spectral-concentration-optimality.md)
-- [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md)
-- [Parseval's identity on the circle](../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
-- [The spectral norm is the largest singular value](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
-- [Shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
-- [Orthogonality and $L^2$-norm of shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-orthogonality.md)
+- [Erased-block sample energy and the complementary-arc concentration matrix](erased-block-energy-and-the-complementary-arc-concentration-matrix.md): the erased-block energy fraction as an extreme eigenvalue, and $I-M=DT_\delta D$ for the complementary arc.
+- [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/slepian-spectral-concentration-optimality.md): every eigenvalue of $T(N,W)$ lies in $(0,1)$, for $0<W<1/2$.
+- [Smallest eigenvalue of a narrow-arc concentration matrix](smallest-eigenvalue-of-a-narrow-arc-concentration-matrix.md): the order $\delta^{2n+1}$ and constant of the smallest eigenvalue of $T_\delta$, in terms of $m_n$.
+- [Least squared $L^2(-1,1)$ norm of a monic polynomial](../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/least-squared-l2-norm-of-a-monic-polynomial.md): the least value $m_n=2\cdot4^n/\bigl((2n+1)\binom{2n}{n}^2\bigr)$ of $\int_{-1}^1|p|^2$ over monic $p$ of degree $n$.
+- [Orthonormality of the circle characters](../../fourier-series/fourier-basis-of-the-circle/orthonormal.md): the characters $e^{ik\theta}$ are orthonormal on the circle, for the example at $\delta=0$.
 
 ## Expansion
 
-A good expansion links:
-
-- The reduction of the surviving-energy fraction to the largest eigenvalue of the Toeplitz matrix of the indicator of $I_\delta$, and the identity $I-M=DT_\delta D$ with $D=\operatorname{diag}((-1)^j)$ relating it to the complementary arc (no page yet).
-- The least $L^2(-1,1)$ norm of a monic polynomial of degree $n$, equal to $2\cdot4^n/\big((2n+1)\binom{2n}{n}^2\big)$ (no page yet).
-- The small-$\delta$ rescaling of the quadratic form of $T_\delta$ in the coordinates of powers of $z-1$, giving the order $\delta^{2n+1}$ (no page yet).
-- [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/slepian-spectral-concentration-optimality.md)
-- [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md)
-- [Parseval's identity on the circle](../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
-- [Shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
-- [Orthogonality and $L^2$-norm of shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-orthogonality.md)
+- Check the complex Fourier coefficients, orthogonality and Parseval normalization on an interval against Victor Ivrii, *Partial Differential Equations*, §4.5.5, (4.5.18)–(4.5.22), p. 162.
 
 ## Sources
 
