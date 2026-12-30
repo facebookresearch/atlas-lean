@@ -513,6 +513,44 @@ lemma exists_free {S : Finset W} {g : W → V} {U : Finset V} {w : W} (c : W →
   exact ⟨z, hz, hzB.1, fun a ha hwa hza =>
     hzB.2 a (Finset.mem_filter.mpr ⟨ha, hwa⟩) (Finset.mem_filter.mpr ⟨hz, hza.symm⟩)⟩
 
+open Classical in
+/-- **Greedy counting.** Let `H` have a finite vertex type, let `A ⊆ R` (`hAR`) and `T' ⊆ R \ A`
+(`hT'`), and let `w ∈ T'` (`hw`) have degree at most `q` in `H` (`hq`). Then the number of vertices
+in `A ∪ T'.erase w`, plus `Δ` for each of them adjacent to `w`, is less than `#R + q * Δ`. -/
+private lemma card_add_sum_adj_lt [Fintype W] {A R T' : Finset W} {w : W} {q Δ : ℕ}
+    (hAR : A ⊆ R) (hT' : T' ⊆ R \ A) (hw : w ∈ T') (hq : dg H Finset.univ w ≤ q) :
+    #(A ∪ T'.erase w) + ∑ a ∈ A ∪ T'.erase w with H.Adj w a, Δ < #R + q * Δ := by
+  have hwR := Finset.mem_sdiff.mp (hT' hw)
+  refine Nat.add_lt_add_of_lt_of_le (Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr
+    ⟨w, hwR.1, by simp [hwR.2]⟩)) ?_
+  · exact Finset.union_subset hAR ((Finset.erase_subset _ _).trans (hT'.trans Finset.sdiff_subset))
+  · rw [Finset.sum_const, smul_eq_mul]
+    exact Nat.mul_le_mul_right _ ((Finset.card_le_card
+      (Finset.filter_subset_filter _ (Finset.subset_univ _))).trans hq)
+
+open Classical in
+/-- **Greedy extension with a uniform degree bound.** Let `H` have a finite vertex type, let
+`A ⊆ R` (`hAR`) contain every vertex of `R` of degree more than `q` in `H` (`hq`), and let `f`
+embed `H[A]` into the complement of `G` (`hf`). Suppose that `f a` has at most `Δ` neighbours in
+`U` for every `a ∈ A` with a neighbour in `R \ A` (`hA`), that every vertex of `U` has at most `Δ`
+neighbours in `U` as soon as two vertices of `R \ A` are adjacent (`hR`), and that
+`#R + q * Δ ≤ #U` (`hU`). Then `f` extends to an embedding of `H[R]` that maps `R \ A` into `U`. -/
+private lemma PE.greedy_of_degree_le [Fintype W] {A R : Finset W} {f : W → V} {U : Finset V}
+    {q Δ : ℕ} (hf : PE H G A f) (hAR : A ⊆ R) (hq : ∀ w ∈ R, q < dg H Finset.univ w → w ∈ A)
+    (hA : ∀ a ∈ A, ∀ w ∈ R \ A, H.Adj w a → dg G U (f a) ≤ Δ)
+    (hR : ∀ a ∈ R \ A, ∀ w ∈ R \ A, H.Adj w a → ∀ x ∈ U, dg G U x ≤ Δ)
+    (hU : #R + q * Δ ≤ #U) :
+    ∃ g, PE H G R g ∧ (∀ a ∈ A, g a = f a) ∧ ∀ a ∈ R \ A, g a ∈ U := by
+  have h := hf.greedy (T := R \ A) Finset.disjoint_sdiff (fun _ => U) (by
+    intro T' hT' ⟨w, hw⟩
+    refine ⟨w, hw, fun g _ hgA hgT => exists_free (fun _ => Δ) (fun a ha hwa => ?_) ?_⟩
+    · rcases Finset.mem_union.mp ha with ha | ha
+      · rw [hgA a ha]; exact hA a ha w (hT' hw) hwa
+      · exact hR a (hT' (Finset.mem_of_mem_erase ha)) w (hT' hw) hwa _ (hgT a ha)
+    · obtain ⟨hwR, hwA⟩ := Finset.mem_sdiff.mp (hT' hw)
+      exact (card_add_sum_adj_lt hAR hT' hw (not_lt.mp (mt (hq w hwR) hwA))).trans_le hU)
+  rwa [Finset.union_sdiff_of_subset hAR] at h
+
 /-- Embedding into an independent set. -/
 lemma PE.of_indep {A : Finset W} {I : Finset V} (hI : Indep G I) (hA : #A ≤ #I) [Nonempty V] :
     ∃ f, PE H G A f ∧ ∀ a ∈ A, f a ∈ I := by
@@ -580,35 +618,11 @@ lemma host (hk : 5 ≤ k) (e : ℕ) (he : 0 < e) : ∃ s : ℕ, 0 < s ∧ ∀ (V
       exact (Nat.lt_of_mul_lt_mul_left h8).le.trans h4
     obtain ⟨f, hf, hfI⟩ := PE.of_indep (H := H) (A := B) h3 hBc
     have hBA : B ⊆ A := Finset.filter_subset _ _
-    obtain ⟨g, hg, hg1, hg2⟩ := hf.greedy (T := A \ B) Finset.disjoint_sdiff (fun _ => U')
-      (by
-        intro T' hT' ⟨w, hw⟩
-        refine ⟨w, hw, fun g hg hgA hgT => ?_⟩
-        have hgU : ∀ a ∈ B ∪ T'.erase w, g a ∈ U' := by
-          intro a ha
-          rcases Finset.mem_union.mp ha with ha | ha
-          · rw [hgA a ha]; exact hI (hfI a ha)
-          · exact hgT a ha
-        refine exists_free (fun _ => Δ') (fun a ha _ => h2 _ (hgU a ha)) ?_
-        have hwA := Finset.mem_sdiff.mp (hT' hw)
-        have hwq : dg H Finset.univ w ≤ q := by
-          by_contra! h
-          exact hwA.2 (Finset.mem_filter.mpr ⟨hwA.1, h⟩)
-        have c1 : #(B ∪ T'.erase w) < #A := by
-          refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr ⟨w, hwA.1, ?_⟩)
-          · exact Finset.union_subset hBA ((Finset.erase_subset _ _).trans
-              (hT'.trans Finset.sdiff_subset))
-          · simp [hwA.2]
-        have c2 : ∑ a ∈ B ∪ T'.erase w with H.Adj w a, Δ' ≤ q * Δ' := by
-          rw [Finset.sum_const, smul_eq_mul]
-          refine Nat.mul_le_mul_right _ (le_trans ?_ hwq)
-          exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))
-        have c3 : 2 * e * (#(B ∪ T'.erase w) + q * Δ') < 2 * e * #U' := by
-          have : 2 * e * (#(B ∪ T'.erase w) + 1) ≤ 2 * e * #A := Nat.mul_le_mul_left _ c1
-          nlinarith
-        have c4 := Nat.lt_of_mul_lt_mul_left c3
-        omega)
-    rw [Finset.union_sdiff_of_subset hBA] at hg
+    obtain ⟨g, hg, hg1, hg2⟩ := hf.greedy_of_degree_le (q := q) hBA
+      (fun w hw h => Finset.mem_filter.mpr ⟨hw, h⟩) (fun a ha _ _ _ => h2 _ (hI (hfI a ha)))
+      (fun _ _ _ _ _ => h2) (by
+        have h7 : 2 * e * (#A + q * Δ') ≤ 2 * e * #U' := by linarith
+        exact Nat.le_of_mul_le_mul_left h7 (by omega))
     refine ⟨g, hg, fun a ha => hU' ?_⟩
     by_cases haB : a ∈ B
     · rw [hg1 a haB]; exact hI (hfI a haB)
@@ -1376,39 +1390,14 @@ lemma blue_host [Fintype V] {Y I : Finset V} {A : Finset W} {b N C D : ℕ} (hb 
     · rw [hf₂F a ha]; exact hfI a ha
     · exact hf₂L a ha
   -- everything else outside `A`
-  set R : Finset W := Aᶜ \ (F ∪ L) with hR
   have hFLA : F ∪ L ⊆ Aᶜ := by
     refine Finset.union_subset (fun x hx => ?_) fun x hx => ?_
     · exact Finset.mem_compl.mpr fun h => Finset.disjoint_left.mp hAF h hx
     · exact Finset.mem_compl.mpr (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hx).1).2
-  obtain ⟨f₃, hf₃, hf₃F, hf₃R⟩ := hf₂.greedy (T := R) Finset.disjoint_sdiff (fun _ => low G C Y) (by
-    intro T' hT' ⟨w, hw⟩
-    refine ⟨w, hw, fun g _ hgA hgT => ?_⟩
-    have hwR := Finset.mem_sdiff.mp (hT' hw)
-    have hgU : ∀ a ∈ (F ∪ L) ∪ T'.erase w, g a ∈ low G C Y := by
-      intro a ha
-      rcases Finset.mem_union.mp ha with ha | ha
-      · rw [hgA a ha]; exact hIY (hf₂I a ha)
-      · exact hgT a ha
-    refine exists_free (fun _ => C) (fun a ha _ => (low_dg (hgU a ha)).le) ?_
-    have hwD : dH H w ≤ D := by
-      by_contra! h
-      have hwn : w ∉ F ∪ L := hwR.2
-      simp only [hL, Finset.mem_union, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ,
-        true_and, not_or, not_and, not_not] at hwn
-      exact hwn.1 (hwn.2 ⟨h, Finset.mem_compl.mp hwR.1⟩)
-    have c1 : #((F ∪ L) ∪ T'.erase w) < #Aᶜ := by
-      refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr ⟨w, hwR.1, ?_⟩)
-      · exact Finset.union_subset hFLA ((Finset.erase_subset _ _).trans
-          (hT'.trans Finset.sdiff_subset))
-      · rw [Finset.mem_union, not_or]; exact ⟨hwR.2, by simp⟩
-    have c2 : ∑ a ∈ (F ∪ L) ∪ T'.erase w with H.Adj w a, C ≤ D * C := by
-      rw [Finset.sum_const, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.subset_univ _))) hwD)
-    have c3 := Finset.card_add_card_compl A
-    omega)
-  rw [Finset.union_sdiff_of_subset hFLA] at hf₃
+  obtain ⟨f₃, hf₃, hf₃F, hf₃R⟩ := hf₂.greedy_of_degree_le (q := D) hFLA
+    (fun w hw h => by simp [hL, h, Finset.mem_compl.mp hw])
+    (fun a ha _ _ _ => (low_dg (hIY (hf₂I a ha))).le) (fun _ _ _ _ _ _ hx => (low_dg hx).le)
+    (by have := Finset.card_add_card_compl A; omega)
   have hf₃Y : ∀ a ∈ Aᶜ, f₃ a ∈ Y := by
     intro a ha
     by_cases haF : a ∈ F ∪ L
@@ -2106,36 +2095,19 @@ lemma case_high (hk : 5 ≤ k) (E : ℕ) (hE : 0 < E) : ∃ e N₁ : ℕ, 0 < e 
         exact hg.2 a ((Finset.mem_union.mp ha).resolve_left ha') b
           ((Finset.mem_union.mp hb).resolve_left hb') ((hH₁ _ _).mpr ⟨hab, ha', hb'⟩)
   -- the rest only has neighbours in `B₃`
-  obtain ⟨φ', hφ', -, -⟩ := hφ.greedy (T := (B₃ ∪ K₁)ᶜ) disjoint_compl_right
-    (fun _ => low G (4 * k * (4 * e)) (nb G v) ∪ far G v) (by
-      intro T' hT' ⟨w, hw⟩
-      refine ⟨w, hw, fun g' _ hg'A _ => ?_⟩
-      have hwn := Finset.mem_compl.mp (hT' hw)
-      rw [Finset.mem_union, not_or] at hwn
-      refine exists_free (fun _ => 4 * k * (4 * e)) (fun a ha hwa => ?_) ?_
-      · have haB : a ∈ B₃ := by
-          by_contra h
-          exact hwn.2 (hK₁n w a hwn.1 h hwa)
-        rw [hg'A a (Finset.mem_union_left _ haB), φ1 a haB]
-        exact dg_union_far (hfX a haB)
-      · have c1 : #((B₃ ∪ K₁) ∪ T'.erase w) < Fintype.card W := by
-          rw [← Finset.card_univ]
-          refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset (Finset.subset_univ _)).mpr
-            ⟨w, Finset.mem_univ _, ?_⟩)
-          simp [hwn.1, hwn.2]
-        have hwD : dH H w ≤ D := by
-          by_contra! h
-          exact hwn.1 (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩))
-        have c2 : ∑ a ∈ (B₃ ∪ K₁) ∪ T'.erase w with H.Adj w a, 4 * k * (4 * e) ≤ M := by
-          rw [Finset.sum_const, smul_eq_mul, hM, ← hD]
-          exact Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card
-            (Finset.filter_subset_filter _ (Finset.subset_univ _))) hwD)
-        have c3 : Fintype.card W + M ≤ #(low G (4 * k * (4 * e)) (nb G v)) + #(far G v) :=
-          arith_high3 hE (by rw [he]; nlinarith) hn
-            (low_loss' (by omega) (sp_nb hk hG v) (4 * e)) hYs hparts n5
-        rw [card_union_far]
-        omega)
-  rw [Finset.union_compl] at hφ'
+  have hn' : ∀ w ∈ Finset.univ \ (B₃ ∪ K₁), w ∉ B₃ ∧ w ∉ K₁ := by simp
+  obtain ⟨φ', hφ', -, -⟩ := hφ.greedy_of_degree_le (q := D) (Δ := 4 * k * (4 * e))
+    (U := low G (4 * k * (4 * e)) (nb G v) ∪ far G v) (Finset.subset_univ _)
+    (fun w _ h => Finset.mem_union_left _
+      (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)))
+    (fun a _ w hw hwa => by
+      have haB : a ∈ B₃ := by_contra fun h => (hn' w hw).2 (hK₁n w a (hn' w hw).1 h hwa)
+      rw [φ1 a haB]
+      exact dg_union_far (hfX a haB))
+    (fun a ha w hw hwa => absurd (hK₁n w a (hn' w hw).1 (hn' a ha).1 hwa) (hn' w hw).2) (by
+      rw [card_union_far, Finset.card_univ, hD, ← hM]
+      exact arith_high3 hE (by rw [he]; nlinarith) hn
+        (low_loss' (by omega) (sp_nb hk hG v) (4 * e)) hYs hparts n5)
   exact hφ'.isContained
 
 /-! ### Smaller maximum degree -/
@@ -2166,25 +2138,9 @@ lemma threshold (hk : 5 ≤ k) (e : ℕ) (he : 0 < e) : ∃ N₀ : ℕ, ∀ (V :
   refine ⟨N₀, fun V _ G hG W _ H hN hdeg Δ q hΔ hq Z hZ hZc => ?_⟩
   set B : Finset W := {w | q < dH H w} with hB
   obtain ⟨f, hf, -⟩ := hsp V G hG W H _ hN hdeg B Z hZ hZc (Finset.card_le_univ _)
-  obtain ⟨g, hg, -, -⟩ := hf.greedy (T := Bᶜ) disjoint_compl_right (fun _ => Finset.univ) (by
-    intro T' hT' ⟨w, hw⟩
-    refine ⟨w, hw, fun g _ _ _ => exists_free (fun _ => Δ) (fun a _ _ => hΔ _) ?_⟩
-    have hwB := Finset.mem_compl.mp (hT' hw)
-    have hwq : dH H w ≤ q := by
-      by_contra! h
-      exact hwB (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    have c1 : #(B ∪ T'.erase w) < Fintype.card W := by
-      rw [← Finset.card_univ]
-      refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset (Finset.subset_univ _)).mpr
-        ⟨w, Finset.mem_univ _, ?_⟩)
-      simp [hwB]
-    have c2 : ∑ a ∈ B ∪ T'.erase w with H.Adj w a, Δ ≤ q * Δ := by
-      rw [Finset.sum_const, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.subset_univ _))) hwq)
-    rw [Finset.card_univ]
-    omega)
-  rw [Finset.union_compl] at hg
+  obtain ⟨g, hg, -, -⟩ := hf.greedy_of_degree_le (U := Finset.univ) (Finset.subset_univ _)
+    (fun w _ h => Finset.mem_filter.mpr ⟨Finset.mem_univ w, h⟩) (fun _ _ _ _ _ => hΔ _)
+    (fun _ _ _ _ _ x _ => hΔ x) hq
   exact hg.isContained
 
 lemma arith_low1 {N n Δ q b : ℕ} (hq : q = (N - n) / Δ) (hΔ : 0 < Δ) (hn : 2 * n ≤ N)
@@ -2369,36 +2325,27 @@ lemma case_low (hk : 5 ≤ k) (e s₀ : ℕ) (he : 0 < e) (hs₀ : 0 < s₀) : �
           rcases Finset.mem_union.mp h1 with h2 | h2
           · exact (dg_union_far h2).trans (Nat.le_add_right _ _)
           · exact ((dg_union_far' h2).trans (hΔ₂ _ h2)).trans (Nat.le_add_left _ _)
-      · have c1 : #(B₃ ∪ T'.erase w) < Fintype.card W := by
-          rw [← Finset.card_univ]
-          refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset (Finset.subset_univ _)).mpr
-            ⟨w, Finset.mem_univ _, ?_⟩)
-          simp [hwB]
-        have hwD : dH H w ≤ D := by
+      · have hwD : dH H w ≤ D := by
           by_contra! h
           exact hwB (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩))
-        have c2 : ∑ a ∈ B₃ ∪ T'.erase w with H.Adj w a, (C + if a ∈ B₃ then 0 else Δ₂) ≤
-            D * C + q * Δ₂ := by
-          rw [Finset.sum_add_distrib]
-          refine Nat.add_le_add ?_ ?_
-          · rw [Finset.sum_const, smul_eq_mul]
-            exact Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card
-              (Finset.filter_subset_filter _ (Finset.subset_univ _))) hwD)
-          · have h1 : ∀ a ∈ ({a ∈ B₃ ∪ T'.erase w | H.Adj w a} : Finset W),
-                (if a ∈ B₃ then 0 else Δ₂) = if a ∉ B₃ then Δ₂ else 0 := by
-              intro a _
-              split_ifs <;> simp_all
-            rw [Finset.sum_congr rfl h1, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
-            refine Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card fun a ha => ?_) hwq)
-            obtain ⟨h2, h3⟩ := Finset.mem_filter.mp ha
-            obtain ⟨h4, h5⟩ := Finset.mem_filter.mp h2
-            exact Finset.mem_filter.mpr ⟨Finset.mem_of_mem_erase
-              ((Finset.mem_union.mp h4).resolve_left h3), h5⟩
+        have c1 := card_add_sum_adj_lt (Δ := C) (Finset.subset_univ _) hT' hw hwD
+        have c2 : ∑ a ∈ B₃ ∪ T'.erase w with H.Adj w a, (if a ∈ B₃ then 0 else Δ₂) ≤ q * Δ₂ := by
+          have h1 : ∀ a ∈ ({a ∈ B₃ ∪ T'.erase w | H.Adj w a} : Finset W),
+              (if a ∈ B₃ then 0 else Δ₂) = if a ∉ B₃ then Δ₂ else 0 := by
+            intro a _
+            split_ifs <;> simp_all
+          rw [Finset.sum_congr rfl h1, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
+          refine Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card fun a ha => ?_) hwq)
+          obtain ⟨h2, h3⟩ := Finset.mem_filter.mp ha
+          obtain ⟨h4, h5⟩ := Finset.mem_filter.mp h2
+          exact Finset.mem_filter.mpr ⟨Finset.mem_of_mem_erase
+            ((Finset.mem_union.mp h4).resolve_left h3), h5⟩
         have hl := low_loss' (by omega : 0 < k) (sp_nb hk hG v) (4 * s₀ * e)
         rw [← hC, card_nb, hΔ] at hl
         have c3 : Fintype.card W + (q * Δ₂ + D * C) ≤ #(low G C (nb G v)) + #(far G v) :=
           arith_low3 he hs₀ hn hq3 hq4 hy hz rfl hl hparts n3
-        rw [card_union_far]
+        rw [Finset.card_univ] at c1
+        rw [card_union_far, Finset.sum_add_distrib]
         omega)
   rw [Finset.union_compl] at hg
   exact hcon hg.isContained
@@ -3069,28 +3016,9 @@ lemma greedy_host {V : Type*} {G : SimpleGraph V} {W : Type*} [Fintype W] {H : S
   have : Nonempty V := ⟨x₀⟩
   set B : Finset W := {w | q < dH H w} with hBdef
   obtain ⟨f, hf, hfI⟩ := PE.of_indep (H := H) (A := B) hI hB
-  obtain ⟨g, hg, -, -⟩ := hf.greedy (T := Bᶜ) disjoint_compl_right (fun _ => U) (by
-    intro T' hT' ⟨w, hw⟩
-    refine ⟨w, hw, fun g _ hgA hgT => exists_free (fun _ => Δ) (fun a ha _ => ?_) ?_⟩
-    · refine hΔ _ ?_
-      rcases Finset.mem_union.mp ha with ha | ha
-      · rw [hgA a ha]; exact hIU (hfI a ha)
-      · exact hgT a ha
-    have hwB := Finset.mem_compl.mp (hT' hw)
-    have hwq : dH H w ≤ q := by
-      by_contra! h
-      exact hwB (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    have c1 : #(B ∪ T'.erase w) < Fintype.card W := by
-      rw [← Finset.card_univ]
-      refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset (Finset.subset_univ _)).mpr
-        ⟨w, Finset.mem_univ _, ?_⟩)
-      simp [hwB]
-    have c2 : ∑ a ∈ B ∪ T'.erase w with H.Adj w a, Δ ≤ q * Δ := by
-      rw [Finset.sum_const, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card
-        (Finset.filter_subset_filter _ (Finset.subset_univ _))) hwq)
-    omega)
-  rw [Finset.union_compl] at hg
+  obtain ⟨g, hg, -, -⟩ := hf.greedy_of_degree_le (Finset.subset_univ _)
+    (fun w _ h => Finset.mem_filter.mpr ⟨Finset.mem_univ w, h⟩)
+    (fun a ha _ _ _ => hΔ _ (hIU (hfI a ha))) (fun _ _ _ _ _ => hΔ) hU
   exact hg.isContained
 
 theorem connected_four : ∃ M, ConnectedBound 4 M := by
