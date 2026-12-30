@@ -18,12 +18,15 @@ over a single input proposition $i$ and the outputs $O = (\Sigma \cup \dot\Sigma
 
 ## Proof depends on
 
-None.
+- [Deleting dominoes on successive input branches](deleting-dominoes-on-successive-input-branches.md)
+- [Testing a pair of proposed strategy traces](testing-a-pair-of-proposed-strategy-traces.md)
 
 ## Expansion
+
+Apply the proposed-trace test to the domino deletion relation. This construction keeps the dotted outputs in the alphabet but needs only undotted letters and padding on the compared suffixes. Check the timing and the use of dots in Figure 6 before identifying this variant with the published construction.
 
 A good expansion adds pages for the parts of the formula built in the proof of Theorem 4 (Section 4.2, pp. 16–18, Figure 6): the conjuncts that make the quantified propositions describe traces of the strategy; the selection of the relevant traces and of the successor of a relevant trace; the requirement that the trace on which the input always holds spells a solution; the formula on encoded dominoes and their removal, which the source takes from Finkbeiner and Hahn's construction for [satisfiability of ∀∃ HyperLTL](../satisfiability-of-hyperltl-and-hyperctl-star/satisfiability-of-forall-exists-hyperltl.md); and the correctness of the whole encoding.
 
 ## Sources
 
-- B. Finkbeiner, C. Hahn, J. Hofmann and L. Tentrup, *Realizing ω-regular hyperproperties*, in *Computer Aided Verification (CAV 2020)*, Lecture Notes in Computer Science 12225, Springer, 2020, pp. 40–63, doi:10.1007/978-3-030-53291-8_4 (not read; unverified); read in arXiv:2101.07161v1, <https://arxiv.org/abs/2101.07161v1>, whose numbering and pagination are used: the proof of Theorem 4 in Section 4.2, pp. 16–18, with Figure 6 on p. 17.
+- B. Finkbeiner, C. Hahn, J. Hofmann and L. Tentrup, *Realizing ω-regular hyperproperties*, in *Computer Aided Verification (CAV 2020)*, Lecture Notes in Computer Science 12225, Springer, 2020, pp. 40–63, doi:10.1007/978-3-030-53291-8_4 (not read; unverified); arXiv:2101.07161v1, §4.2, proof of Theorem 4, pp. 16–18, Figure 6 on p. 17.
