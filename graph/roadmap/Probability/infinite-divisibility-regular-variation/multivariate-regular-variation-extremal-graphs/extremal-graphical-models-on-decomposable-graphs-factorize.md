@@ -14,7 +14,7 @@ When these hold, $G$ is connected.
 
 ## Expansion
 
-Pages needed: the usual Hammersley–Clifford theorem for positive continuous densities on a product space, by which the pairwise Markov property of each $Y^{(k)}$ gives the global one and a factorization over cliques and separators, which the source cites from Lauritzen, *Graphical models*, Oxford University Press, 1996, Theorem 3.9 (not read; unverified); the running intersection order of the cliques and separators of a decomposable graph (Appendix A, p. 26); and the integration of such a factorization over the variables of $C_m \setminus D_m$.
+Pages needed: the marginal densities of the vectors $Y^{(k)}$, by which $Y^{(k)}_I$ has the density $\lambda_I$ on $\{y_I : y_k \gt 1\}$ when $k \in I$ (§3, pp. 7–8) and a density that is positive and continuous on $(0, \infty)^{|I|}$ when $k \notin I$; the homogeneity of each marginal $\lambda_I$ of order $-(|I| + 1)$ (§2.2, p. 4); and the same integration over the last clique, repeated, by which the marginal densities of $Y^{(k)}$ on $C_1 \cup \dots \cup C_j$, for every $j \lt m$, factorize over $C_1, \dots, C_j$ in the same way (Appendix F, p. 30).
 
 ## Remarks
 
@@ -24,11 +24,15 @@ The source's claims beyond the statement above. For graphs that are not decompos
 
 - [Multivariate Pareto distribution and threshold stability](multivariate-pareto-distribution.md)
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md)
+- [Graph separation](../../../ComputerScience/machine-learning/markov-properties-and-structure-learning/markov-random-fields-gibbs-factorization-and-the/separated-by.md)
 
 ## Proof depends on
 
 - [Extremal conditional independence from one conditioning coordinate](extremal-conditional-independence-from-one-conditioning-coordinate.md): for the separator $D_m$, which separates $C_m \setminus D_m$ from the remaining vertices.
 - [Extremal conditional independence and extremal graphical models](extremal-conditional-independence.md): for the connectedness of $G$.
+- [Hammersley–Clifford theorem for positive continuous densities](hammersley-clifford-theorem-for-positive-continuous-densities.md): for the Markov properties of each $Y^{(k)}$ and the factorization of its density over cliques and separators.
+- [Running intersection order of a connected decomposable graph](running-intersection-order-of-a-connected-decomposable-graph.md): for the order of the cliques, the separation by $D_m$ and the induction on the number of cliques, which runs over the marginal densities of $Y^{(k)}$ on $C_1 \cup \dots \cup C_j$, $j \lt m$, named in the Expansion.
+- [Integrating a clique–separator factorization over the last clique](integrating-a-clique-separator-factorization-over-the-last-clique.md): for the first step of that induction, passing the factorization to $C_1 \cup \dots \cup C_{m-1}$.
 
 ## Sources
 
