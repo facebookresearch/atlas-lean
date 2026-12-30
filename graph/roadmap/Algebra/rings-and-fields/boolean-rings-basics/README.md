@@ -22,6 +22,9 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 ## Ideals and prime quotients
 
 - [Finitely generated ideals of a Boolean ring are principal](finitely-generated-ideals.md)
+- [Exchange and unipotent units from commuting sums](exchange-and-unipotent-units-from-commuting-sums.md)
+- [Passing commuting sums to the radical quotient](passing-commuting-sums-to-the-radical-quotient.md)
+- [Semiprimitive exchange rings with unipotent units are Boolean](semiprimitive-exchange-rings-with-unipotent-units.md)
 - [Strong nil cleanness and the Jacobson radical](jacobson-radical-test-for-strong-nil-cleanness.md)
 - [A Boolean ring is a subdirect product of two-element fields](subdirect-product-of-two-element-fields.md)
 - [A Boolean quotient test for strongly nil-clean rings](strong-nil-cleanness-by-field-factors.md)
