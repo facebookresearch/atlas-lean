@@ -11,10 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.TreeAlignmentUnitMetricDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Bounds
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameChains
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Tactic.Ring
 
 /-!
@@ -308,57 +310,29 @@ private theorem exists_short_labelling {i : TreeAlignmentUnitMetricInstance} (hw
 /-! ### Polynomial time -/
 
 open PolyRaw (fst snd const boolOp length succ rangeLength listMap listFlatMap)
+open BinaryNatGcd (eq2 lt2 raw_getD raw_not)
 
 section Tools
 
 variable {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
 
-private theorem polyEqNat {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem polyLtNat {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp PolyRaw.natLt
-
 private theorem polyFilter {h : α → List δ} {f : α → δ → Bool} (hh : PolyRaw h)
     (hf : PolyRaw fun p : α × δ => f p.1 p.2) : PolyRaw fun a => (h a).filter (f a) := by
   refine (listFlatMap (f := fun a d => if f a d then [d] else []) hh
     (hf.ite (PolyRaw.singleton snd) PolyRaw.nil)).congr fun a => ?_
-  induction h a with
-  | nil => rfl
-  | cons d l ih => cases hd : f a d <;> simp [hd, ih]
+  simpa only [List.flatMap_singleton', List.filter_cons, List.filter_nil] using
+    (List.filter_flatMap (l := h a) (g := fun d => [d]) (f := f a)).symm
 
 private theorem polyAll {h : α → List δ} {f : α → δ → Bool} (hh : PolyRaw h)
     (hf : PolyRaw fun p : α × δ => f p.1 p.2) : PolyRaw fun a => (h a).all (f a) := by
-  refine (polyEqNat ((polyFilter hh hf).comp length) (hh.comp length)).congr fun a => ?_
-  rw [Bool.eq_iff_iff]
-  simp [List.length_filter_eq_length_iff]
-
-private theorem polyCount {l : α → List ℕ} {n : α → ℕ} (hl : PolyRaw l) (hn : PolyRaw n) :
-    PolyRaw fun a => (l a).count (n a) := by
-  refine ((polyFilter (f := fun a d => decide (d = n a)) hl
-    (polyEqNat snd (fst.comp hn))).comp length).congr fun a => ?_
-  rw [List.count_eq_length_filter]
-  rfl
+  refine (eq2 ((polyFilter hh hf).comp length) (hh.comp length)).congr fun a => ?_
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.length_filter_eq_length_iff, List.all_eq_true]
 
 private theorem polyWordEq {f g : α → Word} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := by
-  refine (boolOp and (polyEqNat (hf.comp length) (hg.comp length))
+    PolyRaw fun a => decide (f a = g a) :=
+  (boolOp and (eq2 (hf.comp length) (hg.comp length))
     (polyAll (f := fun _ p => decide (p.1 = p.2)) ((hf.pair hg).comp PolyRaw.zip)
-      (snd.comp PolyRaw.natEq))).congr fun a => ?_
-  rw [Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
-    ← List.forall₂_eq_eq_eq, List.forall₂_iff_zip]
-  simp
-
-private theorem polyGetD {d : δ} (hd : bitEncode d = []) {l : α → List δ} {n : α → ℕ}
-    (hl : PolyRaw l) (hn : PolyRaw n) : PolyRaw fun a => (l a).getD (n a) d := by
-  refine (hl.pair hn).comp (g := fun p : List δ × ℕ => p.1.getD p.2 d)
-    ⟨fun x => frameAt (afterFrame x) (firstFrame x), polyFrameAt polyAfterFrame polyFirstFrame,
-      fun p => ?_⟩
-  have hb : undelimitBlocks (bitEncode p.1) = some (p.1.map bitEncode) :=
-    undelimitBlocks_flatten_delimit _
-  simp only [PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit, PolyRaw.encode_nat,
-    frameAt, hb, decode_encodeNat]
-  rw [← hd, List.getD_map]
+      (snd.comp PolyRaw.natEq))).congr fun _ => FrameChains.decide_length_eq_and_all_zip_beq _ _
 
 end Tools
 
@@ -368,15 +342,17 @@ private theorem polyFormed : PolyRaw formed := by
   have named := listMap (f := fun _ => Prod.fst) l (snd.comp fst)
   have parents := polyAll (f := fun (i : TreeAlignmentUnitMetricInstance) v =>
     decide (i.2.1.getD v 0 < v + 1)) (p.comp rangeLength)
-    (polyLtNat (polyGetD rfl (fst.comp p) snd) (snd.comp succ))
+    (lt2 (((fst.comp p).pair snd).comp (raw_getD 0)) (snd.comp succ))
+  have hits := polyFilter (f := fun (r : TreeAlignmentUnitMetricInstance × ℕ) d =>
+    decide (d = r.2)) (fst.comp (p.append (named.append named))) (eq2 snd (fst.comp snd))
   have counts := polyAll (f := fun (i : TreeAlignmentUnitMetricInstance) v =>
     decide ((i.2.1 ++ (i.2.2.1.map Prod.fst ++ i.2.2.1.map Prod.fst)).count v = 2))
     (((const 0).cons p).comp rangeLength)
-    (polyEqNat (polyCount (fst.comp (p.append (named.append named))) snd) (const 2))
+    (eq2 ((hits.comp length).congr fun _ => List.count_eq_length_filter.symm) (const 2))
   have vertices := polyAll (f := fun (i : TreeAlignmentUnitMetricInstance) (q : ℕ × Word) =>
     decide (q.1 < numVertices i)) l
-    (polyLtNat (snd.comp fst) (((fst.comp p).comp length).comp succ))
-  exact boolOp and (boolOp and (boolOp and (polyLtNat (const 1) fst) parents) counts) vertices
+    (lt2 (snd.comp fst) (((fst.comp p).comp length).comp succ))
+  exact boolOp and (boolOp and (boolOp and (lt2 (const 1) fst) parents) counts) vertices
 
 private theorem polyCheck : PolyRaw fun q : Input => check q.1 q.2 := by
   have σ : PolyRaw fun q : Input => q.1.1 := fst.comp fst
@@ -384,58 +360,50 @@ private theorem polyCheck : PolyRaw fun q : Input => check q.1 q.2 := by
   have l : PolyRaw fun q : Input => q.1.2.2.1 := ((fst.comp snd).comp snd).comp fst
   have K : PolyRaw fun q : Input => q.1.2.2.2 := ((fst.comp snd).comp snd).comp snd
   have es : PolyRaw fun q : Input => q.2.2 := snd.comp snd
-  have e : PolyRaw fun r : Input × ℕ => r.1.2.2.getD r.2 [] := polyGetD rfl (fst.comp es) snd
+  have e := ((fst.comp es).pair snd).comp (raw_getD [])
   have lab : PolyRaw fun q : Input => labels q.2 := (snd.comp fst).cons
     (listMap (f := fun _ (e : List Column) => e.flatMap Prod.fst) es
       (listFlatMap (f := fun _ => Prod.fst) snd (snd.comp fst)))
   have letters := polyAll (f := fun (q : Input) (w : Word) => w.all fun a => decide (a < q.1.1))
     lab (polyAll (f := fun (r : Input × Word) a => decide (a < r.1.1.1)) snd
-      (polyLtNat snd ((fst.comp fst).comp σ)))
+      (lt2 snd ((fst.comp fst).comp σ)))
   have leaves := polyAll (f := fun (q : Input) (r : ℕ × Word) =>
     decide ((labels q.2).getD r.1 [] = r.2)) l
-    (polyWordEq (polyGetD rfl (fst.comp lab) (snd.comp fst)) (snd.comp snd))
+    (polyWordEq (((fst.comp lab).pair (snd.comp fst)).comp (raw_getD [])) (snd.comp snd))
   have columns := polyAll (f := fun (_ : Input) (e : List Column) =>
     e.all fun b => decide (b.1.length < 2) && decide (b.2.length < 2)) es
     (polyAll (f := fun _ (b : Column) => decide (b.1.length < 2) && decide (b.2.length < 2)) snd
-      (boolOp and (polyLtNat ((snd.comp fst).comp length) (const 2))
-        (polyLtNat ((snd.comp snd).comp length) (const 2))))
+      (boolOp and (lt2 ((snd.comp fst).comp length) (const 2))
+        (lt2 ((snd.comp snd).comp length) (const 2))))
+  have parent := ((fst.comp p).pair snd).comp (raw_getD 0)
   have parents := polyAll (f := fun (q : Input) v =>
     decide ((q.2.2.getD v []).flatMap Prod.snd = (labels q.2).getD (q.1.2.1.getD v 0) []))
     (p.comp rangeLength) (polyWordEq (listFlatMap (f := fun _ => Prod.snd) e (snd.comp snd))
-      (polyGetD rfl (fst.comp lab) (polyGetD rfl (fst.comp p) snd)))
+      (((fst.comp lab).pair parent).comp (raw_getD [])))
   have differ : PolyRaw fun r : (Input × ℕ) × Column => !decide (r.2.1 = r.2.2) :=
-    have h := polyWordEq (snd.comp fst) (snd.comp snd)
-    boolOp (fun b _ => !b) h h
+    (polyWordEq (snd.comp fst) (snd.comp snd)).comp raw_not
   have total := listFlatMap (f := fun (q : Input) v => mismatches (q.2.2.getD v []))
     (p.comp rangeLength) (polyFilter (f := fun _ (b : Column) => !decide (b.1 = b.2)) e differ)
   exact boolOp and (boolOp and (boolOp and (boolOp and (boolOp and (fst.comp polyFormed)
-    letters) leaves) columns) parents) (polyLtNat (total.comp length) (K.comp succ))
+    letters) leaves) columns) parents) (lt2 (total.comp length) (K.comp succ))
 
 /-- The verifier on raw bit strings, which rejects a pair unless both strings decode. -/
 private def verify (z : List Bool × List Bool) : Bool :=
   (bitDecode (α := Input) (delimit z.1 ++ z.2)).elim false fun q => check q.1 q.2
 
 private theorem isPolyTime_verify : IsPolyTime verify := by
-  have wordC := polyCanonical_list polyCanonical_nat
-  have wordD := polyDecodable_list polyDecodable_nat
-  have inputC : PolyCanonical Input := polyCanonical_prod
-    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod wordC (polyCanonical_prod
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat wordC)) polyCanonical_nat)))
-    (polyCanonical_prod wordC (polyCanonical_list (polyCanonical_list
-      (polyCanonical_prod wordC wordC))))
-  have inputD : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod wordD (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat wordD)) polyDecodable_nat)))
-    (polyDecodable_prod wordD (polyDecodable_list (polyDecodable_list
-      (polyDecodable_prod wordD wordD))))
   have pack : PolyRaw fun z : List Bool × List Bool => delimit z.1 ++ z.2 :=
     (fst.comp (PolyRaw.of_bits polyDelimit)).append snd
-  exact pack.isPolyTime.comp (PolyRaw.decodeElim inputC inputD polyCheck false)
+  have test := isPolyTime_fun_and (PolyDecode.isPolyTime_isSome (α := Input))
+    (PolyDecode.isPolyTime_decodeD.comp polyCheck.isPolyTime)
+  refine isPolyTime_congr (pack.isPolyTime.comp test) fun z => ?_
+  simp only [Function.comp_apply, decodeD, verify]
+  cases bitDecode (α := Input) (delimit z.1 ++ z.2) <;> rfl
 
 private theorem verify_iff {x w : List Bool} : verify (x, w) = true ↔
     ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ check i c = true := by
   unfold verify
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
+  rw [bitDecode_prod, undelimit_delimit]
   cases h₁ : bitDecode (α := TreeAlignmentUnitMetricInstance) x <;>
     cases h₂ : bitDecode (α := Certificate) w <;> simp [h₁, h₂]
 
@@ -450,7 +418,7 @@ private theorem length_certificate_le {i : TreeAlignmentUnitMetricInstance} (hw 
   have row (x y : Word) (hx : ∀ a ∈ x, a < i.1) (hy : ∀ a ∈ y, a < i.1) :
       (bitEncode (align x y)).length ≤ (x.length + y.length) * (2 * (6 * n + 4) + 1) := by
     obtain ⟨ex, ey⟩ := rows_align x y
-    refine (MinimumEquivalentDigraph.length_encode_list_le _ _ fun b h => ?_).trans
+    refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le fun b h => ?_).trans
       (Nat.mul_le_mul_right _ (length_align_le x y))
     have h₁ := word b.1 fun a h' => hx a (ex ▸ List.mem_flatMap.mpr ⟨b, h, h'⟩)
     have h₂ := word b.2 fun a h' => hy a (ey ▸ List.mem_flatMap.mpr ⟨b, h, h'⟩)
@@ -463,7 +431,7 @@ private theorem length_certificate_le {i : TreeAlignmentUnitMetricInstance} (hw 
     (Nat.mul_le_mul_right _ (hl 0 (Nat.succ_pos _)))
   have rows : (bitEncode (certificate i lab).2).length ≤
       n * (2 * ((n * n + n * n) * (2 * (6 * n + 4) + 1)) + 1) := by
-    refine (MinimumEquivalentDigraph.length_encode_list_le _ _ ?_).trans
+    refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le ?_).trans
       (Nat.mul_le_mul_right _ ?_)
     · refine List.forall_mem_map.mpr fun v hv => ?_
       have hv := List.mem_range.mp hv
@@ -488,8 +456,9 @@ private theorem exists_short_certificate {x : List Bool} {i : TreeAlignmentUnitM
   generalize hn : (delimit u ++ (delimit t ++ (delimit s ++ r))).length + 1 = n
   simp only [List.length_append, length_delimit] at hn
   have hσ : σ.size ≤ n := by
-    have h := MinimumEquivalentDigraph.size_decodeNat_le u
-    rw [show decodeNat u = σ from Option.some.inj hu] at h
+    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le u
+    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      BinaryNatEncoding.length_encodeNat, show decodeNat u = σ from Option.some.inj hu] at h
     omega
   have hp : p.length + 1 ≤ n := by
     have := decoded_list_length_le ht
