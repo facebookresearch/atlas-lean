@@ -13,16 +13,12 @@ Start with a commutative local domain $(A,\mathfrak m)$ in which divisibility is
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
 
 ## Proof depends on
 
 - [Every nonzerodivisor in the residue-field idealization is a unit](total-ring.md)
+- [Testing Gaussianity in a local ring with two generators](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/local-test.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
-
-## Expansion
-
-The remaining input is that a Gaussian local integral domain is a valuation domain. The conclusion concerns the one-stage extension by the residue field, not an iterated idealization.
 
 ## Sources
 
