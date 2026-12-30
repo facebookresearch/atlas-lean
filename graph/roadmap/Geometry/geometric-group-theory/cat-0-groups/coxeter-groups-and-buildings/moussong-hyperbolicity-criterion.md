@@ -32,7 +32,7 @@ A word-hyperbolic group has no subgroup isomorphic to $\mathbb{Z}^2$, and the fi
 ## Proof depends on
 
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)
-- [Finitely generated Coxeter groups are CAT(0) groups](coxeter-groups-are-cat0-groups.md), for the proper cocompact action of $W$ on $\Sigma(W, S)$
+- [Finitely generated Coxeter groups are CAT(0) groups](geometric-action-on-the-davis-complex.md), for the proper cocompact action of $W$ on $\Sigma(W, S)$
 - [Thin triangles imply hyperbolicity](../../../metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic-of-triangles-thin.md), for $\mathrm{CAT}(-1)$ spaces
 - [Švarc–Milnor as a quasi-isometry](../../actions-and-coarse-geometry/orbit-maps/is-quasi-isometry.md), for a quasi-isometry from $W$ to $\Sigma(W, S)$
 - [Centralizers of infinite-order elements in word-hyperbolic groups are virtually cyclic](../../hyperbolic-groups/centralizers-in-hyperbolic-groups.md), for the absence of $\mathbb{Z}^2$ in word-hyperbolic groups

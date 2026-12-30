@@ -10,24 +10,23 @@ A Coxeter group $W$ with a finite set $S$ of simple reflections acts properly di
 4. The action is properly discontinuous: for every compact subset $C \subseteq \Sigma(W, S)$, only finitely many $u \in W$ satisfy $uC \cap C \neq \emptyset$.
 5. $W$ is a $\mathrm{CAT}(0)$ group, acting geometrically on $\Sigma(W, S)$.
 
-## Expansion
-
-A good expansion links pages for:
-
-- $\Sigma(W, S)$ is locally finite: every point has a neighbourhood that meets only finitely many Coxeter cells.
-- The elements $u \in W$ with $uK \cap K \neq \emptyset$ are those of the finite union of the spherical special subgroups $W_T$.
-
-With Moussong's theorem, these results give the statement.
-
 ## Depends on
 
 - [Davis complex of a Coxeter system](davis-complex-of-a-coxeter-system.md)
 - [Coxeter matrix, Coxeter group and Coxeter system](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/coxeter-system.md)
 - [Group action](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
+- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md)
+- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
+- [Isometry](../../../../Topology/metric-spaces/isometries-of-extended-pseudometric-spaces/exact-preservation-of-extended-distances.md)
+- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [CAT(0) groups](../cat-0-geometry-and-flat-torus/cat0-group-definition.md)
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../../../GroupTheory/permutation-groups/group-actions/stabilizers-in-one-orbit-are-conjugate.md), for the stabilizer at $[w,x]$ in terms of the one at $[1,x]$.
+- [Local finiteness of the Davis complex](local-finiteness-of-the-davis-complex.md)
+- [Only finitely many indices meet the compact set](../../../../Topology/compactness/locally-finite-families-meeting-a-compact-set/only-finitely-many-indices-meet-the-compact-set.md), applied to the closed Coxeter cells meeting $C$.
+- [Translates meeting the fundamental chamber of the Davis complex](translates-meeting-the-davis-chamber.md), for proper discontinuity after covering $C$ by finitely many chambers.
 - [Moussong's theorem: the Davis complex is CAT(0)](davis-complex-is-cat0.md), for the proper $\mathrm{CAT}(0)$ metric on $\Sigma(W, S)$
 
 ## Sources
