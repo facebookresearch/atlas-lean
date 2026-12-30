@@ -114,33 +114,13 @@ theorem isGeometricallyErgodic_iff_ae_forall (κ : Kernel α α) [IsMarkovKernel
     · filter_upwards [h] with x hx using hx.1
     · filter_upwards [h] with x hx using hx.2 n hn
 
--- Equal first measures give equal total variation distances.
-private theorem totalVariationDist_congr_left {μ₁ μ₂ ν : Measure α} [IsFiniteMeasure μ₁]
-    [IsFiniteMeasure μ₂] [IsFiniteMeasure ν] (h : μ₁ = μ₂) :
-    totalVariationDist μ₁ ν = totalVariationDist μ₂ ν := by
-  subst h
-  rfl
-
--- Equal second measures give equal total variation distances.
-private theorem totalVariationDist_congr_right {μ ν₁ ν₂ : Measure α} [IsFiniteMeasure μ]
-    [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂] (h : ν₁ = ν₂) :
-    totalVariationDist μ ν₁ = totalVariationDist μ ν₂ := by
-  subst h
-  rfl
-
--- The identity kernel leaves every measure unchanged.
-private theorem bind_one (μ : Measure α) : μ.bind (1 : Kernel α α) = μ := by
-  change μ.bind (fun a => Kernel.id a) = μ
-  simp only [Kernel.id_apply]
-  exact Measure.bind_dirac
-
 -- The powers of a kernel leave its invariant measures invariant.
 private theorem invariant_pow {κ : Kernel α α} {π : Measure α} (hπ : κ.Invariant π) (n : ℕ) :
     (κ ^ n).Invariant π := by
   induction n with
   | zero =>
     rw [pow_zero]
-    exact bind_one π
+    exact Measure.id_comp
   | succ n ih =>
     rw [pow_succ]
     exact ih.comp hπ
@@ -151,30 +131,16 @@ private theorem totalVariationDist_pow_le_one_sub {κ : Kernel α α} [IsMarkovK
     {ε : ℝ≥0} {ν : Measure α} [IsProbabilityMeasure ν] (hd : IsSmallSetWith κ Set.univ m ε ν)
     (x x' : α) :
     totalVariationDist ((κ ^ m) x) ((κ ^ m) x') ≤ 1 - ε := by
-  refine ciSup_le fun s => ?_
-  obtain ⟨A, hA⟩ := s
-  -- each row puts at least `ε ν` on `A` and on its complement
-  have key : ∀ y, (ε : ℝ) * ν.real A ≤ ((κ ^ m) y A).toReal ∧
-      ((κ ^ m) y A).toReal ≤ 1 - ε * (1 - ν.real A) := by
-    intro y
-    have h1 := hd y (Set.mem_univ y) A hA
-    have h2 := hd y (Set.mem_univ y) Aᶜ hA.compl
-    have e1 : ((κ ^ m) y A).toReal + ((κ ^ m) y Aᶜ).toReal = 1 := by
-      rw [← measureReal_def, ← measureReal_def, measureReal_add_measureReal_compl hA,
-        probReal_univ]
-    have e2 : ν.real Aᶜ = 1 - ν.real A := by rw [probReal_compl_eq_one_sub hA]
-    have h1' : (ε : ℝ) * ν.real A ≤ ((κ ^ m) y A).toReal := by
-      have := ENNReal.toReal_mono (measure_ne_top _ _) h1
-      rwa [ENNReal.toReal_mul, ENNReal.coe_toReal] at this
-    have h2' : (ε : ℝ) * ν.real Aᶜ ≤ ((κ ^ m) y Aᶜ).toReal := by
-      have := ENNReal.toReal_mono (measure_ne_top _ _) h2
-      rwa [ENNReal.toReal_mul, ENNReal.coe_toReal] at this
-    rw [e2] at h2'
-    exact ⟨h1', by linarith⟩
-  obtain ⟨a1, a2⟩ := key x
-  obtain ⟨b1, b2⟩ := key x'
-  rw [abs_sub_le_iff]
-  constructor <;> nlinarith
+  have minor (y : α) {A : Set α} (hA : MeasurableSet A) :
+      (ε : ℝ) * ν.real A ≤ ((κ ^ m) y).real A := by
+    simpa only [measureReal_def, ENNReal.toReal_mul, ENNReal.coe_toReal] using
+      ENNReal.toReal_mono (measure_ne_top _ _) (hd y (Set.mem_univ y) A hA)
+  refine ciSup_le fun ⟨A, hA⟩ => ?_
+  have bound (y z : α) : ((κ ^ m) y).real A - ((κ ^ m) z).real A ≤ 1 - ε := by
+    have h := minor y hA.compl
+    rw [probReal_compl_eq_one_sub hA, probReal_compl_eq_one_sub hA] at h
+    linarith [minor z hA]
+  exact abs_sub_le_iff.mpr ⟨bound x x', bound x' x⟩
 
 -- The total variation distance to an invariant measure contracts by `1 - ε` over `m` steps.
 private theorem totalVariationDist_pow_mul_le {κ : Kernel α α} [IsMarkovKernel κ] {m : ℕ}
@@ -190,26 +156,17 @@ private theorem totalVariationDist_pow_mul_le {κ : Kernel α α} [IsMarkovKerne
       (by linarith)) (by linarith)
   induction q with
   | zero =>
-    rw [pow_zero, one_mul]
-    exact (totalVariationDist_congr_left (by rw [mul_zero, pow_zero, bind_one])).le
+    simp only [mul_zero, pow_zero, one_mul, show (1 : Kernel α α) = Kernel.id from rfl,
+      Measure.id_comp, le_refl]
   | succ q ih =>
     have hpow : κ ^ (m * (q + 1)) = (κ ^ m) ∘ₖ (κ ^ (m * q)) := by
       rw [mul_add, mul_one, add_comm, Kernel.pow_add]
     have hπ' : (κ ^ m : Kernel α α) ∘ₘ π = π := (invariant_pow hπ m).def
-    have h1 : totalVariationDist ((κ ^ (m * (q + 1)) : Kernel α α) ∘ₘ μ) π =
-        totalVariationDist ((κ ^ m : Kernel α α) ∘ₘ ((κ ^ (m * q) : Kernel α α) ∘ₘ μ))
-          ((κ ^ m : Kernel α α) ∘ₘ π) := by
-      rw [totalVariationDist_congr_left (by rw [hpow, ← Measure.comp_assoc])]
-      exact totalVariationDist_congr_right hπ'.symm
-    rw [h1]
-    calc totalVariationDist ((κ ^ m : Kernel α α) ∘ₘ ((κ ^ (m * q) : Kernel α α) ∘ₘ μ))
-          ((κ ^ m : Kernel α α) ∘ₘ π)
-        ≤ MathlibExt.InformationTheory.DobrushinContraction.dobrushinCoeff (κ ^ m) *
-          totalVariationDist ((κ ^ (m * q) : Kernel α α) ∘ₘ μ) π :=
-          MathlibExt.InformationTheory.DobrushinContraction.totalVariationDist_comp_le _ _ _
-      _ ≤ (1 - ε) * ((1 - ε) ^ q * totalVariationDist μ π) :=
-          mul_le_mul hη ih totalVariationDist_nonneg (by linarith)
-      _ = (1 - ε) ^ (q + 1) * totalVariationDist μ π := by ring
+    have hc := MathlibExt.InformationTheory.DobrushinContraction.totalVariationDist_comp_le
+      (κ ^ m) ((κ ^ (m * q) : Kernel α α) ∘ₘ μ) π
+    rw [pow_succ', mul_assoc]
+    simpa only [hπ', Measure.comp_assoc, ← hpow] using
+      hc.trans (mul_le_mul hη ih totalVariationDist_nonneg (by linarith))
 
 -- With `0 < ε ≤ 1` and `m ≥ 1`, the bound after the whole blocks of `m` steps is at most twice
 -- a geometric bound with ratio `(1 - ε / 2) ^ (1 / m)`.
@@ -283,13 +240,9 @@ theorem isGeometricallyErgodic_of_doeblin {κ : Kernel α α} [IsMarkovKernel κ
     intro n x
     have hsplit : (κ ^ n) x = (κ ^ (m * (n / m)) : Kernel α α) ∘ₘ ((κ ^ (n % m)) x) := by
       conv_lhs => rw [← Nat.div_add_mod n m, Kernel.pow_add, Kernel.comp_apply]
-    rw [totalVariationDist_congr_left hsplit]
-    calc totalVariationDist ((κ ^ (m * (n / m)) : Kernel α α) ∘ₘ ((κ ^ (n % m)) x)) π
-        ≤ (1 - ε) ^ (n / m) * totalVariationDist ((κ ^ (n % m)) x) π :=
-          totalVariationDist_pow_mul_le hd hπ _ (n / m)
-      _ ≤ (1 - ε) ^ (n / m) * 1 :=
-          mul_le_mul_of_nonneg_left totalVariationDist_le_one (pow_nonneg (by linarith) _)
-      _ = (1 - ε) ^ (n / m) := mul_one _
+    simpa only [← hsplit, mul_one] using (totalVariationDist_pow_mul_le hd hπ
+      ((κ ^ (n % m)) x) (n / m)).trans
+        (mul_le_mul_of_nonneg_left totalVariationDist_le_one (pow_nonneg (by linarith) _))
   have hgeo : ∀ (n : ℕ) (x : α),
       totalVariationDist ((κ ^ n) x) π ≤ 2 * ((1 - (ε : ℝ) / 2) ^ ((1 : ℝ) / m)) ^ n :=
     fun n x => (hblock n x).trans (one_sub_pow_div_le hε0 hε1 hm n)
@@ -329,16 +282,15 @@ theorem isGeometricallyErgodic_id_iff [MeasurableSingletonClass α] (π : Measur
     have hle : ENNReal.ofReal (totalVariationDist (Measure.dirac x) π) ≤ 0 := by
       refine ge_of_tendsto hlim (eventually_atTop.mpr ⟨1, fun n hn => ?_⟩)
       have := hx n hn
-      rwa [totalVariationDist_congr_left (hpow n x)] at this
+      simpa only [hpow] using this
     have h0' : totalVariationDist (Measure.dirac x) π = 0 :=
       le_antisymm (ENNReal.ofReal_eq_zero.mp (le_antisymm hle bot_le)) totalVariationDist_nonneg
     exact ((totalVariationDist_eq_zero_iff).mp h0').symm
   · rintro ⟨a, rfl⟩
-    refine ⟨bind_one _, 1 / 2, by norm_num, by norm_num, fun _ => 0, measurable_const,
+    refine ⟨Measure.id_comp, 1 / 2, by norm_num, by norm_num, fun _ => 0, measurable_const,
       ae_of_all _ fun _ => ENNReal.zero_ne_top, fun n _ => ?_⟩
     filter_upwards [(ae_dirac_iff (measurableSet_singleton a)).mpr rfl] with x hx
     subst hx
-    rw [totalVariationDist_congr_left (hpow n x), totalVariationDist_self, ENNReal.ofReal_zero]
-    exact bot_le
+    simp only [hpow, totalVariationDist_self, ENNReal.ofReal_zero, zero_le]
 
 end ProbabilityTheory.Kernel
