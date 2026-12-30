@@ -45,7 +45,9 @@ $(A, \wedge, \vee, \top, \bot)$ is a bounded distributive lattice, whose lattice
 $x \le y$ exactly when $x \wedge y = x$, with greatest element $\top$ and least element $\bot$;
 the multiplication $\cdot$ is associative, and no unit element is required; the two divisions
 $\backslash$ and $/$ residuate $\cdot$, that is, for all $x, y, z \in A$,
+
 $$x \cdot y \le z \iff y \le x \backslash z \iff x \le z / y;$$
+
 and $\neg$ is disjointive: $x \wedge \neg x = \bot$ for every $x \in A$.
 
 Source: [N. Galatos, P. Jipsen, S. B. Knudstorp and R. Ramanayake, *The logic of bunched

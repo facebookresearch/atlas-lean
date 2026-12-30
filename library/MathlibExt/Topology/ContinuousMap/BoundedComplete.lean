@@ -48,7 +48,9 @@ namespace MathlibExt.Topology.ContinuousMap.BoundedComplete
 space and $F$ a closed subset of $\mathbb{R}^n$ with its Euclidean distance. Write $C_b(X, F)$
 for the continuous maps $f : X \to F$ for which $\|f(x)\|_2$ is bounded as $x$ ranges over $X$.
 Give this space the supremum metric
+
 $$d_\infty(f, g) = \sup_{x \in X} \|f(x) - g(x)\|_2,$$
+
 with the supremum taken in the nonnegative extended reals (it is finite for bounded maps). Then
 $C_b(X, F)$ is complete: every $d_\infty$-Cauchy sequence converges uniformly, and for
 $d_\infty$, to a bounded continuous map from $X$ to $F$. The difference in the formula is taken

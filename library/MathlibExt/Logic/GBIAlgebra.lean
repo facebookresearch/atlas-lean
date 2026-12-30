@@ -43,6 +43,7 @@ element $\top$ and least element $\bot$; $(A, \cdot, 1)$ is a monoid, that is, $
 associative and $1 \cdot x = x = x \cdot 1$ for every $x \in A$, and $\cdot$ need not be
 commutative; and $\backslash$ and $/$ are the left and the right division of $\cdot$: for all
 $x, y, z \in A$,
+
 $$x \cdot y \le z \iff y \le x \backslash z \iff x \le z / y.$$
 
 Source: [N. Galatos, P. Jipsen, S. B. Knudstorp and R. Ramanayake, *The logic of bunched

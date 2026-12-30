@@ -34,9 +34,11 @@ open _root_.MeasureTheory Filter Topology Metric
 $\mathbb R^n$ carries the Euclidean distance, and let $x \in \mathbb R^n$. Write $m^*$ for
 Lebesgue outer measure. For $r > 0$, the fraction of the open ball $B(x, r)$ occupied by $A$,
 measured using outer measure, is
+
 $$
 q_A(x, r) = \frac{m^*(A \cap B(x, r))}{m^*(B(x, r))}.
 $$
+
 The point $x$ is a density point of $A$ if $q_A(x, r) \to 1$ as $r \to 0$ with $r > 0$.
 
 The set $A$ need not be measurable. For $r > 0$ the open ball $B(x, r)$ has positive and finite

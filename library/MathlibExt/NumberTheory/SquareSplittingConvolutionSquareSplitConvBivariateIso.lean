@@ -40,7 +40,9 @@ namespace MetaMathlibExt
 /-- **Square-splitting convolution as a bivariate Dirichlet convolution.** Let $\star$ be the
 square-splitting convolution. For all complex arithmetic functions $f$ and $g$, every squarefree
 natural number $u$ and every natural number $v \ge 1$,
+
 $$(f \star g)(u v^2) = \sum_{u_1 \mid u} \sum_{v_1 \mid v} f(u_1 v_1^2)\, g((u/u_1)(v/v_1)^2).$$
+
 Moreover, for every function $F : \mathbb{N} \times \mathbb{N} \to \mathbb{C}$ there is exactly
 one complex arithmetic function $f$ with $f(u v^2) = F(u, v)$ for every squarefree $u$ and every
 $v \ge 1$.

@@ -73,9 +73,11 @@ open scoped ENNReal
 sets of $\mathbb R^n$ and let $f \colon \mathbb R^n \to \mathbb R$. Write
 $C(x, r) = \{y \in \mathbb R^n : \lVert y - x \rVert \le r\}$ for the closed ball. The centered
 maximal function of $f$ at $x \in \mathbb R^n$ is
+
 $$
 M_\mu f(x) = \sup_{r > 0} \frac{1}{\mu(C(x, r))} \int_{C(x, r)} |f(y)| \, d\mu(y).
 $$
+
 The definition does not need the page's assumptions that $n \ge 1$, that $\mu$ is a positive
 Radon measure (a Borel measure finite on compact sets), that $f$ is $\mu$-measurable with
 $\int_K |f| \, d\mu < \infty$ for every compact set $K$, and that $x$ lies in the support of $\mu$
