@@ -43,6 +43,11 @@ theorem mem_slice {W x y} :
     y ∈ slice W x ↔ (!₂[x, y] : plane) ∈ W.freeSpace :=
   Iff.rfl
 
+private theorem mem_slice_of_mem_freeSpace {W : Workspace} {p : plane} (hp : p ∈ W.freeSpace) :
+    p 1 ∈ slice W (p 0) := by
+  rw [mem_slice, ← VerticalCells.mkPoint_eq_self p]
+  exact hp
+
 private theorem continuous_slice_line (x : ℝ) :
     Continuous fun y : ℝ => (!₂[x, y] : plane) :=
   (Isometry.of_dist_eq (fun s t => by rw [dist_mkPoint_left, Real.dist_eq])).continuous
@@ -261,6 +266,16 @@ private theorem straddle_of_closed_range {e : plane × plane} {a : ℝ}
       lt_of_le_of_ne h2 (fun hh => hne2 hh.symm)⟩
   · exact Or.inr ⟨lt_of_le_of_ne h1 hne2,
       lt_of_le_of_ne h2 (fun hh => hne1 hh.symm)⟩
+
+/-- In general position, a workspace edge with an endpoint on the vertical line
+through a workspace vertex passes through that vertex there. -/
+private theorem edgeY_eq_snd_of_gp {W : Workspace} (hGP : W.GeneralPosition)
+    {e : plane × plane} (he : e ∈ edges W) {v : plane} (hv : v ∈ W.allVertices) {c : ℝ}
+    (hvc : v 0 = c) (hend : e.1 0 = c ∨ e.2 0 = c) : edgeY e c = v 1 := by
+  have hverts := mem_allVertices_of_mem_edges he
+  subst hvc
+  exact edgeY_eq_snd_of_endpoint (edge_x_ne_of_gp hGP he)
+    (hend.imp (eq_of_x_eq_of_gp hGP hverts.1 hv) (eq_of_x_eq_of_gp hGP hverts.2 hv))
 
 /-- Frontier points of a slice lie on crossing edges at `x`, when no vertex
 lies on the line at `x`. -/
@@ -568,6 +583,33 @@ theorem crossingEdges_eq_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
   · simp only [decide_eq_true h, decide_eq_true (hiff.mp h)]
   · simp only [decide_eq_false h, decide_eq_false (fun hh => h (hiff.mpr hh))]
 
+/-- If no vertex abscissa lies strictly between `a` and `b`, a workspace edge strictly
+straddling a point of `[a, b]` crosses at every point of `(a, b)`. -/
+private theorem mem_crossingEdges_of_straddle_of_slab {W : Workspace} {a b c x : ℝ}
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0) (hc : c ∈ Icc a b) (hx : x ∈ Ioo a b)
+    {e : plane × plane} (he : e ∈ edges W)
+    (hstr : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) : e ∈ crossingEdges W x := by
+  have hverts := mem_allVertices_of_mem_edges he
+  have h1 := hslab e.1 hverts.1
+  have h2 := hslab e.2 hverts.2
+  obtain ⟨hac, hcb⟩ := hc
+  obtain ⟨hax, hxb⟩ := hx
+  exact mem_crossingEdges.mpr ⟨he, by grind⟩
+
+/-- If no vertex abscissa lies strictly between `a` and `b`, an edge crossing at a point
+of `(a, b)` has a closed x-range containing `[a, b]`. -/
+private theorem closed_range_of_mem_crossingEdges_of_slab {W : Workspace} {a b c x : ℝ}
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0) (hc : c ∈ Icc a b) (hx : x ∈ Ioo a b)
+    {e : plane × plane} (he : e ∈ crossingEdges W x) :
+    e.1 0 ≤ c ∧ c ≤ e.2 0 ∨ e.2 0 ≤ c ∧ c ≤ e.1 0 := by
+  obtain ⟨he, hstr⟩ := mem_crossingEdges.mp he
+  have hverts := mem_allVertices_of_mem_edges he
+  have h1 := hslab e.1 hverts.1
+  have h2 := hslab e.2 hverts.2
+  obtain ⟨hac, hcb⟩ := hc
+  obtain ⟨hax, hxb⟩ := hx
+  grind
+
 /-- Edge order is constant across a slab. -/
 theorem edgeY_lt_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
     (ha₁ : a < x₁) (hx₁b : x₁ < b) (ha₂ : a < x₂) (hx₂b : x₂ < b)
@@ -612,6 +654,34 @@ theorem edgeY_lt_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
     have hat : a < t := lt_of_lt_of_le ha₂ htIcc.1
     have htb : t < b := lt_of_le_of_lt htIcc.2 hx₁b
     exact hne t hat htb (sub_eq_zero.mp hteq).symm
+
+/-- If no vertex abscissa lies strictly between `a` and `b`, the strict order of two
+distinct edges crossing at `x₀` in `(a, b)` persists weakly on `[a, b]`. -/
+private theorem edgeY_le_of_mem_Icc_of_slab {W : Workspace} {a b x₀ t : ℝ}
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0) (hx₀ : x₀ ∈ Ioo a b)
+    {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀) (h₂ : e₂ ∈ crossingEdges W x₀)
+    (h₁₂ : e₁ ≠ e₂) (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) (ht : t ∈ Icc a b) :
+    edgeY e₁ t ≤ edgeY e₂ t := by
+  rw [← closure_Ioo (hx₀.1.trans hx₀.2).ne] at ht
+  exact le_on_closure
+    (fun s (hs : s ∈ Ioo a b) =>
+      (edgeY_lt_of_slab hx₀.1 hx₀.2 hs.1 hs.2 hslab h₁ h₂ h₁₂ hlt).le)
+    (continuous_edgeY e₁).continuousOn (continuous_edgeY e₂).continuousOn ht
+
+/-- If no vertex abscissa lies strictly between `a` and `b`, a strict order somewhere on
+`[a, b]` of two edges crossing at `x₀` in `(a, b)` holds at `x₀`. -/
+private theorem edgeY_lt_of_lt_on_Icc_of_slab {W : Workspace} {a b x₀ t : ℝ}
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0) (hx₀ : x₀ ∈ Ioo a b)
+    {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀) (h₂ : e₂ ∈ crossingEdges W x₀)
+    (ht : t ∈ Icc a b) (hlt : edgeY e₁ t < edgeY e₂ t) : edgeY e₁ x₀ < edgeY e₂ x₀ := by
+  by_contra hcon
+  have h₂₁ : e₂ ≠ e₁ := by
+    rintro rfl
+    exact hlt.false
+  have hne := edgeY_ne_of_mem_crossingEdges
+    (fun v hv => vertex_x_ne_of_slab hx₀.1 hx₀.2 hslab hv) h₂ h₁ h₂₁
+  exact hlt.not_ge
+    (edgeY_le_of_mem_Icc_of_slab hslab hx₀ h₂ h₁ h₂₁ ((not_lt.mp hcon).lt_of_ne hne) ht)
 
 /-- Slices of bounded free space are bounded above. -/
 theorem bddAbove_slice (W : Workspace) (x : ℝ) : BddAbove (slice W x) := by
@@ -679,82 +749,22 @@ theorem mem_slice_iff_of_no_frontier_between {W : Workspace} {x y₁ y₂ : ℝ}
 /-- Every slice height has a frontier height strictly below it. -/
 theorem exists_frontier_lt_of_mem_slice {W : Workspace} {x y : ℝ}
     (hy : y ∈ slice W x) : ∃ h ∈ frontier (slice W x), h < y := by
-  obtain ⟨B, hB⟩ := bddBelow_slice W x
-  by_contra hcon
-  have hge : ∀ h ∈ frontier (slice W x), y ≤ h := fun h hh =>
-    le_of_not_gt (fun hlt => hcon ⟨h, hh, hlt⟩)
-  have hz_lt_y : min y B - 1 < y := by
-    have h1 : min y B ≤ y := min_le_left y B
-    linarith
-  have hz_lt_B : min y B - 1 < B := by
-    have h1 : min y B ≤ B := min_le_right y B
-    linarith
-  have hz_nmem : min y B - 1 ∉ slice W x := by
-    intro hmem
-    have hle : B ≤ min y B - 1 := hB hmem
-    exact (not_le_of_gt hz_lt_B hle).elim
-  have hcl_sub : closure (slice W x) ⊆ Ici B :=
-    closure_minimal (fun t ht => hB ht) isClosed_Ici
-  have hz_ncl : min y B - 1 ∉ closure (slice W x) := by
-    intro hmem
-    have hle : B ≤ min y B - 1 := hcl_sub hmem
-    exact (not_le_of_gt hz_lt_B hle).elim
-  have hz_nfront : min y B - 1 ∉ frontier (slice W x) :=
-    fun hmem => hz_ncl (frontier_subset_closure hmem)
-  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
-      hmem hy
-  have hbet : ∀ h ∈ frontier (slice W x),
-      ¬ (min y B - 1 < h ∧ h < y) ∧ ¬ (y < h ∧ h < min y B - 1) := by
-    intro h hh
-    have hge' := hge h hh
-    constructor
-    · rintro ⟨-, hlt⟩
-      linarith
-    · rintro ⟨hlt1, hlt2⟩
-      linarith
-  have hiff := mem_slice_iff_of_no_frontier_between hz_nfront hy_nfront hbet
-  exact hz_nmem (hiff.mpr hy)
+  have hsub : slice W x ⊆ Ioi (sInf (slice W x)) := by
+    rw [← interior_Ici]
+    exact interior_maximal (fun t ht => csInf_le (bddBelow_slice W x) ht) (isOpen_slice W x)
+  refine ⟨sInf (slice W x), ?_, hsub hy⟩
+  rw [(isOpen_slice W x).frontier_eq]
+  exact ⟨csInf_mem_closure ⟨y, hy⟩ (bddBelow_slice W x), fun h => (hsub h).false⟩
 
 /-- Every slice height has a frontier height strictly above it. -/
 theorem exists_frontier_gt_of_mem_slice {W : Workspace} {x y : ℝ}
     (hy : y ∈ slice W x) : ∃ h ∈ frontier (slice W x), y < h := by
-  obtain ⟨B, hB⟩ := bddAbove_slice W x
-  by_contra hcon
-  have hle : ∀ h ∈ frontier (slice W x), h ≤ y := fun h hh =>
-    le_of_not_gt (fun hlt => hcon ⟨h, hh, hlt⟩)
-  have hz_gt_y : y < max y B + 1 := by
-    have h1 : y ≤ max y B := le_max_left y B
-    linarith
-  have hz_gt_B : B < max y B + 1 := by
-    have h1 : B ≤ max y B := le_max_right y B
-    linarith
-  have hz_nmem : max y B + 1 ∉ slice W x := by
-    intro hmem
-    have hle' : max y B + 1 ≤ B := hB hmem
-    exact (not_le_of_gt hz_gt_B hle').elim
-  have hcl_sub : closure (slice W x) ⊆ Iic B :=
-    closure_minimal (fun t ht => hB ht) isClosed_Iic
-  have hz_ncl : max y B + 1 ∉ closure (slice W x) := by
-    intro hmem
-    have hle' : max y B + 1 ≤ B := hcl_sub hmem
-    exact (not_le_of_gt hz_gt_B hle').elim
-  have hz_nfront : max y B + 1 ∉ frontier (slice W x) :=
-    fun hmem => hz_ncl (frontier_subset_closure hmem)
-  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
-      hmem hy
-  have hbet : ∀ h ∈ frontier (slice W x),
-      ¬ (y < h ∧ h < max y B + 1) ∧ ¬ (max y B + 1 < h ∧ h < y) := by
-    intro h hh
-    have hle' := hle h hh
-    constructor
-    · rintro ⟨hlt, -⟩
-      linarith
-    · rintro ⟨hlt1, hlt2⟩
-      linarith
-  have hiff := mem_slice_iff_of_no_frontier_between hy_nfront hz_nfront hbet
-  exact hz_nmem (hiff.mp hy)
+  have hsub : slice W x ⊆ Iio (sSup (slice W x)) := by
+    rw [← interior_Iic]
+    exact interior_maximal (fun t ht => le_csSup (bddAbove_slice W x) ht) (isOpen_slice W x)
+  refine ⟨sSup (slice W x), ?_, hsub hy⟩
+  rw [(isOpen_slice W x).frontier_eq]
+  exact ⟨csSup_mem_closure ⟨y, hy⟩ (bddAbove_slice W x), fun h => (hsub h).false⟩
 
 /-- When no vertex lies on the line at `x`, every slice height has a
 greatest crossing-edge height below it and a least crossing-edge height
@@ -765,38 +775,19 @@ theorem exists_consecutive_crossing_around {W : Workspace} {x : ℝ}
       edgeY e₁ x < y ∧ y < edgeY e₂ x ∧
       (∀ e ∈ crossingEdges W x, edgeY e x < y → edgeY e x ≤ edgeY e₁ x) ∧
       (∀ e ∈ crossingEdges W x, y < edgeY e x → edgeY e₂ x ≤ edgeY e x) := by
-  classical
-  obtain ⟨hlo, hlo_mem, hlo_lt⟩ := exists_frontier_lt_of_mem_slice hy
-  obtain ⟨e₀, he₀, rfl⟩ := frontier_slice_subset_crossing W x hv hlo_mem
-  have he₀' : e₀ ∈ crossingEdges W x := he₀
-  have hSlow : ((crossingEdges W x).toFinset.filter
-      (fun e => edgeY e x < y)).Nonempty :=
-    ⟨e₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₀', hlo_lt⟩⟩
-  obtain ⟨e₁, he₁S, hmax⟩ :=
-    Finset.exists_max_image _ (fun e => edgeY e x) hSlow
-  have he₁ : e₁ ∈ crossingEdges W x :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp he₁S).1
-  have hlt₁ : edgeY e₁ x < y := (Finset.mem_filter.mp he₁S).2
-  have hmax' : ∀ e ∈ crossingEdges W x,
-      edgeY e x < y → edgeY e x ≤ edgeY e₁ x := by
-    intro e he hlt
-    exact hmax e (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he, hlt⟩)
-  obtain ⟨hhi, hhi_mem, hhi_gt⟩ := exists_frontier_gt_of_mem_slice hy
-  obtain ⟨e₃, he₃, rfl⟩ := frontier_slice_subset_crossing W x hv hhi_mem
-  have he₃' : e₃ ∈ crossingEdges W x := he₃
-  have hShi : ((crossingEdges W x).toFinset.filter
-      (fun e => y < edgeY e x)).Nonempty :=
-    ⟨e₃, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₃', hhi_gt⟩⟩
-  obtain ⟨e₂, he₂S, hmin⟩ :=
-    Finset.exists_min_image _ (fun e => edgeY e x) hShi
-  have he₂ : e₂ ∈ crossingEdges W x :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp he₂S).1
-  have hlt₂ : y < edgeY e₂ x := (Finset.mem_filter.mp he₂S).2
-  have hmin' : ∀ e ∈ crossingEdges W x,
-      y < edgeY e x → edgeY e₂ x ≤ edgeY e x := by
-    intro e he hlt
-    exact hmin e (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he, hlt⟩)
-  exact ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax', hmin'⟩
+  obtain ⟨_, hlo, hlo_lt⟩ := exists_frontier_lt_of_mem_slice hy
+  obtain ⟨_, hhi, hhi_gt⟩ := exists_frontier_gt_of_mem_slice hy
+  obtain ⟨e₀, he₀, rfl⟩ := frontier_slice_subset_crossing W x hv hlo
+  obtain ⟨e₃, he₃, rfl⟩ := frontier_slice_subset_crossing W x hv hhi
+  have hfin : {e | e ∈ crossingEdges W x}.Finite := List.finite_toSet _
+  obtain ⟨e₁, ⟨he₁, hlt₁⟩, hmax⟩ := Set.exists_max_image
+    ({e | e ∈ crossingEdges W x} ∩ {e | edgeY e x < y}) (fun e => edgeY e x)
+    (hfin.inter_of_left _) ⟨e₀, he₀, hlo_lt⟩
+  obtain ⟨e₂, ⟨he₂, hlt₂⟩, hmin⟩ := Set.exists_min_image
+    ({e | e ∈ crossingEdges W x} ∩ {e | y < edgeY e x}) (fun e => edgeY e x)
+    (hfin.inter_of_left _) ⟨e₃, he₃, hhi_gt⟩
+  exact ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, fun e he h => hmax e ⟨he, h⟩,
+    fun e he h => hmin e ⟨he, h⟩⟩
 
 /-- Edge order at the left slab endpoint follows the interior order at `x₀`,
 when `x₀` lies strictly inside the slab, no vertex abscissa lies strictly
@@ -807,28 +798,9 @@ theorem edgeY_le_edgeY_left_of_slab {W : Workspace} {a b x₀ : ℝ}
     (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0)
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀)
     (h₂ : e₂ ∈ crossingEdges W x₀) (h₁₂ : e₁ ≠ e₂)
-    (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ a ≤ edgeY e₂ a := by
-  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t :=
-    (continuous_edgeY e₂).sub (continuous_edgeY e₁)
-  by_contra hcon
-  have hcon' : edgeY e₂ a < edgeY e₁ a := not_le.mp hcon
-  have hneg : edgeY e₂ a - edgeY e₁ a < 0 := sub_neg.mpr hcon'
-  have hpos : 0 < edgeY e₂ x₀ - edgeY e₁ x₀ := sub_pos.mpr hlt
-  have hmem0 : (0 : ℝ) ∈ Set.Icc (edgeY e₂ a - edgeY e₁ a)
-      (edgeY e₂ x₀ - edgeY e₁ x₀) :=
-    ⟨le_of_lt hneg, le_of_lt hpos⟩
-  obtain ⟨t, htIcc, hteq⟩ :=
-    intermediate_value_Icc (le_of_lt ha₀) hcont.continuousOn hmem0
-  have hta : t ≠ a := by
-    intro hteq_a
-    subst hteq_a
-    exact ne_of_lt hneg hteq
-  have hat : a < t := lt_of_le_of_ne htIcc.1 (Ne.symm hta)
-  have htb : t < b := lt_of_le_of_lt htIcc.2 hx₀b
-  have hlt_t :=
-    edgeY_lt_of_slab ha₀ hx₀b hat htb hslab h₁ h₂ h₁₂ hlt
-  have heq : edgeY e₂ t = edgeY e₁ t := sub_eq_zero.mp hteq
-  exact ne_of_lt hlt_t heq.symm
+    (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ a ≤ edgeY e₂ a :=
+  edgeY_le_of_mem_Icc_of_slab hslab ⟨ha₀, hx₀b⟩ h₁ h₂ h₁₂ hlt
+    (left_mem_Icc.mpr (ha₀.trans hx₀b).le)
 
 /-- Edge order at the right slab endpoint follows the interior order at `x₀`,
 when `x₀` lies strictly inside the slab, no vertex abscissa lies strictly
@@ -839,28 +811,9 @@ theorem edgeY_le_edgeY_right_of_slab {W : Workspace} {a b x₀ : ℝ}
     (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0)
     {e₁ e₂ : plane × plane} (h₁ : e₁ ∈ crossingEdges W x₀)
     (h₂ : e₂ ∈ crossingEdges W x₀) (h₁₂ : e₁ ≠ e₂)
-    (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ b ≤ edgeY e₂ b := by
-  have hcont : Continuous fun t : ℝ => edgeY e₂ t - edgeY e₁ t :=
-    (continuous_edgeY e₂).sub (continuous_edgeY e₁)
-  by_contra hcon
-  have hcon' : edgeY e₂ b < edgeY e₁ b := not_le.mp hcon
-  have hneg : edgeY e₂ b - edgeY e₁ b < 0 := sub_neg.mpr hcon'
-  have hpos : 0 < edgeY e₂ x₀ - edgeY e₁ x₀ := sub_pos.mpr hlt
-  have hmem0 : (0 : ℝ) ∈ Set.Icc (edgeY e₂ b - edgeY e₁ b)
-      (edgeY e₂ x₀ - edgeY e₁ x₀) :=
-    ⟨le_of_lt hneg, le_of_lt hpos⟩
-  obtain ⟨t, htIcc, hteq⟩ :=
-    intermediate_value_Icc' (le_of_lt hx₀b) hcont.continuousOn hmem0
-  have htb' : t ≠ b := by
-    intro hteq_b
-    subst hteq_b
-    exact ne_of_lt hneg hteq
-  have htb : t < b := lt_of_le_of_ne htIcc.2 htb'
-  have hat : a < t := lt_of_lt_of_le ha₀ htIcc.1
-  have hlt_t :=
-    edgeY_lt_of_slab ha₀ hx₀b hat htb hslab h₁ h₂ h₁₂ hlt
-  have heq : edgeY e₂ t = edgeY e₁ t := sub_eq_zero.mp hteq
-  exact ne_of_lt hlt_t heq.symm
+    (hlt : edgeY e₁ x₀ < edgeY e₂ x₀) : edgeY e₁ b ≤ edgeY e₂ b :=
+  edgeY_le_of_mem_Icc_of_slab hslab ⟨ha₀, hx₀b⟩ h₁ h₂ h₁₂ hlt
+    (right_mem_Icc.mpr (ha₀.trans hx₀b).le)
 
 /-- Weak order at two distinct abscissas with strict order at a third
 forces strict order at one of the two: the height difference is
@@ -975,27 +928,23 @@ theorem slabTrap_carrier_subset_of_slab {W : Workspace} {a b : ℝ}
   exact notMem_boundary_between_of_slab hslab ⟨ha₀, hx₀b⟩ h₁ h₂ hconsec (q := q)
     ⟨haq, hqb⟩ ⟨hlo, hhi⟩
 
-/-- No crossing edge at `p 0` lies strictly between the closest crossing edges below and
-above a free point `p`. -/
-private theorem not_between_of_closest_crossings {W : Workspace} {p : plane}
-    (hp : p ∈ W.freeSpace) {e₁ e₂ : plane × plane}
-    (hmax : ∀ e ∈ crossingEdges W (p 0), edgeY e (p 0) < p 1 → edgeY e (p 0) ≤ edgeY e₁ (p 0))
-    (hmin : ∀ e ∈ crossingEdges W (p 0), p 1 < edgeY e (p 0) → edgeY e₂ (p 0) ≤ edgeY e (p 0)) :
-    ∀ e ∈ crossingEdges W (p 0),
-      ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧ edgeY e (p 0) < edgeY e₂ (p 0)) := by
-  intro e he hbet
-  obtain ⟨hlow, hup⟩ := hbet
+/-- A free point `p` with no vertex on its vertical line lies strictly between two edges
+crossing at `p 0`, with no crossing edge strictly between them there. -/
+private theorem exists_consecutive_edges_of_mem_freeSpace {W : Workspace} {p : plane}
+    (hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0) (hp : p ∈ W.freeSpace) :
+    ∃ e₁ ∈ crossingEdges W (p 0), ∃ e₂ ∈ crossingEdges W (p 0),
+      edgeY e₁ (p 0) < p 1 ∧ p 1 < edgeY e₂ (p 0) ∧ ∀ e ∈ crossingEdges W (p 0),
+        ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧ edgeY e (p 0) < edgeY e₂ (p 0)) := by
+  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax, hmin⟩ :=
+    exists_consecutive_crossing_around hv (mem_slice_of_mem_freeSpace hp)
+  refine ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, fun e he hbet => ?_⟩
   rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
-  · have hle := hmax e he hcmp
-    exact not_le_of_gt hlow hle
-  · have he_mem := mem_crossingEdges.mp he
-    have hseg : p ∈ segment ℝ e.1 e.2 := mem_segment_of_straddle he_mem.2 rfl hcmp.symm
-    have hbound : p ∈ boundary W :=
-      mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
+  · exact (hmax e he hcmp).not_gt hbet.1
+  · obtain ⟨he, hstr⟩ := mem_crossingEdges.mp he
     exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
-      hbound hp
-  · have hle := hmin e he hcmp
-    exact not_le_of_gt hup hle
+      (mem_boundary_iff_exists_edge.mpr
+        ⟨e, he, mem_segment_of_straddle hstr rfl hcmp.symm⟩) hp
+  · exact (hmin e he hcmp).not_gt hbet.2
 
 /-- Every free-space point strictly inside a slab lies in a slab strip
 between consecutive crossing edges that is contained in free space, when
@@ -1009,31 +958,20 @@ theorem exists_slabTrap_mem_of_slab {W : Workspace} {a b : ℝ} (hab : a < b)
         (hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b),
         p ∈ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier ∧
         (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier ⊆ W.freeSpace := by
-  have hmem_slice : p 1 ∈ slice W (p 0) := by
-    rw [mem_slice]
-    have hcoord := VerticalCells.mkPoint_eq_self p
-    rw [← hcoord]
-    exact hp
-  have hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0 :=
-    fun v hvmem => vertex_x_ne_of_slab ha hb hslab hvmem
-  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax, hmin⟩ :=
-    exists_consecutive_crossing_around hv hmem_slice
-  have hlt : edgeY e₁ (p 0) < edgeY e₂ (p 0) := lt_trans hlt₁ hlt₂
-  have h₁₂ : e₁ ≠ e₂ := fun h =>
-    ne_of_lt hlt (congrArg (fun e => edgeY e (p 0)) h)
-  have h1 : edgeY e₁ a ≤ edgeY e₂ a :=
-    edgeY_le_edgeY_left_of_slab ha hb hslab he₁ he₂ h₁₂ hlt
-  have h2 : edgeY e₁ b ≤ edgeY e₂ b :=
-    edgeY_le_edgeY_right_of_slab ha hb hslab he₁ he₂ h₁₂ hlt
-  have hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b :=
-    edgeY_nondegenerate_of_slab ha hb hslab he₁ he₂ h₁₂ hlt
-  have hconsec := not_between_of_closest_crossings hp hmax hmin
-  have hmem_car : p ∈ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier := by
-    rw [mem_slabTrap_carrier]
-    exact ⟨ha, hb, hlt₁, hlt₂⟩
-  refine ⟨e₁, he₁, e₂, he₂, h1, h2, hnd, hmem_car, ?_⟩
-  exact slabTrap_carrier_subset_of_slab hab hslab ha hb he₁ he₂
-    hconsec ⟨p, hmem_car, hp⟩
+  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hconsec⟩ :=
+    exists_consecutive_edges_of_mem_freeSpace
+      (fun v hv => vertex_x_ne_of_slab ha hb hslab hv) hp
+  have hlt := hlt₁.trans hlt₂
+  have h₁₂ : e₁ ≠ e₂ := by
+    rintro rfl
+    exact hlt.false
+  have hmem_car : p ∈ (slabTrap a b e₁ e₂ hab
+      (edgeY_le_edgeY_left_of_slab ha hb hslab he₁ he₂ h₁₂ hlt)
+      (edgeY_le_edgeY_right_of_slab ha hb hslab he₁ he₂ h₁₂ hlt)
+      (edgeY_nondegenerate_of_slab ha hb hslab he₁ he₂ h₁₂ hlt)).carrier :=
+    mem_slabTrap_carrier.mpr ⟨ha, hb, hlt₁, hlt₂⟩
+  exact ⟨e₁, he₁, e₂, he₂, _, _, _, hmem_car,
+    slabTrap_carrier_subset_of_slab hab hslab ha hb he₁ he₂ hconsec ⟨p, hmem_car, hp⟩⟩
 
 /-- Left-slab restriction of a merge slab hypothesis: with `c < b`,
 vertex abscissas are at most `a` or at least `c`. -/
@@ -1073,76 +1011,6 @@ private theorem vertex_x_ne_of_merge {W : Workspace} {a c b x : ℝ}
   · rw [h] at hge
     exact not_le_of_gt hxb hge
 
-/-- On a segment whose first endpoint lies on the line at `c`, the only
-point with abscissa `c` is that endpoint. -/
-private theorem mem_segment_at_c_eq_left {c : ℝ} {e : plane × plane}
-    {p : plane} (hne : e.1 0 ≠ e.2 0) (h1 : e.1 0 = c)
-    (hmem : p ∈ segment ℝ e.1 e.2) (hp0 : p 0 = c) : p = e.1 := by
-  rw [segment_eq_image] at hmem
-  simp only [mem_image, mem_Icc] at hmem
-  obtain ⟨θ, -, hθ⟩ := hmem
-  have h0 : p 0 = (1 - θ) * e.1 0 + θ * e.2 0 := by
-    have h := congrArg (fun q : plane => q 0) hθ
-    simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using h.symm
-  have h2ne : e.2 0 ≠ c := fun hh => hne (h1.trans hh.symm)
-  have hθ0 : θ = 0 := by
-    have hsub : e.2 0 - c ≠ 0 := sub_ne_zero.mpr h2ne
-    have heq : θ * (e.2 0 - c) = 0 := by
-      rw [h1, hp0] at h0
-      linear_combination -h0
-    rcases mul_eq_zero.mp heq with h | h
-    · exact h
-    · exact absurd h hsub
-  have hcomb : p = (1 - θ) • e.1 + θ • e.2 := hθ.symm
-  rw [hθ0] at hcomb
-  simpa using hcomb
-
-/-- On a segment whose second endpoint lies on the line at `c`, the only
-point with abscissa `c` is that endpoint. -/
-private theorem mem_segment_at_c_eq_right {c : ℝ} {e : plane × plane}
-    {p : plane} (hne : e.1 0 ≠ e.2 0) (h2 : e.2 0 = c)
-    (hmem : p ∈ segment ℝ e.1 e.2) (hp0 : p 0 = c) : p = e.2 := by
-  rw [segment_symm] at hmem
-  exact mem_segment_at_c_eq_left (e := e.swap) hne.symm h2 hmem hp0
-
-/-- An edge strictly straddling `c` crosses at every sample strictly
-between `a` and `c`, under a merge slab hypothesis. -/
-private theorem crossing_of_straddle_c {W : Workspace} {a c b x₀ : ℝ}
-    (ha₀ : a < x₀) (hx₀c : x₀ < c) (hcb : c < b)
-    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ v 0 = c ∨ b ≤ v 0)
-    {e : plane × plane} (he : e ∈ edges W)
-    (hstrad : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) :
-    e ∈ crossingEdges W x₀ := by
-  rw [mem_crossingEdges]
-  refine ⟨he, ?_⟩
-  have hverts := mem_allVertices_of_mem_edges he
-  have hac : a < c := lt_trans ha₀ hx₀c
-  rcases hstrad with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have he1 : e.1 0 ≤ a := by
-      rcases hslab e.1 hverts.1 with h | h | h
-      · exact h
-      · exact absurd h (ne_of_lt h1)
-      · exact absurd (lt_of_le_of_lt h h1) (not_lt_of_ge (le_of_lt hcb))
-    have he2 : b ≤ e.2 0 := by
-      rcases hslab e.2 hverts.2 with h | h | h
-      · exact absurd (lt_of_lt_of_le h2 h) (not_lt_of_ge (le_of_lt hac))
-      · exact absurd h (ne_of_gt h2)
-      · exact h
-    exact Or.inl ⟨lt_of_le_of_lt he1 ha₀,
-      lt_of_lt_of_le hx₀c (le_trans (le_of_lt hcb) he2)⟩
-  · have he2 : e.2 0 ≤ a := by
-      rcases hslab e.2 hverts.2 with h | h | h
-      · exact h
-      · exact absurd h (ne_of_lt h1)
-      · exact absurd (lt_of_le_of_lt h h1) (not_lt_of_ge (le_of_lt hcb))
-    have he1 : b ≤ e.1 0 := by
-      rcases hslab e.1 hverts.1 with h | h | h
-      · exact absurd (lt_of_lt_of_le h2 h) (not_lt_of_ge (le_of_lt hac))
-      · exact absurd h (ne_of_gt h2)
-      · exact h
-    exact Or.inr ⟨lt_of_le_of_lt he2 ha₀,
-      lt_of_lt_of_le hx₀c (le_trans (le_of_lt hcb) he1)⟩
-
 /-- An edge crossing at samples on both sides of `c` strictly straddles
 `c`. -/
 private theorem straddle_c_of_mem_crossingEdges_both {W : Workspace}
@@ -1150,17 +1018,9 @@ private theorem straddle_c_of_mem_crossingEdges_both {W : Workspace}
     {e : plane × plane} (h₀ : e ∈ crossingEdges W x₀)
     (h₁ : e ∈ crossingEdges W x₁) :
     e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0 := by
-  rw [mem_crossingEdges] at h₀ h₁
-  obtain ⟨-, h₀⟩ := h₀
-  obtain ⟨-, h₁⟩ := h₁
-  rcases h₀ with ⟨h01, h02⟩ | ⟨h01, h02⟩ <;>
-    rcases h₁ with ⟨h11, h12⟩ | ⟨h11, h12⟩
-  · exact Or.inl ⟨lt_trans h01 hx₀c, lt_trans hc₁ h12⟩
-  · exact absurd (lt_trans (lt_trans (lt_trans h11 h12) h01) h02)
-      (lt_irrefl _)
-  · exact absurd (lt_trans (lt_trans (lt_trans h11 h12) h01) h02)
-      (lt_irrefl _)
-  · exact Or.inr ⟨lt_trans h01 hx₀c, lt_trans hc₁ h12⟩
+  have h₀ := (mem_crossingEdges.mp h₀).2
+  have h₁ := (mem_crossingEdges.mp h₁).2
+  grind
 
 private theorem eq_endpoint_of_mem_segment_samePoly {vs : List plane}
     (hsimple : PolySimple vs) {e' e : plane × plane} {i' i : ℕ}
@@ -1287,67 +1147,21 @@ theorem slabTrap_carrier_subset_of_merge {W : Workspace}
       intro hbound
       obtain ⟨e, he_mem, hseg⟩ := mem_boundary_iff_exists_edge.mp hbound
       have hverts := mem_allVertices_of_mem_edges he_mem
-      have hne : e.1 0 ≠ e.2 0 := edge_x_ne_of_gp hGP he_mem
-      by_cases he1c : e.1 0 = c
-      · have hqeq : q = e.1 :=
-          mem_segment_at_c_eq_left hne he1c hseg hqc
-        rcases hcrit e.1 hverts.1 he1c with hle | hle
-        · rw [hqeq] at hqlow
-          exact not_le_of_gt hqlow hle
-        · rw [hqeq] at hqup
-          exact not_le_of_gt hqup hle
-      · by_cases he2c : e.2 0 = c
-        · have hqeq : q = e.2 :=
-            mem_segment_at_c_eq_right hne he2c hseg hqc
-          rcases hcrit e.2 hverts.2 he2c with hle | hle
-          · rw [hqeq] at hqlow
-            exact not_le_of_gt hqlow hle
-          · rw [hqeq] at hqup
-            exact not_le_of_gt hqup hle
-        · have hchar := (mem_segment_iff_edgeY hne).mp hseg
-          obtain ⟨hq1, hrange⟩ := hchar
-          rw [hqc] at hq1 hrange
-          have hstrad :
-              e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0 := by
-            exact straddle_of_closed_range hrange he1c he2c
-          have he₀ : e ∈ crossingEdges W x₀ :=
-            crossing_of_straddle_c ha₀ hx₀c hcb hslab he_mem hstrad
-          have hltc1 : edgeY e₁ c < edgeY e c := by
-            rw [← hq1]
-            exact hqlow
-          have hltc2 : edgeY e c < edgeY e₂ c := by
-            rw [← hq1]
-            exact hqup
-          have he1e : e₁ ≠ e := fun h =>
-            ne_of_lt hltc1 (congrArg (fun e' => edgeY e' c) h)
-          have hee2 : e ≠ e₂ := fun h =>
-            ne_of_lt hltc2 (congrArg (fun e' => edgeY e' c) h)
-          have hvx₀ : ∀ v ∈ W.allVertices, v 0 ≠ x₀ := fun v hv =>
-            vertex_x_ne_of_merge ha₀ (lt_trans hx₀c hcb)
-              (ne_of_lt hx₀c) hslab hv
-          have hne1e : edgeY e₁ x₀ ≠ edgeY e x₀ :=
-            edgeY_ne_of_mem_crossingEdges hvx₀ h₁ he₀ he1e
-          have hnee2 : edgeY e x₀ ≠ edgeY e₂ x₀ :=
-            edgeY_ne_of_mem_crossingEdges hvx₀ he₀ h₂ hee2
-          have t1 : edgeY e₁ x₀ < edgeY e x₀ := by
-            by_contra hcon
-            have hle : edgeY e x₀ ≤ edgeY e₁ x₀ := le_of_not_gt hcon
-            have hlt_rev : edgeY e x₀ < edgeY e₁ x₀ :=
-              lt_of_le_of_ne hle hne1e.symm
-            have hle_c : edgeY e c ≤ edgeY e₁ c :=
-              edgeY_le_edgeY_right_of_slab ha₀ hx₀c hleft he₀ h₁
-                he1e.symm hlt_rev
-            exact not_le_of_gt hltc1 hle_c
-          have t2 : edgeY e x₀ < edgeY e₂ x₀ := by
-            by_contra hcon
-            have hle : edgeY e₂ x₀ ≤ edgeY e x₀ := le_of_not_gt hcon
-            have hlt_rev : edgeY e₂ x₀ < edgeY e x₀ :=
-              lt_of_le_of_ne hle hnee2.symm
-            have hle_c : edgeY e₂ c ≤ edgeY e c :=
-              edgeY_le_edgeY_right_of_slab ha₀ hx₀c hleft h₂ he₀
-                hee2.symm hlt_rev
-            exact not_le_of_gt hltc2 hle_c
-          exact hconsec e he₀ ⟨t1, t2⟩
+      obtain ⟨hq1, hrange⟩ :=
+        (mem_segment_iff_edgeY (edge_x_ne_of_gp hGP he_mem)).mp hseg
+      rw [hqc] at hq1 hrange
+      rw [hq1] at hqlow hqup
+      have hoff : ∀ v ∈ W.allVertices, v 0 = c → ¬ (e.1 0 = c ∨ e.2 0 = c) := by
+        intro v hv hvc hend
+        rw [edgeY_eq_snd_of_gp hGP he_mem hv hvc hend] at hqlow hqup
+        exact (hcrit v hv hvc).elim hqlow.not_ge hqup.not_ge
+      have hstrad := straddle_of_closed_range hrange
+        (fun h => hoff e.1 hverts.1 h (Or.inl h)) (fun h => hoff e.2 hverts.2 h (Or.inr h))
+      have hc : c ∈ Icc a c := right_mem_Icc.mpr hac.le
+      have he₀ := mem_crossingEdges_of_straddle_of_slab hleft hc ⟨ha₀, hx₀c⟩ he_mem hstrad
+      exact hconsec e he₀
+        ⟨edgeY_lt_of_lt_on_Icc_of_slab hleft ⟨ha₀, hx₀c⟩ h₁ he₀ hc hqlow,
+          edgeY_lt_of_lt_on_Icc_of_slab hleft ⟨ha₀, hx₀c⟩ he₀ h₂ hc hqup⟩
     · rcases lt_or_gt_of_ne hqc with hltc | hgtc
       · exact notMem_boundary_between_of_slab hleft ⟨ha₀, hx₀c⟩ h₁ h₂ hconsec (q := q)
           ⟨haq, hltc⟩ ⟨hqlow, hqup⟩
@@ -1377,6 +1191,16 @@ private theorem vertex_ne_edgeY_of_straddle {W : Workspace} {v : plane} {c : ℝ
     exact h.elim (fun hl => hl.1.ne hvc) (fun hr => hr.2.ne' hvc)
   · rw [hv₂] at hvc
     exact h.elim (fun hl => hl.2.ne' hvc) (fun hr => hr.1.ne hvc)
+
+/-- Distinct workspace edges strictly straddling `c` have distinct heights at `c`. -/
+private theorem edgeY_ne_of_straddle {W : Workspace} {c : ℝ} {f g : plane × plane}
+    (hf : f ∈ edges W) (hg : g ∈ edges W) (hfg : f ≠ g)
+    (hsf : f.1 0 < c ∧ c < f.2 0 ∨ f.2 0 < c ∧ c < f.1 0)
+    (hsg : g.1 0 < c ∧ c < g.2 0 ∨ g.2 0 < c ∧ c < g.1 0) : edgeY f c ≠ edgeY g c := by
+  intro heq
+  exact hfg (eq_of_mem_segment_of_notMem_allVertices hf hg (p := !₂[c, edgeY f c])
+    (mem_segment_of_straddle hsf rfl rfl) (mem_segment_of_straddle hsg rfl heq)
+    fun hv => vertex_ne_edgeY_of_straddle hv rfl hf hsf rfl)
 
 /-- A slab strip merging across one critical abscissa `c` is disjoint
 from every vertex wall, when `a < c < b`, every vertex abscissa is at
@@ -1539,6 +1363,13 @@ theorem vertex_outside_of_isSlab {W : Workspace} {a b : ℝ} (h : IsSlab W a b) 
       have hmem : v 0 ∈ critX W := mem_critX.mpr ⟨v, hv, rfl⟩
       exact (hnone _ hmem ⟨hlt1, hlt2⟩).elim
 
+/-- The midpoint of a slab lies strictly inside it and is not critical. -/
+private theorem midpoint_of_isSlab {W : Workspace} {a b : ℝ} (h : IsSlab W a b) :
+    a < (a + b) / 2 ∧ (a + b) / 2 < b ∧ (a + b) / 2 ∉ critX W := by
+  have h1 := left_lt_add_div_two.mpr h.2.2.1
+  have h2 := add_div_two_lt_right.mpr h.2.2.1
+  exact ⟨h1, h2, fun hm => h.2.2.2 _ hm ⟨h1, h2⟩⟩
+
 /-- Vertex abscissas against two adjacent slabs: at most the left end,
 exactly the middle, or at least the right end. -/
 private theorem vertex_outside_of_isSlab_pair {W : Workspace}
@@ -1594,29 +1425,16 @@ theorem consecFreeAt_of_isSlab {W : Workspace} {a b : ℝ}
     edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' h₁₀ h₂₀ h₁₂ hlt₀
   have hconsec : ∀ e ∈ crossingEdges W x,
       ¬ (edgeY e₁ x < edgeY e x ∧ edgeY e x < edgeY e₂ x) := by
-    intro e he hbet
-    obtain ⟨hlow, hup⟩ := hbet
-    have he₀ : e ∈ crossingEdges W x₀ := by
-      rw [heq]
-      exact he
-    have hv : ∀ v ∈ W.allVertices, v 0 ≠ x₀ :=
-      fun v hvmem => vertex_x_ne_of_slab ha₀ hx₀b hslab' hvmem
-    have hne1 : e ≠ e₁ := fun hcon =>
-      ne_of_lt hlow (congrArg (fun e' => edgeY e' x) hcon).symm
-    have hne2 : e ≠ e₂ := fun hcon =>
-      ne_of_lt hup (congrArg (fun e' => edgeY e' x) hcon)
-    rcases lt_trichotomy (edgeY e x₀) (edgeY e₁ x₀) with hcmp | hcmp | hcmp
-    · have hmove : edgeY e x < edgeY e₁ x :=
-        edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' he₀ h₁₀ hne1 hcmp
-      exact (not_lt_of_ge (le_of_lt hlow) hmove).elim
-    · exact (edgeY_ne_of_mem_crossingEdges hv he₀ h₁₀ hne1 hcmp).elim
-    · rcases lt_trichotomy (edgeY e x₀) (edgeY e₂ x₀) with
-        hcmp2 | hcmp2 | hcmp2
-      · exact hconsec₀ e he₀ ⟨hcmp, hcmp2⟩
-      · exact (edgeY_ne_of_mem_crossingEdges hv he₀ h₂₀ hne2 hcmp2).elim
-      · have hmove : edgeY e₂ x < edgeY e x :=
-          edgeY_lt_of_slab ha₀ hx₀b hax hxb hslab' h₂₀ he₀ hne2.symm hcmp2
-        exact (not_lt_of_ge (le_of_lt hup) hmove).elim
+    rintro e he ⟨hlow, hup⟩
+    have hne1 : e₁ ≠ e := by
+      rintro rfl
+      exact hlow.false
+    have hne2 : e ≠ e₂ := by
+      rintro rfl
+      exact hup.false
+    exact hconsec₀ e (heq ▸ he)
+      ⟨edgeY_lt_of_slab hax hxb ha₀ hx₀b hslab' h₁ he hne1 hlow,
+        edgeY_lt_of_slab hax hxb ha₀ hx₀b hslab' he h₂ hne2 hup⟩
   obtain ⟨-, -, hab, -⟩ := hslab
   have h1 : edgeY e₁ a ≤ edgeY e₂ a :=
     edgeY_le_edgeY_left_of_slab ha₀ hx₀b hslab' h₁₀ h₂₀ h₁₂ hlt₀
@@ -1701,49 +1519,39 @@ theorem stripCond_extend_left {W : Workspace} {e₁ e₂ : plane × plane}
       exact hcrit v hvmem hvc
     · exact hbound c hc hgt hcb v hvmem hvc
 
+/-- Among the critical abscissas satisfying `P` there is a least one, if there are any. -/
+private theorem exists_min_critX (W : Workspace) (P : ℝ → Prop) (h : ∃ c ∈ critX W, P c) :
+    ∃ c ∈ critX W, P c ∧ ∀ d ∈ critX W, P d → c ≤ d := by
+  obtain ⟨c, ⟨hc, hPc⟩, hmin⟩ := Set.exists_min_image ({c | c ∈ critX W} ∩ {c | P c}) id
+    ((List.finite_toSet _).inter_of_left _) h
+  exact ⟨c, hc, hPc, fun d hd hPd => hmin d ⟨hd, hPd⟩⟩
+
+/-- Among the critical abscissas satisfying `P` there is a greatest one, if there are any. -/
+private theorem exists_max_critX (W : Workspace) (P : ℝ → Prop) (h : ∃ c ∈ critX W, P c) :
+    ∃ c ∈ critX W, P c ∧ ∀ d ∈ critX W, P d → d ≤ c := by
+  obtain ⟨c, ⟨hc, hPc⟩, hmax⟩ := Set.exists_max_image ({c | c ∈ critX W} ∩ {c | P c}) id
+    ((List.finite_toSet _).inter_of_left _) h
+  exact ⟨c, hc, hPc, fun d hd hPd => hmax d ⟨hd, hPd⟩⟩
+
 /-- There is a slab starting at `a`: the least critical abscissa in
 `(a, b]` has no critical abscissa strictly between `a` and it. -/
 theorem exists_isSlab_right {W : Workspace} {a b : ℝ}
     (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
     ∃ a₁, IsSlab W a a₁ ∧ a₁ ≤ b := by
-  classical
-  have hne : ((critX W).toFinset.filter fun c => a < c ∧ c ≤ b).Nonempty :=
-    ⟨b, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb, hab, le_rfl⟩⟩
-  obtain ⟨a₁, ha₁S, hmin⟩ := Finset.exists_min_image _ id hne
-  have ha₁mem : a₁ ∈ critX W :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp ha₁S).1
-  have haa₁ : a < a₁ := (Finset.mem_filter.mp ha₁S).2.1
-  have ha₁b : a₁ ≤ b := (Finset.mem_filter.mp ha₁S).2.2
-  refine ⟨a₁, ⟨ha, ha₁mem, haa₁, ?_⟩, ha₁b⟩
-  intro c hc hbet
-  obtain ⟨hlt1, hlt2⟩ := hbet
-  have hcS : c ∈ (critX W).toFinset.filter fun c => a < c ∧ c ≤ b :=
-    Finset.mem_filter.mpr
-      ⟨List.mem_toFinset.mpr hc, hlt1, le_trans (le_of_lt hlt2) ha₁b⟩
-  have hle : a₁ ≤ c := hmin c hcS
-  exact (not_le_of_gt hlt2) hle
+  obtain ⟨c, hc, ⟨hac, hcb⟩, hmin⟩ :=
+    exists_min_critX W (fun c => a < c ∧ c ≤ b) ⟨b, hb, hab, le_rfl⟩
+  exact ⟨c, ⟨ha, hc, hac, fun d hd h =>
+    (hmin d hd ⟨h.1, h.2.le.trans hcb⟩).not_gt h.2⟩, hcb⟩
 
 /-- There is a slab ending at `b`: the greatest critical abscissa in
 `[a, b)` has no critical abscissa strictly between it and `b`. -/
 theorem exists_isSlab_left {W : Workspace} {a b : ℝ}
     (ha : a ∈ critX W) (hb : b ∈ critX W) (hab : a < b) :
     ∃ b₁, IsSlab W b₁ b ∧ a ≤ b₁ := by
-  classical
-  have hne : ((critX W).toFinset.filter fun c => a ≤ c ∧ c < b).Nonempty :=
-    ⟨a, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha, le_rfl, hab⟩⟩
-  obtain ⟨b₁, hb₁S, hmax⟩ := Finset.exists_max_image _ id hne
-  have hb₁mem : b₁ ∈ critX W :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp hb₁S).1
-  have hab₁ : a ≤ b₁ := (Finset.mem_filter.mp hb₁S).2.1
-  have hb₁b : b₁ < b := (Finset.mem_filter.mp hb₁S).2.2
-  refine ⟨b₁, ⟨hb₁mem, hb, hb₁b, ?_⟩, hab₁⟩
-  intro c hc hbet
-  obtain ⟨hlt1, hlt2⟩ := hbet
-  have hcS : c ∈ (critX W).toFinset.filter fun c => a ≤ c ∧ c < b :=
-    Finset.mem_filter.mpr
-      ⟨List.mem_toFinset.mpr hc, le_trans hab₁ (le_of_lt hlt1), hlt2⟩
-  have hle : c ≤ b₁ := hmax c hcS
-  exact (not_le_of_gt hlt1) hle
+  obtain ⟨c, hc, ⟨hac, hcb⟩, hmax⟩ :=
+    exists_max_critX W (fun c => a ≤ c ∧ c < b) ⟨a, ha, le_rfl, hab⟩
+  exact ⟨c, ⟨hc, hb, hcb, fun d hd h =>
+    (hmax d hd ⟨hac.trans h.1.le, h.2⟩).not_gt h.1⟩, hac⟩
 
 /-- A strip extending right from `a` has a maximal right endpoint: the
 greatest critical abscissa whose strip condition from `a` holds. -/
@@ -1752,23 +1560,9 @@ theorem exists_max_stripCond_right {W : Workspace}
     (h : ∃ b, StripCond W e₁ e₂ a b) :
     ∃ b, StripCond W e₁ e₂ a b ∧
       ∀ b'', StripCond W e₁ e₂ a b'' → b'' ≤ b := by
-  classical
   obtain ⟨b₀, hb₀⟩ := h
-  have hb₀mem : b₀ ∈ critX W := hb₀.2.1
-  have hne : ((critX W).toFinset.filter
-      fun c => StripCond W e₁ e₂ a c).Nonempty :=
-    ⟨b₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb₀mem, hb₀⟩⟩
-  obtain ⟨b, hbS, hmax⟩ := Finset.exists_max_image _ id hne
-  have hbcond : StripCond W e₁ e₂ a b :=
-    (Finset.mem_filter.mp hbS).2
-  refine ⟨b, hbcond, ?_⟩
-  intro b'' hb''
-  have hb''mem : b'' ∈ critX W := hb''.2.1
-  have hb''S : b'' ∈ (critX W).toFinset.filter
-      fun c => StripCond W e₁ e₂ a c :=
-    Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb''mem, hb''⟩
-  have hle : b'' ≤ b := hmax b'' hb''S
-  exact hle
+  obtain ⟨b, -, hb, hmax⟩ := exists_max_critX W (StripCond W e₁ e₂ a) ⟨b₀, hb₀.2.1, hb₀⟩
+  exact ⟨b, hb, fun b'' hb'' => hmax b'' hb''.2.1 hb''⟩
 
 /-- A strip extending left to `b` has a minimal left endpoint: the least
 critical abscissa whose strip condition to `b` holds. -/
@@ -1777,23 +1571,10 @@ theorem exists_min_stripCond_left {W : Workspace}
     (h : ∃ a, StripCond W e₁ e₂ a b) :
     ∃ a, StripCond W e₁ e₂ a b ∧
       ∀ a'', StripCond W e₁ e₂ a'' b → a ≤ a'' := by
-  classical
   obtain ⟨a₀, ha₀⟩ := h
-  have ha₀mem : a₀ ∈ critX W := ha₀.1
-  have hne : ((critX W).toFinset.filter
-      fun c => StripCond W e₁ e₂ c b).Nonempty :=
-    ⟨a₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha₀mem, ha₀⟩⟩
-  obtain ⟨a, haS, hmin⟩ := Finset.exists_min_image _ id hne
-  have hacond : StripCond W e₁ e₂ a b :=
-    (Finset.mem_filter.mp haS).2
-  refine ⟨a, hacond, ?_⟩
-  intro a'' ha''
-  have ha''mem : a'' ∈ critX W := ha''.1
-  have ha''S : a'' ∈ (critX W).toFinset.filter
-      fun c => StripCond W e₁ e₂ c b :=
-    Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha''mem, ha''⟩
-  have hle : a ≤ a'' := hmin a'' ha''S
-  exact hle
+  obtain ⟨a, -, ha, hmin⟩ :=
+    exists_min_critX W (fun c => StripCond W e₁ e₂ c b) ⟨a₀, ha₀.1, ha₀⟩
+  exact ⟨a, ha, fun a'' ha'' => hmin a'' ha''.1 ha''⟩
 
 /-- The strip condition forces weak edge order at both endpoints and strict
 order at one of them, sampled from the midpoint of an end slab. -/
@@ -1804,34 +1585,16 @@ theorem stripCond_endpoint_orders {W : Workspace}
       (edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b) := by
   obtain ⟨ha, hb, hab, hinter, -⟩ := h
   obtain ⟨a₁, hslab_a, ha₁b⟩ := exists_isSlab_right ha hb hab
-  have haa₁ : a < a₁ := hslab_a.2.2.1
-  have hnone_a : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab_a.2.2.2
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
-  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
-  have hmnc : (a + a₁) / 2 ∉ critX W :=
-    fun hmem => hnone_a _ hmem ⟨ham, hma₁⟩
-  have hcm : ConsecFreeAt W e₁ e₂ ((a + a₁) / 2) := hinter _ ham hmb hmnc
-  obtain ⟨h₁m, h₂m, h₁₂m, hltm, -, -⟩ := hcm
-  have hle_a : edgeY e₁ a ≤ edgeY e₂ a :=
-    edgeY_le_edgeY_left_of_slab ham hma₁ (vertex_outside_of_isSlab hslab_a)
-      h₁m h₂m h₁₂m hltm
+  obtain ⟨ham, hma₁, hm⟩ := midpoint_of_isSlab hslab_a
+  obtain ⟨h₁m, h₂m, h₁₂m, hltm, -, -⟩ := hinter _ ham (hma₁.trans_le ha₁b) hm
+  have hle_a := edgeY_le_edgeY_left_of_slab ham hma₁ (vertex_outside_of_isSlab hslab_a)
+    h₁m h₂m h₁₂m hltm
   obtain ⟨b₁, hslab_b, hab₁⟩ := exists_isSlab_left ha hb hab
-  have hb₁b : b₁ < b := hslab_b.2.2.1
-  have hnone_b : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < b) := hslab_b.2.2.2
-  have hbn : b₁ < (b₁ + b) / 2 := by linarith
-  have hnb : (b₁ + b) / 2 < b := by linarith
-  have han : a < (b₁ + b) / 2 := lt_of_le_of_lt hab₁ hbn
-  have hnnc : (b₁ + b) / 2 ∉ critX W :=
-    fun hmem => hnone_b _ hmem ⟨hbn, hnb⟩
-  have hcn : ConsecFreeAt W e₁ e₂ ((b₁ + b) / 2) := hinter _ han hnb hnnc
-  obtain ⟨h₁n, h₂n, h₁₂n, hltn, -, -⟩ := hcn
-  have hle_b : edgeY e₁ b ≤ edgeY e₂ b :=
-    edgeY_le_edgeY_right_of_slab hbn hnb (vertex_outside_of_isSlab hslab_b)
-      h₁n h₂n h₁₂n hltn
-  have hstrict : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b :=
-    edgeY_nondegenerate_of_between (ne_of_lt hab) hle_a hle_b hltm
-  exact ⟨hle_a, hle_b, hstrict⟩
+  obtain ⟨hbn, hnb, hn⟩ := midpoint_of_isSlab hslab_b
+  obtain ⟨h₁n, h₂n, h₁₂n, hltn, -, -⟩ := hinter _ (hab₁.trans_lt hbn) hnb hn
+  have hle_b := edgeY_le_edgeY_right_of_slab hbn hnb (vertex_outside_of_isSlab hslab_b)
+    h₁n h₂n h₁₂n hltn
+  exact ⟨hle_a, hle_b, edgeY_nondegenerate_of_between hab.ne hle_a hle_b hltm⟩
 
 /-- A strip start at `a`: `a` is critical, some strip starts here, and no
 consecutive-free witness merges in from a slab on the left. -/
@@ -1901,41 +1664,14 @@ theorem exists_isSlab_around {W : Workspace} {a b x : ℝ}
     (ha : a ∈ critX W) (hb : b ∈ critX W)
     (hax : a < x) (hxb : x < b) (hx : x ∉ critX W) :
     ∃ a' b', IsSlab W a' b' ∧ a ≤ a' ∧ a' < x ∧ x < b' ∧ b' ≤ b := by
-  classical
-  have hneL : ((critX W).toFinset.filter fun c => a ≤ c ∧ c ≤ x).Nonempty :=
-    ⟨a, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr ha, le_rfl, le_of_lt hax⟩⟩
-  obtain ⟨a', ha'S, hmax⟩ := Finset.exists_max_image _ id hneL
-  have ha'mem : a' ∈ critX W :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp ha'S).1
-  have haa' : a ≤ a' := (Finset.mem_filter.mp ha'S).2.1
-  have ha'x : a' ≤ x := (Finset.mem_filter.mp ha'S).2.2
-  have ha'xlt : a' < x :=
-    lt_of_le_of_ne ha'x (by rintro rfl; exact hx ha'mem)
-  have hneR : ((critX W).toFinset.filter fun c => x ≤ c ∧ c ≤ b).Nonempty :=
-    ⟨b, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr hb, le_of_lt hxb, le_rfl⟩⟩
-  obtain ⟨b', hb'S, hmin⟩ := Finset.exists_min_image _ id hneR
-  have hb'mem : b' ∈ critX W :=
-    List.mem_toFinset.mp (Finset.mem_filter.mp hb'S).1
-  have hxb' : x ≤ b' := (Finset.mem_filter.mp hb'S).2.1
-  have hb'b : b' ≤ b := (Finset.mem_filter.mp hb'S).2.2
-  have hxb'lt : x < b' :=
-    lt_of_le_of_ne hxb' (by rintro rfl; exact hx hb'mem)
-  refine ⟨a', b', ⟨ha'mem, hb'mem, lt_trans ha'xlt hxb'lt, ?_⟩, haa', ha'xlt,
-    hxb'lt, hb'b⟩
-  intro c hc hbet
-  obtain ⟨hlt1, hlt2⟩ := hbet
-  have hcne : c ≠ x := by rintro rfl; exact hx hc
-  rcases lt_or_gt_of_ne hcne with hlt | hgt
-  · have hcS : c ∈ (critX W).toFinset.filter fun c => a ≤ c ∧ c ≤ x :=
-      Finset.mem_filter.mpr
-        ⟨List.mem_toFinset.mpr hc, le_trans haa' (le_of_lt hlt1), le_of_lt hlt⟩
-    have hle : c ≤ a' := hmax c hcS
-    exact (not_le_of_gt hlt1) hle
-  · have hcS : c ∈ (critX W).toFinset.filter fun c => x ≤ c ∧ c ≤ b :=
-      Finset.mem_filter.mpr
-        ⟨List.mem_toFinset.mpr hc, le_of_lt hgt, le_trans (le_of_lt hlt2) hb'b⟩
-    have hle : b' ≤ c := hmin c hcS
-    exact (not_le_of_gt hlt2) hle
+  obtain ⟨a', ha', hax', hmax⟩ := exists_max_critX W (· < x) ⟨a, ha, hax⟩
+  obtain ⟨b', hb', hxb', hmin⟩ := exists_min_critX W (x < ·) ⟨b, hb, hxb⟩
+  refine ⟨a', b', ⟨ha', hb', hax'.trans hxb', fun c hc h => ?_⟩,
+    hmax a ha hax, hax', hxb', hmin b hb hxb⟩
+  rcases lt_trichotomy c x with hlt | rfl | hgt
+  · exact (hmax c hc hlt).not_gt h.1
+  · exact hx hc
+  · exact (hmin c hc hgt).not_gt h.2
 
 /-- Around an interior critical abscissa, restrict a strip to the two adjacent
 slabs and take a consecutive-free sample in each. -/
@@ -1946,12 +1682,10 @@ private theorem exists_merge_of_stripCond {W : Workspace} {e₁ e₂ : plane × 
   obtain ⟨ha, hb, -, hinter, hbound⟩ := h
   obtain ⟨d, hL, had⟩ := exists_isSlab_left ha hc hac
   obtain ⟨e, hR, heb⟩ := exists_isSlab_right hc hb hcb
-  have hdx := left_lt_add_div_two.mpr hL.2.2.1
-  have hxc := add_div_two_lt_right.mpr hL.2.2.1
-  have hcy := left_lt_add_div_two.mpr hR.2.2.1
-  have hye := add_div_two_lt_right.mpr hR.2.2.1
-  have hx := hinter _ (had.trans_lt hdx) (hxc.trans hcb) (fun hm => hL.2.2.2 _ hm ⟨hdx, hxc⟩)
-  have hy := hinter _ (hac.trans hcy) (hye.trans_le heb) (fun hm => hR.2.2.2 _ hm ⟨hcy, hye⟩)
+  obtain ⟨hdx, hxc, hxn⟩ := midpoint_of_isSlab hL
+  obtain ⟨hcy, hye, hyn⟩ := midpoint_of_isSlab hR
+  have hx := hinter _ (had.trans_lt hdx) (hxc.trans hcb) hxn
+  have hy := hinter _ (hac.trans hcy) (hye.trans_le heb) hyn
   exact ⟨d, e, _, _, hL, hR, ⟨hdx, hxc⟩, ⟨hcy, hye⟩, hx, hy,
     stripCond_extend_right (stripCond_of_isSlab hL hdx hxc hx) hR hcy hye hy (hbound c hc hac hcb)⟩
 
@@ -2050,17 +1784,10 @@ theorem slabTrap_carrier_disjoint_wallSet_of_stripCond
 private theorem edges_of_isFaceTrap {W : Workspace}
     {e₁ e₂ : plane × plane} {a b : ℝ}
     (h : IsFaceTrap W e₁ e₂ a b) : e₁ ∈ edges W ∧ e₂ ∈ edges W := by
-  obtain ⟨-, hsc, -⟩ := h
-  obtain ⟨ha, hb, hab, hinter, -⟩ := hsc
+  obtain ⟨-, ⟨ha, hb, hab, hinter, -⟩, -⟩ := h
   obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right ha hb hab
-  have haa₁ : a < a₁ := hslab.2.2.1
-  have hnone : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab.2.2.2
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
-  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
-  have hmnc : (a + a₁) / 2 ∉ critX W :=
-    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
-  obtain ⟨hm₁, hm₂, -, -, -, -⟩ := hinter _ ham hmb hmnc
+  obtain ⟨ham, hma₁, hm⟩ := midpoint_of_isSlab hslab
+  obtain ⟨hm₁, hm₂, -⟩ := hinter _ ham (hma₁.trans_le ha₁b) hm
   exact ⟨(mem_crossingEdges.mp hm₁).1, (mem_crossingEdges.mp hm₂).1⟩
 
 /-- Trapezoidal cell of a maximal face strip: the slab cell between the two
@@ -2146,6 +1873,43 @@ theorem consecFreeAt_pair_unique {W : Workspace} {x y : ℝ}
     · exact (hconsec e₂' hm₂' ⟨lt_trans h1 h2', hcmp⟩).elim
   exact ⟨hlow, hhigh⟩
 
+/-- If the strip condition holds over `[a, b]` and over `[a', b']`, the critical abscissa `c`
+lies in `[a, b)` and in `[a', b')`, and a common height at `c` lies strictly between the
+edges of each pair, then the two pairs have the same edges. -/
+private theorem edges_eq_of_stripCond {W : Workspace} {e₁ e₂ e₁' e₂' : plane × plane}
+    {a b a' b' c y : ℝ} (h : StripCond W e₁ e₂ a b) (h' : StripCond W e₁' e₂' a' b')
+    (hc : c ∈ critX W) (hac : a ≤ c) (hcb : c < b) (hac' : a' ≤ c) (hcb' : c < b')
+    (hlo : edgeY e₁ c < y) (hhi : y < edgeY e₂ c)
+    (hlo' : edgeY e₁' c < y) (hhi' : y < edgeY e₂' c) : e₁ = e₁' ∧ e₂ = e₂' := by
+  obtain ⟨d, hs, hdb⟩ := exists_isSlab_right hc h.2.1 hcb
+  obtain ⟨hcm, hmd, hm⟩ := midpoint_of_isSlab hs
+  have hdb' : d ≤ b' := le_of_not_gt fun hlt => hs.2.2.2 b' h'.2.1 ⟨hcb', hlt⟩
+  have hf := h.2.2.2.1 _ (hac.trans_lt hcm) (hmd.trans_le hdb) hm
+  have hf' := h'.2.2.2.1 _ (hac'.trans_lt hcm) (hmd.trans_le hdb') hm
+  have hout := vertex_outside_of_isSlab hs
+  have hcs : c ∈ Icc c d := left_mem_Icc.mpr hs.2.2.1.le
+  have h₁ := edgeY_lt_of_lt_on_Icc_of_slab hout ⟨hcm, hmd⟩ hf.1 hf'.2.1 hcs (hlo.trans hhi')
+  have h₂ := edgeY_lt_of_lt_on_Icc_of_slab hout ⟨hcm, hmd⟩ hf'.1 hf.2.1 hcs (hlo'.trans hhi)
+  obtain ⟨y', hl, hu⟩ := exists_between
+    (max_lt (lt_min hf.2.2.2.1 h₁) (lt_min h₂ hf'.2.2.2.1))
+  rw [max_lt_iff] at hl
+  rw [lt_min_iff] at hu
+  exact consecFreeAt_pair_unique (fun v hv => vertex_x_ne_of_slab hcm hmd hout hv)
+    hf hf' hl.1 hu.1 hl.2 hu.2
+
+/-- For two maximal face strips with the same edges, one that starts before the right end
+of the other starts no later than the other. -/
+private theorem left_le_of_isFaceTrap {W : Workspace} {e₁ e₂ : plane × plane}
+    {a b a' b' : ℝ} (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁ e₂ a' b')
+    (ha'b : a' < b) : a' ≤ a := by
+  by_contra hcon
+  have hlt := not_le.mp hcon
+  obtain ⟨-, ⟨ha, -, -, hinter, hbound⟩, -⟩ := h
+  obtain ⟨d, hs, had⟩ := exists_isSlab_left ha h'.1.1 hlt
+  obtain ⟨h1, h2, h3⟩ := midpoint_of_isSlab hs
+  exact h'.1.2.2 d hs _ h1 h2
+    ⟨hinter _ (had.trans_lt h1) (h2.trans ha'b) h3, hbound a' h'.1.1 hlt ha'b⟩
+
 /-- Two face cells sharing a carrier point arise from the same edge pair
 and abscissa bounds. -/
 theorem eq_of_mem_faceTrap_carriers {W : Workspace}
@@ -2159,130 +1923,15 @@ theorem eq_of_mem_faceTrap_carriers {W : Workspace}
   rw [mem_faceTrapOf_carrier] at hp hp'
   obtain ⟨hax, hxb, hlo, hhi⟩ := hp
   obtain ⟨hax', hxb', hlo', hhi'⟩ := hp'
-  obtain ⟨ha, hb, -, hinter, hbound⟩ := h.2.1
-  obtain ⟨ha', hb', -, hinter', hbound'⟩ := h'.2.1
   have hpair : e₁ = e₁' ∧ e₂ = e₂' := by
     by_cases hxc : p 0 ∈ critX W
-    · obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right hxc hb hxb
-      have hca₁ : p 0 < a₁ := hslab.2.2.1
-      have hnone : ∀ c ∈ critX W, ¬ (p 0 < c ∧ c < a₁) := hslab.2.2.2
-      have ha₁b' : a₁ ≤ b' :=
-        le_of_not_gt fun hlt => hnone b' hb' ⟨hxb', hlt⟩
-      have hcx₁ : p 0 < (p 0 + a₁) / 2 := by linarith
-      have hx₁a₁ : (p 0 + a₁) / 2 < a₁ := by linarith
-      have hx₁nc : (p 0 + a₁) / 2 ∉ critX W :=
-        fun hmem => hnone _ hmem ⟨hcx₁, hx₁a₁⟩
-      have hc₁ : ConsecFreeAt W e₁ e₂ ((p 0 + a₁) / 2) :=
-        hinter _ (lt_trans hax hcx₁) (lt_of_lt_of_le hx₁a₁ ha₁b) hx₁nc
-      have hc₁' : ConsecFreeAt W e₁' e₂' ((p 0 + a₁) / 2) :=
-        hinter' _ (lt_trans hax' hcx₁) (lt_of_lt_of_le hx₁a₁ ha₁b') hx₁nc
-      obtain ⟨hm₁, hm₂, -, hlt12, hconsec, -⟩ := hc₁
-      obtain ⟨hm₁', hm₂', -, hlt12', hconsec', -⟩ := hc₁'
-      have hv₁ : ∀ v ∈ W.allVertices, v 0 ≠ (p 0 + a₁) / 2 := by
-        intro v hvmem heq
-        exact hx₁nc (mem_critX.mpr ⟨v, hvmem, heq⟩)
-      have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ p 0 ∨ a₁ ≤ v 0 :=
-        vertex_outside_of_isSlab hslab
-      have hL_eq : edgeY e₁ ((p 0 + a₁) / 2)
-          = edgeY e₁' ((p 0 + a₁) / 2) := by
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hgt
-        · rcases lt_trichotomy (edgeY e₂ ((p 0 + a₁) / 2))
-              (edgeY e₁' ((p 0 + a₁) / 2)) with hcmp | hcmp | hcmp
-          · have hne21 : e₂ ≠ e₁' := fun heq =>
-                ne_of_lt hcmp
-                  (congrArg (fun e => edgeY e ((p 0 + a₁) / 2)) heq)
-            have hle : edgeY e₂ (p 0) ≤ edgeY e₁' (p 0) :=
-              edgeY_le_edgeY_left_of_slab hcx₁ hx₁a₁ hslab' hm₂ hm₁'
-                hne21 hcmp
-            exact not_le_of_gt (lt_trans hlo' hhi) hle
-          · have heq : e₂ = e₁' := by
-              by_contra hne21
-              exact edgeY_ne_of_mem_crossingEdges hv₁ hm₂ hm₁' hne21 hcmp
-            rw [← heq] at hlo'
-            exact lt_irrefl _ (lt_trans hlo' hhi)
-          · exact hconsec _ hm₁' ⟨hlt, hcmp⟩
-        · rcases lt_trichotomy (edgeY e₁ ((p 0 + a₁) / 2))
-              (edgeY e₂' ((p 0 + a₁) / 2)) with hcmp | hcmp | hcmp
-          · exact hconsec' _ hm₁ ⟨hgt, hcmp⟩
-          · have heq : e₁ = e₂' := by
-              by_contra hne12''
-              exact edgeY_ne_of_mem_crossingEdges hv₁ hm₁ hm₂' hne12'' hcmp
-            rw [heq] at hlo
-            exact lt_irrefl _ (lt_trans hlo hhi')
-          · have hne12'' : e₂' ≠ e₁ := fun heq =>
-                ne_of_lt hcmp
-                  (congrArg (fun e => edgeY e ((p 0 + a₁) / 2)) heq)
-            have hle : edgeY e₂' (p 0) ≤ edgeY e₁ (p 0) :=
-              edgeY_le_edgeY_left_of_slab hcx₁ hx₁a₁ hslab' hm₂' hm₁
-                hne12'' hcmp
-            exact not_le_of_gt (lt_trans hlo hhi') hle
-      have he1 : e₁ = e₁' := by
-        by_contra hne
-        exact edgeY_ne_of_mem_crossingEdges hv₁ hm₁ hm₁' hne hL_eq
-      have hU_eq : edgeY e₂ ((p 0 + a₁) / 2)
-          = edgeY e₂' ((p 0 + a₁) / 2) := by
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have hlow : edgeY e₁' ((p 0 + a₁) / 2)
-              < edgeY e₂ ((p 0 + a₁) / 2) := by
-            rw [← hL_eq]
-            exact hlt12
-          exact hconsec' _ hm₂ ⟨hlow, hlt⟩
-        · have hlow : edgeY e₁ ((p 0 + a₁) / 2)
-              < edgeY e₂' ((p 0 + a₁) / 2) := by
-            rw [hL_eq]
-            exact hlt12'
-          exact hconsec _ hm₂' ⟨hlow, hgt⟩
-      have he2 : e₂ = e₂' := by
-        by_contra hne
-        exact edgeY_ne_of_mem_crossingEdges hv₁ hm₂ hm₂' hne hU_eq
-      exact ⟨he1, he2⟩
-    · have hc : ConsecFreeAt W e₁ e₂ (p 0) := hinter _ hax hxb hxc
-      have hc' : ConsecFreeAt W e₁' e₂' (p 0) := hinter' _ hax' hxb' hxc
-      have hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0 := by
-        intro v hvmem heq
-        exact hxc (mem_critX.mpr ⟨v, hvmem, heq⟩)
-      exact consecFreeAt_pair_unique hv hc hc' hlo hhi hlo' hhi'
+    · exact edges_eq_of_stripCond h.2.1 h'.2.1 hxc hax.le hxb hax'.le hxb' hlo hhi hlo' hhi'
+    · exact consecFreeAt_pair_unique (fun v hv heq => hxc (mem_critX.mpr ⟨v, hv, heq⟩))
+        (h.2.1.2.2.2.1 _ hax hxb hxc) (h'.2.1.2.2.2.1 _ hax' hxb' hxc) hlo hhi hlo' hhi'
   obtain ⟨rfl, rfl⟩ := hpair
-  have haa : a = a' := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have ha'b : a' < b := lt_trans hax' hxb
-      obtain ⟨b₁, hslabL, hab₁⟩ := exists_isSlab_left ha ha' hlt
-      have hb₁a' : b₁ < a' := hslabL.2.2.1
-      have hnoneL : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < a') := hslabL.2.2.2
-      have hmid1 : a < (b₁ + a') / 2 := by linarith
-      have hmid2 : (b₁ + a') / 2 < b := by linarith
-      have hmid_nc : (b₁ + a') / 2 ∉ critX W :=
-        fun hmem => hnoneL _ hmem ⟨by linarith, by linarith⟩
-      have hc_mid : ConsecFreeAt W e₁ e₂ ((b₁ + a') / 2) :=
-        hinter _ hmid1 hmid2 hmid_nc
-      have hcrit_a' : ∀ v ∈ W.allVertices, v 0 = a' →
-          v 1 ≤ edgeY e₁ a' ∨ edgeY e₂ a' ≤ v 1 :=
-        hbound a' ha' hlt ha'b
-      obtain ⟨-, -, hno_merge⟩ := h'.1
-      exact hno_merge b₁ hslabL _ (by linarith) (by linarith)
-        ⟨hc_mid, hcrit_a'⟩
-    · have hab' : a < b' := lt_trans hax hxb'
-      obtain ⟨b₁, hslabL, hab₁⟩ := exists_isSlab_left ha' ha hgt
-      have hb₁a : b₁ < a := hslabL.2.2.1
-      have hnoneL : ∀ c ∈ critX W, ¬ (b₁ < c ∧ c < a) := hslabL.2.2.2
-      have hmid1 : a' < (b₁ + a) / 2 := by linarith
-      have hmid2 : (b₁ + a) / 2 < b' := by linarith
-      have hmid_nc : (b₁ + a) / 2 ∉ critX W :=
-        fun hmem => hnoneL _ hmem ⟨by linarith, by linarith⟩
-      have hc_mid : ConsecFreeAt W e₁ e₂ ((b₁ + a) / 2) :=
-        hinter' _ hmid1 hmid2 hmid_nc
-      have hcrit_a : ∀ v ∈ W.allVertices, v 0 = a →
-          v 1 ≤ edgeY e₁ a ∨ edgeY e₂ a ≤ v 1 :=
-        hbound' a ha hgt hab'
-      obtain ⟨-, -, hno_merge⟩ := h.1
-      exact hno_merge b₁ hslabL _ (by linarith) (by linarith)
-        ⟨hc_mid, hcrit_a⟩
-  subst haa
-  have hbb : b = b' := isFaceTrap_unique_right h h'
-  exact ⟨rfl, rfl, rfl, hbb⟩
+  obtain rfl : a = a' := le_antisymm (left_le_of_isFaceTrap h' h (hax.trans hxb'))
+    (left_le_of_isFaceTrap h h' (hax'.trans hxb))
+  exact ⟨rfl, rfl, rfl, isFaceTrap_unique_right h h'⟩
 
 /-- Distinct face parameters give disjoint face cells. -/
 theorem faceTrapOf_carrier_disjoint {W : Workspace}
@@ -2338,22 +1987,24 @@ theorem consecFreeAt_of_mem_freeSpace {W : Workspace} {p : plane}
     (hp : p ∈ W.freeSpace) (hx : p 0 ∉ critX W) :
     ∃ e₁ e₂, ConsecFreeAt W e₁ e₂ (p 0) ∧
       edgeY e₁ (p 0) < p 1 ∧ p 1 < edgeY e₂ (p 0) := by
-  have hv : ∀ v ∈ W.allVertices, v 0 ≠ p 0 := by
-    intro v hvmem hcontra
-    exact hx (mem_critX.mpr ⟨v, hvmem, hcontra⟩)
-  have hmem_slice : p 1 ∈ slice W (p 0) := by
-    rw [mem_slice]
-    have hcoord := VerticalCells.mkPoint_eq_self p
-    rw [← hcoord]
-    exact hp
-  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hmax, hmin⟩ :=
-    exists_consecutive_crossing_around hv hmem_slice
-  have hlt : edgeY e₁ (p 0) < edgeY e₂ (p 0) := lt_trans hlt₁ hlt₂
-  have h₁₂ : e₁ ≠ e₂ := fun h =>
-    ne_of_lt hlt (congrArg (fun e => edgeY e (p 0)) h)
-  have hconsec := not_between_of_closest_crossings hp hmax hmin
+  obtain ⟨e₁, he₁, e₂, he₂, hlt₁, hlt₂, hconsec⟩ :=
+    exists_consecutive_edges_of_mem_freeSpace
+      (fun v hv h => hx (mem_critX.mpr ⟨v, hv, h⟩)) hp
+  have hlt := hlt₁.trans hlt₂
+  have h₁₂ : e₁ ≠ e₂ := by
+    rintro rfl
+    exact hlt.false
   exact ⟨e₁, e₂, ⟨he₁, he₂, h₁₂, hlt, hconsec,
-    p 1, hmem_slice, hlt₁, hlt₂⟩, hlt₁, hlt₂⟩
+    p 1, mem_slice_of_mem_freeSpace hp, hlt₁, hlt₂⟩, hlt₁, hlt₂⟩
+
+/-- A workspace edge strictly straddling `x` puts critical abscissas on both sides of `x`. -/
+private theorem exists_critX_around_of_straddle {W : Workspace} {e : plane × plane} {x : ℝ}
+    (he : e ∈ edges W) (hstr : e.1 0 < x ∧ x < e.2 0 ∨ e.2 0 < x ∧ x < e.1 0) :
+    ∃ a ∈ critX W, ∃ b ∈ critX W, a < x ∧ x < b := by
+  have hverts := mem_allVertices_of_mem_edges he
+  have h1 : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
+  have h2 : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
+  exact hstr.elim (fun h => ⟨_, h1, _, h2, h⟩) (fun h => ⟨_, h2, _, h1, h⟩)
 
 /-- A free-space point off critical lines lies in the carrier of some listed
 face cell. -/
@@ -2364,15 +2015,7 @@ theorem mem_faceTrapList_carrier_of_notMem_critX {W : Workspace}
     consecFreeAt_of_mem_freeSpace hp hx
   have he₁ : e₁ ∈ crossingEdges W (p 0) := hconsec.1
   obtain ⟨he₁mem, hcross⟩ := mem_crossingEdges.mp he₁
-  have hverts := mem_allVertices_of_mem_edges he₁mem
-  have h1crit : e₁.1 0 ∈ critX W := mem_critX.mpr ⟨e₁.1, hverts.1, rfl⟩
-  have h2crit : e₁.2 0 ∈ critX W := mem_critX.mpr ⟨e₁.2, hverts.2, rfl⟩
-  have hsurround :
-      ∃ a b, a ∈ critX W ∧ b ∈ critX W ∧ a < p 0 ∧ p 0 < b := by
-    rcases hcross with ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩
-    · exact ⟨e₁.1 0, e₁.2 0, h1crit, h2crit, hlo, hhi⟩
-    · exact ⟨e₁.2 0, e₁.1 0, h2crit, h1crit, hlo, hhi⟩
-  obtain ⟨a, b, ha, hb, hax, hxb⟩ := hsurround
+  obtain ⟨a, ha, b, hb, hax, hxb⟩ := exists_critX_around_of_straddle he₁mem hcross
   obtain ⟨a', b', hslab, -, ha'x, hxb', -⟩ :=
     exists_isSlab_around ha hb hax hxb hx
   obtain ⟨a₀, b₀, hface, ha₀a, hbb₀⟩ :=
@@ -2382,6 +2025,11 @@ theorem mem_faceTrapList_carrier_of_notMem_critX {W : Workspace}
   rw [mem_faceTrapOf_carrier hface]
   exact ⟨lt_of_le_of_lt ha₀a ha'x, lt_of_lt_of_le hxb' hbb₀, hlt₁, hlt₂⟩
 
+/-- No height of a slice lies on its frontier. -/
+private theorem notMem_frontier_slice {W : Workspace} {x y : ℝ} (hy : y ∈ slice W x) :
+    y ∉ frontier (slice W x) := fun h =>
+  Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x)) h hy
+
 /-- When no edge lies on the vertical line at `x`, every slice height
 has a greatest frontier height strictly below it, and the open interval
 between them lies in the slice. -/
@@ -2390,49 +2038,14 @@ theorem exists_max_frontier_lt {W : Workspace} {x y : ℝ}
     ∃ z ∈ frontier (slice W x), z < y ∧
       (∀ t ∈ frontier (slice W x), t < y → t ≤ z) ∧
       ∀ t, z < t → t < y → t ∈ slice W x := by
-  classical
-  obtain ⟨hlo, hlo_mem, hlo_lt⟩ := exists_frontier_lt_of_mem_slice hy
-  obtain ⟨e₀, he₀, rfl, -⟩ := frontier_slice_subset W x hx hlo_mem
-  have hSlow : ((edges W).toFinset.filter
-      (fun e => edgeY e x ∈ frontier (slice W x) ∧ edgeY e x < y)).Nonempty :=
-    ⟨e₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₀, hlo_mem, hlo_lt⟩⟩
-  obtain ⟨e₁, he₁S, hmax⟩ :=
-    Finset.exists_max_image _ (fun e => edgeY e x) hSlow
-  have hz_mem : edgeY e₁ x ∈ frontier (slice W x) :=
-    (Finset.mem_filter.mp he₁S).2.1
-  have hlt₁ : edgeY e₁ x < y := (Finset.mem_filter.mp he₁S).2.2
-  have hmax' : ∀ t ∈ frontier (slice W x), t < y → t ≤ edgeY e₁ x := by
-    intro t ht_mem ht_lt
-    obtain ⟨e, he, heq, -⟩ := frontier_slice_subset W x hx ht_mem
-    have hmem_e : edgeY e x ∈ frontier (slice W x) := by
-      rw [← heq]
-      exact ht_mem
-    have hlt_e : edgeY e x < y := by
-      rw [← heq]
-      exact ht_lt
-    rw [heq]
-    exact hmax e (Finset.mem_filter.mpr
-      ⟨List.mem_toFinset.mpr he, hmem_e, hlt_e⟩)
-  refine ⟨edgeY e₁ x, hz_mem, hlt₁, hmax', ?_⟩
-  intro t hzt hty
-  have ht_nfront : t ∉ frontier (slice W x) := by
-    intro hmem
-    have hle := hmax' t hmem hty
-    linarith
-  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
-      hmem hy
-  have hbet : ∀ h ∈ frontier (slice W x),
-      ¬ (t < h ∧ h < y) ∧ ¬ (y < h ∧ h < t) := by
-    intro h hh
-    constructor
-    · rintro ⟨hlt1, hlt2⟩
-      have hle := hmax' h hh hlt2
-      linarith
-    · rintro ⟨hlt1, hlt2⟩
-      linarith
-  have hiff := mem_slice_iff_of_no_frontier_between ht_nfront hy_nfront hbet
-  exact hiff.mpr hy
+  obtain ⟨h₀, hh₀, hlt₀⟩ := exists_frontier_lt_of_mem_slice hy
+  obtain ⟨z, ⟨hz, hzy⟩, hmax⟩ := Set.exists_max_image (frontier (slice W x) ∩ Iio y) id
+    ((finite_frontier_slice W x hx).inter_of_left _) ⟨h₀, hh₀, hlt₀⟩
+  refine ⟨z, hz, hzy, fun t ht hty => hmax t ⟨ht, hty⟩, fun t hzt hty => ?_⟩
+  exact (mem_slice_iff_of_no_frontier_between
+    (fun ht => (hmax t ⟨ht, hty⟩).not_gt hzt) (notMem_frontier_slice hy)
+    fun h hh => ⟨fun hb => (hmax h ⟨hh, hb.2⟩).not_gt (hzt.trans hb.1),
+      fun hb => (hb.1.trans hb.2).not_gt hty⟩).mpr hy
 
 /-- When no edge lies on the vertical line at `x`, every slice height
 has a least frontier height strictly above it, and the open interval
@@ -2442,49 +2055,14 @@ theorem exists_min_frontier_gt {W : Workspace} {x y : ℝ}
     ∃ z ∈ frontier (slice W x), y < z ∧
       (∀ t ∈ frontier (slice W x), y < t → z ≤ t) ∧
       ∀ t, y < t → t < z → t ∈ slice W x := by
-  classical
-  obtain ⟨hhi, hhi_mem, hhi_gt⟩ := exists_frontier_gt_of_mem_slice hy
-  obtain ⟨e₀, he₀, rfl, -⟩ := frontier_slice_subset W x hx hhi_mem
-  have hShi : ((edges W).toFinset.filter
-      (fun e => edgeY e x ∈ frontier (slice W x) ∧ y < edgeY e x)).Nonempty :=
-    ⟨e₀, Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr he₀, hhi_mem, hhi_gt⟩⟩
-  obtain ⟨e₂, he₂S, hmin⟩ :=
-    Finset.exists_min_image _ (fun e => edgeY e x) hShi
-  have hz_mem : edgeY e₂ x ∈ frontier (slice W x) :=
-    (Finset.mem_filter.mp he₂S).2.1
-  have hgt₂ : y < edgeY e₂ x := (Finset.mem_filter.mp he₂S).2.2
-  have hmin' : ∀ t ∈ frontier (slice W x), y < t → edgeY e₂ x ≤ t := by
-    intro t ht_mem ht_gt
-    obtain ⟨e, he, heq, -⟩ := frontier_slice_subset W x hx ht_mem
-    have hmem_e : edgeY e x ∈ frontier (slice W x) := by
-      rw [← heq]
-      exact ht_mem
-    have hgt_e : y < edgeY e x := by
-      rw [← heq]
-      exact ht_gt
-    rw [heq]
-    exact hmin e (Finset.mem_filter.mpr
-      ⟨List.mem_toFinset.mpr he, hmem_e, hgt_e⟩)
-  refine ⟨edgeY e₂ x, hz_mem, hgt₂, hmin', ?_⟩
-  intro t hyt htz
-  have ht_nfront : t ∉ frontier (slice W x) := by
-    intro hmem
-    have hle := hmin' t hmem hyt
-    linarith
-  have hy_nfront : y ∉ frontier (slice W x) := fun hmem =>
-    Set.disjoint_left.mp (disjoint_frontier_iff_isOpen.mpr (isOpen_slice W x))
-      hmem hy
-  have hbet : ∀ h ∈ frontier (slice W x),
-      ¬ (y < h ∧ h < t) ∧ ¬ (t < h ∧ h < y) := by
-    intro h hh
-    constructor
-    · rintro ⟨hlt1, hlt2⟩
-      have hle := hmin' h hh hlt1
-      linarith
-    · rintro ⟨hlt1, hlt2⟩
-      linarith
-  have hiff := mem_slice_iff_of_no_frontier_between hy_nfront ht_nfront hbet
-  exact hiff.mp hy
+  obtain ⟨h₀, hh₀, hgt₀⟩ := exists_frontier_gt_of_mem_slice hy
+  obtain ⟨z, ⟨hz, hyz⟩, hmin⟩ := Set.exists_min_image (frontier (slice W x) ∩ Ioi y) id
+    ((finite_frontier_slice W x hx).inter_of_left _) ⟨h₀, hh₀, hgt₀⟩
+  refine ⟨z, hz, hyz, fun t ht hyt => hmin t ⟨ht, hyt⟩, fun t hyt htz => ?_⟩
+  exact (mem_slice_iff_of_no_frontier_between (notMem_frontier_slice hy)
+    (fun ht => (hmin t ⟨ht, hyt⟩).not_gt htz)
+    fun h hh => ⟨fun hb => (hmin h ⟨hh, hb.1⟩).not_gt (hb.2.trans htz),
+      fun hb => (hb.1.trans hb.2).not_gt hyt⟩).mp hy
 
 /-- A height outside a slice but approximable from inside lies on the
 slice frontier. -/
@@ -2502,6 +2080,11 @@ theorem mem_frontier_slice_of_notMem {W : Workspace} {c h : ℝ}
     exact hs_lt
   · exact subset_closure hh
 
+/-- In general position, no workspace edge has both endpoints on the vertical line at `c`. -/
+private theorem endpoint_ne_or_ne_of_gp {W : Workspace} (hGP : W.GeneralPosition) (c : ℝ) :
+    ∀ e ∈ edges W, e.1 0 ≠ c ∨ e.2 0 ≠ c := fun _ he =>
+  not_and_or.mp fun h => edge_x_ne_of_gp hGP he (h.1.trans h.2.symm)
+
 /-- A frontier height off the vertex on a general-position critical line
 lies on a strictly straddling edge. -/
 theorem exists_straddle_of_mem_frontier {W : Workspace}
@@ -2510,35 +2093,12 @@ theorem exists_straddle_of_mem_frontier {W : Workspace}
     (hv : v ∈ W.allVertices) (hvc : v 0 = c) (hzne : z ≠ v 1) :
     ∃ e ∈ edges W, edgeY e c = z ∧
       (e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) := by
-  have hx : ∀ e ∈ edges W, e.1 0 ≠ c ∨ e.2 0 ≠ c := by
-    intro e he
-    by_cases h1c : e.1 0 = c
-    · exact Or.inr (fun h2c => edge_x_ne_of_gp hGP he (h1c.trans h2c.symm))
-    · exact Or.inl h1c
-  obtain ⟨e, he, hz_eq, hbounds⟩ := frontier_slice_subset W c hx hz
-  have hverts := mem_allVertices_of_mem_edges he
-  have hleft : e.1 0 ≠ c := by
-    intro h1c
-    have heq : e.1 = v :=
-      eq_of_x_eq_of_gp hGP hverts.1 hv (h1c.trans hvc.symm)
-    have hE : edgeY e c = v 1 := by
-      rw [← hvc]
-      exact edgeY_eq_snd_of_endpoint (edge_x_ne_of_gp hGP he) (Or.inl heq)
-    have hzz : z = v 1 := by
-      rw [hz_eq, hE]
-    exact hzne hzz
-  have hright : e.2 0 ≠ c := by
-    intro h2c
-    have heq : e.2 = v :=
-      eq_of_x_eq_of_gp hGP hverts.2 hv (h2c.trans hvc.symm)
-    have hE : edgeY e c = v 1 := by
-      rw [← hvc]
-      exact edgeY_eq_snd_of_endpoint (edge_x_ne_of_gp hGP he) (Or.inr heq)
-    have hzz : z = v 1 := by
-      rw [hz_eq, hE]
-    exact hzne hzz
-  refine ⟨e, he, hz_eq.symm, ?_⟩
-  exact straddle_of_closed_range hbounds hleft hright
+  obtain ⟨e, he, hz_eq, hbounds⟩ :=
+    frontier_slice_subset W c (endpoint_ne_or_ne_of_gp hGP c) hz
+  have hoff : ¬ (e.1 0 = c ∨ e.2 0 = c) := fun hend =>
+    hzne (hz_eq.trans (edgeY_eq_snd_of_gp hGP he hv hvc hend))
+  exact ⟨e, he, hz_eq.symm, straddle_of_closed_range hbounds
+    (fun h => hoff (Or.inl h)) (fun h => hoff (Or.inr h))⟩
 
 /-- Near `p 0`, every strict comparison between the height of an edge and `p 1` persists. -/
 private theorem eventually_edgeY_comparisons (W : Workspace) (p : plane) :
@@ -2605,22 +2165,9 @@ theorem mem_crossingEdges_of_straddle_right {W : Workspace} {c eR x₁ : ℝ}
     (hslab : IsSlab W c eR) (hc : c < x₁) (hxR : x₁ < eR)
     {e : plane × plane} (he : e ∈ edges W)
     (hstr : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) :
-    e ∈ crossingEdges W x₁ := by
-  rw [mem_crossingEdges]
-  refine ⟨he, ?_⟩
-  obtain ⟨-, -, -, hnone⟩ := hslab
-  have hverts := mem_allVertices_of_mem_edges he
-  rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
-    have he2 : eR ≤ e.2 0 := by
-      by_contra hcon
-      exact hnone _ h2crit ⟨h2, lt_of_not_ge hcon⟩
-    exact Or.inl ⟨lt_trans h1 hc, lt_of_lt_of_le hxR he2⟩
-  · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
-    have he1 : eR ≤ e.1 0 := by
-      by_contra hcon
-      exact hnone _ h1crit ⟨h2, lt_of_not_ge hcon⟩
-    exact Or.inr ⟨lt_trans h1 hc, lt_of_lt_of_le hxR he1⟩
+    e ∈ crossingEdges W x₁ :=
+  mem_crossingEdges_of_straddle_of_slab (vertex_outside_of_isSlab hslab)
+    (left_mem_Icc.mpr (hc.trans hxR).le) ⟨hc, hxR⟩ he hstr
 
 /-- A straddling edge at a slab's right end crosses at every interior
 sample. -/
@@ -2628,22 +2175,9 @@ theorem mem_crossingEdges_of_straddle_left {W : Workspace} {d c x₀ : ℝ}
     (hslab : IsSlab W d c) (hd : d < x₀) (hxc : x₀ < c)
     {e : plane × plane} (he : e ∈ edges W)
     (hstr : e.1 0 < c ∧ c < e.2 0 ∨ e.2 0 < c ∧ c < e.1 0) :
-    e ∈ crossingEdges W x₀ := by
-  rw [mem_crossingEdges]
-  refine ⟨he, ?_⟩
-  obtain ⟨-, -, -, hnone⟩ := hslab
-  have hverts := mem_allVertices_of_mem_edges he
-  rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
-    have he1 : e.1 0 ≤ d := by
-      by_contra hcon
-      exact hnone _ h1crit ⟨lt_of_not_ge hcon, h1⟩
-    exact Or.inl ⟨lt_of_le_of_lt he1 hd, lt_trans hxc h2⟩
-  · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
-    have he2 : e.2 0 ≤ d := by
-      by_contra hcon
-      exact hnone _ h2crit ⟨lt_of_not_ge hcon, h1⟩
-    exact Or.inr ⟨lt_of_le_of_lt he2 hd, lt_trans hxc h2⟩
+    e ∈ crossingEdges W x₀ :=
+  mem_crossingEdges_of_straddle_of_slab (vertex_outside_of_isSlab hslab)
+    (right_mem_Icc.mpr (hd.trans hxc).le) ⟨hd, hxc⟩ he hstr
 
 /-- A crossing edge's closed x-range covers each slab endpoint. -/
 theorem closed_range_of_mem_crossingEdges {W : Workspace} {a b x c : ℝ}
@@ -2651,200 +2185,64 @@ theorem closed_range_of_mem_crossingEdges {W : Workspace} {a b x c : ℝ}
     (hc : c = a ∨ c = b) {e : plane × plane}
     (he : e ∈ crossingEdges W x) :
     e.1 0 ≤ c ∧ c ≤ e.2 0 ∨ e.2 0 ≤ c ∧ c ≤ e.1 0 := by
-  rw [mem_crossingEdges] at he
-  obtain ⟨he_edges, hstr⟩ := he
-  obtain ⟨-, -, -, hnone⟩ := hslab
-  have hverts := mem_allVertices_of_mem_edges he_edges
-  rcases hc with hca | hcb
-  · rw [hca]
-    rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
-      have he1 : e.1 0 ≤ a := by
-        by_contra hcon
-        exact hnone _ h1crit ⟨lt_of_not_ge hcon, lt_trans h1 hxb⟩
-      exact Or.inl ⟨he1, le_of_lt (lt_trans hax h2)⟩
-    · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
-      have he2 : e.2 0 ≤ a := by
-        by_contra hcon
-        exact hnone _ h2crit ⟨lt_of_not_ge hcon, lt_trans h1 hxb⟩
-      exact Or.inr ⟨he2, le_of_lt (lt_trans hax h2)⟩
-  · rw [hcb]
-    rcases hstr with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have h2crit : e.2 0 ∈ critX W := mem_critX.mpr ⟨e.2, hverts.2, rfl⟩
-      have he2 : b ≤ e.2 0 := by
-        by_contra hcon
-        exact hnone _ h2crit ⟨lt_trans hax h2, lt_of_not_ge hcon⟩
-      exact Or.inl ⟨le_of_lt (lt_trans h1 hxb), he2⟩
-    · have h1crit : e.1 0 ∈ critX W := mem_critX.mpr ⟨e.1, hverts.1, rfl⟩
-      have he1 : b ≤ e.1 0 := by
-        by_contra hcon
-        exact hnone _ h1crit ⟨lt_trans hax h2, lt_of_not_ge hcon⟩
-      exact Or.inr ⟨le_of_lt (lt_trans h1 hxb), he1⟩
+  refine closed_range_of_mem_crossingEdges_of_slab (vertex_outside_of_isSlab hslab)
+    ?_ ⟨hax, hxb⟩ he
+  rcases hc with rfl | rfl
+  · exact left_mem_Icc.mpr (hax.trans hxb).le
+  · exact right_mem_Icc.mpr (hax.trans hxb).le
 
-private theorem extremal_endpoint_contra {W : Workspace}
-    (hGP : W.GeneralPosition) {p v : plane} (hv : v ∈ W.allVertices)
-    (hvc : v 0 = p 0) {z z' : ℝ} (hvside : v 1 < z ∨ z' < v 1)
-    {e : plane × plane} (he : e ∈ edges W) (hnv : e.1 0 ≠ e.2 0)
-    (hle : z ≤ edgeY e (p 0)) (hle' : edgeY e (p 0) ≤ z')
-    (hend : e.1 0 = p 0 ∨ e.2 0 = p 0) :
-    False := by
-  have hE : edgeY e (p 0) = v 1 := by
-    rw [← hvc]
-    rcases hend with h1c | h2c
-    · have hverts := mem_allVertices_of_mem_edges he
-      have heq : e.1 = v :=
-        eq_of_x_eq_of_gp hGP hverts.1 hv (h1c.trans hvc.symm)
-      exact edgeY_eq_snd_of_endpoint hnv (Or.inl heq)
-    · have hverts := mem_allVertices_of_mem_edges he
-      have heq : e.2 = v :=
-        eq_of_x_eq_of_gp hGP hverts.2 hv (h2c.trans hvc.symm)
-      exact edgeY_eq_snd_of_endpoint hnv (Or.inr heq)
-  rcases hvside with hvz | hvz'
-  · rw [hE] at hle
-    exact (not_le_of_gt hvz) hle
-  · rw [hE] at hle'
-    exact (not_le_of_gt hvz') hle'
-
-private theorem extremal_edge_eq {W : Workspace} (hGP : W.GeneralPosition)
-    {p v : plane} (hv : v ∈ W.allVertices) (hvc : v 0 = p 0)
-    {w : ℝ} (hvw : v 1 ≠ w)
-    {e e₀ : plane × plane} (he : e ∈ edges W) (he₀ : e₀ ∈ edges W)
-    (hnv : e.1 0 ≠ e.2 0)
-    (hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
-      e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0)
-    (he_eq : edgeY e (p 0) = w) (h₀_eq : edgeY e₀ (p 0) = w)
-    (hstr₀ : e₀.1 0 < p 0 ∧ p 0 < e₀.2 0 ∨
-      e₀.2 0 < p 0 ∧ p 0 < e₀.1 0) :
-    e = e₀ := by
-  have hr0 : ((!₂[p 0, w] : plane)) 0 = p 0 := rfl
-  have hr1 : ((!₂[p 0, w] : plane)) 1 = w := rfl
-  have hseg_e : (!₂[p 0, w] : plane) ∈ segment ℝ e.1 e.2 := by
-    rw [mem_segment_iff_edgeY hnv, hr0, hr1]
-    exact ⟨he_eq.symm, hclosed⟩
-  have hseg₀ : (!₂[p 0, w] : plane) ∈ segment ℝ e₀.1 e₀.2 :=
-    mem_segment_of_straddle hstr₀ hr0 h₀_eq.symm
-  have hqnotv : (!₂[p 0, w] : plane) ∉ W.allVertices := by
-    intro hmem
-    have heqv : (!₂[p 0, w] : plane) = v :=
-      eq_of_x_eq_of_gp hGP hmem hv (hr0.trans hvc.symm)
-    have h1eq := congrArg (fun q : plane => q 1) heqv
-    rw [hr1] at h1eq
-    exact hvw h1eq.symm
-  exact eq_of_mem_segment_of_notMem_allVertices he he₀ hseg_e hseg₀ hqnotv
-
+/-- In general position, take a free point `p` on the vertical line through a vertex `v`,
+and workspace edges `e₀` and `e₀'` strictly straddling that line. Suppose the heights on
+the line strictly between `e₀` and `p` and strictly between `p` and `e₀'` are free, and `v`
+lies strictly below `e₀` or strictly above `e₀'`. If a slab has `p 0` in its closed range
+and `x` strictly inside, and the point at `x` with the height of `p` is free, strictly above
+`e₀` and strictly below `e₀'`, then these edges are consecutive and free at `x`. -/
 private theorem consecFreeAt_extremal {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hv : v ∈ W.allVertices)
-    (hvc : v 0 = p 0) (hp1 : p 1 ∈ slice W (p 0))
-    {z z' : ℝ}
-    (hzint : ∀ t, z < t → t < p 1 → t ∈ slice W (p 0))
-    (hz'int : ∀ t, p 1 < t → t < z' → t ∈ slice W (p 0))
-    {e₀ e₀' : plane × plane} (he₀ : e₀ ∈ edges W)
-    (hz₀ : edgeY e₀ (p 0) = z)
+    (hvc : v 0 = p 0) (hp1 : p 1 ∈ slice W (p 0)) {e₀ e₀' : plane × plane}
+    (hzint : ∀ t, edgeY e₀ (p 0) < t → t < p 1 → t ∈ slice W (p 0))
+    (hz'int : ∀ t, p 1 < t → t < edgeY e₀' (p 0) → t ∈ slice W (p 0))
+    (he₀ : e₀ ∈ edges W)
     (hstr₀ : e₀.1 0 < p 0 ∧ p 0 < e₀.2 0 ∨ e₀.2 0 < p 0 ∧ p 0 < e₀.1 0)
-    (he₀' : e₀' ∈ edges W) (hz₀' : edgeY e₀' (p 0) = z')
-    (hstr₀' : e₀'.1 0 < p 0 ∧ p 0 < e₀'.2 0 ∨
-      e₀'.2 0 < p 0 ∧ p 0 < e₀'.1 0)
-    (hzp : z < p 1) (hz'p : p 1 < z') (hvside : v 1 < z ∨ z' < v 1)
-    {a b x : ℝ} (hslab : IsSlab W a b) (hax : a < x) (hxb : x < b)
-    (hc : p 0 = a ∨ p 0 = b) (hfree : p 1 ∈ slice W x)
+    (he₀' : e₀' ∈ edges W)
+    (hstr₀' : e₀'.1 0 < p 0 ∧ p 0 < e₀'.2 0 ∨ e₀'.2 0 < p 0 ∧ p 0 < e₀'.1 0)
+    (hvside : v 1 < edgeY e₀ (p 0) ∨ edgeY e₀' (p 0) < v 1)
+    {a b x : ℝ} (hslab : IsSlab W a b) (hx : x ∈ Ioo a b)
+    (hc : p 0 ∈ Icc a b) (hfree : p 1 ∈ slice W x)
     (hsign₀ : edgeY e₀ x < p 1) (hsign₀' : p 1 < edgeY e₀' x) :
     ConsecFreeAt W e₀ e₀' x := by
-  have hcross_of_straddle : ∀ e : plane × plane, e ∈ edges W →
-      (e.1 0 < p 0 ∧ p 0 < e.2 0 ∨ e.2 0 < p 0 ∧ p 0 < e.1 0) →
-      e ∈ crossingEdges W x := by
-    intro e he hstraddle
-    rcases hc with hca | hcb
-    · have hstr : e.1 0 < a ∧ a < e.2 0 ∨
-        e.2 0 < a ∧ a < e.1 0 := by
-        rw [← hca]
-        exact hstraddle
-      exact mem_crossingEdges_of_straddle_right hslab hax hxb he hstr
-    · have hstr : e.1 0 < b ∧ b < e.2 0 ∨
-        e.2 0 < b ∧ b < e.1 0 := by
-        rw [← hcb]
-        exact hstraddle
-      exact mem_crossingEdges_of_straddle_left hslab hax hxb he hstr
-  have hcross₀ : e₀ ∈ crossingEdges W x := hcross_of_straddle e₀ he₀ hstr₀
-  have hcross₀' : e₀' ∈ crossingEdges W x :=
-    hcross_of_straddle e₀' he₀' hstr₀'
-  have hne : e₀ ≠ e₀' := by
-    intro h
-    have hcon := hsign₀'
-    rw [← h] at hcon
-    exact lt_irrefl _ (lt_trans hsign₀ hcon)
-  have hlt : edgeY e₀ x < edgeY e₀' x := lt_trans hsign₀ hsign₀'
-  refine ⟨hcross₀, hcross₀', hne, hlt, ?_, p 1, hfree, hsign₀, hsign₀'⟩
-  intro e he hbet
-  obtain ⟨hlow, hup⟩ := hbet
-  have he_mem := mem_crossingEdges.mp he
-  have hnv : e.1 0 ≠ e.2 0 := edge_x_ne_of_gp hGP he_mem.1
-  have hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
-      e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0 := by
-    rcases hc with hca | hcb
-    · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inl hca) he
-    · exact closed_range_of_mem_crossingEdges hslab hax hxb (Or.inr hcb) he
-  have hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0 :=
-    vertex_outside_of_isSlab hslab
-  have hne₀ : e₀ ≠ e := fun h =>
-    ne_of_lt hlow (congrArg (fun e' => edgeY e' x) h)
-  have hle_left : z ≤ edgeY e (p 0) := by
-    rcases hc with hca | hcb
-    · have hle := edgeY_le_edgeY_left_of_slab hax hxb hslab' hcross₀ he
-        hne₀ hlow
-      rw [← hca, hz₀] at hle
-      exact hle
-    · have hle := edgeY_le_edgeY_right_of_slab hax hxb hslab' hcross₀ he
-        hne₀ hlow
-      rw [← hcb, hz₀] at hle
-      exact hle
-  have hne' : e ≠ e₀' := fun h =>
-    ne_of_lt hup (congrArg (fun e' => edgeY e' x) h)
-  have hle_right : edgeY e (p 0) ≤ z' := by
-    rcases hc with hca | hcb
-    · have hle := edgeY_le_edgeY_left_of_slab hax hxb hslab' he hcross₀'
-        hne' hup
-      rw [← hca, hz₀'] at hle
-      exact hle
-    · have hle := edgeY_le_edgeY_right_of_slab hax hxb hslab' he hcross₀'
-        hne' hup
-      rw [← hcb, hz₀'] at hle
-      exact hle
-  have hzne : v 1 ≠ z := by
-    rcases hvside with hvz | hvz'
-    · exact ne_of_lt hvz
-    · exact ne_of_gt (lt_trans hzp (lt_trans hz'p hvz'))
-  have hz'ne : v 1 ≠ z' := by
-    rcases hvside with hvz | hvz'
-    · exact ne_of_lt (lt_trans hvz (lt_trans hzp hz'p))
-    · exact ne_of_gt hvz'
-  have hnotend := extremal_endpoint_contra hGP hv hvc hvside he_mem.1 hnv hle_left hle_right
-  have hstr := straddle_of_closed_range hclosed
-    (fun h => hnotend (Or.inl h)) (fun h => hnotend (Or.inr h))
-  have hseg : (!₂[p 0, edgeY e (p 0)] : plane) ∈ segment ℝ e.1 e.2 :=
-    mem_segment_of_straddle hstr rfl rfl
-  have hbound : (!₂[p 0, edgeY e (p 0)] : plane) ∈ boundary W :=
-    mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
-  have hnmem : edgeY e (p 0) ∉ slice W (p 0) := by
-    intro hmem
-    have hfree0 : (!₂[p 0, edgeY e (p 0)] : plane) ∈ W.freeSpace :=
-      mem_slice.mp hmem
-    exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W) hbound hfree0
+  have hout := vertex_outside_of_isSlab hslab
+  have h₀ := mem_crossingEdges_of_straddle_of_slab hout hc hx he₀ hstr₀
+  have h₀' := mem_crossingEdges_of_straddle_of_slab hout hc hx he₀' hstr₀'
+  have hlt := hsign₀.trans hsign₀'
+  refine ⟨h₀, h₀', ?_, hlt, ?_, p 1, hfree, hsign₀, hsign₀'⟩
+  · rintro rfl
+    exact hlt.false
+  rintro e he ⟨hlow, hup⟩
+  have he_mem := (mem_crossingEdges.mp he).1
+  have hne₀ : e₀ ≠ e := by
+    rintro rfl
+    exact hlow.false
+  have hne₀' : e ≠ e₀' := by
+    rintro rfl
+    exact hup.false
+  have hle := edgeY_le_of_mem_Icc_of_slab hout hx h₀ he hne₀ hlow hc
+  have hle' := edgeY_le_of_mem_Icc_of_slab hout hx he h₀' hne₀' hup hc
+  have hoff : ¬ (e.1 0 = p 0 ∨ e.2 0 = p 0) := by
+    intro hend
+    rw [edgeY_eq_snd_of_gp hGP he_mem hv hvc hend] at hle hle'
+    exact hvside.elim hle.not_gt hle'.not_gt
+  have hstr := straddle_of_closed_range
+    (closed_range_of_mem_crossingEdges_of_slab hout hc hx he)
+    (fun h => hoff (Or.inl h)) (fun h => hoff (Or.inr h))
+  have hnmem : edgeY e (p 0) ∉ slice W (p 0) :=
+    Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
+      (mem_boundary_iff_exists_edge.mpr ⟨e, he_mem, mem_segment_of_straddle hstr rfl rfl⟩)
   rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
-  · by_cases hzh : z < edgeY e (p 0)
-    · exact hnmem (hzint _ hzh hcmp)
-    · have heq_hz : edgeY e (p 0) = z := le_antisymm (le_of_not_gt hzh) hle_left
-      have hee₀ : e = e₀ := extremal_edge_eq hGP hv hvc hzne
-        he_mem.1 he₀ hnv hclosed heq_hz hz₀ hstr₀
-      rw [hee₀] at hlow
-      exact lt_irrefl _ hlow
-  · exact hnmem (hcmp.symm ▸ hp1)
-  · by_cases hhz' : edgeY e (p 0) < z'
-    · exact hnmem (hz'int _ hcmp hhz')
-    · have heq_hz' : edgeY e (p 0) = z' := le_antisymm hle_right (le_of_not_gt hhz')
-      have hee₀' : e = e₀' := extremal_edge_eq hGP hv hvc hz'ne
-        he_mem.1 he₀' hnv hclosed heq_hz' hz₀' hstr₀'
-      rw [hee₀'] at hup
-      exact lt_irrefl _ hup
+  · exact hnmem (hzint _ (hle.lt_of_ne (edgeY_ne_of_straddle he₀ he_mem hne₀ hstr₀ hstr)) hcmp)
+  · exact hnmem (hcmp ▸ hp1)
+  · exact hnmem (hz'int _ hcmp
+      (hle'.lt_of_ne (edgeY_ne_of_straddle he_mem he₀' hne₀' hstr hstr₀')))
 
 private theorem mem_faceTrapList_carrier_or_wallSet_of_side
     {W : Workspace} (hGP : W.GeneralPosition) {p v : plane}
@@ -2852,126 +2250,45 @@ private theorem mem_faceTrapList_carrier_or_wallSet_of_side
     (hlt : v 1 < p 1 ∨ p 1 < v 1) :
     (∃ T ∈ faceTrapList W, p ∈ T.carrier) ∨
       ∃ s ∈ wallSet W, p ∈ s.carrier := by
-  have hx : ∀ e ∈ edges W, e.1 0 ≠ p 0 ∨ e.2 0 ≠ p 0 := by
-    intro e he
-    by_cases h1 : e.1 0 = p 0
-    · by_cases h2 : e.2 0 = p 0
-      · exfalso
-        exact edge_x_ne_of_gp hGP he (h1.trans h2.symm)
-      · exact Or.inr h2
-    · exact Or.inl h1
-  have hp1mem : p 1 ∈ slice W (p 0) := by
-    rw [mem_slice]
-    have hcoord := VerticalCells.mkPoint_eq_self p
-    rw [← hcoord]
-    exact hp
-  obtain ⟨z, hz_mem, hzp, hzmax, hzint⟩ :=
-    exists_max_frontier_lt hx hp1mem
-  obtain ⟨z', hz'_mem, hz'p, hz'min, hz'int⟩ :=
-    exists_min_frontier_gt hx hp1mem
+  have hx := endpoint_ne_or_ne_of_gp hGP (p 0)
+  have hp1mem := mem_slice_of_mem_freeSpace hp
+  obtain ⟨z, hz_mem, hzp, -, hzint⟩ := exists_max_frontier_lt hx hp1mem
+  obtain ⟨z', hz'_mem, hz'p, -, hz'int⟩ := exists_min_frontier_gt hx hp1mem
   by_cases hvside : v 1 < z ∨ z' < v 1
-  · have hzne : z ≠ v 1 := by
-      rcases hvside with hvz | hvz'
-      · exact ne_of_gt hvz
-      · exact ne_of_lt (lt_trans hzp (lt_trans hz'p hvz'))
-    have hzne' : z' ≠ v 1 := by
-      rcases hvside with hvz | hvz'
-      · exact ne_of_gt (lt_trans hvz (lt_trans hzp hz'p))
-      · exact ne_of_lt hvz'
-    obtain ⟨e₀, he₀, hz₀, hstr₀⟩ :=
-      exists_straddle_of_mem_frontier hGP hz_mem hv hvc hzne
-    obtain ⟨e₀', he₀', hz₀', hstr₀'⟩ :=
-      exists_straddle_of_mem_frontier hGP hz'_mem hv hvc hzne'
-    have hverts₀ := mem_allVertices_of_mem_edges he₀
+  · have hzz' := hzp.trans hz'p
+    obtain ⟨e₀, he₀, rfl, hstr₀⟩ := exists_straddle_of_mem_frontier hGP hz_mem hv hvc
+      (hvside.elim ne_of_gt fun h => (hzz'.trans h).ne)
+    obtain ⟨e₀', he₀', rfl, hstr₀'⟩ := exists_straddle_of_mem_frontier hGP hz'_mem hv hvc
+      (hvside.elim (fun h => (h.trans hzz').ne') ne_of_lt)
     have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
-    obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
-      rcases hstr₀ with ⟨-, h2⟩ | ⟨-, h2⟩
-      · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h2⟩
-      · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h2⟩
-    obtain ⟨a₁, hslabR, -⟩ := exists_isSlab_right hp0crit heRcrit hp0R
-    have hp0a₁ : p 0 < a₁ := hslabR.2.2.1
-    obtain ⟨x₁, hp0x₁, hx₁a₁, hfree1, hsgn_lo, hsgn_hi⟩ :=
-      exists_sample_right hp hp0a₁
-    have hsign₀ : edgeY e₀ x₁ < p 1 :=
-      hsgn_lo e₀ he₀ (by rw [hz₀]; exact hzp)
-    have hsign₀' : p 1 < edgeY e₀' x₁ :=
-      hsgn_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
-    have hfree1' : p 1 ∈ slice W x₁ := mem_slice.mpr hfree1
-    have hconsecR : ConsecFreeAt W e₀ e₀' x₁ :=
-      consecFreeAt_extremal hGP hv hvc hp1mem hzint
-        hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvside hslabR hp0x₁
-        hx₁a₁ (Or.inl rfl) hfree1' hsign₀ hsign₀'
+    obtain ⟨d, hd, r, hr, hdp, hpr⟩ := exists_critX_around_of_straddle he₀ hstr₀
+    obtain ⟨a₁, hslabR, -⟩ := exists_isSlab_right hp0crit hr hpr
+    obtain ⟨x₁, hp0x₁, hx₁a₁, hfree1, hlo1, hhi1⟩ := exists_sample_right hp hslabR.2.2.1
+    have hextremal := fun {a b x : ℝ} => consecFreeAt_extremal (a := a) (b := b) (x := x)
+      hGP hv hvc hp1mem hzint hz'int he₀ hstr₀ he₀' hstr₀' hvside
     obtain ⟨a₀, b₀, hface, ha₀lo, hb₀hi⟩ :=
-      consecFreeAt_exists_isFaceTrap hslabR hp0x₁ hx₁a₁ hconsecR
-    by_cases ha₀eq : a₀ = p 0
-    · exfalso
-      subst ha₀eq
-      obtain ⟨d, hdcrit, hdp0⟩ : ∃ d, d ∈ critX W ∧ d < p 0 := by
-        rcases hstr₀ with ⟨h1, -⟩ | ⟨h1, -⟩
-        · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h1⟩
-        · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h1⟩
-      obtain ⟨b₁, hslabL, -⟩ := exists_isSlab_left hdcrit hp0crit hdp0
-      have hb₁p0 : b₁ < p 0 := hslabL.2.2.1
-      obtain ⟨x₀, hb₁x₀, hx₀p0, hfree0, hsgn0_lo, hsgn0_hi⟩ :=
-        exists_sample_left hp hb₁p0
-      have hsign0 : edgeY e₀ x₀ < p 1 :=
-        hsgn0_lo e₀ he₀ (by rw [hz₀]; exact hzp)
-      have hsign0' : p 1 < edgeY e₀' x₀ :=
-        hsgn0_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
-      have hfree0' : p 1 ∈ slice W x₀ := mem_slice.mpr hfree0
-      have hconsecL : ConsecFreeAt W e₀ e₀' x₀ :=
-        consecFreeAt_extremal hGP hv hvc hp1mem hzint
-          hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvside hslabL
-          hb₁x₀ hx₀p0 (Or.inr rfl) hfree0' hsign0 hsign0'
-      have hcrit : ∀ v' ∈ W.allVertices, v' 0 = p 0 →
-          v' 1 ≤ edgeY e₀ (p 0) ∨ edgeY e₀' (p 0) ≤ v' 1 := by
-        intro v' hv' hv'0
-        have heqv : v' = v :=
-          eq_of_x_eq_of_gp hGP hv' hv (hv'0.trans hvc.symm)
-        rcases hvside with hvz | hvz'
-        · left
-          rw [heqv, hz₀]
-          exact le_of_lt hvz
-        · right
-          rw [heqv, hz₀']
-          exact le_of_lt hvz'
-      exact hface.1.2.2 b₁ hslabL x₀ hb₁x₀ hx₀p0 ⟨hconsecL, hcrit⟩
-    · have ha₀lt : a₀ < p 0 := lt_of_le_of_ne ha₀lo ha₀eq
-      have hb₀gt : p 0 < b₀ := lt_of_lt_of_le hp0a₁ hb₀hi
-      have hlo : edgeY e₀ (p 0) < p 1 := by
-        rw [hz₀]
-        exact hzp
-      have hhi : p 1 < edgeY e₀' (p 0) := by
-        rw [hz₀']
-        exact hz'p
-      have hcar : p ∈ (faceTrapOf W e₀ e₀' a₀ b₀ hface).carrier := by
-        rw [mem_faceTrapOf_carrier hface]
-        exact ⟨ha₀lt, hb₀gt, hlo, hhi⟩
-      exact Or.inl ⟨faceTrapOf W e₀ e₀' a₀ b₀ hface,
-        mem_faceTrapList.mpr ⟨e₀, e₀', a₀, b₀, hface, rfl⟩, hcar⟩
-  · have hzv : z ≤ v 1 := le_of_not_gt (fun h => hvside (Or.inl h))
-    have hzv' : v 1 ≤ z' := le_of_not_gt (fun h => hvside (Or.inr h))
-    rcases hlt with hlt_above | hlt_below
-    · have hseg : ∀ t : ℝ, v 1 < t → t < p 1 →
-          (!₂[v 0, t] : plane) ∈ W.freeSpace := by
-        intro t hvt htp
-        have hzt : z < t := lt_of_le_of_lt hzv hvt
-        have hmem : t ∈ slice W (p 0) := hzint t hzt htp
-        have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
-        rw [← hvc] at hfree0
-        exact hfree0
-      exact Or.inr
-        (exists_mem_wallSet_carrier_of_above hv hvc.symm hlt_above hp hseg)
-    · have hseg : ∀ t : ℝ, p 1 < t → t < v 1 →
-          (!₂[v 0, t] : plane) ∈ W.freeSpace := by
-        intro t htp htv
-        have htz' : t < z' := lt_of_lt_of_le htv hzv'
-        have hmem : t ∈ slice W (p 0) := hz'int t htp htz'
-        have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
-        rw [← hvc] at hfree0
-        exact hfree0
-      exact Or.inr
-        (exists_mem_wallSet_carrier_of_below hv hvc.symm hlt_below hp hseg)
+      consecFreeAt_exists_isFaceTrap hslabR hp0x₁ hx₁a₁ (hextremal hslabR ⟨hp0x₁, hx₁a₁⟩
+        (left_mem_Icc.mpr hslabR.2.2.1.le) hfree1 (hlo1 e₀ he₀ hzp) (hhi1 e₀' he₀' hz'p))
+    rcases ha₀lo.eq_or_lt with rfl | ha₀lt
+    · obtain ⟨b₁, hslabL, -⟩ := exists_isSlab_left hd hp0crit hdp
+      obtain ⟨x₀, hb₁x₀, hx₀p0, hfree0, hlo0, hhi0⟩ := exists_sample_left hp hslabL.2.2.1
+      refine (hface.1.2.2 b₁ hslabL x₀ hb₁x₀ hx₀p0 ⟨hextremal hslabL ⟨hb₁x₀, hx₀p0⟩
+        (right_mem_Icc.mpr hslabL.2.2.1.le) hfree0 (hlo0 e₀ he₀ hzp) (hhi0 e₀' he₀' hz'p),
+        fun v' hv' hv'0 => ?_⟩).elim
+      rw [eq_of_x_eq_of_gp hGP hv' hv (hv'0.trans hvc.symm)]
+      exact hvside.imp le_of_lt le_of_lt
+    · exact Or.inl ⟨faceTrapOf W e₀ e₀' a₀ b₀ hface,
+        mem_faceTrapList.mpr ⟨e₀, e₀', a₀, b₀, hface, rfl⟩,
+        (mem_faceTrapOf_carrier hface).mpr
+          ⟨ha₀lt, hslabR.2.2.1.trans_le hb₀hi, hzp, hz'p⟩⟩
+  · obtain ⟨hzv, hzv'⟩ := not_or.mp hvside
+    refine Or.inr (hlt.elim
+      (fun h => exists_mem_wallSet_carrier_of_above hv hvc.symm h hp fun t hvt htp => ?_)
+      (fun h => exists_mem_wallSet_carrier_of_below hv hvc.symm h hp fun t htp htv => ?_))
+    · rw [hvc]
+      exact hzint t ((not_lt.mp hzv).trans_lt hvt) htp
+    · rw [hvc]
+      exact hz'int t htp (htv.trans_le (not_lt.mp hzv'))
 
 /-- In general position, a free-space point strictly above a vertex on
 its critical line lies in the carrier of some listed face cell or on
@@ -3160,108 +2477,25 @@ theorem length_faceTrapList (W : Workspace) :
   simp only [faceTrapList, List.length_map, Finset.length_toList,
     Finset.card_attach]
 
-/-- In general position, distinct edges whose closed ranges cover `a`, with weak height
-order both ways at `a` (so equal heights there), give a contradiction
-when the first edge has no endpoint on the line at `a`: the common
-point at `a` lies on both closed segments, and is either a vertex
-(forcing an endpoint of the first edge) or a non-vertex (forcing the
-edges to coincide). -/
-private theorem order_flip_contra {W : Workspace} (hGP : W.GeneralPosition)
-    {a : ℝ}
-    {f g : plane × plane} (hf : f ∈ edges W) (hg : g ∈ edges W)
-    (hfg : f ≠ g)
-    (hnf1 : f.1 0 ≠ a) (hnf2 : f.2 0 ≠ a)
-    (hclosedf : f.1 0 ≤ a ∧ a ≤ f.2 0 ∨ f.2 0 ≤ a ∧ a ≤ f.1 0)
-    (hclosedg : g.1 0 ≤ a ∧ a ≤ g.2 0 ∨ g.2 0 ≤ a ∧ a ≤ g.1 0)
-    (hle1 : edgeY f a ≤ edgeY g a) (hle2 : edgeY g a ≤ edgeY f a) :
-    False := by
-  have heq : edgeY f a = edgeY g a := le_antisymm hle1 hle2
-  have hnvf : f.1 0 ≠ f.2 0 := edge_x_ne_of_gp hGP hf
-  have hnvg : g.1 0 ≠ g.2 0 := edge_x_ne_of_gp hGP hg
-  have hq0 : ((!₂[a, edgeY f a] : plane)) 0 = a := rfl
-  have hq1 : ((!₂[a, edgeY f a] : plane)) 1 = edgeY f a := rfl
-  have hsegf : (!₂[a, edgeY f a] : plane) ∈ segment ℝ f.1 f.2 := by
-    rw [mem_segment_iff_edgeY hnvf, hq0, hq1]
-    exact ⟨rfl, hclosedf⟩
-  have hsegg : (!₂[a, edgeY f a] : plane) ∈ segment ℝ g.1 g.2 := by
-    rw [mem_segment_iff_edgeY hnvg, hq0, hq1]
-    exact ⟨heq, hclosedg⟩
-  by_cases hqmem : (!₂[a, edgeY f a] : plane) ∈ W.allVertices
-  · rcases vertex_mem_segment_eq_endpoint hf hqmem hsegf with h | h
-    · have hfa : f.1 0 = a := by
-        rw [← h]
-        exact hq0
-      exact (hnf1 hfa).elim
-    · have hfa : f.2 0 = a := by
-        rw [← h]
-        exact hq0
-      exact (hnf2 hfa).elim
-  · exact (hfg (eq_of_mem_segment_of_notMem_allVertices hf hg
-      hsegf hsegg hqmem)).elim
-
-/-- In general position, strict edge order transfers from the left sample to the right
-sample across the middle line `a`, for distinct edges crossing both
-samples: a flip would force weak orders both ways at `a`, ruled out
-above. -/
-private theorem order_transfer_right {W : Workspace}
-    (hGP : W.GeneralPosition) {a' a a₁ x₀ x₁ : ℝ}
-    (hslabL : ∀ v ∈ W.allVertices, v 0 ≤ a' ∨ a ≤ v 0)
-    (hslabR : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ a₁ ≤ v 0)
-    (ha'₀ : a' < x₀) (hx₀a : x₀ < a) (hax₁ : a < x₁) (hx₁a₁ : x₁ < a₁)
-    {f g : plane × plane}
-    (hf₀ : f ∈ crossingEdges W x₀) (hg₀ : g ∈ crossingEdges W x₀)
-    (hf₁ : f ∈ crossingEdges W x₁) (hg₁ : g ∈ crossingEdges W x₁)
-    (hfg : f ≠ g)
-    (hlt : edgeY f x₀ < edgeY g x₀) : edgeY f x₁ < edgeY g x₁ := by
-  have hle1 : edgeY f a ≤ edgeY g a :=
-    edgeY_le_edgeY_right_of_slab ha'₀ hx₀a hslabL hf₀ hg₀ hfg hlt
-  have hvx₁ : ∀ v ∈ W.allVertices, v 0 ≠ x₁ :=
-    fun v hvmem => vertex_x_ne_of_slab hax₁ hx₁a₁ hslabR hvmem
-  have hne_x₁ : edgeY f x₁ ≠ edgeY g x₁ :=
-    edgeY_ne_of_mem_crossingEdges hvx₁ hf₁ hg₁ hfg
-  rcases lt_trichotomy (edgeY f x₁) (edgeY g x₁) with hcmp | hcmp | hcmp
-  · exact hcmp
-  · exact (hne_x₁ hcmp).elim
-  · have hle2 : edgeY g a ≤ edgeY f a :=
-      edgeY_le_edgeY_left_of_slab hax₁ hx₁a₁ hslabR hg₁ hf₁ hfg.symm hcmp
-    have hstrf := straddle_c_of_mem_crossingEdges_both hx₀a hax₁ hf₀ hf₁
-    have hstrg := straddle_c_of_mem_crossingEdges_both hx₀a hax₁ hg₀ hg₁
-    have hclosedf : f.1 0 ≤ a ∧ a ≤ f.2 0 ∨ f.2 0 ≤ a ∧ a ≤ f.1 0 :=
-      Or.imp (fun h => ⟨le_of_lt h.1, le_of_lt h.2⟩)
-        (fun h => ⟨le_of_lt h.1, le_of_lt h.2⟩) hstrf
-    have hclosedg : g.1 0 ≤ a ∧ a ≤ g.2 0 ∨ g.2 0 ≤ a ∧ a ≤ g.1 0 :=
-      Or.imp (fun h => ⟨le_of_lt h.1, le_of_lt h.2⟩)
-        (fun h => ⟨le_of_lt h.1, le_of_lt h.2⟩) hstrg
-    have hnf1 : f.1 0 ≠ a := by
-      rcases hstrf with ⟨h1, -⟩ | ⟨-, h2⟩
-      · exact ne_of_lt h1
-      · exact ne_of_gt h2
-    have hnf2 : f.2 0 ≠ a := by
-      rcases hstrf with ⟨-, h2⟩ | ⟨h1, -⟩
-      · exact ne_of_gt h2
-      · exact ne_of_lt h1
-    exact (order_flip_contra hGP (mem_crossingEdges.mp hf₁).1
-      (mem_crossingEdges.mp hg₁).1 hfg hnf1 hnf2 hclosedf
-      hclosedg hle1 hle2).elim
-
-/-- An edge crossing a sample strictly inside `(a', a₁)`, where
-`[a', a]` and `[a, a₁]` are slabs, with no endpoint on the middle
-line `a` strictly straddles `a`. -/
-private theorem straddle_of_crossing_of_no_endpoint {W : Workspace}
-    {a' a a₁ s : ℝ} (hslabL : IsSlab W a' a) (hslabR : IsSlab W a a₁)
-    (hs1 : a' < s) (hs2 : s < a₁) {e : plane × plane}
-    (he : e ∈ crossingEdges W s) (hne1 : e.1 0 ≠ a)
-    (hne2 : e.2 0 ≠ a) :
-    e.1 0 < a ∧ a < e.2 0 ∨ e.2 0 < a ∧ a < e.1 0 := by
-  rcases lt_trichotomy s a with hlt | heq | hgt
-  · have hclosed := closed_range_of_mem_crossingEdges hslabL hs1 hlt
-      (Or.inr rfl) he
-    exact straddle_of_closed_range hclosed hne1 hne2
-  · subst heq
-    exact (mem_crossingEdges.mp he).2
-  · have hclosed := closed_range_of_mem_crossingEdges hslabR hgt hs2
-      (Or.inl rfl) he
-    exact straddle_of_closed_range hclosed hne1 hne2
+/-- Let `c` lie in `[a, b]` and in `[a', b']`, with no vertex abscissa strictly inside
+either interval. For two edges strictly straddling `c` and crossing at `x` in `(a, b)` and
+at `x'` in `(a', b')`, a strict order at `x` also holds at `x'`. -/
+private theorem edgeY_lt_of_adjacent_slab {W : Workspace} {a b a' b' c x x' : ℝ}
+    (hslab : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ b ≤ v 0)
+    (hslab' : ∀ v ∈ W.allVertices, v 0 ≤ a' ∨ b' ≤ v 0)
+    (hc : c ∈ Icc a b) (hc' : c ∈ Icc a' b') (hx : x ∈ Ioo a b) (hx' : x' ∈ Ioo a' b')
+    {f g : plane × plane} (hf : f ∈ crossingEdges W x) (hg : g ∈ crossingEdges W x)
+    (hf' : f ∈ crossingEdges W x') (hg' : g ∈ crossingEdges W x')
+    (hsf : f.1 0 < c ∧ c < f.2 0 ∨ f.2 0 < c ∧ c < f.1 0)
+    (hsg : g.1 0 < c ∧ c < g.2 0 ∨ g.2 0 < c ∧ c < g.1 0)
+    (hlt : edgeY f x < edgeY g x) : edgeY f x' < edgeY g x' := by
+  have hfg : f ≠ g := by
+    rintro rfl
+    exact hlt.false
+  exact edgeY_lt_of_lt_on_Icc_of_slab hslab' hx' hf' hg' hc'
+    ((edgeY_le_of_mem_Icc_of_slab hslab hx hf hg hfg hlt hc).lt_of_ne
+      (edgeY_ne_of_straddle (mem_crossingEdges.mp hf).1 (mem_crossingEdges.mp hg).1
+        hfg hsf hsg))
 
 /-- In general position, at a strip start with a slab ending at `a`,
 a vertex on the critical line either lies strictly between the two
@@ -3272,153 +2506,75 @@ theorem startPair_straddle_or_incident {W : Workspace}
     (hv : v ∈ W.allVertices) (hvx : v 0 = a) :
     (edgeY e₁ a < v 1 ∧ v 1 < edgeY e₂ a) ∨
       v = e₁.1 ∨ v = e₁.2 ∨ v = e₂.1 ∨ v = e₂.2 := by
-  obtain ⟨ha, hstrip_ex, hnomerge⟩ := h
-  obtain ⟨b, hstrip⟩ := hstrip_ex
-  have hb : b ∈ critX W := hstrip.2.1
-  have hab : a < b := hstrip.2.2.1
-  obtain ⟨a₁, hslabR, ha₁b⟩ := exists_isSlab_right ha hb hab
+  obtain ⟨ha, ⟨b, hstrip⟩, hnomerge⟩ := h
+  obtain ⟨a₁, hslabR, ha₁b⟩ := exists_isSlab_right ha hstrip.2.1 hstrip.2.2.1
   have ha'a : a' < a := hslab.2.2.1
   have haa₁ : a < a₁ := hslabR.2.2.1
-  have hnoneR : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslabR.2.2.2
-  have ha'₀ : a' < (a' + a) / 2 := by linarith
-  have hx₀a : (a' + a) / 2 < a := by linarith
-  have hax₁ : a < (a + a₁) / 2 := by linarith
-  have hx₁a₁ : (a + a₁) / 2 < a₁ := by linarith
-  have hx₁b : (a + a₁) / 2 < b := lt_of_lt_of_le hx₁a₁ ha₁b
-  have hx₁nc : (a + a₁) / 2 ∉ critX W :=
-    fun hmem => hnoneR _ hmem ⟨hax₁, hx₁a₁⟩
-  have hcR : ConsecFreeAt W e₁ e₂ ((a + a₁) / 2) :=
-    hstrip.2.2.2.1 _ hax₁ hx₁b hx₁nc
-  obtain ⟨he₁₁, he₂₁, h₁₂, hltR, hconsecR, yR, hyRmem, hyRlo, hyRhi⟩ := hcR
-  have hslabL' : ∀ v ∈ W.allVertices, v 0 ≤ a' ∨ a ≤ v 0 :=
-    vertex_outside_of_isSlab hslab
-  have hslabR' : ∀ v ∈ W.allVertices, v 0 ≤ a ∨ a₁ ≤ v 0 :=
-    vertex_outside_of_isSlab hslabR
+  obtain ⟨ha'₀, hx₀a, -⟩ := midpoint_of_isSlab hslab
+  obtain ⟨hax₁, hx₁a₁, hx₁nc⟩ := midpoint_of_isSlab hslabR
+  obtain ⟨he₁₁, he₂₁, h₁₂, hltR, hconsecR, yR, hyRmem, hyRlo, hyRhi⟩ :=
+    hstrip.2.2.2.1 _ hax₁ (hx₁a₁.trans_le ha₁b) hx₁nc
+  have hslabL' := vertex_outside_of_isSlab hslab
+  have hslabR' := vertex_outside_of_isSlab hslabR
+  have haL : a ∈ Icc a' a := right_mem_Icc.mpr ha'a.le
+  have haR : a ∈ Icc a a₁ := left_mem_Icc.mpr haa₁.le
   have he₁_edges : e₁ ∈ edges W := (mem_crossingEdges.mp he₁₁).1
   have he₂_edges : e₂ ∈ edges W := (mem_crossingEdges.mp he₂₁).1
   have hverts₁ := mem_allVertices_of_mem_edges he₁_edges
   have hverts₂ := mem_allVertices_of_mem_edges he₂_edges
   by_contra hcon
-  have hstrad : ¬ (edgeY e₁ a < v 1 ∧ v 1 < edgeY e₂ a) :=
-    fun hh => hcon (Or.inl hh)
-  have hne1 : v ≠ e₁.1 := fun hh => hcon (Or.inr (Or.inl hh))
-  have hne2 : v ≠ e₁.2 := fun hh => hcon (Or.inr (Or.inr (Or.inl hh)))
-  have hne3 : v ≠ e₂.1 :=
-    fun hh => hcon (Or.inr (Or.inr (Or.inr (Or.inl hh))))
-  have hne4 : v ≠ e₂.2 :=
-    fun hh => hcon (Or.inr (Or.inr (Or.inr (Or.inr hh))))
+  simp only [not_or] at hcon
+  obtain ⟨hstrad, hne1, hne2, hne3, hne4⟩ := hcon
+  have hoff : ∀ w ∈ W.allVertices, v ≠ w → w 0 ≠ a := fun w hw hne h =>
+    hne (eq_of_x_eq_of_gp hGP hv hw (hvx.trans h.symm))
   have hcrit : ∀ v' ∈ W.allVertices, v' 0 = a →
       v' 1 ≤ edgeY e₁ a ∨ edgeY e₂ a ≤ v' 1 := by
     intro v' hv' hx'
-    have heq : v' = v := eq_of_x_eq_of_gp hGP hv' hv (hx'.trans hvx.symm)
-    rw [heq]
-    by_cases h1 : edgeY e₁ a < v 1
-    · by_cases h2 : v 1 < edgeY e₂ a
-      · exact (hstrad ⟨h1, h2⟩).elim
-      · exact Or.inr (le_of_not_gt h2)
-    · exact Or.inl (le_of_not_gt h1)
-  have hne11 : e₁.1 0 ≠ a := fun hh => hne1
-    (eq_of_x_eq_of_gp hGP hverts₁.1 hv (hh.trans hvx.symm)).symm
-  have hne12 : e₁.2 0 ≠ a := fun hh => hne2
-    (eq_of_x_eq_of_gp hGP hverts₁.2 hv (hh.trans hvx.symm)).symm
-  have hne21 : e₂.1 0 ≠ a := fun hh => hne3
-    (eq_of_x_eq_of_gp hGP hverts₂.1 hv (hh.trans hvx.symm)).symm
-  have hne22 : e₂.2 0 ≠ a := fun hh => hne4
-    (eq_of_x_eq_of_gp hGP hverts₂.2 hv (hh.trans hvx.symm)).symm
-  have hstr₁ : e₁.1 0 < a ∧ a < e₁.2 0 ∨ e₁.2 0 < a ∧ a < e₁.1 0 :=
-    straddle_of_crossing_of_no_endpoint hslab hslabR
-      (lt_trans ha'a hax₁) hx₁a₁ he₁₁ hne11 hne12
+    rw [eq_of_x_eq_of_gp hGP hv' hv (hx'.trans hvx.symm)]
+    by_contra hout
+    simp only [not_or, not_le] at hout
+    exact hstrad hout
+  have hstr₁ := straddle_of_closed_range
+    (closed_range_of_mem_crossingEdges_of_slab hslabR' haR ⟨hax₁, hx₁a₁⟩ he₁₁)
+    (hoff _ hverts₁.1 hne1) (hoff _ hverts₁.2 hne2)
+  have hstr₂ := straddle_of_closed_range
+    (closed_range_of_mem_crossingEdges_of_slab hslabR' haR ⟨hax₁, hx₁a₁⟩ he₂₁)
+    (hoff _ hverts₂.1 hne3) (hoff _ hverts₂.2 hne4)
   have he₁₀ : e₁ ∈ crossingEdges W ((a' + a) / 2) :=
     mem_crossingEdges_of_straddle_left hslab ha'₀ hx₀a he₁_edges hstr₁
-  have hstr₂ : e₂.1 0 < a ∧ a < e₂.2 0 ∨ e₂.2 0 < a ∧ a < e₂.1 0 :=
-    straddle_of_crossing_of_no_endpoint hslab hslabR
-      (lt_trans ha'a hax₁) hx₁a₁ he₂₁ hne21 hne22
   have he₂₀ : e₂ ∈ crossingEdges W ((a' + a) / 2) :=
     mem_crossingEdges_of_straddle_left hslab ha'₀ hx₀a he₂_edges hstr₂
-  have hltL : edgeY e₁ ((a' + a) / 2) < edgeY e₂ ((a' + a) / 2) := by
-    have hvx₀ : ∀ v ∈ W.allVertices, v 0 ≠ (a' + a) / 2 :=
-      fun v hvmem => vertex_x_ne_of_slab ha'₀ hx₀a hslabL' hvmem
-    have hne_x₀ : edgeY e₁ ((a' + a) / 2) ≠ edgeY e₂ ((a' + a) / 2) :=
-      edgeY_ne_of_mem_crossingEdges hvx₀ he₁₀ he₂₀ h₁₂
-    rcases lt_trichotomy (edgeY e₁ ((a' + a) / 2))
-      (edgeY e₂ ((a' + a) / 2)) with hcmp | hcmp | hcmp
-    · exact hcmp
-    · exact (hne_x₀ hcmp).elim
-    · exact absurd (order_transfer_right hGP hslabL' hslabR' ha'₀ hx₀a
-        hax₁ hx₁a₁ he₂₀ he₁₀ he₂₁ he₁₁ h₁₂.symm hcmp) (lt_asymm hltR)
+  have hltL : edgeY e₁ ((a' + a) / 2) < edgeY e₂ ((a' + a) / 2) :=
+    edgeY_lt_of_adjacent_slab hslabR' hslabL' haR haL ⟨hax₁, hx₁a₁⟩ ⟨ha'₀, hx₀a⟩
+      he₁₁ he₂₁ he₁₀ he₂₀ hstr₁ hstr₂ hltR
   have hconsecL : ∀ e ∈ crossingEdges W ((a' + a) / 2),
       ¬ (edgeY e₁ ((a' + a) / 2) < edgeY e ((a' + a) / 2) ∧
         edgeY e ((a' + a) / 2) < edgeY e₂ ((a' + a) / 2)) := by
-    intro e he hbet
-    obtain ⟨hlow, hup⟩ := hbet
+    rintro e he ⟨hlow, hup⟩
     have he_edges : e ∈ edges W := (mem_crossingEdges.mp he).1
-    have hverts_e := mem_allVertices_of_mem_edges he_edges
-    have hne_e1 : e₁ ≠ e := fun h =>
-      ne_of_lt hlow (congrArg (fun e' => edgeY e' ((a' + a) / 2)) h)
-    have hne_e2 : e ≠ e₂ := fun h =>
-      ne_of_lt hup (congrArg (fun e' => edgeY e' ((a' + a) / 2)) h)
-    have hle1 : edgeY e₁ a ≤ edgeY e a :=
-      edgeY_le_edgeY_right_of_slab ha'₀ hx₀a hslabL' he₁₀ he hne_e1 hlow
-    have hle2 : edgeY e a ≤ edgeY e₂ a :=
-      edgeY_le_edgeY_right_of_slab ha'₀ hx₀a hslabL' he he₂₀ hne_e2 hup
-    have hnv_e : e.1 0 ≠ e.2 0 := edge_x_ne_of_gp hGP he_edges
-    have key : edgeY e a = v 1 → False := by
-      intro hea
-      rw [hea] at hle1 hle2
-      rcases lt_or_eq_of_le hle1 with hlt1 | heq1
-      · rcases lt_or_eq_of_le hle2 with hlt2 | heq2
-        · exact (hstrad ⟨hlt1, hlt2⟩).elim
-        · have hnv₂ : e₂.1 0 ≠ e₂.2 0 := edge_x_ne_of_gp hGP he₂_edges
-          have hclosed₂ : e₂.1 0 ≤ a ∧ a ≤ e₂.2 0 ∨
-              e₂.2 0 ≤ a ∧ a ≤ e₂.1 0 :=
-            closed_range_of_mem_crossingEdges hslab ha'₀ hx₀a (Or.inr rfl)
-              he₂₀
-          have hmemv : v ∈ segment ℝ e₂.1 e₂.2 := by
-            rw [mem_segment_iff_edgeY hnv₂, hvx]
-            exact ⟨heq2, hclosed₂⟩
-          rcases vertex_mem_segment_eq_endpoint he₂_edges hv hmemv with
-            h | h
-          · exact (hne3 h).elim
-          · exact (hne4 h).elim
-      · have hnv₁ : e₁.1 0 ≠ e₁.2 0 := edge_x_ne_of_gp hGP he₁_edges
-        have hclosed₁ : e₁.1 0 ≤ a ∧ a ≤ e₁.2 0 ∨
-            e₁.2 0 ≤ a ∧ a ≤ e₁.1 0 :=
-          closed_range_of_mem_crossingEdges hslab ha'₀ hx₀a (Or.inr rfl)
-            he₁₀
-        have hmemv : v ∈ segment ℝ e₁.1 e₁.2 := by
-          rw [mem_segment_iff_edgeY hnv₁, hvx]
-          exact ⟨heq1.symm, hclosed₁⟩
-        rcases vertex_mem_segment_eq_endpoint he₁_edges hv hmemv with h | h
-        · exact (hne1 h).elim
-        · exact (hne2 h).elim
-    by_cases h1a : e.1 0 = a
-    · have heqv : e.1 = v :=
-        eq_of_x_eq_of_gp hGP hverts_e.1 hv (h1a.trans hvx.symm)
-      have hea : edgeY e a = v 1 := by
-        rw [← hvx]
-        exact edgeY_eq_snd_of_endpoint hnv_e (Or.inl heqv)
-      exact key hea
-    · by_cases h2a : e.2 0 = a
-      · have heqv : e.2 = v :=
-          eq_of_x_eq_of_gp hGP hverts_e.2 hv (h2a.trans hvx.symm)
-        have hea : edgeY e a = v 1 := by
-          rw [← hvx]
-          exact edgeY_eq_snd_of_endpoint hnv_e (Or.inr heqv)
-        exact key hea
-      · have hstr_e : e.1 0 < a ∧ a < e.2 0 ∨
-            e.2 0 < a ∧ a < e.1 0 :=
-          straddle_of_crossing_of_no_endpoint hslab hslabR ha'₀
-            (lt_trans hx₀a haa₁) he h1a h2a
-        have he₁ : e ∈ crossingEdges W ((a + a₁) / 2) :=
-          mem_crossingEdges_of_straddle_right hslabR hax₁ hx₁a₁ he_edges
-            hstr_e
-        have hlowR : edgeY e₁ ((a + a₁) / 2) < edgeY e ((a + a₁) / 2) :=
-          order_transfer_right hGP hslabL' hslabR' ha'₀ hx₀a hax₁ hx₁a₁ he₁₀
-            he he₁₁ he₁ hne_e1 hlow
-        have hupR : edgeY e ((a + a₁) / 2) < edgeY e₂ ((a + a₁) / 2) :=
-          order_transfer_right hGP hslabL' hslabR' ha'₀ hx₀a hax₁ hx₁a₁ he
-            he₂₀ he₁ he₂₁ hne_e2 hup
-        exact (hconsecR e he₁ ⟨hlowR, hupR⟩).elim
+    by_cases hend : e.1 0 = a ∨ e.2 0 = a
+    · have hne_e1 : e₁ ≠ e := by
+        rintro rfl
+        exact hlow.false
+      have hne_e2 : e ≠ e₂ := by
+        rintro rfl
+        exact hup.false
+      have hle1 := edgeY_le_edgeY_right_of_slab ha'₀ hx₀a hslabL' he₁₀ he hne_e1 hlow
+      have hle2 := edgeY_le_edgeY_right_of_slab ha'₀ hx₀a hslabL' he he₂₀ hne_e2 hup
+      rw [edgeY_eq_snd_of_gp hGP he_edges hv hvx hend] at hle1 hle2
+      exact hstrad
+        ⟨hle1.lt_of_ne (vertex_ne_edgeY_of_straddle hv hvx he₁_edges hstr₁).symm,
+          hle2.lt_of_ne (vertex_ne_edgeY_of_straddle hv hvx he₂_edges hstr₂)⟩
+    · have hstr_e := straddle_of_closed_range
+        (closed_range_of_mem_crossingEdges_of_slab hslabL' haL ⟨ha'₀, hx₀a⟩ he)
+        (fun h => hend (Or.inl h)) (fun h => hend (Or.inr h))
+      have he₁ : e ∈ crossingEdges W ((a + a₁) / 2) :=
+        mem_crossingEdges_of_straddle_right hslabR hax₁ hx₁a₁ he_edges hstr_e
+      exact hconsecR e he₁
+        ⟨edgeY_lt_of_adjacent_slab hslabL' hslabR' haL haR ⟨ha'₀, hx₀a⟩ ⟨hax₁, hx₁a₁⟩
+            he₁₀ he he₁₁ he₁ hstr₁ hstr_e hlow,
+          edgeY_lt_of_adjacent_slab hslabL' hslabR' haL haR ⟨ha'₀, hx₀a⟩ ⟨hax₁, hx₁a₁⟩
+            he he₂₀ he₁ he₂₁ hstr_e hstr₂ hup⟩
   have hslabM : ∀ v ∈ W.allVertices, v 0 ≤ a' ∨ v 0 = a ∨ a₁ ≤ v 0 :=
     vertex_outside_of_isSlab_pair hslab hslabR
   have h1ord : edgeY e₁ a' ≤ edgeY e₂ a' :=
@@ -3478,43 +2634,9 @@ theorem eq_of_isFaceTrap_straddle {W : Workspace}
     (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a b')
     (hlo : edgeY e₁ a < y) (hhi : y < edgeY e₂ a)
     (hlo' : edgeY e₁' a < y) (hhi' : y < edgeY e₂' a) :
-    e₁ = e₁' ∧ e₂ = e₂' := by
-  have hab : a < b := h.2.1.2.2.1
-  have hab' : a < b' := h'.2.1.2.2.1
-  have hall : ∀ᶠ t in nhdsWithin a (Ioi a), a < t ∧ t < b ∧ t < b' ∧
-      edgeY e₁ t < y ∧ y < edgeY e₂ t ∧ edgeY e₁' t < y ∧
-      y < edgeY e₂' t := by
-    have hev : ∀ᶠ t in nhds a, t < b ∧ t < b' ∧ edgeY e₁ t < y ∧
-        y < edgeY e₂ t ∧ edgeY e₁' t < y ∧ y < edgeY e₂' t :=
-      (Filter.Eventually.and (Iio_mem_nhds hab)
-        (Filter.Eventually.and (Iio_mem_nhds hab')
-        ((Filter.Tendsto.eventually_lt_const hlo
-          (continuous_edgeY e₁).continuousAt).and
-        ((Filter.Tendsto.eventually_const_lt hhi
-          (continuous_edgeY e₂).continuousAt).and
-        ((Filter.Tendsto.eventually_lt_const hlo'
-          (continuous_edgeY e₁').continuousAt).and
-        (Filter.Tendsto.eventually_const_lt hhi'
-          (continuous_edgeY e₂').continuousAt))))))
-    have hev' : ∀ᶠ t in nhdsWithin a (Ioi a),
-        (t < b ∧ t < b' ∧ edgeY e₁ t < y ∧ y < edgeY e₂ t ∧
-          edgeY e₁' t < y ∧ y < edgeY e₂' t) ∧ a < t :=
-      (hev.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
-    filter_upwards [hev'] with t ht
-    exact ⟨ht.2, ht.1.1, ht.1.2.1, ht.1.2.2.1, ht.1.2.2.2.1,
-      ht.1.2.2.2.2.1, ht.1.2.2.2.2.2⟩
-  obtain ⟨t, hat, htb, htb', ht1, ht2, ht3, ht4⟩ := hall.exists
-  have hp0 : ((!₂[t, y] : plane)) 0 = t := rfl
-  have hp1 : ((!₂[t, y] : plane)) 1 = y := rfl
-  have hmem : (!₂[t, y] : plane) ∈ (faceTrapOf W e₁ e₂ a b h).carrier := by
-    rw [mem_faceTrapOf_carrier, hp0, hp1]
-    exact ⟨hat, htb, ht1, ht2⟩
-  have hmem' : (!₂[t, y] : plane) ∈
-      (faceTrapOf W e₁' e₂' a b' h').carrier := by
-    rw [mem_faceTrapOf_carrier, hp0, hp1]
-    exact ⟨hat, htb', ht3, ht4⟩
-  obtain ⟨he1, he2, -, -⟩ := eq_of_mem_faceTrap_carriers h h' hmem hmem'
-  exact ⟨he1, he2⟩
+    e₁ = e₁' ∧ e₂ = e₂' :=
+  edges_eq_of_stripCond h.2.1 h'.2.1 h.1.1 le_rfl h.2.1.2.2.1 le_rfl h'.2.1.2.2.1
+    hlo hhi hlo' hhi'
 
 /-- Edge pairs that start a strip at `a`: both edges from `edges W` with
 `StartPair` holding there. -/
@@ -3542,14 +2664,9 @@ private theorem consecFreeAt_of_mem_startPairsAt {W : Workspace}
   obtain ⟨-, -, hstart⟩ := mem_startPairsAt.mp hp
   obtain ⟨b, hsc⟩ := hstart.2.1
   obtain ⟨-, hb, hab, hinter, -⟩ := hsc
-  obtain ⟨-, -, haa₁, hnone⟩ := hslab
-  have ha₁b : a₁ ≤ b := le_of_not_gt fun hlt => hnone b hb ⟨hab, hlt⟩
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
-  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
-  have hmnc : (a + a₁) / 2 ∉ critX W :=
-    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
-  exact hinter _ ham hmb hmnc
+  have ha₁b : a₁ ≤ b := le_of_not_gt fun hlt => hslab.2.2.2 b hb ⟨hab, hlt⟩
+  obtain ⟨ham, hma₁, hm⟩ := midpoint_of_isSlab hslab
+  exact hinter _ ham (hma₁.trans_le ha₁b) hm
 
 /-- Face quadruples starting at `a` inject into the start pairs at `a` by
 dropping the right endpoint. -/
@@ -3597,9 +2714,7 @@ private theorem injOn_fst_startPairsAt {W : Workspace} {a a₁ : ℝ}
     (hslab : IsSlab W a a₁) :
     Set.InjOn (fun p : (plane × plane) × (plane × plane) => p.1)
       ↑(startPairsAt W a) := by
-  have haa₁ : a < a₁ := hslab.2.2.1
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  obtain ⟨ham, hma₁, -⟩ := midpoint_of_isSlab hslab
   have hv : ∀ v ∈ W.allVertices, v 0 ≠ (a + a₁) / 2 :=
     fun v hvmem => vertex_x_ne_of_slab ham hma₁
       (vertex_outside_of_isSlab hslab) hvmem
@@ -3664,9 +2779,7 @@ theorem card_startPairsAt_le_five {W : Workspace}
   obtain ⟨b₀, hb₀sc⟩ := hstart₀.2.1
   obtain ⟨a₁, hslabR, -⟩ :=
     exists_isSlab_right hslabL.2.1 hb₀sc.2.1 hb₀sc.2.2.1
-  have haa₁ : a < a₁ := hslabR.2.2.1
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  obtain ⟨ham, hma₁, -⟩ := midpoint_of_isSlab hslabR
   have hv : ∀ w ∈ W.allVertices, w 0 ≠ (a + a₁) / 2 :=
     fun w hwm => vertex_x_ne_of_slab ham hma₁
       (vertex_outside_of_isSlab hslabR) hwm
