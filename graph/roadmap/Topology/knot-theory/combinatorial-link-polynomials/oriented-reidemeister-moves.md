@@ -12,6 +12,8 @@ All orientations compatible with the exterior are allowed. A *planar isotopy* ca
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
 - [Regular projections](../knot-diagrams/is-regular-projection.md)
+- [Replacing an oriented local diagram inside a disk](replacing-an-oriented-local-diagram-in-a-disk.md), for the replacement and for its result being a diagram
+- [Oriented types of the Reidemeister moves](oriented-types-of-the-reidemeister-moves.md), for the pairs of local diagrams of the three types
 
 ## Proof depends on
 
@@ -19,8 +21,10 @@ None.
 
 ## Expansion
 
-- Pairs of oriented local diagrams for each move type, up to planar isotopy fixing the disk boundary.
-- Compatibility of the local arcs with the exterior diagram at the boundary.
+The pairs of oriented local diagrams for each move type and their compatibility with the exterior diagram have pages, listed above. What is left:
+
+- a page that connects the homeomorphisms of the disk used there with planar isotopies that fix the boundary of the disk;
+- a comparison of the definition with one of the works cited below.
 
 ## Sources
 

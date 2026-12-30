@@ -3,6 +3,8 @@
 State-sum construction of the Kauffman bracket, writhe normalization, the Jones polynomial and its skein characterization, and the Kauffman-Murasugi-Thistlethwaite theorems on reduced alternating diagrams and crossing number. Builds directly on [Knot diagrams](../knot-diagrams/README.md) and [Knots, links and ambient isotopy](../knots-links-and-ambient-isotopy/README.md).
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
+- [Replacing an oriented local diagram inside a disk](replacing-an-oriented-local-diagram-in-a-disk.md)
+- [Oriented types of the Reidemeister moves](oriented-types-of-the-reidemeister-moves.md)
 - [Oriented Reidemeister moves](oriented-reidemeister-moves.md)
 - [Crossing counts and writhe under Reidemeister moves](reidemeister-crossing-counts-and-writhe.md)
 - [Regular isotopy of oriented link diagrams](regular-isotopy-of-oriented-link-diagrams.md)
