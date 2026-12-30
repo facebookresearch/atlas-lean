@@ -4,7 +4,8 @@ Satisfiability of formulas of the logic MS of distance spaces in models based on
 
 By contrast, over all distance spaces, and over the symmetric ones, MS satisfiability is decidable: MS translates into first-order logic with two variables, in which reflexivity and symmetry can be written down but the triangle inequality cannot. Restricted to the operators $\exists^{\le a}$ and $\exists^{> a}$, MS has the finite model property over metric spaces, and its satisfiability problem is EXPTIME-complete when the parameters are coded in unary.
 
-- [The fragment MS₁ of MS with natural-number parameters](ms1-fragment.md)
+- [Terms of the fragment MS₁ of MS with natural-number parameters](ms1-terms.md)
+- [Formulas of the fragment MS₁ of MS with natural-number parameters](ms1-formulas.md)
 - [The MS₁ tiling formula of a set of tile types](ms1-tiling-formula.md)
 - [A tiling of ℕ × ℕ makes the tiling formula true in a model on the Euclidean plane](tilings-give-models-in-the-euclidean-plane.md)
 - [A model of the tiling formula on a space with the triangle inequality gives a tiling of ℕ × ℕ](triangle-inequality-models-give-tilings.md)
