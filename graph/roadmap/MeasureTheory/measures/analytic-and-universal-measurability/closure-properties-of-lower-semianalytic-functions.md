@@ -9,17 +9,18 @@ Let $X$ and $Y$ be Polish spaces and let $D \subseteq X$ be an [analytic set](an
 
 ## Depends on
 
+- [Polish spaces](../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
 - [Analytic sets](analytic-set.md)
 - [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
+- [Countable unions of analytic sets are analytic](../../../Topology/descriptive-set-theory/countable-unions-of-analytic-sets.md)
+- [Countable intersections of analytic sets are analytic](../../../Topology/descriptive-set-theory/countable-intersections-of-analytic-sets.md)
+- [Measurable images of measurable sets are analytic](borel-images-of-borel-sets-are-analytic.md), for Borel subsets of $X$
 - [Borel images and preimages of analytic sets](borel-images-and-preimages-of-analytic-sets.md)
-
-## Expansion
-
-- Prove that countable unions and countable intersections of analytic subsets of a Polish space are analytic (Bertsekas and Shreve, 1978, Section 7.6.1, Corollary 7.35.2, pp. 160–161).
+- [Rational density in an Archimedean ordered field](../../../SetTheory/number-systems/archimedean-property-of-the-real-line/rational-density.md)
 
 ## Sources
 

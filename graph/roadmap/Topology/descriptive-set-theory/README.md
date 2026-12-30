@@ -20,6 +20,8 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 - [Hausdorff–Alexandroff theorem](hausdorff-alexandroff-theorem/README.md)
 - [Perfect sets and the perfect set theorem](perfect-sets-and-the-perfect-set-theorem/README.md)
 - [Polish spaces](polish-spaces/README.md)
+- [Countable unions of analytic sets are analytic](countable-unions-of-analytic-sets.md)
+- [Countable intersections of analytic sets are analytic](countable-intersections-of-analytic-sets.md)
 
 ## Related topics
 
