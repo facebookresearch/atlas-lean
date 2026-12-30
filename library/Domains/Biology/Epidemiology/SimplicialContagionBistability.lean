@@ -63,7 +63,10 @@ rescaled by the recovery rate $\mu$, and $\rho \in [0, 1]$ is the density of inf
 
 The Lean form, for all real $\lambda$, $\lambda_\Delta$ and $\rho$, is introduced here.
 
-Source: as defined on the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: as defined on the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -80,7 +83,10 @@ equals $1 - \lambda (1 - \rho) - \lambda_\Delta \rho (1 - \rho)$.
 
 The Lean form is introduced here.
 
-Source: as defined on the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: as defined on the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -98,7 +104,10 @@ $\lambda_\Delta = 0$.
 
 The Lean form is introduced here.
 
-Source: as defined on the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: as defined on the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -117,7 +126,10 @@ $\lambda_\Delta = 0$.
 
 The Lean form is introduced here.
 
-Source: as defined on the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: as defined on the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -134,7 +146,10 @@ The square root $\sqrt{\lambda_\Delta}$ is read as $0$ when $\lambda_\Delta < 0$
 
 The Lean form is introduced here.
 
-Source: as defined on the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: as defined on the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -223,7 +238,10 @@ $$-\rho + \lambda \rho (1 - \rho) + \lambda_\Delta \rho^2 (1 - \rho)
 and $1 - \lambda (1 - \rho) - \lambda_\Delta \rho (1 - \rho) = 0$ exactly when $\rho = \rho^*_+$
 or $\rho = \rho^*_-$.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -253,7 +271,10 @@ $$\sigma' = -\sigma + \lambda \sigma (1 - \sigma) + \lambda_\Delta \sigma^2 (1 -
 \lambda = \frac{\beta_1 \langle k_1 \rangle}{\mu}, \quad
 \lambda_\Delta = \frac{\beta_2 \langle k_2 \rangle}{\mu}.$$
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -326,7 +347,10 @@ satisfies $|\rho(t) - \rho^*| < \varepsilon$ for all $t \ge 0$; without a set, $
 Then $\rho = 0$ is the only steady state in $[0, 1]$; it is Lyapunov stable, and every solution
 starting in $[0, 1]$ tends to $0$.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -402,7 +426,10 @@ Then $\Delta > 0$ and $\rho^*_- < 0 < \rho^*_+ < 1$; the steady states in $[0, 1
 $\rho^*_+$; $\rho = 0$ is not Lyapunov stable for the solutions starting in $[0, 1]$; and
 $\rho^*_+$ is Lyapunov stable and attracts every solution starting in $(0, 1]$.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -456,7 +483,10 @@ $\Delta = (\lambda - \lambda_\Delta)^2 - 4 \lambda_\Delta (1 - \lambda)$, tends 
 decreases to $1$, that is, the endemic branch of the steady states joins $\rho = 0$
 continuously at $\lambda = 1$.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -487,7 +517,10 @@ $\lambda_c < 1$, the discriminant $\Delta = (\lambda - \lambda_\Delta)^2 - 4 \la
 $-\rho + \lambda \rho (1 - \rho) + \lambda_\Delta \rho^2 (1 - \rho)$, that is, the only steady
 state.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -529,7 +562,10 @@ not Lyapunov stable for the solutions starting in $[0, 1]$. Every solution with
 $0 \le \rho(0) < \rho^*_-$ tends to $0$, and every solution with $\rho^*_- < \rho(0) \le 1$ tends
 to $\rho^*_+$, that is, $\rho^*_-$ is a critical mass.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
@@ -633,7 +669,10 @@ $$\rho^*_+ = \rho^*_- = \frac{\lambda_\Delta - \lambda_c}{2 \lambda_\Delta} > 0
 
 that is, the endemic branch of steady states appears at a positive density.
 
-Source: Derived here from the repository page [Bistability and discontinuous transition in simplicial contagion](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/simplicial-contagion-model/bistability-and-discontinuous-transition-in-simplicial-contagion.md),
+Source: Derived here from the repository page
+`bistability-and-discontinuous-transition-in-simplicial-contagion.md` in the folder
+`stochastic-network-spatial-and-vector-models/simplicial-contagion-model` under
+`graph/roadmap/Biology/epidemiology/epidemics-on-networks`,
 which credits [I. Iacopini, G. Petri, A. Barrat and V. Latora, *Simplicial models of social
 contagion* (Results ("Mean field approach"), Eqs. (2)–(4))][iacopini2019simplicial]
 (not read; unverified) and [S. Majhi, M. Perc and D. Ghosh, *Dynamics on higher-order networks:
