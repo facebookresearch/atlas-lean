@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNine
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichman2026LowerBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsTandon2026Construction
 
 /-!
 # Known cycle-capacity construction and rate requests
@@ -46,7 +47,9 @@ in `MathlibExt.Combinatorics.Coding.CycleShannonBoundsIttyRosinCarstensenReichma
 `bpz2026CycleSevenConstruction` and `bpz2026CycleSevenLowerBound` are proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
-defined there.
+defined there. `tandon2026Construction` and `tandon2026LowerBound` are proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsTandon2026Construction`, and `tandon2026Mstar`
+is defined there.
 
 Source: Optimization Problems, constant 9a, pinned at
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`; Gao arXiv:2607.27869;
@@ -99,34 +102,6 @@ theorem bpzC7Pi40_code :
     bpzC7Pi40.code =
       4089635995108338053456272492117641008738901835089431264388780413340766441486608118807897325023935704961 := by
   rfl
-
-set_option linter.style.longLine false in
-/-- **Tandon's dimension-500 code size.** Tandon's dimension-500 code size is the natural number
-$M^*$ with $257$ decimal digits given by
-$$
-M^* = 33964672918117456943408517573718333225317390754651100605971152590324909277046876400440
-35395842835926298962152039473727668119665577675838633047083277330855915999031707610213
-1413374061066595834823529274560988950698158729501949866486079791784996498585401881281
-$$
-
-Source: Tandon, arXiv:2608.30273, the printed Mstar value. -/
-def tandon2026Mstar : ℕ :=
-  33964672918117456943408517573718333225317390754651100605971152590324909277046876400440353958428359262989621520394737276681196655776758386330470832773308559159990317076102131413374061066595834823529274560988950698158729501949866486079791784996498585401881281
-
-/-- **Tandon's dimension-500 code for the 7-cycle.** Let $M^*$ be Tandon's dimension-500 code
-size. There is an independent code for the $7$-cycle consisting of words of length $500$ over
-$\mathbb{Z}/7\mathbb{Z}$ with exactly $M^*$ codewords.
-
-Source: Tandon, arXiv:2608.30273, exact dimension-500 construction. -/
-theorem_wanted tandon2026Construction :
-  ∃ A : Finset (Fin 500 → ZMod 7), IsCycleCode 7 A ∧ A.card = tandon2026Mstar
-
-/-- **Tandon's lower bound for the capacity of the 7-cycle.** Let $M^*$ be Tandon's
-dimension-500 code size. The Shannon capacity of the $7$-cycle is at least $(M^*)^{1/500}$.
-
-Source: Tandon, arXiv:2608.30273, exact dimension-500 root rate. -/
-theorem_wanted tandon2026LowerBound :
-  ENNReal.rpow (tandon2026Mstar : ENNReal) ((500 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
 
 /-- **One-block BPZ profile of the thirteen-cycle.** The one-block BPZ profile of the
 thirteen-cycle is the BPZ profile with code coordinate $62530$, pairs coordinate $1014$,
