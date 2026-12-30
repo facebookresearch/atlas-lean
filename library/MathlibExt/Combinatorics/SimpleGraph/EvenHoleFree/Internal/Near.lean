@@ -25,9 +25,53 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V}
 
+/-- If a list `D ++ [t]` equals `A ++ B` with `B` nonempty, then `B` ends in `t`, and `D` is `A`
+followed by the rest of `B`. -/
+private theorem List.exists_snoc_of_append {α : Type*} {D A B : List α} {t : α}
+    (h : D ++ [t] = A ++ B) (hB : B ≠ []) : ∃ T, B = T ++ [t] ∧ D = A ++ T := by
+  obtain ⟨T, e, rfl⟩ := List.exists_snoc hB
+  rw [← List.append_assoc, List.append_singleton_inj] at h
+  exact ⟨T, by rw [h.2], h.1⟩
+
+/-- A vertex `a` that is not in the list `D` and is not apart from `D` has a neighbour in `D`. -/
+private theorem exists_adj_of_not_apart {a : V} {D : List V} (ha : a ∉ D) (h : ¬ G.Apart [a] D) :
+    ∃ d ∈ D, G.Adj a d := by
+  by_contra! hc
+  refine h fun c hc' d hd ↦ ?_
+  obtain rfl := List.mem_singleton.1 hc'
+  exact ⟨by rintro rfl; exact ha hd, hc d hd⟩
+
+/-- The last vertex `a` of an induced path `l ++ [a]` with `l` nonempty is not in a list `D` from
+which `l` is apart, since the vertex before `a` is adjacent to `a`. -/
+private theorem IndList.last_notMem {a : V} {l D : List V} (i : G.IndList (l ++ [a])) (hl : l ≠ [])
+    (h : G.Apart l D) : a ∉ D := by
+  obtain ⟨T, e, rfl⟩ := List.exists_snoc hl
+  exact fun ha ↦ (h e (by simp) a ha).2 (IndList.apart_of_append (by simpa using i)).2.2
+
 namespace IsPyramidIn
 
 variable {W : Set V} {z t₁ t₂ t₃ x₁ x₂ x₃ : V} {E₁ E₂ E₃ : List V}
+
+/-- The apex `z` of a pyramid is apart from the triangle vertex `t₁`. -/
+private theorem apex_apart_tip {D₁ D₂ D₃ : List V} (S : G.IsPyramidIn W z D₁ t₁ D₂ t₂ D₃ t₃) :
+    G.Apart [z] [t₁] := by
+  obtain ⟨x, E, h, -, zE, -⟩ := S.leg
+  exact (Apart.append_right.1 zE).2
+
+/-- In a pyramid, a vertex `w` of the second leg before the triangle that lies in `W` has a
+neighbour in this part of the leg. -/
+private theorem exists_adj_leg (S : G.IsPyramidIn W z (x₁ :: E₁) t₁ (x₂ :: E₂) t₂ (x₃ :: E₃) t₃)
+    {w : V} (hw : w ∈ x₂ :: E₂) (hwW : w ∈ W) : ∃ d ∈ x₂ :: E₂, G.Adj w d := by
+  rcases List.mem_cons.1 hw with rfl | hw
+  · exact absurd (PathLink.singleton_iff.1 S.pyr.z₂).1 (S.hzW _ hwW).2
+  · obtain ⟨B₁, B₂, hB⟩ := List.append_of_mem hw
+    obtain ⟨T, g, hT⟩ := List.exists_snoc (l := x₂ :: B₁) (by simp)
+    have i := S.pyr.i₂
+    have hE : x₂ :: E₂ = T ++ g :: w :: B₂ := by
+      rw [hB, ← List.cons_append, hT]; simp
+    rw [hE, List.append_assoc] at i
+    exact ⟨g, by rw [hE]; simp, (IndList.apart_of_append (l₁ := T) (x := g) (y := w)
+      (l₂ := B₂ ++ [t₂]) (by simpa using i)).2.2.symm⟩
 
 /-- Let there be no arrow from the second to the first leg. The rest of a path starting at `x₂` does
 not touch the first leg, except perhaps in its first vertex, if it lies in `W` and is apart from
@@ -73,18 +117,9 @@ private theorem no_far (hG : G.EvenHoleFree)
   have lP₃ : G.Apart (x₂ :: l) (x₃ :: E₃ ++ [t₃]) :=
     Apart.cons_left.2 ⟨h23.1.mono (by simp) (fun _ h ↦ h), l₃⟩
   have zA : G.Apart [z] [a] := S.apart_z fun v hv ↦ List.mem_singleton.1 hv ▸ haW
-  have zt₁ : G.Apart [z] [t₁] := by
-    obtain ⟨x, E, h, -, zE, -⟩ := S.leg
-    exact (Apart.append_right.1 zE).2
+  have zt₁ := S.apex_apart_tip
   have zl : G.PathLink [z] (x₂ :: l) := PathLink.singleton_iff.2 ⟨zx₂, S.apart_z lW⟩
-  -- `a` is not in the first leg
-  obtain ⟨T, e₀, hT⟩ := List.exists_snoc (l := x₂ :: l) (by simp)
-  have he₀ : G.Adj e₀ a := by
-    have i : G.IndList (T ++ e₀ :: a :: []) := by
-      have : x₂ :: l ++ [a] = T ++ e₀ :: a :: [] := by rw [hT]; simp
-      rwa [← this]
-    exact i.apart_of_append.2.2
-  have haD : a ∉ x₁ :: E₁ := fun h ↦ (lD e₀ (by rw [hT]; simp) a h).2 he₀
+  have haD : a ∉ x₁ :: E₁ := il.last_notMem (by simp) lD
   have iP₃ : G.IndList ((x₃ :: E₃ ++ [t₃]) ++ [t₁]) :=
     PathLink.glue ⟨x₃ :: E₃, t₃, t₁, [], rfl, rfl, h13.2.1.symm, h13.2.2.symm,
     by simp⟩ S.pyr.i₃ trivial
@@ -133,22 +168,8 @@ private theorem no_far (hG : G.EvenHoleFree)
       have iR : G.IndList (v :: R) := by
         have i : G.IndList (l ++ [a]) := il.tail
         rw [hL] at i; exact i.right
-      -- a vertex of the second leg other than `x₂` has a neighbour in this leg
-      have nbr : ∀ w ∈ x₂ :: E₂, w ∈ W → ∃ d ∈ x₂ :: E₂, G.Adj w d := by
-        intro w hw hwW
-        rcases List.mem_cons.1 hw with rfl | hw
-        · exact absurd zx₂ (S.hzW _ hwW).2
-        · obtain ⟨B₁, B₂, hB⟩ := List.append_of_mem hw
-          obtain ⟨T, g, hT⟩ := List.exists_snoc (l := x₂ :: B₁) (by simp)
-          have i := S.pyr.i₂
-          have hE : x₂ :: E₂ = T ++ g :: w :: B₂ := by
-            rw [hB, ← List.cons_append, hT]; simp
-          rw [hE, List.append_assoc] at i
-          exact ⟨g, by rw [hE]; simp, (IndList.apart_of_append (l₁ := T) (x := g) (y := w)
-            (l₂ := B₂ ++ [t₂]) (by simpa using i)).2.2.symm⟩
-      have nR : ∀ w ∈ R, w ∉ x₂ :: E₂ := fun w hw h ↦ by
-        obtain ⟨d, hd, h'⟩ := nbr w h (mW w (mR w (List.mem_cons_of_mem _ hw)))
-        exact hR w hw ⟨d, hd, h'⟩
+      have nR : ∀ w ∈ R, w ∉ x₂ :: E₂ := fun w hw h ↦
+        hR w hw (S.exists_adj_leg h (mW w (mR w (List.mem_cons_of_mem _ hw))))
       have hvR : v ∉ x₂ :: E₂ := by
         intro h
         cases R with
@@ -157,17 +178,12 @@ private theorem no_far (hG : G.EvenHoleFree)
           have : a = v := by simpa using h'
           exact (h12.2.2 t₁ (by simp) v h).2 (this ▸ hat).symm
         | cons c R => exact hR c (by simp) ⟨v, h, iR.1.symm⟩
-      obtain ⟨J', j, hJ⟩ := List.exists_snoc (l := v :: R) (by simp)
-      have hJ' : l = L₁ ++ J' ∧ a = j := by
-        have : l ++ [a] = (L₁ ++ J') ++ [j] := by rw [hL, hJ]; simp
-        have := List.append_inj' this rfl
-        exact ⟨this.1, by simpa using this.2⟩
-      have hea : G.Adj a e := hae
+      obtain ⟨J', hJ, hl⟩ := List.exists_snoc_of_append hL (by simp)
       have B : G.IsLegBridge W (x₂ :: E₂) (x₁ :: E₁) (x₃ :: E₃ ++ [t₃]) (v :: R) := by
         refine ⟨iR, fun w hw ↦ mW w (mR w hw), ⟨v, R, rfl, ⟨d, hd, hvd⟩, fun w hw d hd ↦
           ⟨by rintro rfl; exact nR _ hw hd, fun h ↦ hR w hw ⟨d, hd, h⟩⟩⟩,
-          ⟨J', j, hJ, ⟨e, by rw [hA]; simp,
-          hJ'.2 ▸ hae⟩, lD.mono (fun w hw ↦ List.mem_cons_of_mem _ (by rw [hJ'.1]; simp [hw]))
+          ⟨J', a, hJ, ⟨e, by rw [hA]; simp, hae⟩,
+          lD.mono (fun w hw ↦ List.mem_cons_of_mem _ (by rw [hl]; simp [hw]))
           (fun _ h ↦ h)⟩, fun w hw ↦ ?_, fun w hw h ↦ ?_, fun w hw ↦ ?_⟩
         · rcases List.mem_cons.1 hw with rfl | hw
           exacts [hvR, nR w hw]
@@ -179,13 +195,9 @@ private theorem no_far (hG : G.EvenHoleFree)
           · rw [List.mem_singleton.1 h']; exact a₃ a (by simp)
       rcases S.swap.arrow_of_bridge hG B with ⟨h, -⟩ | ⟨-, h, -⟩
       · exact h21 h
-      · exact (h a (by rw [hJ, hJ'.2]; simp) t₁ (by simp)).2 hat
+      · exact (h a (by rw [hJ]; simp) t₁ (by simp)).2 hat
   · -- three paths from `z` to `t₁`
-    push Not at h
-    have aD : G.Apart [a] (x₁ :: E₁) := by
-      intro c hc d hd
-      obtain rfl := List.mem_singleton.1 hc
-      exact ⟨by rintro rfl; exact haD hd, h d hd⟩
+    have aD : G.Apart [a] (x₁ :: E₁) := by_contra fun hc ↦ h (exists_adj_of_not_apart haD hc)
     refine hG.no_three_arms (y := z) (a := t₁) (B₁ := x₁ :: E₁) (B₂ := x₂ :: l ++ [a])
       (B₃ := x₃ :: E₃ ++ [t₃]) S.pyr.i₁ ?_ iP₃ S.pyr.z₁
       ((zl.append_right zA).append_right zt₁) zP₃ (by simp) (by simp)
@@ -232,9 +244,7 @@ private theorem no_edge_from_tip (hG : G.EvenHoleFree)
     (vu : G.Adj v u) (vw : G.Adj v w) (vA : G.Apart [v] A) (vB : G.Apart [v] B) : False := by
   have h12 := S.apart₁₂
   have h13 := S.apart₁₃
-  have zt₁ : G.Apart [z] [t₁] := by
-    obtain ⟨x, E, h, -, zE, -⟩ := S.leg
-    exact (Apart.append_right.1 zE).2
+  have zt₁ := S.apex_apart_tip
   have e₂ : x₂ :: E₂ ++ [t₂] = (A ++ [u]) ++ (w :: B) := by rw [eq]; simp
   have i₂ := S.pyr.i₂
   have z₂ := S.pyr.z₂
@@ -244,12 +254,7 @@ private theorem no_edge_from_tip (hG : G.EvenHoleFree)
     rw [e₂]; exact List.mem_append_left _ hc
   have mB : ∀ c ∈ w :: B, c ∈ x₂ :: E₂ ++ [t₂] := fun c hc ↦ by
     rw [e₂]; exact List.mem_append_right _ hc
-  obtain ⟨T, e, hT⟩ := List.exists_snoc (l := w :: B) (by simp)
-  have hTe : x₂ :: E₂ = A ++ [u] ++ T ∧ t₂ = e := by
-    have : (x₂ :: E₂) ++ [t₂] = (A ++ [u] ++ T) ++ [e] := by rw [e₂, hT]; simp
-    have := List.append_inj' this rfl
-    exact ⟨this.1, by simpa using this.2⟩
-  obtain ⟨hD, rfl⟩ := hTe
+  obtain ⟨T, hT, hD⟩ := List.exists_snoc_of_append e₂ (by simp)
   have t₁A : G.Apart [t₁] (A ++ [u]) := h12.2.2.mono (fun _ h ↦ h) fun c hc ↦ by
     rw [hD]; exact List.mem_append_left _ hc
   have Bt : G.PathLink (w :: B) [t₁] := by
@@ -352,7 +357,7 @@ private theorem approach (hG : G.EvenHoleFree)
         G.IsApproach W x₁ E₁ t₁ x₂ E₂ t₂ (x₃ :: E₃ ++ [t₃]) a v R A u w B := by
   obtain ⟨x, E, hxE, zx₁, -⟩ := S.leg
   obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
-  obtain ⟨x, E, hxE, zx₂, -, hE₂W, -⟩ := S.swap.leg
+  obtain ⟨x, E, hxE, -, -, hE₂W, -⟩ := S.swap.leg
   obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
   have h12 := S.apart₁₂
   have h23 := S.rotate.apart₁₂
@@ -366,19 +371,6 @@ private theorem approach (hG : G.EvenHoleFree)
   have l0 : l ≠ [] := by
     rintro rfl
     exact (aD₂ a (by simp) x₂ (by simp)).2 il.1.symm
-  -- a vertex of the second leg in `W` has a neighbour in this leg
-  have nbr : ∀ w ∈ x₂ :: E₂, w ∈ W → ∃ d ∈ x₂ :: E₂, G.Adj w d := by
-    intro w hw hwW
-    rcases List.mem_cons.1 hw with rfl | hw
-    · exact absurd zx₂ (S.hzW _ hwW).2
-    · obtain ⟨B₁, B₂, hB⟩ := List.append_of_mem hw
-      obtain ⟨T, g, hT⟩ := List.exists_snoc (l := x₂ :: B₁) (by simp)
-      have i := S.pyr.i₂
-      have hE : x₂ :: E₂ = T ++ g :: w :: B₂ := by
-        rw [hB, ← List.cons_append, hT]; simp
-      rw [hE, List.append_assoc] at i
-      exact ⟨g, by rw [hE]; simp, (IndList.apart_of_append (l₁ := T) (x := g) (y := w)
-        (l₂ := B₂ ++ [t₂]) (by simpa using i)).2.2.symm⟩
   -- the last vertex next to the second leg
   obtain ⟨L₁, v, R, rfl, hv, hR⟩ :=
     List.exists_last (l := l) (p := fun v ↦ ∃ d ∈ x₂ :: E₂, G.Adj v d) (by
@@ -387,8 +379,8 @@ private theorem approach (hG : G.EvenHoleFree)
   have mR : ∀ w ∈ v :: R, w ∈ L₁ ++ v :: R := fun w hw ↦ List.mem_append_right _ hw
   have RD : G.Apart R (x₂ :: E₂) := fun w hw d hd ↦ ⟨by
     rintro rfl
-    obtain ⟨d, hd, h⟩ := nbr w hd (lW w (mR w (List.mem_cons_of_mem _ hw)))
-    exact hR w hw ⟨d, hd, h⟩, fun h ↦ hR w hw ⟨d, hd, h⟩⟩
+    exact hR w hw (S.exists_adj_leg hd (lW w (mR w (List.mem_cons_of_mem _ hw)))),
+    fun h ↦ hR w hw ⟨d, hd, h⟩⟩
   have iQ : G.IndList (v :: R ++ [a]) := by
     have i : G.IndList (L₁ ++ (v :: R ++ [a])) := by
       have : G.IndList ((L₁ ++ v :: R) ++ [a]) := il.tail
@@ -413,18 +405,9 @@ private theorem approach (hG : G.EvenHoleFree)
   by_cases hx : ∃ r ∈ v :: R, G.Adj r x₁
   swap
   · push Not at hx
-    have iU' : G.IndList (x₂ :: (U ++ v :: R) ++ [a]) := by
-      obtain ⟨T, e₀, hT⟩ := List.exists_snoc (l := v :: R) (by simp)
-      have i1 : G.IndList (T ++ e₀ :: a :: []) := by
-        have : v :: R ++ [a] = T ++ e₀ :: a :: [] := by rw [hT]; simp
-        rwa [← this]
-      refine PathLink.glue ⟨x₂ :: U ++ T, e₀, a, [], ?_, rfl, i1.apart_of_append.2.2, ?_,
-        by simp⟩ iU trivial
-      · rw [← List.cons_append, hT]; simp
-      · rw [Apart.append_left]
-        exact ⟨(aD₂.mono (fun _ h ↦ h) fun w hw ↦ by
-          rcases List.mem_cons.1 hw with rfl | hw
-          exacts [by simp, List.mem_cons_of_mem _ (hU w hw)]).symm, i1.apart_of_append.1⟩
+    have iU' : G.IndList (x₂ :: (U ++ v :: R) ++ [a]) :=
+      ((PathLink.of_append iQ (by simp) (by simp)).append_left (A := x₂ :: U)
+        (aD₂.symm.mono (List.cons_subset_cons _ hU) fun _ h ↦ h)).glue iU trivial
     refine .inl ⟨_, iU', fun q hq ↦ ?_, ?_, ?_, ?_⟩
     · rcases List.mem_append.1 hq with h | h
       exacts [E₂W q (hU q h), lW q (mR q h)]
@@ -490,17 +473,20 @@ private theorem approach (hG : G.EvenHoleFree)
     QW q (List.mem_append_left _ hq), lE.mono mR fun _ h ↦ h, l₃.mono mR fun _ h ↦ h, RD, nv, hx,
     eq, vu, vw, vA, vB, hA⟩
 
-/-- Parity: let `v` be a neighbour of `x₁` touching the second leg exactly in an edge `u w`. Then
-the part of the leg before `w` has an even number of vertices, and if a path starting at `v`, apart
-from `x₁`, from the second leg and from the third leg otherwise, touches `t₂`, then `v` touches
-`t₂`. -/
+/-- Parity: in an even-hole-free graph with a pyramid in `W`, let `v :: R` be an induced path in `W`
+apart from the third leg. Let some vertex of the path be adjacent to the first vertex `x₁` of the
+first leg, let `v` touch the second leg exactly in an edge `u w`, and let `R` be apart from the
+second leg before the triangle, but not from `t₂`. Then `v` is adjacent to `x₁`, but no vertex of
+`R` is, the part of the second leg before `w` has an even number of vertices, and `w` is the last
+vertex `t₂` of this leg. -/
 private theorem edge_parity (hG : G.EvenHoleFree)
     (S : G.IsPyramidIn W z (x₁ :: E₁) t₁ (x₂ :: E₂) t₂ (x₃ :: E₃) t₃) {v u w : V} {R A B' : List V}
     (iQ : G.IndList (v :: R)) (QW : ∀ q ∈ v :: R, q ∈ W)
     (Q₃ : G.Apart (v :: R) (x₃ :: E₃ ++ [t₃])) (RaD : G.Apart R (x₂ :: E₂))
-    (hvx : G.Adj v x₁) (xR : ∀ q ∈ R, ¬ G.Adj q x₁) (eq : x₂ :: E₂ ++ [t₂] = A ++ u :: w :: B')
+    (hx : ∃ r ∈ v :: R, G.Adj r x₁) (ht : ¬ G.Apart R [t₂])
+    (eq : x₂ :: E₂ ++ [t₂] = A ++ u :: w :: B')
     (vu : G.Adj v u) (vw : G.Adj v w) (vA : G.Apart [v] A) (vB : G.Apart [v] B') :
-    Odd A.length ∧ ((∃ s ∈ R, G.Adj s t₂) → B' = [] ∧ w = t₂) := by
+    G.Adj v x₁ ∧ (∀ q ∈ R, ¬ G.Adj q x₁) ∧ Odd A.length ∧ B' = [] ∧ t₂ = w := by
   obtain ⟨x, E, hxE, zx₁, -⟩ := S.leg
   obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 hxE
   have h12 := S.apart₁₂
@@ -509,20 +495,35 @@ private theorem edge_parity (hG : G.EvenHoleFree)
   have vW : v ∈ W := QW v (by simp)
   have x₁n : ∀ q ∈ v :: R, q ≠ x₁ := by
     rintro q hq rfl; exact (S.hzW _ (QW _ hq)).2 zx₁
+  have nt₂ : ∀ q ∈ v :: R, q ≠ t₂ := by
+    rintro q hq rfl
+    exact (Q₃ q hq t₃ (by simp)).2 h23.2.1
+  have hs : ∃ s ∈ R, G.Adj s t₂ := by
+    obtain ⟨s, hs, h⟩ := exists_adj_of_not_apart
+      (fun h ↦ nt₂ t₂ (List.mem_cons_of_mem _ h) rfl) fun h ↦ ht h.symm
+    exact ⟨s, hs, h.symm⟩
+  -- only `v` is next to `x₁`
+  have xR : ∀ q ∈ R, ¬ G.Adj q x₁ := by
+    intro q hq hqx
+    obtain ⟨s, hs, hst⟩ := hs
+    obtain ⟨M, iM, mM, hsM⟩ := iQ.tail.exists_to (x := x₁)
+      (fun h ↦ x₁n x₁ (List.mem_cons_of_mem _ h) rfl) ⟨q, hq, hqx⟩ hs
+    exact (S.rotate.rotate.tip hG iM (fun q hq ↦ QW q (List.mem_cons_of_mem _ (mM q hq)))
+      (Q₃.mono (fun q hq ↦ List.mem_cons_of_mem _ (mM q hq)) fun _ h ↦ h)
+      (RaD.mono mM fun _ h ↦ h) s hsM t₂ (by simp)).2 hst
+  have hvx : G.Adj v x₁ := by
+    obtain ⟨r, hr, hrx⟩ := hx
+    rcases List.mem_cons.1 hr with rfl | h
+    exacts [hrx, absurd hrx (xR r h)]
   have zv : G.Apart [z] [v] := S.apart_z fun q hq ↦ List.mem_singleton.1 hq ▸ vW
-  have zt₂ : G.Apart [z] [t₂] := by
-    obtain ⟨x, E, h, -, zE, -⟩ := S.swap.leg
-    exact (Apart.append_right.1 zE).2
+  have zt₂ := S.swap.apex_apart_tip
   have e₂ : x₂ :: E₂ ++ [t₂] = (A ++ [u]) ++ (w :: B') := by rw [eq]; simp
   have i₂ := S.pyr.i₂
   have z₂ := S.pyr.z₂
   have l₂₃ := S.pyr.l₂₃
   rw [e₂] at i₂ z₂ l₂₃
-  have mA : ∀ c ∈ A ++ [u], c ∈ x₂ :: E₂ := by
-    obtain ⟨T, e, hT⟩ := List.exists_snoc (l := w :: B') (by simp)
-    have : (x₂ :: E₂) ++ [t₂] = (A ++ [u] ++ T) ++ [e] := by rw [e₂, hT]; simp
-    have := (List.append_inj' this rfl).1
-    intro c hc; rw [this]; exact List.mem_append_left _ hc
+  obtain ⟨T, hT, hD⟩ := List.exists_snoc_of_append e₂ (by simp)
+  have mA : ∀ c ∈ A ++ [u], c ∈ x₂ :: E₂ := fun c hc ↦ by rw [hD]; exact List.mem_append_left _ hc
   have x₁A : G.Apart [x₁] (A ++ [u]) :=
     h12.1.mono (by simp) fun c hc ↦ List.mem_append_left _ (mA c hc)
   have zA := (z₂.left_part (by simp)).1
@@ -534,22 +535,15 @@ private theorem edge_parity (hG : G.EvenHoleFree)
       exact ⟨(Apart.append_right.1 x₁A).2, (Apart.append_right.1 x₁A).1⟩, Apart.reverse_right.2 vA⟩
     (by simpa using zA.reverse)
   -- the vertex `t₂` is the last one of the second leg
-  have hlast : B' = [] ∧ w = t₂ ∨ t₂ ∈ B' := by
-    rcases B'.eq_nil_or_concat with rfl | ⟨T, e, rfl⟩
-    · left
-      have : (x₂ :: E₂) ++ [t₂] = (A ++ [u]) ++ [w] := e₂
-      have := (List.append_inj' this rfl).2
-      exact ⟨rfl, by simpa using this.symm⟩
-    · right
-      have : (x₂ :: E₂) ++ [t₂] = (A ++ u :: w :: T) ++ [e] := by rw [eq]; simp
-      have := (List.append_inj' this rfl).2
-      have : t₂ = e := by simpa using this
-      rw [this]; simp
+  have hlast : B' = [] ∧ t₂ = w ∨ t₂ ∈ B' := by
+    cases T with
+    | nil => exact .inl (by simpa [and_comm, eq_comm] using hT)
+    | cons c T => exact .inr (by rw [(List.cons_eq_cons.1 hT).2]; simp)
   have lt₂ : G.PathLink [t₂] (x₃ :: E₃ ++ [t₃]).reverse := by
     rw [List.reverse_append]
     exact PathLink.singleton_iff.2 ⟨h23.2.1, Apart.reverse_right.2 h23.2.2⟩
   have it₂ : G.IndList ([t₂] ++ (x₃ :: E₃ ++ [t₃]).reverse) := lt₂.glue trivial S.pyr.i₃.reverse
-  refine ⟨?_, fun hs ↦ ?_⟩
+  refine ⟨hvx, xR, ?_, ?_⟩
   · rw [Nat.odd_iff] at p0 ⊢
     simp only [List.length_append, List.length_reverse, List.length_cons, List.length_nil] at p0
     omega
@@ -563,9 +557,6 @@ private theorem edge_parity (hG : G.EvenHoleFree)
   have mQ' : ∀ q ∈ R₁ ++ [s], q ∈ R := fun q hq ↦ by
     rw [hRs]; simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq ⊢; tauto
   have iS : G.IndList (v :: R₁ ++ [s]) := by rw [eQ] at iQ; exact iQ.left
-  have nt₂ : ∀ q ∈ v :: R, q ≠ t₂ := by
-    rintro q hq rfl
-    exact (Q₃ q hq t₃ (by simp)).2 h23.2.1
   have St : G.PathLink (v :: R₁ ++ [s]) [t₂] := by
     refine ⟨v :: R₁, s, t₂, [], rfl, rfl, hst, fun q hq y hy ↦ ?_, by simp⟩
     obtain rfl := List.mem_singleton.1 hy
@@ -622,15 +613,9 @@ private theorem near (hG : G.EvenHoleFree)
   obtain ⟨l, il, lW, lE, l₃, aD₃⟩ := S.side_data hG C haW hat h
   have lt : G.Apart l [t₁] := (Apart.append_right.1 lE).2
   have a₃ : G.Apart [a] (x₃ :: E₃ ++ [t₃]) := by
-    refine Apart.append_right.2 ⟨aD₃, apart_singleton.2 ⟨?_, at₃⟩⟩
-    rintro rfl
-    obtain ⟨T, e₀, hT⟩ := List.exists_snoc (l := x₂ :: l) (by simp)
-    have i : G.IndList (T ++ e₀ :: a :: []) := by
-      have : x₂ :: l ++ [a] = T ++ e₀ :: a :: [] := by rw [hT]; simp
-      rwa [← this]
-    have : e₀ ∈ x₂ :: l := by rw [hT]; simp
-    refine (?_ : G.Apart (x₂ :: l) [a]) e₀ this a (by simp) |>.2 i.apart_of_append.2.2
-    exact Apart.cons_left.2 ⟨h23.1.mono (by simp) (by simp), l₃.mono (fun _ h ↦ h) (by simp)⟩
+    have := il.last_notMem (D := [t₃]) (by simp) (Apart.cons_left.2
+      ⟨h23.1.mono (by simp) (by simp), l₃.mono (fun _ h ↦ h) (by simp)⟩)
+    exact Apart.append_right.2 ⟨aD₃, apart_singleton.2 ⟨by simpa using this, at₃⟩⟩
   -- the parts of the second leg are apart from the others
   have E₂W : ∀ v ∈ E₂, v ∈ W := fun v hv ↦ hE₂W v (List.mem_append_left _ hv)
   have E₂t : G.Apart E₂ [t₁] := (h12.2.2.mono (fun _ h ↦ h) fun _ h ↦ List.mem_cons_of_mem _ h).symm
@@ -642,12 +627,8 @@ private theorem near (hG : G.EvenHoleFree)
   -- `a` is apart from the second leg
   have aD₂ : G.Apart [a] (x₂ :: E₂) := by
     by_contra hc
-    have : ∃ d ∈ x₂ :: E₂, G.Adj a d := by
-      by_contra! hc'
-      refine hc fun c hc d hd ↦ ?_
-      obtain rfl := List.mem_singleton.1 hc
-      exact ⟨by rintro rfl; exact aD₂n hd, hc' d hd⟩
-    obtain ⟨U, iU, hU⟩ := S.upper_glue (v := a) (R := []) trivial this aD₂n (by simp)
+    obtain ⟨U, iU, hU⟩ := S.upper_glue (v := a) (R := []) trivial
+      (exists_adj_of_not_apart aD₂n hc) aD₂n (by simp)
     exact S.no_far hG C.h₂ haW hat a₃ iU (fun v hv ↦ E₂W v (hU v hv)) (E₂t.mono hU fun _ h ↦ h)
       (E₂₃.mono hU fun _ h ↦ h) (E₂₁.mono hU fun _ h ↦ h)
   obtain ⟨l', il', lW', lt', l₃', l₁'⟩ | ⟨v, R, A, u, w, B', Q⟩ :=
@@ -666,38 +647,12 @@ private theorem near (hG : G.EvenHoleFree)
   -- the case where the path is apart from `t₂`
   by_cases ht : G.Apart (R ++ [a]) [t₂]
   · exact S.no_edge_from_tip hG hat iQ QW Qt Q₃ (Apart.append_right.2 ⟨RaD, ht⟩) eq vu vw vA vB
-  have hs : ∃ s ∈ R ++ [a], G.Adj s t₂ := by
-    by_contra! hc'
-    refine ht fun q hq y hy ↦ ?_
-    obtain rfl := List.mem_singleton.1 hy
-    refine ⟨?_, hc' q hq⟩
-    rintro rfl
-    exact (Q₃ q (List.mem_cons_of_mem _ hq) t₃ (by simp)).2 h23.2.1
   have iRa : G.IndList (R ++ [a]) := iQ.tail
-  -- otherwise only `v` is next to `x₁`
-  have xR : ∀ q ∈ R ++ [a], ¬ G.Adj q x₁ := by
-    intro q hq hqx
-    obtain ⟨s, hs, hst⟩ := hs
-    obtain ⟨M, iM, mM, hsM⟩ := iRa.exists_to (x := x₁)
-      (fun h ↦ x₁n x₁ (List.mem_cons_of_mem _ h) rfl) ⟨q, hq, hqx⟩ hs
-    exact (S.rotate.rotate.tip hG iM (fun q hq ↦ QW q (List.mem_cons_of_mem _ (mM q hq)))
-      (Q₃.mono (fun q hq ↦ List.mem_cons_of_mem _ (mM q hq)) fun _ h ↦ h)
-      (RaD.mono mM fun _ h ↦ h) s hsM
-      t₂ (by simp)).2 hst
-  have hvx : G.Adj v x₁ := by
-    obtain ⟨r, hr, hrx⟩ := hx
-    rcases List.mem_cons.1 hr with rfl | h
-    · exact hrx
-    · exact absurd hrx (xR r (List.mem_append_left _ h))
+  -- otherwise only `v` is next to `x₁`, and `v` is next to `t₂`
+  obtain ⟨hvx, xR, hodd, rfl, rfl⟩ := S.edge_parity hG (R := R ++ [a]) iQ QW Q₃ RaD
+    (hx.imp fun _ h ↦ ⟨List.mem_append_left _ h.1, h.2⟩) ht eq vu vw vA vB
   have zv : G.Apart [z] [v] := S.apart_z fun q hq ↦ List.mem_singleton.1 hq ▸ vW
-  have zt₂ : G.Apart [z] [t₂] := by
-    obtain ⟨x, E, h, -, zE, -⟩ := S.swap.leg
-    exact (Apart.append_right.1 zE).2
-  obtain ⟨hodd, h2⟩ := S.edge_parity hG (R := R ++ [a]) iQ QW Q₃ RaD hvx xR eq vu vw vA vB
-  obtain ⟨rfl, hw⟩ := h2 hs
-  have hw := hw.symm
-  subst hw
-  have hvt := vw
+  have zt₂ := S.swap.apex_apart_tip
   have e₂ : x₂ :: E₂ ++ [t₂] = (A ++ [u]) ++ [t₂] := by rw [eq]; simp
   have i₂ := S.pyr.i₂
   have z₂ := S.pyr.z₂
@@ -731,7 +686,7 @@ private theorem near (hG : G.EvenHoleFree)
       refine ⟨⟨⟨hvx.symm, by simp, trivial⟩, ?_, i₂.left, PathLink.singleton_iff.2 ⟨zx₁, zv⟩,
         S.pyr.z₃.append_right zt₂, zA, ?_, ?_, ?_⟩, by simp, by simp, by simp, S.hzW, ?_, ?_⟩
       · have := it₂.reverse; simpa using this
-      · refine ⟨[x₁], v, t₂, (x₃ :: E₃ ++ [t₃]).reverse, rfl, by simp, hvt, ?_,
+      · refine ⟨[x₁], v, t₂, (x₃ :: E₃ ++ [t₃]).reverse, rfl, by simp, vw, ?_,
           Apart.reverse_right.2 (Q₃.mono (by simp) fun _ h ↦ h)⟩
         rw [Apart.cons_right]
         exact ⟨h12.1.mono (by simp) (by simp),
@@ -822,25 +777,11 @@ theorem near_apart (hG : G.EvenHoleFree)
   obtain ⟨l, il, lW, lE, l₃, a₃⟩ := S.side_data hG C haW hat h
   have lt := (Apart.append_right.1 lE).2
   have hax₁ : a ≠ x₁ := by rintro rfl; exact (S.hzW _ haW).2 zx₁
-  have aD₁ : a ∉ x₁ :: E₁ := by
-    intro ha
-    rcases List.mem_cons.1 ha with ha | ha
-    · exact hax₁ ha
-    obtain ⟨T, e₀, hT⟩ := List.exists_snoc (l := x₂ :: l) (by simp)
-    have i : G.IndList (T ++ e₀ :: a :: []) := by
-      have : x₂ :: l ++ [a] = T ++ e₀ :: a :: [] := by rw [hT]; simp
-      rwa [← this]
-    have : e₀ ∈ x₂ :: l := by rw [hT]; simp
-    refine (?_ : G.Apart (x₂ :: l) E₁) e₀ this a ha |>.2 i.apart_of_append.2.2
-    exact Apart.cons_left.2 ⟨S.swap.apart₁₂.1.mono (by simp) (by simp +contextual),
-      (Apart.append_right.1 lE).1⟩
+  have aD₁ : a ∉ x₁ :: E₁ := fun ha ↦ il.last_notMem (by simp) (Apart.cons_left.2
+    ⟨S.swap.apart₁₂.1.mono (by simp) (by simp +contextual), (Apart.append_right.1 lE).1⟩)
+    ((List.mem_cons.1 ha).resolve_left hax₁)
   by_contra hcon
-  have : ∃ d ∈ x₁ :: E₁, G.Adj a d := by
-    by_contra! hc'
-    refine hcon fun c hc d hd ↦ ?_
-    obtain rfl := List.mem_singleton.1 hc
-    exact ⟨by rintro rfl; exact aD₁ hd, hc' d hd⟩
-  obtain ⟨A₁, e, A₂, hA, hae, hA₁⟩ := List.exists_first this
+  obtain ⟨A₁, e, A₂, hA, hae, hA₁⟩ := List.exists_first (exists_adj_of_not_apart aD₁ hcon)
   have eA : x₁ :: E₁ ++ [t₁] = (A₁ ++ [e]) ++ (A₂ ++ [t₁]) := by rw [hA]; simp
   have mA₁ : ∀ v ∈ A₁ ++ [e], v ∈ x₁ :: E₁ := fun v hv ↦ by
     rw [hA]; simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hv ⊢; tauto
@@ -870,12 +811,8 @@ theorem near_apart (hG : G.EvenHoleFree)
   have aD₂n : a ∉ x₂ :: E₂ := fun h ↦ (h12.2.2 t₁ (by simp) a h).2 hat.symm
   by_cases aD₂ : G.Apart [a] (x₂ :: E₂)
   swap
-  · have : ∃ d ∈ x₂ :: E₂, G.Adj a d := by
-      by_contra! hc'
-      refine aD₂ fun c hc d hd ↦ ?_
-      obtain rfl := List.mem_singleton.1 hc
-      exact ⟨by rintro rfl; exact aD₂n hd, hc' d hd⟩
-    obtain ⟨U, iU, hU⟩ := S.upper_glue (v := a) (R := []) trivial this aD₂n (by simp)
+  · obtain ⟨U, iU, hU⟩ := S.upper_glue (v := a) (R := []) trivial
+      (exists_adj_of_not_apart aD₂n aD₂) aD₂n (by simp)
     exact arms U iU (fun v hv ↦ hE₂W v (List.mem_append_left _ (hU v hv)))
       (h23.1.mono (fun v hv ↦ List.mem_cons_of_mem _ (hU v hv)) fun _ h ↦ h)
       (h12.1.symm.mono (fun v hv ↦ List.mem_append_left _ (List.mem_cons_of_mem _ (hU v hv)))
@@ -935,10 +872,9 @@ theorem near_apart (hG : G.EvenHoleFree)
     · rw [List.cons_append, List.cons_eq_cons] at h1
       exact (a₃ a (by simp) x (by rw [h1.1]; simp)).2 h2
     · refine (a₃ a (by simp) u₀ ?_).2 h2
-      obtain ⟨T, g, hT⟩ := List.exists_snoc (l := w₀ :: B₀) (by simp)
-      have : (x₃ :: E₃) ++ [t₃] = (A₀ ++ [u₀] ++ T) ++ [g] := by
-        rw [List.append_assoc (A₀ ++ [u₀]), ← hT]; simpa using h1
-      rw [(List.append_inj' this rfl).1]; simp
+      obtain ⟨T, -, hT⟩ := List.exists_snoc_of_append (D := x₃ :: E₃) (A := A₀ ++ [u₀])
+        (B := w₀ :: B₀) (by simpa using h1) (by simp)
+      rw [hT]; simp
   have ev := hG.even_legs S.pyr.i₂ S.pyr.i₃ S.pyr.z₂ S.pyr.z₃ S.pyr.l₂₃
   rw [eq] at ev
   by_cases ht : G.Apart R [t₂]
@@ -948,12 +884,7 @@ theorem near_apart (hG : G.EvenHoleFree)
     have z₂ := S.pyr.z₂
     have l₂₃ := S.pyr.l₂₃
     rw [e₂] at i₂ z₂ l₂₃
-    obtain ⟨T, g, hT⟩ := List.exists_snoc (l := w :: B') (by simp)
-    have hTg : x₂ :: E₂ = A ++ [u] ++ T ∧ t₂ = g := by
-      have : (x₂ :: E₂) ++ [t₂] = (A ++ [u] ++ T) ++ [g] := by rw [e₂, hT]; simp
-      have := List.append_inj' this rfl
-      exact ⟨this.1, by simpa using this.2⟩
-    obtain ⟨hD, rfl⟩ := hTg
+    obtain ⟨T, hT, hD⟩ := List.exists_snoc_of_append e₂ (by simp)
     have mA : ∀ c ∈ A ++ [u], c ∈ x₂ :: E₂ := fun c hc ↦ by rw [hD]; exact List.mem_append_left _ hc
     have RP₂ : G.Apart R (x₂ :: E₂ ++ [t₂]) := Apart.append_right.2 ⟨RD, ht⟩
     have o1 := hG.odd_cycle (A := [a]) trivial (B := (v :: R).reverse) (C := w :: B')
@@ -988,29 +919,8 @@ theorem near_apart (hG : G.EvenHoleFree)
     simp only [List.length_append, List.length_reverse, List.length_cons, List.length_nil]
       at o1 o2 ev
     omega
-  · have hs : ∃ s ∈ R, G.Adj s t₂ := by
-      by_contra! hc'
-      refine ht fun q hq y hy ↦ ?_
-      obtain rfl := List.mem_singleton.1 hy
-      refine ⟨?_, hc' q hq⟩
-      rintro rfl
-      exact (Q₃ q (List.mem_cons_of_mem _ hq) t₃ (by simp)).2 h23.2.1
-    have iR : G.IndList R := (IndList.left (l₂ := [a]) iQ).tail
-    have xR : ∀ q ∈ R, ¬ G.Adj q x₁ := by
-      intro q hq hqx
-      obtain ⟨s, hs, hst⟩ := hs
-      obtain ⟨M, iM, mM, hsM⟩ := iR.exists_to (x := x₁)
-        (fun h ↦ x₁n x₁ (List.mem_cons_of_mem _ h) rfl) ⟨q, hq, hqx⟩ hs
-      exact (S.rotate.rotate.tip hG iM (fun q hq ↦ QW q (List.mem_cons_of_mem _ (mM q hq)))
-        (Q₃.mono (fun q hq ↦ List.mem_cons_of_mem _ (mM q hq)) fun _ h ↦ h)
-        (RD.mono mM fun _ h ↦ h) s
-        hsM t₂ (by simp)).2 hst
-    have hvx : G.Adj v x₁ := by
-      rcases List.mem_cons.1 hr with rfl | h
-      exacts [hrx, absurd hrx (xR r h)]
-    obtain ⟨hodd, h2⟩ :=
-      S.edge_parity hG (IndList.left (l₂ := [a]) iQ) QW Q₃ RD hvx xR eq vu vw vA vB
-    obtain ⟨rfl, -⟩ := h2 hs
+  · obtain ⟨-, -, hodd, rfl, -⟩ := S.edge_parity hG (IndList.left (l₂ := [a]) iQ) QW Q₃ RD
+      ⟨r, hr, hrx⟩ ht eq vu vw vA vB
     have o1 := hG.odd_cycle (A := [z]) trivial (B := [x₁, a]) ⟨hax.symm, by simp, trivial⟩
       S.pyr.i₃.reverse (PathLink.singleton_iff.2 ⟨zx₁, zA⟩)
       ⟨[x₁], a, t₃, (x₃ :: E₃).reverse, rfl, by simp, at₃, by
@@ -1089,9 +999,7 @@ theorem near_adj (hG : G.EvenHoleFree)
     refine PathLink.singleton_iff.2 ⟨hx, S.apart_z fun v hv ↦ ?_⟩
     rcases List.mem_append.1 hv with h | h
     exacts [hl v h, List.mem_singleton.1 h ▸ ha]
-  have zt₁ : G.Apart [z] [t₁] := by
-    obtain ⟨x, E, h, -, zE, -⟩ := S.leg
-    exact (Apart.append_right.1 zE).2
+  have zt₁ := S.apex_apart_tip
   have o1 := hG.odd_cycle (A := [z]) trivial il S.pyr.i₃.reverse (zP x₂ l a zx₂ lW haW)
     ⟨x₂ :: l, a, t₃, (x₃ :: E₃).reverse, rfl, by simp, at₃, by
       rw [Apart.cons_left, ← List.reverse_concat, Apart.reverse_right, Apart.reverse_right]
