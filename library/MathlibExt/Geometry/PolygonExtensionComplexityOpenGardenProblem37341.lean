@@ -13,6 +13,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Topology.Bornology.Constructions
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Analysis.Convex.StdSimplex
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import MathlibExt.Combinatorics.InfiniteRamsey
@@ -436,20 +437,28 @@ private structure AdmissibleChain {α : Type} [LinearOrder α] (v : α → Plane
     (∀ ⦃a b c d⦄, a < b → b < c → c < d → slack (v a) (v b) (v c) ≤ slack (v b) (v c) (v d)) ∨
     (∀ ⦃a b c d⦄, a < b → b < c → c < d → slack (v b) (v c) (v d) ≤ slack (v a) (v b) (v c))
 
+/-- For three indices `a < b < c` in a linearly ordered chain of planar points with strictly
+increasing first coordinates and positive turns, each outer point has positive slack with
+respect to the line through the other two. -/
+private theorem ConvexChain.slack_pos {α : Type} [inst : LinearOrder α] {v : α → Plane}
+    (C : ConvexChain v) {a b c : α} (hab : a < b) (hbc : b < c) :
+    0 < slack (v b) (v c) (v a) ∧ 0 < slack (v a) (v b) (v c) := by
+  rw [slack_left (C.x_mono hab), slack_right (C.x_mono hab) (C.x_mono hbc)]
+  exact ⟨mul_pos (sub_pos.mpr (C.x_mono hab)) (C.turn_pos hab hbc),
+    mul_pos (sub_pos.mpr (C.x_mono hbc)) (C.turn_pos hab hbc)⟩
+
 private theorem ConvexChain.left_nonneg {α : Type} [LinearOrder α] {v : α → Plane}
     (C : ConvexChain v) {z a b : α} (hz : z ≤ a) (ha : a < b) :
     0 ≤ slack (v a) (v b) (v z) := by
   rcases hz.lt_or_eq with h | rfl
-  · rw [slack_left (C.x_mono h)]
-    exact (mul_pos (sub_pos.mpr (C.x_mono h)) (C.turn_pos h ha)).le
+  · exact (C.slack_pos h ha).1.le
   · simp [slack, line_left]
 
 private theorem ConvexChain.right_nonneg {α : Type} [LinearOrder α] {v : α → Plane}
     (C : ConvexChain v) {a b z : α} (ha : a < b) (hb : b ≤ z) :
     0 ≤ slack (v a) (v b) (v z) := by
   rcases hb.lt_or_eq with h | rfl
-  · rw [slack_right (C.x_mono ha) (C.x_mono h)]
-    exact (mul_pos (sub_pos.mpr (C.x_mono h)) (C.turn_pos ha h)).le
+  · exact (C.slack_pos ha h).2.le
   · simp [slack, line_right (C.x_mono ha)]
 
 private theorem ConvexChain.slope_order {α : Type} [LinearOrder α] {v : α → Plane}
@@ -552,30 +561,9 @@ private theorem AdmissibleChain.cross_right {α : Type} [LinearOrder α] {v : α
 private theorem ConvexChain.edge_nonneg {n : ℕ} {v : Fin (n + 1) → Plane}
     (C : ConvexChain v) (i : Fin n) (j : Fin (n + 1)) :
     0 ≤ slack (v i.castSucc) (v i.succ) (v j) := by
-  have hi : i.castSucc < i.succ := by exact Nat.lt_succ_self i.val
-  by_cases h : j ≤ i.castSucc
-  · exact C.left_nonneg h hi
-  · exact C.right_nonneg hi (by
-      change i.val + 1 ≤ j.val
-      change ¬ j.val ≤ i.val at h
-      omega)
-
-private theorem ConvexChain.edge_pos {n : ℕ} {v : Fin (n + 1) → Plane}
-    (C : ConvexChain v) (i : Fin n) {j : Fin (n + 1)}
-    (h₁ : j ≠ i.castSucc) (h₂ : j ≠ i.succ) :
-    0 < slack (v i.castSucc) (v i.succ) (v j) := by
-  have hi : i.castSucc < i.succ := by exact Nat.lt_succ_self i.val
-  by_cases h : j < i.castSucc
-  · rw [slack_left (C.x_mono h)]
-    exact mul_pos (sub_pos.mpr (C.x_mono h)) (C.turn_pos h hi)
-  · have h' : i.succ < j := by
-      have h₁' : j.val ≠ i.val := fun h ↦ h₁ (Fin.ext h)
-      have h₂' : j.val ≠ i.val + 1 := fun h ↦ h₂ (Fin.ext h)
-      change i.val + 1 < j.val
-      change ¬ j.val < i.val at h
-      omega
-    rw [slack_right (C.x_mono hi) (C.x_mono h')]
-    exact mul_pos (sub_pos.mpr (C.x_mono h')) (C.turn_pos hi h')
+  rcases le_or_gt j i.castSucc with h | h
+  · exact C.left_nonneg h i.castSucc_lt_succ
+  · exact C.right_nonneg i.castSucc_lt_succ (show i.succ ≤ j from h)
 
 private theorem ConvexChain.chord_nonpos {α : Type} [LinearOrder α] {v : α → Plane}
     (C : ConvexChain v) {a b i : α} (hab : a < b) (hai : a ≤ i) (hib : i ≤ b) :
@@ -593,69 +581,34 @@ private theorem ConvexChain.chord_nonpos {α : Type} [LinearOrder α] {v : α �
 
 private theorem line_point_mem {a b : Plane} (hab : a 0 < b 0) {x : ℝ}
     (ha : a 0 ≤ x) (hb : x ≤ b 0) : ![x, line a b x] ∈ segment ℝ a b := by
-  let t := (x - a 0) / gap a b
-  have hg : 0 < gap a b := sub_pos.mpr hab
-  have htm : t * gap a b = x - a 0 := div_mul_cancel₀ _ hg.ne'
-  have ht₀ : 0 ≤ t := div_nonneg (sub_nonneg.mpr ha) hg.le
-  have ht₁ : t ≤ 1 := (div_le_one hg).2 (sub_le_sub_right hb _)
-  refine ⟨1 - t, t, sub_nonneg.mpr ht₁, ht₀, by ring, ?_⟩
-  ext i
-  fin_cases i
-  · change (1 - t) * a 0 + t * b 0 = x
-    unfold gap at htm
-    nlinarith
-  · have hline := line_right hab
-    change (1 - t) * a 1 + t * b 1 = line a b x
-    have hline' : gap a b * slope a b = b 1 - a 1 := by
-      unfold line at hline
-      exact eq_sub_of_add_eq' hline
-    unfold line
-    rw [← htm, mul_assoc, hline']
-    ring
+  obtain ⟨s, t, hs, ht, hsum, hx⟩ := Icc_subset_segment (Set.mem_Icc.mpr ⟨ha, hb⟩)
+  refine ⟨s, t, hs, ht, hsum, funext (Fin.forall_fin_two.mpr ⟨hx, ?_⟩)⟩
+  change s * a 1 + t * b 1 = line a b x
+  change s * a 0 + t * b 0 = x at hx
+  have hline := line_right hab
+  unfold line at hline ⊢
+  linear_combination (a 1 - a 0 * slope a b) * hsum + slope a b * hx - t * hline
 
 private theorem between_line_points {P : Set Plane} (hP : Convex ℝ P) {x : Plane} {l u : ℝ}
     (hl : ![x 0, l] ∈ P) (hu : ![x 0, u] ∈ P) (hxl : l ≤ x 1) (hxu : x 1 ≤ u) :
     x ∈ P := by
-  rcases (hxl.trans hxu).lt_or_eq with h | h
-  · let t := (x 1 - l) / (u - l)
-    have ht₀ : 0 ≤ t := div_nonneg (sub_nonneg.mpr hxl) (sub_nonneg.mpr h.le)
-    have ht₁ : t ≤ 1 := (div_le_one (sub_pos.mpr h)).2 (sub_le_sub_right hxu _)
-    have htm : t * (u - l) = x 1 - l := div_mul_cancel₀ _ (sub_ne_zero.mpr h.ne')
-    have hp := hP hl hu (sub_nonneg.mpr ht₁) ht₀ (sub_add_cancel 1 t)
-    convert hp using 1
-    ext i
-    fin_cases i
-    · simp
-      ring
-    · change x 1 = (1 - t) * l + t * u
-      nlinarith
-  · convert hl using 1
-    ext i
-    fin_cases i
-    · rfl
-    · exact le_antisymm (hxu.trans_eq h.symm) hxl
+  obtain ⟨s, t, hs, ht, hsum, hx⟩ := Icc_subset_segment (Set.mem_Icc.mpr ⟨hxl, hxu⟩)
+  apply hP.segment_subset hl hu
+  refine ⟨s, t, hs, ht, hsum, funext (Fin.forall_fin_two.mpr ⟨?_, hx⟩)⟩
+  change s * x 0 + t * x 0 = x 0
+  rw [← add_mul, hsum, one_mul]
 
 private theorem exists_adjacent_interval {n : ℕ} (hn : 0 < n) (x : Fin (n + 1) → ℝ)
     (hx : StrictMono x) {z : ℝ} (h₀ : x 0 ≤ z) (h₁ : z ≤ x (Fin.last n)) :
     ∃ i : Fin n, x i.castSucc ≤ z ∧ z ≤ x i.succ := by
-  classical
-  let A : Finset (Fin (n + 1)) := Finset.univ.filter fun i ↦ z ≤ x i
-  have hA : A.Nonempty := ⟨Fin.last n, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h₁⟩⟩
-  let i := A.min' hA
-  have hi : z ≤ x i := (Finset.mem_filter.mp (A.min'_mem hA)).2
-  by_cases h : i.val = 0
-  · have h' : i = 0 := Fin.ext h
-    refine ⟨⟨0, hn⟩, h₀, ?_⟩
-    rw [h'] at hi
-    exact hi.trans (hx.monotone (Fin.zero_le _))
-  · let j : Fin n := ⟨i.val - 1, by have hi' := i.isLt; omega⟩
-    have hj : j.succ = i := Fin.ext (by change i.val - 1 + 1 = i.val; omega)
-    refine ⟨j, ?_, hj.symm ▸ hi⟩
-    by_contra! hz
-    have hmem : j.castSucc ∈ A := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hz.le⟩
-    have hn := A.min'_le _ hmem
-    change i.val ≤ i.val - 1 at hn
-    omega
+  rcases h₀.eq_or_lt with rfl | h₀
+  · exact ⟨⟨0, hn⟩, le_rfl, hx.monotone (Fin.zero_le _)⟩
+  by_contra! h
+  have hlt (i : Fin (n + 1)) : x i < z := by
+    induction i using Fin.induction with
+    | zero => exact h₀
+    | succ i ih => exact h i ih.le
+  exact (hlt _).not_ge h₁
 
 private theorem ConvexChain.hull_of_slacks {n : ℕ} (hn : 0 < n) {v : Fin (n + 1) → Plane}
     (C : ConvexChain v) {x : Plane} (hl : v 0 0 ≤ x 0) (hu : x 0 ≤ v (Fin.last n) 0)
@@ -692,12 +645,8 @@ private theorem ConvexChain.slack_mix {α : Type} [LinearOrder α] {v : α → P
   have hα₂ : α₁ < α₂ := C.slope_order hpq hqc hcd
   have hα₃ : α₀ < α₃ :=
     (slope_middle (C.x_mono hab) (C.x_mono hbd) (sub_pos.mp (C.turn_pos hab hbd))).1
-  have ha : 0 < slack (v c) (v d) (v a) := by
-    rw [slack_left (C.x_mono hac)]
-    exact mul_pos (sub_pos.mpr (C.x_mono hac)) (C.turn_pos hac hcd)
-  have hd : 0 < slack (v a) (v b) (v d) := by
-    rw [slack_right (C.x_mono hab) (C.x_mono hbd)]
-    exact mul_pos (sub_pos.mpr (C.x_mono hbd)) (C.turn_pos hab hbd)
+  have ha := (C.slack_pos hac hcd).1
+  have hd := (C.slack_pos hab hbd).2
   let u := slack (v p) (v q) (v d) / slack (v a) (v b) (v d)
   let w := slack (v p) (v q) (v a) / slack (v c) (v d) (v a)
   have hu := div_nonneg (C.right_nonneg hpq hqd) hd.le
@@ -829,14 +778,6 @@ private theorem ordered_edge_mix {n : ℕ} {v : Fin (n + 1) → Plane}
     · exact ⟨0, 1, le_rfl, zero_le_one, by norm_num, by simp⟩
   · exact ⟨1, 0, zero_le_one, le_rfl, by norm_num, by simp⟩
 
-private theorem adjacent_monotone {f : ℕ → ℝ} {i j : ℕ} (hij : i ≤ j)
-    (hf : ∀ k, i ≤ k → k < j → f k ≤ f (k + 1)) : f i ≤ f j := by
-  induction j, hij using Nat.le_induction with
-  | base => rfl
-  | succ k hik ih =>
-    exact (ih fun l hil hl ↦ hf l hil (hl.trans (Nat.lt_succ_self k))).trans
-      (hf k hik (Nat.lt_succ_self k))
-
 /-- Relative scales of the same offset in different blocks, calibrated at the first edge
 of each block. -/
 private noncomputable def blockScale {n : ℕ} (v : Fin (n + 1) → Plane)
@@ -853,12 +794,8 @@ private theorem blockScale_pos {n k : ℕ} {v : Fin (n + 1) → Plane}
   | zero => exact zero_lt_one
   | succ j ih =>
     have h : j < k := Nat.lt_of_succ_le hj
-    have hcast : (cut j).castSucc < (cut j).succ := Nat.lt_succ_self _
-    have hl₁ := (ht j h).ne
-    have hl₂ := ((ht j h).trans hcast).ne
-    have hr₁ := (hcast.trans (hq j h)).ne'
-    have hr₂ := (hq j h).ne'
-    exact mul_pos (ih h.le) (div_pos (C.edge_pos _ hr₁ hr₂) (C.edge_pos _ hl₁ hl₂))
+    have hcast := (cut j).castSucc_lt_succ
+    exact mul_pos (ih h.le) (div_pos (C.slack_pos hcast (hq j h)).2 (C.slack_pos (ht j h) hcast).1)
 
 private theorem scaled_inequality {n : ℕ} {v : Fin (n + 1) → Plane}
     (C : AdmissibleChain v) (row : ℕ → Fin (n + 1)) (cut : ℕ → Fin n)
@@ -870,11 +807,9 @@ private theorem scaled_inequality {n : ℕ} {v : Fin (n + 1) → Plane}
     (p ≤ cut j →
       edgeSlack v p (row j) / blockScale v row cut j ≤
         edgeSlack v p (row (j + 1)) / blockScale v row cut (j + 1)) := by
-  have hcast : (cut j).castSucc < (cut j).succ := Nat.lt_succ_self _
-  have hl : 0 < edgeSlack v (cut j) (row j) :=
-    C.toConvexChain.edge_pos _ ht.ne (ht.trans hcast).ne
-  have hr : 0 < edgeSlack v (cut j) (row (j + 1)) :=
-    C.toConvexChain.edge_pos _ (hcast.trans hq).ne' hq.ne'
+  have hcast := (cut j).castSucc_lt_succ
+  have hl : 0 < edgeSlack v (cut j) (row j) := (C.toConvexChain.slack_pos ht hcast).1
+  have hr : 0 < edgeSlack v (cut j) (row (j + 1)) := (C.toConvexChain.slack_pos hcast hq).2
   have hnext : 0 < blockScale v row cut (j + 1) := mul_pos hpos (div_pos hr hl)
   constructor
   · intro hp
@@ -955,24 +890,25 @@ private theorem exists_block_scales {k : ℕ} (hk : 0 < k)
   have hrow (a : Fin k) : row i a.val = blockRow a i := by simp [row, a.isLt]
   rw [← hrow a, ← hrow b]
   change f b.val ≤ f a.val
-  rcases le_total a b with h | h
-  · have h' : -f a.val ≤ -f b.val := adjacent_monotone (f := fun z ↦ -f z) h fun l _ hl ↦ by
-      have hl' : l < k - 1 := by have := b.isLt; omega
-      have hl₁ : l + 1 < k := by omega
-      have hc : cut l ≤ blockCol b j := by
-        rw [show cut l = blockCol ⟨l + 1, hl₁⟩ 0 by simp [cut, hl₁]]
-        exact blockCol_mono (Nat.succ_le_of_lt hl) (Fin.zero_le _)
-      exact neg_le_neg ((scaled_inequality C _ _ l (ht i l hl') (hq i l hl')
-        (hpos i l (by omega)) _).1 hc)
-    exact neg_le_neg_iff.mp h'
-  · refine adjacent_monotone h fun l hbl hl ↦ ?_
-    have hl' : l < k - 1 := by have := a.isLt; omega
-    have hl₁ : l + 1 < k := by omega
-    have hc : blockCol b j ≤ cut l := by
-      rw [show cut l = blockCol ⟨l + 1, hl₁⟩ 0 by simp [cut, hl₁]]
-      exact (blockCol_earlier (show b < (⟨l + 1, hl₁⟩ : Fin k) from Nat.lt_succ_of_le hbl) j 0).le
-    exact (scaled_inequality C _ _ l (ht i l hl') (hq i l hl')
-      (hpos i l (by omega)) _).2 hc
+  have step (l : ℕ) (hl : l + 1 < k) :
+      (l < b.val → f (l + 1) ≤ f l) ∧ (b.val ≤ l → f l ≤ f (l + 1)) := by
+    have hl' : l < k - 1 := by omega
+    have h := scaled_inequality C _ _ l (ht i l hl') (hq i l hl')
+      (hpos i l (by omega)) (blockCol b j)
+    have hc : cut l = blockCol ⟨l + 1, hl⟩ 0 := by simp [cut, hl]
+    constructor
+    · intro hlb
+      apply h.1
+      rw [hc]
+      exact blockCol_mono hlb (Fin.zero_le _)
+    · intro hbl
+      apply h.2
+      rw [hc]
+      exact (blockCol_earlier (show b < (⟨l + 1, hl⟩ : Fin k) from Nat.lt_succ_of_le hbl) j 0).le
+  refine isMinOn_Iio_of_anti_mono (f := f) (a := k) (b := b.val) ?_ ?_ a.isLt
+  · exact antitoneOn_of_succ_le Set.ordConnected_Iic fun l _ _ hl ↦
+      (step l (lt_of_le_of_lt hl b.isLt)).1 hl
+  · exact monotoneOn_of_le_succ Set.ordConnected_Ico fun l _ hl hl' ↦ (step l hl'.2).2 hl.1
 
 private abbrev InsideCol (k : ℕ) := Fin k × Fin (k + 1)
 private abbrev OtherCol (k : ℕ) := Fin k ⊕ Fin 3
@@ -985,12 +921,8 @@ private def otherRow {k : ℕ} : OtherRow k → Fin (blockLength k + 1) :=
   Sum.elim (fun a ↦ (blockCol a.1 (Fin.castLE (by omega) a.2)).castSucc) (fun _ ↦ Fin.last _)
 
 private theorem blockCol_surjective {k : ℕ} (p : Fin (blockLength k)) :
-    ∃ b i, blockCol b i = p := by
-  have hb : p.val / (k + 2) < k := (Nat.div_lt_iff_lt_mul (by omega)).2 p.isLt
-  refine ⟨⟨p.val / (k + 2), hb⟩, ⟨p.val % (k + 2), Nat.mod_lt _ (by omega)⟩, ?_⟩
-  apply Fin.ext
-  change p.val / (k + 2) * (k + 2) + p.val % (k + 2) = p.val
-  rw [mul_comm, add_comm, Nat.mod_add_div]
+    ∃ b i, blockCol b i = p :=
+  ⟨p.divNat, p.modNat, Fin.ext (Nat.div_add_mod' p.val (k + 2))⟩
 
 private theorem covered_rows {k : ℕ} :
     Function.Surjective (Sum.elim (fun a : Fin k × Fin k ↦ blockRow a.1 a.2) otherRow :
@@ -1153,42 +1085,29 @@ private theorem AdmissibleChain.small_lift {k : ℕ} (hk : 0 < k)
     fin_cases l
     · exact sub_nonneg.mpr (hscaled a b r 0)
     · exact sub_nonneg.mpr (hscaled a b r (Fin.last k).castSucc)
-    · rcases lt_trichotomy a b with hab | rfl | hba
-      · have ht : blockRow a r ≤ (first b).castSucc := by
-          have h := block_end_le_start hab
-          change a.val * (k + 2) + (r.val + 2) ≤ b.val * (k + 2) + 0
-          omega
-        have hbd : (first b).castSucc < (last b).succ := by
-          change b.val * (k + 2) + 0 < b.val * (k + 2) + k + 1
-          omega
-        have ht₁ : (first b).castSucc ≤ blockRow b r := by
-          change b.val * (k + 2) + 0 ≤ b.val * (k + 2) + (r.val + 2)
-          omega
-        have ht₂ : blockRow b r ≤ (last b).succ := by
-          change b.val * (k + 2) + (r.val + 2) ≤ b.val * (k + 2) + k + 1
-          omega
-        exact sub_nonneg.mpr ((mul_nonpos_of_nonneg_of_nonpos
-          (div_nonneg (hs a r).le (hs b r).le)
-          (C.toConvexChain.chord_nonpos hbd ht₁ ht₂)).trans
-          (C.toConvexChain.left_nonneg ht hbd))
-      · simp [R, div_self (hs a r).ne']
-      · have ht : (last b).succ ≤ blockRow a r := by
-          have h := block_end_le_start hba
-          change b.val * (k + 2) + k + 1 ≤ a.val * (k + 2) + (r.val + 2)
-          omega
-        have hbd : (first b).castSucc < (last b).succ := by
-          change b.val * (k + 2) + 0 < b.val * (k + 2) + k + 1
-          omega
-        have ht₁ : (first b).castSucc ≤ blockRow b r := by
-          change b.val * (k + 2) + 0 ≤ b.val * (k + 2) + (r.val + 2)
-          omega
-        have ht₂ : blockRow b r ≤ (last b).succ := by
-          change b.val * (k + 2) + (r.val + 2) ≤ b.val * (k + 2) + k + 1
-          omega
-        exact sub_nonneg.mpr ((mul_nonpos_of_nonneg_of_nonpos
-          (div_nonneg (hs a r).le (hs b r).le)
-          (C.toConvexChain.chord_nonpos hbd ht₁ ht₂)).trans
-          (C.toConvexChain.right_nonneg hbd ht))
+    · by_cases heq : a = b
+      · subst b
+        simp [R, div_self (hs a r).ne']
+      have hbd : (first b).castSucc < (last b).succ :=
+        Fin.castSucc_lt_succ_iff.mpr (blockCol_mono le_rfl (Fin.zero_le _))
+      have ht₁ : (first b).castSucc ≤ blockRow b r := by
+        change b.val * (k + 2) + 0 ≤ b.val * (k + 2) + (r.val + 2)
+        omega
+      have ht₂ : blockRow b r ≤ (last b).succ := by
+        change b.val * (k + 2) + (r.val + 2) ≤ b.val * (k + 2) + k + 1
+        omega
+      refine sub_nonneg.mpr ((mul_nonpos_of_nonneg_of_nonpos
+        (div_nonneg (hs a r).le (hs b r).le)
+        (C.toConvexChain.chord_nonpos hbd ht₁ ht₂)).trans ?_)
+      rcases lt_or_gt_of_ne heq with hab | hba
+      · apply C.toConvexChain.left_nonneg _ hbd
+        have := block_end_le_start hab
+        change a.val * (k + 2) + (r.val + 2) ≤ b.val * (k + 2) + 0
+        omega
+      · apply C.toConvexChain.right_nonneg hbd
+        have := block_end_le_start hba
+        change b.val * (k + 2) + k + 1 ≤ a.val * (k + 2) + (r.val + 2)
+        omega
   let u : (Fin k × Fin k) ⊕ OtherRow k → Fin (blockLength k + 1) :=
     Sum.elim (fun a ↦ blockRow a.1 a.2) otherRow
   let B (j : InsideCol k ⊕ OtherCol k) : FactorIndex k → ℝ := fun i ↦
@@ -1247,8 +1166,7 @@ private theorem AdmissibleChain.small_lift {k : ℕ} (hk : 0 < k)
     · simp [Fintype.sum_sum_type, B, W, u, apply_ite]
     · simp [Fintype.sum_sum_type, B, W, u, apply_ite]
     · simp [Fintype.sum_sum_type, B, W, u, apply_ite]
-  have hRange : Set.range (v ∘ u) = Set.range v :=
-    by rw [Set.range_comp, Set.range_eq_univ.mpr covered_rows, Set.image_univ]
+  have hRange : Set.range (v ∘ u) = Set.range v := covered_rows.range_comp v
   have h := SimplexLift.le_of_factorization (v ∘ u) (polygonLinear v)
     (fun j ↦ polygonSlack v j 0) (polygonLinear_injective v) (by
       intro z hz
@@ -1308,19 +1226,9 @@ private theorem exists_sorted_coordinates {n : ℕ} {v : Fin n → Plane} (hv : 
       change (v j 0 - v i 0) / (v i 1 - v j 1) = a
       apply (div_eq_iff (sub_ne_zero.mpr h1)).2
       linarith only [h, mul_sub a (v i 1) (v j 1)]
-  let X := Finset.univ.image (fun i ↦ shear a (v i) 0)
-  have hX : X.card = n := by simp [X, Finset.card_image_of_injective _ hx]
-  let xs := X.orderEmbOfFin hX
-  have hl (i : Fin n) : ∃ j, shear a (v j) 0 = xs i := by
-    obtain ⟨j, _, hj⟩ := Finset.mem_image.mp (X.orderEmbOfFin_mem hX i)
-    exact ⟨j, hj⟩
-  choose f hf using hl
-  have hf' : StrictMono (fun i ↦ shear a (v (f i)) 0) := by
-    intro i j hij
-    change shear a (v (f i)) 0 < shear a (v (f j)) 0
-    rw [hf, hf]
-    exact xs.strictMono hij
-  exact ⟨a, ⟨f, fun i j h ↦ hf'.injective (congrArg (fun i ↦ shear a (v i) 0) h)⟩, hf'⟩
+  let x (i : Fin n) := shear a (v i) 0
+  exact ⟨a, (Tuple.sort x).toEmbedding,
+    (Tuple.monotone_sort x).strictMono_of_injective (hx.comp (Tuple.sort x).injective)⟩
 
 private theorem turn_ne_zero {ι : Type} [LinearOrder ι] {v : ι → Plane}
     (hv : ConvexIndependent ℝ v) (hx : StrictMono (fun i ↦ v i 0))
@@ -1400,21 +1308,12 @@ private def tuple3 {α : Type} (a b c : α) : Fin 3 → α := ![a,b,c]
 private def tuple4 {α : Type} (a b c d : α) : Fin 4 → α := ![a,b,c,d]
 
 private theorem tuple3_mono {α : Type} [Preorder α] {a b c : α} (h₁ : a < b) (h₂ : b < c) :
-    StrictMono (tuple3 a b c) := by
-  apply Fin.strictMono_iff_lt_succ.mpr
-  intro i
-  fin_cases i
-  · exact h₁
-  · exact h₂
+    StrictMono (tuple3 a b c) :=
+  Fin.strictMono_iff_lt_succ.mpr (Fin.forall_fin_two.mpr ⟨h₁, h₂⟩)
 
 private theorem tuple4_mono {α : Type} [Preorder α] {a b c d : α}
-    (h₁ : a < b) (h₂ : b < c) (h₃ : c < d) : StrictMono (tuple4 a b c d) := by
-  apply Fin.strictMono_iff_lt_succ.mpr
-  intro i
-  fin_cases i
-  · exact h₁
-  · exact h₂
-  · exact h₃
+    (h₁ : a < b) (h₂ : b < c) (h₃ : c < d) : StrictMono (tuple4 a b c d) :=
+  Fin.strictMono_iff_lt_succ.mpr (Fin.forall_fin_succ.mpr ⟨h₁, Fin.forall_fin_two.mpr ⟨h₂, h₃⟩⟩)
 
 private theorem orientTurns {M : ℕ} (v : Fin M → Plane) (hx : StrictMono fun i ↦ v i 0)
     (hv : ConvexIndependent ℝ v) (e : Bool)
@@ -1551,24 +1450,13 @@ private theorem lift_bound_from_subsets {m c N : ℕ} (hm : 0 < m)
       have hcard : Fintype.card S = m := by
         simpa only [S, Fintype.card_fin] using Fintype.card_range f
       have hq : m + q = n := by
-        have h := Fintype.card_subtype_compl (p := fun i : Fin n ↦ i ∈ S)
-        change q = Fintype.card (Fin n) - Fintype.card S at h
-        rw [Fintype.card_fin, hcard] at h
-        have hf' : m ≤ n := by simpa using Fintype.card_le_of_injective f f.injective
-        omega
+        rw [← hcard, ← Fintype.card_sum]
+        exact (Fintype.card_congr (Equiv.sumCompl (· ∈ S))).trans (Fintype.card_fin n)
       obtain ⟨r, hr, hreal⟩ := ih q (by omega) (v ∘ g) (hv.comp_embedding g)
       have hunion : Set.range (v ∘ f) ∪ Set.range (v ∘ g) = Set.range v := by
-        apply Set.Subset.antisymm
-        · rintro x (⟨i, rfl⟩ | ⟨i, rfl⟩)
-          · exact Set.mem_range_self (f i)
-          · exact Set.mem_range_self (g i)
-        · rintro _ ⟨i, rfl⟩
-          by_cases hi : i ∈ S
-          · obtain ⟨j, hj⟩ := hi
-            exact Or.inl ⟨j, congrArg v hj⟩
-          · let j : (Sᶜ : Set (Fin n)) := ⟨i, hi⟩
-            exact Or.inr ⟨e.symm j, congrArg (fun z : (Sᶜ : Set (Fin n)) ↦ v z.val)
-              (e.apply_symm_apply j)⟩
+        have hg : Set.range g = Sᶜ := (e.surjective.range_comp Subtype.val).trans Subtype.range_val
+        rw [Set.range_comp, Set.range_comp, hg, ← Set.image_union, Set.union_compl_self,
+          Set.image_univ]
       have hsup := hf.sup hr
       rw [convexHull_convexHull_union_left, convexHull_convexHull_union_right, hunion] at hsup
       refine ⟨c + r, hsup, ?_⟩
