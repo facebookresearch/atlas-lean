@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import MathlibExt.Dynamics.EquilibriumStability
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.ODE.Basic
+import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.GatedOrthantInvariance
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.LinearAlgebra.Matrix.HurwitzBlockTriangular
@@ -735,23 +736,20 @@ section ScalarSign
 
 variable {F : ℝ → ℝ} {lo a hi : ℝ}
 
-/-- A solution of `p' = F(p)` on `[0, ∞)` that is in `[lo, a]` at a time `t₀ ≥ 0` stays above its
-value at `t₀` and below `a` afterwards, when `F` is positive on `[lo, a)` and negative on `(a, hi]`.
--/
+/-- A solution of `p' = F(p)` on `[0, ∞)` that starts in `[lo, a]` stays above its initial value
+and below `a`, when `F` is positive on `[lo, a)` and negative on `(a, hi]`. -/
 private theorem scalar_below_bounds (hlo : lo < a) (hhi : a < hi)
     (hpos : ∀ y ∈ Ico lo a, 0 < F y) (hneg : ∀ y ∈ Ioc a hi, F y < 0) {q : ℝ → ℝ}
-    (hq : IsIntegralCurveOn q (fun _ => F) (Ici 0)) {t₀ : ℝ} (ht₀ : 0 ≤ t₀)
-    (h0 : q t₀ ∈ Icc lo a) {t : ℝ} (ht : t₀ ≤ t) : q t₀ ≤ q t ∧ q t ≤ a := by
-  have hsub : Icc t₀ t ⊆ Ici 0 := fun s hs => ht₀.trans hs.1
-  have hcont : ContinuousOn q (Icc t₀ t) := fun s hs =>
-    ((hq s (hsub hs)).continuousWithinAt).mono hsub
-  have hder : ∀ s ∈ Ico t₀ t, HasDerivWithinAt q (F (q s)) (Ici s) s := fun s hs =>
-    (hq s (ht₀.trans hs.1)).mono fun r hr => ht₀.trans (hs.1.trans hr)
+    (hq : IsIntegralCurveOn q (fun _ => F) (Ici 0)) (h0 : q 0 ∈ Icc lo a) {t : ℝ} (ht : 0 ≤ t) :
+    q 0 ≤ q t ∧ q t ≤ a := by
+  have hcont : ContinuousOn q (Icc 0 t) := hq.continuousOn.mono Icc_subset_Ici_self
+  have hder : ∀ s ∈ Ico 0 t, HasDerivWithinAt q (F (q s)) (Ici s) s := fun s hs =>
+    (hq s hs.1).mono (Ici_subset_Ici.2 hs.1)
   have hup : ∀ c, a < c → c ≤ hi → q t ≤ c := fun c hac hchi =>
     image_le_of_deriv_right_lt_deriv_boundary (B := fun _ => c) (B' := fun _ => 0) hcont hder
       (h0.2.trans hac.le) (fun _ => hasDerivAt_const _ _)
       (fun s _ hs => by rw [hs]; exact hneg c ⟨hac, hchi⟩) ⟨ht, le_rfl⟩
-  have hlow : ∀ c, lo ≤ c → c < a → c ≤ q t₀ → c ≤ q t := by
+  have hlow : ∀ c, lo ≤ c → c < a → c ≤ q 0 → c ≤ q t := by
     intro c hloc hca hcq
     have h := image_le_of_deriv_right_lt_deriv_boundary (f := fun s => -q s)
       (f' := fun s => -F (q s)) (B := fun _ => -c) (B' := fun _ => 0) hcont.neg
@@ -764,7 +762,7 @@ private theorem scalar_below_bounds (hlo : lo < a) (hhi : a < hi)
   have hlo_t : lo ≤ q t := hlow lo le_rfl hlo h0.1
   refine ⟨?_, le_of_forall_gt_imp_ge_of_dense fun c hc => ?_⟩
   · rcases h0.2.lt_or_eq with hlt | heq
-    · exact hlow (q t₀) h0.1 hlt le_rfl
+    · exact hlow (q 0) h0.1 hlt le_rfl
     · rw [heq]
       refine le_of_forall_lt fun c hc => ?_
       rcases lt_or_ge c lo with hclo | hclo
@@ -783,50 +781,19 @@ private theorem scalar_below_tendsto (hlo : lo < a) (hhi : a < hi)
     (hq : IsIntegralCurveOn q (fun _ => F) (Ici 0)) (h0 : q 0 ∈ Icc lo a) :
     Tendsto q atTop (𝓝 a) := by
   have hb : ∀ t, 0 ≤ t → q 0 ≤ q t ∧ q t ≤ a := fun t ht =>
-    scalar_below_bounds hlo hhi hpos hneg hq le_rfl h0 ht
-  have hmono : ∀ t₁ t₂, 0 ≤ t₁ → t₁ ≤ t₂ → q t₁ ≤ q t₂ := fun t₁ t₂ h1 h12 =>
-    (scalar_below_bounds hlo hhi hpos hneg hq h1 ⟨h0.1.trans (hb t₁ h1).1, (hb t₁ h1).2⟩ h12).1
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨T, hT0, hT⟩ : ∃ T, 0 ≤ T ∧ a - ε < q T := by
-    by_contra hcon
-    simp only [not_exists, not_and, not_lt] at hcon
-    have hle : q 0 ≤ a - ε := hcon 0 le_rfl
-    obtain ⟨y₀, hy₀, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.2 hle)
-      (hc.mono (Icc_subset_Icc h0.1 (by linarith)))
-    have hm : 0 < F y₀ := hpos y₀ ⟨h0.1.trans hy₀.1, by linarith [hy₀.2]⟩
-    -- Along the solution `F` stays at least `F y₀ > 0`, so the solution grows at least linearly.
-    have hgrow : ∀ T, 0 ≤ T → q 0 + F y₀ / 2 * T ≤ q T := by
-      intro T hT
-      have hcont : ContinuousOn q (Icc 0 T) := fun s hs =>
-        ((hq s hs.1).continuousWithinAt).mono fun r hr => hr.1
-      have h := image_le_of_deriv_right_lt_deriv_boundary (f := fun s => -q s)
-        (f' := fun s => -F (q s)) (B := fun s => -(q 0 + F y₀ / 2 * s)) (B' := fun _ => -(F y₀ / 2))
-        hcont.neg (fun s hs => ((hq s hs.1).mono fun r hr => hs.1.trans hr).neg) (by simp)
-        (fun s => by
-          have hB := (((hasDerivAt_id' s).const_mul (F y₀ / 2)).const_add (q 0)).neg
-          simp only [mul_one] at hB
-          exact hB)
-        (fun s hs _ => by
-          have hqs : q s ∈ Icc (q 0) (a - ε) := ⟨(hb s hs.1).1, hcon s hs.1⟩
-          have := isMinOn_iff.1 hmin (q s) hqs
-          linarith) ⟨hT, le_rfl⟩
-      linarith
-    have h1 := hgrow (2 * (a - q 0) / F y₀ + 1) (by
-      have : 0 ≤ a - q 0 := by linarith [hb 0 le_rfl]
-      positivity)
-    have h2 : q 0 + F y₀ / 2 * (2 * (a - q 0) / F y₀ + 1) = a + F y₀ / 2 := by
-      field_simp
-      ring
-    have h3 := hcon (2 * (a - q 0) / F y₀ + 1) (by
-      have : 0 ≤ a - q 0 := by linarith [hb 0 le_rfl]
-      positivity)
-    linarith
-  refine ⟨T, fun t ht => ?_⟩
-  have h1 := hmono T t hT0 ht
-  have h2 := (hb t (hT0.trans ht)).2
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> linarith
+    scalar_below_bounds hlo hhi hpos hneg hq h0 ht
+  refine tendsto_order.2 ⟨fun l hl => ?_, fun u hu => ?_⟩
+  · -- Below a level `m ∈ (l, a)` the solution grows at least at the rate `min F > 0`.
+    obtain ⟨m, hm, hma⟩ := exists_between (max_lt hl hlo)
+    obtain ⟨y₀, hy₀, hmin⟩ := isCompact_Icc.exists_isMinOn
+      (nonempty_Icc.2 ((le_max_right l lo).trans hm.le))
+      (hc.mono (Icc_subset_Icc_right (hma.trans hhi).le))
+    refine (MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
+      (hpos y₀ ⟨hy₀.1, hy₀.2.trans_lt hma⟩)
+      (fun t ht => (hq t (le_of_lt ht)).hasDerivAt (Ici_mem_nhds ht)) fun t ht htm =>
+        isMinOn_iff.1 hmin _ ⟨h0.1.trans (hb t ht.le).1, htm⟩).mono fun t ht => ?_
+    exact ((le_max_left l lo).trans_lt hm).trans_le ht
+  · filter_upwards [eventually_ge_atTop 0] with t ht using (hb t ht).2.trans_lt hu
 
 /-- **Global stability from the sign of `F` on an interval.** If `F` is continuous on `[lo, hi]`,
 vanishes at `a ∈ (lo, hi)`, and is positive on `[lo, a)` and negative on `(a, hi]`, then `a` is
@@ -851,14 +818,13 @@ private theorem scalar_isGloballyStable (hlo : lo < a) (hhi : a < hi)
     intro q hq h0
     have h0' : -q 0 ∈ Icc (-hi) (-a) := ⟨by linarith [h0.2], by linarith [h0.1]⟩
     refine ⟨fun t ht => ?_, ?_⟩
-    · have := scalar_below_bounds (by linarith) (by linarith) hpos' hneg' (hrefl q hq) le_rfl
-        h0' ht
+    · have := scalar_below_bounds (by linarith) (by linarith) hpos' hneg' (hrefl q hq) h0' ht
       exact ⟨by linarith [this.2], by linarith [this.1]⟩
     · simpa only [neg_neg] using
         (scalar_below_tendsto (by linarith) (by linarith) hc' hpos' hneg' (hrefl q hq) h0').neg
   refine ⟨fun ε hε => ⟨ε, hε, fun q hq h0 hδ t ht => ?_⟩, fun q hq h0 => ?_⟩
   · rcases le_or_gt (q 0) a with hle | hgt
-    · have := scalar_below_bounds hlo hhi hpos hneg hq le_rfl ⟨h0.1, hle⟩ ht
+    · have := scalar_below_bounds hlo hhi hpos hneg hq ⟨h0.1, hle⟩ ht
       rw [abs_lt] at hδ ⊢
       constructor <;> linarith [this.1, this.2]
     · have := (above q hq ⟨hgt.le, h0.2⟩).1 t ht
