@@ -108,72 +108,21 @@ private theorem measurable_edgeCond {C : Type} [DecidableEq C] [MeasurableSpace 
 private theorem measurable_pairsWith {C : Type} [DecidableEq C] [MeasurableSpace C]
     [MeasurableEq C] {O : Oracles C} (hO : OraclesMeasurable O) :
     Measurable (fun p : C × List C => pairsWith O p.1 p.2) := by
-  have hQ : Measurable (fun r : C × C => edgeCond O r.1 r.2) :=
-    measurable_edgeCond (O := O) hO
-  have hFilt : Measurable
-      (fun p : C × List C => p.2.filter (fun v => edgeCond O p.1 v)) := by
-    have h := measurable_list_filter
-      (q := fun r : C × C => edgeCond O r.1 r.2) hQ
-    simpa using h
-  have hf : Measurable (fun r : C × C => (r.1, r.2)) :=
-    measurable_fst.prodMk measurable_snd
-  have hMap : Measurable (fun q : C × List C => q.2.map (fun v => (q.1, v))) := by
-    have h := measurable_list_map (f := fun r : C × C => (r.1, r.2)) hf
-    simpa using h
-  have hPair : Measurable
-      (fun p : C × List C => (p.1, p.2.filter (fun v => edgeCond O p.1 v))) :=
-    measurable_fst.prodMk hFilt
-  have hComp := hMap.comp hPair
-  have hEq : (fun p : C × List C => pairsWith O p.1 p.2) =
-      fun p : C × List C =>
-        (p.2.filter (fun v => edgeCond O p.1 v)).map (fun v => (p.1, v)) := rfl
-  rw [hEq]
-  simpa [Function.comp_def] using hComp
+  have hFilt := measurable_list_filter (measurable_edgeCond hO)
+  have hMap := measurable_list_map (f := (id : C × C → C × C)) measurable_id
+  exact hMap.comp (measurable_fst.prodMk hFilt)
 
 /-- All forward pairs are measurable. -/
 private theorem measurable_allPairs {C : Type} [DecidableEq C] [MeasurableSpace C]
     [MeasurableEq C] {O : Oracles C} (hO : OraclesMeasurable O) :
     Measurable (allPairs O) := by
-  have hPairs := measurable_pairsWith (O := O) hO
   have hUV : Measurable
-      (fun p : Unit × C × List C × List (C × C) => (p.2.1, p.2.2.1)) := by
-    have hId : Measurable (fun p : Unit × C × List C × List (C × C) => p) :=
-      measurable_id
-    have hSnd := hId.snd
-    have h1 : Measurable
-        (fun p : Unit × C × List C × List (C × C) => p.2.1) := by
-      have h := hSnd.fst
-      simpa using h
-    have hSnd2 := hSnd.snd
-    have h2 : Measurable
-        (fun p : Unit × C × List C × List (C × C) => p.2.2.1) := by
-      have h := hSnd2.fst
-      simpa using h
-    exact h1.prodMk h2
-  have hHead : Measurable
-      (fun p : Unit × C × List C × List (C × C) =>
-        pairsWith O p.2.1 p.2.2.1) := by
-    have h := hPairs.comp hUV
-    simpa [Function.comp_def] using h
-  have hTail : Measurable
-      (fun p : Unit × C × List C × List (C × C) => p.2.2.2) := by
-    have hId : Measurable (fun p : Unit × C × List C × List (C × C) => p) :=
-      measurable_id
-    have h := hId.snd.snd.snd
-    simpa using h
-  have hCons : Measurable
-      (fun p : Unit × C × List C × List (C × C) =>
-        pairsWith O p.2.1 p.2.2.1 ++ p.2.2.2) := by
-    have h := measurable_list_append (α := C × C).comp (hHead.prodMk hTail)
-    simpa [Function.comp_def] using h
-  have hNil : Measurable (fun _ : Unit => ([] : List (C × C))) :=
-    measurable_const
+      (fun p : Unit × C × List C × List (C × C) => (p.2.1, p.2.2.1)) :=
+    measurable_snd.fst.prodMk measurable_snd.snd.fst
+  have hHead := (measurable_pairsWith hO).comp hUV
+  have hCons := measurable_list_append.comp (hHead.prodMk measurable_snd.snd.snd)
   have hRec := measurable_list_rec (nil := fun _ : Unit => ([] : List (C × C)))
-    (cons := fun p : Unit × C × List C × List (C × C) =>
-      pairsWith O p.2.1 p.2.2.1 ++ p.2.2.2) hNil hCons
-  have hPair : Measurable (fun verts : List C => ((), verts)) :=
-    measurable_const.prodMk measurable_id
-  have hComp := hRec.comp hPair
+    measurable_const hCons
   have hEq : allPairs O = fun verts : List C =>
       List.rec (motive := fun _ => List (C × C)) []
         (fun a l ih => pairsWith O a l ++ ih) verts := by
@@ -182,26 +131,16 @@ private theorem measurable_allPairs {C : Type} [DecidableEq C] [MeasurableSpace 
     | nil => rfl
     | cons u vs ih => simp [allPairs, ih]
   rw [hEq]
-  simpa [Function.comp_def] using hComp
+  exact hRec.comp (measurable_prodMk_left (x := ()))
 
 /-- Appending reversed edges is measurable. -/
 private theorem measurable_withReversals {C : Type} [MeasurableSpace C] :
     Measurable (withReversals (C := C)) := by
-  have hf : Measurable (fun r : Unit × (C × C) => r.2.swap) :=
-    measurable_swap.comp measurable_snd
-  have hMapUnit := measurable_list_map
-    (f := fun r : Unit × (C × C) => r.2.swap) hf
-  have hPair : Measurable (fun edges : List (C × C) => ((), edges)) :=
-    measurable_const.prodMk measurable_id
-  have hSwapMap : Measurable (fun edges : List (C × C) => edges.map Prod.swap) := by
-    have h := hMapUnit.comp hPair
-    simpa [Function.comp_def] using h
-  have hApp := measurable_list_append (α := C × C).comp
-    (measurable_id.prodMk hSwapMap)
-  have hEq : withReversals (C := C) =
-      fun edges : List (C × C) => edges ++ edges.map Prod.swap := rfl
-  rw [hEq]
-  simpa [Function.comp_def] using hApp
+  have hMap := measurable_list_map (f := fun p : Unit × (C × C) => p.2.swap)
+    (measurable_swap.comp measurable_snd)
+  have hSwapMap : Measurable (fun edges : List (C × C) => edges.map Prod.swap) :=
+    hMap.comp (measurable_prodMk_left (x := ()))
+  exact measurable_list_append.comp (measurable_id.prodMk hSwapMap)
 
 /-- sPRM edges are a measurable function of the sample list. -/
 theorem measurable_sprmEdges {C : Type} [DecidableEq C] [MeasurableSpace C] [MeasurableEq C]
