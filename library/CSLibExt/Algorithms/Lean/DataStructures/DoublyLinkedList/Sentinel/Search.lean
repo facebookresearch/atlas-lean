@@ -323,148 +323,56 @@ public def listSearchSentinel {Key : Type u} {Satellite : Type v} {capacity : Na
 
 
 
-private lemma reachableLoop_hit {Key : Type u} {Satellite : Type v} {capacity : Nat}
+/-- Let keys have decidable equality, let a store circularly represent the list $L$ of data nodes
+with sentinel $s$, let the node in the cell $s$ carry the key $k$, and let $p$ be a Boolean
+predicate on cells that holds at a member of $L$ exactly when the node there carries $k$. Let $A$
+be a suffix of $L$, and let the cursor be a cell on the circle of $s$ that is the first member of
+$A$, or $s$ if $A$ is empty. Then the scan for $k$ from the cursor returns the first member of $A$ satisfying $p$, or $s$ if there is
+none, and costs exactly $2i + 1$, where $i$ is the position of that member in $A$ counting from
+$0$, or the length of $A$ if there is none. -/
+private lemma reachableLoop_eq {Key : Type u} {Satellite : Type v} {capacity : Nat}
     [DecidableEq Key]
     (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (key : Key) (Good : Fin capacity → Prop)
-    (allocated : ∀ cursor, Good cursor → (store.get cursor).isSome)
-    (nextGood : ∀ cursor (hg : Good cursor),
-      ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key →
-      ∃ hn : ((store.get cursor).get (allocated cursor hg)).next.isSome,
-        Good (((store.get cursor).get (allocated cursor hg)).next.get hn))
-    (cursor : Fin capacity) (acc : Acc (Step store key) cursor) (hg : Good cursor)
-    (hk : ((store.get cursor).get (allocated cursor hg)).payload.1 = key) :
-    reachableLoop store key Good allocated nextGood cursor acc hg = ⟨cursor, 1⟩ := by
-  cases acc
-  apply TimeM.ext <;> simp [reachableLoop, hk]
-
-
-
-private lemma reachableLoop_miss {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (key : Key) (Good : Fin capacity → Prop)
-    (allocated : ∀ cursor, Good cursor → (store.get cursor).isSome)
-    (nextGood : ∀ cursor (hg : Good cursor),
-      ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key →
-      ∃ hn : ((store.get cursor).get (allocated cursor hg)).next.isSome,
-        Good (((store.get cursor).get (allocated cursor hg)).next.get hn))
-    (cursor : Fin capacity) (acc : Acc (Step store key) cursor) (hg : Good cursor)
-    (hk : ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key) :
-    let node := (store.get cursor).get (allocated cursor hg)
-    let hn := (nextGood cursor hg hk).choose
-    let next := node.next.get hn
-    let hstep : Step store key next cursor :=
-      ⟨node, (Option.some_get (allocated cursor hg)).symm, hk, (Option.some_get hn).symm⟩
-    let child := reachableLoop store key Good allocated nextGood next (acc.inv hstep)
-      (nextGood cursor hg hk).choose_spec
-    reachableLoop store key Good allocated nextGood cursor acc hg =
-      ⟨child.ret, 2 + child.time⟩ := by
-  cases acc
-  apply TimeM.ext
-  · simp only [reachableLoop, hk, ↓reduceDIte, TimeM.ret_bind]
-  · simp only [reachableLoop, hk, ↓reduceDIte, TimeM.time_bind, TimeM.time_tick]
-    rw [← Nat.add_assoc]
-
-private lemma reachableLoop_empty {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (s : Fin capacity) (key : Key) (Good : Fin capacity → Prop)
-    (allocated : ∀ cursor, Good cursor → (store.get cursor).isSome)
-    (nextGood : ∀ cursor (hg : Good cursor),
-      ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key →
-      ∃ hn : ((store.get cursor).get (allocated cursor hg)).next.isSome,
-        Good (((store.get cursor).get (allocated cursor hg)).next.get hn))
+    (s : Fin capacity) (key : Key) (ids : List (Fin capacity))
+    (rep : CircularRepresents store s ids)
     (sentinelMatch : ∀ node, store.get s = some node → node.payload.1 = key)
-    (acc : Acc (Step store key) s) (hg : Good s) :
-    reachableLoop store key Good allocated nextGood s acc hg = ⟨s, 1⟩ := by
-  apply reachableLoop_hit
-  exact sentinelMatch _ (Option.some_get (allocated s hg)).symm
-
-private lemma reachableLoop_find {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (s : Fin capacity) (key : Key) (Good : Fin capacity → Prop)
-    (allocated : ∀ cursor, Good cursor → (store.get cursor).isSome)
-    (nextGood : ∀ cursor (hg : Good cursor),
-      ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key →
-      ∃ hn : ((store.get cursor).get (allocated cursor hg)).next.isSome,
-        Good (((store.get cursor).get (allocated cursor hg)).next.get hn))
-    (ids : List (Fin capacity)) (rep : CircularRepresents store s ids)
-    (sentinelMatch : ∀ node, store.get s = some node → node.payload.1 = key)
+    (p : Fin capacity → Bool)
+    (hp : ∀ x ∈ ids, p x = decide
+      ((store.get x).map (fun node => node.payload.1) = some key))
     (after : List (Fin capacity)) :
-    ∀ before, ids = before ++ after →
-      ∀ (acc : Acc (Step store key) (after.headD s)) (hg : Good (after.headD s)),
-        (reachableLoop store key Good allocated nextGood (after.headD s) acc hg).ret =
-          (after.find? (fun x => decide
-            ((store.get x).map (fun node => node.payload.1) = some key))).getD s := by
+    after <:+ ids → ∀ (cursor : Fin capacity) (hg : OnCircle store s cursor),
+      cursor = after.headD s →
+        reachableLoop store key (OnCircle store s) (onCircle_allocated store s)
+          (onCircle_next store s key sentinelMatch) cursor
+          (onCircle_acc store s key sentinelMatch cursor hg) hg =
+            ⟨(after.find? p).getD s, 2 * (after.findIdx? p).getD after.length + 1⟩ := by
   induction after with
   | nil =>
-    intro before he acc hg
-    have h := reachableLoop_empty store s key Good allocated nextGood sentinelMatch acc hg
-    simpa using congrArg TimeM.ret h
+    intro _ cursor hg he
+    generalize onCircle_acc store s key sentinelMatch cursor hg = acc
+    subst cursor
+    cases acc
+    have hk := sentinelMatch _ (Option.some_get (onCircle_allocated store s s hg)).symm
+    apply TimeM.ext <;> simp [reachableLoop, hk]
   | cons a after ih =>
-    intro before he acc hg
-    obtain ⟨node, hn, _, hnext⟩ := rep.2.2.2 before a after he
-    have actualEq : (store.get a).get (allocated a hg) = node := by simp [hn]
+    intro hsuffix cursor hg he
+    generalize onCircle_acc store s key sentinelMatch cursor hg = acc
+    subst cursor
+    cases acc
+    have hpa := hp a (hsuffix.mem List.mem_cons_self)
+    have htail := (List.suffix_cons a after).trans hsuffix
+    obtain ⟨before, he⟩ := hsuffix
+    obtain ⟨node, hn, _, hnext⟩ := rep.2.2.2 before a after he.symm
     by_cases hk : node.payload.1 = key
-    · have h := reachableLoop_hit store key Good allocated nextGood a acc hg
-        (by simpa only [actualEq] using hk)
-      simpa [List.find?_cons, hn, hk] using congrArg TimeM.ret h
-    · have h := reachableLoop_miss store key Good allocated nextGood a acc hg
-        (by simpa only [actualEq] using hk)
-      dsimp only at h
-      simp only [actualEq, hnext, Option.get_some] at h
-      have he' : ids = (before ++ [a]) ++ after := by
-        simpa only [List.append_assoc, List.singleton_append] using he
-      have child := ih (before ++ [a]) he'
-      have retEq := congrArg TimeM.ret h
-      simpa [List.find?_cons, hn, hk] using retEq.trans (child _ _)
-
-private lemma reachableLoop_time {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (s : Fin capacity) (key : Key) (Good : Fin capacity → Prop)
-    (allocated : ∀ cursor, Good cursor → (store.get cursor).isSome)
-    (nextGood : ∀ cursor (hg : Good cursor),
-      ((store.get cursor).get (allocated cursor hg)).payload.1 ≠ key →
-      ∃ hn : ((store.get cursor).get (allocated cursor hg)).next.isSome,
-        Good (((store.get cursor).get (allocated cursor hg)).next.get hn))
-    (ids : List (Fin capacity)) (rep : CircularRepresents store s ids)
-    (sentinelMatch : ∀ node, store.get s = some node → node.payload.1 = key)
-    (after : List (Fin capacity)) :
-    ∀ before, ids = before ++ after →
-      ∀ (acc : Acc (Step store key) (after.headD s)) (hg : Good (after.headD s)),
-        (reachableLoop store key Good allocated nextGood (after.headD s) acc hg).time =
-          2 * (after.findIdx? (fun x => decide
-            ((store.get x).map (fun node => node.payload.1) = some key))).getD
-              after.length + 1 := by
-  induction after with
-  | nil =>
-    intro before he acc hg
-    have h := reachableLoop_empty store s key Good allocated nextGood sentinelMatch acc hg
-    simpa using congrArg TimeM.time h
-  | cons a after ih =>
-    intro before he acc hg
-    obtain ⟨node, hn, _, hnext⟩ := rep.2.2.2 before a after he
-    have actualEq : (store.get a).get (allocated a hg) = node := by simp [hn]
-    by_cases hk : node.payload.1 = key
-    · have h := reachableLoop_hit store key Good allocated nextGood a acc hg
-        (by simpa only [actualEq] using hk)
-      simpa [List.findIdx?_cons, hn, hk] using congrArg TimeM.time h
-    · have h := reachableLoop_miss store key Good allocated nextGood a acc hg
-        (by simpa only [actualEq] using hk)
-      dsimp only at h
-      simp only [actualEq, hnext, Option.get_some] at h
-      have he' : ids = (before ++ [a]) ++ after := by
-        simpa only [List.append_assoc, List.singleton_append] using he
-      have child := ih (before ++ [a]) he'
-      have timeEq := congrArg TimeM.time h
-      dsimp only at timeEq
-      rw [child] at timeEq
-      cases after.findIdx? (fun x => decide
-          ((store.get x).map (fun node => node.payload.1) = some key)) <;>
-        simp [List.findIdx?_cons, hn, hk] at timeEq ⊢ <;> omega
+    · apply TimeM.ext <;> simp [reachableLoop, List.findIdx?_cons, hn, hk, hpa]
+    · have hk' : ((store.get a).get (onCircle_allocated store s a hg)).payload.1 ≠ key := by
+        simpa only [hn, Option.get_some] using hk
+      have child := ih htail _ (onCircle_next store s key sentinelMatch a hg hk').choose_spec
+        (by simp [hn, hnext])
+      simp only [reachableLoop, List.headD_cons, hk', ↓reduceDIte]
+      refine (congrArg (fun t => TimeM.mk t.ret (1 + (1 + t.time))) child).trans ?_
+      apply TimeM.ext <;> simp [List.findIdx?_cons, hn, hk, hpa]
+      omega
 
 private lemma search_ret_store {Key : Type u} {Satellite : Type v} {capacity : Nat}
     [DecidableEq Key]
@@ -474,37 +382,6 @@ private lemma search_ret_store {Key : Type u} {Satellite : Type v} {capacity : N
       keyWrite store s key (onCircle_allocated store s s (valid_sentinel store s valid)) := by
   rfl
 
-private lemma keyWrite_find {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (s : Fin capacity) (key : Key) (hs : (store.get s).isSome)
-    (ids : List (Fin capacity)) (hsnot : s ∉ ids) :
-    ids.find? (fun x => decide
-        (((keyWrite store s key hs).get x).map (fun node => node.payload.1) = some key)) =
-      ids.find? (fun x => decide
-        ((store.get x).map (fun node => node.payload.1) = some key)) := by
-  apply List.find?_congr
-  intro x hx
-  have hsx : s ≠ x := fun he => hsnot (he ▸ hx)
-  rw [keyWrite_get, ite_eq_right hsx]
-
-private lemma keyWrite_findIdx {Key : Type u} {Satellite : Type v} {capacity : Nat}
-    [DecidableEq Key]
-    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
-    (s : Fin capacity) (key : Key) (hs : (store.get s).isSome)
-    (ids : List (Fin capacity)) (hsnot : s ∉ ids) :
-    ids.findIdx? (fun x => decide
-        (((keyWrite store s key hs).get x).map (fun node => node.payload.1) = some key)) =
-      ids.findIdx? (fun x => decide
-        ((store.get x).map (fun node => node.payload.1) = some key)) := by
-  induction ids with
-  | nil => rfl
-  | cons x ids ih =>
-    have hsx : s ≠ x := fun he => hsnot (he ▸ List.mem_cons_self)
-    have htail : s ∉ ids := fun hx => hsnot (List.mem_cons_of_mem x hx)
-    simp only [List.findIdx?_cons]
-    rw [keyWrite_get, ite_eq_right hsx, ih htail]
-
 private lemma mask_find {α : Type*} [DecidableEq α] (s : α) (ids : List α)
     (p : α → Bool) (hsnot : s ∉ ids) :
     (if (ids.find? p).getD s = s then none else some ((ids.find? p).getD s)) =
@@ -512,12 +389,42 @@ private lemma mask_find {α : Type*} [DecidableEq α] (s : α) (ids : List α)
   cases he : ids.find? p with
   | none => simp
   | some a =>
-    have ha : a ∈ ids := by
-      obtain ⟨_, before, after, hsplit, _⟩ := List.find?_eq_some_iff_append.mp he
-      rw [hsplit]
-      simp
-    have has : a ≠ s := fun he => hsnot (he ▸ ha)
+    have has : a ≠ s := fun h => hsnot (h ▸ List.mem_of_find?_eq_some he)
     simp [has]
+
+/-- Let keys have decidable equality, and let a store circularly represent the list $L$ of $n$ data
+nodes with sentinel $s$. Then sentinel search for a key $k$ returns the store with the key of the
+sentinel overwritten by $k$, together with the first node of $L$ whose key in the input store is
+$k$, or no node if there is none. It costs exactly $2i + 4$, where $i$ is the position of that
+node in $L$ counting from $0$, or $n$ if there is none. -/
+private lemma listSearchSentinel_eq {Key : Type u} {Satellite : Type v} {capacity : Nat}
+    [DecidableEq Key]
+    (store : Vector (Option (Node (Key × Satellite) (Fin capacity))) capacity)
+    (s : Fin capacity) (key : Key) (ids : List (Fin capacity))
+    (rep : CircularRepresents store s ids) :
+    let p := fun x => decide ((store.get x).map (fun node => node.payload.1) = some key)
+    listSearchSentinel store s key ⟨ids, rep⟩ =
+      ⟨(keyWrite store s key
+        (onCircle_allocated store s s (valid_sentinel store s ⟨ids, rep⟩)), ids.find? p),
+        2 * (ids.findIdx? p).getD ids.length + 4⟩ := by
+  intro p
+  let hs := onCircle_allocated store s s (valid_sentinel store s ⟨ids, rep⟩)
+  let updated := keyWrite store s key hs
+  have rep' : CircularRepresents updated s ids := keyWrite_circular store s key hs ids rep
+  have hs' := onCircle_allocated updated s s (valid_sentinel updated s ⟨ids, rep'⟩)
+  have hp : ∀ x ∈ ids, p x = decide
+      ((updated.get x).map (fun node => node.payload.1) = some key) := by
+    intro x hx
+    rw [keyWrite_get, ite_eq_right fun h : s = x => rep.2.1 (h ▸ hx)]
+  have hscan := reachableLoop_eq updated s key ids rep' (keyWrite_match store s key hs) p hp ids
+    List.suffix_rfl _ (valid_initial updated s ⟨ids, rep'⟩ hs').choose_spec
+    (circle_sentinel_next updated s ids rep' hs').choose_spec
+  apply TimeM.ext
+  · refine congrArg (Prod.mk updated) (.trans ?_ (mask_find s ids p rep.2.1))
+    exact congrArg (fun t => if t.ret = s then none else some t.ret) hscan
+  · refine (congrArg (fun t => 1 + (1 + (t.time + (1 + 0)))) hscan).trans ?_
+    dsimp only
+    omega
 
 /-- **Sentinel search returns the first matching node.** If a store circularly represents the list
 $L$ of data nodes with sentinel $s$, then sentinel search for a key $k$ returns the first node of
@@ -530,35 +437,8 @@ public theorem listSearchSentinel_ret {Key : Type u} {Satellite : Type v} {capac
     (rep : CircularRepresents store s ids) :
     (listSearchSentinel store s key ⟨ids, rep⟩).ret.2 =
       ids.find? (fun x => decide
-        ((store.get x).map (fun node => node.payload.1) = some key)) := by
-  let valid : ∃ ids, CircularRepresents store s ids := ⟨ids, rep⟩
-  let hs := onCircle_allocated store s s (valid_sentinel store s valid)
-  let updated := keyWrite store s key hs
-  have rep' : CircularRepresents updated s ids := keyWrite_circular store s key hs ids rep
-  let updatedValid : ∃ ids, CircularRepresents updated s ids := ⟨ids, rep'⟩
-  let allocated := onCircle_allocated updated s
-  let hs' := allocated s (valid_sentinel updated s updatedValid)
-  let nextProof := valid_initial updated s updatedValid hs'
-  let cursor := ((updated.get s).get hs').next.get nextProof.choose
-  let hg := nextProof.choose_spec
-  let nextGood := onCircle_next updated s key (keyWrite_match store s key hs)
-  let acc := onCircle_acc updated s key (keyWrite_match store s key hs) cursor hg
-  let scan := reachableLoop updated key (OnCircle updated s) allocated nextGood cursor acc hg
-  have hcursor : cursor = ids.headD s := (circle_sentinel_next updated s ids rep' hs').choose_spec
-  have hf : scan.ret = (ids.find? (fun x => decide
-      ((updated.get x).map (fun node => node.payload.1) = some key))).getD s := by
-    have H : ∀ (x : Fin capacity) (a : Acc (Step updated key) x) (h : OnCircle updated s x),
-        x = ids.headD s →
-          (reachableLoop updated key (OnCircle updated s) allocated nextGood x a h).ret =
-            (ids.find? (fun z => decide
-              ((updated.get z).map (fun node => node.payload.1) = some key))).getD s := by
-      intro x a h he
-      subst x
-      exact reachableLoop_find updated s key (OnCircle updated s) allocated nextGood ids rep'
-        (keyWrite_match store s key hs) ids [] (by simp) a h
-    exact H cursor acc hg hcursor
-  change (if scan.ret = s then none else some scan.ret) = _
-  rw [hf, mask_find s ids _ rep'.2.1, keyWrite_find store s key hs ids rep.2.1]
+        ((store.get x).map (fun node => node.payload.1) = some key)) :=
+  congrArg (fun t => t.ret.2) (listSearchSentinel_eq store s key ids rep)
 
 /-- **Cost of sentinel search.** If a store circularly represents the list $L$ of $n$ data nodes
 with sentinel $s$, then sentinel search for a key $k$ costs exactly $2i + 4$, where $i$ is the
@@ -574,37 +454,8 @@ public theorem listSearchSentinel_time {Key : Type u} {Satellite : Type v} {capa
     (rep : CircularRepresents store s ids) :
     (listSearchSentinel store s key ⟨ids, rep⟩).time =
       2 * (ids.findIdx? (fun x => decide
-        ((store.get x).map (fun node => node.payload.1) = some key))).getD ids.length + 4 := by
-  let valid : ∃ ids, CircularRepresents store s ids := ⟨ids, rep⟩
-  let hs := onCircle_allocated store s s (valid_sentinel store s valid)
-  let updated := keyWrite store s key hs
-  have rep' : CircularRepresents updated s ids := keyWrite_circular store s key hs ids rep
-  let updatedValid : ∃ ids, CircularRepresents updated s ids := ⟨ids, rep'⟩
-  let allocated := onCircle_allocated updated s
-  let hs' := allocated s (valid_sentinel updated s updatedValid)
-  let nextProof := valid_initial updated s updatedValid hs'
-  let cursor := ((updated.get s).get hs').next.get nextProof.choose
-  let hg := nextProof.choose_spec
-  let nextGood := onCircle_next updated s key (keyWrite_match store s key hs)
-  let acc := onCircle_acc updated s key (keyWrite_match store s key hs) cursor hg
-  let scan := reachableLoop updated key (OnCircle updated s) allocated nextGood cursor acc hg
-  have hcursor : cursor = ids.headD s := (circle_sentinel_next updated s ids rep' hs').choose_spec
-  have ht : scan.time = 2 * (ids.findIdx? (fun x => decide
-      ((updated.get x).map (fun node => node.payload.1) = some key))).getD ids.length + 1 := by
-    have H : ∀ (x : Fin capacity) (a : Acc (Step updated key) x) (h : OnCircle updated s x),
-        x = ids.headD s →
-          (reachableLoop updated key (OnCircle updated s) allocated nextGood x a h).time =
-            2 * (ids.findIdx? (fun z => decide
-              ((updated.get z).map (fun node => node.payload.1) = some key))).getD
-                ids.length + 1 := by
-      intro x a h he
-      subst x
-      exact reachableLoop_time updated s key (OnCircle updated s) allocated nextGood ids rep'
-        (keyWrite_match store s key hs) ids [] (by simp) a h
-    exact H cursor acc hg hcursor
-  change 1 + (1 + (scan.time + (1 + 0))) = _
-  rw [ht, keyWrite_findIdx store s key hs ids rep.2.1]
-  omega
+        ((store.get x).map (fun node => node.payload.1) = some key))).getD ids.length + 4 :=
+  congrArg TimeM.time (listSearchSentinel_eq store s key ids rep)
 
 /-- **Sentinel search changes only the sentinel's key.** Let $s$ be the sentinel of some list of
 data nodes that a store circularly represents, and let $k$ be a key. In the store returned by
