@@ -555,96 +555,33 @@ private theorem Finpartition.sum_cardProd_part_eq {α : Type*} [DecidableEq α] 
     ∑ P ∈ Finset.univ.filter (fun P : Finpartition s => P.part a = D),
       P.cardProd w
       = w (#D) * ∑ Q : Finpartition (s \ D), Q.cardProd w := by
-  classical
-  have has : a ∈ s := hDs haD
-  have hDne : D ≠ (⊥ : Finset α) := by
-    have hne0 : D.Nonempty := ⟨a, haD⟩
-    have hne : D ≠ ∅ := hne0.ne_empty
-    rwa [Finset.bot_eq_empty]
-  have hab : Disjoint (s \ D) D := disjoint_sdiff_self_left
-  have hc : (s \ D) ⊔ D = s := by
-    rw [Finset.sup_eq_union, Finset.sdiff_union_of_subset hDs]
-  have hDmem : ∀ P : Finpartition s, P.part a = D → D ∈ P.parts := by
-    intro P hP
-    rw [← hP]
-    exact (Finpartition.part_mem P).mpr has
-  have havoid : ∀ P : Finpartition s,
-      P.part a = D → (P.avoid D).parts = P.parts.erase D := by
-    intro P hP
-    have hDm := hDmem P hP
-    ext c
-    rw [Finpartition.mem_avoid]
-    constructor
-    · rintro ⟨d, hd, hnd, hdd⟩
-      by_cases hdd0 : d = D
-      · subst hdd0
-        exact absurd le_rfl hnd
-      · have hdisj := P.disjoint hd hDm hdd0
-        have hdeq : d \ D = d := Finset.sdiff_eq_self_of_disjoint hdisj
-        rw [hdeq] at hdd
-        rw [← hdd]
-        exact Finset.mem_erase.mpr ⟨hdd0, hd⟩
-    · intro hc0
-      rw [Finset.mem_erase] at hc0
-      obtain ⟨hne, hcP⟩ := hc0
-      refine ⟨c, hcP, ?_, ?_⟩
-      · intro hle
-        have hdisj := P.disjoint hcP hDm hne
-        have hlebot : c ⊓ D ≤ ⊥ := hdisj.le_bot
-        rw [inf_eq_left.mpr hle] at hlebot
-        exact (P.ne_bot hcP) (eq_bot_iff.mpr hlebot)
-      · have hdisj := P.disjoint hcP hDm hne
-        exact Finset.sdiff_eq_self_of_disjoint hdisj
-  have hDnotQ : ∀ Q : Finpartition (s \ D), D ∉ Q.parts := by
-    intro Q hQ
-    have hsub := Q.subset hQ
-    have hmem := hsub haD
-    rw [Finset.mem_sdiff] at hmem
-    exact hmem.2 haD
-  have hextend : ∀ Q : Finpartition (s \ D), (Q.extend hDne hab hc).part a = D := by
-    intro Q
-    have hmem : D ∈ (Q.extend hDne hab hc).parts := by
-      rw [Finpartition.extend_parts]
-      exact Finset.mem_insert_self D _
-    exact Finpartition.part_eq_of_mem _ hmem haD
-  have hleft : ∀ P : Finpartition s,
-      ∀ _ : P ∈ Finset.univ.filter (fun P : Finpartition s => P.part a = D),
-      ((P.avoid D).extend hDne hab hc) = P := by
-    intro P hP
-    rw [Finset.mem_filter] at hP
-    apply Finpartition.ext
-    rw [Finpartition.extend_parts, havoid P hP.2, Finset.insert_erase (hDmem P hP.2)]
-  have hright : ∀ Q : Finpartition (s \ D),
-      ∀ _ : Q ∈ (Finset.univ : Finset (Finpartition (s \ D))),
-      ((Q.extend hDne hab hc).avoid D) = Q := by
-    intro Q _
-    apply Finpartition.ext
-    rw [havoid _ (hextend Q), Finpartition.extend_parts, Finset.erase_insert (hDnotQ Q)]
-  have hweight : ∀ P : Finpartition s, ∀ _ : P.part a = D,
-      P.cardProd w = w (#D) * (P.avoid D).cardProd w := by
-    intro P hP
-    have hDm := hDmem P hP
-    have hpartsP : P.parts = insert D (P.avoid D).parts := by
-      rw [havoid P hP, Finset.insert_erase hDm]
-    have hDnot : D ∉ (P.avoid D).parts := by
-      rw [havoid P hP]
-      exact Finset.notMem_erase D _
-    unfold Finpartition.cardProd
-    rw [hpartsP, Finset.prod_insert hDnot]
+  have hDne : D ≠ ⊥ := Finset.Nonempty.ne_empty ⟨a, haD⟩
+  have hcover : (s \ D) ⊔ D = s := sdiff_sup_cancel hDs
+  have hnot (Q : Finpartition (s \ D)) : D ∉ Q.parts :=
+    fun h => Finset.notMem_sdiff_of_mem_right haD (Q.subset h haD)
   rw [Finset.mul_sum]
-  apply Finset.sum_nbij' (fun P => P.avoid D) (fun Q => Q.extend hDne hab hc)
-  · intro P _
-    exact Finset.mem_univ _
+  symm
+  refine Finset.sum_bij (fun Q _ => Q.extend hDne disjoint_sdiff_self_left hcover) ?_ ?_ ?_ ?_
   · intro Q _
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, hextend Q⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    exact Finpartition.part_eq_of_mem _ (Finset.mem_insert_self _ _) haD
+  · intro Q _ R _ h
+    apply Finpartition.ext
+    exact (Finset.insert_right_inj (hnot Q) (hnot R)).mp (congrArg Finpartition.parts h)
   · intro P hP
-    exact hleft P hP
-  · intro Q hQ
-    exact hright Q hQ
-  · intro P hP
-    rw [Finset.mem_filter] at hP
-    exact hweight P hP.2
+    have hD : D ∈ P.parts := by
+      rw [← (Finset.mem_filter.mp hP).2]
+      exact P.part_mem.mpr (hDs haD)
+    -- Erasing the part D leaves a partition of its complement in s.
+    have hdisj := Finset.supIndep_iff_disjoint_erase.mp P.supIndep D hD
+    have hsup : id D ⊔ (P.parts.erase D).sup id = s := by
+      rw [← Finset.sup_insert, Finset.insert_erase hD, P.sup_parts]
+    refine ⟨P.ofSubset (Finset.erase_subset D _) (hdisj.sdiff_eq_of_sup_eq hsup).symm,
+      Finset.mem_univ _, ?_⟩
+    exact Finpartition.ext (Finset.insert_erase hD)
+  · intro Q _
+    unfold Finpartition.cardProd
+    rw [Finpartition.extend_parts, Finset.prod_insert (hnot Q)]
 private theorem Finpartition.sum_cardProd_eq_sum_powerset_erase {α : Type*} [DecidableEq α]
     {s : Finset α} {a : α} (has : a ∈ s) (w : ℕ → ℤ) :
     ∑ P : Finpartition s, P.cardProd w
