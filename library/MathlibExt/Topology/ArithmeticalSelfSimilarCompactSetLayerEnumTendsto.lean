@@ -170,19 +170,6 @@ private theorem X_le_s0 {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ} {s : Ordin
 
 
 
-/-- Every ordinal below `ω * (α + 1)` is at most `ω * α + n` for some `n`. -/
-private theorem exists_le_block {α β : Ordinal.{0}} (hβ : β < ω * (α + 1)) :
-    ∃ n : ℕ, β ≤ ω * α + n := by
-  rw [mul_add_one] at hβ
-  by_cases hle : β ≤ ω * α
-  · exact ⟨0, by simpa using hle⟩
-  · have hge : ω * α ≤ β := le_of_not_ge hle
-    have hsub : β - ω * α < ω := (sub_lt_of_le hge).mpr hβ
-    obtain ⟨n, hn⟩ := lt_omega0.mp hsub
-    refine ⟨n, ?_⟩
-    rw [← hn]
-    exact le_of_eq (Ordinal.add_sub_cancel_of_le hge).symm
-
 /-- Block indices stay below `ω ^ ω`. -/
 private theorem block_lt {α : Ordinal.{0}} (hα : α < ω ^ ω) (n : ℕ) :
     ω * α + n < ω ^ ω := by
@@ -197,10 +184,6 @@ private theorem block_lt {α : Ordinal.{0}} (hα : α < ω ^ ω) (n : ℕ) :
     rw [mul_add_one, add_lt_add_iff_left]
     exact natCast_lt_omega0 n
   exact h2.trans_le h1
-
-private theorem block_lt_of_lt {α β : Ordinal.{0}} (hα : α < ω ^ ω)
-    (hβ : β < ω * (α + 1)) : β < ω ^ ω :=
-  (exists_le_block hβ).elim fun n hn => hn.trans_lt (block_lt hα n)
 
 /-- The infimum of one block of the enumeration. -/
 private noncomputable def blockInf (s : Ordinal.{0} → ℝ) (α : Ordinal.{0}) : ℝ :=
@@ -290,32 +273,6 @@ private theorem succ_block_lt_blockInf {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : 
       (heq.symm ▸ blockInf_mem_derived hK hs hsK hα)
   · exact hlt
 
-private theorem blockInf_eq_sInf_Iio {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
-    {s : Ordinal.{0} → ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
-    (hs : StrictAntiOn s (Set.Iio (ω ^ ω)))
-    (hsK : s '' Set.Iio (ω ^ ω) = selfSimilarLayer K u) {α : Ordinal.{0}}
-    (hα : α < ω ^ ω) :
-    blockInf s α = sInf (s '' Set.Iio (ω * (α + 1))) := by
-  apply le_antisymm
-  · apply le_csInf
-    · exact ⟨s (ω * α), ⟨ω * α, by
-        have : ω * α < ω * (α + 1) := by
-          rw [mul_add_one]
-          exact lt_add_of_pos_right _ omega0_pos
-        exact this, rfl⟩⟩
-    · rintro _ ⟨β, hβ, rfl⟩
-      obtain ⟨n, hn⟩ := exists_le_block hβ
-      exact (blockInf_le hK hsK hα n).trans
-        (hs.antitoneOn (block_lt_of_lt hα hβ) (block_lt hα n) hn)
-  · apply le_blockInf
-    intro n
-    exact csInf_le ⟨0, by
-      rintro _ ⟨β, hβ, rfl⟩
-      exact s_nonneg hK hsK (block_lt_of_lt hα hβ)⟩
-      ⟨ω * α + n, by
-        rw [mul_add_one]
-        exact (add_lt_add_iff_left _).mpr (natCast_lt_omega0 n), rfl⟩
-
 
 
 
@@ -392,163 +349,42 @@ private theorem gamma_form {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
     {z : ℝ} (hz : z ∈ derivedSet (derivedSet^[u] K)) :
     ∃ q : Ordinal.{0}, q ≠ 0 ∧ q ≤ ω ^ ω ∧ sSup {β : Ordinal.{0} | β < ω ^ ω ∧ z < s β} = ω * q ∧
       z = sInf (blockInf s '' Set.Iio q) := by
-  set T : Set Ordinal.{0} := {β | β < ω ^ ω ∧ z < s β} with hT
-  set γ : Ordinal.{0} := sSup T with hγ
+  set T : Set Ordinal.{0} := {β | β < ω ^ ω ∧ z < s β}
+  have hinf : sInf (s '' T) = z := sInf_image_gt_eq hK hs hsK hz
   have hzX : z ∈ derivedSet^[u] K :=
     (derivedSet_subset_closure _).trans (X_closed hK).closure_subset hz
-  have hne : s 0 ≠ z := fun h =>
-    s_not_mem_derived hsK zero_lt_omega_pow_omega (h.symm ▸ hz)
-  have hzlt : z < s 0 := lt_of_le_of_ne (X_le_s0 hK hs hsK hzX) hne.symm
-  have hTne : T.Nonempty := ⟨0, zero_lt_omega_pow_omega, hzlt⟩
+  have h0 : 0 ∈ T := ⟨zero_lt_omega_pow_omega, (X_le_s0 hK hs hsK hzX).lt_of_ne fun h =>
+    s_not_mem_derived hsK zero_lt_omega_pow_omega (h ▸ hz)⟩
   have hTbdd : BddAbove T := ⟨ω ^ ω, fun β hβ => hβ.1.le⟩
-  have hdown : ∀ {β β' : Ordinal.{0}}, β < β' → β' ∈ T → β ∈ T := by
-    intro β β' hlt hβ'
-    refine ⟨lt_trans hlt hβ'.1, ?_⟩
-    exact lt_trans hβ'.2 (hs (lt_trans hlt hβ'.1) hβ'.1 hlt)
-  have hmin : ∀ δ : Ordinal.{0}, δ < ω ^ ω → sInf (s '' Set.Iic δ) = s δ := by
-    intro δ hδ
-    have hbdd : BddBelow (s '' Set.Iic δ) := ⟨0, by
-      rintro _ ⟨β, hβ, rfl⟩
-      exact s_nonneg hK hsK (lt_of_le_of_lt hβ hδ)⟩
-    have hmem : s δ ∈ s '' Set.Iic δ :=
-      Set.mem_image_of_mem s (Set.mem_Iic.mpr le_rfl)
-    apply le_antisymm
-    · exact csInf_le hbdd hmem
-    · apply le_csInf ⟨s δ, hmem⟩
-      rintro _ ⟨β, hβ, rfl⟩
-      exact hs.antitoneOn (lt_of_le_of_lt hβ hδ) hδ hβ
-  have hγle : γ ≤ ω ^ ω := csSup_le hTne (fun β hβ => hβ.1.le)
-  have hγnotmem : γ ∉ T := by
-    intro hγmem
-    have hTIic : T = Set.Iic γ := by
-      apply Set.Subset.antisymm
-      · intro β hβ
-        exact le_csSup hTbdd hβ
-      · intro β hβ
-        rcases eq_or_lt_of_le (Set.mem_Iic.mp hβ) with rfl | hlt
-        · exact hγmem
-        · exact hdown hlt hγmem
-    have hz_eq : z = s γ := by
-      have h1 : sInf (s '' T) = z := sInf_image_gt_eq hK hs hsK hz
-      rw [hTIic] at h1
-      rw [← h1]
-      exact hmin γ hγmem.1
-    exact s_not_mem_derived hsK hγmem.1 (hz_eq ▸ hz)
-  have hTIio : T = Set.Iio γ := by
-    apply Set.Subset.antisymm
-    · intro β hβ
-      exact lt_of_le_of_ne (le_csSup hTbdd hβ) (fun h => by
-        have hβ' : sSup T ∈ T := h ▸ hβ
-        exact hγnotmem hβ')
-    · intro β hβ
-      obtain ⟨β', hβ'T, hββ'⟩ := (lt_csSup_iff hTbdd hTne).mp hβ
-      exact hdown hββ' hβ'T
-  have hγpos : 0 < γ := by
-    have h0 : (0 : Ordinal.{0}) ≤ γ := le_csSup hTbdd ⟨zero_lt_omega_pow_omega, hzlt⟩
-    exact lt_of_le_of_ne h0 (fun h => hγnotmem (h ▸ ⟨zero_lt_omega_pow_omega, hzlt⟩))
-  have hγsucc : ∀ δ : Ordinal.{0}, δ < γ → δ + 1 < γ := by
-    intro δ hδ
-    by_contra hle
-    have hγeq : γ = δ + 1 := le_antisymm (le_of_not_gt hle)
-      (by exact_mod_cast Order.add_one_le_iff.mpr hδ)
-    have hδmem : δ ∈ T := by rw [hTIio]; exact hδ
-    have hδlt : δ < ω ^ ω := by
-      have h1 : δ < γ := by rw [hTIio] at hδmem; exact hδmem
-      exact lt_of_lt_of_le h1 hγle
-    have hTIic : T = Set.Iic δ := by
-      rw [hTIio, hγeq]
-      ext β
-      constructor
-      · intro h
-        exact Set.mem_Iic.mpr (Order.le_of_lt_succ (by rwa [← Order.succ_eq_add_one] at h))
-      · intro h
-        rw [← Order.succ_eq_add_one]
-        exact lt_of_le_of_lt (Set.mem_Iic.mp h) (Order.lt_succ δ)
-    have hz_eq : z = s δ := by
-      have h1 : sInf (s '' T) = z := sInf_image_gt_eq hK hs hsK hz
-      rw [hTIic] at h1
-      rw [← h1]
-      exact hmin δ hδlt
-    exact s_not_mem_derived hsK hδlt (hz_eq ▸ hz)
-  have hpre : Order.IsSuccPrelimit γ :=
-    Order.isSuccPrelimit_of_succ_lt fun δ hδ => by
-      rw [Order.succ_eq_add_one]
-      exact hγsucc δ hδ
-  obtain ⟨q, hq⟩ := isSuccPrelimit_iff_omega0_dvd.mp hpre
+  have hnotmem : sSup T ∉ T := fun hmem => hmem.2.not_ge <| hinf ▸
+    le_csInf ⟨s 0, mem_image_of_mem s h0⟩ (forall_mem_image.mpr fun β hβ =>
+      hs.antitoneOn hβ.1 hmem.1 (le_csSup hTbdd hβ))
+  have hlim : Order.IsSuccLimit (sSup T) :=
+    by_contra fun h => hnotmem (csSup_mem_of_not_isSuccLimit ⟨0, h0⟩ hTbdd h)
+  obtain ⟨q, hq⟩ := isSuccPrelimit_iff_omega0_dvd.mp hlim.isSuccPrelimit
   have hq0 : q ≠ 0 := by
     rintro rfl
-    rw [mul_zero] at hq
-    exact lt_irrefl 0 (hq ▸ hγpos)
-  have hmul : ω * (ω ^ ω : Ordinal.{0}) = ω ^ ω := by
-    calc ω * ω ^ ω = ω ^ (1 : Ordinal.{0}) * ω ^ ω := by rw [opow_one]
-      _ = ω ^ ((1 : Ordinal.{0}) + ω) := (opow_add _ _ _).symm
-      _ = ω ^ ω := by rw [one_add_omega0]
-  have hqle : q ≤ ω ^ ω := by
-    by_contra hlt
-    have h1 : ω * (ω ^ ω) < ω * q :=
-      mul_lt_mul_of_pos_left (not_le.mp hlt) omega0_pos
-    rw [hmul, ← hq] at h1
-    exact lt_irrefl _ (h1.trans_le hγle)
-  have hEqIio : sInf (s '' Set.Iio γ) = z := by
-    have h1 : sInf (s '' T) = z := sInf_image_gt_eq hK hs hsK hz
-    rwa [hTIio] at h1
-  have hbddS : BddBelow (s '' Set.Iio γ) := ⟨0, by
-    rintro _ ⟨β, hβ, rfl⟩
-    exact s_nonneg hK hsK (lt_of_lt_of_le (Set.mem_Iio.mp hβ) hγle)⟩
-  have hblock : sInf (s '' Set.Iio γ) = sInf (blockInf s '' Set.Iio q) := by
-    apply le_antisymm
-    · apply le_csInf
-      · exact ⟨blockInf s 0, Set.mem_image_of_mem _ (Set.mem_Iio.mpr
-          (pos_iff_ne_zero.mpr hq0))⟩
-      · rintro _ ⟨α, hαq, rfl⟩
-        have hαq' : α < q := Set.mem_Iio.mp hαq
-        have hαlt : α < ω ^ ω := lt_of_lt_of_le hαq' hqle
-        rw [blockInf_eq_sInf_Iio hK hs hsK hαlt]
-        apply le_csInf
-        · exact ⟨s (ω * α), Set.mem_image_of_mem _ (Set.mem_Iio.mpr (by
-            rw [mul_add_one]
-            exact lt_add_of_pos_right _ omega0_pos))⟩
-        · rintro _ ⟨n, hn, rfl⟩
-          apply csInf_le hbddS
-          apply Set.mem_image_of_mem
-          apply Set.mem_Iio.mpr
-          have h2 : ω * (α + 1) ≤ γ := by
-            rw [hq]
-            exact mul_le_mul_right (Order.add_one_le_iff.mpr hαq') ω
-          exact lt_of_lt_of_le (Set.mem_Iio.mp hn) h2
-    · apply le_csInf
-      · exact ⟨s 0, Set.mem_image_of_mem _ (Set.mem_Iio.mpr hγpos)⟩
-      · rintro _ ⟨β, hβγ, rfl⟩
-        have hβγ' : β < γ := Set.mem_Iio.mp hβγ
-        have hdiv : ∃ α : Ordinal.{0}, α < q ∧ β < ω * (α + 1) := by
-          refine ⟨β / ω, ?_, ?_⟩
-          · by_contra hc
-            have h1 : ω * q ≤ ω * (β / ω) :=
-              mul_le_mul_right (le_of_not_gt hc) ω
-            have h2 : ω * (β / ω) ≤ β := mul_div_le β ω
-            rw [hq] at hβγ'
-            exact absurd (h1.trans h2) (not_le_of_gt hβγ')
-          · have hmod : β % ω < ω := mod_lt β omega0_ne_zero
-            have hlt : ω * (β / ω) + β % ω < ω * (β / ω) + ω := by
-              rw [add_lt_add_iff_left]
-              exact hmod
-            rw [div_add_mod β ω] at hlt
-            rw [mul_add_one]
-            exact hlt
-        obtain ⟨α, hαq, hβα⟩ := hdiv
-        have hαlt : α < ω ^ ω := lt_of_lt_of_le hαq hqle
-        have hbddBlock : BddBelow (blockInf s '' Set.Iio q) :=
-          bddBelow_blockInf_image hK hsK (Set.Iio_subset_Iio hqle)
-        have hLle : blockInf s α ≤ s β := by
-          rw [blockInf_eq_sInf_Iio hK hs hsK hαlt]
-          exact csInf_le ⟨0, by
-            rintro _ ⟨β', hβ', rfl⟩
-            exact s_nonneg hK hsK (block_lt_of_lt hαlt (Set.mem_Iio.mp hβ'))⟩
-            (Set.mem_image_of_mem _ (Set.mem_Iio.mpr hβα))
-        exact (csInf_le hbddBlock (Set.mem_image_of_mem _ (Set.mem_Iio.mpr hαq))).trans hLle
-  refine ⟨q, hq0, hqle, ?_, ?_⟩
-  · exact hq
-  · rw [← hEqIio, hblock]
+    exact hnotmem (by rwa [hq, mul_zero])
+  have hqle : q ≤ ω ^ ω :=
+    (Ordinal.le_mul_right q omega0_pos).trans (hq ▸ csSup_le ⟨0, h0⟩ fun β hβ => hβ.1.le)
+  refine ⟨q, hq0, hqle, hq, le_antisymm ?_ ?_⟩
+  · refine le_csInf ⟨blockInf s 0, mem_image_of_mem _ (pos_iff_ne_zero.mpr hq0)⟩
+      (forall_mem_image.mpr fun α hα => le_blockInf fun n => ?_)
+    have hlt : ω * α + n < sSup T := by
+      rw [hq, lt_mul_iff_div_lt omega0_ne_zero, mul_add_div _ omega0_ne_zero,
+        div_eq_zero_of_lt (natCast_lt_omega0 n), add_zero]
+      exact hα
+    obtain ⟨β, hβ, hltβ⟩ := exists_lt_of_lt_csSup ⟨0, h0⟩ hlt
+    exact (hβ.2.trans (hs (hltβ.trans hβ.1) hβ.1 hltβ)).le
+  · rw [← hinf]
+    refine le_csInf ⟨s 0, mem_image_of_mem s h0⟩ (forall_mem_image.mpr fun β hβ => ?_)
+    have hβq : β / ω < q := (lt_mul_iff_div_lt omega0_ne_zero).mp
+      (hq ▸ (le_csSup hTbdd hβ).lt_of_ne fun h => hnotmem (h ▸ hβ))
+    obtain ⟨n, hn⟩ := lt_omega0.mp (mod_lt β omega0_ne_zero)
+    have hle := blockInf_le hK hsK (hβq.trans_le hqle) n
+    rw [← hn, div_add_mod] at hle
+    exact (csInf_le (bddBelow_blockInf_image hK hsK (Iio_subset_Iio hqle))
+      (mem_image_of_mem _ hβq)).trans hle
 
 
 
