@@ -82,15 +82,6 @@ namespace MathlibExt.InformationTheory.ProductLawDivergence
 open MeasureTheory ProbabilityTheory _root_.InformationTheory Finset Real
 open scoped ENNReal
 
--- A space that carries a probability measure is nonempty.
-private lemma nonempty_of_isProb {β : Type*} [MeasurableSpace β] (q : Measure β)
-    [IsProbabilityMeasure q] : Nonempty β := by
-  by_contra h
-  rw [not_nonempty_iff] at h
-  have := measure_univ (μ := q)
-  rw [Set.univ_eq_empty_iff.2 h, measure_empty] at this
-  exact zero_ne_one this
-
 -- The divergence from a product law is the divergence from the product of the marginals plus the
 -- divergences of the two marginals.
 private lemma klDiv_prod_eq_add {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
@@ -98,7 +89,7 @@ private lemma klDiv_prod_eq_add {A B : Type*} [MeasurableSpace A] [MeasurableSpa
     (q₁ : Measure A) (q₂ : Measure B) [IsProbabilityMeasure q₁] [IsProbabilityMeasure q₂] :
     klDiv P (q₁.prod q₂) = klDiv P (P.fst.prod P.snd) + klDiv P.fst q₁ + klDiv P.snd q₂ := by
   -- The two factors are nonempty, since `P` is a probability measure.
-  obtain ⟨⟨a₀, b₀⟩⟩ := nonempty_of_isProb P
+  obtain ⟨⟨a₀, b₀⟩⟩ := nonempty_of_isProbabilityMeasure P
   have : Nonempty A := ⟨a₀⟩
   have : Nonempty B := ⟨b₀⟩
   -- The chain rule on the first factor.
@@ -120,18 +111,12 @@ section Finite
 
 variable {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β]
 
+omit [MeasurableSingletonClass β] in
 -- On a finite space, `μ ≪ ν` as soon as `μ` vanishes on every point where `ν` vanishes.
 private lemma ac_of_singleton [Finite β] {μ ν : Measure β} (h : ∀ x, ν {x} = 0 → μ {x} = 0) :
-    μ ≪ ν := by
-  classical
-  have := Fintype.ofFinite β
-  refine Measure.AbsolutelyContinuous.mk fun t _ ht => ?_
-  have ht' : t = ((univ.filter (· ∈ t) : Finset β) : Set β) := by
-    ext x
-    simp
-  rw [ht', ← sum_measure_singleton]
-  rw [ht', ← sum_measure_singleton] at ht
-  exact sum_eq_zero fun x hx => h x ((sum_eq_zero_iff.1 ht) x hx)
+    μ ≪ ν :=
+  .mk fun t _ ht => (measure_null_iff_singleton t.to_countable).2 fun x hx =>
+    h x ((measure_null_iff_singleton t.to_countable).1 ht x hx)
 
 -- The divergence between two probability measures on a finite space, as a finite sum, when the
 -- first vanishes wherever the second does.
@@ -141,14 +126,6 @@ private lemma klDiv_eq_ofReal_sum [Fintype β] {μ ν : Measure β} [IsProbabili
   have hac := ac_of_singleton h
   rw [← toReal_klDiv_eq_sum hac (by simp),
     ENNReal.ofReal_toReal (klDiv_ne_top hac Integrable.of_finite)]
-
-omit [MeasurableSingletonClass β] in
--- Two finite measures on a finite space with the same real mass at every point are equal.
-private lemma ext_real [Finite β] {μ ν : Measure β}
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
-    (h : ∀ x, μ.real {x} = ν.real {x}) : μ = ν :=
-  Measure.ext_iff_singleton.2 fun x =>
-    (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).1 (h x)
 
 -- The uniform law on a finite set at one point.
 private lemma uniformOn_real_singleton (s : Finset β) (x : β) [Decidable (x ∈ s)] :
@@ -240,35 +217,19 @@ private lemma univ_real (a : α) :
   rw [← Finset.coe_univ, uniformOn_real_singleton, card_univ]
   simp
 
-omit [Fintype α] [MeasurableSingletonClass α] in
--- A product measure at one pair.
-private lemma prod_real (μ ν : Measure α) [IsFiniteMeasure ν] (a b : α) :
-    (μ.prod ν).real {(a, b)} = μ.real {a} * ν.real {b} := by
-  rw [measureReal_def, ← Set.singleton_prod_singleton, Measure.prod_prod, ENNReal.toReal_mul]
-  rfl
-
 -- The first marginal at one point.
 private lemma fst_real (P : Measure (α × α)) [IsFiniteMeasure P] (a : α) :
     P.fst.real {a} = ∑ b, P.real {(a, b)} := by
-  classical
-  rw [measureReal_def, Measure.fst_apply (measurableSet_singleton a), ← measureReal_def]
-  have h : Prod.fst ⁻¹' {a} = (((({a} : Finset α) ×ˢ univ) : Finset (α × α)) : Set (α × α)) := by
-    ext ⟨x, y⟩
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, coe_product, coe_singleton, coe_univ,
-      Set.mem_prod, Set.mem_univ, and_true]
-  rw [h, ← sum_measureReal_singleton, sum_product, sum_singleton]
+  rw [measureReal_def, Measure.fst_apply (measurableSet_singleton a),
+    measure_preimage_fst_singleton_eq_sum, ENNReal.toReal_sum fun _ _ => measure_ne_top _ _]
+  rfl
 
 -- The second marginal at one point.
 private lemma snd_real (P : Measure (α × α)) [IsFiniteMeasure P] (b : α) :
     P.snd.real {b} = ∑ a, P.real {(a, b)} := by
-  classical
-  rw [measureReal_def, Measure.snd_apply (measurableSet_singleton b), ← measureReal_def]
-  have h : Prod.snd ⁻¹' {b} = (((univ ×ˢ ({b} : Finset α)) : Finset (α × α)) : Set (α × α)) := by
-    ext ⟨x, y⟩
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, coe_product, coe_singleton, coe_univ,
-      Set.mem_prod, Set.mem_univ, true_and]
-  rw [h, ← sum_measureReal_singleton, sum_product]
-  simp
+  rw [measureReal_def, Measure.snd_apply (measurableSet_singleton b),
+    measure_preimage_snd_singleton_eq_sum, ENNReal.toReal_sum fun _ _ => measure_ne_top _ _]
+  rfl
 
 omit [Fintype α] in
 -- The uniform law on the diagonal pairs is a probability measure when there are points.
@@ -285,7 +246,8 @@ private lemma diag_marginals [Finite α] [Nonempty α] :
   classical
   have := Fintype.ofFinite α
   have := diag_isProb (α := α)
-  refine ⟨ext_real fun a => ?_, ext_real fun b => ?_⟩
+  refine ⟨Measure.ext_of_measureReal_singleton fun a => ?_,
+    Measure.ext_of_measureReal_singleton fun b => ?_⟩
   · rw [fst_real, univ_real]
     simp [diag_real]
   · rw [snd_real, univ_real]
@@ -303,7 +265,8 @@ private lemma klDiv_diag_prod [Nonempty α] :
   rw [klDiv_eq_ofReal_sum fun x hx => ?_]
   · congr 1
     rw [Fintype.sum_prod_type]
-    simp only [diag_real, prod_real, univ_real]
+    simp only [diag_real]
+    simp only [← Set.singleton_prod_singleton, measureReal_prod_prod, univ_real]
     simp only [ite_mul, zero_mul, sum_ite_eq, mem_univ, ite_true]
     rw [sum_const, card_univ, nsmul_eq_mul]
     have : (1 / (Fintype.card α : ℝ)) / (1 / Fintype.card α * (1 / Fintype.card α)) =
@@ -314,7 +277,8 @@ private lemma klDiv_diag_prod [Nonempty α] :
   · exfalso
     obtain ⟨a, b⟩ := x
     have h := congrArg ENNReal.toReal hx
-    rw [← measureReal_def, prod_real, univ_real, univ_real, ENNReal.toReal_zero] at h
+    rw [← measureReal_def, ← Set.singleton_prod_singleton, measureReal_prod_prod, univ_real,
+      univ_real, ENNReal.toReal_zero] at h
     have : (0 : ℝ) < 1 / Fintype.card α * (1 / Fintype.card α) := by positivity
     linarith
 
@@ -332,7 +296,7 @@ private lemma prod_uniform_diag :
       ((uniformOn (Set.univ : Set α)).prod (uniformOn Set.univ)).real {p} =
         1 / (Fintype.card α : ℝ) * (1 / Fintype.card α) := fun p _ => by
     obtain ⟨a, b⟩ := p
-    rw [prod_real, univ_real, univ_real]
+    rw [← Set.singleton_prod_singleton, measureReal_prod_prod, univ_real, univ_real]
   rw [sum_congr rfl this, sum_const, Finset.diag_card, card_univ, nsmul_eq_mul]
   field_simp
 
@@ -360,7 +324,7 @@ theorem forward_diagonal (q₁ q₂ : Measure α) [IsProbabilityMeasure q₁]
         klDiv (uniformOn Set.univ) q₂ ∧
     ((uniformOn (Set.univ : Set α)).prod (uniformOn Set.univ)).real {p | p.1 = p.2} =
       1 / (Fintype.card α : ℝ) := by
-  have := nonempty_of_isProb q₁
+  have := nonempty_of_isProbabilityMeasure q₁
   have := diag_isProb (α := α)
   refine ⟨?_, prod_uniform_diag⟩
   obtain ⟨h1, h2⟩ := diag_marginals (α := α)
@@ -389,7 +353,7 @@ theorem reverse_diagonal (q₁ q₂ : Measure α) [IsProbabilityMeasure q₁]
           (uniformOn {p : α × α | p.1 = p.2}) = ENNReal.ofReal (log (Fintype.card α)) ∧
       ((Measure.dirac a).prod (Measure.dirac a)) {p : α × α | p.1 ≠ p.2} = 0 := by
   classical
-  have := nonempty_of_isProb q₁
+  have := nonempty_of_isProbabilityMeasure q₁
   have := diag_isProb (α := α)
   -- The divergence of a point mass on a diagonal pair.
   have hpoint : ∀ a : α, klDiv ((Measure.dirac a).prod (Measure.dirac a))
@@ -708,9 +672,9 @@ theorem forward_noisy (hn : 2 ≤ Fintype.card α) {ε : ℝ} (hε0 : 0 ≤ ε) 
     rw [noisy_real_singleton hε0 hε1, noisy_real_singleton hε0 hε1]
     simp only [eq_comm]
   have hfst : (noisyDiagonal α ε).fst = uniformOn Set.univ :=
-    ext_real fun a => by rw [fst_real, univ_real, hrow]
+    Measure.ext_of_measureReal_singleton fun a => by rw [fst_real, univ_real, hrow]
   have hsnd : (noisyDiagonal α ε).snd = uniformOn Set.univ :=
-    ext_real fun b => by rw [snd_real, univ_real, hcol]
+    Measure.ext_of_measureReal_singleton fun b => by rw [snd_real, univ_real, hcol]
   refine ⟨?_, ?_, ?_⟩
   · have h := klDiv_prod_eq_add (noisyDiagonal α ε) q₁ q₂
     rw [h, hfst, hsnd]
@@ -718,7 +682,8 @@ theorem forward_noisy (hn : 2 ≤ Fintype.card α) {ε : ℝ} (hε0 : 0 ≤ ε) 
     exfalso
     obtain ⟨a, b⟩ := x
     have h := congrArg ENNReal.toReal hx
-    rw [← measureReal_def, prod_real, univ_real, univ_real, ENNReal.toReal_zero] at h
+    rw [← measureReal_def, ← Set.singleton_prod_singleton, measureReal_prod_prod, univ_real,
+      univ_real, ENNReal.toReal_zero] at h
     have : (0 : ℝ) < 1 / Fintype.card α * (1 / Fintype.card α) := by positivity
     linarith
   · have hc : {p : α × α | p.1 ≠ p.2} = {p : α × α | p.1 = p.2}ᶜ := by
