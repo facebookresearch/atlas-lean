@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Mechanics.BeamStiffness
+import MathlibExt.Analysis.SpecialFunctions.Integrals.AffineReciprocal
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
@@ -48,18 +48,6 @@ private lemma cubic_derivatives (a b c d : ℝ) :
     norm_num [Nat.descFactorial]
   ring
 
-private lemma integral_curvature_sq (c d L : ℝ) :
-    (∫ x in (0 : ℝ)..L, (2 * c + 6 * d * x) ^ 2) =
-      4 * c ^ 2 * L + 12 * c * d * L ^ 2 + 12 * d ^ 2 * L ^ 3 := by
-  let F := fun x : ℝ => (12 * d ^ 2) * x ^ 3 + (12 * c * d) * x ^ 2 + (4 * c ^ 2) * x + 0
-  have hF : deriv F = fun x => (2 * c + 6 * d * x) ^ 2 := by
-    funext x
-    simp only [F, HermiteCubic.deriv_cubic]
-    ring
-  rw [integral_deriv_eq_sub' F hF (by intro x _; dsimp [F]; fun_prop) (by fun_prop)]
-  dsimp [F]
-  ring
-
 private lemma hermite_end_data {L : ℝ} (hL : 0 < L) (d : Fin 4 → ℝ) :
     beamEndData L (HermiteCubic.hermite L (d 0) (d 1) (d 2) (d 3)) = d := by
   obtain ⟨hv₁, hv₂⟩ := HermiteCubic.hermite_end_values hL.ne' (d 0) (d 1) (d 2) (d 3)
@@ -94,7 +82,11 @@ public theorem hermite_end_forces_and_curvature_energy {EI L : ℝ} (hEI : 0 < E
       fin_cases i <;> simp [uniformLoadVector]
     simpa only [y, hermite_end_data hL d, hzero, sub_zero] using hforce
   · change (∫ x in (0 : ℝ)..L, EI * (iteratedDeriv 2 y x) ^ 2) / 2 = _
-    rw [h₂, integral_const_mul, integral_curvature_sq, beamStiffness_quad_form]
+    have hsq : (fun x : ℝ => (2 * B + 6 * A * x) ^ 2) =
+        (fun x => 4 * B ^ 2 + 24 * B * A * x + 36 * A ^ 2 * x ^ 2) := by
+      funext x
+      ring
+    rw [h₂, integral_const_mul, hsq, integral_quadratic, beamStiffness_quad_form]
     dsimp [A, B]
     field_simp [hL.ne']
     ring
