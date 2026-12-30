@@ -1176,298 +1176,571 @@ private theorem runsOfFive {V : Type*} (coord box : V → Set ℕ) (v : Fin 5 �
     refine ⟨s, hs, hr, fun hm => hb ?_⟩
     split at ho <;> rename_i he <;> subst b <;> simpa [z, he] using hmark hm
 
+private def FiveRuns.value (d : FiveRuns) : ℕ → ℕ
+  | 0 => d.c 0 1 0
+  | 1 => d.c 0 1 1
+  | 2 => d.c 0 1 2
+  | 3 => d.c 0 1 3
+  | 4 => d.c 0 1 4
+  | 5 => d.c 0 1 5
+  | 6 => d.c 0 1 6
+  | 7 => d.c 0 1 7
+  | 8 => d.c 0 1 8
+  | 9 => d.c 0 1 9
+  | 10 => d.c 0 2 0
+  | 11 => d.c 0 2 1
+  | 12 => d.c 0 2 2
+  | 13 => d.c 0 2 3
+  | 14 => d.c 0 2 4
+  | 15 => d.c 0 2 5
+  | 16 => d.c 0 2 6
+  | 17 => d.c 0 2 7
+  | 18 => d.c 0 2 8
+  | 19 => d.c 0 2 9
+  | 20 => d.c 0 3 0
+  | 21 => d.c 0 3 1
+  | 22 => d.c 0 3 2
+  | 23 => d.c 0 3 3
+  | 24 => d.c 0 3 4
+  | 25 => d.c 0 3 5
+  | 26 => d.c 0 3 6
+  | 27 => d.c 0 3 7
+  | 28 => d.c 0 3 8
+  | 29 => d.c 0 3 9
+  | 30 => d.c 0 4 1
+  | 31 => d.c 0 4 2
+  | 32 => d.c 0 4 3
+  | 33 => d.c 0 4 4
+  | 34 => d.c 0 4 5
+  | 35 => d.c 0 4 6
+  | 36 => d.c 0 4 7
+  | 37 => d.c 0 4 8
+  | 38 => d.c 1 2 0
+  | 39 => d.c 1 2 1
+  | 40 => d.c 1 2 2
+  | 41 => d.c 1 2 3
+  | 42 => d.c 1 2 4
+  | 43 => d.c 1 2 5
+  | 44 => d.c 1 2 6
+  | 45 => d.c 1 2 7
+  | 46 => d.c 1 2 8
+  | 47 => d.c 1 2 9
+  | 48 => d.c 1 3 0
+  | 49 => d.c 1 3 1
+  | 50 => d.c 1 3 2
+  | 51 => d.c 1 3 3
+  | 52 => d.c 1 3 4
+  | 53 => d.c 1 3 5
+  | 54 => d.c 1 3 6
+  | 55 => d.c 1 3 7
+  | 56 => d.c 1 3 8
+  | 57 => d.c 1 3 9
+  | 58 => d.c 1 4 1
+  | 59 => d.c 1 4 2
+  | 60 => d.c 1 4 3
+  | 61 => d.c 1 4 4
+  | 62 => d.c 1 4 5
+  | 63 => d.c 1 4 6
+  | 64 => d.c 1 4 7
+  | 65 => d.c 1 4 8
+  | 66 => d.c 2 3 0
+  | 67 => d.c 2 3 1
+  | 68 => d.c 2 3 2
+  | 69 => d.c 2 3 3
+  | 70 => d.c 2 3 4
+  | 71 => d.c 2 3 5
+  | 72 => d.c 2 3 6
+  | 73 => d.c 2 3 7
+  | 74 => d.c 2 3 8
+  | 75 => d.c 2 3 9
+  | 76 => d.c 2 4 1
+  | 77 => d.c 2 4 2
+  | 78 => d.c 2 4 3
+  | 79 => d.c 2 4 4
+  | 80 => d.c 2 4 5
+  | 81 => d.c 2 4 6
+  | 82 => d.c 2 4 7
+  | 83 => d.c 2 4 8
+  | 84 => d.c 3 4 0
+  | 85 => d.c 3 4 1
+  | 86 => d.c 3 4 2
+  | 87 => d.c 3 4 3
+  | 88 => d.c 3 4 4
+  | 89 => d.c 3 4 5
+  | 90 => d.c 3 4 6
+  | 91 => d.c 3 4 7
+  | 92 => d.c 3 4 8
+  | 93 => d.c 3 4 9
+  | 94 => d.p 0 1 1
+  | 95 => d.p 0 1 2
+  | 96 => d.p 0 1 3
+  | 97 => d.p 0 1 4
+  | 98 => d.p 0 1 5
+  | 99 => d.p 0 1 6
+  | 100 => d.p 0 1 7
+  | 101 => d.p 0 1 8
+  | 102 => d.p 0 1 9
+  | 103 => d.p 0 2 1
+  | 104 => d.p 0 2 2
+  | 105 => d.p 0 2 3
+  | 106 => d.p 0 2 4
+  | 107 => d.p 0 2 5
+  | 108 => d.p 0 2 6
+  | 109 => d.p 0 2 7
+  | 110 => d.p 0 2 8
+  | 111 => d.p 0 2 9
+  | 112 => d.p 0 3 1
+  | 113 => d.p 0 3 2
+  | 114 => d.p 0 3 3
+  | 115 => d.p 0 3 4
+  | 116 => d.p 0 3 5
+  | 117 => d.p 0 3 6
+  | 118 => d.p 0 3 7
+  | 119 => d.p 0 3 8
+  | 120 => d.p 0 3 9
+  | 121 => d.p 0 4 1
+  | 122 => d.p 0 4 2
+  | 123 => d.p 0 4 3
+  | 124 => d.p 0 4 4
+  | 125 => d.p 0 4 5
+  | 126 => d.p 0 4 6
+  | 127 => d.p 0 4 7
+  | 128 => d.p 0 4 8
+  | 129 => d.p 0 4 9
+  | 130 => d.p 1 2 0
+  | 131 => d.p 1 2 1
+  | 132 => d.p 1 2 10
+  | 133 => d.p 1 2 2
+  | 134 => d.p 1 2 3
+  | 135 => d.p 1 2 4
+  | 136 => d.p 1 2 5
+  | 137 => d.p 1 2 6
+  | 138 => d.p 1 2 7
+  | 139 => d.p 1 2 8
+  | 140 => d.p 1 2 9
+  | 141 => d.p 1 3 1
+  | 142 => d.p 1 3 2
+  | 143 => d.p 1 3 3
+  | 144 => d.p 1 3 4
+  | 145 => d.p 1 3 5
+  | 146 => d.p 1 3 6
+  | 147 => d.p 1 3 7
+  | 148 => d.p 1 3 8
+  | 149 => d.p 1 3 9
+  | 150 => d.p 1 4 1
+  | 151 => d.p 1 4 2
+  | 152 => d.p 1 4 3
+  | 153 => d.p 1 4 4
+  | 154 => d.p 1 4 5
+  | 155 => d.p 1 4 6
+  | 156 => d.p 1 4 7
+  | 157 => d.p 1 4 8
+  | 158 => d.p 1 4 9
+  | 159 => d.p 2 3 0
+  | 160 => d.p 2 3 1
+  | 161 => d.p 2 3 10
+  | 162 => d.p 2 3 2
+  | 163 => d.p 2 3 3
+  | 164 => d.p 2 3 4
+  | 165 => d.p 2 3 5
+  | 166 => d.p 2 3 6
+  | 167 => d.p 2 3 7
+  | 168 => d.p 2 3 8
+  | 169 => d.p 2 3 9
+  | 170 => d.p 2 4 1
+  | 171 => d.p 2 4 2
+  | 172 => d.p 2 4 3
+  | 173 => d.p 2 4 4
+  | 174 => d.p 2 4 5
+  | 175 => d.p 2 4 6
+  | 176 => d.p 2 4 7
+  | 177 => d.p 2 4 8
+  | 178 => d.p 2 4 9
+  | 179 => d.p 3 4 0
+  | 180 => d.p 3 4 1
+  | 181 => d.p 3 4 10
+  | 182 => d.p 3 4 2
+  | 183 => d.p 3 4 3
+  | 184 => d.p 3 4 4
+  | 185 => d.p 3 4 5
+  | 186 => d.p 3 4 6
+  | 187 => d.p 3 4 7
+  | 188 => d.p 3 4 8
+  | 189 => d.p 3 4 9
+  | _ => 0
+
 /- Straight-line arithmetic certificate for the empty intersection of the ten pair constraints.
 The indices name sample coordinates and cuts in the five diagrams. -/
 set_option maxHeartbeats 5000000 in
 -- Checking the arithmetic certificate requires many separate case splits.
 set_option maxRecDepth 32000 in
-private theorem incompatibleSamples (p : Nat → Nat)
- (ℎ0 : p 0 < p 94)
- (ℎ1 : p 94 < p 1)
- (ℎ2 : p 1 < p 95)
- (ℎ3 : p 95 < p 2)
- (ℎ4 : p 2 < p 96)
- (ℎ5 : p 96 < p 3)
- (ℎ6 : p 3 < p 97)
- (ℎ7 : p 97 < p 4)
- (ℎ8 : p 4 < p 98)
- (ℎ9 : p 98 < p 5)
- (ℎ10 : p 5 < p 99)
- (ℎ11 : p 99 < p 6)
- (ℎ12 : p 6 < p 100)
- (ℎ13 : p 100 < p 7)
- (ℎ14 : p 7 < p 101)
- (ℎ15 : p 101 < p 8)
- (ℎ16 : p 8 < p 102)
- (ℎ17 : p 102 < p 9)
- (ℎ18 : p 10 < p 103)
- (ℎ19 : p 103 < p 11)
- (ℎ20 : p 11 < p 104)
- (ℎ21 : p 104 < p 12)
- (ℎ22 : p 12 < p 105)
- (ℎ23 : p 105 < p 13)
- (ℎ24 : p 13 < p 106)
- (ℎ25 : p 106 < p 14)
- (ℎ26 : p 14 < p 107)
- (ℎ27 : p 107 < p 15)
- (ℎ28 : p 15 < p 108)
- (ℎ29 : p 108 < p 16)
- (ℎ30 : p 16 < p 109)
- (ℎ31 : p 109 < p 17)
- (ℎ32 : p 17 < p 110)
- (ℎ33 : p 110 < p 18)
- (ℎ34 : p 18 < p 111)
- (ℎ35 : p 111 < p 19)
- (ℎ36 : p 20 < p 112)
- (ℎ37 : p 112 < p 21)
- (ℎ38 : p 21 < p 113)
- (ℎ39 : p 113 < p 22)
- (ℎ40 : p 22 < p 114)
- (ℎ41 : p 114 < p 23)
- (ℎ42 : p 23 < p 115)
- (ℎ43 : p 115 < p 24)
- (ℎ44 : p 24 < p 116)
- (ℎ45 : p 116 < p 25)
- (ℎ46 : p 25 < p 117)
- (ℎ47 : p 117 < p 26)
- (ℎ48 : p 26 < p 118)
- (ℎ49 : p 118 < p 27)
- (ℎ50 : p 27 < p 119)
- (ℎ51 : p 119 < p 28)
- (ℎ52 : p 28 < p 120)
- (ℎ53 : p 120 < p 29)
- (ℎ54 : p 121 < p 30)
- (ℎ55 : p 30 < p 122)
- (ℎ56 : p 122 < p 31)
- (ℎ57 : p 31 < p 123)
- (ℎ58 : p 123 < p 32)
- (ℎ59 : p 32 < p 124)
- (ℎ60 : p 124 < p 33)
- (ℎ61 : p 33 < p 125)
- (ℎ62 : p 125 < p 34)
- (ℎ63 : p 34 < p 126)
- (ℎ64 : p 126 < p 35)
- (ℎ65 : p 35 < p 127)
- (ℎ66 : p 127 < p 36)
- (ℎ67 : p 36 < p 128)
- (ℎ68 : p 128 < p 37)
- (ℎ69 : p 37 < p 129)
- (ℎ70 : p 130 < p 38)
- (ℎ71 : p 38 < p 131)
- (ℎ72 : p 131 < p 39)
- (ℎ73 : p 39 < p 133)
- (ℎ74 : p 133 < p 40)
- (ℎ75 : p 40 < p 134)
- (ℎ76 : p 134 < p 41)
- (ℎ77 : p 41 < p 135)
- (ℎ78 : p 135 < p 42)
- (ℎ79 : p 42 < p 136)
- (ℎ80 : p 136 < p 43)
- (ℎ81 : p 43 < p 137)
- (ℎ82 : p 137 < p 44)
- (ℎ83 : p 44 < p 138)
- (ℎ84 : p 138 < p 45)
- (ℎ85 : p 45 < p 139)
- (ℎ86 : p 139 < p 46)
- (ℎ87 : p 46 < p 140)
- (ℎ88 : p 140 < p 47)
- (ℎ89 : p 47 < p 132)
- (ℎ90 : p 48 < p 141)
- (ℎ91 : p 141 < p 49)
- (ℎ92 : p 49 < p 142)
- (ℎ93 : p 142 < p 50)
- (ℎ94 : p 50 < p 143)
- (ℎ95 : p 143 < p 51)
- (ℎ96 : p 51 < p 144)
- (ℎ97 : p 144 < p 52)
- (ℎ98 : p 52 < p 145)
- (ℎ99 : p 145 < p 53)
- (ℎ100 : p 53 < p 146)
- (ℎ101 : p 146 < p 54)
- (ℎ102 : p 54 < p 147)
- (ℎ103 : p 147 < p 55)
- (ℎ104 : p 55 < p 148)
- (ℎ105 : p 148 < p 56)
- (ℎ106 : p 56 < p 149)
- (ℎ107 : p 149 < p 57)
- (ℎ108 : p 150 < p 58)
- (ℎ109 : p 58 < p 151)
- (ℎ110 : p 151 < p 59)
- (ℎ111 : p 59 < p 152)
- (ℎ112 : p 152 < p 60)
- (ℎ113 : p 60 < p 153)
- (ℎ114 : p 153 < p 61)
- (ℎ115 : p 61 < p 154)
- (ℎ116 : p 154 < p 62)
- (ℎ117 : p 62 < p 155)
- (ℎ118 : p 155 < p 63)
- (ℎ119 : p 63 < p 156)
- (ℎ120 : p 156 < p 64)
- (ℎ121 : p 64 < p 157)
- (ℎ122 : p 157 < p 65)
- (ℎ123 : p 65 < p 158)
- (ℎ124 : p 159 < p 66)
- (ℎ125 : p 66 < p 160)
- (ℎ126 : p 160 < p 67)
- (ℎ127 : p 67 < p 162)
- (ℎ128 : p 162 < p 68)
- (ℎ129 : p 68 < p 163)
- (ℎ130 : p 163 < p 69)
- (ℎ131 : p 69 < p 164)
- (ℎ132 : p 164 < p 70)
- (ℎ133 : p 70 < p 165)
- (ℎ134 : p 165 < p 71)
- (ℎ135 : p 71 < p 166)
- (ℎ136 : p 166 < p 72)
- (ℎ137 : p 72 < p 167)
- (ℎ138 : p 167 < p 73)
- (ℎ139 : p 73 < p 168)
- (ℎ140 : p 168 < p 74)
- (ℎ141 : p 74 < p 169)
- (ℎ142 : p 169 < p 75)
- (ℎ143 : p 75 < p 161)
- (ℎ144 : p 170 < p 76)
- (ℎ145 : p 76 < p 171)
- (ℎ146 : p 171 < p 77)
- (ℎ147 : p 77 < p 172)
- (ℎ148 : p 172 < p 78)
- (ℎ149 : p 78 < p 173)
- (ℎ150 : p 173 < p 79)
- (ℎ151 : p 79 < p 174)
- (ℎ152 : p 174 < p 80)
- (ℎ153 : p 80 < p 175)
- (ℎ154 : p 175 < p 81)
- (ℎ155 : p 81 < p 176)
- (ℎ156 : p 176 < p 82)
- (ℎ157 : p 82 < p 177)
- (ℎ158 : p 177 < p 83)
- (ℎ159 : p 83 < p 178)
- (ℎ160 : p 179 < p 84)
- (ℎ161 : p 84 < p 180)
- (ℎ162 : p 180 < p 85)
- (ℎ163 : p 85 < p 182)
- (ℎ164 : p 182 < p 86)
- (ℎ165 : p 86 < p 183)
- (ℎ166 : p 183 < p 87)
- (ℎ167 : p 87 < p 184)
- (ℎ168 : p 184 < p 88)
- (ℎ169 : p 88 < p 185)
- (ℎ170 : p 185 < p 89)
- (ℎ171 : p 89 < p 186)
- (ℎ172 : p 186 < p 90)
- (ℎ173 : p 90 < p 187)
- (ℎ174 : p 187 < p 91)
- (ℎ175 : p 91 < p 188)
- (ℎ176 : p 188 < p 92)
- (ℎ177 : p 92 < p 189)
- (ℎ178 : p 189 < p 93)
- (ℎ179 : p 93 < p 181)
- (ℎ180 : (p 104 < p 0 ∨ (p 1 < p 104 ∧ p 104 < p 2) ∨ (p 3 < p 104 ∧ p 104 < p 4) ∨
-     (p 5 < p 104 ∧ p 104 < p 6) ∨ (p 7 < p 104 ∧ p 104 < p 8) ∨ p 9 < p 104))
- (ℎ181 : (p 110 < p 0 ∨ (p 1 < p 110 ∧ p 110 < p 2) ∨ (p 3 < p 110 ∧ p 110 < p 4) ∨
-     (p 5 < p 110 ∧ p 110 < p 6) ∨ (p 7 < p 110 ∧ p 110 < p 8) ∨ p 9 < p 110))
- (ℎ182 : (p 113 < p 0 ∨ (p 1 < p 113 ∧ p 113 < p 2) ∨ (p 3 < p 113 ∧ p 113 < p 4) ∨
-     (p 5 < p 113 ∧ p 113 < p 6) ∨ (p 7 < p 113 ∧ p 113 < p 8) ∨ p 9 < p 113))
- (ℎ183 : (p 119 < p 0 ∨ (p 1 < p 119 ∧ p 119 < p 2) ∨ (p 3 < p 119 ∧ p 119 < p 4) ∨
-     (p 5 < p 119 ∧ p 119 < p 6) ∨ (p 7 < p 119 ∧ p 119 < p 8) ∨ p 9 < p 119))
- (ℎ184 : (p 124 < p 0 ∨ (p 3 < p 124 ∧ p 124 < p 4) ∨ (p 5 < p 124 ∧ p 124 < p 6) ∨ p 9 < p 124))
- (ℎ185 : ((p 0 < p 130 ∧ p 130 < p 1) ∨ (p 8 < p 130 ∧ p 130 < p 9)))
- (ℎ186 : ((p 0 < p 132 ∧ p 132 < p 1) ∨ (p 8 < p 132 ∧ p 132 < p 9)))
- (ℎ187 : ((p 0 < p 153 ∧ p 153 < p 1) ∨ (p 8 < p 153 ∧ p 153 < p 9)))
- (ℎ188 : ((p 0 < p 155 ∧ p 155 < p 1) ∨ (p 8 < p 155 ∧ p 155 < p 9)))
- (ℎ189 : (p 95 < p 10 ∨ (p 11 < p 95 ∧ p 95 < p 12) ∨ (p 13 < p 95 ∧ p 95 < p 14) ∨
-     (p 15 < p 95 ∧ p 95 < p 16) ∨ (p 17 < p 95 ∧ p 95 < p 18) ∨ p 19 < p 95))
- (ℎ190 : (p 101 < p 10 ∨ (p 11 < p 101 ∧ p 101 < p 12) ∨ (p 13 < p 101 ∧ p 101 < p 14) ∨
-     (p 15 < p 101 ∧ p 101 < p 16) ∨ (p 17 < p 101 ∧ p 101 < p 18) ∨ p 19 < p 101))
- (ℎ191 : (p 113 < p 10 ∨ (p 11 < p 113 ∧ p 113 < p 12) ∨ (p 13 < p 113 ∧ p 113 < p 14) ∨
-     (p 15 < p 113 ∧ p 113 < p 16) ∨ (p 17 < p 113 ∧ p 113 < p 18) ∨ p 19 < p 113))
- (ℎ192 : (p 115 < p 10 ∨ (p 13 < p 115 ∧ p 115 < p 14) ∨ (p 15 < p 115 ∧ p 115 < p 16) ∨
-     p 19 < p 115))
- (ℎ193 : (p 117 < p 10 ∨ (p 13 < p 117 ∧ p 117 < p 14) ∨ (p 15 < p 117 ∧ p 117 < p 16) ∨
-     p 19 < p 117))
- (ℎ194 : (p 119 < p 10 ∨ (p 11 < p 119 ∧ p 119 < p 12) ∨ (p 13 < p 119 ∧ p 119 < p 14) ∨
-     (p 15 < p 119 ∧ p 119 < p 16) ∨ (p 17 < p 119 ∧ p 119 < p 18) ∨ p 19 < p 119))
- (ℎ195 : ((p 10 < p 159 ∧ p 159 < p 11) ∨ (p 18 < p 159 ∧ p 159 < p 19)))
- (ℎ196 : ((p 10 < p 161 ∧ p 161 < p 11) ∨ (p 18 < p 161 ∧ p 161 < p 19)))
- (ℎ197 : ((p 10 < p 173 ∧ p 173 < p 11) ∨ (p 18 < p 173 ∧ p 173 < p 19)))
- (ℎ198 : ((p 10 < p 175 ∧ p 175 < p 11) ∨ (p 18 < p 175 ∧ p 175 < p 19)))
- (ℎ199 : (p 95 < p 20 ∨ (p 21 < p 95 ∧ p 95 < p 22) ∨ (p 23 < p 95 ∧ p 95 < p 24) ∨
-     (p 25 < p 95 ∧ p 95 < p 26) ∨ (p 27 < p 95 ∧ p 95 < p 28) ∨ p 29 < p 95))
- (ℎ200 : (p 101 < p 20 ∨ (p 21 < p 101 ∧ p 101 < p 22) ∨ (p 23 < p 101 ∧ p 101 < p 24) ∨
-     (p 25 < p 101 ∧ p 101 < p 26) ∨ (p 27 < p 101 ∧ p 101 < p 28) ∨ p 29 < p 101))
- (ℎ201 : (p 124 < p 20 ∨ (p 23 < p 124 ∧ p 124 < p 24) ∨ (p 25 < p 124 ∧ p 124 < p 26) ∨
-     p 29 < p 124))
- (ℎ202 : (p 126 < p 20 ∨ (p 23 < p 126 ∧ p 126 < p 24) ∨ (p 25 < p 126 ∧ p 126 < p 26) ∨
-     p 29 < p 126))
- (ℎ203 : ((p 20 < p 179 ∧ p 179 < p 21) ∨ (p 28 < p 179 ∧ p 179 < p 29)))
- (ℎ204 : ((p 20 < p 184 ∧ p 184 < p 21) ∨ (p 28 < p 184 ∧ p 184 < p 29)))
- (ℎ205 : ((p 20 < p 186 ∧ p 186 < p 21) ∨ (p 28 < p 186 ∧ p 186 < p 29)))
- (ℎ206 : ((p 20 < p 181 ∧ p 181 < p 21) ∨ (p 28 < p 181 ∧ p 181 < p 29)))
- (ℎ207 : (p 96 < p 38 ∨ (p 39 < p 96 ∧ p 96 < p 40) ∨ (p 41 < p 96 ∧ p 96 < p 42) ∨
-     (p 43 < p 96 ∧ p 96 < p 44) ∨ (p 45 < p 96 ∧ p 96 < p 46) ∨ p 47 < p 96))
- (ℎ208 : (p 100 < p 38 ∨ (p 39 < p 100 ∧ p 100 < p 40) ∨ (p 41 < p 100 ∧ p 100 < p 42) ∨
-     (p 43 < p 100 ∧ p 100 < p 44) ∨ (p 45 < p 100 ∧ p 100 < p 46) ∨ p 47 < p 100))
- (ℎ209 : (p 142 < p 38 ∨ (p 39 < p 142 ∧ p 142 < p 40) ∨ (p 41 < p 142 ∧ p 142 < p 42) ∨
-     (p 43 < p 142 ∧ p 142 < p 44) ∨ (p 45 < p 142 ∧ p 142 < p 46) ∨ p 47 < p 142))
- (ℎ210 : (p 148 < p 38 ∨ (p 39 < p 148 ∧ p 148 < p 40) ∨ (p 41 < p 148 ∧ p 148 < p 42) ∨
-     (p 43 < p 148 ∧ p 148 < p 44) ∨ (p 45 < p 148 ∧ p 148 < p 46) ∨ p 47 < p 148))
- (ℎ211 : ((p 38 < p 159 ∧ p 159 < p 39) ∨ (p 46 < p 159 ∧ p 159 < p 47)))
- (ℎ212 : ((p 38 < p 164 ∧ p 164 < p 39) ∨ (p 46 < p 164 ∧ p 164 < p 47)))
- (ℎ213 : ((p 38 < p 166 ∧ p 166 < p 39) ∨ (p 46 < p 166 ∧ p 166 < p 47)))
- (ℎ214 : ((p 38 < p 161 ∧ p 161 < p 39) ∨ (p 46 < p 161 ∧ p 161 < p 47)))
- (ℎ215 : ((p 38 < p 173 ∧ p 173 < p 39) ∨ (p 46 < p 173 ∧ p 173 < p 47)))
- (ℎ216 : ((p 38 < p 175 ∧ p 175 < p 39) ∨ (p 46 < p 175 ∧ p 175 < p 47)))
- (ℎ217 : (p 96 < p 48 ∨ (p 49 < p 96 ∧ p 96 < p 50) ∨ (p 51 < p 96 ∧ p 96 < p 52) ∨
-     (p 53 < p 96 ∧ p 96 < p 54) ∨ (p 55 < p 96 ∧ p 96 < p 56) ∨ p 57 < p 96))
- (ℎ218 : (p 100 < p 48 ∨ (p 49 < p 100 ∧ p 100 < p 50) ∨ (p 51 < p 100 ∧ p 100 < p 52) ∨
-     (p 53 < p 100 ∧ p 100 < p 54) ∨ (p 55 < p 100 ∧ p 100 < p 56) ∨ p 57 < p 100))
- (ℎ219 : (p 153 < p 48 ∨ (p 51 < p 153 ∧ p 153 < p 52) ∨ (p 53 < p 153 ∧ p 153 < p 54) ∨
-     p 57 < p 153))
- (ℎ220 : (p 155 < p 48 ∨ (p 51 < p 155 ∧ p 155 < p 52) ∨ (p 53 < p 155 ∧ p 155 < p 54) ∨
-     p 57 < p 155))
- (ℎ221 : ((p 48 < p 179 ∧ p 179 < p 49) ∨ (p 56 < p 179 ∧ p 179 < p 57)))
- (ℎ222 : ((p 48 < p 184 ∧ p 184 < p 49) ∨ (p 56 < p 184 ∧ p 184 < p 57)))
- (ℎ223 : ((p 48 < p 186 ∧ p 186 < p 49) ∨ (p 56 < p 186 ∧ p 186 < p 57)))
- (ℎ224 : ((p 48 < p 181 ∧ p 181 < p 49) ∨ (p 56 < p 181 ∧ p 181 < p 57)))
- (ℎ225 : (p 105 < p 66 ∨ (p 67 < p 105 ∧ p 105 < p 68) ∨ (p 69 < p 105 ∧ p 105 < p 70) ∨
-     (p 71 < p 105 ∧ p 105 < p 72) ∨ (p 73 < p 105 ∧ p 105 < p 74) ∨ p 75 < p 105))
- (ℎ226 : (p 109 < p 66 ∨ (p 67 < p 109 ∧ p 109 < p 68) ∨ (p 69 < p 109 ∧ p 109 < p 70) ∨
-     (p 71 < p 109 ∧ p 109 < p 72) ∨ (p 73 < p 109 ∧ p 109 < p 74) ∨ p 75 < p 109))
- (ℎ227 : (p 173 < p 66 ∨ (p 69 < p 173 ∧ p 173 < p 70) ∨ (p 71 < p 173 ∧ p 173 < p 72) ∨
-     p 75 < p 173))
- (ℎ228 : (p 175 < p 66 ∨ (p 69 < p 175 ∧ p 175 < p 70) ∨ (p 71 < p 175 ∧ p 175 < p 72) ∨
-     p 75 < p 175))
- (ℎ229 : ((p 66 < p 116 ∧ p 116 < p 67) ∨ (p 68 < p 116 ∧ p 116 < p 69) ∨
-     (p 70 < p 116 ∧ p 116 < p 71) ∨ (p 72 < p 116 ∧ p 116 < p 73) ∨ (p 74 < p 116 ∧ p 116 < p 75)))
- (ℎ230 : ((p 66 < p 143 ∧ p 143 < p 67) ∨ (p 68 < p 143 ∧ p 143 < p 69) ∨
-     (p 70 < p 143 ∧ p 143 < p 71) ∨ (p 72 < p 143 ∧ p 143 < p 73) ∨ (p 74 < p 143 ∧ p 143 < p 75)))
- (ℎ231 : ((p 66 < p 147 ∧ p 147 < p 67) ∨ (p 68 < p 147 ∧ p 147 < p 69) ∨
-     (p 70 < p 147 ∧ p 147 < p 71) ∨ (p 72 < p 147 ∧ p 147 < p 73) ∨ (p 74 < p 147 ∧ p 147 < p 75)))
- (ℎ232 : ((p 66 < p 179 ∧ p 179 < p 67) ∨ (p 74 < p 179 ∧ p 179 < p 75)))
- (ℎ233 : ((p 66 < p 184 ∧ p 184 < p 67) ∨ (p 74 < p 184 ∧ p 184 < p 75)))
- (ℎ234 : ((p 66 < p 186 ∧ p 186 < p 67) ∨ (p 74 < p 186 ∧ p 186 < p 75)))
- (ℎ235 : ((p 66 < p 181 ∧ p 181 < p 67) ∨ (p 74 < p 181 ∧ p 181 < p 75)))
- (ℎ236 : (p 114 < p 84 ∨ (p 85 < p 114 ∧ p 114 < p 86) ∨ (p 87 < p 114 ∧ p 114 < p 88) ∨
-     (p 89 < p 114 ∧ p 114 < p 90) ∨ (p 91 < p 114 ∧ p 114 < p 92) ∨ p 93 < p 114))
- (ℎ237 : (p 118 < p 84 ∨ (p 85 < p 118 ∧ p 118 < p 86) ∨ (p 87 < p 118 ∧ p 118 < p 88) ∨
-     (p 89 < p 118 ∧ p 118 < p 90) ∨ (p 91 < p 118 ∧ p 118 < p 92) ∨ p 93 < p 118))
- (ℎ238 : (p 143 < p 84 ∨ (p 85 < p 143 ∧ p 143 < p 86) ∨ (p 87 < p 143 ∧ p 143 < p 88) ∨
-     (p 89 < p 143 ∧ p 143 < p 90) ∨ (p 91 < p 143 ∧ p 143 < p 92) ∨ p 93 < p 143))
- (ℎ239 : (p 147 < p 84 ∨ (p 85 < p 147 ∧ p 147 < p 86) ∨ (p 87 < p 147 ∧ p 147 < p 88) ∨
-     (p 89 < p 147 ∧ p 147 < p 90) ∨ (p 91 < p 147 ∧ p 147 < p 92) ∨ p 93 < p 147))
- (ℎ240 : ((p 84 < p 121 ∧ p 121 < p 85) ∨ (p 92 < p 121 ∧ p 121 < p 93)))
- (ℎ241 : ((p 84 < p 125 ∧ p 125 < p 85) ∨ (p 86 < p 125 ∧ p 125 < p 87) ∨
-     (p 88 < p 125 ∧ p 125 < p 89) ∨ (p 90 < p 125 ∧ p 125 < p 91) ∨ (p 92 < p 125 ∧ p 125 < p 93)))
- (ℎ242 : ((p 84 < p 129 ∧ p 129 < p 85) ∨ (p 92 < p 129 ∧ p 129 < p 93)))
- (ℎ243 : ((p 84 < p 150 ∧ p 150 < p 85) ∨ (p 92 < p 150 ∧ p 150 < p 93)))
- (ℎ244 : ((p 84 < p 154 ∧ p 154 < p 85) ∨ (p 86 < p 154 ∧ p 154 < p 87) ∨
-     (p 88 < p 154 ∧ p 154 < p 89) ∨ (p 90 < p 154 ∧ p 154 < p 91) ∨ (p 92 < p 154 ∧ p 154 < p 93)))
- (ℎ245 : ((p 84 < p 158 ∧ p 158 < p 85) ∨ (p 92 < p 158 ∧ p 158 < p 93)))
- (ℎ246 : ((p 84 < p 170 ∧ p 170 < p 85) ∨ (p 92 < p 170 ∧ p 170 < p 93)))
- (ℎ247 : ((p 84 < p 174 ∧ p 174 < p 85) ∨ (p 86 < p 174 ∧ p 174 < p 87) ∨
-     (p 88 < p 174 ∧ p 174 < p 89) ∨ (p 90 < p 174 ∧ p 174 < p 91) ∨ (p 92 < p 174 ∧ p 174 < p 93)))
- (ℎ248 : ((p 84 < p 178 ∧ p 178 < p 85) ∨ (p 92 < p 178 ∧ p 178 < p 93)))
-: False := by
+private theorem fiveRunsImpossible (d : FiveRuns) : False := by
+  let p := d.value
+  -- Compare samples with adjacent cuts in their own diagrams.
+  have ℎ0 : p 0 < p 94 := d.after 0 1 0 (by decide)
+  have ℎ1 : p 94 < p 1 := d.before 0 1 1 (by decide)
+  have ℎ2 : p 1 < p 95 := d.after 0 1 1 (by decide)
+  have ℎ3 : p 95 < p 2 := d.before 0 1 2 (by decide)
+  have ℎ4 : p 2 < p 96 := d.after 0 1 2 (by decide)
+  have ℎ5 : p 96 < p 3 := d.before 0 1 3 (by decide)
+  have ℎ6 : p 3 < p 97 := d.after 0 1 3 (by decide)
+  have ℎ7 : p 97 < p 4 := d.before 0 1 4 (by decide)
+  have ℎ8 : p 4 < p 98 := d.after 0 1 4 (by decide)
+  have ℎ9 : p 98 < p 5 := d.before 0 1 5 (by decide)
+  have ℎ10 : p 5 < p 99 := d.after 0 1 5 (by decide)
+  have ℎ11 : p 99 < p 6 := d.before 0 1 6 (by decide)
+  have ℎ12 : p 6 < p 100 := d.after 0 1 6 (by decide)
+  have ℎ13 : p 100 < p 7 := d.before 0 1 7 (by decide)
+  have ℎ14 : p 7 < p 101 := d.after 0 1 7 (by decide)
+  have ℎ15 : p 101 < p 8 := d.before 0 1 8 (by decide)
+  have ℎ16 : p 8 < p 102 := d.after 0 1 8 (by decide)
+  have ℎ17 : p 102 < p 9 := d.before 0 1 9 (by decide)
+  have ℎ18 : p 10 < p 103 := d.after 0 2 0 (by decide)
+  have ℎ19 : p 103 < p 11 := d.before 0 2 1 (by decide)
+  have ℎ20 : p 11 < p 104 := d.after 0 2 1 (by decide)
+  have ℎ21 : p 104 < p 12 := d.before 0 2 2 (by decide)
+  have ℎ22 : p 12 < p 105 := d.after 0 2 2 (by decide)
+  have ℎ23 : p 105 < p 13 := d.before 0 2 3 (by decide)
+  have ℎ24 : p 13 < p 106 := d.after 0 2 3 (by decide)
+  have ℎ25 : p 106 < p 14 := d.before 0 2 4 (by decide)
+  have ℎ26 : p 14 < p 107 := d.after 0 2 4 (by decide)
+  have ℎ27 : p 107 < p 15 := d.before 0 2 5 (by decide)
+  have ℎ28 : p 15 < p 108 := d.after 0 2 5 (by decide)
+  have ℎ29 : p 108 < p 16 := d.before 0 2 6 (by decide)
+  have ℎ30 : p 16 < p 109 := d.after 0 2 6 (by decide)
+  have ℎ31 : p 109 < p 17 := d.before 0 2 7 (by decide)
+  have ℎ32 : p 17 < p 110 := d.after 0 2 7 (by decide)
+  have ℎ33 : p 110 < p 18 := d.before 0 2 8 (by decide)
+  have ℎ34 : p 18 < p 111 := d.after 0 2 8 (by decide)
+  have ℎ35 : p 111 < p 19 := d.before 0 2 9 (by decide)
+  have ℎ36 : p 20 < p 112 := d.after 0 3 0 (by decide)
+  have ℎ37 : p 112 < p 21 := d.before 0 3 1 (by decide)
+  have ℎ38 : p 21 < p 113 := d.after 0 3 1 (by decide)
+  have ℎ39 : p 113 < p 22 := d.before 0 3 2 (by decide)
+  have ℎ40 : p 22 < p 114 := d.after 0 3 2 (by decide)
+  have ℎ41 : p 114 < p 23 := d.before 0 3 3 (by decide)
+  have ℎ42 : p 23 < p 115 := d.after 0 3 3 (by decide)
+  have ℎ43 : p 115 < p 24 := d.before 0 3 4 (by decide)
+  have ℎ44 : p 24 < p 116 := d.after 0 3 4 (by decide)
+  have ℎ45 : p 116 < p 25 := d.before 0 3 5 (by decide)
+  have ℎ46 : p 25 < p 117 := d.after 0 3 5 (by decide)
+  have ℎ47 : p 117 < p 26 := d.before 0 3 6 (by decide)
+  have ℎ48 : p 26 < p 118 := d.after 0 3 6 (by decide)
+  have ℎ49 : p 118 < p 27 := d.before 0 3 7 (by decide)
+  have ℎ50 : p 27 < p 119 := d.after 0 3 7 (by decide)
+  have ℎ51 : p 119 < p 28 := d.before 0 3 8 (by decide)
+  have ℎ52 : p 28 < p 120 := d.after 0 3 8 (by decide)
+  have ℎ53 : p 120 < p 29 := d.before 0 3 9 (by decide)
+  have ℎ54 : p 121 < p 30 := d.before 0 4 1 (by decide)
+  have ℎ55 : p 30 < p 122 := d.after 0 4 1 (by decide)
+  have ℎ56 : p 122 < p 31 := d.before 0 4 2 (by decide)
+  have ℎ57 : p 31 < p 123 := d.after 0 4 2 (by decide)
+  have ℎ58 : p 123 < p 32 := d.before 0 4 3 (by decide)
+  have ℎ59 : p 32 < p 124 := d.after 0 4 3 (by decide)
+  have ℎ60 : p 124 < p 33 := d.before 0 4 4 (by decide)
+  have ℎ61 : p 33 < p 125 := d.after 0 4 4 (by decide)
+  have ℎ62 : p 125 < p 34 := d.before 0 4 5 (by decide)
+  have ℎ63 : p 34 < p 126 := d.after 0 4 5 (by decide)
+  have ℎ64 : p 126 < p 35 := d.before 0 4 6 (by decide)
+  have ℎ65 : p 35 < p 127 := d.after 0 4 6 (by decide)
+  have ℎ66 : p 127 < p 36 := d.before 0 4 7 (by decide)
+  have ℎ67 : p 36 < p 128 := d.after 0 4 7 (by decide)
+  have ℎ68 : p 128 < p 37 := d.before 0 4 8 (by decide)
+  have ℎ69 : p 37 < p 129 := d.after 0 4 8 (by decide)
+  have ℎ70 : p 130 < p 38 := d.before 1 2 0 (by decide)
+  have ℎ71 : p 38 < p 131 := d.after 1 2 0 (by decide)
+  have ℎ72 : p 131 < p 39 := d.before 1 2 1 (by decide)
+  have ℎ73 : p 39 < p 133 := d.after 1 2 1 (by decide)
+  have ℎ74 : p 133 < p 40 := d.before 1 2 2 (by decide)
+  have ℎ75 : p 40 < p 134 := d.after 1 2 2 (by decide)
+  have ℎ76 : p 134 < p 41 := d.before 1 2 3 (by decide)
+  have ℎ77 : p 41 < p 135 := d.after 1 2 3 (by decide)
+  have ℎ78 : p 135 < p 42 := d.before 1 2 4 (by decide)
+  have ℎ79 : p 42 < p 136 := d.after 1 2 4 (by decide)
+  have ℎ80 : p 136 < p 43 := d.before 1 2 5 (by decide)
+  have ℎ81 : p 43 < p 137 := d.after 1 2 5 (by decide)
+  have ℎ82 : p 137 < p 44 := d.before 1 2 6 (by decide)
+  have ℎ83 : p 44 < p 138 := d.after 1 2 6 (by decide)
+  have ℎ84 : p 138 < p 45 := d.before 1 2 7 (by decide)
+  have ℎ85 : p 45 < p 139 := d.after 1 2 7 (by decide)
+  have ℎ86 : p 139 < p 46 := d.before 1 2 8 (by decide)
+  have ℎ87 : p 46 < p 140 := d.after 1 2 8 (by decide)
+  have ℎ88 : p 140 < p 47 := d.before 1 2 9 (by decide)
+  have ℎ89 : p 47 < p 132 := d.after 1 2 9 (by decide)
+  have ℎ90 : p 48 < p 141 := d.after 1 3 0 (by decide)
+  have ℎ91 : p 141 < p 49 := d.before 1 3 1 (by decide)
+  have ℎ92 : p 49 < p 142 := d.after 1 3 1 (by decide)
+  have ℎ93 : p 142 < p 50 := d.before 1 3 2 (by decide)
+  have ℎ94 : p 50 < p 143 := d.after 1 3 2 (by decide)
+  have ℎ95 : p 143 < p 51 := d.before 1 3 3 (by decide)
+  have ℎ96 : p 51 < p 144 := d.after 1 3 3 (by decide)
+  have ℎ97 : p 144 < p 52 := d.before 1 3 4 (by decide)
+  have ℎ98 : p 52 < p 145 := d.after 1 3 4 (by decide)
+  have ℎ99 : p 145 < p 53 := d.before 1 3 5 (by decide)
+  have ℎ100 : p 53 < p 146 := d.after 1 3 5 (by decide)
+  have ℎ101 : p 146 < p 54 := d.before 1 3 6 (by decide)
+  have ℎ102 : p 54 < p 147 := d.after 1 3 6 (by decide)
+  have ℎ103 : p 147 < p 55 := d.before 1 3 7 (by decide)
+  have ℎ104 : p 55 < p 148 := d.after 1 3 7 (by decide)
+  have ℎ105 : p 148 < p 56 := d.before 1 3 8 (by decide)
+  have ℎ106 : p 56 < p 149 := d.after 1 3 8 (by decide)
+  have ℎ107 : p 149 < p 57 := d.before 1 3 9 (by decide)
+  have ℎ108 : p 150 < p 58 := d.before 1 4 1 (by decide)
+  have ℎ109 : p 58 < p 151 := d.after 1 4 1 (by decide)
+  have ℎ110 : p 151 < p 59 := d.before 1 4 2 (by decide)
+  have ℎ111 : p 59 < p 152 := d.after 1 4 2 (by decide)
+  have ℎ112 : p 152 < p 60 := d.before 1 4 3 (by decide)
+  have ℎ113 : p 60 < p 153 := d.after 1 4 3 (by decide)
+  have ℎ114 : p 153 < p 61 := d.before 1 4 4 (by decide)
+  have ℎ115 : p 61 < p 154 := d.after 1 4 4 (by decide)
+  have ℎ116 : p 154 < p 62 := d.before 1 4 5 (by decide)
+  have ℎ117 : p 62 < p 155 := d.after 1 4 5 (by decide)
+  have ℎ118 : p 155 < p 63 := d.before 1 4 6 (by decide)
+  have ℎ119 : p 63 < p 156 := d.after 1 4 6 (by decide)
+  have ℎ120 : p 156 < p 64 := d.before 1 4 7 (by decide)
+  have ℎ121 : p 64 < p 157 := d.after 1 4 7 (by decide)
+  have ℎ122 : p 157 < p 65 := d.before 1 4 8 (by decide)
+  have ℎ123 : p 65 < p 158 := d.after 1 4 8 (by decide)
+  have ℎ124 : p 159 < p 66 := d.before 2 3 0 (by decide)
+  have ℎ125 : p 66 < p 160 := d.after 2 3 0 (by decide)
+  have ℎ126 : p 160 < p 67 := d.before 2 3 1 (by decide)
+  have ℎ127 : p 67 < p 162 := d.after 2 3 1 (by decide)
+  have ℎ128 : p 162 < p 68 := d.before 2 3 2 (by decide)
+  have ℎ129 : p 68 < p 163 := d.after 2 3 2 (by decide)
+  have ℎ130 : p 163 < p 69 := d.before 2 3 3 (by decide)
+  have ℎ131 : p 69 < p 164 := d.after 2 3 3 (by decide)
+  have ℎ132 : p 164 < p 70 := d.before 2 3 4 (by decide)
+  have ℎ133 : p 70 < p 165 := d.after 2 3 4 (by decide)
+  have ℎ134 : p 165 < p 71 := d.before 2 3 5 (by decide)
+  have ℎ135 : p 71 < p 166 := d.after 2 3 5 (by decide)
+  have ℎ136 : p 166 < p 72 := d.before 2 3 6 (by decide)
+  have ℎ137 : p 72 < p 167 := d.after 2 3 6 (by decide)
+  have ℎ138 : p 167 < p 73 := d.before 2 3 7 (by decide)
+  have ℎ139 : p 73 < p 168 := d.after 2 3 7 (by decide)
+  have ℎ140 : p 168 < p 74 := d.before 2 3 8 (by decide)
+  have ℎ141 : p 74 < p 169 := d.after 2 3 8 (by decide)
+  have ℎ142 : p 169 < p 75 := d.before 2 3 9 (by decide)
+  have ℎ143 : p 75 < p 161 := d.after 2 3 9 (by decide)
+  have ℎ144 : p 170 < p 76 := d.before 2 4 1 (by decide)
+  have ℎ145 : p 76 < p 171 := d.after 2 4 1 (by decide)
+  have ℎ146 : p 171 < p 77 := d.before 2 4 2 (by decide)
+  have ℎ147 : p 77 < p 172 := d.after 2 4 2 (by decide)
+  have ℎ148 : p 172 < p 78 := d.before 2 4 3 (by decide)
+  have ℎ149 : p 78 < p 173 := d.after 2 4 3 (by decide)
+  have ℎ150 : p 173 < p 79 := d.before 2 4 4 (by decide)
+  have ℎ151 : p 79 < p 174 := d.after 2 4 4 (by decide)
+  have ℎ152 : p 174 < p 80 := d.before 2 4 5 (by decide)
+  have ℎ153 : p 80 < p 175 := d.after 2 4 5 (by decide)
+  have ℎ154 : p 175 < p 81 := d.before 2 4 6 (by decide)
+  have ℎ155 : p 81 < p 176 := d.after 2 4 6 (by decide)
+  have ℎ156 : p 176 < p 82 := d.before 2 4 7 (by decide)
+  have ℎ157 : p 82 < p 177 := d.after 2 4 7 (by decide)
+  have ℎ158 : p 177 < p 83 := d.before 2 4 8 (by decide)
+  have ℎ159 : p 83 < p 178 := d.after 2 4 8 (by decide)
+  have ℎ160 : p 179 < p 84 := d.before 3 4 0 (by decide)
+  have ℎ161 : p 84 < p 180 := d.after 3 4 0 (by decide)
+  have ℎ162 : p 180 < p 85 := d.before 3 4 1 (by decide)
+  have ℎ163 : p 85 < p 182 := d.after 3 4 1 (by decide)
+  have ℎ164 : p 182 < p 86 := d.before 3 4 2 (by decide)
+  have ℎ165 : p 86 < p 183 := d.after 3 4 2 (by decide)
+  have ℎ166 : p 183 < p 87 := d.before 3 4 3 (by decide)
+  have ℎ167 : p 87 < p 184 := d.after 3 4 3 (by decide)
+  have ℎ168 : p 184 < p 88 := d.before 3 4 4 (by decide)
+  have ℎ169 : p 88 < p 185 := d.after 3 4 4 (by decide)
+  have ℎ170 : p 185 < p 89 := d.before 3 4 5 (by decide)
+  have ℎ171 : p 89 < p 186 := d.after 3 4 5 (by decide)
+  have ℎ172 : p 186 < p 90 := d.before 3 4 6 (by decide)
+  have ℎ173 : p 90 < p 187 := d.after 3 4 6 (by decide)
+  have ℎ174 : p 187 < p 91 := d.before 3 4 7 (by decide)
+  have ℎ175 : p 91 < p 188 := d.after 3 4 7 (by decide)
+  have ℎ176 : p 188 < p 92 := d.before 3 4 8 (by decide)
+  have ℎ177 : p 92 < p 189 := d.after 3 4 8 (by decide)
+  have ℎ178 : p 189 < p 93 := d.before 3 4 9 (by decide)
+  have ℎ179 : p 93 < p 181 := d.after 3 4 9 (by decide)
+  -- In other diagrams, place selected samples in slots belonging to the same vertex.
+  have ℎ180 : (p 104 < p 0 ∨ (p 1 < p 104 ∧ p 104 < p 2) ∨ (p 3 < p 104 ∧ p 104 < p 4) ∨
+      (p 5 < p 104 ∧ p 104 < p 6) ∨ (p 7 < p 104 ∧ p 104 < p 8) ∨ p 9 < p 104) :=
+    d.left 0 2 0 1 2 (by decide) (by decide) (by decide)
+  have ℎ181 : (p 110 < p 0 ∨ (p 1 < p 110 ∧ p 110 < p 2) ∨ (p 3 < p 110 ∧ p 110 < p 4) ∨
+      (p 5 < p 110 ∧ p 110 < p 6) ∨ (p 7 < p 110 ∧ p 110 < p 8) ∨ p 9 < p 110) :=
+    d.left 0 2 0 1 8 (by decide) (by decide) (by decide)
+  have ℎ182 : (p 113 < p 0 ∨ (p 1 < p 113 ∧ p 113 < p 2) ∨ (p 3 < p 113 ∧ p 113 < p 4) ∨
+      (p 5 < p 113 ∧ p 113 < p 6) ∨ (p 7 < p 113 ∧ p 113 < p 8) ∨ p 9 < p 113) :=
+    d.left 0 3 0 1 2 (by decide) (by decide) (by decide)
+  have ℎ183 : (p 119 < p 0 ∨ (p 1 < p 119 ∧ p 119 < p 2) ∨ (p 3 < p 119 ∧ p 119 < p 4) ∨
+      (p 5 < p 119 ∧ p 119 < p 6) ∨ (p 7 < p 119 ∧ p 119 < p 8) ∨ p 9 < p 119) :=
+    d.left 0 3 0 1 8 (by decide) (by decide) (by decide)
+  have ℎ184 : (p 124 < p 0 ∨ (p 3 < p 124 ∧ p 124 < p 4) ∨
+      (p 5 < p 124 ∧ p 124 < p 6) ∨ p 9 < p 124) :=
+    d.left 0 4 0 1 4 (by decide) (by decide) (by decide)
+  have ℎ185 : ((p 0 < p 130 ∧ p 130 < p 1) ∨ (p 8 < p 130 ∧ p 130 < p 9)) :=
+    d.right 1 2 0 1 0 (by decide) (by decide) (by decide)
+  have ℎ186 : ((p 0 < p 132 ∧ p 132 < p 1) ∨ (p 8 < p 132 ∧ p 132 < p 9)) :=
+    d.right 1 2 0 1 10 (by decide) (by decide) (by decide)
+  have ℎ187 : ((p 0 < p 153 ∧ p 153 < p 1) ∨ (p 8 < p 153 ∧ p 153 < p 9)) :=
+    d.right 1 4 0 1 4 (by decide) (by decide) (by decide)
+  have ℎ188 : ((p 0 < p 155 ∧ p 155 < p 1) ∨ (p 8 < p 155 ∧ p 155 < p 9)) :=
+    d.right 1 4 0 1 6 (by decide) (by decide) (by decide)
+  have ℎ189 : (p 95 < p 10 ∨ (p 11 < p 95 ∧ p 95 < p 12) ∨ (p 13 < p 95 ∧ p 95 < p 14) ∨
+      (p 15 < p 95 ∧ p 95 < p 16) ∨ (p 17 < p 95 ∧ p 95 < p 18) ∨ p 19 < p 95) :=
+    d.left 0 1 0 2 2 (by decide) (by decide) (by decide)
+  have ℎ190 : (p 101 < p 10 ∨ (p 11 < p 101 ∧ p 101 < p 12) ∨ (p 13 < p 101 ∧ p 101 < p 14) ∨
+      (p 15 < p 101 ∧ p 101 < p 16) ∨ (p 17 < p 101 ∧ p 101 < p 18) ∨ p 19 < p 101) :=
+    d.left 0 1 0 2 8 (by decide) (by decide) (by decide)
+  have ℎ191 : (p 113 < p 10 ∨ (p 11 < p 113 ∧ p 113 < p 12) ∨ (p 13 < p 113 ∧ p 113 < p 14) ∨
+      (p 15 < p 113 ∧ p 113 < p 16) ∨ (p 17 < p 113 ∧ p 113 < p 18) ∨ p 19 < p 113) :=
+    d.left 0 3 0 2 2 (by decide) (by decide) (by decide)
+  have ℎ192 : (p 115 < p 10 ∨ (p 13 < p 115 ∧ p 115 < p 14) ∨
+      (p 15 < p 115 ∧ p 115 < p 16) ∨ p 19 < p 115) :=
+    d.left 0 3 0 2 4 (by decide) (by decide) (by decide)
+  have ℎ193 : (p 117 < p 10 ∨ (p 13 < p 117 ∧ p 117 < p 14) ∨
+      (p 15 < p 117 ∧ p 117 < p 16) ∨ p 19 < p 117) :=
+    d.left 0 3 0 2 6 (by decide) (by decide) (by decide)
+  have ℎ194 : (p 119 < p 10 ∨ (p 11 < p 119 ∧ p 119 < p 12) ∨ (p 13 < p 119 ∧ p 119 < p 14) ∨
+      (p 15 < p 119 ∧ p 119 < p 16) ∨ (p 17 < p 119 ∧ p 119 < p 18) ∨ p 19 < p 119) :=
+    d.left 0 3 0 2 8 (by decide) (by decide) (by decide)
+  have ℎ195 : ((p 10 < p 159 ∧ p 159 < p 11) ∨ (p 18 < p 159 ∧ p 159 < p 19)) :=
+    d.right 2 3 0 2 0 (by decide) (by decide) (by decide)
+  have ℎ196 : ((p 10 < p 161 ∧ p 161 < p 11) ∨ (p 18 < p 161 ∧ p 161 < p 19)) :=
+    d.right 2 3 0 2 10 (by decide) (by decide) (by decide)
+  have ℎ197 : ((p 10 < p 173 ∧ p 173 < p 11) ∨ (p 18 < p 173 ∧ p 173 < p 19)) :=
+    d.right 2 4 0 2 4 (by decide) (by decide) (by decide)
+  have ℎ198 : ((p 10 < p 175 ∧ p 175 < p 11) ∨ (p 18 < p 175 ∧ p 175 < p 19)) :=
+    d.right 2 4 0 2 6 (by decide) (by decide) (by decide)
+  have ℎ199 : (p 95 < p 20 ∨ (p 21 < p 95 ∧ p 95 < p 22) ∨ (p 23 < p 95 ∧ p 95 < p 24) ∨
+      (p 25 < p 95 ∧ p 95 < p 26) ∨ (p 27 < p 95 ∧ p 95 < p 28) ∨ p 29 < p 95) :=
+    d.left 0 1 0 3 2 (by decide) (by decide) (by decide)
+  have ℎ200 : (p 101 < p 20 ∨ (p 21 < p 101 ∧ p 101 < p 22) ∨ (p 23 < p 101 ∧ p 101 < p 24) ∨
+      (p 25 < p 101 ∧ p 101 < p 26) ∨ (p 27 < p 101 ∧ p 101 < p 28) ∨ p 29 < p 101) :=
+    d.left 0 1 0 3 8 (by decide) (by decide) (by decide)
+  have ℎ201 : (p 124 < p 20 ∨ (p 23 < p 124 ∧ p 124 < p 24) ∨
+      (p 25 < p 124 ∧ p 124 < p 26) ∨ p 29 < p 124) :=
+    d.left 0 4 0 3 4 (by decide) (by decide) (by decide)
+  have ℎ202 : (p 126 < p 20 ∨ (p 23 < p 126 ∧ p 126 < p 24) ∨
+      (p 25 < p 126 ∧ p 126 < p 26) ∨ p 29 < p 126) :=
+    d.left 0 4 0 3 6 (by decide) (by decide) (by decide)
+  have ℎ203 : ((p 20 < p 179 ∧ p 179 < p 21) ∨ (p 28 < p 179 ∧ p 179 < p 29)) :=
+    d.right 3 4 0 3 0 (by decide) (by decide) (by decide)
+  have ℎ204 : ((p 20 < p 184 ∧ p 184 < p 21) ∨ (p 28 < p 184 ∧ p 184 < p 29)) :=
+    d.right 3 4 0 3 4 (by decide) (by decide) (by decide)
+  have ℎ205 : ((p 20 < p 186 ∧ p 186 < p 21) ∨ (p 28 < p 186 ∧ p 186 < p 29)) :=
+    d.right 3 4 0 3 6 (by decide) (by decide) (by decide)
+  have ℎ206 : ((p 20 < p 181 ∧ p 181 < p 21) ∨ (p 28 < p 181 ∧ p 181 < p 29)) :=
+    d.right 3 4 0 3 10 (by decide) (by decide) (by decide)
+  have ℎ207 : (p 96 < p 38 ∨ (p 39 < p 96 ∧ p 96 < p 40) ∨ (p 41 < p 96 ∧ p 96 < p 42) ∨
+      (p 43 < p 96 ∧ p 96 < p 44) ∨ (p 45 < p 96 ∧ p 96 < p 46) ∨ p 47 < p 96) :=
+    d.left 0 1 1 2 3 (by decide) (by decide) (by decide)
+  have ℎ208 : (p 100 < p 38 ∨ (p 39 < p 100 ∧ p 100 < p 40) ∨ (p 41 < p 100 ∧ p 100 < p 42) ∨
+      (p 43 < p 100 ∧ p 100 < p 44) ∨ (p 45 < p 100 ∧ p 100 < p 46) ∨ p 47 < p 100) :=
+    d.left 0 1 1 2 7 (by decide) (by decide) (by decide)
+  have ℎ209 : (p 142 < p 38 ∨ (p 39 < p 142 ∧ p 142 < p 40) ∨ (p 41 < p 142 ∧ p 142 < p 42) ∨
+      (p 43 < p 142 ∧ p 142 < p 44) ∨ (p 45 < p 142 ∧ p 142 < p 46) ∨ p 47 < p 142) :=
+    d.left 1 3 1 2 2 (by decide) (by decide) (by decide)
+  have ℎ210 : (p 148 < p 38 ∨ (p 39 < p 148 ∧ p 148 < p 40) ∨ (p 41 < p 148 ∧ p 148 < p 42) ∨
+      (p 43 < p 148 ∧ p 148 < p 44) ∨ (p 45 < p 148 ∧ p 148 < p 46) ∨ p 47 < p 148) :=
+    d.left 1 3 1 2 8 (by decide) (by decide) (by decide)
+  have ℎ211 : ((p 38 < p 159 ∧ p 159 < p 39) ∨ (p 46 < p 159 ∧ p 159 < p 47)) :=
+    d.right 2 3 1 2 0 (by decide) (by decide) (by decide)
+  have ℎ212 : ((p 38 < p 164 ∧ p 164 < p 39) ∨ (p 46 < p 164 ∧ p 164 < p 47)) :=
+    d.right 2 3 1 2 4 (by decide) (by decide) (by decide)
+  have ℎ213 : ((p 38 < p 166 ∧ p 166 < p 39) ∨ (p 46 < p 166 ∧ p 166 < p 47)) :=
+    d.right 2 3 1 2 6 (by decide) (by decide) (by decide)
+  have ℎ214 : ((p 38 < p 161 ∧ p 161 < p 39) ∨ (p 46 < p 161 ∧ p 161 < p 47)) :=
+    d.right 2 3 1 2 10 (by decide) (by decide) (by decide)
+  have ℎ215 : ((p 38 < p 173 ∧ p 173 < p 39) ∨ (p 46 < p 173 ∧ p 173 < p 47)) :=
+    d.right 2 4 1 2 4 (by decide) (by decide) (by decide)
+  have ℎ216 : ((p 38 < p 175 ∧ p 175 < p 39) ∨ (p 46 < p 175 ∧ p 175 < p 47)) :=
+    d.right 2 4 1 2 6 (by decide) (by decide) (by decide)
+  have ℎ217 : (p 96 < p 48 ∨ (p 49 < p 96 ∧ p 96 < p 50) ∨ (p 51 < p 96 ∧ p 96 < p 52) ∨
+      (p 53 < p 96 ∧ p 96 < p 54) ∨ (p 55 < p 96 ∧ p 96 < p 56) ∨ p 57 < p 96) :=
+    d.left 0 1 1 3 3 (by decide) (by decide) (by decide)
+  have ℎ218 : (p 100 < p 48 ∨ (p 49 < p 100 ∧ p 100 < p 50) ∨ (p 51 < p 100 ∧ p 100 < p 52) ∨
+      (p 53 < p 100 ∧ p 100 < p 54) ∨ (p 55 < p 100 ∧ p 100 < p 56) ∨ p 57 < p 100) :=
+    d.left 0 1 1 3 7 (by decide) (by decide) (by decide)
+  have ℎ219 : (p 153 < p 48 ∨ (p 51 < p 153 ∧ p 153 < p 52) ∨
+      (p 53 < p 153 ∧ p 153 < p 54) ∨ p 57 < p 153) :=
+    d.left 1 4 1 3 4 (by decide) (by decide) (by decide)
+  have ℎ220 : (p 155 < p 48 ∨ (p 51 < p 155 ∧ p 155 < p 52) ∨
+      (p 53 < p 155 ∧ p 155 < p 54) ∨ p 57 < p 155) :=
+    d.left 1 4 1 3 6 (by decide) (by decide) (by decide)
+  have ℎ221 : ((p 48 < p 179 ∧ p 179 < p 49) ∨ (p 56 < p 179 ∧ p 179 < p 57)) :=
+    d.right 3 4 1 3 0 (by decide) (by decide) (by decide)
+  have ℎ222 : ((p 48 < p 184 ∧ p 184 < p 49) ∨ (p 56 < p 184 ∧ p 184 < p 57)) :=
+    d.right 3 4 1 3 4 (by decide) (by decide) (by decide)
+  have ℎ223 : ((p 48 < p 186 ∧ p 186 < p 49) ∨ (p 56 < p 186 ∧ p 186 < p 57)) :=
+    d.right 3 4 1 3 6 (by decide) (by decide) (by decide)
+  have ℎ224 : ((p 48 < p 181 ∧ p 181 < p 49) ∨ (p 56 < p 181 ∧ p 181 < p 57)) :=
+    d.right 3 4 1 3 10 (by decide) (by decide) (by decide)
+  have ℎ225 : (p 105 < p 66 ∨ (p 67 < p 105 ∧ p 105 < p 68) ∨ (p 69 < p 105 ∧ p 105 < p 70) ∨
+      (p 71 < p 105 ∧ p 105 < p 72) ∨ (p 73 < p 105 ∧ p 105 < p 74) ∨ p 75 < p 105) :=
+    d.left 0 2 2 3 3 (by decide) (by decide) (by decide)
+  have ℎ226 : (p 109 < p 66 ∨ (p 67 < p 109 ∧ p 109 < p 68) ∨ (p 69 < p 109 ∧ p 109 < p 70) ∨
+      (p 71 < p 109 ∧ p 109 < p 72) ∨ (p 73 < p 109 ∧ p 109 < p 74) ∨ p 75 < p 109) :=
+    d.left 0 2 2 3 7 (by decide) (by decide) (by decide)
+  have ℎ227 : (p 173 < p 66 ∨ (p 69 < p 173 ∧ p 173 < p 70) ∨
+      (p 71 < p 173 ∧ p 173 < p 72) ∨ p 75 < p 173) :=
+    d.left 2 4 2 3 4 (by decide) (by decide) (by decide)
+  have ℎ228 : (p 175 < p 66 ∨ (p 69 < p 175 ∧ p 175 < p 70) ∨
+      (p 71 < p 175 ∧ p 175 < p 72) ∨ p 75 < p 175) :=
+    d.left 2 4 2 3 6 (by decide) (by decide) (by decide)
+  have ℎ229 : ((p 66 < p 116 ∧ p 116 < p 67) ∨ (p 68 < p 116 ∧ p 116 < p 69) ∨
+      (p 70 < p 116 ∧ p 116 < p 71) ∨ (p 72 < p 116 ∧ p 116 < p 73) ∨
+      (p 74 < p 116 ∧ p 116 < p 75)) :=
+    d.right 0 3 2 3 5 (by decide) (by decide) (by decide)
+  have ℎ230 : ((p 66 < p 143 ∧ p 143 < p 67) ∨ (p 68 < p 143 ∧ p 143 < p 69) ∨
+      (p 70 < p 143 ∧ p 143 < p 71) ∨ (p 72 < p 143 ∧ p 143 < p 73) ∨
+      (p 74 < p 143 ∧ p 143 < p 75)) :=
+    d.right 1 3 2 3 3 (by decide) (by decide) (by decide)
+  have ℎ231 : ((p 66 < p 147 ∧ p 147 < p 67) ∨ (p 68 < p 147 ∧ p 147 < p 69) ∨
+      (p 70 < p 147 ∧ p 147 < p 71) ∨ (p 72 < p 147 ∧ p 147 < p 73) ∨
+      (p 74 < p 147 ∧ p 147 < p 75)) :=
+    d.right 1 3 2 3 7 (by decide) (by decide) (by decide)
+  have ℎ232 : ((p 66 < p 179 ∧ p 179 < p 67) ∨ (p 74 < p 179 ∧ p 179 < p 75)) :=
+    d.right 3 4 2 3 0 (by decide) (by decide) (by decide)
+  have ℎ233 : ((p 66 < p 184 ∧ p 184 < p 67) ∨ (p 74 < p 184 ∧ p 184 < p 75)) :=
+    d.right 3 4 2 3 4 (by decide) (by decide) (by decide)
+  have ℎ234 : ((p 66 < p 186 ∧ p 186 < p 67) ∨ (p 74 < p 186 ∧ p 186 < p 75)) :=
+    d.right 3 4 2 3 6 (by decide) (by decide) (by decide)
+  have ℎ235 : ((p 66 < p 181 ∧ p 181 < p 67) ∨ (p 74 < p 181 ∧ p 181 < p 75)) :=
+    d.right 3 4 2 3 10 (by decide) (by decide) (by decide)
+  have ℎ236 : (p 114 < p 84 ∨ (p 85 < p 114 ∧ p 114 < p 86) ∨ (p 87 < p 114 ∧ p 114 < p 88) ∨
+      (p 89 < p 114 ∧ p 114 < p 90) ∨ (p 91 < p 114 ∧ p 114 < p 92) ∨ p 93 < p 114) :=
+    d.left 0 3 3 4 3 (by decide) (by decide) (by decide)
+  have ℎ237 : (p 118 < p 84 ∨ (p 85 < p 118 ∧ p 118 < p 86) ∨ (p 87 < p 118 ∧ p 118 < p 88) ∨
+      (p 89 < p 118 ∧ p 118 < p 90) ∨ (p 91 < p 118 ∧ p 118 < p 92) ∨ p 93 < p 118) :=
+    d.left 0 3 3 4 7 (by decide) (by decide) (by decide)
+  have ℎ238 : (p 143 < p 84 ∨ (p 85 < p 143 ∧ p 143 < p 86) ∨ (p 87 < p 143 ∧ p 143 < p 88) ∨
+      (p 89 < p 143 ∧ p 143 < p 90) ∨ (p 91 < p 143 ∧ p 143 < p 92) ∨ p 93 < p 143) :=
+    d.left 1 3 3 4 3 (by decide) (by decide) (by decide)
+  have ℎ239 : (p 147 < p 84 ∨ (p 85 < p 147 ∧ p 147 < p 86) ∨ (p 87 < p 147 ∧ p 147 < p 88) ∨
+      (p 89 < p 147 ∧ p 147 < p 90) ∨ (p 91 < p 147 ∧ p 147 < p 92) ∨ p 93 < p 147) :=
+    d.left 1 3 3 4 7 (by decide) (by decide) (by decide)
+  have ℎ240 : ((p 84 < p 121 ∧ p 121 < p 85) ∨ (p 92 < p 121 ∧ p 121 < p 93)) :=
+    d.right 0 4 3 4 1 (by decide) (by decide) (by decide)
+  have ℎ241 : ((p 84 < p 125 ∧ p 125 < p 85) ∨ (p 86 < p 125 ∧ p 125 < p 87) ∨
+      (p 88 < p 125 ∧ p 125 < p 89) ∨ (p 90 < p 125 ∧ p 125 < p 91) ∨
+      (p 92 < p 125 ∧ p 125 < p 93)) :=
+    d.right 0 4 3 4 5 (by decide) (by decide) (by decide)
+  have ℎ242 : ((p 84 < p 129 ∧ p 129 < p 85) ∨ (p 92 < p 129 ∧ p 129 < p 93)) :=
+    d.right 0 4 3 4 9 (by decide) (by decide) (by decide)
+  have ℎ243 : ((p 84 < p 150 ∧ p 150 < p 85) ∨ (p 92 < p 150 ∧ p 150 < p 93)) :=
+    d.right 1 4 3 4 1 (by decide) (by decide) (by decide)
+  have ℎ244 : ((p 84 < p 154 ∧ p 154 < p 85) ∨ (p 86 < p 154 ∧ p 154 < p 87) ∨
+      (p 88 < p 154 ∧ p 154 < p 89) ∨ (p 90 < p 154 ∧ p 154 < p 91) ∨
+      (p 92 < p 154 ∧ p 154 < p 93)) :=
+    d.right 1 4 3 4 5 (by decide) (by decide) (by decide)
+  have ℎ245 : ((p 84 < p 158 ∧ p 158 < p 85) ∨ (p 92 < p 158 ∧ p 158 < p 93)) :=
+    d.right 1 4 3 4 9 (by decide) (by decide) (by decide)
+  have ℎ246 : ((p 84 < p 170 ∧ p 170 < p 85) ∨ (p 92 < p 170 ∧ p 170 < p 93)) :=
+    d.right 2 4 3 4 1 (by decide) (by decide) (by decide)
+  have ℎ247 : ((p 84 < p 174 ∧ p 174 < p 85) ∨ (p 86 < p 174 ∧ p 174 < p 87) ∨
+      (p 88 < p 174 ∧ p 174 < p 89) ∨ (p 90 < p 174 ∧ p 174 < p 91) ∨
+      (p 92 < p 174 ∧ p 174 < p 93)) :=
+    d.right 2 4 3 4 5 (by decide) (by decide) (by decide)
+  have ℎ248 : ((p 84 < p 178 ∧ p 178 < p 85) ∨ (p 92 < p 178 ∧ p 178 < p 93)) :=
+    d.right 2 4 3 4 9 (by decide) (by decide) (by decide)
+  -- The arithmetic below only needs these constraints, not the definition of each coordinate.
+  clear_value p
   have ℎ249 : (p 174 < p 89 ∨ ¬((p 174 ≤ p 90 ∨ p 91 ≤ p 174)) ∨ ¬((p 174 ≤ p 92 ∨ p 93 ≤ p 174)) ∨
       ¬((p 174 ≤ p 84 ∨ p 85 ≤ p 174))) := by
     clear * - ℎ167 ℎ168 ℎ169 ℎ170 ℎ247
@@ -2409,451 +2682,6 @@ private theorem incompatibleSamples (p : Nat → Nat)
     grind (splits := 10000) (ematch := 0) only
   exact ℎ481
 
-private def FiveRuns.value (d : FiveRuns) : ℕ → ℕ
-  | 0 => d.c 0 1 0
-  | 1 => d.c 0 1 1
-  | 2 => d.c 0 1 2
-  | 3 => d.c 0 1 3
-  | 4 => d.c 0 1 4
-  | 5 => d.c 0 1 5
-  | 6 => d.c 0 1 6
-  | 7 => d.c 0 1 7
-  | 8 => d.c 0 1 8
-  | 9 => d.c 0 1 9
-  | 10 => d.c 0 2 0
-  | 11 => d.c 0 2 1
-  | 12 => d.c 0 2 2
-  | 13 => d.c 0 2 3
-  | 14 => d.c 0 2 4
-  | 15 => d.c 0 2 5
-  | 16 => d.c 0 2 6
-  | 17 => d.c 0 2 7
-  | 18 => d.c 0 2 8
-  | 19 => d.c 0 2 9
-  | 20 => d.c 0 3 0
-  | 21 => d.c 0 3 1
-  | 22 => d.c 0 3 2
-  | 23 => d.c 0 3 3
-  | 24 => d.c 0 3 4
-  | 25 => d.c 0 3 5
-  | 26 => d.c 0 3 6
-  | 27 => d.c 0 3 7
-  | 28 => d.c 0 3 8
-  | 29 => d.c 0 3 9
-  | 30 => d.c 0 4 1
-  | 31 => d.c 0 4 2
-  | 32 => d.c 0 4 3
-  | 33 => d.c 0 4 4
-  | 34 => d.c 0 4 5
-  | 35 => d.c 0 4 6
-  | 36 => d.c 0 4 7
-  | 37 => d.c 0 4 8
-  | 38 => d.c 1 2 0
-  | 39 => d.c 1 2 1
-  | 40 => d.c 1 2 2
-  | 41 => d.c 1 2 3
-  | 42 => d.c 1 2 4
-  | 43 => d.c 1 2 5
-  | 44 => d.c 1 2 6
-  | 45 => d.c 1 2 7
-  | 46 => d.c 1 2 8
-  | 47 => d.c 1 2 9
-  | 48 => d.c 1 3 0
-  | 49 => d.c 1 3 1
-  | 50 => d.c 1 3 2
-  | 51 => d.c 1 3 3
-  | 52 => d.c 1 3 4
-  | 53 => d.c 1 3 5
-  | 54 => d.c 1 3 6
-  | 55 => d.c 1 3 7
-  | 56 => d.c 1 3 8
-  | 57 => d.c 1 3 9
-  | 58 => d.c 1 4 1
-  | 59 => d.c 1 4 2
-  | 60 => d.c 1 4 3
-  | 61 => d.c 1 4 4
-  | 62 => d.c 1 4 5
-  | 63 => d.c 1 4 6
-  | 64 => d.c 1 4 7
-  | 65 => d.c 1 4 8
-  | 66 => d.c 2 3 0
-  | 67 => d.c 2 3 1
-  | 68 => d.c 2 3 2
-  | 69 => d.c 2 3 3
-  | 70 => d.c 2 3 4
-  | 71 => d.c 2 3 5
-  | 72 => d.c 2 3 6
-  | 73 => d.c 2 3 7
-  | 74 => d.c 2 3 8
-  | 75 => d.c 2 3 9
-  | 76 => d.c 2 4 1
-  | 77 => d.c 2 4 2
-  | 78 => d.c 2 4 3
-  | 79 => d.c 2 4 4
-  | 80 => d.c 2 4 5
-  | 81 => d.c 2 4 6
-  | 82 => d.c 2 4 7
-  | 83 => d.c 2 4 8
-  | 84 => d.c 3 4 0
-  | 85 => d.c 3 4 1
-  | 86 => d.c 3 4 2
-  | 87 => d.c 3 4 3
-  | 88 => d.c 3 4 4
-  | 89 => d.c 3 4 5
-  | 90 => d.c 3 4 6
-  | 91 => d.c 3 4 7
-  | 92 => d.c 3 4 8
-  | 93 => d.c 3 4 9
-  | 94 => d.p 0 1 1
-  | 95 => d.p 0 1 2
-  | 96 => d.p 0 1 3
-  | 97 => d.p 0 1 4
-  | 98 => d.p 0 1 5
-  | 99 => d.p 0 1 6
-  | 100 => d.p 0 1 7
-  | 101 => d.p 0 1 8
-  | 102 => d.p 0 1 9
-  | 103 => d.p 0 2 1
-  | 104 => d.p 0 2 2
-  | 105 => d.p 0 2 3
-  | 106 => d.p 0 2 4
-  | 107 => d.p 0 2 5
-  | 108 => d.p 0 2 6
-  | 109 => d.p 0 2 7
-  | 110 => d.p 0 2 8
-  | 111 => d.p 0 2 9
-  | 112 => d.p 0 3 1
-  | 113 => d.p 0 3 2
-  | 114 => d.p 0 3 3
-  | 115 => d.p 0 3 4
-  | 116 => d.p 0 3 5
-  | 117 => d.p 0 3 6
-  | 118 => d.p 0 3 7
-  | 119 => d.p 0 3 8
-  | 120 => d.p 0 3 9
-  | 121 => d.p 0 4 1
-  | 122 => d.p 0 4 2
-  | 123 => d.p 0 4 3
-  | 124 => d.p 0 4 4
-  | 125 => d.p 0 4 5
-  | 126 => d.p 0 4 6
-  | 127 => d.p 0 4 7
-  | 128 => d.p 0 4 8
-  | 129 => d.p 0 4 9
-  | 130 => d.p 1 2 0
-  | 131 => d.p 1 2 1
-  | 132 => d.p 1 2 10
-  | 133 => d.p 1 2 2
-  | 134 => d.p 1 2 3
-  | 135 => d.p 1 2 4
-  | 136 => d.p 1 2 5
-  | 137 => d.p 1 2 6
-  | 138 => d.p 1 2 7
-  | 139 => d.p 1 2 8
-  | 140 => d.p 1 2 9
-  | 141 => d.p 1 3 1
-  | 142 => d.p 1 3 2
-  | 143 => d.p 1 3 3
-  | 144 => d.p 1 3 4
-  | 145 => d.p 1 3 5
-  | 146 => d.p 1 3 6
-  | 147 => d.p 1 3 7
-  | 148 => d.p 1 3 8
-  | 149 => d.p 1 3 9
-  | 150 => d.p 1 4 1
-  | 151 => d.p 1 4 2
-  | 152 => d.p 1 4 3
-  | 153 => d.p 1 4 4
-  | 154 => d.p 1 4 5
-  | 155 => d.p 1 4 6
-  | 156 => d.p 1 4 7
-  | 157 => d.p 1 4 8
-  | 158 => d.p 1 4 9
-  | 159 => d.p 2 3 0
-  | 160 => d.p 2 3 1
-  | 161 => d.p 2 3 10
-  | 162 => d.p 2 3 2
-  | 163 => d.p 2 3 3
-  | 164 => d.p 2 3 4
-  | 165 => d.p 2 3 5
-  | 166 => d.p 2 3 6
-  | 167 => d.p 2 3 7
-  | 168 => d.p 2 3 8
-  | 169 => d.p 2 3 9
-  | 170 => d.p 2 4 1
-  | 171 => d.p 2 4 2
-  | 172 => d.p 2 4 3
-  | 173 => d.p 2 4 4
-  | 174 => d.p 2 4 5
-  | 175 => d.p 2 4 6
-  | 176 => d.p 2 4 7
-  | 177 => d.p 2 4 8
-  | 178 => d.p 2 4 9
-  | 179 => d.p 3 4 0
-  | 180 => d.p 3 4 1
-  | 181 => d.p 3 4 10
-  | 182 => d.p 3 4 2
-  | 183 => d.p 3 4 3
-  | 184 => d.p 3 4 4
-  | 185 => d.p 3 4 5
-  | 186 => d.p 3 4 6
-  | 187 => d.p 3 4 7
-  | 188 => d.p 3 4 8
-  | 189 => d.p 3 4 9
-  | _ => 0
-
-set_option maxRecDepth 32000 in
-private theorem fiveRunsImpossible (d : FiveRuns) : False := by
-  apply incompatibleSamples d.value
-  · exact d.after 0 1 0 (by decide)
-  · exact d.before 0 1 1 (by decide)
-  · exact d.after 0 1 1 (by decide)
-  · exact d.before 0 1 2 (by decide)
-  · exact d.after 0 1 2 (by decide)
-  · exact d.before 0 1 3 (by decide)
-  · exact d.after 0 1 3 (by decide)
-  · exact d.before 0 1 4 (by decide)
-  · exact d.after 0 1 4 (by decide)
-  · exact d.before 0 1 5 (by decide)
-  · exact d.after 0 1 5 (by decide)
-  · exact d.before 0 1 6 (by decide)
-  · exact d.after 0 1 6 (by decide)
-  · exact d.before 0 1 7 (by decide)
-  · exact d.after 0 1 7 (by decide)
-  · exact d.before 0 1 8 (by decide)
-  · exact d.after 0 1 8 (by decide)
-  · exact d.before 0 1 9 (by decide)
-  · exact d.after 0 2 0 (by decide)
-  · exact d.before 0 2 1 (by decide)
-  · exact d.after 0 2 1 (by decide)
-  · exact d.before 0 2 2 (by decide)
-  · exact d.after 0 2 2 (by decide)
-  · exact d.before 0 2 3 (by decide)
-  · exact d.after 0 2 3 (by decide)
-  · exact d.before 0 2 4 (by decide)
-  · exact d.after 0 2 4 (by decide)
-  · exact d.before 0 2 5 (by decide)
-  · exact d.after 0 2 5 (by decide)
-  · exact d.before 0 2 6 (by decide)
-  · exact d.after 0 2 6 (by decide)
-  · exact d.before 0 2 7 (by decide)
-  · exact d.after 0 2 7 (by decide)
-  · exact d.before 0 2 8 (by decide)
-  · exact d.after 0 2 8 (by decide)
-  · exact d.before 0 2 9 (by decide)
-  · exact d.after 0 3 0 (by decide)
-  · exact d.before 0 3 1 (by decide)
-  · exact d.after 0 3 1 (by decide)
-  · exact d.before 0 3 2 (by decide)
-  · exact d.after 0 3 2 (by decide)
-  · exact d.before 0 3 3 (by decide)
-  · exact d.after 0 3 3 (by decide)
-  · exact d.before 0 3 4 (by decide)
-  · exact d.after 0 3 4 (by decide)
-  · exact d.before 0 3 5 (by decide)
-  · exact d.after 0 3 5 (by decide)
-  · exact d.before 0 3 6 (by decide)
-  · exact d.after 0 3 6 (by decide)
-  · exact d.before 0 3 7 (by decide)
-  · exact d.after 0 3 7 (by decide)
-  · exact d.before 0 3 8 (by decide)
-  · exact d.after 0 3 8 (by decide)
-  · exact d.before 0 3 9 (by decide)
-  · exact d.before 0 4 1 (by decide)
-  · exact d.after 0 4 1 (by decide)
-  · exact d.before 0 4 2 (by decide)
-  · exact d.after 0 4 2 (by decide)
-  · exact d.before 0 4 3 (by decide)
-  · exact d.after 0 4 3 (by decide)
-  · exact d.before 0 4 4 (by decide)
-  · exact d.after 0 4 4 (by decide)
-  · exact d.before 0 4 5 (by decide)
-  · exact d.after 0 4 5 (by decide)
-  · exact d.before 0 4 6 (by decide)
-  · exact d.after 0 4 6 (by decide)
-  · exact d.before 0 4 7 (by decide)
-  · exact d.after 0 4 7 (by decide)
-  · exact d.before 0 4 8 (by decide)
-  · exact d.after 0 4 8 (by decide)
-  · exact d.before 1 2 0 (by decide)
-  · exact d.after 1 2 0 (by decide)
-  · exact d.before 1 2 1 (by decide)
-  · exact d.after 1 2 1 (by decide)
-  · exact d.before 1 2 2 (by decide)
-  · exact d.after 1 2 2 (by decide)
-  · exact d.before 1 2 3 (by decide)
-  · exact d.after 1 2 3 (by decide)
-  · exact d.before 1 2 4 (by decide)
-  · exact d.after 1 2 4 (by decide)
-  · exact d.before 1 2 5 (by decide)
-  · exact d.after 1 2 5 (by decide)
-  · exact d.before 1 2 6 (by decide)
-  · exact d.after 1 2 6 (by decide)
-  · exact d.before 1 2 7 (by decide)
-  · exact d.after 1 2 7 (by decide)
-  · exact d.before 1 2 8 (by decide)
-  · exact d.after 1 2 8 (by decide)
-  · exact d.before 1 2 9 (by decide)
-  · exact d.after 1 2 9 (by decide)
-  · exact d.after 1 3 0 (by decide)
-  · exact d.before 1 3 1 (by decide)
-  · exact d.after 1 3 1 (by decide)
-  · exact d.before 1 3 2 (by decide)
-  · exact d.after 1 3 2 (by decide)
-  · exact d.before 1 3 3 (by decide)
-  · exact d.after 1 3 3 (by decide)
-  · exact d.before 1 3 4 (by decide)
-  · exact d.after 1 3 4 (by decide)
-  · exact d.before 1 3 5 (by decide)
-  · exact d.after 1 3 5 (by decide)
-  · exact d.before 1 3 6 (by decide)
-  · exact d.after 1 3 6 (by decide)
-  · exact d.before 1 3 7 (by decide)
-  · exact d.after 1 3 7 (by decide)
-  · exact d.before 1 3 8 (by decide)
-  · exact d.after 1 3 8 (by decide)
-  · exact d.before 1 3 9 (by decide)
-  · exact d.before 1 4 1 (by decide)
-  · exact d.after 1 4 1 (by decide)
-  · exact d.before 1 4 2 (by decide)
-  · exact d.after 1 4 2 (by decide)
-  · exact d.before 1 4 3 (by decide)
-  · exact d.after 1 4 3 (by decide)
-  · exact d.before 1 4 4 (by decide)
-  · exact d.after 1 4 4 (by decide)
-  · exact d.before 1 4 5 (by decide)
-  · exact d.after 1 4 5 (by decide)
-  · exact d.before 1 4 6 (by decide)
-  · exact d.after 1 4 6 (by decide)
-  · exact d.before 1 4 7 (by decide)
-  · exact d.after 1 4 7 (by decide)
-  · exact d.before 1 4 8 (by decide)
-  · exact d.after 1 4 8 (by decide)
-  · exact d.before 2 3 0 (by decide)
-  · exact d.after 2 3 0 (by decide)
-  · exact d.before 2 3 1 (by decide)
-  · exact d.after 2 3 1 (by decide)
-  · exact d.before 2 3 2 (by decide)
-  · exact d.after 2 3 2 (by decide)
-  · exact d.before 2 3 3 (by decide)
-  · exact d.after 2 3 3 (by decide)
-  · exact d.before 2 3 4 (by decide)
-  · exact d.after 2 3 4 (by decide)
-  · exact d.before 2 3 5 (by decide)
-  · exact d.after 2 3 5 (by decide)
-  · exact d.before 2 3 6 (by decide)
-  · exact d.after 2 3 6 (by decide)
-  · exact d.before 2 3 7 (by decide)
-  · exact d.after 2 3 7 (by decide)
-  · exact d.before 2 3 8 (by decide)
-  · exact d.after 2 3 8 (by decide)
-  · exact d.before 2 3 9 (by decide)
-  · exact d.after 2 3 9 (by decide)
-  · exact d.before 2 4 1 (by decide)
-  · exact d.after 2 4 1 (by decide)
-  · exact d.before 2 4 2 (by decide)
-  · exact d.after 2 4 2 (by decide)
-  · exact d.before 2 4 3 (by decide)
-  · exact d.after 2 4 3 (by decide)
-  · exact d.before 2 4 4 (by decide)
-  · exact d.after 2 4 4 (by decide)
-  · exact d.before 2 4 5 (by decide)
-  · exact d.after 2 4 5 (by decide)
-  · exact d.before 2 4 6 (by decide)
-  · exact d.after 2 4 6 (by decide)
-  · exact d.before 2 4 7 (by decide)
-  · exact d.after 2 4 7 (by decide)
-  · exact d.before 2 4 8 (by decide)
-  · exact d.after 2 4 8 (by decide)
-  · exact d.before 3 4 0 (by decide)
-  · exact d.after 3 4 0 (by decide)
-  · exact d.before 3 4 1 (by decide)
-  · exact d.after 3 4 1 (by decide)
-  · exact d.before 3 4 2 (by decide)
-  · exact d.after 3 4 2 (by decide)
-  · exact d.before 3 4 3 (by decide)
-  · exact d.after 3 4 3 (by decide)
-  · exact d.before 3 4 4 (by decide)
-  · exact d.after 3 4 4 (by decide)
-  · exact d.before 3 4 5 (by decide)
-  · exact d.after 3 4 5 (by decide)
-  · exact d.before 3 4 6 (by decide)
-  · exact d.after 3 4 6 (by decide)
-  · exact d.before 3 4 7 (by decide)
-  · exact d.after 3 4 7 (by decide)
-  · exact d.before 3 4 8 (by decide)
-  · exact d.after 3 4 8 (by decide)
-  · exact d.before 3 4 9 (by decide)
-  · exact d.after 3 4 9 (by decide)
-  · exact d.left 0 2 0 1 2 (by decide) (by decide) (by decide)
-  · exact d.left 0 2 0 1 8 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 1 2 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 1 8 (by decide) (by decide) (by decide)
-  · exact d.left 0 4 0 1 4 (by decide) (by decide) (by decide)
-  · exact d.right 1 2 0 1 0 (by decide) (by decide) (by decide)
-  · exact d.right 1 2 0 1 10 (by decide) (by decide) (by decide)
-  · exact d.right 1 4 0 1 4 (by decide) (by decide) (by decide)
-  · exact d.right 1 4 0 1 6 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 0 2 2 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 0 2 8 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 2 2 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 2 4 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 2 6 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 0 2 8 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 0 2 0 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 0 2 10 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 0 2 4 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 0 2 6 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 0 3 2 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 0 3 8 (by decide) (by decide) (by decide)
-  · exact d.left 0 4 0 3 4 (by decide) (by decide) (by decide)
-  · exact d.left 0 4 0 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 0 3 0 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 0 3 4 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 0 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 0 3 10 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 1 2 3 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 1 2 7 (by decide) (by decide) (by decide)
-  · exact d.left 1 3 1 2 2 (by decide) (by decide) (by decide)
-  · exact d.left 1 3 1 2 8 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 1 2 0 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 1 2 4 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 1 2 6 (by decide) (by decide) (by decide)
-  · exact d.right 2 3 1 2 10 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 1 2 4 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 1 2 6 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 1 3 3 (by decide) (by decide) (by decide)
-  · exact d.left 0 1 1 3 7 (by decide) (by decide) (by decide)
-  · exact d.left 1 4 1 3 4 (by decide) (by decide) (by decide)
-  · exact d.left 1 4 1 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 1 3 0 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 1 3 4 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 1 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 1 3 10 (by decide) (by decide) (by decide)
-  · exact d.left 0 2 2 3 3 (by decide) (by decide) (by decide)
-  · exact d.left 0 2 2 3 7 (by decide) (by decide) (by decide)
-  · exact d.left 2 4 2 3 4 (by decide) (by decide) (by decide)
-  · exact d.left 2 4 2 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 0 3 2 3 5 (by decide) (by decide) (by decide)
-  · exact d.right 1 3 2 3 3 (by decide) (by decide) (by decide)
-  · exact d.right 1 3 2 3 7 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 2 3 0 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 2 3 4 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 2 3 6 (by decide) (by decide) (by decide)
-  · exact d.right 3 4 2 3 10 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 3 4 3 (by decide) (by decide) (by decide)
-  · exact d.left 0 3 3 4 7 (by decide) (by decide) (by decide)
-  · exact d.left 1 3 3 4 3 (by decide) (by decide) (by decide)
-  · exact d.left 1 3 3 4 7 (by decide) (by decide) (by decide)
-  · exact d.right 0 4 3 4 1 (by decide) (by decide) (by decide)
-  · exact d.right 0 4 3 4 5 (by decide) (by decide) (by decide)
-  · exact d.right 0 4 3 4 9 (by decide) (by decide) (by decide)
-  · exact d.right 1 4 3 4 1 (by decide) (by decide) (by decide)
-  · exact d.right 1 4 3 4 5 (by decide) (by decide) (by decide)
-  · exact d.right 1 4 3 4 9 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 3 4 1 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 3 4 5 (by decide) (by decide) (by decide)
-  · exact d.right 2 4 3 4 9 (by decide) (by decide) (by decide)
 /-- No five vertices can realize the marked interaction pattern in every pair. -/
 theorem markedPatternGraph_cliqueFree {V : Type*} (first : V → ℕ) (coord box : V → Set ℕ) :
     (markedPatternGraph first coord box).CliqueFree 5 := by
