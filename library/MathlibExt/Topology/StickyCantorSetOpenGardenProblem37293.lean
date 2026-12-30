@@ -193,48 +193,35 @@ private theorem stepG {G : Type*} [Group G] {X : Set α} {Y : Set β} {δ η : �
     (h3 x hx y hy hxy)
   rw [mul_assoc, ← a2, a1]; group
 
+/-- a transitive relation on a preconnected set `S` which holds for any two points of `S` at
+distance less than some `δ > 0` holds for any two points of `S` -/
+private theorem chain {S : Set α} (hS : IsPreconnected S) {P : α → α → Prop} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ x ∈ S, ∀ y ∈ S, dist x y < δ → P x y)
+    (h' : ∀ x y z, x ∈ S → y ∈ S → z ∈ S → P x y → P y z → P x z) :
+    ∀ x ∈ S, ∀ y ∈ S, P x y := fun _ hx _ hy =>
+  hS.induction₂' P (fun x hx => by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds x hδ)]
+      with y hy hd
+    exact ⟨h x hx y hy (Metric.mem_ball'.1 hd), h y hy x hx hd⟩) h' hx hy
+
 private theorem hty2 {X : Set α} {Y : Set β} (hY : IsCompact Y) {Φ : ℝ × β → α}
     (hΦ : ContinuousOn Φ (Icc 0 1 ×ˢ Y)) (hm : ∀ t ∈ Icc (0 : ℝ) 1, ∀ y ∈ Y, Φ (t, y) ∈ X)
     {δ : ℝ} (hδ : 0 < δ) {c} (hc : Z2 X δ c) : ∃ η > 0, ∃ b,
       Coh2 Y η (fun x y z => c (Φ (1, x)) (Φ (1, y)) (Φ (1, z)))
         (fun x y z => c (Φ (0, x)) (Φ (0, y)) (Φ (0, z))) b := by
   obtain ⟨η, h0, h⟩ := ucont (isCompact_Icc.prod hY) hΦ hδ
-  obtain ⟨n, hn⟩ := exists_nat_gt (1 / η)
-  have hn0 : (0 : ℝ) < n := lt_trans (by positivity) hn
-  have key : ∀ k : ℕ, k ≤ n → ∃ b, Coh2 Y η
-      (fun x y z => c (Φ (k / n, x)) (Φ (k / n, y)) (Φ (k / n, z)))
-        (fun x y z => c (Φ (0, x)) (Φ (0, y)) (Φ (0, z))) b := by
-    intro k
-    induction k with
-    | zero => exact fun _ => ⟨0, fun x _ y _ z _ _ _ _ => by simp [d1]⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨b, hb⟩ := ih (by omega)
-      have hk' : ((k : ℝ) + 1) ≤ n := by exact_mod_cast hk
-      have m1 : (k : ℝ) / n ∈ Icc (0 : ℝ) 1 := ⟨by positivity, by rw [div_le_one hn0]; linarith⟩
-      have m2 : ((k + 1 : ℕ) : ℝ) / n ∈ Icc (0 : ℝ) 1 :=
-        ⟨by positivity, by rw [div_le_one hn0]; push_cast; linarith⟩
-      have hd : dist ((k : ℝ) / n) (((k + 1 : ℕ) : ℝ) / n) < η := by
-        rw [Real.dist_eq, ← sub_div, abs_div, abs_of_pos hn0]
-        push_cast
-        rw [show (k : ℝ) - (k + 1) = -1 by ring, abs_neg, abs_one]
-        rwa [div_lt_comm₀ hn0 h0]
-      have s := step2 (Y := Y) (η := η) hc (f := fun x => Φ (k / n, x))
-        (g := fun x => Φ (((k + 1 : ℕ) : ℝ) / n, x))
-        (fun x hx => hm _ m1 x hx) (fun x hx => hm _ m2 x hx)
-        (fun x hx y hy hxy => h _ ⟨m1, hx⟩ _ ⟨m1, hy⟩ (by simp [Prod.dist_eq, hxy]))
-        (fun x hx y hy hxy => h _ ⟨m2, hx⟩ _ ⟨m2, hy⟩ (by simp [Prod.dist_eq, hxy]))
-        (fun x hx y hy hxy => h _ ⟨m1, hx⟩ _ ⟨m2, hy⟩ (by
-          rw [Prod.dist_eq]; exact max_lt hd hxy)) h0
-      refine ⟨fun x y => (c (Φ (k / n, x)) (Φ (k / n, y)) (Φ (((k + 1 : ℕ) : ℝ) / n, y)) +
-        c (Φ (k / n, x)) (Φ (((k + 1 : ℕ) : ℝ) / n, x)) (Φ (((k + 1 : ℕ) : ℝ) / n, y))) + b x y,
-        fun x hx y hy z hz h1 h2 h3 => ?_⟩
-      have e1 := s x hx y hy z hz h1 h2 h3
-      have e2 := hb x hx y hy z hz h1 h2 h3
-      dsimp only at e1 e2 ⊢
-      rw [e1, e2]; simp only [d1]; ring
-  obtain ⟨b, hb⟩ := key n le_rfl
-  exact ⟨η, h0, b, by simpa [div_self hn0.ne'] using hb⟩
+  refine ⟨η, h0, chain isPreconnected_Icc h0 (P := fun s t => ∃ b, Coh2 Y η
+    (fun x y z => c (Φ (t, x)) (Φ (t, y)) (Φ (t, z)))
+    (fun x y z => c (Φ (s, x)) (Φ (s, y)) (Φ (s, z))) b) (fun s hs t ht hd => ⟨_, step2 hc
+      (hm s hs) (hm t ht) (fun x hx y hy e => h _ ⟨hs, hx⟩ _ ⟨hs, hy⟩ (max_lt (by simpa) e))
+      (fun x hx y hy e => h _ ⟨ht, hx⟩ _ ⟨ht, hy⟩ (max_lt (by simpa) e))
+      (fun x hx y hy e => h _ ⟨hs, hx⟩ _ ⟨ht, hy⟩ (max_lt hd e)) h0⟩)
+    (fun s t u _ _ _ ⟨b, hb⟩ ⟨b', hb'⟩ => ⟨b' + b, fun x hx y hy z hz h1 h2 h3 => ?_⟩)
+    0 (by simp) 1 (by simp)⟩
+  have e1 := hb x hx y hy z hz h1 h2 h3
+  have e2 := hb' x hx y hy z hz h1 h2 h3
+  simp only [d1, Pi.add_apply] at e1 e2 ⊢
+  rw [e2, e1]; ring
 
 private theorem htyG {G : Type*} [Group G] {X : Set α} {Y : Set β} (hY : IsCompact Y)
     {Φ : ℝ × β → α}
@@ -243,37 +230,16 @@ private theorem htyG {G : Type*} [Group G] {X : Set α} {Y : Set β} (hY : IsCom
       ∀ x ∈ Y, ∀ y ∈ Y, dist x y < η →
         r (Φ (1, x)) (Φ (1, y)) = (b x)⁻¹ * r (Φ (0, x)) (Φ (0, y)) * b y := by
   obtain ⟨η, h0, h⟩ := ucont (isCompact_Icc.prod hY) hΦ hδ
-  obtain ⟨n, hn⟩ := exists_nat_gt (1 / η)
-  have hn0 : (0 : ℝ) < n := lt_trans (by positivity) hn
-  have key : ∀ k : ℕ, k ≤ n → ∃ b : β → G, ∀ x ∈ Y, ∀ y ∈ Y, dist x y < η →
-        r (Φ (k / n, x)) (Φ (k / n, y)) = (b x)⁻¹ * r (Φ (0, x)) (Φ (0, y)) * b y := by
-    intro k
-    induction k with
-    | zero => exact fun _ => ⟨1, fun x _ y _ _ => by simp⟩
-    | succ k ih =>
-      intro hk
-      obtain ⟨b, hb⟩ := ih (by omega)
-      have hk' : ((k : ℝ) + 1) ≤ n := by exact_mod_cast hk
-      have m1 : (k : ℝ) / n ∈ Icc (0 : ℝ) 1 := ⟨by positivity, by rw [div_le_one hn0]; linarith⟩
-      have m2 : ((k + 1 : ℕ) : ℝ) / n ∈ Icc (0 : ℝ) 1 :=
-        ⟨by positivity, by rw [div_le_one hn0]; push_cast; linarith⟩
-      have hd : dist ((k : ℝ) / n) (((k + 1 : ℕ) : ℝ) / n) < η := by
-        rw [Real.dist_eq, ← sub_div, abs_div, abs_of_pos hn0]
-        push_cast
-        rw [show (k : ℝ) - (k + 1) = -1 by ring, abs_neg, abs_one]
-        rwa [div_lt_comm₀ hn0 h0]
-      have s := stepG (Y := Y) (η := η) hc (f := fun x => Φ (k / n, x))
-        (g := fun x => Φ (((k + 1 : ℕ) : ℝ) / n, x))
-        (fun x hx => hm _ m1 x hx) (fun x hx => hm _ m2 x hx)
-        (fun x hx y hy hxy => h _ ⟨m1, hx⟩ _ ⟨m1, hy⟩ (by simp [Prod.dist_eq, hxy]))
-        (fun x hx y hy hxy => h _ ⟨m2, hx⟩ _ ⟨m2, hy⟩ (by simp [Prod.dist_eq, hxy]))
-        (fun x hx y hy hxy => h _ ⟨m1, hx⟩ _ ⟨m2, hy⟩ (by
-          rw [Prod.dist_eq]; exact max_lt hd hxy)) h0
-      refine ⟨fun x => b x * r (Φ (k / n, x)) (Φ (((k + 1 : ℕ) : ℝ) / n, x)),
-        fun x hx y hy h1 => ?_⟩
-      rw [s x hx y hy h1, hb x hx y hy h1]; group
-  obtain ⟨b, hb⟩ := key n le_rfl
-  exact ⟨η, h0, b, by simpa [div_self hn0.ne'] using hb⟩
+  refine ⟨η, h0, chain isPreconnected_Icc h0 (P := fun s t => ∃ b : β → G,
+    ∀ x ∈ Y, ∀ y ∈ Y, dist x y < η →
+      r (Φ (t, x)) (Φ (t, y)) = (b x)⁻¹ * r (Φ (s, x)) (Φ (s, y)) * b y)
+    (fun s hs t ht hd => ⟨fun x => r (Φ (s, x)) (Φ (t, x)), stepG hc
+      (hm s hs) (hm t ht) (fun x hx y hy e => h _ ⟨hs, hx⟩ _ ⟨hs, hy⟩ (max_lt (by simpa) e))
+      (fun x hx y hy e => h _ ⟨ht, hx⟩ _ ⟨ht, hy⟩ (max_lt (by simpa) e))
+      (fun x hx y hy e => h _ ⟨hs, hx⟩ _ ⟨ht, hy⟩ (max_lt hd e)) h0⟩)
+    (fun s t u _ _ _ ⟨b, hb⟩ ⟨b', hb'⟩ => ⟨b * b', fun x hx y hy e => ?_⟩)
+    0 (by simp) 1 (by simp)⟩
+  rw [hb' x hx y hy e, hb x hx y hy e, Pi.mul_apply, Pi.mul_apply]; group
 
 /-- contraction of `Y` in itself -/
 private def Contr (Y : Set α) : Prop := ∃ (Φ : ℝ × α → α) (p : α), ContinuousOn Φ (Icc 0 1 ×ˢ Y) ∧
@@ -378,29 +344,6 @@ private theorem close_r {r : α → α} {δ : ℝ} (hr : ∀ x, dist (r x) x < �
   rw [dist_comm y (r y)] at h3 h4
   exact ⟨by linarith, by linarith, by linarith⟩
 
-private theorem locconst {S : Set α} (hS : IsPreconnected S) {γ : Type*} {f : α → γ} {δ : ℝ}
-    (hδ : 0 < δ)
-    (h : ∀ x ∈ S, ∀ y ∈ S, dist x y < δ → f x = f y) : ∀ x ∈ S, ∀ y ∈ S, f x = f y := by
-  intro x hx y hy
-  have hU : IsOpen (⋃ z ∈ {z ∈ S | f z = f x}, Metric.ball z δ) :=
-    isOpen_biUnion fun z _ => Metric.isOpen_ball
-  have hV : IsOpen (⋃ z ∈ {z ∈ S | f z ≠ f x}, Metric.ball z δ) :=
-    isOpen_biUnion fun z _ => Metric.isOpen_ball
-  by_contra hne
-  obtain ⟨w, hw, hw1, hw2⟩ := hS _ _ hU hV (fun z hz => by
-    by_cases hz' : f z = f x
-    · exact Or.inl (mem_biUnion (show z ∈ {z ∈ S | f z = f x} from ⟨hz, hz'⟩)
-        (Metric.mem_ball_self hδ))
-    · exact Or.inr (mem_biUnion (show z ∈ {z ∈ S | f z ≠ f x} from ⟨hz, hz'⟩)
-        (Metric.mem_ball_self hδ)))
-    ⟨x, hx, mem_biUnion (show x ∈ {z ∈ S | f z = f x} from ⟨hx, rfl⟩) (Metric.mem_ball_self hδ)⟩
-    ⟨y, hy, mem_biUnion (show y ∈ {z ∈ S | f z ≠ f x} from ⟨hy, fun h => hne h.symm⟩)
-      (Metric.mem_ball_self hδ)⟩
-  simp only [mem_iUnion, mem_ofPred_eq, Metric.mem_ball] at hw1 hw2
-  obtain ⟨u, ⟨hu, hu'⟩, hu2⟩ := hw1
-  obtain ⟨v, ⟨hv, hv'⟩, hv2⟩ := hw2
-  exact hv' ((h w hw v hv hv2).symm.trans ((h w hw u hu hu2).trans hu'))
-
 /-- Mayer-Vietoris: degree one vanishing -/
 private theorem mvH1a {A B : Set α} (hA : IsCompact A) (hB : IsCompact B) (h1 : H1z A) (h2 : H1z B)
     (h0 : IsPreconnected (A ∩ B)) : H1z (A ∪ B) := by
@@ -414,7 +357,8 @@ private theorem mvH1a {A B : Set α} (hA : IsCompact A) (hB : IsCompact B) (h1 :
     by_cases hne : (A ∩ B).Nonempty
     · obtain ⟨p, hp⟩ := hne
       refine ⟨f p + g p, fun x hx => ?_⟩
-      refine locconst (f := fun x => f x + g x) h0 ep (fun x hx y hy hd => ?_) x hx p hp
+      refine chain (P := fun x y => f x + g x = f y + g y) h0 ep (fun x hx y hy hd => ?_)
+        (fun _ _ _ _ _ _ => Eq.trans) x hx p hp
       have e1 := hf x hx.1 y hy.1 (hd.trans_le (by simp [hε]))
       have e2 := hg x hx.2 y hy.2 (hd.trans_le (by simp [hε]))
       grind
@@ -1848,7 +1792,8 @@ private theorem Tv.uniq {r r' : β → β → G} {J : Set β} (hJ : IsPreconnect
     ∀ x ∈ J, ∀ y ∈ J, (F x)⁻¹ * F y = (F' x)⁻¹ * F' y := by
   obtain ⟨η, h0, h1⟩ := h
   obtain ⟨η', h0', h1'⟩ := h'
-  have key := locconst (f := fun x => F' x * (F x)⁻¹) hJ (lt_min h0 h0') fun x hx y hy hd => by
+  have key := chain (P := fun x y => F' x * (F x)⁻¹ = F' y * (F y)⁻¹) hJ (lt_min h0 h0')
+    (h' := fun _ _ _ _ _ _ => Eq.trans) fun x hx y hy hd => by
     have e1 := h1 x hx y hy (hd.trans_le (min_le_left _ _))
     have e2 := h1' x hx y hy (hd.trans_le (min_le_right _ _))
     rw [← e x hx y hy, e1] at e2
