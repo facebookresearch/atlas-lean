@@ -632,10 +632,10 @@ Commoners and Elites, and with parameters as above the model at time $t$ is
 
 $$
 \begin{aligned}
-B_{\mathrm{Env}}' &= \gamma B_{\mathrm{Env}}\Big(1 - \frac{B_{\mathrm{Env}}}{\lambda}\Big)
-  - \nu B_{\mathrm{Env}} C, \\
-B_{\mathrm{Stor}}' &= \nu B_{\mathrm{Env}} C - \sigma (C + \kappa E)\min\{1, Z\}
-  - \varepsilon B_{\mathrm{Stor}}, \\
+B_{\mathrm{Env}}' &= \gamma B_{\mathrm{Env}}\Big(1 - \frac{B_{\mathrm{Env}}}{\lambda}\Big) -
+  \nu B_{\mathrm{Env}} C, \\
+B_{\mathrm{Stor}}' &= \nu B_{\mathrm{Env}} C - \sigma (C + \kappa E)\min\{1, Z\} -
+  \varepsilon B_{\mathrm{Stor}}, \\
 C' &= G(Z)\,C, \qquad E' = G(\kappa Z)\,E,
 \end{aligned}
 $$

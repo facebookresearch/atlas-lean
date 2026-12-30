@@ -58,10 +58,10 @@ every time $t \ge 0$:
 2. the three functions of the trait at time $t$ are measurable;
 3. as functions of time,
 
-$$\partial_t S(t,x) = -S(t,x)\int_\Omega \beta(x,y)I(t,y)\,d\mu(y), \qquad
-\partial_t R(t,x) = \gamma(x)I(t,x),$$
+    $$\partial_t S(t,x) = -S(t,x)\int_\Omega \beta(x,y)I(t,y)\,d\mu(y), \qquad
+    \partial_t R(t,x) = \gamma(x)I(t,x),$$
 
-$$\partial_t I(t,x) = S(t,x)\int_\Omega \beta(x,y)I(t,y)\,d\mu(y) - \gamma(x)I(t,x).$$
+    $$\partial_t I(t,x) = S(t,x)\int_\Omega \beta(x,y)I(t,y)\,d\mu(y) - \gamma(x)I(t,x).$$
 
 This solution notion (an arbitrary measure $\mu$, values in the probability simplex, measurability
 in the trait and derivatives at every time $t \ge 0$) is introduced here.
@@ -109,8 +109,8 @@ trait $x$ solve the model when, for every trait $x$ and every time $t \ge 0$:
 3. as functions of time, with the force of infection
    $\lambda(t, x) = \int_\Omega \beta(x,y)I(t,y)\,d\mu(y)$,
 
-$$\partial_t S = -S\lambda, \qquad \partial_t E = S\lambda - \alpha E, \qquad
-\partial_t I = \alpha E - \gamma I, \qquad \partial_t R = \gamma I.$$
+    $$\partial_t S = -S\lambda, \qquad \partial_t E = S\lambda - \alpha E, \qquad
+    \partial_t I = \alpha E - \gamma I, \qquad \partial_t R = \gamma I.$$
 
 These equations, in which the exposed leave for the infectious class, and the solution notion (an
 arbitrary measure $\mu$, values in the probability simplex, measurability in the trait and

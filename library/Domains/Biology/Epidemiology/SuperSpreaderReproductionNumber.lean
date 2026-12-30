@@ -274,8 +274,8 @@ its transmission matrix and $V$ its transition matrix, both at the disease-free 
 the infected states. Then the basic reproduction number of the next-generation construction, the
 spectral radius of $F V^{-1}$, is
 
-$$R_0 = \frac{\beta\rho_1(\gamma_a l + \varpi_h)}{\varpi_i\varpi_h}
-+ \frac{(\beta\gamma_a l + \beta'\varpi_h)\rho_2}{\varpi_p\varpi_h},$$
+$$R_0 = \frac{\beta\rho_1(\gamma_a l + \varpi_h)}{\varpi_i\varpi_h} +
+\frac{(\beta\gamma_a l + \beta'\varpi_h)\rho_2}{\varpi_p\varpi_h},$$
 
 the page's closed form, with $\varpi_i$, $\varpi_p$ and $\varpi_h$ the exit rates of the
 symptomatic, super-spreading and hospitalized stages.

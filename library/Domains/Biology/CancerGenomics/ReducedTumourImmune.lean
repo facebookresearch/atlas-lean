@@ -410,10 +410,10 @@ with $\psi(\mu_1) = \bar\psi\, (\mu_1 - m)_+$. Then:
    the identity matrix and $p$ is the polynomial below, and every complex eigenvalue of $J$ has
    negative real part.
 
-$$
-p(\lambda) = -(\gamma_r + \lambda)(\tau + \lambda)
-\bigl(\lambda^3 + (\gamma + a) \lambda^2 + 2 a \gamma \lambda + \gamma a^2\bigr).
-$$
+    $$
+    p(\lambda) = -(\gamma_r + \lambda)(\tau + \lambda)
+    \bigl(\lambda^3 + (\gamma + a) \lambda^2 + 2 a \gamma \lambda + \gamma a^2\bigr).
+    $$
 
 Conventions: the Jacobian at a state is the matrix of the derivative of $F$ there, in the
 coordinates $\mu_0, \mu_1, c, c_r, I$; linear stability means that every complex eigenvalue of

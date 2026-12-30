@@ -171,9 +171,9 @@ noncomputable def nextGeneration (p : Params) (N : Fin n → ℝ)
 spatial allocation $G$ times the sum of the three transposed mobility matrices weighted by the
 stage rates:
 
-$$K_L = G\Bigl(\frac{\beta_P}{\delta_P}(C^P)^{\mathsf T}
-+ \frac{\sigma\beta_I}{\eta + \gamma_I + \alpha_I}(C^I)^{\mathsf T}
-+ \frac{(1-\sigma)\beta_A}{\gamma_A}(C^A)^{\mathsf T}\Bigr).$$
+$$K_L = G\Bigl(\frac{\beta_P}{\delta_P}(C^P)^{\mathsf T} +
+\frac{\sigma\beta_I}{\eta + \gamma_I + \alpha_I}(C^I)^{\mathsf T} +
+\frac{(1-\sigma)\beta_A}{\gamma_A}(C^A)^{\mathsf T}\Bigr).$$
 
 Source: derived here. -/
 theorem nextGeneration_eq_allocation_mul (p : Params) (N : Fin n → ℝ)
