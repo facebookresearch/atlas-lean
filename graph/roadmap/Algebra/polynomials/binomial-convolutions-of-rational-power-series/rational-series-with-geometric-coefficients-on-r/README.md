@@ -6,6 +6,8 @@ A rational series can have infinitely many different coefficients and still draw
 - [The residue-class form of a rational Pólya series](geometric-residue-classes.md)
 - [A common coefficient ring for finitely many rational series](common-coefficient-ring-for-rational-series.md)
 - [Units of a finitely generated subring of a field](units-of-a-finitely-generated-subring-of-a-field.md)
+- [Repeating a cycle in a unary weighted automaton](repeating-a-cycle-in-a-unary-weighted-automaton.md)
+- [Polynomial correction for geometric tails](polynomial-correction-for-geometric-tails.md)
 - [Rationality after reciprocating the nonzero coefficients](reciprocals-on-the-support.md)
 
 ## Related results
