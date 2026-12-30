@@ -17,16 +17,17 @@ Automata are coded by their finite descriptions (states, alphabet, transition ta
 
 ## Proof depends on
 
-None.
+- [The block-coding simulation of a one-counter automaton by four blind counters](block-coding-simulation-automaton.md)
+- [The counters of the block-coding simulation on coded prefixes](counters-of-the-block-coding-simulation-on-coded-prefixes.md)
+- [Words outside the coding that the block-coding simulation accepts](exceptional-words-accepted-by-the-block-coding-simulation.md)
 
 ## Expansion
 
-The source proves item 1 as Lemma 4.2 (pp. 253–256) and obtains item 2 from Lemma 4.3 (pp. 256–257) when it proves Lemma 4.5 (p. 258). A good expansion states, as separate pages:
+A good expansion adds pages for two facts that the source states without proof (§4, p. 256):
 
-1. the construction of $\mathcal B$ from $\mathcal A$ (pp. 253–255);
-2. the behaviour of the counters of $\mathcal B$ on the words $h(x)$ (pp. 255–256), which gives item 1;
-3. Lemma 4.3 (pp. 256–257), which gives item 2.
+1. for every $x \in L(\mathcal A)$, the [block-coding simulation](block-coding-simulation-automaton.md) of $\mathcal A$ has an accepting run on $h(x)$;
+2. every accepting run of the block-coding simulation on a word $h(x)$ has $k_i = |u_{i-1}|$ for every $i \ge 2$, in the notation of that page.
 
 ## Sources
 
-- Olivier Finkel and Michał Skrzypczak, *On the expressive power of non-deterministic and unambiguous Petri nets over infinite words*, Fundamenta Informaticae 183(3–4), 2021, pp. 243–291, doi:10.3233/FI-2021-2088; read as arXiv:2107.04025v2, <https://arxiv.org/abs/2107.04025v2>, which carries the journal page numbers used here: §4, Lemma 4.2 with its proof (pp. 253–256), Lemma 4.3 with its proof (pp. 256–257) and the proof of Lemma 4.5 (p. 258).
+- O. Finkel and M. Skrzypczak, *On the expressive power of non-deterministic and unambiguous Petri nets over infinite words*, Fundamenta Informaticae 183(3–4), 2021, pp. 243–291, doi:10.3233/FI-2021-2088 (not read; unverified); read in arXiv:2107.04025v2, <https://arxiv.org/abs/2107.04025v2>, which carries the journal page numbers: §4, Lemma 4.2 with its proof (pp. 253–256), Lemma 4.3 with its proof (pp. 256–257) and the proof of Lemma 4.5 (p. 258).
