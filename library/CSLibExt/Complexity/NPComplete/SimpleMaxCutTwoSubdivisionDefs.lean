@@ -19,8 +19,8 @@ public import MathlibExt.Computability.Complexity
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
 (`CSLibExt.Complexity.NPComplete.MaxCutDefs`), with the class `IsTwoSubdivision`
 (`CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs`) and `0 < K` added to well-formedness. The
-definitions are used by `WantedExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionWanted` and
-`CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionMemNP`.
+definitions are used by `CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionMemNP` and
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivisionHardness`.
 -/
 
 @[expose] public section
