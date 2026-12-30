@@ -17,14 +17,14 @@ Nonnegativity is tested in the prescribed order. The condition is not strict pos
 
 ## Proof depends on
 
-- [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the obstruction given by a weighted sum of squares.
-- [Sums of squares in an ordered semiring are nonnegative](../nonnegative.md), for the sign of a square in an ordered field.
+- [Sums of squares in an ordered semiring are nonnegative](../nonnegative.md), for the sign of $u^2$ in any extending order.
+- [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the obstruction given by a weighted sum of squares equal to $-1$.
+- [Weighted squares in a quadratic extension that sum to a base field element](weighted-squares-in-the-base-field.md), for the intersection with $K$ when $d$ is not a square.
+- [Adjoining one element to a preordering](preordering-generated-by-one-element.md), for the least preordering containing $P$ and $d$.
 - [Maximal proper preorderings of a field](../maximal-preorderings.md), for maximality of the prescribed cone among proper preorderings.
-
-## Expansion
-
-Supply the preorder construction $P+dP$ of Lemma 1.2.8 and the constant-coordinate comparison for weighted squares in the basis $1,u$ when $d$ is not a square, as used in the proof of Theorem 1.3.4.
 
 ## Sources
 
-- Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Theorem 1.3.4 and proof, printed p. 11; Definition 1.3.1 and Theorem 1.3.2, p. 10, for restriction and the weighted-square criterion.
+- Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Theorem 1.3.4 and proof, printed p. 11; Definition 1.3.1 and Theorem 1.3.2, p. 10, for restriction and the weighted-square criterion (not read; unverified).
+
+The criterion for adjoining a square root is derived here.
