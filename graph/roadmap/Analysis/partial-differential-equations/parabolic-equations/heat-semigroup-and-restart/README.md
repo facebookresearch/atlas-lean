@@ -10,6 +10,8 @@
 - [Interval length counts from Dirichlet heat content](interval-length-counts-from-dirichlet-heat-content.md)
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)
 - [The affine hull of the initial heat measure from derivatives at one point](affine-support-from-one-logarithmic-heat-jet.md)
+- [The heat evolution of a finite measure is positive and twice differentiable](heat-evolution-of-a-finite-measure-is-positive-and-twice-differentiable.md)
+- [Log-derivatives of a heat evolution as tilted moments](log-derivatives-of-a-heat-evolution-as-tilted-moments.md)
 - [Heat Duhamel restart](heat-duhamel-restart.md)
 - [Backward lifetime of interval heat data and attainment at the critical time](backward-lifetime-of-dirichlet-heat-data.md)
 - [Optimal diffusion in rate-limited shear cycles](optimal-diffusion-in-rate-limited-shear-cycles.md)

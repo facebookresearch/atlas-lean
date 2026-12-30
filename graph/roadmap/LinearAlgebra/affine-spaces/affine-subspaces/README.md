@@ -9,6 +9,7 @@ Subtracting the first two points gives a direction; the condition allows motion 
 ## Statements
 
 - [A subset closed under scaled differences](a-subset-closed-under-scaled-differences.md) (`AffineSubspace`)
+- [Affine span of a set](affine-span-of-a-set.md) (`affineSpan`)
 
 ## In Mathlib
 
