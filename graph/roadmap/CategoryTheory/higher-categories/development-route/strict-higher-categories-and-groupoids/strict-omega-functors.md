@@ -16,6 +16,10 @@ Strict functors compose dimension by dimension, and strict $\omega$-categories w
 - [Globular sets](globular-sets.md)
 - [Strict omega-categories and strict n-categories](strict-omega-categories.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 A good expansion first finds the locator of the definition in Section 1.4 of Leinster's book and compares it with the one above, then gives the category of strict $\omega$-categories and strict functors and, for each $m$, the category of strict $m$-categories.

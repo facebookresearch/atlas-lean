@@ -14,6 +14,14 @@ A *map of globular sets* $f \colon X \to Y$ is a family of maps $f_n \colon X_n 
 
 For $m \ge 0$ an *$m$-globular set* and its maps are defined in the same way with cells of dimensions $0, \dots, m$ only.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 A good expansion first finds the locator of the definition in Section 1.4 of Leinster's book and compares its conventions for iterated sources and targets with those above.

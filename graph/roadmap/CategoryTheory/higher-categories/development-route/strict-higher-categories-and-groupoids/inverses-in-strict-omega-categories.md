@@ -14,6 +14,15 @@ Let $X$ be a [strict $\omega$-category](strict-omega-categories.md). For $0 \le 
 - [Strict functors of strict omega-categories](strict-omega-functors.md)
 - [Strict omega-groupoids](strict-omega-groupoids.md)
 - [Truncation and inclusion of dimensions for strict higher categories](truncation-and-inclusion-of-dimensions.md)
+- [Fully faithful structure on a functor: definition](../../../categories-and-functors/isomorphisms-equivalences-and-transport/fully-faithful-structure-on-a-functor/statement.md), for item 4
+
+## Proof depends on
+
+- [Globular sets](globular-sets.md), for the iterated sources and targets of the source and the target of a cell
+- [Category](../../../categories-and-functors/category.md), for the category of $n$-cells under $\circ_p$ with the $p$-cells as objects
+- [Groupoid](../../../examples-of-categories/groupoids-and-connected-categories/groupoid.md), for item 3, where this category is shown to be a groupoid
+- [Strict omega-categories and strict n-categories](strict-omega-categories.md), for the interchange laws, in item 3
+- [Truncation and inclusion of dimensions for strict higher categories](truncation-and-inclusion-of-dimensions.md), its item 1, for item 5
 
 ## Expansion
 

@@ -16,6 +16,11 @@ The inverses are strict: the two displayed equations are equalities of $n$-cells
 
 - [Strict omega-categories and strict n-categories](strict-omega-categories.md)
 - [Strict functors of strict omega-categories](strict-omega-functors.md)
+- [Groupoid](../../../examples-of-categories/groupoids-and-connected-categories/groupoid.md), for strict $1$-groupoids
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

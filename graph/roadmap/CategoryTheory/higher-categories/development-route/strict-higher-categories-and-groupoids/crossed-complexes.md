@@ -18,6 +18,12 @@ A *morphism of crossed complexes* $f \colon C \to D$ is a functor of groupoids $
 ## Depends on
 
 - [Groupoid](../../../examples-of-categories/groupoids-and-connected-categories/groupoid.md)
+- [Functor](../../../categories-and-functors/functor.md), for morphisms of crossed complexes
+- [Group](../../../../GroupTheory/group-basics/group.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

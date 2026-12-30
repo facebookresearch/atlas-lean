@@ -6,6 +6,7 @@ The comparison concerns strict $\omega$-groupoids only. It says nothing about we
 
 ## Depends on
 
+- [Equivalence of categories](../../../categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
 - [Strict omega-groupoids](strict-omega-groupoids.md)
 - [Strict functors of strict omega-categories](strict-omega-functors.md)
 - [Crossed complexes over groupoids](crossed-complexes.md)

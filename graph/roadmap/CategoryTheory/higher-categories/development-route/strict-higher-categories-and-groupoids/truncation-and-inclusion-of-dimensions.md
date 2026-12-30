@@ -17,6 +17,15 @@ Truncation in this sense forgets cells; it is not the quotient of the $m$-cells 
 
 - [Strict omega-categories and strict n-categories](strict-omega-categories.md)
 - [Strict functors of strict omega-categories](strict-omega-functors.md)
+- [Functor](../../../categories-and-functors/functor.md), for $\tau_m$ and $\iota_m$
+- [Adjunction between functors](../../../adjunctions-and-kan-extensions/adjunction.md), for item 2
+- [Fully faithful structure on a functor: definition](../../../categories-and-functors/isomorphisms-equivalences-and-transport/fully-faithful-structure-on-a-functor/statement.md), for item 2
+
+## Proof depends on
+
+- [Globular sets](globular-sets.md), for the iterated sources and targets of an identity cell
+- [Strict omega-categories and strict n-categories](strict-omega-categories.md), for the unit law and the interchange with identities, in items 1 and 2
+- [Adjunction between functors](../../../adjunctions-and-kan-extensions/adjunction.md), for the adjunction given by the natural bijections of item 2
 
 ## Expansion
 

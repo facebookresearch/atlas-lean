@@ -25,6 +25,11 @@ The associativity, unit and interchange laws are equalities of cells; no coheren
 ## Depends on
 
 - [Globular sets](globular-sets.md)
+- [Category](../../../categories-and-functors/category.md), for strict $1$-categories
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
