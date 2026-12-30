@@ -29,7 +29,7 @@ kernel $K(q, k) = e^{β⟨q, k⟩}$.
 * `sum_softmax_smul_eq_nadarayaWatson_gaussianKernel`: with the query and the keys on the unit
   sphere, it is the Nadaraya–Watson smoother with the Gaussian kernel at bandwidth $2/β$.
 * `softmax_attention_eq_nadaraya_watson`: both identities in the form stated on the roadmap
-  page, with $n, d_k, d_v ≥ 1$ and $β > 0$.
+  page, with $β > 0$.
 -/
 
 @[expose] public section
@@ -72,8 +72,8 @@ $$\sum_{j=1}^{n} \frac{e^{β⟨q, k_j⟩}}{\sum_{m=1}^{n} e^{β⟨q, k_m⟩}} v_
 
 When $n = 0$ both sides are $0$.
 
-Source: Derived here; it generalises the result of the [Softmax self-attention as a Nadaraya–Watson kernel smoother](https://github.com/facebookresearch/atlas-lean/blob/578db7049da4694ffa7995b9d798b47f4941e429/graph/roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/in-context-learning-theory/softmax-attention-as-nadaraya-watson-kernel-smoother.md)
-by allowing any $n$, $d_k$ and $d_v$ and any real $β$. -/
+Source: Derived here; it generalises the exponential-kernel identity of
+`softmax_attention_eq_nadaraya_watson` by allowing any real $β$. -/
 theorem sum_softmax_smul_eq_nadarayaWatson_exponentialKernel {n dk dv : ℕ} (β : ℝ)
     (q : EuclideanSpace ℝ (Fin dk)) (k : Fin n → EuclideanSpace ℝ (Fin dk))
     (v : Fin n → Fin dv → ℝ) :
@@ -99,8 +99,8 @@ Conventions: Lean reads a division by $0$ as $0$, so for $β = 0$ the bandwidth 
 every Gaussian weight is $e^0 = 1$; for $β < 0$ the bandwidth is negative and the weight
 $e^{-r^2/h}$ grows with the distance $r$.
 
-Source: Derived here; it generalises the result of the [Softmax self-attention as a Nadaraya–Watson kernel smoother](https://github.com/facebookresearch/atlas-lean/blob/578db7049da4694ffa7995b9d798b47f4941e429/graph/roadmap/ComputerScience/machine-learning/attention-and-low-rank-adaptation/in-context-learning-theory/softmax-attention-as-nadaraya-watson-kernel-smoother.md)
-by allowing any $n$, $d_k$ and $d_v$ and any real $β$. -/
+Source: Derived here; it generalises the unit-sphere Gaussian identity of
+`softmax_attention_eq_nadaraya_watson` by allowing any real $β$. -/
 theorem sum_softmax_smul_eq_nadarayaWatson_gaussianKernel {n dk dv : ℕ} (β : ℝ)
     (q : EuclideanSpace ℝ (Fin dk)) (k : Fin n → EuclideanSpace ℝ (Fin dk))
     (v : Fin n → Fin dv → ℝ) (hq : q ∈ Metric.sphere 0 1) (hk : ∀ j, k j ∈ Metric.sphere 0 1) :
