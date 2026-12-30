@@ -14,13 +14,9 @@ $$\cos\theta(s)\ge\varepsilon\qquad(0\le s\le\ell).$$
 
 ## Proof depends on
 
-- [Comparing the bending of sheets in one-sided contact](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/support-comparison.md)
-
-## Expansion
-
-- At each $x\in\partial K$, obtain a supporting plane for the closed convex set $K$ (Lemma A.18, p. 179). Show that smoothness makes this the tangent plane, so the outward unit normal $N(x)$ satisfies $\langle z-x,N(x)\rangle\le 0$ for every $z\in K$.
-- Use closedness to pass from $tN(s)\in K$ for $0<t<\varepsilon$ to $\varepsilon N(s)\in K$. Apply the inequality at $x=c(s)$ to this point. Compare the support distance $\langle c(s),N(s)\rangle$ and the radius $\|c(s)\|$ separately.
+- [A closed convex set has a supporting plane at each boundary point](supporting-plane-at-a-boundary-point.md), at each point $c(s)$
+- [A surface that locally supports another is tangent to it](a-surface-locally-supporting-another-is-tangent-to-it.md), so that the supporting plane is the tangent plane
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, [*What is differential geometry? Curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), third printing, arXiv:2012.11814v7 (2025), Theorem 15.27 and Exercise 15.28(a), pp. 132–133, and semisolution, p. 202; Appendix A, p. 176, for the ball convention and Lemma A.18, p. 179, for supporting planes.
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry? Curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), third printing, arXiv:2012.11814v7 (2025), Theorem 15.27 and Exercise 15.28(a), pp. 132–133, and its semisolution, p. 202; Appendix A, p. 176, for the ball convention.

@@ -5,6 +5,8 @@ A geodesic follows a locally straight course on a surface, but its tangent can t
 - [When a geodesic on a convex graph can meet itself](return-on-a-graph.md)
 - [Squared distance along a convex surface geodesic](squared-distance-along-a-convex-surface-geodesic.md)
 - [Angle with the outward support normal](angle-with-the-outward-support-normal.md)
+- [A closed convex set has a supporting plane at each boundary point](supporting-plane-at-a-boundary-point.md)
+- [A surface that locally supports another is tangent to it](a-surface-locally-supporting-another-is-tangent-to-it.md)
 - [Length bound by projection from the unit sphere](length-bound-by-projection-from-the-unit-sphere.md)
 - [Total turn bound from an inner ball](turn-bound-from-an-inner-ball.md)
 - [Universal bound on the turn of shortest paths on convex surfaces](universal-turn-bound-for-shortest-paths.md)
