@@ -12,8 +12,8 @@ public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import MathlibExt.Probability.RandomMatrix.TracyWidom.WishartUpdate
 
 import Mathlib.MeasureTheory.Order.Group.Lattice
+import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Tactic
-import MathlibExt.MeasureTheory.Measure.PiWithDensity
 
 /-!
 # The eigenvalue density of the real Wishart matrix
@@ -35,63 +35,20 @@ namespace MathlibExt.Probability.TracyWidom
 
 noncomputable section
 
-private lemma lintegral_gaussianVec {n : ℕ} {g : (Fin n → ℝ) → ℝ≥0∞} (hg : Measurable g) :
-    ∫⁻ v, g v ∂(gaussianVec n) = ∫⁻ v, ENNReal.ofReal ((√(2 * Real.pi))⁻¹ ^ n
-      * Real.exp (-(∑ i, v i ^ 2) / 2)) * g v := by
-  have h0 : gaussianReal 0 1 = (volume : Measure ℝ).withDensity (gaussianPDF 0 1) :=
-    gaussianReal_of_var_ne_zero 0 one_ne_zero
-  have : SigmaFinite ((volume : Measure ℝ).withDensity (gaussianPDF 0 1)) := by
-    rw [← h0]; infer_instance
-  have h1 : gaussianVec n = (volume : Measure (Fin n → ℝ)).withDensity
-      fun v => ∏ i, gaussianPDF 0 1 (v i) := by
-    rw [gaussianVec, h0]
-    exact Measure.pi_withDensity (μ := fun _ : Fin n => (volume : Measure ℝ))
-      (f := fun _ => gaussianPDF 0 1) fun _ => measurable_gaussianPDF 0 1
-  have hm : Measurable fun v : Fin n → ℝ => ∏ i, gaussianPDF 0 1 (v i) :=
-    Finset.measurable_prod _ fun i _ => (measurable_gaussianPDF 0 1).comp (measurable_pi_apply i)
-  rw [h1, lintegral_withDensity_eq_lintegral_mul _ hm hg]
-  refine lintegral_congr fun v => ?_
-  simp only [Pi.mul_apply, gaussianPDF]
-  congr 1
-  rw [← ENNReal.ofReal_prod_of_nonneg fun i _ => gaussianPDFReal_nonneg 0 1 _]
-  congr 1
-  simp only [gaussianPDFReal, NNReal.coe_one, mul_one, sub_zero, Finset.prod_mul_distrib,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  rw [← Real.exp_sum, ← Finset.sum_div, Finset.sum_neg_distrib]
-
 -- Rotation invariance of the standard Gaussian law.
 private lemma lintegral_gaussianVec_mulVec {n : ℕ} {g : (Fin n → ℝ) → ℝ≥0∞} (hg : Measurable g)
     {U : Matrix (Fin n) (Fin n) ℝ} (hU : U ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
     ∫⁻ v, g (U *ᵥ v) ∂(gaussianVec n) = ∫⁻ v, g v ∂(gaussianVec n) := by
-  have hUU : Uᵀ * U = 1 := by
-    have := (Matrix.mem_orthogonalGroup_iff' (Fin n) ℝ).1 hU
-    simpa [star_eq_conjTranspose] using this
-  have hdet : U.det ^ 2 = 1 := by
-    have := congrArg Matrix.det hUU
-    rw [det_mul, det_transpose, det_one] at this
-    rw [sq]; exact this
-  have hdet0 : U.det ≠ 0 := by intro h; rw [h] at hdet; norm_num at hdet
-  have habs : |(U.det)⁻¹| = 1 := by
-    have h1 : |U.det| = 1 := by
-      rw [← pow_eq_one_iff_of_nonneg (abs_nonneg _) two_ne_zero, sq_abs, hdet]
-    rw [abs_inv, h1, inv_one]
-  have hvol := Real.map_matrix_volume_pi_eq_smul_volume_pi hdet0
-  rw [habs, ENNReal.ofReal_one, one_smul] at hvol
-  have hsq : ∀ v : Fin n → ℝ, ∑ i, (U *ᵥ v) i ^ 2 = ∑ i, v i ^ 2 := by
-    intro v
-    have h1 : ∀ w : Fin n → ℝ, ∑ i, w i ^ 2 = w ⬝ᵥ w := fun w => by simp [dotProduct, sq]
-    rw [h1, h1, dotProduct_mulVec, vecMul_mulVec, hUU, vecMul_one]
-  have hmU : Measurable fun v : Fin n → ℝ => U *ᵥ v :=
-    (Continuous.matrix_mulVec continuous_const continuous_id).measurable
-  have hG : Measurable fun v : Fin n → ℝ => ENNReal.ofReal ((√(2 * Real.pi))⁻¹ ^ n
-      * Real.exp (-(∑ i, v i ^ 2) / 2)) * g v :=
-    Measurable.mul (by fun_prop) hg
-  rw [lintegral_gaussianVec (g := fun v => g (U *ᵥ v)) (hg.comp hmU), lintegral_gaussianVec hg]
-  conv_rhs => rw [← hvol]
-  have hfun : ⇑(Matrix.toLin' U) = fun v => U *ᵥ v := by funext v; exact Matrix.toLin'_apply U v
-  rw [hfun, lintegral_map hG hmU]
-  refine lintegral_congr fun v => ?_
-  simp only [hsq]
+  let e := Unitary.linearIsometryEquiv
+    ⟨_, Unitary.map_mem (Matrix.toEuclideanCLM (𝕜 := ℝ)) hU⟩
+  have he (x : EuclideanSpace ℝ (Fin n)) : (e x).ofLp = U *ᵥ x.ofLp :=
+    Matrix.ofLp_toEuclideanCLM U x
+  have h := congrArg (Measure.map WithLp.ofLp) (stdGaussian_map e)
+  rw [← map_pi_eq_stdGaussian] at h
+  repeat rw [Measure.map_map (by fun_prop) (by fun_prop)] at h
+  have hmap : (gaussianVec n).map (U *ᵥ ·) = gaussianVec n := by
+    simpa [Function.comp_def, he] using h
+  rw [← lintegral_map hg (by fun_prop), hmap]
 
 /-- The vector `(√r₀, …, √r_{p-1}, 0, …, 0)` of `ℝⁿ`. -/
 private def rootVec (n : ℕ) {p : ℕ} (r : Fin p → ℝ) : Fin n → ℝ := zeroExt n fun i => √(r i)
