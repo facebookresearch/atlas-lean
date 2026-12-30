@@ -18,15 +18,19 @@ So $P$ does not have to increase near $S$ at every moment, but only on average a
 
 ## Depends on
 
-None.
+- [A jointly continuous time action](../../topological-symbolic-dynamics/actions-orbits-and-limit-sets/flows-on-topological-spaces/a-jointly-continuous-time-action.md), for semiflows, with the times $t\ge0$
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on
 
-None.
+- [Average growth on a compact set extends to a neighbourhood](average-growth-extends-to-a-neighbourhood.md), for the set $S$, compact as a closed subset of $X$
+- [Repeated average growth gives an eventual lower bound](repeated-average-growth-gives-a-lower-bound.md), for the compact set $K$
+- [A closed subset of a compact space is compact](../../../Topology/compactness/closed-subset-compact.md)
+- [A continuous function on a compact set attains its minimum](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md) and [its maximum](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 
 ## Expansion
 
-A good expansion extends the average increase from $S$ to a neighborhood of $S$ by compactness, and bounds the time for which $P$ can be small.
+The two steps of the proof have their own pages: the [average increase near $S$](average-growth-extends-to-a-neighbourhood.md) by compactness, and the [bound on the time](repeated-average-growth-gives-a-lower-bound.md) for which $P$ can be small. It remains to compare the statement with the cited theorem of Hutson.
 
 ## Related topics
 
