@@ -12,6 +12,7 @@ public import CSLibExt.MachineLearning.Bandit.IdentificationCharacteristicTime
 public import CSLibExt.MachineLearning.KLUCB.Basic
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.Complex.ExponentialBounds
+import MathlibExt.InformationTheory.BinaryRelativeEntropyFundamental
 import MathlibExt.InformationTheory.BinaryRelativeEntropyOrder
 import MathlibExt.InformationTheory.BinaryTestingSeparation
 import MathlibExt.InformationTheory.LogSum
@@ -45,221 +46,13 @@ the family when it must estimate $k$ values at once.
 open MeasureTheory ProbabilityTheory Finset Cslib.MachineLearning.Bandit
   Cslib.MachineLearning.KLUCB
 open MathlibExt.InformationTheory (binaryRelativeEntropy binaryRelativeEntropy_eq_ofReal
-  binaryRelativeEntropy_le_of_separated klDiv_bernoulliMeasure)
+  binaryRelativeEntropy_le_of_separated klDiv_bernoulliMeasure
+  ofReal_mul_log_inv_le_binaryRelativeEntropy_add_log_two)
 open scoped ENNReal
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
 variable {k : ℕ}
-
-/-! ### The constants -/
-
--- The facts on `γ`, `ε`, `q₀` and `q₁` used below.
-private theorem consts {γ ε : ℝ} {q₀ q₁ : unitInterval} (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1)
-    (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ))) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ)) :
-    0 < γ ∧ 0 < 1 - γ ∧ 2 / 3 ≤ (q₀ : ℝ) ∧ 1 - (q₀ : ℝ) = (1 - γ) / (3 * γ) ∧
-      (q₁ : ℝ) - q₀ = 32 * ε * (1 - γ) ^ 2 / (9 * γ) ∧ 0 < (q₁ : ℝ) - q₀ ∧
-      (1 - γ) / (6 * γ) ≤ 1 - (q₁ : ℝ) ∧ 2 / 3 ≤ (q₁ : ℝ) ∧ (q₁ : ℝ) < 1 := by
-  have hγ0 : 0 < γ := by linarith
-  have h1γ : 0 < 1 - γ := by linarith
-  have hq₀2 : 2 / 3 ≤ (q₀ : ℝ) := by
-    rw [hq₀, le_div_iff₀ (by positivity)]
-    linarith
-  have h1q₀ : 1 - (q₀ : ℝ) = (1 - γ) / (3 * γ) := by
-    rw [hq₀]
-    field_simp
-    ring
-  have hd : (q₁ : ℝ) - q₀ = 32 * ε * (1 - γ) ^ 2 / (9 * γ) := by
-    rw [hq₁]
-    ring
-  have hdpos : 0 < (q₁ : ℝ) - q₀ := by
-    rw [hd]
-    positivity
-  have h64 : 64 * ε * (1 - γ) ≤ 3 := by
-    rw [le_div_iff₀ (by positivity)] at hεγ
-    linarith
-  have hdle : (q₁ : ℝ) - q₀ ≤ (1 - γ) / (6 * γ) := by
-    rw [hd, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [mul_pos h1γ hγ0]
-  have h1q₁ : (1 - γ) / (6 * γ) ≤ 1 - (q₁ : ℝ) := by
-    have h2 : (1 - γ) / (3 * γ) = 2 * ((1 - γ) / (6 * γ)) := by
-      field_simp
-      ring
-    have : 1 - (q₁ : ℝ) = (1 - q₀) - (q₁ - q₀) := by ring
-    rw [this, h1q₀, h2]
-    linarith
-  have hpos : 0 < (1 - γ) / (6 * γ) := by positivity
-  exact ⟨hγ0, h1γ, hq₀2, h1q₀, hd, hdpos, h1q₁, by linarith, by linarith⟩
-
--- The two values differ by more than `2ε`.
-private theorem two_mul_lt_sub {γ ε : ℝ} {q₀ q₁ : unitInterval} (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1)
-    (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ))) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ)) :
-    2 * ε < 1 / (1 - γ * q₁) - 1 / (1 - γ * q₀) := by
-  obtain ⟨hγ0, h1γ, -, h1q₀, hd, hdpos, -, -, hq₁1⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  set a := 1 - γ * (q₀ : ℝ) with ha
-  set b := 1 - γ * (q₁ : ℝ) with hb
-  have ha' : a = 4 * (1 - γ) / 3 := by
-    have : γ * (q₀ : ℝ) = γ * (1 - (1 - q₀)) := by ring
-    rw [ha, this, h1q₀]
-    field_simp
-    ring
-  have hapos : 0 < a := by rw [ha']; positivity
-  have hbpos : 0 < b := by
-    rw [hb]
-    nlinarith [(q₁).2.1]
-  have hab : b < a := by
-    rw [ha, hb]
-    nlinarith
-  have hkey : (a - b) / a ^ 2 = 2 * ε := by
-    have : a - b = γ * ((q₁ : ℝ) - q₀) := by rw [ha, hb]; ring
-    rw [this, hd, ha']
-    field_simp
-    ring
-  rw [← hkey, div_sub_div _ _ hbpos.ne' hapos.ne', one_mul, mul_one, sq]
-  exact div_lt_div_of_pos_left (by linarith) (by positivity)
-    (mul_lt_mul_of_pos_right hab hapos)
-
--- The relative entropy of two Bernoulli laws is at most the chi-square divergence.
-private theorem binaryRelativeEntropy_le_sq {x y : unitInterval} (hy0 : 0 < (y : ℝ))
-    (hy1 : (y : ℝ) < 1) :
-    binaryRelativeEntropy x y ≤ ENNReal.ofReal (((x : ℝ) - y) ^ 2 / (y * (1 - y))) := by
-  have hy0' : y ≠ 0 := fun h ↦ by simp [h] at hy0
-  have hy1' : y ≠ 1 := fun h ↦ by simp [h] at hy1
-  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ absurd h hy0') (fun h ↦ absurd h hy1')]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have hx0 : 0 ≤ (x : ℝ) := x.2.1
-  have hx1 : (x : ℝ) ≤ 1 := x.2.2
-  have h1y : 0 < 1 - (y : ℝ) := by linarith
-  have t1 : (x : ℝ) * Real.log (x / y) ≤ x * (x / y - 1) := by
-    rcases hx0.eq_or_lt with h | h
-    · rw [← h]; simp
-    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) hx0
-  have t2 : (1 - (x : ℝ)) * Real.log ((1 - x) / (1 - y)) ≤ (1 - x) * ((1 - x) / (1 - y) - 1) := by
-    rcases (sub_nonneg.2 hx1).eq_or_lt with h | h
-    · rw [← h]; simp
-    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) h.le
-  have heq : (x : ℝ) * (x / y - 1) + (1 - x) * ((1 - x) / (1 - y) - 1) =
-      ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by
-    field_simp
-    ring
-  linarith
-
--- Both relative entropies of the two Bernoulli laws are at most `1024 ε² (1 - γ)³ / (9γ)`.
-private theorem binaryRelativeEntropy_le_const {γ ε : ℝ} {q₀ q₁ x y : unitInterval}
-    (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ)))
-    (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ))
-    (hxy : (x = q₀ ∧ y = q₁) ∨ (x = q₁ ∧ y = q₀)) :
-    binaryRelativeEntropy x y ≤ ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
-  obtain ⟨hγ0, h1γ, hq₀2, h1q₀, hd, hdpos, h1q₁, hq₁2, hq₁1⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  have hsq : ((x : ℝ) - y) ^ 2 = ((q₁ : ℝ) - q₀) ^ 2 := by
-    rcases hxy with ⟨hx, hy⟩ | ⟨hx, hy⟩
-    · rw [hx, hy]; ring
-    · rw [hx, hy]
-  have hvar : (1 - γ) / (9 * γ) ≤ (y : ℝ) * (1 - y) := by
-    rcases hxy with ⟨-, hy⟩ | ⟨-, hy⟩ <;> rw [hy]
-    · calc (1 - γ) / (9 * γ) = 2 / 3 * ((1 - γ) / (6 * γ)) := by field_simp; ring
-        _ ≤ (q₁ : ℝ) * (1 - q₁) := mul_le_mul hq₁2 h1q₁ (by positivity) (by linarith)
-    · rw [h1q₀]
-      calc (1 - γ) / (9 * γ) = 1 / 3 * ((1 - γ) / (3 * γ)) := by field_simp; ring
-        _ ≤ (q₀ : ℝ) * ((1 - γ) / (3 * γ)) :=
-          mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have hy0 : 0 < (y : ℝ) := by rcases hxy with ⟨-, hy⟩ | ⟨-, hy⟩ <;> rw [hy] <;> linarith
-  have hy1 : (y : ℝ) < 1 := by rcases hxy with ⟨-, hy⟩ | ⟨-, hy⟩ <;> rw [hy] <;> linarith
-  refine (binaryRelativeEntropy_le_sq hy0 hy1).trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [hsq, div_le_iff₀ (by nlinarith)]
-  calc ((q₁ : ℝ) - q₀) ^ 2 = 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) * ((1 - γ) / (9 * γ)) := by
-        rw [hd]; field_simp; ring
-    _ ≤ 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) * ((y : ℝ) * (1 - y)) :=
-        mul_le_mul_of_nonneg_left hvar (by positivity)
-
-
-/-! ### Change of measure for one arm -/
-
--- Changing the success probability of one arm: the information bound reduces to that arm.
-private theorem binaryRelativeEntropy_le_of_update [NeZero k] (π : Policy k)
-    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
-    {p p' : Fin k → unitInterval} {z : Fin k} (hpp' : ∀ a ≠ z, p' a = p a)
-    (hfin : ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
-    (hfin' : ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p') π, τ ω ≠ ⊤)
-    {E : Set (Trajectory k)} (hE : MeasurableSet[hτ.measurableSpace] E) :
-    binaryRelativeEntropy ⟨(trajectoryLaw (bernoulliBandit p) π).real E, by simp⟩
-      ⟨(trajectoryLaw (bernoulliBandit p') π).real E, by simp⟩ ≤
-      (∫⁻ ω, stoppedPullCount τ z ω ∂trajectoryLaw (bernoulliBandit p) π) *
-        binaryRelativeEntropy (p z) (p' z) := by
-  refine (binaryRelativeEntropy_le_stoppedPullCount _ _ π hτ hfin hfin' hE).trans_eq ?_
-  rw [Finset.sum_eq_single z]
-  · rw [law_bernoulliBandit, law_bernoulliBandit, klDiv_bernoulliMeasure one_ne_zero]
-  · intro a _ ha
-    rw [law_bernoulliBandit, law_bernoulliBandit, hpp' a ha, InformationTheory.klDiv_self,
-      mul_zero]
-  · simp
-
-/-! ### Two inequalities on numbers -/
-
--- The relative entropy of the Bernoulli law of mean `a` to that of mean `b` is at least
--- `a log (1 / b) - log 2`.
-private theorem ofReal_le_binaryRelativeEntropy {a b : unitInterval} (hb0 : 0 < (b : ℝ))
-    (hb1 : (b : ℝ) < 1) :
-    ENNReal.ofReal (a * Real.log (1 / b) - Real.log 2) ≤ binaryRelativeEntropy a b := by
-  have hb0' : b ≠ 0 := fun h ↦ by simp [h] at hb0
-  have hb1' : b ≠ 1 := fun h ↦ by simp [h] at hb1
-  rw [binaryRelativeEntropy_eq_ofReal a b (fun h ↦ absurd h hb0') (fun h ↦ absurd h hb1')]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have ha0 : 0 ≤ (a : ℝ) := a.2.1
-  have ha1 : (a : ℝ) ≤ 1 := a.2.2
-  have hent := Real.binEntropy_le_log_two (p := (a : ℝ))
-  simp only [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def] at hent
-  have t1 : (a : ℝ) * Real.log (a / b) = a * Real.log a + a * Real.log (1 / b) := by
-    rcases ha0.eq_or_lt with h | h
-    · rw [← h]; simp
-    · rw [Real.log_div h.ne' hb0.ne', one_div, Real.log_inv]; ring
-  have t2 : (1 - (a : ℝ)) * Real.log (1 - a) ≤ (1 - a) * Real.log ((1 - a) / (1 - b)) := by
-    rcases (sub_nonneg.2 ha1).eq_or_lt with h | h
-    · rw [← h]; simp
-    · rw [Real.log_div h.ne' (by linarith)]
-      have : Real.log (1 - (b : ℝ)) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-      nlinarith
-  nlinarith
-
--- `log (1 / (4δ)) ≤ (1 - 2δ) log ((1 - δ) / δ)` for `0 < δ < 1/2`.
-private theorem log_le_kl {δ : ℝ} (hδ : 0 < δ) (hδ2 : δ < 1 / 2) :
-    Real.log (1 / (4 * δ)) ≤ (1 - 2 * δ) * Real.log ((1 - δ) / δ) := by
-  have h1δ : 0 < 1 - δ := by linarith
-  have hent := Real.binEntropy_le_log_two (p := δ)
-  simp only [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def] at hent
-  -- `δ log (1 / δ) ≤ 1 / e`, from `log x ≤ x - 1` at `x = 1 / (e δ)`
-  have he := Real.exp_one_gt_d9
-  have hlog : Real.log (1 / δ) ≤ 1 / (Real.exp 1 * δ) := by
-    have := Real.log_le_sub_one_of_pos (x := 1 / (Real.exp 1 * δ)) (by positivity)
-    rw [one_div, Real.log_inv, Real.log_mul (Real.exp_pos 1).ne' hδ.ne', Real.log_exp] at this
-    rw [one_div δ, Real.log_inv, one_div]
-    linarith
-  have hdl : δ * Real.log (1 / δ) ≤ 1 / Real.exp 1 := by
-    calc δ * Real.log (1 / δ) ≤ δ * (1 / (Real.exp 1 * δ)) :=
-          mul_le_mul_of_nonneg_left hlog hδ.le
-      _ = 1 / Real.exp 1 := by field_simp
-  have hl2 := Real.log_two_gt_d9
-  have hinv : 1 / Real.exp 1 < 0.37 := by
-    rw [div_lt_iff₀ (Real.exp_pos 1)]
-    norm_num at he ⊢
-    linarith
-  have hl1 : Real.log (1 - δ) ≤ 0 := Real.log_nonpos h1δ.le (by linarith)
-  have e1 : Real.log (1 / (4 * δ)) = -Real.log 4 - Real.log δ := by
-    rw [one_div, Real.log_inv, Real.log_mul (by norm_num) hδ.ne']
-    ring
-  have e2 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-    norm_num
-  have e3 : Real.log ((1 - δ) / δ) = Real.log (1 - δ) - Real.log δ := Real.log_div h1δ.ne' hδ.ne'
-  have e4 : δ * Real.log (1 / δ) = -(δ * Real.log δ) := by
-    rw [one_div, Real.log_inv]
-    ring
-  rw [e1, e2, e3]
-  nlinarith
-
 
 /-! ### The hard processes -/
 
@@ -316,17 +109,195 @@ theorem optimalValue_liveState (p : Fin k → unitInterval) {γ : ℝ} (hγ0 : 0
   rw [← heq]
   simp [W]
 
+/-! ### Relative entropies of Bernoulli laws -/
+
+-- The relative entropy of two Bernoulli laws is at most the chi-square divergence.
+private theorem binaryRelativeEntropy_le_sq {x y : unitInterval} (hy0 : 0 < (y : ℝ))
+    (hy1 : (y : ℝ) < 1) :
+    binaryRelativeEntropy x y ≤ ENNReal.ofReal (((x : ℝ) - y) ^ 2 / (y * (1 - y))) := by
+  have hy0' : y ≠ 0 := fun h ↦ by simp [h] at hy0
+  have hy1' : y ≠ 1 := fun h ↦ by simp [h] at hy1
+  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ absurd h hy0') (fun h ↦ absurd h hy1')]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hx0 : 0 ≤ (x : ℝ) := x.2.1
+  have hx1 : (x : ℝ) ≤ 1 := x.2.2
+  have h1y : 0 < 1 - (y : ℝ) := by linarith
+  have t1 : (x : ℝ) * Real.log (x / y) ≤ x * (x / y - 1) := by
+    rcases hx0.eq_or_lt with h | h
+    · rw [← h]; simp
+    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) hx0
+  have t2 : (1 - (x : ℝ)) * Real.log ((1 - x) / (1 - y)) ≤ (1 - x) * ((1 - x) / (1 - y) - 1) := by
+    rcases (sub_nonneg.2 hx1).eq_or_lt with h | h
+    · rw [← h]; simp
+    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) h.le
+  have heq : (x : ℝ) * (x / y - 1) + (1 - x) * ((1 - x) / (1 - y) - 1) =
+      ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by
+    field_simp
+    ring
+  linarith
+
+-- `log (1 / (4δ)) ≤ (1 - 2δ) log ((1 - δ) / δ)` for `0 < δ < 1/2`.
+private theorem log_le_kl {δ : ℝ} (hδ : 0 < δ) (hδ2 : δ < 1 / 2) :
+    Real.log (1 / (4 * δ)) ≤ (1 - 2 * δ) * Real.log ((1 - δ) / δ) := by
+  have h1δ : 0 < 1 - δ := by linarith
+  have hent := Real.binEntropy_le_log_two (p := δ)
+  simp only [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def] at hent
+  have hl1 : Real.log (1 - δ) ≤ 0 := Real.log_nonpos h1δ.le (by linarith)
+  rw [one_div, Real.log_inv, Real.log_mul (by norm_num) hδ.ne', Real.log_four_eq,
+    Real.log_div h1δ.ne' hδ.ne']
+  linarith
+
+/-! ### Change of measure for one arm -/
+
+-- Changing the success probability of one arm: the information bound reduces to that arm.
+private theorem binaryRelativeEntropy_le_of_update [NeZero k] (π : Policy k)
+    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
+    {p p' : Fin k → unitInterval} {z : Fin k} (hpp' : ∀ a ≠ z, p' a = p a)
+    (hfin : ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
+    (hfin' : ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p') π, τ ω ≠ ⊤)
+    {E : Set (Trajectory k)} (hE : MeasurableSet[hτ.measurableSpace] E) :
+    binaryRelativeEntropy ⟨(trajectoryLaw (bernoulliBandit p) π).real E, by simp⟩
+      ⟨(trajectoryLaw (bernoulliBandit p') π).real E, by simp⟩ ≤
+      (∫⁻ ω, stoppedPullCount τ z ω ∂trajectoryLaw (bernoulliBandit p) π) *
+        binaryRelativeEntropy (p z) (p' z) := by
+  refine (binaryRelativeEntropy_le_stoppedPullCount _ _ π hτ hfin hfin' hE).trans_eq ?_
+  rw [Finset.sum_eq_single z]
+  · rw [law_bernoulliBandit, law_bernoulliBandit, klDiv_bernoulliMeasure one_ne_zero]
+  · intro a _ ha
+    rw [law_bernoulliBandit, law_bernoulliBandit, hpp' a ha, InformationTheory.klDiv_self,
+      mul_zero]
+  · simp
+
+-- A bound of the form `x ≤ T κ` with `κ = 1024 ε² (1 - γ)³ / (9γ)`, solved for `T`.
+private theorem ofReal_le_of_le_mul {γ ε x : ℝ} {T : ℝ≥0∞} (hγ : 0 < γ) (h1γ : 0 < 1 - γ)
+    (hε : 0 < ε) (h : ENNReal.ofReal x ≤
+      T * ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ))) :
+    ENNReal.ofReal (9 * γ / 1024 * x / ((1 - γ) ^ 3 * ε ^ 2)) ≤ T := by
+  rw [show 9 * γ / 1024 * x / ((1 - γ) ^ 3 * ε ^ 2) =
+    x / (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) by field_simp,
+    ENNReal.ofReal_div_of_pos (by positivity)]
+  exact ENNReal.div_le_of_le_mul h
+
+section LowerBounds
+
+/-! ### The constants -/
+
+variable {γ ε : ℝ} {q₀ q₁ : unitInterval} (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε)
+  (hεγ : ε ≤ 3 / (64 * (1 - γ))) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
+  (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ))
+include hγ hγ1 hε hεγ hq₀ hq₁
+
+-- The facts on `γ`, `ε`, `q₀` and `q₁` used below.
+private theorem consts : 0 < γ ∧ 0 < 1 - γ ∧ q₀ ≠ q₁ ∧ 2 / 3 ≤ (q₀ : ℝ) ∧
+    1 - (q₀ : ℝ) = (1 - γ) / (3 * γ) ∧ (q₁ : ℝ) - q₀ = 32 * ε * (1 - γ) ^ 2 / (9 * γ) ∧
+    0 < (q₁ : ℝ) - q₀ ∧ (1 - γ) / (6 * γ) ≤ 1 - (q₁ : ℝ) ∧ 2 / 3 ≤ (q₁ : ℝ) ∧
+    (q₁ : ℝ) < 1 := by
+  have hγ0 : 0 < γ := by linarith
+  have h1γ : 0 < 1 - γ := by linarith
+  have hq₀2 : 2 / 3 ≤ (q₀ : ℝ) := by
+    rw [hq₀, le_div_iff₀ (by positivity)]
+    linarith
+  have h1q₀ : 1 - (q₀ : ℝ) = (1 - γ) / (3 * γ) := by
+    rw [hq₀]
+    field_simp
+    ring
+  have hd : (q₁ : ℝ) - q₀ = 32 * ε * (1 - γ) ^ 2 / (9 * γ) := by
+    rw [hq₁]
+    ring
+  have hdpos : 0 < (q₁ : ℝ) - q₀ := by
+    rw [hd]
+    positivity
+  have h64 : 64 * ε * (1 - γ) ≤ 3 := by
+    rw [le_div_iff₀ (by positivity)] at hεγ
+    linarith
+  have hdle : (q₁ : ℝ) - q₀ ≤ (1 - γ) / (6 * γ) := by
+    rw [hd, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_pos h1γ hγ0]
+  have h1q₁ : (1 - γ) / (6 * γ) ≤ 1 - (q₁ : ℝ) := by
+    have h2 : (1 - γ) / (3 * γ) = 2 * ((1 - γ) / (6 * γ)) := by
+      field_simp
+      ring
+    have : 1 - (q₁ : ℝ) = (1 - q₀) - (q₁ - q₀) := by ring
+    rw [this, h1q₀, h2]
+    linarith
+  have hpos : 0 < (1 - γ) / (6 * γ) := by positivity
+  exact ⟨hγ0, h1γ, fun e ↦ by simp [e] at hdpos, hq₀2, h1q₀, hd, hdpos, h1q₁, by linarith,
+    by linarith⟩
+
+-- The two values differ by more than `2ε`.
+private theorem two_mul_lt_sub : 2 * ε < 1 / (1 - γ * q₁) - 1 / (1 - γ * q₀) := by
+  obtain ⟨hγ0, h1γ, -, -, h1q₀, hd, hdpos, -, -, hq₁1⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
+  set a := 1 - γ * (q₀ : ℝ) with ha
+  set b := 1 - γ * (q₁ : ℝ) with hb
+  have ha' : a = 4 * (1 - γ) / 3 := by
+    have : γ * (q₀ : ℝ) = γ * (1 - (1 - q₀)) := by ring
+    rw [ha, this, h1q₀]
+    field_simp
+    ring
+  have hapos : 0 < a := by rw [ha']; positivity
+  have hbpos : 0 < b := by
+    rw [hb]
+    nlinarith [(q₁).2.1]
+  have hab : b < a := by
+    rw [ha, hb]
+    nlinarith
+  have hkey : (a - b) / a ^ 2 = 2 * ε := by
+    have : a - b = γ * ((q₁ : ℝ) - q₀) := by rw [ha, hb]; ring
+    rw [this, hd, ha']
+    field_simp
+    ring
+  rw [← hkey, div_sub_div _ _ hbpos.ne' hapos.ne', one_mul, mul_one, sq]
+  exact div_lt_div_of_pos_left (by linarith) (by positivity)
+    (mul_lt_mul_of_pos_right hab hapos)
+
+-- A number within `ε` of the value of one parameter is not within `ε` of the other value.
+private theorem lt_abs_sub_of_ne {x y : unitInterval} (hx : x = q₀ ∨ x = q₁)
+    (hy : y = q₀ ∨ y = q₁) (hxy : x ≠ y) {w : ℝ} (hw : |w - 1 / (1 - γ * x)| ≤ ε) :
+    ε < |w - 1 / (1 - γ * y)| := by
+  have h := two_mul_lt_sub hγ hγ1 hε hεγ hq₀ hq₁
+  rw [abs_le] at hw
+  rw [lt_abs]
+  rcases hx with hx | hx <;> rcases hy with hy | hy <;> rw [hx] at hw hxy <;> rw [hy] at hxy ⊢
+  · exact absurd rfl hxy
+  · exact .inr (by linarith)
+  · exact .inl (by linarith)
+  · exact absurd rfl hxy
+
+-- Both relative entropies of the two Bernoulli laws are at most `1024 ε² (1 - γ)³ / (9γ)`.
+private theorem binaryRelativeEntropy_le_const {x y : unitInterval} (hx : x = q₀ ∨ x = q₁)
+    (hy : y = q₀ ∨ y = q₁) (hxy : x ≠ y) :
+    binaryRelativeEntropy x y ≤ ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
+  obtain ⟨hγ0, h1γ, -, hq₀2, h1q₀, hd, hdpos, h1q₁, hq₁2, hq₁1⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
+  have hsq : ((x : ℝ) - y) ^ 2 = ((q₁ : ℝ) - q₀) ^ 2 := by
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> first | exact absurd rfl hxy | ring
+  have hvar : (1 - γ) / (9 * γ) ≤ (y : ℝ) * (1 - y) := by
+    rcases hy with hy | hy <;> rw [hy]
+    · rw [h1q₀]
+      calc (1 - γ) / (9 * γ) = 1 / 3 * ((1 - γ) / (3 * γ)) := by field_simp; ring
+        _ ≤ (q₀ : ℝ) * ((1 - γ) / (3 * γ)) :=
+          mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    · calc (1 - γ) / (9 * γ) = 2 / 3 * ((1 - γ) / (6 * γ)) := by field_simp; ring
+        _ ≤ (q₁ : ℝ) * (1 - q₁) := mul_le_mul hq₁2 h1q₁ (by positivity) (by linarith)
+  have hy0 : 0 < (y : ℝ) := by rcases hy with hy | hy <;> rw [hy] <;> linarith
+  have hy1 : (y : ℝ) < 1 := by rcases hy with hy | hy <;> rw [hy] <;> linarith
+  refine (binaryRelativeEntropy_le_sq hy0 hy1).trans (ENNReal.ofReal_le_ofReal ?_)
+  rw [hsq, div_le_iff₀ (by nlinarith)]
+  calc ((q₁ : ℝ) - q₀) ^ 2 = 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) * ((1 - γ) / (9 * γ)) := by
+        rw [hd]; field_simp; ring
+    _ ≤ 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) * ((y : ℝ) * (1 - y)) :=
+        mul_le_mul_of_nonneg_left hvar (by positivity)
+
 /-! ### One pair -/
 
+variable [NeZero k] {δ : ℝ} (hδ : 0 < δ) (hδ2 : δ < 1 / 2) (π : Policy k)
+  {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
+  (V : Trajectory k → Fin k → ℝ) (hV : ∀ z, Measurable[hτ.measurableSpace] fun ω ↦ V ω z)
+  (hfin : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
+    ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
+include hδ hδ2 hV hfin
+
 -- The bound for one state.
-private theorem ofReal_le_lintegral_stoppedPullCount [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitInterval}
-    (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ)))
-    (hδ : 0 < δ) (hδ2 : δ < 1 / 2) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ)) (π : Policy k)
-    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
-    (V : Trajectory k → Fin k → ℝ) (hV : ∀ z, Measurable[hτ.measurableSpace] fun ω ↦ V ω z)
-    (hfin : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
-      ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
+private theorem ofReal_le_lintegral_stoppedPullCount
     (hcorrect : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) → ∀ z,
       1 - δ ≤ (trajectoryLaw (bernoulliBandit p) π).real {ω | |V ω z - 1 / (1 - γ * p z)| ≤ ε})
     (p : Fin k → unitInterval) (hp : ∀ z, p z = q₀ ∨ p z = q₁) (z : Fin k) :
@@ -336,71 +307,35 @@ private theorem ofReal_le_lintegral_stoppedPullCount [NeZero k] {γ ε δ : ℝ}
     ENNReal.ofReal (9 * γ / 1024 * Real.log (1 / (4 * δ)) / ((1 - γ) ^ 3 * ε ^ 2)) ≤
       ∫⁻ ω, stoppedPullCount τ z ω ∂trajectoryLaw (bernoulliBandit p) π := by
   classical
-  obtain ⟨hγ0, h1γ, hq₀2, -, -, hdpos, -, hq₁2, hq₁1⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  have hsep := two_mul_lt_sub hγ hγ1 hε hεγ hq₀ hq₁
+  obtain ⟨hγ0, h1γ, hne, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
   -- the change of measure
-  set c₁ : unitInterval := if p z = q₀ then q₁ else q₀
-  set p' := Function.update p z c₁
-  have hp' : ∀ y, p' y = q₀ ∨ p' y = q₁ := fun y ↦ by
-    by_cases hy : y = z
-    · subst hy
-      by_cases h : p y = q₀ <;> simp [p', c₁, h]
-    · simp only [p', Function.update_of_ne hy]
-      exact hp y
-  have hpp' : ∀ a ≠ z, p' a = p a := fun a ha ↦ Function.update_of_ne ha _ _
-  have hκ : binaryRelativeEntropy (p z) (p' z) ≤
-      ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
-    refine binaryRelativeEntropy_le_const hγ hγ1 hε hεγ hq₀ hq₁ ?_
-    simp only [p', Function.update_self, c₁]
+  obtain ⟨c, hc, hcz⟩ : ∃ c, (c = q₀ ∨ c = q₁) ∧ p z ≠ c := by
     rcases hp z with h | h
-    · simp [h]
-    · have : q₁ ≠ q₀ := fun e ↦ by rw [e] at hdpos; simp at hdpos
-      simp [h, this]
-  set v : unitInterval → ℝ := fun x ↦ 1 / (1 - γ * x)
-  set E : Set (Trajectory k) := {ω | ε < |V ω z - v (p z)|}
-  have hEm : MeasurableSet[hτ.measurableSpace] E :=
-    hV z (measurableSet_lt measurable_const
-      (continuous_abs.comp (continuous_id.sub continuous_const)).measurable)
-  have hEm' : MeasurableSet E := hτ.measurableSpace_le _ hEm
+    · exact ⟨q₁, .inr rfl, h ▸ hne⟩
+    · exact ⟨q₀, .inl rfl, h ▸ hne.symm⟩
+  set p' := Function.update p z c
+  have hp' : ∀ y, p' y = q₀ ∨ p' y = q₁ := fun y ↦ by
+    rcases eq_or_ne y z with rfl | hy
+    · simpa [p'] using hc
+    · simpa [p', hy] using hp y
+  have hpp' : ∀ a ≠ z, p' a = p a := fun a ha ↦ Function.update_of_ne ha _ _
+  have hz : p z ≠ p' z := by simpa [p'] using hcz
+  have hκ := binaryRelativeEntropy_le_const hγ hγ1 hε hεγ hq₀ hq₁ (hp z) (hp' z) hz
+  set G : Set (Trajectory k) := {ω | |V ω z - 1 / (1 - γ * p z)| ≤ ε}
+  have hGm : MeasurableSet[hτ.measurableSpace] G :=
+    hV z (measurableSet_le (f := fun x ↦ |x - 1 / (1 - γ * p z)|) (by fun_prop) measurable_const)
   set P := trajectoryLaw (bernoulliBandit p) π
   set P' := trajectoryLaw (bernoulliBandit p') π
-  have hgood := hcorrect p hp z
-  have hgood' := hcorrect p' hp' z
-  have hPE : P.real E ≤ δ := by
-    have hG : MeasurableSet {ω | |V ω z - 1 / (1 - γ * p z)| ≤ ε} :=
-      hτ.measurableSpace_le _ (hV z (measurableSet_le
-        (continuous_abs.comp (continuous_id.sub continuous_const)).measurable measurable_const))
-    have : E = {ω | |V ω z - 1 / (1 - γ * p z)| ≤ ε}ᶜ := by
-      ext ω
-      simp [E, v]
-    rw [this, measureReal_compl hG, probReal_univ]
-    linarith
-  have hP'E : 1 - δ ≤ P'.real E := by
-    refine hgood'.trans (measureReal_mono fun ω hω ↦ ?_)
-    simp only [Set.mem_ofPred_eq] at hω ⊢
-    have hvv : 2 * ε < |v (p' z) - v (p z)| := by
-      simp only [p', Function.update_self, c₁, v]
-      rcases hp z with h | h
-      · simp only [h, ↓reduceIte]
-        rw [abs_of_pos (by linarith)]
-        exact hsep
-      · have : q₁ ≠ q₀ := fun e ↦ by rw [e] at hdpos; simp at hdpos
-        simp only [h, this, ↓reduceIte]
-        rw [abs_sub_comm, abs_of_pos (by linarith)]
-        exact hsep
-    change ε < |V ω z - v (p z)|
-    by_contra hle
-    rw [not_lt] at hle
-    have h1 : |V ω z - v (p' z)| ≤ ε := hω
-    have h3 : |v (p' z) - v (p z)| ≤ |V ω z - v (p z)| + |V ω z - v (p' z)| := by
-      calc |v (p' z) - v (p z)| = |(V ω z - v (p z)) - (V ω z - v (p' z))| := by ring_nf
-        _ ≤ |V ω z - v (p z)| + |V ω z - v (p' z)| := abs_sub _ _
-    linarith
+  have hPE : P.real Gᶜ ≤ δ := by
+    rw [measureReal_compl (hτ.measurableSpace_le _ hGm), probReal_univ]
+    linarith [hcorrect p hp z]
+  have hP'E : 1 - δ ≤ P'.real Gᶜ := (hcorrect p' hp' z).trans (measureReal_mono fun ω hω ↦
+    not_le.2 (lt_abs_sub_of_ne hγ hγ1 hε hεγ hq₀ hq₁ (hp' z) (hp z) hz.symm hω))
   set δu : unitInterval := ⟨δ, hδ.le, by linarith⟩
   have hsepkl := binaryRelativeEntropy_le_of_separated (δ := δu) hδ (by simpa using hδ2)
-    (p := ⟨P.real E, by simp⟩) (q := ⟨P'.real E, by simp⟩) hPE
-    (by change 1 - δ ≤ P'.real E; exact hP'E)
-  have hcm := binaryRelativeEntropy_le_of_update π hτ hpp' (hfin p hp) (hfin p' hp') hEm
+    (p := ⟨P.real Gᶜ, by simp⟩) (q := ⟨P'.real Gᶜ, by simp⟩) hPE
+    (by change 1 - δ ≤ P'.real Gᶜ; exact hP'E)
+  have hcm := binaryRelativeEntropy_le_of_update π hτ hpp' (hfin p hp) (hfin p' hp') hGm.compl
   have hkl : binaryRelativeEntropy δu (unitInterval.symm δu) =
       ENNReal.ofReal ((1 - 2 * δ) * Real.log ((1 - δ) / δ)) := by
     rw [binaryRelativeEntropy_eq_ofReal]
@@ -409,100 +344,52 @@ private theorem ofReal_le_lintegral_stoppedPullCount [NeZero k] {γ ε δ : ℝ}
       rw [sub_sub_cancel, Real.log_div hδ.ne' (by linarith),
         Real.log_div (by linarith) hδ.ne']
       ring
-    · intro h
+    all_goals
+      intro h
       have := congrArg Subtype.val h
       simp [δu] at this
       linarith
-    · intro h
-      have := congrArg Subtype.val h
-      simp [δu] at this
-      linarith
-  have hbound : ENNReal.ofReal ((1 - 2 * δ) * Real.log ((1 - δ) / δ)) ≤
-      (∫⁻ ω, stoppedPullCount τ z ω ∂P) * ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) :=
-    hkl ▸ hsepkl.trans (hcm.trans (mul_le_mul_right hκ _))
-  have hB : 0 < 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) := by positivity
-  have hfinal : ∀ x : ℝ, x ≤ (1 - 2 * δ) * Real.log ((1 - δ) / δ) →
-      ENNReal.ofReal (9 * γ / 1024 * x / ((1 - γ) ^ 3 * ε ^ 2)) ≤
-        ∫⁻ ω, stoppedPullCount τ z ω ∂P := by
-    intro x hx
-    have he : 9 * γ / 1024 * x / ((1 - γ) ^ 3 * ε ^ 2) =
-        x / (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
-      field_simp
-    rw [he, ENNReal.ofReal_div_of_pos hB]
-    exact ENNReal.div_le_of_le_mul ((ENNReal.ofReal_le_ofReal hx).trans hbound)
-  exact ⟨hfinal _ le_rfl, hfinal _ (log_le_kl hδ hδ2)⟩
-
+  have hbound := hkl ▸ hsepkl.trans (hcm.trans (mul_le_mul_right hκ _))
+  exact ⟨ofReal_le_of_le_mul hγ0 h1γ hε hbound, ofReal_le_of_le_mul hγ0 h1γ hε
+    ((ENNReal.ofReal_le_ofReal (log_le_kl hδ hδ2)).trans hbound)⟩
 
 /-! ### All pairs -/
 
 -- The core inequality: the sum over the `2^k` processes of the expected numbers of samples, times
 -- `1024 ε² (1 - γ)³ / (9γ)`, is at least `2^k k ((1 - δ) log (k / δ) - log 2)`.
-private theorem ofReal_le_mul_sum [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitInterval}
-    (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ)))
-    (hδ : 0 < δ) (hδ2 : δ < 1 / 2) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ)) (π : Policy k)
-    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
-    (V : Trajectory k → Fin k → ℝ) (hV : ∀ z, Measurable[hτ.measurableSpace] fun ω ↦ V ω z)
-    (hfin : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
-      ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
+private theorem ofReal_le_sum_mul
     (hcorrect : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
       1 - δ ≤ (trajectoryLaw (bernoulliBandit p) π).real
         {ω | ∀ z, |V ω z - 1 / (1 - γ * p z)| ≤ ε}) :
     ENNReal.ofReal (2 ^ k * k * ((1 - δ) * Real.log (k / δ) - Real.log 2)) ≤
-      ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) *
-        ∑ c : Fin k → Bool, ∫⁻ ω, ENat.toENNReal (τ ω)
-          ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π := by
+      (∑ c : Fin k → Bool, ∫⁻ ω, ENat.toENNReal (τ ω)
+        ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π) *
+        ENNReal.ofReal (1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)) := by
   classical
-  obtain ⟨hγ0, h1γ, -, -, -, hdpos, -, -, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  have hsep := two_mul_lt_sub hγ hγ1 hε hεγ hq₀ hq₁
-  have hne : q₁ ≠ q₀ := fun e ↦ by rw [e] at hdpos; simp at hdpos
-  set κ := 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) with hκdef
+  obtain ⟨hγ0, h1γ, hne, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
+  set κ := 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ)
   have hκ : 0 < κ := by positivity
-  set pc : (Fin k → Bool) → Fin k → unitInterval := fun c z ↦ if c z then q₁ else q₀ with hpcdef
+  set pc : (Fin k → Bool) → Fin k → unitInterval := fun c z ↦ if c z then q₁ else q₀
   have hpc : ∀ c z, pc c z = q₀ ∨ pc c z = q₁ := fun c z ↦ by
     by_cases h : c z <;> simp [pc, h]
+  have hpc_ne : ∀ c c' z, c z ≠ c' z → pc c z ≠ pc c' z := fun c c' z h ↦ by
+    cases hc : c z <;> cases hc' : c' z <;> simp_all [pc, hne.symm]
   set P : (Fin k → Bool) → Measure (Trajectory k) :=
-    fun c ↦ trajectoryLaw (bernoulliBandit (pc c)) π with hPdef
+    fun c ↦ trajectoryLaw (bernoulliBandit (pc c)) π
   set fl : (Fin k → Bool) → Fin k → (Fin k → Bool) := fun c z ↦ Function.update c z (!c z)
-    with hfldef
-  set v : unitInterval → ℝ := fun x ↦ 1 / (1 - γ * x) with hvdef
-  set E : (Fin k → Bool) → Set (Trajectory k) := fun c ↦ {ω | ∀ z, |V ω z - v (pc c z)| ≤ ε}
-    with hEdef
+  set E : (Fin k → Bool) → Set (Trajectory k) :=
+    fun c ↦ {ω | ∀ z, |V ω z - 1 / (1 - γ * pc c z)| ≤ ε}
   have hEm : ∀ c, MeasurableSet[hτ.measurableSpace] (E c) := fun c ↦ by
-    have : E c = ⋂ z, (fun ω ↦ V ω z) ⁻¹' {x | |x - v (pc c z)| ≤ ε} := by
-      ext ω
-      simp [E]
-    rw [this]
+    simp only [E, Set.ofPred_forall]
     exact MeasurableSet.iInter fun z ↦ hV z (measurableSet_le
-      (continuous_abs.comp (continuous_id.sub continuous_const)).measurable measurable_const)
+      (f := fun x ↦ |x - 1 / (1 - γ * pc c z)|) (by fun_prop) measurable_const)
   have hEm' : ∀ c, MeasurableSet (E c) := fun c ↦ hτ.measurableSpace_le _ (hEm c)
-  -- the values of two different processes differ by more than `2ε` at some pair
-  have hvv : ∀ c c' z, c z ≠ c' z → 2 * ε < |v (pc c z) - v (pc c' z)| := by
-    intro c c' z h
-    have hv : ∀ c'' : Fin k → Bool, v (pc c'' z) = if c'' z then v q₁ else v q₀ := fun c'' ↦ by
-      by_cases h'' : c'' z <;> simp [pc, h'']
-    have hsep' : 2 * ε < v q₁ - v q₀ := hsep
-    rw [hv, hv]
-    cases hc : c z <;> cases hc' : c' z
-    · exact absurd (hc.trans hc'.symm) h
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      rw [abs_sub_comm, abs_of_pos (by linarith)]
-      exact hsep'
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      rw [abs_of_pos (by linarith)]
-      exact hsep'
-    · exact absurd (hc.trans hc'.symm) h
+  -- no estimates are accurate for two different processes
   have hdisj : ∀ c c', c ≠ c' → Disjoint (E c) (E c') := by
     intro c c' hcc'
     obtain ⟨z, hz⟩ := Function.ne_iff.1 hcc'
-    refine Set.disjoint_left.2 fun ω h h' ↦ ?_
-    have h1 : |V ω z - v (pc c z)| ≤ ε := h z
-    have h2 : |V ω z - v (pc c' z)| ≤ ε := h' z
-    have h3 : |v (pc c z) - v (pc c' z)| ≤ |V ω z - v (pc c' z)| + |V ω z - v (pc c z)| := by
-      calc |v (pc c z) - v (pc c' z)| = |(V ω z - v (pc c' z)) - (V ω z - v (pc c z))| := by
-            ring_nf
-        _ ≤ _ := abs_sub _ _
-    linarith [hvv c c' z hz]
+    exact Set.disjoint_left.2 fun ω h h' ↦ (lt_abs_sub_of_ne hγ hγ1 hε hεγ hq₀ hq₁ (hpc c z)
+      (hpc c' z) (hpc_ne c c' z hz) (h z)).not_ge (h' z)
   -- the changed process differs exactly at the changed pair
   have hfl_ne : ∀ c z, fl c z ≠ c := fun c z h ↦ by
     have := congrFun h z
@@ -552,19 +439,14 @@ private theorem ofReal_le_mul_sum [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitI
       _ ≤ δ := by linarith [hcorr (fl c z)]
   -- the information bound for each process and pair
   set T : (Fin k → Bool) → Fin k → ℝ≥0∞ := fun c z ↦ ∫⁻ ω, stoppedPullCount τ z ω ∂P c
-    with hTdef
   have hinfo : ∀ c z, binaryRelativeEntropy ⟨(P c).real (E c), by simp⟩ ⟨b c z, by simp [b]⟩ ≤
-      T c z * ENNReal.ofReal κ := by
-    intro c z
-    refine (binaryRelativeEntropy_le_of_update π hτ (hpc_fl c z) (hfin _ (hpc c))
-      (hfin _ (hpc (fl c z))) (hEm c)).trans (mul_le_mul_right ?_ _)
-    refine binaryRelativeEntropy_le_const hγ hγ1 hε hεγ hq₀ hq₁ ?_
-    cases h : c z <;> simp [pc, fl, h, hne]
-  have hsumT : ∀ c, ∫⁻ ω, ENat.toENNReal (τ ω) ∂P c = ∑ z, T c z := fun c ↦
-    lintegral_eq_sum_stoppedPullCount _ π hτ (hfin _ (hpc c))
+      T c z * ENNReal.ofReal κ := fun c z ↦
+    (binaryRelativeEntropy_le_of_update π hτ (hpc_fl c z) (hfin _ (hpc c))
+      (hfin _ (hpc (fl c z))) (hEm c)).trans (mul_le_mul_right (binaryRelativeEntropy_le_const
+        hγ hγ1 hε hεγ hq₀ hq₁ (hpc c z) (hpc _ z) (hpc_ne c _ z (by simp [fl]))) _)
   have hgoal_sum : ∑ c : Fin k → Bool, ∫⁻ ω, ENat.toENNReal (τ ω)
       ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π = ∑ c, ∑ z, T c z :=
-    Finset.sum_congr rfl fun c _ ↦ hsumT c
+    Finset.sum_congr rfl fun c _ ↦ lintegral_eq_sum_stoppedPullCount _ π hτ (hfin _ (hpc c))
   rw [hgoal_sum]
   by_cases h0 : ∃ c z, b c z = 0
   · -- an infinite expected count
@@ -582,11 +464,9 @@ private theorem ofReal_le_mul_sum [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitI
       by_contra hT
       exact ENNReal.mul_ne_top hT ENNReal.ofReal_ne_top h
     have : ∑ c, ∑ z, T c z = ⊤ := by
-      refine top_unique (le_trans ?_ (Finset.single_le_sum (fun c _ ↦ bot_le)
-        (Finset.mem_univ c)))
-      rw [← htop]
-      exact Finset.single_le_sum (fun z _ ↦ bot_le) (Finset.mem_univ z)
-    rw [this, ENNReal.mul_top (by simpa using hκ)]
+      simp only [ENNReal.sum_eq_top]
+      exact ⟨c, Finset.mem_univ c, z, Finset.mem_univ z, htop⟩
+    rw [this, ENNReal.top_mul (by simpa using hκ)]
     exact le_top
   · push Not at h0
     have hbpos : ∀ c z, 0 < b c z := fun c z ↦
@@ -596,15 +476,12 @@ private theorem ofReal_le_mul_sum [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitI
         T c z * ENNReal.ofReal κ := by
       intro c z
       refine le_trans ?_ (hinfo c z)
-      refine le_trans (ENNReal.ofReal_le_ofReal ?_) (ofReal_le_binaryRelativeEntropy
-        (a := ⟨(P c).real (E c), by simp⟩) (b := ⟨b c z, by simp [b]⟩) (hbpos c z)
-        (by have := hble c z; change b c z < 1; linarith))
       have hl : 0 ≤ Real.log (1 / b c z) := Real.log_nonneg (by
         rw [le_div_iff₀ (hbpos c z)]; linarith [hble c z])
-      have : (1 - δ) * Real.log (1 / b c z) ≤ (P c).real (E c) * Real.log (1 / b c z) :=
-        mul_le_mul_of_nonneg_right (hcorr c) hl
-      change _ ≤ (P c).real (E c) * Real.log (1 / b c z) - Real.log 2
-      linarith
+      rw [ENNReal.ofReal_sub _ (Real.log_nonneg one_le_two), tsub_le_iff_right]
+      exact (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (hcorr c) hl)).trans
+        (ofReal_mul_log_inv_le_binaryRelativeEntropy_add_log_two ⟨(P c).real (E c), by simp⟩
+          ⟨b c z, by simp [b]⟩ fun h ↦ h0 c z (congrArg Subtype.val h))
     -- the sum of the real parts
     have hcard : (Fintype.card ((Fin k → Bool) × Fin k) : ℝ) = 2 ^ k * k := by
       simp [Fintype.card_prod]
@@ -636,104 +513,13 @@ private theorem ofReal_le_mul_sum [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitI
         (by positivity : (0 : ℝ) ≤ 2 ^ k * k)) h1δ
       nlinarith
     -- in `ℝ≥0∞`
-    calc ENNReal.ofReal (2 ^ k * k * ((1 - δ) * Real.log (k / δ) - Real.log 2))
-        ≤ ENNReal.ofReal (∑ c, ∑ z, max ((1 - δ) * Real.log (1 / b c z) - Real.log 2) 0) := by
-          refine ENNReal.ofReal_le_ofReal (hreal.trans (Finset.sum_le_sum fun c _ ↦
-            Finset.sum_le_sum fun z _ ↦ le_max_left _ _))
-      _ = ∑ c, ∑ z, ENNReal.ofReal ((1 - δ) * Real.log (1 / b c z) - Real.log 2) := by
-          rw [ENNReal.ofReal_sum_of_nonneg (fun c _ ↦ Finset.sum_nonneg fun z _ ↦
-            le_max_right _ _)]
-          refine Finset.sum_congr rfl fun c _ ↦ ?_
-          rw [ENNReal.ofReal_sum_of_nonneg (fun z _ ↦ le_max_right _ _)]
-          exact Finset.sum_congr rfl fun z _ ↦ by
-            rw [ENNReal.ofReal_max, ENNReal.ofReal_zero]
-            exact max_eq_left (by simp)
-      _ ≤ ∑ c, ∑ z, T c z * ENNReal.ofReal κ :=
-          Finset.sum_le_sum fun c _ ↦ Finset.sum_le_sum fun z _ ↦ hterm c z
-      _ = ENNReal.ofReal κ * ∑ c, ∑ z, T c z := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun c _ ↦ ?_
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z _ ↦ mul_comm _ _
+    simp only [Finset.sum_mul]
+    refine ((ENNReal.ofReal_le_ofReal hreal).trans (Finset.le_sum_of_subadditive _
+      ENNReal.ofReal_zero.le (fun _ _ ↦ ENNReal.ofReal_add_le) _ _)).trans
+      (Finset.sum_le_sum fun c _ ↦ (Finset.le_sum_of_subadditive _ ENNReal.ofReal_zero.le
+        (fun _ _ ↦ ENNReal.ofReal_add_le) _ _).trans (Finset.sum_le_sum fun z _ ↦ hterm c z))
 
--- The bound for all states at once.
-private theorem exists_ofReal_le_lintegral_of_correct [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : unitInterval}
-    (hγ : 1 / 2 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) (hεγ : ε ≤ 3 / (64 * (1 - γ)))
-    (hδ : 0 < δ) (hδ2 : δ < 1 / 2) (hq₀ : (q₀ : ℝ) = (4 * γ - 1) / (3 * γ))
-    (hq₁ : (q₁ : ℝ) = q₀ + 32 * ε * (1 - γ) ^ 2 / (9 * γ)) (π : Policy k)
-    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
-    (V : Trajectory k → Fin k → ℝ) (hV : ∀ z, Measurable[hτ.measurableSpace] fun ω ↦ V ω z)
-    (hfin : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
-      ∀ᵐ ω ∂trajectoryLaw (bernoulliBandit p) π, τ ω ≠ ⊤)
-    (hcorrect : ∀ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) →
-      1 - δ ≤ (trajectoryLaw (bernoulliBandit p) π).real
-        {ω | ∀ z, |V ω z - 1 / (1 - γ * p z)| ≤ ε}) :
-    2 ^ k * ENNReal.ofReal (9 * γ / 1024 * (k * ((1 - δ) * Real.log (k / δ) - Real.log 2)) /
-        ((1 - γ) ^ 3 * ε ^ 2)) ≤
-      ∑ c : Fin k → Bool, ∫⁻ ω, ENat.toENNReal (τ ω)
-        ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π ∧
-    (∃ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) ∧
-      ENNReal.ofReal (9 * γ / 1024 * (k * ((1 - δ) * Real.log (k / δ) - Real.log 2)) /
-        ((1 - γ) ^ 3 * ε ^ 2)) ≤ ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw (bernoulliBandit p) π) ∧
-    (δ ≤ 1 / 4 → ∃ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) ∧
-      ENNReal.ofReal (9 * γ / 4096 * (k * Real.log (k / δ)) / ((1 - γ) ^ 3 * ε ^ 2)) ≤
-        ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw (bernoulliBandit p) π) := by
-  classical
-  obtain ⟨hγ0, h1γ, -, -, -, -, -, -, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
-  have hcore := ofReal_le_mul_sum hγ hγ1 hε hεγ hδ hδ2 hq₀ hq₁ π hτ V hV hfin hcorrect
-  set κ := 1024 * ε ^ 2 * (1 - γ) ^ 3 / (9 * γ) with hκdef
-  have hκ : 0 < κ := by positivity
-  set X := (1 - δ) * Real.log (k / δ) - Real.log 2 with hXdef
-  set Q : (Fin k → Bool) → ℝ≥0∞ := fun c ↦ ∫⁻ ω, ENat.toENNReal (τ ω)
-    ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π with hQdef
-  have hpc : ∀ c : Fin k → Bool, ∀ z, (fun z ↦ if c z then q₁ else q₀) z = q₀ ∨
-      (fun z ↦ if c z then q₁ else q₀) z = q₁ := fun c z ↦ by
-    by_cases h : c z <;> simp [h]
-  have he : 9 * γ / 1024 * (k * X) / ((1 - γ) ^ 3 * ε ^ 2) = k * X / κ := by
-    rw [hκdef]
-    field_simp
-  -- the sum
-  have hsum : 2 ^ k * ENNReal.ofReal (9 * γ / 1024 * (k * X) / ((1 - γ) ^ 3 * ε ^ 2)) ≤
-      ∑ c, Q c := by
-    rw [he]
-    have h2 : (2 : ℝ≥0∞) ^ k = ENNReal.ofReal (2 ^ k) := by
-      rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
-    rw [h2, ← ENNReal.ofReal_mul (by positivity), ← mul_div_assoc, ← mul_assoc,
-      ENNReal.ofReal_div_of_pos hκ]
-    exact ENNReal.div_le_of_le_mul (hcore.trans_eq (mul_comm _ _))
-  -- the largest term
-  obtain ⟨c₀, -, hc₀⟩ := Finset.exists_max_image Finset.univ Q Finset.univ_nonempty
-  have hmax : ENNReal.ofReal (9 * γ / 1024 * (k * X) / ((1 - γ) ^ 3 * ε ^ 2)) ≤ Q c₀ := by
-    have hle : ∑ c, Q c ≤ 2 ^ k * Q c₀ := by
-      calc ∑ c, Q c ≤ Finset.univ.card • Q c₀ :=
-            Finset.sum_le_card_nsmul _ _ _ fun c _ ↦ hc₀ c (Finset.mem_univ c)
-        _ = 2 ^ k * Q c₀ := by
-            rw [Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-              nsmul_eq_mul]
-            push_cast
-            rfl
-    have h2 : (2 : ℝ≥0∞) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
-    have h2' : (2 : ℝ≥0∞) ^ k ≠ ⊤ := ENNReal.pow_ne_top (by norm_num)
-    exact (ENNReal.mul_le_mul_iff_right h2 h2').1 (hsum.trans hle)
-  refine ⟨hsum, ⟨_, hpc c₀, hmax⟩, fun hδ4 ↦ ⟨_, hpc c₀, le_trans ?_ hmax⟩⟩
-  -- for `δ ≤ 1/4`, `log (k / δ) / 4 ≤ X`
-  refine ENNReal.ofReal_le_ofReal ?_
-  have hk : (1 : ℝ) ≤ k := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne k)
-  have h4 : 4 ≤ (k : ℝ) / δ := by rw [le_div_iff₀ hδ]; linarith
-  have hlog4 : Real.log 4 ≤ Real.log (k / δ) := Real.log_le_log (by norm_num) h4
-  have e4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-    norm_num
-  have hX : Real.log (k / δ) / 4 ≤ X := by
-    rw [hXdef]
-    nlinarith [Real.log_nonneg (show (1 : ℝ) ≤ k / δ by linarith)]
-  have hden : 0 < (1 - γ) ^ 3 * ε ^ 2 := by positivity
-  rw [div_le_div_iff_of_pos_right hden]
-  have hk0 : (0 : ℝ) ≤ k := by positivity
-  calc 9 * γ / 4096 * (k * Real.log (k / δ)) = 9 * γ / 1024 * (k * (Real.log (k / δ) / 4)) := by
-        ring
-    _ ≤ 9 * γ / 1024 * (k * X) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hX hk0) (by positivity)
+end LowerBounds
 
 /-! ### The lower bounds -/
 
@@ -813,10 +599,54 @@ theorem ofReal_le_lintegral_of_correct [NeZero k] {γ ε δ : ℝ} {q₀ q₁ : 
           ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw (bernoulliBandit p) π) ∧
       (δ ≤ 1 / 4 → ∃ p : Fin k → unitInterval, (∀ z, p z = q₀ ∨ p z = q₁) ∧
         ENNReal.ofReal (9 * γ / 4096 * (k * Real.log (k / δ)) / ((1 - γ) ^ 3 * ε ^ 2)) ≤
-          ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw (bernoulliBandit p) π)) :=
-  ⟨fun hcorrect p hp z ↦ ofReal_le_lintegral_stoppedPullCount hγ hγ1 hε hεγ hδ hδ2 hq₀ hq₁ π hτ
-      V hV hfin hcorrect p hp z,
-    fun hcorrect ↦ exists_ofReal_le_lintegral_of_correct hγ hγ1 hε hεγ hδ hδ2 hq₀ hq₁ π hτ V hV
-      hfin hcorrect⟩
+          ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw (bernoulliBandit p) π)) := by
+  refine ⟨ofReal_le_lintegral_stoppedPullCount hγ hγ1 hε hεγ hq₀ hq₁ hδ hδ2 π hτ V hV hfin,
+    fun hcorrect ↦ ?_⟩
+  obtain ⟨hγ0, h1γ, -⟩ := consts hγ hγ1 hε hεγ hq₀ hq₁
+  set X := (1 - δ) * Real.log (k / δ) - Real.log 2 with hXdef
+  set Q : (Fin k → Bool) → ℝ≥0∞ := fun c ↦ ∫⁻ ω, ENat.toENNReal (τ ω)
+    ∂trajectoryLaw (bernoulliBandit fun z ↦ if c z then q₁ else q₀) π
+  have hpc : ∀ c : Fin k → Bool, ∀ z, (fun z ↦ if c z then q₁ else q₀) z = q₀ ∨
+      (fun z ↦ if c z then q₁ else q₀) z = q₁ := fun c z ↦ by
+    by_cases h : c z <;> simp [h]
+  -- the sum
+  have hsum : 2 ^ k * ENNReal.ofReal (9 * γ / 1024 * (k * X) / ((1 - γ) ^ 3 * ε ^ 2)) ≤
+      ∑ c, Q c := by
+    rw [show (2 : ℝ≥0∞) ^ k = ENNReal.ofReal (2 ^ k) by
+        rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat],
+      ← ENNReal.ofReal_mul (by positivity), show (2 : ℝ) ^ k * (9 * γ / 1024 * (k * X) /
+        ((1 - γ) ^ 3 * ε ^ 2)) = 9 * γ / 1024 * (2 ^ k * k * X) / ((1 - γ) ^ 3 * ε ^ 2) by ring]
+    exact ofReal_le_of_le_mul hγ0 h1γ hε
+      (ofReal_le_sum_mul hγ hγ1 hε hεγ hq₀ hq₁ hδ hδ2 π hτ V hV hfin hcorrect)
+  -- the largest term
+  obtain ⟨c₀, -, hc₀⟩ := Finset.exists_max_image Finset.univ Q Finset.univ_nonempty
+  have hmax : ENNReal.ofReal (9 * γ / 1024 * (k * X) / ((1 - γ) ^ 3 * ε ^ 2)) ≤ Q c₀ := by
+    have hle : ∑ c, Q c ≤ 2 ^ k * Q c₀ := by
+      calc ∑ c, Q c ≤ Finset.univ.card • Q c₀ :=
+            Finset.sum_le_card_nsmul _ _ _ fun c _ ↦ hc₀ c (Finset.mem_univ c)
+        _ = 2 ^ k * Q c₀ := by
+            rw [Finset.card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
+              nsmul_eq_mul]
+            push_cast
+            rfl
+    have h2 : (2 : ℝ≥0∞) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
+    have h2' : (2 : ℝ≥0∞) ^ k ≠ ⊤ := ENNReal.pow_ne_top (by norm_num)
+    exact (ENNReal.mul_le_mul_iff_right h2 h2').1 (hsum.trans hle)
+  refine ⟨hsum, ⟨_, hpc c₀, hmax⟩, fun hδ4 ↦ ⟨_, hpc c₀, le_trans ?_ hmax⟩⟩
+  -- for `δ ≤ 1/4`, `log (k / δ) / 4 ≤ X`
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hk : (1 : ℝ) ≤ k := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne k)
+  have h4 : 4 ≤ (k : ℝ) / δ := by rw [le_div_iff₀ hδ]; linarith
+  have hlog4 : Real.log 4 ≤ Real.log (k / δ) := Real.log_le_log (by norm_num) h4
+  have hX : Real.log (k / δ) / 4 ≤ X := by
+    rw [hXdef]
+    nlinarith [Real.log_nonneg (show (1 : ℝ) ≤ k / δ by linarith), Real.log_four_eq]
+  have hden : 0 < (1 - γ) ^ 3 * ε ^ 2 := by positivity
+  rw [div_le_div_iff_of_pos_right hden]
+  have hk0 : (0 : ℝ) ≤ k := by positivity
+  calc 9 * γ / 4096 * (k * Real.log (k / δ)) = 9 * γ / 1024 * (k * (Real.log (k / δ) / 4)) := by
+        ring
+    _ ≤ 9 * γ / 1024 * (k * X) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hX hk0) (by positivity)
 
 end Cslib.Algorithms.Lean.MarkovDecision
