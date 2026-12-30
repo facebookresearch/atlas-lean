@@ -5,7 +5,7 @@ $\sigma(n) < e^{\gamma}\, n \log\log n$ for every natural number $n > 5040$, whe
 the sum of the positive divisors of $n$, $\gamma$ is the Euler–Mascheroni constant, and
 $\log$ is the natural logarithm.
 
-As of 7 December 2026, this equivalence is not proved here. Its left side, Mathlib's
+The left side of the equivalence, Mathlib's
 `RiemannHypothesis`, has a Lean proof outside this library (the theorem `riemannHypothesis` of
 Levent Alpöge's Lean library of 20 November 2026, mirrored on branch `original` of
 https://github.com/leanprover-community/riemann-hypothesis at commit
@@ -15,9 +15,8 @@ commit 0df444a360eaa60ab8c11dca51a86af692955474; its source archive `lean.tar.gz
 record (https://math.mit.edu/~drew/grh/, last updated 27 November 2026) gives it; its statement is
 certified in the joint statement of the Lean FRO and the Mathlib Initiative of 21 November 2026,
 `posts/riemann_hypothesis.md` of https://github.com/leanprover-community/blog at commit
-d01066fd27759b7abae93e1b137090f3b5996a0f, where `comparator` and `con-leche --compare` both confirm
-"that the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann
-Hypothesis"; these checks are reported by those sources and were not run here).
+d01066fd27759b7abae93e1b137090f3b5996a0f; these checks are reported by those sources and were
+not run here).
 
 ## Sources
 
