@@ -56,7 +56,7 @@ Lagrange direction proved in
   `5be80578f3e620afa4d20050b29627a4c251e6ff852720806a9a42a0ff884b42`.
 * Complete source file SHA-256:
   `08f38fd112c2dedb3802fe71799b670f6d2dbf5f49a89afdc0828156b8f56180`.
-* Archive: `lagrange_periodic_cf_release_v2_D119163759`.
+* Archive: `lagrange_periodic_cf_release_v2`.
 -/
 
 namespace MetaMathlibExt
