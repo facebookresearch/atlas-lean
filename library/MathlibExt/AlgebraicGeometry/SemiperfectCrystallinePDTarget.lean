@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.SemiperfectCrystallineEvaluationMaps
-import Mathlib.RingTheory.AdicCompletion.Completeness
+import MathlibExt.AlgebraicGeometry.CompletedWittPDStages
 
 /-!
 # Factorization through a finite crystalline stage
@@ -30,40 +30,6 @@ open MathlibExt.AlgebraicGeometry.FullPDCrystallineTests
 namespace WantedExt.AlgebraicGeometry.SemiperfectCrystallineEvaluation
 
 set_option backward.isDefEq.respectTransparency false
-
-variable (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
-  (A : UniversalEnvelope p R) (E : ResidueIdentification A)
-
-private theorem finiteHullMap_surjective (n : ℕ) : Function.Surjective (finiteHullMap p R A n) := by
-  intro y
-  obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective y
-  let I := completionIdeal p R A
-  have hI : I.FG := Submodule.fg_span_singleton (p : A.algebra.ring)
-  obtain ⟨x, hx⟩ :=
-    Submodule.Quotient.mk_surjective _ (AdicCompletion.eval I A.algebra.ring (n + 1) z)
-  refine ⟨x, Ideal.Quotient.eq.mpr ?_⟩
-  have h : AdicCompletion.of I A.algebra.ring x - z ∈
-      (I ^ (n + 1) • ⊤ : Submodule A.algebra.ring (Acris p R A)) := by
-    rw [AdicCompletion.pow_smul_top_eq_ker_eval hI, LinearMap.mem_ker, map_sub,
-      AdicCompletion.eval_of, sub_eq_zero]
-    exact hx
-  rw [Ideal.smul_top_eq_map, Ideal.map_pow] at h
-  have hi : Ideal.map (algebraMap A.algebra.ring (Acris p R A)) I = completedIdeal p R A := by
-    rw [show I = Ideal.span {(p : A.algebra.ring)} from rfl, Ideal.map_span,
-      Set.image_singleton, map_natCast]
-    rfl
-  rw [hi] at h
-  exact h
-
-private theorem finiteIdeal_eq_map (n : ℕ) :
-    finiteIdeal p R A E n = A.algebra.ideal.map (finiteHullMap p R A n) := by
-  refine le_antisymm ?_ (hullIdeal_le_finiteIdeal p R A E n)
-  intro y hy
-  obtain ⟨x, rfl⟩ := finiteHullMap_surjective p R A n y
-  change finiteResidue p R A E n (finiteHullMap p R A n x) = 0 at hy
-  rw [finiteResidue_hull] at hy
-  exact Ideal.mem_map_of_mem _ (Ideal.Quotient.eq_zero_iff_mem.mp
-    (E.equiv.injective (hy.trans (map_zero E.equiv).symm)))
 
 /-- PD tests over the universal hull factor through the finite stages of $A_{\mathrm{cris}}$: let
 $p$ be a prime, $R$ a semiperfect ring of characteristic $p$, $A$ the universal PD hull of
