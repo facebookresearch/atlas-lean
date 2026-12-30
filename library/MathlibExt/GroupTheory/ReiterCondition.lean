@@ -134,6 +134,31 @@ private theorem rpow_sub_rpow_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {r : 
   · rw [abs_sub_comm (a ^ r⁻¹) (b ^ r⁻¹), abs_sub_comm a b]
     exact hcase b a hb ha hab
 
+/-- Let $I$ be an index set, $0 < p,q < \infty$ and $r \in \mathbb R$ with $rq = p$.
+If $f \in \ell^p(I;\mathbb R)$ is finitely supported, nonnegative and has $\ell^p$ quasi-norm
+one, then $x \mapsto f(x)^r$ is a finitely supported nonnegative element of
+$\ell^q(I;\mathbb R)$ with $\ell^q$ quasi-norm one. -/
+private theorem exists_unit_rpow {ι : Type*} {p q : ℝ≥0∞} {r : ℝ}
+    (hp : 0 < p.toReal) (hq : 0 < q.toReal) (hr : r * q.toReal = p.toReal)
+    (f : lp (fun _ : ι ↦ ℝ) p) (hsupp : (Function.support f).Finite)
+    (hnn : ∀ x, 0 ≤ f x) (hnorm : ‖f‖ = 1) :
+    ∃ K : lp (fun _ : ι ↦ ℝ) q, (K : ι → ℝ) = (fun x ↦ f x ^ r) ∧
+      (Function.support K).Finite ∧ (∀ x, 0 ≤ K x) ∧ ‖K‖ = 1 := by
+  have hpow : HasSum (fun x ↦ ‖f x ^ r‖ ^ q.toReal) 1 := by
+    have hf := lp.hasSum_norm hp f
+    rw [hnorm, Real.one_rpow] at hf
+    refine hf.congr_fun fun x ↦ ?_
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg (hnn x) _), ← Real.rpow_mul (hnn x), hr,
+      Real.norm_of_nonneg (hnn x)]
+  let K : lp (fun _ : ι ↦ ℝ) q := ⟨fun x ↦ f x ^ r, memℓp_gen hpow.summable⟩
+  refine ⟨K, rfl, ?_, fun x ↦ Real.rpow_nonneg (hnn x) _, ?_⟩
+  · have hr0 : r ≠ 0 := left_ne_zero_of_mul (hr.trans_ne hp.ne')
+    exact hsupp.subset (Function.support_comp_subset (g := fun t : ℝ ↦ t ^ r)
+      (Real.zero_rpow hr0) f)
+  · rw [lp.norm_eq_tsum_rpow hq]
+    change (∑' x, ‖f x ^ r‖ ^ q.toReal) ^ (1 / q.toReal) = 1
+    rw [hpow.tsum_eq, Real.one_rpow]
+
 /-- Transfer a Reiter witness from exponent `1` to exponent `p` by taking `p.toReal⁻¹` powers. -/
 private theorem transfer_of_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp : p < ∞) (h1 : (1 : ℝ≥0∞) < ∞) (F : Finset G) (ε : ℝ) (hε : 0 < ε)
@@ -148,68 +173,18 @@ private theorem transfer_of_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
     have h := ENNReal.toReal_mono (ne_of_lt hp) (Fact.out : (1 : ℝ≥0∞) ≤ p)
     rwa [ENNReal.toReal_one] at h
   have hrpos : 0 < p.toReal := lt_of_lt_of_le zero_lt_one hr1
-  have hsr : p.toReal⁻¹ * p.toReal = 1 := inv_mul_cancel₀ (ne_of_gt hrpos)
-  have hksum : Summable (fun x : G ↦ ‖(f x) ^ p.toReal⁻¹‖ ^ p.toReal) := by
-    have hfsum : Summable (fun x : G ↦ f x) := (lp.memℓp f).summable_of_one
-    have hpt : ∀ x : G, ‖(f x) ^ p.toReal⁻¹‖ ^ p.toReal = f x := by
-      intro x
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (hnn x) _)]
-      rw [← Real.rpow_mul (hnn x), hsr, Real.rpow_one]
-    simpa only [hpt] using hfsum
-  set K : lp (fun _ : G ↦ ℝ) p :=
-    ⟨fun x ↦ (f x) ^ p.toReal⁻¹, memℓp_gen hksum⟩ with hKdef
-  have hKfun : (K : G → ℝ) = fun x ↦ (f x) ^ p.toReal⁻¹ := by rw [hKdef]
-  refine ⟨K, ?_, ?_, ?_, ?_⟩
-  · simp only [hKfun]
-    refine hsupp.subset (fun x hx ↦ ?_)
-    simp only [Function.mem_support, ne_eq] at hx ⊢
-    intro h0
-    apply hx
-    rw [h0]
-    exact Real.zero_rpow (inv_ne_zero (ne_of_gt hrpos))
-  · simp only [hKfun]
+  obtain ⟨K, hKfun, hKsupp, hKnn, hKnorm⟩ :=
+    exists_unit_rpow (r := p.toReal⁻¹) (by simp) hrpos
+      (by rw [ENNReal.toReal_one, inv_mul_cancel₀ hrpos.ne']) f hsupp hnn hnorm
+  refine ⟨K, hKsupp, hKnn, hKnorm, fun g hg ↦ ?_⟩
+  have hle : ‖leftTranslate p hp g K - K‖ ^ p.toReal ≤ ‖leftTranslate 1 h1 g f - f‖ := by
+    have hsum := lp.hasSum_norm (by simp) (leftTranslate 1 h1 g f - f)
+    simp only [ENNReal.toReal_one, Real.rpow_one] at hsum
+    refine hasSum_le ?_ (lp.hasSum_norm hrpos (leftTranslate p hp g K - K)) hsum
     intro x
-    exact Real.rpow_nonneg (hnn x) _
-  · have hsum1 : (∑' x : G, f x) = 1 := by
-      have h := norm_one_eq_tsum_norm f
-      rw [hnorm] at h
-      have hcongr : (∑' x : G, ‖f x‖) = ∑' x : G, f x := by
-        apply tsum_congr
-        intro x
-        rw [Real.norm_eq_abs, abs_of_nonneg (hnn x)]
-      rw [← hcongr]
-      exact h.symm
-    have hpt : ∀ x : G, ‖(f x) ^ p.toReal⁻¹‖ ^ p.toReal = f x := by
-      intro x
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (hnn x) _)]
-      rw [← Real.rpow_mul (hnn x), hsr, Real.rpow_one]
-    rw [lp.norm_eq_tsum_rpow hrpos]
-    simp only [hKfun, hpt, hsum1, Real.one_rpow]
-  · intro g hg
-    have hE := happrox g hg
-    have hle : ‖leftTranslate p hp g K - K‖ ^ p.toReal ≤ ‖leftTranslate 1 h1 g f - f‖ := by
-      have hD : ∀ x : G, ‖(leftTranslate p hp g K - K) x‖ ^ p.toReal =
-          |(f (g⁻¹ * x)) ^ p.toReal⁻¹ - (f x) ^ p.toReal⁻¹| ^ p.toReal := by
-        intro x
-        simp only [lp.coeFn_sub, Pi.sub_apply, leftTranslate_apply, hKfun, Real.norm_eq_abs]
-      have hE' : ∀ x : G, ‖(leftTranslate 1 h1 g f - f) x‖ = |f (g⁻¹ * x) - f x| := by
-        intro x
-        simp only [lp.coeFn_sub, Pi.sub_apply, leftTranslate_apply, Real.norm_eq_abs]
-      have hDsumm : Summable (fun x : G ↦ ‖(leftTranslate p hp g K - K) x‖ ^ p.toReal) :=
-        (lp.memℓp _).summable hrpos
-      have hEsumm : Summable (fun x : G ↦ ‖(leftTranslate 1 h1 g f - f) x‖) := by
-        have h := (lp.memℓp (leftTranslate 1 h1 g f - f)).summable (by simp)
-        simpa only [ENNReal.toReal_one, Real.rpow_one] using h
-      rw [lp.norm_rpow_eq_tsum hrpos, norm_one_eq_tsum_norm]
-      have hcommon : ∀ x : G, ‖(leftTranslate p hp g K - K) x‖ ^ p.toReal ≤
-          ‖(leftTranslate 1 h1 g f - f) x‖ := by
-        intro x
-        rw [hD, hE']
-        exact rpow_sub_rpow_le (hnn _) (hnn _) hr1
-      exact hasSum_le hcommon hDsumm.hasSum hEsumm.hasSum
-    have hlt : ‖leftTranslate p hp g K - K‖ ^ p.toReal < ε ^ p.toReal :=
-      lt_of_le_of_lt hle hE
-    exact (Real.rpow_lt_rpow_iff (norm_nonneg _) hε.le hrpos).mp hlt
+    simp only [lp.coeFn_sub, Pi.sub_apply, leftTranslate_apply, hKfun, Real.norm_eq_abs]
+    exact rpow_sub_rpow_le (hnn _) (hnn _) hr1
+  exact (Real.rpow_lt_rpow_iff (norm_nonneg _) hε.le hrpos).mp (hle.trans_lt (happrox g hg))
 
 /-- Mean-value estimate for `rpow`: for `a b ≥ 0`, `r ≥ 1` and `max a b ≤ M`,
 `|a ^ r - b ^ r| ≤ r * M ^ (r - 1) * |a - b|`. -/
@@ -273,44 +248,9 @@ private theorem transfer_to_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
   have hrsub : 0 < p.toReal - 1 := sub_pos.mpr hr1'
   have hr_ne : p.toReal ≠ 0 := ne_of_gt hrpos
   have hsub_ne : p.toReal - 1 ≠ 0 := ne_of_gt hrsub
-  have hHsum : Summable (fun x : G ↦ ‖(f x) ^ p.toReal‖ ^ (1 : ℝ≥0∞).toReal) := by
-    have hfsum : Summable (fun x : G ↦ ‖f x‖ ^ p.toReal) := (lp.memℓp f).summable hrpos
-    have hpt : ∀ x : G, ‖(f x) ^ p.toReal‖ ^ (1 : ℝ≥0∞).toReal = ‖f x‖ ^ p.toReal := by
-      intro x
-      rw [ENNReal.toReal_one, Real.rpow_one, Real.norm_eq_abs,
-        abs_of_nonneg (Real.rpow_nonneg (hnn x) _), Real.norm_eq_abs,
-        abs_of_nonneg (hnn x)]
-    simpa only [hpt] using hfsum
-  set H : lp (fun _ : G ↦ ℝ) 1 :=
-    ⟨fun x ↦ (f x) ^ p.toReal, memℓp_gen hHsum⟩ with hHdef
-  have hHfun : (H : G → ℝ) = fun x ↦ (f x) ^ p.toReal := by rw [hHdef]
-  have hsum1 : (∑' x : G, (f x) ^ p.toReal) = 1 := by
-    have h := lp.norm_rpow_eq_tsum hrpos f
-    rw [hnorm, Real.one_rpow] at h
-    have hcongr : (∑' x : G, ‖f x‖ ^ p.toReal) = ∑' x : G, (f x) ^ p.toReal := by
-      apply tsum_congr
-      intro x
-      rw [Real.norm_eq_abs, abs_of_nonneg (hnn x)]
-    rw [← hcongr]
-    exact h.symm
-  refine ⟨H, ?_, ?_, ?_, ?_⟩
-  · simp only [hHfun]
-    refine hsupp.subset (fun x hx ↦ ?_)
-    simp only [Function.mem_support, ne_eq] at hx ⊢
-    intro h0
-    apply hx
-    rw [h0]
-    exact Real.zero_rpow hr_ne
-  · simp only [hHfun]
-    intro x
-    exact Real.rpow_nonneg (hnn x) _
-  · rw [norm_one_eq_tsum_norm]
-    simp only [hHfun]
-    have hcongr : (∑' x : G, ‖(f x) ^ p.toReal‖) = ∑' x : G, (f x) ^ p.toReal := by
-      apply tsum_congr
-      intro x
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (hnn x) _)]
-    rw [hcongr, hsum1]
+  obtain ⟨H, hHfun, hHsupp, hHnn, hHnorm⟩ :=
+    exists_unit_rpow (q := 1) (r := p.toReal) hrpos (by simp) (by simp) f hsupp hnn hnorm
+  refine ⟨H, hHsupp, hHnn, hHnorm, ?_⟩
   · intro g hg
     have hD := happrox g hg
     have hgf_nn : ∀ x : G, 0 ≤ (leftTranslate p hp g f) x := by
@@ -345,71 +285,29 @@ private theorem transfer_to_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
       intro x
       simp only [hMdef]
       exact le_trans (hgf_nn x) (le_max_left _ _)
-    have hleft_summ : Summable (fun x : G ↦ ((leftTranslate p hp g f) x) ^ p.toReal) := by
-      have h := (lp.memℓp (leftTranslate p hp g f)).summable hrpos
-      have hpt2 : ∀ x : G, ‖(leftTranslate p hp g f) x‖ ^ p.toReal =
-          ((leftTranslate p hp g f) x) ^ p.toReal := by
-        intro x
-        rw [Real.norm_eq_abs, abs_of_nonneg (hgf_nn x)]
-      simpa only [hpt2] using h
-    have hright_summ : Summable (fun x : G ↦ (f x) ^ p.toReal) := by
-      have h := (lp.memℓp f).summable hrpos
-      have hpt2 : ∀ x : G, ‖f x‖ ^ p.toReal = (f x) ^ p.toReal := by
-        intro x
-        rw [Real.norm_eq_abs, abs_of_nonneg (hnn x)]
-      simpa only [hpt2] using h
-    have hsum1' : Summable (fun x : G ↦
-        ((leftTranslate p hp g f) x) ^ p.toReal + (f x) ^ p.toReal) :=
-      hleft_summ.add hright_summ
-    have hle : ∀ x : G, M x ^ p.toReal ≤
-        ((leftTranslate p hp g f) x) ^ p.toReal + (f x) ^ p.toReal := by
+    have hsum := (lp.hasSum_norm hrpos (leftTranslate p hp g f)).add (lp.hasSum_norm hrpos f)
+    rw [leftTranslate_norm, hnorm, Real.one_rpow, one_add_one_eq_two] at hsum
+    -- The same pointwise bound gives both summability and the norm estimate for Hölder.
+    have hle : ∀ x : G, ‖M x ^ (p.toReal - 1)‖ ^ (ENNReal.ofReal s).toReal ≤
+        ‖leftTranslate p hp g f x‖ ^ p.toReal + ‖f x‖ ^ p.toReal := by
       intro x
+      rw [ENNReal.toReal_ofReal hs_pos.le, Real.norm_of_nonneg (Real.rpow_nonneg (hMnn x) _),
+        ← Real.rpow_mul (hMnn x), hsmul, Real.norm_of_nonneg (hgf_nn x),
+        Real.norm_of_nonneg (hnn x)]
       simp only [hMdef]
       rcases le_total ((leftTranslate p hp g f) x) (f x) with hle' | hle'
       · rw [max_eq_right hle']
         exact le_add_of_nonneg_left (Real.rpow_nonneg (hgf_nn x) _)
       · rw [max_eq_left hle']
         exact le_add_of_nonneg_right (Real.rpow_nonneg (hnn x) _)
-    have hMsum : Summable (fun x : G ↦ M x ^ p.toReal) :=
-      Summable.of_nonneg_of_le (fun x ↦ Real.rpow_nonneg (hMnn x) _) hle hsum1'
-    have hAsum : Summable (fun x : G ↦ ‖M x ^ (p.toReal - 1)‖ ^ (ENNReal.ofReal s).toReal) := by
-      rw [ENNReal.toReal_ofReal (le_of_lt hs_pos)]
-      have hpt : ∀ x : G, ‖M x ^ (p.toReal - 1)‖ ^ s = M x ^ p.toReal := by
-        intro x
-        rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (hMnn x) _)]
-        rw [← Real.rpow_mul (hMnn x), hsmul]
-      simpa only [hpt] using hMsum
-    set A : lp (fun _ : G ↦ ℝ) (ENNReal.ofReal s) :=
-      ⟨fun x ↦ M x ^ (p.toReal - 1), memℓp_gen hAsum⟩ with hAdef
-    have hAfun : (A : G → ℝ) = fun x ↦ M x ^ (p.toReal - 1) := by rw [hAdef]
-    have htsum_gf : (∑' x : G, ((leftTranslate p hp g f) x) ^ p.toReal) = 1 := by
-      have h := lp.norm_rpow_eq_tsum hrpos (leftTranslate p hp g f)
-      rw [leftTranslate_norm, hnorm, Real.one_rpow] at h
-      have hcongr : (∑' x : G, ‖(leftTranslate p hp g f) x‖ ^ p.toReal) =
-          ∑' x : G, ((leftTranslate p hp g f) x) ^ p.toReal := by
-        apply tsum_congr
-        intro x
-        rw [Real.norm_eq_abs, abs_of_nonneg (hgf_nn x)]
-      rw [← hcongr]
-      exact h.symm
-    have htsum_f : (∑' x : G, (f x) ^ p.toReal) = 1 := hsum1
-    have hMsum_le : (∑' x : G, M x ^ p.toReal) ≤ 2 := by
-      have h2eq : (∑' x : G, (((leftTranslate p hp g f) x) ^ p.toReal + (f x) ^ p.toReal)) = 2 := by
-        rw [Summable.tsum_add hleft_summ hright_summ, htsum_gf, htsum_f]
-        norm_num
-      rw [← h2eq]
-      exact hasSum_le hle hMsum.hasSum hsum1'.hasSum
+    have hAsum : Summable (fun x : G ↦ ‖M x ^ (p.toReal - 1)‖ ^ (ENNReal.ofReal s).toReal) :=
+      Summable.of_nonneg_of_le (fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) hle hsum.summable
+    let A : lp (fun _ : G ↦ ℝ) (ENNReal.ofReal s) :=
+      ⟨fun x ↦ M x ^ (p.toReal - 1), memℓp_gen hAsum⟩
+    have hAfun : (A : G → ℝ) = fun x ↦ M x ^ (p.toReal - 1) := rfl
     have hAnorm : ‖A‖ ^ s ≤ 2 := by
-      have h := lp.norm_rpow_eq_tsum hq0 A
-      rw [ENNReal.toReal_ofReal (le_of_lt hs_pos)] at h
-      rw [h]
-      have hptA : ∀ x : G, ‖A x‖ ^ s = M x ^ p.toReal := by
-        intro x
-        simp only [hAfun]
-        rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (hMnn x) _)]
-        rw [← Real.rpow_mul (hMnn x), hsmul]
-      simp only [hptA]
-      exact hMsum_le
+      have h := hasSum_le hle (lp.hasSum_norm hq0 A) hsum
+      rwa [ENNReal.toReal_ofReal hs_pos.le] at h
     have hA_le : ‖A‖ ≤ (2 : ℝ) ^ (1 / s) := by
       have h2pow : ((2 : ℝ) ^ (1 / s)) ^ s = 2 := by
         rw [← Real.rpow_mul (by norm_num), div_mul_cancel₀ _ hs_ne, Real.rpow_one]
@@ -435,48 +333,21 @@ private theorem transfer_to_one {G : Type*} [Group G] (p : ℝ≥0∞) [Fact (1 
       calc |(f (g⁻¹ * x)) ^ p.toReal - (f x) ^ p.toReal|
           ≤ p.toReal * M x ^ (p.toReal - 1) * |f (g⁻¹ * x) - f x| := hMVT
         _ = p.toReal * (M x ^ (p.toReal - 1) * |f (g⁻¹ * x) - f x|) := by ring
-    have hnorm1 : ‖leftTranslate 1 h1 g H - H‖ =
-        ∑' x : G, |(leftTranslate 1 h1 g H) x - H x| := by
-      rw [norm_one_eq_tsum_norm]
-      apply tsum_congr
-      intro x
-      simp only [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs]
-    have hsum_le : (∑' x : G, |(leftTranslate 1 h1 g H) x - H x|) ≤
-        p.toReal * (∑' x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖) := by
-      have hsum1'' : Summable (fun x : G ↦ |(leftTranslate 1 h1 g H) x - H x|) := by
-        have h := (lp.memℓp (leftTranslate 1 h1 g H - H)).summable (by simp)
-        simpa only [ENNReal.toReal_one, Real.rpow_one, Real.norm_eq_abs,
-          lp.coeFn_sub, Pi.sub_apply] using h
-      have hDA : Summable (fun x : G ↦
-          ‖(leftTranslate p hp g f - f) x‖ * ‖A x‖) :=
-        lp.summable_mul hpq (leftTranslate p hp g f - f) A
-      have hAD : Summable (fun x : G ↦
-          ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖) := by
-        have hptc : ∀ x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖ =
-            ‖(leftTranslate p hp g f - f) x‖ * ‖A x‖ := fun x ↦ mul_comm _ _
-        simpa only [hptc] using hDA
-      have hsum2 : Summable (fun x : G ↦
-          p.toReal * (‖A x‖ * ‖(leftTranslate p hp g f - f) x‖)) := hAD.mul_left _
-      have hle2 := hasSum_le hptwise hsum1''.hasSum hsum2.hasSum
-      rwa [tsum_mul_left] at hle2
-    have hHolder2' : (∑' x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖) ≤
-        ‖A‖ * ‖leftTranslate p hp g f - f‖ := by
-      have hHolder2 := (lp.tsum_mul_le_mul_norm hpq (leftTranslate p hp g f - f) A).2
-      have hptc : ∀ x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖ =
-          ‖(leftTranslate p hp g f - f) x‖ * ‖A x‖ := fun x ↦ mul_comm _ _
-      simp only [hptc]
-      rw [mul_comm ‖A‖]
-      exact hHolder2
+    have hnorm1 : HasSum (fun x : G ↦ |(leftTranslate 1 h1 g H) x - H x|)
+        ‖leftTranslate 1 h1 g H - H‖ := by
+      simpa only [ENNReal.toReal_one, Real.rpow_one, Real.norm_eq_abs, lp.coeFn_sub,
+        Pi.sub_apply] using lp.hasSum_norm (by simp) (leftTranslate 1 h1 g H - H)
+    obtain ⟨hAD, hHolder⟩ := lp.tsum_mul_le_mul_norm hpq.symm A (leftTranslate p hp g f - f)
     have hCpos : 0 < (2 : ℝ) ^ (1 / s) := Real.rpow_pos_of_pos (by norm_num) _
     have hs_eq : 1 / s = (p.toReal - 1) / p.toReal := by
       rw [hs_def]
       field_simp
     rw [← hs_eq] at hD
     calc ‖leftTranslate 1 h1 g H - H‖
-        = ∑' x : G, |(leftTranslate 1 h1 g H) x - H x| := hnorm1
-      _ ≤ p.toReal * (∑' x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖) := hsum_le
+        ≤ p.toReal * (∑' x : G, ‖A x‖ * ‖(leftTranslate p hp g f - f) x‖) :=
+          hasSum_le hptwise hnorm1 (hAD.hasSum.mul_left _)
       _ ≤ p.toReal * (‖A‖ * ‖leftTranslate p hp g f - f‖) :=
-          mul_le_mul_of_nonneg_left hHolder2' (le_of_lt hrpos)
+          mul_le_mul_of_nonneg_left hHolder hrpos.le
       _ ≤ p.toReal * ((2 : ℝ) ^ (1 / s) * ‖leftTranslate p hp g f - f‖) := by
           apply mul_le_mul_of_nonneg_left _ (le_of_lt hrpos)
           exact mul_le_mul_of_nonneg_right hA_le (norm_nonneg _)
