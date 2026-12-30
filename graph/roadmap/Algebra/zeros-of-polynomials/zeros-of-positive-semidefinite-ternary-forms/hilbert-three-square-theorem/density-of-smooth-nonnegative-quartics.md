@@ -12,13 +12,12 @@ The forms $f\in C$ for which $f=0$ defines a smooth curve in $\mathbb P^2(\mathb
 
 ## Proof depends on
 
-- Projection from the product of the complex projective plane with the complex affine line to the line takes Zariski closed sets to Zariski closed sets.
-- [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md), for nonzero univariate polynomials in the parameter of a pencil.
-- A convex combination of nonnegative forms is nonnegative.
+- [A bound on the singular parameters of a quartic pencil](exceptional-parameters-in-the-fermat-quartic-pencil.md)
+- Nonnegativity of convex combinations and coefficientwise convergence along a real segment.
 
 ## Expansion
 
-Separate the singularity conditions in the pencil through the given form and $x^4+y^4+z^4$ from the projection to the parameter line. Check smoothness at the latter endpoint and approximate along the real segment, including when the given form is zero.
+Check the density statement against the cited paper, including the zero form and smoothness over the complex numbers.
 
 ## Sources
 
