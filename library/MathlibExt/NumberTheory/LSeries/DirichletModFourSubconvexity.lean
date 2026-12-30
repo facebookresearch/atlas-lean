@@ -243,11 +243,14 @@ private lemma conj_ex (x : ℝ) : conj (ex x) = ex (-x) := by
   push_cast
   ring
 
-private lemma ex_mul_conj (x y : ℝ) : ex x * conj (ex y) = ex (x - y) := by
-  rw [conj_ex, ex, ex, ex, ← Complex.exp_add]
+private lemma ex_add (x y : ℝ) : ex (x + y) = ex x * ex y := by
+  rw [ex, ex, ex, ← Complex.exp_add]
   congr 1
   push_cast
   ring
+
+private lemma ex_mul_conj (x y : ℝ) : ex x * conj (ex y) = ex (x - y) := by
+  rw [conj_ex, ← ex_add, sub_eq_add_neg]
 
 private lemma card_Icc_real {a b : ℤ} (hab : a ≤ b) :
     (#(Icc a b) : ℝ) = ((b - a + 1 : ℤ) : ℝ) := by
@@ -260,6 +263,20 @@ private lemma norm_sum_ex_le_card {a b : ℤ} (hab : a ≤ b) (f : ℝ → ℝ) 
   simp only [norm_ex, sum_const, nsmul_eq_mul, mul_one]
   rw [card_Icc_real hab]
 
+private lemma deriv_shift_sub {F : ℝ → ℝ} (hF : Differentiable ℝ F) (r : ℝ) :
+    deriv (fun x ↦ F (x + r) - F x) = fun x ↦ deriv F (x + r) - deriv F x :=
+  funext fun x ↦ (((hF (x + r)).hasDerivAt.comp_add_const x r).sub (hF x).hasDerivAt).deriv
+
+/-- **Mean value bounds.** If `m ≤ F' ≤ M` on `[a, b]`, then
+`m (y - x) ≤ F y - F x ≤ M (y - x)` for `a ≤ x ≤ y ≤ b`. -/
+private lemma sub_bounds_of_deriv_bounds {F : ℝ → ℝ} (hF : Differentiable ℝ F) {a b m M x y : ℝ}
+    (h : ∀ z ∈ Set.Icc a b, m ≤ deriv F z ∧ deriv F z ≤ M) (hx : x ∈ Set.Icc a b)
+    (hy : y ∈ Set.Icc a b) (hxy : x ≤ y) : m * (y - x) ≤ F y - F x ∧ F y - F x ≤ M * (y - x) :=
+  ⟨(convex_Icc a b).mul_sub_le_image_sub_of_le_deriv hF.continuous.continuousOn
+      hF.differentiableOn (fun z hz ↦ (h z (interior_subset hz)).1) x hx y hy hxy,
+    (convex_Icc a b).image_sub_le_mul_sub_of_deriv_le hF.continuous.continuousOn
+      hF.differentiableOn (fun z hz ↦ (h z (interior_subset hz)).2) x hx y hy hxy⟩
+
 private lemma norm_corr_le {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf : ContDiff ℝ 3 f)
     {μ α : ℝ} (hμ : 0 < μ) (hα : 1 ≤ α)
     (h3 : ∀ x ∈ Set.Icc (a : ℝ) b, μ ^ 6 ≤ deriv (deriv (deriv f)) x ∧
@@ -268,11 +285,9 @@ private lemma norm_corr_le {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf : C
       (((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 + 2) * (4 / (√r * μ ^ 3) + 3) := by
   have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
   have hsr : (√r) ^ 2 = (r : ℝ) := Real.sq_sqrt hr0.le
-  have hpos : 0 ≤ (((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 + 2) *
-      (4 / (√r * μ ^ 3) + 3) := by
-    have : (0 : ℝ) ≤ ((b - a + 1 : ℤ) : ℝ) := by exact_mod_cast (by omega : (0 : ℤ) ≤ b - a + 1)
-    have : 0 < √(r : ℝ) := Real.sqrt_pos.mpr hr0
-    positivity
+  have hL0 : (0 : ℝ) ≤ ((b - a + 1 : ℤ) : ℝ) := by exact_mod_cast (by omega : (0 : ℤ) ≤ b - a + 1)
+  have h0 : (0 : ℝ) ≤ ((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 := by positivity
+  have h1 : (0 : ℝ) ≤ 4 / (√r * μ ^ 3) := by positivity
   rw [corr_of_nonneg _ (by positivity)]
   simp_rw [ex_mul_conj]
   set g : ℝ → ℝ := fun x ↦ f (x + r) - f x with hg
@@ -286,80 +301,45 @@ private lemma norm_corr_le {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf : C
     have hd1 : Differentiable ℝ (deriv f) := hf1.differentiable (by norm_num)
     have hf2 : ContDiff ℝ 1 (deriv (deriv f)) := hf1.deriv'
     have hd2 : Differentiable ℝ (deriv (deriv f)) := hf2.differentiable (by norm_num)
-    have hdg : deriv g = fun x ↦ deriv f (x + r) - deriv f x := by
-      funext x
-      exact (((hd (x + r)).hasDerivAt.comp_add_const x (r : ℝ)).sub (hd x).hasDerivAt).deriv
     have hddg : deriv (deriv g) = fun x ↦ deriv (deriv f) (x + r) - deriv (deriv f) x := by
-      rw [hdg]
-      funext x
-      exact (((hd1 (x + r)).hasDerivAt.comp_add_const x (r : ℝ)).sub (hd1 x).hasDerivAt).deriv
+      rw [hg, deriv_shift_sub hd, deriv_shift_sub hd1]
     have hg2 : ContDiff ℝ 2 g :=
       ((hf.comp (contDiff_id.add contDiff_const)).sub hf).of_le (by norm_num)
-    have hsub : ∀ x ∈ Set.Icc (a : ℝ) ((b - r : ℤ) : ℝ),
-        x ∈ Set.Icc (a : ℝ) b ∧ x + r ∈ Set.Icc (a : ℝ) b := by
+    have hbd : ∀ x ∈ Set.Icc (a : ℝ) ((b - r : ℤ) : ℝ),
+        r * μ ^ 6 ≤ deriv (deriv g) x ∧ deriv (deriv g) x ≤ α * r * μ ^ 6 := by
       intro x hx
       have hb : ((b - r : ℤ) : ℝ) = (b : ℝ) - r := by push_cast; ring
       rw [hb] at hx
-      exact ⟨⟨hx.1, by linarith [hx.2]⟩, ⟨by linarith [hx.1], by linarith [hx.2]⟩⟩
-    have hlow : ∀ x ∈ Set.Icc (a : ℝ) ((b - r : ℤ) : ℝ), r * μ ^ 6 ≤ deriv (deriv g) x := by
-      intro x hx
-      obtain ⟨hx1, hx2⟩ := hsub x hx
-      have := (convex_Icc (a : ℝ) b).mul_sub_le_image_sub_of_le_deriv
-        hd2.continuous.continuousOn hd2.differentiableOn
-        (fun t ht ↦ (h3 t (interior_subset ht)).1) x hx1 (x + r) hx2 (by linarith)
+      have := sub_bounds_of_deriv_bounds hd2 h3 (x := x) (y := x + r)
+        ⟨hx.1, by linarith [hx.2]⟩ ⟨by linarith [hx.1], by linarith [hx.2]⟩ (by linarith)
       rw [hddg]
-      simp only
-      nlinarith
-    have hupp : ∀ x ∈ Set.Icc (a : ℝ) ((b - r : ℤ) : ℝ),
-        deriv (deriv g) x ≤ α * r * μ ^ 6 := by
-      intro x hx
-      obtain ⟨hx1, hx2⟩ := hsub x hx
-      have := (convex_Icc (a : ℝ) b).image_sub_le_mul_sub_of_deriv_le
-        hd2.continuous.continuousOn hd2.differentiableOn
-        (fun t ht ↦ (h3 t (interior_subset ht)).2) x hx1 (x + r) hx2 (by linarith)
-      rw [hddg]
-      simp only
-      nlinarith
+      constructor <;> linarith
     have hρ : 0 < (r : ℝ) * μ ^ 6 := by positivity
-    have hmain := norm_sum_exp_two_pi_I_le_of_iteratedDeriv_two hlt hg2 hρ (Or.inl hlow)
+    have hmain := norm_sum_exp_two_pi_I_le_of_iteratedDeriv_two hlt hg2 hρ
+      (Or.inl fun x hx ↦ (hbd x hx).1)
     have hdgC : ContDiff ℝ 1 (deriv g) := hg2.deriv'
     have hab' : (a : ℝ) ≤ ((b - r : ℤ) : ℝ) := by exact_mod_cast hlt.le
-    have hΔ1 := (convex_Icc (a : ℝ) ((b - r : ℤ) : ℝ)).image_sub_le_mul_sub_of_deriv_le
-      hdgC.continuous.continuousOn (hdgC.differentiable (by norm_num)).differentiableOn
-      (fun t ht ↦ hupp t (interior_subset ht)) a (Set.left_mem_Icc.mpr hab')
-      ((b - r : ℤ) : ℝ) (Set.right_mem_Icc.mpr hab') hab'
-    have hΔ2 := (convex_Icc (a : ℝ) ((b - r : ℤ) : ℝ)).mul_sub_le_image_sub_of_le_deriv
-      hdgC.continuous.continuousOn (hdgC.differentiable (by norm_num)).differentiableOn
-      (fun t ht ↦ hlow t (interior_subset ht)) a (Set.left_mem_Icc.mpr hab')
-      ((b - r : ℤ) : ℝ) (Set.right_mem_Icc.mpr hab') hab'
+    have hΔ := sub_bounds_of_deriv_bounds (hdgC.differentiable (by norm_num)) hbd
+      (Set.left_mem_Icc.mpr hab') (Set.right_mem_Icc.mpr hab') hab'
     have hlen : ((b - r : ℤ) : ℝ) - a ≤ ((b - a + 1 : ℤ) : ℝ) := by
       push_cast
       linarith
     have hlen0 : 0 ≤ ((b - r : ℤ) : ℝ) - a := by linarith
     have habs : |deriv g ((b - r : ℤ) : ℝ) - deriv g a| ≤
         ((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 := by
-      rw [abs_of_nonneg (by nlinarith), hsr]
+      rw [abs_of_nonneg (by nlinarith [hΔ.1]), hsr]
       have : 0 ≤ α * r * μ ^ 6 := by positivity
-      nlinarith
+      nlinarith [hΔ.2]
     have hsq : √((r : ℝ) * μ ^ 6) = √r * μ ^ 3 := by
       rw [Real.sqrt_mul hr0.le, show μ ^ 6 = (μ ^ 3) ^ 2 by ring,
         Real.sqrt_sq (by positivity)]
     rw [hsq] at hmain
     refine hmain.trans ?_
-    have : 0 ≤ 4 / (√r * μ ^ 3) + 3 := by positivity
     gcongr
   · rw [← heq, Icc_self, sum_singleton, norm_ex]
-    have : (6 : ℝ) ≤ (((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 + 2) *
-        (4 / (√r * μ ^ 3) + 3) := by
-      have h0 : (0 : ℝ) ≤ ((b - a + 1 : ℤ) : ℝ) * α * (√r) ^ 2 * μ ^ 6 := by
-        have : (0 : ℝ) ≤ ((b - a + 1 : ℤ) : ℝ) := by
-          exact_mod_cast (by omega : (0 : ℤ) ≤ b - a + 1)
-        positivity
-      have h1 : (0 : ℝ) ≤ 4 / (√r * μ ^ 3) := by positivity
-      nlinarith
-    linarith
+    nlinarith
   · rw [Icc_eq_empty (by omega), sum_empty, norm_zero]
-    exact hpos
+    positivity
 
 
 private lemma term_arith {L α μ ν q : ℝ} (hL : 0 ≤ L) (hα : 0 ≤ α) (hμ : 0 < μ) (hμ1 : μ ≤ 1)
@@ -456,6 +436,7 @@ private lemma third_deriv_test {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf
     have := Nat.lt_floor_add_one (ν ^ 2)
     linarith
   have hS := norm_sum_ex_le_card hab f
+  have hsqν : ∀ x ≤ ν ^ 2, √x ≤ ν := fun x hx ↦ Real.sqrt_le_iff.mpr ⟨hνpos.le, hx⟩
   have hsqL : 0 ≤ √L := Real.sqrt_nonneg _
   have hRHS : 0 ≤ 8 * α * L * μ + 14 * √L / μ := by positivity
   by_cases hcase : (H : ℝ) ≤ L
@@ -476,26 +457,14 @@ private lemma third_deriv_test {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf
       rw [show ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 by push_cast; ring]
       refine term_arith (le_trans zero_le_one hL1) (by linarith) hμ hμ1 hμν ?_ ?_
       · exact Real.sqrt_pos.mpr (by positivity)
-      · have hqν : √((k : ℝ) + 1) ≤ ν := by
-          calc √((k : ℝ) + 1) ≤ √(H : ℝ) := Real.sqrt_le_sqrt (by
-                have : ((k + 1 : ℕ) : ℝ) ≤ H := by exact_mod_cast (by omega : k + 1 ≤ H)
-                push_cast at this
-                exact this)
-            _ ≤ √(ν ^ 2) := Real.sqrt_le_sqrt hHle
-            _ = ν := Real.sqrt_sq hνpos.le
-        calc √((k : ℝ) + 1) * μ ≤ ν * μ := mul_le_mul_of_nonneg_right hqν hμ.le
-          _ = 1 := by rw [mul_comm, hμν]
+      · have hqν : √((k : ℝ) + 1) ≤ ν :=
+          hsqν _ (le_trans (by exact_mod_cast (by omega : k + 1 ≤ H)) hHle)
+        exact (mul_le_mul_of_nonneg_right hqν hμ.le).trans_eq (by rw [mul_comm, hμν])
     have hsumk := sum_le_sum hterm
     rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul, ← mul_sum] at hsumk
     have hinv := sum_inv_sqrt_le (H - 1)
-    have hsqrtH : √((H - 1 : ℕ) : ℝ) ≤ ν := by
-      calc √((H - 1 : ℕ) : ℝ) ≤ √(ν ^ 2) := Real.sqrt_le_sqrt (by
-            have : ((H - 1 : ℕ) : ℝ) ≤ H := by exact_mod_cast Nat.sub_le H 1
-            linarith)
-        _ = ν := Real.sqrt_sq hνpos.le
-    have hHm1 : ((H - 1 : ℕ) : ℝ) ≤ ν ^ 2 := by
-      have : ((H - 1 : ℕ) : ℝ) ≤ H := by exact_mod_cast Nat.sub_le H 1
-      linarith
+    have hHm1 : ((H - 1 : ℕ) : ℝ) ≤ ν ^ 2 := le_trans (by exact_mod_cast Nat.sub_le H 1) hHle
+    have hsqrtH := hsqν _ hHm1
     have hν2 : ν ^ 2 ≤ ν ^ 4 := by nlinarith
     have hμ2ν : μ ^ 2 * ν ^ 2 = 1 := by rw [← mul_pow, hμν, one_pow]
     have hsum2 : ∑ k ∈ range (H - 1), ‖corr a b (fun n ↦ ex (f n)) ((k : ℤ) + 1)‖ ≤
@@ -538,9 +507,7 @@ private lemma third_deriv_test {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (hf
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) hRHS (by norm_num)).mp hfinal
   · have hcase := not_le.mp hcase
     have hLH : L ≤ ν ^ 2 := by linarith
-    have hsLν : √L ≤ ν := by
-      calc √L ≤ √(ν ^ 2) := Real.sqrt_le_sqrt hLH
-        _ = ν := Real.sqrt_sq hνpos.le
+    have hsLν := hsqν L hLH
     calc ‖∑ n ∈ Icc a b, ex (f n)‖ ≤ L := hS
       _ = √L * √L := (Real.mul_self_sqrt (by linarith)).symm
       _ ≤ √L * ν := mul_le_mul_of_nonneg_left hsLν hsqL
@@ -561,6 +528,9 @@ private lemma ex_add_int (x : ℝ) (k : ℤ) : ex (x + k) = ex x := by
     2 * Real.pi * I * (x : ℂ) + k * (2 * Real.pi * I) by push_cast; ring,
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
+private lemma ex_add_natCast (x : ℝ) (k : ℕ) : ex (x + k) = ex x := by
+  exact_mod_cast ex_add_int x k
+
 private lemma kusmin_landau' {N : ℕ} {a : ℕ → ℝ} {δ : ℝ} (hδ : 0 < δ) (hhalf : δ ≤ 1 / 2)
     (hmono : MonotoneOn (fun j ↦ a (j + 1) - a j) (Set.Iio N) ∨
       AntitoneOn (fun j ↦ a (j + 1) - a j) (Set.Iio N))
@@ -570,14 +540,8 @@ private lemma kusmin_landau' {N : ℕ} {a : ℕ → ℝ} {δ : ℝ} (hδ : 0 < �
   · exact Real.kusmin_landau hδ hhalf h hgap
   · have hb := Real.kusmin_landau (N := N) (a := fun j ↦ -a j + j) hδ hhalf ?_ ?_
     · rw [← norm_conj, map_sum]
-      have e : ∀ j ∈ range (N + 1), conj (ex (a j)) = ex (-a j + j) := by
-        intro j _
-        rw [conj_ex]
-        have := ex_add_int (-a j) j
-        simp only [Int.cast_natCast] at this
-        rw [this]
-      rw [sum_congr rfl e]
-      exact hb
+      change ‖∑ j ∈ range (N + 1), ex (-a j + j)‖ ≤ _ at hb
+      simpa only [conj_ex, ex_add_natCast] using hb
     · intro j hj k hk hjk
       have := h hj hk hjk
       simp only [Nat.cast_add, Nat.cast_one] at this ⊢
@@ -701,81 +665,38 @@ private lemma kl_phase {c t : ℝ} (hc : c = 1 / 4 ∨ c = -1 / 4) {a b : ℤ} (
   simp only [Function.Embedding.trans_apply, Nat.castEmbedding_apply, addLeftEmbedding_apply]
   set N := (b - a).toNat
   have ha1' : (1 : ℝ) ≤ a := by exact_mod_cast ha1
-  have hpt : ∀ j : ℕ, (1 : ℝ) ≤ ((a + j : ℤ) : ℝ) := by
+  have hj : ∀ j : ℕ, (1 : ℝ) ≤ a + j := fun j ↦ by linarith [j.cast_nonneg (α := ℝ)]
+  set d : ℕ → ℝ := fun j ↦ Real.log ((a : ℝ) + j + 1) - Real.log ((a : ℝ) + j) with hd
+  have hanti : Antitone d := fun j k hjk ↦ by
+    have : (j : ℝ) ≤ k := by exact_mod_cast hjk
+    exact log_incr_anti (by linarith [hj j]) (by linarith)
+  -- adding `m j` to the phase does not change the sum and moves the increments into `[1/8, 7/8]`
+  obtain ⟨m, hm1, hm2⟩ : ∃ m : ℕ, 1 / 4 ≤ c + m ∧ c + m ≤ 3 / 4 := by
+    rcases hc with rfl | rfl
+    · exact ⟨0, by norm_num, by norm_num⟩
+    · exact ⟨1, by norm_num, by norm_num⟩
+  have e : ∀ j ∈ range (N + 1), ex (phase c t ((a + j : ℤ) : ℝ)) =
+      ex (phase c t ((a + j : ℤ) : ℝ) + (m * j : ℕ)) := fun j _ ↦ (ex_add_natCast _ _).symm
+  have hinc : ∀ j : ℕ, phase c t ((a + (j + 1 : ℕ) : ℤ) : ℝ) + (m * (j + 1) : ℕ) -
+      (phase c t ((a + j : ℤ) : ℝ) + (m * j : ℕ)) = c + m - t / (2 * Real.pi) * d j := by
     intro j
     push_cast
-    linarith [j.cast_nonneg (α := ℝ)]
-  have hinc : ∀ j : ℕ, phase c t (((a + (j + 1 : ℕ) : ℤ) : ℝ)) - phase c t (((a + j : ℤ) : ℝ)) =
-      c - t / (2 * Real.pi) * (Real.log ((a : ℝ) + j + 1) - Real.log ((a : ℝ) + j)) := by
-    intro j
-    rw [phase_of_one_le _ _ (hpt _), phase_of_one_le _ _ (hpt _),
-      show (((a + (j + 1 : ℕ) : ℤ) : ℝ)) = (a : ℝ) + j + 1 by push_cast; ring,
-      show (((a + j : ℤ) : ℝ)) = (a : ℝ) + j by push_cast; ring]
+    rw [phase_of_one_le _ _ (by linarith [hj j]), phase_of_one_le _ _ (hj j), hd, ← add_assoc]
     ring
-  have hsmall : ∀ j : ℕ, |t / (2 * Real.pi) * (Real.log ((a : ℝ) + j + 1) -
-      Real.log ((a : ℝ) + j))| ≤ 1 / 8 := by
-    intro j
-    exact incr_small (by linarith [j.cast_nonneg (α := ℝ)])
-      (by linarith [j.cast_nonneg (α := ℝ)])
-  have hmono : ∀ j k : ℕ, j ≤ k → Real.log ((a : ℝ) + k + 1) - Real.log ((a : ℝ) + k) ≤
-      Real.log ((a : ℝ) + j + 1) - Real.log ((a : ℝ) + j) := by
-    intro j k hjk
-    have : (j : ℝ) ≤ k := by exact_mod_cast hjk
-    exact log_incr_anti (by linarith [j.cast_nonneg (α := ℝ)]) (by linarith)
-  have hmono' : ∀ κ : ℝ, MonotoneOn (fun j : ℕ ↦ c - t / (2 * Real.pi) *
-      (Real.log ((a : ℝ) + j + 1) - Real.log ((a : ℝ) + j)) + κ) (Set.Iio N) ∨
-      AntitoneOn (fun j : ℕ ↦ c - t / (2 * Real.pi) *
-      (Real.log ((a : ℝ) + j + 1) - Real.log ((a : ℝ) + j)) + κ) (Set.Iio N) := by
-    intro κ
+  rw [sum_congr rfl e]
+  refine kusmin_landau' (N := N) (a := fun j ↦ phase c t ((a + j : ℤ) : ℝ) + (m * j : ℕ))
+    (by norm_num) (by norm_num) ?_ fun j _ ↦ ?_
+  · simp only [hinc]
     rcases le_total 0 (t / (2 * Real.pi)) with ht | ht
-    · left
-      intro j _ k _ hjk
-      have := mul_le_mul_of_nonneg_left (hmono j k hjk) ht
-      simp only
-      linarith
-    · right
-      intro j _ k _ hjk
-      have := mul_le_mul_of_nonneg_left (hmono j k hjk) (neg_nonneg.mpr ht)
-      simp only
-      linarith
-  rcases hc with rfl | rfl
-  · refine kusmin_landau' (N := N) (a := fun j ↦ phase (1 / 4) t ((a + j : ℤ) : ℝ))
-      (by norm_num) (by norm_num) ?_ ?_
-    · rcases hmono' 0 with h | h
-      · exact Or.inl (h.congr fun j _ ↦ by simp only [hinc j, add_zero])
-      · exact Or.inr (h.congr fun j _ ↦ by simp only [hinc j, add_zero])
-    · intro j _
-      have h1 := hinc j
-      have := abs_le.mp (hsmall j)
-      simp only [Set.mem_Icc]
-      push_cast at h1 ⊢
-      constructor <;> linarith
-  · have e : ∀ j ∈ range (N + 1), ex (phase (-1 / 4) t ((a + j : ℤ) : ℝ)) =
-        ex (phase (-1 / 4) t ((a + j : ℤ) : ℝ) + j) := by
-      intro j _
-      have := ex_add_int (phase (-1 / 4) t ((a + j : ℤ) : ℝ)) j
-      simp only [Int.cast_natCast] at this
-      rw [this]
-    rw [sum_congr rfl e]
-    refine kusmin_landau' (N := N) (a := fun j ↦ phase (-1 / 4) t ((a + j : ℤ) : ℝ) + j)
-      (by norm_num) (by norm_num) ?_ ?_
-    · rcases hmono' 1 with h | h
-      · refine Or.inl (h.congr fun j _ ↦ ?_)
-        have h1 := hinc j
-        simp only
-        push_cast at h1 ⊢
-        linarith
-      · refine Or.inr (h.congr fun j _ ↦ ?_)
-        have h1 := hinc j
-        simp only
-        push_cast at h1 ⊢
-        linarith
-    · intro j _
-      have h1 := hinc j
-      have := abs_le.mp (hsmall j)
-      simp only [Set.mem_Icc]
-      push_cast at h1 ⊢
-      constructor <;> linarith
+    · exact Or.inl fun j _ k _ hjk ↦ by linarith [mul_le_mul_of_nonneg_left (hanti hjk) ht]
+    · exact Or.inr fun j _ k _ hjk ↦ by linarith [mul_le_mul_of_nonpos_left (hanti hjk) ht]
+  · have := abs_le.mp (incr_small (hj j) (by linarith [j.cast_nonneg (α := ℝ)]))
+    simp only [hinc, Set.mem_Icc]
+    constructor <;> linarith
+
+private lemma kl_const_nonneg : 0 ≤ Real.cot (Real.pi * (1 / 8) / 2) :=
+  (norm_nonneg _).trans
+    (kl_phase (t := 0) (Or.inl rfl) (le_refl (1 : ℤ)) le_rfl (by simp))
 
 private lemma norm_sum_ex_neg (s : Finset ℤ) (f : ℝ → ℝ) :
     ‖∑ n ∈ s, ex (-f n)‖ = ‖∑ n ∈ s, ex (f n)‖ := by
@@ -793,14 +714,8 @@ private lemma third_deriv_test' {a b : ℤ} (hab : a ≤ b) {f : ℝ → ℝ} (h
       8 * α * ((b - a + 1 : ℤ) : ℝ) * μ + 14 * √((b - a + 1 : ℤ) : ℝ) / μ := by
   rcases h3 with h | h
   · exact third_deriv_test hab hf hμ hμ1 hα h
-  · have he : deriv (deriv (deriv (fun x ↦ -f x))) = fun x ↦ -deriv (deriv (deriv f)) x := by
-      have e1 : deriv (fun x ↦ -f x) = fun x ↦ -deriv f x := funext fun _ ↦ deriv.neg
-      have e2 : deriv (fun x ↦ -deriv f x) = fun x ↦ -deriv (deriv f) x :=
-        funext fun _ ↦ deriv.neg
-      have e3 : deriv (fun x ↦ -deriv (deriv f) x) = fun x ↦ -deriv (deriv (deriv f)) x :=
-        funext fun _ ↦ deriv.neg
-      rw [e1, e2, e3]
-    have := third_deriv_test hab hf.neg hμ hμ1 hα (f := fun x ↦ -f x) (by rw [he]; exact h)
+  · have := third_deriv_test hab hf.neg hμ hμ1 hα (f := fun x ↦ -f x)
+      (by simpa only [deriv.fun_neg'] using h)
     rwa [norm_sum_ex_neg] at this
 
 /-- The third-derivative test for the phases on a block `[N, 2N]`, with `|t| = A⁶`. -/
@@ -848,21 +763,12 @@ private lemma third_phase {c t A N : ℝ} (hA : 0 < A) (hT : |t| = A ^ 6) (hN : 
       nlinarith
   refine third_deriv_test' hab (phase_contDiff c t) hμ hμ1 (by norm_num) ?_
   have hN1 : ∀ x ∈ Set.Icc (a : ℝ) b, 1 / 2 < x := fun x hx ↦ by linarith [ha.trans hx.1]
-  rcases le_or_gt t 0 with ht | ht
-  · left
-    intro x hx
-    rw [deriv3_phase c t (hN1 x hx)]
+  refine (le_or_gt t 0).imp (fun ht x hx ↦ ?_) fun ht x hx ↦ ?_
+  all_goals
     have := hbound x hx
-    rw [abs_of_nonpos ht] at this
-    rw [show -(t / Real.pi) * (x ^ 3)⁻¹ = -t / Real.pi * (x ^ 3)⁻¹ by ring]
-    exact this
-  · right
-    intro x hx
     rw [deriv3_phase c t (hN1 x hx)]
-    have := hbound x hx
-    rw [abs_of_pos ht] at this
-    rw [show -(-(t / Real.pi) * (x ^ 3)⁻¹) = t / Real.pi * (x ^ 3)⁻¹ by ring]
-    exact this
+  · rwa [abs_of_nonpos ht, neg_div] at this
+  · rwa [abs_of_pos ht, ← neg_neg (t / Real.pi), neg_mul] at this
 
 /-- The second-derivative test for the phases on a block `[N, 2N]`, with `|t| = A⁶`. -/
 private lemma second_phase {c t A N : ℝ} (hA : 0 < A) (hT : |t| = A ^ 6) (hN : 1 ≤ N)
@@ -887,18 +793,12 @@ private lemma second_phase {c t A N : ℝ} (hA : 0 < A) (hT : |t| = A ^ 6) (hN :
       nlinarith
     have hmain := norm_sum_exp_two_pi_I_le_of_iteratedDeriv_two hlt
       ((phase_contDiff c t).of_le (by norm_num)) hρ (by
-        rcases le_or_gt 0 t with ht | ht
-        · left
-          intro x hx
-          rw [deriv2_phase c t (hN1 x hx)]
+        refine (le_or_gt 0 t).imp (fun ht x hx ↦ ?_) fun ht x hx ↦ ?_
+        all_goals
           have := hsec x hx
-          rwa [abs_of_nonneg ht] at this
-        · right
-          intro x hx
           rw [deriv2_phase c t (hN1 x hx)]
-          have := hsec x hx
-          rw [abs_of_neg ht] at this
-          have e : -t / (2 * Real.pi) * (x ^ 2)⁻¹ = -(t / (2 * Real.pi) * (x ^ 2)⁻¹) := by ring
+        · rwa [abs_of_nonneg ht] at this
+        · rw [abs_of_neg ht, neg_div, neg_mul] at this
           linarith)
     have hsq : √(A ^ 6 / (36 * N ^ 2)) = A ^ 3 / (6 * N) := by
       rw [show A ^ 6 / (36 * N ^ 2) = (A ^ 3 / (6 * N)) ^ 2 by ring,
@@ -935,12 +835,6 @@ private lemma second_phase {c t A N : ℝ} (hA : 0 < A) (hT : |t| = A ^ 6) (hN :
 
 
 /-! ### The character as a difference of additive characters -/
-
-private lemma ex_add (x y : ℝ) : ex (x + y) = ex x * ex y := by
-  rw [ex, ex, ex, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
 
 private lemma ex_quarter : ex (1 / 4) = I := by
   rw [ex, show 2 * (Real.pi : ℂ) * I * ((1 / 4 : ℝ) : ℂ) = Real.pi / 2 * I by push_cast; ring]
@@ -981,42 +875,23 @@ private lemma chi_eq {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) (n : ℤ) 
   have hcast : ((4 * q + r : ℤ) : ZMod 4) = ((r : ℤ) : ZMod 4) := by
     push_cast
     rw [show (4 : ZMod 4) = 0 by decide, zero_mul, zero_add]
-  have hex1 : ex (((4 * q + r : ℤ) : ℝ) / 4) = ex ((r : ℝ) / 4) := by
+  have hex : ex (((4 * q + r : ℤ) : ℝ) / 4) = ex ((r : ℝ) / 4) := by
     rw [← ex_add_int ((r : ℝ) / 4) q]
     congr 1
     push_cast
     ring
-  have hex2 : ex (-((4 * q + r : ℤ) : ℝ) / 4) = ex (-(r : ℝ) / 4) := by
-    rw [← ex_add_int (-(r : ℝ) / 4) (-q)]
-    congr 1
-    push_cast
-    ring
-  rw [hcast, hex1, hex2]
-  have hq := ex_quarter
-  have hh := ex_half
-  have hq' : ex (-1 / 4) = -I := by
-    rw [show (-1 / 4 : ℝ) = -(1 / 4) by ring, ← conj_ex, hq, Complex.conj_I]
-  have hh' : ex (-1 / 2) = -1 := by
-    rw [show (-1 / 2 : ℝ) = -(1 / 2) by ring, ← conj_ex, hh, map_neg, map_one]
+  rw [hcast, neg_div, ← conj_ex, hex]
   have h34 : ex (3 / 4) = -I := by
-    rw [show (3 / 4 : ℝ) = 1 / 4 + 1 / 2 by norm_num, ex_add, hq, hh]
-    ring
-  have h34' : ex (-3 / 4) = I := by
-    rw [show (-3 / 4 : ℝ) = -1 / 4 + -1 / 2 by norm_num, ex_add, hq', hh']
+    rw [show (3 / 4 : ℝ) = 1 / 4 + 1 / 2 by norm_num, ex_add, ex_quarter, ex_half]
     ring
   interval_cases r
-  · simp only [Int.cast_zero, zero_div, neg_zero, sub_self]
-    exact h0
-  · simp only [Int.cast_one]
-    rw [hq, hq', h1]
+  · simp [h0, ex]
+  · rw [Int.cast_one, Int.cast_one, ex_quarter, h1, conj_I]
     field_simp
     ring
-  · simp only [Int.cast_ofNat]
-    rw [show ((2 : ℝ) / 4) = 1 / 2 by norm_num, show (-(2 : ℝ) / 4) = -1 / 2 by norm_num, hh, hh',
-      h2]
+  · rw [Int.cast_ofNat, Int.cast_ofNat, show (2 : ℝ) / 4 = 1 / 2 by norm_num, ex_half, h2]
     simp
-  · simp only [Int.cast_ofNat]
-    rw [show (-(3 : ℝ) / 4) = -3 / 4 by norm_num, h34, h34', h3]
+  · rw [Int.cast_ofNat, Int.cast_ofNat, h34, h3, map_neg, conj_I]
     field_simp
     ring
 
@@ -1113,6 +988,14 @@ private lemma rpow_le_of_pow_le {N A : ℝ} {k : ℕ} {r : ℝ} (hA : 0 < A) (h 
   rw [Real.rpow_mul hA.le, Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_nonpos (by positivity) h hr
 
+/-- If `x ≤ A ^ u` with `1 ≤ A`, then `x A ^ s ≤ A ^ E` whenever `u + s ≤ E`. -/
+private lemma mul_rpow_le_rpow {x A u s E : ℝ} (hA : 1 ≤ A) (h : x ≤ A ^ u) (hE : u + s ≤ E) :
+    x * A ^ s ≤ A ^ E := by
+  have hA0 : 0 < A := by linarith
+  refine (mul_le_mul_of_nonneg_right h (by positivity)).trans ?_
+  rw [← Real.rpow_add hA0]
+  exact Real.rpow_le_rpow_of_exponent_le hA hE
+
 private lemma regime_one {N A σ : ℝ} (hN : 1 ≤ N) (hA : 1 ≤ A) (hσ1 : σ ≤ 1) (h : N ≤ A ^ 2) :
     N ^ (-σ) * N ≤ A ^ (2 * (1 - σ)) := by
   rw [← Real.rpow_add_one (by linarith : N ≠ 0)]
@@ -1127,16 +1010,12 @@ private lemma regime_two {N A σ : ℝ} (hN : 1 ≤ N) (hA : 1 ≤ A) (hσ : 1 /
   have hA0 : 0 < A := by linarith
   have ha : N ^ (-σ) * √N * A ≤ A ^ (2 * (1 - σ)) := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hN0]
-    calc N ^ (-σ + 1 / 2) * A ≤ A ^ (((2 : ℕ) : ℝ) * (-σ + 1 / 2)) * A :=
-          mul_le_mul_of_nonneg_right (rpow_le_of_pow_le hA0 h1 (by linarith)) hA0.le
-      _ = A ^ (((2 : ℕ) : ℝ) * (-σ + 1 / 2) + 1) := (Real.rpow_add_one hA0.ne' _).symm
-      _ = A ^ (2 * (1 - σ)) := by congr 1; push_cast; ring
+    simpa only [Real.rpow_one] using mul_rpow_le_rpow (s := 1) hA
+      (rpow_le_of_pow_le (r := -σ + 1 / 2) hA0 h1 (by linarith)) (by push_cast; linarith)
   have hb : N ^ (-σ) * N / A ≤ A ^ (2 * (1 - σ)) := by
-    rw [← Real.rpow_add_one hN0.ne']
-    calc N ^ (-σ + 1) / A ≤ A ^ (((4 : ℕ) : ℝ) * (-σ + 1)) / A :=
-          div_le_div_of_nonneg_right (rpow_le_of_le_pow hN0.le hA0.le h2 (by linarith)) hA0.le
-      _ = A ^ (((4 : ℕ) : ℝ) * (-σ + 1) - 1) := (Real.rpow_sub_one hA0.ne' _).symm
-      _ ≤ A ^ (2 * (1 - σ)) := Real.rpow_le_rpow_of_exponent_le hA (by push_cast; linarith)
+    rw [← Real.rpow_add_one hN0.ne', div_eq_mul_inv, ← Real.rpow_neg_one]
+    exact mul_rpow_le_rpow hA (rpow_le_of_le_pow hN0.le hA0.le h2 (by linarith))
+      (by push_cast; linarith)
   calc N ^ (-σ) * (648 * √N * A + 42 * N / A) =
         648 * (N ^ (-σ) * √N * A) + 42 * (N ^ (-σ) * N / A) := by ring
     _ ≤ 648 * A ^ (2 * (1 - σ)) + 42 * A ^ (2 * (1 - σ)) := by gcongr
@@ -1152,38 +1031,26 @@ private lemma regime_three {N A σ : ℝ} (hN : 1 ≤ N) (hA : 1 ≤ A) (hσ : 1
   have hcube : A ^ 3 = A ^ ((3 : ℕ) : ℝ) := (Real.rpow_natCast A 3).symm
   have hsix : A ^ 6 = A ^ ((6 : ℕ) : ℝ) := (Real.rpow_natCast A 6).symm
   have ha : N ^ (-σ) * A ^ 3 ≤ A ^ (2 * (1 - σ)) := by
-    calc N ^ (-σ) * A ^ 3 ≤ A ^ (((4 : ℕ) : ℝ) * (-σ)) * A ^ 3 :=
-          mul_le_mul_of_nonneg_right (rpow_le_of_pow_le hA0 h1 (by linarith)) (by positivity)
-      _ = A ^ (((4 : ℕ) : ℝ) * (-σ) + ((3 : ℕ) : ℝ)) := by
-          rw [hcube, ← Real.rpow_add hA0]
-      _ ≤ A ^ (2 * (1 - σ)) := Real.rpow_le_rpow_of_exponent_le hA (by push_cast; linarith)
+    rw [hcube]
+    exact mul_rpow_le_rpow hA (rpow_le_of_pow_le hA0 h1 (by linarith)) (by push_cast; linarith)
   have hb : N ^ (-σ) * (A ^ 6 / N) ≤ A ^ (2 * (1 - σ)) := by
     rw [show N ^ (-σ) * (A ^ 6 / N) = N ^ (-σ) / N * A ^ 6 by ring,
-      ← Real.rpow_sub_one hN0.ne']
-    calc N ^ (-σ - 1) * A ^ 6 ≤ A ^ (((4 : ℕ) : ℝ) * (-σ - 1)) * A ^ 6 :=
-          mul_le_mul_of_nonneg_right (rpow_le_of_pow_le hA0 h1 (by linarith)) (by positivity)
-      _ = A ^ (((4 : ℕ) : ℝ) * (-σ - 1) + ((6 : ℕ) : ℝ)) := by
-          rw [hsix, ← Real.rpow_add hA0]
-      _ ≤ A ^ (2 * (1 - σ)) := Real.rpow_le_rpow_of_exponent_le hA (by push_cast; linarith)
+      ← Real.rpow_sub_one hN0.ne', hsix]
+    exact mul_rpow_le_rpow hA (rpow_le_of_pow_le hA0 h1 (by linarith)) (by push_cast; linarith)
   have hc : N ^ (-σ) * N / A ^ 3 ≤ 2 * A ^ (2 * (1 - σ)) := by
     rw [← Real.rpow_add_one hN0.ne']
-    have h2' : N ^ (-σ + 1) ≤ (2 * A ^ 6) ^ (-σ + 1) :=
-      Real.rpow_le_rpow hN0.le h2 (by linarith)
-    rw [Real.mul_rpow (by norm_num) (by positivity), hsix, ← Real.rpow_mul hA0.le] at h2'
-    have h22 : (2 : ℝ) ^ (-σ + 1) ≤ 2 := by
-      calc (2 : ℝ) ^ (-σ + 1) ≤ 2 ^ (1 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-        _ = 2 := Real.rpow_one 2
-    calc N ^ (-σ + 1) / A ^ 3 ≤ 2 ^ (-σ + 1) * A ^ (((6 : ℕ) : ℝ) * (-σ + 1)) / A ^ 3 :=
-          div_le_div_of_nonneg_right h2' (by positivity)
-      _ ≤ 2 * A ^ (((6 : ℕ) : ℝ) * (-σ + 1)) / A ^ 3 := by gcongr
-      _ = 2 * A ^ (((6 : ℕ) : ℝ) * (-σ + 1) - ((3 : ℕ) : ℝ)) := by
-          rw [hcube, Real.rpow_sub hA0]
+    have h2' : N ^ (-σ + 1) ≤ 2 * A ^ (((6 : ℕ) : ℝ) * (-σ + 1)) := by
+      refine (Real.rpow_le_rpow hN0.le h2 (by linarith)).trans ?_
+      rw [Real.mul_rpow (by norm_num) (by positivity), hsix, ← Real.rpow_mul hA0.le]
+      gcongr
+      exact Real.rpow_le_self_of_one_le (by norm_num) (by linarith)
+    calc N ^ (-σ + 1) / A ^ 3 ≤ 2 * A ^ (((6 : ℕ) : ℝ) * (-σ + 1)) / A ^ 3 := by gcongr
+      _ = 2 * (A ^ (((6 : ℕ) : ℝ) * (-σ + 1)) * A ^ (-((3 : ℕ) : ℝ))) := by
+          rw [Real.rpow_neg hA0.le, ← hcube]
           ring
       _ ≤ 2 * A ^ (2 * (1 - σ)) := by
-          have := Real.rpow_le_rpow_of_exponent_le hA
-            (show ((6 : ℕ) : ℝ) * (-σ + 1) - ((3 : ℕ) : ℝ) ≤ 2 * (1 - σ) by push_cast; linarith)
-          linarith
+          gcongr
+          exact mul_rpow_le_rpow hA le_rfl (by push_cast; linarith)
   have hd : N ^ (-σ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos hN (by linarith)
   calc N ^ (-σ) * (4 * A ^ 3 + A ^ 6 / (2 * N) + 48 * N / A ^ 3 + 6) =
         4 * (N ^ (-σ) * A ^ 3) + (N ^ (-σ) * (A ^ 6 / N)) / 2 +
@@ -1216,24 +1083,25 @@ private lemma weighted_sum {χ : DirichletCharacter ℂ 4} {σ t : ℝ} {a b : �
   rw [cpow_split (ha.trans (mem_Icc.mp hn).1)]
   ring
 
+/-- Partial summation removes the weight `n ^ (-σ)` from the sum over a block, given a bound for
+the exponential sums with the phases over every initial segment. -/
+private lemma norm_sum_chi_cpow_le {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t B : ℝ}
+    (hσ : 0 ≤ σ) {a b : ℤ} (hab : a ≤ b) (ha : 1 ≤ a) (hB : ∀ u ∈ Set.Icc a b, ∀ c : ℝ,
+      c = 1 / 4 ∨ c = -1 / 4 → ‖∑ n ∈ Icc a u, ex (phase c t n)‖ ≤ B) :
+    ‖∑ n ∈ Icc a b, χ (n : ZMod 4) * (n : ℂ) ^ (-((σ : ℂ) + t * I))‖ ≤ (a : ℝ) ^ (-σ) * B := by
+  rw [weighted_sum ha]
+  exact abel_ineq (fun n ↦ χ (n : ZMod 4) * (n : ℂ) ^ (-(t : ℂ) * I))
+    (fun n : ℤ ↦ (n : ℝ) ^ (-σ)) hab (weights_anti hσ ha)
+    (fun n hn ↦ Real.rpow_nonneg (by exact_mod_cast zero_le_one.trans (ha.trans hn.1)) _)
+    fun u hu ↦ norm_sum_chi_le hχ ha t (hB u hu _ (Or.inl rfl)) (hB u hu _ (Or.inr rfl))
+
 private lemma tail_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t : ℝ} (hσ : 0 ≤ σ)
     {a b : ℤ} (hab : a ≤ b) (ha1 : 1 ≤ a) (ha : 2 * |t| ≤ a) :
     ‖∑ n ∈ Icc a b, χ (n : ZMod 4) * (n : ℂ) ^ (-((σ : ℂ) + t * I))‖ ≤
       Real.cot (Real.pi * (1 / 8) / 2) := by
-  rw [weighted_sum ha1]
-  have hB : ∀ u ∈ Set.Icc a b, ‖∑ n ∈ Icc a u, χ (n : ZMod 4) * (n : ℂ) ^ (-(t : ℂ) * I)‖ ≤
-      Real.cot (Real.pi * (1 / 8) / 2) := fun u hu ↦
-    norm_sum_chi_le hχ ha1 t (kl_phase (Or.inl rfl) hu.1 ha1 ha)
-      (kl_phase (Or.inr rfl) hu.1 ha1 ha)
-  have hB0 : 0 ≤ Real.cot (Real.pi * (1 / 8) / 2) :=
-    (norm_nonneg _).trans (hB a ⟨le_rfl, hab⟩)
-  have h := abel_ineq (fun n ↦ χ (n : ZMod 4) * (n : ℂ) ^ (-(t : ℂ) * I))
-    (fun n : ℤ ↦ (n : ℝ) ^ (-σ)) hab (weights_anti hσ ha1)
-    (fun n hn ↦ Real.rpow_nonneg (by have := hn.1; exact_mod_cast (by omega : (0 : ℤ) ≤ n)) _) hB
-  refine h.trans ?_
-  have ha' : (1 : ℝ) ≤ a := by exact_mod_cast ha1
-  have : (a : ℝ) ^ (-σ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos ha' (by linarith)
-  nlinarith
+  refine (norm_sum_chi_cpow_le hχ hσ hab ha1 fun u hu c hc ↦ kl_phase hc hu.1 ha1 ha).trans ?_
+  exact mul_le_of_le_one_left kl_const_nonneg
+    (Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast ha1) (by linarith))
 
 private lemma block_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t A : ℝ}
     (hσ : 1 / 2 ≤ σ) (hA : 1 ≤ A) (hT : |t| = A ^ 6) {N : ℕ} (hN : 1 ≤ N)
@@ -1247,7 +1115,6 @@ private lemma block_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t
   have hσ'1 : σ' ≤ 1 := min_le_right _ _
   have hσ'2 : 1 / 2 ≤ σ' := le_min hσ (by norm_num)
   have hE : 1 ≤ A ^ (2 * (1 - σ')) := Real.one_le_rpow hA (by linarith)
-  rw [weighted_sum hN1]
   -- a bound `E` for every initial segment of the block
   have key : ∃ E : ℝ, (N : ℝ) ^ (-σ') * E ≤ 700 * A ^ (2 * (1 - σ')) ∧
       ∀ u ∈ Set.Icc (N : ℤ) b, ∀ c : ℝ,
@@ -1303,14 +1170,8 @@ private lemma block_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t
         field_simp
         ring
   obtain ⟨E, hE1, hE2⟩ := key
-  have hB : ∀ u ∈ Set.Icc (N : ℤ) b,
-      ‖∑ n ∈ Icc (N : ℤ) u, χ (n : ZMod 4) * (n : ℂ) ^ (-(t : ℂ) * I)‖ ≤ E := fun u hu ↦
-    norm_sum_chi_le hχ hN1 t (hE2 u hu _) (hE2 u hu _)
-  have hE0 : 0 ≤ E := (norm_nonneg _).trans (hB N ⟨le_rfl, hb1⟩)
-  have h := abel_ineq (fun n ↦ χ (n : ZMod 4) * (n : ℂ) ^ (-(t : ℂ) * I))
-    (fun n : ℤ ↦ (n : ℝ) ^ (-σ)) hb1 (weights_anti (by linarith) hN1)
-    (fun n hn ↦ Real.rpow_nonneg (by have := hn.1; exact_mod_cast (by omega : (0 : ℤ) ≤ n)) _) hB
-  refine h.trans ?_
+  have hE0 : 0 ≤ E := (norm_nonneg _).trans (hE2 N ⟨le_rfl, hb1⟩ 0)
+  refine (norm_sum_chi_cpow_le hχ (by linarith) hb1 hN1 fun u hu c _ ↦ hE2 u hu c).trans ?_
   have hw : ((N : ℤ) : ℝ) ^ (-σ) ≤ (N : ℝ) ^ (-σ') := by
     rw [Int.cast_natCast]
     exact Real.rpow_le_rpow_of_exponent_le hNr (by linarith [min_le_left σ 1])
@@ -1320,6 +1181,14 @@ private lemma block_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t
 
 /-! ### Partial sums of the L-series -/
 
+private lemma sum_Icc_split {P M : ℤ} (hP : 1 ≤ P) (hM : P ≤ M + 1) (f : ℤ → ℂ) :
+    ∑ n ∈ Icc 1 M, f n = ∑ n ∈ Icc 1 (P - 1), f n + ∑ n ∈ Icc P M, f n := by
+  rw [← sum_union (disjoint_left.mpr fun n h1 h2 ↦ by simp only [mem_Icc] at h1 h2; omega)]
+  congr 1
+  ext n
+  simp only [mem_union, mem_Icc]
+  omega
+
 private lemma dyadic_sum (f : ℤ → ℂ) (K : ℕ) :
     ∑ n ∈ Icc (1 : ℤ) (2 ^ K - 1), f n =
       ∑ k ∈ range K, ∑ n ∈ Icc ((2 : ℤ) ^ k) (2 ^ (k + 1) - 1), f n := by
@@ -1328,34 +1197,12 @@ private lemma dyadic_sum (f : ℤ → ℂ) (K : ℕ) :
   | succ K ih =>
     rw [sum_range_succ, ← ih]
     have hP : (1 : ℤ) ≤ 2 ^ K := one_le_pow₀ (by norm_num)
-    rw [show (2 : ℤ) ^ (K + 1) = 2 * 2 ^ K by ring]
-    generalize (2 : ℤ) ^ K = P at hP ⊢
-    rw [← sum_union]
-    · congr 1
-      ext n
-      simp only [mem_union, mem_Icc]
-      omega
-    · rw [disjoint_left]
-      intro n h1 h2
-      simp only [mem_Icc] at h1 h2
-      omega
+    exact sum_Icc_split hP (by rw [pow_succ]; omega) f
 
 private lemma sum_Icc_natCast (g : ℤ → ℂ) (M : ℕ) :
     ∑ j ∈ Icc 1 M, g (j : ℤ) = ∑ n ∈ Icc (1 : ℤ) M, g n := by
-  refine sum_nbij' (fun j ↦ (j : ℤ)) (fun n ↦ n.toNat) ?_ ?_ ?_ ?_ ?_
-  · intro j hj
-    simp only [mem_Icc] at hj ⊢
+  refine sum_nbij' (↑) Int.toNat ?_ ?_ ?_ ?_ ?_ <;> intro j hj <;> simp only [mem_Icc] at * <;>
     omega
-  · intro n hn
-    simp only [mem_Icc] at hn ⊢
-    omega
-  · intro j _
-    simp
-  · intro n hn
-    simp only [mem_Icc] at hn
-    omega
-  · intro j _
-    rfl
 
 private lemma sum_abel_terms (f : ℕ → ℂ) (s : ℂ) (M : ℕ) :
     ∑ n ∈ range M, (∑ j ∈ Icc 1 (n + 1), f j) *
@@ -1372,8 +1219,7 @@ private lemma norm_sum_chi_le_kl {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1
     ‖∑ j ∈ Icc 1 M, χ (j : ZMod 4)‖ ≤ Real.cot (Real.pi * (1 / 8) / 2) := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
   · simp only [Icc_eq_empty (by norm_num : ¬(1 ≤ 0)), sum_empty, norm_zero]
-    exact (norm_nonneg _).trans (kl_phase (t := 0) (Or.inl rfl) (le_refl (1 : ℤ)) le_rfl
-      (by simp))
+    exact kl_const_nonneg
   have e := sum_Icc_natCast (fun n ↦ χ (n : ZMod 4) * (n : ℂ) ^ (-((0 : ℝ) : ℂ) * I)) M
   simp only [Int.cast_natCast, ofReal_zero, neg_zero, zero_mul, cpow_zero, mul_one] at e
   rw [e]
@@ -1407,7 +1253,7 @@ private lemma norm_L_le {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t X
     _ ≤ X + Real.cot (Real.pi * (1 / 8) / 2) * 1 := by
         gcongr
         · exact hX M hM
-        · exact (norm_nonneg _).trans hA
+        · exact kl_const_nonneg
     _ = X + Real.cot (Real.pi * (1 / 8) / 2) := by ring
 
 private lemma partial_sum_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1) {σ t A : ℝ}
@@ -1420,16 +1266,7 @@ private lemma partial_sum_bound {χ : DirichletCharacter ℂ 4} (hχ : χ ≠ 1)
   rw [e]
   have hP : (1 : ℤ) ≤ 2 ^ K := one_le_pow₀ (by norm_num)
   have hMP : (2 : ℤ) ^ K ≤ M := by exact_mod_cast hM
-  have hsplit : Icc (1 : ℤ) M = Icc (1 : ℤ) (2 ^ K - 1) ∪ Icc ((2 : ℤ) ^ K) (M : ℤ) := by
-    ext n
-    simp only [mem_union, mem_Icc]
-    omega
-  have hdisj : Disjoint (Icc (1 : ℤ) (2 ^ K - 1)) (Icc ((2 : ℤ) ^ K) (M : ℤ)) := by
-    rw [disjoint_left]
-    intro n h1 h2
-    simp only [mem_Icc] at h1 h2
-    omega
-  rw [hsplit, sum_union hdisj, dyadic_sum]
+  rw [sum_Icc_split hP (by omega), dyadic_sum]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
   · refine (norm_sum_le _ _).trans ?_
     calc ∑ k ∈ range K, ‖∑ n ∈ Icc ((2 : ℤ) ^ k) (2 ^ (k + 1) - 1),
@@ -1495,8 +1332,7 @@ public theorem dirichletLFunction_mod_four_norm_le_subconvex {ε : ℝ} (hε : 0
     ∃ C : ℝ, ∀ σ t : ℝ, 1 / 2 ≤ σ → σ ≤ 1 + ε → 1 ≤ |t| →
       ‖χ.LFunction (σ + t * I)‖ ≤ C * (1 + |t|) ^ (max (1 / 3 * (1 - σ)) 0 + ε) := by
   set κ := Real.cot (Real.pi * (1 / 8) / 2) with hκdef
-  have hκ : 0 ≤ κ := (norm_nonneg _).trans
-    (kl_phase (t := 0) (Or.inl rfl) (le_refl (1 : ℤ)) le_rfl (by simp))
+  have hκ : 0 ≤ κ := kl_const_nonneg
   refine ⟨700 * (4 ^ ε / (ε * Real.log 2)) + 2 * κ, fun σ t hσ _ ht ↦ ?_⟩
   set T := |t| with hTdef
   set A := T ^ (1 / 6 : ℝ) with hAdef
