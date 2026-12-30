@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.NumberTheory.Padics.PadicIntegers
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.GroupTheory.Abelianization.Finite
 import Mathlib.GroupTheory.SemidirectProduct
@@ -1770,13 +1771,17 @@ private lemma exists_chain (m : ℕ) : ∃ b₀ : ℕ, ∀ b, b₀ ≤ b → ∀
 
 end Loop
 
+namespace Internal
+
 section Order
 
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-private lemma card_fixed_mono {H K : Subgroup Γ} (h : K ≤ H) (t : Γ) :
+-- For subgroups `K ≤ H` of a finite group, the centralizer of `t` in `K` has at most as many
+-- elements as its centralizer in `H`.
+public lemma card_fixed_mono {H K : Subgroup Γ} (h : K ≤ H) (t : Γ) :
     Nat.card {x : Γ // x ∈ K ∧ t * x = x * t} ≤ Nat.card {x : Γ // x ∈ H ∧ t * x = x * t} :=
   Nat.card_le_card_of_injective (Subtype.map id fun _ hx => ⟨h hx.1, hx.2⟩)
     (Subtype.map_injective _ Function.injective_id)
@@ -1819,26 +1824,31 @@ open scoped commutatorElement
 
 variable {p : ℕ} [hp : Fact p.Prime] {Γ : Type} [Group Γ]
 
-/-- An abelian section `H/K` of a group, killed by a power of `p` and written additively as a
-module over the `p`-adic integers. -/
-private structure AbelianSection (p : ℕ) [Fact p.Prime] {Γ : Type} [Group Γ]
+-- For prime `p`, additive data for a section of subgroups `H, K`: the projection is additive on
+-- `H`, surjective there and has kernel `H ⊓ K` there. Its target is a module over the `p`-adic
+-- integers killed by `p ^ exponent`.
+@[nolint docBlame]
+public structure AbelianSection (p : ℕ) [Fact p.Prime] {Γ : Type} [Group Γ]
     (H K : Subgroup Γ) where
-  /-- The underlying module. -/
+  -- The underlying module.
   carrier : Type
   [addCommGroup : AddCommGroup carrier]
   [module : Module ℤ_[p] carrier]
-  /-- The projection of `H` to the section; its values outside `H` are not used. -/
+  -- The projection of `H` to the section; its values outside `H` are not used.
   proj : Γ → carrier
   proj_mul : ∀ x ∈ H, ∀ y ∈ H, proj (x * y) = proj x + proj y
   exists_proj_eq : ∀ w, ∃ x ∈ H, proj x = w
   proj_eq_zero_iff : ∀ x ∈ H, proj x = 0 ↔ x ∈ K
-  /-- The section is killed by `p ^ exponent`. -/
+  -- The section is killed by `p ^ exponent`.
   exponent : ℕ
   pow_smul : ∀ w : carrier, (p : ℤ_[p]) ^ exponent • w = 0
 
+attribute [nolint docBlame] AbelianSection.carrier AbelianSection.addCommGroup AbelianSection.module
+  AbelianSection.proj AbelianSection.exponent
 attribute [instance] AbelianSection.addCommGroup AbelianSection.module
 
-private lemma nonempty_abelianSection {H K : Subgroup Γ} [K.Normal] (n : ℕ)
+-- An abelian quotient killed by `p ^ n` admits a section with exponent parameter `n`.
+public lemma nonempty_abelianSection {H K : Subgroup Γ} [K.Normal] (n : ℕ)
     (hcomm : ∀ x ∈ H, ∀ y ∈ H, ⁅x, y⁆ ∈ K) (hexp : ∀ x ∈ H, x ^ p ^ n ∈ K) :
     ∃ S : AbelianSection p H K, S.exponent = n := by
   classical
@@ -1907,7 +1917,8 @@ namespace AbelianSection
 
 variable {H K : Subgroup Γ} (S : AbelianSection p H K)
 
-private lemma proj_one : S.proj 1 = 0 :=
+-- For prime `p`: the projection of an abelian section sends the identity to zero.
+public lemma proj_one : S.proj 1 = 0 :=
   (S.proj_eq_zero_iff 1 H.one_mem).mpr K.one_mem
 
 private lemma proj_inv {x : Γ} (hx : x ∈ H) : S.proj x⁻¹ = -S.proj x := by
@@ -1955,7 +1966,8 @@ private lemma hom_ext {Y : Type*} [AddCommGroup Y] [Module ℤ_[p] Y] {f g : S.c
   obtain ⟨x, hx, rfl⟩ := S.exists_proj_eq w
   exact h x hx
 
-private lemma finite [Finite Γ] : Finite S.carrier := by
+-- For prime `p`: every abelian section of a finite group is finite.
+public lemma finite [Finite Γ] : Finite S.carrier := by
   choose l hl hl' using S.exists_proj_eq
   exact Finite.of_injective l fun a b hab => by rw [← hl' a, ← hl' b, hab]
 
@@ -1968,15 +1980,21 @@ private lemma exists_conj [hH : H.Normal] [hK : K.Normal] (g : Γ) :
     congr 1; group
   · exact (S.proj_eq_zero_iff _ (hH.conj_mem x hx g)).mpr (hK.conj_mem x hxK g)
 
-/-- The conjugation action on an abelian section. -/
-private noncomputable def conj [H.Normal] [K.Normal] (g : Γ) : Module.End ℤ_[p] S.carrier :=
+-- For an abelian section at a prime `p` of normal subgroups `H, K`, the endomorphism induced by
+-- conjugation by `g`.
+@[nolint docBlame]
+public noncomputable def conj [H.Normal] [K.Normal] (g : Γ) : Module.End ℤ_[p] S.carrier :=
   (S.exists_conj g).choose
 
-private lemma conj_proj [H.Normal] [K.Normal] (g : Γ) {x : Γ} (hx : x ∈ H) :
+-- For prime `p`: for an abelian section of normal subgroups `H, K`, conjugation by `g` intertwines
+-- the projection on `H` with the induced endomorphism.
+public lemma conj_proj [H.Normal] [K.Normal] (g : Γ) {x : Γ} (hx : x ∈ H) :
     S.conj g (S.proj x) = S.proj (g * x * g⁻¹) :=
   (S.exists_conj g).choose_spec x hx
 
-private lemma conj_pow [hH : H.Normal] [K.Normal] (g : Γ) (k : ℕ) :
+-- For prime `p`: on an abelian section of normal subgroups, the `k`-th power of conjugation by `g`
+-- acts as conjugation by `g ^ k`.
+public lemma conj_pow [hH : H.Normal] [K.Normal] (g : Γ) (k : ℕ) :
     S.conj g ^ k = S.conj (g ^ k) := by
   refine S.hom_ext fun x hx => ?_
   induction k with
@@ -1986,11 +2004,15 @@ private lemma conj_pow [hH : H.Normal] [K.Normal] (g : Γ) (k : ℕ) :
       S.conj_proj _ (hH.conj_mem x hx _), S.conj_proj _ hx, pow_succ']
     congr 1; group
 
-private lemma conj_one [H.Normal] [K.Normal] : S.conj 1 = 1 :=
+-- For prime `p`: on an abelian section of normal subgroups, conjugation by the identity acts
+-- trivially.
+public lemma conj_one [H.Normal] [K.Normal] : S.conj 1 = 1 :=
   S.hom_ext fun x hx => by rw [S.conj_proj _ hx, one_apply_eq_self]; simp
 
-/-- Conjugation by an element has at most as many fixed points on the section `H/K` as on `H`. -/
-private lemma card_ker_conj_le [Finite Γ] [hH : H.Normal] [hK : K.Normal] (hKH : K ≤ H) (t : Γ) :
+-- For normal subgroups `K ≤ H` in a finite group and an abelian section at a prime `p`, the number
+-- of fixed points of conjugation by `t` on the section is bounded by the number of elements of `H`
+-- commuting with `t`.
+public lemma card_ker_conj_le [Finite Γ] [hH : H.Normal] [hK : K.Normal] (hKH : K ≤ H) (t : Γ) :
     Nat.card (LinearMap.ker (S.conj t - 1)) ≤ Nat.card {x : Γ // x ∈ H ∧ t * x = x * t} := by
   let E : Subgroup Γ :=
     { carrier := {x | x ∈ H ∧ S.proj (t * x * t⁻¹) = S.proj x}
@@ -2043,7 +2065,9 @@ open scoped commutatorElement
 
 variable {p : ℕ} {Γ : Type} [Group Γ]
 
-private lemma commutator_mem_iff {K : Subgroup Γ} [K.Normal] {x y : Γ} :
+-- A commutator belongs to a normal subgroup precisely when the two elements commute in the
+-- quotient.
+public lemma commutator_mem_iff {K : Subgroup Γ} [K.Normal] {x y : Γ} :
     ⁅x, y⁆ ∈ K ↔ Commute (QuotientGroup.mk' K x) (QuotientGroup.mk' K y) := by
   rw [← commutatorElement_eq_one_iff_commute, ← map_commutatorElement]
   exact (QuotientGroup.eq_one_iff _).symm
@@ -2244,17 +2268,20 @@ open scoped commutatorElement
 
 variable {p : ℕ} {Γ : Type} [Group Γ]
 
-/-- The subgroup generated by the `n`-th powers of the elements of a subgroup. -/
-private def powSubgroup (N : Subgroup Γ) (n : ℕ) : Subgroup Γ :=
+-- The subgroup generated by the `n`-th powers of the elements of a subgroup.
+@[expose, nolint docBlame] public def powSubgroup (N : Subgroup Γ) (n : ℕ) : Subgroup Γ :=
   Subgroup.closure {y | ∃ x ∈ N, y = x ^ n}
 
-private lemma pow_mem_powSubgroup {N : Subgroup Γ} {n : ℕ} {x : Γ} (hx : x ∈ N) :
+-- The `n`-th power of a member of `N` belongs to its `n`-th power subgroup.
+public lemma pow_mem_powSubgroup {N : Subgroup Γ} {n : ℕ} {x : Γ} (hx : x ∈ N) :
     x ^ n ∈ powSubgroup N n := Subgroup.subset_closure ⟨x, hx, rfl⟩
 
-private lemma powSubgroup_le {N : Subgroup Γ} {n : ℕ} : powSubgroup N n ≤ N :=
+-- The `n`-th power subgroup of `N` is contained in `N`.
+public lemma powSubgroup_le {N : Subgroup Γ} {n : ℕ} : powSubgroup N n ≤ N :=
   (Subgroup.closure_le _).mpr (by rintro _ ⟨x, hx, rfl⟩; exact N.pow_mem hx n)
 
-private lemma powSubgroup_normal {N : Subgroup Γ} [hN : N.Normal] (n : ℕ) :
+-- The `n`-th power subgroup of a normal subgroup is normal in the ambient group.
+public lemma powSubgroup_normal {N : Subgroup Γ} [hN : N.Normal] (n : ℕ) :
     (powSubgroup N n).Normal := by
   refine ⟨fun y hy g => ?_⟩
   induction hy using Subgroup.closure_induction with
@@ -2270,10 +2297,11 @@ private lemma powSubgroup_normal {N : Subgroup Γ} [hN : N.Normal] (n : ℕ) :
     have : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
     rw [this]; exact Subgroup.inv_mem _ hy
 
-/-- A descending chain of normal subgroups, each generated by the `p`-th powers of the previous
-one, whose commutators drop by at least `s` steps. -/
-private structure PowerFiltration (p s : ℕ) (Γ : Type) [Group Γ] where
-  /-- The terms of the chain. -/
+-- A sequence of normal subgroups `F i` such that `F (i + 1)` is generated by the `p`-th powers of
+-- the elements of `F i` and commutators between `F i` and `F j` belong to `F (i + j + s)`.
+@[nolint docBlame]
+public structure PowerFiltration (p s : ℕ) (Γ : Type) [Group Γ] where
+  -- The terms of the chain.
   F : ℕ → Subgroup Γ
   normal : ∀ i, (F i).Normal
   succ_eq : ∀ i, F (i + 1) = powSubgroup (F i) p
@@ -2281,6 +2309,7 @@ private structure PowerFiltration (p s : ℕ) (Γ : Type) [Group Γ] where
 
 namespace PowerFiltration
 
+attribute [nolint docBlame] PowerFiltration.F
 attribute [instance] PowerFiltration.normal
 
 variable {s : ℕ} (P : PowerFiltration p s Γ)
@@ -2288,30 +2317,35 @@ variable {s : ℕ} (P : PowerFiltration p s Γ)
 private lemma succ_le (i : ℕ) : P.F (i + 1) ≤ P.F i := by
   rw [P.succ_eq]; exact powSubgroup_le
 
-private lemma antitone : Antitone P.F := antitone_nat_of_succ_le P.succ_le
+-- The terms of a power filtration decrease with their index.
+public lemma antitone : Antitone P.F := antitone_nat_of_succ_le P.succ_le
 
 private lemma pow_mem {i : ℕ} {x : Γ} (hx : x ∈ P.F i) : x ^ p ∈ P.F (i + 1) := by
   rw [P.succ_eq]; exact pow_mem_powSubgroup hx
 
-private lemma pow_pow_mem {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (n : ℕ) : x ^ p ^ n ∈ P.F (i + n) := by
+-- In a power filtration at `p`, raising an element of `F i` to `p ^ n` gives an element of `F (i +
+-- n)`.
+public lemma pow_pow_mem {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (n : ℕ) : x ^ p ^ n ∈ P.F (i + n) := by
   induction n with
   | zero => simpa using hx
   | succ n ih => rw [pow_succ, pow_mul]; exact P.pow_mem ih
 
-/-- Congruence modulo a term of the filtration. -/
-private def Cong (l : ℕ) (x y : Γ) : Prop :=
+-- Congruence modulo a term of the filtration.
+@[expose, nolint docBlame] public def Cong (l : ℕ) (x y : Γ) : Prop :=
   QuotientGroup.mk' (P.F l) x = QuotientGroup.mk' (P.F l) y
 
 variable {P}
 
-private lemma Cong.refl {l : ℕ} (x : Γ) : P.Cong l x x := rfl
+-- Congruence modulo any term of a power filtration is reflexive.
+public lemma Cong.refl {l : ℕ} (x : Γ) : P.Cong l x x := rfl
 
 private lemma Cong.symm {l : ℕ} {x y : Γ} (h : P.Cong l x y) : P.Cong l y x := Eq.symm h
 
 private lemma Cong.trans {l : ℕ} {x y z : Γ} (h : P.Cong l x y) (h' : P.Cong l y z) :
     P.Cong l x z := Eq.trans h h'
 
-private lemma Cong.mul {l : ℕ} {x y x' y' : Γ} (h : P.Cong l x y) (h' : P.Cong l x' y') :
+-- Termwise multiplication preserves two congruences modulo the same term of a power filtration.
+public lemma Cong.mul {l : ℕ} {x y x' y' : Γ} (h : P.Cong l x y) (h' : P.Cong l x' y') :
     P.Cong l (x * x') (y * y') := by
   unfold Cong at *
   rw [map_mul, map_mul, h, h']
@@ -2435,10 +2469,12 @@ namespace PowerFiltration
 
 variable {s : ℕ} {P : PowerFiltration p s Γ}
 
-private lemma mul_mem_conj {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (g : Γ) : g * x * g⁻¹ ∈ P.F i :=
+-- Every conjugate of an element of `F i` belongs to `F i`.
+public lemma mul_mem_conj {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (g : Γ) : g * x * g⁻¹ ∈ P.F i :=
   (P.normal i).conj_mem x hx g
 
-private lemma commutator_mem_right {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (g : Γ) : ⁅g, x⁆ ∈ P.F i := by
+-- If `x` belongs to `F i`, the commutator of any element with `x` belongs to `F i`.
+public lemma commutator_mem_right {i : ℕ} {x : Γ} (hx : x ∈ P.F i) (g : Γ) : ⁅g, x⁆ ∈ P.F i := by
   rw [commutatorElement_def]
   exact (P.F i).mul_mem (mul_mem_conj hx g) ((P.F i).inv_mem hx)
 
@@ -2542,9 +2578,9 @@ private lemma cong_hall_witt {b l : ℕ} (hl : l ≤ 4 * b) {x y z : Γ} (hx : x
   rw [h7]
   exact Cong.refl _
 
-/-- On the interval from `α` to `β` the `p`-th power maps between consecutive quotients of the
-filtration are injective. -/
-private def Uniform (P : PowerFiltration p s Γ) (α β : ℕ) : Prop :=
+-- For a power filtration, uniformity from `α` to `β` means that for `α ≤ i` and `i + 2 ≤ β`, a
+-- member of `F i` whose `p`-th power belongs to `F (i + 2)` already lies in `F (i + 1)`.
+@[expose, nolint docBlame] public def Uniform (P : PowerFiltration p s Γ) (α β : ℕ) : Prop :=
   ∀ u, α ≤ u → u + 2 ≤ β → ∀ x ∈ P.F u, x ^ p ∈ P.F (u + 2) → x ∈ P.F (u + 1)
 
 variable {α β : ℕ}
@@ -2572,8 +2608,10 @@ private lemma Uniform.mem_of_pow_pow_mem (hU : P.Uniform α β) {u n : ℕ} (hu 
     refine hU.mem_succ (u := u + e) (n := n) (by omega) (by omega) x h1 ?_
     rwa [show u + e + n + 1 = u + n + (e + 1) by ring]
 
-/-- On an interval of uniformity, a commutator with a power is deep only if the commutator is. -/
-private lemma Uniform.commutator_mem_of_pow (hU : P.Uniform α β) (hs : 2 ≤ s) {i e : ℕ} (hi : α ≤ i)
+-- For a power filtration with `s ≥ 2` uniform from `α` to `β`, let `x ∈ F i`, `α ≤ i` and `i + n +
+-- e ≤ β`. If the commutator of `g` with `x ^ (p ^ n)` belongs to `F (i + n + e)`, then its
+-- commutator with `x` belongs to `F (i + e)`.
+public lemma Uniform.commutator_mem_of_pow (hU : P.Uniform α β) (hs : 2 ≤ s) {i e : ℕ} (hi : α ≤ i)
     {g x : Γ} (hx : x ∈ P.F i) (n : ℕ) (hβ : i + n + e ≤ β)
     (h : ⁅g, x ^ p ^ n⁆ ∈ P.F (i + n + e)) : ⁅g, x⁆ ∈ P.F (i + e) := by
   induction n with
@@ -2615,7 +2653,9 @@ section Sections
 
 variable {j e L : ℕ}
 
-private lemma exists_section (he : e = j + L) (hL : L ≤ j + s) :
+-- A power filtration at a prime `p` with shift `s` has an abelian section of exponent dividing `p
+-- ^ L` between `F j` and `F e` if `e = j + L` and `L ≤ j + s`.
+public lemma exists_section (he : e = j + L) (hL : L ≤ j + s) :
     ∃ S : AbelianSection p (P.F j) (P.F e), S.exponent = L :=
   nonempty_abelianSection L
     (fun x hx y hy => P.antitone (by omega) (P.commutator_mem _ _ x hx y hy))
@@ -2627,8 +2667,10 @@ private lemma proj_eq_of_cong {x y : Γ} (hx : x ∈ P.F j) (hy : y ∈ P.F j) (
     S.proj x = S.proj y :=
   (S.proj_eq_iff hx hy).mpr (cong_iff.mp h)
 
-/-- Deep elements have divisible images in the section. -/
-private lemma exists_proj_eq_smul (he : e = j + L) (hL : L + 1 ≤ j + s) {n : ℕ} (hn : n ≤ L) {x : Γ}
+-- For an abelian section from `F j` to `F e` of a power filtration at a prime `p`, let `e = j +
+-- L`, `L + 1 ≤ j + s` and `n ≤ L`. The image of each member of `F (j + n)` is divisible by `p ^ n`
+-- in the section.
+public lemma exists_proj_eq_smul (he : e = j + L) (hL : L + 1 ≤ j + s) {n : ℕ} (hn : n ≤ L) {x : Γ}
     (hx : x ∈ P.F (j + n)) : ∃ w, S.proj x = (p : ℤ_[p]) ^ n • w := by
   obtain ⟨y, hy, h⟩ := exists_cong_pow_pow (P := P) (i := j) (l := L - n) (by omega) n x hx
   refine ⟨S.proj y, ?_⟩
@@ -2636,16 +2678,19 @@ private lemma exists_proj_eq_smul (he : e = j + L) (hL : L + 1 ≤ j + s) {n : �
   refine proj_eq_of_cong S (P.antitone (by omega) hx) ((P.F _).pow_mem hy _) ?_
   rwa [show j + n + (L - n) = e by omega] at h
 
-/-- Elements with divisible images in the section are deep. -/
-private lemma mem_of_proj_eq_smul (he : e = j + L) {n : ℕ} (hn : n ≤ L) {x : Γ} (hx : x ∈ P.F j)
+-- For an abelian section from `F j` to `F e` of a power filtration at a prime `p`, let `e = j + L`
+-- and `n ≤ L`. An element of `F j` whose image is divisible by `p ^ n` belongs to `F (j + n)`.
+public lemma mem_of_proj_eq_smul (he : e = j + L) {n : ℕ} (hn : n ≤ L) {x : Γ} (hx : x ∈ P.F j)
     {w : S.carrier} (h : S.proj x = (p : ℤ_[p]) ^ n • w) : x ∈ P.F (j + n) := by
   obtain ⟨y, hy, rfl⟩ := S.exists_proj_eq w
   rw [← S.proj_pow_pow hy] at h
   have h1 := cong_iff.mpr ((S.proj_eq_iff hx ((P.F _).pow_mem hy _)).mp h)
   exact h1.mem (by omega) (P.pow_pow_mem hy n)
 
-/-- On an interval of uniformity the sections are homocyclic. -/
-private lemma exists_eq_smul_of_smul_eq_zero (he : e = j + L) (hL : L + 1 ≤ j + s)
+-- Let a power filtration at a prime `p` be uniform from `α` to `β`. Given `α ≤ j`, `e = j + L ≤
+-- β`, `L + 1 ≤ j + s` and `i ≤ L`, each element killed by `p ^ i` in an abelian section from `F j`
+-- to `F e` is divisible by `p ^ (L - i)`.
+public lemma exists_eq_smul_of_smul_eq_zero (he : e = j + L) (hL : L + 1 ≤ j + s)
     (hU : P.Uniform α β) (hj : α ≤ j) (heβ : e ≤ β) {i : ℕ} (hi : i ≤ L) {w : S.carrier}
     (hw : (p : ℤ_[p]) ^ i • w = 0) : ∃ y, w = (p : ℤ_[p]) ^ (L - i) • y := by
   obtain ⟨x, hx, rfl⟩ := S.exists_proj_eq w
@@ -2671,10 +2716,10 @@ private lemma commutator_mem_of_pow_mem (hs : 1 ≤ s) {y : Γ} (hy : y ∈ P.F 
 
 variable (S : AbelianSection p (P.F (α + 2 * b)) (P.F (α + 4 * b)))
 
-/-- If `1 ≤ s`, there is a bilinear map on the section that sends the images of `v` and `x` to the
-image of `⁅y, x⁆` whenever `y ∈ F b` and `v` is congruent to `y ^ p ^ (α + b)` modulo
-`F (α + 3 * b)`. -/
-private lemma exists_bracket (hs : 1 ≤ s) :
+-- For a power filtration at a prime `p` with `s ≥ 1`, each abelian section from `F (α + 2 * b)` to
+-- `F (α + 4 * b)` admits a bilinear map taking the images of `v, x ∈ F (α + 2 * b)` to the image
+-- of `⁅y,x⁆` if `y ∈ F b` and `v` agrees with `y ^ p ^ (α + b)` modulo `F (α + 3 * b)`.
+public lemma exists_bracket (hs : 1 ≤ s) :
     ∃ B : S.carrier →ₗ[ℤ_[p]] S.carrier →ₗ[ℤ_[p]] S.carrier,
       ∀ y ∈ P.F b, ∀ v ∈ P.F (α + 2 * b), P.Cong (α + 3 * b) v (y ^ p ^ (α + b)) →
         ∀ x ∈ P.F (α + 2 * b), B (S.proj v) (S.proj x) = S.proj ⁅y, x⁆ := by
@@ -2751,19 +2796,25 @@ namespace PowerFiltration
 variable {s : ℕ} {P : PowerFiltration p s Γ} {α β b : ℕ}
   (S : AbelianSection p (P.F (α + 2 * b)) (P.F (α + 4 * b)))
 
-/-- The map `B` sends the images of `v` and `x` to the image of `⁅y, x⁆` whenever `y ∈ F b` and `v`
-is congruent to `y ^ p ^ (α + b)` modulo `F (α + 3 * b)`. -/
-private def IsBracket (B : S.carrier →ₗ[ℤ_[p]] S.carrier →ₗ[ℤ_[p]] S.carrier) : Prop :=
+-- For an abelian section from `F (α + 2 * b)` to `F (α + 4 * b)` at prime `p`, this requires `B`
+-- to take the images of `v, x ∈ F (α + 2 * b)` to the image of `⁅y,x⁆` if `y ∈ F b` and `v` agrees
+-- with `y ^ p ^ (α + b)` modulo `F (α + 3 * b)`.
+@[expose, nolint docBlame]
+public def IsBracket (B : S.carrier →ₗ[ℤ_[p]] S.carrier →ₗ[ℤ_[p]] S.carrier) : Prop :=
   ∀ y ∈ P.F b, ∀ v ∈ P.F (α + 2 * b), P.Cong (α + 3 * b) v (y ^ p ^ (α + b)) →
     ∀ x ∈ P.F (α + 2 * b), B (S.proj v) (S.proj x) = S.proj ⁅y, x⁆
 
 omit hp in
-private lemma pow_mem_section {y : Γ} (hy : y ∈ P.F b) : y ^ p ^ (α + b) ∈ P.F (α + 2 * b) := by
+-- In a power filtration at `p`, raising a member of `F b` to `p ^ (α + b)` gives a member of `F (α
+-- + 2 * b)`.
+public lemma pow_mem_section {y : Γ} (hy : y ∈ P.F b) : y ^ p ^ (α + b) ∈ P.F (α + 2 * b) := by
   have := P.pow_pow_mem hy (α + b)
   rwa [show b + (α + b) = α + 2 * b by ring] at this
 
 omit hp in
-private lemma exists_representative (hs : 1 ≤ s) {v : Γ} (hv : v ∈ P.F (α + 2 * b)) :
+-- For `s ≥ 1`, every element of `F (α + 2 * b)` is congruent modulo `F (α + 3 * b)` to the `p ^ (α
+-- + b)`-th power of an element of `F b`.
+public lemma exists_representative (hs : 1 ≤ s) {v : Γ} (hv : v ∈ P.F (α + 2 * b)) :
     ∃ y ∈ P.F b, P.Cong (α + 3 * b) v (y ^ p ^ (α + b)) := by
   obtain ⟨y, hy, h⟩ := exists_cong_pow_pow (P := P) (i := b) (l := b) (by omega) (α + b) v
     (by rwa [show b + (α + b) = α + 2 * b by ring])
@@ -2771,7 +2822,11 @@ private lemma exists_representative (hs : 1 ≤ s) {v : Γ} (hv : v ∈ P.F (α 
 
 variable {S} {B : S.carrier →ₗ[ℤ_[p]] S.carrier →ₗ[ℤ_[p]] S.carrier}
 
-private lemma IsBracket.apply_eq (hB : IsBracket S B) (hs : 1 ≤ s) {y z y₀ z₀ : Γ}
+-- For prime `p` and `s ≥ 1`, suppose `B` satisfies `IsBracket` on the section from `α + 2 * b` to
+-- `α + 4 * b`. If `y, z` in the upper subgroup are congruent modulo `F (α + 3 * b)` to the `p ^ (α
+-- + b)`-th powers of `y₀, z₀ ∈ F b`, the bracket of their images is the image of that power of the
+-- commutator of `y₀, z₀`.
+public lemma IsBracket.apply_eq (hB : IsBracket S B) (hs : 1 ≤ s) {y z y₀ z₀ : Γ}
     (hy : y ∈ P.F (α + 2 * b)) (hz : z ∈ P.F (α + 2 * b)) (hy₀ : y₀ ∈ P.F b) (hz₀ : z₀ ∈ P.F b)
     (hyy₀ : P.Cong (α + 3 * b) y (y₀ ^ p ^ (α + b)))
     (hzz₀ : P.Cong (α + 3 * b) z (z₀ ^ p ^ (α + b))) :
@@ -2810,10 +2865,11 @@ private lemma exists_common_representative (hU : P.Uniform α β) (hs : 1 ≤ s)
     ((P.F _).mul_mem hmem ((P.F _).inv_mem hu)) h4
   exact (cong_iff.mpr (by rwa [show α + 3 * b = α + 2 * b + b by ring])).symm
 
-/-- If the filtration is uniform from `α` to `β`, `α + 4 * b ≤ β` and `1 ≤ s`, the rescaled
-commutator satisfies the Leibniz identity after division by `p ^ b`: `B x u = B v z + B y w`
-whenever `p ^ b • u = B y z`, `p ^ b • v = B x y` and `p ^ b • w = B x z`. -/
-private lemma IsBracket.leibniz (hB : IsBracket S B) (hU : P.Uniform α β) (hs : 1 ≤ s)
+-- For a power filtration at prime `p` uniform from `α` to `β` with `α + 4 * b ≤ β` and `s ≥ 1`,
+-- suppose `B` satisfies `IsBracket` on the abelian section from `F (α + 2 * b)` to `F (α + 4 *
+-- b)`. If `p ^ b • u = B y z`, `p ^ b • v = B x y` and `p ^ b • w = B x z`, then `B x u = B v z +
+-- B y w`.
+public lemma IsBracket.leibniz (hB : IsBracket S B) (hU : P.Uniform α β) (hs : 1 ≤ s)
     (hβ : α + 4 * b ≤ β) (x y z u v w : S.carrier) (hu : (p : ℤ_[p]) ^ b • u = B y z)
     (hv : (p : ℤ_[p]) ^ b • v = B x y) (hw : (p : ℤ_[p]) ^ b • w = B x z) :
     B x u = B v z + B y w := by
@@ -2898,7 +2954,10 @@ private noncomputable def frame [Finite Γ] (hB : IsBracket S B) (hS : S.exponen
     ((S.card_ker_conj_le (P.antitone (by omega)) t).trans
       (card_fixed_mono (P.antitone (Nat.zero_le _)) t)).trans hfix
 
-private lemma conj_sub_eq {x : Γ} (hx : x ∈ P.F (α + 2 * b)) (g : Γ) :
+-- For `x ∈ F (α + 2 * b)` in a power filtration at a prime `p`, the conjugate by `g` of its image
+-- in the section ending at `α + 4 * b` is its image plus the image of the commutator of `g` and
+-- `x`.
+public lemma conj_sub_eq {x : Γ} (hx : x ∈ P.F (α + 2 * b)) (g : Γ) :
     S.conj g (S.proj x) = S.proj x + S.proj ⁅g, x⁆ := by
   rw [S.conj_proj _ hx, add_comm (S.proj x), ← S.proj_mul _ (commutator_mem_right hx g) _ hx]
   congr 1
@@ -2992,7 +3051,9 @@ private lemma map_lowerCentralSeries_mem {V : Type*} [AddCommGroup V] {H : Subgr
 
 variable [hp : Fact p.Prime]
 
-private lemma AbelianSection.conj_mul {H K : Subgroup Γ} [hH : H.Normal] [K.Normal]
+-- For prime `p`: on an abelian section of normal subgroups, conjugation by `g * h` is the
+-- composite of conjugation by `h` followed by conjugation by `g`.
+public lemma AbelianSection.conj_mul {H K : Subgroup Γ} [hH : H.Normal] [K.Normal]
     (S : AbelianSection p H K) (g h : Γ) : S.conj (g * h) = S.conj g * S.conj h := by
   refine S.hom_ext fun x hx => ?_
   rw [mul_apply_eq_comp, S.conj_proj _ hx, S.conj_proj _ hx, S.conj_proj _ (hH.conj_mem x hx h)]
@@ -3005,7 +3066,7 @@ variable {s : ℕ} {P : PowerFiltration p s Γ} {α β b : ℕ}
 /-- A chain of submodules of the section along which the filtered group acts trivially on the
 quotients. -/
 private structure Chain (S : AbelianSection p (P.F (α + 2 * b)) (P.F (α + 4 * b))) (c : ℕ) where
-  /-- The terms of the chain. -/
+  -- The terms of the chain.
   U : ℕ → Submodule ℤ_[p] S.carrier
   zero_eq : U 0 = ⊤
   succ_le : ∀ i, U (i + 1) ≤ U i
@@ -3382,10 +3443,10 @@ variable {s : ℕ} (P : PowerFiltration p s Γ)
 
 variable {P} {i j L : ℕ}
 
-/-- When `i ≤ j` and `L + 1 ≤ i + s`, the `p ^ (j - i)`-th power map induces a surjective linear map
-from the section `F i / F (i + L)` to the section `F j / F (j + L)` that commutes with
-conjugation. -/
-private lemma exists_powerMap (hij : i ≤ j) (hL : L + 1 ≤ i + s)
+-- For a power filtration at a prime `p` with `i ≤ j` and `L + 1 ≤ i + s`, raising to `p ^ (j - i)`
+-- induces a surjective linear map from the abelian section at `i, i + L` to the one at `j, j + L`,
+-- equivariant for conjugation.
+public lemma exists_powerMap (hij : i ≤ j) (hL : L + 1 ≤ i + s)
     (S : AbelianSection p (P.F i) (P.F (i + L))) (T : AbelianSection p (P.F j) (P.F (j + L))) :
     ∃ f : S.carrier →ₗ[ℤ_[p]] T.carrier, (∀ x ∈ P.F i, f (S.proj x) = T.proj (x ^ p ^ (j - i))) ∧
       Function.Surjective f ∧ ∀ t : Γ, ∀ x, f (S.conj t x) = T.conj t (f x) := by
@@ -3413,13 +3474,16 @@ private lemma exists_powerMap (hij : i ≤ j) (hL : L + 1 ≤ i + s)
 
 variable (P)
 
-/-- The section between consecutive terms of the filtration. -/
-private noncomputable def unitSection (hs : 1 ≤ s) (i : ℕ) :
+-- An abelian section between consecutive terms of a power filtration at prime `p` with `s ≥ 1`.
+@[nolint docBlame]
+public noncomputable def unitSection (hs : 1 ≤ s) (i : ℕ) :
     AbelianSection p (P.F i) (P.F (i + 1)) :=
   (exists_section (P := P) (j := i) (L := 1) rfl (by omega)).choose
 
-/-- The order of the quotient of consecutive terms of the filtration. -/
-private noncomputable def size (hs : 1 ≤ s) (i : ℕ) : ℕ := Nat.card (P.unitSection hs i).carrier
+-- The cardinality of an abelian section between consecutive terms of a power filtration at prime
+-- `p` with `s ≥ 1`, taken as zero for an infinite section.
+@[expose, nolint docBlame] public noncomputable def size (hs : 1 ≤ s) (i : ℕ) : ℕ :=
+  Nat.card (P.unitSection hs i).carrier
 
 /-- The order of the coinvariants of an element on the quotient of consecutive terms of the
 filtration. -/
@@ -3428,7 +3492,9 @@ private noncomputable def coinvariants (hs : 1 ≤ s) (t : Γ) (i : ℕ) : ℕ :
 
 variable (hs : 1 ≤ s) (t : Γ)
 
-private lemma pow_one_smul (i : ℕ) (v : (P.unitSection hs i).carrier) :
+-- For a power filtration at a prime `p` with `s ≥ 1`, `p` kills the abelian section between two
+-- consecutive terms.
+public lemma pow_one_smul (i : ℕ) (v : (P.unitSection hs i).carrier) :
     (p : ℤ_[p]) ^ 1 • v = 0 := by
   have h := (exists_section (P := P) (j := i) (L := 1) rfl (by omega)).choose_spec
   have h2 := (P.unitSection hs i).pow_smul v
@@ -3436,7 +3502,9 @@ private lemma pow_one_smul (i : ℕ) (v : (P.unitSection hs i).carrier) :
 
 variable [Finite Γ]
 
-private lemma exists_size_eq (i : ℕ) : ∃ k, P.size hs i = p ^ k := by
+-- For a power filtration at a prime `p` in a finite group with `s ≥ 1`, each consecutive section
+-- has order a power of `p`.
+public lemma exists_size_eq (i : ℕ) : ∃ k, P.size hs i = p ^ k := by
   have := (P.unitSection hs i).finite
   exact exists_card_eq_pow (P.pow_one_smul hs i)
 
@@ -3449,7 +3517,9 @@ private lemma exists_coinvariants_eq (i : ℕ) : ∃ k, P.coinvariants hs t i = 
   obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective _ v
   rw [← map_smul, P.pow_one_smul hs i, map_zero]
 
-private lemma size_antitone (hs2 : 2 ≤ s) : Antitone (P.size hs) := by
+-- For a power filtration at a prime `p` in a finite group with `s ≥ 2`, the orders of the
+-- consecutive sections are nonincreasing.
+public lemma size_antitone (hs2 : 2 ≤ s) : Antitone (P.size hs) := by
   refine antitone_nat_of_succ_le fun i => ?_
   have := (P.unitSection hs i).finite
   obtain ⟨f, -, hf, -⟩ := exists_powerMap (P := P) (i := i) (j := i + 1) (L := 1) (by omega)
@@ -3482,8 +3552,9 @@ private lemma size_le {m : ℕ} (ht : t ^ p = 1)
   have h := (exists_section (P := P) (j := i) (L := 1) rfl (by omega)).choose_spec
   rwa [show (P.unitSection hs i).exponent = 1 from h, mul_one] at h1
 
-/-- Where the sizes are constant the filtration is uniform. -/
-private lemma uniform_of_size_eq (hs2 : 2 ≤ s) {α β : ℕ}
+-- For a power filtration in a finite group at prime `p` with `s ≥ 2`, equal section sizes at `u`
+-- and `u + 1` for all `α ≤ u` with `u + 2 ≤ β` imply uniformity from `α` to `β`.
+public lemma uniform_of_size_eq (hs2 : 2 ≤ s) {α β : ℕ}
     (h : ∀ u, α ≤ u → u + 2 ≤ β → P.size hs (u + 1) = P.size hs u) : P.Uniform α β := by
   intro u hu hβ x hx hxp
   have := (P.unitSection hs u).finite
@@ -3591,8 +3662,9 @@ variable {p : ℕ} [hp : Fact p.Prime]
 
 namespace PowerFiltration
 
-/-- If the sizes drop over every window of length `L` in an interval, the interval is short. -/
-private lemma le_add_of_forall_lt {d : ℕ → ℕ} {D L a e : ℕ} (hd : ∀ i, ∃ k, d i = p ^ k)
+-- Suppose each `d i` is a power of a prime `p`, `d a ≤ p ^ D`, and `d (u + L) < d u` whenever `a ≤
+-- u` and `u + L < e`. Then `e ≤ a + (D + 1) * L`.
+public lemma le_add_of_forall_lt {d : ℕ → ℕ} {D L a e : ℕ} (hd : ∀ i, ∃ k, d i = p ^ k)
     (hD : d a ≤ p ^ D) (h : ∀ u, a ≤ u → u + L < e → d (u + L) < d u) : e ≤ a + (D + 1) * L := by
   by_contra! hcon
   have key (k : ℕ) (hk : k ≤ D + 1) : d (a + k * L) * p ^ k ≤ d a := by
@@ -3812,8 +3884,9 @@ open scoped commutatorElement
 
 variable {p : ℕ} [hp : Fact p.Prime] {Γ : Type} [Group Γ]
 
-/-- A nontrivial finite `p`-group is not generated by its `p`-th powers. -/
-private lemma eq_bot_of_le_powSubgroup [Finite Γ] (hΓ : IsPGroup p Γ) {N : Subgroup Γ}
+-- In a finite `p`-group for prime `p`, a subgroup contained in the subgroup generated by its own
+-- `p`-th powers is trivial.
+public lemma eq_bot_of_le_powSubgroup [Finite Γ] (hΓ : IsPGroup p Γ) {N : Subgroup Γ}
     (h : N ≤ powSubgroup N p) : N = ⊥ := by
   by_contra hN
   have : Nontrivial N := (Subgroup.nontrivial_iff_ne_bot N).mpr hN
@@ -4016,6 +4089,10 @@ private lemma exists_powerFiltration [Finite Γ] (hΓ : IsPGroup p Γ) {G : Subg
     exact not_injective_infinite_finite F h1.injective
 
 end Construction
+
+end Internal
+
+open Internal
 
 section Main
 
