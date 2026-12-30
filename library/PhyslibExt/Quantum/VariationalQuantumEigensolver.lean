@@ -181,58 +181,29 @@ private noncomputable def qubitModel (a b : ℝ) : Model 1 1 2 where
       · exact pz_hermitian
     exact congrArg (WithLp.toLp 2) (h.mulVec_eigenvectorBasis i)
 
-private lemma x_negative : ∃ i, px_hermitian.eigenvalues i = -1 := by
-  have hv : Module.End.HasEigenvector (Matrix.toEuclideanLin px) (-1 : ℂ)
-      (WithLp.toLp 2 ![1, -1]) := by
-    constructor
-    · rw [Module.End.mem_eigenspace_iff]
-      ext i
-      fin_cases i <;> norm_num [Matrix.toLpLin_apply, px, mulVec, dotProduct, Fin.sum_univ_two]
-    · intro hz
-      have := congrArg (fun v : EuclideanSpace ℂ (Fin 2) => v 0) hz
-      norm_num at this
-  have hs := (Module.End.hasEigenvalue_of_hasEigenvector hv).mem_spectrum
-  rw [Matrix.spectrum_toLpLin 2, px_hermitian.spectrum_eq_image_range] at hs
-  obtain ⟨r, ⟨i, rfl⟩, hi⟩ := hs
-  refine ⟨i, ?_⟩
-  have := congrArg RCLike.re hi
-  simpa only [RCLike.ofReal_re, map_neg, RCLike.one_re] using this
-
-private lemma x_component_nonzero (i : Fin 2) :
-    (px_hermitian.eigenvectorBasis i).ofLp 1 ≠ 0 := by
-  let v : Fin 2 → ℂ := (px_hermitian.eigenvectorBasis i).ofLp
-  change v 1 ≠ 0
-  intro h1
-  have h : v 0 = (px_hermitian.eigenvalues i : ℂ) * v 1 := by
-    simpa [px, mulVec, dotProduct, Fin.sum_univ_two, v] using
-      congrArg (fun w : Fin 2 → ℂ => w 1) (px_hermitian.mulVec_eigenvectorBasis i)
-  have h0 : v 0 = 0 := by rw [h, h1, mul_zero]
-  have hz : px_hermitian.eigenvectorBasis i = 0 := by
-    apply PiLp.ext
-    intro j
-    change v j = 0
-    fin_cases j <;> assumption
-  exact px_hermitian.eigenvectorBasis.orthonormal.ne_zero i hz
-
 private lemma eigenvalue_square {n : ℕ} (H : Matrix (Fin n) (Fin n) ℂ)
     (hH : H.IsHermitian) (c : ℝ) (hs : H * H = (c : ℂ) • 1) (i : Fin n) :
     hH.eigenvalues i ^ 2 = c := by
   let v : Fin n → ℂ := (hH.eigenvectorBasis i).ofLp
-  have hv : H *ᵥ v = (hH.eigenvalues i : ℂ) • v := hH.mulVec_eigenvectorBasis i
-  have h : (c : ℂ) • v = ((hH.eigenvalues i : ℂ) ^ 2) • v := by
-    calc
-      (c : ℂ) • v = (H * H) *ᵥ v := by rw [hs, smul_mulVec, one_mulVec]
-      _ = H *ᵥ (H *ᵥ v) := (mulVec_mulVec v H H).symm
-      _ = ((hH.eigenvalues i : ℂ) ^ 2) • v := by
-        rw [hv, mulVec_smul, hv, smul_smul, pow_two]
-  have hn : v ≠ 0 := by
-    intro hz
-    apply hH.eigenvectorBasis.orthonormal.ne_zero i
-    exact PiLp.ext (fun j => congrFun hz j)
-  have he := smul_left_injective ℂ hn h
-  have hr := congrArg RCLike.re he
-  simpa only [← RCLike.ofReal_eq_complex_ofReal, ← RCLike.ofReal_pow,
-    RCLike.ofReal_re] using hr.symm
+  have hn : v ≠ 0 := (WithLp.ofLp_eq_zero 2).ne.mpr (hH.eigenvectorBasis.orthonormal.ne_zero i)
+  apply smul_left_injective ℝ hn
+  calc
+    _ = H *ᵥ (H *ᵥ v) := by
+      rw [hH.mulVec_eigenvectorBasis, mulVec_smul, hH.mulVec_eigenvectorBasis, smul_smul, pow_two]
+    _ = c • v := by
+      rw [mulVec_mulVec, hs, smul_mulVec, one_mulVec, ← RCLike.ofReal_eq_complex_ofReal,
+        ← RCLike.real_smul_eq_coe_smul]
+
+/-- A traceless Hermitian complex two-by-two matrix whose square is the identity has
+an eigenvalue of `-1`. -/
+private lemma exists_neg_one_eigenvalue {H : Matrix (Fin 2) (Fin 2) ℂ}
+    (hH : H.IsHermitian) (hs : H * H = 1) (ht : H.trace = 0) :
+    ∃ i, hH.eigenvalues i = -1 := by
+  rw [hH.trace_eq_sum_eigenvalues, Fin.sum_univ_two, ← RCLike.ofReal_add,
+    RCLike.ofReal_eq_zero] at ht
+  rcases sq_eq_one_iff.mp (eigenvalue_square H hH 1 (by simpa using hs) 0) with h | h
+  · exact ⟨1, by linarith⟩
+  · exact ⟨0, h⟩
 
 private lemma sum_ground_strict :
     -2 < Finset.univ.inf' Finset.univ_nonempty (qubitModel 1 1).hermitian.eigenvalues := by
@@ -246,56 +217,31 @@ private lemma sum_ground_strict :
   have h := eigenvalue_square (qubitModel 1 1).hamiltonian (qubitModel 1 1).hermitian 2 hs i
   nlinarith
 
-private lemma z_negative : ∃ i, pz_hermitian.eigenvalues i = -1 := by
-  have hv : Module.End.HasEigenvector (Matrix.toEuclideanLin pz) (-1 : ℂ)
-      (EuclideanSpace.single 1 1) := by
-    constructor
-    · rw [Module.End.mem_eigenspace_iff]
-      ext i
-      fin_cases i <;> norm_num [Matrix.toLpLin_apply, pz, mulVec, dotProduct, Fin.sum_univ_two]
-    · simp
-  have hs := (Module.End.hasEigenvalue_of_hasEigenvector hv).mem_spectrum
-  rw [Matrix.spectrum_toLpLin 2, pz_hermitian.spectrum_eq_image_range] at hs
-  obtain ⟨r, ⟨i, rfl⟩, hi⟩ := hs
-  refine ⟨i, ?_⟩
-  have := congrArg RCLike.re hi
-  simpa only [RCLike.ofReal_re, map_neg, RCLike.one_re] using this
-
-private lemma z_component_nonzero (i : Fin 2) (hi : pz_hermitian.eigenvalues i = -1) :
-    (pz_hermitian.eigenvectorBasis i).ofLp 1 ≠ 0 := by
-  let v : Fin 2 → ℂ := (pz_hermitian.eigenvectorBasis i).ofLp
-  change v 1 ≠ 0
-  intro h1
-  have h : v 0 = (pz_hermitian.eigenvalues i : ℂ) * v 0 := by
-    simpa [pz, mulVec, dotProduct, Fin.sum_univ_two, v] using
-      congrArg (fun w : Fin 2 → ℂ => w 0) (pz_hermitian.mulVec_eigenvectorBasis i)
-  rw [hi] at h
-  have h0 : v 0 = 0 := by
-    have hr := congrArg Complex.re h
-    have him := congrArg Complex.im h
-    apply Complex.ext
-    · simp only [Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul, Complex.neg_re,
-        Complex.zero_re] at hr ⊢
-      linarith
-    · simp only [Complex.ofReal_neg, Complex.ofReal_one, neg_one_mul, Complex.neg_im,
-        Complex.zero_im] at him ⊢
-      linarith
-  have hz : pz_hermitian.eigenvectorBasis i = 0 := by
-    apply PiLp.ext
-    intro j
-    change v j = 0
-    fin_cases j <;> assumption
-  exact pz_hermitian.eigenvectorBasis.orthonormal.ne_zero i hz
+/-- In an orthonormal basis of `ℂ²`, outcome `i` has positive Born probability on `(0, 1)`
+if a vanishing second coordinate of the `i`th basis vector forces its first to vanish. -/
+private lemma single_probability_pos (b : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2)))
+    (i : Fin 2) (h : b i 1 = 0 → b i 0 = 0) :
+    0 < bornProb b (EuclideanSpace.single 1 1) i := by
+  have h1 : b i 1 ≠ 0 := by
+    intro h1
+    exact b.orthonormal.ne_zero i (PiLp.ext (Fin.forall_fin_two.mpr ⟨h h1, h1⟩))
+  simpa [bornProb, EuclideanSpace.inner_single_right] using sq_pos_of_pos (norm_pos_iff.mpr h1)
 
 private lemma x_probability (i : Fin 2) :
     0 < bornProb px_hermitian.eigenvectorBasis (EuclideanSpace.single 1 1) i := by
-  simpa [bornProb, EuclideanSpace.inner_single_right] using
-    sq_pos_of_pos (norm_pos_iff.mpr (x_component_nonzero i))
+  apply single_probability_pos
+  intro h1
+  have he := congrFun (px_hermitian.mulVec_eigenvectorBasis i) 1
+  rw [Pi.smul_apply, h1, smul_zero] at he
+  simpa [px, mulVec, dotProduct, Fin.sum_univ_two] using he
 
 private lemma z_probability (i : Fin 2) (hi : pz_hermitian.eigenvalues i = -1) :
     0 < bornProb pz_hermitian.eigenvectorBasis (EuclideanSpace.single 1 1) i := by
-  simpa [bornProb, EuclideanSpace.inner_single_right] using
-    sq_pos_of_pos (norm_pos_iff.mpr (z_component_nonzero i hi))
+  apply single_probability_pos
+  intro _
+  have he := congrFun (pz_hermitian.mulVec_eigenvectorBasis i) 0
+  rw [hi] at he
+  simpa [pz, mulVec, dotProduct, Fin.sum_univ_two, CharZero.eq_neg_self_iff] using he
 
 private lemma sampling_witness :
     ∃ (q m L : ℕ) (M : Model q m L) (shots : Fin L → ℕ),
@@ -306,8 +252,10 @@ private lemma sampling_witness :
         ∃ r, List.argmin Prod.snd (experiment M shots θ₀ update (List.ofFn x)).1 = some r ∧
           r.2 < Finset.univ.inf' Finset.univ_nonempty M.hermitian.eigenvalues := by
   classical
-  obtain ⟨i, hi⟩ := x_negative
-  obtain ⟨j, hj⟩ := z_negative
+  obtain ⟨i, hi⟩ := exists_neg_one_eigenvalue px_hermitian
+    (by rw [px, mul_fin_two, one_fin_two]; norm_num) (by simp [px])
+  obtain ⟨j, hj⟩ := exists_neg_one_eigenvalue pz_hermitian
+    (by rw [pz, mul_fin_two, one_fin_two]; norm_num) (by simp [pz])
   let shots : Fin 2 → ℕ := fun _ => 1
   let x : Samples 1 2 shots := fun l _ => if l = 0 then i else j
   let θ : Fin 1 → ℝ := fun _ => 0
@@ -545,24 +493,16 @@ public theorem variationalQuantumEigensolver {q m L : ℕ} (M : Model q m L)
             exact ⟨φ, rfl⟩
           · simpa only [Set.mem_ofPred_eq, IsNormalized, LinearIsometry.coe_toLinearMap,
             j.norm_map] using hn
-      have hlow : ∀ φ, IsNormalized φ →
-          Finset.univ.inf' Finset.univ_nonempty hB.eigenvalues ≤ expectationValue B φ :=
-        fun φ hn => inf'_eigenvalues_le_expectationValue hB hn
-      obtain ⟨i, hi, hmin⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty hB.eigenvalues
-      have hmem : Finset.univ.inf' Finset.univ_nonempty hB.eigenvalues ∈ sectorEnergies M S := by
-        rw [he]
+      rw [he] at hl ⊢
+      refine ⟨IsLeast.unique ?_ hl, fun φ hn => hl.2 ⟨φ, hn, rfl⟩⟩
+      constructor
+      · obtain ⟨i, _, hmin⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty hB.eigenvalues
         refine ⟨hB.eigenvectorBasis i, hB.eigenvectorBasis.norm_eq_one i, ?_⟩
         rw [expectationValue, EuclideanSpace.inner_eq_star_dotProduct, WithLp.ofLp_toLp,
           dotProduct_comm, ← RCLike.re_eq_complex_re, ← hB.eigenvalues_eq i]
         exact hmin.symm
-      have hleast : IsLeast (sectorEnergies M S)
-          (Finset.univ.inf' Finset.univ_nonempty hB.eigenvalues) := by
-        refine ⟨hmem, ?_⟩
-        rw [he]
-        rintro _ ⟨φ, hn, rfl⟩
-        exact hlow φ hn
-      have heq := hleast.unique hl
-      exact ⟨heq, fun φ hn => heq ▸ hlow φ hn⟩
+      · rintro _ ⟨φ, hn, rfl⟩
+        exact inf'_eigenvalues_le_expectationValue hB hn
   · exact sampling_witness
   · exact sector_witness
 
