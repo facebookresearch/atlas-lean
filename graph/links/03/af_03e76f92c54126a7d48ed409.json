@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/zero-is-in-the-open-relaxation.md"}], "id": "af_03e76f92c54126a7d48ed409", "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EulerReynolds.zero_mem_openRelaxation"}}]}
