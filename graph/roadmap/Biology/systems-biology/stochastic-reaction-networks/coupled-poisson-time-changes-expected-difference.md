@@ -1,6 +1,6 @@
 # Coupled Poisson time changes have the expected absolute difference of their clocks
 
-Let $Y_1, \ldots, Y_K$ be independent unit-rate [Poisson processes](../../../Probability/point-processes/poisson-processes/is-poisson-process.md), and let $X$ and $Z$ be processes with values in $\mathbb Z^d$ that solve [random time-change equations](../../../Probability/markov-chains/density-dependent-markov-chains/poisson-clock-construction-on-the-lattice.md) driven by these same $Y_k$,
+Let $Y_1, \ldots, Y_K$ be independent unit-rate [Poisson processes](../../../Probability/point-processes/poisson-processes/is-poisson-process.md) with right-continuous paths, and let $X$ and $Z$ be processes with values in $\mathbb Z^d$ that solve [random time-change equations](../../../Probability/markov-chains/density-dependent-markov-chains/poisson-clock-construction-on-the-lattice.md) driven by these same $Y_k$,
 
 $$
 X(t) = X(0) + \sum_{k=1}^{K} Y_k\Bigl(\int_0^t \lambda_{k,1}(X(s))\, ds\Bigr)\nu_k,
@@ -17,8 +17,6 @@ E\Bigl|\, Y_k\Bigl(\int_0^t \lambda_{k,1}(X(r))\, dr\Bigr) - Y_k\Bigl(\int_0^s \
 = E\Bigl|\, \int_0^t \lambda_{k,1}(X(r))\, dr - \int_0^s \lambda_{k,2}(Z(r))\, dr \Bigr| .
 $$
 
-The same holds when the intensity of $Z$ at time $s$ is $\lambda_{k,2}(Z(\eta(s)))$, with $\eta(s) = h\lfloor s/h \rfloor$ for a step $h > 0$, as for an Euler tau-leap process.
-
 ## Depends on
 
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
@@ -27,12 +25,17 @@ The same holds when the intensity of $Z$ at time $s$ is $\lambda_{k,2}(Z(\eta(s)
 
 ## Proof depends on
 
-- [Compensated Poisson martingale](../../../Probability/point-processes/poisson-processes/poisson-martingales/compensated-poisson-martingale.md)
+- [Compensated Poisson martingale](../../../Probability/point-processes/poisson-processes/poisson-martingales/compensated-poisson-martingale.md), for $u \mapsto Y_k(u) - u$ and the natural filtration of $Y_k$.
+- [Conditional expectation of an independent product given a join](../../../Probability/foundations/conditional-expectation-and-conditioning/cond-exp-mul-sup-ae-eq-of-indep.md), with second factor $1$, to pass to the filtration $(\mathcal F^k_u)_{u \ge 0}$.
+- [Independent tuples on disjoint index sets](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independent-tuples-on-disjoint-index-sets.md), for the independence of $Y_k$ from $(Y_j)_{j \ne k}$.
+- [Optional stopping for right-continuous martingales](../../../Probability/martingales/stopping-times-and-martingale-problems/optional-stopping-right-continuous.md)
+- [The minimum of two stopping times is a stopping time](../../../Probability/martingales/stopping-times-and-martingale-problems/minimum-of-two-stopping-times.md)
+- [The maximum of two stopping times is a stopping time](../../../Probability/martingales/stopping-times-and-martingale-problems/maximum-of-two-stopping-times.md)
 
 ## Expansion
 
-A good expansion adds a page for optional sampling of the compensated Poisson martingale $u \mapsto Y_k(u) - u$ at bounded stopping times of the filtration $(\mathcal F^k_u)_{u \ge 0}$. That the minimum and the maximum of a pair of stopping times are again stopping times is Mathlib's [`MeasureTheory.IsStoppingTime.min`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Process/Stopping.lean#L364 "MeasureTheory.IsStoppingTime.min") and [`MeasureTheory.IsStoppingTime.max`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Process/Stopping.lean#L353 "MeasureTheory.IsStoppingTime.max").
+A good expansion adds a page stating that the solution of the time-change equation does not anticipate its clocks: for each $k$ and $u \ge 0$, its path up to the time its $k$-th internal time reaches $u$ is determined by the values $Y_k(v)$, $v \le u$, and by the processes $Y_j$, $j \ne k$.
 
 ## Sources
 
-- D. F. Anderson, A. Ganguly and T. G. Kurtz, "Error analysis of tau-leap simulation methods", *Ann. Appl. Probab.* 21 (2011), 2226–2262, <https://doi.org/10.1214/10-aap756>; read in the Institute of Mathematical Statistics' electronic reprint of the article, posted as arXiv:0909.4790v3, <https://arxiv.org/abs/0909.4790v3>, with the reprint's page numbers: §3.1, Lemma 3.1 with its proof and (3.5), pp. 10–11, stated there for nonnegative intensities and applied in §3.2 under the truncation of §2.2, which makes them bounded. The clause for intensities frozen on steps of length $h$, as for an Euler tau-leap process, is derived here: the source applies (3.5) to an Euler tau-leap process in the proof of Theorem 3.2 (p. 11) without showing that its internal times are stopping times. This page restricts the lemma to deterministic initial points.
+- D. F. Anderson, A. Ganguly and T. G. Kurtz, "Error analysis of tau-leap simulation methods", *Ann. Appl. Probab.* 21 (2011), 2226–2262, <https://doi.org/10.1214/10-aap756>; read in the Institute of Mathematical Statistics' electronic reprint of the article, posted as arXiv:0909.4790v3, <https://arxiv.org/abs/0909.4790v3>, with the reprint's page numbers: §3.1, Lemma 3.1 with its proof and (3.5), pp. 10–11, stated there for nonnegative intensities and applied in §3.2 under the truncation of §2.2, which makes them bounded. This page restricts the lemma to deterministic initial points.

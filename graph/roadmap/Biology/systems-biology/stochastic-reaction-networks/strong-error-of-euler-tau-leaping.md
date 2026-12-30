@@ -25,7 +25,7 @@ The source's claims beyond the statement above.
 ## Proof depends on
 
 - [The scaled truncated mass-action intensities have bounded derivatives uniformly in the system size](scaled-intensities-have-uniformly-bounded-derivatives.md), for the bound and the Lipschitz constant of the intensities.
-- [Coupled Poisson time changes have the expected absolute difference of their clocks](coupled-poisson-time-changes-expected-difference.md), applied to the unnormalized processes $V X^V$ and $V Z^V$.
+- [Coupled Poisson time changes with a frozen Euler clock have the expected absolute difference of their clocks](coupled-time-changes-for-euler-tau-leaping/coupled-poisson-time-changes-with-a-frozen-euler-clock.md), applied to the unnormalized processes $V X^V$ and $V Z^V$.
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md), for exchanging the expectation and the time integral.
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)

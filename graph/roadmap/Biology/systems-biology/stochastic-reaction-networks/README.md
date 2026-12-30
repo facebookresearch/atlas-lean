@@ -10,6 +10,7 @@
 - [Euler tau-leaping for a reaction network under the classical scaling](euler-tau-leaping-under-classical-scaling.md)
 - [The scaled truncated mass-action intensities have bounded derivatives uniformly in the system size](scaled-intensities-have-uniformly-bounded-derivatives.md)
 - [Coupled Poisson time changes have the expected absolute difference of their clocks](coupled-poisson-time-changes-expected-difference.md)
+- [Coupled time changes for Euler tau-leaping](coupled-time-changes-for-euler-tau-leaping/README.md)
 - [Stochastic networks with absolute concentration robustness extinguish non-terminal complexes](stochastic-acr-networks-extinguish-non-terminal-complexes.md)
 - [Exact solution of the chemical master equation for monomolecular networks](analytic-solution-of-the-cme-for-monomolecular-networks.md)
 - [Stationary distribution of the telegraph model of gene expression](telegraph-two-state-gene-model-stationary-distribution-peccoud-ycart.md)
