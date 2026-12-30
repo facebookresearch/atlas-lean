@@ -10,8 +10,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
@@ -76,68 +76,33 @@ private theorem hasDerivAt_two_mul_arcsin_half {u : ℝ} (hu1 : -2 < u) (hu2 : u
     (by intro h; linarith)).comp u h1
   exact (h2.const_mul 2).congr_deriv (by ring)
 
+-- The derivative of `u ↦ u + u³ / 24 + 3 u⁵ / 640` is `1 + s / 2 + 3 s² / 8` at `s = (u / 2)²`.
+private theorem hasDerivAt_arcsin_quintic (u : ℝ) :
+    HasDerivAt (fun u : ℝ => u + u ^ 3 / 24 + 3 * u ^ 5 / 640)
+      (1 + (u / 2) ^ 2 / 2 + 3 * ((u / 2) ^ 2) ^ 2 / 8) u :=
+  (((hasDerivAt_id u).add ((hasDerivAt_pow 3 u).div_const 24)).add
+    (((hasDerivAt_pow 5 u).const_mul 3).div_const 640)).congr_deriv (by norm_num; ring)
+
 -- `u + u³ / 24 + 3 u⁵ / 640 ≤ 2 arcsin (u / 2)` for `0 ≤ u < 2`.
 private theorem le_two_mul_arcsin_half {u : ℝ} (hu0 : 0 ≤ u) (hu2 : u < 2) :
-    u + u ^ 3 / 24 + 3 * u ^ 5 / 640 ≤ 2 * arcsin (u / 2) := by
-  let g : ℝ → ℝ := fun u => 2 * arcsin (u / 2) - (u + u ^ 3 / 24 + 3 * u ^ 5 / 640)
-  have hg : ∀ y ∈ Ioo (0 : ℝ) 2,
-      HasDerivAt g (1 / √(1 - (y / 2) ^ 2) - (1 + y ^ 2 / 8 + 3 * y ^ 4 / 128)) y := by
-    intro y hy
-    have h := (hasDerivAt_two_mul_arcsin_half (u := y) (by linarith [hy.1]) hy.2).sub
-      (((hasDerivAt_id y).add ((hasDerivAt_pow 3 y).div_const 24)).add
-        (((hasDerivAt_pow 5 y).const_mul 3).div_const 640))
-    exact h.congr_deriv (by norm_num; ring)
-  have hmono : MonotoneOn g (Ico 0 2) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Ico 0 2)
-    · exact (Continuous.continuousOn (by fun_prop))
-    · intro y hy
-      rw [interior_Ico] at hy
-      exact (hg y hy).differentiableAt.differentiableWithinAt
-    · intro y hy
-      rw [interior_Ico] at hy
-      rw [(hg y hy).deriv]
-      have hs := le_inv_sqrt_one_sub (s := (y / 2) ^ 2) (by positivity)
-        (by nlinarith [hy.1, hy.2])
-      have hpoly : 1 + (y / 2) ^ 2 / 2 + 3 * ((y / 2) ^ 2) ^ 2 / 8 =
-          1 + y ^ 2 / 8 + 3 * y ^ 4 / 128 := by ring
-      linarith
-  have h := hmono ⟨le_rfl, by norm_num⟩ ⟨hu0, hu2⟩ hu0
-  simp only [g] at h
-  norm_num at h
-  linarith
+    u + u ^ 3 / 24 + 3 * u ^ 5 / 640 ≤ 2 * arcsin (u / 2) :=
+  image_le_of_deriv_right_le_deriv_boundary (a := 0) (by fun_prop)
+    (fun y _ => (hasDerivAt_arcsin_quintic y).hasDerivWithinAt) (by simp) (by fun_prop)
+    (fun y hy => (hasDerivAt_two_mul_arcsin_half (by linarith [hy.1])
+      (hy.2.trans hu2)).hasDerivWithinAt)
+    (fun y hy => le_inv_sqrt_one_sub (by positivity) (by nlinarith [hy.1, hy.2]))
+    ⟨hu0, le_rfl⟩
 
 -- `2 arcsin (u / 2) ≤ u + u³ / 24 + 3 u⁵ / 640 + u⁷ / 448` for `0 ≤ u ≤ 1`.
 private theorem two_mul_arcsin_half_le {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
-    2 * arcsin (u / 2) ≤ u + u ^ 3 / 24 + 3 * u ^ 5 / 640 + u ^ 7 / 448 := by
-  let g : ℝ → ℝ := fun u =>
-    2 * arcsin (u / 2) - (u + u ^ 3 / 24 + 3 * u ^ 5 / 640 + u ^ 7 / 448)
-  have hg : ∀ y ∈ Ioo (0 : ℝ) 1, HasDerivAt g
-      (1 / √(1 - (y / 2) ^ 2) - (1 + y ^ 2 / 8 + 3 * y ^ 4 / 128 + y ^ 6 / 64)) y := by
-    intro y hy
-    have h := (hasDerivAt_two_mul_arcsin_half (u := y) (by linarith [hy.1])
-      (by linarith [hy.2])).sub
-      ((((hasDerivAt_id y).add ((hasDerivAt_pow 3 y).div_const 24)).add
-        (((hasDerivAt_pow 5 y).const_mul 3).div_const 640)).add
-          ((hasDerivAt_pow 7 y).div_const 448))
-    exact h.congr_deriv (by norm_num; ring)
-  have hanti : AntitoneOn g (Icc 0 1) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Icc 0 1)
-    · exact (Continuous.continuousOn (by fun_prop))
-    · intro y hy
-      rw [interior_Icc] at hy
-      exact (hg y hy).differentiableAt.differentiableWithinAt
-    · intro y hy
-      rw [interior_Icc] at hy
-      rw [(hg y hy).deriv]
-      have hs := inv_sqrt_one_sub_le (s := (y / 2) ^ 2) (by positivity)
-        (by nlinarith [hy.1, hy.2])
-      have hpoly : 1 + (y / 2) ^ 2 / 2 + 3 * ((y / 2) ^ 2) ^ 2 / 8 + ((y / 2) ^ 2) ^ 3 =
-          1 + y ^ 2 / 8 + 3 * y ^ 4 / 128 + y ^ 6 / 64 := by ring
-      linarith
-  have h := hanti ⟨le_rfl, zero_le_one⟩ ⟨hu0, hu1⟩ hu0
-  simp only [g] at h
-  norm_num at h
-  linarith
+    2 * arcsin (u / 2) ≤ u + u ^ 3 / 24 + 3 * u ^ 5 / 640 + u ^ 7 / 448 :=
+  image_le_of_deriv_right_le_deriv_boundary (a := 0) (by fun_prop)
+    (fun y hy => (hasDerivAt_two_mul_arcsin_half (by linarith [hy.1])
+      (by linarith [hy.2])).hasDerivWithinAt) (by simp) (by fun_prop)
+    (fun y _ => (((hasDerivAt_arcsin_quintic y).add
+      ((hasDerivAt_pow 7 y).div_const 448)).congr_deriv (by norm_num; ring)).hasDerivWithinAt)
+    (fun y hy => inv_sqrt_one_sub_le (by positivity) (by nlinarith [hy.1, hy.2]))
+    ⟨hu0, le_rfl⟩
 
 /-- Let `ω > 0` and `h > 0` with `ω * h < 2`. The half-step (leapfrog) scheme for `x'' = -ω² x` is
 `x (n + 1) = x n + h * v n` and `v (n + 1) = v n - h * ω ^ 2 * x (n + 1)` for `n ≥ 0`, where `v n`
@@ -208,42 +173,23 @@ theorem leapfrog_dispersion {ω h : ℝ} (hω : 0 < ω) (hh : 0 < h)
     simp only [z, f, smul_eq_mul] at h2
     rw [hcos]
     linear_combination h2
-  -- The closed form `x n = x 0 cos (n θ) + b sin (n θ)`.
   have hsin : sin θ ≠ 0 := (sin_pos_of_pos_of_lt_pi hθ0 hθπ).ne'
-  set b := (x 1 - x 0 * cos θ) / sin θ
-  have hclosed : ∀ n : ℕ, x n = x 0 * cos (n * θ) + b * sin (n * θ) ∧
-      x (n + 1) = x 0 * cos ((n + 1 : ℕ) * θ) + b * sin ((n + 1 : ℕ) * θ) := by
-    intro n
-    induction n with
-    | zero =>
-      refine ⟨by simp, ?_⟩
-      simp only [zero_add, Nat.cast_one, one_mul, b]
-      field_simp
-      ring
-    | succ k ih =>
-      refine ⟨ih.2, ?_⟩
-      rw [hrec k, ih.1, ih.2]
-      have hc : cos ((k + 1 + 1 : ℕ) * θ) =
-          2 * cos θ * cos ((k + 1 : ℕ) * θ) - cos (k * θ) := by
-        push_cast
-        rw [show ((k : ℝ) + 1 + 1) * θ = ((k : ℝ) + 1) * θ + θ by ring,
-          show (k : ℝ) * θ = ((k : ℝ) + 1) * θ - θ by ring, cos_add, cos_sub]
-        ring
-      have hs : sin ((k + 1 + 1 : ℕ) * θ) =
-          2 * cos θ * sin ((k + 1 : ℕ) * θ) - sin (k * θ) := by
-        push_cast
-        rw [show ((k : ℝ) + 1 + 1) * θ = ((k : ℝ) + 1) * θ + θ by ring,
-          show (k : ℝ) * θ = ((k : ℝ) + 1) * θ - θ by ring, sin_add, sin_sub]
-        ring
-      rw [hc, hs]
-      ring
-  -- The polar form of `(x 0, -b)`.
-  obtain ⟨A, φ, hA, hφ⟩ : ∃ A φ : ℝ, A * cos φ = x 0 ∧ A * sin φ = -b :=
-    ⟨‖(⟨x 0, -b⟩ : ℂ)‖, Complex.arg ⟨x 0, -b⟩, Complex.norm_mul_cos_arg _,
-      Complex.norm_mul_sin_arg _⟩
+  -- The polar form of `(x 0, (x 0 cos θ - x 1) / sin θ)`, which fits `x 0` and `x 1`.
+  obtain ⟨A, φ, hA, hφ⟩ : ∃ A φ : ℝ, A * cos φ = x 0 ∧ A * sin φ = (x 0 * cos θ - x 1) / sin θ :=
+    ⟨_, _, Complex.norm_mul_cos_arg ⟨_, _⟩, Complex.norm_mul_sin_arg _⟩
   refine ⟨⟨⟨hθ0, hθπ⟩, hcos, A, φ, fun n => ?_⟩, ?_, ?_, ?_⟩
-  · rw [(hclosed n).1, cos_add]
-    linear_combination (-cos (n * θ)) * hA + sin (n * θ) * hφ
+  · induction n using Nat.twoStepInduction with
+    | zero => simp [hA]
+    | one =>
+      rw [eq_div_iff hsin] at hφ
+      rw [Nat.cast_one, one_mul, cos_add]
+      linear_combination hφ - cos θ * hA
+    | more k h0 h1 =>
+      rw [hrec, h0, h1]
+      push_cast
+      rw [show ((k : ℝ) + 2) * θ + φ = (k + 1) * θ + φ + θ by ring,
+        show (k : ℝ) * θ + φ = (k + 1) * θ + φ - θ by ring, cos_add _ θ, cos_sub]
+      ring
   · -- `ω < θ / h`, from `sin y < y` at `y = arcsin (u / 2)`.
     rw [lt_div_iff₀ hh]
     have h1 := Real.sin_lt (Real.arcsin_pos.2 hy0)
