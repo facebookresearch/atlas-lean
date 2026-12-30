@@ -12,11 +12,12 @@ Consider [the logic of repeating values and its games](logic-of-repeating-values
 
 ## Proof depends on
 
-- [Single-sided future games with system labels simulate two-register Minsky programs](single-sided-future-games-with-labels-simulate-minsky-programs.md)
+- [Single-sided future games with system labels simulate two-register Minsky programs](single-sided-future-games-with-labels-simulate-minsky-programs.md), for the reduction with Boolean labels of the system
+- [Removing the system's Boolean variables from single-sided future games](removing-system-booleans-from-single-sided-future-games.md), for the step that removes the labels
 
 ## Expansion
 
-A good expansion adds a page for the block encoding of Section 4.2 (pp. 1:11–1:12) in this setting: for single-sided $\mathrm{LRV}[\top,\approx,\rightarrow]$ formulas, an effective transformation that removes the system's Boolean variables, can be written in the future fragment, leaves the counter encoding of the labelled reduction intact, and gives a game the system can win exactly when it can win the game of the labelled reduction (Section 6, pp. 1:25 and 1:27). This page then follows from that page and the labelled reduction.
+The two pages above give the statement: the composition of the two computable maps is the map that is asked for. The second page uses an encoding of its own. It remains to compare it with the block encoding of Section 4.2 (pp. 1:11–1:12), to which the last step of the source refers (Section 6, pp. 1:25 and 1:27).
 
 ## Sources
 
