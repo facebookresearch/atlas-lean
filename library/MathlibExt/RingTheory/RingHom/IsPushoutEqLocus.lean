@@ -46,6 +46,7 @@ import Mathlib.RingTheory.Finiteness.Descent
 import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Mathlib.RingTheory.Flat.Localization
+import Mathlib.RingTheory.Flat.LocallyFree
 import Mathlib.RingTheory.QuasiFinite.Basic
 import Mathlib.RingTheory.RingHom.Finite
 import Mathlib.RingTheory.RingHom.FinitePresentation
@@ -283,12 +284,6 @@ private theorem exists_linearEquiv_P₂_P₁ : Nonempty (P₂ A B ≃ₗ[B] P₁
   rw [Algebra.smul_def, smul_P₁_def, map_mul, ← hθl]
   rfl
 
-private theorem rankAtStalk_P₁_eq [Module.Finite A B] [Module.Flat A B] (t : A →+* B)
-    (𝔯 : PrimeSpectrum (Tgt t)) :
-    Module.rankAtStalk (R := Tgt t) (P₁ t) 𝔯 =
-      Module.rankAtStalk (R := A) B (𝔯.comap (algebraMap A (Tgt t))) :=
-  Module.rankAtStalk_baseChange (R := A) (M := B) (S := Tgt t) 𝔯
-
 include hgen hequiv in
 private theorem rankAtStalk_comap_algebraMap_eq_rankAtStalk_comap [Module.Finite A B] [Module.Flat
   A B]
@@ -299,7 +294,8 @@ private theorem rankAtStalk_comap_algebraMap_eq_rankAtStalk_comap [Module.Finite
   have h₂ : Module.rankAtStalk (R := B) (P₂ A B) 𝔯 =
       Module.rankAtStalk (R := A) B (𝔯.comap (algebraMap A B)) :=
     Module.rankAtStalk_baseChange (R := A) (M := B) (S := B) 𝔯
-  have h₁ := rankAtStalk_P₁_eq (A := A) (B := B) t 𝔯
+  have h₁ := Module.rankAtStalk_baseChange (R := A) (M := B) (S := Tgt t)
+    (show PrimeSpectrum (Tgt t) from 𝔯)
   have h₃ : Module.rankAtStalk (R := B) (P₂ A B) 𝔯 = Module.rankAtStalk (R := B) (P₁ t) 𝔯 :=
     congrFun (Module.rankAtStalk_eq_of_equiv e) 𝔯
   rw [← h₂, h₃]
@@ -617,15 +613,6 @@ private scoped instance free_localization :
     Module.Free (Localization.AtPrime J) (Localization.AtPrime J ⊗[R] S) :=
   Module.free_of_flat_of_isLocalRing
 
-include hr in
-private theorem finrank_localization :
-    Module.finrank (Localization.AtPrime J) (Localization.AtPrime J ⊗[R] S) = r := by
-  have h := congrFun (Module.rankAtStalk_eq_finrank_of_free (R := Localization.AtPrime J)
-    (M := Localization.AtPrime J ⊗[R] S)) ⟨IsLocalRing.maximalIdeal _, inferInstance⟩
-  rw [Module.rankAtStalk_baseChange, hr] at h
-  simp only [Pi.natCast_apply, Nat.cast_id] at h
-  exact h.symm
-
 omit [Module.Finite R S] [Module.Projective R S] in
 private theorem free_ker_localization :
     Module.Free (Localization.AtPrime J)
@@ -640,7 +627,7 @@ private theorem n_eq_add_finrank_ker_localization :
       (LinearMap.ker (𝓔.baseChange (Localization.AtPrime J)).π) := by
   haveI := free_ker_localization 𝓔 J
   have h := n_eq_finrank_add (𝓔.baseChange (Localization.AtPrime J))
-  rw [finrank_localization r hr J] at h
+  rw [← Module.rankAtStalk_eq_finrank_tensorProduct ⟨J, inferInstance⟩, hr] at h
   exact h
 
 include hr in
@@ -808,12 +795,6 @@ private theorem L1_eq_linearMap_charpoly [Module.Free R S] (b : S) :
   rw [χ_eq_mul_of_free, Module.finrank_zero_of_subsingleton, pow_zero, mul_one, hm,
     Nat.sub_self, pow_zero, mul_one] at h
   exact h.symm
-
-private theorem L1_rankAtStalk_baseChange (R' : Type u) [CommRing R'] [Algebra R R']
-    (p : PrimeSpectrum R') :
-    Module.rankAtStalk (R := R') (TensorProduct R R' S) p =
-      Module.rankAtStalk (R := R) S (PrimeSpectrum.comap (algebraMap R R') p) :=
-  Module.rankAtStalk_baseChange p
 
 end L1
 open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
@@ -1710,7 +1691,7 @@ private theorem coeff_zero_charpoly_notMem_iff (S : Type u) [CommRing S] [Algebr
     (charpoly A S r hr b).coeff 0 ∉ q ↔ IsUnit ((1 : A ⧸ q) ⊗ₜ[A] b : (A ⧸ q) ⊗[A] S) := by
   letI : Field (A ⧸ q) := Ideal.Quotient.field q
   have hrκ : ∀ p, Module.rankAtStalk (R := A ⧸ q) ((A ⧸ q) ⊗[A] S) p = r := fun p => by
-    rw [L1_rankAtStalk_baseChange]; exact hr _
+    rw [Module.rankAtStalk_baseChange]; exact hr _
   have h1 := L1_map_baseChange A S r hr (A ⧸ q) hrκ b
   have h2 := L1_eq_linearMap_charpoly (A ⧸ q) ((A ⧸ q) ⊗[A] S) r hrκ ((1 : A ⧸ q) ⊗ₜ[A] b)
   have h3 := LinearMap.det_eq_sign_charpoly_coeff (LinearMap.mulLeft (A ⧸ q) ((1 : A ⧸ q) ⊗ₜ[A] b))
@@ -2120,35 +2101,6 @@ private theorem range_linearCombination_eq_top (ℳ : Finset (Ideal A))
   have key := Submodule.sup_eq_sup_smul_of_le_smul_of_le_jacobson hfg hjac (step2 ℳ subset_rfl)
   rwa [sup_top_eq, Submodule.bot_smul, sup_bot_eq, eq_comm] at key
 
-omit [IsLocalRing C] [Algebra C A] in
-
-private theorem bijective_of_surjective_of_rankAtStalk_eq {r : ℕ}
-    (hr : ∀ p, Module.rankAtStalk (R := A) B p = r)
-    (Φ : (Fin r → A) →ₗ[A] B) (hΦ : Function.Surjective Φ) : Function.Bijective Φ := by
-  refine ⟨?_, hΦ⟩
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · haveI : Subsingleton (Fin r → A) := inferInstance
-    exact Function.injective_of_subsingleton _
-  obtain ⟨σ, hσ⟩ := Module.projective_lifting_property Φ LinearMap.id hΦ
-  let 𝓔 : L1.Envelope A B := ⟨r, Φ, σ, hσ⟩
-  haveI := L1.finite_ker 𝓔
-  haveI := L1.flat_ker 𝓔
-  have hrk := Module.rankAtStalk_eq_of_equiv (L1.splitEquiv 𝓔)
-  rw [Module.rankAtStalk_prod, Module.rankAtStalk_eq_finrank_of_free, Module.finrank_fin_fun] at hrk
-  have h0 : Module.rankAtStalk (R := A) (LinearMap.ker Φ) = 0 := by
-    funext p
-    have := congrFun hrk p
-    simp only [Pi.add_apply, Pi.natCast_apply, Nat.cast_id] at this
-    change r = Module.rankAtStalk B p + Module.rankAtStalk (LinearMap.ker Φ) p at this
-    rw [hr] at this
-    simp only [Pi.zero_apply]
-    omega
-  rw [Module.rankAtStalk_eq_zero_iff_subsingleton] at h0
-  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-  intro v hv
-  have : (⟨v, hv⟩ : LinearMap.ker Φ) = 0 := Subsingleton.elim _ _
-  exact congrArg Subtype.val this
-
 variable [Module.Finite A (Tgt t)] [Module.Projective A (Tgt t)]
   (hgen : (algebraMap A B).range ⊔ t.range = ⊤)
   (hequiv : ∀ (T : Type u) [CommRing T], _root_.Equivalence (Rel (algebraMap A B) t T))
@@ -2183,7 +2135,9 @@ private theorem L5_exists_basis_of_isLocalRing [Infinite (IsLocalRing.ResidueFie
   refine ⟨x, ?_⟩
   have hsurj : Function.Surjective (Fintype.linearCombination A (fun j => t (x j))) :=
     LinearMap.range_eq_top.mp (range_linearCombination_eq_top (t := t) hinv ℳ hall x hspan)
-  have hbij := bijective_of_surjective_of_rankAtStalk_eq (B := B) hr _ hsurj
+  have hbij := Module.bijective_of_surjective_of_rankAtStalk_eq hsurj fun m _ => by
+    have : Nontrivial A := (Ideal.Quotient.mk_surjective (I := m)).nontrivial
+    simp [hr]
   convert hbij using 1
   ext a
   simp [Fintype.linearCombination_apply, Algebra.smul_def]
