@@ -268,15 +268,7 @@ theorem rootedHardwiredParsimonyDec_eq_true_iff {p : ℕ} {x : List Bool} :
       ∃ c K, BitstringEncoding.bitDecode (α := NetworkCode × ℕ) x = some (c, K) ∧
         RootedScoreAtMost p c K := by
   simp only [rootedHardwiredParsimonyDec]
-  cases BitstringEncoding.bitDecode (α := NetworkCode × ℕ) x with
-  | none => simp
-  | some y =>
-    obtain ⟨c, K⟩ := y
-    simp only [decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq]
-    constructor
-    · exact fun hs => ⟨c, K, ⟨rfl, rfl⟩, hs⟩
-    · rintro ⟨_, _, ⟨rfl, rfl⟩, hs⟩
-      exact hs
+  split <;> simp_all [and_assoc]
 
 open Classical in
 /-- **Hardwired parsimony on unrooted networks, as a decision problem.** For a natural number
@@ -304,15 +296,7 @@ theorem unrootedHardwiredParsimonyDec_eq_true_iff {p : ℕ} {x : List Bool} :
       ∃ c K, BitstringEncoding.bitDecode (α := NetworkCode × ℕ) x = some (c, K) ∧
         UnrootedScoreAtMost p c K := by
   simp only [unrootedHardwiredParsimonyDec]
-  cases BitstringEncoding.bitDecode (α := NetworkCode × ℕ) x with
-  | none => simp
-  | some y =>
-    obtain ⟨c, K⟩ := y
-    simp only [decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq]
-    constructor
-    · exact fun hs => ⟨c, K, ⟨rfl, rfl⟩, hs⟩
-    · rintro ⟨_, _, ⟨rfl, rfl⟩, hs⟩
-      exact hs
+  split <;> simp_all [and_assoc]
 
 /-- **Terminal labellings of a multiway cut instance.** Let $(n, E, T, K)$ be a multiway cut
 instance, with $n$ vertices $0, \dots, n - 1$, a list $E$ of pairs of vertices as edges, a list
@@ -382,15 +366,7 @@ theorem rootedHardwiredParsimonyParam_eq_true_iff {x : List Bool} {k : ℕ} :
       ∃ p c, BitstringEncoding.bitDecode (α := ℕ × NetworkCode) x = some (p, c) ∧
         RootedScoreAtMost p c k := by
   simp only [rootedHardwiredParsimonyParam]
-  cases BitstringEncoding.bitDecode (α := ℕ × NetworkCode) x with
-  | none => simp
-  | some y =>
-    obtain ⟨p, c⟩ := y
-    simp only [decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq]
-    constructor
-    · exact fun hs => ⟨p, c, ⟨rfl, rfl⟩, hs⟩
-    · rintro ⟨_, _, ⟨rfl, rfl⟩, hs⟩
-      exact hs
+  split <;> simp_all [and_assoc]
 
 open Classical in
 /-- **Hardwired parsimony on unrooted networks, parameterized by the score.** The problem that,
@@ -418,14 +394,6 @@ theorem unrootedHardwiredParsimonyParam_eq_true_iff {x : List Bool} {k : ℕ} :
       ∃ p c, BitstringEncoding.bitDecode (α := ℕ × NetworkCode) x = some (p, c) ∧
         UnrootedScoreAtMost p c k := by
   simp only [unrootedHardwiredParsimonyParam]
-  cases BitstringEncoding.bitDecode (α := ℕ × NetworkCode) x with
-  | none => simp
-  | some y =>
-    obtain ⟨p, c⟩ := y
-    simp only [decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq]
-    constructor
-    · exact fun hs => ⟨p, c, ⟨rfl, rfl⟩, hs⟩
-    · rintro ⟨_, _, ⟨rfl, rfl⟩, hs⟩
-      exact hs
+  split <;> simp_all [and_assoc]
 
 end Cslib.Bioinformatics.Phylogenetics.HardwiredParsimony
