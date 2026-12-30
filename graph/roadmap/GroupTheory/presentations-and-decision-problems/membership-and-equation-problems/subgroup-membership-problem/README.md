@@ -2,6 +2,8 @@
 
 Unsolvability of the membership problem for finitely generated and finitely presented subgroups.
 
+- [Identity sequences of formal relator conjugates](identity-sequences-of-formal-relator-conjugates.md)
+- [Peiffer equivalence of identity sequences](peiffer-equivalence-of-identity-sequences.md)
 - [The 1-2-3 Theorem](one-two-three-theorem.md)
 - [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
 - [A finitely presented subgroup of the square of a hyperbolic group can have unsolvable membership and conjugacy problems](fiber-product-in-hyperbolic-square-unsolvable.md)
