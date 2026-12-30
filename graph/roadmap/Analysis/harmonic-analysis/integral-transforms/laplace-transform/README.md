@@ -12,6 +12,7 @@
 - [Holomorphy of the Laplace transform under an exponential bound](differentiable-on-laplace-of-norm-le-exp.md)
 - [Holomorphy of the Laplace transform under exponential growth](differentiable-on-laplace-of-is-big-o-ex.md)
 - [One heat snapshot of a point source on a flat torus](one-heat-snapshot-of-a-point-source-on-a-flat-torus.md)
+- [Laplace transform of square-integrable inputs](laplace-transform-of-square-integrable-inputs.md)
 
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
 - [Sums of k exponentials are determined by 2k equally spaced values](exponential-sums-determined-by-equally-spaced-values.md)
