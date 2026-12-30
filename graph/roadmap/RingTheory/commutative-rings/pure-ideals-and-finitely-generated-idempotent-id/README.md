@@ -25,6 +25,7 @@ Purity is a condition on the quotient by an ideal. The intersection tests below 
 
 ## Trace ideals
 
+- [The trace ideal of a projective module is pure](trace-ideal-of-a-projective-module-is-pure.md)
 - [Trace ideal of a tensor product with a projective factor](trace-ideal-of-a-tensor-product-with-a-projective-factor.md)
 
 ## Sources

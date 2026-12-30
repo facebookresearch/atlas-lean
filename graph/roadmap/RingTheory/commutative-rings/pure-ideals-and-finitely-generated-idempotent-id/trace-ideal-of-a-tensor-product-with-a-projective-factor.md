@@ -18,21 +18,16 @@ Here $JJ'$ denotes the ideal product. Neither module is assumed finitely generat
 
 ## Depends on
 
+- [Trace ideal of a module](../../modules/nakayama-and-finite-modules/trace-ideals-and-central-endomorphisms/trace-ideal-of-a-module.md)
 - In the module formulation of [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md), each functional has image an $R$-submodule of $R$, hence an [Ideal of a ring](../ideals-and-ideal-operations/ideal.md); the trace is the sum of these images, not the trace of an endomorphism.
 - [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) identifies functionals on $M\otimes_R N$ with $R$-bilinear maps from $M\times N$ to $R$.
 - [Projectivity via a section of the canonical free cover](../../../Algebra/modules/finite-presentations-of-modules/projective-modules-and-the-canonical-free-cover.md), for the hypothesis that $M$ is projective.
 
 ## Proof depends on
 
-- A projective $M$ is a direct summand up to isomorphism of a [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) over $R$, with no finiteness restriction on its basis (§3, v2, p. 6).
-- Theorem 3.1 (v2, p. 6) identifies $J$ with the ideal of the coordinates of elements of $M$ in a free module containing it as a direct summand, and gives $JM=M$.
-- Theorem 3.4 (v2, p. 7) gives $\operatorname{tr}_S(M\otimes_R S)=JS$ for a ring map $R\to S$; with $S=R_{\mathfrak p}$ this applies to [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md) with $R\setminus\mathfrak p$ inverted.
-- Corollary 3.5 (v2, pp. 7–8) deduces that $J$ is pure using [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md) and the prime-local criterion for purity.
-- In the proof of Corollary 3.6 (v2, p. 8), products of functionals give the inclusion from $JJ'$ into the tensor trace, evaluation in each variable puts that trace in $J\cap J'$, and the [Elementwise criterion for pure ideals](pure-iff-forall-exists-eq-mul.md) gives $J\cap J'=JJ'$.
-
-## Expansion
-
-Formalize the trace ideal using images of linear functionals, then prove the two ideal equalities with projectivity assumed only for the first tensor factor.
+- [Trace ideal of a module](../../modules/nakayama-and-finite-modules/trace-ideals-and-central-endomorphisms/trace-ideal-of-a-module.md)
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md), for the product of two functionals, which gives $JJ'\subseteq\operatorname{tr}_R(M\otimes_RN)$, and for the functionals in one variable, which give $\operatorname{tr}_R(M\otimes_RN)\subseteq J\cap J'$ (proof of Corollary 3.6, v2, p. 8)
+- [The trace ideal of a projective module is pure](trace-ideal-of-a-projective-module-is-pure.md), for $J\cap J'=JJ'$ (Theorem 3.1 and Corollary 3.5, v2, pp. 6–8)
 
 ## Sources
 
