@@ -49,7 +49,7 @@ public theorem weissinger {𝕜 X : Type*} [NormedField 𝕜] [AddCommGroup X] [
   let a := fun n => if n = 0 then 1 else q n
   have ha : Summable a := hsum.congr_atTop <|
     (eventually_gt_atTop 0).mono fun n hn => (ite_eq_right hn.ne').symm
-  have hnonneg (n : ℕ) : 0 ≤ a n := by
+  have _hnonneg (n : ℕ) : 0 ≤ a n := by
     cases n with
     | zero => exact zero_le_one
     | succ n => exact hq _ (Nat.succ_pos n)
@@ -59,7 +59,7 @@ public theorem weissinger {𝕜 X : Type*} [NormedField 𝕜] [AddCommGroup X] [
     | succ n =>
       simpa only [Subtype.dist_eq, dist_eq_norm, a, Nat.succ_ne_zero, ↓reduceIte]
         using hLip _ (Nat.succ_pos n) x y
-  obtain ⟨p, hp⟩ := exists_fixedPoint_of_iterate_lipschitz_tendsto_zero C K a hnonneg
+  obtain ⟨p, hp⟩ := exists_fixedPoint_of_iterate_lipschitz_tendsto_zero C K a
     (fun n => bound n) ha.tendsto_atTop_zero
   have orbit (x : C) : Tendsto (fun n => K^[n] x) atTop (𝓝 p) := by
     apply tendsto_iff_dist_tendsto_zero.mpr

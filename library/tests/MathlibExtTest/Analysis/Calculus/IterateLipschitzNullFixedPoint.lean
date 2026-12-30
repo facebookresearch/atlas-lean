@@ -20,8 +20,6 @@ example : ∃ p : ℝ × ℝ, (p.2, (0 : ℝ)) = p := by
   let f : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.2, 0)
   let q : ℕ → ℝ := fun n ↦ if n = 1 then 1 else 0
   apply exists_fixedPoint_of_iterate_lipschitz_tendsto_zero _ f q
-  · intro n
-    simp [q, apply_ite]
   · rintro ⟨n, hn⟩ x y
     change dist (f^[n] x) (f^[n] y) ≤ q n * dist x y
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
