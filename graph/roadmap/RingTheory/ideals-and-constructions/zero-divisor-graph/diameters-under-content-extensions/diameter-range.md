@@ -8,16 +8,19 @@ For a commutative ring $A$ with identity and at least one nonzero zero-divisor, 
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [The extended diameter of a simple graph](extended-diameter.md)
+- [The infimum of the lengths of connecting walks](../../../../GraphTheory/paths-cycles-connectivity/extended-distance-between-vertices-of-a-simple-g/the-infimum-of-the-lengths-of-connecting-walks.md)
 
 ## Proof depends on
 
 - [The zero-divisor graph](../zero-divisor-graph.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [Nonzero zero divisors](../vertex.md)
-
-## Expansion
-
-An expansion needs the connectedness and the length-three path bound for the element graph. Section 5 takes that result as known; it does not get it from a graph-cut formula.
+- [A walk in a simple graph](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/walk-in-a-simple-graph.md)
+- [Connectedness by walks in a nonempty graph](../../../../GraphTheory/paths-cycles-connectivity/reachability-and-connectedness/connected-iff.md)
+- [Extended distance is bounded by the length of any connecting walk](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/edist-le.md)
+- [A uniform distance bound gives a diameter bound](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/ediam-le-of-edist-le.md)
+- [Extended diameter with at most one vertex](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/ediam-eq-zero-of-subsingleton.md)
+- [Extended diameter one characterizes complete graphs with at least two vertices](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/ediam-eq-one.md)
 
 ## Related results
 
