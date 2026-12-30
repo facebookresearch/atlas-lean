@@ -2482,22 +2482,9 @@ private theorem div_cell {F : Type*} [Field F] {q : ℕ} {lab : F ≃ Fin q} (n 
   have g3 : (Prim.get 45 (v 6) (v 43)).next B = C := get _ _ _ _ _ byr
   have g4 : (Prim.minus 45 (v 45) (v 44)).next C = D := congrArg (put C 50) minus
   have ok : AllValid R divCellOps := by
-    change (_ ∧ _) ∧ AllValid T _
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide)⟩, ?_⟩
-    change (_ ∧ _ ∧ 128 ≤ R 11 + ix) ∧ AllValid ((Prim.get 44 (v 6) (v 43)).next T) _
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), by omega⟩, ?_⟩
-    rw [g1]
-    change (_ ∧ _ ∧ 128 ≤ U 3) ∧ AllValid ((Prim.field 3 44 (v 41) (v 44)).next U) _
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), hb⟩, ?_⟩
-    rw [g2]
-    change (_ ∧ _) ∧ (_ ∧ _ ∧ 128 ≤ R 11 + idx) ∧ AllValid ((Prim.get 45 (v 6) (v 43)).next B) _
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide)⟩, ⟨simple_var _ (by decide),
-      simple_var _ (by decide), by omega⟩, ?_⟩
-    rw [g3]
-    change (_ ∧ _ ∧ 128 ≤ C 3) ∧ AllValid ((Prim.minus 45 (v 45) (v 44)).next C) _
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), hb⟩, ?_⟩
-    rw [g4]; exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-      (by decide), by change 128 ≤ R 11 + idx; omega⟩, trivial⟩
+    simp (disch := decide) only [divCellOps, AllValid, Prim.valid, simple_var, true_and, and_true]
+    have high (i : ℕ) : 128 ≤ R 11 + i := Nat.le_add_right_of_le hh
+    exact ⟨high ix, hb, high idx, hb, high idx⟩
   have he : divCellOps.foldl Prim.next R = put D (R 11 + idx) (lab (y - a * b)).val := by
     simp only [divCellOps, List.foldl_cons, List.foldl_nil]
     change Prim.next (Prim.next (Prim.next (Prim.next (Prim.next ((Prim.get 44 (v 6) (v 43)).next
@@ -2637,16 +2624,11 @@ private theorem div_step {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ Fin q}
     have g3 : (Prim.write (v 3) (v 39) (v 41)).next C = W := congrArg (fun t => put C (t + l)
       (lab lead).val) p.h8
     have ok : AllValid R divStartOps := by
-      change (_ ∧ _) ∧ AllValid ((Prim.sub 39 (v 39) (lit 1)).next R) _; rw [g0]
-      refine ⟨⟨simple_var _ (by decide), trivial⟩, ?_⟩
-      change (_ ∧ _) ∧ AllValid ((Prim.add 40 (v 39) (v 10)).next A) _; rw [g1]
-      refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide)⟩, ?_⟩
-      change (_ ∧ _ ∧ 128 ≤ R 11 + (l + e)) ∧ AllValid ((Prim.get 41 (v 6) (v 40)).next B) _;
-        rw [g2]
-      exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide),
-        by rw [p.h11]; change 128 ≤ sol + (l + e); omega⟩,
-        ⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _ (by decide),
-          by change 128 ≤ R 8 + l; rw [p.h8]; change 128 ≤ out + l; omega⟩, trivial⟩
+      simp (disch := decide) only [divStartOps, AllValid, Prim.valid, ↓simple_var, Simple,
+        true_and, and_true, g0, g1, g2]
+      change 128 ≤ R 11 + (l + e) ∧ 128 ≤ R 8 + l
+      rw [p.h11, p.h8]
+      omega
     have h := block_sound divStartOps n c (Ag.refl 89 R) ok
     change Ag 89 X (divStartOps.foldl Prim.next R) at h
     simpa only [divStartOps, List.foldl_cons, List.foldl_nil, g0, g1, g2, g3] using h
@@ -2879,13 +2861,9 @@ private theorem read_pivot_value {F : Type*} [Field F] {q n k u : ℕ} {lab : F 
     rw [bank_of_ag (b8.hide (by decide : 8 ≤ 43) (by decide)) hb, div_eq_mul_inv]; exact good 3 b
       x⁻¹
   have ok : AllValid R readPivotOps := by
-    change (_ ∧ _ ∧ 128 ≤ R 31 + R 16) ∧ AllValid ((Prim.get 37 (v 26) (v 11)).next R) _; rw [h1]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), by omega⟩, ?_⟩
-    change (_ ∧ _ ∧ 128 ≤ R 31 + R 30) ∧ AllValid ((Prim.get 38 (v 26) (v 25)).next A) _; rw [h2]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), by omega⟩, ?_⟩
-    change (_ ∧ _ ∧ 128 ≤ B 3) ∧ AllValid ((Prim.field 1 38 (v 38) (lit 0)).next B) _; rw [h3]
-    exact ⟨⟨simple_var _ (by decide), trivial, hb⟩, ⟨simple_var _ (by decide), simple_var _
-      (by decide), hb⟩, trivial⟩
+    simp (disch := decide) only [readPivotOps, AllValid, Prim.valid, ↓simple_var, Simple,
+      true_and, and_true, h1, h2, h3]
+    exact ⟨Nat.le_add_right_of_le hh, Nat.le_add_right_of_le hh, hb, hb⟩
   have h := block_sound readPivotOps n c (Ag.refl 89 R) ok
   change Ag 89 ((block readPivotOps).exec n c R) (readPivotOps.foldl Prim.next R) at h
   simpa only [readPivotOps, List.foldl_cons, List.foldl_nil, h1, h2, h3, h4] using h
@@ -3112,19 +3090,12 @@ private theorem swap_correct {F : Type*} [Field F] {q n k u : ℕ} {lab : F ≃ 
     change put C (C 10 + C 30) (C 31) = _; rw [lowC 10 (by decide), lowC 30 (by decide), lowC 31
       (by decide), show A 30 = j.val from hj, show A 31 = newP from hp]; rfl
   have ok : AllValid R swapOps := by
-    change (_ ∧ _ ∧ 128 ≤ op + R 29) ∧ AllValid ((Prim.get 28 (v 4) (v 24)).next R) _; rw [a1]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), by omega⟩, ?_⟩
-    change (_ ∧ _ ∧ _ ∧ 128 ≤ op + R 35) ∧ AllValid ((Prim.write (v 4) (v 30) (v 28)).next A) _;
-      rw [a2]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-      (by decide), by omega⟩, ?_⟩
-    change (_ ∧ _ ∧ _ ∧ 128 ≤ B 9 + B 29) ∧ AllValid ((Prim.write (v 4) (v 24) (v 26)).next B) _;
-      rw [a3]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-      (by decide), by rw [lowB 9 (by decide)]; change 128 ≤ op + B 29; omega⟩, ?_⟩
-    exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _ (by decide), by
-      change 128 ≤ C 10 + C 30
-      rw [lowC 10 (by decide)]; change 128 ≤ pp + C 30; omega⟩, trivial⟩
+    simp (disch := decide) only [swapOps, AllValid, Prim.valid, simple_var, true_and, and_true,
+      a1, a2, a3]
+    change 128 ≤ op + R 29 ∧ 128 ≤ op + R 35 ∧ 128 ≤ B 9 + B 29 ∧ 128 ≤ C 10 + C 30
+    rw [lowB 9 (by decide), lowC 10 (by decide)]
+    have high (i : ℕ) : 128 ≤ op + i := Nat.le_add_right_of_le ho
+    exact ⟨high _, high _, high _, Nat.le_add_right_of_le hv⟩
   let X := (block swapOps).exec n c R
   have hg := block_sound swapOps n c (Ag.refl 89 R) ok
   change Ag 89 X (swapOps.foldl Prim.next R) at hg
@@ -3638,10 +3609,8 @@ private theorem series_cell {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ Fin
     have g' := mul (prepared_data p hd (lab y).val) ((low _ (by decide)).trans hy) ((low _
       (by decide)).trans hx)
     have ok : AllValid R qOps := by
-      change (_ ∧ _ ∧ _ ∧ 128 ≤ d) ∧ AllValid ((Prim.write (v 18) (v 19) (v 21)).next R) _; rw [g]
-      exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-        (by decide), by omega⟩,
-        ⟨simple_var _ (by decide), simple_var _ (by decide), (low 3 (by decide)) ▸ hb⟩, trivial⟩
+      simp (disch := decide) only [qOps, AllValid, Prim.valid, simple_var, true_and, and_true, g]
+      exact ⟨(Nat.le_add_left ..).trans hd, (low 3 (by decide)) ▸ hb⟩
     have hg := block_sound qOps n c (Ag.refl 89 R) ok
     have eq : qOps.foldl Prim.next R = put T 26 (lab (y * x)).val := by
       simp only [qOps, List.foldl_cons, List.foldl_nil, g]; exact g'
@@ -3665,14 +3634,9 @@ private theorem series_cell {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ Fin
     have g3 : (Prim.write (v 18) (v 22) (v 23)).next B = T := rfl
     have g4 := mul tp ((low _ (by decide)).trans hy) ((low _ (by decide)).trans hx)
     have ok : AllValid R eOps := by
-      change (_ ∧ _) ∧ AllValid ((Prim.add 22 (v 12) (v 19)).next R) _; rw [g1]
-      refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide)⟩, ?_⟩
-      change (_ ∧ _ ∧ 128 ≤ A 3) ∧ AllValid ((Prim.field 0 23 (v 21) (lit 0)).next A) _; rw [g2]
-      refine ⟨⟨simple_var _ (by decide), trivial, hb⟩, ?_⟩
-      change (_ ∧ _ ∧ _ ∧ 128 ≤ d) ∧ AllValid ((Prim.write (v 18) (v 22) (v 23)).next B) _; rw [g3]
-      exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-        (by decide), by omega⟩,
-        ⟨simple_var _ (by decide), simple_var _ (by decide), (low 3 (by decide)) ▸ hb⟩, trivial⟩
+      simp (disch := decide) only [eOps, AllValid, Prim.valid, ↓simple_var, Simple,
+        true_and, and_true, g1, g2, g3]
+      exact ⟨hb, (Nat.le_add_left ..).trans hd, (low 3 (by decide)) ▸ hb⟩
     have hg := block_sound eOps n c (Ag.refl 89 R) ok
     have eq : eOps.foldl Prim.next R = put T 26 (lab (y * x)).val := by simp only [eOps,
       List.foldl_cons, List.foldl_nil, g1, g2, g3, g4]
@@ -3834,9 +3798,9 @@ private theorem active_values {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ F
       S).2.2.2.2.2.1 i))
   have q3 : (Prim.set 21 (.dir 4)).next B = C := congrArg (put B 26) p.unitWord
   have ok : AllValid R ops := by
-    change (_ ∧ _) ∧ AllValid ((Prim.add 15 (v 14) (lit 5)).next R) _; rw [q1]
-    exact ⟨⟨simple_var _ (by decide), trivial⟩, ⟨simple_var _ (by decide), hb⟩,
-      (by change 4 < 89; decide), trivial⟩
+    simp (disch := decide) only [ops, AllValid, Prim.valid, ↓simple_var, Simple, Nat.reduceLT,
+      true_and, and_true, q1]
+    exact hb
   have hX := block_sound ops n c (Ag.refl 89 R) ok
   change Ag 89 X (ops.foldl Prim.next R) at hX
   simp only [ops, List.foldl_cons, List.foldl_nil, q1, q2, q3] at hX
@@ -3929,9 +3893,9 @@ private theorem decoded_row {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ Fin
       exact (((Ag.refl 8 R).hide (by decide : 8 ≤ 20) (by decide)).bank_eq (by decide)
         (by rw [p.baseWord]; simp [heapStart]) pos).trans bw
     have valid : AllValid R recOps := by
-      change (_ ∧ _) ∧ AllValid ((Prim.add 15 (v 13) (v 14)).next R) _; rw [g1]
-      exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide)⟩, ⟨simple_var _
-        (by decide), by change 128 ≤ R 3; rw [p.baseWord]; simp [heapStart]⟩, trivial⟩
+      simp (disch := decide) only [recOps, AllValid, Prim.valid, simple_var, true_and, and_true, g1]
+      change 128 ≤ R 3
+      rw [p.baseWord]; simp [heapStart]
     have hg := block_sound recOps n c ft valid
     change Ag 89 X (recOps.foldl Prim.next R) at hg
     simp only [recOps, List.foldl_cons, List.foldl_nil, g1, g2] at hg
@@ -4005,13 +3969,11 @@ private theorem build_one_row {F : Type*} [Field F] {q n k : ℕ} {lab : F ≃ F
   have second : (Prim.write (v 5) (v 14) (lit 0)).next A = P := by
     change put A (A 10 + A 19) 0 = _; rw [alow _ (by decide), alow _ (by decide), p.h10, idx]; rfl
   have ok : AllValid R pairOps := by
-    change (_ ∧ _ ∧ _ ∧ 128 ≤ R 9 + R 19) ∧ AllValid ((Prim.write (v 4) (v 14) (v 18)).next R) _;
-      rw [first]
-    refine ⟨⟨simple_var _ (by decide), simple_var _ (by decide), simple_var _
-      (by decide), by rw [p.h9]; change 128 ≤ ord + R 19; omega⟩, ?_⟩
-    exact ⟨⟨simple_var _ (by decide), simple_var _ (by decide), trivial, by
-      change 128 ≤ A 10 + A 19
-      rw [alow _ (by decide), p.h10]; change 128 ≤ piv + A 19; omega⟩, trivial⟩
+    simp (disch := decide) only [pairOps, AllValid, Prim.valid, ↓simple_var, Simple,
+      true_and, and_true, first]
+    change 128 ≤ R 9 + R 19 ∧ 128 ≤ A 10 + A 19
+    rw [p.h9, alow 10 (by decide), p.h10]
+    omega
   have x := block_sound pairOps n c (Ag.refl 89 R) ok
   change Ag 89 X (pairOps.foldl Prim.next R) at x; simp only [pairOps, List.foldl_cons,
     List.foldl_nil, first, second] at x
