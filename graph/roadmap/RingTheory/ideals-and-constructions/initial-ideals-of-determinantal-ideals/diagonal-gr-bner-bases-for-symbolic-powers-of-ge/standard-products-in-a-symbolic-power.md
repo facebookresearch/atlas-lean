@@ -28,12 +28,12 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 - [Induction by inverting the corner entry](induction-lemma-inverting-corner.md)
 - [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md)
 
-Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power.
+Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and, for $t>1$, induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power. For $t=1$ no induction is needed: $\gamma_1$ is the ordinary degree, $I_1^{(k)}=I_1^k$ is spanned by the monomials of degree at least $k$, and the standard bitableaux of degree at least $k$ form a basis of it by the straightening law.
 
 ## Expansion
 
-- Prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
-- Prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
+- For $t>1$, prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
+- For $t>1$, prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
 
 ## Related results
 
