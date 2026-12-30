@@ -1,6 +1,6 @@
 # Generators of a fibre product
 
-Generators of the kernel together with generators of the whole group give an explicit finite generating set of the fibre product, whatever the quotient.
+Generators of the kernel together with generators of the whole group give an explicit generating set of the fibre product, whatever the quotient. It is finite if both sets of generators are finite.
 
 **Lemma (Bridson and Wilton).** Consider a short exact sequence $1 \to K \to \Gamma \xrightarrow{\eta} Q \to 1$ of groups, in the sense of [exact sequences](../../../../Algebra/modules/exact-sequence-groups.md), and its [fibre product](fibre-product-of-a-short-exact-sequence.md) $\Lambda \subseteq \Gamma \times \Gamma$. Suppose that $A \subseteq K$ [generates](../../../group-basics/generated-subgroup.md) $K$ and that $X \cup A$ generates $\Gamma$. Then the elements $(a, 1)$ and $(1, a)$ for $a \in A$, together with the elements $(x, x)$ for $x \in X$, generate $\Lambda$.
 
@@ -12,11 +12,7 @@ Generators of the kernel together with generators of the whole group give an exp
 
 ## Proof depends on
 
-Dependencies not recorded.
-
-## Expansion
-
-This node is still to be broken down. Its proof is not in the source read here, which states the lemma as an observation without proof (Section 3.4, p. 11).
+None.
 
 ## Sources
 
