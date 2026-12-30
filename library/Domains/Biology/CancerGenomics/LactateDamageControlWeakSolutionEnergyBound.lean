@@ -188,13 +188,18 @@ namespace Basic
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-private theorem inner_toLp {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    inner ℝ (hf.toLp f) (hg.toLp g) = ∫ x, f x * g x ∂μ := by
+/-- If real `L²(μ)` functions `a` and `b` agree almost everywhere with `f` and `g`, respectively,
+their inner product is the integral of `f * g`. -/
+private theorem inner_of_ae_eq (a b : Lp ℝ 2 μ) {f g : α → ℝ} (ha : a =ᵐ[μ] f) (hb : b =ᵐ[μ] g) :
+    inner ℝ a b = ∫ x, f x * g x ∂μ := by
   rw [L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
-  rw [h1, h2]
-  simp [mul_comm]
+  filter_upwards [ha, hb] with x h1 h2
+  simp [h1, h2, mul_comm]
+
+private theorem inner_toLp {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    inner ℝ (hf.toLp f) (hg.toLp g) = ∫ x, f x * g x ∂μ := by
+  exact inner_of_ae_eq _ _ hf.coeFn_toLp hg.coeFn_toLp
 
 private theorem pair_le {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     |∫ x, f x * g x ∂μ| ≤ (eLpNorm f 2 μ).toReal * (eLpNorm g 2 μ).toReal := by
@@ -205,17 +210,8 @@ private theorem pair_tendsto {f : ℕ → α → ℝ} {f₀ g : α → ℝ} (hf 
     (hf₀ : MemLp f₀ 2 μ) (hg : MemLp g 2 μ)
     (h : Tendsto (fun n => eLpNorm (f n - f₀) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x, f n x * g x ∂μ) atTop (𝓝 (∫ x, f₀ x * g x ∂μ)) := by
-  rw [tendsto_iff_dist_tendsto_zero]
-  have h1 := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).mul_const
-    (eLpNorm g 2 μ).toReal
-  simp only [ENNReal.toReal_zero, zero_mul] at h1
-  refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) h1
-  have h2 := pair_le ((hf n).sub hf₀) hg
-  have h3 : ∫ x, (f n - f₀) x * g x ∂μ = (∫ x, f n x * g x ∂μ) - ∫ x, f₀ x * g x ∂μ := by
-    simp only [Pi.sub_apply, sub_mul]
-    exact integral_sub ((hf n).integrable_mul hg) (hf₀.integrable_mul hg)
-  rw [Real.dist_eq, ← h3]
-  exact h2
+  have ht := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' f hf f₀ hf₀).2 h
+  simpa only [inner_toLp] using ht.inner (tendsto_const_nhds (x := hg.toLp g)) (𝕜 := ℝ)
 
 private theorem cont_partial {η : E d → ℝ} (h : ContDiff ℝ 1 η) (i : Fin d) :
     Continuous (partialDeriv i η) :=
@@ -466,8 +462,7 @@ private theorem weak_of_bound {Ω : Set (E d)} (_hΩ : IsOpen Ω) {f : E d → �
   refine ⟨fun x => -w x, (Lp.memLp w).neg, fun φ hφ => ?_, ?_⟩
   · have h1 := hl ⟨φ, hφ⟩
     have h2 : inner ℝ w (J ⟨φ, hφ⟩) = ∫ x in Ω, w x * φ x := by
-      have := inner_toLp (Lp.memLp w) (hX ⟨φ, hφ⟩)
-      rwa [Lp.toLp_coeFn] at this
+      exact inner_of_ae_eq w _ (ae_eq_refl _) (hX ⟨φ, hφ⟩).coeFn_toLp
     rw [h2] at h1
     simp only [neg_mul, integral_neg, neg_neg]
     exact h1
@@ -1555,11 +1550,7 @@ namespace Trace
 private theorem inner_toLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     inner ℝ (hf.toLp f) (hg.toLp g) = ∫ x, f x * g x ∂μ := by
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
-  rw [h1, h2]
-  simp [mul_comm]
+  exact Basic.inner_toLp hf hg
 
 private theorem norm_toLp_sq {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
     (hf : MemLp f 2 μ) : ‖hf.toLp f‖ ^ 2 = ∫ x, f x ^ 2 ∂μ := by
@@ -1580,9 +1571,7 @@ private theorem pair_tendsto {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f g : α → ℝ} (hu : ∀ n, MemLp (u n) 2 μ) (hf : MemLp f 2 μ) (hg : MemLp g 2 μ)
     (h : Tendsto (fun n => eLpNorm (u n - f) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x, u n x * g x ∂μ) atTop (𝓝 (∫ x, f x * g x ∂μ)) := by
-  have h1 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' u hu f hf).2 h
-  have h2 := h1.inner (tendsto_const_nhds (x := hg.toLp g)) (𝕜 := ℝ)
-  simpa only [inner_toLp] using h2
+  exact Basic.pair_tendsto hu hf hg h
 
 private theorem test_memLp {η : E d → ℝ} (h : IsTestFunctionOn univ η) (p : ℝ≥0∞)
     (μ : Measure (E d)) [IsFiniteMeasureOnCompacts μ] : MemLp η p μ :=
@@ -1965,37 +1954,14 @@ private theorem sq_eLp {α G : Type*} [MeasurableSpace α] [NormedAddCommGroup G
 private theorem riesz {X H : Type*} [AddCommGroup X] [Module ℝ X] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (ι : X →ₗ[ℝ] H) (l : X →ₗ[ℝ] ℝ) {C : ℝ}
     (h : ∀ x, |l x| ≤ C * ‖ι x‖) : ∃ w : H, ∀ x, l x = inner ℝ w (ι x) := by
-  have hk : LinearMap.ker ι ≤ LinearMap.ker l := fun x hx => by
-    have h1 := h x
-    rw [LinearMap.mem_ker.1 hx, norm_zero, mul_zero] at h1
-    exact LinearMap.mem_ker.2 (abs_nonpos_iff.1 h1)
-  let l' : LinearMap.range ι →ₗ[ℝ] ℝ :=
-    ((LinearMap.ker ι).liftQ l hk).comp ι.quotKerEquivRange.symm.toLinearMap
-  have hl' : ∀ x, l' ⟨ι x, x, rfl⟩ = l x := fun x => by
-    have : ι.quotKerEquivRange.symm ⟨ι x, x, rfl⟩ = (LinearMap.ker ι).mkQ x := by
-      rw [LinearEquiv.symm_apply_eq]
-      rfl
-    simp [l', this]
-  let L : LinearMap.range ι →L[ℝ] ℝ := l'.mkContinuous C (by
-    rintro ⟨_, x, rfl⟩
-    rw [hl']
-    exact h x)
-  obtain ⟨F, hF, -⟩ := exists_extension_norm_eq (LinearMap.range ι) L
-  refine ⟨(InnerProductSpace.toDual ℝ H).symm F, fun x => ?_⟩
-  rw [InnerProductSpace.toDual_symm_apply]
-  exact ((hF ⟨ι x, x, rfl⟩).trans (hl' x)).symm
+  obtain ⟨w, -, hw⟩ := Basic.riesz_of_bound ι l (abs_nonneg C) fun x =>
+    (h x).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _))
+  exact ⟨w, hw⟩
 
 private theorem cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {u v : α → ℝ}
     (hu : MemLp u 2 μ) (hv : MemLp v 2 μ) :
     |∫ x, u x * v x ∂μ| ≤ (eLpNorm u 2 μ).toReal * (eLpNorm v 2 μ).toReal := by
-  have h1 : inner ℝ (hv.toLp v) (hu.toLp u) = ∫ x, u x * v x ∂μ := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hu.coeFn_toLp, hv.coeFn_toLp] with x a b
-    change (hu.toLp u) x * (hv.toLp v) x = _
-    rw [a, b]
-  rw [← h1, ← Lp.norm_toLp u hu, ← Lp.norm_toLp v hv, mul_comm]
-  exact abs_real_inner_le_norm _ _
+  exact Basic.pair_le hu hv
 
 /-- Smooth functions with compact support in an open subset of space-time. -/
 private def Tst (U : Set (ℝ × E d)) : Submodule ℝ (ℝ × E d → ℝ) where
@@ -2222,11 +2188,7 @@ private theorem lift_deriv (D : C2Domain d) (T : ℝ) {f : ℝ → E d → ℝ}
   have hwl : ∀ ψ : Tst (cylinder T D.carrier),
       ∫ y, w y * ψ.1 y ∂Q = -∫ y, F y * sd k ψ.1 y ∂Q := fun ψ => by
     refine Eq.trans ?_ (hw ψ).symm
-    rw [real_inner_comm, L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [(tst_memLp ψ.2 Q).coeFn_toLp] with y hy
-    change _ = w y * (MemLp.toLp ψ.1 (tst_memLp ψ.2 Q)) y
-    rw [hy]
+    exact (Basic.inner_of_ae_eq w _ (ae_eq_refl _) (tst_memLp ψ.2 Q).coeFn_toLp).symm
   have hν : IsFiniteMeasure (volume.restrict D.carrier) :=
     ⟨by simpa using D.isBounded.measure_lt_top (μ := volume)⟩
   have hQ : IsFiniteMeasure Q := by
@@ -2291,12 +2253,9 @@ private theorem lift_deriv (D : C2Domain d) (T : ℝ) {f : ℝ → E d → ℝ}
           (∫ x in D.carrier, w (t, x) * η.1 x) - ∫ x in D.carrier, g x * η.1 x := fun η => by
       have key : ∀ {v : E d → ℝ} (hv : MemLp v 2 (volume.restrict D.carrier)),
           inner ℝ (e η) (hv.toLp _) = ∫ x in D.carrier, v x * η.1 x := fun {v} hv => by
-        rw [L2.inner_def]
-        refine integral_congr_ae ?_
-        filter_upwards [hv.coeFn_toLp,
-          (η.2.1.continuous.memLp_of_hasCompactSupport η.2.2.1).coeFn_toLp] with x a b
-        change (hv.toLp _) x * (e η) x = _
-        rw [a, b]
+        rw [real_inner_comm]
+        exact Basic.inner_of_ae_eq _ (e η) hv.coeFn_toLp
+          (η.2.1.continuous.memLp_of_hasCompactSupport η.2.2.1).coeFn_toLp
       rw [inner_sub_right, key, key]
     have hz : ∀ s : range e, inner ℝ s.1 (h3.toLp _ - hg.toLp _) = 0 := by
       have hc : Continuous fun s : range e => inner ℝ s.1 (h3.toLp _ - hg.toLp _) :=
@@ -2729,11 +2688,7 @@ namespace SigmaT
 private theorem inner_toLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     inner ℝ (hf.toLp f) (hg.toLp g) = ∫ x, f x * g x ∂μ := by
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
-  rw [h1, h2]
-  simp [mul_comm]
+  exact Basic.inner_toLp hf hg
 
 private theorem norm_toLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
     (hf : MemLp f 2 μ) : ‖hf.toLp f‖ = √(∫ x, f x ^ 2 ∂μ) := by
@@ -3284,12 +3239,11 @@ private theorem pairing_continuous {L W : ℝ × E d → ℝ} (hL : MemLp L 2 (v
       (Lp.compMeasurePreserving (shift r) (shift_mp (ν := ν) r) (hL.toLp L)) :=
     continuous_const.inner h1
   refine h2.congr fun r => ?_
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [hW.coeFn_toLp, Lp.coeFn_compMeasurePreserving (hL.toLp L) (shift_mp (ν := ν) r),
-    (shift_mp (ν := ν) r).quasiMeasurePreserving.ae_eq_comp hL.coeFn_toLp] with p h3 h4 h5
-  rw [h3, h4, h5]
-  simp [shift]
+  rw [real_inner_comm]
+  have hs := shift_mp (ν := ν) r
+  have hshift := (Lp.coeFn_compMeasurePreserving (hL.toLp L) hs).trans
+    (hs.quasiMeasurePreserving.ae_eq_comp hL.coeFn_toLp)
+  exact Basic.inner_of_ae_eq _ _ hshift hW.coeFn_toLp
 
 private theorem steklov_strong {L W : ℝ × E d → ℝ} (hL : MemLp L 2 (volume.prod ν))
     (hW : MemLp W 2 (volume.prod ν)) (hLm : StronglyMeasurable L) (hWm : StronglyMeasurable W)
@@ -3518,18 +3472,7 @@ private theorem l2_pair {α : Type*} [MeasurableSpace α] {m : Measure α} {f q 
     (hf : MemLp f 2 m) (hp : ∀ n, MemLp (p n) 2 m) (hq : MemLp q 2 m)
     (h : Tendsto (fun n => eLpNorm (p n - q) 2 m) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x, f x * p n x ∂m) atTop (𝓝 (∫ x, f x * q x ∂m)) := by
-  have h1 : Tendsto (fun n => (hp n).toLp (p n)) atTop (𝓝 (hq.toLp q)) :=
-    (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' p hp q hq).2 h
-  have h2 : Tendsto (fun n => inner ℝ ((hp n).toLp (p n)) (hf.toLp f)) atTop
-      (𝓝 (inner ℝ (hq.toLp q) (hf.toLp f))) := h1.inner tendsto_const_nhds
-  have e {r : α → ℝ} (hr : MemLp r 2 m) :
-      inner ℝ (hr.toLp r) (hf.toLp f) = ∫ x, f x * r x ∂m := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hr.coeFn_toLp, hf.coeFn_toLp] with x e1 e2
-    rw [e1, e2]
-    simp
-  simpa only [e] using h2
+  simpa only [mul_comm] using Basic.pair_tendsto hp hq hf h
 
 variable {ν : Measure (E d)} [IsFiniteMeasure ν] {T : ℝ}
 
@@ -5386,21 +5329,11 @@ private structure Lim (μ : Measure (E d)) (u : ℕ → E d → ℝ) (U : E d �
 
 private theorem Lim.toLp {μ : Measure (E d)} {u : ℕ → E d → ℝ} {U : E d → ℝ} (h : Lim μ u U) :
     Tendsto (fun n => (h.mem n).toLp (u n)) atTop (𝓝 (h.lim.toLp U)) := by
-  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
-  refine h.tend.congr fun n => eLpNorm_congr_ae ?_
-  exact ((h.mem n).coeFn_toLp.sub h.lim.coeFn_toLp).symm
+  exact (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' u h.mem U h.lim).2 h.tend
 
 private theorem Lim.mul {μ : Measure (E d)} {u v : ℕ → E d → ℝ} {U V : E d → ℝ} (h : Lim μ u U)
     (h' : Lim μ v V) : Tendsto (fun n => ∫ x, u n x * v n x ∂μ) atTop (𝓝 (∫ x, U x * V x ∂μ)) := by
-  have key {f g : E d → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-      inner ℝ (hf.toLp f) (hg.toLp g) = ∫ x, f x * g x ∂μ := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
-    rw [h1, h2, real_inner_eq_re_inner]
-    simp [mul_comm]
-  have := h.toLp.inner h'.toLp (𝕜 := ℝ)
-  simpa only [key] using this
+  simpa only [Basic.inner_toLp] using h.toLp.inner h'.toLp (𝕜 := ℝ)
 
 private theorem Lim.const {μ : Measure (E d)} {U : E d → ℝ} (h : MemLp U 2 μ) :
     Lim μ (fun _ => U) U := ⟨fun _ => h, h, by simp⟩
@@ -5467,13 +5400,6 @@ private theorem nrm_le_of_tests {Ω : Set (E d)} (hΩ : IsOpen Ω) {f : E d → 
         exact ⟨c • ψ, ⟨h1.1.const_smul c, h1.2.1.smul_left (f := fun _ => c),
           (tsupport_smul_subset_right (fun _ => c) ψ).trans h1.2.2⟩,
           (Lp.coeFn_smul c a).trans (h2.const_smul c)⟩ }
-  have key (g u : Lp ℝ 2 (volume.restrict Ω)) {G U : E d → ℝ} (hg : g =ᵐ[volume.restrict Ω] G)
-      (hu : u =ᵐ[volume.restrict Ω] U) : inner ℝ g u = ∫ x in Ω, G x * U x := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hg, hu] with x h1 h2
-    rw [h1, h2, real_inner_eq_re_inner]
-    simp [mul_comm]
   have hS : S.topologicalClosure = ⊤ := by
     rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
     intro g hg
@@ -5484,7 +5410,7 @@ private theorem nrm_le_of_tests {Ω : Set (E d)} (hΩ : IsOpen Ω) {f : E d → 
           ((Lp.memLp g).locallyIntegrable (by norm_num))
       · have hm : MemLp ψ 2 (volume.restrict Ω) := h1.continuous.memLp_of_hasCompactSupport h2
         have h4 := hg (hm.toLp ψ) ⟨ψ, ⟨h1, h2, h3⟩, hm.coeFn_toLp⟩
-        rw [key g _ (ae_eq_refl _) hm.coeFn_toLp] at h4
+        rw [Basic.inner_of_ae_eq g _ (ae_eq_refl _) hm.coeFn_toLp] at h4
         rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ω), ← h4]
         · simp [mul_comm]
         · intro x hx
@@ -5498,7 +5424,7 @@ private theorem nrm_le_of_tests {Ω : Set (E d)} (hΩ : IsOpen Ω) {f : E d → 
   have hsub : (S : Set (Lp ℝ 2 (volume.restrict Ω))) ⊆ {g | |inner ℝ F g| ≤ C * ‖g‖} := by
     rintro g ⟨ψ, h1, h2⟩
     have hn : nrm Ω ψ = ‖g‖ := by rw [Lp.norm_def, nrm, eLpNorm_congr_ae h2]
-    simpa only [mem_ofPred_eq, key F g hf.coeFn_toLp h2, hn] using h ψ h1
+    simpa only [mem_ofPred_eq, Basic.inner_of_ae_eq F g hf.coeFn_toLp h2, hn] using h ψ h1
   have hF : F ∈ S.topologicalClosure := by rw [hS]; trivial
   have h1 := closure_minimal hsub hc hF
   have h2 : ‖F‖ * ‖F‖ ≤ C * ‖F‖ := by
@@ -8215,18 +8141,7 @@ private theorem pair_tendsto {Ω : Set (E d)} {f : E d → ℝ} {u : ℕ → E d
     (hv : MemLp v 2 (volume.restrict Ω))
     (h : Tendsto (fun n => eLpNorm (u n - v) 2 (volume.restrict Ω)) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x in Ω, f x * u n x) atTop (𝓝 (∫ x in Ω, f x * v x)) := by
-  have h1 : Tendsto (fun n => nrm Ω f * nrm Ω (u n - v)) atTop (𝓝 0) := by
-    have h2 := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).const_mul (nrm Ω f)
-    simpa [nrm] using h2
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) h1
-  have i1 : Integrable (fun x => f x * u n x) (volume.restrict Ω) := hf.integrable_mul (hu n)
-  have i2 : Integrable (fun x => f x * v x) (volume.restrict Ω) := hf.integrable_mul hv
-  rw [← integral_sub i1 i2]
-  have e : (fun x => f x * u n x - f x * v x) = fun x => f x * (u n - v) x := by
-    ext x; simp only [Pi.sub_apply]; ring
-  rw [e]
-  exact abs_integral_mul_le hf ((hu n).sub hv)
+  exact Sigma.l2_pair hf hu hv h
 
 end Domains.Biology.CancerGenomics.LactateDamageControl.UniformEstimates.Neum2
 
@@ -8465,18 +8380,10 @@ private theorem h1_mul {a f : E d → ℝ} {Df : Fin d → E d → ℝ} (ha : Co
 private theorem h1_add {f g : E d → ℝ} {Df Dg : Fin d → E d → ℝ} (hf : IsH1 D.carrier f Df)
     (hg : IsH1 D.carrier g Dg) :
     IsH1 D.carrier (fun x => f x + g x) (fun i x => Df i x + Dg i x) := by
-  refine ⟨hf.1.add hg.1, fun i => ⟨(hf.2 i).1.add (hg.2 i).1, fun φ hφ => ?_⟩⟩
-  have hφ1 := IsTestFunctionOn.testC1 hφ
-  have h1 := cont_memLp D hφ1.1.continuous
-  have h2 := cont_memLp D (pd_cd (n := 1) (m := 0) hφ1.1 (by simp) i).continuous
-  simp only [add_mul]
-  rw [integral_add (int_mul D hf.1 h2) (int_mul D hg.1 h2),
-    integral_add (int_mul D (hf.2 i).1 h1) (int_mul D (hg.2 i).1 h1), (hf.2 i).2 φ hφ,
-    (hg.2 i).2 φ hφ]
-  ring
+  exact Reg.isH1_add hf hg
 
 private theorem h1_zero : IsH1 D.carrier (fun _ => 0) (fun _ _ => 0) :=
-  ⟨cont_memLp D continuous_const, fun _ => ⟨cont_memLp D continuous_const, fun φ _ => by simp⟩⟩
+  Reg.isH1_zero
 
 private theorem h1_sum {ι : Type*} (s : Finset ι) {f : ι → E d → ℝ} {Df : ι → Fin d → E d → ℝ}
     (h : ∀ l, IsH1 D.carrier (f l) (Df l)) :
@@ -8501,17 +8408,9 @@ private theorem ext_C1 {F : Fin d → E d → ℝ} {f : E d → ℝ}
       (hl : Tendsto (fun n => eLpNorm (b' n - b) 2 volume) atTop (𝓝 0)) :
       Tendsto (fun n => ∫ x in D.carrier, a x * b' n x) atTop
         (𝓝 (∫ x in D.carrier, a x * b x)) := by
-    have h2 : Tendsto (fun n => nrm D.carrier a * nrm D.carrier (b' n - b)) atTop (𝓝 0) := by
-      have h3 : Tendsto (fun n => eLpNorm (b' n - b) 2 (volume.restrict D.carrier)) atTop
-          (𝓝 0) := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl
-        (fun _ => zero_le) fun n => eLpNorm_mono_measure _ Measure.restrict_le_self
-      have h4 := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h3).const_mul (nrm D.carrier a)
-      simpa [nrm] using h4
-    rw [tendsto_iff_norm_sub_tendsto_zero]
-    refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) h2
-    rw [← integral_sub (int_mul D ha (cont_memLp D (hb' n))) (int_mul D ha (cont_memLp D hb))]
-    have h5 := abs_integral_mul_le ha (cont_memLp D ((hb' n).sub hb))
-    simpa only [Pi.sub_apply, mul_sub, Real.norm_eq_abs] using h5
+    refine Sigma.l2_pair ha (fun n => cont_memLp D (hb' n)) (cont_memLp D hb) ?_
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl
+      (fun _ => zero_le) fun n => eLpNorm_mono_measure _ Measure.restrict_le_self
   have hφ1 n := IsTestFunctionOn.testC1 (hφ n)
   have l1 := key hf hη.1.continuous (fun n => (hφ1 n).1.continuous) h0
   have l2 : Tendsto (fun n => ∑ i, ∫ x in D.carrier, F i x * partialDeriv i (φ n) x) atTop
@@ -10292,11 +10191,7 @@ private noncomputable abbrev KS (D : C2Domain d) := PiLp 2 (fun _ : Fin d => HS 
 private theorem inner_ae {D : C2Domain d} {a b : HS D} {f g : E d → ℝ}
     (ha : a =ᵐ[volume.restrict D.carrier] f) (hb : b =ᵐ[volume.restrict D.carrier] g) :
     inner ℝ a b = ∫ x in D.carrier, f x * g x := by
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [ha, hb] with x h1 h2
-  rw [h1, h2]
-  simp [mul_comm]
+  exact Basic.inner_of_ae_eq a b ha hb
 
 private theorem nrm_ae {D : C2Domain d} {a : HS D} {f : E d → ℝ}
     (ha : a =ᵐ[volume.restrict D.carrier] f) : nrm D.carrier f = ‖a‖ := by
@@ -10749,17 +10644,7 @@ private theorem pair_tendsto {Ω : Set (E d)} {η : ℕ → E d → ℝ} {f h : 
     (hh : MemLp h 2 (volume.restrict Ω))
     (hl : Tendsto (fun n => eLpNorm (η n - f) 2 (volume.restrict Ω)) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x in Ω, η n x * h x) atTop (𝓝 (∫ x in Ω, f x * h x)) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hb := (nrm_tendsto hl).mul_const (nrm Ω h)
-  rw [zero_mul] at hb
-  refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hb
-  have e : (∫ x in Ω, η n x * h x) - ∫ x in Ω, f x * h x = ∫ x in Ω, (η n - f) x * h x := by
-    refine (integral_sub ((hη n).integrable_mul hh) (hf.integrable_mul hh)).symm.trans ?_
-    refine integral_congr_ae (.of_forall fun x => ?_)
-    simp only [Pi.sub_apply, Pi.mul_apply]
-    ring
-  rw [e, Real.norm_eq_abs]
-  exact abs_integral_mul_le ((hη n).sub hf) hh
+  exact Basic.pair_tendsto hη hf hh hl
 
 private theorem test_memLp {η : E d → ℝ} (hη : IsTestFunctionOn univ η) (μ : Measure (E d))
     [IsLocallyFiniteMeasure μ] : MemLp η 2 μ :=
@@ -11347,18 +11232,7 @@ private theorem pair_tendsto {a b : E d → ℝ} {b' : ℕ → E d → ℝ} (ha 
     (hb : MemLp b 2 volume) (hb' : ∀ n, MemLp (b' n) 2 volume)
     (h : Tendsto (fun n => eLpNorm (b' n - b) 2 volume) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x, a x * b' n x) atTop (𝓝 (∫ x, a x * b x)) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have h0 : Tendsto (fun n => nrm univ a * nrm univ (b' n - b)) atTop (𝓝 (nrm univ a * 0)) := by
-    refine Tendsto.const_mul _ ?_
-    simpa [nrm, Function.comp_def] using (ENNReal.tendsto_toReal (by simp)).comp h
-  rw [mul_zero] at h0
-  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) h0
-  have i1 : Integrable fun x => a x * b' n x := ha.integrable_mul (hb' n)
-  have i2 : Integrable fun x => a x * b x := ha.integrable_mul hb
-  rw [← integral_sub i1 i2, Real.norm_eq_abs]
-  have h1 := abs_integral_mul_le (Ω := (univ : Set (E d))) (f := a) (g := b' n - b)
-    (by simpa using ha) (by simpa using (hb' n).sub hb)
-  simpa [mul_sub] using h1
+  exact Sigma.l2_pair ha hb' hb h
 
 /-- Exchange of two derivatives in a product. -/
 private theorem swap {f g : E d → ℝ} (hf : ContDiff ℝ 1 f) (hc : HasCompactSupport f)
@@ -11753,17 +11627,8 @@ private theorem pair_tendsto {μ : Measure (E d)} {X Y : ℕ → E d → ℝ} {x
     (h1 : Tendsto (fun n => eLpNorm (X n - x) 2 μ) atTop (𝓝 0))
     (h2 : Tendsto (fun n => eLpNorm (Y n - y) 2 μ) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ a, X n a * Y n a ∂μ) atTop (𝓝 (∫ a, x a * y a ∂μ)) := by
-  have e {u v : E d → ℝ} (hu : MemLp u 2 μ) (hv : MemLp v 2 μ) :
-      inner ℝ (hv.toLp v) (hu.toLp u) = ∫ a, u a * v a ∂μ := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hu.coeFn_toLp, hv.coeFn_toLp] with a h h'
-    rw [h, h']
-    simp
-  have t1 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' X hX x hx).2 h1
-  have t2 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' Y hY y hy).2 h2
-  have := t2.inner (𝕜 := ℝ) t1
-  simpa only [e (hX _) (hY _), e hx hy] using this
+  have hX' : Half.Lim μ X x := ⟨hX, hx, h1⟩
+  exact hX'.mul ⟨hY, hy, h2⟩
 
 private theorem test_mem {V Ω : Set (E d)} {η : E d → ℝ} (h : TestC1 V η) :
     MemLp η 2 (volume.restrict Ω) ∧ ∀ i, MemLp (partialDeriv i η) 2 (volume.restrict Ω) :=
@@ -11894,13 +11759,11 @@ private theorem lim_eq {Ω : Set (E d)} {S : (E d → ℝ) → Prop}
     (h3 : ∀ α i, Tendsto (fun n => eLpNorm (partialDeriv i (η α n) - Dw α i) 2
       (volume.restrict Ω)) atTop (𝓝 0)) :
     ∑ α, ∑ i, ∫ x in Ω, N α i x * Dw α i x = ∑ α, ∫ x in Ω, f α x * w α x := by
-  have z {g : E d → ℝ} : Tendsto (fun _ : ℕ => eLpNorm (g - g) 2 (volume.restrict Ω)) atTop
-      (𝓝 0) := by simp
   have t1 := tendsto_finsetSum Finset.univ fun α (_ : α ∈ Finset.univ) =>
     tendsto_finsetSum Finset.univ fun i (_ : i ∈ Finset.univ) =>
-      pair_tendsto (fun _ => hN α i) (fun n => (hS _ (h1 α n)).2 i) (hN α i) (hD α i) z (h3 α i)
+      Sigma.l2_pair (hN α i) (fun n => (hS _ (h1 α n)).2 i) (hD α i) (h3 α i)
   have t2 := tendsto_finsetSum Finset.univ fun α (_ : α ∈ Finset.univ) =>
-    pair_tendsto (fun _ => hf α) (fun n => (hS _ (h1 α n)).1) (hf α) (hw α) z (h2 α)
+    Sigma.l2_pair (hf α) (fun n => (hS _ (h1 α n)).1) (hw α) (h2 α)
   exact tendsto_nhds_unique (t1.congr fun n => h _ fun α => h1 α n) t2
 
 private theorem memLp_comb {μ : Measure (E d)} (c : Fin d → Fin d → ℝ)
@@ -12615,8 +12478,7 @@ private theorem mem_X_iff {y : Y Ω} : y ∈ X Ω ↔
     exact h6.congr fun n => eLpNorm_congr_ae ((hz n c).symm.sub .rfl)
 
 private theorem inner_H (f g : H Ω) : inner ℝ f g = ∫ x in Ω, f x * g x := by
-  rw [L2.inner_def]
-  exact integral_congr_ae (.of_forall fun x => by simp [mul_comm])
+  exact Basic.inner_of_ae_eq f g (ae_eq_refl _) (ae_eq_refl _)
 
 private theorem inner_Y (y z : Y Ω) : inner ℝ y z = ∑ α, inner ℝ (y (.inl α)) (z (.inl α)) +
     ∑ α, ∑ i, inner ℝ (y (.inr (α, i))) (z (.inr (α, i))) := by
@@ -13084,8 +12946,7 @@ private theorem test_pd_mem {ψ : E d → ℝ} (h : IsTestFunctionOn Ω ψ) (k :
 
 private theorem pair_eq {ψ : E d → ℝ} (h : IsTestFunctionOn Ω ψ) (k : Fin d) (f : H Ω) :
     ∫ y in Ω, f y * partialDeriv k ψ y = inner ℝ f ((test_pd_mem h k).toLp _) := by
-  rw [inner_H]
-  exact integral_congr_ae ((test_pd_mem h k).coeFn_toLp.mono fun x hx => by simp only [hx])
+  exact (Basic.inner_of_ae_eq f _ (ae_eq_refl _) (test_pd_mem h k).coeFn_toLp).symm
 
 private theorem h2ball_zero {r : ℝ} (hr : 0 ≤ r) : (0 : X Ω) ∈ h2ball Ω r := by
   refine ⟨by simpa using hr, fun i j k ψ hψ => ?_⟩
@@ -13234,32 +13095,15 @@ private theorem nrm_mul_le {b f : E d → ℝ} {c : ℝ} (hc : 0 ≤ c)
 private theorem weak_sum {ι : Type*} (s : Finset ι) {f : ι → E d → ℝ}
     {Df : ι → Fin d → E d → ℝ} (h : ∀ a ∈ s, IsH1 Ω (f a) (Df a)) :
     IsH1 Ω (fun x => ∑ a ∈ s, f a x) (fun j x => ∑ a ∈ s, Df a j x) := by
-  refine ⟨memLp_finsetSum _ fun a ha => (h a ha).1, fun j =>
-    ⟨memLp_finsetSum _ fun a ha => ((h a ha).2 j).1, fun φ hφ => ?_⟩⟩
-  have hφm : MemLp φ 2 (volume.restrict Ω) :=
-    (hφ.1.continuous.memLp_of_hasCompactSupport hφ.2.1).restrict _
-  have i1 : ∀ a ∈ s, Integrable (fun x => f a x * partialDeriv j φ x) (volume.restrict Ω) :=
-    fun a ha => (h a ha).1.integrable_mul (test_pd_mem hφ j)
-  have i2 : ∀ a ∈ s, Integrable (fun x => Df a j x * φ x) (volume.restrict Ω) :=
-    fun a ha => ((h a ha).2 j).1.integrable_mul hφm
-  simp only [Finset.sum_mul]
-  rw [integral_finsetSum _ i1, integral_finsetSum _ i2, ← Finset.sum_neg_distrib]
-  exact Finset.sum_congr rfl fun a ha => ((h a ha).2 j).2 φ hφ
+  exact Reg.isH1_sum s h
 
 private theorem weak_smul {f : E d → ℝ} {Df : Fin d → E d → ℝ} (h : IsH1 Ω f Df) (c : ℝ) :
     IsH1 Ω (fun x => c * f x) (fun j x => c * Df j x) := by
-  refine ⟨h.1.const_mul c, fun j => ⟨(h.2 j).1.const_mul c, fun φ hφ => ?_⟩⟩
-  simp only [mul_assoc]
-  rw [integral_const_mul, integral_const_mul, (h.2 j).2 φ hφ, mul_neg]
+  exact Reg.isH1_smul c h
 
 private theorem weak_add {f g : E d → ℝ} {Df Dg : Fin d → E d → ℝ} (h : IsH1 Ω f Df)
     (h' : IsH1 Ω g Dg) : IsH1 Ω (fun x => f x + g x) (fun j x => Df j x + Dg j x) := by
-  simpa [Fin.sum_univ_two] using weak_sum (Ω := Ω) (Finset.univ : Finset (Fin 2))
-    (f := ![f, g]) (Df := ![Df, Dg]) (by
-      intro a _
-      fin_cases a
-      · exact h
-      · exact h')
+  exact Reg.isH1_add h h'
 
 /-- Product of a bounded nonlinear coefficient and an `H¹` function. -/
 private theorem mul_grad (D : C2Domain d) (hd : d = 2 ∨ d = 3) {B : ℝ → ℝ → ℝ}
@@ -14610,12 +14454,7 @@ private theorem tendsto_pairing {Ω : Set (E d)} {η : ℕ → E d → ℝ} {f v
     (hη : ∀ n, MemLp (η n) 2 (volume.restrict Ω))
     (h : Tendsto (fun n => eLpNorm (η n - v) 2 (volume.restrict Ω)) atTop (𝓝 0)) :
     Tendsto (fun n => ∫ x in Ω, f x * η n x) atTop (𝓝 (∫ x in Ω, f x * v x)) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have h1 : Tendsto (fun n => nrm Ω f * nrm Ω (η n - v)) atTop (𝓝 0) := by
-    simpa [nrm] using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h).const_mul (nrm Ω f)
-  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) h1
-  rw [← integral_sub (int_mul hf (hη n)) (int_mul hf hv), Real.norm_eq_abs]
-  simpa [mul_sub] using abs_integral_mul_le hf ((hη n).sub hv)
+  exact Sigma.l2_pair hf hη hv h
 
 /-- Testing the equation at a fixed time with the solution bounds the gradient. -/
 private theorem slice_grad (D : C2Domain d) (hd : 0 < d) {v g : E d → ℝ} {Dv : Fin d → E d → ℝ}
