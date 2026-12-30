@@ -12,6 +12,7 @@ Thus $16^n N_n$ bounds the multiplicity, the number of selected balls containing
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [A dimension bound for common-point ball families](../geometry-of-centered-ball-coverings/a-dimension-bound-for-common-point-ball-families.md): the number $N_n$, with the balls closed and of positive radii.
 
 ## Proof sketch
 
@@ -23,10 +24,6 @@ Fix $z$ and a stage $j$. For each selected ball containing $z$, take the open ba
 
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): a ball of radius $r$ has volume proportional to $r^n$.
 - [Finite additivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): sum the volumes of a finite selection of the disjoint subballs.
-
-## Expansion
-
-Supply the common-point bound $N_n$ of Lemma 4.5 (pp. 89–90) for mutually center-excluding closed balls. The within-stage volume argument and the cross-stage exclusion play different roles.
 
 ## Sources
 
