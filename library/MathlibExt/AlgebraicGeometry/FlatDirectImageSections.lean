@@ -83,17 +83,12 @@ private theorem lTensor_exact_of_isBaseChange {β₀ : M₀ →ₗ[A] N₀} {β�
     (d₀ : M₀ →ₗ[A] M₁) (D₀ : N₀ →ₗ[Ω] N₁) (hD₀ : ∀ m, D₀ (β₀ m) = β₁ (d₀ m))
     (d₁ : M₁ →ₗ[A] M₂) (D₁ : N₁ →ₗ[Ω] N₂) (hD₁ : ∀ m, D₁ (β₁ m) = β₂ (d₁ m))
     (h : Function.Exact D₀ D₁) : Function.Exact (d₀.lTensor Ω) (d₁.lTensor Ω) := by
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨y, hy⟩ := (h (h₁.equiv x)).1 (by
-      rw [← equiv_lTensor h₁ h₂ d₁ D₁ hD₁, hx, map_zero])
-    refine ⟨h₀.equiv.symm y, h₁.equiv.injective ?_⟩
-    rw [equiv_lTensor h₀ h₁ d₀ D₀ hD₀, LinearEquiv.apply_symm_apply, hy]
-  · rintro ⟨y, rfl⟩
-    apply h₂.equiv.injective
-    rw [equiv_lTensor h₁ h₂ d₁ D₁ hD₁, equiv_lTensor h₀ h₁ d₀ D₀ hD₀, map_zero]
-    exact (h _).2 ⟨_, rfl⟩
+  refine (Function.Exact.iff_of_ladder_addEquiv h₀.equiv.toAddEquiv h₁.equiv.toAddEquiv
+    h₂.equiv.toAddEquiv (f₁₂ := (d₀.lTensor Ω).toAddMonoidHom)
+    (f₂₃ := (d₁.lTensor Ω).toAddMonoidHom) (g₁₂ := D₀.toAddMonoidHom)
+    (g₂₃ := D₁.toAddMonoidHom) ?_ ?_).mp h
+  · exact AddMonoidHom.ext fun x => (equiv_lTensor h₀ h₁ d₀ D₀ hD₀ x).symm
+  · exact AddMonoidHom.ext fun x => (equiv_lTensor h₁ h₂ d₁ D₁ hD₁ x).symm
 
 end BaseChange
 
@@ -237,33 +232,17 @@ private theorem exact_iff {M : Y.Modules} {t : ι → Γ(M, ⊤)} (ht : ∀ a, I
     rw [hθ', map_sum, Finset.sum_smul]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [restr_smul, mul_smul, hx]
-  constructor
-  · rintro ⟨h1, h2⟩
-    constructor
-    · intro v w hvw
-      apply h1
-      rw [hD₀, hD₀]
-      exact congrArg θ hvw
-    · intro m
-      obtain ⟨v, hv⟩ := (h2 (θ m)).1 ((hker _).2 ⟨m, rfl⟩)
-      rw [hD₀] at hv
-      exact ⟨v, hθinj hv⟩
-  · rintro ⟨h1, h2⟩
-    constructor
-    · intro v w hvw
-      rw [hD₀, hD₀] at hvw
-      exact h1 (hθinj hvw)
-    · intro f
-      constructor
-      · intro hf
-        obtain ⟨m, hm⟩ := (hker f).1 hf
-        obtain ⟨v, hv⟩ := h2 m
-        refine ⟨v, ?_⟩
-        rw [hD₀, ← hm]
-        exact congrArg θ hv
-      · rintro ⟨v, rfl⟩
-        rw [hD₀]
-        exact (hker _).2 ⟨_, rfl⟩
+  let φ := fun v : κ → R => ∑ i, σ (v i) • s i
+  have hcomp : ⇑(D₀ σ hW x) = θ ∘ φ := funext hD₀
+  rw [hcomp]
+  refine and_congr (hθinj.of_comp_iff φ) ?_
+  calc
+    Function.Exact (θ ∘ φ) (D₁ σ hW g) ↔ Set.range θ = Set.range (θ ∘ φ) := by
+      rw [Set.ext_iff]
+      exact forall_congr' fun f => iff_congr (hker f) Iff.rfl
+    _ ↔ Function.Surjective φ := by
+      rw [Set.range_comp, ← Set.image_univ (f := θ), Set.image_eq_image hθinj, eq_comm,
+        Set.range_eq_univ]
 
 end Complex
 
@@ -318,8 +297,13 @@ private noncomputable def st {W : C.Opens} (e : W ≤ π ⁻¹ᵁ V) : Γ(T, V) 
 /-- functions on `W` as an algebra over the functions on `V` -/
 private noncomputable abbrev Fn {W : C.Opens} (e : W ≤ π ⁻¹ᵁ V) : Type u := Fg (π.app V).hom e
 
-private theorem flat_Fn [Flat π] (hV : IsAffineOpen V) {W : C.Opens} (hW : IsAffineOpen W)
-    (e : W ≤ π ⁻¹ᵁ V) : Module.Flat Γ(T, V) (Fn π e) := Flat.flat_appLE π hV hW e
+/-- For a flat morphism `π : C ⟶ T`, an affine open `V` of `T` and a finite family of affine
+opens of `C` contained in `π⁻¹V`, the product of their rings of functions is flat over `Γ(T, V)`. -/
+private theorem flat_pi_Fn [Flat π] (hV : IsAffineOpen V) {ι : Type} [Finite ι] {W : ι → C.Opens}
+    (hW : ∀ a, IsAffineOpen (W a)) (e : ∀ a, W a ≤ π ⁻¹ᵁ V) :
+    Module.Flat Γ(T, V) (∀ a, Fn π (e a)) := by
+  have : ∀ a, Module.Flat Γ(T, V) (Fn π (e a)) := fun a => π.flat_appLE hV (hW a) (e a)
+  exact flat_pi _
 
 private theorem isAffineOpen_inf [IsSeparated π] (hV : IsAffineOpen V) {W W' : C.Opens}
     (hW : IsAffineOpen W) (hW' : IsAffineOpen W') (e : W ≤ π ⁻¹ᵁ V) (e' : W' ≤ π ⁻¹ᵁ V) :
@@ -367,13 +351,7 @@ private noncomputable def pt : Spec (.of Ω) ⟶ T :=
   Spec.map (CommRingCat.ofHom (algebraMap Γ(T, V) Ω)) ≫ hV.fromSpec
 
 private theorem pt_preimage : (⊤ : (Spec (.of Ω)).Opens) ≤ pt Ω hV ⁻¹ᵁ V := by
-  intro x _
-  change hV.fromSpec (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, V) Ω)) x) ∈ V
-  have h := hV.range_fromSpec
-  have h1 : hV.fromSpec (Spec.map (CommRingCat.ofHom (algebraMap Γ(T, V) Ω)) x) ∈
-    Set.range hV.fromSpec := ⟨_, rfl⟩
-  rw [h] at h1
-  exact h1
+  simp [pt]
 
 private theorem pt_appLE : (pt Ω hV).appLE V ⊤ (pt_preimage Ω hV) =
     CommRingCat.ofHom (algebraMap Γ(T, V) Ω) ≫ (Scheme.ΓSpecIso (.of Ω)).inv := by
@@ -514,18 +492,14 @@ private theorem bc₁ : IsBaseChange Ω (LinearMap.pi fun a : ι =>
 private theorem bc₂ : IsBaseChange Ω (LinearMap.pi fun ab : ι × ι =>
     (bc π Ω hV (aff₂ π hV hW hWaff ab.1 ab.2) (inf_le_left.trans (hW ab.1))).toLinearMap ∘ₗ
       LinearMap.proj ab) :=
-  IsBaseChange.pi (fun ab : ι × ι =>
-    (bc π Ω hV (aff₂ π hV hW hWaff ab.1 ab.2) (inf_le_left.trans (hW ab.1))).toLinearMap) fun ab =>
-      isBaseChange_bc π Ω hV (aff₂ π hV hW hWaff ab.1 ab.2) (inf_le_left.trans (hW ab.1))
+  bc₁ π hV (fun ab : ι × ι => inf_le_left.trans (hW ab.1)) Ω
+    (fun ab => aff₂ π hV hW hWaff ab.1 ab.2)
 
 private theorem bc₃ : IsBaseChange Ω (LinearMap.pi fun q : ι × ι × ι =>
     (bc π Ω hV (aff₃ π hV hW hWaff q.1 q.2.1 q.2.2)
       ((inf_le_left.trans inf_le_left).trans (hW q.1))).toLinearMap ∘ₗ LinearMap.proj q) :=
-  IsBaseChange.pi (fun q : ι × ι × ι =>
-    (bc π Ω hV (aff₃ π hV hW hWaff q.1 q.2.1 q.2.2)
-      ((inf_le_left.trans inf_le_left).trans (hW q.1))).toLinearMap) fun q =>
-        isBaseChange_bc π Ω hV (aff₃ π hV hW hWaff q.1 q.2.1 q.2.2)
-          ((inf_le_left.trans inf_le_left).trans (hW q.1))
+  bc₁ π hV (fun q : ι × ι × ι => (inf_le_left.trans inf_le_left).trans (hW q.1)) Ω
+    (fun q => aff₃ π hV hW hWaff q.1 q.2.1 q.2.2)
 
 omit [Finite ι] [IsSeparated π] in
 private theorem fibre₀ (x : κ → ∀ a, Γ(C, W a)) (v : κ → Γ(T, V)) :
@@ -589,13 +563,9 @@ private theorem rel_exact₂ (x : κ → ∀ a, Γ(C, W a)) (g : ∀ a b, Γ(C, 
       Function.Injective (D₀Ω π hV Ω x) ∧ Function.Exact (D₀Ω π hV Ω x) (D₁Ω π hV Ω g)) :
     Function.Injective (D₀ (π.app V).hom hW x) ∧
       Function.Exact (D₀ (π.app V).hom hW x) (D₁ (π.app V).hom hW g) := by
-  have : ∀ a, Module.Flat Γ(T, V) (Fn π (hW a)) := fun a => flat_Fn π hV (hWaff a) (hW a)
-  have : ∀ ab : ι × ι, Module.Flat Γ(T, V)
-      (Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1))) := fun ab =>
-    flat_Fn π hV (aff₂ π hV hW hWaff ab.1 ab.2) _
-  have : Module.Flat Γ(T, V) (∀ a, Fn π (hW a)) := flat_pi _
-  have : Module.Flat Γ(T, V) (∀ ab : ι × ι,
-      Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1))) := flat_pi _
+  have := flat_pi_Fn π hV hWaff hW
+  have := flat_pi_Fn π hV (fun ab : ι × ι => aff₂ π hV hW hWaff ab.1 ab.2)
+    (fun ab => inf_le_left.trans (hW ab.1))
   have : Module.Flat Γ(T, V) (κ → Γ(T, V)) := flat_pi _
   refine Module.Flat.injective_and_exact_of_isAlgClosed (D₀ (π.app V).hom hW x)
     (D₁ (π.app V).hom hW g) hzero fun Ω _ _ _ => ?_
@@ -616,20 +586,11 @@ private theorem rel_exact₃ (x : κ → ∀ a, Γ(C, W a)) (g : ∀ a b, Γ(C, 
       Function.Injective (D₀Ω π hV Ω x) ∧ Function.Exact (D₀Ω π hV Ω x) (D₁Ω π hV Ω g) ∧
         Function.Exact (D₁Ω π hV Ω g) (D₂Ω π hV W Ω)) :
     Function.Exact (D₁ (π.app V).hom hW g) (D₂ (π.app V).hom hW) := by
-  have : ∀ a, Module.Flat Γ(T, V) (Fn π (hW a)) := fun a => flat_Fn π hV (hWaff a) (hW a)
-  have : ∀ ab : ι × ι, Module.Flat Γ(T, V)
-      (Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1))) := fun ab =>
-    flat_Fn π hV (aff₂ π hV hW hWaff ab.1 ab.2) _
-  have : ∀ q : ι × ι × ι, Module.Flat Γ(T, V)
-      (Fn π (((inf_le_left : (W q.1 ⊓ W q.2.1) ⊓ W q.2.2 ≤ W q.1 ⊓ W q.2.1).trans
-        inf_le_left).trans (hW q.1))) := fun q =>
-    flat_Fn π hV (aff₃ π hV hW hWaff q.1 q.2.1 q.2.2) _
-  have : Module.Flat Γ(T, V) (∀ a, Fn π (hW a)) := flat_pi _
-  have : Module.Flat Γ(T, V) (∀ ab : ι × ι,
-      Fn π ((inf_le_left : W ab.1 ⊓ W ab.2 ≤ W ab.1).trans (hW ab.1))) := flat_pi _
-  have : Module.Flat Γ(T, V) (∀ q : ι × ι × ι,
-      Fn π (((inf_le_left : (W q.1 ⊓ W q.2.1) ⊓ W q.2.2 ≤ W q.1 ⊓ W q.2.1).trans
-        inf_le_left).trans (hW q.1))) := flat_pi _
+  have := flat_pi_Fn π hV hWaff hW
+  have := flat_pi_Fn π hV (fun ab : ι × ι => aff₂ π hV hW hWaff ab.1 ab.2)
+    (fun ab => inf_le_left.trans (hW ab.1))
+  have := flat_pi_Fn π hV (fun q : ι × ι × ι => aff₃ π hV hW hWaff q.1 q.2.1 q.2.2)
+    (fun q => (inf_le_left.trans inf_le_left).trans (hW q.1))
   have : Module.Flat Γ(T, V) (κ → Γ(T, V)) := flat_pi _
   refine Module.Flat.exact_of_isAlgClosed (D₀ (π.app V).hom hW x) (D₁ (π.app V).hom hW g)
     (D₂ (π.app V).hom hW) hzero hzero' fun Ω _ _ _ => ?_
