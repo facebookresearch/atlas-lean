@@ -14,14 +14,6 @@ The infected compartments are $x = (E_J, I_{AJ}, I_{SJ}, E_A, I_{AA}, I_{SA}, E_
 
 The source writes this sum in the factored form $(\mathcal R_{JM}+\mathcal R_{AM}+\mathcal R_{SM})\mathcal R_{MH}$ of its Eq. (18) by moving the product of all human stage rates into its $\mathcal R_{MH}$; its individual factors are therefore not the counts its text names.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. B. Agusto, S. Easley, K. Freeman, M. Thomas, "Mathematical model of three age-structured transmission dynamics of chikungunya virus", Computational and Mathematical Methods in Medicine 2016 (2016) 4320514, Section 2 (system (10)), Section 3.1, Lemmas 1–2, Eq. (18), <https://doi.org/10.1155/2016/4320514>, PMCID PMC4835678.
