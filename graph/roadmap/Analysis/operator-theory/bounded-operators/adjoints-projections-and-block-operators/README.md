@@ -16,3 +16,4 @@ Adjoints of bounded operators between Hilbert spaces and their restrictions to i
 - [Essential Restriction Norm](norm-dom-restrict-cod-restrict-eq-of-ran.md)
 - [Operators on orthogonal sums and their blocks](orthogonal-sum/README.md)
 - [Restricting adjoints and normal operators to invariant subspaces](restrict/README.md)
+- [Gram factorization of a positive operator through its square root by isometries](gram-factorization-through-the-square-root.md)
