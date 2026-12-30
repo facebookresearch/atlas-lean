@@ -333,65 +333,20 @@ theorem substAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c)
 occur in it. -/
 theorem mem_range_liftAt_iff {Atom : Type u} {c : ℕ} {b : SOProposition Atom} :
     b ∈ Set.range (liftAt c) ↔ b.occursFree c = false := by
-  have hlift : ∀ (b' : SOProposition Atom) (k : ℕ), (b'.liftAt k).occursFree k = false := by
-    intro b'
-    induction b' with
-    | tvar i => intro k; by_cases h : i < k <;> simp [liftAt, occursFree, h] <;> omega
-    | tvarDual i => intro k; by_cases h : i < k <;> simp [liftAt, occursFree, h] <;> omega
-    | _ => intro k; simp_all [liftAt, occursFree]
   constructor
-  · rintro ⟨b', rfl⟩
-    exact hlift b' c
-  · intro hb
+  · rintro ⟨b, rfl⟩
     induction b generalizing c with
-    | tvar i =>
+    | tvar i | tvarDual i => by_cases h : i < c <;> simp [liftAt, occursFree, h] <;> omega
+    | _ => simp_all [liftAt, occursFree]
+  · intro hb
+    -- Substitution closes the gap at `c` without ever inserting its replacement.
+    refine ⟨b.substAt c one, ?_⟩
+    induction b generalizing c with
+    | tvar i | tvarDual i =>
       have hi : i ≠ c := by simpa [occursFree] using hb
-      by_cases h : i < c
-      · exact ⟨tvar i, by simp [liftAt, h]⟩
-      · exact ⟨tvar (i - 1), by simp [liftAt, show ¬ i - 1 < c by omega]; omega⟩
-    | tvarDual i =>
-      have hi : i ≠ c := by simpa [occursFree] using hb
-      by_cases h : i < c
-      · exact ⟨tvarDual i, by simp [liftAt, h]⟩
-      · exact ⟨tvarDual (i - 1), by simp [liftAt, show ¬ i - 1 < c by omega]; omega⟩
-    | atom x => exact ⟨atom x, rfl⟩
-    | atomDual x => exact ⟨atomDual x, rfl⟩
-    | one => exact ⟨one, rfl⟩
-    | zero => exact ⟨zero, rfl⟩
-    | top => exact ⟨top, rfl⟩
-    | bot => exact ⟨bot, rfl⟩
-    | tensor a b iha ihb =>
-      simp only [occursFree, Bool.or_eq_false_iff] at hb
-      obtain ⟨a', rfl⟩ := iha hb.1
-      obtain ⟨b', rfl⟩ := ihb hb.2
-      exact ⟨tensor a' b', rfl⟩
-    | parr a b iha ihb =>
-      simp only [occursFree, Bool.or_eq_false_iff] at hb
-      obtain ⟨a', rfl⟩ := iha hb.1
-      obtain ⟨b', rfl⟩ := ihb hb.2
-      exact ⟨parr a' b', rfl⟩
-    | oplus a b iha ihb =>
-      simp only [occursFree, Bool.or_eq_false_iff] at hb
-      obtain ⟨a', rfl⟩ := iha hb.1
-      obtain ⟨b', rfl⟩ := ihb hb.2
-      exact ⟨oplus a' b', rfl⟩
-    | «with» a b iha ihb =>
-      simp only [occursFree, Bool.or_eq_false_iff] at hb
-      obtain ⟨a', rfl⟩ := iha hb.1
-      obtain ⟨b', rfl⟩ := ihb hb.2
-      exact ⟨.with a' b', rfl⟩
-    | bang a ih =>
-      obtain ⟨a', rfl⟩ := ih (by simpa [occursFree] using hb)
-      exact ⟨bang a', rfl⟩
-    | quest a ih =>
-      obtain ⟨a', rfl⟩ := ih (by simpa [occursFree] using hb)
-      exact ⟨quest a', rfl⟩
-    | ex b ih =>
-      obtain ⟨b', rfl⟩ := ih (c := c + 1) (by simpa [occursFree] using hb)
-      exact ⟨ex b', rfl⟩
-    | all b ih =>
-      obtain ⟨b', rfl⟩ := ih (c := c + 1) (by simpa [occursFree] using hb)
-      exact ⟨all b', rfl⟩
+      simp [substAt, liftAt, hi]
+      split_ifs <;> omega
+    | _ => simp_all [occursFree, substAt, liftAt]
 
 /-- The embedding commutes with duality. -/
 theorem ofCLL_dual {Atom : Type u} (a : Cslib.Logic.CLL.Proposition Atom) :
