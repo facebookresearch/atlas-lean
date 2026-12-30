@@ -11,8 +11,8 @@ public import Domains.Economics.Actuarial.LundbergStockInvestment
 public import MathlibExt.Probability.Process.PoissonProcess
 public import Mathlib.Probability.Moments.Basic
 public import Mathlib.Topology.Instances.EReal.Lemmas
+import MathlibExt.Probability.Independence.BlockFunctions
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
 
 /-!
@@ -83,15 +83,6 @@ private theorem comap_coe_nhdsLT_neBot_and_eventually {R : EReal} (hR : (0 : ERe
   · filter_upwards [preimage_mem_comap h1] with r hr
     exact ⟨EReal.coe_pos.1 hr.1, hr.2⟩
 
-/-- An event that holds almost surely has positive probability. -/
-private theorem measure_setOf_pos_of_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {p : Ω → Prop} (hp : ∀ᵐ ω ∂P, p ω) : 0 < P {ω | p ω} := by
-  rw [pos_iff_ne_zero]
-  intro h0
-  have hfalse : ∀ᵐ ω ∂P, False := by
-    filter_upwards [hp, measure_eq_zero_iff_ae_notMem.1 h0] with ω h1 h2 using h2 h1
-  exact IsProbabilityMeasure.ne_zero P (by simpa using hfalse)
-
 /-- A random variable that is positive almost surely exceeds some `ε > 0` with positive
 probability. -/
 private theorem exists_pos_measureReal_ge_of_ae_pos {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -106,7 +97,7 @@ private theorem exists_pos_measureReal_ge_of_ae_pos {Ω : Type*} [MeasurableSpac
     intro ω hω
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt (show 0 < Y ω from hω)
     exact Set.mem_iUnion.2 ⟨n, hn.le⟩
-  exact (measure_setOf_pos_of_ae hYpos).ne' (measure_mono_null hsub (measure_iUnion_null hnull))
+  exact frequently_ae_iff.1 hYpos.frequently (measure_mono_null hsub (measure_iUnion_null hnull))
 
 /-- For a claim size that is positive almost surely, with exponential moments below `R` and
 moment generating function blowing up at `R`, the gap `rate (M(r) - 1) - c r - C` is positive
@@ -195,7 +186,7 @@ private theorem exists_unique_root_gap {Ω : Type*} [MeasurableSpace Ω] (P : Me
   have hIconv : Convex ℝ I := hIord.convex
   have h0I : (0 : ℝ) ∈ I := by simpa [hI] using hR
   have hsub : I ⊆ interior (integrableExpSet Y P) := interior_maximal hExp hIopen
-  have hp : 0 < P {ω | 0 < Y ω} := measure_setOf_pos_of_ae hYpos
+  have hp : 0 < P {ω | 0 < Y ω} := pos_iff_ne_zero.2 (frequently_ae_iff.1 hYpos.frequently)
   have hM : StrictConvexOn ℝ I (mgf Y P) := by
     apply strictConvexOn_of_deriv2_pos hIconv (continuousOn_mgf.mono hsub)
     intro r hr
@@ -356,32 +347,6 @@ private theorem pi_ruin_le {E : Type*} [MeasurableSpace E] {r : ℝ} (hr : 0 < r
             ∫⁻ e, ENNReal.ofReal (Real.exp (-r * g e)) ∂μ 0 := lintegral_const_mul _ hmeas
       _ ≤ ENNReal.ofReal (Real.exp (-r * y)) := mul_le_of_le_one_right zero_le (hμ 0)
 
-/-- Disjoint blocks of an independent family are independent: if `f` is injective, the vectors
-`(X (f ⟨j, l⟩))_l` indexed by `j` are independent. -/
-private theorem iIndepFun_blocks {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hXmeas : ∀ i, Measurable (X i))
-    (hXind : iIndepFun X P) {κ : ι → Type*} (f : (Σ j, κ j) → ℕ)
-    (hf : Function.Injective f) :
-    iIndepFun (fun j ω (l : κ j) ↦ X (f ⟨j, l⟩) ω) P := by
-  have hflat := hXind.precomp hf
-  have hmflat : ∀ p, Measurable (X (f p)) := fun p ↦ hXmeas _
-  refine (iIndepFun_iff_map_fun_eq_infinitePi_map
-    (fun j ↦ Measurable.of_eval fun l ↦ hXmeas (f ⟨j, l⟩))).2 ?_
-  calc P.map (fun ω j (l : κ j) ↦ X (f ⟨j, l⟩) ω)
-      = (P.map (fun ω (p : Σ j, κ j) ↦ X (f p) ω)).map
-          (MeasurableEquiv.piCurry (fun j (_ : κ j) ↦ ℝ)) := by
-        rw [Measure.map_map (MeasurableEquiv.measurable _) (Measurable.of_eval hmflat)]
-        rfl
-    _ = Measure.infinitePi (fun j ↦ Measure.infinitePi fun l ↦ P.map (X (f ⟨j, l⟩))) := by
-        rw [hflat.map_fun_eq_infinitePi_map hmflat]
-        exact Measure.infinitePi_map_piCurry (fun j l ↦ P.map (X (f ⟨j, l⟩)))
-    _ = Measure.infinitePi (fun j ↦ P.map (fun ω (l : κ j) ↦ X (f ⟨j, l⟩) ω)) := by
-        congr 1
-        funext j
-        have hinj : Function.Injective (fun l : κ j ↦ f ⟨j, l⟩) := fun l l' h ↦ by
-          simpa using hf h
-        exact ((hXind.precomp hinj).map_fun_eq_infinitePi_map fun l ↦ hXmeas _).symm
-
 /-- The total of a block of `m` consecutive i.i.d. claims has the law of the total of the first
 `m` claims. -/
 private theorem map_sum_shift {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -439,9 +404,8 @@ private theorem measure_blocks {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     · have : l = l' := Fin.ext (by simpa [f] using h)
       rw [this]
     · exact absurd h (key ⟨j', l'⟩ ⟨j, l⟩ hjj).ne'
-  have hblk := (iIndepFun_blocks hXmeas hXind f hf).comp
-    (fun j (y : Fin (m j) → ℝ) ↦ ∑ l, y l)
-    (fun j ↦ Finset.measurable_sum _ fun l _ ↦ measurable_pi_apply l)
+  have hblk := iIndepFun_block_functions (fun j l ↦ hXmeas (f ⟨j, l⟩)) (hXind.precomp hf)
+    (fun _ y ↦ ∑ l, y l) (fun j ↦ Finset.measurable_sum _ fun l _ ↦ measurable_pi_apply l)
   have hset : {ω | ∀ j : Fin n, ∑ i ∈ Finset.range (c j.succ), X i ω -
         ∑ i ∈ Finset.range (c j.castSucc), X i ω ∈ s j} =
       ⋂ j, (fun ω ↦ ∑ l : Fin (m j), X (c j.castSucc + l) ω) ⁻¹' s j := by
