@@ -1,0 +1,17 @@
+# No positive equilibrium when peak recruitment is low
+
+Let $\alpha,\beta,a,b,K>0$ be real numbers with $a>be^{-K}$, let $\overline p\in(0,1)$ and let $P=\ln(1/\overline p)$. In the model of a [mature population with delayed recruitment](mature-population-with-delayed-recruitment.md) with maturation delay $\tau\in\mathbb N_0$, the recruitment factor is
+
+$$m(\tau)=\big(a-be^{-K(\tau+1)}\big)\,\overline p^{\,\tau+1},$$
+
+and a *positive equilibrium* is a number $N>0$ with $N=\frac{N}{1+\alpha+\beta N}+m(\tau)N$.
+
+If
+
+$$\Big(\frac{aP}{b(P+K)}\Big)^{P/K}\frac{aK}{P+K}\le\frac{\alpha}{1+\alpha},$$
+
+then no maturation delay $\tau\in\mathbb N_0$ with $m(\tau)<1$ has a positive equilibrium. The case of equality is included.
+
+## Sources
+
+- C. J. Greyson-Gaito, S. H. Streipert, G. S. K. Wolkowicz, "Adding a fecundity-survival trade-off to a discrete population model with maturation delay", *Mathematical Biosciences* 400 (2026), 109767, Section 3 (model (EqT1BH)), Theorems 8, 9, 11, 12, 13, 21 and 22, <https://doi.org/10.1016/j.mbs.2026.109767> (preprint arXiv:2507.18765).
