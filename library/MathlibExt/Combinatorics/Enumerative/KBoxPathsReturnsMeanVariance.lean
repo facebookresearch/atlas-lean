@@ -92,54 +92,24 @@ private theorem coeff_dyckGF_pow_mul {k m N : ℕ} (hk : 1 ≤ k) (hN : 0 < N) :
   rw [hexp, coeff_C_mul, coeff_one_add_X_pow] at hlag
   exact hlag
 
-/-- **Raney coefficient formula.** For $m \ge 1$, the coefficient of $x^N$ in
+/-- For positive naturals `d` and `N` and rationals `c` and `m`, the formula
+`c = m / d * C(d, N)` is equivalent to `N * c = m * C(d - 1, N - 1)`. -/
+private theorem eq_div_mul_choose_iff {d N : ℕ} (hd : 0 < d) (hN : 0 < N) {c m : ℚ} :
+    c = m / d * d.choose N ↔ (N : ℚ) * c = m * (d - 1).choose (N - 1) := by
+  have h := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
+  rw [Nat.sub_add_cancel hd, Nat.sub_add_cancel hN] at h
+  rw [← mul_right_inj' (show (N : ℚ) ≠ 0 by positivity), mul_comm (N : ℚ) (m / d * _),
+    mul_assoc, ← Nat.cast_mul, ← h, Nat.cast_mul, ← mul_assoc, div_mul_cancel₀ _ (by positivity)]
+
+/-- **Raney coefficient formula.** For $k, m \ge 1$, the coefficient of $x^N$ in
 $G_{k+1}^m$ is $\frac{m}{(k+2)N + m} \binom{(k+2)N + m}{N}$. -/
 private theorem coeff_dyckGF_pow {k m N : ℕ} (hk : 1 ≤ k) (hm : 0 < m) :
     coeff N (dyckGF (k + 1) ^ m) =
-      (m : ℚ) / ((k + 2) * N + m) * (((k + 2) * N + m).choose N : ℚ) := by
-  cases N with
-  | zero =>
-    have h0 : coeff 0 (dyckGF (k + 1) ^ m) = 1 := by
-      rw [coeff_zero_eq_constantCoeff_apply, map_pow, constantCoeff_dyckGF hk,
-        one_pow]
-    rw [h0]
-    simp [hm.ne']
-  | succ N =>
-    have hden : ((k : ℚ) + 2) * ((N + 1 : ℕ) : ℚ) + (m : ℚ) ≠ 0 := by positivity
-    have hlag := coeff_dyckGF_pow_mul (k := k) (m := m) (N := N + 1) hk (Nat.succ_pos N)
-    simp only [Nat.add_sub_cancel] at hlag
-    have hchoose : (((k + 2) * (N + 1) + m : ℕ) : ℚ) *
-          ((((k + 2) * (N + 1) + m - 1).choose N : ℕ) : ℚ) =
-        ((N + 1 : ℕ) : ℚ) * ((((k + 2) * (N + 1) + m).choose (N + 1) : ℕ) : ℚ) := by
-      have h := Nat.add_one_mul_choose_eq ((k + 2) * (N + 1) + m - 1) N
-      have he : (k + 2) * (N + 1) + m - 1 + 1 = (k + 2) * (N + 1) + m := by omega
-      rw [he] at h
-      have h' : ((k + 2) * (N + 1) + m) * ((k + 2) * (N + 1) + m - 1).choose N =
-          (N + 1) * ((k + 2) * (N + 1) + m).choose (N + 1) := h.trans (mul_comm _ _)
-      exact_mod_cast h'
-    rw [div_mul_eq_mul_div, eq_comm, div_eq_iff hden]
-    have h3 : ((N + 1 : ℕ) : ℚ) * (coeff (N + 1) (dyckGF (k + 1) ^ m) *
-          (((k + 2) * (N + 1) + m : ℕ) : ℚ)) =
-        ((N + 1 : ℕ) : ℚ) * ((m : ℚ) * ((((k + 2) * (N + 1) + m).choose (N + 1) : ℕ) : ℚ)) := by
-      calc ((N + 1 : ℕ) : ℚ) * (coeff (N + 1) (dyckGF (k + 1) ^ m) *
-              (((k + 2) * (N + 1) + m : ℕ) : ℚ))
-          = (((N + 1 : ℕ) : ℚ) * coeff (N + 1) (dyckGF (k + 1) ^ m)) *
-              (((k + 2) * (N + 1) + m : ℕ) : ℚ) := by ring
-        _ = ((m : ℚ) * ((((k + 2) * (N + 1) + m - 1).choose N : ℕ) : ℚ)) *
-              (((k + 2) * (N + 1) + m : ℕ) : ℚ) := by rw [hlag]
-        _ = (m : ℚ) * ((((k + 2) * (N + 1) + m : ℕ) : ℚ) *
-              ((((k + 2) * (N + 1) + m - 1).choose N : ℕ) : ℚ)) := by ring
-        _ = (m : ℚ) * (((N + 1 : ℕ) : ℚ) *
-              ((((k + 2) * (N + 1) + m).choose (N + 1) : ℕ) : ℚ)) := by rw [hchoose]
-        _ = ((N + 1 : ℕ) : ℚ) * ((m : ℚ) *
-              ((((k + 2) * (N + 1) + m).choose (N + 1) : ℕ) : ℚ)) := by ring
-    have hfin : coeff (N + 1) (dyckGF (k + 1) ^ m) *
-          (((k + 2) * (N + 1) + m : ℕ) : ℚ) =
-        (m : ℚ) * ((((k + 2) * (N + 1) + m).choose (N + 1) : ℕ) : ℚ) :=
-      mul_left_cancel₀ (by positivity : ((N + 1 : ℕ) : ℚ) ≠ 0) h3
-    rw [← hfin]
-    push_cast
-    ring
+      (m : ℚ) / ((k + 2) * N + m : ℕ) * (((k + 2) * N + m).choose N : ℚ) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [coeff_zero_eq_constantCoeff_apply, constantCoeff_dyckGF hk, hm.ne']
+  rw [eq_div_mul_choose_iff (by positivity) hN]
+  exact coeff_dyckGF_pow_mul hk hN
 
 /-! ### Differentiating the returns series in the return-marking variable -/
 
@@ -435,20 +405,8 @@ private theorem card_kBoxPaths_rat_succ {k N : ℕ} (hk : 1 ≤ k) :
     ((kBoxPaths k (N + 1)).card : ℚ) =
       ((k + 1 : ℕ) : ℚ) / (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) *
         (((k + 2) * (N + 1) - 1).choose N : ℚ) := by
-  have hcoeff : ((kBoxPaths k (N + 1)).card : ℚ) =
-      coeff N (dyckGF (k + 1) ^ (k + 1)) := by
-    rw [← coeff_eval_returnGF, eval_returnGF hk, coeff_succ_X_mul]
-  have hF := coeff_dyckGF_pow (k := k) (m := k + 1) (N := N) hk (by omega)
-  have e : (k + 2) * N + (k + 1) = (k + 2) * (N + 1) - 1 := by
-    have e2 : (k + 2) * (N + 1) = (k + 2) * N + (k + 2) := by ring
-    omega
-  rw [e] at hF
-  have hcast : (↑k + 2) * (↑N : ℚ) + ↑(k + 1) =
-      (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) := by
-    rw [Nat.cast_sub (by omega : 1 ≤ (k + 2) * (N + 1))]
-    push_cast
-    ring
-  rw [hcoeff, hF, hcast]
+  have e : (k + 2) * N + (k + 1) = (k + 2) * (N + 1) - 1 := by rw [Nat.mul_succ]; rfl
+  rw [← coeff_eval_returnGF, eval_returnGF hk, coeff_succ_X_mul, coeff_dyckGF_pow hk (by omega), e]
 
 /-! ### Extracting exactly one return count -/
 
@@ -534,20 +492,12 @@ Then `d * c = m * C(d, N)`, and if moreover `0 < N`, then `N * c = m * C(d - 1, 
 private theorem mul_eq_of_cast_eq_div_mul_choose {d m N c : ℕ} (hd : 0 < d)
     (hRat : (c : ℚ) = (m : ℚ) / (d : ℚ) * (d.choose N : ℚ)) :
     d * c = m * d.choose N ∧ (0 < N → N * c = m * (d - 1).choose (N - 1)) := by
-  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hd.ne'
-  rw [div_mul_eq_mul_div] at hRat
-  have hcount : d * c = m * d.choose N := by
+  constructor
+  · rw [div_mul_eq_mul_div, eq_div_iff (by positivity)] at hRat
     rw [mul_comm d]
-    exact_mod_cast (eq_div_iff hdQ).mp hRat
-  refine ⟨hcount, fun hN => ?_⟩
-  have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
-  rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
-  apply mul_left_cancel₀ hd.ne'
-  calc
-    d * (N * c) = N * (d * c) := by ring
-    _ = N * (m * d.choose N) := by rw [hcount]
-    _ = m * (d.choose N * N) := by ring
-    _ = d * (m * (d - 1).choose (N - 1)) := by rw [← hc]; ring
+    exact_mod_cast hRat
+  · intro hN
+    exact_mod_cast (eq_div_mul_choose_iff hd hN).mp hRat
 
 /-- **Number of $k$-box paths of size $n$.** Let $k \ge 1$ and $n \ge 1$, and let $f_{k,n}$ be
 the number of $k$-box paths of size $n$. Then
@@ -610,147 +560,53 @@ public theorem kBoxPaths_returns_mean_variance {k n : ℕ} (hk : 1 ≤ k) (hn : 
         ((k + 2) * ((k + 2) * n - 1) * ((2 * k + 1) * (k + 1) * n - 2) * (n - 1) : ℚ) /
           ((k + 1) ^ 2 * ((k + 1) * n + 1) ^ 2 * ((k + 1) * n + 2)) := by
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  -- The central binomial atom.
-  set C0 : ℚ := (((k + 2) * (N + 1) - 1).choose N : ℚ) with hC0
-  have hge : N + 1 ≤ (k + 2) * (N + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  have hA2 : 2 * (N + 1) ≤ (k + 2) * (N + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have hC0pos : 0 < C0 := by
-    rw [hC0]
-    exact_mod_cast Nat.choose_pos (by omega : N ≤ (k + 2) * (N + 1) - 1)
-  have hD1ne : (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) ≠ 0 := by
-    exact_mod_cast (by omega : (k + 2) * (N + 1) - 1 ≠ 0)
-  have hD2ne : (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-  have hD3ne : (((k + 1) * (N + 1) + 2 : ℕ) : ℚ) ≠ 0 := by positivity
-  have hk1ne : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
-  have hk2ne : ((k + 2 : ℕ) : ℚ) ≠ 0 := by positivity
-  have hD1cast : (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) =
-      ((k : ℚ) + 2) * (↑N + 1) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ (k + 2) * (N + 1))]
-    push_cast
-    ring
-  have hD2cast : (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) =
-      ((k : ℚ) + 1) * (↑N + 1) + 1 := by
-    push_cast
-    ring
-  have hD3cast : (((k + 1) * (N + 1) + 2 : ℕ) : ℚ) =
-      ((k : ℚ) + 1) * (↑N + 1) + 2 := by
-    push_cast
-    ring
-  have hSubcast : (((2 * k + 1) * (k + 1) * (N + 1) - 2 : ℕ) : ℚ) =
-      (2 * (k : ℚ) + 1) * ((k : ℚ) + 1) * (↑N + 1) - 2 := by
-    rw [Nat.cast_sub (by
-      calc (2 : ℕ) = 2 * 1 * 1 := by norm_num
-        _ ≤ (2 * k + 1) * (k + 1) * (N + 1) :=
-          Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) (by omega)
-      : 2 ≤ (2 * k + 1) * (k + 1) * (N + 1))]
-    push_cast
-    ring
-  have hcastN : (((N + 1) - 1 : ℕ) : ℚ) = (N : ℚ) := by
-    rw [Nat.add_sub_cancel]
-  have hD1ne' : ((k : ℚ) + 2) * (↑N + 1) - 1 ≠ 0 := by
-    rw [← hD1cast]
-    exact hD1ne
-  have hD2ne' : ((k : ℚ) + 1) * (↑N + 1) + 1 ≠ 0 := by
-    rw [← hD2cast]
-    exact hD2ne
-  have hD3ne' : ((k : ℚ) + 1) * (↑N + 1) + 2 ≠ 0 := by
-    rw [← hD3cast]
-    exact hD3ne
-  have hk1ne' : (k : ℚ) + 1 ≠ 0 := by positivity
-  have hk2ne' : (k : ℚ) + 2 ≠ 0 := by positivity
-  -- The total count is shared with Theorem 5.
-  have hA : ((kBoxPaths k (N + 1)).card : ℚ) =
-      ((k + 1 : ℕ) : ℚ) / (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) * C0 := by
-    rw [hC0]
-    exact card_kBoxPaths_rat_succ hk
-  -- A ratio of binomial coefficients.
-  have hR1 : (((k + 2) * (N + 1)).choose N : ℚ) =
-      (((k + 2) * (N + 1) : ℕ) : ℚ) / (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) * C0 := by
-    have hℕ := Nat.choose_mul_succ_eq ((k + 2) * (N + 1) - 1) N
-    have e1 : (k + 2) * (N + 1) - 1 + 1 = (k + 2) * (N + 1) :=
-      Nat.sub_add_cancel (Nat.mul_pos (by omega) (by omega))
-    have e2 : (k + 2) * (N + 1) - N = (k + 1) * (N + 1) + 1 := by
-      have hsplit : (k + 2) * (N + 1) = (k + 1) * (N + 1) + (N + 1) := by ring
-      omega
-    rw [e1, e2] at hℕ
-    have hℚ : (C0 : ℚ) * (((k + 2) * (N + 1) : ℕ) : ℚ) =
-        ((((k + 2) * (N + 1)).choose N : ℕ) : ℚ) *
-          (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) := by
-      rw [hC0]
-      exact_mod_cast hℕ
-    rw [div_mul_eq_mul_div, eq_div_iff hD2ne]
-    linear_combination -hℚ
-  -- The first moment, from the first derivative series.
+  let a := (k + 2) * (N + 1)
+  let b := (k + 1) * (N + 1)
+  have hab : a = b + (N + 1) := Nat.succ_mul _ _
+  have ha : 1 ≤ a := by omega
+  -- Turn both recurrences for adjacent binomial coefficients into rational ratios.
+  have ratio {p q m d : ℕ} (hd : 0 < d) (h : q * m = p * d) :
+      (p : ℚ) = (m : ℚ) / d * q := by
+    rw [div_mul_eq_mul_div, eq_div_iff (by positivity), mul_comm (m : ℚ)]
+    exact_mod_cast h.symm
   have hS : (∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ)) =
-      ((k + 2 : ℕ) : ℚ) / (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) * C0 := by
-    have hcoeff : (∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ)) =
-        coeff N (dyckGF (k + 1) ^ (k + 2)) := by
-      rw [← coeff_eval_derivT_returnGF, eval_derivT_returnGF hk, coeff_succ_X_mul]
-    have hF := coeff_dyckGF_pow (k := k) (m := k + 2) (N := N) hk (by omega)
-    have e : (k + 2) * N + (k + 2) = (k + 2) * (N + 1) := by ring
-    rw [e] at hF
-    rw [hcoeff, hF, hR1]
-    have hDne : (((k + 2) * (N + 1) : ℕ) : ℚ) ≠ 0 := by positivity
-    field_simp
+      ((k + 2 : ℕ) : ℚ) / a * a.choose N := by
+    rw [← coeff_eval_derivT_returnGF, eval_derivT_returnGF hk, coeff_succ_X_mul,
+      coeff_dyckGF_pow hk (by omega), ← Nat.mul_succ]
+  have hMean : (∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ)) / (kBoxPaths k (N + 1)).card =
+      ((k + 2) * (a - 1) : ℚ) / ((k + 1) * (b + 1)) := by
+    have hR : (a.choose N : ℚ) = (a : ℚ) / (b + 1 : ℕ) * (a - 1).choose N := by
+      apply ratio (by positivity)
+      simpa only [Nat.sub_add_cancel ha, show a - N = b + 1 by omega] using
+        Nat.choose_mul_succ_eq (a - 1) N
+    have hC : 0 < ((a - 1).choose N : ℚ) := by
+      exact_mod_cast Nat.choose_pos (show N ≤ a - 1 by omega)
+    rw [hS, hR, ← mul_assoc, div_mul_div_cancel₀ (show (a : ℚ) ≠ 0 by positivity),
+      card_kBoxPaths_rat_succ hk, mul_div_mul_right _ _ hC.ne', Nat.cast_sub ha,
+      div_div_eq_mul_div, div_mul_eq_mul_div, div_div]
     push_cast
-    ring
-  -- The second ratio of binomial coefficients, for `N ≥ 1`.
-  have hR2 (hN : 1 ≤ N) : (((k + 2) * (N + 1)).choose (N - 1) : ℚ) =
-      ((N : ℚ) / (((k + 1) * (N + 1) + 2 : ℕ) : ℚ)) *
-        (((k + 2) * (N + 1)).choose N : ℚ) := by
-    have h := Nat.choose_succ_right_eq ((k + 2) * (N + 1)) (N - 1)
-    rw [Nat.sub_add_cancel hN] at h
-    have e2 : (k + 2) * (N + 1) - (N - 1) = (k + 1) * (N + 1) + 2 := by
-      have hsplit : (k + 2) * (N + 1) = (k + 1) * (N + 1) + (N + 1) := by ring
-      omega
-    rw [e2] at h
-    have hℚ : ((((k + 2) * (N + 1)).choose (N - 1) : ℕ) : ℚ) *
-          (((k + 1) * (N + 1) + 2 : ℕ) : ℚ) =
-        ((((k + 2) * (N + 1)).choose N : ℕ) : ℚ) * ((N : ℚ)) := by
-      exact_mod_cast h.symm
-    rw [div_mul_eq_mul_div, eq_div_iff hD3ne]
-    linear_combination hℚ
-  -- The falling factorial moment, from the second derivative series.
+    rw [mul_comm ((b : ℚ) + 1)]
+  refine ⟨by simpa [a, b] using hMean, ?_⟩
+  -- The second factorial moment is a multiple of the first, also when N = 0.
   have hQf : (∑ w ∈ kBoxPaths k (N + 1),
         (skewReturns w : ℚ) * ((skewReturns w : ℚ) - 1)) =
-      4 * ((k + 2 : ℕ) : ℚ) * (N : ℚ) /
-        ((((k + 1) * (N + 1) + 1 : ℕ) : ℚ) * (((k + 1) * (N + 1) + 2 : ℕ) : ℚ)) *
-        C0 := by
+      4 * (N : ℚ) / (b + 2 : ℕ) * ∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ) := by
+    rw [← coeff_eval_derivT_derivT_returnGF, eval_derivT_derivT_returnGF hk, mul_assoc,
+      coeff_ofNat_mul, coeff_X_pow_mul']
     rcases Nat.eq_zero_or_pos N with rfl | hN
-    · rw [← coeff_eval_derivT_derivT_returnGF, eval_derivT_derivT_returnGF hk]
-      rw [show (2 * PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 4) :
-          PowerSeries ℚ) = 2 * (PowerSeries.X ^ 2 *
-          dyckGF (k + 1) ^ (2 * k + 4)) by rw [mul_assoc], coeff_ofNat_mul,
-        coeff_X_pow_mul']
-      simp [show ¬ (2 ≤ 0 + 1) by omega]
-    · have hcoeff : (∑ w ∈ kBoxPaths k (N + 1),
-          (skewReturns w : ℚ) * ((skewReturns w : ℚ) - 1)) =
-          2 * coeff (N - 1) (dyckGF (k + 1) ^ (2 * k + 4)) := by
-        rw [← coeff_eval_derivT_derivT_returnGF, eval_derivT_derivT_returnGF hk]
-        rw [show (2 * PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 4) :
-            PowerSeries ℚ) = 2 * (PowerSeries.X ^ 2 *
-            dyckGF (k + 1) ^ (2 * k + 4)) by rw [mul_assoc], coeff_ofNat_mul,
-          coeff_X_pow_mul']
-        simp [show 2 ≤ N + 1 by omega, show N + 1 - 2 = N - 1 by omega]
-      have hF := coeff_dyckGF_pow (k := k) (m := 2 * k + 4) (N := N - 1) hk
-        (by omega)
-      have e : (k + 2) * (N - 1) + (2 * k + 4) = (k + 2) * (N + 1) := by
-        obtain ⟨M, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-        rw [Nat.succ_eq_add_one, Nat.add_sub_cancel]
-        ring
-      have hcast : (↑k + 2) * (↑(N - 1) : ℚ) + ↑(2 * k + 4) =
-          (((k + 2) * (N + 1) : ℕ) : ℚ) := by
-        rw [Nat.cast_sub (by omega : 1 ≤ N)]
-        push_cast
-        ring
-      rw [e, hcast] at hF
-      rw [hcoeff, hF, hR2 hN, hR1]
-      have hDne : (((k + 2) * (N + 1) : ℕ) : ℚ) ≠ 0 := by positivity
-      field_simp
-      push_cast
+    · simp
+    have hR : (a.choose (N - 1) : ℚ) = (N : ℚ) / (b + 2 : ℕ) * a.choose N := by
+      apply ratio (by positivity)
+      simpa only [Nat.sub_add_cancel hN, show a - (N - 1) = b + 2 by omega] using
+        Nat.choose_succ_right_eq a (N - 1)
+    have he : (k + 2) * (N - 1) + (2 * k + 4) = a := by
+      unfold a
+      rw [show N + 1 = N - 1 + 2 by omega, Nat.mul_add]
       ring
+    rw [ite_eq_left (by omega), show N + 1 - 2 = N - 1 by omega, coeff_dyckGF_pow hk (by omega),
+      he, hR, hS]
+    push_cast
+    ring
   have hQ2 : (∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ) ^ 2) =
       (∑ w ∈ kBoxPaths k (N + 1),
         (skewReturns w : ℚ) * ((skewReturns w : ℚ) - 1)) +
@@ -758,29 +614,11 @@ public theorem kBoxPaths_returns_mean_variance {k n : ℕ} (hk : 1 ≤ k) (hn : 
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun w _ => ?_
     ring
-  have hAne : ((kBoxPaths k (N + 1)).card : ℚ) ≠ 0 := by
-    rw [hA]
-    exact mul_ne_zero (div_ne_zero hk1ne hD1ne) (ne_of_gt hC0pos)
-  have hA' : ((kBoxPaths k (N + 1)).card : ℚ) =
-      ((k + 1 : ℕ) : ℚ) / (((k : ℚ) + 2) * (↑N + 1) - 1) * C0 := by
-    rw [hA, hD1cast]
-  have hS' : (∑ w ∈ kBoxPaths k (N + 1), (skewReturns w : ℚ)) =
-      ((k + 2 : ℕ) : ℚ) / (((k : ℚ) + 1) * (↑N + 1) + 1) * C0 := by
-    rw [hS, hD2cast]
-  have hQf' : (∑ w ∈ kBoxPaths k (N + 1),
-        (skewReturns w : ℚ) * ((skewReturns w : ℚ) - 1)) =
-      4 * ((k + 2 : ℕ) : ℚ) * (N : ℚ) /
-        ((((k : ℚ) + 1) * (↑N + 1) + 1) * (((k : ℚ) + 1) * (↑N + 1) + 2)) *
-        C0 := by
-    rw [hQf, hD2cast, hD3cast]
-  constructor
-  · rw [hS', hA']
-    push_cast
-    field_simp
-  · rw [hQ2, hQf', hS', hA']
-    push_cast
-    field_simp
-    ring
+  rw [hQ2, hQf, add_div, mul_div_assoc, hMean]
+  dsimp only [a, b]
+  push_cast
+  field_simp
+  ring
 
 /-- **Number of $k$-box paths with $j$ returns.** Let $k \ge 1$ and $1 \le j \le n$, and let
 $r_{k,n,j}$ be the number of $k$-box paths of size $n$ with exactly $j$ returns. Then
@@ -825,14 +663,11 @@ public theorem card_kBoxPaths_returns {k n j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j
     dsimp [m, d]
     omega
   have hdpos : 0 < d := by rw [← hd]; positivity
-  have hcast : ((k : ℚ) + 2) * (N : ℚ) + (m : ℚ) = (d : ℚ) := by exact_mod_cast hd
   have hcoeff := markerSlice_returnGF_succ hk (j - 1)
   rw [hj', hm] at hcoeff
-  have hRaney := coeff_dyckGF_pow (k := k) (m := m) (N := N) hk hm0
-  rw [hd, hcast] at hRaney
   have hRat : (c : ℚ) = (m : ℚ) / (d : ℚ) * (d.choose N : ℚ) := by
-    rw [← coeff_markerSlice_returnGF k n j hn0, hcoeff, coeff_X_pow_mul', ite_eq_left hjn]
-    exact hRaney
+    rw [← coeff_markerSlice_returnGF k n j hn0, hcoeff, coeff_X_pow_mul', ite_eq_left hjn,
+      coeff_dyckGF_pow hk hm0, hd]
   obtain ⟨hcount, hcount'⟩ := mul_eq_of_cast_eq_div_mul_choose hdpos hRat
   refine ⟨hcount, ?_⟩
   intro hjn'
