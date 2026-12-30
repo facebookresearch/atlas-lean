@@ -28,14 +28,17 @@ $$\operatorname{PF}(S)=\{F,\ F-n_i+n_\ell,\ \lambda n_k-n_j\}.$$
 
 ## Proof depends on
 
-- Moscariello's earlier bound, as recalled on pp. 4–5, covers the almost symmetric case; otherwise Proposition 1.3 gives $f_1=F$ and $f_i=F-n_i+n_\ell$ for some $\ell<i$.
-- For an extra gap $f\in\operatorname{PF}(S)\setminus\{F,f_i\}$, the positive rows factor $n_h+f$ and the negative rows factor $n_h+f_h-f$ when $f_h\ne f$, each without using $n_h$ (when $f_h=f$, the negative row is zero); Lemma 2.3 forbids a positive coefficient of $n_v$ in positive row $u$ and a positive coefficient of $n_u$ in negative row $v$ at the same time for $u\ne v$ (p. 4).
-- Factoring $F-f+n_\ell=f_i-f+n_i$ using only $n_j,n_k$ gives matching negative rows at $\ell$ and $i$, so a positive coefficient of $n_j$ forces $f+n_j$ to be a multiple of $n_k$, and likewise with $j,k$ exchanged (p. 5).
-- By the addition test in [Is Pseudo Frobenius](../../../../../NumberTheory/numerical-semigroups/pseudo-frobenius/is-pseudo-frobenius.md), two distinct pseudo-Frobenius gaps cannot differ by a nonzero element of $S$, so each orientation permits at most one extra gap; if both orientations occur, comparing the two factorizations of $F$ in (1)–(2) and applying the zero rule again forces the two gaps to coincide (p. 5).
+- [The trace of the module ω_S of a numerical semigroup ring and NG-vectors](canonical-trace-of-a-numerical-semigroup-ring.md), for the existence of an NG-vector once the module $\omega_S$ of that page is identified with $\omega_R$ up to a shift of the grading, which is the second item of the Expansion (Proposition 1.1, p. 3).
+- [NG-vectors of a numerical semigroup](../../../../../NumberTheory/numerical-semigroups/pseudo-frobenius/ng-vectors.md), for $f_1=F$, for $f_i=F-n_i+n_\ell$ with $\ell<i$, and for the almost symmetric case as the case of the NG-vector $(F,F,F,F)$ (Proposition 1.3, p. 3).
+- [The pseudo-Frobenius numbers of a four-generated semigroup with an NG-vector that is not constant](../../../../../NumberTheory/numerical-semigroups/pseudo-frobenius/third-pseudo-frobenius-number-of-a-four-generated-semigroup.md), for the two descriptions of $\operatorname{PF}(S)$ if $S$ is not almost symmetric (Theorem 2.4, p. 5).
+- Moscariello's earlier bound $t(S)\le3$, as recalled on pp. 4–5, for the case that $S$ is almost symmetric.
 
 ## Expansion
 
-Formalize the type bound and the two alternatives for the pseudo-Frobenius set, tracking the first departure from $F$ in the chosen NG-vector.
+The case that $S$ is not almost symmetric has pages, listed above. What is left:
+
+- a page for the bound $t(S)\le3$ for almost symmetric $S$ with four minimal generators, from Moscariello's earlier article;
+- a page for the graded canonical module $\omega_R$ as the module $\omega_S$ of the page on [its trace](canonical-trace-of-a-numerical-semigroup-ring.md), up to a shift of the grading. The proof needs it to obtain an NG-vector from the hypothesis of the theorem.
 
 ## Related results
 
