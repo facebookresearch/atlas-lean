@@ -26,7 +26,9 @@ a separate question.
 - [Maps out of the localization telescope](module-universal-property.md)
 - [Algebraic localization of a graded module](graded-module-localization.md)
 - [Graded homotopy groups of a localized module](graded-homotopy.md)
-- [Relative smash, order and iterated coefficient localization](relative-smash.md)
+- [Coefficient localization as a relative smash product](coefficient-localization-as-a-relative-smash.md)
+- [Coefficient localization is independent of the order of the inverted classes](independence-of-the-order-of-inverted-classes.md)
+- [Iterated coefficient localization](iterated-coefficient-localization.md)
 - [Localization of a product in the derived module category](localized-product.md)
 
 ## Localization at a cell module

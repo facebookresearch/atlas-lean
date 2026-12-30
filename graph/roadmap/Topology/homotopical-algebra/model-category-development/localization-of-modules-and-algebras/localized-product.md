@@ -19,7 +19,8 @@ implies commutativity of this product. These laws are in $\mathcal D_R$.
 
 ## Proof depends on
 
-- [Relative smash, order and iterated coefficient localization](relative-smash.md)
+- [Coefficient localization as a relative smash product](coefficient-localization-as-a-relative-smash.md)
+- [Iterated coefficient localization](iterated-coefficient-localization.md), with $Y=X$
 
 ## Sources
 

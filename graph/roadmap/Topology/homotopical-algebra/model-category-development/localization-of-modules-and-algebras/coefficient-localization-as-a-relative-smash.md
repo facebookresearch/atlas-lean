@@ -1,23 +1,17 @@
-# Relative smash, order and iterated coefficient localization
+# Coefficient localization as a relative smash product
 
 Let $R$ be a commutative algebra over the sphere spectrum and $M$ an
 $R$-module of cell $R$-module homotopy type. Let $X$ be a set of
 homogeneous elements of $\pi_*R$ with a countably cofinal system of
-finite products. There is a natural weak equivalence
+finite products, and form the localizations $R[X^{-1}]$ and $M[X^{-1}]$
+with the same sequence of products. There is a natural weak equivalence
 
 $$
 R[X^{-1}]\wedge_R^{\mathbf L} M\longrightarrow M[X^{-1}],
 $$
 
 where the smash is taken in the derived module category, using the sphere
-module replacement of $R$. The localization $R[X^{-1}]$ is independent
-of the order of $X$ up to equivalence. Let $Y$ be a second set of
-homogeneous elements of $\pi_*R$. If $Y$ and $X\cup Y$ also have
-countably cofinal systems of finite products, there is an equivalence
-
-$$
-R[(X\cup Y)^{-1}]\simeq R[X^{-1}][Y^{-1}].
-$$
+module replacement of $R$.
 
 ## Depends on
 
@@ -27,7 +21,8 @@ $$
 ## Proof depends on
 
 - [Relative tensor, Hom and change of scalars](../relative-modules-scalars.md)
-- [Diagram model structures and realization](../diagram-models-realization.md)
+- [Diagram model structures and realization](../diagram-models-realization.md),
+  for the telescope as a sequential homotopy colimit
 
 ## Sources
 
