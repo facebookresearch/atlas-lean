@@ -152,11 +152,6 @@ by nondecreasing weight, with edges of equal weight in input order. -/
 public def orderedEdges {n : Nat} (graph : Graph n) : List (WeightedEdge n) :=
   sortEdges (validEdges graph)
 
-private theorem keyLE_trans {left middle right : Nat × Nat}
-    (hlm : KeyLE left middle) (hmr : KeyLE middle right) : KeyLE left right := by
-  simp only [KeyLE] at hlm hmr ⊢
-  omega
-
 private theorem keyLE_total (left right : Nat × Nat) :
     KeyLE left right ∨ KeyLE right left := by
   simp only [KeyLE]
@@ -170,13 +165,8 @@ private theorem pairwise_sortEdges {n : Nat} (edges : List (WeightedEdge n)) :
     (sortEdges edges).Pairwise fun left right => KeyLE left.key right.key := by
   have hs := List.pairwise_mergeSort
     (le := fun left right : WeightedEdge n => decide (KeyLE left.key right.key))
-    (fun left middle right hlm hmr => by
-      simpa using keyLE_trans (left := left.key) (middle := middle.key)
-        (right := right.key) (of_decide_eq_true hlm) (of_decide_eq_true hmr))
-    (fun left right => by
-      simpa only [Bool.or_eq_true, decide_eq_true_eq] using
-        keyLE_total left.key right.key)
-    edges
+    (by simp only [KeyLE, decide_eq_true_eq]; omega)
+    (by simp only [KeyLE, Bool.or_eq_true, decide_eq_true_eq]; omega) edges
   simpa [sortEdges] using hs
 
 /-- **Discrete parent forest.** The initial forest on the vertices $\{0, \dots, n-1\}$ is
@@ -271,8 +261,8 @@ private theorem partitionRev_equivalent_iff_connectedRev {n : Nat}
         (equivalent_union_iff (partitionRev edges) edge.source edge.target left right)
 
 private theorem connectedRev_refl {n : Nat} (edges : List (WeightedEdge n))
-    (vertex : Fin n) : ConnectedRev edges vertex vertex := by
-  exact (partitionRev_equivalent_iff_connectedRev edges vertex vertex).mp rfl
+    (vertex : Fin n) : ConnectedRev edges vertex vertex :=
+  (partitionRev_equivalent_iff_connectedRev edges vertex vertex).mp rfl
 
 /-! `State` and `scan` expose the executable fold so clients can inspect its final partition. -/
 
@@ -324,102 +314,44 @@ public def HasGreedyCutProperty {n : Nat} (graph : Graph n) : Prop :=
       KeyLE edge.key candidate.key
 
 private def ScanInvariant {n : Nat} (state : State n) : Prop :=
-  ∀ left right,
-    Equivalent state.forest left right ↔ ConnectedRev state.chosenRev left right
+  state.forest = partitionRev state.chosenRev
 
-private theorem initial_invariant (n : Nat) :
-    ScanInvariant ⟨initialForest n, []⟩ := by
-  intro left right
-  simp [ConnectedRev, initialForest, Equivalent, find]
+private theorem ScanInvariant.equivalent_iff {n : Nat} {state : State n}
+    (invariant : ScanInvariant state) (left right : Fin n) :
+    Equivalent state.forest left right ↔ ConnectedRev state.chosenRev left right :=
+  invariant ▸ partitionRev_equivalent_iff_connectedRev state.chosenRev left right
 
-private theorem step_invariant {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (edge : WeightedEdge n) :
-    ScanInvariant (state.step edge) := by
-  by_cases joined : Equivalent state.forest edge.source edge.target
-  · simpa [State.step, joined] using invariant
-  · intro left right
-    simp only [State.step, joined, ↓reduceIte]
-    rw [equivalent_union_iff]
-    simp only [ConnectedRev]
-    rw [invariant, invariant, invariant, invariant, invariant]
-
-private theorem scan_invariant {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (edges : List (WeightedEdge n)) :
-    ScanInvariant (scan state edges) := by
+/-- **Scan specification.** Scan a list of edges from a state whose forest is obtained from the
+discrete forest by merging the endpoints of its accepted edges, oldest first. The final state has
+the same property; if the initial accepted edges are newest-first acyclic, so are the final ones;
+vertices connected by the initial accepted edges are connected by the final ones; and the final
+accepted edges connect the endpoints of every scanned edge. -/
+private theorem scan_spec {n : Nat} (state : State n) (invariant : ScanInvariant state)
+    (edges : List (WeightedEdge n)) :
+    ScanInvariant (scan state edges) ∧
+      (AcyclicRev state.chosenRev → AcyclicRev (scan state edges).chosenRev) ∧
+      (∀ left right, ConnectedRev state.chosenRev left right →
+        ConnectedRev (scan state edges).chosenRev left right) ∧
+      ∀ edge ∈ edges, ConnectedRev (scan state edges).chosenRev edge.source edge.target := by
   induction edges generalizing state with
-  | nil => exact invariant
+  | nil => exact ⟨invariant, id, fun _ _ => id, by simp⟩
   | cons edge rest induction =>
-      simpa [scan] using induction (step_invariant invariant edge)
-
-private theorem step_acyclicRev {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (acyclic : AcyclicRev state.chosenRev)
-    (edge : WeightedEdge n) : AcyclicRev (state.step edge).chosenRev := by
-  by_cases joined : Equivalent state.forest edge.source edge.target
-  · simpa [State.step, joined] using acyclic
-  · have separated : ¬ConnectedRev state.chosenRev edge.source edge.target :=
-      fun connected => joined ((invariant _ _).mpr connected)
-    simp [State.step, joined, AcyclicRev, separated, acyclic]
-
-private theorem scan_acyclicRev {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (acyclic : AcyclicRev state.chosenRev)
-    (edges : List (WeightedEdge n)) : AcyclicRev (scan state edges).chosenRev := by
-  induction edges generalizing state with
-  | nil => exact acyclic
-  | cons edge rest induction =>
-      exact induction (step_invariant invariant edge)
-        (step_acyclicRev invariant acyclic edge)
-
-private theorem step_preserves_equivalent {n : Nat} (state : State n)
-    (edge : WeightedEdge n) {left right : Fin n}
-    (connected : Equivalent state.forest left right) :
-    Equivalent (state.step edge).forest left right := by
-  by_cases joined : Equivalent state.forest edge.source edge.target
-  · simpa only [State.step, joined, ↓reduceIte] using connected
-  · simp only [State.step, joined, ↓reduceIte]
-    exact (equivalent_union_iff _ _ _ _ _).mpr (Or.inl connected)
-
-private theorem step_connects_edge {n : Nat} (state : State n)
-    (edge : WeightedEdge n) :
-    Equivalent (state.step edge).forest edge.source edge.target := by
-  by_cases joined : Equivalent state.forest edge.source edge.target
-  · simp only [State.step, joined, ↓reduceIte]
-  · simp only [State.step, joined, ↓reduceIte]
-    exact union_equivalent state.forest edge.source edge.target
-
-private theorem scan_preserves_equivalent {n : Nat} (state : State n)
-    (edges : List (WeightedEdge n)) {left right : Fin n}
-    (connected : Equivalent state.forest left right) :
-    Equivalent (scan state edges).forest left right := by
-  induction edges generalizing state with
-  | nil => exact connected
-  | cons edge rest induction =>
-      exact induction (state := state.step edge)
-        (step_preserves_equivalent state edge connected)
-
-private theorem scan_connects_processed {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (edges : List (WeightedEdge n)) :
-    ∀ edge ∈ edges,
-      ConnectedRev (scan state edges).chosenRev edge.source edge.target := by
-  induction edges generalizing state with
-  | nil => simp
-  | cons head rest induction =>
-      intro edge edge_mem
-      simp only [List.mem_cons] at edge_mem
-      have nextInvariant := step_invariant invariant head
-      simp only [scan]
-      rcases edge_mem with rfl | edge_mem
-      · apply ((scan_invariant nextInvariant rest) edge.source edge.target).mp
-        exact scan_preserves_equivalent (state.step edge) rest
-          (step_connects_edge state edge)
-      · exact induction nextInvariant edge edge_mem
-
-private theorem scan_connects_processed_equivalent {n : Nat} {state : State n}
-    (invariant : ScanInvariant state) (edges : List (WeightedEdge n)) :
-    ∀ edge ∈ edges,
-      Equivalent (scan state edges).forest edge.source edge.target := by
-  intro edge edge_mem
-  exact ((scan_invariant invariant edges) edge.source edge.target).mpr
-    (scan_connects_processed invariant edges edge edge_mem)
+      rw [scan]
+      by_cases joined : Equivalent state.forest edge.source edge.target
+      · have same : state.step edge = state := by simp [State.step, joined]
+        have linked := (invariant.equivalent_iff _ _).mp joined
+        obtain ⟨next, acyclic, mono, processed⟩ := induction state invariant
+        rw [same]
+        exact ⟨next, acyclic, mono, List.forall_mem_cons.mpr ⟨mono _ _ linked, processed⟩⟩
+      · obtain ⟨next, acyclic, mono, processed⟩ := induction (state.step edge)
+          (by simp_all [ScanInvariant, State.step, partitionRev])
+        have separated := (invariant.equivalent_iff _ _).not.mp joined
+        have chosen : (state.step edge).chosenRev = edge :: state.chosenRev := by
+          simp [State.step, joined]
+        rw [chosen] at acyclic mono
+        exact ⟨next, fun h => acyclic ⟨separated, h⟩, fun _ _ h => mono _ _ (Or.inl h),
+          List.forall_mem_cons.mpr ⟨mono _ _ (Or.inr (Or.inl ⟨connectedRev_refl _ _,
+            connectedRev_refl _ _⟩)), processed⟩⟩
 
 private theorem scan_decompose {n : Nat} (state : State n)
     (edges : List (WeightedEdge n)) :
@@ -428,13 +360,11 @@ private theorem scan_decompose {n : Nat} (state : State n)
   induction edges generalizing state with
   | nil => exact ⟨[], List.Sublist.slnil, by simp [scan]⟩
   | cons edge rest induction =>
+      obtain ⟨picked, sublist, chosen⟩ := induction (state.step edge)
       by_cases joined : Equivalent state.forest edge.source edge.target
-      · obtain ⟨picked, sublist, chosen⟩ := induction state
-        exact ⟨picked, sublist.cons edge, by simpa [scan, State.step, joined] using chosen⟩
-      · obtain ⟨picked, sublist, chosen⟩ := induction (state.step edge)
-        refine ⟨edge :: picked, ?_, ?_⟩
-        · exact List.cons_sublist_cons.mpr sublist
-        · simpa [scan, State.step, joined, List.reverse_cons, List.append_assoc] using chosen
+      · exact ⟨picked, sublist.cons edge, by simpa [scan, State.step, joined] using chosen⟩
+      · exact ⟨edge :: picked, sublist.cons_cons edge,
+          by simpa [scan, State.step, joined] using chosen⟩
 
 /-- **Kruskal's algorithm.** For a finite weighted multigraph $G$ on the vertices
 $\{0, \dots, n-1\}$, Kruskal's algorithm starts from the partition of the vertices into
@@ -448,36 +378,29 @@ public def kruskal {n : Nat} (graph : Graph n) : List (WeightedEdge n) :=
 
 private theorem kruskal_sublist_ordered {n : Nat} (graph : Graph n) :
     (kruskal graph).Sublist (orderedEdges graph) := by
-  obtain ⟨picked, sublist, chosen⟩ :=
-    scan_decompose (⟨initialForest n, []⟩ : State n) (orderedEdges graph)
-  have : kruskal graph = picked := by
-    simp only [kruskal, chosen, List.append_nil, List.reverse_reverse]
-  simpa [this] using sublist
+  obtain ⟨picked, sublist, chosen⟩ := scan_decompose ⟨initialForest n, []⟩ (orderedEdges graph)
+  simpa [kruskal, chosen] using sublist
 
 /-- Kruskal selects at most one occurrence per valid input occurrence. -/
 public theorem kruskal_length_le_validEdges {n : Nat} (g : Graph n) :
-    (kruskal g).length ≤ (validEdges g).length := by
-  have hl : (orderedEdges g).length = (validEdges g).length :=
-    (List.mergeSort_perm (validEdges g) _).length_eq
-  exact hl ▸ (kruskal_sublist_ordered g).length_le
+    (kruskal g).length ≤ (validEdges g).length :=
+  (kruskal_sublist_ordered g).length_le.trans_eq (List.mergeSort_perm (validEdges g) _).length_eq
 
 /-- **Kruskal selects only valid input edges.** For every graph $G$ on $n$ vertices, every edge
 in the list returned by Kruskal's algorithm on $G$ is a valid edge of $G$: an input edge whose
 two endpoints are both below $n$, carrying its input ordinal. -/
 public theorem kruskal_edge_mem_valid {n : Nat} (graph : Graph n)
     {edge : WeightedEdge n} (selected : edge ∈ kruskal graph) :
-    edge ∈ validEdges graph := by
-  have inOrdered := (kruskal_sublist_ordered graph).mem selected
-  exact (mem_sortEdges_iff edge (validEdges graph)).mp inOrdered
+    edge ∈ validEdges graph :=
+  (mem_sortEdges_iff edge (validEdges graph)).mp ((kruskal_sublist_ordered graph).mem selected)
 
 /-- **Kruskal's output is acyclic.** For every graph $G$, the edge list returned by Kruskal's
 algorithm on $G$ is acyclic: each edge in it joins two vertices that are not connected by the
 edges before it in the list. -/
 public theorem kruskal_acyclic {n : Nat} (graph : Graph n) :
     Acyclic (kruskal graph) := by
-  have acyclic := scan_acyclicRev (initial_invariant n) (by simp [AcyclicRev])
-    (orderedEdges graph)
-  simpa [Acyclic, kruskal] using acyclic
+  simpa [Acyclic, kruskal] using
+    (scan_spec ⟨initialForest n, []⟩ rfl (orderedEdges graph)).2.1 trivial
 
 /-- **Kruskal's selected edges span the graph.** For every finite weighted multigraph $G$ on the
 vertices $\{0, \dots, n-1\}$, given by its list of input edges, and every valid input edge of $G$
@@ -488,11 +411,8 @@ The graph $G$ need not be connected. -/
 public theorem kruskal_spans {n : Nat} (graph : Graph n) :
     Spans graph (kruskal graph) := by
   intro edge inValid
-  have inOrdered : edge ∈ orderedEdges graph :=
-    (mem_sortEdges_iff edge (validEdges graph)).mpr inValid
-  have connected := scan_connects_processed (initial_invariant n)
-    (orderedEdges graph) edge inOrdered
-  simpa [Connected, kruskal] using connected
+  simpa [Connected, kruskal] using (scan_spec ⟨initialForest n, []⟩ rfl
+    (orderedEdges graph)).2.2.2 edge ((mem_sortEdges_iff edge (validEdges graph)).mpr inValid)
 
 /-- **Kruskal's output is sorted by key.** For every graph $G$, if an edge $e$ comes before an
 edge $f$ in the list returned by Kruskal's algorithm on $G$, then $e$ has smaller weight than
@@ -514,17 +434,14 @@ public theorem kruskal_greedy_cut_property {n : Nat} (graph : Graph n) :
   have inOrdered : candidate ∈ orderedEdges graph :=
     (mem_sortEdges_iff candidate (validEdges graph)).mpr inValid
   rw [decomposition] at inOrdered
-  simp only [List.mem_append, List.mem_cons] at inOrdered
-  rcases inOrdered with inBefore | rfl | inAfter
-  · exact False.elim (crossing
-      (scan_connects_processed_equivalent (initial_invariant n) before candidate inBefore))
-  · exact (keyLE_total candidate.key candidate.key).elim id id
-  · have sorted : (before ++ edge :: after).Pairwise
-        (fun left right => KeyLE left.key right.key) := by
-      rw [← decomposition]
-      exact pairwise_sortEdges (validEdges graph)
-    have tailSorted := (List.pairwise_append.mp sorted).2.1
-    exact (List.pairwise_cons.mp tailSorted).1 candidate inAfter
+  obtain ⟨invariant, -, -, processed⟩ := scan_spec ⟨initialForest n, []⟩ rfl before
+  rcases List.mem_append.mp inOrdered with inBefore | inAfter
+  · exact (crossing ((invariant.equivalent_iff _ _).mpr (processed candidate inBefore))).elim
+  · have sorted := pairwise_sortEdges (validEdges graph)
+    rw [show sortEdges (validEdges graph) = before ++ edge :: after from decomposition] at sorted
+    rcases List.mem_cons.mp inAfter with rfl | inAfter
+    · exact Or.inr ⟨rfl, le_rfl⟩
+    · exact (List.pairwise_cons.mp (List.pairwise_append.mp sorted).2.1).1 candidate inAfter
 
 /-- **Kruskal accepts light edges.** Let $G$ be a graph and let $e_1, \dots, e_m$ be its valid
 edges sorted lexicographically by key (weight, then input ordinal). For a position $k$, let
@@ -552,9 +469,8 @@ public theorem kruskal_light_edge {n : Nat} (graph : Graph n)
 Kruskal's algorithm on $G$ is a spanning forest of $G$: every edge in it is a valid edge of $G$,
 it is acyclic, and it connects the two endpoints of every valid edge of $G$. -/
 public theorem kruskal_isSpanningForest {n : Nat} (graph : Graph n) :
-    IsSpanningForest graph (kruskal graph) := by
-  exact ⟨fun _ selected => kruskal_edge_mem_valid graph selected,
-    kruskal_acyclic graph, kruskal_spans graph⟩
+    IsSpanningForest graph (kruskal graph) :=
+  ⟨fun _ => kruskal_edge_mem_valid graph, kruskal_acyclic graph, kruskal_spans graph⟩
 
 /-- **Kruskal's output is a sorted spanning forest.** For every graph $G$, the edge list returned
 by Kruskal's algorithm on $G$ is a spanning forest of $G$ (its edges are valid edges of $G$, it
@@ -575,14 +491,9 @@ At the end, acyclicity forces the completion to have precisely the accepted occu
 
 private theorem connectedRev_equivalence {n : Nat} (edges : List (WeightedEdge n)) :
     Equivalence (ConnectedRev edges) := by
-  refine ⟨connectedRev_refl edges, ?_, ?_⟩
-  · intro left right h
-    exact (partitionRev_equivalent_iff_connectedRev edges right left).mp
-      ((partitionRev_equivalent_iff_connectedRev edges left right).mpr h).symm
-  · intro left middle right hlm hmr
-    exact (partitionRev_equivalent_iff_connectedRev edges left right).mp
-      (((partitionRev_equivalent_iff_connectedRev edges left middle).mpr hlm).trans
-        ((partitionRev_equivalent_iff_connectedRev edges middle right).mpr hmr))
+  rw [show ConnectedRev edges = Equivalent (partitionRev edges) from funext₂ fun left right =>
+    propext (partitionRev_equivalent_iff_connectedRev edges left right).symm]
+  exact ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
 
 private theorem connectedRev_mem {n : Nat} (edges : List (WeightedEdge n))
     (edge : WeightedEdge n) (h : edge ∈ edges) :
@@ -591,8 +502,7 @@ private theorem connectedRev_mem {n : Nat} (edges : List (WeightedEdge n))
   | nil => simp at h
   | cons first rest ih =>
       rcases List.mem_cons.mp h with rfl | h
-      · exact Or.inr (Or.inl ⟨connectedRev_refl rest edge.source,
-          connectedRev_refl rest edge.target⟩)
+      · exact Or.inr (Or.inl ⟨connectedRev_refl _ _, connectedRev_refl _ _⟩)
       · exact Or.inl (ih h)
 
 private theorem connectedRev_le {n : Nat} (edges : List (WeightedEdge n))
@@ -601,19 +511,15 @@ private theorem connectedRev_le {n : Nat} (edges : List (WeightedEdge n))
     {left right : Fin n} (connected : ConnectedRev edges left right) :
     relation left right := by
   induction edges generalizing left right with
-  | nil =>
-      change left = right at connected
-      subst right
-      exact equivalence.refl left
+  | nil => exact connected ▸ equivalence.refl left
   | cons edge rest ih =>
-      have tail := fun candidate h => contains candidate (List.mem_cons_of_mem edge h)
+      obtain ⟨head, tail⟩ := List.forall_mem_cons.mp contains
       rcases connected with h | ⟨hl, hr⟩ | ⟨hl, hr⟩
       · exact ih tail h
       · exact equivalence.trans (ih tail hl)
-          (equivalence.trans (contains edge List.mem_cons_self) (equivalence.symm (ih tail hr)))
+          (equivalence.trans head (equivalence.symm (ih tail hr)))
       · exact equivalence.trans (ih tail hl)
-          (equivalence.trans (equivalence.symm (contains edge List.mem_cons_self))
-            (equivalence.symm (ih tail hr)))
+          (equivalence.trans (equivalence.symm head) (equivalence.symm (ih tail hr)))
 
 private theorem connectedRev_mono {n : Nat} {first second : List (WeightedEdge n)}
     (subset : first ⊆ second) {left right : Fin n}
@@ -626,20 +532,15 @@ private theorem connectedRev_perm {n : Nat} {first second : List (WeightedEdge n
     ConnectedRev first left right ↔ ConnectedRev second left right :=
   ⟨connectedRev_mono permutation.subset, connectedRev_mono permutation.symm.subset⟩
 
-private theorem acyclicRev_swap {n : Nat} (first second : WeightedEdge n)
-    (edges : List (WeightedEdge n)) :
-    AcyclicRev (first :: second :: edges) ↔ AcyclicRev (second :: first :: edges) := by
-  have equivalence := connectedRev_equivalence edges
-  simp only [AcyclicRev, ConnectedRev]
-  grind only [equivalence.refl, equivalence.symm, equivalence.trans]
-
 private theorem acyclicRev_perm {n : Nat} {first second : List (WeightedEdge n)}
     (permutation : first.Perm second) : AcyclicRev first ↔ AcyclicRev second := by
   induction permutation with
   | nil => rfl
-  | cons edge permutation ih =>
-      simp only [AcyclicRev, connectedRev_perm permutation, ih]
-  | swap first second edges => exact acyclicRev_swap second first edges
+  | cons edge permutation ih => simp only [AcyclicRev, connectedRev_perm permutation, ih]
+  | swap first second edges =>
+      have equivalence := connectedRev_equivalence edges
+      simp only [AcyclicRev, ConnectedRev]
+      grind only [equivalence.refl, equivalence.symm, equivalence.trans]
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 private theorem acyclicRev_nodup {n : Nat} {edges : List (WeightedEdge n)}
@@ -647,41 +548,13 @@ private theorem acyclicRev_nodup {n : Nat} {edges : List (WeightedEdge n)}
   induction edges with
   | nil => exact List.nodup_nil
   | cons edge rest ih =>
-      obtain ⟨separated, tail⟩ := acyclic
-      exact List.nodup_cons.mpr ⟨fun h => separated (connectedRev_mem rest edge h), ih tail⟩
+      exact List.nodup_cons.mpr
+        ⟨fun h => acyclic.1 (connectedRev_mem rest edge h), ih acyclic.2⟩
 
 private theorem acyclicRev_erase {n : Nat} {edges : List (WeightedEdge n)}
     (acyclic : AcyclicRev edges) (edge : WeightedEdge n) (member : edge ∈ edges) :
     ¬ConnectedRev (edges.erase edge) edge.source edge.target ∧ AcyclicRev (edges.erase edge) :=
   (acyclicRev_perm (List.perm_cons_erase member)).mp acyclic
-
-private theorem connectedRev_cons_no_reconnect {n : Nat}
-    {edges smaller : List (WeightedEdge n)} (subset : smaller ⊆ edges)
-    (edge : WeightedEdge n) (separated : ¬ConnectedRev edges edge.source edge.target)
-    {left right : Fin n} (old : ConnectedRev edges left right)
-    (broken : ¬ConnectedRev smaller left right) :
-    ¬ConnectedRev (edge :: smaller) left right := by
-  have equivalence := connectedRev_equivalence edges
-  have monotone : ∀ u v, ConnectedRev smaller u v → ConnectedRev edges u v :=
-    fun _ _ => connectedRev_mono subset
-  change ¬(ConnectedRev smaller left right ∨ _ ∨ _)
-  grind only [equivalence.symm, equivalence.trans]
-
-private theorem connectedRev_cons_broken_segment {n : Nat}
-    {edges smaller : List (WeightedEdge n)} (subset : smaller ⊆ edges)
-    (edge : WeightedEdge n) (separated : ¬ConnectedRev edges edge.source edge.target)
-    {left right first second : Fin n}
-    (orientation : (first = edge.source ∧ second = edge.target) ∨
-      (first = edge.target ∧ second = edge.source))
-    (leftConnected : ConnectedRev edges left first)
-    (rightConnected : ConnectedRev edges right second)
-    (broken : ¬ConnectedRev smaller left first ∨ ¬ConnectedRev smaller right second) :
-    ¬ConnectedRev (edge :: smaller) left right := by
-  have equivalence := connectedRev_equivalence edges
-  have monotone : ∀ u v, ConnectedRev smaller u v → ConnectedRev edges u v :=
-    fun _ _ => connectedRev_mono subset
-  change ¬(ConnectedRev smaller left right ∨ _ ∨ _)
-  grind only [equivalence.symm, equivalence.trans]
 
 private theorem connectedRev_cut_edge {n : Nat} (edges : List (WeightedEdge n))
     (relation : Fin n → Fin n → Prop) (equivalence : Equivalence relation)
@@ -689,52 +562,28 @@ private theorem connectedRev_cut_edge {n : Nat} (edges : List (WeightedEdge n))
     (connected : ConnectedRev edges left right) (crossing : ¬relation left right) :
     ∃ edge ∈ edges, ¬relation edge.source edge.target ∧
       ¬ConnectedRev (edges.erase edge) left right := by
-  classical
-  induction edges generalizing left right with
-  | nil =>
-      change left = right at connected
-      subst right
-      exact (crossing (equivalence.refl left)).elim
-  | cons first rest ih =>
-      have firstNotMem := (List.nodup_cons.mp (acyclicRev_nodup acyclic)).1
-      have lift (edge : WeightedEdge n) (member : edge ∈ rest)
-          (cut : ¬relation edge.source edge.target)
-          (broken : ¬ConnectedRev (first :: rest.erase edge) left right) :
-          ∃ edge ∈ first :: rest, ¬relation edge.source edge.target ∧
-            ¬ConnectedRev ((first :: rest).erase edge) left right := by
-        have different : first ≠ edge := by
-          intro h
-          exact firstNotMem (h ▸ member)
-        refine ⟨edge, List.mem_cons_of_mem first member, cut, ?_⟩
-        simpa [different] using broken
-      by_cases old : ConnectedRev rest left right
-      · obtain ⟨edge, member, cut, broken⟩ := ih acyclic.2 old crossing
-        exact lift edge member cut
-          (connectedRev_cons_no_reconnect List.erase_subset first acyclic.1 old broken)
-      · by_cases linked : relation first.source first.target
-        · obtain ⟨a, b, orientation, hl, hr⟩ :
-              ∃ a b, ((a = first.source ∧ b = first.target) ∨
-                (a = first.target ∧ b = first.source)) ∧
-                ConnectedRev rest left a ∧ ConnectedRev rest right b := by
-            rcases connected with h | ⟨hl, hr⟩ | ⟨hl, hr⟩
-            · exact (old h).elim
-            · exact ⟨first.source, first.target, Or.inl ⟨rfl, rfl⟩, hl, hr⟩
-            · exact ⟨first.target, first.source, Or.inr ⟨rfl, rfl⟩, hl, hr⟩
-          have linked' : relation a b := by
-            grind only [equivalence.symm]
-          by_cases leftCut : relation left a
-          · have rightCut : ¬relation right b := by
-              grind only [equivalence.symm, equivalence.trans]
-            obtain ⟨edge, member, cut, broken⟩ := ih acyclic.2 hr rightCut
-            exact lift edge member cut
-              (connectedRev_cons_broken_segment List.erase_subset first acyclic.1
-                orientation hl hr (Or.inr broken))
-          · obtain ⟨edge, member, cut, broken⟩ := ih acyclic.2 hl leftCut
-            exact lift edge member cut
-              (connectedRev_cons_broken_segment List.erase_subset first acyclic.1
-                orientation hl hr (Or.inl broken))
-        · refine ⟨first, List.mem_cons_self, linked, ?_⟩
-          simpa using old
+  induction hlength : edges.length using Nat.strong_induction_on generalizing edges with
+  | ind length ih =>
+  subst hlength
+  by_contra! survives
+  obtain ⟨first, member, cut⟩ : ∃ edge ∈ edges, ¬relation edge.source edge.target := by
+    by_contra! inside
+    exact crossing (connectedRev_le edges relation equivalence inside connected)
+  obtain ⟨separated, acyclic'⟩ := acyclicRev_erase acyclic first member
+  have connected' := survives first member cut
+  obtain ⟨second, member', cut', broken⟩ := ih _ (by grind) _ acyclic'
+    connected' rfl
+  have different : first ≠ second := by
+    rintro rfl
+    exact (acyclicRev_nodup acyclic).not_mem_erase member'
+  have reconnected := (connectedRev_perm ((List.perm_cons_erase member).erase second) _ _).mp
+    (survives second (List.mem_of_mem_erase member') cut')
+  rw [List.erase_cons_tail (by simpa using different)] at reconnected
+  have equivalence := connectedRev_equivalence (edges.erase first)
+  have monotone : ∀ u v, ConnectedRev ((edges.erase first).erase second) u v →
+      ConnectedRev (edges.erase first) u v := fun _ _ => connectedRev_mono List.erase_subset
+  simp only [ConnectedRev] at reconnected
+  grind only [equivalence.symm, equivalence.trans]
 
 private theorem connectedRev_exchange_iff {n : Nat} (edges : List (WeightedEdge n))
     (oldEdge newEdge : WeightedEdge n) (member : oldEdge ∈ edges)
@@ -746,28 +595,16 @@ private theorem connectedRev_exchange_iff {n : Nat} (edges : List (WeightedEdge 
   have equivalence := connectedRev_equivalence (edges.erase oldEdge)
   have oldConnected : ConnectedRev (newEdge :: edges.erase oldEdge)
       oldEdge.source oldEdge.target := by
-    have h := (connectedRev_perm (List.perm_cons_erase member)
-      newEdge.source newEdge.target).mp connected
-    rcases h with h | ⟨hl, hr⟩ | ⟨hl, hr⟩
-    · exact (broken h).elim
-    · exact Or.inr (Or.inl ⟨equivalence.symm hl, equivalence.symm hr⟩)
-    · exact Or.inr (Or.inr ⟨equivalence.symm hr, equivalence.symm hl⟩)
+    have h := (connectedRev_perm (List.perm_cons_erase member) _ _).mp connected
+    simp only [ConnectedRev] at h ⊢
+    grind only [equivalence.symm]
   constructor
-  · apply connectedRev_le _ (ConnectedRev edges) (connectedRev_equivalence edges)
-    intro edge h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact connected
-    · exact connectedRev_mem edges edge (List.erase_subset h)
-  · apply connectedRev_le _ (ConnectedRev (newEdge :: edges.erase oldEdge))
-      (connectedRev_equivalence _)
-    intro edge h
+  · exact connectedRev_le _ _ (connectedRev_equivalence edges) (List.forall_mem_cons.mpr
+      ⟨connected, fun edge h => connectedRev_mem edges edge (List.erase_subset h)⟩)
+  · refine connectedRev_le _ _ (connectedRev_equivalence _) fun edge h => ?_
     by_cases same : edge = oldEdge
     · exact same ▸ oldConnected
     · exact Or.inl (connectedRev_mem _ edge ((List.mem_erase_of_ne same).mpr h))
-
-private theorem totalWeight_perm {n : Nat} {first second : List (WeightedEdge n)}
-    (permutation : first.Perm second) : totalWeight first = totalWeight second :=
-  (permutation.map WeightedEdge.weight).sum_eq
 
 private theorem spanningForest_exchange {n : Nat} (graph : Graph n)
     (edges accepted : List (WeightedEdge n))
@@ -778,37 +615,25 @@ private theorem spanningForest_exchange {n : Nat} (graph : Graph n)
       ¬ConnectedRev accepted edge.source edge.target → newEdge.weight ≤ edge.weight) :
     ∃ completion : List (WeightedEdge n), IsSpanningForest graph completion.reverse ∧
       newEdge :: accepted ⊆ completion ∧ totalWeight completion ≤ totalWeight edges := by
-  have acyclic : AcyclicRev edges := by
-    simpa only [Acyclic, List.reverse_reverse] using forest.2.1
-  have connected : ConnectedRev edges newEdge.source newEdge.target := by
-    simpa only [Connected, List.reverse_reverse] using forest.2.2 newEdge valid
+  obtain ⟨valids, acyclic, spans⟩ := forest
+  simp only [Acyclic, Spans, Connected, List.reverse_reverse, List.mem_reverse] at *
+  have connected := spans newEdge valid
   obtain ⟨oldEdge, member, cut, broken⟩ := connectedRev_cut_edge edges
     (ConnectedRev accepted) (connectedRev_equivalence accepted) acyclic connected crossing
-  have oldValid : oldEdge ∈ validEdges graph :=
-    forest.1 oldEdge (List.mem_reverse.mpr member)
-  have lower := light oldEdge oldValid cut
-  refine ⟨newEdge :: edges.erase oldEdge, ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_, ?_⟩
-    · intro edge h
-      rcases List.mem_cons.mp (List.mem_reverse.mp h) with rfl | h
-      · exact valid
-      · exact forest.1 edge (List.mem_reverse.mpr (List.erase_subset h))
-    · simpa only [Acyclic, List.reverse_reverse, AcyclicRev] using
-        And.intro broken (acyclicRev_erase acyclic oldEdge member).2
-    · intro edge h
-      simp only [Connected, List.reverse_reverse]
-      apply (connectedRev_exchange_iff edges oldEdge newEdge member connected broken _ _).mpr
-      simpa only [Connected, List.reverse_reverse] using forest.2.2 edge h
+  refine ⟨newEdge :: edges.erase oldEdge, ⟨?_, ?_, ?_⟩, List.cons_subset.mpr
+    ⟨List.mem_cons_self, fun edge h => List.mem_cons_of_mem newEdge
+      ((List.mem_erase_of_ne ?_).mpr (contains h))⟩, ?_⟩
+  · simpa [or_imp, forall_and, valid] using fun edge h => valids edge (List.erase_subset h)
+  · rw [Acyclic, List.reverse_reverse]
+    exact ⟨broken, (acyclicRev_erase acyclic oldEdge member).2⟩
   · intro edge h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact List.mem_cons_self
-    · have different : edge ≠ oldEdge := by
-        intro same
-        exact cut (same ▸ connectedRev_mem accepted edge h)
-      exact List.mem_cons_of_mem newEdge ((List.mem_erase_of_ne different).mpr (contains h))
-  · have oldWeight := totalWeight_perm (List.perm_cons_erase member)
-    change newEdge.weight + totalWeight (edges.erase oldEdge) ≤ totalWeight edges
-    change totalWeight edges = oldEdge.weight + totalWeight (edges.erase oldEdge) at oldWeight
+    simp only [Connected, List.reverse_reverse]
+    exact (connectedRev_exchange_iff edges oldEdge newEdge member connected broken _ _).mpr
+      (spans edge h)
+  · exact fun same => cut (same ▸ connectedRev_mem accepted edge h)
+  · have lower := light oldEdge (valids oldEdge member) cut
+    have oldWeight := ((List.perm_cons_erase member).map WeightedEdge.weight).sum_eq
+    simp only [totalWeight, List.map_cons, List.sum_cons] at oldWeight ⊢
     omega
 
 private theorem scan_append {n : Nat} (state : State n)
@@ -827,41 +652,23 @@ private theorem scan_completion {n : Nat} (graph : Graph n)
       (scan ⟨initialForest n, []⟩ (orderedEdges graph)).chosenRev ⊆ completion ∧
       totalWeight completion ≤ totalWeight edges := by
   induction rest generalizing before edges with
-  | nil =>
-      refine ⟨edges, forest, ?_, le_rfl⟩
-      simpa only [decomposition, List.append_nil] using contains
+  | nil => exact ⟨edges, forest, by simpa [decomposition] using contains, le_rfl⟩
   | cons edge rest ih =>
-      have next : orderedEdges graph = (before ++ [edge]) ++ rest := by
-        simpa only [List.append_assoc, List.singleton_append] using decomposition
+      have next : orderedEdges graph = (before ++ [edge]) ++ rest := by simpa using decomposition
       have prefixState : scan ⟨initialForest n, []⟩ (before ++ [edge]) =
-          (scan ⟨initialForest n, []⟩ before).step edge := by
-        simp only [scan_append, scan]
+          (scan ⟨initialForest n, []⟩ before).step edge := by simp only [scan_append, scan]
       by_cases same : Equivalent (scan ⟨initialForest n, []⟩ before).forest
           edge.source edge.target
-      · apply ih (before ++ [edge]) next edges forest
-        simpa only [prefixState, State.step, ite_eq_left same] using contains
-      · have invariant := scan_invariant (initial_invariant n) before
-        have crossing : ¬ConnectedRev (scan ⟨initialForest n, []⟩ before).chosenRev
-            edge.source edge.target := fun h => same ((invariant _ _).mpr h)
-        have valid : edge ∈ validEdges graph := by
-          apply (mem_sortEdges_iff edge (validEdges graph)).mp
-          change edge ∈ orderedEdges graph
-          rw [decomposition]
-          exact List.mem_append_right before List.mem_cons_self
-        have light : ∀ candidate ∈ validEdges graph,
-            ¬ConnectedRev (scan ⟨initialForest n, []⟩ before).chosenRev
-              candidate.source candidate.target → edge.weight ≤ candidate.weight := by
-          intro candidate member cut
-          exact kruskal_light_edge graph before edge rest decomposition same candidate member
-            (fun h => cut ((invariant _ _).mp h))
+      · exact ih _ next edges forest (by simpa [prefixState, State.step, same] using contains)
+      · have invariant := (scan_spec ⟨initialForest n, []⟩ rfl before).1
         obtain ⟨updated, updatedForest, updatedContains, bound⟩ := spanningForest_exchange graph
-          edges (scan ⟨initialForest n, []⟩ before).chosenRev forest contains edge
-          valid crossing light
-        have nextContains :
-            (scan ⟨initialForest n, []⟩ (before ++ [edge])).chosenRev ⊆ updated := by
-          simpa only [prefixState, State.step, ite_eq_right same] using updatedContains
-        obtain ⟨completion, certificate, inclusion, smaller⟩ :=
-          ih (before ++ [edge]) next updated updatedForest nextContains
+          edges _ forest contains edge
+          ((mem_sortEdges_iff edge _).mp (decomposition ▸ by simp : edge ∈ orderedEdges graph))
+          ((invariant.equivalent_iff _ _).not.mp same) fun candidate member cut =>
+            kruskal_light_edge graph before edge rest decomposition same candidate member
+              ((invariant.equivalent_iff _ _).not.mpr cut)
+        obtain ⟨completion, certificate, inclusion, smaller⟩ := ih _ next updated updatedForest
+          (by simpa [prefixState, State.step, same] using updatedContains)
         exact ⟨completion, certificate, inclusion, smaller.trans bound⟩
 
 private theorem spanningForest_contains_perm {n : Nat} (graph : Graph n)
@@ -869,24 +676,15 @@ private theorem spanningForest_contains_perm {n : Nat} (graph : Graph n)
     (acceptedForest : IsSpanningForest graph accepted.reverse)
     (forest : IsSpanningForest graph edges.reverse) (contains : accepted ⊆ edges) :
     accepted.Perm edges := by
-  classical
-  have acceptedAcyclic : AcyclicRev accepted := by
-    simpa only [Acyclic, List.reverse_reverse] using acceptedForest.2.1
-  have acyclic : AcyclicRev edges := by
-    simpa only [Acyclic, List.reverse_reverse] using forest.2.1
-  have backwards : edges ⊆ accepted := by
-    intro edge member
-    by_contra missing
-    have subset : accepted ⊆ edges.erase edge := by
-      intro candidate h
-      have different : candidate ≠ edge := fun same => missing (same ▸ h)
-      exact (List.mem_erase_of_ne different).mpr (contains h)
-    have valid := forest.1 edge (List.mem_reverse.mpr member)
-    have connected : ConnectedRev accepted edge.source edge.target := by
-      simpa only [Connected, List.reverse_reverse] using acceptedForest.2.2 edge valid
-    exact (acyclicRev_erase acyclic edge member).1 (connectedRev_mono subset connected)
-  exact (List.subperm_of_subset (acyclicRev_nodup acceptedAcyclic) contains).antisymm
-    (List.subperm_of_subset (acyclicRev_nodup acyclic) backwards)
+  obtain ⟨-, acceptedAcyclic, spans⟩ := acceptedForest
+  obtain ⟨valids, acyclic, -⟩ := forest
+  simp only [Acyclic, Spans, Connected, List.reverse_reverse, List.mem_reverse] at *
+  refine (List.subperm_of_subset (acyclicRev_nodup acceptedAcyclic) contains).antisymm
+    (List.subperm_of_subset (acyclicRev_nodup acyclic) fun edge member => ?_)
+  by_contra missing
+  exact (acyclicRev_erase acyclic edge member).1 (connectedRev_mono (fun candidate h =>
+    (List.mem_erase_of_ne (by rintro rfl; exact missing h)).mpr (contains h))
+    (spans edge (valids edge member)))
 
 /-- **Kruskal's algorithm gives a minimum spanning forest.** Let $G$ be a graph with
 natural-number edge weights, and let $F$ be any spanning forest of $G$: a list of valid edges of
@@ -900,19 +698,13 @@ public theorem kruskal_minimal {n : Nat} (graph : Graph n)
     (edges : List (WeightedEdge n)) (forest : IsSpanningForest graph edges) :
     totalWeight (kruskal graph) ≤ totalWeight edges := by
   obtain ⟨completion, certificate, contains, bound⟩ :=
-    scan_completion graph [] (orderedEdges graph) rfl edges.reverse
-      (by simpa only [List.reverse_reverse] using forest) (by simp [scan])
-  have permutation := spanningForest_contains_perm graph
-    (scan ⟨initialForest n, []⟩ (orderedEdges graph)).chosenRev completion
+    scan_completion graph [] (orderedEdges graph) rfl edges.reverse (by simpa using forest)
+      (by simp [scan])
+  have permutation := spanningForest_contains_perm graph _ completion
     (kruskal_isSpanningForest graph) certificate contains
-  calc
-    totalWeight (kruskal graph) =
-        totalWeight (scan ⟨initialForest n, []⟩ (orderedEdges graph)).chosenRev := by
-      simp only [kruskal, totalWeight, List.map_reverse, List.sum_reverse]
-    _ = totalWeight completion := totalWeight_perm permutation
-    _ ≤ totalWeight edges.reverse := bound
-    _ = totalWeight edges := by
-      simp only [totalWeight, List.map_reverse, List.sum_reverse]
+  have equality := (permutation.map WeightedEdge.weight).sum_eq
+  simp only [kruskal, totalWeight, List.map_reverse, List.sum_reverse] at *
+  omega
 
 private theorem scan_filter_outside {n : Nat} (P : WeightedEdge n → Bool)
     (state : State n) (edges : List (WeightedEdge n))
@@ -922,10 +714,9 @@ private theorem scan_filter_outside {n : Nat} (P : WeightedEdge n → Bool)
   | nil => rfl
   | cons e es ih =>
     rw [scan, ih _ (fun f hf => outside f (List.mem_cons_of_mem _ hf))]
+    have := outside e List.mem_cons_self
     unfold State.step
-    split
-    · rfl
-    · exact List.filter_cons_of_neg (outside e List.mem_cons_self)
+    split <;> simp_all
 
 private theorem scan_filter_downward {n : Nat} (P : WeightedEdge n → Bool)
     (state : State n) (edges : List (WeightedEdge n))
@@ -939,11 +730,8 @@ private theorem scan_filter_downward {n : Nat} (P : WeightedEdge n → Bool)
     by_cases hp : P e
     · rw [List.filter_cons_of_pos hp, scan, scan]
       exact ih _ htail
-    · have ho : ∀ f ∈ e :: es, ¬ P f := by
-        intro f hf hPf
-        rcases List.mem_cons.mp hf with rfl | hf
-        · exact hp hPf
-        · exact hp (he _ hf hPf)
+    · have ho : ∀ f ∈ e :: es, ¬ P f :=
+        List.forall_mem_cons.mpr ⟨hp, fun f hf hPf => hp (he f hf hPf)⟩
       rw [scan_filter_outside P state _ ho, List.filter_eq_nil_iff.mpr ho, scan]
 
 /-- The simple graph obtained by forgetting edge labels and excluding loops. -/
@@ -961,15 +749,8 @@ private theorem edgeListGraph_cons {n : Nat} (e : WeightedEdge n)
     edgeListGraph (e :: edges) = edgeListGraph edges ⊔ SimpleGraph.edge e.source e.target := by
   ext u v
   rw [SimpleGraph.sup_adj, SimpleGraph.edge_adj]
-  change (_ ∧ ∃ f, _ ∧ _) ↔ (_ ∧ ∃ f, _ ∧ _) ∨ _
-  simp only [List.mem_cons]
-  constructor
-  · rintro ⟨hd, f, rfl | hf, hends⟩
-    · exact Or.inr ⟨hends, hd⟩
-    · exact Or.inl ⟨hd, f, hf, hends⟩
-  · rintro (⟨hd, f, hf, hends⟩ | ⟨hends, hd⟩)
-    · exact ⟨hd, f, Or.inr hf, hends⟩
-    · exact ⟨hd, e, Or.inl rfl, hends⟩
+  simp only [edgeListGraph, List.mem_cons]
+  grind
 
 private theorem connectedRev_iff_reachable_edgeListGraph {n : Nat}
     (edges : List (WeightedEdge n)) (u v : Fin n) :
@@ -983,51 +764,42 @@ private theorem connectedRev_iff_reachable_edgeListGraph {n : Nat}
   · rintro ⟨w⟩
     induction w with
     | nil => exact connectedRev_refl edges _
-    | @cons a b c hab rest ih =>
-      obtain ⟨_, e, he, hends⟩ := hab
-      have hc := connectedRev_mem edges e he
-      apply (connectedRev_equivalence edges).trans _ ih
-      rcases hends with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hc
-      · exact (connectedRev_equivalence edges).symm hc
+    | cons hab rest ih =>
+      obtain ⟨_, e, he, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := hab
+      · exact (connectedRev_equivalence edges).trans (connectedRev_mem edges e he) ih
+      · exact (connectedRev_equivalence edges).trans
+          ((connectedRev_equivalence edges).symm (connectedRev_mem edges e he)) ih
 
 /-- Edge-list connectivity agrees with reachability in the associated simple graph. -/
 public theorem connected_iff_reachable_edgeListGraph {n : Nat}
     (edges : List (WeightedEdge n)) (u v : Fin n) :
-    Connected edges u v ↔ (edgeListGraph edges).Reachable u v := by
-  have hp := List.reverse_perm (l := edges)
-  exact (connectedRev_perm hp u v).trans (connectedRev_iff_reachable_edgeListGraph _ _ _)
+    Connected edges u v ↔ (edgeListGraph edges).Reachable u v :=
+  (connectedRev_perm (List.reverse_perm edges) u v).trans
+    (connectedRev_iff_reachable_edgeListGraph _ _ _)
 
 private theorem isAcyclic_edgeListGraph_of_acyclicRev {n : Nat} {edges : List (WeightedEdge n)}
     (h : AcyclicRev edges) : (edgeListGraph edges).IsAcyclic := by
   induction edges with
   | nil =>
-    have hb : edgeListGraph ([] : List (WeightedEdge n)) = ⊥ := by
-      ext u v
-      change (_ ∧ ∃ e ∈ ([] : List (WeightedEdge n)), _) ↔ False
-      simp
-    rw [hb]
+    rw [show edgeListGraph ([] : List (WeightedEdge n)) = ⊥ by ext; simp [edgeListGraph]]
     exact SimpleGraph.isAcyclic_bot
   | cons e es ih =>
-    obtain ⟨hsep, hes⟩ := h
     rw [edgeListGraph_cons]
-    exact (ih hes).sup_edge_of_not_reachable
-      (fun hr => hsep ((connectedRev_iff_reachable_edgeListGraph _ _ _).mpr hr))
+    exact (ih h.2).sup_edge_of_not_reachable
+      fun hr => h.1 ((connectedRev_iff_reachable_edgeListGraph _ _ _).mpr hr)
 
 /-- The simple graph of Kruskal's selected list is acyclic. -/
 public theorem kruskal_edgeListGraph_isAcyclic {n : Nat} (g : Graph n) :
-    (edgeListGraph (kruskal g)).IsAcyclic := by
-  apply isAcyclic_edgeListGraph_of_acyclicRev
-  exact (acyclicRev_perm (List.reverse_perm (l := kruskal g))).mp (kruskal_acyclic g)
+    (edgeListGraph (kruskal g)).IsAcyclic :=
+  isAcyclic_edgeListGraph_of_acyclicRev
+    ((acyclicRev_perm (List.reverse_perm (l := kruskal g))).mp (kruskal_acyclic g))
 
 /-- An accepted edge cannot be a loop: its endpoints were in different components when
 it was accepted. -/
 public theorem kruskal_noLoop {n : Nat} (g : Graph n) {e : WeightedEdge n}
     (he : e ∈ kruskal g) : e.source ≠ e.target := by
-  have hae : AcyclicRev (kruskal g).reverse := kruskal_acyclic g
-  have hn := (acyclicRev_erase hae e (List.mem_reverse.mpr he)).1
   intro h
-  apply hn
+  refine (acyclicRev_erase (kruskal_acyclic g) e (List.mem_reverse.mpr he)).1 ?_
   rw [h]
   exact connectedRev_refl _ _
 
@@ -1039,28 +811,15 @@ private theorem scan_filter_nonLoop {n : Nat} (s : State n) (edges : List (Weigh
   | nil => rfl
   | cons e es ih =>
     by_cases h : e.source = e.target
-    · have drop : ¬nonLoop e := by simp [nonLoop, h]
-      have step : s.step e = s := by
-        unfold State.step
-        have he : Equivalent s.forest e.source e.target := by rw [h]; rfl
-        exact ite_eq_left he
-      rw [List.filter_cons_of_neg drop, scan, step, ih]
-    · have keep : nonLoop e := by simp [nonLoop, h]
-      rw [List.filter_cons_of_pos keep, scan, scan, ih]
+    · have : s.step e = s := ite_eq_left (by rw [h]; rfl)
+      simp [nonLoop, h, scan, this, ih]
+    · simp [nonLoop, h, scan, ← ih]
 
 private theorem edgeListGraph_filter_nonLoop {n : Nat} (edges : List (WeightedEdge n)) :
     edgeListGraph (edges.filter nonLoop) = edgeListGraph edges := by
   ext u v
-  change (_ ∧ ∃ e, _ ∧ _) ↔ (_ ∧ ∃ e, _ ∧ _)
-  constructor
-  · rintro ⟨hne, e, he, huv⟩
-    exact ⟨hne, e, (List.mem_filter.mp he).1, huv⟩
-  · rintro ⟨hne, e, he, huv⟩
-    have h : e.source ≠ e.target := by
-      rcases huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hne
-      · exact hne.symm
-    exact ⟨hne, e, List.mem_filter.mpr ⟨he, by simp [nonLoop, h]⟩, huv⟩
+  simp only [edgeListGraph, List.mem_filter, nonLoop, decide_eq_true_eq]
+  grind
 
 /-- If `P` is downward closed on valid nonloop edges in lexicographic order by weight and
 input position, two vertices are joined by `P`-edges in Kruskal's output exactly when they
@@ -1073,42 +832,32 @@ public theorem kruskal_connected_filter_nonloops_iff {n : Nat} (g : Graph n)
     Connected ((kruskal g).filter P) u v ↔ Connected ((validEdges g).filter P) u v := by
   let state : State n := ⟨initialForest n, []⟩
   let ordered := (orderedEdges g).filter nonLoop
-  have sorted : ordered.Pairwise fun a b => KeyLE a.key b.key :=
-    (pairwise_sortEdges (validEdges g)).filter nonLoop
   have hdown : ordered.Pairwise fun a b => P b → P a := by
-    apply List.Pairwise.imp_of_mem _ sorted
+    refine List.Pairwise.imp_of_mem ?_ ((pairwise_sortEdges (validEdges g)).filter nonLoop)
     intro a b ha hb hab hp
     obtain ⟨ha, hna⟩ := List.mem_filter.mp ha
     obtain ⟨hb, hnb⟩ := List.mem_filter.mp hb
-    exact down a ((mem_sortEdges_iff _ _).mp ha) (by simpa [nonLoop] using hna)
-      b ((mem_sortEdges_iff _ _).mp hb) (by simpa [nonLoop] using hnb) hab hp
+    exact down a ((mem_sortEdges_iff _ _).mp ha) (of_decide_eq_true hna)
+      b ((mem_sortEdges_iff _ _).mp hb) (of_decide_eq_true hnb) hab hp
   have hw : (scan state (orderedEdges g)).chosenRev.filter P =
       (scan state (ordered.filter P)).chosenRev := by
     rw [← scan_filter_nonLoop state (orderedEdges g), scan_filter_downward P state ordered hdown]
-    apply List.filter_eq_self.mpr
     obtain ⟨picked, hsub, hchosen⟩ := scan_decompose state (ordered.filter P)
-    intro e he
-    rw [hchosen] at he
-    exact (List.mem_filter.mp (hsub.mem (by simpa [state] using he))).2
+    refine List.filter_eq_self.mpr fun e he => ?_
+    exact (List.mem_filter.mp (hsub.mem (by simpa [hchosen, state] using he))).2
   constructor
-  · apply connectedRev_mono
-    intro e he
-    obtain ⟨hs, hp⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
-    exact List.mem_reverse.mpr (List.mem_filter.mpr ⟨kruskal_edge_mem_valid g hs, hp⟩)
+  · refine connectedRev_mono fun e he => ?_
+    simp only [List.mem_reverse, List.mem_filter] at he ⊢
+    exact ⟨kruskal_edge_mem_valid g he.1, he.2⟩
   · intro hc
-    have hc' : Connected (((validEdges g).filter P).filter nonLoop) u v := by
-      rw [connected_iff_reachable_edgeListGraph, edgeListGraph_filter_nonLoop]
-      exact (connected_iff_reachable_edgeListGraph _ _ _).mp hc
+    rw [connected_iff_reachable_edgeListGraph, ← edgeListGraph_filter_nonLoop,
+      ← connected_iff_reachable_edgeListGraph] at hc
     change ConnectedRev (((scan state (orderedEdges g)).chosenRev.reverse.filter P).reverse) u v
     rw [List.filter_reverse, List.reverse_reverse, hw]
-    apply connectedRev_le (((validEdges g).filter P).filter nonLoop).reverse _
-      (connectedRev_equivalence _) _ hc'
-    intro e he
-    obtain ⟨he, hn⟩ := List.mem_filter.mp (List.mem_reverse.mp he)
-    obtain ⟨he, hp⟩ := List.mem_filter.mp he
-    have ho : e ∈ orderedEdges g := (mem_sortEdges_iff _ _).mpr he
-    exact scan_connects_processed (initial_invariant n) (ordered.filter P) e
-      (List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨ho, hn⟩, hp⟩)
+    refine connectedRev_le _ _ (connectedRev_equivalence _) (fun e he => ?_) hc
+    simp only [List.mem_reverse, List.mem_filter] at he
+    exact (scan_spec state rfl (ordered.filter P)).2.2.2 e
+      (List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨(mem_sortEdges_iff _ _).mpr he.1.1, he.2⟩, he.1.2⟩)
 
 /-! ### Single-edge exchanges of spanning forests -/
 
@@ -1166,21 +915,13 @@ public theorem IsSpanningForest.exchange_iff {n : Nat} {g : Graph n}
     (hf : f ∈ T) (he : e ∈ validEdges g) :
     IsSpanningForest g (e :: T.erase f) ↔ ¬Connected (T.erase f) e.source e.target := by
   have ht := acyclic_as_rev h.2.1
-  constructor
-  · intro hh hc
-    exact (acyclic_as_rev hh.2.1).1 ((conn_as_rev _ _ _).mp hc)
-  · intro sep
-    have broken : ¬ConnectedRev (T.erase f) e.source e.target :=
-      fun hh => sep ((conn_as_rev _ _ _).mpr hh)
-    have conn := (conn_as_rev _ _ _).mp (h.2.2 e he)
-    refine ⟨?_, (acyclicRev_perm (List.reverse_perm _)).mpr ?_, ?_⟩
-    · intro a ha; rcases List.mem_cons.mp ha with rfl | hm
-      · exact he
-      · exact h.1 a (List.erase_subset hm)
-    · exact ⟨broken, (acyclicRev_erase ht f hf).2⟩
-    · intro a ha
-      exact (conn_as_rev _ _ _).mpr ((connectedRev_exchange_iff T f e hf conn broken _ _).mpr
-        ((conn_as_rev _ _ _).mp (h.2.2 a ha)))
+  refine ⟨fun hh hc => (acyclic_as_rev hh.2.1).1 ((conn_as_rev _ _ _).mp hc), fun sep => ?_⟩
+  have broken := (conn_as_rev _ _ _).not.mp sep
+  have conn := (conn_as_rev _ _ _).mp (h.2.2 e he)
+  exact ⟨List.forall_mem_cons.mpr ⟨he, fun a ha => h.1 a (List.erase_subset ha)⟩,
+    (acyclicRev_perm (List.reverse_perm _)).mpr ⟨broken, (acyclicRev_erase ht f hf).2⟩,
+    fun a ha => (conn_as_rev _ _ _).mpr ((connectedRev_exchange_iff T f e hf conn broken _ _).mpr
+      ((conn_as_rev _ _ _).mp (h.2.2 a ha)))⟩
 
 /-- **Two-sided exchange of spanning forests.** For a selected edge `e` of `T` absent
 from `U`, some edge of `U` absent from `T` can be exchanged with `e` in both forests at
