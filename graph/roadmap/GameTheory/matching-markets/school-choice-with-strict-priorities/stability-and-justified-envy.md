@@ -15,6 +15,11 @@ There exist school-choice problems with an individually rational matching that e
 ## Proof depends on
 
 - [Blocking pairs: waste and justified envy](blocking-pairs.md)
+- [Priority prefixes at one school](priority-prefixes-at-one-school.md): for the existence of a wasteful assignment without justified envy.
+
+## Expansion
+
+Check the three conditions against the blocking-pair convention, including schools of capacity zero. For the example, take a school with one seat and a single willing student.
 
 ## Sources
 

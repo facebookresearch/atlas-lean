@@ -4,6 +4,7 @@ A student who wants a different school may point to an empty seat or to a seat h
 
 - [The school-choice model and stability](school-choice-model.md)
 - [Blocking pairs: waste and justified envy](blocking-pairs.md)
+- [Priority prefixes at one school](priority-prefixes-at-one-school.md)
 - [Stability, non-wastefulness and the absence of justified envy](stability-and-justified-envy.md)
 - [Rejection under responsive choice](rejection-under-responsive-choice.md)
 - [Student-proposing deferred acceptance by rounds and by seats](rounds-and-seats.md)
