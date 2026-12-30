@@ -18,8 +18,9 @@ f5b3589b536939182bca10e40366452cb6ddc0ec). Changes: the `module` header and `pub
 statement); `IsAffineLine`, `LineIncidences` and `IsAffineLine.exists_pair` defined here;
 `erdos_211` renamed `erdos_211_nat`; `connectingLinesAtLeastLinearInKN_holds` added; an unused
 argument of `cross_pairs_le_lines_add_offDiag` removed; the docstring of
-`square_le_eight_mul_lines_of_bounded_richness` rewritten. The statements of `connectingLines`
-and `connectingLinesAtLeastLinearInKN` are written for this repository.
+`square_le_eight_mul_lines_of_bounded_richness` rewritten; several proofs shortened, some with
+Mathlib lemmas. The statements of `connectingLines` and `connectingLinesAtLeastLinearInKN` are
+written for this repository.
 -/
 
 /-
@@ -36,6 +37,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Geometry.SzemerediTrotter
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.PSeries
 import Mathlib.RingTheory.PiTensorProduct
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.Basify
@@ -89,12 +91,10 @@ theorem IsAffineLine.exists_pair {ℓ : AffineSubspace ℝ (EuclideanSpace ℝ (
     (h : IsAffineLine ℓ) :
     ∃ p₁ p₂ : EuclideanSpace ℝ (Fin 2), p₁ ≠ p₂ ∧ ℓ = line[ℝ, p₁, p₂] := by
   obtain ⟨⟨p, hp⟩, hd⟩ := h
-  obtain ⟨v, hv, hv0⟩ : ∃ v ∈ ℓ.direction, v ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    have : ℓ.direction = ⊥ := (Submodule.eq_bot_iff _).2 hcon
-    rw [this] at hd
-    simp at hd
+  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := ℓ.direction) (by
+    intro h
+    rw [h] at hd
+    simp at hd)
   have hq : v +ᵥ p ∈ ℓ := AffineSubspace.vadd_mem_of_mem_direction hv hp
   have hne : p ≠ v +ᵥ p := by
     intro h; apply hv0
@@ -126,25 +126,11 @@ theorem SzemerediTrotter :
   have hinc : LineIncidences P L =
       (((P ×ˢ L.map ⟨Subtype.val, Subtype.val_injective⟩).filter
         fun x => x.1 ∈ x.2).card) := by
-    unfold LineIncidences
-    refine Finset.card_bij (fun x _ => (x.1, x.2.1)) ?_ ?_ ?_
-    · intro x hx
-      obtain ⟨hx1, hmem⟩ := Finset.mem_filter.1 hx
-      obtain ⟨hp, hl⟩ := Finset.mem_product.1 hx1
-      exact Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hp, Finset.mem_map.2 ⟨x.2, hl, rfl⟩⟩, hmem⟩
-    · intro x _ y _ hxy
-      have h1 : x.1 = y.1 := (Prod.mk.inj hxy).1
-      have h2 : x.2.1 = y.2.1 := (Prod.mk.inj hxy).2
-      exact Prod.ext h1 (Subtype.ext h2)
-    · intro y hy
-      obtain ⟨hy1, hmem⟩ := Finset.mem_filter.1 hy
-      obtain ⟨hp, hm⟩ := Finset.mem_product.1 hy1
-      obtain ⟨m, hm', hmy⟩ := Finset.mem_map.1 hm
-      have hmy' : m.1 = y.2 := hmy
-      refine ⟨(y.1, m), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hp, hm'⟩, ?_⟩, ?_⟩
-      · have : y.1 ∈ m.1 := by rw [hmy']; exact hmem
-        exact this
-      · exact Prod.ext rfl hmy'
+    have hmap := Finset.prodMap_map_product (Function.Embedding.refl _)
+      ⟨Subtype.val, Subtype.val_injective⟩ P L
+    rw [Finset.map_refl] at hmap
+    rw [← hmap, Finset.filter_map, Finset.card_map]
+    rfl
   rw [hinc]
   simp only [Finset.card_map] at h
   calc _ ≤ _ := h
@@ -183,23 +169,9 @@ noncomputable def richLines (P : Finset Point) (t : ℕ) : Finset Line :=
 lemma affineSpan_pair_eq_line {p q : Point} (hpq : p ≠ q) (ℓ : Line)
     (hp : p ∈ (ℓ.1 : Set Point)) (hq : q ∈ (ℓ.1 : Set Point)) :
     affineSpan ℝ ({p, q} : Set Point) = ℓ.1 := by
-  have line_le : affineSpan ℝ ({p, q} : Set Point) ≤ ℓ.1 :=
-    affineSpan_le.2 (by
-      intro z hz
-      rcases hz with (rfl | hz)
-      · exact hp
-      · simpa only [Set.mem_singleton_iff] using hz ▸ hq)
-  have line_rank : Module.finrank ℝ
-      (affineSpan ℝ ({p, q} : Set Point)).direction = 1 := by
-    rw [direction_affineSpan, vectorSpan_pair]
-    exact finrank_span_singleton (vsub_ne_zero.2 hpq)
-  have dir_eq :
-      (affineSpan ℝ ({p, q} : Set Point)).direction = ℓ.1.direction :=
-    Submodule.eq_of_le_of_finrank_eq
-      (AffineSubspace.direction_le line_le)
-      (line_rank.trans ℓ.2.2.symm)
-  exact AffineSubspace.ext_of_direction_eq dir_eq
-    ⟨p, subset_affineSpan ℝ _ (by simp), hp⟩
+  obtain ⟨a, b, _, h⟩ := ℓ.2.exists_pair
+  rw [h] at hp hq ⊢
+  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hpq
 
 lemma mem_determinedLines_iff_two_points {P : Finset Point} {ℓ : Line} :
     ℓ ∈ determinedLines P ↔ 2 ≤ richness P ℓ := by
@@ -268,6 +240,7 @@ theorem richLines_bound_all :
   have hB_A3 : A ^ 3 ≤ B := le_max_right _ _
   have hB_one : (1 : ℝ) ≤ B :=
     le_trans (le_max_left 1 A) (le_max_left _ _)
+  have hB_nonneg : 0 ≤ B := zero_le_one.trans hB_one
   refine ⟨B, hB_one, ?_⟩
   intro P t ht
   let L := richLines P t
@@ -280,11 +253,9 @@ theorem richLines_bound_all :
         Finset.card_le_card (Finset.filter_subset _ _)
       _ ≤ P.offDiag.attach.card := Finset.card_image_le
       _ = P.offDiag.card := Finset.card_attach
-      _ ≤ (P.product P).card := Finset.card_le_card (by
-        intro pq hpq
-        exact Finset.mem_product.mpr
-          ⟨(Finset.mem_offDiag.mp hpq).1, (Finset.mem_offDiag.mp hpq).2.1⟩)
-      _ = P.card ^ 2 := by simp [pow_two]
+      _ ≤ P.card ^ 2 := by
+        rw [Finset.offDiag_card, pow_two]
+        exact Nat.sub_le _ _
   by_cases hL0 : L.card = 0
   · have hnonneg :
         0 ≤ B * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3 + (P.card : ℝ) / (t : ℝ)) := by
@@ -317,23 +288,11 @@ theorem richLines_bound_all :
       (t : ℝ) * (L.card : ℝ) ≤ A * u ∨
       (t : ℝ) * (L.card : ℝ) ≤ A * (P.card : ℝ) ∨
       (t : ℝ) * (L.card : ℝ) ≤ A * (L.card : ℝ) := by
-    by_cases h₁ : (t : ℝ) * (L.card : ℝ) ≤ A * u
-    · exact Or.inl h₁
-    by_cases h₂ : (t : ℝ) * (L.card : ℝ) ≤ A * (P.card : ℝ)
-    · exact Or.inr (Or.inl h₂)
-    refine Or.inr (Or.inr ?_)
-    by_contra h₃
-    have h₁' : A * u < (t : ℝ) * (L.card : ℝ) := lt_of_not_ge h₁
-    have h₂' : A * (P.card : ℝ) < (t : ℝ) * (L.card : ℝ) :=
-      lt_of_not_ge h₂
-    have h₃' : A * (L.card : ℝ) < (t : ℝ) * (L.card : ℝ) :=
-      lt_of_not_ge h₃
-    have hstrict :
-        C₀ * (u + (P.card : ℝ) + (L.card : ℝ)) <
-          (t : ℝ) * (L.card : ℝ) := by
-      dsimp [A] at h₁' h₂' h₃'
-      nlinarith
-    exact (not_lt_of_ge (hinc.trans_eq (by rfl))) hstrict
+    by_contra! h
+    obtain ⟨h₁, h₂, h₃⟩ := h
+    change _ ≤ C₀ * (u + _ + _) at hinc
+    dsimp [A] at h₁ h₂ h₃
+    linarith
   have hmainTerm_nonneg : 0 ≤ (P.card : ℝ) ^ 2 / (t : ℝ) ^ 3 := by positivity
   have hlinearTerm_nonneg : 0 ≤ (P.card : ℝ) / (t : ℝ) := by positivity
   rcases hcases with hmain | hlinear | hline
@@ -357,24 +316,14 @@ theorem richLines_bound_all :
       rw [← mul_div_assoc]
       apply (le_div_iff₀ ht_cube).2
       simpa [mul_comm] using hcancel
-    calc
-      (L.card : ℝ) ≤ A ^ 3 * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3) := hmain'
-      _ ≤ B * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3) :=
-        mul_le_mul_of_nonneg_right hB_A3 hmainTerm_nonneg
-      _ ≤ B * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3 + (P.card : ℝ) / (t : ℝ)) :=
-        mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hlinearTerm_nonneg)
-          (le_trans (by norm_num) hB_one)
+    exact hmain'.trans (mul_le_mul hB_A3 (le_add_of_nonneg_right hlinearTerm_nonneg)
+      hmainTerm_nonneg hB_nonneg)
   · have hlinear' : (L.card : ℝ) ≤ A * ((P.card : ℝ) / (t : ℝ)) := by
       rw [← mul_div_assoc]
       apply (le_div_iff₀ ht_real).2
       simpa [mul_comm] using hlinear
-    calc
-      (L.card : ℝ) ≤ A * ((P.card : ℝ) / (t : ℝ)) := hlinear'
-      _ ≤ B * ((P.card : ℝ) / (t : ℝ)) :=
-        mul_le_mul_of_nonneg_right hB_A hlinearTerm_nonneg
-      _ ≤ B * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3 + (P.card : ℝ) / (t : ℝ)) :=
-        mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hmainTerm_nonneg)
-          (le_trans (by norm_num) hB_one)
+    exact hlinear'.trans (mul_le_mul hB_A (le_add_of_nonneg_left hmainTerm_nonneg)
+      hlinearTerm_nonneg hB_nonneg)
   · have htA : (t : ℝ) ≤ A := le_of_mul_le_mul_right hline hLpos
     have htA3 : (t : ℝ) ^ 3 ≤ A ^ 3 :=
       pow_le_pow_left₀ ht_real.le htA 3
@@ -384,16 +333,10 @@ theorem richLines_bound_all :
         (L.card : ℝ) ≤ B * ((P.card : ℝ) ^ 2 / (t : ℝ) ^ 3) := by
       rw [← mul_div_assoc]
       apply (le_div_iff₀ ht_cube).2
-      calc
-        (L.card : ℝ) * (t : ℝ) ^ 3 ≤
-            (P.card : ℝ) ^ 2 * (t : ℝ) ^ 3 :=
-          mul_le_mul_of_nonneg_right hcrude (pow_nonneg ht_real.le _)
-        _ ≤ (P.card : ℝ) ^ 2 * B :=
-          mul_le_mul_of_nonneg_left htB (sq_nonneg (P.card : ℝ))
-        _ = B * (P.card : ℝ) ^ 2 := by ring
+      rw [mul_comm B]
+      exact mul_le_mul hcrude htB ht_cube.le (sq_nonneg _)
     exact hmain'.trans
-      (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hlinearTerm_nonneg)
-        (le_trans (by norm_num) hB_one))
+      (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hlinearTerm_nonneg) hB_nonneg)
 
 /-! ## Finite counting and summation lemmas -/
 
@@ -456,35 +399,15 @@ lemma sq_le_sq_add_sum_two_Icc {R r : ℕ} (hRr : R ≤ r) :
 lemma sum_inv_sq_Icc_le_sub {R M : ℕ} (hR : 1 ≤ R) (hRM : R ≤ M) :
     (∑ t ∈ Finset.Icc (R + 1) M, (1 : ℝ) / (t : ℝ) ^ 2) ≤
       (1 : ℝ) / R - (1 : ℝ) / M := by
-  induction M, hRM using Nat.le_induction with
-  | base => simp
-  | succ M hRM ih =>
-      rw [Finset.sum_Icc_succ_top (by omega)]
-      have hM : (0 : ℝ) < M := by exact_mod_cast (lt_of_lt_of_le (by omega : 0 < R) hRM)
-      have hMs : (0 : ℝ) < M + 1 := by positivity
-      have hstep : (1 : ℝ) / ((M + 1 : ℕ) : ℝ) ^ 2 ≤
-          (1 : ℝ) / M - (1 : ℝ) / ((M + 1 : ℕ) : ℝ) := by
-        norm_num [Nat.cast_add, Nat.cast_one]
-        field_simp
-        nlinarith
-      calc
-        (∑ t ∈ Finset.Icc (R + 1) M, (1 : ℝ) / (t : ℝ) ^ 2) +
-              (1 : ℝ) / ((M + 1 : ℕ) : ℝ) ^ 2 ≤
-            ((1 : ℝ) / R - (1 : ℝ) / M) +
-              ((1 : ℝ) / M - (1 : ℝ) / ((M + 1 : ℕ) : ℝ)) :=
-          add_le_add ih hstep
-        _ = (1 : ℝ) / R - (1 : ℝ) / ((M + 1 : ℕ) : ℝ) := by ring
+  simpa [Finset.Icc_add_one_left_eq_Ioc] using
+    sum_Ioc_inv_sq_le_sub (α := ℝ) (by omega : R ≠ 0) hRM
 
 lemma sum_inv_sq_Icc_le {R M : ℕ} (hR : 1 ≤ R) :
     (∑ t ∈ Finset.Icc (R + 1) M, (1 : ℝ) / (t : ℝ) ^ 2) ≤
       (1 : ℝ) / R := by
   by_cases hRM : R ≤ M
   · exact (sum_inv_sq_Icc_le_sub hR hRM).trans (sub_le_self _ (by positivity))
-  · have hempty : Finset.Icc (R + 1) M = ∅ := by
-      ext t
-      simp
-      omega
-    simp [hempty]
+  · simp [Finset.Icc_eq_empty_of_lt (by omega : M < R + 1)]
 
 /-- The square-mass of lines above a cutoff, assuming an upper cutoff `M`.
 This is the finite layer-cake step in Beck's argument. -/
@@ -768,6 +691,10 @@ lemma cross_pairs_le_lines_add_offDiag
   let F := fun line : Line ↦ X.attach.filter (fun x ↦ f x = line)
   let O : Line → Finset Point :=
     fun line ↦ S.filter (fun p ↦ p ∈ (line.1 : Set Point))
+  have hfst (x : X) : x.1.1 ∈ ((f x).1 : Set Point) :=
+    subset_affineSpan ℝ _ (by simp [toPair])
+  have hsnd (x : X) : x.1.2 ∈ ((f x).1 : Set Point) :=
+    subset_affineSpan ℝ _ (by simp [toPair])
   have hCsub : C ⊆ determinedLines P := by
     intro line hline
     obtain ⟨x, _hx, rfl⟩ := Finset.mem_image.mp hline
@@ -778,14 +705,7 @@ lemma cross_pairs_le_lines_add_offDiag
     apply Finset.card_le_card_of_injOn (fun x : X ↦ x.1.2)
     · intro x hx
       have hxF := Finset.mem_filter.mp hx
-      have hxprod := Finset.mem_product.mp x.2
-      apply Finset.mem_filter.mpr
-      refine ⟨hxprod.2, ?_⟩
-      have hb : x.1.2 ∈ ((f x).1 : Set Point) := by
-        dsimp [f, toPair, pairLine]
-        exact subset_affineSpan ℝ _ (by simp)
-      rw [hxF.2] at hb
-      exact hb
+      exact Finset.mem_filter.mpr ⟨(Finset.mem_product.mp x.2).2, hxF.2 ▸ hsnd x⟩
     · intro x hx y hy hxy
       have hxF := Finset.mem_filter.mp hx
       have hyF := Finset.mem_filter.mp hy
@@ -798,53 +718,20 @@ lemma cross_pairs_le_lines_add_offDiag
           (Finset.mem_filter.mp hxprod.1).2
         have hayℓ : y.1.1 ∈ (ℓ.1 : Set Point) :=
           (Finset.mem_filter.mp hyprod.1).2
-        have haxLine : x.1.1 ∈ (line.1 : Set Point) := by
-          have hmem : x.1.1 ∈ ((f x).1 : Set Point) := by
-            dsimp [f, toPair, pairLine]
-            exact subset_affineSpan ℝ _ (by simp)
-          rw [hxF.2] at hmem
-          exact hmem
-        have hayLine : y.1.1 ∈ (line.1 : Set Point) := by
-          have hmem : y.1.1 ∈ ((f y).1 : Set Point) := by
-            dsimp [f, toPair, pairLine]
-            exact subset_affineSpan ℝ _ (by simp)
-          rw [hyF.2] at hmem
-          exact hmem
+        have haxLine : x.1.1 ∈ (line.1 : Set Point) := hxF.2 ▸ hfst x
+        have hayLine : y.1.1 ∈ (line.1 : Set Point) := hyF.2 ▸ hfst y
         have hlineℓ : line.1 = ℓ.1 :=
           (affineSpan_pair_eq_line hane line haxLine hayLine).symm.trans
             (affineSpan_pair_eq_line hane ℓ haxℓ hayℓ)
-        have hbxLine : x.1.2 ∈ (line.1 : Set Point) := by
-          have hmem : x.1.2 ∈ ((f x).1 : Set Point) := by
-            dsimp [f, toPair, pairLine]
-            exact subset_affineSpan ℝ _ (by simp)
-          rw [hxF.2] at hmem
-          exact hmem
+        have hbxLine : x.1.2 ∈ (line.1 : Set Point) := hxF.2 ▸ hsnd x
         have hbxS : x.1.2 ∈ S := hxprod.2
         exact hSout x.1.2 hbxS (hlineℓ ▸ hbxLine)
       · exact hxy
-  have hOpos : ∀ line ∈ C, 1 ≤ (O line).card := by
-    intro line hline
-    obtain ⟨x, _hx, hfx⟩ := Finset.mem_image.mp hline
-    apply Finset.card_pos.mpr
-    refine ⟨x.1.2, Finset.mem_filter.mpr ⟨(Finset.mem_product.mp x.2).2, ?_⟩⟩
-    have hb : x.1.2 ∈ ((f x).1 : Set Point) := by
-      dsimp [f, toPair, pairLine]
-      exact subset_affineSpan ℝ _ (by simp)
-    rw [hfx] at hb
-    exact hb
   have hOcard : ∀ line ∈ C, (O line).card ≤ 1 + (O line).offDiag.card := by
-    intro line hline
+    intro line _
     rw [Finset.offDiag_card]
-    have hp := hOpos line hline
-    by_cases hone : (O line).card = 1
-    · simp [hone]
-    have htwo : 2 ≤ (O line).card := by omega
-    have hmul : (O line).card ≤ (O line).card * ((O line).card - 1) := by
-      have h := Nat.mul_le_mul_left (O line).card (show 1 ≤ (O line).card - 1 by omega)
-      simpa using h
-    have hfactor : (O line).card * ((O line).card - 1) =
-        (O line).card * (O line).card - (O line).card := by
-      simpa using Nat.mul_sub_left_distrib (O line).card (O line).card 1
+    have h := Nat.le_mul_self ((O line).card - 1)
+    rw [Nat.mul_sub_one, Nat.sub_one_mul] at h
     omega
   have hpairwise : (C : Set Line).PairwiseDisjoint (fun line ↦ (O line).offDiag) := by
     intro line₁ hline₁ line₂ hline₂ hne
