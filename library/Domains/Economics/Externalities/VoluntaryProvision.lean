@@ -49,15 +49,10 @@ private theorem provision_nonneg (g : Fin n → ℝ≥0) : 0 ≤ provision g :=
 
 private theorem provision_update (g : Fin n → ℝ≥0) (i : Fin n) (t : ℝ≥0) :
     provision (Function.update g i t) = provision g - g i + t := by
-  classical
   unfold provision
-  have h : (fun j => ((Function.update g i t j : ℝ≥0) : ℝ)) =
-      Function.update (fun j => (g j : ℝ)) i (t : ℝ) := by
-    ext j
-    by_cases he : j = i <;> simp [he]
-  rw [h, Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
-  have hs := Finset.sum_erase_add Finset.univ (fun j => (g j : ℝ)) (Finset.mem_univ i)
-  linarith
+  simp_rw [Function.apply_update (fun _ => ((↑) : ℝ≥0 → ℝ)) g i t]
+  rw [Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase,
+    Finset.sum_erase_eq_sub (Finset.mem_univ i), add_comm]
 
 /-- At any real unit price `p` and for any common benefit `v`, a nonnegative contribution
 profile is Nash exactly when `v x - p * x` is maximized at its total on each player's
@@ -125,13 +120,8 @@ theorem isNash_iff_marginal_eq (hn : 0 < n) (h : CommonBenefit v d) (hp : 0 < p)
     · exact (hpeak x hx0 hne).le
 
 private theorem exists_profile {G : ℝ} (hn : 0 < n) (hG : 0 ≤ G) :
-    ∃ g : Fin n → ℝ≥0, provision g = G := by
-  let i : Fin n := ⟨0, hn⟩
-  let t : ℝ≥0 := ⟨G, hG⟩
-  refine ⟨Function.update (0 : Fin n → ℝ≥0) i t, ?_⟩
-  rw [provision_update]
-  simp [provision, t]
-  rfl
+    ∃ g : Fin n → ℝ≥0, provision g = G :=
+  ⟨Pi.single ⟨0, hn⟩ G.toNNReal, by simp [provision, hG]⟩
 
 variable {c : ℝ}
 

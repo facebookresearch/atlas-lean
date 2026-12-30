@@ -235,21 +235,13 @@ private theorem managerObjective_sub {x : (Fin m.I → ℝ≥0) → Fin m.I → 
 -- The blocks of the other blockholders.
 private theorem sum_update (b : Fin m.I → ℝ≥0) (i : Fin m.I) (c : ℝ≥0) :
     ∑ j, ((Function.update b i c j : ℝ≥0) : ℝ) = (c : ℝ) + (∑ j, (b j : ℝ) - b i) := by
-  have h : (fun j => ((Function.update b i c j : ℝ≥0) : ℝ)) =
-      Function.update (fun j => (b j : ℝ)) i (c : ℝ) := by
-    funext j
-    by_cases hj : j = i
-    · subst hj; simp
-    · simp [Function.update_of_ne hj]
-  rw [h, Finset.sum_update_of_mem (Finset.mem_univ i),
-    Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ i) (fun j => (b j : ℝ))]
-  ring
+  simp_rw [Function.apply_update (fun _ => ((↑) : ℝ≥0 → ℝ)) b i c]
+  rw [Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase,
+    Finset.sum_erase_eq_sub (Finset.mem_univ i)]
 
 private theorem sum_sub_nonneg (b : Fin m.I → ℝ≥0) (i : Fin m.I) :
-    0 ≤ ∑ j, (b j : ℝ) - b i := by
-  rw [Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ i) (fun j => (b j : ℝ))]
-  simp only [add_sub_cancel_left]
-  exact Finset.sum_nonneg fun j _ => (b j).2
+    0 ≤ ∑ j, (b j : ℝ) - b i :=
+  sub_nonneg.mpr (Finset.single_le_sum (fun j _ => (b j).coe_nonneg) (Finset.mem_univ i))
 
 -- Blockholder `i`'s gain from the action `c` instead of `b i`.
 private theorem blockholderObjective_sub {x : (Fin m.I → ℝ≥0) → Fin m.I → ℝ → ℝ}
