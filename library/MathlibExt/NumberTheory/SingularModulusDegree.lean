@@ -101,17 +101,14 @@ private lemma conjugate_step (p : ℕ) (hp : p.Prime) (σ : ℂ ≃+* ℂ) {z w 
 private lemma scale_rel (σ : ℂ ≃+* ℂ) (n : ℕ) (hn : 0 < n) {z w : ℍ}
     (h : σ (jFunction z) = jFunction w) :
     ∃ u : ℍ, σ (jFunction (heckeDiagMatrix n • z)) = jFunction u ∧ Rel n w u := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases e : n = 1
-    · subst n
-      have hz : heckeDiagMatrix 1 • z = z := by
-        apply UpperHalfPlane.ext
-        simp [coe_heckeDiagMatrix_smul]
-      exact ⟨w, by rwa [hz], by simpa using rel_one (z := w) rfl⟩
-    obtain ⟨p, hp, k, rfl⟩ := Nat.exists_prime_and_dvd e
-    have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
-    obtain ⟨v, hv, hv'⟩ := ih k (by nlinarith [hp.one_lt]) hk
+  induction n using induction_on_primes with
+  | zero => exact (lt_irrefl _ hn).elim
+  | one =>
+    rw [heckeDiagMatrix_one, one_smul]
+    exact ⟨w, h, by simpa using rel_one (z := w) rfl⟩
+  | prime_mul p k hp ih =>
+    have hk := Nat.pos_of_mul_pos_left hn
+    obtain ⟨v, hv, hv'⟩ := ih hk
     obtain ⟨u, hu, hu'⟩ := conjugate_step p hp σ hv
     have hmul : heckeDiagMatrix (p*k) • z =
         heckeDiagMatrix p • (heckeDiagMatrix k • z) := by
@@ -201,19 +198,19 @@ private lemma small_transfer (σ : ℂ ≃+* ℂ) {z w : ℍ} (h : σ (jFunction
   have ht : 2*m + b = 0 ∨ 2*m + b = -1 := by unfold m; omega
   let N := fun t : ℤ => t*(t+b)+a*c
   have hn : 0 < N m := by unfold N; nlinarith [sq_nonneg (2*m+b)]
-  have hn' : 0 < N (m-1) := by unfold N; nlinarith [sq_nonneg (2*(m-1)+b)]
+  have hm_bound : 4 * N m ≤ 1 - (b^2 - 4*a*c) := by
+    unfold N
+    rcases ht with h | h <;> nlinarith [congrArg (fun x : ℤ => x^2) h]
   have hn1 : N (m-1) = N m + 1 ∨ N (m-1) = N m + 2 := by
     unfold N
     rcases ht with h | h <;> [left; right] <;> linarith
   obtain ⟨t, hpos, hns, hbound⟩ : ∃ t, 0 < N t ∧ (∀ k : ℤ, N t ≠ k^2) ∧
       4 * N t ≤ 9 - (b^2-4*a*c) := by
     by_cases e : ∀ k : ℤ, N m ≠ k^2
-    · refine ⟨m, hn, e, ?_⟩
-      unfold N
-      rcases ht with h | h <;> nlinarith [congrArg (fun x : ℤ => x^2) h]
+    · exact ⟨m, hn, e, by omega⟩
     push Not at e
     obtain ⟨k, hk⟩ := e
-    refine ⟨m-1, hn', ?_, ?_⟩
+    refine ⟨m-1, by omega, ?_, ?_⟩
     · intro l hl
       have hk' : 1 ≤ |k| := by
         have : k ≠ 0 := by intro e; rw [e] at hk; nlinarith
@@ -224,8 +221,7 @@ private lemma small_transfer (σ : ℂ ≃+* ℂ) {z w : ℍ} (h : σ (jFunction
           show N m < N (m-1) by omega]
       nlinarith [sq_abs k, sq_abs l, show N (m-1) ≤ N m + 2 by omega,
         show |k| + 1 ≤ |l| by omega]
-    · unfold N
-      rcases ht with h | h <;> nlinarith [congrArg (fun x : ℤ => x^2) h]
+    · omega
   obtain ⟨r,s,u,v,hd,he⟩ := transfer σ h ha hz t hpos
   change r*v-s*u = N t at hd
   have eq : Eqn w u (v-r) (-s) := by
@@ -323,6 +319,22 @@ private lemma compare_disc (σ : ℂ ≃+* ℂ) {z w : ℍ} (h : σ (jFunction z
   nlinarith [show (4 : ℤ) ≤ p by omega]
 
 
+/-- A primitive integral quadratic equation with a root `z` in the upper half-plane can be
+oriented with positive leading coefficient, preserving primitivity, `z` and the discriminant. -/
+private lemma Eqn.orient {z : ℍ} {a b c : ℤ} (h : Eqn z a b c) (hp : Prim a b c) :
+    ∃ A B C : ℤ, 0 < A ∧ Prim A B C ∧ Eqn z A B C ∧ discrim A B C = discrim a b c := by
+  have ha : a ≠ 0 := by
+    rintro rfl
+    simp only [Eqn, Int.cast_zero, zero_mul, zero_add] at h
+    obtain ⟨rfl, rfl⟩ := int_eq_zero_of_mul_add_eq_zero z.im_pos.ne' h
+    simp [Prim] at hp
+  rcases ha.lt_or_gt with hneg | hpos
+  · refine ⟨-a, -b, -c, neg_pos.mpr hneg, by simpa [Prim] using hp, ?_, by unfold discrim; ring⟩
+    unfold Eqn at h ⊢
+    push_cast
+    linear_combination -h
+  exact ⟨a, b, c, hpos, hp, h, rfl⟩
+
 private lemma primitive_eqn {z : ℍ} {a b c : ℤ} (h : Eqn z a b c) (ha : a ≠ 0) :
     ∃ A B C : ℤ, 0 < A ∧ Prim A B C ∧ Eqn z A B C := by
   let g : ℤ := Int.gcd (Int.gcd a b) c
@@ -331,7 +343,6 @@ private lemma primitive_eqn {z : ℍ} {a b c : ℤ} (h : Eqn z a b c) (ha : a �
   obtain ⟨B,hB⟩ := hd.trans (Int.gcd_dvd_right a b)
   obtain ⟨C,hC⟩ : g ∣ c := Int.gcd_dvd_right _ _
   have hg : g ≠ 0 := left_ne_zero_of_mul (hA ▸ ha)
-  have hA0 : A ≠ 0 := right_ne_zero_of_mul (hA ▸ ha)
   have hh : Prim A B C := by
     have ge : g = (Int.gcd (Int.gcd a b) c : ℤ) := rfl
     have hgp : 0 ≤ g := by unfold g; positivity
@@ -346,12 +357,8 @@ private lemma primitive_eqn {z : ℍ} {a b c : ℤ} (h : Eqn z a b c) (ha : a �
     push_cast at h
     apply mul_left_cancel₀ (show (g : ℂ) ≠ 0 by exact_mod_cast hg)
     linear_combination h
-  rcases hA0.lt_or_gt with hneg | hpos
-  · refine ⟨-A,-B,-C, by omega, by simpa [Prim] using hh, ?_⟩
-    unfold Eqn at *
-    push_cast
-    linear_combination -he
-  exact ⟨A,B,C,hpos,hh,he⟩
+  obtain ⟨r, s, t, hr, hp, hz, -⟩ := he.orient hh
+  exact ⟨r, s, t, hr, hp, hz⟩
 
 private def CM (D : ℤ) (x : ℂ) : Prop :=
   ∃ (z : ℍ) (a b c : ℤ), x = jFunction z ∧ 0 < a ∧ Prim a b c ∧
@@ -386,6 +393,14 @@ private lemma same_disc_root {z : ℍ} {a b c A B C : ℤ} (hz : Eqn z a b c)
   field_simp
   linear_combination 4 * (a : ℂ) * hz - he
 
+/-- For primitive integral forms with positive leading coefficients and respective roots
+`z`, `w` in the upper half-plane, proper equivalence is equality of the two `j`-values. -/
+private lemma Eqn.equiv_iff_j_eq {z w : ℍ} {a b c A B C : ℤ} (hz : Eqn z a b c)
+    (hw : Eqn w A B C) (hp : Prim a b c) (hP : Prim A B C) (ha : 0 < a) (hA : 0 < A) :
+    ProperlyEquivalent (a, b, c) (A, B, C) ↔ jFunction z = jFunction w :=
+  (properlyEquivalent_iff_exists_smul (f := (a, b, c)) (g := (A, B, C)) hp hP ha hA
+    (hz.neg_disc ha.ne') hz hw).trans (jFunction_eq_iff z w).symm
+
 open GaussClassNumberTotient in
 private lemma cm_set {D : ℤ} {x : ℂ} (hx : CM D x) :
     ∃ S : Finset ℂ, S.card = gaussClassNumber D ∧ ∀ y, y ∈ S ↔ CM D y := by
@@ -402,9 +417,8 @@ private lemma cm_set {D : ℤ} {x : ℂ} (hx : CM D x) :
     intro q r e
     apply Subtype.ext
     apply eq_of_equiv_of_reduced (spec q).1.1 (spec r).1.1
-    exact (properlyEquivalent_iff_exists_smul (spec q).2 (spec r).2 (spec q).1.1.pos
-      (spec r).1.1.pos (spec q).1.1.discrim_neg (ht q) (ht r)).mpr
-      ((jFunction_eq_iff _ _).mp e)
+    exact ((ht q).equiv_iff_j_eq (ht r) (spec q).2 (spec r).2 (spec q).1.1.pos
+      (spec r).1.1.pos).mpr e
   refine ⟨Finset.univ.image f, ?_, fun y => ?_⟩
   · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_coe]
     rfl
@@ -416,46 +430,36 @@ private lemma cm_set {D : ℤ} {x : ℂ} (hx : CM D x) :
     obtain ⟨q,he,hq⟩ := exists_reduced (A,B,C) hA (hw.neg_disc hA.ne')
     let Q : ↥F := ⟨q, Finset.mem_filter.mpr ⟨mem_reducedForms.mpr
       ⟨hq, he.discrim_eq.trans hd⟩, he.gcd_eq_one hp⟩⟩
-    refine ⟨Q, Eq.symm ((jFunction_eq_iff _ _).mpr ?_)⟩
-    exact (properlyEquivalent_iff_exists_smul (f := (A,B,C)) (g := q) hp (spec Q).2
-      hA hq.pos (hw.neg_disc hA.ne') hw (ht Q)).mp he
+    exact ⟨Q, ((hw.equiv_iff_j_eq (ht Q) hp (spec Q).2 hA hq.pos).mp he).symm⟩
 
-private lemma extend {F : Type} [Field F] [Countable F] (f g : F →+* ℂ) :
-    ∃ σ : ℂ ≃+* ℂ, ∀ x, σ (f x) = g x :=
-  IsAlgClosed.exists_ringEquiv_comp_eq_of_countable
-    (by rw [Cardinal.mk_complex]; exact Cardinal.aleph0_lt_continuum) f g
+open IntermediateField Cardinal in
+/-- If `x` is a singular modulus of discriminant `D` and a ℚ-isomorphism of the simple
+extensions sends `x` to `y`, then `y` is a singular modulus of discriminant `D`. -/
+private lemma CM.of_adjoin_equiv {D : ℤ} {x y : ℂ} (hx : CM D x) (e : ℚ⟮x⟯ ≃ₐ[ℚ] ℚ⟮y⟯)
+    (he : (e (AdjoinSimple.gen ℚ x) : ℂ) = y) : CM D y := by
+  have instCountable : Countable ℚ⟮x⟯ := mk_le_aleph0_iff.mp
+    ((cardinalMk_adjoin_le ℚ {x}).trans (max_le (max_le mk_le_aleph0 mk_le_aleph0) le_rfl))
+  obtain ⟨σ, hσ⟩ := IsAlgClosed.exists_ringEquiv_comp_eq_of_countable
+    (by rw [mk_complex]; exact aleph0_lt_continuum) ℚ⟮x⟯.val.toRingHom
+    (ℚ⟮y⟯.val.comp e.toAlgHom).toRingHom
+  exact ((hσ (AdjoinSimple.gen ℚ x)).trans he) ▸ hx.map σ
 
 private lemma CM.integral {D : ℤ} {x : ℂ} (hx : CM D x) : IsIntegral ℚ x := by
   rw [← isAlgebraic_iff_isIntegral]
   by_contra ht
   change Transcendental ℚ x at ht
-  let K := FractionRing ℚ[X]
-  let i := algebraMap ℚ[X] K
-  have instLocalAuto3 : Countable ℚ[X] := Function.Injective.countable
-    (f := fun p : ℚ[X] => AddMonoidAlgebra.coeff p)
-    (by intro x y h; ext i; exact DFunLike.congr_fun h i)
-  have instLocalAuto4 : Countable K := by
-    refine Function.Surjective.countable (f := fun p : ℚ[X] × ℚ[X] => i p.1 / i p.2) ?_
-    intro y
-    obtain ⟨p,q,-,rfl⟩ := IsFractionRing.div_surjective ℚ[X] y
-    exact ⟨(p,q),rfl⟩
-  have emb (y : ℂ) (hy : Transcendental ℚ y) : ∃ f : K →+* ℂ, f (i X) = y := by
-    have e : Function.Injective (aeval y : ℚ[X] →ₐ[ℚ] ℂ).toRingHom :=
-      transcendental_iff_injective.mp hy
-    refine ⟨IsFractionRing.lift e, ?_⟩
-    rw [IsFractionRing.lift_algebraMap]
-    exact aeval_X y
-  obtain ⟨f,hf⟩ := emb x ht
   obtain ⟨S,-,hS⟩ := cm_set hx
   have hm (n : ℕ) : x + n ∈ S := by
     have hn : Transcendental ℚ (x+n) := by
       intro h
       apply ht
       simpa using h.sub (isAlgebraic_algebraMap (x := (n : ℚ)))
-    obtain ⟨g,hg⟩ := emb _ hn
-    obtain ⟨σ,hσ⟩ := extend f g
-    rw [← hg, ← hσ, hf, hS]
-    exact hx.map σ
+    let instRatFunc : Algebra ℚ (RatFunc ℚ) := RatFunc.instAlgebraOfPolynomial ℚ ℚ
+    rw [hS]
+    refine hx.of_adjoin_equiv ((RatFunc.algEquivOfTranscendental x ht).symm.trans
+      (RatFunc.algEquivOfTranscendental _ hn)) ?_
+    rw [AlgEquiv.trans_apply, RatFunc.algEquivOfTranscendental_symm_gen,
+      RatFunc.algEquivOfTranscendental_X]
   exact Set.infinite_range_of_injective (f := fun n : ℕ => x+n)
     (fun m n h => Nat.cast_injective (R := ℂ) (add_left_cancel h))
     (S.finite_toSet.subset (Set.range_subset_iff.mpr hm))
@@ -464,19 +468,10 @@ private lemma CM.integral {D : ℤ} {x : ℂ} (hx : CM D x) : IsIntegral ℚ x :
 
 private lemma root_cm {D : ℤ} {x y : ℂ} (hx : CM D x)
     (hy : aeval y (minpoly ℚ x) = 0) : CM D y := by
-  have : Fact (Irreducible (minpoly ℚ x)) := ⟨minpoly.irreducible hx.integral⟩
-  have instLocalAuto5 : Countable ℚ[X] := Function.Injective.countable
-    (f := fun p : ℚ[X] => AddMonoidAlgebra.coeff p)
-    (by intro a b h; ext i; exact DFunLike.congr_fun h i)
-  have instLocalAuto6 : Countable (AdjoinRoot (minpoly ℚ x)) :=
-    Function.Surjective.countable (AdjoinRoot.mk_surjective)
-  rw [aeval_def] at hy
-  have he := minpoly.aeval ℚ x
-  rw [aeval_def] at he
-  obtain ⟨σ,hσ⟩ := extend (AdjoinRoot.lift _ x he) (AdjoinRoot.lift _ y hy)
-  have e := hσ (AdjoinRoot.root (minpoly ℚ x))
-  rw [AdjoinRoot.lift_root, AdjoinRoot.lift_root] at e
-  exact e ▸ hx.map σ
+  have h := (minpoly.eq_iff_aeval_minpoly_eq_zero hx.integral).mpr hy
+  refine hx.of_adjoin_equiv (minpoly.algEquiv hx.integral.isAlgebraic h) ?_
+  rw [minpoly.algEquiv_apply]
+  rfl
 
 
 private lemma value_char (p : ℕ) [Fact p.Prime] (P : ModularPolynomialData p)
@@ -490,9 +485,8 @@ private lemma value_char (p : ℕ) [Fact p.Prime] (P : ModularPolynomialData p)
   simp [φ]
 
 private lemma map_aeval_int {R S : Type} [CommRing R] [CommRing S] (φ : R →+* S)
-    (f : ℤ[X]) (x : R) : φ (aeval x f) = aeval (φ x) f := by
-  let ψ : R →ₐ[ℤ] S := { φ with commutes' := fun n => by simp }
-  exact (aeval_algHom_apply ψ x f).symm
+    (f : ℤ[X]) (x : R) : φ (aeval x f) = aeval (φ x) f :=
+  (aeval_algHom_apply φ.toIntAlgHom x f).symm
 
 private lemma frob_zero (p : ℕ) [Fact p.Prime] (P : ModularPolynomialData p)
     {K : Type} [CommRing K] [IsDomain K] [CharP K p] (x y : K)
@@ -508,25 +502,23 @@ private lemma frob_zero (p : ℕ) [Fact p.Prime] (P : ModularPolynomialData p)
 /-- Algebraic numbers with a denominator prime to p. -/
 private noncomputable def goodRing (p : ℕ) (hp : p.Prime) : Subring ℂ where
   carrier := {x | ∃ m : ℤ, ¬ (p : ℤ) ∣ m ∧ IsIntegral ℤ ((m : ℂ) * x)}
-  zero_mem' := ⟨1, (Int.prime_iff_natAbs_prime.mpr (by simpa using hp)).not_dvd_one,
+  zero_mem' := ⟨1, (Nat.prime_iff_prime_int.mp hp).not_dvd_one,
     by simpa using (isIntegral_zero : IsIntegral ℤ (0 : ℂ))⟩
-  one_mem' := ⟨1, (Int.prime_iff_natAbs_prime.mpr (by simpa using hp)).not_dvd_one,
+  one_mem' := ⟨1, (Nat.prime_iff_prime_int.mp hp).not_dvd_one,
     by simpa using (isIntegral_one : IsIntegral ℤ (1 : ℂ))⟩
   neg_mem' := by
     rintro x ⟨m,hm,hi⟩
     exact ⟨m,hm,by rw [mul_neg]; exact hi.neg⟩
   add_mem' := by
     rintro x y ⟨m,hm,hi⟩ ⟨n,hn,hj⟩
-    have ep : Prime (p : ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
-    refine ⟨m*n,fun h => (ep.dvd_or_dvd h).elim hm hn,?_⟩
+    refine ⟨m * n, (Nat.prime_iff_prime_int.mp hp).not_dvd_mul hm hn, ?_⟩
     have h1 : IsIntegral ℤ (n : ℂ) := isIntegral_algebraMap (x := n)
     have h2 : IsIntegral ℤ (m : ℂ) := isIntegral_algebraMap (x := m)
     rw [Int.cast_mul, show (m : ℂ)*n*(x+y) = n*(m*x)+m*(n*y) by ring]
     exact (h1.mul hi).add (h2.mul hj)
   mul_mem' := by
     rintro x y ⟨m,hm,hi⟩ ⟨n,hn,hj⟩
-    have ep : Prime (p : ℤ) := Int.prime_iff_natAbs_prime.mpr (by simpa using hp)
-    refine ⟨m*n,fun h => (ep.dvd_or_dvd h).elim hm hn,?_⟩
+    refine ⟨m * n, (Nat.prime_iff_prime_int.mp hp).not_dvd_mul hm hn, ?_⟩
     rw [Int.cast_mul, mul_mul_mul_comm]
     exact hi.mul hj
 
@@ -551,17 +543,11 @@ private lemma prime_nonunit (p : ℕ) (hp : p.Prime) : ¬ IsUnit (p : goodRing p
 private lemma denominators (S : Finset ℂ) (h : ∀ x ∈ S, IsAlgebraic ℚ x) :
     ∃ M : ℤ, M ≠ 0 ∧ ∀ (p : ℕ) (hp : p.Prime), ¬ (p : ℤ) ∣ M →
       ∀ x ∈ S, x ∈ goodRing p hp := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => exact ⟨1,one_ne_zero,by simp⟩
-  | @insert x S _ ih =>
-    obtain ⟨M,hM,hS⟩ := ih (fun y hy => h y (Finset.mem_insert_of_mem hy))
-    obtain ⟨m,hm,hi⟩ := ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).mpr
-      (h x (Finset.mem_insert_self _ _))).exists_integral_multiple
-    refine ⟨m*M,mul_ne_zero hm hM,fun p hp hn y hy => ?_⟩
-    rcases Finset.mem_insert.mp hy with rfl | hy
-    · exact ⟨m,fun hd => hn (dvd_mul_of_dvd_left hd M),by simpa [zsmul_eq_mul] using hi⟩
-    exact hS p hp (fun hd => hn (dvd_mul_of_dvd_right hd m)) y hy
+  choose m hm hi using fun x : ↥S =>
+    ((IsFractionRing.isAlgebraic_iff ℤ ℚ ℂ).mpr (h x x.property)).exists_integral_multiple
+  refine ⟨∏ x, m x, Finset.prod_ne_zero_iff.mpr (fun x _ => hm x), fun p hp hn x hx => ?_⟩
+  refine ⟨m ⟨x, hx⟩, fun hd => hn (hd.trans (Finset.dvd_prod_of_mem m (Finset.mem_univ _))), ?_⟩
+  simpa [zsmul_eq_mul] using hi ⟨x, hx⟩
 
 private lemma reflect_zero {R : Subring ℂ} {K : Type} [CommRing K] [Nontrivial K]
     (φ : R →+* K) (f : ℤ[X]) (z : R) (hv : (aeval (z : ℂ) f)⁻¹ ∈ R) :
@@ -597,14 +583,10 @@ private lemma good_primes {D : ℤ} {u : ℂ} (hu : CM D u) (f : ℤ[X]) :
     · exact alg x h
     obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp h
     apply IsAlgebraic.inv
-    clear hx h
-    induction f using Polynomial.induction_on' with
-    | add _ _ h₁ h₂ => rw [map_add]; exact h₁.add h₂
-    | monomial n a =>
-      rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, aeval_X, aeval_C]
-      have hq : IsAlgebraic ℚ (algebraMap ℤ ℂ a) := by
-        simpa using (isAlgebraic_algebraMap (A := ℂ) (x := (a : ℚ)))
-      exact hq.mul ((alg y hy).pow n)
+    rw [← aeval_map_algebraMap ℚ y f, ← mem_algebraicClosure_iff]
+    have hle : Algebra.adjoin ℚ {y} ≤ (algebraicClosure ℚ ℂ).toSubalgebra :=
+      Algebra.adjoin_le (Set.singleton_subset_iff.mpr (mem_algebraicClosure_iff.mpr (alg y hy)))
+    exact hle (aeval_mem_adjoin_singleton ℚ y)
   obtain ⟨M,hM,hgood⟩ := denominators _ hall
   refine ⟨M,hM,?_⟩
   intro p hp hn x y hx hy hp' P hv
@@ -634,14 +616,9 @@ private lemma good_primes {D : ℤ} {u : ℂ} (hu : CM D u) (f : ℤ[X]) :
 
 private lemma prim_of_coprime {D a b c : ℤ} (h : IsCoprime D a)
     (hd : discrim a b c = D) : Prim a b c := by
-  have e : Int.gcd a b = 1 := by
-    have hu : IsUnit (Int.gcd a b : ℤ) := by
-      apply h.isUnit_of_dvd' _ (Int.gcd_dvd_left a b)
-      rw [← hd, discrim, sq]
-      exact dvd_sub (dvd_mul_of_dvd_left (Int.gcd_dvd_right _ _) _)
-        (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (Int.gcd_dvd_left _ _) _) _)
-    simpa using Int.isUnit_iff_natAbs_eq.mp hu
-  simp [Prim, e]
+  rw [← hd, discrim, mul_right_comm (4 : ℤ) a c, IsCoprime.sub_mul_right_left_iff,
+    IsCoprime.pow_left_iff (by decide : 0 < 2)] at h
+  simp [Prim, Int.isCoprime_iff_gcd_eq_one.mp h.symm]
 
 private lemma reach_one {D M : ℤ} {f : ℤ[X]}
     (step : ∀ (p : ℕ), p.Prime → ¬ (p : ℤ) ∣ M → ∀ z : ℍ, CM D (jFunction z) →
@@ -651,13 +628,11 @@ private lemma reach_one {D M : ℤ} {f : ℤ[X]}
     (he : Eqn z n b c) (hd : discrim (n : ℤ) b c = D) :
     ∃ (w : ℍ) (B C : ℤ), Eqn w 1 B C ∧ discrim 1 B C = D ∧
       (aeval (jFunction z) f = 0 ↔ aeval (jFunction w) f = 0) := by
-  induction n using Nat.strong_induction_on generalizing z c with
-  | ind n ih =>
-    by_cases e : n = 1
-    · subst n
-      exact ⟨z,b,c,by simpa using he,by simpa using hd,Iff.rfl⟩
-    obtain ⟨p, hp, k, rfl⟩ := Nat.exists_prime_and_dvd e
-    have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
+  induction n using induction_on_primes generalizing z c with
+  | zero => exact (lt_irrefl _ hn).elim
+  | one => exact ⟨z, b, c, by simpa using he, by simpa using hd, Iff.rfl⟩
+  | prime_mul p k hp ih =>
+    have hk := Nat.pos_of_mul_pos_left hn
     rw [Nat.cast_mul] at hc hd he
     have hpk := hc.of_mul_right_right
     let u := heckeDiagMatrix p • z
@@ -670,16 +645,14 @@ private lemma reach_one {D M : ℤ} {f : ℤ[X]}
     have hd' : discrim (k : ℤ) b (p*c) = D := by
       unfold discrim at *
       linear_combination hd
-    have hm : ¬ (p : ℤ) ∣ M := by
-      intro h
-      exact (Int.prime_iff_natAbs_prime.mpr (by simpa using hp : (p : ℤ).natAbs.Prime)).not_isUnit
-        (hc.of_mul_right_left.of_mul_left_left.symm.isUnit_of_dvd h)
+    have hm : ¬ (p : ℤ) ∣ M := (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd.mp
+      hc.of_mul_right_left.of_mul_left_left.symm
     have hu' : CM D (jFunction u) :=
       ⟨u,_,_,_,rfl,by exact_mod_cast hk,prim_of_coprime hpk.of_mul_left_right hd',hu,hd'⟩
     have hz : CM D (jFunction z) :=
       ⟨z,_,_,_,rfl,by rw [← Nat.cast_mul]; exact_mod_cast hn,
         prim_of_coprime hc.of_mul_left_right hd,he,hd⟩
-    obtain ⟨w,B,C,hw,hD,iff⟩ := ih k (by nlinarith [hp.one_lt]) hk hpk u _ hu hd'
+    obtain ⟨w,B,C,hw,hD,iff⟩ := ih hk hpk u _ hu hd'
     exact ⟨w,B,C,hw,hD,(step p hp hm z hz hu').trans iff⟩
 
 private lemma principal {z w : ℍ} {b c B C : ℤ}
@@ -698,9 +671,7 @@ private lemma principal {z w : ℍ} {b c B C : ℤ}
   have h : ProperlyEquivalent (1,b,c) (1,B,C) := by
     rw [e,ec]
     simpa using properlyEquivalent_translate 1 b c l
-  exact (jFunction_eq_iff _ _).mpr ((properlyEquivalent_iff_exists_smul
-    (f := (1,b,c)) (g := (1,B,C)) (by simp) (by simp) (by simp) (by simp)
-    (hz.neg_disc one_ne_zero) hz hw).mp h)
+  exact (hz.equiv_iff_j_eq hw (by simp [Prim]) (by simp [Prim]) one_pos one_pos).mp h
 
 
 private lemma cm_vanishing {D : ℤ} {x y : ℂ} (hx : CM D x) (hy : CM D y)
@@ -787,19 +758,7 @@ public theorem finrank_adjoin_jFunction_eq_gaussClassNumber (τ : ℍ) (a b c : 
     (hτ : (a : ℂ) * (τ : ℂ) ^ 2 + (b : ℂ) * (τ : ℂ) + (c : ℂ) = 0) :
     Module.finrank ℚ (IntermediateField.adjoin ℚ {WLight.jFunction τ}) =
       MetaMathlibExt.gaussClassNumber (b ^ 2 - 4 * a * c) := by
-  have ha : a ≠ 0 := by
-    rintro rfl
-    simp only [Int.cast_zero, zero_mul, zero_add] at hτ
-    obtain ⟨rfl,rfl⟩ := int_eq_zero_of_mul_add_eq_zero τ.im_pos.ne' hτ
-    simp at hgcd
-  apply cm_degree
-  rcases ha.lt_or_gt with h | h
-  · refine ⟨τ,-a,-b,-c,rfl,by omega,by simpa [Prim] using hgcd,?_,?_⟩
-    · unfold Eqn
-      push_cast
-      linear_combination -hτ
-    · unfold discrim
-      ring
-  exact ⟨τ,a,b,c,rfl,h,hgcd,hτ,rfl⟩
+  obtain ⟨A, B, C, hA, hp, hz, hd⟩ := Eqn.orient (show Eqn τ a b c from hτ) hgcd
+  exact cm_degree ⟨τ, A, B, C, rfl, hA, hp, hz, hd⟩
 
 end MathlibExt.NumberTheory.SingularModulus
