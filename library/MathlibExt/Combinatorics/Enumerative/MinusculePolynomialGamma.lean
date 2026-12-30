@@ -29,7 +29,7 @@ The same expansion covers the boundary case $n=0$ with zero coefficients.
   Journal of Integer Sequences **28** (2025), Article 25.1.2, pp. 5–6, Corollary 8 and
   Proposition 9. https://cs.uwaterloo.ca/journals/JIS/VOL28/Zeng/zeng26.pdf
 * `MetaMathlibExt.minusculePolynomialA_comp_sq` in
-  `MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm` formalizes Proposition 9.
+  `MathlibExt.Combinatorics.Enumerative.MinusculePolynomial` formalizes Proposition 9.
 -/
 
 namespace MetaMathlibExt
