@@ -1,6 +1,6 @@
 # Local stability for SIRS with concave incidence
 
-Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, $f(S,I,N)$ the incidence, and $\mu$, $\delta$ and $\alpha$ the birth and death, recovery and loss-of-immunity rates. Assume the general-incidence hypotheses of that model. Let
+Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, $f(S,I,N)$ the incidence, and $\mu$, $\delta$ and $\alpha$ the birth and death, recovery and loss-of-immunity rates. Assume the general-incidence hypotheses of that model, $N>0$ and nonnegative rates with $\alpha+\mu>0$ and $\delta+\mu>0$. Let
 
 $$
 R_0=\frac{f_I(N,0,N)}{\delta+\mu},
@@ -12,6 +12,8 @@ Then:
 
 1. If $R_0>1$, $Q^*$ is asymptotically stable.
 2. If $R_0\le1$, there is no positive endemic equilibrium and $Q_0$ is asymptotically stable.
+
+The rate conditions are needed: for $N=\delta=1$, $\alpha=\mu=0$ and $f=2SI$ one has $R_0=2$, but every equilibrium has $I=0$, and every $(S,0)$ is one.
 
 ## Depends on
 

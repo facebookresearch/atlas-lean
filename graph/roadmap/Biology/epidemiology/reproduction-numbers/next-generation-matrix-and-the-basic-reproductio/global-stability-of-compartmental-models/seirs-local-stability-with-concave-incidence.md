@@ -1,6 +1,6 @@
 # Local stability for SEIRS with concave incidence
 
-Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model. Let
+Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model, $N>0$ and nonnegative rates with $\theta>0$, $\alpha+\mu>0$ and $\delta+\mu>0$. Let
 
 $$
 R_0=\frac{\theta f_I(N,0,N)}{(\theta+\mu)(\delta+\mu)},
