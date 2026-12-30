@@ -25,6 +25,11 @@ Every stalk vector has a representative at a finite Galois subfield L⊆Ω. The 
 lies in that vector's stabilizer and is open, so the action on the discrete stalk is jointly
 continuous. These actions and equivariant sheaf-induced maps define the Galois stalk functor,
 whose forgetful composite is the geometric stalk. Smaller coefficient sheaves use one ULift^u.
+
+The spectrum maps Spec(g) need only a commutative k-algebra Ω. The common point endomorphisms,
+the stalk maps and the additive stalk action need only Ω separably closed. A prescribed
+separable closure is the special case used for germs, finite Galois representatives, continuity
+and the Galois stalk functor.
 -/
 @[expose] public section
 noncomputable section
@@ -33,16 +38,19 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u w
 namespace AlgebraicGeometry.Scheme.DerivedSections
 attribute [local instance] IsSepClosure.sep_closed
-variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω]
 
-/-- Let k,Ω be fields with a k-algebra structure and g∈Gal(Ω/k). Define fieldGaloisSpec(g) as the
-spectrum map of g's underlying ring automorphism, an endomorphism of Spec(Ω). -/
+section
+variable (k Ω : Type u) [CommRing k] [CommRing Ω] [Algebra k Ω]
+
+/-- Let k,Ω be commutative rings with a k-algebra structure on Ω and g∈Gal(Ω/k). Define
+fieldGaloisSpec(g) as the spectrum map of g's underlying ring automorphism, an endomorphism of
+Spec(Ω). The field case is a special case. -/
 abbrev fieldGaloisSpec (g : Gal(Ω/k)) : Spec (.of Ω) ⟶ Spec (.of Ω) :=
   Spec.map (CommRingCat.ofHom g.toRingHom)
 
-/-- For a k-field Ω and g∈Gal(Ω/k), the map Spec(g) : Spec(Ω) → Spec(Ω) commutes with the
-structure map to Spec(k). It therefore defines an endomorphism of Spec(Ω) → Spec(k) in the
-overcategory of schemes. -/
+/-- For a commutative k-algebra Ω, for example a k-field, and g∈Gal(Ω/k), the map
+Spec(g) : Spec(Ω) → Spec(Ω) commutes with the structure map to Spec(k). It therefore defines an
+endomorphism of Spec(Ω) → Spec(k) in the overcategory of schemes. -/
 def fieldGaloisOver (g : Gal(Ω/k)) :
     Over.mk (Spec.algebraMap k Ω) ⟶ Over.mk (Spec.algebraMap k Ω) :=
   Over.homMk (fieldGaloisSpec k Ω g) (Spec.homEquivAlgHom.symm g.toAlgHom).property
@@ -68,6 +76,30 @@ theorem fieldGaloisOver_mul (g h : Gal(Ω/k)) :
   apply Over.OverMorphism.ext
   exact fieldGaloisSpec_mul k Ω g h
 
+/-- Let k,Ω be commutative rings with a k-algebra structure on Ω, g∈Gal(Ω/k), and A a commutative
+k-algebra. For z : Spec(Ω) → Spec(A) over k, the algebra coordinate of Spec(g)≫z is
+g∘h_z : A → Ω. This identity does not require k or Ω to be fields, Ω to be a separable closure,
+or A to be étale; the field case is a special case. -/
+theorem fieldGaloisSpec_homEquivAlgHom (g : Gal(Ω/k))
+    {A : Type u} [CommRing A] [Algebra k A] (z : Spec (.of Ω) ⟶ Spec (.of A))
+    (hz : z ≫ Spec.algebraMap k A = Spec.algebraMap k Ω) :
+    Spec.homEquivAlgHom
+        ⟨fieldGaloisSpec k Ω g ≫ z, by
+          rw [Category.assoc, hz]
+          exact (Spec.homEquivAlgHom.symm g.toAlgHom).property⟩ =
+      g.toAlgHom.comp (Spec.homEquivAlgHom ⟨z, hz⟩) := by
+  apply AlgHom.ext
+  intro a
+  change (Spec.preimage (fieldGaloisSpec k Ω g ≫ z)).hom a =
+    g ((Spec.preimage z).hom a)
+  rw [Spec.preimage_comp, Spec.preimage_map]
+  rfl
+
+end
+
+variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω]
+
+section
 variable [IsSepClosure k Ω]
 
 /-- Let Ω be a prescribed separable closure of k and g∈Gal(Ω/k). The natural endomorphism of the
@@ -96,25 +128,46 @@ theorem fieldGaloisFiberMap_mul (g h : Gal(Ω/k)) :
   rw [fieldGaloisOver_mul]
   exact Category.assoc _ _ z'
 
-/-- For k,Ω with IsSepClosure k Ω, the map fieldGaloisCommonFiberMap(g) is the fiber endomorphism
-z↦Spec(g)≫z whiskered by ULift^w. It acts on the common point fibers of height max(u,w). -/
+end
+
+section
+variable [IsSepClosed Ω]
+
+/-- For a separably closed k-field Ω, the map fieldGaloisCommonFiberMap(g) is the fiber
+endomorphism z↦Spec(g)≫z whiskered by ULift^w. It acts on the common point fibers of height
+max(u,w). A prescribed separable closure (IsSepClosure k Ω) is a special case. -/
 def fieldGaloisCommonFiberMap (g : Gal(Ω/k)) :
     (smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)).fiber ⟶
       (smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)).fiber :=
-  Functor.whiskerRight (fieldGaloisFiberMap k Ω g) uliftFunctor.{w, u}
+  Functor.whiskerRight
+    (Functor.whiskerLeft (Scheme.Etale.forget (Spec (.of k)))
+      (coyoneda.map (fieldGaloisOver k Ω g).op) :
+      (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber ⟶
+        (Scheme.pointSmallEtale (Spec.algebraMap k Ω)).fiber)
+    uliftFunctor.{w, u}
 
 theorem fieldGaloisCommonFiberMap_one :
     fieldGaloisCommonFiberMap.{u, w} k Ω (1 : Gal(Ω/k)) = 𝟙 _ := by
-  change Functor.whiskerRight _ _ = _
-  rw [fieldGaloisFiberMap_one]
-  rfl
+  ext U z
+  apply ULift.ext
+  change fieldGaloisOver k Ω (1 : Gal(Ω/k)) ≫ z.down = z.down
+  rw [fieldGaloisOver_one]
+  exact Category.id_comp _
 
 theorem fieldGaloisCommonFiberMap_mul (g h : Gal(Ω/k)) :
     fieldGaloisCommonFiberMap.{u, w} k Ω (g * h) =
       fieldGaloisCommonFiberMap.{u, w} k Ω h ≫ fieldGaloisCommonFiberMap.{u, w} k Ω g := by
-  change Functor.whiskerRight _ _ = _
-  rw [fieldGaloisFiberMap_mul]
-  rfl
+  ext U z
+  apply ULift.ext
+  change fieldGaloisOver k Ω (g * h) ≫ z.down =
+    fieldGaloisOver k Ω g ≫ (fieldGaloisOver k Ω h ≫ z.down)
+  rw [fieldGaloisOver_mul]
+  exact Category.assoc _ _ _
+
+end
+
+section
+variable [IsSepClosure k Ω]
 
 /-- Let Ω be a prescribed separable closure of k, U an étale object, and z a geometric lift to U.
 Applying the common Galois fiber map to up(z), then taking down and its scheme coordinate,
@@ -124,9 +177,15 @@ theorem fieldGaloisCommonFiberMap_left (g : Gal(Ω/k)) (U : (Spec (.of k)).Etale
     ((fieldGaloisCommonFiberMap.{u, w} k Ω g).app U (ULift.up z)).down.left =
       fieldGaloisSpec k Ω g ≫ z.left := rfl
 
-/-- For a field k, prescribed separable closure Ω, and g∈Gal(Ω/k), the lifted fiber transformation
-z↦Spec(g)≫z defines an endomorphism of the common geometric point on the small étale site. Its
-underlying fiber map is fieldGaloisCommonFiberMap(g). -/
+end
+
+section
+variable [IsSepClosed Ω]
+
+/-- For a field k, a separably closed k-field Ω (for example a prescribed separable closure), and
+g∈Gal(Ω/k), the lifted fiber transformation z↦Spec(g)≫z defines an endomorphism of the common
+geometric point on the small étale site. Its underlying fiber map is
+fieldGaloisCommonFiberMap(g). -/
 def fieldGaloisPointEndomorphism (g : Gal(Ω/k)) :
     smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω) ⟶
       smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω) :=
@@ -144,9 +203,10 @@ theorem fieldGaloisPointEndomorphism_mul (g h : Gal(Ω/k)) :
   apply GrothendieckTopology.Point.hom_ext
   exact fieldGaloisCommonFiberMap_mul.{u, w} k Ω g h
 
-/-- For a field k, prescribed separable closure Ω, and g∈Gal(Ω/k), the common geometric point
-endomorphism induces a natural endomorphism of the common additive-group stalk functor. This
-is fieldGaloisStalkMap(g), acting on every coefficient sheaf. -/
+/-- For a field k, a separably closed k-field Ω (for example a prescribed separable closure), and
+g∈Gal(Ω/k), the common geometric point endomorphism induces a natural endomorphism of the common
+additive-group stalk functor. This is fieldGaloisStalkMap(g), acting on every coefficient
+sheaf. -/
 def fieldGaloisStalkMap (g : Gal(Ω/k)) :
     smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω) ⟶
       smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω) :=
@@ -164,9 +224,10 @@ theorem fieldGaloisStalkMap_mul (g h : Gal(Ω/k)) :
   rw [fieldGaloisPointEndomorphism_mul, GrothendieckTopology.Point.Hom.sheafFiber_comp]
   rfl
 
-/-- Let Ω be a prescribed separable closure of k and Q a small-étale additive-group sheaf of
-height max(u,w). Define fieldGeometricStalkCarrier(Q) to be the underlying group of its common
-geometric stalk, a type of that same height. No additional coefficient lift is applied to Q. -/
+/-- Let Ω be a separably closed k-field (for example a prescribed separable closure of k) and Q a
+small-étale additive-group sheaf of height max(u,w). Define fieldGeometricStalkCarrier(Q) to be
+the underlying group of its common geometric stalk, a type of that same height. No additional
+coefficient lift is applied to Q. -/
 abbrev fieldGeometricStalkCarrier
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) : Type (max u w) :=
   (smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω)).obj Q
@@ -179,9 +240,9 @@ instance fieldGeometricStalkDiscreteTopology
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
     DiscreteTopology (fieldGeometricStalkCarrier.{u, w} k Ω Q) := discreteTopology_bot _
 
-/-- For a field k, prescribed separable closure Ω, and coefficient sheaf Q, define
-g·m=fieldGaloisStalkMap(g)_Q(m). This is a DistribMulAction on the stalk: 1 acts identically,
-(gh)·m=g·(h·m), and every g preserves zero and addition. -/
+/-- For a field k, a separably closed k-field Ω (for example a prescribed separable closure), and
+coefficient sheaf Q, define g·m=fieldGaloisStalkMap(g)_Q(m). This is a DistribMulAction on the
+stalk: 1 acts identically, (gh)·m=g·(h·m), and every g preserves zero and addition. -/
 instance fieldGeometricStalkDistribMulAction
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
     DistribMulAction Gal(Ω/k) (fieldGeometricStalkCarrier.{u, w} k Ω Q) where
@@ -198,14 +259,19 @@ instance fieldGeometricStalkDistribMulAction
   smul_zero g := ((fieldGaloisStalkMap.{u, w} k Ω g).app Q).hom.map_zero
   smul_add g := ((fieldGaloisStalkMap.{u, w} k Ω g).app Q).hom.map_add
 
-/-- Let Ω be a prescribed separable closure of k and Q a common-height additive-group sheaf. The
-scalar action on its presheaf-fiber stalk presentation is the SMul component of
-fieldGeometricStalkDistribMulAction(Q). It uses the same point-induced stalk endomorphisms. -/
+/-- Let Ω be a separably closed k-field (for example a prescribed separable closure of k) and Q a
+common-height additive-group sheaf. The scalar action on its presheaf-fiber stalk presentation
+is the SMul component of fieldGeometricStalkDistribMulAction(Q). It uses the same point-induced
+stalk endomorphisms. -/
 abbrev fieldGeometricStalkSMul
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
     SMul Gal(Ω/k) ((smallEtaleGeometricPointCommon.{u, w}
       (Spec.algebraMap k Ω)).presheafFiber.obj Q.obj : AddCommGrpCat.{max u w}) :=
   (fieldGeometricStalkDistribMulAction.{u, w} k Ω Q).toMulAction.toSemigroupAction.toSMul
+
+end
+
+variable [IsSepClosure k Ω]
 
 /-- For a field k, prescribed separable closure Ω, sheaf Q, g∈Gal(Ω/k), and a lift z to an étale
 U, the germ map γ_{U,z} followed by the stalk endomorphism α_g equals γ_{U,Spec(g)≫z}. The
@@ -250,25 +316,6 @@ theorem fieldGeometricStalk_smul_germ
       (smallEtaleGeometricPointCommon.{u, w} (Spec.algebraMap k Ω)).toPresheafFiber
         U (ULift.up (fieldGaloisOver k Ω g ≫ z)) Q.obj c :=
   ConcreteCategory.congr_hom (fieldGaloisStalkMap_germ.{u, w} k Ω Q g U z) c
-
-omit [IsSepClosure k Ω] in
-/-- Let k,Ω be fields with a k-algebra structure, g∈Gal(Ω/k), and A a commutative k-algebra. For z
-: Spec(Ω) → Spec(A) over k, the algebra coordinate of Spec(g)≫z is g∘h_z : A → Ω. This
-identity does not require Ω to be a separable closure or A to be étale. -/
-theorem fieldGaloisSpec_homEquivAlgHom (g : Gal(Ω/k))
-    {A : Type u} [CommRing A] [Algebra k A] (z : Spec (.of Ω) ⟶ Spec (.of A))
-    (hz : z ≫ Spec.algebraMap k A = Spec.algebraMap k Ω) :
-    Spec.homEquivAlgHom
-        ⟨fieldGaloisSpec k Ω g ≫ z, by
-          rw [Category.assoc, hz]
-          exact (Spec.homEquivAlgHom.symm g.toAlgHom).property⟩ =
-      g.toAlgHom.comp (Spec.homEquivAlgHom ⟨z, hz⟩) := by
-  apply AlgHom.ext
-  intro a
-  change (Spec.preimage (fieldGaloisSpec k Ω g ≫ z)).hom a =
-    g ((Spec.preimage z).hom a)
-  rw [Spec.preimage_comp, Spec.preimage_map]
-  rfl
 
 /-- For a field k, prescribed separable closure Ω, g∈Gal(Ω/k), and finite Galois intermediate
 field L, restrict g to L. Its spectrum map gives an étale endomorphism r_{g,L} : Spec(L) →
@@ -423,10 +470,11 @@ def fieldGeometricStalkGaloisObject
     DiscreteAbelianAction.{u, max u w} Gal(Ω/k) :=
   DiscreteAbelianAction.of Gal(Ω/k) (fieldGeometricStalkCarrier.{u, w} k Ω Q)
 
-/-- For a field k, prescribed separable closure Ω, and sheaf morphism τ : Q → Q′, the geometric
-stalk map satisfies S(τ)(g·m)=g·S(τ)(m) for every g∈Gal(Ω/k) and m∈Q_{η̄}. Thus it preserves
-the point-induced left actions. -/
-theorem fieldGeometricStalk_map_equivariant
+omit [IsSepClosure k Ω] in
+/-- For a field k, a separably closed k-field Ω (for example a prescribed separable closure), and
+sheaf morphism τ : Q → Q′, the geometric stalk map satisfies S(τ)(g·m)=g·S(τ)(m) for every
+g∈Gal(Ω/k) and m∈Q_{η̄}. Thus it preserves the point-induced left actions. -/
+theorem fieldGeometricStalk_map_equivariant [IsSepClosed Ω]
     {Q Q' : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}} (τ : Q ⟶ Q')
     (g : Gal(Ω/k)) (x : fieldGeometricStalkCarrier.{u, w} k Ω Q) :
     (smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω)).map τ (g • x) =

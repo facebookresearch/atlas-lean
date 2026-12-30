@@ -14,9 +14,11 @@ public import MathlibExt.AlgebraicGeometry.Sites.FieldGeometricStalkConservativi
 /-!
 # Faithfulness of the prescribed geometric and Galois stalk
 
-A prescribed separable-closure point forms a conservative singleton family. The native
-joint faithfulness theorem therefore gives a faithful common-height additive stalk. The
-Galois stalk is faithful as well because forgetting its action is that same stalk functor.
+A geometric point valued in any separably closed k-field forms a conservative singleton family
+at the common height. The native joint faithfulness theorem therefore gives a faithful
+common-height additive stalk; a prescribed separable closure of k is a special case. The Galois
+stalk, built from a prescribed separable closure, is faithful as well because forgetting its
+action is that same stalk functor.
 -/
 
 @[expose] public section
@@ -26,10 +28,11 @@ open CategoryTheory
 universe u w
 namespace AlgebraicGeometry.Scheme.DerivedSections
 attribute [local instance] IsSepClosure.sep_closed
-variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
+variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω]
 
-/-- The common-height prescribed geometric stalk distinguishes additive sheaf morphisms. -/
-instance fieldPrescribedCommonStalk_faithful :
+/-- For a separably closed field Ω with a k-algebra structure, the common-height geometric stalk
+distinguishes additive sheaf morphisms. A prescribed separable closure of k is a special case. -/
+instance fieldPrescribedCommonStalk_faithful [IsSepClosed Ω] :
     (smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω)).Faithful := by
   constructor
   intro Q Q' f g hfg
@@ -39,6 +42,8 @@ instance fieldPrescribedCommonStalk_faithful :
   rintro ⟨Φ, hΦ⟩
   obtain ⟨i, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).mp hΦ
   exact hfg
+
+variable [IsSepClosure k Ω]
 
 /-- Keeping the continuous Galois action on the stalk does not lose morphism faithfulness. -/
 instance fieldGeometricStalkGaloisFunctor_faithful :
