@@ -37,20 +37,17 @@ In particular $d_n=o(n^{-2})$ forces $\widetilde p=cp$, $\widetilde q=cq+dr$ wit
 ## Proof depends on
 
 - [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
-- [Second derivative of a Dirichlet sine eigenfunction](../green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
-- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Uniform asymptotics of transformed nodal gaps](uniform-asymptotics-of-transformed-nodal-gaps.md)
+- [Physical knots from uniform gap errors](physical-knots-from-uniform-gap-errors.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Dirichlet eigenvalues of the Laplacian on the unit interval](../green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md)
 
 ## Expansion
 
-A good expansion links:
+For the physical knots use $f=Q-\bar Q$ in the uniform gap estimate. Check the differential expression and weighted space against §9.1 of Teschl. The remaining steps are:
 
 - a page for the Liouville transformation of the regular Sturm–Liouville equation to the normal form $-w''+Qw=\Lambda w$ on $[0,1]$ through the optical coordinate $Y$ (Teschl, §9.1, (9.1)–(9.2), for the differential expression and weighted space);
 - a page showing that a nonzero Dirichlet eigenfunction has only simple, finitely many zeros, using [uniqueness for linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md);
-- a page for the cell identity comparing $\Lambda$ with $(\pi/\ell)^2$ on each nodal gap, by integrating against a [Dirichlet sine eigenfunction](../green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md), and the bound $|\Lambda-\pi^2n^2|\le M$;
-- a page for the expansion of the transformed gap lengths and the first displayed limit, using [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md);
-- a page for the transformed knots and the physical knots: the second displayed limit and the uniform convergence of the interpolants to $X$;
 - a page for the comparison of two operators: the limit of $d_n$ and the sharper limit when $X=\widetilde X$;
 - a page showing that $d_n=o(n^{-2})$ forces $\widetilde p=cp$, $\widetilde q=cq+dr$, and that this change keeps the grids;
 - Sturm's oscillation theorem for the regular Dirichlet problem (an eigenfunction with exactly $k-1$ interior zeros for each $k\ge1$), with the example showing that $O(n^{-2})$ does not force the affine relation;
