@@ -195,13 +195,11 @@ def extendSeed (R Q : List α) (K p q : ℕ) : ℕ × ℕ × ℕ :=
 private theorem lcp_eq_of {x y : List α} {n : ℕ} (hx : n ≤ x.length) (hy : n ≤ y.length)
     (h : x.take n = y.take n) (hstop : n < x.length → n < y.length → x[n]? ≠ y[n]?) :
     lcp x y = n := by
-  apply le_antisymm
-  · by_contra hlt
-    obtain ⟨hmin, htake⟩ := le_lcp_iff.mp (Nat.succ_le_of_lt (not_le.mp hlt))
-    have h₁ := hmin.trans (Nat.min_le_left _ _)
-    have h₂ := hmin.trans (Nat.min_le_right _ _)
-    exact hstop h₁ h₂ (getElem?_eq_of_take_eq htake (Nat.lt_succ_self n))
-  · exact le_lcp_iff.mpr ⟨Nat.le_min.mpr ⟨hx, hy⟩, h⟩
+  refine le_antisymm ?_ (le_lcp_iff.mpr ⟨Nat.le_min.mpr ⟨hx, hy⟩, h⟩)
+  by_contra! hlt
+  obtain ⟨hmin, htake⟩ := le_lcp_iff.mp (Nat.succ_le_of_lt hlt)
+  exact hstop (hmin.trans (Nat.min_le_left _ _)) (hmin.trans (Nat.min_le_right _ _))
+    (getElem?_eq_of_take_eq htake (Nat.lt_succ_self n))
 
 -- Extending a `K`-letter match that lies inside a maximal exact match, at the same offset `t` in
 -- both strings, gives back the maximal exact match.
@@ -210,43 +208,25 @@ theorem extendSeed_eq_of_isMaximalMatch {U : List (List α)} {R Q : List α} {L 
     extendSeed R Q K (a + t) (b + t) = (a, b, ℓ) := by
   obtain ⟨-, ha, hb, hw, hleft, hright, -, -⟩ := hmem
   have hs : lcp (R.take (a + t)).reverse (Q.take (b + t)).reverse = t := by
-    apply lcp_eq_of
-    · rw [List.length_reverse, List.length_take]
-      omega
-    · rw [List.length_reverse, List.length_take]
-      omega
-    · have hwt : (R.drop a).take t = (Q.drop b).take t := by
-        simpa only [Nat.add_zero] using take_drop_add_eq (u := 0) (m := t) hw (by omega)
-      rw [take_reverse_take (by omega) (by omega), take_reverse_take (by omega) (by omega),
+    have hwt : (R.drop a).take t = (Q.drop b).take t := take_drop_add_eq (u := 0) hw (by omega)
+    refine lcp_eq_of (by rw [List.length_reverse, List.length_take]; omega)
+      (by rw [List.length_reverse, List.length_take]; omega) ?_ ?_
+    · rw [take_reverse_take (by omega) (by omega), take_reverse_take (by omega) (by omega),
         Nat.add_sub_cancel, Nat.add_sub_cancel, hwt]
-    · rw [List.length_reverse, List.length_take, List.length_reverse, List.length_take]
-      intro h₁ h₂
-      rw [getElem?_reverse_take (by omega) (by omega), getElem?_reverse_take (by omega) (by omega)]
-      have ha1 : a + t - 1 - t = a - 1 := by omega
-      have hb1 : b + t - 1 - t = b - 1 := by omega
-      rw [ha1, hb1]
-      rcases hleft with h | h | h
-      · omega
-      · omega
-      · exact h
+    · intro h₁ h₂
+      simp only [List.length_reverse, List.length_take] at h₁ h₂
+      rw [getElem?_reverse_take (by omega) (by omega), getElem?_reverse_take (by omega) (by omega),
+        show a + t - 1 - t = a - 1 by omega, show b + t - 1 - t = b - 1 by omega]
+      exact (hleft.resolve_left (by omega)).resolve_left (by omega)
   have he : lcp (R.drop (a + t + K)) (Q.drop (b + t + K)) = ℓ - (t + K) := by
-    apply lcp_eq_of
-    · rw [List.length_drop]
-      omega
-    · rw [List.length_drop]
-      omega
+    refine lcp_eq_of (by rw [List.length_drop]; omega) (by rw [List.length_drop]; omega) ?_ ?_
     · rw [Nat.add_assoc a, Nat.add_assoc b]
       exact take_drop_add_eq hw (by omega)
-    · rw [List.length_drop, List.length_drop]
-      intro h₁ h₂
-      rw [List.getElem?_drop, List.getElem?_drop]
-      have ha1 : a + t + K + (ℓ - (t + K)) = a + ℓ := by omega
-      have hb1 : b + t + K + (ℓ - (t + K)) = b + ℓ := by omega
-      rw [ha1, hb1]
-      rcases hright with h | h | h
-      · omega
-      · omega
-      · exact h
+    · intro h₁ h₂
+      rw [List.length_drop] at h₁ h₂
+      rw [List.getElem?_drop, List.getElem?_drop, show a + t + K + (ℓ - (t + K)) = a + ℓ by omega,
+        show b + t + K + (ℓ - (t + K)) = b + ℓ by omega]
+      exact (hright.resolve_left (by omega)).resolve_left (by omega)
   simp only [extendSeed, hs, he, Prod.mk.injEq]
   omega
 
@@ -267,69 +247,32 @@ theorem isMaximalMatch_extendSeed {R Q : List α} {K p q L : ℕ} (hK : 0 < K)
     IsMaximalMatch [] R Q L (extendSeed R Q K p q).1 (extendSeed R Q K p q).2.1
       (extendSeed R Q K p q).2.2 := by
   simp only [extendSeed] at hL ⊢
-  set s := lcp (R.take p).reverse (Q.take q).reverse with hs
-  set e := lcp (R.drop (p + K)) (Q.drop (q + K)) with he
-  have hRl : ((R.take p).reverse).length = p := by
-    rw [List.length_reverse, List.length_take]
-    omega
-  have hQl : ((Q.take q).reverse).length = q := by
-    rw [List.length_reverse, List.length_take]
-    omega
-  have hsmin := Nat.le_min.mpr
-    ⟨lcp_le_left (R.take p).reverse (Q.take q).reverse,
-      lcp_le_right (R.take p).reverse (Q.take q).reverse⟩
-  have hemin := Nat.le_min.mpr
-    ⟨lcp_le_left (R.drop (p + K)) (Q.drop (q + K)),
-      lcp_le_right (R.drop (p + K)) (Q.drop (q + K))⟩
-  rw [← hs, hRl, hQl] at hsmin
-  rw [← he, List.length_drop, List.length_drop] at hemin
-  have hsp : s ≤ p := hsmin.trans (Nat.min_le_left _ _)
-  have hsq : s ≤ q := hsmin.trans (Nat.min_le_right _ _)
-  have heR : e ≤ R.length - (p + K) := hemin.trans (Nat.min_le_left _ _)
-  have heQ : e ≤ Q.length - (q + K) := hemin.trans (Nat.min_le_right _ _)
-  -- The three pieces of the extended windows agree: the left extension, the seed and the right
-  -- extension.
-  have hleftw : (R.drop (p - s)).take s = (Q.drop (q - s)).take s := by
-    have h := take_lcp_eq (R.take p).reverse (Q.take q).reverse
-    rw [← hs, take_reverse_take hsp (by omega), take_reverse_take hsq (by omega),
-      List.reverse_inj] at h
-    exact h
-  have hrightw : (R.drop (p + K)).take e = (Q.drop (q + K)).take e := take_lcp_eq _ _
+  -- The letters agree over the left extension `s` and the right extension `e`, and no further.
+  obtain ⟨hs, hleftw⟩ := le_lcp_iff.mp (le_refl (lcp (R.take p).reverse (Q.take q).reverse))
+  obtain ⟨he, hrightw⟩ := le_lcp_iff.mp (le_refl (lcp (R.drop (p + K)) (Q.drop (q + K))))
+  have hsne := getElem?_lcp_ne (x := (R.take p).reverse) (y := (Q.take q).reverse)
+  have hene := getElem?_lcp_ne (x := R.drop (p + K)) (y := Q.drop (q + K))
+  set s := lcp (R.take p).reverse (Q.take q).reverse
+  set e := lcp (R.drop (p + K)) (Q.drop (q + K))
+  simp only [List.length_reverse, List.length_take, List.length_drop] at hs he hsne hene
+  rw [take_reverse_take (by omega) (by omega), take_reverse_take (by omega) (by omega),
+    List.reverse_inj] at hleftw
+  -- An extended window consists of the left extension, the seed and the right extension.
   have hsplit (S : List α) (c : ℕ) (hc : s ≤ c) :
       (S.drop (c - s)).take (s + K + e) =
         (S.drop (c - s)).take s ++ ((S.drop c).take K ++ (S.drop (c + K)).take e) := by
     rw [Nat.add_assoc, List.take_add, List.drop_drop, Nat.sub_add_cancel hc, List.take_add,
       List.drop_drop]
   refine ⟨by omega, by omega, by omega, ?_, ?_, ?_, hL, by simp⟩
-  · rw [hsplit R p hsp, hsplit Q q hsq, hleftw, hw, hrightw]
-  · by_cases hps : s < p
-    · by_cases hqs : s < q
-      · right
-        right
-        have hne := getElem?_lcp_ne (x := (R.take p).reverse) (y := (Q.take q).reverse)
-          (by rw [← hs, hRl]; exact hps) (by rw [← hs, hQl]; exact hqs)
-        rw [← hs, getElem?_reverse_take hps (by omega),
-          getElem?_reverse_take hqs (by omega)] at hne
-        rwa [show p - s - 1 = p - 1 - s by omega, show q - s - 1 = q - 1 - s by omega]
-      · right
-        left
-        omega
-    · left
-      omega
-  · by_cases hRe : e < R.length - (p + K)
-    · by_cases hQe : e < Q.length - (q + K)
-      · right
-        right
-        have hne := getElem?_lcp_ne (x := R.drop (p + K)) (y := Q.drop (q + K))
-          (by rw [← he, List.length_drop]; exact hRe) (by rw [← he, List.length_drop]; exact hQe)
-        rw [← he, List.getElem?_drop, List.getElem?_drop] at hne
-        rwa [show p - s + (s + K + e) = p + K + e by omega,
-          show q - s + (s + K + e) = q + K + e by omega]
-      · right
-        left
-        omega
-    · left
-      omega
+  · rw [hsplit R p (by omega), hsplit Q q (by omega), hleftw, hw, hrightw]
+  · by_contra! h
+    apply hsne (by omega) (by omega)
+    rw [getElem?_reverse_take (by omega) (by omega), getElem?_reverse_take (by omega) (by omega),
+      Nat.sub_right_comm p, Nat.sub_right_comm q, h.2.2]
+  · by_contra! h
+    apply hene (by omega) (by omega)
+    rw [List.getElem?_drop, List.getElem?_drop, show p + K + e = p - s + (s + K + e) by omega,
+      show q + K + e = q - s + (s + K + e) by omega, h.2.2]
 
 -- The correctness of copMEM sampling: a maximal exact match of length at least `L` contains a seed
 -- hit at the same offset `t` in both strings.
