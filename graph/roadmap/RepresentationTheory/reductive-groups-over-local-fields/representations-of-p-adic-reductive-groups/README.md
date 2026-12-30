@@ -16,6 +16,7 @@ Smooth and admissible representations of the groups of points of connected reduc
 - [Open subgroups have finite index in a compact group with separately continuous multiplication](open-subgroups-of-compact-groups.md)
 - [Averaging over a finite group projects onto the fixed submodule](finite-group-averaging-projection.md)
 - [Membership in an idempotent corner](membership-in-an-idempotent-corner.md)
+- [The least nonzero submodule of a module coinduced from an idempotent corner](least-nonzero-submodule-of-corner-coinduction.md)
 - [Simple modules of an idempotent corner](simple-modules-of-an-idempotent-corner.md)
 - [Comaximality with a finite intersection of two-sided ideals](comaximality-with-a-finite-intersection.md)
 - [Hecke-algebra corners of smooth representations and independence of their characters](hecke-algebra-corners-and-character-independence.md)
