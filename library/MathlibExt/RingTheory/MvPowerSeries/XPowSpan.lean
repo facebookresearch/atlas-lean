@@ -31,6 +31,7 @@ module
 
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Mathlib.RingTheory.Regular.RegularSequence
+import Mathlib.Data.Fin.Tuple.Take
 
 /-!
 # Ideals of power series spanned by powers of variables
@@ -136,30 +137,7 @@ section Regular
 
 variable {R : Type*} [CommRing R]
 
-private theorem isSMulRegular_quotient_ideal (I : Ideal R) (r : R) (H : ∀ h, r * h ∈ I → h ∈ I) :
-    IsSMulRegular (R ⧸ (I • ⊤ : Submodule R R)) r := by
-  have hI : (I • ⊤ : Submodule R R) = I := by rw [Ideal.smul_eq_mul, Ideal.mul_top]
-  intro a b hab
-  obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ a
-  obtain ⟨b, rfl⟩ := Submodule.Quotient.mk_surjective _ b
-  change r • Submodule.Quotient.mk a = r • Submodule.Quotient.mk b at hab
-  rw [← Submodule.Quotient.mk_smul, ← Submodule.Quotient.mk_smul, Submodule.Quotient.eq,
-    ← smul_sub, hI, smul_eq_mul] at hab
-  rw [Submodule.Quotient.eq, hI]
-  exact H _ hab
-
 variable {n : ℕ}
-
-private theorem setOf_mem_take_ofFn {α : Type*} (y : Fin n → α) (j : ℕ) :
-    {r | r ∈ (List.ofFn y).take j} = y '' {i : Fin n | (i : ℕ) < j} := by
-  ext r
-  simp only [Set.mem_ofPred_eq, Set.mem_image, List.mem_iff_getElem, List.length_take,
-    List.length_ofFn, List.getElem_take, List.getElem_ofFn]
-  constructor
-  · rintro ⟨i, hi, rfl⟩
-    exact ⟨⟨i, (lt_min_iff.mp hi).2⟩, (lt_min_iff.mp hi).1, rfl⟩
-  · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, lt_min_iff.mpr ⟨hi, i.2⟩, rfl⟩
 
 /-- **Powers of the variables form a weakly regular sequence.** For any exponents `N i`, the
 sequence `X 0 ^ N 0, …, X (n - 1) ^ N (n - 1)` is weakly regular in `R⟦X₀, …, Xₙ₋₁⟧`. -/
@@ -169,17 +147,19 @@ theorem isWeaklyRegular_X_pow (N : Fin n → ℕ) :
   classical
   refine (RingTheory.Sequence.isWeaklyRegular_iff_Fin _ _).mpr fun j => ?_
   rw [Fin.getElem_fin, List.getElem_ofFn]
-  apply isSMulRegular_quotient_ideal
+  rw [isSMulRegular_quotient_iff_mem_of_smul_mem, Ideal.smul_eq_mul, Ideal.mul_top]
+  simp only [smul_eq_mul]
   intro h hmem
+  have hjn : (j : ℕ) < n := by simpa using j.2
   have hS : {r | r ∈ (List.ofFn fun i : Fin n => (X i : MvPowerSeries (Fin n) R) ^ N i).take j} =
       (fun i => (X i : MvPowerSeries (Fin n) R) ^ (N i)) ''
         (↑(Finset.univ.filter fun i : Fin n => (i : ℕ) < j) : Set (Fin n)) := by
-    rw [setOf_mem_take_ofFn, Finset.coe_filter]
-    simp
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and]
+    rw [← Fin.ofFn_take_eq_take_ofFn hjn.le, ← Fin.range_castLE hjn.le, ← Set.range_comp]
+    exact Set.ext (List.mem_ofFn' _)
   dsimp only [Ideal.ofList] at hmem ⊢
   rw [hS, mem_span_X_pow_iff (N := fun i => N i)] at hmem ⊢
   intro m hm
-  have hjn : (j : ℕ) < n := by simpa using j.2
   have key := hmem (Finsupp.single (⟨j, hjn⟩ : Fin n) (N ⟨j, hjn⟩) + m) fun i hi => by
     have hij : (i : ℕ) < j := (Finset.mem_filter.mp hi).2
     rw [Finsupp.add_apply, Finsupp.single_eq_of_ne, zero_add]
