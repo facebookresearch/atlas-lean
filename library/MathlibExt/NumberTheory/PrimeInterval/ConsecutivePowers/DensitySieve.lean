@@ -1671,13 +1671,6 @@ private lemma cauchy_positive (s : Finset ℂ) (p u : ℂ → ℂ) (hp : ∀ z �
   rw [hF, form_rank_one]
   exact sq_nonneg _
 
-private lemma riemannZeta_local_zero_bound_sieve {q L t : ℝ} (hq : 1 / 6 ≤ q)
-    (hq' : q / L ≤ 1 / 10) (ht : |t| ≤ Real.exp L) (hL : 17 ≤ L)
-    (S : Finset ℂ) (hS : ∀ z ∈ S, riemannZeta z = 0 ∧ 0 < z.re) :
-    ∑ z ∈ S, (analyticOrderNatAt riemannZeta z : ℝ) *
-      (1 / (1 + ((q / L : ℝ) : ℂ) + t * Complex.I - z)).re ≤ 7 * L := by
-  exact riemannZeta_local_zero_bound hq hq' ht hL S hS
-
 private lemma shift_re_pos {L v : ℝ} (hL : 17 ≤ L) {z : ℂ} (hz : near L v z) :
     0 < (shift L z).re := by
   have h1 : z.re < 1 := lt_of_not_ge fun h => riemannZeta_ne_zero_of_one_le_re h hz.1
@@ -1702,7 +1695,7 @@ private lemma poisson_bound {L v : ℝ} (hL : 17 ≤ L) (hv : v < 9 / 100 * L)
     rw [div_le_iff₀ hL0]
     unfold q
     linarith only [hL, (hs z hz).2.2, hv]
-  refine le_trans (le_of_eq ?_) (riemannZeta_local_zero_bound_sieve hq hq' (hs z hz).2.1 hL s hs')
+  refine le_trans (le_of_eq ?_) (riemannZeta_local_zero_bound hq hq' (hs z hz).2.1 hL s hs')
   refine Finset.sum_congr rfl fun w _ => ?_
   have hqL : q / L = eta L + 1 - z.re := by unfold q eta; field_simp; ring
   have h : shift L z + conj (shift L w) =

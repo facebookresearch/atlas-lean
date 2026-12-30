@@ -62,21 +62,6 @@ public theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a 
     have hv : (e j).val = i := congrArg Subtype.val hj
     exact ⟨j, mem_filter.mpr ⟨mem_univ _, hv.symm ▸ hpi⟩, hv⟩
 
-/-- Pollak's count of partial parking functions, with the empty map for zero cars. -/
-private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
-    Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
-      if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
-  by_cases hs : s = 0
-  · subst s
-    have h : IsPartialParkingFunction 0 t Fin.elim0 := by intro j; simp
-    let : Unique {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f} :=
-      ⟨⟨⟨Fin.elim0, h⟩⟩, fun f => Subtype.ext (funext fun i => i.elim0)⟩
-    exact (Fintype.card_unique
-      (α := {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f})).trans
-        (ite_eq_left (show (0 : ℕ) = 0 from rfl)).symm
-  · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
-    exact pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
-
 namespace Boundary
 
 local instance {n : ℕ} (f : Fin n → Fin n) (i : Fin n) : Decidable (IsLuckyCar f i) :=
@@ -415,7 +400,7 @@ private theorem zero_fiber_card {m : ℕ} (Z : Finset (Fin (m + 1))) :
 public theorem partial_rat (a m : ℕ) (ham : a ≤ m) :
     (Nat.card {f : Fin a → Fin m // IsPartialParkingFunction a m f} : ℚ) =
       ((m + 1 : ℚ) - a) * (m + 1 : ℚ) ^ ((a : ℤ) - 1) := by
-  rw [Nat.card_eq_fintype_card, card_partial a m ham]
+  rw [Nat.card_eq_fintype_card, MetaMathlibExt.card_isPartialParkingFunction a m ham]
   cases a with
   | zero => simp [show (m : ℚ) + 1 ≠ 0 by positivity]
   | succ a =>

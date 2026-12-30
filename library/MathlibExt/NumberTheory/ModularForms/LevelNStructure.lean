@@ -103,9 +103,7 @@ section Aux
 
 variable {N : ℕ} [NeZero N]
 
-private theorem periodPairOfTau_periods :
-    ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
-  fun _ ↦ ⟨rfl, rfl⟩
+open FrickeFunctions.WeierstrassPTorsionQExpansion.AuxR2 (periodPairOfTau_periods)
 
 private theorem frickeFunction_smul' (v : Fin 2 → ZMod N) (γ : SL(2, ℤ)) (τ : ℍ) :
     frickeFunction N v (γ • τ) = frickeFunction N (labelVecMul N v γ) τ :=

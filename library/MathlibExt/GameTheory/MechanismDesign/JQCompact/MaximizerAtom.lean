@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.JQCompact.MaximizerSellers
 public import MathlibExt.GameTheory.MechanismDesign.RightSlopeIntegral
 import MathlibExt.GameTheory.MechanismDesign.SellQuantileLimit
+import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.CaseI1Kink
 
 @[expose] public section
 
@@ -64,13 +65,6 @@ private lemma receipt_split {N : ℕ} (rr : Fin N → ℝ → ℝ) (hr : ∀ i, 
   congr 3
   · exact valueLaw_real_Iio (hr k) (hc k) (h0 k) p
   · exact Finset.prod_congr rfl fun i _ => valueLaw_real_Iio (hr i) (hc i) (h0 i) p
-
-private lemma prod_erase_mem {N : ℕ} (rr : Fin N → ℝ → ℝ) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
-    (h0 : ∀ i, 0 ≤ rr i 0) (k : Fin N) (p : ℝ) :
-    ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p) ∈ Icc (0 : ℝ) 1 :=
-  ⟨Finset.prod_nonneg fun i _ => by linarith [(sellQuantile_mem (hc i) (h0 i) p).1.2],
-    Finset.prod_le_one₀ (fun i _ => by linarith [(sellQuantile_mem (hc i) (h0 i) p).1.2])
-      (fun i _ => by linarith [(sellQuantile_mem (hc i) (h0 i) p).1.1])⟩
 
 /-- **A zero-intercept seller without a kink violates feasibility below `β`.** Let independent
 buyers have value laws `valueLaw (rr j)` for curves `rr j` concave and continuous on `[0, 1]`
@@ -228,7 +222,8 @@ theorem exists_interceptHull_feasible_of_atom {N : ℕ} {rr : Fin N → ℝ → 
   have hr0 : rr k 0 = 0 := by rw [haff 0 ⟨le_rfl, hQ.1.le⟩, mul_zero]
   have hrQ : rr k Q = β * Q := haff Q ⟨hQ.1.le, le_rfl⟩
   set G : ℝ → ℝ := fun p => ∏ j ∈ Finset.univ.erase k, (1 - sellQuantile (rr j) p) with hGdef
-  have hGmem : ∀ p, G p ∈ Icc (0 : ℝ) 1 := fun p => prod_erase_mem rr hc h0 k p
+  have hGmem : ∀ p, G p ∈ Icc (0 : ℝ) 1 := fun p =>
+    SharpAnonymousPricing.prod_erase_mem rr hc h0 k p
   have hGmono : ∀ {p p' : ℝ}, p ≤ p' → G p ≤ G p' := by
     intro p p' hpp
     refine Finset.prod_le_prod₀ (fun j _ => sub_nonneg.mpr (sellQuantile_mem (hc j) (h0 j) p).1.2)

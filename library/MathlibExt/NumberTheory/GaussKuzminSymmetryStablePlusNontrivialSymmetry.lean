@@ -88,27 +88,7 @@ private theorem ne_rev_aux (L : List ℕ) (c : ℕ) :
   rw [eLHS, eRHS] at hlast
   simp at hlast
 
-private theorem cm_cons_00 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 0 0 = convergentMatrix a 1 0 := by
-  rw [convergentMatrix_cons]
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem cm_cons_01 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 0 1 = convergentMatrix a 1 1 := by
-  rw [convergentMatrix_cons]
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem cm_cons_10 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 1 0 =
-      convergentMatrix a 0 0 + t * convergentMatrix a 1 0 := by
-  rw [convergentMatrix_cons]
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem cm_cons_11 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 1 1 =
-      convergentMatrix a 0 1 + t * convergentMatrix a 1 1 := by
-  rw [convergentMatrix_cons]
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
+open cfCylinder_reverse_append_cons_ae_eq (cm_cons_00 cm_cons_01 cm_cons_10 cm_cons_11)
 
 private theorem cm_append (l₁ l₂ : List ℕ) :
     convergentMatrix (l₁ ++ l₂) = convergentMatrix l₁ * convergentMatrix l₂ := by

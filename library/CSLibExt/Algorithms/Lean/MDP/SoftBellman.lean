@@ -112,20 +112,10 @@ private theorem softBellman_le_add (hτ : 0 < τ) {V W : S → ℝ} (s : S) {c :
   unfold softBellman
   linarith
 
--- A pointwise `γ`-contraction in absolute value is `ContractingWith γ` in the sup metric.
-private theorem contractingWith_of_abs_le' {T : (S → ℝ) → S → ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    (hT : ∀ (V W : S → ℝ) (d : ℝ), (∀ s, |V s - W s| ≤ d) → ∀ s, |T V s - T W s| ≤ γ * d) :
-    ContractingWith γ.toNNReal T := by
-  refine ⟨Real.toNNReal_lt_one.2 hγ1, LipschitzWith.of_dist_le_mul fun V W => ?_⟩
-  rw [Real.coe_toNNReal γ hγ0, dist_pi_le_iff (by positivity)]
-  intro s
-  rw [Real.dist_eq]
-  exact hT V W _ (fun s' => by rw [← Real.dist_eq]; exact dist_le_pi_dist V W s') s
-
 -- The soft Bellman operator contracts by `γ` in the sup metric.
 theorem softBellman_contracting (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hτ : 0 < τ) :
     ContractingWith γ.toNNReal (softBellman M γ τ πref) := by
-  refine contractingWith_of_abs_le' hγ0 hγ1 fun V W d h s => ?_
+  refine contractingWith_of_abs_le hγ0 hγ1 fun V W d h s => ?_
   have hq := abs_qValue_sub_le hM hγ0 h s
   rw [abs_sub_le_iff]
   constructor

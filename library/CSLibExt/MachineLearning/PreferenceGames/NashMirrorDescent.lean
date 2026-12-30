@@ -262,15 +262,6 @@ private theorem toReal_klDiv_eq_sum' {p q : PMF Y} (hq : ∀ y, q y ≠ 0) :
       ∑ y, (p y).toReal * Real.log ((p y).toReal / (q y).toReal) :=
   toReal_klDiv_toMeasure fun y h => absurd h (hq y)
 
-omit [Fintype Y] in
-private theorem toReal_klDiv_eq_zero_iff' [Finite Y] {p q : PMF Y} (hq : ∀ y, q y ≠ 0) :
-    (klDiv p.toMeasure q.toMeasure).toReal = 0 ↔ p = q := by
-  refine ⟨fun h => ?_, fun h => by rw [h, klDiv_self, ENNReal.toReal_zero]⟩
-  rcases (ENNReal.toReal_eq_zero_iff _).1 h with h0 | h0
-  · exact PMF.toMeasure_inj.1 (klDiv_eq_zero_iff.1 h0)
-  · exact absurd h0 (klDiv_ne_top (toMeasure_absolutelyContinuous fun y hy => absurd hy (hq y))
-      Integrable.of_finite)
-
 -- The divergence from a tilt: `KL(σ ‖ ν_f) = KL(σ ‖ ν) - ∑ σ(y) f(y) / β + c` for a constant `c`.
 private theorem exists_toReal_klDiv_tilt {ν : PMF Y} (hν : ∀ y, ν y ≠ 0) (f : Y → ℝ) (β : ℝ) :
     ∃ c : ℝ, ∀ σ : PMF Y,
@@ -370,7 +361,7 @@ theorem geometricMixture_spec {μ π : PMF Y} (hμ : ∀ y, μ y ≠ 0) (hπ : �
   · intro h
     have h1 := h (geometricMixture μ α π)
     rw [klDiv_self, ENNReal.toReal_zero] at h1
-    exact (toReal_klDiv_eq_zero_iff' hq).1
+    exact (toReal_klDiv_eq_zero_iff hq).1
       (le_antisymm (by linarith) ENNReal.toReal_nonneg)
   · rintro rfl ρ
     rw [klDiv_self, ENNReal.toReal_zero]
@@ -436,7 +427,7 @@ theorem nashMDStep_spec (P : Y → Y → ℝ) {μ : PMF Y} (hμ : ∀ y, μ y �
   · intro h
     have h1 := h (nashMDStep P μ τ η π)
     rw [klDiv_self, ENNReal.toReal_zero] at h1
-    exact (toReal_klDiv_eq_zero_iff' hs).1 (le_antisymm (by linarith) ENNReal.toReal_nonneg)
+    exact (toReal_klDiv_eq_zero_iff hs).1 (le_antisymm (by linarith) ENNReal.toReal_nonneg)
   · rintro rfl ρ
     rw [klDiv_self, ENNReal.toReal_zero]
     linarith [ENNReal.toReal_nonneg (a := klDiv ρ.toMeasure (nashMDStep P μ τ η π).toMeasure)]
