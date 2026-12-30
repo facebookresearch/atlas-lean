@@ -208,41 +208,14 @@ lemma collision_marginals (θ : ℝ) (ξ ρ : MState Q) :
 
 /-! ## B. Trace distance in the reservoir eigenbasis -/
 
-/-- Conjugate a matrix by a change of orthonormal basis. -/
-private def rot {d : Type} [Fintype d] [DecidableEq d] (U : Matrix.unitaryGroup d ℂ)
-    (X : M d) : M d :=
-  U.val * X * U.valᴴ
-
-private lemma rot_sub {U : Matrix.unitaryGroup Q ℂ} (X Y : M Q) :
-    rot U (X - Y) = rot U X - rot U Y := by simp [rot, Matrix.mul_sub, Matrix.sub_mul]
-
-private lemma rot_mul {U : Matrix.unitaryGroup Q ℂ} (X Y : M Q) :
-    rot U (X * Y) = rot U X * rot U Y := by
-  have h : U.valᴴ * U.val = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
-  simp only [rot, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc U.valᴴ U.val, h, Matrix.one_mul]
-
-private lemma rot_add {U : Matrix.unitaryGroup Q ℂ} (X Y : M Q) :
-    rot U (X + Y) = rot U X + rot U Y := by simp [rot, Matrix.mul_add, Matrix.add_mul]
-
-private lemma rot_smul {U : Matrix.unitaryGroup Q ℂ} (α : ℂ) (X : M Q) :
-    rot U (α • X) = α • rot U X := by
-  simp only [rot, Matrix.mul_smul, Matrix.smul_mul]
-
-private lemma rot_inv (U : Matrix.unitaryGroup Q ℂ) (X : M Q) :
-    rot (star U) (rot U X) = X := by
-  have h : U.valᴴ * U.val = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
-  change U.valᴴ * (U.val * X * U.valᴴ) * (U.valᴴ)ᴴ = _
-  rw [Matrix.conjTranspose_conjTranspose]; simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc U.valᴴ U.val, h, Matrix.one_mul, Matrix.mul_one]
-
 /-- Linear part of either reduced evolution on a state difference. -/
 private def lin (a b : ℝ) (Z X : M Q) : M Q :=
   (a : ℂ) • X + (I * b) • (Z * X - X * Z)
 
 private lemma cov (U : Matrix.unitaryGroup Q ℂ) (a b : ℝ) (Z X : M Q) :
-    rot U (lin a b Z X) = lin a b (rot U Z) (rot U X) := by
-  simp only [lin, rot_add, rot_smul, rot_sub, rot_mul]
+    Unitary.conjStarAlgAut ℂ _ U (lin a b Z X) =
+      lin a b (Unitary.conjStarAlgAut ℂ _ U Z) (Unitary.conjStarAlgAut ℂ _ U X) := by
+  simp only [lin, map_add, map_smul, map_sub, map_mul]
 
 private lemma differences (θ : ℝ) (ξ ρ σ : MState Q) :
     (systemOutput θ ξ ρ).m - (systemOutput θ ξ σ).m =
@@ -301,26 +274,7 @@ lemma exists_spectrum (ξ : MState Q) : ∃ p ∈ Set.Icc (0 : ℝ) 1, HasSpectr
     · rfl
     · change (q : ℂ) = 1 - p
       exact_mod_cast (by linarith : q = 1 - p)
-  change ξ.m = rot _ (Z p)
-  rw [← z]; exact h.spectral_theorem
-
-private lemma detR (U : Matrix.unitaryGroup Q ℂ) (X : M Q) : (rot U X).det = X.det := by
-  have h :=
-    congrArg Matrix.det
-      (show U.val * U.valᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U.property)
-  rw [Matrix.det_mul, Matrix.det_one] at h
-  rw [rot, Matrix.det_mul, Matrix.det_mul, mul_right_comm, h, one_mul]
-
-private lemma trR (U : Matrix.unitaryGroup Q ℂ) (X : M Q) :
-    (rot U X).trace = X.trace := by
-  rw [rot, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
-    show U.valᴴ * U.val = 1 from Matrix.mem_unitaryGroup_iff'.mp U.property,
-    Matrix.one_mul]
-
-private lemma hermR (U : Matrix.unitaryGroup Q ℂ) (X : M Q) (h : X.IsHermitian) :
-    (rot U X).IsHermitian := by
-  change (U.val * X * U.valᴴ)ᴴ = _
-  simp [Matrix.conjTranspose_mul, h.eq, rot, Matrix.mul_assoc]
+  exact h.spectral_theorem.trans (congrArg _ z)
 
 private lemma distdet (ρ σ : MState Q) :
     (TrDistance ρ σ) ^ 2 = -((ρ.m - σ.m).det).re := by
@@ -380,16 +334,24 @@ private lemma coeffSq (a b p : ℝ) :
 
 private lemma rotatedsq (U : Matrix.unitaryGroup Q ℂ) (A : M Q) (ha : A.IsHermitian)
     (ht : A.trace = 0) (p a b : ℝ) :
-    let D := rot (star U) A;
-    -(lin a b (rot U (Z p)) A).det.re =
+    let D := Unitary.conjStarAlgAut ℂ _ (star U) A;
+    -(lin a b (Unitary.conjStarAlgAut ℂ _ U (Z p)) A).det.re =
         (a * (D 0 0).re) ^ 2 + fac a b p ^ 2 * Complex.normSq (D 0 1) ∧
       -A.det.re = (D 0 0).re ^ 2 + Complex.normSq (D 0 1) := by
-  let D := rot (star U) A
-  have hD := form (A := D) (hermR _ _ ha) (by rw [trR, ht])
+  let D := Unitary.conjStarAlgAut ℂ _ (star U) A
+  have hD := form (A := D) (Matrix.isHermitian_mul_mul_conjTranspose _ ha)
+    ((Matrix.trace_units_conj (Unitary.toUnits (star U)) A).trans ht)
+  have hd (B : M Q) : B.det = (Unitary.conjStarAlgAut ℂ _ (star U) B).det :=
+    (Matrix.det_units_conj (Unitary.toUnits (star U)) B).symm
   constructor
-  · rw [← detR (star U), cov, rot_inv]; change -(lin a b (Z p) D).det.re = _
+  · rw [hd, cov, ← Unitary.conjStarAlgAut_mul_apply, Unitary.star_mul_self, map_one]
+    change -(lin a b (Z p) D).det.re = _
     conv_lhs => rw [hD, diagLin, xx, Complex.normSq_mul, coeffSq]
-  · rw [← detR (star U) A]; change -D.det.re = _; conv_lhs => rw [hD, xx]
+  · rw [hd]; change -D.det.re = _; conv_lhs => rw [hD, xx]
+
+private lemma nonnegD (x y : MState Q) : 0 ≤ TrDistance x y := by
+  unfold TrDistance
+  exact mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _)
 
 -- Keep the trace norm abstract while comparing squares.
 attribute [local irreducible] TrDistance in
@@ -397,22 +359,19 @@ private lemma control {ρ σ ρ' σ' ξ : MState Q} {p a b : ℝ} (hs : HasSpect
     (he : ρ'.m - σ'.m = lin a b ξ.m (ρ.m - σ.m)) :
     TrDistance ρ' σ' ≤ fac a b p * TrDistance ρ σ := by
   obtain ⟨U, hu⟩ := hs
-  change ξ.m = rot U (Z p) at hu
+  change ξ.m = Unitary.conjStarAlgAut ℂ _ U (Z p) at hu
   have e :=
     rotatedsq U _ (ρ.Hermitian.sub σ.Hermitian)
       (by rw [Matrix.trace_sub, ρ.tr', σ.tr', sub_self]) p a b
-  have t0 (x y : MState Q) : 0 ≤ TrDistance x y := by
-    unfold TrDistance
-    exact mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _)
   apply
-    (sq_le_sq₀ (t0 ρ' σ')
-        (mul_nonneg (show 0 ≤ fac a b p from Real.sqrt_nonneg _) (t0 ρ σ))).mp
+    (sq_le_sq₀ (nonnegD ρ' σ')
+        (mul_nonneg (show 0 ≤ fac a b p from Real.sqrt_nonneg _) (nonnegD ρ σ))).mp
   rw [mul_pow, distdet ρ' σ', distdet ρ σ, he, hu, e.1, e.2]
   have h : a ^ 2 ≤ fac a b p ^ 2 := by
     rw [fsq]
     nlinarith [sq_nonneg (b * (2 * p - 1))]
   nlinarith [mul_le_mul_of_nonneg_right h
-      (sq_nonneg ((rot (star U) (ρ.m - σ.m)) 0 0).re)]
+      (sq_nonneg (Unitary.conjStarAlgAut ℂ _ (star U) (ρ.m - σ.m) 0 0).re)]
 
 /-! ## C. Optimal coefficient and sequential homogenization -/
 
@@ -441,10 +400,6 @@ private lemma rateg (c s p : ℝ) : fac (c ^ 2) (c * s) p = factor c s p := by
 
 private lemma rateb (c s p : ℝ) : fac (s ^ 2) (-(c * s)) p = factor s c p := by
   rw [← rateg]; unfold fac; congr 1; ring
-
-private lemma nonnegD (x y : MState Q) : 0 ≤ TrDistance x y := by
-  unfold TrDistance
-  exact mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _)
 
 private lemma rate0 (c s p : ℝ) : 0 ≤ factor c s p := by unfold factor; positivity
 
@@ -530,16 +485,18 @@ lemma attains_system_factor {ξ : MState Q} {p : ℝ} (h : HasSpectrum ξ p) (θ
         TrDistance (systemOutput θ ξ ρ) (systemOutput θ ξ σ) =
           factor (Real.cos θ) (Real.sin θ) p := by
   obtain ⟨U, hU⟩ := h
-  change ξ.m = rot U (Z p) at hU
+  change ξ.m = Unitary.conjStarAlgAut ℂ _ U (Z p) at hU
   let ρ := (MState.pure (equator true)).uConj U
   let σ := (MState.pure (equator false)).uConj U
-  have e : ρ.m - σ.m = rot U (X 0 1) := by rw [← eqdiff, rot_sub]; rfl
+  have e : ρ.m - σ.m = Unitary.conjStarAlgAut ℂ _ U (X 0 1) := by rw [← eqdiff, map_sub]; rfl
+  have hd (B : M Q) : (Unitary.conjStarAlgAut ℂ _ U B).det = B.det :=
+    Matrix.det_units_conj (Unitary.toUnits U) B
   have tr : TrDistance ρ σ = 1 := by
     apply (sq_eq_sq₀ (nonnegD _ _) zero_le_one).mp
-    rw [distdet, e, detR, xx]; norm_num
+    rw [distdet, e, hd, xx]; norm_num
   refine ⟨ρ, σ, tr, ?_⟩; rw [← rateg]
   apply (sq_eq_sq₀ (nonnegD _ _) (Real.sqrt_nonneg _)).mp
-  rw [distdet, (differences θ ξ ρ σ).1, e, hU, ← cov, detR, diagLin, xx,
+  rw [distdet, (differences θ ξ ρ σ).1, e, hU, ← cov, hd, diagLin, xx,
     Complex.normSq_mul, coeffSq]
   simp [fac]
 
