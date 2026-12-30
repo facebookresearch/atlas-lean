@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/residual-properties-of-free-groups/exists-is-conj-zpow-apply.md"}], "id": "af_bb426f8805c81e4da981cf7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.exists_isConj_zpow_apply"}}]}

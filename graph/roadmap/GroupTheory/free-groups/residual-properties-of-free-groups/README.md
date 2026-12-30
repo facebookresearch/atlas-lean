@@ -15,3 +15,7 @@ Kourovka Problem 6.18 asks whether a free group of rank 2 is residually, with su
 - [The polynomial functions of bounded degree on a free group of finite rank form a finitely generated group](inst-finite-poly-lt.md)
 - [The polynomial functions of bounded degree on a free group of finite rank form a free abelian group](inst-free-poly-lt.md)
 - [Polynomial functions of bounded degree separate short elements of a free group](exists-poly-lt-ne.md)
+- [Polynomial maps of bounded degree](is-polynomial-map.md)
+- [Polynomial class functions separate the conjugacy classes of a free group of finite rank](exists-is-polynomial-map-ne.md)
+- [Integer-valued polynomial class functions on a free group of finite rank are visible in finite quotients modulo every nonzero integer](exists-normal-dvd-sub.md)
+- [Orbits of conjugacy classes under an automorphism of a free group of finite rank are detected in finite quotients](exists-is-conj-zpow-apply.md)
