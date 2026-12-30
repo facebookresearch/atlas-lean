@@ -53,38 +53,19 @@ private lemma outer_one (u v : ι → ℂ) (hu : star u ⬝ᵥ u = 1) (hv : star
     rw [outer, vecMulVec_mul_vecMulVec, hv, one_smul]
   rw [traceNorm, e, CFC.sqrt_unique sq p.nonneg, outer, trace_vecMulVec, dotProduct_comm, hv]; rfl
 
-/-- The two coordinate inclusions into a common direct sum. -/
-private def inlMat (ι κ : Type*) [DecidableEq ι] : Matrix (ι ⊕ κ) ι ℂ :=
-  of fun p j ↦ p.elim (fun i ↦ (1 : Matrix ι ι ℂ) i j) (fun _ ↦ 0)
-/-- The inclusion of the right summand. -/
-private def inrMat (ι κ : Type*) [DecidableEq κ] : Matrix (ι ⊕ κ) κ ℂ :=
-  of fun p j ↦ p.elim (fun _ ↦ 0) (fun i ↦ (1 : Matrix κ κ ℂ) i j)
 private lemma tr_adjoint (M : Matrix ι κ ℂ) : Mᴴ.traceNorm = M.traceNorm := by
   classical
-  let L := inlMat ι κ; let R := inrMat ι κ
-  have hl : L.Isometry := by
-    change Lᴴ * L = 1; ext i j
-    simp [L, inlMat, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply,
-      conjTranspose_apply, eq_comm]
-  have hr : R.Isometry := by
-    change Rᴴ * R = 1; ext i j
-    simp [R, inrMat, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply,
-      conjTranspose_apply, eq_comm]
-  let Z := L * M * Rᴴ
-  have e : Zᴴ = R * Mᴴ * Lᴴ := by simp [Z, conjTranspose_mul, Matrix.mul_assoc]
-  calc Mᴴ.traceNorm = (R * Mᴴ * Lᴴ).traceNorm := by
-         rw [traceNorm_isometry_right hl, traceNorm_isometry_left hr]
-       _ = Z.traceNorm := by rw [← e, traceNorm_conjTranspose]
-       _ = M.traceNorm := by rw [show Z = L * M * Rᴴ from rfl, traceNorm_isometry_right hr,
-         traceNorm_isometry_left hl]
+  let I : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := 1
+  have hl : (I.submatrix id Sum.inl).Isometry := submatrix_one_id_right_isometry Sum.inl_injective
+  have hr : (I.submatrix id Sum.inr).Isometry := submatrix_one_id_right_isometry Sum.inr_injective
+  rw [← traceNorm_isometry_right hl, ← traceNorm_isometry_left hr, ← traceNorm_conjTranspose,
+    conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_conjTranspose,
+    traceNorm_isometry_right hr, traceNorm_isometry_left hl]
 
 private lemma same_gram (L : Matrix ι κ ℂ) (R : Matrix μ κ ℂ) (h : Lᴴ * L = Rᴴ * R)
     (M : Matrix κ ν ℂ) : (L * M).traceNorm = (R * M).traceNorm := by
-  have gram (A : Matrix ι κ ℂ) : (A * M)ᴴ * (A * M) = Mᴴ * ((Aᴴ * A) * M) := by
-    rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
-  have gram' : (R * M)ᴴ * (R * M) = Mᴴ * ((Rᴴ * R) * M) := by
-    rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
-  unfold Matrix.traceNorm; rw [gram, gram', h]
+  rw [traceNorm, traceNorm, conjTranspose_mul, conjTranspose_mul, Matrix.mul_assoc,
+    ← Matrix.mul_assoc Lᴴ, h, Matrix.mul_assoc Rᴴ, ← Matrix.mul_assoc Mᴴ]
 private lemma same_sandwich (L R : Matrix κ ι ℂ) (S T : Matrix μ ι ℂ)
     (hL : Lᴴ * L = Sᴴ * S) (hR : Rᴴ * R = Tᴴ * T) (J : Matrix ι ι ℂ) :
     (L * J * Rᴴ).traceNorm = (S * J * Tᴴ).traceNorm := by
@@ -95,14 +76,6 @@ private lemma same_sandwich (L R : Matrix κ ι ℂ) (S T : Matrix μ ι ℂ)
        _ = _ := by
          rw [← tr_adjoint (S * J * Tᴴ)]
          simp only [conjTranspose_mul, conjTranspose_conjTranspose]
-
-private lemma sum_le {α : Type*} (t : Finset α) (f : α → Matrix ι ι ℂ) :
-    (∑ i ∈ t, f i).traceNorm ≤ ∑ i ∈ t, (f i).traceNorm := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | @insert i t hi ih =>
-    simp only [Finset.sum_insert hi]; exact (traceNorm_add_le ..).trans (add_le_add le_rfl ih)
 
 /-- Reduction of the trace-norm unit ball to outer products of two independent unit vectors. -/
 private lemma rank_bound (F : MatrixMap ι κ ℂ) (s : ℝ)
@@ -123,7 +96,8 @@ private lemma rank_bound (F : MatrixMap ι κ ℂ) (s : ℝ)
   have expand : M = ∑ i, (d i : ℂ) • outer (U.val.col i) (V.val.col i) := by
     rw [svd]; ext a b; simp [outer, Matrix.mul_apply, Matrix.sum_apply, diagonal_apply,
       vecMulVec_apply, mul_assoc, mul_left_comm, mul_comm]
-  rw [expand, map_sum]; simp only [map_smul]; refine (sum_le _ _).trans ?_
+  rw [expand, map_sum]; simp only [map_smul]
+  refine (Finset.le_sum_of_subadditive _ traceNorm_zero.le traceNorm_add_le _ _).trans ?_
   calc (∑ i, ((d i : ℂ) • F (outer (U.val.col i) (V.val.col i))).traceNorm) ≤ ∑ i, d i * s := by
          apply Finset.sum_le_sum; intro i _; rw [traceNorm_smul]
          have di : 0 ≤ d i := Real.sqrt_nonneg _

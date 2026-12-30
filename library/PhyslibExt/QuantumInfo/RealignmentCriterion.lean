@@ -53,7 +53,7 @@ Quantum Information and Computation 3 (2003), no. 3, 193–202
 namespace Realignment
 
 open Matrix Finset
-open scoped Matrix Kronecker ComplexConjugate
+open scoped Matrix Kronecker
 
 /-! ## A. The realignment map -/
 
@@ -77,6 +77,8 @@ The pair indices here retain the source's two vectorization indices without flat
 
 section
 
+open scoped ComplexOrder MatrixOrder
+
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /- The triangle inequality for the trace norm of rectangular complex matrices. -/
@@ -93,71 +95,37 @@ private theorem rect_triangle (A B : Matrix m n ℂ) :
   simpa only [← Matrix.add_mul, ← Matrix.mul_add, h] using
     Matrix.traceNorm_add_le (U * A * Vᴴ) (U * B * Vᴴ)
 
-/- The trace norm of a finite sum is at most the sum of the trace norms. -/
-private theorem rect_sum_le {ι : Type*} (s : Finset ι) (A : ι → Matrix m n ℂ) :
-    (∑ i ∈ s, A i).traceNorm ≤ ∑ i ∈ s, (A i).traceNorm := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (rect_triangle _ _).trans (add_le_add_right ih _)
-
-end
-
-section
-
-variable {m n : Type*} [Fintype m] [Fintype n]
-
-private lemma exists_isometry_replicateCol {u : m → ℂ} (hu : u ≠ 0) :
-    ∃ U : Matrix m Unit ℂ, U.Isometry ∧
-      replicateCol Unit u = (Real.sqrt (∑ i, ‖u i‖ ^ 2) : ℂ) • U := by
-  let x : EuclideanSpace ℂ m := WithLp.toLp 2 u
-  have hx : x ≠ 0 := fun h ↦ hu (congrArg WithLp.ofLp h)
-  let y : EuclideanSpace ℂ m := (‖x‖ : ℂ)⁻¹ • x
-  have hy : ‖y‖ = 1 := norm_smul_inv_norm hx
-  refine ⟨replicateCol Unit y.ofLp, ?_, ?_⟩
-  · change (replicateCol Unit y.ofLp)ᴴ * replicateCol Unit y.ofLp = 1
-    ext i j
-    rw [conjTranspose_replicateCol, replicateRow_mul_replicateCol_apply, dotProduct_comm,
-      ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K, hy]
-    simp
-  · change replicateCol Unit x.ofLp = (Real.sqrt (∑ i, ‖x i‖ ^ 2) : ℂ) • _
-    rw [← EuclideanSpace.norm_eq]
-    ext i j
-    change x i = (‖x‖ : ℂ) * ((‖x‖ : ℂ)⁻¹ * x i)
-    simp [hx]
+/- For a complex vector on a finite index type, the dot product of its conjugate with itself is the
+square of its Euclidean length, the square root of that product's real part. -/
+private lemma star_dotProduct_self (w : m → ℂ) :
+    star w ⬝ᵥ w = (√(star w ⬝ᵥ w).re : ℂ) ^ 2 := by
+  have h := Complex.nonneg_iff.1 (dotProduct_star_self_nonneg w)
+  rw [← Complex.ofReal_pow, Real.sq_sqrt h.1]
+  exact Complex.ext rfl h.2.symm
 
 /- The trace norm of the unconjugated outer product is the product of the two Euclidean lengths. -/
 private theorem traceNorm_vecMulVec (u : m → ℂ) (v : n → ℂ) :
-    (Matrix.vecMulVec u v).traceNorm =
-      Real.sqrt (∑ i, ‖u i‖ ^ 2) * Real.sqrt (∑ j, ‖v j‖ ^ 2) := by
+    (vecMulVec u v).traceNorm = √(star u ⬝ᵥ u).re * √(star v ⬝ᵥ v).re := by
   classical
-  obtain rfl | hu := eq_or_ne u 0
-  · simp [vecMulVec_eq Unit]
-  obtain rfl | hv := eq_or_ne v 0
-  · simp [vecMulVec_eq Unit]
-  obtain ⟨U, hU, hcol⟩ := exists_isometry_replicateCol hu
-  obtain ⟨V, hV, hcol'⟩ := exists_isometry_replicateCol (u := star v) (by simpa using hv)
-  have hrow : replicateRow Unit v = (Real.sqrt (∑ j, ‖v j‖ ^ 2) : ℂ) • Vᴴ := by
-    simpa [Pi.star_apply] using congrArg Matrix.conjTranspose hcol'
-  have hunit : (U * Vᴴ).traceNorm = 1 := by
-    let _ : DecidableEq Unit := Classical.decEq Unit
-    have hV' : V.Isometry := by convert! hV
-    have hU' : Uᴴ * U = 1 := by change U.Isometry; convert! hU
-    rw [traceNorm_isometry_right hV']
-    simp [traceNorm, hU', Matrix.trace]
-  rw [vecMulVec_eq Unit, hcol, hrow, Matrix.smul_mul, Matrix.mul_smul,
-    traceNorm_smul, traceNorm_smul, hunit]
-  simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  have hu := star_dotProduct_self u
+  have hv := star_dotProduct_self v
+  set a := √(star u ⬝ᵥ u).re
+  set b := √(star v ⬝ᵥ v).re
+  obtain hb | hb := eq_or_ne b 0
+  · simp [dotProduct_star_self_eq_zero.1 (hv.trans (by simp [hb])), hb]
+  have hP : (vecMulVec (star v) v).traceNorm = b ^ 2 := Complex.ofReal_injective <| by
+    simpa [trace_vecMulVec, hv] using (posSemidef_vecMulVec_star_self v).traceNorm_eq_trace
+  have gram : ((b : ℂ) • vecMulVec u v)ᴴ * ((b : ℂ) • vecMulVec u v) =
+      ((a : ℂ) • vecMulVec (star v) v)ᴴ * ((a : ℂ) • vecMulVec (star v) v) := by
+    simp [conjTranspose_vecMulVec, vecMulVec_mul_vecMulVec, vecMulVec_smul, dotProduct_comm v, hu,
+      hv, pow_two, mul_smul, smul_comm b a]
+  have key : ((b : ℂ) • vecMulVec u v).traceNorm = ((a : ℂ) • vecMulVec (star v) v).traceNorm := by
+    rw [traceNorm, gram, ← traceNorm]
+  rw [traceNorm_smul, traceNorm_smul, hP, Complex.norm_of_nonneg (Real.sqrt_nonneg _),
+    Complex.norm_of_nonneg (Real.sqrt_nonneg _)] at key
+  exact mul_left_cancel₀ hb (key.trans (by ring))
 
-end
-
-section
-
-open scoped ComplexOrder MatrixOrder
-
-variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+variable [DecidableEq n]
 
 /- The trace norm of a rectangular matrix is the sum of the square roots of the
 Gram matrix's eigenvalues, with multiplicity. -/
@@ -206,58 +174,13 @@ end
 
 /-! ## C. Density matrices and the separability criterion -/
 
-section
-
-variable {d a b : Type*} [Fintype d] [DecidableEq d]
-  [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
-
-/- The squared Euclidean norm of the vector of matrix entries is the state's purity. -/
-private lemma density_sum_sq_eq_purity (ρ : MState d) :
-    (∑ ij : d × d, ‖ρ.m ij.1 ij.2‖ ^ 2) = (ρ.purity : ℝ) := by
-  change _ = (ρ.m * ρ.m).trace.re
-  simp only [Fintype.sum_prod_type, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-    Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [← ρ.Hermitian.apply j i]
-  change _ = (ρ.m i j * conj (ρ.m i j)).re
-  rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
-
 /- The vector of entries of a density matrix has Euclidean norm at most one. -/
-private lemma density_vec_norm_le_one (ρ : MState d) :
-    Real.sqrt (∑ ij : d × d, ‖ρ.m ij.1 ij.2‖ ^ 2) ≤ 1 := by
-  rw [density_sum_sq_eq_purity]
-  calc
-    _ ≤ Real.sqrt 1 := Real.sqrt_le_sqrt ρ.purity.property.2
-    _ = 1 := Real.sqrt_one
-
-/- A separable mixed state is a finite convex combination of Kronecker products,
-expressed on underlying complex matrices. -/
-private lemma exists_fin_decomposition_of_isSeparable (ρ : MState (a × b)) (h : ρ.IsSeparable) :
-    ∃ (k : ℕ) (p : Fin k → ℝ) (A : Fin k → MState a) (B : Fin k → MState b),
-      (∀ i, 0 ≤ p i) ∧ (∑ i, p i) = 1 ∧
-        ρ.m = ∑ i, (p i : ℂ) • (A i).m.kronecker (B i).m := by
-  classical
-  obtain ⟨s, q, hρ⟩ := h
-  let e := (Fintype.equivFin ↥s).symm
-  refine ⟨_, fun i ↦ (q (e i) : ℝ), fun i ↦ (e i).val.1, fun i ↦ (e i).val.2,
-    fun i ↦ (q (e i)).property.1, (e.sum_comp _).trans q.normalized, ?_⟩
-  have hm := congrArg HermitianMat.mat hρ
-  simp only [HermitianMat.mat_finset_sum, HermitianMat.mat_smul, HermitianMat.kronecker_mat,
-    MState.mat_M] at hm
-  rw [hm]
-  exact (e.sum_comp (fun x ↦ (q x : ℂ) • x.val.1.m.kronecker x.val.2.m)).symm
-
-end
+private lemma density_vec_norm_le_one {d : Type*} [Fintype d] [DecidableEq d] (ρ : MState d) :
+    √(star (vec ρ.mᵀ) ⬝ᵥ vec ρ.mᵀ).re ≤ 1 := by
+  rw [star_vec_dotProduct_vec, ρ.Hermitian.transpose.eq, ← transpose_mul, trace_transpose]
+  exact Real.sqrt_le_one.2 ρ.purity.2.2
 
 variable {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
-
-private lemma realign_ensemble {κ : Type*} [Fintype κ] (p : κ → ℝ)
-    (A : κ → MState a) (B : κ → MState b) :
-    realign (∑ i, (p i : ℂ) • ((A i).m.kronecker (B i).m)) =
-      ∑ i, (p i : ℂ) • Matrix.vecMulVec (fun x : a × a ↦ (A i).m x.1 x.2)
-        (fun y : b × b ↦ (B i).m y.1 y.2) := by
-  ext x y
-  simp [realign, Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply]
 
 /-- **Trace-norm realignment criterion for separable bipartite density matrices.**
 
@@ -274,13 +197,16 @@ Quantum Information and Computation 3 (2003), no. 3, 193–202
 [arXiv:quant-ph/0205017v5, main theorem, pp. 3–4](https://arxiv.org/pdf/quant-ph/0205017v5#page=3). -/
 public theorem traceNorm_realign_le_one (ρ : MState (a × b)) (h : ρ.IsSeparable) :
     (realign ρ.m).traceNorm ≤ 1 := by
-  obtain ⟨k, p, A, B, hp, ht, hρ⟩ := exists_fin_decomposition_of_isSeparable ρ h
-  rw [hρ, realign_ensemble p A B]
-  refine (rect_sum_le univ _).trans (ht ▸ sum_le_sum fun i _ ↦ ?_)
-  rw [Matrix.traceNorm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hp i),
-    traceNorm_vecMulVec]
-  apply mul_le_of_le_one_right (hp i)
-  exact (mul_le_of_le_one_left (Real.sqrt_nonneg _) (density_vec_norm_le_one (A i))).trans
-    (density_vec_norm_le_one (B i))
+  obtain ⟨s, q, hρ⟩ := h
+  have hR : realign ρ.m = ∑ i, (q i : ℂ) • vecMulVec (vec i.1.1.mᵀ) (vec i.1.2.mᵀ) := by
+    rw [← MState.mat_M, hρ, HermitianMat.mat_finset_sum]
+    ext x y
+    simp [realign, Matrix.sum_apply, vecMulVec_apply]
+  rw [hR]
+  refine (le_sum_of_subadditive _ traceNorm_zero.le rect_triangle _ _).trans
+    ((sum_le_sum fun i _ ↦ ?_).trans_eq q.normalized)
+  rw [traceNorm_smul, Complex.norm_of_nonneg (q i).2.1, traceNorm_vecMulVec]
+  exact mul_le_of_le_one_right (q i).2.1 ((mul_le_of_le_one_left (Real.sqrt_nonneg _)
+    (density_vec_norm_le_one _)).trans (density_vec_norm_le_one _))
 
 end Realignment
