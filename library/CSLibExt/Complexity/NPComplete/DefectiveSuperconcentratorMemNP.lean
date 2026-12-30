@@ -10,13 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DefectiveSuperconcentratorDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Data.List.Chain
 
@@ -30,8 +26,7 @@ The verifier works over the lists, without enumerating all vertices below the bi
 
 namespace MetaMathlibExt.Complexity.NPComplete.DefectiveSuperconcentrator
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open DirectedTwoDisjointConnectingPaths (IsDirectedPath)
+open MetaMathlibExt BitstringEncoding
 open Relation (ReflTransGen TransGen)
 
 private abbrev Input := DefectiveSuperconcentratorInstance
@@ -46,11 +41,16 @@ private def Separates (E : Arcs) (S T C U : Finset ℕ) : Prop :=
   (∀ s ∈ S, s ∈ U ∨ s ∈ C) ∧ (∀ t ∈ T, t ∈ U → t ∈ C) ∧
     ∀ u v, Arc E u v → u ∈ U → v ∈ U ∨ v ∈ C
 
+-- Expand the path condition in `IsSuperconcentrator` together with the choice of target.
+private def PathTo (E : Arcs) (s : ℕ) (T : Finset ℕ) (p : List ℕ) : Prop :=
+  ∃ t ∈ T, p.head? = some s ∧ p.getLast? = some t ∧ p.Nodup ∧ p.IsChain (Arc E)
+
+private def HasLinkage (E : Arcs) (S T : Finset ℕ) : Prop :=
+  ∃ P : Fin S.card → List ℕ, (∀ j, ∃ s ∈ S, PathTo E s T (P j)) ∧
+    ∀ j k, j ≠ k → (P j).Disjoint (P k)
+
 private theorem noLinkage_of_separator {E : Arcs} {S T C U : Finset ℕ}
-    (hsep : Separates E S T C U) (hsmall : C.card < S.card) :
-    ¬ ∃ P : Fin S.card → List ℕ,
-      (∀ j, ∃ s ∈ S, ∃ t ∈ T, IsDirectedPath E s t (P j)) ∧
-        ∀ j k, j ≠ k → (P j).Disjoint (P k) := by
+    (hsep : Separates E S T C U) (hsmall : C.card < S.card) : ¬ HasLinkage E S T := by
   classical
   rintro ⟨P, hp, hd⟩
   have hit (j : Fin S.card) : ∃ v ∈ C, v ∈ P j := by
@@ -119,9 +119,7 @@ private theorem linkage_of_matching {A S T : Finset ℕ} {E : Arcs}
     (hr : ∀ u v, Arc E u v → rank u < rank v)
     (f : (A \ T : Finset ℕ) → (A \ S : Finset ℕ)) (hf : Function.Injective f)
     (he : ∀ a, a.val = (f a).val ∨ Arc E a.val (f a).val) :
-    ∃ P : Fin S.card → List ℕ,
-      (∀ j, ∃ s ∈ S, ∃ t ∈ T, IsDirectedPath E s t (P j)) ∧
-        ∀ j k, j ≠ k → (P j).Disjoint (P k) := by
+    HasLinkage E S T := by
   classical
   let R (u v : ℕ) := ∃ hu : u ∈ A \ T, (f ⟨u, hu⟩).val = v ∧ u ≠ v
   have arc {u v} (h : R u v) : Arc E u v := by
@@ -155,7 +153,7 @@ private theorem linkage_of_matching {A S T : Finset ℕ} {E : Arcs}
       obtain ⟨t, ht, hwt⟩ := ih (A.card - rank w) (by have := hb w; omega) w
         (Finset.mem_sdiff.mp (f a).property).1 (Or.inr ⟨v, rvw⟩) rfl
       exact ⟨t, ht, hwt.head rvw⟩
-  have paths (s : S) : ∃ p, (∃ t ∈ T, IsDirectedPath E s.val t p) ∧
+  have paths (s : S) : ∃ p, PathTo E s.val T p ∧
       ∀ v ∈ p, ReflTransGen R s.val v := by
     obtain ⟨t, ht, hst'⟩ := sink _ (hs s.property) (Or.inl s.property)
     obtain ⟨p, hp, hpchain, hphead, hplast⟩ :=
@@ -181,9 +179,7 @@ private theorem exists_small_separator {A S T : Finset ℕ} {E : Arcs}
     (hs : S ⊆ A) (hdst : ∀ u v, Arc E u v → v ∈ A)
     (rank : ℕ → ℕ) (hb : ∀ v, rank v ≤ A.card)
     (hr : ∀ u v, Arc E u v → rank u < rank v)
-    (hf : ¬ ∃ P : Fin S.card → List ℕ,
-      (∀ j, ∃ s ∈ S, ∃ t ∈ T, IsDirectedPath E s t (P j)) ∧
-        ∀ j k, j ≠ k → (P j).Disjoint (P k)) :
+    (hf : ¬ HasLinkage E S T) :
     ∃ C U, C ⊆ A ∧ U ⊆ A ∧ C.card < S.card ∧ Separates E S T C U := by
   classical
   let L := A \ T
@@ -359,299 +355,102 @@ private theorem complete_data {n : ℕ} {E : Arcs} {I O : List ℕ}
       fun e he => or_iff_not_imp_left.mpr (fun hu =>
         hsep.2.2 e.1 e.2 (by simpa only [Arc, Prod.mk.eta]) (not_not.mp hu))⟩
 
-/-! ### Certificate length -/
+/-! ### Length of the witness constructed by `complete_data` -/
 
-open Cslib.Complexity.PolynomialEncoding
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le list_frames)
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolyTimeKit
 
-private theorem accept_complete {x : List Bool} {i : Input} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : DefectiveSuperconcentratorFeasible i) :
-    ∃ w, Accept i w ∧ (bitEncode w).length ≤ 256 * (x.length + 1) ^ 2 := by
+private theorem accept_complete {i : Input} (hw : WellFormed i)
+    (hf : DefectiveSuperconcentratorFeasible i) :
+    ∃ w, Accept i w ∧ (bitEncode w).length ≤ 22 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨n, E, I, O⟩ := i
   obtain ⟨S, T, C, U, rank, hs, ht, hc, hu, hr, ha⟩ := complete_data hw hf
   let A := active E I O
   let R := A.toList.map (fun v => (v, rank v))
-  have hn : n.size ≤ x.length := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hx
-    rw [← (Option.some.inj hp : decodeNat p = n), List.length_append, length_delimit]
-    have := size_decodeNat_le p
+  let m := (bitEncode (n, E, I, O)).length
+  have bounds : n.size ≤ m ∧ A.card ≤ m := by
+    have hA : A.card ≤ (E.map Prod.fst ++ E.map Prod.snd ++ I ++ O).length :=
+      List.toFinset_card_le _
+    simp only [List.length_append, List.length_map] at hA
+    simp only [m, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have hE := PolyRaw.length_le_encode_list E
+    have hI := PolyRaw.length_le_encode_list I
+    have hO := PolyRaw.length_le_encode_list O
     omega
-  have hV {v : ℕ} (hv : v ∈ A) : v < n := by
+  have vertex {v : ℕ} (hv : v ∈ A) : v.size ≤ m := by
+    refine (Nat.size_le_size (Nat.le_of_lt ?_)).trans bounds.1
     rcases in_active.mp hv with ⟨u, e⟩ | ⟨u, e⟩ | hi | ho
     · exact (hw.1.2 (v, u) e).1
     · exact (hw.1.2 (u, v) e).2.1
     · exact hw.2.2.2.2.1 _ hi
     · exact hw.2.2.2.2.2.1 _ ho
-  have hcard : A.card ≤ n := by
-    simpa using (Finset.card_le_card (t := Finset.range n) (fun _ h => Finset.mem_range.mpr (hV h)))
-  have hlen : A.card ≤ 4 * x.length := by
-    obtain ⟨_, q, e, _, hq⟩ := decoded_pair_parts hx
-    obtain ⟨_, r, f, hE, hIO⟩ := decoded_pair_parts hq
-    obtain ⟨_, _, g, hI, hO⟩ := decoded_pair_parts hIO
-    have hE' := decoded_list_length_le hE
-    have hI' := decoded_list_length_le hI
-    have hO' := decoded_list_length_le hO
-    have hA : A.card ≤ (E.map Prod.fst ++ E.map Prod.snd ++ I ++ O).length :=
-      List.toFinset_card_le _
-    simp only [List.length_append, List.length_map] at hA
-    have e' := congrArg List.length e
-    have f' := congrArg List.length f
-    have g' := congrArg List.length g
-    simp only [List.length_append, length_delimit] at e' f' g'
-    omega
   have list_bound {L : Finset ℕ} (hL : L ⊆ A) :
-      (bitEncode L.toList).length ≤ 4 * x.length * (2 * x.length + 1) :=
-    (list_nat_encode_length_le _ _ (fun _ h =>
-      (Nat.size_le_size (hV (hL (Finset.mem_toList.mp h))).le).trans hn)).trans
-      (Nat.mul_le_mul_right _ (by simpa using (Finset.card_le_card hL).trans hlen))
-  have rank_bound : (bitEncode R).length ≤ 4 * x.length * (6 * x.length + 3) := by
-    apply (length_encode_list_le _ (3 * x.length + 1) ?_).trans
-    · rw [show 2 * (3 * x.length + 1) + 1 = 6 * x.length + 3 by omega]
-      exact Nat.mul_le_mul_right _ (by simpa [R] using hlen)
+      (bitEncode L.toList).length ≤ m * (2 * m + 1) := by
+    refine (length_bitEncode_list_le (m := m) ?_).trans (Nat.mul_le_mul_right _ ?_)
+    · intro v hv
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact vertex (hL (Finset.mem_toList.mp hv))
+    · rw [Finset.length_toList]
+      exact (Finset.card_le_card hL).trans bounds.2
+  have rank_bound : (bitEncode R).length ≤ m * (2 * (3 * m + 1) + 1) := by
+    refine (length_bitEncode_list_le (m := 3 * m + 1) ?_).trans (Nat.mul_le_mul_right _ ?_)
     · intro p hp
       obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hp
-      have h₁ := (Nat.size_le_size (hV (Finset.mem_toList.mp hv)).le).trans hn
-      have h₂ := (Nat.size_le_size ((hr v).trans hcard)).trans hn
+      have h₁ := vertex (Finset.mem_toList.mp hv)
+      have h₂ := (size_le_self (rank v)).trans ((hr v).trans bounds.2)
       rw [BinaryNatEncoding.bitEncode_pair_nat_length]
       change 2 * v.size + (rank v).size + 1 ≤ _
       omega
+    · simpa [R] using bounds.2
   refine ⟨(S.toList, T.toList, C.toList, U.toList, R), ha, ?_⟩
-  have hS := list_bound hs
-  have hT := list_bound ht
-  have hC := list_bound hc
-  have hU := list_bound hu
-  change (delimit (bitEncode S.toList) ++ (delimit (bitEncode T.toList) ++
-    (delimit (bitEncode C.toList) ++ (delimit (bitEncode U.toList) ++ bitEncode R)))).length ≤ _
-  simp only [List.length_append, length_delimit]
-  nlinarith
+  -- In this witness the four framed vertex lists use at most 16m² + 8m + 4 bits,
+  -- and the rank records use at most 6m² + 3m bits.
+  change _ ≤ 22 * (m + 1) ^ 2
+  simp only [length_bitEncode_prod]
+  linarith only [list_bound hs, list_bound ht, list_bound hc, list_bound hu, rank_bound,
+    Nat.zero_le m]
 
-/-! ### Polynomial-time checks on framed input -/
+/-! ### Polynomial-time check on decoded lists -/
 
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw polyLengthLe)
+private instance decAccept (i : Input) (w : Cert) : Decidable (Accept i w) := by
+  unfold Accept LocalOK RankOK CutOK
+  exact @instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance inferInstance)
 
-private abbrev Bits := List Bool
+private def check (z : Input × Cert) : Bool := decide (Accept z.1 z.2)
 
-/-- A polynomial-time selector of a raw payload for a field of a decoded value. -/
-private structure Pick {A B : Type} [BitstringEncoding A] [BitstringEncoding B] (f : A → B) where
-  read : Bits → Bits
-  poly : IsPolyTime read
-  spec : ∀ {bits a}, bitDecode bits = some a → bitDecode (read bits) = some (f a)
+private theorem poly_check : PolyRaw check := by
+  have hd {α : Type} [DecidableEq α] (l : List α) :
+      decide l.Nodup = decide (l.dedup = l) := by
+    rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, List.dedup_eq_self]
+  unfold check Accept LocalOK RankOK CutOK
+  simp only [Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_or,
+    ne_eq, decide_not, hd]
+  fun_prop
 
-/-- An executable check with a polynomial-time bound and its meaning on decoded inputs. -/
-private structure Gate {A : Type} [BitstringEncoding A] (P : A → Prop) where
-  run : Bits → Bool
-  poly : IsPolyTime run
-  spec : ∀ {bits a}, bitDecode bits = some a → (run bits = true ↔ P a)
-
-private theorem rawId : IsPolyTime (id : Bits → Bits) :=
-  polyFromRaw (polyBlocks _ _ _) unframeBits_encode
-
-private def Pick.root (A : Type) [BitstringEncoding A] : Pick (id : A → A) :=
-  ⟨id, rawId, id⟩
-
-section
-
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
-variable {f : A → B} {g : A → D} {P Q : A → Prop}
-
-private def Pick.fst {p : A → B × D} (r : Pick p) : Pick (fun a => (p a).1) :=
-  ⟨firstFrame ∘ r.read, r.poly.comp polyFirstFrame, fun h => (decode_pair_fields (r.spec h)).1⟩
-
-private def Pick.snd {p : A → B × D} (r : Pick p) : Pick (fun a => (p a).2) :=
-  ⟨afterFrame ∘ r.read, r.poly.comp polyAfterFrame, fun h => (decode_pair_fields (r.spec h)).2⟩
-
-private def Pick.left (r : Pick f) (D : Type) [BitstringEncoding D] :
-    Pick (fun a : A × D => f a.1) :=
-  ⟨r.read ∘ firstFrame, polyFirstFrame.comp r.poly, fun h => r.spec (decode_pair_fields h).1⟩
-
-private theorem decodePairRaw {s t : Bits} {a : A} {b : B}
-    (hs : bitDecode s = some a) (ht : bitDecode t = some b) :
-    bitDecode (delimit s ++ t) = some (a, b) := by
-  unfold bitDecode BitstringEncoding.instProd
-  simp [hs, ht]
-
-private def Gate.and (a : Gate P) (b : Gate Q) : Gate (fun x => P x ∧ Q x) :=
-  ⟨fun x => a.run x && b.run x, IsPolyTime.combine Bool.and a.poly b.poly,
-    fun h => by rw [Bool.and_eq_true, a.spec h, b.spec h]⟩
-
-private def Gate.or (a : Gate P) (b : Gate Q) : Gate (fun x => P x ∨ Q x) :=
-  ⟨fun x => a.run x || b.run x, IsPolyTime.combine Bool.or a.poly b.poly,
-    fun h => by rw [Bool.or_eq_true, a.spec h, b.spec h]⟩
-
-private def Gate.not (a : Gate P) : Gate (fun x => ¬P x) :=
-  ⟨fun x => !a.run x, polyNotB a.poly, fun h => by simp [← a.spec h]⟩
-
-private def Pick.every {xs : A → List B} (l : Pick xs) {p : A × B → Prop} (test : Gate p) :
-    Gate (fun a => ∀ b ∈ xs a, p (a, b)) where
-  run x := allF (fun s b => test.run (delimit s ++ b)) x (l.read x)
-  poly := polyAllF ((polyPack polyFirstFrame polyAfterFrame).comp test.poly) rawId l.poly
-  spec := by
-    classical
-    intro bits a h
-    rw [allF_decode (Q := fun b => decide (p (a, b))) (l.spec h) fun w b hw =>
-      Bool.eq_iff_iff.mpr (by rw [decide_eq_true_eq]; exact test.spec (decodePairRaw h hw))]
-    simp only [List.all_eq_true, decide_eq_true_eq]
-
-private def Pick.some {xs : A → List B} (l : Pick xs) {p : A × B → Prop} (test : Gate p) :
-    Gate (fun a => ∃ b ∈ xs a, p (a, b)) where
-  run x := anyF (fun s b => test.run (delimit s ++ b)) x (l.read x)
-  poly := polyAnyF ((polyPack polyFirstFrame polyAfterFrame).comp test.poly) rawId l.poly
-  spec := by
-    classical
-    intro bits a h
-    rw [anyF_decode (Q := fun b => decide (p (a, b))) (l.spec h) fun w b hw =>
-      Bool.eq_iff_iff.mpr (by rw [decide_eq_true_eq]; exact test.spec (decodePairRaw h hw))]
-    simp only [List.any_eq_true, decide_eq_true_eq]
-
-variable {m n : A → ℕ}
-
-private def Pick.eq (a : Pick m) (b : Pick n) : Gate (fun x => m x = n x) :=
-  ⟨_, polyNatEq a.poly b.poly, fun h => by
-    rw [decide_eq_true_eq, Option.some.inj (a.spec h), Option.some.inj (b.spec h)]⟩
-
-private def Pick.lt (a : Pick m) (b : Pick n) : Gate (fun x => m x < n x) :=
-  ⟨_, polyNatLt a.poly b.poly, fun h => by
-    rw [decide_eq_true_eq, Option.some.inj (a.spec h), Option.some.inj (b.spec h)]⟩
-
-private def Pick.mem {xs : A → List ℕ} (a : Pick m) (l : Pick xs) : Gate (fun x => m x ∈ xs x) :=
-  let hit := l.some ((Pick.root (A × ℕ)).snd.eq (a.left ℕ))
-  ⟨hit.run, hit.poly, fun h => (hit.spec h).trans
-    ⟨fun ⟨_, hy, eq⟩ => eq ▸ hy, fun hx => ⟨_, hx, rfl⟩⟩⟩
-
-private def Pick.nodup {xs : A → List ℕ} (l : Pick xs) : Gate (fun a => (xs a).Nodup) :=
-  ⟨_, BanksWinner.polyNodupRaw true l.poly, fun h => by rw [BanksWinner.nodupRaw_nat (l.spec h),
-    decide_eq_true_eq]⟩
-
-private def Pick.nodupArcs {xs : A → Arcs} (l : Pick xs) : Gate (fun a => (xs a).Nodup) :=
-  ⟨_, BanksWinner.polyNodupRaw false l.poly, fun h => by rw [BanksWinner.nodupRaw_pair (l.spec h),
-    decide_eq_true_eq]⟩
-
-private def countFrames : Bits → Bits := blocks [] (fun _ => []) (fun _ => [false])
-
-private theorem countFrames_length {r : Bits} {xs : List B} (h : bitDecode r = some xs) :
-    (countFrames r).length = xs.length := by
-  obtain ⟨ps, rfl, hp⟩ := list_frames h
-  rw [← hp.length_eq]
-  clear hp h
-  induction ps with
-  | nil => simp [countFrames]
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons, countFrames, blocks_frame] at ih ⊢
-    have he : p.flatMap (fun _ : Bool => ([] : Bits)) = [] := by induction p <;> simp_all
-    simp [he, ih]
-
-private def Pick.lengthLe {as bs : A → List ℕ} (a : Pick as) (b : Pick bs) :
-    Gate (fun x => (as x).length ≤ (bs x).length) where
-  run x := decide ((countFrames (a.read x)).length ≤ (countFrames (b.read x)).length)
-  poly := by
-    have hc : IsPolyTime countFrames := polyBlocks _ _ _
-    exact (polyPair (b.poly.comp hc) (a.poly.comp hc)).comp polyLengthLe
-  spec h := by rw [decide_eq_true_eq, countFrames_length (a.spec h), countFrames_length (b.spec h)]
-
-private def Pick.lengthLt {as bs : A → List ℕ} (a : Pick as) (b : Pick bs) :
-    Gate (fun x => (as x).length < (bs x).length) :=
-  let compare := (b.lengthLe a).not
-  ⟨compare.run, compare.poly, fun h => (compare.spec h).trans not_le⟩
-
-private def Pick.lengthEq {as bs : A → List ℕ} (a : Pick as) (b : Pick bs) :
-    Gate (fun x => (as x).length = (bs x).length) :=
-  let compare := (a.lengthLe b).and (b.lengthLe a)
-  ⟨compare.run, compare.poly, fun h => (compare.spec h).trans le_antisymm_iff.symm⟩
-
-end
-
-private def localCheck {A : Type} [BitstringEncoding A] {n : A → ℕ} {E : A → Arcs}
-    {I O : A → List ℕ} (num : Pick n) (arcs : Pick E) (ins : Pick I) (outs : Pick O) :
-    Gate (fun x => LocalOK (n x) (E x) (I x) (O x)) := by
-  let e := (Pick.root (A × (ℕ × ℕ))).snd
-  let v := (Pick.root (A × ℕ)).snd
-  exact (arcs.nodupArcs.and (arcs.every ((e.fst.lt (num.left _)).and (e.snd.lt (num.left _))))).and
-    (ins.nodup.and (outs.nodup.and ((ins.every (v.lt (num.left _))).and
-      ((outs.every (v.lt (num.left _))).and ((ins.every (v.mem (outs.left _)).not).and
-        (ins.lengthEq outs))))))
-
-private def rankCheck {A : Type} [BitstringEncoding A] {E R : A → Arcs}
-    (arcs : Pick E) (ranks : Pick R) : Gate (fun x => RankOK (E x) (R x)) := by
-  let e := (Pick.root (A × (ℕ × ℕ))).snd
-  let rank := (Pick.root ((A × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  let rank' := (Pick.root (((A × (ℕ × ℕ)) × (ℕ × ℕ)) × (ℕ × ℕ))).snd
-  let r := ranks.left (ℕ × ℕ)
-  let smaller := ((rank.fst.left _).eq ((e.fst.left _).left _)).not.or
-    (((rank'.fst.eq ((e.snd.left _).left _)).not).or ((rank.snd.left _).lt rank'.snd))
-  exact arcs.every ((r.some (rank.fst.eq (e.fst.left _))).and
-    ((r.some (rank.fst.eq (e.snd.left _))).and (r.every ((r.left _).every smaller))))
-
-private def cutCheck {A : Type} [BitstringEncoding A] {E : A → Arcs}
-    {I O S T C U : A → List ℕ} (arcs : Pick E) (ins : Pick I) (outs : Pick O)
-    (starts : Pick S) (targets : Pick T) (cut : Pick C) (side : Pick U) :
-    Gate (fun x => CutOK (E x) (I x) (O x) (S x) (T x) (C x) (U x)) := by
-  let v := (Pick.root (A × ℕ)).snd
-  let e := (Pick.root (A × (ℕ × ℕ))).snd
-  let ss := starts.every ((v.mem (ins.left _)).and
-    ((v.mem (side.left _)).or (v.mem (cut.left _))))
-  let ts := targets.every ((v.mem (outs.left _)).and
-    (((v.mem (side.left _)).not).or (v.mem (cut.left _))))
-  let es := arcs.every ((e.fst.mem (side.left _)).not.or
-    ((e.snd.mem (side.left _)).or (e.snd.mem (cut.left _))))
-  exact starts.nodup.and (targets.nodup.and ((starts.lengthEq targets).and
-    ((cut.lengthLt starts).and (ss.and (ts.and es)))))
-
-private def checker : Gate (fun p : Input × Cert => Accept p.1 p.2) := by
-  let i := (Pick.root (Input × Cert)).fst
-  let w := (Pick.root (Input × Cert)).snd
-  let e := i.snd.fst
-  let ins := i.snd.snd.fst
-  let outs := i.snd.snd.snd
-  exact (localCheck i.fst e ins outs).and ((rankCheck e w.snd.snd.snd.snd).and
-    (cutCheck e ins outs w.fst w.snd.fst w.snd.snd.fst w.snd.snd.snd.fst))
-
-/-- Check a DEFECTIVE SUPERCONCENTRATOR input and its certificate. The decoded certificate
-consists of lists of selected inputs, selected outputs, separator vertices, forward-side vertices
-and `(vertex, rank)` pairs, in that order. A decode failure rejects. -/
-private def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Input) p.1).isSome && (bitDecode (α := Cert) p.2).isSome &&
-    checker.run (delimit p.1 ++ p.2)
-
-private theorem verify_poly : IsPolyTime verify := by
-  have hunframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have px := polyFirstFrame.comp hunframe
-  have pw := polyAfterFrame.comp hunframe
-  have na := polyDecodable_nat
-  have ns := polyDecodable_list na
-  have es := polyDecodable_list (polyDecodable_prod na na)
-  have hi : PolyDecodable Input := polyDecodable_prod na (polyDecodable_prod es
-    (polyDecodable_prod ns ns))
-  have hc : PolyDecodable Cert := polyDecodable_prod ns (polyDecodable_prod ns
-    (polyDecodable_prod ns (polyDecodable_prod ns es)))
-  refine polyFromRaw (IsPolyTime.combine Bool.and (IsPolyTime.combine Bool.and (hi _ px) (hc _ pw))
-    ((polyPack px pw).comp checker.poly)) ?_
-  rintro ⟨a, b⟩
-  have enc : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [verify, enc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode]
+open FrameLoop
 
 /-- **DEFECTIVE SUPERCONCENTRATOR belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem defectiveSuperconcentrator_mem_NP :
     defectiveSuperconcentratorDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 256 * (Polynomial.X + 1) ^ 2, verify, verify_poly, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [defectiveSuperconcentratorDec, hx, verify]
-  | some i =>
-    simp only [defectiveSuperconcentratorDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, ha, hl⟩ := accept_complete hx hw hf
-      refine ⟨bitEncode w, by simpa using hl, ?_⟩
-      have hv := (checker.spec (decodePairRaw hx (bitDecode_bitEncode w))).mpr ha
-      simp [verify, hx, bitDecode_bitEncode, hv]
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        exact accept_sound ((checker.spec (decodePairRaw hx hw)).mp (Bool.and_eq_true_iff.mp hv).2)
+  have cn := polyCanonical_nat
+  have cl := polyCanonical_list cn
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have dl := polyDecodable_list dn
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ DefectiveSuperconcentratorFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod ce (polyCanonical_prod cl cl)))
+    (polyDecodable_prod dn (polyDecodable_prod de (polyDecodable_prod dl dl)))
+    (polyCanonical_prod cl (polyCanonical_prod cl
+      (polyCanonical_prod cl (polyCanonical_prod cl ce))))
+    (polyDecodable_prod dl (polyDecodable_prod dl
+      (polyDecodable_prod dl (polyDecodable_prod dl de))))
+    ?_ poly_check (fun _ _ h => accept_sound (of_decide_eq_true h))
+    (Polynomial.C 22 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases h : bitDecode (α := Input) x <;> simp [defectiveSuperconcentratorDec, h]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨w, ha, hl⟩ := accept_complete hw hf
+    exact ⟨w, decide_eq_true ha, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DefectiveSuperconcentrator

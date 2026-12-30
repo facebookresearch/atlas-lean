@@ -26,6 +26,10 @@ private def instanceBits (edges : List (ℕ × ℕ)) : List Bool :=
 private def certificateBits (cut : List ℕ) : List Bool :=
   bitEncode (([0, 1], [3, 4], cut, [0, 1], ranks) : Certificate)
 
+-- Run the typed check with the same paired decoding as `mem_NP_of_polyRaw`.
+private def verify (p : List Bool × List Bool) : Bool :=
+  (bitDecode (delimit p.1 ++ p.2)).elim false check
+
 -- Every path from an input to an output uses vertex 2. The binary vertex bound can be large.
 #guard verify (instanceBits arcs, certificateBits [2])
 
