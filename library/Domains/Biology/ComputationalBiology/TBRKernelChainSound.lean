@@ -58,25 +58,7 @@ theorem isChain_four_iff {X : Type} [Fintype X] [DecidableEq X] (T : UnrootedBin
     intro i hi
     match i, hi with
     | 0, _ => simp
-    | 1, _ =>
-      ext z
-      simp only [List.take_succ_cons, List.take_zero, List.toFinset_cons, List.toFinset_nil,
-        Finset.mem_union, Finset.mem_insert, Finset.notMem_empty, or_false, List.getD_cons_succ,
-        List.getD_cons_zero]
-      tauto
-    | 2, _ =>
-      ext z
-      simp only [List.take_succ_cons, List.take_zero, List.toFinset_cons, List.toFinset_nil,
-        Finset.mem_union, Finset.mem_insert, Finset.notMem_empty, or_false, List.getD_cons_succ,
-        List.getD_cons_zero]
-      tauto
-    | 3, _ =>
-      ext z
-      simp only [List.take_succ_cons, List.take_zero, List.toFinset_cons, List.toFinset_nil,
-        Finset.mem_union, Finset.mem_insert, Finset.notMem_empty, or_false, List.getD_cons_succ,
-        List.getD_cons_zero]
-      tauto
-    | 4, _ =>
+    | 1, _ | 2, _ | 3, _ | 4, _ =>
       ext z
       simp only [List.take_succ_cons, List.take_zero, List.toFinset_cons, List.toFinset_nil,
         Finset.mem_union, Finset.mem_insert, Finset.notMem_empty, or_false, List.getD_cons_succ,
@@ -118,6 +100,20 @@ theorem ChainCond.mem {P : Finset X} (h : ChainCond T P) {p q : X} (hp : p ∈ P
     P ∈ edgeSplits T :=
   h ⟨p, hp⟩ ⟨q, Finset.mem_compl.mpr hq⟩
 
+/-- A set satisfying the chain condition separates two taxa inside it from two outside it. -/
+private theorem ChainCond.separates_pairs {P : Finset X} (h : ChainCond T P) {a b c d : X}
+    (ha : a ∈ P) (hb : b ∈ P) (hc : c ∉ P) (hd : d ∉ P) : Separates T {a, b} {c, d} :=
+  ⟨P, h.mem ha hc, by simp [Finset.insert_subset_iff, ha, hb],
+    by simp [Finset.insert_subset_iff, hc, hd]⟩
+
+/-- If two trees agree on `A`, they separate the same pairs `{a, b}` and `{c, d}` for distinct
+taxa `a`, `b`, `c`, `d` of `A`. -/
+private theorem PairsAgree.separates_iff {T T' : UnrootedBinaryTree X} {A : Finset X}
+    (hA : PairsAgree T T' A) {a b c d : X} (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) (hd : d ∈ A)
+    (hn : [a, b, c, d].Nodup) : Separates T {a, b} {c, d} ↔ Separates T' {a, b} {c, d} := by
+  rw [← displaysQuartet_iff_separates, ← displaysQuartet_iff_separates]
+  exact quartetsAgree_iff_pairsAgree.mpr hA a ha b hb c hc d hd hn
+
 /- **Between.** An edge split containing `c` but not `y` (before `c`) nor `y'` (after `c`) holds
 no other taxon. -/
 theorem subset_of_between {P Q C : Finset X} {c y y' : X} (hP : ChainCond T P)
@@ -141,25 +137,12 @@ theorem sep_pos {P₀ P₁ P₂ : Finset X} {c d z y : X} (h₀ : ChainCond T P�
     (hc₁ : c ∈ P₁) (hd₁ : d ∉ P₁) (hd₂ : d ∈ P₂) (hz : z ∈ P₀ ∨ z ∉ P₂) (hy : y ∈ P₀ ∨ y ∉ P₂) :
     (Separates T {z, c} {d, y} ↔ z ∈ P₀ ∧ y ∉ P₂) ∧
       (Separates T {c, d} {z, y} ↔ (z ∈ P₀ ↔ y ∈ P₀)) := by
-  have hd₀ : d ∉ P₀ := fun h => hd₁ (h₀₁ h)
   have sep1 : ∀ {u v}, u ∈ P₀ → v ∉ P₂ → Separates T {u, c} {d, v} := fun hu hv =>
-    ⟨P₁, h₁.mem hc₁ hd₁, by
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]; exact ⟨h₀₁ hu, hc₁⟩,
-      by
-        simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-        exact ⟨hd₁, fun h => hv (h₁₂ h)⟩⟩
+    h₁.separates_pairs (h₀₁ hu) hc₁ hd₁ fun h => hv (h₁₂ h)
   have sep0 : ∀ {u v}, u ∈ P₀ → v ∈ P₀ → Separates T {u, v} {c, d} := fun hu hv =>
-    ⟨P₀, h₀.mem hu hc₀, by
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]; exact ⟨hu, hv⟩,
-      by
-        simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-        exact ⟨hc₀, hd₀⟩⟩
-  have sep2 : ∀ {u v}, u ∉ P₂ → v ∉ P₂ → Separates T {c, d} {u, v} := fun hu hv =>
-    ⟨P₂, h₂.mem hd₂ hu, by
-      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]; exact ⟨h₁₂ hc₁, hd₂⟩,
-      by
-        simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-        exact ⟨hu, hv⟩⟩
+    h₀.separates_pairs hu hv hc₀ fun h => hd₁ (h₀₁ h)
+  have sep2 : ∀ {u v}, u ∉ P₂ → v ∉ P₂ → Separates T {c, d} {u, v} :=
+    h₂.separates_pairs (h₁₂ hc₁) hd₂
   constructor
   · constructor
     · intro h
@@ -204,10 +187,8 @@ theorem classify {P₀ P₁ P₂ C : Finset X} {c d : X} (h₀ : ChainCond T P�
   have hcomp : C ⊆ P₁ ∨ P₁ ⊆ C := by
     rcases compatible_of_mem_edgeSplits hC hP₁s with h | h | h | h
     · exact absurd hc₁ (Finset.disjoint_left.mp h hcC)
-    · exact Or.inl fun z hz => by
-        by_contra hn; exact Finset.disjoint_left.mp h hz (Finset.mem_compl.mpr hn)
-    · exact Or.inr fun z hz => by
-        by_contra hn; exact Finset.disjoint_left.mp h (Finset.mem_compl.mpr hn) hz
+    · exact Or.inl (disjoint_compl_right_iff.mp h)
+    · exact Or.inr (disjoint_compl_left_iff.mp h)
     · exact absurd (Finset.mem_compl.mpr hd₁)
         (Finset.disjoint_left.mp h (Finset.mem_compl.mpr hdC))
   rcases hcomp with hCP | hPC
@@ -268,23 +249,15 @@ theorem sep_twin {P₀ P₁ P₂ : Finset X} {c d z₁ z₂ z₃ : X} (h₀ : Ch
       rcases classify h₀ h₁ h₂ hc₀ hP₁ hd₁ hP₂ hCc (Finset.mem_compl.mpr hcC)
           (by rw [Finset.mem_compl, not_not]; exact hdz.1) with h | h | h
       · -- `C` is the complement of `P₁`
-        have hz2 : z₂ ∈ P₀ := by
-          have : z₂ ∈ Cᶜ := Finset.mem_compl.mpr hzz.1
+        have hin : ∀ {z}, z ∉ C → z ≠ c → z ∈ P₀ := fun {z} hz hzc => by
+          have : z ∈ Cᶜ := Finset.mem_compl.mpr hz
           rw [h, hP₁, Finset.mem_insert] at this
-          exact this.resolve_left h₂c
-        have hz3 : z₃ ∈ P₀ := by
-          have : z₃ ∈ Cᶜ := Finset.mem_compl.mpr hzz.2
-          rw [h, hP₁, Finset.mem_insert] at this
-          exact this.resolve_left h₃c
+          exact this.resolve_left hzc
         have hz1 : z₁ ∉ P₀ := by
           intro h'
           have : z₁ ∈ Cᶜ := by rw [h, hP₁]; exact Finset.mem_insert_of_mem h'
           exact Finset.mem_compl.mp this hdz.2
-        refine ⟨P₀ᶜ, compl_mem_edgeSplits (h₀.mem hz2 hc₀), ?_, ?_⟩
-        · simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-          exact ⟨hc₀, hz1⟩
-        · simp only [compl_compl, Finset.insert_subset_iff, Finset.singleton_subset_iff]
-          exact ⟨hz2, hz3⟩
+        exact (h₀.separates_pairs (hin hzz.1 h₂c) (hin hzz.2 h₃c) hc₀ hz1).symm
       · exact absurd (by rw [← h]; exact Finset.mem_compl.mpr hzz.1 :
           z₂ ∈ ({c} : Finset X)) (by simpa using h₂c)
       · have : z₁ ∈ ({d} : Finset X) := by
@@ -296,21 +269,10 @@ theorem sep_twin {P₀ P₁ P₂ : Finset X} {c d z₁ z₂ z₃ : X} (h₀ : Ch
     · exact ⟨C, hC, by simp [Finset.insert_subset_iff, hdC, hcz.2],
         by simp [Finset.insert_subset_iff, hzz.1, hzz.2]⟩
     · rcases classify h₀ h₁ h₂ hc₀ hP₁ hd₁ hP₂ hC hcz.1 hdC with h | h | h
-      · have hz2 : z₂ ∉ P₂ := by
-          rw [hP₂, Finset.mem_insert]
-          rintro (h' | h')
-          · exact h₂d h'
-          · exact hzz.1 (h ▸ h')
-        have hz3 : z₃ ∉ P₂ := by
-          rw [hP₂, Finset.mem_insert]
-          rintro (h' | h')
-          · exact h₃d h'
-          · exact hzz.2 (h ▸ h')
-        refine ⟨P₂, h₂.mem hd₂ hz2, ?_, ?_⟩
-        · simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
-          exact ⟨hd₂, hP₂ ▸ Finset.mem_insert_of_mem (h ▸ hcz.2)⟩
-        · simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
-          exact ⟨hz2, hz3⟩
+      · have hout : ∀ {z}, z ∉ C → z ≠ d → z ∉ P₂ := fun hz hzd h' =>
+          hz (h ▸ (Finset.mem_insert.mp (hP₂ ▸ h')).resolve_left hzd)
+        exact h₂.separates_pairs hd₂ (hP₂ ▸ Finset.mem_insert_of_mem (h ▸ hcz.2))
+          (hout hzz.1 h₂d) (hout hzz.2 h₃d)
       · exact (h₁c (Finset.mem_singleton.mp (h ▸ hcz.2))).elim
       · exact (hzz.1 (by rw [h, Finset.mem_compl, Finset.mem_singleton]; exact h₂d)).elim
 
@@ -333,17 +295,13 @@ theorem separates_of_quartets {A B : Finset X} (hAB : Disjoint A B) (hA : A.None
   by_cases ha : a₁ = a₂
   · subst ha
     rw [Finset.pair_eq_singleton]
-    refine separates_singleton T ?_
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => Finset.disjoint_left.mp hAB ha₁ (h ▸ hb₁),
-      fun h => Finset.disjoint_left.mp hAB ha₁ (h ▸ hb₂)⟩
+    exact separates_singleton T
+      (by simp [hAB.forall_ne_finset ha₁ hb₁, hAB.forall_ne_finset ha₁ hb₂])
   by_cases hb : b₁ = b₂
   · subst hb
     rw [Finset.pair_eq_singleton (a := b₁)]
-    refine (separates_singleton T ?_).symm
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => Finset.disjoint_left.mp hAB ha₁ (h ▸ hb₁),
-      fun h => Finset.disjoint_left.mp hAB ha₂ (h ▸ hb₁)⟩
+    exact (separates_singleton T (by
+      simp [(hAB.forall_ne_finset ha₁ hb₁).symm, (hAB.forall_ne_finset ha₂ hb₁).symm])).symm
   exact h a₁ ha₁ a₂ ha₂ b₁ hb₁ b₂ hb₂ ha hb
 
 theorem PairsAgree.mono {T T' : UnrootedBinaryTree X} {A B : Finset X} (h : PairsAgree T T' A)
@@ -388,18 +346,11 @@ theorem pairsAgree_insert_link (h₀ : ChainCond T P₀) (h₁ : ChainCond T P�
       d ∈ U → (Separates T U V ↔ Separates T' U V) := by
     intro U hU V hV hUc hVc hUV hdU
     obtain ⟨p, hpd, rfl⟩ := exists_eq_pair_of_mem hUc hdU
-    have hpA : p ∈ A := by
-      have := hU (Finset.mem_insert_of_mem (Finset.mem_singleton_self p))
-      rcases Finset.mem_insert.mp this with h | h
-      · exact absurd h hpd
-      · exact h
+    have hpA : p ∈ A := (Finset.mem_insert.mp (hU (by simp))).resolve_left hpd
     have hdV : d ∉ V := fun h => Finset.disjoint_left.mp hUV (Finset.mem_insert_self d _) h
     have hpV : p ∉ V := fun h =>
       Finset.disjoint_left.mp hUV (Finset.mem_insert_of_mem (Finset.mem_singleton_self p)) h
-    have hVA : V ⊆ A := fun z hz => by
-      rcases Finset.mem_insert.mp (hV hz) with h | h
-      · exact absurd (h ▸ hz) hdV
-      · exact h
+    have hVA : V ⊆ A := (Finset.subset_insert_iff_of_notMem hdV).mp hV
     obtain ⟨q, s, hqs, rfl⟩ := Finset.card_eq_two.mp hVc
     have hqA : q ∈ A := hVA (by simp)
     have hsA : s ∈ A := hVA (by simp)
@@ -448,15 +399,8 @@ theorem pairsAgree_insert_link (h₀ : ChainCond T P₀) (h₁ : ChainCond T P�
   by_cases hdV : d ∈ V
   · have := key V hV U hU hVc hUc hUV.symm hdV
     exact ⟨fun h => (this.mp h.symm).symm, fun h => (this.mpr h.symm).symm⟩
-  have hUA : U ⊆ A := fun z hz => by
-    rcases Finset.mem_insert.mp (hU hz) with h | h
-    · exact absurd (h ▸ hz) hdU
-    · exact h
-  have hVA : V ⊆ A := fun z hz => by
-    rcases Finset.mem_insert.mp (hV hz) with h | h
-    · exact absurd (h ▸ hz) hdV
-    · exact h
-  exact hA U hUA V hVA hUc hVc hUV
+  exact hA U ((Finset.subset_insert_iff_of_notMem hdU).mp hU) V
+    ((Finset.subset_insert_iff_of_notMem hdV).mp hV) hUc hVc hUV
 
 /- **Adding a taxon next to its chain neighbour keeps separation** from any nonempty set
 avoiding it, when the set it joins has another taxon. -/
@@ -532,11 +476,8 @@ theorem IsForestFamily.mafNumber_succ_le {Q : Finset (Finset X)} (h : IsForestFa
 
 theorem IsForestFamilyOff.eq_of_mem {x : X} {P : Finset (Finset X)}
     (hP : IsForestFamilyOff T T' x P) {A B : Finset X} (hA : A ∈ P) (hB : B ∈ P) {y : X}
-    (hyA : y ∈ A) (hyB : y ∈ B) : A = B := by
-  by_contra h
-  have := hP.disj hA hB h
-  simp only [Function.onFun, id] at this
-  exact Finset.disjoint_left.mp this hyA hyB
+    (hyA : y ∈ A) (hyB : y ∈ B) : A = B :=
+  hP.disj.elim_finset hA hB y hyA hyB
 
 /- A part holding a chain taxon `c` and separated from a part with taxa before and after `c`
 is `{c}`. -/
@@ -547,6 +488,16 @@ theorem between_part {W : UnrootedBinaryTree X} {A B P₀ Q₀ : Finset X} {c y 
   obtain ⟨C, hC, hAC, hBC⟩ := hsep
   exact hAC.trans (subset_of_between hPc hQc hC hPQ hQP hcP hcQ (hAC hcA) hyP
     (Finset.mem_compl.mp (hBC hyB)) hy'Q (Finset.mem_compl.mp (hBC hy'B)))
+
+/-- Let `Q` and `insert c Q` satisfy the chain condition, with `c ∉ Q`. A part holding `c` and
+separated from a part with one taxon in `Q` and one outside `insert c Q` lies inside `{c}`. -/
+private theorem between_part_insert {W : UnrootedBinaryTree X} {A B Q : Finset X} {c y y' : X}
+    (hsep : Separates W A B) (hQ : ChainCond W Q) (hQc : ChainCond W (insert c Q)) (hcQ : c ∉ Q)
+    (hcA : c ∈ A) (hyB : y ∈ B) (hyQ : y ∈ Q) (hy'B : y' ∈ B) (hy'Q : y' ∉ insert c Q) :
+    A ⊆ {c} :=
+  between_part hsep hQ hQc (Finset.subset_insert _ _)
+    (fun _ => Finset.eq_of_mem_insert_of_notMem) hcQ (Finset.mem_insert_self _ _) hcA hyB hyQ
+    hy'B hy'Q
 
 /- **Replacing parts by one larger set** holding `x`: the parts it meets must lie inside it. -/
 theorem IsForestFamilyOff.replace {x : X} {P : Finset (Finset X)}
@@ -564,8 +515,7 @@ theorem IsForestFamilyOff.replace {x : X} {P : Finset (Finset X)}
     · exact absurd rfl hUV
     · exact hVd.symm
     · exact hUd
-    · have := hP.disj hU hV hUV
-      simpa [Function.onFun] using this
+    · exact hP.disj hU hV hUV
   · intro y
     by_cases hy : y = x
     · exact ⟨A', Finset.mem_insert_self _ _, hy ▸ hx⟩
@@ -614,12 +564,8 @@ theorem side_eq_of_cross {W W' : UnrootedBinaryTree X} {P₀ P₁ P₂ Q₀ Q₁
     intro u v hu hv huc hud hvc hvd huv hu₀ hv₂
     have hW := (sep_pos h₀ h₁ h₂ h₀₁ h₁₂ hc₀ hc₁ hd₁ hd₂ (hpos u hu huc hud).1
       (hpos v hv hvc hvd).1).1.mpr ⟨hu₀, hv₂⟩
-    have hW' := (hB {u, c} (by simp [Finset.insert_subset_iff, hu, hcB]) {d, v}
-      (by simp [Finset.insert_subset_iff, hv, hdB]) (Finset.card_pair huc)
-      (Finset.card_pair (Ne.symm hvd)) (by
-        simp only [Finset.disjoint_insert_left, Finset.disjoint_singleton_left,
-          Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨⟨hud, huv⟩, hcd, Ne.symm hvc⟩)).mp hW
+    have hW' := (hB.separates_iff hu hcB hdB hv
+      (by simp [huc, hud, huv, hcd, Ne.symm hvc, Ne.symm hvd])).mp hW
     exact (sep_pos k₀ k₁ k₂ k₀₁ k₁₂ kc₀ kc₁ kd₁ kd₂ (hpos u hu huc hud).2
       (hpos v hv hvc hvd).2).1.mp hW'
   have hlr : l ≠ r := fun h => hr₂ (h ▸ h₀₁.trans h₁₂ hl₀)
@@ -659,21 +605,43 @@ theorem separates_of_agree {A S₁ S₂ : Finset X} (hA : PairsAgree T T' A) (h�
     (h₂ : S₂ ⊆ A) (hd : Disjoint S₁ S₂) (hn₁ : S₁.Nonempty) (hn₂ : S₂.Nonempty)
     (h : Separates T' S₁ S₂) : Separates T S₁ S₂ := by
   refine separates_of_quartets hd hn₁ hn₂ fun a₁ ha₁ a₂ ha₂ b₁ hb₁ b₂ hb₂ hab hb => ?_
-  refine (hA {a₁, a₂} ?_ {b₁, b₂} ?_ (Finset.card_pair hab) (Finset.card_pair hb) ?_).mpr
-    (h.mono ?_ ?_)
-  · simp [Finset.insert_subset_iff, h₁ ha₁, h₁ ha₂]
-  · simp [Finset.insert_subset_iff, h₂ hb₁, h₂ hb₂]
-  · simp only [Finset.disjoint_insert_left, Finset.disjoint_singleton_left, Finset.mem_insert,
-      Finset.mem_singleton, not_or]
-    exact ⟨⟨fun e => Finset.disjoint_left.mp hd ha₁ (e ▸ hb₁),
-        fun e => Finset.disjoint_left.mp hd ha₁ (e ▸ hb₂)⟩,
-      fun e => Finset.disjoint_left.mp hd ha₂ (e ▸ hb₁),
-        fun e => Finset.disjoint_left.mp hd ha₂ (e ▸ hb₂)⟩
+  refine (hA.separates_iff (h₁ ha₁) (h₁ ha₂) (h₂ hb₁) (h₂ hb₂) ?_).mpr (h.mono ?_ ?_)
+  · simp [hab, hb, hd.forall_ne_finset ha₁ hb₁, hd.forall_ne_finset ha₁ hb₂,
+      hd.forall_ne_finset ha₂ hb₁, hd.forall_ne_finset ha₂ hb₂]
   · simp [Finset.insert_subset_iff, ha₁, ha₂]
   · simp [Finset.insert_subset_iff, hb₁, hb₂]
 
 theorem PairsAgree.symm {A : Finset X} (h : PairsAgree T T' A) : PairsAgree T' T A :=
   fun U hU V hV hUc hVc hUV => (h U hU V hV hUc hVc hUV).symm
+
+/-- Suppose nonempty sets inside `M` and inside `Mᶜ` are always separated in `W`, and likewise for
+`N`. Then so are nonempty sets inside the side picked by `b` (`M` for `true`, `N` for `false`) and
+inside its complement. -/
+private theorem separates_side {W : UnrootedBinaryTree X} {M N : Finset X}
+    (hM : ∀ U V : Finset X, U.Nonempty → V.Nonempty → U ⊆ M → V ⊆ Mᶜ → Separates W U V)
+    (hN : ∀ U V : Finset X, U.Nonempty → V.Nonempty → U ⊆ N → V ⊆ Nᶜ → Separates W U V)
+    (b : Bool) {U V : Finset X} (hU : U.Nonempty) (hV : V.Nonempty)
+    (hUs : U ⊆ if b then M else N) (hVs : V ⊆ (if b then M else N)ᶜ) : Separates W U V := by
+  cases b
+  · exact hN U V hU hV hUs hVs
+  · exact hM U V hU hV hUs hVs
+
+omit [Fintype X] [DecidableEq X] in
+/-- A taxon in one of two disjoint sides `M`, `N` is not in the other one. -/
+private theorem notMem_side {M N : Finset X} (hMN : Disjoint M N) {b c : Bool} (hbc : b ≠ c)
+    {z : X} (hz : z ∈ if c then M else N) : z ∉ if b then M else N := by
+  cases b <;> cases c
+  · exact absurd rfl hbc
+  · exact Finset.disjoint_left.mp hMN hz
+  · exact Finset.disjoint_right.mp hMN hz
+  · exact absurd rfl hbc
+
+/-- A set disjoint from both sides `M` and `N` lies in the complement of either one. -/
+private theorem subset_compl_side {K M N : Finset X} (hM : Disjoint K M) (hN : Disjoint K N)
+    (b : Bool) : K ⊆ (if b then M else N)ᶜ := by
+  cases b
+  · exact Finset.subset_compl_iff_disjoint_right.mpr hN
+  · exact Finset.subset_compl_iff_disjoint_right.mpr hM
 
 /- Sets inside two different sides of a tree are separated. -/
 theorem sep_sides {W : UnrootedBinaryTree X} {M N : Finset X}
@@ -681,14 +649,9 @@ theorem sep_sides {W : UnrootedBinaryTree X} {M N : Finset X}
     (hN : ∀ U V : Finset X, U.Nonempty → V.Nonempty → U ⊆ N → V ⊆ Nᶜ → Separates W U V)
     (hMN : Disjoint M N) {b c : Bool} (hbc : b ≠ c) {U V : Finset X} (hU : U.Nonempty)
     (hV : V.Nonempty) (hUs : U ⊆ if b then M else N) (hVs : V ⊆ if c then M else N) :
-    Separates W U V := by
-  cases b <;> cases c
-  · exact absurd rfl hbc
-  · exact hN U V hU hV hUs fun z hz => Finset.mem_compl.mpr fun h' =>
-      Finset.disjoint_left.mp hMN (hVs hz) h'
-  · exact hM U V hU hV hUs fun z hz => Finset.mem_compl.mpr fun h' =>
-      Finset.disjoint_left.mp hMN h' (hVs hz)
-  · exact absurd rfl hbc
+    Separates W U V :=
+  separates_side hM hN b hU hV hUs fun _ hz =>
+    Finset.mem_compl.mpr (notMem_side hMN hbc (hVs hz))
 
 /- **The zone family**: the pieces of all parts, with the chain and `x` as one more part. -/
 theorem isForestFamily_zones {x : X} {P : Finset (Finset X)} (hP : IsForestFamilyOff T T' x P)
@@ -715,24 +678,12 @@ theorem isForestFamily_zones {x : X} {P : Finset (Finset X)} (hP : IsForestFamil
   have hKz : ∀ p, Disjoint K (zone L R L' R' p) := fun p => by
     refine Finset.disjoint_of_subset_right (hzT p) ?_
     cases p.1 <;> simp [hKL, hKR]
-  have hKside : ∀ (b : Bool), K ⊆ (if b then L else R)ᶜ := fun b z hz => by
-    cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, Finset.mem_compl] <;> intro h
-    · exact Finset.disjoint_left.mp hKR hz h
-    · exact Finset.disjoint_left.mp hKL hz h
-  have hKside' : ∀ (b : Bool), K ⊆ (if b then L' else R')ᶜ := fun b z hz => by
-    cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, Finset.mem_compl] <;> intro h
-    · exact Finset.disjoint_left.mp hKR' hz h
-    · exact Finset.disjoint_left.mp hKL' hz h
   have sepK : ∀ (b : Bool) {U : Finset X}, U.Nonempty → U ⊆ (if b then L else R) →
-      Separates T U K := fun b {U} hU hUs => by
-    cases b
-    · exact hT₂ U K hU ⟨x, hxK⟩ hUs (hKside false)
-    · exact hT U K hU ⟨x, hxK⟩ hUs (hKside true)
+      Separates T U K := fun b {U} hU hUs =>
+    separates_side hT hT₂ b hU ⟨x, hxK⟩ hUs (subset_compl_side hKL hKR b)
   have sepK' : ∀ (b : Bool) {U : Finset X}, U.Nonempty → U ⊆ (if b then L' else R') →
-      Separates T' U K := fun b {U} hU hUs => by
-    cases b
-    · exact hT₂' U K hU ⟨x, hxK⟩ hUs (hKside' false)
-    · exact hT' U K hU ⟨x, hxK⟩ hUs (hKside' true)
+      Separates T' U K := fun b {U} hU hUs =>
+    separates_side hT' hT₂' b hU ⟨x, hxK⟩ hUs (subset_compl_side hKL' hKR' b)
   have hzdis : ∀ p q : Bool × Bool, p ≠ q → Disjoint (zone L R L' R' p) (zone L R L' R' q) := by
     intro p q hpq
     by_cases h1 : p.1 = q.1
@@ -758,10 +709,8 @@ theorem isForestFamily_zones {x : X} {P : Finset (Finset X)} (hP : IsForestFamil
         have hpq : p ≠ q := fun e => hUV (e ▸ rfl)
         exact Finset.disjoint_of_subset_left Finset.inter_subset_right
           (Finset.disjoint_of_subset_right Finset.inter_subset_right (hzdis p q hpq))
-      · have := hP.disj hA hB hAB
-        simp only [Function.onFun, id] at this
-        exact Finset.disjoint_of_subset_left Finset.inter_subset_left
-          (Finset.disjoint_of_subset_right Finset.inter_subset_left this)
+      · exact Finset.disjoint_of_subset_left Finset.inter_subset_left
+          (Finset.disjoint_of_subset_right Finset.inter_subset_left (hP.disj hA hB hAB))
   · intro y
     by_cases hyK : y ∈ K
     · exact ⟨K, Finset.mem_insert_self _ _, hyK⟩
@@ -860,18 +809,24 @@ theorem mem_side_of_meet {A : Finset X} {p : Bool × Bool}
   exact ⟨⟨z, Finset.mem_inter.mpr ⟨hz.1, hz.2.1⟩⟩, ⟨z, Finset.mem_inter.mpr ⟨hz.1, hz.2.2⟩⟩⟩
 
 omit [Fintype X] in
+/-- If `A` does not meet both sides `M` and `N`, then two sides it meets are the same one. -/
+private theorem side_eq_of_meet {A M N : Finset X} (h : ¬ ((A ∩ M).Nonempty ∧ (A ∩ N).Nonempty))
+    {b c : Bool} (hb : (A ∩ if b then M else N).Nonempty)
+    (hc : (A ∩ if c then M else N).Nonempty) : b = c := by
+  cases b <;> cases c
+  · rfl
+  · exact (h ⟨hc, hb⟩).elim
+  · exact (h ⟨hb, hc⟩).elim
+  · rfl
+
+omit [Fintype X] in
 theorem zoneCount_le_two_left {A : Finset X}
     (h : ¬ ((A ∩ L).Nonempty ∧ (A ∩ R).Nonempty)) : zoneCount L R L' R' A ≤ 2 := by
   refine (Finset.card_le_card_of_injOn (fun p : Bool × Bool => p.2) (t := Finset.univ)
     (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) ?_).trans (by simp)
   intro p hp q hq hpq
   simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hp hq
-  refine Prod.ext ?_ hpq
-  have h1 := (mem_side_of_meet hp).1
-  have h2 := (mem_side_of_meet hq).1
-  revert h1 h2
-  cases p.1 <;> cases q.1 <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> intro h1 h2 <;>
-    first | trivial | exact (h ⟨h1, h2⟩).elim | exact (h ⟨h2, h1⟩).elim
+  exact Prod.ext (side_eq_of_meet h (mem_side_of_meet hp).1 (mem_side_of_meet hq).1) hpq
 
 omit [Fintype X] in
 theorem zoneCount_le_two_right {A : Finset X}
@@ -880,31 +835,15 @@ theorem zoneCount_le_two_right {A : Finset X}
     (fun _ _ => Finset.mem_coe.mpr (Finset.mem_univ _)) ?_).trans (by simp)
   intro p hp q hq hpq
   simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hp hq
-  refine Prod.ext hpq ?_
-  have h1 := (mem_side_of_meet hp).2
-  have h2 := (mem_side_of_meet hq).2
-  revert h1 h2
-  cases p.2 <;> cases q.2 <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> intro h1 h2 <;>
-    first | trivial | exact (h ⟨h1, h2⟩).elim | exact (h ⟨h2, h1⟩).elim
+  exact Prod.ext hpq (side_eq_of_meet h (mem_side_of_meet hp).2 (mem_side_of_meet hq).2)
 
 omit [Fintype X] in
 theorem zoneCount_le_one {A : Finset X} (h : ¬ ((A ∩ L).Nonempty ∧ (A ∩ R).Nonempty))
     (h' : ¬ ((A ∩ L').Nonempty ∧ (A ∩ R').Nonempty)) : zoneCount L R L' R' A ≤ 1 := by
   refine Finset.card_le_one.mpr fun p hp q hq => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-  have hp1 := mem_side_of_meet hp
-  have hq1 := mem_side_of_meet hq
-  refine Prod.ext ?_ ?_
-  · have h1 := hp1.1
-    have h2 := hq1.1
-    revert h1 h2
-    cases p.1 <;> cases q.1 <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> intro h1 h2 <;>
-      first | trivial | exact (h ⟨h1, h2⟩).elim | exact (h ⟨h2, h1⟩).elim
-  · have h1 := hp1.2
-    have h2 := hq1.2
-    revert h1 h2
-    cases p.2 <;> cases q.2 <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> intro h1 h2 <;>
-      first | trivial | exact (h' ⟨h1, h2⟩).elim | exact (h' ⟨h2, h1⟩).elim
+  exact Prod.ext (side_eq_of_meet h (mem_side_of_meet hp).1 (mem_side_of_meet hq).1)
+    (side_eq_of_meet h' (mem_side_of_meet hp).2 (mem_side_of_meet hq).2)
 
 theorem corner_of_three : ∀ M : Finset (Bool × Bool), 3 ≤ M.card →
     ∃ p ∈ M, (p.1, !p.2) ∈ M ∧ (!p.1, p.2) ∈ M := by decide
@@ -944,12 +883,8 @@ theorem zoneCount_le_three {A : Finset X} (hA : PairsAgree T T' A) (hLR : Disjoi
   have d14 : u₁ ≠ u₄ := fun h => nL hu₄.2.1 (h ▸ hu₁.2.1)
   have d23 : u₂ ≠ u₃ := fun h => nL hu₃.2.1 (h ▸ hu₂.2.1)
   have d24 : u₂ ≠ u₄ := fun h => nL hu₄.2.1 (h ▸ hu₂.2.1)
-  have hag := (hA {u₁, u₂} (by simp [Finset.insert_subset_iff, hu₁.1, hu₂.1]) {u₃, u₄}
-    (by simp [Finset.insert_subset_iff, hu₃.1, hu₄.1]) (Finset.card_pair d12)
-    (Finset.card_pair d34) (by
-      simp only [Finset.disjoint_insert_left, Finset.disjoint_singleton_left, Finset.mem_insert,
-        Finset.mem_singleton, not_or]
-      exact ⟨⟨d13, d14⟩, d23, d24⟩)).mp hsT
+  have hag := (hA.separates_iff hu₁.1 hu₂.1 hu₃.1 hu₄.1
+    (by simp [d12, d34, d13, d14, d23, d24])).mp hsT
   exact not_separates_of_separates hag hsT'
 
 /- An agreed set holding a taxon outside both sides of both trees meets at most two zones. -/
@@ -970,34 +905,17 @@ theorem zoneCount_le_two_of_mem {A : Finset X} {a : X} (hA : PairsAgree T T' A) 
   obtain ⟨v, hv⟩ := hq
   obtain ⟨w, hw⟩ := hs
   simp only [zone, Finset.mem_inter] at hu hv hw
-  -- sides as sets with complements
-  have side : ∀ (b : Bool), ∀ U V : Finset X, U.Nonempty → V.Nonempty →
-      U ⊆ (if b then L else R) → V ⊆ (if b then L else R)ᶜ → Separates T U V := by
-    intro b; cases b
-    · exact hT₂
-    · exact hT
-  have side' : ∀ (b : Bool), ∀ U V : Finset X, U.Nonempty → V.Nonempty →
-      U ⊆ (if b then L' else R') → V ⊆ (if b then L' else R')ᶜ → Separates T' U V := by
-    intro b; cases b
-    · exact hT₂'
-    · exact hT'
-  have other : ∀ (b : Bool) {z}, z ∈ (if !b then L else R) → z ∉ (if b then L else R) := by
-    intro b z hz h
-    cases b <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hz h
-    · exact Finset.disjoint_left.mp hLR hz h
-    · exact Finset.disjoint_left.mp hLR h hz
-  have other' : ∀ (b : Bool) {z}, z ∈ (if !b then L' else R') → z ∉ (if b then L' else R') := by
-    intro b z hz h
-    cases b <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hz h
-    · exact Finset.disjoint_left.mp hLR' hz h
-    · exact Finset.disjoint_left.mp hLR' h hz
+  have other : ∀ (b : Bool) {z}, z ∈ (if !b then L else R) → z ∉ (if b then L else R) :=
+    fun b {_} => notMem_side hLR (by simp)
+  have other' : ∀ (b : Bool) {z}, z ∈ (if !b then L' else R') → z ∉ (if b then L' else R') :=
+    fun b {_} => notMem_side hLR' (by simp)
   have haS : ∀ b : Bool, a ∉ (if b then L else R) := fun b => by cases b <;> simpa
   have haS' : ∀ b : Bool, a ∉ (if b then L' else R') := fun b => by cases b <;> simpa
-  have hsT : Separates T {u, v} {w, a} := side p.1 _ _ ⟨u, by simp⟩ ⟨w, by simp⟩
+  have hsT : Separates T {u, v} {w, a} := separates_side hT hT₂ p.1 ⟨u, by simp⟩ ⟨w, by simp⟩
     (Finset.insert_subset_iff.mpr ⟨hu.2.1, Finset.singleton_subset_iff.mpr hv.2.1⟩)
     (Finset.insert_subset_iff.mpr ⟨Finset.mem_compl.mpr (other p.1 hw.2.1),
       Finset.singleton_subset_iff.mpr (Finset.mem_compl.mpr (haS p.1))⟩)
-  have hsT' : Separates T' {u, w} {v, a} := side' p.2 _ _ ⟨u, by simp⟩ ⟨v, by simp⟩
+  have hsT' : Separates T' {u, w} {v, a} := separates_side hT' hT₂' p.2 ⟨u, by simp⟩ ⟨v, by simp⟩
     (Finset.insert_subset_iff.mpr ⟨hu.2.2, Finset.singleton_subset_iff.mpr hw.2.2⟩)
     (Finset.insert_subset_iff.mpr ⟨Finset.mem_compl.mpr (other' p.2 hv.2.2),
       Finset.singleton_subset_iff.mpr (Finset.mem_compl.mpr (haS' p.2))⟩)
@@ -1007,12 +925,8 @@ theorem zoneCount_le_two_of_mem {A : Finset X} {a : X} (hA : PairsAgree T T' A) 
   have dua : u ≠ a := fun h => haS p.1 (h ▸ hu.2.1)
   have dvw : v ≠ w := fun h => other p.1 hw.2.1 (h ▸ hv.2.1)
   have dva : v ≠ a := fun h => haS p.1 (h ▸ hv.2.1)
-  have hag := (hA {u, v} (by simp [Finset.insert_subset_iff, hu.1, hv.1]) {w, a}
-    (by simp [Finset.insert_subset_iff, hw.1, ha]) (Finset.card_pair duv)
-    (Finset.card_pair dwa) (by
-      simp only [Finset.disjoint_insert_left, Finset.disjoint_singleton_left, Finset.mem_insert,
-        Finset.mem_singleton, not_or]
-      exact ⟨⟨duw, dua⟩, dvw, dva⟩)).mp hsT
+  have hag := (hA.separates_iff hu.1 hv.1 hw.1 ha
+    (by simp [duv, dwa, duw, dua, dvw, dva])).mp hsT
   exact not_separates_of_separates hag hsT'
 
 omit [Fintype X] [DecidableEq X] in
@@ -1120,26 +1034,53 @@ omit [Fintype X] in
 theorem insert_mem_iff {M : Finset X} {c z : X} (hz : z ≠ c) : z ∈ insert c M ↔ z ∈ M := by
   rw [Finset.mem_insert]; exact or_iff_right hz
 
+/-- For a chain `a₁`, `a₂`, `a₃`, `x` with side `M`, none of `a₂`, `a₃`, `x` lies in the union of
+`M` and the chain taxa before it. -/
+private theorem chain_notMem {W : UnrootedBinaryTree X} {M : Finset X}
+    (hc : IsChain W M [a₁, a₂, a₃, x]) : a₂ ∉ insert a₁ M ∧ a₃ ∉ insert a₂ (insert a₁ M) ∧
+      x ∉ insert a₃ (insert a₂ (insert a₁ M)) := by
+  obtain ⟨h12, h13, h1x, h23, h2x, h3x, -, hl2, hl3, hlx, -⟩ := chain_facts hc
+  simp [Ne.symm h12, Ne.symm h13, Ne.symm h1x, Ne.symm h23, Ne.symm h2x, Ne.symm h3x, hl2, hl3,
+    hlx]
+
+omit [Fintype X] in
+/-- Suppose that `z`, unless it is `a₁` or `a₂`, is in `M` exactly when it is in `N`. Then `z` is
+in `insert a₂ (insert a₁ M)` exactly when it is in `insert a₂ (insert a₁ N)`. -/
+private theorem mem_insert_two_congr {M N : Finset X} {z : X}
+    (h : z ≠ a₁ → z ≠ a₂ → (z ∈ M ↔ z ∈ N)) :
+    z ∈ insert a₂ (insert a₁ M) ↔ z ∈ insert a₂ (insert a₁ N) := by
+  simp only [Finset.mem_insert]
+  tauto
+
+/-- Let the parts in `P` be pairwise separated in `W`, let `M` satisfy the chain condition and
+miss some taxon `x`, and let `R` be disjoint from `M`. At most one part meets both `M` and `R`. -/
+private theorem eq_of_meet_both {W : UnrootedBinaryTree X} {M R : Finset X}
+    {P : Finset (Finset X)} (hsep : ∀ A ∈ P, ∀ B ∈ P, A ≠ B → Separates W A B)
+    (hM : ChainCond W M) (hx : x ∉ M) (hMR : Disjoint M R) : ∀ A ∈ P, ∀ B ∈ P,
+      ((A ∩ M).Nonempty ∧ (A ∩ R).Nonempty) → ((B ∩ M).Nonempty ∧ (B ∩ R).Nonempty) →
+        A = B := by
+  rintro A hA B hB ⟨⟨la, hla⟩, ⟨ra, hra⟩⟩ ⟨⟨lb, hlb⟩, ⟨rb, hrb⟩⟩
+  by_contra hne
+  obtain ⟨C, hC, hAC, hBC⟩ := hsep A hA B hB hne
+  rw [Finset.mem_inter] at hla hra hlb hrb
+  exact not_four hC (hM.mem hla.2 hx) (hAC hla.1) hla.2 (hAC hra.1)
+    (Finset.disjoint_right.mp hMR hra.2) (Finset.mem_compl.mp (hBC hlb.1)) hlb.2
+    (Finset.mem_compl.mp (hBC hrb.1)) (Finset.disjoint_right.mp hMR hrb.2)
+
 theorem case2_notMem {W : UnrootedBinaryTree X} {M : Finset X} {P : Finset (Finset X)}
     {A₁ A₂ A₃ : Finset X} (hc : IsChain W M [a₁, a₂, a₃, x])
     (hsep : ∀ A ∈ P, ∀ B ∈ P, A ≠ B → Separates W A B) (hno : ∀ A ∈ P, ¬ A ⊆ {a₁, a₂, a₃})
     (hA₁ : A₁ ∈ P) (hA₂ : A₂ ∈ P) (hA₃ : A₃ ∈ P) (ha₁ : a₁ ∈ A₁) (ha₂ : a₂ ∈ A₂)
     (ha₃ : a₃ ∈ A₃) (h1 : a₁ ∉ A₃) {z : X} (hz : z ∈ A₃) (hzM : z ∈ M) : False := by
-  obtain ⟨h12, h13, -, h23, -, -, hl1, hl2, hl3, -, c0, c1, c2, -, -⟩ := chain_facts hc
-  have hQP : ∀ {Q : Finset X} {c : X}, ∀ z ∈ insert c Q, z ∉ Q → z = c :=
-    fun z hz hz' => (Finset.mem_insert.mp hz).resolve_right hz'
+  obtain ⟨-, -, -, -, -, -, hl1, -, -, -, c0, c1, c2, -, -⟩ := chain_facts hc
+  obtain ⟨n2, n3, -⟩ := chain_notMem hc
   by_cases h2 : a₂ ∈ A₃
   · have hne : A₁ ≠ A₃ := fun e => h1 (e ▸ ha₁)
-    have := between_part (hsep A₁ hA₁ A₃ hA₃ hne) c0 c1 (Finset.subset_insert _ _) hQP hl1
-      (Finset.mem_insert_self _ _) ha₁ hz hzM h2 (by
-        rw [insert_mem_iff (Ne.symm h12)]; exact hl2)
-    exact hno A₁ hA₁ (this.trans (by simp))
+    exact hno A₁ hA₁ ((between_part_insert (hsep A₁ hA₁ A₃ hA₃ hne) c0 c1 hl1 ha₁ hz hzM h2
+      n2).trans (by simp))
   · have hne : A₂ ≠ A₃ := fun e => h2 (e ▸ ha₂)
-    have := between_part (hsep A₂ hA₂ A₃ hA₃ hne) c1 c2 (Finset.subset_insert _ _) hQP
-      (by rw [insert_mem_iff (Ne.symm h12)]; exact hl2) (Finset.mem_insert_self _ _) ha₂ hz
-      (Finset.mem_insert_of_mem hzM) ha₃ (by
-        rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact hl3)
-    exact hno A₂ hA₂ (this.trans (by simp))
+    exact hno A₂ hA₂ ((between_part_insert (hsep A₂ hA₂ A₃ hA₃ hne) c1 c2 n2 ha₂ hz
+      (Finset.mem_insert_of_mem hzM) ha₃ n3).trans (by simp))
 
 /- In a part holding two chain taxa and crossing the sides of `W`, the sides agree. -/
 theorem side_eq_of_pair {W W' : UnrootedBinaryTree X} {M M' B : Finset X} {l r : X}
@@ -1149,34 +1090,26 @@ theorem side_eq_of_pair {W W' : UnrootedBinaryTree X} {M M' B : Finset X} {l r :
     (hnot3 : ¬ (a₁ ∈ B ∧ a₂ ∈ B ∧ a₃ ∈ B)) (hl : l ∈ B) (hlM : l ∈ M) (hr : r ∈ B)
     (hrM : r ∉ insert x (insert a₃ (insert a₂ (insert a₁ M)))) :
     ∀ z ∈ B, z ≠ a₁ → z ≠ a₂ → z ≠ a₃ → (z ∈ M ↔ z ∈ M') := by
-  obtain ⟨h12, h13, h1x, h23, h2x, h3x, hl1, hl2, hl3, hlx, c0, c1, c2, c3, c4⟩ := chain_facts hc
-  obtain ⟨-, -, -, -, -, -, kl1, kl2, kl3, klx, k0, k1, k2, k3, k4⟩ := chain_facts hc'
+  obtain ⟨-, h13, -, -, -, -, hl1, hl2, hl3, -, c0, c1, c2, c3, -⟩ := chain_facts hc
+  obtain ⟨-, -, -, -, -, -, kl1, -, kl3, -, k0, k1, k2, k3, -⟩ := chain_facts hc'
+  obtain ⟨n2, n3, -⟩ := chain_notMem hc
+  obtain ⟨n2', n3', -⟩ := chain_notMem hc'
   have hl1' : l ≠ a₁ := fun h => hl1 (h ▸ hlM)
   have hl2' : l ≠ a₂ := fun h => hl2 (h ▸ hlM)
   have hl3' : l ≠ a₃ := fun h => hl3 (h ▸ hlM)
   have hr1 : r ≠ a₁ := fun h => hrM (by simp [h])
   have hr2 : r ≠ a₂ := fun h => hrM (by simp [h])
   have hr3 : r ≠ a₃ := fun h => hrM (by simp [h])
-  have hrx : r ≠ x := fun h => hrM (by simp [h])
-  have hrM' : r ∉ M := fun h => hrM (by simp [h])
-  have mem4 : ∀ {N : Finset X} {z : X}, z ≠ a₁ → z ≠ a₂ → z ≠ a₃ → z ≠ x →
-      (z ∈ insert x (insert a₃ (insert a₂ (insert a₁ N))) ↔ z ∈ N) := by
-    intro N z h1 h2 h3 hx
-    rw [insert_mem_iff hx, insert_mem_iff h3, insert_mem_iff h2, insert_mem_iff h1]
+  have hrM₃ : r ∉ insert a₃ (insert a₂ (insert a₁ M)) := fun h => hrM (Finset.mem_insert_of_mem h)
   intro z hz hz1 hz2 hz3
   have hzx : z ≠ x := fun h => hxB (h ▸ hz)
   rcases hpair with ⟨hb1, hb2⟩ | ⟨hb1, hb3⟩ | ⟨hb2, hb3⟩
-  · have hb3 : a₃ ∉ B := fun h => hnot3 ⟨hb1, hb2, h⟩
-    refine side_eq_of_cross c0 c1 c2 (Finset.subset_insert _ _) (Finset.subset_insert _ _) hl1
-      (Finset.mem_insert_self _ _) (by rw [insert_mem_iff (Ne.symm h12)]; exact hl2)
-      (Finset.mem_insert_self _ _) k0 k1 k2 (Finset.subset_insert _ _) (Finset.subset_insert _ _)
-      kl1 (Finset.mem_insert_self _ _) (by rw [insert_mem_iff (Ne.symm h12)]; exact kl2)
-      (Finset.mem_insert_self _ _) hB hb1 hb2 (fun w hw hw1 hw2 => ?_) hl hl1' hl2' hlM hr hr1
-      hr2 (fun h => hrM' ((insert_mem_iff hr1).mp ((insert_mem_iff hr2).mp h))) z hz hz1 hz2
-    have hw3 : w ≠ a₃ := fun h => hb3 (h ▸ hw)
-    have hwx : w ≠ x := fun h => hxB (h ▸ hw)
-    rw [insert_mem_iff hw2, insert_mem_iff hw1, insert_mem_iff hw2, insert_mem_iff hw1]
-    exact ⟨em' _ |>.symm.imp id id, em' _ |>.symm.imp id id⟩
+  · exact side_eq_of_cross c0 c1 c2 (Finset.subset_insert _ _) (Finset.subset_insert _ _) hl1
+      (Finset.mem_insert_self _ _) n2 (Finset.mem_insert_self _ _) k0 k1 k2
+      (Finset.subset_insert _ _) (Finset.subset_insert _ _) kl1 (Finset.mem_insert_self _ _) n2'
+      (Finset.mem_insert_self _ _) hB hb1 hb2
+      (fun w _ hw1 hw2 => ⟨side_of_link rfl rfl hw1 hw2, side_of_link rfl rfl hw1 hw2⟩) hl hl1'
+      hl2' hlM hr hr1 hr2 (fun h => hrM₃ (Finset.mem_insert_of_mem h)) z hz hz1 hz2
   · have hb2 : a₂ ∉ B := fun h => hnot3 ⟨hb1, h, hb3⟩
     refine side_eq_of_cross c0 c1 c3 (Finset.subset_insert _ _)
       ((Finset.subset_insert _ _).trans (Finset.subset_insert _ _)) hl1
@@ -1185,29 +1118,18 @@ theorem side_eq_of_pair {W W' : UnrootedBinaryTree X} {M M' B : Finset X} {l r :
       ((Finset.subset_insert _ _).trans (Finset.subset_insert _ _))
       kl1 (Finset.mem_insert_self _ _) (by rw [insert_mem_iff (Ne.symm h13)]; exact kl3)
       (Finset.mem_insert_self _ _) hB hb1 hb3 (fun w hw hw1 hw3 => ?_) hl hl1' hl3' hlM hr hr1
-      hr3 (fun h => hrM' ((insert_mem_iff hr1).mp ((insert_mem_iff hr2).mp
-        ((insert_mem_iff hr3).mp h)))) z hz hz1 hz3
+      hr3 hrM₃ z hz hz1 hz3
     have hw2 : w ≠ a₂ := fun h => hb2 (h ▸ hw)
     rw [insert_mem_iff hw3, insert_mem_iff hw2, insert_mem_iff hw1, insert_mem_iff hw3,
       insert_mem_iff hw2, insert_mem_iff hw1]
-    exact ⟨em' _ |>.symm.imp id id, em' _ |>.symm.imp id id⟩
-  · have hb1 : a₁ ∉ B := fun h => hnot3 ⟨h, hb2, hb3⟩
-    have := side_eq_of_cross c1 c2 c3 (Finset.subset_insert _ _) (Finset.subset_insert _ _)
-      (by rw [insert_mem_iff (Ne.symm h12)]; exact hl2) (Finset.mem_insert_self _ _)
-      (by rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact hl3)
-      (Finset.mem_insert_self _ _) k1 k2 k3 (Finset.subset_insert _ _)
-      (Finset.subset_insert _ _) (by rw [insert_mem_iff (Ne.symm h12)]; exact kl2)
-      (Finset.mem_insert_self _ _)
-      (by rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact kl3)
-      (Finset.mem_insert_self _ _) hB hb2 hb3 (fun w hw hw2 hw3 => ?_) hl hl2' hl3'
-      (Finset.mem_insert_of_mem hlM) hr hr2 hr3
-      (fun h => hrM' ((insert_mem_iff hr1).mp ((insert_mem_iff hr2).mp
-        ((insert_mem_iff hr3).mp h)))) z hz hz2 hz3
-    · rwa [insert_mem_iff hz1, insert_mem_iff hz1] at this
-    · have hw1 : w ≠ a₁ := fun h => hb1 (h ▸ hw)
-      rw [insert_mem_iff hw1, insert_mem_iff hw3, insert_mem_iff hw2, insert_mem_iff hw1,
-        insert_mem_iff hw1, insert_mem_iff hw3, insert_mem_iff hw2, insert_mem_iff hw1]
-      exact ⟨em' _ |>.symm.imp id id, em' _ |>.symm.imp id id⟩
+    exact ⟨em _, em _⟩
+  · have := side_eq_of_cross c1 c2 c3 (Finset.subset_insert _ _) (Finset.subset_insert _ _) n2
+      (Finset.mem_insert_self _ _) n3 (Finset.mem_insert_self _ _) k1 k2 k3
+      (Finset.subset_insert _ _) (Finset.subset_insert _ _) n2' (Finset.mem_insert_self _ _) n3'
+      (Finset.mem_insert_self _ _) hB hb2 hb3
+      (fun w _ hw2 hw3 => ⟨side_of_link rfl rfl hw2 hw3, side_of_link rfl rfl hw2 hw3⟩) hl hl2'
+      hl3' (Finset.mem_insert_of_mem hlM) hr hr2 hr3 hrM₃ z hz hz2 hz3
+    rwa [insert_mem_iff hz1, insert_mem_iff hz1] at this
 
 /- The chain taxa outside a part crossing the sides of `W` are parts on their own. -/
 theorem singletons_of_cross {W : UnrootedBinaryTree X} {M : Finset X} {P : Finset (Finset X)}
@@ -1216,29 +1138,21 @@ theorem singletons_of_cross {W : UnrootedBinaryTree X} {M : Finset X} {P : Finse
     (hB : B ∈ P) (hl : l ∈ B) (hlM : l ∈ M) (hr : r ∈ B)
     (hrM : r ∉ insert x (insert a₃ (insert a₂ (insert a₁ M)))) :
     (a₁ ∉ B → {a₁} ∈ P) ∧ (a₂ ∉ B → {a₂} ∈ P) ∧ (a₃ ∉ B → {a₃} ∈ P) := by
-  obtain ⟨h12, h13, h1x, h23, h2x, h3x, hl1, hl2, hl3, hlx, c0, c1, c2, c3, c4⟩ := chain_facts hc
-  have hQP : ∀ {Q : Finset X} {c : X}, ∀ z ∈ insert c Q, z ∉ Q → z = c :=
-    fun z hz hz' => (Finset.mem_insert.mp hz).resolve_right hz'
+  obtain ⟨-, -, h1x, -, h2x, h3x, hl1, -, -, -, c0, c1, c2, c3, -⟩ := chain_facts hc
+  obtain ⟨n2, n3, -⟩ := chain_notMem hc
   have key : ∀ {c : X} {Q₀ : Finset X}, c ≠ x → c ∉ B → ChainCond W Q₀ →
       ChainCond W (insert c Q₀) → c ∉ Q₀ → l ∈ Q₀ → r ∉ insert c Q₀ → {c} ∈ P := by
     intro c Q₀ hcx hcB hQ₀ hQ₁ hcQ hlQ hrQ
     obtain ⟨A, hA, hcA⟩ := hcov c hcx
     have hne : A ≠ B := fun e => hcB (e ▸ hcA)
-    have := between_part (hsep A hA B hB hne) hQ₀ hQ₁ (Finset.subset_insert _ _) hQP hcQ
-      (Finset.mem_insert_self _ _) hcA hl hlQ hr hrQ
+    have := between_part_insert (hsep A hA B hB hne) hQ₀ hQ₁ hcQ hcA hl hlQ hr hrQ
     rwa [← Finset.Subset.antisymm this (Finset.singleton_subset_iff.mpr hcA)]
-  have r1 : r ∉ M := fun h => hrM (by simp [h])
-  have hr1 : r ≠ a₁ := fun h => hrM (by simp [h])
-  have hr2 : r ≠ a₂ := fun h => hrM (by simp [h])
-  have hr3 : r ≠ a₃ := fun h => hrM (by simp [h])
-  refine ⟨fun h => key h1x h c0 c1 hl1 hlM ?_, fun h => key h2x h c1 c2 ?_
-    (Finset.mem_insert_of_mem hlM) ?_, fun h => key h3x h c2 c3 ?_
-      (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hlM)) ?_⟩
-  · rw [insert_mem_iff hr1]; exact r1
-  · rw [insert_mem_iff (Ne.symm h12)]; exact hl2
-  · rw [insert_mem_iff hr2, insert_mem_iff hr1]; exact r1
-  · rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact hl3
-  · rw [insert_mem_iff hr3, insert_mem_iff hr2, insert_mem_iff hr1]; exact r1
+  have r3 : r ∉ insert a₃ (insert a₂ (insert a₁ M)) := fun h => hrM (Finset.mem_insert_of_mem h)
+  have r2 : r ∉ insert a₂ (insert a₁ M) := fun h => r3 (Finset.mem_insert_of_mem h)
+  have r1 : r ∉ insert a₁ M := fun h => r2 (Finset.mem_insert_of_mem h)
+  exact ⟨fun h => key h1x h c0 c1 hl1 hlM r1,
+    fun h => key h2x h c1 c2 n2 (Finset.mem_insert_of_mem hlM) r2,
+    fun h => key h3x h c2 c3 n3 (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hlM)) r3⟩
 
 /- **The chain lemma on families.** From the parts of an agreement forest of the trees with
 the last taxon `x` of a common four-taxon chain deleted, an agreement forest of the trees with
@@ -1250,39 +1164,21 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
   obtain ⟨h12, h13, h1x, h23, h2x, h3x, hl1, hl2, hl3, hlx, c0, c1, c2, c3, c4⟩ := chain_facts hc
   obtain ⟨-, -, -, -, -, -, kl1, kl2, kl3, klx, k0, k1, k2, k3, k4⟩ := chain_facts hc'
   -- memberships along the chains
-  have n2 : a₂ ∉ insert a₁ L := by rw [insert_mem_iff (Ne.symm h12)]; exact hl2
-  have n3 : a₃ ∉ insert a₂ (insert a₁ L) := by
-    rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact hl3
-  have nx : x ∉ insert a₃ (insert a₂ (insert a₁ L)) := by
-    rw [insert_mem_iff (Ne.symm h3x), insert_mem_iff (Ne.symm h2x), insert_mem_iff (Ne.symm h1x)]
-    exact hlx
-  have n2' : a₂ ∉ insert a₁ L' := by rw [insert_mem_iff (Ne.symm h12)]; exact kl2
-  have n3' : a₃ ∉ insert a₂ (insert a₁ L') := by
-    rw [insert_mem_iff (Ne.symm h23), insert_mem_iff (Ne.symm h13)]; exact kl3
-  have nx' : x ∉ insert a₃ (insert a₂ (insert a₁ L')) := by
-    rw [insert_mem_iff (Ne.symm h3x), insert_mem_iff (Ne.symm h2x), insert_mem_iff (Ne.symm h1x)]
-    exact klx
-  have m12 : a₁ ∈ insert a₂ (insert a₁ L) := Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have m22 : a₂ ∈ insert a₂ (insert a₁ L) := Finset.mem_insert_self _ _
-  have m12' : a₁ ∈ insert a₂ (insert a₁ L') :=
-    Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have m22' : a₂ ∈ insert a₂ (insert a₁ L') := Finset.mem_insert_self _ _
-  have mem2 : ∀ {N : Finset X} {z : X}, z ≠ a₁ → z ≠ a₂ → (z ∈ insert a₂ (insert a₁ N) ↔ z ∈ N) :=
-    fun h1 h2 => by rw [insert_mem_iff h2, insert_mem_iff h1]
+  obtain ⟨n2, n3, nx⟩ := chain_notMem hc
+  obtain ⟨n2', n3', nx'⟩ := chain_notMem hc'
   have mem4 : ∀ {N : Finset X} {z : X}, z ≠ a₁ → z ≠ a₂ → z ≠ a₃ → z ≠ x →
       (z ∈ insert x (insert a₃ (insert a₂ (insert a₁ N))) ↔ z ∈ N) := fun h1 h2 h3 hx => by
     rw [insert_mem_iff hx, insert_mem_iff h3, insert_mem_iff h2, insert_mem_iff h1]
-  have hQP : ∀ {Q : Finset X} {c : X}, ∀ z ∈ insert c Q, z ∉ Q → z = c :=
-    fun z hz hz' => (Finset.mem_insert.mp hz).resolve_right hz'
   -- adding `x` to a part holding `a₃`, sides agreeing
   have addx : ∀ A ∈ P, a₃ ∈ A → ∀ a ∈ A, a ≠ a₃ →
-      (∀ z ∈ A, z ≠ a₃ → (z ∈ insert a₂ (insert a₁ L) ↔ z ∈ insert a₂ (insert a₁ L'))) →
+      (∀ z ∈ A, z ≠ a₁ → z ≠ a₂ → z ≠ a₃ → (z ∈ L ↔ z ∈ L')) →
       ∃ Q, IsForestFamily T T' Q ∧ Q.card ≤ P.card := by
     intro A hA ha3 a ha ha3' hside
     have hxA : x ∉ A := hP.notMem A hA
     refine hP.replace (Finset.mem_insert_self x A) (pairsAgree_insert_link c2 c3 c4 n3 rfl nx rfl
-      k2 k3 k4 n3' rfl nx' rfl ha3 hxA (hP.agree A hA) hside) (fun D hD hDA => ?_)
-      ⟨A, hA, Finset.subset_insert _ _⟩ (fun D hD hDA => ?_)
+      k2 k3 k4 n3' rfl nx' rfl ha3 hxA (hP.agree A hA)
+      fun z hz hz3 => mem_insert_two_congr fun hz1 hz2 => hside z hz hz1 hz2 hz3)
+      (fun D hD hDA => ?_) ⟨A, hA, Finset.subset_insert _ _⟩ (fun D hD hDA => ?_)
     · obtain ⟨w, hwD, hwA⟩ := Finset.not_disjoint_iff.mp hDA
       rcases Finset.mem_insert.mp hwA with rfl | hwA
       · exact absurd hwD (hP.notMem D hD)
@@ -1296,13 +1192,7 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
   by_cases case1 : ∃ A ∈ P, a₁ ∈ A ∧ a₂ ∈ A ∧ a₃ ∈ A
   · -- (1) a part holds the chain
     obtain ⟨A, hA, ha1, ha2, ha3⟩ := case1
-    refine addx A hA ha3 a₁ ha1 h13 fun z hz hz3 => ?_
-    by_cases hz1 : z = a₁
-    · rw [hz1]; exact iff_of_true m12 m12'
-    by_cases hz2 : z = a₂
-    · rw [hz2]; exact iff_of_true m22 m22'
-    have hzx : z ≠ x := fun h => hP.notMem A hA (h ▸ hz)
-    rw [mem2 hz1 hz2, mem2 hz1 hz2]
+    refine addx A hA ha3 a₁ ha1 h13 fun z hz hz1 hz2 hz3 => ?_
     have pos : ∀ {N : Finset X}, z ∈ insert a₁ N ∨ z ∉ insert a₃ (insert a₂ (insert a₁ N)) :=
       fun {N} => by
         rw [insert_mem_iff hz1, insert_mem_iff hz3, insert_mem_iff hz2, insert_mem_iff hz1]
@@ -1313,12 +1203,8 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
     have pT' := (sep_pos k1 k2 k3 (Finset.subset_insert _ _) (Finset.subset_insert _ _) n2'
       (Finset.mem_insert_self _ _) n3' (Finset.mem_insert_self _ _)
       (Or.inl (Finset.mem_insert_self a₁ L')) pos).1
-    have hag := hP.agree A hA {a₁, a₂} (by simp [Finset.insert_subset_iff, ha1, ha2]) {a₃, z}
-      (by simp [Finset.insert_subset_iff, ha3, hz]) (Finset.card_pair h12)
-      (Finset.card_pair (Ne.symm hz3)) (by
-        simp only [Finset.disjoint_insert_left, Finset.disjoint_singleton_left, Finset.mem_insert,
-          Finset.mem_singleton, not_or]
-        exact ⟨⟨h13, Ne.symm hz1⟩, h23, Ne.symm hz2⟩)
+    have hag := (hP.agree A hA).separates_iff ha1 ha2 ha3 hz
+      (by simp [h12, h13, h23, Ne.symm hz1, Ne.symm hz2, Ne.symm hz3])
     have mem3 : ∀ {N : Finset X}, z ∈ insert a₃ (insert a₂ (insert a₁ N)) ↔ z ∈ N := fun {N} => by
       rw [insert_mem_iff hz3, insert_mem_iff hz2, insert_mem_iff hz1]
     rw [pT, pT', mem3, mem3] at hag
@@ -1334,17 +1220,11 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
       intro h
       have h2A3 : a₂ ∉ A₃ := fun h2 => case1 ⟨A₃, hA₃, h, h2, ha₃⟩
       have hne : A₂ ≠ A₃ := fun e => h2A3 (e ▸ ha₂)
-      have := between_part (hP.sep A₂ hA₂ A₃ hA₃ hne).1 c1 c2 (Finset.subset_insert _ _) hQP n2
-        (Finset.mem_insert_self _ _) ha₂ h (Finset.mem_insert_self _ _) ha₃ n3
-      exact case2 A₂ hA₂ (this.trans (by simp))
+      exact case2 A₂ hA₂ ((between_part_insert (hP.sep A₂ hA₂ A₃ hA₃ hne).1 c1 c2 n2 ha₂ h
+        (Finset.mem_insert_self _ _) ha₃ n3).trans (by simp))
     obtain ⟨w, hwA, hwC⟩ := Finset.not_subset.mp (case2 A₃ hA₃)
     have hw3 : w ≠ a₃ := fun h => hwC (by simp [h])
-    refine addx A₃ hA₃ ha₃ w hwA hw3 fun z hz hz3 => ?_
-    by_cases hz2 : z = a₂
-    · rw [hz2]; exact iff_of_true m22 m22'
-    have hz1 : z ≠ a₁ := fun h => h1A3 (h ▸ hz)
-    rw [mem2 hz1 hz2, mem2 hz1 hz2]
-    exact iff_of_false
+    refine addx A₃ hA₃ ha₃ w hwA hw3 fun z hz _ _ _ => iff_of_false
       (fun hzL => case2_notMem hc (fun A hA B hB h => (hP.sep A hA B hB h).1) case2 hA₁ hA₂ hA₃
         ha₁ ha₂ ha₃ h1A3 hz hzL)
       (fun hzL => case2_notMem hc' (fun A hA B hB h => (hP.sep A hA B hB h).2) case2 hA₁ hA₂ hA₃
@@ -1381,13 +1261,7 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
         · exact ⟨a₁, h1, h13⟩
         · exact ⟨a₁, h1, h13⟩
         · exact ⟨a₂, h2, h23⟩
-      refine addx B hB ha3B a haB ha3' fun z hz hz3 => ?_
-      by_cases hz1 : z = a₁
-      · rw [hz1]; exact iff_of_true m12 m12'
-      by_cases hz2 : z = a₂
-      · rw [hz2]; exact iff_of_true m22 m22'
-      rw [mem2 hz1 hz2, mem2 hz1 hz2]
-      exact hsideB z hz hz1 hz2 hz3
+      exact addx B hB ha3B a haB ha3' hsideB
     · obtain ⟨hb1, hb2⟩ : a₁ ∈ B ∧ a₂ ∈ B := by
         rcases hpair with h | ⟨-, h⟩ | ⟨-, h⟩
         · exact h
@@ -1398,12 +1272,10 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
       have hA₃s : A₃ ⊆ {a₃} := by
         rcases hcross with ⟨⟨l, hl⟩, ⟨r, hr⟩⟩ | ⟨⟨l, hl⟩, ⟨r, hr⟩⟩
         · rw [Finset.mem_inter] at hl hr
-          exact between_part (hP.sep A₃ hA₃ B hB hne3).1 c2 c3 (Finset.subset_insert _ _) hQP n3
-            (Finset.mem_insert_self _ _) ha₃ hl.1 (hS2 hl.2) hr.1
+          exact between_part_insert (hP.sep A₃ hA₃ B hB hne3).1 c2 c3 n3 ha₃ hl.1 (hS2 hl.2) hr.1
             (fun h => Finset.mem_compl.mp hr.2 (hS34 h))
         · rw [Finset.mem_inter] at hl hr
-          exact between_part (hP.sep A₃ hA₃ B hB hne3).2 k2 k3 (Finset.subset_insert _ _) hQP
-            n3' (Finset.mem_insert_self _ _) ha₃ hl.1 (hS2 hl.2) hr.1
+          exact between_part_insert (hP.sep A₃ hA₃ B hB hne3).2 k2 k3 n3' ha₃ hl.1 (hS2 hl.2) hr.1
             (fun h => Finset.mem_compl.mp hr.2 (hS34 h))
       have hxB' : x ∉ insert a₃ B := by rw [insert_mem_iff (Ne.symm h3x)]; exact hxB
       have hagB : PairsAgree T T' (insert a₃ B) :=
@@ -1417,16 +1289,10 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
             exact hsideB z hz hz1 hz2 hz3
       refine hP.replace (Finset.mem_insert_self x (insert a₃ B))
         (pairsAgree_insert_link c2 c3 c4 n3 rfl nx rfl k2 k3 k4 n3' rfl nx' rfl
-          (Finset.mem_insert_self _ _) hxB' hagB fun z hz hz3 => ?_) (fun D hD hDA => ?_)
-        ⟨B, hB, (Finset.subset_insert _ _).trans (Finset.subset_insert _ _)⟩
+          (Finset.mem_insert_self _ _) hxB' hagB fun z hz hz3 => mem_insert_two_congr
+            fun hz1 hz2 => hsideB z ((Finset.mem_insert.mp hz).resolve_left hz3) hz1 hz2 hz3)
+        (fun D hD hDA => ?_) ⟨B, hB, (Finset.subset_insert _ _).trans (Finset.subset_insert _ _)⟩
         (fun D hD hDA => ?_)
-      · have hzB : z ∈ B := (Finset.mem_insert.mp hz).resolve_left hz3
-        by_cases hz1 : z = a₁
-        · rw [hz1]; exact iff_of_true m12 m12'
-        by_cases hz2 : z = a₂
-        · rw [hz2]; exact iff_of_true m22 m22'
-        rw [mem2 hz1 hz2, mem2 hz1 hz2]
-        exact hsideB z hzB hz1 hz2 hz3
       · obtain ⟨w, hwD, hwA⟩ := Finset.not_disjoint_iff.mp hDA
         rcases Finset.mem_insert.mp hwA with rfl | hwA
         · exact absurd hwD (hP.notMem D hD)
@@ -1459,12 +1325,8 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
       exact ⟨Ne.symm h1x, Ne.symm h2x, Ne.symm h3x⟩
     have hKag : PairsAgree T T' (insert x {a₁, a₂, a₃}) :=
       pairsAgree_insert_link c2 c3 c4 n3 rfl nx rfl k2 k3 k4 n3' rfl nx' rfl (by simp) hxC
-        (pairsAgree_of_card_le_three Finset.card_le_three) fun z hz hz3 => by
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-          rcases hz with rfl | rfl | rfl
-          · exact iff_of_true m12 m12'
-          · exact iff_of_true m22 m22'
-          · exact absurd rfl hz3
+        (pairsAgree_of_card_le_three Finset.card_le_three) fun z hz hz3 =>
+          mem_insert_two_congr fun hz1 hz2 => by simp [hz1, hz2, hz3] at hz
     have hKmem : ∀ {z}, z ∈ (insert x {a₁, a₂, a₃} : Finset X) ↔
         z = x ∨ z = a₁ ∨ z = a₂ ∨ z = a₃ := by
       intro z; simp only [Finset.mem_insert, Finset.mem_singleton]
@@ -1519,24 +1381,8 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
     refine ⟨_, isForestFamily_zones hP (Finset.mem_insert_self x _) hKag hLR hLR' hKL hKR hKL'
       hKR' hcov hT hT₂ hT' hT₂', (card_zones_le _ P).trans ?_⟩
     -- the count
-    have huT : ∀ A ∈ P, ∀ B ∈ P, ((A ∩ L).Nonempty ∧ (A ∩ R).Nonempty) →
-        ((B ∩ L).Nonempty ∧ (B ∩ R).Nonempty) → A = B := by
-      rintro A hA B hB ⟨⟨la, hla⟩, ⟨ra, hra⟩⟩ ⟨⟨lb, hlb⟩, ⟨rb, hrb⟩⟩
-      by_contra hne
-      obtain ⟨C, hC, hAC, hBC⟩ := (hP.sep A hA B hB hne).1
-      rw [Finset.mem_inter] at hla hra hlb hrb
-      exact not_four hC (c0.mem hla.2 hlx) (hAC hla.1) hla.2 (hAC hra.1)
-        (fun h => Finset.disjoint_left.mp hLR h hra.2) (Finset.mem_compl.mp (hBC hlb.1)) hlb.2
-        (Finset.mem_compl.mp (hBC hrb.1)) (fun h => Finset.disjoint_left.mp hLR h hrb.2)
-    have huT' : ∀ A ∈ P, ∀ B ∈ P, ((A ∩ L').Nonempty ∧ (A ∩ R').Nonempty) →
-        ((B ∩ L').Nonempty ∧ (B ∩ R').Nonempty) → A = B := by
-      rintro A hA B hB ⟨⟨la, hla⟩, ⟨ra, hra⟩⟩ ⟨⟨lb, hlb⟩, ⟨rb, hrb⟩⟩
-      by_contra hne
-      obtain ⟨C, hC, hAC, hBC⟩ := (hP.sep A hA B hB hne).2
-      rw [Finset.mem_inter] at hla hra hlb hrb
-      exact not_four hC (k0.mem hla.2 klx) (hAC hla.1) hla.2 (hAC hra.1)
-        (fun h => Finset.disjoint_left.mp hLR' h hra.2) (Finset.mem_compl.mp (hBC hlb.1)) hlb.2
-        (Finset.mem_compl.mp (hBC hrb.1)) (fun h => Finset.disjoint_left.mp hLR' h hrb.2)
+    have huT := eq_of_meet_both (fun A hA B hB h => (hP.sep A hA B hB h).1) c0 hlx hLR
+    have huT' := eq_of_meet_both (fun A hA B hB h => (hP.sep A hA B hB h).2) k0 klx hLR'
     have mf : ∀ {c}, {c} ∈ P → c ∈ ({a₁, a₂, a₃} : Finset X) →
         ({c} : Finset X) ∈ P.filter (· ⊆ ({a₁, a₂, a₃} : Finset X)) :=
       fun h hc => Finset.mem_filter.mpr ⟨h, Finset.singleton_subset_iff.mpr hc⟩
@@ -1599,9 +1445,7 @@ theorem chain_core (hc : IsChain T L [a₁, a₂, a₃, x]) (hc' : IsChain T' L'
         hlB.1 hlB.2 hrB.1 (Finset.mem_compl.mp hrB.2)
       have sD := singletons_of_cross hc' hP.cover (fun A hA B hB h => (hP.sep A hA B hB h).2) hD
         hlD.1 hlD.2 hrD.1 (Finset.mem_compl.mp hrD.2)
-      have hdis : Disjoint B D := by
-        have := hP.disj hB hD hBD
-        simpa only [Function.onFun, id] using this
+      have hdis : Disjoint B D := hP.disj hB hD hBD
       have nB : ∀ {c}, c ∈ ({a₁, a₂, a₃} : Finset X) → c ∉ B := by
         intro c hcC hcB
         have hcD : c ∉ D := fun h => Finset.disjoint_left.mp hdis hcB h
