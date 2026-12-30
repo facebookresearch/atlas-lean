@@ -698,6 +698,16 @@ private lemma exists_laplacian_bound {θ : V → ℝ} (hθ : ContDiff ℝ 2 θ) 
   rw [laplacian_eq_sum hθ]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hC i x)
 
+private lemma exists_test_bounds {θ : V → ℝ} (hθ : ContDiff ℝ 2 θ) (hc : HasCompactSupport θ) :
+    ∃ C₀ C₁ C₂ : ℝ, 0 ≤ C₀ ∧ 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ (∀ x, ‖θ x‖ ≤ C₀) ∧
+      (∀ x, ‖fderiv ℝ θ x‖ ≤ C₁) ∧ ∀ x, ‖Δ θ x‖ ≤ C₂ := by
+  obtain ⟨C₀, h₀⟩ := hθ.continuous.bounded_above_of_compact_support hc
+  obtain ⟨C₁, h₁⟩ := (hθ.continuous_fderiv two_ne_zero).bounded_above_of_compact_support
+    (hc.fderiv (𝕜 := ℝ))
+  obtain ⟨C₂, h₂⟩ := exists_laplacian_bound hθ hc
+  exact ⟨C₀, C₁, C₂, (norm_nonneg _).trans (h₀ 0), (norm_nonneg _).trans (h₁ 0),
+    (norm_nonneg _).trans (h₂ 0), h₀, h₁, h₂⟩
+
 variable [MeasurableSpace V] [BorelSpace V]
 
 /-- Green's second identity against a compactly supported function. -/
@@ -1013,6 +1023,10 @@ private noncomputable def killing (F : ℝ → State g → State g) (c : ℝ →
 variable {F : ℝ → State g → State g} {K : ℝ≥0} {c : ℝ → State g → ℝ} {C σ : ℝ}
   {β : ℝ≥0 → Ω → State g} {W : Ω → ℕ × ℕ → State g}
 
+private lemma Coeff.norm_subrate_le (hc : Coeff F K c C) {r a : ℝ} {x : State g}
+    (ha : 0 ≤ a) (hle : a ≤ c r x) : ‖a‖ ≤ C :=
+  (Real.norm_of_nonneg ha).trans_le (hle.trans (hc.rate_le r x))
+
 private lemma measurable_rate (hc : Coeff F K c C) :
     Measurable fun p : (ℝ × State g × (ℕ × ℕ → State g)) × ℝ =>
       c (p.1.1 + p.2) (flow F σ p.1 p.2) :=
@@ -1029,8 +1043,7 @@ private lemma intervalIntegrable_rate (hc : Coeff F K c C)
     ((measurable_rate hc).comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
     (ae_of_all _ fun r => ?_)
   change ‖c (q.1 + r) (flow F σ q r)‖ ≤ C
-  rw [Real.norm_of_nonneg (hc.rate_nonneg _ _)]
-  exact hc.rate_le _ _
+  exact hc.norm_subrate_le (hc.rate_nonneg _ _) le_rfl
 
 private lemma killing_nonneg (hc : Coeff F K c C) (q : ℝ × State g × (ℕ × ℕ → State g)) {u : ℝ}
     (hu : 0 ≤ u) : 0 ≤ killing F c σ q u :=
@@ -1377,15 +1390,8 @@ private lemma dynkin (hτ : 0 ≤ τ) (hc : Coeff F K c C) (hN : Noise β W P) (
           Real.exp (-killing F c (Real.sqrt τ) (s, x₀, W ω) r) ∂P := by
   set σ : ℝ := Real.sqrt τ with hσ
   -- bounds for the test function
-  obtain ⟨C₀, hC₀⟩ := hθ.continuous.bounded_above_of_compact_support hθc
-  obtain ⟨C₁, hC₁⟩ := (hθ.continuous_fderiv two_ne_zero).bounded_above_of_compact_support
-    (hθc.fderiv (𝕜 := ℝ))
-  obtain ⟨C₂, hC₂⟩ := exists_laplacian_bound hθ hθc
+  obtain ⟨C₀, C₁, C₂, -, hC₁0, -, hC₀, hC₁, hC₂⟩ := exists_test_bounds hθ hθc
   obtain ⟨L, hL⟩ := hθ.lipschitzWith_of_hasCompactSupport hθc two_ne_zero
-  have hC₀0 : 0 ≤ C₀ := (norm_nonneg _).trans (hC₀ 0)
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hC₂0 : 0 ≤ C₂ := (norm_nonneg _).trans (hC₂ 0)
-  have hC0 : 0 ≤ C := (hc.rate_nonneg 0 0).trans (hc.rate_le 0 0)
   have hθd : Differentiable ℝ θ := hθ.differentiable two_ne_zero
   have hθ' : Continuous (fderiv ℝ θ) := hθ.continuous_fderiv two_ne_zero
   have hΔ : Continuous (Δ θ) := continuous_laplacian hθ
@@ -1443,9 +1449,8 @@ private lemma dynkin (hτ : 0 ≤ τ) (hc : Coeff F K c C) (hN : Noise β W P) (
       refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
       rw [norm_neg]
       exact mul_le_mul (hC₁ _) h1 (norm_nonneg _) hC₁0
-    have h3 : ‖θ (X r ω + (N v ω - N r ω)) * c (s + r) (X r ω)‖ ≤ C₀ * C := by
-      rw [norm_mul, Real.norm_of_nonneg (hc.rate_nonneg _ _)]
-      exact mul_le_mul (hC₀ _) (hc.rate_le _ _) (hc.rate_nonneg _ _) hC₀0
+    have h3 : ‖θ (X r ω + (N v ω - N r ω)) * c (s + r) (X r ω)‖ ≤ C₀ * C :=
+      norm_mul_le_of_le (hC₀ _) (hc.norm_subrate_le (hc.rate_nonneg _ _) le_rfl)
     have h4 := (norm_sub_le _ _).trans (add_le_add h2 h3)
     simp only [a]
     rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le]
@@ -1953,14 +1958,8 @@ the size of the drift at the origin. -/
 private lemma exists_generator_bound (hτ : 0 ≤ τ) (hc : Coeff F K c C) {θ : State g → ℝ}
     (hθ : ContDiff ℝ 2 θ) (hθc : HasCompactSupport θ) :
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ r x, |generator F c τ θ r x| ≤ A * ‖F r 0‖ + B := by
-  obtain ⟨C₀, hC₀⟩ := hθ.continuous.bounded_above_of_compact_support hθc
-  obtain ⟨C₁, hC₁⟩ := (hθ.continuous_fderiv two_ne_zero).bounded_above_of_compact_support
-    (hθc.fderiv (𝕜 := ℝ))
-  obtain ⟨C₂, hC₂⟩ := exists_laplacian_bound hθ hθc
+  obtain ⟨C₀, C₁, C₂, hC₀0, hC₁0, hC₂0, hC₀, hC₁, hC₂⟩ := exists_test_bounds hθ hθc
   obtain ⟨R, hR⟩ := (hθc.fderiv (𝕜 := ℝ)).isCompact.isBounded.exists_norm_le
-  have hC₀0 : 0 ≤ C₀ := (norm_nonneg _).trans (hC₀ 0)
-  have hC₁0 : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ 0)
-  have hC₂0 : 0 ≤ C₂ := (norm_nonneg _).trans (hC₂ 0)
   have hC0 : 0 ≤ C := (hc.rate_nonneg 0 0).trans (hc.rate_le 0 0)
   refine ⟨C₁, C₁ * (K * |R|) + C₀ * C + τ / 2 * C₂, hC₁0, by positivity, fun r x => ?_⟩
   have h1 : |fderiv ℝ θ x (-F r x)| ≤ C₁ * (‖F r 0‖ + K * |R|) := by
@@ -1973,9 +1972,8 @@ private lemma exists_generator_bound (hτ : 0 ≤ τ) (hc : Coeff F K c C) {θ :
     · rw [image_eq_zero_of_notMem_tsupport hx]
       simp only [zero_apply, abs_zero]
       positivity
-  have h2 : |θ x * c r x| ≤ C₀ * C := by
-    rw [abs_mul, abs_of_nonneg (hc.rate_nonneg _ _)]
-    exact mul_le_mul (hC₀ x) (hc.rate_le _ _) (hc.rate_nonneg _ _) hC₀0
+  have h2 : |θ x * c r x| ≤ C₀ * C :=
+    norm_mul_le_of_le (hC₀ x) (hc.norm_subrate_le (hc.rate_nonneg r x) le_rfl)
   have h3 : |τ / 2 * Δ θ x| ≤ τ / 2 * C₂ := by
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ τ / 2)]
     exact mul_le_mul_of_nonneg_left (hC₂ x) (by positivity)
@@ -2390,10 +2388,8 @@ private lemma integral_child_random (hc : Coeff F K c C) (hbm : Measurable (Func
     hbm.mul (hθ.comp measurable_snd)
   obtain ⟨-, -, h3⟩ := integral_interval_swap (P := P) (κ := fun _ => C * B)
     (measurable_killed_joint (σ := σ) hc hbθ hh hW) ht intervalIntegrable_const
-    fun u hu ω => abs_killed_le hc hu (fun x => by
-      rw [abs_mul, abs_of_nonneg (hb0 _ _)]
-      exact mul_le_mul ((hbc _ _).trans (hc.rate_le _ _)) (hB x) (abs_nonneg _)
-        ((hc.rate_nonneg 0 0).trans (hc.rate_le 0 0))) _ _
+    fun u hu ω => abs_killed_le hc hu (fun x =>
+      norm_mul_le_of_le (hc.norm_subrate_le (hb0 u x) (hbc u x)) (hB x)) _ _
   refine h2.trans (Eq.trans (integral_congr_ae (ae_of_all _ fun ω => ?_)) h3)
   simp only [hl]
   exact integral_child hc hbm hb0 hbc hθ hB ht (h ω) (W ω)
@@ -2945,9 +2941,7 @@ private lemma Setup.integral_birth_cons (S : Setup P μ₀ Ψ b d τ D G K C �
     rw [uIoc_of_le ht] at hu
     refine (S.integral_cellLaw_eq (f := fun u x => b u.toNNReal x * θ x) (B := C * B) hh hhe
       (hbm.mul (hθ.comp measurable_snd)) hu.1.le fun x => ?_).symm
-    rw [abs_mul, abs_of_nonneg (hb0 _ _)]
-    exact mul_le_mul ((hbc _ _).trans (S.coeff.rate_le _ _)) (hB x) (abs_nonneg _)
-      ((S.coeff.rate_nonneg 0 0).trans (S.coeff.rate_le 0 0))
+    exact norm_mul_le_of_le (S.coeff.norm_subrate_le (hb0 u x) (hbc u x)) (hB x)
 
 /-- Dynkin's formula for one cell of the genealogy. -/
 private lemma Setup.cell_dynkin (S : Setup P μ₀ Ψ b d τ D G K C 𝒢 X₀ W ξ η) (a : Cell)
@@ -2982,20 +2976,22 @@ private lemma integral_bind_kernel [SFinite P] (κ : Kernel Ω X) [IsSFiniteKern
     (hf : Integrable f (P.bind κ)) :
     Integrable (fun ω => ∫ x, f x ∂κ ω) P ∧
       ∫ x, f x ∂P.bind κ = ∫ ω, (∫ x, f x ∂κ ω) ∂P := by
-  have h : (κ ∘ₖ Kernel.const Unit P) () = P.bind κ := by
-    rw [Kernel.comp_apply, Kernel.const_apply]
-  rw [← h] at hf ⊢
-  have h1 := hf.integral_comp
-  have h2 := Kernel.integral_comp hf
-  rw [Kernel.const_apply] at h1 h2
-  exact ⟨h1, h2⟩
+  change Integrable f ((κ ∘ₖ Kernel.const Unit P) ()) at hf
+  exact ⟨hf.integral_comp, Kernel.integral_comp hf⟩
+
+private lemma integral_empirical [hP : SFinite P] {κ : Kernel Ω X} [hκs : IsSFiniteKernel κ]
+    {ν : Ω → Measure X} {μ : Measure X} (hκ : ∀ ω, κ ω = ν ω) (hμ : P.bind κ = μ)
+    (hfin : IsFiniteMeasure μ) {f : X → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ x, |f x| ≤ B) :
+    Integrable (fun ω => ∫ x, f x ∂ν ω) P ∧ ∫ x, f x ∂μ = ∫ ω, (∫ x, f x ∂ν ω) ∂P := by
+  have hi : Integrable f μ := Integrable.of_bound hf.aestronglyMeasurable B (ae_of_all _ hB)
+  rw [← hμ] at hi
+  simpa only [hκ, hμ] using integral_bind_kernel κ hi
 
 private lemma bind_sum_kernel {ι : Type*} [Countable ι] (κ : ι → Kernel Ω X) :
     P.bind (Kernel.sum κ) = Measure.sum fun i => P.bind (κ i) := by
-  ext s hs
-  rw [Measure.bind_apply hs (Kernel.sum κ).measurable.aemeasurable, Measure.sum_apply _ hs]
-  simp_rw [Kernel.sum_apply' _ _ hs, Measure.bind_apply hs (κ _).measurable.aemeasurable]
-  exact lintegral_tsum fun i => ((κ i).measurable_coe hs).aemeasurable
+  change (Kernel.sum κ ∘ₖ Kernel.const Unit P) () = _
+  rw [Kernel.comp_sum_left, Kernel.sum_apply]
+  rfl
 
 end Kernels
 
@@ -3042,33 +3038,28 @@ private lemma exists_cellKernel (hG : ∀ a, Measurable (G.birth a) ∧ Measurab
     (measurable_position hG a).comp measurable_prodMk_left
   let κ : Cell → Kernel Ω (State g) := fun a =>
     Kernel.piecewise (hA a) (Kernel.deterministic _ (hX a)) 0
-  have hκ : ∀ a ω, κ a ω =
-      if Alive G t ω a ∧ p a then Measure.dirac (position G t ω a) else 0 := by
-    intro a ω
-    simp only [κ, Kernel.piecewise_apply, Kernel.deterministic_apply]
-    rfl
   refine ⟨Kernel.sum κ, inferInstance, fun ω => ?_, ?_⟩
-  · rw [Kernel.sum_apply]
-    simp_rw [hκ]
+  · simp only [Kernel.sum_apply, κ, Kernel.piecewise_apply, Kernel.deterministic_apply]
+    rfl
   · rw [bind_sum_kernel]
-    congr 1
-    ext1 a
+    refine congrArg Measure.sum (funext fun a => ?_)
     ext s hs
-    rw [Measure.bind_apply hs (κ a).measurable.aemeasurable]
-    have h1 : ∀ ω, κ a ω s = ({ω | Alive G t ω a ∧ p a} ∩
-        (fun ω => position G t ω a) ⁻¹' s).indicator 1 ω := by
-      intro ω
-      rw [hκ]
-      by_cases h : Alive G t ω a ∧ p a
-      · simp [h, hs, indicator_apply]
-      · simp [h]
-    simp_rw [h1]
-    rw [lintegral_indicator_one ((hA a).inter (hX a hs))]
-    by_cases hp : p a
-    · rw [ite_eq_left hp, cellLaw, Measure.map_apply (hX a) hs, Measure.restrict_apply (hX a hs),
-        inter_comm]
-      simp [hp]
-    · simp [hp]
+    rw [Measure.bind_apply hs (κ a).aemeasurable]
+    have hκ : (fun ω => κ a ω s) = {ω | Alive G t ω a ∧ p a}.indicator
+        (fun ω => Measure.dirac (position G t ω a) s) := by
+      funext ω
+      simp only [κ, Kernel.piecewise_apply, Kernel.deterministic_apply, indicator_apply]
+      split <;> rfl
+    have hd : Measurable fun ω => Measure.dirac (position G t ω a) :=
+      Measure.measurable_dirac.comp (hX a)
+    rw [hκ, lintegral_indicator (hA a), ← Measure.bind_apply hs hd.aemeasurable,
+      Measure.bind_dirac_eq_map _ (hX a)]
+    by_cases hp : p a <;> simp [hp, cellLaw]
+
+private lemma sum_cells_apply (m : ℕ) (μ : Cell → Measure (State g)) (s : Set (State g)) :
+    (∑ a ∈ cells m, μ a) s = ∑' a : Cell, if a.length = m then μ a s else 0 := by
+  rw [_root_.sum_apply, sum_eq_tsum_indicator]
+  simp only [indicator_apply, Finset.mem_coe, mem_cells]
 
 /-- The average of the empirical measure of a generation. -/
 private lemma exists_generationKernel
@@ -3082,23 +3073,15 @@ private lemma exists_generationKernel
   have h4 : ∀ ω, κ ω = generationMeasure G t ω m := by
     intro ω
     rw [h2, generationMeasure]
-    congr 1
-    ext1 a
-    by_cases h : Alive G t ω a ∧ a.length = m
-    · rw [ite_eq_left h, ite_eq_left h]
-    · rw [ite_eq_right h, ite_eq_right h]
+    refine congrArg Measure.sum (funext fun a => ?_)
+    split_ifs <;> rfl
   have h5 : P.bind κ = intensity P G t m := by
-    rw [intensity, ite_eq_right (by simp), Int.toNat_natCast]
-    exact congrArg P.bind (funext h4)
+    simp [intensity, funext h4]
   refine ⟨κ, h1, h4, h5, ?_⟩
   rw [← h5, h3]
   ext s hs
-  rw [Measure.sum_apply _ hs, _root_.sum_apply, tsum_eq_sum (s := cells m)]
-  · refine Finset.sum_congr rfl fun a ha => ?_
-    rw [ite_eq_left (mem_cells.1 ha)]
-  · intro a ha
-    rw [ite_eq_right fun h => ha (mem_cells.2 h)]
-    simp
+  rw [Measure.sum_apply _ hs, sum_cells_apply]
+  exact tsum_congr fun a => by split_ifs <;> rfl
 
 /-- The average of the empirical measure of the population is the sum of those of the
 generations. -/
@@ -3111,31 +3094,18 @@ private lemma exists_populationKernel
   classical
   obtain ⟨κ, h1, h2, h3⟩ := exists_cellKernel (P := P) hG t fun _ => True
   have h4 : ∀ ω, κ ω = populationMeasure G t ω := by
-    intro ω
-    rw [h2, populationMeasure]
-    congr 1
-    ext1 a
-    by_cases h : Alive G t ω a
-    · rw [ite_eq_left ⟨h, trivial⟩, ite_eq_left h]
-    · rw [ite_eq_right fun h' => h h'.1, ite_eq_right h]
+    simpa only [populationMeasure, and_true] using h2
   have h5 : P.bind κ = totalIntensity P G t := congrArg P.bind (funext h4)
   refine ⟨κ, h1, h4, h5, ?_⟩
   rw [← h5, h3]
   ext s hs
-  rw [Measure.sum_apply _ hs, Measure.sum_apply _ hs]
-  have h6 : ∀ m : ℕ, intensity P G t m s =
-      ∑' a : Cell, if a.length = m then cellLaw P G a t s else 0 := by
+  have hgen : ∀ m : ℕ, intensity P G t m = ∑ a ∈ cells m, cellLaw P G a t := by
     intro m
     obtain ⟨-, -, -, -, h⟩ := exists_generationKernel (P := P) hG t m
-    rw [h, _root_.sum_apply, tsum_eq_sum (s := cells m)]
-    · refine Finset.sum_congr rfl fun a ha => ?_
-      rw [ite_eq_left (mem_cells.1 ha)]
-    · exact fun a ha => ite_eq_right fun h => ha (mem_cells.2 h)
-  simp_rw [h6]
+    exact h
+  simp_rw [Measure.sum_apply _ hs, hgen, sum_cells_apply]
   rw [_root_.tsum_comm]
-  refine tsum_congr fun a => ?_
-  rw [ite_eq_left trivial, tsum_eq_single a.length fun m hm => ite_eq_right hm.symm,
-    ite_eq_left rfl]
+  simp
 
 end Generations
 
@@ -3180,8 +3150,8 @@ private lemma Setup.birth_le (S : Setup P μ₀ Ψ b d τ D G K C 𝒢 X₀ W ξ
       refine integral_congr_ae (ae_of_all _ fun ω => ?_)
       by_cases h : G.birth (e :: a) ω ≤ ENNReal.ofReal t <;> simp [birthData, h]
     have hb : ∀ (u : ℝ) x, |b u.toNNReal x * 1| ≤ C := fun u x => by
-      rw [mul_one, abs_of_nonneg (hb0 _ _)]
-      exact (hbc _ _).trans (S.coeff.rate_le _ _)
+      rw [mul_one]
+      exact S.coeff.norm_subrate_le (hb0 u x) (hbc u x)
     have h3 : ∀ u ∈ Icc 0 t, ∫ x, b u.toNNReal x * 1 ∂cellLaw P G a u.toNNReal ≤
         C * ((C * u) ^ a.length / a.length.factorial) := by
       intro u hu
@@ -3320,10 +3290,8 @@ omit [IsProbabilityMeasure P] in
 private lemma Setup.gain_bound (S : Setup P μ₀ Ψ b d τ D G K C 𝒢 X₀ W ξ η) {θ : State g → ℝ}
     {B : ℝ} (hB : ∀ x, |θ x| ≤ B) (u : ℝ) (x : State g) :
     |2 * b u.toNNReal x * θ x| ≤ 2 * C * B := by
-  have h1 := S.rate_b.2.1 u x
-  have h2 : b u.toNNReal x ≤ C := (S.rate_b.2.2 u x).trans (S.coeff.rate_le _ _)
-  rw [abs_mul, abs_of_nonneg (by positivity)]
-  exact mul_le_mul (by linarith) (hB x) (abs_nonneg _) (by linarith [S.bound_nonneg])
+  have hb := S.coeff.norm_subrate_le (S.rate_b.2.1 u x) (S.rate_b.2.2 u x)
+  exact norm_mul_le_of_le (norm_mul_le_of_le (by norm_num : ‖(2 : ℝ)‖ ≤ 2) hb) (hB x)
 
 omit [IsProbabilityMeasure P] in
 private lemma Setup.integral_birth_nil (S : Setup P μ₀ Ψ b d τ D G K C 𝒢 X₀ W ξ η)
@@ -3638,20 +3606,12 @@ public theorem generation_structured_master_equation
     S.intensity_zero, fun t m θ hθ hθc => ?_, fun t => ?_, S.isFiniteMeasure_total,
     fun t θ hθ ⟨B, hB⟩ => ?_, S.total_zero, fun t θ hθ hθc => ?_⟩
   · obtain ⟨κ, h1, h2, h3, -⟩ := exists_generationKernel (P := P) S.meas_genealogy t m
-    have hfin := S.isFiniteMeasure_intensity t m
-    have h4 : Integrable θ (P.bind κ) := by
-      rw [h3]
-      exact (integrable_const B).mono' hθ.aestronglyMeasurable (ae_of_all _ hB)
-    simpa only [h2, h3] using integral_bind_kernel κ h4
+    exact integral_empirical h2 h3 (S.isFiniteMeasure_intensity t m) hθ hB
   · simpa only [Real.toNNReal_coe] using S.generation_equation hθ hθc t.coe_nonneg m
   · obtain ⟨-, -, -, -, h⟩ := exists_populationKernel (P := P) S.meas_genealogy t
     exact h
   · obtain ⟨κ, h1, h2, h3, -⟩ := exists_populationKernel (P := P) S.meas_genealogy t
-    have hfin := S.isFiniteMeasure_total t
-    have h4 : Integrable θ (P.bind κ) := by
-      rw [h3]
-      exact (integrable_const B).mono' hθ.aestronglyMeasurable (ae_of_all _ hB)
-    simpa only [h2, h3] using integral_bind_kernel κ h4
+    exact integral_empirical h2 h3 (S.isFiniteMeasure_total t) hθ hB
   · simpa only [Real.toNNReal_coe] using S.total_equation hθ hθc t.coe_nonneg
 
 end WantedExt.Biology.GenerationStructuredBranchingSDEWanted
