@@ -11,3 +11,5 @@ Majority voting reduces error in randomized decisions. Adleman’s theorem and t
 - [One-sided-error randomized logarithmic space](randomized-log-space/README.md)
 - [Universal traversal words for labelled graphs](universal-walk-labels/README.md)
 - [Undirected connectivity is in randomized logarithmic space](ustcon-mem-rl.md)
+- [Yao's minimax principle](yao-s-minimax-principle/README.md)
+- [Sipser-Gács-Lautemann: BPP is in $\Sigma_2^p$ and $\Pi_2^p$](sipser-gacs-lautemann.md)

@@ -13,7 +13,7 @@ Bubeck, Coester and Rabani prove an $\Omega(\log n)$ lower bound for metrical se
 
 ## Proof depends on
 
-- [Yao's minimax principle](../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../TheoryOfComputation/randomized-and-quantum-complexity/randomized-computation/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 
