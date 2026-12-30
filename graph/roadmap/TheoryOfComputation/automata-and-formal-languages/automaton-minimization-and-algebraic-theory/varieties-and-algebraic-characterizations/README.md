@@ -19,7 +19,7 @@ Schützenberger's theorem that star-free languages have aperiodic syntactic mono
 - [Piecewise testable languages](piecewise-testable-languages.md)
 - [Simon's theorem on piecewise testable languages](simon-s-theorem-on-piecewise-testable-languages.md)
 - [Locally testable languages](is-locally-testable.md)
-- [Characterization of locally testable languages](characterization-of-locally-testable-languages.md)
+- [Characterization of locally testable languages](local-testability-criterion/README.md)
 - [The Straubing–Thérien hierarchy is strict](the-straubing-therien-hierarchy-is-infinite.md)
 - [Membership in the levels of the Straubing–Thérien hierarchy](membership-in-the-levels-of-the-straubing-therien.md)
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
