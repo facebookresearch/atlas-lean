@@ -39,7 +39,8 @@ nonequality), or only constant equalities.
 
 ## Reductions and undecidability
 
-- [Effective inputs for the Downward Algebra and SPARQL](effective-inputs.md)
+- [Input codes for the Downward Algebra and SPARQL](input-codes.md)
+- [Syntax operations](syntax-operations/README.md)
 - [Reduction to SPARQL with negated bound tests](reduction-negated-bound.md)
 - [Reduction to SPARQL with variable equalities and nonequalities](reduction-variable-comparisons.md)
 - [Reduction to SPARQL with constant equalities](reduction-constant-equalities.md)

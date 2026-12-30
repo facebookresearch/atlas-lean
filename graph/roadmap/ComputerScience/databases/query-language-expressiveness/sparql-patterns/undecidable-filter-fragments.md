@@ -15,11 +15,12 @@ some such graph:
 - [SPARQL patterns and filter fragments](pattern-syntax.md)
 - [Set semantics of SPARQL patterns](pattern-semantics.md)
 - [Satisfiability of a SPARQL pattern](pattern-satisfiability.md)
-- [Effective inputs for the Downward Algebra and SPARQL](effective-inputs.md)
+- [Input codes for the Downward Algebra and SPARQL](input-codes.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Decoding expressions and patterns](syntax-operations/decoding.md)
 - [Reduction to SPARQL with negated bound tests](reduction-negated-bound.md)
 - [Reduction to SPARQL with variable equalities and nonequalities](reduction-variable-comparisons.md)
 - [Reduction to SPARQL with constant equalities](reduction-constant-equalities.md)
