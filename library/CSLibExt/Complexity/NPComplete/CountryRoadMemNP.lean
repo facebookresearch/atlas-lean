@@ -10,19 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CountryRoadDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedReads
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # COUNTRY ROAD belongs to NP
@@ -32,14 +24,13 @@ and gives a depth for each cell. Within each region all cells except a single ro
 have a neighbour of smaller depth in that region. The verifier counts entries and clue
 cells at arrival positions, including the closing step. It checks that the walk visits
 every region and covers every edge between distinct regions at one or both endpoints.
+`Accept` states these tests on the decoded instance and certificate, `polyRaw_accept` shows
+that they run in polynomial time, and `mem_NP_of_polyRaw` deduces membership in NP.
 -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.PolynomialEncoding.DecodedReads
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 namespace MetaMathlibExt.Complexity.NPComplete.CountryRoad
 
@@ -47,7 +38,6 @@ private abbrev Inst := CountryRoadInstance
 private abbrev Pt := ℕ × ℕ
 private abbrev Matrix := List (List ℕ)
 private abbrev Cert := List Pt × Matrix
-private abbrev Bits := List Bool
 
 private def coord {i : Inst} (x : Cell i) : Pt := (x.1.val, x.2.val)
 
@@ -76,12 +66,9 @@ private def Rooted (i : Inst) (D : Matrix) (k : ℕ) : Prop :=
   SomeCell i fun s => atPt i.1 s = k ∧ Every i fun x => atPt i.1 x = k →
     x = s ∨ SomeCell i fun y => atPt i.1 y = k ∧ Next x y ∧ atPt D y < atPt D x
 
-open Classical in
-private noncomputable def tally (n : ℕ) (P : ℕ → Prop) : ℕ :=
-  ((List.range n).filter fun j => decide (P j)).length
+private def tally (n : ℕ) (g : ℕ → Bool) : ℕ := ((List.range n).filter g).length
 
-private def Closed (L : List Pt) : Prop :=
-  ∀ j < L.length, j + 1 = L.length → L.getD 0 (0, 0) = L.getD j (0, 0)
+private def Closed (L : List Pt) : Prop := L.getD 0 (0, 0) = L.getD (L.length - 1) (0, 0)
 
 private def Loop (i : Inst) (L : List Pt) : Prop :=
   (∀ p ∈ L, p.1 < rows i ∧ p.2 < cols i) ∧ 3 < L.length ∧ Closed L ∧
@@ -90,7 +77,8 @@ private def Loop (i : Inst) (L : List Pt) : Prop :=
 private def Rules (i : Inst) (L : List Pt) : Prop :=
   (∀ k < regionCount i, ∃ p ∈ L, atPt i.1 p = k) ∧
   (∀ k < regionCount i, (tally L.tail.length fun j =>
-    atPt i.1 (L.getD (j + 1) (0, 0)) = k ∧ atPt i.1 (L.getD j (0, 0)) ≠ k) ≤ 1) ∧
+    decide (atPt i.1 (L.getD (j + 1) (0, 0)) = k) &&
+      !decide (atPt i.1 (L.getD j (0, 0)) = k)) ≤ 1) ∧
   (∀ k < regionCount i, clue i k ≠ 0 →
     (tally L.tail.length fun j => atPt i.1 (L.getD (j + 1) (0, 0)) = k) + 1 = clue i k) ∧
   Every i fun x => Every i fun y => Next x y → atPt i.1 x ≠ atPt i.1 y → x ∈ L ∨ y ∈ L
@@ -165,14 +153,8 @@ private theorem depths {i : Inst} (hw : WellFormed i) :
 private theorem closed_iff {L : List Pt} (hne : L ≠ []) :
     Closed L ↔ L.head hne = L.getLast hne := by
   have hp := List.length_pos_iff.mpr hne
-  rw [List.head_eq_getElem_zero, List.getLast_eq_getElem]
-  constructor
-  · intro h
-    simpa only [List.getD_eq_getElem _ _ hp, List.getD_eq_getElem _ _
-      (show L.length - 1 < L.length by omega)] using h (L.length - 1) (by omega) (by omega)
-  · intro h j hj he
-    rw [List.getD_eq_getElem _ _ hp, List.getD_eq_getElem _ _ hj]
-    simpa only [show L.length - 1 = j by omega] using h
+  rw [Closed, List.head_eq_getElem_zero, List.getLast_eq_getElem, List.getD_eq_getElem _ _ hp,
+    List.getD_eq_getElem _ _ (by omega)]
 
 private theorem loop_iff {i : Inst} {L : List Pt} : Loop i L ↔
     ∃ u, ∃ c : (Grid i).Walk u u, c.IsCycle ∧ L = c.support.map coord := by
@@ -212,21 +194,18 @@ private theorem loop_iff {i : Inst} {L : List Pt} : Loop i L ↔
     · rw [← List.map_tail]
       exact hc.support_nodup.map coord_inj
 
-private theorem tally_eq {α : Type} (l : List α) (f : α → Bool) (P : ℕ → Prop)
-    (h : ∀ j (hj : j < l.length), P j ↔ f l[j] = true) :
-    tally l.length P = (l.filter f).length := by
-  classical
-  have hm : (List.range l.length).map (fun j => decide (P j)) = l.map f := by
-    refine List.ext_getElem (by simp) fun j _ hj => ?_
-    simp [h j (by simpa using hj)]
-  have e := congrArg (fun b : List Bool => (b.filter id).length) hm
-  simpa only [tally, List.filter_map, List.length_map, Function.id_comp] using e
+private theorem tally_eq {α : Type} (l : List α) (f : α → Bool) (g : ℕ → Bool)
+    (h : ∀ j (hj : j < l.length), g j = f l[j]) : tally l.length g = (l.filter f).length := by
+  have hm : (List.range l.length).map g = l.map f :=
+    List.ext_getElem (by simp) fun j _ hj => by simp [h j (by simpa using hj)]
+  simpa only [tally, List.filter_map, List.length_map, Function.id_comp] using
+    congrArg (fun b : List Bool => (b.filter id).length) hm
 
 private theorem rules_iff {i : Inst} {u : Cell i} {c : (Grid i).Walk u u} (hc : c.IsCycle) :
     Rules i (c.support.map coord) ↔ Solves i c := by
   have hent (k : ℕ) : (tally (c.support.map coord).tail.length fun j =>
-      atPt i.1 ((c.support.map coord).getD (j + 1) (0, 0)) = k ∧
-        atPt i.1 ((c.support.map coord).getD j (0, 0)) ≠ k) =
+      decide (atPt i.1 ((c.support.map coord).getD (j + 1) (0, 0)) = k) &&
+        !decide (atPt i.1 ((c.support.map coord).getD j (0, 0)) = k)) =
       (c.darts.filter fun d => region i d.snd = k ∧ region i d.fst ≠ k).length := by
     rw [show (c.support.map coord).tail.length = c.darts.length by simp]
     apply tally_eq
@@ -236,7 +215,7 @@ private theorem rules_iff {i : Inst} {u : Cell i} {c : (Grid i).Walk u u} (hc : 
     have hs : c.support[j + 1] = c.darts[j].snd := by simp
     rw [List.getD_eq_getElem _ _ (by simpa using hj'), List.getD_eq_getElem _ _
       (by simpa using Nat.lt_of_succ_lt hj'), List.getElem_map, List.getElem_map, hf, hs,
-      decide_eq_true_eq]
+      Bool.decide_and, decide_not]
     rfl
   have hnum (k : ℕ) : (tally (c.support.map coord).tail.length fun j =>
       atPt i.1 ((c.support.map coord).getD (j + 1) (0, 0)) = k) =
@@ -247,7 +226,7 @@ private theorem rules_iff {i : Inst} {u : Cell i} {c : (Grid i).Walk u u} (hc : 
     · intro j hj
       rw [List.getD_eq_getElem _ _ (by simp at hj ⊢; omega), List.getElem_map,
         List.getElem_tail]
-      exact (decide_eq_true_iff).symm
+      rfl
     · rw [← List.toFinset_card_of_nodup (hc.support_nodup.filter f), List.toFinset_filter]
       congr 1
       ext x
@@ -258,47 +237,7 @@ private theorem rules_iff {i : Inst} {u : Cell i} {c : (Grid i).Walk u u} (hc : 
   simp only [Rules, Solves, hent, hnum, Every, next_iff, List.mem_map_of_injective coord_inj]
   simp only [List.mem_map, exists_exists_and_eq_and, atPt, coord, region]
 
-/-! ### Certificate length -/
-
-open MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph (length_encode_list_le) in
-private theorem short {x : Bits} {i : Inst} (hx : bitDecode x = some i)
-    {u : Cell i} {c : (Grid i).Walk u u} (hc : c.IsCycle) (d : Cell i → ℕ)
-    (hd : ∀ p, d p ≤ rows i * cols i) :
-    (bitEncode (c.support.map coord, table i d)).length ≤ 20 * (x.length + 1) ^ 4 := by
-  have hr : rows i ≤ x.length := decoded_fst_list_length_le hx
-  have hcol : cols i ≤ x.length := by
-    have h := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
-      (decode_pair_fields hx).1
-    have h₁ := length_frames x
-    refine le_trans ?_ (h.trans (by omega))
-    unfold cols
-    cases i.1 <;> simp
-  have ha := Nat.mul_le_mul hr hcol
-  have hL : (c.support.map coord).length ≤ x.length * x.length + 1 := by
-    rw [List.length_map, c.length_support]
-    exact Nat.succ_le_succ (hc.length_le_natCard.trans (by simpa [Cell] using ha))
-  have hl : (bitEncode (c.support.map coord)).length ≤
-      (x.length * x.length + 1) * (2 * (3 * x.length + 1) + 1) := by
-    refine (length_encode_list_le (3 * x.length + 1) _ ?_).trans (Nat.mul_le_mul_right _ hL)
-    intro p hp
-    obtain ⟨z, -, rfl⟩ := List.mem_map.mp hp
-    have h₁ := Nat.size_le.mpr ((z.1.isLt.trans_le hr).trans (Nat.lt_two_pow_self))
-    have h₂ := Nat.size_le.mpr ((z.2.isLt.trans_le hcol).trans (Nat.lt_two_pow_self))
-    change (delimit (bitEncode z.1.val) ++ bitEncode z.2.val).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    omega
-  have ht : (bitEncode (table i d)).length ≤
-      x.length * (2 * (x.length * (2 * (x.length * x.length) + 1)) + 1) := by
-    refine (length_encode_list_le _ _ ?_).trans (Nat.mul_le_mul_right _ (by simpa [table] using hr))
-    intro row hrow
-    obtain ⟨r, rfl⟩ := List.mem_ofFn.mp hrow
-    refine (list_nat_encode_length_le _ _ ?_).trans (Nat.mul_le_mul_right _ (by simpa using hcol))
-    intro n hn
-    obtain ⟨s, rfl⟩ := List.mem_ofFn.mp hn
-    exact Nat.size_le.mpr (((hd _).trans ha).trans_lt Nat.lt_two_pow_self)
-  change (delimit (bitEncode (c.support.map coord)) ++ bitEncode (table i d)).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith [Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 4)]
+/-! ### Soundness and completeness -/
 
 private theorem sound {i : Inst} {C : Cert} (h : Accept i C) :
     WellFormed i ∧ CountryRoadFeasible i := by
@@ -308,337 +247,82 @@ private theorem sound {i : Inst} {C : Cert} (h : Accept i C) :
   exact ⟨⟨hr, hc, hw, hb, fun k hk => connected_of_rooted (hd k hk)⟩,
     u, c, hcycle, (rules_iff hcycle).mp hs⟩
 
-private theorem complete {x : Bits} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : CountryRoadFeasible i) :
-    ∃ C : Cert, (bitEncode C).length ≤ 20 * (x.length + 1) ^ 4 ∧ Accept i C := by
+-- For a well-formed feasible instance of encoded length `n`, the certificate built here, a cycle
+-- that solves the puzzle and a table of depths, has encoded length at most `16 * (n + 1) ^ 2`.
+private theorem complete {i : Inst} (hw : WellFormed i) (hf : CountryRoadFeasible i) :
+    ∃ C : Cert, Accept i C ∧ (bitEncode C).length ≤ 16 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨u, c, hc, hs⟩ := hf
   obtain ⟨d, hd, hr⟩ := depths hw
-  exact ⟨(c.support.map coord, table i d), short hx hc d hd,
-    ⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1⟩, hr, loop_iff.mpr ⟨u, c, hc, rfl⟩,
-    (rules_iff hc).mpr hs⟩
+  refine ⟨(c.support.map coord, table i d), ⟨⟨hw.1, hw.2.1, hw.2.2.1, hw.2.2.2.1⟩, hr,
+    loop_iff.mpr ⟨u, c, hc, rfl⟩, (rules_iff hc).mpr hs⟩, ?_⟩
+  generalize hn : (bitEncode i).length = n
+  -- The rows have equal length, and every cell takes at least one bit.
+  have area : rows i * cols i ≤ n := by
+    have h := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
+      (bitDecode_bitEncode i.1)
+    rw [List.map_congr_left hw.2.2.1, List.map_const', List.sum_replicate, smul_eq_mul] at h
+    rw [length_bitEncode_prod] at hn
+    exact h.trans (by omega)
+  have hrow : rows i ≤ n := (Nat.le_mul_of_pos_right _ hw.2.1).trans area
+  have hcol : cols i ≤ n := (Nat.le_mul_of_pos_left _ hw.1).trans area
+  have hL : (bitEncode (c.support.map coord)).length ≤ (n + 1) * (2 * (3 * n + 1) + 1) := by
+    refine (length_bitEncode_list_le fun p hp => ?_).trans (Nat.mul_le_mul_right _ ?_)
+    · obtain ⟨z, -, rfl⟩ := List.mem_map.mp hp
+      have := size_le_self z.1.val
+      have := size_le_self z.2.val
+      simp only [coord, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    · rw [List.length_map, c.length_support]
+      exact Nat.succ_le_succ (hc.length_le_natCard.trans (by simpa [Cell] using area))
+  have hD : (bitEncode (table i d)).length ≤ rows i * (2 * (cols i * (2 * n + 1)) + 1) := by
+    refine (length_bitEncode_list_le (m := cols i * (2 * n + 1)) fun row h => ?_).trans
+      (by simp [table])
+    obtain ⟨r, rfl⟩ := List.mem_ofFn.mp h
+    refine (length_bitEncode_list_le (m := n) fun k h => ?_).trans (by simp)
+    obtain ⟨s, rfl⟩ := List.mem_ofFn.mp h
+    exact BinaryNatEncoding.length_bitEncode _ ▸ (size_le_self _).trans ((hd _).trans area)
+  rw [length_bitEncode_prod]
+  nlinarith [Nat.mul_le_mul_right (2 * n + 1) area]
 
-end MetaMathlibExt.Complexity.NPComplete.CountryRoad
+/-! ### Membership in NP -/
 
-/-! ### Polynomial-time checks on decoded data -/
-
-namespace Cslib.Complexity.PolynomialEncoding.DecodedReads
-
-open MetaMathlibExt.Complexity.NPComplete.CountryRoad
-
-variable {A B D : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding D]
-
-private theorem Reads.lift {f : A → B} (hf : Reads f) : Reads fun z : A × D => f z.1 := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hr, fun _ _ hx => h _ _ (decode_pair_fields hx).1⟩
-
-private theorem Tests.comp {f : A → B} {P : B → Prop} (hp : Tests P) (hf : Reads f) :
-    Tests fun a => P (f a) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨s, hs, k⟩ := hp
-  exact ⟨_, hr.comp hs, fun x a hx => k _ _ (h x a hx)⟩
-
-private theorem Tests.imp {P Q : A → Prop} (hp : Tests P) (hq : Tests Q) :
-    Tests fun a => P a → Q a := by
-  simpa only [imp_iff_not_or] using hp.neg.or hq
-
-private theorem Reads.succ {f : A → ℕ} (hf : Reads f) : Reads fun a => f a + 1 := by
-  obtain ⟨r, hr, h⟩ := hf
-  refine ⟨_, polyEncodeAdd hr (polyConst (bitEncode 1)), fun x a hx => ?_⟩
-  rw [Option.some.inj (h x a hx)]
-  exact bitDecode_bitEncode _
-
-private theorem Reads.head {l : A → List B} (hl : Reads l) (d : B) :
-    Reads fun a => (l a).headD d := by
-  have he (t : List B) : t.headD d = t.getD 0 d := by cases t <;> rfl
-  simp_rw [he]
-  exact hl.get (.const 0) d
-
-private theorem Reads.tail {l : A → List B} (hl : Reads l) : Reads fun a => (l a).tail := by
-  obtain ⟨r, hr, h⟩ := hl
-  refine ⟨_, hr.comp polyAfterFrame, fun x a hx => ?_⟩
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp (h x a hx)
-  have he : afterFrame (r x) = (bs.tail.map delimit).flatten := by
-    rw [blocks_decode_sound hb]
-    cases bs <;> simp
-  change (undelimitBlocks (afterFrame (r x))).bind (List.mapM bitDecode) = _
-  rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-  apply List.mapM_eq_some_iff_forall₂.mpr
-  dsimp only
-  generalize l a = L at hm ⊢
-  cases List.mapM_eq_some_iff_forall₂.mp hm with
-  | nil => exact .nil
-  | cons _ ht => exact ht
-
-private theorem mark_length {x : Bits} {l : List B} (h : bitDecode x = some l) :
-    (marks [true] x).length = l.length := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [blocks_decode_sound hb, marks_frames, length_eq_of_mapM_eq_some bitDecode hm]
-  generalize bs.length = n
-  induction n <;> simp_all only [List.replicate_zero, List.flatten_nil, List.length_nil,
-    List.replicate_succ, List.flatten_cons, List.length_append, List.length_cons, Nat.add_comm]
-
-private theorem Reads.len {l : A → List B} (hl : Reads l) : Reads fun a => (l a).length := by
-  obtain ⟨r, hr, h⟩ := hl
-  have hm : IsPolyTime (marks [true]) := polyBlocks _ _ _
-  refine ⟨_, (PolyCount.length (hr.comp hm)).binary, fun x a hx => ?_⟩
-  simp only [Function.comp_apply, bitDecode_bitEncode, mark_length (h x a hx)]
-
--- A state consists of a unary countdown, the unchanged context and one bit per hit so far.
--- There is at most constant growth even on malformed states, as required by `iterate`.
-private def countStep (t : Bits → Bool) (s : Bits) : Bits :=
-  if (firstFrame s).isEmpty then s else
-    let u := (firstFrame s).tail
-    let x := firstFrame (afterFrame s)
-    delimit u ++ (delimit x ++
-      ((if t (delimit x ++ bitEncode u.length) then [true] else []) ++ afterFrame (afterFrame s)))
-
-private theorem polyCountStep {t : Bits → Bool} (ht : IsPolyTime t) :
-    IsPolyTime (countStep t) := by
-  have hu := polyFirstFrame.comp polyTail
-  have hx := polyAfterFrame.comp polyFirstFrame
-  have hb := (polyPack hx (PolyCount.length hu).binary).comp ht
-  have hi : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  exact polyIte (polyFirstFrame.comp polyIsEmpty) hi (polyPack hu (polyPack hx
-    (polyAppend (polyIte hb (polyConst [true]) (polyConst []))
-      (polyAfterFrame.comp polyAfterFrame))))
-
-private theorem count_run (t : Bits → Bool) (x : Bits) (P : ℕ → Prop)
-    (ht : ∀ j : ℕ, t (delimit x ++ bitEncode j) = true ↔ P j) (u out : Bits) (m : ℕ)
-    (hm : u.length ≤ m) :
-    (afterFrame (afterFrame ((countStep t)^[m] (delimit u ++ (delimit x ++ out))))).length =
-      tally u.length P + out.length := by
-  induction u generalizing m out with
-  | nil =>
-    rw [Function.iterate_fixed (f := countStep t) (by simp [countStep])]
-    simp [tally]
-  | cons b u ih =>
-    cases m with
-    | zero => simp at hm
-    | succ m =>
-      have step : countStep t (delimit (b :: u) ++ (delimit x ++ out)) =
-          delimit u ++ (delimit x ++
-            ((if t (delimit x ++ bitEncode u.length) then [true] else []) ++ out)) := by
-        simp only [countStep, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-          Bool.false_eq_true, ite_false, List.tail_cons]
-      rw [Function.iterate_succ_apply, step, ih _ m (by simpa using hm)]
-      split
-      · rename_i h
-        simp [tally, List.range_succ, (ht _).mp h, Nat.add_assoc, Nat.add_comm]
-      · rename_i h
-        simp [tally, List.range_succ, mt (ht _).mpr h]
-
-private theorem Reads.count {l : A → List B} {P : A → ℕ → Prop} (hl : Reads l)
-    (hp : Tests fun z : A × ℕ => P z.1 z.2) : Reads fun a => tally (l a).length (P a) := by
-  obtain ⟨r, hr, h⟩ := hl
-  obtain ⟨t, ht, k⟩ := hp
-  have hi : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  have hm : IsPolyTime (marks [true]) := polyBlocks _ _ _
-  have hs := polyPack (hr.comp hm) (polyPack hi (polyConst []))
-  have hit := (polyCountStep ht).iterate 9 fun s => by
-    have := length_frames s
-    have := length_frames (afterFrame s)
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold countStep
-    split
-    · omega
-    · dsimp only
-      split <;> simp only [List.length_append, length_delimit, List.length_tail,
-        List.length_nil, List.length_cons] <;> omega
-  refine ⟨_, (PolyCount.length (((hs.comp hit).comp polyAfterFrame).comp polyAfterFrame)).binary,
-    fun x a hx => ?_⟩
-  have he (j : ℕ) : t (delimit x ++ bitEncode j) = true ↔ P a j :=
-    k _ (a, j) (by simp only [bitDecode_prod_eq, undelimit_delimit, Option.bind_some,
-      hx, bitDecode_bitEncode, Option.map_some])
-  simp only [Function.comp_apply, id_eq, bitDecode_bitEncode]
-  rw [count_run t x (P a) he _ [] _ (by simp [length_bitEncode_bits, length_delimit]; omega),
-    mark_length (h x a hx), List.length_nil, Nat.add_zero]
-
-private theorem Tests.bounded {l : A → List B} {P : A → ℕ → Prop} (hl : Reads l)
-    (hp : Tests fun z : A × ℕ => P z.1 z.2) : Tests fun a => ∀ j < (l a).length, P a j := by
-  have he (n : ℕ) (Q : ℕ → Prop) : tally n Q = n ↔ ∀ j < n, Q j := by
-    classical
-    simpa only [List.length_range, List.mem_range, decide_eq_true_eq, tally] using
-      (List.length_filter_eq_length_iff (l := List.range n) (p := fun j => decide (Q j)))
-  simpa only [he] using Tests.eq (Reads.count (P := P) hl hp) hl.len
-
-private theorem Reads.value {m : A → Matrix} {p : A → Pt} (hm : Reads m) (hp : Reads p) :
-    Reads fun a => atPt (m a) (p a) :=
-  (hm.get hp.fst []).get hp.snd 0
-
-private theorem Tests.same {p q : A → Pt} (hp : Reads p) (hq : Reads q) :
-    Tests fun a => p a = q a := by
-  simp_rw [Prod.ext_iff]
-  exact (Tests.eq hp.fst hq.fst).and (Tests.eq hp.snd hq.snd)
-
-private theorem Tests.next {p q : A → Pt} (hp : Reads p) (hq : Reads q) :
-    Tests fun a => Next (p a) (q a) :=
-  ((Tests.or (Tests.eq hp.fst.succ hq.fst) (Tests.eq hq.fst.succ hp.fst)).and
-    (Tests.eq hp.snd hq.snd)).or
-    ((Tests.or (Tests.eq hp.snd.succ hq.snd) (Tests.eq hq.snd.succ hp.snd)).and
-      (Tests.eq hp.fst hq.fst))
-
-private theorem Tests.mem {l : A → List Pt} {p : A → Pt} (hl : Reads l) (hp : Reads p) :
-    Tests fun a => p a ∈ l a := by
-  simpa using Tests.any (P := fun a b => b = p a) hl (Tests.same Reads.input.snd hp.lift)
-
-private theorem Tests.every {i : A → Inst} {P : A → Pt → Prop} (hi : Reads i)
-    (hp : Tests fun z : A × Pt => P z.1 z.2) : Tests fun a => Every (i a) (P a) := by
-  simp only [Every, Cell, Prod.forall, Fin.forall_iff, coord]
-  apply Tests.bounded hi.fst
-  apply Tests.bounded (hi.lift.fst.head [])
-  exact hp.comp (Reads.input.fst.fst.pair (Reads.input.fst.snd.pair Reads.input.snd))
-
-private theorem Tests.someCell {i : A → Inst} {P : A → Pt → Prop} (hi : Reads i)
-    (hp : Tests fun z : A × Pt => P z.1 z.2) : Tests fun a => SomeCell (i a) (P a) := by
-  simpa [Every, SomeCell] using (Tests.every (P := fun a p => ¬ P a p) hi hp.neg).neg
-
-private theorem Tests.nodup {l : A → List Pt} (hl : Reads l) : Tests fun a => (l a).Nodup := by
-  have he (L : List Pt) : L.Nodup ↔ ∀ j < L.length, ∀ k < L.length,
-      L.getD j (0, 0) = L.getD k (0, 0) → j = k := by
-    simp only [List.nodup_iff_injective_getElem, Function.Injective, Fin.forall_iff,
-      Fin.mk.injEq]
-    exact forall_congr' fun j => forall_congr' fun hj => forall_congr' fun k =>
-      forall_congr' fun hk => by rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hk]
-  simp_rw [he]
-  apply Tests.bounded hl
-  apply Tests.bounded hl.lift
-  exact (Tests.same (hl.lift.lift.get Reads.input.fst.snd (0, 0))
-    (hl.lift.lift.get Reads.input.snd (0, 0))).imp (Tests.eq Reads.input.fst.snd Reads.input.snd)
-
-private theorem Tests.chain {l : A → List Pt} (hl : Reads l) :
-    Tests fun a => (l a).IsChain Next := by
-  have he (L : List Pt) : L.IsChain Next ↔ ∀ j < L.tail.length,
+open Classical in
+private theorem polyRaw_accept : PolyRaw fun z : Inst × Cert => decide (Accept z.1 z.2) := by
+  have every {i : Inst} {P : Pt → Prop} : Every i P ↔
+      ∀ r ∈ List.range (rows i), ∀ c ∈ List.range (cols i), P (r, c) := by
+    simp [Every, Fin.forall_iff, coord]
+  have someCell {i : Inst} {P : Pt → Prop} : SomeCell i P ↔
+      ∃ r ∈ List.range (rows i), ∃ c ∈ List.range (cols i), P (r, c) := by
+    simp [SomeCell, Fin.exists_iff, coord]
+  have below {n : ℕ} {P : ℕ → Prop} : (∀ k < n, P k) ↔ ∀ k ∈ List.range n, P k := by simp
+  have imp {p q : Prop} [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by by_cases p <;> simp [*]
+  have chain {L : List Pt} : L.IsChain Next ↔ ∀ j ∈ List.range (L.drop 1).length,
       Next (L.getD j (0, 0)) (L.getD (j + 1) (0, 0)) := by
-    rw [List.isChain_iff_getElem, List.length_tail]
-    simp only [Nat.lt_sub_iff_add_lt]
-    exact forall_congr' fun j => forall_congr' fun hj => by
+    simp only [List.isChain_iff_getElem, List.mem_range, List.length_drop, Nat.lt_sub_iff_add_lt]
+    exact forall₂_congr fun j hj => by
       rw [List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt hj), List.getD_eq_getElem _ _ hj]
-  simp_rw [he]
-  apply Tests.bounded hl.tail
-  exact Tests.next (hl.lift.get Reads.input.snd (0, 0))
-    (hl.lift.get Reads.input.snd.succ (0, 0))
-
-end Cslib.Complexity.PolynomialEncoding.DecodedReads
-
-namespace MetaMathlibExt.Complexity.NPComplete.CountryRoad
-
-/-! ### Composing the checks -/
-
-section
-
-variable {A : Type} [BitstringEncoding A] {i : A → Inst} {l : A → List Pt}
-
-private theorem testShape (hi : Reads i) : Tests fun a => Shape (i a) := by
-  have hc := (hi.fst.head []).len
-  refine (Tests.lt (.const 0) hi.fst.len).and ((Tests.lt (.const 0) hc).and (Tests.and ?_ ?_))
-  · apply Tests.all hi.fst
-    exact Tests.eq Reads.input.snd.len hc.lift
-  · apply Tests.all hi.fst
-    apply Tests.all Reads.input.snd
-    exact Tests.lt Reads.input.snd hi.snd.len.lift.lift
-
-private theorem testRooted {d : A → Matrix} {k : A → ℕ} (hi : Reads i) (hd : Reads d)
-    (hk : Reads k) : Tests fun a => Rooted (i a) (d a) (k a) := by
-  unfold Rooted
-  apply Tests.someCell hi
-  refine (Tests.eq (hi.fst.lift.value Reads.input.snd) hk.lift).and ?_
-  apply Tests.every hi.lift
-  refine (Tests.eq (hi.fst.lift.lift.value Reads.input.snd) hk.lift.lift).imp
-    ((Tests.same Reads.input.snd Reads.input.fst.snd).or ?_)
-  apply Tests.someCell hi.lift.lift
-  exact (Tests.eq (hi.fst.lift.lift.lift.value Reads.input.snd) hk.lift.lift.lift).and
-    ((Tests.next Reads.input.fst.snd Reads.input.snd).and
-      (Tests.lt (hd.lift.lift.lift.value Reads.input.snd)
-        (hd.lift.lift.lift.value Reads.input.fst.snd)))
-
-private theorem testLoop (hi : Reads i) (hl : Reads l) : Tests fun a => Loop (i a) (l a) := by
-  refine Tests.and ?_ ((Tests.lt (.const 3) hl.len).and
-    (Tests.and ?_ ((Tests.chain hl).and (Tests.nodup hl.tail))))
-  · apply Tests.all hl
-    exact (Tests.lt Reads.input.snd.fst hi.fst.len.lift).and
-      (Tests.lt Reads.input.snd.snd (hi.fst.head []).len.lift)
-  · unfold Closed
-    apply Tests.bounded hl
-    exact (Tests.eq Reads.input.snd.succ hl.len.lift).imp
-      (Tests.same (hl.lift.get (.const 0) (0, 0)) (hl.lift.get Reads.input.snd (0, 0)))
-
-private theorem testRules (hi : Reads i) (hl : Reads l) : Tests fun a => Rules (i a) (l a) := by
-  unfold Rules
-  refine Tests.and ?_ (Tests.and ?_ (Tests.and ?_ ?_))
-  · apply Tests.bounded hi.snd
-    apply Tests.any hl.lift
-    exact Tests.eq (hi.fst.lift.lift.value Reads.input.snd) Reads.input.fst.snd
-  · apply Tests.bounded hi.snd
-    simp only [← not_lt]
-    apply Tests.neg
-    apply Tests.lt (.const 1)
-    apply Reads.count hl.tail.lift
-    exact (Tests.eq (hi.fst.lift.lift.value (hl.lift.lift.get Reads.input.snd.succ (0, 0)))
-      Reads.input.fst.snd).and (Tests.eq (hi.fst.lift.lift.value
-        (hl.lift.lift.get Reads.input.snd (0, 0))) Reads.input.fst.snd).neg
-  · apply Tests.bounded hi.snd
-    have hq : Reads fun z : A × ℕ => clue (i z.1) z.2 := hi.snd.lift.get Reads.input.snd 0
-    refine (Tests.eq hq (.const 0)).neg.imp (Tests.eq (Reads.succ ?_) hq)
-    apply Reads.count hl.tail.lift
-    exact Tests.eq (hi.fst.lift.lift.value (hl.lift.lift.get Reads.input.snd.succ (0, 0)))
-      Reads.input.fst.snd
-  · apply Tests.every hi
-    apply Tests.every hi.lift
-    exact (Tests.next Reads.input.fst.snd Reads.input.snd).imp
-      ((Tests.eq (hi.fst.lift.lift.value Reads.input.fst.snd)
-        (hi.fst.lift.lift.value Reads.input.snd)).neg.imp
-          ((Tests.mem hl.lift.lift Reads.input.fst.snd).or
-            (Tests.mem hl.lift.lift Reads.input.snd)))
-
-end
-
-private theorem testAccept : Tests fun a : Inst × Cert => Accept a.1 a.2 := by
-  have hi := (Reads.input (A := Inst × Cert)).fst
-  have hc := (Reads.input (A := Inst × Cert)).snd
-  refine (testShape hi).and (Tests.and ?_ ((testLoop hi hc.fst).and (testRules hi hc.fst)))
-  apply Tests.bounded hi.snd
-  exact testRooted hi.lift hc.snd.lift Reads.input.snd
+  simp only [Accept, Shape, Rooted, Loop, Closed, Rules, tally, every, someCell, below, chain,
+    Next, atPt, clue, ← List.drop_one, ← List.dedup_eq_self, ← not_lt]
+  simp only [List.decide_forall_mem, List.decide_exists_mem, imp, Bool.decide_and, Bool.decide_or]
+  fun_prop
 
 /-- **COUNTRY ROAD belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem countryRoad_mem_NP :
     countryRoadDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨t, ht, htest⟩ := testAccept
-  let verify := fun q : Bits × Bits => (bitDecode (α := Inst) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && t (delimit q.1 ++ q.2)
-  have hv : IsPolyTime verify := by
-    have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have hl := polyDecodable_list polyDecodable_nat
-    have hm := polyDecodable_list hl
-    have hI : PolyDecodable Inst := polyDecodable_prod hm hl
-    have hC : PolyDecodable Cert := polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)) hm
-    refine polyFromRaw (combine Bool.and (combine Bool.and (hI _ hx) (hC _ hw))
-      ((polyPack hx hw).comp ht)) ?_
-    rintro ⟨x, w⟩
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode, verify]
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 4, verify, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [countryRoadDec, hx, verify]
-  | some i =>
-    have he {w : Bits} {C : Cert} (hw : bitDecode w = some C) :
-        verify (x, w) = true ↔ Accept i C := by
-      simp only [verify, hx, hw, Option.isSome_some, Bool.true_and]
-      apply htest _ (i, C)
-      rw [bitDecode_prod_eq, undelimit_delimit]
-      simp only [Option.bind_some, hx, hw, Option.map_some]
-    simp only [countryRoadDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, hlen, hC⟩ := complete hx hw hf
-      exact ⟨bitEncode C, by simpa using hlen, (he (bitDecode_bitEncode C)).mpr hC⟩
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at h
-      | some C => exact sound ((he hw).mp h)
+  classical
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CountryRoadFeasible i)
+    (polyCanonical_prod (polyCanonical_list hc) hc) (polyDecodable_prod (polyDecodable_list hd) hd)
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod polyCanonical_nat
+      polyCanonical_nat)) (polyCanonical_list hc))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+      polyDecodable_nat)) (polyDecodable_list hd))
+    (fun x => ?_) polyRaw_accept (fun _ _ h => sound (of_decide_eq_true h))
+    (.C 16 * (.X + 1) ^ 2) fun i ⟨hw, hf⟩ => ?_
+  · cases hx : bitDecode (α := CountryRoadInstance) x <;> simp [countryRoadDec, hx]
+  · simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.CountryRoad
