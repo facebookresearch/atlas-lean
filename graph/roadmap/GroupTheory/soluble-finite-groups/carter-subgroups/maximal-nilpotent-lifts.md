@@ -24,6 +24,8 @@ The inverse sends $D$ to the set of elements of $D$ whose orders are not divisib
 
 ## Proof depends on
 
+- [The normalizer of a subgroup of order prime to p across a normal p-subgroup](normalizer-of-a-p-prime-subgroup-across-a-normal-p-subgroup.md)
+- [The maximal nilpotent overgroup of a subgroup of order prime to p](the-maximal-nilpotent-overgroup-of-a-p-prime-subgroup.md)
 - [Characterizations of finite nilpotent groups](../../commutators-and-engel-conditions/criteria-for-nilpotency/finite-nilpotent-groups/characterizations-of-finite-nilpotent-groups.md)
 - [Schur–Zassenhaus theorem: existence of complements](schur-zassenhaus-existence-of-complements.md)
 - [Normalizer indices for lifts of coprime characteristic subgroups](normalizer-indices-for-coprime-lifts.md)
@@ -37,7 +39,7 @@ The inverse sends $D$ to the set of elements of $D$ whose orders are not divisib
 
 ## Expansion
 
-Separate the direct product structure of $N_K(H)$ and the uniqueness of the maximal nilpotent overgroup of $H$ in $K$.
+The direct product structure of $N_K(H)$ and the uniqueness of the maximal nilpotent overgroup of $H$ in $K$ have pages. No further steps need pages.
 
 ## Sources
 
