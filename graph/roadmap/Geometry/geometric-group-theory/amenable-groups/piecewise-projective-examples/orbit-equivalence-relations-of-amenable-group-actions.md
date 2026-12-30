@@ -4,7 +4,7 @@ Let $\Gamma$ be a countable group that admits a [left-invariant mean](../left-in
 
 ## Expansion
 
-A good expansion links pages for the usual definition of an amenable countable Borel equivalence relation, for Zimmer's theorem that the orbit equivalence relations of actions of countable amenable groups are amenable in that sense, and for the theorem of Connes, Feldman and Weiss that this notion agrees with [$\mu$-amenability](amenable-countable-borel-equivalence-relations.md); Lodha and Moore name all three (Section 2).
+Lodha and Moore cite this theorem without proof, from Zimmer's paper, and cite the paper of Connes, Feldman and Weiss for the agreement of their definition of [$\mu$-amenability](amenable-countable-borel-equivalence-relations.md) with the usual one (Section 2); both papers are listed under Sources (not read; unverified). A good expansion links pages for the usual definition of an amenable countable Borel equivalence relation, for Zimmer's theorem in that setting and for the theorem of Connes, Feldman and Weiss.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ A good expansion links pages for the usual definition of an amenable countable B
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Sources
 

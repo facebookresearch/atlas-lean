@@ -4,7 +4,7 @@ Let $\Gamma$ be a countable subgroup of $\mathrm{PSL}_2(\mathbb R)$ that is dens
 
 ## Expansion
 
-A good expansion links pages for the usual definition of an amenable countable Borel equivalence relation, for Carrière and Ghys's theorem in that setting, and for the theorem of Connes, Feldman and Weiss that this notion agrees with [$\mu$-amenability](amenable-countable-borel-equivalence-relations.md).
+Lodha and Moore cite this theorem without proof, from the paper of Carrière and Ghys, and cite the paper of Connes, Feldman and Weiss for the agreement of their definition of [$\mu$-amenability](amenable-countable-borel-equivalence-relations.md) with the usual one (Section 2); both papers are listed under Sources (not read; unverified). A good expansion links pages for the usual definition of an amenable countable Borel equivalence relation, for Carrière and Ghys's theorem in that setting and for the theorem of Connes, Feldman and Weiss.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ A good expansion links pages for the usual definition of an amenable countable B
 
 ## Proof depends on
 
-None.
+Dependencies not recorded.
 
 ## Sources
 
