@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Phylogenetics.CavenderFarrisNeymanFlip
 public import MathlibExt.Combinatorics.Tree.WeightedLeafDistance
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Monad
@@ -70,10 +71,6 @@ def regPhylo (f g Δ : ℝ) (n : ℕ) : Set (UTree (Fin n)) :=
 
 /-- The Kesten–Stigum threshold `g* = ln √2`. -/
 noncomputable def kestenStigumThreshold : ℝ := Real.log (Real.sqrt 2)
-
-/-- Flip probability along an edge of weight `w` under the two-state symmetric
-(Cavender–Farris–Neyman) model: `(1 - e^{-w}) / 2`. -/
-noncomputable def cfnFlip (w : ℝ) : ℝ := (1 - Real.exp (-w)) / 2
 
 /-- Bernoulli law on `Bool` with `P(true) = p`, clamped to `[0, 1]` outside the source
 parameter domain. -/
