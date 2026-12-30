@@ -55,6 +55,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.GaussianBinomial
 
 /-!
 # Weighted sum divisibility for OEIS A179524
@@ -120,11 +121,7 @@ private noncomputable def amp (q : ℂ) (j : ℕ) : ℂ :=
   -8 * (-1) ^ j * q ^ (j ^ 2 + 4 * j) * (plus q (2 * j)) ^ 3 / (plus q j) ^ 4 *
       weight q (-1 - 2 * (j : ℤ))
 
-private noncomputable def gb (Q : ℂ) : ℕ → ℕ → ℂ
-  | 0, 0 => 1
-  | 0, _ + 1 => 0
-  | _ + 1, 0 => 1
-  | n + 1, k + 1 => gb Q n (k + 1) + Q ^ (n - k) * gb Q n k
+open MathlibExt renaming gaussBinom → gb
 
 private noncomputable def lift (q : ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ range n, amp q j * (gb q (2 * j) j) ^ 2 * ∑ k ∈ range n, q ^ k * (gb q k (2 * j)) ^ 2
@@ -212,17 +209,16 @@ private lemma clear_qnum (i : ℤ) : Clear (fun z => qnum z i) := by
   cases i with
   | ofNat k => exact hgeom k
   | negSucc k =>
-    exact ((Clear.const (-1)).mul ((Clear.x.pow (k + 1)).inv (k := 0) (by simp)
-      fun z hz => pow_ne_zero _ (root_ne_zero hz))).mul (hgeom (k + 1)) |>
-          fun h => by simpa [qnum] using h
+    simpa [qnum] using ((Clear.const (-1)).mul (clear_zpow (.negSucc k))).mul (hgeom (k + 1))
 
 private lemma clear_gb (n k : ℕ) : Clear (fun z => gb z n k) := by
   induction n generalizing k with
-  | zero => cases k <;> [simpa [gb] using Clear.const 1; simpa [gb] using Clear.const 0]
+  | zero => cases k <;> [simpa using Clear.const 1; simpa using Clear.const 0]
   | succ n ih =>
     cases k with
-    | zero => simpa [gb] using Clear.const 1
-    | succ k => exact (ih (k + 1)).add ((Clear.x.pow (n - k)).mul (ih k))
+    | zero => simpa using Clear.const 1
+    | succ k =>
+      simpa only [gaussBinom_succ_succ] using (ih k).add ((Clear.x.pow (k + 1)).mul (ih (k + 1)))
 
 private lemma plus_ne_zero {z : ℂ} (hz : OddRoot z) (n : ℕ) : plus z n ≠ 0 := by
   rw [plus_eq]
@@ -250,48 +246,37 @@ private lemma clear_lift (n : ℕ) : Clear (fun z => lift z n) := by
 
 -- 3. Gaussian binomials, q-Lucas, and specialization at q = 1
 
-@[simp] private lemma gb_zero (Q : ℂ) (n : ℕ) : gb Q n 0 = 1 := by cases n <;> rfl
-
-private lemma gb_zero_of_lt (Q : ℂ) {n k : ℕ} (h : n < k) : gb Q n k = 0 := by
+/-- For any complex $Q$ and natural $n,k$, adjacent Gaussian coefficients in row $n$ satisfy
+$\binom{n}{k+1}_Q(1-Q^{k+1})=\binom{n}{k}_Q(1-Q^{n-k})$, with truncated subtraction. -/
+private lemma gb_adjacent (Q : ℂ) (n k : ℕ) :
+    gb Q n (k + 1) * (1 - Q ^ (k + 1)) = gb Q n k * (1 - Q ^ (n - k)) := by
   induction n generalizing k with
-  | zero => cases k <;> simp_all [gb]
-  | succ n ih => cases k with
-    | zero => omega
-    | succ k => simp [gb, ih (show n < k + 1 by omega), ih (show n < k by omega)]
-
-@[simp] private lemma gb_self (Q : ℂ) (n : ℕ) : gb Q n n = 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [gb, gb_zero_of_lt Q (Nat.lt_succ_self n), ih]
-
-private lemma gb_mul_fac (Q : ℂ) {n k : ℕ} (hk : k ≤ n) :
-    gb Q n k * fac Q k * fac Q (n - k) = fac Q n := by
-  have fs (j : ℕ) : fac Q (j + 1) = fac Q j * (1 - Q ^ (j + 1)) := by
-    rw [fac, poch_succ, ← pow_succ']
-  induction n generalizing k with
-  | zero => obtain rfl : k = 0 := (by omega); simp [poch]
+  | zero => simp
   | succ n ih =>
+    by_cases hk : n < k
+    · rw [gaussBinom_eq_zero_of_lt Q _ _ (Nat.succ_lt_succ hk), Nat.sub_eq_zero_of_le hk]
+      simp
     cases k with
-    | zero => simp [poch]
+    | zero =>
+      rw [gaussBinom_succ_succ, add_mul, mul_assoc, ih]
+      simp [pow_succ]; ring
     | succ k =>
-      by_cases h : k = n
-      · subst k; simp [poch]
-      have hF : fac Q (n - k) = fac Q (n - (k + 1)) * (1 - Q ^ (n - k)) := by
-        rw [show n - k = n - (k + 1) + 1 by omega, fs]
-      simp only [Nat.succ_sub_succ_eq_sub, gb, add_mul]
-      calc _ = (gb Q n (k + 1) * fac Q (k + 1) * fac Q (n - (k + 1))) * (1 - Q ^ (n - k)) +
-              Q ^ (n - k) * (gb Q n k * fac Q k * fac Q (n - k)) * (1 - Q ^ (k + 1)) := by
-            nth_rw 1 [hF]; nth_rw 2 [fs k]; ring
-        _ = _ := by
-            rw [ih (by omega), ih (by omega), fs,
-                show n + 1 = n - k + (k + 1) by omega, pow_add]; ring
+      rw [gaussBinom_succ_succ, gaussBinom_succ_succ, Nat.succ_sub_succ_eq_sub,
+        add_mul, mul_assoc, ih, add_mul, ← ih k, show n - k = n - (k + 1) + 1 by omega,
+        pow_succ Q (n - (k + 1)), pow_succ Q (k + 1)]
+      ring
+
+/-- For any complex $Q$ and natural $n,k$, the alternate Pascal recursion is
+$\binom{n+1}{k+1}_Q=\binom{n}{k+1}_Q+Q^{n-k}\binom{n}{k}_Q$, with truncated subtraction. -/
+private lemma gb_pascal (Q : ℂ) (n k : ℕ) :
+    gb Q (n + 1) (k + 1) = gb Q n (k + 1) + Q ^ (n - k) * gb Q n k := by
+  rw [gaussBinom_succ_succ]
+  linear_combination -gb_adjacent Q n k
 
 private lemma gb_one (n k : ℕ) : gb 1 n k = (n.choose k : ℂ) := by
   induction n generalizing k with
-  | zero => cases k <;> simp [gb]
-  | succ n ih => cases k with
-    | zero => simp
-    | succ k => simp [gb, Nat.choose_succ_succ, ih, add_comm]
+  | zero => cases k <;> simp
+  | succ n ih => cases k <;> simp [gaussBinom_succ_succ, Nat.choose_succ_succ, ih]
 
 private lemma fac_nz {Q : ℂ} {d n : ℕ} (hQ : IsPrimitiveRoot Q d) (hn : n < d) : fac Q n ≠ 0 := by
   rw [fac_eq]
@@ -301,8 +286,8 @@ private lemma fac_nz {Q : ℂ} {d n : ℕ} (hQ : IsPrimitiveRoot Q d) (hn : n < 
 
 private lemma gb_quot {Q : ℂ} {d n k : ℕ} (hQ : IsPrimitiveRoot Q d) (hn : n < d) (hk : k ≤ n) :
     gb Q n k = fac Q n / (fac Q k * fac Q (n - k)) :=
-  (eq_div_iff (mul_ne_zero (fac_nz hQ (by omega)) (fac_nz hQ (by omega)))).mpr
-    (by rw [← mul_assoc, gb_mul_fac Q hk])
+  (eq_div_iff (mul_ne_zero (fac_nz hQ (by omega)) (fac_nz hQ (by omega)))).mpr (by
+    simpa only [← mul_assoc, fac_eq, qPochFin] using gaussBinom_mul_qPochFin_mul_qPochFin Q n k hk)
 
 private noncomputable def gaussianProduct (q : ℂ) (n : ℕ) : ℂ[X] :=
   ∏ i ∈ range n, (1 + C (q ^ i) * X)
@@ -310,38 +295,44 @@ private noncomputable def gaussianProduct (q : ℂ) (n : ℕ) : ℂ[X] :=
 private lemma gaussianProduct_coeff (Q : ℂ) (n k : ℕ) :
     (gaussianProduct Q n).coeff k = Q ^ (k.choose 2) * gb Q n k := by
   induction n generalizing k with
-  | zero => cases k <;> simp [gaussianProduct, gb, coeff_one]
+  | zero => cases k <;> simp [gaussianProduct, coeff_one]
   | succ n ih =>
     rw [gaussianProduct, prod_range_succ, mul_add, mul_one, ← mul_assoc, coeff_add]
     cases k with
     | zero => rw [coeff_mul_X_zero, ← gaussianProduct, ih]; simp
     | succ k =>
       rw [coeff_mul_X, coeff_mul_C, ← gaussianProduct, ih, ih, Nat.choose_succ_succ,
-          Nat.choose_one_right, gb]
+          Nat.choose_one_right, gb_pascal]
       by_cases hk : k ≤ n
       · rw [pow_add, show Q ^ n = Q ^ k * Q ^ (n - k) by rw [← pow_add, Nat.add_sub_of_le hk]]; ring
-      · rw [gb_zero_of_lt Q (by omega), gb_zero_of_lt Q (by omega)]; ring
+      · simp [gaussBinom_eq_zero_of_lt Q n k (by omega), gaussBinom_eq_zero_of_lt Q n (k + 1)
+          (by omega)]
+
+/-- If $Q$ is a primitive complex root of unity of odd order $d$, each block of $d$ factors in the
+Gaussian product contributes $1+X^d$, for any natural block count $a$ and tail length $b$. -/
+private lemma gaussianProduct_blocks {d : ℕ} (hd : Odd d) {Q : ℂ} (hQ : IsPrimitiveRoot Q d)
+    (a b : ℕ) : gaussianProduct Q (a * d + b) = (1 + X ^ d) ^ a * gaussianProduct Q b := by
+  have hgp : gaussianProduct Q d = 1 + X ^ d := by
+    have H := congrArg (Polynomial.eval (1 : ℂ[X]))
+      (X_pow_sub_C_eq_prod (hQ.map_of_injective C_injective) hd.pos (hd.neg_pow (X : ℂ[X])))
+    simpa [gaussianProduct, eval_prod, ← map_pow] using H.symm
+  induction a generalizing b with
+  | zero => simp
+  | succ a ih =>
+    rw [Nat.succ_mul, Nat.add_assoc, ih]
+    have h : gaussianProduct Q (d + b) = gaussianProduct Q d * gaussianProduct Q b := by
+      simp only [gaussianProduct, prod_range_add, pow_add, hQ.pow_eq_one, one_mul]
+    rw [h, hgp, pow_succ, mul_assoc]
+
+/-- For every natural $n$, twice $\binom{n}{2}$ plus $n$ equals $n^2$. -/
+private lemma twice_choose_two (n : ℕ) : 2 * n.choose 2 + n = n * n := by
+  obtain ⟨k, hk⟩ := Nat.even_mul_pred_self n
+  rw [Nat.choose_two_right, hk, ← mul_two, Nat.mul_div_cancel _ (by decide), two_mul, ← hk]
+  cases n <;> simp [Nat.mul_succ]
 
 private lemma gb_lucas {d : ℕ} (hd : Odd d) {Q : ℂ} (hQ : IsPrimitiveRoot Q d)
     (a b c e : ℕ) (hb : b < d) (he : e < d) :
     gb Q (a * d + b) (c * d + e) = (a.choose c : ℂ) * gb Q b e := by
-  have dh : 0 < d := by obtain ⟨t, rfl⟩ := hd; omega
-  have hgp : gaussianProduct Q d = 1 + X ^ d := by
-    have H := congrArg (Polynomial.eval (1 : ℂ[X]))
-      (X_pow_sub_C_eq_prod (hQ.map_of_injective C_injective) dh (hd.neg_pow (X : ℂ[X])))
-    simpa [gaussianProduct, eval_prod, ← map_pow] using H.symm
-  have hblocks : ∀ a b, gaussianProduct Q (a * d + b) = (1 + X ^ d) ^ a * gaussianProduct Q b := by
-    intro a; induction a with
-    | zero => simp
-    | succ a ih =>
-      intro b; rw [Nat.succ_mul, Nat.add_assoc, ih]
-      have h : gaussianProduct Q (d + b) = gaussianProduct Q d * gaussianProduct Q b := by
-        simp only [gaussianProduct, prod_range_add, pow_add, hQ.pow_eq_one, one_mul]
-      rw [h, hgp, pow_succ, mul_assoc]
-  have hdeg : (gaussianProduct Q b).natDegree ≤ b :=
-    (natDegree_prod_le _ _).trans <| (sum_le_sum (g := fun _ => (1 : ℕ)) fun _ _ =>
-      natDegree_add_le_of_degree_le (by simp) ((natDegree_mul_le ..).trans (by simp))).trans
-          (by simp)
   have hbc : ∀ a c, (((1 + X ^ d) ^ a * gaussianProduct Q b).coeff (c * d + e)) =
       (a.choose c : ℂ) * (gaussianProduct Q b).coeff e := by
     intro a; induction a with
@@ -349,8 +340,9 @@ private lemma gb_lucas {d : ℕ} (hd : Odd d) {Q : ℂ} (hQ : IsPrimitiveRoot Q 
       intro c; cases c with
       | zero => simp
       | succ c =>
-        rw [pow_zero, one_mul, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul]
-        exact coeff_eq_zero_of_natDegree_lt (by rw [Nat.succ_mul]; omega)
+        rw [pow_zero, one_mul, Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, zero_mul,
+          gaussianProduct_coeff, gaussBinom_eq_zero_of_lt Q b _ (by rw [Nat.succ_mul]; omega),
+          mul_zero]
     | succ a ih =>
       intro c; rw [pow_succ', add_mul, one_mul, add_mul, mul_assoc, coeff_add]
       cases c with
@@ -359,26 +351,17 @@ private lemma gb_lucas {d : ℕ} (hd : Odd d) {Q : ℂ} (hQ : IsPrimitiveRoot Q 
         rw [ih, show (c + 1) * d + e = (c * d + e) + d by ring, coeff_X_pow_mul, ih,
           Nat.choose_succ_succ, Nat.cast_add]; ring
   have hphase : Q ^ ((c * d + e).choose 2) = Q ^ (e.choose 2) := by
-    have step (m : ℕ) : Q ^ ((d + m).choose 2) = Q ^ (m.choose 2) := by
-      induction m with
-      | zero =>
-        obtain ⟨t, ht⟩ := hd
-        have h : d.choose 2 = d * t := by
-          rw [Nat.choose_two_right, ht]; simp only [Nat.add_sub_cancel]
-          rw [show (2 * t + 1) * (2 * t) = ((2 * t + 1) * t) * 2 by
-              ring, Nat.mul_div_cancel _ (by decide)]
-        simp [h, pow_mul, hQ.pow_eq_one]
-      | succ m ih =>
-        rw [← Nat.add_assoc, Nat.choose_succ_succ (d + m) 1, Nat.choose_succ_succ m 1,
-          Nat.choose_one_right, Nat.choose_one_right, pow_add, pow_add, ih, pow_add, hQ.pow_eq_one,
-              one_mul]
-    induction c with
-    | zero => simp
-    | succ c ih => rw [Nat.succ_mul, Nat.add_comm (c * d) d, Nat.add_assoc, step, ih]
-  apply mul_left_cancel₀ (pow_ne_zero (e.choose 2) (hQ.ne_zero (by omega)))
+    have h : c * d + e ≡ e [MOD d] := Nat.mul_add_mod_self_right c d e
+    apply pow_eq_pow_of_modEq _ hQ.pow_eq_one
+    apply Nat.ModEq.cancel_left_of_coprime hd.coprime_two_right
+    apply h.add_right_cancel
+    rw [twice_choose_two, twice_choose_two]
+    exact h.mul h
+  apply mul_left_cancel₀ (pow_ne_zero (e.choose 2) (hQ.ne_zero hd.pos.ne'))
   calc Q ^ (e.choose 2) * gb Q (a * d + b) (c * d + e)
       = (gaussianProduct Q (a * d + b)).coeff (c * d + e) := by rw [gaussianProduct_coeff, hphase]
-    _ = (a.choose c : ℂ) * (gaussianProduct Q b).coeff e := by rw [hblocks, hbc]
+    _ = (a.choose c : ℂ) * (gaussianProduct Q b).coeff e := by
+      rw [gaussianProduct_blocks hd hQ, hbc]
     _ = Q ^ (e.choose 2) * ((a.choose c : ℂ) * gb Q b e) := by rw [gaussianProduct_coeff]; ring
 
 -- 4. Reduction of Sun's weighted sum and 2-primary divisibility
@@ -493,6 +476,10 @@ private lemma two_primary (n r : ℕ) (hr : 2 ^ r ∣ n) : (2 : ℤ) ^ r ∣
   simpa using dvd_add ((show (2 : ℤ) ^ r ∣ (n : ℤ) by exact_mod_cast hr).trans
       (weight_reduction n)) hR
 
+/-- For every natural $j$, the complex power $(-4)^j$ equals $(-1)^j(2^j)^2$. -/
+private lemma neg_four_pow (j : ℕ) : (-4 : ℂ) ^ j = (-1) ^ j * (2 ^ j) ^ 2 := by
+  rw [show (-4 : ℂ) = (-1) * 2 ^ 2 by norm_num, mul_pow, pow_right_comm]
+
 private lemma lift_one (n : ℕ) : lift 1 n = (reduced n : ℂ) := by
   have hq (v : ℤ) : qnum 1 v = (v : ℂ) := by cases v <;> simp [qnum, geom, Int.cast_negSucc]
   have hw (v : ℤ) : weight 1 v = (10 * (v : ℂ) + 3) / 8 := by
@@ -500,9 +487,7 @@ private lemma lift_one (n : ℕ) : lift 1 n = (reduced n : ℂ) := by
         Int.cast_ofNat]; ring
   have ha (j : ℕ) : amp 1 j = (20 * (j : ℂ) + 7) * (-4) ^ j := by
     have hp (k : ℕ) : plus 1 k = 2 ^ k := by norm_num [plus_eq]
-    have hh : (-4 : ℂ) ^ j = (-1) ^ j * (2 ^ j) ^ 2 := by
-      rw [show (-4 : ℂ) = (-1) * 2 ^ 2 by norm_num, mul_pow, ← pow_mul, Nat.mul_comm 2 j, pow_mul]
-    rw [amp, hp, hp, hw, hh, Nat.mul_comm 2 j, pow_mul]
+    rw [amp, hp, hp, hw, neg_four_pow, Nat.mul_comm 2 j, pow_mul]
     push_cast
     simp only [one_pow, mul_one]
     field_simp
@@ -512,21 +497,10 @@ private lemma lift_one (n : ℕ) : lift 1 n = (reduced n : ℂ) := by
 
 -- 5. Periodicity, block reduction, and cyclotomic divisibility
 
-private lemma plus_period {d : ℕ} (hd : Odd d) {q : ℂ} (hq : IsPrimitiveRoot q d) :
-    plus q d = 2 := by
-  have dh : 0 < d := by obtain ⟨t, rfl⟩ := hd; omega
-  have H := congrArg (Polynomial.eval (1 : ℂ)) (X_pow_sub_C_eq_prod hq dh (hd.neg_pow q))
-  simpa [plus_eq, eval_prod, pow_succ, hq.pow_eq_one, one_add_one_eq_two] using H.symm
-
 private lemma plus_blocks {d : ℕ} (hd : Odd d) {q : ℂ} (hq : IsPrimitiveRoot q d) (a b : ℕ) :
     plus q (a * d + b) = 2 ^ a * plus q b := by
-  induction a generalizing b with
-  | zero => simp [poch]
-  | succ a ih =>
-    rw [Nat.succ_mul, Nat.add_assoc, ih]
-    have h : plus q (d + b) = plus q d * plus q b := by
-      simp only [plus_eq, prod_range_add, Nat.add_assoc, pow_add q d, hq.pow_eq_one, one_mul]
-    rw [h, plus_period hd hq, pow_succ, mul_assoc]
+  simpa [gaussianProduct, plus_eq, eval_prod, pow_succ, hq.pow_eq_one, one_add_one_eq_two]
+    using congrArg (Polynomial.eval q) (gaussianProduct_blocks hd hq a b)
 
 private lemma qnum_mul_sub (q : ℂ) (hq : q ≠ 0) (v : ℤ) : qnum q v * (q - 1) = q ^ v - 1 := by
   cases v with
@@ -553,21 +527,16 @@ private lemma amp_blocks {d : ℕ} (hd : Odd d) (hd1 : 1 < d) {q : ℂ} (hq : Is
   have hs : (-1 : ℂ) ^ (a * d + b) = (-1) ^ a * (-1) ^ b := by
     rw [pow_add, Nat.mul_comm a d, pow_mul, hd.neg_one_pow]
   have phase : q ^ ((a * d + b) ^ 2 + 4 * (a * d + b)) = q ^ (b ^ 2 + 4 * b) := by
-    rw [show (a * d + b) ^ 2 + 4 * (a * d + b) =
-        d * (a ^ 2 * d + 2 * a * b + 4 * a) + (b ^ 2 + 4 * b) by ring,
-      pow_add, pow_mul, hq.pow_eq_one, one_pow, one_mul]
+    have h : a * d + b ≡ b [MOD d] := Nat.mul_add_mod_self_right a d b
+    exact pow_eq_pow_of_modEq ((h.pow 2).add (h.mul_left 4)) hq.pow_eq_one
   have w : weight q (-1 - 2 * ((a * d + b : ℕ) : ℤ)) = weight q (-1 - 2 * (b : ℤ)) := by
     push_cast
     rw [show -1 - 2 * ((a : ℤ) * d + b) = (-1 - 2 * (b : ℤ)) + (d : ℤ) * (-2 * a) by ring,
       weight_shift hd1 hq]
   unfold amp
   rw [hs, phase, w, show 2 * (a * d + b) = (2 * a) * d + 2 * b by ring, plus_blocks hd hq,
-    plus_blocks hd hq, Nat.mul_comm 2 a, pow_mul,
-    show (-4 : ℂ) ^ a = (-1) ^ a * (2 ^ a) ^ 2 by
-      rw [← pow_mul, Nat.mul_comm a 2, pow_mul, ← mul_pow]; norm_num]
-  by_cases H : plus q b = 0
-  · simp [H]
-  · field_simp [H]
+    plus_blocks hd hq, Nat.mul_comm 2 a, pow_mul, neg_four_pow]
+  field_simp [plus_ne_zero ⟨d, hd, hq.pow_eq_one⟩ b]
 
 private lemma gb_vanish_multiple {d : ℕ} (hd : Odd d) (hd1 : 1 < d) {q : ℂ}
     (hq : IsPrimitiveRoot q d)
@@ -593,17 +562,13 @@ private lemma gb_vanish_multiple {d : ℕ} (hd : Odd d) (hd1 : 1 < d) {q : ℂ}
         · rw [show 2 * (J * d + s) = (2 * J) * d + 2 * s by ring, gb_lucas hd hq _ _ _ _ h hs',
             gb_lucas hd hq _ _ _ _ hb' h, amp_blocks hd hd1 hq, pow_add, Nat.mul_comm K d, pow_mul,
             hq.pow_eq_one, one_pow, one_mul]; ring
-        · have r : 2 * s - d < d := by omega
-          have hz : gb q (2 * s - d) s = 0 := gb_zero_of_lt q (by omega)
-          have hc : gb q (2 * s) s = 0 := by
-            simpa only [one_mul, Nat.add_sub_of_le (by omega : d ≤ 2 * s), zero_mul, zero_add, hz,
-                mul_zero] using
-              gb_lucas hd hq 1 (2 * s - d) 0 s r hs'
-          have hz' : gb q (2 * (J * d + s)) (J * d + s) = 0 := by
-            rw [show 2 * (J * d + s) = (2 * J + 1) * d + (2 * s - d) by
+        · have hz (a : ℕ) : gb q (2 * (a * d + s)) (a * d + s) = 0 := by
+            rw [show 2 * (a * d + s) = (2 * a + 1) * d + (2 * s - d) by
               rw [add_mul, one_mul, Nat.add_assoc, Nat.add_sub_of_le (by omega : d ≤ 2 * s)]; ring,
-              gb_lucas hd hq _ _ _ _ r hs', hz, mul_zero]
-          simp only [hz', hc, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul]
+              gb_lucas hd hq _ _ _ _ (by omega) hs', gaussBinom_eq_zero_of_lt q (2 * s - d) s
+                (by omega), mul_zero]
+          have hc : gb q (2 * s) s = 0 := by simpa using hz 0
+          simp only [hz J, hc, zero_pow (by decide : 2 ≠ 0), mul_zero, zero_mul]
     _ = 0 := by simp_rw [← mul_sum]; rw [← leq, vanish, mul_zero]
 
 private lemma odd_dvd_of_cleared_vanishing {m e : ℕ} (hm : Odd m) (P : ℤ[X]) (T : ℤ)
@@ -643,15 +608,14 @@ private lemma gaussian_convolution (Q : ℂ) (r s N : ℕ) :
       gb Q (r + s + 1 + N) (r + s + 1) := by
   have hstep (b i : ℕ) : gb Q (b + 1 + (i + 1)) (b + 1) = gb Q (b + 1 + i) (b + 1) + Q ^ (i + 1) *
       gb Q (b + (i + 1)) b := by
-    rw [show b + 1 + (i + 1) = (b + (i + 1)) + 1 by omega, gb,
-      show b + (i + 1) - b = i + 1 by omega,
-      show b + 1 + i = b + (i + 1) by omega]
+    rw [show b + 1 + (i + 1) = (b + (i + 1)) + 1 by omega, gb_pascal,
+      Nat.add_sub_cancel_left, show b + 1 + i = b + (i + 1) by omega]
   induction s generalizing N with
   | zero =>
     induction N with
     | zero => simp
     | succ N ih =>
-      simp only [zero_add, one_mul, gb_zero, mul_one] at ih ⊢
+      simp only [zero_add, one_mul, gaussBinom_zero_right, mul_one] at ih ⊢
       rw [sum_range_succ, ih]
       simpa only [Nat.add_zero] using (hstep r N).symm
   | succ s ih =>
@@ -667,7 +631,7 @@ private lemma gaussian_convolution (Q : ℂ) (r s N : ℕ) :
         rw [sum_range_succ (n := N + 1), sum_range_succ (n := N + 1) (f := fun i =>
           Q ^ ((s + 1) * i) * gb Q (r + i) r *
               gb Q (s + (N + 1 - i)) s), mul_add (Q ^ (N + 1)), mul_sum]
-        simp only [Nat.sub_self, add_zero, gb_self, mul_one]
+        simp only [Nat.sub_self, add_zero, gaussBinom_self, mul_one]
         rw [← add_assoc (∑ i ∈ range (N + 1), _)]
         refine congrArg₂ (· + ·) ?_ (by
           rw [show (s + 1 + 1) * (N + 1) = (N + 1) + (s + 1) * (N + 1) by ring, pow_add]; ring)
@@ -681,54 +645,46 @@ private lemma gaussian_convolution (Q : ℂ) (r s N : ℕ) :
       rw [hsucc, ihN, ih, show r + (s + 1) + 1 = (r + s + 1) + 1 by omega]
       exact (hstep (r + s + 1) N).symm
 
+/-- For a primitive complex $d$-th root $Q$ and natural $b ≤ k < d$, reflecting row $k$
+to row $d-1+b-k$ in column $b$ gives the factor $(-1)^b Q^{\binom b2}$ after scaling by
+$Q^{bk}$. -/
+private lemma gb_reflect {Q : ℂ} {d k : ℕ} (hq : IsPrimitiveRoot Q d) (hk : k < d)
+    (b : ℕ) (hb : b ≤ k) :
+    gb Q (d - 1 + b - k) b * Q ^ (b * k) = (-1) ^ b * Q ^ (b.choose 2) * gb Q k b := by
+  induction b with
+  | zero => simp
+  | succ b ih =>
+    let x := d - 1 + b - k
+    have hstep : gb Q (x + 1) (b + 1) * (1 - Q ^ (b + 1)) = gb Q x b * (1 - Q ^ (x + 1)) := by
+      rw [gaussBinom_succ_succ, add_mul, mul_assoc, gb_adjacent,
+        show x + 1 = b + 1 + (x - b) by dsimp [x]; omega, pow_add]
+      ring
+    have er : (1 - Q ^ (x + 1)) * Q ^ (k - b) = -(1 - Q ^ (k - b)) := by
+      rw [sub_mul, one_mul, ← pow_add, show x + 1 + (k - b) = d by dsimp [x]; omega,
+        hq.pow_eq_one, neg_sub]
+    have ep : Q ^ ((b + 1) * k) = Q ^ (b * k) * Q ^ b * Q ^ (k - b) := by
+      rw [← pow_add, ← pow_add, Nat.add_mul, one_mul]; congr 1; omega
+    rw [show d - 1 + (b + 1) - k = x + 1 by dsimp [x]; omega, Nat.choose_succ_succ b 1,
+      Nat.choose_one_right, pow_add Q, pow_succ (-1 : ℂ) b]
+    apply mul_right_cancel₀ (sub_ne_zero.mpr
+      (hq.pow_ne_one_of_pos_of_lt (l := b + 1) (by omega) (by omega)).symm)
+    calc _ = (gb Q x b * Q ^ (b * k)) * Q ^ b * ((1 - Q ^ (x + 1)) * Q ^ (k - b)) := by
+          rw [ep]; linear_combination Q ^ (b * k) * Q ^ b * Q ^ (k - b) * hstep
+      _ = _ := by
+        rw [er, ih (by omega)]
+        linear_combination (-1 : ℂ) ^ b * Q ^ (b.choose 2) * Q ^ b * gb_adjacent Q k b
+
 private lemma primitive_sum_square {Q : ℂ} {d : ℕ} (hq : IsPrimitiveRoot Q d) (j : ℕ)
     (hj : 2 * j < d) :
     (∑ k ∈ range d, Q ^ k * (gb Q k (2 * j)) ^ 2) = Q ^ (j * (2 * j + 3)) *
         gb Q (d + 2 * j) (4 * j + 1) := by
-  have gb_reflect {k : ℕ} (hk : k < d) (b : ℕ) (hb : b ≤ k) :
-      gb Q (d - 1 + b - k) b * Q ^ (b * k) = (-1) ^ b * Q ^ (b.choose 2) * gb Q k b := by
-    induction b with
-    | zero => simp
-    | succ b ih =>
-      let x := d - 1 + b - k
-      have hstep : gb Q (x + 1) (b + 1) * (1 - Q ^ (b + 1)) = gb Q x b * (1 - Q ^ (x + 1)) := by
-        have l := gb_mul_fac Q (n := x + 1) (k := b + 1) (by dsimp [x]; omega)
-        have r := gb_mul_fac Q (n := x) (k := b) (by dsimp [x]; omega)
-        simp only [Nat.succ_sub_succ_eq_sub, fac, poch_succ, ← pow_succ'] at l
-        exact mul_right_cancel₀ (mul_ne_zero (fac_nz (n := b) hq (by omega))
-            (fac_nz (n := x - b) hq (by dsimp [x]; omega)))
-          (by linear_combination l - (1 - Q ^ (x + 1)) * r)
-      have hlow : gb Q k (b + 1) * (1 - Q ^ (b + 1)) = gb Q k b * (1 - Q ^ (k - b)) := by
-        have l := gb_mul_fac Q (n := k) (k := b + 1) (by omega)
-        have r := gb_mul_fac Q (n := k) (k := b) (by omega)
-        have ef : fac Q (k - b) = fac Q (k - (b + 1)) * (1 - Q ^ (k - b)) := by
-          rw [show k - b = k - (b + 1) + 1 by omega, fac, poch_succ, ← pow_succ']
-        rw [ef] at r; rw [fac, poch_succ, ← pow_succ'] at l
-        exact mul_right_cancel₀ (mul_ne_zero (fac_nz (n := b) hq (by omega))
-            (fac_nz (n := k - (b + 1)) hq (by omega)))
-          (by linear_combination l - r)
-      have er : (1 - Q ^ (x + 1)) * Q ^ (k - b) = -(1 - Q ^ (k - b)) := by
-        have e : Q ^ (x + 1) * Q ^ (k - b) = 1 := by
-          rw [← pow_add, show x + 1 + (k - b) = d by dsimp [x]; omega, hq.pow_eq_one]
-        linear_combination -e
-      have ep : Q ^ ((b + 1) * k) = Q ^ (b * k) * Q ^ b * Q ^ (k - b) := by
-        rw [← pow_add, ← pow_add, Nat.add_mul, one_mul]; congr 1; omega
-      have ec : (b + 1).choose 2 = b.choose 2 + b := by
-        rw [Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
-      rw [show d - 1 + (b + 1) - k = x + 1 by dsimp [x]; omega, ec, pow_add Q, pow_succ (-1 : ℂ) b]
-      apply mul_right_cancel₀ (sub_ne_zero.mpr
-          (Ne.symm (hq.pow_ne_one_of_pos_of_lt (l := b + 1) (by omega) (by omega))))
-      calc _ = (gb Q x b * Q ^ (b * k)) * Q ^ b * ((1 - Q ^ (x + 1)) * Q ^ (k - b)) := by
-            rw [ep]; linear_combination Q ^ (b * k) * Q ^ b * Q ^ (k - b) * hstep
-        _ = _ := by
-          rw [er, ih (by omega)]; linear_combination (-1 : ℂ) ^ b * Q ^ (b.choose 2) * Q ^ b * hlow
   let b := 2 * j; let N := d - 1 - b; let E := j * (2 * j + 3)
   have hsign : (-1 : ℂ) ^ b = 1 := by simp [b, pow_mul]
   have hc : b.choose 2 + E = b * b + b := by
     dsimp [b, E]; rw [Nat.choose_two_right, Nat.mul_assoc, Nat.mul_div_cancel_left _ (by decide)]
     cases j with | zero => decide | succ j => rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega]; ring
   have front : ∑ k ∈ range b, Q ^ k * (gb Q k b) ^ 2 = 0 :=
-      sum_eq_zero fun k hk => by simp [gb_zero_of_lt Q (mem_range.mp hk)]
+      sum_eq_zero fun k hk => by simp [gaussBinom_eq_zero_of_lt Q _ _ (mem_range.mp hk)]
   change (∑ k ∈ range d, Q ^ k * (gb Q k b) ^ 2) = Q ^ E * _
   calc _ = ∑ i ∈ range (N + 1), Q ^ (b + i) * (gb Q (b + i) b) ^ 2 := by
           conv_lhs => rw [show d = b + (N + 1) by dsimp [N]; omega]
@@ -736,7 +692,7 @@ private lemma primitive_sum_square {Q : ℂ} {d : ℕ} (hq : IsPrimitiveRoot Q d
     _ = Q ^ E * ∑ i ∈ range (N + 1), Q ^ ((b + 1) * i) * gb Q (b + i) b * gb Q (b + (N - i)) b := by
           rw [mul_sum]; refine sum_congr rfl fun i hi => ?_
           have hi' := mem_range_succ_iff.mp hi
-          have hh := gb_reflect (k := b + i) (by dsimp [N] at hi'; omega) b (by omega)
+          have hh := gb_reflect hq (k := b + i) (by dsimp [N] at hi'; omega) b (by omega)
           rw [hsign, one_mul, show d - 1 + b - (b + i) = b + (N - i) by dsimp [N] at *; omega] at hh
           have ep : Q ^ (b * (b + i)) * Q ^ (b + i) = Q ^ (b.choose 2) * Q ^ E *
               Q ^ ((b + 1) * i) := by
@@ -772,30 +728,20 @@ private lemma reverse_poch (u ε X : ℂ) (hε : ε * ε = 1) {H : ℕ} (hX : u 
           rw [poch_succ, pow_succ]; linear_combination (poch u (ε * u) (H - (t + 1)) * (-ε) ^ t *
               poch u (ε * X) t) * hfac
 
-private lemma twice_choose_two (n : ℕ) : 2 * n.choose 2 + n = n * n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Nat.choose_succ_succ n 1, Nat.choose_one_right]; nlinarith
-
-private lemma split_fac (q : ℂ) (t : ℕ) : fac q (2 * t) = fac (q ^ 2) t * poch (q ^ 2) q t := by
+/-- For complex $q$ and natural $t$, if $\prod_{i=1}^t(1-q^{2i})$ is nonzero, dividing
+$\prod_{i=1}^{2t}(1-q^i)$ by this even part leaves the product over odd indices. -/
+private lemma poch_odd {q : ℂ} {t : ℕ} (ht : fac (q ^ 2) t ≠ 0) :
+    poch (q ^ 2) q t = fac q (2 * t) / fac (q ^ 2) t := by
+  apply (eq_div_iff ht).mpr
+  clear ht
+  unfold fac
   induction t with
   | zero => simp [poch]
-  | succ t ih =>
-    rw [show 2 * (t + 1) = 2 * t + 1 + 1 by omega, fac, poch_succ, poch_succ, ← fac, ih]
-    simp only [fac, poch_succ, ← pow_mul]
-    rw [pow_succ q (2 * t)]; ring
+  | succ t ih => rw [poch_succ, poch_succ, poch_two_succ, ← ih, pow_right_comm q 2 t]; ring
 
 private lemma square_fac (q : ℂ) (t : ℕ) : fac q t * plus q t = fac (q ^ 2) t := by
-  induction t with
-  | zero => simp [poch]
-  | succ t ih =>
-    rw [fac, plus, fac, poch_succ, poch_succ, poch_succ, ← pow_mul, Nat.mul_comm 2, pow_mul]
-    have : (1 - q * q ^ t) * (1 - -q * q ^ t) = 1 - q ^ 2 * (q ^ t) ^ 2 := by ring
-    linear_combination (1 - q ^ 2 * (q ^ t) ^ 2) * ih + fac q t * plus q t * this
-
-private lemma fac_sq_nz {Q : ℂ} {d n : ℕ} (hQ : IsPrimitiveRoot Q d) (hd : Odd d) (hn : n < d) :
-    fac (Q ^ 2) n ≠ 0 := by
-  rw [← square_fac]; exact mul_ne_zero (fac_nz hQ hn) (plus_ne_zero ⟨d, hd, hQ.pow_eq_one⟩ _)
+  rw [fac_eq, plus_eq, fac_eq, ← prod_mul_distrib]
+  exact prod_congr rfl fun i _ => by rw [pow_right_comm q 2]; ring
 
 private lemma reflect_poch {Q : ℂ} (ε : ℂ) (hε : ε * ε = 1) {H : ℕ} (hp : Q ^ (H + 1) = 1) (t : ℕ)
     (ht : 2 * t ≤ H) :
@@ -836,13 +782,11 @@ private lemma normalized_reflect {Q : ℂ} {h t : ℕ} (hQ : IsPrimitiveRoot Q (
   have sqrev := congrArg (· ^ 2) rev
   simp only [mul_pow, show ((-1 : ℂ) ^ t) ^ 2 = 1 by
       rw [← pow_mul, Nat.mul_comm t 2, pow_mul]; norm_num, mul_one] at sqrev
-  have ft := fac_sq_nz hQ hodd (show t < 2 * h + 1 by omega)
-  have fh := fac_sq_nz hQ hodd (show h < 2 * h + 1 by omega)
-  have fj := fac_sq_nz hQ hodd (show h - t < 2 * h + 1 by omega)
+  have hQ₂ := hQ.pow_of_coprime 2 hodd.coprime_two_right.symm
+  have ft := fac_nz hQ₂ (show t < 2 * h + 1 by omega)
+  have fh := fac_nz hQ₂ (show h < 2 * h + 1 by omega)
   have f2 := fac_nz hQ (show 2 * t < 2 * h + 1 by omega)
-  have hs : poch (Q ^ 2) Q t = fac Q (2 * t) / fac (Q ^ 2) t :=
-      (eq_div_iff ft).mpr (by rw [mul_comm, ← split_fac])
-  rw [hs, div_pow] at sqrev
+  rw [poch_odd ft, div_pow] at sqrev
   have ratio : fac (Q ^ 2) (h - t) ^ 2 = fac (Q ^ 2) h ^ 2 * (Q ^ (t * t)) ^ 2 * fac (Q ^ 2) t ^ 2 /
       fac Q (2 * t) ^ 2 := by
     field_simp [ft, f2] at sqrev ⊢; linear_combination -sqrev
@@ -850,7 +794,7 @@ private lemma normalized_reflect {Q : ℂ} {h t : ℕ} (hQ : IsPrimitiveRoot Q (
     show 2 * (h - t) = 2 * h - 2 * t by omega, reflect_fac hQ t (by omega),
     show Q ^ (t * (2 * t + 1)) = (Q ^ (t * t)) ^ 2 * Q ^ t by
       rw [← pow_mul, ← pow_add]; congr 1; ring]
-  field_simp [ft, fh, fj, f2, hQ.ne_zero (by omega)]
+  field_simp [ft, fh, f2, hQ.ne_zero (by omega)]
 
 -- 7. Reflected expansion of lift at a primitive odd root
 
@@ -864,17 +808,13 @@ private lemma reflected_vanishing {Q : ℂ} {h : ℕ} (hq : IsPrimitiveRoot Q (2
   have hQ0 := hq.ne_zero (by omega)
   have reflect_row (t : ℕ) (ht : 4 * t ≤ 2 * h) : gb Q (2 * h - 2 * t) (2 * t) =
       gb Q (4 * t) (2 * t) / Q ^ (6 * t ^ 2 + t) := by
-    have f2 := fac_nz hq (show 2 * t < 2 * h + 1 by omega)
-    have f4 := fac_nz hq (show 4 * t < 2 * h + 1 by omega)
-    have fH := fac_nz hq (show 2 * h < 2 * h + 1 by omega)
-    rw [gb_quot hq (by omega) (by omega), gb_quot hq (by omega) (by omega),
-      show 2 * h - 2 * t - 2 * t = 2 * h - 4 * t by omega, show 4 * t - 2 * t = 2 * t by omega,
-      reflect_fac hq t (by omega),
-          show 4 * t = 2 * (2 * t) by omega, reflect_fac hq (2 * t) (by omega)]
-    have phase : Q ^ (t * (2 * t + 1)) * Q ^ (6 * t ^ 2 + t) =
-        Q ^ ((2 * t) * (2 * (2 * t) + 1)) := by
-      rw [← pow_add]; congr 1; ring
-    field_simp [hQ0, f2, f4, fH]; linear_combination phase * (fac Q (2 * h) * fac Q (2 * (2 * t)))
+    have r := gb_reflect hq (k := 4 * t) (by omega) (2 * t) (by omega)
+    rw [show 2 * h + 1 - 1 + 2 * t - 4 * t = 2 * h - 2 * t by omega,
+      pow_mul (-1 : ℂ), neg_one_sq, one_pow, one_mul,
+      show 2 * t * (4 * t) = (2 * t).choose 2 + (6 * t ^ 2 + t) by
+        nlinarith [twice_choose_two (2 * t)], pow_add, mul_left_comm] at r
+    exact (eq_div_iff (pow_ne_zero _ hQ0)).mpr
+      (mul_left_cancel₀ (pow_ne_zero ((2 * t).choose 2) hQ0) r)
   have low_row {j t : ℕ} (hjt : j + t = h) (ht : 2 * t ≤ h) :
       gb Q ((2 * h + 1) + 2 * j) (4 * j + 1) = gb Q (4 * t) (2 * t) / Q ^ (6 * t ^ 2 + t) := by
     have H := gb_lucas odd hq 1 (2 * j) 1 (2 * h - 4 * t) (by omega) (by omega)
@@ -892,14 +832,14 @@ private lemma reflected_vanishing {Q : ℂ} {h : ℕ} (hq : IsPrimitiveRoot Q (2
       simp only [mem_range] at hj hnj
       have H0 : (∑ k ∈ range (2 * h + 1), Q ^ k * (gb Q k (2 * j)) ^ 2) = 0 :=
         sum_eq_zero fun k hk => by
-          simp [gb_zero_of_lt Q (show k < 2 * j by have := mem_range.mp hk; omega)]
+          simp [gaussBinom_eq_zero_of_lt Q _ _ (show k < 2 * j by have := mem_range.mp hk; omega)]
       simp [f, H0]
   rw [← H₁, ← sum_range_reflect f (h + 1)]; simp only [Nat.add_sub_cancel]
   have H₂ : (∑ t ∈ range (h / 2 + 1), f (h - t)) = ∑ t ∈ range (h + 1), f (h - t) :=
     sum_subset (range_mono (by omega)) fun t ht hnt => by
       simp only [mem_range] at ht hnt
       have hhi : gb Q ((2 * h + 1) + 2 * (h - t)) (4 * (h - t) + 1) = 0 := by
-        simpa [gb_zero_of_lt Q (show 2 * (h - t) < 4 * (h - t) + 1 by omega)] using
+        simpa [gaussBinom_eq_zero_of_lt Q _ _ (show 2 * (h - t) < 4 * (h - t) + 1 by omega)] using
           gb_lucas odd hq 1 (2 * (h - t)) 0 (4 * (h - t) + 1) (by omega) (by omega)
       simp only [f, primitive_sum_square hq (h - t) (by omega), hhi, mul_zero]
   let facH := -8 * (-1) ^ h * Q ^ (3 * h ^ 2 + 7 * h) * (plus Q (2 * h)) ^ 3 * (normalized Q h) ^ 2
@@ -961,7 +901,8 @@ private noncomputable def flux (q b : ℂ) (t : ℕ) :=
 private noncomputable def wzTerm (q b : ℂ) (t : ℕ) := kernel q b t * bracket q b ((q ^ 2) ^ t)
 
 set_option maxHeartbeats 1500000 in
-private lemma contiguous (q b : ℂ) (t : ℕ) (hd : den q b t ≠ 0) (hd' : den q (b * q ^ 2) t ≠ 0)
+-- Clearing both ratios leaves a large polynomial identity for `ring` to normalize.
+private lemma contiguous (q b : ℂ) (t : ℕ) (hd' : den q (b * q ^ 2) t ≠ 0)
     (hds : den q b (t + 1) ≠ 0) (hb : 1 - b ≠ 0) (hc : 1 - b * q ≠ 0) :
     wzTerm q b t - ((1 - b) / (1 - b * q)) * wzTerm q (b * q ^ 2) t = flux q b (t + 1) -
         flux q b t := by
@@ -989,7 +930,7 @@ private lemma contiguous (q b : ℂ) (t : ℕ) (hd : den q b t ≠ 0) (hd' : den
       (1 - q ^ 4 * x ^ 2) * (1 - b * q * x ^ 2) * (1 - b * q ^ 3 * x ^ 2) := by
     dsimp [den, x]; rw [poch_succ, poch_two_succ, poch_two_succ]; ring
   have hnz := d₂ ▸ hds; simp only [mul_ne_zero_iff] at hnz
-  obtain ⟨⟨⟨⟨⟨_, h₁⟩, h₂⟩, h₃⟩, hy⟩, hz⟩ := hnz
+  obtain ⟨⟨⟨⟨⟨hd, h₁⟩, h₂⟩, h₃⟩, hy⟩, hz⟩ := hnz
   have hx : 1 + q * x ≠ 0 := fun hh => h₂ (by linear_combination (norm := ring) (1 - q * x) * hh)
   have hx' : 1 - q * x ≠ 0 := fun hh => h₂ (by linear_combination (norm := ring) (1 + q * x) * hh)
   have hx₂ : 1 + q ^ 2 * x ≠ 0 := fun hh => h₃
@@ -1021,24 +962,16 @@ private lemma normalized_vanish {Q : ℂ} {h : ℕ} (hQ : IsPrimitiveRoot Q (2 *
     ∑ t ∈ range (h / 2 + 1), gaussianTerm Q t = 0 := by
   have hodd : Odd (2 * h + 1) := ⟨h, rfl⟩
   have hd : 1 < 2 * h + 1 := by omega
-  have evenF {i : ℕ} (hi : 0 < i) (hj : i < 2 * h + 1) : 1 - Q ^ (2 * i) ≠ 0 := fun h0 => by
-    have hdvd := hQ.dvd_of_pow_eq_one (2 * i) (sub_eq_zero.mp h0).symm
-    exact (not_lt.mpr (Nat.le_of_dvd hi
-      ((Nat.coprime_two_right.mpr hodd).dvd_of_dvd_mul_left hdvd))) hj
+  have hQ₂ := hQ.pow_of_coprime 2 hodd.coprime_two_right.symm
   let par (k : ℕ) := Q ^ (2 * h + 1 - 2 * k)
-  have denR {k t : ℕ} (hk : k ≤ h) (_ : 2 * t < 2 * h + 1)
-      (hj : h - k + 2 * t < 2 * h + 1) : den Q (par k) t ≠ 0 := by
-    have hu (s : ℕ) (hs : s ≤ 2 * t) : poch (Q ^ 2) (Q ^ 2) s ≠ 0 :=
-      prod_ne_zero_iff.mpr fun i hi => by
-        have := mem_range.mp hi
-        rw [← pow_succ' (Q ^ 2), ← pow_mul]
-        exact evenF (by omega) (by omega)
-    refine mul_ne_zero (mul_ne_zero (hu t (by omega)) (hu (2 * t) le_rfl))
-        (prod_ne_zero_iff.mpr fun i hi => ?_)
-    have := mem_range.mp hi; change 1 - (Q ^ (2 * h + 1 - 2 * k) * Q) * (Q ^ 2) ^ i ≠ 0
-    rw [← pow_succ, ← pow_mul, ← pow_add,
-        show 2 * h + 1 - 2 * k + 1 + 2 * i = 2 * (h - k + 1 + i) by omega]
-    exact evenF (by omega) (by omega)
+  have par_mul {k : ℕ} (hk : k ≤ h) : par k * Q = (Q ^ 2) ^ (h - k + 1) := by
+    rw [← pow_mul, show 2 * (h - k + 1) = 2 * h + 1 - 2 * k + 1 by omega, pow_succ]
+  have denR {k t : ℕ} (hk : k ≤ h) (hj : h - k + 2 * t < 2 * h + 1) : den Q (par k) t ≠ 0 := by
+    refine mul_ne_zero (mul_ne_zero (fac_nz hQ₂ (n := t) (by omega))
+      (fac_nz hQ₂ (n := 2 * t) (by omega))) (prod_ne_zero_iff.mpr fun i hi => ?_)
+    have := mem_range.mp hi
+    rw [par_mul hk, ← pow_add]
+    exact sub_ne_zero.mpr (hQ₂.pow_ne_one_of_pos_of_lt (by omega) (by omega)).symm
   have kout {k t : ℕ} (hk : k ≤ h) (ht : k < 2 * t) : kernel Q (par k) t = 0 := by
     have hf : poch (Q ^ 2) (par k) (2 * t) = 0 := prod_eq_zero (mem_range.mpr ht) (by
       change 1 - Q ^ (2 * h + 1 - 2 * k) * (Q ^ 2) ^ k = 0
@@ -1060,14 +993,11 @@ private lemma normalized_vanish {Q : ℂ} {h : ℕ} (hQ : IsPrimitiveRoot Q (2 *
           flux Q (par (k + 1)) (t + 1) - flux Q (par (k + 1)) t := by
         by_cases ht : 2 * t ≤ k + 1
         · rw [← hps]
-          exact contiguous Q (par (k + 1)) t (denR hk (by omega) (by omega))
-            (by rw [hps]; exact denR (by omega) (by omega) (by omega))
-                (denR hk (by omega) (by omega))
-            (sub_ne_zero.mpr (Ne.symm <| hQ.pow_ne_one_of_pos_of_lt (by omega) (by omega)))
-            (by
-                dsimp [par]; rw [← pow_succ,
-                    show 2 * h + 1 - 2 * (k + 1) + 1 = 2 * (h - k) by omega]; exact evenF (by omega)
-                        (by omega))
+          exact contiguous Q (par (k + 1)) t
+            (by rw [hps]; exact denR (by omega) (by omega)) (denR hk (by omega))
+            (sub_ne_zero.mpr (hQ.pow_ne_one_of_pos_of_lt (by omega) (by omega)).symm)
+            (by rw [par_mul hk]
+                exact sub_ne_zero.mpr (hQ₂.pow_ne_one_of_pos_of_lt (by omega) (by omega)).symm)
         · simp [wzTerm, flux, kout hk (by omega : k + 1 < 2 * t),
             kout (by omega) (by omega : k < 2 * t),
             kout hk (by omega : k + 1 < 2 * (t + 1))]
@@ -1083,10 +1013,9 @@ private lemma normalized_vanish {Q : ℂ} {h : ℕ} (hQ : IsPrimitiveRoot Q (2 *
     have ht4 : 4 * t < 2 * h + 1 := by have := mem_range.mp ht; omega
     have hker : kernel Q Q t = (-1) ^ t * Q ^ (3 * t ^ 2) * (normalized Q t) ^ 2 *
         gb Q (4 * t) (2 * t) / (plus Q (2 * t)) ^ 3 := by
-      have pOdd {n : ℕ} (hn : n < 2 * h + 1) : poch (Q ^ 2) Q n = fac Q (2 * n) / fac (Q ^ 2) n :=
-        (eq_div_iff (fac_sq_nz hQ hodd hn)).mpr (by rw [mul_comm, ← split_fac])
       unfold kernel num den
-      rw [show Q * Q = Q ^ 2 by ring, pOdd (by omega), pOdd (by omega),
+      rw [← sq Q, poch_odd (fac_nz hQ₂ (n := t) (by omega)),
+        poch_odd (fac_nz hQ₂ (n := 2 * t) (by omega)),
         show 2 * (2 * t) = 4 * t by omega,
         normalized_eq hQ (by omega), gb_quot hQ ht4 (by omega), show 4 * t - 2 * t = 2 * t by omega,
         show poch (Q ^ 2) (Q ^ 2) t = fac (Q ^ 2) t from rfl,
