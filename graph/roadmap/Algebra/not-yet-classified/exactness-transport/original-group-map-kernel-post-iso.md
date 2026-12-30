@@ -1,3 +1,4 @@
 # Original Group Map kernel post iso
 
-A genuine group isomorphism after a map preserves its exact original kernel.
+A group monomorphism after a map preserves its exact original kernel. A genuine group
+isomorphism after the map is the special case.
