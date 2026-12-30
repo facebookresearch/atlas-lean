@@ -9,7 +9,9 @@ and only if the target is reachable.
 
 ## Depends on
 
-- [Rectangular and initialized rectangular automata](rectangular-and-initialized-rectangular-automata.md)
+- [Rectangular automata](rectangular-automata.md)
+- [Timed automata as rectangular automata](timed-automata-as-rectangular-automata.md)
+- [Stopwatches in rectangular automata](stopwatches-in-rectangular-automata.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

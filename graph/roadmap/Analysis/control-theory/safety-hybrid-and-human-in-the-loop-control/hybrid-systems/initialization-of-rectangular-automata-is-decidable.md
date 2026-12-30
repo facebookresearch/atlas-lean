@@ -11,7 +11,8 @@ variables.
 
 ## Depends on
 
-- [Rectangular and initialized rectangular automata](rectangular-and-initialized-rectangular-automata.md)
+- [Rectangular automata](rectangular-automata.md)
+- [Initialized rectangular automata](initialized-rectangular-automata.md)
 
 ## Sources
 
