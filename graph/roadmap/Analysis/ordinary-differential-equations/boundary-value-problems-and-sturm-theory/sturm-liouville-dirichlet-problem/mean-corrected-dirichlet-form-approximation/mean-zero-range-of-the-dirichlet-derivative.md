@@ -29,6 +29,13 @@ where $1$ denotes the class of the constant function one. For each $h$ in this s
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Continuous linear maps commute with interval integrals](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Absolute continuity implies continuity on the interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolute-continuity-implies-continuity.md)
+- [Complex primitives with prescribed endpoints](complex-primitives-with-prescribed-endpoints.md): uniqueness and the right endpoint criterion.
+- [Sharp pointwise bound for a mean-zero primitive](sharp-pointwise-bound-for-a-mean-zero-primitive.md)
+
+## Expansion
+
+Check the endpoint convention against the cited interval example. Two absolutely continuous representatives of the same class agree everywhere: a discrepancy, even at an endpoint, would persist on an interior interval of positive measure. Apply uniqueness of the primitive with value zero at the left end to recover each such representative from its derivative. Conversely the pointwise estimate gives a bounded primitive for every mean-zero $h$ in $L^2$, so continuity and finite interval length put the primitive itself in $L^2$. Its right endpoint is zero by the mean condition. In the inner product convention above, $\langle 1,h\rangle=\int_0^\pi h$ and $\langle h,1\rangle$ is its conjugate.
 
 ## Sources
 
