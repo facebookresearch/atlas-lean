@@ -7,14 +7,11 @@ Rigidity fixes the root-sign word and asks whether the coefficient signs can var
 ## Depends on
 
 - [Reading coefficient signs and root signs in their respective orders](two-words.md)
+- [Real-rooted polynomials](../is-real-rooted.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Express rigidity as uniqueness of the realized coefficient pattern for a fixed moduli order in Kostov, Definition 2, p. 2.
 
 ## Sources
 
