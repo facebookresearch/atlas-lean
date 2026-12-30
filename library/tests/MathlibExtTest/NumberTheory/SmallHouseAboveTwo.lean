@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.SmallHouseAboveTwo
 import MathlibExt.NumberTheory.SmallHouseAboveTwo.FixedInterval
+import MathlibExt.NumberTheory.SmallHouseAboveTwo.SqrtBound
 
 /-! # Tests for fixed-point intervals and the houses between 2 and 76/33 -/
 
@@ -38,6 +39,18 @@ example (k : ℤ) (h : 2 < house (k : ℚ) ∧ house (k : ℚ) < 76 / 33) :
       house (k : ℚ) = (1 + Real.sqrt 5) / Real.sqrt 2 ∨
       house (k : ℚ) = (1 + Real.sqrt 13) / 2 :=
   cyclotomic_integer_house_between_two_and_76_33 1 (isIntegral_intCast k)
+    ((maximalRealSubfield ℚ).intCast_mem k) h
+
+-- The bound `√(663 / 125)` of the stronger theorem exceeds `76 / 33`.
+example : (76 : ℝ) / 33 < Real.sqrt (663 / 125) := Real.lt_sqrt_of_sq_lt (by norm_num)
+
+-- The stronger theorem applies to the rational integers in the same way, end point included.
+example (k : ℤ) (h : 2 < house (k : ℚ) ∧ house (k : ℚ) ≤ Real.sqrt (663 / 125)) :
+    house (k : ℚ) = (Real.sqrt 7 + Real.sqrt 3) / 2 ∨ house (k : ℚ) = Real.sqrt 5 ∨
+      house (k : ℚ) = 1 + 2 * Real.cos (2 * Real.pi / 7) ∨
+      house (k : ℚ) = (1 + Real.sqrt 5) / Real.sqrt 2 ∨
+      house (k : ℚ) = (1 + Real.sqrt 13) / 2 :=
+  cyclotomic_integer_house_between_two_and_sqrt_663_125 1 (isIntegral_intCast k)
     ((maximalRealSubfield ℚ).intCast_mem k) h
 
 end MathlibExt.NumberTheory.SmallHouseAboveTwo.SmallHouseAboveTwoTest

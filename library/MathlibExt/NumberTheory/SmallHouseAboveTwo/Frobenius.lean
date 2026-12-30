@@ -17,7 +17,7 @@ import MathlibExt.NumberTheory.SmallHouseAboveTwo.PlusEstimate
 # The Frobenius case
 
 Let `β` be an algebraic integer in the maximal real subfield of a number field `K` with
-`2 < house β < 76 / 33`, let `σ` be an automorphism of `K` and let `e = 1` or `e = -1`. If
+`2 < house β ≤ √(663 / 125)`, let `σ` be an automorphism of `K` and let `e = 1` or `e = -1`. If
 `((β ^ 2 - 2) ^ 2 - 2 - e σ (β ^ 2 - 2)) / 4` is an algebraic integer, then `house β` is one of the
 five numbers of `IsExceptionalHouse` (`isExceptionalHouse_of_frobenius`). The module also proves
 that some embedding attains the house (`exists_embedding_house_eq`), that `φ β ^ 2 = ‖φ β‖ ^ 2` on
@@ -43,7 +43,7 @@ def IsExceptionalHouse (h : ℝ) : Prop :=
 section
 variable {K : Type*} [Field K] [NumberField K]
   {β : K} (hi : IsIntegral ℤ β) (hr : β ∈ maximalRealSubfield K)
-  (hb : 2 < house β ∧ house β < (76 : ℝ) / 33)
+  (hb : 2 < house β ∧ house β ≤ Real.sqrt (663 / 125))
 
 /-! ### Conjugates and the house -/
 
@@ -714,7 +714,7 @@ private lemma isExceptionalHouse_of_minus (o : FrobeniusData K)
 
 include hi hr hb in
 /-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
-`2 < house β < 76 / 33`, let `σ` be an automorphism of `K` and let `e = 1` or `e = -1`. If
+`2 < house β ≤ √(663 / 125)`, let `σ` be an automorphism of `K` and let `e = 1` or `e = -1`. If
 `((β ^ 2 - 2) ^ 2 - 2 - e σ (β ^ 2 - 2)) / 4` is an algebraic integer, then
 `IsExceptionalHouse (house β)`. -/
 lemma isExceptionalHouse_of_frobenius (σ : K ≃+* K) (e : K) (he : e = 1 ∨ e = -1)
@@ -727,8 +727,9 @@ lemma isExceptionalHouse_of_frobenius (σ : K ≃+* K) (e : K) (he : e = 1 ∨ e
   have hσ (φ : K →+* ℂ) : φ (σ x) = (u (φ.comp σ.toRingHom) : ℂ) := hx (φ.comp σ.toRingHom)
   have hu (φ) : InRange (u φ) := by
     unfold InRange u
-    have h := (norm_embedding_le_house β φ).trans_lt hb.2
-    constructor <;> nlinarith [norm_nonneg (φ β)]
+    have h := (Real.le_sqrt (norm_nonneg _) (by norm_num)).mp
+      ((norm_embedding_le_house β φ).trans hb.2)
+    constructor <;> linarith [sq_nonneg ‖φ β‖]
   have hm (φ) : u φ ≤ house β ^ 2 - 2 :=
     sub_le_sub (pow_le_pow_left₀ (norm_nonneg _) (norm_embedding_le_house β φ) 2) le_rfl
   obtain ⟨ψ, hψ⟩ := exists_embedding_house_eq β

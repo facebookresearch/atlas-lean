@@ -38,7 +38,7 @@ module
 
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 public import Mathlib.NumberTheory.NumberField.House
-import MathlibExt.NumberTheory.SmallHouseAboveTwo.Descent
+import MathlibExt.NumberTheory.SmallHouseAboveTwo.SqrtBound
 
 /-!
 # Real cyclotomic integers with house between 2 and 76/33
@@ -54,28 +54,6 @@ namespace MathlibExt.NumberTheory.SmallHouseWanted
 namespace NumberTheory
 
 open NumberField MathlibExt.NumberTheory.SmallHouseAboveTwo
-
-section
-variable {K : Type*} [Field K] [NumberField K]
-  {β : K} (hi : IsIntegral ℤ β) (hr : β ∈ maximalRealSubfield K)
-  (hb : 2 < house β ∧ house β < (76 : ℝ) / 33)
-
-include hi hr hb in
-/-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
-`2 < house β < 76 / 33`. If `K` is the `n`-th cyclotomic extension of `ℚ`, then
-`IsExceptionalHouse (house β)`. -/
-private lemma isExceptionalHouse_house (n : ℕ) [NeZero n] [IsCyclotomicExtension {n} ℚ K] :
-    IsExceptionalHouse (house β) := by
-  have hζ := IsCyclotomicExtension.zeta_spec n ℚ K
-  have hG := IsCyclotomicExtension.isGalois {n} ℚ K
-  have hI := IsCyclotomicExtension.Rat.isIntegralClosure_adjoin_singleton hζ
-  obtain ⟨y, hy⟩ := (IsIntegralClosure.isIntegral_iff
-    (A := Algebra.adjoin ℤ ({IsCyclotomicExtension.zeta n ℚ K} : Set K))).mp hi
-  apply isExceptionalHouse_of_mem_adjoin hr hb n (NeZero.pos n) _ hζ
-  rw [← hy]
-  exact y.property
-
-end
 
 /-!
 Theorem 1.0.5 from Calegari--Morrison--Snyder, "Cyclotomic integers, fusion
@@ -106,11 +84,9 @@ theorem cyclotomic_integer_house_between_two_and_76_33
       house β = 1 + 2 * Real.cos (2 * Real.pi / 7) ∨
       house β = (1 + Real.sqrt 5) / Real.sqrt 2 ∨
       house β = (1 + Real.sqrt 13) / 2 := by
-  intro hb
-  rename_i alg _ cyc
-  have eq := Subsingleton.elim alg (DivisionRing.toRatAlgebra : Algebra ℚ K)
-  subst alg
-  exact isExceptionalHouse_house hβ_int hβ_real hb n
+  rintro ⟨hlo, hhi⟩
+  exact cyclotomic_integer_house_between_two_and_sqrt_663_125 n hβ_int hβ_real
+    ⟨hlo, hhi.le.trans (Real.le_sqrt_of_sq_le (by norm_num))⟩
 
 end NumberTheory
 

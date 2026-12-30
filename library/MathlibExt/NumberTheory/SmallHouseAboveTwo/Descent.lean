@@ -14,7 +14,7 @@ public import MathlibExt.NumberTheory.SmallHouseAboveTwo.Frobenius
 
 Let `K` be a number field that is normal over `ℚ` and let `ζ` be a primitive `m`-th root of unity in
 `K` with `0 < m`. If `β ∈ ℤ[ζ]` lies in the maximal real subfield of `K` and
-`2 < house β < 76 / 33`, then `house β` is one of the five numbers of `IsExceptionalHouse`
+`2 < house β ≤ √(663 / 125)`, then `house β` is one of the five numbers of `IsExceptionalHouse`
 (`isExceptionalHouse_of_mem_adjoin`).
 -/
 
@@ -27,13 +27,14 @@ open NumberField
 section
 variable {K : Type*} [Field K] [NumberField K]
   {β : K} (hi : IsIntegral ℤ β) (hr : β ∈ maximalRealSubfield K)
-  (hb : 2 < house β ∧ house β < (76 : ℝ) / 33)
+  (hb : 2 < house β ∧ house β ≤ Real.sqrt (663 / 125))
 
 include hb in
-/-- If `2 < house β < 76 / 33`, then `‖φ β‖ ^ 2 < 531 / 100` for every complex embedding `φ`. -/
-private lemma norm_sq_lt (φ : K →+* ℂ) : ‖φ β‖ ^ 2 < (531 : ℝ) / 100 := by
-  have h := (norm_embedding_le_house β φ).trans_lt hb.2
-  nlinarith [norm_nonneg (φ β)]
+/-- If `2 < house β ≤ √(663 / 125)`, then `‖φ β‖ ^ 2 < 531 / 100` for every complex embedding
+`φ`. -/
+private lemma norm_sq_lt (φ : K →+* ℂ) : ‖φ β‖ ^ 2 < (531 : ℝ) / 100 :=
+  ((Real.le_sqrt (norm_nonneg _) (by norm_num)).mp
+    ((norm_embedding_le_house β φ).trans hb.2)).trans_lt (by norm_num)
 
 /-- If `0 ≤ a ≤ 531 / 200` and `t = (a - 1) (a - 2)`, then `|a t (t - 1)| < 1`. -/
 private lemma abs_mul_lt_one {a : ℝ} (ha : 0 ≤ a) (hu : a ≤ 531 / 200) :
@@ -71,8 +72,8 @@ private lemma eq_of_forall_mem_Icc (x : K) (hi : IsIntegral ℤ x)
 
 include hi hr hb in
 /-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
-`2 < house β < 76 / 33`. Let `σ` be an automorphism of `K` with `σ β ≠ β` and `σ β ≠ -β`. Then
-`(β + σ β) / 2` is not an algebraic integer. -/
+`2 < house β ≤ √(663 / 125)`. Let `σ` be an automorphism of `K` with `σ β ≠ β` and `σ β ≠ -β`.
+Then `(β + σ β) / 2` is not an algebraic integer. -/
 private lemma not_isIntegral_add_div_two (σ : K ≃+* K) (hp : σ β ≠ β) (hm : σ β ≠ -β) :
     ¬ IsIntegral ℤ ((β + σ β) / 2) := by
   intro ha
@@ -117,9 +118,9 @@ private lemma not_isIntegral_add_div_two (σ : K ≃+* K) (hp : σ β ≠ β) (h
     linarith
 
 include hi hr hb in
-/-- Let `β` be an algebraic integer in the maximal real subfield of `K` with `2 < house β < 76 / 33`
-and let `σ` be an automorphism of `K`. If `(β ^ 2 + (σ β) ^ 2) / 4` is an algebraic integer, then
-`IsExceptionalHouse (house β)`. -/
+/-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
+`2 < house β ≤ √(663 / 125)` and let `σ` be an automorphism of `K`. If `(β ^ 2 + (σ β) ^ 2) / 4` is
+an algebraic integer, then `IsExceptionalHouse (house β)`. -/
 private lemma isExceptionalHouse_of_sq_add_sq (σ : K ≃+* K)
     (ha : IsIntegral ℤ ((β ^ 2 + σ β ^ 2) / 4)) :
     IsExceptionalHouse (house β) := by
@@ -291,8 +292,8 @@ private lemma adjoin_le_adjoin_sq {m : ℕ} (ho : Odd m) {ζ : K}
 
 include hi hr hb in
 /-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
-`2 < house β < 76 / 33`. Let `K` be normal over `ℚ`, let `ζ` be a primitive `m`-th root of unity
-with `m` odd, let `δ ∈ ℤ[ζ]` and let `e = 1` or `e = -1`. If `β ^ 2 = e δ ^ 2`, then
+`2 < house β ≤ √(663 / 125)`. Let `K` be normal over `ℚ`, let `ζ` be a primitive `m`-th root of
+unity with `m` odd, let `δ ∈ ℤ[ζ]` and let `e = 1` or `e = -1`. If `β ^ 2 = e δ ^ 2`, then
 `IsExceptionalHouse (house β)`. -/
 private lemma isExceptionalHouse_of_sq_eq [Normal ℚ K] {m : ℕ} (ho : Odd m) {ζ δ : K}
     (hζ : IsPrimitiveRoot ζ m) (had : δ ∈ Algebra.adjoin ℤ ({ζ} : Set K)) (e : K)
@@ -325,8 +326,8 @@ private lemma exists_map_eq_neg [Normal ℚ K] {ζ : K} {m k : ℕ} (hm : 0 < m)
 
 include hi hr hb in
 /-- Let `β` be an algebraic integer in the maximal real subfield of `K` with
-`2 < house β < 76 / 33`. Let `K` be normal over `ℚ`, let `ζ` be a primitive `4 k`-th root of unity
-with `0 < k` and let `b ∈ ℤ[ζ ^ 2]`. If `β = ζ b`, then `IsExceptionalHouse (house β)`. -/
+`2 < house β ≤ √(663 / 125)`. Let `K` be normal over `ℚ`, let `ζ` be a primitive `4 k`-th root of
+unity with `0 < k` and let `b ∈ ℤ[ζ ^ 2]`. If `β = ζ b`, then `IsExceptionalHouse (house β)`. -/
 private lemma isExceptionalHouse_of_eq_mul [Normal ℚ K] {k : ℕ} (hk : 0 < k) {ζ b : K}
     (hζ : IsPrimitiveRoot ζ (2 * k * 2)) (hb' : b ∈ Algebra.adjoin ℤ ({ζ ^ 2} : Set K))
     (eβ : β = ζ * b) : IsExceptionalHouse (house β) := by
@@ -361,8 +362,8 @@ private lemma isExceptionalHouse_of_eq_mul [Normal ℚ K] {k : ℕ} (hk : 0 < k)
     rw [eβ, pow_succ ζ k, mul_pow (ζ ^ k * ζ), mul_pow (ζ ^ k), hι]; ring
 
 include hr hb in
-/-- Let `β` be an element of the maximal real subfield of `K` with `2 < house β < 76 / 33`. Let `K`
-be normal over `ℚ` and let `ζ` be a primitive `m`-th root of unity in `K` with `0 < m`. If
+/-- Let `β` be an element of the maximal real subfield of `K` with `2 < house β ≤ √(663 / 125)`.
+Let `K` be normal over `ℚ` and let `ζ` be a primitive `m`-th root of unity in `K` with `0 < m`. If
 `β ∈ ℤ[ζ]`, then `IsExceptionalHouse (house β)`. -/
 lemma isExceptionalHouse_of_mem_adjoin [Normal ℚ K] (m : ℕ) (hm : 0 < m) (ζ : K)
     (hζ : IsPrimitiveRoot ζ m) (h : β ∈ Algebra.adjoin ℤ ({ζ} : Set K)) :
