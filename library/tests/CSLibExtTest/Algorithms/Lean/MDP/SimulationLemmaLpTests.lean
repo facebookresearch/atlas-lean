@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.SimulationLemmaLp
 public meta import CSLibExt.Algorithms.Lean.MDP.SimulationLemmaLp
+public meta import CSLibExtTest.Algorithms.Lean.MDP.TwoStateSolver
 public import Mathlib.Algebra.Order.Field.Rat
 public meta import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Fin.VecNotation
@@ -51,24 +52,15 @@ private meta def acs : List Ac := List.finRange 2
 private meta def sumS (f : St → ℚ) : ℚ := sts.foldl (fun x s => x + f s) 0
 private meta def sumA (f : Ac → ℚ) : ℚ := acs.foldl (fun x a => x + f a) 0
 
-/-- Solve the two-by-two system `(I - γ K) x = b` by Cramer's rule. -/
-private meta def solve2 (K : St → St → ℚ) (b : St → ℚ) : St → ℚ :=
-  let a00 := 1 - γm * K 0 0
-  let a01 := -γm * K 0 1
-  let a10 := -γm * K 1 0
-  let a11 := 1 - γm * K 1 1
-  let det := a00 * a11 - a01 * a10
-  ![(b 0 * a11 - a01 * b 1) / det, (a00 * b 1 - b 0 * a10) / det]
-
 private meta def kernel (P : St → Ac → St → ℚ) (σ : St → Ac → ℚ) (s s' : St) : ℚ :=
   sumA fun a => σ s a * P s a s'
 
 private meta def value (P : St → Ac → St → ℚ) (σ : St → Ac → ℚ) : St → ℚ :=
-  solve2 (kernel P σ) fun s => sumA fun a => σ s a * rewardQ s a
+  TwoStateSolver.solveTwoState γm (kernel P σ) fun s => sumA fun a => σ s a * rewardQ s a
 
 /-- The discounted state occupancy from the weighting `ρ`: `(1 - γ) ρ (I - γ K)⁻¹`. -/
 private meta def occupancyQ (P : St → Ac → St → ℚ) (σ : St → Ac → ℚ) (ρ : St → ℚ) : St → ℚ :=
-  fun s => (1 - γm) * solve2 (fun x y => kernel P σ y x) ρ s
+  fun s => (1 - γm) * TwoStateSolver.solveTwoState γm (fun x y => kernel P σ y x) ρ s
 
 private meta def dirac (π : St → Ac) : St → Ac → ℚ := fun s a => if a = π s then 1 else 0
 
