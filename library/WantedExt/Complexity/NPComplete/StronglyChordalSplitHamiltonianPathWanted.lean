@@ -21,6 +21,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathDefs
+public import CSLibExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathStronglyChordalSplitHamiltonianPathMemNP
 
 @[expose] public section
 
@@ -80,11 +81,6 @@ many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.
 `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
-
-/-- **HAMILTONIAN PATH on strongly chordal split graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted stronglyChordalSplitHamiltonianPath_mem_NP :
-    stronglyChordalSplitHamiltonianPathDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN PATH on strongly chordal split graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
