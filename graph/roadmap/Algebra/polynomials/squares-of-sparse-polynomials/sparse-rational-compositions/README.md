@@ -14,7 +14,8 @@ Over an algebraically closed field of characteristic zero, write a rational func
 ## Laurent inner function, coprime presentation
 
 - [Laurent unit factors in a reduced presentation](laurent-units-in-reduced-presentations.md)
-- [Outer degrees for polynomial and Laurent polynomial composites](polynomial-outer-degree-estimates.md)
+- [Outer degree for a polynomial inner function](polynomial-outer-degree-estimates.md)
+- [Outer degree for a nonpolynomial Laurent composite](outer-degree-for-a-nonpolynomial-laurent-composite.md)
 - [Degree bounds for a reduced quotient with Laurent inner function](reduced-laurent-degree-bounds.md)
 
 ## Laurent inner function, arbitrary presentation
