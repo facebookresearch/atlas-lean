@@ -11,6 +11,7 @@ Projection-valued measures and their scalar measures, bounded spectral integrals
 - [Shortest spectral arcs from finite unitary return data](shortest-spectral-arcs-from-finite-unitary-return-data.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
+- [The modulus of the adjoint and the polar isometry](modulus-of-the-adjoint-and-the-polar-isometry.md)
 - [Strong sum determined by orthogonal scalar coefficients](has-sum-of-orthogonal-of-inner-has-sum.md)
 - [Bounded spectral integrals against a projection-valued measure](integral/README.md)
 - [Spectral integration as a star homomorphism](integral-representation/README.md)

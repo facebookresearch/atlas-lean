@@ -21,22 +21,15 @@ Thus the *unclosed* product equals $A$ exactly when $D(A)\subseteq D(f(T))$, for
 ## Proof depends on
 
 - [Polar decomposition of a closed densely defined operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [The modulus of the adjoint and the polar isometry](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/modulus-of-the-adjoint-and-the-polar-isometry.md), for the intertwining $g(S)U=Ug(T)$ with equal domains
+- [Exact domain of a composition of unbounded spectral integrals](../../../operator-theory/integral-and-multiplication/composition-domain-for-unbounded-spectral-integrals.md), for complex Borel functions, for the domain of $g(T)f(T)$
+- [Core of a partial linear map](../../../operator-theory/spectral-theory/partial-hilbert-operators/core-of-a-partial-linear-map.md): $D(C)$ is a core of $A$
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Closable operator and its closure](../../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md)
 
 ## Expansion
 
-A good expansion links:
-
-- the splitting of $T$ as its part on $(\ker A)^\perp$ plus zero on $\ker A$, and the unitary part of $U$ from $(\ker A)^\perp$ onto $\overline{\operatorname{ran}A}$;
-- the resulting forms of $A^*$ and $AA^*$, and $S=|A^*|$ as $T$ transported by that unitary part, plus zero, by uniqueness of the nonnegative square root;
-- the intertwining relation $g(S)U=Ug(T)$, with equal domains;
-- the product rule $D(h(R)k(R))=D(k(R))\cap D((hk)(R))$, with $h(R)k(R)=(hk)(R)$ there, for the Borel functional calculus of a self-adjoint operator $R$;
-- the fact that $D(f(T))\cap D(A)$ is a core for $A$, using the spectral truncations $P_T(\{t\le m,\ |f(t)|\le m\})x$;
-- an example in $\ell^2$ where $C$ is a proper restriction of $A$;
-- [Polar decomposition of a closed densely defined operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md);
-- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md);
-- [Closable operator and its closure](../../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md).
+The form of $S$ and the intertwining relation have a page, and the domain of a product of Borel functions is on the graph; both are listed above. The core property and the example in $\ell^2$ are short and are proved in the description of this change. No further steps need pages.
 
 ## Sources
 
