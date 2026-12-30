@@ -235,34 +235,23 @@ public theorem overlap_append_right {α : Type*} [DecidableEq α] {z x : List α
     rw [← hv, hza, hxv, List.append_assoc]
     exact le_overlap_append ha (by simp [hb])
 
+/-- Reversing two strings and swapping them does not change their overlap. -/
+private theorem overlap_reverse {α : Type*} [DecidableEq α] (s t : List α) :
+    overlap s.reverse t.reverse = overlap t s := by
+  have key (s t : List α) : overlap s t ≤ overlap t.reverse s.reverse := by
+    have := overlap_le_sub_one s t
+    apply le_overlap
+    · simpa [min_comm] using this
+    · rw [List.drop_reverse, List.take_reverse, drop_overlap, List.length_reverse]
+      congr 2
+      omega
+  exact le_antisymm (by simpa using key s.reverse t.reverse) (key t s)
+
 /-- Extending `y` to the left does not change its overlaps with a string not containing it. -/
 public theorem overlap_append_left {α : Type*} [DecidableEq α] {y z : List α} (e : List α)
     (h : ¬ y <:+: z) : overlap (e ++ y) z = overlap y z := by
-  have hy : y ≠ [] := by
-    rintro rfl
-    exact h List.nil_infix
-  rcases eq_or_ne z [] with rfl | hz
-  · simp [overlap_nil_right]
-  apply le_antisymm
-  · obtain ⟨a, v, b, -, hb, hya, hzv, hv⟩ := overlap_decomp (by simp [hy] : e ++ y ≠ []) hz
-    rw [← hv]
-    have hvsuf : v <:+ e ++ y := by
-      rw [hya]
-      exact List.suffix_append a v
-    have hvy : v.length < y.length := by
-      by_contra hle
-      rw [not_lt] at hle
-      have hyv : y <:+ v := List.suffix_of_suffix_length_le (List.suffix_append e y) hvsuf hle
-      exact h (hyv.isInfix.trans (by rw [hzv]; exact (List.prefix_append v b).isInfix))
-    obtain ⟨a', rfl⟩ := List.suffix_of_suffix_length_le hvsuf (List.suffix_append e y) hvy.le
-    have ha' : a' ≠ [] := by
-      rintro rfl
-      simp at hvy
-    rw [hzv]
-    exact le_overlap_append ha' hb
-  · obtain ⟨a, v, b, ha, hb, hya, hzv, hv⟩ := overlap_decomp hy hz
-    rw [← hv, hya, hzv, ← List.append_assoc]
-    exact le_overlap_append (by simp [ha]) hb
+  rw [← overlap_reverse, List.reverse_append, ← overlap_reverse z y]
+  exact overlap_append_right _ (mt List.reverse_infix.mp h)
 
 /-- A string occurring in `x ++ e` and starting before position `|x| - o` either lies in `x`,
 contains `x`, or overlaps `x` by more than `o`. -/
@@ -1083,19 +1072,6 @@ public theorem Inv.nodup_fin {α : Type*} [DecidableEq α] {S L T : List (List �
 
 /-! ### Distinct cycles share no long factor, and the final count -/
 
-private theorem pairwise_or {α : Type*} {R' : α → α → Prop} {l : List α} (h : l.Pairwise R')
-    {a b : α} (ha : a ∈ l) (hb : b ∈ l) (hab : a ≠ b) : R' a b ∨ R' b a := by
-  induction l with
-  | nil => simp at ha
-  | cons c l ih =>
-    rw [List.pairwise_cons] at h
-    simp only [List.mem_cons] at ha hb
-    rcases ha with rfl | ha <;> rcases hb with rfl | hb
-    · exact absurd rfl hab
-    · exact Or.inl (h.1 b hb)
-    · exact Or.inr (h.1 a ha)
-    · exact ih h.2 ha hb
-
 /-- **Strings of distinct cycles overlap little**: two distinct finished strings `r`, `r'` share no
 factor of length `per r + per r'`. -/
 private theorem common_lt {α : Type*} [DecidableEq α] {R : List (List α)}
@@ -1104,30 +1080,20 @@ private theorem common_lt {α : Type*} [DecidableEq α] {R : List (List α)}
     u.length < per r + per r' := by
   by_contra hlen
   rw [not_lt] at hlen
-  have hnil : per ([] : List α) = 0 := by simp [per]
-  rcases eq_or_ne r [] with h0 | h0
-  · subst h0
-    have hu0 : u = [] := List.eq_nil_of_infix_nil hu
-    subst hu0
-    rcases eq_or_ne r' [] with h1 | h1
-    · exact hne h1.symm
-    · have := one_le_per h1
-      simp only [List.length_nil, hnil] at hlen
+  rcases eq_or_ne u [] with rfl | hu0
+  · rw [List.length_nil] at hlen
+    have h0 (t : List α) (ht : per t = 0) : t = [] := by_contra fun h => by
+      have := one_le_per h
       omega
-  rcases eq_or_ne r' [] with h1 | h1
-  · subst h1
-    have hu0 : u = [] := List.eq_nil_of_infix_nil hu'
-    subst hu0
-    have := one_le_per h0
-    simp only [List.length_nil, hnil] at hlen
-    omega
+    exact hne ((h0 r (by omega)).trans (h0 r' (by omega)).symm)
+  have h0 := hu.ne_nil hu0
+  have h1 := hu'.ne_nil hu0
   have hpp := per_eq_of_common h0 h1 hu hu' hlen
   have hp := one_le_per h0
-  have c1 : Compat r r' := compat_of_common hu hu' hpp.symm hp (by omega)
-  have c2 : Compat r' r := compat_of_common hu' hu hpp (by omega) (by omega)
-  rcases pairwise_or hR hr hr' hne with h | h
-  · exact h c2
-  · exact h c1
+  have : Std.Symm fun a b : List α => ¬ (Compat a b ∧ Compat b a) := ⟨fun _ _ => mt And.symm⟩
+  have hR' : R.Pairwise fun a b => ¬ (Compat a b ∧ Compat b a) := hR.imp fun h hc => h hc.2
+  exact hR'.forall hr hr' hne ⟨compat_of_common hu hu' hpp.symm hp (by omega),
+    compat_of_common hu' hu hpp (by omega) (by omega)⟩
 
 /-- A window lying between the ends of an occurrence of `F` is an infix of `F`. -/
 public theorem window_infix {α : Type*} {x F : List α} {a s e : ℕ}
@@ -1180,35 +1146,18 @@ private theorem packing {α : Type*} [DecidableEq α] {S R : List (List α)}
     rw [Function.onFun, Finset.disjoint_left]
     intro n hn hn'
     simp only [J, Finset.mem_Ico] at hn hn'
+    wlog h : A r ≤ A r' generalizing r r'
+    · exact this hne.symm hr' hr hn' hn (le_of_not_ge h)
     obtain ⟨hF, hFx⟩ := hA r hr
-    obtain ⟨hG, hGx⟩ := hA r' hr'
-    have hlen : ∀ s e, e ≤ x.length → ((x.drop s).take (e - s)).length = e - s := by
-      intro s e he
-      simp only [List.length_take, List.length_drop]
-      omega
-    rcases (by omega : (A r < A r' ∧ A r + (F r).length < A r' + (F r').length) ∨
-        (A r' < A r ∧ A r' + (F r').length < A r + (F r).length) ∨
-        (A r' ≤ A r ∧ A r + (F r).length ≤ A r' + (F r').length) ∨
-        (A r ≤ A r' ∧ A r' + (F r').length ≤ A r + (F r).length)) with h | h | h | h
-    · have := hK r hr r' hr' hne _ (window_infix hF h.1.le le_rfl)
-        (window_infix hG le_rfl h.2.le)
-      rw [hlen _ _ (by omega)] at this
-      omega
-    · have := hK r hr r' hr' hne _ (window_infix hF le_rfl h.2.le)
-        (window_infix hG h.1.le le_rfl)
-      rw [hlen _ _ (by omega)] at this
-      omega
-    · have h1 := window_infix hG h.1 h.2
-      rw [show A r + (F r).length - A r = (F r).length by omega, hF] at h1
-      have heq := hfree _ (hFS r hr) _ (hFS r' hr') h1
-      have := hK r hr r' hr' hne _ (List.infix_refl _) h1
-      rw [← heq] at h
-      omega
-    · have h1 := window_infix hF h.1 h.2
-      rw [show A r' + (F r').length - A r' = (F r').length by omega, hG] at h1
-      have heq := hfree _ (hFS r' hr') _ (hFS r hr) h1
+    obtain ⟨hG, -⟩ := hA r' hr'
+    rcases le_total (A r' + (F r').length) (A r + (F r).length) with h' | h'
+    · have h1 := window_infix hF h h'
+      rw [Nat.add_sub_cancel_left, hG] at h1
       have := hK r hr r' hr' hne _ h1 (List.infix_refl _)
-      rw [← heq] at h
+      rw [hfree _ (hFS r' hr') _ (hFS r hr) h1] at this h'
+      omega
+    · have := hK r hr r' hr' hne _ (window_infix hF h le_rfl) (window_infix hG le_rfl h')
+      simp only [List.length_take, List.length_drop] at this
       omega
   have hle := Finset.card_le_card hsub
   rw [Finset.card_biUnion hdisj, Finset.card_range] at hle
