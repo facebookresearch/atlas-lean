@@ -319,101 +319,6 @@ theorem runState_freshState_frame (l r : ℕ) (taps : BitVec r)
     Nat.zero_add, ← runRegister_eq_runState_zero, SequentialTransducer.runState_cons]
   simp [frame_step_end_inBody, SequentialTransducer.runState_nil, satCount_val_eq_iff]
 
-private theorem fresh_rest_runOut (l r : ℕ) (taps : BitVec r)
-    (body : List Bool) :
-    (frameParser l r taps).runOut (freshState l r)
-        (body.map FrameToken.bit ++ [FrameToken.endTok]) =
-      body.take l := by
-  rw [freshState, SequentialTransducer.runOut_append, run_bits_inBody_out, run_bits_inBody_state,
-    SequentialTransducer.runOut_cons]
-  simp [frame_step_end_inBody, SequentialTransducer.runOut_nil, satCount_zero_val]
-
-private theorem single_frame_runState (l r : ℕ) (taps : BitVec r)
-    (body : List Bool) :
-    (frameParser l r taps).runState (frameParser l r taps).start
-      (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]) =
-      { phase :=
-          if body.length = l + r ∧ runRegister r taps body = (0#r : BitVec r) then
-            ParserPhase.done else ParserPhase.failed,
-        register := runRegister r taps body,
-        count := satCount l r body.length } := by
-  rw [List.cons_append, SequentialTransducer.runState_cons, frame_step_start]
-  exact runState_freshState_frame l r taps body
-
-private theorem single_frame_runOut (l r : ℕ) (taps : BitVec r)
-    (body : List Bool) :
-    (frameParser l r taps).runOut (frameParser l r taps).start
-      (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]) =
-      body.take l := by
-  rw [List.cons_append, SequentialTransducer.runOut_cons, frame_step_start]
-  simp only [List.nil_append]
-  exact fresh_rest_runOut l r taps body
-
-private theorem frameParser_initOut (l r : ℕ) (taps : BitVec r) :
-    (frameParser l r taps).initOut = [] := rfl
-
-private theorem frameParser_finalOut_apply (l r : ℕ) (taps : BitVec r)
-    (q : ParserState l r) :
-    (frameParser l r taps).finalOut q = [] := rfl
-
-private theorem frameParser_accept_iff (l r : ℕ) (taps : BitVec r)
-    (q : ParserState l r) :
-    q ∈ (frameParser l r taps).accept ↔ q.phase = ParserPhase.done := Iff.rfl
-
-private theorem frame_translates_single (l r : ℕ) (taps : BitVec r)
-    (body : List Bool) (out : List Bool) :
-    (frameParser l r taps).Translates
-        (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok])
-        out ↔
-      (body.length = l + r ∧ runRegister r taps body = (0#r : BitVec r)) ∧
-        out = body.take l := by
-  simp only [Cslib.Automata.SequentialTransducer.Translates, frameParser_initOut,
-    frameParser_finalOut_apply, List.nil_append, List.append_nil]
-  rw [single_frame_runState, single_frame_runOut]
-  simp only [frameParser_accept_iff]
-  constructor
-  · intro h
-    obtain ⟨hPhase, hOut⟩ := h
-    have hCond : body.length = l + r ∧ runRegister r taps body = (0#r : BitVec r) := by
-      by_contra hCon
-      simp only [ite_eq_right hCon] at hPhase
-      exact ParserPhase.noConfusion hPhase
-    exact ⟨hCond, hOut.symm⟩
-  · intro h
-    obtain ⟨hCond, hOut⟩ := h
-    simp only [ite_eq_left hCond, hOut, and_true]
-
-private theorem two_frame_translates_aux (l r : ℕ) (taps : BitVec r)
-    (b₁ b₂ : List Bool)
-    (h₁len : b₁.length = l + r)
-    (h₁reg : runRegister r taps b₁ = (0#r : BitVec r))
-    (h₂len : b₂.length = l + r)
-    (h₂reg : runRegister r taps b₂ = (0#r : BitVec r)) :
-    (frameParser l r taps).Translates
-      ((FrameToken.start :: b₁.map FrameToken.bit ++ [FrameToken.endTok]) ++
-        (FrameToken.start :: b₂.map FrameToken.bit ++ [FrameToken.endTok]))
-      (b₁.take l ++ b₂.take l) := by
-  simp only [Cslib.Automata.SequentialTransducer.Translates, frameParser_initOut,
-    frameParser_finalOut_apply, List.nil_append, List.append_nil]
-  constructor
-  · rw [SequentialTransducer.runState_append]
-    have hS1 := single_frame_runState l r taps b₁
-    rw [ite_eq_left ⟨h₁len, h₁reg⟩] at hS1
-    rw [hS1]
-    rw [List.cons_append]
-    rw [(run_start_cons l r taps _ _).1]
-    rw [runState_freshState_frame]
-    simp only [frameParser_accept_iff]
-    rw [ite_eq_left ⟨h₂len, h₂reg⟩]
-  · rw [SequentialTransducer.runOut_append]
-    have hO1 := single_frame_runOut l r taps b₁
-    rw [hO1]
-    have hS1 := single_frame_runState l r taps b₁
-    rw [hS1]
-    rw [List.cons_append]
-    rw [(run_start_cons l r taps _ _).2]
-    rw [fresh_rest_runOut]
-
 private theorem mulXMod_xor (r : ℕ) (taps a b : BitVec r) :
     taps.mulXMod (a ^^^ b) = taps.mulXMod a ^^^ taps.mulXMod b := by
   unfold BitVec.mulXMod
@@ -579,33 +484,25 @@ private theorem finalRegister_eq_pow (r : ℕ) (taps : BitVec r) (bits : List Bo
   simp only [MealyMachine.seq_runState_eq]
   exact runState_serial_zeros r taps r _
 
-
-private theorem runOut_inBody_bits_end (l r : ℕ) (taps : BitVec r)
-    (reg : BitVec r) (c : Fin (l + r + 2)) (suffix : List Bool) :
-    (frameParser l r taps).runOut
-        { phase := ParserPhase.inBody, register := reg, count := c }
-        (suffix.map FrameToken.bit ++ [FrameToken.endTok]) =
-      suffix.take (l - c.val) := by
-  rw [SequentialTransducer.runOut_append, run_bits_inBody_out, run_bits_inBody_state,
+private theorem runOut_frame (l r : ℕ) (taps : BitVec r) (q : ParserState l r)
+    (body : List Bool) :
+    (frameParser l r taps).runOut q
+      (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]) = body.take l := by
+  rw [List.cons_append, (run_start_cons l r taps _ _).2, freshState,
+    SequentialTransducer.runOut_append, run_bits_inBody_out, run_bits_inBody_state,
     SequentialTransducer.runOut_cons]
-  simp [frame_step_end_inBody, SequentialTransducer.runOut_nil]
+  simp [frame_step_end_inBody, SequentialTransducer.runOut_nil, satCount_zero_val]
 
-private theorem prefix_frame_translates (l r : ℕ) (taps : BitVec r)
-    (pfx : List FrameToken) (body : List Bool)
-    (hLen : body.length = l + r) (hReg : runRegister r taps body = 0#r) :
+private theorem prefix_frame_translates_iff (l r : ℕ) (taps : BitVec r)
+    (pfx : List FrameToken) (body out : List Bool) :
     (frameParser l r taps).Translates
-      (pfx ++ (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]))
-      ((frameParser l r taps).runOut (frameParser l r taps).start pfx ++
-        body.take l) := by
-  simp only [Cslib.Automata.SequentialTransducer.Translates, frameParser_initOut,
-    frameParser_finalOut_apply, List.nil_append, List.append_nil]
-  constructor
-  · rw [SequentialTransducer.runState_append, List.cons_append, (run_start_cons l r taps _ _).1,
-      runState_freshState_frame]
-    simp only [frameParser_accept_iff]
-    rw [ite_eq_left ⟨hLen, hReg⟩]
-  · rw [SequentialTransducer.runOut_append, List.cons_append, (run_start_cons l r taps _ _).2,
-      fresh_rest_runOut]
+      (pfx ++ (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok])) out ↔
+      body.length = l + r ∧ runRegister r taps body = 0#r ∧
+        out = (frameParser l r taps).runOut (frameParser l r taps).start pfx ++ body.take l := by
+  unfold SequentialTransducer.Translates
+  rw [SequentialTransducer.runState_append, SequentialTransducer.runOut_append, runOut_frame,
+    List.cons_append, (run_start_cons l r taps _ _).1, runState_freshState_frame]
+  simp [frameParser, and_assoc, eq_comm (a := out)]
 
 private theorem start_prefix_runOut (l r : ℕ) (taps : BitVec r)
     (prefixBits : List Bool) :
@@ -617,142 +514,38 @@ private theorem start_prefix_runOut (l r : ℕ) (taps : BitVec r)
   rw [freshState, run_bits_inBody_out, satCount_zero_val, Nat.sub_zero]
 
 private theorem step_phase_done (l r : ℕ) (taps : BitVec r) (q : ParserState l r)
-    (a : FrameToken)
-    (h : ((frameParser l r taps).step q a).1.phase = ParserPhase.done) :
-    q.phase = ParserPhase.inBody ∧ a = FrameToken.endTok ∧
-      q.count.val = l + r ∧ q.register = 0#r := by
-  obtain ⟨qph, qreg, qcnt⟩ := q
-  cases a with
-  | start =>
-      rw [frame_step_start] at h
-      exact ParserPhase.noConfusion h
-  | bit b => cases qph <;> exact ParserPhase.noConfusion h
-  | endTok =>
-      cases qph
-      · exact ParserPhase.noConfusion h
-      · by_cases hc : qcnt.val = l + r ∧ qreg = 0#r
-        · exact ⟨rfl, rfl, hc.1, hc.2⟩
-        · rw [frame_step_end_inBody, ite_eq_right hc] at h
-          exact ParserPhase.noConfusion h
-      · exact ParserPhase.noConfusion h
-      · exact ParserPhase.noConfusion h
+    (a : FrameToken) :
+    ((frameParser l r taps).step q a).1.phase = ParserPhase.done →
+      q.phase = ParserPhase.inBody ∧ a = FrameToken.endTok := by
+  cases a <;> cases hp : q.phase <;> simp [frameParser, freshState, hp]
 
 private theorem step_phase_inBody (l r : ℕ) (taps : BitVec r) (q : ParserState l r)
-    (a : FrameToken)
-    (h : ((frameParser l r taps).step q a).1.phase = ParserPhase.inBody) :
-    a = FrameToken.start ∨
-      (q.phase = ParserPhase.inBody ∧ ∃ b : Bool, a = FrameToken.bit b) := by
-  obtain ⟨qph, qreg, qcnt⟩ := q
-  cases a with
-  | start => exact Or.inl rfl
-  | bit b =>
-      cases qph
-      · exact ParserPhase.noConfusion h
-      · exact Or.inr ⟨rfl, b, rfl⟩
-      · exact ParserPhase.noConfusion h
-      · exact ParserPhase.noConfusion h
-  | endTok =>
-      cases qph
-      · exact ParserPhase.noConfusion h
-      · rw [frame_step_end_inBody] at h
-        by_cases hc : qcnt.val = l + r ∧ qreg = 0#r
-        · rw [ite_eq_left hc] at h
-          exact ParserPhase.noConfusion h
-        · rw [ite_eq_right hc] at h
-          exact ParserPhase.noConfusion h
-      · exact ParserPhase.noConfusion h
-      · exact ParserPhase.noConfusion h
+    (a : FrameToken) :
+    ((frameParser l r taps).step q a).1.phase = ParserPhase.inBody →
+      a = FrameToken.start ∨ (q.phase = ParserPhase.inBody ∧ ∃ b : Bool, a = FrameToken.bit b) := by
+  cases a <;> cases hp : q.phase <;> simp [frameParser, freshState, hp, ite_eq_iff]
 
+-- Locate the final frame using only the phases. Once its start is known,
+-- `prefix_frame_translates_iff` gives the length, register and output together.
 private theorem accepted_cases (l r : ℕ) (taps : BitVec r) (q : ParserState l r)
     (ts : List FrameToken)
     (h : ((frameParser l r taps).runState q ts).phase = ParserPhase.done) :
     (ts = [] ∧ q.phase = ParserPhase.done) ∨
-      (∃ pfx body, body.length = l + r ∧ runRegister r taps body = 0#r ∧
-        ts = pfx ++
-          (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]) ∧
-        (frameParser l r taps).runOut q ts =
-          (frameParser l r taps).runOut q pfx ++ body.take l) ∨
+      (∃ (pfx : List FrameToken) (body : List Bool),
+        ts = pfx ++ (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok])) ∨
       (q.phase = ParserPhase.inBody ∧
-        ∃ suffix, ts = suffix.map FrameToken.bit ++ [FrameToken.endTok] ∧
-          q.count.val + suffix.length = l + r ∧
-          (serialLFSR r taps).runState q.register suffix = 0#r ∧
-          (frameParser l r taps).runOut q ts =
-            suffix.take (l - q.count.val)) := by
+        ∃ suffix : List Bool, ts = suffix.map FrameToken.bit ++ [FrameToken.endTok]) := by
   induction ts generalizing q with
-  | nil =>
-      exact Or.inl ⟨rfl, by simpa [SequentialTransducer.runState_nil] using h⟩
+  | nil => exact Or.inl ⟨rfl, h⟩
   | cons a ts ih =>
-      have h' : ((frameParser l r taps).runState
-          ((frameParser l r taps).step q a).1 ts).phase = ParserPhase.done := by
-        rw [SequentialTransducer.runState_cons] at h
-        exact h
-      obtain (hA | hB | hC) := ih _ h'
-      · obtain ⟨rfl, hphase⟩ := hA
-        have hdone := step_phase_done l r taps q a hphase
-        obtain ⟨hqph, rfl, hlen, hreg⟩ := hdone
-        refine Or.inr (Or.inr ⟨hqph, [], rfl, ?_, ?_, ?_⟩)
-        · simpa using hlen
-        · exact hreg
-        · rw [SequentialTransducer.runOut_cons, SequentialTransducer.runOut_nil]
-          obtain ⟨qph, qreg, qcnt⟩ := q
-          change qph = ParserPhase.inBody at hqph
-          subst hqph
-          simp [frame_step_end_inBody]
-      · obtain ⟨pfx', body, hlen, hreg, hts, hout⟩ := hB
-        refine Or.inr (Or.inl ⟨a :: pfx', body, hlen, hreg, ?_, ?_⟩)
-        · simp [hts, List.cons_append]
-        · have e1 : (frameParser l r taps).runOut q (a :: ts) =
-              ((frameParser l r taps).step q a).2 ++
-                (frameParser l r taps).runOut ((frameParser l r taps).step q a).1 ts :=
-            SequentialTransducer.runOut_cons _ _ _ _
-          have e2 : (frameParser l r taps).runOut q (a :: pfx') =
-              ((frameParser l r taps).step q a).2 ++
-                (frameParser l r taps).runOut ((frameParser l r taps).step q a).1 pfx' :=
-            SequentialTransducer.runOut_cons _ _ _ _
-          rw [e1, hout, e2, List.append_assoc]
-      · obtain ⟨hq'ph, suffix, hts, hlen, hreg, hout⟩ := hC
-        rcases step_phase_inBody l r taps q a hq'ph with (rfl | ⟨hqph, b, rfl⟩)
-        · have hlen' : suffix.length = l + r := by
-            simpa [frame_step_start, freshState, satCount_zero_val] using hlen
-          have hreg' : runRegister r taps suffix = 0#r := by
-            rw [runRegister_eq_runState_zero]
-            simpa [frame_step_start, freshState] using hreg
-          have hout' : (frameParser l r taps).runOut
-              ((frameParser l r taps).step q FrameToken.start).1 ts =
-              suffix.take l := by
-            simpa [frame_step_start, freshState, satCount_zero_val] using hout
-          have hstate : ((frameParser l r taps).step q FrameToken.start).1 = freshState l r := by
-            rw [frame_step_start]
-          rw [hstate] at hout'
-          refine Or.inr (Or.inl ⟨[], suffix, hlen', hreg', ?_, ?_⟩)
-          · rw [hts, List.cons_append]
-            simp
-          · rw [SequentialTransducer.runOut_cons, frame_step_start]
-            simp [hout', SequentialTransducer.runOut_nil]
-        · obtain ⟨qph, qreg, qcnt⟩ := q
-          have hqph' : qph = ParserPhase.inBody := hqph
-          subst hqph'
-          simp only [frame_step_bit_inBody] at hlen hreg
-          rw [satCount_val] at hlen
-          have hmin : min (qcnt.val + 1) (l + r + 1) = qcnt.val + 1 := by omega
-          rw [hmin] at hlen
-          have hlen' : qcnt.val + (b :: suffix).length = l + r := by
-            simp only [List.length_cons]
-            omega
-          have hreg' : (serialLFSR r taps).runState qreg (b :: suffix) = 0#r := by
-            have h1 : (serialLFSR r taps).runState qreg (b :: suffix) =
-                (serialLFSR r taps).runState (stepRegister r taps qreg b) suffix := by
-              have hc := MealyMachine.runState_cons (serialLFSR r taps) qreg b suffix
-              simpa [serial_step_fst] using hc
-            rw [h1]
-            exact hreg
-          have htotal : (FrameToken.bit b :: ts) =
-              (b :: suffix).map FrameToken.bit ++ [FrameToken.endTok] := by
-            rw [hts]
-            simp
-          refine Or.inr (Or.inr ⟨rfl, b :: suffix, htotal, hlen', hreg', ?_⟩)
-          rw [htotal]
-          exact runOut_inBody_bits_end l r taps qreg qcnt (b :: suffix)
+      rw [SequentialTransducer.runState_cons] at h
+      rcases ih _ h with ⟨rfl, hdone⟩ | ⟨pfx, body, rfl⟩ | ⟨hin, suffix, rfl⟩
+      · obtain ⟨hq, rfl⟩ := step_phase_done l r taps q a hdone
+        exact Or.inr (Or.inr ⟨hq, [], rfl⟩)
+      · exact Or.inr (Or.inl ⟨a :: pfx, body, rfl⟩)
+      · rcases step_phase_inBody l r taps q a hin with rfl | ⟨hq, b, rfl⟩
+        · exact Or.inr (Or.inl ⟨[], suffix, rfl⟩)
+        · exact Or.inr (Or.inr ⟨hq, b :: suffix, rfl⟩)
 
 /-- A clean encoded body has zero CRC remainder: the register run over
 payload plus check bits is the zero register. -/
@@ -777,8 +570,8 @@ length `l` is accepted and returned unchanged. -/
 theorem encodedFrame_translates_to_payload (l r : ℕ) (taps : BitVec r)
     (bits : List Bool) (hlen : bits.length = l) :
     (frameParser l r taps).Translates (encodeFrame r taps bits) bits := by
-  exact (frame_translates_single l r taps (encodedBody r taps bits) bits).mpr
-    ⟨⟨by rw [encodedBody_length, hlen], runRegister_encodedBody_eq_zero r taps bits⟩,
+  exact (prefix_frame_translates_iff l r taps [] (encodedBody r taps bits) bits).mpr
+    ⟨by rw [encodedBody_length, hlen], runRegister_encodedBody_eq_zero r taps bits,
       (encodedBody_take l r taps bits hlen).symm⟩
 
 /-- **Acceptance characterization, restart-aware.** The parser
@@ -808,29 +601,14 @@ theorem translates_iff_zero_remainder_body (l r : ℕ) (taps : BitVec r)
           body.take l := by
   constructor
   · intro h
-    obtain ⟨hacc, hout⟩ := h
-    have hphase : ((frameParser l r taps).runState (frameParser l r taps).start ts).phase =
-        ParserPhase.done :=
-      (frameParser_accept_iff l r taps _).mp hacc
-    obtain (hA | hB | hC) :=
-      accepted_cases l r taps (frameParser l r taps).start ts hphase
-    · obtain ⟨-, hphase2⟩ := hA
-      change ParserPhase.awaitingStart = ParserPhase.done at hphase2
-      exact ParserPhase.noConfusion hphase2
-    · obtain ⟨pfx, body, hlen, hreg, hts, hrun⟩ := hB
-      refine ⟨pfx, body, hlen, hreg, hts, ?_⟩
-      have hout' : (frameParser l r taps).runOut (frameParser l r taps).start ts = out := by
-        simpa only [frameParser_initOut, frameParser_finalOut_apply, List.nil_append,
-          List.append_nil] using hout
-      rw [hrun] at hout'
-      exact hout'.symm
-    · obtain ⟨hph, -⟩ := hC
-      change ParserPhase.awaitingStart = ParserPhase.inBody at hph
-      exact ParserPhase.noConfusion hph
-  · intro h
-    obtain ⟨pfx, body, hlen, hreg, hts, hout⟩ := h
-    rw [hts, hout]
-    exact prefix_frame_translates l r taps pfx body hlen hreg
+    rcases accepted_cases l r taps (frameParser l r taps).start ts h.1 with
+      ⟨_, hdone⟩ | ⟨pfx, body, rfl⟩ | ⟨hin, _⟩
+    · cases hdone
+    · obtain ⟨hlen, hreg, hout⟩ := (prefix_frame_translates_iff l r taps pfx body out).mp h
+      exact ⟨pfx, body, hlen, hreg, rfl, hout⟩
+    · cases hin
+  · rintro ⟨pfx, body, hlen, hreg, rfl, hout⟩
+    exact (prefix_frame_translates_iff l r taps pfx body out).mpr ⟨hlen, hreg, hout⟩
 
 /-- Leading zeros are payload: a payload with a leading zero bit
 round-trips at its lengthened declared length. -/
@@ -851,12 +629,10 @@ theorem twoConsecutiveFrames_translate (l r : ℕ) (taps : BitVec r)
     (p₁ p₂ : List Bool) (h₁ : p₁.length = l) (h₂ : p₂.length = l) :
     (frameParser l r taps).Translates
       (encodeFrame r taps p₁ ++ encodeFrame r taps p₂) (p₁ ++ p₂) := by
-  have haux := two_frame_translates_aux l r taps (encodedBody r taps p₁)
-    (encodedBody r taps p₂)
-    (by rw [encodedBody_length, h₁]) (runRegister_encodedBody_eq_zero r taps p₁)
-    (by rw [encodedBody_length, h₂]) (runRegister_encodedBody_eq_zero r taps p₂)
-  rw [encodedBody_take l r taps p₁ h₁, encodedBody_take l r taps p₂ h₂] at haux
-  exact haux
+  refine (translates_iff_zero_remainder_body l r taps _ _).mpr
+    ⟨encodeFrame r taps p₁, encodedBody r taps p₂, by rw [encodedBody_length, h₂],
+      runRegister_encodedBody_eq_zero r taps p₂, rfl, ?_⟩
+  rw [encodeFrame, runOut_frame, encodedBody_take l r taps p₁ h₁, encodedBody_take l r taps p₂ h₂]
 
 /-- A `start` inside a body aborts the partial frame and restarts: a
 partial body followed by a clean frame returns the bits already
@@ -883,13 +659,8 @@ theorem wrongLengthBody_rejected (l r : ℕ) (taps : BitVec r) (pfx : List Frame
     ¬ (frameParser l r taps).Translates
         (pfx ++ (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]))
         out := by
-  intro hTrans
-  have happ : ((frameParser l r taps).runState (frameParser l r taps).start
-      (pfx ++ (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok]))).phase =
-      ParserPhase.done := hTrans.1
-  rw [SequentialTransducer.runState_append, List.cons_append, (run_start_cons l r taps _ _).1,
-    runState_freshState_frame, ite_eq_right fun h => hlen h.1] at happ
-  exact ParserPhase.noConfusion happ
+  intro h
+  exact hlen ((prefix_frame_translates_iff l r taps pfx body out).mp h).1
 
 /-- A body with nonzero CRC remainder is rejected, whatever its length:
 the frame has no accepted `Translates` result for any output. Rejection
@@ -900,9 +671,7 @@ theorem nonzeroRemainderBody_rejected (l r : ℕ) (taps : BitVec r)
     ¬ (frameParser l r taps).Translates
         (FrameToken.start :: body.map FrameToken.bit ++ [FrameToken.endTok])
         out := by
-  intro hTrans
-  rw [frame_translates_single] at hTrans
-  obtain ⟨⟨_, hReg⟩, _⟩ := hTrans
-  exact hrem hReg
+  intro h
+  exact hrem ((prefix_frame_translates_iff l r taps [] body out).mp h).2.1
 
 end CSLibExt.Coding.FixedLengthCRCFrames
