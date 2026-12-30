@@ -14,10 +14,8 @@ public import CSLibExt.Complexity.NPComplete.MinimumTestSetLinkFailuresDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import MathlibExt.Computability.TuringMachine.Iteration
-import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.List.Nodup
 
@@ -911,30 +909,12 @@ open BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyEncode polySize polyLengthLe)
 open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap)
 
 open GraphColoring.Hardness (reduceCol_range gad gad_good target colorable_target_iff convF_encodeE)
 open GraphColoring.Transducer (convF isPolyTime_convF)
 
--- The coloring transducer already converts a unary vertex count to binary. On the edgeless
--- graph its first output field is the count itself.
-private theorem polyEncodeLength {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => encodeNat (f x).length) := by
-  let emitOne (_ : Unit) (_ : Bool) : Unit × Bits := ((), [true])
-  have unary (w : Bits) : scan emitOne (fun _ => [false]) () w = encodeE w.length [] := by
-    induction w with
-    | nil => rfl
-    | cons b w ih => simp [scan, emitOne, ih, encodeE, List.replicate_succ]
-  have h := ((hf.comp (polyScan emitOne (fun _ => [false]) ())).comp isPolyTime_convF).comp
-    polyFirstFrame
-  convert h using 2 with x
-  simp only [Function.comp_apply, unary, convF_encodeE]
-  change encodeNat (f x).length = firstFrame (delimit (encodeNat ((f x).length + 3 * 0)) ++ _)
-  rw [firstFrame_delimit, Nat.mul_zero, Nat.add_zero]
-
-private def bitAt (j : ℕ) (s : Bits) : Bits := s[j]?.toList
+local notation "Bits" => List Bool
 
 private theorem frameAt_getD {α : Type} [BitstringEncoding α] (l : List α) (j : ℕ) :
     frameAt (encodeNat j) (bitEncode l) = (l[j]?.map bitEncode).getD [] := by
@@ -946,166 +926,8 @@ private theorem frameAt_getD {α : Type} [BitstringEncoding α] (l : List α) (j
   rw [undelimitBlocks_flatten_delimit]
   simp [List.getD_eq_getElem?_getD]
 
-private theorem polyBitAt {j s : Bits → Bits} (hj : IsPolyTime j) (hs : IsPolyTime s) :
-    IsPolyTime (fun x => bitAt (j x).length (s x)) := by
-  convert polyFrameAt (polyEncodeLength hj) (hs.comp polyEncode) using 2 with x
-  simp only [Function.comp_apply, frameAt_getD]
-  unfold bitAt
-  cases (s x)[(j x).length]? <;> rfl
-
-private def emitCfg (x limit pad : Bits) := delimit x ++ (delimit limit ++ pad)
-
-private def emitState (cfg row col out : Bits) :=
-  delimit cfg ++ (delimit row ++ (delimit col ++ out))
-
--- The cursors are unary. Each step either appends a single output bit or
--- advances to the next row. The pad reserves enough iterations for both.
-private def emitStep (write : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let cfg := firstFrame s
-  let row := firstFrame (afterFrame s)
-  let col := firstFrame (afterFrame (afterFrame s))
-  let out := afterFrame (afterFrame (afterFrame s))
-  let b := bitAt col.length (write (firstFrame cfg) row.length)
-  if (firstFrame (afterFrame cfg)).length ≤ row.length then s
-  else if b.isEmpty then emitState cfg (false :: row) [] out
-  else emitState cfg row (false :: col) (out ++ b)
-
-private theorem polyEmitStep {write : Bits → ℕ → Bits}
-    (hw : IsPolyTime (fun s => write (firstFrame s) (afterFrame s).length)) :
-    IsPolyTime (emitStep write) := by
-  have ha := polyAfterFrame
-  have hr := ha.comp polyFirstFrame
-  have hc := (ha.comp ha).comp polyFirstFrame
-  have ho := (ha.comp ha).comp ha
-  have hb := polyBitAt hc ((polyPack (polyFirstFrame.comp polyFirstFrame) hr).comp hw)
-  have hstop := (polyPair hr ((polyFirstFrame.comp ha).comp polyFirstFrame)).comp polyLengthLe
-  have hstate {r c o : Bits → Bits} (h₁ : IsPolyTime r) (h₂ : IsPolyTime c) (h₃ : IsPolyTime o) :
-      IsPolyTime (fun s => emitState (firstFrame s) (r s) (c s) (o s)) :=
-    polyPack polyFirstFrame (polyPack h₁ (polyPack h₂ h₃))
-  have hnext := hstate (polyAppend (polyConst [false]) hr) (polyConst []) ho
-  have hmore := hstate hr (polyAppend (polyConst [false]) hc) (polyAppend ho hb)
-  convert polyIte hstop Cslib.Complexity.isPolyTime_id
-    (polyIte (hb.comp polyIsEmpty) hnext hmore) using 2 with s
-  simp [emitStep, Function.comp_def]
-
-private theorem emitStep_bound (write : Bits → ℕ → Bits) (s : Bits) :
-    (bitEncode (emitStep write s)).length ≤ (bitEncode s).length + 18 := by
-  rw [length_bitEncode_bits, length_bitEncode_bits]
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (afterFrame (afterFrame s))
-  have hb (n : ℕ) (x : Bits) : (bitAt n x).length ≤ 1 := by
-    unfold bitAt
-    cases x[n]? <;> simp [Option.toList]
-  unfold emitStep
-  dsimp only
-  split
-  · omega
-  · split <;> simp only [emitState, List.length_append, length_delimit, List.length_cons,
-      List.length_nil] <;> have := hb (firstFrame (afterFrame (afterFrame s))).length
-        (write (firstFrame (firstFrame s)) (firstFrame (afterFrame s)).length) <;> omega
-
-private theorem emit_one (write : Bits → ℕ → Bits) (x limit pad row : Bits)
-    (hr : row.length < limit.length) (pre todo out : Bits)
-    (he : write x row.length = pre ++ todo) :
-    (emitStep write)^[todo.length + 1]
-      (emitState (emitCfg x limit pad) row (List.replicate pre.length false) out) =
-    emitState (emitCfg x limit pad) (false :: row) [] (out ++ todo) := by
-  have boundary (pre todo : Bits) (h : write x row.length = pre ++ todo) :
-      bitAt pre.length (write x row.length) = todo.head?.toList := by
-    rw [h]
-    unfold bitAt
-    rw [List.getElem?_append_right le_rfl, Nat.sub_self]
-    cases todo <;> rfl
-  induction todo generalizing pre out with
-  | nil =>
-    simp [emitStep, emitState, emitCfg, Nat.not_le_of_lt hr, boundary pre [] he]
-  | cons b todo ih =>
-    have hnext : write x row.length = (pre ++ [b]) ++ todo := by
-      simpa [List.append_assoc] using he
-    rw [List.length_cons, Function.iterate_succ_apply]
-    have hs : emitStep write
-        (emitState (emitCfg x limit pad) row (List.replicate pre.length false) out) =
-        emitState (emitCfg x limit pad) row (List.replicate (pre ++ [b]).length false)
-          (out ++ [b]) := by
-      simp [emitStep, emitState, emitCfg, Nat.not_le_of_lt hr, boundary pre (b :: todo) he,
-        List.replicate_succ]
-    rw [hs, ih _ _ hnext]
-    simp [List.append_assoc]
-
-private def emitCost (write : Bits → ℕ → Bits) (x : Bits) (r count : ℕ) : ℕ :=
-  ((List.range' r count).map fun j => (write x j).length + 1).sum
-
-private theorem emit_run (write : Bits → ℕ → Bits) (x limit pad row out : Bits)
-    (count fuel : ℕ) (hlen : row.length + count = limit.length)
-    (hf : emitCost write x row.length count ≤ fuel) :
-    afterFrame (afterFrame (afterFrame ((emitStep write)^[fuel]
-      (emitState (emitCfg x limit pad) row [] out)))) =
-    out ++ (List.range' row.length count).flatMap (write x) := by
-  induction count generalizing row out fuel with
-  | zero =>
-    have hstop : limit.length ≤ row.length := by omega
-    have hfix : emitStep write (emitState (emitCfg x limit pad) row [] out) =
-        emitState (emitCfg x limit pad) row [] out := by
-      simp [emitStep, emitState, emitCfg, hstop]
-    rw [Function.iterate_fixed hfix]
-    simp [emitState]
-  | succ count ih =>
-    have hlt : row.length < limit.length := by omega
-    let block := write x row.length
-    let rest := fuel - (block.length + 1)
-    have ht : block.length + 1 + emitCost write x (row.length + 1) count ≤ fuel := by
-      simpa [emitCost, List.range'_succ, block] using hf
-    have he : fuel = rest + (block.length + 1) := by unfold rest; omega
-    rw [he, Function.iterate_add_apply]
-    have honce := emit_one write x limit pad row hlt [] block out (by simp [block])
-    change (emitStep write)^[block.length + 1] (emitState (emitCfg x limit pad) row [] out) =
-      emitState (emitCfg x limit pad) (false :: row) [] (out ++ block) at honce
-    rw [honce]
-    rw [ih (false :: row) _ rest (by simp only [List.length_cons]; omega) (by
-      change emitCost write x (row.length + 1) count ≤ rest
-      unfold rest
-      omega)]
-    simp [List.range'_succ, block, List.append_assoc]
-
-private theorem polyEmit {rows : Bits → Bits} {write : Bits → ℕ → Bits}
-    (hr : IsPolyTime rows)
-    (hw : IsPolyTime (fun s => write (firstFrame s) (afterFrame s).length)) :
-    IsPolyTime (fun x => (List.range (rows x).length).flatMap (write x)) := by
-  obtain ⟨q, hq⟩ := hw.length_bound
-  let pad (x : Bits) := List.replicate
-    ((Polynomial.X * (q + 1)).eval (delimit x ++ rows x).length) false
-  have hp : IsPolyTime pad := (polyPack Cslib.Complexity.isPolyTime_id hr).comp (polySize _)
-  have hcfg : IsPolyTime (fun x => emitCfg x (rows x) (pad x)) :=
-    polyPack Cslib.Complexity.isPolyTime_id (polyPack hr hp)
-  have hinit : IsPolyTime (fun x => emitState (emitCfg x (rows x) (pad x)) [] [] []) :=
-    polyPack hcfg (polyConst _)
-  have hloop := (polyEmitStep hw).iterate 18 (emitStep_bound write)
-  have ha := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-  convert (hinit.comp hloop).comp ha using 2 with x
-  have hn (j : ℕ) (hj : j ∈ List.range (rows x).length) :
-      (write x j).length + 1 ≤ q.eval (delimit x ++ rows x).length + 1 := by
-    have hh := hq (delimit x ++ List.replicate j false)
-    simp only [firstFrame_delimit, afterFrame_delimit, List.length_replicate] at hh
-    apply Nat.add_le_add_right (hh.trans (TM2Composition.eval_mono _ _)) 1
-    simpa using (List.mem_range.mp hj).le
-  have hcost : emitCost write x 0 (rows x).length ≤ (pad x).length := by
-    unfold emitCost
-    rw [← List.range_eq_range']
-    refine (List.sum_le_sum hn).trans ?_
-    simp only [List.map_const', List.length_range, List.sum_replicate, smul_eq_mul,
-      pad, List.length_replicate, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_add, Polynomial.eval_one]
-    exact Nat.mul_le_mul_right _ (by simp)
-  have hsize : (pad x).length ≤
-      (bitEncode (emitState (emitCfg x (rows x) (pad x)) [] [] [])).length + 1 := by
-    simp [emitState, emitCfg, length_delimit, length_bitEncode_bits]
-    omega
-  simpa [Function.comp_def, ← List.range_eq_range'] using
-    (emit_run write x (rows x) (pad x) [] [] _ _ (by simp) (hcost.trans hsize)).symm
-
 private theorem polyNatConst (c : ℕ) : IsPolyTime (fun _ : Bits => encodeNat c) :=
-  polyConst _
+  PolyTime.const _
 
 private theorem polyAdd {f g : Bits → ℕ} (hf : IsPolyTime (fun s => encodeNat (f s)))
     (hg : IsPolyTime (fun s => encodeNat (g s))) :
@@ -1124,15 +946,14 @@ private theorem polyRecords {α β : Type} [BitstringEncoding β] (xs : List α)
     (f : Bits → α → β) (hf : ∀ a ∈ xs, IsPolyTime (fun s => bitEncode (f s a))) :
     IsPolyTime (fun s => bitEncode (xs.map (f s))) := by
   induction xs with
-  | nil => exact polyConst []
+  | nil => exact PolyTime.const []
   | cons a xs ih =>
     exact polyPack (hf a (by simp)) (ih fun b hb => hf b (List.mem_cons_of_mem _ hb))
 
 private def vertexCounter (x : Bits) := x ++ x ++ x
 
 private theorem polyVertexCounter : IsPolyTime vertexCounter :=
-  polyAppend (polyAppend Cslib.Complexity.isPolyTime_id Cslib.Complexity.isPolyTime_id)
-    Cslib.Complexity.isPolyTime_id
+  polyAppend (polyAppend PolyTime.polyId PolyTime.polyId) PolyTime.polyId
 
 private def edgePayload (x : Bits) := firstFrame (afterFrame (convF x))
 
@@ -1167,7 +988,7 @@ private def rowsFor (x : Bits) : List (ℕ × ℕ) :=
   coverRows (vertexCounter x).length edges
 
 private theorem polyRowsEncoding : IsPolyTime (fun x => bitEncode (rowsFor x)) := by
-  have idx := polyEncodeLength polyAfterFrame
+  have idx := polyAfterFrame.comp polyLength
   have col {g : Bits → ℕ} (hg : IsPolyTime fun s => encodeNat (g s)) (c : ℕ) :
       IsPolyTime (fun s => encodeNat (colorSlot (g s) c)) :=
     polyAdd (polyScale 3 hg) (polyNatConst c)
@@ -1184,9 +1005,10 @@ private theorem polyRowsEncoding : IsPolyTime (fun x => bitEncode (rowsFor x)) :
         colorSlot (readEdge (edgePayload (firstFrame s)) (afterFrame s).length).2 c))
     intro c _
     exact polyEdge (col hl c) (col hr c)
-  have triangles := polyEmit (write := fun _ v => bitEncode (triangle v)) polyVertexCounter ht
-  have edges := polyEmit (write := fun x j => bitEncode (sameColor (readEdge (edgePayload x) j)))
-    (polyEdgePayload.comp (polyBlocks [] (fun _ => []) (fun _ => [true]))) he
+  have triangles := polyRange (f := fun _ v => bitEncode (triangle v)) ht
+    PolyTime.polyId polyVertexCounter
+  have edges := polyRange (f := fun x j => bitEncode (sameColor (readEdge (edgePayload x) j)))
+    he PolyTime.polyId (polyEdgePayload.comp (polyBlocks [] (fun _ => []) (fun _ => [true])))
   convert polyAppend triangles edges using 2 with x
   simp only [rowsFor, coverRows, marks, Function.comp_apply, bitEncode_eq_flatMap,
     List.flatMap_append, List.flatMap_map, List.flatMap_assoc]
@@ -1221,7 +1043,7 @@ private def encodeRow (x : Bits) (i : ℕ) : Bits :=
 
 private theorem polyEncodeRow :
     IsPolyTime (fun s => encodeRow (firstFrame s) (afterFrame s).length) := by
-  have hi := polyEncodeLength polyAfterFrame
+  have hi := polyAfterFrame.comp polyLength
   obtain ⟨hl, hr⟩ := readEdge_poly (polyFirstFrame.comp polyRowsEncoding) hi
   have hc (a : Slot) : IsPolyTime (fun s => encodeNat (slotCoord (afterFrame s).length
       (readEdge (bitEncode (rowsFor (firstFrame s))) (afterFrame s).length) a)) := by
@@ -1256,11 +1078,11 @@ private theorem encodeGadgets (x : Bits) :
   simpa only [bitEncode_eq_flatMap, Function.comp_apply] using hrow i
 
 private theorem polyFailureEncoding : IsPolyTime (fun x => bitEncode (failureInstance x)) := by
-  have hn := polyEncodeLength polyVertexCounter
-  have hm := polyEncodeLength polyRowCounter
+  have hn := polyVertexCounter.comp polyLength
+  have hm := polyRowCounter.comp polyLength
   have vertices := polyScale 16 (polyAdd (polyAdd (polyScale 3 hn) hm) (polyNatConst 1))
-  have arcs := polyAppend (polyConst (bitEncode ([(10, 1)] : List (ℕ × ℕ))))
-    (polyEmit (write := encodeRow) polyRowCounter polyEncodeRow)
+  have arcs := polyAppend (PolyTime.const (bitEncode ([(10, 1)] : List (ℕ × ℕ))))
+    (polyRange (f := encodeRow) polyEncodeRow PolyTime.polyId polyRowCounter)
   have budget := polyAdd (polyAdd (polyNatConst 1) (polyScale 12 hm)) (polyScale 2 hn)
   convert polyPack vertices (polyPack arcs budget) using 2 with x
   simp only [rowCounter, marks_length, encodeGadgets]
