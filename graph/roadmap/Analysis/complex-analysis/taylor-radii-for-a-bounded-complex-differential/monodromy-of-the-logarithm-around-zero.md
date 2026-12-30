@@ -24,10 +24,20 @@ The returning germ at $z_0$ is $g+2\pi i k$ if $|c|<r$ and $g$ if $|c|>r$. This 
 - [Addition law for the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
 - [Fibres of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md)
 - [Uniqueness of analytic continuation along a fixed curve](../analytic-function-spaces/analytic-continuation-and-monodromy/uniqueness-along-a-fixed-curve.md)
+- [A chain of discs realizing a continuous logarithm](../analytic-function-spaces/analytic-continuation-and-monodromy/a-chain-of-discs-realizing-a-continuous-logarithm.md): realize the continuous logarithm along the circle by branches on overlapping discs.
+- [The complex logarithm on the universal cover of the punctured plane](../riemann-sphere-and-multivalued-logarithm/logarithm-on-universal-cover.md): item 5: identify the initial and returning germs from their values on a common small disc.
+- [Holomorphic functions are continuous](../cauchy-theory/cauchy-riemann-equations/holomorphic-implies-continuous.md): the principal logarithm is continuous on the slit plane and the exponential is continuous everywhere.
+- [Multiplication in polar form](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md): normalize the smaller term by the larger of $|a|$ and $|c|$.
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): the normalized factors have distance less than one from $1$, hence positive real part.
+- [Exponential of the principal logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/exponential-of-the-principal-logarithm.md): exponentiate the principal logarithms of the normalized factors.
+- [Reciprocal of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/reciprocal-of-the-complex-exponential.md): exponentiate a difference by taking a quotient.
+- [Value of the complex exponential at zero](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md): evaluate the starting phase.
+- [Equality of complex exponential values](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/equality-of-complex-exponential-values.md): the phase $2\pi i k$ has exponential one for every integer $k$.
 
 ## Expansion
 
-Logarithm branches on overlapping discs along a circular arc.
+Formalize the circular lift in the two regions $|c|<r$ and $|c|>r$, including
+negative winding and the constant loop.
 
 ## Sources
 

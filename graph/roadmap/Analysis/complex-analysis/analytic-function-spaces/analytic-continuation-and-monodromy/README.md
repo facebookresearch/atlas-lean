@@ -7,6 +7,7 @@ The pages here define function elements, direct continuation, continuation along
 - [The principal logarithm continues from one side of its slit](the-principal-logarithm-continues-from-one-side-of-its-slit.md)
 - [Analytic continuation by a chain of discs](continuation-by-a-chain-of-discs.md)
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
+- [A chain of discs realizing a continuous logarithm](a-chain-of-discs-realizing-a-continuous-logarithm.md)
 - [Identity principle for analytic functions on a connected set](identity-principle-for-analytic-functions.md)
 - [Functions that agree near a point have the same power series there](power-series-of-agreeing-functions-are-equal.md)
 - [Gluing Puiseux sheets after a power substitution](gluing-puiseux-sheets-after-a-power-substitution.md)
