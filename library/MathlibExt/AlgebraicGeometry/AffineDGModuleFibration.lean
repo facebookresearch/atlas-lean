@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.DerivedQCohModuleFamilies
-import MathlibExt.AlgebraicTopology.CategoricalSource.HornBasic
-import MathlibExt.Topology.Homotopy.BasepointChange
-import MathlibExt.Topology.Homotopy.WeakHomotopyEquivalence
+import MathlibExt.AlgebraicTopology.CategoricalSource.HornGluing
+import MathlibExt.Topology.Homotopy.WeakHomotopyEquivalenceLaws
+import Mathlib.AlgebraicTopology.SimplicialSet.StrictSegal
 
 /-!
 # The cocartesian family of affine DG modules
@@ -37,6 +37,7 @@ namespace MathlibExt.AlgebraicGeometry.AffineDGModuleFibration
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open _root_.Opposite
+open MathlibExt.CategoricalSource.HornThickening (Arr ext_arrMap exists_comp_eq exists_comp_eq_comp)
 open MathlibExt.DGSource
 open MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGQuasiFunctorModels
@@ -287,32 +288,45 @@ private theorem compose_heq {f : X.base ⟶ Y.base} {g : Y.base ⟶ Z.base}
         (act (X := Y.raw) (Y := (pull S g).obj Z.raw) (pull S f) b)) :=
   retarget_heq _ (comp_target (X := X) (Y := Y) (Z := Z) f g)
 
+/-- Composing over the identity of `A` with the transport of `a : U ⟶ V` along `unit_target` is
+composition with `a`, for `U` and `V` over `A` and `b` over any algebra arrow `f` out of `A`. -/
+private theorem compose_id_left {U V : Fibre N A} {f : A ⟶ Z.base}
+    (a : At (forgetFibre U) (forgetFibre V) n) (b : (space (⟨A, V⟩ : Point S) Z f).obj n) :
+    HEq ((compose (X := ⟨A, U⟩) (Y := ⟨A, V⟩) (Z := Z) (𝟙 A) f).app n
+      ((retarget _ (unit_target (⟨A, V⟩ : Point S))).app n a, b))
+      (mul (Z := (pull S f).obj Z.raw) a b) := by
+  have p : (pull S (𝟙 A)).obj ((pull S f).obj Z.raw) = (pull S f).obj Z.raw := by
+    rw [pull_id]
+    rfl
+  refine (compose_heq (X := ⟨A, U⟩) (Y := ⟨A, V⟩) (Z := Z) _ b).trans
+    (mul_heq rfl (unit_target (⟨A, V⟩ : Point S)).symm p (retarget_heq _ _) ?_)
+  exact act_heq (F := pull S (𝟙 A)) (G := EnrichedFunctor.id SSet (Raw N A))
+    (X := forgetFibre V) (Z := (pull S f).obj Z.raw) (a := b) (a' := b) (pull_id S A) rfl HEq.rfl
+
+/-- Composing `a` over any algebra arrow `f` into `B` with the transport of `b : V ⟶ W` along
+`unit_target` is composition with the restriction of `b` along `f`, for `V` and `W` over `B`. -/
+private theorem compose_id_right {V W : Fibre N B} {f : X.base ⟶ B}
+    (a : (space X (⟨B, V⟩ : Point S) f).obj n) (b : At (forgetFibre V) (forgetFibre W) n) :
+    HEq ((compose (X := X) (Y := ⟨B, V⟩) (Z := ⟨B, W⟩) f (𝟙 B)).app n
+      (a, (retarget _ (unit_target (⟨B, W⟩ : Point S))).app n b))
+      (mul (Y := (pull S f).obj (forgetFibre V)) a (act (pull S f) b)) := by
+  have p := (unit_target (⟨B, W⟩ : Point S)).symm
+  refine (compose_heq (X := X) (Y := ⟨B, V⟩) (Z := ⟨B, W⟩) a _).trans
+    (mul_heq rfl rfl (congrArg (pull S f).obj p) HEq.rfl ?_)
+  exact act_heq (F := pull S f) (X := forgetFibre V) (a' := b) rfl p (retarget_heq _ _)
+
 private theorem tagged_id_comp (X Y : Point S) :
     (λ_ (tagged X Y)).inv ≫ taggedId X ▷ _ ≫ taggedComp X X Y = 𝟙 _ := by
   ext n ⟨f, a⟩
-  refine Sigma.ext (Category.id_comp f) ?_
-  let b := (retarget X.raw (unit_target X)).app n (one X.raw n)
-  refine (compose_heq (X := X) (Y := X) (Z := Y) (f := 𝟙 _) (g := f) b a).trans ?_
-  have p : (pull S (𝟙 X.base)).obj ((pull S f).obj Y.raw) = (pull S f).obj Y.raw := by
-    rw [pull_id]
-    rfl
-  refine HEq.trans ?_ (heq_of_eq (one_mul (X := X.raw) (Y := (pull S f).obj Y.raw) a))
-  refine mul_heq rfl (unit_target X).symm p (retarget_heq _ _) ?_
-  exact act_heq (F := pull S (𝟙 X.base)) (G := EnrichedFunctor.id SSet (Raw N X.base))
-    (X := X.raw) (Z := (pull S f).obj Y.raw) (a := a) (a' := a)
-    (pull_id S X.base) rfl HEq.rfl
+  exact Sigma.ext (Category.id_comp f) ((compose_id_left (Z := Y) (one X.raw n) a).trans
+    (heq_of_eq (one_mul (X := X.raw) (Y := (pull S f).obj Y.raw) a)))
 
 private theorem tagged_comp_id (X Y : Point S) :
     (ρ_ (tagged X Y)).inv ≫ _ ◁ taggedId Y ≫ taggedComp X Y Y = 𝟙 _ := by
   ext n ⟨f, a⟩
-  refine Sigma.ext (Category.comp_id f) ?_
-  let b := (retarget Y.raw (unit_target Y)).app n (one Y.raw n)
-  refine (compose_heq (X := X) (Y := Y) (Z := Y) (f := f) (g := 𝟙 _) a b).trans ?_
-  refine HEq.trans ?_ (heq_of_eq (mul_one (X := X.raw) (Y := (pull S f).obj Y.raw) a))
-  refine mul_heq rfl rfl (congrArg (pull S f).obj (unit_target Y).symm) HEq.rfl ?_
-  exact (act_heq (F := pull S f) (X := Y.raw) (a := b) (a' := one Y.raw n)
-    rfl (unit_target Y).symm (retarget_heq _ _)).trans
-      (heq_of_eq (act_one (pull S f) Y.raw n))
+  refine Sigma.ext (Category.comp_id f) ((compose_id_right (X := X) a (one Y.raw n)).trans ?_)
+  rw [act_one]
+  exact heq_of_eq (mul_one (X := X.raw) (Y := (pull S f).obj Y.raw) a)
 
 private theorem tagged_assoc (X Y Z W : Point S) :
     (α_ (tagged X Y) (tagged Y Z) (tagged Z W)).inv ≫
@@ -365,26 +379,30 @@ private def injectTag (X Y : Point S) (f : X.base ⟶ Y.base) :
   app _ := ↾fun a => ⟨f, a⟩
   naturality _ _ _ := by ext x; rfl
 
-private instance (X Y : Point S) (f : X.base ⟶ Y.base) : Mono (injectTag X Y f) := by
-  constructor
-  intro K a b h
-  ext n x
-  have q := ConcreteCategory.congr_hom (NatTrans.congr_app h n) x
-  change Sigma.mk (β := fun f => (space X Y f).obj n) f (a.app n x) = ⟨f, b.app n x⟩ at q
-  exact eq_of_heq (Sigma.mk.inj q).2
+/-- The inclusion of the summand of an algebra arrow `f` is injective in every degree. -/
+private theorem injectTag_injective (f : X.base ⟶ Y.base) :
+    Function.Injective ((injectTag X Y f).app n) :=
+  fun _ _ h => eq_of_heq (Sigma.mk.inj h).2
+
+private instance (X Y : Point S) (f : X.base ⟶ Y.base) : Mono (injectTag X Y f) where
+  right_cancellation _ _ h := by
+    ext n x
+    exact injectTag_injective f (ConcreteCategory.congr_hom (NatTrans.congr_app h n) x)
+
+/-- A simplex of `tagged X Y` whose algebra arrow is `f` lies in the summand of `f`. -/
+private theorem exists_injectTag (t : (tagged X Y).obj n) (f : X.base ⟶ Y.base) (h : t.1 = f) :
+    ∃ w, (injectTag X Y f).app n w = t := by
+  subst f
+  exact ⟨t.2, rfl⟩
 
 private theorem factor {K : SSet.{u}} (a : K ⟶ tagged X Y) (f : X.base ⟶ Y.base)
     (h : ∀ n x, (a.app n x).1 = f) :
     ∃ b : K ⟶ space X Y f, b ≫ injectTag X Y f = a := by
-  have ex (n) (x : K.obj n) : ∃ y, (injectTag X Y f).app n y = a.app n x := by
-    have := h n x
-    subst f
-    exact ⟨_, rfl⟩
-  choose b hb using ex
+  choose b hb using fun n x => exists_injectTag (a.app n x) f (h n x)
   refine ⟨{ app := fun n => ↾(b n), naturality := ?_ }, ?_⟩
   · intro i j θ
     ext x
-    apply (mono_iff_injective ((injectTag X Y f).app j)).mp inferInstance
+    apply injectTag_injective f
     change (injectTag X Y f).app j (b j (K.map θ x)) =
       (injectTag X Y f).app j ((space X Y f).map θ (b i x))
     rw [hb, a.naturality_apply, (injectTag X Y f).naturality_apply, hb]
@@ -469,32 +487,33 @@ private abbrev value (a : Simplex S m) (p : Ch.{u} i j n) :
     (tagged (pt (a.obj (vx i))) (pt (a.obj (vx j)))).obj n :=
   (a.map (vx i) (vx j)).app n p
 
-private theorem tag_change (a : Simplex S m) {d : SimplexCategoryᵒᵖ} (θ : n ⟶ d)
-    (p : Ch.{u} i j n) :
-    (value a (((vx i ⟶[SSet.{u}] vx j)).map θ p)).1 = (value a p).1 := by
-  exact congrArg Sigma.fst ((a.map (vx i) (vx j)).naturality_apply θ p)
-
 private abbrev edgeTag (a : Simplex S m) (h : i ≤ j) :=
   (value a (fullPath h (op ⦋0⦌))).1
 
-/-- Every path includes into the full interval. This connects all vertices of the
-path space, so the algebra arrow is independent of the chosen chain. -/
-private theorem value_tag (a : Simplex S m) (h : i ≤ j) (p : Ch.{u} i j n) :
-    (value a p).1 = edgeTag a h := by
+/-- For `i ≤ j`, every path includes into the full interval. This connects all vertices of the
+path space, so the algebra arrow of a map `v` from it is independent of the chosen chain. -/
+private theorem path_tag (v : (vx.{u} i ⟶[SSet.{u}] vx j) ⟶ tagged X Y) (h : i ≤ j)
+    (p : Ch.{u} i j n) : (v.app n p).1 = (v.app _ (fullPath h (op ⦋0⦌))).1 := by
   let r : p.obj 0 ⟶ (fullPath.{u} h (op ⦋0⦌)).obj 0 := InducedCategory.homMk
     (homOfLE (by
       change (p.obj 0).I ⊆ (Path.Icc (show ULift.up.{u} i ≤ ULift.up.{u} j from h)).I
       rw [Path.Icc_I]
       exact fun t ht => ⟨(p.obj 0).left_le _ ht, (p.obj 0).le_right _ ht⟩))
   let e : Ch.{u} i j (op ⦋1⦌) := ComposableArrows.mk₁ r
-  have h₀ := tag_change a (SimplexCategory.δ (1 : Fin 2)).op e
-  have h₁ := tag_change a (SimplexCategory.δ (0 : Fin 2)).op e
-  have hp := tag_change a (SimplexCategory.const ⦋0⦌ n.unop 0).op p
-  refine hp.symm.trans (Eq.trans ?_ (h₀.trans (h₁.symm.trans ?_)))
-  · exact congrArg (fun q : Ch.{u} i j (op ⦋0⦌) => (value a q).1)
-      (ComposableArrows.ext₀ rfl)
-  · exact congrArg (fun q : Ch.{u} i j (op ⦋0⦌) => (value a q).1)
-      (ComposableArrows.ext₀ rfl)
+  have tag {n d} (θ : n ⟶ d) (p : Ch.{u} i j n) :
+      (v.app d ((vx i ⟶[SSet.{u}] vx j).map θ p)).1 = (v.app n p).1 :=
+    congrArg Sigma.fst (v.naturality_apply θ p)
+  have h₀ := tag (SimplexCategory.δ (1 : Fin 2)).op e
+  have h₁ := tag (SimplexCategory.δ (0 : Fin 2)).op e
+  have hp := tag (SimplexCategory.const ⦋0⦌ n.unop 0).op p
+  refine hp.symm.trans (Eq.trans ?_ (h₀.trans (h₁.symm.trans ?_))) <;>
+    exact congrArg (fun q : Ch.{u} i j (op ⦋0⦌) => (v.app _ q).1) (ComposableArrows.ext₀ rfl)
+
+/-- For `i ≤ j`, the algebra arrow of a simplex on a path chain from `i` to `j` is its arrow
+on the full interval. -/
+private theorem value_tag (a : Simplex S m) (h : i ≤ j) (p : Ch.{u} i j n) :
+    (value a p).1 = edgeTag a h :=
+  path_tag (a.map (vx i) (vx j)) h p
 
 private def project (a : Simplex S m) : ComposableArrows (SAlg k) m where
   obj i := (pt (a.obj (vx i))).base
@@ -522,29 +541,18 @@ private def projection (S : AffineScalarSystem N) :
     exact value_tag a (θ.unop.toOrderHom.monotone (leOfHom h))
       (act F (X := vx i) (Y := vx j) (fullPath (leOfHom h) (op ⦋0⦌)))
 
-/-- The first and last faces give the data required by `ComposableArrows.ext_succ`. -/
+/-- For `0 < i < m + 2`, the horn contains the spine, which determines a simplex of a nerve, so
+maps to the nerve that agree on the horn are equal. -/
 private theorem inner_unique {i : Fin (m + 3)} (h₀ : 0 < i) (h₁ : i < Fin.last _)
     {a b : Δ[m + 2] ⟶ nerve (SAlg k)} (h : Λ[m + 2, i].ι ≫ a = Λ[m + 2, i].ι ≫ b) :
     a = b := by
-  have face (j : Fin (m + 3)) (hj : j ≠ i) :
-      (nerve (SAlg k)).δ j (yonedaEquiv a) = (nerve (SAlg k)).δ j (yonedaEquiv b) := by
-    apply yonedaEquiv.symm.injective
-    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, ← stdSimplex.δ_comp_yonedaEquiv_symm,
-      Equiv.symm_apply_apply, Equiv.symm_apply_apply, ← horn.ι_ι i j hj,
-      Category.assoc, Category.assoc, h]
-  have hl := face (Fin.last _) h₁.ne'
-  have δl (x : ComposableArrows (SAlg k) (m + 2)) :
-      (nerve (SAlg k)).δ (Fin.last _) x = x.δlast := by
-    have e : (SimplexCategory.toCat.map (SimplexCategory.δ (Fin.last (m + 2)))).toFunctor =
-        Fin.castSuccFunctor (m + 2) := by
-      refine CategoryTheory.Functor.ext (fun i => ?_) (by intros; rfl)
-      exact Fin.succAbove_last_apply _
-    exact congrArg (fun G => G ⋙ x) e
-  rw [δl, δl] at hl
-  refine yonedaEquiv.injective (ComposableArrows.ext_succ
-    (CategoryTheory.Functor.congr_obj hl 0) (face 0 h₀.ne) ?_)
-  exact CategoryTheory.Functor.congr_hom hl (homOfLE (show (0 : Fin (m + 2)) ≤ 1 from
-    Fin.zero_le _))
+  apply yonedaEquiv.injective
+  apply (StrictSegal.ofIsStrictSegal (nerve (SAlg k))).spineInjective
+  have spine (c : Δ[m + 2] ⟶ nerve (SAlg k)) : (nerve (SAlg k)).spine _ (yonedaEquiv c) =
+      (horn.spineId i h₀ h₁).map (Λ[m + 2, i].ι ≫ c) := by
+    ext j
+    exact (c.naturality_apply _ _).symm
+  exact (spine a).trans ((congrArg (horn.spineId i h₀ h₁).map h).trans (spine b).symm)
 
 /-- Apply `Quasicategory.hornFilling` upstairs and `inner_unique` downstairs. -/
 private theorem projection_inner (S : AffineScalarSystem N) : InnerFibration (projection S) := by
@@ -584,22 +592,13 @@ private theorem vertical_comp (a : At U V n) (b : At V T n) :
     (vertical S U T).app n (mul a b) =
       mul (X := over S U) (Y := over S V) (Z := over S T)
         ((vertical S U V).app n a) ((vertical S V T).app n b) := by
-  symm
-  refine Sigma.ext (Category.id_comp (𝟙 A)) ?_
-  let a' := (verticalIso S U V).hom.app n a
-  let b' := (verticalIso S V T).hom.app n b
-  refine (compose_heq (X := pt (over S U)) (Y := pt (over S V)) (Z := pt (over S T))
-    (f := 𝟙 A) (g := 𝟙 A) a' b').trans ?_
-  refine HEq.trans ?_ (vert_heq S (U := U) (V := T) (mul a b)).symm
-  have p : (pull S (𝟙 A)).obj ((pull S (𝟙 A)).obj (forgetFibre T)) = forgetFibre T := by
-    rw [pull_id]
-    rfl
-  refine mul_heq (X := forgetFibre U) (X' := forgetFibre U)
-    (Y' := forgetFibre V) (Z' := forgetFibre T) (a' := a) (b' := b) rfl
-    (unit_target (pt (over S V))).symm p (vert_heq S (U := U) (V := V) a) ?_
-  exact act_heq (F := pull S (𝟙 A)) (G := EnrichedFunctor.id SSet (Raw N A))
-    (X := forgetFibre V) (Z' := forgetFibre T) (a := b') (a' := b) (pull_id S A)
-    (unit_target (pt (over S T))).symm (vert_heq S (U := V) (V := T) b)
+  refine (Sigma.ext (Category.id_comp (𝟙 A)) ?_).symm
+  refine (compose_id_left (U := U) (V := V) (Z := pt (over S T)) (f := 𝟙 A) a
+    ((verticalIso S V T).hom.app n b)).trans
+      (HEq.trans ?_ (vert_heq S (U := U) (V := T) (mul a b)).symm)
+  exact mul_heq (X := forgetFibre U) (Y := forgetFibre V) (X' := forgetFibre U)
+    (Y' := forgetFibre V) (Z' := forgetFibre T) (a := a) (a' := a) (b' := b) rfl rfl
+    (unit_target (pt (over S T))).symm HEq.rfl (vert_heq S (U := V) (V := T) b)
 
 private def includeFibre (A : SAlg k) : EnrichedFunctor SSet (Fibre N A) (Total S) where
   obj := over S
@@ -736,8 +735,8 @@ private instance (S : AffineScalarSystem N) (A : SAlg k) : IsIso (realize S A) :
 
 end FibreEquivalence
 
-/-- Use the actual isomorphism of fibres on functor cores and the realized
-criterion `isWeakHomotopyEquivalence_iff_bijective`. -/
+/-- Use the actual isomorphism of fibres on functor cores and the homotopy
+equivalence it induces on realizations. -/
 private theorem realize_weak (S : AffineScalarSystem N) (A : SAlg k) :
     CategoricalWeakEquivalence (realize S A) := by
   intro Z _
@@ -748,18 +747,8 @@ private theorem realize_weak (S : AffineScalarSystem N) (A : SAlg k) :
   have : IsIso (coreMap f) :=
     ⟨coreMap (inv f), by rw [← coreMap_comp, IsIso.hom_inv_id, coreMap_id],
       by rw [← coreMap_comp, IsIso.inv_hom_id, coreMap_id]⟩
-  let g := SSet.toTop.map (coreMap f)
-  apply (SimplicialDerivedModels.isWeakHomotopyEquivalence_iff_bijective g).mpr
-  refine ⟨?_, fun x n => HomotopyGroup.mapOfEqMonoidHom_bijective_of_homotopyEquiv
-    (TopCat.homeoOfIso (asIso g)).toHomotopyEquiv n x⟩
-  apply Function.bijective_iff_has_inverse.mpr
-  refine ⟨TopCat.zerothHomotopyMap (inv g), ?_, ?_⟩
-  · intro x
-    rw [← TopCat.zerothHomotopyMap_comp_apply, IsIso.hom_inv_id,
-      TopCat.zerothHomotopyMap_id_apply]
-  · intro x
-    rw [← TopCat.zerothHomotopyMap_comp_apply, IsIso.inv_hom_id,
-      TopCat.zerothHomotopyMap_id_apply]
+  exact SimplicialDerivedModels.IsWeakHomotopyEquivalence.ofEquiv
+    (TopCat.homeoOfIso (asIso (SSet.toTop.map (coreMap f)))).toHomotopyEquiv
 
 section Adjunction
 
@@ -886,46 +875,22 @@ private theorem vertical_cross (a : At U V n) (b : At V T n) :
     (cross S f U T).app n (mul a b) =
       mul (X := over S U) (Y := over S V) (Z := dest S f T)
         ((vertical S U V).app n a) ((cross S f V T).app n b) := by
-  symm
-  refine Sigma.ext (Category.id_comp f) ?_
-  let a' := (verticalIso S U V).hom.app n a
-  let b' := crossVal S f b
-  let P := forgetFibre ((push S f).obj T)
-  refine (compose_heq (X := pt (over S U)) (Y := pt (over S V)) (Z := pt (dest S f T))
-    (f := 𝟙 A) (g := f) a' b').trans ?_
-  change HEq _ (crossVal S f (mul a b))
-  unfold crossVal
-  rw [act_mul]
-  refine HEq.trans ?_ (heq_of_eq (adj_source S f (U := U) (V := V) (P := P) a
-    (act (push S f) b)).symm)
-  have p : (pull S (𝟙 A)).obj ((pull S f).obj P) = (pull S f).obj P := by
-    rw [pull_id]
-    rfl
-  refine mul_heq rfl (unit_target (pt (over S V))).symm p (vert_heq S (U := U) (V := V) a) ?_
-  exact act_heq (F := pull S (𝟙 A)) (G := EnrichedFunctor.id SSet (Raw N A))
-    (X := forgetFibre V) (a := b') (a' := b') (pull_id S A) rfl HEq.rfl
+  refine (Sigma.ext (Category.id_comp f) ?_).symm
+  refine (compose_id_left (Z := pt (dest S f T)) a (crossVal S f b)).trans (heq_of_eq ?_)
+  exact (adj_source S f (U := U) (V := V) (P := forgetFibre ((push S f).obj T)) a
+    (act (push S f) b)).symm.trans (congrArg _ (act_mul (push S f) a b).symm)
 
 private theorem cross_vertical (a : At U V n) (b : At V T n) :
     (cross S f U T).app n (mul a b) =
       mul (X := over S U) (Y := dest S f V) (Z := dest S f T)
         ((cross S f U V).app n a)
         ((vertical S ((push S f).obj V) ((push S f).obj T)).app n (act (push S f) b)) := by
-  symm
-  refine Sigma.ext (Category.comp_id f) ?_
-  let a' := crossVal S f a
-  let b' := (verticalIso S ((push S f).obj V) ((push S f).obj T)).hom.app n (act (push S f) b)
-  refine (compose_heq (X := pt (over S U)) (Y := pt (dest S f V)) (Z := pt (dest S f T))
-    (f := f) (g := 𝟙 B) a' b').trans ?_
-  change HEq _ (crossVal S f (mul a b))
-  unfold crossVal
-  rw [act_mul]
-  refine HEq.trans ?_ (heq_of_eq (adj_target S f (U := U)
-    (P := forgetFibre ((push S f).obj V)) (Q := forgetFibre ((push S f).obj T))
-    (act (push S f) a) (act (push S f) b)).symm)
-  have p := (unit_target (pt (dest S f T))).symm
-  refine mul_heq rfl rfl (congrArg (pull S f).obj p) HEq.rfl ?_
-  exact act_heq (F := pull S f) (X := forgetFibre ((push S f).obj V))
-    (a := b') (a' := act (push S f) b) rfl p (vert_heq S (act (push S f) b))
+  refine (Sigma.ext (Category.comp_id f) ?_).symm
+  refine (compose_id_right (X := pt (over S U)) (crossVal S f a) (act (push S f) b)).trans
+    (heq_of_eq ?_)
+  exact (adj_target S f (U := U) (P := forgetFibre ((push S f).obj V))
+    (Q := forgetFibre ((push S f).obj T)) (act (push S f) a) (act (push S f) b)).symm.trans
+      (congrArg _ (act_mul (push S f) a b).symm)
 
 private def unitIso (U : Fibre N A) (Z : Total S) (g : B ⟶ (pt Z).base) :
     space (pt (dest S f U)) (pt Z) g ≅ space (pt (over S U)) (pt Z) (f ≫ g) :=
@@ -1028,11 +993,7 @@ private def transport : native N A ⊗ (Δ[1] : SSet.{u + 1}) ⟶ SimplicialNerv
   naturality n d θ := by
     apply ConcreteCategory.hom_ext
     rintro ⟨a, t⟩
-    refine EnrichedFunctor.ext SSet (fun _ => rfl) ?_
-    intro x y
-    rw [eqToHom_refl, Category.comp_id]
-    ext n p
-    rfl
+    exact ext_arrMap fun _ _ => rfl
 
 private theorem transport_base (n : SimplexCategoryᵒᵖ) (a : (native N A).obj n)
     (t : (Δ[1] : SSet.{u + 1}).obj n) :
@@ -1054,11 +1015,7 @@ private theorem transport_source :
   apply ConcreteCategory.hom_ext
   intro a
   rw [simplicialNerveMap_app]
-  refine EnrichedFunctor.ext SSet (fun _ => rfl) ?_
-  intro x y
-  rw [eqToHom_refl, Category.comp_id]
-  ext n p
-  rfl
+  exact ext_arrMap fun _ _ => rfl
 
 private theorem transport_target :
     parameterAt _ 1 ≫ transport S f =
@@ -1070,11 +1027,7 @@ private theorem transport_target :
   intro a
   simp only [NatTrans.comp_app, ConcreteCategory.comp_apply]
   erw [simplicialNerveMap_app, simplicialNerveMap_app]
-  refine EnrichedFunctor.ext SSet (fun _ => rfl) ?_
-  intro x y
-  rw [eqToHom_refl, Category.comp_id]
-  ext n p
-  rfl
+  exact ext_arrMap fun _ _ => rfl
 
 end Transport
 
@@ -1241,6 +1194,10 @@ private abbrev times (p : Ch.{u} i j n) (q : Ch.{u} j l n) : Ch.{u} i l n :=
 private abbrev ident (i : Fin (m + 1)) (n : SimplexCategoryᵒᵖ) : Ch.{u} i i n :=
   one (vx i) n
 
+/-- The only chain of paths from a vertex `i` to itself is the identity. -/
+private theorem ch_loop (p : Ch.{u} i i n) : p = ident i n :=
+  nerve.ext_of_isThin (funext fun _ => Subsingleton.elim _ _)
+
 /-- Apply `Path.le` to the first path of a chain. -/
 private theorem ch_le (p : Ch.{u} i j n) : i ≤ j :=
   (ULift.up_le.{0, u}).mp (p.obj 0).le
@@ -1403,6 +1360,11 @@ private theorem miss_right (p : Ch.{u} i j n) (h : Miss p l) : j ≠ l := by
   rintro rfl
   exact h 0 (p.obj 0).right
 
+/-- A vertex omitted by a composite is omitted by both factors. -/
+private theorem miss_times {t : Fin (m + 1)} {p : Ch.{u} i j n} {q : Ch.{u} j l n}
+    (h : Miss (times p q) t) : Miss p t ∧ Miss q t :=
+  ⟨fun b hb => h b (Or.inl hb), fun b hb => h b (Or.inr hb)⟩
+
 private theorem exists_val (p : Ch.{u} x y n) (h : Given p) :
     ∃ v : At (obj a x) (obj a y) n,
       ∀ l (hl : l ≠ 0), Miss p l → HEq v (value (sample a (face l hl)) p) := by
@@ -1443,8 +1405,7 @@ private theorem get_mul (p : Ch.{u} x y n) (q : Ch.{u} y z n) (h : Given (times 
     (hp : Given p) (hq : Given q) :
     get a (times p q) h = mul (get a p hp) (get a q hq) := by
   obtain ⟨j, hj, hm⟩ := h
-  have pj : Miss p j := fun t ht => hm t (Or.inl ht)
-  have qj : Miss q j := fun t ht => hm t (Or.inr ht)
+  obtain ⟨pj, qj⟩ := miss_times hm
   apply eq_of_heq
   refine (get_face a _ _ hj hm).trans ?_
   refine (heq_of_eq (act_mul (sample a (face j hj))
@@ -1463,38 +1424,37 @@ private theorem get_id (x : Fin (r + 3)) (h : Given (ident.{u} x n)) :
 
 private abbrev shapeMap (s : Shape.{u} r m) := (stdSimplex.objEquiv s.val).toOrderHom
 
-private theorem img_given (s : Shape.{u} r m) (p : Ch.{u} i j n) : Given (img (shapeMap s) p) := by
-  obtain ⟨l, hl, h⟩ := (mem_horn_iff_notMem_range _ _).mp s.property
-  refine ⟨l, hl, fun t ht => ?_⟩
-  obtain ⟨w, _, e⟩ := (mem_img _ _ _ _).mp ht
-  exact h ⟨w, e⟩
+/-- A vertex `l` outside the range of the simplex `s` is omitted by the image of every chain. -/
+private theorem img_miss (s : Shape.{u} r m) (p : Ch.{u} i j n) {l : Fin (r + 3)}
+    (h : l ∉ Set.range s.val) : Miss (img (shapeMap s) p) l := fun _ ht =>
+  let ⟨w, _, e⟩ := (mem_img _ _ _ _).mp ht
+  h ⟨w, e⟩
+
+private theorem img_given (s : Shape.{u} r m) (p : Ch.{u} i j n) : Given (img (shapeMap s) p) :=
+  let ⟨l, hl, h⟩ := (mem_horn_iff_notMem_range _ _).mp s.property
+  ⟨l, hl, img_miss s p h⟩
 
 private theorem get_img (s : Shape.{u} r m) (p : Ch.{u} i j n) :
     HEq (get a (img (shapeMap s) p) (img_given s p)) (value (sample a s) p) := by
   obtain ⟨l, hl, h⟩ := (mem_horn_iff_notMem_range _ _).mp s.property
-  have pl : Miss (img (shapeMap s) p) l := by
-    intro t ht
-    obtain ⟨w, _, e⟩ := (mem_img _ _ _ _).mp ht
-    exact h ⟨w, e⟩
   have he : s = pre (face l hl) (shapeMap s) :=
     pre_eq fun w => (clamp_fixed (fun e => h ⟨w, e⟩)).symm
-  refine (get_face a _ _ hl pl).trans ?_
+  refine (get_face a _ _ hl (img_miss s p h)).trans ?_
   have he' := (congrArg (sample a) he).trans (sample_pre a (face l hl) (shapeMap s))
   rw [he']
   rfl
 
-/-- Use `EnrichedFunctor.ext` with pointwise heterogeneous equality on path chains. -/
+/-- Use `ext_arrMap` with pointwise heterogeneous equality on path chains. -/
 private theorem val_ext {a b : Simplex S m}
     (ho : ∀ i, a.obj (vx i) = b.obj (vx i))
     (hm : ∀ {i j n} (p : Ch.{u} i j n), HEq (value a p) (value b p)) : a = b := by
-  refine EnrichedFunctor.ext SSet (fun x => ho x.as.down) ?_
-  rintro ⟨⟨i⟩⟩ ⟨⟨j⟩⟩
-  ext n p
-  have cast {I J : SSet.{u}} (e : I = J) {x : I.obj n} {y : J.obj n} (h : HEq x y) :
-      (eqToHom e).app n x = y := by
-    subst J
-    exact eq_of_heq h
-  exact cast _ (hm p)
+  refine ext_arrMap ?_
+  rintro n ⟨⟨⟨i⟩⟩, ⟨⟨j⟩⟩, p⟩
+  have pack {X Y X' Y' : Total S} (hX : X = X') (hY : Y = Y') {x : At X Y n} {y : At X' Y' n}
+      (h : HEq x y) : (⟨X, Y, x⟩ : Arr (Total S) n) = ⟨X', Y', y⟩ := by
+    subst X' Y'
+    rw [eq_of_heq h]
+  exact pack (ho i) (ho j) (hm p)
 
 private theorem on_horn (F : Simplex S (r + 2))
     (ho : ∀ x, F.obj (vx x) = obj a x)
@@ -1587,59 +1547,37 @@ private theorem ch_left (p : Ch.{u} i j n) {b z} (h : ULift.up z ∈ (p.obj b).I
 private theorem ch_right (p : Ch.{u} i j n) {b z} (h : ULift.up z ∈ (p.obj b).I) : z ≤ j :=
   (p.obj b).le_right _ h
 
-/-- The membership form of `SimplicialThickening.comp_I` at each vertex of a chain. -/
-private theorem times_mem (p : Ch.{u} i j n) (q : Ch.{u} j l n) (b z) :
-    ULift.up z ∈ ((times p q).obj b).I ↔
-      ULift.up z ∈ (p.obj b).I ∨ ULift.up z ∈ (q.obj b).I := Iff.rfl
-
 /-- Specialize `mul_assoc` to the composition of path chains. -/
 private theorem times_assoc (p : Ch.{u} i j n) (q : Ch.{u} j l n) (w : Ch.{u} l t n) :
     times (times p q) w = times p (times q w) :=
   mul_assoc (X := vx i) (Y := vx j) (Z := vx l) (T := vx t) p q w
 
+/-- The form of `exists_comp_eq` for a chain between fixed vertices whose paths all contain `l`. -/
 private theorem split_at (p : Ch.{u} i j n) (h : Via p l) :
     ∃ (q : Ch.{u} i l n) (w : Ch.{u} l j n), times q w = p := by
-  let a (b : Fin (n.unop.len + 1)) : SimplicialThickening.Path (ULift.up.{u} i) (ULift.up l) := {
-    I := (p.obj b).I ∩ Set.Iic (ULift.up l)
-    left := ⟨(p.obj b).left, (p.obj b).left_le _ (h b)⟩
-    right := ⟨h b, Set.mem_Iic.mpr le_rfl⟩
-    left_le _ e := (p.obj b).left_le _ e.1
-    le_right _ e := e.2 }
-  let c (b : Fin (n.unop.len + 1)) : SimplicialThickening.Path (ULift.up.{u} l) (ULift.up j) := {
-    I := (p.obj b).I ∩ Set.Ici (ULift.up l)
-    left := ⟨h b, Set.mem_Ici.mpr le_rfl⟩
-    right := ⟨(p.obj b).right, (p.obj b).le_right _ (h b)⟩
-    left_le _ e := e.2
-    le_right _ e := (p.obj b).le_right _ e.1 }
-  have ha : Monotone fun b => (a b).I :=
-    fun _ _ e _ f => ⟨monotone_chain p e f.1, f.2⟩
-  have hc : Monotone fun b => (c b).I :=
-    fun _ _ e _ f => ⟨monotone_chain p e f.1, f.2⟩
-  refine ⟨chainMk a ha, chainMk c hc, ch_ext fun b z => ?_⟩
-  simp only [times_mem, chainMk_obj, a, c, Set.mem_inter_iff, Set.mem_Iic, Set.mem_Ici,
-    ULift.up_le]
-  exact ⟨fun e => e.elim And.left And.left,
-    fun e => (le_total z l).imp (And.intro e) (And.intro e)⟩
+  obtain ⟨⟨x, ⟨⟨_⟩⟩, q⟩, ⟨y, z, w⟩, hy, hl, e⟩ :=
+    exists_comp_eq ⟨vx i, vx j, p⟩ (k := ULift.up l) h
+  obtain rfl := hy
+  obtain rfl := congrArg ULift.down hl
+  rw [Arr.comp_mk] at e
+  obtain rfl : x = vx i := congrArg Sigma.fst e
+  obtain rfl : z = vx j := congrArg (fun a => a.2.1) e
+  exact ⟨q, w, Arr.mk_injective e⟩
 
-private theorem times_inj {p p' : Ch.{u} i j n} {q q' : Ch.{u} j l n}
-    (h : times p q = times p' q') : p = p' ∧ q = q' := by
-  have e (b z) := (times_mem p q b z).symm.trans
-    ((iff_of_eq (congrArg (fun c => ULift.up z ∈ (c.obj b).I) h)).trans (times_mem p' q' b z))
-  constructor
-  · apply ch_ext
-    intro b z
-    rcases lt_trichotomy z j with hl | rfl | hl
-    · exact (or_iff_left (fun a => hl.not_ge (ch_left q a))).symm.trans
-        ((e b z).trans (or_iff_left (fun a => hl.not_ge (ch_left q' a))))
-    · exact iff_of_true (p.obj b).right (p'.obj b).right
-    · exact iff_of_false (fun a => hl.not_ge (ch_right p a)) (fun a => hl.not_ge (ch_right p' a))
-  · apply ch_ext
-    intro b z
-    rcases lt_trichotomy z j with hl | rfl | hl
-    · exact iff_of_false (fun a => hl.not_ge (ch_left q a)) (fun a => hl.not_ge (ch_left q' a))
-    · exact iff_of_true (q.obj b).left (q'.obj b).left
-    · exact (or_iff_right (fun a => hl.not_ge (ch_right p a))).symm.trans
-        ((e b z).trans (or_iff_right (fun a => hl.not_ge (ch_right p' a))))
+/-- The form of `exists_comp_eq_comp` for two factorizations at `j ≤ l` of the same chain
+between fixed vertices. -/
+private theorem split_refine {p : Ch.{u} i j n} {q : Ch.{u} j t n} {p' : Ch.{u} i l n}
+    {q' : Ch.{u} l t n} (h : j ≤ l) (e : times p q = times p' q') :
+    ∃ w : Ch.{u} j l n, times p w = p' ∧ times w q' = q := by
+  obtain ⟨⟨_, _, w⟩, hx, hy, e₁, e₂⟩ := exists_comp_eq_comp
+    (u₁ := ⟨vx i, vx j, p⟩) (u₂ := ⟨vx j, vx t, q⟩) (v₁ := ⟨vx i, vx l, p'⟩)
+    (v₂ := ⟨vx l, vx t, q'⟩) rfl rfl (by
+      rw [Arr.comp_mk, Arr.comp_mk]
+      exact congrArg (fun a : Ch.{u} i t n => (⟨vx i, vx t, a⟩ : Arr _ n)) e) (ULift.up_le.mpr h)
+  obtain rfl := hx
+  obtain rfl := hy
+  rw [Arr.comp_mk] at e₁ e₂
+  exact ⟨w, Arr.mk_injective e₁, Arr.mk_injective e₂⟩
 
 variable {x y z : Fin (r + 3)}
 
@@ -1666,18 +1604,8 @@ private theorem split_agree (hi : 1 < x) (hi' : x < last r) (hj : 1 < y) (hj' : 
       mul (get a p' (before p' hj')) (get a q' (after q' hj)) := by
   wlog h : x ≤ y generalizing x y
   · exact (this hj hj' hi hi' p' q' p q e.symm (le_of_not_ge h)).symm
-  rcases h.eq_or_lt with rfl | hxy
-  · obtain ⟨rfl, rfl⟩ := times_inj e
-    rfl
-  have hv : Via q y := by
-    intro b
-    have he : ULift.up y ∈ ((times p' q').obj b).I := Or.inl (p'.obj b).right
-    rw [← e, times_mem] at he
-    exact he.resolve_left (fun t => hxy.not_ge (ch_right p t))
-  obtain ⟨u, w, rfl⟩ := split_at q hv
-  rw [← times_assoc] at e
-  obtain ⟨rfl, rfl⟩ := times_inj e
-  rw [get_mul a u w _ (before _ hj') (after _ hj), get_mul a p u _ (before _ hi') (before _ hj'),
+  obtain ⟨w, rfl, rfl⟩ := split_refine h e
+  rw [get_mul a w q' _ (after _ hi) (after _ hj), get_mul a p w _ (before _ hi') (after _ hi),
     mul_assoc]
 
 private def Matches (p : Ch.{u} 0 (last r) n) (v : At (obj a 0) (obj a (last r)) n) : Prop :=
@@ -1735,35 +1663,25 @@ private theorem rim_label (p : Ch.{u} 0 (last r) n) (h : Rim p) :
     change label (get a q (before _ hx')) ≫ label (get a w (after _ hx)) = _
     rw [get_label a b sq, get_label a b sq, route_comp]
 
-/-- Extend the prescribed part of the long mapping cube inside its algebra summand. -/
+/-- Extend the prescribed part of the long mapping cube. The extension stays in one algebra
+summand, since the algebra arrow of a map from the cube is constant. -/
 private theorem fill_front :
     ∃ v : Cube.{u} 0 (last r) ⟶ space (pt (obj a 0)) (pt (obj a (last r)))
         (route a b sq (Fin.zero_le (last r))),
       ∀ {n} (p : Ch.{u} 0 (last r) n) (h : Rim p),
         (injectTag (pt (obj a 0)) (pt (obj a (last r))) (route a b sq (Fin.zero_le (last r)))).app n
           (v.app n p) = rimVal a p h := by
-  let X := pt (obj a 0)
-  let Y := pt (obj a (last r))
-  let f := route a b sq (Fin.zero_le (last r))
-  have ex {n} (p : Ch.{u} 0 (last r) n) (h : Rim p) :
-      ∃ w, (injectTag X Y f).app n w = rimVal a p h := by
-    change ∃ w, (injectTag X Y f).app n w = (show (tagged X Y).obj n from rimVal a p h)
-    have e : ∀ t : (tagged X Y).obj n, t.1 = f → ∃ w, (injectTag X Y f).app n w = t := by
-      rintro ⟨g, t⟩ h
-      change g = f at h
-      subst g
-      exact ⟨t, rfl⟩
-    exact e _ (rim_label a b sq p h)
-  let part {n} (p : Ch.{u} 0 (last r) n) (h : Rim p) := (ex p h).choose
-  have hu {n d} (θ : n ⟶ d) (p : Ch.{u} 0 (last r) n) (h : Rim p)
-      (h' : Rim (reindex θ p)) :
-      part (reindex θ p) h' = (space X Y f).map θ (part p h) := by
-    apply (mono_iff_injective ((injectTag X Y f).app d)).mp inferInstance
-    rw [(injectTag X Y f).naturality_apply]
-    exact (ex _ h').choose_spec.trans ((rim_natural a θ p h h').trans
-      (congrArg ((tagged X Y).map θ) (ex _ h).choose_spec.symm))
-  obtain ⟨v, hv⟩ := extend_rim (@part) (@hu)
-  exact ⟨v, fun p h => by rw [hv p h]; exact (ex _ h).choose_spec⟩
+  have := tagged_kan (pt (obj a 0)) (pt (obj a (last r)))
+  obtain ⟨v, hv⟩ := extend_rim (W := tagged (pt (obj a 0)) (pt (obj a (last r))))
+    (fun p h => rimVal a p h) (fun θ p h h' => rim_natural a θ p h h')
+  let q := dual (fullPath.{u} (Fin.zero_le (last r)) (op ⦋0⦌))
+  have hq : Rim q := (rim_dual _).mpr ((CategoricalSource.mem_hornPaths_iff _ _).mpr (Or.inr
+    ⟨ULift.up 1, ULift.up_lt.mpr Fin.zero_lt_one, ULift.up_lt.mpr (Fin.one_lt_last (n := r + 1)),
+      (Path.Icc_I _).ge ⟨ULift.up_le.mpr (Fin.zero_le _), ULift.up_le.mpr (Fin.le_last _)⟩⟩))
+  obtain ⟨w, hw⟩ := factor v (route a b sq (Fin.zero_le (last r))) fun n p =>
+    (path_tag v (Fin.zero_le _) p).trans ((path_tag v (Fin.zero_le _) q).symm.trans
+      ((congrArg Sigma.fst (hv q hq)).trans (rim_label a b sq q hq)))
+  exact ⟨w, fun p h => (ConcreteCategory.congr_hom (NatTrans.congr_app hw _) p).trans (hv p h)⟩
 
 end Splitting
 
@@ -1822,20 +1740,14 @@ private theorem universal_cross (S : AffineScalarSystem N) (f : A ⟶ B) (U : Fi
     Universal (U := over S U) (V := dest S f U) (fun n => (cross S f U U).app n (one U n)) :=
   fun Z g => ⟨unitIso S f U Z g, unitIso_comp S f U Z g⟩
 
-private theorem in_label (v : At U V n) (g : (pt U).base ⟶ (pt V).base)
-    (h : label v = g) : ∃ p, (incl U V g).app n p = v := by
-  subst g
-  exact ⟨(show (tagged (pt U) (pt V)).obj n from v).2, rfl⟩
-
 private theorem cancel_step {e : ∀ n, At U V n} (he : Universal e)
     (p q : At V T n) (h : label p = label q) (eq : mul (e n) p = mul (e n) q) : p = q := by
   generalize hg : label q = g at h
-  obtain ⟨p, rfl⟩ := in_label p g h
-  obtain ⟨q, rfl⟩ := in_label q g hg
+  obtain ⟨p, rfl⟩ : ∃ w, (incl V T g).app n w = p := exists_injectTag _ g h
+  obtain ⟨q, rfl⟩ : ∃ w, (incl V T g).app n w = q := exists_injectTag _ g hg
   obtain ⟨i, hi⟩ := he T g
   rw [← hi, ← hi] at eq
-  have e' := (mono_iff_injective ((injectTag (pt U) (pt T)
-    (label (e (op ⦋0⦌)) ≫ g)).app n)).mp inferInstance eq
+  have e' := injectTag_injective (label (e (op ⦋0⦌)) ≫ g) eq
   rw [(mono_iff_injective (i.hom.app n)).mp inferInstance e']
 
 end Universal
@@ -1951,33 +1863,27 @@ private theorem piece_tail (R : Recovery a b sq) : R.piece 1 (last r) = R.tail :
 private abbrev eval (R : Recovery a b sq) (p : Ch.{u} x y n) : At (obj a x) (obj a y) n :=
   (R.piece x y).app n p
 
-private theorem eval_get (R : Recovery a b sq) (he : Universal (firstVal a))
-    (p : Ch.{u} x y n) (h : Given p) : R.eval p = get a p h := by
+/-- If the first edge is `Universal`, the assembled pieces agree with `get` on every given
+chain, and their algebra arrows are the prescribed ones. -/
+private theorem eval_spec (R : Recovery a b sq) (he : Universal (firstVal a))
+    (p : Ch.{u} x y n) :
+    (∀ h : Given p, R.eval p = get a p h) ∧ label (R.eval p) = route a b sq (ch_le p) := by
   unfold eval
   by_cases e : y = last r ∧ x = 0
   · obtain ⟨rfl, rfl⟩ := e
-    rw [piece_front, R.rim p (Or.inl h), rim_get a p _ h]
-  by_cases g : y = last r ∧ x = 1
-  · obtain ⟨rfl, rfl⟩ := g
-    rw [piece_tail, R.tail_get he p h]
-  simp only [piece, dite_eq_right e, dite_eq_right g]
-  rfl
-
-private theorem eval_label (R : Recovery a b sq) (he : Universal (firstVal a))
-    (p : Ch.{u} x y n) : label (R.eval p) = route a b sq (ch_le p) := by
-  by_cases e : y = last r ∧ x = 0
-  · obtain ⟨rfl, rfl⟩ := e
-    unfold eval
     rw [piece_front]
-    exact R.front_label p
+    exact ⟨fun h => by rw [R.rim p (Or.inl h), rim_get a p _ h], R.front_label p⟩
   by_cases g : y = last r ∧ x = 1
   · obtain ⟨rfl, rfl⟩ := g
-    unfold eval
     rw [piece_tail]
-    exact R.tail_label p
-  have hh : y = last r → x ≠ 0 ∧ x ≠ 1 :=
-    fun h => ⟨fun z => e ⟨h, z⟩, fun z => g ⟨h, z⟩⟩
-  rw [R.eval_get he p (regular hh p), get_label a b sq]
+    exact ⟨R.tail_get he p, R.tail_label p⟩
+  simp only [piece, dite_eq_right e, dite_eq_right g]
+  exact ⟨fun _ => rfl, get_label a b sq p
+    (regular (fun h => ⟨fun z => e ⟨h, z⟩, fun z => g ⟨h, z⟩⟩) p)⟩
+
+private theorem eval_get (R : Recovery a b sq) (he : Universal (firstVal a))
+    (p : Ch.{u} x y n) (h : Given p) : R.eval p = get a p h :=
+  (R.eval_spec he p).1 h
 
 private theorem eval_id (R : Recovery a b sq) (he : Universal (firstVal a)) (x : Fin (r + 3))
     (n : SimplexCategoryᵒᵖ) : R.eval (ident x n) = one (obj a x) n := by
@@ -1991,26 +1897,14 @@ private theorem eval_mul (R : Recovery a b sq) (he : Universal (firstVal a))
     (p : Ch.{u} x y n) (q : Ch.{u} y z n) :
     R.eval (times p q) = mul (R.eval p) (R.eval q) := by
   rcases (ch_le p).eq_or_lt with rfl | hxy
-  · have e : p = ident x n := ch_ext fun t r => by
-      rw [Subsingleton.elim (p.obj t) ((ident.{u} x n).obj t)]
-    have h : times p q = q := by
-      rw [e]
-      exact one_mul (X := vx x) (Y := vx z) q
-    rw [h, e, R.eval_id he, one_mul]
+  · have h : times (ident x n) q = q := one_mul (X := vx x) (Y := vx z) q
+    rw [ch_loop p, h, R.eval_id he, one_mul]
   rcases (ch_le q).eq_or_lt with rfl | hyz
-  · have e : q = ident y n := ch_ext fun t r => by
-      rw [Subsingleton.elim (q.obj t) ((ident.{u} y n).obj t)]
-    have h : times p q = p := by
-      rw [e]
-      exact mul_one (X := vx x) (Y := vx y) p
-    rw [h, e, R.eval_id he, mul_one]
+  · have h : times p (ident y n) = p := mul_one (X := vx x) (Y := vx y) p
+    rw [ch_loop q, h, R.eval_id he, mul_one]
   by_cases h : Given (times p q)
-  · have hp : Given p := by
-      obtain ⟨l, hl, e⟩ := h
-      exact ⟨l, hl, fun b hb => e b (Or.inl hb)⟩
-    have hq : Given q := by
-      obtain ⟨l, hl, e⟩ := h
-      exact ⟨l, hl, fun b hb => e b (Or.inr hb)⟩
+  · have hp : Given p := h.imp fun _ e => ⟨e.1, (miss_times e.2).1⟩
+    have hq : Given q := h.imp fun _ e => ⟨e.1, (miss_times e.2).2⟩
     rw [R.eval_get he _ h, get_mul _ _ _ _ hp hq, R.eval_get he _ hp, R.eval_get he _ hq]
   obtain rfl : z = last r := (Fin.le_last z).eq_or_lt.resolve_right
     (fun e => h (before _ e))
@@ -2055,7 +1949,7 @@ private theorem fill_base (R : Recovery a b sq) (he : Universal (firstVal a)) :
     project (fill R he) = b := by
   refine CategoryTheory.Functor.ext (obj_base a b sq) ?_
   intro x y h
-  exact R.eval_label he (fullPath (leOfHom h) (op ⦋0⦌))
+  exact (R.eval_spec he (fullPath (leOfHom h) (op ⦋0⦌))).2
 
 private theorem filler (he : Universal (firstVal a))
     (sq : a ≫ projection S = Λ[r + 2, 0].ι ≫ SSet.yonedaEquiv.symm b) :
@@ -2095,14 +1989,10 @@ private theorem edge_universal {e : Simplex S 1}
     have h := congrArg SSet.yonedaEquiv hj
     rw [SSet.yonedaEquiv_comp] at h
     exact h
-  have hx : shapeMap s 0 = 0 := by
+  obtain ⟨hx, hy⟩ : shapeMap s 0 = 0 ∧ shapeMap s 1 = 1 := by
     unfold shapeMap
     rw [hι]
-    rfl
-  have hy : shapeMap s 1 = 1 := by
-    unfold shapeMap
-    rw [hι]
-    rfl
+    exact ⟨rfl, rfl⟩
   subst e
   refine universal_congr ((sample_obj a s 0).trans (congrArg (obj a) hx))
     ((sample_obj a s 1).trans (congrArg (obj a) hy)) ?_ he
@@ -2134,10 +2024,7 @@ private theorem edge_value (a : (native N A) _⦋0⦌) (n : SimplexCategoryᵒ�
     value (edge S f a) (straight n) =
       (cross S f (a.obj (vx 0)) (a.obj (vx 0))).app n (one (a.obj (vx 0)) n) := by
   let α := (SimplexCategory.σ (0 : Fin 1)).toOrderHom
-  have h : img α (straight.{u} n) = ident (0 : Fin 1) n := by
-    suffices ∀ p : Ch.{u} (0 : Fin 1) 0 n, p = ident 0 n from this _
-    intro p
-    exact nerve.ext_of_isThin (funext fun _ => Subsingleton.elim _ _)
+  have h : img α (straight.{u} n) = ident (0 : Fin 1) n := ch_loop (i := (0 : Fin 1)) _
   change (cross S f (a.obj (vx 0)) (a.obj (vx 0))).app n
     (act a (X := vx 0) (Y := vx 0) (img α (straight n))) = _
   rw [h]
