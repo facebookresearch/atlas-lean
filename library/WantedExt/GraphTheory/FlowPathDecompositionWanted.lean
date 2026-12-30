@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Data.List.Defs
 public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 
 /-!
@@ -43,8 +44,7 @@ open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 
 /-- **Arcs of a vertex sequence.** For a list $p = [v_0, \dots, v_\ell]$ of vertices, its arcs are
 the ordered pairs $(v_i, v_{i+1})$ of consecutive vertices, for $0 \le i < \ell$. -/
-def arcs {V : Type*} (p : List V) : List (V × V) :=
-  p.zip p.tail
+abbrev arcs {V : Type*} (p : List V) := p.consecutivePairs
 
 /-- **Simple path between two vertices.** A list $p$ of vertices is a simple $s$-$t$ path if it
 starts at $s$, ends at $t$ and visits no vertex twice. Its arcs are its pairs of consecutive
@@ -66,8 +66,9 @@ $\chi_{P_i}$ is $1$ on the arcs of $P_i$ and $0$ elsewhere, is conserved at ever
 
 Source: L. R. Ford Jr. and D. R. Fulkerson, *Flows in Networks*, 1962 (not read; unverified), and
 A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, 2003 (not read; unverified).
-J. Erickson, *Algorithms*, 2019, Section 10.5, Flow Decomposition Theorem: every
-nonnegative flow is a positive combination of directed $s$-$t$ paths and directed cycles.
+J. Erickson, *Algorithms*, 2019, Section 10.5, Flow Decomposition Theorem: every nonnegative
+flow of nonnegative net value is a positive combination of directed $s$-$t$ paths and directed
+cycles.
 D. P. Williamson, *Network Flow Algorithms*, 2019, Lemma 2.20 (p. 41), states the decomposition
 into flows on simple $s$-$t$ paths and cycles. These two sources do not prove the integral form or
 the conservation of the remainder. -/

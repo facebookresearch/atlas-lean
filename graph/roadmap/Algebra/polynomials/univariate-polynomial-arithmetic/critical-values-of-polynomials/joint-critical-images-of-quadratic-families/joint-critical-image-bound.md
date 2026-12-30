@@ -42,5 +42,5 @@ Formalize the joint image set by including the empty word for evaluation but usi
 
 ## Sources
 
-- D. R. Heath-Brown and G. Micheli, [*Irreducible polynomials over finite fields produced by composition of quadratics*](https://doi.org/10.4171/rmi/1072), *Revista Matemática Iberoamericana* **35** (2019), no. 3, 847–855. Locators for [arXiv:1701.05031v2](https://arxiv.org/pdf/1701.05031v2): definition on p. 1, formula (1) and Lemma 1 on p. 2, Theorem 3 on p. 3, and its proof in §3 on pp. 6–8.
+- D. R. Heath-Brown and G. Micheli, [*Irreducible polynomials over finite fields produced by composition of quadratics*](https://doi.org/10.4171/rmi/1072), *Revista Matemática Iberoamericana* **35** (2019), no. 3, 847–855. Locators for [arXiv:1701.05031v2](https://arxiv.org/abs/1701.05031v2): definition on p. 1, formula (1) and Lemma 1 on p. 2, Theorem 3 on p. 3, and its proof in §3 on pp. 6–8.
 - Related: [First repetition among the critical images of a stable quadratic](https://github.com/facebookresearch/atlas-lean/blob/fc9b8c6b1a25b8908157427bda57ba6f1b90e8b9/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/critical-values-of-polynomials/stable-quadratic-critical-orbits/first-repetition-bound.md) is the Ostafe–Shparlinski bound for one map; it estimates a first-repeat index, not the cardinality of the family set $J$.
