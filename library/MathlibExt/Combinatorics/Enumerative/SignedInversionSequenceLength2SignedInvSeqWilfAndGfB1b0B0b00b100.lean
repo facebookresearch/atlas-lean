@@ -74,102 +74,18 @@ private theorem eligible_unique (b : Bool) {n : ℕ} (w : Word b n) (a : ℕ)
   funext i
   induction i using WellFoundedLT.induction with
   | ind i ih =>
+    have hp (k : ℕ) (hk : k < i.val) :
+        Compatible b (canonical b n a ⟨k, hk.trans i.isLt⟩) (w.val i) := by
+      rw [← ih ⟨k, hk.trans i.isLt⟩ hk]
+      exact w.property.pairs _ i hk
+    -- The earlier entries at the current value and at `a` determine entry `i`.
+    have hv := hp (w.val i).1
+    have ha := hp a
     have hb := w.property.bound i
     have hc := h i
-    cases b
-    · simp only [Compatible, Bool.not_false, Bool.false_eq_true, ↓reduceIte, true_implies] at hc
-      by_cases hi : i.val < a
-      · have hs : (w.val i).2 = true := by
-          cases hs : (w.val i).2
-          · have := hc.2.1 hs; omega
-          · rfl
-        have hv : (w.val i).1 = i.val := by
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hp := ih k hk
-          have hk' : k.val < a := hlt.trans hi
-          have he : w.val k = (k.val, true) := by
-            simpa [canonical, hk', Nat.min_eq_left (Nat.le_of_lt hk')] using hp
-          have hc' := w.property.pairs k i hk
-          have hv := congrArg Prod.fst he
-          exact hc'.1 (congrArg Prod.snd he) hs hv
-        simp only [canonical, Bool.false_eq_true, ↓reduceIte, decide_eq_true hi,
-          Nat.min_eq_left (Nat.le_of_lt hi)]
-        exact Prod.ext hv hs
-      · have hs : (w.val i).2 = false := by
-          cases hs : (w.val i).2
-          · rfl
-          · have hlt : (w.val i).1 < a := hc.2.2 hs
-            let k : Fin n := ⟨(w.val i).1, by omega⟩
-            have hk : k < i := by change (w.val i).1 < i.val; omega
-            have hp := ih k hk
-            have hk' : k.val < a := hlt
-            have he : w.val k = (k.val, true) := by
-              simpa [canonical, hk', Nat.min_eq_left (Nat.le_of_lt hk')] using hp
-            have hc' := w.property.pairs k i hk
-            have hv := congrArg Prod.fst he
-            exact (hc'.1 (congrArg Prod.snd he) hs hv).elim
-        have hv : (w.val i).1 = a := by
-          have hlo := hc.2.1 hs
-          rcases eq_or_lt_of_le (Nat.le_of_not_gt hi) with hia | hia
-          · omega
-          · let k : Fin n := ⟨a, hia.trans i.isLt⟩
-            have hk : k < i := hia
-            have he : w.val k = (a, false) := by
-              simpa [canonical, k] using ih k hk
-            have hc' := w.property.pairs k i hk
-            simp [Compatible, he, hs] at hc'
-            have : k.val = a := rfl
-            omega
-        simp only [canonical, Bool.false_eq_true, ↓reduceIte, decide_eq_false hi,
-          Nat.min_eq_right (Nat.le_of_not_gt hi)]
-        exact Prod.ext hv hs
-    · simp only [Compatible, Bool.not_true, Bool.true_eq_false, ↓reduceIte, true_implies] at hc
-      by_cases hi : i.val < a
-      · have hs : (w.val i).2 = true := by
-          cases hs : (w.val i).2
-          · have := hc.2.2 hs; omega
-          · rfl
-        have hv : (w.val i).1 = i.val := by
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hk' : k.val < a := hlt.trans hi
-          have he : w.val k = (k.val, true) := by simpa [canonical, hk'] using ih k hk
-          have hc' := w.property.pairs k i hk
-          simp [Compatible, he, hs] at hc'
-          have : k.val = (w.val i).1 := rfl
-          omega
-        simp only [canonical, ↓reduceIte, decide_eq_true hi]
-        exact Prod.ext hv hs
-      · have hs : (w.val i).2 = false := by
-          cases hs : (w.val i).2
-          · rfl
-          · have hlt : (w.val i).1 < a := hc.2.1 hs
-            let k : Fin n := ⟨(w.val i).1, by omega⟩
-            have hk : k < i := by change (w.val i).1 < i.val; omega
-            have hk' : k.val < a := hlt
-            have he : w.val k = (k.val, true) := by simpa [canonical, hk'] using ih k hk
-            have hc' := w.property.pairs k i hk
-            simp [Compatible, he, hs] at hc'
-            have : k.val = (w.val i).1 := rfl
-            omega
-        have hv : (w.val i).1 = i.val := by
-          have hlo := hc.2.2 hs
-          by_contra hv
-          have hlt : (w.val i).1 < i.val := by omega
-          let k : Fin n := ⟨(w.val i).1, hlt.trans i.isLt⟩
-          have hk : k < i := hlt
-          have hk' : ¬ k.val < a := by change ¬ (w.val i).1 < a; omega
-          have he : w.val k = (k.val, false) := by simpa [canonical, hk'] using ih k hk
-          have hc' := w.property.pairs k i hk
-          have hv := congrArg Prod.fst he
-          exact (hc'.1 (congrArg Prod.snd he) hs hv).elim
-        simp only [canonical, ↓reduceIte, decide_eq_false hi]
-        exact Prod.ext hv hs
+    generalize w.val i = x at hv ha hb hc ⊢
+    obtain ⟨v, s⟩ := x
+    cases b <;> cases s <;> simp [Compatible, canonical] at hv ha hb hc ⊢ <;> omega
 private theorem marks_le (b : Bool) {n : ℕ} (e : Fin n → ℕ × Bool) : marks b e ≤ n := by
   simpa [marks] using Finset.card_filter_le (s := (Finset.univ : Finset (Fin n)))
     (p := fun i => (e i).2 = b)
