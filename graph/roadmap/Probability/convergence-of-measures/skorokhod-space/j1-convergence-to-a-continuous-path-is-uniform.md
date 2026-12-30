@@ -21,11 +21,12 @@ A good expansion starts by checking the case of real paths on $[0,1]$ against th
 
 ## Depends on
 
-- [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
+- [The J1 distance for metric-valued paths](j1-distance-for-metric-valued-paths.md)
 
 ## Proof depends on
 
-- [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
+- [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
+- [Càdlàg functions are bounded on compact sets](cadlag-compact-image-is-bounded.md)
 - [Continuity on a compact uniform space implies uniform continuity](../../../Topology/uniform-spaces/the-heine-cantor-theorem/continuity-on-a-compact-uniform-space-implies-un.md)
 
 ## Related results

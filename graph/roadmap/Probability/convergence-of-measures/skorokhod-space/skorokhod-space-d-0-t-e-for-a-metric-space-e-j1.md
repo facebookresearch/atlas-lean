@@ -14,10 +14,11 @@ For $E=\mathbb R$ with $r(a,b)=|a-b|$ this is the [Skorokhod space of real paths
 ## Depends on
 
 - [Skorokhod space D[0,T] with J1 metric](skorokhod-space-d-0-t-with-j1-metric.md)
+- [The J1 distance for metric-valued paths](j1-distance-for-metric-valued-paths.md)
 
 ## Proof depends on
 
-- [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
+- [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
 - [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md)
 - [Evaluation maps on the Skorokhod space](evaluation-maps-on-skorokhod-space.md)
 - [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)

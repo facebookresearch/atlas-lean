@@ -9,7 +9,7 @@ $$
 Give $D([0,T],E)$ the topology of the metric $d$ and its Borel $\sigma$-algebra, and for $t\in[0,T]$ let $\pi_t(x)=x(t)$.
 
 1. The maps $\pi_0$ and $\pi_T$ are continuous.
-2. For $0<t<T$, the map $\pi_t$ is continuous at $x$ if and only if the path $x$ is continuous at $t$.
+2. For $0 < t < T$, the map $\pi_t$ is continuous at $x$ if and only if the path $x$ is continuous at $t$.
 3. For every $t\in[0,T]$, $\pi_t$ is Borel measurable from $D([0,T],E)$ to $E$.
 
 ## Expansion
@@ -22,11 +22,11 @@ A good expansion starts by checking the case of real paths on $[0,1]$ against Th
 
 ## Depends on
 
-- [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
+- [The J1 metric on càdlàg paths in a metric space](j1-metric-on-cadlag-paths.md)
 
 ## Proof depends on
 
-- [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
+- [A càdlàg path has at most countably many discontinuities](countable-discontinuities-of-cadlag-paths.md)
 - [Pointwise limits of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
