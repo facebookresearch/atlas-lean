@@ -17,6 +17,8 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [Grushko–Neumann rank formula](grushko-neumann-rank-formula.md)
 - [Kurosh subgroup theorem](kurosh-subgroup-theorem.md)
 - [Amalgamated free product (pushout of groups)](amalgamated-free-product.md)
+- [A reduced word in the base of an amalgam is empty](reduced-words-in-the-base-of-an-amalgam.md)
+- [An amalgam criterion for adjoining an involution](adjoining-an-involution-to-a-subgroup.md)
 - [HNN extension of a group](hnn-extension.md)
 - [Britton's lemma](brittons-lemma.md)
 
