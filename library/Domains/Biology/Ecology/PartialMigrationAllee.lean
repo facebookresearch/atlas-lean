@@ -317,17 +317,10 @@ private theorem ecoMap_two (φ : ℝ) (x : Fin 3 → ℝ) : M.ecoMap φ x 2 = (1
 private theorem iterate_ecoMap_even_odd (φ : ℝ) (y : Fin 3 → ℝ) (k : ℕ) :
     (M.ecoMap φ)^[2 * k] y 0 = (hmap M φ)^[k] (y 0) ∧
       (M.ecoMap φ)^[2 * k + 1] y 0 = (hmap M φ)^[k] (M.ecoMap φ y 0) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hstep : ∀ z : Fin 3 → ℝ, (M.ecoMap φ)^[2] z 0 = hmap M φ (z 0) := fun z => by
-      rw [iterate_succ_apply', iterate_one]
-      exact ecoMap_ecoMap_zero φ z
-    constructor
-    · rw [show 2 * (k + 1) = 2 + 2 * k by ring, iterate_add_apply, hstep, ih.1,
-        iterate_succ_apply']
-    · rw [show 2 * (k + 1) + 1 = 2 + (2 * k + 1) by ring, iterate_add_apply, hstep, ih.2,
-        iterate_succ_apply']
+  have hstep : Semiconj (fun x : Fin 3 → ℝ => x 0) ((M.ecoMap φ)^[2]) (hmap M φ) :=
+    ecoMap_ecoMap_zero φ
+  rw [iterate_succ_apply, iterate_mul]
+  exact ⟨hstep.iterate_right k y, hstep.iterate_right k (M.ecoMap φ y)⟩
 
 private theorem iterate_ecoMap_zero_eq (φ : ℝ) (y : Fin 3 → ℝ) (n : ℕ) :
     (M.ecoMap φ)^[n] y 0 = if Even n then (hmap M φ)^[n / 2] (y 0)
@@ -377,18 +370,10 @@ private theorem fN_nonneg {z : ℝ} (hz : 0 ≤ z) : 0 ≤ M.fN z :=
   nonneg_of_monotoneOn_mul h.fN_continuousOn h.monotoneOn_mul_fN hz
 
 private theorem sM_pos : 0 < M.sM := by
-  rcases h.sM_nonneg.lt_or_eq with hs | hs
-  · exact hs
-  · have := h.one_lt_sM_mul_fM
-    rw [← hs, zero_mul] at this
-    linarith
+  exact pos_of_mul_pos_left (one_pos.trans h.one_lt_sM_mul_fM) (h.fM_nonneg h.C₀_pos.le)
 
 private theorem sN_pos : 0 < M.sN := by
-  rcases h.sN_nonneg.lt_or_eq with hs | hs
-  · exact hs
-  · have := h.one_lt_sN_mul_fN
-    rw [← hs, zero_mul] at this
-    linarith
+  exact pos_of_mul_pos_left (one_pos.trans h.one_lt_sN_mul_fN) (h.fN_nonneg le_rfl)
 
 private theorem sM_mul_fM_zero_lt_one : M.sM * M.fM 0 < 1 := by
   set z₀ := min A C₀ / 2 with hz₀
@@ -510,13 +495,7 @@ end Assumptions
 /-! ### Stability through the scalar map -/
 
 private theorem ecoMap_diag_zero (φ u : ℝ) : M.ecoMap φ (diag M φ u) 0 = hmap M φ u := by
-  have h1 : M.zM (diag M φ u) = M.d₁ φ * u := by simp [zM, diag, d₁]; ring
-  have h2 : M.zN (diag M φ u) = M.d₂ φ * u := by simp [zN, diag, d₂]; ring
-  have e : M.ecoMap φ (diag M φ u) 0 = M.fM (M.zM (diag M φ u)) * diag M φ u 1 +
-      M.fN (M.zN (diag M φ u)) * diag M φ u 2 := by simp [ecoMap]
-  rw [e, h1, h2]
-  simp [diag, hmap, Q]
-  ring
+  exact ecoMap_ecoMap_zero φ (diag M φ u)
 
 private theorem diag_zero (φ : ℝ) : diag M φ 0 = 0 := by
   ext i; fin_cases i <;> simp [diag]
@@ -527,46 +506,35 @@ private theorem diag_apply_one (φ u : ℝ) : diag M φ u 1 = φ * M.sM * u := b
 
 private theorem diag_apply_two (φ u : ℝ) : diag M φ u 2 = (1 - φ) * M.sN * u := by simp [diag]
 
-private theorem dist_diag_le (φ u c : ℝ) :
-    dist (diag M φ u) (diag M φ c) ≤ (1 + |φ * M.sM| + |(1 - φ) * M.sN|) * |u - c| := by
-  have hK : 0 ≤ (1 + |φ * M.sM| + |(1 - φ) * M.sN|) * |u - c| := by positivity
-  refine (dist_pi_le_iff hK).2 fun i => ?_
+private theorem dist_le_of_egg_bounds (φ : ℝ) {u v c m : ℝ} (hu : |u - c| ≤ m)
+    (hv : |v - c| ≤ m) :
+    dist ![u, φ * M.sM * v, (1 - φ) * M.sN * v] (diag M φ c) ≤
+      (1 + |φ * M.sM| + |(1 - φ) * M.sN|) * m := by
+  have hm := (abs_nonneg _).trans hu
   have ha := abs_nonneg (φ * M.sM)
   have hb := abs_nonneg ((1 - φ) * M.sN)
-  have hu := abs_nonneg (u - c)
+  refine (dist_pi_le_iff (by positivity)).2 fun i => ?_
   fin_cases i
-  · change dist (diag M φ u 0) (diag M φ c 0) ≤ _
-    rw [diag_apply_zero, diag_apply_zero, Real.dist_eq]
-    nlinarith
-  · change dist (diag M φ u 1) (diag M φ c 1) ≤ _
-    rw [diag_apply_one, diag_apply_one, Real.dist_eq, ← mul_sub, abs_mul]
-    nlinarith
-  · change dist (diag M φ u 2) (diag M φ c 2) ≤ _
-    rw [diag_apply_two, diag_apply_two, Real.dist_eq, ← mul_sub, abs_mul]
-    nlinarith
+  · change dist u c ≤ _
+    rw [Real.dist_eq]
+    exact hu.trans (le_mul_of_one_le_left hm (by linarith))
+  · change dist (φ * M.sM * v) (φ * M.sM * c) ≤ _
+    rw [Real.dist_eq, ← mul_sub, abs_mul]
+    exact mul_le_mul (by linarith) hv (abs_nonneg _) (by positivity)
+  · change dist ((1 - φ) * M.sN * v) ((1 - φ) * M.sN * c) ≤ _
+    rw [Real.dist_eq, ← mul_sub, abs_mul]
+    exact mul_le_mul (by linarith) hv (abs_nonneg _) (by positivity)
+
+private theorem dist_diag_le (φ u c : ℝ) :
+    dist (diag M φ u) (diag M φ c) ≤ (1 + |φ * M.sM| + |(1 - φ) * M.sN|) * |u - c| :=
+  dist_le_of_egg_bounds (M := M) φ (u := u) (v := u) (c := c) le_rfl le_rfl
 
 private theorem dist_iterate_succ_le (φ c : ℝ) (y : Fin 3 → ℝ) (n : ℕ) :
     dist ((M.ecoMap φ)^[n + 1] y) (diag M φ c) ≤ (1 + |φ * M.sM| + |(1 - φ) * M.sN|) *
       max |(M.ecoMap φ)^[n + 1] y 0 - c| |(M.ecoMap φ)^[n] y 0 - c| := by
-  set m := max |(M.ecoMap φ)^[n + 1] y 0 - c| |(M.ecoMap φ)^[n] y 0 - c| with hm
-  have hm0 : 0 ≤ m := le_max_of_le_left (abs_nonneg _)
-  have hm1 : |(M.ecoMap φ)^[n + 1] y 0 - c| ≤ m := le_max_left _ _
-  have hm2 : |(M.ecoMap φ)^[n] y 0 - c| ≤ m := le_max_right _ _
-  have hK : 0 ≤ (1 + |φ * M.sM| + |(1 - φ) * M.sN|) * m := by positivity
-  refine (dist_pi_le_iff hK).2 fun i => ?_
-  have ha := abs_nonneg (φ * M.sM)
-  have hb := abs_nonneg ((1 - φ) * M.sN)
-  rw [iterate_succ_apply'] at hm1 ⊢
-  fin_cases i
-  · change dist (M.ecoMap φ ((M.ecoMap φ)^[n] y) 0) (diag M φ c 0) ≤ _
-    rw [diag_apply_zero, Real.dist_eq]
-    nlinarith
-  · change dist (M.ecoMap φ ((M.ecoMap φ)^[n] y) 1) (diag M φ c 1) ≤ _
-    rw [diag_apply_one, ecoMap_one, Real.dist_eq, ← mul_sub, abs_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hm2 ha]
-  · change dist (M.ecoMap φ ((M.ecoMap φ)^[n] y) 2) (diag M φ c 2) ≤ _
-    rw [diag_apply_two, ecoMap_two, Real.dist_eq, ← mul_sub, abs_mul]
-    nlinarith [mul_le_mul_of_nonneg_left hm2 hb]
+  rw [iterate_succ_apply']
+  exact dist_le_of_egg_bounds (M := M) φ (c := c) (u := M.ecoMap φ ((M.ecoMap φ)^[n] y) 0)
+    (v := (M.ecoMap φ)^[n] y 0) (le_max_left _ _) (le_max_right _ _)
 
 private theorem abs_iterate_zero_sub_le (φ c : ℝ) (y : Fin 3 → ℝ) (n : ℕ) :
     |(M.ecoMap φ)^[n] y 0 - c| ≤
@@ -605,26 +573,19 @@ private theorem isLAS_ecoMap_of_isLAS_hmap {φ c : ℝ} (hφ : φ ∈ Icc (0 : �
   have hcont : ContinuousWithinAt (fun x : Fin 3 → ℝ => M.ecoMap φ x 0) (Ici 0)
       (diag M φ c) := h.continuousOn_ecoMap_zero φ _ (h.diag_mem hφ hc)
   have hval : M.ecoMap φ (diag M φ c) 0 = c := by rw [ecoMap_diag_zero, hfix]
-  have hcoord : ∀ y : Fin 3 → ℝ, |y 0 - c| ≤ dist y (diag M φ c) := fun y => by
-    simpa [diag, Real.dist_eq] using dist_le_pi_dist y (diag M φ c) 0
   have hnear : ∀ δ₁ > 0, ∃ δ₂ > 0, ∀ y ∈ Ici (0 : Fin 3 → ℝ), dist y (diag M φ c) < δ₂ →
-      |M.ecoMap φ y 0 - c| < δ₁ := fun δ₁ hδ₁ => by
+      y 0 ∈ Ici (0 : ℝ) ∧ dist (y 0) c < δ₁ ∧ M.ecoMap φ y 0 ∈ Ici (0 : ℝ) ∧
+        dist (M.ecoMap φ y 0) c < δ₁ := fun δ₁ hδ₁ => by
     obtain ⟨δ₂, hδ₂, hball⟩ := Metric.continuousWithinAt_iff.1 hcont δ₁ hδ₁
-    refine ⟨δ₂, hδ₂, fun y hy hyd => ?_⟩
-    have := hball hy hyd
-    rwa [hval, Real.dist_eq] at this
+    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y hy hyd =>
+      ⟨(mem_Ici.1 hy) 0, (dist_le_pi_dist y (diag M φ c) 0).trans_lt (lt_min_iff.mp hyd).1,
+        (mem_Ici.1 (h.mapsTo_ecoMap hφ hy)) 0, ?_⟩⟩
+    simpa only [hval] using hball hy (lt_min_iff.mp hyd).2
   refine ⟨fun ε hε => ?_, ?_⟩
   · obtain ⟨δ₁, hδ₁, hstab⟩ := h1.1 (ε / K) (div_pos hε hKpos)
     obtain ⟨δ₂, hδ₂, hδ₂y⟩ := hnear δ₁ hδ₁
-    refine ⟨min (min δ₁ δ₂) ε, lt_min (lt_min hδ₁ hδ₂) hε, fun y hy hyd n => ?_⟩
-    have hyd₁ : dist y (diag M φ c) < δ₁ :=
-      lt_of_lt_of_le hyd ((min_le_left _ _).trans (min_le_left _ _))
-    have hyd₂ : dist y (diag M φ c) < δ₂ :=
-      lt_of_lt_of_le hyd ((min_le_left _ _).trans (min_le_right _ _))
-    have hu₀ : dist (y 0) c < δ₁ := by rw [Real.dist_eq]; exact (hcoord y).trans_lt hyd₁
-    have hu₁ : dist (M.ecoMap φ y 0) c < δ₁ := by rw [Real.dist_eq]; exact hδ₂y y hy hyd₂
-    have hy0 : y 0 ∈ Ici (0 : ℝ) := mem_Ici.2 ((mem_Ici.1 hy) 0)
-    have hy1 : M.ecoMap φ y 0 ∈ Ici (0 : ℝ) := mem_Ici.2 ((mem_Ici.1 (h.mapsTo_ecoMap hφ hy)) 0)
+    refine ⟨min δ₂ ε, lt_min hδ₂ hε, fun y hy hyd n => ?_⟩
+    obtain ⟨hy0, hu₀, hy1, hu₁⟩ := hδ₂y y hy (lt_min_iff.mp hyd).1
     have hall : ∀ m : ℕ, |(M.ecoMap φ)^[m] y 0 - c| < ε / K := fun m => by
       rw [iterate_ecoMap_zero_eq]
       split_ifs
@@ -640,13 +601,8 @@ private theorem isLAS_ecoMap_of_isLAS_hmap {φ c : ℝ} (hφ : φ ∈ Icc (0 : �
         _ = ε := by field_simp
   · obtain ⟨δ₁, hδ₁, hattr⟩ := h1.2
     obtain ⟨δ₂, hδ₂, hδ₂y⟩ := hnear δ₁ hδ₁
-    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y hy hyd => ?_⟩
-    have hu₀ : dist (y 0) c < δ₁ := by
-      rw [Real.dist_eq]; exact (hcoord y).trans_lt (lt_of_lt_of_le hyd (min_le_left _ _))
-    have hu₁ : dist (M.ecoMap φ y 0) c < δ₁ := by
-      rw [Real.dist_eq]; exact hδ₂y y hy (lt_of_lt_of_le hyd (min_le_right _ _))
-    have hy0 : y 0 ∈ Ici (0 : ℝ) := mem_Ici.2 ((mem_Ici.1 hy) 0)
-    have hy1 : M.ecoMap φ y 0 ∈ Ici (0 : ℝ) := mem_Ici.2 ((mem_Ici.1 (h.mapsTo_ecoMap hφ hy)) 0)
+    refine ⟨δ₂, hδ₂, fun y hy hyd => ?_⟩
+    obtain ⟨hy0, hu₀, hy1, hu₁⟩ := hδ₂y y hy hyd
     have ht₀ := tendsto_iff_dist_tendsto_zero.1 (hattr (y 0) hy0 hu₀)
     have ht₁ := tendsto_iff_dist_tendsto_zero.1 (hattr _ hy1 hu₁)
     set e : ℕ → ℝ := fun k => |(hmap M φ)^[k] (y 0) - c| + |(hmap M φ)^[k] (M.ecoMap φ y 0) - c|
@@ -704,17 +660,16 @@ private theorem extinctionThreshold_mem : M.extinctionThreshold ∈ Ioo (0 : ℝ
   · exact div_pos_of_neg_of_neg (by linarith) hd
   · rw [div_lt_one_of_neg hd]; linarith
 
+private theorem payoff_gap_pos : 0 < M.sN * M.fN 0 - M.sM * M.fM 0 :=
+  sub_pos.mpr (h.sM_mul_fM_zero_lt_one.trans h.one_lt_sN_mul_fN)
+
 private theorem one_lt_Q_zero {φ : ℝ} (hφ : φ < M.extinctionThreshold) : 1 < M.Q φ 0 := by
-  have hpos : 0 < M.sN * M.fN 0 - M.sM * M.fM 0 := by
-    linarith [h.sM_mul_fM_zero_lt_one, h.one_lt_sN_mul_fN]
-  have := Q_zero_sub_one (M := M) φ hpos.ne'
-  nlinarith [mul_pos hpos (sub_pos.2 hφ)]
+  rw [← sub_pos, Q_zero_sub_one φ h.payoff_gap_pos.ne']
+  exact mul_pos h.payoff_gap_pos (sub_pos.mpr hφ)
 
 private theorem Q_zero_lt_one {φ : ℝ} (hφ : M.extinctionThreshold < φ) : M.Q φ 0 < 1 := by
-  have hpos : 0 < M.sN * M.fN 0 - M.sM * M.fM 0 := by
-    linarith [h.sM_mul_fM_zero_lt_one, h.one_lt_sN_mul_fN]
-  have := Q_zero_sub_one (M := M) φ hpos.ne'
-  nlinarith [mul_pos hpos (sub_pos.2 hφ)]
+  rw [← sub_neg, Q_zero_sub_one φ h.payoff_gap_pos.ne']
+  exact mul_neg_of_pos_of_neg h.payoff_gap_pos (sub_neg.mpr hφ)
 
 private theorem isLAS_zero {φ : ℝ} (hφ : φ ∈ Ioc M.extinctionThreshold 1) :
     IsLocallyAsymptoticallyStableOn (M.ecoMap φ) (Ici 0) 0 := by
@@ -736,60 +691,50 @@ private theorem isLAS_zero {φ : ℝ} (hφ : φ ∈ Ioc M.extinctionThreshold 1)
     nlinarith
   simpa [diag_zero] using h.isLAS_ecoMap_of_isLAS_hmap hφ' le_rfl h1
 
+private theorem not_isLyapunovStable_of_one_lt_Q {φ c : ℝ} (hφ : φ ∈ Icc (0 : ℝ) 1)
+    (hc : 0 ≤ c) (hgt : ∀ᶠ v in 𝓝[>] c, 1 < M.Q φ v) :
+    ¬ IsLyapunovStableOn (M.ecoMap φ) (Ici 0) (diag M φ c) := by
+  obtain ⟨r, hr, hQ⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hgt
+  have hstep : ∀ v ∈ Ioc c r, v < hmap M φ v := fun v hv =>
+    lt_mul_of_one_lt_right (hc.trans_lt hv.1) (hQ hv)
+  intro hstable
+  obtain ⟨δ, hδ, hball⟩ := hstable (r - c) (sub_pos.mpr hr)
+  let K := 1 + |φ * M.sM| + |(1 - φ) * M.sN|
+  have hK : 0 < K := by positivity
+  obtain ⟨u, hu, huδ⟩ := exists_between (lt_add_of_pos_right c (div_pos hδ hK))
+  have hd : dist (diag M φ u) (diag M φ c) < δ := by
+    apply (dist_diag_le φ u c).trans_lt
+    rw [abs_of_pos (sub_pos.mpr hu), mul_comm]
+    exact (lt_div_iff₀ hK).mp (by linarith)
+  -- Stability bounds the increasing scalar orbit, forcing a fixed point in `(c, r]`.
+  let a := fun k : ℕ => (hmap M φ)^[k] u
+  have hub (k : ℕ) : a k ≤ r := by
+    have hd' := (dist_le_pi_dist _ _ 0).trans_lt
+      (hball _ (h.diag_mem hφ (hc.trans hu.le)) hd (2 * k))
+    rw [(iterate_ecoMap_even_odd φ (diag M φ u) k).1, diag_apply_zero, diag_apply_zero,
+      Real.dist_eq] at hd'
+    exact ((sub_lt_sub_iff_right c).mp ((le_abs_self _).trans_lt hd')).le
+  have hinc (k : ℕ) (hk : c < a k) : a k < a (k + 1) := by
+    rw [show a (k + 1) = hmap M φ (a k) from iterate_succ_apply' _ _ _]
+    exact hstep _ ⟨hk, hub k⟩
+  have hlb (k : ℕ) : c < a k := by
+    induction k with
+    | zero => exact hu
+    | succ k ih => exact ih.trans (hinc k ih)
+  have hmono : StrictMono a := strictMono_nat_of_lt_succ fun k => hinc k (hlb k)
+  have hbdd : BddAbove (range a) := ⟨r, forall_mem_range.mpr hub⟩
+  have hL : c < ⨆ k, a k := hu.trans_le (le_ciSup hbdd 0)
+  have hfix := isFixedPt_of_tendsto_iterate (tendsto_atTop_ciSup hmono.monotone hbdd)
+    ((h.continuousOn_hmap hφ).continuousAt (Ici_mem_nhds (hc.trans_lt hL)))
+  exact (hstep _ ⟨hL, ciSup_le hub⟩).ne hfix.eq.symm
+
 private theorem not_isLyapunovStable_zero {φ : ℝ} (hφ : φ ∈ Ico 0 M.extinctionThreshold) :
     ¬ IsLyapunovStableOn (M.ecoMap φ) (Ici 0) 0 := by
   have hφ' : φ ∈ Icc (0 : ℝ) 1 := ⟨hφ.1, hφ.2.le.trans (h.extinctionThreshold_mem.2).le⟩
-  have hQ0 := h.one_lt_Q_zero hφ.2
-  have hcont : ContinuousWithinAt (M.Q φ) (Ici 0) 0 := h.continuousOn_Q hφ' 0 (mem_Ici.2 le_rfl)
-  obtain ⟨η, hη, hball⟩ := Metric.continuousWithinAt_iff.1 hcont ((M.Q φ 0 - 1) / 2)
-    (by linarith)
-  set κ := (1 + M.Q φ 0) / 2 with hκ
-  have hκ1 : 1 < κ := by linarith
-  have hgrow : ∀ u, 0 ≤ u → u < η → κ * u ≤ hmap M φ u := fun u hu0 hu => by
-    have hQu := hball (mem_Ici.2 hu0) (by rwa [Real.dist_eq, sub_zero, abs_of_nonneg hu0])
-    rw [Real.dist_eq, abs_lt] at hQu
-    rw [hmap]
-    nlinarith
-  set K := 1 + |φ * M.sM| + |(1 - φ) * M.sN| with hK
-  have hKpos : 0 < K := by
-    have := abs_nonneg (φ * M.sM); have := abs_nonneg ((1 - φ) * M.sN); linarith
-  refine not_isLyapunovStableOn_of_escape hη fun δ hδ => ?_
-  set u := min (η / 2) (δ / (2 * K)) with hu
-  have hupos : 0 < u := lt_min (by linarith) (by positivity)
-  have huη : u < η := lt_of_le_of_lt (min_le_left _ _) (by linarith)
-  -- the orbit of `u` under the scalar map leaves `[0, η)`
-  have hescape : ∃ k : ℕ, η ≤ (hmap M φ)^[k] u := by
-    by_contra hno
-    push Not at hno
-    have hlow : ∀ k : ℕ, κ ^ k * u ≤ (hmap M φ)^[k] u := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        rw [iterate_succ_apply', pow_succ]
-        have hk0 : 0 ≤ (hmap M φ)^[k] u :=
-          mem_Ici.1 ((h.mapsTo_hmap hφ').iterate k (mem_Ici.2 hupos.le))
-        have := hgrow _ hk0 (hno k)
-        nlinarith
-    have hlim : Tendsto (fun k : ℕ => κ ^ k * u) atTop atTop :=
-      (tendsto_pow_atTop_atTop_of_one_lt hκ1).atTop_mul_const hupos
-    obtain ⟨k, hk⟩ := (hlim.eventually_ge_atTop η).exists
-    exact absurd ((hk.trans (hlow k)).trans_lt (hno k)) (lt_irrefl _)
-  obtain ⟨k, hk⟩ := hescape
-  refine ⟨diag M φ u, h.diag_mem hφ' hupos.le, ?_, 2 * k, ?_⟩
-  · have := dist_diag_le (M := M) φ u 0
-    rw [diag_zero, sub_zero, abs_of_pos hupos] at this
-    have hu2 : u ≤ δ / (2 * K) := min_le_right _ _
-    have : K * u ≤ δ / 2 := by
-      calc K * u ≤ K * (δ / (2 * K)) := mul_le_mul_of_nonneg_left hu2 hKpos.le
-        _ = δ / 2 := by field_simp
-    linarith
-  · have h0 := dist_le_pi_dist ((M.ecoMap φ)^[2 * k] (diag M φ u)) 0 0
-    rw [(iterate_ecoMap_even_odd φ (diag M φ u) k).1, diag_apply_zero] at h0
-    have hk0 : 0 ≤ (hmap M φ)^[k] u :=
-      mem_Ici.1 ((h.mapsTo_hmap hφ').iterate k (mem_Ici.2 hupos.le))
-    simp only [Pi.zero_apply, Real.dist_eq, sub_zero, abs_of_nonneg hk0] at h0
-    linarith
+  have hcont := (h.continuousOn_Q hφ' 0 (mem_Ici.2 le_rfl)).mono Ioi_subset_Ici_self
+  have hgt : ∀ᶠ v in 𝓝[>] 0, 1 < M.Q φ v := hcont.tendsto.eventually
+    (eventually_gt_nhds (h.one_lt_Q_zero hφ.2))
+  simpa only [diag_zero] using h.not_isLyapunovStable_of_one_lt_Q hφ' le_rfl hgt
 
 end Assumptions
 
@@ -982,16 +927,20 @@ private theorem deriv_netReproductiveNumber (x : Fin 3 → ℝ) (φ : ℝ) :
       ((((hasDerivAt_const φ (1 : ℝ)).sub (hasDerivAt_id φ)).mul_const M.sN).mul_const _)
   rw [hd.deriv]; ring
 
+private theorem eq_diag_of_coords {φ : ℝ} {x : Fin 3 → ℝ}
+    (h1 : x 1 = φ * M.sM * x 0) (h2 : x 2 = (1 - φ) * M.sN * x 0) :
+    x = diag M φ (x 0) := by
+  ext i
+  fin_cases i
+  · rfl
+  · exact h1
+  · exact h2
+
 private theorem fixed_coords {φ : ℝ} {x : Fin 3 → ℝ} (hfix : IsFixedPt (M.ecoMap φ) x) :
     x 1 = φ * M.sM * x 0 ∧ x 2 = (1 - φ) * M.sN * x 0 ∧ x = diag M φ (x 0) := by
   have h1 : x 1 = φ * M.sM * x 0 := by rw [← ecoMap_one, hfix.eq]
   have h2 : x 2 = (1 - φ) * M.sN * x 0 := by rw [← ecoMap_two, hfix.eq]
-  refine ⟨h1, h2, ?_⟩
-  ext i
-  fin_cases i
-  · change x 0 = diag M φ (x 0) 0; rw [diag_apply_zero]
-  · change x 1 = diag M φ (x 0) 1; rw [diag_apply_one, h1]
-  · change x 2 = diag M φ (x 0) 2; rw [diag_apply_two, h2]
+  exact ⟨h1, h2, eq_diag_of_coords h1 h2⟩
 
 private theorem coords_algebra {a b r sM sN : ℝ} (hr : r ≠ 0) (hsM : sM ≠ 0) (hsN : sN ≠ 0)
     (hN : a * sN + b * sM ≠ 0) :
@@ -1011,21 +960,20 @@ private theorem stage_algebra {x0 φ sM sN : ℝ} (hsM : sM ≠ 0) (hsN : sN ≠
 
 private theorem netReproductiveNumber_eq_one {φ : ℝ} {x : Fin 3 → ℝ}
     (hfix : IsFixedPt (M.ecoMap φ) x) (hx0 : x ≠ 0) : M.netReproductiveNumber x φ = 1 := by
-  obtain ⟨h1, h2, -⟩ := fixed_coords hfix
-  have hx00 : x 0 ≠ 0 := by
-    intro h0
-    apply hx0
-    ext i; fin_cases i
-    · exact h0
-    · change x 1 = 0; rw [h1, h0, mul_zero]
-    · change x 2 = 0; rw [h2, h0, mul_zero]
-  have e : x 0 = M.ecoMap φ x 0 := (congr_fun hfix.eq 0).symm
+  obtain ⟨h1, h2, hd⟩ := fixed_coords hfix
+  have hx00 : x 0 ≠ 0 := fun h0 => hx0 (hd.trans (by rw [h0, diag_zero]))
+  have e := congr_fun hfix.eq 0
   rw [ecoMap_zero, h1, h2] at e
-  have : x 0 * (M.netReproductiveNumber x φ - 1) = 0 := by
-    unfold netReproductiveNumber; linear_combination -e
-  rcases mul_eq_zero.1 this with h | h
-  · exact absurd h hx00
-  · linarith
+  apply (mul_eq_left₀ hx00).mp
+  unfold netReproductiveNumber
+  linear_combination e
+
+private theorem payoff_eq_one {φ : ℝ} {x : Fin 3 → ℝ}
+    (hfix : IsFixedPt (M.ecoMap φ) x) (hx0 : x ≠ 0)
+    (hpay : M.sM * M.fM (M.zM x) = M.sN * M.fN (M.zN x)) : M.sM * M.fM (M.zM x) = 1 := by
+  have hR := netReproductiveNumber_eq_one hfix hx0
+  rw [netReproductiveNumber, mul_assoc, mul_assoc (1 - φ), ← hpay, ← add_mul] at hR
+  simpa using hR
 
 namespace Assumptions
 
@@ -1059,44 +1007,36 @@ private theorem essState_pos (i : Fin 3) : 0 < M.essState KM KN i := by
   · change 0 < M.essState KM KN 1; rw [essState_one]; positivity
   · change 0 < M.essState KM KN 2; rw [essState_two]; positivity
 
+private theorem essWeights_pos :
+    0 < (KM - M.p * KN) * M.sN ∧ 0 < (KN - M.q * KM) * M.sM :=
+  ⟨mul_pos (sub_pos.mpr hp) h.sN_pos, mul_pos (sub_pos.mpr hq) h.sM_pos⟩
+
 private theorem essFraction_eq : M.essFraction KM KN = (KM - M.p * KN) * M.sN /
     ((KM - M.p * KN) * M.sN + (KN - M.q * KM) * M.sM) := by
-  have ha : 0 < KM - M.p * KN := by linarith
-  have hb : 0 < KN - M.q * KM := by linarith
-  have hsM := h.sM_pos; have hsN := h.sN_pos
-  have hN : 0 < (KM - M.p * KN) * M.sN + (KN - M.q * KM) * M.sM :=
-    add_pos (mul_pos ha hsN) (mul_pos hb hsM)
+  obtain ⟨h1, h2⟩ := essWeights_pos h hq hp
+  have hN := add_pos h1 h2
+  have hb := sub_pos.mpr hq
   unfold essFraction
-  rw [div_add_div _ _ hb.ne' hsN.ne', div_div_div_eq,
+  rw [div_add_div _ _ hb.ne' h.sN_pos.ne', div_div_div_eq,
     div_eq_div_iff (mul_pos hb hN).ne' hN.ne']
   ring
 
 private theorem essFraction_mem : M.essFraction KM KN ∈ Ioo (0 : ℝ) 1 := by
-  have ha : 0 < KM - M.p * KN := by linarith
-  have hb : 0 < KN - M.q * KM := by linarith
-  have h1 : 0 < (KM - M.p * KN) * M.sN := mul_pos ha h.sN_pos
-  have h2 : 0 < (KN - M.q * KM) * M.sM := mul_pos hb h.sM_pos
+  obtain ⟨h1, h2⟩ := essWeights_pos h hq hp
   rw [essFraction_eq h hq hp]
-  exact ⟨div_pos h1 (by linarith), (div_lt_one (by linarith)).2 (by linarith)⟩
+  exact ⟨div_pos h1 (add_pos h1 h2), (div_lt_one (add_pos h1 h2)).2 (lt_add_of_pos_right _ h2)⟩
 
 private theorem essState_coords :
     M.essState KM KN 1 = M.essFraction KM KN * M.sM * M.essState KM KN 0 ∧
       M.essState KM KN 2 = (1 - M.essFraction KM KN) * M.sN * M.essState KM KN 0 := by
-  have ha : 0 < KM - M.p * KN := by linarith
-  have hb : 0 < KN - M.q * KM := by linarith
-  have hsM := h.sM_pos; have hsN := h.sN_pos
-  have hN : (KM - M.p * KN) * M.sN + (KN - M.q * KM) * M.sM ≠ 0 :=
-    (add_pos (mul_pos ha hsN) (mul_pos hb hsM)).ne'
+  obtain ⟨h1, h2⟩ := essWeights_pos h hq hp
   rw [essFraction_eq h hq hp, essState_zero, essState_one, essState_two]
-  exact coords_algebra h.one_sub_mul_pos.ne' hsM.ne' hsN.ne' hN
+  exact coords_algebra h.one_sub_mul_pos.ne' h.sM_pos.ne' h.sN_pos.ne' (add_pos h1 h2).ne'
 
 private theorem essState_eq_diag :
     M.essState KM KN = diag M (M.essFraction KM KN) (M.essState KM KN 0) := by
   obtain ⟨h1, h2⟩ := essState_coords h hq hp
-  ext i; fin_cases i
-  · change M.essState KM KN 0 = diag M _ _ 0; rw [diag_apply_zero]
-  · change M.essState KM KN 1 = diag M _ _ 1; rw [diag_apply_one, ← h1]
-  · change M.essState KM KN 2 = diag M _ _ 2; rw [diag_apply_two, ← h2]
+  exact eq_diag_of_coords h1 h2
 
 private theorem d₁_mul_essState :
     M.d₁ (M.essFraction KM KN) * M.essState KM KN 0 = KM := by
@@ -1155,14 +1095,9 @@ private theorem eq_of_payoff_eq {φ : ℝ} {x : Fin 3 → ℝ}
     (hpay : M.sM * M.fM (M.zM x) = M.sN * M.fN (M.zN x)) :
     φ = M.essFraction KM KN ∧ x = M.essState KM KN := by
   have hx' : ∀ i, 0 ≤ x i := fun i => (mem_Ici.1 hx) i
-  have hR := netReproductiveNumber_eq_one hfix hx0
   obtain ⟨h1, h2, -⟩ := fixed_coords hfix
-  unfold netReproductiveNumber at hR
-  have hM1 : M.sM * M.fM (M.zM x) = 1 := by
-    have : φ * (M.sM * M.fM (M.zM x)) + (1 - φ) * (M.sN * M.fN (M.zN x)) = 1 := by
-      linarith [hR]
-    rw [← hpay] at this; linarith
-  have hN1 : M.sN * M.fN (M.zN x) = 1 := by rw [← hpay]; exact hM1
+  have hM1 := payoff_eq_one hfix hx0 hpay
+  have hN1 := hpay.symm.trans hM1
   have hsM := h.sM_pos; have hsN := h.sN_pos
   have hzN : M.zN x = KN := by
     have hf : M.fN (M.zN x) = M.fN KN := by
@@ -1237,66 +1172,8 @@ private theorem not_isLyapunovStable_of_lt {φ : ℝ} (hφ : φ ∈ Ioo (0 : ℝ
       linarith [hw.1, hv.1]
     · have := hH3 v ⟨hc.1.trans hv.1, hv.2⟩ c hc heq hQ
       linarith [hv.1]
-  set ε := (r - c) / 2 with hε
-  have hεpos : 0 < ε := by linarith [hc.2]
-  have hstep : ∀ v, c < v → v < c + ε → v < hmap M φ v := fun v hv1 hv2 => by
-    have hQv := hgt v ⟨hv1, by linarith⟩
-    have hv0 : 0 < v := hc.1.trans hv1
-    rw [hmap]; nlinarith
-  set K := 1 + |φ * M.sM| + |(1 - φ) * M.sN| with hK
-  have hKpos : 0 < K := by
-    have := abs_nonneg (φ * M.sM); have := abs_nonneg ((1 - φ) * M.sN); linarith
-  refine not_isLyapunovStableOn_of_escape hεpos fun δ hδ => ?_
-  set t := min ε (δ / (2 * K)) with ht
-  have htpos : 0 < t := lt_min hεpos (by positivity)
-  set u := c + t / 2 with hu
-  have hcu : c < u := by linarith
-  have huε : u < c + ε := by linarith [min_le_left ε (δ / (2 * K))]
-  have hu0 : 0 < u := hc.1.trans hcu
-  have hescape : ∃ k : ℕ, c + ε ≤ (hmap M φ)^[k] u := by
-    by_contra hno
-    push Not at hno
-    have hlow : ∀ k : ℕ, c < (hmap M φ)^[k] u := by
-      intro k
-      induction k with
-      | zero => simpa using hcu
-      | succ k ih =>
-        rw [iterate_succ_apply']
-        exact ih.trans (hstep _ ih (hno k))
-    have hinc : ∀ k : ℕ, (hmap M φ)^[k] u < (hmap M φ)^[k + 1] u := fun k => by
-      rw [iterate_succ_apply']; exact hstep _ (hlow k) (hno k)
-    have hmono : StrictMono fun k : ℕ => (hmap M φ)^[k] u := strictMono_nat_of_lt_succ hinc
-    have hbdd : BddAbove (range fun k : ℕ => (hmap M φ)^[k] u) :=
-      ⟨c + ε, by rintro _ ⟨k, rfl⟩; exact (hno k).le⟩
-    have hlim := tendsto_atTop_ciSup hmono.monotone hbdd
-    set L := ⨆ k : ℕ, (hmap M φ)^[k] u with hL
-    have huL : u ≤ L := by simpa using le_ciSup hbdd 0
-    have hLε : L ≤ c + ε := ciSup_le fun k => (hno k).le
-    have hL0 : 0 < L := hu0.trans_le huL
-    have hfix : hmap M φ L = L := isFixedPt_of_tendsto_iterate hlim
-      ((h.continuousOn_hmap hφ').continuousAt (Ici_mem_nhds hL0))
-    have hQL : M.Q φ L = 1 := by
-      rw [hmap] at hfix
-      have : L * (M.Q φ L - 1) = 0 := by linear_combination hfix
-      rcases mul_eq_zero.1 this with h0 | h0
-      · exact absurd h0 hL0.ne'
-      · linarith
-    have := hH3 L ⟨hL0, by linarith⟩ c hc hQL hQ
-    linarith
-  obtain ⟨k, hk⟩ := hescape
-  refine ⟨diag M φ u, h.diag_mem hφ' hu0.le, ?_, 2 * k, ?_⟩
-  · have hd := dist_diag_le (M := M) φ u c
-    rw [abs_of_pos (by linarith : 0 < u - c)] at hd
-    have ht2 : t ≤ δ / (2 * K) := min_le_right _ _
-    have : K * (u - c) ≤ δ / 4 := by
-      calc K * (u - c) = K * t / 2 := by rw [hu]; ring
-        _ ≤ K * (δ / (2 * K)) / 2 := by gcongr
-        _ = δ / 4 := by field_simp; ring
-    linarith
-  · have h0 := dist_le_pi_dist ((M.ecoMap φ)^[2 * k] (diag M φ u)) (diag M φ c) 0
-    rw [(iterate_ecoMap_even_odd φ (diag M φ u) k).1, diag_apply_zero, diag_apply_zero,
-      Real.dist_eq, abs_of_nonneg (by linarith)] at h0
-    linarith
+  apply h.not_isLyapunovStable_of_one_lt_Q hφ' hc.1.le
+  filter_upwards [Ioo_mem_nhdsGT hc.2] with v hv using hgt v hv
 
 variable (hq : M.q * KM < KN) (hp : M.p * KN < KM)
 include hq hp
@@ -1315,13 +1192,9 @@ private theorem eq_essState_of_isLyapunovStable
   have hfix := hst.isFixedPt hyS
   obtain ⟨-, -, hdiag⟩ := fixed_coords hfix
   have hQy : M.Q (M.essFraction KM KN) (y 0) = 1 := by
-    have e : M.ecoMap (M.essFraction KM KN) (diag M (M.essFraction KM KN) (y 0)) 0 = y 0 := by
-      rw [← hdiag]; exact congr_fun hfix.eq 0
-    rw [ecoMap_diag_zero, hmap] at e
-    have : y 0 * (M.Q (M.essFraction KM KN) (y 0) - 1) = 0 := by linear_combination e
-    rcases mul_eq_zero.1 this with h0 | h0
-    · exact absurd h0 (hy 0).ne'
-    · linarith
+    apply (mul_eq_left₀ (hy 0).ne').mp
+    change hmap M (M.essFraction KM KN) (y 0) = y 0
+    rw [← ecoMap_diag_zero, ← hdiag, hfix.eq]
   have hx₀ : C₀ / M.d₁ (M.essFraction KM KN) ≤ M.essState KM KN 0 := by
     rw [div_le_iff₀ hd₁, mul_comm, d₁_mul_essState h hq hp]; exact h.C₀_lt_KM.le
   by_cases hle : C₀ / M.d₁ (M.essFraction KM KN) ≤ y 0
@@ -1364,12 +1237,7 @@ private theorem isIdealFree_iff {φ : ℝ} : M.IsIdealFree φ ↔ φ = M.essFrac
     · rw [zM_essState h, zN_essState h, h.sM_mul_fM_KM, h.sN_mul_fN_KN]
     · rintro φ' x' ⟨-, hx', hx0', hlas'⟩ hpay'
       rw [zM_essState h, h.sM_mul_fM_KM]
-      have hR := netReproductiveNumber_eq_one (hlas'.1.isFixedPt hx') hx0'
-      unfold netReproductiveNumber at hR
-      have : φ' * (M.sM * M.fM (M.zM x')) + (1 - φ') * (M.sN * M.fN (M.zN x')) = 1 := by
-        linarith
-      rw [← hpay'] at this
-      linarith
+      exact (payoff_eq_one (hlas'.1.isFixedPt hx') hx0' hpay').le
 
 end Assumptions
 
