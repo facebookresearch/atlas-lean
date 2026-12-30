@@ -12,8 +12,9 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.NumberTheory.DiophantineApproximation.DistToNearestInt
 import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Int.ModEq
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -64,17 +65,22 @@ def davenportProblemPlanarCurves : Prop :=
     ∀ i j : ℝ, 0 < i → 0 < j → i + j = 1 →
       ¬ Set.Countable {p ∈ badSet i j | ∃ x ∈ Set.Ioo a b, p = (x, f x)}
 
+/-- For a positive natural number `q`, the error in approximating `x` by `p / q` is at most
+`d / q ^ (1 + s)` exactly when the error of `q * x` from `p` is at most `d / q ^ s`. The real
+numbers `x`, `d`, `s` and the integer `p` are arbitrary. -/
+private theorem scaled_error_iff {x d s : ℝ} {p : ℤ} {q : ℕ} (hq : 0 < q) :
+    |x - (p : ℝ) / q| ≤ d / (q : ℝ) ^ (1 + s) ↔ |(q : ℝ) * x - p| ≤ d / (q : ℝ) ^ s := by
+  have hq' : 0 < (q : ℝ) := by exact_mod_cast hq
+  have heq : (q : ℝ) * x - p = (x - (p : ℝ) / q) * q := by field_simp
+  rw [Real.rpow_add hq', Real.rpow_one, ← div_div, div_right_comm, heq, abs_mul, abs_of_pos hq',
+    ← le_div_iff₀ hq']
+
 private theorem lt_rational_error_iff {c w x : ℝ} {q : ℕ} {m : ℤ}
     (hc : 0 ≤ c) (hw : 0 < w) (hq : 0 < q) :
     c / q < |(q : ℝ) * x - m| ^ (1 / w) ↔
       c ^ w / (q : ℝ) ^ (1 + w) < |x - (m : ℝ) / q| := by
-  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-  have hrescale : x - (m : ℝ) / q = ((q : ℝ) * x - m) / q := by
-    field_simp
-  have hthreshold : (c / (q : ℝ)) ^ w / q = c ^ w / (q : ℝ) ^ (1 + w) := by
-    rw [Real.div_rpow hc hq'.le, Real.rpow_add hq', Real.rpow_one, div_div, mul_comm]
-  rw [one_div, Real.lt_rpow_inv_iff_of_pos (div_nonneg hc hq'.le) (abs_nonneg _) hw,
-    ← hthreshold, hrescale, abs_div, abs_of_pos hq', div_lt_div_iff_of_pos_right hq']
+  rw [one_div, Real.lt_rpow_inv_iff_of_pos (by positivity) (abs_nonneg _) hw,
+    Real.div_rpow hc (Nat.cast_nonneg q), ← not_le, ← not_le, scaled_error_iff hq]
 
 private theorem mem_badSet_iff_avoids_rectangles {i j : ℝ} (hi : 0 < i) (hj : 0 < j)
     (z : ℝ × ℝ) :
@@ -86,28 +92,23 @@ private theorem mem_badSet_iff_avoids_rectangles {i j : ℝ} (hi : 0 < i) (hj : 
     refine ⟨min (c ^ i) (c ^ j), lt_min (Real.rpow_pos_of_pos hc _) (Real.rpow_pos_of_pos hc _),
       ?_⟩
     intro q hq p r
-    have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-    rcases lt_max_iff.mp (hcq q hq) with hx | hy
-    · have hx' : c / q < |(q : ℝ) * z.1 - p| ^ (1 / i) :=
-        hx.trans_le (Real.rpow_le_rpow (abs_nonneg _) (round_le _ _) (by positivity))
-      exact Or.inl <| (div_le_div_of_nonneg_right (min_le_left _ _)
-        (Real.rpow_nonneg hq'.le _)).trans_lt ((lt_rational_error_iff hc.le hi hq).mp hx')
-    · have hy' : c / q < |(q : ℝ) * z.2 - r| ^ (1 / j) :=
-        hy.trans_le (Real.rpow_le_rpow (abs_nonneg _) (round_le _ _) (by positivity))
-      exact Or.inr <| (div_le_div_of_nonneg_right (min_le_right _ _)
-        (Real.rpow_nonneg hq'.le _)).trans_lt ((lt_rational_error_iff hc.le hj hq).mp hy')
+    have coord {w x : ℝ} {m : ℤ} (hw : 0 < w) (hd : min (c ^ i) (c ^ j) ≤ c ^ w)
+        (h : c / q < distToNearestInt (q * x) ^ (1 / w)) :
+        min (c ^ i) (c ^ j) / (q : ℝ) ^ (1 + w) < |x - (m : ℝ) / q| :=
+      (div_le_div_of_nonneg_right hd (by positivity)).trans_lt <|
+        (lt_rational_error_iff hc.le hw hq).mp <|
+          h.trans_le (Real.rpow_le_rpow (abs_nonneg _) (round_le _ _) (by positivity))
+    exact (lt_max_iff.mp (hcq q hq)).imp (coord hi (min_le_left ..)) (coord hj (min_le_right ..))
   · rintro ⟨d, hd, hdq⟩
     let c : ℝ := min (d ^ i⁻¹) (d ^ j⁻¹)
     have hc : 0 < c := lt_min (Real.rpow_pos_of_pos hd _) (Real.rpow_pos_of_pos hd _)
-    have hci : c ^ i ≤ d := (Real.le_rpow_inv_iff_of_pos hc.le hd.le hi).mp (min_le_left _ _)
-    have hcj : c ^ j ≤ d := (Real.le_rpow_inv_iff_of_pos hc.le hd.le hj).mp (min_le_right _ _)
     refine ⟨c, hc, fun q hq ↦ lt_max_iff.mpr ?_⟩
-    have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-    rcases hdq q hq (round ((q : ℝ) * z.1)) (round ((q : ℝ) * z.2)) with hx | hy
-    · exact Or.inl ((lt_rational_error_iff hc.le hi hq).mpr <|
-        (div_le_div_of_nonneg_right hci (Real.rpow_nonneg hq'.le _)).trans_lt hx)
-    · exact Or.inr ((lt_rational_error_iff hc.le hj hq).mpr <|
-        (div_le_div_of_nonneg_right hcj (Real.rpow_nonneg hq'.le _)).trans_lt hy)
+    have coord {w x : ℝ} (hw : 0 < w) (hcw : c ≤ d ^ w⁻¹)
+        (h : d / (q : ℝ) ^ (1 + w) < |x - (round ((q : ℝ) * x) : ℝ) / q|) :
+        c / q < distToNearestInt (q * x) ^ (1 / w) :=
+      (lt_rational_error_iff hc.le hw hq).mpr <| (div_le_div_of_nonneg_right
+        ((Real.le_rpow_inv_iff_of_pos hc.le hd.le hw).mp hcw) (by positivity)).trans_lt h
+    exact (hdq q hq _ _).imp (coord hi (min_le_left ..)) (coord hj (min_le_right ..))
 
 /- A pigeonhole argument attaches a line with bounded integer coefficients to any rational point. -/
 private theorem exists_bounded_line {i j : ℝ} (hsum : i + j = 1)
@@ -125,42 +126,19 @@ private theorem exists_bounded_line {i j : ℝ} (hsum : i + j = 1)
       _ < _ := mul_lt_mul_of_pos_left hN (by positivity)
     rw [← Real.rpow_add hq', hsum, Real.rpow_one] at hprod
     exact_mod_cast hprod
-  let value (u : Fin (M + 1) × Fin (N + 1)) : ℤ := (u.1.val : ℤ) * p + (u.2.val : ℤ) * r
-  have hnonneg (u : Fin (M + 1) × Fin (N + 1)) : 0 ≤ value u % (q : ℤ) :=
-    Int.emod_nonneg _ (by exact_mod_cast hq.ne')
-  let residue (u : Fin (M + 1) × Fin (N + 1)) : Fin q :=
-    ⟨(value u % (q : ℤ)).toNat, by
-      have h : ((value u % (q : ℤ)).toNat : ℤ) < (q : ℤ) := by
-        rw [Int.toNat_of_nonneg (hnonneg u)]
-        exact Int.emod_lt_of_pos _ (by exact_mod_cast hq)
-      exact_mod_cast h⟩
+  have diff_bound {a : ℝ} (ha : 0 ≤ a) (u v : Fin (⌊a⌋₊ + 1)) :
+      |(((u.val : ℤ) - v.val : ℤ) : ℝ)| ≤ a := by
+    have h : |(u.val : ℤ) - v.val| ≤ (⌊a⌋₊ : ℤ) := abs_le.mpr (by omega)
+    exact (by exact_mod_cast h : _ ≤ (⌊a⌋₊ : ℝ)).trans (Nat.floor_le ha)
+  have : NeZero q := ⟨hq.ne'⟩
+  let residue (u : Fin (M + 1) × Fin (N + 1)) : ZMod q :=
+    ((u.1.val : ℤ) * p + (u.2.val : ℤ) * r : ℤ)
   obtain ⟨u, v, huv, hres⟩ := Fintype.exists_ne_map_eq_of_card_lt residue (by simpa using hcard)
-  have hmod : value u % (q : ℤ) = value v % (q : ℤ) := by
-    have h := congrArg (fun t : Fin q ↦ (t.val : ℤ)) hres
-    simpa [residue, Int.toNat_of_nonneg (hnonneg u), Int.toNat_of_nonneg (hnonneg v)] using h
-  obtain ⟨C, hC⟩ := Int.modEq_iff_dvd.mp (show value u ≡ value v [ZMOD (q : ℤ)] from hmod)
-  let A : ℤ := (u.1.val : ℤ) - v.1.val
-  let B : ℤ := (u.2.val : ℤ) - v.2.val
-  refine ⟨A, B, C, ?_, ?_, ?_, ?_⟩
-  · by_contra! h
-    apply huv
-    exact Prod.ext (Fin.ext (by dsimp [A] at h; omega)) (Fin.ext (by dsimp [B] at h; omega))
-  · dsimp [A, B, value] at *
-    linear_combination -hC
-  · have h : |A| ≤ (M : ℤ) := by
-      have hu := u.1.isLt
-      have hv := v.1.isLt
-      dsimp [A]
-      rw [abs_le]
-      omega
-    exact (by exact_mod_cast h : |(A : ℝ)| ≤ (M : ℝ)).trans (Nat.floor_le (by positivity))
-  · have h : |B| ≤ (N : ℤ) := by
-      have hu := u.2.isLt
-      have hv := v.2.isLt
-      dsimp [B]
-      rw [abs_le]
-      omega
-    exact (by exact_mod_cast h : |(B : ℝ)| ≤ (N : ℝ)).trans (Nat.floor_le (by positivity))
+  obtain ⟨C, hC⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp hres
+  refine ⟨(u.1.val : ℤ) - v.1.val, (u.2.val : ℤ) - v.2.val, C, ?_, by linear_combination -hC,
+    diff_bound (by positivity) _ _, diff_bound (by positivity) _ _⟩
+  by_contra! h
+  exact huv (Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega)))
 
 private theorem rational_intersection (A₁ B₁ C₁ A₂ B₂ C₂ : ℤ)
     (hdet : A₁ * B₂ - A₂ * B₁ ≠ 0) :
@@ -173,39 +151,23 @@ private theorem rational_intersection (A₁ B₁ C₁ A₂ B₂ C₂ : ℤ)
   let D := A₁ * B₂ - A₂ * B₁
   let P := B₁ * C₂ - B₂ * C₁
   let R := A₂ * C₁ - A₁ * C₂
-  have hq : 0 < D.natAbs := Nat.pos_of_ne_zero (fun h ↦ hdet (Int.natAbs_eq_zero.mp h))
-  have hcast : (D.natAbs : ℝ) = |(D : ℝ)| := calc
-    _ = ((D.natAbs : ℤ) : ℝ) := by simp
-    _ = ((|D| : ℤ) : ℝ) := congrArg (fun t : ℤ ↦ (t : ℝ)) (Int.natCast_natAbs D)
-    _ = _ := by push_cast; rfl
-  have hx (x y : ℝ) :
-      (D : ℝ) * x - P = (B₂ : ℝ) * ((A₁ : ℝ) * x + (B₁ : ℝ) * y + C₁) -
-        (B₁ : ℝ) * ((A₂ : ℝ) * x + (B₂ : ℝ) * y + C₂) := by
-    dsimp only [D, P]
-    push_cast
-    ring
-  have hy (x y : ℝ) :
-      (D : ℝ) * y - R = (A₁ : ℝ) * ((A₂ : ℝ) * x + (B₂ : ℝ) * y + C₂) -
-        (A₂ : ℝ) * ((A₁ : ℝ) * x + (B₁ : ℝ) * y + C₁) := by
-    dsimp only [D, R]
-    push_cast
-    ring
-  have hd : (D : ℝ) = (A₁ : ℝ) * B₂ - (A₂ : ℝ) * B₁ := by
-    dsimp only [D]
-    push_cast
+  have hsign : |(D.sign : ℝ)| = 1 := by exact_mod_cast Int.abs_sign_of_ne_zero hdet
+  have habs : (D.natAbs : ℝ) = |(D : ℝ)| := by rw [Nat.cast_natAbs, Int.cast_abs]
+  have hcast : (D.natAbs : ℝ) = D.sign * D := by
+    rw [habs, ← Int.cast_abs, ← Int.sign_mul_self_eq_abs, Int.cast_mul]
+  have herr (z : ℝ) (t : ℤ) :
+      |(D.natAbs : ℝ) * z - ((D.sign * t : ℤ) : ℝ)| = |(D : ℝ) * z - t| := by
+    rw [hcast, Int.cast_mul, mul_assoc, ← mul_sub, abs_mul, hsign, one_mul]
+  refine ⟨D.natAbs, D.sign * P, D.sign * R, Int.natAbs_pos.mpr hdet, ?_, fun x y ↦ ⟨?_, ?_⟩⟩
+  · rw [habs]
+    push_cast [D]
     rfl
-  by_cases hD : 0 ≤ (D : ℝ)
-  · refine ⟨D.natAbs, P, R, hq, hcast.trans (congrArg abs hd), fun x y ↦ ?_⟩
-    have hc := hcast.trans (abs_of_nonneg hD)
-    dsimp only
-    exact ⟨by rw [hc, hx x y], by rw [hc, hy x y]⟩
-  · refine ⟨D.natAbs, -P, -R, hq, hcast.trans (congrArg abs hd), fun x y ↦ ?_⟩
-    have hc := hcast.trans (abs_of_nonpos (le_of_not_ge hD))
-    have hsign (z : ℝ) (t : ℤ) : -(D : ℝ) * z - (-(t : ℝ)) = -((D : ℝ) * z - t) := by
-      ring
-    dsimp only
-    exact ⟨by rw [hc, Int.cast_neg, hsign, abs_neg, hx x y],
-      by rw [hc, Int.cast_neg, hsign, abs_neg, hy x y]⟩
+  all_goals
+    rw [herr]
+    congr 1
+    dsimp only [D, P, R]
+    push_cast
+    ring
 
 /- Three separated points in a sublevel set bound both its curvature and its slope at any
 other point in the same set. Applying the estimate to a signed function handles either curvature. -/
@@ -324,24 +286,15 @@ private theorem mem_hittingChildren {s : Finset ℕ} {u w : ℝ} {E : Set ℝ} {
 
 private theorem card_hittingChildren {s : Finset ℕ} {u w : ℝ} {E : Set ℝ}
     (hw : 0 ≤ w) (h : NoThreeSeparated w E) : (hittingChildren s u w E).card ≤ 2 := by
-  let T := hittingChildren s u w E
-  have ruledOut {a b c : ℕ} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T)
-      (hab : a < b) (hbc : b < c) : False := by
-    obtain ⟨ha, x, hx, hxE⟩ := mem_hittingChildren.mp ha
-    obtain ⟨hb, y, hy, hyE⟩ := mem_hittingChildren.mp hb
-    obtain ⟨hc, z, hz, hzE⟩ := mem_hittingChildren.mp hc
-    exact h x hxE y hyE z hzE (children_separated ha hb hab hw hx hy)
-      (children_separated hb hc hbc hw hy hz)
   by_contra! hlarge
-  obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := Finset.two_lt_card.mp hlarge
-  rcases lt_or_gt_of_ne hab with hab | hab <;> rcases lt_or_gt_of_ne hac with hac | hac <;>
-    rcases lt_or_gt_of_ne hbc with hbc | hbc <;> first
-      | exact ruledOut ha hb hc hab hbc
-      | exact ruledOut ha hc hb hac hbc
-      | exact ruledOut hb ha hc hab hac
-      | exact ruledOut hb hc ha hbc hac
-      | exact ruledOut hc ha hb hac hab
-      | exact ruledOut hc hb ha hbc hab
+  obtain ⟨t, ht, hcard⟩ := Finset.exists_subset_card_eq (Nat.succ_le_of_lt hlarge)
+  have hit (i : Fin 3) := mem_hittingChildren.mp (ht (t.orderEmbOfFin_mem hcard i))
+  obtain ⟨ha, x, hx, hxE⟩ := hit 0
+  obtain ⟨hb, y, hy, hyE⟩ := hit 1
+  obtain ⟨hc, z, hz, hzE⟩ := hit 2
+  have hlt {a b : Fin 3} (hab : a < b) := (t.orderEmbOfFin hcard).strictMono hab
+  exact h x hxE y hyE z hzE (children_separated ha hb (hlt (by decide)) hw hx hy)
+    (children_separated hb hc (hlt (by decide)) hw hy hz)
 
 private noncomputable def survivingCells (u : ℝ) (w : ℕ → ℝ) (D : ℕ → ℕ → Set ℝ)
     (e : ℕ → ℝ) : ℕ → Finset ℕ
@@ -420,11 +373,9 @@ private theorem exists_avoiding_point {u : ℝ} {w : ℕ → ℝ} (hw : ∀ n, 0
     let A (m t : ℕ) := hit (gridCell u (w m) t ∩ D n m)
     let B (m : ℕ) := (S m).biUnion (A m)
     let lost := (Finset.range (n + 1)).biUnion B
-    have hB {m : ℕ} (hm : m ≤ n) : (B m).card ≤ (S m).card * 2 := calc
-      _ ≤ ∑ t ∈ S m, (A m t).card := Finset.card_biUnion_le
-      _ ≤ ∑ _t ∈ S m, 2 := Finset.sum_le_sum fun t ht ↦
+    have hB {m : ℕ} (hm : m ≤ n) : (B m).card ≤ (S m).card * 2 :=
+      Finset.card_biUnion_le_card_mul _ _ _ fun t ht ↦
         card_hittingChildren (hw _).le (thin n m t hm ht)
-      _ = _ := by simp
     have hlost : lost.card ≤ 2 * ∑ m ∈ Finset.range (n + 1), (S m).card := calc
       _ ≤ ∑ m ∈ Finset.range (n + 1), (B m).card := Finset.card_biUnion_le
       _ ≤ ∑ m ∈ Finset.range (n + 1), (S m).card * 2 :=
@@ -523,13 +474,14 @@ private noncomputable def RationalLine.height {i j : ℝ} (L : RationalLine i j)
     (f : ℝ → ℝ) (d x : ℝ) : ℝ :=
   max (L.Q * |L.slope f x|) (Real.sqrt (d * L.Q * |(L.B : ℝ)|))
 
-private theorem scaled_error {x d s : ℝ} {p : ℤ} {q : ℕ} (hq : 0 < q)
-    (h : |x - (p : ℝ) / q| ≤ d / (q : ℝ) ^ (1 + s)) :
-    |(q : ℝ) * x - p| ≤ d / (q : ℝ) ^ s := by
-  have hq' : 0 < (q : ℝ) := by exact_mod_cast hq
-  rw [Real.rpow_add hq', Real.rpow_one, ← div_div, div_right_comm] at h
-  have heq : (q : ℝ) * x - p = (x - (p : ℝ) / q) * q := by field_simp
-  rwa [heq, abs_mul, abs_of_pos hq', ← le_div_iff₀ hq']
+private theorem height_controls {i j d x H : ℝ} {f : ℝ → ℝ} (L : RationalLine i j)
+    (hd : 0 < d) (h : L.height f d x ≤ H) :
+    L.Q * |L.slope f x| ≤ H ∧ L.Q * |(L.B : ℝ)| ≤ H ^ 2 / d := by
+  have hs : Real.sqrt (d * L.Q * |(L.B : ℝ)|) ≤ H := (le_max_right ..).trans h
+  refine ⟨(le_max_left ..).trans h, (le_div_iff₀ hd).mpr ?_⟩
+  have hs' := pow_le_pow_left₀ (Real.sqrt_nonneg _) hs 2
+  rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hd.le L.Q_pos.le) (abs_nonneg _))] at hs'
+  linarith only [hs']
 
 private theorem incidence_error {i j d x : ℝ} {f : ℝ → ℝ} (hi : 0 ≤ i) (hj : 0 ≤ j)
     (L P : RationalLine i j) (hq : L.q ≤ P.q)
@@ -542,7 +494,7 @@ private theorem incidence_error {i j d x : ℝ} {f : ℝ → ℝ} (hi : 0 ≤ i)
     calc
       _ ≤ P.Q ^ s * (d / P.Q ^ s) := mul_le_mul
         (ha.trans (Real.rpow_le_rpow L.Q_pos.le (by exact_mod_cast hq) hs))
-        (scaled_error P.q_pos hz) (abs_nonneg _) hp.le
+        ((scaled_error_iff P.q_pos).mp hz) (abs_nonneg _) hp.le
       _ = d := by field_simp
   have heq : P.Q * L.eval f x - ((L.A * P.p + L.B * P.r + L.C * P.q : ℤ) : ℝ) =
       L.A * (P.Q * x - P.p) + L.B * (P.Q * f x - P.r) := by
@@ -566,29 +518,18 @@ private theorem eval_taylor_bound {i j : ℝ} (L : RationalLine i j) (f : ℝ �
     (hx : L.Q * |L.eval f x| ≤ 2 * d) :
     L.Q * |L.eval f y| ≤ 2 * d + L.height f d x * |y - x| +
       K * (L.height f d x) ^ 2 / d * (y - x) ^ 2 := by
-  have hB : d * L.Q * |(L.B : ℝ)| ≤ (L.height f d x) ^ 2 := by
-    have h := Real.sq_sqrt (mul_nonneg (mul_nonneg hd.le L.Q_pos.le) (abs_nonneg (L.B : ℝ)))
-    exact h.symm.le.trans (pow_le_pow_left₀ (Real.sqrt_nonneg _) (le_max_right ..) 2)
+  obtain ⟨hE, hB⟩ := height_controls L hd (le_refl (L.height f d x))
   have heq : L.eval f y = L.eval f x + L.slope f x * (y - x) +
       L.B * (f y - f x - deriv f x * (y - x)) := by
     dsimp [RationalLine.eval, RationalLine.slope]
     ring
-  have hrem : |(L.B : ℝ)| * |f y - f x - deriv f x * (y - x)| ≤
-      |(L.B : ℝ)| * (K * (y - x) ^ 2) := mul_le_mul_of_nonneg_left ht (abs_nonneg _)
-  have hK : 0 ≤ K * (y - x) ^ 2 := (abs_nonneg _).trans ht
-  have hquad := mul_le_mul_of_nonneg_right ((le_div_iff₀ hd).mpr
-    (by linarith only [hB]) : L.Q * |(L.B : ℝ)| ≤ (L.height f d x) ^ 2 / d) hK
-  have hab := abs_add_le (L.eval f x) (L.slope f x * (y - x))
-  have hab' := abs_add_le (L.eval f x + L.slope f x * (y - x))
+  have hrem := mul_le_mul_of_nonneg_left ht (abs_nonneg (L.B : ℝ))
+  have hquad := mul_le_mul_of_nonneg_right hB ((abs_nonneg _).trans ht)
+  have hab := abs_add_three (L.eval f x) (L.slope f x * (y - x))
     ((L.B : ℝ) * (f y - f x - deriv f x * (y - x)))
-  rw [← heq, abs_mul] at hab'
-  rw [abs_mul] at hab
-  have hsum := mul_le_mul_of_nonneg_left (by linarith only [hab', hab, hrem] :
-    |L.eval f y| ≤ |L.eval f x| + |L.slope f x| * |y - x| + |(L.B : ℝ)| * (K * (y - x) ^ 2))
-    L.Q_pos.le
-  have hlin := mul_le_mul_of_nonneg_right (le_max_left .. : L.Q * |L.slope f x| ≤ L.height f d x)
-    (abs_nonneg (y - x))
-  change L.Q * |L.slope f x| * |y - x| ≤ L.height f d x * |y - x| at hlin
+  rw [← heq, abs_mul, abs_mul] at hab
+  have hsum := mul_le_mul_of_nonneg_left (hab.trans (add_le_add_right hrem _)) L.Q_pos.le
+  have hlin := mul_le_mul_of_nonneg_right hE (abs_nonneg (y - x))
   simp only [div_eq_mul_inv] at hquad ⊢
   linarith only [hsum, hx, hlin, hquad]
 
@@ -600,6 +541,13 @@ private structure CurveBounds (f : ℝ → ℝ) (J : Set ℝ) (K : ℝ) : Prop w
   taylor : ∀ x ∈ J, ∀ y ∈ J, |f y - f x - deriv f x * (y - x)| ≤ K * (y - x) ^ 2
   curvature : ∃ s : ℝ, |s| = 1 ∧ ∀ x ∈ J, ∀ y ∈ J,
     K⁻¹ / 2 * (y - x) ^ 2 ≤ s * (f y - f x - deriv f x * (y - x))
+
+/-- Every real number `a` becomes its absolute value on multiplication by some `s` with
+`|s| = 1`. -/
+private theorem exists_unit_mul_eq_abs (a : ℝ) : ∃ s : ℝ, |s| = 1 ∧ s * a = |a| := by
+  rcases abs_choice a with h | h
+  · exact ⟨1, by simp [h]⟩
+  · exact ⟨-1, by simp [h]⟩
 
 private theorem height_mul_width_of_three {i j K d ℓ : ℝ} {J : Set ℝ} {f : ℝ → ℝ}
     (L : RationalLine i j) (h : CurveBounds f J K) (hd : 0 < d) (hℓ : 0 < ℓ)
@@ -633,13 +581,10 @@ private theorem height_mul_width_of_three {i j K d ℓ : ℝ} {J : Set ℝ} {f :
         L.Q * |(L.A : ℝ)| * ℓ ≤ 32 * K ^ 2 * d)
   have hb : 0 < |(L.B : ℝ)| := abs_pos.mpr (by exact_mod_cast hB)
   obtain ⟨s, hs, hcurv⟩ := h.curvature
-  let t := if 0 < (L.B : ℝ) then s else -s
-  have ht : |t| = 1 := by dsimp [t]; split <;> simpa using hs
-  have htB : t * L.B = |(L.B : ℝ)| * s := by
-    dsimp [t]
-    split_ifs with hpos
-    · rw [abs_of_pos hpos, mul_comm]
-    · rw [abs_of_nonpos (le_of_not_gt hpos)]; ring
+  obtain ⟨σ, hσ, hσB⟩ := exists_unit_mul_eq_abs (L.B : ℝ)
+  let t := σ * s
+  have ht : |t| = 1 := by rw [abs_mul, hσ, hs, one_mul]
+  have htB : t * L.B = |(L.B : ℝ)| * s := by rw [← hσB]; ring
   let m := |(L.B : ℝ)| / K
   let M := |(L.B : ℝ)| * K
   let g (x : ℝ) := t * L.eval f x
@@ -698,9 +643,7 @@ private theorem incident_of_small_eval {f : ℝ → ℝ} {i j d x : ℝ} (hi : 0
     _ = |P.Q * L.eval f x - (P.Q * L.eval f x - N)| := by rw [sub_sub_cancel]
     _ ≤ |P.Q * L.eval f x| + |P.Q * L.eval f x - N| := abs_sub _ _
     _ < 1 := by rw [abs_mul, abs_of_pos P.Q_pos]; linarith only [hclose, hsmall]
-  have hint : |N| < 1 := by exact_mod_cast hab
-  change N = 0
-  exact abs_eq_zero.mp (le_antisymm (by omega) (abs_nonneg _))
+  exact Int.abs_lt_one_iff.mp (by exact_mod_cast hab)
 
 /- Small integer minors make parallel lines coincide. For nonparallel lines, the determinant
 gives a denominator for their intersection and Cramer's rule controls its two coordinate errors. -/
@@ -716,20 +659,12 @@ private theorem incident_or_near_intersection {f : ℝ → ℝ} {i j x d Z : ℝ
   by_cases h : L.A * P.B - P.A * L.B = 0
   · left
     have hh : (L.A : ℝ) * P.B - (P.A : ℝ) * L.B = 0 := by exact_mod_cast h
-    have heqA : (L.A : ℝ) * P.eval f x - (P.A : ℝ) * L.eval f x =
-        L.A * (P.C : ℝ) - P.A * (L.C : ℝ) := by
-      dsimp [RationalLine.eval]; linear_combination f x * hh
-    have heqB : (P.B : ℝ) * L.eval f x - (L.B : ℝ) * P.eval f x =
-        P.B * (L.C : ℝ) - L.B * (P.C : ℝ) := by
-      dsimp [RationalLine.eval]; linear_combination x * hh
-    rw [heqA] at ha
-    rw [heqB] at hb
-    have hA : |L.A * P.C - P.A * L.C| < 1 := by exact_mod_cast ha.trans_lt hdA
-    have hB : |P.B * L.C - L.B * P.C| < 1 := by exact_mod_cast hb.trans_lt hdB
-    have hA' := abs_lt.mp hA
-    have hB' := abs_lt.mp hB
-    have ha₀ : L.A * P.C - P.A * L.C = 0 := by omega
-    have hb₀ : P.B * L.C - L.B * P.C = 0 := by omega
+    have small {n : ℤ} {a b : ℝ} (heq : a = n) (ha : |a| ≤ b) (hb : b < 1) : n = 0 :=
+      Int.abs_lt_one_iff.mp (by rw [heq] at ha; exact_mod_cast ha.trans_lt hb)
+    have ha₀ : L.A * P.C - P.A * L.C = 0 := small (by
+      dsimp [RationalLine.eval]; push_cast; linear_combination f x * hh) ha hdA
+    have hb₀ : P.B * L.C - L.B * P.C = 0 := small (by
+      dsimp [RationalLine.eval]; push_cast; linear_combination x * hh) hb hdB
     rcases P.nonzero with hPA | hPB
     · apply (mul_eq_zero.mp (_ : P.A * (L.A * P.p + L.B * P.r + L.C * P.q) = 0)).resolve_left hPA
       linear_combination L.A * P.incident - P.r * h - P.q * ha₀
@@ -742,20 +677,23 @@ private theorem incident_or_near_intersection {f : ℝ → ℝ} {i j x d Z : ℝ
     have coord {s y : ℝ} {m : ℤ} (hs : 0 ≤ s) (hy : |(q : ℝ) * y - m| ≤ d / Z ^ s) :
         |y - (m : ℝ) / q| ≤ d / (q : ℝ) ^ (1 + s) := by
       have hq' : (0 : ℝ) < q := by exact_mod_cast hq
-      have heq : y - (m : ℝ) / q = ((q : ℝ) * y - m) / q := by field_simp
-      rw [heq, abs_div, abs_of_pos hq', Real.rpow_add hq', Real.rpow_one, ← div_div, div_right_comm]
-      exact div_le_div_of_nonneg_right (hy.trans (div_le_div_of_nonneg_left hd.le
-        (Real.rpow_pos_of_pos hq' _) (Real.rpow_le_rpow hq'.le hqZ hs))) hq'.le
+      exact (scaled_error_iff hq).mpr (hy.trans (div_le_div_of_nonneg_left hd.le
+        (Real.rpow_pos_of_pos hq' _) (Real.rpow_le_rpow hq'.le hqZ hs)))
     exact ⟨q, p, r, hq, hqD, coord hi (hx.trans_le hb), coord hj (hy.trans_le ha)⟩
 
-private theorem height_controls {i j d x H : ℝ} {f : ℝ → ℝ} (L : RationalLine i j)
-    (hd : 0 < d) (h : L.height f d x ≤ H) :
-    L.Q * |L.slope f x| ≤ H ∧ L.Q * |(L.B : ℝ)| ≤ H ^ 2 / d := by
-  have hs : Real.sqrt (d * L.Q * |(L.B : ℝ)|) ≤ H := (le_max_right ..).trans h
-  refine ⟨(le_max_left ..).trans h, (le_div_iff₀ hd).mpr ?_⟩
-  have hs' := pow_le_pow_left₀ (Real.sqrt_nonneg _) hs 2
-  rw [Real.sq_sqrt (mul_nonneg (mul_nonneg hd.le L.Q_pos.le) (abs_nonneg _))] at hs'
-  linarith only [hs']
+/-- If `β` is nonnegative, `|c| ≤ β * q` and `q * |F| ≤ T`, then `|c * F| ≤ β * T`. -/
+private theorem abs_mul_le_of_bounds {c q F β T : ℝ} (hβ : 0 ≤ β) (hc : |c| ≤ β * q)
+    (hf : q * |F| ≤ T) : |c * F| ≤ β * T := by
+  rw [abs_mul]
+  exact (mul_le_mul_of_nonneg_right hc (abs_nonneg _)).trans
+    (by simpa [mul_assoc] using mul_le_mul_of_nonneg_left hf hβ)
+
+private theorem cross_bound {c₁ c₂ F₁ F₂ q₁ q₂ β T : ℝ}
+    (hβ : 0 ≤ β) (hc₁ : |c₁| ≤ β * q₂) (hc₂ : |c₂| ≤ β * q₁)
+    (hf₁ : q₁ * |F₁| ≤ T) (hf₂ : q₂ * |F₂| ≤ T) :
+    |c₁ * F₂ - c₂ * F₁| ≤ 2 * β * T :=
+  (abs_sub _ _).trans (by
+    linarith only [abs_mul_le_of_bounds hβ hc₁ hf₂, abs_mul_le_of_bounds hβ hc₂ hf₁])
 
 private theorem determinant_bound {i j d K x y H Y : ℝ} {J : Set ℝ} {f : ℝ → ℝ}
     (L P : RationalLine i j) (h : CurveBounds f J K) (hd : 0 < d) (hY : 0 ≤ Y)
@@ -772,21 +710,12 @@ private theorem determinant_bound {i j d K x y H Y : ℝ} {J : Set ℝ} {f : ℝ
   have est {c₁ c₂ : ℝ} (hc₁ : |c₁| ≤ Y * P.Q) (hc₂ : |c₂| ≤ Y * L.Q) :
       |c₁ * P.slope f y - c₂ * L.slope f x + c₁ * P.B * (deriv f x - deriv f y)| ≤
         2 * Y * H + Y * (H ^ 2 / d) * K * |x - y| := by
-    have hs {a b Q : ℝ} (ha : |a| ≤ Y * Q) (hb : Q * |b| ≤ H) : |a * b| ≤ Y * H := by
-      rw [abs_mul]
-      exact (mul_le_mul_of_nonneg_right ha (abs_nonneg _)).trans
-        (by simpa [mul_assoc] using mul_le_mul_of_nonneg_left hb hY)
-    have hr : |c₁ * (P.B : ℝ)| ≤ Y * (H ^ 2 / d) := by
-      rw [abs_mul]
-      exact (mul_le_mul_of_nonneg_right hc₁ (abs_nonneg _)).trans
-        (by simpa [mul_assoc] using mul_le_mul_of_nonneg_left hB hY)
     have h₁ := abs_add_le (c₁ * P.slope f y - c₂ * L.slope f x)
       (c₁ * P.B * (deriv f x - deriv f y))
-    have h₂ := abs_sub (c₁ * P.slope f y) (c₂ * L.slope f x)
     rw [abs_mul (c₁ * P.B)] at h₁
-    have h₃ := mul_le_mul hr (h.lip x hx y hy) (abs_nonneg _)
+    have h₂ := mul_le_mul (abs_mul_le_of_bounds hY hc₁ hB) (h.lip x hx y hy) (abs_nonneg _)
       (mul_nonneg hY (div_nonneg (sq_nonneg _) hd.le))
-    linarith only [h₁, h₂, h₃, hs hc₁ hE', hs hc₂ hE]
+    linarith only [h₁, h₂, cross_bound hY hc₁ hc₂ hE hE']
   rcases hcoeff with ⟨hb, hb'⟩ | ⟨ha, ha'⟩
   · have heq : (L.B : ℝ) * P.slope f y - (P.B : ℝ) * L.slope f x +
         (L.B : ℝ) * P.B * (deriv f x - deriv f y) = -D := by
@@ -809,8 +738,7 @@ private theorem rpow_ratio_bound {a b Z V S i j : ℝ} (hZ : 0 < Z) (hV : 0 < V)
     (hlo : V * Z ≤ b) (hhi : a ≤ S * b) :
     a ^ i ≤ (S / V ^ j / Z ^ j) * b := by
   have hb : 0 < b := (mul_pos hV hZ).trans_le hlo
-  have hSi : S ^ i ≤ S := by
-    simpa using Real.rpow_le_rpow_of_exponent_le hS (by linarith : i ≤ 1)
+  have hSi : S ^ i ≤ S := Real.rpow_le_self_of_one_le hS (by linarith)
   have h₁ : a ^ i ≤ S * b ^ i := calc
     _ ≤ (S * b) ^ i := Real.rpow_le_rpow ha hhi hi
     _ = S ^ i * b ^ i := Real.mul_rpow (zero_le_one.trans hS) hb.le
@@ -838,18 +766,14 @@ private theorem height_range {i j d K x : ℝ} {f : ℝ → ℝ} (L : RationalLi
   constructor
   · by_cases hb : L.B = 0
     · have ha : L.A ≠ 0 := L.nonzero.resolve_right (not_not.mpr hb)
-      have ha' : (1 : ℝ) ≤ |(L.A : ℝ)| := by
-        exact_mod_cast (show (1 : ℤ) ≤ |L.A| by have := abs_pos.mpr ha; omega)
+      have ha' : (1 : ℝ) ≤ |(L.A : ℝ)| := by exact_mod_cast Int.one_le_abs ha
       have hs : L.Q ≤ L.height f d x := calc
         _ ≤ L.Q * |(L.A : ℝ)| := le_mul_of_one_le_right hQ'.le ha'
         _ = L.Q * |L.slope f x| := by simp [RationalLine.slope, hb]
         _ ≤ _ := le_max_left ..
-      have hH1 := hQ.trans hs
-      have hsquare : L.height f d x ≤ (L.height f d x) ^ 2 := by
-        nlinarith [sq_nonneg (L.height f d x - 1)]
-      exact (mul_le_of_le_one_left hQ'.le hd').trans (hs.trans hsquare)
-    · have hb' : (1 : ℝ) ≤ |(L.B : ℝ)| := by
-        exact_mod_cast (show (1 : ℤ) ≤ |L.B| by have := abs_pos.mpr hb; omega)
+      exact (mul_le_of_le_one_left hQ'.le hd').trans
+        (hs.trans (le_self_pow₀ (hQ.trans hs) two_ne_zero))
+    · have hb' : (1 : ℝ) ≤ |(L.B : ℝ)| := by exact_mod_cast Int.one_le_abs hb
       have h₁ := (height_controls L hd (le_refl (L.height f d x))).2
       have h₂ := (le_div_iff₀ hd).mp h₁
       nlinarith only [h₂, le_mul_of_one_le_right (mul_nonneg hd.le hQ'.le) hb']
@@ -865,8 +789,7 @@ private theorem height_range {i j d K x : ℝ} {f : ℝ → ℝ} (L : RationalLi
       calc
         _ ≤ Real.sqrt (L.Q * L.Q ^ max i j) := Real.sqrt_le_sqrt <|
           mul_le_mul (mul_le_of_le_one_left hQ'.le hd') hB (abs_nonneg _) hQ'.le
-        _ ≤ L.Q * L.Q ^ max i j := (Real.sqrt_le_iff.mpr ⟨zero_le_one.trans hprod, by
-          nlinarith [sq_nonneg (L.Q * L.Q ^ max i j - 1)]⟩)
+        _ ≤ L.Q * L.Q ^ max i j := Real.sqrt_le_self_iff.mpr (Or.inr hprod)
         _ ≤ _ := le_mul_of_one_le_left (zero_le_one.trans hprod) (by linarith)
 
 private theorem eval_bound_in_cell {i j d x y K H U r : ℝ} {J : Set ℝ} {f : ℝ → ℝ}
@@ -888,20 +811,10 @@ private theorem eval_bound_in_cell {i j d x y K H U r : ℝ} {J : Set ℝ} {f : 
   have heq' : 64 * H * (U * d * r / H) = 64 * U * d * r := by field_simp
   rw [heq] at h₃
   rw [heq'] at h₁
-  have hr' : r ≤ r ^ 2 := by nlinarith [sq_nonneg (r - 1)]
+  have hr' : r ≤ r ^ 2 := le_self_pow₀ hr two_ne_zero
   linarith only [eval_taylor_bound L f hd (h.taylor x hx y hy) hsmall, h₁, h₃,
     mul_le_mul_of_nonneg_left (hr.trans hr') hd.le,
     mul_le_mul_of_nonneg_left hr' (mul_nonneg hU.le hd.le)]
-
-private theorem cross_bound {c₁ c₂ F₁ F₂ q₁ q₂ β T : ℝ}
-    (hβ : 0 ≤ β) (hc₁ : |c₁| ≤ β * q₂) (hc₂ : |c₂| ≤ β * q₁)
-    (hf₁ : q₁ * |F₁| ≤ T) (hf₂ : q₂ * |F₂| ≤ T) :
-    |c₁ * F₂ - c₂ * F₁| ≤ 2 * β * T := by
-  have hs {c q F : ℝ} (hc : |c| ≤ β * q) (hf : q * |F| ≤ T) : |c * F| ≤ β * T := by
-    rw [abs_mul]
-    exact (mul_le_mul_of_nonneg_right hc (abs_nonneg _)).trans
-      (by simpa [mul_assoc] using mul_le_mul_of_nonneg_left hf hβ)
-  exact (abs_sub _ _).trans (by linarith only [hs hc₁ hf₂, hs hc₂ hf₁])
 
 private theorem incident_or_earlier_rectangle {i j x y d K Z H V C U r : ℝ}
     {J : Set ℝ} {f : ℝ → ℝ} (L P : RationalLine i j) (h : CurveBounds f J K)
@@ -1072,8 +985,7 @@ private theorem band_exists {i j K : ℝ} (G : Scales i j K) (hi : 0 < i) {f : �
   have hM' := G.start
   have hM : 0 < G.M := pos_of_mul_pos_left (by linarith : 0 < G.M * G.ε) hε.le
   have hQ : 1 ≤ L.Q := by exact_mod_cast L.q_pos
-  obtain ⟨hlow, -⟩ := height_range L (sq_pos_of_pos hε) (by
-    nlinarith [mul_le_mul_of_nonneg_left hε'.le hε.le]) hK hx hi.le
+  obtain ⟨hlow, -⟩ := height_range L (sq_pos_of_pos hε) (pow_le_one₀ hε.le hε'.le) hK hx hi.le
   have hH : 0 ≤ L.height f (G.ε ^ 2) x := (Real.sqrt_nonneg _).trans (le_max_right ..)
   have hl : G.ε ≤ L.height f (G.ε ^ 2) x := le_of_sq_le_sq (by
     linarith only [hlow, le_mul_of_one_le_right (sq_nonneg G.ε) hQ]) hH
@@ -1184,13 +1096,11 @@ private theorem earlier_height {i j K : ℝ} (G : Scales i j K) (hi : 0 < i)
     (le_div_iff₀ (zero_lt_one.trans_le hV')).mp hq
   have hs₁ := Real.rpow_le_rpow (mul_nonneg L.Q_pos.le (zero_le_one.trans hV')) h₁ hexp.le
   rw [Real.mul_rpow L.Q_pos.le (zero_le_one.trans hV'), (scale_root_bounds G hi n).2, he] at hs₁
-  have hs₂ : denomFactor K * r ≤ (denomFactor K * r) ^ (1 + max i j) := by
-    simpa using Real.rpow_le_rpow_of_exponent_le hV' (by linarith : 1 ≤ 1 + max i j)
+  have hs₂ := Real.self_le_rpow_of_one_le hV' (by linarith : 1 ≤ 1 + max i j)
   have hs₃ := (mul_le_mul_of_nonneg_left hs₂ (Real.rpow_nonneg L.Q_pos.le _)).trans hs₁
   have h₄ : L.Q ^ (1 + max i j) * denomFactor K ≤ G.H m :=
     le_of_mul_le_mul_right (by simpa only [mul_assoc] using hs₃) (zero_lt_one.trans_le hr)
-  have hupper := (height_range L (sq_pos_of_pos hε) (by nlinarith [mul_lt_mul_of_pos_left hε' hε])
-    hK hx hi.le).2
+  have hupper := (height_range L (sq_pos_of_pos hε) (pow_le_one₀ hε.le hε'.le) hK hx hi.le).2
   apply hupper.trans_lt
   dsimp only [denomFactor] at h₄
   linarith only [h₄, mul_pos (by linarith : 0 < K + 1)
@@ -1207,10 +1117,9 @@ private theorem root_le_denom {i j K : ℝ} (G : Scales i j K) (hi : 0 < i) (hK 
   apply (Real.rpow_le_rpow_iff hZ.le (mul_nonneg (zero_le_one.trans hK') L.Q_pos.le)
     (by linarith : 0 < 1 + max i j)).mp
   rw [(scale_root_bounds G hi n).2, Real.mul_rpow (zero_le_one.trans hK') L.Q_pos.le]
-  refine hL.1.trans ((height_range L (sq_pos_of_pos hε) (by
-    nlinarith [mul_lt_mul_of_pos_right hε' hε]) hK hx hi.le).2.trans ?_)
-  refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg L.Q_pos.le _)
-  simpa using Real.rpow_le_rpow_of_exponent_le hK' (by linarith : 1 ≤ 1 + max i j)
+  refine hL.1.trans ((height_range L (sq_pos_of_pos hε) (pow_le_one₀ hε.le hε'.le) hK hx
+    hi.le).2.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg L.Q_pos.le _)))
+  exact Real.self_le_rpow_of_one_le hK' (by linarith)
 
 /- Comparable small denominators give incidence by integrality. For the other denominator
 ranges, nonincidence produces a rational rectangle that the ancestor already avoids. -/
@@ -1269,8 +1178,7 @@ private theorem incident_in_cell {i j K u : ℝ} (G : Scales i j K) (hi : 0 < i)
         dsimp [evalFactor, parentFactor, widthFactor]; positivity)
     have hδ (s : ℝ) (hs : 0 < s) (hs' : s ≤ 1) : G.ε ^ 2 / G.Z n ^ s < 1 := by
       rw [div_lt_one (Real.rpow_pos_of_pos hZ _)]
-      have hεs : G.ε ≤ G.ε ^ s := by
-        simpa using Real.rpow_le_rpow_of_exponent_ge hε hsmall.le hs'
+      have hεs : G.ε ≤ G.ε ^ s := Real.self_le_rpow_of_le_one hε.le hsmall.le hs'
       exact (by nlinarith [mul_lt_mul_of_pos_right hsmall hε] : G.ε ^ 2 < G.ε).trans_le
         (hεs.trans (Real.rpow_le_rpow hε.le hz hs.le))
     have hHZ := (scale_root_bounds G hi n).2
@@ -1412,13 +1320,8 @@ private theorem exists_curve_bounds {a b x₀ : ℝ} {f : ℝ → ℝ}
       filter_upwards [hn, (hg.continuousAt hn).eventually_ne hg₀] with x hx hne
       exact not_ne_iff.mp (fun hn' ↦ hne (h x hx hn'))
     exact hg₀ (by simpa [g] using hd.deriv_eq)
-  let s : ℝ := if 0 < g z then 1 else -1
-  have hs : |s| = 1 := by dsimp [s]; split <;> norm_num
-  have hB : 0 < s * g z := by
-    dsimp [s]
-    split_ifs with hp
-    · simpa using hp
-    · simpa using lt_of_le_of_ne (le_of_not_gt hp) hz₂
+  obtain ⟨s, hs, hsg⟩ := exists_unit_mul_eq_abs (g z)
+  have hB : 0 < s * g z := hsg ▸ abs_pos.mpr hz₂
   let A := |deriv f z|
   let B := s * g z
   have hA : 0 < A := abs_pos.mpr hz₁
