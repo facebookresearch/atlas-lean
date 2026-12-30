@@ -38,27 +38,10 @@ private theorem idx_order {w : List ℕ} (key : ℕ → ℕ) (hs : w.Pairwise (f
   · intro h
     by_contra! e
     rcases e.eq_or_lt with eq | lt
-    · have he : w.getD (w.idxOf b) 0 = w.getD (w.idxOf a) 0 := congrArg (w.getD · 0) eq
-      rw [List.getD_eq_getElem _ _ (List.idxOf_lt_length_iff.2 hb),
-          List.getD_eq_getElem _ _ (List.idxOf_lt_length_iff.2 ha), List.getElem_idxOf,
-          List.getElem_idxOf] at he
-      exact h.ne (congrArg key he.symm)
+    · exact h.ne' (congrArg key ((List.idxOf_inj hb).1 eq))
     · exact h.not_ge (compare hb ha lt)
   · intro h
     exact lt_of_le_of_ne (compare ha hb h) (fun e => h.ne (congrArg (w.idxOf ·) (hne e)))
-
-private theorem pairwise_merge_key {s t : List ℕ} (key : ℕ → ℕ)
-    (h : s.Pairwise fun x y => key x ≤ key y)
-    (h' : t.Pairwise fun x y => key x ≤ key y) :
-    (s.merge t fun x y => key x ≤ key y).Pairwise fun x y => key x ≤ key y := by
-  have tr : ∀ (a b c : ℕ), decide (key a ≤ key b) = true → decide (key b ≤ key c) = true →
-      decide (key a ≤ key c) = true := by
-    simp only [decide_eq_true_eq]; intro; exact fun _ _ => Nat.le_trans
-  have tot : ∀ (a b : ℕ), (decide (key a ≤ key b) || decide (key b ≤ key a)) = true := by
-    simp [Nat.le_total]
-  simpa only [decide_eq_true_eq] using List.pairwise_merge (le :=
-    fun a b => decide (key a ≤ key b)) tr tot s t
-    (by simpa only [decide_eq_true_eq] using h) (by simpa only [decide_eq_true_eq] using h')
 
 private theorem group_orders (k : ℕ) (key : ℕ → ℕ) (hk : k = 6 ∨ k = 9)
     (hkey : ∀ x y, x < y → y < k → x / 3 = y / 3 → key x < key y) :
@@ -70,10 +53,12 @@ private theorem group_orders (k : ℕ) (key : ℕ → ℕ) (hk : k = 6 ∨ k = 9
       forall_eq, forall_false, implies_true, List.Pairwise.nil, and_true]
     exact ⟨⟨(hkey _ _ (by omega) (by omega) (by omega)).le, (hkey _ _ (by omega) h (by omega)).le⟩,
       (hkey _ _ (by omega) h (by omega)).le⟩
+  have : Std.Total fun x y => key x ≤ key y := ⟨fun _ _ => Nat.le_total _ _⟩
+  have : IsTrans ℕ fun x y => key x ≤ key y := ⟨fun _ _ _ => Nat.le_trans⟩
   let leq (x y : ℕ) := decide (key x ≤ key y)
   let ab := List.merge [0, 1, 2] [3, 4, 5] leq
   have sortab : ab.Pairwise (fun x y => key x ≤ key y) :=
-    pairwise_merge_key key (three 0 (by omega) (by decide)) (three 3 (by omega) (by decide))
+    (three 0 (by omega) (by decide)).merge (three 3 (by omega) (by decide))
   have abmem : ab ∈ MarkedEdges.sixOrders := MarkedEdges.merge_is_weave key _ _
   have perm6 : ab.Perm (List.range 6) :=
     (List.merge_perm_append (le := leq) (xs := [0, 1, 2]) (ys := [3, 4, 5]))
@@ -81,7 +66,7 @@ private theorem group_orders (k : ℕ) (key : ℕ → ℕ) (hk : k = 6 ∨ k = 9
   · exact ⟨ab, .inl ⟨rfl, abmem⟩, perm6, sortab⟩
   · let ord := List.merge ab [6, 7, 8] leq
     refine ⟨ord, .inr ⟨rfl, List.mem_flatMap.2 ⟨ab, abmem, MarkedEdges.merge_is_weave key _ _⟩⟩, ?_,
-        pairwise_merge_key key sortab (three 6 (by decide) (by decide))⟩
+        sortab.merge (three 6 (by decide) (by decide))⟩
     exact (List.merge_perm_append (le := leq)).trans (perm6.append_right [6, 7, 8])
 
 

@@ -106,19 +106,6 @@ private theorem split_support {α : Type*} [Fintype α] [DecidableEq α] (σ : P
     have h2 : σ t ≠ y := fun he => htb (σ.injective (he.trans hby.symm))
     simp [swap_apply_def, h1, h2]
 
-private theorem support_equiv {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-    {σ : Perm α} {τ : Perm β} (e : α ≃ β) (h : ∀ a, τ (e a) = e (σ a)) : τ.support.card =
-        σ.support.card := by
-  symm
-  apply Finset.card_bij (fun a _ => e a)
-  · intro a ha
-    rw [mem_support, h, e.injective.ne_iff]
-    exact mem_support.1 ha
-  · exact fun _ _ _ _ he => e.injective he
-  · intro b hb
-    obtain ⟨a, rfl⟩ := e.surjective b
-    exact ⟨a, mem_support.2 (fun he => mem_support.1 hb ((h a).trans (congrArg e he))), rfl⟩
-
 private theorem Framed.support_le {n : ℕ} {w : List ℕ} (h : Framed n w) :
     h.cyc.support.card + 2 * oddCycles n w ≤ 2 * (n + 1) := by
   have hs := support_bound h.cyc
@@ -162,8 +149,10 @@ private theorem Framed.toSimple {n : ℕ} {w : List ℕ} (h : Framed n w) :
   have h' : Framed (n + 1) z := h.inserted hx hy
   have gain : oddCycles (n + 1) z = oddCycles n w + 1 :=
     h.inserted_oddCycles x a b y hx rfl rfl rfl hn.tail
-  have more : h'.cyc.support.card = h.cyc.support.card + 1 :=
-    (support_equiv (gap x) (inserted_action h x y h')).trans (split_support h.cyc hn rfl rfl)
+  have more : h'.cyc.support.card = h.cyc.support.card + 1 := by
+    rw [← split_support h.cyc hn rfl rfl]
+    refine (Finset.card_equiv (gap x) fun t => ?_).symm
+    rw [mem_support, mem_support, inserted_action h x y h', (gap x).injective.ne_iff]
   have decreases : 2 * ((n + 1) + 1 - oddCycles (n + 1) z) - h'.cyc.support.card <
       2 * (n + 1 - oddCycles n w) - h.cyc.support.card := by
     have bound := h'.support_le

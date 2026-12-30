@@ -138,49 +138,25 @@ theorem sameCycle_iff_of_embed {α β : Type*} [Finite α] [Finite β]
 theorem oddMass_equiv {α β : Type*} [Fintype α] [Fintype β] (e : α ≃ β)
     {σ : Perm α} {τ : Perm β} (h : ∀ a, τ (e a) = e (σ a)) :
     oddMass (SameCycle.setoid τ) = oddMass (SameCycle.setoid σ) := by
-  classical
-  have cl (x : α) : cls (SameCycle.setoid τ) (e x) =
-      (cls (SameCycle.setoid σ) x).map e.toEmbedding := by
-    ext z
-    obtain ⟨y, rfl⟩ := e.surjective z
-    rw [mem_cls, Finset.mem_map]
-    constructor
-    · intro hxy
-      exact ⟨y, mem_cls.2 ((sameCycle_iff_of_embed e.toEmbedding h).1 hxy), rfl⟩
-    · rintro ⟨y', hy', he⟩
-      have he' : y' = y := e.injective he
-      subst y'
-      exact (sameCycle_iff_of_embed e.toEmbedding h).2 (mem_cls.1 hy')
   unfold oddMass
-  rw [← e.sum_comp (fun z => oddWeight (cls (SameCycle.setoid τ) z).card)]
-  simp only [cl, Finset.card_map]
+  rw [← e.sum_comp]
+  refine Finset.sum_congr rfl fun x _ => congrArg _ (Finset.card_equiv e fun y => ?_).symm
+  rw [mem_cls, mem_cls]
+  exact (sameCycle_iff_of_embed e.toEmbedding h).symm
 
 /-- Adding a fixed point increases odd mass by one. -/
 theorem oddMass_option {α : Type*} [Fintype α] (σ : Perm α) :
     oddMass (SameCycle.setoid σ.optionCongr) = oddMass (SameCycle.setoid σ) + 1 := by
-  classical
-  let e : α ↪ Option α := ⟨some, Option.some_injective _⟩
-  have embed (x : α) : σ.optionCongr (e x) = e (σ x) := rfl
   have cl (x : α) : cls (SameCycle.setoid σ.optionCongr) (some x) =
-      (cls (SameCycle.setoid σ) x).map e := by
+      (cls (SameCycle.setoid σ) x).map .some := by
     ext z
-    rw [mem_cls, Finset.mem_map]
     cases z with
     | none =>
-      constructor
-      · intro h
-        have hx : some x = none := SameCycle.eq_of_right h (show σ.optionCongr none = none by rfl)
-        contradiction
-      · rintro ⟨y, _, he⟩
-        cases he
+      exact iff_of_false (fun h => Option.some_ne_none x
+        (SameCycle.eq_of_right (mem_cls.1 h) (show σ.optionCongr none = none from rfl))) (by simp)
     | some y =>
-      constructor
-      · intro hxy
-        exact ⟨y, mem_cls.2 ((sameCycle_iff_of_embed e embed).1 hxy), rfl⟩
-      · rintro ⟨y', hy', he⟩
-        have he' : y' = y := Option.some.inj he
-        subst y'
-        exact (sameCycle_iff_of_embed e embed).2 (mem_cls.1 hy')
+      rw [mem_cls, ← Function.Embedding.some_apply, Finset.mem_map', mem_cls]
+      exact sameCycle_iff_of_embed .some fun _ => rfl
   unfold oddMass
   rw [Fintype.sum_option, cls_fixed (show σ.optionCongr none = none by rfl)]
   simp [cl, oddWeight, add_comm]

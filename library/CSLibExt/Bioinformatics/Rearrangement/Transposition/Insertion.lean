@@ -117,13 +117,6 @@ private theorem eq_at_gap_inv {α β γ δ : Type*} (e : α ≃ β) (f : γ ≃ 
   apply Q.injective
   rw [Q.apply_symm_apply, h, P.apply_symm_apply]
 
-private theorem option_mul {α : Type*} (p q : Perm α) :
-    (p * q).optionCongr = p.optionCongr * q.optionCongr := by
-  ext z; cases z <;> rfl
-
-private theorem option_inv {α : Type*} (p : Perm α) : p⁻¹.optionCongr = p.optionCongr⁻¹ := by
-  ext z; cases z <;> rfl
-
 /-- The new alternating successor is intertwined with the two-swap update on optional old
 positions. -/
 theorem inserted_action {n : ℕ} {w : List ℕ} (h : Framed n w) (x y : Fin (n + 2))
@@ -142,7 +135,7 @@ theorem inserted_action {n : ℕ} {w : List ℕ} (h : Framed n w) (x y : Fin (n 
   have ap : ∀ t, Q (gap x t) = gap (P y) (P.optionCongr t) := insertPerm_apply_gap P x y
   have δ : h.cyc.optionCongr = P.optionCongr⁻¹ * R.optionCongr * P.optionCongr * R.optionCongr⁻¹ :=
       by
-    simp only [Framed.cyc, option_mul, option_inv, P, R]
+    ext z; cases z <;> rfl
   have move : Y * P.optionCongr = P.optionCongr * swap none (some y) := by
     change swap none (some (P y)) * P.optionCongr = _
     rw [swap_mul_eq_mul_swap]
