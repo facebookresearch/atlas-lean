@@ -273,7 +273,8 @@ open RamifiedCubicNorm
 /-- **Norm fibers at the ramified prime of Dedekind’s cubic.**
 
 Let $K$ be defined by $X^3+X^2-2X+8$ and put $p=503$. The completion calculation for
-Keith Conrad’s example is an input: at precision $h\ge1$, with $R=\mathbb Z/p^h$,
+Keith Conrad’s example is an input: at precision $h\ge0$, with $R=\mathbb Z/p^h$ (trivial at
+$h=0$, where the zero target has $1$ preimage),
 the integer ring modulo $p^h$ is isomorphic as an $R$-algebra to
 $R\times R[t]/(t^2+p)$. The simple and repeated roots modulo 503 in this sign convention
 are 204 and 149. In the product coordinates the algebra norm is $x(y^2+pz^2)$.
@@ -284,7 +285,7 @@ are 252506 and 505515, respectively.
 Source: Brian Conrad, [A non-primitive ring of integers](https://math.stanford.edu/~conrad/154Page/handouts/nonprim.pdf#page=2),
 Stanford Math 154, §2, pp. 1–2, gives the cubic and its discriminant. The norm fiber
 counts are derived here from the completion input. -/
-public theorem norm_fibers_at_the_ramified_prime_of_dedekinds_cubic (h : ℕ) (_H : 0 < h)
+public theorem norm_fibers_at_the_ramified_prime_of_dedekinds_cubic (h : ℕ)
     (A : Type*) [CommRing A] [Algebra (ZMod (503 ^ h)) A]
     (e : A ≃ₐ[ZMod (503 ^ h)] (ZMod (503 ^ h) × QuadraticAlgebra (ZMod (503 ^ h)) (-503) 0)) :
     let p := 503;

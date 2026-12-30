@@ -109,18 +109,19 @@ private lemma table (a b c : F) (d : ℕ) :
     revert a b c; decide +kernel
 
 open scoped Classical in
-/-- Let $g$ be nonconstant, monic and coprime to $f=T^3-T$ over $\mathbf F_3$. The Jacobi symbol
+/-- Let $g$ be monic and coprime to $f=T^3-T$ over $\mathbf F_3$. The Jacobi symbol
 $(f/g)$ multiplies the quadratic characters of $f$ in the prime residue fields of $g$,
 with multiplicity. It is $(-1)^{\deg g}$ times the character of $g(0)g(1)g(2)$.
 The symbol is $+1$ exactly when either $\deg g$ is even and $g\equiv1,\ T^2+1,\ T^2+T+2$ or
 $T^2+2T+2\pmod f$, or $\deg g$ is odd and $g\equiv2,\ 2T^2+2,\ 2T^2+2T+1$ or $2T^2+T+1\pmod f$.
 Moreover $g(0)g(1)g(2)\neq0$ and the remainder of $g$ modulo $f$ has degree less than $3$.
-The hypothesis that $g$ is nonconstant follows Conrad's statement; the proof does not use it.
+Conrad's statement takes $g$ nonconstant; the case $g = 1$ (empty product $J = 1$, degree $0$) is
+included here.
 
 Source: K. Conrad, [*Quadratic reciprocity in odd characteristic*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/QRcharp.pdf),
 Example 4.2, pp. 7–8, equations (4.1) and (4.2). -/
 public theorem jacobi_symbol_of_t_cubed_minus_t_by_degree_and_residue_class
-    (g : (ZMod 3)[X]) (mon : g.Monic) (_nonconstant : 0 < g.natDegree)
+    (g : (ZMod 3)[X]) (mon : g.Monic)
     (cop : IsCoprime g (X ^ 3 - X)) :
     let f : (ZMod 3)[X] := X^3-X
     let J := ((normalizedFactors g).map (fun π ↦ quadraticCharFun (AdjoinRoot π)

@@ -132,22 +132,24 @@ private lemma modularReduction {p : ℕ} [Fact p.Prime] {x : ℤ_[p]} :
     Ideal.mem_span_singleton]
 
 /-- **The three components above a cusp after quadratic ramification.**
-For $p\ge5$ the origin on the reduction of $y^2=x^3+p$ has no lift over the
+For any prime $p$, the origin on the reduction of $y^2=x^3+p$ has no lift over the
 $p$-adic integers. Over the ramified quadratic extension take a uniformizer $\pi$ with
 $\pi^2=p$. Now $(0,\pi)$ and $(0,-\pi)$ lift the origin. They are opposite points of
 order three. Blow up the origin of the plane model. In the $x$-chart, $v=y/x$ and
-$w=\pi/x$ give $x=v^2-w^2$ and $\pi=w(v-w)(v+w)$. Its special fiber consists of three
-simple branches with distinct tangent lines through the origin. In the $y$-chart the
-equations are $\pi=yw$, $1=yu^3+w^2$; in the uniformizer chart they are
-$x=\pi u$, $y=\pi v$, $v^2=1+\pi u^3$. The sections meet the distinct branches $v=1$
-and $v=-1$ in that last chart, away from the triple point.
+$w=\pi/x$ give $x=v^2-w^2$ and $\pi=w(v-w)(v+w)$. In the $y$-chart the equations are
+$\pi=yw$, $1=yu^3+w^2$; in the uniformizer chart they are $x=\pi u$, $y=\pi v$,
+$v^2=1+\pi u^3$. Over a residue field $k$ of characteristic different from $2$, the
+special fiber in the $x$-chart consists of three simple branches with distinct tangent
+lines through the origin, and the sections meet the distinct branches $v=1$ and $v=-1$
+in the uniformizer chart, away from the triple point.
 
 For the model interpretation use the usual affine charts of a blow-up and the local
-regularity criterion for complete intersections in a regular ambient ring. On the
-$x$-chart away from the intersection a relative partial derivative is nonzero. At the
-intersection the defining equation has a nonzero linear uniformizer term modulo the
-square of the maximal ideal. The other two charts have full relative Jacobian rank.
-Use the regular-model/smooth-locus comparison and the split type-IV component rule:
+regularity criterion for complete intersections in a regular ambient ring. Over a residue
+field $k$ with $2 \ne 0$, on the $x$-chart away from the intersection a relative partial
+derivative is nonzero, at the intersection the defining equation has a nonzero linear
+uniformizer term modulo the square of the maximal ideal, and the other two charts have
+full relative Jacobian rank. For $p\ge5$, the regular-model/smooth-locus comparison and
+the split type-IV component rule give:
 the strict transform is the identity component, and the two other smooth components give
 the nonidentity classes. Thus the Tamagawa number is three; the two sections represent
 opposite generators. The Néron-model comparison is an input, not an assertion that the
@@ -156,8 +158,7 @@ singular plane special fiber is itself the Néron fiber.
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf),
 second edition, I, Exercise 2.17, p. 24; II, §7, pp. 79–80. The charts after ramification
 and the specialization of the two sections are deductions. -/
-public theorem cuspidal_pencil_three_component_regular_fiber (p : ℕ) [Fact p.Prime]
-    (_hp : 5 ≤ p) :
+public theorem cuspidal_pencil_three_component_regular_fiber (p : ℕ) [Fact p.Prime] :
     (∀ x y : ℤ_[p], PadicInt.toZMod x = 0 → PadicInt.toZMod y = 0 → y ^ 2 ≠ x ^ 3 + p) ∧
       (∀ (K : Type) [Field K] [CharZero K] [DecidableEq K] (π : K),
           π ^ 2 = p →

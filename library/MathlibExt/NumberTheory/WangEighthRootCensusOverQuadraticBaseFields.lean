@@ -294,8 +294,9 @@ private lemma localCensus (d : ℤ) (sd : Squarefree d) (L : Type*) [Field L] [A
     apply (dyCount L).2 (mi.not.mpr id); rw [pl, mn]
     rcases h with h | h <;> rw [h] <;> decide
 
-/-- **Eighth roots of sixteen across the quadratic fields.** Let $d\ne1$ be a signed
-squarefree integer. An eighth root exists at every completion of the field
+/-- **Eighth roots of sixteen across the quadratic fields.** Let $d$ be a signed squarefree
+integer (including $d = 1$, where the field is $\mathbb{Q}$ and no eighth root exists in
+$\mathbb{Q}$ or $\mathbb{Q}_2$). An eighth root exists at every completion of the field
 obtained by adjoining its square root exactly when $d$ is odd and $7$ modulo
 eight, or when $d$ is even and its half is $1$ or $7$ modulo eight. A root exists
 in the number field itself exactly for $d=-1,2,-2$. In the locally soluble
@@ -313,7 +314,7 @@ Source: Kiran S. Kedlaya, [*Notes on class field theory*](https://kskedlaya.org/
 §7.2, Exercises 4–5. The exercises give a field criterion and ask about seven; the classification by
 the signed squarefree parameter and the root counts are further deductions. -/
 public theorem wang_eighth_root_census_over_quadratic_base_fields (d : ℤ)
-    (sd : Squarefree d) (_nontrivial : d ≠ 1) :
+    (sd : Squarefree d) :
     let good : Prop :=
       (Odd d ∧ (d : ZMod 8) = 7) ∨
         (Even d ∧ ((d / 2 : ℤ) : ZMod 8) = 1) ∨ (Even d ∧ ((d / 2 : ℤ) : ZMod 8) = 7)

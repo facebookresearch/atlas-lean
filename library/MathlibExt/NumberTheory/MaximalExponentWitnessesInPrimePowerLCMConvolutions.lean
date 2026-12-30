@@ -209,7 +209,8 @@ open PrimePowerWitnesses Finset Polynomial
 
 /-- **Maximal-exponent witnesses in weighted prime-power lcm convolutions.**
 
-Fix $n>1$ and $k\ge1$. Each position chooses a positive prime power dividing $n$ and
+Fix $n>1$ and $k\ge0$ (at $k=0$ there are no positions, so the LCM is $1\ne n$ and both sides
+are $0$). Each position chooses a positive prime power dividing $n$ and
 receives a weight depending on the position, prime and exponent. Keep the ordered choices whose
 least common multiple is $n$. Their generating polynomial counts the positions attaining the full
 exponent of their respective prime using a variable $X$. For any assignment of primes to positions,
@@ -221,7 +222,7 @@ Source: Paul Pollack, [Not Always Buried Deep](https://www.pollack-math.net/NABD
 Chapter 7, equations (7.17)–(7.18), pp. 222–223, treats pairs of prime powers.
 The formula for arbitrary arity, signed weights and counts of maximal exponents is derived here. -/
 public theorem maximal_exponent_witnesses_in_prime_power_lcm_convolutions (R : Type*)
-    [CommRing R] (n k : ℕ) (N : 1 < n) (_K : 0 < k) (w : Fin k → ℕ → ℕ → R) :
+    [CommRing R] (n k : ℕ) (N : 1 < n) (w : Fin k → ℕ → ℕ → R) :
     let S := ↥n.primeFactors;
     let e (p : S) := n.factorization p.val;
     let A := Σ f : Fin k → S, (i : Fin k) → Fin (e (f i));

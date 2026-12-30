@@ -28,7 +28,7 @@ example : let splitCubic : (ZMod 3)[X] := X^3-X
   have d : squareModulus.natDegree=6 := by dsimp [squareModulus,splitCubic]; compute_degree!
   have c : IsCoprime squareModulus splitCubic := ⟨1,-splitCubic-2,by dsimp [squareModulus]; ring⟩
   have E := (jacobi_symbol_of_t_cubed_minus_t_by_degree_and_residue_class squareModulus m
-    (by omega) c).2.2.1
+    c).2.2.1
   have A : ∀ a : ZMod 3, squareModulus.eval a=1 := by
     intro a; simp only [squareModulus,splitCubic,eval_pow,eval_add,eval_one,eval_sub,eval_X]
     revert a; decide
