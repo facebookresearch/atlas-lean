@@ -11,10 +11,13 @@
 ## Proof depends on
 
 - [Every right-angled Artin group embeds in the right-angled Artin group of an anti-tree](../artin-groups/every-raag-embeds-in-an-anti-tree-raag.md)
+- [The right-angled Artin group of the complement of a planar graph embeds in a pure braid group](planar-complement-raag-embeds-in-a-pure-braid-group.md)
+- [Each pure braid group is a split extension of the next smaller one by a free group](pure-braid-groups-split-over-free-groups.md)
+- [A function on a nonempty set has a left inverse if and only if it is injective](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/one-sided-inverses.md)
 
 ## Expansion
 
-A good expansion adds a page for the embedding of the right-angled Artin group of the complement of a planar graph in a pure braid group, which Kim and Koberda credit to Crisp and Wiest (Lemma 13, p. 9), and a page for the split exact sequence of pure braid groups whose section adds a strand (González-Meneses, §2, pp. 12–13).
+A good expansion adds a page showing that every finite tree is planar, the step by which the source applies Lemma 13 to the trees that Theorem 1 provides (proof of Corollary 2 (1), p. 9; trees are planar, p. 4).
 
 ## Remarks
 
