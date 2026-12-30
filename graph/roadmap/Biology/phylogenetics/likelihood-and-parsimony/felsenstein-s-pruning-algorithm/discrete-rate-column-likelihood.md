@@ -23,13 +23,6 @@ $$M(c)=\sum_{k=0}^{K-1}w_k L_k(c).$$
 The homogeneous model is the one-category choice $w_0=r_0=1$. The mean-rate convention uses
 branch lengths in expected substitutions per site when the underlying model already uses those units.
 
-## Depends on
-
-- [Tree with branch lengths](branch-length-tree.md)
-- [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-- [Column likelihood](column-lik.md)
-- [Finite mixture likelihood](../../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/mixture-lik.md)
-
 ## Sources
 
 - [ATLAS, *Site likelihoods under discrete rate heterogeneity*](https://github.com/facebookresearch/atlas-lean/blob/578db7049da4694ffa7995b9d798b47f4941e429/graph/roadmap/Biology/phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/discrete-rate-heterogeneity-mixtures-of-site-lik.md), opening paragraph and displayed formula (rate and weight conventions).
