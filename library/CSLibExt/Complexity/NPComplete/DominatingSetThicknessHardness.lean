@@ -214,7 +214,7 @@ private theorem wellFormed_of_partialGrid {k : ℕ} (hk : 1 ≤ k) {i : Dominati
 
 /-! ### The reduction from dense CNF-SAT -/
 
-/- The map from dense CNF-SAT: main's partial grid construction. -/
+/- The map from dense CNF-SAT: the partial grid construction `emitGrid`, after `padDense`. -/
 private def gridOf (w : List Bool) : List Bool := emitGrid (padDense w)
 
 /- The map lands on the fixed yes-instance for a formula without clauses, and otherwise on the grid
@@ -262,7 +262,7 @@ Section 3; Johnson (1985), Table 1. -/
 public theorem satDec_polyManyOneRed_dominatingSetThickness (k : ℕ) (_hk : 1 ≤ k) :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec (dominatingSetThicknessDec k) :=
-  -- From SAT to dense CNF-SAT, then main's partial grid construction.
+  -- From SAT to dense CNF-SAT, then the partial grid construction `gridOf`.
   (CookLevin.Hardness.denseSatDec_npHard _ SatVerifier.Machine.satDec_mem_NP).trans
     ⟨gridOf, isPolyTime_padDense.comp isPolyTime_emitGrid, gridOf_correct _hk⟩
 
