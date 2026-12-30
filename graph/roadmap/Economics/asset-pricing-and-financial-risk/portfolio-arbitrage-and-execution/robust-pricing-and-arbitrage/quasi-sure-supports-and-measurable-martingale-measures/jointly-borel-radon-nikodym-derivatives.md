@@ -26,10 +26,6 @@ such that, for all $\omega, \omega' \in \Omega$ and $P, P' \in \mathcal P(\Omega
 - [The Borel σ-algebra of the space of probability measures](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md)
 - [Borel measurability of a stochastic kernel from a generating class](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-measurability-of-stochastic-kernels.md)
 
-## Expansion
-
-A proof still needs, on its own page linked here, Doob's theorem in the form this statement uses: for finite kernels $\kappa, \eta$ from a measurable space $E$ to a measurable space $Y$ whose σ-algebra is countably generated, there is a real-valued function on $E \times Y$, measurable for the product σ-algebra, whose section at each $e \in E$ is a version of the Radon–Nikodym derivative of the absolutely continuous part of $\kappa(e)$ with respect to $\eta(e)$. Until it is in place, this page is not ready.
-
 ## Sources
 
 - B. Bouchard and M. Nutz, "Arbitrage and duality in nondominated discrete-time models", *The Annals of Applied Probability* 25(2):823–859, 2015, <https://doi.org/10.1214/14-AAP1011>: Section 4.2, Lemma 4.7 (PDF p. 22).
