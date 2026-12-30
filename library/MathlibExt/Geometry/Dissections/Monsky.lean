@@ -34,18 +34,6 @@ open MeasureTheory Set
 
 local notation "euclideanPlaneBasis" => EuclideanSpace.basisFun (Fin 2) ℝ
 
-private lemma monsky_volume_interior_convexHull_triangle
-    (a b c : EuclideanSpace ℝ (Fin 2)) :
-    volume (interior (convexHull ℝ ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2))))) =
-      volume (convexHull ℝ ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2)))) := by
-  apply measure_eq_measure_of_null_sdiff interior_subset
-  have hclosed : IsClosed
-      (convexHull ℝ ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2)))) :=
-    (by simp : Set.Finite
-      ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2)))).isCompact_convexHull ℝ |>.isClosed
-  rw [← hclosed.frontier_eq]
-  exact (convex_convexHull ℝ _).addHaar_frontier volume
-
 private lemma monsky_sum_volume_eq_one
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -64,7 +52,7 @@ private lemma monsky_sum_volume_eq_one
   have hinterior_volume : ∀ t ∈ T, volume (interior t) = volume t := by
     intro t ht
     obtain ⟨a, b, c, rfl⟩ := htriangle t ht
-    exact monsky_volume_interior_convexHull_triangle a b c
+    exact measure_interior_of_null_frontier ((convex_convexHull ℝ _).addHaar_frontier volume)
   have hsub : (⋃ t ∈ T, interior t) ⊆ square := by
     rw [← hcover']
     intro x hx
@@ -101,34 +89,6 @@ private lemma monsky_common_volume_eq_card_inv
     have hre := congrArg ENNReal.toReal hsumA
     simpa [mul_comm] using hre
   exact ⟨hcard, fun t ht ↦ by rw [hA t ht, hAreal]⟩
-
-private lemma monsky_abs_det_eq_two_div_card
-    (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
-    (hvolume : ∀ t ∈ T, (volume t).toReal = 1 / (T.card : ℝ))
-    {t : Set (EuclideanSpace ℝ (Fin 2))} (ht : t ∈ T)
-    (a b c : EuclideanSpace ℝ (Fin 2))
-    (htabc : t = convexHull ℝ ({a, b, c} : Set (EuclideanSpace ℝ (Fin 2)))) :
-    |(a - c).ofLp 0 * (b - c).ofLp 1 -
-      (a - c).ofLp 1 * (b - c).ofLp 0| = 2 / (T.card : ℝ) := by
-  have hv := hvolume t ht
-  rw [htabc] at hv
-  have hv' :
-      (volume (convexHull ℝ
-        ({c, a, b} : Set (EuclideanSpace ℝ (Fin 2))))).toReal =
-        1 / (T.card : ℝ) := by
-    have hset : ({c, a, b} : Set (EuclideanSpace ℝ (Fin 2))) = {a, b, c} := by
-      ext x
-      simp only [mem_insert_iff, mem_singleton_iff]
-      tauto
-    rw [hset]
-    exact hv
-  rw [MeasureTheory.toReal_volume_convexHull_triangle] at hv'
-  calc
-    |(a - c).ofLp 0 * (b - c).ofLp 1 - (a - c).ofLp 1 * (b - c).ofLp 0| =
-        2 * (|(a - c).ofLp 0 * (b - c).ofLp 1 -
-          (a - c).ofLp 1 * (b - c).ofLp 0| / 2) := by ring
-    _ = 2 * (1 / (T.card : ℝ)) := by rw [hv']
-    _ = 2 / (T.card : ℝ) := by ring
 
 private lemma monsky_affineIndependent_of_det_ne_zero
     (a b c : EuclideanSpace ℝ (Fin 2))
@@ -623,25 +583,6 @@ private noncomputable def monskyAtoms
   exact Finset.univ.biUnion fun f : MonskyFace T ↦
     (monskyFaceAtomList T htriangle f).toFinset
 
-private lemma monsky_consecutivePairs_map {α β : Type*} (f : α → β) : ∀ l : List α,
-    (l.map f).consecutivePairs = l.consecutivePairs.map (fun e ↦ (f e.1, f e.2)) := by
-  intro l
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-      cases l with
-      | nil =>
-          rw [show [a].consecutivePairs = [] from rfl]
-          rfl
-      | cons b l =>
-          simp only [List.map_cons]
-          rw [show (f a :: f b :: l.map f).consecutivePairs =
-            (f a, f b) :: (f b :: l.map f).consecutivePairs from rfl,
-            show (a :: b :: l).consecutivePairs =
-              (a, b) :: (b :: l).consecutivePairs from rfl]
-          simp only [List.map_cons]
-          congr
-
 private lemma monsky_mem_faceAtomList_iff
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -653,7 +594,8 @@ private lemma monsky_mem_faceAtomList_iff
             (monskyFaceRight T htriangle f) r,
           AffineMap.lineMap (monskyFaceLeft T htriangle f)
             (monskyFaceRight T htriangle f) q) := by
-  rw [monskyFaceAtomList, monskyFacePointList, monsky_consecutivePairs_map]
+  rw [monskyFaceAtomList, monskyFacePointList, List.consecutivePairs, ← List.map_tail,
+    List.zip_map]
   simp only [List.mem_map]
   constructor
   · rintro ⟨p, ⟨q, hq, rfl⟩, rfl⟩
@@ -2151,11 +2093,8 @@ private lemma monsky_sum_faceAtomWeight (V : ValuationSubring ℝ)
       rcases e with ⟨a, b⟩
       rfl
     _ = monskyPathWeight (l.map (monskyColor V)) := by
-      rw [monsky_pathWeight_eq_sum_consecutivePairs, monsky_consecutivePairs_map]
-      apply congrArg List.sum
-      rw [List.map_map]
-      apply List.map_congr_left
-      intro e he
+      rw [monsky_pathWeight_eq_sum_consecutivePairs, List.consecutivePairs.eq_def (l.map _),
+        ← List.map_tail, List.zip_map, List.map_map]
       rfl
     _ = monskyEdgeWeight
           ((l.map (monskyColor V)).head hne) ((l.map (monskyColor V)).getLast hne) :=
@@ -2277,18 +2216,6 @@ private lemma monsky_faceEndpointWeight_eq_sum_atoms (V : ValuationSubring ℝ)
     (monsky_sum_atoms_weighted_faceIndicator
       V T htriangle hcard hvolume f).symm
 
-private lemma monsky_sum_weighted_swap {α β : Type*} [Fintype β]
-    (s : Finset α) (w : α → ZMod 2) (q : α → β → ZMod 2) :
-    ∑ b : β, ∑ a ∈ s, w a * q a b =
-      ∑ a ∈ s, w a * ∑ b : β, q a b := by
-  classical
-  calc
-    _ = ∑ a ∈ s, ∑ b : β, w a * q a b := Finset.sum_comm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro a ha
-      rw [Finset.mul_sum]
-
 private lemma monsky_boundary_eq_atom_sum (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -2300,8 +2227,8 @@ private lemma monsky_boundary_eq_atom_sum (V : ValuationSubring ℝ)
           (monskyColor V (monskyFaceRight T htriangle (face i))) =
       ∑ e ∈ monskyAtoms T htriangle, monskyAtomWeight V e *
         ∑ i, monskyIndicator (e ∈ monskyFaceAtomList T htriangle (face i)) := by
-  simp_rw [monsky_faceEndpointWeight_eq_sum_atoms V T htriangle hcard hvolume]
-  exact monsky_sum_weighted_swap _ _ _
+  simp_rw [monsky_faceEndpointWeight_eq_sum_atoms V T htriangle hcard hvolume, Finset.mul_sum]
+  exact Finset.sum_comm
 
 private lemma monsky_boundary_weight_identity (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
@@ -2326,7 +2253,8 @@ private lemma monsky_boundary_weight_identity (V : ValuationSubring ℝ)
       Finset.sum_congr rfl fun t _ ↦
         monsky_boundary_eq_atom_sum V T htriangle hcard hvolume (fun i : Fin 3 ↦ .inl (t, i))
     _ = _ := by
-      rw [monsky_sum_weighted_swap]
+      rw [Finset.sum_comm]
+      simp_rw [← Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro e he
       apply congrArg (monskyAtomWeight V e * ·)
@@ -2357,19 +2285,6 @@ private lemma monsky_square_boundary_weight_eq_one (V : ValuationSubring ℝ)
   rw [Fin.sum_univ_four]
   norm_num [monskyFaceLeft, monskyFaceRight, h0, h1, h2, h3, monskyEdgeWeight]
 
-private lemma monsky_zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have hx : x.val = 0 ∨ x.val = 1 := by
-    have := x.val_lt
-    omega
-  rcases hx with hx | hx
-  · left
-    apply ZMod.val_injective
-    simpa using hx
-  · right
-    apply ZMod.val_injective
-    rw [ZMod.val_one]
-    exact hx
-
 private lemma monsky_exists_rainbow_triangle (V : ValuationSubring ℝ)
     (T : Finset (Set (EuclideanSpace ℝ (Fin 2))))
     (htriangle : ∀ t ∈ T, ∃ a b c : EuclideanSpace ℝ (Fin 2),
@@ -2399,7 +2314,7 @@ private lemma monsky_exists_rainbow_triangle (V : ValuationSubring ℝ)
       monskyEdgeWeight
         (monskyColor V (monskyFaceLeft T htriangle (.inl (t, i))))
         (monskyColor V (monskyFaceRight T htriangle (.inl (t, i))))) = 1 :=
-    (monsky_zmod_two_eq_zero_or_one _).resolve_left htne
+    Fin.eq_one_of_ne_zero _ htne
   let v := monskyVertices T htriangle t
   have hcycle :
       monskyEdgeWeight (monskyColor V (v 1)) (monskyColor V (v 2)) +
@@ -2449,8 +2364,11 @@ private lemma monsky_odd_card_contradiction (V : ValuationSubring ℝ)
     (hc : monskyColor V c = 2) : False := by
   let d : ℝ := (a - c).ofLp 0 * (b - c).ofLp 1 -
     (a - c).ofLp 1 * (b - c).ofLp 0
-  have habs : |d| = 2 / (T.card : ℝ) :=
-    monsky_abs_det_eq_two_div_card T hvolume ht a b c htabc
+  have habs : |d| = 2 / (T.card : ℝ) := by
+    have hv := hvolume t ht
+    rw [htabc, Set.pair_comm b c, Set.insert_comm a c,
+      MeasureTheory.toReal_volume_convexHull_triangle] at hv
+    linear_combination 2 * hv
   have hoddInt : Odd (T.card : ℤ) := by exact_mod_cast hodd
   have hcardVal : V.valuation (T.card : ℝ) = 1 := by
     simpa using monsky_valuation_odd_eq_one V hint htwo hoddInt
