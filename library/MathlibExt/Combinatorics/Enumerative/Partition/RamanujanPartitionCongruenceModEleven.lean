@@ -256,89 +256,9 @@ private instance ramanujanElevenHomogeneousNatCast (n : ℕ) :
   constructor
   simpa only [map_natCast] using ramanujanElevenSupported_C (n : ZMod 11)
 
-private instance ramanujanElevenHomogeneousTwo :
-    RamanujanElevenHomogeneous 0 (2 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 2
-
-private instance ramanujanElevenHomogeneousThree :
-    RamanujanElevenHomogeneous 0 (3 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 3
-
-private instance ramanujanElevenHomogeneousFour :
-    RamanujanElevenHomogeneous 0 (4 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 4
-
-private instance ramanujanElevenHomogeneousFive :
-    RamanujanElevenHomogeneous 0 (5 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 5
-
-private instance ramanujanElevenHomogeneousSix :
-    RamanujanElevenHomogeneous 0 (6 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 6
-
-private instance ramanujanElevenHomogeneousSeven :
-    RamanujanElevenHomogeneous 0 (7 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 7
-
-private instance ramanujanElevenHomogeneousEight :
-    RamanujanElevenHomogeneous 0 (8 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 8
-
-private instance ramanujanElevenHomogeneousNine :
-    RamanujanElevenHomogeneous 0 (9 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 9
-
-private instance ramanujanElevenHomogeneousTen :
-    RamanujanElevenHomogeneous 0 (10 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 10
-
-private instance ramanujanElevenHomogeneousTwelve :
-    RamanujanElevenHomogeneous 0 (12 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 12
-
-private instance ramanujanElevenHomogeneousTwentyFour :
-    RamanujanElevenHomogeneous 0 (24 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 24
-
-private instance ramanujanElevenHomogeneousTwentyOne :
-    RamanujanElevenHomogeneous 0 (21 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 21
-
-private instance ramanujanElevenHomogeneousThirtyFive :
-    RamanujanElevenHomogeneous 0 (35 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 35
-
-private instance ramanujanElevenHomogeneousFortyTwo :
-    RamanujanElevenHomogeneous 0 (42 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 42
-
-private instance ramanujanElevenHomogeneousOneHundredFive :
-    RamanujanElevenHomogeneous 0 (105 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 105
-
-private instance ramanujanElevenHomogeneousOneHundredForty :
-    RamanujanElevenHomogeneous 0 (140 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 140
-
-private instance ramanujanElevenHomogeneousTwoHundredTen :
-    RamanujanElevenHomogeneous 0 (210 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 210
-
-private instance ramanujanElevenHomogeneousFourHundredTwenty :
-    RamanujanElevenHomogeneous 0 (420 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 420
-
-private instance ramanujanElevenHomogeneousSixHundredThirty :
-    RamanujanElevenHomogeneous 0 (630 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 630
-
-private instance ramanujanElevenHomogeneousEightHundredForty :
-    RamanujanElevenHomogeneous 0 (840 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 840
-
-private instance ramanujanElevenHomogeneousOneThousandTwoHundredSixty :
-    RamanujanElevenHomogeneous 0 (1260 : PowerSeries (ZMod 11)) :=
-  ramanujanElevenHomogeneousNatCast 1260
+private instance ramanujanElevenHomogeneousOfNat (n : ℕ) [n.AtLeastTwo] :
+    RamanujanElevenHomogeneous 0 (ofNat(n) : PowerSeries (ZMod 11)) :=
+  ramanujanElevenHomogeneousNatCast n
 
 @[simp]
 private theorem ramanujanElevenSection_homogeneous (r : ℕ) {s : ℕ}
