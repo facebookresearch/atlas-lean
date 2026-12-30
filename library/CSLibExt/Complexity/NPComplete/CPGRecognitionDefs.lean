@@ -36,7 +36,7 @@ The graph is given by an edge list on `Fin n`. A path on a grid is a path
 `SimpleGraph.pathGraph N`; grid points are `Fin N × Fin N`, adjacent when they differ by `1` in
 one coordinate), for some `N`; every finite representation fits in such a grid after a
 translation. As in the sources (each path has two endpoints, and the merged
-`PartitionIntoCliquesBZeroCPGWanted` asks for segments of positive length), a path has at least one
+`PartitionIntoCliquesBZeroCPGDefs` asks for segments of positive length), a path has at least one
 grid edge. Two such paths have a common point in the plane exactly when they have a common grid
 point (a common non-grid point lies on a common grid edge), and a common interior point exactly
 when they have a common grid edge (whose midpoint is interior to both) or a common grid point that

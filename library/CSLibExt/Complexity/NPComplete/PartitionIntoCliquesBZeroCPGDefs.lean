@@ -16,9 +16,9 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 /-!
 # PARTITION INTO CLIQUES on B₀-CPG graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted` use, moved here unchanged so
-that their proofs can import them.
+The decision problem defined here belongs to NP
+(`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGMemNP`), and SAT reduces to it
+(`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGHardness`).
 
 Source:
 N. Champseix, E. Galby, A. Munaro and B. Ries, "CPG graphs: Some structural and hardness
