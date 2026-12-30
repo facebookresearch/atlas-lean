@@ -70,11 +70,11 @@ Suppose that `P : L¹ → H1` is continuous, linear and the identity on `H1`. Wr
 character `fourier n` and `ĝ n` for the `n`-th Fourier coefficient of `g`.
 
 * *Averaging over rotations.* Let `f = ∑ i, c i • e (m i)` be a trigonometric polynomial and
-  `h` a measurable function with `|h| ≤ B`. For a rotation `t`, pair `P (f (· + t))` with
-  `conj (h (· + t))`; this is at most `B * ‖P‖ * ‖f‖₁` in absolute value, since rotations
-  preserve the `L¹` norm. As `f (· + t) = ∑ i, (c i * e (m i) t) • e (m i)`, Fubini's theorem
-  and the invariance of the Haar measure turn the average over `t` into the sum over `i` of
-  `c i * a i * conj (ĥ (m i))`, where `a i` is the `m i`-th Fourier coefficient of
+  `h` an a.e. strongly measurable function with `|h| ≤ B` almost everywhere. For a rotation `t`,
+  pair `P (f (· + t))` with `conj (h (· + t))`; this is at most `B * ‖P‖ * ‖f‖₁` in absolute
+  value, since rotations preserve the `L¹` norm. As `f (· + t) = ∑ i, (c i * e (m i) t) • e (m i)`,
+  Fubini's theorem and the invariance of the Haar measure turn the average over `t` into the sum
+  over `i` of `c i * a i * conj (ĥ (m i))`, where `a i` is the `m i`-th Fourier coefficient of
   `P (e (m i))`. As `P` fixes `e n` for `n ≥ 0` and maps `e n` into `H1` for `n < 0`, `a i` is
   `1` when `m i ≥ 0` and `0` otherwise: the rotation average of `P` acts on trigonometric
   polynomials as the projection onto the nonnegative frequencies. Hence
@@ -172,15 +172,17 @@ private lemma fourierCoeff_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[ℂ]
 
 section Pairing
 
-variable {h : AddCircle (1 : ℝ) → ℂ} (hh : Measurable h) {B : ℝ} (hB : ∀ x, ‖h x‖ ≤ B)
+variable {h : AddCircle (1 : ℝ) → ℂ} (hh : AEStronglyMeasurable h (haarAddCircle (T := 1))) {B : ℝ}
+  (hB : ∀ᵐ x ∂(haarAddCircle (T := 1)), ‖h x‖ ≤ B)
 include hh hB
 
 private lemma integrable_mul_conj_translate (t : AddCircle (1 : ℝ)) {g : AddCircle (1 : ℝ) → ℂ}
     (hg : Integrable g haarAddCircle) :
     Integrable (fun y => g y * conj (h (y + t))) haarAddCircle :=
-  hg.mul_bdd
-    (continuous_conj.measurable.comp (hh.comp (measurable_add_const t))).aestronglyMeasurable
-    (Filter.Eventually.of_forall fun y => by simpa using hB (y + t))
+  have hmp : MeasurePreserving (· + t) (haarAddCircle (T := 1)) haarAddCircle :=
+    measurePreserving_add_right _ t
+  hg.mul_bdd (continuous_conj.comp_aestronglyMeasurable (hh.comp_measurePreserving hmp))
+    ((hmp.quasiMeasurePreserving.ae hB).mono fun y hy => by simpa using hy)
 
 /-- Pairing of an `L¹` function against the conjugate of the translate `h (· + t)`. -/
 private noncomputable def pairing (t : AddCircle (1 : ℝ)) :
@@ -206,9 +208,10 @@ private lemma norm_pairing_le (t : AddCircle (1 : ℝ)) (u : Lp ℂ 1 (haarAddCi
     ‖pairing hh hB t u‖ ≤ B * ‖u‖ := by
   rw [pairing_apply, L1.norm_eq_integral_norm, ← integral_const_mul]
   refine norm_integral_le_of_norm_le ((L1.integrable_coeFn u).norm.const_mul B)
-    (Filter.Eventually.of_forall fun y => ?_)
+    (((measurePreserving_add_right (haarAddCircle (T := 1)) t).quasiMeasurePreserving.ae
+      hB).mono fun y hy => ?_)
   rw [norm_mul, RCLike.norm_conj, mul_comm]
-  exact mul_le_mul_of_nonneg_right (hB _) (norm_nonneg _)
+  exact mul_le_mul_of_nonneg_right hy (norm_nonneg _)
 
 private lemma integrable_prod_pairing {g : AddCircle (1 : ℝ) → ℂ} (hg : Integrable g haarAddCircle)
     (m : ℤ) :
@@ -218,15 +221,18 @@ private lemma integrable_prod_pairing {g : AddCircle (1 : ℝ) → ℂ} (hg : In
   have hg2 : Integrable (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) => g p.2)
       ((haarAddCircle (T := 1)).prod haarAddCircle) :=
     hg.comp_snd haarAddCircle
+  have hsum : MeasurePreserving (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) => p.2 + p.1)
+      ((haarAddCircle (T := 1)).prod haarAddCircle) haarAddCircle :=
+    measurePreserving_snd.comp (measurePreserving_prod_add_swap _ _)
   have hmeas : AEStronglyMeasurable (fun p : AddCircle (1 : ℝ) × AddCircle (1 : ℝ) =>
       fourier m p.1 * conj (h (p.2 + p.1))) ((haarAddCircle (T := 1)).prod haarAddCircle) :=
     ((fourier m).continuous.comp continuous_fst).aestronglyMeasurable.mul
-      (continuous_conj.measurable.comp
-        (hh.comp (measurable_snd.add measurable_fst))).aestronglyMeasurable
-  refine (hg2.bdd_mul hmeas (c := B) (Filter.Eventually.of_forall fun p => ?_)).congr
+      (continuous_conj.comp_aestronglyMeasurable (hh.comp_measurePreserving hsum))
+  refine (hg2.bdd_mul hmeas (c := B)
+    ((hsum.quasiMeasurePreserving.ae hB).mono fun p hp => ?_)).congr
     (Filter.Eventually.of_forall fun p => ?_)
   · rw [norm_mul, norm_fourier_apply, one_mul, RCLike.norm_conj]
-    exact hB _
+    exact hp
   · dsimp only
     ring
 
@@ -269,8 +275,8 @@ private lemma integral_fourier_mul_pairing {g : AddCircle (1 : ℝ) → ℂ}
         rw [integral_mul_const]
         rfl
 
-/-- **Key estimate.** If `P` is a bounded projection of `L¹` onto `H1` and `h` is bounded by `B`,
-then for every trigonometric polynomial `f = ∑ c i * fourier (m i)` the sum of
+/-- **Key estimate.** If `P` is a bounded projection of `L¹` onto `H1` and `h` is bounded by `B`
+almost everywhere, then for every trigonometric polynomial `f = ∑ c i * fourier (m i)` the sum of
 `c i * conj (ĥ (m i))` over the indices with `0 ≤ m i` is at most `B * ‖P‖ * ‖f‖₁`. The proof
 averages `P` over the rotations of the circle, which turns it into the Riesz projection on
 trigonometric polynomials. -/
@@ -278,7 +284,9 @@ private lemma norm_sum_le_of_proj {P : Lp ℂ 1 (haarAddCircle (T := 1)) →L[�
     (hP : ∀ x : H1, P x = x) {ι : Type*} (s : Finset ι) (c : ι → ℂ) (m : ι → ℤ) :
     ‖∑ i ∈ s, if 0 ≤ m i then c i * conj (fourierCoeff h (m i)) else 0‖ ≤
       B * ‖P‖ * ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * fourier (m i) y‖ ∂haarAddCircle := by
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
+  have hB0 : 0 ≤ B := by
+    obtain ⟨x, hx⟩ := hB.exists
+    exact (norm_nonneg _).trans hx
   set g : ι → Lp ℂ 1 (haarAddCircle (T := 1)) :=
     fun i => (P (fourierLp 1 (m i)) : Lp ℂ 1 (haarAddCircle (T := 1))) with hg
   set N := ∫ y : AddCircle (1 : ℝ), ‖∑ i ∈ s, c i * fourier (m i) y‖ ∂haarAddCircle
@@ -402,9 +410,8 @@ private lemma integral_norm_sum_fourier_sub (N : ℕ) :
     simp
   exact_mod_cast h
 
-private lemma sum_ite_lt_eq_harmonic {N j : ℕ} (hj : j ∈ range N) :
+private lemma sum_ite_lt_eq_harmonic {N j : ℕ} (hj : j ≤ N) :
     ∑ k ∈ range N, (if k < j then ((j : ℝ) - k)⁻¹ else 0) = harmonic j := by
-  rw [mem_range] at hj
   rw [← Finset.sum_filter, show (range N).filter (· < j) = range j by ext k; simp; omega,
     harmonic, Rat.cast_sum, ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun k hk => ?_
@@ -424,7 +431,7 @@ private lemma im_sum_saw (N : ℕ) :
       -((2 * π)⁻¹ * ∑ j ∈ range N, (harmonic j : ℝ)) := by
   rw [im_sum, Finset.sum_product, Finset.mul_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j hj => ?_
-  rw [← sum_ite_lt_eq_harmonic hj, Finset.mul_sum, ← Finset.sum_neg_distrib]
+  rw [← sum_ite_lt_eq_harmonic (mem_range.mp hj).le, Finset.mul_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun k _ => ?_
   rcases lt_trichotomy k j with hkj | rfl | hjk
   · have h0 : 0 ≤ (j : ℤ) - k := by omega
@@ -461,7 +468,8 @@ public theorem H1_not_closedComplemented :
   -- For every `N`, the Fejér sum of order `N` against the sawtooth gives a harmonic lower bound.
   have hest : ∀ N : ℕ, ∑ j ∈ range N, (harmonic j : ℝ) ≤ 2 * π * ‖P‖ * N := by
     intro N
-    have h1 := norm_sum_le_of_proj measurable_saw norm_saw_le hP (range N ×ˢ range N)
+    have h1 := norm_sum_le_of_proj measurable_saw.aestronglyMeasurable (ae_of_all _ norm_saw_le) hP
+      (range N ×ˢ range N)
       (fun _ => 1) (fun p => (p.1 : ℤ) - p.2)
     simp only [one_mul] at h1
     rw [integral_norm_sum_fourier_sub] at h1
