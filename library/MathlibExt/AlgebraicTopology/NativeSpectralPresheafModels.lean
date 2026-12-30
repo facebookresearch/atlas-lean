@@ -19,7 +19,9 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 A raw presheaf is an actual spectrum-enriched functor from the opposite
 source spectral category to Tau Ceti's native symmetric spectra. Its
-arrows are the original enriched natural transformations.
+arrows are component maps commuting with the actions of all source Hom
+spectra. Ordinary naturality on the underlying categories would only test
+the actions on arrows from the tensor unit.
 
 The Hom spectrum is the literal equalizer of the two full-action maps
 from the product of all component function spectra. The second product
@@ -49,8 +51,10 @@ open scoped Simplicial MonoidalClosed
 
 variable (C : Type) [EnrichedCategory SymmetricSpectrum C]
 
-/-- The entire raw spectral presheaf, including all source coefficient actions. -/
-abbrev RawPresheaf := EnrichedFunctor SymmetricSpectrum Cᵒᵖ SymmetricSpectrum
+/-- A raw spectral presheaf on `C` is a spectrum-enriched functor from `Cᵒᵖ` to symmetric
+spectra. Its morphisms are families of spectrum maps that commute with the action of
+each Hom spectrum of `C`. -/
+structure RawPresheaf extends EnrichedFunctor SymmetricSpectrum Cᵒᵖ SymmetricSpectrum
 
 /-- Actual component evaluation preserves the native point-set spectrum. -/
 def value (E : RawPresheaf C) (c : C) : SymmetricSpectrum := E.obj (op c)
@@ -59,10 +63,52 @@ def value (E : RawPresheaf C) (c : C) : SymmetricSpectrum := E.obj (op c)
 def action (E : RawPresheaf C) (c d : C) : value C E d ⊗ (c ⟶[SymmetricSpectrum] d) ⟶ value C E c :=
   value C E d ◁ E.map (op d) (op c) ≫ (ihom.ev (value C E d)).app (value C E c)
 
-/-- Every original enriched transformation has its actual native spectrum component. -/
+/-- A spectral module morphism respects the action as a map of spectra. -/
+@[ext]
+structure ModuleMap (E F : RawPresheaf C) where
+  app : ∀ c : C, value C E c ⟶ value C F c
+  naturality : ∀ c d : C, action C E c d ≫ app c =
+    (app d ▷ (c ⟶[SymmetricSpectrum] d)) ≫ action C F c d
+
+/-- Use the same action law for arrows in the lifting tests, replacements and nerve. -/
+instance instCategoryRawPresheaf : Category (RawPresheaf C) where
+  Hom := ModuleMap C
+  id E := ⟨fun _ => 𝟙 _, by intros; simp⟩
+  comp f g := ⟨fun c => f.app c ≫ g.app c, by
+    intro c d
+    rw [← Category.assoc, f.naturality, Category.assoc, g.naturality,
+      comp_whiskerRight, Category.assoc]⟩
+  id_comp f := by
+    apply ModuleMap.ext
+    funext c
+    exact Category.id_comp _
+  comp_id f := by
+    apply ModuleMap.ext
+    funext c
+    exact Category.comp_id _
+  assoc f g h := by
+    apply ModuleMap.ext
+    funext c
+    exact Category.assoc _ _ _
+
+/-- The component of a spectral presheaf morphism `f : E ⟶ F` at `c` is the map of spectra
+from `E(c)` to `F(c)` in its action-compatible family. -/
 def mapComponent {E F : RawPresheaf C} (f : E ⟶ F) (c : C) : value C E c ⟶ value C F c :=
-  MonoidalClosed.uncurry'
-    (ForgetEnrichment.homTo SymmetricSpectrum (f.out.app (ForgetEnrichment.of SymmetricSpectrum (op c))))
+  f.app c
+
+/-- Evaluation respects every source Hom spectrum, including its positive levels. -/
+theorem mapComponent_naturality {E F : RawPresheaf C} (f : E ⟶ F) (c d : C) :
+    action C E c d ≫ mapComponent C f c =
+      (mapComponent C f d ▷ (c ⟶[SymmetricSpectrum] d)) ≫ action C F c d :=
+  f.naturality c d
+
+/-- The identity is evaluated componentwise. -/
+@[simp] theorem mapComponent_id (E : RawPresheaf C) (c : C) :
+    mapComponent C (𝟙 E) c = 𝟙 (value C E c) := rfl
+
+/-- Composition is evaluated componentwise. -/
+@[simp] theorem mapComponent_comp {E F G : RawPresheaf C} (f : E ⟶ F) (g : F ⟶ G) (c : C) :
+    mapComponent C (f ≫ g) c = mapComponent C f c ≫ mapComponent C g c := rfl
 
 /-- All component function spectra are retained, in every native spectrum level. -/
 def componentFunctions (E F : RawPresheaf C) : C → SymmetricSpectrum :=
