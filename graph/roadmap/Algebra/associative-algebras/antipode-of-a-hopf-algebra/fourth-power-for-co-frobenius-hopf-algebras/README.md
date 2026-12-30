@@ -10,4 +10,7 @@ Let $H$ be a co-Frobenius Hopf algebra over a field, with distinguished grouplik
 - [Generalized Nakayama automorphism for a left integral](generalized-nakayama-automorphism.md)
 - [The distinguished character of a co-Frobenius Hopf algebra](distinguished-character.md)
 - [The Nakayama automorphism in terms of the inverse antipode](nakayama-automorphism-via-inverse-antipode.md)
+- [Translating a left integral on both sides](translating-a-left-integral-on-both-sides.md)
+- [A twisted translate that is a left integral](a-twisted-translate-that-is-a-left-integral.md)
+- [Injectivity of left multiplication inside an integral](injectivity-of-left-multiplication-inside-an-integral.md)
 - [The fourth iterate of the antipode of a co-Frobenius Hopf algebra](distinguished-grouplikes.md)

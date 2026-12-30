@@ -17,13 +17,22 @@ Here $S^{-2}$ is two applications of the inverse of the bijective antipode.
 
 ## Proof depends on
 
-- [Comultiplication of the antipode](../comultiplication-of-the-antipode/comul-antipode.md)
-- The two actions on $H^*$ in (1.3), the dimension of the left integral space and the bijections in (1.7), pp. 2–3.
-- The antipode identities, including reversal of multiplication, and the invariance of the character under $S^2$ used in Lemma 2.5, p. 5.
+- [A twisted translate that is a left integral](a-twisted-translate-that-is-a-left-integral.md): the functional $x\mapsto\sum\lambda(S^{-3}(h_1)x h_2)$ is a left integral.
+- The space of left integrals in the dual is one-dimensional in the co-Frobenius case (§1.1, pp. 2–3), so this functional is a scalar multiple of $\lambda$.
+- [Generalized Nakayama automorphism for a left integral](generalized-nakayama-automorphism.md): move the rightmost $h_2$ to the left as $\chi(h_2)$.
+- [Injectivity of left multiplication inside an integral](injectivity-of-left-multiplication-inside-an-integral.md): recover the corresponding equality in $H$ from equality on all $x$.
+- [The antipode preserves the counit](../unipotence-from-commuting-degree-one-elements/the-antipode-preserves-the-counit.md): identify the scalar by applying $\varepsilon$.
+- [The distinguished character of a co-Frobenius Hopf algebra](distinguished-character.md): the scalar is $\alpha(h)$.
+- [Hopf algebra over a commutative semiring](../unipotence-from-commuting-degree-one-elements/hopf-algebra.md): cancel the two adjacent inverse antipode powers using the coproduct.
+- [The antipode reverses products](../unipotence-from-commuting-degree-one-elements/antipode-reverses-products.md): $S^{-2}$ preserves the order of the factors.
+- [The antipode fixes the unit](../unipotence-from-commuting-degree-one-elements/antipode-fixes-unit.md): inverse powers fix the unit.
+- [Comultiplication of the antipode](../comultiplication-of-the-antipode/comul-antipode.md): odd inverse powers reverse the coproduct in the integral calculation.
 
 ## Expansion
 
-Establish the left-integral calculation in the proof of Lemma 2.5. Use the one-dimensional integral space and the injectivity supplied by (1.7) to recover the corresponding identity in $H$. Identify the scalar by the counit and keep the inverse antipode distinct from the antipode.
+Compare the twisted translate and the scalar calculation with Lemma 2.5 and
+check the bijectivity and one-dimensionality inputs in §1.1. The final
+contraction uses $S^{-2}$ on the first coproduct factor, not $S^2$.
 
 ## Sources
 

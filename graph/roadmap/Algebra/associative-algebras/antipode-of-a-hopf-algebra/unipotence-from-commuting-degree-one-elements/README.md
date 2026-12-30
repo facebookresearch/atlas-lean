@@ -7,6 +7,7 @@ Let $S$ be the antipode of a connected graded Hopf algebra $H$ over a commutativ
 - [Hopf algebra over a commutative semiring](hopf-algebra.md)
 - [Coproduct criterion for primitive elements](primitive-coproduct-criterion.md)
 - [The antipode fixes the unit](antipode-fixes-unit.md)
+- [The antipode preserves the counit](the-antipode-preserves-the-counit.md)
 - [The antipode reverses products](antipode-reverses-products.md)
 - [The antipode negates primitive elements](antipode-negates-primitives.md)
 - [The antipode square fixes primitive elements](antipode-square-fixes-primitives.md)
