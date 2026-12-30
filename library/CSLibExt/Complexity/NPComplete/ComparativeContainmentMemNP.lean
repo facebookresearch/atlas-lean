@@ -67,18 +67,18 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### The check on decoded instances -/
 
--- The certificate: the set `Y` as a list, the mask bits of the members of `R` and of `S`, the
--- total `t` and the slack `s`.
+/-- The certificate: the set `Y` as a list, the mask bits of the members of `R` and of `S`, the
+total `t` and the slack `s`. -/
 abbrev Certificate := List ℕ × List Bool × List Bool × ℕ × ℕ
 
--- Every element of `Y` is an element of `E`.
+/-- Every element of `Y` is an element of `E`. -/
 def covers (Y E : List ℕ) : Bool := Y.all fun y => E.any fun e => decide (y = e)
 
 /-- A weighted subset of `Fin n`: distinct elements below `n` and a positive weight. -/
 private def memberOk (n : ℕ) (T : List ℕ × ℕ) : Bool :=
   decide T.1.Nodup && T.1.all (fun e => decide (e < n)) && decide (0 < T.2)
 
--- The mask `m` gives, member by member, whether the member of `C` contains `Y`.
+/-- The mask `m` gives, member by member, whether the member of `C` contains `Y`. -/
 def maskOk (Y : List ℕ) (C : List (List ℕ × ℕ)) (m : List Bool) : Bool :=
   decide (C.length = m.length) && (C.zip m).all fun p => p.2 == covers Y p.1.1
 
@@ -288,7 +288,7 @@ theorem unframeBits_of_decode {r : List Bool} {bs : List Bool}
 
 /-! ### The check on raw bit strings -/
 
--- A number `e` below `N`, read on `delimit N ++ e`.
+/-- A number `e` below `N`, read on `delimit N ++ e`. -/
 def ltRaw (N e : List Bool) : Bool := decide (decodeNat e < decodeNat N)
 
 /-- A member `m = delimit E ++ w`, read on `delimit N ++ m`: the elements of `E`, normalized, are
