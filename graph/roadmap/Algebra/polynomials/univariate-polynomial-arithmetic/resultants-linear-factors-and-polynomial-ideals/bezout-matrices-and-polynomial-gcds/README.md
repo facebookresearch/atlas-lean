@@ -12,6 +12,7 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 
 ## Several polynomials with a common divisor
 
+- [Dimension of an ideal in a polynomial quotient](dimension-of-an-ideal-in-a-polynomial-quotient.md)
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](stacked-rank.md)
 - [Matrix rank as the rank of the column span](rank-and-column-span.md)
 - [How a column dependence propagates in a monomial Bézout stack](monomial-column-shift.md)
