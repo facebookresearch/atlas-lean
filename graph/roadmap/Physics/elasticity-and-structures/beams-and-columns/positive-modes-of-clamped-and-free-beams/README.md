@@ -11,4 +11,5 @@ These pages compare flexural modes of a beam with two clamped ends and a beam wi
 - [Cubic beam profiles and endpoint derivatives at zero parameter](cubic-profiles-at-zero-with-endpoint-traces.md)
 - [The affine kernel of a beam with two free ends](free-end-conditions-at-zero-spatial-eigenvalue.md)
 - [A basis for the zero eigenspace of a beam with two free ends](basis-of-the-free-beam-zero-eigenspace.md)
-- [Every spatial eigenvalue of a doubly clamped beam is positive](strict-positivity-for-two-clamped-ends.md)
+- [Monotonicity and equality for a negative beam parameter](monotonicity-and-equality-for-a-negative-beam-parameter.md)
+- [Excluding nonpositive parameters for a doubly clamped beam](excluding-nonpositive-parameters-for-a-doubly-clamped-beam.md)
