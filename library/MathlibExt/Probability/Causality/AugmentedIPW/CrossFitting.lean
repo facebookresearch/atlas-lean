@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.CentralLimitTheorem
-import MathlibExt.Probability.Statistics.MLEAsymptoticNormality
+import MathlibExt.Probability.Statistics.Slutsky
 
 /-!
 # Cross-fitted AIPW: double robustness and asymptotic normality
@@ -521,8 +521,10 @@ private lemma tendstoInMeasure_finsetSum_zero {κ : Type*} (t : Finset κ) {f : 
     simp [not_le.2 hε]
   | insert a t ha ih =>
     simp only [Finset.sum_insert ha]
-    exact tendstoInMeasure_add_zero (hf a (Finset.mem_insert_self a t))
+    have hpair := (hf a (Finset.mem_insert_self a t)).prodMk
       (ih fun k hk => hf k (Finset.mem_insert_of_mem hk))
+    simpa only [add_zero] using! hpair.comp_const_of_continuousAt
+      (c := (0, 0)) (f := fun p => p.1 + p.2) (by fun_prop)
 
 omit [IsProbabilityMeasure P] in
 -- Eventual domination by a sequence tending to `0` in probability.
@@ -748,8 +750,10 @@ theorem tendstoInMeasure_crossFitEstimator_sub_oracle {W : ℕ → Ω → 𝒲}
     rw [← mul_assoc, abs_mul, abs_mul (√(n : ℝ)), abs_of_nonneg (by positivity),
       abs_of_nonneg (Real.sqrt_nonneg _)]
     exact mul_le_mul_of_nonneg_right hcoef (abs_nonneg _)
-  have hrem := tendstoInMeasure_finsetSum_zero Finset.univ
-    (fun k _ => tendstoInMeasure_add_zero (hemp k) (hbias' k))
+  have hfold := fun k => ((hemp k).prodMk (hbias' k)).comp_const_of_continuousAt
+    (c := (0, 0)) (f := fun p => p.1 + p.2) (by fun_prop)
+  simp only [add_zero] at hfold
+  have hrem := tendstoInMeasure_finsetSum_zero Finset.univ (fun k _ => hfold k)
   convert hrem using 2 with n
   funext ω
   rw [← crossFit_decomp W fold G ψ θ β n ω, sqrt_mul_sub_sub_eq]

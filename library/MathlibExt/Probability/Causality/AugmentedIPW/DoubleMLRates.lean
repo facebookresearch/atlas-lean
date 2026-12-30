@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Causality.AugmentedIPW.CrossFitting
-import MathlibExt.Probability.Statistics.MLEAsymptoticNormality
+import MathlibExt.Probability.Statistics.Slutsky
 
 /-!
 # Double machine learning: rate conditions for cross-fitted AIPW
@@ -298,10 +298,11 @@ theorem tendstoInMeasure_integral_sq_crossFit_aipw_sub {W : ℕ → Ω → 𝒲}
           (ĝ₁ n k (trainData W fold n k ω)) w -
         aipwScoreOfSigma T Y ν[T.indicator 1 | m] ν[Y₀ | m] ν[Y₁ | m] w) ^ 2 ∂ν) atTop 0 := by
   intro k
-  have hg := tendstoInMeasure_add_zero
-    (tendstoInMeasure_const_mul_zero (4 * (1 + ε⁻¹) ^ 2)
-      (tendstoInMeasure_add_zero (hcon₁ k) (hcon₀ k)))
-    (tendstoInMeasure_const_mul_zero (8 * C * (ε⁻¹ * ε₀⁻¹) ^ 2) (hconₑ k))
+  have herrors := (hconₑ k).prodMk ((hcon₁ k).prodMk (hcon₀ k))
+  have hg := herrors.comp_const_of_continuousAt (c := (0, 0, 0))
+    (f := fun (x, y₁, y₀) => 4 * (1 + ε⁻¹) ^ 2 * (y₁ + y₀) + 8 * C * (ε⁻¹ * ε₀⁻¹) ^ 2 * x)
+    (by fun_prop)
+  simp only [add_zero, mul_zero] at hg
   refine tendstoInMeasure_zero_of_eventually_abs_le hg (Eventually.of_forall fun n ω => ?_)
   set u := trainData W fold n k ω
   rw [abs_of_nonneg (integral_nonneg fun _ => sq_nonneg _)]
@@ -435,9 +436,11 @@ theorem tendstoInDistribution_crossFit_aipw_of_quarter_rates {Ω' : Type*}
   refine tendstoInDistribution_crossFit_aipw_of_rates hW hindep hident hν hm hT hY hcons hY₀ hY₁
     hex₁ hex₀ hε₀ hpos hvar₀ hvar₁ fold hêm hĝ₀m hĝ₁m hêσ hĝ₀σ hĝ₁σ hĝ₀2 hĝ₁2 hε hêε
     (fun k => hcon (hqₑ k)) (fun k => hcon (hq₀ k)) (fun k => hcon (hq₁ k)) (fun k => ?_) hZ
-  refine tendstoInMeasure_zero_of_eventually_abs_le
-    (tendstoInMeasure_add_zero (tendstoInMeasure_add_zero (hqₑ k) (hq₁ k)) (hq₀ k))
-    (Eventually.of_forall fun n ω => ?_)
+  have herrors := (hqₑ k).prodMk ((hq₁ k).prodMk (hq₀ k))
+  have hsum := herrors.comp_const_of_continuousAt (c := (0, 0, 0))
+    (f := fun (x, y₁, y₀) => x + y₁ + y₀) (by fun_prop)
+  simp only [add_zero] at hsum
+  refine tendstoInMeasure_zero_of_eventually_abs_le hsum (Eventually.of_forall fun n ω => ?_)
   set u := trainData W fold n k ω
   have ha : 0 ≤ ∫ w, (ν[T.indicator 1 | m] w - ê n k u w) ^ 2 ∂ν :=
     integral_nonneg fun _ => sq_nonneg _
