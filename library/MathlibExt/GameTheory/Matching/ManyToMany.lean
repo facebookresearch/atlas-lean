@@ -128,7 +128,9 @@ many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Secti
 published version, open access, the version read), which is stated there for finite sets of
 workers and firms. -/
 structure Market (W F : Type*) where
+  /-- Each worker's strict preference $P(w)$ over the finite sets of firms. -/
   prefW : W → StrictTotalOrder (Finset F)
+  /-- Each firm's strict preference $P(f)$ over the finite sets of workers. -/
   prefF : F → StrictTotalOrder (Finset W)
 
 /-- **Many-to-many matching.** Let the workers form a set $W$ and the firms a set $F$. A matching
@@ -140,7 +142,9 @@ in many-to-many matching markets*, Theoretical Economics 1 (2006), 233–273, Se
 published version, open access, the version read), which are stated there for finite sets of
 workers and firms. -/
 structure Matching (W F : Type*) where
+  /-- The finite set $\mu(w)$ of firms of each worker $w$. -/
   firms : W → Finset F
+  /-- The finite set $\mu(f)$ of workers of each firm $f$. -/
   workers : F → Finset W
   mem_firms_iff : ∀ w f, f ∈ firms w ↔ w ∈ workers f
 
@@ -286,7 +290,9 @@ stability in many-to-many matching markets*, Theoretical Economics 1 (2006), 233
 Section 5.1 (the published version, open access, the version read), which are stated there for
 finite sets of workers and firms. -/
 structure PreMatching (W F : Type*) where
+  /-- The finite set $\nu_F(f)$ of workers of each firm $f$. -/
   workers : F → Finset W
+  /-- The finite set $\nu_W(w)$ of firms of each worker $w$. -/
   firms : W → Finset F
 
 -- A matching as a pre-matching.
@@ -355,7 +361,9 @@ noncomputable def willingFirms (ν : PreMatching W F) (w : W) : Finset F :=
 /-- **The fixed-point operator of many-to-many matching.** In a many-to-many matching market with a
 finite set $W$ of workers, a finite set $F$ of firms and preferences $P$, the map $T$ on
 pre-matchings is
+
 $$(T\nu)(f) = \mathrm{Ch}(U(f, \nu), P(f)), \qquad (T\nu)(w) = \mathrm{Ch}(V(w, \nu), P(w)),$$
+
 where $U(f, \nu)$ is the set of workers $w$ with $f \in \mathrm{Ch}(\nu(w) \cup \{f\}, P(w))$ and
 $V(w, \nu)$ the set of firms $f$ with $w \in \mathrm{Ch}(\nu(f) \cup \{w\}, P(f))$.
 

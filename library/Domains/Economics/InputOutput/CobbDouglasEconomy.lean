@@ -71,7 +71,9 @@ every row sum equal to one, $\sum_{j} w_{ij} = 1$, independent sectoral producti
 $z_i = e^{\varepsilon_i}$, where $\varepsilon_i$ has the probability distribution $F_i$, and a
 normalization constant $A > 0$. A representative household supplies one unit of labor inelastically
 and has utility $A \prod_{i} c_i^{1/n}$ over consumption. Sector $i$ is competitive and produces
+
 $$x_i = z_i^{\alpha}\, \ell_i^{\alpha} \prod_{j} x_{ij}^{(1-\alpha) w_{ij}}$$
+
 from labor $\ell_i \ge 0$ and quantities $x_{ij} \ge 0$ of the goods $j$; $w_{ij}$ is the share of
 good $j$ in sector $i$'s intermediate inputs. An input $j$ with $w_{ij} = 0$ contributes the factor
 $x_{ij}^{0} = 1$, even when $x_{ij} = 0$. With no sectors, $n = 0$, the empty product makes the
@@ -82,18 +84,18 @@ A. Tahbaz-Salehi, *The network origins of aggregate fluctuations* (§2, equation
 Assumption 1)][acemoglu2012network], which is stated there with the sectors numbered $1, \dots, n$.
 -/
 structure Economy (ι : Type*) [Fintype ι] where
-  -- The labor share `α`.
+  /-- The labor share `α`. -/
   α : ℝ
   α_pos : 0 < α
   α_lt_one : α < 1
-  -- The input–output matrix `W`.
+  /-- The input–output matrix `W`. -/
   W : Matrix ι ι ℝ
   W_nonneg : ∀ i j, 0 ≤ W i j
   rowSum_eq_one : ∀ i, ∑ j, W i j = 1
-  -- The law `Fᵢ` of the log shock `εᵢ` of sector `i`.
+  /-- The law `Fᵢ` of the log shock `εᵢ` of sector `i`. -/
   F : ι → Measure ℝ
   isProbabilityMeasure_F : ∀ i, IsProbabilityMeasure (F i)
-  -- The normalization constant `A` of the household's utility.
+  /-- The normalization constant `A` of the household's utility. -/
   A : ℝ
   A_pos : 0 < A
 
@@ -177,7 +179,9 @@ noncomputable def averageDegree : ℝ := (∑ i, E.degree i) / Fintype.card ι
 
 /-- **Coefficient of variation of the degrees.** For an economy with $n$ sectors, degrees
 $d_i = \sum_j w_{ji}$ and average degree $\bar d$, the *coefficient of variation* of the degrees is
+
 $$CV = \frac{1}{\bar d} \Bigl[\frac{1}{n-1} \sum_{i} (d_i - \bar d)^2\Bigr]^{1/2}.$$
+
 For $n = 1$ the factor $\frac{1}{n-1}$ is read as $0$, and with no sectors the factor
 $\frac{1}{\bar d}$ is read as $\frac10 = 0$; in both cases $CV = 0$.
 
@@ -189,7 +193,9 @@ noncomputable def coefficientOfVariation : ℝ :=
 
 /-- **Influence vector.** For an economy with $n$ sectors, labor share $\alpha$ and input–output
 matrix $W$, the *influence vector* is
+
 $$v = \frac{\alpha}{n} \bigl[I - (1-\alpha) W^{\top}\bigr]^{-1} \mathbf 1.$$
+
 With no sectors, $n = 0$, the factor $\frac{\alpha}{n}$ is read as $\frac{\alpha}{0} = 0$ and $v$ is
 the empty vector.
 

@@ -101,18 +101,18 @@ abbrev Contract (S P : Type*) (k : ℕ) := S × P × PrivilegeVector k
 -- A college admission problem with `k` privileges: grades, privileges, preferences, capacities
 -- and reserved seats.
 structure Problem (S P : Type*) (k : ℕ) where
-  -- The grade `θ_p(s)` of student `s` at program `p`.
+  /-- The grade `θ_p(s)` of student `s` at program `p`. -/
   grade : P → S → ℝ
   -- No two students share a grade at the same program.
   grade_injective : ∀ p, Function.Injective (grade p)
-  -- The vector `t_s` of privileges student `s` is eligible to claim.
+  /-- The vector `t_s` of privileges student `s` is eligible to claim. -/
   privileges : S → PrivilegeVector k
-  -- Student `s`'s strict preference over programs and being unmatched (`none`); `lt a b` means
-  -- that `a` is ranked strictly above `b`.
+  /-- Student `s`'s strict preference over programs and being unmatched (`none`); `lt a b` means
+  that `a` is ranked strictly above `b`. -/
   pref : S → StrictTotalOrder (Option P)
-  -- The capacity `q_p` of program `p`.
+  /-- The capacity `q_p` of program `p`. -/
   capacity : P → ℕ
-  -- The number `q^t_p` of seats of program `p` reserved for students claiming `t`.
+  /-- The number `q^t_p` of seats of program `p` reserved for students claiming `t`. -/
   reserve : P → PrivilegeVector k → ℕ
   -- The reserved seats of each program fit within its capacity: `∑_t q^t_p ≤ q_p`.
   reserve_feasible : ∀ p, ∑ t, reserve p t ≤ capacity p
@@ -148,57 +148,57 @@ abbrev Report (P : Type*) (k : ℕ) := StrictTotalOrder (Option P) × PrivilegeV
 -- defining characterization. See `collegeAdmissionPredicates`.
 structure Predicates [Fintype S] [DecidableEq S] [Fintype P] [DecidableEq P]
     (M : Problem S P k) where
-  -- Valid contracts.
+  /-- Valid contracts. -/
   IsValid : Contract S P k → Prop
   isValid_iff : ∀ x, IsValid x ↔ x.2.2 ≤ M.privileges x.1
-  -- The set `X` of valid contracts.
+  /-- The set `X` of valid contracts. -/
   validContracts : Finset (Contract S P k)
   mem_validContracts : ∀ x, x ∈ validContracts ↔ IsValid x
-  -- Allocations.
+  /-- Allocations. -/
   IsAllocation : Finset (Contract S P k) → Prop
   isAllocation_iff : ∀ Y, IsAllocation Y ↔ Y ⊆ validContracts ∧ OnePerStudent Y ∧
     ∀ p, (atProgram Y p).card ≤ M.capacity p
-  -- Choice functions of a program.
+  /-- Choice functions of a program. -/
   IsChoiceFunction : P → ChoiceFn (Contract S P k) → Prop
   isChoiceFunction_iff : ∀ p C, IsChoiceFunction p C ↔ ∀ Y ⊆ validContracts,
     (∀ x ∈ C.choose Y, x.2.1 = p) ∧ (C.choose Y).card ≤ M.capacity p ∧ OnePerStudent (C.choose Y)
-  -- Privilege monotonic choice functions.
+  /-- Privilege monotonic choice functions. -/
   IsPrivilegeMonotonic : P → ChoiceFn (Contract S P k) → Prop
   isPrivilegeMonotonic_iff : ∀ p C, IsPrivilegeMonotonic p C ↔ ∀ Y ⊆ validContracts, ∀ s,
     (∀ x ∈ Y, x.1 ≠ s) → (s, p, M.privileges s) ∉ C.choose (insert (s, p, M.privileges s) Y) →
       ∀ t ≤ M.privileges s, (s, p, t) ∉ C.choose (insert (s, p, t) Y)
-  -- Fair chosen sets: `IsFairChoiceSet p Y Z` says that `Z`, chosen from `Y` by `p`, is fair.
+  /-- Fair chosen sets: `IsFairChoiceSet p Y Z` says that `Z`, chosen from `Y` by `p`, is fair. -/
   IsFairChoiceSet : P → Finset (Contract S P k) → Finset (Contract S P k) → Prop
   isFairChoiceSet_iff : ∀ p Y Z, IsFairChoiceSet p Y Z ↔ ∀ x ∈ atProgram Y p, x ∉ Z →
     ∀ y ∈ Z, M.grade p x.1 < M.grade p y.1 ∨ ¬ y.2.2 ≤ x.2.2
-  -- Fair choice functions.
+  /-- Fair choice functions. -/
   IsFairChoice : P → ChoiceFn (Contract S P k) → Prop
   isFairChoice_iff : ∀ p C, IsFairChoice p C ↔ ∀ Y ⊆ validContracts,
     IsFairChoiceSet p Y (C.choose Y)
-  -- Fair allocations.
+  /-- Fair allocations. -/
   IsFairAllocation : Finset (Contract S P k) → Prop
   isFairAllocation_iff : ∀ Y, IsFairAllocation Y ↔ ∀ x ∈ Y, ∀ y ∈ Y,
     (M.pref x.1).lt (some y.2.1) (some x.2.1) →
       M.grade y.2.1 x.1 < M.grade y.2.1 y.1 ∨ ¬ y.2.2 ≤ x.2.2
-  -- Choice functions that legalistically satisfy the affirmative action objectives.
+  /-- Choice functions that legalistically satisfy the affirmative action objectives. -/
   IsLegalistic : P → ChoiceFn (Contract S P k) → Prop
   isLegalistic_iff : ∀ p C, IsLegalistic p C ↔ ∀ Y ⊆ validContracts, (∀ x ∈ Y, x.2.1 = p) →
     OnePerStudent Y → ∀ t, min (M.reserve p t) (atProgramVector Y p t).card ≤
       (C.choose Y ∩ atProgramVector Y p t).card
-  -- Choice functions that satisfy the affirmative action objectives in spirit.
+  /-- Choice functions that satisfy the affirmative action objectives in spirit. -/
   IsInSpirit : P → ChoiceFn (Contract S P k) → Prop
   isInSpirit_iff : ∀ p C, IsInSpirit p C ↔ ∀ Y ⊆ validContracts, (∀ x ∈ Y, x.2.1 = p) →
     OnePerStudent Y → ∀ t,
       ∑ t' ∈ univ.filter (fun t' => t ≤ t'), min (M.reserve p t') (atProgramVector Y p t').card ≤
         ∑ t' ∈ univ.filter (fun t' => t ≤ t'), (C.choose Y ∩ atProgramVector Y p t').card
-  -- Sets of contracts that satisfy weakly disadvantaged minorities.
+  /-- Sets of contracts that satisfy weakly disadvantaged minorities. -/
   WeaklyDisadvantagedMinorities : Finset (Contract S P k) → Prop
   weaklyDisadvantagedMinorities_iff : ∀ Y, WeaklyDisadvantagedMinorities Y ↔ ∀ p t,
     M.reserve p t < (atProgramVector Y p t).card → ∀ s ∈ students (atProgramVector Y p t),
       ((students (atProgramVector Y p t)).filter (fun s' => M.grade p s < M.grade p s')).card =
         M.reserve p t →
       ∀ t', t' ≤ t → t' ≠ t → ∀ s' ∈ students (atProgramVector Y p t'), M.grade p s < M.grade p s'
-  -- Stable allocations under the students' preferences and the choice functions `C`.
+  /-- Stable allocations under the students' preferences and the choice functions `C`. -/
   IsStable : (P → ChoiceFn (Contract S P k)) → Finset (Contract S P k) → Prop
   isStable_iff : ∀ C Y, IsStable C Y ↔ IsAllocation Y ∧
     (∀ y ∈ Y, (M.pref y.1).lt (some y.2.1) none) ∧ (∀ p, (C p).choose Y = atProgram Y p) ∧
@@ -206,11 +206,11 @@ structure Predicates [Fintype S] [DecidableEq S] [Fintype P] [DecidableEq P]
       x ∈ (C x.2.1).choose (insert x (Y.filter fun y => y.1 ≠ x.1)) ∧
       (∀ y ∈ Y, y.1 = x.1 → (M.pref x.1).lt (some x.2.1) (some y.2.1)) ∧
       ((∀ y ∈ Y, y.1 ≠ x.1) → (M.pref x.1).lt (some x.2.1) none)
-  -- Mechanisms: maps from report profiles to allocations.
+  /-- Mechanisms: maps from report profiles to allocations. -/
   IsMechanism : ((S → Report P k) → Finset (Contract S P k)) → Prop
   isMechanism_iff : ∀ ψ, IsMechanism ψ ↔
     ∀ δ : S → Report P k, (∀ s, (δ s).2 ≤ M.privileges s) → IsAllocation (ψ δ)
-  -- Incentive compatible mechanisms.
+  /-- Incentive compatible mechanisms. -/
   IsIncentiveCompatible : ((S → Report P k) → Finset (Contract S P k)) → Prop
   isIncentiveCompatible_iff : ∀ ψ, IsIncentiveCompatible ψ ↔ IsMechanism ψ ∧
     ∀ (δ : S → Report P k), (∀ s, (δ s).2 ≤ M.privileges s) → ∀ (s : S) (d : Report P k),
