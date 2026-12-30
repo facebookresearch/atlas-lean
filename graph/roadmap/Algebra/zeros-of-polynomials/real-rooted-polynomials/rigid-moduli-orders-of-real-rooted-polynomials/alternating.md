@@ -1,11 +1,25 @@
 # The coefficient signs forced by alternating root signs
 
-Let $Q\in\mathbb R[x]$ have degree $d$ and positive leading coefficient. Assume all its coefficients are nonzero, all its roots are real, the root magnitudes are pairwise distinct and there are roots of both signs. If the signs of the roots alternate in **increasing** order of magnitude, this moduli order is rigid. The coefficient signs, in **descending** order of powers and truncated to $d+1$ positions, are as follows:
+Let $d\ge 2$ and let $Q(x)=\sum_{j=0}^d a_j x^j$ be a real polynomial with $a_d>0$ and
+$a_j\ne 0$ for $0\le j\le d$. Suppose its $d$ roots $r_1,\ldots,r_d$, counted with
+multiplicity, are real and ordered so that
 
-- When the last root in that order is negative, use the periodic pattern $+,+,-,-,+,+,-,-,\ldots$.
-- When the last root in that order is positive, use the periodic pattern $+,-,-,+,+,-,-,+,\ldots$.
+$$
+0<|r_1|<|r_2|<\cdots<|r_d|.
+$$
 
-The last root means the one of **largest absolute value**. In even degree the alternating word begins and ends with opposite signs; in odd degree it begins and ends with the same sign. The mixed-sign case in degree two is included.
+Assume both signs occur and $r_i r_{i+1}<0$ for $1\le i<d$. Then the moduli order is **rigid**: every realization of this root-sign word has the same coefficient signs. In descending powers, the signs $s_k=\operatorname{sgn}(a_{d-k})$ for $0\le k\le d$ satisfy
+
+$$
+s_0=1,\qquad s_1=-\operatorname{sgn}(r_d),\qquad s_{k+2}=-s_k\quad(0\le k\le d-2).
+$$
+
+Equivalently, the coefficient sign word consists of the first $d+1$ entries of the pattern determined by the root of largest magnitude:
+
+- For $r_d<0$, the pattern is $+,+,-,-,+,+,-,-,\ldots$.
+- For $r_d>0$, the pattern is $+,-,-,+,+,-,-,+,\ldots$.
+
+In even degree the alternating root-sign word begins and ends with opposite signs; in odd degree it begins and ends with the same sign. The mixed-sign case in degree two is included.
 
 ## Depends on
 
@@ -15,11 +29,8 @@ The last root means the one of **largest absolute value**. In even degree the al
 ## Proof depends on
 
 - [Coefficient recurrence for multiplication by a linear polynomial](../../../polynomials/coefficients-of-products-with-linear-factors/get-d-mul-linear-coeff-list.md)
+- [Coefficient-list multiplication agrees with polynomial multiplication](../../../polynomials/coefficients-of-products-with-linear-factors/of-coeff-list-mul-linear-coeff-list.md)
 - [Coefficients of a product of affine linear polynomials](../../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md)
-
-## Expansion
-
-Formalize the induction using the two smallest root magnitudes and the coefficient signs along the affine family in Kostov’s proof of Theorem 1(2), pp. 5–6.
 
 ## Sources
 
