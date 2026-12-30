@@ -9,6 +9,7 @@ A quantum code is a subspace $C$ of a finite-dimensional Hilbert space; here it 
 - [The Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md)
 - [Kraus form of a complementary channel](kraus-form-of-a-complementary-channel.md)
 - [Entanglement fidelity and Bures distance between quantum channels](entanglement-fidelity-and-bures-distance-between-channels.md)
+- [The Bures distance between density operators satisfies the triangle inequality](bures-distance-between-density-operators-triangle-inequality.md)
 - [The worst-case Bures distance between channels satisfies the triangle inequality](worst-case-bures-distance-triangle-inequality.md)
 - [Optimal recovery and the complementary channels](optimal-recovery-and-the-complementary-channels.md)
 - [Recovery within twice the distance of the complementary channel to its projection](recovery-within-twice-the-complementary-distance.md)

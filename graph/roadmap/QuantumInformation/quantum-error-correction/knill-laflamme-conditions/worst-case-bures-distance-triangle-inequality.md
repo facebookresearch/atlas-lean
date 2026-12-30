@@ -13,12 +13,8 @@ $$
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion adds a page for the triangle inequality of the distance $\sqrt{1 - f(\sigma,\tau)}$ between density operators, with $f$ the fidelity, and links it here.
+- [The Bures distance between density operators satisfies the triangle inequality](bures-distance-between-density-operators-triangle-inequality.md)
 
 ## Sources
 
-- Cédric Bény and Ognyan Oreshkov, "General conditions for approximate quantum error correction and near-optimal recovery channels", *Physical Review Letters* 104, 120501 (2010), doi:[10.1103/PhysRevLett.104.120501](https://doi.org/10.1103/PhysRevLett.104.120501) (not read; unverified); read in arXiv:0907.5391v4, <https://arxiv.org/abs/0907.5391v4>, whose equation numbers and page numbers are used: p. 3, the sentence after Eq. (5).
+- Cédric Bény and Ognyan Oreshkov, "General conditions for approximate quantum error correction and near-optimal recovery channels", *Physical Review Letters* 104, 120501 (2010), doi:[10.1103/PhysRevLett.104.120501](https://doi.org/10.1103/PhysRevLett.104.120501) (not read; unverified); read in arXiv:0907.5391v4, <https://arxiv.org/abs/0907.5391v4>, whose equation numbers and page numbers are used: p. 3, Eq. (5) and the chain of inequalities after it.
