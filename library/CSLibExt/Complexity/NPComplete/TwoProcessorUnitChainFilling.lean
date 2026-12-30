@@ -37,7 +37,11 @@ can fill both processors from time `0` to time `L`.
 yes exactly for the bit strings accepted by SAT (`Cslib.CookLevin.satDec`). It serves the scheduling
 problems with chains of unit jobs on two processors: filling them means a makespan of at most `L`.
 
-Source: derived here, from the reduction of SAT to EXACT COVER BY 3-SETS
+Source: for the underlying scheduling result, the NP-hardness of `P2|chains;p_i=1;fix_i|C_max`, see
+J. A. Hoogeveen, S. L. van de Velde and B. Veltman (Discrete Applied Mathematics 55 (1994),
+Theorem 2.7), following J. Błażewicz, J. K. Lenstra and A. H. G. Rinnooy Kan (Discrete Applied
+Mathematics 5 (1983)). The reduction here, to this filling problem, was built independently, from
+the reduction of SAT to EXACT COVER BY 3-SETS
 (`ExactCoverBy3Sets.satDec_polyManyOneRed_exactCoverBy3Sets`).
 -/
 
@@ -1204,7 +1208,9 @@ Precisely, there is a map $f$ from bit strings to such data, polynomial-time com
 canonical bitstring encodings, such that for every bit string $x$, SAT accepts $x$ (that is, $x$
 encodes a satisfiable CNF formula) if and only if the answer for $f(x)$ is yes.
 
-Source: derived here. -/
+Source: for the underlying scheduling result, see J. A. Hoogeveen, S. L. van de Velde and
+B. Veltman (1994), following J. Błażewicz, J. K. Lenstra and A. H. G. Rinnooy Kan (1983); the
+reduction here was built independently. -/
 public theorem satDec_unitChainFilling :
     ∃ f : List Bool → ℕ × List ℕ × List (ℕ × ℕ), MetaMathlibExt.ComplexityTheory.IsPolyTime f ∧
       ∀ x, (f x).2.1.length = 2 * (f x).1 ∧ (∀ p ∈ (f x).2.1, p = 1 ∨ p = 2) ∧
