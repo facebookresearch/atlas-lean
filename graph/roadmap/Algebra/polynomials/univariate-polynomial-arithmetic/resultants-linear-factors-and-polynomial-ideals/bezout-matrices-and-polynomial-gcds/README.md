@@ -6,6 +6,7 @@ The Bézout matrix records coefficients of a bivariate polynomial built from two
 
 - [Bézout matrix of two polynomials in a chosen basis](definition.md)
 - [Changing polynomial basis gives a congruence of Bézout matrices](change-of-basis.md)
+- [Two basis changes in a bivariate polynomial expansion](two-basis-changes-in-a-bivariate-expansion.md)
 - [Common roots and their multiplicities span the Bézout kernel](common-root-kernel.md)
 - [Recovering a simple common root from a Bézout null vector](simple-root.md)
 

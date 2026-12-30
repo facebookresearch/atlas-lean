@@ -9,6 +9,7 @@ For a second basis the same array is a change-of-basis matrix. For a dependent f
 ## Statements
 
 - [Putting each vector's coordinates in a column](putting-each-vector-s-coordinates-in-a-column.md) (`Module.Basis.toMatrix`)
+- [Inverting a change of basis matrix](inverting-a-change-of-basis-matrix.md)
 
 ## In Mathlib
 
