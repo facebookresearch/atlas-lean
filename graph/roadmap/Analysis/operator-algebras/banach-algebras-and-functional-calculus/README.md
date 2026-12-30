@@ -15,6 +15,7 @@ Spectra and spectral radius in Banach algebras, the Riesz holomorphic and contin
 - [Operator monotone and operator convex functions](operator-monotone-and-operator-convex-functions/README.md)
 - [Spectra of elements in C*-algebras](spectra-of-elements-in-c-algebras/README.md)
 - [Spectral radius formula in a complex Banach algebra](spectral-radius-formula.md)
+- [Spectral inclusion for a polynomial times an inverse linear factor in a Banach algebra](spectral-inclusion-for-a-polynomial-times-an-inverse-linear-factor.md)
 - [Abs Add Le Normal Hyponormal](abs-add-le-of-commute-of-is-star-normal.md)
 - [One-point compactifications of character spaces](character-one-point/README.md)
 - [Functoriality of character-space compactifications](character-one-point-functor/README.md)
