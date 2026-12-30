@@ -20,10 +20,6 @@ Reserve exactly two score buffers of $1+\min(m,n)$ slots each and no other table
 - [One row of the Needleman–Wunsch table](pairwise-sequence-alignment/next-row-eq.md), for the values computed by a row update, not its cost.
 - [The table computes the optimal global alignment score](pairwise-sequence-alignment/nw-tab-eq-nw-score.md), for equality with the optimal score, not time or storage bounds.
 
-## Expansion
-
-In the alignment table cost model, include the grid size and a bound on work per position independent of the sequence lengths in the time estimate. Prove the following target: the specified algorithm should return $F(m,n)$ in time $\Theta(mn)$ with peak table storage $O(\min(m,n))$.
-
 ## Sources
 
 - [*Notes on Dynamic-Programming Sequence Alignment*](https://globin.bx.psu.edu/courses/fall2001/DP.pdf), Pennsylvania State University, Fall 2001 course notes, p. 3, Figure 2 and Figure 3, lines 1–11, for the additive column scores and prefix grid, and the first paragraph after Figure 3 for reuse of two rows.

@@ -10,6 +10,7 @@ sequences $x$ and $y$ of lengths $m$ and $n$, counting table-cell updates under 
 ## Proof depends on
 
 - [Work and storage for the Needleman–Wunsch score](work-and-storage-for-the-needleman-wunsch-score.md)
+- [Work and storage of the Needleman–Wunsch sweep](work-and-storage-of-the-needleman-wunsch-sweep.md)
 
 ## Expansion
 
