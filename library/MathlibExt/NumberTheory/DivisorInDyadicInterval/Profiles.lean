@@ -58,11 +58,10 @@ def chains : ℕ → ℕ → Finset (List ℕ)
 def mass (w : List ℕ) : ℝ := (w.map fun i => (i.factorial : ℝ)⁻¹).prod
 
 lemma mass_pos (w : List ℕ) : 0 < mass w := by
-  induction w with
-  | nil => simp [mass]
-  | cons a w ih =>
-    change 0 < (a.factorial : ℝ)⁻¹ * mass w
-    positivity
+  apply List.prod_pos
+  intro a ha
+  obtain ⟨b, _, rfl⟩ := List.mem_map.mp ha
+  positivity
 
 @[simp] lemma mass_append (v w : List ℕ) : mass (v ++ w) = mass v * mass w := by
   simp [mass]
@@ -106,18 +105,20 @@ def kernel (n x y : ℕ) : ℝ := (∑ w ∈ bridges n x y, mass w) / exp 1 ^ n
 /-- The factor `(n + 1)^(-3/2)`, the order of the excursion mass in `n` steps. -/
 @[expose] public def decay (n : ℕ) : ℝ := 1 / ((n + 1 : ℝ) * √(n + 1))
 
-lemma sum_rotations (n k r : ℕ) (f : List ℕ → ℝ) :
-    (∑ w ∈ chains n k, mass w * f (w.rotate r)) = ∑ w ∈ chains n k, mass w * f w := by
-  have hi := (List.rotate_injective (α := ℕ) r).injOn (s := ↑(chains n k))
-  have he : (chains n k).image (fun w => w.rotate r) = chains n k := by
-    refine eq_of_subset_of_card_le (image_subset_iff.mpr fun w hw => ?_) (card_image_of_injOn hi).ge
-    simpa only [mem_chains, List.length_rotate, (w.rotate_perm r).sum_eq] using hw
-  calc
-    _ = ∑ w ∈ (chains n k).image (fun w => w.rotate r), mass w * f w := by
-      rw [sum_image hi]
-      refine sum_congr rfl fun w _ => ?_
-      rw [show mass (w.rotate r) = mass w from ((w.rotate_perm r).map _).prod_eq]
-    _ = _ := by rw [he]
+/-- For any decidable predicate on lists, counting the mass of each length-`n`, sum-`k` chain
+once per rotation by `r < t` satisfying the predicate gives `t` times the mass of the chains
+satisfying it. -/
+private lemma sum_rotations (n k t : ℕ) (P : List ℕ → Prop) [inst : DecidablePred P] :
+    (∑ w ∈ chains n k, ∑ _r ∈ (range t).filter (fun r => P (w.rotate r)), mass w) =
+      (t : ℝ) * ∑ w ∈ (chains n k).filter P, mass w := by
+  simp only [sum_filter]
+  rw [sum_comm]
+  conv_rhs => rw [← nsmul_eq_mul, ← card_range t, ← sum_const]
+  refine sum_congr rfl fun r _ => ?_
+  refine sum_bijective (fun w : List ℕ => w.rotate r)
+    ⟨List.rotate_injective _, fun w => ⟨_, List.rotate_eq_iff.mpr rfl⟩⟩ ?_ ?_
+  · intro w; simp only [mem_chains, List.length_rotate, (w.rotate_perm r).sum_eq]
+  · intro w _; rw [show mass (w.rotate r) = mass w from ((w.rotate_perm r).map _).prod_eq]
 
 lemma score (w : List ℕ) :
     (w.map fun b : ℕ => (b : ℤ) - 1).sum = (w.sum : ℤ) - w.length := by
@@ -146,9 +147,7 @@ lemma excursion_exact (n : ℕ) : kernel n 0 0 =
     (n + 1 : ℝ) ^ n / n.factorial / (n + 1) / exp 1 ^ n := by
   classical
   let good (w : List ℕ) := ∀ j ≤ n, j ≤ (w.take j).sum
-  let f (w : List ℕ) : ℝ := if good w then 1 else 0
-  have hg : (∑ w ∈ chains (n + 1) n, mass w * f w) = ∑ w ∈ bridges n 0 0, mass w := by
-    simp only [f, mul_ite, mul_one, mul_zero, ← sum_filter]
+  have hg : (∑ w ∈ (chains (n + 1) n).filter good, mass w) = ∑ w ∈ bridges n 0 0, mass w := by
     symm
     refine sum_bij (fun v _ => v ++ [0]) ?_ ?_ ?_ ?_
     · intro v hv
@@ -174,21 +173,14 @@ lemma excursion_exact (n : ℕ) : kernel n 0 0 =
         simpa [List.take_take, min_eq_left hj'] using hg j hj'
       · rw [← hd, List.take_append_drop]
     · intro v _; simp [mass]
-  have hr (w : List ℕ) (hw : w ∈ chains (n + 1) n) :
-      (∑ r ∈ range (n + 1), mass w * f (w.rotate r)) = mass w := by
-    obtain ⟨r, ⟨hr, h⟩, hu⟩ := good_root n w hw
-    rw [sum_eq_single_of_mem r hr]
-    · have hy : good (w.rotate r) := h
-      simp [f, hy]
-    · intro t ht hne
-      have hn : ¬good (w.rotate t) := fun hh => hne (hu t ⟨ht, hh⟩)
-      simp [f, hn]
-  have h := sum_congr (s₁ := chains (n + 1) n) rfl hr
-  rw [sum_comm, sum_chains, Nat.cast_succ] at h
-  simp only [sum_rotations, hg, sum_const, card_range, nsmul_eq_mul, Nat.cast_succ] at h
   unfold kernel
   congr 1
-  rw [eq_div_iff (by positivity), mul_comm]; exact h
+  rw [eq_div_iff (by positivity), mul_comm, ← hg, ← Nat.cast_succ, ← sum_rotations,
+    ← sum_chains]
+  refine sum_congr rfl fun w hw => ?_
+  have hr : ((range (n + 1)).filter fun r => good (w.rotate r)).card = 1 := by
+    simpa only [card_eq_one_iff_existsUnique, mem_filter, good] using good_root n w hw
+  rw [sum_const, hr, one_smul]
 
 lemma decay_pos (n : ℕ) : 0 < decay n := by unfold decay; positivity
 
@@ -275,27 +267,17 @@ lemma exists_good_rotation (w : List ℕ) (x y : ℕ)
 lemma rotation_lower (m k x y : ℕ) (he : x + k = m + y) :
     (m : ℝ) ^ k / k.factorial / exp 1 ^ m ≤ (m + 1 : ℝ) * kernel m x y := by
   classical
-  let f (w : List ℕ) : ℝ := if admissible x w then 1 else 0
-  have hg : (∑ w ∈ chains m k, mass w * f w) = ∑ w ∈ bridges m x y, mass w := by
-    simp only [f, mul_ite, mul_one, mul_zero, ← sum_filter]
-    congr 1; ext w
-    simp only [mem_filter, mem_chains, mem_bridges]
-    constructor
-    · rintro ⟨⟨hl, hs⟩, ha⟩; exact ⟨hl, by omega, ha⟩
-    · rintro ⟨hl, hs, ha⟩; exact ⟨⟨hl, by omega⟩, ha⟩
-  have h : (∑ w ∈ chains m k, mass w) ≤
-      ∑ w ∈ chains m k, ∑ r ∈ range (m + 1), mass w * f (w.rotate r) := by
-    refine sum_le_sum fun w hw => ?_
-    obtain ⟨hl, hs⟩ := mem_chains.mp hw
-    obtain ⟨r, hr, ha⟩ := exists_good_rotation w x y (by omega)
-    rw [hl] at hr
-    calc mass w = mass w * f (w.rotate r) := by simp [f, ha]
-      _ ≤ _ := single_le_sum (f := fun r => mass w * f (w.rotate r)) (fun i _ =>
-        mul_nonneg (mass_pos w).le (by unfold f; split <;> norm_num)) hr
-  rw [sum_chains, sum_comm] at h
-  simp only [sum_rotations, hg, sum_const, card_range, nsmul_eq_mul, Nat.cast_succ] at h
-  rw [kernel, ← mul_div_assoc]
-  exact div_le_div_of_nonneg_right h (by positivity)
+  have hg : (chains m k).filter (admissible x) = bridges m x y := by
+    ext w
+    simp only [mem_filter, mem_chains, mem_bridges, ← he, Nat.add_left_cancel_iff, and_assoc]
+  rw [kernel, ← mul_div_assoc, ← hg, ← Nat.cast_succ, ← sum_rotations, ← sum_chains]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  refine sum_le_sum fun w hw => ?_
+  obtain ⟨hl, hs⟩ := mem_chains.mp hw
+  obtain ⟨r, hr, ha⟩ := exists_good_rotation w x y (by omega)
+  rw [hl] at hr
+  exact single_le_sum (f := fun _ => mass w) (fun _ _ => (mass_pos w).le)
+    (mem_filter.mpr ⟨hr, ha⟩)
 
 lemma shift_add (m i : ℕ) (hm : 1 ≤ m) (hi : 10 * i ≤ m) :
     (9 / 10 : ℝ) ^ i * ((m : ℝ) ^ m / m.factorial) ≤ (m : ℝ) ^ (m + i) / (m + i).factorial := by
@@ -330,17 +312,11 @@ lemma shift_sub (m i : ℕ) (hm : 1 ≤ m) (hi : 10 * i ≤ m) :
 
 lemma padding_cost (x : ℕ) :
     1 ≤ 90000 * (6 / 5 : ℝ) ^ x * ((9 / 10 : ℝ) ^ x * decay (10 * x)) := by
-  have aux : 1 + (x : ℝ) / 30 ≤ (31 / 30 : ℝ) ^ x := by
-    induction x with
-    | zero => norm_num
-    | succ x ih =>
-      rw [pow_succ, Nat.cast_succ]
-      linarith [Nat.cast_nonneg (α := ℝ) x]
-  have h1 : (10 * x + 1 : ℝ) ≤ 300 * (31 / 30 : ℝ) ^ x := by linarith
-  have h2 : √(10 * x + 1 : ℝ) ≤ (10 * x + 1 : ℝ) := by
-    rw [Real.sqrt_le_iff]; constructor
-    · positivity
-    · nlinarith [Nat.cast_nonneg (α := ℝ) x]
+  have h1 : (10 * x + 1 : ℝ) ≤ 300 * (31 / 30 : ℝ) ^ x := by
+    rw [show (31 / 30 : ℝ) = 1 + 1 / 30 by norm_num]
+    linarith [one_add_mul_le_pow (by norm_num : (-2 : ℝ) ≤ 1 / 30) x]
+  have h2 : √(10 * x + 1 : ℝ) ≤ (10 * x + 1 : ℝ) :=
+    Real.sqrt_le_self_iff.mpr (.inr (le_add_of_nonneg_left (by positivity)))
   unfold decay
   push_cast
   rw [← mul_assoc, mul_assoc (90000 : ℝ), ← mul_pow, ← div_eq_mul_one_div,
@@ -438,16 +414,11 @@ def removeAt : List ℕ → ℕ → List ℕ
 
 lemma removeAt_inj (i : ℕ) {v w : List ℕ} (hv : 0 < v.getD i 0)
     (hw : 0 < w.getD i 0) (he : removeAt v i = removeAt w i) : v = w := by
-  induction i generalizing v w with
-  | zero =>
-    cases v <;> cases w <;>
-      simp only [removeAt, List.getD_nil, List.getD_cons_zero, lt_self_iff_false,
-        List.cons.injEq] at hv hw he ⊢
-    exact ⟨by omega, he.2⟩
-  | succ i ih =>
-    cases v <;> cases w <;>
-      simp only [removeAt, List.getD_nil, List.getD_cons_succ, lt_self_iff_false,
-        List.cons.injEq] at hv hw he ⊢
+  induction i generalizing v w <;> cases v <;> cases w <;>
+    simp only [removeAt, List.getD_nil, List.getD_cons_zero, List.getD_cons_succ,
+      lt_self_iff_false, List.cons.injEq] at hv hw he ⊢
+  · exact ⟨by omega, he.2⟩
+  · rename_i i ih _ _ _ _
     exact ⟨he.1, ih hv hw he.2⟩
 
 lemma removeAt_spec (v : List ℕ) (i : ℕ) (hv : 0 < v.getD i 0) :
@@ -522,10 +493,7 @@ lemma sizeCost_bound (n x y : ℕ) :
       sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (mean_load n x y i) (by positivity)
     _ ≤ _ := by
       rw [← mul_sum, mul_comm (2 : ℝ)]
-      apply mul_le_mul_of_nonneg_left _ (kernel_nonneg _ _ _)
-      rw [← Nat.Ico_zero_eq_range]
-      convert geom_sum_Ico_le_of_lt_one (by norm_num : (0 : ℝ) ≤ 1/2) (by norm_num) using 1
-      norm_num
+      exact mul_le_mul_of_nonneg_left (sum_geometric_two_le n) (kernel_nonneg _ _ _)
 
 lemma bridge_cut {n x y j h : ℕ} {w : List ℕ} (hw : w ∈ bridges n x y) (hj : j ≤ n)
     (hh : x + (w.take j).sum = j + h) :
@@ -964,11 +932,7 @@ lemma exists_parcel (P : ℕ → Finset ℕ) (n : ℕ) (s : Finset ℕ) (hs : s 
     exact ⟨[], rfl, by simp [this, parcel]⟩
   | succ n ih =>
     rw [blocks_succ] at hs
-    have ht : s \ P n ⊆ blocks P n := by
-      intro p hp
-      obtain ⟨hp,hn⟩ := mem_sdiff.mp hp
-      exact (mem_union.mp (hs hp)).resolve_left hn
-    obtain ⟨v, hv, ht⟩ := ih _ ht
+    obtain ⟨v, hv, ht⟩ := ih (s \ P n) (sdiff_le_iff.mpr hs)
     refine ⟨(s ∩ P n).card :: v, by simp [hv], mem_parcel_cons.mpr ?_⟩
     exact ⟨s ∩ P n, mem_powersetCard.mpr ⟨by rw [hv]; exact inter_subset_right, rfl⟩,
       _, ht, (union_comm _ _).trans (sdiff_union_inter _ _)⟩
@@ -1036,10 +1000,9 @@ lemma parcel_insert_sum (hP : Separated P) (b : ℕ) (v : List ℕ) (f : Finset 
   rw [parcel_sum hP, parcel_sum hP, mul_sum]
   refine sum_congr rfl fun t ht => ?_
   rw [subset_insert_sum]; refine sum_congr rfl fun u _ => ?_
-  have he : P v.length \ (u ∪ t) = P v.length \ u := by
-    have hh := disjoint_left.mp (parcel_disjoint hP (Subset.refl _) ht)
-    ext p; simp only [mem_sdiff, mem_union]; grind
-  simp only [he, insert_union]
+  rw [sdiff_union_distrib, sdiff_eq_self_of_disjoint (parcel_disjoint hP (Subset.refl _) ht),
+    inter_eq_left.mpr sdiff_subset]
+  simp only [insert_union]
 
 lemma parcel_zero (P : ℕ → Finset ℕ) (v : List ℕ) : parcel P (0 :: v) = parcel P v := by
   ext s; simp [mem_parcel_cons]
