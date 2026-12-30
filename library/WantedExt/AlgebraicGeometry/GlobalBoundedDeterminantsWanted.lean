@@ -20,7 +20,6 @@ derived isomorphisms. The two existence requests are `derivedScalarExtensions_ex
 left derived functor of termwise scalar extension, and `projectiveSources_exists`, for the
 invertibility of the determinant of a finite projective module.
 
-`derivedPullbackCoherence` asks for the associativity and unit laws of derived pullback;
 `derivedTildeComparison` identifies affine derived pullback with derived scalar extension.
 `globalDeterminant` asks for the resulting determinant line on the given derived object, and
 `globalDeligne` for the global Deligne line of the full subset tensor expression.
@@ -60,12 +59,6 @@ variable [MathlibExt.AlgebraicGeometry.FourierMukai.HasDerivedPullbacks.{0}]
   [MathlibExt.AlgebraicGeometry.AffineDerivedCoefficientModules.HasDerivedScalarExtensions.{0}]
   [∀ R : CommRingCat.{0}, CategoryTheory.Limits.PreservesFiniteLimits
     (_root_.AlgebraicGeometry.tilde.functor R)]
-
-/-- Derived pullbacks are pseudofunctorial: their identity and composition comparisons,
-normalized by the native cochain counits, satisfy the associativity and unit laws. This
-provides the `Coherence` input of the determinant transitions. -/
-public def_wanted derivedPullbackCoherence :
-    MathlibExt.AlgebraicGeometry.DeterminantPullbackCoherence.Coherence.{0}
 
 /-- Derived pullback along `Spec g` of the affine coefficient functor is derived scalar
 extension, normalized by the native cochain comparison. This provides the
