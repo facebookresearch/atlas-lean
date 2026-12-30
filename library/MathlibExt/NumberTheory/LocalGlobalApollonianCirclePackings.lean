@@ -495,11 +495,6 @@ private lemma bridge_mod {a b c d x y p : ℤ} (h : x ≡ y [ZMOD p]) :
   exact ((Int.ModEq.refl (a + b)).mul (h.pow 2)).sub
     ((Int.ModEq.refl (a + b + c - d)).mul h) |>.add (Int.ModEq.refl c)
 
-private lemma prime_not_dvd_one {p : ℕ} (hp : p.Prime) : ¬ ((p : ℤ) ∣ 1) := by
-  intro hd
-  have h : p ∣ (1 : ℕ) := by exact_mod_cast hd
-  exact hp.ne_one (Nat.dvd_one.mp h)
-
 private lemma bridge_avoids_prime {a b c d : ℤ} (hr : SeedResidues a b c d)
     (hpv : primitive a b c d) {p : ℕ} (hp : p.Prime) (hab : (p : ℤ) ∣ a * b) :
     ∃ k : ℕ, ¬ (p : ℤ) ∣ bridgePoly a b c d k := by
@@ -516,7 +511,7 @@ private lemma bridge_avoids_prime {a b c d : ℤ} (hr : SeedResidues a b c d)
     have ha : a % 2 = 1 := by omega
     have hb : b % 2 = 1 := by omega
     simp [ha, hb] at hab2
-  · have hpz : Prime (p : ℤ) := by simpa [Int.prime_iff_natAbs_prime] using hp
+  · have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
     have hf2 := h 2
     push_cast at hf2
     rw [show (2 : ℤ) = 0 + 2 by decide, bridge_add_two, zero_add, bridge_one, bridge_zero] at hf2
@@ -529,26 +524,22 @@ private lemma bridge_avoids_prime {a b c d : ℤ} (hr : SeedResidues a b c d)
       exact hp2 ((Nat.dvd_prime_two_le Nat.prime_two hp.two_le).mp hh')
     have hs := (hpz.dvd_mul.mp h2).resolve_left hnd
     rcases hpz.dvd_mul.mp hab with ha | hb
-    · exact prime_not_dvd_one hp (hpv p ha (by simpa using Int.dvd_sub hs ha) hc hd)
-    · exact prime_not_dvd_one hp (hpv p (by simpa using Int.dvd_sub hs hb) hb hc hd)
+    · exact hpz.not_dvd_one (hpv p ha (by simpa using Int.dvd_sub hs ha) hc hd)
+    · exact hpz.not_dvd_one (hpv p (by simpa using Int.dvd_sub hs hb) hb hc hd)
 
 private lemma exists_bridge {a b c d : ℤ} (hr : SeedResidues a b c d) (hpv : primitive a b c d)
     (ha : a ≠ 0) (hb : b ≠ 0) : ∃ k : ℕ, (bridgePoly a b c d k).gcd (a * b) = 1 := by
   classical
   let s := (a * b).natAbs.primeFactors
   have hs (p : ℕ) (hp : p ∈ s) := Nat.mem_primeFactors.mp hp
-  have cast_dvd {p : ℕ} {z : ℤ} (h : p ∣ z.natAbs) : (p : ℤ) ∣ z :=
-    Int.natAbs_dvd_natAbs.mp (by simpa only [Int.natAbs_natCast] using h)
   have hx (p : ℕ) (hp : p ∈ s) : ∃ k : ℕ, ¬ (p : ℤ) ∣ bridgePoly a b c d k :=
-    bridge_avoids_prime hr hpv (hs p hp).1 (cast_dvd (hs p hp).2.1)
+    bridge_avoids_prime hr hpv (hs p hp).1 (Int.natCast_dvd.mpr (hs p hp).2.1)
   let r (p : ℕ) : ℕ := if hp : p ∈ s then (hx p hp).choose else 0
   have hr' (p : ℕ) (hp : p ∈ s) : ¬ (p : ℤ) ∣ bridgePoly a b c d (r p) := by
     simpa only [r, dite_eq_left hp] using (hx p hp).choose_spec
   have hs0 : ∀ p ∈ s, p ≠ 0 := fun p hp ↦ (hs p hp).1.ne_zero
-  have hsp : Set.Pairwise (↑s : Set ℕ) Nat.Coprime := by
-    intro p hp q hq hne
-    exact ((hs p hp).1.coprime_iff_not_dvd).mpr fun hdiv ↦
-      hne ((Nat.dvd_prime_two_le (hs q hq).1 (hs p hp).1.two_le).mp hdiv)
+  have hsp : Set.Pairwise (↑s : Set ℕ) Nat.Coprime := fun p hp q hq hne ↦
+    (Nat.coprime_primes (hs p hp).1 (hs q hq).1).mpr hne
   obtain ⟨k, hk⟩ := Nat.chineseRemainderOfFinset r id s hs0 hsp
   refine ⟨k, ?_⟩
   rw [Int.gcd_eq_natAbs, ← Nat.coprime_iff_gcd_eq_one]
@@ -557,27 +548,7 @@ private lemma exists_bridge {a b c d : ℤ} (hr : SeedResidues a b c d) (hpv : p
   have hp_mem : p ∈ s := Nat.mem_primeFactors.mpr ⟨hp, hab, by simpa using mul_ne_zero ha hb⟩
   have hmod : bridgePoly a b c d k ≡ bridgePoly a b c d (r p) [ZMOD (p : ℤ)] :=
     bridge_mod (Int.natCast_modEq_iff.mpr (hk p hp_mem))
-  exact hr' p hp_mem (hmod.dvd_iff.mp (cast_dvd hf))
-
-private lemma square_of_coprime_product {m n r : ℕ} (hm : m ≠ 0) (hn : n ≠ 0)
-    (hcop : m.Coprime n) (he : m * n = r ^ 2) : ∃ s : ℕ, m = s ^ 2 := by
-  have hfact := congrArg Nat.factorization he
-  rw [Nat.factorization_mul hm hn, Nat.factorization_pow] at hfact
-  have heven (p : ℕ) (hp : p ∈ m.factorization.support) :
-      m.factorization p = 2 * (r.factorization p) := by
-    have hpm := Nat.mem_primeFactors.mp (by simpa using hp : p ∈ m.primeFactors)
-    have hpn : ¬p ∣ n := fun hd ↦
-      Nat.Prime.not_coprime_iff_dvd.mpr ⟨p, hpm.1, hpm.2.1, hd⟩ hcop
-    have hh := congrArg (fun f : ℕ →₀ ℕ ↦ f p) hfact
-    simpa only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
-      Nat.factorization_eq_zero_of_not_dvd hpn, add_zero] using hh
-  refine ⟨∏ p ∈ m.factorization.support, p ^ (r.factorization p), ?_⟩
-  rw [← Finset.prod_pow]
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hm]
-  apply Finset.prod_congr rfl
-  intro p hp
-  change p ^ (m.factorization p) = (p ^ (r.factorization p)) ^ 2
-  rw [heven p hp, mul_comm 2, pow_mul]
+  exact hr' p hp_mem (hmod.dvd_iff.mp (Int.natCast_dvd.mpr hf))
 
 private lemma square_mod_eight (n : ℤ) : (n ^ 2) % 8 = 0 ∨ (n ^ 2) % 8 = 1 ∨ (n ^ 2) % 8 = 4 := by
   rw [pow_two, Int.mul_emod]
@@ -585,43 +556,35 @@ private lemma square_mod_eight (n : ℤ) : (n ^ 2) % 8 = 0 ∨ (n ^ 2) % 8 = 1 �
   have hhi : n % 8 < 8 := Int.emod_lt_of_pos _ (by decide)
   interval_cases n % 8 <;> decide
 
--- If the first curvature is zero, the determinant is a square product of the two odd curvatures.
--- They are coprime by primitivity, so their absolute values are squares, contrary to their residue.
+-- A primitive quadruple (0, b, c, d) with the Descartes equation and seed residues cannot have
+-- b and c both 5 modulo 8: by the determinant, b c is a square, and b and c are coprime by
+-- primitivity, so b is a square up to sign, contrary to its residue.
 private lemma zero_impossible_of_odd_pair {b c d : ℤ} (h : descartes 0 b c d)
     (hr : SeedResidues 0 b c d) (hprim : primitive 0 b c d)
     (hb : b % 8 = 5) (hc : c % 8 = 5) : False := by
-  have hb0 : b ≠ 0 := by omega
-  have hc0 : c ≠ 0 := by omega
   let t := middle 0 b c d
   have hprod : b * c = t ^ 2 := by
     have he := determinant h hr
     simp only [zero_add, zero_pow (by decide : 2 ≠ 0)] at he
     change b * c - t ^ 2 = 0 at he
     omega
-  have hcop : b.natAbs.Coprime c.natAbs := by
+  have hcop : b.gcd c = 1 := by
     by_contra hnc
     obtain ⟨p, hp, hpb, hpc⟩ := Nat.Prime.not_coprime_iff_dvd.mp hnc
-    have cast_dvd {z : ℤ} (hh : p ∣ z.natAbs) : (p : ℤ) ∣ z :=
-      Int.natAbs_dvd_natAbs.mp (by simpa only [Int.natAbs_natCast] using hh)
-    have hpz : Prime (p : ℤ) := by simpa [Int.prime_iff_natAbs_prime] using hp
+    rw [← Int.natCast_dvd] at hpb hpc
+    have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
     have hpt : (p : ℤ) ∣ t := by
       apply hpz.dvd_of_dvd_pow (n := 2)
       rw [← hprod]
-      exact dvd_mul_of_dvd_left (cast_dvd hpb) c
+      exact dvd_mul_of_dvd_left hpb c
     have hd : (p : ℤ) ∣ d := by
       have htwo : 2 * t = b + c - d := by simpa only [zero_add] using twice_middle hr
       have hd' : d = b + c - 2 * t := by omega
       rw [hd']
-      exact Int.dvd_sub (Int.dvd_add (cast_dvd hpb) (cast_dvd hpc)) (dvd_mul_of_dvd_right hpt 2)
-    exact prime_not_dvd_one hp (hprim _ (dvd_zero _) (cast_dvd hpb) (cast_dvd hpc) hd)
-  have he : b.natAbs * c.natAbs = t.natAbs ^ 2 := by
-    simpa only [Int.natAbs_mul, Int.natAbs_pow] using congrArg Int.natAbs hprod
-  obtain ⟨s, hs⟩ := square_of_coprime_product (by simpa using hb0) (by simpa using hc0) hcop he
-  have hm := natAbs_mod_eight hb
-  rw [hs] at hm
-  have hsq := square_mod_eight (s : ℤ)
-  norm_cast at hsq
-  split at hm <;> omega
+      exact Int.dvd_sub (Int.dvd_add hpb hpc) (dvd_mul_of_dvd_right hpt 2)
+    exact hpz.not_dvd_one (hprim _ (dvd_zero _) hpb hpc hd)
+  obtain ⟨s, hs | hs⟩ := Int.sq_of_gcd_eq_one hcop hprod <;>
+    have := square_mod_eight s <;> omega
 
 private lemma first_ne_zero {a b c d : ℤ} (h : descartes a b c d)
     (hr : SeedResidues a b c d) (hprim : primitive a b c d) : a ≠ 0 := by
@@ -770,18 +733,10 @@ private lemma negativeClass_swap_first_imp {a b c d : ℤ} (h : descartes a b c 
   rw [hswap] at hfb_sum
   have eq_a : tangentForm a b c d k (-1) = a + f := tangentForm_bridge hr k
   have eq_b : tangentForm b a c d k (-1) = b + f := by rw [tangentForm_bridge hr', hswap]
-  have mod_a : a + f ≡ f [ZMOD a] := by
-    apply Int.modEq_iff_dvd.mpr
-    exact ⟨-1, by ring⟩
-  have mod_b : b + f ≡ f [ZMOD b] := by
-    apply Int.modEq_iff_dvd.mpr
-    exact ⟨-1, by ring⟩
-  have mod_fa : f + a ≡ a [ZMOD f] := by
-    apply Int.modEq_iff_dvd.mpr
-    exact ⟨-1, by ring⟩
-  have mod_fb : f + b ≡ b [ZMOD f] := by
-    apply Int.modEq_iff_dvd.mpr
-    exact ⟨-1, by ring⟩
+  have mod_a : a + f ≡ f [ZMOD a] := Int.add_modEq_left
+  have mod_b : b + f ≡ f [ZMOD b] := Int.add_modEq_left
+  have mod_fa : f + a ≡ a [ZMOD f] := Int.add_modEq_left
+  have mod_fb : f + b ≡ b [ZMOD f] := Int.add_modEq_left
   have haEval : (tangentForm a b c d k (-1)).gcd a = 1 := by
     rw [eq_a, gcd_mod mod_a, hfa]
   have hbEval : (tangentForm b a c d k (-1)).gcd b = 1 := by
@@ -879,26 +834,67 @@ private lemma obstructedVec_perm (σ : Equiv.Perm (Fin 4)) (v : Fin 4 → ℤ) (
   | one => exact h
   | swap_mul f i j _ ih => exact ih _ (obstructedVec_swap v h i j)
 
-private lemma obstructedVec_gen {X : GL (Fin 4) ℤ} (hX : X ∈ ({S₁, S₂, S₃, S₄} : Set _))
-    (v : Fin 4 → ℤ) (h : obstructedVec v) : obstructedVec (X • v) := by
-  have hv : Obstructed (v 0) (v 1) (v 2) (v 3) := h
+-- The Apollonian move at index i: replace v i by 2 (s - v i) - v i, where s is the sum.
+private def flipAt (v : Fin 4 → ℤ) (i : Fin 4) : Fin 4 → ℤ :=
+  Function.update v i (2 * ∑ j, v j - 3 * v i)
+
+private lemma sum_flipAt (v : Fin 4 → ℤ) (i : Fin 4) :
+    ∑ j, flipAt v i j = 3 * ∑ j, v j - 4 * v i := by
+  rw [flipAt, Finset.sum_update_of_mem (Finset.mem_univ i),
+    Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ i) v]
+  ring
+
+private lemma flipAt_self (v : Fin 4 → ℤ) (i : Fin 4) : flipAt v i i = 2 * ∑ j, v j - 3 * v i := by
+  simp [flipAt]
+
+private lemma flipAt_flipAt (v : Fin 4 → ℤ) (i : Fin 4) : flipAt (flipAt v i) i = v := by
+  rw [flipAt, sum_flipAt, flipAt_self, flipAt, Function.update_idem, Function.update_eq_self_iff]
+  ring
+
+private lemma flipAt_comp (v : Fin 4 → ℤ) (σ : Equiv.Perm (Fin 4)) (i : Fin 4) :
+    flipAt (v ∘ σ) (σ.symm i) = flipAt v i ∘ σ := by
+  simp [flipAt, Function.update_comp_equiv, Equiv.sum_comp σ v]
+
+-- The four Apollonian generators, indexed by the entry they change.
+private def gen : Fin 4 → GL (Fin 4) ℤ := ![S₁, S₂, S₃, S₄]
+
+-- The generator with index i acts on every integer vector as the Apollonian move at index i.
+private lemma gen_smul (i : Fin 4) (v : Fin 4 → ℤ) : gen i • v = flipAt v i := by
+  funext k
+  fin_cases i <;> fin_cases k <;> simp [gen, flipAt, mulVec_eq_sum, Fin.sum_univ_four] <;> ring
+
+private lemma exists_gen (i : Fin 4) :
+    ∃ X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)), ∀ v : Fin 4 → ℤ, X • v = flipAt v i :=
+  ⟨gen i, by fin_cases i <;> simp [gen], gen_smul i⟩
+
+private lemma gen_eq {X : GL (Fin 4) ℤ} (hX : X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ))) :
+    ∃ i, ∀ v : Fin 4 → ℤ, X • v = flipAt v i := by
   rcases hX with rfl | rfl | rfl | rfl
-  · simpa [obstructedVec, mulVec_eq_sum, Fin.sum_univ_four, mul_add, sub_eq_add_neg,
-      mul_comm, add_comm, add_left_comm, add_assoc] using
-      hv.swap01.swap12.swap23.flipLast.swap23.swap12.swap01
-  · simpa [obstructedVec, mulVec_eq_sum, Fin.sum_univ_four, mul_add, sub_eq_add_neg,
-      mul_comm, add_comm, add_left_comm, add_assoc] using hv.swap12.swap23.flipLast.swap23.swap12
-  · simpa [obstructedVec, mulVec_eq_sum, Fin.sum_univ_four, mul_add, sub_eq_add_neg,
-      mul_comm, add_comm, add_left_comm, add_assoc] using hv.swap23.flipLast.swap23
-  · simpa [obstructedVec, mulVec_eq_sum, Fin.sum_univ_four, mul_add, sub_eq_add_neg,
-      mul_comm, add_comm, add_left_comm, add_assoc] using hv.flipLast
+  exacts [⟨0, gen_smul 0⟩, ⟨1, gen_smul 1⟩, ⟨2, gen_smul 2⟩, ⟨3, gen_smul 3⟩]
+
+-- If v is obstructed, so is its Apollonian move at index i: conjugating by the swap of i and the
+-- last index reduces this to the move at the last index.
+private lemma obstructedVec_flipAt {v : Fin 4 → ℤ} (h : obstructedVec v) (i : Fin 4) :
+    obstructedVec (flipAt v i) := by
+  have hlast {w : Fin 4 → ℤ} (hw : obstructedVec w) : obstructedVec (flipAt w 3) := by
+    have he : 2 * ∑ j, w j - 3 * w 3 = 2 * (w 0 + w 1 + w 2) - w 3 := by
+      rw [Fin.sum_univ_four]
+      ring
+    simpa [obstructedVec, flipAt, he] using Obstructed.flipLast hw
+  have hc := flipAt_comp (v ∘ Equiv.swap i 3) (Equiv.swap i 3) 3
+  have hv : (v ∘ Equiv.swap i 3) ∘ Equiv.swap i 3 = v := by ext; simp
+  rw [hv, Equiv.symm_swap, Equiv.swap_apply_right] at hc
+  rw [hc]
+  exact obstructedVec_swap _ (hlast (obstructedVec_swap v h i 3)) i 3
 
 open scoped Pointwise
 
 private lemma transformation_preserves_obstructed (X : GL (Fin 4) ℤ) (hX : X ∈ TransformationGroup)
     {v : Fin 4 → ℤ} (hv : obstructedVec v) : obstructedVec (X • v) := by
   exact transformationGroup_smul_subset_of_gen_of_perm (V := {v | obstructedVec v})
-    (fun X hX ↦ obstructedVec_gen hX) obstructedVec_perm X hX ⟨v, hv, rfl⟩
+    (fun X hX v hv ↦ by
+      obtain ⟨i, hi⟩ := gen_eq hX
+      exact hi v ▸ obstructedVec_flipAt hv i) obstructedVec_perm X hX ⟨v, hv, rfl⟩
 
 private lemma twoPartSign_odd {n : ℕ} (h : n % 2 = 1) : twoPartSign n = 1 := by
   rw [twoPartSign, ite_eq_right (by omega)]
@@ -1006,54 +1002,6 @@ private def Reduced (v : Fin 4 → ℤ) : Prop := ∀ i, 2 * v i ≤ ∑ j, v j
 
 private def minEntry (v : Fin 4 → ℤ) : ℤ := Finset.univ.inf' Finset.univ_nonempty v
 
--- The Apollonian move at index i: replace v i by 2 (s - v i) - v i, where s is the sum.
-private def flipAt (v : Fin 4 → ℤ) (i : Fin 4) : Fin 4 → ℤ :=
-  Function.update v i (2 * ∑ j, v j - 3 * v i)
-
-private lemma sum_flipAt (v : Fin 4 → ℤ) (i : Fin 4) :
-    ∑ j, flipAt v i j = 3 * ∑ j, v j - 4 * v i := by
-  rw [flipAt, Finset.sum_update_of_mem (Finset.mem_univ i),
-    Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ i) v]
-  ring
-
-private lemma flipAt_self (v : Fin 4 → ℤ) (i : Fin 4) : flipAt v i i = 2 * ∑ j, v j - 3 * v i := by
-  simp [flipAt]
-
-private lemma flipAt_flipAt (v : Fin 4 → ℤ) (i : Fin 4) : flipAt (flipAt v i) i = v := by
-  funext k
-  by_cases hk : k = i
-  · subst hk
-    rw [flipAt_self, sum_flipAt, flipAt_self]
-    ring
-  · simp [flipAt, Function.update_of_ne hk]
-
-private lemma S₁_smul (v : Fin 4 → ℤ) : S₁ • v = flipAt v 0 := by
-  funext k
-  fin_cases k <;> simp [flipAt, mulVec_eq_sum, Fin.sum_univ_four]; ring
-
-private lemma S₂_smul (v : Fin 4 → ℤ) : S₂ • v = flipAt v 1 := by
-  funext k
-  fin_cases k <;> simp [flipAt, mulVec_eq_sum, Fin.sum_univ_four]; ring
-
-private lemma S₃_smul (v : Fin 4 → ℤ) : S₃ • v = flipAt v 2 := by
-  funext k
-  fin_cases k <;> simp [flipAt, mulVec_eq_sum, Fin.sum_univ_four]; ring
-
-private lemma S₄_smul (v : Fin 4 → ℤ) : S₄ • v = flipAt v 3 := by
-  funext k
-  fin_cases k <;> simp [flipAt, mulVec_eq_sum, Fin.sum_univ_four]; ring
-
-private lemma exists_gen (i : Fin 4) :
-    ∃ X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ)), ∀ v : Fin 4 → ℤ, X • v = flipAt v i := by
-  fin_cases i
-  exacts [⟨S₁, by simp, S₁_smul⟩, ⟨S₂, by simp, S₂_smul⟩, ⟨S₃, by simp, S₃_smul⟩,
-    ⟨S₄, by simp, S₄_smul⟩]
-
-private lemma gen_eq {X : GL (Fin 4) ℤ} (hX : X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ))) :
-    ∃ i, ∀ v : Fin 4 → ℤ, X • v = flipAt v i := by
-  rcases hX with rfl | rfl | rfl | rfl
-  exacts [⟨0, S₁_smul⟩, ⟨1, S₂_smul⟩, ⟨2, S₃_smul⟩, ⟨3, S₄_smul⟩]
-
 private lemma gen_mem_transformationGroup {X : GL (Fin 4) ℤ}
     (hX : X ∈ ({S₁, S₂, S₃, S₄} : Set (GL (Fin 4) ℤ))) : X ∈ TransformationGroup :=
   Subgroup.mem_sup_left (Subgroup.subset_closure hX)
@@ -1116,14 +1064,7 @@ private lemma rootMin_flipAt {v : Fin 4 → ℤ} (hv : v ∈ integralPrimitiveDe
     (i : Fin 4) : rootMin (flipAt v i) = rootMin v := by
   rcases lt_trichotomy (∑ j, v j) (2 * v i) with hi | hi | hi
   · exact (rootMin_of_big hv hi).symm
-  · have hfix : flipAt v i = v := by
-      funext k
-      by_cases hk : k = i
-      · subst hk
-        rw [flipAt_self]
-        omega
-      · simp [flipAt, Function.update_of_ne hk]
-    rw [hfix]
+  · rw [flipAt, Function.update_eq_self_iff.mpr (by omega)]
   · have hbig : ∑ j, flipAt v i j < 2 * flipAt v i i := by
       rw [sum_flipAt, flipAt_self]
       omega
@@ -1131,24 +1072,8 @@ private lemma rootMin_flipAt {v : Fin 4 → ℤ} (hv : v ∈ integralPrimitiveDe
 
 private lemma minEntry_comp (v : Fin 4 → ℤ) (σ : Equiv.Perm (Fin 4)) :
     minEntry (v ∘ σ) = minEntry v := by
-  unfold minEntry
-  apply le_antisymm
-  · rw [Finset.le_inf'_iff]
-    intro j _
-    exact le_of_le_of_eq (Finset.inf'_le (v ∘ σ) (Finset.mem_univ (σ.symm j))) (by simp)
-  · rw [Finset.le_inf'_iff]
-    intro j _
-    exact Finset.inf'_le v (Finset.mem_univ (σ j))
-
-private lemma flipAt_comp (v : Fin 4 → ℤ) (σ : Equiv.Perm (Fin 4)) (i : Fin 4) :
-    flipAt (v ∘ σ) (σ.symm i) = flipAt v i ∘ σ := by
-  have hs : ∑ j, v (σ j) = ∑ j, v j := Equiv.sum_comp σ v
-  funext k
-  by_cases hk : k = σ.symm i
-  · subst hk
-    simp [flipAt, hs]
-  · have hk' : σ k ≠ i := fun h ↦ hk (by rw [← h, Equiv.symm_apply_apply])
-    simp [flipAt, Function.update_of_ne hk, Function.update_of_ne hk']
+  simp only [minEntry, Finset.inf'_univ_eq_ciInf]
+  exact σ.iInf_comp
 
 -- Permuting the entries preserves the root value; induction on the sum.
 private lemma rootMin_comp_aux (n : ℕ) : ∀ v : Fin 4 → ℤ, (∑ j, v j).toNat = n →
@@ -1202,9 +1127,6 @@ private lemma familySeed_dvd_one {k : ℕ} {p : ℤ} (ha : p ∣ -(24 * (k : ℤ
 private lemma familySeed_obstructed (k : ℕ) :
     Obstructed (-(24 * (k : ℤ) + 3)) (24 * k + 5) (8 * (6 * k + 1) ^ 2) (8 * (6 * k + 1) ^ 2) := by
   have hc : (8 * (6 * (k : ℤ) + 1) ^ 2) % 4 = 0 := by
-    generalize (6 * (k : ℤ) + 1) ^ 2 = m
-    omega
-  have hc2 : (8 * (6 * (k : ℤ) + 1) ^ 2) % 2 = 0 := by
     generalize (6 * (k : ℤ) + 1) ^ 2 = m
     omega
   have hsq := sq_nonneg (6 * (k : ℤ) + 1)
