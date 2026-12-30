@@ -16,7 +16,7 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 - [Column of a matrix as a sequence](col-seq.md)
 - [Floating-point LU of a $1 \times 1$ matrix](is-fl-lu-one-by-one.md)
 - [Row of a matrix as a sequence](row-seq.md)
-- [Floating-point evaluation of $c - \sum_{k<m} a_k b_k$](sub-dot-fl.md)
+- [Floating-point evaluation of $c - \sum_{k < m} a_k b_k$](sub-dot-fl.md)
 - [Backward error of floating-point LU factorization](exists-mul-eq-add-abs-le-gamma.md)
 - [No element growth, max form](sum-abs-mul-abs-le-of-diag-le.md)
 - [No element growth in Cholesky factorization](sum-abs-mul-abs-le-sqrt-mul-sqrt.md)
@@ -48,7 +48,10 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 ## Compensated summation and iterative refinement
 
 - [Mixed-precision iterative refinement: error recursion and limiting accuracy](mixed-precision-iterative-refinement-convergence-contract.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Exactness of tiny sums with gradual underflow](exactness-of-tiny-sums.md)
+- [Relative error of one addition with gradual underflow](relative-error-of-one-addition.md)
+- [Accumulation of local errors from an exact first term](summation-from-an-exact-first-term.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 - [Forward error of Sum2](sum2-error.md)
 - [Forward error of Dot2](dot2-error.md)
 - [Forward error of DotK](dotk-error.md)

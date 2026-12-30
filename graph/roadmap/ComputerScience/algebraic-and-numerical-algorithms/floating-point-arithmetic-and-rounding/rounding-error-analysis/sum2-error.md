@@ -30,7 +30,7 @@ one TwoSum step alone does not specify how the residuals contribute to $r$.
 ## Proof depends on
 
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 
 ## Sources
 

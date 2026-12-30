@@ -39,7 +39,7 @@ possible. Exact reconstruction under an exponent restriction does not address th
 
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
 - [Product residual via fused multiply-add under an exponent condition](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 
 ## Related topics
 

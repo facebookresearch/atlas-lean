@@ -42,7 +42,7 @@ products when underflow is allowed. The estimate with $\Delta=0$ alone does not 
 
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
 - [Product residual via fused multiply-add under an exponent condition](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 
 ## Related topics
 
