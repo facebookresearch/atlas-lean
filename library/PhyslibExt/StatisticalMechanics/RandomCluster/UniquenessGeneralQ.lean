@@ -1283,6 +1283,18 @@ lemma fkgq_wired_bulk_upper (N : ℕ) (e : Sym2 (boxVerts d N))
   rw [hmarg] at h1
   exact hup.trans h1
 
+/-- If the box graph of radius `m` has an edge `eb`, then `m` is positive. -/
+private lemma fkgq_radius_pos_of_edge {m : ℕ} {eb : Sym2 (boxVerts d m)}
+    (heb : eb ∈ (boxGraph d m).edgeFinset) : 0 < m := by
+  by_contra! hm
+  induction eb with
+  | h u v =>
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
+    refine heb.ne (Subtype.ext (funext fun i => ?_))
+    have hu := u.2 i
+    have hv := v.2 i
+    omega
+
 lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
     (e : Sym2 (boxVerts d N)) (he : e ∈ (boxGraph d N).edgeFinset)
     (q : ℝ) (hq : 1 ≤ q) (t : ℝ) :
@@ -1295,58 +1307,25 @@ lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
   refine fkgq_freeBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
     (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In ?_ δ ?_ ?_ ?_ ?_
   · intro n x hx
-    change x ∈ ocs_bulkSet d n at hx
-    rw [ocs_bulkSet, Finset.mem_image] at hx
-    obtain ⟨eb, heb, rfl⟩ := hx
+    obtain ⟨eb, heb, rfl⟩ := Finset.mem_image.mp hx
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
   · exact fun _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   · exact fkgq_freeDelta_tendsto_zero hd N e he q hq t
   · intro n x hx
-    change x ∈ ocs_bulkSet d n at hx
-    rw [ocs_bulkSet, Finset.mem_image] at hx
-    obtain ⟨eb, heb, rfl⟩ := hx
-    rw [SimpleGraph.mem_edgeFinset] at heb
-    have hupper : edgeMargProb (fkProb (boxGraph d n) (fsc_logistic t) q)
-        (innerEdgeLE d (Nat.sub_le n (Nat.sqrt n)) eb) ≤ L := by
-      refine (fkgq_free_per_edge_upper n _ (fsc_logistic_pos t)
-        (fsc_logistic_lt_one t) hq).trans_eq ?_
-      rw [edgeIncl_innerEdgeLE]
-      calc
-        freeEdgeDensity d q (edgeIncl d (n - Nat.sqrt n) eb) (fsc_logistic t)
-            = freeEdgeDensity d q (rot_refUnitEdge d (lt_of_lt_of_le one_pos hd))
-                (fsc_logistic t) :=
-          fkgq_free_box_edge_const (lt_of_lt_of_le one_pos hd) _ eb
-            (by simpa [SimpleGraph.mem_edgeFinset] using heb)
-            (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq
-        _ = L := by
-          dsimp [L]
-          exact (fkgq_free_box_edge_const (lt_of_lt_of_le one_pos hd) N e he
-            (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq).symm
-    have hlower : L - δ n ≤ edgeMargProb
-        (fkProb (boxGraph d n) (fsc_logistic t) q)
-        (innerEdgeLE d (Nat.sub_le n (Nat.sqrt n)) eb) := by
-      by_cases hn : 1 ≤ n
-      · induction eb with
-        | h u v =>
-          rw [SimpleGraph.mem_edgeSet] at heb
-          exact fkgq_free_bulk_lower N e q hq t n hn u v heb
-      · exfalso
-        have hn0 : n = 0 := by omega
-        subst n
-        induction eb with
-        | h u v =>
-          rw [SimpleGraph.mem_edgeSet] at heb
-          have huv : (u : Site d) = (v : Site d) := by
-            funext i
-            have hu := u.2 i
-            have hv := v.2 i
-            simp only [Nat.zero_sub] at hu hv
-            omega
-          rw [boxGraph, SimpleGraph.comap_adj, huv] at heb
-          simp at heb
-    rw [abs_le]
-    have hnn : 0 ≤ δ n := Finset.sum_nonneg fun _ _ => abs_nonneg _
-    constructor <;> linarith
+    obtain ⟨eb, heb, rfl⟩ := Finset.mem_image.mp hx
+    have hpos := fkgq_radius_pos_of_edge heb
+    have hp := fsc_logistic_pos t
+    have hp1 := fsc_logistic_lt_one t
+    have hupper := (fkgq_free_per_edge_upper n (innerEdgeLE d (Nat.sub_le n (Nat.sqrt n)) eb)
+      hp hp1 hq).trans_eq ((fkgq_free_box_edge_const hd n _
+        (ocs_innerEdgeLE_mem_edgeFinset d _ eb heb) hp hp1 hq).trans
+          (fkgq_free_box_edge_const hd N e he hp hp1 hq).symm)
+    induction eb with
+    | h u v =>
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
+      have hlower := fkgq_free_bulk_lower N e q hq t n (by omega) u v heb
+      rw [abs_of_nonpos (sub_nonpos.mpr hupper), neg_sub]
+      exact sub_le_comm.mp hlower
   · have hcard : ∀ n, (In n).card =
         (boxGraph d (n - Nat.sqrt n)).edgeFinset.card := fun n =>
       Finset.card_image_of_injective _
@@ -1368,64 +1347,26 @@ lemma fkgq_genuineWiredCollapse (hd : 1 ≤ d) (N : ℕ)
   refine fkgq_wiredBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
     (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In ?_ δ ?_ ?_ ?_ ?_
   · intro n x hx
-    change x ∈ ocs_wiredBulkSet d n at hx
-    rw [ocs_wiredBulkSet, Finset.mem_image] at hx
-    obtain ⟨eb, heb, rfl⟩ := hx
+    obtain ⟨eb, heb, rfl⟩ := Finset.mem_image.mp hx
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
   · exact fun _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   · exact fkgq_wiredDelta_tendsto_zero hd N e he q hq t
   · intro n x hx
-    change x ∈ ocs_wiredBulkSet d n at hx
-    rw [ocs_wiredBulkSet, Finset.mem_image] at hx
-    obtain ⟨eb, heb, rfl⟩ := hx
-    rw [SimpleGraph.mem_edgeFinset] at heb
-    let hmn := Nat.sub_le (n - Nat.sqrt n) 1 |>.trans (Nat.sub_le n (Nat.sqrt n))
-    have hlower : L ≤ edgeMargProb
-        (wiredFkProb (boxGraph d n) (boxBoundary d n) (fsc_logistic t) q)
-        (innerEdgeLE d hmn eb) := by
-      have hconst : L = wiredEdgeDensity d q (edgeIncl d (n - Nat.sqrt n - 1) eb)
-          (fsc_logistic t) := by
-        dsimp [L]
-        calc
-          wiredEdgeDensity d q (edgeIncl d N e) (fsc_logistic t)
-              = wiredEdgeDensity d q (rot_refUnitEdge d (lt_of_lt_of_le one_pos hd))
-                  (fsc_logistic t) :=
-            fkgq_wired_box_edge_const (lt_of_lt_of_le one_pos hd) N e he
-              (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq
-          _ = wiredEdgeDensity d q (edgeIncl d (n - Nat.sqrt n - 1) eb)
-                (fsc_logistic t) :=
-            (fkgq_wired_box_edge_const (lt_of_lt_of_le one_pos hd) _ eb
-              (by simpa [SimpleGraph.mem_edgeFinset] using heb)
-              (fsc_logistic_pos t) (fsc_logistic_lt_one t) hq).symm
-      rw [hconst]
-      rw [← edgeIncl_innerEdgeLE]
-      exact fkgq_wired_per_edge_lower n _ (fsc_logistic_pos t)
-        (fsc_logistic_lt_one t) hq
-    have hupper : edgeMargProb
-        (wiredFkProb (boxGraph d n) (boxBoundary d n) (fsc_logistic t) q)
-        (innerEdgeLE d hmn eb) ≤ L + δ n := by
-      by_cases hn : 2 ≤ n
-      · induction eb with
-        | h u v =>
-          rw [SimpleGraph.mem_edgeSet] at heb
-          exact fkgq_wired_bulk_upper N e q hq t n hn u v heb
-      · exfalso
-        have hzero : n - Nat.sqrt n - 1 = 0 := by
-          interval_cases n <;> simp [Nat.sqrt]
-        induction eb with
-        | h u v =>
-          rw [SimpleGraph.mem_edgeSet] at heb
-          have huv : (u : Site d) = (v : Site d) := by
-            funext i
-            have hu := u.2 i
-            have hv := v.2 i
-            simp only [hzero] at hu hv
-            omega
-          rw [boxGraph, SimpleGraph.comap_adj, huv] at heb
-          simp at heb
-    rw [abs_le]
-    have hnn : 0 ≤ δ n := Finset.sum_nonneg fun _ _ => abs_nonneg _
-    constructor <;> linarith
+    obtain ⟨eb, heb, rfl⟩ := Finset.mem_image.mp hx
+    have hpos := fkgq_radius_pos_of_edge heb
+    have hp := fsc_logistic_pos t
+    have hp1 := fsc_logistic_lt_one t
+    have hmn := (Nat.sub_le (n - Nat.sqrt n) 1).trans (Nat.sub_le n (Nat.sqrt n))
+    have hlower := ((fkgq_wired_box_edge_const hd N e he hp hp1 hq).trans
+      (fkgq_wired_box_edge_const hd n _
+        (ocs_innerEdgeLE_mem_edgeFinset d hmn eb heb) hp hp1 hq).symm).trans_le
+          (fkgq_wired_per_edge_lower n _ hp hp1 hq)
+    induction eb with
+    | h u v =>
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at heb
+      have hupper := fkgq_wired_bulk_upper N e q hq t n (by omega) u v heb
+      rw [abs_of_nonneg (sub_nonneg.mpr hlower)]
+      exact sub_le_iff_le_add'.mpr hupper
   · have hcard : ∀ n, (In n).card =
         (boxGraph d (n - Nat.sqrt n - 1)).edgeFinset.card := fun n =>
       Finset.card_image_of_injective _ (dfi_innerEdgeLE_injective d _)
