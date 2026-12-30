@@ -137,16 +137,13 @@ theorem lookupVar_time_le (ns : List Nat) (bs : List Bool) (x : Nat) :
   | cons n ns ih =>
       cases bs with
       | nil => simp [lookupVar]
-      | cons b bs' =>
-          simp only [lookupVar, TimeM.time_bind, TimeM.time_tick]
-          by_cases h : x = n
-          · rw [ite_eq_left h]
-            simp only [TimeM.time_pure, List.length_cons]
+      | cons b bs =>
+          have := ih bs
+          simp only [lookupVar, TimeM.time_bind, TimeM.time_tick, List.length_cons]
+          split_ifs
+          · simp only [TimeM.time_pure]
             omega
-          · rw [ite_eq_right h]
-            have hrec := ih bs'
-            simp only [List.length_cons]
-            omega
+          · omega
 
 /-- **Lookup in the witness of an assignment.** Let $v$ be a function from the natural numbers to
 the booleans, $N = (n_1, \dots, n_k)$ a list of natural numbers and $x$ a natural number. Looking
@@ -156,11 +153,7 @@ theorem lookupVar_ret_map (v : Nat → Bool) (ns : List Nat) (x : Nat) :
     (lookupVar ns (ns.map v) x).ret = if x ∈ ns then v x else false := by
   induction ns with
   | nil => simp [lookupVar]
-  | cons n ns ih =>
-      simp only [List.map_cons, lookupVar, TimeM.ret_bind]
-      by_cases h : x = n
-      · simp [h]
-      · simp [h, ih]
+  | cons n ns ih => by_cases h : x = n <;> simp [lookupVar, h, ih]
 
 /-- **Correctness of the witness clause check.** Let $N$ be a list of natural numbers, $w$ a list
 of booleans and $C$ a CNF clause. The check of $C$ against $N$ and $w$ returns true if and only
@@ -173,28 +166,7 @@ theorem checkClause_ret (vars : List Nat) (w : List Bool) (C : CNFClause) :
   induction C with
   | nil => simp [checkClause]
   | cons l ls ih =>
-      rcases l with ⟨x0, b0⟩
-      simp only [checkClause, TimeM.ret_bind]
-      by_cases h : (lookupVar vars w x0).ret = b0
-      · rw [ite_eq_left h]
-        simp only [TimeM.ret_pure]
-        constructor
-        · intro _
-          exact ⟨(x0, b0), by simp, h⟩
-        · intro _
-          trivial
-      · rw [ite_eq_right h, ih]
-        constructor
-        · rintro ⟨⟨x, b⟩, hm, hl⟩
-          exact ⟨(x, b), List.mem_cons.mpr (Or.inr hm), hl⟩
-        · rintro ⟨⟨x, b⟩, hm, hl⟩
-          rw [List.mem_cons] at hm
-          rcases hm with heq | htail
-          · have hpair : x = x0 ∧ b = b0 := by
-              simpa only [Prod.mk.injEq] using heq
-            obtain ⟨rfl, rfl⟩ := hpair
-            exact (h hl).elim
-          · exact ⟨(x, b), htail, hl⟩
+      by_cases h : (lookupVar vars w l.1).ret = l.2 <;> simp [checkClause, h, ih]
 
 /-- **Cost bound for the witness clause check.** Let $N$ be a list of natural numbers, $w$ a list
 of booleans and $C$ a CNF clause, viewed as a list of $\ell$ literals (repetitions counted). The
@@ -208,20 +180,12 @@ theorem checkClause_time_le (vars : List Nat) (w : List Bool)
   induction C with
   | nil => simp [checkClause]
   | cons l ls ih =>
-      simp only [checkClause, TimeM.time_bind, TimeM.time_tick]
-      have hlook := lookupVar_time_le vars w l.1
-      have hexpand : (ls.length + 1) * (vars.length + 1) =
-          ls.length * (vars.length + 1) + (vars.length + 1) := by
-        rw [Nat.add_mul, Nat.one_mul]
-      by_cases h : (lookupVar vars w l.1).ret = l.2
-      · rw [ite_eq_left h]
-        simp only [TimeM.time_pure, List.length_cons]
-        rw [hexpand]
+      have := lookupVar_time_le vars w l.1
+      simp only [checkClause, TimeM.time_bind, TimeM.time_tick, List.length_cons, Nat.succ_mul]
+      split_ifs
+      · simp only [TimeM.time_pure]
         omega
-      · rw [ite_eq_right h]
-        simp only [List.length_cons]
-        rw [hexpand]
-        omega
+      · omega
 
 /-- **Correctness of the witness formula check.** Let $N$ be a list of natural numbers, $w$ a list
 of booleans and $\varphi$ a CNF formula. The check of $\varphi$ against $N$ and $w$ returns true if
@@ -230,31 +194,11 @@ returned by looking up $x$ in $N$ and $w$. -/
 theorem checkCNF_ret (vars : List Nat) (w : List Bool) (φ : CNF) :
     (checkCNF vars w φ).ret = true ↔
       φ.Satisfies (fun x => (lookupVar vars w x).ret) := by
-  rw [CNF.satisfies_def]
   induction φ with
   | nil => simp [checkCNF]
   | cons C Cs ih =>
-      simp only [checkCNF, TimeM.ret_bind]
-      by_cases h : (checkClause vars w C).ret = true
-      · rw [ite_eq_left h, ih]
-        constructor
-        · intro htail C' hC'
-          rw [List.mem_cons] at hC'
-          rcases hC' with rfl | hC'
-          · rw [checkClause_ret] at h
-            exact h
-          · exact htail C' hC'
-        · intro hall C' hC'
-          exact hall C' (List.mem_cons.mpr (Or.inr hC'))
-      · rw [ite_eq_right h]
-        simp only [TimeM.ret_pure]
-        constructor
-        · intro hcontra
-          cases hcontra
-        · intro hall
-          have hCsat := hall C (by simp)
-          rw [← checkClause_ret] at hCsat
-          exact (h hCsat).elim
+      rw [CNF.satisfies_cons, ← checkClause_ret, ← ih]
+      by_cases h : (checkClause vars w C).ret = true <;> simp [checkCNF, h]
 
 /-- **Cost bound for the witness formula check.** Let $N$ be a list of natural numbers, $w$ a list
 of booleans and $\varphi$ a CNF formula, and let $L$ be the sum of the lengths of the clauses of
@@ -266,20 +210,11 @@ theorem checkCNF_time_le (vars : List Nat) (w : List Bool) (φ : CNF) :
   induction φ with
   | nil => simp [checkCNF]
   | cons C Cs ih =>
-      simp only [checkCNF, TimeM.time_bind]
-      have hclause := checkClause_time_le vars w C
-      have hexpand : (C.length + (Cs.map List.length).sum) *
-          (vars.length + 1) = C.length * (vars.length + 1) +
-            (Cs.map List.length).sum * (vars.length + 1) :=
-        Nat.add_mul _ _ _
-      by_cases h : (checkClause vars w C).ret = true
-      · rw [ite_eq_left h]
-        simp only [List.map_cons, List.sum_cons]
-        rw [hexpand]
-        omega
-      · rw [ite_eq_right h]
-        simp only [TimeM.time_pure, List.map_cons, List.sum_cons]
-        rw [hexpand]
+      have := checkClause_time_le vars w C
+      simp only [checkCNF, TimeM.time_bind, List.map_cons, List.sum_cons, Nat.add_mul]
+      split_ifs
+      · omega
+      · simp only [TimeM.time_pure]
         omega
 
 /-- **Length of the occurrence list.** For every CNF formula $\varphi$, the length of the
@@ -293,10 +228,8 @@ theorem varsOf_length (φ : CNF) :
 clause of $\varphi$ and $(x, b)$ a literal of $C$. Then $x$ belongs to the list of variables
 occurring in $\varphi$. -/
 theorem mem_varsOf {x : Nat} {b : Bool} {C : CNFClause} {φ : CNF}
-    (hC : (x, b) ∈ C) (hφ : C ∈ φ) : x ∈ varsOf φ := by
-  have hx : x ∈ C.map Prod.fst := List.mem_map.mpr ⟨(x, b), hC, rfl⟩
-  unfold varsOf
-  exact List.mem_flatMap.mpr ⟨C, hφ, hx⟩
+    (hC : (x, b) ∈ C) (hφ : C ∈ φ) : x ∈ varsOf φ :=
+  List.mem_flatMap.mpr ⟨C, hφ, List.mem_map_of_mem hC⟩
 
 /-- **The literal count is at most the code length.** For every CNF formula $\varphi$, the sum
 over the clauses of $\varphi$ of their lengths (the total number of literals of $\varphi$) is at
@@ -305,20 +238,13 @@ most the length of the length-prefixed binary code of $\varphi$.
 Each encoded clause contributes at least its literal count. -/
 theorem sum_length_le_encodeCNF_length (φ : CNF) :
     (φ.map List.length).sum ≤ (encodeCNF φ).length := by
-  have hle : ∀ ψ : CNF, (ψ.map List.length).sum ≤
-      (ψ.map fun C => (encodeClause C).length).sum := by
-    intro ψ
-    induction ψ with
-    | nil => simp
-    | cons C ψ ih =>
-        simp only [List.map_cons, List.sum_cons]
-        have hC : C.length ≤ (encodeClause C).length := by
-          rw [encodeClause_length]
-          omega
-        exact Nat.add_le_add hC ih
   rw [encodeCNF_length]
-  have hmain := hle φ
-  omega
+  apply Nat.le_add_left_of_le
+  induction φ with
+  | nil => simp
+  | cons C φ ih =>
+      simp only [List.map_cons, List.sum_cons, encodeClause_length C]
+      omega
 
 /-- **The SAT verifier rejects undecodable inputs.** For all lists of Booleans $x$ and $w$, if
 the complete CNF decoder fails on $x$, then the SAT verifier on $(x, w)$ returns false at
@@ -347,36 +273,16 @@ theorem satVerifier_time_le (xw : List Bool × List Bool) :
       (Polynomial.X ^ 2 + Polynomial.X).eval
         (xw.1.length + xw.2.length) := by
   obtain ⟨x, w⟩ := xw
-  show (satVerifier (x, w)).time ≤
-    (Polynomial.X ^ 2 + Polynomial.X).eval (x.length + w.length)
   cases hdec : decodeCNF x with
-  | none =>
-      rw [satVerifier_none hdec]
-      simp
+  | none => simp [satVerifier_none hdec]
   | some φ =>
-      have hx : x = encodeCNF φ := (decodeCNF_eq_some_iff x φ).mp hdec
+      have hn := (sum_length_le_encodeCNF_length φ).trans (Nat.le_add_right _ w.length)
+      rw [← (decodeCNF_eq_some_iff x φ).mp hdec] at hn
+      have ht := checkCNF_time_le (varsOf φ) w φ
+      rw [varsOf_length] at ht
       rw [satVerifier_some hdec]
-      have hn_le : (φ.map List.length).sum ≤ x.length + w.length := by
-        have h1 := sum_length_le_encodeCNF_length φ
-        rw [hx]
-        exact le_trans h1 (Nat.le_add_right _ _)
-      have htime : (checkCNF (varsOf φ) w φ).time ≤
-          (φ.map List.length).sum * ((φ.map List.length).sum + 1) := by
-        have hcheck := checkCNF_time_le (varsOf φ) w φ
-        rwa [varsOf_length] at hcheck
-      have hmul : (φ.map List.length).sum *
-            ((φ.map List.length).sum + 1) ≤
-          (x.length + w.length) * ((x.length + w.length) + 1) :=
-        Nat.mul_le_mul hn_le (Nat.add_le_add_right hn_le 1)
-      have heval : (Polynomial.X ^ 2 + Polynomial.X).eval
-            (x.length + w.length) =
-          (x.length + w.length) * ((x.length + w.length) + 1) := by
-        simp only [Polynomial.eval_add, Polynomial.eval_pow,
-          Polynomial.eval_X]
-        generalize x.length + w.length = N
-        rw [pow_two, Nat.mul_add, Nat.mul_one]
-      rw [heval]
-      exact le_trans htime hmul
+      refine (ht.trans (Nat.mul_le_mul hn (Nat.add_le_add_right hn 1))).trans_eq ?_
+      simp [pow_two, Nat.mul_add]
 
 /-- **The SAT verifier has polynomial declared time.** There is a polynomial $q$ with natural
 number coefficients such that for all lists of Booleans $x$ (the input) and $w$ (the witness),
@@ -399,56 +305,23 @@ theorem satVerifier_verifies :
   intro x
   constructor
   · intro hx
-    have hx' : satDec x = true := hx
-    by_cases hmem : x ∈ SATLang
-    · have hex : ∃ φ : CNF, encodeCNF φ = x ∧ CNFSat φ := hmem
-      obtain ⟨φ, henc, hsat⟩ := hex
-      have hex2 : ∃ v : Nat → Bool, φ.Satisfies v :=
-        cnfSat_iff_exists_satisfies.mp hsat
-      obtain ⟨v, hv⟩ := hex2
-      refine ⟨(varsOf φ).map v, ?_, ?_⟩
-      · have hlen : ((varsOf φ).map v).length =
-            (φ.map List.length).sum := by
-          rw [List.length_map, varsOf_length]
-        rw [hlen]
-        simp only [Polynomial.eval_X]
-        rw [← henc]
-        exact sum_length_le_encodeCNF_length φ
-      · have hdec : decodeCNF x = some φ := by
-          rw [← henc]
-          exact decodeCNF_encodeCNF φ
-        rw [satVerifier_some hdec, checkCNF_ret]
-        intro C hC
-        obtain ⟨⟨a, b⟩, hm, hval⟩ := hv C hC
-        refine ⟨(a, b), hm, ?_⟩
-        show (lookupVar (varsOf φ) ((varsOf φ).map v) a).ret = b
-        rw [lookupVar_ret_map]
-        have ha : a ∈ varsOf φ := mem_varsOf hm hC
-        rw [ite_eq_left ha]
-        exact hval
-    · have hfalse : satDec x = false := by
-        unfold satDec
-        rw [ite_eq_right hmem]
-      rw [hfalse] at hx'
-      cases hx'
+    obtain ⟨φ, rfl, hsat⟩ : x ∈ SATLang := by simpa [satDec] using hx
+    obtain ⟨v, hv⟩ := cnfSat_iff_exists_satisfies.mp hsat
+    refine ⟨(varsOf φ).map v, ?_, ?_⟩
+    · simpa [varsOf_length] using sum_length_le_encodeCNF_length φ
+    · rw [satVerifier_some (decodeCNF_encodeCNF φ), checkCNF_ret]
+      intro C hC
+      obtain ⟨l, hl, hval⟩ := hv C hC
+      refine ⟨l, hl, (lookupVar_ret_map v _ l.1).trans ?_⟩
+      rwa [ite_eq_left (mem_varsOf hl hC)]
   · rintro ⟨w, -, hw⟩
     cases hdec : decodeCNF x with
-    | none =>
-        rw [satVerifier_none hdec] at hw
-        simp at hw
+    | none => simp [satVerifier_none hdec] at hw
     | some φ =>
-        have hx : x = encodeCNF φ := (decodeCNF_eq_some_iff x φ).mp hdec
-        rw [satVerifier_some hdec] at hw
-        have hsat : CNFSat φ :=
-          cnfSat_iff_exists_satisfies.mpr
-            ⟨fun i => (lookupVar (varsOf φ) w i).ret,
-              (checkCNF_ret (varsOf φ) w φ).mp hw⟩
-        have hmem : x ∈ SATLang := by
-          show IsSATEncoded x
-          exact ⟨φ, hx.symm, hsat⟩
-        show satDec x = true
-        unfold satDec
-        rw [ite_eq_left hmem]
+        rw [satVerifier_some hdec, checkCNF_ret] at hw
+        have hmem : x ∈ SATLang :=
+          ⟨φ, ((decodeCNF_eq_some_iff x φ).mp hdec).symm, cnfSat_iff_exists_satisfies.mpr ⟨_, hw⟩⟩
+        simp [satDec, hmem]
 
 /-- **SAT is in NP if its verifier is polynomial-time.** If the function sending a pair $(x, w)$
 of lists of Booleans to the Boolean returned by the SAT verifier on $(x, w)$ is polynomial-time
