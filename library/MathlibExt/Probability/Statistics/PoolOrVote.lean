@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
 import MathlibExt.MeasureTheory.Measure.PiWithDensity
+import MathlibExt.Probability.Distributions.GaussianCdf
 import MathlibExt.Probability.Statistics.LikelihoodRatioHingeRisk
 
 /-!
@@ -143,24 +144,6 @@ private theorem map_sum_scoresLaw (K : ℕ) (m : ℝ) (v : ℝ≥0) (s : Finset 
     · push_cast; ring
     · ext; push_cast; ring
 
--- The probability that a normal variable of mean `m` and variance `w > 0` is at most `0`.
-private theorem gaussianReal_Iic_zero (m : ℝ) {w : ℝ≥0} (hw : w ≠ 0) :
-    (gaussianReal m w).real (Set.Iic 0) = (gaussianReal 0 1).real (Set.Iic (-(m / √w))) := by
-  have hw' : (0 : ℝ) < √w := Real.sqrt_pos.2 (by positivity)
-  have hmap : gaussianReal m w = ((gaussianReal 0 1).map (√w * ·)).map (· + m) := by
-    rw [gaussianReal_map_const_mul, gaussianReal_map_add_const]
-    congr 1
-    · ring
-    · ext; simp [Real.sq_sqrt (NNReal.coe_nonneg w)]
-  rw [hmap, measureReal_def, measureReal_def,
-    Measure.map_apply (by fun_prop) measurableSet_Iic,
-    Measure.map_apply (by fun_prop) (measurableSet_Iic.preimage (by fun_prop))]
-  congr 2
-  ext z
-  simp only [Set.mem_preimage, Set.mem_Iic]
-  rw [le_neg, div_le_iff₀ hw']
-  constructor <;> intro h <;> linarith
-
 /-! ### Errors of rules -/
 
 /-- **Average error of a rule.** For an integer $K \ge 0$, reals $\Delta$ and $v \ge 0$, and a
@@ -224,24 +207,6 @@ private theorem likelihoodRatioRule_eq (K : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) {v : 
 private theorem pooledRule_mem (K : ℕ) (x : Fin K → ℝ) : pooledRule K x ∈ Set.Icc 0 1 := by
   unfold pooledRule; split_ifs <;> norm_num
 
--- The standard normal law is symmetric.
-private theorem stdNormal_Iic_neg (t : ℝ) :
-    (gaussianReal 0 1).real (Set.Iic (-t)) = 1 - (gaussianReal 0 1).real (Set.Iic t) := by
-  have := nullSingletonClass_gaussianReal (μ := 0) one_ne_zero
-  have hsym : gaussianReal 0 1 = (gaussianReal 0 1).map (fun x ↦ -x) := by
-    rw [gaussianReal_map_neg, neg_zero]
-  have hpre : (fun x : ℝ ↦ -x) ⁻¹' Set.Iic (-t) = Set.Ici t := by
-    ext x; simp
-  calc (gaussianReal 0 1).real (Set.Iic (-t))
-      = ((gaussianReal 0 1).map (fun x ↦ -x)).real (Set.Iic (-t)) := by rw [← hsym]
-    _ = (gaussianReal 0 1).real (Set.Ici t) := by
-        rw [measureReal_def, measureReal_def, Measure.map_apply measurable_neg measurableSet_Iic,
-          hpre]
-    _ = (gaussianReal 0 1).real (Set.Ioi t) :=
-        (measureReal_congr (Ioi_ae_eq_Ici' (measure_singleton t))).symm
-    _ = 1 - (gaussianReal 0 1).real (Set.Iic t) := by
-        rw [← Set.compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic]
-
 -- The density ratio: measurable, nonnegative and integrable.
 private theorem ratio_props (K : ℕ) (Δ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     Measurable (fun x : Fin K → ℝ ↦ exp (-2 * Δ * (∑ i, x i) / v)) ∧
@@ -299,13 +264,14 @@ private theorem pooled_errors {K : ℕ} (hK : 1 ≤ K) (Δ : ℝ) {v : ℝ≥0} 
         (gaussianReal (K * Δ) (K * v)).real (Set.Iic 0) := by
       rw [← hlaw, measureReal_def, measureReal_def, Measure.map_apply hmeas measurableSet_Iic]
       rfl
-    rw [h1, gaussianReal_Iic_zero _ hK0, hsq]
+    rw [h1, ← cdf_eq_real, cdf_gaussianReal_eq_std _ _ hK0, cdf_eq_real, zero_sub, neg_div, hsq]
   · have h1 : (scoresLaw K (-Δ) v).real {x | 0 < ∑ i, x i} =
         1 - (gaussianReal (K * -Δ) (K * v)).real (Set.Iic 0) := by
       rw [← hlaw, ← probReal_compl_eq_one_sub measurableSet_Iic, Set.compl_Iic, measureReal_def,
         measureReal_def, Measure.map_apply hmeas measurableSet_Ioi]
       rfl
-    rw [h1, gaussianReal_Iic_zero _ hK0, mul_neg, neg_div, neg_neg, hsq, stdNormal_Iic_neg]
+    simp only [h1, ← cdf_eq_real, cdf_gaussianReal_eq_std _ _ hK0, zero_sub, mul_neg, neg_neg, hsq,
+      cdf_gaussianReal_neg]
 
 -- The two errors of the pooled rule as probabilities of half-spaces.
 private theorem pooled_error_integrals (K : ℕ) (Δ : ℝ) (v : ℝ≥0) :
@@ -372,8 +338,8 @@ theorem pooled_rule_optimal (K : ℕ) {Δ : ℝ} (hΔ : 0 < Δ) {v : ℝ≥0} (h
     rcases Nat.eq_zero_or_pos K with rfl | hK
     · -- with no score the pooled rule never says first, and every error averages to `1/2`
       have h0 : pooledRule 0 = fun _ ↦ 0 := by funext x; simp [pooledRule]
-      have hhalf := stdNormal_Iic_neg 0
-      rw [neg_zero] at hhalf
+      have hhalf := cdf_gaussianReal_zero
+      rw [cdf_eq_real] at hhalf
       simp only [averageError, h0, sub_zero, integral_const, probReal_univ, smul_eq_mul, mul_one,
         mul_zero, add_zero, Nat.cast_zero, Real.sqrt_zero, zero_mul, zero_div, neg_zero]
       linarith
