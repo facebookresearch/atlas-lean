@@ -16,7 +16,8 @@ on the domain of the exploration, including its last step if it terminates. The 
 
 
 - [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
-- [Executable prefixes and contents of a queue with batch arrivals](executable-prefixes-and-contents-of-a-queue-with-batch-arrivals.md)
+- [Queue conservation along successful removals](queue-conservation-along-successful-removals.md)
+- [First empty time of a queue with finite batches](first-empty-time-of-a-queue-with-finite-batches.md)
 
 ## Expansion
 
