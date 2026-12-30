@@ -214,14 +214,18 @@ private theorem isAlgebraic_of_numberField : Algebra.IsAlgebraic E K := by
   have : CharZero E := RingHom.charZero (algebraMap E K)
   exact Algebra.IsAlgebraic.tower_top (K := ℚ) (L := E) (A := K)
 
+-- An element of the decomposition group of `w` preserves the `w`-adic valuation of `K`.
+private theorem valuation_apply_of_mem {σ : K ≃ₐ[E] K} (hσ : σ ∈ decomp E K w) (x : K) :
+    w.valuation K (σ x) = w.valuation K x :=
+  have := isAlgebraic_of_numberField (E := E) (K := K)
+  (Valuation.isEquiv_valuation_valuationSubring _).eq_iff.mpr
+    (ValuationSubring.valuation_map_eq_of_mem_decompositionSubgroup _ hσ x)
+
 /-- **Decomposition group elements are uniformly continuous at a finite place.** An element of the
 decomposition group of `w` is uniformly continuous for the `w`-adic uniformity on `K`. -/
 theorem uniformContinuous_congr_of_mem (σ : K ≃ₐ[E] K) (hσ : σ ∈ decomp E K w) :
     UniformContinuous (WithVal.congr (w.valuation K) (w.valuation K) (σ : K ≃+* K)) :=
-  have := isAlgebraic_of_numberField (E := E) (K := K)
-  uniformContinuous_congr_of_forall_eq (w.valuation K) (σ : K ≃+* K) fun x =>
-    (Valuation.isEquiv_valuation_valuationSubring _).eq_iff.mpr
-      (ValuationSubring.valuation_map_eq_of_mem_decompositionSubgroup _ hσ x)
+  uniformContinuous_congr_of_forall_eq (w.valuation K) (σ : K ≃+* K) (valuation_apply_of_mem hσ)
 
 /-- **Decomposition group action on the completion at a finite place.** An element `σ` of the
 decomposition group of `w` extends by continuity to a ring automorphism of the completion
@@ -258,50 +262,24 @@ theorem actRingEquiv_coe (σ : decomp E K w) (x : WithVal (w.valuation K)) :
 
 /-- **Continuity of the decomposition action at a finite place.** The automorphism `actRingEquiv σ`
 of `w.adicCompletion K` is continuous. -/
-theorem continuous_actRingEquiv (σ : decomp E K w) : Continuous (actRingEquiv σ) := by
-  have : (actRingEquiv σ : w.adicCompletion K → w.adicCompletion K)
-      = HeightOneSpectrum.adicCompletion.ofCompletion ∘
-        UniformSpace.Completion.map (WithVal.congr (w.valuation K) (w.valuation K) ((σ : K ≃ₐ[E] K)
-          : K ≃+* K)) ∘
-        HeightOneSpectrum.adicCompletion.toCompletion :=
-    funext fun x => HeightOneSpectrum.adicCompletion.ext (h := actRingEquiv_apply σ x)
-  rw [this]
-  exact (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w).comp
+theorem continuous_actRingEquiv (σ : decomp E K w) : Continuous (actRingEquiv σ) :=
+  (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w).comp
     (UniformSpace.Completion.continuous_map.comp
       (HeightOneSpectrum.adicCompletion.continuous_toCompletion K w))
 
 /-- **The identity acts trivially on the completion at a finite place.** The identity of the
 decomposition group acts on `w.adicCompletion K` as the identity. -/
-theorem actRingEquiv_one : actRingEquiv (1 : decomp E K w) = RingEquiv.refl _ := by
-  apply RingEquiv.ext
-  intro x
-  apply HeightOneSpectrum.adicCompletion.ext
-  rw [actRingEquiv_apply]
-  change _ = id x.toCompletion
-  refine congrFun (UniformSpace.Completion.ext UniformSpace.Completion.continuous_map continuous_id
-    fun a => ?_) _
-  rw [UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem
-        ((1 : decomp E K w) : K ≃ₐ[E] K) (1 : decomp E K w).2)]
-  rfl
+theorem actRingEquiv_one : actRingEquiv (1 : decomp E K w) = RingEquiv.refl _ :=
+  RingEquiv.ext fun x => HeightOneSpectrum.adicCompletion.ext
+    (h := congrFun UniformSpace.Completion.map_id x.toCompletion)
 
 /-- **The decomposition action at a finite place respects products.** The action on
 `w.adicCompletion K` respects products: `σ * τ` acts as `τ` followed by `σ`. -/
 theorem actRingEquiv_mul (σ τ : decomp E K w) : actRingEquiv (σ * τ) = (actRingEquiv
-  τ).trans (actRingEquiv σ) := by
-  apply RingEquiv.ext
-  intro x
-  apply HeightOneSpectrum.adicCompletion.ext
-  change (actRingEquiv (σ * τ) x).toCompletion = (actRingEquiv σ (actRingEquiv τ x)).toCompletion
-  rw [actRingEquiv_apply, actRingEquiv_apply, actRingEquiv_apply]
-  refine congrFun (UniformSpace.Completion.ext UniformSpace.Completion.continuous_map
-    (UniformSpace.Completion.continuous_map.comp UniformSpace.Completion.continuous_map) fun a =>
-      ?_) _
-  change _ = UniformSpace.Completion.map _ (UniformSpace.Completion.map _ _)
-  rw [UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem
-        ((σ * τ : decomp E K w) : K ≃ₐ[E] K) (σ * τ).2),
-    UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem (τ : K ≃ₐ[E] K) τ.2),
-    UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem (σ : K ≃ₐ[E] K) σ.2)]
-  rfl
+  τ).trans (actRingEquiv σ) :=
+  RingEquiv.ext fun x => HeightOneSpectrum.adicCompletion.ext
+    (h := (congrFun (UniformSpace.Completion.map_comp (uniformContinuous_congr_of_mem _ σ.2)
+      (uniformContinuous_congr_of_mem _ τ.2)) x.toCompletion).symm)
 
 /-- **Decomposition group to automorphisms of the completion at a finite place.** The action of the
 decomposition group of `w` on `w.adicCompletion K`, as a group homomorphism into the ring
@@ -368,32 +346,31 @@ noncomputable scoped instance instMulDistribMulActionUnits : MulDistribMulAction
 section integers
 
 open WithZeroTopology in
+-- A continuous map between completions at finite places that preserves valuations on the image of
+-- `K` preserves them everywhere.
+private theorem valued_apply_eq_of_continuous {w w' : HeightOneSpectrum (𝓞 K)}
+    {f : w.adicCompletion K → w'.adicCompletion K} (hf : Continuous f)
+    (h : ∀ a : WithVal (w.valuation K), Valued.v (f a) = w.valuation K a.ofVal)
+    (x : w.adicCompletion K) : Valued.v (f x) = Valued.v x := by
+  obtain ⟨x, rfl⟩ := HeightOneSpectrum.adicCompletion.ofCompletion_surjective K w x
+  have hcont := HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w
+  refine congrFun (UniformSpace.Completion.denseRange_coe.equalizer
+    ((Valued.continuous_valuation_of_surjective (w'.valuedAdicCompletion_surjective K)).comp
+      (hf.comp hcont))
+    ((Valued.continuous_valuation_of_surjective (w.valuedAdicCompletion_surjective K)).comp hcont)
+    (funext fun a => (h a).trans ?_)) x
+  rw [Function.comp_apply, Function.comp_apply,
+    HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply, Valued.valuedCompletion_apply,
+    ← WithVal.apply_ofVal]
+
 /-- The decomposition group action preserves the valuation of the completion:
 `Valued.v (actRingEquiv σ x) = Valued.v x`. -/
 theorem valued_actRingEquiv (σ : decomp E K w) (x : w.adicCompletion K) : Valued.v (actRingEquiv σ
-  x) = Valued.v x := by
-  have hclosed : IsClosed {y : w.adicCompletion K | Valued.v (actRingEquiv σ y) = Valued.v y} := by
-    have : {y : w.adicCompletion K | Valued.v (actRingEquiv σ y) = Valued.v y}
-        = {y | Valued.v.restrict (actRingEquiv σ y) = Valued.v.restrict y} :=
-      Set.ext fun y => (Valuation.restrict_inj _).symm
-    rw [this]
-    exact isClosed_eq (Valued.continuous_valuation.comp (continuous_actRingEquiv σ))
-      Valued.continuous_valuation
-  obtain ⟨x, rfl⟩ := HeightOneSpectrum.adicCompletion.ofCompletion_surjective K w x
-  refine UniformSpace.Completion.induction_on
-    (p := fun y => Valued.v (actRingEquiv σ (HeightOneSpectrum.adicCompletion.ofCompletion y)) =
-      Valued.v (HeightOneSpectrum.adicCompletion.ofCompletion y : w.adicCompletion K)) x
-    (by simpa only [Set.preimage_ofPred_eq] using
-      hclosed.preimage (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w)) fun a => ?_
-  show Valued.v (actRingEquiv σ (a : w.adicCompletion K)) = Valued.v (a : w.adicCompletion K)
-  rw [actRingEquiv_coe, HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply,
-    HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply,
-    Valued.valuedCompletion_apply, Valued.valuedCompletion_apply, ← WithVal.apply_ofVal,
-      ← WithVal.apply_ofVal,
-    WithVal.congr_apply]
-  have := isAlgebraic_of_numberField (E := E) (K := K)
-  exact (Valuation.isEquiv_valuation_valuationSubring _).eq_iff.mpr
-    (ValuationSubring.valuation_map_eq_of_mem_decompositionSubgroup _ σ.2 a.ofVal)
+  x) = Valued.v x :=
+  valued_apply_eq_of_continuous (continuous_actRingEquiv σ) (fun a => by
+    rw [actRingEquiv_coe, HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply,
+      Valued.valuedCompletion_apply, ← WithVal.apply_ofVal, WithVal.congr_apply]
+    exact valuation_apply_of_mem σ.2 a.ofVal) x
 
 /-- The decomposition group action preserves the integers of the completion:
 `σ • x ∈ w.adicCompletionIntegers K ↔ x ∈ w.adicCompletionIntegers K`. -/
@@ -635,15 +612,8 @@ theorem transport_coe (σ : K ≃ₐ[E] K) {w w' : HeightOneSpectrum (𝓞 K)} (
 /-- **Continuity of the transport between finite places.** The transport `transport σ h` between
 completions at finite places is continuous. -/
 theorem continuous_transport (σ : K ≃ₐ[E] K) {w w' : HeightOneSpectrum (𝓞 K)} (h : σ • w = w')
-  : Continuous (transport σ h) := by
-  have : (transport σ h : w.adicCompletion K → w'.adicCompletion K)
-      = HeightOneSpectrum.adicCompletion.ofCompletion ∘
-        UniformSpace.Completion.map (WithVal.congr (w.valuation K) (w'.valuation K) ((σ : K ≃ₐ[E] K)
-          : K ≃+* K)) ∘
-        HeightOneSpectrum.adicCompletion.toCompletion :=
-    funext fun x => HeightOneSpectrum.adicCompletion.ext (h := transport_apply σ h x)
-  rw [this]
-  exact (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w').comp
+  : Continuous (transport σ h) :=
+  (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w').comp
     (UniformSpace.Completion.continuous_map.comp
       (HeightOneSpectrum.adicCompletion.continuous_toCompletion K w))
 
@@ -664,43 +634,11 @@ theorem isClopen_setOf_valued_le (w : HeightOneSpectrum (𝓞 K)) {c : WithZero 
 /-- The transport preserves valuations: `Valued.v (transport σ h x) = Valued.v x`. -/
 theorem valued_transport (σ : K ≃ₐ[E] K) {w w' : HeightOneSpectrum (𝓞 K)} (h : σ • w = w') (x
   : w.adicCompletion K) :
-    Valued.v (transport σ h x) = Valued.v x := by
-  have key : ∀ c : WithZero (Multiplicative ℤ), c ≠ 0 → ∀ y : w.adicCompletion K,
-    (Valued.v (transport σ h y) ≤ c ↔ Valued.v y ≤ c) := by
-    intro c hc y
-    have hclosed : IsClosed {y : w.adicCompletion K | Valued.v (transport σ h y) ≤ c ↔ Valued.v y ≤
-      c} := by
-      have h1 : IsClopen {y : w.adicCompletion K | Valued.v (transport σ h y) ≤ c} :=
-        (isClopen_setOf_valued_le w' hc).preimage (continuous_transport σ h)
-      have h2 : IsClopen {y : w.adicCompletion K | Valued.v y ≤ c} := isClopen_setOf_valued_le w hc
-      have : {y : w.adicCompletion K | Valued.v (transport σ h y) ≤ c ↔ Valued.v y ≤ c}
-          = ({y | Valued.v (transport σ h y) ≤ c} ∩ {y | Valued.v y ≤ c}) ∪ ({y
-            | Valued.v (transport σ h y) ≤ c}ᶜ ∩ {y | Valued.v y ≤ c}ᶜ) := by
-        ext y
-        simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_inter_iff, Set.mem_compl_iff]
-        tauto
-      rw [this]
-      exact ((h1.inter h2).union (h1.compl.inter h2.compl)).isClosed
-    obtain ⟨y, rfl⟩ := HeightOneSpectrum.adicCompletion.ofCompletion_surjective K w y
-    refine UniformSpace.Completion.induction_on
-      (p := fun y => Valued.v (transport σ h (HeightOneSpectrum.adicCompletion.ofCompletion y)) ≤ c
-        ↔
-        Valued.v (HeightOneSpectrum.adicCompletion.ofCompletion y : w.adicCompletion K) ≤ c) y
-      (by simpa only [Set.preimage_ofPred_eq] using
-        hclosed.preimage (HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w)) fun a => ?_
-    show Valued.v (transport σ h (a : w.adicCompletion K)) ≤ c ↔ Valued.v (a : w.adicCompletion K) ≤
-      c
+    Valued.v (transport σ h x) = Valued.v x :=
+  PlaceDecomp.valued_apply_eq_of_continuous (continuous_transport σ h) (fun a => by
     rw [transport_coe, HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply,
-      HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply, Valued.valuedCompletion_apply,
-        Valued.valuedCompletion_apply, ← WithVal.apply_ofVal, ← WithVal.apply_ofVal,
-      WithVal.congr_apply, WithVal.ofVal_toVal, AlgEquiv.coe_toRingEquiv,
-        valuation_apply_of_smul_eq h]
-  rcases eq_or_ne x 0 with rfl | hx
-  · rw [map_zero, Valuation.map_zero, Valuation.map_zero]
-  · have h0 : Valued.v x ≠ 0 := (Valuation.ne_zero_iff _).2 hx
-    have h0' : Valued.v (transport σ h x) ≠ 0 := (Valuation.ne_zero_iff
-      _).2 ((map_ne_zero (transport σ h)).2 hx)
-    exact le_antisymm ((key _ h0 x).2 le_rfl) ((key _ h0' x).1 le_rfl)
+      Valued.valuedCompletion_apply, ← WithVal.apply_ofVal, WithVal.congr_apply]
+    exact valuation_apply_of_smul_eq h a.ofVal) x
 
 /-- The transport matches the integers of the two completions:
 `transport σ h x ∈ w'.adicCompletionIntegers K ↔ x ∈ w.adicCompletionIntegers K`. -/
@@ -756,50 +694,19 @@ private theorem NumberField.PlaceTransport.transport_one (E K : Type*) [Field E]
     (w : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)) (h : (1 : K ≃ₐ[E] K) • w
       = w) :
     NumberField.PlaceTransport.transport (1 : K ≃ₐ[E] K) h = RingEquiv.refl (w.adicCompletion K)
-      := by
-  apply RingEquiv.ext
-  intro x
-  obtain ⟨y, rfl⟩ := IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion_surjective K w x
-  have := UniformSpace.Completion.ext
-    (f := fun y => (NumberField.PlaceTransport.transport (1 : K ≃ₐ[E] K) h
-      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion y) : w.adicCompletion K))
-    (g := fun y => (IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion y
-      : w.adicCompletion K))
-    ((NumberField.PlaceTransport.continuous_transport (1 : K ≃ₐ[E] K) h).comp
-      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w))
-    (IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w) fun a => by
-      show NumberField.PlaceTransport.transport (1 : K ≃ₐ[E] K) h (a : w.adicCompletion K) = (a
-        : w.adicCompletion K)
-      rw [NumberField.PlaceTransport.transport_coe]; rfl
-  exact congrFun this y
+      :=
+  NumberField.PlaceDecomp.actRingEquiv_one
 
 private theorem NumberField.PlaceTransport.transport_trans_transport (E K : Type*) [Field E] [Field
   K] [NumberField K] [Algebra E K]
     (σ τ : K ≃ₐ[E] K) {w w' w'' : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)}
     (h₁ : τ • w = w') (h₂ : σ • w' = w'') (h₃ : (σ * τ) • w = w'') :
     (NumberField.PlaceTransport.transport τ h₁).trans (NumberField.PlaceTransport.transport σ h₂)
-      = NumberField.PlaceTransport.transport (σ * τ) h₃ := by
-  apply RingEquiv.ext
-  intro x
-  obtain ⟨x, rfl⟩ := IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion_surjective K w x
-  have := UniformSpace.Completion.ext
-    (f := fun y => NumberField.PlaceTransport.transport σ h₂ (NumberField.PlaceTransport.transport τ
-      h₁
-      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion y : w.adicCompletion K)))
-    (g := fun y => NumberField.PlaceTransport.transport (σ * τ) h₃
-      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.ofCompletion y : w.adicCompletion K))
-    ((NumberField.PlaceTransport.continuous_transport σ h₂).comp
-      ((NumberField.PlaceTransport.continuous_transport τ h₁).comp
-        (IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w)))
-    ((NumberField.PlaceTransport.continuous_transport (σ * τ) h₃).comp
-      (IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_ofCompletion K w)) fun a => by
-      show NumberField.PlaceTransport.transport σ h₂ (NumberField.PlaceTransport.transport τ h₁ (a
-        : w.adicCompletion K))
-        = NumberField.PlaceTransport.transport (σ * τ) h₃ (a : w.adicCompletion K)
-      rw [NumberField.PlaceTransport.transport_coe, NumberField.PlaceTransport.transport_coe,
-        NumberField.PlaceTransport.transport_coe]
-      rfl
-  exact congrFun this x
+      = NumberField.PlaceTransport.transport (σ * τ) h₃ :=
+  RingEquiv.ext fun x => IsDedekindDomain.HeightOneSpectrum.adicCompletion.ext
+    (h := congrFun (UniformSpace.Completion.map_comp
+      (NumberField.PlaceTransport.uniformContinuous_congr_of_smul_eq h₂)
+      (NumberField.PlaceTransport.uniformContinuous_congr_of_smul_eq h₁)) x.toCompletion)
 
 private theorem NumberField.PlaceTransport.transport_eq_actRingEquiv (E K : Type*) [Field E] [Field
   K] [NumberField K] [Algebra E K]
@@ -834,9 +741,7 @@ private theorem NumberField.PlaceTransport.stabilizer_eq_decomp (E K : Type*) [F
     have key : w.intValuation (σ⁻¹ • x) = w.intValuation x := by
       rw [← IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap (K := K),
         ← IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap (K := K)]
-      have := NumberField.PlaceDecomp.isAlgebraic_of_numberField (E := E) (K := K)
-      exact (Valuation.isEquiv_valuation_valuationSubring _).eq_iff.mpr
-        (ValuationSubring.valuation_map_eq_of_mem_decompositionSubgroup _ hσ' (algebraMap _ K x))
+      exact NumberField.PlaceDecomp.valuation_apply_of_mem hσ' (algebraMap _ K x)
     exact Iff.of_eq (congrArg (· < (1 : WithZero (Multiplicative ℤ))) key)
 
 private theorem NumberField.PlaceTransport.under_smul (E K : Type*) [Field E] [Field K] [Algebra E
@@ -860,10 +765,7 @@ open IsDedekindDomain NumberField
 private theorem numberField_of_algebra (E K : Type*) [Field E] [Field K] [NumberField K] [Algebra E
   K] : NumberField E := by
   have : CharZero E := RingHom.charZero (algebraMap E K)
-  exact { to_charZero := inferInstance,
-          to_finiteDimensional :=
-            FiniteDimensional.of_injective (algebraMap E K).toRatAlgHom.toLinearMap (algebraMap E
-              K).injective }
+  exact NumberField.of_tower ℚ K E
 
 private theorem smul_asIdeal_eq (E K : Type*) [Field E] [Field K] [Algebra E K] (σ : K ≃ₐ[E] K) (w
   : HeightOneSpectrum (𝓞 K)) :
@@ -890,9 +792,7 @@ private theorem NumberField.PlaceTransport.orbit_eq_setOf_under_eq (E K : Type*)
   ext w'
   constructor
   · rintro ⟨σ, rfl⟩
-    apply HeightOneSpectrum.ext
-    change Ideal.under (𝓞 E) (σ • w).asIdeal = Ideal.under (𝓞 E) w.asIdeal
-    rw [NumberField.PlaceTransport.OrbitAux.smul_asIdeal_eq, Ideal.under_smul]
+    exact NumberField.PlaceTransport.under_smul E K σ w
   · intro hw'
     have hmem : w'.asIdeal ∈ (w.under (𝓞 E)).asIdeal.primesOver (𝓞 K) :=
       ⟨w'.isPrime, ⟨(congrArg HeightOneSpectrum.asIdeal hw').symm⟩⟩
@@ -1054,37 +954,19 @@ theorem continuous_actRingEquiv (σ : decomp E K w) : Continuous (actRingEquiv �
 
 /-- **The identity acts trivially on the completion at an infinite place.** The identity of the
 decomposition group acts on `w.Completion` as the identity. -/
-theorem actRingEquiv_one : actRingEquiv (1 : decomp E K w) = RingEquiv.refl _ := by
-  apply RingEquiv.ext
-  intro x
-  apply AbsoluteValue.Completion.toCompletion_injective w.1
-  rw [actRingEquiv_apply]
-  change _ = id (AbsoluteValue.Completion.toCompletion x)
-  refine congrFun (UniformSpace.Completion.ext UniformSpace.Completion.continuous_map continuous_id
-    fun a => ?_) _
-  rw [UniformSpace.Completion.map_coe
-    (uniformContinuous_congr_of_mem ((1 : decomp E K w) : K ≃ₐ[E] K) (1 : decomp E K w).2)]
-  rfl
+theorem actRingEquiv_one : actRingEquiv (1 : decomp E K w) = RingEquiv.refl _ :=
+  RingEquiv.ext fun x => AbsoluteValue.Completion.toCompletion_injective w.1
+    ((actRingEquiv_apply 1 x).trans (congrFun UniformSpace.Completion.map_id _))
 
 /-- **The decomposition action at an infinite place respects products.** The action on
 `w.Completion` respects products: `σ * τ` acts as `τ` followed by `σ`. -/
 theorem actRingEquiv_mul (σ τ : decomp E K w) : actRingEquiv (σ * τ) = (actRingEquiv
   τ).trans (actRingEquiv σ) := by
-  apply RingEquiv.ext
-  intro x
+  ext x
   apply AbsoluteValue.Completion.toCompletion_injective w.1
-  change AbsoluteValue.Completion.toCompletion (actRingEquiv (σ * τ) x) =
-    AbsoluteValue.Completion.toCompletion (actRingEquiv σ (actRingEquiv τ x))
-  rw [actRingEquiv_apply, actRingEquiv_apply, actRingEquiv_apply]
-  refine congrFun (UniformSpace.Completion.ext UniformSpace.Completion.continuous_map
-    (UniformSpace.Completion.continuous_map.comp UniformSpace.Completion.continuous_map) fun a =>
-      ?_) _
-  change _ = UniformSpace.Completion.map _ (UniformSpace.Completion.map _ _)
-  rw [UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem
-        ((σ * τ : decomp E K w) : K ≃ₐ[E] K) (σ * τ).2),
-    UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem (τ : K ≃ₐ[E] K) τ.2),
-    UniformSpace.Completion.map_coe (uniformContinuous_congr_of_mem (σ : K ≃ₐ[E] K) σ.2)]
-  rfl
+  rw [RingEquiv.trans_apply, actRingEquiv_apply, actRingEquiv_apply, actRingEquiv_apply]
+  exact (congrFun (UniformSpace.Completion.map_comp (uniformContinuous_congr_of_mem _ σ.2)
+    (uniformContinuous_congr_of_mem _ τ.2)) _).symm
 
 /-- **Decomposition group to automorphisms of the completion at an infinite place.** The action of
 the decomposition group of the infinite place `w` on `w.Completion`, as a group homomorphism into
@@ -1263,16 +1145,8 @@ private theorem NumberField.InfinitePlaceTransport.transport_one (E K : Type*) [
   K] [Algebra E K]
     (w : NumberField.InfinitePlace K) (h : (1 : K ≃ₐ[E] K) • w = w) :
     NumberField.InfinitePlaceTransport.transport (1 : K ≃ₐ[E] K) h = RingEquiv.refl w.Completion
-      := by
-  apply RingEquiv.ext
-  intro x
-  rw [RingEquiv.refl_apply]
-  refine AbsoluteValue.Completion.induction_on x
-    (isClosed_eq (NumberField.InfinitePlaceTransport.continuous_transport (1 : K ≃ₐ[E] K) h)
-      continuous_id)
-    fun a => ?_
-  rw [NumberField.InfinitePlaceTransport.transport_coe]
-  rfl
+      :=
+  NumberField.InfPlaceDecomp.actRingEquiv_one
 
 private theorem NumberField.InfinitePlaceTransport.transport_trans_transport (E K : Type*) [Field
   E] [Field K] [Algebra E K]
@@ -1281,21 +1155,14 @@ private theorem NumberField.InfinitePlaceTransport.transport_trans_transport (E 
     (NumberField.InfinitePlaceTransport.transport τ
       h₁).trans (NumberField.InfinitePlaceTransport.transport σ h₂)
       = NumberField.InfinitePlaceTransport.transport (σ * τ) h₃ := by
-  apply RingEquiv.ext
-  intro x
-  change NumberField.InfinitePlaceTransport.transport σ
-    h₂ (NumberField.InfinitePlaceTransport.transport τ h₁ x)
-    = NumberField.InfinitePlaceTransport.transport (σ * τ) h₃ x
-  refine AbsoluteValue.Completion.induction_on x
-    (isClosed_eq
-      ((NumberField.InfinitePlaceTransport.continuous_transport σ h₂).comp
-        (NumberField.InfinitePlaceTransport.continuous_transport τ h₁))
-      (NumberField.InfinitePlaceTransport.continuous_transport (σ * τ) h₃))
-    fun a => ?_
-  rw [NumberField.InfinitePlaceTransport.transport_coe,
-    NumberField.InfinitePlaceTransport.transport_coe,
-    NumberField.InfinitePlaceTransport.transport_coe]
-  rfl
+  ext x
+  rw [RingEquiv.trans_apply, NumberField.InfinitePlaceTransport.transport_apply,
+    NumberField.InfinitePlaceTransport.transport_apply,
+    NumberField.InfinitePlaceTransport.transport_apply,
+    AbsoluteValue.Completion.toCompletion_ofCompletion]
+  exact congrArg _ (congrFun (UniformSpace.Completion.map_comp
+    (NumberField.InfinitePlaceTransport.uniformContinuous_congr_of_smul_eq h₂)
+    (NumberField.InfinitePlaceTransport.uniformContinuous_congr_of_smul_eq h₁)) _)
 
 private theorem NumberField.InfinitePlaceTransport.transport_eq_actRingEquiv (E K : Type*) [Field
   E] [Field K] [Algebra E K]
@@ -1600,12 +1467,6 @@ section general
 
 variable {E K : Type u} [Field E] [Field K] [Algebra E K]
 
-private theorem comap_smul_algebraMap (σ : K ≃ₐ[E] K) (w : InfinitePlace K) :
-    (σ • w).comap (algebraMap E K) = w.comap (algebraMap E K) := by
-  rw [InfinitePlace.smul_eq_comap, ← InfinitePlace.comap_comp]
-  congr 1
-  exact RingHom.ext fun x => σ.symm.commutes x
-
 private theorem transportUnits_trans (σ τ : K ≃ₐ[E] K) {w w' w'' : InfinitePlace K} (h₁ : τ • w =
   w') (h₂ : σ • w' = w'')
     (h₃ : (σ * τ) • w = w'') (u : (w.Completion)ˣ) :
@@ -1640,14 +1501,7 @@ variable (E K : Type u) [Field E] [NumberField E] [Field K] [NumberField K] [Alg
 -- The infinite places above `v` form the orbit of the chosen place.
 private theorem mem_orbit_iff [IsGalois E K] (v : InfinitePlace E) (w : InfinitePlace K) :
     w.comap (algebraMap E K) = v ↔ w ∈ MulAction.orbit (K ≃ₐ[E] K) (ArchIdele.above E K v) := by
-  constructor
-  · intro h
-    obtain ⟨σ, hσ⟩ := InfinitePlace.exists_smul_eq_of_comap_eq
-      (h.trans (ArchIdele.comap_above E K v).symm)
-    exact MulAction.mem_orbit_iff.2 ⟨σ⁻¹, by rw [← hσ, inv_smul_smul]⟩
-  · intro h
-    obtain ⟨g, rfl⟩ := MulAction.mem_orbit_iff.1 h
-    exact (comap_smul_algebraMap g _).trans (ArchIdele.comap_above E K v)
+  rw [InfinitePlace.mem_orbit_iff, ArchIdele.comap_above, eq_comm]
 
 end ArchCoindAux
 
