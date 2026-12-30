@@ -965,10 +965,6 @@ private def leafState {n : ℕ} (i : Fin n) : State n :=
 
 @[simp] private theorem leaf_seen {n : ℕ} (i : Fin n) : seen (leafState i) = {{i}} := rfl
 
-private theorem restrict_empty {n : ℕ} (Y : Block n) :
-    restrictState Y (emptyState n) = emptyState n := by
-  apply state_ext <;> simp [restrictClusters]
-
 private theorem restrict_leaf {n : ℕ} (Y : Block n) (i : Fin n) :
     restrictState Y (leafState i) = if i ∈ Y then leafState i else emptyState n := by
   by_cases hi : i ∈ Y

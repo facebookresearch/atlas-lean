@@ -419,9 +419,6 @@ private lemma norm_phase (E ℏ t : ℝ) : ‖phase E ℏ t‖ = 1 := by
     ring
   rw [h, Complex.norm_exp_ofReal_mul_I]
 
-private lemma phase_zero (E ℏ : ℝ) : phase E ℏ 0 = 1 := by
-  simp [phase]
-
 private lemma phase_add (E ℏ s t : ℝ) :
     phase E ℏ (s + t) = phase E ℏ s * phase E ℏ t := by
   unfold phase

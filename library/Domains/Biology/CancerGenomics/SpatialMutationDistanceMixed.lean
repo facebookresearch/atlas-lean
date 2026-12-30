@@ -946,13 +946,6 @@ private theorem lintegral_intensity {c : ℝ} {F : SpaceTime d → ℝ≥0∞} (
     ← lintegral_prod_symm F hF.aemeasurable]
   exact lintegral_smul_measure _ _
 
-private theorem intensity_apply {c : ℝ} {A : Set (SpaceTime d)} (hA : MeasurableSet A) :
-    horizonIntensity d L c H A =
-      ENNReal.ofReal c * ∫⁻ t in Icc 0 H, volume.restrict (cube d L) {y | (y, t) ∈ A} := by
-  rw [← lintegral_indicator_one hA]
-  exact lintegral_intensity (measurable_one.indicator hA) fun t _ =>
-    lintegral_indicator_one (hA.preimage measurable_prodMk_right)
-
 private theorem volume_cube (d : ℕ) (hL : 0 ≤ L) : volume (cube d L) = ENNReal.ofReal (L ^ d) := by
   simp [cube, Real.volume_pi_Ico, ENNReal.ofReal_pow hL]
 
