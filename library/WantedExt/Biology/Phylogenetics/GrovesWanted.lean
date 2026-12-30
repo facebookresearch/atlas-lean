@@ -104,13 +104,4 @@ Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
 public theorem_wanted isGrove_of_isTwoOverlapGrove {S : Finset (Finset α)}
     (hS : IsTwoOverlapGrove S) : IsGrove S
 
-/-- If two 2-overlap groves have a taxon set in common, the 2-overlap graph of their union
-is connected.
-
-Source: [M. Fischer, *Mathematical aspects of phylogenetic groves*
-(Theorem 3.18)][fischer2011groves] (not read; unverified). -/
-public theorem_wanted IsTwoOverlapGrove.union {A B : Finset (Finset α)}
-    (hA : IsTwoOverlapGrove A) (hB : IsTwoOverlapGrove B) (h : (A ∩ B).Nonempty) :
-    IsTwoOverlapGrove (A ∪ B)
-
 end Domains.Biology.Phylogenetics.Groves
