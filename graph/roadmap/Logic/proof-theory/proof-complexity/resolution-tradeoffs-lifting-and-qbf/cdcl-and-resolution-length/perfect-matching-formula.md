@@ -10,16 +10,16 @@ So the clauses are required at the left and at the right vertices alike. An assi
 ## Depends on
 
 - [CNF formula](../../../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md)
-- [Perfect Matching](../../../../../GraphTheory/matchings-and-flows/matching-polytope/perfect-matching.md)
+- [Neighbourhoods](neighbourhoods.md): each left vertex specifies its set of right neighbours.
+- [Edge variables](edge-variable.md): restrict the pair encoding to edges of $G$.
+- [Functional pigeonhole CNF](functional-pigeonhole-cnf.md): left existence (1.1a) and exclusion at right and left vertices (1.1b) and (1.1c); right existence (1.1d) completes the formula.
+- [Labelled perfect matching](../../../../../GraphTheory/matchings-and-flows/matching-polytope/is-labelled-perfect-matching.md): use the two endpoints of each edge in $E$.
 
 ## Proof depends on
 
-- [CNF formula](../../../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md), for the satisfaction of a conjunction of clauses, used in the description of the satisfying assignments
-- [Perfect Matching](../../../../../GraphTheory/matchings-and-flows/matching-polytope/perfect-matching.md), for perfect matchings, whose edges match each vertex to exactly one other, so that a perfect matching of a bipartite graph is a bijection between its two sides
-
-## Expansion
-
-First compare the definition with the clauses (1.1a)–(1.1d) of the cited article.
+- [Satisfaction of a CNF formula](../../../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-3.md): all clauses must hold.
+- [Satisfaction of a clause](../../../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-2.md): only values on edge variables matter.
+- [Perfect matching by incident edge counts](../../../../../GraphTheory/matchings-and-flows/matching-polytope/is-labelled-perfect-matching-iff-card-in.md): the graph has no loops.
 
 ## Related topics
 
