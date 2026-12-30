@@ -550,10 +550,26 @@ Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, a
 (unrefereed preprint), §4, p. 5. -/
 theorem zsf (x : ℕ → Bool)
     (h : ∀ i < 15, (∑ j ∈ Finset.range 76, fx x i j) % 6 = 0) : ∀ j < 76, x j = false := by
-  have hs : ∀ i < 15, (∑ b ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x i (19 * b + k) +
-      ∑ j ∈ Finset.range 4, fx x i (57 + j) + ∑ j ∈ Finset.range 4, fx x i (61 + j) +
-      ∑ j ∈ Finset.range 11, fx x i (65 + j)) % 6 = 0 := by
-    intro i hi; rw [← split76 (fx x i)]; exact h i hi
+  let count (a n : ℕ) := ((Finset.range n).filter fun k => x (a + k)).card
+  have count_le (a n : ℕ) : count a n ≤ n :=
+    (Finset.card_filter_le _ _).trans_eq (Finset.card_range n)
+  have count_zero (a n : ℕ) (hz : count a n = 0) : ∀ k < n, x (a + k) = false := by
+    simpa using Finset.card_filter_eq_zero_iff.mp hz
+  have hs (i : ℕ) (hi : i < 15) :
+      (∑ b ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x i (19 * b + k) +
+        (if i = 12 then count 57 4 else 0) + (if i = 13 then count 61 4 else 0) +
+        ∑ j ∈ Finset.range 11, fx x i (65 + j)) % 6 = 0 := by
+    have hunit (a c : ℕ) (hrow : ∀ k < 4, sp (a + k) i = if i = c then 1 else 0) :
+        ∑ k ∈ Finset.range 4, fx x i (a + k) = if i = c then count a 4 else 0 := by
+      split_ifs with he
+      · unfold count
+        rw [Finset.card_filter]
+        exact Finset.sum_congr rfl fun k hk => by
+          rw [fx, hrow k (Finset.mem_range.mp hk), ite_eq_left he]
+      · exact seg_zero x _ _ _ fun k hk => by simp [hrow k hk, he]
+    have h0 := h i hi
+    rwa [split76, hunit 57 12 (fun k hk => f1_row k hk i hi),
+      hunit 61 13 (fun k hk => f2_row k hk i hi)] at h0
   -- the three block coordinates systems
   have hblk : ∀ b < 3, ∀ d < 4,
       (∑ k ∈ Finset.range 19, fx x (4 * b + d) (19 * b + k) +
@@ -566,75 +582,37 @@ theorem zsf (x : ℕ → Bool)
       intro b' hb' hne
       exact seg_zero x _ _ _ (fun k hk => wt_zero b' (Finset.mem_range.mp hb') k hk _ (by omega)
         (by omega))
-    have hF1 : ∑ j ∈ Finset.range 4, fx x (4 * b + d) (57 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f1_row k hk _ (by omega)]; simp; omega)
-    have hF2 : ∑ j ∈ Finset.range 4, fx x (4 * b + d) (61 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f2_row k hk _ (by omega)]; simp; omega)
-    rw [hW, hF1, hF2] at h0
-    simpa using h0
-  have hF0 : (∑ k ∈ Finset.range 4, fx x 12 (57 + k) +
-      ∑ k ∈ Finset.range 11, fx x 12 (65 + k)) % 6 = 0 := by
-    have h0 := hs 12 (by omega)
-    have hW : ∑ b' ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x 12 (19 * b' + k) = 0 :=
-      Finset.sum_eq_zero (fun b' hb' => seg_zero x _ _ _ (fun k hk =>
-        wt_zero b' (Finset.mem_range.mp hb') k hk _ (by omega)
-          (by have := Finset.mem_range.mp hb'; omega)))
-    have hF2 : ∑ j ∈ Finset.range 4, fx x 12 (61 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f2_row k hk _ (by omega)]; simp)
-    rw [hW, hF2] at h0
-    simpa using h0
-  have hF1 : (∑ k ∈ Finset.range 4, fx x 13 (61 + k) +
-      ∑ k ∈ Finset.range 11, fx x 13 (65 + k)) % 6 = 0 := by
-    have h0 := hs 13 (by omega)
-    have hW : ∑ b' ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x 13 (19 * b' + k) = 0 :=
-      Finset.sum_eq_zero (fun b' hb' => seg_zero x _ _ _ (fun k hk =>
-        wt_zero b' (Finset.mem_range.mp hb') k hk _ (by omega)
-          (by have := Finset.mem_range.mp hb'; omega)))
-    have hF1 : ∑ j ∈ Finset.range 4, fx x 13 (57 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f1_row k hk _ (by omega)]; simp)
-    rw [hW, hF1] at h0
-    simpa using h0
-  have hU : (∑ k ∈ Finset.range 11, fx x 14 (65 + k)) % 6 = 0 := by
-    have h0 := hs 14 (by omega)
-    have hW : ∑ b' ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x 14 (19 * b' + k) = 0 :=
-      Finset.sum_eq_zero (fun b' hb' => seg_zero x _ _ _ (fun k hk =>
-        wt_zero b' (Finset.mem_range.mp hb') k hk _ (by omega)
-          (by have := Finset.mem_range.mp hb'; omega)))
-    have hF1 : ∑ j ∈ Finset.range 4, fx x 14 (57 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f1_row k hk _ (by omega)]; simp)
-    have hF2 : ∑ j ∈ Finset.range 4, fx x 14 (61 + j) = 0 :=
-      seg_zero x _ _ _ (fun k hk => by rw [f2_row k hk _ (by omega)]; simp)
-    rw [hW, hF1, hF2] at h0
-    simpa using h0
+    simpa [hW, show 4 * b + d ≠ 12 by omega, show 4 * b + d ≠ 13 by omega] using h0
   -- the mask of the selection on the u-terms
   let m : ℕ := mk (fun k => x (65 + k)) 11
   have hm : ∀ k < 11, m.testBit k = x (65 + k) := by
     intro k hk; simp [m, mk_testBit, hk]
   have hm2 : m < 2048 := by
     have := mk_lt (fun k => x (65 + k)) 11; simpa using this
-  have hcU : ∑ k ∈ Finset.range 11, fx x 14 (65 + k) = popc m := by
-    unfold popc
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hk := Finset.mem_range.mp hk
-    simp [fx, hm k hk, u_one k hk]
-  have hufs0 : ufs 0 m = ∑ k ∈ Finset.range 11, fx x 12 (65 + k) := by
-    unfold ufs
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp [fx, hm k (Finset.mem_range.mp hk)]
-  have hufs1 : ufs 1 m = ∑ k ∈ Finset.range 11, fx x 13 (65 + k) := by
-    unfold ufs
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp [fx, hm k (Finset.mem_range.mp hk)]
-  have hle : ∀ (p : ℕ → Prop) [DecidablePred p] (n : ℕ),
-      (∑ k ∈ Finset.range n, if p k then 1 else 0) ≤ n := by
-    intro p _ n
-    calc (∑ k ∈ Finset.range n, if p k then 1 else 0) ≤ ∑ k ∈ Finset.range n, 1 :=
-          Finset.sum_le_sum (fun k _ => by split_ifs <;> simp)
-      _ = n := by simp
-  have hpopc_le : popc m ≤ 11 := by unfold popc; exact hle (fun k => m.testBit k = true) 11
+  -- Only the unit vectors and the final eleven terms contribute to coordinates 12–14.
+  have htail (d : ℕ) (hd : d < 3) :
+      ((if d = 0 then count 57 4 else 0) + (if d = 1 then count 61 4 else 0) +
+        ufs d m) % 6 = 0 := by
+    have hW : ∑ b ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x (12 + d) (19 * b + k) = 0 := by
+      apply Finset.sum_eq_zero
+      intro b hb
+      have hb := Finset.mem_range.mp hb
+      exact seg_zero x _ _ _ fun k hk => wt_zero b hb k hk _ (by omega) (by omega)
+    have hufs : ∑ k ∈ Finset.range 11, fx x (12 + d) (65 + k) = ufs d m := by
+      unfold ufs
+      exact Finset.sum_congr rfl fun k hk => by simp [fx, hm k (Finset.mem_range.mp hk)]
+    simpa [hW, hufs, show 12 + d = 13 ↔ d = 1 by omega] using hs (12 + d) (by omega)
+  have hF0 : (count 57 4 + ufs 0 m) % 6 = 0 := by simpa using htail 0 (by decide)
+  have hF1 : (count 61 4 + ufs 1 m) % 6 = 0 := by simpa using htail 1 (by decide)
+  have hU : popc m % 6 = 0 := by
+    have hu : ufs 2 m = popc m := by
+      unfold ufs popc
+      exact Finset.sum_congr rfl fun k hk => by rw [u_one k (Finset.mem_range.mp hk)]
+    simpa [hu] using htail 2 (by decide)
+  have hpopc : popc m = count 65 11 := by
+    unfold popc count
+    rw [Finset.card_filter]
+    exact Finset.sum_congr rfl fun k hk => by rw [hm k (Finset.mem_range.mp hk)]
   -- block equations
   have hblock : ∀ b < 3, sumc wt (fun k => x (19 * b + k)) 19 = negc (usum b m) := by
     intro b hb
@@ -649,34 +627,11 @@ theorem zsf (x : ℕ → Bool)
     simp only [add_zero] at e0
     exact negc_eq _ _ (sumc_lt wt (fun k => x (19 * b + k)) 19) (dd _ _ _ _ a0 u0 e0)
       (dd _ _ _ _ a1 u1 e1) (dd _ _ _ _ a2 u2 e2) (dd _ _ _ _ a3 u3 e3)
-  have hf1 : ∀ k < 4, fx x 12 (57 + k) = if x (57 + k) then 1 else 0 := by
-    intro k hk; simp [fx, f1_row k hk 12 (by omega)]
-  have hf2 : ∀ k < 4, fx x 13 (61 + k) = if x (61 + k) then 1 else 0 := by
-    intro k hk; simp [fx, f2_row k hk 13 (by omega)]
-  have hS1le : ∑ k ∈ Finset.range 4, fx x 12 (57 + k) ≤ 4 := by
-    calc _ ≤ ∑ k ∈ Finset.range 4, 1 := Finset.sum_le_sum (fun k hk => by
-          rw [hf1 k (Finset.mem_range.mp hk)]; split_ifs <;> simp)
-      _ = 4 := by simp
-  have hS2le : ∑ k ∈ Finset.range 4, fx x 13 (61 + k) ≤ 4 := by
-    calc _ ≤ ∑ k ∈ Finset.range 4, 1 := Finset.sum_le_sum (fun k hk => by
-          rw [hf2 k (Finset.mem_range.mp hk)]; split_ifs <;> simp)
-      _ = 4 := by simp
-  have hcU6 : popc m = 0 ∨ popc m = 6 := by
-    have := hU; rw [hcU] at this; exact pc6 _ hpopc_le this
-  rcases hcU6 with h0 | h6
+  rcases pc6 _ (hpopc.le.trans (count_le 65 11)) hU with h0 | h6
   · -- no u-term selected
-    have hu : ∀ k < 11, x (65 + k) = false := by
-      intro k hk
-      have h0' : ∑ k ∈ Finset.range 11, fx x 14 (65 + k) = 0 := by rw [hcU]; exact h0
-      have := (Finset.sum_eq_zero_iff.mp h0') k (Finset.mem_range.mpr hk)
-      simpa [fx, u_one k hk] using this
-    have usum0 : ∀ b, usum b m = 0 := by
-      intro b
-      unfold usum
-      apply sumc_zero
-      intro k hk
-      show m.testBit k = false
-      rw [hm k hk]; exact hu k hk
+    have hu := count_zero 65 11 (hpopc.symm.trans h0)
+    have hbits (k : ℕ) (hk : k < 11) : m.testBit k = false := (hm k hk).trans (hu k hk)
+    have usum0 (b : ℕ) : usum b m = 0 := sumc_zero _ _ _ hbits
     have hblk0 : ∀ b < 3, ∀ k < 19, x (19 * b + k) = false := by
       intro b hb k hk
       by_contra hne
@@ -685,20 +640,11 @@ theorem zsf (x : ℕ → Bool)
       have := nmask_sound wt (fun k => x (19 * b + k)) 19 hne' (fun j hj => wt_lt j hj)
       rw [hblock b hb, usum0 b, negc_zero, wt_nz] at this
       exact absurd this (by decide)
-    have hF1z : ∀ k < 4, x (57 + k) = false := by
-      have hV : ∑ k ∈ Finset.range 11, fx x 12 (65 + k) = 0 :=
-        Finset.sum_eq_zero (fun k hk => by simp [fx, hu k (Finset.mem_range.mp hk)])
-      have hS : ∑ k ∈ Finset.range 4, fx x 12 (57 + k) = 0 := zero_of _ _ hS1le hV hF0
-      intro k hk
-      have := (Finset.sum_eq_zero_iff.mp hS) k (Finset.mem_range.mpr hk)
-      simpa [fx, f1_row k hk 12 (by omega)] using this
-    have hF2z : ∀ k < 4, x (61 + k) = false := by
-      have hV : ∑ k ∈ Finset.range 11, fx x 13 (65 + k) = 0 :=
-        Finset.sum_eq_zero (fun k hk => by simp [fx, hu k (Finset.mem_range.mp hk)])
-      have hS : ∑ k ∈ Finset.range 4, fx x 13 (61 + k) = 0 := zero_of _ _ hS2le hV hF1
-      intro k hk
-      have := (Finset.sum_eq_zero_iff.mp hS) k (Finset.mem_range.mpr hk)
-      simpa [fx, f2_row k hk 13 (by omega)] using this
+    have hV (d : ℕ) : ufs d m = 0 := by
+      unfold ufs
+      exact Finset.sum_eq_zero fun k hk => by simp [hbits k (Finset.mem_range.mp hk)]
+    have hF1z := count_zero 57 4 (zero_of _ _ (count_le 57 4) (hV 0) hF0)
+    have hF2z := count_zero 61 4 (zero_of _ _ (count_le 61 4) (hV 1) hF1)
     intro j hj
     by_cases h1 : j < 57
     · have := hblk0 (j / 19) (by omega) (j % 19) (Nat.mod_lt _ (by omega))
@@ -718,8 +664,8 @@ theorem zsf (x : ℕ → Bool)
       intro b hb
       rw [← hblock b hb]
       exact rmask_sound wt _ 19
-    have hu0 : ufs 0 m % 6 ≠ 1 := by rw [hufs0]; exact ufs_ne _ _ hS1le hF0
-    have hu1 : ufs 1 m % 6 ≠ 1 := by rw [hufs1]; exact ufs_ne _ _ hS2le hF1
+    have hu0 := ufs_ne _ _ (count_le 57 4) hF0
+    have hu1 := ufs_ne _ _ (count_le 61 4) hF1
     have r0 := r 0 (by omega)
     have r1 := r 1 (by omega)
     have r2 := r 2 (by omega)
