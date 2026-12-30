@@ -144,13 +144,12 @@ end YangChen
 
 open YangChen
 
-set_option linter.unusedVariables false in
 /-- **Inverse theorem for bounded subsequence sums of nonnegative sequences containing zero.** Let
 $m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
 $A = \{a_0, a_1, \dots, a_m\}$, let $t_0, t_1, \dots, t_m$ be positive integers, let
 $\mathcal{A}$ be the sequence in which each $a_i$ occurs $t_i$ times, and let
 $h = t_0 + t_1 + \dots + t_m$. Let $\alpha, \beta$ be natural numbers with
-$1 \le \alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
+$\alpha \le h - 2$, $\beta \le h - 2$ and $\alpha + \beta \le h - 1$, put
 $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$, and write $E$ for the equality
 $|\Sigma^\beta_\alpha(\mathcal{A})| = L(\bar r, h - \beta)$, where $L$ is the Yang–Chen bound.
 For an integer $e$ and a set $X$ write $e \cdot X = \{e x : x \in X\}$. Then:
@@ -162,11 +161,12 @@ if $A = e \cdot \{0, 1, 2, 3\}$ for some integer $e > 0$;
 (c) if $m \ge 4$, then $E$ holds if and only if $A = e \cdot \{0, 1, \dots, m\}$ for some integer
 $e > 0$.
 
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 18 (`integers-2024-A116-thm-18`). -/
+Source: derived here for $\alpha = 0$; the case $\alpha \ge 1$ is Raj Kumar Mistri, *Subset and
+Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24 (2024), Article A116, Theorem 18
+(`integers-2024-A116-thm-18`). -/
 public theorem boundedSubsequenceSums_inverse_of_nonneg_zero {m : ℕ} (hm : 2 ≤ m)
     (b : Fin m → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) (t : Fin (m + 1) → ℕ)
-    (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα : 1 ≤ α) (hα2 : α + 2 ≤ h)
+    (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ) (hα2 : α + 2 ≤ h)
     (hβ : β + 2 ≤ h) (hαβ : α + β + 1 ≤ h) :
     (m = 2 → t ⟨1, Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.le_succ_of_le hm)⟩ = 1 →
       ((boundedSubsequenceSums α β

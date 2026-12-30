@@ -48,14 +48,14 @@ namespace EarthScience.CircumpolarEddySaturationTest
 example : (6 : ℝ) = 1 * 1 * 2 ^ 2 * 3 / (2 * 1 * |(-1 : ℝ)|) :=
   (circumpolar_eddy_saturation (H := 2) (L := 3) (N := 1) (f := -1) (α₂ := 1) (lam := 1)
     (s := 1) (J := 1) (T := 6) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
 
 /-- Two equilibria with the eddy energies `J = 1` and `J = 5` and the same parameters have the
 same transport. -/
 example (T' : ℝ) (hT' : T' = 3 * 2 * (2 * 1 / 2)) : T' = 6 :=
   (circumpolar_eddy_saturation (H := 2) (L := 3) (N := 1) (f := -1) (α₂ := 1) (lam := 1)
     (s := 1) (J := 1) (T := 6) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
     1 5 T' (by norm_num) hT' (by norm_num)
 
 /-! ### B. The eddy energy must be positive -/

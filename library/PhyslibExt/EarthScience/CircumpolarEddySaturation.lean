@@ -53,20 +53,20 @@ namespace EarthScience
 the width $L$ and the uniform buoyancy frequency $N$ be positive, let the constant Coriolis
 parameter $f$ be negative, and let $s$ be the uniform vertical shear of the zonal current, with
 zero velocity at the bottom, so that the zonal volume transport is $T = LH(Hs/2)$. Let $J > 0$
-be the eddy energy integrated over depth, $0 < \alpha_2 \le 1$ the coefficient of energy
-production and $\lambda > 0$ (the argument `lam`) the damping rate of the eddy energy. If
+be the eddy energy integrated over depth, $\alpha_2 > 0$ the coefficient of energy production,
+and $\lambda \in \mathbb{R}$ (the argument `lam`) the damping rate of the eddy energy. If
 production balances dissipation, $\alpha_2 (|f|/N) s J = \lambda J$, then the transport is
 $T = \lambda N H^2 L / (2 \alpha_2 |f|)$, and every other such equilibrium $(s', J', T')$ with
 $J' > 0$ and the same $H$, $L$, $N$, $f$, $\lambda$ and $\alpha_2$ has the same transport
-$T' = T$. The bound $\alpha_2 \le 1$ and the positivity of $\lambda$ are assumptions of the
-model; the conclusion does not use them.
+$T' = T$. The physical model assumes $\alpha_2 \le 1$ and $\lambda > 0$; the algebraic balance
+identity holds for all $\alpha_2 > 0$ and $\lambda \in \mathbb{R}$.
 
 Source: D. P. Marshall, M. H. P. Ambaum, J. R. Maddison, D. R. Munday and L. Novak, *Eddy
 saturation and frictional control of the Antarctic Circumpolar Current*, Geophysical Research
 Letters 44 (2017), §2, pp. 286–288, equations (4)–(7) and the discussion following (7)
 (not read; unverified). -/
 theorem circumpolar_eddy_saturation {H L N f α₂ lam s J T : ℝ} (hH : 0 < H) (hL : 0 < L)
-    (hN : 0 < N) (hf : f < 0) (hJ : 0 < J) (hα₂ : 0 < α₂) (_hα₂one : α₂ ≤ 1) (_hlam : 0 < lam)
+    (hN : 0 < N) (hf : f < 0) (hJ : 0 < J) (hα₂ : 0 < α₂)
     (hT : T = L * H * (H * s / 2)) (hbal : α₂ * (|f| / N) * s * J = lam * J) :
     T = lam * N * H ^ 2 * L / (2 * α₂ * |f|) ∧
       ∀ s' J' T' : ℝ, 0 < J' → T' = L * H * (H * s' / 2) →
