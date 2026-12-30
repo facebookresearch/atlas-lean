@@ -10,7 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 import MathlibExt.InformationTheory.ConditionalMutualInformation
-import WantedExt.InformationTheory.HammingJohnsonVariationalRateWanted
+import MathlibExt.InformationTheory.HammingJohnsonRates
 
 /-!
 # Binary Fano inequality
