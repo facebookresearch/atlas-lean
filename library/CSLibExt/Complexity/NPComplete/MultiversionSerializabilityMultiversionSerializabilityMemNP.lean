@@ -11,13 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiversionSerializabilityDefs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import MathlibExt.Computability.TuringMachine.Composition
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Perm.Basic
 
@@ -34,12 +31,9 @@ Transactions without actions can be inserted into the serial order after verific
 namespace MetaMathlibExt.Complexity.NPComplete.MultiversionSerializability
 
 open MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding.StreamScan
+open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open Computability (decodeNat encodeNat)
+open Cslib.Complexity.PolyTimeKit (size_le_self)
 
 private theorem getD_at {α : Type} {l : List α} {d : α} {p : ℕ} (hp : p < l.length) :
     l.getD p d = l[p] :=
@@ -132,290 +126,6 @@ private theorem standard_interpretation (S : Schedule) : IsInterpretation S (sta
   intro p _ _ q h
   obtain ⟨hq, hw, -⟩ := last_iff.mp h
   exact ⟨hq, by simpa using hw⟩
-
-/-! ## Polynomial tests on framed records -/
-
-private theorem polyId : IsPolyTime (id : Bits → Bits) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-private theorem decode_packed {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {c b : Bits} {a : α} {v : β} (hc : bitDecode c = some a) (hb : bitDecode b = some v) :
-    bitDecode (delimit c ++ b) = some (a, v) := by
-  change (match undelimit (delimit c ++ b) with
-          | none => none
-          | some (p, r) =>
-            match bitDecode (α := α) p, bitDecode (α := β) r with
-            | some a, some b => some (a, b)
-            | _, _ => none) = _
-  rw [undelimit_delimit]
-  simp [hc, hb]
-
-private structure MapCode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (f : α → β) where
-  run : Bits → Bits
-  poly : IsPolyTime run
-  valid : ∀ {s a}, bitDecode s = some a → bitDecode (run s) = some (f a)
-
-private structure CheckCode {α : Type} [BitstringEncoding α] (P : α → Prop) where
-  run : Bits → Bool
-  poly : IsPolyTime run
-  valid : ∀ {s a}, bitDecode s = some a → (run s = true ↔ P a)
-
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def MapCode.input : MapCode (id : α → α) :=
-  ⟨id, polyId, id⟩
-
-private def MapCode.const (b : β) : MapCode (fun _ : α => b) :=
-  ⟨fun _ => bitEncode b, polyConst _, fun _ => bitDecode_bitEncode b⟩
-
-private def MapCode.first {f : α → β × γ} (hf : MapCode f) :
-    MapCode (fun a => (f a).1) :=
-  ⟨fun s => firstFrame (hf.run s), hf.poly.comp polyFirstFrame,
-    fun h => (decode_pair_fields (hf.valid h)).1⟩
-
-private def MapCode.rest {f : α → β × γ} (hf : MapCode f) :
-    MapCode (fun a => (f a).2) :=
-  ⟨fun s => afterFrame (hf.run s), hf.poly.comp polyAfterFrame,
-    fun h => (decode_pair_fields (hf.valid h)).2⟩
-
-private def MapCode.plus {f g : α → ℕ} (hf : MapCode f) (hg : MapCode g) :
-    MapCode (fun a => f a + g a) := by
-  refine ⟨fun s => encodeNat (decodeNat (hf.run s) + decodeNat (hg.run s)),
-    polyEncodeAdd hf.poly hg.poly, ?_⟩
-  intro s a ha
-  have h₁ : decodeNat (hf.run s) = f a := Option.some.inj (hf.valid ha)
-  have h₂ : decodeNat (hg.run s) = g a := Option.some.inj (hg.valid ha)
-  rw [h₁, h₂]
-  exact bitDecode_bitEncode _
-
-private def CheckCode.truth : CheckCode (fun _ : α => True) :=
-  ⟨fun _ => true, (polyConst [true]).comp (polyHead polyId), fun _ => by simp⟩
-
-private def CheckCode.neg {P : α → Prop} (hP : CheckCode P) :
-    CheckCode (fun a => ¬ P a) :=
-  ⟨fun s => !hP.run s, polyNotB hP.poly, fun h => by
-    have e := hP.valid h
-    cases hrun : hP.run _ <;> simp_all⟩
-
-private def CheckCode.conj {P Q : α → Prop} (hP : CheckCode P) (hQ : CheckCode Q) :
-    CheckCode (fun a => P a ∧ Q a) :=
-  ⟨fun s => hP.run s && hQ.run s, combine Bool.and hP.poly hQ.poly, fun h => by
-    rw [Bool.and_eq_true, hP.valid h, hQ.valid h]⟩
-
-private def CheckCode.disj {P Q : α → Prop} (hP : CheckCode P) (hQ : CheckCode Q) :
-    CheckCode (fun a => P a ∨ Q a) :=
-  ⟨fun s => hP.run s || hQ.run s, combine Bool.or hP.poly hQ.poly, fun h => by
-    rw [Bool.or_eq_true, hP.valid h, hQ.valid h]⟩
-
-private def CheckCode.implies {P Q : α → Prop} (hP : CheckCode P) (hQ : CheckCode Q) :
-    CheckCode (fun a => P a → Q a) := by
-  classical
-  have h := hP.neg.disj hQ
-  exact ⟨h.run, h.poly, fun hd => (h.valid hd).trans (by tauto)⟩
-
-private def CheckCode.flag {f : α → Bool} (hf : MapCode f) :
-    CheckCode (fun a => f a = true) :=
-  ⟨fun s => (hf.run s).headD false, polyHead hf.poly, fun h => by
-    rw [bool_eq_of_decode (hf.valid h)]
-    rfl⟩
-
-private def CheckCode.eqNat {f g : α → ℕ} (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => f a = g a) :=
-  ⟨fun s => decide (decodeNat (hf.run s) = decodeNat (hg.run s)), polyNatEq hf.poly hg.poly,
-    fun h => by
-      rw [decide_eq_true_eq, Option.some.inj (hf.valid h), Option.some.inj (hg.valid h)]⟩
-
-private def CheckCode.ltNat {f g : α → ℕ} (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => f a < g a) :=
-  ⟨fun s => decide (decodeNat (hf.run s) < decodeNat (hg.run s)), polyNatLt hf.poly hg.poly,
-    fun h => by
-      rw [decide_eq_true_eq, Option.some.inj (hf.valid h), Option.some.inj (hg.valid h)]⟩
-
-private def CheckCode.all {f : α → List β} {P : α × β → Prop}
-    (hf : MapCode f) (hp : CheckCode P) : CheckCode (fun a => ∀ b ∈ f a, P (a, b)) := by
-  refine ⟨fun s => allF (fun c b => hp.run (delimit c ++ b)) s (hf.run s), ?_, ?_⟩
-  · apply polyAllF _ polyId hf.poly
-    exact (polyPack polyFirstFrame polyAfterFrame).comp hp.poly
-  · intro s a ha
-    classical
-    rw [allF_decode (Q := fun b => decide (P (a, b))) (hf.valid ha), List.all_eq_true]
-    · simp
-    · intro b v hb
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, hp.valid (decode_packed ha hb)]
-
-private def CheckCode.any {f : α → List β} {P : α × β → Prop}
-    (hf : MapCode f) (hp : CheckCode P) : CheckCode (fun a => ∃ b ∈ f a, P (a, b)) := by
-  classical
-  let h := (CheckCode.all hf hp.neg).neg
-  exact ⟨h.run, h.poly, fun hd => (h.valid hd).trans (by push Not; rfl)⟩
-
-private def CheckCode.zip {f : α → List β} {g : α → List γ} {P : α × β × γ → Prop}
-    (hf : MapCode f) (hg : MapCode g) (hp : CheckCode P) :
-    CheckCode (fun a => List.Forall₂ (fun b c => P (a, b, c)) (f a) (g a)) := by
-  refine ⟨fun s => all2 (fun c b d => hp.run (delimit c ++ (delimit b ++ d)))
-    s (hf.run s) (hg.run s), ?_, ?_⟩
-  · apply polyAll2 _ polyId hf.poly hg.poly
-    exact (polyPack polyFirstFrame
-      (polyPack (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame))).comp
-      hp.poly
-  · intro s a ha
-    classical
-    rw [all2_decode (Q := fun b c => decide (P (a, b, c))) (hf.valid ha) (hg.valid ha),
-      List.forall₂_iff_zip, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-    · simp
-    · intro b c u v hb hc
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, hp.valid (decode_packed ha (decode_packed hb hc))]
-
-end
-
-private theorem decode_frameList {α : Type} [BitstringEncoding α] {xs : List Bits} {as : List α}
-    (h : List.Forall₂ (fun s a => bitDecode s = some a) xs as) :
-    bitDecode (xs.map delimit).flatten = some as := by
-  change (undelimitBlocks (xs.map delimit).flatten).bind (List.mapM bitDecode) = _
-  rw [undelimitBlocks_flatten_delimit]
-  exact List.mapM_eq_some_iff_forall₂.mpr h
-
-private theorem decoded_frames {α : Type} [BitstringEncoding α] {raw : Bits} {as : List α}
-    (h : bitDecode raw = some as) :
-    ∃ xs : List Bits, raw = (xs.map delimit).flatten ∧
-      List.Forall₂ (fun s a => bitDecode s = some a) xs as := by
-  change (undelimitBlocks raw).bind (List.mapM bitDecode) = _ at h
-  obtain ⟨xs, hx, ha⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨xs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hx,
-    List.mapM_eq_some_iff_forall₂.mp ha⟩
-
-private def filterState (ctx pending kept : Bits) : Bits :=
-  delimit ctx ++ (delimit pending ++ kept)
-
-private def filterStep (test : Bits → Bool) (s : Bits) : Bits :=
-  let ctx := firstFrame s
-  let xs := firstFrame (afterFrame s)
-  let out := afterFrame (afterFrame s)
-  if (undelimit xs).isSome then
-    filterState ctx (afterFrame xs)
-      (if test (delimit ctx ++ firstFrame xs) then out ++ delimit (firstFrame xs) else out)
-  else s
-
-private theorem filterStep_poly {test : Bits → Bool} (ht : IsPolyTime test) :
-    IsPolyTime (filterStep test) := by
-  have hx := polyAfterFrame.comp polyFirstFrame
-  have ho := polyAfterFrame.comp polyAfterFrame
-  have hb := hx.comp polyFirstFrame
-  exact polyIte (hx.comp polyUndelimitIsSome)
-    (polyPack polyFirstFrame (polyPack (hx.comp polyAfterFrame)
-      (polyIte ((polyPack polyFirstFrame hb).comp ht)
-        (polyAppend ho (hb.comp polyDelimit)) ho))) polyId
-
-private theorem filterStep_bound (test : Bits → Bool) (s : Bits) :
-    (filterStep test s).length ≤ s.length + 3 := by
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (firstFrame (afterFrame s))
-  unfold filterStep
-  dsimp only
-  split
-  · split <;> simp only [filterState, List.length_append, length_delimit] <;> omega
-  · omega
-
-private theorem filterStep_run (test : Bits → Bool) (ctx : Bits) (xs : List Bits) (out : Bits)
-    (fuel : ℕ) (h : xs.length ≤ fuel) :
-    (filterStep test)^[fuel] (filterState ctx (xs.map delimit).flatten out) =
-      filterState ctx []
-        (out ++ ((xs.filter fun x => test (delimit ctx ++ x)).map delimit).flatten) := by
-  induction xs generalizing fuel out with
-  | nil =>
-    have he : filterStep test (filterState ctx [] out) = filterState ctx [] out := by
-      simp [filterStep, filterState, undelimit]
-    simpa using (Function.iterate_fixed (n := fuel) he)
-  | cons x xs ih =>
-    obtain ⟨fuel, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by simp at h; omega : fuel ≠ 0)
-    rw [Function.iterate_succ_apply]
-    simp only [List.map_cons, List.flatten_cons, filterState, filterStep, firstFrame_delimit,
-      afterFrame_delimit, undelimit_delimit, Option.isSome_some, ↓reduceIte]
-    change (filterStep test)^[fuel] (filterState ctx (xs.map delimit).flatten
-      (if test (delimit ctx ++ x) then out ++ delimit x else out)) = _
-    rw [ih _ _ (by simpa using h)]
-    cases hb : test (delimit ctx ++ x) <;>
-      simp [filterState, List.map_cons, List.flatten_cons, hb, List.append_assoc]
-
-private def filterRaw (test : Bits → Bool) (s : Bits) : Bits :=
-  afterFrame (afterFrame ((filterStep test)^[(bitEncode s).length + 1] s))
-
-private theorem filterRaw_poly {test : Bits → Bool} (ht : IsPolyTime test) :
-    IsPolyTime (filterRaw test) := by
-  apply ((filterStep_poly ht).iterate 9 ?_).comp (polyAfterFrame.comp polyAfterFrame)
-  intro s
-  simp only [length_bitEncode_bits]
-  have := filterStep_bound test s
-  omega
-
-section
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private def MapCode.select {l : α → List β} {P : α × β → Prop} [DecidablePred P]
-    (hl : MapCode l) (hp : CheckCode P) :
-    MapCode (fun a => (l a).filter fun b => decide (P (a, b))) := by
-  refine ⟨fun s => filterRaw hp.run (filterState s (hl.run s) []),
-    (polyPack polyId (polyPack hl.poly (polyConst []))).comp (filterRaw_poly hp.poly), ?_⟩
-  intro s a ha
-  obtain ⟨xs, hx, hr⟩ := decoded_frames (hl.valid ha)
-  rw [hx]
-  unfold filterRaw
-  rw [filterStep_run _ _ _ _ _ (by
-    have := length_le_length_flatten_delimit xs
-    simp only [filterState, length_bitEncode_bits, length_delimit, List.length_append,
-      List.length_nil]
-    omega)]
-  simp only [List.nil_append, filterState, afterFrame_delimit]
-  apply decode_frameList
-  have good (ys : List Bits) (bs : List β)
-      (h : List.Forall₂ (fun t b => bitDecode t = some b) ys bs) :
-      List.Forall₂ (fun t b => bitDecode t = some b)
-        (ys.filter (fun t => hp.run (delimit s ++ t)))
-        (bs.filter (fun b => decide (P (a, b)))) := by
-    induction h with
-    | nil => exact .nil
-    | @cons t b _ _ hb _ ih =>
-      have he : hp.run (delimit s ++ t) = decide (P (a, b)) := Bool.eq_iff_iff.mpr (by
-        rw [decide_eq_true_eq]
-        exact hp.valid (decode_packed ha hb))
-      rw [List.filter_cons, List.filter_cons, he]
-      split
-      · exact .cons hb ih
-      · exact ih
-  exact good _ _ hr
-
-private def MapCode.prepend {f : α → β} {l : α → List β} (hf : MapCode f) (hl : MapCode l) :
-    MapCode (fun a => f a :: l a) := by
-  refine ⟨fun s => delimit (hf.run s) ++ hl.run s, polyPack hf.poly hl.poly, ?_⟩
-  intro s a ha
-  obtain ⟨xs, hx, hr⟩ := decoded_frames (hl.valid ha)
-  rw [hx]
-  exact decode_frameList (.cons (hf.valid ha) hr)
-
-private def MapCode.appendOne {f : α → β} {l : α → List β} (hl : MapCode l) (hf : MapCode f) :
-    MapCode (fun a => l a ++ [f a]) := by
-  refine ⟨fun s => hl.run s ++ delimit (hf.run s), polyAppend hl.poly (hf.poly.comp polyDelimit),
-    ?_⟩
-  intro s a ha
-  obtain ⟨xs, hx, hr⟩ := decoded_frames (hl.valid ha)
-  rw [hx]
-  have happ : ∀ {xs as}, List.Forall₂ (fun s a => bitDecode s = some a) xs as →
-      List.Forall₂ (fun s a => bitDecode s = some a) (xs ++ [hf.run s]) (as ++ [f a]) := by
-    intro ys bs h
-    induction h with
-    | nil => exact .cons (hf.valid ha) .nil
-    | cons h _ ih => exact .cons h ih
-  simpa using decode_frameList (happ hr)
-
-private def MapCode.pair {γ : Type} [BitstringEncoding γ] {f : α → β} {g : α → γ}
-    (hf : MapCode f) (hg : MapCode g) : MapCode (fun a => (f a, g a)) :=
-  ⟨fun s => delimit (hf.run s) ++ hg.run s, polyPack hf.poly hg.poly,
-    fun ha => decode_packed (hf.valid ha) (hg.valid ha)⟩
-
-end
 
 /-! ## Omitting transactions without actions -/
 
@@ -637,47 +347,9 @@ private abbrev schedules (rs : List Row) : Schedule := rs.map rowAct
 private def Numbered (rs : List Row) : Prop :=
   ∀ p (hp : p < rs.length), rowPos rs[p] = p
 
-private def marker (n : ℕ) : Row := (0, (n, 0, false), 0, 0)
-
-private def Adjacent (n : ℕ) (a b : Row) : Prop :=
-  rowTx b = n ∨ (rowTx a = n ∧ rowPos b = 0) ∨
-    (rowTx a ≠ n ∧ rowPos b = rowPos a + 1)
-
-private def NumberCheck (n : ℕ) (rs : List Row) : Prop :=
-  List.Forall₂ (Adjacent n) (marker n :: rs) (rs ++ [marker n])
-
-private theorem numbered_iff (n : ℕ) (rs : List Row)
-    (h : ∀ r ∈ rs, rowTx r < n) : NumberCheck n rs ↔ Numbered rs := by
-  have aux (a : Row) (p : ℕ)
-      (ha : p = if rowTx a = n then 0 else rowPos a + 1) :
-      List.Forall₂ (Adjacent n) (a :: rs) (rs ++ [marker n]) ↔
-        ∀ j (hj : j < rs.length), rowPos rs[j] = p + j := by
-    induction rs generalizing a p with
-    | nil => simp [Adjacent, marker, rowTx, rowAct]
-    | cons b rs ih =>
-      have hne : rowTx b ≠ n := (h b (by simp)).ne
-      have hre := ih (fun r hr => h r (by simp [hr])) b (rowPos b + 1) (by simp [hne])
-      simp only [List.cons_append, List.forall₂_cons, Adjacent, hne, false_or]
-      change (((rowTx a = n ∧ rowPos b = 0) ∨
-        (rowTx a ≠ n ∧ rowPos b = rowPos a + 1)) ∧ _) ↔ _
-      have he : (rowTx a = n ∧ rowPos b = 0) ∨
-          (rowTx a ≠ n ∧ rowPos b = rowPos a + 1) ↔ rowPos b = p := by
-        by_cases e : rowTx a = n <;> simp_all
-      rw [he, hre]
-      constructor
-      · rintro ⟨hb, htail⟩ j hj
-        cases j with
-        | zero => simpa using hb
-        | succ j =>
-          have he := htail j (by simpa using hj)
-          simpa [hb, Nat.add_assoc, Nat.add_comm 1 j] using he
-      · intro h
-        have hb : rowPos b = p := h 0 (by simp)
-        refine ⟨hb, fun j hj => ?_⟩
-        have he : rowPos rs[j] = p + (j + 1) := h (j + 1) (by simpa using hj)
-        rw [hb, he]
-        omega
-  simpa [NumberCheck, Numbered] using aux (marker n) 0 (by simp [marker, rowTx, rowAct])
+private theorem numbered_iff (rs : List Row) :
+    Numbered rs ↔ rs.map rowPos = List.range rs.length := by
+  simp [Numbered, List.ext_getElem_iff]
 
 private theorem mem_of_index {rs : List Row} (h : Numbered rs) {r : Row} (hr : r ∈ rs) :
     ∃ hp : rowPos r < rs.length, rs[rowPos r] = r := by
@@ -721,8 +393,8 @@ private def Root (r : Row) : Prop := rowWrite r = true ∨ rowSrc r = rowPos r
 private def ShapeCheck (rs qs : List Row) (a b : Row) : Prop :=
   (rowWrite a = false ∧ rowWrite b = false ∧ rowVar a = rowVar b) ∨
     (rowWrite a = true ∧ rowWrite b = true ∧ rowTx a = rowTx b ∧
-      List.Forall₂ (fun _ _ => True) (prior rs a) (prior qs b) ∧
-      List.Forall₂ (fun a b => rowClass a = rowClass b) (priorReads rs a) (priorReads qs b))
+      (prior rs a).length = (prior qs b).length ∧
+      (priorReads rs a).map rowClass = (priorReads qs b).map rowClass)
 
 private def FinalWrite (rs : List Row) (a : Row) : Prop :=
   rowWrite a = true ∧
@@ -855,8 +527,8 @@ private theorem id_filter_range {m p : ℕ} (hp : p ≤ m) :
 
 private theorem earlier_rows {rs : List Row} (hn : Numbered rs) {p : ℕ} (hp : p ≤ rs.length) :
     (rs.filter fun r => decide (rowPos r < p)) = rs.take p := by
-  let atRow := fun j => rs.getD j (marker 0)
-  have h := take_indices rs (marker 0) (p := rs.length) le_rfl
+  let atRow := fun j => rs.getD j default
+  have h := take_indices rs default (p := rs.length) le_rfl
   simp only [List.take_length] at h
   calc
     _ = ((List.range rs.length).filter fun j => decide (j < p)).map atRow := by
@@ -865,7 +537,7 @@ private theorem earlier_rows {rs : List Row} (hn : Numbered rs) {p : ℕ} (hp : 
       apply List.filter_congr
       intro j hj
       have hj' := List.mem_range.mp hj
-      change decide (rowPos (rs.getD j (marker 0)) < p) = _
+      change decide (rowPos (rs.getD j default) < p) = _
       rw [getD_at hj', hn j hj']
     _ = _ := by rw [id_filter_range hp]; exact take_indices _ _ hp
 
@@ -891,13 +563,13 @@ private theorem eval_write {rs : List Row} {V : ℕ → Option ℕ} (hn : Number
   rw [Value.app.injEq]
   refine ⟨rfl, rfl, ?_⟩
   unfold priorReads
-  rw [prior_eq hn ha, ← take_indices rs (marker 0) hp.le, List.filter_map, List.filter_map,
+  rw [prior_eq hn ha, ← take_indices rs default hp.le, List.filter_map, List.filter_map,
     List.map_map, List.filter_filter]
   have eqp :
       ((List.range (rowPos a)).filter (fun q =>
         (action (schedules rs) q).1 == (rowAct a).1 && !(action (schedules rs) q).2.2)) =
       ((List.range (rowPos a)).filter (fun q =>
-        !(rowWrite (rs.getD q (marker 0))) && rowTx (rs.getD q (marker 0)) == rowTx a)) := by
+        !(rowWrite (rs.getD q default)) && rowTx (rs.getD q default) == rowTx a)) := by
     apply List.filter_congr
     intro q hq
     have hq' := (List.mem_range.mp hq).trans hp
@@ -956,31 +628,11 @@ private theorem val_alias {rs : List Row} {V : ℕ → Option ℕ} (hn : Numbere
     (values (schedules rs) V).getD (rowPos b) (.init 0)
   rw [← hsrc, getD_at hpv, getD_at hpv]
 
-private theorem map_agree {α β γ : Type} {P : α → β → Prop}
-    {u : List α} {v : List β} {f : α → γ} {g : β → γ} (h : List.Forall₂ P u v)
-    (he : ∀ a ∈ u, ∀ b ∈ v, P a b → f a = g b) : u.map f = v.map g := by
-  induction h with
-  | nil => rfl
-  | cons hab _ ih =>
-    rw [List.map_cons, List.map_cons, he _ (by simp) _ (by simp) hab,
-      ih fun a ha b hb => he a (List.mem_cons_of_mem _ ha) b (List.mem_cons_of_mem _ hb)]
-
-private theorem align_of_map {α β γ : Type} {P : α → β → Prop}
-    {u : List α} {v : List β} {f : α → γ} {g : β → γ} (h : u.map f = v.map g)
-    (he : ∀ a ∈ u, ∀ b ∈ v, f a = g b → P a b) : List.Forall₂ P u v := by
-  induction u generalizing v with
-  | nil => cases v <;> simp_all
-  | cons a u ih =>
-    cases v with
-    | nil => simp at h
-    | cons b v =>
-      obtain ⟨hab, huv⟩ := List.cons.inj h
-      exact .cons (he _ (by simp) _ (by simp) hab)
-        (ih huv fun x hx y hy => he x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy))
-
-private theorem forall₂_true {α β : Type} {as : List α} {bs : List β} :
-    List.Forall₂ (fun _ _ => True) as bs ↔ as.length = bs.length := by
-  simp [List.forall₂_iff_zip]
+private theorem map_agree {α β : Type} {u v : List Row} {f g : Row → α} {h k : Row → β}
+    (he : u.map f = v.map g) (hk : ∀ a ∈ u, ∀ b ∈ v, f a = g b → h a = k b) :
+    u.map h = v.map k := by
+  simp only [List.ext_getElem_iff, List.length_map, List.getElem_map] at he ⊢
+  exact ⟨he.1, fun i hi hj => hk _ (List.getElem_mem hi) _ (List.getElem_mem hj) (he.2 i hi hj)⟩
 
 private def Congruent (rs qs : List Row) : Prop :=
   ∀ a ∈ rs, ∀ b ∈ qs, rowClass a = rowClass b → Root a → Root b → ShapeCheck rs qs a b
@@ -1006,7 +658,7 @@ private theorem class_sound {rs qs : List Row} {V W : ℕ → Option ℕ}
             rw [eval_read hr ha haw hi hV, eval_read hq hb hbw hj hW]
             simp [indicated, ha0, hb0, hx]
           · obtain ⟨haw, hbw, ht, hnum, hargs⟩ := h
-            rw [eval_write hr ha haw, eval_write hq hb hbw, ht, hnum.length_eq]
+            rw [eval_write hr ha haw, eval_write hq hb hbw, ht, hnum]
             congr 1
             apply map_agree hargs
             intro u hu v hv heq
@@ -1108,39 +760,16 @@ private theorem groupCheck_iff {rs : List Row} (h : Numbered rs) :
     have h' := hg _ _ _ hab hbc (by simpa using cp)
     rwa [action_at ap, ae, action_at bp, be, action_at cp, ce] at h'
 
-private def txRows (rs : List Row) (t : ℕ) : List Row :=
-  rs.filter fun r => rowTx r == t
-
-private theorem txRows_actions (rs : List Row) (t : ℕ) :
-    (txRows rs t).map rowAct = txBlock (schedules rs) t := by
-  rw [txBlock, List.filter_map]
-  rfl
-
-private def BlockCheck (rs qs : List Row) (t : ℕ) : Prop :=
-  List.Forall₂ (fun a b => rowAct a = rowAct b) (txRows rs t) (txRows qs t)
-
-private theorem blockCheck_iff {rs qs : List Row} {t : ℕ} :
-    BlockCheck rs qs t ↔ txBlock (schedules rs) t = txBlock (schedules qs) t := by
-  rw [← txRows_actions, ← txRows_actions]
-  exact ⟨fun h => map_agree h (fun _ _ _ _ => id), fun h =>
-    align_of_map h (fun _ _ _ _ => id)⟩
-
 private abbrev Inst := MultiversionSerializabilityInstance
 private abbrev Transcript := Inst × List Row × List Row
 
 private def TraceCheck (n : ℕ) (rs : List Row) : Prop :=
-  (∀ a ∈ rs, rowTx a < n) ∧ NumberCheck n rs ∧ (∀ a ∈ rs, ReadCheck rs a)
+  (∀ a ∈ rs, rowTx a < n) ∧ rs.map rowPos = List.range rs.length ∧ (∀ a ∈ rs, ReadCheck rs a)
 
-private structure Pass (i : Inst) (c : List Row × List Row) : Prop where
-  inputActions : List.Forall₂ (fun a r => a = rowAct r) i.2 c.1
-  inputTrace : TraceCheck i.1 c.1
-  serialTrace : TraceCheck i.1 c.2
-  grouped : GroupCheck c.2
-  inputBlocks : ∀ r ∈ c.1, BlockCheck c.1 c.2 (rowTx r)
-  serialBlocks : ∀ r ∈ c.2, BlockCheck c.1 c.2 (rowTx r)
-  standardReads : ∀ r ∈ c.2, StandardCheck c.2 r
-  equalValues : Congruent c.1 c.2
-  finalWrites : FinalClasses c.1 c.2
+private def Pass (i : Inst) (c : List Row × List Row) : Prop :=
+  i.2 = schedules c.1 ∧ TraceCheck i.1 c.1 ∧ TraceCheck i.1 c.2 ∧ GroupCheck c.2 ∧
+    (∀ r ∈ c.1 ++ c.2, txBlock (schedules c.1) (rowTx r) = txBlock (schedules c.2) (rowTx r)) ∧
+    (∀ r ∈ c.2, StandardCheck c.2 r) ∧ Congruent c.1 c.2 ∧ FinalClasses c.1 c.2
 
 private theorem final_sound {rs qs : List Row} {V W : ℕ → Option ℕ}
     (hn : Numbered rs) (hm : Numbered qs)
@@ -1167,25 +796,20 @@ private theorem final_sound {rs qs : List Row} {V W : ℕ → Option ℕ}
 
 private theorem pass_sound {i : Inst} {c : List Row × List Row} (h : Pass i c) :
     WellFormed i ∧ MultiversionSerializabilityFeasible i := by
-  obtain ⟨halign, ⟨hl, hn, hr⟩, ⟨hk, hm, hq⟩, hg, hbr, hbq, hstd, hclass, hfinal⟩ := h
-  have hs : i.2 = schedules c.1 := by
-    simpa using map_agree (f := id) (g := rowAct) halign (fun _ _ _ _ => id)
-  have hnr := (numbered_iff _ _ hl).mp hn
-  have hnq := (numbered_iff _ _ hk).mp hm
+  obtain ⟨hs, ⟨hl, hn, hr⟩, ⟨hk, hm, hq⟩, hg, hb, hstd, hclass, hfinal⟩ := h
+  have hnr := (numbered_iff _).mpr hn
+  have hnq := (numbered_iff _).mpr hm
   have hblocks (t : ℕ) : txBlock (schedules c.1) t = txBlock (schedules c.2) t := by
-    by_cases ha : ∃ r ∈ c.1, rowTx r = t
+    by_cases ha : ∃ r ∈ c.1 ++ c.2, rowTx r = t
     · obtain ⟨r, hr, rfl⟩ := ha
-      exact blockCheck_iff.mp (hbr r hr)
-    by_cases hb : ∃ r ∈ c.2, rowTx r = t
-    · obtain ⟨r, hr, rfl⟩ := hb
-      exact blockCheck_iff.mp (hbq r hr)
+      exact hb r hr
     · rw [txBlock_empty, txBlock_empty]
       · rintro a ha' he
         obtain ⟨r, hr', rfl⟩ := List.mem_map.mp ha'
-        exact hb ⟨r, hr', he⟩
+        exact ha ⟨r, List.mem_append_right _ hr', he⟩
       · rintro a ha' he
         obtain ⟨r, hr', rfl⟩ := List.mem_map.mp ha'
-        exact ha ⟨r, hr', he⟩
+        exact ha ⟨r, List.mem_append_left _ hr', he⟩
   obtain ⟨ts, ht, hmem, hs'⟩ := schedule_of_blocks ((groupCheck_iff hnq).mp hg) hblocks
   have hcover : ∀ a ∈ (schedules c.1), a.1 ∈ ts := fun a ha =>
     (hmem _).mpr (List.mem_map_of_mem ha)
@@ -1293,7 +917,7 @@ private theorem annotate_check {S : Schedule} {V : ℕ → Option ℕ} {label : 
     intro r hr
     obtain ⟨p, hp, rfl⟩ := annotate_row hr
     exact hb S[p] (List.getElem_mem hp)
-  exact ⟨htx, (numbered_iff _ _ htx).mpr (annotate_numbered S V label), annotate_reads hV⟩
+  exact ⟨htx, (numbered_iff _).mp (annotate_numbered S V label), annotate_reads hV⟩
 
 private theorem compatible_of_equal {rs qs : List Row} {V W : ℕ → Option ℕ}
     (hn : Numbered rs) (hm : Numbered qs) (hi : Indicates rs V) (hj : Indicates qs W)
@@ -1306,8 +930,7 @@ private theorem compatible_of_equal {rs qs : List Row} {V W : ℕ → Option ℕ
   · rw [eval_write hn ha hwa] at he
     by_cases hwb : rowWrite b = true
     · rw [eval_write hm hb hwb, Value.app.injEq] at he
-      refine Or.inr ⟨hwa, hwb, he.1, forall₂_true.mpr he.2.1,
-        align_of_map he.2.2 fun u hu v hv' hEq => ?_⟩
+      refine Or.inr ⟨hwa, hwb, he.1, he.2.1, map_agree he.2.2 fun u hu v hv' hEq => ?_⟩
       exact hclass u (List.mem_filter.mp (List.mem_filter.mp hu).1).1 v
         (List.mem_filter.mp (List.mem_filter.mp hv').1).1 hEq
     · have hwb' : rowWrite b = false := by simpa using hwb
@@ -1377,8 +1000,8 @@ private theorem pass_complete {i : Inst} (hw : WellFormed i) {V : ℕ → Option
   have hwt : WellFormed (i.1, T) := fun a ha => hw a (mem_serial.mp ha).1
   have hfull : ∀ a ∈ S, a.1 ∈ π := fun a ha =>
     hπ.mem_iff.mpr (List.mem_range.mpr (hw a ha))
-  have hblocks (t : ℕ) : BlockCheck r q t := by
-    rw [blockCheck_iff, hs, ht, serial_block hh]
+  have hblocks (t : ℕ) : txBlock (schedules r) t = txBlock (schedules q) t := by
+    rw [hs, ht, serial_block hh]
     by_cases h : t ∈ π
     · simp only [ite_eq_left h, S]
     · simp [h, txBlock_empty (S := S) (t := t) fun a ha e => h (e ▸ hfull a ha)]
@@ -1390,11 +1013,9 @@ private theorem pass_complete {i : Inst} (hw : WellFormed i) {V : ℕ → Option
       (List.mem_append_right _ (val_mem hb)), congrArg lab⟩
   have hVr : IsInterpretation (schedules r) V := hs ▸ hV
   have hWq : IsInterpretation (schedules q) W := ht ▸ hW
-  refine ⟨align_of_map (f := id) (g := rowAct) (by simpa using hs.symm)
-    (fun _ _ _ _ => id), annotate_check hw hV, annotate_check hwt hW,
+  refine ⟨hs.symm, annotate_check hw hV, annotate_check hwt hW,
     (groupCheck_iff hq).mpr (by rw [ht]; exact grouped_serial S hh),
-    fun a _ => hblocks (rowTx a), fun a _ => hblocks (rowTx a),
-    ?_, ?_, ?_⟩
+    fun a _ => hblocks (rowTx a), ?_, ?_, ?_⟩
   · intro a ha
     by_cases hread : rowWrite a = false
     · apply (standardCheck_iff hq ha hread).mpr
@@ -1411,89 +1032,24 @@ private theorem pass_complete {i : Inst} (hw : WellFormed i) {V : ℕ → Option
     rw [← final_of_last hr ha hfa, ← final_of_last hq hb hfb, hs, ht, hx]
     exact he _
 
-open Cslib.Complexity.PolynomialEncoding in
-private theorem action_payload_bound {u : Bits} {a : ℕ × ℕ × Bool} (h : bitDecode u = some a) :
-    (bitEncode a).length ≤ u.length + 4 := by
-  obtain ⟨t, tail, rfl, ht, hh⟩ := decoded_pair_parts h
-  obtain ⟨x, w, rfl, hx, hw⟩ := decoded_pair_parts hh
-  have natBound (s : Bits) (n : ℕ) (h : bitDecode s = some n) :
-      (bitEncode n).length ≤ s.length + 1 := by
-    have hn : decodeNat s = n := Option.some.inj h
-    rw [BinaryNatEncoding.bitEncode_nat, ← hn,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le s
-  have h₁ := natBound _ _ ht
-  have h₂ : (bitEncode a.2.1).length ≤ x.length + 1 := natBound _ _ hx
-  have h₃ := bool_eq_of_decode hw
-  change (delimit (bitEncode a.1) ++ (delimit (bitEncode a.2.1) ++ [a.2.2])).length ≤ _
-  simp only [List.length_append, length_delimit, h₃, List.length_singleton]
-  omega
-
-open Cslib.Complexity.PolynomialEncoding in
-private theorem decoded_action_bound {s : Bits} {i : Inst} (h : bitDecode s = some i)
-    {a : ℕ × ℕ × Bool} (ha : a ∈ i.2) : (bitEncode a).length ≤ s.length + 4 := by
-  obtain ⟨p, q, rfl, _, hq⟩ := decoded_pair_parts h
-  obtain ⟨xs, he, hxs⟩ := decoded_frames hq
-  have hb : ∀ {ys bs}, List.Forall₂ (fun s b => bitDecode s = some b) ys bs → a ∈ bs →
-      ∃ y ∈ ys, bitDecode y = some a := by
-    intro ys bs h
-    induction h with
-    | nil => simp
-    | cons h _ ih =>
-      intro ha
-      rcases List.mem_cons.mp ha with rfl | ha
-      · exact ⟨_, by simp, h⟩
-      · obtain ⟨y, hy, hd⟩ := ih ha
-        exact ⟨y, List.mem_cons_of_mem _ hy, hd⟩
-  obtain ⟨y, hy, hd⟩ := hb hxs ha
-  have hylen (zs : List Bits) (hm : y ∈ zs) : y.length ≤ (zs.map delimit).flatten.length := by
-    induction zs with
-    | nil => simp at hm
-    | cons z zs ih =>
-      rw [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
-      rcases List.mem_cons.mp hm with rfl | hm
-      · omega
-      · have := ih hm
-        omega
-  rw [he, List.length_append]
-  have := action_payload_bound hd
-  have := hylen _ hy
-  omega
-
-private theorem size_le_value (n : ℕ) : n.size ≤ n := by
-  apply Nat.size_le.mpr
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ]; omega
-
-private theorem encode_trace_bound {rs : List Row} {B : ℕ}
-    (h : ∀ r ∈ rs, (bitEncode r).length ≤ B) :
-    (bitEncode rs).length ≤ rs.length * (2 * B + 1) := by
-  induction rs with
-  | nil => exact Nat.zero_le _
-  | cons a rs ih =>
-    have ha := h a (by simp)
-    have hrs := ih (fun r hr => h r (by simp [hr]))
-    change (delimit (bitEncode a) ++ bitEncode rs).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, one_mul]
-    omega
+/-! ## Encoded length of the two annotations built for completeness -/
 
 private theorem annotate_bound {S : Schedule} {V : ℕ → Option ℕ} {B : ℕ} {catalog : List Value}
     (hv : IsInterpretation S V) (hl : S.length ≤ B)
-    (ha : ∀ a ∈ S, (bitEncode a).length ≤ B + 4)
+    (ha : ∀ a ∈ S, (bitEncode a).length ≤ B)
     (hcat : ∀ v ∈ values S V, v ∈ catalog) (hcl : catalog.length ≤ 2 * B) :
-    (bitEncode (annotate S V (valueClass catalog))).length ≤ B * (16 * B + 23) := by
-  have h := encode_trace_bound (rs := annotate S V (valueClass catalog)) (B := 8 * B + 11) ?_
+    (bitEncode (annotate S V (valueClass catalog))).length ≤ B * (16 * B + 7) := by
+  have h := PolyRaw.length_encode_list_le (annotate S V (valueClass catalog)) (8 * B + 3) ?_
   · exact h.trans (by
       have he : (annotate S V (valueClass catalog)).length ≤ B := by simpa [annotate] using hl
-      rw [show 2 * (8 * B + 11) + 1 = 16 * B + 23 by omega]
+      rw [show 2 * (8 * B + 3) + 1 = 16 * B + 7 by omega]
       exact Nat.mul_le_mul_right _ he)
   · intro r hr
     obtain ⟨p, hp, rfl⟩ := annotate_row hr
     have hp' : p < (values S V).length := by simpa [values_length] using hp
-    have hpos : p.size ≤ B := (size_le_value p).trans (hp.le.trans hl)
+    have hpos : p.size ≤ B := (size_le_self p).trans (hp.le.trans hl)
     have hsrc : (sourceIndex S V p).size ≤ B := by
-      apply (size_le_value _).trans
+      apply (size_le_self _).trans
       unfold sourceIndex
       split
       · omega
@@ -1505,7 +1061,7 @@ private theorem annotate_bound {S : Schedule} {V : ℕ → Option ℕ} {B : ℕ}
           have hlt := (hv p hp hread q he).1
           simpa [he] using hlt.le.trans (hp.le.trans hl)
     have hclass : (valueClass catalog ((values S V).getD p (.init 0))).size ≤ 2 * B := by
-      apply (size_le_value _).trans
+      apply (size_le_self _).trans
       apply (class_lt (hcat _ ?_)).le.trans hcl
       rw [getD_at hp']
       exact List.getElem_mem hp'
@@ -1516,315 +1072,73 @@ private theorem annotate_bound {S : Schedule} {V : ℕ → Option ℕ} {B : ℕ}
     simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
     omega
 
-/-! ## Assembling the verifier -/
-
-section
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def MapCode.subst {f : α → β} {g : β → γ} (hf : MapCode f) (hg : MapCode g) :
-    MapCode (fun a => g (f a)) :=
-  ⟨fun s => hg.run (hf.run s), hf.poly.comp hg.poly, fun h => hg.valid (hf.valid h)⟩
-
-private def CheckCode.subst {f : α → β} {P : β → Prop} (hf : MapCode f) (hp : CheckCode P) :
-    CheckCode (fun a => P (f a)) :=
-  ⟨fun s => hp.run (hf.run s), hf.poly.comp hp.poly, fun h => hp.valid (hf.valid h)⟩
-
-private def MapCode.pos {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowPos (f a)) :=
-  hf.first
-
-private def MapCode.act {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowAct (f a)) :=
-  hf.rest.first
-
-private def MapCode.tx {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowTx (f a)) :=
-  hf.act.first
-
-private def MapCode.var {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowVar (f a)) :=
-  hf.act.rest.first
-
-private def MapCode.src {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowSrc (f a)) :=
-  hf.rest.rest.first
-
-private def MapCode.cls {f : α → Row} (hf : MapCode f) : MapCode (fun a => rowClass (f a)) :=
-  hf.rest.rest.rest
-
-private def MapCode.write {f : α → Row} (hf : MapCode f) :
-    MapCode (fun a => rowWrite (f a)) :=
-  hf.act.rest.rest
-
-private def MapCode.isRead {f : α → Row} (hf : MapCode f) :
-    CheckCode (fun a => rowWrite (f a) = false) := by
-  let h := (CheckCode.flag hf.write).neg
-  exact ⟨h.run, h.poly, fun ha => (h.valid ha).trans (by simp)⟩
-
-private def CheckCode.leNat {f g : α → ℕ} (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => f a ≤ g a) := by
-  let h := (CheckCode.ltNat hg hf).neg
-  exact ⟨h.run, h.poly, fun ha => (h.valid ha).trans (by simp)⟩
-
-private def CheckCode.eqAct {f g : α → ℕ × ℕ × Bool} (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => f a = g a) := by
-  let w := CheckCode.flag hf.rest.rest
-  let v := CheckCode.flag hg.rest.rest
-  let h := (CheckCode.eqNat hf.first hg.first).conj
-    ((CheckCode.eqNat hf.rest.first hg.rest.first).conj ((w.implies v).conj (v.implies w)))
-  refine ⟨h.run, h.poly, fun ha => (h.valid ha).trans ?_⟩
-  rw [Prod.ext_iff, Prod.ext_iff]
-  exact and_congr_right fun _ => and_congr_right fun _ =>
-    iff_iff_implies_and_implies.symm.trans Bool.eq_iff_iff.symm
-
-private def MapCode.marker {f : α → ℕ} (h : MapCode f) :
-    MapCode (fun a => marker (f a)) :=
-  (MapCode.const 0).pair (h.pair (MapCode.const (0, false)) |>.pair (MapCode.const (0, 0)))
-
-private def numberCode {f : α → ℕ} {l : α → List Row} (hf : MapCode f) (hl : MapCode l) :
-    CheckCode (fun a => NumberCheck (f a) (l a)) := by
-  let i : MapCode (id : (α × Row × Row) → α × Row × Row) := .input
-  let a := i.rest.first
-  let b := i.rest.rest
-  let n := i.first.subst hf
-  exact CheckCode.zip (hf.marker.prepend hl) (hl.appendOne hf.marker)
-    ((CheckCode.eqNat b.tx n).disj
-      (((CheckCode.eqNat a.tx n).conj (CheckCode.eqNat b.pos (.const 0))).disj
-        ((CheckCode.eqNat a.tx n).neg.conj
-          (CheckCode.eqNat b.pos (a.pos.plus (.const 1))))))
-
-private def sourceCode {f g : α → Row} (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => IsSource (f a) (g a)) :=
-  (CheckCode.eqNat hg.pos hf.src).conj ((CheckCode.ltNat hg.pos hf.pos).conj
-    ((CheckCode.flag hg.write).conj (CheckCode.eqNat hg.var hf.var)))
-
-private def readCode {l : α → List Row} {f : α → Row} (hl : MapCode l) (hf : MapCode f) :
-    CheckCode (fun a => ReadCheck (l a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let a := i.first.subst hf
-  let b := i.rest
-  exact hf.isRead.implies ((CheckCode.eqNat hf.src hf.pos).disj
-    (CheckCode.any hl ((sourceCode a b).conj (CheckCode.eqNat b.cls a.cls))))
-
-private def latestCode {l : α → List Row} {x p : α → ℕ} {f : α → Row}
-    (hl : MapCode l) (hx : MapCode x) (hp : MapCode p) (hf : MapCode f) :
-    CheckCode (fun a => Latest (l a) (x a) (p a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let b := i.rest
-  exact (CheckCode.flag hf.write).conj ((CheckCode.eqNat hf.var hx).conj
-    ((CheckCode.ltNat hf.pos hp).conj (CheckCode.all hl
-      ((CheckCode.flag b.write).implies ((CheckCode.eqNat b.var (i.first.subst hx)).implies
-        ((CheckCode.ltNat b.pos (i.first.subst hp)).implies
-          (CheckCode.leNat b.pos (i.first.subst hf).pos)))))))
-
-private def standardCode {l : α → List Row} {f : α → Row} (hl : MapCode l) (hf : MapCode f) :
-    CheckCode (fun a => StandardCheck (l a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let a := i.first.subst hf
-  let b := i.rest
-  exact hf.isRead.implies (((CheckCode.eqNat hf.src hf.pos).conj
-    (CheckCode.all hl ((CheckCode.flag b.write).implies
-      ((CheckCode.eqNat b.var a.var).implies (CheckCode.leNat a.pos b.pos))))).disj
-    (CheckCode.any hl ((CheckCode.eqNat b.pos a.src).conj
-      (latestCode (i.first.subst hl) a.var a.pos b))))
-
-private def finalCode {l : α → List Row} {f : α → Row} (hl : MapCode l) (hf : MapCode f) :
-    CheckCode (fun a => FinalWrite (l a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let a := i.first.subst hf
-  let b := i.rest
-  exact (CheckCode.flag hf.write).conj (CheckCode.all hl ((CheckCode.flag b.write).implies
-    ((CheckCode.eqNat b.var a.var).implies (CheckCode.leNat b.pos a.pos))))
-
-private def rootCode {f : α → Row} (hf : MapCode f) : CheckCode (fun a => Root (f a)) :=
-  (CheckCode.flag hf.write).disj (CheckCode.eqNat hf.src hf.pos)
-
-private def priorCode {l : α → List Row} {f : α → Row} (hl : MapCode l) (hf : MapCode f) :
-    MapCode (fun a => prior (l a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let a := i.first.subst hf
-  let b := i.rest
-  let h := hl.select ((CheckCode.ltNat b.pos a.pos).conj (CheckCode.eqNat b.tx a.tx))
-  refine ⟨h.run, h.poly, fun ha => ?_⟩
-  rw [h.valid ha]
-  congr 1
-
-private def argsCode {l : α → List Row} {f : α → Row} (hl : MapCode l) (hf : MapCode f) :
-    MapCode (fun a => priorReads (l a) (f a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let h := (priorCode hl hf).select i.rest.isRead
-  refine ⟨h.run, h.poly, fun ha => ?_⟩
-  rw [h.valid ha]
-  congr 1
-
-private def shapeCode {r s : α → List Row} {f g : α → Row}
-    (hr : MapCode r) (hs : MapCode s) (hf : MapCode f) (hg : MapCode g) :
-    CheckCode (fun a => ShapeCheck (r a) (s a) (f a) (g a)) := by
-  let i : MapCode (id : (α × Row × Row) → α × Row × Row) := .input
-  let lengths := CheckCode.zip (priorCode hr hf) (priorCode hs hg) CheckCode.truth
-  let args := CheckCode.zip (argsCode hr hf) (argsCode hs hg)
-    (CheckCode.eqNat i.rest.first.cls i.rest.rest.cls)
-  exact (hf.isRead.conj (hg.isRead.conj (CheckCode.eqNat hf.var hg.var))).disj
-    ((CheckCode.flag hf.write).conj ((CheckCode.flag hg.write).conj
-      ((CheckCode.eqNat hf.tx hg.tx).conj (lengths.conj args))))
-
-private def txRowsCode {l : α → List Row} {t : α → ℕ} (hl : MapCode l) (ht : MapCode t) :
-    MapCode (fun a => txRows (l a) (t a)) := by
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  let h := hl.select (CheckCode.eqNat i.rest.tx (i.first.subst ht))
-  refine ⟨h.run, h.poly, fun he => ?_⟩
-  rw [h.valid he]
-  congr 1
-
-private def blockCode {r s : α → List Row} {t : α → ℕ}
-    (hr : MapCode r) (hs : MapCode s) (ht : MapCode t) :
-    CheckCode (fun a => BlockCheck (r a) (s a) (t a)) :=
-  let i : MapCode (id : (α × Row × Row) → α × Row × Row) := .input
-  CheckCode.zip (txRowsCode hr ht) (txRowsCode hs ht)
-    (CheckCode.eqAct i.rest.first.act i.rest.rest.act)
-
-private def groupCode {s : α → List Row} (hs : MapCode s) : CheckCode (fun a => GroupCheck (s a)) :=
-  let i : MapCode (id : (((α × Row) × Row) × Row) → (((α × Row) × Row) × Row)) := .input
-  let a := i.first.first.rest
-  let b := i.first.rest
-  let c := i.rest
-  CheckCode.all hs (CheckCode.all (MapCode.input.first.subst hs)
-    (CheckCode.all (MapCode.input.first.first.subst hs)
-      ((CheckCode.ltNat a.pos b.pos).implies ((CheckCode.ltNat b.pos c.pos).implies
-        ((CheckCode.eqNat a.tx c.tx).implies (CheckCode.eqNat a.tx b.tx))))))
-
-private def traceCode {n : α → ℕ} {s : α → List Row} (hn : MapCode n) (hs : MapCode s) :
-    CheckCode (fun a => TraceCheck (n a) (s a)) :=
-  let i : MapCode (id : (α × Row) → α × Row) := .input
-  (CheckCode.all hs (CheckCode.ltNat i.rest.tx (i.first.subst hn))).conj
-    ((numberCode hn hs).conj (CheckCode.all hs (readCode (i.first.subst hs) i.rest)))
-
-private def classCode {r s : α → List Row} (hr : MapCode r) (hs : MapCode s) :
-    CheckCode (fun a => Congruent (r a) (s a)) :=
-  let i : MapCode (id : ((α × Row) × Row) → (α × Row) × Row) := .input
-  let a := i.first.rest
-  let b := i.rest
-  let j := i.first.first
-  CheckCode.all hr (CheckCode.all (MapCode.input.first.subst hs)
-    ((CheckCode.eqNat a.cls b.cls).implies ((rootCode a).implies ((rootCode b).implies
-      (shapeCode (j.subst hr) (j.subst hs) a b)))))
-
-private def finalsCode {r s : α → List Row} (hr : MapCode r) (hs : MapCode s) :
-    CheckCode (fun a => FinalClasses (r a) (s a)) :=
-  let i : MapCode (id : ((α × Row) × Row) → (α × Row) × Row) := .input
-  let a := i.first.rest
-  let b := i.rest
-  let j := i.first.first
-  CheckCode.all hr (CheckCode.all (MapCode.input.first.subst hs)
-    ((finalCode (j.subst hr) a).implies ((finalCode (j.subst hs) b).implies
-      ((CheckCode.eqNat a.var b.var).implies (CheckCode.eqNat a.cls b.cls)))))
-
-end
-
-private def passCode : CheckCode (fun z : Transcript => Pass z.1 z.2) := by
-  let i := MapCode.input (α := Transcript)
-  let n := i.first.first
-  let r := i.rest.first
-  let s := i.rest.rest
-  let pairArg := MapCode.input (α := Transcript × Row)
-  let zipArg := MapCode.input (α := Transcript × (ℕ × ℕ × Bool) × Row)
-  let align := CheckCode.zip i.first.rest r
-    (CheckCode.eqAct zipArg.rest.first zipArg.rest.rest.act)
-  let blocks := blockCode (pairArg.first.subst r) (pairArg.first.subst s) pairArg.rest.tx
-  let std := CheckCode.all s (standardCode (pairArg.first.subst s) pairArg.rest)
-  let checks := align.conj ((traceCode n r).conj ((traceCode n s).conj ((groupCode s).conj
-    ((CheckCode.all r blocks).conj ((CheckCode.all s blocks).conj
-      (std.conj ((classCode r s).conj (finalsCode r s))))))))
-  refine ⟨checks.run, checks.poly, fun h => (checks.valid h).trans ?_⟩
-  constructor <;> rintro ⟨a, b, c, d, e, f, g, h, j⟩ <;> exact ⟨a, b, c, d, e, f, g, h, j⟩
-
-private def checkTranscript (data : Bits) : Bool :=
-  (bitDecode (α := Transcript) data).isSome && passCode.run data
-
-private theorem transcriptVerifier_poly :
-    IsPolyTime (fun z : Bits × Bits => checkTranscript (delimit z.1 ++ z.2)) := by
-  have decodeBoth : PolyDecodable Transcript := by
-    repeat first | exact polyDecodable_nat | exact polyDecodable_bool
-                 | apply polyDecodable_prod | apply polyDecodable_list
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have packInput : IsPolyTime (fun z : Bits × Bits => delimit z.1 ++ z.2) := by
-    apply polyFromRaw (polyPack (polyFirstFrame.comp unframe) (polyAfterFrame.comp unframe))
-    rintro ⟨x, w⟩
-    change delimit (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w))) ++
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w)) = _
-    simp [unframeBits_encode]
-  exact packInput.comp (combine Bool.and (decodeBoth id polyId) passCode.poly)
-
-private theorem checkTranscript_iff (x w : Bits) :
-    checkTranscript (delimit x ++ w) = true ↔ ∃ i : Inst, ∃ c : List Row × List Row,
-      bitDecode x = some i ∧ bitDecode w = some c ∧ Pass i c := by
-  simp only [checkTranscript, decode_pair_isSome (α := Inst) (β := List Row × List Row),
-    undelimit_delimit,
-    firstFrame_delimit, afterFrame_delimit, Option.isSome_some, Bool.true_and]
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp
-  | some i =>
-    cases hw : bitDecode (α := List Row × List Row) w with
-    | none => simp
-    | some c => simp [passCode.valid (decode_packed hx hw)]
-
 private noncomputable def certBound : Polynomial ℕ :=
-  open Polynomial in 3 * (X * (16 * X + 23)) + 1
+  open Polynomial in 3 * (X * (16 * X + 7)) + 1
 
-open Cslib.Complexity.PolynomialEncoding in
-private theorem certificate_size {x : Bits} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) {V : ℕ → Option ℕ} (hV : IsInterpretation i.2 V)
-    {π : List ℕ} (hπ : π.Perm (List.range i.1)) :
+private theorem certificate_size {i : Inst} (hw : WellFormed i) {V : ℕ → Option ℕ}
+    (hV : IsInterpretation i.2 V) {π : List ℕ} (hπ : π.Perm (List.range i.1)) :
     let T := serial i.2 π
     let W := standard T
     let label := valueClass (values i.2 V ++ values T W)
-    (bitEncode (annotate i.2 V label, annotate T W label)).length ≤ certBound.eval x.length := by
+    (bitEncode (annotate i.2 V label, annotate T W label)).length ≤
+      certBound.eval (bitEncode i).length := by
   dsimp only
   let T := serial i.2 π
   let W := standard T
   let catalog := values i.2 V ++ values T W
-  have hs : i.2.length ≤ x.length := decoded_snd_list_length_le hx
+  let B := (bitEncode i).length
+  have hs : i.2.length ≤ B :=
+    (PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_snd_le i)
+  have ha : ∀ a ∈ i.2, (bitEncode a).length ≤ B := fun _ h =>
+    (PolyRaw.length_encode_mem_le h).trans (PolyRaw.length_encode_snd_le i)
   have hperm : T.Perm i.2 := serial_perm (hπ.nodup_iff.mpr List.nodup_range)
     (fun a ha => hπ.mem_iff.mpr (List.mem_range.mpr (hw a ha)))
   have ht := hperm.length_eq.le.trans hs
-  have hc : catalog.length ≤ 2 * x.length := by
+  have hc : catalog.length ≤ 2 * B := by
     simp only [catalog, List.length_append, values_length]
     omega
-  have h₁ : (bitEncode (annotate i.2 V (valueClass catalog))).length ≤
-      x.length * (16 * x.length + 23) :=
-    annotate_bound hV hs (fun _ => decoded_action_bound hx)
-      (fun v hv => List.mem_append_left _ hv) hc
-  have h₂ : (bitEncode (annotate T W (valueClass catalog))).length ≤
-      x.length * (16 * x.length + 23) :=
-    annotate_bound (standard_interpretation T) ht
-      (fun a ha => decoded_action_bound hx (hperm.subset ha))
-      (fun v hv => List.mem_append_right _ hv) hc
-  change (delimit (bitEncode (annotate i.2 V (valueClass catalog))) ++
-    bitEncode (annotate T W (valueClass catalog))).length ≤ _
+  have h₁ := annotate_bound hV hs ha (catalog := catalog) (fun _ h => List.mem_append_left _ h) hc
+  have h₂ := annotate_bound (standard_interpretation T) ht (fun a h => ha a (hperm.subset h))
+    (catalog := catalog) (fun _ h => List.mem_append_right _ h) hc
+  rw [PolyRaw.length_encode_prod]
+  dsimp only [B, catalog, W, T] at h₁ h₂
   simp only [certBound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat,
-    Polynomial.eval_X, Polynomial.eval_one, List.length_append, length_delimit]
+    Polynomial.eval_X, Polynomial.eval_one]
   omega
+
+/-! ## Polynomial time on decoded schedules -/
+
+attribute [local fun_prop] PolyRaw.le
+
+open Classical in
+private theorem poly_pass : PolyRaw (fun z : Transcript => decide (Pass z.1 z.2)) := by
+  have imp (p q : Prop) [Decidable (p → q)] [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  unfold Pass TraceCheck GroupCheck ReadCheck IsSource StandardCheck Latest Congruent Root
+    ShapeCheck FinalClasses FinalWrite txBlock schedules priorReads prior rowWrite rowTx rowVar
+    rowAct rowClass rowPos rowSrc
+  simp only [Bool.decide_and, Bool.decide_or, imp, List.decide_forall_mem, List.decide_exists_mem,
+    Bool.beq_eq_decide_eq, Bool.decide_eq_true, Bool.decide_eq_false]
+  fun_prop
 
 /-- **MULTIVERSION SERIALIZABILITY belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem multiversionSerializability_mem_NP :
     multiversionSerializabilityDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨certBound, fun z => checkTranscript (delimit z.1 ++ z.2), transcriptVerifier_poly,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [multiversionSerializabilityDec, hx, checkTranscript_iff]
-  | some i =>
-    have hdec : multiversionSerializabilityDec x = true ↔
-        WellFormed i ∧ MultiversionSerializabilityFeasible i := by
-      simp [multiversionSerializabilityDec, hx]
-    rw [hdec]
-    constructor
-    · rintro ⟨hw, V, hv, π, hπ, he⟩
-      let T := serial i.2 π
-      let W := standard T
-      let label := valueClass (values i.2 V ++ values T W)
-      let cert : List Row × List Row := (annotate i.2 V label, annotate T W label)
-      exact ⟨bitEncode cert, certificate_size hx hw hv hπ, (checkTranscript_iff _ _).mpr
-        ⟨i, cert, hx, bitDecode_bitEncode cert, pass_complete hw hv hπ he⟩⟩
-    · rintro ⟨w, -, hw⟩
-      obtain ⟨j, c, hj, -, hc⟩ := (checkTranscript_iff _ _).mp hw
-      have e : i = j := Option.some.inj (hx.symm.trans hj)
-      exact e ▸ pass_sound hc
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MultiversionSerializabilityFeasible i)
+    ?_ ?_ ?_ ?_ ?_ poly_pass (fun _ _ h => pass_sound (of_decide_eq_true h)) certBound ?_
+  · repeat first | exact polyCanonical_nat | exact polyCanonical_bool
+                 | apply polyCanonical_prod | apply polyCanonical_list
+  · repeat first | exact polyDecodable_nat | exact polyDecodable_bool
+                 | apply polyDecodable_prod | apply polyDecodable_list
+  · repeat first | exact polyCanonical_nat | exact polyCanonical_bool
+                 | apply polyCanonical_prod | apply polyCanonical_list
+  · repeat first | exact polyDecodable_nat | exact polyDecodable_bool
+                 | apply polyDecodable_prod | apply polyDecodable_list
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;> simp [multiversionSerializabilityDec, hx]
+  · rintro i ⟨hw, V, hv, π, hπ, he⟩
+    exact ⟨_, decide_eq_true (pass_complete hw hv hπ he), certificate_size hw hv hπ⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultiversionSerializability
