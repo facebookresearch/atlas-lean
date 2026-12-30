@@ -49,17 +49,6 @@ theorem square_blocker_excess {V C Ω I : Type*} [DecidableEq V] [DecidableEq C]
     excess_any_round (system B) (fun _ h => uniform B h) e c (hc e he) hL hd hn hcap hsave
       M H X hdom w hw hq hQ hprob hlaw
 
--- Direct overlap is already one of the defining alternatives in the single-blocker row.
-private theorem killers_inter_direct {V C : Type*} [DecidableEq V] [DecidableEq C]
-    (B M H : Finset (Label V C)) (e : Label V C) :
-    killers (chart V C).support (system B) M H e ∩ direct H e = direct H e := by
-  classical
-  apply inter_eq_right.mpr
-  intro f hf
-  simp only [direct, mem_filter] at hf
-  simp only [FiniteNibble.killers, mem_filter]
-  exact ⟨hf.1,Or.inr (Or.inl hf.2)⟩
-
 end DuplicateDiagrams
 
 end FourFiveColouring

@@ -15,7 +15,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! Choose both time windows before the size $n$ tends to infinity. -/
+/-! The coverage error at moment order $\lceil10\log n\rceil$ is sublinear in $n$. -/
 
 @[expose] public section
 
@@ -59,28 +59,6 @@ theorem error_ratio : Tendsto (fun n : ℕ => error (order n) / (n : ℝ)) atTop
         ((estimate _).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) b 4)
           (by norm_num))) (Nat.cast_nonneg _)
       _ = _ := by ring
-
-/- For any fixed exposure contraction $c<1$ and any requested fraction $b>0$, there is
-one fixed window length $m$ for which the vertex and mixed bounds after $2m$ rounds are
-both at most $bn$ for all sufficiently large $n$. -/
-private theorem choose_windows {c b : ℝ} (hc' : c < 1) (hb : 0 < b) :
-    ∃ m : ℕ, ∀ᶠ n : ℕ in atTop,
-      let E := error (order n)
-      let v := c^m * (n : ℝ) + m*E
-      v ≤ b*n ∧ c^m * (4*n) + m*E + 4*v ≤ b*n := by
-  obtain ⟨m, hm⟩ := exists_pow_lt_of_lt_one (show 0 < b/16 by positivity) hc'
-  refine ⟨m, ?_⟩
-  have lim := error_ratio.const_mul (m : ℝ)
-  rw [mul_zero] at lim
-  filter_upwards [lim.eventually_lt_const (show 0 < b / 16 by positivity),
-    eventually_ge_atTop 1] with n h hn
-  have pos : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
-  have e : (m : ℝ) * error (order n) < b / 16 * n := by
-    apply (div_lt_iff₀ pos).mp
-    simpa [mul_div_assoc] using h
-  have p := mul_le_mul_of_nonneg_right hm.le pos.le
-  dsimp only
-  constructor <;> linarith only [e, p, mul_nonneg hb.le pos.le]
 
 end PhaseLimits
 

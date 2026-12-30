@@ -40,15 +40,6 @@ Source: [F. Joos and D. Mubayi, *Ramsey theory constructions from hypergraph mat
 def star {V C : Type*} [DecidableEq V] [DecidableEq C] (H : Finset (Label V C)) (x : Coord V C) :=
   H.filter fun b => x ∈ (chart V C).support b
 
-/- All eight support coordinates of a surviving gadget are uncovered by the selections. -/
-private theorem uncovered {V C : Type*} [DecidableEq V] [DecidableEq C]
-    (B M H N Z : Finset (Label V C))
-    {e : Label V C} (he : e ∈ live (chart V C).support (system B) M H N Z) {x : Coord V C}
-    (hx : x ∈ (chart V C).support e) : Disjoint (star H x) N := by
-  classical
-  simp only [live,mem_filter] at he
-  exact disjoint_left.mpr fun b hb hN => disjoint_left.mp (he.2.2.1 b hN) hx (mem_filter.mp hb).2
-
 /-- **Subtracting the whole star from one blocker family.** If $b$ belongs to the star $J$ at $x$,
 all of $J$ lies in its single-blocker family $K(b)$, so $|K(b)\setminus J|+|J|=|K(b)|$.
 

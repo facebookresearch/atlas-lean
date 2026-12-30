@@ -19,8 +19,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # Counting marked triangles with prescribed vertices and colours
 
 A marked triangle is encoded by its three-element carrier and two-element palette, together
-with a marked vertex and a primary colour. Fixing vertices or colours reduces the number of
-remaining choices by reducing the size of the subset still to be supplied.
+with a marked vertex and a primary colour. We bound the number of completions by counting
+the vertices and colours still to be supplied.
 -/
 
 @[expose] public section
@@ -96,17 +96,6 @@ theorem card_pinned {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [Decid
     exact (Nat.mul_le_mul_right 6 (Nat.mul_le_mul (card_containing 3 A)
       (card_containing 2 L))).trans_eq
       (by ac_rfl)
-
-/- Enlarging either set of prescribed vertices or colours can only shrink the pinned family. -/
-private theorem pinned_mono {V C : Type*} [Fintype V] [Fintype C] [DecidableEq V] [DecidableEq C]
-    {A B : Finset V} {L M : Finset C} (hAB : A ⊆ B) (hLM : L ⊆ M) : pinned B M ⊆ pinned A L := by
-  intro g hg
-  obtain ⟨t,ht,hl⟩ := mem_biUnion.mp hg
-  obtain ⟨htV,htC⟩ := mem_product.mp ht
-  obtain ⟨hv,hB⟩ := mem_filter.mp htV
-  obtain ⟨hc,hM⟩ := mem_filter.mp htC
-  exact mem_biUnion.mpr ⟨t, mem_product.mpr
-    ⟨mem_filter.mpr ⟨hv,hAB.trans hB⟩, mem_filter.mpr ⟨hc,hLM.trans hM⟩⟩,hl⟩
 
 end GadgetPins
 
