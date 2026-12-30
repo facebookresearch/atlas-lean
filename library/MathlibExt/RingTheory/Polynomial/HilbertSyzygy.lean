@@ -48,97 +48,11 @@ private def hs_mapX {R : Type u} [CommRing R] {L L' : Type v}
     change PolynomialModule.map R f (p • q) = p • PolynomialModule.map R f q
     rw [PolynomialModule.map_smul, Algebra.algebraMap_self, Polynomial.map_id]
 
-/-- The underlying function of `hs_mapX f` is `PolynomialModule.map R f`. -/
-private theorem hs_mapX_apply {R : Type u} [CommRing R] {L L' : Type v}
-    [AddCommGroup L] [Module R L] [AddCommGroup L'] [Module R L']
-    (f : L →ₗ[R] L') (q : PolynomialModule R L) :
-    hs_mapX f q = PolynomialModule.map R f q := rfl
-
-/-- `hs_mapX f` on singletons. -/
-private theorem hs_mapX_single {R : Type u} [CommRing R] {L L' : Type v}
-    [AddCommGroup L] [Module R L] [AddCommGroup L'] [Module R L']
-    (f : L →ₗ[R] L') (i : ℕ) (m : L) :
-    hs_mapX f (PolynomialModule.single R i m) = PolynomialModule.single R i (f m) := by
-  rw [hs_mapX_apply]
-  exact PolynomialModule.map_single R _ _ _
-
-/-- Coefficients of `hs_mapX f q`. -/
-private theorem hs_coeff_map {R : Type u} [CommRing R] {L L' : Type v}
-    [AddCommGroup L] [Module R L] [AddCommGroup L'] [Module R L']
-    (f : L →ₗ[R] L') (q : PolynomialModule R L) (n : ℕ) :
-    (hs_mapX f q).coeff n = f (q.coeff n) := by
-  induction q using PolynomialModule.induction_linear with
-  | zero => simp
-  | add x y hx hy => simp [hx, hy]
-  | single i m =>
-      rw [hs_mapX_single]
-      simp only [PolynomialModule.coeff_single, Finsupp.single_apply]
-      split_ifs with h <;> simp_all
-
 /-- The coefficients of a `coeffLinearEquiv` preimage. -/
 private theorem hs_symm_coeff {R : Type u} [CommRing R] {L : Type v}
     [AddCommGroup L] [Module R L] (c : ℕ →₀ L) :
     ((PolynomialModule.coeffLinearEquiv R R).symm c).coeff = c :=
   LinearEquiv.apply_symm_apply (PolynomialModule.coeffLinearEquiv R R) c
-
-/-- `hs_mapX f` is injective when `f` is. -/
-private theorem hs_mapX_injective {R : Type u} [CommRing R] {L L' : Type v}
-    [AddCommGroup L] [Module R L] [AddCommGroup L'] [Module R L']
-    (f : L →ₗ[R] L') (hf : Function.Injective f) :
-    Function.Injective (hs_mapX f) := by
-  intro p q h
-  apply PolynomialModule.coeff_injective
-  ext n
-  have h2 := congrArg (fun r => r.coeff n) h
-  rw [hs_coeff_map, hs_coeff_map] at h2
-  exact hf h2
-
-/-- `hs_mapX g` is surjective when `g` is. -/
-private theorem hs_mapX_surjective {R : Type u} [CommRing R] {L L' : Type v}
-    [AddCommGroup L] [Module R L] [AddCommGroup L'] [Module R L']
-    (g : L →ₗ[R] L') (hg : Function.Surjective g) :
-    Function.Surjective (hs_mapX g) := by
-  intro q
-  obtain ⟨c, hc⟩ := Finsupp.mapRange_surjective (⇑g) (map_zero g) hg q.coeff
-  exact ⟨PolynomialModule.ofCoeff R c,
-    (PolynomialModule.coeffLinearEquiv R R).symm_apply_eq.mpr hc⟩
-
-/-- `hs_mapX` preserves exactness. -/
-private theorem hs_mapX_exact {R : Type u} [CommRing R] {K L L' : Type v}
-    [AddCommGroup K] [Module R K] [AddCommGroup L] [Module R L]
-    [AddCommGroup L'] [Module R L']
-    (f : K →ₗ[R] L) (g : L →ₗ[R] L')
-    (hf : Function.Injective f) (hfg : Function.Exact f g) :
-    Function.Exact (hs_mapX f) (hs_mapX g) := by
-  rw [LinearMap.exact_iff] at hfg ⊢
-  have hker : LinearMap.ker f = ⊥ := LinearMap.ker_eq_bot.mpr hf
-  have hrow : LinearMap.range (Finsupp.mapRange.linearMap (α := ℕ) f)
-      = Finsupp.submodule (fun _ => LinearMap.range f) :=
-    Finsupp.range_mapRange_linearMap f hker ℕ
-  ext q
-  simp only [LinearMap.mem_ker, LinearMap.mem_range]
-  constructor
-  · intro hq
-    have hmem : q.coeff ∈ LinearMap.range (Finsupp.mapRange.linearMap (α := ℕ) f) := by
-      rw [hrow, Finsupp.mem_submodule_iff]
-      intro n
-      have hqn0 : (hs_mapX g q).coeff n = 0 := by simp [hq]
-      rw [hs_coeff_map] at hqn0
-      have hmem2 : q.coeff n ∈ LinearMap.ker g := hqn0
-      rw [hfg] at hmem2
-      exact hmem2
-    obtain ⟨c, hc⟩ := hmem
-    exact ⟨PolynomialModule.ofCoeff R c,
-      (PolynomialModule.coeffLinearEquiv R R).symm_apply_eq.mpr hc⟩
-  · rintro ⟨p, rfl⟩
-    have hzero : (hs_mapX g (hs_mapX f p)).coeff = 0 := by
-      ext n
-      simp only [hs_coeff_map, Finsupp.zero_apply]
-      have hmem : f (p.coeff n) ∈ LinearMap.ker g := by
-        rw [hfg]
-        exact ⟨_, rfl⟩
-      exact LinearMap.mem_ker.mp hmem
-    exact PolynomialModule.coeff_eq_zero.mp hzero
 
 /-- Extension of scalars to `R[X]` preserves module projectivity. (module level) -/
 private theorem hs_projective_polynomialModule_module {R : Type u} [CommRing R]
@@ -177,7 +91,6 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
       have hcomp : (hs_mapX f.hom).comp (hs_mapX (LinearMap.ker f.hom).subtype) = 0 := by
         refine LinearMap.ext fun q => PolynomialModule.coeff_eq_zero.mp ?_
         ext n
-        simp only [LinearMap.comp_apply, hs_coeff_map, Finsupp.zero_apply]
         exact (q.coeff n).property
       let T' := ShortComplex.mk (ModuleCat.ofHom (hs_mapX (LinearMap.ker f.hom).subtype))
         (ModuleCat.ofHom (hs_mapX f.hom)) (by
@@ -186,12 +99,22 @@ private theorem hs_baseChange_pd {R : Type u} [CommRing R] [Small.{v} R] [Small.
         (IsProjective.iff_projective (P : Type v)).mpr ‹_›
       have hPmodI := hPmod
       have hPX₂ : Projective T'.X₂ := hs_projective_polynomialModule
-      have T'_exact : T'.ShortExact :=
-        ModuleCat.shortComplex_shortExact T'
-          (hs_mapX_exact _ _ (Submodule.injective_subtype _)
-            (LinearMap.exact_subtype_ker_map _))
-          (hs_mapX_injective _ (Submodule.injective_subtype _))
-          (hs_mapX_surjective _ hsurj)
+      have T'_exact : T'.ShortExact := by
+        have hinj := Submodule.injective_subtype (LinearMap.ker f.hom)
+        refine ModuleCat.shortComplex_shortExact T' ?_ ?_ ?_
+        · change Function.Exact (PolynomialModule.map R (LinearMap.ker f.hom).subtype)
+            (PolynomialModule.map R f.hom)
+          rw [PolynomialModule.map, PolynomialModule.map, LinearEquiv.postcomp_exact_iff_exact,
+            LinearEquiv.conj_symm_exact_iff_exact, LinearEquiv.precomp_exact_iff_exact]
+          rw [LinearMap.exact_iff, Finsupp.ker_mapRange,
+            Finsupp.range_mapRange_linearMap _ (LinearMap.ker_eq_bot.mpr hinj),
+            Submodule.range_subtype]
+        · intro p q h
+          apply PolynomialModule.coeff_injective
+          exact Finsupp.mapRange_injective _ (map_zero _) hinj (congrArg PolynomialModule.coeff h)
+        · intro q
+          obtain ⟨c, hc⟩ := Finsupp.mapRange_surjective _ (map_zero f.hom) hsurj q.coeff
+          exact ⟨PolynomialModule.ofCoeff R c, PolynomialModule.coeff_injective hc⟩
       exact (T'_exact.hasProjectiveDimensionLT_X₃_iff d hPX₂).mpr ihK
 
 /-- Coefficients of `X • q` at a successor index. -/
@@ -272,7 +195,9 @@ private theorem hs_psi_single (i : ℕ) (m : N) :
       = PolynomialModule.single R (i + 1) m := by
     rw [← Polynomial.monomial_one_one_eq_X, LinearMap.smul_apply, LinearMap.id_apply,
       PolynomialModule.monomial_smul_single, add_comm (1 : ℕ) i, one_smul]
-  rw [hsub, h1, hs_mapX_single, hs_xAct_apply]
+  rw [hsub, h1]
+  change _ - PolynomialModule.map R hs_xAct (PolynomialModule.single R i m) = _
+  rw [PolynomialModule.map_single, hs_xAct_apply]
 
 /-- `hs_phi` is surjective. -/
 private theorem hs_phi_surjective : Function.Surjective (hs_phi (R := R) (N := N)) := by
@@ -317,7 +242,7 @@ private theorem hs_psi_injective : Function.Injective (hs_psi (R := R) (N := N))
     rw [e2, e2, e2] at e1
     have e3 := congrArg (fun c => c (n + 1)) e1
     simp only [Finsupp.sub_apply] at e3
-    rw [hs_coeff_X_smul_succ, hs_coeff_map, hs_xAct_apply] at e3
+    rw [hs_coeff_X_smul_succ] at e3
     exact e3
   have hrec : ∀ n, q.coeff n = (Polynomial.X : R[X]) • q.coeff (n + 1) := by
     intro n
