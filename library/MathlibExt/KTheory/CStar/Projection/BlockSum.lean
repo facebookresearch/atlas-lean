@@ -46,20 +46,6 @@ noncomputable section
 
 universe u
 
-private theorem matrixReindex_apply
-    {A : Type u} {m n m' n' : Type*}
-    (eₘ : m ≃ m') (eₙ : n ≃ n') (M : CStarMatrix m n A)
-    (i : m') (j : n') :
-    Matrix.reindex eₘ eₙ M i j = M (eₘ.symm i) (eₙ.symm j) :=
-  rfl
-
-private theorem cStarMatrixReindexAlg_apply
-    {A : Type u} [NonUnitalRing A] [StarRing A]
-    {m n : Type*} [Fintype m] [Fintype n]
-    (e : m ≃ n) (M : CStarMatrix m m A) (i j : n) :
-    CStarMatrix.reindexₐ ℤ A e M i j = M (e.symm i) (e.symm j) :=
-  rfl
-
 /-- **The block diagonal of two rectangular matrices, reindexed by the canonical equivalences
 from sums of finite index types.** -/
 def blockDiagonal
@@ -327,19 +313,11 @@ private theorem reindex_blockSum_comm (p q : MatrixProjection A) :
   apply MatrixProjection.ext
   · rfl
   · apply heq_of_eq
-    change CStarMatrix.reindexₐ ℤ A (blockSwapEquiv p.size q.size)
-        (blockDiagonal p.matrix q.matrix) =
-      blockDiagonal q.matrix p.matrix
-    apply CStarMatrix.ext
-    intro i j
-    obtain ⟨i, rfl⟩ :=
-      (finSumFinEquiv : Fin q.size ⊕ Fin p.size ≃
-        Fin (q.size + p.size)).surjective i
-    obtain ⟨j, rfl⟩ :=
-      (finSumFinEquiv : Fin q.size ⊕ Fin p.size ≃
-        Fin (q.size + p.size)).surjective j
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp [matrixReindex_apply, blockSwapEquiv]
+    ext i j
+    change blockDiagonal p.matrix q.matrix ((blockSwapEquiv p.size q.size).symm i)
+      ((blockSwapEquiv p.size q.size).symm j) = blockDiagonal q.matrix p.matrix i j
+    refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) i <;>
+      refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) j <;> simp [blockSwapEquiv]
 
 /-- **Block sum is commutative up to rectangular Murray--von Neumann equivalence.** -/
 theorem blockSum_comm (p q : MatrixProjection A) :
@@ -352,35 +330,6 @@ private def blockAssocEquiv (n m k : ℕ) :
     Fin ((n + m) + k) ≃ Fin (n + (m + k)) :=
   finCongr (Nat.add_assoc n m k)
 
-@[simp]
-private theorem blockAssocEquiv_symm_left
-    (n m k : ℕ) (i : Fin n) :
-    (blockAssocEquiv n m k).symm (Fin.castAdd (m + k) i) =
-      Fin.castAdd k (Fin.castAdd m i) := by
-  apply Fin.ext
-  rfl
-
-@[simp]
-private theorem blockAssocEquiv_symm_middle
-    (n m k : ℕ) (i : Fin m) :
-    (blockAssocEquiv n m k).symm
-        (Fin.natAdd n (Fin.castAdd k i)) =
-      Fin.castAdd k (Fin.natAdd n i) := by
-  apply Fin.ext
-  rfl
-
-@[simp]
-private theorem blockAssocEquiv_symm_right
-    (n m k : ℕ) (i : Fin k) :
-    (blockAssocEquiv n m k).symm
-        (Fin.natAdd n (Fin.natAdd m i)) =
-      Fin.natAdd (n + m) i := by
-  change Fin.cast (Nat.add_assoc n m k).symm
-      (Fin.natAdd n (Fin.natAdd m i)) = Fin.natAdd (n + m) i
-  apply Fin.ext
-  simp only [Fin.val_cast, Fin.val_natAdd]
-  omega
-
 private theorem reindex_blockSum_assoc
     (p q r : MatrixProjection A) :
     reindex (blockSum (blockSum p q) r)
@@ -389,40 +338,15 @@ private theorem reindex_blockSum_assoc
   apply MatrixProjection.ext
   · rfl
   · apply heq_of_eq
-    change CStarMatrix.reindexₐ ℤ A
-        (blockAssocEquiv p.size q.size r.size)
-          (blockDiagonal (blockDiagonal p.matrix q.matrix) r.matrix) =
-      blockDiagonal p.matrix (blockDiagonal q.matrix r.matrix)
-    apply CStarMatrix.ext
-    intro i j
-    rw [cStarMatrixReindexAlg_apply]
-    obtain ⟨i, rfl⟩ :=
-      (finSumFinEquiv : Fin p.size ⊕ Fin (q.size + r.size) ≃
-        Fin (p.size + (q.size + r.size))).surjective i
-    obtain ⟨j, rfl⟩ :=
-      (finSumFinEquiv : Fin p.size ⊕ Fin (q.size + r.size) ≃
-        Fin (p.size + (q.size + r.size))).surjective j
-    rcases i with i | i
-    · rcases j with j | j
-      · simp
-      · obtain ⟨j, rfl⟩ :=
-          (finSumFinEquiv : Fin q.size ⊕ Fin r.size ≃
-            Fin (q.size + r.size)).surjective j
-        rcases j with j | j <;> simp
-    · obtain ⟨i, rfl⟩ :=
-        (finSumFinEquiv : Fin q.size ⊕ Fin r.size ≃
-          Fin (q.size + r.size)).surjective i
-      rcases i with i | i <;> rcases j with j | j
-      · simp
-      · obtain ⟨j, rfl⟩ :=
-          (finSumFinEquiv : Fin q.size ⊕ Fin r.size ≃
-            Fin (q.size + r.size)).surjective j
-        rcases j with j | j <;> simp
-      · simp
-      · obtain ⟨j, rfl⟩ :=
-          (finSumFinEquiv : Fin q.size ⊕ Fin r.size ≃
-            Fin (q.size + r.size)).surjective j
-        rcases j with j | j <;> simp
+    ext i j
+    change blockDiagonal (blockDiagonal p.matrix q.matrix) r.matrix
+      ((blockAssocEquiv p.size q.size r.size).symm i)
+      ((blockAssocEquiv p.size q.size r.size).symm j) =
+        blockDiagonal p.matrix (blockDiagonal q.matrix r.matrix) i j
+    refine Fin.addCases (fun i ↦ ?_) (Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_)) i <;>
+      refine Fin.addCases (fun j ↦ ?_) (Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_)) j <;>
+      simp <;>
+      simp [blockAssocEquiv, ← Fin.castAdd_castAdd, ← Fin.castAdd_natAdd, Fin.natAdd_natAdd]
 
 /-- **Block sum is associative up to rectangular Murray--von Neumann equivalence.** -/
 theorem blockSum_assoc (p q r : MatrixProjection A) :
@@ -432,25 +356,14 @@ theorem blockSum_assoc (p q r : MatrixProjection A) :
     (murrayVonNeumannEquivalent_reindex (blockSum (blockSum p q) r)
       (blockAssocEquiv p.size q.size r.size))
 
-private theorem zeroLeftEquiv_symm_apply (n : ℕ) (i : Fin n) :
-    (finCongr (Nat.zero_add n)).symm i = Fin.natAdd 0 i := by
-  change Fin.cast (Nat.zero_add n).symm i = Fin.natAdd 0 i
-  apply Fin.ext
-  simp only [Fin.val_cast, Fin.val_natAdd, zero_add]
-
 private theorem reindex_blockSum_zero_left (p : MatrixProjection A) :
     reindex (blockSum (zero A 0) p) (finCongr (Nat.zero_add p.size)) = p := by
   apply MatrixProjection.ext
   · rfl
   · apply heq_of_eq
-    change CStarMatrix.reindexₐ ℤ A (finCongr (Nat.zero_add p.size))
-        (blockDiagonal (0 : CStarMatrix (Fin 0) (Fin 0) A) p.matrix) =
-      p.matrix
-    apply CStarMatrix.ext
-    intro i j
-    rw [cStarMatrixReindexAlg_apply, zeroLeftEquiv_symm_apply,
-      zeroLeftEquiv_symm_apply]
-    exact blockDiagonal_natAdd_natAdd _ _ _ _
+    ext i j
+    simpa only [zero_size, Fin.natAdd_zero] using!
+      blockDiagonal_natAdd_natAdd (zero A 0).matrix p.matrix i j
 
 /-- **The size-zero projection is a left unit up to rectangular Murray--von Neumann
 equivalence.** -/
@@ -460,24 +373,13 @@ theorem zero_blockSum (p : MatrixProjection A) :
     (murrayVonNeumannEquivalent_reindex (blockSum (zero A 0) p)
       (finCongr (Nat.zero_add p.size)))
 
-private theorem zeroRightEquiv_symm_apply (n : ℕ) (i : Fin n) :
-    (finCongr (Nat.add_zero n)).symm i = Fin.castAdd 0 i := by
-  apply Fin.ext
-  rfl
-
 private theorem reindex_blockSum_zero_right (p : MatrixProjection A) :
     reindex (blockSum p (zero A 0)) (finCongr (Nat.add_zero p.size)) = p := by
   apply MatrixProjection.ext
   · rfl
   · apply heq_of_eq
-    change CStarMatrix.reindexₐ ℤ A (finCongr (Nat.add_zero p.size))
-        (blockDiagonal p.matrix (0 : CStarMatrix (Fin 0) (Fin 0) A)) =
-      p.matrix
-    apply CStarMatrix.ext
-    intro i j
-    rw [cStarMatrixReindexAlg_apply, zeroRightEquiv_symm_apply,
-      zeroRightEquiv_symm_apply]
-    exact blockDiagonal_castAdd_castAdd _ _ _ _
+    ext i j
+    exact blockDiagonal_castAdd_castAdd p.matrix (zero A 0).matrix i j
 
 /-- **The size-zero projection is a right unit up to rectangular Murray--von Neumann
 equivalence.** -/
