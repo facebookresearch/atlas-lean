@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Logic.PseudoCalibration
+import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 
 /-!
 # Pseudo-calibration for planted clique
@@ -254,86 +255,12 @@ private theorem plantedMixedMoment (n : ℕ) (ω : ℝ) (S : Finset (Fin n))
   by_cases hT : vertices n T ⊆ K <;> by_cases hS : S ⊆ K <;>
     simp [hT, hS, Finset.union_subset_iff]
 
-private noncomputable def coordinateEquiv (m : ℕ) :
-    Fin m ≃ Fin (Finset.univ : Finset (Fin m)).card :=
-  (⟨fun i => ⟨i, Finset.mem_univ i⟩, fun i => i.val, fun _ => rfl,
-    fun _ => Subtype.ext rfl⟩ : Fin m ≃ ↥(Finset.univ : Finset (Fin m))).trans
-      (Finset.equivFin Finset.univ)
-
-private theorem reindex_univ (m : ℕ) (S : Finset (Fin m)) :
-    BooleanCube.reindexFinset Finset.univ S (Finset.subset_univ S) =
-      ((coordinateEquiv m).finsetCongr S) := by
-  classical
-  ext i
-  simp only [BooleanCube.reindexFinset, Finset.mem_map, Finset.mem_attach, true_and,
-    Equiv.finsetCongr_apply, coordinateEquiv]
-  constructor
-  · rintro ⟨a, ha⟩
-    exact ⟨a.val, a.property, ha⟩
-  · rintro ⟨a, ha, h⟩
-    exact ⟨⟨a, ha⟩, h⟩
-
-private theorem synthesisCoefficient_aux (m : ℕ)
-    (c : Finset (Fin (Finset.univ : Finset (Fin m)).card) → ℝ)
-    (T : Finset (Fin (Finset.univ : Finset (Fin m)).card)) :
-    BooleanCube.boolFourierCoeff (Finset.univ : Finset (Fin m)).card
-      (fun b => ∑ U, c U * BooleanCube.cubeChi (Finset.univ : Finset (Fin m)).card U b) T =
-        c T := by
-  classical
-  let E : Finset (Fin m) := Finset.univ
-  let e := coordinateEquiv m
-  let r := e.finsetCongr
-  let c' : Finset (Fin m) → ℝ := fun S => c (r S)
-  suffices h : BooleanCube.boolFourierCoeff E.card
-      (fun b => ∑ U, c U * BooleanCube.cubeChi E.card U b) (r (r.symm T)) = c (r (r.symm T)) by
-    simpa only [Equiv.apply_symm_apply] using h
-  have hS (S : Finset (Fin m)) : S ∈ E.powerset := by simp [E]
-  have hr (S : Finset (Fin m)) : BooleanCube.reindexFinset E S (Finset.subset_univ S) = r S :=
-    reindex_univ m S
-  have hfun : (fun b : BooleanCube.BoolCube E.card =>
-      ∑ U, c U * BooleanCube.cubeChi E.card U b) =
-      fun b => 2 ^ E.card * BooleanCube.fourierCoeff E c' (BooleanCube.decodeBoolCube E b) := by
-    funext b
-    let V := BooleanCube.decodeBoolCube E b
-    have hV : V ∈ E.powerset := ((BooleanCube.powersetEquivBoolCube E).symm b).property
-    have hb : BooleanCube.powersetEquivBoolCube E ⟨V, hV⟩ = b :=
-      (BooleanCube.powersetEquivBoolCube E).apply_symm_apply b
-    rw [← r.sum_comp (fun U => c U * BooleanCube.cubeChi E.card U b)]
-    have hpowerset : E.powerset = (Finset.univ : Finset (Finset (Fin m))) := by simp [E]
-    unfold BooleanCube.fourierCoeff
-    rw [hpowerset, mul_div_cancel₀ _ (by positivity : (2 : ℝ) ^ E.card ≠ 0)]
-    apply Finset.sum_congr rfl
-    intro S _
-    have hchar := BooleanCube.fourierChar_eq_cubeChi E S V (Finset.subset_univ S) hV
-    rw [hr S, hb] at hchar
-    change c (r S) * BooleanCube.cubeChi E.card (r S) b =
-      c (r S) * BooleanCube.fourierChar V S
-    rw [← hchar]
-    simp [BooleanCube.fourierChar, Finset.inter_comm]
-  rw [hfun, ← hr (r.symm T)]
-  rw [← BooleanCube.fourierCoeff_eq_boolFourierCoeff E
-    (fun V => 2 ^ E.card * BooleanCube.fourierCoeff E c' V)]
-  unfold BooleanCube.fourierCoeff
-  simp_rw [mul_assoc]
-  rw [← Finset.mul_sum, mul_div_cancel_left₀ _ (by positivity : (2 : ℝ) ^ E.card ≠ 0)]
-  simpa only [BooleanCube.fourierCoeff, BooleanCube.fourierChar, Finset.inter_comm, c', hr]
-    using (BooleanCube.fourier_inversion E c' (r.symm T) (hS _)).symm
-
-private theorem synthesisCoefficient (m : ℕ) (c : Finset (Fin m) → ℝ)
-    (T : Finset (Fin m)) :
-    BooleanCube.boolFourierCoeff m
-      (fun b => ∑ U, c U * BooleanCube.cubeChi m U b) T = c T := by
-  have h := synthesisCoefficient_aux m
-  have hdim : (Finset.univ : Finset (Fin m)).card = m := by simp
-  rw [hdim] at h
-  exact h c T
-
 private theorem momentCoefficient (n τ : ℕ) (ω : ℝ) (S : Finset (Fin n))
     (T : Finset (Fin (edgeCount n))) :
     BooleanCube.boolFourierCoeff (edgeCount n)
       (fun b => moment n ω τ S (graphOfCube n b)) T = truncatedCoefficient n ω τ S T := by
   simpa only [moment, character_graphOfCube] using
-    synthesisCoefficient (edgeCount n) (truncatedCoefficient n ω τ S) T
+    BooleanCube.boolFourierCoeff_sum_mul_cubeChi (truncatedCoefficient n ω τ S) T
 
 private theorem momentNullMean (n τ : ℕ) (ω : ℝ) (S : Finset (Fin n))
     (T : Finset (Fin (edgeCount n))) :
