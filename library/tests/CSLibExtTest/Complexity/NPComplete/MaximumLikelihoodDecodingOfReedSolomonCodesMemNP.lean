@@ -14,9 +14,9 @@ import all CSLibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomon
 # MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES membership tests
 
 Check field arithmetic modulo `f`, the Frobenius-inverse irreducibility checker (including degree 1,
-degree 3, and a reducible degree-4 polynomial with no linear factor), Horner evaluation, and the
-raw verifier on yes-instances (including noncanonical binary naturals), no-instances, and malformed
-or truncated encodings.
+degree 3, and a reducible degree-4 polynomial with no linear factor), Horner evaluation, the check
+`Accepts` on decoded instances and certificates, valid and malformed, and the decision problem on an
+instance with noncanonical binary naturals and on a truncated encoding.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodesMemNP
@@ -78,7 +78,7 @@ example : ∀ u1 u2 u3 : Bool × Bool × Bool × Bool,
   right; left
   exact hno u2.1 u2.2.1 u2.2.2.1 u2.2.2.2
 
-/-! ### End-to-end verifier tests over `F_8` -/
+/-! ### The check on instances over `F_8` -/
 
 -- Four points `0, 1, α, α²` in `F_8`, degree bound `k = 2`. Message `p(T) = α T + 1` (Horner order
 -- `[α, 1]`) evaluates to `(1, 1 + α, 1 + α², α)`. Target flips the last coordinate to `0`.
@@ -97,85 +97,56 @@ private abbrev instF8 (k w : ℕ) : MaximumLikelihoodDecodingOfReedSolomonCodesI
 example : evalPoly f8Tail [false, false, true] csF8 = [false, true, false] := by decide
 example : hammingCount f8Tail csF8 ptsF8 tgtF8 = 1 := by decide
 
--- Valid yes-instance and certificate pass the raw verifier.
-example : verify (bitEncode (instF8 2 1), bitEncode (f8Us, csF8)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- Valid yes-instance and certificate pass the check.
+example : Accepts (instF8 2 1) (f8Us, csF8) := by decide
 
--- Noncanonical binary encodings of `k = 2` (`[false]`) and `w = 2` (`[false]`) are accepted.
+-- An instance with noncanonical binary encodings of `k = 2` (`[false]`) and `w = 2` (`[false]`) is
+-- a yes-instance.
 example :
-    verify
+    maximumLikelihoodDecodingOfReedSolomonCodesDec
       (delimit (bitEncode f8Bits) ++
         (delimit (bitEncode ptsF8) ++
-          (delimit [false] ++ (delimit (bitEncode tgtF8) ++ [false]))),
-       bitEncode (f8Us, csF8)) = true := by
+          (delimit [false] ++ (delimit (bitEncode tgtF8) ++ [false])))) = true := by
   have hx : bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance)
       (delimit (bitEncode f8Bits) ++
         (delimit (bitEncode ptsF8) ++
           (delimit [false] ++ (delimit (bitEncode tgtF8) ++ [false])))) =
       some (instF8 2 2) := by
     decide +kernel
-  rw [verify_iff hx (bitDecode_bitEncode _)]
-  decide
+  have h : Accepts (instF8 2 2) (f8Us, csF8) := by decide
+  simp [maximumLikelihoodDecodingOfReedSolomonCodesDec, hx, sound h]
 
 -- Large binary distance bound `w = 2^80` is accepted without enumerating up to `w`.
-example : verify (bitEncode (instF8 2 (2 ^ 80)), bitEncode (f8Us, csF8)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : Accepts (instF8 2 (2 ^ 80)) (f8Us, csF8) := by decide
 
 -- Wrong message polynomial (constant `0`, distance `3 > 1`) is rejected.
-example : verify (bitEncode (instF8 2 1),
-    bitEncode (f8Us, [[false, false, false], [false, false, false]])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : ¬ Accepts (instF8 2 1) (f8Us, [[false, false, false], [false, false, false]]) := by
   decide
 
 -- Wrong certificate lengths (`us` too short or `cs` wrong degree) are rejected.
-example : verify (bitEncode (instF8 2 1), bitEncode ([f8Us[0]], csF8)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (instF8 2 1) ([f8Us[0]], csF8) := by decide
 
-example : verify (bitEncode (instF8 2 1), bitEncode (f8Us, [[true, false, false]])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (instF8 2 1) (f8Us, [[true, false, false]]) := by decide
 
 -- Malformed instances: leading bit `0`, duplicate points, mismatched target length, `k > n`,
 -- `w = 0`, and wrong point width are all rejected.
-example : verify (bitEncode ([true, false, false], [[false, false]], 1, [[false, false]], 1),
-    bitEncode ([[true, false]], [[false, false]])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts ([true, false, false], [[false, false]], 1, [[false, false]], 1)
+    ([[true, false]], [[false, false]]) := by decide
 
-example : verify (bitEncode (f8Bits, [ptsF8[0], ptsF8[0]], 1, [tgtF8[0], tgtF8[0]], 1),
-    bitEncode (f8Us, [[true, false, false]])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (f8Bits, [ptsF8[0], ptsF8[0]], 1, [tgtF8[0], tgtF8[0]], 1)
+    (f8Us, [[true, false, false]]) := by decide
 
-example : verify (bitEncode (f8Bits, ptsF8, 2, tgtF8.take 3, 1),
-    bitEncode (f8Us, csF8)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (f8Bits, ptsF8, 2, tgtF8.take 3, 1) (f8Us, csF8) := by decide
 
-example : verify (bitEncode (instF8 5 1), bitEncode (f8Us, csF8)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (instF8 5 1) (f8Us, csF8) := by decide
 
-example : verify (bitEncode (instF8 2 0), bitEncode (f8Us, csF8)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (instF8 2 0) (f8Us, csF8) := by decide
 
-example : verify (bitEncode (f8Bits, [[false, false]], 1, [[false, false, false]], 1),
-    bitEncode (f8Us, [[false, false, false]])) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Accepts (f8Bits, [[false, false]], 1, [[false, false, false]], 1)
+    (f8Us, [[false, false, false]]) := by decide
 
--- Truncated instance or certificate encodings are rejected.
-example (w : List Bool) : verify ([true], w) = false := by
-  have h : bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance) [true] = none :=
-    rfl
-  simp [verify, h]
-
-example (x : List Bool) : verify (x, [true]) = false := by
-  have h : bitDecode (α := Certificate) [true] = none := rfl
-  simp [verify, h]
+-- A truncated instance encoding is a no-instance, and a truncated certificate does not decode.
+example : maximumLikelihoodDecodingOfReedSolomonCodesDec [true] = false := rfl
+example : bitDecode (α := Certificate) [true] = none := rfl
 
 end CSLibExtTest.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodesMemNP

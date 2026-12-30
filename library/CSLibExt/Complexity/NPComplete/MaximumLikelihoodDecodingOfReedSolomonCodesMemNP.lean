@@ -10,18 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
 import Mathlib.Algebra.CharP.Two
 import Mathlib.FieldTheory.Finite.Extension
 import Mathlib.RingTheory.PrincipalIdealDomain
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES belongs to NP
@@ -38,13 +34,13 @@ A certificate is a pair `(us, cs)` of lists of `m`-bit vectors:
 * `cs` has length `k` and lists the coefficients of a message polynomial `p` of degree less than `k`
   in Horner order (highest degree first).
 
-Both checks reuse a single polynomial-time multiplication primitive `polyMulMod` in
-`(ZMod 2)[X] / (f)`, built from shift-and-XOR reduction (`mulXMod`) and bounded iteration
-(`IsPolyTime.iterate`). Each helper on raw bit strings (`irredCheckRaw`, `evalPolyRaw`,
-`hammingErrsRaw`) agrees with its decoded specification on well-formed encodings as produced by
-`bitEncode` (and noncanonical binary natural payloads for `k` and `w`). Hamming distance is counted
-in unary as empty self-delimiting frames and compared against the binary bound `w` with
-`FrameLoop.frameLt`.
+Both checks use one multiplication routine `polyMulMod` in `(ZMod 2)[X] / (f)`, built from
+shift-and-XOR reduction (`mulXMod`). `Accepts` is the check on a decoded instance and a decoded
+certificate; `sound` and `complete` show that some certificate passes it exactly when the instance
+is well formed and feasible. For such an instance, `complete` builds an accepted certificate whose
+encoding has length at most `18 N ^ 2 + 3 N + 1`, where `N` is the length of the canonical encoding
+of the instance. The loops of the check are left folds whose accumulators stay polynomially long, so
+the check is raw polynomial-time, and `mem_NP_of_polyRaw` gives membership in NP.
 -/
 
 public section
@@ -52,11 +48,9 @@ public section
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodes
 
 open Polynomial
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode polyFromRaw)
 
 private abbrev Bits := List Bool
 private abbrev Rows := List Bits
@@ -353,26 +347,27 @@ private theorem mk_polyOfBits_mulXMod {fTail a : Bits} (hm : 0 < fTail.length)
       _ = AdjoinRoot.mk (polyOfBits (fTail ++ [true])) (monomial fTail.length (bit true)) := by
             rw [← add_assoc, hchar, zero_add]
 
-private def mulLoop (fTail : Bits) : Bits → Bits → Bits → Bits
-  | [], _, acc => acc
-  | b :: bs, cur, acc =>
-    mulLoop fTail bs (mulXMod fTail cur) (if b then List.zipWith xor acc cur else acc)
+private def mulStep (fTail : Bits) (s : Bits × Bits) (b : Bool) : Bits × Bits :=
+  (mulXMod fTail s.1, if b then List.zipWith xor s.2 s.1 else s.2)
+
+private def mulLoop (fTail b cur acc : Bits) : Bits :=
+  (b.foldl (mulStep fTail) (cur, acc)).2
 
 private def polyMulMod (fTail a b : Bits) : Bits :=
   mulLoop fTail b a (zeroOf a)
 
-private theorem length_mulLoop_le (fTail : Bits) :
-    ∀ (b cur acc : Bits), (mulLoop fTail b cur acc).length ≤ acc.length
-  | [], _, _ => le_rfl
-  | b :: bs, cur, acc => by
-    have ih := length_mulLoop_le fTail bs (mulXMod fTail cur)
-      (if b then List.zipWith xor acc cur else acc)
-    refine ih.trans ?_
-    cases b <;> simp
+private theorem length_mulStep_foldl_le (fTail b : Bits) {n : ℕ} {s : Bits × Bits}
+    (hs : s.1.length ≤ n ∧ s.2.length ≤ n) :
+    (b.foldl (mulStep fTail) s).1.length ≤ n ∧ (b.foldl (mulStep fTail) s).2.length ≤ n := by
+  refine List.foldlRecOn b _ (motive := fun s : Bits × Bits => s.1.length ≤ n ∧ s.2.length ≤ n)
+    hs fun t ht b _ => ⟨(length_mulXMod_le _ _).trans ht.1, ?_⟩
+  cases b
+  · exact ht.2
+  · exact (List.length_zipWith.trans_le (min_le_left _ _)).trans ht.2
 
 private theorem length_polyMulMod_le (fTail a b : Bits) :
-    (polyMulMod fTail a b).length ≤ a.length := by
-  simpa [polyMulMod, zeroOf] using length_mulLoop_le fTail b a (zeroOf a)
+    (polyMulMod fTail a b).length ≤ a.length :=
+  (length_mulStep_foldl_le fTail b ⟨le_rfl, by simp [zeroOf]⟩).2
 
 private theorem length_mulLoop {fTail : Bits} :
     ∀ (b cur acc : Bits), cur.length = fTail.length → acc.length = fTail.length →
@@ -397,8 +392,8 @@ private theorem mk_polyOfBits_mulLoop {fTail : Bits} (hm : 0 < fTail.length) :
   | b :: bs, cur, acc, hcur, hacc => by
     have hacc' : (if b then List.zipWith xor acc cur else acc).length = fTail.length := by
       cases b <;> simp [hcur, hacc]
-    rw [mulLoop, mk_polyOfBits_mulLoop hm bs _ _ (length_mulXMod hcur) hacc',
-      mk_polyOfBits_mulXMod hm hcur, polyOfBits_cons, map_add, map_mul, AdjoinRoot.mk_C,
+    refine (mk_polyOfBits_mulLoop hm bs _ _ (length_mulXMod hcur) hacc').trans ?_
+    rw [mk_polyOfBits_mulXMod hm hcur, polyOfBits_cons, map_add, map_mul, AdjoinRoot.mk_C,
       AdjoinRoot.mk_X]
     cases b with
     | false =>
@@ -626,9 +621,8 @@ private theorem exists_irredCheck_of_irreducible {fTail : Bits} (hm : 0 < fTail.
 
 /-! ### Reed-Solomon polynomial evaluation and Hamming distance -/
 
-private def evalLoop (fTail x : Bits) : Bits → Rows → Bits
-  | acc, [] => acc
-  | acc, c :: cs => evalLoop fTail x (List.zipWith xor (polyMulMod fTail acc x) c) cs
+private def evalLoop (fTail x acc : Bits) (cs : Rows) : Bits :=
+  cs.foldl (fun acc c => List.zipWith xor (polyMulMod fTail acc x) c) acc
 
 private def evalPoly (fTail x : Bits) (cs : Rows) : Bits :=
   evalLoop fTail x (zeroOf fTail) cs
@@ -750,10 +744,8 @@ private theorem exists_polyOfCoeffs_eq {i : MaximumLikelihoodDecodingOfReedSolom
       rw [List.foldl_append, List.foldl_cons, List.foldl_nil, hpoly₁, hc₀_eq]
       exact Polynomial.divX_mul_X_add p
 
-private def hammingCount (fTail : Bits) (cs : Rows) : Rows → Rows → ℕ
-  | x :: xs, y :: ys =>
-    (if evalPoly fTail x cs = y then 0 else 1) + hammingCount fTail cs xs ys
-  | _, _ => 0
+private def hammingCount (fTail : Bits) (cs D Y : Rows) : ℕ :=
+  ((D.zip Y).filter fun p => !decide (evalPoly fTail p.1 cs = p.2)).length
 
 private theorem hammingCount_eq_card (fTail : Bits) (cs : Rows) :
     ∀ (D Y : Rows), Y.length = D.length →
@@ -763,14 +755,16 @@ private theorem hammingCount_eq_card (fTail : Bits) (cs : Rows) :
   | x :: xs, y :: ys, hlen => by
     have hlen' : ys.length = xs.length := by simpa using hlen
     have ih := hammingCount_eq_card fTail cs xs ys hlen'
-    rw [hammingCount, ih, Finset.card_filter, Finset.card_filter]
-    change (if evalPoly fTail x cs = y then 0 else 1) + _ =
-      ∑ j : Fin (xs.length + 1),
+    rw [hammingCount] at ih ⊢
+    rw [List.zip_cons_cons, List.filter_cons, Finset.card_filter]
+    change _ = ∑ j : Fin (xs.length + 1),
         if evalPoly fTail (x :: xs)[j.val] cs ≠ (y :: ys).getD j.val [] then 1 else 0
     rw [Fin.sum_univ_succ]
     simp only [Fin.val_zero, List.getElem_cons_zero, List.getD_cons_zero, Fin.val_succ,
       List.getElem_cons_succ, List.getD_cons_succ]
-    by_cases hxy : evalPoly fTail x cs = y <;> simp [hxy]
+    rw [Finset.card_filter] at ih
+    refine Eq.trans ?_ (congrArg ((if evalPoly fTail x cs ≠ y then 1 else 0) + ·) ih)
+    by_cases hxy : evalPoly fTail x cs = y <;> simp [hxy, Nat.add_comm]
 
 private theorem hammingCount_eq_hammingDist
     {i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance}
@@ -799,859 +793,225 @@ private theorem hammingCount_eq_hammingDist
   exact ⟨fun hne heq => hne (toField_injective hlast hev hyj heq),
     fun hne heq => hne (congrArg (toField i) heq)⟩
 
-/-! ### Canonical encodings and raw frame helpers -/
+/-! ### The check on decoded instances and certificates -/
 
-@[local simp]
-private theorem firstFrame_delimit_nil (p : Bits) : firstFrame (delimit p) = p := by
-  simpa using firstFrame_delimit p []
+private def Accepts (i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance)
+    (cert : Certificate) : Prop :=
+  2 ≤ i.1.length ∧ i.1.getLast? = some true ∧
+    (∀ v ∈ i.2.1, v.length = i.1.length - 1) ∧ i.2.1.Nodup ∧
+    i.2.2.2.1.length = i.2.1.length ∧ (∀ v ∈ i.2.2.2.1, v.length = i.1.length - 1) ∧
+    0 < i.2.2.1 ∧ i.2.2.1 ≤ i.2.1.length ∧ 0 < i.2.2.2.2 ∧
+    cert.1.length = i.1.length - 2 ∧ (∀ u ∈ cert.1, u.length = i.1.length - 1) ∧
+    cert.2.length = i.2.2.1 ∧ (∀ c ∈ cert.2, c.length = i.1.length - 1) ∧
+    irredCheck i.1.dropLast cert.1 = true ∧
+    hammingCount i.1.dropLast cert.2 i.2.1 i.2.2.2.1 ≤ i.2.2.2.2
 
-@[local simp]
-private theorem afterFrame_delimit_nil (p : Bits) : afterFrame (delimit p) = [] := by
-  simpa using afterFrame_delimit p []
+private instance (i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance) (cert : Certificate) :
+    Decidable (Accepts i cert) := by
+  unfold Accepts
+  infer_instance
 
-private theorem bitDecode_bits_eq {r v : Bits} (h : bitDecode r = some v) :
-    r = bitEncode v := by
-  change (undelimitBlocks r).bind (List.mapM (bitDecode (α := Bool))) = some v at h
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hfor : List.Forall₂ (fun p b => p = bitEncode b) ps v :=
-    (List.mapM_eq_some_iff_forall₂.mp hm).imp fun _ _ hb => bool_eq_of_decode hb
-  have hmap : ps = v.map bitEncode := by
-    have := List.forall₂_map_right_iff.mpr hfor
-    rwa [List.forall₂_eq_eq_eq] at this
-  rw [blocks_decode_sound hp, hmap]
-  rfl
+private theorem sound {i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance}
+    {cert : Certificate} (h : Accepts i cert) :
+    WellFormed i ∧ MaximumLikelihoodDecodingOfReedSolomonCodesFeasible i := by
+  obtain ⟨h2, hlast, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos, huslen, husrows, hcslen,
+    hcsrows, hirred, hham⟩ := h
+  have hf_eq : i.1.dropLast ++ [true] = i.1 := List.dropLast_append_getLast? true hlast
+  have hm_pos : 0 < i.1.dropLast.length := by simp; omega
+  have hirr_drop : Irreducible (polyOfBits (i.1.dropLast ++ [true])) :=
+    irreducible_of_irredCheck hm_pos (by simp [huslen]; omega)
+      (by simpa [List.length_dropLast] using husrows) hirred
+  have hirr : Irreducible (modulus i) := by
+    change Irreducible (polyOfBits i.1)
+    rwa [← hf_eq]
+  refine ⟨⟨h2, hlast, hirr, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos⟩, hirr, ?_⟩
+  have : Fact (Irreducible (modulus i)) := ⟨hirr⟩
+  refine ⟨Cslib.CodingTheory.ReedSolomon.encode (points i) (polyOfCoeffs i cert.2),
+    Cslib.CodingTheory.ReedSolomon.encode_mem_code (points i) ?_, ?_⟩
+  · rw [← hcslen]
+    exact degree_polyOfCoeffs_lt hirr cert.2
+  · rw [← hammingCount_eq_hammingDist h2 hlast hylen hyrows hcsrows]
+    exact hham
 
-private theorem bitDecode_rows_eq {r : Bits} {rs : Rows} (h : bitDecode r = some rs) :
-    r = bitEncode rs := by
-  change (undelimitBlocks r).bind (List.mapM (bitDecode (α := Bits))) = some rs at h
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hfor : List.Forall₂ (fun p v => p = bitEncode v) ps rs :=
-    (List.mapM_eq_some_iff_forall₂.mp hm).imp fun _ _ hv => bitDecode_bits_eq hv
-  have hmap : ps = rs.map bitEncode := by
-    have := List.forall₂_map_right_iff.mpr hfor
-    rwa [List.forall₂_eq_eq_eq] at this
-  rw [blocks_decode_sound hp, hmap]
-  rfl
+private theorem length_encode_rows_le {rs : Rows} {m n : ℕ} (hn : rs.length ≤ n) (hm : m ≤ n)
+    (h : ∀ v ∈ rs, v.length = m) : (bitEncode rs).length ≤ n * (6 * n + 1) :=
+  (PolyRaw.length_encode_list_le rs (3 * n) fun v hv => by
+    rw [length_bitEncode_bits, h v hv]; omega).trans (Nat.mul_le_mul hn (by omega))
 
-private theorem blocks_rows (rs : Rows) :
-    undelimitBlocks (bitEncode rs) = some (rs.map bitEncode) :=
-  undelimitBlocks_flatten_delimit _
-
-private theorem replicate_false_eq_frames : ∀ n : ℕ,
-    List.replicate n false = ((List.replicate n ([] : Bits)).map delimit).flatten
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.replicate_succ, List.replicate_succ, List.map_cons, List.flatten_cons,
-      ← replicate_false_eq_frames n]
-    rfl
-
-private theorem undelimitBlocks_replicate_false (n : ℕ) :
-    undelimitBlocks (List.replicate n false) = some (List.replicate n []) := by
-  rw [replicate_false_eq_frames, undelimitBlocks_flatten_delimit]
-
-private def eqBits (a b : Bits) : Bool :=
-  all2 (fun _ p q => p.headD false == q.headD false) [] (bitEncode a) (bitEncode b)
-
-private theorem eqBits_eq (a b : Bits) : eqBits a b = decide (a = b) := by
-  have hall : eqBits a b = (decide (a.length = b.length) && (a.zip b).all fun p => p.1 == p.2) :=
-    all2_decode (Q := fun x y : Bool => x == y) (bitDecode_bitEncode a) (bitDecode_bitEncode b)
-      fun p q x y hp hq => by rw [bool_eq_of_decode hp, bool_eq_of_decode hq]; rfl
-  rw [hall]
-  clear hall
-  induction a generalizing b with
-  | nil => cases b <;> rfl
-  | cons x a ih =>
-    cases b with
-    | nil => rfl
-    | cons y b =>
-      simp only [List.length_cons, Nat.add_right_cancel_iff, List.zip_cons_cons, List.all_cons,
-        List.cons.injEq]
-      cases x <;> cases y
-      · simp [ih b]
-      · simp
-      · simp
-      · simp [ih b]
-
-private def sameLen (xs ys : Bits) : Bool :=
-  all2 (fun _ _ _ => true) [] xs ys
-
-private theorem sameLen_blocks {xs ys : Bits} {bs cs : Rows}
-    (hx : undelimitBlocks xs = some bs) (hy : undelimitBlocks ys = some cs) :
-    sameLen xs ys = decide (bs.length = cs.length) := by
-  simp [sameLen, all2, hx, hy]
-
-private def allLenEq (tEnc rowsEnc : Bits) : Bool :=
-  allF sameLen tEnc rowsEnc
-
-private theorem allLenEq_eq (t : Bits) (rs : Rows) :
-    allLenEq (bitEncode t) (bitEncode rs) = rs.all fun v => decide (v.length = t.length) := by
-  refine allF_decode (Q := fun v : Bits => decide (v.length = t.length)) (bitDecode_bitEncode rs)
-    fun b v hv => ?_
-  rw [bitDecode_bits_eq hv]
-  have ht : undelimitBlocks (bitEncode t) = some (t.map bitEncode) :=
-    undelimitBlocks_flatten_delimit _
-  have hvb : undelimitBlocks (bitEncode v) = some (v.map bitEncode) :=
-    undelimitBlocks_flatten_delimit _
-  rw [sameLen_blocks ht hvb, List.length_map, List.length_map]
-  exact decide_eq_decide.mpr eq_comm
-
-private theorem nodup_of_countCheck (rs : Rows) :
-    FrameCount.countCheck false (bitEncode rs) [true, true] = true ↔ rs.Nodup := by
-  have hinj : Function.Injective (bitEncode (α := Bits)) := fun a b hab => by
-    have := congrArg unframeBits hab
-    simpa [unframeBits_encode] using this
-  rw [← List.nodup_map_iff hinj, List.nodup_iff_count_le_one]
-  simp only [FrameCount.countCheck, blocks_rows, List.all_eq_true, beq_false,
-    Bool.not_eq_true', decide_eq_false_iff_not, List.length_cons, List.length_nil, not_le]
-  constructor
-  · intro h s
-    by_cases hs : s ∈ rs.map bitEncode
-    · have := h s hs; omega
-    · rw [List.count_eq_zero.mpr hs]; omega
-  · intro h s hs
-    have := h s
-    omega
-
-/-! ### Iterated raw implementations of multiplication, irreducibility, evaluation and distance -/
-
-private def mulSt (fTail remB cur acc : Bits) : Bits :=
-  delimit fTail ++ (delimit remB ++ (delimit cur ++ acc))
-
-private def mulStep (s : Bits) : Bits :=
-  let fTail := firstFrame s
-  let s1 := afterFrame s
-  let remB := firstFrame s1
-  let s2 := afterFrame s1
-  let cur := firstFrame s2
-  let acc := afterFrame s2
-  if remB.isEmpty then s
-  else
-    mulSt fTail remB.tail (mulXMod fTail cur)
-      (if remB.headD false then List.zipWith xor acc cur else acc)
-
-private theorem mulStep_iterate (fTail : Bits) :
-    ∀ (k : ℕ) (b cur acc : Bits), b.length ≤ k →
-      afterFrame (afterFrame (afterFrame (mulStep^[k] (mulSt fTail b cur acc)))) =
-        mulLoop fTail b cur acc
-  | _, [], cur, acc, _ => by
-    rw [Function.iterate_fixed (f := mulStep) (by simp [mulStep, mulSt])]
-    simp [mulSt, mulLoop]
-  | 0, _ :: _, _, _, hk => by simp at hk
-  | k + 1, b :: bs, cur, acc, hk => by
-    rw [Function.iterate_succ_apply]
-    have hstep : mulStep (mulSt fTail (b :: bs) cur acc) =
-        mulSt fTail bs (mulXMod fTail cur) (if b then List.zipWith xor acc cur else acc) := by
-      simp [mulStep, mulSt]
-    rw [hstep, mulStep_iterate fTail k bs _ _ (by simpa using hk), mulLoop]
-
-private theorem length_mulStep (s : Bits) : (mulStep s).length ≤ s.length + 3 := by
-  have h1 := length_frames s
-  have h2 := length_frames (afterFrame s)
-  have h3 := length_frames (afterFrame (afterFrame s))
-  unfold mulStep
-  dsimp only
-  split
-  · omega
-  · have hmul := length_mulXMod_le (firstFrame s) (firstFrame (afterFrame (afterFrame s)))
-    have hacc : (if (firstFrame (afterFrame s)).headD false then
-        List.zipWith xor (afterFrame (afterFrame (afterFrame s)))
-          (firstFrame (afterFrame (afterFrame s)))
-        else afterFrame (afterFrame (afterFrame s))).length ≤
-        (afterFrame (afterFrame (afterFrame s))).length := by
-      split <;> simp
-    simp only [mulSt, List.length_append, length_delimit, List.length_tail]
-    omega
-
-private def polyMulModRaw (fTail a b : Bits) : Bits :=
-  let init := mulSt fTail b a (zeroOf a)
-  afterFrame (afterFrame (afterFrame (mulStep^[(bitEncode init).length + 1] init)))
-
-private theorem polyMulModRaw_eq (fTail a b : Bits) :
-    polyMulModRaw fTail a b = polyMulMod fTail a b := by
-  refine mulStep_iterate fTail _ b a (zeroOf a) ?_
-  rw [length_bitEncode_bits]
-  simp only [mulSt, List.length_append, length_delimit]
-  omega
-
-private def irredSt (ok : Bool) (fTail r0 curR remUs : Bits) : Bits :=
-  delimit [ok] ++ (delimit fTail ++ (delimit r0 ++ (delimit curR ++ remUs)))
-
-private def irredStep (s : Bits) : Bits :=
-  let ok := (firstFrame s).headD false
-  let s1 := afterFrame s
-  let fTail := firstFrame s1
-  let s2 := afterFrame s1
-  let r0 := firstFrame s2
-  let s3 := afterFrame s2
-  let curR := firstFrame s3
-  let remUs := afterFrame s3
-  if remUs.isEmpty then s
-  else
-    let u := unframeBits (firstFrame remUs)
-    let nextR := polyMulMod fTail curR curR
-    let g := List.zipWith xor nextR r0
-    let prod := polyMulMod fTail u g
-    irredSt (ok && eqBits prod (oneOf fTail)) fTail r0 nextR (afterFrame remUs)
-
-private theorem irredStep_iterate (fTail r0 : Bits) :
-    ∀ (k : ℕ) (ok : Bool) (curR : Bits) (us : Rows), us.length ≤ k →
-      (firstFrame (irredStep^[k] (irredSt ok fTail r0 curR (bitEncode us)))).headD false =
-        (ok && irredLoop fTail r0 curR us)
-  | _, ok, curR, [], _ => by
-    have hnil : bitEncode ([] : Rows) = [] := rfl
-    rw [hnil, Function.iterate_fixed (f := irredStep) (by simp [irredStep, irredSt])]
-    simp [irredSt, irredLoop]
-  | 0, _, _, _ :: _, hk => by simp at hk
-  | k + 1, ok, curR, u :: us, hk => by
-    rw [Function.iterate_succ_apply]
-    have hcons : bitEncode (u :: us) = delimit (bitEncode u) ++ bitEncode us := rfl
-    have hne : (delimit (bitEncode u) ++ bitEncode us).isEmpty = false := by
-      cases bitEncode u <;> simp [delimit]
-    have hstep : irredStep (irredSt ok fTail r0 curR (bitEncode (u :: us))) =
-        irredSt (ok && decide (polyMulMod fTail u
-          (List.zipWith xor (polyMulMod fTail curR curR) r0) = oneOf fTail))
-          fTail r0 (polyMulMod fTail curR curR) (bitEncode us) := by
-      simp only [irredStep, irredSt, firstFrame_delimit, afterFrame_delimit, List.headD_cons,
-        hcons, hne, Bool.false_eq_true, ↓reduceIte, unframeBits_encode, eqBits_eq]
-    rw [hstep, irredStep_iterate fTail r0 k _ _ us (by simpa using hk)]
-    simp [irredLoop, Bool.and_assoc]
-
-private theorem length_irredStep (s : Bits) : (irredStep s).length ≤ s.length + 7 := by
-  have h1 := length_frames s
-  have h2 := length_frames (afterFrame s)
-  have h3 := length_frames (afterFrame (afterFrame s))
-  have h4 := length_frames (afterFrame (afterFrame (afterFrame s)))
-  unfold irredStep
-  dsimp only
-  split
-  · omega
-  · have hmul := length_polyMulMod_le (firstFrame (afterFrame s))
-      (firstFrame (afterFrame (afterFrame (afterFrame s))))
-      (firstFrame (afterFrame (afterFrame (afterFrame s))))
-    have ha := length_afterFrame_le (afterFrame (afterFrame (afterFrame (afterFrame s))))
-    simp only [irredSt, List.length_append, length_delimit, List.length_singleton]
-    omega
-
-private def irredCheckRaw (fTail usEnc : Bits) : Bool :=
-  let r0 := mulXMod fTail (oneOf fTail)
-  let init := irredSt true fTail r0 r0 usEnc
-  (firstFrame (irredStep^[(bitEncode init).length + 1] init)).headD false
-
-private theorem irredCheckRaw_eq (fTail : Bits) (us : Rows) :
-    irredCheckRaw fTail (bitEncode us) = irredCheck fTail us := by
-  have hlen : us.length ≤ (bitEncode (irredSt true fTail (mulXMod fTail (oneOf fTail))
-      (mulXMod fTail (oneOf fTail)) (bitEncode us))).length + 1 := by
-    have hus : us.length ≤ (bitEncode us).length := decoded_list_length_le (bitDecode_bitEncode us)
-    rw [length_bitEncode_bits]
-    simp only [irredSt, List.length_append, length_delimit]
-    omega
-  simpa [irredCheckRaw, irredCheck] using irredStep_iterate fTail (mulXMod fTail (oneOf fTail))
-    _ true (mulXMod fTail (oneOf fTail)) us hlen
-
-private def evalSt (fTail x acc remCs : Bits) : Bits :=
-  delimit fTail ++ (delimit x ++ (delimit acc ++ remCs))
-
-private def evalStep (s : Bits) : Bits :=
-  let fTail := firstFrame s
-  let s1 := afterFrame s
-  let x := firstFrame s1
-  let s2 := afterFrame s1
-  let acc := firstFrame s2
-  let remCs := afterFrame s2
-  if remCs.isEmpty then s
-  else
-    let c := unframeBits (firstFrame remCs)
-    evalSt fTail x (List.zipWith xor (polyMulMod fTail acc x) c) (afterFrame remCs)
-
-private theorem evalStep_iterate (fTail x : Bits) :
-    ∀ (k : ℕ) (acc : Bits) (cs : Rows), cs.length ≤ k →
-      firstFrame (afterFrame (afterFrame (evalStep^[k] (evalSt fTail x acc (bitEncode cs))))) =
-        evalLoop fTail x acc cs
-  | _, acc, [], _ => by
-    have hnil : bitEncode ([] : Rows) = [] := rfl
-    rw [hnil, Function.iterate_fixed (f := evalStep) (by simp [evalStep, evalSt])]
-    simp [evalSt, evalLoop]
-  | 0, _, _ :: _, hk => by simp at hk
-  | k + 1, acc, c :: cs, hk => by
-    rw [Function.iterate_succ_apply]
-    have hcons : bitEncode (c :: cs) = delimit (bitEncode c) ++ bitEncode cs := rfl
-    have hne : (delimit (bitEncode c) ++ bitEncode cs).isEmpty = false := by
-      cases bitEncode c <;> simp [delimit]
-    have hstep : evalStep (evalSt fTail x acc (bitEncode (c :: cs))) =
-        evalSt fTail x (List.zipWith xor (polyMulMod fTail acc x) c) (bitEncode cs) := by
-      simp only [evalStep, evalSt, firstFrame_delimit, afterFrame_delimit, hcons, hne,
-        Bool.false_eq_true, ↓reduceIte, unframeBits_encode]
-    rw [hstep, evalStep_iterate fTail x k _ cs (by simpa using hk), evalLoop]
-
-private theorem length_evalStep (s : Bits) : (evalStep s).length ≤ s.length + 3 := by
-  have h1 := length_frames s
-  have h2 := length_frames (afterFrame s)
-  have h3 := length_frames (afterFrame (afterFrame s))
-  unfold evalStep
-  dsimp only
-  split
-  · omega
-  · have hmul := length_polyMulMod_le (firstFrame s) (firstFrame (afterFrame (afterFrame s)))
-      (firstFrame (afterFrame s))
-    have hzip : (List.zipWith xor (polyMulMod (firstFrame s)
-        (firstFrame (afterFrame (afterFrame s))) (firstFrame (afterFrame s)))
-        (unframeBits (firstFrame (afterFrame (afterFrame (afterFrame s)))))).length ≤
-        (polyMulMod (firstFrame s) (firstFrame (afterFrame (afterFrame s)))
-          (firstFrame (afterFrame s))).length := by simp
-    have ha := length_afterFrame_le (afterFrame (afterFrame (afterFrame s)))
-    simp only [evalSt, List.length_append, length_delimit]
-    omega
-
-private def evalPolyRaw (fTail x csEnc : Bits) : Bits :=
-  let init := evalSt fTail x (zeroOf fTail) csEnc
-  firstFrame (afterFrame (afterFrame (evalStep^[(bitEncode init).length + 1] init)))
-
-private theorem evalPolyRaw_eq (fTail x : Bits) (cs : Rows) :
-    evalPolyRaw fTail x (bitEncode cs) = evalPoly fTail x cs := by
-  have hlen :
-      cs.length ≤ (bitEncode (evalSt fTail x (zeroOf fTail) (bitEncode cs))).length + 1 := by
-    have hcs : cs.length ≤ (bitEncode cs).length := decoded_list_length_le (bitDecode_bitEncode cs)
-    rw [length_bitEncode_bits]
-    simp only [evalSt, List.length_append, length_delimit]
-    omega
-  exact evalStep_iterate fTail x _ (zeroOf fTail) cs hlen
-
-private def hamSt (fTail csEnc remD remY errs : Bits) : Bits :=
-  delimit fTail ++ (delimit csEnc ++ (delimit remD ++ (delimit remY ++ errs)))
-
-private def hamStep (s : Bits) : Bits :=
-  let fTail := firstFrame s
-  let s1 := afterFrame s
-  let csEnc := firstFrame s1
-  let s2 := afterFrame s1
-  let remD := firstFrame s2
-  let s3 := afterFrame s2
-  let remY := firstFrame s3
-  let errs := afterFrame s3
-  if remD.isEmpty || remY.isEmpty then s
-  else
-    let x := unframeBits (firstFrame remD)
-    let y := unframeBits (firstFrame remY)
-    let ev := evalPolyRaw fTail x csEnc
-    let errs' := if eqBits ev y then errs else false :: errs
-    hamSt fTail csEnc (afterFrame remD) (afterFrame remY) errs'
-
-private theorem hamStep_iterate (fTail : Bits) (cs : Rows) :
-    ∀ (k : ℕ) (D Y : Rows) (errs : Bits), D.length ≤ k →
-      afterFrame (afterFrame (afterFrame (afterFrame
-        (hamStep^[k] (hamSt fTail (bitEncode cs) (bitEncode D) (bitEncode Y) errs))))) =
-        List.replicate (hammingCount fTail cs D Y) false ++ errs
-  | _, [], Y, errs, _ => by
-    have hnil : bitEncode ([] : Rows) = [] := rfl
-    rw [hnil, Function.iterate_fixed (f := hamStep) (by simp [hamStep, hamSt])]
-    simp [hamSt, hammingCount]
-  | _, _ :: _, [], errs, _ => by
-    have hnil : bitEncode ([] : Rows) = [] := rfl
-    rw [hnil, Function.iterate_fixed (f := hamStep) (by simp [hamStep, hamSt])]
-    simp [hamSt, hammingCount]
-  | 0, _ :: _, _ :: _, _, hk => by simp at hk
-  | k + 1, x :: xs, y :: ys, errs, hk => by
-    rw [Function.iterate_succ_apply]
-    have hxd : bitEncode (x :: xs) = delimit (bitEncode x) ++ bitEncode xs := rfl
-    have hyd : bitEncode (y :: ys) = delimit (bitEncode y) ++ bitEncode ys := rfl
-    have hne1 : (delimit (bitEncode x) ++ bitEncode xs).isEmpty = false := by
-      cases bitEncode x <;> simp [delimit]
-    have hne2 : (delimit (bitEncode y) ++ bitEncode ys).isEmpty = false := by
-      cases bitEncode y <;> simp [delimit]
-    have hstep : hamStep (hamSt fTail (bitEncode cs) (bitEncode (x :: xs))
-        (bitEncode (y :: ys)) errs) =
-        hamSt fTail (bitEncode cs) (bitEncode xs) (bitEncode ys)
-          (if evalPoly fTail x cs = y then errs else false :: errs) := by
-      simp only [hamStep, hamSt, firstFrame_delimit, afterFrame_delimit, hxd, hyd, hne1, hne2,
-        Bool.or_self, Bool.false_eq_true, ↓reduceIte, unframeBits_encode, evalPolyRaw_eq,
-        eqBits_eq, decide_eq_true_eq]
-    rw [hstep, hamStep_iterate fTail cs k xs ys _ (by simpa using hk)]
-    by_cases heq : evalPoly fTail x cs = y
-    · simp [hammingCount, heq]
-    · simp only [hammingCount, heq, ↓reduceIte]
-      rw [Nat.add_comm, List.replicate_succ']
-      simp [List.append_assoc]
-
-private theorem length_hamStep (s : Bits) : (hamStep s).length ≤ s.length + 5 := by
-  have h1 := length_frames s
-  have h2 := length_frames (afterFrame s)
-  have h3 := length_frames (afterFrame (afterFrame s))
-  have h4 := length_frames (afterFrame (afterFrame (afterFrame s)))
-  unfold hamStep
-  dsimp only
-  split
-  · omega
-  · have ha1 := length_afterFrame_le (firstFrame (afterFrame (afterFrame s)))
-    have ha2 := length_afterFrame_le (firstFrame (afterFrame (afterFrame (afterFrame s))))
-    have herr : (if eqBits (evalPolyRaw (firstFrame s)
-        (unframeBits (firstFrame (firstFrame (afterFrame (afterFrame s)))))
-        (firstFrame (afterFrame s)))
-        (unframeBits (firstFrame (firstFrame (afterFrame (afterFrame (afterFrame s))))))
-        then afterFrame (afterFrame (afterFrame (afterFrame s)))
-        else false :: afterFrame (afterFrame (afterFrame (afterFrame s)))).length ≤
-        (afterFrame (afterFrame (afterFrame (afterFrame s)))).length + 1 := by
-      split <;> simp
-    simp only [hamSt, List.length_append, length_delimit]
-    omega
-
-private def hammingErrsRaw (fTail csEnc dEnc yEnc : Bits) : Bits :=
-  let init := hamSt fTail csEnc dEnc yEnc []
-  afterFrame (afterFrame (afterFrame (afterFrame (hamStep^[(bitEncode init).length + 1] init))))
-
-private theorem hammingErrsRaw_eq (fTail : Bits) (cs D Y : Rows) :
-    hammingErrsRaw fTail (bitEncode cs) (bitEncode D) (bitEncode Y) =
-      List.replicate (hammingCount fTail cs D Y) false := by
-  have hlen : D.length ≤ (bitEncode (hamSt fTail (bitEncode cs) (bitEncode D)
-      (bitEncode Y) [])).length + 1 := by
-    have hD : D.length ≤ (bitEncode D).length := decoded_list_length_le (bitDecode_bitEncode D)
-    rw [length_bitEncode_bits]
-    simp only [hamSt, List.length_append, length_delimit]
-    omega
-  simpa [hammingErrsRaw] using hamStep_iterate fTail cs _ D Y [] hlen
-
-/-! ### The certificate verifier -/
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  let fEnc := firstFrame x
-  let x1 := afterFrame x
-  let dEnc := firstFrame x1
-  let x2 := afterFrame x1
-  let kRaw := firstFrame x2
-  let x3 := afterFrame x2
-  let yEnc := firstFrame x3
-  let wRaw := afterFrame x3
-  let usEnc := firstFrame w
-  let csEnc := afterFrame w
-  let fBits := unframeBits fEnc
-  let fTail := fBits.dropLast
-  let fTailEnc := bitEncode fTail
-  (bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance) x).isSome &&
-    (bitDecode (α := Certificate) w).isSome &&
-    !fBits.tail.isEmpty &&
-    fBits.getLastD false &&
-    allLenEq fTailEnc dEnc &&
-    FrameCount.countCheck false dEnc [true, true] &&
-    sameLen dEnc yEnc &&
-    allLenEq fTailEnc yEnc &&
-    !kRaw.isEmpty &&
-    (frameLt kRaw dEnc || frameCountEq kRaw dEnc) &&
-    !wRaw.isEmpty &&
-    sameLen usEnc (zeroOf fBits.tail.tail) &&
-    allLenEq fTailEnc usEnc &&
-    frameCountEq kRaw csEnc &&
-    allLenEq fTailEnc csEnc &&
-    irredCheckRaw fTail usEnc &&
-    !frameLt wRaw (hammingErrsRaw fTail csEnc dEnc yEnc)
-
-private theorem verify_iff {x w : Bits}
-    {i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance} {cert : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some cert) :
-    verify (x, w) = true ↔
-      2 ≤ i.1.length ∧
-      i.1.getLast? = some true ∧
-      (∀ v ∈ i.2.1, v.length = i.1.length - 1) ∧
-      i.2.1.Nodup ∧
-      i.2.2.2.1.length = i.2.1.length ∧
-      (∀ v ∈ i.2.2.2.1, v.length = i.1.length - 1) ∧
-      0 < i.2.2.1 ∧
-      i.2.2.1 ≤ i.2.1.length ∧
-      0 < i.2.2.2.2 ∧
-      cert.1.length = i.1.length - 2 ∧
-      (∀ u ∈ cert.1, u.length = i.1.length - 1) ∧
-      cert.2.length = i.2.2.1 ∧
-      (∀ c ∈ cert.2, c.length = i.1.length - 1) ∧
-      irredCheck i.1.dropLast cert.1 = true ∧
-      hammingCount i.1.dropLast cert.2 i.2.1 i.2.2.2.1 ≤ i.2.2.2.2 := by
-  obtain ⟨fBits, D, k, Y, bound⟩ := i
-  obtain ⟨us, cs⟩ := cert
-  obtain ⟨hf, hx1⟩ := decode_pair_fields hx
-  obtain ⟨hD, hx2⟩ := decode_pair_fields hx1
-  obtain ⟨hk, hx3⟩ := decode_pair_fields hx2
-  obtain ⟨hY, hbound⟩ := decode_pair_fields hx3
-  obtain ⟨hus, hcs⟩ := decode_pair_fields hw
-  have hf_eq : firstFrame x = bitEncode fBits := bitDecode_bits_eq hf
-  have hD_eq : firstFrame (afterFrame x) = bitEncode D := bitDecode_rows_eq hD
-  have hY_eq : firstFrame (afterFrame (afterFrame (afterFrame x))) = bitEncode Y :=
-    bitDecode_rows_eq hY
-  have hus_eq : firstFrame w = bitEncode us := bitDecode_rows_eq hus
-  have hcs_eq : afterFrame w = bitEncode cs := bitDecode_rows_eq hcs
-  have hk_val : decodeNat (firstFrame (afterFrame (afterFrame x))) = k := Option.some.inj hk
-  have hb_val : decodeNat (afterFrame (afterFrame (afterFrame (afterFrame x)))) = bound :=
-    Option.some.inj hbound
-  have hlen2 : (!fBits.tail.isEmpty) = true ↔ 2 ≤ fBits.length := by
-    cases fBits with
-    | nil => simp
-    | cons _ t => cases t <;> simp
-  have hlast_iff : fBits.getLastD false = true ↔ fBits.getLast? = some true := by
-    rw [List.getLastD_eq_getLast?]
-    cases fBits.getLast? <;> simp
-  have hpos_k : (!((firstFrame (afterFrame (afterFrame x))).isEmpty)) = true ↔ 0 < k := by
-    rw [Bool.not_eq_true', List.isEmpty_eq_false_iff, ne_eq, ← decodeNat_eq_zero_iff, hk_val]
-    omega
-  have hpos_b : (!((afterFrame (afterFrame (afterFrame (afterFrame x)))).isEmpty)) = true ↔
-      0 < bound := by
-    rw [Bool.not_eq_true', List.isEmpty_eq_false_iff, ne_eq, ← decodeNat_eq_zero_iff, hb_val]
-    omega
-  have hk_le : (frameLt (firstFrame (afterFrame (afterFrame x))) (bitEncode D) ||
-      frameCountEq (firstFrame (afterFrame (afterFrame x))) (bitEncode D)) = true ↔
-      k ≤ D.length := by
-    rw [Bool.or_eq_true, frameLt_decode (bitDecode_bitEncode D),
-      frameCountEq_decode (bitDecode_bitEncode D), hk_val, decide_eq_true_eq, decide_eq_true_eq]
-    omega
-  have hus_len : sameLen (bitEncode us) (zeroOf fBits.tail.tail) = true ↔
-      us.length = fBits.length - 2 := by
-    rw [zeroOf, sameLen_blocks (blocks_rows us) (undelimitBlocks_replicate_false _)]
-    simp only [List.length_map, List.length_replicate, List.length_tail, decide_eq_true_eq]
-    omega
-  have hham : (!frameLt (afterFrame (afterFrame (afterFrame (afterFrame x))))
-      (List.replicate (hammingCount fBits.dropLast cs D Y) false)) = true ↔
-      hammingCount fBits.dropLast cs D Y ≤ bound := by
-    simp only [Bool.not_eq_true', frameLt, undelimitBlocks_replicate_false, List.length_replicate,
-      hb_val, decide_eq_false_iff_not, not_lt]
-  have hdy : sameLen (bitEncode D) (bitEncode Y) = true ↔ Y.length = D.length := by
-    rw [sameLen_blocks (blocks_rows D) (blocks_rows Y), List.length_map, List.length_map,
-      decide_eq_true_eq]
-    exact eq_comm
-  have hcs_len : frameCountEq (firstFrame (afterFrame (afterFrame x))) (bitEncode cs) = true ↔
-      cs.length = k := by
-    rw [frameCountEq_decode (bitDecode_bitEncode cs), hk_val, decide_eq_true_eq]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, hf_eq, hD_eq, hY_eq, hus_eq,
-    hcs_eq, unframeBits_encode, allLenEq_eq, List.all_eq_true, decide_eq_true_eq,
-    List.length_dropLast, irredCheckRaw_eq, hammingErrsRaw_eq, Bool.and_eq_true,
-    hlen2, hlast_iff, nodup_of_countCheck, hdy, hpos_k, hk_le, hpos_b, hus_len,
-    hcs_len, hham, and_assoc]
-
-private theorem sound {x w : Bits} (h : verify (x, w) = true) :
-    maximumLikelihoodDecodingOfReedSolomonCodesDec x = true := by
-  cases hx : bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance) x with
-  | none => simp [verify, hx] at h
-  | some i =>
-    cases hw : bitDecode (α := Certificate) w with
-    | none => simp [verify, hw] at h
-    | some cert =>
-      obtain ⟨h2, hlast, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos, huslen, husrows, hcslen,
-        hcsrows, hirred, hham⟩ := (verify_iff hx hw).mp h
-      have hf_eq : i.1.dropLast ++ [true] = i.1 := List.dropLast_append_getLast? true hlast
-      have hm_pos : 0 < i.1.dropLast.length := by simp; omega
-      have hirr_drop : Irreducible (polyOfBits (i.1.dropLast ++ [true])) :=
-        irreducible_of_irredCheck hm_pos (by simp [huslen]; omega)
-          (by simpa [List.length_dropLast] using husrows) hirred
-      have hirr : Irreducible (modulus i) := by
-        change Irreducible (polyOfBits i.1)
-        rwa [← hf_eq]
-      have hwf : WellFormed i :=
-        ⟨h2, hlast, hirr, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos⟩
-      have hfeas : MaximumLikelihoodDecodingOfReedSolomonCodesFeasible i := by
-        refine ⟨hirr, ?_⟩
-        have : Fact (Irreducible (modulus i)) := ⟨hirr⟩
-        refine ⟨Cslib.CodingTheory.ReedSolomon.encode (points i) (polyOfCoeffs i cert.2), ?_, ?_⟩
-        · refine Cslib.CodingTheory.ReedSolomon.encode_mem_code (points i) ?_
-          rw [← hcslen]
-          exact degree_polyOfCoeffs_lt hirr cert.2
-        · rw [← hammingCount_eq_hammingDist h2 hlast hylen hyrows hcsrows]
-          exact hham
-      simp [maximumLikelihoodDecodingOfReedSolomonCodesDec, hx, hwf, hfeas]
-
-private theorem length_bitEncode_rows_of_eq {rs : Rows} {m : ℕ} (h : ∀ v ∈ rs, v.length = m) :
-    (bitEncode rs).length = rs.length * (6 * m + 1) := by
-  induction rs with
-  | nil =>
-    change ([] : Bits).length = _
-    simp
-  | cons v rs ih =>
-    have hv : v.length = m := h v (by simp)
-    have hrs : ∀ u ∈ rs, u.length = m := fun u hu => h u (by simp [hu])
-    change (delimit (bitEncode v) ++ bitEncode rs).length = _
-    simp only [List.length_append, length_delimit, length_bitEncode_bits, hv, ih hrs,
-      List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
-private theorem complete {x : Bits}
-    (h : maximumLikelihoodDecodingOfReedSolomonCodesDec x = true) :
-    ∃ w : Bits, w.length ≤ (Polynomial.C 18 * Polynomial.X ^ 2 + Polynomial.C 3 * Polynomial.X +
-      Polynomial.C 1).eval x.length ∧ verify (x, w) = true := by
-  unfold maximumLikelihoodDecodingOfReedSolomonCodesDec at h
-  cases hx : bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance) x with
-  | none => simp [hx] at h
-  | some i =>
-    simp only [hx, decide_eq_true_eq] at h
-    obtain ⟨⟨h2, hlast, hirr, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos⟩,
-      ⟨hf, c, hc, hdist⟩⟩ := h
-    have : Fact (Irreducible (modulus i)) := ⟨hf⟩
-    obtain ⟨p, hpdeg, rfl⟩ := Cslib.CodingTheory.ReedSolomon.mem_code.mp hc
-    have hf_eq : i.1.dropLast ++ [true] = i.1 := List.dropLast_append_getLast? true hlast
-    have hm_pos : 0 < i.1.dropLast.length := by simp; omega
-    have hirr_drop : Irreducible (polyOfBits (i.1.dropLast ++ [true])) := by
-      rw [hf_eq]
-      exact hirr
-    obtain ⟨us, huslen, husrows, hirred⟩ := exists_irredCheck_of_irreducible hm_pos hirr_drop
-    obtain ⟨cs, hcslen, hcsrows, hpoly⟩ := exists_polyOfCoeffs_eq hlast i.2.2.1 p hpdeg
-    have huslen' : us.length = i.1.length - 2 := by simp [huslen]; omega
-    have husrows' : ∀ u ∈ us, u.length = i.1.length - 1 := by
-      simpa [List.length_dropLast] using husrows
-    have hham : hammingCount i.1.dropLast cs i.2.1 i.2.2.2.1 ≤ i.2.2.2.2 := by
-      rw [hammingCount_eq_hammingDist h2 hlast hylen hyrows hcsrows, hpoly]
-      exact hdist
-    refine ⟨bitEncode (us, cs), ?_, (verify_iff hx (bitDecode_bitEncode (us, cs))).mpr
-      ⟨h2, hlast, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos,
-        huslen', husrows', hcslen, hcsrows, hirred, hham⟩⟩
-    have hf_len : i.1.length ≤ x.length := decoded_fst_list_length_le hx
-    have hD_len : i.2.1.length ≤ x.length := by
-      obtain ⟨_, hx1⟩ := decode_pair_fields hx
-      exact (decoded_fst_list_length_le hx1).trans (length_afterFrame_le x)
-    have hm_le : i.1.length - 1 ≤ x.length := by omega
-    have hus_le : us.length ≤ x.length := by omega
-    have hcs_le : cs.length ≤ x.length := by omega
-    have h1 : (bitEncode us).length ≤ x.length * (6 * x.length + 1) := by
-      rw [length_bitEncode_rows_of_eq husrows']
-      exact Nat.mul_le_mul hus_le (by omega)
-    have h2' : (bitEncode cs).length ≤ x.length * (6 * x.length + 1) := by
-      rw [length_bitEncode_rows_of_eq hcsrows]
-      exact Nat.mul_le_mul hcs_le (by omega)
-    change (delimit (bitEncode us) ++ bitEncode cs).length ≤ _
-    simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-    nlinarith
+private theorem complete {i : MaximumLikelihoodDecodingOfReedSolomonCodesInstance}
+    (h : WellFormed i ∧ MaximumLikelihoodDecodingOfReedSolomonCodesFeasible i) :
+    ∃ cert : Certificate, Accepts i cert ∧ (bitEncode cert).length ≤
+      (Polynomial.C 18 * Polynomial.X ^ 2 + Polynomial.C 3 * Polynomial.X +
+        Polynomial.C 1).eval (bitEncode i).length := by
+  obtain ⟨⟨h2, hlast, hirr, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos⟩,
+    ⟨hf, c, hc, hdist⟩⟩ := h
+  have : Fact (Irreducible (modulus i)) := ⟨hf⟩
+  obtain ⟨p, hpdeg, rfl⟩ := Cslib.CodingTheory.ReedSolomon.mem_code.mp hc
+  have hf_eq : i.1.dropLast ++ [true] = i.1 := List.dropLast_append_getLast? true hlast
+  have hm_pos : 0 < i.1.dropLast.length := by simp; omega
+  have hirr_drop : Irreducible (polyOfBits (i.1.dropLast ++ [true])) := by
+    rw [hf_eq]
+    exact hirr
+  obtain ⟨us, huslen, husrows, hirred⟩ := exists_irredCheck_of_irreducible hm_pos hirr_drop
+  obtain ⟨cs, hcslen, hcsrows, hpoly⟩ := exists_polyOfCoeffs_eq hlast i.2.2.1 p hpdeg
+  have huslen' : us.length = i.1.length - 2 := by simp [huslen]; omega
+  have husrows' : ∀ u ∈ us, u.length = i.1.length - 1 := by
+    simpa [List.length_dropLast] using husrows
+  have hham : hammingCount i.1.dropLast cs i.2.1 i.2.2.2.1 ≤ i.2.2.2.2 := by
+    rw [hammingCount_eq_hammingDist h2 hlast hylen hyrows hcsrows, hpoly]
+    exact hdist
+  refine ⟨(us, cs), ⟨h2, hlast, hdrows, hnd, hylen, hyrows, hkpos, hkle, hwpos,
+    huslen', husrows', hcslen, hcsrows, hirred, hham⟩, ?_⟩
+  have hf_len := (PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i)
+  have hD_len := (PolyRaw.length_le_encode_list i.2.1).trans
+    ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+  have h₁ := length_encode_rows_le (rs := us) (n := (bitEncode i).length) (by omega) (by omega)
+    husrows'
+  have h₂ := length_encode_rows_le (rs := cs) (n := (bitEncode i).length) (by omega) (by omega)
+    hcsrows
+  rw [PolyRaw.length_encode_prod]
+  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_X]
+  nlinarith
 
 /-! ### Polynomial running time -/
 
-private def dropLastStep : Option Bool → Bool → Option Bool × Bits
-  | none, b => (some b, [])
-  | some a, b => (some b, [a])
+section PolyRaw
 
-private theorem scan_dropLast_some (a : Bool) :
-    ∀ l : Bits, scan dropLastStep (fun _ => []) (some a) l = (a :: l).dropLast
-  | [] => rfl
-  | b :: l => by simp [scan, dropLastStep, scan_dropLast_some b l]
+variable {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
 
-private theorem scan_dropLast : ∀ l : Bits,
-    scan dropLastStep (fun _ => []) none l = l.dropLast
-  | [] => rfl
-  | a :: l => by simp [scan, dropLastStep, scan_dropLast_some a l]
+attribute [local fun_prop] PolyRaw.le
 
-private theorem polyDropLast : IsPolyTime (List.dropLast : Bits → Bits) := by
-  have h := polyScan dropLastStep (fun _ => []) none
-  rwa [show scan dropLastStep (fun _ => []) none = List.dropLast from funext scan_dropLast] at h
+@[local fun_prop]
+private theorem polyRaw_forall_mem {l : α → List δ} {p : α → δ → Prop} [∀ a, DecidablePred (p a)]
+    (hl : PolyRaw l) (hp : PolyRaw fun q : α × δ => decide (p q.1 q.2)) :
+    PolyRaw fun a => decide (∀ d ∈ l a, p a d) :=
+  (PolyRaw.all_comp (p := fun a d => decide (p a d)) hl hp).congr fun a => by
+    rw [Bool.eq_iff_iff]
+    simp
 
-private theorem scan_getLastD : ∀ (q : Bool) (l : Bits),
-    scan (fun (_ : Bool) b => (b, ([] : Bits))) (fun r => [r]) q l = [l.getLastD q]
-  | _, [] => rfl
-  | _, b :: l => by rw [scan, List.nil_append, scan_getLastD b l, List.getLastD_cons]
+@[local fun_prop]
+private theorem polyRaw_nodup [DecidableEq δ] {l : α → List δ} (hl : PolyRaw l) :
+    PolyRaw fun a => decide (l a).Nodup :=
+  (PolyRaw.decide_eq (PolyRaw.dedup_comp hl) hl).congr fun a => by simp [List.dedup_eq_self]
 
-private theorem polyGetLastD : IsPolyTime (fun l : Bits => l.getLastD false) := by
-  have h := polyHead (polyScan (fun (_ : Bool) b => (b, ([] : Bits))) (fun r => [r]) false)
-  convert h using 2 with l
-  simp [scan_getLastD]
+@[local fun_prop]
+private theorem polyRaw_zipWith_xor {a b : α → Bits} (ha : PolyRaw a) (hb : PolyRaw b) :
+    PolyRaw fun s => List.zipWith xor (a s) (b s) :=
+  .comp (.pair ha hb) (.of_bitsPair ZipXor.isPolyTime_zipWith_xor)
 
-private theorem scan_zeroOf : ∀ l : Bits,
-    scan (fun (_ : Unit) _ => ((), [false])) (fun _ => []) () l = zeroOf l
-  | [] => rfl
-  | _ :: l => by simp [scan, zeroOf, List.replicate_succ, scan_zeroOf l]
+@[local fun_prop]
+private theorem polyRaw_zeroOf {a : α → Bits} (ha : PolyRaw a) : PolyRaw fun s => zeroOf (a s) :=
+  (PolyRaw.listMap (f := fun _ _ => false) ha (.const _)).congr fun _ => List.map_const' ..
 
-private theorem polyZeroOf : IsPolyTime zeroOf := by
-  have h := polyScan (fun (_ : Unit) _ => ((), [false])) (fun _ => []) ()
-  rwa [show scan (fun (_ : Unit) _ => ((), [false])) (fun _ => []) () = zeroOf from
-    funext scan_zeroOf] at h
+@[local fun_prop]
+private theorem polyRaw_oneOf {a : α → Bits} (ha : PolyRaw a) : PolyRaw fun s => oneOf (a s) :=
+  (show PolyRaw fun s => if (a s).isEmpty then [] else true :: zeroOf ((a s).drop 1) by
+    fun_prop).congr fun s => by cases a s <;> rfl
 
-private theorem scan_oneOf_false : ∀ l : Bits,
-    scan (fun q _ => (false, [q])) (fun _ => []) false l = List.replicate l.length false
-  | [] => rfl
-  | _ :: l => by simp [scan, List.replicate_succ, scan_oneOf_false l]
+@[local fun_prop]
+private theorem polyRaw_getLast? {a : α → Bits} (ha : PolyRaw a) :
+    PolyRaw fun s => decide ((a s).getLast? = some true) :=
+  (show PolyRaw fun s => (a s).getD ((a s).length - 1) false by fun_prop).congr fun s => by
+    rw [List.getLast?_eq_getElem?, List.getD_eq_getElem?_getD]
+    rcases (a s)[(a s).length - 1]? with _ | _ | _ <;> rfl
 
-private theorem scan_oneOf : ∀ l : Bits,
-    scan (fun q _ => (false, [q])) (fun _ => []) true l = oneOf l
-  | [] => rfl
-  | _ :: l => by simp [scan, oneOf, scan_oneOf_false l]
+@[local fun_prop]
+private theorem polyRaw_mulXMod {f a : α → Bits} (hf : PolyRaw f) (ha : PolyRaw a) :
+    PolyRaw fun s => mulXMod (f s) (a s) := by
+  have h (l : Bits) : (l.getLastD false = true) = (l.getLast? = some true) := by
+    rw [List.getLastD_eq_getLast?]
+    rcases l.getLast? with _ | _ | _ <;> simp
+  simp only [mulXMod, h, List.dropLast_eq_take]
+  fun_prop
 
-private theorem polyOneOf : IsPolyTime oneOf := by
-  have h := polyScan (fun q _ => (false, [q])) (fun _ => []) true
-  rwa [show scan (fun q _ => (false, [q])) (fun _ => []) true = oneOf from funext scan_oneOf] at h
+@[local fun_prop]
+private theorem polyRaw_polyMulMod {f a b : α → Bits} (hf : PolyRaw f) (ha : PolyRaw a)
+    (hb : PolyRaw b) : PolyRaw fun s => polyMulMod (f s) (a s) (b s) := by
+  have h := PolyRaw.foldl_ctx (c := fun p : Bits × Bits × Bits => (p.2.1, zeroOf p.2.1))
+    (l := fun p => p.2.2) (f := fun x => mulStep x.1.1 x.2.1 x.2.2) (by fun_prop) (by fun_prop)
+    (by simp only [mulStep]; fun_prop) (.C 9 * .X + 1) fun p j => by
+      have := length_mulStep_foldl_le p.1 (p.2.2.take j) (n := p.2.1.length)
+        (s := (p.2.1, zeroOf p.2.1)) ⟨le_rfl, by simp [zeroOf]⟩
+      change (bitEncode (List.foldl (mulStep p.1) _ _)).length ≤ _
+      simp only [PolyRaw.length_encode_prod, length_bitEncode_bits, Polynomial.eval_add,
+        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one]
+      omega
+  exact .comp (f := fun s => (f s, a s, b s)) (by fun_prop) h.snd_comp
 
-private theorem polyZipXor {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => List.zipWith xor (a s) (b s) :=
-  (polyPair ha hb).comp ZipXor.isPolyTime_zipWith_xor
+private def irredStep (fTail r0 : Bits) (s : Bool × Bits) (u : Bits) : Bool × Bits :=
+  (s.1 && decide (polyMulMod fTail u (List.zipWith xor (polyMulMod fTail s.2 s.2) r0) =
+    oneOf fTail), polyMulMod fTail s.2 s.2)
 
-private theorem polyEqBits {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => eqBits (a s) (b s) := by
-  unfold eqBits
-  refine polyAll2 ?_ (polyConst []) (ha.comp polyEncode) (hb.comp polyEncode)
-  exact combine (fun x y => x == y) (polyHead (polyAfterFrame.comp polyFirstFrame))
-    (polyHead (polyAfterFrame.comp polyAfterFrame))
+private theorem irredStep_foldl (fTail r0 : Bits) : ∀ (us : Rows) (ok : Bool) (r : Bits),
+    (us.foldl (irredStep fTail r0) (ok, r)).1 = (ok && irredLoop fTail r0 r us)
+  | [], ok, _ => (Bool.and_true ok).symm
+  | _ :: us, _, _ => (irredStep_foldl fTail r0 us _ _).trans (Bool.and_assoc ..)
 
-private theorem polySameLen {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => sameLen (a s) (b s) :=
-  polyAll2 (polyHead (polyConst [true])) (polyConst []) ha hb
+private theorem length_irredStep_foldl_le (fTail r0 : Bits) (us : Rows) {n : ℕ} {s : Bool × Bits}
+    (hs : s.2.length ≤ n) : (us.foldl (irredStep fTail r0) s).2.length ≤ n :=
+  List.foldlRecOn us _ (motive := fun s : Bool × Bits => s.2.length ≤ n) hs
+    fun _ ht _ _ => (length_polyMulMod_le ..).trans ht
 
-private theorem polyAllLenEq {t r : Bits → Bits} (ht : IsPolyTime t) (hr : IsPolyTime r) :
-    IsPolyTime fun s => allLenEq (t s) (r s) :=
-  polyAllF (polySameLen polyFirstFrame polyAfterFrame) ht hr
+@[local fun_prop]
+private theorem polyRaw_irredCheck {f : α → Bits} {us : α → Rows} (hf : PolyRaw f)
+    (hus : PolyRaw us) : PolyRaw fun s => irredCheck (f s) (us s) := by
+  have h := PolyRaw.foldl_ctx (c := fun p : Bits × Rows => (true, mulXMod p.1 (oneOf p.1)))
+    (l := fun p => p.2) (f := fun x => irredStep x.1.1 (mulXMod x.1.1 (oneOf x.1.1)) x.2.1 x.2.2)
+    (by fun_prop) (by fun_prop) (by simp only [irredStep]; fun_prop) (.C 3 * .X + .C 3)
+    fun p j => by
+      have := length_irredStep_foldl_le p.1 (mulXMod p.1 (oneOf p.1)) (p.2.take j)
+        (s := (true, mulXMod p.1 (oneOf p.1))) (length_mulXMod (length_oneOf p.1)).le
+      change (bitEncode (List.foldl (irredStep p.1 (mulXMod p.1 (oneOf p.1))) _ _)).length ≤ _
+      simp only [PolyRaw.length_encode_prod, length_bitEncode_bits, PolyRaw.encode_bool,
+        List.length_singleton, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+        Polynomial.eval_X]
+      omega
+  exact (PolyRaw.comp (f := fun s => (f s, us s)) (by fun_prop) h.fst_comp).congr fun s =>
+    irredStep_foldl (f s) (mulXMod (f s) (oneOf (f s))) (us s) true _
 
-private theorem polyMulXMod {fTail a : Bits → Bits} (hf : IsPolyTime fTail) (ha : IsPolyTime a) :
-    IsPolyTime fun s => mulXMod (fTail s) (a s) := by
-  have hshift := polyAppend (polyConst [false]) (ha.comp polyDropLast)
-  exact polyIte (ha.comp polyIsEmpty) (polyConst [])
-    (polyIte (ha.comp polyGetLastD) (polyZipXor hshift hf) hshift)
+@[local fun_prop]
+private theorem polyRaw_evalPoly {f x : α → Bits} {cs : α → Rows} (hf : PolyRaw f)
+    (hx : PolyRaw x) (hcs : PolyRaw cs) : PolyRaw fun s => evalPoly (f s) (x s) (cs s) := by
+  have h := PolyRaw.foldl_ctx (c := fun p : Bits × Bits × Rows => zeroOf p.1)
+    (l := fun p => p.2.2)
+    (f := fun y => List.zipWith xor (polyMulMod y.1.1 y.2.1 y.1.2.1) y.2.2)
+    (by fun_prop) (by fun_prop) (by fun_prop) (.C 3 * .X) fun p j => by
+      have := List.foldlRecOn (p.2.2.take j)
+        (fun acc c => List.zipWith xor (polyMulMod p.1 acc p.2.1) c)
+        (motive := fun s : Bits => s.length ≤ p.1.length) (b := zeroOf p.1) (by simp [zeroOf])
+        fun s hs c _ => (List.length_zipWith.trans_le (min_le_left _ _)).trans
+          ((length_polyMulMod_le ..).trans hs)
+      simp only [PolyRaw.length_encode_prod, length_bitEncode_bits, Polynomial.eval_mul,
+        Polynomial.eval_C, Polynomial.eval_X]
+      omega
+  exact .comp (f := fun s => (f s, x s, cs s)) (by fun_prop) h
 
-private theorem polyMulStep : IsPolyTime mulStep := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hf := hF
-  have hb := hA.comp hF
-  have hc := (hA.comp hA).comp hF
-  have ha := (hA.comp hA).comp hA
-  have hstep := polyPack hf (polyPack (hb.comp polyTail)
-    (polyPack (polyMulXMod hf hc) (polyIte (polyHead hb) (polyZipXor ha hc) ha)))
-  exact polyIte (hb.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime _⟩ hstep
+private theorem polyRaw_accepts : PolyRaw fun z :
+    MaximumLikelihoodDecodingOfReedSolomonCodesInstance × Certificate =>
+      decide (Accepts z.1 z.2) := by
+  have hz := PolyRaw.zip (δ := Bits) (β := Bits)
+  simp only [Accepts, hammingCount, List.dropLast_eq_take]
+  fun_prop
 
-private theorem polyPolyMulMod {fTail a b : Bits → Bits} (hf : IsPolyTime fTail)
-    (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => polyMulMod (fTail s) (a s) (b s) := by
-  have hinit := polyPack hf (polyPack hb (polyPack ha (ha.comp polyZeroOf)))
-  have hiter := polyMulStep.iterate 9 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_mulStep s
-    omega
-  have h := (hinit.comp hiter).comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
-  convert h using 2 with s
-  exact (polyMulModRaw_eq (fTail s) (a s) (b s)).symm
-
-private theorem polyIrredStep : IsPolyTime irredStep := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hok := polyHead hF
-  have hf := hA.comp hF
-  have hr0 := (hA.comp hA).comp hF
-  have hcur := ((hA.comp hA).comp hA).comp hF
-  have hrem := ((hA.comp hA).comp hA).comp hA
-  have hu := (hrem.comp hF).comp (polyBlocks [] (fun b => [b]) (fun _ => []))
-  have hnext := polyPolyMulMod hf hcur hcur
-  have hg := polyZipXor hnext hr0
-  have hprod := polyPolyMulMod hf hu hg
-  have hok' := combine Bool.and hok (polyEqBits hprod (hf.comp polyOneOf))
-  have hstep := polyPack (hok'.comp polyEncode)
-    (polyPack hf (polyPack hr0 (polyPack hnext (hrem.comp hA))))
-  exact polyIte (hrem.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime _⟩ hstep
-
-private theorem polyIrredCheckRaw {fTail usEnc : Bits → Bits} (hf : IsPolyTime fTail)
-    (hus : IsPolyTime usEnc) : IsPolyTime fun s => irredCheckRaw (fTail s) (usEnc s) := by
-  have hr0 := polyMulXMod hf (hf.comp polyOneOf)
-  have hinit := polyPack (polyConst [true])
-    (polyPack hf (polyPack hr0 (polyPack hr0 hus)))
-  have hiter := polyIrredStep.iterate 21 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_irredStep s
-    omega
-  exact (hinit.comp hiter).comp (polyHead polyFirstFrame)
-
-private theorem polyEvalStep : IsPolyTime evalStep := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hf := hF
-  have hx := hA.comp hF
-  have hacc := (hA.comp hA).comp hF
-  have hrem := (hA.comp hA).comp hA
-  have hc := (hrem.comp hF).comp (polyBlocks [] (fun b => [b]) (fun _ => []))
-  have hacc' := polyZipXor (polyPolyMulMod hf hacc hx) hc
-  have hstep := polyPack hf (polyPack hx (polyPack hacc' (hrem.comp hA)))
-  exact polyIte (hrem.comp polyIsEmpty) ⟨Turing.idComputableInPolyTime _⟩ hstep
-
-private theorem polyEvalPolyRaw {fTail x csEnc : Bits → Bits} (hf : IsPolyTime fTail)
-    (hx : IsPolyTime x) (hcs : IsPolyTime csEnc) :
-    IsPolyTime fun s => evalPolyRaw (fTail s) (x s) (csEnc s) := by
-  have hinit := polyPack hf (polyPack hx (polyPack (hf.comp polyZeroOf) hcs))
-  have hiter := polyEvalStep.iterate 9 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_evalStep s
-    omega
-  exact (hinit.comp hiter).comp ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-
-private theorem polyHamStep : IsPolyTime hamStep := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hf := hF
-  have hcs := hA.comp hF
-  have hD := (hA.comp hA).comp hF
-  have hY := ((hA.comp hA).comp hA).comp hF
-  have herr := ((hA.comp hA).comp hA).comp hA
-  have hx := (hD.comp hF).comp hu
-  have hy := (hY.comp hF).comp hu
-  have hev := polyEvalPolyRaw hf hx hcs
-  have herr' := polyIte (polyEqBits hev hy) herr (polyAppend (polyConst [false]) herr)
-  have hstep := polyPack hf (polyPack hcs (polyPack (hD.comp hA) (polyPack (hY.comp hA) herr')))
-  exact polyIte (combine Bool.or (hD.comp polyIsEmpty) (hY.comp polyIsEmpty))
-    ⟨Turing.idComputableInPolyTime _⟩ hstep
-
-private theorem polyHammingErrsRaw {fTail csEnc dEnc yEnc : Bits → Bits} (hf : IsPolyTime fTail)
-    (hcs : IsPolyTime csEnc) (hD : IsPolyTime dEnc) (hY : IsPolyTime yEnc) :
-    IsPolyTime fun s => hammingErrsRaw (fTail s) (csEnc s) (dEnc s) (yEnc s) := by
-  have hinit := polyPack hf (polyPack hcs (polyPack hD (polyPack hY (polyConst []))))
-  have hiter := polyHamStep.iterate 15 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_hamStep s
-    omega
-  exact (hinit.comp hiter).comp
-    (polyAfterFrame.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hbits : PolyDecodable Bits := polyDecodable_list polyDecodable_bool
-  have hrows : PolyDecodable Rows := polyDecodable_list hbits
-  have hinst : PolyDecodable MaximumLikelihoodDecodingOfReedSolomonCodesInstance :=
-    polyDecodable_prod hbits (polyDecodable_prod hrows (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod hrows polyDecodable_nat)))
-  have hcert : PolyDecodable Certificate := polyDecodable_prod hrows hrows
-  have hu : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hx := hF.comp hu
-  have hw := hA.comp hu
-  have hfEnc := hx.comp hF
-  have hx1 := hx.comp hA
-  have hdEnc := hx1.comp hF
-  have hx2 := hx1.comp hA
-  have hkRaw := hx2.comp hF
-  have hx3 := hx2.comp hA
-  have hyEnc := hx3.comp hF
-  have hwRaw := hx3.comp hA
-  have husEnc := hw.comp hF
-  have hcsEnc := hw.comp hA
-  have hfBits := hfEnc.comp hu
-  have hfTail := hfBits.comp polyDropLast
-  have hfTailEnc := hfTail.comp polyEncode
-  have h1 := combine Bool.and (hinst _ hx) (hcert _ hw)
-  have h2 := combine Bool.and h1 (polyNotB ((hfBits.comp polyTail).comp polyIsEmpty))
-  have h3 := combine Bool.and h2 (hfBits.comp polyGetLastD)
-  have h4 := combine Bool.and h3 (polyAllLenEq hfTailEnc hdEnc)
-  have h5 := combine Bool.and h4
-    ((polyPair hdEnc (polyConst [true, true])).comp (FrameCount.isPolyTime_countCheck false))
-  have h6 := combine Bool.and h5 (polySameLen hdEnc hyEnc)
-  have h7 := combine Bool.and h6 (polyAllLenEq hfTailEnc hyEnc)
-  have h8 := combine Bool.and h7 (polyNotB (hkRaw.comp polyIsEmpty))
-  have h9 := combine Bool.and h8
-    (combine Bool.or (polyFrameLt hkRaw hdEnc) (polyFrameCountEq hkRaw hdEnc))
-  have h10 := combine Bool.and h9 (polyNotB (hwRaw.comp polyIsEmpty))
-  have h11 := combine Bool.and h10
-    (polySameLen husEnc (((hfBits.comp polyTail).comp polyTail).comp polyZeroOf))
-  have h12 := combine Bool.and h11 (polyAllLenEq hfTailEnc husEnc)
-  have h13 := combine Bool.and h12 (polyFrameCountEq hkRaw hcsEnc)
-  have h14 := combine Bool.and h13 (polyAllLenEq hfTailEnc hcsEnc)
-  have h15 := combine Bool.and h14 (polyIrredCheckRaw hfTail husEnc)
-  have h16 := combine Bool.and h15
-    (polyNotB (polyFrameLt hwRaw (polyHammingErrsRaw hfTail hcsEnc hdEnc hyEnc)))
-  refine polyFromRaw h16 ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+end PolyRaw
 
 /-- **MAXIMUM-LIKELIHOOD DECODING OF REED-SOLOMON CODES belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem maximumLikelihoodDecodingOfReedSolomonCodes_mem_NP :
     maximumLikelihoodDecodingOfReedSolomonCodesDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 18 * Polynomial.X ^ 2 + Polynomial.C 3 * Polynomial.X + Polynomial.C 1,
-    verify, polyVerify, fun x => ?_⟩
-  exact ⟨complete, fun ⟨_, _, h⟩ => sound h⟩
+  have hc : PolyCanonical Rows := polyCanonical_list (polyCanonical_list polyCanonical_bool)
+  have hd : PolyDecodable Rows := polyDecodable_list (polyDecodable_list polyDecodable_bool)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_list polyCanonical_bool) (polyCanonical_prod hc
+      (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc polyCanonical_nat))))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_bool) (polyDecodable_prod hd
+      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd polyDecodable_nat))))
+    (polyCanonical_prod hc hc) (polyDecodable_prod hd hd)
+    (P := fun i => WellFormed i ∧ MaximumLikelihoodDecodingOfReedSolomonCodesFeasible i)
+    (fun x => ?_) polyRaw_accepts (fun _ _ h => sound (of_decide_eq_true h)) _
+    fun _ h => (complete h).imp fun _ hw => ⟨decide_eq_true hw.1, hw.2⟩
+  unfold maximumLikelihoodDecodingOfReedSolomonCodesDec
+  cases bitDecode (α := MaximumLikelihoodDecodingOfReedSolomonCodesInstance) x <;> simp
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodes
