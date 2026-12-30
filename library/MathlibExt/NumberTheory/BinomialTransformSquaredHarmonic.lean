@@ -306,39 +306,6 @@ private lemma reciprocal_id (x : ℂ) (hx : x ≠ 0) (n : ℕ) :
     ring
 
 
-private lemma range_to_Icc_zero (f : ℕ → ℂ) (hf0 : f 0 = 0) (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), f k = ∑ k ∈ Finset.Icc 1 n, f k := by
-  induction n with
-  | zero =>
-    have h0 : Finset.Icc 1 0 = (∅ : Finset ℕ) := by decide
-    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, add_zero, hf0, h0]
-  | succ n ih =>
-    rw [Finset.sum_range_succ (fun k => f k) (n + 1)]
-    rw [ih]
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1) (fun k => f k)]
-
-private lemma range_to_Icc_shift (F : ℕ → ℂ) (n : ℕ) :
-    ∑ k ∈ Finset.range n, F k = ∑ k ∈ Finset.Icc 1 n, F (k - 1) := by
-  induction n with
-  | zero =>
-    have h0 : Finset.Icc 1 0 = (∅ : Finset ℕ) := by decide
-    simp only [Finset.range_zero, Finset.sum_empty, h0]
-  | succ n ih =>
-    rw [Finset.sum_range_succ _ n]
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1) (fun k => F (k - 1))]
-    rw [ih]
-    have hsub : n + 1 - 1 = n := by omega
-    rw [hsub]
-
-private lemma harm_eq_sum (n : ℕ) :
-    ((harmonic n : ℚ) : ℂ) = ∑ k ∈ Finset.Icc 1 n, (1 / (k : ℂ)) := by
-  rw [harmonic_eq_sum_Icc]
-  rw [Rat.cast_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Rat.cast_inv, Rat.cast_natCast, one_div]
-
-
 private lemma termwise_mul (x : ℂ) (k : ℕ) (Hk : ℂ) :
     x * ((-1 : ℂ) ^ k * Ring.choose (x - 1) k * (2 * Hk / ((k : ℂ) + 1) + 1 / (((k : ℂ) + 1) ^ 2)))
       = 2 * (((-1 : ℂ) ^ k * Ring.choose (x - 1) k - (-1 : ℂ) ^ (k + 1) * Ring.choose (x - 1) (k +
@@ -355,14 +322,9 @@ private lemma abel_Icc (x : ℂ) (n : ℕ) :
       = (-1 : ℂ) ^ n * Ring.choose (x - 1) n * (((harmonic n : ℚ) : ℂ)) ^ 2
         - ∑ k ∈ Finset.range n, (-1 : ℂ) ^ k * Ring.choose (x - 1) k *
           (2 * ((harmonic k : ℚ) : ℂ) / ((k : ℂ) + 1) + 1 / (((k : ℂ) + 1) ^ 2)) := by
-  have h_abel := abel_step1 x n
-  have hf0 : (fun k => (-1 : ℂ) ^ k * Ring.choose x k * (((harmonic k : ℚ) : ℂ)) ^ 2) 0 = 0 := by
-    simp only [pow_zero, Ring.choose_zero_right, one_mul, harmonic_zero, Rat.cast_zero,
-      ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
-  have h_range := range_to_Icc_zero (fun k => (-1 : ℂ) ^ k * Ring.choose x k * (((harmonic k : ℚ) :
-    ℂ)) ^ 2) hf0 n
-  rw [h_range] at h_abel
-  exact h_abel
+  rw [← abel_step1, Finset.sum_range_eq_add_Ico _ (Nat.succ_pos n), Nat.succ_eq_add_one,
+    Finset.Ico_add_one_right_eq_Icc]
+  simp
 
 private lemma T1_mul (x : ℂ) (n : ℕ) :
     x * (∑ k ∈ Finset.range n, (-1 : ℂ) ^ k * Ring.choose (x - 1) k *
@@ -403,46 +365,14 @@ private lemma S4_eq (x : ℂ) (n : ℕ) :
   intro k hk
   ring
 
-private lemma S4_to_S5 (x : ℂ) (n : ℕ) :
-    ∑ k ∈ Finset.range n, (((-1 : ℂ) ^ k * Ring.choose (x - 1) k + (-1 : ℂ) ^ (k + 1) * Ring.choose
-      (x - 1) (k + 1)) / ((k : ℂ) + 1))
-      = ∑ k ∈ Finset.Icc 1 n, (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k *
-        Ring.choose (x - 1) k) / (k : ℂ)) := by
-  have hshift := range_to_Icc_shift (fun k => (((-1 : ℂ) ^ k * Ring.choose (x - 1) k + (-1 : ℂ) ^
-    (k + 1) * Ring.choose (x - 1) (k + 1)) / ((k : ℂ) + 1))) n
-  rw [hshift]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-  have hsub1 : k - 1 + 1 = k := by omega
-  have hcast : ((((k - 1 : ℕ)) : ℂ) + 1) = (k : ℂ) := by
-    have hsub : ((((k - 1 : ℕ))) : ℂ) = (k : ℂ) - 1 := by
-      have h := Nat.cast_sub (R := ℂ) hk1
-      simp only [Nat.cast_one] at h
-      exact h
-    linear_combination hsub
-  change (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ (k - 1 + 1) * Ring.choose
-    (x - 1) (k - 1 + 1)) / ((((k - 1 : ℕ)) : ℂ) + 1))
-      = (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k * Ring.choose (x - 1) k)
-        / (k : ℂ))
-  rw [hsub1, hcast]
-
 private lemma S6_eq (x : ℂ) (n : ℕ) :
     ∑ k ∈ Finset.Icc 1 n, (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k *
       Ring.choose (x - 1) k + 1) / (k : ℂ))
       = (∑ k ∈ Finset.Icc 1 n, (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k *
         Ring.choose (x - 1) k) / (k : ℂ)))
         + ((harmonic n : ℚ) : ℂ) := by
-  have hsplit : ∀ k ∈ Finset.Icc 1 n,
-      (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k * Ring.choose (x - 1) k +
-        1) / (k : ℂ))
-        = (((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k * Ring.choose (x - 1)
-          k) / (k : ℂ)) + (1 / (k : ℂ)) := by
-    intro k hk
-    ring
-  rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
-  have hH := harm_eq_sum n
-  rw [hH]
+  simp only [add_div, Finset.sum_add_distrib, harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv,
+    Rat.cast_natCast, one_div]
 
 private lemma Lmul_eq (x : ℂ) (hx : x ≠ 0) (n : ℕ) :
     x * (∑ k ∈ Finset.Icc 1 n, Ring.choose (((n : ℂ)) - x) k / ((k : ℂ) * (Nat.choose n k : ℂ)))
@@ -464,7 +394,11 @@ private lemma general_id (x : ℂ) (hx : x ≠ 0) (n : ℕ) :
   have h_T1 := T1_mul x n
   have h_S1 := S1_eq x n
   have h_S4 := S4_eq x n
-  have h_S4S5 := S4_to_S5 x n
+  have h_S4S5 := (Finset.sum_Ico_eq_sum_range (fun k =>
+    ((-1 : ℂ) ^ (k - 1) * Ring.choose (x - 1) (k - 1) + (-1 : ℂ) ^ k * Ring.choose (x - 1) k) /
+      (k : ℂ)) 1 (n + 1)).symm
+  simp only [Finset.Ico_add_one_right_eq_Icc, Nat.add_comm 1, Nat.add_sub_cancel, Nat.cast_add,
+    Nat.cast_one] at h_S4S5
   have h_S6 := S6_eq x n
   have h_L := Lmul_eq x hx n
   have hx2 : x ^ 2 ≠ 0 := pow_ne_zero 2 hx
