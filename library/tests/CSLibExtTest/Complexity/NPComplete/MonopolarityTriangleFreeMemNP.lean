@@ -25,20 +25,16 @@ example : check (4, [(0, 1), (1, 2), (2, 3)])
     ([(0, 1), (1, 2), (2, 3)], [1, 2]) = true := by
   decide
 
--- The same certificate passes the verifier on the bit-string encodings.
-example : verify (bitEncode ((4, [(0, 1), (1, 2), (2, 3)]) : MonopolarityTriangleFreeInstance),
-    bitEncode (([(0, 1), (1, 2), (2, 3)], [1, 2]) : Cert)) = true := by
-  decide +kernel
+-- With this certificate, the encoding of the path is a yes-instance.
+example : monopolarityTriangleFreeDec
+    (bitEncode ((4, [(0, 1), (1, 2), (2, 3)]) : MonopolarityTriangleFreeInstance)) = true := by
+  simp only [monopolarityTriangleFreeDec, bitDecode_bitEncode, decide_eq_true_eq]
+  exact sound (c := ([(0, 1), (1, 2), (2, 3)], [1, 2])) (by decide)
 
 -- An edge with no endpoint in `S` joins two vertices of the stable set.
 example : check (4, [(0, 1), (1, 2), (2, 3)])
     ([(0, 1), (1, 2), (2, 3)], [1]) = false := by
   decide
-
--- On the encodings, the same certificate fails the verifier.
-example : verify (bitEncode ((4, [(0, 1), (1, 2), (2, 3)]) : MonopolarityTriangleFreeInstance),
-    bitEncode (([(0, 1), (1, 2), (2, 3)], [1]) : Cert)) = false := by
-  decide +kernel
 
 -- Three vertices `0 - 1 - 2` of `S` along a path do not induce a union of cliques.
 example : check (4, [(0, 1), (1, 2), (2, 3)])

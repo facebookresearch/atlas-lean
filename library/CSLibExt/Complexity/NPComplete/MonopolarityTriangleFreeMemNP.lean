@@ -10,15 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MonopolarityTriangleFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # MONOPOLARITY OF TRIANGLE-FREE GRAPHS belongs to NP
@@ -34,11 +29,8 @@ belongs to `Cslib.Complexity.NP` (derived here).
 
 namespace MetaMathlibExt.Complexity.NPComplete.MonopolarityTriangleFree
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MaximumLeafSpanningTree (gcInst gcCheck_eq length_encode_list_le)
-open MaximumWeightConnectedSubgraph (size_decodeNat_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### The check on decoded certificates -/
 
@@ -247,221 +239,53 @@ private theorem complete {i : MonopolarityTriangleFreeInstance} (hw : WellFormed
     simp only [S, List.mem_filter, decide_eq_true_eq] at hv
     exact hv.2.1
 
-/-! ### The check on raw bit strings -/
+/-! ### The check is polynomial-time -/
 
--- Membership of the raw natural `v` in the raw list `S`.
-private def inSRaw (S v : List Bool) : Bool :=
-  anyF (fun c u => decide (decodeNat c = decodeNat u)) v S
+-- The colouring part of `check` is the GRAPH COLORING check on the instance `(n, E, n)`.
+private theorem polyCheck :
+    PolyRaw fun z : MonopolarityTriangleFreeInstance × Cert => check z.1 z.2 := by
+  have hok : PolyRaw fun z : MonopolarityTriangleFreeInstance × Cert =>
+      GraphColoring.Verification.ok z.1.1 z.1.1 z.1.2 z.2.1 := by
+    have f := polyFirstFrame
+    have a := polyAfterFrame
+    refine ⟨_, polyBit ((StreamScan.polyPair (polyPack (f.comp f) (polyPack (f.comp a) (f.comp f)))
+      (a.comp f)).comp GraphColoring.Verification.isPolyTime_gcCheck), fun ⟨⟨n, E⟩, C, S⟩ => ?_⟩
+    simp only [Function.comp_apply, PolyRaw.encode_pair, firstFrame_delimit, afterFrame_delimit]
+    change [GraphColoring.Verification.gcCheck (bitEncode (n, E, n)) (bitEncode C)] = _
+    simp only [GraphColoring.Verification.gcCheck, bitDecode_bitEncode, PolyRaw.encode_bool]
+  refine (hok.and_comp ?_).and_comp ?_
+  · unfold inS
+    fun_prop
+  · unfold pairAll pairOk adj inS
+    fun_prop
 
--- The raw edge `f` joins the two raw naturals of the context `delimit x ++ z`.
-private def joinsRaw (c f : List Bool) : Bool :=
-  decide (decodeNat (firstFrame f) = decodeNat (firstFrame c)) &&
-      decide (decodeNat (afterFrame f) = decodeNat (afterFrame c)) ||
-    decide (decodeNat (firstFrame f) = decodeNat (afterFrame c)) &&
-      decide (decodeNat (afterFrame f) = decodeNat (firstFrame c))
-
-private def adjRaw (E x z : List Bool) : Bool := anyF joinsRaw (delimit x ++ z) E
-
-private def pairOkRaw (E S x y y' z : List Bool) : Bool :=
-  !(decide (decodeNat y = decodeNat y') && !decide (decodeNat x = decodeNat z) &&
-      inSRaw S x && inSRaw S y && inSRaw S z) &&
-    !(decide (decodeNat y = decodeNat y') && adjRaw E x z)
-
--- `pairAll`, read on `delimit (delimit E ++ S) ++ e` and a raw edge `f`.
-private def pairRaw (d f : List Bool) : Bool :=
-  let E := firstFrame (firstFrame d)
-  let S := afterFrame (firstFrame d)
-  let e := afterFrame d
-  pairOkRaw E S (firstFrame e) (afterFrame e) (firstFrame f) (afterFrame f) &&
-    pairOkRaw E S (firstFrame e) (afterFrame e) (afterFrame f) (firstFrame f) &&
-    pairOkRaw E S (afterFrame e) (firstFrame e) (firstFrame f) (afterFrame f) &&
-    pairOkRaw E S (afterFrame e) (firstFrame e) (afterFrame f) (firstFrame f)
-
--- All pairs for one edge, read on `delimit E ++ S` and a raw edge `e`.
-private def rowRaw (c e : List Bool) : Bool := allF pairRaw (delimit c ++ e) (firstFrame c)
-
-private def coverRaw (S e : List Bool) : Bool := inSRaw S (firstFrame e) || inSRaw S (afterFrame e)
-
-private def checkFields (N E C S : List Bool) : Bool :=
-  GraphColoring.Verification.gcCheck (gcInst N E) C && allF coverRaw S E &&
-    allF rowRaw (delimit E ++ S) E
-
-private def checkRaw (x w : List Bool) : Bool :=
-  checkFields (firstFrame x) (afterFrame x) (firstFrame w) (afterFrame w)
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MonopolarityTriangleFreeInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded check -/
-
-private theorem nat_of {p : List Bool} {a : ℕ} (h : bitDecode (α := ℕ) p = some a) :
-    decodeNat p = a := Option.some.inj h
-
-private theorem inSRaw_eq {Sw v : List Bool} {S : List ℕ} (hS : bitDecode Sw = some S) :
-    inSRaw Sw v = inS S (decodeNat v) := by
-  unfold inSRaw inS
-  exact anyF_decode hS fun u a hu => by rw [nat_of hu]
-
-private theorem adjRaw_eq {Ew x z : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Ew = some E) :
-    adjRaw Ew x z = adj E (decodeNat x) (decodeNat z) := by
-  unfold adjRaw adj
-  refine anyF_decode hE fun fw f hf => ?_
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hf
-  simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, nat_of h₁, nat_of h₂]
-
-private theorem pairOkRaw_eq {Ew Sw x y y' z : List Bool} {E : List (ℕ × ℕ)} {S : List ℕ}
-    (hE : bitDecode Ew = some E) (hS : bitDecode Sw = some S) :
-    pairOkRaw Ew Sw x y y' z =
-      pairOk E S (decodeNat x) (decodeNat y) (decodeNat y') (decodeNat z) := by
-  simp only [pairOkRaw, pairOk, inSRaw_eq hS, adjRaw_eq hE]
-
-private theorem checkFields_eq {N Ew Cw Sw : List Bool} {n : ℕ} {E C : List (ℕ × ℕ)}
-    {S : List ℕ} (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode Ew = some E)
-    (hC : bitDecode Cw = some C) (hS : bitDecode Sw = some S) :
-    checkFields N Ew Cw Sw = check (n, E) (C, S) := by
-  simp only [checkFields, check, gcCheck_eq hN hE hC]
-  congr 1
-  · congr 1
-    refine allF_decode hE fun ew e he => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-    simp only [coverRaw, inSRaw_eq hS, nat_of h₁, nat_of h₂]
-  · refine allF_decode hE fun ew e he => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-    simp only [rowRaw, firstFrame_delimit]
-    refine allF_decode hE fun fw f hf => ?_
-    obtain ⟨g₁, g₂⟩ := decode_pair_fields hf
-    simp only [pairRaw, pairAll, firstFrame_delimit, afterFrame_delimit, pairOkRaw_eq hE hS,
-      nat_of h₁, nat_of h₂, nat_of g₁, nat_of g₂]
-
-private theorem checkRaw_eq {x w : List Bool} {i : MonopolarityTriangleFreeInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
-  obtain ⟨n, E⟩ := i
-  obtain ⟨C, S⟩ := c
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  obtain ⟨hC, hS⟩ := decode_pair_fields hw
-  exact checkFields_eq hN hE hC hS
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyInS {S v : List Bool → List Bool} (hS : IsPolyTime S) (hv : IsPolyTime v) :
-    IsPolyTime fun s => inSRaw (S s) (v s) :=
-  polyAnyF (polyNatEq polyFirstFrame polyAfterFrame) hv hS
-
-private theorem polyAdj {E x z : List Bool → List Bool} (hE : IsPolyTime E) (hx : IsPolyTime x)
-    (hz : IsPolyTime z) : IsPolyTime fun s => adjRaw (E s) (x s) (z s) := by
-  have ff := polyFirstFrame
-  have af := polyAfterFrame
-  have hj : IsPolyTime fun s => joinsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (af.comp ff) (ff.comp ff)) (polyNatEq (af.comp af) (ff.comp af)))
-      (combine Bool.and (polyNatEq (af.comp ff) (ff.comp af)) (polyNatEq (af.comp af) (ff.comp ff)))
-  exact polyAnyF hj (polyPack hx hz) hE
-
-private theorem polyPairOk {E S x y y' z : List Bool → List Bool} (hE : IsPolyTime E)
-    (hS : IsPolyTime S) (hx : IsPolyTime x) (hy : IsPolyTime y) (hy' : IsPolyTime y')
-    (hz : IsPolyTime z) : IsPolyTime fun s => pairOkRaw (E s) (S s) (x s) (y s) (y' s) (z s) :=
-  combine Bool.and
-    (polyNotB (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyNatEq hy hy') (polyNotB (polyNatEq hx hz))) (polyInS hS hx))
-        (polyInS hS hy)) (polyInS hS hz)))
-    (polyNotB (combine Bool.and (polyNatEq hy hy') (polyAdj hE hx hz)))
-
-private theorem polyCheckFields {N E C S : List Bool → List Bool} (hN : IsPolyTime N)
-    (hE : IsPolyTime E) (hC : IsPolyTime C) (hS : IsPolyTime S) :
-    IsPolyTime fun s => checkFields (N s) (E s) (C s) (S s) := by
-  have ff := polyFirstFrame
-  have af := polyAfterFrame
-  have dl := Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit
-  have app := @Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend
-  -- In `pairRaw d f` the input is `delimit d ++ f`.
-  have dE := (ff.comp ff).comp ff
-  have dS := (ff.comp ff).comp af
-  have de := ff.comp af
-  have hpair : IsPolyTime fun s => pairRaw (firstFrame s) (afterFrame s) := by
-    simp only [pairRaw]
-    exact combine Bool.and (combine Bool.and (combine Bool.and
-      (polyPairOk dE dS (de.comp ff) (de.comp af) (af.comp ff) (af.comp af))
-      (polyPairOk dE dS (de.comp ff) (de.comp af) (af.comp af) (af.comp ff)))
-      (polyPairOk dE dS (de.comp af) (de.comp ff) (af.comp ff) (af.comp af)))
-      (polyPairOk dE dS (de.comp af) (de.comp ff) (af.comp af) (af.comp ff))
-  have hrow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hpair (polyPack ff af) (ff.comp ff)
-  have hcov : IsPolyTime fun s => coverRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyInS ff (af.comp ff)) (polyInS ff (af.comp af))
-  have g := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-    (app (app (hN.comp dl) (hE.comp dl)) hN) hC).comp GraphColoring.Verification.isPolyTime_gcCheck
-  exact combine Bool.and (combine Bool.and g (polyAllF hcov hS hE))
-    (polyAllF hrow (app (hE.comp dl) hS) hE)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have ff := polyFirstFrame
-  have af := polyAfterFrame
-  have unf : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have inX := ff.comp unf
-  have inW := af.comp unf
-  have dpair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have dinst : PolyDecodable MonopolarityTriangleFreeInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list dpair)
-  have dcert : PolyDecodable Cert :=
-    polyDecodable_prod (polyDecodable_list dpair) (polyDecodable_list polyDecodable_nat)
-  have raw := polyCheckFields (inX.comp ff) (inX.comp af) (inW.comp ff) (inW.comp af)
-  have h := combine Bool.and (combine Bool.and (dinst _ inX) (dcert _ inW)) raw
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  rcases q with ⟨x, w⟩
-  have henc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [henc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify, checkRaw]
-
-/-! ### Certificate length and the theorem -/
-
-private theorem cert_short {x : List Bool} {n : ℕ} {E : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E)) {c : Cert} (hc₁ : c.1.length = E.length)
-    (hcb : ∀ y ∈ c.1, y.1 < 2 * E.length ∧ y.2 < 2 * E.length) (hS : c.2.length ≤ 2 * E.length)
-    (hSb : ∀ v ∈ c.2, v < n) :
-    (bitEncode c).length ≤ (Polynomial.C 40 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  have hE : E.length ≤ x.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
-  obtain ⟨p, r, rfl, hp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have hn : n.size ≤ p.length + 1 := by
-    rw [← nat_of hp]
-    exact size_decodeNat_le p
-  have h₁ := GraphColoring.Verification.witness_length_le c.1 (2 * E.length) hcb
-  have h₂ : (bitEncode c.2).length ≤ c.2.length * (2 * n.size + 1) :=
-    length_encode_list_le c.2 fun v hv => by
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact Nat.size_le_size (hSb v hv).le
-  change (delimit (bitEncode c.1) ++ bitEncode c.2).length ≤ _
-  simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one] at hE ⊢
-  rw [hc₁] at h₁
-  have h₃ : c.2.length * (2 * n.size + 1) ≤ 2 * E.length * (2 * (p.length + 1) + 1) :=
-    Nat.mul_le_mul hS (by omega)
-  nlinarith
+/-! ### The theorem -/
 
 /-- **MONOPOLARITY OF TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem monopolarityTriangleFree_mem_NP :
     monopolarityTriangleFreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 40 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MonopolarityTriangleFreeInstance) x with
-  | none => simp [monopolarityTriangleFreeDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    simp only [monopolarityTriangleFreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hc₁, hcb, hS, hSb⟩ := complete hw hf
-      refine ⟨bitEncode c, cert_short hx hc₁ hcb hS hSb, ?_⟩
-      simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-        checkRaw_eq hx (bitDecode_bitEncode c), hc]
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkRaw_eq hx hw] at hv
-        exact sound hv
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (polyCanonical_prod polyCanonical_nat (polyCanonical_list cp))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list dp))
+    (polyCanonical_prod (polyCanonical_list cp) (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_prod (polyDecodable_list dp) (polyDecodable_list polyDecodable_nat))
+    (P := fun i => WellFormed i ∧ MonopolarityTriangleFreeFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ => sound) (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) ?_
+  · unfold monopolarityTriangleFreeDec
+    cases bitDecode (α := MonopolarityTriangleFreeInstance) x <;> simp
+  · rintro ⟨n, E⟩ ⟨hw, hf⟩
+    obtain ⟨⟨C, S⟩, hc, hC, hCb, hS, hSb⟩ := complete hw hf
+    refine ⟨(C, S), hc, ?_⟩
+    have h₁ := GraphColoring.Verification.witness_length_le C _ hCb
+    have h₂ := list_nat_encode_length_le S n.size fun v hv => Nat.size_le_size (hSb v hv).le
+    have h₃ := Nat.mul_le_mul_right (2 * n.size + 1) hS
+    have h₄ := PolyRaw.length_le_encode_list E
+    rw [hC] at h₁
+    simp only [PolyRaw.encode_pair, List.length_append, length_delimit,
+      BinaryNatEncoding.length_bitEncode, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.MonopolarityTriangleFree
