@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights
 import MathlibExt.AlgebraicGeometry.SchemeModuleLinear
-import MathlibExt.AlgebraicGeometry.LineBundlePullback
+import MathlibExt.AlgebraicGeometry.PullbackLocalFibre
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperations
 
 /-!
@@ -24,60 +24,20 @@ namespace WantedExt.AlgebraicGeometry.AdelicFinitePointNormModels
 
 open CategoryTheory CategoryTheory.Limits Opposite _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
-open GenericSectionMaps LineBundleTaskContracts SchemeModuleLinear MeasuredLinePointHeights
+open GenericSectionMaps SchemeModuleLinear MeasuredLinePointHeights
 open PlacewiseMetrizedLineModels AdelicCompletionEvaluations AdelicCompletionOperations
-
-private abbrev sectionArrow {Y : Scheme.{0}} (L : Y.Modules) (U : Y.Opens) (s : Γ(L, U)) :=
-  topSectionHom U.toScheme _ ((openSectionsIso (Over.mk Y.toSpecΓ) L U).inv s)
-
-private theorem sectionArrow_map {Y : Scheme.{0}} {L M : Y.Modules} (g : L ⟶ M) (U : Y.Opens)
-    (s : Γ(L, U)) : sectionArrow M U (g.app U s) =
-      sectionArrow L U s ≫ (Scheme.Modules.pullback U.ι).map g := by
-  let H := Over.mk U.toScheme.toSpecΓ
-  apply (Function.LeftInverse.injective (sectionHom_homSection H _))
-  change homSection H (sectionArrow M U (g.app U s)) =
-    ((Scheme.Modules.pullback U.ι).map g).app ⊤ (homSection H (sectionArrow L U s))
-  change homSection H (sectionHom H _ _) =
-    ((Scheme.Modules.pullback U.ι).map g).app ⊤ (homSection H (sectionHom H _ _))
-  refine (homSection_sectionHom H _ _).trans (Eq.trans ?_
-    (congrArg (((Scheme.Modules.pullback U.ι).map g).app ⊤) (homSection_sectionHom H _ _).symm))
-  let j := (homOfLE (U.ι_image_le ⊤)).op
-  let E := (Scheme.Modules.restrictFunctorIsoPullback U.ι).hom
-  exact (congrArg ((E.app M).app ⊤) (NatTrans.naturality_apply g.mapPresheaf j s).symm).trans
-    (congrArg (fun k ↦ k.app ⊤ (L.presheaf.map j s)) (E.naturality g))
-
-private theorem sectionArrow_pull {Y Z : Scheme.{0}} (f : Z ⟶ Y) (L : Y.Modules)
-    (U : Y.Opens) (W : Z.Opens) (h : W ≤ f ⁻¹ᵁ U) (s : Γ(L, U)) :
-    sectionArrow _ W (localPullbackSection f L U W h s) =
-      pullbackSection (f.resLE U W h) (sectionArrow L U s) ≫
-        (Scheme.Modules.pullbackComp (f.resLE U W h) U.ι).hom.app L ≫
-        (Scheme.Modules.pullbackCongr (Scheme.Hom.resLE_comp_ι f h)).hom.app L ≫
-        (Scheme.Modules.pullbackComp W.ι f).inv.app L := by
-  let I := openSectionsIso (Over.mk Z.toSpecΓ) ((Scheme.Modules.pullback f).obj L) W
-  exact (congrArg (topSectionHom W.toScheme _) (I.hom_inv_id_apply _)).trans
-    (sectionHom_homSection (Over.mk W.toScheme.toSpecΓ) _ _)
+open MarkedHomEvaluationDifferentials (pb_eq)
 
 private theorem localPullback_map {Y Z : Scheme.{0}} (f : Z ⟶ Y) {L M : Y.Modules} (g : L ⟶ M)
     (U : Y.Opens) (W : Z.Opens) (h : W ≤ f ⁻¹ᵁ U) (s : Γ(L, U)) :
     ((Scheme.Modules.pullback f).map g).app W (localPullbackSection f L U W h s) =
       localPullbackSection f M U W h (g.app U s) := by
-  let I := openSectionsIso (Over.mk Z.toSpecΓ) ((Scheme.Modules.pullback f).obj M) W
-  apply (ConcreteCategory.bijective_of_isIso I.inv).1
-  apply (Function.LeftInverse.injective (homSection_sectionHom (Over.mk W.toScheme.toSpecΓ) _))
-  change sectionArrow _ W _ = sectionArrow _ W _
-  rw [sectionArrow_map, sectionArrow_pull, sectionArrow_pull, sectionArrow_map]
-  let a := f.resLE U W h
-  let C := Scheme.Modules.pullbackComp a U.ι ≪≫
-    Scheme.Modules.pullbackCongr (Scheme.Hom.resLE_comp_ι f h) ≪≫
-    (Scheme.Modules.pullbackComp W.ι f).symm
-  let e := CoherentCurveLinearSeries.pullbackStructureModuleIso a
-  let B := Scheme.Modules.pullback a
-  let q := sectionArrow L U s
-  change ((e.inv ≫ B.map q) ≫ C.hom.app L) ≫ _ =
-    (e.inv ≫ B.map (q ≫ (Scheme.Modules.pullback U.ι).map g)) ≫ C.hom.app M
-  rw [Functor.map_comp]
-  simp only [Category.assoc]
-  exact congrArg (fun k ↦ e.inv ≫ B.map q ≫ k) (C.hom.naturality g).symm
+  rw [pb_eq, pb_eq]
+  let η := (Scheme.Modules.pullbackPushforwardAdjunction f).unit
+  refine (NatTrans.naturality_apply ((Scheme.Modules.pullback f).map g).mapPresheaf
+    (homOfLE h).op ((η.app L).app U s)).trans ?_
+  exact congrArg (((Scheme.Modules.pullback f).obj M).presheaf.map (homOfLE h).op)
+    (congrArg (fun u ↦ Scheme.Modules.Hom.app u U s) (η.naturality g).symm)
 
 -- An isomorphism to the spectrum of the valued ground field determines both the
 -- underlying point and its absolute value.
