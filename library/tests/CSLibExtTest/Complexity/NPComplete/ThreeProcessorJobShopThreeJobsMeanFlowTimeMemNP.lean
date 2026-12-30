@@ -21,48 +21,53 @@ example : threeProcessorJobShopThreeJobsMeanFlowTimeDec ∈ Cslib.Complexity.NP 
 
 -- Three jobs of one task of length `1` on processors `1`, `2` and `3` run together, each
 -- completing at time `1`.
-private def spread (K : ℕ) : List Bool :=
-  bitEncode ((3, [[(1, 1)], [(1, 2)], [(1, 3)]], K) : JobShopSchedulingInstance)
+private def spread (K : ℕ) : JobShopSchedulingInstance :=
+  (3, [[(1, 1)], [(1, 2)], [(1, 3)]], K)
 
 private def spreadCert : Cert := ((1, [(0, 1, 1)]), (1, [(0, 1, 2)]), (1, [(0, 1, 3)]))
 
-example : verify (spread 3, bitEncode spreadCert) = true := by decide +kernel
+example : check (spread 3, spreadCert) = true := by decide +kernel
 
 -- The completion times sum to more than the bound `2`.
-example : verify (spread 2, bitEncode spreadCert) = false := by decide +kernel
+example : check (spread 2, spreadCert) = false := by decide +kernel
 
--- Bit strings that encode no instance, or no certificate, are rejected.
-example : verify ([true], bitEncode spreadCert) = false := by decide +kernel
-example : verify (spread 3, [true]) = false := by decide +kernel
-example : verify (spread 3, (bitEncode spreadCert).dropLast) = false := by decide +kernel
+-- Malformed bit strings fail to decode before the check runs.
+example : bitDecode (α := JobShopSchedulingInstance) [true] = none := by decide +kernel
+example : bitDecode (α := Cert) [true] = none := by decide +kernel
+example : bitDecode (α := Cert) (bitEncode spreadCert).dropLast = none := by decide +kernel
 
 -- The instance needs three processors and three jobs.
-example : verify (bitEncode ((2, [[(1, 1)], [(1, 2)], [(1, 3)]], 3) : JobShopSchedulingInstance),
-    bitEncode spreadCert) = false := by decide +kernel
-example : verify (bitEncode ((3, [[(1, 1)], [(1, 2)]], 3) : JobShopSchedulingInstance),
-    bitEncode spreadCert) = false := by decide +kernel
+example : check ((2, [[(1, 1)], [(1, 2)], [(1, 3)]], 3), spreadCert) = false := by decide +kernel
+example : check ((3, [[(1, 1)], [(1, 2)]], 3), spreadCert) = false := by decide +kernel
+
+-- The first line omits a task, even though its single slot matches the first task.
+example : check ((3, [[(1, 1), (1, 2)], [(1, 2)], [(1, 3)]], 4), spreadCert) = false := by
+  decide +kernel
 
 -- Two jobs on processor `1` must not overlap: the second one waits for the first.
-private def shared : List Bool :=
-  bitEncode ((3, [[(1, 1)], [(1, 1)], [(1, 2)]], 4) : JobShopSchedulingInstance)
+private def shared : JobShopSchedulingInstance :=
+  (3, [[(1, 1)], [(1, 1)], [(1, 2)]], 4)
 
-example : verify (shared, bitEncode
-    (((1, [(0, 1, 1)]), (2, [(1, 1, 1)]), (1, [(0, 1, 2)])) : Cert)) = true := by decide +kernel
-example : verify (shared, bitEncode
-    (((1, [(0, 1, 1)]), (1, [(0, 1, 1)]), (1, [(0, 1, 2)])) : Cert)) = false := by
-  decide +kernel
+example : check (shared,
+    ((1, [(0, 1, 1)]), (2, [(1, 1, 1)]), (1, [(0, 1, 2)]))) = true := by decide +kernel
+example : check (shared,
+    ((1, [(0, 1, 1)]), (1, [(0, 1, 1)]), (1, [(0, 1, 2)]))) = false := by decide +kernel
 
 -- Within a job, tasks of length `0` on processors `1`, `2`, `1` may not all start at time `0`:
 -- its first and third tasks would share processor `1` and a start time.
-private def zeros : List Bool :=
-  bitEncode ((3, [[(0, 1), (0, 2), (0, 1)], [(1, 3)], [(1, 3)]], 4) : JobShopSchedulingInstance)
+private def zeros : JobShopSchedulingInstance :=
+  (3, [[(0, 1), (0, 2), (0, 1)], [(1, 3)], [(1, 3)]], 4)
 
-example : verify (zeros, bitEncode
-    (((1, [(0, 0, 1), (0, 0, 2), (1, 0, 1)]), (1, [(0, 1, 3)]), (2, [(1, 1, 3)])) : Cert)) =
-      true := by
+example : check (zeros,
+    ((1, [(0, 0, 1), (0, 0, 2), (1, 0, 1)]), (1, [(0, 1, 3)]), (2, [(1, 1, 3)]))) = true := by
   decide +kernel
-example : verify (zeros, bitEncode
-    (((0, [(0, 0, 1), (0, 0, 2), (0, 0, 1)]), (1, [(0, 1, 3)]), (2, [(1, 1, 3)])) : Cert)) =
+example : check (zeros,
+    ((0, [(0, 0, 1), (0, 0, 2), (0, 0, 1)]), (1, [(0, 1, 3)]), (2, [(1, 1, 3)]))) = false := by
+  decide +kernel
+
+-- A repeated processor three positions later also rules out simultaneous starts.
+example : check ((3, [[(0, 1), (0, 2), (0, 3), (0, 1)], [(1, 2)], [(1, 3)]], 4),
+    ((0, [(0, 0, 1), (0, 0, 2), (0, 0, 3), (0, 0, 1)]), (2, [(1, 1, 2)]), (2, [(1, 1, 3)]))) =
       false := by
   decide +kernel
 
