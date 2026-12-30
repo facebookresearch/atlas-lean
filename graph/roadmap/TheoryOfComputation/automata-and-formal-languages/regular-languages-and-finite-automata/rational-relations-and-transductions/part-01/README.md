@@ -9,6 +9,7 @@
 - [Functionality of rational transductions is decidable](functionality-of-rational-transductions-is-decidable.md)
 - [Equivalence of rational functions is decidable](equivalence-of-rational-functions-is-decidable.md)
 - [Sequential and subsequential functions](sequential-and-subsequential-functions.md)
+- [Subsequential functions are rational](subsequential-functions-are-rational.md)
 - [Choffrut's characterization of subsequential functions](choffrut-s-characterization-of-subsequential-functions.md)
 - [Ginsburg–Rose characterization of sequential functions](ginsburg-rose-characterization-of-sequential-functions.md)
 - [Rational functions factor into left and right sequential functions](rational-functions-factor-into-sequential-functions.md)
