@@ -13,7 +13,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.TravelingSalesmanDistancesOneTwoDefs
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -307,96 +307,16 @@ private theorem feasible_toTsp {i : PathInstance} (hready : ready i = true) :
 
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
-private theorem rawLt {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun a => decide (f a < g a)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawEq {α : Type} [BitstringEncoding α] {f g : α → ℕ}
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw (fun a => f a == g a) :=
-  ((hf.pair hg).comp PolyRaw.natEq).congr fun a => by simp [beq_eq_decide]
-
-private theorem rawNot {α : Type} [BitstringEncoding α] {f : α → Bool}
-    (hf : PolyRaw f) : PolyRaw (fun a => !f a) :=
-  PolyRaw.boolOp (fun a _ => !a) hf (PolyRaw.const false)
-
-private theorem rawAll {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw (fun a : α × β => p a.1 a.2)) : PolyRaw (fun a => (l a).all (p a)) := by
-  obtain ⟨L, hL, hLe⟩ := hl
-  obtain ⟨P, hP, hPe⟩ := hp
-  let test (c b : List Bool) := (P (delimit c ++ b)).headD false
-  have hpack : IsPolyTime (fun s => delimit (firstFrame s) ++ afterFrame s) :=
-    polyPack polyFirstFrame polyAfterFrame
-  have ht : IsPolyTime (fun s => test (firstFrame s) (afterFrame s)) :=
-    hpack.comp (polyHead hP)
-  refine ⟨fun s => [allF test s (L s)], polyBit (polyAllF ht polyId hL), fun a => ?_⟩
-  have he : test (bitEncode a) ∘ bitEncode = p a := by
-    funext b
-    simp only [Function.comp_apply, test, ← PolyRaw.encode_pair, hPe, PolyRaw.encode_bool,
-      List.headD_cons]
-  simp only [hLe, PolyRaw.encode_list, allF, undelimitBlocks_flatten_delimit, List.all_map, he,
-    PolyRaw.encode_bool]
-
-private theorem rawCount : PolyRaw (fun p : Edge × List Edge => p.2.count p.1) := by
-  let matchEdge (p : (Edge × List Edge) × Edge) := p.1.1.1 == p.2.1 && p.1.1.2 == p.2.2
-  have h₁ : PolyRaw (fun p : (Edge × List Edge) × Edge => p.1.1) :=
-    PolyRaw.fst.comp PolyRaw.fst
-  have hmatch : PolyRaw matchEdge := PolyRaw.boolOp Bool.and
-    (rawEq (h₁.comp PolyRaw.fst) (PolyRaw.snd.comp PolyRaw.fst))
-    (rawEq (h₁.comp PolyRaw.snd) (PolyRaw.snd.comp PolyRaw.snd))
-  have hf := PolyRaw.listFlatMap (α := Edge × List Edge) (δ := Edge)
-    (f := fun p e => if matchEdge (p, e) then [e] else []) PolyRaw.snd
-    (PolyRaw.ite hmatch (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)
-  apply (hf.comp PolyRaw.length).congr
-  rintro ⟨e, es⟩
-  induction es with
-  | nil => rfl
-  | cons a es ih =>
-    by_cases h : e = a
-    · subst a
-      simpa [matchEdge, List.count_cons] using congrArg Nat.succ ih
-    · have he : ¬ (e.1 = a.1 ∧ e.2 = a.2) := fun h' => h (Prod.ext h'.1 h'.2)
-      simpa [matchEdge, he, h, Ne.symm h, List.count_cons] using ih
-
-private theorem rawContains {α : Type} [BitstringEncoding α] {e : α → Edge} {es : α → List Edge}
-    (he : PolyRaw e) (hs : PolyRaw es) : PolyRaw (fun a => (es a).contains (e a)) :=
-  (rawLt (PolyRaw.const 0) ((he.pair hs).comp rawCount)).congr fun a => by
-    simp [List.count_pos_iff]
-
 private theorem rawReady : PolyRaw ready := by
-  let shape : PathInstance × Edge → Bool := fun p => edgeOK p.1 p.2
-  have hn : PolyRaw (fun p : PathInstance × Edge => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have hs : PolyRaw (fun p : PathInstance × Edge => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have hu : PolyRaw (fun p : PathInstance × Edge => p.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have hv : PolyRaw (fun p : PathInstance × Edge => p.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have hshape : PolyRaw shape := PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and
-      (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (rawLt hu hn) (rawLt hv hn))
-        (rawNot (rawEq hu hv)))
-      (rawEq ((PolyRaw.snd.pair hs).comp rawCount) (PolyRaw.const 1)))
-    (rawNot (rawContains (hv.pair hu) hs))
-  have hsize : PolyRaw (fun p : PathInstance => (p.2 ++ p.2).length + 2) :=
-    (((PolyRaw.append PolyRaw.snd PolyRaw.snd).comp PolyRaw.length).comp PolyRaw.succ).comp
-      PolyRaw.succ
-  exact PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and (rawLt (PolyRaw.const 0) PolyRaw.fst) (rawLt PolyRaw.fst hsize))
-    (rawAll PolyRaw.snd hshape)
+  unfold ready edgeOK
+  simp only [Prod.swap, List.contains_eq_mem, List.count_eq_length_filter, beq_eq_decide]
+  fun_prop
 
 private theorem rawWeight : PolyRaw (fun p : (PathInstance × ℕ) × ℕ => weight p.1.1 p.1.2 p.2) := by
-  have hn : PolyRaw (fun p : (PathInstance × ℕ) × ℕ => p.1.1.1) :=
-    (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.fst
-  have hs : PolyRaw (fun p : (PathInstance × ℕ) × ℕ => p.1.1.2) :=
-    (PolyRaw.fst.comp PolyRaw.fst).comp PolyRaw.snd
-  have ha : PolyRaw (fun p : (PathInstance × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  have hb : PolyRaw (fun p : (PathInstance × ℕ) × ℕ => p.2) := PolyRaw.snd
-  exact PolyRaw.ite (rawEq ha hb) (PolyRaw.const 0) <|
-    PolyRaw.ite (PolyRaw.boolOp Bool.or
-      (PolyRaw.boolOp Bool.or (PolyRaw.boolOp Bool.or (rawEq ha hn) (rawEq hb hn))
-        (rawContains (ha.pair hb) hs)) (rawContains (hb.pair ha) hs))
-      (PolyRaw.const 1) (PolyRaw.const 2)
+  simp only [weight, linked, List.contains_eq_mem, beq_eq_decide, decide_eq_true_eq]
+  fun_prop
 
 private theorem rawToTsp : PolyRaw toTsp := by
   have hm : PolyRaw cityCount :=
