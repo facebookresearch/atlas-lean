@@ -23,6 +23,11 @@ Here weak convergence means convergence against every continuous function on the
 
 ## Proof depends on
 
+- [Total mass of the point atoms](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/total-mass-of-the-point-atoms.md), to make the squared point masses a finite measure.
+- [Uniform convergence of the complex geometric series on closed subdiscs](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/uniform-convergence-of-the-complex-geometric-series.md), to sum the correlation kernel at fixed radius.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the normalized geometric kernel has modulus at most one and converges to the diagonal indicator.
+- [Fourier coefficients of the radial Cauchy energy](fourier-coefficients-of-the-radial-cauchy-energy.md), to relate each lag to a boundary Fourier coefficient.
+- [Fourier coefficients determine a finite complex circle measure](uniqueness-of-complex-circle-measures-from-fourier-coefficients.md), to recover the squared masses from nonnegative lags.
 - [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
@@ -32,12 +37,10 @@ Here weak convergence means convergence against every continuous function on the
 
 ## Expansion
 
-A good expansion links:
-
-- a page stating that the atoms of a finite positive measure form a countable set whose masses sum to at most the total mass;
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for the limits as $r\uparrow1$;
-- a page stating that a finite complex Borel measure on the circle is determined by its Fourier coefficients;
-- a page computing the Fourier coefficients of the measures $(1-r^2)|G(re^{i\theta})|^2\,d\theta/2\pi$ from the power series of $G$.
+Check the diagonal integral for a measure with both point and diffuse parts. Pass
+from each fixed lag to continuous tests using the uniform bound on total masses,
+not just pointwise convergence of coefficients. Compare the zero-lag normalization
+with Schulte's Theorem 3.9(4).
 
 ## Sources
 

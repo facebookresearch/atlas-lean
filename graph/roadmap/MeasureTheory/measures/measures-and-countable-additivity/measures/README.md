@@ -28,6 +28,7 @@ Fubini's theorem and the Radon–Nikodym theorem.
 - [Continuous functions agree on open sets from almost-everywhere equality](continuous-functions-agree-on-open-sets-from-almost-everywhere-equality.md)
 - [σ-finite measure](sigma-finite.md): $X$ is a countable union of sets of finite measure.
 - [Counting measure of a measurable set](counting-measure.md): counts the points in the set.
+- [Total mass of the point atoms](total-mass-of-the-point-atoms.md)
 - [Point mass on a measurable set](dirac-measure.md): puts the entire mass at one point.
 - [Removing a subset of finite measure](finite-measure-difference.md): subtracts the mass of the removed subset.
 - [Intersecting a set with one that contains almost all of it](intersection-with-a-relatively-conull-set.md)
