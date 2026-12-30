@@ -209,59 +209,15 @@ def muDecode (c : ℕ) : Option (MuFormula ℕ) := muDecodeFuel (c + 1) c
 theorem depth_le_code : ∀ φ : MuFormula ℕ, MuFormula.depth φ ≤ muCode φ := by
   intro φ
   induction φ with
-  | atom a => simp [MuFormula.depth, muCode]
-  | natom a => simp [MuFormula.depth, muCode]
-  | var n => simp [MuFormula.depth, muCode]
-  | bot => simp [MuFormula.depth, muCode]
-  | top => simp [MuFormula.depth, muCode]
-  | and φ ψ ihφ ihψ =>
-      calc MuFormula.depth (.and φ ψ)
-          = 1 + max (MuFormula.depth φ) (MuFormula.depth ψ) := rfl
-      _ ≤ 1 + (muCode φ + muCode ψ) := by
-          have h1 := ihφ
-          have h2 := ihψ
-          omega
-      _ ≤ 5 + Nat.pair (muCode φ) (muCode ψ) := by
-          have h := Nat.add_le_pair (muCode φ) (muCode ψ)
-          omega
-      _ ≤ Nat.pair 5 (Nat.pair (muCode φ) (muCode ψ)) := Nat.add_le_pair 5 _
-      _ = muCode (.and φ ψ) := rfl
-  | or φ ψ ihφ ihψ =>
-      calc MuFormula.depth (.or φ ψ)
-          = 1 + max (MuFormula.depth φ) (MuFormula.depth ψ) := rfl
-      _ ≤ 1 + (muCode φ + muCode ψ) := by
-          have h1 := ihφ
-          have h2 := ihψ
-          omega
-      _ ≤ 6 + Nat.pair (muCode φ) (muCode ψ) := by
-          have h := Nat.add_le_pair (muCode φ) (muCode ψ)
-          omega
-      _ ≤ Nat.pair 6 (Nat.pair (muCode φ) (muCode ψ)) := Nat.add_le_pair 6 _
-      _ = muCode (.or φ ψ) := rfl
-  | box φ ih =>
-      calc MuFormula.depth (.box φ) = 1 + MuFormula.depth φ := rfl
-      _ ≤ 1 + muCode φ := by have h := ih; omega
-      _ ≤ 7 + muCode φ := by omega
-      _ ≤ Nat.pair 7 (muCode φ) := Nat.add_le_pair 7 _
-      _ = muCode (.box φ) := rfl
-  | dia φ ih =>
-      calc MuFormula.depth (.dia φ) = 1 + MuFormula.depth φ := rfl
-      _ ≤ 1 + muCode φ := by have h := ih; omega
-      _ ≤ 8 + muCode φ := by omega
-      _ ≤ Nat.pair 8 (muCode φ) := Nat.add_le_pair 8 _
-      _ = muCode (.dia φ) := rfl
-  | mu φ ih =>
-      calc MuFormula.depth (.mu φ) = 1 + MuFormula.depth φ := rfl
-      _ ≤ 1 + muCode φ := by have h := ih; omega
-      _ ≤ 9 + muCode φ := by omega
-      _ ≤ Nat.pair 9 (muCode φ) := Nat.add_le_pair 9 _
-      _ = muCode (.mu φ) := rfl
-  | nu φ ih =>
-      calc MuFormula.depth (.nu φ) = 1 + MuFormula.depth φ := rfl
-      _ ≤ 1 + muCode φ := by have h := ih; omega
-      _ ≤ 10 + muCode φ := by omega
-      _ ≤ Nat.pair 10 (muCode φ) := Nat.add_le_pair 10 _
-      _ = muCode (.nu φ) := rfl
+  | atom _ | natom _ | var _ | bot | top => exact Nat.zero_le _
+  -- Each connective has a positive tag, and its payload bounds every child code.
+  | and φ ψ ihφ ihψ | or φ ψ ihφ ihψ =>
+    refine le_trans ?_ (Nat.add_le_pair _ _)
+    exact Nat.add_le_add (by decide)
+      (max_le (ihφ.trans (Nat.left_le_pair _ _)) (ihψ.trans (Nat.right_le_pair _ _)))
+  | box φ ih | dia φ ih | mu φ ih | nu φ ih =>
+    refine le_trans ?_ (Nat.add_le_pair _ _)
+    exact Nat.add_le_add (by decide) ih
 
 /-- Decoding inverts encoding, with enough fuel: a formula's own code carries
 more fuel than its depth needs. -/
