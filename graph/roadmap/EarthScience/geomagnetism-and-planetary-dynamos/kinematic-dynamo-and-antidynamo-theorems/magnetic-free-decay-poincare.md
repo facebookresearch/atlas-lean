@@ -25,21 +25,16 @@ The field integral includes the exterior. The inequality allows an infinite curl
 
 ## Proof depends on
 
-- [Divergence theorem](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/divergence-theorem-on-a-bounded-domain-with-c1-boundary.md)
-- [Smooth averaging kernels](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
+- [The free-decay inequality for a smooth field and its vector potential](free-decay-inequality-for-a-smooth-field.md), for the regularized field on a slightly larger ball
+- [Smooth averaging kernels](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md), for the regularization
 - [Differentiating a regularised distribution](../../../Analysis/distributions/convolution-regularization/smoothness-and-derivatives-of-a-test-function-regularization.md)
-- [Newtonian potential for a smooth compact source](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/newtonian-potentials-of-volume-sources/poisson-equation-for-a-compactly-supported-volume-source.md)
-- [Liouville's theorem for harmonic functions](../../../Analysis/potential-theory/regularity-of-harmonic-functions/liouville-theorem-for-bounded-harmonic-functions.md)
-- [Green's first identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
-- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
-- [Radial and angular Laplacians](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md)
-- [Spherical harmonics: completeness and eigenvalues](../../../Analysis/harmonic-analysis/spherical-harmonics/README.md)
-- [Cauchy–Schwarz inequality](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Divergence theorem](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/divergence-theorem-on-a-bounded-domain-with-c1-boundary.md), inside and outside the ball, for the curl and the divergence of the field across the surface
+- [Cauchy–Schwarz inequality](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md) and [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md), for the bound of the $L^2$ norm of an average
 - [Dominated convergence](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Expansion
 
-Separate the vector potential estimate from the scalar estimates for the spherical average and its mean-zero remainder. Include the energy outside the ball and allow mere continuity across the interface.
+The steps have pages of their own: the estimate for the vector potential of a [smooth field](free-decay-inequality-for-a-smooth-field.md), and the [scalar inequality](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-in-a-ball-with-zero-means-on-outer-spheres.md) for its components, which treats the spherical means and the mean-zero remainder. The passage from smooth fields to fields that are only continuous across the surface is the regularization named above. It remains to compare the inequality with a published bound for the free decay of a field in a conducting sphere.
 
 ## Sources
 

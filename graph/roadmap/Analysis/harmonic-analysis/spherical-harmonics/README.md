@@ -24,6 +24,7 @@ The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex mo
 - [Harmonic extensions of three axially symmetric quintics on the unit ball](harmonic-extensions-of-three-axially-symmetric-quintics.md)
 
 - [The decaying radial branch of a spherical harmonic](decaying-radial-branch-of-a-spherical-harmonic.md)
+- [Poincaré inequality on the round sphere](poincare-inequality-on-the-round-sphere.md)
 
 ## Depends on
 
