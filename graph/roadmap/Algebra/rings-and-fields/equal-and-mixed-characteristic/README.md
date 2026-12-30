@@ -25,6 +25,7 @@ Related reading: [The additive order of one determines the characteristic](../in
 - [Proof by characteristic cases for a commutative ring](cases-for-commutative-rings.md)
 - [Proof by characteristic cases for an integral domain](cases-for-domains.md)
 - [Proof by characteristic cases for a local ring](cases-for-local-rings.md)
+- [Characteristic after reduction by a nonunit prime](characteristic-after-reduction-by-a-nonunit-prime.md)
 
 ## Sources
 

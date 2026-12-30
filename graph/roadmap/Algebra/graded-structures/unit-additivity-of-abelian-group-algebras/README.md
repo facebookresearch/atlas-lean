@@ -14,6 +14,7 @@ A sum of two units can fail to be invertible. Unit-additivity permits that failu
 
 - [Unit-additivity descends to the identity component](identity-component.md)
 - [A prime-order obstruction in the group algebra](prime-order-obstruction.md)
+- [Powers of one term in a monoid algebra](powers-of-one-term-in-a-monoid-algebra.md)
 - [Nilpotent basis differences after reduction to characteristic p](p-power-differences.md)
 - [When an abelian group algebra is unit-additive](group-algebra-test.md)
 
