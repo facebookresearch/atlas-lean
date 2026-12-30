@@ -53,47 +53,6 @@ private lemma sum_weight_mul_card_add_card_undominated {V : Type*} [Fintype V] [
     dsimp [W, U]
     rw [← Finset.prod_add (fun _ : V => p) (fun _ => 1-p) Finset.univ]
     simp
-  have hmem (a : V) : ∑ X ∈ U.powerset, (if a ∈ X then W X else 0) = p := by
-    dsimp [W, U]
-    have hsum (s : Finset V) :
-        ∑ X ∈ s.powerset, (∏ _i ∈ X, p) * ∏ _i ∈ (s \ X), (1-p) = 1 := by
-      rw [← Finset.prod_add (fun _ : V => p) (fun _ => 1-p) s]
-      simp
-    let s : Finset V := Finset.univ.erase a
-    have has : a ∉ s := Finset.notMem_erase a Finset.univ
-    have hus : (Finset.univ : Finset V) = insert a s := by simp [s]
-    rw [hus, Finset.sum_powerset_insert has]
-    have hfirst :
-        ∑ X ∈ s.powerset,
-          (if a ∈ X then (∏ _i ∈ X, p) * ∏ _i ∈ (insert a s \ X), (1-p) else 0) = 0 := by
-      apply Finset.sum_eq_zero
-      intro X hX
-      have hsub : X ⊆ s := Finset.mem_powerset.mp hX
-      have hax : a ∉ X := fun hax => has (hsub hax)
-      simp [hax]
-    rw [hfirst, zero_add]
-    have hterm : ∀ X ∈ s.powerset,
-        (if a ∈ insert a X then
-          (∏ _i ∈ insert a X, p) * ∏ _i ∈ (insert a s \ insert a X), (1-p) else 0) =
-          p * ((∏ _i ∈ X, p) * ∏ _i ∈ (s \ X), (1-p)) := by
-      intro X hX
-      have hsub : X ⊆ s := Finset.mem_powerset.mp hX
-      have haX : a ∉ X := fun hax => has (hsub hax)
-      rw [ite_eq_left (Finset.mem_insert_self a X), Finset.prod_insert haX]
-      have heq : insert a s \ insert a X = s \ X := by
-        ext x
-        simp only [Finset.mem_sdiff, Finset.mem_insert]
-        by_cases hxa : x = a <;> simp_all
-      rw [heq]
-      ring
-    calc
-      (∑ X ∈ s.powerset, if a ∈ insert a X then
-          (∏ _i ∈ insert a X, p) * ∏ _i ∈ insert a s \ insert a X, (1-p) else 0) =
-          ∑ X ∈ s.powerset, p * ((∏ _i ∈ X, p) * ∏ _i ∈ s \ X, (1-p)) := by
-            exact Finset.sum_congr rfl hterm
-      _ = p * (∑ X ∈ s.powerset, (∏ _i ∈ X, p) * ∏ _i ∈ s \ X, (1-p)) := by
-            rw [Finset.mul_sum]
-      _ = p := by rw [hsum, mul_one]
   have hdis (D : Finset V) :
       ∑ X ∈ U.powerset, (if Disjoint X D then W X else 0) = (1-p)^D.card := by
     dsimp [W, U]
@@ -134,51 +93,21 @@ private lemma sum_weight_mul_card_add_card_undominated {V : Type*} [Fintype V] [
           by_cases hiD : i ∈ D <;> simp [hiD]
         rw [heq, Finset.prod_ite]
         simp
-  rw [show (∑ X ∈ U.powerset, W X * ((X.card : ℝ) + ((U.filter fun v => Disjoint X (C v)).card : ℝ))) =
-      (∑ X ∈ U.powerset, W X * (X.card : ℝ)) +
-      ∑ X ∈ U.powerset, W X * ((U.filter fun v => Disjoint X (C v)).card : ℝ) by
-        simp_rw [mul_add]
-        rw [Finset.sum_add_distrib]]
+  have hmem (a : V) : ∑ X ∈ U.powerset, (if a ∈ X then W X else 0) = p := by
+    have h := hdis {a}
+    simp only [Finset.disjoint_singleton_right, Finset.card_singleton, pow_one,
+      ← Finset.sum_filter] at h ⊢
+    linarith [hmass, Finset.sum_filter_add_sum_filter_not U.powerset (a ∈ ·) W]
+  have hcount (r : Finset V → V → Prop) [∀ X, DecidablePred (r X)] :
+      ∑ X ∈ U.powerset, W X * ((U.filter (r X)).card : ℝ) =
+        ∑ v ∈ U, ∑ X ∈ U.powerset, (if r X v then W X else 0) := by
+    simp_rw [Finset.natCast_card_filter, Finset.mul_sum, mul_ite, mul_one, mul_zero]
+    exact Finset.sum_comm
+  simp_rw [mul_add, Finset.sum_add_distrib]
   congr 1
-  · calc
-      (∑ X ∈ U.powerset, W X * (X.card : ℝ)) =
-          ∑ X ∈ U.powerset, ∑ v ∈ U, (if v ∈ X then W X else 0) := by
-            apply Finset.sum_congr rfl
-            intro X hX
-            rw [show (X.card : ℝ) = ∑ v ∈ U, (if v ∈ X then (1:ℝ) else 0) by
-              rw [Finset.sum_boole]
-              simp only [U, Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr
-                (Finset.mem_powerset.mp hX)]]
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro v hv
-            by_cases hvX : v ∈ X <;> simp [hvX]
-      _ = ∑ v ∈ U, ∑ X ∈ U.powerset, (if v ∈ X then W X else 0) := by
-            rw [Finset.sum_comm]
-      _ = ∑ v ∈ U, p := by
-            apply Finset.sum_congr rfl
-            intro v hv
-            exact hmem v
-      _ = (Fintype.card V : ℝ) * p := by simp [U]
-  · calc
-      (∑ X ∈ U.powerset, W X * ((U.filter fun v => Disjoint X (C v)).card : ℝ)) =
-          ∑ X ∈ U.powerset, ∑ v ∈ U, (if Disjoint X (C v) then W X else 0) := by
-            apply Finset.sum_congr rfl
-            intro X hX
-            have hcard : ((U.filter fun v => Disjoint X (C v)).card : ℝ) =
-                ∑ v ∈ U, (if Disjoint X (C v) then (1:ℝ) else 0) := by
-              rw [Finset.sum_boole]
-            rw [hcard, Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro v hv
-            by_cases hd : Disjoint X (C v) <;> simp [hd]
-      _ = ∑ v ∈ U, ∑ X ∈ U.powerset, (if Disjoint X (C v) then W X else 0) := by
-            rw [Finset.sum_comm]
-      _ = ∑ v ∈ U, (1-p)^(C v).card := by
-            apply Finset.sum_congr rfl
-            intro v hv
-            exact hdis (C v)
-      _ = ∑ v ∈ (Finset.univ : Finset V), (1-p)^((insert v (G.neighborFinset v)).card) := by rfl
+  · simpa [W, U] using
+      (hcount fun X v => v ∈ X).trans (Finset.sum_congr rfl fun v _ => hmem v)
+  · exact (hcount fun X v => Disjoint X (C v)).trans (Finset.sum_congr rfl fun v _ => hdis (C v))
 
 private lemma exists_dominating_card_le_expectation {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
