@@ -8,7 +8,7 @@ C ::= A \mid \top \mid \bot \mid \neg C \mid (C\sqcap C) \mid (C\sqcup C)
  \mid \exists r.C \mid \forall r.C .
 $$
 
-Use the [multimodal $K_m$ terms](multimodal-k.md) with $I=N_R$ and
+Use the [raw multimodal terms](multimodal-terms.md) with $I=N_R$ and
 $P=\{p_A:A\in N_C\}$, with distinct atoms for distinct names. The translation $t$ sends
 $A$ to $p_A$, preserves $\top,\bot,\neg$, sends $\sqcap,\sqcup$ to
 $\wedge,\vee$ respectively, and satisfies
@@ -53,7 +53,10 @@ models should support both the satisfiability and the subsumption equivalences.
 - [Interpretation](alc-description-logic/interpretation.md)
 - [Concept Satisfiable](alc-description-logic/concept-satisfiable.md)
 - [Is Subsumed By](alc-description-logic/is-subsumed-by.md)
-- [Kripke semantics of multimodal $K_m$](multimodal-k.md)
+- [Raw terms of multimodal logic](multimodal-terms.md)
+- [Truth of a multimodal term at a world](truth-of-a-multimodal-term.md)
+- [Satisfiable multimodal terms](satisfiable-multimodal-terms.md)
+- [Multimodal $K_m$ as the set of valid terms](valid-multimodal-terms.md)
 
 ## Proof depends on
 
