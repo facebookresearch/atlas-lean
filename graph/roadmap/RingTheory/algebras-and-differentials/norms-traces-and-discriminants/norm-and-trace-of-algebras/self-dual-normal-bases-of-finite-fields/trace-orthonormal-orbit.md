@@ -20,11 +20,14 @@ None; this is a definition.
 
 ## Expansion
 
-Use the field trace on products and test the entries of the pairing matrix in the ordered Frobenius basis. The finite-extension trace-dual recognition criterion identifies the displayed condition with equality to the dual basis.
+Check the ordered trace-duality convention against the source. Distinguish
+the definition for a given basis from the test for an arbitrary element
+whose conjugates are not yet known to form a basis.
 
 ## Related results
 
-- [Recognizing the trace-dual family by its pairings](https://github.com/facebookresearch/atlas-lean/blob/528787afdc975b5efae96bc60efd48c218ad897d/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-dual-bases-in-separable-extensions/recognizing-a-dual-family.md), for recognizing the trace-dual family of any basis in a finite separable extension.
+- [A trace test for self-dual normal generators using cyclic offsets](trace-test-for-a-normal-generator.md)
+- [Recognizing the trace-dual family by its pairings](../trace-dual-bases-in-separable-extensions/recognizing-a-dual-family.md), for the criterion in any finite separable extension.
 
 ## Sources
 
