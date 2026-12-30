@@ -18,7 +18,7 @@ These values agree with those of the MDP whose deterministic reward is the mean 
 ## Proof depends on
 
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
-- [Empirical Bernstein inequality of Maurer and Pontil](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/maurer-pontil-empirical-bernstein-inequality.md)
+- [Empirical Bernstein inequality of Maurer and Pontil](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/maurer-pontil-bound-for-the-empirical-mean.md)
 
 ## Expansion
 

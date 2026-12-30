@@ -12,24 +12,30 @@ $$
 \mathbb{P}\left[\mathbb{E}[Z] - \bar Z > \sqrt{\frac{2 \hat V_n \log(2/\delta)}{n - 1}} + \frac{7 \log(2/\delta)}{3(n - 1)}\right] \le \delta .
 $$
 
-The source states it for every $\delta > 0$; this page takes $\delta \le 1$, which keeps $\log(2/\delta) > 0$ under the square root.
+The source states it for every $\delta > 0$. This page takes $\delta \le 1$, which keeps $\log(2/\delta) > 0$ under the square root.
 
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Equality in distribution on possibly different measure spaces](../../foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Divide-by-n sample variance](../../moments/finite-probability-moments-least-squares-and-mod/sample-var.md)
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
-- [Bernstein's inequality](bernstein-inequality.md)
-- A lower tail bound for the sample variance of independent variables in $[0, 1]$.
+- [A one-sided Bernstein bound for the sample mean with true variance](one-sided-bernstein-bound-with-true-variance.md)
+- [An upper confidence bound for the true standard deviation](upper-confidence-bound-for-the-standard-deviation.md)
+- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
 ## Expansion
 
-Maurer and Pontil combine Bennett's inequality for the mean, which involves the true variance, with a bound, holding with probability at least $1 - \delta/2$, of the true standard deviation by the empirical one plus a term of order $\sqrt{\log(2/\delta)/(n - 1)}$, obtained from the self-bounding property of the sample variance; a union bound over the two events gives the inequality.
+It remains to check that Bennett's bound for the mean with true variance and
+the upper confidence bound obtained from the self-bounding property of the sample
+variance each cost at most $\delta/2$ in failure probability. Verify the union
+bound and the coefficient $7/3$ with the stated variance normalization.
 
 ## Sources
 
