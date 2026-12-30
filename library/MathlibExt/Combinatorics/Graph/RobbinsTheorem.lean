@@ -26,23 +26,6 @@ Primary source: H. E. Robbins, "A Theorem on Graphs, with an Application to a Pr
 of Traffic Control," American Mathematical Monthly 46 (1939), 281–283.
 -/
 
-/-- Every vertex in a walk's support is a `getVert` value. -/
-private theorem Walk.exists_getVert_of_mem_support {V : Type*} {G : SimpleGraph V} {u v : V}
-    (p : G.Walk u v) {c : V} (h : c ∈ p.support) :
-    ∃ j, j ≤ p.length ∧ p.getVert j = c := by
-  induction p with
-  | nil =>
-    rw [SimpleGraph.Walk.support_nil] at h
-    simp only [List.mem_cons, List.not_mem_nil, or_false]at h
-    subst h
-    exact ⟨0, Nat.zero_le _, SimpleGraph.Walk.getVert_zero _⟩
-  | cons h1 tail ih =>
-    rw [SimpleGraph.Walk.support_cons] at h
-    rcases List.mem_cons.mp h with rfl | h
-    · exact ⟨0, Nat.zero_le _, SimpleGraph.Walk.getVert_zero _⟩
-    · obtain ⟨j, hjle, e⟩ := ih h
-      exact ⟨j + 1, Nat.succ_le_succ hjle, (SimpleGraph.Walk.getVert_cons_succ _ _).trans e⟩
-
 /-- The first projection of a dart in a walk is a `getVert` value at an index
 strictly below the length. -/
 private theorem Walk.exists_getVert_lt_of_mem_darts {V : Type*} {G : SimpleGraph V} {u v : V}
@@ -216,19 +199,6 @@ private theorem extendStrong {V : Type*} (G : SimpleGraph V)
   have hqpath : (p.take i₀).IsPath := hpath.take i₀
   have hqlen : (p.take i₀).length = i₀ := by
     rw [SimpleGraph.Walk.take_length, min_eq_left hi₀le]
-  have honly : ∀ c ∈ (p.take i₀).support,
-      (Relation.ReflTransGen D r c ∧ Relation.ReflTransGen D c r) → c = p.getVert i₀ := by
-    intro c hc hcmem
-    obtain ⟨j, hjle, rfl⟩ := Walk.exists_getVert_of_mem_support (p.take i₀) hc
-    have hj0 : j ≤ i₀ := by rw [← hqlen]; exact hjle
-    have e1 : (p.take i₀).getVert j = p.getVert j := by
-      rw [SimpleGraph.Walk.take_getVert, min_eq_right hj0]
-    rw [e1] at hcmem ⊢
-    have hQ : j ≤ p.length ∧ (Relation.ReflTransGen D r (p.getVert j) ∧
-        Relation.ReflTransGen D (p.getVert j) r) := ⟨le_trans hj0 hi₀le, hcmem⟩
-    have hmin : i₀ ≤ j := Nat.find_min' hex hQ
-    have hji : j = i₀ := le_antisymm hj0 hmin
-    rw [hji]
   -- (4) The new orientation: old arcs, `s → t`, and the path darts forward.
   set D' : V → V → Prop := fun x y => D x y ∨ (x = s ∧ y = t) ∨
     ∃ d : (G.deleteEdges {s(s, t)}).Dart, d ∈ (p.take i₀).darts ∧
@@ -303,7 +273,7 @@ private theorem extendStrong {V : Type*} (G : SimpleGraph V)
         (Relation.ReflTransGen D' r d.toProd.2 ∧ Relation.ReflTransGen D' d.toProd.2 r)) := by
     intro d hd
     obtain ⟨k, hk, ek⟩ := Walk.exists_getVert_lt_of_mem_darts (p.take i₀) hd
-    obtain ⟨j, hjle, ej⟩ := Walk.exists_getVert_of_mem_support (p.take i₀)
+    obtain ⟨j, ej, hjle⟩ := SimpleGraph.Walk.mem_support_iff_exists_getVert.mp
       (SimpleGraph.Walk.dart_snd_mem_support_of_mem_darts _ hd)
     have h1r : Relation.ReflTransGen D' r d.toProd.1 := hmemT.trans (hpre _ k hk.le ek)
     have hr1 : Relation.ReflTransGen D' d.toProd.1 r :=
