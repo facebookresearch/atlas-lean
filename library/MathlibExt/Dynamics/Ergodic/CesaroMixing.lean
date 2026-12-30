@@ -44,7 +44,7 @@ nothing for a probability measure.
 ## References
 
 * [F. Paulin, *Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et
-  différentiables* (not read; unverified)][paulin2026ergodic]
+  différentiables*][paulin2026ergodic]
 -/
 
 @[expose] public section
@@ -72,7 +72,7 @@ real numbers.
 
 Source: [F. Paulin, *Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et
 différentiables* (§2.1, p. 39; exercise E.13, assertions (1), (4) and (5), p. 66; its solution,
-pp. 71–72) (not read; unverified)][paulin2026ergodic]. -/
+pp. 71–72)][paulin2026ergodic]. -/
 theorem tfae_cesaro_mixing [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) :
     List.TFAE [
       ∀ A : Set α, MeasurableSet A → IsInvariantSet T A → μ A = 0 ∨ μ A = 1,
