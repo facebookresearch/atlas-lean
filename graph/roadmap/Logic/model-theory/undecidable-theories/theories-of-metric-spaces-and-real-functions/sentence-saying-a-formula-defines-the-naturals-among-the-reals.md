@@ -20,7 +20,7 @@ Then in every $\mathcal L$-structure in which $R$ with $0$, $1$, $+$ and $\times
 
 ## Expansion
 
-A good expansion adds a page stating that the real numbers have an integer floor: every real number $x$ has an integer $\lfloor x \rfloor$ with $\lfloor x \rfloor \le x \lt \lfloor x \rfloor + 1$.
+A good expansion adds a page stating that the real numbers have an integer floor: every real number $x$ has an integer $\lfloor x \rfloor$ with $\lfloor x \rfloor \le x \lt \lfloor x \rfloor + 1$, as in Mathlib's `Archimedean.floorRing` applied to `Real.instArchimedean`. The interval test for the integer floor, already among the proof dependencies, characterizes $\lfloor x \rfloor$ in a ring that comes with a floor and does not give the real numbers one.
 
 ## Sources
 
