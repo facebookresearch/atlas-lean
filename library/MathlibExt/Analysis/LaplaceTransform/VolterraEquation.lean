@@ -48,7 +48,9 @@ namespace MathlibExt.Analysis.LaplaceTransform
 be given. A solution of the Volterra integral equation with forcing $f$ and convolution kernel $g$
 is a function $x : [0, \infty) \to \mathbb R$ for which, at every $t \ge 0$, the integral
 $\int_0^t g(t - u) x(u) \, du$ exists and
+
 $$x(t) = f(t) + \int_0^t g(t - u) x(u) \, du.$$
+
 Here the integral exists when its integrand is integrable on $[0, t]$.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers* (§6.3.1,

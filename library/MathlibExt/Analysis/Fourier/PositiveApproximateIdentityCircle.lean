@@ -49,7 +49,9 @@ integrated through its lift to $\mathbb R$, $\int_{-\pi}^{\pi} f(y)\,dy$, where 
 also stands for its class in $\mathbb T$. A sequence $(K_n)_{n \ge 0}$ of real functions on
 $\mathbb T$ is a positive approximate identity if each $K_n$ is nonnegative, if
 $\int_{-\pi}^{\pi} K_n(y)\,dy = 1$ for every $n$, and if, for every $\delta > 0$,
+
 $$\lim_{n\to\infty}\int_{\{y\in[-\pi,\pi]:\ |y|\ge\delta\}}K_n(y)\,dy=0.$$
+
 The definition does not require the functions $K_n$ to be continuous.
 
 Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001 (Chapter 7,

@@ -34,8 +34,10 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 bounded John domain if it is open and bounded and there are a center $x_0 \in \Omega$ and a
 constant $c_J \ge 1$ with the following property: for every $x \in \Omega$ there is a continuous
 path $\gamma : [0, 1] \to \Omega$ with $\gamma(0) = x$ and $\gamma(1) = x_0$ such that
+
 $$\operatorname{dist}(\gamma(t), \partial\Omega) \ge c_J^{-1} |\gamma(t) - x| \qquad
 (0 \le t \le 1).$$
+
 Here $\operatorname{dist}(y, \partial\Omega)$ is the infimum of the Euclidean distances from $y$
 to the points of the boundary $\partial\Omega$, taken to be $0$ when the boundary is empty, and
 $|\gamma(t) - x|$ is the displacement from the starting point, not the length travelled along the

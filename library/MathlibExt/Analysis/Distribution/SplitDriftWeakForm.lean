@@ -59,12 +59,16 @@ namespace MathlibExt.Analysis.Distribution
 /-- **Interior weak form of a split drift.** Let $\Omega\subset\mathbb R^d$ be open and
 $u\in C^1(\Omega)$ real. Take locally bounded measurable real coefficients $a_{jk},b_j,c$ and
 $f\in L^1_{\mathrm{loc}}(\Omega)$. Consider the interior equation
+
 $$\sum_{j,k}\partial_k(a_{jk}\partial_j u)+\tfrac12\sum_j\bigl[\partial_j(b_j u)+b_j\partial_j
 u\bigr]+cu=f.$$
+
 Its weak formulation requires, for every real $\varphi\in C_c^1(\Omega)$,
+
 $$\int_\Omega\!\left[-\sum_{j,k}a_{jk}(\partial_j u)(\partial_k\varphi)+\tfrac12\sum_j
 b_j\bigl((\partial_j u)\varphi-u\partial_j\varphi\bigr)+cu\varphi\right]dx=\int_\Omega
 f\varphi\,dx.$$
+
 Only the divergence half of the drift transfers its derivative to the test. When the coefficients
 $a_{jk},b_j,c$, the forcing $f$ and the field $u$ are smooth on $\Omega$, the identity for every
 $C^1_c(\Omega)$ test is equivalent to the differential equation holding at every point of

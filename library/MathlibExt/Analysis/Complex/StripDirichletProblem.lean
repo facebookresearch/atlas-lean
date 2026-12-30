@@ -54,7 +54,9 @@ namespace MathlibExt.Analysis.Complex
 /-- **Dirichlet traces on a horizontal strip.** Fix $b > 0$. The strip is the planar domain
 $S_b = \{(x, y) : x \in \mathbb R,\ 0 < y < b\}$. Its Dirichlet problem asks for a harmonic
 function in $S_b$ with prescribed boundary values $g$ on the lower line and $h$ on the upper line:
+
 $$u_{xx} + u_{yy} = 0, \qquad u(x, 0) = g(x), \quad u(x, b) = h(x).$$
+
 These values are traces from inside the strip. The tangential transform acts in $x$, leaving $y$
 unchanged. For an integrable slice the convention is
 $U(\xi, y) = (2\pi)^{-1} \int_{\mathbb R} u(x, y) e^{-ix\xi} \, dx$; write $G(\xi)$ and

@@ -424,7 +424,9 @@ open MathlibExt.Analysis.ODE.RadialDriftAttracting
 
 /-- **A periodic unit circle that attracts only from the inside.** Consider the real planar
 system
+
 $$x' = y + (x^2 + y^2 - 1)^2 x, \qquad y' = -x + (x^2 + y^2 - 1)^2 y,$$
+
 and write $r = \sqrt{x^2 + y^2}$ for the distance of a point $(x, y)$ to the origin. A solution
 on an interval of times $t \ge 0$ containing $0$ is a curve whose velocity at each time of the
 interval is the field, one-sided at the ends of the interval.

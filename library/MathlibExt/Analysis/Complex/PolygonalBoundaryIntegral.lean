@@ -84,7 +84,9 @@ shared endpoints. Direct each edge from $a$ to $b$ with the interior locally on 
 interior points $z$ sufficiently close to the midpoint, $\operatorname{Im}((z - a)/(b - a)) > 0$.
 For a continuous function $f : \partial X \to \mathbb C$, its oriented boundary integral is the sum
 of the integrals on these directed edges:
+
 $$\int_{\partial X} f(z) \, dz = \sum_{a \to b} \int_0^1 f\bigl(a + t(b - a)\bigr)(b - a) \, dt.$$
+
 Here $I$ is an oriented boundary integral of $f$ over $\partial X$: $X$ is a closed polygonal set,
 $f$ is continuous on $\partial X$, and $I$ is this sum for some subdivision of $\partial X$ into
 directed edges as above. The definition does not assert that the sum is the same for every such
