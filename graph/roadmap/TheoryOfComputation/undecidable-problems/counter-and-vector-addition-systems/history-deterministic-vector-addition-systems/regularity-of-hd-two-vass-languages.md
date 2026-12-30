@@ -13,10 +13,7 @@ No algorithm decides whether a history-deterministic vector addition system with
 ## Proof depends on
 
 - [A choice function resolves a VASS exactly when its choices are language-maximal](resolvers-make-language-maximal-choices.md)
-
-## Expansion
-
-A good expansion links, under Proof depends on, a page for the undecidability of boundedness of deterministic two-counter machines started with both counters at zero, written from a source that proves it.
+- [Boundedness of deterministic two-counter machines is Σ⁰₁-complete](../../../equivalence-of-models/counter-machines/boundedness-of-deterministic-two-counter-machines.md): item 2, undecidability of boundedness from two zero counters.
 
 ## Sources
 
