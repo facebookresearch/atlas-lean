@@ -93,27 +93,14 @@ structure IsHalfCentralAngles (n : ℕ) (θ : ℕ → ℝ) : Prop where
   angle_lt : ∀ k < n, θ k < π / 2
   sum_eq : ∑ i ∈ Finset.range n, θ i = π
 
-private theorem IsHalfCentralAngles.pos {n : ℕ} {θ : ℕ → ℝ} (h : IsHalfCentralAngles n θ) :
-    0 < n := by
-  refine Nat.pos_of_ne_zero fun h0 ↦ ?_
-  have := h.sum_eq
-  rw [h0, Finset.sum_range_zero] at this
-  exact pi_ne_zero this.symm
-
-private theorem IsHalfCentralAngles.partial_le {n : ℕ} {θ : ℕ → ℝ} (h : IsHalfCentralAngles n θ)
-    {m m' : ℕ} (hm : m ≤ m')
-    (hm' : m' ≤ n) : ∑ i ∈ Finset.range m, θ i + ∑ i ∈ Finset.Ico m m', θ i =
-      ∑ i ∈ Finset.range m', θ i ∧ 0 ≤ ∑ i ∈ Finset.Ico m m', θ i := by
-  refine ⟨Finset.sum_range_add_sum_Ico _ hm, Finset.sum_nonneg fun i hi => ?_⟩
-  have := Finset.mem_Ico.1 hi
-  exact (h.angle_pos i (by omega)).le
-
 private theorem IsHalfCentralAngles.vertexAngle_mono {n : ℕ} {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ) {m m' : ℕ}
     (hm : m ≤ m')
     (hm' : m' ≤ n) : vertexAngle θ m ≤ vertexAngle θ m' := by
-  obtain ⟨e, hnn⟩ := h.partial_le hm hm'
-  unfold vertexAngle; linarith
+  unfold vertexAngle
+  refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.range_mono hm) fun i hi _ => ?_) (by norm_num)
+  exact (h.angle_pos i ((Finset.mem_range.1 hi).trans_le hm')).le
 
 private theorem vertexAngle_zero (θ : ℕ → ℝ) : vertexAngle θ 0 = 0 := by simp [vertexAngle]
 
@@ -134,26 +121,18 @@ theorem IsHalfCentralAngles.vertex_cos_le {n : ℕ} {θ : ℕ → ℝ} (h : IsHa
     {m j : ℕ}
     (hm : m ≤ n)
     (hj : j < n) : Real.cos (vertexAngle θ m - sideAngle θ j) ≤ Real.cos (θ j) := by
-  have hθj := h.angle_pos j hj
-  have hθj' := h.angle_lt j hj
-  have hpi := pi_pos
-  have hj1 : ∑ i ∈ Finset.range j, θ i + θ j ≤ π := by
-    obtain ⟨e, hnn⟩ := h.partial_le (Nat.succ_le_of_lt hj) le_rfl
-    rw [Finset.sum_range_succ] at e; rw [← h.sum_eq]; linarith
+  have hsucc := vertexAngle_succ θ j
+  unfold sideAngle
   rcases le_or_gt m j with hmj | hmj
-  · obtain ⟨e, hnn⟩ := h.partial_le hmj hj.le
-    have h0 : 0 ≤ ∑ i ∈ Finset.range m, θ i := (h.partial_le (Nat.zero_le m) hm).2.trans_eq
-      (by simp)
-    rw [← Real.cos_neg]
-    apply cos_le_cos_of_mem hθj.le <;> (unfold sideAngle vertexAngle; linarith)
-  · obtain ⟨e, hnn⟩ := h.partial_le (Nat.succ_le_of_lt hmj) hm
-    have e2 : ∑ i ∈ Finset.range j.succ, θ i = ∑ i ∈ Finset.range j, θ i + θ j :=
-      Finset.sum_range_succ _ _
-    have h0j : 0 ≤ ∑ i ∈ Finset.range j, θ i := (h.partial_le (Nat.zero_le j) hj.le).2.trans_eq
-      (by simp)
-    obtain ⟨e3, hnn3⟩ := h.partial_le hm le_rfl
-    rw [h.sum_eq] at e3
-    apply cos_le_cos_of_mem hθj.le <;> (unfold sideAngle vertexAngle; linarith)
+  · rw [← Real.cos_neg]
+    apply cos_le_cos_of_mem (h.angle_pos j hj).le
+    · linarith [h.vertexAngle_mono hmj hj.le]
+    · linarith [h.vertexAngle_mono (Nat.zero_le m) hm, vertexAngle_zero θ,
+        h.vertexAngle_mono hj le_rfl, h.vertexAngle_n]
+  · apply cos_le_cos_of_mem (h.angle_pos j hj).le
+    · linarith [h.vertexAngle_mono hmj hm]
+    · linarith [h.vertexAngle_mono (Nat.zero_le j) hj.le, vertexAngle_zero θ,
+        h.vertexAngle_mono hm le_rfl, h.vertexAngle_n]
 
 /-- The regular `n`-gon, `n ≥ 3`, has half central angles `π / n`. -/
 theorem IsHalfCentralAngles.regular (n : ℕ) (hn : 2 < n) : IsHalfCentralAngles n
@@ -252,69 +231,21 @@ private theorem expI_ne {a c : ℝ} (h : Real.sin ((a - c) / 2) ≠ 0) : expI a 
     exact_mod_cast mul_ne_zero two_ne_zero h
   exact (mul_ne_zero (mul_ne_zero h2 Complex.I_ne_zero) (Complex.exp_ne_zero _)) this.symm
 
-private theorem angles_inscribed_triangle_aux {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 < θ₀) (h1 : 0 < θ₁)
-    (h2 : 0 < θ₂)
-    (h0' : θ₀ < π / 2) (h1' : θ₁ < π / 2) (hs : θ₀ + θ₁ + θ₂ = π) :
-    EuclideanGeometry.angle (expI 0) (expI (2 * θ₀ + 2 * θ₁)) (expI (2 * θ₀)) = θ₀ ∧
-    EuclideanGeometry.angle (expI (2 * θ₀)) (expI 0) (expI (2 * θ₀ + 2 * θ₁)) = θ₁ ∧
-    EuclideanGeometry.angle (expI (2 * θ₀ + 2 * θ₁)) (expI (2 * θ₀)) (expI 0) = θ₂ := by
-  have hpi := pi_pos
-  have sp : ∀ t,
-      0 < t → t < π → 0 < Real.sin t := fun t ht ht' => Real.sin_pos_of_pos_of_lt_pi ht ht'
-  refine ⟨?_, ?_, ?_⟩
-  · -- the angle at the third vertex
-    have hb : Real.sin ((2 * θ₀ - (2 * θ₀ + 2 * θ₁)) / 2) ≠ 0 := by
-      rw [show (2 * θ₀ - (2 * θ₀ + 2 * θ₁)) / 2 = -θ₁ by ring, Real.sin_neg]
-      exact neg_ne_zero.2 (sp _ h1 (by linarith)).ne'
-    have ha : Real.sin ((0 - (2 * θ₀ + 2 * θ₁)) / 2) ≠ 0 := by
-      rw [show (0 - (2 * θ₀ + 2 * θ₁)) / 2 = -(θ₀ + θ₁) by ring, Real.sin_neg]
-      exact neg_ne_zero.2 (sp _ (by linarith) (by linarith)).ne'
-    have hr : 0 < Real.sin ((0 - (2 * θ₀ + 2 * θ₁)) / 2) / Real.sin ((2 * θ₀ -
-        (2 * θ₀ + 2 * θ₁)) / 2) := by
-      rw [show (0 - (2 * θ₀ + 2 * θ₁)) / 2 = -(θ₀ + θ₁) by ring,
-        show (2 * θ₀ - (2 * θ₀ + 2 * θ₁)) / 2 = -θ₁ by ring, Real.sin_neg, Real.sin_neg,
-            neg_div_neg_eq]
-      exact div_pos (sp _ (by linarith) (by linarith)) (sp _ h1 (by linarith))
-    rw [angle_of_ratio (expI_ne ha) (expI_ne hb) hr (expI_ratio hb)]
-    · rw [show (0 - 2 * θ₀) / 2 = -θ₀ by ring, abs_neg, abs_of_pos h0]
-    · exact ⟨by linarith, by linarith⟩
-  · -- the angle at the first vertex
-    have hb : Real.sin ((2 * θ₀ + 2 * θ₁ - 0) / 2) ≠ 0 := by
-      rw [show (2 * θ₀ + 2 * θ₁ - 0) / 2 = θ₀ + θ₁ by ring]
-      exact (sp _ (by linarith) (by linarith)).ne'
-    have ha : Real.sin ((2 * θ₀ - 0) / 2) ≠ 0 := by
-      rw [show (2 * θ₀ - 0) / 2 = θ₀ by ring]; exact (sp _ h0 (by linarith)).ne'
-    have hr : 0 < Real.sin ((2 * θ₀ - 0) / 2) / Real.sin ((2 * θ₀ + 2 * θ₁ - 0) / 2) := by
-      rw [show (2 * θ₀ - 0) / 2 = θ₀ by ring, show (2 * θ₀ + 2 * θ₁ - 0) / 2 = θ₀ + θ₁ by ring]
-      exact div_pos (sp _ h0 (by linarith)) (sp _ (by linarith) (by linarith))
-    rw [angle_of_ratio (expI_ne ha) (expI_ne hb) hr (expI_ratio hb)]
-    · rw [show (2 * θ₀ - (2 * θ₀ + 2 * θ₁)) / 2 = -θ₁ by ring, abs_neg, abs_of_pos h1]
-    · exact ⟨by linarith, by linarith⟩
-  · -- the angle at the second vertex
-    have hb : Real.sin ((0 - 2 * θ₀) / 2) ≠ 0 := by
-      rw [show (0 - 2 * θ₀) / 2 = -θ₀ by ring, Real.sin_neg]
-      exact neg_ne_zero.2 (sp _ h0 (by linarith)).ne'
-    have ha : Real.sin ((2 * θ₀ + 2 * θ₁ - 2 * θ₀) / 2) ≠ 0 := by
-      rw [show (2 * θ₀ + 2 * θ₁ - 2 * θ₀) / 2 = θ₁ by ring]; exact (sp _ h1 (by linarith)).ne'
-    set r := Real.sin ((2 * θ₀ + 2 * θ₁ - 2 * θ₀) / 2) / Real.sin ((0 - 2 * θ₀) / 2) with hrdef
-    have hrneg : r < 0 := by
-      rw [hrdef, show (2 * θ₀ + 2 * θ₁ - 2 * θ₀) / 2 = θ₁ by ring,
-        show (0 - 2 * θ₀) / 2 = -θ₀ by ring, Real.sin_neg]
-      exact div_neg_of_pos_of_neg (sp _ h1 (by linarith)) (neg_neg_of_pos (sp _ h0 (by linarith)))
-    have hratio := expI_ratio (a := 2 * θ₀ + 2 * θ₁) (c := 2 * θ₀) hb
-    rw [← hrdef] at hratio
-    have hratio' : (expI (2 * θ₀ + 2 * θ₁) - expI (2 * θ₀)) / (expI 0 - expI (2 * θ₀)) =
-        ((-r : ℝ) : ℂ) * Complex.exp (((-θ₂ : ℝ)) * Complex.I) := by
-      rw [hratio, show (-θ₂ : ℝ) = (2 * θ₀ + 2 * θ₁ - 0) / 2 - π by linarith]
-      push_cast
-      rw [sub_mul, Complex.exp_sub, Complex.exp_pi_mul_I]
-      field_simp
-    rw [angle_of_ratio (expI_ne ha) (expI_ne hb) (by linarith) hratio']
-    · rw [abs_neg, abs_of_pos h2]
-    · exact ⟨by linarith, by linarith⟩
-
 private theorem expI_eq_circleMap (a : ℝ) : expI a = circleMap 0 1 a := by
   simp [expI, circleMap]
+
+/-- For real arguments `c < a < b < c + 2π` on the unit circle, the angle at the point
+with argument `c` between the points with arguments `a` and `b` is `(b - a) / 2`. -/
+private theorem angle_circleMap_of_lt {a b c : ℝ} (hca : c < a) (hab : a < b)
+    (hbc : b < c + 2 * π) :
+    EuclideanGeometry.angle (circleMap 0 1 a) (circleMap 0 1 c) (circleMap 0 1 b) =
+      (b - a) / 2 := by
+  have ha : 0 < Real.sin ((a - c) / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  have hb : 0 < Real.sin ((b - c) / 2) := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+  simp only [← expI_eq_circleMap]
+  rw [angle_of_ratio (expI_ne ha.ne') (expI_ne hb.ne') (div_pos ha hb) (expI_ratio hb.ne')
+    ⟨by linarith, by linarith⟩, abs_of_neg (by linarith)]
+  ring
 
 /-- **Angles of a triangle inscribed in the unit circle.** For `θ₀, θ₁ ∈ (0, π/2)` and `θ₂ > 0` with
 `θ₀ + θ₁ + θ₂ = π`, the triangle
@@ -329,7 +260,19 @@ theorem angles_inscribed_triangle {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 < θ₀) (h1
         (circleMap 0 1 (2 * θ₀ + 2 * θ₁)) = θ₁ ∧
       EuclideanGeometry.angle (circleMap 0 1 (2 * θ₀ + 2 * θ₁)) (circleMap 0 1 (2 * θ₀))
         (circleMap 0 1 0) = θ₂ := by
-  simpa only [expI_eq_circleMap] using angles_inscribed_triangle_aux h0 h1 h2 h0' h1' hs
+  have hB : 0 < 2 * θ₀ := by positivity
+  have hBC : 2 * θ₀ < 2 * θ₀ + 2 * θ₁ := by linarith
+  have hC : 2 * θ₀ + 2 * θ₁ < 2 * π := by linarith only [h0', h1']
+  have hper := periodic_circleMap 0 1
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← hper.sub_eq (2 * θ₀ + 2 * θ₁),
+      show 2 * θ₀ + 2 * θ₁ - 2 * π = -(2 * θ₂) by linarith,
+      angle_circleMap_of_lt (neg_lt_zero.mpr (mul_pos two_pos h2)) hB (by linarith)]
+    ring
+  · rw [angle_circleMap_of_lt hB hBC (by simpa only [zero_add] using hC)]
+    ring
+  · rw [← hper.eq, angle_circleMap_of_lt hBC hC (by linarith)]
+    linarith
 
 end InscribedTriangle
 
@@ -651,30 +594,11 @@ private theorem
     (p : ℝ × ℝ × ℝ) :
     ∃ k < n, p ∈ polygonSector θ k := by
   have hβ := polarAngle_mem p
-  have hex : ∃ k, polarAngle p < vertexAngle θ (k + 1) ∨ n ≤ k :=
-    ⟨n - 1, Or.inl (by rw [Nat.sub_add_cancel h.pos, h.vertexAngle_n]; exact hβ.2)⟩
-  classical
-  let k := Nat.find hex
-  have hk := Nat.find_spec hex
-  have hkmin : ∀ j < k, ¬ (polarAngle p < vertexAngle θ
-      (j + 1) ∨ n ≤ j) := fun j hj => Nat.find_min hex hj
-  have hkn : k < n := by
-    by_contra hkn; push Not at hkn
-    rcases Nat.eq_zero_or_pos n with h0 | hpos
-    · exact absurd h.pos (by omega)
-    · have := hkmin (n - 1) (by omega)
-      push Not at this
-      have h2 := this.1
-      rw [Nat.sub_add_cancel hpos, h.vertexAngle_n] at h2
-      linarith [hβ.2]
-  have hlt : polarAngle p < vertexAngle θ (k + 1) := hk.resolve_right (by omega)
-  refine ⟨k, hkn, ?_, hlt⟩
-  rcases Nat.eq_zero_or_pos k with h0 | hpos
-  · rw [h0, vertexAngle_zero]; exact hβ.1
-  · have := hkmin (k - 1) (by omega)
-    push Not at this
-    rw [Nat.sub_add_cancel hpos] at this
-    exact this.1
+  obtain ⟨k, hlow, hk, hhigh⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun i => i ≤ n ∧ polarAngle p < vertexAngle θ i)
+    (fun hi => hβ.1.not_gt (by simpa only [vertexAngle_zero] using hi.2))
+    ⟨n, le_rfl, by rw [h.vertexAngle_n]; exact hβ.2⟩
+  exact ⟨k, hk, le_of_not_gt fun hi => hlow ⟨Nat.le_of_succ_le hk, hi⟩, hhigh⟩
 
 private theorem
     _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.sector_disjoint
