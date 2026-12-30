@@ -9,15 +9,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.InferredAutomatonDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # CONSISTENT FINITE AUTOMATON over a binary alphabet belongs to NP
@@ -51,6 +45,9 @@ private abbrev Step := ℕ × ℕ × ℕ
 -- The run of an example: its final state and its steps.
 private abbrev RunCert := ℕ × List Step
 
+-- The initial state and the runs on the positive and negative samples, respectively.
+private abbrev Cert := ℕ × List RunCert × List RunCert
+
 -- The steps lead from the state `q` to the final state `f`.
 private def Chain : ℕ → List Step → ℕ → Prop
   | q, [], f => q = f
@@ -65,11 +62,9 @@ private def ExampleOk (K q₀ : ℕ) (u : List ℕ) (r : RunCert) : Prop :=
 private def Functional (R : List RunCert) : Prop :=
   ∀ r ∈ R, ∀ t ∈ r.2, ∀ r' ∈ R, ∀ t' ∈ r'.2, t.1 = t'.1 → t.2.1 = t'.2.1 → t.2.2 = t'.2.2
 
--- The certificate: an initial state below `K` and, for each string of `P` and of `N`, a run on it,
--- its final state and one step `(s, a, s')` per letter with all states below `K`; its size is
--- polynomial in the length of the input although `K` is written in binary. The runs are together
--- functional, and no final state of a run on `P` is that of a run on `N`.
-private def CertOk (P N : List (List ℕ)) (K : ℕ) (c : ℕ × List RunCert × List RunCert) : Prop :=
+-- Each sample must have a run from the common initial state, with all states below `K`.
+-- The runs must agree on transitions, and no positive and negative runs may end in the same state.
+private def CertOk (P N : List (List ℕ)) (K : ℕ) (c : Cert) : Prop :=
   c.1 < K ∧ List.Forall₂ (ExampleOk K c.1) P c.2.1 ∧ List.Forall₂ (ExampleOk K c.1) N c.2.2 ∧
     Functional (c.2.1 ++ c.2.2) ∧ ∀ r ∈ c.2.1, ∀ r' ∈ c.2.2, r.1 ≠ r'.1
 
@@ -104,13 +99,13 @@ private theorem nextState_lt {K : ℕ} {R : List RunCert} (hR : ∀ r ∈ R, ∀
 
 -- The automaton read off the runs: steps as in the runs, start `q₀`, accepting the final states
 -- of the runs on `P`.
-private def stepsDFA {K : ℕ} (c : ℕ × List RunCert × List RunCert) (h0 : c.1 < K)
+private def stepsDFA {K : ℕ} (c : Cert) (h0 : c.1 < K)
     (hR : ∀ r ∈ c.2.1 ++ c.2.2, ∀ t ∈ r.2, t.2.2 < K) : DFA (Fin 2) (Fin K) where
   step q a := ⟨nextState (c.2.1 ++ c.2.2) c.1 q a, nextState_lt hR h0 q a⟩
   start := ⟨c.1, h0⟩
   accept := {q | ∃ r ∈ c.2.1, r.1 = q.val}
 
-private theorem evalFrom_stepsDFA {K : ℕ} {c : ℕ × List RunCert × List RunCert} {h0 : c.1 < K}
+private theorem evalFrom_stepsDFA {K : ℕ} {c : Cert} {h0 : c.1 < K}
     {hR : ∀ r ∈ c.2.1 ++ c.2.2, ∀ t ∈ r.2, t.2.2 < K} (hF : Functional (c.2.1 ++ c.2.2))
     {r : RunCert} (hr : r ∈ c.2.1 ++ c.2.2) :
     ∀ (ts : List Step), (∀ t ∈ ts, t ∈ r.2) → ∀ (q : Fin K) (w : List (Fin 2)),
@@ -159,7 +154,7 @@ private theorem exists_of_forall₂ {K q₀ : ℕ} {S : List (List ℕ)} {R : Li
       exact ⟨r, List.mem_cons_of_mem _ hr, hok⟩
 
 private theorem feasible_of_certOk {P N : List (List ℕ)} {K : ℕ}
-    {c : ℕ × List RunCert × List RunCert} (hc : CertOk P N K c) :
+    {c : Cert} (hc : CertOk P N K c) :
     MinimumInferredFiniteStateAutomatonFeasible (withBinaryAlphabet (P, N, K)) := by
   obtain ⟨h0, hP, hN, hF, hsep⟩ := hc
   have hR : ∀ r ∈ c.2.1 ++ c.2.2, ∀ t ∈ r.2, t.2.2 < K := by
@@ -270,250 +265,29 @@ private theorem certOk_of_feasible {P N : List (List ℕ)} {K : ℕ}
       Fin.ext heq
     exact hrej (by rw [DFA.mem_accepts, DFA.eval, ← hsame]; exact hacc)
 
-/-! ### The verifier on raw bit strings -/
+/-! ### The verifier on decoded instances and runs -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open GraphColoring.Verification.Top (decode_delimit_append)
-open MaximumWeightConnectedSubgraph (frames_of_decode)
-open MinimumEquivalentDigraph (length_encode_list_le size_decodeNat_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Word := List Bool
+-- The source states followed by the final state must match the initial state followed by
+-- the target states. For an empty word this checks that the two endpoints agree.
+private theorem chain_iff (q f : ℕ) (ts : List Step) :
+    ts.map (·.1) ++ [f] = q :: ts.map (·.2.2) ↔ Chain q ts f := by
+  induction ts generalizing q with
+  | nil => simp [Chain, eq_comm]
+  | cons t ts ih => simp only [List.map_cons, List.cons_append, List.cons.injEq, ih, Chain]
 
--- The fields of a raw step `(s, a, s')`.
-private def sPrev (t : Word) : ℕ := decodeNat (firstFrame t)
-private def sLetter (t : Word) : ℕ := decodeNat (firstFrame (afterFrame t))
-private def sNext (t : Word) : ℕ := decodeNat (afterFrame (afterFrame t))
+private def checkRuns (K q₀ : ℕ) (S : List (List ℕ)) (R : List RunCert) : Bool :=
+  decide (S.length = R.length) && (S.zip R).all fun p =>
+    let r := p.2
+    decide (r.2.map (·.2.1) = p.1) && decide (r.2.map (·.1) ++ [r.1] = q₀ :: r.2.map (·.2.2)) &&
+      decide (r.1 < K) && r.2.all fun t => decide (t.1 < K) && decide (t.2.2 < K)
 
--- The raw step `(q, 0, q)`.
-private def loopStep (q : Word) : Word := delimit q ++ (delimit [] ++ q)
-
--- Every letter of every string is `0` or `1`.
-private def lettersOk (S : Word) : Bool :=
-  allF (fun _ u => allF (fun _ a => decide (decodeNat a < 2)) [] u) [] S
-
--- The example `u` against its run `r`; the context `c` holds `q₀` and then `K`.
-private def exampleOk (c u r : Word) : Bool :=
-  all2 (fun _ a t => decide (decodeNat a = sLetter t)) [] u (afterFrame r) &&
-    all2 (fun _ t t' => decide (sNext t = sPrev t')) []
-      (delimit (loopStep (firstFrame c)) ++ afterFrame r)
-      (afterFrame r ++ delimit (loopStep (firstFrame r))) &&
-    decide (decodeNat (firstFrame r) < decodeNat (afterFrame c)) &&
-    allF (fun K t => decide (sPrev t < decodeNat K) && decide (sNext t < decodeNat K))
-      (afterFrame c) (afterFrame r)
-
--- Two steps from the same state with the same letter lead to the same state.
-private def stepPairOk (t t' : Word) : Bool :=
-  !(decide (sPrev t = sPrev t') && decide (sLetter t = sLetter t')) ||
-    decide (sNext t = sNext t')
-
--- Every step of every run against every step of every run.
-private def functional (R : Word) : Bool :=
-  allF (fun R r => allF (fun R t => allF (fun t r' => allF stepPairOk t (afterFrame r')) t R)
-    R (afterFrame r)) R R
-
--- No final state of a run on `P` is that of a run on `N`.
-private def separated (RP RN : Word) : Bool :=
-  allF (fun RN r => allF (fun f r' => !decide (decodeNat f = decodeNat (firstFrame r')))
-    (firstFrame r) RN) RN RP
-
-private def verify (q : Word × Word) : Bool :=
-  let K := afterFrame (afterFrame q.1)
-  let RP := firstFrame (afterFrame q.2)
-  let RN := afterFrame (afterFrame q.2)
-  let c := delimit (firstFrame q.2) ++ K
-  (bitDecode (α := ConsistentFiniteAutomatonBinaryInstance) q.1).isSome &&
-    (bitDecode (α := ℕ × List RunCert × List RunCert) q.2).isSome &&
-    lettersOk (firstFrame q.1) && lettersOk (firstFrame (afterFrame q.1)) &&
-    decide (0 < decodeNat K) && decide (decodeNat (firstFrame q.2) < decodeNat K) &&
-    all2 exampleOk c (firstFrame q.1) RP && all2 exampleOk c (firstFrame (afterFrame q.1)) RN &&
-    functional (RP ++ RN) && separated RP RN
-
-/-! ### Polynomial time -/
-
-private theorem polyLoopStep {q : Word → Word} (hq : IsPolyTime q) :
-    IsPolyTime fun s => loopStep (q s) :=
-  polyAppend (hq.comp polyDelimit) (polyAppend (polyConst (delimit [])) hq)
-
-private theorem polyLettersOk {S : Word → Word} (hS : IsPolyTime S) :
-    IsPolyTime fun s => lettersOk (S s) := by
-  have h2 : IsPolyTime fun s => decide (decodeNat (afterFrame s) < 2) := by
-    simpa [Computability.decode_encodeNat] using
-      polyNatLt polyAfterFrame (polyConst (Computability.encodeNat 2))
-  exact polyAllF (P := fun _ u => allF (fun _ a => decide (decodeNat a < 2)) [] u)
-    (polyAllF (P := fun _ a => decide (decodeNat a < 2)) h2 (polyConst []) polyAfterFrame)
-    (polyConst []) hS
-
-private theorem polyExampleOk {C U R : Word → Word} (hC : IsPolyTime C) (hU : IsPolyTime U)
-    (hR : IsPolyTime R) : IsPolyTime fun s => exampleOk (C s) (U s) (R s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have h1 : IsPolyTime fun s => decide (decodeNat (firstFrame (afterFrame s)) =
-      sLetter (afterFrame (afterFrame s))) :=
-    polyNatEq (A.comp F) (((A.comp A).comp A).comp F)
-  have h2 : IsPolyTime fun s => decide (sNext (firstFrame (afterFrame s)) =
-      sPrev (afterFrame (afterFrame s))) :=
-    polyNatEq (((A.comp F).comp A).comp A) ((A.comp A).comp F)
-  have h3 : IsPolyTime fun s => decide (sPrev (afterFrame s) < decodeNat (firstFrame s)) &&
-      decide (sNext (afterFrame s) < decodeNat (firstFrame s)) :=
-    combine Bool.and (polyNatLt (A.comp F) F) (polyNatLt ((A.comp A).comp A) F)
-  have hsteps := hR.comp A
-  have c1 := polyAll2 (P := fun _ a t => decide (decodeNat a = sLetter t)) h1 (polyConst []) hU
-    hsteps
-  have c2 := polyAll2 (P := fun _ t t' => decide (sNext t = sPrev t')) h2 (polyConst [])
-    (polyAppend ((polyLoopStep (hC.comp F)).comp polyDelimit) hsteps)
-    (polyAppend hsteps ((polyLoopStep (hR.comp F)).comp polyDelimit))
-  have c3 := polyNatLt (hR.comp F) (hC.comp A)
-  have c4 := polyAllF (P := fun K t => decide (sPrev t < decodeNat K) &&
-    decide (sNext t < decodeNat K)) h3 (hC.comp A) hsteps
-  exact combine Bool.and (combine Bool.and (combine Bool.and c1 c2) c3) c4
-
-private theorem polyFunctional {X : Word → Word} (hX : IsPolyTime X) :
-    IsPolyTime fun s => functional (X s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hStep : IsPolyTime fun s => stepPairOk (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (combine Bool.and (polyNatEq (F.comp F) (A.comp F))
-      (polyNatEq ((F.comp A).comp F) ((A.comp A).comp F))))
-      (polyNatEq ((F.comp A).comp A) ((A.comp A).comp A))
-  have hL3 := polyAllF (P := stepPairOk) hStep F (A.comp A)
-  have hL2 := polyAllF (P := fun t r' => allF stepPairOk t (afterFrame r')) hL3 A F
-  have hL1 := polyAllF (P := fun R t =>
-    allF (fun t r' => allF stepPairOk t (afterFrame r')) t R) hL2 F (A.comp A)
-  exact polyAllF (P := fun R r => allF (fun R t =>
-    allF (fun t r' => allF stepPairOk t (afterFrame r')) t R) R (afterFrame r)) hL1 hX hX
-
-private theorem polySeparated {X Y : Word → Word} (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => separated (X s) (Y s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have hS2 : IsPolyTime fun s =>
-      !decide (decodeNat (firstFrame s) = decodeNat (firstFrame (afterFrame s))) :=
-    polyNotB (polyNatEq F (A.comp F))
-  have hS1 := polyAllF (P := fun f r' => !decide (decodeNat f = decodeNat (firstFrame r'))) hS2
-    (A.comp F) F
-  exact polyAllF (P := fun RN r => allF (fun f r' =>
-    !decide (decodeNat f = decodeNat (firstFrame r'))) (firstFrame r) RN) hS1 hY hX
-
-private theorem polyVerify : IsPolyTime verify := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := F.comp unframe
-  have hw := A.comp unframe
-  have hK := (hx.comp A).comp A
-  have hRP := (hw.comp A).comp F
-  have hRN := (hw.comp A).comp A
-  have hc := polyAppend ((hw.comp F).comp polyDelimit) hK
-  have inst := polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-      polyDecodable_nat)
-  have runs := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
-  have cert := polyDecodable_prod polyDecodable_nat (polyDecodable_prod runs runs)
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (inst _ hx) (cert _ hw)) (polyLettersOk (hx.comp F))) (polyLettersOk ((hx.comp A).comp F)))
-      (polyNatLt (polyConst []) hK)) (polyNatLt (hw.comp F) hK))
-      (polyAll2 (P := exampleOk) (polyExampleOk F (A.comp F) (A.comp A)) hc (hx.comp F) hRP))
-      (polyAll2 (P := exampleOk) (polyExampleOk F (A.comp F) (A.comp A)) hc ((hx.comp A).comp F)
-        hRN)) (polyFunctional (polyAppend hRP hRN))) (polySeparated hRP hRN)
-  refine polyFromRaw h ?_
-  rintro ⟨x, w⟩
-  have pair : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-  rfl
-
-/-! ### What the verifier checks -/
-
-private theorem step_fields {t : Word} {s : Step} (h : bitDecode t = some s) :
-    sPrev t = s.1 ∧ sLetter t = s.2.1 ∧ sNext t = s.2.2 := by
-  obtain ⟨h1, h23⟩ := decode_pair_fields h
-  obtain ⟨h2, h3⟩ := decode_pair_fields h23
-  exact ⟨Option.some.inj h1, Option.some.inj h2, Option.some.inj h3⟩
-
-private theorem decode_loopStep (q : Word) :
-    bitDecode (α := Step) (loopStep q) = some (decodeNat q, 0, decodeNat q) := by
-  change bitDecode (α := ℕ × ℕ × ℕ) (delimit q ++ (delimit [] ++ q)) = _
-  rw [decode_delimit_append, decode_delimit_append]
-  rfl
-
-private theorem letters_iff (us : List ℕ) (s : List Step) :
-    (us.length = s.length ∧ ∀ p ∈ us.zip s, p.1 = p.2.2.1) ↔ s.map (·.2.1) = us := by
-  induction us generalizing s with
-  | nil => cases s <;> simp
-  | cons a us ih =>
-    cases s with
-    | nil => simp
-    | cons t s =>
-      simp only [List.length_cons, add_left_inj, List.zip_cons_cons, List.mem_cons,
-        forall_eq_or_imp, List.map_cons, List.cons.injEq]
-      rw [← ih s]
-      constructor
-      · rintro ⟨hl, ha, hr⟩
-        exact ⟨ha.symm, hl, hr⟩
-      · rintro ⟨ha, hl, hr⟩
-        exact ⟨hl, ha.symm, hr⟩
-
-private theorem chain_aux (s : List Step) (h e : Step) :
-    (∀ p ∈ (h :: s).zip (s ++ [e]), p.1.2.2 = p.2.1) ↔ Chain h.2.2 s e.1 := by
-  induction s generalizing h with
-  | nil => simp [Chain]
-  | cons t s ih =>
-    simp only [List.cons_append, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp, Chain]
-    rw [ih t, eq_comm]
-
-private theorem exampleOk_iff {cw u r : Word} {K q₀ : ℕ} {us : List ℕ} {rc : RunCert}
-    (hq : decodeNat (firstFrame cw) = q₀) (hK : decodeNat (afterFrame cw) = K)
-    (hu : bitDecode (α := List ℕ) u = some us) (hr : bitDecode (α := RunCert) r = some rc) :
-    exampleOk cw u r = true ↔ ExampleOk K q₀ us rc := by
-  obtain ⟨hf, hs⟩ := decode_pair_fields hr
-  have c1 := all2_decode (P := fun _ a t => decide (decodeNat a = sLetter t))
-    (Q := fun a (t : Step) => decide (a = t.2.1)) (c := []) hu hs
-    (fun _ _ _ _ hx hy => by rw [Option.some.inj hx, (step_fields hy).2.1])
-  have hcat : ∀ {x y : Word} {as bs : List Step}, bitDecode (α := List Step) x = some as →
-      bitDecode (α := List Step) y = some bs →
-        bitDecode (α := List Step) (x ++ y) = some (as ++ bs) := by
-    intro x y as bs hx hy
-    obtain ⟨xs, rfl, hxs⟩ := frames_of_decode hx
-    obtain ⟨ys, rfl, hys⟩ := frames_of_decode hy
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [← List.flatten_append, ← List.map_append, undelimitBlocks_flatten_delimit,
-      Option.bind_some, List.mapM_append, List.mapM_eq_some_iff_forall₂.mpr hxs,
-      List.mapM_eq_some_iff_forall₂.mpr hys]
-    rfl
-  have hone (q : Word) : bitDecode (α := List Step) (delimit (loopStep q)) =
-      some [(decodeNat q, 0, decodeNat q)] := by
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [show delimit (loopStep q) = ([loopStep q].map delimit).flatten by simp,
-      undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_cons, decode_loopStep]
-    rfl
-  have c2 := all2_decode (P := fun _ t t' => decide (sNext t = sPrev t'))
-    (Q := fun (t t' : Step) => decide (t.2.2 = t'.1)) (c := [])
-    (hcat (hone (firstFrame cw)) hs) (hcat hs (hone (firstFrame r)))
-    (fun _ _ _ _ hx hy => by rw [(step_fields hx).2.2, (step_fields hy).1])
-  have c4 := allF_decode (P := fun K t => decide (sPrev t < decodeNat K) &&
-      decide (sNext t < decodeNat K))
-    (Q := fun t : Step => decide (t.1 < K) && decide (t.2.2 < K)) (c := afterFrame cw) hs
-    (fun _ _ hb => by rw [(step_fields hb).1, (step_fields hb).2.2, hK])
-  rw [exampleOk, c1, c2, c4]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Option.some.inj hf, hK, hq,
-    List.singleton_append, List.length_cons, List.length_append]
-  rw [letters_iff, chain_aux rc.2 (q₀, 0, q₀) (rc.1, 0, rc.1)]
-  simp only [ExampleOk, and_assoc, List.length_nil, zero_add, true_and]
-
-private theorem lettersOk_iff {S : Word} {Ss : List (List ℕ)}
-    (h : bitDecode (α := List (List ℕ)) S = some Ss) :
-    lettersOk S = true ↔ ∀ u ∈ Ss, ∀ a ∈ u, a < 2 := by
-  rw [lettersOk, allF_decode (P := fun _ u => allF (fun _ a => decide (decodeNat a < 2)) [] u)
-    (c := []) (Q := fun u : List ℕ => u.all fun a => decide (a < 2)) h
-    (fun _ _ hb => allF_decode (P := fun _ a => decide (decodeNat a < 2)) (c := [])
-      (Q := fun a : ℕ => decide (a < 2)) hb (fun _ _ hb' => by rw [Option.some.inj hb']))]
-  simp [List.all_eq_true]
+private theorem checkRuns_iff (K q₀ : ℕ) (S : List (List ℕ)) (R : List RunCert) :
+    checkRuns K q₀ S R = true ↔ List.Forall₂ (ExampleOk K q₀) S R := by
+  simp only [checkRuns, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, chain_iff,
+    List.forall₂_iff_zip, Prod.forall, ExampleOk, and_assoc]
 
 -- The functionality test on two decoded steps.
 private def stepPairQ (t t' : Step) : Bool :=
@@ -524,182 +298,99 @@ private theorem stepPairQ_iff (t t' : Step) :
   unfold stepPairQ
   by_cases h1 : t.1 = t'.1 <;> by_cases h2 : t.2.1 = t'.2.1 <;> simp [h1, h2]
 
-private theorem functional_iff {R : Word} {Rs : List RunCert}
-    (h : bitDecode (α := List RunCert) R = some Rs) : functional R = true ↔ Functional Rs := by
-  have l4 : ∀ {t : Word} {ts : Step}, bitDecode t = some ts → ∀ {x : Word} {xs : List Step},
-      bitDecode x = some xs → allF stepPairOk t x = xs.all (stepPairQ ts) := by
-    intro t ts ht x xs hx
-    refine allF_decode hx fun b a hb => ?_
-    obtain ⟨p1, l1, n1⟩ := step_fields ht
-    obtain ⟨p2, l2, n2⟩ := step_fields hb
-    simp only [stepPairOk, stepPairQ, p1, l1, n1, p2, l2, n2]
-  have l3 : ∀ {t : Word} {ts : Step}, bitDecode t = some ts →
-      allF (fun t r' => allF stepPairOk t (afterFrame r')) t R =
-        Rs.all (fun r' => r'.2.all (stepPairQ ts)) :=
-    fun ht => allF_decode h fun _ _ hb => l4 ht (decode_pair_fields hb).2
-  have l2 : ∀ {x : Word} {xs : List Step}, bitDecode x = some xs →
-      allF (fun R t => allF (fun t r' => allF stepPairOk t (afterFrame r')) t R) R x =
-        xs.all (fun ts => Rs.all (fun r' => r'.2.all (stepPairQ ts))) :=
-    fun hx => allF_decode hx fun _ _ hb => l3 hb
-  rw [functional, allF_decode (P := fun R r => allF (fun R t =>
-    allF (fun t r' => allF stepPairOk t (afterFrame r')) t R) R (afterFrame r)) (c := R)
-    (Q := fun r : RunCert => r.2.all (fun ts => Rs.all (fun r' => r'.2.all (stepPairQ ts)))) h
-    fun _ _ hb => l2 (decode_pair_fields hb).2]
-  simp only [List.all_eq_true, stepPairQ_iff, Functional]
+private def check (i : ConsistentFiniteAutomatonBinaryInstance) (c : Cert) : Bool :=
+  let R := c.2.1 ++ c.2.2
+  (i.1.all fun u => u.all fun a => decide (a < 2)) &&
+    (i.2.1.all fun u => u.all fun a => decide (a < 2)) &&
+    decide (0 < i.2.2) && decide (c.1 < i.2.2) &&
+    checkRuns i.2.2 c.1 i.1 c.2.1 && checkRuns i.2.2 c.1 i.2.1 c.2.2 &&
+    (R.all fun r => r.2.all fun t => R.all fun r' => r'.2.all fun t' => stepPairQ t t') &&
+    c.2.1.all fun r => c.2.2.all fun r' => !decide (r.1 = r'.1)
 
-private theorem separated_iff {RP RN : Word} {Ps Ns : List RunCert}
-    (hP : bitDecode (α := List RunCert) RP = some Ps)
-    (hN : bitDecode (α := List RunCert) RN = some Ns) :
-    separated RP RN = true ↔ ∀ r ∈ Ps, ∀ r' ∈ Ns, r.1 ≠ r'.1 := by
-  rw [separated, allF_decode (P := fun RN r => allF (fun f r' =>
-    !decide (decodeNat f = decodeNat (firstFrame r'))) (firstFrame r) RN) (c := RN)
-    (Q := fun r : RunCert => Ns.all fun r' => !decide (r.1 = r'.1)) hP
-    (fun b _ hb => allF_decode (P := fun f r' => !decide (decodeNat f = decodeNat (firstFrame r')))
-      (c := firstFrame b) hN (fun _ _ hb' => by
-        rw [Option.some.inj (decode_pair_fields hb).1,
-          Option.some.inj (decode_pair_fields hb').1]))]
-  simp [List.all_eq_true]
+private theorem check_iff (i : ConsistentFiniteAutomatonBinaryInstance) (c : Cert) :
+    check i c = true ↔ WellFormed (withBinaryAlphabet i) ∧ CertOk i.1 i.2.1 i.2.2 c := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, checkRuns_iff,
+    stepPairQ_iff, Bool.not_eq_true', decide_eq_false_iff_not, WellFormed, CertOk, Functional,
+    and_assoc]
 
-private theorem verify_iff {x w : Word} {P N : List (List ℕ)} {K : ℕ}
-    (hx : bitDecode (α := ConsistentFiniteAutomatonBinaryInstance) x = some (P, N, K)) :
-    verify (x, w) = true ↔ ∃ c : ℕ × List RunCert × List RunCert, bitDecode w = some c ∧
-      WellFormed (withBinaryAlphabet (P, N, K)) ∧ CertOk P N K c := by
-  classical
-  obtain ⟨hP, hNK⟩ := decode_pair_fields hx
-  obtain ⟨hN, hK⟩ := decode_pair_fields hNK
-  cases hw : bitDecode (α := ℕ × List RunCert × List RunCert) w with
-  | none => simp [verify, hw]
-  | some c =>
-    obtain ⟨q₀, Ps, Ns⟩ := c
-    obtain ⟨hq, hR⟩ := decode_pair_fields hw
-    obtain ⟨hPs, hNs⟩ := decode_pair_fields hR
-    have hcat : bitDecode (α := List RunCert)
-        (firstFrame (afterFrame w) ++ afterFrame (afterFrame w)) = some (Ps ++ Ns) := by
-      obtain ⟨xs, hx, hxs⟩ := frames_of_decode hPs
-      obtain ⟨ys, hy, hys⟩ := frames_of_decode hNs
-      change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-      rw [hx, hy, ← List.flatten_append, ← List.map_append, undelimitBlocks_flatten_delimit,
-        Option.bind_some, List.mapM_append, List.mapM_eq_some_iff_forall₂.mpr hxs,
-        List.mapM_eq_some_iff_forall₂.mpr hys]
-      rfl
-    have hex : ∀ {S : Word} {Ss : List (List ℕ)} {R : Word} {Rs : List RunCert},
-        bitDecode S = some Ss → bitDecode R = some Rs →
-        (all2 exampleOk (delimit (firstFrame w) ++ afterFrame (afterFrame x)) S R = true ↔
-          List.Forall₂ (ExampleOk K q₀) Ss Rs) := by
-      intro S Ss R Rs hS hR'
-      rw [all2_decode (Q := fun u r => decide (ExampleOk K q₀ u r)) hS hR'
-        (fun _ _ _ _ hu hr => by
-          rw [Bool.eq_iff_iff, decide_eq_true_eq]
-          exact exampleOk_iff (by rw [firstFrame_delimit, Option.some.inj hq])
-            (by rw [afterFrame_delimit, Option.some.inj hK]) hu hr), List.forall₂_iff_zip]
-      simp [List.all_eq_true]
-    simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-      lettersOk_iff hP, lettersOk_iff hN, decide_eq_true_eq, Option.some.inj hK,
-      Option.some.inj hq, hex hP hPs, hex hN hNs, functional_iff hcat,
-      separated_iff hPs hNs,
-      Option.some.injEq, exists_eq_left', WellFormed, CertOk]
-    tauto
+attribute [local fun_prop] PolyRaw.zip
 
-/-! ### The size of the certificate -/
+private theorem polyCheck :
+    PolyRaw (fun z : ConsistentFiniteAutomatonBinaryInstance × Cert => check z.1 z.2) := by
+  simp only [check, checkRuns, stepPairQ]
+  fun_prop
 
-private theorem step_encode_le {K M : ℕ} (hK : K.size ≤ M) {t : Step} (h1 : t.1 < K)
-    (h2 : t.2.1 < 2) (h3 : t.2.2 < K) : (bitEncode t).length ≤ 3 * M + 4 := by
-  have s1 := (Nat.size_le_size h1.le).trans hK
-  have s3 := (Nat.size_le_size h3.le).trans hK
+/-! ### Encoded length of the runs constructed from an automaton -/
+
+private theorem step_encode_le {K : ℕ} {t : Step} (h1 : t.1 < K) (h2 : t.2.1 < 2)
+    (h3 : t.2.2 < K) : (bitEncode t).length ≤ 3 * K.size + 4 := by
+  have s1 := Nat.size_le_size h1.le
+  have s3 := Nat.size_le_size h3.le
   have s2 : t.2.1.size ≤ 1 := Nat.size_le.mpr (by simpa using h2)
-  change (delimit (bitEncode t.1) ++ (delimit (bitEncode t.2.1) ++ bitEncode t.2.2)).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
-private theorem run_encode_le {K M : ℕ} (hK : K.size ≤ M) (A : DFA (Fin 2) (Fin K))
-    {u : List ℕ} (hu : ∀ a ∈ u, a < 2) :
-    (bitEncode (runOf A u)).length ≤ 2 * M + 1 + u.length * (6 * M + 9) := by
-  obtain ⟨hl, -, hf, hs⟩ := exampleOk_runOf A hu
+private theorem run_encode_le {K : ℕ} (A : DFA (Fin 2) (Fin K)) (u : List ℕ) :
+    (bitEncode (runOf A u)).length ≤ 2 * K.size + 1 + u.length * (6 * K.size + 9) := by
   have hlen : (runOf A u).2.length = u.length := by
-    simpa only [List.length_map] using congrArg List.length hl
-  have hsteps := length_encode_list_le (runOf A u).2 (3 * M + 4) fun t ht => by
+    simpa only [runOf, List.length_map] using
+      congrArg List.length (runSteps_letters A A.start (u.map toFin2))
+  have hsteps := PolyRaw.length_encode_list_le (runOf A u).2 (3 * K.size + 4) fun t ht => by
     obtain ⟨p, a, rfl⟩ := mem_runSteps A _ _ t ht
-    exact step_encode_le hK p.isLt a.isLt (A.step p a).isLt
-  have hfs := (Nat.size_le_size hf.le).trans hK
-  change (delimit (bitEncode (runOf A u).1) ++ bitEncode (runOf A u).2).length ≤ _
-  rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, hlen] at *
+    exact step_encode_le p.isLt a.isLt (A.step p a).isLt
+  have hf : (runOf A u).1.size ≤ K.size :=
+    Nat.size_le_size (A.evalFrom A.start (u.map toFin2)).isLt.le
+  rw [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   rw [hlen] at hsteps
   nlinarith
 
-private theorem runs_encode_le {K M : ℕ} (hK : K.size ≤ M) (A : DFA (Fin 2) (Fin K)) :
-    ∀ S : List (List ℕ), (∀ u ∈ S, ∀ a ∈ u, a < 2) →
-      (bitEncode (S.map (runOf A))).length ≤
-        S.length * (4 * M + 3) + (S.map List.length).sum * (12 * M + 18)
-  | [], _ => by simp; rfl
-  | u :: S, hS => by
-    change (delimit (bitEncode (runOf A u)) ++ bitEncode (S.map (runOf A))).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, List.map_cons, List.sum_cons]
-    have hu := run_encode_le hK A (hS u (List.mem_cons_self ..))
-    have ih := runs_encode_le hK A S fun v hv => hS v (List.mem_cons_of_mem _ hv)
-    nlinarith
+private theorem runs_encode_le {K : ℕ} (A : DFA (Fin 2) (Fin K)) (S : List (List ℕ)) :
+    (bitEncode (S.map (runOf A))).length ≤ (bitEncode S).length * (6 * K.size + 9) := by
+  induction S with
+  | nil => simp [PolyRaw.encode_nil]
+  | cons u S ih =>
+    simp only [List.map_cons, PolyRaw.encode_cons, List.length_append, length_delimit]
+    have hu := run_encode_le A u
+    nlinarith [Nat.mul_le_mul_right (6 * K.size + 9) (PolyRaw.length_le_encode_list u)]
 
-private theorem cert_encode_le {x : Word} {P N : List (List ℕ)} {K : ℕ}
-    (hx : bitDecode (α := ConsistentFiniteAutomatonBinaryInstance) x = some (P, N, K))
-    (hwf : WellFormed (withBinaryAlphabet (P, N, K))) (A : DFA (Fin 2) (Fin K)) :
+private theorem cert_encode_le {K : ℕ} (P N : List (List ℕ)) (A : DFA (Fin 2) (Fin K)) :
     (bitEncode (A.start.val, P.map (runOf A), N.map (runOf A))).length ≤
-      115 * (x.length + 1) ^ 2 := by
-  obtain ⟨hPl, hNl, -⟩ := hwf
-  obtain ⟨hP, hNK⟩ := decode_pair_fields hx
-  obtain ⟨hN, hK⟩ := decode_pair_fields hNK
-  set M := x.length + 1 with hM
-  have lenP := length_afterFrame_le x
-  have lenN := length_afterFrame_le (afterFrame x)
-  have hKs : K.size ≤ M := by
-    have := size_decodeNat_le (afterFrame (afterFrame x))
-    rw [Option.some.inj hK] at this
-    omega
-  have hPx : (firstFrame x).length ≤ x.length := by
-    have := length_frames x
-    omega
-  have hNx : (firstFrame (afterFrame x)).length ≤ x.length := by
-    have := length_frames (afterFrame x)
-    omega
-  have sumP := sum_le_of_decode List.length (fun _ _ hb => decoded_list_length_le hb) hP
-  have sumN := sum_le_of_decode List.length (fun _ _ hb => decoded_list_length_le hb) hN
-  have cntP := decoded_list_length_le hP
-  have cntN := decoded_list_length_le hN
-  have eP := runs_encode_le hKs A P hPl
-  have eN := runs_encode_le hKs A N hNl
-  have hq := (Nat.size_le_size A.start.isLt.le).trans hKs
-  change (delimit (bitEncode A.start.val) ++ (delimit (bitEncode (P.map (runOf A))) ++
-    bitEncode (N.map (runOf A)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have hPM : P.length ≤ M := by omega
-  have hNM : N.length ≤ M := by omega
-  have hsP : (P.map List.length).sum ≤ M := by omega
-  have hsN : (N.map List.length).sum ≤ M := by omega
-  have e1 : P.length * (4 * M + 3) ≤ M * (4 * M + 3) := Nat.mul_le_mul_right _ hPM
-  have e2 : (P.map List.length).sum * (12 * M + 18) ≤ M * (12 * M + 18) :=
-    Nat.mul_le_mul_right _ hsP
-  have e3 : N.length * (4 * M + 3) ≤ M * (4 * M + 3) := Nat.mul_le_mul_right _ hNM
-  have e4 : (N.map List.length).sum * (12 * M + 18) ≤ M * (12 * M + 18) :=
-    Nat.mul_le_mul_right _ hsN
-  have hM1 : 1 ≤ M := by omega
+      (bitEncode (P, N, K)).length * (6 * (bitEncode (P, N, K)).length + 9) := by
+  have hq := Nat.size_le_size A.start.isLt.le
+  have hP := runs_encode_le A P
+  have hN := runs_encode_le A N
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   nlinarith
 
 /-- **CONSISTENT FINITE AUTOMATON over a binary alphabet belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem consistentFiniteAutomatonBinary_mem_NP :
     consistentFiniteAutomatonBinaryDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 115 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ConsistentFiniteAutomatonBinaryInstance) x with
-  | none => simp [consistentFiniteAutomatonBinaryDec, hx, verify]
-  | some i =>
-    obtain ⟨P, N, K⟩ := i
-    simp only [consistentFiniteAutomatonBinaryDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, A, hA⟩
-      refine ⟨bitEncode (A.start.val, P.map (runOf A), N.map (runOf A)), ?_,
-        (verify_iff hx).mpr ⟨_, bitDecode_bitEncode _, hwf, certOk_of_feasible hwf A hA⟩⟩
-      simpa using cert_encode_le hx hwf A
-    · rintro ⟨w, -, hv⟩
-      obtain ⟨c, -, hwf, hc⟩ := (verify_iff hx).mp hv
-      exact ⟨hwf, feasible_of_certOk hc⟩
+  have hS := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have hS' := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  have hR := polyCanonical_list (polyCanonical_prod polyCanonical_nat
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod polyCanonical_nat polyCanonical_nat))))
+  have hR' := polyDecodable_list (polyDecodable_prod polyDecodable_nat
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed (withBinaryAlphabet i) ∧
+      MinimumInferredFiniteStateAutomatonFeasible (withBinaryAlphabet i))
+    (polyCanonical_prod hS (polyCanonical_prod hS polyCanonical_nat))
+    (polyDecodable_prod hS' (polyDecodable_prod hS' polyDecodable_nat))
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hR hR))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hR' hR'))
+    ?_ polyCheck ?_ (Polynomial.X * (Polynomial.C 6 * Polynomial.X + Polynomial.C 9)) ?_
+  · intro x
+    cases hx : bitDecode (α := ConsistentFiniteAutomatonBinaryInstance) x <;>
+      simp [consistentFiniteAutomatonBinaryDec, hx]
+  · rintro ⟨P, N, K⟩ c hc
+    obtain ⟨hwf, hok⟩ := (check_iff _ _).mp hc
+    exact ⟨hwf, feasible_of_certOk hok⟩
+  · rintro ⟨P, N, K⟩ ⟨hwf, A, hA⟩
+    refine ⟨(A.start.val, P.map (runOf A), N.map (runOf A)),
+      (check_iff _ _).mpr ⟨hwf, certOk_of_feasible hwf A hA⟩, ?_⟩
+    simpa only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_X]
+      using cert_encode_le P N A
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentFiniteAutomatonBinary
