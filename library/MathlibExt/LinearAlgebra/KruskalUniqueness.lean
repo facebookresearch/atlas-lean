@@ -79,25 +79,10 @@ private lemma card_filter_mem_of_le [Fintype ι] (c : ι → E) {V F : Submodule
       (Finset.univ.filter fun i => c i ∈ V).card +
         (Finset.univ.filter fun i => c i ∉ V ∧ c i ∈ F).card := by
   classical
-  rw [← Finset.card_union_of_disjoint]
-  · congr 1
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro h
-      by_cases hv : c i ∈ V
-      exacts [Or.inl hv, Or.inr ⟨hv, h⟩]
-    · rintro (h | h)
-      exacts [hVF h, h.2]
-  · rw [Finset.disjoint_filter]
-    intro i _ h1 h2
-    exact h2.1 h1
-
-private lemma card_filter_not [Fintype ι] (P : ι → Prop) [DecidablePred P] :
-    (Finset.univ.filter fun i => ¬ P i).card = Fintype.card ι - (Finset.univ.filter P).card := by
-  have := Finset.card_filter_add_card_filter_not (s := Finset.univ) P
-  rw [Finset.card_univ] at this
-  omega
+  have hsub : (Finset.univ.filter fun i => c i ∈ V) ⊆ Finset.univ.filter fun i => c i ∈ F :=
+    Finset.monotone_filter_right _ fun _ _ hi => hVF hi
+  simpa only [← Finset.filter_and_not, and_comm, add_comm] using
+    (Finset.card_sdiff_add_card_eq_card hsub).symm
 
 /-- The counting induction behind Kruskal's permutation lemma. -/
 private theorem perm_claim [FiniteDimensional K E] [Finite ι] (c c' : ι → E)
@@ -169,31 +154,28 @@ private theorem perm_claim [FiniteDimensional K E] [Finite ι] (c c' : ι → E)
         apply Finset.card_pos.mpr
         exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2, hmemF i⟩⟩
       omega
+    -- Count the rows in `V` once per subspace and double-count the remaining incidences.
+    have sum_cnt (a : ι → E) : ∑ G ∈ 𝓕, cnt a G = 𝓕.card * cnt a V +
+        ∑ i ∈ Finset.univ.filter (fun i => a i ∉ V), (𝓕.filter fun G => a i ∈ G).card := by
+      set O := Finset.univ.filter fun i => a i ∉ V with hO
+      have e : ∀ G ∈ 𝓕, cnt a G = cnt a V + (O.filter fun i => a i ∈ G).card := by
+        intro G hG
+        rw [cnt_eq, cnt_eq, card_filter_mem_of_le a (h𝓕 G hG).1, hO, Finset.filter_filter]
+      rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
+      apply congrArg (𝓕.card * cnt a V + ·)
+      exact Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+        (fun (G : Submodule K E) i => a i ∈ G) (s := 𝓕) (t := O)
     -- counting for `c'`
     have hsum' : 𝓕.card * cnt c' V + O'.card ≤ ∑ G ∈ 𝓕, cnt c' G := by
-      have e : ∀ G ∈ 𝓕, cnt c' G = cnt c' V + (O'.filter fun i => c' i ∈ G).card := by
-        intro G hG
-        rw [cnt_eq, cnt_eq, card_filter_mem_of_le c' (h𝓕 G hG).1, hO', Finset.filter_filter]
-      rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
+      rw [sum_cnt, ← hO']
       apply Nat.add_le_add_left
-      have hdc := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
-        (fun (G : Submodule K E) i => c' i ∈ G) (s := 𝓕) (t := O')
-      simp only [Finset.bipartiteAbove, Finset.bipartiteBelow] at hdc
-      rw [hdc]
       calc O'.card = ∑ _i ∈ O', 1 := by simp
         _ ≤ _ := Finset.sum_le_sum fun i hi => Finset.card_pos.mpr
           ⟨F i, Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem F hi, hmemF i⟩⟩
     -- counting for `c`
     have hsum : ∑ G ∈ 𝓕, cnt c G ≤ 𝓕.card * cnt c V + Oc.card := by
-      have e : ∀ G ∈ 𝓕, cnt c G = cnt c V + (Oc.filter fun i => c i ∈ G).card := by
-        intro G hG
-        rw [cnt_eq, cnt_eq, card_filter_mem_of_le c (h𝓕 G hG).1, hOc, Finset.filter_filter]
-      rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
+      rw [sum_cnt, ← hOc]
       apply Nat.add_le_add_left
-      have hdc := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
-        (fun (G : Submodule K E) i => c i ∈ G) (s := 𝓕) (t := Oc)
-      simp only [Finset.bipartiteAbove, Finset.bipartiteBelow] at hdc
-      rw [hdc]
       calc ∑ j ∈ Oc, (𝓕.filter fun G => c j ∈ G).card ≤ ∑ _j ∈ Oc, 1 := by
             apply Finset.sum_le_sum
             intro j hj
@@ -237,22 +219,15 @@ private theorem perm_claim [FiniteDimensional K E] [Finite ι] (c c' : ι → E)
           have := Submodule.finrank_mono hSle
           omega
       omega
-    have hO'c : O'.card = Fintype.card ι - cnt c' V := by
-      rw [hO', card_filter_not (fun i => c' i ∈ V), cnt_eq]
-    have hOcc : Oc.card = Fintype.card ι - cnt c V := by
-      rw [hOc, card_filter_not (fun i => c i ∈ V), cnt_eq]
-    have ha : cnt c V ≤ Fintype.card ι := by
-      rw [cnt_eq]; exact Finset.card_le_univ _
-    have ha' : cnt c' V ≤ Fintype.card ι := by
-      rw [cnt_eq]; exact Finset.card_le_univ _
+    have total (a : ι → E) : cnt a V + (Finset.univ.filter fun i => a i ∉ V).card =
+        Fintype.card ι := by
+      rw [cnt_eq, Finset.card_filter_add_card_filter_not, Finset.card_univ]
+    have hO'c : cnt c' V + O'.card = Fintype.card ι := total c'
+    have hOcc : cnt c V + Oc.card = Fintype.card ι := total c
     have hfin := hsum'.trans (hIHsum.trans hsum)
-    rw [hO'c, hOcc] at hfin
     by_contra hcon
     replace hcon := not_le.mp hcon
-    have h1 : 𝓕.card * cnt c V + (Fintype.card ι - cnt c V) <
-        𝓕.card * cnt c' V + (Fintype.card ι - cnt c' V) := by
-      have : 𝓕.card * cnt c V + cnt c' V < 𝓕.card * cnt c' V + cnt c V := by nlinarith
-      omega
+    have : 𝓕.card * cnt c V + cnt c' V < 𝓕.card * cnt c' V + cnt c V := by nlinarith
     omega
 
 /-- **Kruskal's permutation lemma.** If the vectors `c i` are nonzero and pairwise
@@ -459,14 +434,19 @@ private lemma rank_contr_ge {κ₁ κ₂ : ℕ} {M₁ : Fin r → Fin κ₁ → 
     exact h₂.min_le_finrank_span U
   omega
 
-private lemma tensorEntry_slice {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
-    (M₃ : Fin r → Fin κ₃ → ℝ) (f : Module.Dual ℝ (Fin κ₃ → ℝ)) (u : Fin κ₁) (v : Fin κ₂) :
-    f (fun w => tensorEntry M₁ M₂ M₃ u v w) = ∑ i, M₁ i u * M₂ i v * f (M₃ i) := by
-  have h : (fun w => tensorEntry M₁ M₂ M₃ u v w) = ∑ i, (M₁ i u * M₂ i v) • M₃ i := by
-    funext w
-    simp [tensorEntry, Finset.sum_apply, smul_eq_mul]
+private lemma dual_sum_mul {κ : ℕ} (M : Fin r → Fin κ → ℝ) (a : Fin r → ℝ)
+    (f : Module.Dual ℝ (Fin κ → ℝ)) :
+    f (fun u => ∑ i, a i * M i u) = ∑ i, a i * f (M i) := by
+  have h : (fun u => ∑ i, a i * M i u) = ∑ i, a i • M i := by
+    funext u
+    simp [Finset.sum_apply, smul_eq_mul]
   rw [h, map_sum]
   simp [map_smul, smul_eq_mul]
+
+private lemma tensorEntry_slice {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
+    (M₃ : Fin r → Fin κ₃ → ℝ) (f : Module.Dual ℝ (Fin κ₃ → ℝ)) (u : Fin κ₁) (v : Fin κ₂) :
+    f (fun w => tensorEntry M₁ M₂ M₃ u v w) = ∑ i, M₁ i u * M₂ i v * f (M₃ i) :=
+  dual_sum_mul M₃ (fun i => M₁ i u * M₂ i v) f
 
 private lemma contr_dual {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
     (M₃ : Fin r → Fin κ₃ → ℝ) (f : Module.Dual ℝ (Fin κ₃ → ℝ)) :
@@ -476,20 +456,19 @@ private lemma contr_dual {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ �
   rw [contr_apply, Matrix.of_apply, tensorEntry_slice]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private lemma double_slice {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
-    (M₃ : Fin r → Fin κ₃ → ℝ) (f : Module.Dual ℝ (Fin κ₃ → ℝ))
-    (g : Module.Dual ℝ (Fin κ₂ → ℝ)) (u : Fin κ₁) :
-    g (fun v => f (fun w => tensorEntry M₁ M₂ M₃ u v w)) =
-      ∑ i, M₁ i u * g (M₂ i) * f (M₃ i) := by
-  have h : (fun v => f (fun w => tensorEntry M₁ M₂ M₃ u v w)) =
-      ∑ i, (M₁ i u * f (M₃ i)) • M₂ i := by
-    funext v
-    rw [tensorEntry_slice]
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl fun i _ => by ring
-  rw [h, map_sum]
-  simp only [map_smul, smul_eq_mul]
-  exact Finset.sum_congr rfl fun i _ => by ring
+private lemma triple_slice {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
+    (M₃ : Fin r → Fin κ₃ → ℝ) (e : Module.Dual ℝ (Fin κ₁ → ℝ))
+    (g : Module.Dual ℝ (Fin κ₂ → ℝ)) (f : Module.Dual ℝ (Fin κ₃ → ℝ)) :
+    e (fun u => g (fun v => f (fun w => tensorEntry M₁ M₂ M₃ u v w))) =
+      ∑ i, e (M₁ i) * g (M₂ i) * f (M₃ i) := by
+  have hg (u : Fin κ₁) : g (fun v => f (fun w => tensorEntry M₁ M₂ M₃ u v w)) =
+      ∑ i, g (M₂ i) * f (M₃ i) * M₁ i u := by
+    simp_rw [tensorEntry_slice]
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using
+      dual_sum_mul M₂ (fun i => M₁ i u * f (M₃ i)) g
+  simp_rw [hg]
+  simpa only [mul_assoc, mul_left_comm, mul_comm] using
+    dual_sum_mul M₁ (fun i => g (M₂ i) * f (M₃ i)) e
 
 private lemma tensorEntry_rotate {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
     (M₃ : Fin r → Fin κ₃ → ℝ) (u : Fin κ₁) (v : Fin κ₂) (w : Fin κ₃) :
@@ -497,23 +476,12 @@ private lemma tensorEntry_rotate {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin
   unfold tensorEntry
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private lemma tensorEntry_swap {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ → ℝ) (M₂ : Fin r → Fin κ₂ → ℝ)
-    (M₃ : Fin r → Fin κ₃ → ℝ) (u : Fin κ₁) (v : Fin κ₂) (w : Fin κ₃) :
-    tensorEntry M₂ M₁ M₃ v u w = tensorEntry M₁ M₂ M₃ u v w := by
-  unfold tensorEntry
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 private lemma IsKruskalRank.le_finrank_span {κ : ℕ} {M : Fin r → Fin κ → ℝ} {I : ℕ}
     (h : IsKruskalRank M I) : I ≤ Module.finrank ℝ (Submodule.span ℝ (Set.range M)) := by
-  classical
-  obtain ⟨t, -, htc⟩ :=
-    Finset.exists_subset_card_eq (s := (Finset.univ : Finset (Fin r))) (by simpa using h.1)
-  have hli := h.2.1 t htc
-  calc I = Fintype.card t := by simp [htc]
-    _ = Module.finrank ℝ (Submodule.span ℝ (Set.range fun i : t => M i)) :=
-        (finrank_span_eq_card hli).symm
-    _ ≤ _ := Submodule.finrank_mono (Submodule.span_mono (by
-        rintro _ ⟨i, rfl⟩; exact ⟨i.1, rfl⟩))
+  have hfull := h.min_le_finrank_span Finset.univ
+  rw [Finset.card_univ, Fintype.card_fin, min_eq_right h.1] at hfull
+  exact hfull.trans (Submodule.finrank_mono
+    (Submodule.span_mono (Set.range_comp_subset_range Subtype.val M)))
 
 private lemma IsKruskalRank.notMem_span {κ : ℕ} {M : Fin r → Fin κ → ℝ} {I : ℕ}
     (h : IsKruskalRank M I) {j : Fin r} {S : Finset (Fin r)} (hj : j ∉ S)
@@ -540,12 +508,27 @@ private lemma IsKruskalRank.eq_of_mem_span_singleton {κ : ℕ} {M : Fin r → F
   apply this
   simpa using hji
 
-private lemma IsKruskalRank.exists_dual {κ : ℕ} {M : Fin r → Fin κ → ℝ} {I : ℕ}
-    (h : IsKruskalRank M I) {j : Fin r} {S : Finset (Fin r)} (hj : j ∉ S)
-    (hcard : S.card + 1 ≤ I) :
-    ∃ f : Module.Dual ℝ (Fin κ → ℝ), f (M j) ≠ 0 ∧ ∀ i ∈ S, f (M i) = 0 := by
-  obtain ⟨f, hf, hle⟩ := Submodule.exists_le_ker_of_notMem (h.notMem_span hj hcard)
-  exact ⟨f, hf, fun i hi => hle (Submodule.subset_span ⟨i, hi, rfl⟩)⟩
+/-- For a real matrix with $r$ rows and Kruskal rank $I$, let $S$ be a set of at most $I$ row
+indices containing $j$. Some linear functional takes value one on row $j$, vanishes on the other
+rows indexed by $S$, and is nonzero on at most $r + 1 - I$ rows in total. -/
+private lemma IsKruskalRank.exists_sparse_dual {κ : ℕ} {M : Fin r → Fin κ → ℝ} {I : ℕ}
+    (h : IsKruskalRank M I) {j : Fin r} {S : Finset (Fin r)} (hj : j ∈ S) (hcard : S.card ≤ I) :
+    ∃ f : Module.Dual ℝ (Fin κ → ℝ), f (M j) = 1 ∧ (∀ i ∈ S, i ≠ j → f (M i) = 0) ∧
+      (Finset.univ.filter fun i => f (M i) ≠ 0).card + I ≤ r + 1 := by
+  classical
+  obtain ⟨T, hST, hT⟩ := Finset.exists_superset_card_eq hcard (by simpa using h.1)
+  have hsize := (Finset.card_erase_add_one (hST hj)).trans hT
+  have hsep := h.notMem_span (Finset.notMem_erase j T) hsize.le
+  obtain ⟨f, hfT, hf⟩ := LinearMap.exists_extend_of_notMem 0 hsep (1 : ℝ)
+  have hz (i) (hi : i ∈ T.erase j) : f (M i) = 0 :=
+    DFunLike.congr_fun hfT ⟨M i, Submodule.subset_span ⟨i, hi, rfl⟩⟩
+  refine ⟨f, hf, fun i hi hij => hz i (Finset.mem_erase.mpr ⟨hij, hST hi⟩), ?_⟩
+  have hsub : (Finset.univ.filter fun i => f (M i) ≠ 0) ⊆ (T.erase j)ᶜ := fun i hi =>
+    Finset.mem_compl.mpr fun hiT => (Finset.mem_filter.mp hi).2 (hz i hiT)
+  have hle := Finset.card_le_card hsub
+  rw [Finset.card_compl, Fintype.card_fin] at hle
+  have := h.1
+  omega
 
 /-- Kruskal's theorem for the third factor: under Kruskal's condition, `N₃` is a row
 permutation and nonzero row rescaling of `M₃`. -/
@@ -604,18 +587,9 @@ private theorem kruskal_mode3 {κ₁ κ₂ κ₃ : ℕ} {M₁ : Fin r → Fin κ
     intro f hf
     rw [KruskalPermutation.natCard_eq_card_filter] at hf ⊢
     rw [KruskalPermutation.natCard_eq_card_filter]
-    have e1 : (Finset.univ.filter fun i => f (N₃ i) = 0).card +
-        (Finset.univ.filter fun i => f (N₃ i) ≠ 0).card = r := by
-      have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin r)))
-        (fun i => f (N₃ i) = 0)
-      rw [Finset.card_univ, Fintype.card_fin] at this
-      exact this
-    have e2 : (Finset.univ.filter fun i => f (M₃ i) = 0).card +
-        (Finset.univ.filter fun i => f (M₃ i) ≠ 0).card = r := by
-      have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin r)))
-        (fun i => f (M₃ i) = 0)
-      rw [Finset.card_univ, Fintype.card_fin] at this
-      exact this
+    have e1 := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => f (N₃ i) = 0)
+    have e2 := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => f (M₃ i) = 0)
+    simp only [Finset.card_univ, Fintype.card_fin, ← ne_eq] at e1 e2
     have hc := hcomp f
     have := hcardle f
     omega
@@ -623,10 +597,13 @@ private theorem kruskal_mode3 {κ₁ κ₂ κ₃ : ℕ} {M₁ : Fin r → Fin κ
     (fun i j hji => h₃.eq_of_mem_span_singleton (by omega) hji) (by omega) H
   exact ⟨σ, μ, hμ⟩
 
-/-- Under Kruskal's condition, the row permutations found for the first and third factors
-agree. -/
-private lemma perm_agree {κ₁ κ₂ κ₃ : ℕ} {M₁ : Fin r → Fin κ₁ → ℝ} {M₂ : Fin r → Fin κ₂ → ℝ}
-    {M₃ : Fin r → Fin κ₃ → ℝ} {I₁ I₂ I₃ : ℕ} (h₁ : IsKruskalRank M₁ I₁)
+/-- Suppose three real matrices with $r$ rows and Kruskal ranks summing to at least $2r + 2$
+give the same tensor as three matrices obtained from them by separate row permutations and
+nonzero row rescalings. At each row the three permutations agree and the scalings multiply
+to one. -/
+private lemma perm_agree_and_scale {κ₁ κ₂ κ₃ : ℕ}
+    {M₁ : Fin r → Fin κ₁ → ℝ} {M₂ : Fin r → Fin κ₂ → ℝ} {M₃ : Fin r → Fin κ₃ → ℝ}
+    {I₁ I₂ I₃ : ℕ} (h₁ : IsKruskalRank M₁ I₁)
     (h₂ : IsKruskalRank M₂ I₂) (h₃ : IsKruskalRank M₃ I₃) (hsum : 2 * r + 2 ≤ I₁ + I₂ + I₃)
     {N₁ : Fin r → Fin κ₁ → ℝ} {N₂ : Fin r → Fin κ₂ → ℝ} {N₃ : Fin r → Fin κ₃ → ℝ}
     (hsame : ∀ u v w, tensorEntry N₁ N₂ N₃ u v w = tensorEntry M₁ M₂ M₃ u v w)
@@ -634,191 +611,61 @@ private lemma perm_agree {κ₁ κ₂ κ₃ : ℕ} {M₁ : Fin r → Fin κ₁ �
     (hc₁ : ∀ i, c₁ i ≠ 0 ∧ N₁ i = c₁ i • M₁ (σ₁ i))
     (hc₂ : ∀ i, c₂ i ≠ 0 ∧ N₂ i = c₂ i • M₂ (σ₂ i))
     (hc₃ : ∀ i, c₃ i ≠ 0 ∧ N₃ i = c₃ i • M₃ (σ₃ i)) (i₀ : Fin r) :
-    σ₁ i₀ = σ₃ i₀ := by
+    σ₁ i₀ = σ₃ i₀ ∧ σ₂ i₀ = σ₃ i₀ ∧ c₁ i₀ * c₂ i₀ * c₃ i₀ = 1 := by
   classical
   have hI₁ := h₁.1
   have hI₂ := h₂.1
-  have hI₃ := h₃.1
-  by_contra hne
-  set j₀ := σ₃ i₀ with hj₀
-  set j₁ := σ₁ i₀ with hj₁
-  -- a set `S` of `I₃ - 1` rows containing `j₁` but not `j₀`
-  obtain ⟨T, hTsub, hTcard⟩ := Finset.exists_subset_card_eq
-    (s := (Finset.univ.erase j₀).erase j₁) (n := I₃ - 2) (by
-      rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ _⟩),
-        Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-      omega)
-  have hj₁T : j₁ ∉ T := fun h => by simpa using hTsub h
-  have hj₀T : j₀ ∉ T := fun h => by simpa using (Finset.mem_erase.mp (hTsub h)).2
-  set S := insert j₁ T with hSdef
-  have hj₀S : j₀ ∉ S := by
-    rw [hSdef, Finset.mem_insert, not_or]
-    exact ⟨fun h => hne h.symm, hj₀T⟩
-  have hScard : S.card = I₃ - 1 := by
-    rw [hSdef, Finset.card_insert_of_notMem hj₁T, hTcard]
-    omega
-  obtain ⟨f, hf0, hfS⟩ := h₃.exists_dual hj₀S (by omega)
-  -- the rows where `f` does not vanish avoid `S`
-  set U := Finset.univ.filter fun j => f (M₃ j) ≠ 0 with hU
-  have hUS : ∀ j ∈ U, j ∉ S := fun j hj hjS => (Finset.mem_filter.mp hj).2 (hfS j hjS)
-  have hUcard : U.card + S.card ≤ r := by
-    have : Disjoint U S := Finset.disjoint_left.mpr hUS
-    have := Finset.card_union_of_disjoint this
-    have hle := Finset.card_le_univ (U ∪ S)
-    rw [Fintype.card_fin] at hle
-    omega
-  have hj₀U : j₀ ∈ U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf0⟩
-  have hj₁U : j₁ ∉ U := fun h => hUS j₁ h (Finset.mem_insert_self _ _)
-  -- a functional `g` on the second factor isolating the term of `i₀`
-  set W := (Finset.univ.filter fun i => i ≠ i₀ ∧ f (M₃ (σ₃ i)) ≠ 0).image σ₂ with hW
-  have hσ₂W : σ₂ i₀ ∉ W := by
-    rw [hW, Finset.mem_image]
-    rintro ⟨i, hi, hii⟩
-    exact (Finset.mem_filter.mp hi).2.1 (σ₂.injective hii)
-  have hWcard : W.card + 1 ≤ I₂ := by
-    have h1 : W.card ≤ (U.erase j₀).card := by
-      refine (Finset.card_image_le).trans ?_
-      refine Finset.card_le_card_of_injOn σ₃ ?_ σ₃.injective.injOn
-      intro i hi
-      have hi' := (Finset.mem_filter.mp hi).2
-      exact Finset.mem_erase.mpr ⟨fun h => hi'.1 (σ₃.injective h),
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2⟩⟩
-    rw [Finset.card_erase_of_mem hj₀U] at h1
-    have : 1 ≤ U.card := Finset.card_pos.mpr ⟨j₀, hj₀U⟩
-    omega
-  obtain ⟨g, hg0, hgW⟩ := h₂.exists_dual hσ₂W hWcard
-  -- the two decompositions give the same contraction against `g` and `f`
-  have hid : ∀ u, ∑ j, M₁ j u * g (M₂ j) * f (M₃ j) = ∑ i, N₁ i u * g (N₂ i) * f (N₃ i) := by
-    intro u
-    rw [← double_slice, ← double_slice]
-    congr 1
-    funext v
-    congr 1
-    funext w
-    exact (hsame u v w).symm
-  set d := c₁ i₀ * (c₂ i₀ * g (M₂ (σ₂ i₀))) * (c₃ i₀ * f (M₃ j₀)) with hd
-  have hd0 : d ≠ 0 := by
-    rw [hd]
-    exact mul_ne_zero (mul_ne_zero (hc₁ i₀).1 (mul_ne_zero (hc₂ i₀).1 hg0))
-      (mul_ne_zero (hc₃ i₀).1 hf0)
-  have hR : ∀ u, ∑ i, N₁ i u * g (N₂ i) * f (N₃ i) = d * M₁ j₁ u := by
-    intro u
-    rw [Finset.sum_eq_single i₀]
-    · rw [(hc₁ i₀).2, (hc₂ i₀).2, (hc₃ i₀).2, map_smul, map_smul, Pi.smul_apply, hd, hj₁, hj₀]
-      simp only [smul_eq_mul]
-      ring
-    · intro i _ hi
-      rw [(hc₂ i).2, (hc₃ i).2, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-      by_cases hy : f (M₃ (σ₃ i)) = 0
-      · rw [hy]
-        ring
-      · have : g (M₂ (σ₂ i)) = 0 :=
-          hgW _ (Finset.mem_image_of_mem σ₂ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi, hy⟩))
-        rw [this]
-        ring
-    · intro h
-      exact absurd (Finset.mem_univ i₀) h
-  have hvec : d • M₁ j₁ = ∑ j ∈ U, (g (M₂ j) * f (M₃ j)) • M₁ j := by
-    funext u
-    simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
-    rw [← hR u, ← hid u, hU, Finset.sum_filter_of_ne]
-    · exact Finset.sum_congr rfl fun j _ => by ring
-    · intro j _ hj h0
-      apply hj
-      rw [h0]
-      ring
-  have hmem : M₁ j₁ ∈ Submodule.span ℝ (M₁ '' (U : Set (Fin r))) := by
-    have : d • M₁ j₁ ∈ Submodule.span ℝ (M₁ '' (U : Set (Fin r))) := by
-      rw [hvec]
-      exact Submodule.sum_mem _ fun j hj =>
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩)
-    exact (Submodule.smul_mem_iff _ hd0).mp this
-  exact h₁.notMem_span hj₁U (by omega) hmem
-
-/-- Once the three permutations agree, the three scalings multiply to `1`. -/
-private lemma scale_one {κ₁ κ₂ κ₃ : ℕ} {M₁ : Fin r → Fin κ₁ → ℝ} {M₂ : Fin r → Fin κ₂ → ℝ}
-    {M₃ : Fin r → Fin κ₃ → ℝ} {I₁ I₂ I₃ : ℕ} (h₁ : IsKruskalRank M₁ I₁)
-    (h₂ : IsKruskalRank M₂ I₂) (h₃ : IsKruskalRank M₃ I₃) (hsum : 2 * r + 2 ≤ I₁ + I₂ + I₃)
-    {N₁ : Fin r → Fin κ₁ → ℝ} {N₂ : Fin r → Fin κ₂ → ℝ} {N₃ : Fin r → Fin κ₃ → ℝ}
-    (hsame : ∀ u v w, tensorEntry N₁ N₂ N₃ u v w = tensorEntry M₁ M₂ M₃ u v w)
-    {σ : Equiv.Perm (Fin r)} {c₁ c₂ c₃ : Fin r → ℝ}
-    (hc₁ : ∀ i, N₁ i = c₁ i • M₁ (σ i)) (hc₂ : ∀ i, N₂ i = c₂ i • M₂ (σ i))
-    (hc₃ : ∀ i, N₃ i = c₃ i • M₃ (σ i)) (i₀ : Fin r) :
-    c₁ i₀ * c₂ i₀ * c₃ i₀ = 1 := by
-  classical
-  have hI₁ := h₁.1
-  have hI₂ := h₂.1
-  have hI₃ := h₃.1
-  set j₀ := σ i₀ with hj₀
-  obtain ⟨S, hSsub, hScard⟩ := Finset.exists_subset_card_eq
-    (s := Finset.univ.erase j₀) (n := I₃ - 1) (by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-      omega)
-  have hj₀S : j₀ ∉ S := fun h => by simpa using hSsub h
-  obtain ⟨f, hf0, hfS⟩ := h₃.exists_dual hj₀S (by omega)
-  set U := Finset.univ.filter fun j => f (M₃ j) ≠ 0 with hU
-  have hUS : ∀ j ∈ U, j ∉ S := fun j hj hjS => (Finset.mem_filter.mp hj).2 (hfS j hjS)
-  have hUcard : U.card + S.card ≤ r := by
-    have : Disjoint U S := Finset.disjoint_left.mpr hUS
-    have := Finset.card_union_of_disjoint this
-    have hle := Finset.card_le_univ (U ∪ S)
-    rw [Fintype.card_fin] at hle
-    omega
-  have hj₀U : j₀ ∈ U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf0⟩
-  have hj₀E : j₀ ∉ U.erase j₀ := Finset.notMem_erase _ _
-  have hEcard : (U.erase j₀).card + 1 ≤ I₂ := by
-    rw [Finset.card_erase_of_mem hj₀U]
-    have : 1 ≤ U.card := Finset.card_pos.mpr ⟨j₀, hj₀U⟩
-    omega
-  obtain ⟨g, hg0, hgE⟩ := h₂.exists_dual hj₀E hEcard
-  have hid : ∀ u, ∑ j, M₁ j u * g (M₂ j) * f (M₃ j) = ∑ i, N₁ i u * g (N₂ i) * f (N₃ i) := by
-    intro u
-    rw [← double_slice, ← double_slice]
-    congr 1
-    funext v
-    congr 1
-    funext w
-    exact (hsame u v w).symm
-  have hvanish : ∀ j, j ≠ j₀ → g (M₂ j) * f (M₃ j) = 0 := by
-    intro j hj
-    by_cases hy : f (M₃ j) = 0
-    · rw [hy, mul_zero]
-    · rw [hgE j (Finset.mem_erase.mpr ⟨hj, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩⟩),
-        zero_mul]
-  have hL : ∀ u, ∑ j, M₁ j u * g (M₂ j) * f (M₃ j) = M₁ j₀ u * (g (M₂ j₀) * f (M₃ j₀)) := by
-    intro u
-    rw [Finset.sum_eq_single j₀]
-    · ring
-    · intro j _ hj
-      rw [mul_assoc, hvanish j hj, mul_zero]
-    · intro h
-      exact absurd (Finset.mem_univ j₀) h
-  have hR : ∀ u, ∑ i, N₁ i u * g (N₂ i) * f (N₃ i) =
-      c₁ i₀ * c₂ i₀ * c₃ i₀ * (M₁ j₀ u * (g (M₂ j₀) * f (M₃ j₀))) := by
-    intro u
-    rw [Finset.sum_eq_single i₀]
-    · rw [hc₁ i₀, hc₂ i₀, hc₃ i₀, map_smul, map_smul, Pi.smul_apply, hj₀]
-      simp only [smul_eq_mul]
-      ring
-    · intro i _ hi
-      rw [hc₁ i, hc₂ i, hc₃ i, map_smul, map_smul, Pi.smul_apply]
-      simp only [smul_eq_mul]
-      have := hvanish (σ i) (fun h => hi (σ.injective h))
-      calc c₁ i * M₁ (σ i) u * (c₂ i * g (M₂ (σ i))) * (c₃ i * f (M₃ (σ i)))
-          = c₁ i * M₁ (σ i) u * c₂ i * c₃ i * (g (M₂ (σ i)) * f (M₃ (σ i))) := by ring
-        _ = 0 := by rw [this, mul_zero]
-    · intro h
-      exact absurd (Finset.mem_univ i₀) h
-  have hne : M₁ j₀ ≠ 0 := h₁.ne_zero (by omega) j₀
-  obtain ⟨u, hu⟩ := Function.ne_iff.mp hne
-  have key := hid u
-  rw [hL u, hR u] at key
-  have hgf : g (M₂ j₀) * f (M₃ j₀) ≠ 0 := mul_ne_zero hg0 hf0
-  have h2 : (c₁ i₀ * c₂ i₀ * c₃ i₀ - 1) * (M₁ j₀ u * (g (M₂ j₀) * f (M₃ j₀))) = 0 := by
-    linear_combination -key
-  rcases mul_eq_zero.mp h2 with h | h
-  · linear_combination h
-  · exact absurd h (mul_ne_zero hu hgf)
+  set j := σ₁ i₀ with hj
+  -- The third functional leaves few enough rows to isolate one term on each side.
+  obtain ⟨f, hf, hfS, hU⟩ := h₃.exists_sparse_dual (Finset.mem_insert_self (σ₃ i₀) {j})
+    (Finset.card_le_two.trans (by omega))
+  set U := Finset.univ.filter fun k => f (M₃ k) ≠ 0
+  obtain ⟨e, he, heU, -⟩ := h₁.exists_sparse_dual (Finset.mem_insert_self j U)
+    ((Finset.card_insert_le _ _).trans (by omega))
+  -- Transport the surviving third rows to their partners in the second factor of `N`.
+  let W := U.image (σ₃.symm.trans σ₂)
+  have hW (i) (hi : f (M₃ (σ₃ i)) ≠ 0) : σ₂ i ∈ W :=
+    Finset.mem_image.mpr ⟨σ₃ i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, by simp⟩
+  have hWcard : W.card ≤ U.card := Finset.card_image_le
+  obtain ⟨g, hg, hgW, -⟩ := h₂.exists_sparse_dual
+    (Finset.mem_insert_of_mem (b := j) (hW i₀ (by simp [hf])))
+    ((Finset.card_insert_le _ _).trans (by omega))
+  -- Contracting leaves just row `j` on the left and row `i₀` on the right.
+  have key : g (M₂ j) * f (M₃ j) = c₁ i₀ * c₂ i₀ * c₃ i₀ := by
+    calc
+      _ = ∑ k, e (M₁ k) * g (M₂ k) * f (M₃ k) := by
+        rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ _)]
+        · rw [he, one_mul]
+        · intro k _ hkj
+          by_cases hk : f (M₃ k) = 0
+          · rw [hk, mul_zero]
+          · have hkU : k ∈ U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk⟩
+            rw [heU k (Finset.mem_insert_of_mem hkU) hkj, zero_mul, zero_mul]
+      _ = ∑ i, e (N₁ i) * g (N₂ i) * f (N₃ i) := by
+        rw [← triple_slice, ← triple_slice]
+        simp_rw [hsame]
+      _ = _ := by
+        rw [Finset.sum_eq_single_of_mem i₀ (Finset.mem_univ _)]
+        · simp only [(hc₁ i₀).2, (hc₂ i₀).2, (hc₃ i₀).2, ← hj, map_smul, smul_eq_mul,
+            he, hg, hf, mul_one]
+        · intro i _ hi
+          rw [(hc₂ i).2, (hc₃ i).2, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+          by_cases hy : f (M₃ (σ₃ i)) = 0
+          · simp [hy]
+          · simp [hgW _ (Finset.mem_insert_of_mem (hW i hy)) (σ₂.injective.ne hi)]
+  have hne : g (M₂ j) * f (M₃ j) ≠ 0 := by
+    rw [key]
+    exact mul_ne_zero (mul_ne_zero (hc₁ i₀).1 (hc₂ i₀).1) (hc₃ i₀).1
+  have hj₂ : j = σ₂ i₀ := by
+    by_contra h
+    exact hne (by rw [hgW j (Finset.mem_insert_self _ _) h, zero_mul])
+  have hj₃ : j = σ₃ i₀ := by
+    by_contra h
+    exact hne (by rw [hfS j (by simp) h, mul_zero])
+  refine ⟨hj₃, hj₂.symm.trans hj₃, key.symm.trans ?_⟩
+  rw [← hj₂] at hg
+  rw [← hj₃] at hf
+  rw [hg, hf, one_mul]
 
 /-- **Kruskal's theorem** (Allman–Matias–Rhodes 2009, Theorem 1). Let `M_1, M_2, M_3` be real
 matrices with `r` rows and Kruskal ranks exactly `I_1, I_2, I_3`, with
@@ -846,23 +693,16 @@ theorem kruskal_theorem {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ �
       ((tensorEntry_rotate N₁ N₂ N₃ u v w).trans ((hsame u v w).trans
         ((tensorEntry_rotate M₁ M₂ M₃ u v w).symm.trans
           (tensorEntry_rotate M₂ M₃ M₁ v w u).symm))))
-  have hσ₁ : ∀ i, σ₁ i = σ₃ i := perm_agree h₁ h₂ h₃ hsum hsame hc₁ hc₂ hc₃
-  have hσ₂ : ∀ i, σ₂ i = σ₃ i := perm_agree h₂ h₁ h₃ (by omega) (N₁ := N₂) (N₂ := N₁)
-    (N₃ := N₃) (fun v u w => (tensorEntry_swap N₁ N₂ N₃ u v w).trans
-      ((hsame u v w).trans (tensorEntry_swap M₁ M₂ M₃ u v w).symm))
-    hc₂ hc₁ hc₃
-  have hN₁ : ∀ i, N₁ i = c₁ i • M₁ (σ₃ i) := fun i => by rw [(hc₁ i).2, hσ₁]
-  have hN₂ : ∀ i, N₂ i = c₂ i • M₂ (σ₃ i) := fun i => by rw [(hc₂ i).2, hσ₂]
-  have hN₃ : ∀ i, N₃ i = c₃ i • M₃ (σ₃ i) := fun i => (hc₃ i).2
-  refine ⟨σ₃, c₁, c₂, c₃, scale_one h₁ h₂ h₃ hsum hsame hN₁ hN₂ hN₃, fun i => ⟨?_, ?_, ?_⟩⟩
+  have hrow := perm_agree_and_scale h₁ h₂ h₃ hsum hsame hc₁ hc₂ hc₃
+  refine ⟨σ₃, c₁, c₂, c₃, fun i => (hrow i).2.2, fun i => ⟨?_, ?_, ?_⟩⟩
   · intro u
-    rw [hN₁ i]
+    rw [(hc₁ i).2, (hrow i).1]
     rfl
   · intro v
-    rw [hN₂ i]
+    rw [(hc₂ i).2, (hrow i).2.1]
     rfl
   · intro w
-    rw [hN₃ i]
+    rw [(hc₃ i).2]
     rfl
 
 end WantedExt.Biology.ComputationalBiology.KruskalIdentifiabilityWanted
