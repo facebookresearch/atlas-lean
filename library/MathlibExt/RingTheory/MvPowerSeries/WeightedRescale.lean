@@ -28,29 +28,6 @@ weighted coefficient scaling used in the source development.
 
 namespace MvPowerSeries
 
-private theorem prod_pow_single_weight {X R : Type*} [CommMonoid R]
-    (wt : (X →₀ ℕ) →+ ℕ) (ε : R) (d : X →₀ ℕ) :
-    d.prod (fun i n => (ε ^ wt (Finsupp.single i 1)) ^ n) = ε ^ wt d := by
-  classical
-  induction d using Finsupp.induction with
-  | zero => simp
-  | single_add i n d hi hn ih =>
-      calc
-        (Finsupp.single i n + d).prod
-              (fun j m => (ε ^ wt (Finsupp.single j 1)) ^ m) =
-            (Finsupp.single i n).prod
-                (fun j m => (ε ^ wt (Finsupp.single j 1)) ^ m) *
-              d.prod (fun j m => (ε ^ wt (Finsupp.single j 1)) ^ m) :=
-          Finsupp.prod_add_index (by simp) (by simp [pow_add])
-        _ = (ε ^ wt (Finsupp.single i 1)) ^ n * ε ^ wt d := by
-          rw [Finsupp.prod_single_index (by simp), ih]
-        _ = ε ^ (wt (Finsupp.single i n) + wt d) := by
-          rw [← pow_mul, ← pow_add]
-          congr 1
-          rw [← Finsupp.smul_single_one i n, map_nsmul, nsmul_eq_mul, mul_comm]
-          simp
-        _ = ε ^ wt (Finsupp.single i n + d) := by rw [map_add]
-
 /-- Mapping rational coefficients and rescaling variable `i` by
 `ε ^ wt (Finsupp.single i 1)` multiplies coefficient `d` by `ε ^ wt d`. -/
 theorem coeff_rescale_map_of_weight {X R : Type*} [CommRing R] [Algebra ℚ R]
@@ -59,7 +36,11 @@ theorem coeff_rescale_map_of_weight {X R : Type*} [CommRing R] [Algebra ℚ R]
         (rescale (fun i => ε ^ wt (Finsupp.single i 1))
           (map (algebraMap ℚ R) q)) =
       algebraMap ℚ R (coeff d q) * ε ^ wt d := by
-  rw [coeff_rescale, coeff_map, prod_pow_single_weight, mul_comm]
+  rw [coeff_rescale, coeff_map, mul_comm]
+  congr 1
+  simp only [Finsupp.prod, ← pow_mul', Finset.prod_pow_eq_pow_sum, ← smul_eq_mul,
+    ← map_nsmul, Finsupp.smul_single_one, ← map_sum]
+  exact congrArg (fun x => ε ^ wt x) (Finsupp.sum_single d)
 
 /-- A series has the weighted coefficients of `q` exactly when it is the
 canonical coefficient map of `q` followed by the corresponding rescaling. -/
