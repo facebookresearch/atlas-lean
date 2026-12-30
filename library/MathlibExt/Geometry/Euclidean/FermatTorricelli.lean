@@ -54,30 +54,9 @@ private theorem twice_dist_midpoint (p q a : P) :
 private theorem mem_line_of_norm_add_eq {p q a : P} (hpq : p ≠ q)
     (h : ‖(p -ᵥ a : V) + (q -ᵥ a : V)‖ = ‖(p -ᵥ a : V)‖ + ‖(q -ᵥ a : V)‖) :
     a ∈ line[ℝ, p, q] := by
-  let u : V := p -ᵥ a
-  let v : V := q -ᵥ a
-  have huv : u ≠ v := fun he ↦ hpq (vsub_left_cancel he)
-  have he : ‖v‖ • u = ‖u‖ • v := norm_add_eq_iff_real.mp h
-  let d := ‖v‖ - ‖u‖
-  have hd : d ≠ 0 := by
-    intro hd
-    have hnorm : ‖v‖ = ‖u‖ := sub_eq_zero.mp hd
-    rw [hnorm] at he
-    by_cases hu : ‖u‖ = 0
-    · exact huv ((norm_eq_zero.mp hu).trans (norm_eq_zero.mp (hnorm.trans hu)).symm)
-    · exact huv (smul_right_injective V hu he)
-  have hs : d • u = ‖u‖ • (v - u) := by
-    change (‖v‖ - ‖u‖) • u = _
-    rw [sub_smul, smul_sub, he]
-  have ht := congrArg (fun w : V ↦ d⁻¹ • w) hs
-  change d⁻¹ • (d • u) = d⁻¹ • (‖u‖ • (v - u)) at ht
-  rw [smul_smul, smul_smul, inv_mul_cancel₀ hd, one_smul] at ht
-  have hdiff : (q -ᵥ p : V) = v - u := (vsub_sub_vsub_cancel_right q p a).symm
-  have ha : a = (-u) +ᵥ p := by rw [show -u = (a -ᵥ p : V) from neg_vsub_eq_vsub_rev p a, vsub_vadd]
-  rw [ha]
-  apply (vadd_left_mem_affineSpan_pair (k := ℝ)).mpr
-  refine ⟨-(d⁻¹ * ‖u‖), ?_⟩
-  rw [hdiff, neg_smul, ← ht]
+  have hray := sameRay_iff_norm_smul_eq.mpr (norm_add_eq_iff_real.mp h).symm
+  rcases wbtw_total_of_sameRay_vsub_left (x := a) (y := p) (z := q) hray with h' | h' <;>
+    exact h'.collinear.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hpq
 
 private theorem twice_dist_midpoint_le (p q a : P) :
     2 * dist (midpoint ℝ p q) a ≤ dist p a + dist q a := by
@@ -321,41 +300,27 @@ private theorem mem_interior_of_normalize_balance (s : Triangle ℝ P) (p : P)
     (hb : NormedSpace.normalize (p -ᵥ s.points 0 : V) +
       NormedSpace.normalize (p -ᵥ s.points 1 : V) +
       NormedSpace.normalize (p -ᵥ s.points 2 : V) = 0) : p ∈ s.interior := by
-  let d : Fin 3 → V := fun i ↦ p -ᵥ s.points i
-  let r : Fin 3 → ℝ := fun i ↦ ‖d i‖⁻¹
+  let r (i : Fin 3) := ‖(p -ᵥ s.points i : V)‖⁻¹
   have hr (i : Fin 3) : 0 < r i := inv_pos.mpr (norm_pos_iff.mpr (vsub_ne_zero.mpr (hn i)))
-  let R := r 0 + r 1 + r 2
-  have hR : 0 < R := add_pos (add_pos (hr 0) (hr 1)) (hr 2)
+  let R := ∑ i, r i
+  have hR : 0 < R := Finset.sum_pos (fun i _ ↦ hr i) Finset.univ_nonempty
   let w (i : Fin 3) := R⁻¹ * r i
-  have hw (i : Fin 3) : w i ∈ Set.Ioo 0 1 := by
-    refine ⟨mul_pos (inv_pos.mpr hR) (hr i), ?_⟩
-    have hi : r i < R := by
-      have h₀ := hr 0
-      have h₁ := hr 1
-      have h₂ := hr 2
-      fin_cases i
-      · change r 0 < r 0 + r 1 + r 2
-        linarith
-      · change r 1 < r 0 + r 1 + r 2
-        linarith
-      · change r 2 < r 0 + r 1 + r 2
-        linarith
-    simpa only [w, inv_mul_cancel₀ hR.ne'] using mul_lt_mul_of_pos_left hi (inv_pos.mpr hR)
   have hsum : ∑ i, w i = 1 := by
+    unfold w
+    rw [← Finset.mul_sum, inv_mul_cancel₀ hR.ne']
+  have hbal : ∑ i, r i • (p -ᵥ s.points i : V) = 0 := by
     rw [Fin.sum_univ_three]
-    change R⁻¹ * r 0 + R⁻¹ * r 1 + R⁻¹ * r 2 = 1
-    rw [← mul_add, ← mul_add, show r 0 + r 1 + r 2 = R from rfl, inv_mul_cancel₀ hR.ne']
-  have hv : r 0 • d 0 + r 1 • d 1 + r 2 • d 2 = 0 := hb
-  have hd : Finset.univ.weightedVSubOfPoint s.points p w = 0 := by
-    rw [Finset.weightedVSubOfPoint_apply, Fin.sum_univ_three]
-    have hm (i : Fin 3) : (s.points i -ᵥ p : V) = -d i :=
-      (neg_vsub_eq_vsub_rev p (s.points i)).symm
-    rw [hm, hm, hm]
-    simp only [w, smul_neg, ← neg_add, ← smul_smul, ← smul_add, hv, smul_zero, neg_zero]
-  have he := Finset.affineCombination_eq_weightedVSubOfPoint_vadd_of_sum_eq_one
-    (k := ℝ) (s := Finset.univ) w s.points hsum p
-  rw [hd, zero_vadd] at he
-  exact he ▸ (s.affineCombination_mem_interior_iff hsum).mpr hw
+    exact hb
+  have he : p = Finset.univ.affineCombination ℝ s.points w := by
+    rw [← vsub_eq_zero_iff_eq,
+      ← Finset.univ.sum_smul_const_vsub_eq_vsub_affineCombination w s.points p hsum]
+    simp only [w, mul_smul, ← Finset.smul_sum, hbal, smul_zero]
+  rw [he, s.affineCombination_mem_interior_iff hsum]
+  intro i
+  refine ⟨mul_pos (inv_pos.mpr hR) (hr i), (inv_mul_lt_one₀ hR).mpr ?_⟩
+  obtain ⟨j, hji⟩ := exists_ne i
+  exact Finset.single_lt_sum hji (Finset.mem_univ _) (Finset.mem_univ _) (hr j)
+    fun k _ _ ↦ (hr k).le
 
 /-- In a real Euclidean affine space, vertex `0` of a nondegenerate
 triangle minimizes the sum of distances to the vertices exactly when its angle is at least
