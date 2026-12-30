@@ -18,3 +18,4 @@ Approximating reals by rationals or algebraics, Roth and subspace theorems, line
 - [Unimodular invariance of the classical Lagrange value](lagrange-value-unimodular.md)
 - [Irrationality from infinitely many close rational approximations](irrationality-from-infinitely-many-close-rationa/README.md)
 - [Siegel’s bound for an integral null vector](siegel-s-bound-for-an-integral-null-vector/README.md)
+- [At arbitrarily large times, finitely many phases $e^{i\omega_jt}$ are simultaneously close to $1$](recurrence-of-finitely-many-phases.md)
