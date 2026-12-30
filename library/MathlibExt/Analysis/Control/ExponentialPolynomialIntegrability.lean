@@ -94,10 +94,15 @@ private lemma eliminateMode {i j : ι} (hij : factor i ≠ factor j)
     (hx : ∀ t, x (shift t) = x t + c)
     (hm : ∀ k t, mode k (shift t) = factor k * mode k t)
     (hGood : ∀ (f : α → ℂ) z, Good f → Good (fun t => f (shift t) - z * f t))
-    (n : ℕ) (p : ι → Polynomial ℂ) (hn : (p j).degree < (n : WithBot ℕ))
-    (hp : p i ≠ 0) (hg : Good (modeSum x mode p)) :
+    (p : ι → Polynomial ℂ) (hp : p i ≠ 0) (hg : Good (modeSum x mode p)) :
     ∃ q : ι → Polynomial ℂ, Good (modeSum x mode q) ∧ q i ≠ 0 ∧ q j = 0 ∧
       ∀ k, p k = 0 → q k = 0 := by
+  suffices aux : ∀ (n : ℕ) (p : ι → Polynomial ℂ), (p j).degree < (n : WithBot ℕ) →
+      p i ≠ 0 → Good (modeSum x mode p) → ∃ q : ι → Polynomial ℂ, Good (modeSum x mode q) ∧
+        q i ≠ 0 ∧ q j = 0 ∧ ∀ k, p k = 0 → q k = 0 from
+    aux _ p ((degree_le_natDegree (p := p j)).trans_lt
+      (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self _))) hp hg
+  intro n p hn hp hg
   induction n generalizing p with
   | zero =>
     have hj : p j = 0 := by
@@ -120,7 +125,7 @@ private lemma eliminateMode {i j : ι} (hij : factor i ≠ factor j)
       ih p' hn' (shiftPolynomial_ne_zero hij hp) hg'
     exact ⟨q, hqg, hqi, hqj, fun k hk => hq k (by simp [p', hk, shiftPolynomial_zero])⟩
 
-private lemma isolateMode {i : ι} (hf : Function.Injective factor)
+private lemma isolateMode {i : ι} (hf : ∀ j, factor j = factor i → j = i)
     (hx : ∀ t, x (shift t) = x t + c)
     (hm : ∀ k t, mode k (shift t) = factor k * mode k t)
     (hGood : ∀ (f : α → ℂ) z, Good f → Good (fun t => f (shift t) - z * f t))
@@ -134,11 +139,9 @@ private lemma isolateMode {i : ι} (hf : Function.Injective factor)
     | @insert j s hj ih =>
       have hne : i ≠ j := fun h => hi (h ▸ Finset.mem_insert_self _ _)
       obtain ⟨q, hqg, hqi, hqs⟩ := ih (fun h => hi (Finset.mem_insert_of_mem h))
-      have hn : (q j).degree < ((q j).natDegree + 1 : ℕ) :=
-        (degree_le_natDegree (p := q j)).trans_lt (WithBot.coe_lt_coe.mpr (Nat.lt_succ_self _))
       obtain ⟨r, hrg, hri, hrj, hr⟩ :=
-        eliminateMode x mode factor shift c Good (fun h => hne (hf h)) hx hm hGood
-          _ q hn hqi hqg
+        eliminateMode x mode factor shift c Good (fun h => hne (hf j h.symm).symm) hx hm hGood
+          q hqi hqg
       refine ⟨r, hrg, hri, fun k hk => ?_⟩
       rcases Finset.mem_insert.mp hk with rfl | hk
       · exact hrj
@@ -272,12 +275,15 @@ private lemma summable_pow_term (a : ℂ) (ha : ‖a‖ < 1) (p : Polynomial ℂ
     simpa only [eval_monomial, ← mul_assoc] using
       (summable_pow_mul_geometric_of_norm_lt_one k ha).mul_left c
 
-/-- For a finite family of pairwise distinct complex exponents and complex polynomial
-coefficients, the exponential polynomial is integrable on the nonnegative real half-line
-if and only if every exponent with a nonzero coefficient polynomial has strictly negative
-real part. Its discrete counterpart has summable norms if and only if each such base is
-strictly inside the unit disk. The discrete powers have natural exponents and include the
-term at index zero, even when a base is zero.
+/-- For a finite family of complex exponents and complex polynomial coefficients, where the
+exponents carrying a nonzero coefficient polynomial are pairwise distinct (an exponent may be
+repeated on terms whose coefficient is zero), the exponential polynomial is integrable on the
+nonnegative real half-line if and only if every exponent with a nonzero coefficient polynomial
+has strictly negative real part. Its discrete counterpart has summable norms if and only if
+each such base is strictly inside the unit disk. The discrete powers have natural exponents and
+include the term at index zero, even when a base is zero. The usual formulation, with all
+exponents pairwise distinct (`Function.Injective lam`), is the special case
+`hlam := hinj.injOn`.
 
 Sontag, [*Mathematical Control Theory*](https://sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf),
 2nd ed. (1998), §7.3, proof of Proposition 7.3.3, p. 328, uses the decay-implies-integrability
@@ -285,22 +291,53 @@ direction for entries of impulse kernels. The general criteria and their non-dec
 are the assertions here, not results attributed to that proposition. They concern the given
 nonzero terms, not all eigenvalues of a realization. -/
 public theorem exponential_polynomial_integrability_criteria {ι : Type*} [Fintype ι]
-    (lam : ι → ℂ) (p : ι → Polynomial ℂ) (hlam : Function.Injective lam) :
+    (lam : ι → ℂ) (p : ι → Polynomial ℂ) (hlam : Set.InjOn lam {i | p i ≠ 0}) :
     (IntegrableOn (fun t : ℝ => ∑ i, (p i).eval (t : ℂ) * Complex.exp (lam i * (t : ℂ)))
         (Set.Ici (0 : ℝ)) ↔ ∀ i, p i ≠ 0 → (lam i).re < 0) ∧
     (Summable (fun n : ℕ => ‖∑ i, (p i).eval (n : ℂ) * lam i ^ n‖) ↔
       ∀ i, p i ≠ 0 → ‖lam i‖ < 1) := by
+  classical
+  -- Terms with zero coefficient contribute nothing, so restrict to the support, where the
+  -- exponents are pairwise distinct, and prove the criteria for an injective family there.
+  suffices H : ∀ (S : ι → Prop) [Fintype (Subtype S)] (lam : Subtype S → ℂ)
+      (p : Subtype S → Polynomial ℂ), Function.Injective lam →
+      (IntegrableOn (fun t : ℝ => ∑ i, (p i).eval (t : ℂ) * Complex.exp (lam i * (t : ℂ)))
+          (Set.Ici (0 : ℝ)) ↔ ∀ i, p i ≠ 0 → (lam i).re < 0) ∧
+      (Summable (fun n : ℕ => ‖∑ i, (p i).eval (n : ℂ) * lam i ^ n‖) ↔
+        ∀ i, p i ≠ 0 → ‖lam i‖ < 1) by
+    have hinj : Function.Injective (fun i : {i // p i ≠ 0} => lam i) :=
+      fun a b h => Subtype.ext (hlam a.2 b.2 h)
+    have key : ∀ f : ι → ℂ, (∀ i, p i = 0 → f i = 0) →
+        ∑ i, f i = ∑ i : {i // p i ≠ 0}, f i := by
+      intro f hf
+      rw [← Finset.sum_subtype (Finset.univ.filter (fun i => p i ≠ 0)) (by simp) f]
+      exact (Finset.sum_filter_of_ne (p := fun i => p i ≠ 0) (s := Finset.univ)
+        (fun x _ hx hp => hx (hf x hp))).symm
+    have hint : (fun t : ℝ => ∑ i, (p i).eval (t : ℂ) * Complex.exp (lam i * (t : ℂ))) =
+        fun t : ℝ => ∑ i : {i // p i ≠ 0}, (p i).eval (t : ℂ) * Complex.exp (lam i * (t : ℂ)) := by
+      funext t
+      exact key _ (fun i hi => by simp [hi])
+    have hdis : (fun n : ℕ => ‖∑ i, (p i).eval (n : ℂ) * lam i ^ n‖) =
+        fun n : ℕ => ‖∑ i : {i // p i ≠ 0}, (p i).eval (n : ℂ) * lam i ^ n‖ := by
+      funext n
+      rw [key _ (fun i hi => by simp [hi])]
+    have hall : ∀ P : ι → Prop,
+        (∀ i, p i ≠ 0 → P i) ↔ (∀ i : {i // p i ≠ 0}, p i ≠ 0 → P i) :=
+      fun P => ⟨fun h i hi => h i hi, fun h i hi => h ⟨i, hi⟩ hi⟩
+    rw [hint, hdis, hall, hall]
+    exact H (fun i => p i ≠ 0) (fun i => lam i) (fun i => p i) hinj
+  intro S _ lam p hlam
   constructor
   · constructor
     · intro h i hp
       obtain ⟨s, hs, hfac⟩ := exists_injective_exp_shift lam hlam
       have hx (t : ℝ) : ((t + s : ℝ) : ℂ) = (t : ℂ) + (s : ℂ) := Complex.ofReal_add _ _
-      have hm (j : ι) (t : ℝ) : Complex.exp (lam j * ((t + s : ℝ) : ℂ)) =
+      have hm (j : Subtype S) (t : ℝ) : Complex.exp (lam j * ((t + s : ℝ) : ℂ)) =
           Complex.exp (lam j * (s : ℂ)) * Complex.exp (lam j * (t : ℂ)) := by
         rw [hx, mul_add, Complex.exp_add, mul_comm]
       obtain ⟨q, hq, hqi⟩ := isolateMode (fun t : ℝ => (t : ℂ))
         (fun j t => Complex.exp (lam j * (t : ℂ))) _ (fun t => t + s) (s : ℂ)
-        (fun f => IntegrableOn f (Ici 0) volume) hfac hx hm (fun f z hf => by
+        (fun f => IntegrableOn f (Ici 0) volume) (fun j h => hfac h) hx hm (fun f z hf => by
           simpa only [IntegrableOn, Pi.sub_def] using
             (integrableOn_forwardShift hs.le hf).integrable.sub (hf.integrable.const_mul z)) hp h
       exact re_neg_of_integrableOn_term hq hqi
@@ -313,13 +350,14 @@ public theorem exponential_polynomial_integrability_criteria {ι : Type*} [Finty
     constructor
     · intro h i hp
       have hx (n : ℕ) : ((n + 1 : ℕ) : ℂ) = (n : ℂ) + 1 := by simp
-      have hm (j : ι) (n : ℕ) : lam j ^ (n + 1) = lam j * lam j ^ n := pow_succ' _ _
+      have hm (j : Subtype S) (n : ℕ) : lam j ^ (n + 1) = lam j * lam j ^ n := pow_succ' _ _
       obtain ⟨q, hq, hqi⟩ := isolateMode (fun n : ℕ => (n : ℂ))
-        (fun j n => lam j ^ n) lam (fun n => n + 1) 1 (fun f => Summable f) hlam hx hm
+        (fun j n => lam j ^ n) lam (fun n => n + 1) 1 (fun f => Summable f) (fun j h => hlam h)
+        hx hm
         (fun f z hf => ((summable_nat_add_iff (f := f) 1).mpr hf).sub (hf.mul_left z)) hp h
       exact norm_lt_one_of_summable_term hq hqi
     · intro h
-      have hs (i : ι) : Summable (fun n : ℕ => (p i).eval (n : ℂ) * lam i ^ n) := by
+      have hs (i : Subtype S) : Summable (fun n : ℕ => (p i).eval (n : ℂ) * lam i ^ n) := by
         by_cases hp : p i = 0
         · simp [hp]
         · exact summable_pow_term (lam i) (h i hp) (p i)
