@@ -799,6 +799,22 @@ private theorem original_sound {x w : Bits} (h : original (x, w) = true) :
       obtain ⟨hc, hf⟩ := (original_iff hx hw).1 h
       exact ⟨_, rfl, (GraphColoring.Verification.sound hc).1, forestSound hf⟩
 
+/-- There is a polynomial-time verifier such that for every string `x` decoding to a feedback
+vertex set instance `(n, es, K)`, it accepts some certificate of length at most
+`72 * (x.length + 1) ^ 2` exactly when `es` is a simple edge list on `Fin n` and deleting at
+most `K` vertices leaves a forest. No subdivision hypothesis is needed. -/
+public theorem exists_forest_verifier :
+    ∃ V : List Bool × List Bool → Bool, IsPolyTime V ∧
+      ∀ (x : List Bool) (i : FeedbackVertexSetInstance), bitDecode x = some i →
+        (FeedbackVertexSet.WellFormed i ∧ FeedbackVertexSetFeasible i ↔
+          ∃ w : List Bool, w.length ≤ 72 * (x.length + 1) ^ 2 ∧ V (x, w) = true) := by
+  refine ⟨original, polyOriginal, ?_⟩
+  rintro x ⟨n, E, K⟩ hx
+  refine ⟨fun h => original_complete hx h.1 h.2, ?_⟩
+  rintro ⟨w, -, hw⟩
+  obtain ⟨i, hi, hs⟩ := original_sound hw
+  exact Option.some.inj (hi.symm.trans hx) ▸ hs
+
 -- The first frame gives the path records; the remainder is the colored FVS certificate.
 private def verify (V : Bits × Bits → Bool) (q : Bits × Bits) : Bool :=
   let k := afterFrame (afterFrame q.1)

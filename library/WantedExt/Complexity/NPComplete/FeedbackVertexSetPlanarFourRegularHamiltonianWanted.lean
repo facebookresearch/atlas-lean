@@ -23,20 +23,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetPlanarWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarFourRegularHamiltonianMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanarFourRegularHamiltonian
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
 
 /-!
 # FEEDBACK VERTEX SET on planar 4-regular Hamiltonian graphs is NP-complete
@@ -73,31 +64,8 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The imported module proves membership in NP. The reduction from SAT remains to be proved.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed instance of FEEDBACK VERTEX SET on planar
-graphs (a simple edge list on `Fin n`, a planar graph, `0 < K ≤ n`) whose graph is 4-regular
-and Hamiltonian. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSetPlanar.WellFormed i ∧ (Graph i).IsRegularOfDegree 4 ∧ (Graph i).IsHamiltonian
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar 4-regular Hamiltonian graphs as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetPlanarFourRegularHamiltonianDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET on planar 4-regular Hamiltonian graphs belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetPlanarFourRegularHamiltonian_mem_NP :
-    feedbackVertexSetPlanarFourRegularHamiltonianDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on planar 4-regular Hamiltonian graphs.** The reduction
 is polynomial-time and preserves the decision on every bit string.
