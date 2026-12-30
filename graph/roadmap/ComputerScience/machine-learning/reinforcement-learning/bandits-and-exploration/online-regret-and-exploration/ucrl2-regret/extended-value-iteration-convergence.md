@@ -35,11 +35,12 @@ At that iteration the greedy policy $\pi_i$ selecting the maximizing extended ac
 
 ## Proof depends on
 
-See the missing prerequisites below.
+- [Maximizing a linear function over an $\ell_1$ ball of probability laws](maximizing-a-linear-function-over-an-l1-ball-of-laws.md), for the inner maximum and the attainment of the maxima in $M^+$
+- [Average reward bounds from one step of value iteration](span-bounds-for-one-step-of-value-iteration.md), for the guarantee of the greedy policy at the stopping iteration
 
 ## Expansion
 
-Appendix B needs the convergence argument for finite action sets with the maximization restricted to policies with aperiodic transition matrices. Specifically, (42) restricts the eventual maximum over these policies to those preserving the optimal average reward vector under their transition matrix. The remaining steps are the passage from this restriction to the increment limit (43) and the greedy policy error bound from the span test. The appendix adapts the argument of M. L. Puterman, *Markov Decision Processes* (1994), Lemma 9.4.3, Theorems 9.4.4 and 9.4.5(a), Corollary 9.4.6 and Theorem 8.5.6 (not read; unverified).
+The inner maximum and the guarantee of the greedy policy once the test holds have pages, listed above. What is left is the convergence of the increments $b_i(s)$ to $\rho^\star$, which gives the finite stopping time and that $\rho^\star$ does not depend on the initial state. Appendix B needs the convergence argument for finite action sets with the maximization restricted to policies with aperiodic transition matrices. Specifically, (42) restricts the eventual maximum over these policies to those preserving the optimal average reward vector under their transition matrix. The remaining step is the passage from this restriction to the increment limit (43), which gives the convergence and the finite stopping time; the guarantee of the greedy policy at a successful test is proved from the page on one step of value iteration. The appendix adapts the argument of M. L. Puterman, *Markov Decision Processes* (1994), Lemma 9.4.3, Theorems 9.4.4 and 9.4.5(a), Corollary 9.4.6 and Theorem 8.5.6 (not read; unverified).
 
 ## Sources
 
