@@ -22,11 +22,12 @@ None.
 
 ## Proof depends on
 
-None.
+- [Polynomial model and uniqueness of the open-string Fock space](polynomial-model-of-the-open-string-fock-space.md), for the existence of the space and its uniqueness up to isomorphism
+- [The Hermitian form on the polynomial model of the open-string Fock space](hermitian-form-on-the-open-string-fock-space.md), for the existence, the uniqueness, the nondegeneracy and the indefiniteness of the form, by the isomorphism with the polynomial model that sends the vacuum to $1$
 
 ## Expansion
 
-Separate the oscillator representation from the existence, uniqueness, nondegeneracy and indefiniteness of its Hermitian form.
+The oscillator representation and the Hermitian form have pages of their own, listed under Proof depends on; no further steps need pages. A source check compares the conventions, in particular the normalization of the oscillators and of the zero modes, with exact places in the cited books.
 
 ## Sources
 

@@ -7,6 +7,8 @@ Classical string actions and boundary conditions, the Virasoro algebra and the n
 - [Virasoro Lie algebra](virasoro-lie-algebra.md)
 - [Universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
 - [Covariant Fock space of the open bosonic string](covariant-open-string-fock-space.md)
+- [Polynomial model and uniqueness of the open-string Fock space](polynomial-model-of-the-open-string-fock-space.md)
+- [The Hermitian form on the polynomial model of the open-string Fock space](hermitian-form-on-the-open-string-fock-space.md)
 - [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
 - [Physical, spurious and null open-string states](open-string-physical-states.md)
 - [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
