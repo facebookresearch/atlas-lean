@@ -155,145 +155,38 @@ private theorem rrChoose_add (k : ℕ) : k.choose 2 + k = (k + 1).choose 2 := by
   rw [h2] at h
   omega
 
-/-- Scaling the `x` argument by `Q` shifts the triangular exponent. -/
-private theorem rrRothe_scale_term {R : Type*} [CommRing R] (Q x y : R)
-    (m k : ℕ) :
-    Q ^ (k.choose 2) * gaussBinom Q m k * (x * Q) ^ k * y ^ (m - k)
-      = Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k * y ^ (m - k) := by
-  have hQQ : Q ^ (k.choose 2) * Q ^ k = Q ^ ((k + 1).choose 2) := by
-    rw [← pow_add, rrChoose_add k]
-  calc Q ^ (k.choose 2) * gaussBinom Q m k * (x * Q) ^ k * y ^ (m - k)
-      = (Q ^ (k.choose 2) * Q ^ k)
-        * (gaussBinom Q m k * x ^ k * y ^ (m - k)) := by
-          rw [mul_pow]
-          ring
-    _ = Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k * y ^ (m - k) := by
-          rw [hQQ]
-          ring
-
-/-- One-step expansion of the `summand at k+1` using the Pascal rule. -/
-private theorem rrRothe_succ_term {R : Type*} [CommRing R] (Q x y : R)
-    (m k : ℕ) :
-    Q ^ ((k + 1).choose 2) * gaussBinom Q (m + 1) (k + 1) * x ^ (k + 1)
-        * y ^ (m + 1 - (k + 1))
-      = x * (Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k * y ^ (m - k))
-        + Q ^ ((k + 1 + 1).choose 2) * gaussBinom Q m (k + 1) * x ^ (k + 1)
-          * y ^ (m - k) := by
-  have hsub : m + 1 - (k + 1) = m - k := by omega
-  rw [hsub, gaussBinom_succ_succ]
-  have hQQ2 : Q ^ ((k + 1).choose 2) * Q ^ (k + 1)
-      = Q ^ ((k + 1 + 1).choose 2) := by
-    rw [← pow_add]
-    congr 1
-    have h := rrChoose_add (k + 1)
-    omega
-  rw [pow_succ' x k, ← hQQ2]
-  ring
-
-/-- Homogeneous Rothe identity (finite q-binomial theorem). -/
+/-- Homogeneous Rothe identity (finite q-binomial theorem). The induction adapts
+`MathlibExt.prod_one_add_mul_pow_eq_sum_gaussBinom` from
+`MathlibExt.Combinatorics.Enumerative.QBinomialTheorem` to track the power of `y`. -/
 private theorem rrRothe {R : Type*} [CommRing R] (Q x y : R) (m : ℕ) :
     ∏ i ∈ Finset.range m, (y + x * Q ^ i)
       = ∑ j ∈ Finset.range (m + 1),
         Q ^ (j.choose 2) * gaussBinom Q m j * x ^ j * y ^ (m - j) := by
+  let term (m : ℕ) (x : R) (k : ℕ) :=
+    Q ^ (k.choose 2) * gaussBinom Q m k * x ^ k * y ^ (m - k)
+  change _ = ∑ k ∈ Finset.range (m + 1), term m x k
+  have step (m k : ℕ) (x : R) : term (m + 1) x (k + 1) =
+      y * term m (x * Q) (k + 1) + x * term m (x * Q) k := by
+    simp only [term, gaussBinom_succ_succ, ← rrChoose_add, Nat.add_sub_add_right, mul_pow, pow_add]
+    by_cases hk : k < m
+    · rw [show m - k = m - (k + 1) + 1 by omega, pow_succ y]
+      ring
+    · rw [gaussBinom_eq_zero_of_lt Q m (k + 1) (by omega)]
+      ring
   induction m generalizing x with
-  | zero =>
-      rw [Finset.prod_range_zero]
-      have hc0 : (0 : ℕ).choose 2 = 0 := by decide
-      rw [show (0 : ℕ) + 1 = 1 from rfl, Finset.sum_range_one]
-      simp [hc0]
+  | zero => simp [term]
   | succ m ih =>
-      set S : R := ∑ k ∈ Finset.range (m + 1),
-        Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k * y ^ (m - k) with hS
-      set TT : R := ∑ k ∈ Finset.range (m + 1),
-        Q ^ ((k + 1 + 1).choose 2) * gaussBinom Q m (k + 1) * x ^ (k + 1)
-          * y ^ (m - k) with hT
-      have hLHS : ∏ i ∈ Finset.range (m + 1), (y + x * Q ^ i)
-          = S * (y + x) := by
-        rw [Finset.prod_range_succ']
-        have h0 : y + x * Q ^ 0 = y + x := by simp
-        have hprod : (∏ k ∈ Finset.range m, (y + x * Q ^ (k + 1)))
-            = ∑ k ∈ Finset.range (m + 1),
-              Q ^ (k.choose 2) * gaussBinom Q m k * (x * Q) ^ k
-                * y ^ (m - k) := by
-          rw [← ih (x * Q)]
-          apply Finset.prod_congr rfl
-          intro j _
-          rw [pow_succ']
-          ring
-        rw [h0, hprod]
-        have hsum : (∑ k ∈ Finset.range (m + 1),
-            Q ^ (k.choose 2) * gaussBinom Q m k * (x * Q) ^ k * y ^ (m - k))
-            = S :=
-          Finset.sum_congr rfl (fun k _ => rrRothe_scale_term Q x y m k)
-        rw [hsum]
-      have hRHS : ∑ k ∈ Finset.range (m + 1 + 1),
-            Q ^ (k.choose 2) * gaussBinom Q (m + 1) k * x ^ k * y ^ (m + 1 - k)
-          = (x * S + TT) + y ^ (m + 1) := by
-        rw [Finset.sum_range_succ']
-        have h0 : Q ^ ((0 : ℕ).choose 2) * gaussBinom Q (m + 1) 0 * x ^ (0 : ℕ)
-            * y ^ (m + 1 - 0) = y ^ (m + 1) := by
-          have hc0 : (0 : ℕ).choose 2 = 0 := by decide
-          rw [hc0, gaussBinom_zero_right]
-          simp
-        have hrest : (∑ k ∈ Finset.range (m + 1),
-            Q ^ ((k + 1).choose 2) * gaussBinom Q (m + 1) (k + 1) * x ^ (k + 1)
-              * y ^ (m + 1 - (k + 1))) = x * S + TT := by
-          have hcongr : (∑ k ∈ Finset.range (m + 1),
-              Q ^ ((k + 1).choose 2) * gaussBinom Q (m + 1) (k + 1) * x ^ (k + 1)
-                * y ^ (m + 1 - (k + 1)))
-              = ∑ k ∈ Finset.range (m + 1),
-                (x * (Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k
-                  * y ^ (m - k))
-                  + Q ^ ((k + 1 + 1).choose 2) * gaussBinom Q m (k + 1)
-                    * x ^ (k + 1) * y ^ (m - k)) :=
-            Finset.sum_congr rfl (fun k _ => rrRothe_succ_term Q x y m k)
-          rw [hcongr, Finset.sum_add_distrib, ← Finset.mul_sum, ← hS, ← hT]
-        rw [hrest, h0]
-      have hTRel : TT + y ^ (m + 1) = y * S := by
-        have hU1 := Finset.sum_range_succ
-          (fun k => Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k
-            * y ^ (m + 1 - k)) (m + 1)
-        have hYS : (∑ k ∈ Finset.range (m + 1),
-            Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k * y ^ (m + 1 - k))
-            = y * S := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro k hk
-          have hkle : k ≤ m := by
-            have hlt : k < m + 1 := Finset.mem_range.mp hk
-            omega
-          have hsub : m + 1 - k = (m - k) + 1 := by omega
-          rw [hsub, pow_succ]
-          ring
-        have hM1 : Q ^ ((m + 1 + 1).choose 2) * gaussBinom Q m (m + 1)
-            * x ^ (m + 1) * y ^ (m + 1 - (m + 1)) = 0 := by
-          rw [gaussBinom_eq_zero_of_lt Q m (m + 1) (Nat.lt_succ_self m)]
-          simp
-        rw [hYS, hM1, add_zero] at hU1
-        have hU2 := Finset.sum_range_succ'
-          (fun k => Q ^ ((k + 1).choose 2) * gaussBinom Q m k * x ^ k
-            * y ^ (m + 1 - k)) (m + 1)
-        have hTT : (∑ k ∈ Finset.range (m + 1),
-            Q ^ ((k + 1 + 1).choose 2) * gaussBinom Q m (k + 1) * x ^ (k + 1)
-              * y ^ (m + 1 - (k + 1))) = TT := by
-          apply Finset.sum_congr rfl
-          intro k _
-          have hsub : m + 1 - (k + 1) = m - k := by omega
-          rw [hsub]
-        have h00 : Q ^ ((0 + 1).choose 2) * gaussBinom Q m 0 * x ^ (0 : ℕ)
-            * y ^ (m + 1 - 0) = y ^ (m + 1) := by
-          have hc1 : (0 + 1 : ℕ).choose 2 = 0 := by decide
-          rw [hc1, gaussBinom_zero_right]
-          simp
-        rw [hTT, h00] at hU2
-        linear_combination hU1 - hU2
-      calc ∏ i ∈ Finset.range (m + 1), (y + x * Q ^ i)
-          = S * (y + x) := hLHS
-        _ = (x * S + TT) + y ^ (m + 1) := by linear_combination -hTRel
-        _ = ∑ k ∈ Finset.range (m + 1 + 1),
-              Q ^ (k.choose 2) * gaussBinom Q (m + 1) k * x ^ k
-                * y ^ (m + 1 - k) :=
-            hRHS.symm
+    -- The shifted sum gains a zero term at the top.
+    have top : term m (x * Q) (m + 1) = 0 := by
+      simp [term, gaussBinom_eq_zero_of_lt Q m _ m.lt_succ_self]
+    have shift := Finset.sum_range_succ' (term m (x * Q)) (m + 1)
+    rw [Finset.sum_range_succ (term m (x * Q)), top, add_zero] at shift
+    rw [Finset.prod_range_succ']
+    simp_rw [pow_succ' Q, ← mul_assoc x Q, ih]
+    rw [Finset.sum_range_succ' (term (m + 1) x)]
+    simp_rw [step, Finset.sum_add_distrib, ← Finset.mul_sum, shift]
+    simp [term]
+    ring
 
 /-- Fold a sum over `range (2n+1)` around `n`. -/
 private theorem rrSum_fold (M : Type*) [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
@@ -458,7 +351,8 @@ private theorem rrXpow_dvd_qPoch_mul_inv_sub_one (c a b : ℕ) (hc : 1 ≤ c) :
 
 /-! ## key q-Chu–Vandermonde lemma -/
 
-/-- Per-term identity for the Bailey-chain induction step. -/
+/-- Per-term identity for the Bailey-chain induction step. The factorization follows
+`chuVander_term` in `MathlibExt.NumberTheory.InitialRepetitionsC8Prime`. -/
 private theorem rrChuVander_term {R : Type*} [CommRing R] (Q : R) (M a i : ℕ)
     (hi : i ≤ M) :
     Q ^ ((i + 1) ^ 2 + a * (i + 1)) * gaussBinom Q (M + 1) (i + 1)
@@ -469,101 +363,31 @@ private theorem rrChuVander_term {R : Type*} [CommRing R] (Q : R) (M a i : ℕ)
           * ∏ t ∈ Finset.range (M + 1 - (i + 1)), (1 - Q ^ (a + (i + 1) + 1 + t)))
         - (Q ^ (i ^ 2 + (a + 1) * i) * gaussBinom Q M i
           * ∏ t ∈ Finset.range (M + 1 - i), (1 - Q ^ (a + i + 1 + t)))) := by
-  have hQ1 : (∏ t ∈ Finset.range (M + 1 - (i + 1)),
-        (1 - Q ^ (a + (i + 1) + 1 + t)))
-      = ∏ t ∈ Finset.range (M - i), (1 - Q ^ ((a + 1) + i + 1 + t)) := by
-    have hr : M + 1 - (i + 1) = M - i := by omega
-    rw [hr]
-    apply Finset.prod_congr rfl
-    intro t _
-    have hexp : a + (i + 1) + 1 + t = (a + 1) + i + 1 + t := by omega
-    rw [hexp]
-  have hQ0 : (∏ t ∈ Finset.range (M + 1 - i), (1 - Q ^ (a + i + 1 + t)))
-      = (∏ t ∈ Finset.range (M - i), (1 - Q ^ ((a + 1) + i + 1 + t)))
-        * (1 - Q ^ (a + i + 1)) := by
-    have hr : M + 1 - i = (M - i) + 1 := by omega
-    rw [hr, Finset.prod_range_succ']
-    congr 1
-    apply Finset.prod_congr rfl
-    intro t _
-    have hexp : a + i + 1 + (t + 1) = (a + 1) + i + 1 + t := by omega
-    rw [hexp]
-  have hG : gaussBinom Q (M + 1) (i + 1)
-      = gaussBinom Q M i + Q ^ (i + 1) * gaussBinom Q M (i + 1) :=
-    gaussBinom_succ_succ Q M i
-  have e1 : (i + 1) ^ 2 + a * (i + 1) = (i ^ 2 + (a + 1) * i) + (a + i + 1) := by
-    ring
-  have e2 : (i + 1) ^ 2 + (a + 1) * (i + 1)
-      = ((i + 1) ^ 2 + a * (i + 1)) + (i + 1) := by
-    ring
-  have qE1 : Q ^ ((i + 1) ^ 2 + a * (i + 1))
-      = Q ^ (i ^ 2 + (a + 1) * i) * Q ^ (a + i + 1) := by
-    rw [← pow_add, e1]
-  have qE1' : Q ^ ((i + 1) ^ 2 + (a + 1) * (i + 1))
-      = Q ^ ((i + 1) ^ 2 + a * (i + 1)) * Q ^ (i + 1) := by
-    rw [← pow_add, e2]
-  rw [hG, hQ1, hQ0, qE1', qE1]
+  -- Split the extra factor from the longer product before expanding the Gaussian coefficient.
+  rw [Nat.add_sub_add_right, show a + (i + 1) = a + 1 + i by omega,
+    show M + 1 - i = M - i + 1 by omega, Finset.prod_range_succ', gaussBinom_succ_succ]
+  simp_rw [show ∀ t, a + i + 1 + (t + 1) = a + 1 + i + 1 + t by intro t; omega]
+  rw [show (i + 1) ^ 2 + (a + 1) * (i + 1) = (i + 1) ^ 2 + a * (i + 1) + (i + 1) by ring,
+    pow_add Q _ (i + 1),
+    show (i + 1) ^ 2 + a * (i + 1) = i ^ 2 + (a + 1) * i + (a + i + 1) by ring,
+    pow_add Q _ (a + i + 1)]
   ring
 
-/-- Key q-Chu–Vandermonde-type sum: `S(M, a) = 1` for all `M`, `a`. -/
+/-- Key q-Chu–Vandermonde-type sum: `S(M, a) = 1` for all `M`, `a`. The telescoping
+argument adapts `chuVander` in `MathlibExt.NumberTheory.InitialRepetitionsC8Prime`. -/
 private theorem rrChuVander {R : Type*} [CommRing R] (Q : R) (M a : ℕ) :
     (∑ i ∈ Finset.range (M + 1),
       Q ^ (i ^ 2 + a * i) * gaussBinom Q M i
         * ∏ t ∈ Finset.range (M - i), (1 - Q ^ (a + i + 1 + t))) = 1 := by
   induction M generalizing a with
-  | zero =>
-      rw [show (0 : ℕ) + 1 = 1 from rfl, Finset.sum_range_one]
-      have e0 : (0 : ℕ) ^ 2 + a * 0 = 0 := by ring
-      rw [e0]
-      simp
+  | zero => simp
   | succ M ih =>
-      rw [Finset.sum_range_succ']
-      have hR : (∑ i ∈ Finset.range (M + 1),
-            Q ^ ((i + 1) ^ 2 + a * (i + 1)) * gaussBinom Q (M + 1) (i + 1)
-              * ∏ t ∈ Finset.range (M + 1 - (i + 1)),
-                (1 - Q ^ (a + (i + 1) + 1 + t)))
-          = (∑ i ∈ Finset.range (M + 1),
-              Q ^ (i ^ 2 + (a + 1) * i) * gaussBinom Q M i
-                * ∏ t ∈ Finset.range (M - i), (1 - Q ^ ((a + 1) + i + 1 + t)))
-            + ∑ i ∈ Finset.range (M + 1),
-              ((Q ^ ((i + 1) ^ 2 + (a + 1) * (i + 1)) * gaussBinom Q M (i + 1)
-                * ∏ t ∈ Finset.range (M + 1 - (i + 1)),
-                  (1 - Q ^ (a + (i + 1) + 1 + t)))
-              - (Q ^ (i ^ 2 + (a + 1) * i) * gaussBinom Q M i
-                * ∏ t ∈ Finset.range (M + 1 - i), (1 - Q ^ (a + i + 1 + t)))) := by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl
-          (fun i hi => rrChuVander_term Q M a i (by
-            have hlt : i < M + 1 := Finset.mem_range.mp hi
-            omega))
-      have hB : (∑ i ∈ Finset.range (M + 1),
-            ((Q ^ ((i + 1) ^ 2 + (a + 1) * (i + 1)) * gaussBinom Q M (i + 1)
-              * ∏ t ∈ Finset.range (M + 1 - (i + 1)),
-                (1 - Q ^ (a + (i + 1) + 1 + t)))
-            - (Q ^ (i ^ 2 + (a + 1) * i) * gaussBinom Q M i
-              * ∏ t ∈ Finset.range (M + 1 - i), (1 - Q ^ (a + i + 1 + t)))))
-          = (Q ^ ((M + 1) ^ 2 + (a + 1) * (M + 1)) * gaussBinom Q M (M + 1)
-              * ∏ t ∈ Finset.range (M + 1 - (M + 1)),
-                (1 - Q ^ (a + (M + 1) + 1 + t)))
-            - (Q ^ ((0 : ℕ) ^ 2 + (a + 1) * 0) * gaussBinom Q M 0
-              * ∏ t ∈ Finset.range (M + 1 - 0), (1 - Q ^ (a + 0 + 1 + t))) :=
-        Finset.sum_range_sub
-          (fun k => Q ^ (k ^ 2 + (a + 1) * k) * gaussBinom Q M k
-            * ∏ t ∈ Finset.range (M + 1 - k), (1 - Q ^ (a + k + 1 + t))) (M + 1)
-      have hTop : Q ^ ((M + 1) ^ 2 + (a + 1) * (M + 1)) * gaussBinom Q M (M + 1)
-          * ∏ t ∈ Finset.range (M + 1 - (M + 1)),
-            (1 - Q ^ (a + (M + 1) + 1 + t)) = 0 := by
-        rw [gaussBinom_eq_zero_of_lt Q M (M + 1) (Nat.lt_succ_self M)]
-        simp
-      have hBot : Q ^ ((0 : ℕ) ^ 2 + (a + 1) * 0) * gaussBinom Q M 0
-          * ∏ t ∈ Finset.range (M + 1 - 0), (1 - Q ^ (a + 0 + 1 + t))
-          = Q ^ ((0 : ℕ) ^ 2 + a * 0) * gaussBinom Q (M + 1) 0
-            * ∏ t ∈ Finset.range (M + 1 - 0), (1 - Q ^ (a + 0 + 1 + t)) := by
-        have e0 : (0 : ℕ) ^ 2 + (a + 1) * 0 = (0 : ℕ) ^ 2 + a * 0 := by omega
-        rw [gaussBinom_zero_right, gaussBinom_zero_right, e0]
-      have hS := ih (a + 1)
-      rw [hR, hB, hTop, hBot, hS]
-      ring
+    rw [Finset.sum_range_succ', Finset.sum_congr rfl fun i hi =>
+      rrChuVander_term Q M a i (Nat.le_of_lt_succ (Finset.mem_range.mp hi)),
+      Finset.sum_add_distrib, ih (a + 1),
+      Finset.sum_range_sub (fun k => Q ^ (k ^ 2 + (a + 1) * k) * gaussBinom Q M k
+        * ∏ t ∈ Finset.range (M + 1 - k), (1 - Q ^ (a + k + 1 + t))) (M + 1)]
+    simp [gaussBinom_eq_zero_of_lt Q M _ M.lt_succ_self]
 
 /-! ## Bailey kernel notation and unit facts -/
 
@@ -615,102 +439,26 @@ private theorem rrBailey_kernel (r M : ℕ) :
     (∑ i ∈ Finset.range (M + 1),
       PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i * rrIp (2 * r + i))
     = PowerSeries.X ^ (r ^ 2) * rrIp M * rrIp (M + 2 * r) := by
-  have hX : PowerSeries.constantCoeff (PowerSeries.X : PowerSeries ℚ) = 0 :=
-    PowerSeries.constantCoeff_X
-  have hG : ∀ i ∈ Finset.range (M + 1),
-      gaussBinom (PowerSeries.X : PowerSeries ℚ) M i
-        = rrP M * rrIp i * rrIp (M - i) := by
-    intro i hi
-    have hiM : i ≤ M := by
-      have hlt : i < M + 1 := Finset.mem_range.mp hi
-      omega
-    have h := rrQBinom_eq_rrQPoch_mul_inv _ hX M i hiM
-    simp only [rrP, rrIp]
-    exact h
-  have hPi : ∀ i ∈ Finset.range (M + 1),
-      (∏ t ∈ Finset.range (M - i), (1 - PowerSeries.X ^ (2 * r + i + 1 + t)))
-      = rrP (M + 2 * r) * rrIp (2 * r + i) := by
-    intro i hi
-    have hiM : i ≤ M := by
-      have hlt : i < M + 1 := Finset.mem_range.mp hi
-      omega
-    have hM : (2 * r + i) + (M - i) = M + 2 * r := by omega
-    have hsplit := rrP_mul_tail (2 * r + i) (M - i)
-    rw [hM] at hsplit
-    have hbody : (∏ t ∈ Finset.range (M - i),
-          (1 - (PowerSeries.X : PowerSeries ℚ) ^ (((2 * r + i) + t) + 1)))
-        = ∏ t ∈ Finset.range (M - i),
-          (1 - (PowerSeries.X : PowerSeries ℚ) ^ (2 * r + i + 1 + t)) := by
-      apply Finset.prod_congr rfl
-      intro t _
-      have hexp : ((2 * r + i) + t) + 1 = 2 * r + i + 1 + t := by omega
-      rw [hexp]
-    rw [hbody] at hsplit
-    have hcancel : rrIp (2 * r + i) * rrP (2 * r + i) = 1 := rrIp_mul_P _
-    have e2 : (∏ t ∈ Finset.range (M - i),
-          (1 - PowerSeries.X ^ (2 * r + i + 1 + t)))
-        = rrIp (2 * r + i) * rrP (M + 2 * r) := by
-      have hmul : rrIp (2 * r + i) * (rrP (2 * r + i)
-          * ∏ t ∈ Finset.range (M - i), (1 - PowerSeries.X ^ (2 * r + i + 1 + t)))
-          = ∏ t ∈ Finset.range (M - i),
-            (1 - PowerSeries.X ^ (2 * r + i + 1 + t)) := by
-        rw [← mul_assoc, hcancel, one_mul]
-      rw [← hmul, hsplit]
-    rw [e2]
-    exact mul_comm _ _
-  have hper : ∀ i ∈ Finset.range (M + 1),
-      (PowerSeries.X ^ (i ^ 2 + (2 * r) * i) * gaussBinom PowerSeries.X M i
-        * ∏ t ∈ Finset.range (M - i), (1 - PowerSeries.X ^ ((2 * r) + i + 1 + t)))
-        * PowerSeries.X ^ (r ^ 2)
-      = (PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i * rrIp (2 * r + i))
-        * (rrP M * rrP (M + 2 * r)) := by
-    intro i hi
-    rw [hG i hi, hPi i hi]
-    have hexp : (r + i) ^ 2 = r ^ 2 + (i ^ 2 + 2 * r * i) := by ring
-    have qsplit : (PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-        = (PowerSeries.X : PowerSeries ℚ) ^ (r ^ 2)
-          * (PowerSeries.X : PowerSeries ℚ) ^ (i ^ 2 + 2 * r * i) := by
-      rw [← pow_add, hexp]
-    rw [qsplit]
-    ring
-  have hC0 : (∑ i ∈ Finset.range (M + 1),
-        PowerSeries.X ^ (i ^ 2 + (2 * r) * i) * gaussBinom PowerSeries.X M i
-          * ∏ t ∈ Finset.range (M - i),
-            (1 - (PowerSeries.X : PowerSeries ℚ) ^ ((2 * r) + i + 1 + t))) = 1 :=
-    rrChuVander (PowerSeries.X : PowerSeries ℚ) M (2 * r)
-  have h2 : (∑ i ∈ Finset.range (M + 1),
-        (PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i * rrIp (2 * r + i))
-          * (rrP M * rrP (M + 2 * r)))
-      = (∑ i ∈ Finset.range (M + 1),
-        (PowerSeries.X ^ (i ^ 2 + (2 * r) * i) * gaussBinom PowerSeries.X M i
-          * ∏ t ∈ Finset.range (M - i),
-            (1 - PowerSeries.X ^ ((2 * r) + i + 1 + t)))
-          * PowerSeries.X ^ (r ^ 2)) :=
-    Finset.sum_congr rfl (fun i hi => (hper i hi).symm)
-  have hfin : (∑ i ∈ Finset.range (M + 1),
-        PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i * rrIp (2 * r + i))
-        * (rrP M * rrP (M + 2 * r)) = PowerSeries.X ^ (r ^ 2) := by
-    rw [Finset.sum_mul, h2, ← Finset.sum_mul, hC0, one_mul]
-  have hKK : (rrP M * rrP (M + 2 * r)) * (rrIp M * rrIp (M + 2 * r)) = 1 := by
-    calc (rrP M * rrP (M + 2 * r)) * (rrIp M * rrIp (M + 2 * r))
-        = (rrP M * rrIp M) * (rrP (M + 2 * r) * rrIp (M + 2 * r)) := by
-          ring
-      _ = 1 := by
-          rw [rrP_mul_ip, rrP_mul_ip, mul_one]
-  have e1 : (∑ i ∈ Finset.range (M + 1),
-        PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i * rrIp (2 * r + i))
-      = (∑ i ∈ Finset.range (M + 1),
-          PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i
-            * rrIp (2 * r + i))
-        * ((rrP M * rrP (M + 2 * r)) * (rrIp M * rrIp (M + 2 * r))) := by
-    rw [hKK, mul_one]
-  have e2 : (∑ i ∈ Finset.range (M + 1),
-        PowerSeries.X ^ ((r + i) ^ 2) * rrIp (M - i) * rrIp i
-          * rrIp (2 * r + i))
-        * ((rrP M * rrP (M + 2 * r)) * (rrIp M * rrIp (M + 2 * r)))
-      = PowerSeries.X ^ (r ^ 2) * rrIp M * rrIp (M + 2 * r) := by
-    linear_combination hfin * (rrIp M * rrIp (M + 2 * r))
-  exact e1.trans e2
+  -- Multiply the Chu–Vandermonde sum by the right hand side and cancel term by term.
+  have hunit : rrP M * rrP (M + 2 * r) * (rrIp M * rrIp (M + 2 * r)) = 1 := by
+    rw [mul_mul_mul_comm, rrP_mul_ip, rrP_mul_ip, one_mul]
+  conv_rhs => rw [← one_mul (_ * rrIp (M + 2 * r)),
+    ← rrChuVander (PowerSeries.X : PowerSeries ℚ) M (2 * r), Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hiM := Nat.le_of_lt_succ (Finset.mem_range.mp hi)
+  have hbinom : gaussBinom (PowerSeries.X : PowerSeries ℚ) M i =
+      rrP M * rrIp i * rrIp (M - i) :=
+    rrQBinom_eq_rrQPoch_mul_inv _ PowerSeries.constantCoeff_X M i hiM
+  have htail : ∏ t ∈ Finset.range (M - i), (1 - PowerSeries.X ^ (2 * r + i + 1 + t)) =
+      rrIp (2 * r + i) * rrP (M + 2 * r) := by
+    have hs := rrP_mul_tail (2 * r + i) (M - i)
+    rw [show 2 * r + i + (M - i) = M + 2 * r by omega] at hs
+    rw [← hs, ← mul_assoc, rrIp_mul_P, one_mul]
+    exact Finset.prod_congr rfl fun t _ => by rw [Nat.add_right_comm _ 1 t]
+  rw [hbinom, htail, show (r + i) ^ 2 = r ^ 2 + (i ^ 2 + 2 * r * i) by ring,
+    pow_add PowerSeries.X (r ^ 2)]
+  conv_lhs => rw [← mul_one (_ * rrIp (2 * r + i)), ← hunit]
+  ac_rfl
 
 /-! ## Shared notation for the Bailey chain and products -/
 
@@ -775,7 +523,8 @@ private noncomputable def rrFB : PowerSeries ℚ :=
 
 /-! ## Bailey step -/
 
-/-- Bailey lemma step at `a = 1`, finite form. -/
+/-- Bailey lemma step at `a = 1`, finite form. The change of summation order adapts
+`baileyStep` in `MathlibExt.NumberTheory.InitialRepetitionsC8Prime` from `a = q` to `a = 1`. -/
 private theorem rrBailey_step (α β : ℕ → PowerSeries ℚ)
     (h : ∀ n, β n
       = ∑ r ∈ Finset.range (n + 1), α r * rrIp (n - r) * rrIp (n + r))
@@ -785,89 +534,19 @@ private theorem rrBailey_step (α β : ℕ → PowerSeries ℚ)
       = ∑ r ∈ Finset.range (n + 1),
         (PowerSeries.X : PowerSeries ℚ) ^ (r ^ 2) * α r * rrIp (n - r)
           * rrIp (n + r) := by
-  have hexpand : ∀ j ∈ Finset.range (n + 1),
-      (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * β j * rrIp (n - j)
-        = ∑ r ∈ Finset.range (j + 1),
-          (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-            * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j) := by
-    intro j _
-    rw [h j, Finset.mul_sum, Finset.sum_mul]
-  have hLHS : (∑ j ∈ Finset.range (n + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * β j * rrIp (n - j))
-      = ∑ j ∈ Finset.range (n + 1), ∑ r ∈ Finset.range (j + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-          * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j) :=
-    Finset.sum_congr rfl hexpand
-  have hmem : ∀ j r, (j ∈ Finset.range (n + 1) ∧ r ∈ Finset.range (j + 1))
-      ↔ (j ∈ Finset.Ico r (n + 1) ∧ r ∈ Finset.range (n + 1)) := by
-    intro j r
-    simp only [Finset.mem_range, Finset.mem_Ico]
-    constructor
-    · rintro ⟨hj, hr⟩
-      exact ⟨⟨by omega, hj⟩, by omega⟩
-    · rintro ⟨⟨hrj, hj⟩, _⟩
-      exact ⟨hj, by omega⟩
-  have hswap : (∑ j ∈ Finset.range (n + 1), ∑ r ∈ Finset.range (j + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-          * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j))
-      = ∑ r ∈ Finset.range (n + 1), ∑ j ∈ Finset.Ico r (n + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-          * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j) :=
-    Finset.sum_comm' hmem
-  have hIco : ∀ r ∈ Finset.range (n + 1),
-      (∑ j ∈ Finset.Ico r (n + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-          * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j))
-      = ∑ i ∈ Finset.range (n + 1 - r),
-        (PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-          * (α r * rrIp ((r + i) - r) * rrIp ((r + i) + r))
-          * rrIp (n - (r + i)) := by
-    intro r _
-    exact Finset.sum_Ico_eq_sum_range
-      (fun j => (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-        * (α r * rrIp (j - r) * rrIp (j + r)) * rrIp (n - j)) r (n + 1)
-  have hinner : ∀ r ∈ Finset.range (n + 1),
-      (∑ i ∈ Finset.range (n + 1 - r),
-        (PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-          * (α r * rrIp ((r + i) - r) * rrIp ((r + i) + r))
-          * rrIp (n - (r + i)))
-      = (PowerSeries.X : PowerSeries ℚ) ^ (r ^ 2) * α r * rrIp (n - r)
-        * rrIp (n + r) := by
-    intro r hr
-    have hrle : r ≤ n := by
-      have hlt : r < n + 1 := Finset.mem_range.mp hr
-      omega
-    have hM : n + 1 - r = (n - r) + 1 := by omega
-    rw [hM]
-    have hker := rrBailey_kernel r (n - r)
-    have hnr : (n - r) + 2 * r = n + r := by omega
-    rw [hnr] at hker
-    have hfactor : ∀ i ∈ Finset.range ((n - r) + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-          * (α r * rrIp ((r + i) - r) * rrIp ((r + i) + r))
-          * rrIp (n - (r + i))
-        = α r * (((PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-          * rrIp ((n - r) - i) * rrIp i * rrIp (2 * r + i))) := by
-      intro i hi
-      have hilt : i ≤ n - r := by
-        have hlt : i < (n - r) + 1 := Finset.mem_range.mp hi
-        omega
-      have h1 : (r + i) - r = i := by omega
-      have h2 : (r + i) + r = 2 * r + i := by omega
-      have h3 : n - (r + i) = (n - r) - i := by omega
-      rw [h1, h2, h3]
-      ring
-    rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum]
-    calc α r * (∑ i ∈ Finset.range ((n - r) + 1),
-            (PowerSeries.X : PowerSeries ℚ) ^ ((r + i) ^ 2)
-              * rrIp ((n - r) - i) * rrIp i * rrIp (2 * r + i))
-        = α r * ((PowerSeries.X : PowerSeries ℚ) ^ (r ^ 2) * rrIp (n - r)
-          * rrIp (n + r)) := by rw [hker]
-      _ = (PowerSeries.X : PowerSeries ℚ) ^ (r ^ 2) * α r * rrIp (n - r)
-          * rrIp (n + r) := by ring
-  rw [hLHS, hswap]
-  rw [Finset.sum_congr rfl hIco]
-  exact Finset.sum_congr rfl hinner
+  -- Sum first over j ≥ r, then shift j = r + i to expose the kernel.
+  simp_rw [h, Finset.mul_sum, Finset.sum_mul, ← Nat.Ico_zero_eq_range]
+  rw [← Finset.sum_Ico_Ico_comm, Nat.Ico_zero_eq_range]
+  refine Finset.sum_congr rfl fun r hr => ?_
+  have hrn := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
+  rw [Finset.sum_Ico_eq_sum_range, show n + 1 - r = n - r + 1 by omega]
+  have hk := rrBailey_kernel r (n - r)
+  rw [show n - r + 2 * r = n + r by omega] at hk
+  refine Eq.trans ?_ ((congrArg (· * α r) hk).trans (by ac_rfl))
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Nat.add_sub_cancel_left, show r + i + r = 2 * r + i by omega, ← Nat.sub_sub]
+  ac_rfl
 
 /-! ## folded finite Jacobi triple product, helpers -/
 
@@ -1157,7 +836,8 @@ private theorem rrFold_sum_eq (b d n : ℕ) (hc : 1 ≤ b + d) :
       omega
     exact rrFold_pair b d n (r + 1) hc (by omega) hrle
 
-/-- Folded finite Jacobi triple product. -/
+/-- Folded finite Jacobi triple product. For the reflected factors, compare
+`finite_triple_product` in `MathlibExt.NumberTheory.SaitoEtaProductNonnegativeOWR782Problem007`. -/
 private theorem rrSum_eps_mul_qBinom_eq_prod (c b n : ℕ) (hc : 1 ≤ c)
     (hbc : b ≤ c) :
     ∑ r ∈ Finset.range (n + 1),
@@ -1166,231 +846,31 @@ private theorem rrSum_eps_mul_qBinom_eq_prod (c b n : ℕ) (hc : 1 ≤ c)
         ((1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + c * i))
           * (1 - (PowerSeries.X : PowerSeries ℚ) ^ ((c - b) + c * i))) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hbc
-  have hsub : b + d - b = d := Nat.add_sub_cancel_left b d
-  rw [hsub]
-  have hQ0 : PowerSeries.constantCoeff (PowerSeries.X ^ (b + d) : PowerSeries ℚ)
-      = 0 := rrXpow_constCoeff _ (by omega)
-  set E : ℕ := b * n + (b + d) * (n.choose 2) + (b + d) * n * n with hEdef
-  set C0 : PowerSeries ℚ :=
-    (-1 : PowerSeries ℚ) ^ n * (PowerSeries.X : PowerSeries ℚ) ^ E with hCdef
-  have hRothe := rrRothe (PowerSeries.X ^ (b + d) : PowerSeries ℚ)
-    (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-    ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)) (2 * n)
-  have hProd : (∏ i ∈ Finset.range (2 * n),
-        ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-          + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-            * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ i))
-      = C0 * ∏ i ∈ Finset.range n,
-        ((1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i))
-          * (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i))) := by
-    have h2n : 2 * n = n + n := two_mul n
-    have hSplit : (∏ i ∈ Finset.range (2 * n),
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ i))
-        = (∏ i ∈ Finset.range n,
-            ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-              + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-                * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ i))
-          * ∏ i ∈ Finset.range n,
-            ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-              + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-                * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n + i)) := by
-      rw [h2n, Finset.prod_range_add]
-    have hRefl : (∏ i ∈ Finset.range n,
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ i))
-        = ∏ i ∈ Finset.range n,
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n - 1 - i)) := by
-      rw [← Finset.prod_range_reflect]
-    have hFact1 : ∀ i ∈ Finset.range n,
-        ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-          + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-            * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n - 1 - i))
-        = (-(PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n - 1 - i)))
-          * (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i)) := by
-      intro i hi
-      have hilt : i < n := Finset.mem_range.mp hi
-      have hle : i + 1 ≤ n := by omega
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
-      have hsub : i + 1 + k - 1 - i = k := by omega
-      rw [hsub]
-      have hQ : (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ k
-          = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * k) := by
-        rw [← pow_mul]
-      rw [hQ]
-      have hXbQ : (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-            * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * k)
-          = (-(PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * k)) := by
-        have h1 : (PowerSeries.X : PowerSeries ℚ) ^ b
-              * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * k)
-            = (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * k) := by
-          rw [← pow_add]
-        rw [neg_mul, h1]
-      rw [hXbQ]
-      have hexp : (b + d) * (i + 1 + k)
-          = (b + (b + d) * k) + (d + (b + d) * i) := by
-        ring
-      have hXcn : (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * (i + 1 + k))
-          = (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * k)
-            * (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i) := by
-        rw [hexp, pow_add]
-      rw [hXcn]
-      ring
-    have hFact2 : ∀ i ∈ Finset.range n,
-        ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-          + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-            * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n + i))
-        = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-          * (1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i)) := by
-      intro i _
-      have hQ : (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n + i)
-          = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * (n + i)) := by
-        rw [← pow_mul]
-      rw [hQ]
-      have hXbQ : (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-            * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * (n + i))
-          = -((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            * (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i)) := by
-        have h1 : (PowerSeries.X : PowerSeries ℚ) ^ b
-              * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * (n + i))
-            = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-              * (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i) := by
-          have e1 : b + (b + d) * (n + i)
-              = (b + d) * n + (b + (b + d) * i) := by ring
-          calc (PowerSeries.X : PowerSeries ℚ) ^ b
-                  * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * (n + i))
-              = (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n + i)) := by
-                rw [← pow_add]
-            _ = (PowerSeries.X : PowerSeries ℚ)
-                  ^ ((b + d) * n + (b + (b + d) * i)) := by rw [e1]
-            _ = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-                * (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i) := by
-                rw [pow_add]
-        rw [neg_mul, h1]
-      rw [hXbQ]
-      ring
-    have hFirst : (∏ i ∈ Finset.range n,
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n - 1 - i)))
-        = (∏ i ∈ Finset.range n,
-            (-(PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n - 1 - i))))
-          * ∏ i ∈ Finset.range n,
-            (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i)) := by
-      rw [Finset.prod_congr rfl hFact1, Finset.prod_mul_distrib]
-    have hSecond : (∏ i ∈ Finset.range n,
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (n + i)))
-        = (∏ _i ∈ Finset.range n,
-            (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n))
-          * ∏ i ∈ Finset.range n,
-            (1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i)) := by
-      rw [Finset.prod_congr rfl hFact2, Finset.prod_mul_distrib]
-    have hNeg : ∀ i ∈ Finset.range n,
-        (-(PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n - 1 - i)))
-        = (-1 : PowerSeries ℚ)
-          * (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n - 1 - i)) := by
-      intro i _
-      rw [neg_eq_neg_one_mul]
-    have hNegProd : (∏ i ∈ Finset.range n,
-          (-(PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * (n - 1 - i))))
-        = (-1 : PowerSeries ℚ) ^ n
-          * (PowerSeries.X : PowerSeries ℚ)
-            ^ (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i))) := by
-      rw [Finset.prod_congr rfl hNeg, Finset.prod_mul_distrib,
-        Finset.prod_const, Finset.card_range, Finset.prod_pow_eq_pow_sum]
-    have hConstProd : (∏ _i ∈ Finset.range n,
-          (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n))
-        = (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n * n) := by
-      rw [Finset.prod_const, Finset.card_range, ← pow_mul]
-    have hExpSum : (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-        + (b + d) * n * n = E := by
-      rw [hEdef]
-      have hsum1 : (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-          = b * n + (b + d) * (n.choose 2) := by
-        have h1 : (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-            = (∑ i ∈ Finset.range n, b)
-              + (b + d) * ∑ i ∈ Finset.range n, (n - 1 - i) := by
-          rw [Finset.sum_add_distrib, Finset.mul_sum]
-        have h2 : (∑ i ∈ Finset.range n, b) = b * n := by
-          rw [Finset.sum_const, Finset.card_range]
-          ring
-        have h3 : (∑ i ∈ Finset.range n, (n - 1 - i)) = n.choose 2 := by
-          have hR : (∑ i ∈ Finset.range n, (n - 1 - i))
-              = ∑ i ∈ Finset.range n, i := by
-            have := Finset.sum_range_reflect (fun j => j) n
-            simpa using this
-          rw [hR, rrSum_range_id_eq_choose]
-        rw [h1, h2, h3]
-      omega
-    have hCombine : (∏ i ∈ Finset.range (2 * n),
-          ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)
-            + (-(PowerSeries.X : PowerSeries ℚ) ^ b)
-              * (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ i))
-        = ((-1 : PowerSeries ℚ) ^ n
-            * (PowerSeries.X : PowerSeries ℚ)
-              ^ (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-            * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n * n))
-          * ((∏ i ∈ Finset.range n,
-              (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i)))
-            * ∏ i ∈ Finset.range n,
-              (1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i))) := by
-      rw [hSplit, hRefl, hFirst, hSecond, hNegProd, hConstProd]
-      ring
-    have hPow : (PowerSeries.X : PowerSeries ℚ)
-          ^ (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-          * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n * n)
-        = (PowerSeries.X : PowerSeries ℚ) ^ E := by
-      rw [← pow_add, hExpSum]
-    have hRHS : (∏ i ∈ Finset.range n,
-          (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i)))
-          * ∏ i ∈ Finset.range n,
-            (1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i))
-        = ∏ i ∈ Finset.range n,
-          ((1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i))
-            * (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i))) := by
-      rw [← Finset.prod_mul_distrib]
-      apply Finset.prod_congr rfl
-      intro i _
-      ring
-    have hC0Eq : (-1 : PowerSeries ℚ) ^ n
-          * (PowerSeries.X : PowerSeries ℚ)
-            ^ (∑ i ∈ Finset.range n, (b + (b + d) * (n - 1 - i)))
-          * (PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n * n) = C0 := by
-      rw [hCdef, mul_assoc, ← pow_add, hExpSum]
-    rw [hCombine, hC0Eq, hRHS]
-  have hSum : (∑ j ∈ Finset.range (2 * n + 1),
-        (PowerSeries.X ^ (b + d) : PowerSeries ℚ) ^ (j.choose 2)
-          * gaussBinom (PowerSeries.X ^ (b + d) : PowerSeries ℚ) (2 * n) j
-          * (-(PowerSeries.X : PowerSeries ℚ) ^ b) ^ j
-          * ((PowerSeries.X : PowerSeries ℚ) ^ ((b + d) * n)) ^ (2 * n - j))
-      = C0 * ∑ r ∈ Finset.range (n + 1),
-        rrEps (b + d) b r
-          * gaussBinom (PowerSeries.X ^ (b + d) : PowerSeries ℚ) (2 * n) (n + r) := by
-    rw [hCdef, hEdef]
-    exact rrFold_sum_eq b d n hc
-  have hCne : C0 ≠ 0 := by
-    simp only [hCdef]
-    apply mul_ne_zero
-    · apply pow_ne_zero
-      exact neg_ne_zero.mpr one_ne_zero
-    · apply pow_ne_zero
-      exact PowerSeries.X_ne_zero
-  have hEq : C0 * ∏ i ∈ Finset.range n,
-        ((1 - (PowerSeries.X : PowerSeries ℚ) ^ (b + (b + d) * i))
-          * (1 - (PowerSeries.X : PowerSeries ℚ) ^ (d + (b + d) * i)))
-      = C0 * ∑ r ∈ Finset.range (n + 1),
-        rrEps (b + d) b r
-          * gaussBinom (PowerSeries.X ^ (b + d) : PowerSeries ℚ) (2 * n) (n + r) := by
-    rw [← hProd, ← hSum]
-    exact hRothe
-  have hCancel := mul_left_cancel₀ hCne hEq
-  exact hCancel.symm
+  rw [Nat.add_sub_cancel_left]
+  let q := (PowerSeries.X : PowerSeries ℚ)
+  let f (i : ℕ) := q ^ ((b + d) * n) + -q ^ b * (q ^ (b + d)) ^ i
+  have hne : (-1 : PowerSeries ℚ) ^ n * q ^
+      (b * n + (b + d) * n.choose 2 + (b + d) * n * n) ≠ 0 :=
+    mul_ne_zero (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) (pow_ne_zero _ PowerSeries.X_ne_zero)
+  apply mul_left_cancel₀ hne
+  rw [← rrFold_sum_eq b d n hc, ← rrRothe, two_mul n]
+  -- Pair the reflected first half with the second half, including their common factors.
+  have scale : (-1 : PowerSeries ℚ) ^ n * q ^
+      (b * n + (b + d) * n.choose 2 + (b + d) * n * n) =
+      ∏ i ∈ Finset.range n, (-q ^ (b + (b + d) * (n - 1 - i)) * q ^ ((b + d) * n)) := by
+    rw [Finset.prod_mul_distrib, Finset.prod_neg, Finset.prod_pow_eq_pow_sum,
+      Finset.prod_const, Finset.card_range, Finset.sum_add_distrib, ← Finset.mul_sum,
+      Finset.sum_range_reflect (fun i => i), rrSum_range_id_eq_choose, Finset.sum_const,
+      Finset.card_range, smul_eq_mul, Nat.mul_comm n b, ← pow_mul,
+      mul_assoc ((-1 : PowerSeries ℚ) ^ n), ← pow_add]
+  rw [Finset.prod_range_add f, ← Finset.prod_range_reflect f n, scale,
+    ← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun i hi => ?_
+  have hi' := Finset.mem_range.mp hi
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (show i + 1 ≤ n from hi')
+  rw [show i + 1 + k - 1 - i = k by omega]
+  dsimp only [f, q]
+  ring
 
 /-! ## unit Bailey pair -/
 
@@ -1651,146 +1131,32 @@ public theorem rrTrunc_RR (n : ℕ) :
       ∑ r ∈ range (n + 1), if r = 0 then 1 else
         (-1) ^ r * (X ^ (5 * r.choose 2 + 2 * r) + X ^ (5 * r.choose 2 + 3 * r)) := by
   change _ ∣ rrP n * (∑ j ∈ range (n + 1), X ^ (j ^ 2) * rrIp j) - rrT n
-  have hFin := rrFinite_identity n
-  simp only [rrT]
-  have hPS : rrP n * (∑ k ∈ Finset.range (n + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (k ^ 2) * rrIp k)
-      = ∑ j ∈ Finset.range (n + 1),
-        rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j) := by
-    rw [Finset.mul_sum]
-  have hP2L : (rrP n * rrP n) * (∑ j ∈ Finset.range (n + 1),
-        (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp (n - j) * rrIp j)
-      = ∑ j ∈ Finset.range (n + 1),
-        (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-          * (rrP n * rrIp (n - j)) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
-  have hP2R : (rrP n * rrP n) * (∑ r ∈ Finset.range (n + 1),
-        rrTheta r * rrIp (n - r) * rrIp (n + r))
-      = ∑ r ∈ Finset.range (n + 1),
-        rrTheta r * ((rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r))) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro r _
-    ring
-  have hP2eq : (∑ j ∈ Finset.range (n + 1),
-        (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-          * (rrP n * rrIp (n - j)))
-      = ∑ r ∈ Finset.range (n + 1),
-        rrTheta r * ((rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r))) := by
-    have hMul : (rrP n * rrP n) * (∑ j ∈ Finset.range (n + 1),
-          (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp (n - j) * rrIp j)
-        = (rrP n * rrP n) * (∑ r ∈ Finset.range (n + 1),
-          rrTheta r * rrIp (n - r) * rrIp (n + r)) := by
-      rw [hFin]
-    rw [hP2L, hP2R] at hMul
-    exact hMul
-  have hleft : ∀ j ∈ Finset.range (n + 1),
-      (PowerSeries.X : PowerSeries ℚ) ^ (n + 1)
-        ∣ (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-          - (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-            * (rrP n * rrIp (n - j)) := by
-    intro j hj
-    have hjle : j ≤ n := by
-      have hlt : j < n + 1 := Finset.mem_range.mp hj
-      omega
-    have hmin : min n (n - j) = n - j := Nat.min_eq_right (Nat.sub_le n j)
-    have hg : (PowerSeries.X : PowerSeries ℚ) ^ (n - j + 1)
-        ∣ rrP n * rrIp (n - j) - 1 := by
-      have h0 := rrXpow_dvd_qPoch_mul_inv_sub_one 1 n (n - j) (by omega)
-      have hQ1 : (PowerSeries.X ^ 1 : PowerSeries ℚ) = PowerSeries.X :=
-        pow_one _
-      have hmin1 : 1 * (min n (n - j) + 1) = n - j + 1 := by
-        rw [hmin, one_mul]
-      rw [hmin1, hQ1] at h0
-      simpa only [rrP, rrIp] using h0
-    have hf : (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2)
-        ∣ rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j) := by
-      have hfac : rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j)
-          = (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * (rrP n * rrIp j) := by
-        ring
-      rw [hfac]
-      exact dvd_mul_right _ _
-    have hj2 : j ≤ j ^ 2 := by
-      rcases Nat.eq_zero_or_pos j with rfl | hjpos
-      · simp
-      · calc j = j * 1 := (mul_one _).symm
-          _ ≤ j * j := Nat.mul_le_mul (le_refl _) (by omega)
-          _ = j ^ 2 := (pow_two _).symm
-    have hle : n + 1 ≤ j ^ 2 + (n - j + 1) := by omega
-    have hmain := rrDvd_mul_sub (j ^ 2) (n - j + 1)
-      (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-      (rrP n * rrIp (n - j)) hf hg
-    have hpow : (PowerSeries.X : PowerSeries ℚ) ^ (n + 1)
-        ∣ (PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2 + (n - j + 1)) :=
-      pow_dvd_pow _ hle
-    have hneg : (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-          - (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-            * (rrP n * rrIp (n - j))
-        = -((rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-            * (rrP n * rrIp (n - j))
-          - (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))) := by
-      ring
-    rw [hneg]
-    exact dvd_neg.mpr (dvd_trans hpow hmain)
-  have hright : ∀ r ∈ Finset.range (n + 1),
-      (PowerSeries.X : PowerSeries ℚ) ^ (n + 1)
-        ∣ rrTheta r * ((rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r)))
-          - rrTheta r := by
-    intro r hr
-    have hrle : r ≤ n := by
-      have hlt : r < n + 1 := Finset.mem_range.mp hr
-      omega
-    have hminC : min n (n - r) = n - r := Nat.min_eq_right (Nat.sub_le n r)
-    have hC : (PowerSeries.X : PowerSeries ℚ) ^ (n - r + 1)
-        ∣ rrP n * rrIp (n - r) - 1 := by
-      have h0 := rrXpow_dvd_qPoch_mul_inv_sub_one 1 n (n - r) (by omega)
-      have hQ1 : (PowerSeries.X ^ 1 : PowerSeries ℚ) = PowerSeries.X :=
-        pow_one _
-      have hmin1 : 1 * (min n (n - r) + 1) = n - r + 1 := by
-        rw [hminC, one_mul]
-      rw [hmin1, hQ1] at h0
-      simpa only [rrP, rrIp] using h0
-    have hminD : min n (n + r) = n := Nat.min_eq_left (Nat.le_add_right n r)
-    have hD : (PowerSeries.X : PowerSeries ℚ) ^ (n + 1)
-        ∣ rrP n * rrIp (n + r) - 1 := by
-      have h0 := rrXpow_dvd_qPoch_mul_inv_sub_one 1 n (n + r) (by omega)
-      have hQ1 : (PowerSeries.X ^ 1 : PowerSeries ℚ) = PowerSeries.X :=
-        pow_one _
-      have hmin1 : 1 * (min n (n + r) + 1) = n + 1 := by
-        rw [hminD, one_mul]
-      rw [hmin1, hQ1] at h0
-      simpa only [rrP, rrIp] using h0
-    have hmain := rrDvd_theta_mul_sub r n hrle
-      (rrP n * rrIp (n - r)) (rrP n * rrIp (n + r)) hC hD
-    have hgoal : rrTheta r * ((rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r)))
-          - rrTheta r
-        = rrTheta r * (rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r))
-          - rrTheta r := by ring
-    rw [hgoal]
-    exact hmain
-  have hsum : (∑ j ∈ Finset.range (n + 1),
-        rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-      - ∑ r ∈ Finset.range (n + 1), rrTheta r
-      = (∑ j ∈ Finset.range (n + 1),
-          ((rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-            - (rrP n * ((PowerSeries.X : PowerSeries ℚ) ^ (j ^ 2) * rrIp j))
-              * (rrP n * rrIp (n - j))))
-        + (∑ r ∈ Finset.range (n + 1),
-          (rrTheta r * ((rrP n * rrIp (n - r)) * (rrP n * rrIp (n + r)))
-            - rrTheta r)) := by
-    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib]
-    linear_combination hP2eq
-  rw [hPS, hsum]
+  have ratio (a b : ℕ) (hab : min n a = b) :
+      X ^ (b + 1) ∣ rrP n * rrIp a - 1 := by
+    simpa only [hab, one_mul, pow_one, rrP, rrIp] using
+      rrXpow_dvd_qPoch_mul_inv_sub_one 1 n a le_rfl
+  -- Compare both sides with the finite identity multiplied by the square of the Pochhammer.
+  let middle := rrP n * rrP n * ∑ j ∈ range (n + 1), X ^ (j ^ 2) * rrIp (n - j) * rrIp j
+  rw [← sub_add_sub_cancel _ middle (rrT n)]
   apply dvd_add
-  · apply Finset.dvd_sum
-    intro j hj
-    exact hleft j hj
-  · apply Finset.dvd_sum
-    intro r hr
-    exact hright r hr
+  · dsimp only [middle]
+    rw [mul_sum, mul_sum, ← sum_sub_distrib]
+    refine dvd_sum fun j hj => ?_
+    have hjn := Nat.le_of_lt_succ (mem_range.mp hj)
+    have hf : X ^ j ∣ rrP n * (X ^ (j ^ 2) * rrIp j) :=
+      dvd_mul_of_dvd_right (dvd_mul_of_dvd_left (pow_dvd_pow _ (Nat.le_self_pow two_ne_zero j)) _) _
+    have hd := rrDvd_mul_sub j (n - j + 1) _ _ hf (ratio (n - j) _ (min_eq_right (Nat.sub_le n j)))
+    rw [show j + (n - j + 1) = n + 1 by omega] at hd
+    rw [← neg_sub, dvd_neg]
+    convert hd using 2
+    ac_rfl
+  · dsimp only [middle]
+    rw [rrFinite_identity, rrT, mul_sum, ← sum_sub_distrib]
+    refine dvd_sum fun r hr => ?_
+    have hrn := Nat.le_of_lt_succ (mem_range.mp hr)
+    convert rrDvd_theta_mul_sub r n hrn _ _ (ratio (n - r) _ (min_eq_right (Nat.sub_le n r)))
+      (ratio (n + r) _ (min_eq_left (Nat.le_add_right n r))) using 2
+    ac_rfl
 
 /-- Truncation of the `q^5` Jacobi triple product. -/
 private theorem rrTrunc_JTP (n : ℕ) :
