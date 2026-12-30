@@ -12,7 +12,8 @@ public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDe
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.NumberTheory.Chebyshev
 import MathlibExt.NumberTheory.PrimeCounting.ThetaLogLog
-import MathlibExt.NumberTheory.PrimeCounting.ThetaLogPower
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import MathlibExt.NumberTheory.PrimeCounting.TwoTermPrimeCount
 import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 import MathlibExt.Analysis.LaplaceTransform.NewmanTauberian
@@ -143,22 +144,41 @@ private lemma bound_integral {f : ℝ → ℝ} {C a b : ℝ} (hc : 0 < C) (ha : 
   simp only [div_eq_mul_inv]
   linarith [show 0 ≤ C * (b ^ 2)⁻¹ by positivity, show 0 ≤ C * (a ^ 2)⁻¹ by positivity]
 
-private lemma err_bound : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, |err T| ≤ C / T ^ 2 := by
-  obtain ⟨C, hc, h⟩ := ThetaEstimate.normalizedThetaError_bound
+private lemma bound_tail (n : ℕ) {f : ℝ → ℝ} {C a b : ℝ} (hc : 0 < C) (ha : 1 ≤ a) (hab : a ≤ b)
+    (hi : IntervalIntegrable f volume a b)
+    (hf : ∀ t ∈ Icc a b, |f t| ≤ C / t ^ (n + 3)) :
+    |∫ t in a..b, f t| ≤ C / a ^ n := by
+  have hp := zero_lt_one.trans_le ha
+  refine le_trans (bound_integral (C := C / a ^ n) (by positivity) hp hab hi ?_)
+    (div_le_self (by positivity) (one_le_pow₀ ha))
+  intro t ht
+  rw [show C / a ^ n / t ^ 3 = C / (a ^ n * t ^ 3) by ring]
+  refine (hf t ht).trans ?_
+  rw [pow_add]
+  have ht0 := hp.trans_le ht.1
+  gcongr
+  exact ht.1
+
+private lemma err_bound (n : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop, |err T| ≤ C / T ^ n := by
+  obtain ⟨C, hc, h⟩ := theta_exp_error (n + 3)
   obtain ⟨N, hn⟩ := eventually_atTop.1 h
+  have he (t : ℝ) (ht : N ≤ t) : |normalizedThetaError t| ≤ C / t ^ (n + 3) := by
+    rw [normalizedThetaError, exp_neg, ← div_eq_mul_inv, div_sub_one (exp_pos _).ne',
+      abs_div, abs_of_pos (exp_pos _), div_le_iff₀ (exp_pos _)]
+    exact (hn t ht).trans_eq (by ring)
   refine ⟨2 * C, by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop N, eventually_ge_atTop 1] with T hN ht
   have hp : 0 < T := by linarith
   rw [err_eq hp.le]
   refine (abs_add_le _ _).trans ?_
-  rw [show 2 * C / T ^ 2 = C / T ^ 2 + C / T ^ 2 by ring]
-  refine add_le_add ((hn T hN).trans (by gcongr; norm_num)) ?_
+  rw [show 2 * C / T ^ n = C / T ^ n + C / T ^ n by ring]
+  refine add_le_add ((he T hN).trans (by gcongr; omega)) ?_
   rw [abs_sub_comm]
   apply le_of_tendsto (limit.sub_const _).abs
   filter_upwards [eventually_ge_atTop T] with U hu
   rw [intervalIntegral.integral_interval_sub_left (ThetaEstimate.integrableH 0 U)
     (ThetaEstimate.integrableH 0 T)]
-  exact bound_integral hc hp hu (ThetaEstimate.integrableH _ _) fun t h => hn t (hN.trans h.1)
+  exact bound_tail n hc ht hu (ThetaEstimate.integrableH _ _) fun t h => he t (hN.trans h.1)
 
 private lemma formula {s H : ℝ} (hs : s < log 2) (hle : s ≤ H)
     {g g' G : ℝ → ℝ} (hd : ∀ t ∈ Icc s H, HasDerivAt g (g' t) t)
@@ -211,9 +231,9 @@ private lemma recip_eq {H : ℝ} (hh : 1 / 2 ≤ H) :
     field_simp
   rw [e, h]; unfold tail; ring
 
-private lemma recip_bound : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
-    |recip T - log T - meisselMertensConstant| ≤ C / T ^ 2 := by
-  obtain ⟨C, hc, h⟩ := err_bound
+private lemma recip_bound (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+    |recip T - log T - meisselMertensConstant| ≤ C / T ^ k := by
+  obtain ⟨C, hc, h⟩ := err_bound (k + 3)
   obtain ⟨N, hn⟩ := eventually_atTop.1 h
   refine ⟨3 * C, by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop N, eventually_ge_atTop 1] with T hN ht
@@ -231,38 +251,51 @@ private lemma recip_bound : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
   have ht' : 1 / 2 ≤ T := by linarith
   have hu' := ht'.trans hU
   have hi := (tail_int hu').symm.trans (tail_int ht')
-  have htail := bound_integral hc hp hU hi.symm (fun t h => by
+  have htail := bound_tail k hc ht hU hi.symm (fun t h => by
     have h1 := ht.trans h.1
     have h2 : 0 < t := hp.trans_le h.1
     rw [tail, abs_mul, abs_div, abs_neg, abs_one, abs_of_pos (by positivity : 0 < t ^ 2)]
-    calc
-      _ ≤ C / t ^ 2 * (1 / t ^ 2) := by gcongr; exact hn t (hN.trans h.1)
-      _ = C / t ^ 4 := by ring
-      _ ≤ C / t ^ 3 := by gcongr; norm_num)
-  have he (t : ℝ) (h : T ≤ t) : |err t / t| ≤ C / T ^ 2 := by
+    exact (mul_le_of_le_one_right (abs_nonneg _) (one_div_le_one_div_of_le zero_lt_one
+      (one_le_pow₀ h1) |>.trans_eq one_div_one)).trans (hn t (hN.trans h.1)))
+  have he (t : ℝ) (h : T ≤ t) : |err t / t| ≤ C / T ^ k := by
     rw [abs_div, abs_of_pos (hp.trans_le h)]
     exact (div_le_self (abs_nonneg _) (ht.trans h)).trans
-      ((hn _ (hN.trans h)).trans (by gcongr))
+      ((hn _ (hN.trans h)).trans (div_le_div_of_nonneg_left hc.le (by positivity)
+        ((pow_le_pow_left₀ hp.le h k).trans (pow_le_pow_right₀ (ht.trans h) (by omega)))))
   rw [← intervalIntegral.integral_interval_sub_left (tail_int hu') (tail_int ht')] at htail
-  rw [recip_eq ht', recip_eq hu', abs_le, show 3 * C / T ^ 2 = 3 * (C / T ^ 2) by ring]
+  rw [recip_eq ht', recip_eq hu', abs_le, show 3 * C / T ^ k = 3 * (C / T ^ k) by ring]
   constructor <;> linarith [abs_le.mp htail, abs_le.mp (he T le_rfl), abs_le.mp (he U hU)]
 
-private lemma err_integral_bound : ∃ D : ℝ, 0 < D ∧ ∀ᶠ H : ℝ in atTop,
-    (∫ t in (0 : ℝ)..H, |err t|) ≤ D := by
-  obtain ⟨C, hc, h⟩ := err_bound
+private noncomputable def moment (i : ℕ) (t : ℝ) := err t * t ^ i
+
+private lemma moment_int (i : ℕ) (a b : ℝ) : IntervalIntegrable (moment i) volume a b :=
+  (err_integrable a b).mul_continuousOn (continuousOn_id.pow i)
+
+private lemma moment_decay (i n : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ t : ℝ in atTop,
+    |moment i t| ≤ C / t ^ n := by
+  obtain ⟨C, hc, h⟩ := err_bound (n + i)
+  refine ⟨C, hc, ?_⟩
+  filter_upwards [h, eventually_gt_atTop 0] with t he ht
+  rw [moment, abs_mul, abs_of_pos (pow_pos ht i)]
+  rw [pow_add] at he
+  exact (mul_le_mul_of_nonneg_right he (pow_nonneg ht.le i)).trans_eq (by field_simp)
+
+private lemma moment_bound (i : ℕ) : ∃ D : ℝ, 0 < D ∧ ∀ᶠ H : ℝ in atTop,
+    (∫ t in (0 : ℝ)..H, |moment i t|) ≤ D := by
+  obtain ⟨C, hc, h⟩ := moment_decay i 2
   obtain ⟨a, ha⟩ := eventually_atTop.1 ((eventually_ge_atTop (1 : ℝ)).and h)
   have hp : 0 < a := zero_lt_one.trans_le (ha a le_rfl).1
-  refine ⟨|(∫ t in (0 : ℝ)..a, |err t|)| + C / a, by positivity, ?_⟩
+  refine ⟨|(∫ t in (0 : ℝ)..a, |moment i t|)| + C / a, by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop a] with H hH
   have ht (t : ℝ) (ht : t ∈ uIcc a H) : 0 < t := by
     rw [uIcc_of_le hH] at ht; exact hp.trans_le ht.1
   have hi : IntervalIntegrable (fun t => C / t ^ 2) volume a H :=
     (continuousOn_const.div (continuousOn_id.pow 2) (fun t h =>
       pow_ne_zero _ (ht t h).ne')).intervalIntegrable
-  rw [← intervalIntegral.integral_add_adjacent_intervals (err_integrable 0 a).abs
-    (err_integrable a H).abs]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (moment_int i 0 a).abs
+    (moment_int i a H).abs]
   refine add_le_add (le_abs_self _) ((intervalIntegral.integral_mono_on hH
-    (err_integrable a H).abs hi (fun t h => (ha t h.1).2)).trans ?_)
+    (moment_int i a H).abs hi (fun t h => (ha t h.1).2)).trans ?_)
   have he : (∫ t in a..H, C / t ^ 2) = -C / H - -C / a := by
     apply intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => -C / t) _ hi
     intro t h
@@ -271,12 +304,30 @@ private lemma err_integral_bound : ∃ D : ℝ, 0 < D ∧ ∀ᶠ H : ℝ in atTo
   rw [he, neg_div, neg_div, sub_neg_eq_add]
   exact add_le_of_nonpos_left (neg_nonpos.mpr (div_nonneg hc.le (hp.le.trans hH)))
 
+private lemma moment_limit (i n : ℕ) : ∃ L C : ℝ, 0 < C ∧ ∀ᶠ H : ℝ in atTop,
+    |(∫ t in (0 : ℝ)..H, moment i t) - L| ≤ C / H ^ n := by
+  obtain ⟨D, _, hd⟩ := moment_bound i
+  have hi : IntegrableOn (moment i) (Ioi 0) := by
+    apply integrableOn_Ioi_of_intervalIntegral_norm_bounded D 0
+      (fun b => (moment_int i 0 b).1) tendsto_id
+    simpa only [Real.norm_eq_abs, id] using hd
+  have hl := intervalIntegral_tendsto_integral_Ioi 0 hi tendsto_id
+  obtain ⟨C, hc, h⟩ := moment_decay i (n + 3)
+  obtain ⟨N, hn⟩ := eventually_atTop.1 h
+  refine ⟨∫ t in Ioi (0 : ℝ), moment i t, C, hc, ?_⟩
+  filter_upwards [eventually_ge_atTop N, eventually_ge_atTop 1] with H hN hH
+  rw [abs_sub_comm]
+  apply le_of_tendsto (hl.sub_const _).abs
+  filter_upwards [eventually_ge_atTop H] with U hu
+  rw [id, intervalIntegral.integral_interval_sub_left (moment_int i 0 U) (moment_int i 0 H)]
+  exact bound_tail n hc hH hu (moment_int i H U) fun t ht => hn t (hN.trans ht.1)
+
 /-- There exists a real constant `C > 0` such that for all sufficiently large real `H`,
 the sum of `1/p` over primes `p ≤ exp H` differs from `log H` plus the Meissel–Mertens
 constant by at most `C / H²`. -/
 public theorem reciprocal_estimate : ∃ C : ℝ, 0 < C ∧ ∀ᶠ H : ℝ in atTop,
     |(∑ p ∈ Nat.primesLE ⌊exp H⌋₊, (1 : ℝ) / p) - log H - meisselMertensConstant| ≤ C / H ^ 2 :=
-  recip_bound
+  recip_bound 2
 
 /-- There exists a real constant `C > 0` such that for all sufficiently large real `H` the
 following estimate holds uniformly in `g g' G : ℝ → ℝ` and real `K ≥ 0`. Suppose that at every
@@ -293,8 +344,9 @@ public theorem weighted_estimate : ∃ C : ℝ, 0 < C ∧ ∀ᶠ H : ℝ in atTo
       (G H - G 0 + (-eulerMascheroniConstant -
         ∑' p : Nat.Primes, log (p : ℕ) / (((p : ℕ) : ℝ) * (((p : ℕ) : ℝ) - 1))) * g 0)| ≤
       C * (|g H| / H ^ 2 + K) := by
-  obtain ⟨A, ha, he⟩ := err_bound
-  obtain ⟨D, hd, hi⟩ := err_integral_bound
+  obtain ⟨A, ha, he⟩ := err_bound 2
+  obtain ⟨D, hd, hi⟩ := moment_bound 0
+  simp only [moment, pow_zero, mul_one] at hi
   refine ⟨max A D, lt_max_of_lt_left ha, ?_⟩
   filter_upwards [he, hi, eventually_gt_atTop 0] with H hH hI hp g g' G K hk hg hc hG hK
   have hj := (err_integrable 0 H).mul_continuousOn (by rwa [uIcc_of_le hp.le] :
@@ -313,5 +365,205 @@ public theorem weighted_estimate : ∃ C : ℝ, 0 < C ∧ ∀ᶠ H : ℝ in atTo
   rw [abs_mul, show max A D * (|g H| / H ^ 2) = max A D / H ^ 2 * |g H| by ring]
   exact mul_le_mul_of_nonneg_right (hH.trans
     (div_le_div_of_nonneg_right (le_max_left _ _) (sq_nonneg _))) (abs_nonneg _)
+
+/-! ### Reciprocal weights on the lower half of the logarithmic range -/
+
+open Polynomial
+
+private noncomputable def W (k : ℕ) (z : ℝ) := ((1 - z)⁻¹) ^ k
+
+private lemma W_step (k : ℕ) {z : ℝ} (hz : z < 1) :
+    W (k + 1) z = W k z + z * W (k + 1) z := by
+  have h : 1 - z ≠ 0 := by linarith
+  unfold W
+  rw [pow_succ]
+  field_simp
+  ring
+
+private lemma half_le {T t : ℝ} (hT : 0 < T) (ht : t ∈ Icc 0 (T / 2)) : t / T ≤ 1 / 2 :=
+  (div_le_iff₀ hT).mpr (by linarith [ht.2])
+
+private lemma cont_W (k : ℕ) {T : ℝ} (hT : 0 < T) :
+    ContinuousOn (fun t => W k (t / T)) (Icc 0 (T / 2)) := by
+  unfold W
+  apply ContinuousOn.pow
+  apply ContinuousOn.inv₀ (by fun_prop)
+  exact fun t ht => by linarith [half_le hT ht]
+
+private noncomputable def weightedMoment (k i : ℕ) (T : ℝ) :=
+  ∫ t in (0 : ℝ)..T / 2, moment i t * W k (t / T)
+
+private lemma weightedMoment_int (k i : ℕ) {T : ℝ} (hT : 0 < T) :
+    IntervalIntegrable (fun t => moment i t * W k (t / T)) volume 0 (T / 2) := by
+  apply (moment_int i _ _).mul_continuousOn
+  rw [uIcc_of_le (by positivity : 0 ≤ T / 2)]
+  exact cont_W k hT
+
+private lemma weightedMoment_step (k i : ℕ) {T : ℝ} (hT : 0 < T) :
+    weightedMoment (k + 1) i T =
+      weightedMoment k i T + weightedMoment (k + 1) (i + 1) T / T := by
+  unfold weightedMoment
+  rw [← intervalIntegral.integral_div, ← intervalIntegral.integral_add
+    (weightedMoment_int k i hT) ((weightedMoment_int (k + 1) (i + 1) hT).div_const T)]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  rw [uIcc_of_le (by positivity : 0 ≤ T / 2)] at ht
+  conv_lhs => dsimp only; rw [W_step k (z := t / T) (by linarith [half_le hT ht])]
+  simp only [moment, pow_succ]
+  ring
+
+private lemma weightedMoment_bound (k i : ℕ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ T : ℝ in atTop, |weightedMoment k i T| ≤ D := by
+  obtain ⟨D, hd, h⟩ := moment_bound i
+  have hh : Tendsto (fun T : ℝ => T / 2) atTop atTop := tendsto_id.atTop_div_const (by norm_num)
+  refine ⟨D * 2 ^ k, by positivity, ?_⟩
+  filter_upwards [hh.eventually h, eventually_gt_atTop 0] with T hi ht
+  have hp : 0 ≤ T / 2 := by positivity
+  refine (intervalIntegral.abs_integral_le_integral_abs hp).trans ?_
+  apply le_trans (intervalIntegral.integral_mono_on hp (weightedMoment_int k i ht).abs
+    ((moment_int i _ _).abs.mul_const (2 ^ k)) ?_)
+  · rw [intervalIntegral.integral_mul_const]
+    gcongr
+  intro t h
+  have hz : 1 / 2 ≤ 1 - t / T := by linarith [half_le ht h]
+  rw [abs_mul, W, abs_pow, abs_inv, abs_of_pos (by linarith : 0 < 1 - t / T)]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+    (by simpa using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 2) hz) k) (abs_nonneg _)
+
+-- Dividing by T in the recurrence pays for the extra moment in its second term.
+private lemma weightedMoment_expansion (n k i : ℕ) :
+    ∃ (P : ℝ[X]) (D : ℝ), 0 < D ∧ ∀ᶠ T : ℝ in atTop,
+      |weightedMoment k i T - P.eval T⁻¹| ≤ D / T ^ n := by
+  induction n generalizing k i with
+  | zero =>
+    obtain ⟨D, hd, h⟩ := weightedMoment_bound k i
+    exact ⟨0, D, hd, by simpa using h⟩
+  | succ n ih =>
+    induction k with
+    | zero =>
+      obtain ⟨L, D, hd, h⟩ := moment_limit i (n + 1)
+      have hh : Tendsto (fun T : ℝ => T / 2) atTop atTop :=
+        tendsto_id.atTop_div_const (by norm_num)
+      refine ⟨C L, D * 2 ^ (n + 1), by positivity, ?_⟩
+      filter_upwards [hh.eventually h] with T ht
+      simp only [weightedMoment, W, pow_zero, mul_one, eval_C]
+      exact ht.trans_eq (by rw [div_pow, div_div_eq_mul_div])
+    | succ k hk =>
+      obtain ⟨P, A, ha, hp⟩ := hk
+      obtain ⟨Q, B, hb, hq⟩ := ih (k + 1) (i + 1)
+      refine ⟨P + X * Q, A + B, by positivity, ?_⟩
+      filter_upwards [hp, hq, eventually_gt_atTop 0] with T hP hQ ht
+      rw [weightedMoment_step k i ht, eval_add, eval_mul, eval_X]
+      rw [show ∀ a b c d : ℝ, a + b / T - (c + T⁻¹ * d) =
+        (a - c) + (b - d) / T from fun a b c d => by ring]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_div, abs_of_pos ht, add_div, pow_succ]
+      exact add_le_add (by simpa only [pow_succ] using hP)
+        ((div_le_div_of_nonneg_right hQ ht.le).trans_eq (by ring))
+
+private lemma deriv_W (k : ℕ) {T t : ℝ} (hT : 0 < T) (ht : t ∈ Icc 0 (T / 2)) :
+    HasDerivAt (fun s => W (k + 1) (s / T)) (((k : ℝ) + 1) / T * W (k + 2) (t / T)) t := by
+  have hz : 1 - t / T ≠ 0 := by linarith [half_le hT ht]
+  have hd := (((hasDerivAt_id' t).div_const T).const_sub (1 : ℝ)).fun_inv hz
+  unfold W
+  convert hd.fun_pow (k + 1) using 1
+  rw [Nat.add_sub_cancel, pow_succ _ (k + 1), pow_succ _ k]
+  push_cast
+  simp only [div_eq_mul_inv, ← inv_pow]
+  ring
+
+private noncomputable def reciprocalWeight (k : ℕ) (T : ℝ) :=
+  ∑ p ∈ Nat.primesLE ⌊exp (T / 2)⌋₊, W k (log p / T) / p
+
+private lemma reciprocalWeight_step (k : ℕ) {T : ℝ} (hT : 0 < T) :
+    reciprocalWeight (k + 1) T = reciprocalWeight k T +
+      (∫ z in (0 : ℝ)..1 / 2, W (k + 1) z) + offset / T +
+      err (T / 2) * W (k + 1) (1 / 2) / T -
+      ((k : ℝ) + 1) * weightedMoment (k + 2) 0 T / T ^ 2 := by
+  let g (t : ℝ) := W (k + 1) (t / T)
+  let G (u : ℝ) := ∫ t in (0 : ℝ)..u, g t
+  have hG (t : ℝ) (ht : t ∈ Icc 0 (T / 2)) : HasDerivAt G (g t) t := by
+    refine intervalIntegral.integral_hasDerivAt_right ?_ ?_ (deriv_W k hT ht).continuousAt
+    · exact ((cont_W (k + 1) hT).mono
+        (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+    · have hm : Measurable g := by unfold g W; fun_prop
+      exact hm.aestronglyMeasurable.stronglyMeasurableAtFilter
+  have h := formula (log_pos (by norm_num)) (by positivity : 0 ≤ T / 2)
+    (fun t ht => deriv_W k hT ht) (continuousOn_const.mul (cont_W (k + 2) hT)) hG
+  have he : reciprocalWeight (k + 1) T = reciprocalWeight k T +
+      (∑ p ∈ Nat.primesLE ⌊exp (T / 2)⌋₊, log p / p * W (k + 1) (log p / T)) / T := by
+    rw [reciprocalWeight, reciprocalWeight, Finset.sum_div, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun p hpr => ?_
+    obtain ⟨hle, hp⟩ := Nat.mem_primesLE.mp hpr
+    have h₀ : (0 : ℝ) < p := by exact_mod_cast hp.pos
+    have hl := (log_le_iff_le_exp h₀).mpr ((Nat.le_floor_iff (exp_pos _).le).mp hle)
+    have hz : log p / T < 1 := (div_lt_one hT).mpr (by linarith)
+    conv_lhs => rw [W_step k hz]
+    ring
+  have hhalf : T / 2 / T = 1 / 2 := by field_simp
+  have hG' : G (T / 2) = T * ∫ z in (0 : ℝ)..1 / 2, W (k + 1) z := by
+    unfold G g
+    rw [intervalIntegral.integral_comp_div _ hT.ne', zero_div, hhalf, smul_eq_mul]
+  have hi : (∫ t in (0 : ℝ)..T / 2, err t * (((k : ℝ) + 1) / T * W (k + 2) (t / T))) =
+      ((k : ℝ) + 1) / T * weightedMoment (k + 2) 0 T := by
+    rw [weightedMoment, ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro t _
+    simp only [moment, pow_zero, mul_one]
+    ring
+  rw [he, h, hi, hG', show G 0 = 0 by simp [G], hhalf, zero_div,
+    show W (k + 1) 0 = 1 by simp [W]]
+  field_simp
+  ring
+
+/-- For each pair of natural numbers `k, n`, the sum over primes `p ≤ exp (T / 2)` of
+`(1 - log p / T)⁻ᵏ / p`, minus `log T`, is approximated by a polynomial in `1/T` with
+absolute error at most `D / T^n` for some positive `D` and all sufficiently large real `T`. -/
+public theorem weighted_reciprocal_expansion (k n : ℕ) :
+    ∃ (P : ℝ[X]) (D : ℝ), 0 < D ∧ ∀ᶠ T : ℝ in atTop,
+      |(∑ p ∈ Nat.primesLE ⌊exp (T / 2)⌋₊, ((1 - log p / T)⁻¹) ^ k / p) -
+        log T - P.eval T⁻¹| ≤ D / T ^ n := by
+  change ∃ (P : ℝ[X]) (D : ℝ), 0 < D ∧ ∀ᶠ T : ℝ in atTop,
+    |reciprocalWeight k T - log T - P.eval T⁻¹| ≤ D / T ^ n
+  have hh : Tendsto (fun T : ℝ => T / 2) atTop atTop := tendsto_id.atTop_div_const (by norm_num)
+  induction k with
+  | zero =>
+    obtain ⟨D, hd, h⟩ := recip_bound n
+    refine ⟨C (meisselMertensConstant - log 2), D * 2 ^ n, by positivity, ?_⟩
+    filter_upwards [hh.eventually h, eventually_gt_atTop 0] with T ht hp
+    rw [log_div hp.ne' (by norm_num), div_pow, div_div_eq_mul_div] at ht
+    simp only [reciprocalWeight, W, pow_zero, eval_C]
+    unfold recip at ht
+    convert ht using 2
+    ring
+  | succ k ih =>
+    obtain ⟨P, D, hd, hP⟩ := ih
+    obtain ⟨Q, B, hb, hQ⟩ := weightedMoment_expansion n (k + 2) 0
+    obtain ⟨A, ha, hA⟩ := err_bound n
+    let L := ∫ z in (0 : ℝ)..1 / 2, W (k + 1) z
+    let u := W (k + 1) (1 / 2)
+    let r : ℝ := k + 1
+    have hr : 0 < r := by unfold r; positivity
+    refine ⟨P + C L + C offset * X - C r * X ^ 2 * Q,
+      D + A * 2 ^ n * |u| + r * B, by positivity, ?_⟩
+    filter_upwards [hP, hQ, hh.eventually hA, eventually_ge_atTop 1] with T hp hq he ht
+    have ht0 := zero_lt_one.trans_le ht
+    rw [div_pow, div_div_eq_mul_div] at he
+    have h1 : |err (T / 2) * u / T| ≤ A * 2 ^ n * |u| / T ^ n := by
+      rw [abs_div, abs_of_pos ht0, abs_mul]
+      exact (div_le_self (by positivity) ht).trans
+        ((mul_le_mul_of_nonneg_right he (abs_nonneg u)).trans_eq (by ring))
+    have h2 : |r * (weightedMoment (k + 2) 0 T - Q.eval T⁻¹) / T ^ 2| ≤ r * B / T ^ n := by
+      rw [abs_div, abs_mul, abs_of_pos hr, abs_of_pos (pow_pos ht0 2)]
+      exact (div_le_self (by positivity) (one_le_pow₀ ht)).trans
+        ((mul_le_mul_of_nonneg_left hq hr.le).trans_eq (by ring))
+    rw [reciprocalWeight_step k ht0]
+    simp only [eval_sub, eval_add, eval_C, eval_mul, eval_X, eval_pow]
+    rw [add_div, add_div]
+    refine le_trans (le_of_eq ?_) ((abs_sub _ _).trans
+      (add_le_add ((abs_add_le _ _).trans (add_le_add hp h1)) h2))
+    congr 1
+    unfold L u r
+    ring
 
 end MetaMathlibExt.PrimeCounting

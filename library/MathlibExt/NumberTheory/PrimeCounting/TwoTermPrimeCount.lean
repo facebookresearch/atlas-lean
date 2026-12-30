@@ -12,13 +12,13 @@ public import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import MathlibExt.NumberTheory.PrimeCounting.ThetaLogPower
+import MathlibExt.NumberTheory.PrimeCounting.Uniform.RemoveSmoothing
 
 /-!
-# Two terms of the prime counting function
+# Factorial expansion of the prime counting function
 
 Sum over logarithms of primes, where the estimate on the normalized theta error is uniform.
-The error in the second term is controlled by a multiple of the derivative of `exp t / t³`.
+At order `m`, bound the integrated remainder by a multiple of the derivative of `exp t / t^(m+1)`.
 -/
 
 open Set Filter MeasureTheory Real Chebyshev
@@ -75,6 +75,32 @@ public theorem sum_primes_log_partial (a : ℕ → ℝ) {s H : ℝ} (hs : s < lo
 
 namespace PrimeCounting
 
+open ArithmeticFunction ArithmeticFunction.vonMangoldt in
+/-- For every natural `m`, the error in Chebyshev's theta function at `exp T` is eventually
+bounded in absolute value by a positive constant times `exp T / T^m`. -/
+public theorem theta_exp_error (m : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+    |theta (exp T) - exp T| ≤ C * (exp T / T ^ m) := by
+  obtain ⟨b, C, hb, _, hc, h⟩ := exists_primeClassWeight_error (B := 1) one_pos
+  refine ⟨C, hc, ?_⟩
+  filter_upwards [tendsto_exp_atTop.eventually h, eventually_ge_atTop 1,
+    tendsto_sqrt_atTop.eventually ((isLittleO_pow_exp_pos_mul_atTop (2 * m) hb).bound one_pos)]
+    with T ht hT hp
+  have ht' : 0 < T := zero_lt_one.trans_le hT
+  have hq := ht (q := 1) (by simpa using hT) 1 isUnit_one
+  have hw (x : ℝ) : (∑ n ∈ Finset.Icc 0 ⌊x⌋₊, primeClassWeight (1 : ZMod 1) n) = theta x := by
+    rw [theta_eq_sum_Icc, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [primeClassWeight]
+    split_ifs with hn
+    · rw [residueClass, Set.indicator_of_mem (by exact Subsingleton.elim _ _),
+        vonMangoldt_apply_prime hn]
+    · rfl
+  rw [hw, Nat.totient_one, Nat.cast_one, div_one, log_exp, neg_mul, exp_neg] at hq
+  rw [Real.norm_of_nonneg (by positivity), one_mul, Real.norm_of_nonneg (exp_pos _).le,
+    pow_mul, sq_sqrt ht'.le] at hp
+  rw [← div_eq_mul_inv, mul_div_assoc] at hq
+  exact hq.trans (by gcongr)
+
 private lemma count_partial {T : ℝ} (ht : 1 / 2 ≤ T) :
     (Nat.primeCounting ⌊exp T⌋₊ : ℝ) = theta (exp T) / T +
       ∫ t in (1 / 2 : ℝ)..T, theta (exp t) / t ^ 2 := by
@@ -102,58 +128,126 @@ private lemma theta_integrable {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   rw [uIcc_of_le hab]
   exact (continuousOn_id.pow 2).inv₀ fun t ht => pow_ne_zero _ (ha.trans_le ht.1).ne'
 
-private lemma integral_error {C a T : ℝ} (hc : 0 < C) (ha : 6 ≤ a) (hat : a ≤ T)
-    (he : ∀ t ≥ a, |theta (exp t) - exp t| ≤ C * (exp t / t ^ 3)) :
-    |(∫ t in a..T, theta (exp t) / t ^ 2) - (exp T / T ^ 2 - exp a / a ^ 2)| ≤
-      (2 * C + 4) * (exp T / T ^ 3) := by
-  let f (t : ℝ) := exp t / t ^ 2 - 2 * (exp t / t ^ 3)
-  let g (t : ℝ) := exp t / t ^ 3 - 3 * (exp t / t ^ 4)
+private noncomputable def approx (m : ℕ) (t : ℝ) :=
+  exp t / t * ∑ j ∈ Finset.range m, (j.factorial : ℝ) / t ^ j
+
+private lemma deriv_scale (k : ℕ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun x => exp x / x ^ k)
+      (exp t / t ^ k - k * (exp t / t ^ (k + 1))) t := by
+  cases k with
+  | zero => simpa using hasDerivAt_exp t
+  | succ k =>
+    convert (hasDerivAt_exp t).fun_div ((hasDerivAt_id' t).fun_pow (k + 1))
+      (by positivity) using 1
+    rw [Nat.add_sub_cancel, pow_succ _ (k + 1), pow_succ _ k]
+    field_simp
+
+private lemma deriv_approx (m : ℕ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (approx m) (exp t / t - m.factorial * (exp t / t ^ (m + 1))) t := by
+  induction m with
+  | zero => unfold approx; simpa using hasDerivAt_const t (0 : ℝ)
+  | succ m ih =>
+    have e : approx (m + 1) = fun x => approx m x + m.factorial * (exp x / x ^ (m + 1)) := by
+      funext x
+      rw [approx, approx, Finset.sum_range_succ, pow_succ]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+    rw [e]
+    convert ih.add ((deriv_scale (m + 1) ht).const_mul (m.factorial : ℝ)) using 1
+    rw [Nat.factorial_succ]
+    push_cast
+    ring
+
+private lemma integral_error (m : ℕ) {C a T : ℝ} (hc : 0 < C)
+    (ha : 2 * ((m : ℝ) + 1) ≤ a) (hat : a ≤ T)
+    (he : ∀ t ≥ a, |theta (exp t) - exp t| ≤ C * (exp t / t ^ (m + 1))) :
+    |(∫ t in a..T, theta (exp t) / t ^ 2) -
+      ((approx m T - exp T / T) - (approx m a - exp a / a))| ≤
+      2 * (C + m.factorial) * (exp T / T ^ (m + 1)) := by
+  let f (t : ℝ) := exp t / t ^ 2 - m.factorial * (exp t / t ^ (m + 1))
+  let g (t : ℝ) := exp t / t ^ (m + 1) - ((m : ℝ) + 1) * (exp t / t ^ (m + 1 + 1))
   have hp (t : ℝ) (ht : t ∈ uIcc a T) : 0 < t := by
-    rw [uIcc_of_le hat] at ht; linarith [ht.1]
+    rw [uIcc_of_le hat] at ht
+    linarith [ht.1]
   have hf : IntervalIntegrable f volume a T := by
     apply ContinuousOn.intervalIntegrable
-    unfold f; fun_prop (disch := intros t ht; exact pow_ne_zero _ (hp t ht).ne')
+    unfold f
+    fun_prop (disch := intros t ht; exact pow_ne_zero _ (hp t ht).ne')
   have hg : IntervalIntegrable g volume a T := by
     apply ContinuousOn.intervalIntegrable
-    unfold g; fun_prop (disch := intros t ht; exact pow_ne_zero _ (hp t ht).ne')
-  have hF : (∫ t in a..T, f t) = exp T / T ^ 2 - exp a / a ^ 2 := by
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => exp t / t ^ 2) ?_ hf
+    unfold g
+    fun_prop (disch := intros t ht; exact pow_ne_zero _ (hp t ht).ne')
+  have hF : (∫ t in a..T, f t) = (approx m T - exp T / T) - (approx m a - exp a / a) := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun t => approx m t - exp t / t) ?_ hf
     intro t ht
-    have ht' := hp t ht
-    convert (hasDerivAt_exp t).fun_div ((hasDerivAt_id' t).pow 2) (by
-      simpa only [Pi.pow_apply] using pow_ne_zero 2 ht'.ne') using 1
-    unfold f; simp only [Pi.pow_apply]; push_cast; field_simp
-  have hG : (∫ t in a..T, g t) = exp T / T ^ 3 - exp a / a ^ 3 := by
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t => exp t / t ^ 3) ?_ hg
+    have hd := deriv_scale 1 (hp t ht)
+    simp only [pow_one, Nat.cast_one, one_mul] at hd
+    convert (deriv_approx m (hp t ht)).sub hd using 1
+    unfold f
+    ring
+  have hG : (∫ t in a..T, g t) = exp T / T ^ (m + 1) - exp a / a ^ (m + 1) := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := fun t => exp t / t ^ (m + 1)) ?_ hg
     intro t ht
-    have ht' := hp t ht
-    convert (hasDerivAt_exp t).fun_div ((hasDerivAt_id' t).pow 3) (by
-      simpa only [Pi.pow_apply] using pow_ne_zero 3 ht'.ne') using 1
-    unfold g; simp only [Pi.pow_apply]; push_cast; field_simp
+    simpa only [g, Nat.cast_add, Nat.cast_one] using deriv_scale (m + 1) (hp t ht)
   have hi := theta_integrable (by linarith) hat
   rw [← hF, ← intervalIntegral.integral_sub hi hf]
   refine (intervalIntegral.abs_integral_le_integral_abs hat).trans ?_
   apply le_trans (intervalIntegral.integral_mono_on hat (hi.sub hf).abs
-    (hg.const_mul (2 * C + 4)) ?_)
+    (hg.const_mul (2 * (C + m.factorial))) ?_)
   · rw [intervalIntegral.integral_const_mul, hG]
     have : 0 < a := by linarith
-    gcongr; exact sub_le_self _ (by positivity)
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ (by positivity)) (by positivity)
   intro t ht
-  have ht6 := ha.trans ht.1
+  have ht2 := ha.trans ht.1
   have ht0 : 0 < t := by linarith
-  have h1 : |theta (exp t) - exp t| / t ^ 2 ≤ C * (exp t / t ^ 3) :=
+  have h1 : |theta (exp t) - exp t| / t ^ 2 ≤ C * (exp t / t ^ (m + 1)) :=
     (div_le_self (abs_nonneg _) (one_le_pow₀ (by linarith))).trans (he t ht.1)
-  have h2 : 3 * (exp t / t ^ 4) ≤ exp t / t ^ 3 / 2 := by field_simp; linarith
-  change |theta (exp t) / t ^ 2 - f t| ≤ (2 * C + 4) * g t
+  have h2 : ((m : ℝ) + 1) * (exp t / t ^ (m + 1 + 1)) ≤ exp t / t ^ (m + 1) / 2 := by
+    rw [pow_succ t (m + 1)]
+    field_simp
+    linarith
+  change |theta (exp t) / t ^ 2 - f t| ≤ 2 * (C + m.factorial) * g t
   rw [show theta (exp t) / t ^ 2 - f t = (theta (exp t) - exp t) / t ^ 2 +
-      2 * (exp t / t ^ 3) by unfold f; ring]
+      m.factorial * (exp t / t ^ (m + 1)) by unfold f; ring]
   refine (abs_add_le _ _).trans ?_
   rw [abs_div, abs_of_pos (by positivity : 0 < t ^ 2),
-    abs_of_pos (by positivity : 0 < 2 * (exp t / t ^ 3))]
+    abs_of_nonneg (by positivity : 0 ≤ (m.factorial : ℝ) * (exp t / t ^ (m + 1)))]
   unfold g
-  linarith [mul_le_mul_of_nonneg_left h2 hc.le]
+  linarith only [h1, mul_le_mul_of_nonneg_left h2
+    (by positivity : 0 ≤ C + (m.factorial : ℝ))]
 
 end PrimeCounting
+
+open PrimeCounting in
+/-- At any natural order `m` and all sufficiently large real `T`, the number of primes up to
+`exp T` differs from `(exp T / T) ∑ j! / T^j` (sum over `j < m`) by at most a positive constant
+depending on `m` times `exp T / T^(m+1)`. -/
+public theorem primeCounting_factorial_estimate (m : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
+    |(Nat.primeCounting ⌊exp T⌋₊ : ℝ) -
+      exp T / T * ∑ j ∈ Finset.range m, (j.factorial : ℝ) / T ^ j| ≤
+      C * (exp T / T ^ (m + 1)) := by
+  obtain ⟨C, hc, h⟩ := theta_exp_error (m + 1)
+  obtain ⟨a, ha⟩ := eventually_atTop.1 ((eventually_ge_atTop (2 * ((m : ℝ) + 1))).and h)
+  have ha2 := (ha a le_rfl).1
+  let K := (∫ t in (1 / 2 : ℝ)..a, theta (exp t) / t ^ 2) - (approx m a - exp a / a)
+  refine ⟨C + 2 * (C + m.factorial) + 1, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop a,
+    (tendsto_exp_div_pow_atTop (m + 1)).eventually_ge_atTop |K|] with T hT hk
+  have ht : 0 < T := by linarith
+  have h1 : |(theta (exp T) - exp T) / T| ≤ C * (exp T / T ^ (m + 1)) := by
+    rw [abs_div, abs_of_pos ht]
+    exact (div_le_self (abs_nonneg _) (by linarith)).trans (ha T hT).2
+  have h2 := integral_error m hc ha2 hT fun t ht => (ha t ht).2
+  change |(Nat.primeCounting ⌊exp T⌋₊ : ℝ) - approx m T| ≤ _
+  rw [count_partial (by linarith), ← intervalIntegral.integral_add_adjacent_intervals
+    (theta_integrable (by norm_num : (0 : ℝ) < 1 / 2) (by linarith : 1 / 2 ≤ a))
+    (theta_integrable (by linarith) hT)]
+  dsimp only [K] at hk
+  rw [sub_div] at h1
+  rw [abs_le]
+  constructor <;> linarith only [abs_le.mp h1, abs_le.mp h2, abs_le.mp hk]
 
 /-- There exists a real constant `C > 0` such that for all sufficiently large real `T`,
 the number of primes at most `exp T` differs from `exp T * (1/T + 1/T²)` by at most
@@ -161,29 +255,9 @@ the number of primes at most `exp T` differs from `exp T * (1/T + 1/T²)` by at 
 public theorem primeCounting_two_terms : ∃ C : ℝ, 0 < C ∧ ∀ᶠ T : ℝ in atTop,
     |(Nat.primeCounting ⌊exp T⌋₊ : ℝ) - exp T * (1 / T + 1 / T ^ 2)| ≤
       C * (exp T / T ^ 3) := by
-  obtain ⟨C, hc, h⟩ := ThetaEstimate.normalizedThetaError_bound
-  obtain ⟨a, ha⟩ := eventually_atTop.1 ((eventually_ge_atTop (6 : ℝ)).and h)
-  have ha6 := (ha a le_rfl).1
-  have he (t : ℝ) (ht : a ≤ t) : |theta (exp t) - exp t| ≤ C * (exp t / t ^ 3) := by
-    have hh := (ha t ht).2
-    rw [normalizedThetaError, exp_neg, ← div_eq_mul_inv, div_sub_one (exp_pos _).ne',
-      abs_div, abs_of_pos (exp_pos _), div_le_iff₀ (exp_pos _)] at hh
-    exact hh.trans_eq (by ring)
-  let K := (∫ t in (1 / 2 : ℝ)..a, theta (exp t) / t ^ 2) - exp a / a ^ 2
-  refine ⟨3 * C + 5, by positivity, ?_⟩
-  filter_upwards [eventually_ge_atTop a, (tendsto_exp_div_pow_atTop 3).eventually_ge_atTop |K|]
-    with T hT hk
-  have ht : 0 < T := by linarith
-  have h1 : |(theta (exp T) - exp T) / T| ≤ C * (exp T / T ^ 3) := by
-    rw [abs_div, abs_of_pos ht]
-    exact (div_le_self (abs_nonneg _) (by linarith)).trans (he T hT)
-  have h2 := PrimeCounting.integral_error hc ha6 hT he
-  rw [PrimeCounting.count_partial (by linarith), ← intervalIntegral.integral_add_adjacent_intervals
-    (PrimeCounting.theta_integrable (by norm_num : (0 : ℝ) < 1 / 2) (by linarith : 1 / 2 ≤ a))
-    (PrimeCounting.theta_integrable (by linarith) hT)]
-  dsimp only [K] at hk
-  simp only [div_eq_mul_inv] at h1 h2 hk ⊢
-  rw [abs_le]
-  constructor <;> linarith [abs_le.mp h1, abs_le.mp h2, abs_le.mp hk]
+  obtain ⟨C, hc, h⟩ := primeCounting_factorial_estimate 2
+  refine ⟨C, hc, ?_⟩
+  filter_upwards [h] with T ht
+  simpa [Finset.sum_range_succ, div_eq_mul_inv, pow_two, mul_add, mul_assoc] using ht
 
 end MetaMathlibExt
