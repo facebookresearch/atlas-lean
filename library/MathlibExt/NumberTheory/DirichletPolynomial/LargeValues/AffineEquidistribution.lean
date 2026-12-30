@@ -42,14 +42,27 @@ namespace MathlibExt.NumberTheory.DirichletPolynomial.LargeValues
 open Complex MeasureTheory Filter Topology
 open scoped ContDiff FourierTransform Real
 
-private theorem rpow_half_mul_self {T : ℝ} (hT : 0 < T) :
-    T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) = T := by
-  rw [← Real.rpow_add hT]
-  norm_num
-
 namespace AffineHyp
 
 variable {c T S : ℝ} {A : ℕ → ℝ} {f : ℝ → ℝ}
+
+/-- **Multiples of the maximum in terms of the mass.** Under the hypotheses on $f$ with
+$\theta = 1/2$, for real $a \ge 0$ and natural $n$,
+$a T^{1/2} T^n S \le 2a (2\pi^2 (|A_1| + |A_3|) + 1) T^{n+3} \int f$. -/
+private theorem mul_sup_le (h : AffineHyp c (1 / 2) A T S f) {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
+    a * T ^ (1 / 2 : ℝ) * T ^ n * S ≤
+      a * (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1)) * T ^ (n + 3) * ∫ u, f u := by
+  have hT : 0 < T := by linarith [h.one_le]
+  have hhalf : T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ) = T := by
+    rw [← Real.rpow_add hT]
+    norm_num
+  calc a * T ^ (1 / 2 : ℝ) * T ^ n * S
+      ≤ a * T ^ (1 / 2 : ℝ) * T ^ n *
+          (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1) * T ^ (1 / 2 : ℝ) * T ^ 2 * ∫ u, f u) :=
+        mul_le_mul_of_nonneg_left (h.sup_le_mul_integral (by norm_num)) (by positivity)
+    _ = a * (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1)) *
+          (T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) * T ^ (n + 2) * ∫ u, f u := by ring
+    _ = _ := by rw [hhalf]; ring
 
 -- The trivial bound in the form used for `δ ≥ 3`.
 private theorem trivial_case (h : AffineHyp c (1 / 2) A T S f) {M : ℕ} (hM : 1 ≤ M)
@@ -59,23 +72,13 @@ private theorem trivial_case (h : AffineHyp c (1 / 2) A T S f) {M : ℕ} (hM : 1
   have hT : 0 < T := by linarith [h.one_le]
   have hJ := h.affineIntegral_le_trivial hM h₁ h₂ h₃
   have hsq := h.integral_sq_le
-  have hS := h.sup_le_mul_integral (by norm_num)
   have hI := h.integral_nonneg
-  have hTh : T ^ (1 / 2 : ℝ) ≤ T := by
-    simpa using Real.rpow_le_rpow_of_exponent_le h.one_le (by norm_num : (1 / 2 : ℝ) ≤ 1)
   set K := 2 * π ^ 2 * (|A 1| + |A 3|) with hK
   have hK0 : 0 ≤ K := by positivity
-  have hM6 : (0 : ℝ) ≤ (M : ℝ) ^ 6 := by positivity
   have hS' : S ≤ 2 * (K + 1) * T ^ 3 * ∫ u, f u := by
-    refine hS.trans ?_
-    have : T ^ (1 / 2 : ℝ) * T ^ 2 ≤ T ^ 3 := by
-      calc T ^ (1 / 2 : ℝ) * T ^ 2 ≤ T * T ^ 2 :=
-            mul_le_mul_of_nonneg_right hTh (by positivity)
-        _ = T ^ 3 := by ring
-    have h2 : 0 ≤ 2 * (K + 1) := by positivity
-    calc 2 * (K + 1) * T ^ (1 / 2 : ℝ) * T ^ 2 * ∫ u, f u
-        = 2 * (K + 1) * (T ^ (1 / 2 : ℝ) * T ^ 2) * ∫ u, f u := by ring
-      _ ≤ 2 * (K + 1) * T ^ 3 * ∫ u, f u := by gcongr
+    refine (le_mul_of_one_le_left h.sup_nonneg
+      (Real.one_le_rpow h.one_le (by norm_num : (0 : ℝ) ≤ 1 / 2))).trans ?_
+    simpa using h.mul_sup_le zero_le_one 0
   calc affineIntegral f M₁ M₂ M₃ ≤ 576 * (M : ℝ) ^ 6 * ∫ u, f u ^ 2 := hJ
     _ ≤ 576 * (M : ℝ) ^ 6 * (S * ∫ u, f u) := by gcongr
     _ ≤ 576 * (M : ℝ) ^ 6 * ((2 * (K + 1) * T ^ 3 * ∫ u, f u) * ∫ u, f u) := by gcongr
@@ -89,26 +92,14 @@ private theorem large_case (h : AffineHyp c (1 / 2) A T S f) (hc : 1 ≤ c) {M :
       (2 * π ^ 2 * (|A 1| + |A 3|) + 1))) * ((M : ℝ) ^ 6 * (∫ u, f u) ^ 2) := by
   have hT : 0 < T := by linarith [h.one_le]
   have hJ := h.affineIntegral_le_large hc hM h₁ h₂ h₃
-  have hS := h.sup_le_mul_integral (by norm_num)
   have hI := h.integral_nonneg
   set K := 2 * π ^ 2 * (|A 1| + |A 3|) with hK
   have hK0 : 0 ≤ K := by positivity
   have hc0 : 0 ≤ c := by linarith
-  have hhalf := rpow_half_mul_self hT
   have hΛ : K * T ^ (1 / 2 : ℝ) * T ^ 2 * S ≤ 2 * K * (K + 1) * M * ∫ u, f u := by
-    have h1 : K * T ^ (1 / 2 : ℝ) * T ^ 2 * S ≤
-        K * T ^ (1 / 2 : ℝ) * T ^ 2 * (2 * (K + 1) * T ^ (1 / 2 : ℝ) * T ^ 2 * ∫ u, f u) :=
-      mul_le_mul_of_nonneg_left hS (by have := Real.rpow_pos_of_pos hT (1 / 2 : ℝ); positivity)
-    have e : K * T ^ (1 / 2 : ℝ) * T ^ 2 * (2 * (K + 1) * T ^ (1 / 2 : ℝ) * T ^ 2 * ∫ u, f u) =
-        2 * K * (K + 1) * (T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) * T ^ 4 * ∫ u, f u := by ring
-    rw [e, hhalf] at h1
-    refine h1.trans ?_
-    have : T * T ^ 4 ≤ (M : ℝ) := by
-      calc T * T ^ 4 = T ^ 5 := by ring
-        _ ≤ (M : ℝ) := hMT
-    have h2 : 0 ≤ 2 * K * (K + 1) := by positivity
-    calc 2 * K * (K + 1) * T * T ^ 4 * ∫ u, f u = 2 * K * (K + 1) * (T * T ^ 4) * ∫ u, f u := by
-          ring
+    calc K * T ^ (1 / 2 : ℝ) * T ^ 2 * S
+        ≤ K * (2 * (K + 1)) * T ^ (2 + 3) * ∫ u, f u := h.mul_sup_le hK0 2
+      _ = 2 * K * (K + 1) * T ^ 5 * ∫ u, f u := by ring
       _ ≤ 2 * K * (K + 1) * M * ∫ u, f u := by gcongr
   refine hJ.trans ?_
   have hM5 : (0 : ℝ) ≤ (M : ℝ) ^ 5 := by positivity
@@ -155,6 +146,12 @@ private theorem term1_le {CP I M M₁ M₂ M₃ : ℝ} (h1 : 1 ≤ M₁) (h2 : 1
       ≤ 16 * π * CP ^ 2 * 16 * M ^ 6 * I ^ 2 := by gcongr
     _ = 256 * π * CP ^ 2 * (M ^ 6 * I ^ 2) := by ring
 
+/-- **Absorbing powers of $T$.** For real $T \ge 1$ and $q \ge 0$ with $q T^{10} \le 1$, and
+natural $n \le 10$, $T^n q \le 1$. -/
+private theorem pow_mul_le_one {T q : ℝ} (hT : 1 ≤ T) (hq0 : 0 ≤ q) (hq : q * T ^ 10 ≤ 1) {n : ℕ}
+    (hn : n ≤ 10) : T ^ n * q ≤ 1 :=
+  (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hT hn) hq0).trans (by rwa [mul_comm])
+
 -- The main term.
 private theorem term2_le {CP CZ Cε T t M M₂ M₃ u W₀ Q₀ P q I : ℝ}
     (hCZ : 0 ≤ CZ) (hCε : 0 ≤ Cε) (hT : 1 ≤ T) (ht : 1 ≤ t) (htT : t ^ 2 ≤ T) (hM : 1 ≤ M)
@@ -184,18 +181,14 @@ private theorem term2_le {CP CZ Cε T t M M₂ M₃ u W₀ Q₀ P q I : ℝ}
       _ = (40 * Cε + 5) * (t ^ 4 * M ^ 2 * P) := by ring
   have hB : u * (T * t ^ 2 * M₂ ^ 3 * (q * I ^ 2)) ≤ (40 * Cε + 5) * (M ^ 4 * I ^ 2) := by
     have h3' : M₂ ^ 3 ≤ M ^ 3 := pow_le_pow_left₀ (by linarith) hM₂ 3
-    have hTq : T * T * T * q ≤ 1 := by
-      have : T * T * T ≤ T ^ 10 := by
-        calc T * T * T = T ^ 3 := by ring
-          _ ≤ T ^ 10 := pow_le_pow_right₀ hT (by norm_num)
-      nlinarith
+    have hTq := pow_mul_le_one hT hq0 hq (n := 3) (by norm_num)
     calc u * (T * t ^ 2 * M₂ ^ 3 * (q * I ^ 2))
         ≤ ((40 * Cε + 5) * M * t ^ 2) * (T * t ^ 2 * M ^ 3 * (q * I ^ 2)) := by
           refine mul_le_mul hub ?_ (by positivity) (by positivity)
           gcongr
       _ ≤ ((40 * Cε + 5) * M * T) * (T * T * M ^ 3 * (q * I ^ 2)) := by
           gcongr
-      _ = (40 * Cε + 5) * (M ^ 4 * I ^ 2) * (T * T * T * q) := by ring
+      _ = (40 * Cε + 5) * (M ^ 4 * I ^ 2) * (T ^ 3 * q) := by ring
       _ ≤ (40 * Cε + 5) * (M ^ 4 * I ^ 2) * 1 := by gcongr
       _ = (40 * Cε + 5) * (M ^ 4 * I ^ 2) := mul_one _
   rw [e1]
@@ -222,77 +215,62 @@ private theorem rat_pow_le {T t : ℝ} (hT : 1 ≤ T) (ht : 1 ≤ t) {j : ℕ} (
     _ = (T ^ 10) ^ 4 := by ring
     _ ≤ (t ^ j) ^ 4 := pow_le_pow_left₀ (by positivity) htj 4
 
+/-- **Decay of the tails.** For real $T, t \ge 1$ and natural $j$ with $T^{10} \le t^j$, for
+$0 \le D \le A' T^{j+4} I$ and natural $n \le 32$,
+$D^2 (1/(T t^2))^{2j} T^n \le A'^2 I^2$. -/
+private theorem sq_mul_rat_pow_le {A' T t D I : ℝ} {j : ℕ} (hT : 1 ≤ T) (ht : 1 ≤ t)
+    (htj : T ^ 10 ≤ t ^ j) (hD0 : 0 ≤ D) (hD : D ≤ A' * T ^ (j + 4) * I) {n : ℕ} (hn : n ≤ 32) :
+    D ^ 2 * (1 / (T * t ^ 2)) ^ (2 * j) * T ^ n ≤ A' ^ 2 * I ^ 2 := by
+  have hT0 : 0 < T := by linarith
+  have hR := rat_pow_le hT ht htj (n + 8) (by omega)
+  have hX0 : 0 ≤ (1 / (T * t ^ 2)) ^ (2 * j) := by positivity
+  set X := (1 / (T * t ^ 2)) ^ (2 * j)
+  calc D ^ 2 * X * T ^ n ≤ (A' * T ^ (j + 4) * I) ^ 2 * X * T ^ n := by gcongr
+    _ = A' ^ 2 * I ^ 2 * (X * T ^ (2 * j + (n + 8))) := by ring
+    _ ≤ A' ^ 2 * I ^ 2 := mul_le_of_le_one_right (by positivity) hR
+
 -- The tail beyond `L |m₁|`.
-private theorem term3_le {CP Cε A' T t M M₁ M₂ M₃ u W₀ D I : ℝ} {j : ℕ} (hT : 1 ≤ T)
+private theorem term3_le {CP Cε A' T t M M₁ M₂ M₃ W₀ D I L : ℝ} {j : ℕ} (hT : 1 ≤ T)
     (ht : 1 ≤ t) (htj : T ^ 10 ≤ t ^ j) (hM : 1 ≤ M) (h1 : 1 ≤ M₁)
     (h2 : 1 ≤ M₂) (h3 : 1 ≤ M₃) (hM₁ : M₁ ≤ M) (hM₂ : M₂ ≤ M) (hM₃ : M₃ ≤ M)
-    (hCε : 0 ≤ Cε) (hu : u = M₃ * W₀) (hub : u ≤ (40 * Cε + 5) * M * t ^ 2) (hW₀ : 0 ≤ W₀)
+    (hCε : 0 ≤ Cε) (hub : M₃ * W₀ ≤ (40 * Cε + 5) * M * t ^ 2) (hL : L = T * t ^ 2 / M₂)
     (hD0 : 0 ≤ D) (hD : D ≤ A' * T ^ (j + 4) * I) :
     2 * CP ^ 2 * M₃ ^ 2 * (W₀ * (4 * M₁ + 1) * (2 * M₂ ^ 2 * D ^ 2 *
-      (1 / (M₂ * (T * t ^ 2 / M₂))) ^ (2 * j) * (π / (T * t ^ 2 / M₂)))) ≤
+      (1 / (M₂ * L)) ^ (2 * j) * (π / L))) ≤
       20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) := by
   have hT0 : 0 < T := by linarith
   have ht0 : 0 < t := by linarith
   have hM20 : 0 < M₂ := by linarith
-  have hu0 : 0 ≤ u := by rw [hu]; positivity
-  have e1 : M₂ * (T * t ^ 2 / M₂) = T * t ^ 2 := by field_simp
-  have e2 : π / (T * t ^ 2 / M₂) = π * M₂ / (T * t ^ 2) := by field_simp
+  have hM30 : 0 < M₃ := by linarith
+  have e1 : M₂ * L = T * t ^ 2 := by rw [hL]; field_simp
+  have e2 : π / L = π * M₂ / (T * t ^ 2) := by rw [hL]; field_simp
   rw [e1, e2]
-  have hD2 : D ^ 2 ≤ A' ^ 2 * T ^ (2 * j + 8) * I ^ 2 := by
-    calc D ^ 2 ≤ (A' * T ^ (j + 4) * I) ^ 2 := pow_le_pow_left₀ hD0 hD 2
-      _ = A' ^ 2 * T ^ (2 * j + 8) * I ^ 2 := by ring
-  have hR := rat_pow_le hT ht htj 8 (by norm_num)
-  set X := (1 / (T * t ^ 2)) ^ (2 * j) with hX
-  have hX0 : 0 ≤ X := by positivity
-  have e3 : 2 * CP ^ 2 * M₃ ^ 2 * (W₀ * (4 * M₁ + 1) * (2 * M₂ ^ 2 * D ^ 2 * X *
-      (π * M₂ / (T * t ^ 2)))) =
-      4 * π * CP ^ 2 * (u * (4 * M₁ + 1) * M₃ * M₂ ^ 3 * D ^ 2 * X / (T * t ^ 2)) := by
-    rw [hu]
-    field_simp
-    ring
-  rw [e3]
-  have hc : 0 ≤ 4 * π * CP ^ 2 := by positivity
+  have hX := sq_mul_rat_pow_le hT ht htj hD0 hD (n := 0) (by norm_num)
+  rw [pow_zero, mul_one] at hX
+  have hX0 : 0 ≤ (1 / (T * t ^ 2)) ^ (2 * j) := by positivity
+  set X := (1 / (T * t ^ 2)) ^ (2 * j)
   have hm1 : 4 * M₁ + 1 ≤ 5 * M := by linarith
-  have hm23 : M₃ * M₂ ^ 3 ≤ M ^ 4 := by
-    have := pow_le_pow_left₀ (by linarith : (0 : ℝ) ≤ M₂) hM₂ 3
-    calc M₃ * M₂ ^ 3 ≤ M * M ^ 3 := mul_le_mul hM₃ this (by positivity) (by linarith)
-      _ = M ^ 4 := by ring
-  have key : u * (4 * M₁ + 1) * M₃ * M₂ ^ 3 * D ^ 2 * X / (T * t ^ 2) ≤
-      5 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) := by
-    rw [div_le_iff₀ (by positivity)]
-    calc u * (4 * M₁ + 1) * M₃ * M₂ ^ 3 * D ^ 2 * X
-        ≤ ((40 * Cε + 5) * M * t ^ 2) * (5 * M) * M ^ 4 *
-            (A' ^ 2 * T ^ (2 * j + 8) * I ^ 2) * X := by
-          have h1' : u * (4 * M₁ + 1) ≤ ((40 * Cε + 5) * M * t ^ 2) * (5 * M) :=
-            mul_le_mul hub hm1 (by linarith) (by positivity)
-          have h2' : u * (4 * M₁ + 1) * (M₃ * M₂ ^ 3) ≤
-              ((40 * Cε + 5) * M * t ^ 2) * (5 * M) * M ^ 4 :=
-            mul_le_mul h1' hm23 (by positivity) (by positivity)
-          have h3' := mul_le_mul h2' hD2 (by positivity) (by positivity)
-          have h4' := mul_le_mul_of_nonneg_right h3' hX0
-          calc u * (4 * M₁ + 1) * M₃ * M₂ ^ 3 * D ^ 2 * X
-              = u * (4 * M₁ + 1) * (M₃ * M₂ ^ 3) * D ^ 2 * X := by ring
-            _ ≤ _ := h4'
-      _ = 5 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) * t ^ 2 *
-            (X * T ^ (2 * j + 8)) := by ring
-      _ ≤ 5 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) * t ^ 2 * 1 := by gcongr
-      _ ≤ 5 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) * (T * t ^ 2) := by
-          rw [mul_one]
-          have : t ^ 2 ≤ T * t ^ 2 := le_mul_of_one_le_left (by positivity) hT
-          gcongr
-  calc 4 * π * CP ^ 2 * (u * (4 * M₁ + 1) * M₃ * M₂ ^ 3 * D ^ 2 * X / (T * t ^ 2))
-      ≤ 4 * π * CP ^ 2 * (5 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2)) :=
-        mul_le_mul_of_nonneg_left key hc
-    _ = 20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) := by ring
+  calc 2 * CP ^ 2 * M₃ ^ 2 * (W₀ * (4 * M₁ + 1) * (2 * M₂ ^ 2 * D ^ 2 * X *
+        (π * M₂ / (T * t ^ 2))))
+      = 4 * π * CP ^ 2 * (M₃ * W₀ * (4 * M₁ + 1) * (M₃ * M₂ ^ 3) * (D ^ 2 * X)) /
+          (T * t ^ 2) := by ring
+    _ ≤ 4 * π * CP ^ 2 * ((40 * Cε + 5) * M * t ^ 2 * (5 * M) * (M * M ^ 3) *
+          (A' ^ 2 * I ^ 2)) / (T * t ^ 2) := by gcongr
+    _ = 20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) / T := by
+        field_simp
+        ring
+    _ ≤ 20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * (M ^ 6 * I ^ 2) :=
+        div_le_self (by positivity) hT
 
 -- The tail beyond `Ξ`.
-private theorem term4_le {CP A' T t M M₁ M₂ M₃ D I L : ℝ} {j : ℕ} (hT : 1 ≤ T)
+private theorem term4_le {CP A' T t M M₁ M₂ M₃ D I L Ξ : ℝ} {j : ℕ} (hT : 1 ≤ T)
     (ht : 1 ≤ t) (htT : t ^ 2 ≤ T) (htj : T ^ 10 ≤ t ^ j) (hM : 1 ≤ M) (h1 : 1 ≤ M₁)
     (h2 : 1 ≤ M₂) (h3 : 1 ≤ M₃) (hM₁ : M₁ ≤ M) (hM₂ : M₂ ≤ M) (hM₃ : M₃ ≤ M)
-    (hL : L = T * t ^ 2 / M₂) (hD0 : 0 ≤ D) (hD : D ≤ A' * T ^ (j + 4) * I) :
+    (hL : L = T * t ^ 2 / M₂) (hΞ : Ξ = 2 * M * T * t ^ 2) (hD0 : 0 ≤ D)
+    (hD : D ≤ A' * T ^ (j + 4) * I) :
     2 * CP ^ 2 * M₃ ^ 2 * ((4 * M₁ + 1) ^ 2 * (2 * ⌈4 * L⌉ + 2) *
-      (2 * M₂ ^ 2 * D ^ 2 * (2 * M₁ / (M₂ * (2 * M * T * t ^ 2))) ^ (2 * j) *
-        (π / (2 * M * T * t ^ 2)))) ≤ 600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) := by
+      (2 * M₂ ^ 2 * D ^ 2 * (2 * M₁ / (M₂ * Ξ)) ^ (2 * j) * (π / Ξ))) ≤
+      600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) := by
   have hT0 : 0 < T := by linarith
   have ht0 : 0 < t := by linarith
   have hM20 : 0 < M₂ := by linarith
@@ -310,40 +288,33 @@ private theorem term4_le {CP A' T t M M₁ M₂ M₃ D I L : ℝ} {j : ℕ} (hT 
     have := Int.ceil_nonneg (show (0 : ℝ) ≤ 4 * L by linarith)
     have : (0 : ℝ) ≤ ⌈4 * L⌉ := by exact_mod_cast this
     linarith
-  have hratio : 2 * M₁ / (M₂ * (2 * M * T * t ^ 2)) ≤ 1 / (T * t ^ 2) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  have hratio : 2 * M₁ / (M₂ * Ξ) ≤ 1 / (T * t ^ 2) := by
+    rw [hΞ, div_le_div_iff₀ (by positivity) (by positivity)]
     have hm : M₁ ≤ M₂ * M := by nlinarith
     calc 2 * M₁ * (T * t ^ 2) ≤ 2 * (M₂ * M) * (T * t ^ 2) := by gcongr
       _ = 1 * (M₂ * (2 * M * T * t ^ 2)) := by ring
-  have hpow : (2 * M₁ / (M₂ * (2 * M * T * t ^ 2))) ^ (2 * j) ≤ (1 / (T * t ^ 2)) ^ (2 * j) :=
+  have hΞ0 : 0 < Ξ := by rw [hΞ]; positivity
+  have hpow : (2 * M₁ / (M₂ * Ξ)) ^ (2 * j) ≤ (1 / (T * t ^ 2)) ^ (2 * j) :=
     pow_le_pow_left₀ (by positivity) hratio _
-  have hpi : π / (2 * M * T * t ^ 2) ≤ π / 2 := by
+  have hpi : π / Ξ ≤ π / 2 := by
     refine div_le_div_of_nonneg_left Real.pi_pos.le two_pos ?_
     have : 1 ≤ M * T * t ^ 2 := by
       have := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hM hT)
         (one_le_pow₀ ht (n := 2))
       linarith
+    rw [hΞ]
     linarith
-  have hD2 : D ^ 2 ≤ A' ^ 2 * T ^ (2 * j + 8) * I ^ 2 := by
-    calc D ^ 2 ≤ (A' * T ^ (j + 4) * I) ^ 2 := pow_le_pow_left₀ hD0 hD 2
-      _ = A' ^ 2 * T ^ (2 * j + 8) * I ^ 2 := by ring
-  have hR := rat_pow_le hT ht htj 10 (by norm_num)
   have hm1 : (4 * M₁ + 1) ^ 2 ≤ 25 * M ^ 2 := by nlinarith
-  have hm3 : M₃ ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ (by linarith) hM₃ 2
-  have hm2 : M₂ ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ (by linarith) hM₂ 2
-  set X := (1 / (T * t ^ 2)) ^ (2 * j) with hX
-  set Y := (2 * M₁ / (M₂ * (2 * M * T * t ^ 2))) ^ (2 * j) with hY
-  have hY0 : 0 ≤ Y := by positivity
-  have hX0 : 0 ≤ X := by positivity
+  have hX := sq_mul_rat_pow_le hT ht htj hD0 hD (n := 2) (by norm_num)
+  have hX0 : 0 ≤ (1 / (T * t ^ 2)) ^ (2 * j) := by positivity
+  set X := (1 / (T * t ^ 2)) ^ (2 * j)
   calc 2 * CP ^ 2 * M₃ ^ 2 * ((4 * M₁ + 1) ^ 2 * (2 * ⌈4 * L⌉ + 2) *
-        (2 * M₂ ^ 2 * D ^ 2 * Y * (π / (2 * M * T * t ^ 2))))
+        (2 * M₂ ^ 2 * D ^ 2 * (2 * M₁ / (M₂ * Ξ)) ^ (2 * j) * (π / Ξ)))
       ≤ 2 * CP ^ 2 * M ^ 2 * ((25 * M ^ 2) * (12 * T ^ 2) *
-        (2 * M ^ 2 * (A' ^ 2 * T ^ (2 * j + 8) * I ^ 2) * X * (π / 2))) := by
-        gcongr
-    _ = 600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) * (X * T ^ (2 * j + 10)) := by ring
-    _ ≤ 600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) * 1 := by gcongr
-    _ = 600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) := mul_one _
-
+        (2 * M ^ 2 * D ^ 2 * X * (π / 2))) := by gcongr
+    _ = 600 * π * CP ^ 2 * M ^ 6 * (D ^ 2 * X * T ^ 2) := by ring
+    _ ≤ 600 * π * CP ^ 2 * M ^ 6 * (A' ^ 2 * I ^ 2) := by gcongr
+    _ = 600 * π * CP ^ 2 * A' ^ 2 * (M ^ 6 * I ^ 2) := by ring
 
 
 -- The weight count `M₃ W₀ ≤ (40 Cε + 5) M t²`.
@@ -400,10 +371,7 @@ private theorem hub_le {Cε T t M M₁ M₃ q Ξ R ε W₀ : ℝ} (hT : 1 ≤ T)
       linarith [hM1r.trans hT5]
     have h6 : M₃ * (4 * M₁ + 1) ≤ M * (5 * T ^ 5) :=
       mul_le_mul hM3r h5 (by linarith) hM0
-    have hT510 : T ^ 5 * q ≤ 1 := by
-      have : T ^ 5 ≤ T ^ 10 := pow_le_pow_right₀ hT (by norm_num)
-      have := mul_le_mul_of_nonneg_right this hq0
-      linarith
+    have hT510 := pow_mul_le_one hT hq0 hqT (n := 5) (by norm_num)
     calc M₃ * ((4 * M₁ + 1) * q) = (M₃ * (4 * M₁ + 1)) * q := by ring
       _ ≤ (M * (5 * T ^ 5)) * q := mul_le_mul_of_nonneg_right h6 hq0
       _ = 5 * M * (T ^ 5 * q) := by ring
@@ -447,30 +415,13 @@ private theorem Q0_le (h : AffineHyp c (1 / 2) A T S f) (hc : 1 ≤ c) {δ η K 
     have := Real.rpow_pos_of_pos hT0 η
     positivity
 
--- The decay constant `D` in terms of the mass.
-private theorem D_le (h : AffineHyp c (1 / 2) A T S f) (j : ℕ) :
-    |A (j + 1)| * T ^ (1 / 2 : ℝ) * T ^ (j + 1) * S ≤
-      |A (j + 1)| * (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1)) * T ^ (j + 4) * ∫ u, f u := by
-  have hT0 : 0 < T := by linarith [h.one_le]
-  have hS := h.sup_le_mul_integral (by norm_num)
-  have hh : 0 ≤ |A (j + 1)| * T ^ (1 / 2 : ℝ) * T ^ (j + 1) := by
-    have := Real.rpow_pos_of_pos hT0 (1 / 2 : ℝ)
-    positivity
-  calc |A (j + 1)| * T ^ (1 / 2 : ℝ) * T ^ (j + 1) * S
-      ≤ |A (j + 1)| * T ^ (1 / 2 : ℝ) * T ^ (j + 1) *
-          (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1) * T ^ (1 / 2 : ℝ) * T ^ 2 * ∫ u, f u) :=
-        mul_le_mul_of_nonneg_left hS hh
-    _ = |A (j + 1)| * (2 * (2 * π ^ 2 * (|A 1| + |A 3|) + 1)) *
-          (T ^ (1 / 2 : ℝ) * T ^ (1 / 2 : ℝ)) * T ^ (j + 3) * ∫ u, f u := by ring
-    _ = _ := by rw [rpow_half_mul_self hT0]; ring
-
 end AffineHyp
 
 /-! ### The main case -/
 
-private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ < 3) (A : ℕ → ℝ) :
+private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (A : ℕ → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (T S K : ℝ) (M : ℕ) (f : ℝ → ℝ), AffineHyp c (1 / 2) A T S f →
-      1 ≤ M → (M : ℝ) < T ^ 5 →
+      δ < 3 → 1 ≤ M → (M : ℝ) < T ^ 5 →
       (∀ M₁ M₂ M₃ : ℕ, M₁ ≤ M → M₂ ≤ M → (M₃ : ℝ) ≤ 8 * c * M →
         affineIntegral (fun u => scaleSmoothing f T δ u) M₁ M₂ M₃ ≤ K) →
       ∀ M₁ M₂ M₃ : ℕ, 1 ≤ M₁ → 1 ≤ M₂ → 1 ≤ M₃ → M₁ ≤ M → M₂ ≤ M → M₃ ≤ M →
@@ -492,34 +443,29 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
   have hA'0 : 0 ≤ A' := by positivity
   refine ⟨256 * π * CP ^ 2 + 64 * π * CP ^ 2 * CZ * (40 * Cε + 5) +
     20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 + 600 * π * CP ^ 2 * A' ^ 2, by positivity,
-    fun T S K M f h hM hMT hK M₁ M₂ M₃ h1 h2 h3 hM₁ hM₂ hM₃ => ?_⟩
+    fun T S K M f h hδ3 hM hMT hK M₁ M₂ M₃ h1 h2 h3 hM₁ hM₂ hM₃ => ?_⟩
   have hT : 1 ≤ T := h.one_le
   have hT0 : 0 < T := by linarith
   set t := T ^ η with ht
   have ht1 : 1 ≤ t := Real.one_le_rpow hT hη0.le
   have ht0 : 0 < t := by linarith
-  have htT : t ^ 2 ≤ T := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hT0.le]
-    calc T ^ (η * ((2 : ℕ) : ℝ)) ≤ T ^ (1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le hT (by push_cast; rw [hη]; linarith)
-      _ = T := Real.rpow_one T
-  have hpowge : ∀ n : ℕ, 10 / η ≤ n → T ^ 10 ≤ t ^ n := by
-    intro n hn
-    rw [ht, ← Real.rpow_natCast (T ^ η) n, ← Real.rpow_mul hT0.le, ← Real.rpow_natCast T 10]
-    refine Real.rpow_le_rpow_of_exponent_le hT ?_
-    rw [div_le_iff₀ hη0] at hn
-    push_cast
-    linarith
-  have htk : T ^ 10 ≤ t ^ k := hpowge k (by
-    rw [hk]; push_cast; linarith [Nat.le_ceil (10 / η)])
-  have htj : T ^ 10 ≤ t ^ j := hpowge j (by
-    rw [hj]; push_cast; linarith [Nat.le_ceil (10 / η)])
   have hTδ : T ^ δ = t ^ 8 := by
-    rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hT0.le]
+    rw [ht, ← Real.rpow_mul_natCast hT0.le]
     congr 1
     rw [hη]
     push_cast
     ring
+  have htT : t ^ 2 ≤ T := by
+    rw [ht, ← Real.rpow_mul_natCast hT0.le]
+    exact Real.rpow_le_self_of_one_le hT (by push_cast; linarith)
+  have htj : T ^ 10 ≤ t ^ j := by
+    rw [ht, ← Real.rpow_mul_natCast hT0.le, ← Real.rpow_natCast T 10]
+    refine Real.rpow_le_rpow_of_exponent_le hT ?_
+    have := (div_le_iff₀ hη0).mp (Nat.le_ceil (10 / η))
+    rw [hj]
+    push_cast
+    linarith
+  have htk : T ^ 10 ≤ t ^ k := htj.trans (pow_le_pow_right₀ ht1 (by omega))
   have hm1 : (1 : ℝ) ≤ M₁ := by exact_mod_cast h1
   have hm2 : (1 : ℝ) ≤ M₂ := by exact_mod_cast h2
   have hm3 : (1 : ℝ) ≤ M₃ := by exact_mod_cast h3
@@ -548,7 +494,7 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
   have hT5 : (M : ℝ) ≤ T ^ 5 := hMT.le
   have hub : M₃ * W₀ ≤ (40 * Cε + 5) * M * t ^ 2 :=
     hub_le hT ht1 htT hm1 hm3 hM1r hM3r hT5 hq0 hqT hΞ hR hCε0.le hε0 (by rw [hεdef, hη]; linarith)
-      (by rw [ht, ← Real.rpow_natCast, ← Real.rpow_mul hT0.le, hεdef]; congr 1; push_cast; ring)
+      (by rw [ht, ← Real.rpow_natCast_mul hT0.le, hεdef]; congr 1; push_cast; ring)
       hW₀
   set Q₀ := ∫ ζ, (if 1 / 2 ≤ L then omegaFun L M₃ k ζ else 0) * ‖phiFull f M₂ ζ‖ ^ 2 with hQ₀
   have hr : t / (2 * L) ≤ M₂ * T ^ (δ - 1) := by
@@ -557,10 +503,7 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
       rw [hL]
       field_simp
     rw [e, div_le_iff₀ (by positivity), e2]
-    have : t ≤ t ^ 10 := by
-      calc t = t ^ 1 := (pow_one t).symm
-        _ ≤ t ^ 10 := pow_le_pow_right₀ ht1 (by norm_num)
-    linarith
+    linarith [le_self_pow₀ ht1 (n := 10) (by norm_num)]
   have hQb := h.Q0_le hc (δ := δ) (η := η) (K := K) (CZ := CZ) (L := L) (k := k) (M := M)
     (M₂ := M₂) (M₃ := M₃) hM30 hk2 hZ hCZ0 h2 hM₂ hr hL0 hK
   set D := |A (j + 1)| * T ^ (1 / 2 : ℝ) * T ^ (j + 1) * S with hDdef
@@ -568,28 +511,20 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
     have := h.sup_nonneg
     have := Real.rpow_pos_of_pos hT0 (1 / 2 : ℝ)
     positivity
-  have hD : D ≤ A' * T ^ (j + 4) * I := h.D_le j
+  have hD : D ≤ A' * T ^ (j + 4) * I := h.mul_sup_le (abs_nonneg _) (j + 1)
   set P := Real.sqrt (∫ u, f u ^ 2) * Real.sqrt K with hPdef
   have hP0 : 0 ≤ P := by positivity
   have t1 := term1_le (CP := CP) (I := I) hm1 hm2 hm3 hM1r hM2r hM3r
   have t2 := term2_le (CP := CP) (Q₀ := Q₀) (P := P) (u := (M₃ : ℝ) * W₀) (W₀ := W₀) (q := q)
     (I := I) hCZ0 hCε0.le hT ht1 htT hMr hm2 hm3 hM2r rfl hub hW₀0 hQb hP0 hq0 hqT
-  have t3 := term3_le (CP := CP) (A' := A') (u := (M₃ : ℝ) * W₀) (W₀ := W₀) (D := D) (I := I)
-    hT ht1 htj hMr hm1 hm2 hm3 hM1r hM2r hM3r hCε0.le rfl hub hW₀0 hD0 hD
-  have t4 := term4_le (CP := CP) (A' := A') (D := D) (I := I) (L := L) hT ht1 htT htj hMr hm1
-    hm2 hm3 hM1r hM2r hM3r hL hD0 hD
-  have t3' : 2 * CP ^ 2 * (M₃ : ℝ) ^ 2 * (W₀ * (4 * M₁ + 1) * (2 * (M₂ : ℝ) ^ 2 * D ^ 2 *
-      (1 / (M₂ * L)) ^ (2 * j) * (π / L))) ≤
-      20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * ((M : ℝ) ^ 6 * I ^ 2) := t3
-  have t4' : 2 * CP ^ 2 * (M₃ : ℝ) ^ 2 * ((4 * M₁ + 1) ^ 2 * (2 * ⌈4 * L⌉ + 2) *
-      (2 * (M₂ : ℝ) ^ 2 * D ^ 2 * (2 * M₁ / (M₂ * Ξ)) ^ (2 * j) * (π / Ξ))) ≤
-      600 * π * CP ^ 2 * A' ^ 2 * ((M : ℝ) ^ 6 * I ^ 2) := t4
+  have t3 := term3_le (CP := CP) hT ht1 htj hMr hm1 hm2 hm3 hM1r hM2r hM3r hCε0.le hub hL hD0 hD
+  have t4 := term4_le (CP := CP) hT ht1 htT htj hMr hm1 hm2 hm3 hM1r hM2r hM3r hL hΞ hD0 hD
   rw [mul_add, mul_add, mul_add] at pieces
   have hJ : affineIntegral f M₁ M₂ M₃ ≤ 256 * π * CP ^ 2 * ((M : ℝ) ^ 6 * I ^ 2) +
       64 * π * CP ^ 2 * CZ * (40 * Cε + 5) * (t ^ 4 * (M : ℝ) ^ 2 * P + (M : ℝ) ^ 4 * I ^ 2) +
       20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 * ((M : ℝ) ^ 6 * I ^ 2) +
       600 * π * CP ^ 2 * A' ^ 2 * ((M : ℝ) ^ 6 * I ^ 2) := by
-    linarith [pieces, t1, t2, t3', t4']
+    linarith [pieces, t1, t2, t3, t4]
   have hsq : Real.sqrt ((M : ℝ) ^ 4 * ∫ u, f u ^ 2) * Real.sqrt K = (M : ℝ) ^ 2 * P := by
     rw [Real.sqrt_mul (by positivity), show (M : ℝ) ^ 4 = ((M : ℝ) ^ 2) ^ 2 by ring,
       Real.sqrt_sq (by positivity), hPdef]
@@ -604,24 +539,13 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
   have hM4 : (M : ℝ) ^ 4 * I ^ 2 ≤ X := by
     rw [hX]
     exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hMr (by norm_num)) (sq_nonneg _)
-  have hXδ : X ≤ T ^ δ * X := by
-    calc X = 1 * X := (one_mul X).symm
-      _ ≤ T ^ δ * X := mul_le_mul_of_nonneg_right hTδ1 hX0
-  have u1 : X ≤ T ^ δ * (X + Y) := by
-    have : T ^ δ * X ≤ T ^ δ * (X + Y) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-    linarith
+  have hXδ : X ≤ T ^ δ * X := le_mul_of_one_le_left hX0 hTδ1
+  have u1 : X ≤ T ^ δ * (X + Y) := hXδ.trans (by gcongr; linarith)
   have u2 : t ^ 4 * (M : ℝ) ^ 2 * P + (M : ℝ) ^ 4 * I ^ 2 ≤ T ^ δ * (X + Y) := by
-    have e3 : t ^ 4 * (M : ℝ) ^ 2 * P = t ^ 4 * Y := by rw [hY]; ring
-    rw [e3]
-    have h5 := mul_le_mul_of_nonneg_right ht4 hY0
-    have e4 : T ^ δ * (X + Y) = T ^ δ * X + T ^ δ * Y := by ring
-    rw [e4]
-    linarith
-  have hc1 : 0 ≤ 256 * π * CP ^ 2 := by positivity
-  have hc2 : 0 ≤ 64 * π * CP ^ 2 * CZ * (40 * Cε + 5) := by positivity
-  have hc3 : 0 ≤ 20 * π * CP ^ 2 * (40 * Cε + 5) * A' ^ 2 := by positivity
-  have hc4 : 0 ≤ 600 * π * CP ^ 2 * A' ^ 2 := by positivity
+    calc t ^ 4 * (M : ℝ) ^ 2 * P + (M : ℝ) ^ 4 * I ^ 2
+        = t ^ 4 * Y + (M : ℝ) ^ 4 * I ^ 2 := by ring
+      _ ≤ T ^ δ * Y + T ^ δ * X := add_le_add (by gcongr) (hM4.trans hXδ)
+      _ = T ^ δ * (X + Y) := by ring
   calc affineIntegral f M₁ M₂ M₃ ≤ _ := hJ
     _ ≤ 256 * π * CP ^ 2 * (T ^ δ * (X + Y)) +
         64 * π * CP ^ 2 * CZ * (40 * Cε + 5) * (T ^ δ * (X + Y)) +
@@ -633,25 +557,11 @@ private theorem main_case {c δ : ℝ} (hc : 1 ≤ c) (hδ : 0 < δ) (hδ3 : δ 
 
 /-! ### Lemma 9.2 and Proposition 9.1 -/
 
-private theorem affineIntegral_eq_zero_left (f : ℝ → ℝ) (M₂ M₃ : ℕ) :
-    affineIntegral f 0 M₂ M₃ = 0 := by
-  rw [affineIntegral_eq]
-  have : ∀ u, affineSum f 0 M₂ M₃ u = 0 := fun u => by
-    unfold affineSum
-    refine Finset.sum_eq_zero fun m hm => ?_
-    rw [Finset.mem_filter, Finset.mem_Icc] at hm
-    push_cast at hm
-    have : |m| ≤ 0 := abs_le.mpr ⟨by linarith [hm.1.1], by linarith [hm.1.2]⟩
-    omega
-  simp [this]
-
-private theorem affineIntegral_eq_zero_mid (f : ℝ → ℝ) (M₁ M₃ : ℕ) :
-    affineIntegral f M₁ 0 M₃ = 0 := by
-  rw [affineIntegral_eq]
-  have : ∀ u, affineSum f M₁ 0 M₃ u = 0 := fun u => by
-    unfold affineSum
-    simp
-  simp [this]
+/-- **Empty ranges.** If $M_1 = 0$ or $M_2 = 0$, the integral of squared sums of affine images
+is $0$. -/
+private theorem affineIntegral_eq_zero (f : ℝ → ℝ) {M₁ M₂ : ℕ} (M₃ : ℕ) (h : M₁ = 0 ∨ M₂ = 0) :
+    affineIntegral f M₁ M₂ M₃ = 0 := by
+  rcases h with rfl | rfl <;> simp [affineIntegral_eq, affineSum, Finset.sum_filter]
 
 /-- **Iterative bound for sums of affine images.** For every
 $c \ge 1$ and $\delta > 0$ there is $\theta > 0$ (one can take $\theta = 1/2$) such that for
@@ -672,17 +582,7 @@ public theorem affineIteration : AffineIteration := by
   refine ⟨1 / 2, by norm_num, fun A => ?_⟩
   set KA := 2 * π ^ 2 * (|A 1| + |A 3|) with hKA
   have hKA0 : 0 ≤ KA := by positivity
-  obtain ⟨Cm, hCm0, hCm⟩ : ∃ Cm : ℝ, 0 ≤ Cm ∧ (δ < 3 → ∀ (T S K : ℝ) (M : ℕ) (f : ℝ → ℝ),
-      AffineHyp c (1 / 2) A T S f → 1 ≤ M → (M : ℝ) < T ^ 5 →
-      (∀ M₁ M₂ M₃ : ℕ, M₁ ≤ M → M₂ ≤ M → (M₃ : ℝ) ≤ 8 * c * M →
-        affineIntegral (fun u => scaleSmoothing f T δ u) M₁ M₂ M₃ ≤ K) →
-      ∀ M₁ M₂ M₃ : ℕ, 1 ≤ M₁ → 1 ≤ M₂ → 1 ≤ M₃ → M₁ ≤ M → M₂ ≤ M → M₃ ≤ M →
-        affineIntegral f M₁ M₂ M₃ ≤ Cm * T ^ δ * ((M : ℝ) ^ 6 * (∫ u, f u) ^ 2 +
-          Real.sqrt ((M : ℝ) ^ 4 * ∫ u, f u ^ 2) * Real.sqrt K)) := by
-    by_cases hδ3 : δ < 3
-    · obtain ⟨C, hC0, hC⟩ := main_case hc hδ hδ3 A
-      exact ⟨C, hC0, fun _ => hC⟩
-    · exact ⟨0, le_rfl, fun h => absurd h hδ3⟩
+  obtain ⟨Cm, hCm0, hCm⟩ := main_case hc hδ A
   set C1 := 1152 * (KA + 1) with hC1
   set C2 := 400 * (1 + c * (2 * KA * (KA + 1))) with hC2
   have hC10 : 0 ≤ C1 := by positivity
@@ -701,11 +601,8 @@ public theorem affineIteration : AffineIteration := by
   have hC : 0 ≤ C1 + C2 + Cm := by positivity
   have hRHS0 : 0 ≤ (C1 + C2 + Cm) * T ^ δ * (X + Z) := by positivity
   -- degenerate ranges
-  rcases Nat.eq_zero_or_pos M₁ with hM₁0 | hM₁0
-  · rw [hM₁0, affineIntegral_eq_zero_left]
-    exact hRHS0
-  rcases Nat.eq_zero_or_pos M₂ with hM₂0 | hM₂0
-  · rw [hM₂0, affineIntegral_eq_zero_mid]
+  by_cases h0 : M₁ = 0 ∨ M₂ = 0
+  · rw [affineIntegral_eq_zero f M₃ h0]
     exact hRHS0
   have hXZ : X ≤ X + Z := by linarith
   by_cases hδ3 : 3 ≤ δ
@@ -729,18 +626,12 @@ public theorem affineIteration : AffineIteration := by
           linarith
   push Not at hMT
   -- the main case, with `M₃` replaced by `max M₃ 1`
-  have hR : ∀ x, c < |x| → f x = 0 := by
-    intro x hx
-    by_contra hne
-    have hm := hsupp x hne
-    have hc0 : 0 < c := by linarith
-    have hx0 : 0 < x := lt_of_lt_of_le (inv_pos.mpr hc0) hm.1
-    rw [abs_of_pos hx0] at hx
-    linarith [hm.2]
+  have hR : ∀ x, c < |x| → f x = 0 := fun x hx => h.eq_zero_of_notMem fun hm =>
+    hx.not_ge (abs_le.mpr ⟨by linarith [hm.1, inv_pos.mpr (zero_lt_one.trans_le hc)], hm.2⟩)
   have hmono := affineIntegral_mono hnn (fun x => le_rfl) hcont (by linarith : (0 : ℝ) ≤ c) hR
     M₁ M₂ (le_max_left M₃ 1)
-  have hJ := hCm hδ3 T S K M f h hM hMT hK M₁ M₂ (max M₃ 1) hM₁0 hM₂0 (le_max_right _ _) h₁ h₂
-    (max_le h₃ hM)
+  have hJ := hCm T S K M f h hδ3 hM hMT hK M₁ M₂ (max M₃ 1) (by omega) (by omega)
+    (le_max_right _ _) h₁ h₂ (max_le h₃ hM)
   have hsq : Real.sqrt ((M : ℝ) ^ 4 * ∫ u, f u ^ 2) * Real.sqrt K = Z := by
     rw [hZ, Real.sqrt_eq_rpow, Real.sqrt_eq_rpow]
   rw [hsq] at hJ
