@@ -432,79 +432,6 @@ private theorem two_mul_sum_pow_lt {q α : ℕ} (hq : 3 ≤ q) (hα : 1 ≤ α) 
         _ = 3 * q ^ α := by ring
         _ ≤ q ^ (α + 1) := h3
 
-/-- The divisors of twice a prime power are the prime powers and twice
-the prime powers. -/
-private theorem dvd_two_mul_prime_pow {q α d : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (hd : d ∣ 2 * q ^ α) : ∃ i ≤ α, d = q ^ i ∨ d = 2 * q ^ i := by
-  have hqpos : 0 < q := hq.pos
-  have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hd (by positivity)
-  have hd0 : d ≠ 0 := hdpos.ne'
-  have hn0 : (2 * q ^ α) ≠ 0 := by positivity
-  have h2prime : Nat.Prime 2 := Nat.prime_two
-  have hfac2 : d.factorization 2 ≤ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have h4 : (2 : ℕ) ^ 2 ∣ d := (h2prime.pow_dvd_iff_le_factorization hd0).mpr (by omega)
-    have h4' : (2 : ℕ) ^ 2 ∣ 2 * q ^ α := dvd_trans h4 hd
-    have h2q : (2 : ℕ) ∣ q ^ α := by
-      have h := (Nat.mul_dvd_mul_iff_left (by norm_num : 0 < 2)).mp
-        (by simpa [pow_two] using h4' : 2 * 2 ∣ 2 * q ^ α)
-      exact h
-    have h2q' : (2 : ℕ) ∣ q := h2prime.dvd_of_dvd_pow h2q
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq h2prime hq).mp h2q' |>.symm)
-  have hfacq : d.factorization q ≤ α := by
-    by_contra hcon
-    push Not at hcon
-    have h1 : q ^ (α + 1) ∣ d := (hq.pow_dvd_iff_le_factorization hd0).mpr (by omega)
-    have h2 : q ^ (α + 1) ∣ 2 * q ^ α := dvd_trans h1 hd
-    rw [pow_succ, mul_comm (2 : ℕ) (q ^ α)] at h2
-    have hq2' : q ∣ 2 := (Nat.mul_dvd_mul_iff_left (pow_pos hq.pos α)).mp h2
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq h2prime).mp hq2')
-  have hfac0 : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ q → d.factorization r = 0 := by
-    intro r hr hr2 hrq
-    apply Nat.factorization_eq_zero_of_not_dvd
-    intro hrdvd
-    have hrdvd2 : r ∣ 2 * q ^ α := dvd_trans hrdvd hd
-    rcases (hr.dvd_mul.mp hrdvd2) with h | h
-    · exact hr2 ((Nat.prime_dvd_prime_iff_eq hr h2prime).mp h)
-    · have hrq' : r ∣ q := hr.dvd_of_dvd_pow h
-      exact hrq ((Nat.prime_dvd_prime_iff_eq hr hq).mp hrq')
-  set i := d.factorization q with hi_def
-  set e := d.factorization 2 with he_def
-  have hprod : (∏ r ∈ d.primeFactors, r ^ d.factorization r) = d :=
-    Nat.prod_factorization_pow_eq_self hd0
-  have hsub : d.primeFactors ⊆ {2, q} := by
-    intro r hr
-    have hpr := (Nat.mem_primeFactors.mp hr).1
-    have hrdvd := (Nat.mem_primeFactors.mp hr).2.1
-    by_contra hcon
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
-    have h0 := hfac0 r hpr hcon.1 hcon.2
-    have hpos := hpr.factorization_pos_of_dvd hd0 hrdvd
-    omega
-  have hprod3 : (∏ r ∈ d.primeFactors, r ^ d.factorization r) =
-      (∏ r ∈ ({2, q} : Finset ℕ), r ^ d.factorization r) := by
-    apply Finset.prod_subset hsub
-    intro r hr hrnot
-    have hpr : r.Prime := by
-      rcases Finset.mem_insert.mp hr with rfl | hr'
-      · exact h2prime
-      · rw [Finset.mem_singleton.mp hr']; exact hq
-    rw [Nat.factorization_eq_zero_of_not_dvd
-      (fun h => hrnot (Nat.mem_primeFactors.mpr ⟨hpr, h, hd0⟩))]
-    simp
-  have hprod4 : (∏ r ∈ ({2, q} : Finset ℕ), r ^ d.factorization r) =
-      2 ^ d.factorization 2 * q ^ d.factorization q := by
-    rw [Finset.prod_insert
-      (by simp only [Finset.mem_singleton]; exact fun h => hq2 h.symm),
-      Finset.prod_singleton]
-  have hd_eq : d = 2 ^ e * q ^ i := hprod.symm.trans (hprod3.trans hprod4)
-  refine ⟨i, hfacq, ?_⟩
-  rw [hd_eq]
-  rcases (by omega : e = 0 ∨ e = 1) with h0 | h1
-  · left; rw [h0]; simp
-  · right; rw [h1]; simp
-
 /-- No congruence set of divisor form covers the integers when the integer
 is twice a power of an odd prime: projecting to residues modulo `q ^ α`,
 each residue class modulo a divisor contributes at most two classes modulo
@@ -553,16 +480,16 @@ private theorem not_covering_of_two_mul_prime_pow {q α : ℕ} (hq : q.Prime)
       apply hz2
       rw [hd2eq] at hcz
       exact hcz
-    obtain ⟨i, hiα, hdi⟩ := dvd_two_mul_prime_pow hq hq2 hddiv
+    obtain ⟨u, v, hu, hv, hd⟩ := exists_dvd_and_dvd_of_dvd_mul hddiv
+    obtain ⟨i, hiα, rfl⟩ := (Nat.dvd_prime_pow hq).mp hv
+    have hdi : d = q ^ i ∨ d = 2 * q ^ i := by
+      rcases (Nat.dvd_prime Nat.prime_two).mp hu with rfl | rfl <;> simp [hd]
     have hi1 : 1 ≤ i := by
       by_contra hcon
       have hi0 : i = 0 := by omega
-      subst hi0
-      rcases hdi with h | h <;> simp_all
-    have hqdvd : q ^ i ∣ d := by
-      rcases hdi with h | h
-      · rw [← h]
-      · rw [h]; exact dvd_mul_left (q ^ i) 2
+      rw [hi0, pow_zero, mul_one] at hdi
+      omega
+    have hqdvd : q ^ i ∣ d := by simp [hd]
     have hzy : z ≡ (y : ℤ) [ZMOD (q ^ i : ℤ)] :=
       Int.ModEq.of_dvd (by exact_mod_cast hqpow_dvd i hiα) hzM
     have hzb : z ≡ b d [ZMOD (q ^ i : ℤ)] :=
