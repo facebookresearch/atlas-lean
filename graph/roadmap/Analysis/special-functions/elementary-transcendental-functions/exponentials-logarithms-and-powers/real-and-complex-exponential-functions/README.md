@@ -26,6 +26,7 @@
 - [Real hyperbolic sine](real-hyperbolic-sine.md)
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 - [Complex hyperbolic tangent](complex-hyperbolic-tangent.md)
+- [Complex hyperbolic tangent as a quotient](hyperbolic-tangent-as-a-quotient.md)
 - [Complex hyperbolic cotangent as a quotient](complex-hyperbolic-cotangent-as-a-quotient.md)
 - [Exponential formula for the complex hyperbolic cotangent](complex-hyperbolic-cotangent-in-exponential-form.md)
 - [Identities for complex sine and cosine](identities-for-complex-sine-and-cosine/README.md)
