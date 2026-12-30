@@ -12,10 +12,11 @@ public import CSLibExt.Complexity.NPComplete.PathConstrainedNetworkFlowUnitDefs
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import Mathlib.Data.Nat.Pairing
 
 /-!
@@ -39,6 +40,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathConstrainedNetworkFlowUnit
 open MetaMathlibExt BitstringEncoding ComplexityTheory
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
 open Cslib.CookLevin Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
+open Cslib.Complexity.PolynomialEncoding.BinaryNatGcd (eq2 lt2 le2)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.DensestKSubgraph.Internal CliqueCorrect
@@ -305,42 +307,7 @@ private theorem feasible_iff_selection {i : Instance} (hi : WellFormed i) :
 
 section PolynomialChecks
 
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) :=
-  (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) :=
-  (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawLe {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a ≤ g a)) :=
-  (hf.pair hg).comp (by
-    obtain ⟨F, hF, he⟩ := BinaryNatArith.natLe_raw
-    exact ⟨F, hF, he⟩)
-
-private theorem rawNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw (fun a => !(f a)) :=
-  PolyRaw.boolOp (fun b _ => !b) hf (PolyRaw.const false)
-
-private theorem rawFilter {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun p : α × β => f p.1 p.2)) :
-    PolyRaw (fun a => (l a).filter (f a)) := by
-  apply (PolyRaw.listFlatMap (f := fun a b => if f a b then [b] else []) hl
-    (PolyRaw.ite hf (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr
-  intro a
-  induction l a with
-  | nil => rfl
-  | cons b bs ih => cases hb : f a b <;> simp [hb, ih]
-
-private theorem rawAll {l : α → List β} {f : α → β → Bool} (hl : PolyRaw l)
-    (hf : PolyRaw (fun p : α × β => f p.1 p.2)) :
-    PolyRaw (fun a => (l a).all (f a)) := by
-  refine (rawEq ((rawFilter (f := fun a b => !(f a b)) hl (rawNot hf)).comp PolyRaw.length)
-    (PolyRaw.const 0)).congr fun a => ?_
-  rw [Bool.eq_iff_iff]
-  simp
+variable {β : Type} [BitstringEncoding β]
 
 private def countBy (eqb : β → β → Bool) (l : List β) (b : β) : ℕ :=
   (l.filter (eqb b)).length
@@ -348,7 +315,7 @@ private def countBy (eqb : β → β → Bool) (l : List β) (b : β) : ℕ :=
 private theorem rawCountBy {eqb : β → β → Bool}
     (heq : PolyRaw (fun p : β × β => eqb p.1 p.2)) :
     PolyRaw (fun p : List β × β => countBy eqb p.1 p.2) :=
-  (rawFilter (f := fun p b => eqb p.2 b) PolyRaw.fst
+  (PolyRaw.filter_comp (p := fun p b => eqb p.2 b) PolyRaw.fst
     (( (PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp heq)).comp PolyRaw.length
 
 omit [BitstringEncoding β] in
@@ -365,8 +332,8 @@ private theorem countBy_eq [BEq β] [LawfulBEq β] (l : List β) (b : β) :
 private theorem rawNodup [BEq β] [LawfulBEq β]
     (heq : PolyRaw (fun p : β × β => p.1 == p.2)) :
     PolyRaw (fun l : List β => l.all (fun b => decide (l.count b ≤ 1))) := by
-  refine (rawAll (f := fun l b => decide (countBy (· == ·) l b ≤ 1)) PolyRaw.id
-    (rawLe (rawCountBy heq) (PolyRaw.const 1))).congr fun l => by simp [countBy_eq]
+  refine (PolyRaw.all_comp (p := fun l b => decide (countBy (· == ·) l b ≤ 1)) PolyRaw.id
+    (le2 (rawCountBy heq) (PolyRaw.const 1))).congr fun l => by simp [countBy_eq]
 
 omit [BitstringEncoding β] in
 private theorem all_count_iff [BEq β] [LawfulBEq β] (l : List β) :
@@ -445,36 +412,36 @@ private theorem rawGraphCheck : PolyRaw graphCheck := by
   have es : PolyRaw arcs :=
     PolyRaw.listMap a
       ((PolyRaw.snd.comp PolyRaw.fst).pair ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.fst))
-  have he := rawAll (f := fun (i : Instance) (e : Arc) =>
+  have he := PolyRaw.all_comp (p := fun (i : Instance) (e : Arc) =>
       decide (e.1 < i.1) && decide (e.2 < i.1) && !(e.1 == e.2)) es
     (PolyRaw.boolOp Bool.and
       (PolyRaw.boolOp Bool.and
-        (rawLt (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp n))
-        (rawLt (PolyRaw.snd.comp PolyRaw.snd) (PolyRaw.fst.comp n)))
-      (rawNot ((PolyRaw.snd : PolyRaw (fun p : Instance × Arc => p.2)).comp rawNatBEq)))
+        (lt2 (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp n))
+        (lt2 (PolyRaw.snd.comp PolyRaw.snd) (PolyRaw.fst.comp n)))
+      (PolyRaw.not_comp ((PolyRaw.snd : PolyRaw (fun p : Instance × Arc => p.2)).comp rawNatBEq)))
   have hd := es.comp (rawNodup rawArcBEq)
-  have hc := rawAll (f := fun (_ : Instance) (e : ℕ × ℕ × ℕ) => e.2.2 == 1) a
-    ((rawEq ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.snd) (PolyRaw.const 1)).congr
+  have hc := PolyRaw.all_comp (p := fun (_ : Instance) (e : ℕ × ℕ × ℕ) => e.2.2 == 1) a
+    ((eq2 ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.snd) (PolyRaw.const 1)).congr
       fun _ => by apply Bool.eq_iff_iff.mpr; simp)
-  have hp := rawAll (f := fun (i : Instance) (p : List ℕ) =>
+  have hp := PolyRaw.all_comp (p := fun (i : Instance) (p : List ℕ) =>
       decide (0 < p.length) && (p.all fun v => decide (v < i.1)) &&
       (p.all fun v => decide (p.count v ≤ 1)) &&
       (links p).all (fun e => decide (0 < (arcs i).count e))) p
     (PolyRaw.boolOp Bool.and
       (PolyRaw.boolOp Bool.and
-        (PolyRaw.boolOp Bool.and (rawLt (PolyRaw.const 0) (PolyRaw.snd.comp PolyRaw.length))
-          (rawAll (f := fun (ip : Instance × List ℕ) v => decide (v < ip.1.1))
-            PolyRaw.snd (rawLt PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp n))))
+        (PolyRaw.boolOp Bool.and (lt2 (PolyRaw.const 0) (PolyRaw.snd.comp PolyRaw.length))
+          (PolyRaw.all_comp (p := fun (ip : Instance × List ℕ) v => decide (v < ip.1.1))
+            PolyRaw.snd (lt2 PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp n))))
         (PolyRaw.snd.comp (rawNodup rawNatBEq)))
-      (rawAll (f := fun (ip : Instance × List ℕ) e => decide (0 < (arcs ip.1).count e))
+      (PolyRaw.all_comp (p := fun (ip : Instance × List ℕ) e => decide (0 < (arcs ip.1).count e))
         (PolyRaw.snd.comp rawLinks)
-        ((rawLt (PolyRaw.const 0)
+        ((lt2 (PolyRaw.const 0)
           (((PolyRaw.fst.comp PolyRaw.fst).comp es).pair PolyRaw.snd |>.comp
             (rawCountBy rawArcBEq))).congr fun _ => by simp [countBy_eq])))
   exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
     (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
-      (PolyRaw.boolOp Bool.and he hd) hc) (rawLt s n)) (rawLt t n))
-        (rawNot ((s.pair t).comp rawNatBEq))) hp) (rawLt (PolyRaw.const 0) k)
+      (PolyRaw.boolOp Bool.and he hd) hc) (lt2 s n)) (lt2 t n))
+        (PolyRaw.not_comp ((s.pair t).comp rawNatBEq))) hp) (lt2 (PolyRaw.const 0) k)
 
 private theorem rawUsed : PolyRaw (fun p : Instance × List ℕ => used p.1 p.2) := by
   have hpaths : PolyRaw (fun i : Instance => i.2.2.2.2.1) :=
@@ -524,24 +491,24 @@ private theorem rawSelectionCheck :
   let t := ((r.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
   let ps := (((r.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
   let k := (((r.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.snd
-  have hrange := rawAll (f := fun (z : Instance × List ℕ) j =>
+  have hrange := PolyRaw.all_comp (p := fun (z : Instance × List ℕ) j =>
     decide (j < z.1.2.2.2.2.1.length)) PolyRaw.snd
-    (rawLt PolyRaw.snd (PolyRaw.fst.comp (ps.comp PolyRaw.length)))
+    (lt2 PolyRaw.snd (PolyRaw.fst.comp (ps.comp PolyRaw.length)))
   have hends := PolyRaw.append
     (PolyRaw.listMap (f := fun _ => Prod.fst) rawUsed (PolyRaw.snd.comp PolyRaw.fst))
     (PolyRaw.listMap (f := fun _ => Prod.snd) rawUsed (PolyRaw.snd.comp PolyRaw.snd))
-  have hbal := rawAll (f := fun (z : Instance × List ℕ) v =>
+  have hbal := PolyRaw.all_comp (p := fun (z : Instance × List ℕ) v =>
       (v == z.1.2.2.1) || (v == z.1.2.2.2.1) ||
         decide (incoming (used z.1 z.2) v = outgoing (used z.1 z.2) v)) hends
     (PolyRaw.boolOp Bool.or
       (PolyRaw.boolOp Bool.or ((PolyRaw.snd.pair (PolyRaw.fst.comp s)).comp rawNatBEq)
         ((PolyRaw.snd.pair (PolyRaw.fst.comp t)).comp rawNatBEq))
-      (rawEq (((PolyRaw.fst.comp rawUsed).pair PolyRaw.snd).comp rawIncoming)
+      (eq2 (((PolyRaw.fst.comp rawUsed).pair PolyRaw.snd).comp rawIncoming)
         (((PolyRaw.fst.comp rawUsed).pair PolyRaw.snd).comp rawOutgoing)))
   exact PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and (PolyRaw.boolOp Bool.and
     (PolyRaw.boolOp Bool.and (PolyRaw.snd.comp (rawNodup rawNatBEq)) hrange)
       (rawUsed.comp (rawNodup rawArcBEq))) hbal)
-    (rawLe (PolyRaw.natAdd k ((rawUsed.pair t).comp rawOutgoing))
+    (le2 (PolyRaw.natAdd k ((rawUsed.pair t).comp rawOutgoing))
       ((rawUsed.pair t).comp rawIncoming))
 
 private def check (p : Instance × List ℕ) : Bool :=
@@ -1102,7 +1069,7 @@ private def emit (p : GraphInput) : Instance :=
 
 private theorem rawPairCode : PolyRaw pairCode := by
   unfold pairCode Nat.pair
-  exact (PolyRaw.ite (rawLt PolyRaw.fst PolyRaw.snd)
+  exact (PolyRaw.ite (lt2 PolyRaw.fst PolyRaw.snd)
     (PolyRaw.natAdd (PolyRaw.natMul PolyRaw.snd PolyRaw.snd) PolyRaw.fst)
     (PolyRaw.natAdd (PolyRaw.natAdd (PolyRaw.natMul PolyRaw.fst PolyRaw.fst) PolyRaw.fst)
       PolyRaw.snd)).congr fun p => by simp
@@ -1115,8 +1082,8 @@ private theorem rawRoute : PolyRaw (fun p : List Arc × ℕ => route p.1 p.2) :=
     let i : PolyRaw (fun p : (List Arc × ℕ) × Arc => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
     let e : PolyRaw (fun p : (List Arc × ℕ) × Arc => p.2) := PolyRaw.snd
     let enc := e.comp rawPairCode
-    have test := PolyRaw.boolOp Bool.or (rawEq i (e.comp PolyRaw.fst))
-      (rawEq i (e.comp PolyRaw.snd))
+    have test := PolyRaw.boolOp Bool.or (eq2 i (e.comp PolyRaw.fst))
+      (eq2 i (e.comp PolyRaw.snd))
     exact (PolyRaw.ite test (PolyRaw.cons (tag enc 3) (PolyRaw.cons (tag enc 4)
       (PolyRaw.singleton (tag ((i.pair enc).comp rawPairCode) 5)))) PolyRaw.nil).congr
       fun p => by
@@ -1131,12 +1098,12 @@ private theorem rawFirstArcs : PolyRaw firstArcs := by
   let z : PolyRaw (fun l : List Arc => l.zipIdx) := PolyRaw.zipIdx
   have test : PolyRaw (fun p : (List Arc × (Arc × ℕ)) × (Arc × ℕ) =>
       !(p.2.1 == p.1.2.1 && decide (p.2.2 < p.1.2.2))) :=
-    rawNot (PolyRaw.boolOp Bool.and
+    PolyRaw.not_comp (PolyRaw.boolOp Bool.and
       (((PolyRaw.snd.comp PolyRaw.fst).pair
         ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.fst)).comp rawArcBEq)
-      (rawLt (PolyRaw.snd.comp PolyRaw.snd) ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd)))
+      (lt2 (PolyRaw.snd.comp PolyRaw.snd) ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.snd)))
   apply PolyRaw.listMap (f := fun _ (a : Arc × ℕ) => a.1) _ (PolyRaw.snd.comp PolyRaw.fst)
-  exact rawFilter z (rawAll (PolyRaw.fst.comp z) test)
+  exact PolyRaw.filter_comp z (PolyRaw.all_comp (PolyRaw.fst.comp z) test)
 
 private theorem rawEmit : PolyRaw emit := by
   let n : PolyRaw (fun p : GraphInput => p.2.1) := PolyRaw.snd.comp PolyRaw.fst
@@ -1145,7 +1112,7 @@ private theorem rawEmit : PolyRaw emit := by
   let k : PolyRaw (fun p : GraphInput => p.2.2.2.1) :=
     ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.snd).comp PolyRaw.fst
   have m : PolyRaw boundedOrder :=
-    (PolyRaw.ite (rawLe n l) n l).congr fun p => by simp [boundedOrder, min_def]
+    (PolyRaw.ite (le2 n l) n l).congr fun p => by simp [boundedOrder, min_def]
   have r := PolyRaw.range m Polynomial.X (fun p => by
     have h := PolyRaw.length_le_encode_list p.1
     simp [boundedOrder, PolyRaw.encode_prod p, length_delimit]
@@ -1162,7 +1129,7 @@ private theorem rawEmit : PolyRaw emit := by
   have size : PolyRaw (fun p : GraphInput => vertices (boundedOrder p)) :=
     (PolyRaw.natAdd (PolyRaw.natMul (PolyRaw.const 4) (PolyRaw.natMul b b))
       (PolyRaw.const 6)).congr fun _ => by simp [vertices, pow_two]
-  exact (PolyRaw.ite (rawEq k (PolyRaw.const 0)) (PolyRaw.const (network 1 [] 1))
+  exact (PolyRaw.ite (eq2 k (PolyRaw.const 0)) (PolyRaw.const (network 1 [] 1))
     (size.pair (records.pair ((PolyRaw.const 0).pair ((PolyRaw.const 1).pair
       (paths.pair k)))))).congr fun p => by simp [emit, network]
 
