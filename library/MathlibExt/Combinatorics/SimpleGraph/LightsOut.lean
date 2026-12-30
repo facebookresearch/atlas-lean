@@ -125,7 +125,13 @@ Source: Minevich, [§§1, 3, pp. 1–3](https://arxiv.org/pdf/1206.2973v1#page=2
 vertex clicks. The sequence formulation here also permits repeated clicks. -/
 def LightsReachable (s t : V → ZMod 2) : Prop := ∃ l : List V, l.foldl G.pressLight s = t
 
-private theorem fold_press [Fintype V] (l : List V) (s : V → ZMod 2) :
+/-- **A finite sequence of presses adds the press matrix applied to the sum of the unit vectors of
+the pressed vertices.** On a finite simple graph, for lamps $s$ and a list of vertices pressed in
+order, the lamps become $s + (I + A) \sum_v e_v$ over the binary field, where the sum is over the
+list with repetitions, $e_v$ is the unit vector of $v$ and $A$ is the adjacency matrix.
+
+Source: derived here. -/
+theorem fold_press [Fintype V] (l : List V) (s : V → ZMod 2) :
     l.foldl G.pressLight s = s + G.lightsMatrix *ᵥ (l.map (fun v => Pi.single v 1)).sum := by
   induction l generalizing s with
   | nil => simp
