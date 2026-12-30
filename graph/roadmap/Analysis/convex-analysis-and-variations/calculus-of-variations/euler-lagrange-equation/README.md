@@ -16,6 +16,8 @@
 - [Boundary variations of a vector field energy](boundary-variations-of-a-vector-field-energy/README.md)
 - [Value-constrained Hessian energy](value-constrained-hessian-energy/README.md)
 - [Terminal data for acceleration-dependent actions](terminal-data-for-acceleration-dependent-actions/README.md)
+- [The best weighted split of one angle](weighted-split-of-one-angle.md)
+- [Stationary projection chains lie in principal planes](stationary-projection-chains-lie-in-principal-planes.md)
 - [Weighted volume transmission through a projection chain](weighted-volume-transmission-through-a-projection-chain.md)
 - [Horn–Schunck flow as an energy minimizer](horn-schunck-energy-minimizer.md)
 - [Cycloidal extremals for the brachistochrone](cycloidal-extremals-for-the-brachistochrone/README.md)

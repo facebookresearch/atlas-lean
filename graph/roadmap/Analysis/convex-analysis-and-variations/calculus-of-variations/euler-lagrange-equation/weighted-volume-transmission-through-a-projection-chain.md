@@ -22,15 +22,15 @@ A chain is a maximizer if and only if there exist orthonormal bases $e_1,\ldots,
 
 ## Proof depends on
 
-- [Jacobi's formula](../../../../LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/jacobi-s-formula/jacobi-det-derivative.md): the first variation of $\log S$.
-- [Singular value decomposition of a complex matrix](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/complex-singular-value-decomposition.md): frames with positive link overlaps, and principal bases of the endpoint spaces.
+- [Principal angles of two subspaces of the same dimension](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/principal-angles-of-two-subspaces.md), for the link factors and the endpoint bases
+- [Triangle inequality for the vectors of principal angles](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/triangle-inequality-for-principal-angles.md), for the upper bound
+- [The best weighted split of one angle](weighted-split-of-one-angle.md), for the upper bound and the value
+- [Weak majorization and nondecreasing convex functions](../../../inequalities/majorization-bounds-for-sums-of-convex-functions/weak-majorization-and-nondecreasing-convex-functions.md), for the upper bound
+- [Stationary projection chains lie in principal planes](stationary-projection-chains-lie-in-principal-planes.md), for the form of the maximizers
 
 ## Expansion
 
-- Existence of the maximum: compactness of the set of orthonormal $r$-frames in $\mathbb C^d$ (a complex Stiefel manifold), on which $S$ is continuous and frame invariant.
-- Principal angles and principal vectors of two subspaces of $\mathbb C^d$, defined through the singular value decomposition.
-- The derivative of $\log|\det C|$ along a real parameter for an invertible complex matrix $C$: $\operatorname{Re}\operatorname{tr}(C^{-1}\dot C)$.
-- Stationary chains of positive score: in suitable frames every link overlap is positive definite and each frame column turns in a plane spanned by an initial principal vector and a direction orthogonal to the initial space.
+The steps of the proof have pages, listed above: the upper bound comes from the triangle inequality for principal angles, the best split of one angle and weak majorization; the described chains attain it; and every maximizer is a stationary chain, which has the described form. It remains to compare the result with the literature on geodesics of Grassmann manifolds and on products of cosines of principal angles.
 
 ## Sources
 
