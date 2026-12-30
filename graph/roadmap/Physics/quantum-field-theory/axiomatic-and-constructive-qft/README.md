@@ -14,4 +14,7 @@ Gårding–Wightman axioms and reconstruction, Bargmann–Hall–Wightman analyt
 - [Osterwalder–Schrader reconstruction theorem](osterwalder-schrader-reconstruction-theorem.md)
 - [Euclidean Gaussian free field measure and Wick ordering](gaussian-free-field-and-wick-ordering.md)
 - [Polymer cluster expansion and Kotecký–Preiss convergence criterion](polymer-cluster-expansion-convergence.md)
+- [Cutoff $\phi^4$ measure in a box](cutoff-phi4-measure-in-a-box.md)
+- [The free covariance in two dimensions and its regularizations](regularized-covariance-in-two-dimensions.md)
+- [Nelson's bound: the $\phi^4_2$ measure in a box](phi4-2-measure-in-a-box.md)
 - [Nonperturbative construction of $\phi^4_2$ and $\phi^4_3$ quantum field theories](construction-of-phi4-2-and-phi4-3-theories.md)
