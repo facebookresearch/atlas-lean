@@ -13,7 +13,7 @@ Neither component alone beats distortion $3$, but their bad instances are comple
 
 ## Proof depends on
 
-- [Random dictatorship has metric distortion 3 - 2/n](random-dictatorship-distortion.md)
+- [With at least two candidates, random dictatorship has metric distortion 3 - 2/n](../../../not-yet-classified/part-02/metric-distortion-bounds/randomized-distortion-random-dictatorshi.md)
 - [Metric distortion of plurality, Borda and Copeland](plurality-borda-copeland-distortion.md)
 
 ## Sources

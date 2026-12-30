@@ -14,7 +14,7 @@ Partitioning the type space by the set $A$ of tail items gives $\mathrm{REV}(D) 
 
 ## Depends on
 
-- [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
+- [Separate-selling revenue SREV of an additive buyer with independent item values](additive-buyer-srev-brev-rev.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ Choose a canonical flow that, for each buyer, routes from types with high value 
 
 ## Depends on
 
-- [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
+- [Separate-selling revenue SREV of an additive buyer with independent item values](additive-buyer-srev-brev-rev.md)
 - [Virtual surplus maximization is revenue optimal](../optimality-of-virtual-surplus-maximization.md)
 - [Bayesian incentive compatibility](../../revelation-principle/is-bayes-incentive-compatible.md)
 

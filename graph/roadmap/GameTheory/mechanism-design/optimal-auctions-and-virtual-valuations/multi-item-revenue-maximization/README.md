@@ -1,6 +1,6 @@
 # Multi-Item Revenue Maximization and Simple Mechanisms
 
-- [Single additive buyer with independent item values: SREV, BREV and REV](additive-buyer-srev-brev-rev.md)
+- [Separate-selling revenue SREV of an additive buyer with independent item values](additive-buyer-srev-brev-rev.md)
 - [Lagrangian duality upper bounds revenue by virtual welfare under flows](duality-virtual-welfare-revenue-bound.md)
 - [Core-tail decomposition of the optimal revenue](core-tail-decomposition-revenue.md)
 - [Strong duality between optimal mechanisms and optimal transport for a single additive buyer](strong-duality-multiple-good-monopolist.md)
