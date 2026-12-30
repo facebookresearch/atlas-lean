@@ -12,11 +12,13 @@ public import CSLibExt.Foundations.Nominal.ModularClosureSplits
 public import CSLibExt.Computability.Automata.Register.HierarchicalDiagonalCollapse
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.Abel
 
 /-!
@@ -33,20 +35,21 @@ This module instantiates `ModClosureSystem` (`CSLibExt.Foundations.Nominal.Modul
 on `(ℕ →₀ ZMod 2, +, 0)` (`vecF2Structure`) and proves multi-register semantic deterministic
 collapse for register automata over `(ℕ →₀ ZMod 2, +, 0)`:
 
-* `addSpan`: computable `𝔽₂`-linear span of a finite set of vectors (`|addSpan S| ≤ 2 ^ |S|`).
+* `addSpan`: the `𝔽₂`-linear span of a finite set of vectors (`|addSpan S| ≤ 2 ^ |S|`).
 * `exists_relAut_extending`: back-and-forth homogeneity of `vecF2Structure` — every injective
   additive map defined on a finite subspace extends to a global automorphism in
-  `RelAut vecF2Structure`, proved constructively via separating coordinate functionals and pairs of
-  involutive transvections.
+  `RelAut vecF2Structure`, proved via separating functionals and pairs of involutive transvections.
 * `modClosureSystem_vecF2`: `ModClosureSystem (RelAut vecF2Structure) (ℕ →₀ ZMod 2)` with
   `cl = addSpan`, `clBound n = 2 ^ n`, and `univBound N = 2 ^ N`.
-* `hasAtMostOrbits_config_vecF2`: configurations `Config Q (ℕ →₀ ZMod 2) r` have at most
-  `Nat.card Q * 2 ^ r * 2 ^ (2 ^ r)` orbits under `RelAut vecF2Structure`.
-* `hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2`: the orbit bound for every language
-  whose left quotients, and those of its complement, are finite unions of equivariant
-  configuration languages; the register-automaton results below are instances.
+* `hasAtMostOrbits_config_vecF2`: for a finite state type `Q`, the configurations
+  `Config Q (ℕ →₀ ZMod 2) r` have at most `Nat.card Q * 2 ^ r * 2 ^ (2 ^ r)` orbits under
+  `RelAut vecF2Structure`.
+* `hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2`: the orbit bound for every
+  equivariant language whose left quotients, and those of its complement, are finite unions of
+  equivariant configuration languages over finite state types; the register-automaton results below
+  are instances.
 * `hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2` and
-  `orbitFinite_nerodeClass_of_complementary_nras_vecF2`: for **every** complementary pair of
+  `orbitFinite_nerodeClass_of_nra_and_coNra_vecF2`: for **every** complementary pair of
   multi-register nondeterministic register automata `L, Lᶜ ∈ NRA(𝔽₂^(ℕ), +, 0)`, the Myhill–Nerode
   quotient `(S × 𝔽₂^(ℕ))* / ~_L` is orbit-finite under `Aut(𝔽₂^(ℕ), +, 0)` with an explicit
   elementary orbit bound.
@@ -102,9 +105,7 @@ theorem aut_add (g : VecF2Aut) (u v : VecF2) : g • (u + v) = g • u + g • v
 theorem aut_sum {ι : Type*} (g : VecF2Aut) (s : Finset ι) (f : ι → VecF2) :
     g • (∑ i ∈ s, f i) = ∑ i ∈ s, g • f i := by
   classical
-  induction s using Finset.induction_on with
-  | empty => simpa using aut_zero g
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, aut_add, ih]
+  induction s using Finset.induction_on <;> grind [aut_zero, aut_add]
 
 /-- Scalar multiplication by `ZMod 2` on `VecF2`. -/
 def zsm (c : ZMod 2) (w : VecF2) : VecF2 :=
@@ -116,12 +117,7 @@ def zsm (c : ZMod 2) (w : VecF2) : VecF2 :=
 theorem zsm_add_left (c₁ c₂ : ZMod 2) (w : VecF2) :
     zsm (c₁ + c₂) w = zsm c₁ w + zsm c₂ w := by
   rcases zmod2_eq_zero_or_one c₁ with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_one c₂ with rfl | rfl
-  · simp [zsm]
-  · simp [zsm]
-  · simp [zsm]
-  · change zsm ((1 : ZMod 2) + 1) w = w + w
-    rw [char2_zmod 1, add_self_vec]; rfl
+    rcases zmod2_eq_zero_or_one c₂ with rfl | rfl <;> grind [zsm, add_self_vec]
 
 theorem zsm_add_right (c : ZMod 2) (u v : VecF2) :
     zsm c (u + v) = zsm c u + zsm c v := by
@@ -133,9 +129,7 @@ noncomputable def stdBasis (i : ℕ) : VecF2 := Finsupp.single i 1
 theorem stdBasis_injective : Function.Injective stdBasis := fun i j h => by
   by_contra hne
   have h1 : stdBasis i i = 1 := Finsupp.single_eq_same
-  have h0 : stdBasis j i = 0 := Finsupp.single_eq_of_ne hne
-  rw [h, h0] at h1
-  exact zero_ne_one h1
+  grind [stdBasis]
 
 /-- A finite set $W$ of vectors of `VecF2` is an $\mathbb{F}_2$-linear subspace: $0 \in W$ and
 $u + v \in W$ for all $u, v \in W$. -/
@@ -146,12 +140,7 @@ theorem IsSubspace2.sum_mem {ι : Type*} {W : Finset VecF2} (hW : IsSubspace2 W)
     (s : Finset ι) (f : ι → VecF2) (hf : ∀ i ∈ s, f i ∈ W) :
     (∑ i ∈ s, f i) ∈ W := by
   classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hW.1
-  | insert a t ha ih =>
-    rw [Finset.sum_insert ha]
-    exact hW.2 _ (hf a (Finset.mem_insert_self a t)) _
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+  induction s using Finset.induction_on <;> grind [IsSubspace2]
 
 /-- The $\mathbb{F}_2$-linear span of a finite set $S$ of vectors of `VecF2`: all sums
 $\sum_{v \in T} v$ over subsets $T \subseteq S$. -/
@@ -164,41 +153,36 @@ theorem zero_mem_addSpan (S : Finset VecF2) : (0 : VecF2) ∈ addSpan S :=
 theorem subset_addSpan (S : Finset VecF2) : S ⊆ addSpan S := fun v hv =>
   Finset.mem_image.mpr ⟨{v}, Finset.mem_powerset.mpr (Finset.singleton_subset_iff.mpr hv), by simp⟩
 
-theorem addSpan_mono {S T : Finset VecF2} (hST : S ⊆ T) : addSpan S ⊆ addSpan T := by
-  intro x hx
-  obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp hx
-  exact Finset.mem_image.mpr
-    ⟨A, Finset.mem_powerset.mpr ((Finset.mem_powerset.mp hA).trans hST), rfl⟩
+theorem addSpan_mono {S T : Finset VecF2} (hST : S ⊆ T) : addSpan S ⊆ addSpan T :=
+  Finset.image_subset_image (Finset.powerset_mono.mpr hST)
 
 theorem card_addSpan_le (S : Finset VecF2) : (addSpan S).card ≤ 2 ^ S.card :=
   Finset.card_image_le.trans (by rw [Finset.card_powerset])
 
-theorem isSubspace2_addSpan (S : Finset VecF2) : IsSubspace2 (addSpan S) := by
-  refine ⟨zero_mem_addSpan S, ?_⟩
+/-- For vectors $u_i$ of `VecF2` and finite sets $T_1$, $T_2$ of indices, the sums of the $u_i$ over
+$T_1$ and over $T_2$ add up to their sum over the symmetric difference of $T_1$ and $T_2$. -/
+private theorem sum_add_sum_symmDiff {ι : Type*} [DecidableEq ι] (u : ι → VecF2)
+    (T₁ T₂ : Finset ι) :
+    (∑ i ∈ T₁, u i) + (∑ i ∈ T₂, u i) = ∑ i ∈ symmDiff T₁ T₂, u i := by
+  rw [Finset.symmDiff_def, Finset.sum_union disjoint_sdiff_sdiff,
+    ← Finset.sum_inter_add_sum_sdiff T₁ T₂ u, ← Finset.sum_inter_add_sum_sdiff T₂ T₁ u,
+    Finset.inter_comm T₂ T₁, add_add_add_comm, add_self_vec, zero_add]
+
+/-- For a finite set $I$ of indices and vectors $u_i$ of `VecF2`, the sums $\sum_{i \in T} u_i$ over
+the subsets $T \subseteq I$ form a subspace. -/
+private theorem isSubspace2_image_sum {ι : Type*} (I : Finset ι) (u : ι → VecF2) :
+    IsSubspace2 (I.powerset.image fun T => ∑ i ∈ T, u i) := by
+  classical
+  refine ⟨Finset.mem_image.mpr ⟨∅, Finset.empty_mem_powerset I, Finset.sum_empty⟩, ?_⟩
   intro x hx y hy
   obtain ⟨T₁, hT₁, rfl⟩ := Finset.mem_image.mp hx
   obtain ⟨T₂, hT₂, rfl⟩ := Finset.mem_image.mp hy
-  have hT₁S : T₁ ⊆ S := Finset.mem_powerset.mp hT₁
-  have hT₂S : T₂ ⊆ S := Finset.mem_powerset.mp hT₂
-  let D := (T₁ \ T₂) ∪ (T₂ \ T₁)
-  have hDS : D ⊆ S := Finset.union_subset (Finset.sdiff_subset.trans hT₁S)
-    (Finset.sdiff_subset.trans hT₂S)
-  refine Finset.mem_image.mpr ⟨D, Finset.mem_powerset.mpr hDS, ?_⟩
-  have hsplit₁ : (∑ v ∈ T₁, v) = (∑ v ∈ T₁ \ T₂, v) + (∑ v ∈ T₁ ∩ T₂, v) := by
-    conv_lhs => rw [← Finset.sdiff_union_inter T₁ T₂]
-    exact Finset.sum_union (Finset.disjoint_sdiff_inter T₁ T₂)
-  have hsplit₂ : (∑ v ∈ T₂, v) = (∑ v ∈ T₂ \ T₁, v) + (∑ v ∈ T₁ ∩ T₂, v) := by
-    conv_lhs => rw [← Finset.sdiff_union_inter T₂ T₁, Finset.inter_comm T₂ T₁]
-    exact Finset.sum_union (Finset.inter_comm T₁ T₂ ▸ Finset.disjoint_sdiff_inter T₂ T₁)
-  have hdisjD : Disjoint (T₁ \ T₂) (T₂ \ T₁) :=
-    Finset.disjoint_left.mpr fun _ h1 h2 => (Finset.mem_sdiff.mp h1).2 (Finset.mem_sdiff.mp h2).1
-  rw [Finset.sum_union hdisjD, hsplit₁, hsplit₂]
-  have hpair : ∀ w : VecF2, w + w = 0 := add_self_vec
-  calc (∑ v ∈ T₁ \ T₂, v) + (∑ v ∈ T₂ \ T₁, v)
-      = (∑ v ∈ T₁ \ T₂, v) + (∑ v ∈ T₂ \ T₁, v) +
-          ((∑ v ∈ T₁ ∩ T₂, v) + (∑ v ∈ T₁ ∩ T₂, v)) := by rw [hpair, add_zero]
-    _ = ((∑ v ∈ T₁ \ T₂, v) + (∑ v ∈ T₁ ∩ T₂, v)) +
-          ((∑ v ∈ T₂ \ T₁, v) + (∑ v ∈ T₁ ∩ T₂, v)) := by abel
+  rw [Finset.mem_powerset] at hT₁ hT₂
+  exact Finset.mem_image.mpr ⟨_, Finset.mem_powerset.mpr
+    (symmDiff_le_sup.trans (Finset.union_subset hT₁ hT₂)), (sum_add_sum_symmDiff u T₁ T₂).symm⟩
+
+theorem isSubspace2_addSpan (S : Finset VecF2) : IsSubspace2 (addSpan S) :=
+  isSubspace2_image_sum S id
 
 theorem addSpan_eq_self_iff {W : Finset VecF2} : addSpan W = W ↔ IsSubspace2 W := by
   refine ⟨fun h => h ▸ isSubspace2_addSpan W, fun hW => ?_⟩
@@ -219,9 +203,7 @@ theorem addSpan_smul (g : VecF2Aut) (S : Finset VecF2) :
     let T := S.filter fun v => g • v ∈ U
     have hU_eq : U = T.image (g • ·) := by
       ext u; simp only [T, Finset.mem_image, Finset.mem_filter]
-      refine ⟨fun huU => ?_, fun ⟨v, ⟨_, hgu⟩, hEq⟩ => hEq ▸ hgu⟩
-      obtain ⟨v, hvS, hEq⟩ := Finset.mem_image.mp (hUS huU)
-      exact ⟨v, ⟨hvS, hEq.symm ▸ huU⟩, hEq⟩
+      grind
     rw [hU_eq, Finset.sum_image fun _ _ _ _ h => MulAction.injective g h, ← aut_sum]
     exact Finset.mem_image.mpr ⟨∑ v ∈ T, v,
       Finset.mem_image.mpr ⟨T, Finset.mem_powerset.mpr (Finset.filter_subset _ S), rfl⟩, rfl⟩
@@ -231,9 +213,8 @@ theorem addSpan_smul (g : VecF2Aut) (S : Finset VecF2) :
     rw [aut_sum]
     have hsum_img : (∑ v ∈ T.image (g • ·), v) = ∑ v ∈ T, g • v :=
       Finset.sum_image (f := id) fun _ _ _ _ h => MulAction.injective g h
-    rw [← hsum_img]
     exact Finset.mem_image.mpr ⟨T.image (g • ·),
-      Finset.mem_powerset.mpr (Finset.image_subset_image (Finset.mem_powerset.mp hT)), rfl⟩
+      Finset.mem_powerset.mpr (Finset.image_subset_image (Finset.mem_powerset.mp hT)), hsum_img⟩
 
 theorem smul_eq_of_mem_addSpan {g : VecF2Aut} {S : Finset VecF2} {v : VecF2}
     (hfix : ∀ u ∈ S, g • u = u) (hv : v ∈ addSpan S) : g • v = v := by
@@ -263,11 +244,7 @@ theorem modular_drop_addSpan {C C' H : Finset VecF2}
   let c := ∑ v ∈ Tc, v
   let h := ∑ v ∈ Th, v
   have hz_eq : (∑ v ∈ T, v) = c + h := by rw [hT_eq, Finset.sum_union hdisj, add_comm]
-  refine ⟨h, hh_mem, ?_, ?_⟩
-  · have : c + (c + h) ∈ C' := hC's.2 c (hCC' hc_mem) (c + h) (hz_eq ▸ hzC')
-    rwa [add_cancel_left] at this
-  · intro hhC
-    exact hz_notC (hz_eq ▸ hCs.2 c hc_mem h hhC)
+  grind [IsSubspace2, add_cancel_left]
 
 /-! ### Separating functionals, transvections, and back-and-forth extension -/
 
@@ -311,116 +288,30 @@ theorem transvectionAut_apply (φ : VecF2 → ZMod 2) (hφ_add : ∀ u v, φ (u 
 /-- Given a finite subspace `W` and `w ∉ W`, there is an additive functional `φ : VecF2 → ZMod 2`
 vanishing on `W`, taking value `1` at `w`, and depending only on coordinates in
 `(W ∪ {w}).biUnion Finsupp.support`. -/
-private theorem exists_sep_functional :
-    ∀ (n : ℕ) {W : Finset VecF2} (_ : IsSubspace2 W)
-      (_ : (W.biUnion Finsupp.support).card ≤ n) {w : VecF2} (_ : w ∉ W),
-      ∃ φ : VecF2 → ZMod 2,
-        (∀ x y, φ (x + y) = φ x + φ y) ∧
-        (∀ u ∈ W, φ u = 0) ∧
-        φ w = 1 ∧
-        (∀ x, (∀ j ∈ (W ∪ {w}).biUnion Finsupp.support, x j = 0) → φ x = 0) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro W hW hsupp_le w hw
-    by_cases hW_zero : ∀ u ∈ W, u = 0
-    · have hw_ne0 : w ≠ 0 := fun h0 => hw (h0 ▸ hW.1)
-      obtain ⟨j₀, hj₀⟩ := Finsupp.support_nonempty_iff.mpr hw_ne0
-      have hw_j₀ : w j₀ = 1 := zmod2_eq_one_of_ne_zero (Finsupp.mem_support_iff.mp hj₀)
-      refine ⟨fun x => x j₀, fun x y => rfl, fun u hu => by rw [hW_zero u hu]; rfl, hw_j₀,
-        fun x hx => hx j₀ (Finset.mem_biUnion.mpr ⟨w, by simp, hj₀⟩)⟩
-    · have hex_u₀ : ∃ u₀ ∈ W, u₀ ≠ 0 := by
-        by_contra hall
-        exact hW_zero fun u hu => Classical.not_not.mp fun hne => hall ⟨u, hu, hne⟩
-      obtain ⟨u₀, hu₀W, hu₀_ne0⟩ := hex_u₀
-      obtain ⟨j₀, hj₀⟩ := Finsupp.support_nonempty_iff.mpr hu₀_ne0
-      have hu₀_j₀ : u₀ j₀ = 1 := zmod2_eq_one_of_ne_zero (Finsupp.mem_support_iff.mp hj₀)
-      let P : VecF2 → VecF2 := fun v => v + zsm (v j₀) u₀
-      have hP_add : ∀ x y, P (x + y) = P x + P y := fun x y => by
-        change (x + y) + zsm (x j₀ + y j₀) u₀ = (x + zsm (x j₀) u₀) + (y + zsm (y j₀) u₀)
-        rw [zsm_add_left]; abel
-      have hP_zero : P 0 = 0 := by simp [P, zsm]
-      have hP_j₀ : ∀ v, (P v) j₀ = 0 := fun v => by
-        dsimp [P]
-        rcases zmod2_eq_zero_or_one (v j₀) with h0 | h1
-        · simp [h0, zsm]
-        · simp [h1, zsm, hu₀_j₀, char2_zmod]
-      have hP_memW : ∀ u ∈ W, P u ∈ W := fun u hu => by
-        dsimp [P]
-        rcases zmod2_eq_zero_or_one (u j₀) with h0 | h1
-        · simpa [h0, zsm] using hu
-        · simpa [h1, zsm] using hW.2 u hu u₀ hu₀W
-      let W' := W.image P
-      have hW'_sub : W' ⊆ W := fun y hy => by
-        obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hy
-        exact hP_memW u hu
-      have hW'_isSub : IsSubspace2 W' := by
-        refine ⟨Finset.mem_image.mpr ⟨0, hW.1, hP_zero⟩, ?_⟩
-        intro x hx y hy
-        obtain ⟨u₁, hu₁, rfl⟩ := Finset.mem_image.mp hx
-        obtain ⟨u₂, hu₂, rfl⟩ := Finset.mem_image.mp hy
-        rw [← hP_add]
-        exact Finset.mem_image.mpr ⟨u₁ + u₂, hW.2 u₁ hu₁ u₂ hu₂, rfl⟩
-      have hPw_not : P w ∉ W' := by
-        intro hmem
-        have hPwW : P w ∈ W := hW'_sub hmem
-        have hw_recover : w = P w + zsm (w j₀) u₀ := by
-          dsimp [P]; rw [add_cancel_right]
-        have hz_mem : zsm (w j₀) u₀ ∈ W := by
-          rcases zmod2_eq_zero_or_one (w j₀) with h0 | h1
-          · simpa [h0, zsm] using hW.1
-          · simpa [h1, zsm] using hu₀W
-        exact hw (hw_recover ▸ hW.2 _ hPwW _ hz_mem)
-      have hsupp_P : ∀ v, (P v).support ⊆ v.support ∪ u₀.support := fun v k hk => by
-        have hne := Finsupp.mem_support_iff.mp hk
-        by_contra hnot
-        simp only [Finset.mem_union, Finsupp.mem_support_iff, not_or, not_not] at hnot
-        have hval : (P v) k = 0 := by
-          dsimp [P]
-          rcases zmod2_eq_zero_or_one (v j₀) with h0 | h1
-          · simp [h0, zsm, hnot.1]
-          · simp [h1, zsm, hnot.1, hnot.2]
-        exact hne hval
-      have hj₀_in_W : j₀ ∈ W.biUnion Finsupp.support :=
-        Finset.mem_biUnion.mpr ⟨u₀, hu₀W, hj₀⟩
-      have hW'_supp_sub : W'.biUnion Finsupp.support ⊆ (W.biUnion Finsupp.support).erase j₀ := by
-        intro k hk
-        obtain ⟨y, hyW', hky⟩ := Finset.mem_biUnion.mp hk
-        obtain ⟨u, huW, rfl⟩ := Finset.mem_image.mp hyW'
-        have hk_ne : k ≠ j₀ := fun hEq =>
-          (Finsupp.mem_support_iff.mp hky) (hEq ▸ hP_j₀ u)
-        refine Finset.mem_erase.mpr ⟨hk_ne, ?_⟩
-        rcases Finset.mem_union.mp (hsupp_P u hky) with hku | hku₀
-        · exact Finset.mem_biUnion.mpr ⟨u, huW, hku⟩
-        · exact Finset.mem_biUnion.mpr ⟨u₀, hu₀W, hku₀⟩
-      have hcard_lt : (W'.biUnion Finsupp.support).card < n := by
-        have hle := Finset.card_le_card hW'_supp_sub
-        rw [Finset.card_erase_of_mem hj₀_in_W] at hle
-        have hpos : 1 ≤ (W.biUnion Finsupp.support).card := Finset.card_pos.mpr ⟨j₀, hj₀_in_W⟩
-        omega
-      obtain ⟨φ', hφ'_add, hφ'_W', hφ'_Pw, hφ'_van⟩ :=
-        ih (W'.biUnion Finsupp.support).card hcard_lt hW'_isSub le_rfl hPw_not
-      refine ⟨fun x => φ' (P x), fun x y => by
-          change φ' (P (x + y)) = φ' (P x) + φ' (P y)
-          rw [hP_add, hφ'_add],
-        fun u hu => hφ'_W' (P u) (Finset.mem_image_of_mem P hu), hφ'_Pw, ?_⟩
-      intro x hx
-      have hxj₀ : x j₀ = 0 := hx j₀ (Finset.mem_biUnion.mpr ⟨u₀, by simp [hu₀W], hj₀⟩)
-      have hPx : P x = x := by simp [P, hxj₀, zsm]
-      change φ' (P x) = 0
-      rw [hPx]
-      apply hφ'_van x
-      intro k hk
-      obtain ⟨y, hy, hky⟩ := Finset.mem_biUnion.mp hk
-      rcases Finset.mem_union.mp hy with hyW' | hyPw
-      · have hkW := Finset.erase_subset j₀ _ (hW'_supp_sub
-          (Finset.mem_biUnion.mpr ⟨y, hyW', hky⟩))
-        obtain ⟨u, huW, hku⟩ := Finset.mem_biUnion.mp hkW
-        exact hx k (Finset.mem_biUnion.mpr ⟨u, Finset.mem_union_left _ huW, hku⟩)
-      · rw [Finset.mem_singleton.mp hyPw] at hky
-        rcases Finset.mem_union.mp (hsupp_P w hky) with hkw | hku₀
-        · exact hx k (Finset.mem_biUnion.mpr ⟨w, by simp, hkw⟩)
-        · exact hx k (Finset.mem_biUnion.mpr ⟨u₀, by simp [hu₀W], hku₀⟩)
+private theorem exists_sep_functional {W : Finset VecF2} (hW : IsSubspace2 W) {w : VecF2}
+    (hw : w ∉ W) :
+    ∃ φ : VecF2 → ZMod 2,
+      (∀ x y, φ (x + y) = φ x + φ y) ∧
+      (∀ u ∈ W, φ u = 0) ∧
+      φ w = 1 ∧
+      (∀ x, (∀ j ∈ (W ∪ {w}).biUnion Finsupp.support, x j = 0) → φ x = 0) := by
+  classical
+  let r : VecF2 →+ VecF2 := Finsupp.filterAddHom (· ∈ (W ∪ {w}).biUnion Finsupp.support)
+  have hr : ∀ x ∈ W ∪ {w}, r x = x := fun x hx => (Finsupp.filter_eq_self_iff _ _).mpr
+    fun i hi => Finset.mem_biUnion.mpr ⟨x, hx, Finsupp.mem_support_iff.mpr hi⟩
+  let W' : Submodule (ZMod 2) VecF2 :=
+    { carrier := W
+      zero_mem' := hW.1
+      add_mem' := fun hu hv => hW.2 _ hu _ hv
+      smul_mem' := fun c u hu => by
+        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        · simpa using hW.1
+        · simpa using hu }
+  obtain ⟨φ, hφw, hφW⟩ := Submodule.exists_le_ker_of_notMem (p := W') hw
+  refine ⟨fun x => φ (r x), fun x y => by simp, fun u hu => ?_, ?_, fun x hx => ?_⟩
+  · simpa [hr u (Finset.mem_union_left _ hu)] using hφW hu
+  · simpa [hr w (by simp)] using zmod2_eq_one_of_ne_zero hφw
+  · simp [show r x = 0 from (Finsupp.filter_eq_zero_iff _ _).mpr hx]
 
 /-- Let $A_0$ be a finite subspace (`IsSubspace2`), $w \notin A_0$, and $k$ an index with $u_k = 0$
 for every $u \in A_0$ and $w_k = 0$. Then some automorphism of $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$
@@ -429,21 +320,10 @@ theorem exists_aut_move_to_fresh_basis {A₀ : Finset VecF2} (hA₀ : IsSubspace
     {w : VecF2} (hw : w ∉ A₀) {k : ℕ}
     (hk_A₀ : ∀ u ∈ A₀, u k = 0) (hk_w : w k = 0) :
     ∃ τ : VecF2Aut, (∀ u ∈ A₀, τ • u = u) ∧ τ • w = stdBasis k := by
-  obtain ⟨φ, hφ_add, hφ_A₀, hφ_w, hφ_van⟩ :=
-    exists_sep_functional (A₀.biUnion Finsupp.support).card hA₀ le_rfl hw
+  obtain ⟨φ, hφ_add, hφ_A₀, hφ_w, hφ_van⟩ := exists_sep_functional hA₀ hw
   have hφ_ek : φ (stdBasis k) = 0 := by
     apply hφ_van
-    intro j hj
-    have hjk : j ≠ k := by
-      intro hEq
-      subst hEq
-      obtain ⟨v, hv, hkv⟩ := Finset.mem_biUnion.mp hj
-      have hvk0 : v j = 0 := by
-        rcases Finset.mem_union.mp hv with hvA₀ | hvw
-        · exact hk_A₀ v hvA₀
-        · rw [Finset.mem_singleton.mp hvw]; exact hk_w
-      exact (Finsupp.mem_support_iff.mp hkv) hvk0
-    exact Finsupp.single_eq_of_ne hjk
+    grind [stdBasis]
   let τ₁ := transvectionAut φ hφ_add (stdBasis k) hφ_ek
   let τ₂ := transvectionAut (fun v => v k) (fun u v => Finsupp.add_apply u v k) w hk_w
   refine ⟨τ₂ * τ₁, ?_, ?_⟩
@@ -485,33 +365,19 @@ private theorem exists_codim_one_step {C A : Finset VecF2}
   let W₁ := A₀ ∪ A₀.image (a₀ + ·)
   have hdisj : Disjoint A₀ (A₀.image (a₀ + ·)) := by
     refine Finset.disjoint_left.mpr fun u hu himg => ?_
-    obtain ⟨v, hv, hEq⟩ := Finset.mem_image.mp himg
-    have ha₀_eq : a₀ = u + v := by
-      have h1 : (a₀ + v) + v = u + v := congrArg (· + v) hEq
-      rwa [add_cancel_right] at h1
-    exact ha₀_not (ha₀_eq ▸ hA₀_sub.2 u hu v hv)
+    grind [IsSubspace2, add_cancel_right]
   have hW₁_sub_A : W₁ ⊆ A := Finset.union_subset hA₀A fun x hx => by
     obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hx
     exact hA.2 a₀ ha₀A v (hA₀A hv)
   have hW₁_isSub : IsSubspace2 W₁ := by
-    refine ⟨Finset.mem_union_left _ hA₀_sub.1, ?_⟩
-    intro x hx y hy
-    rcases Finset.mem_union.mp hx with hx0 | hx1 <;>
-      rcases Finset.mem_union.mp hy with hy0 | hy1
-    · exact Finset.mem_union_left _ (hA₀_sub.2 x hx0 y hy0)
-    · obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy1
-      rw [show x + (a₀ + v) = a₀ + (x + v) by abel]
-      exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (hA₀_sub.2 x hx0 v hv))
-    · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx1
-      rw [show (a₀ + u) + y = a₀ + (u + y) by abel]
-      exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (hA₀_sub.2 u hu y hy0))
-    · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx1
-      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy1
-      have hsum : (a₀ + u) + (a₀ + v) = u + v := by
-        calc (a₀ + u) + (a₀ + v) = (a₀ + a₀) + (u + v) := by abel
-          _ = u + v := by rw [add_self_vec, zero_add]
-      rw [hsum]
-      exact Finset.mem_union_left _ (hA₀_sub.2 u hu v hv)
+    refine ⟨Finset.mem_union_left _ hA₀_sub.1, fun x hx y hy => ?_⟩
+    simp only [W₁, Finset.mem_union, Finset.mem_image] at hx hy ⊢
+    rcases hx with hx | ⟨u, hu, rfl⟩ <;> rcases hy with hy | ⟨v, hv, rfl⟩
+    · exact .inl (hA₀_sub.2 x hx y hy)
+    · exact .inr ⟨x + v, hA₀_sub.2 x hx v hv, by abel⟩
+    · exact .inr ⟨u + y, hA₀_sub.2 u hu y hy, by abel⟩
+    · rw [add_add_add_comm, add_self_vec, zero_add]
+      exact .inl (hA₀_sub.2 u hu v hv)
   have hW₁_eq_A : W₁ = A := by
     by_contra hW₁_ne
     have hW₁_mem : W₁ ∈ ℒ := Finset.mem_filter.mpr
@@ -556,10 +422,7 @@ theorem exists_relAut_extending {A : Finset VecF2} (hA : IsSubspace2 A)
     | _ n ih =>
       intro A hA hcard f hf_add hf_inj
       have hf0 : f 0 = 0 := by
-        have h := hf_add 0 hA.1 0 hA.1
-        rw [add_zero] at h
-        have h2 := congrArg (· + f 0) h
-        simpa [add_assoc, add_self_vec] using h2.symm
+        grind [IsSubspace2]
       by_cases hA_zero : ({0} : Finset VecF2) = A
       · refine ⟨1, fun a ha => ?_⟩
         rw [← hA_zero] at ha
@@ -642,13 +505,7 @@ private theorem exists_basis_over {C A : Finset VecF2} (hC : IsSubspace2 C) (hA 
       · intro c hc mask
         rw [hsum_snoc, ← add_assoc]
         have hbase := hmem₀ c hc (fun i => mask i.castSucc)
-        rw [hA_eq]
-        cases mask (Fin.last m₀)
-        · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
-          exact Finset.mem_union_left _ hbase
-        · simp only [↓reduceIte]
-          rw [add_comm _ a₀]
-          exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hbase)
+        grind
       · intro a ha
         rw [hA_eq] at ha
         rcases Finset.mem_union.mp ha with ha0 | ha1
@@ -690,11 +547,7 @@ private theorem exists_basis_over {C A : Finset VecF2} (hC : IsSubspace2 C) (hA 
 
 private theorem aut_sum_mask {m : ℕ} (g : VecF2Aut) (vs : Fin m → VecF2) (mask : Fin m → Bool) :
     g • (∑ i, if mask i then vs i else 0) = ∑ i, if mask i then g • vs i else 0 := by
-  rw [aut_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  cases mask i
-  · exact aut_zero g
-  · rfl
+  grind [aut_sum, aut_zero]
 
 private theorem sum_mask_xor {m : ℕ} (vs : Fin m → VecF2) (m₁ m₂ : Fin m → Bool) :
     (∑ i, if m₁ i then vs i else 0) + (∑ i, if m₂ i then vs i else 0) =
@@ -766,11 +619,7 @@ private theorem addSpan_union_decomp :
       simpa [add_cancel_right] using this
     refine ⟨hb_same, funext fun i => ?_⟩
     have hi : false = Bool.xor (m₁ i) (m₂ i) := congrFun hmXor_eq i
-    cases hm1 : m₁ i <;> cases hm2 : m₂ i
-    · rfl
-    · rw [hm1, hm2] at hi; cases hi
-    · rw [hm1, hm2] at hi; cases hi
-    · rfl
+    grind
 
 /-- Given `a ∈ addSpan (A ∪ B)` under `addSpan_union_decomp`, apply the unique decomposition map
 sending `b + ∑ mask vs[i] ↦ b + ∑ mask ws[i]` and show it is additive on `addSpan (A ∪ B)`. -/
@@ -793,9 +642,7 @@ private theorem extendFromBasis_spec (ws : Fin m → VecF2) {b : VecF2} (hb : b 
   have hx : x ∈ addSpan (A ∪ B) := by
     have ha : (∑ i : Fin m, if mask i then vs i else 0) ∈ A := by
       simpa using hmemA 0 (Finset.mem_inter.mpr ⟨hA.1, hB.1⟩) mask
-    exact (isSubspace2_addSpan (A ∪ B)).2
-      b (subset_addSpan _ (Finset.mem_union_right _ hb))
-      _ (subset_addSpan _ (Finset.mem_union_left _ ha))
+    grind [IsSubspace2, isSubspace2_addSpan, subset_addSpan]
   dsimp only [extendFromBasis]
   split_ifs with h_in
   · let hdec := (addSpan_union_decomp hA hB hmemA hsurjA hinjA).1
@@ -835,12 +682,8 @@ end BasisExtension
 
 private theorem sum_stdBasis_apply {m : ℕ} (M : ℕ) (mask : Fin m → Bool) (i : Fin m) :
     (∑ j, if mask j then stdBasis (M + j.val) else 0) (M + i.val) = if mask i then 1 else 0 := by
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
-  · cases mask i <;> simp [stdBasis]
-  · intro j _ hji
-    cases mask j
-    · rfl
-    · exact Finsupp.single_eq_of_ne fun h => hji (Fin.ext (Nat.add_left_cancel h.symm))
+  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)] <;> grind
+    [stdBasis]
 
 -- Move a basis of A over A ∩ B to consecutive coordinates unused by B, fixing B.
 private theorem exists_aut_to_stdBasis {A B : Finset VecF2} (hA : IsSubspace2 A)
@@ -896,9 +739,7 @@ theorem exists_fresh_vecF2 {C A B : Finset VecF2}
     have hi := hM _ (Finset.mem_union_right _ hb) i.val
     rw [heq, Finsupp.add_apply, hM c (Finset.mem_union_left _ hc), zero_add,
       sum_stdBasis_apply] at hi
-    cases hm : mask i
-    · rfl
-    · simp [hm] at hi
+    grind
   apply hnot
   simpa [heq, hzero] using hc
 
@@ -924,12 +765,7 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
     intro i
     have hvi : vs i ∈ A₁ := by
       have h := hmem 0 hC₁.1 (fun j => decide (j = i))
-      have hsum : (∑ j : Fin m, if decide (j = i) then vs j else 0) = vs i := by
-        rw [Finset.sum_eq_single i]
-        · simp
-        · intro j _ hji; simp [hji]
-        · intro hbad; exact absurd (Finset.mem_univ i) hbad
-      simpa [hsum] using h
+      simp_all
     obtain ⟨a, haA, hEq⟩ := Finset.mem_image.mp hvi
     rwa [← hEq, inv_smul_smul]
   have hAs := addSpan_eq_self_iff.mp hA
@@ -949,29 +785,12 @@ theorem exists_fixing_eq_of_agree_vecF2 {B A : Finset VecF2}
     rw [extendFromBasis_spec hA₁ hBs hmem hsurj hinj ws hb mask] at hdiff
     let asum : VecF2 := ∑ i : Fin m, if mask i then g₁⁻¹ • vs i else 0
     have hasum_A : asum ∈ A := hAs.sum_mem _ _ fun i _ => by
-      cases mask i
-      · exact hAs.1
-      · exact hvs_memA i
+      cases mask i <;> grind [IsSubspace2]
     have hg₂_asum : g₂ • asum = ∑ i : Fin m, if mask i then ws i else 0 :=
       aut_sum_mask g₂ (fun i => g₁⁻¹ • vs i) mask
     have hg₁_asum : g₁ • asum = ∑ i : Fin m, if mask i then vs i else 0 := by
       simp only [asum, aut_sum_mask, smul_inv_smul]
-    have hb_eq_g₂ : g₂ • asum = b := by
-      rw [hg₂_asum]
-      have := congrArg (b + ·) hdiff
-      simpa [add_cancel_left] using this
-    have hg₁_in_B : g₁ • asum ∈ B := (hagree asum hasum_A).1.mpr (hb_eq_g₂ ▸ hb)
-    have hg₁_eq_b : g₁ • asum = b := ((hagree asum hasum_A).2 hg₁_in_B).trans hb_eq_g₂
-    have hb_in_C₁ : b ∈ A₁ ∩ B := Finset.mem_inter.mpr
-      ⟨hg₁_eq_b ▸ Finset.mem_image_of_mem _ hasum_A, hb⟩
-    have hzero_eq : b + (∑ i : Fin m, if false then vs i else 0) =
-        0 + (∑ i : Fin m, if mask i then vs i else 0) := by
-      simp [← hg₁_eq_b, hg₁_asum]
-    obtain ⟨hb0, hmask0⟩ := hinj b hb_in_C₁ 0 hC₁.1 (fun _ => false) mask hzero_eq
-    have hx12_zero : x₁ + x₂ = 0 := by
-      rw [← hbx, hb0, ← hmask0]; simp
-    have := congrArg (· + x₂) hx12_zero
-    simpa [add_cancel_right] using this
+    grind [add_cancel_right]
   obtain ⟨σ, hσ⟩ := exists_relAut_extending (isSubspace2_addSpan (A₁ ∪ B)) hf_add hf_inj
   refine ⟨σ, fun b hb => ?_, fun u hu => ?_⟩
   · have hb_span : b ∈ addSpan (A₁ ∪ B) := subset_addSpan _ (Finset.mem_union_right _ hb)
@@ -1054,9 +873,7 @@ theorem support_inter_vecF2 {U S : Finset VecF2}
     apply Subgroup.subset_closure
     refine Or.inl fun u hu => ?_
     rw [mul_smul, inv_smul_eq_iff]
-    have h1 := hγ_U u hu
-    rw [one_smul] at h1
-    exact h1.symm
+    simp_all
   have hg_eq : g = γ * (γ⁻¹ * g) := by rw [← mul_assoc, mul_inv_cancel, one_mul]
   rw [hg_eq]
   exact Subgroup.mul_mem _ hγ_mem hrem_mem
@@ -1078,15 +895,7 @@ theorem exists_universal_vecF2 (N : ℕ) :
     isSubspace2_zero 0 (by simp)
   have hmN := hm.trans hScard
   refine ⟨g, fun y hy => ?_⟩
-  obtain ⟨x, hxS, rfl⟩ := Finset.mem_image.mp hy
-  obtain ⟨c, hc, mask, heq⟩ := hmap x hxS
-  rw [heq, Finset.mem_singleton.mp hc, zero_add]
-  simp only [Nat.zero_add]
-  exact (isSubspace2_addSpan E).sum_mem _ _ fun i _ => by
-    cases mask i
-    · exact zero_mem_addSpan E
-    · exact subset_addSpan E
-        (Finset.mem_image_of_mem stdBasis (Finset.mem_range.mpr (lt_of_lt_of_le i.2 hmN)))
+  grind [IsSubspace2.sum_mem, isSubspace2_addSpan, zero_mem_addSpan, subset_addSpan]
 
 /-- The `ModClosureSystem` on $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$ with closure `addSpan`,
 closure-size bound $n \mapsto 2^n$ and universal-container bound $N \mapsto 2^N$. -/
@@ -1168,45 +977,15 @@ theorem hasAtMostOrbits_config_vecF2 (Q : Type*) [Finite Q] (r : ℕ) :
     let v₁ : Fin r → VecF2 := fun i => (c.regs i).getD 0
     let I_some : Finset (Fin r) := Finset.univ.filter fun i => (c₀.regs i).isSome
     let A₀ : Finset VecF2 := I_some.powerset.image fun T => ∑ i ∈ T, v₀ i
-    have hsymm_sum : ∀ (u : Fin r → VecF2) (T₁ T₂ : Finset (Fin r)),
-        (∑ i ∈ T₁, u i) + (∑ i ∈ T₂, u i) = ∑ i ∈ (T₁ \ T₂) ∪ (T₂ \ T₁), u i := by
-      intro u T₁ T₂
-      have hs₁ : (∑ i ∈ T₁, u i) = (∑ i ∈ T₁ \ T₂, u i) + (∑ i ∈ T₁ ∩ T₂, u i) := by
-        conv_lhs => rw [← Finset.sdiff_union_inter T₁ T₂]
-        exact Finset.sum_union (Finset.disjoint_sdiff_inter T₁ T₂)
-      have hs₂ : (∑ i ∈ T₂, u i) = (∑ i ∈ T₂ \ T₁, u i) + (∑ i ∈ T₁ ∩ T₂, u i) := by
-        conv_lhs => rw [← Finset.sdiff_union_inter T₂ T₁, Finset.inter_comm T₂ T₁]
-        exact Finset.sum_union (Finset.inter_comm T₁ T₂ ▸ Finset.disjoint_sdiff_inter T₂ T₁)
-      have hdisj : Disjoint (T₁ \ T₂) (T₂ \ T₁) :=
-        Finset.disjoint_left.mpr fun _ h1 h2 =>
-          (Finset.mem_sdiff.mp h1).2 (Finset.mem_sdiff.mp h2).1
-      rw [Finset.sum_union hdisj, hs₁, hs₂]
-      calc ((∑ i ∈ T₁ \ T₂, u i) + (∑ i ∈ T₁ ∩ T₂, u i)) +
-              ((∑ i ∈ T₂ \ T₁, u i) + (∑ i ∈ T₁ ∩ T₂, u i))
-          = (∑ i ∈ T₁ \ T₂, u i) + (∑ i ∈ T₂ \ T₁, u i) +
-              ((∑ i ∈ T₁ ∩ T₂, u i) + (∑ i ∈ T₁ ∩ T₂, u i)) := by abel
-        _ = (∑ i ∈ T₁ \ T₂, u i) + (∑ i ∈ T₂ \ T₁, u i) := by
-              rw [VecF2.add_self_vec, add_zero]
-    have hA₀_sub : VecF2.IsSubspace2 A₀ := by
-      refine ⟨Finset.mem_image.mpr ⟨∅, Finset.mem_powerset.mpr (Finset.empty_subset _),
-        Finset.sum_empty⟩, ?_⟩
-      intro x hx y hy
-      obtain ⟨T₁, hT₁, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨T₂, hT₂, rfl⟩ := Finset.mem_image.mp hy
-      rw [hsymm_sum v₀ T₁ T₂]
-      exact Finset.mem_image.mpr ⟨(T₁ \ T₂) ∪ (T₂ \ T₁), Finset.mem_powerset.mpr
-        (Finset.union_subset (Finset.sdiff_subset.trans (Finset.mem_powerset.mp hT₁))
-          (Finset.sdiff_subset.trans (Finset.mem_powerset.mp hT₂))), rfl⟩
+    have hA₀_sub : VecF2.IsSubspace2 A₀ := VecF2.isSubspace2_image_sum I_some v₀
     have hwell : ∀ T₁ T₂ : Finset (Fin r),
         (∑ i ∈ T₁, v₀ i) = (∑ i ∈ T₂, v₀ i) ↔ (∑ i ∈ T₁, v₁ i) = (∑ i ∈ T₂, v₁ i) := by
       intro T₁ T₂
       have h0 : ∀ u : Fin r → VecF2,
-          (∑ i ∈ T₁, u i) = (∑ i ∈ T₂, u i) ↔ (∑ i ∈ (T₁ \ T₂) ∪ (T₂ \ T₁), u i) = 0 := by
+          (∑ i ∈ T₁, u i) = (∑ i ∈ T₂, u i) ↔ (∑ i ∈ symmDiff T₁ T₂, u i) = 0 := by
         intro u
-        rw [← hsymm_sum u T₁ T₂]
-        exact ⟨fun h => h ▸ VecF2.add_self_vec _, fun h => by
-          have := congrArg (· + ∑ i ∈ T₂, u i) h
-          simpa [VecF2.add_cancel_right] using this⟩
+        rw [← VecF2.sum_add_sum_symmDiff u T₁ T₂]
+        grind [VecF2.add_self_vec, VecF2.add_cancel_right]
       rw [h0 v₀, h0 v₁]
       exact hzero_sum _
     let f : VecF2 → VecF2 := fun a =>
@@ -1214,28 +993,20 @@ theorem hasAtMostOrbits_config_vecF2 (Q : Type*) [Finite Q] (r : ℕ) :
         ∑ i ∈ (Finset.mem_image.mp ha).choose, v₁ i
       else 0
     have hf_eval : ∀ T ⊆ I_some, f (∑ i ∈ T, v₀ i) = ∑ i ∈ T, v₁ i := by
-      intro T hT
-      have ha : (∑ i ∈ T, v₀ i) ∈ A₀ :=
-        Finset.mem_image.mpr ⟨T, Finset.mem_powerset.mpr hT, rfl⟩
-      dsimp only [f]
-      simp only [ha, ↓reduceDIte]
-      exact (hwell _ T).mp (Finset.mem_image.mp ha).choose_spec.2
+      grind
     have hf_add : ∀ x ∈ A₀, ∀ y ∈ A₀, f (x + y) = f x + f y := by
       intro x hx y hy
       obtain ⟨T₁, hT₁, rfl⟩ := Finset.mem_image.mp hx
       obtain ⟨T₂, hT₂, rfl⟩ := Finset.mem_image.mp hy
-      have hD : (T₁ \ T₂) ∪ (T₂ \ T₁) ⊆ I_some :=
-        Finset.union_subset (Finset.sdiff_subset.trans (Finset.mem_powerset.mp hT₁))
-          (Finset.sdiff_subset.trans (Finset.mem_powerset.mp hT₂))
-      rw [hsymm_sum v₀ T₁ T₂, hf_eval _ hD, hf_eval T₁ (Finset.mem_powerset.mp hT₁),
-        hf_eval T₂ (Finset.mem_powerset.mp hT₂), hsymm_sum v₁ T₁ T₂]
+      rw [Finset.mem_powerset] at hT₁ hT₂
+      rw [VecF2.sum_add_sum_symmDiff,
+        hf_eval _ (symmDiff_le_sup.trans (Finset.union_subset hT₁ hT₂)), hf_eval T₁ hT₁,
+        hf_eval T₂ hT₂, VecF2.sum_add_sum_symmDiff]
     have hf_inj : Set.InjOn f (A₀ : Set VecF2) := by
       intro x hx y hy hEq
       obtain ⟨T₁, hT₁, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
       obtain ⟨T₂, hT₂, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hy)
-      rw [hf_eval T₁ (Finset.mem_powerset.mp hT₁),
-          hf_eval T₂ (Finset.mem_powerset.mp hT₂)] at hEq
-      exact (hwell T₁ T₂).mpr hEq
+      grind
     obtain ⟨g, hg⟩ := VecF2.exists_relAut_extending hA₀_sub hf_add hf_inj
     refine ⟨c₀, Finset.mem_image.mpr ⟨⟨profOf c, hp⟩, Finset.mem_attach _ _, rfl⟩, g, ?_⟩
     refine Config.ext hst (funext fun i => ?_)
@@ -1243,10 +1014,7 @@ theorem hasAtMostOrbits_config_vecF2 (Q : Type*) [Finite Q] (r : ℕ) :
     cases hri₀ : c₀.regs i with
     | none =>
       have his := hsome i
-      rw [hri₀] at his
-      cases hri₁ : c.regs i with
-      | none => rfl
-      | some _ => rw [hri₁] at his; cases his
+      simp_all
     | some w₀ =>
       have his := hsome i
       rw [hri₀] at his
@@ -1313,6 +1081,27 @@ private theorem card_clSupp_configVecF2FSSet_le {S Q : Type*} {r : ℕ}
     _ ≤ 2 ^ c.atoms.card := VecF2.card_addSpan_le c.atoms
     _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) c.card_atoms_le
 
+/-- Let $K$ assign a language to every configuration over `VecF2`, equivariantly, let `ℱ` contain
+`configVecF2FSSet K hK c` for every configuration $c$, and let the language $M$ be the union of the
+$K(c)$ over a finite set $R$ of configurations. Then the set of data words of $M$ is the union of
+finitely many carriers of members of `ℱ`. -/
+private theorem exists_finset_ofLang_eq {S Q : Type*} {r : ℕ}
+    {K : Config Q VecF2 r → Language (S × VecF2)}
+    (hK : ∀ (g : VecF2Aut) (c : Config Q VecF2 r), K (g • c) = actLang g (K c))
+    {ℱ : Set (DclFSSet VecF2Aut VecF2 (DataWord S VecF2))} (hℱ : ∀ c, configVecF2FSSet K hK c ∈ ℱ)
+    {R : Set (Config Q VecF2 r)} (hR : R.Finite) {M : Language (S × VecF2)}
+    (hM : (M : Set (List (S × VecF2))) = ⋃ c ∈ R, (K c : Set (List (S × VecF2)))) :
+    ∃ 𝒰 : Finset (Set (DataWord S VecF2)), (↑𝒰 : Set (Set (DataWord S VecF2))) ⊆
+      DclFSSet.carrier '' ℱ ∧ ⋃ F ∈ 𝒰, F = DataWord.ofLang M := by
+  classical
+  refine ⟨hR.toFinset.image fun c => DataWord.ofLang (K c), fun F hF => ?_, ?_⟩
+  · obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hF)
+    exact ⟨_, hℱ c, rfl⟩
+  · ext w
+    have hq : w.toList ∈ M ↔ ∃ c ∈ R, w.toList ∈ K c :=
+      (Set.ext_iff.mp hM w.toList).trans (Set.mem_iUnion₂.trans (by simp only [exists_prop]; rfl))
+    simp [DataWord.mem_ofLang, hq]
+
 /-- The number $\mathrm{modSplitOrbitBound}(n \mapsto 2^n,\ n \mapsto 2^n,\ l,\ d)$
 (`ModClosureSystem.modSplitOrbitBound`) with
 $l = \mathrm{vecF2ConfigOrbitBound}(q_1, r_1) + \mathrm{vecF2ConfigOrbitBound}(q_2, r_2)$ and
@@ -1332,31 +1121,15 @@ theorem vecF2NerodeOrbitBound_le_elementary (q₁ r₁ q₂ r₂ : ℕ) :
     let E := 2 * d * (a + d + 2 * d * d * (2 * d * d + 1))
     vecF2NerodeOrbitBound q₁ r₁ q₂ r₂ ≤ 2 ^ (2 ^ (a + d * (2 ^ (2 ^ E) + 1))) := by
   intro d a E
-  have hpow_self : ∀ n : ℕ, n ≤ 2 ^ n := fun n => by
-    induction n with
-    | zero => decide
-    | succ n ih => rw [Nat.pow_succ]; have := Nat.one_le_pow n 2 (by decide); omega
+  have h : ∀ q r, vecF2ConfigOrbitBound q r ≤ 2 ^ (q + r + 2 ^ r) := fun q r => by
+    rw [Nat.pow_add, Nat.pow_add]
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le)
   have hl : vecF2ConfigOrbitBound q₁ r₁ + vecF2ConfigOrbitBound q₂ r₂ ≤ 2 ^ a := by
-    have h1 : vecF2ConfigOrbitBound q₁ r₁ ≤ 2 ^ (q₁ + r₁ + 2 ^ r₁) := by
-      calc q₁ * 2 ^ r₁ * 2 ^ (2 ^ r₁)
-          ≤ 2 ^ q₁ * 2 ^ r₁ * 2 ^ (2 ^ r₁) :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (hpow_self q₁))
-        _ = 2 ^ (q₁ + r₁ + 2 ^ r₁) := by rw [← Nat.pow_add, ← Nat.pow_add]
-    have h2 : vecF2ConfigOrbitBound q₂ r₂ ≤ 2 ^ (q₂ + r₂ + 2 ^ r₂) := by
-      calc q₂ * 2 ^ r₂ * 2 ^ (2 ^ r₂)
-          ≤ 2 ^ q₂ * 2 ^ r₂ * 2 ^ (2 ^ r₂) :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (hpow_self q₂))
-        _ = 2 ^ (q₂ + r₂ + 2 ^ r₂) := by rw [← Nat.pow_add, ← Nat.pow_add]
-    let A₁ := q₁ + r₁ + 2 ^ r₁
-    let A₂ := q₂ + r₂ + 2 ^ r₂
-    have hA₁ : 2 ^ A₁ ≤ 2 ^ (A₁ + A₂) := Nat.pow_le_pow_right (by decide) (Nat.le_add_right _ _)
-    have hA₂ : 2 ^ A₂ ≤ 2 ^ (A₁ + A₂) := Nat.pow_le_pow_right (by decide) (Nat.le_add_left _ _)
-    have ha_eq : a = A₁ + A₂ + 1 := by dsimp [a, A₁, A₂]; omega
-    rw [ha_eq, Nat.pow_succ]
-    calc vecF2ConfigOrbitBound q₁ r₁ + vecF2ConfigOrbitBound q₂ r₂
-        ≤ 2 ^ A₁ + 2 ^ A₂ := Nat.add_le_add h1 h2
-      _ ≤ 2 ^ (A₁ + A₂) + 2 ^ (A₁ + A₂) := Nat.add_le_add hA₁ hA₂
-      _ = 2 ^ (A₁ + A₂) * 2 := (Nat.mul_two _).symm
+    have ha : a = q₁ + r₁ + 2 ^ r₁ + (q₂ + r₂ + 2 ^ r₂) + 1 := by dsimp only [a]; omega
+    rw [ha, Nat.pow_succ, Nat.mul_two]
+    exact Nat.add_le_add
+      ((h q₁ r₁).trans (Nat.pow_le_pow_right (by decide) (Nat.le_add_right _ _)))
+      ((h q₂ r₂).trans (Nat.pow_le_pow_right (by decide) (Nat.le_add_left _ _)))
   exact ModClosureSystem.modSplitOrbitBound_pow2_le_elementary hl
 
 /-- **Orbit bound for a Myhill–Nerode quotient covered by configuration languages over
@@ -1409,10 +1182,7 @@ theorem hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2
       (Set.univ : Set (Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂))
       (vecF2ConfigOrbitBound (Nat.card Q₁) r₁ + vecF2ConfigOrbitBound (Nat.card Q₂) r₂) := by
     have hsum := (hasAtMostOrbits_config_vecF2 Q₁ r₁).sum (hasAtMostOrbits_config_vecF2 Q₂ r₂)
-    have huniv : (Sum.inl '' (Set.univ : Set (Config Q₁ VecF2 r₁)) ∪
-        Sum.inr '' (Set.univ : Set (Config Q₂ VecF2 r₂))) = Set.univ := by
-      ext c; cases c <;> simp
-    rwa [huniv] at hsum
+    simp_all
   have hℱorb : HasAtMostOrbits VecF2Aut ℱ
       (vecF2ConfigOrbitBound (Nat.card Q₁) r₁ + vecF2ConfigOrbitBound (Nat.card Q₂) r₂) := by
     simpa [ℱ, Set.image_univ] using hCorb.image hcfg_eqv
@@ -1437,45 +1207,8 @@ theorem hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2
         Set.univ := by
       ext w; simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
         Set.mem_univ, iff_true]; exact Classical.em _
-    have hAfin := hR₁ v
-    have hBfin := hR₂ v
-    refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (K₁ c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configVecF2FSSet K₁ hK₁ c, ⟨Sum.inl c, rfl⟩, rfl⟩
-      · ext w
-        rw [DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (hL₁ v)
-        change (w.toList ∈ L.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ R₁ v, (K₁ c : Set (List (S × VecF2)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (K₁ c),
-              Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (K₂ c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configVecF2FSSet K₂ hK₂ c, ⟨Sum.inr c, rfl⟩, rfl⟩
-      · ext w
-        rw [DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (hL₂ v)
-        change (w.toList ∈ Lᶜ.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ R₂ v, (K₂ c : Set (List (S × VecF2)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (K₂ c),
-              Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩⟩
+    exact ⟨hcov, hdisj, exists_finset_ofLang_eq (ℱ := ℱ) hK₁ (fun c => ⟨Sum.inl c, rfl⟩) (hR₁ v)
+      (hL₁ v), exists_finset_ofLang_eq (ℱ := ℱ) hK₂ (fun c => ⟨Sum.inr c, rfl⟩) (hR₂ v) (hL₂ v)⟩
   let toSplit : DataNerodeClass L hL →
       Set (DataWord S VecF2) × Set (DataWord S VecF2) := fun q =>
     Quotient.lift (s := nerodeSetoid L)
