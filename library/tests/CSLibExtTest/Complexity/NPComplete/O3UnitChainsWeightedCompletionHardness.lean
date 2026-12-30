@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all CSLibExt.Complexity.NPComplete.O3UnitChainsWeightedCompletionHardness
+import CSLibExt.Complexity.NPComplete.O3UnitChainsWeightedCompletionHardness
+import all CSLibExt.Complexity.NPComplete.O3UnitChainsWeightedCompletion.Internal.PolyTime
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 import Mathlib.Tactic.IntervalCases
@@ -24,7 +25,7 @@ namespace CSLibExtTest.Complexity.NPComplete.O3UnitChainsWeightedCompletionHardn
 
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 open MetaMathlibExt.Complexity.NPComplete.O3UnitChainsWeightedCompletion
-open Windows
+open Internal.Windows
 
 example : Cslib.Complexity.NPHard o3UnitChainsWeightedCompletionDec :=
   Cslib.Complexity.NPHard.of_polyManyOneRed Cslib.Complexity.CookLevin.Hardness.satDec_npHard
