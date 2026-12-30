@@ -87,42 +87,12 @@ lemma flc2_deg_pos_of_connected {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 /-- Degree-sum bound behind the leaf counts: in a finite simple graph with decidable adjacency
 and no isolated vertices, `2 |V| + #{v | 3 ≤ deg v} ≤ ∑ deg v + #{v | deg v = 1}`, from the
-pointwise bound `2 + [3 ≤ deg v] - [deg v = 1] ≤ deg v`. -/
+pointwise bound `2 + [3 ≤ deg v] ≤ deg v + [deg v = 1]`. -/
 private lemma flc2_internal_leaves_degree_sum {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmin : ∀ v, 1 ≤ G.degree v) :
-    2 * Fintype.card V + (univ.filter (fun v => 3 ≤ G.degree v)).card
-      ≤ ∑ v, G.degree v + (univ.filter (fun v => G.degree v = 1)).card := by
-  classical
-  set indI : V → ℤ := fun v => if 3 ≤ G.degree v then 1 else 0 with hindI
-  set indL : V → ℤ := fun v => if G.degree v = 1 then 1 else 0 with hindL
-  have hbound : ∀ v, (2 : ℤ) + indI v - indL v ≤ (G.degree v : ℤ) := by
-    intro v
-    simp only [hindI, hindL]
-    have h1 := hmin v
-    have hcast : (1 : ℤ) ≤ (G.degree v : ℤ) := by exact_mod_cast h1
-    by_cases h3 : 3 ≤ G.degree v
-    · have hne1 : ¬ G.degree v = 1 := by omega
-      have h3cast : (3 : ℤ) ≤ (G.degree v : ℤ) := by exact_mod_cast h3
-      simp only [ite_eq_left h3, ite_eq_right hne1]; linarith
-    · by_cases h1' : G.degree v = 1
-      · have h1cast : (G.degree v : ℤ) = 1 := by exact_mod_cast h1'
-        simp only [ite_eq_right h3, ite_eq_left h1']; linarith
-      · have h2 : G.degree v = 2 := by omega
-        have h2cast : (G.degree v : ℤ) = 2 := by exact_mod_cast h2
-        simp only [ite_eq_right h3, ite_eq_right h1']; linarith
-  have hsumbound : ∑ v, ((2 : ℤ) + indI v - indL v) ≤ ∑ v, (G.degree v : ℤ) :=
-    Finset.sum_le_sum (fun v _ => hbound v)
-  have hLHS : ∑ v, ((2 : ℤ) + indI v - indL v)
-      = 2 * Fintype.card V + (univ.filter (fun v => 3 ≤ G.degree v)).card
-        - (univ.filter (fun v => G.degree v = 1)).card := by
-    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
-    simp only [hindI, hindL, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [Finset.sum_boole, Finset.sum_boole]
-    ring
-  rw [hLHS] at hsumbound
-  have hfin : (2 * Fintype.card V + (univ.filter (fun v => 3 ≤ G.degree v)).card : ℤ)
-      ≤ ∑ v, (G.degree v : ℤ) + (univ.filter (fun v => G.degree v = 1)).card := by linarith
-  exact_mod_cast hfin
+    2 * Fintype.card V + #{v | 3 ≤ G.degree v} ≤ ∑ v, G.degree v + #{v | G.degree v = 1} := by
+  simp only [two_mul, Fintype.card_eq_sum_ones, card_filter, ← sum_add_distrib]
+  exact sum_le_sum fun v _ => by have := hmin v; split_ifs <;> omega
 
 lemma flc2_tree_internal_lt_leaves {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hT : G.IsTree) (hV : 2 ≤ Fintype.card V) :
