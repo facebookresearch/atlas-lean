@@ -24,10 +24,12 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import MathlibExt.LinearAlgebra.Matrix.TracePowClosedWalks
 
 /-!
 # Transfer-matrix solution of the Ising chain
@@ -291,14 +293,6 @@ private lemma lambda_factor (β J h : ℝ) :
     Real.sqrt_sq (Real.exp_pos _).le]
   ring
 
-private lemma sqrt_analytic (x : ℝ) (hx : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
-  have heq : Real.sqrt =ᶠ[𝓝 x] fun y => Real.exp (Real.log y / 2) := by
-    filter_upwards [eventually_gt_nhds hx] with y hy
-    rw [← Real.log_sqrt hy.le, Real.exp_log (Real.sqrt_pos.mpr hy)]
-  have ha : AnalyticAt ℝ (fun y : ℝ => Real.exp (Real.log y / 2)) x :=
-    (((analyticAt_log hx).div analyticAt_const (by norm_num)).rexp')
-  exact ha.congr heq.symm
-
 private lemma lambda_analytic (J : ℝ) (p : ℝ × ℝ) :
     AnalyticAt ℝ (fun q : ℝ × ℝ => lambdaPlus q.1 J q.2) p := by
   have hf : AnalyticAt ℝ (fun q : ℝ × ℝ => q.1) p := analyticAt_fst
@@ -315,7 +309,7 @@ private lemma lambda_analytic (J : ℝ) (p : ℝ × ℝ) :
       Real.exp (2 * q.1 * J) * Real.sinh (q.1 * q.2) ^ 2 + Real.exp (-2 * q.1 * J)) p :=
     (((analyticAt_const.mul hf).mul analyticAt_const).rexp'.mul (hs.pow 2)).add
       (((analyticAt_const.mul hf).mul analyticAt_const).rexp')
-  exact (he.mul hc).add ((sqrt_analytic _ (radicand_pos p.1 J p.2)).comp
+  exact (he.mul hc).add ((Real.contDiffAt_sqrt (radicand_pos p.1 J p.2).ne').analyticAt.comp
     (f := fun q : ℝ × ℝ => Real.exp (2 * q.1 * J) * Real.sinh (q.1 * q.2) ^ 2 +
       Real.exp (-2 * q.1 * J)) hr)
 
@@ -346,15 +340,6 @@ private noncomputable def pathWeight (A : Matrix Bool Bool ℝ) :
   | 0, a, b, _ => A a b
   | n + 1, a, b, σ => A a (σ 0) * pathWeight A n (σ 0) b (Fin.tail σ)
 
-private lemma path_sum (A : Matrix Bool Bool ℝ) (n : ℕ) (a b : Bool) :
-    (∑ σ : Fin n → Bool, pathWeight A n a b σ) = (A ^ (n + 1)) a b := by
-  induction n generalizing a b with
-  | zero => simp [pathWeight]
-  | succ n ih =>
-    rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => Bool)).sum_comp]
-    simp only [Fin.consEquiv, Equiv.coe_fn_mk, pathWeight, Fin.cons_zero,
-      Fin.tail_cons, Fintype.sum_prod_type, ← Finset.mul_sum, ih, pow_succ', Matrix.mul_apply]
-
 private lemma path_product (A : Matrix Bool Bool ℝ) (n : ℕ) (a b : Bool)
     (σ : Fin n → Bool) :
     pathWeight A n a b σ = ∏ i : Fin (n + 1),
@@ -376,36 +361,11 @@ private lemma path_product (A : Matrix Bool Bool ℝ) (n : ℕ) (a b : Bool)
       | last => simp
       | cast j => simp only [Fin.succ_castSucc, Fin.snoc_castSucc, Fin.tail]
 
-private lemma periodic_next (n : ℕ) (σ : Fin n → Bool) (a : Bool) (i : Fin (n + 1)) :
-    Fin.snoc (α := fun _ => Bool) σ a i = Fin.cons (α := fun _ => Bool) a σ (i + 1) := by
-  induction i using Fin.lastCases with
-  | last => simp
-  | cast j =>
-    rw [Fin.snoc_castSucc]
-    have hj : j.castSucc + 1 = j.succ := by
-      apply Fin.ext
-      simp
-    rw [hj, Fin.cons_succ]
-
-private lemma trace_cycle (A : Matrix Bool Bool ℝ) (n : ℕ) :
-    (∑ σ : Fin (n + 1) → Bool, ∏ i : Fin (n + 1), A (σ i) (σ (i + 1))) =
-      Matrix.trace (A ^ (n + 1)) := by
-  rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => Bool)).sum_comp]
-  simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fintype.sum_prod_type]
-  have hp (a : Bool) (σ : Fin n → Bool) :
-      (∏ i : Fin (n + 1), A (Fin.cons (α := fun _ => Bool) a σ i)
-        (Fin.cons (α := fun _ => Bool) a σ (i + 1))) =
-        pathWeight A n a a σ := by
-    rw [path_product]
-    simp only [periodic_next]
-  simp_rw [hp, path_sum]
-  rfl
-
 private lemma partition_trace (N : ℕ) [NeZero N] (hN : 1 ≤ N) (J β h : ℝ) :
     chainZ N J β h = Matrix.trace (transferMatrix β J h ^ N) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne N)
   simp_rw [chainZ, boltzmann_product]
-  exact trace_cycle (transferMatrix β J h) n
+  exact (Matrix.trace_pow_eq_sum_prod_cyclic (transferMatrix β J h) (n + 1)).symm
 
 private lemma magnetization_deriv (J β h : ℝ) (hβ : 0 < β) :
     HasDerivAt (fun h' => freeEnergy J (β, h')) (-(magnetization J β h)) h := by
@@ -551,7 +511,8 @@ private lemma marked_path_sum (A : Matrix Bool Bool ℝ) (n : ℕ) (r : Fin n) (
         Nat.zero_add, Nat.sub_zero, pow_one]
       change (∑ c : Bool, ∑ σ : Fin n → Bool,
         StatMech.Ising.spin id c * (A a c * pathWeight A n c b σ)) = _
-      simp_rw [← mul_assoc, ← Finset.mul_sum, path_sum]
+      simp_rw [← mul_assoc, ← Finset.mul_sum, path_product,
+        ← A.pow_succ_apply_eq_sum_prod_cons_snoc]
       apply Finset.sum_congr rfl
       intro c _
       ring
@@ -603,7 +564,7 @@ private lemma marked_cycle_sum (A : Matrix Bool Bool ℝ) (n : ℕ) (r : Fin (n 
       (∏ i : Fin (n + 2), A (Fin.cons (α := fun _ => Bool) a σ i)
         (Fin.cons (α := fun _ => Bool) a σ (i + 1))) = pathWeight A (n + 1) a a σ := by
     rw [path_product]
-    simp only [periodic_next]
+    simp only [Fin.snoc_eq_cons_rotate, finRotate_apply]
   change (∑ a : Bool, ∑ σ : Fin (n + 1) → Bool, StatMech.Ising.spin id a *
     StatMech.Ising.spin σ r * ∏ i : Fin (n + 2),
       A (Fin.cons (α := fun _ => Bool) a σ i) (Fin.cons (α := fun _ => Bool) a σ (i + 1))) = _
