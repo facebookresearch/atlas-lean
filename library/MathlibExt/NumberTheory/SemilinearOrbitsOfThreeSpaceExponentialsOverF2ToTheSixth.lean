@@ -67,9 +67,6 @@ private instance instSubspaceNeg : Neg E :=
 private instance instSubspaceInv : Inv E :=
   ⟨fun x => if x = 0 then 0 else exp (-log x)⟩
 
-private lemma casesE {p : E → Prop} (h : ∀ v : Fin 64, p ⟨v⟩) : ∀ x : E, p x := fun ⟨v⟩ =>
-  h v
-
 private lemma exProdAt0 : ∀ b : Z, exp ((0 : Z) + b) = exp (0 : Z) * exp b := by
   decide +kernel
 
@@ -985,43 +982,29 @@ private def bits : List E → ℕ
   | [] => 0
   | x :: l => bit x ||| bits l
 
-private lemma memBits (l : List E) (x : E) : x ∈ l ↔ (bits l).testBit x.val.val = true := by
+/-- Bit `k` of the mask `bits l` is set exactly when `k` is the value of an element of `l`. -/
+private lemma testBit_bits (l : List E) (k : ℕ) :
+    (bits l).testBit k = true ↔ ∃ x ∈ l, x.val.val = k := by
   induction l with
   | nil => simp [bits]
-  | cons y l ih =>
-    simp only [bits, List.mem_cons, ih, Nat.testBit_or, Bool.or_eq_true, bit,
-      Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
-    exact
-      or_congr ⟨fun e => congrArg (fun t : E => t.val.val) e.symm, fun e => (extE e).symm⟩
-        Iff.rfl
+  | cons y l ih => simp [bits, bit, Nat.one_shiftLeft, Nat.testBit_two_pow, ih]
 
 private lemma bits_eq (a b : List E) : a.toFinset = b.toFinset ↔ bits a = bits b := by
   constructor
-  · intro h; apply Nat.eq_of_testBit_eq; intro k; by_cases hk : k < 64
-    · have eq : ((bits a).testBit k = true) ↔ ((bits b).testBit k = true) := by
-        let x : E := ⟨⟨k, hk⟩⟩
-        rw [← show (bits a).testBit x.val.val = (bits a).testBit k from rfl, ← memBits, ←
-          show (bits b).testBit x.val.val = (bits b).testBit k from rfl, ← memBits]
-        simp only [← List.mem_toFinset, h]
-      cases ea : (bits a).testBit k <;> cases eb : (bits b).testBit k <;>
-        simp_all only [Bool.false_eq_true, iff_false, iff_true, not_true_eq_false]
-    · have zero (l : List E) : (bits l).testBit k = false := by
-        induction l with
-        | nil => simp [bits]
-        | cons x l
-          ih =>
-          have ne : x.val.val ≠ k := by have := x.val.isLt; omega
-          simp [bits, bit, Nat.one_shiftLeft, ne, ih]
-      rw [zero, zero]
-  · intro h; ext x; simp only [List.mem_toFinset, memBits, h]
+  · intro h; apply Nat.eq_of_testBit_eq; intro k
+    rw [Bool.eq_iff_iff, testBit_bits, testBit_bits]
+    simp only [← List.mem_toFinset, h]
+  · intro h; ext x
+    have mem (l : List E) : x ∈ l.toFinset ↔ (bits l).testBit x.val.val = true := by
+      rw [testBit_bits, List.mem_toFinset]
+      exact ⟨fun hx => ⟨x, hx, rfl⟩, fun ⟨y, hy, e⟩ => extE e ▸ hy⟩
+    rw [mem, mem, h]
 
 private def seq (i : Fin 23) (k : Z) : List E :=
   List.ofFn fun j : Fin 8 => exp k * ofN (raw i j)
 
 private lemma seqSet (i : Fin 23) (k : Z) : (seq i k).toFinset = family i k := by
-  ext x
-  simp only [seq, List.mem_toFinset, List.mem_ofFn, family, scale, rep,
-    Finset.image_image, mem_image, mem_univ, true_and, Function.comp_apply]
+  rw [seq, ← Fin.univ_image_def, family, scale, rep, image_image]; rfl
 
 private def triple (a b c : E) : List E :=
   [0, a, b, c, a + b, b + c, a + c, a + b + c]
@@ -1735,16 +1718,10 @@ private lemma dep (a b : E) (h : (span 1 a b).card = 8) :
 
 private lemma normalized (a : Fin 64) (b : E) (h : (span 1 ⟨a⟩ b).card = 8) :
     span 1 ⟨a⟩ b = family (index ⟨a⟩ b) (phase ⟨a⟩ b) := by
-  have q := markedAt a b; have nd := dep _ _ h
+  have nd := dep _ _ h
   rw [← tripleSet, ← seqSet, bits_eq, (sigOK _ _).1]
-  rcases q with e | e | e | e | e | e | e
-  · exact False.elim (nd (Or.inl e))
-  · exact False.elim (nd (Or.inr (Or.inl e)))
-  · exact False.elim (nd (Or.inr (Or.inr (Or.inl e))))
-  · exact False.elim (nd (Or.inr (Or.inr (Or.inr (Or.inl e)))))
-  · exact False.elim (nd (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl e))))))
-  · exact False.elim (nd (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr e))))))
-  · exact e
+  simp only [not_or] at nd
+  simpa only [mark, nd, false_or] using markedAt a b
 
 private lemma baseOK :
     (∀ i : Fin 23,
@@ -1754,10 +1731,7 @@ private lemma baseOK :
       ∀ b c : E, (span 0 b c).card ≠ 8 := by
   refine ⟨by decide +kernel, ?_⟩; intro b c
   have h : span 0 b c = {0, b, c, b + c} := by ext x; simp [span]
-  rw [h]; have h1 := Finset.card_insert_le 0 ({b, c, b + c} : Finset E)
-  have h2 := Finset.card_insert_le b ({c, b + c} : Finset E)
-  have h3 := Finset.card_insert_le c ({b + c} : Finset E)
-  simp only [card_singleton] at h3; omega
+  rw [h]; exact (card_le_four.trans_lt (by decide)).ne
 
 private lemma covers (x y z : E) (h : (span x y z).card = 8) :
     ∃ i k, span x y z = family i k := by
@@ -1780,21 +1754,15 @@ private lemma transport (i : Fin 23) (a b : Z) :
   unfold family
   rw [ss, tables.2.2.1]
 
-private lemma trivial (i : Fin 23) : family i 0 = rep i := by
-  rw [family, tables.2.2.2.1]
-  simp [scale]
-
 private lemma sameFamily (i j : Fin 23) (k l : Z) :
     family i k = family j l ↔ i = j ∧ (k - l).val % sz i = 0 := by
   refine Iff.trans ?_ (orderOK i j (k - l)); constructor
   · intro h; have y := congrArg (scale (exp (-l))) h
-    rw [transport, transport, neg_add_cancel, trivial, add_comm (-l), ←
+    rw [transport, transport, neg_add_cancel, zeroRep, add_comm (-l), ←
       sub_eq_add_neg] at y
     exact y
   · intro h; have y := congrArg (scale (exp l)) h
-    rw [← trivial j, transport, transport, add_zero, show l + (k - l) = k by
-    abel] at y
-    exact y
+    rwa [← zeroRep j, transport, transport, add_zero, add_sub_cancel] at y
 
 private abbrev J :=
   Fin 1395
@@ -1829,6 +1797,11 @@ private lemma injSpace : Function.Injective space := by
   obtain ⟨hc, hr⟩ := (sameFamily ..).mp he; rw [← packOK.2.1 x, ← packOK.2.1 y, hc]
   rw [hc] at hr; exact packOK.2.2 _ _ _ hr
 
+/-- Each indexed space `space x` has eight elements. -/
+private lemma card_space (x : J) : (space x).card = 8 :=
+  (card_image_of_injective _ (mul_right_injective₀ (tables.2.1 (rot x)).2)).trans
+    (baseOK.1 _).1
+
 private lemma spaces (V : Finset E) :
     (∃ a b c : E, V = span a b c ∧ V.card = 8) ↔ ∃! x : J, space x = V := by
   constructor
@@ -1838,11 +1811,9 @@ private lemma spaces (V : Finset E) :
         injSpace (hj.trans (e.trans (common i k).symm))⟩
   · rintro ⟨x, rfl, _⟩; let i := cls x; let u := exp (rot x); have hr := baseOK.1 i
     refine
-      ⟨u * ofN (basisVals i 0), u * ofN (basisVals i 1), u * ofN (basisVals i 2), ?_, ?_⟩
-    · change scale u (rep i) = _; rw [hr.2, scSpan]
-    · exact
-        (card_image_of_injective _ (mul_right_injective₀ (tables.2.1 (rot x)).2)).trans
-          hr.1
+      ⟨u * ofN (basisVals i 0), u * ofN (basisVals i 1), u * ofN (basisVals i 2), ?_,
+        card_space x⟩
+    change scale u (rep i) = _; rw [hr.2, scSpan]
 
 private def twist (V : Finset E) : Finset E :=
   V.image (fun x => x * x)
@@ -1863,9 +1834,7 @@ private def sqList (i : Fin 23) : List E :=
   List.ofFn fun j : Fin 8 => ofN (raw i j) * ofN (raw i j)
 
 private lemma sqSet (i : Fin 23) : (sqList i).toFinset = twist (rep i) := by
-  ext x
-  simp only [sqList, List.mem_toFinset, List.mem_ofFn, twist, rep, Finset.image_image,
-    mem_image, mem_univ, true_and, Function.comp_apply]
+  rw [sqList, ← Fin.univ_image_def, twist, rep, image_image]; rfl
 
 private lemma tw0 : bits (sqList 0) = sig (nxt 0) (adjPhase 0) := by decide +kernel
 
@@ -1959,9 +1928,7 @@ private lemma iterateFamily (i : Fin 23) (k : Z) (m : ℕ) :
 
 private lemma iterSector (i : Fin 23) (m : ℕ) : sector (nxt^[m] i) = sector i := by
   have s : ∀ j : Fin 23, sector (nxt j) = sector j := by decide +kernel
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [Function.iterate_succ_apply', s, ih]
+  exact congrFun (Function.iterate_invariant (funext s) m) i
 
 private lemma gap :
     ∀ i j : Fin 23, sector i = sector j → ∃ m : Fin 6, nxt^[m.val] i = j := by
@@ -1979,16 +1946,12 @@ private lemma semi (x y : J) :
       sector (cls x) = sector (cls y) := by
   constructor
   · rintro ⟨m, a, ha, h⟩; obtain ⟨u, he⟩ := iterateFamily (cls x) (rot x) m
-    change scale a (twist^[m] (family (cls x) (rot x))) = family (cls y) (rot y) at h
-    rw [he] at h; have eq := (scalar ..).mp ⟨a, ha, h⟩
+    rw [space, he] at h; have eq := (scalar ..).mp ⟨a, ha, h⟩
     exact (iterSector _ _).symm.trans (congrArg sector eq)
   · intro h; obtain ⟨m, hm⟩ := gap _ _ h
     obtain ⟨u, he⟩ := iterateFamily (cls x) (rot x) m.val
     obtain ⟨a, ha, h⟩ := (scalar _ _ u (rot y)).mpr hm
-    exact
-      ⟨m.val, a, ha, by
-        change scale a (twist^[m.val] (family (cls x) (rot x))) = _
-        rw [he]; exact h⟩
+    exact ⟨m.val, a, ha, by rw [space, he]; exact h⟩
 
 private lemma census :
     (∀ i : Fin 23, (univ.filter fun x : J => cls x = i).card = sz i) ∧
@@ -2129,11 +2092,7 @@ private lemma scaledPoly (x : J) :
     let i := cls x
     let u := exp (rot x)
     Pspace (space x) = linearized (u ^ 4 * A i) (u ^ 6 * B i) (u ^ 7 * D i) := by
-  dsimp only
-  have c : (space x).card = 8 :=
-    (card_image_of_injective _ (mul_right_injective₀ (tables.2.1 (rot x)).2)).trans
-      (baseOK.1 _).1
-  exact identPoly _ c _ _ _ (scaledValue _ _ (tables.2.1 _).2)
+  exact identPoly _ (card_space x) _ _ _ (scaledValue _ _ (tables.2.1 _).2)
 
 private lemma vanishing :
     (∀ i : Fin 23, D i ≠ 0 ∧ (A i = 0 ↔ i = 0) ∧ (B i = 0 ↔ i = 0)) ∧
@@ -2150,12 +2109,8 @@ private lemma nonzero (x : J) :
     let i := cls x
     let u := exp (rot x)
     u ^ 7 * D i ≠ 0 ∧ (u ^ 4 * A i = 0 ↔ i = 0) ∧ (u ^ 6 * B i = 0 ↔ i = 0) := by
-  dsimp only; have hu : exp (rot x) ≠ 0 := (tables.2.1 _).2
-  have h := vanishing.1 (cls x)
-  exact
-    ⟨mul_ne_zero (pow_ne_zero _ hu) h.1, by
-      rw [mul_eq_zero, or_iff_right (pow_ne_zero _ hu), h.2.1], by
-      rw [mul_eq_zero, or_iff_right (pow_ne_zero _ hu), h.2.2]⟩
+  have hu : exp (rot x) ≠ 0 := (tables.2.1 _).2
+  simpa [hu] using vanishing.1 (cls x)
 
 /-- **Semilinear orbits of three-dimensional subspace exponentials over 𝔽₂.**
 Write $K=\mathbf F_2[\alpha]/(\alpha^6+\alpha+1)$. For every three-dimensional
