@@ -14,9 +14,19 @@ $$
 
 - [A proper subgroup between the affine and tame groups in three variables](proper-intermediate-subgroup.md), for the group $A$, the maps $\pi$, $\beta$, $\theta_N$ and composition of polynomial maps.
 
+## Proof depends on
+
+- [Affine centralizer of the coordinate swap](affine-centralizer-of-the-coordinate-swap.md), for the symmetry of the first two coordinates.
+- [Affine centralizer of the triangular map](affine-centralizer-of-the-triangular-map.md), for the powers of $u$ and the possible extra terms.
+- [Centralizer of a subset of a group](../../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md), since commuting with generators also gives commutation with their products and inverses.
+- [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), applied to the sixth roots of unity in $K$.
+
 ## Expansion
 
-A good expansion first compares the group $C$ with the diagonal subgroup $A_4$ in §3.2 of the paper of Edo and Lewis, then treats the comparison of coefficients in $\alpha \beta = \beta \alpha$ and in $\alpha \pi = \pi \alpha$ separately.
+Compare $C$ with the diagonal subgroup $A_4$ in Edo and Lewis, §3.2. In intersecting
+the two affine centralizers check that $u^8=u^2$ and that the free terms $cz+d$
+disappear. Count distinct roots rather than their multiplicities in characteristics
+two and three.
 
 ## Sources
 
