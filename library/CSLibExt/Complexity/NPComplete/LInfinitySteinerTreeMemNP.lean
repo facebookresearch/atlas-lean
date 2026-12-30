@@ -10,14 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.LInfinitySteinerTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.Linarith
@@ -37,11 +32,15 @@ coordinates lie in the coordinate bounding box of `P` (or at `(0, 0)` when `P = 
   graph preserves feasibility and bounds every coordinate by the coordinates already appearing in
   the input.
 
-Ordering the vertices by graph distance from a root gives a certificate listing each vertex with
-its index, signed integer coordinates, parent index (strictly smaller than its own index) and
-running sum of `L∞` edge weights. The verifier checks these conditions directly on raw framed bit
-strings using binary addition and comparison, without decoding into unary or calling an external
-graph checker.
+A certificate is a starting point and a list of edges, stored newest first, each from a newly
+listed point to one listed before it. The verifier `check` works on the decoded instance and
+certificate. It checks that the bound `K` is positive, that every edge ends at the starting
+point or at the first point of an earlier edge, that every terminal is one of these points, and that
+the `L∞` lengths of the listed edges sum to at most `K`. The points of an accepted certificate span
+a connected graph of total weight at most `K`, so any spanning tree of it shows feasibility.
+Conversely, for a feasible instance with positive `K`, listing the edges of a spanning tree as above
+while it grows from one of its vertices gives an accepted certificate. Membership in NP then follows
+from `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`.
 
 The problem definition is in `CSLibExt.Complexity.NPComplete.LInfinitySteinerTreeDefs` (Garey and
 Johnson, 1979, problem [ND13], comment, p. 209 (not read; unverified); Garey and Johnson, 1977
@@ -52,19 +51,16 @@ here.
 namespace MetaMathlibExt.Complexity.NPComplete.LInfinitySteinerTree
 
 open RectilinearSteinerTree (RectilinearSteinerTreeInstance WellFormed points toInt)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
+
+/-- A lattice point, each coordinate written as a difference of two natural numbers. -/
 private abbrev Pt := (ℕ × ℕ) × (ℕ × ℕ)
 
-/-- A certificate record `(idx, v, par, s)`: vertex index, encoded lattice point, parent index and
-running upper bound on the sum of edge weights. -/
-private abbrev Rec := ℕ × Pt × ℕ × ℕ
-
-/-- A certificate `(r₀, tail)` represents the nonempty list `r₀ :: tail` of vertex records. -/
-private abbrev Cert := Rec × List Rec
+/-- A certificate `(r, L)`: a starting point `r` and a list `L` of edges, newest first, each from a
+newly listed point to an earlier one. -/
+private abbrev Cert := Pt × List (Pt × Pt)
 
 private def pt (a : Pt) : ℤ × ℤ := (toInt a.1, toInt a.2)
 
@@ -74,24 +70,71 @@ private def encodePt (p : ℤ × ℤ) : Pt :=
 private theorem pt_encodePt (p : ℤ × ℤ) : pt (encodePt p) = p := by
   ext <;> simp only [pt, encodePt, toInt] <;> omega
 
-private def sentinelRec : Rec := (0, ((0, 0), (0, 0)), 0, 0)
+/-! ### The verifier -/
 
-/-! ### Decoded certificate specification -/
+private def coordDist (x y : ℕ × ℕ) : ℕ :=
+  (x.1 + y.2 - (y.1 + x.2)) + (y.1 + x.2 - (x.1 + y.2))
 
-private def stepSpec (K : ℕ) (L : List Rec) (a b : Rec) : Bool :=
-  if b.1 = 0 then decide (a.2.2.2 ≤ K)
-  else
-    decide (b.1 = a.1 + 1) && decide (b.2.2.1 < b.1) &&
-    match L[b.2.2.1]? with
-    | some u => decide ((a.2.2.2 : ℤ) + chebyshev (pt b.2.1) (pt u.2.1) ≤ b.2.2.2)
-    | none => false
+/-- The `L∞` distance between the points of `a` and `b`, in natural-number arithmetic. -/
+private def natDist (a b : Pt) : ℕ :=
+  coordDist a.1 b.1 + (coordDist a.2 b.2 - coordDist a.1 b.1)
 
-private def Accept (i : RectilinearSteinerTreeInstance) (c : Cert) : Prop :=
-  let L := c.1 :: c.2
-  0 < i.2 ∧ c.1.1 = 0 ∧ c.1.2.2.2 = 0 ∧ (∀ r ∈ c.2, r.1 ≠ 0) ∧
-  (∀ r ∈ L, ∀ r' ∈ L, r.1 = r'.1 ∨ pt r.2.1 ≠ pt r'.2.1) ∧
-  (∀ p ∈ i.1, ∃ r ∈ L, pt p = pt r.2.1) ∧
-  ∀ p ∈ L.zip (c.2 ++ [sentinelRec]), stepSpec i.2 L p.1 p.2 = true
+private theorem natDist_eq (a b : Pt) : (natDist a b : ℤ) = chebyshev (pt a) (pt b) := by
+  simp only [natDist, coordDist, chebyshev, pt, toInt, Int.abs_eq_natAbs]
+  omega
+
+private theorem natDist_eq_zero {a b : Pt} : natDist a b = 0 ↔ pt a = pt b := by
+  simp only [natDist, coordDist, pt, toInt, Prod.ext_iff]
+  omega
+
+/-- The second entry of every pair in `L` is `r` or the first entry of a pair after it in `L`. -/
+private def Chain {α : Type} (r : α) : List (α × α) → Prop
+  | [] => True
+  | e :: L => e.2 ∈ r :: L.map Prod.fst ∧ Chain r L
+
+private theorem Chain.snd_mem {α : Type} {r : α} {L : List (α × α)} (h : Chain r L) :
+    ∀ e ∈ L, e.2 ∈ r :: L.map Prod.fst := by
+  induction L with
+  | nil => simp
+  | cons a L ih =>
+    have := ih h.2
+    have := h.1
+    simp only [List.mem_cons, List.map_cons] at *
+    grind
+
+private theorem Chain.map {α β : Type} (f : α → β) {r : α} {L : List (α × α)} (h : Chain r L) :
+    Chain (f r) (L.map fun e => (f e.1, f e.2)) := by
+  induction L with
+  | nil => trivial
+  | cons a L ih => exact ⟨by simpa using List.mem_map_of_mem (f := f) h.1, ih h.2⟩
+
+private theorem chain_iff {α : Type} {r : α} {L : List (α × α)} :
+    (∀ p ∈ L.zipIdx, p.1.2 ∈ r :: (L.drop (p.2 + 1)).map Prod.fst) ↔ Chain r L := by
+  induction L with
+  | nil => simp [Chain]
+  | cons a L ih =>
+    rw [Chain, ← ih, List.zipIdx_cons, List.forall_mem_cons, List.zipIdx_succ, List.forall_mem_map]
+    rfl
+
+/-- The verifier: `K` is positive, the edges form a chain, every terminal is a listed point, and the
+edge lengths sum to at most `K`. -/
+private def check (z : RectilinearSteinerTreeInstance × Cert) : Bool :=
+  decide (0 < z.1.2) &&
+  (z.2.2.zipIdx.all fun p =>
+    decide (p.1.2 ∈ z.2.1 :: (z.2.2.drop (p.2 + 1)).map Prod.fst)) &&
+  (z.1.1.all fun p => (z.2.1 :: z.2.2.map Prod.fst).any fun q => decide (natDist p q = 0)) &&
+  decide ((z.2.2.map fun e => natDist e.1 e.2).sum ≤ z.1.2)
+
+private theorem check_iff {i : RectilinearSteinerTreeInstance} {c : Cert} :
+    check (i, c) = true ↔ WellFormed i ∧ Chain c.1 c.2 ∧
+      (∀ p ∈ i.1, ∃ q ∈ c.1 :: c.2.map Prod.fst, pt p = pt q) ∧
+      (c.2.map fun e => natDist e.1 e.2).sum ≤ i.2 := by
+  simp only [check, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq,
+    chain_iff, natDist_eq_zero, WellFormed, and_assoc]
+
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check natDist coordDist
+  fun_prop
 
 /-! ### Basic graph-weight properties -/
 
@@ -112,236 +155,77 @@ private theorem totalWeight_mono {V : Finset (ℤ × ℤ)} {T₁ T₂ : SimpleGr
 
 /-! ### Soundness -/
 
-private theorem accept_sound {i : RectilinearSteinerTreeInstance} {c : Cert}
-    (h : Accept i c) : WellFormed i ∧ LInfinitySteinerTreeFeasible i := by
+private theorem check_sound {i : RectilinearSteinerTreeInstance} {c : Cert}
+    (h : check (i, c) = true) : WellFormed i ∧ LInfinitySteinerTreeFeasible i := by
   classical
-  obtain ⟨hK, hr0Idx, hr0Sum, hTailNe, hDist, hCov, hSteps⟩ := h
-  let L := c.1 :: c.2
-  let m := L.length
-  have hm : 0 < m := List.length_pos_of_ne_nil (List.cons_ne_nil _ _)
-  let R := c.2 ++ [sentinelRec]
-  have hRlen : R.length = m := by simp [R, m, L]
-  have hzip (k : ℕ) (hk : k < m) : (L[k], R[k]'(by omega)) ∈ L.zip R := by
-    have hk' : k < (L.zip R).length := by simp [hRlen, hk, m]
-    have heq : (L.zip R)[k]'hk' = (L[k], R[k]'(by omega)) := List.getElem_zip
-    rw [← heq]
-    exact List.getElem_mem hk'
-  have hRget (k : ℕ) (hk : k + 1 < m) : R[k]'(by omega) = L[k + 1] := by
-    have hk' : k < c.2.length := by simpa [m, L] using hk
-    change (c.2 ++ [sentinelRec])[k]'(by simp; omega) = (c.1 :: c.2)[k + 1]
-    rw [List.getElem_append_left hk', List.getElem_cons_succ]
-  have hRlast : R[m - 1]'(by omega) = sentinelRec := by
-    have heq : m - 1 = c.2.length := by simp [m, L]
-    change (c.2 ++ [sentinelRec])[m - 1]'(by simp; omega) = sentinelRec
-    simp only [heq, List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_cons_zero]
-  have hstep_succ (k : ℕ) (hk : k + 1 < m) :
-      L[k + 1].1 = L[k].1 + 1 ∧ L[k + 1].2.2.1 < L[k + 1].1 ∧
-      ∃ u, L[L[k + 1].2.2.1]? = some u ∧
-        (L[k].2.2.2 : ℤ) + chebyshev (pt L[k + 1].2.1) (pt u.2.1) ≤ L[k + 1].2.2.2 := by
-    have hs := hSteps _ (hzip k (by omega))
-    rw [hRget k hk] at hs
-    have hmem : L[k + 1] ∈ c.2 := List.getElem_mem (by simpa [m, L] using hk)
-    have hne : L[k + 1].1 ≠ 0 := hTailNe _ hmem
-    simp only [stepSpec, hne, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hs
-    obtain ⟨⟨h1, h2⟩, h3⟩ := hs
-    cases hu : (c.1 :: c.2)[L[k + 1].2.2.1]? with
-    | none => simp [hu] at h3
-    | some u =>
-      simp only [hu, decide_eq_true_eq] at h3
-      exact ⟨h1, h2, u, rfl, h3⟩
-  have hidx : ∀ k (hk : k < m), L[k].1 = k := by
-    intro k
-    induction k with
-    | zero => intro _; exact hr0Idx
-    | succ k ih =>
-      intro hk
-      rw [(hstep_succ k hk).1, ih (by omega)]
-  have hpar : ∀ (a : Fin m), 0 < a.val → L[a.val].2.2.1 < a.val := by
-    intro a ha
-    have h1 := (hstep_succ (a.val - 1) (by omega)).2.1
-    have h2 : a.val - 1 + 1 = a.val := by omega
-    simp only [h2, hidx a.val a.isLt] at h1
-    exact h1
-  let parFin : Fin m → Fin m := fun a =>
-    if ha : 0 < a.val then ⟨L[a.val].2.2.1, (hpar a ha).trans a.isLt⟩ else a
-  have hparFin_val : ∀ a : Fin m, 0 < a.val → (parFin a).val = L[a.val].2.2.1 := fun a ha => by
-    dsimp only [parFin]
-    rw [dite_eq_left ha]
-  have hparFin_lt : ∀ a : Fin m, 0 < a.val → (parFin a).val < a.val := fun a ha => by
-    rw [hparFin_val a ha]
-    exact hpar a ha
-  have hwt_step : ∀ (k : ℕ) (hk : k + 1 < m),
-      (L[k].2.2.2 : ℤ) +
-        chebyshev (pt L[k + 1].2.1) (pt L[(parFin ⟨k + 1, hk⟩).val].2.1) ≤ L[k + 1].2.2.2 := by
-    intro k hk
-    obtain ⟨-, -, u, hu, hle⟩ := hstep_succ k hk
-    have hlt : L[k + 1].2.2.1 < m := (hpar ⟨k + 1, hk⟩ (Nat.succ_pos _)).trans hk
-    rw [List.getElem?_eq_getElem hlt] at hu
-    cases hu
-    simpa only [hparFin_val ⟨k + 1, hk⟩ (Nat.succ_pos _)] using hle
-  have hlast_le : L[m - 1].2.2.2 ≤ i.2 := by
-    have hs := hSteps _ (hzip (m - 1) (by omega))
-    rw [hRlast] at hs
-    simpa [stepSpec, sentinelRec] using hs
-  -- The decoded points are pairwise distinct, giving a bijection `Fin m ≃ ↥V`.
-  let f : Fin m → ℤ × ℤ := fun a => pt L[a.val].2.1
-  have hfinj : Function.Injective f := by
-    intro a b hab
-    have h1 := hDist _ (List.getElem_mem a.isLt) _ (List.getElem_mem b.isLt)
-    rcases h1 with heq | hne
-    · rw [hidx a.val a.isLt, hidx b.val b.isLt] at heq
-      exact Fin.ext heq
-    · exact absurd hab hne
-  let V : Finset (ℤ × ℤ) := Finset.univ.image f
-  have hPsub : points i ⊆ V := by
-    intro z hz
-    simp only [points, List.mem_toFinset, List.mem_map] at hz
-    obtain ⟨p, hp, rfl⟩ := hz
-    obtain ⟨r, hr, hpr⟩ := hCov p hp
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hr
-    exact Finset.mem_image.mpr ⟨⟨k, hk⟩, Finset.mem_univ _, hpr.symm⟩
-  have hUV : points i ∪ V = V := Finset.union_eq_right.mpr hPsub
-  -- Build the parent-pointer tree on `Fin m`.
-  let G : SimpleGraph (Fin m) := {
-    Adj := fun a b => (0 < a.val ∧ parFin a = b) ∨ (0 < b.val ∧ parFin b = a)
-    symm := ⟨fun _ _ h => h.symm⟩
-    loopless := ⟨fun a h => by
-      rcases h with ⟨ha, he⟩ | ⟨ha, he⟩ <;>
-        exact (Nat.ne_of_lt (hparFin_lt a ha)) (congrArg Fin.val he)⟩ }
-  have hGconn : G.Connected := by
-    let root : Fin m := ⟨0, hm⟩
-    have hreach : ∀ k (hk : k < m), G.Reachable root ⟨k, hk⟩ := by
-      intro k
-      induction k using Nat.strong_induction_on with
-      | _ k ih =>
-        intro hk
-        cases k with
-        | zero => exact SimpleGraph.Reachable.refl _
-        | succ k' =>
-          let ak : Fin m := ⟨k' + 1, hk⟩
-          have hlt := hparFin_lt ak (Nat.succ_pos _)
-          have hadj : G.Adj (parFin ak) ak := Or.inr ⟨Nat.succ_pos _, rfl⟩
-          exact (ih (parFin ak).val hlt (parFin ak).isLt).trans hadj.reachable
-    have : Nonempty (Fin m) := ⟨root⟩
-    exact ⟨fun u v => (hreach u.val u.isLt).symm.trans (hreach v.val v.isLt)⟩
-  let nonroot := Finset.univ.filter fun a : Fin m => 0 < a.val
-  let edgeOf : Fin m → Sym2 (Fin m) := fun a => s(a, parFin a)
-  have hbij_mem : ∀ a ∈ nonroot, edgeOf a ∈ G.edgeFinset := by
-    intro a ha
-    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-    exact Or.inl ⟨(Finset.mem_filter.mp ha).2, rfl⟩
-  have hbij_inj : ∀ a ∈ nonroot, ∀ b ∈ nonroot, edgeOf a = edgeOf b → a = b := by
-    intro a ha b hb heq
-    have ha' := hparFin_lt a (Finset.mem_filter.mp ha).2
-    have hb' := hparFin_lt b (Finset.mem_filter.mp hb).2
-    simp only [edgeOf, Sym2.eq_iff, Fin.ext_iff] at heq
-    rcases heq with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · exact Fin.ext h1
-    · omega
-  have hbij_surj : ∀ e ∈ G.edgeFinset, ∃ a, ∃ (_ : a ∈ nonroot), edgeOf a = e := by
-    intro e he
-    induction e using Sym2.ind with
+  obtain ⟨r, L⟩ := c
+  obtain ⟨hK, hL, hcov, hsum⟩ := check_iff.mp h
+  dsimp only at hL hcov hsum
+  let Q : Finset (ℤ × ℤ) := ((r :: L.map Prod.fst).map pt).toFinset
+  have hmem {q : Pt} (hq : q ∈ r :: L.map Prod.fst) : pt q ∈ points i ∪ Q :=
+    Finset.mem_union_right _ (List.mem_toFinset.mpr (List.mem_map_of_mem hq))
+  have hcover (v : ↥(points i ∪ Q)) : ∃ q ∈ r :: L.map Prod.fst, pt q = v.1 := by
+    rcases Finset.mem_union.mp v.2 with hv | hv
+    · obtain ⟨p, hp, hpv⟩ := List.mem_map.mp (List.mem_toFinset.mp hv)
+      obtain ⟨q, hq, hpq⟩ := hcov p hp
+      exact ⟨q, hq, hpq.symm.trans hpv⟩
+    · exact List.mem_map.mp (List.mem_toFinset.mp hv)
+  let G : SimpleGraph ↥(points i ∪ Q) :=
+    SimpleGraph.fromRel fun u v => ∃ e ∈ L, pt e.1 = u.1 ∧ pt e.2 = v.1
+  let root : ↥(points i ∪ Q) := ⟨pt r, hmem List.mem_cons_self⟩
+  -- Every listed point is reachable from the starting point, by induction along the chain.
+  have hreach : ∀ M : List (Pt × Pt), M ⊆ L → Chain r M → ∀ v : ↥(points i ∪ Q),
+      (∃ q ∈ r :: M.map Prod.fst, pt q = v.1) → G.Reachable root v := by
+    intro M
+    induction M with
+    | nil =>
+      rintro - - v ⟨q, hq, hqv⟩
+      rw [List.map_nil, List.mem_singleton] at hq
+      rw [show root = v from Subtype.ext ((congrArg pt hq).symm.trans hqv)]
+    | cons e M ih =>
+      rintro hM ⟨he, hc⟩ v ⟨q, hq, hqv⟩
+      have hML := (List.cons_subset.mp hM).2
+      have heL := (List.cons_subset.mp hM).1
+      rw [List.map_cons, List.mem_cons, List.mem_cons] at hq
+      rcases hq with hq | rfl | hq
+      · exact ih hML hc v ⟨q, hq ▸ List.mem_cons_self, hqv⟩
+      · let u : ↥(points i ∪ Q) := ⟨pt e.2, hmem (hL.snd_mem e heL)⟩
+        have hu := ih hML hc u ⟨_, he, rfl⟩
+        by_cases huv : u = v
+        · exact huv ▸ hu
+        · exact hu.trans (show G.Adj u v from
+            (SimpleGraph.fromRel_adj _ _ _).mpr ⟨huv, .inr ⟨e, heL, hqv, rfl⟩⟩).reachable
+      · exact ih hML hc v ⟨q, List.mem_cons_of_mem _ hq, hqv⟩
+  have hG : G.Connected :=
+    have : Nonempty ↥(points i ∪ Q) := ⟨root⟩
+    ⟨fun u v => (hreach L (List.Subset.refl L) hL u (hcover u)).symm.trans
+      (hreach L (List.Subset.refl L) hL v (hcover v))⟩
+  obtain ⟨T, hle, hT⟩ := hG.exists_isTree_le
+  refine ⟨hK, Q, T, hT, (totalWeight_mono hle).trans ?_⟩
+  -- Each edge of the graph comes from a listed edge of the same length.
+  have hpre : ∀ f ∈ G.edgeFinset, ∃ e ∈ L.toFinset,
+      f.map Subtype.val = s(pt e.1, pt e.2) ∧ edgeWeight f = natDist e.1 e.2 := by
+    intro f hf
+    induction f using Sym2.ind with
     | _ u v =>
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
-      rcases he with ⟨hu, huv⟩ | ⟨hv, hvu⟩
-      · exact ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩, by simp [edgeOf, huv]⟩
-      · exact ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩,
-          by simp [edgeOf, hvu, Sym2.eq_swap]⟩
-  have hcard_nonroot : nonroot.card + 1 = m := by
-    have hcomp : nonroot = Finset.univ.erase ⟨0, hm⟩ := by
-      ext a
-      simp only [nonroot, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase,
-        Fin.ext_iff, ne_eq, Nat.pos_iff_ne_zero, and_true]
-    rw [hcomp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
-    omega
-  have hcard_edges : Nat.card G.edgeSet + 1 = Nat.card (Fin m) := by
-    rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card,
-      ← Finset.card_bij (fun a _ => edgeOf a) hbij_mem hbij_inj hbij_surj,
-      Nat.card_eq_fintype_card, Fintype.card_fin]
-    exact hcard_nonroot
-  have hGtree : G.IsTree := SimpleGraph.isTree_iff_connected_and_card.mpr ⟨hGconn, hcard_edges⟩
-  -- Transfer `G` to `↥(points i ∪ V)`.
-  let toV : Fin m → ↥(points i ∪ V) := fun a =>
-    ⟨f a, Finset.mem_union_right _ (Finset.mem_image_of_mem f (Finset.mem_univ a))⟩
-  have htoV_bij : Function.Bijective toV := by
-    refine ⟨fun a b h => hfinj (congrArg Subtype.val h), fun ⟨z, hz⟩ => ?_⟩
-    rw [hUV] at hz
-    obtain ⟨a, -, rfl⟩ := Finset.mem_image.mp hz
-    exact ⟨a, rfl⟩
-  let eqV : Fin m ≃ ↥(points i ∪ V) := Equiv.ofBijective toV htoV_bij
-  let T : SimpleGraph ↥(points i ∪ V) := G.comap eqV.symm
-  let iso : G ≃g T := {
-    toEquiv := eqV
-    map_rel_iff' := fun {a b} => by simp [T] }
-  have hTtree : T.IsTree := iso.isTree_iff.mp hGtree
-  -- Bound the total weight of `T`.
-  have hsum_step : ∀ k (hk : k < m),
-      ∑ a ∈ nonroot.filter (fun a : Fin m => a.val ≤ k), chebyshev (f a) (f (parFin a)) ≤
-        (L[k].2.2.2 : ℤ) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      have hemp : nonroot.filter (fun a : Fin m => a.val ≤ 0) = ∅ := by
-        ext a; simp [nonroot]; omega
-      rw [hemp, Finset.sum_empty]
-      exact Int.natCast_nonneg _
-    | succ k ih =>
-      intro hk
-      let ak : Fin m := ⟨k + 1, hk⟩
-      have hsplit : nonroot.filter (fun a : Fin m => a.val ≤ k + 1) =
-          insert ak (nonroot.filter (fun a : Fin m => a.val ≤ k)) := by
-        ext a
-        simp only [Finset.mem_filter, nonroot, Finset.mem_univ, true_and, Finset.mem_insert,
-          Fin.ext_iff, ak]
-        omega
-      have hnotmem : ak ∉ nonroot.filter (fun a : Fin m => a.val ≤ k) := by
-        simp [ak]
-      rw [hsplit, Finset.sum_insert hnotmem]
-      have h1 := ih (by omega)
-      have h2 := hwt_step k hk
-      dsimp only [ak, f]
-      linarith
-  have hTweight : totalWeight T ≤ i.2 := by
-    rw [totalWeight_eq_sum]
-    let mapE : Fin m → Sym2 ↥(points i ∪ V) := fun a => (edgeOf a).map eqV
-    have hmap_mem : ∀ a ∈ nonroot, mapE a ∈ T.edgeFinset := by
-      intro a ha
-      have h1 := hbij_mem a ha
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at h1
-      change s(eqV a, eqV (parFin a)) ∈ T.edgeFinset
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-      exact iso.map_rel_iff.mpr h1
-    have hmap_inj : ∀ a ∈ nonroot, ∀ b ∈ nonroot, mapE a = mapE b → a = b := by
-      intro a ha b hb heq
-      exact hbij_inj a ha b hb ((Sym2.map.injective eqV.injective) heq)
-    have hmap_surj : ∀ e ∈ T.edgeFinset, ∃ a, ∃ (_ : a ∈ nonroot), mapE a = e := by
-      intro e he
-      induction e using Sym2.ind with
-      | _ u v =>
-        rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
-        have he' : s(eqV.symm u, eqV.symm v) ∈ G.edgeFinset := by
-          rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-          exact he
-        obtain ⟨a, ha, hEq⟩ := hbij_surj _ he'
-        refine ⟨a, ha, ?_⟩
-        change (edgeOf a).map eqV = s(u, v)
-        rw [hEq]
-        simp
-    have hsum_eq : ∑ e ∈ T.edgeFinset, edgeWeight e =
-        ∑ a ∈ nonroot, chebyshev (f a) (f (parFin a)) := by
-      symm
-      exact Finset.sum_bij (fun a _ => mapE a) hmap_mem hmap_inj hmap_surj fun _ _ => rfl
-    rw [hsum_eq]
-    have hall : nonroot = nonroot.filter (fun a : Fin m => a.val ≤ m - 1) := by
-      ext a
-      simp only [Finset.mem_filter, nonroot, Finset.mem_univ, true_and]
-      exact ⟨fun h => ⟨h, Nat.le_sub_one_of_lt a.isLt⟩, fun h => h.1⟩
-    have hbound := hsum_step (m - 1) (by omega)
-    rw [← hall] at hbound
-    have hlast' : (L[m - 1].2.2.2 : ℤ) ≤ (i.2 : ℤ) := Int.ofNat_le.mpr hlast_le
-    linarith
-  exact ⟨hK, V, T, hTtree, hTweight⟩
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj] at hf
+      rcases hf.2 with ⟨e, he, h1, h2⟩ | ⟨e, he, h1, h2⟩
+      · refine ⟨e, List.mem_toFinset.mpr he, by simp [h1, h2], ?_⟩
+        rw [natDist_eq, h1, h2]
+        rfl
+      · refine ⟨e, List.mem_toFinset.mpr he, by simp [h1, h2, Sym2.eq_swap], ?_⟩
+        rw [natDist_eq, h1, h2, Sym2.eq_swap]
+        rfl
+  choose! g hgL hgf hgw using hpre
+  have hinj : Set.InjOn g G.edgeFinset := fun a ha b hb hab =>
+    Sym2.map.injective Subtype.val_injective (by rw [hgf a ha, hgf b hb, hab])
+  have hlist : ∑ e ∈ L.toFinset, natDist e.1 e.2 ≤ (L.map fun e => natDist e.1 e.2).sum := by
+    rw [← List.toFinset_dedup, List.sum_toFinset _ L.nodup_dedup]
+    exact (L.dedup_sublist.map _).sum_le_sum fun _ _ => Nat.zero_le _
+  rw [totalWeight_eq_sum, Finset.sum_congr rfl hgw, ← Nat.cast_sum]
+  refine Int.ofNat_le.mpr (le_trans ?_ (hlist.trans hsum))
+  rw [← Finset.sum_image (f := fun e : Pt × Pt => natDist e.1 e.2) hinj]
+  exact Finset.sum_le_sum_of_subset (Finset.image_subset_iff.mpr hgL)
 
 /-! ### Reducing a Steiner tree to small size and bounded coordinates -/
 
@@ -723,355 +607,130 @@ private theorem clamp_steiner {P V : Finset (ℤ × ℤ)} (hP : P.Nonempty) (hPV
     ⟨pmin_y, hpmin_y, ?_⟩, ⟨pmax_y, hpmax_y, ?_⟩⟩ <;>
     simp only [clamp, clamp1, hxmin_eq, hxmax_eq, hymin_eq, hymax_eq] <;> omega
 
-/-! ### Converting a reduced tree to a short certificate -/
+/-! ### Converting a reduced tree to a certificate -/
 
-private theorem tree_to_cert {i : RectilinearSteinerTreeInstance}
-    (hK : WellFormed i) {V : Finset (ℤ × ℤ)} (hPV : points i ⊆ V)
-    {T : SimpleGraph ↥V} (hT : T.IsTree) (hW : totalWeight T ≤ i.2) :
-    ∃ c : Cert, Accept i c ∧ (c.1 :: c.2).length = V.card ∧
-      (∀ r ∈ c.1 :: c.2, r.1 < V.card ∧ r.2.2.1 < V.card ∧ r.2.2.2 ≤ i.2 ∧
-        ∃ v ∈ V, r.2.1 = encodePt v) := by
+/-- For a connected graph `T` on a finite set `V` of points there are a vertex `r` and a chain of
+fewer than `|V|` pairs of vertices from `r` that lists every vertex and whose `L∞` lengths sum to at
+most the total weight of `T`. -/
+private theorem exists_chain {V : Finset (ℤ × ℤ)} {T : SimpleGraph ↥V} (hT : T.Connected) :
+    ∃ (r : ↥V) (L : List (↥V × ↥V)), Chain r L ∧ L.length < V.card ∧
+      (∀ v, v ∈ r :: L.map Prod.fst) ∧
+      (L.map fun e => chebyshev e.1 e.2).sum ≤ totalWeight T := by
   classical
-  let root : ↥V := hT.connected.nonempty.some
-  let le : ↥V → ↥V → Bool := fun u v => decide (T.dist root u ≤ T.dist root v)
-  let vs : List ↥V := (Finset.univ : Finset ↥V).toList.mergeSort le
-  have hperm : vs.Perm (Finset.univ : Finset ↥V).toList := List.mergeSort_perm _ _
-  have hnd : vs.Nodup := hperm.nodup_iff.mpr (Finset.nodup_toList _)
-  have hvs_inj : ∀ {a b : ℕ} (ha : a < vs.length) (hb : b < vs.length),
-      vs[a] = vs[b] → a = b := fun {a b} ha hb heq =>
-    congrArg Fin.val ((List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨a, ha⟩) (a₂ := ⟨b, hb⟩) heq)
-  have hmem : ∀ v : ↥V, v ∈ vs := fun v =>
-    hperm.mem_iff.mpr (Finset.mem_toList.mpr (Finset.mem_univ v))
-  have hlen : vs.length = V.card := by
-    rw [hperm.length_eq, Finset.length_toList, Finset.card_univ, Fintype.card_coe]
-  have hm : 0 < vs.length := by
-    rw [hlen]
-    exact Finset.card_pos.mpr ⟨root.1, root.2⟩
-  have hpw : vs.Pairwise (fun u v => T.dist root u ≤ T.dist root v) := by
-    have h1 := List.pairwise_mergeSort (le := le)
-      (by intro a b c hab hbc; simp only [le, decide_eq_true_eq] at hab hbc ⊢; omega)
-      (by intro a b; simp only [le, Bool.or_eq_true, decide_eq_true_eq]; omega)
-      (Finset.univ : Finset ↥V).toList
-    exact h1.imp fun h => of_decide_eq_true h
-  have hlt_idx : ∀ {a b : ℕ} (ha : a < vs.length) (hb : b < vs.length),
-      T.dist root vs[a] < T.dist root vs[b] → a < b := by
-    intro a b ha hb hdist
-    by_contra hge
-    push Not at hge
-    rcases eq_or_lt_of_le hge with rfl | hlt
-    · exact lt_irrefl _ hdist
-    · have hle := List.pairwise_iff_getElem.mp hpw b a hb ha hlt
-      omega
-  have hvs0 : vs[0] = root := by
-    obtain ⟨k, hk, hkr⟩ := List.mem_iff_getElem.mp (hmem root)
-    have hd : T.dist root vs[0] = 0 := by
-      cases k with
-      | zero => rw [hkr]; exact SimpleGraph.dist_self
-      | succ k' =>
-        have hle := List.pairwise_iff_getElem.mp hpw 0 (k' + 1) hm hk (Nat.succ_pos _)
-        rw [hkr, SimpleGraph.dist_self] at hle
+  obtain ⟨r⟩ := hT.nonempty
+  have hgrow : ∀ n < V.card, ∃ L : List (↥V × ↥V), L.length = n ∧ Chain r L ∧
+      (r :: L.map Prod.fst).Nodup ∧ (∀ e ∈ L, T.Adj e.1 e.2) ∧
+      (L.map fun e => s(e.1, e.2)).Nodup := by
+    intro n
+    induction n with
+    | zero => exact fun _ => ⟨[], by simp [Chain]⟩
+    | succ n ih =>
+      intro hn
+      obtain ⟨L, hlen, hL, hnd, hadj, hed⟩ := ih (by omega)
+      obtain ⟨v, hv⟩ : ∃ v, v ∉ r :: L.map Prod.fst := by
+        by_contra! h
+        have h1 : Finset.univ ⊆ (r :: L.map Prod.fst).toFinset :=
+          fun v _ => List.mem_toFinset.mpr (h v)
+        have h2 := (Finset.card_le_card h1).trans (List.toFinset_card_le _)
+        rw [Finset.card_univ, Fintype.card_coe, List.length_cons, List.length_map] at h2
         omega
-    exact ((SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp hd).resolve_right
-      (not_not.mpr (hT.connected root vs[0]))).symm
-  have hpar_ex : ∀ (j : ℕ) (hj : j < vs.length), 0 < j →
-      ∃ p, ∃ hp : p < j, T.Adj vs[j] (vs[p]'(hp.trans hj)) := by
-    intro j hj hj0
-    have hne : vs[j] ≠ root := by
-      rw [← hvs0]
-      intro h
-      have := hvs_inj hj hm h
+      obtain ⟨w⟩ := hT r v
+      obtain ⟨d, -, hd1, hd2⟩ :=
+        w.exists_boundary_dart {x | x ∈ r :: L.map Prod.fst} List.mem_cons_self hv
+      rw [Set.mem_ofPred_eq] at hd1 hd2
+      refine ⟨(d.snd, d.fst) :: L, by simp [hlen], ⟨hd1, hL⟩, ?_, ?_, ?_⟩
+      · rw [List.map_cons]
+        exact (List.Perm.swap _ _ _).nodup_iff.mp (List.nodup_cons.mpr ⟨hd2, hnd⟩)
+      · exact List.forall_mem_cons.mpr ⟨d.adj.symm, hadj⟩
+      · refine List.nodup_cons.mpr ⟨fun h => ?_, hed⟩
+        obtain ⟨e, he, heq⟩ := List.mem_map.mp h
+        have h1 : e.1 ∈ r :: L.map Prod.fst := List.mem_cons_of_mem _ (List.mem_map_of_mem he)
+        rcases Sym2.eq_iff.mp heq with ⟨h2 : e.1 = d.snd, -⟩ | ⟨-, h2 : e.2 = d.snd⟩
+        · exact hd2 (h2 ▸ h1)
+        · exact hd2 (h2 ▸ hL.snd_mem e he)
+  have hpos : 0 < V.card := Finset.card_pos.mpr ⟨r.1, r.2⟩
+  obtain ⟨L, hlen, hL, hnd, hadj, hed⟩ := hgrow (V.card - 1) (by omega)
+  refine ⟨r, L, hL, by omega, fun v => ?_, ?_⟩
+  · have h : (r :: L.map Prod.fst).toFinset = Finset.univ := by
+      rw [← Finset.card_eq_iff_eq_univ, List.toFinset_card_of_nodup hnd, Fintype.card_coe,
+        List.length_cons, List.length_map]
       omega
-    obtain ⟨u, hadj, hdist⟩ := SimpleGraph.exists_parent hT.connected hne
-    obtain ⟨p, hp, rfl⟩ := List.mem_iff_getElem.mp (hmem u)
-    exact ⟨p, hlt_idx hp hj (by omega), hadj⟩
-  let par : ℕ → ℕ := fun j =>
-    if h : j < vs.length ∧ 0 < j then (hpar_ex j h.1 h.2).choose else 0
-  have hpar_lt : ∀ j (hj : j < vs.length), 0 < j → par j < j := by
-    intro j hj hj0
-    simp only [par, dite_eq_left (And.intro hj hj0)]
-    exact (hpar_ex j hj hj0).choose_spec.choose
-  have hpar_adj : ∀ j (hj : j < vs.length) (hj0 : 0 < j),
-      T.Adj vs[j] (vs[par j]'((hpar_lt j hj hj0).trans hj)) := by
-    intro j hj hj0
-    simp only [par, dite_eq_left (And.intro hj hj0)]
-    exact (hpar_ex j hj hj0).choose_spec.choose_spec
-  let wEdge : ℕ → ℕ := fun j =>
-    if h : j < vs.length ∧ 0 < j then
-      (chebyshev (vs[j]'h.1).1 (vs[par j]'((hpar_lt j h.1 h.2).trans h.1)).1).toNat
-    else 0
-  have hwEdge_cast : ∀ j (hj : j < vs.length) (hj0 : 0 < j),
-      (wEdge j : ℤ) = chebyshev vs[j].1 (vs[par j]'((hpar_lt j hj hj0).trans hj)).1 := by
-    intro j hj hj0
-    simp only [wEdge, dite_eq_left (And.intro hj hj0)]
-    exact Int.toNat_of_nonneg (le_max_of_le_left (abs_nonneg _))
-  -- Total of `wEdge j` over `1 ≤ j < vs.length` equals `totalWeight T`.
-  have hsum_total : ∑ j ∈ Finset.Ico 1 vs.length, (wEdge j : ℤ) = totalWeight T := by
+    exact List.mem_toFinset.mp (h ▸ Finset.mem_univ v)
+  · have h := List.sum_toFinset (edgeWeight (V := V)) hed
+    rw [List.map_map] at h
     rw [totalWeight_eq_sum]
-    let eOf : ∀ j ∈ Finset.Ico 1 vs.length, Sym2 ↥V := fun j hj =>
-      s(vs[j]'(Finset.mem_Ico.mp hj).2,
-        vs[par j]'((hpar_lt j (Finset.mem_Ico.mp hj).2 (Finset.mem_Ico.mp hj).1).trans
-          (Finset.mem_Ico.mp hj).2))
-    have heOf_mem : ∀ j (hj : j ∈ Finset.Ico 1 vs.length), eOf j hj ∈ T.edgeFinset := fun j hj => by
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-      exact hpar_adj j (Finset.mem_Ico.mp hj).2 (Finset.mem_Ico.mp hj).1
-    have heOf_inj : ∀ a (ha : a ∈ Finset.Ico 1 vs.length) b (hb : b ∈ Finset.Ico 1 vs.length),
-        eOf a ha = eOf b hb → a = b := by
-      intro a ha b hb heq
-      have ha1 := (Finset.mem_Ico.mp ha).1
-      have ha2 := (Finset.mem_Ico.mp ha).2
-      have hb1 := (Finset.mem_Ico.mp hb).1
-      have hb2 := (Finset.mem_Ico.mp hb).2
-      have hpa := hpar_lt a ha2 ha1
-      have hpb := hpar_lt b hb2 hb1
-      simp only [eOf, Sym2.eq_iff] at heq
-      rcases heq with ⟨h1, _⟩ | ⟨h1, h2⟩
-      · exact hvs_inj ha2 hb2 h1
-      · have e1 := hvs_inj ha2 (hpb.trans hb2) h1
-        have e2 := hvs_inj (hpa.trans ha2) hb2 h2
+    refine h.symm.le.trans (Finset.sum_le_sum_of_subset_of_nonneg (fun e he => ?_)
+      fun e _ _ => edgeWeight_nonneg e)
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp he)
+    exact SimpleGraph.mem_edgeFinset.mpr (hadj a ha)
+
+private theorem length_encodePt_le {v : ℤ × ℤ} {N : ℕ} (h : v.1.toNat.size ≤ N ∧
+    (-v.1).toNat.size ≤ N ∧ v.2.toNat.size ≤ N ∧ (-v.2).toNat.size ≤ N) :
+    (bitEncode (encodePt v)).length ≤ 9 * N + 4 := by
+  simp only [encodePt, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+  omega
+
+/-- If a well-formed instance has a tree of total weight at most `K` on a set of at most `2 * N`
+points that contains the terminals, and the absolute values of all coordinates of these points have
+at most `N` bits, then the instance has an accepted certificate of encoded length at most
+`108 * N ^ 2 + 72 * N + 9`. -/
+private theorem check_complete_of_tree {i : RectilinearSteinerTreeInstance} {N : ℕ}
+    (hK : WellFormed i) {V : Finset (ℤ × ℤ)} (hPV : points i ⊆ V) (hVcard : V.card ≤ 2 * N)
+    (hVsize : ∀ v ∈ V, v.1.toNat.size ≤ N ∧ (-v.1).toNat.size ≤ N ∧
+      v.2.toNat.size ≤ N ∧ (-v.2).toNat.size ≤ N)
+    {T : SimpleGraph ↥V} (hT : T.IsTree) (hW : totalWeight T ≤ i.2) :
+    ∃ c : Cert, check (i, c) = true ∧ (bitEncode c).length ≤ 108 * N ^ 2 + 72 * N + 9 := by
+  obtain ⟨r, L, hL, hlen, hcov, hsum⟩ := exists_chain hT.connected
+  let f : ↥V → Pt := fun v => encodePt v.1
+  have hf (v : ↥V) : (bitEncode (f v)).length ≤ 9 * N + 4 := length_encodePt_le (hVsize v v.2)
+  refine ⟨(f r, L.map fun e => (f e.1, f e.2)), check_iff.mpr ⟨hK, hL.map f, ?_, ?_⟩, ?_⟩
+  · intro p hp
+    have hpV : pt p ∈ V := hPV (List.mem_toFinset.mpr (List.mem_map_of_mem hp))
+    refine ⟨f ⟨pt p, hpV⟩, ?_, (pt_encodePt _).symm⟩
+    simpa [Function.comp_def] using List.mem_map_of_mem (f := f) (hcov ⟨pt p, hpV⟩)
+  · refine Int.ofNat_le.mp (le_trans (le_of_eq ?_) (hsum.trans hW))
+    simp [Nat.cast_list_sum, Function.comp_def, natDist_eq, f, pt_encodePt]
+  · have hbound := PolyRaw.length_encode_list_le (L.map fun e => (f e.1, f e.2)) (27 * N + 13)
+      fun x hx => by
+        obtain ⟨e, -, rfl⟩ := List.mem_map.mp hx
+        have h1 := hf e.1
+        have h2 := hf e.2
+        rw [PolyRaw.length_encode_prod]
+        dsimp only
         omega
-    let E' := (Finset.Ico 1 vs.length).attach.image fun j => eOf j.1 j.2
-    have hE'sub : E' ⊆ T.edgeFinset := fun e he => by
-      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp he
-      exact heOf_mem j.1 j.2
-    have hE'card : E'.card = T.edgeFinset.card := by
-      rw [Finset.card_image_of_injective _ (fun x y h => Subtype.ext (heOf_inj x.1 x.2 y.1 y.2 h)),
-        Finset.card_attach, Nat.card_Ico]
-      have := hT.card_edgeFinset
-      rw [Fintype.card_coe, ← hlen] at this
-      omega
-    have hE'eq : E' = T.edgeFinset := Finset.eq_of_subset_of_card_le hE'sub hE'card.ge
-    rw [← hE'eq, Finset.sum_image (fun x _ y _ h => Subtype.ext (heOf_inj x.1 x.2 y.1 y.2 h)),
-      ← Finset.sum_attach (Finset.Ico 1 vs.length)]
-    refine Finset.sum_congr rfl fun ⟨j, hj⟩ _ => ?_
-    exact hwEdge_cast j (Finset.mem_Ico.mp hj).2 (Finset.mem_Ico.mp hj).1
-  let runSum : ℕ → ℕ := fun k => ∑ j ∈ Finset.Ico 1 (k + 1), wEdge j
-  have hrun_zero : runSum 0 = 0 := by simp [runSum]
-  have hrun_succ : ∀ k, runSum (k + 1) = runSum k + wEdge (k + 1) := fun k => by
-    unfold runSum
-    rw [show Finset.Ico 1 (k + 1 + 1) = insert (k + 1) (Finset.Ico 1 (k + 1)) by
-      ext j; simp only [Finset.mem_Ico, Finset.mem_insert]; omega]
-    rw [Finset.sum_insert (by simp)]
-    omega
-  have hrun_le : ∀ k < vs.length, runSum k ≤ i.2 := by
-    intro k hk
-    have hsub : Finset.Ico 1 (k + 1) ⊆ Finset.Ico 1 vs.length :=
-      Finset.Ico_subset_Ico_right (by omega)
-    have h1 : (runSum k : ℤ) ≤ totalWeight T := by
-      rw [← hsum_total]
-      push_cast [runSum]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => Int.natCast_nonneg _
-    exact Int.ofNat_le.mp (h1.trans hW)
-  let mkRec : ℕ → Rec := fun j =>
-    if hj : j < vs.length then (j, encodePt vs[j].1, par j, runSum j) else sentinelRec
-  let L : List Rec := (List.range vs.length).map mkRec
-  have hLlen : L.length = vs.length := by simp [L]
-  have hLget : ∀ j (hj : j < vs.length),
-      L[j]'(by omega) = (j, encodePt vs[j].1, par j, runSum j) := by
-    intro j hj
-    simp [L, mkRec, hj]
-  have hLne : L ≠ [] := List.ne_nil_of_length_pos (by omega)
-  cases hL : L with
-  | nil => exact absurd hL hLne
-  | cons r0 tail =>
-    have hr0_eq : r0 = (0, encodePt vs[0].1, par 0, runSum 0) := by
-      have := hLget 0 hm
-      simpa [hL] using this
-    have htail_mem : ∀ r ∈ tail, ∃ j, ∃ (_ : j < vs.length), 0 < j ∧
-        r = (j, encodePt vs[j].1, par j, runSum j) := by
-      intro r hr
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hr
-      have hk1 : k + 1 < vs.length := by
-        have : (r0 :: tail).length = vs.length := hL ▸ hLlen
-        simp only [List.length_cons] at this
-        omega
-      refine ⟨k + 1, hk1, Nat.succ_pos _, ?_⟩
-      have := hLget (k + 1) hk1
-      simpa [hL] using this
-    refine ⟨(r0, tail), ⟨hK, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-    · simp [hr0_eq]
-    · simp [hr0_eq, hrun_zero]
-    · intro r hr
-      obtain ⟨j, _, hj0, rfl⟩ := htail_mem r hr
-      omega
-    · intro r hr r' hr'
-      rw [← hL] at hr hr'
-      obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hr
-      obtain ⟨b, hb, rfl⟩ := List.mem_iff_getElem.mp hr'
-      rw [hLget a (by omega), hLget b (by omega)]
-      by_cases hab : a = b
-      · exact Or.inl hab
-      · right
-        rw [pt_encodePt, pt_encodePt]
-        intro heq
-        exact hab (hvs_inj (by omega) (by omega) (Subtype.ext heq))
-    · intro p hp
-      have hpV : pt p ∈ V :=
-        hPV (by simp only [points, List.mem_toFinset, List.mem_map]; exact ⟨p, hp, rfl⟩)
-      obtain ⟨j, hj, hjp⟩ := List.mem_iff_getElem.mp (hmem ⟨pt p, hpV⟩)
-      refine ⟨L[j]'(by omega), ?_, ?_⟩
-      · rw [← hL]
-        exact List.getElem_mem (by omega)
-      · rw [hLget j hj, pt_encodePt]
-        exact (congrArg Subtype.val hjp).symm
-    · intro pair hpair
-      rw [← hL] at hpair
-      obtain ⟨k, hk, heq⟩ := List.mem_iff_getElem.mp hpair
-      have hkm : k < vs.length := by
-        have hlenR : (tail ++ [sentinelRec]).length = vs.length := by
-          have : (r0 :: tail).length = vs.length := hL ▸ hLlen
-          simp only [List.length_cons] at this
-          simp [this]
-        simp only [List.length_zip, hLlen, hlenR, min_self] at hk
-        exact hk
-      rw [List.getElem_zip] at heq
-      rw [← heq]
-      by_cases hlast : k + 1 < vs.length
-      · have htk : k < tail.length := by
-          have : (r0 :: tail).length = vs.length := hL ▸ hLlen
-          simp only [List.length_cons] at this
-          omega
-        have hR : (tail ++ [sentinelRec])[k]'(by simp; omega) = L[k + 1]'(by omega) := by
-          rw [List.getElem_append_left htk]
-          have : L[k + 1]'(by omega) = tail[k]'htk := by simp [hL]
-          exact this.symm
-        rw [hR, hLget k hkm, hLget (k + 1) hlast]
-        have hpl := hpar_lt (k + 1) hlast (Nat.succ_pos _)
-        have hlookup : (r0 :: tail)[par (k + 1)]? = some (L[par (k + 1)]'(by omega)) := by
-          rw [← hL, List.getElem?_eq_getElem (by omega)]
-        simp only [stepSpec, Nat.add_one_ne_zero, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
-          hpl, true_and, hlookup]
-        rw [hLget (par (k + 1)) (hpl.trans hlast), pt_encodePt, pt_encodePt,
-          hrun_succ k, Int.natCast_add, hwEdge_cast (k + 1) hlast (Nat.succ_pos _)]
-      · have hkeq : k = tail.length := by
-          have : (r0 :: tail).length = vs.length := hL ▸ hLlen
-          simp only [List.length_cons] at this
-          omega
-        have hR : (tail ++ [sentinelRec])[k]'(by simp; omega) = sentinelRec := by
-          simp [hkeq]
-        rw [hR, hLget k hkm]
-        simpa [stepSpec, sentinelRec] using hrun_le k hkm
-    · rw [← hL, hLlen, hlen]
-    · intro r hr
-      rw [← hL] at hr
-      obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hr
-      rw [hLget j (by omega)]
-      refine ⟨by omega, ?_, hrun_le j (by omega), vs[j]'(by omega), (vs[j]'(by omega)).2, rfl⟩
-      by_cases hj0 : 0 < j
-      · exact (hpar_lt j (by omega) hj0).trans (by omega)
-      · have : j = 0 := by omega
-        subst this
-        have hpar0 : par 0 = 0 := by simp [par]
-        change par 0 < V.card
-        rw [hpar0, ← hlen]
-        exact hm
+    have hmul := Nat.mul_le_mul_right (2 * (27 * N + 13) + 1) (hlen.le.trans hVcard)
+    have hr := hf r
+    rw [List.length_map] at hbound
+    rw [PolyRaw.length_encode_prod]
+    dsimp only
+    nlinarith
 
 /-! ### Bounding the certificate size -/
 
-private theorem nat_size_of_decode {s : Bits} {m : ℕ} (h : bitDecode s = some m) :
-    m.size ≤ s.length + 1 := by
-  change some (decodeNat s) = some m at h
-  rw [← Option.some.inj h, ← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le s
-
-private theorem pt_coords_size_le {x : Bits} {i : RectilinearSteinerTreeInstance}
-    (hx : bitDecode x = some i) {p : Pt} (hp : p ∈ i.1) :
-    p.1.1.size ≤ x.length + 1 ∧ p.1.2.size ≤ x.length + 1 ∧
-      p.2.1.size ≤ x.length + 1 ∧ p.2.2.size ≤ x.length + 1 := by
-  have hps := (decode_pair_fields hx).1
-  have hlenF : (firstFrame x).length ≤ x.length := by have := length_frames x; omega
-  have hsingle (f : Pt → ℕ) (hf : ∀ w q, bitDecode w = some q → f q ≤ w.length + 1) :
-      f p ≤ x.length + 1 := by
-    have hsum := sum_le_of_decode (fun q => f q - 1)
-      (fun w q hq => Nat.sub_le_iff_le_add.mpr (hf w q hq)) hps
-    have hmem := List.le_sum_of_mem (List.mem_map_of_mem (f := fun q => f q - 1) hp)
-    omega
-  refine ⟨hsingle (fun q => q.1.1.size) ?_, hsingle (fun q => q.1.2.size) ?_,
-    hsingle (fun q => q.2.1.size) ?_, hsingle (fun q => q.2.2.size) ?_⟩
-  · intro w ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ hq
-    have h1 := nat_size_of_decode (decode_pair_fields (decode_pair_fields hq).1).1
-    have := length_frames w; have := length_frames (firstFrame w); dsimp only; omega
-  · intro w ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ hq
-    have h1 := nat_size_of_decode (decode_pair_fields (decode_pair_fields hq).1).2
-    have := length_frames w; have := length_frames (firstFrame w); dsimp only; omega
-  · intro w ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ hq
-    have h1 := nat_size_of_decode (decode_pair_fields (decode_pair_fields hq).2).1
-    have := length_frames w; have := length_frames (afterFrame w); dsimp only; omega
-  · intro w ⟨⟨a1, a2⟩, ⟨b1, b2⟩⟩ hq
-    have h1 := nat_size_of_decode (decode_pair_fields (decode_pair_fields hq).2).2
-    have := length_frames w; have := length_frames (afterFrame w); dsimp only; omega
-
-private theorem encode_rec_length_le {r : Rec} {M : ℕ}
-    (h1 : r.1.size ≤ 2 * M) (h2 : r.2.2.1.size ≤ 2 * M) (h3 : r.2.2.2.size ≤ M)
-    (hx1 : r.2.1.1.1.size ≤ M) (hx2 : r.2.1.1.2.size ≤ M)
-    (hy1 : r.2.1.2.1.size ≤ M) (hy2 : r.2.1.2.2.size ≤ M) :
-    (bitEncode r).length ≤ 27 * M + 11 := by
-  change (delimit (bitEncode r.1) ++
-    (delimit (delimit (delimit (bitEncode r.2.1.1.1) ++ bitEncode r.2.1.1.2) ++
-      (delimit (bitEncode r.2.1.2.1) ++ bitEncode r.2.1.2.2)) ++
-    (delimit (bitEncode r.2.2.1) ++ bitEncode r.2.2.2))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+private theorem pt_coords_size_le {i : RectilinearSteinerTreeInstance} {p : Pt} (hp : p ∈ i.1) :
+    p.1.1.size ≤ (bitEncode i).length ∧ p.1.2.size ≤ (bitEncode i).length ∧
+      p.2.1.size ≤ (bitEncode i).length ∧ p.2.2.size ≤ (bitEncode i).length := by
+  have h := (PolyRaw.length_encode_mem_le hp).trans (PolyRaw.length_encode_fst_le i)
+  simp only [PolyRaw.length_encode_prod p, PolyRaw.length_encode_prod p.1,
+    PolyRaw.length_encode_prod p.2, BinaryNatEncoding.length_bitEncode] at h
   omega
 
-private theorem accept_complete {x : Bits} {i : RectilinearSteinerTreeInstance}
-    (hx : bitDecode x = some i) (hK : WellFormed i) (hf : LInfinitySteinerTreeFeasible i) :
-    ∃ c : Cert, Accept i c ∧ (bitEncode c).length ≤ 250 * (x.length + 1) ^ 2 := by
+/-- A well-formed feasible instance has an accepted certificate of encoded length at most
+`108 * N ^ 2 + 72 * N + 9`, where `N` is the length of the canonical encoding of the instance. -/
+private theorem check_complete {i : RectilinearSteinerTreeInstance}
+    (hK : WellFormed i) (hf : LInfinitySteinerTreeFeasible i) :
+    ∃ c : Cert, check (i, c) = true ∧
+      (bitEncode c).length ≤ 108 * (bitEncode i).length ^ 2 + 72 * (bitEncode i).length + 9 := by
   classical
-  let M := x.length + 1
-  have hKsize : i.2.size ≤ M := by
-    have h1 := nat_size_of_decode (decode_pair_fields hx).2
-    have := length_frames x
-    omega
-  have hlenP : (points i).card ≤ x.length :=
-    (List.toFinset_card_le _).trans (by rw [List.length_map]; exact decoded_fst_list_length_le hx)
-  -- Helper to bound `bitEncode c` from bounds on records.
-  have finish : ∀ (V : Finset (ℤ × ℤ)), points i ⊆ V → V.card ≤ 2 * M →
-      (∀ v ∈ V, v.1.toNat.size ≤ M ∧ (-v.1).toNat.size ≤ M ∧
-        v.2.toNat.size ≤ M ∧ (-v.2).toNat.size ≤ M) →
-      (∃ T : SimpleGraph ↥V, T.IsTree ∧ totalWeight T ≤ i.2) →
-      ∃ c : Cert, Accept i c ∧ (bitEncode c).length ≤ 250 * M ^ 2 := by
-    intro V hPV hVcard hVsize ⟨T, hT, hW⟩
-    obtain ⟨c, hacc, hclen, hcrec⟩ := tree_to_cert hK hPV hT hW
-    have hrec_len : ∀ r ∈ c.1 :: c.2, (bitEncode r).length ≤ 27 * M + 11 := by
-      intro r hr
-      obtain ⟨h1, h2, h3, v, hv, hvEq⟩ := hcrec r hr
-      have h1' : r.1.size ≤ 2 * M :=
-        Nat.size_le.mpr ((h1.trans_le hVcard).trans Nat.lt_two_pow_self)
-      have h2' : r.2.2.1.size ≤ 2 * M :=
-        Nat.size_le.mpr ((h2.trans_le hVcard).trans Nat.lt_two_pow_self)
-      have h3' : r.2.2.2.size ≤ M := (Nat.size_le_size h3).trans hKsize
-      obtain ⟨hx1, hx2, hy1, hy2⟩ := hVsize v hv
-      exact encode_rec_length_le h1' h2' h3'
-        (by rw [hvEq]; exact hx1) (by rw [hvEq]; exact hx2)
-        (by rw [hvEq]; exact hy1) (by rw [hvEq]; exact hy2)
-    have htail_len : (bitEncode c.2).length ≤ c.2.length * (2 * (27 * M + 11) + 1) := by
-      have hmem : ∀ r ∈ c.2, (bitEncode r).length ≤ 27 * M + 11 :=
-        fun r hr => hrec_len r (List.mem_cons_of_mem _ hr)
-      generalize c.2 = l at hmem ⊢
-      induction l with
-      | nil => simp; rfl
-      | cons a l ih =>
-        have ha := hmem a List.mem_cons_self
-        have hl := ih fun b hb => hmem b (List.mem_cons_of_mem _ hb)
-        change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-        simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-        omega
-    have hr0_len := hrec_len c.1 List.mem_cons_self
-    have hc2_len : c.2.length ≤ 2 * M := by
-      simp only [List.length_cons] at hclen
-      omega
-    refine ⟨c, hacc, ?_⟩
-    change (delimit (bitEncode c.1) ++ bitEncode c.2).length ≤ 250 * M ^ 2
-    simp only [List.length_append, length_delimit]
-    have h1 : c.2.length * (2 * (27 * M + 11) + 1) ≤ (2 * M) * (2 * (27 * M + 11) + 1) :=
-      Nat.mul_le_mul_right _ hc2_len
-    have hM : 1 ≤ M := by omega
-    nlinarith
+  have hN : 0 < (bitEncode i).length := by rw [PolyRaw.length_encode_prod]; omega
+  have hlenP : (points i).card ≤ (bitEncode i).length :=
+    (List.toFinset_card_le _).trans (by
+      rw [List.length_map]
+      exact (PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i))
   rcases (points i).eq_empty_or_nonempty with hPemp | hPne
   · -- Empty terminal set: use the single vertex `(0, 0)`.
-    refine finish {(0, 0)} (by simp [hPemp]) (by simp [M]; omega) (by simp [M]) ?_
-    refine ⟨⊥, SimpleGraph.IsTree.of_subsingleton, ?_⟩
-    simp [totalWeight]
+    exact check_complete_of_tree hK (V := {(0, 0)}) (by simp [hPemp]) (by simp; omega) (by simp)
+      (T := ⊥) SimpleGraph.IsTree.of_subsingleton (by simp [totalWeight])
   · -- Nonempty terminal set: prune degree ≤ 2 Steiner points, then clamp to the bounding box.
     obtain ⟨Q, T, hT, hW⟩ := hf
     let Q₀ := Q \ points i
@@ -1100,8 +759,8 @@ private theorem accept_complete {x : Bits} {i : RectilinearSteinerTreeInstance}
     obtain ⟨Q₁, _, T₁, hT₁, hW₁, hC₁⟩ := prune_steiner hPne hdisj₀ hT₀
     obtain ⟨V', hPV', hV'card, hV'box, T', hT', hW'⟩ :=
       clamp_steiner hPne Finset.subset_union_left hT₁
-    refine finish V' hPV' (hV'card.trans (hC₁.trans (by omega))) (fun v hv => ?_)
-      ⟨T', hT', hW'.trans (hW₁.trans (hW₀.trans hW))⟩
+    refine check_complete_of_tree hK hPV' (hV'card.trans (hC₁.trans (by omega)))
+      (fun v hv => ?_) hT' (hW'.trans (hW₁.trans (hW₀.trans hW)))
     obtain ⟨⟨p₁, hp₁, h1⟩, ⟨p₂, hp₂, h2⟩, ⟨p₃, hp₃, h3⟩, ⟨p₄, hp₄, h4⟩⟩ := hV'box v hv
     have coord_in : ∀ p ∈ points i, ∃ q ∈ i.1, pt q = p := fun p hp => by
       simp only [points, List.mem_toFinset, List.mem_map] at hp
@@ -1111,360 +770,36 @@ private theorem accept_complete {x : Bits} {i : RectilinearSteinerTreeInstance}
     obtain ⟨q₂, hq₂, hq₂e⟩ := coord_in p₂ hp₂
     obtain ⟨q₃, hq₃, hq₃e⟩ := coord_in p₃ hp₃
     obtain ⟨q₄, hq₄, hq₄e⟩ := coord_in p₄ hp₄
-    have s1 := pt_coords_size_le hx hq₁
-    have s2 := pt_coords_size_le hx hq₂
-    have s3 := pt_coords_size_le hx hq₃
-    have s4 := pt_coords_size_le hx hq₄
+    have s1 := pt_coords_size_le hq₁
+    have s2 := pt_coords_size_le hq₂
+    have s3 := pt_coords_size_le hq₃
+    have s4 := pt_coords_size_le hq₄
     rw [← hq₁e] at h1; rw [← hq₂e] at h2; rw [← hq₃e] at h3; rw [← hq₄e] at h4
     simp only [pt, toInt] at h1 h2 h3 h4
-    refine ⟨(Nat.size_le_size (by omega : v.1.toNat ≤ q₂.1.1)).trans s2.1,
-            (Nat.size_le_size (by omega : (-v.1).toNat ≤ q₁.1.2)).trans s1.2.1,
-            (Nat.size_le_size (by omega : v.2.toNat ≤ q₄.2.1)).trans s4.2.2.1,
-            (Nat.size_le_size (by omega : (-v.2).toNat ≤ q₃.2.2)).trans s3.2.2.2⟩
-
-/-! ### Raw framed verifier and polynomial-time proof -/
-
-private def addRaw (a b : Bits) : Bits := encodeNat (decodeNat a + decodeNat b)
-
-private def rIdx (r : Bits) : Bits := firstFrame r
-private def rPt (r : Bits) : Bits := firstFrame (afterFrame r)
-private def rPar (r : Bits) : Bits := firstFrame (afterFrame (afterFrame r))
-private def rSum (r : Bits) : Bits := afterFrame (afterFrame (afterFrame r))
-
-private def ptEqRaw (p q : Bits) : Bool :=
-  let px := firstFrame p
-  let py := afterFrame p
-  let qx := firstFrame q
-  let qy := afterFrame q
-  decide (decodeNat (addRaw (firstFrame px) (afterFrame qx)) =
-      decodeNat (addRaw (firstFrame qx) (afterFrame px))) &&
-  decide (decodeNat (addRaw (firstFrame py) (afterFrame qy)) =
-      decodeNat (addRaw (firstFrame qy) (afterFrame py)))
-
-private def coordDiffLeRaw (sPrev sCurr u v : Bits) : Bool :=
-  !decide (decodeNat (addRaw (addRaw sCurr (afterFrame u)) (firstFrame v)) <
-    decodeNat (addRaw (addRaw sPrev (firstFrame u)) (afterFrame v)))
-
-private def stepLeRaw (sPrev sCurr p q : Bits) : Bool :=
-  coordDiffLeRaw sPrev sCurr (firstFrame p) (firstFrame q) &&
-  coordDiffLeRaw sPrev sCurr (firstFrame q) (firstFrame p) &&
-  coordDiffLeRaw sPrev sCurr (afterFrame p) (afterFrame q) &&
-  coordDiffLeRaw sPrev sCurr (afterFrame q) (afterFrame p)
-
-private def distPair (r r' : Bits) : Bool :=
-  decide (decodeNat (rIdx r) = decodeNat (rIdx r')) || !ptEqRaw (rPt r) (rPt r')
-
-private def distRow (w r : Bits) : Bool := allF distPair r w
-
-private def coverRow (w p : Bits) : Bool := anyF (fun p' r => ptEqRaw p' (rPt r)) p w
-
-private def stepRaw (c a b : Bits) : Bool :=
-  if (rIdx b).isEmpty then
-    !decide (decodeNat (firstFrame c) < decodeNat (rSum a))
-  else
-    decide (decodeNat (rIdx b) = decodeNat (addRaw (rIdx a) [true])) &&
-    decide (decodeNat (rPar b) < decodeNat (rIdx b)) &&
-    frameLt (rPar b) (afterFrame c) &&
-    stepLeRaw (rSum a) (rSum b) (rPt b) (rPt (frameAt (rPar b) (afterFrame c)))
-
-private def sentinelBits : Bits := bitEncode sentinelRec
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  (bitDecode (α := RectilinearSteinerTreeInstance) x).isSome &&
-    (bitDecode (α := Cert) w).isSome &&
-    !(afterFrame x).isEmpty &&
-    (rIdx (firstFrame w)).isEmpty &&
-    (rSum (firstFrame w)).isEmpty &&
-    allF (fun _ r => !(rIdx r).isEmpty) [] (afterFrame w) &&
-    allF distRow w w &&
-    allF coverRow w (firstFrame x) &&
-    all2 stepRaw (delimit (afterFrame x) ++ w) w (afterFrame w ++ delimit sentinelBits)
-
-private theorem polyPtEq {p q : Bits → Bits} (hp : IsPolyTime p) (hq : IsPolyTime q) :
-    IsPolyTime fun s => ptEqRaw (p s) (q s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have px := hp.comp f; have py := hp.comp g
-  have qx := hq.comp f; have qy := hq.comp g
-  exact combine Bool.and
-    (polyNatEq (polyEncodeAdd (px.comp f) (qx.comp g)) (polyEncodeAdd (qx.comp f) (px.comp g)))
-    (polyNatEq (polyEncodeAdd (py.comp f) (qy.comp g)) (polyEncodeAdd (qy.comp f) (py.comp g)))
-
-private theorem polyCoordDiffLe {sPrev sCurr u v : Bits → Bits}
-    (hPrev : IsPolyTime sPrev) (hCurr : IsPolyTime sCurr)
-    (hu : IsPolyTime u) (hv : IsPolyTime v) :
-    IsPolyTime fun s => coordDiffLeRaw (sPrev s) (sCurr s) (u s) (v s) :=
-  polyNotB (polyNatLt
-    (polyEncodeAdd (polyEncodeAdd hCurr (hu.comp polyAfterFrame)) (hv.comp polyFirstFrame))
-    (polyEncodeAdd (polyEncodeAdd hPrev (hu.comp polyFirstFrame)) (hv.comp polyAfterFrame)))
-
-private theorem polyStepLe {sPrev sCurr p q : Bits → Bits}
-    (hPrev : IsPolyTime sPrev) (hCurr : IsPolyTime sCurr)
-    (hp : IsPolyTime p) (hq : IsPolyTime q) :
-    IsPolyTime fun s => stepLeRaw (sPrev s) (sCurr s) (p s) (q s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  exact combine Bool.and
-    (combine Bool.and
-      (combine Bool.and
-        (polyCoordDiffLe hPrev hCurr (hp.comp f) (hq.comp f))
-        (polyCoordDiffLe hPrev hCurr (hq.comp f) (hp.comp f)))
-      (polyCoordDiffLe hPrev hCurr (hp.comp g) (hq.comp g)))
-    (polyCoordDiffLe hPrev hCurr (hq.comp g) (hp.comp g))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := f.comp hu
-  have hw := g.comp hu
-  have hPt : PolyDecodable Pt :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hInst : PolyDecodable RectilinearSteinerTreeInstance :=
-    polyDecodable_prod (polyDecodable_list hPt) polyDecodable_nat
-  have hRec : PolyDecodable Rec :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod hPt (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hCert : PolyDecodable Cert := polyDecodable_prod hRec (polyDecodable_list hRec)
-  have hDistPair : IsPolyTime fun s => distPair (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (f.comp f) (g.comp f))
-      (polyNotB (polyPtEq ((f.comp g).comp f) ((g.comp g).comp f)))
-  have hDistRow : IsPolyTime fun s => distRow (firstFrame s) (afterFrame s) :=
-    polyAllF hDistPair g f
-  have hCoverPred : IsPolyTime fun s => ptEqRaw (firstFrame s) (rPt (afterFrame s)) :=
-    polyPtEq f ((g.comp g).comp f)
-  have hCoverRow : IsPolyTime fun s => coverRow (firstFrame s) (afterFrame s) :=
-    polyAnyF hCoverPred g f
-  have hStepRaw : IsPolyTime fun s =>
-      stepRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    have c := f
-    have a := g.comp f
-    have b := g.comp g
-    have haIdx := a.comp f
-    have haSum := ((a.comp g).comp g).comp g
-    have hbIdx := b.comp f
-    have hbPt := (b.comp g).comp f
-    have hbPar := ((b.comp g).comp g).comp f
-    have hbSum := ((b.comp g).comp g).comp g
-    have hparRec := polyFrameAt hbPar (c.comp g)
-    have hparPt := (hparRec.comp g).comp f
-    exact polyIteB (hbIdx.comp polyIsEmpty)
-      (polyNotB (polyNatLt (c.comp f) haSum))
-      (combine Bool.and
-        (combine Bool.and
-          (combine Bool.and
-            (polyNatEq hbIdx (polyEncodeAdd haIdx (polyConst [true])))
-            (polyNatLt hbPar hbIdx))
-          (polyFrameLt hbPar (c.comp g)))
-        (polyStepLe haSum hbSum hbPt hparPt))
-  have h1 := combine Bool.and (hInst _ hx) (hCert _ hw)
-  have h2 := combine Bool.and (combine Bool.and h1 (polyNotB ((hx.comp g).comp polyIsEmpty)))
-    (((hw.comp f).comp f).comp polyIsEmpty)
-  have h3 := combine Bool.and (combine Bool.and h2
-    (((((hw.comp f).comp g).comp g).comp g).comp polyIsEmpty))
-    (polyAllF (P := fun _ r => !(rIdx r).isEmpty) (polyNotB ((g.comp f).comp polyIsEmpty))
-      (polyConst []) (hw.comp g))
-  have h4 := combine Bool.and (combine Bool.and h3 (polyAllF hDistRow hw hw))
-    (polyAllF hCoverRow hw (hx.comp f))
-  have h5 := combine Bool.and h4
-    (polyAll2 hStepRaw (polyPack (hx.comp g) hw) hw
-      (polyAppend (hw.comp g) (polyConst (delimit sentinelBits))))
-  refine polyFromRaw h5 fun ⟨x, w⟩ => ?_
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify, rIdx, rSum]
-
-/-! ### Relating the raw verifier to `Accept` -/
-
-private theorem ptEqRaw_decode {p q : Bits} {a b : Pt}
-    (hp : bitDecode p = some a) (hq : bitDecode q = some b) :
-    ptEqRaw p q = decide (pt a = pt b) := by
-  obtain ⟨hpx, hpy⟩ := decode_pair_fields hp
-  obtain ⟨hqx, hqy⟩ := decode_pair_fields hq
-  obtain ⟨hpx1, hpx2⟩ := decode_pair_fields hpx
-  obtain ⟨hpy1, hpy2⟩ := decode_pair_fields hpy
-  obtain ⟨hqx1, hqx2⟩ := decode_pair_fields hqx
-  obtain ⟨hqy1, hqy2⟩ := decode_pair_fields hqy
-  change some (decodeNat _) = some a.1.1 at hpx1
-  change some (decodeNat _) = some a.1.2 at hpx2
-  change some (decodeNat _) = some a.2.1 at hpy1
-  change some (decodeNat _) = some a.2.2 at hpy2
-  change some (decodeNat _) = some b.1.1 at hqx1
-  change some (decodeNat _) = some b.1.2 at hqx2
-  change some (decodeNat _) = some b.2.1 at hqy1
-  change some (decodeNat _) = some b.2.2 at hqy2
-  simp only [ptEqRaw, addRaw, decode_encodeNat, Option.some.inj hpx1, Option.some.inj hpx2,
-    Option.some.inj hpy1, Option.some.inj hpy2, Option.some.inj hqx1, Option.some.inj hqx2,
-    Option.some.inj hqy1, Option.some.inj hqy2]
-  rw [Bool.eq_iff_iff]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, pt, Prod.ext_iff, toInt]
-  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> omega
-
-private theorem stepLeRaw_decode {sp sc p q : Bits} {sPrev sCurr : ℕ} {a b : Pt}
-    (hsp : bitDecode sp = some sPrev) (hsc : bitDecode sc = some sCurr)
-    (hp : bitDecode p = some a) (hq : bitDecode q = some b) :
-    stepLeRaw sp sc p q = decide ((sPrev : ℤ) + chebyshev (pt a) (pt b) ≤ sCurr) := by
-  obtain ⟨hpx, hpy⟩ := decode_pair_fields hp
-  obtain ⟨hqx, hqy⟩ := decode_pair_fields hq
-  obtain ⟨hpx1, hpx2⟩ := decode_pair_fields hpx
-  obtain ⟨hpy1, hpy2⟩ := decode_pair_fields hpy
-  obtain ⟨hqx1, hqx2⟩ := decode_pair_fields hqx
-  obtain ⟨hqy1, hqy2⟩ := decode_pair_fields hqy
-  change some (decodeNat _) = some sPrev at hsp
-  change some (decodeNat _) = some sCurr at hsc
-  change some (decodeNat _) = some a.1.1 at hpx1
-  change some (decodeNat _) = some a.1.2 at hpx2
-  change some (decodeNat _) = some a.2.1 at hpy1
-  change some (decodeNat _) = some a.2.2 at hpy2
-  change some (decodeNat _) = some b.1.1 at hqx1
-  change some (decodeNat _) = some b.1.2 at hqx2
-  change some (decodeNat _) = some b.2.1 at hqy1
-  change some (decodeNat _) = some b.2.2 at hqy2
-  simp only [stepLeRaw, coordDiffLeRaw, addRaw, decode_encodeNat,
-    Option.some.inj hsp, Option.some.inj hsc, Option.some.inj hpx1, Option.some.inj hpx2,
-    Option.some.inj hpy1, Option.some.inj hpy2, Option.some.inj hqx1, Option.some.inj hqx2,
-    Option.some.inj hqy1, Option.some.inj hqy2]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    not_lt, chebyshev, pt, toInt]
-  constructor
-  · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
-    have hx : |(a.1.1 : ℤ) - a.1.2 - ((b.1.1 : ℤ) - b.1.2)| ≤ (sCurr : ℤ) - sPrev :=
-      abs_le.mpr ⟨by omega, by omega⟩
-    have hy : |(a.2.1 : ℤ) - a.2.2 - ((b.2.1 : ℤ) - b.2.2)| ≤ (sCurr : ℤ) - sPrev :=
-      abs_le.mpr ⟨by omega, by omega⟩
-    have hmax := max_le hx hy
-    linarith
-  · intro h
-    have hx : |(a.1.1 : ℤ) - a.1.2 - ((b.1.1 : ℤ) - b.1.2)| ≤ (sCurr : ℤ) - sPrev := by
-      linarith [le_max_left |(a.1.1 : ℤ) - a.1.2 - ((b.1.1 : ℤ) - b.1.2)|
-        |(a.2.1 : ℤ) - a.2.2 - ((b.2.1 : ℤ) - b.2.2)|]
-    have hy : |(a.2.1 : ℤ) - a.2.2 - ((b.2.1 : ℤ) - b.2.2)| ≤ (sCurr : ℤ) - sPrev := by
-      linarith [le_max_right |(a.1.1 : ℤ) - a.1.2 - ((b.1.1 : ℤ) - b.1.2)|
-        |(a.2.1 : ℤ) - a.2.2 - ((b.2.1 : ℤ) - b.2.2)|]
-    have ⟨h1, h2⟩ := abs_le.mp hx
-    have ⟨h3, h4⟩ := abs_le.mp hy
-    refine ⟨⟨⟨by omega, by omega⟩, by omega⟩, by omega⟩
-
-private theorem decode_tail_snoc {t : Bits} {tail : List Rec}
-    (ht : bitDecode t = some tail) :
-    bitDecode (t ++ delimit sentinelBits) = some (tail ++ [sentinelRec]) := by
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp ht
-  have he : t ++ delimit sentinelBits = ((bs ++ [sentinelBits]).map delimit).flatten := by
-    simp [blocks_decode_sound hb]
-  change (undelimitBlocks (t ++ delimit sentinelBits)).bind (List.mapM bitDecode) = _
-  rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr
-    (List.rel_append (List.mapM_eq_some_iff_forall₂.mp hm)
-      (.cons (bitDecode_bitEncode sentinelRec) .nil))
-
-private theorem decode_cert_as_list {w : Bits} {c : Cert}
-    (hw : bitDecode w = some c) : bitDecode (α := List Rec) w = some (c.1 :: c.2) := by
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts hw
-  rw [decode_list_delimit, hp, Option.bind_some, hr, Option.map_some]
-
-private theorem verify_decode {x w : Bits} {i : RectilinearSteinerTreeInstance} {c : Cert}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = true ↔ Accept i c := by
-  obtain ⟨hP, hK⟩ := decode_pair_fields hx
-  obtain ⟨hr0, htail⟩ := decode_pair_fields hw
-  obtain ⟨hr0Idx, hr0Rest⟩ := decode_pair_fields hr0
-  obtain ⟨_, hr0Rest2⟩ := decode_pair_fields hr0Rest
-  obtain ⟨_, hr0Sum⟩ := decode_pair_fields hr0Rest2
-  have hwL : bitDecode (α := List Rec) w = some (c.1 :: c.2) := decode_cert_as_list hw
-  have hKpos : (afterFrame x).isEmpty = false ↔ 0 < i.2 := by
-    rw [List.isEmpty_eq_false_iff, ← Option.some.inj hK, Nat.pos_iff_ne_zero]
-    exact not_congr (decodeNat_eq_zero_iff _).symm
-  have hr0Idx0 : (rIdx (firstFrame w)).isEmpty = true ↔ c.1.1 = 0 := by
-    rw [List.isEmpty_iff, ← Option.some.inj hr0Idx]
-    exact (decodeNat_eq_zero_iff _).symm
-  have hr0Sum0 : (rSum (firstFrame w)).isEmpty = true ↔ c.1.2.2.2 = 0 := by
-    rw [List.isEmpty_iff, ← Option.some.inj hr0Sum]
-    exact (decodeNat_eq_zero_iff _).symm
-  have htailNz : allF (fun _ r => !(rIdx r).isEmpty) [] (afterFrame w) =
-      c.2.all fun r => !decide (r.1 = 0) := by
-    refine allF_decode htail fun b r hb => ?_
-    have hi := (decode_pair_fields hb).1
-    congr 1
-    rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← Option.some.inj hi]
-    exact (decodeNat_eq_zero_iff _).symm
-  have hdistEq : allF distRow w w =
-      (c.1 :: c.2).all fun r => (c.1 :: c.2).all fun r' =>
-        decide (r.1 = r'.1) || !decide (pt r.2.1 = pt r'.2.1) := by
-    refine allF_decode hwL fun b r hb => ?_
-    refine allF_decode hwL fun b' r' hb' => ?_
-    obtain ⟨hbi, hbr⟩ := decode_pair_fields hb
-    obtain ⟨hbi', hbr'⟩ := decode_pair_fields hb'
-    simp only [distPair, rIdx, rPt, Option.some.inj hbi, Option.some.inj hbi',
-      ptEqRaw_decode (decode_pair_fields hbr).1 (decode_pair_fields hbr').1]
-  have hcovEq : allF coverRow w (firstFrame x) =
-      i.1.all fun p => (c.1 :: c.2).any fun r => decide (pt p = pt r.2.1) := by
-    refine allF_decode hP fun b p hb => ?_
-    refine anyF_decode hwL fun b' r hb' => ?_
-    exact ptEqRaw_decode hb (decode_pair_fields (decode_pair_fields hb').2).1
-  have hstepEq :
-      all2 stepRaw (delimit (afterFrame x) ++ w) w (afterFrame w ++ delimit sentinelBits) =
-        (decide ((c.1 :: c.2).length = (c.2 ++ [sentinelRec]).length) &&
-          ((c.1 :: c.2).zip (c.2 ++ [sentinelRec])).all fun p =>
-            stepSpec i.2 (c.1 :: c.2) p.1 p.2) := by
-    refine all2_decode hwL (decode_tail_snoc htail) fun ab bb a b ha hb => ?_
-    obtain ⟨hai, ha1⟩ := decode_pair_fields ha
-    obtain ⟨_, ha2⟩ := decode_pair_fields ha1
-    obtain ⟨_, haSum⟩ := decode_pair_fields ha2
-    obtain ⟨hbi, hb1⟩ := decode_pair_fields hb
-    obtain ⟨hbPt, hb2⟩ := decode_pair_fields hb1
-    obtain ⟨hbPar, hbSum⟩ := decode_pair_fields hb2
-    change some (decodeNat (rIdx ab)) = some a.1 at hai
-    change some (decodeNat (rSum ab)) = some a.2.2.2 at haSum
-    change some (decodeNat (rIdx bb)) = some b.1 at hbi
-    change some (decodeNat (rPar bb)) = some b.2.2.1 at hbPar
-    change some (decodeNat (rSum bb)) = some b.2.2.2 at hbSum
-    have hb0 : (rIdx bb).isEmpty = decide (b.1 = 0) := by
-      rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, ← Option.some.inj hbi]
-      exact (decodeNat_eq_zero_iff _).symm
-    simp only [stepRaw, stepSpec, firstFrame_delimit, afterFrame_delimit, hb0]
-    by_cases hbz : b.1 = 0
-    · simp only [hbz, decide_true, ↓reduceIte, Option.some.inj hK, Option.some.inj haSum]
-      rw [Bool.eq_iff_iff]
-      simp only [Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, not_lt]
-    · simp only [hbz, decide_false, Bool.false_eq_true, ↓reduceIte, addRaw, decode_encodeNat,
-        Option.some.inj hai, Option.some.inj hbi, Option.some.inj hbPar,
-        frameLt_decode hwL, show decodeNat [true] = 1 by rfl]
-      by_cases hlt : b.2.2.1 < (c.1 :: c.2).length
-      · have hfat := frameAt_decode hwL (j := rPar bb) (by rw [Option.some.inj hbPar]; exact hlt)
-        simp only [Option.some.inj hbPar] at hfat
-        have hfatPt := (decode_pair_fields (decode_pair_fields hfat).2).1
-        simp only [hlt, decide_true, Bool.and_true, List.getElem?_eq_getElem hlt]
-        congr 1
-        exact stepLeRaw_decode haSum hbSum hbPt hfatPt
-      · simp only [hlt, decide_false, Bool.and_false, Bool.false_and,
-          List.getElem?_eq_none (not_lt.mp hlt)]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.and_eq_true, true_and, Bool.not_eq_true',
-    hKpos, hr0Idx0, hr0Sum0, htailNz, hdistEq, hcovEq, hstepEq, List.all_eq_true, List.any_eq_true,
-    Bool.or_eq_true, decide_eq_true_eq, decide_eq_false_iff_not, List.length_cons,
-    List.length_append, List.length_nil, Accept, and_assoc]
+    exact ⟨(Nat.size_le_size (by omega : v.1.toNat ≤ q₂.1.1)).trans s2.1,
+      (Nat.size_le_size (by omega : (-v.1).toNat ≤ q₁.1.2)).trans s1.2.1,
+      (Nat.size_le_size (by omega : v.2.toNat ≤ q₄.2.1)).trans s4.2.2.1,
+      (Nat.size_le_size (by omega : (-v.2).toNat ≤ q₃.2.2)).trans s3.2.2.2⟩
 
 /-- **GEOMETRIC STEINER TREE in the `L∞` metric belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem lInfinitySteinerTree_mem_NP :
     lInfinitySteinerTreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 250 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := RectilinearSteinerTreeInstance) x with
-  | none => simp [lInfinitySteinerTreeDec, hx, verify]
-  | some i =>
-    simp only [lInfinitySteinerTreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := accept_complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hlen,
-        (verify_decode hx (bitDecode_bitEncode _)).mpr hc⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c => exact accept_sound ((verify_decode hx hw).mp hv)
+  have cn : PolyCanonical ℕ := polyCanonical_nat
+  have dn : PolyDecodable ℕ := polyDecodable_nat
+  have cp : PolyCanonical Pt :=
+    polyCanonical_prod (polyCanonical_prod cn cn) (polyCanonical_prod cn cn)
+  have dp : PolyDecodable Pt :=
+    polyDecodable_prod (polyDecodable_prod dn dn) (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (polyCanonical_prod (polyCanonical_list cp) cn)
+    (polyDecodable_prod (polyDecodable_list dp) dn)
+    (polyCanonical_prod cp (polyCanonical_list (polyCanonical_prod cp cp)))
+    (polyDecodable_prod dp (polyDecodable_list (polyDecodable_prod dp dp)))
+    (P := fun i => WellFormed i ∧ LInfinitySteinerTreeFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => check_sound) (108 * Polynomial.X ^ 2 + 72 * Polynomial.X + 9) (fun i hi => ?_)
+  · unfold lInfinitySteinerTreeDec
+    cases bitDecode (α := RectilinearSteinerTreeInstance) x <;> simp
+  · obtain ⟨c, hc, hlen⟩ := check_complete hi.1 hi.2
+    exact ⟨c, hc, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.LInfinitySteinerTree
