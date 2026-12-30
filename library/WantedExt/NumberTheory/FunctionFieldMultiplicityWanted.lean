@@ -16,6 +16,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import MathlibExt.NumberTheory.FunctionField.HFreeMoments
+public import MathlibExt.NumberTheory.FunctionField.HFullHFreeCount
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityIteratedDerivSubIsBigOOfUniformApprox
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityOmegaMultNoNormalOrderHFull
 public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCoprimeAsymptotic
@@ -26,12 +27,11 @@ public import MathlibExt.NumberTheory.FunctionFieldMultiplicityCardHFullHFreeCop
 Statement-only targets from Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given
 Multiplicity in h-Free and h-Full Polynomials over Function Fields*, over a finite field `F`
 with `q = Fintype.card F` elements: Erdős–Kac laws for `ω_1` on `h`-free and `ω_h` on `h`-full
-monic polynomials, normal-order questions for `ω_k`, a coprime count for `h`-full, `ℓ`-free
-polynomials, and Perron's formula. `ω_k(f)` counts the monic irreducible `P` with `P^k ∥ f`
-for positive `k` and nonzero `f`.
+monic polynomials, normal-order questions for `ω_k`, and Perron's formula. `ω_k(f)` counts the
+monic irreducible `P` with `P^k ∥ f` for positive `k` and nonzero `f`.
 
-Proved targets (`omegaMult_no_normalOrder_hFull`) are re-exported via the module header
-above.
+Proved targets (`omegaMult_no_normalOrder_hFull`, `card_hFull_hFree_asymptotic`,
+`card_hFull_hFree_coprime_asymptotic`) are re-exported via the module header above.
 -/
 
 open scoped Interval
@@ -42,23 +42,6 @@ namespace MetaMathlibExt
 attribute [local instance] Classical.propDecidable
 
 @[expose] public section
-
-/--
-**The polynomial $1$ is $h$-full.** For every field $F$ and every natural number $h$, the
-constant polynomial $1 \in F[X]$ is $h$-full: it is monic, and whenever a monic irreducible
-polynomial $P$ divides it, so does $P^h$.
-
-The divisibility condition holds vacuously, since no irreducible polynomial divides $1$.
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Definitions.
--/
-public theorem one_mem_hFull (F : Type*) [Field F] (h : ℕ) :
-    (1 : Polynomial F) ∈ hFull F h := by
-  refine ⟨monic_one, ?_⟩
-  intro P hP hdiv
-  exact False.elim (hP.2.not_isUnit (isUnit_iff_dvd_one.mpr hdiv))
 
 /--
 **Constant functions are degree-nondecreasing.** Let $F$ be a field and $U$ a set of
@@ -387,30 +370,6 @@ public theorem hFullFreeEulerH_eq (F : Type*) [Field F] [Fintype F] (h ℓ : ℕ
           (u ^ (P : Polynomial F).natDegree) ^ (2 * h) +
           (u ^ (P : Polynomial F).natDegree) ^ (h + ℓ)) /
         (1 - u ^ (P : Polynomial F).natDegree)) := rfl
-
-/-- **Counting $h$-full, $\ell$-free polynomials.** Let $F$ be a finite field with $q$ elements,
-let $h$ and $\ell$ be natural numbers with $0 < h < \ell$, let $\xi \in \mathbb{C}$ be a primitive
-$h$-th root of unity and let $\varepsilon > 0$. A monic polynomial $f$ over $F$ is $h$-full if
-$P^h \mid f$ for every monic irreducible $P$ dividing $f$, and $\ell$-free if $P^\ell \nmid f$ for
-every monic irreducible $P$. Write $r_j = q^{1/h} \xi^j$ with $q^{1/h}$ the positive real root,
-and let $H(u)$ be the product over all monic irreducible $P$ over $F$ of
-$1 + (x^{h+1} - x^\ell - x^{2h} + x^{h+\ell})/(1 - x)$, where $x = u^{\deg P}$. Then there is a
-constant $C$ such that for every $n \ge \ell$ the number $N$ of monic polynomials of degree $n$
-over $F$ that are $h$-full and $\ell$-free satisfies
-$$\Bigl| N - \frac{q^{n/h}}{h} \sum_{j=0}^{h-1} \xi^{jn} H(r_j^{-1}) \Bigr|
-\le C q^{n/(h+1) + \varepsilon n}.$$
-
-Source: Juan Arévalo Gómez and Matilde Lalín, *Prime Factors with Given Multiplicity in
-h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article A9,
-Lemma 5, Equation (51) (`integers-2025-A9-lem-5`). -/
-public theorem_wanted card_hFull_hFree_asymptotic
-    (F : Type*) [Field F] [Fintype F] [DecidableEq F] (h ℓ : ℕ) (hh : 0 < h) (hhℓ : h < ℓ)
-    (ξ : ℂ) (hξ : IsPrimitiveRoot ξ h) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ n : ℕ, ℓ ≤ n →
-      ‖((((fixedDegreeMonic F n).filter fun f => f ∈ hFull F h ∧ f ∈ hFree F ℓ).card : ℂ)) -
-          (((Fintype.card F : ℝ) ^ ((n : ℝ) / h) / h : ℝ) : ℂ) *
-            ∑ j ∈ Finset.range h, ξ ^ (j * n) * hFullFreeEulerH F h ℓ (hFullRoot F h ξ j)⁻¹‖ ≤
-        C * (Fintype.card F : ℝ) ^ ((n : ℝ) / (h + 1) + ε * n)
 
 /-- **The $j$-th moment of $\omega_k$ over $h$-full polynomials of degree $n$.** Let $F$ be a
 finite field and let $h$, $k$, $j$ and $n$ be natural numbers. Let $N_h \cap M_n$ be the finite
