@@ -12,4 +12,4 @@ Consider [Regev's cryptosystem](regev-lwe-cryptosystem.md) with parameters $n$, 
 
 ## Sources
 
-- O. Regev, *On lattices, learning with errors, random linear codes, and cryptography*, Journal of the ACM 56(6) (2009), doi:[10.1145/1568318.1568324](https://doi.org/10.1145/1568318.1568324); numbering and pages of the version read, arXiv:2401.03703v1: Lemma 5.1 and its proof, §5, p. 32, with the distributions $\chi^{\star k}$ and the distance $|x|$ defined just before it. <https://arxiv.org/abs/2401.03703v1>
+- O. Regev, *On lattices, learning with errors, random linear codes, and cryptography*, Journal of the ACM 56(6) (2009), Article 34, doi:[10.1145/1568318.1568324](https://doi.org/10.1145/1568318.1568324) (not read; unverified); read in arXiv:2401.03703v1, whose numbering and pages are used: Lemma 5.1 and its proof, §5, p. 32, with the distributions $\chi^{\star k}$ and the distance $|x|$ defined just before it. <https://arxiv.org/abs/2401.03703v1>
