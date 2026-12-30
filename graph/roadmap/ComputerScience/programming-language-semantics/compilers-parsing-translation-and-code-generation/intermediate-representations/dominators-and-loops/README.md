@@ -22,4 +22,6 @@ Computing the [dominance relation](../dominance-and-static-single-assignment-for
 - [Natural loops are disjoint, nested or share a header](natural-loops-are-disjoint-nested-or-share-a-header.md)
 - [Elimination test for loop-invariant expressions](elimination-test-for-loop-invariant-expressions.md)
 - [Assignment test for loop-invariant code motion](assignment-test-for-loop-invariant-code-motion.md)
+- [An empty preheader preserves runs](empty-preheader-preserves-runs.md)
+- [Live agreement across a loop visit](live-agreement-across-a-loop-visit.md)
 - [Behavior preservation for dependency-ordered hoisting](behavior-preservation-for-dependency-ordered-hoisting.md)

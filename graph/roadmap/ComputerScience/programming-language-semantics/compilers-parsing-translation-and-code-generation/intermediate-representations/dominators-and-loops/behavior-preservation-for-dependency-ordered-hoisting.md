@@ -17,18 +17,19 @@ Myers's notes give the expression screening and assignment conditions, not a pro
 - [Greatest fixed point of a monotone map](../../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md): the recursive test on expressions.
 - [Assignment test for loop-invariant code motion](assignment-test-for-loop-invariant-code-motion.md): the checks on the destination variable.
 - [Notions of semantic preservation](../../compiler-correctness/profile-2.md): equality of the two behavior sets.
+- [Live-variables analysis](../../../static-analysis/live-variables-analysis.md)
 
 ## Proof depends on
 
+- [An empty preheader preserves runs](empty-preheader-preserves-runs.md)
+- [Live agreement across a loop visit](live-agreement-across-a-loop-visit.md)
 - [Finite iteration computes the greatest fixed point](../../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/mem-gfp-fin-iff-gfp.md): relate deletion on a finite set of expression occurrences to the greatest fixed point.
 - [Reaching definitions analysis is a may analysis](../../../static-analysis/mem-reaching-definitions-of-reaches.md): account for definitions along execution paths, using the predecessor join before a use.
 - [Bisimulation iff](../../compiler-correctness/bisimulation-iff.md): reduce equality of behavior sets to the two inclusions.
 
 ## Expansion
 
-- Give small-step rules for the graph language, including the observations on termination and divergence. Specify preheader insertion and the replacement of a moved instruction at its old position. Prove that inserting the empty preheader preserves behavior.
-- Relate the operand convention to the elimination test. Account for uses reached by both an external and an internal definition, and check the order in which a moved assignment obtains its operands.
-- Establish equality of observable behaviors for the dependency-ordered sequence under the stated totality hypothesis, including paths that skip an assignment, exits with live values and repeated visits to the header.
+Check the screening and assignment conditions against the cited notes. Relate the operand convention to the elimination test, in particular at uses with mixed reaching definitions. For the return-value and divergence observations, compose the visit comparison with the unchanged steps outside the loop. Specify any additional observations before extending the comparison to them.
 
 ## Sources
 
