@@ -23,17 +23,19 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.ModelTheory.WilkiesConjecture` — annals_wilkies_conjecture (manifest `manifests/problems/annals_wilkies_conjecture.toml`, rev 1, submitter Justus Springer, Mathias Stout, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.ModelTheory.WilkiesConjecture` —
+annals_wilkies_conjecture (manifest `manifests/problems/annals_wilkies_conjecture.toml`,
+rev 1, submitter Justus Springer, Mathias Stout, status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
 and placed the declarations in the `MathlibExt.ModelTheory.WilkiesConjectureWanted` namespace. Mathematical statements are unchanged, except in `degreeHeightLE`, where the lean-eval source's `IsIntegral ℚ` coordinate condition is replaced by `IsAlgebraic ℚ` (an equivalent reformulation over the field `ℚ`), and `corollary_1` adds an explicit finiteness conjunct, since `Nat.card` alone does not assert finiteness. Source: G. Binyamini, D. Novikov, and B. Zak, `Wilkie's conjecture for Pfaffian structures`, Annals of Math, 199 (2) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-199-2-WilkiesConjecture.lean
+The definitions have since been moved to a separate module and the theorem proved.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Algebra.Ring.Basic
 public import Mathlib.ModelTheory.Definability
 public import Mathlib.NumberTheory.Height.NumberField
@@ -42,10 +44,11 @@ public import Mathlib.NumberTheory.Height.NumberField
 
 namespace MathlibExt.ModelTheory.WilkiesConjectureWanted
 /-!
-# Main Statement from Wilkie's conjecture for Pfaffian structures
+# Definitions for Wilkie's conjecture for Pfaffian structures
 
-We formalise the statement of the main result from G. Binyamini, D. Novikov, and B. Zak,
-`Wilkie's conjecture for Pfaffian structures`, Annals of Math, 199 (2) 2024.
+We define the notions used in the statement of the main result from G. Binyamini, D. Novikov, and
+B. Zak, `Wilkie's conjecture for Pfaffian structures`, Annals of Math, 199 (2) 2024. The statement
+for the real exponential field is proved in `MathlibExt.ModelTheory.WilkiesConjecture`.
 -/
 
 set_option autoImplicit false
@@ -71,13 +74,13 @@ def Language.exp : Language where
 
 /-- We endow the real numbers with the structure of `Language.exp`.
 The `exp` symbol is interpreted by `Real.exp`. -/
-instance : Language.exp.Structure ℝ where
+instance instStructureExpReal : Language.exp.Structure ℝ where
   funMap {n} f := match n, f with
     | 1, .exp => fun x ↦ Real.exp (x 0)
 
 /-- Endow the real numbers with a `CompatibleRing` instance
 (which extends `Language.ring.Structure`). -/
-instance : Ring.CompatibleRing ℝ := Ring.compatibleRingOfRing ℝ
+instance instCompatibleRingReal : Ring.CompatibleRing ℝ := Ring.compatibleRingOfRing ℝ
 
 /-- **Language of rings with exponentiation.** The first-order language whose function symbols
 are those of the language of rings, namely the binary symbols $+$ and $\cdot$, the unary symbol
@@ -131,26 +134,6 @@ $x_1, \dots, x_n$ (taken to be $0$ when $n = 0$), satisfies $H(x) \le H$. -/
 def degreeHeightLE (X : Set ℝⁿ) (g H : ℕ) : Set ℝⁿ :=
   { x ∈ X | (∀ i, IsAlgebraic ℚ (x i)) ∧
     Module.finrank ℚ (IntermediateField.adjoin ℚ (Set.range x)) ≤ g ∧ height x ≤ H }
-
-/-- **Wilkie's conjecture for the real exponential field.** Let $X \subseteq \mathbb{R}^n$ be
-definable in $\mathbb{R}_{\exp}$. Then there is a polynomial $f$ in two variables with real
-coefficients such that the following holds for all natural numbers $g$ and $H$. Let
-$X^{\mathrm{trans}}(g, H)$ be the set of points $x = (x_1, \dots, x_n)$ of the transcendental part
-$X^{\mathrm{trans}}$ of $X$ whose coordinates are all algebraic over $\mathbb{Q}$, such that the
-field $\mathbb{Q}(x) = \mathbb{Q}(x_1, \dots, x_n)$ satisfies $[\mathbb{Q}(x) : \mathbb{Q}] \le g$
-and the height $H(x)$ of $x$, the maximum of the absolute multiplicative Weil heights of
-$x_1, \dots, x_n$ (taken to be $0$ when $n = 0$), satisfies $H(x) \le H$. Then
-$X^{\mathrm{trans}}(g, H)$ is finite and has at most $f(g, \log H)$ elements, where $\log 0$ is
-taken to be $0$.
-
-This is Corollary 1 of the source.
-
-Source: G. Binyamini, D. Novikov, and B. Zak, `Wilkie's conjecture for Pfaffian structures`, Annals of Math, 199 (2) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-199-2-WilkiesConjecture.lean Via leanprover/lean-eval@38361be, problem `annals_wilkies_conjecture`.
--/
-public theorem_wanted corollary_1 (X : Set ℝⁿ) (h : IsRExpDefinable X) :
-    ∃ f : MvPolynomial (Fin 2) ℝ, ∀ (g H : ℕ),
-      (degreeHeightLE (transPart X) g H).Finite ∧
-        Nat.card (degreeHeightLE (transPart X) g H) ≤ f.eval ![(g : ℝ), Real.log H]
 
 end WilkiesConjecture
 
