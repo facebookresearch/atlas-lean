@@ -19,9 +19,11 @@ import MathlibExt.RingTheory.PoincareDuality.Deformation
 This file proves `reducedCharPolyCoeff_logConcave`: for a finite matroid `M` of rank `r + 1`
 and `0 < k < r`, the coefficients `μ_k(M)` of the reduced characteristic polynomial satisfy
 `μ_{k-1}(M) μ_{k+1}(M) ≤ μ_k(M)^2` (K. Adiprasito, J. Huh and E. Katz, *Hodge theory for
-combinatorial geometries* (not read; unverified), Ann. of Math. 188 (2018), Proposition 9.8 and Theorem 9.9 (1)).
+combinatorial geometries*, Ann. of Math. 188 (2018), 381–452,
+https://doi.org/10.4007/annals.2018.188.2.1).
 
-The proof follows the source. With a loop, the subsets containing a fixed loop cancel the
+The proof follows the source. This proof uses ideas from the works above and makes no claim of independence or
+priority. With a loop, the subsets containing a fixed loop cancel the
 subsets not containing it, so every `μ_k` vanishes. For a loopless matroid we pass to the
 truncation of `M` to rank `k + 2`: it has the same rank on sets of rank at most `k + 1`, hence
 the same `μ_{k-1}`, `μ_k` and `μ_{k+1}`, and in it `k + 1` is the top index. There the
@@ -302,9 +304,10 @@ private theorem nef_ineq (N : _root_.Matroid α) [N.Finite] [N.Loopless] {s : �
 
 end Helpers
 
-/-- **Log-concavity of the reduced characteristic polynomial** (Adiprasito, Huh and Katz,
-*Hodge theory for combinatorial geometries* (not read; unverified), Ann. of Math. 188 (2018), Proposition 9.8 and
-Theorem 9.9 (1)). For every finite matroid `M` of rank `r + 1` and every positive integer
+/-- **Log-concavity of the reduced characteristic polynomial** (K. Adiprasito, J. Huh and E. Katz,
+*Hodge theory for combinatorial geometries*, Ann. of Math. 188 (2018), 381–452,
+https://doi.org/10.4007/annals.2018.188.2.1).
+For every finite matroid `M` of rank `r + 1` and every positive integer
 `k < r`, `μ_{k-1}(M) μ_{k+1}(M) ≤ μ_k(M)^2`. (AHK state this for loopless matroids; with a loop
 every `μ_k` is `0`.) -/
 public theorem reducedCharPolyCoeff_logConcave {α : Type*} (M : _root_.Matroid α) [M.Finite]

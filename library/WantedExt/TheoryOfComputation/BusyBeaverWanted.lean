@@ -64,8 +64,8 @@ treated differently:
 $S(5) = 47176870$: among the two-symbol Busy Beaver machines with $5$ working states that halt
 when started on the blank tape, the largest halting time is $47176870$.
 
-Source: Busy Beaver Challenge (2025), determination of
-`S(5) = 47176870`. -/
+Source: The bbchallenge Collaboration, *Determination of the fifth Busy Beaver value*,
+arXiv:2509.12337 (2025). -/
 theorem_wanted busyBeaverSteps_five_wanted :
     busyBeaverSteps 5 = 47176870
 

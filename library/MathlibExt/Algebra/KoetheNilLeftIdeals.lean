@@ -50,6 +50,8 @@ in the sum of two nil left ideals.
 
 * Tom Adamczewski, Bernhard Böhmler and René Marczinzik, *A counterexample to Köthe's
   conjecture and a question of Rowen*, arXiv:2609.07996 (2026), Theorem 1.1.
+
+This proof uses ideas from the works above and makes no claim of independence or priority.
 -/
 
 noncomputable section ProjectiveZeros

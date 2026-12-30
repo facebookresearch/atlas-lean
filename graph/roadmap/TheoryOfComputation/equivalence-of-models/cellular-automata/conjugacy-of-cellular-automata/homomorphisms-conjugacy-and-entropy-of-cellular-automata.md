@@ -24,7 +24,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Every cellular automaton has a neighborhood and a local rule (Section 2.2, p. 4, where the source credits the Curtis–Hedlund–Lyndon theorem to G. A. Hedlund, *Endomorphisms and automorphisms of the shift dynamical system*, Mathematical Systems Theory 3(4):320–375, 1969 (not read; unverified)); for two-sided automata this is the [Curtis–Hedlund–Lyndon theorem on $\mathbb Z^d$](../curtis-hedlund-lyndon-theorem-on-z-d.md), so they are the automata of [cellular automata on $\mathbb Z^d$](../cellular-automata-on-z-d.md). The entropy of a direct product is the sum of the entropies of the two automata (Section 2, pp. 4–5).
+The source's claims beyond the statement above. Every cellular automaton has a neighborhood and a local rule (Section 2.2, p. 4, where the source credits the Curtis–Hedlund–Lyndon theorem to G. A. Hedlund); for two-sided automata this is the [Curtis–Hedlund–Lyndon theorem on $\mathbb Z^d$](../curtis-hedlund-lyndon-theorem-on-z-d.md), so they are the automata of [cellular automata on $\mathbb Z^d$](../cellular-automata-on-z-d.md). The entropy of a direct product is the sum of the entropies of the two automata (Section 2, pp. 4–5).
 
 ## Sources
 
