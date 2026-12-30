@@ -116,16 +116,6 @@ theorem cdf_lossLaw_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
   intro ω _
   exact ENNReal.toReal_ofReal (hp ω)
 
-/-- The mass at or below the quantile is at least `α`. -/
-private theorem quantile_mass_ge {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
-    (X : Ω → ℝ) :
-    α ≤ ∑ ω ∈ Finset.univ.filter (fun ω => X ω ≤ cdfQuantile (lossLaw p X) α), p ω := by
-  have hα : α ∈ Ioo (0 : ℝ) 1 := ⟨hα0, hα1⟩
-  have hmem := ProbabilityTheory.cdfQuantile_mem (lossLaw p X) hα
-  rw [cdf_lossLaw_eq hp hp1] at hmem
-  exact hmem
-
 /-- The mass strictly below the quantile is at most `α`. -/
 private theorem quantile_mass_lt {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
@@ -159,24 +149,6 @@ private theorem quantile_mass_lt {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
     exact le_of_lt h1
   · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.sum_empty]
     exact le_of_lt hα0
-
-/-- Mass above `c` plus mass at or below `c` is one. -/
-private theorem mass_gt_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) (c : ℝ) :
-    ∑ ω ∈ Finset.univ.filter (fun ω => c < X ω), p ω =
-      1 - ∑ ω ∈ Finset.univ.filter (fun ω => X ω ≤ c), p ω := by
-  rw [eq_sub_iff_add_eq]
-  simpa only [not_le] using
-    (Finset.sum_filter_not_add_sum_filter Finset.univ (fun ω => X ω ≤ c) p).trans hp1
-
-/-- Mass at or above `c` plus mass strictly below `c` is one. -/
-private theorem mass_ge_eq {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
-    (hp1 : ∑ ω, p ω = 1) (X : Ω → ℝ) (c : ℝ) :
-    ∑ ω ∈ Finset.univ.filter (fun ω => c ≤ X ω), p ω =
-      1 - ∑ ω ∈ Finset.univ.filter (fun ω => X ω < c), p ω := by
-  rw [eq_sub_iff_add_eq]
-  simpa only [not_lt] using
-    (Finset.sum_filter_not_add_sum_filter Finset.univ (fun ω => X ω < c) p).trans hp1
 
 /-- Pointwise upper slope bound for the positive part. -/
 private theorem posPart_sub_le {q c x pw : ℝ} (hpw : 0 ≤ pw) (_hqc : q < c) :
@@ -236,7 +208,8 @@ private theorem obj_ge_quantile {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
       rw [← Finset.sum_filter, ← Finset.mul_sum, Finset.sum_sub_distrib] at hsum
       have hle : (1 : ℝ) - α ≤
           ∑ ω ∈ Finset.univ.filter (fun ω => q ≤ X ω), p ω := by
-        rw [mass_ge_eq hp1 X q]
+        have hpartition := (Finset.sum_filter_not_add_sum_filter _ (fun ω => X ω < q) p).trans hp1
+        simp only [not_lt] at hpartition
         have h2 := quantile_mass_lt hp hp1 hα0 hα1 X
         rw [← hq] at h2
         linarith
@@ -251,9 +224,10 @@ private theorem obj_ge_quantile {Ω : Type*} [Fintype Ω] {p : Ω → ℝ}
       have hsum := Finset.sum_le_sum hper
       rw [Finset.sum_sub_distrib, ← Finset.sum_filter, ← Finset.mul_sum] at hsum
       have hle : ∑ ω ∈ Finset.univ.filter (fun ω => q < X ω), p ω ≤ 1 - α := by
-        rw [mass_gt_eq hp1 X q]
-        have h1 := quantile_mass_ge hp hp1 hα0 hα1 X
-        rw [← hq] at h1
+        have hpartition := (Finset.sum_filter_not_add_sum_filter _ (fun ω => X ω ≤ q) p).trans hp1
+        simp only [not_le] at hpartition
+        have h1 := cdfQuantile_mem (lossLaw p X) ⟨hα0, hα1⟩
+        rw [cdf_lossLaw_eq hp hp1, ← hq] at h1
         linarith
       have hmass := mul_le_mul_of_nonneg_left hle (show (0 : ℝ) ≤ c - q by linarith)
       linarith

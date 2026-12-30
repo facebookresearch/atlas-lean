@@ -54,16 +54,6 @@ private theorem normalCDF_mem_Ioo (y : ℝ) : BerryEsseenModel.normalCDF y ∈ I
   ⟨(cdf_nonneg _ (y - 1)).trans_lt (strictMono_normalCDF (sub_one_lt y)),
     (strictMono_normalCDF (lt_add_one y)).trans_le (cdf_le_one _ (y + 1))⟩
 
--- On `(0, 1)`, the standard normal quantile is a right inverse of the distribution function.
-private theorem normalCDF_cdfQuantile {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
-    BerryEsseenModel.normalCDF (cdfQuantile (gaussianReal 0 1) u) = u :=
-  cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_gaussianReal 0 one_ne_zero) hu
-
--- The standard normal quantile is a left inverse of the distribution function.
-private theorem cdfQuantile_normalCDF (y : ℝ) :
-    cdfQuantile (gaussianReal 0 1) (BerryEsseenModel.normalCDF y) = y :=
-  cdfQuantile_cdf_of_strictMono _ (strictMono_cdf_gaussianReal 0 one_ne_zero) y
-
 -- The distortion `u ↦ Φ(Φ⁻¹(u) + λ)` on `(0, 1)`, extended by the identity outside `(0, 1)`.
 private noncomputable def distortion (lam u : ℝ) : ℝ :=
   if u ∈ Ioo (0 : ℝ) 1 then BerryEsseenModel.normalCDF (cdfQuantile (gaussianReal 0 1) u + lam)
@@ -81,7 +71,9 @@ private theorem distortion_one (lam : ℝ) : distortion lam 1 = 1 :=
 
 private theorem distortion_normalCDF (lam y : ℝ) :
     distortion lam (BerryEsseenModel.normalCDF y) = BerryEsseenModel.normalCDF (y + lam) := by
-  simp [distortion, normalCDF_mem_Ioo y, cdfQuantile_normalCDF y]
+  rw [distortion, ite_eq_left (normalCDF_mem_Ioo y)]
+  unfold BerryEsseenModel.normalCDF
+  rw [cdfQuantile_cdf_of_strictMono _ (strictMono_cdf_gaussianReal 0 one_ne_zero)]
 
 private theorem monotone_distortion (lam : ℝ) : Monotone (distortion lam) := by
   intro u v huv
@@ -111,7 +103,8 @@ private theorem distortion_distortion_neg (lam u : ℝ) :
   · have h : distortion (-lam) u =
         BerryEsseenModel.normalCDF (cdfQuantile (gaussianReal 0 1) u + -lam) := by
       simp [distortion, hu]
-    rw [h, distortion_normalCDF, neg_add_cancel_right, normalCDF_cdfQuantile hu]
+    rw [h, distortion_normalCDF, neg_add_cancel_right]
+    exact cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_gaussianReal 0 one_ne_zero) hu
   · rw [distortion_of_not_mem hu, distortion_of_not_mem hu]
 
 private theorem continuous_distortion (lam : ℝ) : Continuous (distortion lam) :=
