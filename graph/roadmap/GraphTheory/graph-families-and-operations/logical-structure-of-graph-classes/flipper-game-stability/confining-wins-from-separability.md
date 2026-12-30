@@ -14,13 +14,15 @@ on every nonempty $G\in\mathcal C$, marking one vertex per move.
 ## Proof depends on
 
 - [Compactness theorem for first-order logic](../../../../Logic/model-theory/compactness-theorem-for-first-order-logic.md)
+- [The confining game is described by first-order formulas](../infinite-plays-of-the-confining-game/the-confining-game-is-first-order.md)
+- [Diagonal Embedding](../../../../Logic/model-theory/categoricity-and-stability/diagonal-embeddings-into-ultrapowers/diagonal-embedding.md), the elementary embedding of a graph into its ultrapower
+- [Countably indexed ultrapowers are $\aleph_1$-saturated](../../../../Logic/model-theory/categoricity-and-stability/diagonal-embeddings-into-ultrapowers/exists-realize-of-forall-exists.md)
+- [An infinite confining play with a survivor outside the marked vertices](../infinite-plays-of-the-confining-game/an-infinite-confining-play-with-a-survivor-outside-the-marked-vertices.md)
+- [Separation over a larger marked set, and isolating a marked vertex](../infinite-plays-of-the-confining-game/marked-vertices-and-larger-marked-sets-in-separation.md), item 1
 
-## Expansion
+## Remarks
 
-Give separate statements for the bounded batches of witnesses in §8, the
-compactness construction of a play with a surviving vertex (Claim 8.3), the
-elementary subgraph on all marked vertices and the obstruction to such a
-survivor (Claim 8.4). Include the simulation of batches by single marks.
+The proof here does not use bounded batches of marks: in an $\aleph_1$-saturated graph Flipper marks every vertex of a countable elementary subgraph, one per move, and a vertex that survives all arenas lies outside it.
 
 ## Sources
 
