@@ -17,21 +17,21 @@ This space has dimension $\min(m,k+1)$. In particular all moments up to degree $
 
 ## Proof depends on
 
-- [Two-dimensional Fourier transform](fourier2.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
-- [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md), for Fubini's theorem on the plane.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md), for orthogonal coordinates adapted to a measured direction.
+- [Vandermonde determinant](../../../../Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/vandermonde-determinant.md), for the determinant formula at distinct nodes.
+- [A directional derivative along a nonzero vector maps real binary forms of degree $l\ge1$ onto those of degree $l-1$, with kernel spanned by the $l$-th power of the orthogonal linear form](directional-derivatives-of-binary-forms.md), for the kernel and surjectivity of a single directional derivative.
+- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md), for dimensions of kernels.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for commuting the directional derivatives.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for the vanishing integral of a compactly supported derivative along each line.
+- [Moving a line derivative across a bilinear pairing](../../../calculus-in-normed-spaces/integration-by-parts-for-directional-derivatives/moving-a-line-derivative-across-a-bilinear-pairi.md), for integration by parts in a fixed direction.
+- Evaluations on a product of infinite coordinate sets determine a multivariate polynomial (Mathlib, `MvPolynomial.funext_set`).
+- [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md), for nonnegative smooth compactly supported functions subordinate to a cover and summing to one on a compact set.
+- [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md), with real scalars, for uniform density of polynomials on a compact set.
 
 ## Expansion
 
-A good expansion links:
-
-- A page for the invertibility of a square Vandermonde matrix at distinct real nodes.
-- A page stating that a directional derivative maps the real homogeneous binary forms of degree $l\ge1$ onto those of degree $l-1$.
-- A page stating that a real polynomial on $\mathbb R^2$ vanishing on a nonempty open set is zero.
-- A page for integration by parts in a fixed direction against a compactly supported smooth function on $\mathbb R^2$.
+- Settle the lemma page on directional derivatives of binary forms, then formalize the statement.
 
 ## Related topics
 
