@@ -26,7 +26,7 @@ The equalities are identities in $K(x)$, not tests at individual values of $x$. 
 - [Fixed subfield of a monoid action](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [When a Möbius orbit sum generates the fixed field](mobius-orbit-sum.md)
 - [Elements of a simple extension as quotients of polynomial values](simple-extension-fractions.md)
-- [When a weighted rational substitution gives a polynomial](weighted-rational-substitution.md)
+- [Polynomial criterion for weighted rational substitution](polynomial-criterion-for-weighted-rational-substitution.md)
 
 ## Expansion
 
