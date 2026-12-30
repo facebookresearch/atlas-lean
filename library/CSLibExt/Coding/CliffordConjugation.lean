@@ -587,18 +587,9 @@ private theorem conjS_dot_update {n : ℕ} (j : Fin n) (z : Fin n → ZMod 2)
     (a : ZMod 2) (v : Fin n → ZMod 2) :
     Function.update z j (z j + a) ⬝ᵥ v = z ⬝ᵥ v + a * v j := by
   have hup : Function.update z j (z j + a) = z + Pi.single j a := by
-    funext i
-    by_cases hi : i = j
-    · subst hi
-      rw [Function.update_self, Pi.add_apply, Pi.single_eq_same]
-    · rw [Function.update_of_ne hi, Pi.add_apply, Pi.single_eq_of_ne hi,
-        add_zero]
-  have hsingle : (Pi.single j a) ⬝ᵥ v = a * v j := by
-    unfold dotProduct
-    rw [Fintype.sum_eq_single j
-      (fun x hx => by rw [Pi.single_eq_of_ne hx, zero_mul])]
-    rw [Pi.single_eq_same]
-  rw [hup, add_dotProduct, hsingle]
+    simpa only [add_zero, Function.update_eq_self, Pi.single] using
+      Function.update_add z 0 j (z j) a
+  rw [hup, add_dotProduct, single_dotProduct]
 
 /-- **Conjugation rule for `S`.** For every qubit `j` and `P : PauliGroup n`,
 `toMatrix (conjPhase j P) = S_j (toMatrix P) S_j*` with `S_j = Clifford.phaseAt j`. -/
@@ -720,92 +711,6 @@ private theorem conjCNOT_mul_cnotT {n : ℕ} {c t : Fin n} (hct : c ≠ t)
   rw [Fintype.sum_eq_single _ hside]
   simp only [hinv v, ite_true, mul_one]
 
-private theorem conjCNOT_cond {n : ℕ} {c t : Fin n} (hct : c ≠ t)
-    (x u v : Fin n → ZMod 2) :
-    (Function.update u t (u t + u c) =
-        Function.update v t (v t + v c) + x)
-      ↔ (u = v + Function.update x t (x t + x c)) := by
-  constructor
-  · intro h
-    have h_t : u t + u c = v t + v c + x t := by
-      have hh := congrFun h t
-      simp only [Function.update_self, Pi.add_apply] at hh
-      exact hh
-    have h_c : u c = v c + x c := by
-      have hh := congrFun h c
-      simp only [Function.update_of_ne hct, Pi.add_apply] at hh
-      exact hh
-    have hbit : ∀ ut uc vt vc xt xc : ZMod 2,
-        ut + uc = vt + vc + xt → uc = vc + xc → ut = vt + (xt + xc) := by
-      decide
-    funext i
-    by_cases hit : i = t
-    · rw [hit]
-      have hx_t : Function.update x t (x t + x c) t = x t + x c := by
-        rw [Function.update_self]
-      rw [Pi.add_apply, hx_t]
-      exact hbit _ _ _ _ _ _ h_t h_c
-    · have hh := congrFun h i
-      simp only [Function.update_of_ne hit, Pi.add_apply] at hh
-      have hx_i : Function.update x t (x t + x c) i = x i := by
-        rw [Function.update_of_ne hit]
-      rw [Pi.add_apply, hx_i]
-      exact hh
-  · intro h
-    have h_t : u t = v t + (x t + x c) := by
-      have hh := congrFun h t
-      simp only [Pi.add_apply, Function.update_self] at hh
-      exact hh
-    have h_c : u c = v c + x c := by
-      have hh := congrFun h c
-      simp only [Pi.add_apply, Function.update_of_ne hct] at hh
-      exact hh
-    have hbit : ∀ ut uc vt vc xt xc : ZMod 2,
-        ut = vt + (xt + xc) → uc = vc + xc → ut + uc = vt + vc + xt := by
-      decide
-    funext i
-    by_cases hit : i = t
-    · rw [hit]
-      simp only [Function.update_self, Pi.add_apply]
-      exact hbit _ _ _ _ _ _ h_t h_c
-    · have hh := congrFun h i
-      simp only [Pi.add_apply, Function.update_of_ne hit] at hh
-      simp only [Function.update_of_ne hit, Pi.add_apply]
-      exact hh
-
-private theorem conjCNOT_dot {n : ℕ} {c t : Fin n}
-    (z v : Fin n → ZMod 2) :
-    z ⬝ᵥ Function.update v t (v t + v c) =
-      Function.update z c (z c + z t) ⬝ᵥ v := by
-  have hσ : Function.update v t (v t + v c) = v + Pi.single t (v c) := by
-    funext i
-    by_cases hit : i = t
-    · subst hit
-      rw [Function.update_self, Pi.add_apply, Pi.single_eq_same]
-    · rw [Function.update_of_ne hit, Pi.add_apply, Pi.single_eq_of_ne hit,
-        add_zero]
-  have hz' : Function.update z c (z c + z t) = z + Pi.single c (z t) := by
-    funext i
-    by_cases hic : i = c
-    · subst hic
-      rw [Function.update_self, Pi.add_apply, Pi.single_eq_same]
-    · rw [Function.update_of_ne hic, Pi.add_apply, Pi.single_eq_of_ne hic,
-        add_zero]
-  have hdot1 : z ⬝ᵥ Pi.single t (v c) = z t * v c := by
-    unfold dotProduct
-    rw [Fintype.sum_eq_single t
-      (fun x hx => by rw [Pi.single_eq_of_ne hx, mul_zero])]
-    rw [Pi.single_eq_same]
-  have hdot2 : Pi.single c (z t) ⬝ᵥ v = z t * v c := by
-    unfold dotProduct
-    rw [Fintype.sum_eq_single c
-      (fun x hx => by rw [Pi.single_eq_of_ne hx, zero_mul])]
-    rw [Pi.single_eq_same]
-  calc z ⬝ᵥ Function.update v t (v t + v c)
-      = z ⬝ᵥ v + z t * v c := by rw [hσ, dotProduct_add, hdot1]
-    _ = (z + Pi.single c (z t)) ⬝ᵥ v := by rw [add_dotProduct, hdot2]
-    _ = Function.update z c (z c + z t) ⬝ᵥ v := by rw [hz']
-
 /-- **Conjugation rule for CNOT.** For a control `c` and a target `t` with `c ≠ t` (`hct`) and
 every `P : PauliGroup n`, `toMatrix (conjCnot c t P) = C (toMatrix P) C*` with
 `C = Clifford.cnotAt c t`. -/
@@ -818,14 +723,16 @@ theorem toMatrix_conjCnot {n : ℕ} {c t : Fin n} (hct : c ≠ t) (P : PauliGrou
   ext u v
   rw [mul_assoc, conjCNOT_cnot_mul hct, conjCNOT_mul_cnotT hct,
     conjRules_toMatrix_entry, conjRules_toMatrix_entry, hph, hxx, hzz]
-  by_cases hc : u = v + Function.update P.x t (P.x t + P.x c)
-  · have hc' := (conjCNOT_cond hct _ _ _).mpr hc
-    simp only [eq_true hc, eq_true hc', ite_true]
-    rw [conjCNOT_dot]
-  · have hc' : ¬ Function.update u t (u t + u c) =
-        Function.update v t (v t + v c) + P.x :=
-      fun h => hc ((conjCNOT_cond hct _ _ _).mp h)
-    simp only [hc, hc', ite_false, mul_zero]
+  let σ (w : Fin n → ZMod 2) := Function.update w t (w t + w c)
+  have hinv : Function.Involutive σ := fun w => conjCNOT_involutive hct w _ rfl
+  have hadd (a b : Fin n → ZMod 2) : σ (a + b) = σ a + σ b := by
+    unfold σ
+    rw [Pi.add_apply, Pi.add_apply, add_add_add_comm, Function.update_add]
+  have hcond : σ u = σ v + P.x ↔ u = v + σ P.x := by
+    rw [hinv.eq_iff, hadd, hinv v]
+  unfold σ at hcond
+  simp only [hcond]
+  rw [dotProduct_comm P.z, conjS_dot_update, conjS_dot_update, dotProduct_comm v, mul_comm (v c)]
 
 end PauliGroup
 
