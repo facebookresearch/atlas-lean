@@ -483,53 +483,16 @@ public theorem compatible_primitive_binary_sextics_and_norm_fibers :
     change Set.ncard {f : R | f.IsPrimitivePolynomial ∧ f.natDegree=6} = 6
     have eq : {f : R | f.IsPrimitivePolynomial ∧ f.natDegree=6} = {s67,s109,s115,s91,s97,s103} := by
       ext f; exact allSix f
+    let c (f : R) := (f.coeff 1,f.coeff 2,f.coeff 3,f.coeff 4)
+    have sig : c s67=(1,0,0,0) ∧ c s109=(0,1,1,0) ∧ c s115=(1,0,0,1) ∧ c s91=(1,0,1,1) ∧
+        c s97=(0,0,0,0) ∧ c s103=(1,1,0,0) := by
+      norm_num [c,s67,s109,s115,s91,s97,s103,coeff_X_pow,coeff_X,coeff_one]
     rw [eq]
-    have ne67_109 : s67 ≠ s109 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s67,s109,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne67_115 : s67 ≠ s115 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 4) h
-      norm_num [s67,s115,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne67_91 : s67 ≠ s91 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 3) h
-      norm_num [s67,s91,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne67_97 : s67 ≠ s97 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s67,s97,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne67_103 : s67 ≠ s103 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 2) h
-      norm_num [s67,s103,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne109_115 : s109 ≠ s115 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s109,s115,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne109_91 : s109 ≠ s91 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s109,s91,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne109_97 : s109 ≠ s97 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 2) h
-      norm_num [s109,s97,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne109_103 : s109 ≠ s103 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s109,s103,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne115_91 : s115 ≠ s91 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 3) h
-      norm_num [s115,s91,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne115_97 : s115 ≠ s97 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s115,s97,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne115_103 : s115 ≠ s103 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 2) h
-      norm_num [s115,s103,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne91_97 : s91 ≠ s97 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s91,s97,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne91_103 : s91 ≠ s103 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 2) h
-      norm_num [s91,s103,coeff_X_pow,coeff_X,coeff_one] at e
-    have ne97_103 : s97 ≠ s103 := by
-      intro h; have e := congrArg (fun f : R ↦ f.coeff 1) h
-      norm_num [s97,s103,coeff_X_pow,coeff_X,coeff_one] at e
-    simp_all [Set.ncard_insert_of_notMem]
+    iterate 5 rw [Set.ncard_insert_of_notMem]
+    · rw [Set.ncard_singleton]
+    all_goals
+      simp only [Set.mem_insert_iff,Set.mem_singleton_iff,not_or]
+      and_intros <;> exact ne_of_apply_ne c (by simp [sig])
   · dsimp only; norm_num [List.range_succ,coeff_X_pow,coeff_X,coeff_one]; decide
   · intro K _ _ h u v hu hv; apply liftCount _ u v hu hv; rw [Nat.card_units,h]
   · intro L K _ _ _ _ _ h x; constructor <;> intro z <;>
