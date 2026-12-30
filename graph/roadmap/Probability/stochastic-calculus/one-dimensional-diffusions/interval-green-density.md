@@ -23,10 +23,12 @@ $0$ and $1$ as in the [unit-interval formula](../../../Biology/population-geneti
 
 - [Scale function and exit probabilities on an interval](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/scale-function-and-exit-probabilities-for-one-di.md)
 - [Speed density of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/scale-and-speed-of-one-dimensional-diffusions/speed-density.md)
+- [Green function, occupation times and mean exit times of a one-dimensional diffusion](../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/green-function-occupation-times-and-mean-exit-ti.md), for the kernel $K_{a,b}$ and the speed measure.
+- [Integrating against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md), for the passage from the speed measure to Lebesgue measure.
 
 ## Expansion
 
-- The Lebesgue density of the Green measure on $(a,b)$, including its value at $\xi=p$.
+- Check the Green density on a general stopping interval against a source, including the endpoint hypotheses and the pointwise convention on the diagonal.
 
 ## Sources
 
