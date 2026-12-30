@@ -19,10 +19,12 @@ converges for every $z\in\mathbb C$ and defines an entire function with $H(z)=h(
 - [Value of the complex exponential at zero](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [The divided differences of a holomorphic function are holomorphic](../differentiable-on-iterate-dslope.md)
+- [Uniform tails of factorial series after an index shift](uniform-tails-of-factorial-series-after-an-index-shift.md)
+- Multiplication by a fixed complex number commutes with limits of convergent series. Removing the initial term subtracts it from the sum.
 
 ## Expansion
 
-- Convergence on the whole complex plane and the identification of the sum with the holomorphic divided difference at zero.
+Check the coefficient shift against the source. Take $m=1$ in the uniform estimate on each closed disc. Multiply the sum by $z$ before shifting the index to obtain $e^z-1$. At zero compare the constant term directly with the derivative of the exponential rather than dividing by $z$.
 
 ## Sources
 
