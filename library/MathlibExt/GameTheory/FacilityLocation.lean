@@ -15,6 +15,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.List.Sort
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Tactic
+import Mathlib.Data.Fin.Tuple.Sort
 
 @[expose] public section
 
@@ -110,39 +111,25 @@ public noncomputable def median {n : ℕ} [NeZero n] (x : Fin n → ℝ) : ℝ :
     have hn : n ≠ 0 := NeZero.ne n
     omega⟩
 
-/-- Helper bridging `Finset` filter cards and `List.countP` on `ofFn`. -/
-private theorem card_filter_eq_countP_ofFn {n : ℕ} (f : Fin n → ℝ)
-    (p : ℝ → Prop) [DecidablePred p]
-    [DecidablePred fun i => p (f i)] :
-    (Finset.univ.filter fun i => p (f i)).card =
-      (List.ofFn f).countP fun v => decide (p v) := by
-  have h1 : (Finset.univ.filter fun i => p (f i)).card =
-      ((List.finRange n).toFinset.filter fun i => p (f i)).card := by
-    rw [← List.toFinset_finRange]
-  rw [h1, (List.nodup_finRange n).card_eq_countP, List.ofFn_eq_map,
-    List.countP_map]
-  apply List.countP_congr
-  intro b _
-  simp
-
-/-- Helper transferring counts from profiles to sorted lists. -/
-private theorem card_filter_eq_countP_sorted {n : ℕ} [NeZero n]
-    (x : Fin n → ℝ) (p : ℝ → Prop) [DecidablePred p]
-    [DecidablePred fun i => p (x i)] :
+/-- Sorting preserves the number of reports satisfying any given predicate. -/
+private theorem card_filter_sorted {n : ℕ} (x : Fin n → ℝ) (p : ℝ → Prop) [DecidablePred p] :
     (Finset.univ.filter fun i => p (x i)).card =
-      (List.insertionSort (· ≤ ·) (List.ofFn x)).countP
-        fun v => decide (p v) := by
-  rw [card_filter_eq_countP_ofFn]
-  exact (List.Perm.countP_eq _
-    (List.perm_insertionSort _ _)).symm
+      (Finset.univ.filter fun i => p ((List.insertionSort (· ≤ ·) (List.ofFn x)).get i)).card := by
+  have h : (List.ofFn (List.insertionSort (· ≤ ·) (List.ofFn x)).get).Perm (List.ofFn x) := by
+    rw [List.ofFn_get]
+    exact List.perm_insertionSort _ _
+  simpa only [List.countP_ofFn, decide_eq_true_eq] using (h.countP_eq (fun v => decide (p v))).symm
 
-/-- Helper: sorted list length equals profile size. -/
-private theorem sorted_length {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
-    (List.insertionSort (· ≤ ·) (List.ofFn x)).length = n := by
-  rw [List.length_insertionSort, List.length_ofFn]
+/-- The lower median's index in the sorted list of reports. -/
+private def medianIndex {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
+    Fin (List.insertionSort (· ≤ ·) (List.ofFn x)).length :=
+  ⟨(n - 1) / 2, by
+    rw [List.length_insertionSort, List.length_ofFn]
+    have hn := NeZero.ne n
+    omega⟩
 
 /-- Helper: sorted list get is monotone. -/
-private theorem sorted_mono {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
+private theorem sorted_mono {n : ℕ} (x : Fin n → ℝ) :
     Monotone (List.insertionSort (· ≤ ·) (List.ofFn x)).get :=
   List.sortedLE_insertionSort.monotone_get
 
@@ -150,92 +137,24 @@ private theorem sorted_mono {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
 private theorem median_card_le {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     (n - 1) / 2 + 1 ≤
       (Finset.univ.filter fun i => x i ≤ median x).card := by
-  classical
-  set s := List.insertionSort (· ≤ ·) (List.ofFn x) with hs
-  set k := (n - 1) / 2 with hk
-  set m := median x with hm
-  have hlen : s.length = n := by
-    rw [hs, List.length_insertionSort, List.length_ofFn]
-  have hn : n ≠ 0 := NeZero.ne n
-  have hk_lt : k < n := by omega
-  have hk_len : k < s.length := by omega
-  set K : Fin s.length := ⟨k, hk_len⟩ with hK
-  have hm_eq : s.get K = m := by simp [hs, hm, hK, median, hk]
-  have hmono : Monotone s.get := by
-    rw [hs]
-    exact sorted_mono x
-  rw [card_filter_eq_countP_sorted x (fun v => v ≤ m)]
-  have hbridge : (Finset.univ.filter
-      fun i : Fin s.length => s.get i ≤ m).card =
-      s.countP fun v => decide (v ≤ m) := by
-    have h := card_filter_eq_countP_ofFn s.get (fun v => v ≤ m)
-    rw [List.ofFn_get] at h
-    exact h
-  rw [← hbridge]
-  have hsub : Finset.Iic K ⊆
-      Finset.univ.filter (fun i : Fin s.length => s.get i ≤ m) := by
-    intro i hi
-    rw [Finset.mem_Iic] at hi
-    rw [Finset.mem_filter]
-    constructor
-    · exact Finset.mem_univ i
-    · calc s.get i ≤ s.get K := hmono hi
-        _ = m := hm_eq
-  have hle := Finset.card_le_card hsub
-  have hcard : (Finset.Iic K).card = k + 1 := by
-    rw [Fin.card_Iic]
-  omega
+  rw [card_filter_sorted x (· ≤ median x)]
+  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (j := medianIndex x) (sorted_mono x)).2 le_rfl
+
+/-- Helper: at most `k` reports are below the median. -/
+private theorem median_card_lt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
+    (Finset.univ.filter fun i => x i < median x).card ≤ (n - 1) / 2 := by
+  rw [card_filter_sorted x (· < median x)]
+  have rank := Tuple.lt_card_lt_iff_apply_lt_of_monotone
+    (j := medianIndex x) (a := median x) (sorted_mono x)
+  exact le_of_not_gt fun h => lt_irrefl (median x) (rank.mp h)
 
 /-- Helper: at least `n-k` reports are at least the median. -/
 private theorem median_card_ge {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     n - (n - 1) / 2 ≤
       (Finset.univ.filter fun i => median x ≤ x i).card := by
-  classical
-  set s := List.insertionSort (· ≤ ·) (List.ofFn x) with hs
-  set k := (n - 1) / 2 with hk
-  set m := median x with hm
-  have hlen : s.length = n := by
-    rw [hs, List.length_insertionSort, List.length_ofFn]
-  have hn : n ≠ 0 := NeZero.ne n
-  have hk_lt : k < n := by omega
-  have hk_len : k < s.length := by omega
-  set K : Fin s.length := ⟨k, hk_len⟩ with hK
-  have hm_eq : s.get K = m := by simp [hs, hm, hK, median, hk]
-  have hmono : Monotone s.get := by
-    rw [hs]
-    exact sorted_mono x
-  rw [card_filter_eq_countP_sorted x (fun v => m ≤ v)]
-  have hbridge : (Finset.univ.filter
-      fun i : Fin s.length => m ≤ s.get i).card =
-      s.countP fun v => decide (m ≤ v) := by
-    have h := card_filter_eq_countP_ofFn s.get (fun v => m ≤ v)
-    rw [List.ofFn_get] at h
-    exact h
-  rw [← hbridge]
-  have hsub : Finset.Ici K ⊆
-      Finset.univ.filter (fun i : Fin s.length => m ≤ s.get i) := by
-    intro i hi
-    rw [Finset.mem_Ici] at hi
-    rw [Finset.mem_filter]
-    constructor
-    · exact Finset.mem_univ i
-    · calc m = s.get K := hm_eq.symm
-        _ ≤ s.get i := hmono hi
-  have hle := Finset.card_le_card hsub
-  have hcard : (Finset.Ici K).card = s.length - k := by
-    rw [Fin.card_Ici]
-  omega
-
-/-- Helper: at most `k` reports are below the median. -/
-private theorem median_card_lt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
-    (Finset.univ.filter fun i => x i < median x).card ≤ (n - 1) / 2 := by
-  have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => median x ≤ x i
-  have hcompl : (Finset.univ.filter fun i => ¬median x ≤ x i) =
-      Finset.univ.filter fun i => x i < median x := by
-    ext i
-    simp
-  rw [hcompl, Finset.card_univ, Fintype.card_fin] at h
-  have := median_card_ge x
+  have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => x i < median x
+  simp only [not_lt, Finset.card_univ, Fintype.card_fin] at h
+  have := median_card_lt x
   omega
 
 /-- Helper: at most `n-k-1` reports are above the median. -/
@@ -243,11 +162,7 @@ private theorem median_card_gt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     (Finset.univ.filter fun i => median x < x i).card ≤
       n - (n - 1) / 2 - 1 := by
   have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i => x i ≤ median x
-  have hcompl : (Finset.univ.filter fun i => ¬x i ≤ median x) =
-      Finset.univ.filter fun i => median x < x i := by
-    ext i
-    simp
-  rw [hcompl, Finset.card_univ, Fintype.card_fin] at h
+  simp only [not_le, Finset.card_univ, Fintype.card_fin] at h
   have := median_card_le x
   omega
 
