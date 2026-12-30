@@ -354,10 +354,9 @@ private theorem orbitalStability_of_variation {E : Type*}
       (∀ t, HasDerivAt w (fderiv ℝ F (U (t + s)) (w t)) t) →
       ∃ a : ℝ, ‖w T - a • F (U (T + s))‖ ≤ ε * ‖w 0‖) :
     ExponentiallyStableCycle F U := by
-  have hUc : Continuous U := continuous_iff_continuousAt.mpr fun t => (hU t).continuousAt
   have hK : IsCompact (range U) := by
     rw [← (by simpa using hperiod.image_Icc one_pos 0 : U '' Icc 0 1 = range U)]
-    exact isCompact_Icc.image hUc
+    exact isCompact_Icc.image hU.continuous
   obtain ⟨B, hB, hbound⟩ := hK.isBounded.exists_pos_norm_le
   -- Cut off the field outside a ball around the orbit to get a global differentiable flow.
   -- Exponential decay will keep nearby forward trajectories inside the unchanged region.
@@ -384,7 +383,7 @@ private theorem orbitalStability_of_variation {E : Type*}
       · intro r
         refine ⟨?_, trivial⟩
         rw [heqG (hKsub (mem_range_self (r + s)))]
-        simpa [Function.comp_def] using (hU (r + s)).scomp r ((hasDerivAt_id' r).add_const s)
+        exact (hU (r + s)).comp_add_const r s
       · simp [h0]
     exact congrFun heq t
   have hφCurve : ∀ x ∈ (univ : Set E), IsIntegralCurveOn (fun t => φ t x)
@@ -432,15 +431,7 @@ private theorem orbitalStability_of_variation {E : Type*}
     have h1 := ContinuousLinearMap.le_opNorm (fderiv ℝ (φ T) (U s)) v
     have h2 := hC (U s) (mem_range_self s)
     have h3 : ‖F p‖ ≤ ‖F (U (T + s))‖ := hmin (mem_range_self _)
-    have h4 : ‖a • F (U (T + s))‖ ≤
-        ‖fderiv ℝ (φ T) (U s) v‖ + ‖fderiv ℝ (φ T) (U s) v - a • F (U (T + s))‖ := by
-      let x := fderiv ℝ (φ T) (U s) v
-      let y := a • F (U (T + s))
-      change ‖y‖ ≤ ‖x‖ + ‖x - y‖
-      calc
-        ‖y‖ = ‖x + (y - x)‖ := by congr 1; abel
-        _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
-        _ = _ := by rw [norm_sub_rev]
+    have h4 := norm_le_norm_add_norm_sub (fderiv ℝ (φ T) (U s) v) (a • F (U (T + s)))
     rw [norm_smul, Real.norm_eq_abs] at h4
     have hs : |a| * ‖F p‖ ≤ (max C 0 + Real.exp (-1) / 2) * ‖v‖ := by
       rw [add_mul]
@@ -636,13 +627,8 @@ private theorem primitiveDerivative {a : ℝ → ℝ} (hc : Continuous a) (s t :
 private theorem periodicIntegral_nat {a : ℝ → ℝ} (hc : Continuous a)
     (hp : Function.Periodic a 1) (s : ℝ) (m : ℕ) :
     (∫ t in s..(s + m), a t) = (m : ℝ) * ∫ t in (0 : ℝ)..1, a t := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.cast_succ, ← add_assoc,
-      ← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable s (s + m))
-        (hc.intervalIntegrable (s + m) (s + m + 1)), ih,
-      hp.intervalIntegral_add_eq (s + m) 0, zero_add, add_mul, one_mul]
+  simpa only [zsmul_eq_mul, Int.cast_natCast, mul_one, hp.intervalIntegral_add_eq s 0, zero_add]
+    using hp.intervalIntegral_add_zsmul_eq (m : ℤ) s hc.intervalIntegrable
 
 -- An integrating factor makes the squared norm nonincreasing. At integer times the
 -- exponent depends only on the period integral, uniformly in the starting phase.
@@ -652,19 +638,12 @@ private theorem energyDecay_nat {E : Type*} [NormedAddCommGroup E] [InnerProduct
     (henergy : ∀ t, ⟪w t, w' t⟫ ≤ a (t + s) * ‖w t‖ ^ 2) (m : ℕ) :
     ‖w m‖ ≤ Real.exp ((m : ℝ) * ∫ t in (0 : ℝ)..1, a t) * ‖w 0‖ := by
   let A : ℝ → ℝ := fun t => ∫ r in s..(t + s), a r
-  have hA (t : ℝ) : HasDerivAt A (a (t + s)) t := by
-    simpa only [A, Function.comp_def, one_smul] using
-      (primitiveDerivative hc s (t + s)).scomp t ((hasDerivAt_id' t).add_const s)
+  have hA (t : ℝ) : HasDerivAt A (a (t + s)) t :=
+    (primitiveDerivative hc s (t + s)).comp_add_const t s
   let p : ℝ → ℝ := fun t => Real.exp (-2 * A t) * ‖w t‖ ^ 2
   have hd (t : ℝ) : HasDerivAt p
       (Real.exp (-2 * A t) * (2 * ⟪w t, w' t⟫ - 2 * a (t + s) * ‖w t‖ ^ 2)) t := by
-    have hsq : HasDerivAt (fun r => ‖w r‖ ^ 2) (2 * ⟪w t, w' t⟫) t := by
-      convert (hw t).inner (𝕜 := ℝ) (hw t) using 1
-      · ext r
-        rw [real_inner_self_eq_norm_sq]
-      · rw [real_inner_comm (w' t)]
-        ring
-    convert (((hA t).const_mul (-2)).exp.mul hsq) using 1
+    convert (((hA t).const_mul (-2)).exp.mul (hw t).norm_sq) using 1
     ring
   have ha : Antitone p := by
     apply antitone_of_deriv_nonpos
@@ -740,19 +719,9 @@ private theorem norm_transposeOp_le {ι κ : Type*} [Fintype ι] [Fintype κ] [D
 
 private theorem matrixOp_eq_of_basis {m : ℕ} (A : State m →L[ℝ] State m) :
     matrixOp (fun i j => (A (EuclideanSpace.single j 1)) i : Matrix (Fin m) (Fin m) ℝ) = A := by
-  apply DFunLike.ext
-  intro x
-  have h := (EuclideanSpace.basisFun (Fin m) ℝ).sum_repr x
-  have he : (∑ j : Fin m, x j • EuclideanSpace.single j (1 : ℝ)) = x := by
-    simpa [EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr] using h
-  ext i
-  let M : Matrix (Fin m) (Fin m) ℝ := Matrix.of fun i j => (A (EuclideanSpace.single j 1)) i
-  change (matrixOp M x) i = _
-  rw [matrixOp_coord]
-  change (∑ j, A (EuclideanSpace.single j 1) i * x j) = A x i
-  change (∑ j, A (EuclideanSpace.single j 1) i * x j) = coordinate i (A x)
-  conv_rhs => rw [← he]
-  simp only [map_sum, map_smul, smul_eq_mul, coordinate_apply, mul_comm]
+  apply ContinuousLinearMap.coe_injective
+  let b := (EuclideanSpace.basisFun (Fin m) ℝ).toBasis
+  exact Matrix.toLin_toMatrix b b A.toLinearMap
 
 private theorem matrixOp_orbitJacobian {m : ℕ} (f : State m → State m)
     (u : ℝ → State m) (t : ℝ) : matrixOp (orbitJacobian f u t) = fderiv ℝ f (u t) :=
@@ -764,6 +733,14 @@ private theorem transverseDerivative {n : ℕ}
   have hh : ContDiff ℝ 1 (transverseFrame O) := transverseOp.contDiff.comp hO
   exact (hh.differentiable one_ne_zero t).hasDerivAt
 
+private theorem transverseProjection_derivative {n : ℕ}
+    {O : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} (hO : ContDiff ℝ 1 O) (t : ℝ) :
+    HasDerivAt (fun r => matrixOp (transverseFrame O r).transpose)
+      (matrixOp (deriv (transverseFrame O) t).transpose) t := by
+  let A : Matrix (Fin (n + 1)) (Fin n) ℝ →L[ℝ] (State (n + 1) →L[ℝ] State n) :=
+    matrixOp.comp transposeOp
+  exact A.hasFDerivAt.comp_hasDerivAt t (transverseDerivative hO t)
+
 set_option maxHeartbeats 600000 in
 -- Differentiating the Gram identity expands both matrix actions into continuous linear maps.
 private theorem transverseGram_derivative {n : ℕ}
@@ -774,10 +751,7 @@ private theorem transverseGram_derivative {n : ℕ}
       -matrixOp (transverseFrame O t).transpose (matrixOp (deriv (transverseFrame O) t) x) := by
   let Z := transverseFrame O
   have hz := transverseDerivative hO t
-  let A : Matrix (Fin (n + 1)) (Fin n) ℝ →L[ℝ] (State (n + 1) →L[ℝ] State n) :=
-    matrixOp.comp transposeOp
-  have hleft : HasDerivAt (fun t => matrixOp (Z t).transpose)
-      (matrixOp (deriv Z t).transpose) t := A.hasFDerivAt.comp_hasDerivAt t hz
+  have hleft := transverseProjection_derivative hO t
   have hright : HasDerivAt (fun t => matrixOp (Z t) x) (matrixOp (deriv Z t) x) t :=
     (matrixOp.hasFDerivAt.comp_hasDerivAt t hz).clm_apply (hasDerivAt_const t x) |>.congr_deriv
       (by rw [map_zero, add_zero]; rfl)
@@ -801,6 +775,19 @@ private theorem frame_split {n : ℕ} {M : Matrix (Fin (n + 1)) (Fin (n + 1)) �
   rw [matrixOp_coord, Fin.sum_univ_succ] at hi
   rw [PiLp.add_apply, PiLp.smul_apply, matrixOp_coord Z, hi, mul_comm (M i 0)]
   rfl
+
+private theorem split_along_velocity {n : ℕ}
+    {O : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} {t : ℝ}
+    (hGram : (O t).transpose * O t = 1) {v : State (n + 1)}
+    (hTangent : ∀ i, O t i 0 = (‖v‖⁻¹ • v) i) (x : State (n + 1)) :
+    ∃ a : ℝ, x = a • v +
+      matrixOp (transverseFrame O t) (matrixOp (transverseFrame O t).transpose x) := by
+  have he : (WithLp.toLp 2 (fun i => O t i 0) : State (n + 1)) = ‖v‖⁻¹ • v := by
+    ext i
+    exact hTangent i
+  refine ⟨matrixOp (O t).transpose x 0 * ‖v‖⁻¹, ?_⟩
+  rw [← smul_smul, ← he]
+  exact frame_split hGram x
 
 private theorem transverse_velocity_zero {n : ℕ}
     {f : State (n + 1) → State (n + 1)} {u : ℝ → State (n + 1)}
@@ -835,30 +822,18 @@ private theorem projectedVariation {n : ℕ}
   let J := fderiv ℝ f (u r)
   let B := matrixOp (deriv Z r).transpose + (matrixOp (Z r).transpose).comp J
   let z := matrixOp (Z r).transpose (w t)
-  let A : Matrix (Fin (n + 1)) (Fin n) ℝ →L[ℝ] (State (n + 1) →L[ℝ] State n) :=
-    matrixOp.comp transposeOp
-  have hz (q : ℝ) : HasDerivAt (fun t => matrixOp (Z t).transpose)
-      (matrixOp (deriv Z q).transpose) q :=
-    A.hasFDerivAt.comp_hasDerivAt q (transverseDerivative hO q)
+  have hz := transverseProjection_derivative hO r
   -- Differentiate the vanishing transverse projection of the velocity. This eliminates
   -- the tangent component of the variation from the equation for its projection.
   have hb : B (f (u r)) = 0 := by
-    have h := (hz r).clm_apply ((hf (u r)).hasFDerivAt.comp_hasDerivAt r (hu r))
+    have h := hz.clm_apply ((hf (u r)).hasFDerivAt.comp_hasDerivAt r (hu r))
     have he : (fun t => matrixOp (Z t).transpose (f (u t))) = fun _ => 0 := by
       funext q
       exact transverse_velocity_zero huRegular hGram hTangent q
     simp only [Function.comp_def] at h
     rw [he] at h
     exact h.unique (hasDerivAt_const r 0)
-  have hw' : w t = ((matrixOp (O r).transpose (w t)) 0 * ‖f (u r)‖⁻¹) • f (u r) +
-      matrixOp (Z r) z := by
-    have h := frame_split (hGram r) (w t)
-    dsimp [Z, z] at h ⊢
-    have he : (WithLp.toLp 2 (fun i => O r i 0) : State (n + 1)) = ‖f (u r)‖⁻¹ • f (u r) := by
-      ext i
-      exact hTangent r i
-    rw [he, smul_smul] at h
-    exact h
+  obtain ⟨a, hw'⟩ := split_along_velocity (hGram r) (hTangent r) (w t)
   have hB : B (w t) = matrixOp (transverseLinearization f u O r) z := by
     rw [hw', map_add, map_smul, hb, smul_zero, zero_add]
     simp only [B, _root_.add_apply, ContinuousLinearMap.comp_apply,
@@ -866,19 +841,15 @@ private theorem projectedVariation {n : ℕ}
       matrixOp_orbitJacobian]
     rw [transverseGram_derivative hO (fun q => gram_transverse (hGram q))]
     abel
-  have hzshift := (hz r).scomp t ((hasDerivAt_id' t).add_const s)
-  rw [one_smul] at hzshift
-  have h := hzshift.clm_apply (hw t)
-  exact h.congr_deriv hB
+  exact ((hz.comp_add_const t s).clm_apply (hw t)).congr_deriv hB
 
 private theorem periodic_derivative {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} (hf : Differentiable ℝ f) (hp : Function.Periodic f 1) :
     Function.Periodic (deriv f) 1 := by
   intro t
-  have h := ((hf (t + 1)).hasDerivAt.scomp t ((hasDerivAt_id' t).add_const 1))
-  have h' : HasDerivAt f (deriv f (t + 1)) t := by
-    simpa only [Function.comp_def, one_smul, funext hp] using h
-  exact h'.unique (hf t).hasDerivAt
+  have h := (hf (t + 1)).hasDerivAt.comp_add_const t 1
+  rw [funext hp] at h
+  exact h.unique (hf t).hasDerivAt
 
 private noncomputable def opMatrix {m : ℕ} :
     (State m →L[ℝ] State m) →L[ℝ] Matrix (Fin m) (Fin m) ℝ :=
@@ -924,11 +895,7 @@ private theorem matrixOp_injective {ι κ : Type*} [Fintype ι] [Fintype κ] :
     Function.Injective (matrixOp (ι := ι) (κ := κ)) := by
   classical
   intro A B h
-  ext i j
-  have he := congrArg (fun T : EuclideanSpace ℝ κ →L[ℝ] EuclideanSpace ℝ ι =>
-    T (EuclideanSpace.single j 1) i) h
-  simpa [matrixOp_apply, Matrix.mulVec, dotProduct, EuclideanSpace.single,
-    Pi.single_apply] using he
+  exact Matrix.toEuclideanLin.injective (congrArg ContinuousLinearMap.toLinearMap h)
 
 private theorem transpose_transverseGram {n : ℕ}
     {O : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} (hO : ContDiff ℝ 1 O)
@@ -1022,6 +989,14 @@ private theorem kernelStability_compression {n l : ℕ}
   rw [hG, hfull, transpose_mul, transpose_sub, hb, transpose_smul, transpose_one,
     Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ, hQB]
 
+private theorem tangentCoefficient_continuous {n : ℕ}
+    {f : State (n + 1) → State (n + 1)} {u : ℝ → State (n + 1)}
+    (hJ : Continuous (orbitJacobian f u))
+    {O : ℝ → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ} (hO : Continuous O) :
+    Continuous (tangentCoefficient f u O) :=
+  (continuous_apply 0).comp ((continuous_apply 0).comp
+    ((hO.matrix_transpose.matrix_mul hJ).matrix_mul hO))
+
 -- The tangent coefficient is the logarithmic derivative of the speed, which is periodic.
 private theorem integral_tangentCoefficient {n : ℕ}
     {f : State (n + 1) → State (n + 1)} (hf : ContDiff ℝ 2 f)
@@ -1049,20 +1024,11 @@ private theorem integral_tangentCoefficient {n : ℕ}
     have hd : HasDerivAt v (A (v t)) t :=
       ((hf.differentiable (by norm_num) (u t)).hasFDerivAt).comp_hasDerivAt t (hu t)
     have h (t' : ℝ) : 0 < ‖v t'‖ ^ 2 := pow_pos (norm_pos_iff.mpr (hreg t')) _
-    have hs : HasDerivAt (fun t => ‖v t‖ ^ 2) (2 * ⟪v t, A (v t)⟫) t := by
-      convert hd.inner (𝕜 := ℝ) hd using 1
-      · ext q
-        rw [real_inner_self_eq_norm_sq]
-      · rw [real_inner_comm (A (v t))]
-        ring
-    convert (hs.log (h t).ne').const_mul (1 / 2 : ℝ) using 1
+    convert (hd.norm_sq.log (h t).ne').const_mul (1 / 2 : ℝ) using 1
     rw [hc, hw, map_smul, inner_smul_right, inner_smul_left]
     simp only [conj_trivial]
     field_simp [norm_ne_zero_iff.mpr (hreg t)]
-  have hcU : Continuous u := continuous_iff_continuousAt.mpr fun t => (hu t).continuousAt
-  have hcont : Continuous (tangentCoefficient f u O) :=
-    (continuous_apply 0).comp ((continuous_apply 0).comp
-      ((hO.matrix_transpose.matrix_mul (orbitJacobian_continuous hf hcU)).matrix_mul hO))
+  have hcont := tangentCoefficient_continuous (orbitJacobian_continuous hf hu.continuous) hO
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hℓ t)
     (hcont.intervalIntegrable _ _)]
   simp [ℓ, v, (by simpa using hp 0 : u 1 = u 0)]
@@ -1143,23 +1109,13 @@ private theorem stationaryRow {N : ℕ} {D : Matrix (Fin (N + 1)) (Fin (N + 1)) 
     norm_num [e] at hn
   have heS : S.mkQ e ≠ 0 := by
     simpa [Submodule.Quotient.mk_eq_zero] using hne
-  let b := Module.Free.chooseBasis ℝ ((Fin (N + 1) → ℝ) ⧸ S)
-  have hrep : b.repr (S.mkQ e) ≠ 0 := by
-    exact fun h => heS (b.repr.injective (h.trans b.repr.map_zero.symm))
-  have hix : ∃ i, b.repr (S.mkQ e) i ≠ 0 := by
-    by_contra! h
-    exact hrep (DFunLike.ext _ _ (fun i => by simpa using h i))
-  obtain ⟨i, hi⟩ := hix
-  let m := ((b.repr (S.mkQ e) i)⁻¹ • b.coord i).comp S.mkQ
-  let F : (Fin (N + 1) → ℝ) →ₗ[ℝ] (Fin 1 → ℝ) := LinearMap.pi fun _ => m
+  obtain ⟨m, hm⟩ := Module.Projective.exists_dual_eq_one ℝ heS
+  let F : (Fin (N + 1) → ℝ) →ₗ[ℝ] (Fin 1 → ℝ) := LinearMap.pi fun _ => m.comp S.mkQ
   let A := Matrix.toLin'.symm F
   have ha : Matrix.toLin' A = F := Matrix.toLin'.apply_symm_apply F
   refine ⟨A, ?_, ?_⟩
   · have h := congrArg (fun M : (Fin (N + 1) → ℝ) →ₗ[ℝ] (Fin 1 → ℝ) => M e 0) ha
-    have heq : F e 0 = 1 := by
-      change (b.repr (S.mkQ e) i)⁻¹ * b.repr (S.mkQ e) i = 1
-      exact inv_mul_cancel₀ hi
-    rw [heq] at h
+    rw [show F e 0 = 1 from hm] at h
     simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, e] using h
   · apply Matrix.toLin'.injective
     rw [Matrix.toLin'_mul, ha, map_zero]
@@ -1168,7 +1124,7 @@ private theorem stationaryRow {N : ℕ} {D : Matrix (Fin (N + 1)) (Fin (N + 1)) 
     have hz : S.mkQ (Matrix.toLin' D x) = 0 :=
       (Submodule.Quotient.mk_eq_zero S).mpr (LinearMap.mem_range_self _ _)
     ext j
-    change ((b.repr (S.mkQ e) i)⁻¹ • b.coord i) (S.mkQ (Matrix.toLin' D x)) = 0
+    change m (S.mkQ (Matrix.toLin' D x)) = 0
     rw [hz, map_zero]
 
 private theorem matrixOp_kronecker {N M n m : ℕ}
@@ -1434,8 +1390,7 @@ private theorem reduced_rate {n N : ℕ}
         ⟪x, matrixOp ((1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ orbitJacobian f u t +
           g • (Dhat ⊗ₖ L)) x⟫ ≤ a t * ‖x‖ ^ 2 := by
   let J := orbitJacobian f u
-  have hUc : Continuous u := continuous_iff_continuousAt.mpr fun t => (hu t).continuousAt
-  have hJc : Continuous J := orbitJacobian_continuous hf hUc
+  have hJc : Continuous J := orbitJacobian_continuous hf hu.continuous
   have hJp : Function.Periodic J 1 := by
     intro t
     unfold J orbitJacobian
@@ -1459,18 +1414,13 @@ private theorem reduced_rate {n N : ℕ}
       have hx' : x = 0 := by
         ext i
         have hh := (hB x).2 hx i.1
-        have hz : WithLp.ofLp (oscillator i.1 x) = 0 := by
-          by_contra hne
-          have h := hfull.dotProduct_mulVec_pos hne
-          rw [← Matrix.toLin'_apply, hh, dotProduct_zero] at h
-          exact lt_irrefl _ h
+        have hz : WithLp.ofLp (oscillator i.1 x) = 0 :=
+          hfull.mulVec_injective (hh.trans (Matrix.mulVec_zero L).symm)
         exact congrFun hz i.2
       simp [hx']
     · have hPg := gram_eq_one hP
       let c := tangentCoefficient f u O
-      have hc : Continuous c :=
-        (continuous_apply 0).comp ((continuous_apply 0).comp
-          ((hO.continuous.matrix_transpose.matrix_mul hJc).matrix_mul hO.continuous))
+      have hc : Continuous c := tangentCoefficient_continuous hJc hO.continuous
       have hcp : Function.Periodic c 1 := by
         intro t
         unfold c tangentCoefficient
@@ -1651,9 +1601,8 @@ private theorem localVariation_bound {n : ℕ} (hn : 0 < n)
   let b := fun t => largestSymmetricEigenvalue hn (J t)
   have hz := projectedVariation (hf.differentiable (by norm_num)) hu huRegular hO
     hGram hTangent s hw
-  have hc : Continuous u := continuous_iff_continuousAt.mpr fun t => (hu t).continuousAt
   have hb : Continuous b :=
-    (continuous_largest hn).comp (transverseLinearization_continuous hf hc hO)
+    (continuous_largest hn).comp (transverseLinearization_continuous hf hu.continuous hO)
   have hp : Function.Periodic b 1 :=
     (transverseLinearization_periodic (f := f) huPeriod hO hOPeriod).comp
       (largestSymmetricEigenvalue hn)
@@ -1663,20 +1612,10 @@ private theorem localVariation_bound {n : ℕ} (hn : 0 < n)
   have hintegral : (∫ t in (0 : ℝ)..1, b t) = -μ := hLocalStability
   rw [hintegral, mul_neg, mul_comm (m : ℝ)] at hdec
   let r := (m : ℝ) + s
-  have h := frame_split (hGram r) (w m)
-  have he : (WithLp.toLp 2 (fun i => O r i 0) : State (n + 1)) =
-      ‖f (u r)‖⁻¹ • f (u r) := by ext i; exact hTangent r i
-  let a := matrixOp (O r).transpose (w m) 0 * ‖f (u r)‖⁻¹
-  have hsplit : w m = a • f (u r) + matrixOp (Z r) (z m) := by
-    dsimp [a, Z, z, r] at h ⊢
-    rw [he, smul_smul] at h
-    exact h
+  obtain ⟨a, hsplit⟩ := split_along_velocity (hGram r) (hTangent r) (w m)
   refine ⟨a, ?_⟩
-  have hh : w m - a • f (u r) = matrixOp (Z r) (z m) := by
-    rw [hsplit]
-    abel
-  have hZ : (Z r).transpose * Z r = 1 := gram_transverse (hGram r)
-  rw [hh, norm_matrixOp_of_gram hZ]
+  have hZ : (transverseFrame O r).transpose * transverseFrame O r = 1 := gram_transverse (hGram r)
+  rw [sub_eq_of_eq_add' hsplit, norm_matrixOp_of_gram hZ]
   exact hdec.trans (mul_le_mul_of_nonneg_left
     (norm_transposeOp_le (gram_transverse (hGram (0 + s))) (w 0)) (Real.exp_pos _).le)
 
