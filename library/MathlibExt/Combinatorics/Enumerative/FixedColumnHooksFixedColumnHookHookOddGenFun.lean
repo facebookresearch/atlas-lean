@@ -216,95 +216,6 @@ private theorem even_exponent (m k d l : ℕ) (h : ℤ) (hm : 1 ≤ m)
     ring
   rw [he, Int.toNat_natCast]
 
-private theorem sym_range_split (r w : ℕ) :
-    (range (w + 2)).sym (r + 1) =
-      ((range (w + 2)).sym r).image (Sym.cons 0) ∪
-        ((range (w + 1)).sym (r + 1)).image (Sym.map (· + 1)) := by
-  ext s
-  constructor
-  · intro hs
-    have hb := mem_sym_iff.mp hs
-    by_cases h0 : 0 ∈ s
-    · obtain ⟨t, rfl⟩ := Sym.exists_cons_of_mem h0
-      exact mem_union_left _ (mem_image.mpr ⟨t,
-        mem_sym_iff.mpr (fun a ha => hb a (Sym.mem_cons_of_mem ha)), rfl⟩)
-    · let t := s.map (· - 1)
-      have ht : t ∈ (range (w + 1)).sym (r + 1) := by
-        apply mem_sym_iff.mpr
-        intro a ha
-        obtain ⟨b, hb', rfl⟩ := Sym.mem_map.mp ha
-        have hbw := mem_range.mp (hb b hb')
-        have hb0 : b ≠ 0 := fun e => h0 (e ▸ hb')
-        apply mem_range.mpr
-        omega
-      have he : t.map (· + 1) = s := by
-        rw [Sym.map_map]
-        apply (Sym.map_congr (g := id) ?_).trans (Sym.map_id _)
-        intro a ha
-        have ha0 : a ≠ 0 := fun e => h0 (e ▸ ha)
-        dsimp [Function.comp_def]
-        omega
-      exact mem_union_right _ (mem_image.mpr ⟨t, ht, he⟩)
-  · intro hs
-    rcases mem_union.mp hs with hs | hs
-    · obtain ⟨t, ht, rfl⟩ := mem_image.mp hs
-      apply mem_sym_iff.mpr
-      intro a ha
-      rcases Sym.mem_cons.mp ha with rfl | ha
-      · simp
-      · exact mem_sym_iff.mp ht a ha
-    · obtain ⟨t, ht, rfl⟩ := mem_image.mp hs
-      apply mem_sym_iff.mpr
-      intro a ha
-      obtain ⟨b, hb, rfl⟩ := Sym.mem_map.mp ha
-      have := mem_range.mp (mem_sym_iff.mp ht b hb)
-      apply mem_range.mpr
-      omega
-
-private theorem sym_range_split_disjoint (r w : ℕ) :
-    Disjoint (((range (w + 2)).sym r).image (Sym.cons 0))
-      (((range (w + 1)).sym (r + 1)).image (Sym.map (· + 1))) := by
-  apply disjoint_left.mpr
-  intro s hs ht
-  obtain ⟨u, _, rfl⟩ := mem_image.mp hs
-  obtain ⟨v, _, hv⟩ := mem_image.mp ht
-  have hz : 0 ∈ v.map (· + 1) := hv ▸ Sym.mem_cons_self 0 u
-  obtain ⟨a, _, ha⟩ := Sym.mem_map.mp hz
-  omega
-
-private theorem sum_sym_range (q : ℚ⟦X⟧) (r w : ℕ) :
-    ∑ t ∈ (range (w + 1)).sym r, q ^ (t : Multiset ℕ).sum =
-      gaussBinom q (r + w) r := by
-  induction r generalizing w with
-  | zero =>
-    simp only [sym_zero, sum_singleton, Nat.zero_add, gaussBinom_zero_right]
-    change q ^ 0 = 1
-    simp
-  | succ r ihr =>
-    induction w with
-    | zero =>
-      simp only [Nat.zero_add, Nat.add_zero, range_one, sym_singleton, sum_singleton,
-        Sym.coe_replicate, Multiset.sum_replicate, nsmul_zero, pow_zero, gaussBinom_self]
-    | succ w ihw =>
-      rw [show w + 1 + 1 = w + 2 by omega, sym_range_split,
-        sum_union (sym_range_split_disjoint r w), sum_image, sum_image]
-      · have hshift (t : Sym ℕ (r + 1)) :
-            (t.map (· + 1) : Multiset ℕ).sum = (t : Multiset ℕ).sum + (r + 1) := by
-          change (Multiset.map (fun x => x + 1) (t : Multiset ℕ)).sum = _
-          rw [Multiset.sum_map_add]
-          change (Multiset.map id (t : Multiset ℕ)).sum +
-            (Multiset.map (Function.const ℕ 1) (t : Multiset ℕ)).sum = _
-          simp [Nat.add_comm]
-        simp only [Sym.coe_cons, Multiset.sum_cons, zero_add, hshift, pow_add, ← sum_mul]
-        rw [ihr, ihw, show r + 1 + (w + 1) = (r + w + 1) + 1 by omega,
-          gaussBinom_succ_succ]
-        rw [show r + (w + 1) = r + w + 1 by omega, show r + 1 + w = r + w + 1 by omega,
-          mul_comm]
-        rw [← pow_add]
-      · exact (Sym.map_injective (fun _ _ h => Nat.add_right_cancel h) _).injOn
-      · intro a _ b _ hab
-        exact (Sym.cons_inj_right 0 a b).mp hab
-
 private def smallParts (j : ℕ) (c : Fin j → ℕ) : Multiset ℕ :=
   ∑ i : Fin j, Multiset.replicate (c i) (2 * (i : ℕ) + 1)
 
@@ -687,7 +598,7 @@ private noncomputable def smallGF (n j : ℕ) : ℚ⟦X⟧ :=
 
 private theorem weighted_hookShapes (n d t j w a b : ℕ) :
     ∑ z ∈ hookShapes n d t j w, (X : ℚ⟦X⟧) ^ (hookParts d t j a b z).sum =
-      X ^ ((d + 1) * a + t * b) * gaussBinom (X ^ 2) (d + n) d *
+      X ^ ((d + 1) * a + t * b) * gaussBinom (X ^ 2) (d + n) n *
         gaussBinom (X ^ 2) (t + w) t * smallGF n j := by
   have hw (u : Sym ℕ d) (v : Sym ℕ t) (c : Fin j → ℕ) :
       (X : ℚ⟦X⟧) ^ (hookParts d t j a b (u, v, c)).sum =
@@ -696,8 +607,17 @@ private theorem weighted_hookShapes (n d t j w a b : ℕ) :
           ∏ i : Fin j, X ^ ((2 * (i : ℕ) + 1) * c i) := by
     rw [Finset.prod_pow_eq_pow_sum, hookParts_sum]
     simp only [pow_add, pow_mul]
+  have hsymm : gaussBinom ((X : ℚ⟦X⟧) ^ 2) (t + w) w = gaussBinom (X ^ 2) (t + w) t := by
+    have h0 (m : ℕ) : qPochFin ((X : ℚ⟦X⟧) ^ 2) m ≠ 0 := fun h => by
+      simpa [qPochFin, map_prod] using congrArg constantCoeff h
+    have h1 := gaussBinom_mul_qPochFin_mul_qPochFin ((X : ℚ⟦X⟧) ^ 2) (t + w) w (by omega)
+    have h2 := gaussBinom_mul_qPochFin_mul_qPochFin ((X : ℚ⟦X⟧) ^ 2) (t + w) t (by omega)
+    rw [Nat.add_sub_cancel, mul_right_comm] at h1
+    rw [Nat.add_sub_cancel_left] at h2
+    exact mul_right_cancel₀ (h0 t) (mul_right_cancel₀ (h0 w) (h1.trans h2.symm))
   simp only [hookShapes, Finset.sum_product, hw]
-  simp only [← Finset.mul_sum, ← Finset.sum_mul, sum_sym_range, smallGF]
+  simp only [← Finset.mul_sum, ← Finset.sum_mul, sum_sym_range_pow_sum_eq_gaussBinom, hsymm,
+    smallGF]
   rw [Finset.sum_prod_piFinset (Finset.range (n + 1))
     (fun i : Fin j => fun c => (X : ℚ⟦X⟧) ^ ((2 * (i : ℕ) + 1) * c))]
 
@@ -713,39 +633,6 @@ private theorem coeff_approx_inverse (n : ℕ) (D P f : ℚ⟦X⟧)
     rw [he]
     exact dvd_mul_of_dvd_right hP _
   simpa only [map_sub, sub_eq_zero] using PowerSeries.X_pow_dvd_iff.mp hd n (by omega)
-
-private theorem gauss_approx_inverse (n d : ℕ) :
-    (X : ℚ⟦X⟧) ^ (n + 1) ∣
-      qPochFin (X ^ 2) d * gaussBinom (X ^ 2) (d + n) d - 1 := by
-  let I : Ideal ℚ⟦X⟧ := Ideal.span {(X : ℚ⟦X⟧) ^ (n + 1)}
-  let F := Ideal.Quotient.mk I
-  have hx : F X ^ (n + 1) = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span (Set.mem_singleton _)
-  have htail : F (qPochFin (X ^ 2) (d + n)) = F (qPochFin (X ^ 2) n) := by
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      rw [Nat.succ_add, qPochFin_succ, map_mul, ih, map_sub, map_one,
-        ← pow_mul, map_pow,
-        pow_eq_zero_of_le (show n + 1 ≤ 2 * (d + n + 1) by omega) hx,
-        sub_zero, mul_one]
-  have hg := gaussBinom_mul_qPochFin_mul_qPochFin (X ^ 2 : ℚ⟦X⟧) (d + n) d (by omega)
-  simp only [Nat.add_sub_cancel_left] at hg
-  have hun := PowerSeries.mul_inv_cancel (qPochFin (X ^ 2 : ℚ⟦X⟧) n)
-    (by simp [qPochFin, map_prod])
-  have hunit := IsUnit.of_mul_eq_one _ (map_mul_eq_one F hun)
-  have hGP : F (qPochFin (X ^ 2) d * gaussBinom (X ^ 2) (d + n) d) = 1 := by
-    apply hunit.mul_right_cancel
-    rw [one_mul]
-    calc
-      _ = F (qPochFin (X ^ 2) (d + n)) := by
-        simpa only [map_mul, mul_assoc, mul_left_comm, mul_comm] using congrArg F hg
-      _ = _ := htail
-  apply Ideal.mem_span_singleton.mp
-  apply Ideal.Quotient.eq_zero_iff_mem.mp
-  change F (qPochFin (X ^ 2) d * gaussBinom (X ^ 2) (d + n) d - 1) = 0
-  simp only [map_sub, map_one, hGP, sub_self]
 
 private theorem smallGF_approx_inverse (n j : ℕ) :
     (X : ℚ⟦X⟧) ^ (n + 1) ∣ oddPartPoch j * smallGF n j - 1 := by
@@ -777,19 +664,14 @@ private theorem coeff_weighted_hookShapes (n d t j w a b : ℕ) :
       (X : ℚ⟦X⟧) ^ (hookParts d t j a b z).sum) =
       coeff n (X ^ ((d + 1) * a + t * b) *
         (qPochFin (X ^ 2) d * oddPartPoch j)⁻¹ * gaussBinom (X ^ 2) (t + w) t) := by
-  rw [weighted_hookShapes]
-  have hd : X ^ (n + 1) ∣
-      (qPochFin (X ^ 2) d * oddPartPoch j) *
-        (gaussBinom (X ^ 2) (d + n) d * smallGF n j) - 1 := by
-    have h1 := gauss_approx_inverse n d
-    have h2 := smallGF_approx_inverse n j
-    convert dvd_add (dvd_mul_of_dvd_left h1 (oddPartPoch j * smallGF n j)) h2 using 1
-    ring
-  have hc := coeff_approx_inverse n (qPochFin (X ^ 2) d * oddPartPoch j)
-    (gaussBinom (X ^ 2) (d + n) d * smallGF n j)
-    (X ^ ((d + 1) * a + t * b) * gaussBinom (X ^ 2) (t + w) t)
-    (by simp [qPochFin, oddPartPoch, map_prod]) hd
-  simpa only [mul_assoc, mul_left_comm, mul_comm] using hc
+  have hD : constantCoeff (oddPartPoch j) ≠ 0 := by simp [oddPartPoch, map_prod]
+  rw [weighted_hookShapes, mul_right_comm _ (gaussBinom (X ^ 2) (d + n) n),
+    mul_right_comm _ (gaussBinom (X ^ 2) (d + n) n),
+    coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin (q := X ^ 2) (by simp),
+    mul_right_comm _ (smallGF n j),
+    coeff_approx_inverse n _ _ _ hD (smallGF_approx_inverse n j), PowerSeries.mul_inv_rev]
+  congr 1
+  ring
 
 
 private theorem count_hookSlice (n m d t j w a b : ℕ) (hb : b = 2 * j + 1)

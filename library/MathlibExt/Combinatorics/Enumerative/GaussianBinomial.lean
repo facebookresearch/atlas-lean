@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Range
+public import Mathlib.Data.Finset.Sym
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring
 
 @[expose] public section
@@ -20,8 +22,9 @@ section
 # Gaussian binomial coefficients and finite q-Pochhammer symbols
 
 Shared finite q-series layer: the Gaussian binomial coefficient `gaussBinom`,
-defined by the Pascal recursion in `M`, the finite q-Pochhammer symbol
-`qPochFin`, and the product formula relating them.
+defined by the Pascal recursion in `M`, its expansion as a sum over multisets
+with bounded entries, the finite q-Pochhammer symbol `qPochFin`, and the
+product formula relating them.
 -/
 
 namespace MathlibExt
@@ -88,6 +91,51 @@ theorem gaussBinom_self {R : Type*} [Semiring R] (Q : R) (M : ℕ) :
       rw [gaussBinom_succ_succ, ih,
         gaussBinom_eq_zero_of_lt Q M (M + 1) (Nat.lt_succ_self M)]
       simp
+
+/-- **Gaussian binomial coefficients as sums over bounded multisets.** Let $R$ be a semiring and
+$Q \in R$. For all natural numbers $r$ and $w$, the sum of $Q^{|z|}$ over the multisets $z$ of $r$
+natural numbers that are all at most $w$, where $|z|$ is the sum of the elements of $z$ counted
+with multiplicity, equals the Gaussian binomial coefficient $\binom{r+w}{w}_Q$. -/
+theorem sum_sym_range_pow_sum_eq_gaussBinom {R : Type*} [Semiring R] (Q : R) (r w : ℕ) :
+    ∑ z ∈ (Finset.range (w + 1)).sym r, Q ^ (z : Multiset ℕ).sum = gaussBinom Q (r + w) w := by
+  induction r generalizing w with
+  | zero => simp [show (∅ : Sym ℕ 0) = Sym.nil from rfl]
+  | succ r ihr =>
+      induction w with
+      | zero => simp [Sym.coe_cons, Sym.coe_replicate]
+      | succ w ihw =>
+          -- Split off the multisets that contain the largest allowed entry `w + 1`.
+          have hsplit : (Finset.range (w + 2)).sym (r + 1) =
+              (Finset.range (w + 1)).sym (r + 1) ∪
+                ((Finset.range (w + 2)).sym r).image (Sym.cons (w + 1)) := by
+            ext z
+            simp only [Finset.mem_union, Finset.mem_image, Finset.mem_sym_iff, Finset.mem_range]
+            constructor
+            · intro hz
+              by_cases hw : w + 1 ∈ z
+              · obtain ⟨u, rfl⟩ := Sym.exists_cons_of_mem hw
+                exact .inr ⟨u, fun x hx => hz x (Sym.mem_cons_of_mem hx), rfl⟩
+              · refine .inl fun x hx => ?_
+                have hxw : x ≠ w + 1 := fun h => hw (h ▸ hx)
+                have := hz x hx
+                omega
+            · rintro (hz | ⟨u, hu, rfl⟩) x hx
+              · have := hz x hx
+                omega
+              · rcases Sym.mem_cons.mp hx with rfl | hx
+                · omega
+                · exact hu x hx
+          have hdisj : Disjoint ((Finset.range (w + 1)).sym (r + 1))
+              (((Finset.range (w + 2)).sym r).image (Sym.cons (w + 1))) := by
+            refine Finset.disjoint_left.mpr fun z hz hz' => ?_
+            obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hz'
+            have := Finset.mem_range.mp (Finset.mem_sym_iff.mp hz _ (Sym.mem_cons_self _ _))
+            omega
+          rw [hsplit, Finset.sum_union hdisj,
+            Finset.sum_image fun _ _ _ _ h => (Sym.cons_inj_right _ _ _).mp h]
+          simp only [Sym.coe_cons, Multiset.sum_cons, pow_add, ← Finset.mul_sum, ihr, ihw]
+          rw [show r + 1 + (w + 1) = (r + 1 + w) + 1 by omega, gaussBinom_succ_succ, pow_add,
+            show r + (w + 1) = r + 1 + w by omega]
 
 /-- **Finite $Q$-Pochhammer symbol.** Let $R$ be a commutative ring and $Q \in R$. For a natural
 number $m$, the finite $Q$-Pochhammer symbol $P_Q(m) \in R$ is the product

@@ -33,6 +33,11 @@ example : gaussBinom (2 : ℕ) 2 1 = 3 := by
         gaussBinom_succ_succ _ 1 0
     _ = 3 := by rw [gaussBinom_zero_right, gaussBinom_self]; rfl
 
+-- pairs of entries at most 2, weighted by 2 ^ sum: 1 + 2 + 4 + 4 + 8 + 16 = G_2(4, 2)
+example : gaussBinom (2 : ℕ) 4 2 = 35 := by
+  rw [← sum_sym_range_pow_sum_eq_gaussBinom (2 : ℕ) 2 2]
+  decide
+
 -- two factors: P(2) = (1 - Q) * (1 - Q ^ 2)
 example {R : Type*} [CommRing R] (Q : R) :
     qPochFin Q 2 = (1 - Q) * (1 - Q ^ 2) := by

@@ -246,64 +246,10 @@ private theorem mem_box {r w : ℕ} {M : Multiset ℕ} :
   · rintro ⟨hc, hw⟩
     exact ⟨Sym.mk M hc, fun x hx => Nat.lt_succ_iff.mpr (hw x ((Sym.mem_mk _ _ _).mp hx)), rfl⟩
 
-private theorem sum_sym (r w : ℕ) :
-    ∑ z ∈ (range (w + 1)).sym r, (X : ℚ⟦X⟧) ^ (Sym.toMultiset z).sum =
-      gaussBinom X (r + w) w := by
-  induction r generalizing w with
-  | zero =>
-      rw [sym_zero, sum_singleton]
-      change (X : ℚ⟦X⟧) ^ (0 : Multiset ℕ).sum = _
-      simp
-  | succ r ihr =>
-    induction w with
-    | zero =>
-      rw [show range (0 + 1) = {0} by ext x; simp, sym_singleton, sum_singleton,
-        Sym.coe_replicate, Multiset.sum_replicate]
-      simp
-    | succ w ihw =>
-      have he : (range (w + 2)).sym (r + 1) = (range (w + 1)).sym (r + 1) ∪
-          ((range (w + 2)).sym r).image (Sym.cons (w + 1)) := by
-        ext z
-        simp only [mem_union, mem_image, mem_sym_iff, mem_range]
-        constructor
-        · intro hz
-          by_cases hm : w + 1 ∈ z
-          · obtain ⟨u, rfl⟩ := Sym.exists_cons_of_mem hm
-            refine Or.inr ⟨u, ?_, rfl⟩
-            intro x hx
-            exact hz x (Sym.mem_cons_of_mem hx)
-          · left
-            intro x hx
-            have := hz x hx
-            have : x ≠ w + 1 := fun e => hm (e ▸ hx)
-            omega
-        · rintro (hz | ⟨u, hu, rfl⟩)
-          · intro x hx
-            have := hz x hx
-            omega
-          · intro x hx
-            rcases Sym.mem_cons.mp hx with rfl | hx
-            · omega
-            · exact hu x hx
-      have hd : Disjoint ((range (w + 1)).sym (r + 1))
-          (((range (w + 2)).sym r).image (Sym.cons (w + 1))) := by
-        apply disjoint_left.mpr
-        intro z hz hz'
-        obtain ⟨u, _, rfl⟩ := mem_image.mp hz'
-        have := mem_range.mp (mem_sym_iff.mp hz _ (Sym.mem_cons_self _ _))
-        omega
-      rw [he, sum_union hd, sum_image]
-      · simp only [Sym.coe_cons, Multiset.sum_cons, pow_add, ← mul_sum, ihr, ihw]
-        simpa only [pow_add, show r + (w + 1) = r + 1 + w by omega,
-          show r + 1 + (w + 1) = (r + 1 + w) + 1 by omega] using
-          (gaussBinom_succ_succ (X : ℚ⟦X⟧) (r + 1 + w) w).symm
-      · intro a _ b _ h
-        exact (Sym.cons_inj_right _ _ _).mp h
-
 private theorem sum_box (r w : ℕ) :
     ∑ M ∈ box r w, (X : ℚ⟦X⟧) ^ M.sum = gaussBinom X (r + w) w := by
   rw [box, sum_map]
-  exact sum_sym r w
+  exact sum_sym_range_pow_sum_eq_gaussBinom X r w
 
 /-- Multisets of parts in `1, …, k`, each occurring at most `n` times. -/
 private def smalls (n : ℕ) : ℕ → Finset (Multiset ℕ)

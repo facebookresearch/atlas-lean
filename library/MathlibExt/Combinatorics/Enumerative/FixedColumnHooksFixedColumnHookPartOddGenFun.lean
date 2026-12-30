@@ -26,64 +26,12 @@ namespace fixedColumnHook_part_odd_genFun
 
 open Finset PowerSeries MathlibExt
 
-private theorem sum_sym (r w : ℕ) (q : ℚ⟦X⟧) :
-    ∑ z ∈ (range (w + 1)).sym r, q ^ z.1.sum = gaussBinom q (r + w) w := by
-  induction r generalizing w with
-  | zero =>
-      rw [sym_zero, sum_singleton]
-      change q ^ (0 : Multiset ℕ).sum = _
-      simp
-  | succ r ihr =>
-    induction w with
-    | zero =>
-      rw [show range (0 + 1) = {0} by ext x; simp, sym_singleton, sum_singleton,
-        Sym.val_replicate, Multiset.sum_replicate]
-      simp
-    | succ w ihw =>
-      have he : (range (w + 2)).sym (r + 1) = (range (w + 1)).sym (r + 1) ∪
-          ((range (w + 2)).sym r).image (Sym.cons (w + 1)) := by
-        ext z
-        simp only [mem_union, mem_image, mem_sym_iff, mem_range]
-        constructor
-        · intro hz
-          by_cases hm : w + 1 ∈ z
-          · obtain ⟨u, rfl⟩ := Sym.exists_cons_of_mem hm
-            refine Or.inr ⟨u, ?_, rfl⟩
-            intro x hx
-            exact hz x (Sym.mem_cons_of_mem hx)
-          · left
-            intro x hx
-            have := hz x hx
-            have : x ≠ w + 1 := fun e => hm (e ▸ hx)
-            omega
-        · rintro (hz | ⟨u, hu, rfl⟩)
-          · intro x hx
-            have := hz x hx
-            omega
-          · intro x hx
-            rcases Sym.mem_cons.mp hx with rfl | hx
-            · omega
-            · exact hu x hx
-      have hd : Disjoint ((range (w + 1)).sym (r + 1))
-          (((range (w + 2)).sym r).image (Sym.cons (w + 1))) := by
-        apply disjoint_left.mpr
-        intro z hz hz'
-        obtain ⟨u, _, rfl⟩ := mem_image.mp hz'
-        have := mem_range.mp (mem_sym_iff.mp hz _ (Sym.mem_cons_self _ _))
-        omega
-      rw [he, sum_union hd, sum_image]
-      · simp only [Sym.cons, Multiset.sum_cons, pow_add, ← mul_sum, ihr, ihw]
-        simpa only [pow_add, show r + (w + 1) = r + 1 + w by omega,
-          show r + 1 + (w + 1) = (r + 1 + w) + 1 by omega] using
-          (gaussBinom_succ_succ q (r + 1 + w) w).symm
-      · intro a _ b _ h
-        exact (Sym.cons_inj_right _ _ _).mp h
-
 private theorem sum_rectangles (r w : ℕ) (q : ℚ⟦X⟧) :
     ∑ l ∈ ((range (w + 1)).sym r).image (fun z => z.1.sort (· ≥ ·)),
       q ^ l.sum = gaussBinom q (r + w) w := by
   rw [sum_image]
-  · simpa only [← Multiset.sum_coe, Multiset.sort_eq] using sum_sym r w q
+  · simpa only [← Multiset.sum_coe, Multiset.sort_eq, Sym.val_eq_coe] using
+      sum_sym_range_pow_sum_eq_gaussBinom q r w
   · intro a _ b _ h
     apply Subtype.ext
     simpa only [Multiset.sort_eq] using congrArg (fun l : List ℕ => (↑l : Multiset ℕ)) h
