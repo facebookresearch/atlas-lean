@@ -25,8 +25,10 @@ closed substrip `a + ε ≤ Im z ≤ b - ε`.
 
 ## Main results
 
-* `holomorphy_and_decay_between_exponential_tail_rates`: absolute convergence, holomorphy and
-  decay of `F` on the strip.
+* `holomorphy_and_decay_of_exponential_tail_bounds`: absolute convergence, holomorphy and decay
+  of `F` on the strip, with no assumption on the rates `a`, `b` or the constant `C`.
+* `holomorphy_and_decay_between_exponential_tail_rates`: the same under `a < b` and `C > 0`, as the
+  target states it.
 
 ## References
 
@@ -415,6 +417,48 @@ private lemma fourierLaplace_div_two_pi (u : ℝ → ℂ) (z : ℂ) :
   field_simp
 
 
+/-- **Holomorphy and decay of the transform under exponential tail bounds.** Let
+$u : \mathbb R \to \mathbb C$ be Lebesgue measurable, and let $a$, $b$ and $C$ be real numbers
+such that $|u(x)| \le C e^{-ax}$ for $x \le 0$ and $|u(x)| \le C e^{-bx}$ for $x \ge 0$. Put
+$F(z) = (2\pi)^{-1} \int_{\mathbb R} u(x) e^{-ixz} \, dx$, that is, $(2\pi)^{-1}$ times the
+Fourier–Laplace transform $\int_{\mathbb R} u(x) e^{-2\pi i x w} \, dx$ at $w = z / (2\pi)$.
+Then the integral converges absolutely for every $z$ with $a < \operatorname{Im} z < b$, $F$ is
+holomorphic on the strip $a < \operatorname{Im} z < b$, and for every $\varepsilon > 0$ with
+$a + \varepsilon \le b - \varepsilon$, $F(z) \to 0$ as $|z| \to \infty$ within
+$a + \varepsilon \le \operatorname{Im} z \le b - \varepsilon$. Neither $a < b$ nor $C > 0$ is
+assumed; when $a \ge b$ the strip is empty. Here measurable means almost everywhere strongly
+measurable for Lebesgue measure.
+
+Source: derived here, as a generalisation of the theorem on the repository page
+`holomorphy-and-decay-between-two-exponential-tail-rates.md` in the folder
+`exponential-tails-and-holomorphic-strips` under
+`graph/roadmap/Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform`, which
+assumes $a < b$ and $C > 0$ and credits [V. Ivrii, *Partial Differential Equations* (Appendix
+5.2.B, introduction (a), (5.2.B.1)–(5.2.B.2) and the statement immediately following,
+p. 191) (not read; unverified)][ivrii2021pde]. -/
+public theorem holomorphy_and_decay_of_exponential_tail_bounds {u : ℝ → ℂ}
+    (hu : AEStronglyMeasurable u volume) {a b C : ℝ}
+    (hneg : ∀ x : ℝ, x ≤ 0 → ‖u x‖ ≤ C * Real.exp (-a * x))
+    (hpos : ∀ x : ℝ, 0 ≤ x → ‖u x‖ ≤ C * Real.exp (-b * x)) :
+    let F : ℂ → ℂ := fun z =>
+      (2 * Real.pi : ℂ)⁻¹ * Fourier.fourierLaplace u (z / (2 * Real.pi))
+    (∀ z : ℂ, a < z.im → z.im < b →
+        Integrable (fun x : ℝ => u x * Complex.exp (-(Complex.I * x * z)))) ∧
+      DifferentiableOn ℂ F {z : ℂ | a < z.im ∧ z.im < b} ∧
+      ∀ ε : ℝ, 0 < ε → a + ε ≤ b - ε →
+        Tendsto F (Bornology.cobounded ℂ ⊓ 𝓟 {z : ℂ | a + ε ≤ z.im ∧ z.im ≤ b - ε}) (𝓝 0) := by
+  intro F
+  have hF : F = fun z => (2 * Real.pi : ℂ)⁻¹ *
+      ∫ x : ℝ, u x * Complex.exp (-(Complex.I * x * z)) := by
+    funext z
+    simp only [F, fourierLaplace_div_two_pi]
+  refine ⟨fun z ha hb => integrable_integrand hu hneg hpos ha hb, ?_, fun ε hε hab => ?_⟩
+  · rw [hF]
+    exact (differentiableOn_integral hu hneg hpos).const_mul _
+  · rw [hF]
+    simpa using (tendsto_integral_cobounded hu hneg hpos hε hab).const_mul
+      ((2 * Real.pi : ℂ)⁻¹)
+
 set_option linter.unusedVariables false in
 /-- **Holomorphy and decay between two exponential tail rates.** Let $u : \mathbb R \to \mathbb C$
 be Lebesgue measurable, and fix real rates $a < b$ and a constant $C > 0$ such that
@@ -443,17 +487,7 @@ public theorem holomorphy_and_decay_between_exponential_tail_rates {u : ℝ → 
         Integrable (fun x : ℝ => u x * Complex.exp (-(Complex.I * x * z)))) ∧
       DifferentiableOn ℂ F {z : ℂ | a < z.im ∧ z.im < b} ∧
       ∀ ε : ℝ, 0 < ε → a + ε ≤ b - ε →
-        Tendsto F (Bornology.cobounded ℂ ⊓ 𝓟 {z : ℂ | a + ε ≤ z.im ∧ z.im ≤ b - ε}) (𝓝 0) := by
-  intro F
-  have hF : F = fun z => (2 * Real.pi : ℂ)⁻¹ *
-      ∫ x : ℝ, u x * Complex.exp (-(Complex.I * x * z)) := by
-    funext z
-    simp only [F, fourierLaplace_div_two_pi]
-  refine ⟨fun z ha hb => integrable_integrand hu hneg hpos ha hb, ?_, fun ε hε hab => ?_⟩
-  · rw [hF]
-    exact (differentiableOn_integral hu hneg hpos).const_mul _
-  · rw [hF]
-    simpa using (tendsto_integral_cobounded hu hneg hpos hε hab).const_mul
-      ((2 * Real.pi : ℂ)⁻¹)
+        Tendsto F (Bornology.cobounded ℂ ⊓ 𝓟 {z : ℂ | a + ε ≤ z.im ∧ z.im ≤ b - ε}) (𝓝 0) :=
+  holomorphy_and_decay_of_exponential_tail_bounds hu hneg hpos
 
 end MathlibExt.Analysis.Fourier.ExponentialTailStripWanted
