@@ -884,56 +884,16 @@ private theorem longMove_commutes (n : ℕ) : Commute (longMove n) rightMove := 
 
 private theorem matrix_expand :
     matrixOf expand = !![2, 1, 0; 1, 1, 0; 0, 0, 1] := by
-  have h₀ : expand (letter 0) = (letter 0 * letter 1) * letter 0 := by
-    change nielsenHom 1 0 true true (nielsenHom 0 1 true true (letter 0)) = _
-    rw [nielsenHom_apply]
-    simp only [ite_true, map_mul]
-    rw [nielsenHom_apply, nielsenHom_of_ne _ _ (by decide : (0 : Fin 4) ≠ 1)]
-    rfl
-  have h₁ : expand (letter 1) = letter 0 * letter 1 := by
-    change nielsenHom 1 0 true true (nielsenHom 0 1 true true (letter 1)) = _
-    rw [nielsenHom_of_ne _ _ (by decide : (1 : Fin 4) ≠ 0)]
-    exact nielsenHom_apply 1 0 true true
-  have h₂ : expand (letter 2) = letter 2 := by
-    simpa only [pow_one] using expand_fix 1 2 (by decide) (by decide)
   ext i j
-  fin_cases j
-  · change displacement (expand (letter 0)) i = _
-    rw [h₀]
-    fin_cases i <;> norm_num [displacement_mul, Pi.single_apply, Pi.add_apply]
-  · change displacement (expand (letter 1)) i = _
-    rw [h₁]
-    fin_cases i <;> norm_num [displacement_mul, Pi.single_apply, Pi.add_apply]
-  · change displacement (expand (letter 2)) i = _
-    rw [h₂]
-    fin_cases i <;> norm_num [Pi.single_apply]
+  fin_cases i <;> fin_cases j <;>
+    norm_num [matrixOf, expand, nielsen, nielsenHom, displacement_mul, Pi.single_apply]
 
 private theorem matrix_moves :
     matrixOf leftMove = !![1, 0, 1; 0, 1, 0; 0, 0, 1] ∧
       matrixOf rightMove = !![1, 0, 0; 0, 1, 1; 0, 0, 1] := by
-  constructor
-  · ext i j
-    fin_cases j
-    · change displacement (nielsenHom 2 0 true true (letter 0)) i = _
-      rw [nielsenHom_of_ne _ _ (by decide : (0 : Fin 4) ≠ 2)]
-      fin_cases i <;> norm_num [Pi.single_apply]
-    · change displacement (nielsenHom 2 0 true true (letter 1)) i = _
-      rw [nielsenHom_of_ne _ _ (by decide : (1 : Fin 4) ≠ 2)]
-      fin_cases i <;> norm_num [Pi.single_apply]
-    · change displacement (nielsenHom 2 0 true true (letter 2)) i = _
-      rw [nielsenHom_apply]
-      fin_cases i <;> norm_num [displacement_mul, Pi.single_apply, Pi.add_apply]
-  · ext i j
-    fin_cases j
-    · change displacement (nielsenHom 2 1 false true (letter 0)) i = _
-      rw [nielsenHom_of_ne _ _ (by decide : (0 : Fin 4) ≠ 2)]
-      fin_cases i <;> norm_num [Pi.single_apply]
-    · change displacement (nielsenHom 2 1 false true (letter 1)) i = _
-      rw [nielsenHom_of_ne _ _ (by decide : (1 : Fin 4) ≠ 2)]
-      fin_cases i <;> norm_num [Pi.single_apply]
-    · change displacement (nielsenHom 2 1 false true (letter 2)) i = _
-      rw [nielsenHom_apply]
-      fin_cases i <;> norm_num [displacement_mul, Pi.single_apply, Pi.add_apply]
+  constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    norm_num [matrixOf, leftMove, rightMove, nielsen, nielsenHom, displacement_mul,
+      Pi.single_apply]
 
 private def unitVec (j : Fin 3) : Fin 3 → ℚ := Pi.single j 1
 
@@ -952,10 +912,12 @@ private def rowStab : Subgroup preservesSign where
       _ = _ := by rw [Matrix.vecMul_vecMul, ← map_mul, mul_inv_cancel, map_one, vecMul_one]
 
 private theorem mem_rowStab (g : preservesSign)
-    (hg : ∀ j, rationalMatrix g 2 j = unitVec 2 j) : g ∈ rowStab := by
+    (hg : ∀ j, matrixOf g.val 2 j = (Pi.single 2 1 : Vec) j) : g ∈ rowStab := by
   change Pi.single 2 1 ᵥ* rationalMatrix g = _
   rw [Matrix.single_one_vecMul]
-  exact funext hg
+  funext j
+  change (matrixOf g.val 2 j : ℚ) = _
+  simp [hg, unitVec, Pi.single_apply]
 
 private theorem rowStab_row (g : rowStab) (j : Fin 3) :
     rationalMatrix g.val 2 j = unitVec 2 j := by
@@ -964,31 +926,13 @@ private theorem rowStab_row (g : rowStab) (j : Fin 3) :
   exact congrFun hg j
 
 private def expandRow : rowStab :=
-  ⟨⟨expand, expand_sign⟩, by
-    apply mem_rowStab
-    intro j
-    rw [rationalMatrix_apply]
-    change (matrixOf expand 2 j : ℚ) = _
-    rw [matrix_expand]
-    fin_cases j <;> norm_num [unitVec, Pi.single_apply]⟩
+  ⟨⟨expand, expand_sign⟩, mem_rowStab _ (by rw [matrix_expand]; decide)⟩
 
 private def leftRow : rowStab :=
-  ⟨⟨leftMove, leftMove_sign⟩, by
-    apply mem_rowStab
-    intro j
-    rw [rationalMatrix_apply]
-    change (matrixOf leftMove 2 j : ℚ) = _
-    rw [matrix_moves.1]
-    fin_cases j <;> norm_num [unitVec, Pi.single_apply]⟩
+  ⟨⟨leftMove, leftMove_sign⟩, mem_rowStab _ (by rw [matrix_moves.1]; decide)⟩
 
 private def rightRow : rowStab :=
-  ⟨⟨rightMove, rightMove_sign⟩, by
-    apply mem_rowStab
-    intro j
-    rw [rationalMatrix_apply]
-    change (matrixOf rightMove 2 j : ℚ) = _
-    rw [matrix_moves.2]
-    fin_cases j <;> norm_num [unitVec, Pi.single_apply]⟩
+  ⟨⟨rightMove, rightMove_sign⟩, mem_rowStab _ (by rw [matrix_moves.2]; decide)⟩
 
 private def fromRow : rowStab →* Aut := preservesSign.subtype.comp rowStab.subtype
 
@@ -1018,19 +962,9 @@ private theorem rowMatrix_expand :
   rw [matrix_expand]
   fin_cases i <;> fin_cases j <;> norm_num
 
-private theorem rowMatrix_left :
-    rowMatrix leftRow = !![1, 0, 1; 0, 1, 0; 0, 0, 1] := by
-  ext i j
-  change (matrixOf leftMove i j : ℚ) = _
-  rw [matrix_moves.1]
-  fin_cases i <;> fin_cases j <;> norm_num
-
-private theorem rowMatrix_right :
-    rowMatrix rightRow = !![1, 0, 0; 0, 1, 1; 0, 0, 1] := by
-  ext i j
-  change (matrixOf rightMove i j : ℚ) = _
-  rw [matrix_moves.2]
-  fin_cases i <;> fin_cases j <;> norm_num
+private theorem rowMatrix_unit (g : rowStab) (i j : Fin 3) :
+    (rowMatrix g *ᵥ unitVec j) i = matrixOf (fromRow g) i j :=
+  congrFun (Matrix.mulVec_single_one _ _) i
 
 private def rowPosition (g : rowStab) : Fin 3 → ℚ := rowMatrix g *ᵥ unitVec 2
 
@@ -1116,22 +1050,19 @@ private theorem rectangle_prod (n : ℕ) : (rectangle n).prod = 1 := by
   rw [rectangle_corners, mul_inv_cancel]
 
 private theorem right_unit : rowMatrix rightRow *ᵥ unitVec 2 = unitVec 2 + unitVec 1 := by
-  rw [rowMatrix_right, unitVec, Matrix.mulVec_single_one]
-  funext i
-  fin_cases i <;> norm_num [unitVec, Pi.single_apply, Pi.add_apply]
+  ext i
+  rw [rowMatrix_unit, show fromRow rightRow = rightMove from rfl, matrix_moves.2]
+  fin_cases i <;> norm_num [unitVec, Pi.single_apply]
 
 private theorem left_unit : rowMatrix leftRow *ᵥ unitVec 2 = unitVec 2 + unitVec 0 := by
-  rw [rowMatrix_left, unitVec, Matrix.mulVec_single_one]
-  funext i
-  fin_cases i <;> norm_num [unitVec, Pi.single_apply, Pi.add_apply]
+  ext i
+  rw [rowMatrix_unit, show fromRow leftRow = leftMove from rfl, matrix_moves.1]
+  fin_cases i <;> norm_num [unitVec, Pi.single_apply]
 
 private theorem compressed_unit_one (n : ℕ) :
     rowMatrix (compressed n leftRow).prod *ᵥ unitVec 1 = unitVec 1 := by
-  change rowMatrix (compressed n leftRow).prod *ᵥ Pi.single 1 1 = _
-  rw [Matrix.mulVec_single_one]
-  funext i
-  change (matrixOf (fromRow (compressed n leftRow).prod) i 1 : ℚ) = _
-  rw [fromRow_compressed]
+  ext i
+  rw [rowMatrix_unit, fromRow_compressed]
   change (displacement (longMove n (letter 1)) i : ℚ) = _
   rw [longMove_base _ _ (by decide), displacement_letter_one]
   simp [unitVec, Pi.single_apply]
