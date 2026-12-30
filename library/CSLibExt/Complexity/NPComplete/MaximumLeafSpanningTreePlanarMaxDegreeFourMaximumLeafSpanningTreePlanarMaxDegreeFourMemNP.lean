@@ -11,13 +11,10 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFourDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Max
@@ -32,19 +29,19 @@ import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 This module proves `maximumLeafSpanningTreePlanarMaxDegreeFour_mem_NP`: MAXIMUM LEAF SPANNING TREE
 restricted to planar graphs with every degree at most 4 and with `0 < K ≤ |V|` belongs to NP.
 
-A certificate is a certificate for the verifier of MAXIMUM LEAF SPANNING TREE that
-`MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP` provides, followed by the list of three
-natural numbers, the ranks `t 0 v`, `t 1 v`, `t 2 v`, for each vertex `v`. The ranks certify
-planarity: `Ranks G t` says that for every vertex or edge `xy` of `G` and every other vertex `z`,
-one of the three ranks is larger at `z` than at `x` and at `y`.
+The decoded certificate pairs a bit string for the unrestricted MAXIMUM LEAF SPANNING TREE
+verifier with a list of triples of natural numbers. Each triple gives the ranks `t 0 v`, `t 1 v`,
+`t 2 v` of a vertex `v`. The ranks certify planarity: `Ranks G t` says that for every vertex or
+edge `xy` of `G` and every other vertex `z`, one of the three ranks is larger at `z` than at `x`
+and at `y`.
 
 * `isPlanar_of_ranks`: a graph with ranks is planar. The vertex `v` is drawn at the point with
   barycentric coordinates proportional to `3 ^ t j v`. At a common point of two edges, the weight of
   an end of one edge that is not an end of the other is at most a third of the total weight of the
   other edge (`weight_le`). So edges without a common end do not meet, and edges with a common end
   meet only there (`Comb.common`).
-* `exists_ranks`: a planar graph on `n` vertices has ranks below `n`. For a drawing with distinct
-  horizontal coordinates, `turn D z a b` counts the half-turns around the vertex `z` along the edge
+* `exists_ranks`: a planar graph on `Fin n` with `0 < n` has ranks below `n`. For a drawing with
+  distinct horizontal coordinates, `turn D z a b` counts half-turns around `z` along the edge
   from `a` to `b`; it satisfies a reciprocity law for disjoint edges (`turn_recip`) and determines
   the cyclic order of the edges at a vertex (`spin_cycle`). A `Front` of a set `S` of vertices is a
   subset `W ⊆ S` with an integer table `P : V → V → ℤ` satisfying algebraic reciprocity and
@@ -57,12 +54,16 @@ one of the three ranks is larger at `z` than at `x` and at `y`.
   ranks are then replaced by the numbers of vertices of smaller rank.
 * `side`: the test of the restriction for an instance and a list of ranks: one entry for each
   vertex, the bounds on `K`, at most four neighbors at each vertex, and the condition on the ranks.
-  For an instance that is well formed for MAXIMUM LEAF SPANNING TREE it is sound
-  (`wellFormed_of_side`), and an instance of the restriction passes it with some list of ranks below
-  `n` (`exists_side`). `rawSide` writes it as a program over encoded data.
-* `verify`: the verifier, which also checks the length of the certificate for MAXIMUM LEAF SPANNING
-  TREE. The certificates are short because a spanning tree has `n - 1` edges, so that `n` is at most
-  the number of edges plus one, although `n` is written in binary.
+  If an instance is well formed for unrestricted MAXIMUM LEAF SPANNING TREE and passes `side`,
+  it is well formed for the restriction (`wellFormed_of_side`). Conversely, every well-formed
+  instance of the restriction passes `side` with some list of ranks below `n` (`exists_side`).
+* `polyCheck`: for any `p : Polynomial ℕ` and polynomial-time verifier `R` on pairs of bit strings,
+  the combined test is raw polynomial-time. It runs `R` on the canonical instance encoding and the
+  first witness, checks that the witness length is at most `p` evaluated at the encoding length,
+  and runs `side` on the ranks.
+  For a well-formed, feasible instance of the restriction, a spanning tree uses `n - 1` entries of
+  the edge list. This bounds `n` by the instance encoding length, so the rank list constructed by
+  `exists_side` has at most quadratic encoded length.
 
 Source: proof of membership in NP derived here for the problem stated in
 `WantedExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFourWanted`
@@ -80,7 +81,6 @@ open MetaMathlibExt.FiveColor
 open MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTree
   (MaximumLeafSpanningTreeInstance MaximumLeafSpanningTreeFeasible)
 open Cslib.Complexity.Karp (edgeGraph)
-open Cslib.Complexity.PolynomialEncoding (PolyRaw)
 
 /-! ### Half-turns around the vertices of a drawing -/
 
@@ -1141,239 +1141,78 @@ private theorem exists_side {n K : ℕ} {es : List (ℕ × ℕ)} (hw : WellForme
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp hc
     exact ⟨hlt 0 v, hlt 1 v, hlt 2 v⟩
 
-/-! ### The test is polynomial-time -/
-
-section Programs
-
-variable {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
-
-private theorem rawAnd {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a && q a := PolyRaw.boolOp Bool.and hp hq
-
-private theorem rawOr {p q : α → Bool} (hp : PolyRaw p) (hq : PolyRaw q) :
-    PolyRaw fun a => p a || q a := PolyRaw.boolOp Bool.or hp hq
-
-private theorem rawNot {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => !p a :=
-  (PolyRaw.boolOp (fun b _ => !b) hp hp).congr fun _ => rfl
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) := (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) := (hf.pair hg).comp PolyRaw.natEq
-
-/-- A test of all entries of a list, with a shared context, is raw polynomial-time: it emits one
-`true` marker per failing entry and tests whether the marker list has length zero. -/
-private theorem rawAll {l : α → List δ} {p : α → δ → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (l a).all (p a) := by
-  have h1 : PolyRaw fun a => (l a).flatMap fun d => if p a d then ([] : List Bool) else [true] :=
-    PolyRaw.listFlatMap (f := fun a d => if p a d then ([] : List Bool) else [true]) hl
-      (PolyRaw.ite hp (PolyRaw.const _) (PolyRaw.const _))
-  refine (rawEq (h1.comp PolyRaw.length) (PolyRaw.const 0)).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-    List.all_eq_true]
-  refine forall₂_congr fun d _ => ?_
-  cases p a d <;> simp
-
-private theorem rawTops {f g h : α → Rank} (hf : PolyRaw f) (hg : PolyRaw g) (hh : PolyRaw h) :
-    PolyRaw fun a => tops (f a) (g a) (h a) :=
-  rawOr (rawAnd (rawLt (hf.comp .fst) (hh.comp .fst)) (rawLt (hg.comp .fst) (hh.comp .fst)))
-    (rawOr
-      (rawAnd (rawLt ((hf.comp .snd).comp .fst) ((hh.comp .snd).comp .fst))
-        (rawLt ((hg.comp .snd).comp .fst) ((hh.comp .snd).comp .fst)))
-      (rawAnd (rawLt ((hf.comp .snd).comp .snd) ((hh.comp .snd).comp .snd))
-        (rawLt ((hg.comp .snd).comp .snd) ((hh.comp .snd).comp .snd))))
-
-private theorem rawLinked {es : α → List (ℕ × ℕ)} {f g : α → ℕ} (hes : PolyRaw es)
-    (hf : PolyRaw f) (hg : PolyRaw g) : PolyRaw fun a => linked (es a) (f a) (g a) :=
-  rawOr (rawEq hf hg) (rawNot (rawAll hes (rawNot (rawAnd
-    (rawEq (PolyRaw.snd.comp .fst) (PolyRaw.fst.comp hf))
-    (rawEq (PolyRaw.snd.comp .snd) (PolyRaw.fst.comp hg))))))
-
-private theorem rawNbrs {es : α → List (ℕ × ℕ)} {f : α → ℕ} (hes : PolyRaw es)
-    (hf : PolyRaw f) : PolyRaw fun a => nbrs (es a) (f a) := by
-  have h1 : PolyRaw fun q : α × (ℕ × ℕ) => q.2.1 := PolyRaw.snd.comp .fst
-  have h2 : PolyRaw fun q : α × (ℕ × ℕ) => q.2.2 := PolyRaw.snd.comp .snd
-  have h3 : PolyRaw fun q : α × (ℕ × ℕ) => f q.1 := PolyRaw.fst.comp hf
-  exact PolyRaw.listFlatMap (f := fun a e => (if decide (e.1 = f a) then [e.2] else []) ++
-    if decide (e.2 = f a) then [e.1] else []) hes
-    ((PolyRaw.ite (rawEq h1 h3) (PolyRaw.singleton h2) PolyRaw.nil).append
-      (PolyRaw.ite (rawEq h2 h3) (PolyRaw.singleton h1) PolyRaw.nil))
-
-end Programs
-
-private theorem rawSide :
-    PolyRaw fun a : MaximumLeafSpanningTreeInstance × List Rank => side a.1 a.2 := by
-  have hn : PolyRaw fun a : MaximumLeafSpanningTreeInstance × List Rank => a.1.1 :=
-    PolyRaw.fst.comp .fst
-  have hK : PolyRaw fun a : MaximumLeafSpanningTreeInstance × List Rank => a.1.2.2 :=
-    (PolyRaw.fst.comp .snd).comp .snd
-  have hes : PolyRaw fun a : MaximumLeafSpanningTreeInstance × List Rank => a.1.2.1 :=
-    (PolyRaw.fst.comp .snd).comp .fst
-  have hC : PolyRaw fun a : MaximumLeafSpanningTreeInstance × List Rank => a.2 := .snd
-  have hz := hC.comp PolyRaw.zipIdx
-  refine rawAnd (rawEq (hC.comp .length) hn) (rawAnd (rawLt (PolyRaw.const 0) hK)
-    (rawAnd (rawNot (rawLt hn hK)) (rawAll hz (rawAnd
-      (rawLt ((rawNbrs (PolyRaw.fst.comp hes) (PolyRaw.snd.comp .snd)).comp .length)
-        (PolyRaw.const 5))
-      (rawAll (PolyRaw.fst.comp hz) (rawOr
-        (rawNot (rawLinked ((PolyRaw.fst.comp .fst).comp hes)
-          ((PolyRaw.fst.comp .snd).comp .snd) (PolyRaw.snd.comp .snd)))
-        (rawAll ((PolyRaw.fst.comp .fst).comp hz) (rawOr (rawOr
-          (rawEq (PolyRaw.snd.comp .snd) (((PolyRaw.fst.comp .fst).comp .snd).comp .snd))
-          (rawEq (PolyRaw.snd.comp .snd) ((PolyRaw.fst.comp .snd).comp .snd)))
-          (rawTops (((PolyRaw.fst.comp .fst).comp .snd).comp .fst)
-            ((PolyRaw.fst.comp .snd).comp .fst) (PolyRaw.snd.comp .fst))))))))))
-
 /-! ### Membership in NP -/
 
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair unframeBits unframeBits_encode
-  polyBlocks)
-open Cslib.Complexity.PolynomialEncoding (polyCanonical_nat polyCanonical_list polyCanonical_prod)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polySize polyLengthLe polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-/-- The verifier on `delimit x ++ (delimit w ++ c)`: the verifier `R` of MAXIMUM LEAF SPANNING TREE
-accepts `x` with a certificate `w` within its length bound `p`, and `x` and the encoding `c` of a
-list of ranks pass the test of the restriction. -/
-private noncomputable def verify (p : Polynomial ℕ) (R : List Bool × List Bool → Bool)
-    (s : List Bool) : Bool :=
-  (decide ((firstFrame (afterFrame s)).length ≤
-      (List.replicate (p.eval (firstFrame s).length) false).length) &&
-    R (firstFrame s, firstFrame (afterFrame s))) &&
-    (bitDecode (α := MaximumLeafSpanningTreeInstance × List Rank)
-      (delimit (firstFrame s) ++ afterFrame (afterFrame s))).elim false fun a => side a.1 a.2
+attribute [local fun_prop] PolyRaw.le PolyRaw.polyEval
 
-private theorem isPolyTime_verify (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
+private theorem polyCheck (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
     (hR : IsPolyTime R) :
-    IsPolyTime fun q : List Bool × List Bool => verify p R (delimit q.1 ++ q.2) := by
-  have hw : IsPolyTime fun s => firstFrame (afterFrame s) := polyAfterFrame.comp polyFirstFrame
-  have hc : IsPolyTime fun s => afterFrame (afterFrame s) := polyAfterFrame.comp polyAfterFrame
-  have hdec := PolyRaw.decodeElim
-    (polyCanonical_prod (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
-      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
-      polyCanonical_nat)) (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-        (polyCanonical_prod polyCanonical_nat polyCanonical_nat))))
-    (polyDecodable_prod (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)) (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
-    rawSide false
-  have hV : IsPolyTime (verify p R) :=
-    combine Bool.and (combine Bool.and
-      ((polyPair (polyFirstFrame.comp (polySize p)) hw).comp polyLengthLe)
-      ((polyPair polyFirstFrame hw).comp hR))
-      ((polyPack polyFirstFrame hc).comp hdec)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  refine polyFromRaw ((polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp hV)
-    fun q => ?_
-  simp only [PolyRaw.encode_prod, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode]
-
-/-- Two decodable strings, the first one framed, decode as a pair. -/
-private theorem decode_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {x c : List Bool} {a : α} {b : β} (hx : bitDecode x = some a) (hc : bitDecode c = some b) :
-    bitDecode (delimit x ++ c) = some (a, b) := by
-  have h1 : (bitDecode (α := α × β) (delimit x ++ c)).isSome = true := by
-    simp [decode_pair_isSome, hx, hc]
-  obtain ⟨⟨a', b'⟩, h2⟩ := Option.isSome_iff_exists.mp h1
-  obtain ⟨h3, h4⟩ := decode_pair_fields h2
-  rw [firstFrame_delimit, hx] at h3
-  rw [afterFrame_delimit, hc] at h4
-  rw [h2, Option.some.inj h3, Option.some.inj h4]
-
-/-- An instance and a list of ranks that decode from an accepted string pass the test. -/
-private theorem side_of_verify {x c : List Bool}
-    (h : (bitDecode (α := MaximumLeafSpanningTreeInstance × List Rank)
-      (delimit x ++ c)).elim false (fun a => side a.1 a.2) = true) :
-    ∃ i C, bitDecode (α := MaximumLeafSpanningTreeInstance) x = some i ∧ side i C = true := by
-  cases hd : bitDecode (α := MaximumLeafSpanningTreeInstance × List Rank) (delimit x ++ c) with
-  | none =>
-    rw [hd] at h
-    cases h
-  | some a =>
-    rw [hd] at h
-    have h1 := (decode_pair_fields hd).1
-    rw [firstFrame_delimit] at h1
-    exact ⟨a.1, a.2, h1, h⟩
-
-/-- The encoding of a list with short encodings of its entries is short. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (B : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ B) :
-    (bitEncode l).length ≤ l.length * (2 * B + 1) := by
-  induction l with
-  | nil => simp [PolyRaw.encode_nil]
-  | cons a l ih =>
-    have h1 := ih fun b hb => h b (List.mem_cons_of_mem a hb)
-    have h2 := h a List.mem_cons_self
-    rw [PolyRaw.encode_cons, List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
-/-- The encoding of a rank with entries below `n`. -/
-private theorem length_encode_rank_le {n : ℕ} {c : Rank} (h1 : c.1 < n) (h2 : c.2.1 < n)
-    (h3 : c.2.2 < n) : (bitEncode c).length ≤ 5 * n + 2 := by
-  have hs : ∀ a < n, (bitEncode a).length ≤ n := fun a ha => by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le.mpr Nat.lt_two_pow_self).trans ha.le
-  have e1 := hs _ h1
-  have e2 := hs _ h2
-  have e3 := hs _ h3
-  rw [PolyRaw.encode_prod c, PolyRaw.encode_prod c.2]
-  simp only [List.length_append, length_delimit]
-  omega
+    PolyRaw fun z : MaximumLeafSpanningTreeInstance × List Bool × List Rank =>
+      (decide (z.2.1.length ≤ p.eval (bitEncode z.1).length) && R (bitEncode z.1, z.2.1)) &&
+        side z.1 z.2.2 := by
+  -- Passing the canonical encoding to R as a list of Booleans adds one frame per bit.
+  have henc : PolyRaw (fun i : MaximumLeafSpanningTreeInstance => bitEncode i) := by
+    refine ⟨fun x => bitEncode x, PolyRaw.isPolyTime ?_, fun _ => rfl⟩
+    simp only [PolyRaw.encode_list, List.map_map, Function.comp_def, PolyRaw.encode_bool, delimit]
+    fun_prop
+  have hraw := PolyRaw.of_bitsPair hR
+  simp only [side, nbrs, linked, tops, decide_eq_true_eq]
+  fun_prop
 
 /-- **MAXIMUM LEAF SPANNING TREE on planar graphs of maximum degree 4 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem maximumLeafSpanningTreePlanarMaxDegreeFour_mem_NP :
     maximumLeafSpanningTreePlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP := by
   obtain ⟨p, R, hR, hiff⟩ := MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP
-  refine ⟨2 * p + 1 + (Polynomial.X + 1) * (2 * (5 * (Polynomial.X + 1) + 2) + 1),
-    fun q => verify p R (delimit q.1 ++ q.2), isPolyTime_verify p hR, fun x => ?_⟩
-  have hx := hiff x
-  unfold MaximumLeafSpanningTree.maximumLeafSpanningTreeDec at hx
-  unfold maximumLeafSpanningTreePlanarMaxDegreeFourDec
-  simp only [verify, firstFrame_delimit, afterFrame_delimit, List.length_replicate,
-    Bool.and_eq_true, decide_eq_true_eq]
-  cases hi : bitDecode (α := MaximumLeafSpanningTreeInstance) x with
-  | none =>
-    refine ⟨fun h => absurd h (by simp), ?_⟩
-    rintro ⟨u, -, -, hs⟩
-    obtain ⟨j, C, hj, -⟩ := side_of_verify hs
-    exact absurd (hi.symm.trans hj) (by simp)
-  | some i =>
-    obtain ⟨n, es, K⟩ := i
-    simp only [hi, decide_eq_true_eq] at hx
-    simp only [decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hwl, hwR⟩ := hx.mp ⟨hw.1, hf⟩
-      obtain ⟨C, hC, hCl, hCn⟩ := exists_side hw
-      refine ⟨delimit w ++ bitEncode C, ?_, ⟨?_, ?_⟩, ?_⟩
-      · -- A spanning tree has `n - 1` edges, so there are at most `|x| + 1` vertices.
-        obtain ⟨T, hT, -, hTl, -⟩ := hf
-        have h1 : n ≤ x.length + 1 := by
-          have h2 := hT.length_le
-          have h3 := Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hi
-          simp only at h2 hTl
-          omega
-        have h2 := length_encode_list_le C (5 * n + 2) fun c hc =>
-          length_encode_rank_le (hCn c hc).1 (hCn c hc).2.1 (hCn c hc).2.2
-        have h3 : C.length * (2 * (5 * n + 2) + 1) ≤
-            (x.length + 1) * (2 * (5 * (x.length + 1) + 2) + 1) := by
-          rw [hCl]
-          gcongr
-        simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
-        omega
-      · simpa using hwl
-      · simpa using hwR
-      · rw [afterFrame_delimit, decode_append hi (bitDecode_bitEncode C)]
-        exact hC
-    · rintro ⟨u, -, ⟨hwl, hwR⟩, hs⟩
-      obtain ⟨hw, hf⟩ := hx.mpr ⟨_, hwl, hwR⟩
-      obtain ⟨j, C, hj, hC⟩ := side_of_verify hs
-      obtain rfl := Option.some.inj (hi.symm.trans hj)
-      exact ⟨wellFormed_of_side hw hC, hf⟩
+  have tree (i : MaximumLeafSpanningTreeInstance) :
+      MaximumLeafSpanningTree.WellFormed i ∧ MaximumLeafSpanningTreeFeasible i ↔
+        ∃ w, w.length ≤ p.eval (bitEncode i).length ∧ R (bitEncode i, w) = true := by
+    simpa [MaximumLeafSpanningTree.maximumLeafSpanningTreeDec, bitDecode_bitEncode] using
+      hiff (bitEncode i)
+  have hpair := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dpair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list hpair)
+      polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list dpair)
+      polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list polyCanonical_bool)
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat hpair)))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_bool)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat dpair)))
+    (P := fun i => WellFormed i ∧ MaximumLeafSpanningTreeFeasible i) (fun x => ?_)
+    (polyCheck p hR) (fun i c h => ?_)
+    -- Each bit of the first witness takes three bits in the list, doubled by the pair framing.
+    (6 * p + 1 + Polynomial.X * (2 * (5 * Polynomial.X + 2) + 1)) ?_
+  · cases hx : bitDecode (α := MaximumLeafSpanningTreeInstance) x <;>
+      simp [maximumLeafSpanningTreePlanarMaxDegreeFourDec, hx]
+  · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hw, hf⟩ := (tree i).mpr ⟨c.1, h.1⟩
+    exact ⟨wellFormed_of_side hw h.2, hf⟩
+  · rintro ⟨n, es, K⟩ ⟨hw, hf⟩
+    obtain ⟨w, hwlen, hwR⟩ := (tree _).mp ⟨hw.1, hf⟩
+    obtain ⟨C, hC, hCl, hCn⟩ := exists_side hw
+    refine ⟨(w, C), by simp [hwlen, hwR, hC], ?_⟩
+    -- The spanning tree uses n - 1 entries of the input edge list.
+    obtain ⟨T, hT, -, hTl, -⟩ := hf
+    let N := (bitEncode (n, es, K)).length
+    have hn : n ≤ N := by
+      have ht := hT.length_le
+      have := PolyRaw.length_le_encode_list es
+      simp only [N, PolyRaw.length_encode_prod] at ht hTl ⊢
+      omega
+    have hs {a : ℕ} (ha : a < n) : (bitEncode a).length ≤ N :=
+      (PolyRaw.length_encode_nat_mono ha.le).trans (PolyRaw.length_encode_fst_le (n, es, K))
+    have hlen := PolyRaw.length_encode_list_le C (5 * N + 2) fun c hc => by
+      obtain ⟨h₁, h₂, h₃⟩ := hCn c hc
+      rw [PolyRaw.length_encode_prod c, PolyRaw.length_encode_prod c.2]
+      linarith only [hs h₁, hs h₂, hs h₃]
+    simp only [PolyRaw.length_encode_prod (w, C), length_bitEncode_bits, Polynomial.eval_add,
+      Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
+    refine Nat.add_le_add (by omega) (hlen.trans ?_)
+    rw [hCl]
+    exact Nat.mul_le_mul_right _ hn
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTreePlanarMaxDegreeFour
