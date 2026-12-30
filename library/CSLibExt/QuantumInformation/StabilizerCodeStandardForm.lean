@@ -40,6 +40,10 @@ open Cslib.StabilizerGroupWanted
 open MathlibExt.LinearAlgebra.Matrix.ReducedRowEchelonWanted
 open scoped BigOperators Matrix
 
+private theorem closure_range_le {G ι : Type*} [Group G] {S : Subgroup G} {M : ι → G}
+    (hM : ∀ j, M j ∈ S) : Subgroup.closure (Set.range M) ≤ S :=
+  (Subgroup.closure_le S).mpr (Set.range_subset_iff.mpr hM)
+
 private def binaryHom (n : ℕ) :
     PauliGroup n →* Multiplicative ((Fin n → ZMod 2) × (Fin n → ZMod 2)) where
   toFun P := Multiplicative.ofAdd P.vec
@@ -73,23 +77,15 @@ private theorem rowProduct_vec {n m : ℕ} (M : Fin m → PauliGroup n)
   · change (M j ^ 1).vec = (1 : ZMod 2) • (M j).vec
     rw [pow_one, one_smul]
 
-private theorem rowProduct_x {n m : ℕ} (M : Fin m → PauliGroup n)
+private theorem rowProduct_xz {n m : ℕ} (M : Fin m → PauliGroup n)
     (c : Fin m → ZMod 2) (i : Fin n) :
-    (rowProduct M c).x i = ∑ j, c j * (M j).x i := by
-  have h := congrArg (fun v : (Fin n → ZMod 2) × (Fin n → ZMod 2) => v.1 i)
-    (rowProduct_vec M c)
-  simpa only [PauliGroup.vec, Prod.fst, Prod.snd, Prod.fst_sum, Prod.snd_sum,
+    (rowProduct M c).x i = ∑ j, c j * (M j).x i ∧
+      (rowProduct M c).z i = ∑ j, c j * (M j).z i := by
+  have h := rowProduct_vec M c
+  simp only [PauliGroup.vec, Prod.ext_iff, funext_iff, Prod.fst_sum, Prod.snd_sum,
     Prod.smul_fst, Prod.smul_snd,
-    Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using h
-
-private theorem rowProduct_z {n m : ℕ} (M : Fin m → PauliGroup n)
-    (c : Fin m → ZMod 2) (i : Fin n) :
-    (rowProduct M c).z i = ∑ j, c j * (M j).z i := by
-  have h := congrArg (fun v : (Fin n → ZMod 2) × (Fin n → ZMod 2) => v.2 i)
-    (rowProduct_vec M c)
-  simpa only [PauliGroup.vec, Prod.fst, Prod.snd, Prod.fst_sum, Prod.snd_sum,
-    Prod.smul_fst, Prod.smul_snd,
-    Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using h
+    Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
+  exact ⟨h.1 i, h.2 i⟩
 
 private theorem rowProduct_commute {n m : ℕ} (S : Subgroup (PauliGroup n))
     (hS : IsStabilizerGroup S) (M : Fin m → PauliGroup n) (hmem : ∀ j, M j ∈ S)
@@ -98,8 +94,8 @@ private theorem rowProduct_commute {n m : ℕ} (S : Subgroup (PauliGroup n))
   apply (PauliGroup.commute_iff _ _).mp
   exact hS.1 _ _ (rowProduct_mem S M hmem c) (rowProduct_mem S M hmem d)
 
-private theorem echelon_row_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2))
-    (hA : A.IsRowEchelon) (j : Fin m) (hj : A.rank ≤ j.val) : A j = 0 := by
+private theorem echelon_row_eq_zero_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2))
+    (hA : A.IsRowEchelon) (j : Fin m) : A j = 0 ↔ A.rank ≤ j.val := by
   classical
   let l : Fin m → WithTop (Fin n) := fun i =>
     if h : A i = 0 then ⊤ else
@@ -124,48 +120,19 @@ private theorem echelon_row_zero {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2
   have hl0 : ∀ i, l i ≠ ⊤ ↔ A i ≠ 0 := fun i => not_congr hl.eq_top_iff
   have hrank : A.rank = (Finset.univ.filter fun i => A i ≠ 0).card := by
     simpa only [hl0] using hl.rank_eq
-  by_contra hzero
-  have hsub : Finset.Iic j ⊆ Finset.univ.filter fun i => A i ≠ 0 := by
-    intro i hi
-    simp only [Finset.mem_Iic] at hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    intro hz
-    rcases hi.eq_or_lt with rfl | hij
-    · exact hzero hz
-    · exact hzero (hA.row_eq_zero_of_lt hij hz)
-  have hcard := Finset.card_le_card hsub
-  rw [Fin.card_Iic, ← hrank] at hcard
-  omega
-
-private theorem first_elimination {n m : ℕ} (S : Subgroup (PauliGroup n))
-    (hS : IsStabilizerGroup S) (M : Fin m → PauliGroup n) (hmem : ∀ j, M j ∈ S) :
-    ∃ (P : Matrix (Fin m) (Fin m) (ZMod 2)) (N : Fin m → PauliGroup n),
-      N = (fun j => rowProduct M (P j)) ∧ IsUnit P ∧ (∀ j, N j ∈ S) ∧
-      Matrix.IsReducedRowEchelon (fun j i => (N j).x i) ∧
-      Matrix.rank (fun j i => (N j).x i) = Matrix.rank (fun j i => (M j).x i) ∧
-      (∀ j i, Matrix.rank (fun j i => (M j).x i) ≤ j.val → (N j).x i = 0) ∧
-      (∀ j l, PauliGroup.symplecticForm n (N j).vec (N l).vec = 0) := by
-  obtain ⟨R, P, hR, hP, hRP⟩ :=
-    exists_isReducedRowEchelon_rowEquivalent
-      (fun j i => (M j).x i)
-  let N := fun j => rowProduct M (P j)
-  have hNx : (fun j i => (N j).x i) = R := by
-    rw [hRP]
-    ext j i
-    exact rowProduct_x M (P j) i
-  have hrank : R.rank = Matrix.rank (fun j i => (M j).x i) := by
-    rw [hRP]
-    exact Matrix.rank_mul_eq_right_of_isUnit_det _ _
-      ((Matrix.isUnit_iff_isUnit_det P).mp hP)
-  refine ⟨P, N, rfl, hP, fun j => rowProduct_mem S M hmem (P j), ?_, ?_, ?_, ?_⟩
-  · simpa only [hNx] using hR
-  · simpa only [hNx] using hrank
-  · intro j i hj
-    have hz := echelon_row_zero R hR.isRowEchelon j (hrank.symm ▸ hj)
-    rw [show (N j).x i = R j i from congrFun (congrFun hNx j) i, hz]
-    rfl
-  · intro j l
-    exact rowProduct_commute S hS M hmem (P j) (P l)
+  have hbelow : ∀ {a b : Fin m}, a ≤ b → A a = 0 → A b = 0 := fun hab ha =>
+    hab.eq_or_lt.elim (fun h => h ▸ ha) fun h => hA.row_eq_zero_of_lt h ha
+  constructor
+  · intro hz
+    rw [hrank, ← Fin.card_Iio j]
+    refine Finset.card_le_card fun i hi => Finset.mem_Iio.mpr (lt_of_not_ge fun hji => ?_)
+    exact (Finset.mem_filter.mp hi).2 (hbelow hji hz)
+  · intro hj
+    by_contra hz
+    have hcard : (Finset.Iic j).card ≤ A.rank := hrank ▸ Finset.card_le_card fun i hi =>
+      Finset.mem_filter.mpr ⟨Finset.mem_univ i, fun h => hz (hbelow (Finset.mem_Iic.mp hi) h)⟩
+    rw [Fin.card_Iic] at hcard
+    omega
 
 private theorem rowProducts_independent {n m : ℕ} (M : Fin m → PauliGroup n)
     (hind : LinearIndependent (ZMod 2) fun j => (M j).vec)
@@ -191,7 +158,7 @@ private theorem rowProducts_generate {n m : ℕ} (S : Subgroup (PauliGroup n))
     (hS : IsStabilizerGroup S) (M : Fin m → PauliGroup n) (hmem : ∀ j, M j ∈ S)
     (hgen : S = Subgroup.closure (Set.range M))
     (P : Matrix (Fin m) (Fin m) (ZMod 2)) (hP : IsUnit P) :
-    S = Subgroup.closure (Set.range fun j => (List.ofFn fun l => M l ^ (P j l).val).prod) := by
+    S = Subgroup.closure (Set.range fun j => rowProduct M (P j)) := by
   classical
   let : CommGroup S := { (inferInstance : Group S) with
     mul_comm := fun a b => Subtype.ext (hS.1 _ _ a.property b.property) }
@@ -203,8 +170,7 @@ private theorem rowProducts_generate {n m : ℕ} (S : Subgroup (PauliGroup n))
       (stabilizer_group_state S hS).1 _ Q.toMul.property)
   let f : (Fin m → ZMod 2) →ₗ[ZMod 2] Additive S :=
     ∑ j, (LinearMap.proj j).smulRight (Additive.ofMul ⟨M j, hmem j⟩)
-  have hf : ∀ c, ((f c).toMul : PauliGroup n) =
-      (List.ofFn fun j => M j ^ (c j).val).prod := by
+  have hf : ∀ c, ((f c).toMul : PauliGroup n) = rowProduct M c := by
     intro c
     have hsum : f c = ∑ j, c j • Additive.ofMul (⟨M j, hmem j⟩ : S) := by
       simp [f]
@@ -212,18 +178,11 @@ private theorem rowProducts_generate {n m : ℕ} (S : Subgroup (PauliGroup n))
     change ((∏ j, (⟨M j, hmem j⟩ : S) ^ (c j).val : S) : PauliGroup n) = _
     rw [← List.prod_ofFn]
     exact (S.subtype.map_list_prod _).trans (by rw [List.map_ofFn]; rfl)
-  let N := fun j => (List.ofFn fun l => M l ^ (P j l).val).prod
-  let G := Subgroup.closure (Set.range N)
-  have hGS : G ≤ S := by
-    apply (Subgroup.closure_le S).mpr
-    rintro _ ⟨j, rfl⟩
-    change (List.ofFn fun l => M l ^ (P j l).val).prod ∈ S
-    rw [← hf (P j)]
-    exact (f (P j)).toMul.property
+  let G := Subgroup.closure (Set.range fun j => rowProduct M (P j))
   have hSG : S ≤ G := by
     rw [hgen]
-    apply (Subgroup.closure_le G).mpr
-    rintro _ ⟨j, rfl⟩
+    apply closure_range_le
+    intro j
     obtain ⟨c, hc⟩ := Matrix.vecMul_surjective_iff_isUnit.mpr hP (Pi.single j 1)
     change c ᵥ* P = Pi.single j 1 at hc
     have hcM : ((f (c ᵥ* P)).toMul : PauliGroup n) = M j := by
@@ -244,24 +203,7 @@ private theorem rowProducts_generate {n m : ℕ} (S : Subgroup (PauliGroup n))
     change ((f (P l)).toMul ^ (c l).val : PauliGroup n) ∈ G
     rw [hf]
     exact G.pow_mem (Subgroup.subset_closure (Set.mem_range_self l)) _
-  exact le_antisymm hSG hGS
-
-private theorem echelon_row_nonzero {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) (ZMod 2)) (hA : A.IsRowEchelon)
-    (j : Fin m) (hj : j.val < A.rank) : A j ≠ 0 := by
-  classical
-  intro hz
-  have hbound : A.rank ≤ (Finset.Iio j).card := by
-    apply A.rank_le_card_of_support_subset
-    intro i hi
-    change A i ≠ 0 at hi
-    simp only [Finset.mem_coe, Finset.mem_Iio]
-    by_contra hlt
-    rcases (le_of_not_gt hlt).eq_or_lt with h | h
-    · exact hi (h ▸ hz)
-    · exact hi (hA.row_eq_zero_of_lt h hz)
-  rw [Fin.card_Iio] at hbound
-  omega
+  exact le_antisymm hSG (closure_range_le fun j => rowProduct_mem S M hmem (P j))
 
 private theorem rref_pivot_perm {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) (ZMod 2)) (hA : A.IsReducedRowEchelon) :
@@ -273,7 +215,7 @@ private theorem rref_pivot_perm {m n : ℕ}
   have hp : ∀ j : Fin A.rank, ∃ c, A.IsLeadingEntry (Fin.castLE hm j) c := by
     intro j
     apply Matrix.row_ne_zero_iff_exists_isLeadingEntry.mp
-    exact echelon_row_nonzero A hA.isRowEchelon _ j.isLt
+    exact (echelon_row_eq_zero_iff A hA.isRowEchelon _).not.mpr j.isLt.not_ge
   choose c hc using hp
   have hinj : Function.Injective c := by
     intro j k h
@@ -294,6 +236,21 @@ private theorem rref_pivot_perm {m n : ℕ}
   change A j (c ⟨i.val, hi⟩) = if j.val = i.val then 1 else 0
   have hcol := congrFun (hA.col_eq_single_of_isLeadingEntry (hc ⟨i.val, hi⟩)) j
   simpa only [Matrix.col_apply, Pi.single_apply, Fin.ext_iff, Fin.val_castLE] using hcol
+
+/-- Invertible row operations and a permutation of the columns bring a matrix over `ZMod 2` of
+rank `r` to a matrix whose first `r` columns are the first `r` standard basis vectors and whose
+rows from the `r`-th on (counting from zero) vanish. -/
+private theorem exists_pivot_form {m n : ℕ} (A : Matrix (Fin m) (Fin n) (ZMod 2)) :
+    ∃ (P : Matrix (Fin m) (Fin m) (ZMod 2)) (σ : Equiv.Perm (Fin n)), IsUnit P ∧
+      (∀ j i, i.val < A.rank → (P * A) j (σ i) = if j.val = i.val then 1 else 0) ∧
+      ∀ j, A.rank ≤ j.val → (P * A) j = 0 := by
+  obtain ⟨_, P, hR, hP, rfl⟩ := exists_isReducedRowEchelon_rowEquivalent A
+  have hrank : (P * A).rank = A.rank :=
+    Matrix.rank_mul_eq_right_of_isUnit_det _ _ ((Matrix.isUnit_iff_isUnit_det P).mp hP)
+  obtain ⟨σ, hσ⟩ := rref_pivot_perm (P * A) hR
+  rw [hrank] at hσ
+  refine ⟨P, σ, hP, hσ, fun j hj => ?_⟩
+  exact (echelon_row_eq_zero_iff _ hR.isRowEchelon j).mpr (hrank.trans_le hj)
 
 private theorem lower_restriction_independent {m n r : ℕ}
     (hrm : r ≤ m) (hrn : r ≤ n) (N : Fin m → PauliGroup n)
@@ -412,28 +369,25 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
   have hrm : r ≤ n - k := by
     rw [hr]
     simpa only [Fintype.card_fin] using Matrix.rank_le_card_height (fun j i => (M j).x i)
-  obtain ⟨P, N, hNP, hP, hNmem, hNR, hNrank, hNzero, hNcomm⟩ :=
-    first_elimination S hS M hmem
-  have hNgen : S = Subgroup.closure (Set.range N) := by
-    rw [hNP]
-    exact rowProducts_generate S hS M hmem hgen P hP
-  have hNind : LinearIndependent (ZMod 2) fun j => (N j).vec := by
-    rw [hNP]
-    exact rowProducts_independent M hind P hP
+  obtain ⟨P, σ, hP, hxP, hx0P⟩ := exists_pivot_form (fun j i => (M j).x i)
+  let N := fun j => rowProduct M (P j)
+  have hNmem : ∀ j, N j ∈ S := fun j => rowProduct_mem S M hmem (P j)
+  have hNgen : S = Subgroup.closure (Set.range N) :=
+    rowProducts_generate S hS M hmem hgen P hP
+  have hNind : LinearIndependent (ZMod 2) fun j => (N j).vec :=
+    rowProducts_independent M hind P hP
   have hrn : r ≤ n := hrm.trans (Nat.sub_le n k)
-  have hNr : Matrix.rank (fun j i => (N j).x i) = r := hNrank.trans hr.symm
-  obtain ⟨σ, hxR⟩ := rref_pivot_perm (fun j i => (N j).x i) hNR
-  have hx : ∀ j i, i.val < r → (N j).x (σ i) = if j.val = i.val then 1 else 0 := by
-    simpa only [hNr] using hxR
-  have hx0 : ∀ j i, r ≤ j.val → (N j).x (σ i) = 0 := by
-    intro j i hj
-    exact hNzero j (σ i) (hr ▸ hj)
+  have hx : ∀ j i, i.val < r → (N j).x (σ i) = if j.val = i.val then 1 else 0 :=
+    fun j i hi => (rowProduct_xz M (P j) (σ i)).1.trans (hxP j i (hr ▸ hi))
+  have hx0 : ∀ j i, r ≤ j.val → (N j).x (σ i) = 0 :=
+    fun j i hj => (rowProduct_xz M (P j) (σ i)).1.trans (congrFun (hx0P j (hr ▸ hj)) (σ i))
   let em := tailEquiv (n - k) r hrm
   let en := tailEquiv n r hrn
   let L := fun j : Fin (n - k - r) => N (em j).val
   let Z : Matrix (Fin (n - k - r)) (Fin (n - r)) (ZMod 2) :=
     fun j i => (L j).z (σ (en i).val)
-  have hsub := lower_restriction_independent hrm hrn N hNind σ hx hx0 hNcomm
+  have hsub := lower_restriction_independent hrm hrn N hNind σ hx hx0
+    fun j l => rowProduct_commute S hS M hmem (P j) (P l)
   let f := LinearMap.funLeft (ZMod 2) (ZMod 2) en
   have hf : Function.Injective f := by
     intro u v huv
@@ -444,19 +398,10 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
     exact (hsub.map' f (LinearMap.ker_eq_bot.mpr hf)).comp em em.injective
   have hZrank : Z.rank = n - k - r := by
     simpa only [Fintype.card_fin] using hZind.rank_matrix
-  obtain ⟨T, Q, hT, hQ, hTQ⟩ :=
-    exists_isReducedRowEchelon_rowEquivalent Z
-  have hTrank : T.rank = n - k - r := by
-    rw [hTQ, Matrix.rank_mul_eq_right_of_isUnit_det _ _
-      ((Matrix.isUnit_iff_isUnit_det Q).mp hQ), hZrank]
-  obtain ⟨τ, hτT⟩ := rref_pivot_perm T hT
-  have hτ : ∀ j i, i.val < n - k - r → T j (τ i) = if j.val = i.val then 1 else 0 := by
-    simpa only [hTrank] using hτT
+  obtain ⟨Q, τ, hQ, hτ, _⟩ := exists_pivot_form Z
+  rw [hZrank] at hτ
   let K := Subgroup.closure (Set.range L)
-  have hKS : K ≤ S := by
-    apply (Subgroup.closure_le S).mpr
-    rintro _ ⟨j, rfl⟩
-    exact hNmem (em j).val
+  have hKS : K ≤ S := closure_range_le fun j => hNmem (em j).val
   have hK : IsStabilizerGroup K :=
     ⟨fun a b ha hb => hS.1 a b (hKS ha) (hKS hb), fun h => hS.2 (hKS h)⟩
   have hLmem : ∀ j, L j ∈ K := fun j => Subgroup.subset_closure (Set.mem_range_self j)
@@ -474,13 +419,10 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
     · exact hNmem j
     · exact hL'mem _
   let G := Subgroup.closure (Set.range N')
-  have hGS : G ≤ S := (Subgroup.closure_le S).mpr (by
-    rintro _ ⟨j, rfl⟩
-    exact hN'mem j)
   have hKleG : K ≤ G := by
     rw [hKgen]
-    apply (Subgroup.closure_le G).mpr
-    rintro _ ⟨j, rfl⟩
+    apply closure_range_le
+    intro j
     have he : N' (em j).val = L' j := by
       dsimp [N']
       rw [dite_eq_right (by have h := (em j).property; omega)]
@@ -506,9 +448,9 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
       rw [he] at hL
       exact hKleG hL
   have hN'gen : S = Subgroup.closure (Set.range N') := by
-    apply le_antisymm _ hGS
+    apply le_antisymm _ (closure_range_le hN'mem)
     rw [hNgen]
-    exact (Subgroup.closure_le G).mpr (by rintro _ ⟨j, rfl⟩; exact hNG j)
+    exact closure_range_le hNG
   let ρ := τ.extendDomain en
   let σ' := ρ.trans σ
   have hρfix : ∀ i : Fin n, i.val < r → ρ i = i := by
@@ -529,7 +471,7 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
     intro j i hj
     change (N' j).x (σ (ρ i)) = 0
     simp only [N', dite_eq_right (by omega : ¬ j.val < r)]
-    rw [rowProduct_x]
+    rw [(rowProduct_xz _ _ _).1]
     apply Finset.sum_eq_zero
     intro l _
     rw [hx0 (em l).val (ρ i) (em l).property, mul_zero]
@@ -543,11 +485,7 @@ public theorem stabilizerCode_standardForm {n k : ℕ} (hk : k ≤ n)
     rw [hρtail i hi, hb]
     simp only [N', dite_eq_right (by omega : ¬ j.val < r)]
     change (rowProduct L (Q a)).z (σ (en (τ b)).val) = _
-    rw [rowProduct_z]
-    have hs : (∑ l, Q a l * (L l).z (σ (en (τ b)).val)) = T a (τ b) := by
-      rw [hTQ]
-      rfl
-    rw [hs, hτ a b (by dsimp [b]; omega)]
+    exact (rowProduct_xz _ _ _).2.trans (hτ a b (by dsimp [b]; omega))
   let X : Fin (n - k) → Fin n → ZMod 2 := fun j i => (N' j).x (σ' i)
   let Z' : Fin (n - k) → Fin n → ZMod 2 := fun j i => (N' j).z (σ' i)
   refine ⟨N', hN'mem, hN'gen, σ', X, X, Z', Z', Z', Z', Z', hX, ?_, ?_,
