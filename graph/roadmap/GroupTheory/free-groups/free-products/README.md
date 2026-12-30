@@ -4,6 +4,7 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 
 - [Free products of residually finite groups are residually finite](free-product-residually-finite.md)
 - [Free product of monoids and groups](free-product.md)
+- [Normal form in a free product](normal-form-in-a-free-product.md)
 - [Rank of a finitely generated group](rank-of-a-finitely-generated-group.md)
 - [The two factors generate their free product](factors-generate-free-product.md)
 - [Upper bound on the number of generators of a free product](free-product-generator-upper-bound.md)
@@ -21,7 +22,6 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 
 ## In Mathlib
 
-- [the normal form for free products](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/CoprodI.lean#L592 "Monoid.CoprodI.Word.equiv")
 - [the normal form for amalgamated free products](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L553 "Monoid.PushoutI.NormalWord.equiv")
 - [the factors embed in an amalgamated free product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L583 "Monoid.PushoutI.of_injective")
 - [two factors of an amalgamated free product meet in the amalgamated subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L647 "Monoid.PushoutI.inf_of_range_eq_base_range")

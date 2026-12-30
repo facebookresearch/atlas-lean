@@ -10,11 +10,7 @@ Let $(G_\alpha)_{\alpha\in A}$ be a family of groups, let $G=\ast_{\alpha\in A}G
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that every nonidentity element of a free product has a unique reduced expression with nonidentity syllables from alternating factors (used without proof in Ribes and Steinberg, 2010, §4.1, citing R. C. Lyndon and P. E. Schupp, *Combinatorial group theory*, Springer, 1977, Chapter IV).
+- [Normal form in a free product](normal-form-in-a-free-product.md)
 
 ## Sources
 
