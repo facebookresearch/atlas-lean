@@ -57,8 +57,8 @@ private lemma sum_ite_val_lt (n e : ℕ) :
 private def decCol {n : ℕ} (c : Fin n → ℕ) (e : ℕ) : Fin n → ℕ :=
   fun j => c j - if j.val < e then 1 else 0
 
-/-- Every column with index below `e` has a positive sum, when `e` is bounded by
-the number of nonzero columns. -/
+/-- For nonincreasing column sums `c`, every column with index below `e` has a positive sum,
+when `e` is bounded by the number of nonzero columns. -/
 private lemma col_pos {n e : ℕ} (c : Fin n → ℕ) (hc : Antitone c)
     (hle : e ≤ ∑ j : Fin n, min 1 (c j)) (j : Fin n) (hj : j.val < e) : 1 ≤ c j := by
   by_contra h0
@@ -71,8 +71,8 @@ private lemma col_pos {n e : ℕ} (c : Fin n → ℕ) (hc : Antitone c)
   rw [sum_ite_val_lt] at hsum
   omega
 
-/-- The prefix inequality for `r` and `c` at `t + 1` gives the one at `t` for the tail rows and
-the decremented columns. -/
+/-- For nonincreasing row sums `r` and column sums `c`, the prefix inequality at `t + 1` gives the
+one at `t` for the tail rows and the decremented columns. -/
 private lemma preservation {m n : ℕ} (r : Fin (m + 1) → ℕ) (c : Fin n → ℕ)
     (hr : Antitone r) (hc : Antitone c) (t : ℕ)
     (hineq : prefixSum r (t + 1) ≤ ∑ j : Fin n, min (t + 1) (c j)) :
@@ -105,9 +105,9 @@ private lemma preservation {m n : ℕ} (r : Fin (m + 1) → ℕ) (c : Fin n → 
     rw [prefixSum_succ] at hineq
     omega
 
-/-- Sufficiency: the Gale–Ryser conditions imply a realizing matrix. The first row
-fills the first `r 0` columns; the other rows realize the decremented column sums, sorted into
-nonincreasing order. -/
+/-- Sufficiency: for nonincreasing `r` and `c`, the Gale–Ryser conditions imply a realizing
+matrix. The first row fills the first `r 0` columns; the other rows realize the decremented column
+sums, sorted into nonincreasing order. -/
 private lemma sufficiency (n : ℕ) : ∀ (m : ℕ) (r : Fin m → ℕ) (c : Fin n → ℕ),
     Antitone r → Antitone c →
     (∑ i, r i = ∑ j, c j ∧ ∀ k, k ≤ m → prefixSum r k ≤ ∑ j, min k (c j)) →
