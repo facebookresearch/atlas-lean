@@ -5,6 +5,9 @@ Let $C\subset\mathbb R^2$ be a simple smooth curve, meaning the image of a smoot
 ## Depends on
 
 - [Velocity of a plane curve](../hopf-s-umlaufsatz/velocity.md)
+- [Connected components of a planar set](../../../../../Analysis/complex-analysis/zeros-of-polynomials/lemniscates-of-polynomials/convexity-of-lemniscate-components-erdos-problem/components-in.md)
+- [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Proof depends on
 
