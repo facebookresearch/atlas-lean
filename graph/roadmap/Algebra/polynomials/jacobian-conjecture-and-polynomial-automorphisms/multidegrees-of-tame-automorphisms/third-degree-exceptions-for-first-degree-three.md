@@ -12,17 +12,16 @@ Thus the displayed set gives the excluded third degrees in the specified range $
 
 ## Depends on
 
-- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) and [Prime number](../../../../NumberTheory/primes-primality/prime-number.md), for the class of compositions and the hypothesis on $q$.
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md)
+- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md)
+- [Total degree of a multivariate polynomial](../../multivariate-polynomials-and-their-coefficients/total-degree-by-exponent-sums.md), for the three coordinates in order.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - Karaś, §1 (p. 1), for tameness and the ordered multidegree of a polynomial automorphism.
 
 ## Proof depends on
 
 - [Two prime coordinate degrees of a tame polynomial automorphism](prime-pair-criterion-for-tame-multidegrees.md) (Theorem 1, p. 1) identifies the admissible third degrees here with the elements of $3\mathbb Z_{\ge0}+q\mathbb Z_{\ge0}$ in the stated range.
-- Sylvester’s two-generator bound (Theorem 2, p. 2, as recalled by Karaś) and the residue classes modulo three in the proof of Theorem 6 (p. 4) determine which gaps occur at or above $q$.
-
-## Expansion
-
-Formalize Theorem 6 with the excluded set indexed up to $\lfloor q/3\rfloor$ and with $d=q$ included in the domain.
+- [Sylvester's coin theorem](../../../../NumberTheory/numerical-semigroups/sylvester-s-coin-theorem/sylvester-coin-theorem.md), for the number of gaps among all nonnegative integers with generators $3$ and $q$.
 
 ## Sources
 
