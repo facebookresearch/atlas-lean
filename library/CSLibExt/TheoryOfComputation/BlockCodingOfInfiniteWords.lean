@@ -54,10 +54,13 @@ inductive BlockLetter (α : Type*) where
   | zero : BlockLetter α
   deriving DecidableEq
 
-/-- The letter `0` is the default letter of `BlockLetter α`.
+/-- The letter `0` is the default letter of `BlockLetter α`. This default is a Lean choice, not
+the source's: Cslib's `ωSequence.flatten`, which `blockCoding` uses, needs an `Inhabited`
+instance.
 
-Source: [O. Finkel and M. Skrzypczak, *On the Expressive Power of Non-deterministic and
-Unambiguous Petri Nets over Infinite Words* (§4, p. 252)][finkel2021expressiveArxiv]. -/
+Source: only the letter `0` itself, a letter of the source's alphabet `Σ ∪ {A, B, 0}`, is from
+[O. Finkel and M. Skrzypczak, *On the Expressive Power of Non-deterministic and Unambiguous Petri
+Nets over Infinite Words* (§4, p. 252)][finkel2021expressiveArxiv]. -/
 instance instInhabitedBlockLetter {α : Type*} : Inhabited (BlockLetter α) :=
   ⟨BlockLetter.zero⟩
 
