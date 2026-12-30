@@ -22,14 +22,11 @@ A system is a finite list of words over the generators, the variables and their 
 ## Proof depends on
 
 - [In a wreath product with abelian base, a nontrivial base element has the base group as centralizer](centralizer-of-a-base-element-in-a-wreath-product.md), for case 1.
+- [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md), for the quotient by the base group (Lemma 3, §3.1, pp. 6–7 of the source).
 - [Interpretability by equations reduces one Diophantine problem to another](e-interpretation-reduces-the-diophantine-problem.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), for case 2.
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), for case 2.
-
-## Expansion
-
-A good expansion adds a page, with this locator, for the lemma that the quotient of a group by a normal subgroup definable by equations is interpretable by equations in the group (Lemma 3, §3.1, pp. 6–7).
 
 ## Sources
 
