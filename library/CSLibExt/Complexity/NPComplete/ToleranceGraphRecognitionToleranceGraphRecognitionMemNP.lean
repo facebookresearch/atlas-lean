@@ -15,11 +15,10 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Real.Basic
 
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Analysis.Convex.RationalLinearFeasibilityBound
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.Linarith
@@ -33,9 +32,11 @@ real tolerance representations of graphs given by edge lists and their bitstring
 
 `MetaMathlibExt.Complexity.NPComplete.ToleranceGraphRecognition.toleranceGraphRecognition_mem_NP`
 proves membership in NP. A finite system of linear comparisons gives a short rational
-representation, whose denominators can be cleared. Every yes-instance has a certificate listing integer coordinates only
-for vertices incident to an edge. The verifier checks edge coverage and every pair of listed
-vertices using polynomial-time decoding, list scans, comparisons, and binary addition.
+representation, whose denominators can be cleared. Every yes-instance has a certificate listing
+integer coordinates only for vertices incident to an edge. The verifier works on the decoded
+instance and certificate (`Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw`). It checks that
+the edge list is well formed, edge coverage and every pair of listed vertices using list scans,
+comparisons, and binary addition.
 -/
 
 @[expose] public section
@@ -352,7 +353,8 @@ private theorem integer_representation {V : Type} [Fintype V] (G : SimpleGraph V
     refine ⟨?_, ?_, ?_⟩
     all_goals simpa [I, Fintype.card_option, Fintype.card_prod] using hNsize (some (_, v))
 
-open GraphColoring.Verification (Rec)
+/-- A certificate row `(v, l, r, t)`: a vertex, the endpoints of its interval and its tolerance. -/
+private abbrev Rec := ℕ × ℕ × ℕ × ℕ
 
 private def enough (a b : Rec) (t : ℕ) : Bool :=
   decide (t + a.2.1 ≤ a.2.2.1) && decide (t + b.2.1 ≤ a.2.2.1) &&
@@ -530,298 +532,49 @@ private theorem check_complete {i : ToleranceGraphRecognitionInstance} (hw : Wel
     exact ⟨v.val.isLt, (hsz (toS v)).1.trans hbudget,
       (hsz (toS v)).2.1.trans hbudget, (hsz (toS v)).2.2.trans hbudget⟩
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
+/-! ### Membership in NP -/
 
-private def readRow (x : List Bool) : Rec :=
-  let lr := afterFrame x
-  let rt := afterFrame lr
-  (decodeNat (firstFrame x), decodeNat (firstFrame lr),
-    decodeNat (firstFrame rt), decodeNat (afterFrame rt))
+open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding
+open FrameLoop (PolyDecodable polyDecodable_nat polyDecodable_prod polyDecodable_list)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le
+  length_le_length_bitEncode)
 
-private def edgeRaw (p e : List Bool) : Bool :=
-  let u := decodeNat (firstFrame p)
-  let v := decodeNat (afterFrame p)
-  let a := decodeNat (firstFrame e)
-  let b := decodeNat (afterFrame e)
-  (u == a && v == b) || (u == b && v == a)
+/-- The verifier on a decoded instance `z.1` and decoded certificate rows `z.2`: it accepts when the
+instance is well formed and `check` accepts its edge list with the rows. -/
+private def accept (z : ToleranceGraphRecognitionInstance × List Rec) : Bool :=
+  decide z.1.2.Nodup && (z.1.2.all fun e => decide (e.1 < z.1.1) && decide (e.2 < z.1.1) &&
+    !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ z.1.2)) && check z.1.2 z.2
 
-private def keyRaw (v x : List Bool) : Bool :=
-  decodeNat v == (readRow x).1
+private theorem accept_iff {i : ToleranceGraphRecognitionInstance} {R : List Rec} :
+    accept (i, R) = true ↔ WellFormed i ∧ check i.2 R = true := by
+  simp [accept, WellFormed, and_assoc]
 
-private def coverRaw (R e : List Bool) : Bool :=
-  anyF keyRaw (firstFrame e) R && anyF keyRaw (afterFrame e) R
+attribute [local fun_prop] BinaryNatGcd.le2
 
-private def compareRaw (c y : List Bool) : Bool :=
-  let x := afterFrame c
-  let a := readRow x
-  let b := readRow y
-  let endpoints := delimit (firstFrame x) ++ firstFrame y
-  a.1 == b.1 || (anyF edgeRaw endpoints (firstFrame c) == related a b)
+private theorem polyRaw_accept : PolyRaw accept := by
+  delta accept check good compatible related enough edge covered
+  simp only [beq_eq_decide, ← List.dedup_eq_self]
+  fun_prop
 
-private def checkRaw (E R : List Bool) : Bool :=
-  allF coverRaw R E &&
-    allF (fun c x => good (readRow x) &&
-      allF compareRaw (delimit (firstFrame c) ++ x) (afterFrame c)) (delimit E ++ R) R
-
-private def coloringInput (x : List Bool) : List Bool :=
-  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)
-
-private def verifyCertificate (q : List Bool × List Bool) : Bool :=
-  let input := q.1
-  let colors := firstFrame q.2
-  let coordinates := afterFrame q.2
-  (bitDecode (α := ToleranceGraphRecognitionInstance) input).isSome &&
-    GraphColoring.Verification.gcCheck (coloringInput input) colors &&
-    (bitDecode (α := List Rec) coordinates).isSome && checkRaw (afterFrame input) coordinates
-
-private theorem readRow_eq {x : List Bool} {a : Rec} (h : bitDecode x = some a) :
-    readRow x = a := by
-  obtain ⟨h0, h1⟩ := decode_pair_fields h
-  obtain ⟨h2, h3⟩ := decode_pair_fields h1
-  obtain ⟨h4, h5⟩ := decode_pair_fields h3
-  exact Prod.ext (Option.some.inj h0)
-    (Prod.ext (Option.some.inj h2) (Prod.ext (Option.some.inj h4) (Option.some.inj h5)))
-
-private theorem checkRaw_eq {E R : List Bool} {es : List (ℕ × ℕ)} {rs : List Rec}
-    (he : bitDecode E = some es) (hr : bitDecode R = some rs) :
-    checkRaw E R = check es rs := by
-  unfold checkRaw check
-  congr 1
-  · refine allF_decode he fun e a ha => ?_
-    obtain ⟨h1, h2⟩ := decode_pair_fields ha
-    unfold coverRaw covered
-    congr 1
-    · refine anyF_decode hr fun x b hb => ?_
-      simp only [keyRaw, readRow_eq hb, Option.some.inj h1]
-      rw [Bool.eq_iff_iff]
-      simp only [beq_iff_eq]
-      exact eq_comm
-    · refine anyF_decode hr fun x b hb => ?_
-      simp only [keyRaw, readRow_eq hb, Option.some.inj h2]
-      rw [Bool.eq_iff_iff]
-      simp only [beq_iff_eq]
-      exact eq_comm
-  · refine allF_decode hr fun x a ha => ?_
-    simp only [firstFrame_delimit, afterFrame_delimit, readRow_eq ha]
-    congr 1
-    refine allF_decode hr fun y b hb => ?_
-    simp only [compareRaw, afterFrame_delimit, firstFrame_delimit, readRow_eq ha, readRow_eq hb,
-      compatible]
-    congr 1
-    congr 1
-    refine anyF_decode he fun e p hp => ?_
-    obtain ⟨h1, h2⟩ := decode_pair_fields hp
-    obtain ⟨ha1, -⟩ := decode_pair_fields ha
-    obtain ⟨hb1, -⟩ := decode_pair_fields hb
-    simp only [edgeRaw, firstFrame_delimit, afterFrame_delimit,
-      Option.some.inj h1, Option.some.inj h2, Option.some.inj ha1, Option.some.inj hb1]
-    rw [Bool.eq_iff_iff]
-    simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq]
-    simp only [eq_comm, and_comm]
-
-private theorem polyLe {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun x => decide (decodeNat (a x) ≤ decodeNat (b x)) := by
-  simpa only [← decide_not, not_lt, Function.comp_apply] using polyNotB (polyNatLt hb ha)
-
-private theorem polyEnough {a b t : List Bool → List Bool}
-    (ha : IsPolyTime a) (hb : IsPolyTime b) (ht : IsPolyTime t) :
-    IsPolyTime fun x => enough (readRow (a x)) (readRow (b x)) (decodeNat (t x)) := by
-  have hal := ha.comp (polyAfterFrame.comp polyFirstFrame)
-  have hbl := hb.comp (polyAfterFrame.comp polyFirstFrame)
-  have har := ha.comp ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  have hbr := hb.comp ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  have has := polyEncodeAdd ht hal
-  have hbs := polyEncodeAdd ht hbl
-  have h := combine Bool.and
-    (combine Bool.and (combine Bool.and (polyLe has har) (polyLe hbs har)) (polyLe has hbr))
-    (polyLe hbs hbr)
-  convert h using 1
-  funext x
-  delta enough readRow
-  simp only [decode_encodeNat, Function.comp_apply]
-
-private theorem polyRelated {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun x => related (readRow (a x)) (readRow (b x)) :=
-  combine Bool.or
-    (polyEnough ha hb (ha.comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)))
-    (polyEnough ha hb (hb.comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)))
-
-private theorem polyCheckRaw {E R : List Bool → List Bool} (he : IsPolyTime E) (hr : IsPolyTime R) :
-    IsPolyTime fun x => checkRaw (E x) (R x) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have key : IsPolyTime fun s => keyRaw (firstFrame s) (afterFrame s) := polyNatEq f (g.comp f)
-  have cover : IsPolyTime fun s => coverRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyAnyF key (g.comp f) f) (polyAnyF key (g.comp g) f)
-  have e : IsPolyTime fun s => edgeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (f.comp f) (g.comp f)) (polyNatEq (f.comp g) (g.comp g)))
-      (combine Bool.and (polyNatEq (f.comp f) (g.comp g)) (polyNatEq (f.comp g) (g.comp f)))
-  have x := f.comp g
-  have cmp : IsPolyTime fun s => compareRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (x.comp f) (g.comp f))
-      (combine (· == ·) (polyAnyF e (polyPack (x.comp f) (g.comp f)) (f.comp f))
-        (polyRelated x g))
-  have ok : IsPolyTime fun s => good (readRow (afterFrame s)) :=
-    combine Bool.and (polyLe ((g.comp g).comp f) (((g.comp g).comp g).comp f))
-      (polyNatLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [])
-        (((g.comp g).comp g).comp g))
-  have row : IsPolyTime fun s => good (readRow (afterFrame s)) &&
-      allF compareRaw (delimit (firstFrame (firstFrame s)) ++ afterFrame s)
-        (afterFrame (firstFrame s)) :=
-    combine Bool.and ok (polyAllF cmp (polyPack (f.comp f) g) (f.comp g))
-  exact combine Bool.and (polyAllF cover hr he) (polyAllF row (polyPack he hr) hr)
-
-private theorem polyVerify : IsPolyTime verifyCertificate := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have inst := polyDecodable_prod polyDecodable_nat (polyDecodable_list pair)
-  have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat pair))
-  have ci : IsPolyTime coloringInput :=
-    polyPack polyFirstFrame (polyPack polyAfterFrame polyFirstFrame)
-  have gc := (StreamScan.polyPair (x.comp ci) (w.comp polyFirstFrame)).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have raw := combine Bool.and (combine Bool.and (combine Bool.and (inst _ x) gc)
-    (rows _ (w.comp polyAfterFrame))) (polyCheckRaw (x.comp polyAfterFrame) (w.comp polyAfterFrame))
-  refine polyFromRaw raw fun ⟨a, b⟩ => ?_
-  have he : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verifyCertificate]
-
-private theorem coloringInput_decode {x : List Bool} {i : ToleranceGraphRecognitionInstance}
-    (hx : bitDecode x = some i) :
-    bitDecode (α := GraphColoring.GraphColoringInstance) (coloringInput x) =
-      some (i.1, i.2, i.1) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [coloringInput,
-    Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    hn, he, Option.bind_some, Option.map_some]
-
-private theorem verify_sound {x w : List Bool} {i : ToleranceGraphRecognitionInstance}
-    (hx : bitDecode x = some i) (hv : verifyCertificate (x, w) = true) :
-    WellFormed i ∧ ToleranceGraphRecognitionFeasible i := by
-  simp only [verifyCertificate, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true] at hv
-  obtain ⟨⟨hg, hr⟩, hc⟩ := hv
-  unfold GraphColoring.Verification.gcCheck at hg
-  rw [coloringInput_decode hx] at hg
-  cases hd : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with
-  | none => simp [hd] at hg
-  | some C =>
-      simp only [hd] at hg
-      cases hR : bitDecode (α := List Rec) (afterFrame w) with
-      | none => simp [hR] at hr
-      | some R =>
-          have hh := checkRaw_eq (decode_pair_fields hx).2 hR
-          rw [hh] at hc
-          exact ⟨(GraphColoring.Verification.sound hg).1, check_sound hc⟩
-
-private theorem verify_complete {x : List Bool} {i : ToleranceGraphRecognitionInstance}
-    {C : List (ℕ × ℕ)} {R : List Rec} (hx : bitDecode x = some i)
-    (hg : GraphColoring.Verification.ok i.1 i.1 i.2 C = true) (hc : check i.2 R = true) :
-    verifyCertificate (x, bitEncode (C, R)) = true := by
-  have hw : bitEncode (C, R) = delimit (bitEncode C) ++ bitEncode R := rfl
-  simp only [verifyCertificate, hw, firstFrame_delimit, afterFrame_delimit, hx, Option.isSome_some,
-    bitDecode_bitEncode, GraphColoring.Verification.gcCheck, coloringInput_decode hx,
-    checkRaw_eq (decode_pair_fields hx).2 (bitDecode_bitEncode R), hg, hc, Bool.and_self]
-
-private theorem budget_bound {k n : ℕ} (hk : k ≤ 2 * n) :
-    budget k ≤ 300000000 * (n + 1) ^ 9 := by
-  let z := n + 1
-  have hz : 1 ≤ z := by dsimp [z]; omega
-  have h4 : z ≤ z ^ 4 := by
-    calc z = z ^ 1 := by simp
-      _ ≤ z ^ 4 := Nat.pow_le_pow_right hz (by decide)
-  have h4' : 1 ≤ z ^ 4 := Nat.one_le_pow _ _ hz
-  have h9 : 1 ≤ z ^ 9 := Nat.one_le_pow _ _ hz
-  have h1 : 3 * k + 1 ≤ 7 * z := by dsimp [z]; omega
-  have h2 : 3 * k + 2 ≤ 8 * z := by dsimp [z]; omega
-  have hbig : 3 * k + 1 + 2 * ((3 * k + 1) ^ 4 + 1) + 5 ≤ 5000 * z ^ 4 := by
-    calc 3 * k + 1 + 2 * ((3 * k + 1) ^ 4 + 1) + 5 ≤
-          7 * z + 2 * ((7 * z) ^ 4 + 1) + 5 := by gcongr
-      _ ≤ 5000 * z ^ 4 := by rw [mul_pow]; norm_num; omega
-  have he : 8 * z * (5000 * z ^ 4) ^ 2 = 200000000 * z ^ 9 := by ring
-  calc budget k ≤ 8 * z * (5000 * z ^ 4) ^ 2 + 1 := by unfold budget; gcongr
-    _ = 200000000 * z ^ 9 + 1 := by rw [he]
-    _ ≤ 300000000 * z ^ 9 := by omega
-
-private theorem row_length (a : Rec) : (bitEncode a).length =
-    2 * a.1.size + 2 * a.2.1.size + 2 * a.2.2.1.size + a.2.2.2.size + 3 := by
-  change (delimit (bitEncode a.1) ++
-    (delimit (bitEncode a.2.1) ++ (delimit (bitEncode a.2.2.1) ++ bitEncode a.2.2.2))).length = _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  omega
-
-private theorem certificate_bound {x : List Bool} {i : ToleranceGraphRecognitionInstance}
-    {C : List (ℕ × ℕ)} {R : List Rec} (hx : bitDecode x = some i)
-    (hC : C.length = i.2.length) (hCs : ∀ c ∈ C, c.1 < 2 * i.2.length ∧ c.2 < 2 * i.2.length)
+/-- Let the encoding of the instance `i` have length `L`. If `R` has at most twice as many rows as
+`i` has edges, and in every row the vertex is below the vertex count of `i` and the three
+coordinates have at most `budget (2 * i.2.length)` bits, then the encoding of `R` has length at most
+`2 * L * (2 * (L + 5 * budget (2 * L) + 3) + 1)`. -/
+private theorem certificate_bound {i : ToleranceGraphRecognitionInstance} {R : List Rec}
     (hR : R.length ≤ 2 * i.2.length)
     (hRs : ∀ a ∈ R, a.1 < i.1 ∧ a.2.1.size ≤ budget (2 * i.2.length) ∧
-      a.2.2.1.size ≤ budget (2 * i.2.length) ∧ a.2.2.2.size ≤ budget (2 * i.2.length)) :
-    (bitEncode (C, R)).length ≤ 1000000000000 * (x.length + 1) ^ 10 := by
-  have hm := decoded_snd_list_length_le hx
-  have hn : i.1.size ≤ x.length + 1 := by
-    obtain ⟨p, r, hpr, hp, -⟩ := decoded_pair_parts hx
-    have hs : i.1.size ≤ p.length + 1 := by
-      rw [← (Option.some.inj hp : decodeNat p = i.1), ← BinaryNatEncoding.length_encodeNat,
-        ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-      exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    have hl : p.length ≤ x.length := by rw [hpr, List.length_append, length_delimit]; omega
-    omega
-  have hb := budget_bound (Nat.mul_le_mul_left 2 hm)
-  let z := x.length + 1
-  have hz : 1 ≤ z := by dsimp [z]; omega
-  have hrow : ∀ a ∈ R, (bitEncode a).length ≤ 2 * z + 5 * (300000000 * z ^ 9) + 3 := by
-    intro a ha
-    have hf := hRs a ha
-    have hsize : a.1.size ≤ i.1.size :=
-      Nat.size_le.mpr (hf.1.trans (Nat.size_le.mp (le_refl i.1.size)))
-    rw [row_length]
-    dsimp [z] at *
-    omega
-  have rows_length : ∀ L : List Rec,
-      (∀ a ∈ L, (bitEncode a).length ≤ 2 * z + 5 * (300000000 * z ^ 9) + 3) →
-      (bitEncode L).length ≤ L.length * (4 * z + 10 * (300000000 * z ^ 9) + 7) := by
-    intro L
-    induction L with
-    | nil => intro _; change 0 ≤ _; exact Nat.zero_le _
-    | cons a L ih =>
-      intro hL
-      have ht := ih fun b hb => hL b (by simp [hb])
-      have ha := hL a (by simp)
-      change (delimit (bitEncode a) ++ bitEncode L).length ≤ _
-      rw [List.length_append, length_delimit, List.length_cons]
-      have he : (L.length + 1) * (4 * z + 10 * (300000000 * z ^ 9) + 7) =
-          L.length * (4 * z + 10 * (300000000 * z ^ 9) + 7) +
-            (4 * z + 10 * (300000000 * z ^ 9) + 7) := by ring
-      rw [he]
-      omega
-  have hrows := rows_length R hrow
-  have hcolors := GraphColoring.Verification.witness_length_le C (2 * i.2.length) hCs
-  have hcolors' : (bitEncode C).length ≤ 15 * z ^ 2 := by
-    rw [hC] at hcolors
-    have he : i.2.length * (6 * (2 * i.2.length) + 3) ≤ 15 * z ^ 2 := by
-      dsimp [z]
-      nlinarith
-    exact hcolors.trans he
-  have hl : R.length ≤ 2 * z := hR.trans (by dsimp [z]; omega)
-  have hrows' := hrows.trans (Nat.mul_le_mul_right _ hl)
-  have he : 2 * z * (4 * z + 10 * (300000000 * z ^ 9) + 7) =
-      6000000000 * z ^ 10 + 8 * z ^ 2 + 14 * z := by ring
-  rw [he] at hrows'
-  have h1 : z ≤ z ^ 10 := by
-    calc z = z ^ 1 := by simp
-      _ ≤ z ^ 10 := Nat.pow_le_pow_right hz (by decide)
-  have h2 : z ^ 2 ≤ z ^ 10 := Nat.pow_le_pow_right hz (by decide)
-  have h0 : 1 ≤ z ^ 10 := Nat.one_le_pow _ _ hz
-  change (delimit (bitEncode C) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit]
-  change _ ≤ 1000000000000 * z ^ 10
+      a.2.2.1.size ≤ budget (2 * i.2.length) ∧ a.2.2.2.size ≤ budget (2 * i.2.length))
+    {L : ℕ} (hL : (bitEncode i).length = L) :
+    (bitEncode R).length ≤ 2 * L * (2 * (L + 5 * budget (2 * L) + 3) + 1) := by
+  rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hL
+  have hm := length_le_length_bitEncode i.2
+  have hb : budget (2 * i.2.length) ≤ budget (2 * L) := by
+    unfold budget
+    gcongr <;> omega
+  refine (length_bitEncode_list_le fun a ha => ?_).trans (Nat.mul_le_mul_right _ (by omega))
+  obtain ⟨h, h₁, h₂, h₃⟩ := hRs a ha
+  have hs := Nat.size_le_size h.le
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
 /-- **TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
@@ -831,24 +584,26 @@ For membership: Hayward and Shamir (2004), as Mertzios, Sau and Zaks (2011), Sec
 public theorem toleranceGraphRecognition_mem_NP :
     toleranceGraphRecognitionDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 1000000000000 * (Polynomial.X + 1) ^ 10,
-    verifyCertificate, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ToleranceGraphRecognitionInstance) x with
-  | none => simp [toleranceGraphRecognitionDec, hx, verifyCertificate]
-  | some i =>
-      simp only [toleranceGraphRecognitionDec, hx, decide_eq_true_eq,
-        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-        Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-      constructor
-      · rintro ⟨hw, hf⟩
-        obtain ⟨R, hc, hR, hRs⟩ := check_complete hw hf
-        have hcol : GraphColoring.GraphColoringFeasible (i.1, i.2, i.1) := by
-          simpa only [GraphColoring.GraphColoringFeasible, Fintype.card_fin] using
-            (GraphColoring.Graph (i.1, i.2, i.1)).colorable_of_fintype
-        obtain ⟨C, hg, hC, hCs⟩ := GraphColoring.Verification.complete hw hcol
-        exact ⟨bitEncode (C, R), certificate_bound hx hC hCs hR hRs,
-          verify_complete hx hg hc⟩
-      · rintro ⟨w, -, hv⟩
-        exact verify_sound hx hv
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have hi : PolyCanonical ToleranceGraphRecognitionInstance :=
+    polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn hn))
+  have di : PolyDecodable ToleranceGraphRecognitionInstance :=
+    polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn))
+  have hr : PolyCanonical (List Rec) := polyCanonical_list
+    (polyCanonical_prod hn (polyCanonical_prod hn (polyCanonical_prod hn hn)))
+  have dr : PolyDecodable (List Rec) := polyDecodable_list
+    (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dn dn)))
+  let k : Polynomial ℕ := 2 * Polynomial.X
+  let b : Polynomial ℕ := (3 * k + 2) * (3 * k + 1 + 2 * ((3 * k + 1) ^ 4 + 1) + 5) ^ 2 + 1
+  refine mem_NP_of_polyRaw hi di hr dr
+    (P := fun i => WellFormed i ∧ ToleranceGraphRecognitionFeasible i) (fun x => ?_) polyRaw_accept
+    (fun _ _ h => (accept_iff.mp h).imp_right check_sound)
+    (k * (2 * (Polynomial.X + 5 * b + 3) + 1)) fun i ⟨hw, hf⟩ => ?_
+  · cases h : bitDecode (α := ToleranceGraphRecognitionInstance) x <;>
+      simp [toleranceGraphRecognitionDec, h]
+  · obtain ⟨R, hc, hR, hRs⟩ := check_complete hw hf
+    refine ⟨R, accept_iff.mpr ⟨hw, hc⟩, ?_⟩
+    simpa [k, b, budget] using certificate_bound hR hRs rfl
 
 end MetaMathlibExt.Complexity.NPComplete.ToleranceGraphRecognition
