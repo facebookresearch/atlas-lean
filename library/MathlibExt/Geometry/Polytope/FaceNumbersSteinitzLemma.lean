@@ -300,8 +300,7 @@ private theorem extreme_halfspaces {ι : Type*} [Finite ι]
         exact ((hsub.continuousAt.eventually_lt continuousAt_const hm).and
           (hadd.continuousAt.eventually_lt continuousAt_const hp)).mono
           (fun _ h => ⟨h.1.le, h.2.le⟩)
-    have ht : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
-    obtain ⟨t, hh, hpos⟩ := ((hnear.filter_mono nhdsWithin_le_nhds).and ht).exists
+    obtain ⟨t, hpos, hh⟩ := hnear.exists_gt
     have h := he (x - t • v) (fun i => (hh i).1) (x + t • v) (fun i => (hh i).2)
       (mem_openSegment_sub_add x (t • v))
     have hz : t • v = 0 := by simpa using (sub_eq_self.mp h)
@@ -468,24 +467,13 @@ private theorem extreme_polar_iff {s : Finset Space} {y : Space}
   have hspan : y ∈ (polarSet (hull s)).extremePoints ℝ ↔ Submodule.span ℝ B = ⊤ := by
     rw [polar_hull, extreme_halfspaces]
     refine ⟨fun ⟨_, hv⟩ => ?_, fun h => ⟨polar_hull s ▸ hy, ?_⟩⟩
-    · by_contra hn
-      obtain ⟨x, -, hx⟩ := Set.not_subset.mp
-        (show ¬ (⊤ : Submodule ℝ Space) ≤ Submodule.span ℝ B from fun h => hn (top_unique h))
-      obtain ⟨l, hl, hk⟩ := Submodule.exists_le_ker_of_notMem hx
-      let v := (toDual ℝ Space).symm l.toContinuousLinearMap
-      have hv0 := hv v (fun i hi => by
-        have hiB : (i : Space) ∈ B := ⟨⟨subset_convexHull ℝ _ i.property, by
-          simpa only [innerSL_apply_apply, real_inner_comm y (i : Space)] using hi⟩, i.property⟩
-        have hiK := hk (Submodule.subset_span hiB)
-        change l (i : Space) = 0 at hiK
-        rw [innerSL_apply_apply, real_inner_comm v (i : Space)]
-        change inner ℝ ((toDual ℝ Space).symm l.toContinuousLinearMap) (i : Space) = 0
-        rwa [toDual_symm_apply])
-      apply hl
-      change l.toContinuousLinearMap x = 0
-      rw [← toDual_symm_apply]
-      change inner ℝ v x = 0
-      rw [hv0, inner_zero_left]
+    · rw [← Submodule.orthogonal_eq_bot_iff, Submodule.eq_bot_iff]
+      intro v hvB
+      apply hv v
+      intro i hi
+      have hiB : (i : Space) ∈ B := ⟨⟨subset_convexHull ℝ _ i.property, by
+        simpa only [innerSL_apply_apply, real_inner_comm y (i : Space)] using hi⟩, i.property⟩
+      exact Submodule.inner_right_of_mem_orthogonal (Submodule.subset_span hiB) hvB
     · intro v hv
       have hker : Submodule.span ℝ B ≤ (innerSL ℝ v).toLinearMap.ker := by
         rw [Submodule.span_le]
@@ -519,26 +507,30 @@ private theorem extreme_polar_iff {s : Finset Space} {y : Space}
     simp [finrank_euclideanSpace]
 
 
-private theorem support_positive {P : Set Space} (hP : (0 : Space) ∈ interior P)
-    {l : StrongDual ℝ Space} (hl : l ≠ 0) : ∃ x ∈ P, 0 < l x := by
-  let v := (toDual ℝ Space).symm l
-  have hv : v ≠ 0 := by
-    intro he
-    apply hl
-    apply (toDual ℝ Space).symm.injective
-    change v = (toDual ℝ Space).symm 0
-    rw [map_zero]
-    exact he
-  have hpos : 0 < l v := by
-    rw [← toDual_symm_apply]
-    exact real_inner_self_pos.mpr hv
-  have hcont : Continuous (fun t : ℝ => t • v) := by fun_prop
-  have hnear : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), t • v ∈ P := by
-    have hh : P ∈ 𝓝 ((0 : ℝ) • v) := by simpa using mem_interior_iff_mem_nhds.mp hP
-    exact hcont.continuousAt hh
-  have ht : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
-  obtain ⟨t, htP, ht0⟩ := ((hnear.filter_mono nhdsWithin_le_nhds).and ht).exists
-  exact ⟨t • v, htP, by simpa [map_smul] using mul_pos ht0 hpos⟩
+/-- If the convex hull of a finite set in $\mathbb{R}^3$ has nonempty interior and $F$ is a
+nonempty two-dimensional exposed face, some continuous linear functional attains its maximum
+on the hull exactly on $F$ and is strictly below that maximum throughout the interior. -/
+private theorem facet_support {s : Finset Space} (hs : (interior (hull s)).Nonempty)
+    {F : Set Space} (hF : F ∈ facesOfDim s 2) :
+    ∃ (l : StrongDual ℝ Space) (c : ℝ), (∀ x ∈ hull s, l x ≤ c) ∧
+      F = {x ∈ hull s | l x = c} ∧ ∀ x ∈ interior (hull s), l x < c := by
+  obtain ⟨l, hl⟩ := hF.1 hF.2.1
+  obtain ⟨p, hp⟩ := hF.2.1
+  have hmax : ∀ x ∈ hull s, l x ≤ l p := (hl ▸ hp).2
+  have hl0 : l ≠ 0 := by
+    rintro rfl
+    have he : F = hull s := by simpa using hl
+    have hd : faceDim (hull s) = 2 := he ▸ hF.2.2
+    exact absurd (hd.symm.trans (full_dim hs)) (by norm_num)
+  refine ⟨l, l p, hmax, ?_, ?_⟩
+  · ext x
+    rw [hl]
+    exact ⟨fun ⟨hx, hm⟩ => ⟨hx, (hmax x hx).antisymm (hm p (hF.1.subset hp))⟩,
+      fun ⟨hx, he⟩ => ⟨hx, he ▸ hmax⟩⟩
+  · intro x hx
+    obtain ⟨_, hlt, y, hy, rfl⟩ := Eventually.exists_gt
+      ((l.isOpenMap_of_ne_zero hl0).image_mem_nhds (mem_interior_iff_mem_nhds.mp hx))
+    exact hlt.trans_le (hmax y hy)
 
 private theorem polar_vertex_count {s : Finset Space} (h : (0 : Space) ∈ interior (hull s)) :
     ((polarSet (hull s)).extremePoints ℝ).ncard = faceNumber s 2 := by
@@ -559,35 +551,19 @@ private theorem polar_vertex_count {s : Finset Space} (h : (0 : Space) ∈ inter
       exact hmem'.2
     rw [map_sub, hi, hz', sub_self]
   · rintro F hF
-    obtain ⟨x, hx⟩ := hF.2.1
-    obtain ⟨l, hl⟩ := hF.1 hF.2.1
-    have hmax : ∀ z ∈ hull s, l z ≤ l x := (hl ▸ hx).2
-    have hl0 : l ≠ 0 := by
-      rintro rfl
-      have hf : F = hull s := by simpa using hl
-      have he := hF.2.2
-      change faceDim F = 2 at he
-      rw [hf] at he
-      have := full_dim ⟨0, h⟩
-      change faceDim (hull s) = 3 at this
-      omega
-    obtain ⟨z, hz, hzpos⟩ := support_positive h hl0
-    have hpos : 0 < l x := hzpos.trans_le (hmax z hz)
-    let y := (l x)⁻¹ • (toDual ℝ Space).symm l
-    have hval (w : Space) : inner ℝ y w = l w / l x := by
+    obtain ⟨l, c, hmax, hl, hstrict⟩ := facet_support ⟨0, h⟩ hF
+    have hpos : 0 < c := by simpa using hstrict 0 h
+    let y := c⁻¹ • (toDual ℝ Space).symm l
+    have hval (w : Space) : inner ℝ y w = l w / c := by
       simp [y, real_inner_smul_left, toDual_symm_apply, div_eq_mul_inv, mul_comm]
     have hy : y ∈ polarSet (hull s) := by
       intro w hw
       rw [real_inner_comm y w, hval, div_le_iff₀ hpos, one_mul]
       exact hmax w hw
     have hS : supportingSlice s y = F := by
-      ext w
       rw [hl]
-      change (w ∈ hull s ∧ inner ℝ y w = 1) ↔
-        (w ∈ hull s ∧ ∀ u ∈ hull s, l u ≤ l w)
-      rw [hval, div_eq_iff hpos.ne', one_mul]
-      exact ⟨fun ⟨hw, hwx⟩ => ⟨hw, hwx ▸ hmax⟩, fun ⟨hw, hwm⟩ =>
-        ⟨hw, (hmax w hw).antisymm (hwm x (hF.1.subset hx))⟩⟩
+      ext w
+      simp only [supportingSlice, mem_ofPred_eq, hval, div_eq_iff hpos.ne', one_mul]
     exact ⟨y, (extreme_polar_iff hy).mpr (hS.symm ▸ hF), hS⟩
 
 private theorem polar_realization {s : Finset Space} (h : (0 : Space) ∈ interior (hull s)) :
@@ -692,10 +668,7 @@ private theorem dim_ker {l : StrongDual ℝ Space} (hl : l ≠ 0) :
     Module.finrank ℝ l.toLinearMap.ker = 2 := by
   have hmap : l.toLinearMap ≠ 0 := fun h => hl (ContinuousLinearMap.ext fun x =>
     DFunLike.congr_fun h x)
-  have h := l.toLinearMap.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr (LinearMap.surjective_of_ne_zero hmap),
-    finrank_top, Module.finrank_self, finrank_euclideanSpace, Fintype.card_fin] at h
-  omega
+  simpa [finrank_euclideanSpace] using Module.Dual.finrank_ker_add_one_of_ne_zero hmap
 
 private theorem slice_dim_of_strict {ι : Type*} [Finite ι] {l : ι → StrongDual ℝ Space}
     {b : ι → ℝ} {i : ι} (hl : l i ≠ 0) {x : Space} (hx : l i x = b i)
@@ -728,8 +701,7 @@ private theorem slice_dim_of_strict {ι : Type*} [Finite ι] {l : ι → StrongD
         filter_upwards [he] with t ht
         change l i v = 0 at hv
         exact ⟨ht, by simp [map_smul, hx, hv]⟩
-      have hpos : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
-      obtain ⟨t, htF, ht⟩ := ((hnear.filter_mono nhdsWithin_le_nhds).and hpos).exists
+      obtain ⟨t, ht, htF⟩ := hnear.exists_gt
       have hv' := AffineSubspace.vsub_mem_direction
         (mem_affineSpan ℝ htF) (mem_affineSpan ℝ hxF)
       change x + t • v - x ∈ _ at hv'
@@ -747,41 +719,13 @@ private theorem facet_is_slice {ι : Type*} [Finite ι] {s : Finset Space}
     ∃ i, F = {x ∈ halfspaces l b | l i x = b i} := by
   classical
   let := Fintype.ofFinite ι
+  have hnint : ∀ x ∈ F, x ∉ interior (halfspaces l b) := by
+    obtain ⟨g, c, -, hg, hstrict⟩ := facet_support hfull hF
+    rw [← hs, hg]
+    exact fun x hx hx' => (hstrict x hx').ne hx.2
   obtain ⟨hf, ⟨p, hp⟩, hd⟩ := hF
   have hsub (x) (hx : x ∈ F) : x ∈ halfspaces l b := hs ▸ hf.subset hx
   have hconv := hf.convex (convex_convexHull ℝ _)
-  have hnint : ∀ x ∈ F, x ∉ interior (halfspaces l b) := by
-    intro x hx hx'
-    obtain ⟨g, hg⟩ := hf ⟨x, hx⟩
-    let a := (toDual ℝ Space).symm g
-    have hg0 : g ≠ 0 := by
-      rintro rfl
-      have he : F = hull s := by simpa using hg
-      change faceDim F = 2 at hd
-      rw [he] at hd
-      have hdim := full_dim hfull
-      change faceDim (hull s) = 3 at hdim
-      omega
-    have hpos : 0 < g a := by
-      rw [← toDual_symm_apply]
-      apply real_inner_self_pos.mpr
-      intro ha
-      apply hg0
-      apply (toDual ℝ Space).symm.injective
-      change a = (toDual ℝ Space).symm 0
-      rw [map_zero]
-      exact ha
-    have hcont : Continuous (fun t : ℝ => x + t • a) := by fun_prop
-    have hxnh : halfspaces l b ∈ 𝓝 (x + (0 : ℝ) • a) := by
-      simpa using mem_interior_iff_mem_nhds.mp hx'
-    have hnear : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), x + t • a ∈ halfspaces l b :=
-      hcont.continuousAt hxnh
-    have ht : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
-    obtain ⟨t, htP, ht0⟩ := ((hnear.filter_mono nhdsWithin_le_nhds).and ht).exists
-    have htP' : x + t • a ∈ hull s := by rwa [hs]
-    have hle := (hg ▸ hx).2 (x + t • a) htP'
-    norm_num [map_smul] at hle
-    linarith [mul_pos ht0 hpos]
   have hactive : ∃ i, ∀ x ∈ F, l i x = b i := by
     by_contra! he
     have hstrict : ∀ i, ∃ x ∈ F, l i x < b i := by
