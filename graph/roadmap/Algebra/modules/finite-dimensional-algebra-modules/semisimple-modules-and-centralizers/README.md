@@ -5,6 +5,8 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 ## Submodules and simple types
 
 - [Choosing a complement from a specified family of simple submodules](choosing-a-complement-from-simple-summands.md)
+- [A simple submodule of a sum of simple submodules](simple-submodules-of-a-sum-of-simple-submodules.md)
+- [The isotypic components of a module are independent](independence-of-isotypic-components.md)
 - [Fully invariant submodules of a semisimple module](fully-invariant-submodules-and-isotypic-components.md)
 - [Block matrices for submodules of a semisimple representation](isotypic-blocks-of-a-submodule.md)
 - [Modules over a simple algebra are classified by their dimension](modules-over-a-simple-algebra-by-dimension.md)
