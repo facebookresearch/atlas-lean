@@ -7,24 +7,21 @@ Use indices $i,j,n=0,1,2,\ldots$. Let $k_n$ be complex numbers and suppose $|k_n
 - [Hilbert–Schmidt matrix](../../compact-and-fredholm/hilbert-schmidt-operators/is-hilbert-schmidt.md)
 - [Hilbert–Schmidt operator on ℓ²](../../compact-and-fredholm/hilbert-schmidt-operators/hs-operator.md)
 - [Hankel operator with absolutely summable symbol](../hankel-operators/hankel-operator.md)
-- [Matrix entries of the Hankel operator](../hankel-operators/hankel-operator-apply.md)
+- [Matrix entries of the Hankel operator](../hankel-operators/hankel-operator-apply.md), for $(H_kx)_i=\sum_jk_{i+j}x_j$ when $\sum_n|k_n|<\infty$, which identifies $K$ with $H_k$.
 
 ## Proof depends on
 
-- [Squared Hilbert–Schmidt norm of a matrix](../../compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq.md)
-- [Operator with Hilbert–Schmidt matrix is the operator of its matrix](../../compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md)
-- [Anti-diagonal slice of a sequence](../hankel-operators/hankel-slice-fun.md)
-
-The two further steps without separate pages are described under Expansion.
+- [A term of a nonnegative nonincreasing sequence, times its number of predecessors including itself, is at most the sum of the sequence](weighted-term-bound-for-a-nonincreasing-sequence.md), for $c_n\le C/(n+1)$.
+- [The squared Hilbert–Schmidt sum of a Hankel matrix is the sum of its squared symbol weighted by the anti-diagonal lengths](hilbert-schmidt-sum-of-a-hankel-matrix.md), for $\|K\|_{\mathrm{HS}}^2=\sum_n(n+1)|k_n|^2$.
+- [Squared Hilbert–Schmidt norm of a matrix](../../compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq.md), for the norm being bounded.
+- [Operator with Hilbert–Schmidt matrix is the operator of its matrix](../../compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md), for the coordinate formula of the operator defined by the Hilbert–Schmidt matrix $K$.
 
 ## Expansion
 
-A good expansion links:
+- Settle the two lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
+- Check the setting against [Teschl, *Mathematical Methods in Quantum Mechanics*][teschl2014mathematical], §6.3, Problem 6.14, second bullet, printed p. 169.
 
-- A page stating that $(n+1)c_n\le\sum_{j\ge0}c_j$ for a nonnegative nonincreasing sequence $(c_n)$ (no page yet).
-- A page stating that the squared Hilbert–Schmidt sum of a Hankel matrix $(k_{i+j})$ equals $\sum_{n\ge0}(n+1)|k_n|^2$ (no page yet).
-- [Squared Hilbert–Schmidt norm of a matrix](../../compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq.md).
-- [Operator with Hilbert–Schmidt matrix is the operator of its matrix](../../compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md), for identifying $K$ with $H_k$.
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=181
 
 ## Sources
 
