@@ -21,11 +21,12 @@ This corrects Lemma 5.2 of Bednarczyk and Kieroński, KR 2025 (Section 5, p. 97)
 
 ## Proof depends on
 
-None.
+- [The next point of a snake embedding has the right labels and edges](labels-and-edges-of-the-next-snake-point.md)
+- [The next point of a snake embedding is new](the-next-snake-point-is-new.md)
 
 ## Expansion
 
-No settled source proves the statement above, so this page stays an expansion note. Bednarczyk and Kieroński, KR 2025 (Section 5, Lemma 5.2, p. 97), print the lemma for semi-strong homomorphisms (Section 2, pp. 90–91), and its only proof is Appendix C.2 (Claims C.2 to C.6, pp. 16–19) of the unrefereed preprint arXiv:2509.09218v1, which establishes preservation of the unary predicates only (Claim C.4), shifts the aligned row index in the even-descent case of Claim C.6, and leaves the last case of Claim C.6 ($N$ odd, $(N', M') = (N, M + 1)$, p. 19) to an analogy with the earlier cases. A complete expansion needs a settled source proving the corrected statement (for instance the authors' planned journal version), or a complete proof checked in review.
+No settled source proves the statement above. Its proof is derived here: the steps have pages, listed above, and the axioms (GH1), (GVO1) and (GVE1) give the next point. Bednarczyk and Kieroński, KR 2025 (Section 5, Lemma 5.2, p. 97), print the lemma for semi-strong homomorphisms (Section 2, pp. 90–91), and its only proof is Appendix C.2 (Claims C.2 to C.6, pp. 16–19) of the unrefereed preprint arXiv:2509.09218v1, which establishes preservation of the unary predicates only (Claim C.4), shifts the aligned row index in the even-descent case of Claim C.6, and leaves the last case of Claim C.6 ($N$ odd, $(N', M') = (N, M + 1)$, p. 19) to an analogy with the earlier cases. It remains to compare the statement and the proof with a settled source, for instance the authors' planned journal version.
 
 ## Sources
 
