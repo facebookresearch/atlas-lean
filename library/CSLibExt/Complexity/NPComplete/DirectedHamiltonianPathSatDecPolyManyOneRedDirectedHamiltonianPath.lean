@@ -11,9 +11,8 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DirectedHamiltonianPathDefs
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
@@ -35,9 +34,10 @@ open HamiltonianCycleDirected (HamiltonianCycleDirectedInstance WellFormed)
 section Helpers
 
 open BitstringEncoding ComplexityTheory Cslib.Complexity.Karp
+open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyIsEmpty polyIte polyLength)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Complexity.KeyTheorems.PHCollapse (Bits polyConst polyDecode polyEncode)
-open Turing Function TM2Composition TM2Iteration
+open Function
 
 -- A pass consumes part of a unary stream and appends a block of binary output.
 -- The output can grow by more than a constant, so use the machine's loop bound
@@ -62,15 +62,9 @@ private theorem loop_poly {f : Tape → Tape} (hf : IsPolyTime f)
     (hb : ∀ z, (f z).rest.length ≤ z.rest.length ∧
       (f z).acc.length ≤ z.acc.length + 100 * (z.rest.length + 1)) :
     IsPolyTime (loop f) := by
-  obtain ⟨h⟩ : Nonempty (TM2ComputableInPolyTime bitEncode bitEncode f) := hf
   let L : Polynomial ℕ := Polynomial.X + Polynomial.C 100 * (Polynomial.X + 1) ^ 2
-  let T := Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
-    (h.time.comp L + Polynomial.C 4 * L + Polynomial.C 3)
-  refine ⟨{ tm := iterTM h.tm (glue h h)
-            inputAlphabet := h.inputAlphabet
-            outputAlphabet := h.outputAlphabet
-            time := T
-            outputsFun := fun b => Classical.choice ?_ }⟩
+  refine hf.iterate_of_length_bound L ?_
+  intro b
   set N := (bitEncode b).length with hNdef
   have bound (i : ℕ) : (f^[i] b).rest.length ≤ b.rest.length ∧
       (bitEncode (f^[i] b)).length ≤ N + i * (100 * (N + 1)) := by
@@ -81,38 +75,12 @@ private theorem loop_poly {f : Tape → Tape} (hf : IsPolyTime f)
       rw [iterate_succ_apply', Nat.succ_mul]
       simp only [tape_len] at hNdef ih ⊢
       omega
-  let φ := glue h h
-  have hN : (inp h b).length = N := by simp [inp, N]
-  have P₁ := cnt_loop φ (inp h b) h.tm.initialState none (initList h.tm (inp h b)).stk [] []
-    (initList_stk_self _)
-  rw [update_initList_stk] at P₁
-  have P₂ := rst_loop φ ((inp h b).reverse ++ []) h.tm.initialState none (fun _ => [])
-    ((inp h b).reverse ++ [])
-  have ht : ((inp h b).reverse ++ []).reverse ++ (fun _ => ([] : List (X h.tm))) h.tm.k₀ =
-      inp h b := by simp
-  rw [ht, update_nil_eq_initList] at P₂
-  obtain ⟨s', hs', P₃⟩ := run_loop h (L.eval N) N b ((inp h b).reverse ++ [])
-    (by simp [hN]) (fun i hi => by
-      refine (bound i).2.trans ?_
-      simp only [L, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-        Polynomial.eval_one, Polynomial.eval_C, Polynomial.eval_pow]
-      have := Nat.mul_le_mul_right (100 * (N + 1)) hi
-      nlinarith)
-  refine ⟨⟨⟨s' + (2 * ((inp h b).reverse ++ []).length + 1) +
-    (2 * (inp h b).length + 1), ?_⟩, ?_⟩⟩
-  · change (flip bind (TM2.step (prog h.tm φ)))^[_]
-      (some (initList (iterTM h.tm φ) (inp h b))) =
-        some (haltList (iterTM h.tm φ) (out h (f^[N + 1] b)))
-    rw [initList_iterTM, haltList_iterTM]
-    erw [iterate_add_apply (flip bind (TM2.step (prog h.tm φ))),
-      iterate_add_apply (flip bind (TM2.step (prog h.tm φ)))]
-    erw [P₁, P₂]
-    exact P₃
-  · change _ ≤ T.eval N
-    simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, hN]
-    simp only [T, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp]
-    omega
+  intro i hi
+  refine (bound i).2.trans ?_
+  simp only [L, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_one, Polynomial.eval_C, Polynomial.eval_pow]
+  have := Nat.mul_le_mul_right (100 * (N + 1)) hi
+  nlinarith
 
 private def applyLoop (f : Tape → Tape) (x : Bits) := (loop f ⟨x, []⟩).acc
 
@@ -143,49 +111,6 @@ private theorem step_poly {d : Bits → Bits} {a : Bits → Bits → Bits}
       delimit (d z.rest) ++ a z.rest z.acc
   simp [field_delimit]
 
-open Cslib.Complexity.ClosestBinarySucc
-
-private def flag (x : Bits) := [!x.isEmpty]
-
-private theorem flag_poly : IsPolyTime flag := by
-  let step (_ _ : Bool) : Bool × Bits := (true, [])
-  have h (x : Bits) (q : Bool) : scan step (fun b => [b]) q x = [q || !x.isEmpty] := by
-    induction x generalizing q <;> simp [scan, step, *]
-  convert polyScan step (fun b => [b]) false using 1
-  funext x
-  simp [flag, h]
-
-private def conditional (inc : Bool) : Option Bool → Bool → Option Bool × Bits
-  | none, b => (some b, [])
-  | some b, c => if inc then (some (b && c), [xor b c])
-    else (some b, if b then [c] else [])
-
-private def finish (inc : Bool) (q : Option Bool) : Bits :=
-  if inc && q == some true then [true] else []
-
-private theorem conditional_poly (inc : Bool) {r o : Bits → Bits}
-    (hr : IsPolyTime r) (ho : IsPolyTime o) :
-    IsPolyTime (fun x => if (r x).isEmpty then (if inc then o x else [])
-      else (if inc then incBits (o x) else o x)) := by
-  have keep (l : Bits) : scan (conditional true) (finish true) (some false) l = l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => cases b <;> simp [scan, conditional, ih]
-  have carry (l : Bits) : scan (conditional true) (finish true) (some true) l = incBits l := by
-    induction l with
-    | nil => rfl
-    | cons b l ih => cases b <;> simp [scan, conditional, incBits, keep, ih]
-  have gate (b : Bool) (l : Bits) :
-      scan (conditional false) (finish false) (some b) l = if b then l else [] := by
-    induction l with
-    | nil => cases b <;> rfl
-    | cons c l ih => cases b <;> simp_all [scan, conditional]
-  convert (polyAppend (hr.comp flag_poly) ho).comp
-    (polyScan (conditional inc) (finish inc) none) using 1
-  funext x
-  cases inc <;> cases h : (r x).isEmpty <;>
-    simp [flag, h, scan, conditional, keep, carry, gate]
-
 private def skip (first : Bool) : Bool → Bool → Bool × Bits
   | false, b => (false, if first then [] else [b])
   | true, b => (b, if first && b then [true] else [])
@@ -208,50 +133,6 @@ private theorem skip_poly (first : Bool) :
 private theorem front_poly : IsPolyTime front := skip_poly true
 private theorem more_poly : IsPolyTime more := skip_poly false
 
-private theorem tail_poly : IsPolyTime (List.tail (α := Bool)) := by
-  let st (q b : Bool) : Bool × Bits := (true, if q then [b] else [])
-  have h (x : Bits) : scan st (fun _ => []) true x = x := by
-    induction x <;> simp [scan, st, *]
-  convert polyScan st (fun _ => []) false using 1
-  funext x
-  cases x <;> simp [scan, st, h]
-
-private def countStep (z : Tape) : Tape :=
-  ⟨z.rest.tail, if z.rest.isEmpty then z.acc else incBits z.acc⟩
-
-private theorem count_poly : IsPolyTime (fun x : Bits => bitEncode x.length) := by
-  have step : IsPolyTime countStep := by
-    apply step_poly (d := List.tail) (a := fun r o => if r.isEmpty then o else incBits o) tail_poly
-    intro r o hr ho
-    exact conditional_poly true hr ho
-  have size (l : Bits) : (incBits l).length ≤ l.length + 1 := by
-    induction l with
-    | nil => decide
-    | cons b l ih =>
-      cases b <;> simp [incBits]
-      omega
-  have run (r : Bits) (n k : ℕ) (hk : r.length ≤ k) :
-      (countStep^[k] ⟨r, bitEncode n⟩).acc = bitEncode (n + r.length) := by
-    induction k generalizing r n with
-    | zero => simp [List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hk)]
-    | succ k ih =>
-      rw [iterate_succ_apply]
-      cases r with
-      | nil => exact ih [] n (by simp)
-      | cons b r =>
-        change (countStep^[k] ⟨r, incBits (Computability.encodeNat n)⟩).acc = _
-        rw [incBits_encodeNat]
-        exact (ih r (n + 1) (by simpa using hk)).trans (by congr 1; simp; omega)
-  convert applyLoop_poly step (fun z => by
-    have := size z.acc
-    simp only [countStep, List.length_tail]
-    split <;> omega) using 1
-  funext x
-  have hr := (run x 0 ((bitEncode (Tape.mk x [])).length + 1)
-    (by rw [tape_len]; simp; omega)).symm
-  rw [Nat.zero_add] at hr
-  exact hr
-
 private def emitStep (d e : Bits → Bits) (z : Tape) : Tape :=
   ⟨d z.rest, z.acc ++ (if z.rest.isEmpty then [] else e z.rest)⟩
 
@@ -262,7 +143,7 @@ private theorem emit_poly {d e : Bits → Bits} (hd : IsPolyTime d) (he : IsPoly
   apply applyLoop_poly
   · apply step_poly (d := d) (a := fun r o => o ++ if r.isEmpty then [] else e r) hd
     intro r o hr ho
-    exact polyAppend ho (conditional_poly false hr (hr.comp he))
+    exact polyAppend ho (polyIte (hr.comp polyIsEmpty) (polyConst []) (hr.comp he))
   · intro z
     refine ⟨hd' _, ?_⟩
     simp only [emitStep, List.length_append]
@@ -304,9 +185,9 @@ private theorem block_poly {u v : Bits → ℕ} (hu : IsPolyTime (fun x => bitEn
 
 private theorem num_poly {w : Bits → Bits} (hw : IsPolyTime w) (k : ℕ) :
     IsPolyTime (fun x => bitEncode ((w x).length + k)) := by
-  convert (polyAppend hw (polyConst (List.replicate k true))).comp count_poly using 1
+  convert (polyAppend hw (polyConst (List.replicate k true))).comp polyLength using 1
   funext x
-  simp only [comp_apply, List.length_append, List.length_replicate]
+  simp only [comp_apply, List.length_append, List.length_replicate, BinaryNatEncoding.bitEncode_nat]
 
 private def external (x : Bits) := block (front x).length (front (more x)).length
 
@@ -322,7 +203,7 @@ private theorem front_le (y : Bits) : (front y).length ≤ y.length := by
 private theorem arcs_poly : IsPolyTime (applyLoop arcs) := by
   apply emit_poly (more_poly.comp more_poly)
     (block_poly (u := fun x => (front x).length) (v := fun x => (front (more x)).length)
-      (front_poly.comp count_poly) ((more_poly.comp front_poly).comp count_poly))
+      (front_poly.comp polyLength) ((more_poly.comp front_poly).comp polyLength))
   · exact fun x => (more_le _).trans (more_le x)
   · intro x
     apply (block_le _ _).trans
@@ -363,7 +244,7 @@ private def convertPath (x : Bits) : Bits :=
 
 private theorem convert_poly : IsPolyTime convertPath := by
   have hn := (more_poly.comp more_poly).comp front_poly
-  exact polyAppend ((hn.comp count_poly).comp polyDelimit)
+  exact polyAppend ((hn.comp polyLength).comp polyDelimit)
     (((more_poly.comp more_poly).comp more_poly).comp arcs_poly)
 
 private theorem convert_eq (s t n : ℕ) (es : List (ℕ × ℕ)) :

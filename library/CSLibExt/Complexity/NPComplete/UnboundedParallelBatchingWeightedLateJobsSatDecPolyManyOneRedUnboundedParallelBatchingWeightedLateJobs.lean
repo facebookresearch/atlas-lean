@@ -582,66 +582,28 @@ private theorem encoderIter_bounds (s : Bits) (i : ℕ) :
 
 private def runEncoder (s : Bits) : Bits := encoderStep^[(bitEncode s).length + 1] s
 
-open Turing TM2Composition TM2Iteration
-
 -- The iteration machine can use a bound on all states reachable from the input.
 -- Here the fields grow linearly and the accumulated output grows quadratically.
 private theorem polyRunEncoder : IsPolyTime runEncoder := by
-  obtain ⟨h⟩ := polyEncoderStep
   let L : Polynomial ℕ := 1200 * (Polynomial.X + 2) ^ 2
-  let T : Polynomial ℕ := 4 * Polynomial.X + 2 +
-    (Polynomial.X + 1) * (h.time.comp L + 4 * L + 3)
-  refine ⟨{ tm := iterTM h.tm (glue h h)
-            inputAlphabet := h.inputAlphabet
-            outputAlphabet := h.outputAlphabet
-            time := T
-            outputsFun := fun s => Classical.choice ?_ }⟩
-  let N := (bitEncode s).length
-  have hn : (inp h s).length = N := by
-    unfold inp
-    exact List.length_map _
-  have hL : ∀ i ≤ N + 1, (bitEncode (encoderStep^[i] s)).length ≤ L.eval N := by
-    intro i hi
-    have hs : s.length ≤ N := by
-      change s.length ≤ (bitEncode s).length
-      rw [length_bitEncode_bits]
-      omega
-    have h := (encoderIter_bounds s i).2
-    have hb : 80 * i * (s.length + 3 * i + 3) ≤ 320 * (N + 2) ^ 2 := by
-      calc
-        _ ≤ (80 * (N + 2)) * (4 * (N + 2)) :=
-          Nat.mul_le_mul (by omega) (by omega)
-        _ = _ := by ring
-    have hN : N ≤ (N + 2) ^ 2 := by nlinarith
-    simp only [L, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_ofNat, length_bitEncode_bits]
+  refine polyEncoderStep.iterate_of_length_bound L ?_
+  intro s
+  set N := (bitEncode s).length
+  intro i hi
+  have hs : s.length ≤ N := by
+    change s.length ≤ (bitEncode s).length
+    rw [length_bitEncode_bits]
     omega
-  let φ := glue h h
-  obtain ⟨k, hk, hrun⟩ := run_loop h (L.eval N) N s (inp h s).reverse
-    (by simpa using hn) hL
-  have hpush := cnt_loop φ (inp h s) h.tm.initialState none (initList h.tm (inp h s)).stk [] []
-    (initList_stk_self _)
-  rw [update_initList_stk] at hpush
-  have hpop := rst_loop φ ((inp h s).reverse ++ []) h.tm.initialState none
-    (fun _ => []) ((inp h s).reverse ++ [])
-  simp only [List.append_nil, List.reverse_reverse] at hpush hpop
-  rw [update_nil_eq_initList] at hpop
-  refine ⟨⟨⟨k + (2 * N + 1) + (2 * N + 1), ?_⟩, ?_⟩⟩
-  · change (flip bind (iterTM h.tm φ).step)^[_]
-      (some (initList (iterTM h.tm φ) (inp h s))) =
-      some (haltList (iterTM h.tm φ) (out h (runEncoder s)))
-    rw [initList_iterTM, haltList_iterTM]
-    change (flip bind (TM2.step (prog h.tm φ)))^[_] _ = _
-    erw [Function.iterate_add_apply (flip bind (TM2.step (prog h.tm φ))),
-      Function.iterate_add_apply (flip bind (TM2.step (prog h.tm φ)))]
-    rw [hn] at hpush
-    simp only [List.length_reverse, hn] at hpop
-    erw [hpush, hpop]
-    exact hrun
-  · change _ ≤ T.eval N
-    simp only [T, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_comp,
-      Polynomial.eval_one, Polynomial.eval_ofNat, Polynomial.eval_X]
-    omega
+  have h := (encoderIter_bounds s i).2
+  have hb : 80 * i * (s.length + 3 * i + 3) ≤ 320 * (N + 2) ^ 2 := by
+    calc
+      _ ≤ (80 * (N + 2)) * (4 * (N + 2)) :=
+        Nat.mul_le_mul (by omega) (by omega)
+      _ = _ := by ring
+  have hN : N ≤ (N + 2) ^ 2 := by nlinarith
+  simp only [L, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_add,
+    Polynomial.eval_X, Polynomial.eval_ofNat, length_bitEncode_bits]
+  omega
 
 private theorem jobs_cons (M t k a : ℕ) (as : List ℕ) :
     jobs M t k (a :: as) =
