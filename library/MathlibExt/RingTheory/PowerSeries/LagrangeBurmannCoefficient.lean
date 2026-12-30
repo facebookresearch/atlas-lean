@@ -18,19 +18,6 @@ import Mathlib.Tactic.Ring
 
 open PowerSeries Finset
 
-
-private theorem Apow_eq {R : Type*} [CommRing R] (A phi : PowerSeries R)
-    (hfix : A = X * subst A phi) (k : ℕ) :
-    A ^ k = X ^ k * (subst A phi) ^ k := by
-  conv_lhs => rw [hfix]
-  rw [mul_pow]
-
-private theorem coeff_Apow {R : Type*} [CommRing R] (A phi : PowerSeries R)
-    (hfix : A = X * subst A phi) (k n : ℕ) :
-    coeff n (A ^ k) = if k ≤ n then coeff (n - k) ((subst A phi) ^ k) else 0 := by
-  rw [Apow_eq A phi hfix k]
-  exact coeff_X_pow_mul' _ k n
-
 private theorem coeff_subst_eq_sum_range {R : Type*} [CommRing R] (A g : PowerSeries R)
     (hsubst : HasSubst A) (phi : PowerSeries R)
     (hfix : A = X * subst A phi) (n : ℕ) :
@@ -44,34 +31,12 @@ private theorem coeff_subst_eq_sum_range {R : Type*} [CommRing R] (A g : PowerSe
     simp only [Finset.coe_range, Set.mem_Iio] at hc
     have hle : ¬ d ≤ n := by omega
     have hA : coeff n (A ^ d) = 0 := by
-      rw [coeff_Apow A phi hfix d n]
-      simp [hle]
+      rw [(congrArg (· ^ d) hfix).trans (mul_pow _ _ _), coeff_X_pow_mul', ite_eq_right hle]
     simp [hA] at hd
   rw [hfs, finsum_eq_sum_of_support_subset _ hsub]
   apply Finset.sum_congr rfl
   intro k _
   rw [smul_eq_mul]
-
-private theorem deriv_X_pow {R : Type*} [CommRing R] (k : ℕ) :
-    derivative (X ^ k : PowerSeries R) = C (k : R) * X ^ (k - 1) := by
-  by_cases hk : k = 0
-  · subst hk
-    simp
-  · have hpow := derivative_pow (R := R) (X : PowerSeries R) k
-    rw [derivative_X, mul_one] at hpow
-    rw [hpow]
-    simp
-
-private theorem coeff_derivXk_mul {R : Type*} [CommRing R] (phi : PowerSeries R)
-    (k n m' : ℕ) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hm : m' = n - 1) :
-    coeff m' (derivative (X ^ k : PowerSeries R) * phi ^ n)
-      = (k : R) * coeff (n - k) (phi ^ n) := by
-  rw [deriv_X_pow, mul_assoc, coeff_C_mul]
-  congr 1
-  have hk1' : k - 1 ≤ m' := by omega
-  have hsub : m' - (k - 1) = n - k := by omega
-  rw [coeff_X_pow_mul']
-  simp only [hk1', ↓reduceIte, hsub]
 
 private theorem coeff_derivX0_mul {R : Type*} [CommRing R] (phi : PowerSeries R) (n m' : ℕ) :
     coeff m' (derivative ((X : PowerSeries R) ^ 0) * phi ^ n) = 0 := by
@@ -105,15 +70,8 @@ private theorem reduction {R : Type*} [CommRing R] (A phi g : PowerSeries R)
             (m' + 1)) := by
       intro i hi
       rw [Finset.mem_range] at hi
-      have hkn : i + 1 ≤ m' + 1 := by omega
-      have hk1 : 1 ≤ i + 1 := by omega
-      have hcd := coeff_derivative (R := R) g i
-      have hck := coeff_derivXk_mul (R := R) phi (i + 1) (m' + 1) m' hk1 hkn rfl
-      rw [hcd, hck]
-      have e1 : ((i + 1 : ℕ) : R) = (i : R) + 1 := by push_cast; ring
-      have e2 : (m' + 1 - (i + 1) : ℕ) = m' - i := by omega
-      rw [e1, e2]
-      ring
+      rw [derivative_X_pow_succ, mul_assoc, coeff_C_mul, coeff_X_pow_mul',
+        ite_eq_left (Nat.le_of_lt_succ hi), coeff_derivative, mul_assoc]
     rw [Finset.sum_congr rfl (fun i hi => hexpand i hi)]
     rw [Finset.sum_range_succ' (fun k => coeff k g * coeff m'
         (derivative (X ^ k : PowerSeries R) * phi ^ (m' + 1))) (m' + 1)]
@@ -130,14 +88,6 @@ private theorem reduction {R : Type*} [CommRing R] (A phi g : PowerSeries R)
     have hmk := hmono k hk1 hkn
     rw [hmk]
 
-private theorem coeff_pow_eq_zero_of_const_zero {R : Type*} [CommRing R] (B : PowerSeries R)
-    (hB : constantCoeff B = 0) (k n : ℕ) (hkn : n < k) :
-    coeff n (B ^ k) = 0 := by
-  obtain ⟨C, hC⟩ := X_dvd_iff.mpr hB
-  have : B ^ k = X ^ k * C ^ k := by rw [hC, mul_pow]
-  rw [this, coeff_X_pow_mul']
-  simp only [Nat.not_le.mpr hkn, ↓reduceIte]
-
 private theorem coeff_subst_eq_sum_range_of_const {R : Type*} [CommRing R] (B g : PowerSeries R)
     (hsubst : HasSubst B) (hB : constantCoeff B = 0) (n : ℕ) :
     coeff n (subst B g) = ∑ k ∈ Finset.range (n + 1), coeff k g * coeff n (B ^ k) := by
@@ -149,7 +99,9 @@ private theorem coeff_subst_eq_sum_range_of_const {R : Type*} [CommRing R] (B g 
     by_contra hc
     simp only [Finset.coe_range, Set.mem_Iio] at hc
     have hle : n < d := by omega
-    have hBpow : coeff n (B ^ d) = 0 := coeff_pow_eq_zero_of_const_zero B hB d n hle
+    have hBpow : coeff n (B ^ d) = 0 :=
+      coeff_of_lt_order n ((ENat.natCast_lt_natCast.mpr hle).trans_le
+        (le_order_pow_of_constantCoeff_eq_zero d hB))
     simp [hBpow] at hd
   rw [hfs, finsum_eq_sum_of_support_subset _ hsub]
   apply Finset.sum_congr rfl
@@ -347,11 +299,8 @@ private theorem mono_universal {S : Type*} [CommRing S] [IsDomain S] [CharZero S
         · -- m = 0 so k = N'+1
           have hkN : k = N' + 1 := by omega
           have hAkk : coeff (N' + 1) (A ^ k) = coeff 0 ((subst A Phi) ^ k) := by
-            have h := coeff_Apow (R := S) A Phi hfix k (N' + 1)
-            rw [ite_eq_left hkn] at h
-            have : N' + 1 - k = 0 := hm0
-            rw [this] at h
-            exact h
+            rw [(congrArg (· ^ k) hfix).trans (mul_pow _ _ _), coeff_X_pow_mul',
+              ite_eq_left hkn, hm0]
           have hU0 : coeff 0 (subst A Phi) = coeff 0 Phi := by
             rw [coeff_subst_eq_sum_range_of_const A Phi hsubst hA0 0]
             simp
@@ -374,9 +323,8 @@ private theorem mono_universal {S : Type*} [CommRing S] [IsDomain S] [CharZero S
           have hmN : N' + 1 - k ≤ N' := by omega
           -- key expansion and m * G = 0
           have hAkm : coeff (N' + 1) (A ^ k) = coeff (N' + 1 - k) ((subst A Phi) ^ k) := by
-            have h := coeff_Apow (R := S) A Phi hfix k (N' + 1)
-            rw [ite_eq_left hkn] at h
-            exact h
+            rw [(congrArg (· ^ k) hfix).trans (mul_pow _ _ _), coeff_X_pow_mul',
+              ite_eq_left hkn]
           have hUpow : (subst A Phi) ^ k = subst A (Phi ^ k) := by
             rw [subst_pow hsubst]
           have hexp : coeff (N' + 1 - k) ((subst A Phi) ^ k)
@@ -616,8 +564,8 @@ theorem fps_lagrange_burmann_coeff' {R : Type*} [CommRing R] (A phi g : PowerSer
         coeff (n - 1) (derivative (X ^ k : PowerSeries R) * phi ^ n) := by
     intro k hk1 hkn
     have htrans := mono_transport A phi hsubst hA0 hfix n k hk1 hkn
-    have hconv := coeff_derivXk_mul phi k n (n - 1) hk1 hkn rfl
-    rw [hconv]
+    rw [derivative_X_pow, mul_assoc, coeff_C_mul, coeff_X_pow_mul',
+      ite_eq_left (Nat.sub_le_sub_right hkn 1), show n - 1 - (k - 1) = n - k by omega]
     exact htrans
   exact reduction A phi g hsubst hfix n hn hmono
 
