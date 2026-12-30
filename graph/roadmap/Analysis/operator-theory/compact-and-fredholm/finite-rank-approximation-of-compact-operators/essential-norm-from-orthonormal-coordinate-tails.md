@@ -23,21 +23,15 @@ attained by $A=TP_n$. The constraint means that $A$ uses only the first $n$ inpu
 
 ## Proof depends on
 
-- [An infinite-dimensional separable Hilbert space is isometrically isomorphic to $\ell^2$](../../../hilbert-spaces/separable-hilbert-spaces/separable-hilbert-iso-l2.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
-- [Finite-rank approximation of compact operators](exists-finite-rank-approx.md)
-
+- [Coordinate tails of a bounded operator detect compactness](coordinate-tails-detect-compactness.md), for $\|KQ_n\|\to0$ and $\|Q_nK\|\to0$ for compact $K$
+- [The operator norm is submultiplicative](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md), for the monotony, the upper bound and the fixed cutoff
+- [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md), for $\|Q_n\|\le1$
 - [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md).
 - [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
 
 ## Expansion
 
-A good expansion links these prerequisites:
-
-- Coordinate tails of a compact operator vanish: $\|KQ_n\|\to0$ and $\|Q_nK\|\to0$ for compact $K$ (input side: Teschl, proof of Lemma 6.9 (iv) ⇒ (i), printed pp. 162–163).
-- Parseval's identity for an orthonormal basis: $\|Q_nv\|^2=\sum_{j>n}|\langle e_j,v\rangle|^2$.
-- [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md), for the norm closedness of the compact operators.
-- [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md).
+The vanishing of the coordinate tails of a compact operator has [its own page](coordinate-tails-detect-compactness.md). With it, the proof compares $T$ with $T-K$ for compact $K$ and with its finite-rank truncations. It remains to look for a published form of the main result.
 
 ## Sources
 
