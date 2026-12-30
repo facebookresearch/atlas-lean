@@ -51,9 +51,8 @@ open MetaMathlibExt.BitstringEncoding
 
 private abbrev singleArcs (v : ℕ) : List ((ℕ × ℕ) × ℕ) := [((0, 1), v)]
 
-private lemma singleArc_eq_zero {v : ℕ} (e : Fin (singleArcs v).length) : e = 0 := by
-  apply Fin.ext
-  exact Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ e.isLt)
+private lemma singleArc_eq_zero {v : ℕ} (e : Fin (singleArcs v).length) : e = 0 :=
+  Subsingleton.elim (α := Fin 1) e 0
 
 private lemma singleArc_tail {v : ℕ} (e : Fin (singleArcs v).length) :
     arcTail (singleArcs v) e = 0 := by
@@ -125,14 +124,8 @@ private lemma digitValue_inj {B d : ℕ} (hB : 1 < B) {f g : Fin d → ℕ}
     (hf : ∀ i, f i < B) (hg : ∀ i, g i < B) (h : digitValue B f = digitValue B g) :
     f = g := by
   rw [digitValue_eq_ofDigits, digitValue_eq_ofDigits] at h
-  have he : List.ofFn f = List.ofFn g := Nat.ofDigits_inj_of_len_eq hB (by simp)
-    (fun _ hd => by
-      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hd
-      exact hf i)
-    (fun _ hd => by
-      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hd
-      exact hg i) h
-  exact List.ofFn_injective he
+  exact List.ofFn_injective (Nat.ofDigits_inj_of_len_eq hB (by simp)
+    (List.forall_mem_ofFn_iff.mpr hf) (List.forall_mem_ofFn_iff.mpr hg) h)
 
 private lemma sum_digitValue {d k : ℕ} (B : ℕ) (f : Fin k → Fin d → ℕ) :
     (∑ j, digitValue B (f j)) = digitValue B (fun i => ∑ j, f j i) := by
@@ -154,18 +147,13 @@ private theorem weightSetKfdParam_digit_sum_iff {d : ℕ} (k B : ℕ)
     have h (j : Fin k) : ∃ u ∈ U, digitValue B u = w j := List.mem_map.mp (hw j).2
     choose f hf hwf using h
     have hsum (i : Fin d) : (∑ j, f j i) < B := by
-      by_cases hk : k = 0
-      · subst k
-        simpa using (show 0 < B by omega)
-      · have hn (j : Fin k) : f j i ≤ (B - 1) / k := by
-          apply (Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero hk)).mpr
-          rw [Nat.mul_comm]
-          exact Nat.le_sub_one_of_lt (hbound _ (hf j) i)
-        calc
-          (∑ j, f j i) ≤ ∑ _j : Fin k, (B - 1) / k := Finset.sum_le_sum fun j _ => hn j
-          _ = (B - 1) / k * k := by simp [Nat.mul_comm]
-          _ ≤ B - 1 := Nat.div_mul_le_self _ _
-          _ < B := by omega
+      rcases Nat.eq_zero_or_pos k with rfl | hk
+      · simpa using Nat.zero_lt_of_lt hB
+      · have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+        have h := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
+          fun j (_ : j ∈ Finset.univ) => hbound _ (hf j) i
+        rw [← Finset.mul_sum] at h
+        exact lt_of_mul_lt_mul_left (by simpa using h) (Nat.zero_le k)
     simp only [← hwf, sum_digitValue] at he
     exact ⟨f, hf, congrFun (digitValue_inj hB ht hsum he)⟩
   · rintro ⟨f, hf, he⟩
@@ -278,6 +266,32 @@ private def encodeSelection {n : ℕ} (v : Coordinate n → ℕ) :
 
 private def selectionBase (n r M : ℕ) : ℕ := (n + 1) * (r + M + 1) + 1
 
+private lemma lt_selectionBase (n r M : ℕ) : r + M + 1 < selectionBase n r M := by
+  unfold selectionBase
+  rw [Nat.add_mul, Nat.one_mul]
+  omega
+
+private lemma selectionTarget_le (n r M : ℕ) (c : Coordinate n) :
+    selectionTarget n r M c ≤ r + M + 1 := by
+  rcases c with _ | _ | _ <;> simp only [selectionTarget] <;> omega
+
+/-- If every item is at most `M`, then every digit of a selection is at most `r + M + 1`,
+where `r` is the number of rows. -/
+private lemma selectionDigits_le {n r M : ℕ} {a : Fin r → Fin n → ℕ} {t : Fin r → ℕ}
+    (ha : ∀ row j, a row j ≤ M) (s : Selection n r) (c : Coordinate n) :
+    selectionDigits a t M s c ≤ r + M + 1 := by
+  obtain ⟨i, row, keep⟩ := s
+  have := row.isLt
+  rcases c with _ | _ | _
+  · simp only [selectionDigits]; split <;> omega
+  · cases i using Fin.cases with
+    | zero => simp only [selectionDigits, Fin.cases_zero]; omega
+    | succ j =>
+      have := ha row j
+      simp only [selectionDigits, Fin.cases_succ]
+      split <;> omega
+  · simp only [selectionDigits]; split_ifs <;> omega
+
 private def enumerateSelections (n : ℕ) {r : ℕ} (active : List (Fin r)) :
     List (Selection n r) :=
   active.flatMap fun row => (List.finRange (n + 1)).flatMap fun slot =>
@@ -318,17 +332,10 @@ private theorem weightSetKfdParam_subsetSumFamily_iff {n r : ℕ}
   classical
   let B := selectionBase n r M
   let e := selectionCoordEquiv n
-  have hB : 1 < B := by
-    have h := Nat.mul_pos (show 0 < n + 1 by omega) (show 0 < r + M + 1 by omega)
-    exact Nat.succ_lt_succ h
+  have hB : 1 < B := by have := lt_selectionBase n r M; omega
   have htarget (i : Fin ((n + 1) + (n + 1))) :
-      encodeSelection (selectionTarget n r M) i < B := by
-    change selectionTarget n r M (e.symm i) < B
-    have h : r + M + 1 ≤ (n + 1) * (r + M + 1) := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (r + M + 1) (show 1 ≤ n + 1 by omega)
-    cases e.symm i with
-    | inl j => simp only [selectionTarget, B, selectionBase]; omega
-    | inr j => cases j <;> simp only [selectionTarget, B, selectionBase] <;> omega
+      encodeSelection (selectionTarget n r M) i < B :=
+    (selectionTarget_le n r M _).trans_lt (lt_selectionBase n r M)
   have hmem {u} : u ∈ selectionVectors a t M active ↔
       ∃ s, s.2.1 ∈ active ∧ encodeSelection (selectionDigits a t M s) = u := by
     simp only [selectionVectors, List.mem_map, mem_enumerateSelections]
@@ -344,26 +351,7 @@ private theorem weightSetKfdParam_subsetSumFamily_iff {n r : ℕ}
     exact (pow_pos (by omega : 0 < B) _).trans_le h
   have hbound (u) (hu : u ∈ selectionVectors a t M active) (i) : (n + 1) * u i < B := by
     obtain ⟨s, _, rfl⟩ := hmem.mp hu
-    change (n + 1) * selectionDigits a t M s (e.symm i) < B
-    apply Nat.lt_succ_of_le
-    apply Nat.mul_le_mul_left
-    cases h : e.symm i with
-    | inl j => simp only [selectionDigits]; split <;> omega
-    | inr j =>
-      cases j with
-      | none =>
-        cases hs : s.1 using Fin.cases with
-        | zero => simp only [selectionDigits, hs, Fin.cases_zero]; omega
-        | succ j =>
-          have := ha s.2.1 j
-          simp only [selectionDigits, hs, Fin.cases_succ]
-          split <;> omega
-      | some j =>
-        have := s.2.1.isLt
-        simp only [selectionDigits]
-        split
-        · omega
-        · split <;> omega
+    exact Nat.lt_succ_of_le (Nat.mul_le_mul_left _ (selectionDigits_le ha s _))
   unfold encodeSubsetSumFamily
   rw [weightSetKfdParam_digit_sum_iff (n + 1) B hB _ _ htarget hpos hbound,
     ← selectionDigits_sum_iff ht active]
@@ -380,22 +368,11 @@ private theorem weightSetKfdParam_subsetSumFamily_iff {n r : ℕ}
       fun j => hmem.mpr ⟨f j, hactive j, rfl⟩, fun i => h (e.symm i)⟩
 
 private lemma kernelRange_lt (B : ℕ) : 3 ^ B * (B + 1) < 2 ^ (3 * B + 1) := by
-  have hpow : B + 1 ≤ 2 ^ B := by
-    induction B with
-    | zero => decide
-    | succ B ih =>
-      rw [pow_succ]
-      omega
   calc
-    _ ≤ 4 ^ B * 2 ^ B := Nat.mul_le_mul (Nat.pow_le_pow_left (by decide) _) hpow
-    _ = 2 ^ (3 * B) := by
-      rw [show 4 = (2 : ℕ) ^ 2 by decide, ← pow_mul, ← pow_add]
-      congr 1
-      omega
-    _ < 2 ^ (3 * B + 1) := by
-      rw [pow_succ]
-      have h := pow_pos (by decide : 0 < (2 : ℕ)) (3 * B)
-      omega
+    _ ≤ 4 ^ B * 2 ^ B :=
+      Nat.mul_le_mul (Nat.pow_le_pow_left (by decide) _) Nat.lt_two_pow_self
+    _ = 2 ^ (3 * B) := by rw [← mul_pow, pow_mul]; rfl
+    _ < 2 ^ (3 * B + 1) := Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self _)
 
 -- An output covers the inputs that occur in at least one tuple with that output.
 private def covered {α β : Type} {r : ℕ} (f : (Fin r → α) → β) (s : Finset α)
@@ -563,34 +540,17 @@ private def weight {n r : ℕ} (a : Fin r → Fin n → ℕ) (t : Fin r → ℕ)
 private theorem weight_eq_tag {n r : ℕ} (a : Fin r → Fin n → ℕ) (t : Fin r → ℕ)
     (M : ℕ) (s : Selection n r) :
     weight a t M s = tag M s.1 s.2.1 + selectionDigits a t M s (.inr none) * place n r M := by
-  classical
-  let j := selectionCoordEquiv n (.inr none)
-  have hd (i : Fin ((n + 1) + (n + 1))) :
-      encodeSelection (selectionDigits a t M s) i =
-        encodeSelection (selectionDigits (fun _ _ => 0) (fun _ => M) M (s.1, s.2.1, false)) i +
-        (if i = j then selectionDigits a t M s (.inr none) else 0) := by
-    by_cases h : i = j
-    · subst i
-      simp only [j, encodeSelection, Function.comp_apply, Equiv.symm_apply_apply, ↓reduceIte]
-      have hz : selectionDigits (fun (_ : Fin r) (_ : Fin n) => 0) (fun _ => M) M
-          (s.1, s.2.1, false) (.inr none) = 0 := by
-        simp only [selectionDigits, Nat.sub_self, Bool.false_eq_true, ↓reduceIte]
-        cases s.1 using Fin.cases <;> simp
-      simp [hz]
-    · simp only [h, ↓reduceIte, Nat.add_zero]
-      have hc : (selectionCoordEquiv n).symm i ≠ .inr none := by
-        intro hc
-        exact h (by simpa [j] using congrArg (selectionCoordEquiv n) hc)
-      unfold encodeSelection
-      simp only [Function.comp_apply]
-      cases he : (selectionCoordEquiv n).symm i with
-      | inl slot => rfl
-      | inr c =>
-        cases c with
-        | none => exact (hc he).elim
-        | some slot => rfl
-  simp only [weight, digitValue, hd, Nat.add_mul, Finset.sum_add_distrib, ite_mul,
-    Nat.zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, tag, j, place]
+  have hd (c : Coordinate n) : selectionDigits a t M s c =
+      selectionDigits (fun _ _ => 0) (fun _ => M) M (s.1, s.2.1, false) c +
+        if c = .inr none then selectionDigits a t M s (.inr none) else 0 := by
+    rcases c with _ | _ | _
+    · simp [selectionDigits]
+    · cases h : s.1 using Fin.cases <;> simp [selectionDigits, h]
+    · simp [selectionDigits]
+  simp only [weight, digitValue, encodeSelection, Function.comp_apply]
+  simp_rw [hd ((selectionCoordEquiv n).symm _)]
+  simp [Nat.add_mul, Finset.sum_add_distrib, Equiv.symm_apply_eq, tag, digitValue,
+    encodeSelection, place]
 
 private def allowedWeights {n r : ℕ} (a : Fin r → Fin n → ℕ) (t : Fin r → ℕ) (M : ℕ) :=
   (enumerateSelections n (List.finRange r)).map (weight a t M)
@@ -794,14 +754,9 @@ private theorem polyCheckInput {K : Word × Word → Word × ℕ} (hk : IsPolyTi
 
 open Cslib.Complexity.Karp
 
-private lemma numberFrames (ns : List ℕ) :
-    ns.flatMap (fun x => delimit (encodeNat x)) = bitEncode ns := by
-  induction ns with
-  | nil => rfl
-  | cons a as ih => rw [List.flatMap_cons, ih]; rfl
-
 private lemma encodeSS_pack (as : List ℕ) (t : ℕ) :
-    encodeSS as t = pack (encodeNat t) (bitEncode as) := by rw [encodeSS, numberFrames]; rfl
+    encodeSS as t = pack (encodeNat t) (bitEncode as) :=
+  (SSVerify.bitEncode_cons_eq_encodeSS as t).symm
 
 private lemma first_pack (s t : Word) : firstFrame (pack s t) = s := firstFrame_delimit _ _
 private lemma after_pack (s t : Word) : afterFrame (pack s t) = t := afterFrame_delimit _ _
@@ -832,6 +787,11 @@ private lemma checkItems_iff {U : Word} {ws : List ℕ} (hu : bitDecode U = some
     simp [itemCheck, timesWord, plusWord, natMemRaw_eq hu,
       (Option.some.inj hb : decodeNat b = a), (Option.some.inj hd : decodeNat d = z)]
 
+private lemma exists_eq_ofFn {n : ℕ} {as : List ℕ} (h : as.length = n) :
+    ∃ a : Fin n → ℕ, as = List.ofFn a := by
+  subst n
+  exact ⟨as.get, (List.ofFn_get as).symm⟩
+
 private lemma zip_vectors {α β : Type} {n : ℕ} (a : Fin n → α) (b : Fin n → β) :
     (List.ofFn a).zip (List.ofFn b) = List.ofFn fun j => (a j, b j) := by
   apply List.ext_getElem <;> simp
@@ -846,14 +806,9 @@ private theorem rowCheck_iff {n r : ℕ} (row : Fin r) (M : ℕ) (as : List ℕ)
     List.length_ofFn]
   constructor
   · rintro ⟨hz, hlen, hall⟩
-    let a (i : Fin n) := as.get (i.cast hlen.symm)
-    have he : as = List.ofFn a := by
-      apply List.ext_getElem
-      · simpa using hlen
-      · intro i hi hj
-        simp [a]
-    rw [he, zip_vectors] at hall
-    exact ⟨a, he, hz, fun j => hall _ (List.mem_ofFn.mpr ⟨j, rfl⟩)⟩
+    obtain ⟨a, rfl⟩ := exists_eq_ofFn hlen
+    rw [zip_vectors] at hall
+    exact ⟨a, rfl, hz, fun j => hall _ (List.mem_ofFn.mpr ⟨j, rfl⟩)⟩
   · rintro ⟨a, rfl, h₀, hs⟩
     refine ⟨h₀, List.length_ofFn, ?_⟩
     rw [zip_vectors]
@@ -912,21 +867,10 @@ private lemma feasible_iff_sublist {n : ℕ} (a : Fin n → ℕ) (t : ℕ) :
     feasible a t ↔ ∃ l : List ℕ, l.Sublist (List.ofFn a) ∧ l.sum = t := by
   rw [← Cslib.Bioinformatics.Motifs.PWM.accessible_itemMatrix_iff]
   let e : Fin (List.ofFn a).length ≃ Fin n := finCongr List.length_ofFn
-  have he (i : Fin (List.ofFn a).length) : (List.ofFn a).get i = a (e i) := by
-    simp only [List.get_eq_getElem, List.getElem_ofFn]
-    apply congrArg a
-    exact Fin.ext (by simp [e])
-  constructor
-  · rintro ⟨w, hw⟩
-    refine ⟨w ∘ e, ?_⟩
-    simp only [Cslib.Bioinformatics.Motifs.PWM.score, Cslib.Bioinformatics.Motifs.PWM.itemMatrix,
-      he, Function.comp_apply]
-    exact (e.sum_comp (fun j => if w j then a j else 0)).trans hw
-  · rintro ⟨w, hw⟩
-    refine ⟨w ∘ e.symm, ?_⟩
-    rw [← e.sum_comp]
-    simpa only [Cslib.Bioinformatics.Motifs.PWM.score, Cslib.Bioinformatics.Motifs.PWM.itemMatrix,
-      he, Function.comp_apply, Equiv.symm_apply_apply] using hw
+  refine (e.arrowCongr (Equiv.refl Bool)).symm.exists_congr fun w => ?_
+  rw [← e.sum_comp]
+  simp [Cslib.Bioinformatics.Motifs.PWM.score, Cslib.Bioinformatics.Motifs.PWM.itemMatrix, e]
+  rfl
 
 
 private lemma feasible_padded {n : ℕ} {a : Fin n → ℕ} {as : List ℕ} (p t : ℕ)
@@ -965,50 +909,17 @@ private lemma digit_size {n r : ℕ} (v : Coordinate n → ℕ)
     (digitValue (selectionBase n r (2 ^ n)) (encodeSelection v)).size ≤ width n r := by
   rw [Nat.size_le, digitValue_eq_ofDigits]
   have hl := Nat.ofDigits_lt_base_pow_length (base_bounds n r).1
-    (l := List.ofFn (encodeSelection v)) (fun x hx => by
-      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-      exact hv _)
+    (l := List.ofFn (encodeSelection v)) (List.forall_mem_ofFn_iff.mpr fun _ => hv _)
   rw [List.length_ofFn] at hl
   exact hl.trans_le ((Nat.pow_le_pow_left (base_bounds n r).2 _).trans (le_of_eq (pow_mul ..).symm))
 
-private lemma digit_limit (n r : ℕ) : r + 2 ^ n + 1 < selectionBase n r (2 ^ n) := by
-  unfold selectionBase
-  rw [Nat.add_mul, Nat.one_mul]
-  omega
-
-private lemma familyFlow_size (n r : ℕ) : (familyFlow n r (2 ^ n)).size ≤ width n r := by
-  have hpos : 0 < (2 : ℕ) ^ n := pow_pos (by decide) _
-  apply digit_size
-  intro c
-  apply lt_of_le_of_lt _ (digit_limit n r)
-  cases c with
-  | inl i => simp [selectionTarget]
-  | inr c => cases c <;> simp only [selectionTarget] <;> omega
+private lemma familyFlow_size (n r : ℕ) : (familyFlow n r (2 ^ n)).size ≤ width n r :=
+  digit_size _ fun c => (selectionTarget_le n r _ c).trans_lt (lt_selectionBase n r _)
 
 private lemma weight_size {n r : ℕ} {a : Fin r → Fin n → ℕ} {t : Fin r → ℕ}
     (ha : ∀ row i, a row i ≤ 2 ^ n) (s : Selection n r) :
-    (weight a t (2 ^ n) s).size ≤ width n r := by
-  have hpos : 0 < (2 : ℕ) ^ n := pow_pos (by decide) _
-  apply digit_size
-  intro c
-  apply lt_of_le_of_lt _ (digit_limit n r)
-  cases c with
-  | inl i => simp only [selectionDigits]; split <;> omega
-  | inr c =>
-    cases c with
-    | none =>
-      cases h : s.1 using Fin.cases with
-      | zero => simp [selectionDigits, h]; omega
-      | succ i =>
-        have := ha s.2.1 i
-        simp only [selectionDigits, h, Fin.cases_succ]
-        split <;> omega
-    | some i =>
-      have := s.2.1.isLt
-      simp only [selectionDigits]
-      split
-      · omega
-      · split <;> omega
+    (weight a t (2 ^ n) s).size ≤ width n r :=
+  digit_size _ fun c => (selectionDigits_le ha s c).trans_lt (lt_selectionBase n r _)
 
 private lemma place_size (n r : ℕ) : (place n r (2 ^ n)).size ≤ width n r := by
   apply Nat.size_le.mpr
@@ -1075,9 +986,8 @@ private def rowLimit {R : Type} [Semiring R] (n r : R) :=
 private lemma row_size {n r : ℕ} (i : Fin r) :
     (rowRecord (n := n) (2 ^ n) i).length ≤ rowLimit n r := by
   have ht := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le
-    (List.ofFn fun j : Fin n => tag (2 ^ n) j.succ i) (width n r) (fun v hv => by
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hv
-      exact tag_size _ _)
+    (List.ofFn fun j : Fin n => tag (2 ^ n) j.succ i) (width n r)
+    (List.forall_mem_ofFn_iff.mpr fun _ => tag_size _ _)
   have h := ceiling_size (n := n) i
   simp only [rowRecord, pack, List.length_append, length_delimit, rowLimit,
     MetaMathlibExt.BinaryNatEncoding.length_encodeNat]
@@ -1094,7 +1004,7 @@ private lemma table_size (n r d b : ℕ) (ys : List (KernelOutput b)) (hy : ys.l
   have hf := familyFlow_size n r
   have hp := place_size n r
   have hr := frames_bound (List.ofFn (rowRecord (n := n) (r := r) (2 ^ n))) (rowLimit n r)
-    (fun v hv => by obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hv; exact row_size i)
+    (List.forall_mem_ofFn_iff.mpr row_size)
   have ho := frames_bound ((ys.map Subtype.val).map bitEncode) (7 * b + 1) (fun x hx => by
     obtain ⟨p, hmem, rfl⟩ := List.mem_map.mp hx
     obtain ⟨v, _, rfl⟩ := List.mem_map.mp hmem
@@ -1141,22 +1051,16 @@ private theorem fixedAdvice {d m B : ℕ} (as : (Fin d → Bool) → List ℕ)
   let M := 2 ^ m
   have hl (x) := ss_bounds (hlen x)
   let padding x := m - (as x).length
-  let items x := as x ++ List.replicate (padding x) 0
-  have hi (x) : (items x).length = m := by
-    have := (hl x).1
-    simp [items, padding]; omega
-  let a (x) (i : Fin m) := (items x)[i.val]'(by rw [hi]; exact i.isLt)
-  have he (x) : items x = List.ofFn (a x) := by
-    apply List.ext_getElem
-    · simp [hi]
-    · intro j hj hj'
-      simp [a]
-  have hbound (x) (p v : ℕ) (hv : v ∈ as x ++ List.replicate p 0) : v ≤ M := by
-    rcases List.mem_append.mp hv with h | h
+  have hitems (x) : ∃ a : Fin m → ℕ, as x ++ List.replicate (padding x) 0 = List.ofFn a :=
+    exists_eq_ofFn (by have := (hl x).1; simp [padding]; omega)
+  choose a he using hitems
+  have hbound {x p} {v : Fin m → ℕ} (hv : as x ++ List.replicate p 0 = List.ofFn v) (j) :
+      v j ≤ M := by
+    have hj : v j ∈ as x ++ List.replicate p 0 := hv ▸ List.mem_ofFn.mpr ⟨j, rfl⟩
+    rcases List.mem_append.mp hj with h | h
     · exact (hl x).2.2 _ h
-    · obtain ⟨_, rfl⟩ := List.mem_replicate.mp h
-      exact Nat.zero_le _
-  have ha (x) (j) : a x j ≤ M := hbound x _ _ (List.getElem_mem ..)
+    · exact (List.eq_of_mem_replicate h).trans_le (Nat.zero_le _)
+  have ha (x) := hbound (he x)
   have ht (x) : t x ≤ M := (hl x).2.1
   have hd : Fintype.card (Fin d → Bool) < 2 ^ (d + 1) := by
     simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
@@ -1194,11 +1098,7 @@ private theorem fixedAdvice {d m B : ℕ} (as : (Fin d → Bool) → List ℕ)
     apply Bool.eq_false_iff.mpr
     intro hyes
     have hfeas := (feasible_padded _ _ hv).mpr hyes
-    have hb (j : Fin m) : v j ≤ M := by
-      apply hbound x (afterFrame w).length
-      rw [hv]
-      exact List.mem_ofFn.mpr ⟨j, rfl⟩
-    have hflow := feasible_of_row_accepts v (t x) M hb (ht x) row ws hrow hfeas
+    have hflow := feasible_of_row_accepts v (t x) M (hbound hv) (ht x) row ws hrow hfeas
     let u := pack (bitEncode (((0, 1, [((0, 1), familyFlow m r M)]) : NetworkCode))) (firstFrame w)
     have hcorrect := (hk u).2.2
     change y.val = K (u, _) at heq
