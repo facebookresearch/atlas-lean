@@ -17,6 +17,7 @@ import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Topology.CompactOpen
 import Mathlib.Topology.Order.Lattice
 import Mathlib.Topology.UrysohnsLemma
+import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.PathLifting
 import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-!
@@ -43,7 +44,8 @@ is itself deformed into a smooth simplex, by a homotopy extending the given ones
   restriction of a smooth map. The changes are made in one chart at a time.
 * `exists_boundary_extension`: near each point of the boundary of a simplex, a map that extends
   smoothly from every face extends smoothly from the whole boundary.
-* `exists_homotopy_extension`: homotopy extension from the boundary of a simplex.
+* `evalAt_zero_lifting`: homotopy extension from the boundary of a simplex, which holds because
+  the inclusions of simplicial sets realize to cofibrations.
 
 The statement keeps the hypotheses that `M` is Hausdorff and second countable. The proof does not
 use them: simplices are compact, so finitely many charts suffice for each of them.
@@ -341,11 +343,11 @@ private theorem exists_smooth_end [FiniteDimensional ℝ V] [IsManifold 𝓘(ℝ
 
 end Approximation
 
-/-! ### Homotopies on the boundary of a simplex -/
+/-! ### The standard simplex in its ambient space -/
 
 section Simplex
 
-variable {ι M : Type*} [TopologicalSpace M]
+variable {ι : Type*}
 
 /-- The standard simplex as a subset of its ambient space. -/
 private def simplexSet (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
@@ -397,154 +399,9 @@ private lemma exists_simplex_retraction (ι : Type*) [Finite ι] [Nonempty ι] :
     rw [StdSimplex.ofWeights_weights, h1, max_self, sub_self, zero_div, add_zero, div_one,
       max_eq_left (StdSimplex.weights_nonneg _)]
 
-/-- **Homotopy extension from the boundary of a simplex.** A continuous map on a simplex and a
-homotopy of its restriction to the boundary, continuous on each face, have a common extension. -/
-private lemma exists_homotopy_extension [Finite ι] [Nonempty ι] {b : StdSimplex ℝ ι → M}
-    (hb : Continuous b) {G : StdSimplex ℝ ι → C(unitInterval, M)}
-    (hG : ∀ i, ContinuousOn G {x | x.weights i = 0})
-    (hGb : ∀ i x, x.weights i = 0 → G x 0 = b x) :
-    ∃ H : StdSimplex ℝ ι × unitInterval → M, Continuous H ∧ (∀ x, H (x, 0) = b x) ∧
-      ∀ i x, x.weights i = 0 → ∀ t, H (x, t) = G x t := by
-  classical
-  have := Fintype.ofFinite ι
-  obtain ⟨N, hN, hNι⟩ : ∃ N : ℝ, 0 < N ∧ (Fintype.card ι : ℝ) = N :=
-    ⟨_, by exact_mod_cast Fintype.card_pos, rfl⟩
-  -- Retract the prism onto its bottom and sides: at `p = (x, t)` lower every coordinate of `x` by
-  -- `c p` and `t` by `2 * N * c p`, until a coordinate or the time vanishes, then rescale.
-  let c : StdSimplex ℝ ι × unitInterval → ℝ := fun p ↦
-    min (Finset.univ.inf' Finset.univ_nonempty fun i ↦ p.1.weights i) (p.2 / (2 * N))
-  have hw : ∀ i, Continuous fun p : StdSimplex ℝ ι × unitInterval ↦ p.1.weights i := fun i ↦
-    (StdSimplex.continuous_weights_apply ℝ i).comp continuous_fst
-  have hcc : Continuous c := (Continuous.finset_inf'_apply _ fun i _ ↦ hw i).min (by fun_prop)
-  have hc0 : ∀ p, 0 ≤ c p := fun p ↦
-    le_min (Finset.le_inf' _ _ fun i _ ↦ StdSimplex.weights_nonneg i)
-      (div_nonneg p.2.2.1 (by positivity))
-  have hci : ∀ p i, c p ≤ p.1.weights i := fun p i ↦
-    (min_le_left _ _).trans (Finset.inf'_le _ (Finset.mem_univ i))
-  have hct : ∀ p, 2 * N * c p ≤ p.2 := fun p ↦
-    (le_div_iff₀' (by positivity)).1 (min_le_right _ _)
-  have hc1 : ∀ p, 0 < 1 - N * c p := fun p ↦ by
-    linarith [hct p, p.2.2.2]
-  let r : StdSimplex ℝ ι × unitInterval → StdSimplex ℝ ι := fun p ↦
-    .ofWeights (fun i ↦ (p.1.weights i - c p) / (1 - N * c p))
-      (fun i ↦ div_nonneg (sub_nonneg.2 (hci p i)) (hc1 p).le) (by
-        rw [← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-          nsmul_eq_mul, hNι, StdSimplex.total_of_fintype, div_self (hc1 p).ne'])
-  have hri : ∀ p i, (r p).weights i = (p.1.weights i - c p) / (1 - N * c p) := fun p i ↦
-    StdSimplex.ofWeights_weights ..
-  have hr : Continuous r := by
-    rw [(StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous_iff]
-    refine continuous_pi fun i ↦ ?_
-    simp only [Function.comp_apply, hri]
-    exact ((hw i).sub hcc).div (by fun_prop) fun p ↦ (hc1 p).ne'
-  have hr0 : ∀ p, c p = 0 → r p = p.1 := fun p hp ↦
-    StdSimplex.ext (Finsupp.ext fun i ↦ by rw [hri, hp]; simp)
-  let τ : StdSimplex ℝ ι × unitInterval → unitInterval := fun p ↦
-    ⟨p.2 - 2 * N * c p, sub_nonneg.2 (hct p),
-      (sub_le_self _ (mul_nonneg (by positivity) (hc0 p))).trans p.2.2.2⟩
-  have hτ : Continuous τ := by fun_prop
-  have hτ0 : ∀ p, c p = 0 → τ p = p.2 := fun p hp ↦ Subtype.ext (by simp [τ, hp])
-  let H : StdSimplex ℝ ι × unitInterval → M := fun p ↦
-    if τ p = 0 then b (r p) else G (r p) (τ p)
-  have hHi : ∀ i p, c p = p.1.weights i → H p = G (r p) (τ p) := fun i p hp ↦ by
-    by_cases h : τ p = 0
-    · have : (r p).weights i = 0 := by simp [hri, hp]
-      simp only [H, h, ite_true, hGb i _ this]
-    · simp only [H, h, ite_false]
-  refine ⟨H, ?_, fun x ↦ ?_, fun i x hx t ↦ ?_⟩
-  · -- `H` is continuous where the time vanishes and where a given coordinate vanishes
-    let A : Option ι → Set (StdSimplex ℝ ι × unitInterval) := fun o ↦
-      o.elim {p | τ p = 0} fun i ↦ {p | c p = p.1.weights i}
-    refine (locallyFinite_of_finite A).continuous (eq_univ_of_forall fun p ↦ mem_iUnion.2 ?_)
-      (fun o ↦ ?_) fun o ↦ ?_
-    · rcases min_choice (Finset.univ.inf' Finset.univ_nonempty fun i ↦ p.1.weights i)
-        (p.2 / (2 * N) : ℝ) with h | h
-      · obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_inf' (s := Finset.univ) Finset.univ_nonempty
-          fun i ↦ p.1.weights i
-        exact ⟨some i, h.trans hi⟩
-      · refine ⟨none, Subtype.ext ?_⟩
-        change (p.2 - 2 * N * c p : ℝ) = 0
-        rw [show c p = p.2 / (2 * N) from h, mul_div_cancel₀ _ (by positivity), sub_self]
-    · cases o with
-      | none => exact isClosed_eq hτ continuous_const
-      | some i => exact isClosed_eq hcc (hw i)
-    · cases o with
-      | none =>
-        exact (hb.comp hr).continuousOn.congr fun p (hp : τ p = 0) ↦ by simp [H, hp]
-      | some i =>
-        refine ContinuousOn.congr (f := fun p ↦ G (r p) (τ p)) ?_ fun p hp ↦ hHi i p hp
-        refine ContinuousOn.eval ((hG i).comp hr.continuousOn fun p (hp : c p = _) ↦ ?_)
-          hτ.continuousOn
-        simp [hri, hp]
-  · have h0 : c (x, 0) = 0 := le_antisymm
-      (nonpos_of_mul_nonpos_right ((hct (x, 0)).trans_eq Icc.coe_zero) (by positivity)) (hc0 _)
-    simp only [H, hτ0 _ h0, hr0 _ h0, ite_true]
-  · have h0 : c (x, t) = 0 := le_antisymm ((hci (x, t) i).trans_eq hx) (hc0 _)
-    rw [hHi i (x, t) (h0.trans hx.symm), hr0 _ h0, hτ0 _ h0]
-
-/-- Every point of a simplex is the image of a point under an order-preserving vertex map that
-avoids its vanishing coordinates. -/
-private lemma exists_face_rep {m : ℕ} (x : StdSimplex ℝ (Fin (m + 1))) :
-    ∃ (k : ℕ) (e : ⦋k⦌ ⟶ ⦋m⦌) (z : StdSimplex ℝ (Fin (k + 1))),
-      StdSimplex.map e z = x ∧ ∀ l, x.weights (e l) ≠ 0 := by
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero
-    (Finset.card_ne_zero.2 x.support_weights_nonempty)
-  let e : ⦋k⦌ ⟶ ⦋m⦌ := SimplexCategory.Hom.mk (x.weights.support.orderEmbOfFin hk).toOrderHom
-  have he : range e = x.weights.support := Finset.range_orderEmbOfFin _ hk
-  obtain ⟨z, hz⟩ := (StdSimplex.mem_range_map_iff e x).2 fun i hi ↦ by
-    rw [he] at hi
-    simpa using hi
-  exact ⟨k, e, z, hz, fun l ↦ Finsupp.mem_support_iff.1 (by
-    rw [← Finset.mem_coe, ← he]; exact mem_range_self l)⟩
-
 private lemma map_succAbove_weights_self {m : ℕ} (i : Fin (m + 2))
     (y : StdSimplex ℝ (Fin (m + 1))) : (StdSimplex.map i.succAbove y).weights i = 0 :=
   (StdSimplex.mem_range_map_iff _ _).1 ⟨y, rfl⟩ i (by simp)
-
-variable {Y : TopCat.{0}} {m : ℕ} (f : (∂Δ[m + 1] : SSet.{0}) ⟶ TopCat.toSSet.obj Y)
-
-/-- The `i`-th face of a map from the boundary of a simplex to a singular set, as a continuous
-map. -/
-private def boundaryFace (i : Fin (m + 2)) : C(StdSimplex ℝ (Fin (m + 1)), Y) :=
-  Y.toSSetObjEquiv (op ⦋m⦌) (SSet.yonedaEquiv (SSet.boundary.ι i ≫ f))
-
-private lemma boundaryFace_congr {i j : Fin (m + 2)} {y y' : StdSimplex ℝ (Fin (m + 1))}
-    (h : StdSimplex.map i.succAbove y = StdSimplex.map j.succAbove y') :
-    boundaryFace f i y = boundaryFace f j y' := by
-  -- both sides are the value of `f` on the simplex of `∂Δ[m + 1]` that carries the common point
-  obtain ⟨k, e, z, hz, he⟩ := exists_face_rep (StdSimplex.map i.succAbove y)
-  have key : ∀ (i : Fin (m + 2)) (y : StdSimplex ℝ (Fin (m + 1))),
-      StdSimplex.map e z = StdSimplex.map i.succAbove y →
-      ∃ hs : SSet.stdSimplex.objEquiv.symm e ∈ (∂Δ[m + 1] : SSet.Subcomplex.{0} _).obj (op ⦋k⦌),
-        boundaryFace f i y = Y.toSSetObjEquiv (op ⦋k⦌) (f.app (op ⦋k⦌) ⟨_, hs⟩) z := by
-    intro i y hy
-    have hi : ∀ l, e l ≠ i := fun l hl ↦ he l (by
-      rw [hl, ← hz, hy, map_succAbove_weights_self])
-    obtain ⟨e', rfl⟩ := SimplexCategory.eq_comp_δ_of_not_surjective' e i hi
-    have hz' : StdSimplex.map e' z = y :=
-      StdSimplex.map_injective i.succAbove_right_injective (by
-        rw [← hy, ← StdSimplex.map_comp]
-        rfl)
-    refine ⟨((SSet.boundary.ι i).app (op ⦋k⦌) (SSet.stdSimplex.objEquiv.symm e')).2, ?_⟩
-    rw [← hz']
-    exact congrArg (fun s ↦ Y.toSSetObjEquiv (op ⦋k⦌) s z)
-      ((SSet.yonedaEquiv_naturality e' (SSet.boundary.ι i ≫ f)).trans
-        (SSet.yonedaEquiv_comp (SSet.stdSimplex.map e') (SSet.boundary.ι i ≫ f)))
-  obtain ⟨h1, h2⟩ := key i y hz
-  obtain ⟨h3, h4⟩ := key j y' (hz.trans h)
-  rw [h2, h4]
-
-/-- A map from the boundary of a simplex to a singular set glues to a function on the topological
-simplex, whose values away from the boundary are arbitrary. -/
-private lemma exists_boundary_glue [Nonempty Y] : ∃ G : StdSimplex ℝ (Fin (m + 2)) → Y,
-    ∀ i y, G (StdSimplex.map i.succAbove y) = boundaryFace f i y := by
-  classical
-  refine ⟨fun x ↦ if h : ∃ p : Fin (m + 2) × StdSimplex ℝ (Fin (m + 1)),
-    StdSimplex.map p.1.succAbove p.2 = x then boundaryFace f h.choose.1 h.choose.2 else
-      Classical.arbitrary Y, fun i y ↦ ?_⟩
-  have h : ∃ p : Fin (m + 2) × StdSimplex ℝ (Fin (m + 1)),
-    StdSimplex.map p.1.succAbove p.2 = StdSimplex.map i.succAbove y := ⟨(i, y), rfl⟩
-  exact (dite_eq_left h).trans (boundaryFace_congr f h.choose_spec)
 
 end Simplex
 
@@ -730,6 +587,18 @@ private def evalAt (M : Type) [TopologicalSpace M] (t : unitInterval) :
     TopCat.of C(unitInterval, M) ⟶ TopCat.of M :=
   TopCat.ofHom ⟨fun γ ↦ γ t, continuous_eval_const t⟩
 
+/-- **Homotopy extension from the boundary of a simplex.** For every topological space, taking
+initial ends of its paths has the right lifting property, on singular sets, with respect to the
+boundary inclusions of the simplices. -/
+private lemma evalAt_zero_lifting (M : Type) [TopologicalSpace M] (m : ℕ) :
+    HasLiftingProperty (SSet.boundary m).ι (TopCat.toSSet.map (evalAt M 0)) := by
+  rw [← sSetTopAdj.hasLiftingProperty_iff]
+  refine ⟨fun {t b} sq ↦ ?_⟩
+  obtain ⟨H, hb, ht⟩ := SSet.isHurewiczCofibration_of_mono (SSet.boundary m).ι M b.hom
+    (t.hom.uncurry.comp .prodSwap) fun x ↦ ConcreteCategory.congr_hom sq.w x
+  exact ⟨⟨TopCat.ofHom (H.comp .prodSwap).curry, ConcreteCategory.hom_ext _ _ fun x ↦
+    ContinuousMap.ext fun s ↦ ht s x, ConcreteCategory.hom_ext _ _ hb⟩⟩
+
 /-- The singular simplices of the path space whose final end is a smooth simplex. -/
 private def smoothEndPaths (n : ℕ) (M : Type) [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
     [SmoothSingularSource (n := n) (M := M)] :
@@ -740,63 +609,47 @@ private def smoothEndPaths (n : ℕ) (M : Type) [TopologicalSpace M] [ChartedSpa
 
 variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [SmoothSingularSource (n := n) (M := M)]
 
-/-- **Smooth approximation of a simplex relative to its boundary.** Given a singular simplex and
-homotopies of its faces into smooth simplices, compatible on common faces, there is a homotopy of
-the simplex into a smooth simplex that restricts to the given ones. -/
-private theorem exists_path_simplex {m : ℕ} (b : C(StdSimplex ℝ (Fin (m + 2)), M))
-    (f : (∂Δ[m + 1] : SSet.{0}) ⟶ smoothEndPaths n M)
-    (hf : ∀ i y, boundaryFace (f ≫ (smoothEndPaths n M).ι) i y 0 =
-      b (StdSimplex.map i.succAbove y)) :
-    ∃ x : (smoothEndPaths n M : SSet) _⦋m + 1⦌,
-      (∀ i, (smoothEndPaths n M : SSet).δ i x = SSet.yonedaEquiv (SSet.boundary.ι i ≫ f)) ∧
-      ∀ y, (TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m + 1⦌) x.1 y 0 = b y := by
-  have : Nonempty C(unitInterval, M) := ⟨.const _ (b (Classical.arbitrary _))⟩
-  -- glue the homotopies of the faces and extend them over the simplex
-  obtain ⟨G, hG⟩ := exists_boundary_glue (Y := TopCat.of C(unitInterval, M))
-    (f ≫ (smoothEndPaths n M).ι)
-  obtain ⟨H, hH, hH0, hHG⟩ := exists_homotopy_extension b.continuous (G := G) (fun i ↦ by
-      obtain ⟨s, hs⟩ := (Fin.succAbove_right_injective (p := i)).hasLeftInverse
-      refine ((boundaryFace (f ≫ (smoothEndPaths n M).ι) i).continuous.comp
-        (StdSimplex.continuous_map ℝ s)).continuousOn.congr fun x hx ↦ ?_
-      obtain ⟨y, rfl⟩ := x.face_factor_succAbove i hx
-      rw [hG, Function.comp_apply, ← StdSimplex.map_comp, hs.comp_eq_id, StdSimplex.map_id])
-    (fun i x hx ↦ by
-      obtain ⟨y, rfl⟩ := x.face_factor_succAbove i hx
-      rw [hG, hf])
-  -- make the end of the extended homotopy smooth
+/-- **Smooth approximation of a simplex relative to its boundary.** Let `M` be a smooth
+manifold whose smooth simplices are preserved by the simplicial operators. A singular simplex of
+positive dimension in the path space of `M` whose faces all end in smooth simplices can be changed,
+keeping its faces and its initial end, so that it ends in a smooth simplex. -/
+private theorem exists_path_simplex {m : ℕ}
+    (γ : (TopCat.toSSet.obj (TopCat.of C(unitInterval, M))) _⦋m + 1⦌)
+    (hγ : ∀ i, (TopCat.toSSet.obj _).δ i γ ∈ (smoothEndPaths n M).obj (op ⦋m⦌)) :
+    ∃ x ∈ (smoothEndPaths n M).obj (op ⦋m + 1⦌),
+      (∀ i, (TopCat.toSSet.obj _).δ i x = (TopCat.toSSet.obj _).δ i γ) ∧
+      (TopCat.toSSet.map (evalAt M 0)).app _ x = (TopCat.toSSet.map (evalAt M 0)).app _ γ := by
+  let G := (TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m + 1⦌) γ
   obtain ⟨q, hq, hqs⟩ := exists_simplex_retraction (Fin (m + 2))
   have hS : IsClosed (simplexSet (Fin (m + 2)) ∩ ⋃ i, {x | x i = 0}) :=
     isCompact_simplexSet.isClosed.inter (isClosed_iUnion_of_finite fun i ↦
       isClosed_eq (continuous_apply i) continuous_const)
   obtain ⟨H', hH', hH'0, hH'S, hH'K⟩ := exists_smooth_end (E := Coordinates n)
-    (H := fun p ↦ H (q p.1, p.2)) (by fun_prop) hS isCompact_simplexSet (by
+    (H := fun p ↦ G (q p.1) p.2) (by fun_prop) hS isCompact_simplexSet (by
       rintro a ⟨ha, ha0⟩
       obtain ⟨g, hg, hgf⟩ := exists_boundary_extension (E := Coordinates n) ha (mem_iUnion.1 ha0)
-        (f := fun x ↦ H (q x, 1)) (by fun_prop) (fun j hj ↦ by
+        (f := fun x ↦ G (q x) 1) (by fun_prop) (fun j hj ↦ by
           obtain ⟨α, rfl⟩ := mem_simplexSet_iff.1 ha
-          obtain ⟨g, hg, hgf⟩ := exists_extension_of_face
-            (SSet.yonedaEquiv (SSet.boundary.ι j ≫ f)).2 j hj
+          obtain ⟨g, hg, hgf⟩ := exists_extension_of_face (hγ j) j hj
           refine ⟨g, hg, .of_forall fun x hx hxj ↦ ?_⟩
           obtain ⟨β, rfl⟩ := mem_simplexSet_iff.1 hx
           obtain ⟨y, rfl⟩ := β.face_factor_succAbove j hxj
-          rw [hgf, hqs, hHG j _ hxj, hG]
+          rw [hgf, hqs]
           rfl)
       exact ⟨g, hg, hgf.mono fun x hx hxS ↦ hx hxS.1 (mem_iUnion.1 hxS.2)⟩)
   let τ : C(StdSimplex ℝ (Fin (m + 2)), C(unitInterval, M)) := ContinuousMap.curry
     ⟨fun p ↦ H' (p.1.weights, p.2),
       hH'.comp ((continuous_weights.comp continuous_fst).prodMk continuous_snd)⟩
-  have hτ : IsSmoothSimplex (n := n) (M := M) (m + 1) ((TopCat.toSSet.map (evalAt M 1)).app
-      (op ⦋m + 1⦌) (((TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m + 1⦌)).symm τ)) :=
-    isSmoothSimplex_of_ambient (F := fun z ↦ H' (z, 1)) hH'K fun y ↦ rfl
-  refine ⟨⟨_, hτ⟩, fun i ↦ Subtype.ext <|
+  refine ⟨((TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m + 1⦌)).symm τ,
+    isSmoothSimplex_of_ambient (F := fun z ↦ H' (z, 1)) hH'K fun y ↦ rfl, fun i ↦
     ((TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m⦌)).injective <|
-      ContinuousMap.ext fun y ↦ ContinuousMap.ext fun t ↦ ?_, fun y ↦ ?_⟩
-  · have hy := map_succAbove_weights_self i y
-    change H' ((StdSimplex.map i.succAbove y).weights, t) =
-      boundaryFace (f ≫ (smoothEndPaths n M).ι) i y t
-    rw [hH'S _ ⟨mem_simplexSet_iff.2 ⟨_, rfl⟩, mem_iUnion.2 ⟨i, hy⟩⟩, hqs, hHG i _ hy, hG]
-  · change H' (y.weights, 0) = b y
-    rw [hH'0, hqs, hH0]
+      ContinuousMap.ext fun y ↦ ContinuousMap.ext fun t ↦ ?_,
+    ((TopCat.of M).toSSetObjEquiv (op ⦋m + 1⦌)).injective <| ContinuousMap.ext fun y ↦ ?_⟩
+  · change H' ((StdSimplex.map i.succAbove y).weights, t) = G (StdSimplex.map i.succAbove y) t
+    rw [hH'S _ ⟨mem_simplexSet_iff.2 ⟨_, rfl⟩,
+      mem_iUnion.2 ⟨i, map_succAbove_weights_self i y⟩⟩, hqs]
+  · change H' (y.weights, 0) = G y 0
+    rw [hH'0, hqs]
 
 /-- Taking initial ends of the paths ending in smooth simplices has the right lifting property
 with respect to the boundary inclusions of the simplices. -/
@@ -804,32 +657,35 @@ private theorem smoothEndPaths_lifting (m : ℕ) :
     HasLiftingProperty (SSet.boundary m).ι
       ((smoothEndPaths n M).ι ≫ TopCat.toSSet.map (evalAt M 0)) := by
   refine ⟨fun {t b} sq ↦ ?_⟩
-  let b' := (TopCat.of M).toSSetObjEquiv (op ⦋m⦌) (SSet.yonedaEquiv b)
   suffices ∃ x : (smoothEndPaths n M : SSet) _⦋m⦌,
       (SSet.boundary m).ι ≫ SSet.yonedaEquiv.symm x = t ∧
-      ∀ y, (TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋m⦌) x.1 y 0 = b' y by
+      (TopCat.toSSet.map (evalAt M 0)).app _ x.1 = SSet.yonedaEquiv b by
     obtain ⟨x, hx, hxb⟩ := this
-    refine ⟨⟨⟨SSet.yonedaEquiv.symm x, hx, SSet.yonedaEquiv.injective ?_⟩⟩⟩
-    refine ((TopCat.of M).toSSetObjEquiv (op ⦋m⦌)).injective (ContinuousMap.ext fun y ↦ ?_)
-    refine Eq.trans ?_ (hxb y)
-    rw [SSet.yonedaEquiv_symm_comp, Equiv.apply_symm_apply]
-    rfl
+    exact ⟨⟨⟨SSet.yonedaEquiv.symm x, hx, SSet.yonedaEquiv.injective (by
+      rw [SSet.yonedaEquiv_symm_comp, Equiv.apply_symm_apply]; exact hxb)⟩⟩⟩
   cases m with
   | zero =>
+    let b' := (TopCat.of M).toSSetObjEquiv (op ⦋0⦌) (SSet.yonedaEquiv b)
     refine ⟨⟨((TopCat.of C(unitInterval, M)).toSSetObjEquiv (op ⦋0⦌)).symm
-      (ContinuousMap.const'.comp b'), ?_⟩, SSet.boundary.hom_ext₀, fun y ↦ rfl⟩
+      (ContinuousMap.const'.comp b'), ?_⟩, SSet.boundary.hom_ext₀, rfl⟩
     exact isSmoothSimplex_of_ambient (F := fun _ ↦ b' (Classical.arbitrary _))
       (fun y _ ↦ .of_forall fun z ↦ contMDiffAt_const)
       fun y ↦ congrArg b' (Subsingleton.elim _ _)
   | succ m =>
-    obtain ⟨x, hx, hxb⟩ := exists_path_simplex b' t fun i y ↦ by
-      have h := congrArg (fun g ↦ (TopCat.of M).toSSetObjEquiv (op ⦋m⦌)
-        (SSet.yonedaEquiv (SSet.boundary.ι i ≫ g)) y) sq.w
-      dsimp only at h
-      rw [SSet.boundary.ι_ι_assoc, SSet.stdSimplex.yonedaEquiv_δ_comp] at h
-      exact h
-    refine ⟨x, SSet.boundary.hom_ext fun i ↦ SSet.yonedaEquiv.injective ?_, hxb⟩
-    rw [← hx, SSet.boundary.ι_ι_assoc, SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    -- lift to a homotopy with the given faces, then make its end smooth
+    have := evalAt_zero_lifting M (m + 1)
+    have sq' : CommSq (t ≫ (smoothEndPaths n M).ι) (SSet.boundary (m + 1)).ι
+      (TopCat.toSSet.map (evalAt M 0)) b := ⟨sq.w⟩
+    have hδ i : (TopCat.toSSet.obj _).δ i (SSet.yonedaEquiv sq'.lift) =
+        (SSet.yonedaEquiv (SSet.boundary.ι i ≫ t)).1 := by
+      rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← SSet.boundary.ι_ι_assoc, sq'.fac_left]
+      rfl
+    obtain ⟨x, hx, hxδ, hx0⟩ := exists_path_simplex (n := n) (SSet.yonedaEquiv sq'.lift)
+      fun i ↦ hδ i ▸ (SSet.yonedaEquiv (SSet.boundary.ι i ≫ t)).2
+    refine ⟨⟨x, hx⟩, SSet.boundary.hom_ext fun i ↦ SSet.yonedaEquiv.injective ?_, hx0.trans
+      (congrArg SSet.yonedaEquiv sq'.fac_right)⟩
+    rw [SSet.boundary.ι_ι_assoc, SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact Subtype.ext ((hxδ i).trans (hδ i))
 
 /-! ### Comparison of chains and cochains -/
 
