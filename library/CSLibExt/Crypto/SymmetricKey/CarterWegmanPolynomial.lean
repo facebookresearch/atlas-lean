@@ -109,69 +109,22 @@ theorem xpolyHash_isDifferenceUnpredictable {F : Type*} [Field F] [Fintype F] (�
     IsDifferenceUnpredictable
       (fun (k : F) (m : {m : List F // m.length ≤ ℓ}) => xpolyHash k m.1)
       (((ℓ : ℝ) + 1) / Fintype.card F) := by
-  classical
-  have : Nonempty F := ⟨0⟩
-  refine ⟨inferInstance, div_nonneg (add_nonneg (Nat.cast_nonneg _) zero_le_one)
-    (Nat.cast_nonneg _), fun m₀ m₁ hne δ => ?_⟩
-  obtain ⟨l₀, h₀⟩ := m₀
-  obtain ⟨l₁, h₁⟩ := m₁
-  have hne' : l₁ ≠ l₀ := fun h => hne (Subtype.ext h.symm)
-  -- The difference polynomial, with the predicted difference subtracted.
-  set D : Polynomial F := P l₁ - P l₀ - Polynomial.C δ with hDdef
-  have hPne : P l₁ ≠ P l₀ := fun h => hne' (P_injective h)
-  have hDne : D ≠ 0 := by
-    intro hzero
-    rw [hDdef] at hzero
-    have heq : P l₁ - P l₀ = Polynomial.C δ := sub_eq_zero.mp hzero
-    have h0 := congrArg (fun p : Polynomial F => p.eval 0) heq
-    simp only [Polynomial.eval_sub, P_eval_zero, Polynomial.eval_C] at h0
-    have hδ : δ = 0 := by
-      rw [sub_self] at h0
-      exact h0.symm
-    rw [hδ, Polynomial.C_0, sub_eq_zero] at heq
-    exact hPne heq
-  have hdeg : D.natDegree ≤ ℓ + 1 := by
-    have hd₀ : (P l₀).natDegree ≤ ℓ + 1 := by
-      rw [P_degree]
-      omega
-    have hd₁ : (P l₁).natDegree ≤ ℓ + 1 := by
-      rw [P_degree]
-      omega
-    rw [hDdef]
-    calc (P l₁ - P l₀ - Polynomial.C δ).natDegree
-        ≤ max (P l₁ - P l₀).natDegree (Polynomial.C δ).natDegree :=
-          Polynomial.natDegree_sub_le _ _
-      _ ≤ ℓ + 1 := by
-          rw [max_le_iff]
-          constructor
-          · calc (P l₁ - P l₀).natDegree
-                ≤ max (P l₁).natDegree (P l₀).natDegree :=
-                  Polynomial.natDegree_sub_le _ _
-              _ ≤ ℓ + 1 := max_le hd₁ hd₀
-          · rw [Polynomial.natDegree_C]
-            omega
-  have hcard_pos : (0 : ℝ) < Fintype.card F := Nat.cast_pos.mpr Fintype.card_pos
-  have hle : (Finset.univ.filter
-      fun k : F => xpolyHash k l₁ - xpolyHash k l₀ = δ).card ≤ ℓ + 1 := by
-    have hsubset : (Finset.univ.filter
-        fun k : F => xpolyHash k l₁ - xpolyHash k l₀ = δ).val ⊆ D.roots := by
-      intro k hk
-      simp only [Finset.mem_val, Finset.mem_filter, Finset.mem_univ, true_and] at hk
-      rw [Polynomial.mem_roots hDne, Polynomial.IsRoot.def, hDdef,
-        Polynomial.eval_sub, Polynomial.eval_sub, P_eval, P_eval, Polynomial.eval_C]
-      rw [hk, sub_self]
-    calc (Finset.univ.filter fun k : F => xpolyHash k l₁ - xpolyHash k l₀ = δ).card
-        ≤ D.natDegree := Polynomial.card_le_degree_of_subset_roots hsubset
-      _ ≤ ℓ + 1 := hdeg
-  have hcast : (((Finset.univ.filter
-      fun k : F => xpolyHash k l₁ - xpolyHash k l₀ = δ).card : ℕ) : ℝ)
-      ≤ (ℓ : ℝ) + 1 := by
-    have h : (((Finset.univ.filter
-        fun k : F => xpolyHash k l₁ - xpolyHash k l₀ = δ).card : ℕ) : ℝ)
-        ≤ ((ℓ + 1 : ℕ) : ℝ) := Nat.cast_le.mpr hle
-    rwa [Nat.cast_add, Nat.cast_one] at h
-  unfold differenceProbability
-  exact div_le_div_of_nonneg_right hcast (le_of_lt hcard_pos)
+  obtain ⟨hF, -, hbound⟩ := eval_isBoundedUniversal (F := F) (ℓ + 1)
+  refine ⟨hF, by positivity, fun m₀ m₁ hne δ => ?_⟩
+  -- The hashes differ by `δ` where the polynomials `P m₁` and `P m₀ + C δ` agree.
+  have hP : P m₁.1 ≠ P m₀.1 + Polynomial.C δ := by
+    intro h
+    have hδ : δ = 0 := by simpa [P_eval_zero] using (congrArg (Polynomial.eval 0) h).symm
+    rw [hδ, Polynomial.C_0, add_zero] at h
+    exact hne (Subtype.ext (P_injective h).symm)
+  convert hbound ⟨P m₁.1, (P_degree _).trans_le (Nat.succ_le_succ m₁.2)⟩
+    ⟨P m₀.1 + Polynomial.C δ,
+      (Polynomial.natDegree_add_C.trans (P_degree _)).trans_le (Nat.succ_le_succ m₀.2)⟩
+    (fun h => hP (congrArg Subtype.val h)) using 1
+  · unfold differenceProbability BoundedUniversalHashing.collisionProbability
+    congr! 4 with k
+    simp only [Polynomial.eval_add, Polynomial.eval_C, P_eval, sub_eq_iff_eq_add']
+  · rw [Nat.cast_add, Nat.cast_one]
 
 /-- **`H_xpoly` modulo a prime** (Boneh and Shoup, Lemma 7.8). For a prime `p` and a length bound
 `ℓ`, the hash `H_xpoly` with keys and digests in `ZMod p`, on messages of at most `ℓ` elements of
