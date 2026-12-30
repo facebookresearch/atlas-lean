@@ -109,11 +109,7 @@ private theorem contentsAux_append {κ : Type u} {ν : Type v} (tree : Tree κ �
   induction tree generalizing xs with
   | empty => rfl
   | node left key value priority right ihLeft ihRight =>
-      simp only [contentsAux]
-      rw [ihRight]
-      change contentsAux left (((key, value) :: contentsAux right xs) ++ ys) =
-        contentsAux left ((key, value) :: contentsAux right xs) ++ ys
-      exact ihLeft _
+    simp only [contentsAux, ihRight, ← List.cons_append, ihLeft]
 
 /-- **Treap inorder contents.** The contents of a tree $t$ is the list of its key-value pairs in
 inorder (left subtree, then node, then right subtree), with priorities dropped. It is defined as
@@ -129,11 +125,8 @@ public theorem contents_node {κ : Type u} {ν : Type v}
     (left : Tree κ ν) (key : κ) (value : ν) (priority : Nat) (right : Tree κ ν) :
     contents (.node left key value priority right) =
       contents left ++ (key, value) :: contents right := by
-  change contentsAux left ((key, value) :: contentsAux right []) =
-    contentsAux left [] ++ (key, value) :: contentsAux right []
-  rw [← List.singleton_append, contentsAux_append]
-  conv_lhs => rw [← List.nil_append [(key, value)], contentsAux_append]
-  rw [List.append_assoc]
+  simp only [contents, contentsAux]
+  rw [← contentsAux_append, List.nil_append]
 
 /-- **Size of a treap tree.** The size of a tree is its number of nodes, computed recursively:
 the empty tree has size $0$, and a node with left subtree $L$ and right subtree $R$ has size
@@ -322,21 +315,16 @@ public theorem allNodes_iff_forall_mem {κ : Type u} {ν : Type v}
     AllNodes p tree ↔ ∀ key value priority, MemNode key value priority tree →
       p key value priority := by
   induction tree with
-  | empty => simp [AllNodes, MemNode]
+  | empty => simp only [AllNodes, MemNode, false_implies, implies_true]
   | node left key value priority right ihLeft ihRight =>
     simp only [AllNodes, MemNode, ihLeft, ihRight]
-    constructor
-    · rintro ⟨hLeft, hRoot, hRight⟩ childKey childValue childPriority
-        (h | h | h)
-      · exact hLeft _ _ _ h
-      · rcases h with ⟨rfl, rfl, rfl⟩
-        exact hRoot
-      · exact hRight _ _ _ h
-    · intro h
-      exact ⟨
-        fun childKey childValue childPriority hMem => h _ _ _ (Or.inl hMem),
-        h key value priority (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)),
-        fun childKey childValue childPriority hMem => h _ _ _ (Or.inr (Or.inr hMem))⟩
+    grind
+
+private theorem AllNodes.mono {κ : Type u} {ν : Type v} {p q : κ → ν → Nat → Prop}
+    {tree : Tree κ ν} (h : AllNodes p tree) (hpq : ∀ k v n, p k v n → q k v n) :
+    AllNodes q tree :=
+  allNodes_iff_forall_mem.mpr fun k v n hMem =>
+    hpq k v n (allNodes_iff_forall_mem.mp h k v n hMem)
 
 /-- **Entry membership implies key membership in a treap.** If a key $k$, value $v$ and
 priority $p$ form an entry of a treap tree $t$, that is, some node of $t$ stores exactly $k$,
@@ -347,10 +335,7 @@ public theorem memKey_of_memNode {κ : Type u} {ν : Type v} {key : κ} {value :
   induction tree with
   | empty => exact h.elim
   | node left rootKey rootValue rootPriority right ihLeft ihRight =>
-    rcases h with h | ⟨hKey, _, _⟩ | h
-    · exact Or.inl (ihLeft h)
-    · exact Or.inr (Or.inl hKey)
-    · exact Or.inr (Or.inr (ihRight h))
+    exact h.imp ihLeft (Or.imp And.left ihRight)
 
 /-- **Inorder contents list the treap's entries.** For every tree $t$, key $k$ and value $v$,
 the pair $(k, v)$ occurs in the inorder key-value list of $t$ if and only if $t$ has a node
@@ -359,19 +344,9 @@ public theorem mem_contents {κ : Type u} {ν : Type v} {key : κ} {value : ν}
     {tree : Tree κ ν} :
     (key, value) ∈ contents tree ↔ ∃ priority, MemNode key value priority tree := by
   induction tree with
-  | empty => simp [contents, contentsAux, contentsAux, MemNode]
+  | empty => simp [contents, contentsAux, MemNode]
   | node left rootKey rootValue rootPriority right ihLeft ihRight =>
-    simp only [contents_node, List.mem_append, List.mem_cons, ihLeft, ihRight]
-    constructor
-    · rintro (⟨priority, h⟩ | h | ⟨priority, h⟩)
-      · exact ⟨priority, Or.inl h⟩
-      · simp only [Prod.mk.injEq] at h
-        exact ⟨rootPriority, Or.inr (Or.inl ⟨h.1, h.2, rfl⟩)⟩
-      · exact ⟨priority, Or.inr (Or.inr h)⟩
-    · rintro ⟨priority, h | ⟨hKey, hValue, _⟩ | h⟩
-      · exact Or.inl ⟨priority, h⟩
-      · exact Or.inr (Or.inl (by simp [hKey, hValue]))
-      · exact Or.inr (Or.inr ⟨priority, h⟩)
+    simp [contents_node, MemNode, ihLeft, ihRight, exists_or]
 
 /-- **Keys occurring in the inorder contents.** For a key $k$ and a tree $t$, some pair
 $(k, v)$ occurs in the inorder list of key-value pairs of $t$ if and only if $k$ is the key
@@ -380,20 +355,9 @@ public theorem key_mem_contents {κ : Type u} {ν : Type v} {key : κ}
     {tree : Tree κ ν} :
     (∃ value, (key, value) ∈ contents tree) ↔ key ∈ tree := by
   induction tree with
-  | empty => simp [contents, contentsAux, contentsAux]
+  | empty => simp [contents, contentsAux]
   | node left rootKey rootValue rootPriority right ihLeft ihRight =>
-    simp only [contents_node, List.mem_append, List.mem_cons]
-    constructor
-    · rintro ⟨value, h | h | h⟩
-      · exact Or.inl (ihLeft.mp ⟨value, h⟩)
-      · exact Or.inr (Or.inl (Prod.mk.inj h).1)
-      · exact Or.inr (Or.inr (ihRight.mp ⟨value, h⟩))
-    · rintro (h | rfl | h)
-      · rcases ihLeft.mpr h with ⟨value, hValue⟩
-        exact ⟨value, Or.inl hValue⟩
-      · exact ⟨rootValue, Or.inr (Or.inl rfl)⟩
-      · rcases ihRight.mpr h with ⟨value, hValue⟩
-        exact ⟨value, Or.inr (Or.inr hValue)⟩
+    simp [contents_node, exists_or, ihLeft, ihRight]
 
 /-- **Treap all-nodes predicate on keys via key membership.** Let $p$ be a predicate on keys and
 let $t$ be a tree. Then the key of every node of $t$ satisfies $p$ if and only if $p(k)$ holds
@@ -402,18 +366,9 @@ public theorem allNodes_key_iff {κ : Type u} {ν : Type v} {p : κ → Prop}
     {tree : Tree κ ν} :
     AllNodes (fun key _ _ => p key) tree ↔ ∀ key, key ∈ tree → p key := by
   induction tree with
-  | empty => simp [AllNodes]
+  | empty => simp
   | node left key value priority right ihLeft ihRight =>
-    simp only [AllNodes, memKey_node, ihLeft, ihRight]
-    constructor
-    · rintro ⟨hLeft, hKey, hRight⟩ childKey (h | h | h)
-      · exact hLeft childKey h
-      · simpa [h] using hKey
-      · exact hRight childKey h
-    · intro h
-      exact ⟨fun childKey hMem => h childKey (Or.inl hMem),
-        h key (Or.inr (Or.inl rfl)),
-        fun childKey hMem => h childKey (Or.inr (Or.inr hMem))⟩
+    simp [ihLeft, ihRight, or_imp, forall_and]
 
 /-- **Inorder key list of a treap.** The inorder key list of a tree $t$ is the list of first
 components of the inorder list of key-value pairs of $t$, that is, the keys of $t$ in
@@ -435,33 +390,24 @@ public theorem keys_node {κ : Type u} {ν : Type v}
 key $k$, $k$ occurs in the inorder key list of $t$ if and only if $k$ is a key of $t$. -/
 public theorem mem_keys {κ : Type u} {ν : Type v} {key : κ} {tree : Tree κ ν} :
     key ∈ keys tree ↔ key ∈ tree := by
+  simp [keys, ← key_mem_contents]
+
+private theorem ordered_iff_pairwise_keys {κ : Type u} {ν : Type v} [inst : Preorder κ]
+    {tree : Tree κ ν} : Ordered tree ↔ (keys tree).Pairwise (· < ·) := by
   induction tree with
-  | empty => simp [keys, contents, contentsAux, contentsAux]
-  | node left rootKey value priority right ihLeft ihRight =>
-    simp [keys_node, ihLeft, ihRight, or_left_comm]
+  | empty => simp [Ordered, keys, contents, contentsAux]
+  | node left key value priority right ihLeft ihRight =>
+    simp only [Ordered, ihLeft, ihRight, allNodes_key_iff, keys_node, List.pairwise_append,
+      List.pairwise_cons, List.mem_cons, mem_keys]
+    grind
 
 /-- **Inorder keys of an ordered treap are strictly increasing.** Let the keys come from a
 linearly ordered type. If a treap tree $t$ is ordered, then its inorder key list is strictly
 increasing: each key in the list is smaller than every key after it. -/
 public theorem ordered_keys {κ : Type u} {ν : Type v} [LinearOrder κ]
     {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    List.Pairwise (· < ·) (keys tree) := by
-  induction tree with
-  | empty => simp [keys, contents, contentsAux, contentsAux]
-  | node left key value priority right ihLeft ihRight =>
-    rcases hOrdered with ⟨hLeft, hRight, hKeysLeft, hKeysRight⟩
-    rw [keys_node, List.pairwise_append]
-    refine ⟨ihLeft hLeft, ?_, ?_⟩
-    · rw [List.pairwise_cons]
-      exact ⟨fun childKey hMem =>
-        (allNodes_key_iff.mp hKeysRight) childKey (mem_keys.mp hMem), ihRight hRight⟩
-    · intro leftKey hLeftMem rightKey hRightMem
-      rw [List.mem_cons] at hRightMem
-      rcases hRightMem with rfl | hRightMem
-      · exact (allNodes_key_iff.mp hKeysLeft) leftKey (mem_keys.mp hLeftMem)
-      · exact lt_trans
-          ((allNodes_key_iff.mp hKeysLeft) leftKey (mem_keys.mp hLeftMem))
-          ((allNodes_key_iff.mp hKeysRight) rightKey (mem_keys.mp hRightMem))
+    List.Pairwise (· < ·) (keys tree) :=
+  ordered_iff_pairwise_keys.1 hOrdered
 
 /-- **Treap keys are distinct.** For a linearly ordered key type, if a tree is ordered as a
 binary search tree (at every node, every key in the left subtree is smaller and every key in
@@ -483,35 +429,10 @@ public theorem lookup_eq_some_iff {κ : Type u} {ν : Type v} [LinearOrder κ]
   | empty => simp [lookup, MemNode]
   | node left key rootValue rootPriority right ihLeft ihRight =>
     rcases hOrdered with ⟨hLeft, hRight, hKeysLeft, hKeysRight⟩
-    by_cases hQuery : query < key
-    · have hNotRight : ¬query ∈ right := by
-        intro hMem
-        exact (lt_asymm hQuery ((allNodes_key_iff.mp hKeysRight) query hMem)).elim
-      have hNotEq : query ≠ key := ne_of_lt hQuery
-      have hNoRight : ∀ priority, ¬MemNode query value priority right :=
-        fun _ hMem => hNotRight (memKey_of_memNode hMem)
-      simp [lookup, hQuery, ihLeft hLeft, MemNode, hNoRight, hNotEq]
-    · by_cases hKey : key < query
-      · have hNotLeft : ¬query ∈ left := by
-          intro hMem
-          exact (lt_asymm hKey ((allNodes_key_iff.mp hKeysLeft) query hMem)).elim
-        have hNotEq : query ≠ key := ne_of_gt hKey
-        have hNoLeft : ∀ priority, ¬MemNode query value priority left :=
-          fun _ hMem => hNotLeft (memKey_of_memNode hMem)
-        simp [lookup, hQuery, hKey, ihRight hRight, MemNode, hNoLeft, hNotEq]
-      · have hEq : query = key := le_antisymm (le_of_not_gt hKey) (le_of_not_gt hQuery)
-        subst query
-        have hRootNotLeft : ¬key ∈ left := by
-          intro hMem
-          exact (lt_irrefl key ((allNodes_key_iff.mp hKeysLeft) key hMem)).elim
-        have hRootNotRight : ¬key ∈ right := by
-          intro hMem
-          exact (lt_irrefl key ((allNodes_key_iff.mp hKeysRight) key hMem)).elim
-        have hNoLeft : ∀ priority, ¬MemNode key value priority left :=
-          fun _ hMem => hRootNotLeft (memKey_of_memNode hMem)
-        have hNoRight : ∀ priority, ¬MemNode key value priority right :=
-          fun _ hMem => hRootNotRight (memKey_of_memNode hMem)
-        simp [lookup, MemNode, hNoLeft, hNoRight, eq_comm]
+    have hBelow := allNodes_iff_forall_mem.mp hKeysLeft query value
+    have hAbove := allNodes_iff_forall_mem.mp hKeysRight query value
+    simp only [lookup, MemNode]
+    grind
 
 /-- **In an ordered treap, lookup agrees with the inorder contents.** Let $t$ be a tree with keys in
 a linearly ordered type that is ordered as a binary search tree (every key in a left subtree is
@@ -559,15 +480,7 @@ public theorem heap_root_min {κ : Type u} {ν : Type v} {left right : Tree κ �
 private theorem allNodes_merge {κ : Type u} {ν : Type v}
     {p : κ → ν → Nat → Prop} (left right : Tree κ ν) :
     AllNodes p (merge left right) ↔ AllNodes p left ∧ AllNodes p right := by
-  induction left, right using merge.induct with
-  | case1 right => simp [merge, AllNodes]
-  | case2 left hLeft => cases left <;> simp_all [merge, AllNodes]
-  | case3 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, AllNodes, ih, and_assoc, and_left_comm]
-  | case4 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, AllNodes, ih, and_assoc, and_left_comm]
+  induction left, right using merge.induct <;> simp [merge, *, and_assoc]
 
 /-- **Keys of a merged treap.** For all trees $l$ and $r$ and every key $k$, $k$ is the key of
 some node of the merge of $l$ and $r$ if and only if $k$ is the key of some node of $l$ or of
@@ -575,30 +488,15 @@ some node of $r$. -/
 public theorem memKey_merge {κ : Type u} {ν : Type v} {key : κ}
     (left right : Tree κ ν) :
     key ∈ merge left right ↔ key ∈ left ∨ key ∈ right := by
-  induction left, right using merge.induct with
-  | case1 right => simp [merge]
-  | case2 left hLeft => cases left <;> simp_all [merge]
-  | case3 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, ih, or_assoc, or_left_comm]
-  | case4 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, ih, or_assoc, or_left_comm]
+  induction left, right using merge.induct <;> simp [merge, *, or_assoc]
 
 /-- **Treap merge concatenates inorder contents.** For trees $l$ and $r$, the inorder list of
 key-value pairs of the priority-guided merge of $l$ and $r$ is the inorder list of $l$ followed
 by the inorder list of $r$. -/
 public theorem contents_merge {κ : Type u} {ν : Type v} (left right : Tree κ ν) :
     contents (merge left right) = contents left ++ contents right := by
-  induction left, right using merge.induct with
-  | case1 right => simp [merge, contents, contentsAux]
-  | case2 left hLeft => cases left <;> simp_all [merge, contents, contentsAux]
-  | case3 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, contents_node, ih, List.append_assoc]
-  | case4 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    simp [merge, hPriority, contents_node, ih, List.append_assoc]
+  induction left, right using merge.induct <;> simp [merge, *, contents_node]
+  all_goals simp [contents, contentsAux]
 
 /-- **Separated treap trees.** For keys equipped with a binary relation $<$, two trees $L$
 and $R$ are separated when $a < b$ for every key $a$ occurring at a node of $L$ and every
@@ -613,41 +511,9 @@ key of $R$, then the merge of $L$ and $R$ is ordered. -/
 public theorem ordered_merge {κ : Type u} {ν : Type v} [LinearOrder κ]
     (left right : Tree κ ν) (hLeft : Ordered left) (hRight : Ordered right)
     (hSeparated : Separated left right) : Ordered (merge left right) := by
-  induction left, right using merge.induct with
-  | case1 right => simpa [merge] using hRight
-  | case2 left hNotEmpty => cases left <;> simp_all [merge]
-  | case3 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    rcases hLeft with ⟨hLeftLeft, hLeftRight, hKeysLeft, hKeysRight⟩
-    have hSeparatedRight :
-        Separated leftRight (.node rightLeft rightKey rightValue rightPriority rightRight) :=
-      fun key hKey => hSeparated key (Or.inr (Or.inr hKey))
-    have hRootBelowRight :
-        AllNodes (fun key _ _ => leftKey < key)
-          (.node rightLeft rightKey rightValue rightPriority rightRight) :=
-      allNodes_iff_forall_mem.mpr (fun key value priority hMem =>
-        hSeparated leftKey (Or.inr (Or.inl rfl)) key (memKey_of_memNode hMem))
-    simp only [merge, hPriority]
-    exact ⟨hLeftLeft, ih hLeftRight hRight hSeparatedRight, hKeysLeft,
-      (allNodes_merge leftRight
-        (.node rightLeft rightKey rightValue rightPriority rightRight)).mpr
-          ⟨hKeysRight, hRootBelowRight⟩⟩
-  | case4 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
-      rightValue rightPriority rightRight hPriority ih =>
-    rcases hRight with ⟨hRightLeft, hRightRight, hKeysLeft, hKeysRight⟩
-    have hSeparatedLeft :
-        Separated (.node leftLeft leftKey leftValue leftPriority leftRight) rightLeft :=
-      fun key hKey rightKey hRightKey => hSeparated key hKey rightKey (Or.inl hRightKey)
-    have hLeftBelowRoot :
-        AllNodes (fun key _ _ => key < rightKey)
-          (.node leftLeft leftKey leftValue leftPriority leftRight) :=
-      allNodes_iff_forall_mem.mpr (fun key value priority hMem =>
-        hSeparated key (memKey_of_memNode hMem) rightKey (Or.inr (Or.inl rfl)))
-    simp only [merge, hPriority]
-    exact ⟨ih hLeft hRightLeft hSeparatedLeft, hRightRight,
-      (allNodes_merge
-        (.node leftLeft leftKey leftValue leftPriority leftRight) rightLeft).mpr
-          ⟨hLeftBelowRoot, hKeysLeft⟩, hKeysRight⟩
+  rw [ordered_iff_pairwise_keys, keys, contents_merge, List.map_append, List.pairwise_append]
+  exact ⟨ordered_keys hLeft, ordered_keys hRight, fun leftKey hLeftKey rightKey hRightKey =>
+    hSeparated leftKey (mem_keys.mp hLeftKey) rightKey (mem_keys.mp hRightKey)⟩
 
 /-- **Merging preserves heap order.** If two trees $l$ and $r$ are both heap-ordered in their
 priorities, then the priority-guided merge of $l$ and $r$ is heap-ordered. -/
@@ -656,38 +522,20 @@ public theorem heapOrdered_merge {κ : Type u} {ν : Type v}
     (hRight : HeapOrdered right) : HeapOrdered (merge left right) := by
   induction left, right using merge.induct with
   | case1 right => simpa [merge] using hRight
-  | case2 left hNotEmpty => cases left <;> simp_all [merge]
+  | case2 left hNotEmpty => simpa [merge, hNotEmpty] using hLeft
   | case3 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
       rightValue rightPriority rightRight hPriority ih =>
-    rcases hLeft with ⟨hLeftLeft, hLeftRight, hPriorityLeft, hPriorityRight⟩
-    have hRootRight := heap_root_min hRight
-    have hPriorityAllRight :
-        AllNodes (fun _ _ priority => leftPriority ≤ priority)
-          (.node rightLeft rightKey rightValue rightPriority rightRight) :=
-      allNodes_iff_forall_mem.mpr (fun key value priority hMem =>
-        le_trans hPriority
-          (allNodes_iff_forall_mem.mp hRootRight key value priority hMem))
+    rcases hLeft with ⟨hLL, hLR, hMinLeft, hMinRight⟩
     simp only [merge, hPriority]
-    exact ⟨hLeftLeft, ih hLeftRight hRight, hPriorityLeft,
-      (allNodes_merge leftRight
-        (.node rightLeft rightKey rightValue rightPriority rightRight)).mpr
-          ⟨hPriorityRight, hPriorityAllRight⟩⟩
+    exact ⟨hLL, ih hLR hRight, hMinLeft, (allNodes_merge _ _).mpr
+      ⟨hMinRight, (heap_root_min hRight).mono fun _ _ _ => hPriority.trans⟩⟩
   | case4 leftLeft leftKey leftValue leftPriority leftRight rightLeft rightKey
       rightValue rightPriority rightRight hPriority ih =>
-    rcases hRight with ⟨hRightLeft, hRightRight, hPriorityLeft, hPriorityRight⟩
-    have hRightLeLeft : rightPriority ≤ leftPriority := Nat.le_of_lt (Nat.lt_of_not_ge hPriority)
-    have hRootLeft := heap_root_min hLeft
-    have hPriorityAllLeft :
-        AllNodes (fun _ _ priority => rightPriority ≤ priority)
-          (.node leftLeft leftKey leftValue leftPriority leftRight) :=
-      allNodes_iff_forall_mem.mpr (fun key value priority hMem =>
-        le_trans hRightLeLeft
-          (allNodes_iff_forall_mem.mp hRootLeft key value priority hMem))
+    rcases hRight with ⟨hRL, hRR, hMinLeft, hMinRight⟩
+    have hLe := Nat.le_of_not_ge hPriority
     simp only [merge, hPriority]
-    exact ⟨ih hLeft hRightLeft, hRightRight,
-      (allNodes_merge
-        (.node leftLeft leftKey leftValue leftPriority leftRight) rightLeft).mpr
-          ⟨hPriorityAllLeft, hPriorityLeft⟩, hPriorityRight⟩
+    exact ⟨ih hLeft hRL, hRR, (allNodes_merge _ _).mpr
+      ⟨(heap_root_min hLeft).mono fun _ _ _ => hLe.trans, hMinLeft⟩, hMinRight⟩
 
 private theorem split_allNodes {κ : Type u} {ν : Type v} [LinearOrder κ]
     {p : κ → ν → Nat → Prop} {pivot : κ} {tree : Tree κ ν}
@@ -696,171 +544,8 @@ private theorem split_allNodes {κ : Type u} {ν : Type v} [LinearOrder κ]
   induction tree with
   | empty => simp [split]
   | node left key value priority right ihLeft ihRight =>
-    rcases hAll with ⟨hAllLeft, hRoot, hAllRight⟩
-    by_cases hKey : key < pivot
-    · have ih := ihRight hAllRight
-      simp [split, hKey, hAllLeft, hRoot, ih]
-    · by_cases hPivot : pivot < key
-      · have ih := ihLeft hAllLeft
-        simp [split, hKey, hPivot, hAllRight, hRoot, ih]
-      · simp [split, hKey, hPivot, hAllLeft, hAllRight]
-
-/-- **Treap split preserves search-tree order.** Let the keys come from a linearly ordered
-type and let $t$ be an ordered treap tree. For every pivot key $k$, the lower tree and the
-upper tree produced by splitting $t$ at $k$ are both ordered. -/
-public theorem ordered_split {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {pivot : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    Ordered (split pivot tree).less ∧ Ordered (split pivot tree).greater := by
-  induction tree with
-  | empty => simp [split, Ordered]
-  | node left key value priority right ihLeft ihRight =>
-    rcases hOrdered with ⟨hOrderedLeft, hOrderedRight, hKeysLeft, hKeysRight⟩
-    by_cases hKey : key < pivot
-    · rcases ihRight hOrderedRight with ⟨hLess, hGreater⟩
-      have hInherited := split_allNodes (pivot := pivot) hKeysRight
-      simp [split, hKey, Ordered, hOrderedLeft, hLess, hGreater, hKeysLeft,
-        hInherited.1]
-    · by_cases hPivot : pivot < key
-      · rcases ihLeft hOrderedLeft with ⟨hLess, hGreater⟩
-        have hInherited := split_allNodes (pivot := pivot) hKeysLeft
-        simp [split, hKey, hPivot, Ordered, hOrderedRight, hLess, hGreater,
-          hKeysRight, hInherited.2]
-      · simp [split, hKey, hPivot, hOrderedLeft, hOrderedRight]
-
-/-- **Treap split preserves heap order.** Let the keys come from a linearly ordered type and let
-$t$ be a heap-ordered treap tree. For every pivot key $k$, the lower tree and the upper tree
-produced by splitting $t$ at $k$ are both heap-ordered. -/
-public theorem heapOrdered_split {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {pivot : κ} {tree : Tree κ ν} (hHeap : HeapOrdered tree) :
-    HeapOrdered (split pivot tree).less ∧ HeapOrdered (split pivot tree).greater := by
-  induction tree with
-  | empty => simp [split, HeapOrdered]
-  | node left key value priority right ihLeft ihRight =>
-    rcases hHeap with ⟨hHeapLeft, hHeapRight, hPriorityLeft, hPriorityRight⟩
-    by_cases hKey : key < pivot
-    · rcases ihRight hHeapRight with ⟨hLess, hGreater⟩
-      have hInherited := split_allNodes (pivot := pivot) hPriorityRight
-      simp [split, hKey, HeapOrdered, hHeapLeft, hLess, hGreater, hPriorityLeft,
-        hInherited.1]
-    · by_cases hPivot : pivot < key
-      · rcases ihLeft hHeapLeft with ⟨hLess, hGreater⟩
-        have hInherited := split_allNodes (pivot := pivot) hPriorityLeft
-        simp [split, hKey, hPivot, HeapOrdered, hHeapRight, hLess, hGreater,
-          hPriorityRight, hInherited.2]
-      · simp [split, hKey, hPivot, hHeapLeft, hHeapRight]
-
-/-- **Split bounds for an ordered treap.** Let the keys come from a linear order and let $T$ be
-an ordered tree. For every pivot $p$, every key of the lower tree obtained by splitting $T$ at
-$p$ is strictly less than $p$, and every key of the upper tree is strictly greater than $p$. -/
-public theorem split_bounds {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {pivot : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    AllNodes (fun key _ _ => key < pivot) (split pivot tree).less ∧
-      AllNodes (fun key _ _ => pivot < key) (split pivot tree).greater := by
-  induction tree with
-  | empty => simp [split]
-  | node left key value priority right ihLeft ihRight =>
-    rcases hOrdered with ⟨hOrderedLeft, hOrderedRight, hKeysLeft, hKeysRight⟩
-    by_cases hKey : key < pivot
-    · rcases ihRight hOrderedRight with ⟨hLess, hGreater⟩
-      have hLeftBelow : AllNodes (fun childKey _ _ => childKey < pivot) left :=
-        allNodes_iff_forall_mem.mpr (fun childKey childValue childPriority hMem =>
-          lt_trans (allNodes_iff_forall_mem.mp hKeysLeft _ _ _ hMem) hKey)
-      simp [split, hKey, hLeftBelow, hLess, hGreater]
-    · by_cases hPivot : pivot < key
-      · rcases ihLeft hOrderedLeft with ⟨hLess, hGreater⟩
-        have hRightAbove : AllNodes (fun childKey _ _ => pivot < childKey) right :=
-          allNodes_iff_forall_mem.mpr (fun childKey childValue childPriority hMem =>
-            lt_trans hPivot (allNodes_iff_forall_mem.mp hKeysRight _ _ _ hMem))
-        simp [split, hKey, hPivot, hRightAbove, hLess, hGreater]
-      · have hEq : key = pivot := le_antisymm (le_of_not_gt hPivot) (le_of_not_gt hKey)
-        subst key
-        simp [split, hKeysLeft, hKeysRight]
-
-/-- **Splitting a treap preserves validity.** Let the keys come from a linear order. If a tree
-is a valid treap, then for every pivot $p$, both the lower tree and the upper tree obtained by
-splitting it at $p$ are valid treaps. -/
-public theorem valid_split {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {pivot : κ} {tree : Tree κ ν} (hValid : Valid tree) :
-    Valid (split pivot tree).less ∧ Valid (split pivot tree).greater := by
-  rcases hValid with ⟨hOrdered, hHeap⟩
-  rcases ordered_split hOrdered with ⟨hOrderedLess, hOrderedGreater⟩
-  rcases heapOrdered_split hHeap with ⟨hHeapLess, hHeapGreater⟩
-  exact ⟨⟨hOrderedLess, hHeapLess⟩, ⟨hOrderedGreater, hHeapGreater⟩⟩
-
-/-- **Merging separated treaps preserves validity.** Let the keys come from a linear order. If
-$L$ and $R$ are valid treaps and every key of $L$ is strictly less than every key of $R$, then
-the merge of $L$ and $R$ is a valid treap. -/
-public theorem valid_merge {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {left right : Tree κ ν} (hLeft : Valid left) (hRight : Valid right)
-    (hSeparated : Separated left right) : Valid (merge left right) :=
-  ⟨ordered_merge left right hLeft.1 hRight.1 hSeparated,
-    heapOrdered_merge left right hLeft.2 hRight.2⟩
-
-/-- **Treap insertion preserves key order.**
-Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
-(at every node each key of the left subtree is less than the node's key and the node's key is less
-than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
-$k$, value $v$ and priority $p \in \mathbb{N}$, the tree obtained from $t$ by inserting key $k$ with
-value $v$ and priority $p$ (split the tree at $k$, drop any entry stored at $k$, merge the part
-below $k$ with the single node $(k, v, p)$, then merge the result with the part above $k$, all
-merges guided by priority) is again ordered by key. -/
-public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
-    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  have hSingleton : Ordered (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [Ordered, AllNodes]
-  refine ordered_merge _ _ (ordered_merge _ _ hLess hSingleton ?_) hGreater ?_
-  · intro leftKey hLeftKey rightKey hRightKey
-    obtain rfl : rightKey = key := by simpa using hRightKey
-    exact allNodes_key_iff.mp hBelow leftKey hLeftKey
-  · intro leftKey hLeftKey rightKey hRightKey
-    rcases (memKey_merge _ _).mp hLeftKey with hLess | hRoot
-    · exact lt_trans (allNodes_key_iff.mp hBelow leftKey hLess)
-        (allNodes_key_iff.mp hAbove rightKey hRightKey)
-    · obtain rfl : leftKey = key := by simpa using hRoot
-      exact allNodes_key_iff.mp hAbove rightKey hRightKey
-
-/-- **Treap deletion preserves key order.**
-Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
-(at every node each key of the left subtree is less than the node's key and the node's key is less
-than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
-$k$, the tree obtained from $t$ by erasing $k$ (split the tree at $k$, drop any entry stored at $k$,
-and merge the part below $k$ with the part above $k$, guided by priority) is again ordered by key.
--/
-public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    Ordered (erase key tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
-    lt_trans (allNodes_key_iff.mp hBelow leftKey hLeftKey)
-      (allNodes_key_iff.mp hAbove rightKey hRightKey)
-
-/-- **Inserting into a treap preserves validity.** Let the keys come from a linear order. If a
-tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
-priorities are in min-heap order, then for every key $k$, value $v$ and natural-number
-priority $q$, the tree obtained by inserting $k$ with value $v$ and priority $q$ is again a
-valid treap. -/
-public theorem valid_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
-    (hValid : Valid tree) : Valid (insert key value priority tree) := by
-  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
-  have hSingleton : HeapOrdered (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [HeapOrdered, AllNodes]
-  exact ⟨ordered_insert hValid.1,
-    heapOrdered_merge _ _ (heapOrdered_merge _ _ hLess hSingleton) hGreater⟩
-
-/-- **Erasing from a treap preserves validity.** Let the keys come from a linear order. If a
-tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
-priorities are in min-heap order, then for every key $k$ the tree obtained by erasing $k$ from
-it is again a valid treap. -/
-public theorem valid_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {tree : Tree κ ν} (hValid : Valid tree) :
-    Valid (erase key tree) := by
-  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
-  exact ⟨ordered_erase hValid.1, heapOrdered_merge _ _ hLess hGreater⟩
+    simp only [split]
+    split_ifs <;> simp_all
 
 /-- **Treap inorder contents split at a pivot.** Let the keys come from a linearly ordered type,
 let $t$ be a tree and $k$ a pivot key, and let splitting $t$ at $k$ produce a lower tree $L$, an
@@ -883,6 +568,126 @@ public theorem contents_split {κ : Type u} {ν : Type v} [LinearOrder κ]
         subst key
         simp [split, contents_node]
 
+/-- **Treap split preserves search-tree order.** Let the keys come from a linearly ordered
+type and let $t$ be an ordered treap tree. For every pivot key $k$, the lower tree and the
+upper tree produced by splitting $t$ at $k$ are both ordered. -/
+public theorem ordered_split {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {pivot : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
+    Ordered (split pivot tree).less ∧ Ordered (split pivot tree).greater := by
+  rw [ordered_iff_pairwise_keys, keys, contents_split pivot tree] at hOrdered
+  simp only [List.map_append, List.pairwise_append] at hOrdered
+  exact ⟨ordered_iff_pairwise_keys.2 hOrdered.1.1, ordered_iff_pairwise_keys.2 hOrdered.2.1⟩
+
+/-- **Treap split preserves heap order.** Let the keys come from a linearly ordered type and let
+$t$ be a heap-ordered treap tree. For every pivot key $k$, the lower tree and the upper tree
+produced by splitting $t$ at $k$ are both heap-ordered. -/
+public theorem heapOrdered_split {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {pivot : κ} {tree : Tree κ ν} (hHeap : HeapOrdered tree) :
+    HeapOrdered (split pivot tree).less ∧ HeapOrdered (split pivot tree).greater := by
+  induction tree with
+  | empty => simp [split, HeapOrdered]
+  | node left key value priority right ihLeft ihRight =>
+    rcases hHeap with ⟨hHeapLeft, hHeapRight, hPriorityLeft, hPriorityRight⟩
+    have hLeft := split_allNodes (pivot := pivot) hPriorityLeft
+    have hRight := split_allNodes (pivot := pivot) hPriorityRight
+    simp only [split]
+    split_ifs <;> simp_all [HeapOrdered]
+
+/-- **Split bounds for an ordered treap.** Let the keys come from a linear order and let $T$ be
+an ordered tree. For every pivot $p$, every key of the lower tree obtained by splitting $T$ at
+$p$ is strictly less than $p$, and every key of the upper tree is strictly greater than $p$. -/
+public theorem split_bounds {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {pivot : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
+    AllNodes (fun key _ _ => key < pivot) (split pivot tree).less ∧
+      AllNodes (fun key _ _ => pivot < key) (split pivot tree).greater := by
+  induction tree with
+  | empty => simp [split]
+  | node left key value priority right ihLeft ihRight =>
+    rcases hOrdered with ⟨hOrderedLeft, hOrderedRight, hKeysLeft, hKeysRight⟩
+    simp only [split]
+    split_ifs with hKey hPivot
+    · obtain ⟨hLess, hGreater⟩ := ihRight hOrderedRight
+      exact ⟨⟨hKeysLeft.mono fun _ _ _ h => h.trans hKey, hKey, hLess⟩, hGreater⟩
+    · obtain ⟨hLess, hGreater⟩ := ihLeft hOrderedLeft
+      exact ⟨hLess, hGreater, hPivot, hKeysRight.mono fun _ _ _ => hPivot.trans⟩
+    · obtain rfl : key = pivot := le_antisymm (le_of_not_gt hPivot) (le_of_not_gt hKey)
+      exact ⟨hKeysLeft, hKeysRight⟩
+
+/-- **Splitting a treap preserves validity.** Let the keys come from a linear order. If a tree
+is a valid treap, then for every pivot $p$, both the lower tree and the upper tree obtained by
+splitting it at $p$ are valid treaps. -/
+public theorem valid_split {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {pivot : κ} {tree : Tree κ ν} (hValid : Valid tree) :
+    Valid (split pivot tree).less ∧ Valid (split pivot tree).greater := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := pivot) hValid.1
+  obtain ⟨hHeapLess, hHeapGreater⟩ := heapOrdered_split (pivot := pivot) hValid.2
+  exact ⟨⟨hLess, hHeapLess⟩, ⟨hGreater, hHeapGreater⟩⟩
+
+/-- **Merging separated treaps preserves validity.** Let the keys come from a linear order. If
+$L$ and $R$ are valid treaps and every key of $L$ is strictly less than every key of $R$, then
+the merge of $L$ and $R$ is a valid treap. -/
+public theorem valid_merge {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {left right : Tree κ ν} (hLeft : Valid left) (hRight : Valid right)
+    (hSeparated : Separated left right) : Valid (merge left right) :=
+  ⟨ordered_merge left right hLeft.1 hRight.1 hSeparated,
+    heapOrdered_merge left right hLeft.2 hRight.2⟩
+
+/-- **Treap insertion preserves key order.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
+$k$, value $v$ and priority $p \in \mathbb{N}$, the tree obtained from $t$ by inserting key $k$ with
+value $v$ and priority $p$ (split the tree at $k$, drop any entry stored at $k$, merge the part
+below $k$ with the single node $(k, v, p)$, then merge the result with the part above $k$, all
+merges guided by priority) is again ordered by key. -/
+public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
+    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  have hBounds := split_bounds (pivot := key) hOrdered
+  simp only [allNodes_key_iff] at hBounds
+  refine ordered_merge _ _ (ordered_merge _ _ hLess (by simp [Ordered]) ?_) hGreater ?_ <;>
+    intro leftKey hLeftKey rightKey hRightKey <;>
+    simp only [memKey_merge, memKey_node, memKey_empty] at hLeftKey hRightKey <;> grind
+
+/-- **Treap deletion preserves key order.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
+$k$, the tree obtained from $t$ by erasing $k$ (split the tree at $k$, drop any entry stored at $k$,
+and merge the part below $k$ with the part above $k$, guided by priority) is again ordered by key.
+-/
+public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
+    Ordered (erase key tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  have hBounds := split_bounds (pivot := key) hOrdered
+  simp only [allNodes_key_iff] at hBounds
+  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
+    (hBounds.1 leftKey hLeftKey).trans (hBounds.2 rightKey hRightKey)
+
+/-- **Inserting into a treap preserves validity.** Let the keys come from a linear order. If a
+tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
+priorities are in min-heap order, then for every key $k$, value $v$ and natural-number
+priority $q$, the tree obtained by inserting $k$ with value $v$ and priority $q$ is again a
+valid treap. -/
+public theorem valid_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
+    (hValid : Valid tree) : Valid (insert key value priority tree) := by
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  exact ⟨ordered_insert hValid.1,
+    heapOrdered_merge _ _ (heapOrdered_merge _ _ hLess (by simp [HeapOrdered])) hGreater⟩
+
+/-- **Erasing from a treap preserves validity.** Let the keys come from a linear order. If a
+tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
+priorities are in min-heap order, then for every key $k$ the tree obtained by erasing $k$ from
+it is again a valid treap. -/
+public theorem valid_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {tree : Tree κ ν} (hValid : Valid tree) :
+    Valid (erase key tree) := by
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  exact ⟨ordered_erase hValid.1, heapOrdered_merge _ _ hLess hGreater⟩
+
 /-- **Treap inorder contents after insertion.** Let the keys come from a linearly ordered type,
 let $t$ be a tree, $k$ a key, $v$ a value and $n$ a natural-number priority, and let $L$ and $G$
 be the lower and upper trees produced by splitting $t$ at $k$. Then the inorder list of key-value
@@ -892,9 +697,7 @@ public theorem contents_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
     (key : κ) (value : ν) (priority : Nat) (tree : Tree κ ν) :
     contents (insert key value priority tree) =
       contents (split key tree).less ++ (key, value) :: contents (split key tree).greater := by
-  simp only [insert]
-  rw [contents_merge, contents_merge, contents_node]
-  simp [contents, contentsAux, List.append_assoc]
+  simp [insert, contents_merge, contents_node, show contents (.empty : Tree κ ν) = [] from rfl]
 
 /-- **Treap inorder contents after erasure.** Let the keys come from a linearly ordered type, let
 $t$ be a tree and $k$ a key, and let $L$ and $G$ be the lower and upper trees produced by
@@ -923,20 +726,13 @@ key $k$, looking up $k$ in the tree obtained by erasing $k$ from $t$ returns no 
 public theorem lookup_erase_eq_none {κ : Type u} {ν : Type v} [LinearOrder κ]
     {key : κ} {tree : Tree κ ν} (hValid : Valid tree) :
     lookup key (erase key tree) = none := by
-  have hValidErase := valid_erase (key := key) hValid
   have hBounds := split_bounds (pivot := key) hValid.1
-  cases hLookup : lookup key (erase key tree) with
-  | none => rfl
-  | some value =>
-    have hMem := (lookup_contents hValidErase.1).mp hLookup
-    rw [contents_erase, List.mem_append] at hMem
-    rcases hMem with hLess | hGreater
-    · have hKeyMem : key ∈ (split key tree).less :=
-        key_mem_contents.mp ⟨value, hLess⟩
-      exact (lt_irrefl key ((allNodes_key_iff.mp hBounds.1) key hKeyMem)).elim
-    · have hKeyMem : key ∈ (split key tree).greater :=
-        key_mem_contents.mp ⟨value, hGreater⟩
-      exact (lt_irrefl key ((allNodes_key_iff.mp hBounds.2) key hKeyMem)).elim
+  simp only [allNodes_key_iff] at hBounds
+  refine Option.eq_none_iff_forall_ne_some.2 fun value hLookup => ?_
+  rw [lookup_contents (ordered_erase hValid.1), contents_erase, List.mem_append] at hLookup
+  rcases hLookup with h | h
+  · exact lt_irrefl key (hBounds.1 key (key_mem_contents.mp ⟨value, h⟩))
+  · exact lt_irrefl key (hBounds.2 key (key_mem_contents.mp ⟨value, h⟩))
 
 /-- **Treap insertion does not change the lookup of other keys.**
 Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
