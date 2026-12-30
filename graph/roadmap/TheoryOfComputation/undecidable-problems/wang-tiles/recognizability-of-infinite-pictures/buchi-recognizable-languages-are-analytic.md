@@ -11,11 +11,9 @@ Let $\Sigma$ be an alphabet with at least two letters, and give $\Sigma^{\omega,
 
 ## Proof depends on
 
-Dependencies not recorded.
-
-## Expansion
-
-A good expansion adds a page for this result from a source that proves it. Finkel attributes it to Altenbernd, Thomas and Wöhrle, since such a language can be defined by an existential monadic second-order formula (Finkel's 2004 paper, proof of Proposition 5.1).
+- [Polish spaces](../../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
+- [Countable intersections of open subsets of a Polish space are Polish](../../../../Topology/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/g-delta-subsets-of-polish-spaces-are-polish.md)
+- [Measurable images of measurable sets are analytic](../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-images-of-borel-sets-are-analytic.md)
 
 ## Sources
 
