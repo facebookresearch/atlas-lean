@@ -12,6 +12,7 @@ The groups Aut(F_n) and Out(F_n): fixed points and fixed subgroups of automorphi
 - [A basis of the commutator subgroup of $F_2$ permuted up to conjugacy by the square of an automorphism without nontrivial periodic vectors](basis-of-the-commutator-subgroup-permuted-by-an-automorphism.md)
 - [Free products in automorphism groups of free groups](free-products-in-automorphism-groups-of-free-gro/README.md)
 - [Homology of automorphism groups of free groups](homology-of-automorphism-groups-of-free-groups/README.md)
+- [Triangular form of a power of an automorphism carried by a substitution](exists-triangular-cover-of-polynomial-su.md)
 - [Linearity of IA-automorphism groups](linearity-of-ia-automorphism-groups/README.md)
 - [Word problem for automorphism groups of free groups](word-problem-for-automorphism-groups-of-free-gro/README.md)
 - [Outer automorphism group of a free group](out-free-group.md)
