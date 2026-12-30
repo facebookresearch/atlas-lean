@@ -9,7 +9,8 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
 - [Has No Isolated Periodic Orbits](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/has-no-isolated-periodic-orbits.md)
 
 ## Proof depends on

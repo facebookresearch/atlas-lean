@@ -13,7 +13,8 @@ Here $d(z,S)$ is the infimum of the Euclidean distances from $z$ to points of $S
 ## Depends on
 
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md)

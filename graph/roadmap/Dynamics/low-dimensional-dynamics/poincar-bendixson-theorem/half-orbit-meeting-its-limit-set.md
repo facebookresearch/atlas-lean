@@ -14,7 +14,8 @@ The return condition includes a stationary solution.
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
-- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
 - [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
 
 ## Proof depends on
