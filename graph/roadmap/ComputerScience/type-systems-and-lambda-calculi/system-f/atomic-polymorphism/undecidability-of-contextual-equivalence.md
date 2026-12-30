@@ -21,6 +21,7 @@ decides $t\simeq_O u:A$ on all such inputs.
 
 ## Proof depends on
 
+- [Testing two projections by Boolean and numeral observations](separating-projections-by-inhabitation.md)
 - [Restricted dyadic sequents for type inhabitation](dyadic-sequents.md)
 - [Inhabitation in atomic System F with a constant](inhabitation-with-a-constant.md)
 - [Polymorphic identity type](../relational-parametricity-for-pure-system-f/poly-id-type.md)
@@ -44,13 +45,11 @@ numbers refer to the proceedings unless marked otherwise.
    [the two constants](inhabitation-with-a-constant.md) (§6, p. 27:13). Distinguish this
    problem from both Corollary 3 for ordinary atomic System F and
    [empty-environment inhabitation in unrestricted System F](../curry-style-system-f/empty-environment-inhabitation.md).
-4. **Boolean separation.** Specify the computable pair of closed terms in the system
-   without constants. Check that an extended type is inhabited exactly when a Boolean
-   context distinguishes the pair (§6, Figure 3, Lemmas 20–21 and Proposition 22).
-5. **Numeral separation.** Supply the corresponding reduction to *inequivalence* under
-   numeral observations, including the normal contexts for the iterator and its initial
-   value. Proposition 22 concerns only Booleans. For numerals, §6, p. 27:13 points to
-   the extended version, Appendix C (family $G_5$, Lemmas C.1–C.2 and Proposition C.3).
+4. **Separation.** Check the observation conventions in §5 and the two constants in §6
+   against the [projection tests](separating-projections-by-inhabitation.md). The target
+   of the reduction is inequivalence for each observation type separately. For comparison,
+   the Boolean case is in §6, Figure 3, Lemmas 20–21 and Proposition 22; the numeral case
+   is in the extended version, Appendix C, Lemmas C.1–C.2 and Proposition C.3.
 
 ## Remarks
 
