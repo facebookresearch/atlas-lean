@@ -52,7 +52,7 @@ position, hyperspecial at unramified finite places and equal to the integral sub
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](../../../../RepresentationTheory/reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for compactness of the local flag spaces
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md)
 - [Coinduced topology and the quotient topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
-- [Maximal compact subgroups of a restricted product](maximal-compact-subgroups-of-a-restricted-product.md)
+- [Maximal compact subgroups in a restricted product](maximal-compact-subgroups-in-a-restricted-product.md)
 - [Double cosets in a restricted product](restricted-product-double-cosets.md)
 
 ## Sources
