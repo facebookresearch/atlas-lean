@@ -115,11 +115,16 @@ private theorem graphCZ_mulVec {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel
     (graphCZ G *ᵥ ψ) u = CSS.sign (edgeParity G u) * ψ u := by
   simp [graphCZ, Matrix.mulVec, dotProduct, edge_sign]
 
+private theorem graphState_normSq {n : ℕ} (G : SimpleGraph (Fin n)) [dec : DecidableRel G.Adj]
+    (u : Fin n → ZMod 2) : Complex.normSq (graphStateVec G u) =
+      Complex.normSq ((uniform_superposition (d := Fin n → ZMod 2)).vec 0) := by
+  simp [graphStateVec, graphCZ_mulVec, CSS.sign, Complex.normSq_mul, map_pow]
+  rfl
+
 private theorem graph_normalized {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     ∑ u, Complex.normSq (graphStateVec G u) = 1 := by
-  simpa [graphStateVec, graphCZ_mulVec, CSS.sign, Complex.normSq_mul,
-    map_pow, Ket.coe_fun_eq] using
-    (uniform_superposition (d := Fin n → ZMod 2)).normalized
+  simp only [graphState_normSq]
+  exact (uniform_superposition (d := Fin n → ZMod 2)).normalized
 
 private def upperForm {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u v : Fin n → ZMod 2) : ZMod 2 :=
@@ -137,31 +142,23 @@ private theorem upperForm_add_right {n : ℕ} (G : SimpleGraph (Fin n)) [Decidab
     (u v w : Fin n → ZMod 2) : upperForm G u (v + w) = upperForm G u v + upperForm G u w := by
   simp only [upperForm, Pi.add_apply, mul_add, Finset.sum_add_distrib, ite_add_zero]
 
+private theorem sum_ite_single_mul {n : ℕ} (a : Fin n) (x : ZMod 2) (p : Fin n → Prop)
+    [hp : DecidablePred p] :
+    (∑ b, if p b then (Pi.single a 1 : Fin n → ZMod 2) b * x else 0) = if p a then x else 0 := by
+  rw [Finset.sum_eq_single_of_mem a (Finset.mem_univ _) (fun b _ hb => by simp [hb])]
+  simp
+
 private theorem upperForm_single_left {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (a : Fin n) (u : Fin n → ZMod 2) : upperForm G (Pi.single a 1) u =
       ∑ b, if a < b ∧ G.Adj a b then u b else 0 := by
-  classical
   unfold upperForm
-  rw [Finset.sum_eq_single a]
-  · simp
-  · intro b _ hb
-    apply Finset.sum_eq_zero
-    intro c _
-    simp [hb]
-  · simp
+  rw [Finset.sum_comm]
+  simp only [sum_ite_single_mul]
 
 private theorem upperForm_single_right {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (a : Fin n) (u : Fin n → ZMod 2) : upperForm G u (Pi.single a 1) =
       ∑ b, if b < a ∧ G.Adj b a then u b else 0 := by
-  classical
-  unfold upperForm
-  apply Finset.sum_congr rfl
-  intro b _
-  rw [Finset.sum_eq_single a]
-  · simp
-  · intro c _ hc
-    simp [hc]
-  · simp
+  simp only [upperForm, mul_comm (u _), sum_ite_single_mul]
 
 private theorem edgeParity_shift {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (a : Fin n) (u : Fin n → ZMod 2) : edgeParity G (u + Pi.single a 1) =
@@ -169,12 +166,7 @@ private theorem edgeParity_shift {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
   rw [edgeParity_eq, upperForm_add_left, upperForm_add_right, upperForm_add_right,
     upperForm_single_left, upperForm_single_right, upperForm_single_left]
   have hz : (∑ b, if a < b ∧ G.Adj a b then (Pi.single a 1 : Fin n → ZMod 2) b else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro b _
-    by_cases h : b = a
-    · subst b
-      simp
-    · simp [h]
+    simpa using sum_ite_single_mul a 1 (fun b => a < b ∧ G.Adj a b)
   rw [hz, add_zero, ← edgeParity_eq, add_assoc]
   congr 1
   rw [← Finset.sum_add_distrib]
@@ -285,29 +277,18 @@ private theorem corr_group {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
 
 private theorem corr_card {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     Nat.card ↥(Subgroup.closure (Set.range (graphCorr G))) = 2 ^ n := by
-  obtain ⟨_, r, M, hM, hind, _, hcard, hdim, _⟩ :=
-    stabilizer_group_state _ (corr_group G)
-  have hsq : ∀ j, M j * M j = 1 := fun j =>
-    (stabilizer_group_state _ (corr_group G)).1 _ (hM j)
-  have hc : ∀ j k, Commute (M j) (M k) := fun j k =>
-    (corr_group G).1 _ _ (hM j) (hM k)
-  have hsqM : ∀ j, StabilizerCode.generator (fun j => (M j).x) (fun j => (M j).z)
-      (fun j => Complex.I ^ (M j).phase.val) j *
-      StabilizerCode.generator (fun j => (M j).x) (fun j => (M j).z)
-      (fun j => Complex.I ^ (M j).phase.val) j = 1 := by
-    intro j
-    change (M j).toMatrix * (M j).toMatrix = 1
-    rw [← PauliGroup.toMatrix_mul, hsq, PauliGroup.toMatrix_one]
-  have hcM : ∀ j k, Commute
-      (StabilizerCode.generator (fun j => (M j).x) (fun j => (M j).z)
-        (fun j => Complex.I ^ (M j).phase.val) j)
-      (StabilizerCode.generator (fun j => (M j).x) (fun j => (M j).z)
-        (fun j => Complex.I ^ (M j).phase.val) k) := by
-    intro j k
-    change Commute (M j).toMatrix (M k).toMatrix
-    exact (PauliGroup.commute_toMatrix_iff _ _).mpr
-      ((PauliGroup.commute_iff _ _).mp (hc j k))
-  have hle : r ≤ n := StabilizerCode.le_of_linearIndependent hsqM hcM hind
+  have hS := corr_group G
+  obtain ⟨hsq, r, M, hM, hind, _, hcard, hdim, _⟩ := stabilizer_group_state _ hS
+  have hgen : StabilizerCode.generator (fun j => (M j).x) (fun j => (M j).z)
+      (fun j => Complex.I ^ (M j).phase.val) = fun j => (M j).toMatrix := rfl
+  have hle : r ≤ n := by
+    refine StabilizerCode.le_of_linearIndependent (a := fun j => (M j).x)
+      (b := fun j => (M j).z) (c := fun j => Complex.I ^ (M j).phase.val) ?_ ?_ hind
+    · intro j
+      rw [hgen, ← PauliGroup.toMatrix_mul, hsq _ (hM j), PauliGroup.toMatrix_one]
+    · intro j k
+      rw [hgen, PauliGroup.commute_toMatrix_iff, ← PauliGroup.commute_iff]
+      exact hS.1 _ _ (hM j) (hM k)
   have hone := corr_finrank G
   rw [corr_codeSpace G, hdim] at hone
   have hz : n - r = 0 := Nat.pow_right_injective (by decide : 1 < 2)
@@ -362,31 +343,16 @@ private theorem graphZFlip_inner {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
     (μ ν : Fin n → ZMod 2) : ∑ u, star (graphZFlipVec G μ u) * graphZFlipVec G ν u =
       if μ = ν then 1 else 0 := by
   classical
-  let c := (uniform_superposition (d := Fin n → ZMod 2)).vec 0
-  have hsum : (∑ u, star (graphZFlipVec G μ u) * graphZFlipVec G ν u) =
-      (star c * c) * ∑ u, CSS.sign ((μ + ν) ⬝ᵥ u) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro u _
-    have hu : (uniform_superposition (d := Fin n → ZMod 2)).vec u = c := rfl
-    simp only [graphZFlip_apply, graphStateVec, graphCZ_mulVec, star_mul,
-      CSS.star_sign, add_dotProduct, CSS.sign_add, hu]
-    linear_combination (star c * c * CSS.sign (μ ⬝ᵥ u) * CSS.sign (ν ⬝ᵥ u)) *
-      CSS.sign_mul_self (edgeParity G u)
+  have hprod (u : Fin n → ZMod 2) : star (graphZFlipVec G μ u) * graphZFlipVec G ν u =
+      (Complex.normSq (graphStateVec G u) : ℂ) * CSS.sign ((μ + ν) ⬝ᵥ u) := by
+    rw [graphZFlip_apply, graphZFlip_apply, star_mul, CSS.star_sign,
+      Complex.normSq_eq_conj_mul_self, add_dotProduct, CSS.sign_add,
+      mul_comm (CSS.sign (ν ⬝ᵥ u)), mul_mul_mul_comm, Complex.star_def]
+  simp only [hprod]
   by_cases h : μ = ν
   · subst ν
-    have heach : ∀ u, star (graphZFlipVec G μ u) * graphZFlipVec G μ u =
-        (Complex.normSq (graphStateVec G u) : ℂ) := by
-      intro u
-      rw [graphZFlip_apply, star_mul, CSS.star_sign, Complex.normSq_eq_conj_mul_self]
-      change star (graphStateVec G u) * CSS.sign (μ ⬝ᵥ u) *
-        (CSS.sign (μ ⬝ᵥ u) * graphStateVec G u) =
-        star (graphStateVec G u) * graphStateVec G u
-      linear_combination (star (graphStateVec G u) * graphStateVec G u) *
-        CSS.sign_mul_self (μ ⬝ᵥ u)
-    simp only [ite_true, heach, ← Complex.ofReal_sum]
-    rw [graph_normalized, Complex.ofReal_one]
-  · rw [ite_eq_right h, hsum]
+    simp [CSS.add_self_eq_zero, CSS.sign_zero, ← Complex.ofReal_sum, graph_normalized]
+  · rw [ite_eq_right h]
     have hne : μ + ν ≠ 0 := by
       intro hz
       apply h
@@ -400,7 +366,7 @@ private theorem graphZFlip_inner {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
       (u := μ + ν) ⟨Pi.single a 1, by trivial, by simpa using ha⟩
     have hs : (∑ u, CSS.sign ((μ + ν) ⬝ᵥ u)) = 0 := by
       simpa only [Submodule.mem_top, ite_true, dotProduct_comm] using hzero
-    rw [hs, mul_zero]
+    simp only [graphState_normSq, ← Finset.mul_sum, hs, mul_zero]
 
 private theorem graphZFlip_basis {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     ∃ B : Module.Basis (Fin n → ZMod 2) ℂ ((Fin n → ZMod 2) → ℂ),
