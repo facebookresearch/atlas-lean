@@ -27,7 +27,7 @@ formula exclude any atom of $X_t$ at zero.
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy–Khintchin representation on the real line](../levy-khintchin.md)
 - [Exponential law](../../stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md): independence of $T$ and the path of $X$, through the σ-fields they generate
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
@@ -37,14 +37,11 @@ formula exclude any atom of $X_t$ at zero.
 
 - [Weighted Riemann sums for the laws of a Lévy process](weighted-riemann-sums-for-levy-laws.md)
 - [Fristedt–Spitzer formulas for Lévy extrema at an exponential time](fristedt-spitzer-transforms-at-an-exponential-time.md)
+- [Tonelli's theorem for a measure and a kernel](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/lintegral-comp-prod.md)
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Lévy–Khintchin representation on the real line](../levy-khintchin.md)
 - [Uniqueness of the Lévy–Khintchin triple](../uniqueness-of-the-levy-khintchin-triple.md)
-
-## Expansion
-
-- Truncated first-moment bounds for the two time mixtures.
-- The drift formula for truncation at $|x|\le 1$.
+- [Sample-path variation of Lévy processes](variation-and-activity-classification-of-levy-paths.md): the drift formula for truncation at $|x|\le 1$
 
 ## Sources
 
