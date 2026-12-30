@@ -370,16 +370,40 @@ private theorem mul_hit_le_hit_add (hP : IsStoch P) {B C : Set S} {j : ℕ} {p :
       rw [← h1, show i + 1 + j = i + j + 1 by omega]
       exact (act_mono hP ih o).trans (act_hit_le hP B _ o)
 
-private theorem iterate_act_ind_le_hit (hP : IsStoch P) (B : Set S) (n : ℕ) (o : S) :
-    (act P)^[n] (ind B) o ≤ hit P B n o := by
+private theorem iterate_le_of_step (hP : IsStoch P) {f : S → ℝ} {g : ℕ → S → ℝ}
+    (h₀ : ∀ o, f o ≤ g 0 o) (hstep : ∀ n o, act P (g n) o ≤ g (n + 1) o) (n : ℕ) (o : S) :
+    (act P)^[n] f o ≤ g n o := by
   induction n generalizing o with
-  | zero =>
-    by_cases ho : o ∈ B
-    · simp [hit_of_mem ho, ind_of_mem ho]
-    · simp [hit_zero_of_notMem ho, ind_of_notMem ho]
+  | zero => exact h₀ o
   | succ n ih =>
     rw [Function.iterate_succ_apply']
-    exact (act_mono hP ih o).trans (act_hit_le hP B n o)
+    exact (act_mono hP ih o).trans (hstep n o)
+
+private theorem iterate_act_ind_le_hit (hP : IsStoch P) (B : Set S) (n : ℕ) (o : S) :
+    (act P)^[n] (ind B) o ≤ hit P B n o := by
+  refine iterate_le_of_step hP ?_ (act_hit_le hP B) n o
+  intro x
+  by_cases hx : x ∈ B
+  · simp [hit_of_mem hx, ind_of_mem hx]
+  · simp [hit_zero_of_notMem hx, ind_of_notMem hx]
+
+private theorem iterate_le_sub_hit (hP : IsStoch P) {f : S → ℝ} {B : Set S} {d : ℝ}
+    (g : ℕ → S → ℝ) (h₀ : ∀ o, f o ≤ g 0 o) (hstep : ∀ n o, act P (g n) o ≤ g (n + 1) o)
+    (J : ℕ) (hB : ∀ n ≤ J, ∀ o ∈ B, (act P)^[n] f o ≤ g n o - d) (o : S) :
+    (act P)^[J] f o ≤ g J o - d * hit P B J o := by
+  induction J generalizing o with
+  | zero =>
+    by_cases ho : o ∈ B
+    · simpa [hit_of_mem ho] using hB 0 le_rfl o ho
+    · simpa [hit_zero_of_notMem ho] using h₀ o
+  | succ n ih =>
+    by_cases ho : o ∈ B
+    · simpa only [hit_of_mem ho, mul_one] using hB (n + 1) le_rfl o ho
+    rw [Function.iterate_succ_apply', hit_succ_of_notMem ho]
+    have h := ih (fun i hi ↦ hB i (Nat.le_succ_of_le hi))
+    refine (act_mono hP h o).trans ?_
+    simpa only [act, mul_sub, Finset.sum_sub_distrib, mul_left_comm _ d, ← Finset.mul_sum]
+      using sub_le_sub (hstep n o) (le_refl (d * act P (hit P B n) o))
 
 /-- An invariant probability vector of the matrix `P`. -/
 private structure IsInv (P : S → S → ℝ) (μ : S → ℝ) : Prop where
@@ -405,6 +429,16 @@ private theorem IsInv.sum_mul_iterate (hμ : IsInv P μ) (g : S → ℝ) (n : �
     simp only [Function.iterate_succ_apply']
     rw [hμ.sum_mul_act, ih]
 
+private theorem IsInv.mass_mul_le_of_drift (hμ : IsInv P μ) {f : S → ℝ} {W : Set S}
+    {J : ℕ} {b d : ℝ} (h : ∀ o, (act P)^[J] f o ≤ f o + b - d * ind W o) :
+    d * ∑ o, μ o * ind W o ≤ b := by
+  have hsum : ∑ o, μ o * f o ≤ ∑ o, μ o * (f o + b - d * ind W o) := by
+    rw [← hμ.sum_mul_iterate f J]
+    exact Finset.sum_le_sum fun o _ ↦ mul_le_mul_of_nonneg_left (h o) (hμ.nonneg o)
+  simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.sum_mul, hμ.sum_one, one_mul, mul_left_comm _ d, ← Finset.mul_sum] at hsum
+  linarith
+
 /-- A bounded function that is almost superharmonic bounds the invariant mass of a set from which
 its low values are reached. -/
 private theorem IsInv.mass_le (hμ : IsInv P μ) (hP : IsStoch P) {f : S → ℝ} {ε p : ℝ}
@@ -413,62 +447,28 @@ private theorem IsInv.mass_le (hμ : IsInv P μ) (hP : IsStoch P) {f : S → ℝ
     (hp : 0 < p) (hreach : ∀ o ∈ W, p ≤ hit P B J o) :
     ∑ o, μ o * ind W o ≤ 2 * J * ε / p := by
   have h1 : ∀ (n : ℕ) (o : S), (act P)^[n] f o ≤ f o + n * ε := by
-    intro n
-    induction n with
-    | zero => intro o; simp
-    | succ n ih =>
-      intro o
-      rw [Function.iterate_succ_apply']
-      have h2 := act_affine hP f (n * ε) 1 o
-      have h3 : act P ((act P)^[n] f) o ≤ act P (fun o' ↦ n * ε + 1 * f o') o :=
-        act_mono hP (fun o' ↦ by linarith [ih o']) o
+    refine iterate_le_of_step hP (g := fun n o ↦ f o + n * ε) (by simp) ?_
+    intro n o
+    rw [act_add, act_const hP]
+    push_cast
+    linarith [hf o]
+  have h2 : ∀ o, (act P)^[J] f o ≤ 1 + J * ε - 1 / 2 * hit P B J o := by
+    refine iterate_le_sub_hit hP (fun n _ ↦ 1 + n * ε) (by simpa using hf1) ?_ J ?_
+    · intro n o
+      rw [act_const hP]
       push_cast
-      linarith [hf o]
-  have h2 : ∀ (n : ℕ) (o : S), (act P)^[n] f o ≤ 1 - hit P B n o / 2 + n * ε := by
-    intro n
-    induction n with
-    | zero =>
-      intro o
-      by_cases ho : o ∈ B
-      · have := hB o ho
-        simp only [Function.iterate_zero, id_eq, hit_of_mem ho, Nat.cast_zero, zero_mul]
-        linarith
-      · have := hf1 o
-        simpa [hit_zero_of_notMem ho] using this
-    | succ n ih =>
-      intro o
-      by_cases ho : o ∈ B
-      · have h3 := h1 (n + 1) o
-        rw [hit_of_mem ho]
-        linarith [hB o ho]
-      · rw [Function.iterate_succ_apply', hit_succ_of_notMem ho]
-        have h3 := act_affine hP (hit P B n) (1 + n * ε) (-(1 / 2)) o
-        have h4 : act P ((act P)^[n] f) o ≤
-            act P (fun o' ↦ 1 + n * ε + -(1 / 2) * hit P B n o') o :=
-          act_mono hP (fun o' ↦ by linarith [ih o']) o
-        push_cast
-        linarith
+      linarith
+    · intro n _ o ho
+      linarith [h1 n o, hB o ho]
   have h3 : ∀ o, (act P)^[J] f o ≤ f o + J * ε - p / 2 * ind W o := by
     intro o
     by_cases ho : o ∈ W
-    · have := hreach o ho
-      have := h2 J o
-      rw [hW o ho, ind_of_mem ho]
-      linarith
+    · rw [hW o ho, ind_of_mem ho]
+      linarith [hreach o ho, h2 o]
     · rw [ind_of_notMem ho]
       linarith [h1 J o]
-  have h4 : ∑ o, μ o * f o ≤ ∑ o, μ o * (f o + J * ε - p / 2 * ind W o) := by
-    rw [← hμ.sum_mul_iterate f J]
-    exact Finset.sum_le_sum fun o _ ↦ mul_le_mul_of_nonneg_left (h3 o) (hμ.nonneg o)
-  have h5 : ∑ o, μ o * (f o + J * ε - p / 2 * ind W o) =
-      ∑ o, μ o * f o + J * ε - p / 2 * ∑ o, μ o * ind W o := by
-    simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_mul,
-      hμ.sum_one, one_mul]
-    rw [Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [le_div_iff₀ hp]
-  linarith
+  linarith [hμ.mass_mul_le_of_drift h3]
 
 /-- The mass of a set `N` on which a function `F ≥ 1` takes its maximal value `R`, when `F`
 rarely increases along the chain and its minimal value is reached from everywhere. -/
@@ -480,114 +480,49 @@ private theorem IsInv.mass_top_le (hμ : IsInv P μ) (hP : IsStoch P) {F : S →
     (hq₂ : ∀ o ∈ N, q₂ ≤ hit P B J o) (hR : 2 < R) (hq₂0 : 0 < q₂) :
     ∑ o, μ o * ind N o ≤ 1 / ((R - 2) * q₂) := by
   have h1ε : (1 : ℝ) ≤ 1 + ε := by linarith
-  have hstep : ∀ (c : ℝ), 0 ≤ c → ∀ o,
-      act P (fun o' ↦ max (F o' - c) 0) o ≤ (1 + ε) * max (F o - c) 0 + ε * c := by
-    intro c hc o
-    have h2 : act P (fun o' ↦ max (F o' - c) 0) o ≤
-        act P (fun o' ↦ max (F o - c) 0 + 1 * max (F o' - F o) 0) o := by
-      refine act_mono hP (fun o' ↦ ?_) o
-      rcases le_total (F o - c) 0 with h | h <;> rcases le_total (F o' - F o) 0 with h' | h' <;>
-        simp only [max_eq_left, max_eq_right, h, h'] <;>
-        refine max_le ?_ ?_ <;> linarith
-    rw [act_affine hP] at h2
-    have h3 : F o ≤ max (F o - c) 0 + c := by linarith [le_max_left (F o - c) 0]
-    nlinarith [hF o]
-  have h0 : ∀ (n : ℕ) (o : S), (act P)^[n] F o ≤ (1 + ε) ^ n * F o := by
-    intro n
-    induction n with
-    | zero => intro o; simp
-    | succ n ih =>
-      intro o
-      rw [Function.iterate_succ_apply']
-      have h2 := act_affine hP F 0 ((1 + ε) ^ n) o
-      simp only [zero_add] at h2
-      have h3 : act P F o ≤ (1 + ε) * F o := by
-        have h4 : act P F o ≤ act P (fun o' ↦ F o + 1 * max (F o' - F o) 0) o :=
-          act_mono hP (fun o' ↦ by linarith [le_max_left (F o' - F o) 0]) o
-        rw [act_affine hP] at h4
-        linarith [hF o]
-      calc act P ((act P)^[n] F) o ≤ (1 + ε) ^ n * act P F o := (act_mono hP ih o).trans_eq h2
-        _ ≤ (1 + ε) ^ n * ((1 + ε) * F o) :=
-          mul_le_mul_of_nonneg_left h3 (pow_nonneg (by linarith) n)
-        _ = (1 + ε) ^ (n + 1) * F o := by ring
-  have h1 : ∀ (c : ℝ), 1 ≤ c → ∀ (n : ℕ) (o : S), (act P)^[n] F o ≤
-      (1 + ε) ^ n * (c + max (F o - c) 0) - (c - 1) * hit P B n o := by
-    intro c hc n
-    induction n with
-    | zero =>
-      intro o
-      by_cases ho : o ∈ B
-      · simp [hit_of_mem ho, hFB o ho, hc]
-      · simp only [Function.iterate_zero, id_eq, hit_zero_of_notMem ho]
-        linarith [le_max_left (F o - c) 0]
-    | succ n ih =>
-      intro o
-      by_cases ho : o ∈ B
-      · have h2 := h0 (n + 1) o
-        have h3 : (1 : ℝ) ≤ (1 + ε) ^ (n + 1) := one_le_pow₀ h1ε
-        rw [hit_of_mem ho]
-        rw [hFB o ho] at h2 ⊢
-        nlinarith [le_max_right (1 - c) 0]
-      · rw [Function.iterate_succ_apply', hit_succ_of_notMem ho]
-        have h2 : act P ((act P)^[n] F) o ≤ act P (fun o' ↦ ((1 + ε) ^ n * c +
-            (1 + ε) ^ n * max (F o' - c) 0) + (0 + -(c - 1) * hit P B n o')) o :=
-          act_mono hP (fun o' ↦ by linarith [ih o']) o
-        rw [act_add, act_affine hP, act_affine hP] at h2
-        have h3 := hstep c (by linarith) o
-        have h4 : (0 : ℝ) ≤ (1 + ε) ^ n := pow_nonneg (by linarith) n
-        have h5 := mul_le_mul_of_nonneg_left h3 h4
-        calc act P ((act P)^[n] F) o ≤ _ := h2
-          _ ≤ (1 + ε) ^ n * c + (1 + ε) ^ n * ((1 + ε) * max (F o - c) 0 + ε * c) +
-              (0 + -(c - 1) * act P (hit P B n) o) := by linarith
-          _ = _ := by ring
-  have h2 : ∀ (n : ℕ), n ≤ J → ∀ o, (act P)^[n] F o ≤ R - (R - 2) * hit P B n o := by
-    intro n
-    induction n with
-    | zero =>
-      intro _ o
-      by_cases ho : o ∈ B
-      · simp only [Function.iterate_zero, id_eq, hit_of_mem ho, hFB o ho]
-        linarith
-      · simpa [hit_zero_of_notMem ho] using hFR o
-    | succ n ih =>
-      intro hn o
-      by_cases ho : o ∈ B
-      · have h3 := h0 (n + 1) o
-        have h4 : (1 + ε) ^ (n + 1) ≤ (1 + ε) ^ J := pow_le_pow_right₀ h1ε hn
-        rw [hit_of_mem ho]
-        rw [hFB o ho] at h3
-        linarith
-      · rw [Function.iterate_succ_apply', hit_succ_of_notMem ho]
-        have h3 : act P ((act P)^[n] F) o ≤ act P (fun o' ↦ R + -(R - 2) * hit P B n o') o :=
-          act_mono hP (fun o' ↦ by linarith [ih (by omega) o']) o
-        rw [act_affine hP] at h3
-        linarith
+  let g (c : ℝ) (n : ℕ) (o : S) := (1 + ε) ^ n * max c (F o)
+  have hinit (c : ℝ) (o : S) : F o ≤ g c 0 o := by simp [g]
+  have hstep (c : ℝ) (n : ℕ) (o : S) : act P (g c n) o ≤ g c (n + 1) o := by
+    have h : act P (fun x ↦ max c (F x)) o ≤
+        act P (fun x ↦ max c (F o) + 1 * max (F x - F o) 0) o := by
+      refine act_mono hP (fun x ↦ max_le ?_ ?_) o
+      · linarith [le_max_left c (F o), le_max_right (F x - F o) 0]
+      · linarith [le_max_right c (F o), le_max_left (F x - F o) 0]
+    rw [act_affine hP, one_mul] at h
+    have hscale := act_affine hP (fun x ↦ max c (F x)) 0 ((1 + ε) ^ n) o
+    simp only [zero_add] at hscale
+    unfold g
+    rw [hscale, pow_succ, mul_assoc]
+    apply mul_le_mul_of_nonneg_left _ (pow_nonneg (by linarith) n)
+    linarith [hF o, mul_le_mul_of_nonneg_left (le_max_right c (F o)) hε]
+  have hB (n : ℕ) (o : S) (ho : o ∈ B) : (act P)^[n] F o ≤ (1 + ε) ^ n := by
+    simpa [g, hFB o ho] using iterate_le_of_step hP (hinit 1) (hstep 1) n o
+  have h1 (c : ℝ) (hc : 1 ≤ c) : ∀ o, (act P)^[J] F o ≤ g c J o - (c - 1) * hit P B J o := by
+    refine iterate_le_sub_hit hP (g c) (hinit c) (hstep c) J ?_
+    intro n _ o ho
+    simp only [g, hFB o ho, max_eq_left hc]
+    have hpow : 1 ≤ (1 + ε) ^ n := one_le_pow₀ h1ε
+    nlinarith [hB n o ho]
+  have h2 : ∀ o, (act P)^[J] F o ≤ R - (R - 2) * hit P B J o := by
+    refine iterate_le_sub_hit hP (fun _ _ ↦ R) hFR (fun _ o ↦ (act_const hP R o).le) J ?_
+    intro n hn o ho
+    linarith [hB n o ho, pow_le_pow_right₀ h1ε hn]
   have h3 : ∀ o, (act P)^[J] F o ≤ F o + 1 - (R - 2) * q₂ * ind N o := by
     intro o
     by_cases ho : o ∈ N
-    · have h4 := h2 J le_rfl o
+    · have h4 := h2 o
       have h5 := mul_le_mul_of_nonneg_left (hq₂ o ho) (by linarith : (0 : ℝ) ≤ R - 2)
       rw [hFN o ho, ind_of_mem ho]
       linarith
-    · have h4 := h1 (F o) (hF1 o) J o
+    · have h4 := h1 (F o) (hF1 o) o
       have h5 := mul_le_mul_of_nonneg_left (hq.trans (hq₁ o ho))
         (by linarith [hF1 o] : (0 : ℝ) ≤ F o - 1)
       have h6 : (1 : ℝ) ≤ (1 + ε) ^ J := one_le_pow₀ h1ε
       rw [ind_of_notMem ho]
-      simp only [sub_self, max_self, add_zero] at h4
+      simp only [g, max_self] at h4
       nlinarith [hF1 o]
-  have h4 : ∑ o, μ o * F o ≤ ∑ o, μ o * (F o + 1 - (R - 2) * q₂ * ind N o) := by
-    rw [← hμ.sum_mul_iterate F J]
-    exact Finset.sum_le_sum fun o _ ↦ mul_le_mul_of_nonneg_left (h3 o) (hμ.nonneg o)
-  have h5 : ∑ o, μ o * (F o + 1 - (R - 2) * q₂ * ind N o) =
-      ∑ o, μ o * F o + 1 - (R - 2) * q₂ * ∑ o, μ o * ind N o := by
-    simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, mul_one,
-      hμ.sum_one]
-    rw [Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  rw [le_div_iff₀ (mul_pos (by linarith) hq₂0)]
-  linarith
+  rw [le_div_iff₀ (mul_pos (by linarith) hq₂0), mul_comm]
+  exact hμ.mass_mul_le_of_drift h3
 
 end FiniteChain
 
@@ -1356,20 +1291,12 @@ private theorem continuousOn_gmap (hW : IsSel W B) : ContinuousOn (gmap W B) (sm
       continuous_const).continuousOn
 
 private theorem iterate_gmap_mem (hW : IsSel W B) {s : ι → ℝ} (hs : s ∈ smp ι) (n : ℕ) :
-    (gmap W B)^[n] s ∈ smp ι := by
-  induction n with
-  | zero => exact hs
-  | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    exact gmap_mem hW ih
+    (gmap W B)^[n] s ∈ smp ι :=
+  Set.MapsTo.iterate (f := gmap W B) (s := smp ι) (fun _ ↦ gmap_mem hW) n hs
 
 private theorem continuousOn_iterate_gmap (hW : IsSel W B) (n : ℕ) :
-    ContinuousOn ((gmap W B)^[n]) (smp ι) := by
-  induction n with
-  | zero => exact continuousOn_id
-  | succ n ih =>
-    rw [Function.iterate_succ']
-    exact (continuousOn_gmap hW).comp ih fun s hs ↦ iterate_gmap_mem hW hs n
+    ContinuousOn ((gmap W B)^[n]) (smp ι) :=
+  (continuousOn_gmap hW).iterate (fun _ ↦ gmap_mem hW) n
 
 /-- The mixture `(1 - θ) s + θ ρ`. -/
 private def mix (ρ : ι → ℝ) (θ : ℝ) (s : ι → ℝ) (i : ι) : ℝ := (1 - θ) * s i + θ * ρ i
@@ -2330,10 +2257,11 @@ section Mutation
 
 variable {κ ℓ : ℕ} {q : ℝ}
 
-/-- Generating function of a row of the lumped mutation matrix. -/
-private theorem sum_lumpedMutation_mul_pow (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ) (q z : ℝ) :
-    ∑ c : Fin (ℓ + 1), lumpedMutation κ ℓ q b c * z ^ (c : ℕ) =
-      (q / ((κ : ℝ) - 1) + (1 - q / ((κ : ℝ) - 1)) * z) ^ b * (q * z + (1 - q)) ^ (ℓ - b) := by
+/-- Two-variable generating function of a row of the lumped mutation matrix. -/
+private theorem sum_lumpedMutation_mul_pow_pow (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ) (q u v : ℝ) :
+    ∑ c : Fin (ℓ + 1), lumpedMutation κ ℓ q b c * (u ^ (c : ℕ) * v ^ (ℓ - c)) =
+      (q / ((κ : ℝ) - 1) * v + (1 - q / ((κ : ℝ) - 1)) * u) ^ b *
+        (q * u + (1 - q) * v) ^ (ℓ - b) := by
   simp only [lumpedMutation, Finset.sum_mul]
   rw [Finset.sum_comm, add_pow, Finset.sum_mul]
   refine Finset.sum_congr rfl fun x hx ↦ ?_
@@ -2342,11 +2270,18 @@ private theorem sum_lumpedMutation_mul_pow (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ)
   rw [Finset.mem_range] at hx hy
   rw [Finset.sum_eq_single ⟨b - x + y, by omega⟩]
   · simp only [ite_true]
-    rw [mul_pow, mul_pow, pow_add]
+    rw [mul_pow, mul_pow, mul_pow, mul_pow, pow_add,
+      show ℓ - (b - x + y) = x + (ℓ - b - y) by omega, pow_add]
     ring
   · intro c _ hc
     rw [ite_eq_right fun h ↦ hc (Fin.ext h.symm), zero_mul]
   · simp
+
+/-- Generating function of a row of the lumped mutation matrix. -/
+private theorem sum_lumpedMutation_mul_pow (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ) (q z : ℝ) :
+    ∑ c : Fin (ℓ + 1), lumpedMutation κ ℓ q b c * z ^ (c : ℕ) =
+      (q / ((κ : ℝ) - 1) + (1 - q / ((κ : ℝ) - 1)) * z) ^ b * (q * z + (1 - q)) ^ (ℓ - b) := by
+  simpa only [one_pow, mul_one] using sum_lumpedMutation_mul_pow_pow κ hb q z 1
 
 private theorem sum_lumpedMutation (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ) (q : ℝ) :
     ∑ c : Fin (ℓ + 1), lumpedMutation κ ℓ q b c = 1 := by
@@ -2728,26 +2663,6 @@ end Regime
 section Lineage
 
 variable {κ ℓ m : ℕ} {q : ℝ}
-
-/-- Two-variable generating function of a row of the lumped mutation matrix. -/
-private theorem sum_lumpedMutation_mul_pow_pow (κ : ℕ) {b : ℕ} (hb : b ≤ ℓ) (q u v : ℝ) :
-    ∑ c : Fin (ℓ + 1), lumpedMutation κ ℓ q b c * (u ^ (c : ℕ) * v ^ (ℓ - c)) =
-      (q / ((κ : ℝ) - 1) * v + (1 - q / ((κ : ℝ) - 1)) * u) ^ b *
-        (q * u + (1 - q) * v) ^ (ℓ - b) := by
-  simp only [lumpedMutation, Finset.sum_mul]
-  rw [Finset.sum_comm, add_pow, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun x hx ↦ ?_
-  rw [Finset.sum_comm, add_pow, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun y hy ↦ ?_
-  rw [Finset.mem_range] at hx hy
-  rw [Finset.sum_eq_single ⟨b - x + y, by omega⟩]
-  · simp only [ite_true]
-    rw [mul_pow, mul_pow, mul_pow, mul_pow, pow_add,
-      show ℓ - (b - x + y) = x + (ℓ - b - y) by omega, pow_add]
-    ring
-  · intro c _ hc
-    rw [ite_eq_right fun h ↦ hc (Fin.ext h.symm), zero_mul]
-  · simp
 
 /-- Generating functions of a site after `j` generations, starting from a mutant letter (first
 component, value `z` at `j = 0`) and from a master letter (second component, value `1` at
@@ -3234,6 +3149,22 @@ private theorem Reg.basic (R : Reg κ A K a α ℓ m q) : ∀ᶠ n in atTop,
   rw [lt_div_iff₀ h7] at h5
   exact ⟨by linarith [(div_mem_unit R.two_le (R.hq n)).2], h2.le, h3.le, h4.le, h5.le⟩
 
+private theorem Reg.exists_rho_pow_le (R : Reg κ A K a α ℓ m q) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ T : ℕ, 0 < T ∧ ∀ᶠ n in atTop,
+      (1 - (q n + q n / ((κ : ℝ) - 1))) ^ (T * ℓ n) ∈ Set.Icc (0 : ℝ) δ := by
+  have hlim : Tendsto (fun T : ℕ ↦ Real.exp (-((T : ℝ) * (a / 2)))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_natCast_atTop_atTop.atTop_mul_const (half_pos R.ha))
+  obtain ⟨T, hT, hT0⟩ := ((hlim.eventually (gt_mem_nhds hδ)).and (eventually_gt_atTop 0)).exists
+  refine ⟨T, hT0, ?_⟩
+  filter_upwards [R.basic] with n ⟨hs, hq, _⟩
+  obtain ⟨h0, h⟩ := rho_pow_le R.two_le (R.hq n) hs (T * ℓ n)
+  refine ⟨h0, h.trans (le_trans ?_ hT.le)⟩
+  refine Real.exp_le_exp.mpr (neg_le_neg ?_)
+  push_cast
+  rw [mul_assoc]
+  exact mul_le_mul_of_nonneg_left hq (Nat.cast_nonneg _)
+
 /-- Discovery of the classes `0, …, K` by neutral drift. -/
 private theorem Reg.discovery (R : Reg κ A K a α ℓ m q) {ε : ℝ} (hε : 0 < ε) :
     ∃ T : ℕ, ∀ᶠ n in atTop, ∀ o : Occupancy (ℓ n) (m n),
@@ -3241,23 +3172,11 @@ private theorem Reg.discovery (R : Reg κ A K a α ℓ m q) {ε : ℝ} (hε : 0 
         hit (occupancyTransition A κ (ℓ n) (m n) (q n)) (Zs K)ᶜ (T * ℓ n) o := by
   have hκ0 : (0 : ℝ) < κ := by exact_mod_cast (by have := R.two_le; omega : 0 < κ)
   have h1 : Real.exp (-ε) < 1 := by simpa using hε
-  have ha := R.ha
-  obtain ⟨T, hT⟩ : ∃ T : ℕ, Real.exp (-(T * (a / 2))) ≤ 1 - Real.exp (-ε) := by
-    have h2 : Tendsto (fun T : ℕ ↦ Real.exp (-((T : ℝ) * (a / 2)))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp
-        (tendsto_natCast_atTop_atTop.atTop_mul_const (by positivity))
-    obtain ⟨T, hT⟩ := (h2.eventually (gt_mem_nhds (by linarith : 0 < 1 - Real.exp (-ε)))).exists
-    exact ⟨T, hT.le⟩
+  obtain ⟨T, -, hT⟩ := R.exists_rho_pow_le (sub_pos.mpr h1)
   refine ⟨T, ?_⟩
-  filter_upwards [R.basic] with n ⟨hs, h2, _, _, _⟩ o
+  filter_upwards [R.basic, hT] with n ⟨hs, _⟩ ⟨_, h3⟩ o
   refine le_trans ?_ (lin_le_hit R.two_le R.pos R.one (R.hq n) hs
     (by have := R.m_one n; omega) (T * ℓ n) o)
-  have h3 := (rho_pow_le R.two_le (R.hq n) hs (T * ℓ n)).2
-  have h4 : Real.exp (-(((T * ℓ n : ℕ) : ℝ) * q n)) ≤ Real.exp (-(T * (a / 2))) := by
-    refine Real.exp_le_exp.mpr (neg_le_neg ?_)
-    push_cast
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
   have h5 : Real.exp (-(Real.log κ + ε)) ≤ (uv κ (q n) 0 (T * ℓ n)).1 := by
     rw [(uv_eq R.two_le (q n) 0 _).1, neg_add, Real.exp_add, Real.exp_neg (Real.log κ),
       Real.exp_log hκ0, inv_mul_eq_div, ← sub_div]
@@ -3276,23 +3195,9 @@ private theorem Reg.exists_drift (R : Reg κ A K a α ℓ m q) {ε z : ℝ} (hε
   have hκ1 : (1 : ℝ) ≤ (κ : ℝ) - 1 := by
     have : (2 : ℝ) ≤ κ := by exact_mod_cast R.two_le
     linarith
-  have ha := R.ha
-  obtain ⟨T, hT, hT0⟩ : ∃ T : ℕ, Real.exp (-(T * (a / 2))) ≤ ε / (2 * κ) ∧ 0 < T := by
-    have h2 : Tendsto (fun T : ℕ ↦ Real.exp (-((T : ℝ) * (a / 2)))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp
-        (tendsto_natCast_atTop_atTop.atTop_mul_const (by positivity))
-    obtain ⟨T, hT, h0⟩ := ((h2.eventually (gt_mem_nhds (by positivity : 0 < ε / (2 * κ)))).and
-      (eventually_gt_atTop 0)).exists
-    exact ⟨T, hT.le, h0⟩
+  obtain ⟨T, hT0, hT⟩ := R.exists_rho_pow_le (by positivity : 0 < ε / (2 * κ))
   refine ⟨T, hT0, ?_⟩
-  filter_upwards [R.basic] with n ⟨hs, h2, _, _, _⟩
-  obtain ⟨h30, h3⟩ := rho_pow_le R.two_le (R.hq n) hs (T * ℓ n)
-  have h4 : Real.exp (-(((T * ℓ n : ℕ) : ℝ) * q n)) ≤ Real.exp (-(T * (a / 2))) := by
-    refine Real.exp_le_exp.mpr (neg_le_neg ?_)
-    push_cast
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
-  have h6 := (h3.trans h4).trans hT
+  filter_upwards [R.basic, hT] with n ⟨hs, _⟩ ⟨h30, h6⟩
   have h5 : (uv κ (q n) z (T * ℓ n)).2 ≤ Real.exp (-(Real.log κ - ε)) := by
     have h10 : Real.exp (-(Real.log κ - ε)) = Real.exp ε / κ := by
       rw [neg_sub, Real.exp_sub, Real.exp_log hκ0]
