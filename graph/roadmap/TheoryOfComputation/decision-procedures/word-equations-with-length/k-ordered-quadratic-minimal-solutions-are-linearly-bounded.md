@@ -19,7 +19,7 @@ Thus for each fixed $k$ there is a constant $C_k$ such that $|h(\alpha)| \le C_k
 
 ## Proof depends on
 
-- [Removing once-occurring variables from a word equation](k-ordered-minimal-solution-steps/removing-once-occurring-variables.md)
+- [Reducing a quadratic word equation to one in which every variable occurs twice](k-ordered-minimal-solution-steps/quadratic-equations-with-every-variable-twice.md)
 - [Decomposing a k-ordered quadratic equation over disjoint variable sets](k-ordered-minimal-solution-steps/decomposition-over-disjoint-variable-sets.md)
 - [Chains in minimal solutions of quadratic equations are bounded](k-ordered-minimal-solution-steps/chain-bound-for-quadratic-equations.md)
 
