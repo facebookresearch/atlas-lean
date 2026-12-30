@@ -24,7 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.EdgeColoringWanted
+public import CSLibExt.Complexity.NPComplete.EdgeColoring
 public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
 
 @[expose] public section
