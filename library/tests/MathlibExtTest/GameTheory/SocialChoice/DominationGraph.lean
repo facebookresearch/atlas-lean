@@ -27,6 +27,8 @@ $a \succ c \succ b$ and $b \succ a \succ c$.
   perfect matching.
 * Conversely, every perfect matching of the domination graph of $a$ matches the voters by a
   bijection $\pi$, which sends voter $1$ to a voter other than $1$.
+* So under every pseudometric consistent with the profile, the social cost of $a$ is at most three
+  times that of every candidate.
 -/
 
 namespace MathlibExt.GameTheory.SocialChoice.MetricDistortion
@@ -75,7 +77,8 @@ example : (dominationGraph figure 0).Adj (.inl 1) (.inr 2) := by
 private noncomputable def π : Fin 4 ≃ Fin 4 := Equiv.ofBijective ![1, 3, 2, 0] (by decide)
 
 /-- The domination graph of $a$ has a perfect matching, given by the bijection $\pi$. -/
-example : ∃ M : (dominationGraph figure 0).Subgraph, M.IsPerfectMatching := by
+private theorem exists_isPerfectMatching_figure :
+    ∃ M : (dominationGraph figure 0).Subgraph, M.IsPerfectMatching := by
   obtain ⟨M, hM, -⟩ :=
     (exists_equiv_of_isPerfectMatching_and_exists_isPerfectMatching figure 0).2 π fun v => by
       rw [topChoice_figure, lt_figure]
@@ -92,5 +95,12 @@ example (M : (dominationGraph figure 0).Subgraph) (hM : M.IsPerfectMatching) :
   have h1 := hπ 1
   rw [h, topChoice_figure, lt_figure] at h1
   exact absurd h1 (by decide)
+
+/-- Under every pseudometric consistent with the profile, the social cost of $a$ is at most three
+times that of every candidate. -/
+example (d : PseudoMetric (Fin 4 ⊕ Fin 3) ℝ) (hd : IsConsistent figure d) (b : Fin 3) :
+    socialCost d 0 ≤ 3 * socialCost d b := by
+  obtain ⟨M, hM⟩ := exists_isPerfectMatching_figure
+  exact socialCost_le_three_mul_of_isPerfectMatching hM hd b
 
 end MathlibExt.GameTheory.SocialChoice.MetricDistortion
