@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.PegSolitaireDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -168,14 +169,9 @@ private theorem eq_range_of_zip_tail {I : List ℕ} {n s : ℕ} (hl : I.length =
     have := hc _ (List.getElem_mem hk')
     rwa [List.getElem_zip, List.getElem_append_left (by simp; omega), List.getElem_tail] at this
   have hp := hchain.pairwise
-  have hnd : I.Nodup := hp.imp fun h => Nat.ne_of_lt h
-  have hfin : I.toFinset = Finset.range n := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro e he
-      simpa using hlt e (List.mem_toFinset.1 he)
-    · rw [Finset.card_range, List.toFinset_card_of_nodup hnd, hl]
-  have hs := (List.toFinset_sort (· ≤ ·) hnd).2 (hp.imp le_of_lt)
-  rw [← hs, hfin, Finset.sort_range]
+  exact ((List.subperm_of_subset (hp.imp Nat.ne_of_lt) fun e he =>
+    List.mem_range.2 (hlt e he)).perm_of_length_le (by simp [hl])).eq_of_pairwise' hp
+      List.pairwise_lt_range
 
 /-- Every pair of `(0, …, n - 1)` zipped with a list of length `n` is an index and its entry. -/
 private theorem forall_zip_range {α : Type} {n : ℕ} {L : List α} (hn : L.length = n)
@@ -502,20 +498,6 @@ private theorem chain_complete {n : ℕ} (hn : 0 < n) {i : PegSolitaireInstance}
       · exact ⟨hS x hx, hS y hy, ⟨hz₁, hz₂⟩, Or.inl (square_boardOf n _)⟩
       · exact hok e he
 
-private theorem zip_range_tail (n : ℕ) :
-    ∀ p ∈ (List.range n).zip ((List.range n).tail ++ [n]), p.1 < p.2 := by
-  intro p hp
-  obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hp
-  simp only [List.length_zip, List.length_range, List.length_append, List.length_tail,
-    List.length_singleton] at hk
-  simp only [List.getElem_zip, List.getElem_range]
-  by_cases hk' : k < n - 1
-  · rw [List.getElem_append_left (by simpa using hk')]
-    simp
-  · rw [List.getElem_append_right (by simp; omega)]
-    simp
-    omega
-
 private theorem eq_of_reach_zero {i : PegSolitaireInstance} {Q : Finset (ℕ × ℕ)}
     (h : Relation.ReflTransGen (Jump 0) (initial i) Q) : Q = initial i := by
   induction h with
@@ -555,7 +537,8 @@ private theorem check_complete {i : PegSolitaireInstance} (hw : WellFormed i)
   refine ⟨⟨⟨⟨⟨decide_eq_true List.length_range, List.all_eq_true.2 fun _ _ => rfl⟩,
     List.all_eq_true.2 fun e he => decide_eq_true (List.mem_range.1 he)⟩,
     decide_eq_true (by simp; omega),
-    List.all_eq_true.2 fun p hp => decide_eq_true (zip_range_tail _ p hp)⟩,
+    List.all_eq_true.2 <| List.forall_mem_iff_getElem.2 fun k hk => decide_eq_true (by
+      simp only [List.getElem_zip, List.getElem_append]; grind)⟩,
     List.all_eq_true.2 fun row hrow => ?_⟩, decide_eq_true (by simp),
     List.all_eq_true.2 fun p hp => hE p hp⟩
   rw [Bool.and_eq_true]
@@ -652,16 +635,13 @@ private def checkRaw (x w : List Bool) : Bool :=
 /-- After its first frame, a raw list decodes to the tail of its value. -/
 private theorem decode_afterFrame {α : Type} [BitstringEncoding α] {x : List Bool} {l : List α}
     (h : bitDecode x = some l) : bitDecode (α := List α) (afterFrame x) = some l.tail := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some l at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
-  cases List.mapM_eq_some_iff_forall₂.mp hm with
-  | nil => rfl
-  | cons _ hrest =>
-    simp only [List.map_cons, List.flatten_cons, afterFrame_delimit, List.tail_cons]
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    exact List.mapM_eq_some_iff_forall₂.mpr hrest
+  obtain ⟨bs, hb, -⟩ := Option.bind_eq_some_iff.mp h
+  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb] at h ⊢
+  cases bs with
+  | nil => cases h; rfl
+  | cons b bs =>
+    grind [afterFrame_delimit, Cslib.Complexity.PolynomialEncoding.decode_list_delimit,
+      Option.bind_eq_some_iff, Option.map_eq_some_iff]
 
 /-- Appending a frame to a raw list appends its value. -/
 private theorem decode_append_delimit {α : Type} [BitstringEncoding α] {x p : List Bool}
@@ -963,23 +943,6 @@ private theorem polyVerify : IsPolyTime verify := by
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
 
-/-- A list whose entries have encodings of at most `K` bits has an encoding of at most
-`|l| (2K + 1)` bits. The statement of the private `list_encode_le` of
-`CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`, proved
-here through the sum of the frame lengths. -/
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (l : List α) (K : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ K) : (bitEncode l).length ≤ l.length * (2 * K + 1) := by
-  change (((l.map bitEncode).map delimit).flatten).length ≤ _
-  rw [List.length_flatten, List.map_map, List.map_map]
-  have hb := List.sum_le_length_nsmul (l.map fun a => (delimit (bitEncode a)).length) (2 * K + 1)
-    (by
-      simp only [List.mem_map]
-      rintro _ ⟨a, ha, rfl⟩
-      rw [length_delimit]
-      have := h a ha
-      omega)
-  simpa [Function.comp_def, Nat.mul_comm] using hb
-
 /-! ### The certificate is short -/
 
 private theorem length_bitEncode_coord {n : ℕ} {p : ℕ × ℕ} (h : p.1 < n ∧ p.2 < n) :
@@ -1001,8 +964,8 @@ private theorem length_bitEncode_entry {n : ℕ} {e : Entry} (h : EntryOk n e) :
   have h₃ := length_bitEncode_coord hz
   have h₄ : (bitEncode B).length ≤ 6 * n ^ 2 + n := by
     rcases hB with hB | rfl
-    · have := length_bitEncode_list_le B (3 * n) fun row hrow => by
-        rw [length_bitEncode_bits, hB.2 row hrow]
+    · have := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le (m := 3 * n)
+        fun row (hrow : row ∈ B) => by rw [length_bitEncode_bits, hB.2 row hrow]
       rw [hB.1] at this
       nlinarith
     · exact Nat.zero_le _
@@ -1010,7 +973,9 @@ private theorem length_bitEncode_entry {n : ℕ} {e : Entry} (h : EntryOk n e) :
   omega
 
 /-- **The certificate is short.** A certificate with at most `n²` entries whose holes are below
-`n` and whose boards are square of side `n` or empty has at most `100 (n + 1)⁴` bits. -/
+`n` and whose boards are square of side `n` or empty has at most `100 (n + 1)⁴` bits. The
+bound on the encoding length of a list used here has the statement of the private `list_encode_le`
+of `CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.Certificate`. -/
 private theorem length_bitEncode_certificate {n : ℕ} {E : List Entry} (hE : E.length ≤ n ^ 2)
     (hok : ∀ e ∈ E, EntryOk n e) :
     (bitEncode ((List.range n, n, E) : Certificate)).length ≤ 100 * (n + 1) ^ 4 := by
@@ -1020,7 +985,8 @@ private theorem length_bitEncode_certificate {n : ℕ} {E : List Entry} (hE : E.
   have h₂ : (bitEncode n).length ≤ n := by
     rw [BinaryNatEncoding.length_bitEncode]
     exact Nat.size_le.2 Nat.lt_two_pow_self
-  have h₃ := length_bitEncode_list_le E _ fun e he => length_bitEncode_entry (hok e he)
+  have h₃ := Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le
+    fun e he => length_bitEncode_entry (hok e he)
   have h₄ : E.length * (2 * (6 * n ^ 2 + 31 * n + 15) + 1) ≤
       n ^ 2 * (2 * (6 * n ^ 2 + 31 * n + 15) + 1) := Nat.mul_le_mul_right _ hE
   simp only [List.length_append, length_delimit]
