@@ -31,10 +31,12 @@ In both choices the two transmission rates and the two removal rates act one aft
 ## Proof depends on
 
 - [The periodic reproduction number and the Floquet multipliers of the infected subsystem](periodic-reproduction-number-by-floquet-multipliers.md)
+- [Monodromy matrices for two orders of transmission and removal](monodromy-matrices-for-two-orders-of-transmission-and-removal.md), for the two choices and the equation $g(\lambda)=1$
+- The strict inequality $1+x<e^x$ for real $x\ne0$, `Real.add_one_lt_exp` in Mathlib, for the comparison with $\delta$
 
 ## Expansion
 
-A good expansion first finds the locator of the comparison with the time-averaged system in the paper of Wang and Zhao, then computes the monodromy matrix of $\dot y = (F(t) / \lambda - V(t)) y$ as a product of four elementary matrices in the two orders.
+The two choices and their monodromy matrices, as products of four elementary matrices in the two orders, have a page, listed above. It remains to find the locator of the comparison with the time-averaged system in the paper of Wang and Zhao.
 
 ## Sources
 
