@@ -54,18 +54,8 @@ noncomputable def dividendTerm (r : ℝ) (D : ℕ → ℝ) (t : ℕ) : ℝ :=
 private theorem sum_range_dividendTerm_eq_presentValue {r : ℝ} {D : ℕ → ℝ} (n : ℕ) :
     ∑ i ∈ Finset.range n, dividendTerm r D i
       = presentValue (discountFactor r) (Finset.Icc 1 n) D := by
-  induction n with
-  | zero =>
-    rw [Finset.range_zero, Finset.sum_empty]
-    apply Eq.symm
-    apply Finset.sum_eq_zero
-    intro x hx
-    rw [Finset.mem_Icc] at hx
-    omega
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih]
-    unfold presentValue dividendTerm
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1)]
+  rw [presentValue, Finset.range_eq_Ico]
+  exact Finset.sum_Ico_add' (fun k => discountFactor r k * D k) 0 n 1
 
 /-- **Infinite dividend-discount identity.** If `0 < 1 + r`, the finite identity holds for every
 `n` (proved for the one-period recursion in FI14.T01), the discounted terminal price vanishes
