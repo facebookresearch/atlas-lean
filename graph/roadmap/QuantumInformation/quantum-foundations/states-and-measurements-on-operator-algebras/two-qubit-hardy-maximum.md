@@ -15,15 +15,13 @@ Mixed states and general measurements, in every finite dimension, are the subjec
 
 ## Proof depends on
 
-None.
+- [The Hardy probability vanishes when one projection is 0 or the identity](hardy-probability-with-a-trivial-projection.md), for the case in which one of the projections has rank $0$ or $2$
+- [The Hardy probability of rank-one measurements on two qubits](hardy-probability-of-rank-one-measurements.md)
+- [The maximum of the two-qubit Hardy function on the simplex](maximum-of-the-two-qubit-hardy-function.md)
 
 ## Expansion
 
-A good expansion first finds the locator of the statement in the 1993 paper of Hardy cited below, and compares part 2 with Lemma 2 and equation (7) of the paper of Rabelo, Zhi and Scarani. It then states separately:
-
-- that the Hardy probability vanishes when one of the eight projections is $0$ or $I$;
-- the Hardy probability $XYZ/((X+Z)(Y+Z))$ for rank-one projections, in the coordinates of $\psi$ in the product basis of the outcome-$1$ vectors of $A_1$ and $B_1$;
-- the maximum $\varphi^{-5}$ of this function on the simplex $X + Y + Z = 1$.
+The three steps of the proof have pages, listed above. It remains to find the locator of the statement in the 1993 paper of Hardy cited below, and to compare part 2 with Lemma 2 and equation (7) of the paper of Rabelo, Zhi and Scarani.
 
 ## Sources
 
