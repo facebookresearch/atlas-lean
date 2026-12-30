@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Digraph.ParentChildConsensus
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Unanimous arcs in parent-child consensus trees
@@ -98,13 +99,14 @@ private theorem reach_preserved {V : Type*} {E E' : Finset (V × V)}
 
 /-- Case 1 swap: when `v` is not an ancestor of `u` in `R`, replacing `v`'s unique incoming arc
 `(w, v)` with `(u, v)` yields a rooted tree with the same root. -/
-private def swapNonAncestor {V : Type*} [DecidableEq V] (R : Tree V) {r u v w : V}
+private theorem swapNonAncestor {V : Type*} [DecidableEq V] (R : Tree V) {r u v w : V}
     (hr : (toDigraph R.1).IsRootedTree r) (hwv : (w, v) ∈ R.1)
-    (hvu : ¬ Relation.ReflTransGen (toDigraph R.1).Adj v u) : Tree V := by
+    (hvu : ¬ Relation.ReflTransGen (toDigraph R.1).Adj v u) :
+    (toDigraph (insert (u, v) (R.1.erase (w, v)))).IsRootedTree r := by
   let E' : Finset (V × V) := insert (u, v) (R.1.erase (w, v))
   have hv_ne_r : v ≠ r := fun hvr ↦ hvu (hvr ▸ hr.2.2.2 u)
   have huniq_v : ∀ x, (x, v) ∈ R.1 → x = w := fun x hx ↦ (hr.2.2.1 v hv_ne_r).unique hx hwv
-  refine ⟨E', r, Digraph.isRootedTree_iff.mpr ⟨?_, ?_, ?_⟩⟩
+  refine Digraph.isRootedTree_iff.mpr ⟨?_, ?_, ?_⟩
   · intro x hx
     rcases mem_insert.mp hx with heq | hx'
     · exact hv_ne_r (Prod.mk.inj heq).2.symm
@@ -185,81 +187,36 @@ private def swapNonRootAncestor {V : Type*} [DecidableEq V] (R : Tree V) {r u v 
     (hr : (toDigraph R.1).IsRootedTree r) (hwv : (w, v) ∈ R.1) (hab : (a, b) ∈ R.1)
     (hva : Relation.ReflTransGen (toDigraph R.1).Adj v a)
     (hbu : Relation.ReflTransGen (toDigraph R.1).Adj b u) : Tree V := by
-  let E' : Finset (V × V) := insert (u, v) (insert (w, b) ((R.1.erase (w, v)).erase (a, b)))
-  have hv_ne_r : v ≠ r := fun hvr ↦ hr.2.1 w (hvr ▸ hwv)
-  have hb_ne_r : b ≠ r := fun hbr ↦ hr.2.1 a (hbr ▸ hab)
-  have hvb_trans : Relation.TransGen (toDigraph R.1).Adj v b :=
+  have hvb : Relation.TransGen (toDigraph R.1).Adj v b :=
     Relation.TransGen.trans_right hva (.single hab)
-  have hb_ne_v : b ≠ v := fun hbv ↦ hr.1 v (hbv ▸ hvb_trans)
-  have huniq_v : ∀ x, (x, v) ∈ R.1 → x = w := fun x hx ↦ (hr.2.2.1 v hv_ne_r).unique hx hwv
-  have huniq_b : ∀ x, (x, b) ∈ R.1 → x = a := fun x hx ↦ (hr.2.2.1 b hb_ne_r).unique hx hab
-  refine ⟨E', r, Digraph.isRootedTree_iff.mpr ⟨?_, ?_, ?_⟩⟩
-  · intro x hx
-    rcases mem_insert.mp hx with heq | hx1
-    · exact hv_ne_r (Prod.mk.inj heq).2.symm
-    · rcases mem_insert.mp hx1 with heq | hx2
-      · exact hb_ne_r (Prod.mk.inj heq).2.symm
-      · exact hr.2.1 x (mem_of_mem_erase (mem_of_mem_erase hx2))
-  · intro y hy
-    by_cases hyv : y = v
-    · subst hyv
-      refine ⟨u, mem_insert_self _ _, fun x hx ↦ ?_⟩
-      rcases mem_insert.mp hx with heq | hx1
-      · exact (Prod.mk.inj heq).1
-      · rcases mem_insert.mp hx1 with heq | hx2
-        · exact (hb_ne_v (Prod.mk.inj heq).2.symm).elim
-        · have hxw := huniq_v x (mem_of_mem_erase (mem_of_mem_erase hx2))
-          exact ((mem_erase.mp (mem_of_mem_erase hx2)).1 (by rw [hxw])).elim
-    · by_cases hyb : y = b
-      · subst hyb
-        refine ⟨w, mem_insert_of_mem (mem_insert_self _ _), fun x hx ↦ ?_⟩
-        rcases mem_insert.mp hx with heq | hx1
-        · exact (hb_ne_v (Prod.mk.inj heq).2).elim
-        · rcases mem_insert.mp hx1 with heq | hx2
-          · exact (Prod.mk.inj heq).1
-          · have hxa := huniq_b x (mem_of_mem_erase (mem_of_mem_erase hx2))
-            exact ((mem_erase.mp hx2).1 (by rw [hxa])).elim
-      · obtain ⟨p, hp, huniq⟩ := hr.2.2.1 y hy
-        have hmem : ∀ x, (x, y) ∈ E' ↔ (x, y) ∈ R.1 := fun x ↦ by
-          simp [E', hyv, hyb]
-        exact ⟨p, (hmem p).mpr hp, fun x hx ↦ huniq x ((hmem x).mp hx)⟩
-  · have h_not_v : ∀ y, ¬ Relation.ReflTransGen (toDigraph R.1).Adj v y →
-        Relation.ReflTransGen (toDigraph E').Adj r y := fun y hvy ↦
-      reach_preserved (hr.2.2.2 y) fun p q hpq _ hqy ↦ by
-        refine mem_insert_of_mem (mem_insert_of_mem (mem_erase.mpr ⟨?_, mem_erase.mpr ⟨?_, hpq⟩⟩))
-        · intro heq
-          exact hvy (hvb_trans.to_reflTransGen.trans ((Prod.mk.inj heq).2 ▸ hqy))
-        · intro heq
-          exact hvy ((Prod.mk.inj heq).2 ▸ hqy)
-    have hvw : ¬ Relation.ReflTransGen (toDigraph R.1).Adj v w := fun h ↦
-      hr.1 v (Relation.TransGen.trans_right h (.single hwv))
-    have hrb : Relation.ReflTransGen (toDigraph E').Adj r b :=
-      (h_not_v w hvw).tail (mem_insert_of_mem (mem_insert_self _ _))
-    have h_from_b : ∀ y, Relation.ReflTransGen (toDigraph R.1).Adj b y →
-        Relation.ReflTransGen (toDigraph E').Adj b y := fun y hby ↦
-      reach_preserved hby fun p q hpq hbp _ ↦ by
-        refine mem_insert_of_mem (mem_insert_of_mem (mem_erase.mpr ⟨?_, mem_erase.mpr ⟨?_, hpq⟩⟩))
-        · intro heq
-          exact hr.1 b (Relation.TransGen.trans_right hbp
-            (.single ((Prod.mk.inj heq).2 ▸ hpq)))
-        · intro heq
-          have hbv : Relation.TransGen (toDigraph R.1).Adj b v :=
-            Relation.TransGen.trans_right hbp (.single ((Prod.mk.inj heq).2 ▸ hpq))
-          exact hr.1 v (hvb_trans.trans hbv)
-    have hrv : Relation.ReflTransGen (toDigraph E').Adj r v :=
-      (hrb.trans (h_from_b u hbu)).tail (mem_insert_self _ _)
-    intro y
-    by_cases hvy : Relation.ReflTransGen (toDigraph R.1).Adj v y
-    · by_cases hby : Relation.ReflTransGen (toDigraph R.1).Adj b y
-      · exact hrb.trans (h_from_b y hby)
-      · refine hrv.trans (reach_preserved hvy fun p q hpq hvp hqy ↦ ?_)
-        refine mem_insert_of_mem (mem_insert_of_mem (mem_erase.mpr ⟨?_, mem_erase.mpr ⟨?_, hpq⟩⟩))
-        · intro heq
-          exact hby ((Prod.mk.inj heq).2 ▸ hqy)
-        · intro heq
-          exact hr.1 v (Relation.TransGen.trans_right hvp
-            (.single ((Prod.mk.inj heq).2 ▸ hpq)))
-    · exact h_not_v y hvy
+  have hb_ne_v : b ≠ v := fun h ↦ hr.1 v (h ▸ hvb)
+  have hbw : ¬ Relation.ReflTransGen (toDigraph R.1).Adj b w := fun h ↦
+    hr.1 v ((hvb.trans_left h).tail hwv)
+  -- First make b and v siblings under w.
+  have hs := swapNonAncestor R hr hab hbw
+  let S : Tree V := ⟨_, r, hs⟩
+  have hwv' : (w, v) ∈ S.1 :=
+    mem_insert_of_mem (mem_erase.mpr ⟨fun h ↦ hb_ne_v (Prod.mk.inj h).2.symm, hwv⟩)
+  -- A path from v to a descendant of b would have to go through b's new parent w.
+  have back {x y : V} (hxy : (x, y) ∈ S.1) (hy : y ≠ v)
+      (hvy : Relation.ReflTransGen (toDigraph S.1).Adj v y) :
+      Relation.ReflTransGen (toDigraph S.1).Adj v x := by
+    obtain ⟨z, hvz, hzy⟩ := hvy.cases_tail.resolve_left hy
+    have hyr : y ≠ r := fun h ↦ hs.2.1 x (h ▸ hxy)
+    exact (hs.2.2.1 y hyr).unique hzy hxy ▸ hvz
+  have hvu : ¬ Relation.ReflTransGen (toDigraph S.1).Adj v u := by
+    induction hbu with
+    | refl =>
+      intro h
+      have hvw := back (x := w) (mem_insert_self _ _) hb_ne_v h
+      exact hs.1 v (Relation.TransGen.trans_right hvw (.single hwv'))
+    | @tail p q hbp hpq ih =>
+      have hbq := Relation.TransGen.trans_right hbp (.single hpq)
+      have hqv : q ≠ v := fun h ↦ hr.1 v (h ▸ hvb.trans hbq)
+      have hpq' : (p, q) ∈ S.1 := mem_insert_of_mem (mem_erase.mpr
+        ⟨fun h ↦ hr.1 b ((Prod.mk.inj h).2 ▸ hbq), hpq⟩)
+      exact fun h ↦ ih (back hpq' hqv h)
+  exact ⟨_, r, swapNonAncestor S hs hwv' hvu⟩
 
 /-- Every unrestricted single-tree optimum retains every arc shared by all observations in a
 nonempty fiber. -/
@@ -272,8 +229,16 @@ theorem retainsCommon_of_forall_cost_le {V I : Type*} [DecidableEq V] [Finite V]
   obtain ⟨i₀, hi₀⟩ := hne
   obtain ⟨r₀, hr₀⟩ := (T i₀).2
   have huv_ne : u ≠ v := fun h ↦ hr₀.1 u (Relation.TransGen.single (h ▸ huv i₀ hi₀))
-  have hfreq_uv : frequency T A (u, v) = A.card := frequency_eq_card_of_unanimous T A huv
-  have hcard_pos : 0 < A.card := card_pos.mpr ⟨i₀, hi₀⟩
+  have zero {w : V} (hwv : (w, v) ∈ R.1) : frequency T A (w, v) = 0 :=
+    frequency_eq_zero_of_unanimous_ne T A huv fun h ↦ hnotmem (h ▸ hwv)
+  -- Replacing a nonunanimous arc by (u, v) improves the weight even if zero-weight arcs vanish.
+  have improve {e : V × V} (he : e ∈ R.1) (hlt : frequency T A e < A.card) (Q : Tree V)
+      (hkeep : ∀ x ∈ insert (u, v) (R.1.erase e), frequency T A x ≠ 0 → x ∈ Q.1) : False := by
+    apply not_lt_of_ge ((cost_le_iff_weight_le T A R Q).mp (hopt Q))
+    refine lt_of_lt_of_le ?_ (sum_le_sum_of_ne_zero hkeep)
+    have hmiss : (u, v) ∉ R.1.erase e := fun h ↦ hnotmem (mem_of_mem_erase h)
+    rw [weight, ← add_sum_erase _ _ he, sum_insert hmiss, frequency_eq_card_of_unanimous T A huv]
+    exact Nat.add_lt_add_right hlt _
   obtain ⟨r, hr⟩ := R.2
   by_cases hvu : Relation.ReflTransGen (toDigraph R.1).Adj v u
   · have hvu_trans : Relation.TransGen (toDigraph R.1).Adj v u :=
@@ -284,63 +249,19 @@ theorem retainsCommon_of_forall_cost_le {V I : Type*} [DecidableEq V] [Finite V]
         frequency_lt_card_of_not_unanimous T A hnu
       by_cases hvr : v = r
       · subst hvr
-        let R' := swapRootAncestor R hr hab hva hbu
-        have hle : weight T A R' ≤ weight T A R := (cost_le_iff_weight_le T A R R').mp (hopt R')
-        have hu_not_er : (u, v) ∉ R.1.erase (a, b) := fun h ↦ hnotmem (mem_of_mem_erase h)
-        have hsum1 : weight T A R' = frequency T A (u, v) +
-            ∑ e ∈ R.1.erase (a, b), frequency T A e := by
-          change ∑ e ∈ insert (u, v) (R.1.erase (a, b)), frequency T A e = _
-          rw [sum_insert hu_not_er]
-        have hsum2 : frequency T A (a, b) + ∑ e ∈ R.1.erase (a, b), frequency T A e =
-            weight T A R := add_sum_erase R.1 (frequency T A) hab
-        omega
+        exact improve hab hfreq_ab (swapRootAncestor R hr hab hva hbu) fun _ h _ ↦ h
       · obtain ⟨w, hwv, _⟩ := hr.2.2.1 v hvr
-        have hwu : w ≠ u := fun h ↦ hnotmem (h ▸ hwv)
-        have hfreq_wv : frequency T A (w, v) = 0 :=
-          frequency_eq_zero_of_unanimous_ne T A huv hwu
-        have hvb_trans : Relation.TransGen (toDigraph R.1).Adj v b :=
-          Relation.TransGen.trans_right hva (.single hab)
-        have hb_ne_v : b ≠ v := fun hbv ↦ hr.1 v (hbv ▸ hvb_trans)
-        have hwb_notmem : (w, b) ∉ R.1 := fun hwb ↦ by
-          have hb_ne_r : b ≠ r := fun hbr ↦ hr.2.1 a (hbr ▸ hab)
-          have hwa : w = a := (hr.2.2.1 b hb_ne_r).unique hwb hab
-          exact hr.1 v (Relation.TransGen.trans_right hva (.single (hwa ▸ hwv)))
-        let R' := swapNonRootAncestor R hr hwv hab hva hbu
-        have hle : weight T A R' ≤ weight T A R := (cost_le_iff_weight_le T A R R').mp (hopt R')
-        have hab_er : (a, b) ∈ R.1.erase (w, v) :=
-          mem_erase.mpr ⟨fun h ↦ hb_ne_v (Prod.mk.inj h).2, hab⟩
-        have hwb_not_er : (w, b) ∉ (R.1.erase (w, v)).erase (a, b) := fun h ↦
-          hwb_notmem (mem_of_mem_erase (mem_of_mem_erase h))
-        have huv_not_ins : (u, v) ∉ insert (w, b) ((R.1.erase (w, v)).erase (a, b)) := fun h ↦ by
-          rcases mem_insert.mp h with heq | h'
-          · exact hb_ne_v (Prod.mk.inj heq).2.symm
-          · exact hnotmem (mem_of_mem_erase (mem_of_mem_erase h'))
-        have hsum1 : weight T A R' = frequency T A (u, v) + frequency T A (w, b) +
-            ∑ e ∈ (R.1.erase (w, v)).erase (a, b), frequency T A e := by
-          change ∑ e ∈ insert (u, v) (insert (w, b) ((R.1.erase (w, v)).erase (a, b))),
-            frequency T A e = _
-          rw [sum_insert huv_not_ins, sum_insert hwb_not_er, Nat.add_assoc]
-        have hsum2 : frequency T A (a, b) +
-            ∑ e ∈ (R.1.erase (w, v)).erase (a, b), frequency T A e =
-            ∑ e ∈ R.1.erase (w, v), frequency T A e :=
-          add_sum_erase (R.1.erase (w, v)) (frequency T A) hab_er
-        have hsum3 : frequency T A (w, v) + ∑ e ∈ R.1.erase (w, v), frequency T A e =
-            weight T A R := add_sum_erase R.1 (frequency T A) hwv
-        omega
+        refine improve hab hfreq_ab (swapNonRootAncestor R hr hwv hab hva hbu) ?_
+        intro x hx hpos
+        rcases mem_insert.mp hx with rfl | hx
+        · exact mem_insert_self _ _
+        · refine mem_insert_of_mem (mem_erase.mpr ⟨?_, mem_insert_of_mem hx⟩)
+          rintro rfl
+          exact hpos (zero hwv)
   · have hv_ne_r : v ≠ r := fun hvr ↦ hvu (hvr ▸ hr.2.2.2 u)
     obtain ⟨w, hwv, _⟩ := hr.2.2.1 v hv_ne_r
-    have hwu : w ≠ u := fun h ↦ hnotmem (h ▸ hwv)
-    have hfreq_wv : frequency T A (w, v) = 0 := frequency_eq_zero_of_unanimous_ne T A huv hwu
-    let R' := swapNonAncestor R hr hwv hvu
-    have hle : weight T A R' ≤ weight T A R := (cost_le_iff_weight_le T A R R').mp (hopt R')
-    have hu_not_er : (u, v) ∉ R.1.erase (w, v) := fun h ↦ hnotmem (mem_of_mem_erase h)
-    have hsum1 : weight T A R' = frequency T A (u, v) +
-        ∑ e ∈ R.1.erase (w, v), frequency T A e := by
-      change ∑ e ∈ insert (u, v) (R.1.erase (w, v)), frequency T A e = _
-      rw [sum_insert hu_not_er]
-    have hsum2 : frequency T A (w, v) + ∑ e ∈ R.1.erase (w, v), frequency T A e =
-        weight T A R := add_sum_erase R.1 (frequency T A) hwv
-    omega
+    have hlt := (zero hwv).trans_lt (card_pos.mpr ⟨i₀, hi₀⟩)
+    exact improve hwv hlt ⟨_, r, swapNonAncestor R hr hwv hvu⟩ fun _ h _ ↦ h
 
 /-- Some unrestricted single-tree optimum retains the unanimous arcs (Lemma 2).
 No observed-union condition is imposed on its remaining arcs. -/
