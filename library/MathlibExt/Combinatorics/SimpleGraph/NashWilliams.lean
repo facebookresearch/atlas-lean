@@ -279,57 +279,26 @@ private theorem nw_full_of_not_reachable {V : Type*} {k : ℕ}
     (hreach : ¬ (nwForest S Set.univ c x i).Reachable u v) : nwFull k S := by
   classical
   obtain ⟨hxS, hac⟩ := hn
-  change ∃ c_ : Sym2 V → Fin k, ∀ i_ : Fin k,
-    (SimpleGraph.fromEdgeSet {e | e ∈ S ∧ c_ e = i_}).IsAcyclic
   refine ⟨Function.update c x i, fun j => ?_⟩
   by_cases hji : i = j
-  · subst hji
+  · subst j
     have heq : SimpleGraph.fromEdgeSet {e | e ∈ S ∧ Function.update c x i e = i} =
-        (nwForest S Set.univ c x i) ⊔ SimpleGraph.edge u v := by
-      apply SimpleGraph.edgeSet_inj.mp
+        nwForest S Set.univ c x i ⊔ SimpleGraph.edge u v := by
+      rw [nwForest, SimpleGraph.edge, ← SimpleGraph.fromEdgeSet_union, ← hxuv]
+      apply congrArg SimpleGraph.fromEdgeSet
       ext e
-      simp only [SimpleGraph.edgeSet_fromEdgeSet, SimpleGraph.edgeSet_sup,
-        SimpleGraph.edgeSet_edge, Set.mem_sdiff, Set.mem_union, Set.mem_ofPred_eq,
-        Set.mem_singleton_iff, nwForest]
-      constructor
-      · rintro ⟨⟨hS, hce⟩, hdiag⟩
-        by_cases hex : e = x
-        · subst hex
-          exact Or.inr ⟨hxuv, hdiag⟩
-        · have hupd : Function.update c x i e = c e :=
-            Function.update_of_ne hex _ _
-          rw [hupd] at hce
-          exact Or.inl ⟨⟨hS, Set.mem_univ e, hex, hce⟩, hdiag⟩
-      · rintro (⟨⟨hS, _, hex, hce⟩, hdiag⟩ | ⟨heu, hdiag⟩)
-        · have hupd : Function.update c x i e = c e :=
-            Function.update_of_ne hex _ _
-          rw [hupd]
-          exact ⟨⟨hS, hce⟩, hdiag⟩
-        · have hex : e = x := heu.trans hxuv.symm
-          subst hex
-          rw [Function.update_self]
-          exact ⟨⟨hxS, rfl⟩, hdiag⟩
+      by_cases hex : e = x
+      · simp [hex, hxS]
+      · simp [hex]
     rw [heq]
     exact SimpleGraph.IsAcyclic.sup_edge_of_not_reachable hreach (hac i)
   · have heq : SimpleGraph.fromEdgeSet {e | e ∈ S ∧ Function.update c x i e = j} =
         nwForest S Set.univ c x j := by
-      apply SimpleGraph.edgeSet_inj.mp
+      apply congrArg SimpleGraph.fromEdgeSet
       ext e
-      simp only [SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff, Set.mem_ofPred_eq,
-        nwForest]
-      constructor
-      · rintro ⟨⟨hS, hce⟩, hdiag⟩
-        have hex : e ≠ x := by
-          rintro rfl
-          rw [Function.update_self] at hce
-          exact hji hce
-        have hupd : Function.update c x i e = c e := Function.update_of_ne hex _ _
-        rw [hupd] at hce
-        exact ⟨⟨hS, Set.mem_univ e, hex, hce⟩, hdiag⟩
-      · rintro ⟨⟨hS, _, hex, hce⟩, hdiag⟩
-        have hupd : Function.update c x i e = c e := Function.update_of_ne hex _ _
-        rw [hupd]
-        exact ⟨⟨hS, hce⟩, hdiag⟩
+      by_cases hex : e = x
+      · simp [hex, hji]
+      · simp [hex]
     rw [heq]
     exact hac j
 
@@ -552,88 +521,33 @@ private theorem nw_card_induce_ge_of_connected {V : Type*}
     (hconn : ∀ i, ((A i).induce (U : Set V)).Connected) :
     k * (U.card - 1) + 1 ≤ (G.induce (U : Set V)).edgeFinset.card := by
   classical
-  have hu0' : u0 ∈ (U : Set V) := Finset.mem_coe.mpr hu0
-  have hv0' : v0 ∈ (U : Set V) := Finset.mem_coe.mpr hv0
-  have h1U : 1 ≤ U.card := Finset.card_pos.mpr ⟨u0, hu0⟩
-  -- The extra edge lies in G[U] but in no class.
-  have he0Q : s(⟨u0, hu0'⟩, ⟨v0, hv0'⟩) ∈
-      (G.induce (U : Set V)).edgeFinset := by
-    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-      SimpleGraph.induce_adj]
-    exact hadj
-  have he0P : ∀ i : Fin k, s(⟨u0, hu0'⟩, ⟨v0, hv0'⟩) ∉
-      ((A i).induce (U : Set V)).edgeFinset := by
-    intro i hi
-    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-      SimpleGraph.induce_adj] at hi
-    exact hno i hi
-  -- Each class has at least |U| - 1 edges on U.
-  have hPi : ∀ i : Fin k, U.card - 1 ≤
-      (((A i).induce (U : Set V)).edgeFinset.card) := by
-    intro i
-    have hle := SimpleGraph.Connected.card_vert_le_card_edgeSet_add_one (hconn i)
-    have eU : Nat.card ↥(U : Set V) = U.card := Set.ncard_coe_finset U
-    have eP : (((A i).induce (U : Set V)).edgeFinset.card) =
-        Nat.card ↥(((A i).induce (U : Set V)).edgeSet) := by
-      rw [SimpleGraph.edgeFinset_card, Nat.card_eq_fintype_card]
-    omega
-  -- Classes sit inside G[U].
-  have hPQ : ∀ i : Fin k, ((A i).induce (U : Set V)).edgeFinset ⊆
-      (G.induce (U : Set V)).edgeFinset := by
-    intro i e he
-    rw [SimpleGraph.mem_edgeFinset] at he
-    rw [SimpleGraph.mem_edgeFinset]
-    revert he
-    induction e using Sym2.ind
-    next x y =>
-      intro he
-      rw [SimpleGraph.mem_edgeSet, SimpleGraph.induce_adj] at he
-      rw [SimpleGraph.mem_edgeSet, SimpleGraph.induce_adj]
-      exact hAG i he
-  -- Classes are pairwise disjoint.
-  have hdisjF : ∀ i j : Fin k, i ≠ j → Disjoint
-      (((A i).induce (U : Set V)).edgeFinset)
-      (((A j).induce (U : Set V)).edgeFinset) := by
-    intro i j hij
-    have hd := SimpleGraph.disjoint_edgeSet.mpr (hdisj i j hij)
-    rw [Finset.disjoint_left]
-    intro e hei hej
-    rw [SimpleGraph.mem_edgeFinset] at hei hej
-    revert hei hej
-    induction e using Sym2.ind
-    next x y =>
-      intro hei hej
-      rw [SimpleGraph.mem_edgeSet, SimpleGraph.induce_adj] at hei hej
-      have m1 : s(↑x, ↑y) ∈ (A i).edgeSet := (SimpleGraph.mem_edgeSet _).mpr hei
-      have m2 : s(↑x, ↑y) ∈ (A j).edgeSet := (SimpleGraph.mem_edgeSet _).mpr hej
-      exact (Set.disjoint_left.mp hd) m1 m2
-  have hnotmem : s(⟨u0, hu0'⟩, ⟨v0, hv0'⟩) ∉ Finset.univ.biUnion
-      (fun i => ((A i).induce (U : Set V)).edgeFinset) := by
-    simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-    rintro ⟨i, hi⟩
-    exact he0P i hi
-  have hdisjU : (↑(Finset.univ : Finset (Fin k)) : Set (Fin k)).PairwiseDisjoint
-      (fun i => ((A i).induce (U : Set V)).edgeFinset) := by
+  let E (i : Fin k) := ((A i).induce (U : Set V)).edgeFinset
+  have hdisjU : (↑(Finset.univ : Finset (Fin k)) : Set (Fin k)).PairwiseDisjoint E := by
     intro i _ j _ hij
-    exact hdisjF i j hij
-  have hsub : insert s(⟨u0, hu0'⟩, ⟨v0, hv0'⟩)
-      (Finset.univ.biUnion (fun i => ((A i).induce (U : Set V)).edgeFinset)) ⊆
-      (G.induce (U : Set V)).edgeFinset := by
-    intro e he
-    simp only [Finset.mem_insert, Finset.mem_biUnion, Finset.mem_univ,
-      true_and] at he
-    rcases he with rfl | ⟨i, hi⟩
-    · exact he0Q
-    · exact hPQ i hi
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem hnotmem, Finset.card_biUnion hdisjU] at hcard
-  have hsum : k * (U.card - 1) ≤
-      ∑ i : Fin k, ((A i).induce (U : Set V)).edgeFinset.card := by
-    have hle := Finset.card_nsmul_le_sum (Finset.univ : Finset (Fin k))
-      (fun i => ((A i).induce (U : Set V)).edgeFinset.card) (U.card - 1)
-      (fun x _ => hPi x)
-    rwa [Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hle
-  omega
+    apply SimpleGraph.disjoint_edgeFinset.mpr
+    exact SimpleGraph.disjoint_left.mpr fun x y => SimpleGraph.disjoint_left.mp (hdisj i j hij) x y
+  -- The extra edge witnesses strict inclusion of the union in G[U].
+  have hsub : Finset.univ.biUnion E ⊆ (G.induce (U : Set V)).edgeFinset := by
+    refine Finset.biUnion_subset.mpr fun i _ => SimpleGraph.edgeFinset_mono ?_
+    exact SimpleGraph.comap_monotone (Function.Embedding.subtype _) (hAG i)
+  have hstrict : Finset.univ.biUnion E ⊂ (G.induce (U : Set V)).edgeFinset := by
+    refine (Finset.ssubset_iff_of_subset hsub).mpr ⟨s(⟨u0, hu0⟩, ⟨v0, hv0⟩), ?_, ?_⟩
+    · exact SimpleGraph.mem_edgeFinset.mpr hadj
+    · intro he
+      obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp he
+      exact hno i (SimpleGraph.mem_edgeFinset.mp hi)
+  -- Each connected class contributes at least |U| - 1 edges.
+  have hPi (i : Fin k) : U.card - 1 ≤ (E i).card := by
+    have eU : Nat.card ↥(U : Set V) = U.card := Set.ncard_coe_finset U
+    rw [Nat.sub_le_iff_le_add, ← eU, SimpleGraph.edgeFinset_card, ← Nat.card_eq_fintype_card]
+    exact (hconn i).card_vert_le_card_edgeSet_add_one
+  apply Nat.succ_le_of_lt
+  calc
+    k * (U.card - 1) = ∑ _i : Fin k, (U.card - 1) := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+    _ ≤ ∑ i, (E i).card := Finset.sum_le_sum fun i _ => hPi i
+    _ = (Finset.univ.biUnion E).card := (Finset.card_biUnion hdisjU).symm
+    _ < (G.induce (U : Set V)).edgeFinset.card := Finset.card_lt_card hstrict
 
 /-- N14. The exchange step: a near-coloring with one uncovered edge extends
 to a full coloring of one more edge. -/
@@ -652,23 +566,11 @@ private theorem nw_full_insert {V : Type*} [Fintype V] [DecidableEq V]
     refine ⟨Finset.mem_insert_self x0 S, fun i => ?_⟩
     have heq : nwForest (insert x0 S) Set.univ c0 x0 i =
         SimpleGraph.fromEdgeSet {e | e ∈ S ∧ c0 e = i} := by
-      apply SimpleGraph.edgeSet_inj.mp
+      apply congrArg SimpleGraph.fromEdgeSet
       ext e
-      simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff,
-        Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨⟨hS, _, hnex, hce⟩, hdiag⟩
-        rw [Finset.mem_insert] at hS
-        rcases hS with rfl | hS
-        · exact absurd rfl hnex
-        · exact ⟨⟨hS, hce⟩, hdiag⟩
-      · rintro ⟨⟨hS, hce⟩, hdiag⟩
-        refine ⟨⟨?_, Set.mem_univ e, ?_, hce⟩, hdiag⟩
-        · rw [Finset.mem_insert]
-          exact Or.inr hS
-        · intro hcon
-          subst hcon
-          exact hx0S hS
+      by_cases he : e = x0
+      · simp [he, hx0S]
+      · simp [he]
     rw [heq]
     exact hac0 i
   obtain ⟨u0, v0, hxuv⟩ : ∃ u v : V, x0 = s(u, v) :=
@@ -678,45 +580,21 @@ private theorem nw_full_insert {V : Type*} [Fintype V] [DecidableEq V]
     (SimpleGraph.mem_edgeSet G).mp (SimpleGraph.mem_edgeFinset.mp hx0mem')
   obtain ⟨U, hu0U, hv0U, hconn⟩ := nw_component_connected (insert x0 S) (x0, c0)
     hNear hNo hxuv hadj.ne
-  have hAle : ∀ i : Fin k,
-      nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 i ≤ G := by
-    intro i
+  let A := nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0
+  have hAle (i : Fin k) : A i ≤ G := by
     apply nwForest_le_of_mem
-    intro e he
-    rw [Finset.mem_insert] at he
-    rcases he with rfl | he
-    · exact SimpleGraph.mem_edgeFinset.mp hx0mem
-    · exact SimpleGraph.mem_edgeFinset.mp (hSG he)
-  have hdisjA : ∀ i j : Fin k, i ≠ j → Disjoint
-      (nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 i)
-      (nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 j) := by
-    intro i j hij
-    rw [← SimpleGraph.disjoint_edgeSet, Set.disjoint_left]
-    intro e hei hej
-    simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff,
-      Set.mem_ofPred_eq] at hei hej
-    obtain ⟨⟨_, _, _, hci⟩, _⟩ := hei
-    obtain ⟨⟨_, _, _, hcj⟩, _⟩ := hej
-    exact hij (hci.symm.trans hcj)
-  have hnoA : ∀ i : Fin k, ¬
-      (nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 i).Adj
-        u0 v0 := by
-    intro i hadjA
-    have hmem : s(u0, v0) ∈
-        (nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 i).edgeSet :=
-      (SimpleGraph.mem_edgeSet _).mpr hadjA
-    simp only [nwForest, SimpleGraph.edgeSet_fromEdgeSet, Set.mem_sdiff,
-      Set.mem_ofPred_eq] at hmem
-    obtain ⟨⟨_, _, hnex, _⟩, _⟩ := hmem
+    exact fun _ he => SimpleGraph.mem_edgeFinset.mp (Finset.insert_subset hx0mem hSG he)
+  have hdisjA (i j : Fin k) (hij : i ≠ j) : Disjoint (A i) (A j) := by
+    rw [SimpleGraph.disjoint_left]
+    simp only [A, nwForest, SimpleGraph.fromEdgeSet_adj, Set.mem_ofPred_eq]
+    rintro _ _ ⟨⟨_, _, _, hi⟩, _⟩ ⟨⟨_, _, _, hj⟩, _⟩
+    exact hij (hi.symm.trans hj)
+  have hnoA (i : Fin k) : ¬ (A i).Adj u0 v0 := by
+    simp only [A, nwForest, SimpleGraph.fromEdgeSet_adj, Set.mem_ofPred_eq]
+    rintro ⟨⟨_, _, hnex, _⟩, _⟩
     exact hnex hxuv.symm
-  have hconn' : ∀ i : Fin k, (((fun j => nwForest (insert x0 S)
-      (nwReached (insert x0 S) (x0, c0)) c0 x0 j) i).induce
-      (U : Set V)).Connected := hconn
-  have hge := nw_card_induce_ge_of_connected G k U
-    (fun j => nwForest (insert x0 S) (nwReached (insert x0 S) (x0, c0)) c0 x0 j)
-    hu0U hv0U hAle hdisjA hnoA hadj hconn'
-  have hle := Hyp U ⟨u0, hu0U⟩
-  omega
+  have hge := nw_card_induce_ge_of_connected G k U A hu0U hv0U hAle hdisjA hnoA hadj hconn
+  exact Nat.not_lt_of_ge (Hyp U ⟨u0, hu0U⟩) hge
 
 /-- N15. The density condition yields an arboricity coloring. -/
 private theorem nw_exists_isArboricityColoring {V : Type*} [Finite V]
