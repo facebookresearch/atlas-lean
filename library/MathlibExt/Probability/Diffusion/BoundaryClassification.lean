@@ -641,92 +641,50 @@ private theorem exists_densityFrom_basepoint_rescale
     continuousOn_speedDensityFrom b a c ha_pos ha_cont hdiv_cont hc,
     continuousOn_speedDensityFrom b a c' ha_pos ha_cont hdiv_cont hc'⟩
 
--- Basepoint helpers state finiteness equivalence of each Feller functional
--- between two interior basepoints.
-private theorem integrableOn_left_sigma_basepoint_iff
+/-- Basepoint independence of the standing hypotheses and of the four Feller
+functionals, with `a` positive and continuous and `b / a` continuous on
+`Ioo 0 1`, for interior basepoints `c` and `c'`: `IsFellerAdmissible` holds at
+`c` iff it holds at `c'`, and each of the integrands of `Σ₀`, `N₀`, `Σ₁` and
+`N₁`, in this order, is integrable at basepoint `c` iff it is at `c'`. -/
+private theorem boundaryTests_basepoint_iff
     (b a : ℝ → ℝ) (c c' : ℝ)
     (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
     (ha_cont : ContinuousOn a (Ioo 0 1))
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
-    IntegrableOn (fun x => (∫ y in x..c, speedDensityFrom b a c y) *
+    (IsFellerAdmissible b a c ↔ IsFellerAdmissible b a c') ∧
+    (IntegrableOn (fun x => (∫ y in x..c, speedDensityFrom b a c y) *
       scaleDensityFrom b a c x) (Set.Ioo 0 c) volume ↔
     IntegrableOn (fun x => (∫ y in x..c', speedDensityFrom b a c' y) *
-      scaleDensityFrom b a c' x) (Set.Ioo 0 c') volume := by
-  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
-    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
-      hdiv_cont hc hc'
-  exact integrableOn_left_of_rescale (speedDensityFrom b a c)
-    (speedDensityFrom b a c') (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c') K⁻¹ c c' (inv_pos.mpr hK) hm
-    (by simpa only [inv_inv] using hψ)
-    hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc'
-
-private theorem integrableOn_left_scale_basepoint_iff
-    (b a : ℝ → ℝ) (c c' : ℝ)
-    (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
-    (ha_cont : ContinuousOn a (Ioo 0 1))
-    (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
-    (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
-    IntegrableOn (fun x => (∫ y in x..c, scaleDensityFrom b a c y) *
+      scaleDensityFrom b a c' x) (Set.Ioo 0 c') volume) ∧
+    (IntegrableOn (fun x => (∫ y in x..c, scaleDensityFrom b a c y) *
       speedDensityFrom b a c x) (Set.Ioo 0 c) volume ↔
     IntegrableOn (fun x => (∫ y in x..c', scaleDensityFrom b a c' y) *
-      speedDensityFrom b a c' x) (Set.Ioo 0 c') volume := by
-  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
-    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
-      hdiv_cont hc hc'
-  exact integrableOn_left_of_rescale (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c') (speedDensityFrom b a c)
-    (speedDensityFrom b a c') K c c' hK hψ hm
-    hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc'
-
-private theorem integrableOn_right_sigma_basepoint_iff
-    (b a : ℝ → ℝ) (c c' : ℝ)
-    (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
-    (ha_cont : ContinuousOn a (Ioo 0 1))
-    (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
-    (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
-    IntegrableOn (fun x => (∫ y in c..x, speedDensityFrom b a c y) *
+      speedDensityFrom b a c' x) (Set.Ioo 0 c') volume) ∧
+    (IntegrableOn (fun x => (∫ y in c..x, speedDensityFrom b a c y) *
       scaleDensityFrom b a c x) (Set.Ioo c 1) volume ↔
     IntegrableOn (fun x => (∫ y in c'..x, speedDensityFrom b a c' y) *
-      scaleDensityFrom b a c' x) (Set.Ioo c' 1) volume := by
-  obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
-    hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
-      hdiv_cont hc hc'
-  exact integrableOn_right_of_rescale (speedDensityFrom b a c)
-    (speedDensityFrom b a c') (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c') K⁻¹ c c' (inv_pos.mpr hK) hm
-    (by simpa only [inv_inv] using hψ)
-    hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc'
-
-private theorem integrableOn_right_scale_basepoint_iff
-    (b a : ℝ → ℝ) (c c' : ℝ)
-    (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
-    (ha_cont : ContinuousOn a (Ioo 0 1))
-    (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
-    (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
-    IntegrableOn (fun x => (∫ y in c..x, scaleDensityFrom b a c y) *
+      scaleDensityFrom b a c' x) (Set.Ioo c' 1) volume) ∧
+    (IntegrableOn (fun x => (∫ y in c..x, scaleDensityFrom b a c y) *
       speedDensityFrom b a c x) (Set.Ioo c 1) volume ↔
     IntegrableOn (fun x => (∫ y in c'..x, scaleDensityFrom b a c' y) *
-      speedDensityFrom b a c' x) (Set.Ioo c' 1) volume := by
+      speedDensityFrom b a c' x) (Set.Ioo c' 1) volume) := by
   obtain ⟨K, hK, hψ, hm, hψ_pos, hψ'_pos, hm_pos, hm'_pos, hψc, hψc', hmc,
     hmc'⟩ := exists_densityFrom_basepoint_rescale b a c c' ha_pos ha_cont
       hdiv_cont hc hc'
-  exact integrableOn_right_of_rescale (scaleDensityFrom b a c)
-    (scaleDensityFrom b a c') (speedDensityFrom b a c)
-    (speedDensityFrom b a c') K c c' hK hψ hm
-    hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc'
-
--- With the coefficient hypotheses fixed, admissibility only depends on the
--- basepoint being interior.
-private theorem isFellerAdmissible_basepoint_iff
-    (b a : ℝ → ℝ) (c c' : ℝ)
-    (ha_pos : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a x)
-    (ha_cont : ContinuousOn a (Ioo 0 1))
-    (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
-    (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
-    IsFellerAdmissible b a c ↔ IsFellerAdmissible b a c' :=
-  ⟨fun _ => ⟨hc', ha_pos, ha_cont, hdiv_cont⟩, fun _ => ⟨hc, ha_pos, ha_cont, hdiv_cont⟩⟩
+  have hψK : ∀ y ∈ Ioo (0 : ℝ) 1,
+      scaleDensityFrom b a c y = K⁻¹⁻¹ * scaleDensityFrom b a c' y := by
+    simpa only [inv_inv] using hψ
+  exact ⟨⟨fun _ => ⟨hc', ha_pos, ha_cont, hdiv_cont⟩,
+      fun _ => ⟨hc, ha_pos, ha_cont, hdiv_cont⟩⟩,
+    integrableOn_left_of_rescale _ _ _ _ K⁻¹ c c' (inv_pos.mpr hK) hm hψK
+      hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc',
+    integrableOn_left_of_rescale _ _ _ _ K c c' hK hψ hm
+      hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc',
+    integrableOn_right_of_rescale _ _ _ _ K⁻¹ c c' (inv_pos.mpr hK) hm hψK
+      hm_pos hψ_pos hm'_pos hψ'_pos hmc hψc hmc' hψc' hc hc',
+    integrableOn_right_of_rescale _ _ _ _ K c c' hK hψ hm
+      hψ_pos hm_pos hψ'_pos hm'_pos hψc hmc hψc' hmc' hc hc'⟩
 
 /-- Basepoint independence of the regular case at `0`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, regularity at basepoint `c`
@@ -739,13 +697,9 @@ theorem isRegularBoundaryAtZero_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsRegularBoundaryAtZero b a c ↔ IsRegularBoundaryAtZero b a c' := by
-  unfold IsRegularBoundaryAtZero
-  have hP :=
-    integrableOn_left_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_left_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr hP hQ)
+  obtain ⟨hA, hP, hQ, -, -⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr hP hQ)
 
 /-- Basepoint independence of the exit case at `0`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the exit classification at
@@ -758,13 +712,9 @@ theorem isExitBoundaryAtZero_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsExitBoundaryAtZero b a c ↔ IsExitBoundaryAtZero b a c' := by
-  unfold IsExitBoundaryAtZero
-  have hP :=
-    integrableOn_left_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_left_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr hP (not_congr hQ))
+  obtain ⟨hA, hP, hQ, -, -⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr hP (not_congr hQ))
 
 /-- Basepoint independence of the entrance case at `0`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the entrance classification at
@@ -777,13 +727,9 @@ theorem isEntranceBoundaryAtZero_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsEntranceBoundaryAtZero b a c ↔ IsEntranceBoundaryAtZero b a c' := by
-  unfold IsEntranceBoundaryAtZero
-  have hP :=
-    integrableOn_left_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_left_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr (not_congr hP) hQ)
+  obtain ⟨hA, hP, hQ, -, -⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr (not_congr hP) hQ)
 
 /-- Basepoint independence of the natural case at `0`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the natural classification at
@@ -796,13 +742,9 @@ theorem isNaturalBoundaryAtZero_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsNaturalBoundaryAtZero b a c ↔ IsNaturalBoundaryAtZero b a c' := by
-  unfold IsNaturalBoundaryAtZero
-  have hP :=
-    integrableOn_left_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_left_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr (not_congr hP) (not_congr hQ))
+  obtain ⟨hA, hP, hQ, -, -⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr (not_congr hP) (not_congr hQ))
 
 /-- Basepoint independence of the regular case at `1`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, regularity at basepoint `c`
@@ -815,13 +757,9 @@ theorem isRegularBoundaryAtOne_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsRegularBoundaryAtOne b a c ↔ IsRegularBoundaryAtOne b a c' := by
-  unfold IsRegularBoundaryAtOne
-  have hP :=
-    integrableOn_right_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_right_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr hP hQ)
+  obtain ⟨hA, -, -, hP, hQ⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr hP hQ)
 
 /-- Basepoint independence of the exit case at `1`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the exit classification at
@@ -834,13 +772,9 @@ theorem isExitBoundaryAtOne_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsExitBoundaryAtOne b a c ↔ IsExitBoundaryAtOne b a c' := by
-  unfold IsExitBoundaryAtOne
-  have hP :=
-    integrableOn_right_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_right_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr hP (not_congr hQ))
+  obtain ⟨hA, -, -, hP, hQ⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr hP (not_congr hQ))
 
 /-- Basepoint independence of the entrance case at `1`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the entrance classification at
@@ -853,13 +787,9 @@ theorem isEntranceBoundaryAtOne_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsEntranceBoundaryAtOne b a c ↔ IsEntranceBoundaryAtOne b a c' := by
-  unfold IsEntranceBoundaryAtOne
-  have hP :=
-    integrableOn_right_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_right_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr (not_congr hP) hQ)
+  obtain ⟨hA, -, -, hP, hQ⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr (not_congr hP) hQ)
 
 /-- Basepoint independence of the natural case at `1`: with `a` positive and
 continuous and `b / a` continuous on `Ioo 0 1`, the natural classification at
@@ -872,11 +802,7 @@ theorem isNaturalBoundaryAtOne_basepoint_iff
     (hdiv_cont : ContinuousOn (fun x => b x / a x) (Ioo 0 1))
     (hc : c ∈ Ioo (0 : ℝ) 1) (hc' : c' ∈ Ioo (0 : ℝ) 1) :
     IsNaturalBoundaryAtOne b a c ↔ IsNaturalBoundaryAtOne b a c' := by
-  unfold IsNaturalBoundaryAtOne
-  have hP :=
-    integrableOn_right_sigma_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  have hQ :=
-    integrableOn_right_scale_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
-  exact and_congr (isFellerAdmissible_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc')
-    (and_congr (not_congr hP) (not_congr hQ))
+  obtain ⟨hA, -, -, hP, hQ⟩ :=
+    boundaryTests_basepoint_iff b a c c' ha_pos ha_cont hdiv_cont hc hc'
+  exact and_congr hA (and_congr (not_congr hP) (not_congr hQ))
 end MathlibExt.Probability.Diffusion
