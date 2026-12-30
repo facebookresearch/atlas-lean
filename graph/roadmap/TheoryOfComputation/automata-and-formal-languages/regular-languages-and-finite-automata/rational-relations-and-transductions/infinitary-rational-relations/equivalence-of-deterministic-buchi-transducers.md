@@ -14,7 +14,7 @@ No algorithm decides whether two deterministic Büchi transducers define the sam
 
 ## Proof depends on
 
-- [Intersection emptiness for relations of deterministic transducers is undecidable](intersection-emptiness-of-deterministic-transducers.md)
+- [Intersection emptiness for two deterministic substitution transducers](intersection-emptiness-for-two-deterministic-substitution-transducers.md)
 - [Intersection emptiness of deterministic transducers reduces to equivalence of deterministic Büchi transducers](intersection-emptiness-reduces-to-buchi-equivalence.md), which gives the case $k = 2$; for larger
   $k$ the further components are read by dummy transitions
 
