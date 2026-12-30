@@ -20,15 +20,7 @@ The expanded set consists of all $f^{(J)}$ obtained in this way, with the origin
 
 ## Proof depends on
 
-- Lopatin–Reimers, Remark 1.1 (v2, p. 3), lets the proof test expansion on a chosen separating set rather than fixing a special form for the given $S$.
-- Lemma 3.2 (v2, p. 5) restricts to $n-1$ coordinates by deleting a common last coordinate in the compared vectors, giving the separation needed for induction on $n$.
-- Lemma 3.3 and Remark 3.4 (v2, p. 5) allow the first $m-1$ vectors to be aligned by a common permutation after the induction in §4 (p. 7) identifies $(S^{[m-1]})^{[m]}$ with $S^{[m]}$ for $m>m_0$.
-- [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md) and [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) enter (2.1)–(2.2) and Lemma 2.2 (v2, pp. 3–4), where successive refinements of the coordinate-equality partitions give a singleton block when the intersections of the successive coordinate stabilizers strictly shrink at least $\lfloor n/2\rfloor$ times.
-- Lemmas 3.5–3.7 (v2, pp. 5–6) give orbit equality in the two cases used in §4: a redundant stabilizer condition or a singleton block in the common refinement.
-
-## Expansion
-
-Formalize the admissible block substitutions of (1.3) and the separation implication of Theorem 1 for all $m\ge m_0$.
+- [Projections on few coordinates determine a multiset of points](projections-on-few-coordinates-determine-a-multiset.md), applied to the coordinate columns of two points of $V^m$, with $2^{m_0}>n$
 
 ## Sources
 
