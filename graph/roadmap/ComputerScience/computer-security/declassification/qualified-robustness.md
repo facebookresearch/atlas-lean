@@ -7,10 +7,6 @@ terminating trace of the other. Configurations are *weakly indistinguishable* up
 their traces terminate. A context $c[\vec\bullet]$ has *qualified robustness* if it satisfies the condition of robustness with these relations in place of the
 deterministic ones. The attacker's influence on endorsed values is thereby ignored.
 
-## Depends on
-
-- [Robust declassification](robust-declassification.md)
-
 ## Sources
 
 - A. C. Myers, A. Sabelfeld and S. Zdancewic, "Enforcing robust declassification and qualified robustness", *Journal of Computer Security* 14(2), 2006, copy at <https://www.cse.chalmers.se/~andrei/msz-jcs.pdf>: Section 7.1, the nondeterministic semantics of endorse, Definition 11 and Definition 12 (qualified robustness).

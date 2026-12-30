@@ -7,17 +7,6 @@ Let $F$ be a closed formula over a signature $\Sigma$, let $G$ be a prenex form 
 1. $H \models G$, but in general $G \not\models H$;
 2. $G$ is satisfiable over $\Sigma$ if and only if $H$ is satisfiable over $\Sigma'$.
 
-## Depends on
-
-- [Prenex Formula](prenex-formula.md)
-- [Step](step.md)
-- [Is Prenex](is-prenex.md)
-- [To Bounded Formula](to-bounded-formula.md)
-
-## Proof depends on
-
-- [Prenex transformation preserves equivalence](prenex-transformation-preserves-equivalence.md)
-
 ## Sources
 
 - U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for Informatics, winter semester 2019/20, <https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf>, Section 3.5, Skolemization and Theorem 3.9 (ii) and (iii), p. 56.

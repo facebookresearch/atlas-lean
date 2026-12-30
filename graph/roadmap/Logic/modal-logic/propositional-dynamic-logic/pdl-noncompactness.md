@@ -13,16 +13,6 @@ is reached in some finite number $n$ of $a$-steps (including zero), contradictin
 $\neg\delta_n$. For a finite subset, take a finite directed $a$-path longer than every
 forbidden length, make $p$ true only at its last vertex, and evaluate at the first vertex.
 
-## Depends on
-
-- [Possibility in PDL](propositional-dynamic-logic-pdl/dia.md)
-- [PDL model](propositional-dynamic-logic-pdl/model.md)
-- [Satisfaction of PDL formulas](propositional-dynamic-logic-pdl/sat.md)
-
-## Proof depends on
-
-- [Relation denoted by a PDL program](propositional-dynamic-logic-pdl/prog-rel.md)
-
 ## Sources
 
 - Cornell CS 6861, [Handout B, *Propositional Dynamic Logic*](https://www.cs.cornell.edu/courses/cs6861/2024sp/Handouts/PDL.pdf), April 6, 2024, §3.1, equation (1), p. 6.

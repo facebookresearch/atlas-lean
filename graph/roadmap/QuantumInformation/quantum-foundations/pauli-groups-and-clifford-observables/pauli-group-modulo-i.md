@@ -8,11 +8,6 @@ $$
 
 a central extension of $\mathbb{F}_2^{2n}$ by $\mathbb{F}_2$ with bilinear cocycle $b\cdot a'$ (a finite Heisenberg group of order $2^{2n+1}$). The central element $-1 = (1,0,0)$ squares to the identity.
 
-## Depends on
-
-- [Pauli operator $X^a Z^b$ on $n$ qubits](../../quantum-error-correction/css-codes/pauli.md)
-- [The Pauli group on $n$ qubits](../../quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
-
 ## Sources
 
 - A. Natarajan and T. Vidick, "A quantum linearity test for robustly verifying entanglement", Proceedings of the 49th Annual ACM Symposium on Theory of Computing (STOC 2017), 1003-1015, 2017.

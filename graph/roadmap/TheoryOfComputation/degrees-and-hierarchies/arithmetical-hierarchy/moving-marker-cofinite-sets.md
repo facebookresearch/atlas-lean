@@ -17,14 +17,6 @@ be the increasing enumeration of the infinite set $\mathbb N\setminus B_{x,s}$; 
 
 (The construction and its two properties are the moving-marker argument in the proof of Proposition 40.3 of the notes.)
 
-## Depends on
-
-- [Codes with finite domain](../../computability/undecidable-properties-of-programs/finiteness-problem-for-programs/finite-code.md)
-
-## Proof depends on
-
-- [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
-
 ## Sources
 
-- Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008; read in the [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): the proof of Proposition 40.3 (printed page 105), the moving-marker construction with the markers $p_{0,s}<p_{1,s}<\cdots$ listing the complement $\overline{B_{x,s}}$, the claims about cofinite and coinfinite $B_x$, and the use of the s-m-n theorem to obtain $f$ with $B_x=W_{f(x)}$.
+- Arnold W. Miller, *Lecture Notes in Computability Theory*, lecture notes for Math 773, University of Wisconsin–Madison, version of December 3, 2008, [open-access copy](https://people.math.wisc.edu/~awmille1/old/m773-07/cmpthy.pdf): the proof of Proposition 40.3 (printed page 105), the moving-marker construction with the markers $p_{0,s}<p_{1,s}<\cdots$ listing the complement $\overline{B_{x,s}}$, the claims about cofinite and coinfinite $B_x$, and the use of the s-m-n theorem to obtain $f$ with $B_x=W_{f(x)}$.
