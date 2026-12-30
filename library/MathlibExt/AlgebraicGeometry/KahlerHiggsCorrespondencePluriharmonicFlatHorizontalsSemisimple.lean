@@ -19,6 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Geometry.Manifold.PartitionOfUnity
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.RingTheory.Complex
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
@@ -98,31 +99,23 @@ private lemma fderiv_matrix_apply {A : E → Matrix l m 𝕂} (hA : ContDiffAt �
 
 private lemma contDiffAt_matrix_mul {A : E → Matrix l m 𝕂} {B : E → Matrix m n 𝕂}
     (hA : ContDiffAt ℝ ∞ A z) (hB : ContDiffAt ℝ ∞ B z) :
-    ContDiffAt ℝ ∞ (fun y ↦ A y * B y) z :=
-  contDiffAt_matrix_iff.2 fun i j ↦ by
-    simp only [Matrix.mul_apply]
-    exact ContDiffAt.sum fun k _ ↦
-      (contDiffAt_matrix_iff.1 hA i k).mul (contDiffAt_matrix_iff.1 hB k j)
+    ContDiffAt ℝ ∞ (fun y ↦ A y * B y) z := by
+  let μ := (mulLinearMap (l := l) (m := m) (n := n) (A := 𝕂) ℝ).toContinuousBilinearMap
+  exact (μ.contDiff.comp_contDiffAt z hA).clm_apply hB
 
 /-- The product rule. -/
 private lemma fderiv_matrix_mul {A : E → Matrix l m 𝕂} {B : E → Matrix m n 𝕂}
     (hA : ContDiffAt ℝ ∞ A z) (hB : ContDiffAt ℝ ∞ B z) (v : E) :
     fderiv ℝ (fun y ↦ A y * B y) z v = fderiv ℝ A z v * B z + A z * fderiv ℝ B z v := by
   let μ : Matrix l m 𝕂 →L[ℝ] Matrix m n 𝕂 →L[ℝ] Matrix l n 𝕂 :=
-    (LinearMap.mk₂ ℝ (fun X Y ↦ X * Y) (fun _ _ _ ↦ Matrix.add_mul _ _ _)
-      (fun _ _ _ ↦ Matrix.smul_mul _ _ _) (fun _ _ _ ↦ Matrix.mul_add _ _ _)
-      (fun _ _ _ ↦ Matrix.mul_smul _ _ _)).toContinuousBilinearMap
-  have h := (μ.hasFDerivAt_of_bilinear (hA.differentiableAt (by simp)).hasFDerivAt
-    (hB.differentiableAt (by simp)).hasFDerivAt).fderiv
+    (mulLinearMap ℝ).toContinuousBilinearMap
+  have h := μ.fderiv_of_bilinear (hA.differentiableAt (by simp)) (hB.differentiableAt (by simp))
   exact (congrArg (fun T ↦ T v) h).trans (add_comm _ _)
 
 private lemma contDiffAt_conjTranspose {A : E → Matrix l m 𝕂} (hA : ContDiffAt ℝ ∞ A z) :
     ContDiffAt ℝ ∞ (fun y ↦ (A y)ᴴ) z ∧
       ∀ v, fderiv ℝ (fun y ↦ (A y)ᴴ) z v = (fderiv ℝ A z v)ᴴ :=
-  contDiffAt_linear
-    { toFun := fun X : Matrix l m 𝕂 ↦ Xᴴ
-      map_add' := Matrix.conjTranspose_add
-      map_smul' := fun c X ↦ by simp [Matrix.conjTranspose_smul] } hA
+  contDiffAt_linear (Matrix.conjTransposeLinearEquiv l m ℝ 𝕂).toLinearMap hA
 
 variable [DecidableEq n]
 
@@ -806,12 +799,8 @@ private lemma fluxForm_removeNth (η : E [⋀^Fin 2]→L[ℝ] ℝ) (μ : E →L[
     LinearEquiv.apply_symm_apply]
 
 private lemma apply_swap (η : E [⋀^Fin 2]→L[ℝ] ℝ) (u v : E) : η ![u, v] = -η ![v, u] := by
-  have h : η (![v, u] ∘ Equiv.swap 0 1) = -η ![v, u] :=
-    η.map_swap ![v, u] (i := 0) (j := 1) (by simp)
-  rw [← h]
-  congr 1
-  ext k
-  fin_cases k <;> simp
+  rw [← Matrix.cons_cons_comp_swap_zero_one v u ![]]
+  exact η.map_swap ![v, u] (i := 0) (j := 1) (by simp)
 
 private lemma formMatrix_skew (η : E [⋀^Fin 2]→L[ℝ] ℝ) (i j : Fin (p + 1)) :
     formMatrix b η i j = -formMatrix b η j i :=
@@ -841,8 +830,8 @@ private lemma fderiv_formMatrix (hη : ContDiffAt ℝ ∞ η z) (v : E) :
     fderiv ℝ (fun y ↦ formMatrix b (η y)) z v = formMatrix b (fderiv ℝ η z v) := by
   ext i j
   rw [← fderiv_matrix_apply (smooth_formMatrix b hη)]
-  exact congrArg (fun T ↦ T v) (((ContinuousAlternatingMap.apply ℝ E ℝ
-    ![b i, b j]).hasFDerivAt.comp z (hη.differentiableAt (by simp)).hasFDerivAt).fderiv)
+  exact fderiv_continuousAlternatingMap_apply_const_apply (hη.differentiableAt (by simp))
+    ![b i, b j] v
 
 private lemma smooth_fluxVector (hη : ContDiffAt ℝ ∞ η z) (hμ : ContDiffAt ℝ ∞ μ z)
     (h0 : 0 < (formMatrix b (η z)).det) :
@@ -975,27 +964,27 @@ private lemma matrixI_mul_self : matrixI b * matrixI b = -1 := by
     simp [mulI_apply, smul_smul]
   rw [matrixI, ← LinearMap.toMatrix_comp b b b, h, map_neg, LinearMap.toMatrix_id]
 
+/-- A complex-linear endomorphism of a complex normed space with nonzero complex determinant
+has positive determinant over the reals. -/
+private lemma det_restrictScalars_pos {L : E →ₗ[ℂ] E} (hL : L.det ≠ 0) :
+    0 < (L.restrictScalars ℝ).det := by
+  rw [LinearMap.det_restrictScalars, Algebra.norm_complex_apply]
+  exact Complex.normSq_pos.2 hL
+
 private lemma det_matrixI_pos : 0 < (matrixI b).det := by
-  have h1 : 0 ≤ (matrixI b).det := by
-    rw [matrixI, LinearMap.det_toMatrix, mulI, LinearMap.det_restrictScalars,
-      Algebra.norm_complex_apply]
-    exact Complex.normSq_nonneg _
-  refine lt_of_le_of_ne h1 fun h ↦ ?_
-  have h2 := congrArg Matrix.det (matrixI_mul_self b)
-  rw [Matrix.det_mul, ← h, mul_zero, Matrix.det_neg, Matrix.det_one, mul_one] at h2
-  exact pow_ne_zero _ (by norm_num) h2.symm
+  rw [matrixI, LinearMap.det_toMatrix, mulI]
+  apply det_restrictScalars_pos
+  change LinearMap.det (Complex.I • (LinearMap.id : E →ₗ[ℂ] E)) ≠ 0
+  rw [LinearMap.det_smul, LinearMap.det_id, mul_one]
+  exact pow_ne_zero _ Complex.I_ne_zero
 
 /-- A two-form as a bilinear map. -/
 private noncomputable def toBilin (η : E [⋀^Fin 2]→L[ℝ] ℝ) : E →ₗ[ℝ] E →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun u v ↦ η ![u, v])
     (fun u u' v ↦ η.toAlternatingMap.map_vecCons_add ![v] u u')
     (fun c u v ↦ η.toAlternatingMap.map_vecCons_smul ![v] c u)
-    (fun u v v' ↦ by
-      rw [apply_swap, apply_swap η u v, apply_swap η u v', ← neg_add]
-      exact congrArg _ (η.toAlternatingMap.map_vecCons_add ![u] v v'))
-    (fun c u v ↦ by
-      rw [apply_swap, apply_swap η u v, smul_neg]
-      exact congrArg _ (η.toAlternatingMap.map_vecCons_smul ![u] c v))
+    (fun u v v' ↦ (η.toAlternatingMap.curryLeft u).map_vecCons_add ![] v v')
+    (fun c u v ↦ (η.toAlternatingMap.curryLeft u).map_vecCons_smul ![] c v)
 
 private lemma toBilin_apply (η : E [⋀^Fin 2]→L[ℝ] ℝ) (u v : E) : toBilin η u v = η ![u, v] :=
   rfl
@@ -1133,14 +1122,10 @@ private lemma fluxForm_comp (η : E [⋀^Fin 2]→L[ℝ] ℝ) (μ : E →L[ℝ] 
   refine ⟨hdpos, ?_⟩
   have hm : (fun j ↦ (μ.comp L) (b j)) = Aᵀ *ᵥ fun j ↦ μ (b j) := by
     ext j
-    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-    have h1 : L (b j) = ∑ i, A i j • b i := by
-      refine (b.sum_repr (L (b j))).symm.trans (Finset.sum_congr rfl fun i _ ↦ ?_)
-      rw [hA, LinearMap.toMatrix_apply]
-      rfl
     change μ (L (b j)) = _
-    rw [h1, map_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, smul_eq_mul]
+    conv_lhs => rw [← b.sum_repr (L (b j))]
+    simp only [map_sum, map_smul, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+      hA, LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe]
   have hs : √(formMatrix b (η.compContinuousLinearMap L)).det =
       A.det * √(formMatrix b η).det := by
     rw [hd, Real.sqrt_mul (mul_self_nonneg _), Real.sqrt_mul_self (hdA ▸ hL.le)]
@@ -1164,13 +1149,8 @@ private lemma fluxForm_comp (η : E [⋀^Fin 2]→L[ℝ] ℝ) (μ : E →L[ℝ] 
   rw [ContinuousAlternatingMap.compContinuousLinearMap_apply, fluxForm_apply, fluxForm_apply]
   have h1 := b.det_comp (L : E →ₗ[ℝ] E) (Matrix.vecCons (b.equivFun.symm
     (fluxVector b (η.compContinuousLinearMap L) (μ.comp L))) v)
-  have h2 : (⇑(L : E →ₗ[ℝ] E)) ∘ Matrix.vecCons (b.equivFun.symm
-      (fluxVector b (η.compContinuousLinearMap L) (μ.comp L))) v =
-      Matrix.vecCons (A.det • b.equivFun.symm (fluxVector b η μ)) (L ∘ v) := by
-    rw [← hv]
-    ext k
-    refine Fin.cases ?_ (fun k ↦ ?_) k <;> simp
-  rw [h2, ← hdA, b.det.map_vecCons_smul, smul_eq_mul] at h1
+  rw [ContinuousLinearMap.coe_coe, Matrix.vecCons, Fin.comp_cons, hv, ← hdA,
+    ← Matrix.vecCons, b.det.map_vecCons_smul, smul_eq_mul] at h1
   exact (mul_left_cancel₀ hu.ne_zero h1).symm
 
 end Positive
@@ -1246,9 +1226,7 @@ private lemma smooth_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace �
     ContDiffAt ℝ ∞ (f ∘ (extChartAt 𝓘ℝ a).symm) (extChartAt 𝓘ℝ a x) := by
   have h1 := (contMDiffOn_extChartAt_symm (I := 𝓘ℝ) (n := ∞) a).contMDiffAt
     ((isOpen_extChartAt_target a).mem_nhds ((extChartAt 𝓘ℝ a).map_source hx))
-  have h2 : ContMDiffAt 𝓘ℝ 𝓘(ℝ, F) ∞ f ((extChartAt 𝓘ℝ a).symm (extChartAt 𝓘ℝ a x)) := by
-    rwa [(extChartAt 𝓘ℝ a).left_inv hx]
-  exact (h2.comp _ h1).contDiffAt
+  exact (hf.comp_of_eq h1 ((extChartAt 𝓘ℝ a).left_inv hx)).contDiffAt
 
 /-- The exterior derivative at `x`, read in the chart at `x`. -/
 private lemma exteriorDerivative_center {q : ℕ} (α : RoughForm ℝ (Coordinates n) M ⊤ q) (x : M) :
@@ -1273,24 +1251,11 @@ private lemma exists_symmDeriv_eq {a : M} {z : Coordinates n}
   rw [ModelWithCorners.range_eq_univ, mdifferentiableWithinAt_univ] at h2
   have h3 := h2.hasMFDerivAt.2
   rw [ModelWithCorners.range_eq_univ, hasFDerivWithinAt_univ] at h1 h3
-  let L : Coordinates n →L[ℂ] Coordinates n :=
-    mfderiv 𝓘(ℂ, Coordinates n) 𝓘(ℂ, Coordinates n) (extChartAt 𝓘(ℂ, Coordinates n) a).symm z
-  refine ⟨L, h1.unique (h3.restrictScalars ℝ), fun h0 ↦ ?_⟩
-  have h4 := mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' (I := 𝓘(ℂ, Coordinates n))
-    (x := a) (y := (extChartAt 𝓘(ℂ, Coordinates n) a).symm z)
-    ((extChartAt 𝓘(ℂ, Coordinates n) a).map_target hz')
-  rw [ModelWithCorners.range_eq_univ, mfderivWithin_univ,
-    (extChartAt 𝓘(ℂ, Coordinates n) a).right_inv hz'] at h4
-  let L' : Coordinates n →L[ℂ] Coordinates n :=
-    mfderiv 𝓘(ℂ, Coordinates n) 𝓘(ℂ, Coordinates n) (extChartAt 𝓘(ℂ, Coordinates n) a)
-      ((extChartAt 𝓘(ℂ, Coordinates n) a).symm z)
-  have h5 : (L : Coordinates n →ₗ[ℂ] Coordinates n) ∘ₗ (L' : Coordinates n →ₗ[ℂ] Coordinates n) =
-      LinearMap.id := by
-    ext1 v
-    exact congrArg (fun T ↦ T v) h4
-  have h6 := congrArg LinearMap.det h5
-  rw [LinearMap.det_comp, h0, zero_mul, LinearMap.det_id] at h6
-  exact zero_ne_one h6
+  obtain ⟨e, he⟩ := isInvertible_mfderivWithin_extChartAt_symm hz'
+  rw [ModelWithCorners.range_eq_univ, mfderivWithin_univ] at he
+  refine ⟨_, h1.unique (h3.restrictScalars ℝ), ?_⟩
+  rw [← he]
+  exact e.toLinearEquiv.isUnit_det'.ne_zero
 
 private lemma symmDeriv_smul {a : M} {z : Coordinates n} (hz : z ∈ (extChartAt 𝓘ℝ a).target)
     (c : ℂ) (v : Coordinates n) : symmDeriv a z (c • v) = c • symmDeriv a z v := by
@@ -1301,12 +1266,8 @@ private lemma symmDeriv_smul {a : M} {z : Coordinates n} (hz : z ∈ (extChartAt
 private lemma det_symmDeriv_pos {a : M} {z : Coordinates n} (hz : z ∈ (extChartAt 𝓘ℝ a).target) :
     0 < LinearMap.det (symmDeriv a z : Coordinates n →ₗ[ℝ] Coordinates n) := by
   obtain ⟨L, hL, h0⟩ := exists_symmDeriv_eq hz
-  have h : LinearMap.det (symmDeriv a z : Coordinates n →ₗ[ℝ] Coordinates n) =
-      Complex.normSq (LinearMap.det (L : Coordinates n →ₗ[ℂ] Coordinates n)) := by
-    rw [hL, ← Algebra.norm_complex_apply, ← LinearMap.det_restrictScalars]
-    rfl
-  rw [h]
-  exact Complex.normSq_pos.2 h0
+  rw [hL]
+  exact det_restrictScalars_pos h0
 
 end Charts
 
@@ -1890,12 +1851,8 @@ private lemma coordinateSection_change (i j : Fin B.count) {U : Opens M} (s : Ro
     B.core.coordChange_comp _ _ _ _ ⟨⟨B.core.mem_baseSet_at x, hj⟩, hi⟩]
 
 private lemma coordChange_injective {i : Fin B.count} {x : M} (hi : x ∈ B.core.baseSet i) :
-    Function.Injective (B.core.coordChange (B.core.indexAt x) i x) := fun u v huv ↦ by
-  have hx := B.core.mem_baseSet_at x
-  have h := congrArg (B.core.coordChange i (B.core.indexAt x) x) huv
-  rwa [B.core.coordChange_comp _ _ _ _ ⟨⟨hx, hi⟩, hx⟩,
-    B.core.coordChange_comp _ _ _ _ ⟨⟨hx, hi⟩, hx⟩,
-    B.core.coordChange_self _ _ hx, B.core.coordChange_self _ _ hx] at h
+    Function.Injective (B.core.coordChange (B.core.indexAt x) i x) :=
+  ((B.core.localTriv i).continuousLinearEquivAt ℂ x hi).injective
 
 /-- The metric can be computed in every frame. -/
 private lemma metricValue_eq (h : HermitianMetric B) {i : Fin B.count} {x : M}
