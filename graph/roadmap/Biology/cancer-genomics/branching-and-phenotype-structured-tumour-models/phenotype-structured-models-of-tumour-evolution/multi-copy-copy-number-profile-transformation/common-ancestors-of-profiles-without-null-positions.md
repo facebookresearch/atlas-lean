@@ -22,8 +22,7 @@ So if $u$ and $v$ have the same null positions, then $m(u, v)$ is computed by th
 
 ## Expansion
 
-A good expansion adds a page for the decomposition of an integer vector into the least number of signed intervals, and studies profiles with a position that
-is null in exactly one of them.
+The [decomposition of an integer vector into the least number of signed intervals](../../../../../Combinatorics/elementary-enumeration/least-signed-interval-decomposition-of-an-integer-vector.md) and the [formula for the distance](mdc-distance-without-null-positions.md) have pages of their own. A good expansion studies profiles with a position that is null in exactly one of them.
 
 ## Depends on
 
@@ -34,8 +33,11 @@ is null in exactly one of them.
 
 ## Proof depends on
 
-None.
+- [The MEDICC distance between profiles without null positions](mdc-distance-without-null-positions.md), for item 1 and the formula
+- [Monotonicity under deleting a position](../part-02/distance-remove-nth-le.md), for the lower bound in item 2
+- [Zero absorption](../part-02/apply-seq-eq-zero.md), for the upper bound in item 2
 
 ## Sources
 
+- G. Cordonnier and M. Lafond, "Comparing copy-number profiles under multi-copy amplifications and deletions", BMC Genomics 21 (Suppl 2) (2020), 198, https://doi.org/10.1186/s12864-020-6611-3 (open access: PMC7160889), sections "Preliminary notions" and "Minimum cost transformations", for the model, as background.
 - The result is derived here.
