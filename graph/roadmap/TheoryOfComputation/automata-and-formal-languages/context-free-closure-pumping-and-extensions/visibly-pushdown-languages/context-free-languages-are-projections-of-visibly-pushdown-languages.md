@@ -12,7 +12,7 @@ Here $c$, $r$ and $\ell$ are distinct tags for calls, returns and local actions,
 ## Proof depends on
 
 - [Context-free languages are accepted by pushdown automata](../../context-free-grammars-and-parsing/pushdown-automata-and-context-free-grammars/exists-pda-accepts.md)
-- [Real-time pushdown normal form for context-free languages](real-time-pushdown-normal-form.md)
+- [Real-time stack acceptance with inspection only on pops](real-time-stack-acceptance-with-inspection-only-on-pops.md)
 
 ## Sources
 
