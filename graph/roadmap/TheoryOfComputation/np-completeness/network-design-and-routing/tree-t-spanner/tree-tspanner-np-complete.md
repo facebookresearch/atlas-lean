@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [TREE t-SPANNER belongs to NP for every fixed integer `t ≥ 4`](tree-tspanner-mem-np.md), and [SAT reduces to TREE t-SPANNER for every fixed integer `t ≥ 4`](sat-dec-poly-many-one-red-tree-tspanner.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The TREE t-SPANNER decision problem](tree-tspanner-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [TREE t-SPANNER belongs to NP for every fixed integer `t ≥ 4`](tree-tspanner-mem-np.md)
-- [SAT reduces to TREE t-SPANNER for every fixed integer `t ≥ 4`](sat-dec-poly-many-one-red-tree-tspanner.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - L. Cai and D. G. Corneil, "Tree spanners", SIAM Journal on Discrete Mathematics 8 (1995), 359-387, doi:10.1137/S0895480192237403.
