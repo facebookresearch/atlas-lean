@@ -19,7 +19,9 @@ so no right limit is taken at the terminal time. Then:
 
 ## Proof depends on
 
-- [Conditioning is unchanged by adding null sets](conditioning-is-unchanged-by-adding-null-sets.md)
+- [Events in the ambient null augmentation](events-in-the-ambient-null-augmentation.md), identifying $\mathcal F_t^P$ with the events that agree almost surely with an event of $\mathcal F_t$.
+- [Conditional Bayes formula under an absolutely continuous change of measure](../../foundations/conditional-expectation-and-conditioning/cond-exp-bayes-density.md), using its augmentation clause with both laws equal to the completed ambient probability and the filtration constant at $\mathcal F_t$.
+- [Uniqueness of the conditional expectation](../../foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md), to pass from the selected versions to arbitrary versions up to almost-sure equality within each conditioning field.
 - [Lévy's downward theorem, almost sure convergence](../backwards-martingales-and-l-vy-s-downward-theore/levy-downward-ae.md)
 - [Lévy's downward theorem in L¹](../backwards-martingales-and-l-vy-s-downward-theore/levy-downward-tendsto-e-lp-norm-one.md)
 - [The usual augmentation is complete and right-continuous](the-usual-augmentation-is-complete-and-right-continuous.md)
