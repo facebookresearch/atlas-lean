@@ -9,21 +9,29 @@ For each $n \ge 1$, let $c_n\colon (D^n, S^{n-1}) \to (S^n, s_0)$ be the map fix
 
 For a based map, $h(g_*[f]) = (g \circ f)_*(\alpha_n) = g_* f_*(\alpha_n)$ by functoriality of singular homology. For a map of pairs, $g_*$ on $\pi_n(X, A, x_0)$ is postcomposition, and the same computation uses functoriality of relative homology. Since $j_*[f]$ is represented by $f \circ c_n$, with the same map $c_n$ that defines $j_*$, functoriality gives $h(j_*[f]) = f_* (c_n)_*(\beta_n) = f_* \iota_n(\alpha_n) = j_* f_*(\alpha_n)$, the last step by naturality of the maps $H_n(Y) \to H_n(Y, B)$. This is why the generators are tied to $c_n$: composing $c_n$ with a reflection of degree $-1$ changes $j_*$ on homotopy but not on homology, and the square for $j_*$ would then commute only up to sign. For $n \ge 2$, naturality of the connecting homomorphism, applied to the map of pairs $f\colon (D^n, S^{n-1}) \to (X, A)$, gives $\partial f_*(\beta_n) = (f|_{S^{n-1}})_*(\partial \beta_n) = (f|_{S^{n-1}})_*(\alpha_{n-1}) = h(\partial [f])$. The generators are chosen inductively. Each $H_n(D^n, S^{n-1})$ is infinite cyclic, and $(c_n)_*\colon H_n(D^n, S^{n-1}) \to H_n(S^n, \{s_0\})$ is an isomorphism by the good-pair isomorphism, since $c_n$ induces a homeomorphism $D^n/S^{n-1} \cong S^n$. Choose $\beta_1$ and put $\alpha_1 = \iota_1^{-1}(c_1)_*(\beta_1)$. For $n \ge 2$, $D^n$ is contractible, so by homotopy invariance it has the homology of a point, and the long exact sequence of $(D^n, S^{n-1})$ makes $\partial\colon H_n(D^n, S^{n-1}) \to H_{n-1}(S^{n-1})$ an isomorphism; let $\beta_n$ be the generator with $\partial \beta_n = \alpha_{n-1}$, and put $\alpha_n = \iota_n^{-1}(c_n)_*(\beta_n)$. For $n = 1$ the connecting map sends $H_1(D^1, S^0) \cong \mathbb{Z}$ isomorphically onto the reduced group $\tilde H_0(S^0) \cong \mathbb{Z}$, not onto $H_0(S^0) \cong \mathbb{Z}^2$, which is why the boundary clause is stated only for $n \ge 2$.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its statement and proof: the homotopy invariance of singular homology; the naturality of the long exact sequence of a pair; the homology of a point; the functoriality of the homomorphisms induced on relative homology; the homology of a disc relative to its boundary sphere; the homology of spheres; homotopy groups; the homomorphisms induced on homotopy groups by based maps; the Hurewicz map; the homomorphisms induced on relative homology by maps of pairs; the maps induced on relative homotopy groups by maps of pairs; the homomorphisms induced on singular homology by continuous maps.
-
 ## Depends on
 
 - [Integral singular homology](integral-homology.md)
+- [Homology groups of spheres](../singular-homology/homology-of-spheres.md)
+- [Relative integral homology of a disk and its boundary](../../../not-yet-classified/disk-boundary/disk-boundary-integral-homology-iso.md)
+- [Homotopy groups](../../homotopy-theory/higher-homotopy-groups/homotopy-group.md)
+- [Homomorphisms induced on homotopy groups by based maps](../../homotopy-theory/higher-homotopy-groups/homotopy-group-induced-homomorphism.md)
+- [Maps induced on relative homotopy groups by maps of pairs](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-induced-map.md)
+- [Homomorphisms induced on singular homology by continuous maps](../singular-homology-functor.md)
+- [Homomorphisms induced on relative homology by maps of pairs](../singular-homology/relative-homology-induced-homomorphism.md)
 - [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md)
 - [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
 - [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
 - [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Hurewicz map](hurewicz-map.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 
 ## Proof depends on
 
+- [Functoriality of the maps induced on relative singular homology](../singular-homology/relative-homology-induced-homomorphism-functorial.md)
+- [Naturality of the long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair-naturality.md)
+- [Homotopy invariance of singular homology](../singular-homology/homology-homotopy-invariance.md)
+- [Singular homology of a one-point space](../singular-homology/homology-of-point.md)
 - [The homology of a good pair is the reduced homology of its quotient](../singular-homology/good-pair-quotient-homology.md)
 
 ## Sources
