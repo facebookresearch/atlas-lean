@@ -11,6 +11,7 @@ module
 public import CSLibExt.Crypto.PublicKey.KEM
 public import CSLibExt.Crypto.Framework.Asymptotic
 public import CSLibExt.Crypto.Framework.CpaPureStages
+import CSLibExt.Crypto.Framework.Averaging
 
 /-!
 # KEM–DEM hybrid encryption and the public key in the KEM experiment
@@ -148,34 +149,24 @@ section Decrypt
 
 variable {M K C R : Type*} [Fintype K] [Nonempty K] [DecidableEq M]
 
--- A `PMF.map` that is constant on the support is a point mass.
-private theorem map_eq_pure_of_forall_mem_support {α β : Type*} {p : PMF α} {f : α → β} {b : β}
-    (h : ∀ a ∈ p.support, f a = b) : p.map f = PMF.pure b := by
-  rw [← PMF.bind_pure_comp, ← PMF.bindOnSupport_eq_bind]
-  calc (p.bindOnSupport fun a _ => (PMF.pure ∘ f) a)
-      = p.bindOnSupport fun _ _ => PMF.pure b := by
-        congr 1
-        funext a ha
-        simp only [Function.comp_apply, h a ha]
-    _ = PMF.pure b := by rw [PMF.bindOnSupport_eq_bind, PMF.bind_const]
-
 -- With a correct DEM with uniform keys and distinct messages, the decrypting adversary always
 -- outputs the challenge bit.
 theorem pubCpaExp_hybrid_pkKeyKEM_pkDecryptAdversary {D : SymmEncScheme M K C}
     (hgen : D.gen = uniformOfFintype K) (hD : D.Correct) {m₀ m₁ : M} (hm : m₀ ≠ m₁) (μ : PMF R)
     (b : Bool) :
     pubCpaExp (hybrid (pkKeyKEM K) D) (pkDecryptAdversary D m₀ m₁ μ) b = PMF.pure b := by
-  have hdec : ∀ k, ∀ c ∈ (D.enc k (pick (m₀, m₁) b)).support,
-      decide (D.dec k c = some m₁) = b := by
-    intro k c hc
+  have hdec (k : K) : (D.enc k (pick (m₀, m₁) b)).map (fun c => decide (D.dec k c = some m₁)) =
+      PMF.pure b := by
+    refine eq_pure_of_not_mem_support fun h => ?_
+    obtain ⟨c, hc, h⟩ := (PMF.mem_support_map_iff _ _ _).1 h
     have hk : k ∈ D.gen.support := by
       rw [hgen, PMF.mem_support_iff, Cslib.Probability.PMF.uniformOfFintype_apply]
       exact ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
-    rw [hD k hk _ c hc]
-    cases b <;> simp [hm]
+    rw [hD k hk _ c hc] at h
+    cases b <;> simp [hm] at h
   simp only [pubCpaExp, hybrid, pkKeyKEM, pkDecryptAdversary, PMF.bind_map, PMF.pure_bind,
     PMF.map_comp, Function.comp_def]
-  simp only [map_eq_pure_of_forall_mem_support (hdec _), PMF.bind_const]
+  simp only [hdec, PMF.bind_const]
 
 -- With a correct DEM with uniform keys and distinct messages, the decrypting adversary has CPA
 -- advantage `1/2` against the hybrid scheme: it wins with probability `1`.

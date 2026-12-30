@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Framework.ProbabilisticOracleProgram
 public import MathlibExt.Probability.TotalVariationDistance
+import CSLibExt.Crypto.Framework.DifferenceLemma
 import CSLibExt.Crypto.Framework.TwoStageAdvantage
 
 /-!
@@ -108,21 +109,6 @@ private theorem advantage_map_runProbabilisticOracle_le
     calc _ ≤ ε + q * ε := add_le_add (hO a s) hrest
       _ = ↑(q + 1) * ε := by push_cast; ring
 
-open scoped Classical in
-/-- With every subset of the output type measurable, the probability of an event of the output
-is the winning probability of the test that checks whether the output lies in it. -/
-private theorem toReal_toMeasure_map_fst_apply {σ : Type v} {X : Type w} (r : PMF (X × σ))
-    (E : Set X) :
-    letI : MeasurableSpace X := ⊤
-    ((r.map Prod.fst).toMeasure E).toReal = winProb (r.map fun p => decide (p.1 ∈ E)) := by
-  let _ : MeasurableSpace X := ⊤
-  have hpre : (fun p : X × σ => decide (p.1 ∈ E)) ⁻¹' {true} = Prod.fst ⁻¹' E := by
-    ext p
-    simp
-  rw [winProb, ← PMF.toOuterMeasure_apply_singleton, PMF.toOuterMeasure_map_apply, hpre,
-    PMF.toMeasure_apply_eq_toOuterMeasure_apply _ (MeasurableSpace.measurableSet_top),
-    PMF.toOuterMeasure_map_apply]
-
 /-- **Oracle programs are Lipschitz in their oracle's reply distributions.**
 
 Let $P$ be an oracle interface: a type of queries and, for each query $a$, a type $B(a)$ of
@@ -164,8 +150,8 @@ theorem totalVariationDist_map_fst_runProbabilisticOracle_le
   classical
   let _ : MeasurableSpace X := ⊤
   refine ciSup_le fun E => ?_
-  have h := advantage_map_runProbabilisticOracle_le O O' hε hO
-    (fun p => decide (p.1 ∈ E.1)) A q hA s₀
-  rwa [advantage, ← toReal_toMeasure_map_fst_apply, ← toReal_toMeasure_map_fst_apply] at h
+  simp only [PMF.toMeasure_apply_eq_toOuterMeasure_apply _ E.2, ← winProb_map_decide_mem,
+    PMF.map_comp]
+  exact advantage_map_runProbabilisticOracle_le O O' hε hO (fun p => decide (p.1 ∈ E.1)) A q hA s₀
 
 end Cslib.Crypto.Framework

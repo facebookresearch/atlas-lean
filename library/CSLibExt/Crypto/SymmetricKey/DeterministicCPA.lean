@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Framework.Asymptotic
+import CSLibExt.Crypto.Framework.Negligible
 import Mathlib.Data.FinEnum
 
 /-!
@@ -175,21 +176,6 @@ theorem cpaAdvantage_reEncrypt (S : SymmEncScheme M K C) (hS : S.Correct) {m₀ 
 
 /-! ### Families of schemes on `n`-bit messages -/
 
--- A function equal to a positive constant from some point on is not negligible.
-private theorem not_negligibleAdv_of_eq_of_le {ε : ℕ → ℝ} {δ : ℝ} (hδ : 0 < δ) {N : ℕ}
-    (h : ∀ n, N ≤ n → ε n = δ) : ¬ NegligibleAdv ε := by
-  intro hε
-  obtain ⟨N', hN'⟩ := hε.eventually_le 1
-  obtain ⟨m, hm⟩ := exists_nat_gt (1 / δ)
-  have hle := hN' (max (max N N') (m + 1)) (by omega)
-  rw [h _ (by omega), pow_one] at hle
-  have hpos : (0 : ℝ) < ((max (max N N') (m + 1) : ℕ) : ℝ) := by positivity
-  have hmn : (m : ℝ) < ((max (max N N') (m + 1) : ℕ) : ℝ) := by
-    exact_mod_cast (by omega : m < max (max N N') (m + 1))
-  rw [le_div_iff₀ hpos] at hle
-  rw [div_lt_iff₀ hδ] at hm
-  nlinarith
-
 -- `0ⁿ` and `1ⁿ` differ for `n > 0`.
 private theorem zero_ne_allOnes {n : ℕ} (hn : 0 < n) : (0 : BitVec n) ≠ BitVec.allOnes n :=
   fun h => hn.ne' (BitVec.allOnes_eq_zero_iff.mp h.symm)
@@ -228,12 +214,13 @@ theorem deterministic_reEncrypt_attack {K C : ℕ → Type*} [∀ n, DecidableEq
       ¬ NegligibleAdv fun n =>
         cpaAdvantage (S n) (CPAAdversary.reEncrypt 0 (BitVec.allOnes n))) := by
   refine ⟨fun hdet n hn hpos => ⟨cpaGame_reEncrypt _ (hS n hn) (zero_ne_allOnes hpos) (hdet n hn),
-    advantage_cpaExp_reEncrypt _ (hS n hn) (zero_ne_allOnes hpos) (hdet n hn)⟩, fun hcard => ?_⟩
-  refine not_negligibleAdv_of_eq_of_le (δ := 1 / 2) (N := max n₀ 1) (by norm_num) fun n hn => ?_
-  have hn₀ : n₀ ≤ n := le_of_max_le_left hn
-  have hpos : 0 < n := le_of_max_le_right hn
+    advantage_cpaExp_reEncrypt _ (hS n hn) (zero_ne_allOnes hpos) (hdet n hn)⟩, fun hcard hε => ?_⟩
+  refine not_negligibleAdv_const (δ := 1 / 2) (by norm_num) (.of_eventually_le fun c => ?_)
+  obtain ⟨N, hN⟩ := hε.eventually_le c
+  refine ⟨max N (max n₀ 1), fun n hn => (Eq.ge ?_).trans (hN n (by omega))⟩
+  have hn₀ : n₀ ≤ n := by omega
   obtain ⟨_, hc⟩ := hcard n hn₀
-  refine cpaAdvantage_reEncrypt _ (hS n hn₀) (zero_ne_allOnes hpos) fun k hk => ?_
+  refine cpaAdvantage_reEncrypt _ (hS n hn₀) (zero_ne_allOnes (by omega)) fun k hk => ?_
   obtain ⟨e, -, he⟩ :=
     (S n).exists_bijective_of_card_le (hS n hn₀) (by rwa [natCard_bitVec]) k hk
   exact ⟨e 0, he 0⟩

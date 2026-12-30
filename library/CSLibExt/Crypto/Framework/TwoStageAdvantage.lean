@@ -33,7 +33,7 @@ support.
 * Victor Shoup, *Sequences of Games: A Tool for Taming Complexity in Security Proofs*, IACR
   Cryptology ePrint Archive, Report 2004/332, §1.1, “Transitions based on indistinguishability”
   (author's January 18, 2006 revision).
-* Lean API: `CSLibExt.Crypto.Framework.Advantage` (`advantage_eq_dist`, `toReal_apply_false`)
+* Lean API: `CSLibExt.Crypto.Framework.Advantage` (`advantage`, `advantage_triangle`)
   and `CSLibExt.Crypto.Framework.Averaging` (`winProb_bind`).
 -/
 
@@ -43,19 +43,6 @@ namespace Cslib.Crypto.Framework
 
 open MeasureTheory MathlibExt.Probability.TotalVariationDistance
 open scoped Cslib.Probability.PMF
-
-private theorem advantage_eq_abs_sub_winProb (p q : PMF Bool) :
-    advantage p q = |winProb p - winProb q| := by
-  have h (r : PMF Bool) : (r true).toReal = winProb r := by
-    have hsum := congrArg ENNReal.toReal (apply_true_add_apply_false r)
-    rw [ENNReal.toReal_add (r.apply_ne_top _) (r.apply_ne_top _), ENNReal.toReal_one,
-      toReal_apply_false] at hsum
-    linarith
-  rw [advantage_eq_dist, Cslib.Probability.PMF.dist_eq, Fintype.sum_bool, h p, h q,
-    toReal_apply_false, toReal_apply_false,
-    show 1 - winProb p - (1 - winProb q) = winProb q - winProb p by ring,
-    abs_sub_comm (winProb q) (winProb p)]
-  ring
 
 private theorem summable_mul_mass {S : Type*} (μ : PMF S) {f : S → ℝ}
     (h₀ : ∀ s, 0 ≤ f s) (h₁ : ∀ s, f s ≤ 1) :
@@ -120,14 +107,14 @@ theorem advantage_bind_le {S : Type*} (μ₁ : PMF S) (G₀ G₁ : S → PMF Boo
       ∑' s, (μ₁ s).toReal * advantage (G₀ s) (G₁ s) := by
     have h (G : S → PMF Bool) := summable_mul_mass μ₁
       (fun s => winProb_nonneg (G s)) (fun s => winProb_le_one (G s))
-    simp only [advantage_eq_abs_sub_winProb, winProb_bind]
+    simp only [advantage, winProb_bind]
     rw [← (h G₀).tsum_sub (h G₁)]
     simpa only [Real.norm_eq_abs, ← mul_sub, abs_mul, abs_of_nonneg ENNReal.toReal_nonneg] using
       (norm_tsum_le_tsum_norm ((h G₀).sub (h G₁)).norm)
   refine ⟨hcommon, ?_⟩
   intro _ _ μ₀
   refine (advantage_triangle _ (μ₁.bind G₀) _).trans (add_le_add ?_ hcommon)
-  rw [advantage_eq_abs_sub_winProb, abs_sub_le_iff]
+  rw [advantage, abs_sub_le_iff]
   refine ⟨winProb_bind_sub_le_totalVariationDist μ₀ μ₁ G₀, ?_⟩
   rw [totalVariationDist_comm]
   exact winProb_bind_sub_le_totalVariationDist μ₁ μ₀ G₀
