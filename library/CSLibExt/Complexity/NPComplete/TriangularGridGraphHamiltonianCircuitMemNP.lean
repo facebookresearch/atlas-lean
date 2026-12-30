@@ -10,17 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuitDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.CliqueEmit
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Tactic.IntervalCases
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 /-!
@@ -34,22 +27,16 @@ namespace MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCir
 
 -- A certificate is a number `N` and the circuit, written as a list of pairs `(k, v)`: a key `k`
 -- and the position `v` of the site visited. The verifier checks that the list of sites and the
--- circuit have `N` entries, `N ≥ 3`, that the keys increase strictly below `N` and the positions
--- stay below `N`, that entries with different keys visit different sites, and that each visited
+-- circuit have `N` entries, `N ≥ 3`, that the keys count up from zero and the positions stay
+-- below `N`, that entries with different keys visit different sites, and that each visited
 -- site is a neighbour of the next one in the triangular lattice, the last one of the first.
--- Different keys at different entries make the circuit a permutation of the positions, so the
--- same test also shows that the listed sites are pairwise distinct. Neighbours are recognized
--- from sums of coordinates, without multiplying them.
+-- The positions then form a permutation, so the listed sites are pairwise distinct. Neighbours
+-- are recognized from sums of coordinates, without multiplying them.
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedFeasible)
 open GridGraphHamiltonianCircuit (GridGraphHamiltonianCircuitInstance site)
 open PlanarInterconnectionGrid (EncodedPoint)
-open MaximumLeafSpanningTree (ascending ascending_iff decode_shift keyLtRaw)
-open MinimumEquivalentDigraph (length_encode_list_le)
-open KAnonymity (bitDecode_pair)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### Sites and neighbours read from coordinates -/
@@ -149,6 +136,10 @@ private theorem adj_iff {i : GridGraphHamiltonianCircuitInstance}
 
 /-! ### The certificate on decoded data -/
 
+-- With one entry per site, strictly increasing keys below the site count must be `0, 1, …`.
+private def keysInOrder (W : List (ℕ × ℕ)) : Bool :=
+  decide (W.map Prod.fst = List.range W.length)
+
 -- Entries with different keys visit different sites.
 private def keyed (i : GridGraphHamiltonianCircuitInstance) (W : List (ℕ × ℕ)) : Bool :=
   W.all fun ρ => W.all fun σ =>
@@ -156,40 +147,31 @@ private def keyed (i : GridGraphHamiltonianCircuitInstance) (W : List (ℕ × �
 
 -- Each visited site is a neighbour of the next one, and the last one of the first.
 private def closes (i : GridGraphHamiltonianCircuitInstance) (W : List (ℕ × ℕ)) : Bool :=
-  decide (W.length = (W.tail ++ [W.headD (0, 0)]).length) &&
-    (W.zip (W.tail ++ [W.headD (0, 0)])).all fun e =>
-      neighbour (i.getD e.1.2 origin) (i.getD e.2.2 origin)
+  (W.zip (W.drop 1 ++ W.take 1)).all fun e =>
+    neighbour (i.getD e.1.2 origin) (i.getD e.2.2 origin)
 
--- A certificate `(N, W)`: a bound `N` and the circuit `W`, one pair `(k, v)` per visited site, with
--- a key `k` and the position `v` of the site in the list. The certificate passes all tests.
-private def Accepts (i : GridGraphHamiltonianCircuitInstance) (c : ℕ × List (ℕ × ℕ)) : Prop :=
-  2 < c.1 ∧ i.length = c.1 ∧ c.2.length = c.1 ∧ ascending Prod.fst c.2 (c.1, 0) = true ∧
+private abbrev Accepts (i : GridGraphHamiltonianCircuitInstance) (c : ℕ × List (ℕ × ℕ)) : Prop :=
+  2 < c.1 ∧ i.length = c.1 ∧ c.2.length = c.1 ∧ keysInOrder c.2 = true ∧
     (∀ ρ ∈ c.2, ρ.2 < c.1) ∧ keyed i c.2 = true ∧ closes i c.2 = true
 
--- Two lists of the same length satisfy a test on all paired entries when each index does.
-private theorem all_zip_iff {α β : Type} {l : List α} {m : List β} (h : l.length = m.length)
-    {f : α × β → Bool} :
-    (l.zip m).all f = true ↔ ∀ k (hk : k < l.length), f (l[k], m[k]'(h ▸ hk)) = true := by
-  simp only [List.all_eq_true, List.mem_iff_getElem, List.length_zip, List.getElem_zip]
-  constructor
-  · intro H k hk
-    exact H _ ⟨k, by simp [← h, hk], rfl⟩
-  · rintro H _ ⟨k, hk, rfl⟩
-    exact H k (by simp at hk; omega)
+private def verifier (z : GridGraphHamiltonianCircuitInstance × ℕ × List (ℕ × ℕ)) : Bool :=
+  decide (Accepts z.1 z.2)
+
+attribute [local fun_prop] PolyRaw.zip
+
+private theorem polyRaw_verifier : PolyRaw verifier := by
+  unfold verifier Accepts
+  simp only [Bool.decide_and, List.decide_forall_mem, Bool.decide_eq_true, keysInOrder,
+    keyed, sameSite, closes, neighbour, nearBy]
+  fun_prop
 
 private theorem closes_iff {i : GridGraphHamiltonianCircuitInstance} {W : List (ℕ × ℕ)}
     (hW : W ≠ []) : closes i W = true ↔ ∀ k (hk : k < W.length),
       neighbour (i.getD W[k].2 origin)
         (i.getD (W[(k + 1) % W.length]'(Nat.mod_lt _ (by omega))).2 origin) = true := by
-  obtain _ | ⟨a, t⟩ := W
-  · contradiction
-  have hlen : (a :: t).length = (t ++ [a]).length := by simp
-  unfold closes
-  rw [List.tail_cons, List.headD_cons, decide_eq_true hlen, Bool.true_and, all_zip_iff hlen]
-  refine forall_congr' fun k => forall_congr' fun hk => ?_
-  have h := List.getElem_rotate (a :: t) 1 k (by simpa using hk)
-  simp only [List.rotate_cons_succ, List.rotate_zero] at h
-  rw [h]
+  rw [closes, ← List.rotate_eq_drop_append_take (List.length_pos_iff.2 hW)]
+  simp only [List.all_eq_true, List.forall_mem_iff_getElem, List.getElem_zip,
+    List.getElem_rotate, List.length_zip, List.length_rotate, min_self]
 
 /-! ### Soundness -/
 
@@ -200,7 +182,11 @@ private theorem sound {i : GridGraphHamiltonianCircuitInstance} {c : ℕ × List
   obtain ⟨N, W⟩ := c
   obtain ⟨h2, hlen, hW, hasc, hrange, hkey, hclose⟩ := h
   dsimp only at h2 hlen hW hasc hrange hkey hclose
-  obtain ⟨hne, hpw, -⟩ := ascending_iff.1 hasc
+  have hne : W ≠ [] := List.ne_nil_of_length_pos (by omega)
+  rw [keysInOrder, decide_eq_true_eq] at hasc
+  have hpw : (W.map Prod.fst).Pairwise (· < ·) := by
+    rw [hasc]
+    exact List.pairwise_lt_range
   -- Entries with different keys visit different sites, so the circuit visits each site once.
   have hsites : (W.map fun ρ => site (i.getD ρ.2 origin)).Nodup := by
     rw [List.Nodup, List.pairwise_map]
@@ -222,9 +208,10 @@ private theorem sound {i : GridGraphHamiltonianCircuitInstance} {c : ℕ × List
   · -- The listed sites are the sites the circuit visits.
     change (i.map site).Nodup
     have he : i.map site = (List.range N).map fun j => site (i.getD j origin) := by
-      conv_lhs => rw [← Cslib.Complexity.Karp.EmitClique.map_getD_range i origin]
-      rw [List.map_map, hlen]
-      rfl
+      apply List.ext_getElem (by simp [hlen])
+      intro j hj _
+      rw [List.getElem_map, List.getElem_map, List.getElem_range,
+        List.getD_eq_getElem _ _ (by simpa using hj)]
     rw [he, ← (hperm.map fun j => site (i.getD j origin)).nodup_iff, List.map_map]
     exact hsites
   · -- The circuit, closed up, is a Hamiltonian cycle.
@@ -308,9 +295,8 @@ private theorem complete {i : GridGraphHamiltonianCircuitInstance}
     obtain ⟨k, hk, rfl⟩ := hmem ρ hρ
     exact ⟨by omega, (T[k]'(by omega)).isLt⟩
   refine ⟨W, ⟨by omega, rfl, hWlen, ?_, fun ρ hρ => (hbound ρ hρ).2, ?_, ?_⟩, hbound⟩
-  · refine ascending_iff.2 ⟨hWne, ?_, fun ρ hρ => (hbound ρ hρ).1⟩
-    rw [List.map_fst_zip (by simp [hTlen])]
-    exact List.pairwise_lt_range
+  · rw [keysInOrder, decide_eq_true_eq, hWlen]
+    exact List.map_fst_zip (by simp [hTlen])
   · -- Different keys are different positions of the circuit, hence different vertices and sites.
     refine List.all_eq_true.2 fun ρ hρ => List.all_eq_true.2 fun σ hσ => ?_
     obtain ⟨k, hk, rfl⟩ := hmem ρ hρ
@@ -348,334 +334,45 @@ private theorem complete {i : GridGraphHamiltonianCircuitInstance}
         simpa using h0
     exact adj_iff.1 key
 
-/-! ### Points read off bit strings -/
-
--- The encoded point read off a frame, field by field; an empty frame reads as the origin.
-private def readPoint (p : List Bool) : EncodedPoint :=
-  ((decodeNat (firstFrame (firstFrame p)), decodeNat (afterFrame (firstFrame p))),
-    (decodeNat (firstFrame (afterFrame p)), decodeNat (afterFrame (afterFrame p))))
-
--- The frame at a position of an encoded list of points reads as the point there, and as the
--- origin beyond the end.
-private theorem readPoint_frameAt {I : List Bool} {i : GridGraphHamiltonianCircuitInstance}
-    (hI : bitDecode I = some i) (j : List Bool) :
-    readPoint (frameAt j I) = i.getD (decodeNat j) origin := by
-  by_cases hj : decodeNat j < i.length
-  · obtain ⟨h₁, h₂⟩ := decode_pair_fields (frameAt_decode hI hj)
-    obtain ⟨h₃, h₄⟩ := decode_pair_fields h₁
-    obtain ⟨h₅, h₆⟩ := decode_pair_fields h₂
-    simp only [readPoint, Option.some.inj h₃, Option.some.inj h₄, Option.some.inj h₅,
-      Option.some.inj h₆, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
-      Option.getD_some]
-    rfl
-  · have hnil : frameAt j I = [] := by
-      change (undelimitBlocks I).bind (List.mapM bitDecode) = some i at hI
-      cases hb : undelimitBlocks I with
-      | none => simp [frameAt, hb]
-      | some bs =>
-        rw [hb, Option.bind_some] at hI
-        have hl := length_eq_of_mapM_eq_some _ hI
-        simp only [frameAt, hb]
-        exact List.getD_eq_default _ _ (by omega)
-    have h₀ : firstFrame [] = [] := by decide
-    have h₁ : afterFrame [] = [] := by decide
-    rw [hnil, List.getD_eq_default _ _ (by omega)]
-    simp [readPoint, h₀, h₁, decodeNat_eq_zero_iff]
-
--- The raw sum of two raw numbers.
-private def plus (x y : List Bool) : List Bool := encodeNat (decodeNat x + decodeNat y)
-
--- Two raw numbers are equal.
-private def same (x y : List Bool) : Bool := decide (decodeNat x = decodeNat y)
-
--- `sameSite` on raw points.
-private def rSameSite (p q : List Bool) : Bool :=
-  same (plus (firstFrame (firstFrame p)) (afterFrame (firstFrame q)))
-      (plus (firstFrame (firstFrame q)) (afterFrame (firstFrame p))) &&
-    same (plus (firstFrame (afterFrame p)) (afterFrame (afterFrame q)))
-      (plus (firstFrame (afterFrame q)) (afterFrame (afterFrame p)))
-
--- `nearBy` on raw numbers.
-private def rNearBy (a a' b b' : List Bool) : Bool :=
-  same a (plus a' (encodeNat 1)) && same b b' || same a' (plus a (encodeNat 1)) && same b b' ||
-    same a a' && same b (plus b' (encodeNat 1)) || same a a' && same b' (plus b (encodeNat 1)) ||
-    same a (plus a' (encodeNat 1)) && same b' (plus b (encodeNat 1)) ||
-    same a' (plus a (encodeNat 1)) && same b (plus b' (encodeNat 1))
-
--- `neighbour` on raw points.
-private def rNeighbour (p q : List Bool) : Bool :=
-  rNearBy (plus (firstFrame (firstFrame p)) (afterFrame (firstFrame q)))
-    (plus (firstFrame (firstFrame q)) (afterFrame (firstFrame p)))
-    (plus (firstFrame (afterFrame p)) (afterFrame (afterFrame q)))
-    (plus (firstFrame (afterFrame q)) (afterFrame (afterFrame p)))
-
-private theorem decodeNat_plus (x y : List Bool) :
-    decodeNat (plus x y) = decodeNat x + decodeNat y :=
-  decode_encodeNat _
-
-private theorem rSameSite_eq (p q : List Bool) :
-    rSameSite p q = sameSite (readPoint p) (readPoint q) := by
-  have h : ∀ x y u w : List Bool, same (plus x y) (plus u w) =
-      decide (decodeNat x + decodeNat y = decodeNat u + decodeNat w) :=
-    fun x y u w => decide_eq_decide.2 (by rw [decodeNat_plus, decodeNat_plus])
-  rw [rSameSite, h, h]
-  rfl
-
-private theorem rNearBy_eq (a a' b b' : List Bool) :
-    rNearBy a a' b b' = nearBy (decodeNat a) (decodeNat a') (decodeNat b) (decodeNat b') := by
-  have h : ∀ x y : List Bool, same x (plus y (encodeNat 1)) =
-      decide (decodeNat x = decodeNat y + 1) :=
-    fun x y => decide_eq_decide.2 (by rw [decodeNat_plus, decode_encodeNat])
-  simp only [rNearBy, nearBy, h, Bool.decide_and]
-  rfl
-
-private theorem rNeighbour_eq (p q : List Bool) :
-    rNeighbour p q = neighbour (readPoint p) (readPoint q) := by
-  rw [rNeighbour, rNearBy_eq]
-  simp only [decodeNat_plus]
-  rfl
-
-private theorem polyRNearBy {a a' b b' : List Bool → List Bool} (ha : IsPolyTime a)
-    (ha' : IsPolyTime a') (hb : IsPolyTime b) (hb' : IsPolyTime b') :
-    IsPolyTime fun s => rNearBy (a s) (a' s) (b s) (b' s) := by
-  have h₁ := polyConst (encodeNat 1)
-  have inc : ∀ {f : List Bool → List Bool}, IsPolyTime f →
-      IsPolyTime fun s => plus (f s) (encodeNat 1) := fun hf => polyEncodeAdd hf h₁
-  unfold rNearBy
-  exact combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or
-    (combine Bool.and (polyNatEq ha (inc ha')) (polyNatEq hb hb'))
-    (combine Bool.and (polyNatEq ha' (inc ha)) (polyNatEq hb hb')))
-    (combine Bool.and (polyNatEq ha ha') (polyNatEq hb (inc hb'))))
-    (combine Bool.and (polyNatEq ha ha') (polyNatEq hb' (inc hb))))
-    (combine Bool.and (polyNatEq ha (inc ha')) (polyNatEq hb' (inc hb))))
-    (combine Bool.and (polyNatEq ha' (inc ha)) (polyNatEq hb (inc hb')))
-
--- The four coordinates of a raw point are polynomial-time in the point.
-private theorem polyCoords {p : List Bool → List Bool} (hp : IsPolyTime p) :
-    IsPolyTime (fun s => firstFrame (firstFrame (p s))) ∧
-      IsPolyTime (fun s => afterFrame (firstFrame (p s))) ∧
-      IsPolyTime (fun s => firstFrame (afterFrame (p s))) ∧
-      IsPolyTime (fun s => afterFrame (afterFrame (p s))) :=
-  ⟨(hp.comp polyFirstFrame).comp polyFirstFrame, (hp.comp polyFirstFrame).comp polyAfterFrame,
-    (hp.comp polyAfterFrame).comp polyFirstFrame, (hp.comp polyAfterFrame).comp polyAfterFrame⟩
-
-private theorem polyRSameSite {p q : List Bool → List Bool} (hp : IsPolyTime p)
-    (hq : IsPolyTime q) : IsPolyTime fun s => rSameSite (p s) (q s) := by
-  obtain ⟨p₁, p₂, p₃, p₄⟩ := polyCoords hp
-  obtain ⟨q₁, q₂, q₃, q₄⟩ := polyCoords hq
-  unfold rSameSite
-  exact combine Bool.and (polyNatEq (polyEncodeAdd p₁ q₂) (polyEncodeAdd q₁ p₂))
-    (polyNatEq (polyEncodeAdd p₃ q₄) (polyEncodeAdd q₃ p₄))
-
-private theorem polyRNeighbour {p q : List Bool → List Bool} (hp : IsPolyTime p)
-    (hq : IsPolyTime q) : IsPolyTime fun s => rNeighbour (p s) (q s) := by
-  obtain ⟨p₁, p₂, p₃, p₄⟩ := polyCoords hp
-  obtain ⟨q₁, q₂, q₃, q₄⟩ := polyCoords hq
-  unfold rNeighbour
-  exact polyRNearBy (polyEncodeAdd p₁ q₂) (polyEncodeAdd q₁ p₂) (polyEncodeAdd p₃ q₄)
-    (polyEncodeAdd q₃ p₄)
-
-/-! ### The tests on bit strings -/
-
--- Entries with different keys visit different sites, read on `delimit ρ ++ I` and an entry `σ`.
-private def keyPair (c σ : List Bool) : Bool :=
-  same (firstFrame (firstFrame c)) (firstFrame σ) ||
-    !rSameSite (frameAt (afterFrame (firstFrame c)) (afterFrame c))
-      (frameAt (afterFrame σ) (afterFrame c))
-
--- `keyPair` against every entry, read on `delimit W ++ I` and an entry `ρ`.
-private def keyRow (c ρ : List Bool) : Bool :=
-  allF keyPair (delimit ρ ++ afterFrame c) (firstFrame c)
-
--- The sites visited at two entries are neighbours, read on the list `I` of sites.
-private def stepOk (I ρ σ : List Bool) : Bool :=
-  rNeighbour (frameAt (afterFrame ρ) I) (frameAt (afterFrame σ) I)
-
--- `Accepts`, read off an encoding of the instance followed by the certificate.
-private def checks (z : List Bool) : Bool :=
-  decide (decodeNat (encodeNat 2) < decodeNat (firstFrame (afterFrame z))) &&
-    frameCountEq (firstFrame (afterFrame z)) (firstFrame z) &&
-    frameCountEq (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) &&
-    all2 keyLtRaw [] (afterFrame (afterFrame z))
-      (afterFrame (afterFrame (afterFrame z)) ++ delimit (delimit (firstFrame (afterFrame z)))) &&
-    allF (fun N ρ => decide (decodeNat (afterFrame ρ) < decodeNat N)) (firstFrame (afterFrame z))
-      (afterFrame (afterFrame z)) &&
-    allF keyRow (delimit (afterFrame (afterFrame z)) ++ firstFrame z) (afterFrame (afterFrame z)) &&
-    all2 stepOk (firstFrame z) (afterFrame (afterFrame z))
-      (afterFrame (afterFrame (afterFrame z)) ++ delimit (frameAt [] (afterFrame (afterFrame z))))
-
-private theorem isPolyTime_checks : IsPolyTime checks := by
-  have pN : IsPolyTime fun s => firstFrame (afterFrame s) := polyAfterFrame.comp polyFirstFrame
-  have pW : IsPolyTime fun s => afterFrame (afterFrame s) := polyAfterFrame.comp polyAfterFrame
-  have hKey : IsPolyTime fun s =>
-      keyLtRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    unfold keyLtRaw
-    exact polyNatLt (pN.comp polyFirstFrame) (pW.comp polyFirstFrame)
-  have hRange : IsPolyTime fun s => decide (decodeNat (afterFrame (afterFrame s)) <
-      decodeNat (firstFrame s)) :=
-    polyNatLt (polyAfterFrame.comp polyAfterFrame) polyFirstFrame
-  have hPair : IsPolyTime fun s => keyPair (firstFrame s) (afterFrame s) := by
-    have pI : IsPolyTime fun s => afterFrame (firstFrame s) := polyFirstFrame.comp polyAfterFrame
-    unfold keyPair
-    exact combine Bool.or
-      (polyNatEq ((polyFirstFrame.comp polyFirstFrame).comp polyFirstFrame)
-        (polyAfterFrame.comp polyFirstFrame))
-      (polyNotB (polyRSameSite
-        (polyFrameAt ((polyFirstFrame.comp polyFirstFrame).comp polyAfterFrame) pI)
-        (polyFrameAt (polyAfterFrame.comp polyAfterFrame) pI)))
-  have hRow : IsPolyTime fun s => keyRow (firstFrame s) (afterFrame s) := by
-    unfold keyRow
-    exact polyAllF hPair (polyPack polyAfterFrame (polyFirstFrame.comp polyAfterFrame))
-      (polyFirstFrame.comp polyFirstFrame)
-  have hStep : IsPolyTime fun s =>
-      stepOk (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-    unfold stepOk
-    exact polyRNeighbour (polyFrameAt (pN.comp polyAfterFrame) polyFirstFrame)
-      (polyFrameAt (pW.comp polyAfterFrame) polyFirstFrame)
-  unfold checks
-  refine combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (polyNatLt (polyConst _) pN)
-      (polyFrameCountEq pN polyFirstFrame)) (polyFrameCountEq pN pW)) ?_)
-    (polyAllF hRange pN pW)) (polyAllF hRow (polyPack pW polyFirstFrame) pW)) ?_
-  · exact polyAll2 hKey (polyConst []) pW (StreamScan.polyAppend (pW.comp polyAfterFrame)
-      ((pN.comp StreamScan.polyDelimit).comp StreamScan.polyDelimit))
-  · exact polyAll2 hStep polyFirstFrame pW (StreamScan.polyAppend (pW.comp polyAfterFrame)
-      ((polyFrameAt (polyConst []) pW).comp StreamScan.polyDelimit))
-
-/-! ### The tests on bit strings read the decoded tests -/
-
-private theorem keyLtRaw_pair (c : List Bool) {ρ σ : List Bool} {a b : ℕ × ℕ}
-    (hρ : bitDecode ρ = some a) (hσ : bitDecode σ = some b) :
-    keyLtRaw c ρ σ = decide (a.1 < b.1) := by
-  simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
-    Option.some.inj (decode_pair_fields hσ).1]
-
--- The frame of a raw number `N` decodes to the pair `(N, 0)`.
-private theorem decode_bound (N : List Bool) :
-    bitDecode (α := ℕ × ℕ) (delimit N) = some (decodeNat N, 0) := by
-  rw [← List.append_nil (delimit N), bitDecode_pair]; rfl
-
-private theorem checks_iff {z : List Bool} {i : GridGraphHamiltonianCircuitInstance}
-    {c : ℕ × List (ℕ × ℕ)}
-    (h : bitDecode z = some (i, c)) : checks z = true ↔ Accepts i c := by
-  obtain ⟨n, W⟩ := c
-  obtain ⟨hI, hC⟩ := decode_pair_fields h
-  obtain ⟨hN, hW⟩ := decode_pair_fields hC
-  have hn : decodeNat (firstFrame (afterFrame z)) = n := Option.some.inj hN
-  have hasc : all2 keyLtRaw [] (afterFrame (afterFrame z))
-      (afterFrame (afterFrame (afterFrame z)) ++ delimit (delimit (firstFrame (afterFrame z)))) =
-      ascending Prod.fst W (n, 0) := by
-    rw [all2_decode hW (decode_shift hW (decode_bound _)) (Q := fun a b => decide (a.1 < b.1))
-      fun _ _ _ _ ha hb => keyLtRaw_pair _ ha hb, hn]
-    rfl
-  have hrange : allF (fun N ρ => decide (decodeNat (afterFrame ρ) < decodeNat N))
-      (firstFrame (afterFrame z)) (afterFrame (afterFrame z)) =
-      W.all fun ρ => decide (ρ.2 < n) := by
-    refine allF_decode hW fun ρ a hρ => ?_
-    rw [Option.some.inj (decode_pair_fields hρ).2, hn]
-  have hkey : allF keyRow (delimit (afterFrame (afterFrame z)) ++ firstFrame z)
-      (afterFrame (afterFrame z)) = keyed i W := by
-    refine allF_decode hW fun ρ a hρ => ?_
-    simp only [keyRow, firstFrame_delimit, afterFrame_delimit]
-    refine allF_decode hW fun σ b hσ => ?_
-    simp only [keyPair, firstFrame_delimit, afterFrame_delimit, same, rSameSite_eq,
-      readPoint_frameAt hI, Option.some.inj (decode_pair_fields hρ).1,
-      Option.some.inj (decode_pair_fields hρ).2, Option.some.inj (decode_pair_fields hσ).1,
-      Option.some.inj (decode_pair_fields hσ).2]
-  unfold checks
-  rw [hasc, hrange, hkey, frameCountEq_decode hI, frameCountEq_decode hW, hn, decode_encodeNat]
-  rcases W with _ | ⟨ρ₀, W'⟩
-  · simp [Accepts, ascending]
-  · have h₀ : decodeNat [] = 0 := (decodeNat_eq_zero_iff []).2 rfl
-    have hfirst : bitDecode (frameAt [] (afterFrame (afterFrame z))) = some ρ₀ :=
-      frameAt_decode hW (j := []) (by rw [h₀]; simp)
-    rw [all2_decode hW (decode_shift hW hfirst)
-      (Q := fun a b => neighbour (i.getD a.2 origin) (i.getD b.2 origin))
-      fun ρ σ a b hρ hσ => by
-        simp only [stepOk, rNeighbour_eq, readPoint_frameAt hI,
-          Option.some.inj (decode_pair_fields hρ).2, Option.some.inj (decode_pair_fields hσ).2]]
-    change (decide (2 < n) && decide (i.length = n) && decide ((ρ₀ :: W').length = n) &&
-      ascending Prod.fst (ρ₀ :: W') (n, 0) && ((ρ₀ :: W').all fun ρ => decide (ρ.2 < n)) &&
-      keyed i (ρ₀ :: W') && closes i (ρ₀ :: W')) = true ↔ _
-    simp only [Accepts, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
-
 /-! ### Membership -/
 
--- The certificate built from a circuit is at most quadratic in the input.
-private theorem length_witness_le {x : List Bool} {i : GridGraphHamiltonianCircuitInstance}
-    (hx : bitDecode x = some i) {W : List (ℕ × ℕ)} (hW : W.length = i.length)
+-- The witness built by `complete` has at most quadratic encoded length.
+open Cslib.Complexity.PolyTimeKit in
+private theorem length_witness_le {i : GridGraphHamiltonianCircuitInstance}
+    {W : List (ℕ × ℕ)} (hW : W.length = i.length)
     (hb : ∀ ρ ∈ W, ρ.1 < i.length ∧ ρ.2 < i.length) :
-    (bitEncode ((i.length, W) : ℕ × List (ℕ × ℕ))).length ≤ 10 * (x.length + 1) ^ 2 := by
-  have hn : i.length ≤ x.length := decoded_list_length_le hx
-  have hsize : ∀ m, m ≤ i.length → m.size ≤ x.length := fun m hm =>
-    (Nat.size_le.2 (lt_of_le_of_lt hm (Nat.lt_two_pow_self))).trans hn
-  have hentry : ∀ ρ ∈ W, (bitEncode ρ).length ≤ 3 * x.length + 1 := by
+    (bitEncode (i.length, W)).length ≤ 6 * ((bitEncode i).length + 1) ^ 2 := by
+  have hn := PolyRaw.length_le_encode_list i
+  have hentry : ∀ ρ ∈ W, (bitEncode ρ).length ≤ 3 * (bitEncode i).length + 1 := by
     intro ρ hρ
-    change (delimit (bitEncode ρ.1) ++ bitEncode ρ.2).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have h₁ := hsize ρ.1 (hb ρ hρ).1.le
-    have h₂ := hsize ρ.2 (hb ρ hρ).2.le
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have h₁ := (size_le_self ρ.1).trans (hb ρ hρ).1.le
+    have h₂ := (size_le_self ρ.2).trans (hb ρ hρ).2.le
     omega
-  have hlist := length_encode_list_le W _ hentry
-  change (delimit (bitEncode i.length) ++ bitEncode W).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have h₀ := hsize i.length le_rfl
-  rw [hW] at hlist
-  have h₃ := Nat.mul_le_mul_right (2 * (3 * x.length + 1) + 1) hn
-  nlinarith
-
--- The verifier: the instance and the certificate decode, and the tests pass.
-private def verifier (q : List Bool × List Bool) : Bool :=
-  checks (delimit q.1 ++ q.2) &&
-    (bitDecode (α := GridGraphHamiltonianCircuitInstance × ℕ × List (ℕ × ℕ))
-      (delimit q.1 ++ q.2)).isSome
-
-private theorem isPolyTime_verifier : IsPolyTime verifier := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hData : PolyDecodable (GridGraphHamiltonianCircuitInstance × ℕ × List (ℕ × ℕ)) :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod hp hp))
-      (polyDecodable_prod hn (polyDecodable_list hp))
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hjoin := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  refine polyFromRaw (hjoin.comp (combine Bool.and isPolyTime_checks
-    (hData _ polyId))) fun q => ?_
-  obtain ⟨u, w⟩ := q
-  have he : bitEncode (u, w) = delimit (bitEncode u) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verifier]
-
-private theorem verifier_decode {x w : List Bool} {i : GridGraphHamiltonianCircuitInstance}
-    {c : ℕ × List (ℕ × ℕ)} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verifier (x, w) = true ↔ Accepts i c := by
-  have hd : bitDecode (α := GridGraphHamiltonianCircuitInstance × ℕ × List (ℕ × ℕ))
-      (delimit x ++ w) =
-      some (i, c) := by
-    simp [bitDecode_pair, hx, hw]
-  simp only [verifier, hd, Option.isSome_some, Bool.and_true]
-  exact checks_iff hd
+  have hlist := (length_bitEncode_list_le hentry).trans (Nat.mul_le_mul_right _ (hW.le.trans hn))
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  nlinarith [size_le_self i.length]
 
 /-- **HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem triangularGridGraphHamiltonianCircuit_mem_NP :
     triangularGridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2, verifier, isPolyTime_verifier,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := GridGraphHamiltonianCircuitInstance) x with
-  | none =>
-    simp [triangularGridGraphHamiltonianCircuitDec, verifier, hx, bitDecode_pair]
-  | some i =>
-    simp only [triangularGridGraphHamiltonianCircuitDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨W, hacc, hb⟩ := complete hw hf
-      refine ⟨bitEncode ((i.length, W) : ℕ × List (ℕ × ℕ)), ?_, ?_⟩
-      · simpa using length_witness_le hx hacc.2.2.1 hb
-      · exact (verifier_decode hx (bitDecode_bitEncode _)).2 hacc
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := ℕ × List (ℕ × ℕ)) w with
-      | none => simp [verifier, bitDecode_pair, hx, hc] at hv
-      | some c => exact sound ((verifier_decode hx hc).1 hv)
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (P := fun i => GridGraphHamiltonianCircuit.WellFormed i ∧
+      HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
+    (polyCanonical_list (polyCanonical_prod hc hc)) (polyDecodable_list (polyDecodable_prod hd hd))
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list hd))
+    ?_ polyRaw_verifier (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 6 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := GridGraphHamiltonianCircuitInstance) x <;>
+      simp [triangularGridGraphHamiltonianCircuitDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨W, hacc, hb⟩ := complete hw hf
+    refine ⟨(i.length, W), decide_eq_true hacc, ?_⟩
+    simpa using length_witness_le hacc.2.2.1 hb
 
 end MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuit

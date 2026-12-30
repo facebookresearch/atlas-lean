@@ -24,20 +24,19 @@ namespace MetaMathlibExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCir
 open MetaMathlibExt BitstringEncoding
 open HamiltonianCycleUndirected (HamiltonianCycleUndirectedFeasible)
 open GridGraphHamiltonianCircuit (GridGraphHamiltonianCircuitInstance)
-open MaximumLeafSpanningTree (ascending)
 
 private abbrev triangle : GridGraphHamiltonianCircuitInstance :=
   [((0, 0), (0, 0)), ((1, 0), (0, 0)), ((0, 0), (1, 0))]
 
 private abbrev good : ℕ × List (ℕ × ℕ) := (3, [(0, 0), (1, 1), (2, 2)])
 
-private theorem accepted : verifier (bitEncode triangle, bitEncode good) = true := by
+private theorem accepted : verifier (triangle, good) = true := by
   decide +kernel
 
 -- The accepted certificate shows that the triangle is well formed and has a Hamiltonian circuit.
 example : GridGraphHamiltonianCircuit.WellFormed triangle ∧
     HamiltonianCycleUndirectedFeasible (toHamiltonianInstance triangle) :=
-  sound ((verifier_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)).1 accepted)
+  sound (c := good) (of_decide_eq_true accepted)
 
 -- Coordinates are differences: `(1, 1)` names the same integer as `(0, 0)`, and the point
 -- `((2, 1), (0, 0))`, that is `(1, 0)`, neighbours the origin. The point `(1, 1)` does not, the
@@ -48,14 +47,18 @@ example : sameSite ((1, 1), (0, 0)) ((0, 0), (0, 0)) = true ∧
     neighbour ((1, 0), (0, 1)) ((0, 0), (0, 0)) = true := by
   decide +kernel
 
--- Keys out of order are rejected by the ascending test alone.
+-- Swapping two keys fails only the key order test.
 private abbrev unordered : ℕ × List (ℕ × ℕ) := (3, [(1, 0), (0, 1), (2, 2)])
 
-example : ascending Prod.fst unordered.2 (3, 0) = false ∧ keyed triangle unordered.2 = true ∧
+example : keysInOrder unordered.2 = false ∧ keyed triangle unordered.2 = true ∧
     closes triangle unordered.2 = true := by
   decide +kernel
 
-example : verifier (bitEncode triangle, bitEncode unordered) = false := by
+example : verifier (triangle, unordered) = false := by
+  decide +kernel
+
+-- Strictly increasing keys still fail if the last key reaches the site count.
+example : verifier (triangle, (3, [(0, 0), (1, 1), (3, 2)])) = false := by
   decide +kernel
 
 -- The rhombus `(0, 0)`, `(1, 0)`, `(0, 1)`, `(1, 1)` of two triangles has the Hamiltonian circuit
@@ -63,19 +66,18 @@ example : verifier (bitEncode triangle, bitEncode unordered) = false := by
 private abbrev rhombus : GridGraphHamiltonianCircuitInstance :=
   [((0, 0), (0, 0)), ((1, 0), (0, 0)), ((0, 0), (1, 0)), ((1, 0), (1, 0))]
 
-example : verifier (bitEncode rhombus,
-    bitEncode ((4, [(0, 0), (1, 1), (2, 3), (3, 2)]) : ℕ × List (ℕ × ℕ))) = true := by
+example : verifier (rhombus, (4, [(0, 0), (1, 1), (2, 3), (3, 2)])) = true := by
   decide +kernel
 
 -- The closed walk `0, 1, 0, 1` makes only neighbour steps and has increasing keys, but visits the
 -- site `0` under two keys; only `keyed` rejects it.
 private abbrev backForth : ℕ × List (ℕ × ℕ) := (4, [(0, 0), (1, 1), (2, 0), (3, 1)])
 
-example : ascending Prod.fst backForth.2 (4, 0) = true ∧ keyed rhombus backForth.2 = false ∧
+example : keysInOrder backForth.2 = true ∧ keyed rhombus backForth.2 = false ∧
     closes rhombus backForth.2 = true := by
   decide +kernel
 
-example : verifier (bitEncode rhombus, bitEncode backForth) = false := by
+example : verifier (rhombus, backForth) = false := by
   decide +kernel
 
 -- On three sites in a row the steps `0, 1` and `1, 2` are neighbours, but the closing step from
@@ -83,11 +85,11 @@ example : verifier (bitEncode rhombus, bitEncode backForth) = false := by
 private abbrev row : GridGraphHamiltonianCircuitInstance :=
   [((0, 0), (0, 0)), ((1, 0), (0, 0)), ((2, 0), (0, 0))]
 
-example : ascending Prod.fst good.2 (3, 0) = true ∧ keyed row good.2 = true ∧
+example : keysInOrder good.2 = true ∧ keyed row good.2 = true ∧
     closes row good.2 = false := by
   decide +kernel
 
-example : verifier (bitEncode row, bitEncode good) = false := by
+example : verifier (row, good) = false := by
   decide +kernel
 
 -- Listing the origin twice, as `((0, 0), (0, 0))` and as `((1, 1), (1, 1))`, makes the instance
@@ -96,13 +98,12 @@ example : verifier (bitEncode row, bitEncode good) = false := by
 private abbrev twice : GridGraphHamiltonianCircuitInstance :=
   [((0, 0), (0, 0)), ((1, 0), (0, 0)), ((0, 0), (1, 0)), ((1, 1), (1, 1))]
 
-example : ascending Prod.fst [(0, 0), (1, 1), (2, 3), (3, 2)] (4, 0) = true ∧
+example : keysInOrder [(0, 0), (1, 1), (2, 3), (3, 2)] = true ∧
     keyed twice [(0, 0), (1, 1), (2, 3), (3, 2)] = false ∧
     closes twice [(0, 0), (1, 1), (2, 3), (3, 2)] = true := by
   decide +kernel
 
-example : verifier (bitEncode twice,
-    bitEncode ((4, [(0, 0), (1, 1), (2, 3), (3, 2)]) : ℕ × List (ℕ × ℕ))) = false := by
+example : verifier (twice, (4, [(0, 0), (1, 1), (2, 3), (3, 2)])) = false := by
   decide +kernel
 
 -- The triangle `(1, 0)`, `(0, 1)`, `(1, 1)` has the circuit `0, 1, 2`. A position beyond the list
@@ -111,46 +112,43 @@ example : verifier (bitEncode twice,
 private abbrev upper : GridGraphHamiltonianCircuitInstance :=
   [((1, 0), (0, 0)), ((0, 0), (1, 0)), ((1, 0), (1, 0))]
 
-example : verifier (bitEncode upper, bitEncode good) = true := by
+example : verifier (upper, good) = true := by
   decide +kernel
 
-example : ascending Prod.fst [(0, 0), (1, 1), (2, 3)] (3, 0) = true ∧
+example : keysInOrder [(0, 0), (1, 1), (2, 3)] = true ∧
     ([(0, 0), (1, 1), (2, 3)].all fun ρ => decide (ρ.2 < 3)) = false ∧
     keyed upper [(0, 0), (1, 1), (2, 3)] = true ∧ closes upper [(0, 0), (1, 1), (2, 3)] = true := by
   decide +kernel
 
-example : verifier (bitEncode upper,
-    bitEncode ((3, [(0, 0), (1, 1), (2, 3)]) : ℕ × List (ℕ × ℕ))) = false := by
+example : verifier (upper, (3, [(0, 0), (1, 1), (2, 3)])) = false := by
   decide +kernel
 
 -- Two sites are too few for a circuit, although the walk `0, 1` passes the other tests.
 private abbrev two : GridGraphHamiltonianCircuitInstance := [((0, 0), (0, 0)), ((1, 0), (0, 0))]
 
-example : ascending Prod.fst [(0, 0), (1, 1)] (2, 0) = true ∧ keyed two [(0, 0), (1, 1)] = true ∧
+example : keysInOrder [(0, 0), (1, 1)] = true ∧ keyed two [(0, 0), (1, 1)] = true ∧
     closes two [(0, 0), (1, 1)] = true := by
   decide +kernel
 
-example : verifier (bitEncode two, bitEncode ((2, [(0, 0), (1, 1)]) : ℕ × List (ℕ × ℕ))) =
-    false := by
+example : verifier (two, (2, [(0, 0), (1, 1)])) = false := by
   decide +kernel
 
 -- A circuit with fewer entries than sites passes the other tests: the walk `0, 1` on the triangle
 -- makes only neighbour steps, with increasing keys and positions in range.
-example : ascending Prod.fst [(0, 0), (1, 1)] (3, 0) = true ∧
+example : keysInOrder [(0, 0), (1, 1)] = true ∧
     ([(0, 0), (1, 1)].all fun ρ => decide (ρ.2 < 3)) = true ∧
     keyed triangle [(0, 0), (1, 1)] = true ∧ closes triangle [(0, 0), (1, 1)] = true := by
   decide +kernel
 
-example : verifier (bitEncode triangle, bitEncode ((3, [(0, 0), (1, 1)]) : ℕ × List (ℕ × ℕ))) =
-    false := by
+example : verifier (triangle, (3, [(0, 0), (1, 1)])) = false := by
   decide +kernel
 
 -- A bound that differs from the number of sites is rejected.
-example : verifier (bitEncode rhombus, bitEncode good) = false := by
+example : verifier (rhombus, good) = false := by
   decide +kernel
 
--- A certificate that does not decode is rejected.
-example : verifier (bitEncode triangle, [true]) = false := by
+-- The malformed certificate is rejected at decoding.
+example : bitDecode (α := ℕ × List (ℕ × ℕ)) [true] = none := by
   decide +kernel
 
 example : triangularGridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP :=
