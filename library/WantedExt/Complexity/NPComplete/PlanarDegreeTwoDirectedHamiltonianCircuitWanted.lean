@@ -19,6 +19,7 @@ doi:10.1016/0020-0190(79)90023-1.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.PlanarDegreeTwoDirectedHamiltonianCircuitPlanarDegreeTwoDirectedHamiltonianCircuitMemNP
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -54,10 +55,5 @@ bitstrings decoding to malformed instances, are no-instances.
 This module asks for membership in `Cslib.Complexity.NP`. The reduction from SAT is proved in
 `CSLibExt.Complexity.NPComplete.PlanarDegreeTwoDirectedHamiltonianCircuitHardness`.
 -/
-
-/-- **DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2) belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted planarDegreeTwoDirectedHamiltonianCircuit_mem_NP :
-    planarDegreeTwoDirectedHamiltonianCircuitDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarDegreeTwoDirectedHamiltonianCircuit
