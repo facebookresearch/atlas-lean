@@ -18,9 +18,7 @@ public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWei
 
 In three-field notation: `1|p-batch;r_i|Σw_iU_i`.
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobsWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
+The NP membership proof and the reduction from SAT use these definitions.
 `UnboundedParallelBatchingWeightedLateJobsDefs` builds on them.
 
 (1|p-batch;r_i|Σw_iU_i) is NP-complete
