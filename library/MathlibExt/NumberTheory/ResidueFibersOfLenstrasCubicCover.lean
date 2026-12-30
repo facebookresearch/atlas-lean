@@ -202,6 +202,21 @@ private def conicEquiv {K : Type*} [Field K] (N : (7 : K) ≠ 0) :
 private def pairs {p : ℕ} [Fact p.Prime] :=
   { ab : F p × F p // dif ab.1 ab.2 = 0 }
 
+/-- In a finite field with `2 ≠ 0` and decidable equality, a nonzero element `t` with
+`IsSquare t` decidable has two square roots if it is a square and none otherwise. -/
+private lemma squareRootCount {K : Type*} [field : Field K] [fin : Fintype K]
+    [dec : DecidableEq K] (h₂ : (2 : K) ≠ 0) {t : K} (ht : t ≠ 0) [hs : Decidable (IsSquare t)] :
+    (univ.filter (fun x : K ↦ x ^ 2 = t)).card = if IsSquare t then 2 else 0 := by
+  have odd : ringChar K ≠ 2 := by
+    intro h
+    exact h₂ (by simpa [h] using (ringChar.Nat.cast_ringChar : (ringChar K : K) = 0))
+  have count := quadraticChar_card_sqrts odd t
+  rw [Set.toFinset_card, Fintype.card_subtype] at count
+  apply Int.ofNat_inj.mp
+  split_ifs with h
+  · rw [(quadraticChar_one_iff_isSquare ht).mpr h] at count; exact count
+  · rw [quadraticChar_neg_one_iff_not_isSquare.mpr h] at count; exact count
+
 private lemma pairNum {p : ℕ} [Fact p.Prime] (P : 5 ≤ p) (S : p ≠ 7) :
     let R := if IsSquare (-3 : F p) then 2 else 0;
     Nat.card (pairs (p := p)) + R = p + 1 := by
@@ -215,20 +230,11 @@ private lemma pairNum {p : ℕ} [Fact p.Prime] (P : 5 ≤ p) (S : p ≠ 7) :
       | linear_combination 4 * h
       | apply mul_left_cancel₀ (mul_ne_zero N2 N2); linear_combination h
   have rc : roots.card = R := by
-    dsimp only [R]; split_ifs with H
-    · obtain ⟨y, Y⟩ := H; have Y0 : y ≠ 0 := by rintro rfl; apply N3; linear_combination -Y
-      apply card_eq_two.mpr; use (y - 1) / 2, (-y - 1) / 2; constructor;
-      · intro h; field_simp at h; apply Y0; apply mul_left_cancel₀ N2; linear_combination h
-      ext t;
-      simp only [roots, mem_filter, mem_univ, true_and, mem_insert, mem_singleton, rootEq, Y,
-        ← sq];
-      rw [sq_eq_sq_iff_eq_or_eq_neg, eq_div_iff N2, eq_div_iff N2];
-      constructor <;> rintro (h | h) <;>
-        first
-        | left; linear_combination h
-        | right; linear_combination h
-    · apply card_eq_zero.mpr; apply eq_empty_iff_forall_notMem.mpr; intro t h; apply H;
-      use 2 * t + 1; exact (sq (2 * t + 1)) ▸ ((rootEq t).mp (mem_filter.mp h).2).symm
+    let e := (Equiv.mulLeft₀ (2 : K) N2).trans (Equiv.addRight 1)
+    refine (card_bijective e e.bijective ?_).trans (squareRootCount N2 (neg_ne_zero.mpr N3))
+    intro t
+    simp only [roots, mem_filter, mem_univ, true_and]
+    exact rootEq t
   have Z : (-1 : K) ∉ roots := by
     intro T; have Z : quad (-1 : K) = 0 := (mem_filter.mp T).2;
     change (1 : K) + -1 + (-1) ^ 2 = 0 at Z; norm_num at Z
@@ -365,35 +371,31 @@ private lemma mapPol {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) (a 
 private lemma mapDif {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B) (x y : A) :
     f (dif x y) = dif (f x) (f y) := by simp [dif, map_ofNat]
 
-private lemma redSur (p k : ℕ) [Fact p.Prime] : Function.Surjective (red p k) := by
-  intro a;
-  use (a.val : R p k); rw [map_natCast, ZMod.natCast_zmod_val]
-
 private lemma invert {p k : ℕ} [fp : Fact p.Prime] {a : R p k} (h : red p k a ≠ 0) :
     IsUnit a := by
-  rw [← ZMod.natCast_zmod_val a, map_natCast] at h;
-  have hh : ¬p ∣ a.val := fun H ↦ h ((ZMod.natCast_eq_zero_iff ..).mpr H);
-  rw [← ZMod.natCast_zmod_val a, ZMod.isUnit_iff_coprime];
-  exact (fp.out.coprime_iff_not_dvd.mpr hh).symm.pow_right _
+  rw [← ZMod.natCast_zmod_val a, map_natCast, ne_eq, ZMod.natCast_eq_zero_iff] at h
+  rw [← ZMod.natCast_zmod_val a]
+  exact (ZMod.isUnit_natCast_iff_not_dvd_pow fp.out (Nat.succ_pos k)).mpr h
 
 private abbrev cls {p k : ℕ} (a : F p) :=
   { x : R p k // red p k x = a }
 
-private lemma sameCard {p k : ℕ} [Fact p.Prime] (a b : F p) :
-    Nat.card (cls (k := k) a) = Nat.card (cls (k := k) b) := by
-  obtain ⟨z, Z⟩ := redSur p k (b - a); apply Nat.card_congr;
-  exact
-    ⟨fun x ↦ ⟨x.val + z, by rw [map_add, x.prop, Z]; ring⟩, fun x ↦
-      ⟨x.val - z, by rw [map_sub, x.prop, Z]; ring⟩, fun _ ↦
-      Subtype.ext (add_sub_cancel_right ..), fun _ ↦ Subtype.ext (sub_add_cancel ..)⟩
+/-- For nonzero `p`, any injection between two fibers of reduction modulo `p` from
+`ZMod (p ^ (k + 1))` is an equivalence. -/
+private def classEquiv {p k : ℕ} [hp : NeZero p] {a b : F p}
+    (f : cls (k := k) a → cls (k := k) b) (hf : Function.Injective f) :
+    cls (k := k) a ≃ cls (k := k) b := by
+  have sur : Function.Surjective (red p k) := ZMod.castHom_surjective _
+  have e : cls (k := k) a ≃ cls (k := k) b :=
+    AddMonoidHom.fiberEquivOfSurjective (f := (red p k).toAddMonoidHom) sur a b
+  exact Equiv.ofBijective f ((Fintype.bijective_iff_injective_and_card f).mpr
+    ⟨hf, Fintype.card_congr e⟩)
 
 private def simpleMap {p k : ℕ} [Fact p.Prime] (a : F p) (h : der a ≠ 0) :
     cls (k := k) a ≃ cls (k := k) (pol a) := by
   let f : cls (k := k) a → cls (k := k) (pol a) := fun x ↦
     ⟨pol x.val, by rw [mapPol, x.prop]⟩;
-  apply Equiv.ofBijective f; apply (Fintype.bijective_iff_injective_and_card _).mpr;
-  refine
-    ⟨?_, by simpa only [Nat.card_eq_fintype_card] using sameCard (p := p) (k := k) a (pol a)⟩;
+  apply classEquiv f
   intro x y H; apply Subtype.ext; have T : pol x.val = pol y.val := congrArg Subtype.val H;
   have d : IsUnit (dif x.val y.val) :=
     invert (by rw [mapDif, x.prop, y.prop]; convert h using 1; unfold dif der; ring);
@@ -434,25 +436,25 @@ private lemma simpleAll {p k : ℕ} [Fact p.Prime] (b : R p k)
       simpleCount b a.val (mem_filter.mp a.prop).2 (h _ a.prop)];
   simp [cnt]
 
-private def squareOne {p k : ℕ} [Fact p.Prime] (h : (2 : F p) ≠ 0) :
-    cls (k := k) (1 : F p) ≃ cls (k := k) (1 : F p) := by
-  let f : cls (k := k) (1 : F p) → cls (k := k) (1 : F p) := fun x ↦
-    ⟨x.val ^ 2, by rw [map_pow, x.prop, one_pow]⟩;
-  apply Equiv.ofBijective f; apply Finite.injective_iff_bijective.mp; intro x y E;
-  apply Subtype.ext;
-  have U : IsUnit (x.val + y.val) :=
-    invert (by rw [map_add, x.prop, y.prop, one_add_one_eq_two]; exact h);
-  have A : x.val ^ 2 = y.val ^ 2 := congrArg Subtype.val E; apply sub_eq_zero.mp;
-  apply U.mul_right_cancel; rw [zero_mul]; linear_combination A
+/-- For a prime `p` with `2 ≠ 0` modulo `p`, squaring maps a nonzero residue class `a`
+modulo `p` in `ZMod (p ^ (k + 1))` bijectively to the class `b` when `a ^ 2 = b`. -/
+private def squareClass {p k : ℕ} [fp : Fact p.Prime] (h₂ : (2 : F p) ≠ 0)
+    {a b : F p} (ha : a ≠ 0) (hab : a ^ 2 = b) : cls (k := k) a ≃ cls (k := k) b := by
+  refine classEquiv (fun x ↦ ⟨x.val ^ 2, by rw [map_pow, x.prop, hab]⟩) ?_
+  intro x y h
+  have unit : IsUnit (x.val + y.val) :=
+    invert (by rw [map_add, x.prop, y.prop, ← two_mul]; exact mul_ne_zero h₂ ha)
+  have eq : x.val ^ 2 = y.val ^ 2 := congrArg Subtype.val h
+  apply Subtype.ext
+  apply sub_eq_zero.mp
+  apply unit.mul_right_cancel
+  rw [zero_mul, mul_comm, ← sq_sub_sq, eq, sub_self]
 
 private def parameter {p k : ℕ} [Fact p.Prime] (b : R p k) (U : IsUnit b) :
     cls (k := k) (1 : F p) ≃ cls (k := k) (0 : F p) := by
   let f : cls (k := k) (1 : F p) → cls (k := k) (0 : F p) := fun g ↦
     ⟨b * (g.val - 1), by simp [g.prop]⟩;
-  apply Equiv.ofBijective f; apply (Fintype.bijective_iff_injective_and_card _).mpr;
-  refine
-    ⟨?_, by
-      simpa only [Nat.card_eq_fintype_card] using sameCard (p := p) (k := k) (1 : F p) 0⟩;
+  apply classEquiv f
   intro x y h; apply Subtype.ext; apply sub_left_inj.mp;
   exact U.mul_left_cancel (congrArg Subtype.val h)
 
@@ -462,7 +464,7 @@ private lemma criticalCount {p k : ℕ} [Fact p.Prime] (h₂ : (2 : F p) ≠ 0) 
       Nat.card { y : R p k // red p k y = 0 ∧ (3 * c + 2) * y ^ 2 = u - pol c } := by
   let φ := red p k; let b := 3 * c + 2; let cb := φ c; let G := cls (k := k) (1 : F p);
   let Z := cls (k := k) (0 : F p); let bunit := invert B; let lin := parameter b bunit;
-  let sq := squareOne (k := k) h₂
+  let sq : G ≃ G := squareClass h₂ one_ne_zero (one_pow 2)
   let y (g : G) : R p k := (lin (sq g)).val; have Y (g : G) : y g = b * (g.val ^ 2 - 1) := rfl
   let w (g : G) : Z :=
     ⟨y g * g.val, by rw [map_mul, show red p k (y g) = 0 from (lin (sq g)).prop, zero_mul]⟩;
@@ -475,10 +477,7 @@ private lemma criticalCount {p k : ℕ} [Fact p.Prime] (h₂ : (2 : F p) ≠ 0) 
       invert (by simp [g.prop, h.prop, one_add_one_eq_two, h₂]);
     apply Subtype.ext; apply sub_eq_zero.mp; apply V.mul_right_cancel; rw [zero_mul];
     linear_combination T
-  let we : G ≃ Z :=
-    Equiv.ofBijective w
-      ((Fintype.bijective_iff_injective_and_card w).mpr
-        ⟨inj, by simpa only [Nat.card_eq_fintype_card] using sameCard (k := k) (1 : F p) 0⟩);
+  let we : G ≃ Z := classEquiv w inj
   let tr : Z ≃ cls (k := k) cb :=
     ⟨fun y ↦ ⟨c + y.val, by simp [cb, φ, y.prop]⟩, fun x ↦
       ⟨x.val - c, by simp [cb, φ, x.prop]⟩, fun _ ↦ Subtype.ext (by dsimp; ring), fun _ ↦
@@ -488,14 +487,8 @@ private lemma criticalCount {p k : ℕ} [Fact p.Prime] (h₂ : (2 : F p) ≠ 0) 
     change pol (c + y g) = pol c + b * (y g * g.val) ^ 2; rw [Y]; unfold pol der at *;
     dsimp only [b]; linear_combination (3 * c + 2) * (g.val ^ 2 - 1) * D
   let e := a.symm.trans we;
-  let X : { x : cls (k := k) cb // pol x.val = u } ≃ restricted u cb :=
-    ⟨fun x ↦ ⟨x.val.val, x.val.prop, x.prop⟩, fun x ↦ ⟨⟨x.val, x.prop.1⟩, x.prop.2⟩, fun _ ↦
-      rfl, fun _ ↦ rfl⟩;
-  let W :
-    { y : Z // b * y.val ^ 2 = u - pol c } ≃
-      { y : R p k // φ y = 0 ∧ b * y ^ 2 = u - pol c } :=
-    ⟨fun x ↦ ⟨x.val.val, x.val.prop, x.prop⟩, fun x ↦ ⟨⟨x.val, x.prop.1⟩, x.prop.2⟩, fun _ ↦
-      rfl, fun _ ↦ rfl⟩
+  let X := Equiv.subtypeSubtypeEquivSubtypeInter (fun x ↦ φ x = cb) (fun x ↦ pol x = u)
+  let W := Equiv.subtypeSubtypeEquivSubtypeInter (fun y ↦ φ y = 0) (fun y ↦ b * y ^ 2 = u - pol c)
   apply Nat.card_congr; refine X.symm.trans ((e.subtypeEquiv ?_).trans W); intro x;
   obtain ⟨g, rfl⟩ := a.surjective x;
   change pol (a g).val = u ↔ b * (we (a.symm (a g))).val ^ 2 = u - pol c;
@@ -565,24 +558,12 @@ private lemma zeroRoots {p : ℕ} [fp : Fact p.Prime] (k : ℕ) :
     Nat.card (rootsN p k 0) = p ^ (k / 2) := by
   induction k using Nat.twoStepInduction with
   | zero =>
-    rw [pow_zero]; apply Nat.card_eq_one_iff_unique.mpr
-    exact
-      ⟨⟨fun a b ↦
-          Subtype.ext
-            (Fin.ext
-              (by
-                have I := lt_of_lt_of_eq a.val.isLt (pow_zero p);
-                have J := lt_of_lt_of_eq b.val.isLt (pow_zero p); omega))⟩,
-        ⟨⟨⟨0, by simp⟩, Nat.ModEq.refl _⟩⟩⟩
+    rw [pow_zero, ← bridge, pow_zero]
+    exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨⟨0, by simp⟩⟩⟩
   | one =>
     rw [show 1 / 2 = 0 by decide, pow_zero, ← bridge]
-    apply Nat.card_eq_one_iff_unique.mpr; have e : (p ^ 1) = p := pow_one p; rw [e];
-    exact
-      ⟨⟨fun a b ↦
-          Subtype.ext
-            ((sq_eq_zero_iff.mp (by simpa using a.prop)).trans
-              (sq_eq_zero_iff.mp (by simpa using b.prop)).symm)⟩,
-        ⟨⟨0, by simp⟩⟩⟩
+    rw [pow_one, Nat.cast_zero]
+    simp only [sq_eq_zero_iff, Nat.card_eq_fintype_card, Fintype.card_subtype_eq]
   | more k ih _ =>
     have E := recRoots fp.out k 0; rw [mul_zero, ih] at E
     rw [E, show (k + 2) / 2 = k / 2 + 1 by omega, pow_succ, mul_comm]
@@ -594,42 +575,23 @@ private lemma rootsUnit {p : ℕ} [fp : Fact p.Prime] (h₂ : (2 : F p) ≠ 0) (
   have T0 : (t : F p) ≠ 0 := fun e ↦ T ((ZMod.natCast_eq_zero_iff ..).mp e)
   let Y := { y : F p // y ^ 2 = (t : F p) }; let X := { x : R p k // x ^ 2 = v };
   let f : X → Y := fun x ↦ ⟨ψ x.val, by rw [← map_pow, x.prop, V]⟩
-  have cancel {x y : R p k} (E : ψ x = ψ y) (N : ψ y ≠ 0) (H : x ^ 2 = y ^ 2) : x = y := by
-    apply sub_eq_zero.mp;
-    have U : IsUnit (x + y) :=
-      invert (by change ψ (x + y) ≠ 0; rw [map_add, E, ← two_mul]; exact mul_ne_zero h₂ N);
-    apply U.mul_right_cancel; rw [zero_mul]; linear_combination H
   have nz (a : Y) : a.val ≠ 0 := by
     intro Z; have H := a.prop;
     rw [Z, zero_pow (by decide : 2 ≠ 0)] at H; exact T0 H.symm
+  let g (a : Y) := squareClass (k := k) h₂ (nz a) a.prop
   have fi : Function.Injective f := by
-    intro x y H; apply Subtype.ext;
-    exact cancel (congrArg Subtype.val H) (nz (f y)) (x.prop.trans y.prop.symm)
+    intro x y H
+    have E : g (f y) ⟨x.val, congrArg Subtype.val H⟩ = g (f y) ⟨y.val, rfl⟩ :=
+      Subtype.ext (x.prop.trans y.prop.symm)
+    exact Subtype.ext (Subtype.mk.inj ((g (f y)).injective E))
   have fs : Function.Surjective f := by
-    intro a;
-    let g : cls (k := k) a.val → cls (k := k) (t : F p) := fun x ↦
-      ⟨x.val ^ 2, by rw [map_pow, x.prop, a.prop]⟩;
-    have gi : Function.Injective g := by
-      intro x y H;
-      exact
-        Subtype.ext
-          (cancel (x.prop.trans y.prop.symm)
-            (by rw [show ψ y.val = a.val from y.prop]; exact nz a)
-            (congrArg Subtype.val H))
-    have gs :=
-      ((Fintype.bijective_iff_injective_and_card g).mpr
-          ⟨gi, by
-            simpa only [Nat.card_eq_fintype_card] using sameCard (k := k) a.val (t : F p)⟩).2;
-    obtain ⟨x, H⟩ := gs ⟨v, V⟩; use ⟨x.val, congrArg Subtype.val H⟩; exact Subtype.ext x.prop
-  rw [← bridge, Nat.card_congr (Equiv.ofBijective f ⟨fi, fs⟩)];
-  change Nat.card { a : F p // a ^ 2 = (t : F p) } = _;
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]; split_ifs with Z
-  · obtain ⟨a, A⟩ := Z; have N : a ≠ 0 := fun h ↦ T0 (by rw [A, h, zero_mul]);
-    apply card_eq_two.mpr; use a, -a; constructor;
-    · intro E; apply mul_ne_zero h₂ N; linear_combination E
-    ext x; simp [A, ← sq, sq_eq_sq_iff_eq_or_eq_neg]
-  · apply card_eq_zero.mpr; apply eq_empty_iff_forall_notMem.mpr; intro x H; apply Z; use x;
-    exact (sq x) ▸ ((mem_filter.mp H).2).symm
+    intro a
+    obtain ⟨x, H⟩ := (g a).surjective ⟨v, V⟩
+    exact ⟨⟨x.val, congrArg Subtype.val H⟩, Subtype.ext x.prop⟩
+  rw [← bridge, Nat.card_congr (Equiv.ofBijective f ⟨fi, fs⟩)]
+  change Nat.card { a : F p // a ^ 2 = (t : F p) } = _
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  exact squareRootCount h₂ T0
 
 private lemma scaledRoots {p : ℕ} [fp : Fact p.Prime] (h₂ : (2 : F p) ≠ 0) (v k t : ℕ)
     (V : v < k) (T : ¬p ∣ t) :
@@ -684,6 +646,13 @@ private lemma criticalData {p k : ℕ} [Fact p.Prime] (P : 5 ≤ p) (S : p ≠ 7
     · rw [show c + 3 = 0 from neg_add_cancel (3 : R p k), zero_mul]
   · simpa only [map_add, map_mul, map_ofNat, Z] using (critLaw n2 n3 n7).2.2.2 s
 
+/-- A unit coefficient in a square equation modulo `n` can be moved to the other side
+by multiplying by its inverse. -/
+private lemma scaledSquareIff {n : ℕ} {b : ZMod n} (hb : IsUnit b) (y v : ZMod n) :
+    b * y ^ 2 = v ↔ y ^ 2 = v * b⁻¹ := by
+  obtain ⟨u, rfl⟩ := hb
+  rw [ZMod.inv_coe_unit, Units.eq_mul_inv_iff_mul_eq, mul_comm]
+
 private lemma atBranch {p k : ℕ} [Fact p.Prime] (P : 5 ≤ p) (S : p ≠ 7) (s : Bool) (u : R p k)
     (H : red p k u = pol (crit s)) :
     let c := critical (p := p) (k := k) s;
@@ -721,18 +690,15 @@ private lemma atBranch {p k : ℕ} [Fact p.Prime] (P : 5 ≤ p) (S : p ≠ 7) (s
     rw [← show red p k c = a from C]; exact criticalCount N2 c u D U
   have V : cnt u = 1 + Nat.card { y : R p k // red p k y = 0 ∧ b * y ^ 2 = u - pol c } := by
     rw [F, A, add_comm]
-  have unit : IsUnit b := invert U;
-  have bw : b * w = u - pol c := by
-    dsimp [w];
-    rw [mul_left_comm, ZMod.mul_inv_of_unit b unit, mul_one]
   have rw0 : red p k w = 0 := by
     dsimp [w];
     rw [map_mul, map_sub, mapPol, C, H, sub_self, zero_mul]
   have all : cnt u = 1 + Nat.card { y : R p k // y ^ 2 = w } := by
-    rw [V]; congr 1; apply Nat.card_congr; apply (Equiv.refl _).subtypeEquiv; intro y;
-    change _ ↔ y ^ 2 = w; constructor;
-    · rintro ⟨_, E⟩; exact unit.mul_left_cancel (E.trans bw.symm)
-    intro Y; refine ⟨?_, Y ▸ bw⟩; apply sq_eq_zero_iff.mp; rw [← map_pow, Y, rw0]
+    rw [V]; congr 1
+    refine Nat.card_congr (Equiv.subtypeEquivRight fun y ↦ ?_)
+    rw [scaledSquareIff (show IsUnit b from invert U)]
+    apply and_iff_right_of_imp
+    intro Y; apply sq_eq_zero_iff.mp; rw [← map_pow, Y, rw0]
   refine ⟨V, ?_, ?_⟩
   · intro Z; rw [all, Z]; congr 1;
     simpa only [Nat.cast_zero] using (bridge (p := p) (k + 1) 0).trans (zeroRoots _)
@@ -848,21 +814,11 @@ public theorem residue_fibers_of_lenstras_cubic_cover {p : ℕ} [Fact p.Prime] (
         have q := (V (φ u) s).mp (scaled.symm.trans h); cases s <;> contradiction
       change cnt (4 * u) = cnt (4 * (φ u)); rw [← scaled]; exact away P S (4 * u) A
     · intro b c X w; have E : φ (4 * u) = pol (crit b) := (scaled.trans ((V _ _).mpr X));
-      obtain ⟨d, z, t⟩ := atBranch P S b (4 * u) E; refine ⟨?_, z, ?_⟩
-      · change cnt (4 * u) = _; rw [d]; congr 1;
-        have U : IsUnit (3 * c + 2) := invert (criticalData (k := k) P S b).2.2;
-        have W : (3 * c + 2) * w = 4 * u - pol c := by
-          dsimp [w];
-          rw [mul_left_comm, ZMod.mul_inv_of_unit _ U, mul_one]; rfl
-        apply Nat.card_congr; apply (Equiv.refl _).subtypeEquiv; intro y;
-        apply and_congr_right; intro _; constructor;
-        · intro h; exact U.mul_left_cancel (h.trans W.symm)
-        intro h; change y ^ 2 = w at h; change (3 * c + 2) * y ^ 2 = 4 * u - pol c; rw [h];
-        exact W
-      · intro hn; obtain ⟨v, t, hh, unit, val, C⟩ := t hn; use v, t, hh, unit, val;
-        have LL : N = cnt (4 * u) := rfl
-        rw [LL]; by_cases sq : v % 2 = 0 ∧ IsSquare (t : ZMod p)
-        · rw [ite_eq_left sq]; exact C.trans (by rw [ite_eq_left sq])
-        · rw [ite_eq_right sq]; exact C.trans (by rw [ite_eq_right sq])
+      obtain ⟨d, z, t⟩ := atBranch P S b (4 * u) E
+      refine ⟨?_, z, t⟩
+      change cnt (4 * u) = _; rw [d]; congr 1
+      have U : IsUnit (3 * c + 2) := invert (criticalData (k := k) P S b).2.2
+      exact Nat.card_congr (Equiv.subtypeEquivRight fun y ↦
+        and_congr_right fun _ ↦ scaledSquareIff U y (4 * u - pol c))
 
 end MetaMathlibExt
