@@ -986,6 +986,32 @@ private theorem feasible_reduce_iff (w : List Bool) :
     · cases b <;> simp [h₁, show (2 * j + 1) / 2 = j by omega]
     · cases b <;> simp [truth, h₂, show (2 * j + 1) / 2 = j by omega]
 
+/-- **Reduction to nontrivial planar connected vertex cover instances.** A polynomial-time
+map sends every bit string to a well-formed connected vertex cover instance on a planar graph
+of maximum degree at most four with at least two edges. Its output is feasible exactly when
+SAT accepts the string. -/
+public theorem exists_reduction_two_le_length :
+    ∃ f : List Bool → ConnectedVertexCoverPlanarMaxDegreeFourInstance, IsPolyTime f ∧
+      ∀ w, WellFormed (f w) ∧ 2 ≤ (f w).2.1.length ∧
+        (Cslib.CookLevin.satDec w = true ↔
+          ConnectedVertexCoverPlanarMaxDegreeFourFeasible (f w)) := by
+  classical
+  obtain ⟨g, hg, h⟩ := CookLevin.Hardness.denseSatDec_npHard _ SatVerifier.Machine.satDec_mem_NP
+  refine ⟨fun w => reduce (g w), hg.comp raw_reduce.isPolyTime, fun w =>
+    ⟨wellFormed_inst (by simp [literals]), ?_, ?_⟩⟩
+  · have hL : 0 < literals (g w) * (clauses (g w) + 2) :=
+      Nat.mul_pos (by simp [literals]) (by omega)
+    have pairs : ∀ j < 2, (2 * j, 2 * j + 1) ∈ (reduce (g w)).2.1 :=
+      fun j hj => pair_mem j (by omega)
+    obtain ⟨i, hi, ei⟩ := List.mem_iff_getElem.mp (pairs 0 (by decide))
+    obtain ⟨j, hj, ej⟩ := List.mem_iff_getElem.mp (pairs 1 (by decide))
+    have : i ≠ j := by
+      rintro rfl
+      exact absurd (ei.symm.trans ej) (by decide)
+    change 2 ≤ (reduce (g w)).2.1.length
+    omega
+  · rw [h, denseSatDec, decide_eq_true_eq, feasible_reduce_iff]
+
 /-- **SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4.** The reduction
 is polynomial-time and preserves the decision on every bit string.
 
@@ -994,13 +1020,9 @@ For the underlying NP-hardness result: Garey and Johnson (1979), [GT1], comment;
 public theorem satDec_polyManyOneRed_connectedVertexCoverPlanarMaxDegreeFour :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec connectedVertexCoverPlanarMaxDegreeFourDec := by
-  refine (CookLevin.Hardness.denseSatDec_npHard _ SatVerifier.Machine.satDec_mem_NP).trans
-    ⟨fun w => bitEncode (reduce w), raw_reduce.isPolyTime.comp KeyTheorems.PHCollapse.polyEncode,
-      fun w => ?_⟩
-  classical
-  have h : WellFormed (reduce w) := wellFormed_inst (by simp [literals])
-  rw [Bool.eq_iff_iff, denseSatDec, decide_eq_true_eq, ← feasible_reduce_iff,
-    connectedVertexCoverPlanarMaxDegreeFourDec, bitDecode_bitEncode]
-  simp [h]
+  obtain ⟨f, hf, h⟩ := exists_reduction_two_le_length
+  refine ⟨fun w => bitEncode (f w), hf.comp KeyTheorems.PHCollapse.polyEncode, fun w => ?_⟩
+  rw [Bool.eq_iff_iff, connectedVertexCoverPlanarMaxDegreeFourDec, bitDecode_bitEncode]
+  simp [(h w).1, (h w).2.2]
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFour
