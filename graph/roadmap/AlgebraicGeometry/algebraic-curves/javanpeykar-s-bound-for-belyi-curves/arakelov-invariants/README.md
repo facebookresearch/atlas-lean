@@ -25,6 +25,6 @@
 - [Canonical differentials on a smooth projective curve](canonical-differentials-on-a-curve.md)
 - [Riemann–Hurwitz for curves in characteristic zero](riemann-hurwitz-in-characteristic-zero.md)
 - [Riemann–Hurwitz for a Belyi map](riemann-hurwitz-for-belyi-maps.md)
-- [A pointed Belyi map at the complex embeddings of a number field](belyi-map-at-complex-embeddings.md)
+- [The Wronskian divisor of a pointed Belyi curve at complex embeddings](belyi-map-at-complex-embeddings.md)
 - [Height and Wronskian bounds at the same non-Weierstrass point](height-and-wronskian-at-one-point.md)
 - [Javanpeykar's bounds for the other Arakelov invariants of a Belyi curve](belyi-degree-bounds-for-arakelov-invariants.md)
