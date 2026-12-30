@@ -10,6 +10,7 @@ Fourier coefficients on the circle and torus: uniqueness, the Riemann–Lebesgue
 - [Fourier coefficients of products on the circle](fourier-coefficients-of-products-on-the-circle/README.md)
 - [Riemann–Lebesgue lemma](riemann-lebesgue-lemma/README.md)
 - [Uniqueness of Fourier coefficients](uniqueness-of-fourier-coefficients/README.md)
+- [Fourier multiplier of a weighted interval integral on the circle](fourier-multiplier-of-a-weighted-interval-integral-on-the-circle.md)
 - [Periodic convolution](periodic-convolution.md)
 - [Fourier coefficients of circle convolutions](convolution-coefficients/README.md)
 - [A weighted Fourier bound for a smoothed arc](weighted-series-of-a-smoothed-arc.md)
