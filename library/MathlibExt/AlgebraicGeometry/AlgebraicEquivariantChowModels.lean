@@ -92,12 +92,13 @@ structure EquivariantMap {Y : Over base} [ModObj Gm Y] (Q : EquivariantSource X)
       (R.quotient.reindex a ((StackCycleGeometry.component map T).obj q)).original Gm ≫
       ((fibre T).hom.app q).iso.hom
 
-/-- Projective equivariant push uses composition of actual Kresch representatives. -/
+/-- Projective equivariant push uses composition of actual Kresch representatives.
+It is defined along any map `g` of the quotient stacks carrying projective push data; the push
+along an equivariant map `M : EquivariantMap Q R f hf` is the special case `g = M.map`. -/
 def equivariantProjectivePush {Y : Over base} [ModObj Gm Y]
-    {Q : EquivariantSource X} {R : EquivariantSource Y} {f : X ⟶ Y}
-    {hf : γ[Gm,X] ≫ f = (Gm ◁ f) ≫ γ[Gm,Y]}
-    {M : EquivariantMap Q R f hf}
-    (P : ProjectiveChowPushData D K Q.inScope R.inScope M.map) (i : ℤ) :
+    {Q : EquivariantSource X} {R : EquivariantSource Y}
+    {g : StackHom Q.quotient.stack R.quotient.stack}
+    (P : ProjectiveChowPushData D K Q.inScope R.inScope g) (i : ℤ) :
     EquivariantChow D K Q i →ₗ[ℚ] EquivariantChow D K R i := rationalMap (P.map (i-1))
 
 /-- Properness is tested on the actual represented scheme fibres of the same quotient map. -/
@@ -131,12 +132,13 @@ structure ProperPushData {Y : Over base} [ModObj Gm Y]
         ⟨P.cover.stage.source, P.cover.stage.inScope,
           Pseudofunctor.StrongTrans.vcomp P.cover.stage.map M.map, P.composite⟩) a
 
-/-- Equivariant flat pullback uses the native stage-normalized Kresch pullback. -/
+/-- Equivariant flat pullback uses the native stage-normalized Kresch pullback.
+It is defined along any map `g` of the quotient stacks carrying flat pull data; the pullback
+along an equivariant map `M : EquivariantMap Q R f hf` is the special case `g = M.map`. -/
 def equivariantFlatPull {Y : Over base} [ModObj Gm Y]
-    {Q : EquivariantSource X} {R : EquivariantSource Y} {f : X ⟶ Y}
-    {hf : γ[Gm,X] ≫ f = (Gm ◁ f) ≫ γ[Gm,Y]}
-    {M : EquivariantMap Q R f hf} {r : ℤ}
-    (P : FlatChowPullData D K Q.inScope R.inScope M.map r) (i : ℤ) :
+    {Q : EquivariantSource X} {R : EquivariantSource Y}
+    {g : StackHom Q.quotient.stack R.quotient.stack} {r : ℤ}
+    (P : FlatChowPullData D K Q.inScope R.inScope g r) (i : ℤ) :
     EquivariantChow D K R i →ₗ[ℚ] EquivariantChow D K Q (i+r) :=
   (rationalMap (chowRegrade D K Q.quotient.stack Q.inScope (by omega))).comp
     (rationalMap (P.map (i-1)))
