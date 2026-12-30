@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap
+public import MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted
 
 @[expose] public section
 
@@ -27,11 +28,13 @@ exceptional-eigenvalue gap `√(max (0, 1/4 - λ₁(Γ)))` in the smooth
 
 The provider proves the elementary bounds `0 ≤ C₆₁ ≤ 1/2` (the
 catalogue's trivial lower row `0`) and the equivalence of `C₆₁ = 0` with
-the absence of exceptional eigenvalues. The requests below are the
-catalogue's two upper rows, in eigenvalue form and in the derived gap
-form: Selberg's theorem `λ₁(Γ) ≥ 3/16` (so `C₆₁ ≤ 1/4`) and the
-Kim--Sarnak bound `λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2` (so
-`C₆₁ ≤ 7/64`). The model-scope gaps recorded in the provider apply:
+the absence of exceptional eigenvalues. Selberg's derived gap bound
+`selbergUpperBound_wanted` (`C₆₁ ≤ 1/4`) is proved and re-exported from
+`MathlibExt.NumberTheory.SelbergSpectralGapSelbergUpperBoundWanted`;
+the remaining requests below are Selberg's eigenvalue form
+`λ₁(Γ) ≥ 3/16` and the Kim--Sarnak bounds
+`λ₁(Γ) ≥ 975/4096 = 1/4 - (7/64)^2` and `C₆₁ ≤ 7/64`.
+The model-scope gaps recorded in the provider apply:
 no self-adjoint spectral theory, discreteness below `1/4`, or
 covering-independence of the `L²` condition is formalized.
 -/
@@ -51,14 +54,6 @@ theorem_wanted selberg_threeSixteenths_wanted
     (Γ : Subgroup SL(2, ℤ)) (hΓ : IsCongruenceSubgroup Γ) (lam : ℝ)
     (hlam : IsEigenvalue Γ lam) :
     ¬ (0 < lam ∧ lam < 3 / 16)
-
-/-- **Selberg's bound on the spectral-gap constant.** Selberg's congruence spectral-gap constant
-$C_{61}$ is at most $1/4$.
-
-Source: Selberg's theorem `λ₁(Γ) ≥ 3/16`, catalogue upper row
-`C₆₁ ≤ 1/4`. -/
-theorem_wanted selbergUpperBound_wanted :
-    selbergConstant ≤ 1 / 4
 
 /-- **Kim–Sarnak eigenvalue bound.** Let $\Gamma$ be a congruence subgroup of
 $\mathrm{SL}(2, \mathbb{Z})$ and let $\lambda$ be a real eigenvalue of the hyperbolic Laplacian
