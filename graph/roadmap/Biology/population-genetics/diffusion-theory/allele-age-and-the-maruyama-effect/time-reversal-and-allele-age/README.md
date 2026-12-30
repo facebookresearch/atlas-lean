@@ -5,4 +5,5 @@ The frequency path of an allele at frequency $x$, traced back to its origin at f
 - [Entrance law of the Wright–Fisher diffusion from frequency zero](entrance-law-of-the-wright-fisher-diffusion-from-frequency-zero.md)
 - [Time reversal of the frequency path of a new allele](time-reversal-of-the-frequency-path-of-a-new-allele.md)
 - [Doob h-transform: the Wright–Fisher diffusion conditioned on loss](conditioned-on-loss-martingale-problem.md)
+- [The drift conditioned on loss is the reflected drift conditioned on fixation](loss-drift-as-reflected-fixation-drift.md)
 - [Age density as an occupation density conditioned on loss](age-density-as-an-occupation-density-conditioned-on-loss.md)

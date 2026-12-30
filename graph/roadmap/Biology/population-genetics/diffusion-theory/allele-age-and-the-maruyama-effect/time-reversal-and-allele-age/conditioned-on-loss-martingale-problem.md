@@ -24,23 +24,16 @@ The page on [a one-dimensional diffusion conditioned on loss](../diffusion-condi
 
 ## Proof depends on
 
-- [Kimura's fixation probability is twice continuously differentiable](../../fixation-and-absorption-in-the-wright-fisher-dif/cont-diff-kimura-fixation.md)
-- [Kimura's fixation probability solves the backward equation](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-kimura-fixation.md)
-- [Derivative of Kimura's fixation probability at a point](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/has-deriv-at-kimura-fixation.md)
-- [Positivity of Kimura's slope constant](../../fixation-and-absorption-in-the-wright-fisher-dif/kimura-slope-pos.md)
-- [Strict monotonicity of Kimura's fixation probability](../../fixation-and-absorption-in-the-wright-fisher-dif/strict-mono-kimura-fixation.md)
-- [Kimura's fixation probability vanishes at frequency zero](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-zero-right.md)
-- [Kimura's fixation probability equals one at frequency one](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-one-right.md)
-- [Neutral fixation probability equals the initial frequency](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
+- [Reflecting a Wright–Fisher solution negates the selection coefficient](../../fixation-and-absorption-in-the-wright-fisher-dif/one-sub.md), for $1-X$
+- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](../../fixation-and-absorption-in-the-wright-fisher-dif/conditioned-on-fixation-martingale-problem.md), applied to $1-X$ with the coefficient $-\sigma$
+- [The drift conditioned on loss is the reflected drift conditioned on fixation](loss-drift-as-reflected-fixation-drift.md), for the generator and the continuity of $b^{\mathrm{loss}}_\sigma$
+- [Kimura's loss probability, process form](../../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-loss.md), for the probability of the conditioning event
+- [Neutral fixation probability equals the initial frequency](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md), for the neutral case
 - [Absorption in finite time](../../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)
 
 ## Expansion
 
-The martingale assertion above is derived here. A good expansion covers the three pieces that a proof needs:
-
-- the continuous extension of the drift $b^{\mathrm{loss}}_\sigma$ at $1$;
-- the density process $h(X_t)/h(x)$, with $h = 1 - u_\sigma$, for conditioning on loss;
-- the change-of-measure argument for the martingale problem.
+The three pieces that a direct proof needs, the continuous extension of the drift at $1$, the density process $h(X_t)/h(x)$ with $h=1-u_\sigma$ and the change of measure, are not needed separately: the [reflection identity for the drifts](loss-drift-as-reflected-fixation-drift.md) gives the first, and the [diffusion conditioned on fixation](../../fixation-and-absorption-in-the-wright-fisher-dif/conditioned-on-fixation-martingale-problem.md), applied to $1-X$, carries out the other two. No further steps need pages.
 
 ## Sources
 
