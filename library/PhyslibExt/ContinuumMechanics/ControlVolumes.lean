@@ -182,110 +182,33 @@ private lemma hasDerivAt_endpoint_integral {u ut : ℝ → ℝ → ℝ} {c c' : 
     (hcont_ut : Continuous fun p : ℝ × ℝ => ut p.1 p.2) :
     HasDerivAt (fun τ : ℝ => ∫ x in (0 : ℝ)..c τ, u τ x)
       ((∫ x in (0 : ℝ)..c t, ut t x) + u t (c t) * c' t) t := by
-  have hswap : ∀ t y : ℝ,
-      HasDerivAt (fun τ : ℝ => ∫ x in (0 : ℝ)..y, u τ x)
-        (∫ x in (0 : ℝ)..y, ut t x) t :=
-    fun t y => hasDerivAt_fixed_integral hjoint hut hcont_ut t y
-  have hslice : ∀ τ : ℝ, Continuous fun x : ℝ => u τ x :=
-    fun τ => slice_continuous hjoint τ
-  have hE1 : ∀ τ : ℝ,
-      (∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
-        - u t (c t) * (c τ - c t)
-        = ∫ x in c t..c τ, (u τ x - u t (c t)) := by
-    intro τ
-    have h3 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume (c t) (c τ) :=
-      (hslice τ).intervalIntegrable _ _
-    have h4 : IntervalIntegrable (fun _ : ℝ => u t (c t)) MeasureTheory.volume (c t) (c τ) :=
-      intervalIntegrable_const
-    have hsub : (∫ x in c t..c τ, (u τ x - u t (c t)))
-        = (∫ x in c t..c τ, u τ x) - (∫ x in c t..c τ, u t (c t)) :=
-      intervalIntegral.integral_sub h3 h4
-    have hconst : (∫ x in c t..c τ, u t (c t)) = (c τ - c t) * u t (c t) := by
-      have hc0 := intervalIntegral.integral_const (a := c t) (b := c τ) (u t (c t))
-      rwa [smul_eq_mul] at hc0
-    have eA : (∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
-        = ∫ x in c t..c τ, u τ x :=
-      intervalIntegral.integral_interval_sub_left ((hslice τ).intervalIntegrable 0 (c τ))
-        ((hslice τ).intervalIntegrable 0 (c t))
-    rw [eA, hsub, hconst]; ring
-  have hE1o : (fun τ : ℝ => (∫ x in (0 : ℝ)..c τ, u τ x)
-      - (∫ x in (0 : ℝ)..c t, u τ x) - u t (c t) * (c τ - c t))
-      =o[nhds t] fun τ : ℝ => τ - t := by
-    refine Asymptotics.isLittleO_iff.mpr ?_
-    intro c₀ hc₀
-    have hK : (0 : ℝ) < ‖c' t‖ + 1 := by
-      have hnn := norm_nonneg (c' t)
-      linarith
-    have hKne : (‖c' t‖ + 1 : ℝ) ≠ 0 := ne_of_gt hK
-    have hε0 : (0 : ℝ) < c₀ / (‖c' t‖ + 1) := div_pos hc₀ hK
-    have hcont_at : ContinuousAt (fun p : ℝ × ℝ => u p.1 p.2) (t, c t) :=
-      hjoint.continuousAt
-    obtain ⟨δ, hδ0, hδ⟩ := Metric.continuousAt_iff.mp hcont_at _ hε0
-    have e1 : ∀ᶠ τ in nhds t, τ ∈ Metric.ball t δ :=
-      Filter.eventually_of_mem (Metric.ball_mem_nhds t hδ0) (fun _ h => h)
-    have e2 : ∀ᶠ τ in nhds t, c τ ∈ Metric.ball (c t) δ :=
-      hc.continuousAt.eventually_mem (Metric.ball_mem_nhds _ hδ0)
-    have hco := HasDerivAt.isLittleO hc
-    have eK : ∀ᶠ τ in nhds t, ‖c τ - c t - (τ - t) • c' t‖ ≤ 1 * ‖τ - t‖ :=
-      hco.def zero_lt_one
-    filter_upwards [e1, e2, eK] with τ hτ hcτ hKτ
-    rw [Metric.mem_ball, Real.dist_eq] at hτ hcτ
-    have hmem : ∀ x ∈ Set.uIoc (c t) (c τ),
-        ‖u τ x - u t (c t)‖ ≤ c₀ / (‖c' t‖ + 1) := by
-      intro x hx
-      have hxcc : x ∈ Set.uIcc (c t) (c τ) := Set.uIoc_subset_uIcc hx
-      have hxc : |x - c t| ≤ |c τ - c t| := Set.abs_sub_left_of_mem_uIcc hxcc
-      have hdist : dist (τ, x) (t, c t) < δ := by
-        rw [Prod.dist_eq]
-        show max |τ - t| |x - c t| < δ
-        exact max_lt hτ (lt_of_le_of_lt hxc hcτ)
-      have hclose : |u τ x - u t (c t)| < c₀ / (‖c' t‖ + 1) := hδ hdist
-      rw [Real.norm_eq_abs]
-      exact le_of_lt hclose
-    have hI : ‖∫ x in c t..c τ, (u τ x - u t (c t))‖
-        ≤ (c₀ / (‖c' t‖ + 1)) * |c τ - c t| :=
-      intervalIntegral.norm_integral_le_of_norm_le_const hmem
-    have hE1τ := hE1 τ
-    have hKd : ‖c τ - c t‖ ≤ (‖c' t‖ + 1) * ‖τ - t‖ := by
-      have hexpand : c τ - c t = (c τ - c t - (τ - t) • c' t) + (τ - t) * c' t := by
-        rw [smul_eq_mul]; ring
-      calc ‖c τ - c t‖
-          = ‖(c τ - c t - (τ - t) • c' t) + (τ - t) * c' t‖ :=
-            congrArg Norm.norm hexpand
-        _ ≤ ‖c τ - c t - (τ - t) • c' t‖ + ‖(τ - t) * c' t‖ := norm_add_le _ _
-        _ ≤ 1 * ‖τ - t‖ + ‖τ - t‖ * ‖c' t‖ := by
-            rw [norm_mul]; exact add_le_add hKτ le_rfl
-        _ = (‖c' t‖ + 1) * ‖τ - t‖ := by ring
-    have hεK : c₀ / (‖c' t‖ + 1) * (‖c' t‖ + 1) = c₀ :=
-      div_mul_cancel₀ _ hKne
-    show ‖(∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
-      - u t (c t) * (c τ - c t)‖ ≤ c₀ * ‖τ - t‖
-    rw [hE1τ]
-    calc ‖∫ x in c t..c τ, (u τ x - u t (c t))‖
-        ≤ (c₀ / (‖c' t‖ + 1)) * |c τ - c t| := hI
-      _ = (c₀ / (‖c' t‖ + 1)) * ‖c τ - c t‖ := by rw [Real.norm_eq_abs (c τ - c t)]
-      _ ≤ (c₀ / (‖c' t‖ + 1)) * ((‖c' t‖ + 1) * ‖τ - t‖) :=
-          mul_le_mul_of_nonneg_left hKd (le_of_lt hε0)
-      _ = c₀ * ‖τ - t‖ := by rw [← mul_assoc, hεK]
-  have hE2o : (fun τ : ℝ => (∫ x in (0 : ℝ)..c t, u τ x)
-      - (∫ x in (0 : ℝ)..c t, u t x) - (τ - t) • (∫ x in (0 : ℝ)..c t, ut t x))
-      =o[nhds t] fun τ : ℝ => τ - t :=
-    HasDerivAt.isLittleO (hswap t (c t))
-  have hCo : (fun τ : ℝ => c τ - c t - (τ - t) • c' t)
-      =o[nhds t] fun τ : ℝ => τ - t :=
-    HasDerivAt.isLittleO hc
-  have hsum := (hE1o.add hE2o).add (hCo.const_mul_left (u t (c t)))
+  -- On the shrinking interval, replacing the field by its endpoint value costs
+  -- little-o of the endpoint displacement, even when the endpoints reverse order.
+  have herr : (fun τ => ∫ x in c t..c τ, u τ x - u t (c t))
+      =o[nhds t] fun τ => c τ - c t := by
+    refine Asymptotics.IsLittleO.of_bound ?_
+    intro ε hε
+    have hu := hjoint.continuousAt (x := (t, c t))
+    obtain ⟨s, hs, v, hv, hclose⟩ := mem_nhds_prod_iff.mp
+      (hu.preimage_mem_nhds (Metric.ball_mem_nhds _ hε))
+    have hshrink := Filter.tendsto_smallSets_iff.mp
+      (tendsto_const_nhds.uIcc hc.continuousAt.tendsto) v hv
+    filter_upwards [hs, hshrink] with τ hτ hsub
+    rw [Real.norm_eq_abs (c τ - c t)]
+    refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx => ?_
+    have hmem : (τ, x) ∈ s ×ˢ v := ⟨hτ, hsub (Set.uIoc_subset_uIcc hx)⟩
+    rw [← dist_eq_norm]
+    exact (Metric.mem_ball.mp (hclose hmem)).le
+  have hfixed := hasDerivAt_fixed_integral hjoint hut hcont_ut t (c t)
+  have hmain := hfixed.add (hc.const_mul (u t (c t)))
   refine HasDerivAt.of_isLittleO
-    ((Asymptotics.isLittleO_congr ?hf Filter.EventuallyEq.rfl).mp hsum)
-  filter_upwards with τ
-  show ((∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
-    - u t (c t) * (c τ - c t)
-    + ((∫ x in (0 : ℝ)..c t, u τ x) - (∫ x in (0 : ℝ)..c t, u t x)
-    - (τ - t) • (∫ x in (0 : ℝ)..c t, ut t x)))
-    + u t (c t) * (c τ - c t - (τ - t) • c' t)
-    = (∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u t x)
-    - (τ - t) • ((∫ x in (0 : ℝ)..c t, ut t x) + u t (c t) * c' t)
-  simp only [smul_eq_mul]
+    ((hmain.isLittleO.add (herr.trans_isBigO hc.isBigO_sub)).congr_left fun τ => ?_)
+  have hslice := slice_continuous hjoint τ
+  rw [intervalIntegral.integral_sub (hslice.intervalIntegrable _ _) intervalIntegrable_const,
+    intervalIntegral.integral_const,
+    ← intervalIntegral.integral_interval_sub_left (hslice.intervalIntegrable 0 (c τ))
+      (hslice.intervalIntegrable 0 (c t))]
+  simp only [Pi.add_apply, smul_eq_mul]
   ring
 
 /-- Moving-endpoint transport (Leibniz rule), `HasDerivAt` form:
