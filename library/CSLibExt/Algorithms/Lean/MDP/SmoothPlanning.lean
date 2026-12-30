@@ -174,79 +174,28 @@ private theorem expect_pure (x : X) (f : X → ℝ) : expect (PMF.pure x) f = f 
   rw [expect, tsum_eq_single x fun y hy ↦ by rw [PMF.pure_apply_of_ne _ _ hy]; simp,
     PMF.pure_apply_self, ENNReal.toReal_one, one_mul]
 
--- For nonnegative bounded functions the expectation is the real part of an extended sum.
-private theorem expect_eq_toReal {μ : PMF X} {f : X → ℝ} (hf0 : ∀ x, 0 ≤ f x) :
-    expect μ f = (∑' x, μ x * ENNReal.ofReal (f x)).toReal := by
-  rw [expect, ENNReal.tsum_toReal_eq fun x ↦ ENNReal.mul_ne_top (PMF.apply_ne_top μ x)
-    ENNReal.ofReal_ne_top]
-  refine tsum_congr fun x ↦ ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hf0 x)]
-
--- An extended sum of a function bounded by `C` is at most `C`.
-private theorem tsum_mul_ofReal_le {μ : PMF X} {f : X → ℝ} {C : ℝ} (hf : ∀ x, f x ≤ C) :
-    ∑' x, μ x * ENNReal.ofReal (f x) ≤ ENNReal.ofReal C := by
-  calc ∑' x, μ x * ENNReal.ofReal (f x) ≤ ∑' x, μ x * ENNReal.ofReal C :=
-        tsum_le_tsum fun x ↦ by gcongr; exact hf x
-    _ = ENNReal.ofReal C := by rw [ENNReal.tsum_mul_right, μ.tsum_coe, one_mul]
-
--- Expectation under a bind, for a nonnegative bounded function.
-private theorem expect_bind_of_nonneg (μ : PMF X) (ν : X → PMF Y) {f : Y → ℝ} {C : ℝ}
-    (hf0 : ∀ y, 0 ≤ f y) (hfC : ∀ y, f y ≤ C) :
-    expect (μ.bind ν) f = expect μ (fun x ↦ expect (ν x) f) := by
-  rw [expect_eq_toReal hf0, expect_eq_toReal fun x ↦ by
-    rw [expect_eq_toReal hf0]; exact ENNReal.toReal_nonneg]
-  congr 1
-  have hin : ∀ x, ENNReal.ofReal (expect (ν x) f) = ∑' y, ν x y * ENNReal.ofReal (f y) := by
-    intro x
-    rw [expect_eq_toReal hf0, ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
-      (tsum_mul_ofReal_le hfC))]
-  simp_rw [hin, PMF.bind_apply, ← ENNReal.tsum_mul_right]
-  rw [tsum_comm]
-  refine tsum_congr fun x ↦ ?_
-  rw [← ENNReal.tsum_mul_left]
-  exact tsum_congr fun y ↦ by ring
-
 -- Expectation under a bind (Fubini), for a function bounded on the support.
 private theorem expect_bind (μ : PMF X) (ν : X → PMF Y) {f : Y → ℝ} {C : ℝ}
     (hf : ∀ y ∈ (μ.bind ν).support, |f y| ≤ C) :
     expect (μ.bind ν) f = expect μ (fun x ↦ expect (ν x) f) := by
-  -- Clip `f` to `[-C, C]`, which does not change it on the support.
-  set g : Y → ℝ := fun y ↦ max (-C) (min C (f y)) with hg
-  have hfg : ∀ y ∈ (μ.bind ν).support, f y = g y := fun y hy ↦ by
-    have := abs_le.1 (hf y hy)
-    simp only [hg]
-    rw [min_eq_right this.2, max_eq_right this.1]
-  have hC : 0 ≤ C ∨ ∀ y, y ∉ (μ.bind ν).support := by
-    by_cases h : ∃ y, y ∈ (μ.bind ν).support
-    · obtain ⟨y, hy⟩ := h
-      exact Or.inl ((abs_nonneg _).trans (hf y hy))
-    · exact Or.inr fun y hy ↦ h ⟨y, hy⟩
-  rcases hC with hC | hC
-  swap
-  · obtain ⟨y, hy⟩ := (μ.bind ν).support_nonempty
-    exact (hC y hy).elim
-  have hgb : ∀ y, |g y| ≤ C := fun y ↦ by
-    simp only [hg]
-    rw [abs_le]
-    constructor
-    · exact le_max_left _ _
-    · exact max_le (by linarith) (min_le_left _ _)
-  rw [expect_congr hfg]
-  have hinner : ∀ x ∈ μ.support, expect (ν x) f = expect (ν x) g := fun x hx ↦
-    expect_congr fun y hy ↦ hfg y ((PMF.mem_support_bind_iff μ ν y).2 ⟨x, hx, hy⟩)
-  rw [expect_congr (μ := μ) (f := fun x ↦ expect (ν x) f) hinner]
-  -- Shift by `C` to a nonnegative function.
-  have h0 : ∀ y, 0 ≤ g y + C := fun y ↦ by linarith [neg_le_of_abs_le (hgb y)]
-  have h1 : ∀ y, g y + C ≤ 2 * C := fun y ↦ by linarith [le_of_abs_le (hgb y)]
-  have key := expect_bind_of_nonneg μ ν h0 h1
-  have hb : ∀ {ρ : PMF Y}, ∀ y ∈ ρ.support, |g y| ≤ C := fun y _ ↦ hgb y
-  have hc : ∀ {ρ : PMF Y}, ∀ y ∈ ρ.support, |(fun _ ↦ C) y| ≤ |C| := fun _ _ ↦ le_rfl
-  rw [expect_add hb hc, expect_const] at key
-  have hinner2 : ∀ x ∈ μ.support, expect (ν x) (fun y ↦ g y + C) = expect (ν x) g + C :=
-    fun x _ ↦ by rw [expect_add hb hc, expect_const]
-  rw [expect_congr hinner2, expect_add (C := C) (D := |C|)
-    (fun x _ ↦ abs_expect_le hb) (fun x _ ↦ le_rfl), expect_const] at key
-  linarith
+  -- The bound on the output also bounds the payoff on the joint support.
+  let joint : PMF (X × Y) := ⟨fun p ↦ μ p.1 * ν p.1 p.2, by
+    apply CompleteLattice.summable.hasSum_iff.2
+    rw [tsum_prod']
+    simp only [ENNReal.tsum_mul_left, PMF.tsum_coe, mul_one]⟩
+  have hs : Summable (Function.uncurry fun (x : X) (y : Y) ↦ (μ x * ν x y).toReal * f y) := by
+    refine summable_of_bound (μ := joint) (f := fun p ↦ f p.2) (C := C) ?_
+    rintro ⟨x, y⟩ h
+    change μ x * ν x y ≠ 0 at h
+    exact hf y ((PMF.mem_support_bind_iff μ ν y).2 ⟨x, mul_ne_zero_iff.mp h⟩)
+  have hbind (y : Y) : (μ.bind ν y).toReal = ∑' x, (μ x * ν x y).toReal :=
+    ENNReal.tsum_toReal_eq fun x ↦ joint.apply_ne_top (x, y)
+  calc
+    expect (μ.bind ν) f = ∑' y, ∑' x, (μ x * ν x y).toReal * f y := by
+      simp only [expect, hbind, tsum_mul_right]
+    _ = ∑' x, ∑' y, (μ x * ν x y).toReal * f y := hs.tsum_comm
+    _ = expect μ (fun x ↦ expect (ν x) f) := by
+      simp only [expect, ENNReal.toReal_mul, mul_assoc, tsum_mul_left]
 
 -- Expectation under an image law, for a function bounded on the support.
 private theorem expect_map (μ : PMF X) (φ : X → Y) {f : Y → ℝ} {C : ℝ}
