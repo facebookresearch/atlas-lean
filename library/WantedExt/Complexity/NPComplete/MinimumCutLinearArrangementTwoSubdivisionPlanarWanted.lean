@@ -31,6 +31,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarSatDecPolyManyOneRedMinimumCutLinearArrangementTwoSubdivisionPlanar
 
 @[expose] public section
 
@@ -69,40 +70,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction from
+SAT, `satDec_polyManyOneRed_minimumCutLinearArrangementTwoSubdivisionPlanar`, is proved in the
+imported `CSLibExt` module, which also holds `WellFormed` and
+`minimumCutLinearArrangementTwoSubdivisionPlanarDec`.
 -/
-
-/-- Well-formedness of an instance: the parent's (the edge list describes a simple graph on
-`0, ..., n - 1`, and `0 < K`), and the graph is a 2-subdivision and planar. -/
-def WellFormed (i : MinimumCutLinearArrangementInstance) : Prop :=
-  MinimumCutLinearArrangement.WellFormed i ∧
-    IsTwoSubdivision (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-      (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1).IsPlanar
-
-open Classical in
-/-- MINIMUM CUT LINEAR ARRANGEMENT for planar 2-subdivision graphs as a decision problem over
-bitstrings. -/
-noncomputable def minimumCutLinearArrangementTwoSubdivisionPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumCutLinearArrangementInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
-  | none => false
 
 /-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar 2-subdivision graphs belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted minimumCutLinearArrangementTwoSubdivisionPlanar_mem_NP :
     minimumCutLinearArrangementTwoSubdivisionPlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar 2-subdivision graphs.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Monien and Sudborough (1988); ISGCI (gc_675); Garey and
-Johnson (1979), [GT44]. -/
-public theorem_wanted satDec_polyManyOneRed_minimumCutLinearArrangementTwoSubdivisionPlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumCutLinearArrangementTwoSubdivisionPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanar
