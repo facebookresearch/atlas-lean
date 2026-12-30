@@ -90,63 +90,6 @@ section Algebra
 variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
   [Algebra R S] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
 
-private theorem subsingleton_kaehler_of_surjective
-    (h : Function.Surjective (KaehlerDifferential.mapBaseChange R S T)) :
-    Subsingleton Ω[T⁄S] := by
-  have hex := KaehlerDifferential.exact_mapBaseChange_map R S T
-  have hsurj := KaehlerDifferential.map_surjective R S T
-  refine ⟨fun a b => ?_⟩
-  obtain ⟨a', rfl⟩ := hsurj a
-  obtain ⟨b', rfl⟩ := hsurj b
-  have ha : KaehlerDifferential.map R S T T a' = 0 := by
-    obtain ⟨x, rfl⟩ := h a'
-    exact hex.apply_apply_eq_zero x
-  have hb : KaehlerDifferential.map R S T T b' = 0 := by
-    obtain ⟨x, rfl⟩ := h b'
-    exact hex.apply_apply_eq_zero x
-  rw [ha, hb]
-
-private theorem formallyEtale_of_formallySmooth_of_bijective [Algebra.FormallySmooth R T]
-    (h : Function.Bijective (KaehlerDifferential.mapBaseChange R S T)) :
-    Algebra.FormallyEtale S T := by
-  have hΩ : Subsingleton Ω[T⁄S] := subsingleton_kaehler_of_surjective h.2
-  have : Algebra.FormallyUnramified S T := ⟨hΩ⟩
-  have hδ : ∀ x, Algebra.H1Cotangent.δ R S T x = 0 := by
-    intro x
-    have hex := Algebra.H1Cotangent.exact_δ_mapBaseChange R S T
-    have hmem : Algebra.H1Cotangent.δ R S T x ∈
-        LinearMap.ker (KaehlerDifferential.mapBaseChange R S T) := by
-      rw [LinearMap.mem_ker]
-      exact hex.apply_apply_eq_zero x
-    rwa [LinearMap.ker_eq_bot.mpr h.1, Submodule.mem_bot] at hmem
-  have hH1 : Subsingleton (Algebra.H1Cotangent S T) := by
-    refine ⟨fun a b => ?_⟩
-    have hex := Algebra.H1Cotangent.exact_map_δ R S T
-    have ha : a ∈ Set.range (Algebra.H1Cotangent.map R S T T) := (hex a).mp (hδ a)
-    have hb : b ∈ Set.range (Algebra.H1Cotangent.map R S T T) := (hex b).mp (hδ b)
-    obtain ⟨a', rfl⟩ := ha
-    obtain ⟨b', rfl⟩ := hb
-    rw [Subsingleton.elim a' b']
-  have : Module.Projective T Ω[T⁄S] := Module.Projective.of_free
-  have : Algebra.FormallySmooth S T := ⟨inferInstance, hH1⟩
-  exact Algebra.FormallyEtale.of_formallyUnramified_and_formallySmooth
-
-private theorem mapBaseChange_surjective_of_formallyUnramified
-    [Algebra.FormallyUnramified S T] :
-    Function.Surjective (KaehlerDifferential.mapBaseChange R S T) := by
-  intro y
-  have hex := KaehlerDifferential.exact_mapBaseChange_map R S T
-  have hy : KaehlerDifferential.map R S T T y = 0 := Subsingleton.elim _ _
-  exact (hex y).mp hy
-
-private theorem bijective_of_surjective_of_finrank_eq {A : Type*} [CommRing A] [Nontrivial A]
-    {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
-    [Module.Free A M] [Module.Finite A M] [Module.Free A N] [Module.Finite A N]
-    (f : M →ₗ[A] N) (hf : Function.Surjective f)
-    (hrank : Module.finrank A M = Module.finrank A N) : Function.Bijective f := by
-  obtain ⟨e⟩ := FiniteDimensional.nonempty_linearEquiv_of_finrank_eq hrank
-  exact OrzechProperty.bijective_of_surjective_of_injective e.toLinearMap f e.injective hf
-
 private theorem etale_of_formallyUnramified_of_isStandardSmoothOfRelativeDimension (n : ℕ)
     [Algebra.IsStandardSmoothOfRelativeDimension n R S]
     [Algebra.IsStandardSmoothOfRelativeDimension n R T]
@@ -156,12 +99,9 @@ private theorem etale_of_formallyUnramified_of_isStandardSmoothOfRelativeDimensi
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
   have : Algebra.IsStandardSmooth R T :=
     Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
-  have : Algebra.FormallyEtale S T := by
-    refine formallyEtale_of_formallySmooth_of_bijective (R := R) ?_
-    have hsurj := mapBaseChange_surjective_of_formallyUnramified (R := R) (S := S) (T := T)
+  have hinj : Function.Injective (KaehlerDifferential.mapBaseChange R S T) := by
     cases subsingleton_or_nontrivial T with
-    | inl hT =>
-        exact ⟨fun a b _ => Subsingleton.elim _ _, hsurj⟩
+    | inl hT => exact fun _ _ _ => Subsingleton.elim _ _
     | inr hT =>
         have : Nontrivial S := (algebraMap S T).domain_nontrivial
         have hS : Module.rank S Ω[S⁄R] = n :=
@@ -170,8 +110,16 @@ private theorem etale_of_formallyUnramified_of_isStandardSmoothOfRelativeDimensi
           Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential n
         have hSf : Module.finrank S Ω[S⁄R] = n := Module.finrank_eq_of_rank_eq hS
         have hTf : Module.finrank T Ω[T⁄R] = n := Module.finrank_eq_of_rank_eq hTr
-        exact bijective_of_surjective_of_finrank_eq _ hsurj
-          (by rw [Module.finrank_baseChange, hSf, hTf])
+        have hsurj := (LinearMap.surjective_iff_eq_zero_of_exact
+          (KaehlerDifferential.exact_mapBaseChange_map R S T)).mpr (Subsingleton.elim _ _)
+        exact (OrzechProperty.bijective_of_surjective_of_finrank_le _ hsurj
+          (by rw [Module.finrank_baseChange, hSf, hTf])).injective
+  have : Algebra.FormallyEtale S T := by
+    refine ⟨inferInstance, ?_⟩
+    have hδ := (LinearMap.injective_iff_eq_zero_of_exact
+      (Algebra.H1Cotangent.exact_δ_mapBaseChange R S T)).mp hinj
+    exact ((LinearMap.surjective_iff_eq_zero_of_exact
+      (Algebra.H1Cotangent.exact_map_δ R S T)).mpr hδ).subsingleton
   have : Algebra.FinitePresentation S T :=
     Algebra.FinitePresentation.of_restrict_scalars_finitePresentation R S T
   exact Algebra.Etale.mk
@@ -637,33 +585,45 @@ private noncomputable abbrev augAug (G : RelativeGroupLaw R f) (B₁ : CommRingC
 private theorem augAug_surjective : Function.Surjective (augAug G B₁ ι hιf hιe) := fun r =>
   ⟨algebraMap R _ r, (augAug G B₁ ι hιf hιe).commutes r⟩
 
+omit [IsOpenImmersion ι] in
+/-- For a relative group law over a commutative ring `R` and a map `ι : Spec B₁ ⟶ A`
+respecting the structure map of the commutative `R`-algebra `B₁`, let `t` be the structure
+map of a commutative `R`-algebra `T`. If two `R`-algebra maps `B₁ → T` give points `x, y`
+over `t` via `ι`, their tensor pairing pulls the universal product back to `x` times `y`. -/
+private theorem tensorPair_universalMul {T : CommRingCat.{u}} [alg : Algebra R T]
+    {t : Spec T ⟶ Spec (CommRingCat.of R)} (ht : Spec.map (CommRingCat.ofHom (algebraMap R T)) = t)
+    (p q : (B₁ : Type u) →ₐ[R] T) (x y : Over.mk t ⟶ Over.mk f)
+    (hx : Spec.map (CommRingCat.ofHom p.toRingHom) ≫ ι = x.left)
+    (hy : Spec.map (CommRingCat.ofHom q.toRingHom) ≫ ι = y.left) :
+    Spec.map (CommRingCat.ofHom (tensorPair p q).toRingHom) ≫ universalMul G B₁ ι hιf =
+      (G.mul t x y).left := by
+  set ψ := tensorPair p q
+  have hτ : Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ tensorStruct (R := R) B₁ = t := by
+    rw [tensorStruct, ← Spec.map_comp, ← ht]
+    exact congrArg Spec.map (CommRingCat.hom_ext ψ.comp_algebraMap)
+  have hξ (ρ : (B₁ : Type u) →ₐ[R] ((B₁ : Type u) ⊗[R] B₁)) (z : Over.mk t ⟶ Over.mk f)
+      {r : (B₁ : Type u) →ₐ[R] T} (hρ : ψ.comp ρ = r)
+      (hz : Spec.map (CommRingCat.ofHom r.toRingHom) ≫ ι = z.left) :
+      Over.homMk (U := Over.mk t) (V := Over.mk (tensorStruct (R := R) B₁))
+        (Spec.map (CommRingCat.ofHom ψ.toRingHom)) hτ ≫ tensorPoint B₁ ι hιf ρ = z := by
+    apply Over.OverMorphism.ext
+    simp only [Over.comp_left, Over.homMk_left, tensorPoint, ← Category.assoc, ← Spec.map_comp]
+    rw [← hρ] at hz
+    exact hz
+  have h := G.mul_natural (tensorStruct (R := R) B₁) t
+    (Spec.map (CommRingCat.ofHom ψ.toRingHom)) hτ
+    (tensorPoint B₁ ι hιf includeLeft) (tensorPoint B₁ ι hιf includeRight)
+  rw [hξ includeLeft x (lift_comp_includeLeft _ _ _) hx,
+    hξ includeRight y (lift_comp_includeRight' _ _ _) hy] at h
+  exact congrArg (fun x => x.left) h
+
 private theorem universalMul_aug :
     Spec.map (CommRingCat.ofHom (augAug G B₁ ι hιf hιe).toRingHom)
       ≫ universalMul G B₁ ι hιf = G.unitSection := by
-  set εε := augAug G B₁ ι hιf hιe
-  have hτ0 : Spec.map (CommRingCat.ofHom εε.toRingHom) ≫ tensorStruct (R := R) B₁
-      = 𝟙 (Spec (CommRingCat.of R)) := by
-    rw [tensorStruct, ← Spec.map_comp, ← Spec.map_id]
-    exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext εε.commutes))
-  have hξ : ∀ (ρ : (B₁ : Type u) →ₐ[R] ((B₁ : Type u) ⊗[R] B₁)),
-      εε.comp ρ = aug G B₁ ι hιf hιe →
-      Over.homMk (U := Over.mk (𝟙 (Spec (CommRingCat.of R))))
-          (V := Over.mk (tensorStruct (R := R) B₁))
-          (Spec.map (CommRingCat.ofHom εε.toRingHom)) hτ0 ≫ tensorPoint B₁ ι hιf ρ =
-        G.one (𝟙 _) := fun ρ hρ => Over.OverMorphism.ext <| by
-    simp only [Over.comp_left, Over.homMk_left, tensorPoint, ← Category.assoc,
-      ← Spec.map_comp]
-    change _ = G.unitSection
-    rw [← map_aug G B₁ ι hιf hιe]
-    congr 2
-    exact CommRingCat.hom_ext (RingHom.ext fun b =>
-      (DFunLike.congr_fun (congrArg AlgHom.toRingHom hρ) b :))
-  have h := G.mul_natural (tensorStruct (R := R) B₁) (𝟙 _)
-    (Spec.map (CommRingCat.ofHom εε.toRingHom)) hτ0
-    (tensorPoint B₁ ι hιf includeLeft) (tensorPoint B₁ ι hιf includeRight)
-  rw [hξ includeLeft (Algebra.TensorProduct.lift_comp_includeLeft _ _ _),
-    hξ includeRight (Algebra.TensorProduct.lift_comp_includeRight' _ _ _), G.one_mul] at h
-  exact congrArg (fun x => x.left) h
+  have h := tensorPair_universalMul G B₁ ι hιf (T := CommRingCat.of R) (Spec.map_id _)
+    _ _ (G.one (𝟙 _)) (G.one (𝟙 _)) (map_aug G B₁ ι hιf hιe) (map_aug G B₁ ι hιf hιe)
+  rw [G.one_mul] at h
+  exact h
 
 private theorem range_truncMul_subset :
     Set.range (Spec.map (CommRingCat.ofHom
@@ -749,31 +709,12 @@ private theorem mul_eq_tensorPair_universalMul
           (kerAlg G B₁ ι hιf hιe φ hsurj hker t htR' x hx)
           (kerAlg G B₁ ι hιf hιe φ hsurj hker t htR' y hy)).toRingHom)
         ≫ universalMul G B₁ ι hιf := by
-  set ψ := tensorPair (kerAlg G B₁ ι hιf hιe φ hsurj hker t htR' x hx)
-    (kerAlg G B₁ ι hιf hιe φ hsurj hker t htR' y hy)
-  have hτ : Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ tensorStruct (R := R) B₁ = t := by
-    rw [tensorStruct, ← Spec.map_comp, ← Spec.map_preimage t]
-    congr 1
-    refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
-    exact (ψ.commutes r).trans (DFunLike.congr_fun htR' r)
-  have hξ : ∀ (ρ : (B₁ : Type u) →ₐ[R] ((B₁ : Type u) ⊗[R] B₁)) (z : Over.mk t ⟶ Over.mk f)
-      (hz : IsKerElt G φ t z),
-      ψ.comp ρ = kerAlg G B₁ ι hιf hιe φ hsurj hker t htR' z hz →
-      Over.homMk (U := Over.mk t) (V := Over.mk (tensorStruct (R := R) B₁))
-          (Spec.map (CommRingCat.ofHom ψ.toRingHom)) hτ ≫ tensorPoint B₁ ι hιf ρ = z :=
-    fun ρ z hz hρ => by
-    apply Over.OverMorphism.ext
-    simp only [Over.comp_left, Over.homMk_left, tensorPoint, ← Category.assoc,
-      ← Spec.map_comp]
-    rw [← map_kerRing G B₁ ι hιe φ hsurj hker t z hz]
-    congr 2
-    exact CommRingCat.hom_ext (RingHom.ext fun b => (DFunLike.congr_fun hρ b).trans rfl)
-  have h := G.mul_natural (tensorStruct (R := R) B₁) t
-    (Spec.map (CommRingCat.ofHom ψ.toRingHom)) hτ
-    (tensorPoint B₁ ι hιf includeLeft) (tensorPoint B₁ ι hιf includeRight)
-  rw [hξ includeLeft x hx (Algebra.TensorProduct.lift_comp_includeLeft _ _ _),
-    hξ includeRight y hy (Algebra.TensorProduct.lift_comp_includeRight' _ _ _)] at h
-  exact (congrArg (fun x => x.left) h).symm
+  symm
+  refine tensorPair_universalMul G B₁ ι hιf ?_ _ _ x y ?_ ?_
+  · rw [htR']
+    exact Spec.map_preimage t
+  · exact map_kerRing G B₁ ι hιe φ hsurj hker t x hx
+  · exact map_kerRing G B₁ ι hιe φ hsurj hker t y hy
 
 private theorem kerAlg_val_eq {k k' : Over.mk t ⟶ Over.mk f}
     (hk : IsKerElt G φ t k) (hk' : IsKerElt G φ t k') (h : k = k') (b : B₁) :
