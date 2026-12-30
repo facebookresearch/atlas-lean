@@ -52,10 +52,10 @@ $$
 with $\inf \emptyset = +\infty$ and $I_{\mathrm{MDP}}(Z) := +\infty$ for $Z \in C([0, T], \mathcal{S}_{-r}) \setminus C([0, T], \mathcal{S}_{-w})$ (Theorem 3.2). If in addition $\bar{D}(x, \mu) > 0$ for all $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$, then
 
 $$
-I_{\mathrm{MDP}}(Z) = \frac{1}{2} \int_0^T \sup_{\varphi} \frac{\langle \dot{Z}_t - \bar{L}^*_{\bar{\mu}_t} Z_t, \varphi \rangle^2}{\mathbb{E}\bigl[\bar{D}(\bar{X}_t, \bar{\mu}_t)\, |\varphi'(\bar{X}_t)|^2\bigr]}\, dt,
+I_{\mathrm{MDP}}(Z) = \frac{1}{4} \int_0^T \sup_{\varphi} \frac{\langle \dot{Z}_t - \bar{L}^*_{\bar{\mu}_t} Z_t, \varphi \rangle^2}{\mathbb{E}\bigl[\bar{D}(\bar{X}_t, \bar{\mu}_t)\, |\varphi'(\bar{X}_t)|^2\bigr]}\, dt,
 $$
 
-the supremum over $\varphi \in C^\infty_c(\mathbb{R})$ with $\mathbb{E}[\bar{D}(\bar{X}_t, \bar{\mu}_t)|\varphi'(\bar{X}_t)|^2] \ne 0$, when $Z_0 = 0$, $Z$ is absolutely continuous in the sense of Dawson–Gärtner (Definition 4.1 of the source), and $Z \in C([0, T], \mathcal{S}_{-w})$, and $I_{\mathrm{MDP}}(Z) = +\infty$ otherwise; here $\dot{Z}$ is the time derivative of $Z$ in the sense of distributions and $\bar{L}^*_\nu : \mathcal{S}_{-w} \to \mathcal{S}_{-(w+2)}$ is the adjoint of $\bar{L}_\nu$ (Proposition 4.3, Equation (39)).
+the supremum over $\varphi \in C^\infty_c(\mathbb{R})$ with $\mathbb{E}[\bar{D}(\bar{X}_t, \bar{\mu}_t)|\varphi'(\bar{X}_t)|^2] \ne 0$, when $Z_0 = 0$, $Z$ is absolutely continuous in the sense of Dawson–Gärtner (Definition 4.1 of the source), and $Z \in C([0, T], \mathcal{S}_{-w})$, and $I_{\mathrm{MDP}}(Z) = +\infty$ otherwise; here $\dot{Z}$ is the time derivative of $Z$ in the sense of distributions and $\bar{L}^*_\nu : \mathcal{S}_{-w} \to \mathcal{S}_{-(w+2)}$ is the adjoint of $\bar{L}_\nu$ (Proposition 4.3, Equation (39)). The factor is $\frac{1}{4}$, not $\frac{1}{2}$, because $2\bar{D}$, not $\bar{D}$, is the squared diffusion coefficient of $\bar{X}$.
 
 ## Depends on
 
