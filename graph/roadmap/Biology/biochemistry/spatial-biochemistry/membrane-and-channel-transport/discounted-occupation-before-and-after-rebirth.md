@@ -24,26 +24,33 @@ against the law of the indicated process started at $x$. The first integral
 uses only times before killing, so no value of $f$ at the cemetery point
 is needed.
 
-## Expansion
-
-Specify the two copies of the half-line, the test functions with separate
-limits at infinity and the laws of the two processes. Set up measurable
-path integrals on the corresponding time intervals and justify their
-integrability using the exponential discount.
-
 ## Depends on
 
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 - [Snapping out Brownian motion](snapping-out-brownian-motion.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [Continuous maps tending to zero at infinity](../../../../Topology/function-spaces/continuous-functions-vanishing-at-infinity/continuous-maps-tending-to-zero-at-infinity.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [An integrable function](../../../../MeasureTheory/integration/bochner-integration-and-integrability/bochner-integrability/an-integrable-function.md)
 - [Integration factors through the L¹ class](../../../../MeasureTheory/integration/bochner-integration-and-integrability/the-bochner-integral-via-l/integration-factors-through-the-l-class.md)
 
 ## Proof depends on
 
+- [Continuity out of a disjoint union](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/continuity-out-of-a-disjoint-union.md)
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Pointwise limits of measurable functions are measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable-of-tendsto-metrizable.md)
+- [Strict comparison of measurable maps](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/small-ball-derivatives-of-radon-measures/measurable-strict-comparison.md)
+- [Measurability of a constant indicator](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/constant-indicator.md)
+- [Measurability of a nonnegative parameter integral](../../../../Analysis/harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/measurability-of-a-nonnegative-parameter-integral.md)
 - [Integrability of a decaying exponential on a half-line](../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integrability-of-a-decaying-exponential-on-a-half-line.md)
+- [Integral of a decaying exponential on a half-line](../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-exponential-on-a-half-line.md)
+- [A global big-O bound preserves integrability](../../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-by-global-norm-comparison/a-global-big-o-bound-preserves-integrability.md)
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Constant functions are integrable on a finite measure space](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integrable-const.md)
 
 ## Sources
 
