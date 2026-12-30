@@ -18,7 +18,7 @@ the intersection over the primes of $A$ of height one, which is $K$ if there are
 
 ## Proof depends on
 
-- [Primes containing the generator of a simple extension inside the fraction field](primes-containing-the-generator-of-a-simple-extension.md)
+- [Height above a generator in a simple birational extension](height-above-a-generator-in-a-simple-birational-extension.md)
 - [Valuation rings are integrally closed](../../../valuation-rings/discrete-valuation-rings/valuation-ring-integrally-closed.md)
 - [Equivalent conditions for a Noetherian local domain to be a DVR](../../../valuation-rings/discrete-valuation-rings/dimension-one-characterizations.md)
 - [No subring lies strictly between a DVR and its fraction field](../../../valuation-rings/quotients-and-finite-algebras-of-dvrs/exists-algebra-map-eq-of-mem-subring-of.md)

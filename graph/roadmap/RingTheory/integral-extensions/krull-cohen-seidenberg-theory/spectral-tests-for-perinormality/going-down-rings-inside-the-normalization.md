@@ -21,7 +21,7 @@ Conversely, if the contraction for a ring $T$ between $A$ and $K$ is a bijection
 
 ## Proof depends on
 
-- [Primes containing the generator of a simple extension inside the fraction field](primes-containing-the-generator-of-a-simple-extension.md)
+- [Height above a generator in a simple birational extension](height-above-a-generator-in-a-simple-birational-extension.md)
 - [Valuation rings are integrally closed](../../../valuation-rings/discrete-valuation-rings/valuation-ring-integrally-closed.md)
 - [Lying over for injective integral ring maps](../lying-over.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
