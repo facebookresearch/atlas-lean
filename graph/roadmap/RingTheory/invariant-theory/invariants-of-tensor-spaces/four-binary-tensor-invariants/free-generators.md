@@ -60,10 +60,14 @@ The middle monomials in both quadratic bases are unscaled.
 
 - The Hilbert series in (2), p. 1, is $1/((1-s^2)(1-s^4)^2(1-s^6))$, the series of a polynomial ring on generators of the indicated degrees.
 - The rank-four [Jacobian matrix of a regular function](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/jacobian.md) for $(H,L,M,D_{xt})$ certifies algebraic independence, as explained just before (19) on p. 2.
+- [The coefficient determinant of a binary biquadratic under substitution](determinant-of-a-binary-biquadratic-under-substitution.md) applies after taking the determinant in $y,z$.
+- The alternating form on $\mathbb C^2$ is preserved by $\mathrm{SL}_2$. The [Kronecker product of matrices](../../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/kronecker.md) of two determinant-one binary changes of basis has determinant one.
+- [A nonzero Jacobian on the complementary-coordinate slice](jacobian-on-the-complementary-coordinate-slice.md) tests independence after restricting to $a_0=a_{15}=u$, $a_3=a_{12}=v$, $a_5=a_{10}=w$, $a_6=a_9=z$, with all other coordinates zero. Every polynomial relation survives restriction.
+- A graded inclusion of complex vector spaces with finite-dimensional homogeneous pieces and equal Hilbert series is an equality in each degree.
 
 ## Expansion
 
-Formalize the four polynomials with the displayed coordinate conventions and show that substitution of these generators gives an isomorphism onto the invariant ring.
+Check the coordinate orders and Hilbert series against the source. Express $2H$ by contraction with four alternating forms, check both flattenings and apply the biquadratic determinant rule to $D_{xt}$. Restrict to the complementary-coordinate slice and compare the graded dimensions only after proving independence.
 
 ## Sources
 

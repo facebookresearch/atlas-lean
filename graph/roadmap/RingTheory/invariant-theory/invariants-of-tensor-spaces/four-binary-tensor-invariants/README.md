@@ -2,6 +2,8 @@
 
 For the tensor product of four two-dimensional complex spaces, independent determinant-one changes of basis leave a polynomial ring of invariants. Its four generators can be written in the sixteen tensor coordinates.
 
+- [The coefficient determinant of a binary biquadratic under substitution](determinant-of-a-binary-biquadratic-under-substitution.md)
+- [A nonzero Jacobian on the complementary-coordinate slice](jacobian-on-the-complementary-coordinate-slice.md)
 - [Four free generators for the invariants of a fourfold binary tensor](free-generators.md)
 
 ## Sources
