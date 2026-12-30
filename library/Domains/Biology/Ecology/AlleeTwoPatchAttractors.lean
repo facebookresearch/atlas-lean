@@ -185,6 +185,8 @@ private theorem half_right {φ φ' N : ℝ → ℝ} {x t : ℝ} (hxt : x < t)
           linarith
       rw [← h3] at h5
       exact (mul_pos_iff_of_pos_left hs).1 h5
+    have hlind : ∀ u, HasDerivAt (fun u => 1 - c * (u - x)) (-c) u := fun u => by
+      simpa using (((hasDerivAt_id u).sub_const x).const_mul c).const_sub 1
     have hmono' : MonotoneOn (fun u => φ' x - (1 - c * (u - x)) * φ' u + c * (φ u - φ x))
         (Icc x t) := by
       refine monoOn_Icc (g' := fun u => φ' u * (2 * c - (1 - c * (u - x)) * N u)) ?_ ?_ ?_
@@ -192,9 +194,7 @@ private theorem half_right {φ φ' N : ℝ → ℝ} {x t : ℝ} (hxt : x < t)
       · intro u hu
         have hu1 : u ∈ Icc x t := Ioo_subset_Icc_self hu
         have hu2 : u ∈ Ico x t := ⟨hu.1.le, hu.2⟩
-        have e1 : HasDerivAt (fun u => 1 - c * (u - x)) (-c) u := by
-          have := (((hasDerivAt_id u).sub_const x).const_mul c).const_sub 1
-          simpa using this
+        have e1 := hlind u
         have e2 := ((e1.mul (h2 u hu2)).const_sub (φ' x)).add
           (((h1 u hu1).sub_const (φ x)).const_mul c)
         refine e2.congr_deriv ?_
@@ -221,9 +221,7 @@ private theorem half_right {φ φ' N : ℝ → ℝ} {x t : ℝ} (hxt : x < t)
       · fun_prop
       · intro u hu
         have hu1 : u ∈ Icc x t := Ioo_subset_Icc_self hu
-        have e1 : HasDerivAt (fun u => 1 - c * (u - x)) (-c) u := by
-          have := (((hasDerivAt_id u).sub_const x).const_mul c).const_sub 1
-          simpa using this
+        have e1 := hlind u
         have e3 : HasDerivAt (fun u => φ' x * (u - x)) (φ' x) u := by
           have := ((hasDerivAt_id u).sub_const x).const_mul (φ' x)
           simpa using this
@@ -271,6 +269,13 @@ private theorem half_left {φ φ' N : ℝ → ℝ} {x t : ℝ} (hxt : t < x)
 /-- The density of the hyperbolic metric of the interval `(a, b)`. -/
 private def rho (a b x : ℝ) : ℝ := 1 / (x - a) + 1 / (b - x)
 
+/-- The bound `(1 - s * h) * q ≤ p * h` divided by `h * q`, for `h > 0` and `q > 0`. -/
+private theorem one_div_sub_le {h q s p : ℝ} (hh : 0 < h) (hq : 0 < q)
+    (hb : (1 - s * h) * q ≤ p * h) : 1 / h - s ≤ p * (1 / q) := by
+  rw [mul_one_div, le_div_iff₀ hq, show (1 / h - s) * q = (1 - s * h) * q / h by field_simp,
+    div_le_iff₀ hh]
+  exact hb
+
 private theorem branch_pos {φ φ' N : ℝ → ℝ} {α x β : ℝ} (hx : x ∈ Ioo α β)
     (d1 : ∀ u ∈ Icc α β, HasDerivAt φ (φ' u) u)
     (d2 : ∀ u ∈ Ioo α β, HasDerivAt φ' (φ' u * N u) u)
@@ -294,20 +299,9 @@ private theorem branch_pos {φ φ' N : ℝ → ℝ} {α x β : ℝ} (hx : x ∈ 
   have hb : 0 < β - x := sub_pos.2 hx.2
   have hp : 0 < φ x - φ α := sub_pos.2 hα
   have hq : 0 < φ β - φ x := sub_pos.2 hβ
-  have e1 : 1 / (β - x) - N x / 2 ≤ φ' x * (1 / (φ β - φ x)) := by
-    rw [mul_one_div, le_div_iff₀ hq]
-    have : (1 / (β - x) - N x / 2) * (φ β - φ x)
-        = ((1 - N x / 2 * (β - x)) * (φ β - φ x)) / (β - x) := by
-      field_simp
-    rw [this, div_le_iff₀ hb]
-    exact hr
-  have e2 : 1 / (x - α) + N x / 2 ≤ φ' x * (1 / (φ x - φ α)) := by
-    rw [mul_one_div, le_div_iff₀ hp]
-    have : (1 / (x - α) + N x / 2) * (φ x - φ α)
-        = ((1 + N x / 2 * (x - α)) * (φ x - φ α)) / (x - α) := by
-      field_simp
-    rw [this, div_le_iff₀ ha]
-    exact hl
+  have e1 : 1 / (β - x) - N x / 2 ≤ φ' x * (1 / (φ β - φ x)) := one_div_sub_le hb hq hr
+  have e2 : 1 / (x - α) - -(N x / 2) ≤ φ' x * (1 / (φ x - φ α)) :=
+    one_div_sub_le ha hp (by linarith)
   unfold rho
   linarith
 
@@ -469,12 +463,8 @@ private theorem comp_step (H : UMap f f' N D M) {Z : Set ℝ} (hZ : IsOpen Z)
       ⟨h0α.trans hu.1.le, hu.2.le.trans hβD⟩ hu.1
     have m2 : f u < f β := H.mono ⟨h0α.trans hu.1.le, hu.2.le.trans hβD⟩
       ⟨h0α.trans hαβ.le, hβD⟩ hu.2
-    have ha : f α = a := hαe.resolve_right fun h => by
-      rw [h] at m1
-      exact lt_asymm m1 hfu.2
-    have hb : f β = b := hβe.resolve_left fun h => by
-      rw [h] at m2
-      exact lt_asymm m2 hfu.1
+    have ha : f α = a := hαe.resolve_right fun h => lt_asymm hfu.2 (h.symm.trans_lt m1)
+    have hb : f β = b := hβe.resolve_left fun h => lt_asymm hfu.1 (m2.trans_eq h)
     have hp : ∀ v ∈ Ioo α β, 0 < f' v := fun v hv =>
       H.pos v (h0α.trans hv.1.le) (hv.2.trans_le hβD)
     rw [abs_of_pos (hp u hu), ← ha, ← hb]
@@ -488,12 +478,8 @@ private theorem comp_step (H : UMap f f' N D M) {Z : Set ℝ} (hZ : IsOpen Z)
       exact hD ⟨h, hβD⟩
     have m1 : f u < f α := H.anti hDα (hDα.trans hu.1.le) hu.1
     have m2 : f β < f u := H.anti (hDα.trans hu.1.le) (hDα.trans hαβ.le) hu.2
-    have ha : f α = b := hαe.resolve_left fun h => by
-      rw [h] at m1
-      exact lt_asymm m1 hfu.1
-    have hb : f β = a := hβe.resolve_right fun h => by
-      rw [h] at m2
-      exact lt_asymm m2 hfu.2
+    have ha : f α = b := hαe.resolve_left fun h => lt_asymm hfu.1 (m1.trans_eq h)
+    have hb : f β = a := hβe.resolve_right fun h => lt_asymm hfu.2 (h.symm.trans_lt m2)
     have hp : ∀ v ∈ Ioo α β, f' v < 0 := fun v hv => H.neg v (hDα.trans_lt hv.1)
     have := branch_pos (φ := fun v => -f v) (φ' := fun v => -f' v) (N := N) hu
       (fun v _ => (H.der v).neg)
@@ -597,6 +583,16 @@ private theorem hasDerivAt_hcoord {a b x : ℝ} (hx : x ∈ Ioo a b) :
 private theorem rho_pos {a b x : ℝ} (hx : x ∈ Ioo a b) : 0 < rho a b x :=
   add_pos (one_div_pos.2 (sub_pos.2 hx.1)) (one_div_pos.2 (sub_pos.2 hx.2))
 
+/-- If `x` is at distance at least `ε > 0` from both ends of `(a, b)`, then
+`rho a b x ≤ 2 / ε`. -/
+private theorem rho_le_two_div {a b ε x : ℝ} (hε : 0 < ε) (h1 : a + ε ≤ x) (h2 : x ≤ b - ε) :
+    rho a b x ≤ 2 / ε := by
+  have e1 : 1 / (x - a) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
+  have e2 : 1 / (b - x) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
+  unfold rho
+  rw [show 2 / ε = 1 / ε + 1 / ε by ring]
+  linarith
+
 private theorem hcoord_expand {F : ℝ → ℝ} (hF : Differentiable ℝ F) {α β a b ξ ζ : ℝ}
     (hm : ∀ u ∈ Ioo α β, F u ∈ Ioo a b)
     (hr : ∀ u ∈ Ioo α β, rho α β u ≤ |deriv F u| * rho a b (F u))
@@ -654,16 +650,13 @@ private theorem hcoord_upper {a b ε w w' : ℝ} (hε : 0 < ε) (h1 : a + ε ≤
   have key : ∀ w w' : ℝ, a + ε ≤ w → w ≤ b - ε → a + ε ≤ w' → w' ≤ b - ε →
       hcoord a b w - hcoord a b w' ≤ 2 * |w - w'| / ε := by
     intro w w' h1 h2 h1' h2'
-    have g1 := log_sub_log_le (x := w' - a) (y := w - a) (by linarith) (by linarith)
-    have g2 := log_sub_log_le (x := b - w) (y := b - w') (by linarith) (by linarith)
-    have g3 : (w - a - (w' - a)) / (w' - a) ≤ |w - w'| / ε := by
-      refine div_le_div₀ (abs_nonneg _) ?_ hε (by linarith)
-      rw [show w - a - (w' - a) = w - w' by ring]
-      exact le_abs_self _
-    have g4 : (b - w' - (b - w)) / (b - w) ≤ |w - w'| / ε := by
-      refine div_le_div₀ (abs_nonneg _) ?_ hε (by linarith)
-      rw [show b - w' - (b - w) = w - w' by ring]
-      exact le_abs_self _
+    have g : ∀ x y, ε ≤ x → 0 < y → Real.log y - Real.log x ≤ |y - x| / ε := fun x y hx hy =>
+      (log_sub_log_le (hε.trans_le hx) hy).trans
+        (div_le_div₀ (abs_nonneg _) (le_abs_self _) hε hx)
+    have g1 := g (w' - a) (w - a) (by linarith) (by linarith)
+    have g2 := g (b - w) (b - w') (by linarith) (by linarith)
+    rw [sub_sub_sub_cancel_right] at g1
+    rw [sub_sub_sub_cancel_left] at g2
     unfold hcoord
     have e5 : 2 * |w - w'| / ε = |w - w'| / ε + |w - w'| / ε := by ring
     rw [e5]
@@ -702,6 +695,14 @@ private theorem margin (G : Gap f M O ε) {a b w : ℝ} (hC : IsComp O a b) (hw 
   rw [abs_of_pos (sub_pos.2 hw.1)] at g1
   rw [abs_of_neg (sub_neg.2 hw.2)] at g2
   constructor <;> linarith
+
+/-- For a map `f` with the shape `UMap` and a set `O` with the gap `ε` (so `M > 0` and `ε > 0`), the
+factor `1 - exp (-(2 * M / ε))` is nonnegative. -/
+private theorem one_sub_exp_nonneg (G : Gap f M O ε) (H : UMap f f' N D M) :
+    0 ≤ 1 - Real.exp (-(2 * M / ε)) := by
+  have h1 := H.posM
+  have h2 := G.pos
+  exact sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity)))
 
 private theorem comp_facts (G : Gap f M O ε) (H : UMap f f' N D M) {T : ℕ} {α β : ℝ}
     (hC : IsComp (Zs f M O T) α β) :
@@ -765,22 +766,13 @@ private theorem comp_facts (G : Gap f M O ε) (H : UMap f f' N D M) {T : ℕ} {�
     · exact key ξ hξ ζ hζ h
     · subst h
       simp only [sub_self, abs_zero, mul_zero, le_refl, true_and]
-      have hM : 0 < M := H.posM
-      have : Real.exp (-(2 * M / ε)) ≤ 1 := Real.exp_le_one_iff.2 (by
-        have : 0 < 2 * M / ε := by positivity
-        linarith)
-      exact mul_nonneg (by linarith) hαβ.le
+      exact mul_nonneg (G.one_sub_exp_nonneg H) hαβ.le
     · have := key ζ hζ ξ hξ h
       rwa [abs_sub_comm ζ ξ, abs_sub_comm (f^[T] ζ)] at this
   · intro ξ hξ
     have h1 := hr ξ hξ.1
     obtain ⟨m1, m2⟩ := hmar ξ hξ
-    have h2 : rho a b (f^[T] ξ) ≤ 2 / ε := by
-      have e1 : 1 / (f^[T] ξ - a) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
-      have e2 : 1 / (b - f^[T] ξ) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
-      unfold rho
-      rw [show 2 / ε = 1 / ε + 1 / ε by ring]
-      linarith
+    have h2 := rho_le_two_div hε m1 m2
     have h3 : 2 / (β - α) ≤ rho α β ξ := by
       have e1 : 1 / (β - α) ≤ 1 / (ξ - α) :=
         one_div_le_one_div_of_le (sub_pos.2 hξ.1.1) (by linarith [hξ.1.2])
@@ -838,13 +830,6 @@ private theorem volume_Zs_succ (G : Gap f M O ε) (H : UMap f f' N D M) (T : ℕ
       ENNReal.ofReal (1 - Real.exp (-(2 * M / ε))) * volume (Zs f M O T) := by
   have hb : Zs f M O T ⊆ Ioo 0 M := (UMap.Zs_subset G.back T).trans G.sub
   have := comps_countable (Zs f M O T)
-  have hθ : 0 ≤ 1 - Real.exp (-(2 * M / ε)) := by
-    have hM := H.posM
-    have hε := G.pos
-    have : Real.exp (-(2 * M / ε)) ≤ 1 := Real.exp_le_one_iff.2 (by
-      have : 0 < 2 * M / ε := by positivity
-      linarith)
-    linarith
   calc volume (Zs f M O (T + 1))
       ≤ volume (⋃ c : comps (Zs f M O T), Ioo c.1.1 c.1.2 ∩ Zs f M O (T + 1)) := by
         apply measure_mono
@@ -859,7 +844,7 @@ private theorem volume_Zs_succ (G : Gap f M O ε) (H : UMap f f' N D M) (T : ℕ
           ENNReal.ofReal (1 - Real.exp (-(2 * M / ε))) * ENNReal.ofReal (c.1.2 - c.1.1) := by
         refine tsum_le_tsum fun c => (Real.volume_le_diam _).trans ?_
         refine Metric.ediam_le fun x hx y hy => ?_
-        rw [edist_dist, Real.dist_eq, ← ENNReal.ofReal_mul hθ]
+        rw [edist_dist, Real.dist_eq, ← ENNReal.ofReal_mul (G.one_sub_exp_nonneg H)]
         exact ENNReal.ofReal_le_ofReal (((G.comp_facts H c.2).1 x hx y hy).2)
     _ = _ := by rw [ENNReal.tsum_mul_left, tsum_comps (H.isOpen_Zs G.op T) hb]
 
@@ -963,9 +948,7 @@ private theorem critical_orbit_near (H : UMap f f' N D M) {n : ℕ} {p : ℝ}
     obtain ⟨a, b, hab, hm, hr⟩ := H.comp_iter hO hOM hback (n * m) α β hC
     obtain ⟨h0α, hβM⟩ := (Ioo_subset_Ioo_iff hC.1).1 (hC.2.1.trans
       ((Zs_subset hback _).trans hOM))
-    have hit : f^[n * m] p = p := by
-      rw [Function.iterate_mul]
-      exact Function.iterate_fixed hper m
+    have hit : f^[n * m] p = p := Function.IsPeriodicPt.mul_const hper m
     have hd : deriv (f^[n * m]) p = deriv (f^[n]) p ^ m := by
       rw [Function.iterate_mul]
       exact (HasDerivAt.iterate p ((H.diff_iter n) p).hasDerivAt hper m).deriv
@@ -982,12 +965,7 @@ private theorem critical_orbit_near (H : UMap f f' N D M) {n : ℕ} {p : ℝ}
     have hb := hfar b hab.2.2.2
     rw [abs_of_neg (sub_neg.2 h2.1)] at ha
     rw [abs_of_pos (sub_pos.2 h2.2)] at hb
-    have h3 : rho a b p ≤ 2 / ε := by
-      have e1 : 1 / (p - a) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
-      have e2 : 1 / (b - p) ≤ 1 / ε := one_div_le_one_div_of_le hε (by linarith)
-      unfold rho
-      rw [show 2 / ε = 1 / ε + 1 / ε by ring]
-      linarith
+    have h3 : rho a b p ≤ 2 / ε := rho_le_two_div hε (by linarith) (by linarith)
     have h4 : 1 / M ≤ rho α β p := by
       have e1 : 1 / M ≤ 1 / (p - α) :=
         one_div_le_one_div_of_le (sub_pos.2 hpC.1) (by linarith)
@@ -1106,6 +1084,13 @@ private theorem trap_margin {f : ℝ → ℝ} (hf : Continuous f) (M : ℝ) {W�
   refine ⟨r, hr, fun x hx hxW y hy => hsub ?_⟩
   exact Metric.mem_thickening_iff.2 ⟨f x, ⟨x, ⟨hx, hxW⟩, rfl⟩, by rwa [Real.dist_eq]⟩
 
+/-- A property that holds in a neighbourhood of `1` holds at some `κ` with `0 < κ < 1`. -/
+private theorem exists_lt_one_of_eventually {P : ℝ → Prop} (h : ∀ᶠ κ in 𝓝 (1 : ℝ), P κ) :
+    ∃ κ, 0 < κ ∧ κ < 1 ∧ P κ := by
+  obtain ⟨κ, ⟨h1, h2⟩, h3⟩ := ((eventually_nhdsWithin_of_eventually_nhds
+    (h.and (lt_mem_nhds one_pos))).and (self_mem_nhdsWithin (s := Iio 1))).exists
+  exact ⟨κ, h2, h3, h1⟩
+
 /-- A trapping neighbourhood `W₁` of the attractor that contains the critical point: approximate
 orbits meeting it are captured near the attractor, the others are controlled by `Zs`. -/
 private theorem exists_trap {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D M) {n : ℕ}
@@ -1120,29 +1105,15 @@ private theorem exists_trap {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N 
         u 0 ∈ Zs f M (Ioo 0 M \ W₁) (T + 1) := by
   have hn := A.npos
   -- a uniform contraction factor and radius
-  obtain ⟨κ, hκ0, hκ1, hκ⟩ : ∃ κ : ℝ, 0 < κ ∧ κ < 1 ∧ ∀ c ∈ Cy, |deriv (f^[n]) c| < κ := by
-    have h1 : ∀ᶠ κ in 𝓝[<] (1 : ℝ), ∀ c ∈ Cy, |deriv (f^[n]) c| < κ :=
-      (Filter.eventually_all_finset Cy).2 fun c hc =>
-        eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds (A.stab c hc))
-    have h2 : ∀ᶠ κ in 𝓝[<] (1 : ℝ), 0 < κ :=
-      eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds one_pos)
-    obtain ⟨κ, h3, h4, h5⟩ := (h1.and (h2.and self_mem_nhdsWithin)).exists
-    exact ⟨κ, h4, h5, h3⟩
+  obtain ⟨κ, hκ0, hκ1, hκ⟩ := exists_lt_one_of_eventually
+    ((Filter.eventually_all_finset Cy).2 fun c hc => lt_mem_nhds (A.stab c hc))
   obtain ⟨δ, hδ, hδ0, hδδ₀⟩ : ∃ δ : ℝ, (∀ c ∈ Cy, ∀ x y, |x - c| ≤ δ → |y - c| ≤ δ →
       |f^[n] x - f^[n] y| ≤ κ * |x - y|) ∧ 0 < δ ∧ δ ≤ δ₀ := by
     have h1 := (Filter.eventually_all_finset Cy).2 fun c hc => H.lip_near n (hκ c hc)
     obtain ⟨δ, h2, h3⟩ := (h1.and (Ioc_mem_nhdsGT hδ₀)).exists
     exact ⟨δ, h2, h3.1, h3.2⟩
-  obtain ⟨s, hs0, hs1, hsκ⟩ : ∃ s : ℝ, 0 < s ∧ s < 1 ∧ κ < s ^ (n - 1) := by
-    have h1 : ∀ᶠ s in 𝓝[<] (1 : ℝ), κ < s ^ (n - 1) := by
-      have : Tendsto (fun s : ℝ => s ^ (n - 1)) (𝓝 1) (𝓝 (1 ^ (n - 1))) :=
-        (continuous_pow (n - 1)).tendsto 1
-      rw [one_pow] at this
-      exact eventually_nhdsWithin_of_eventually_nhds (this.eventually_const_lt hκ1)
-    have h2 : ∀ᶠ s in 𝓝[<] (1 : ℝ), 0 < s :=
-      eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds one_pos)
-    obtain ⟨s, h3, h4, h5⟩ := (h1.and (h2.and self_mem_nhdsWithin)).exists
-    exact ⟨s, h4, h5, h3⟩
+  obtain ⟨s, hs0, hs1, hsκ⟩ := exists_lt_one_of_eventually
+    (((continuous_pow (n - 1)).tendsto' 1 1 (one_pow _)).eventually_const_lt hκ1)
   -- the trapping region around the attractor
   let V₀ : Set ℝ := ⋃ c ∈ Cy, ⋂ l ∈ Finset.range n, {x | |f^[l] x - f^[l] c| < δ * s ^ l}
   let V₁ : Set ℝ := ⋃ c ∈ Cy, ⋂ l ∈ Finset.range n, {x | |f^[l] x - f^[l] c| ≤ δ * s ^ l}
@@ -1252,6 +1223,22 @@ private theorem exists_trap {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N 
 /-- `G` stretches `[a, b]` over `[c, d]`. -/
 private def Covers (G : ℝ → ℝ) (a b c d : ℝ) : Prop := Icc c d ⊆ G '' Icc a b
 
+/-- If `u ≠ s` lies between `s` and `t`, and `v` lies between `u` and `t`, then `v` is strictly
+closer to `t` than `s` is. -/
+private theorem abs_sub_lt_of_mem_uIcc {s t u v : ℝ} (hu : u ∈ uIcc s t) (hus : u ≠ s)
+    (hv : v ∈ uIcc u t) : |v - t| < |s - t| := by
+  rcases le_total s t with hle | hle
+  · rw [uIcc_of_le hle] at hu
+    rw [uIcc_of_le hu.2] at hv
+    have := lt_of_le_of_ne hu.1 hus.symm
+    rw [abs_of_nonpos (by linarith [hv.2]), abs_of_nonpos (by linarith)]
+    linarith [hv.1]
+  · rw [uIcc_of_ge hle] at hu
+    rw [uIcc_of_ge hu.1] at hv
+    have := lt_of_le_of_ne hu.2 hus
+    rw [abs_of_nonneg (by linarith [hv.1]), abs_of_nonneg (by linarith)]
+    linarith [hv.2]
+
 /-- A covering relation is realized by a subinterval whose endpoints map to the endpoints. -/
 private theorem exists_tight {G : ℝ → ℝ} (hG : Continuous G) {a b c d : ℝ} (hcd : c ≤ d)
     (h : Covers G a b c d) :
@@ -1280,21 +1267,7 @@ private theorem exists_tight {G : ℝ → ℝ} (hG : Continuous G) {a b c d : �
       rintro rfl
       rw [hsc'] at hlt
       exact lt_irrefl _ hlt
-    have h4 : v ≠ u := by
-      rintro rfl
-      rw [hvc] at hlt
-      exact lt_irrefl _ hlt
-    rcases le_total s t with hle | hle
-    · rw [uIcc_of_le hle] at hu
-      rw [uIcc_of_le hu.2] at hv
-      have : s < u := lt_of_le_of_ne hu.1 h3.symm
-      rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith [hv.2])] at h2
-      linarith [hv.1]
-    · rw [uIcc_of_ge hle] at hu
-      rw [uIcc_of_ge hu.1] at hv
-      have : u < s := lt_of_le_of_ne hu.2 h3
-      rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith [hv.1])] at h2
-      linarith [hv.2]
+    exact absurd h2 (not_le.2 (abs_sub_lt_of_mem_uIcc hu h3 hv))
   · have h1 : d ∈ uIcc (G s) (G u) := mem_uIcc.2 (Or.inl ⟨by rw [hsc']; exact hcd, hlt.le⟩)
     obtain ⟨v, hv, hvc⟩ := intermediate_value_uIcc (hG.continuousOn (s := uIcc s u)) h1
     have h2 := hmin (show (s, v) ∈ _ from
@@ -1304,17 +1277,9 @@ private theorem exists_tight {G : ℝ → ℝ} (hG : Continuous G) {a b c d : �
       rintro rfl
       rw [htd'] at hlt
       exact lt_irrefl _ hlt
-    rcases le_total s t with hle | hle
-    · rw [uIcc_of_le hle] at hu
-      rw [uIcc_of_le hu.1] at hv
-      have : u < t := lt_of_le_of_ne hu.2 h3
-      rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith [hv.1])] at h2
-      linarith [hv.2]
-    · rw [uIcc_of_ge hle] at hu
-      rw [uIcc_of_ge hu.2] at hv
-      have : t < u := lt_of_le_of_ne hu.1 h3.symm
-      rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith [hv.2])] at h2
-      linarith [hv.1]
+    rw [abs_sub_comm s, abs_sub_comm s] at h2
+    rw [uIcc_comm] at hu hv
+    exact absurd h2 (not_le.2 (abs_sub_lt_of_mem_uIcc hu h3 hv))
 
 /-- A chain of coverings is realized by a subinterval following it. -/
 private theorem exists_chain {G : ℝ → ℝ} (hG : Continuous G) (L : ℕ) :
@@ -1366,6 +1331,22 @@ private theorem exists_periodic_chain {G : ℝ → ℝ} (hG : Continuous G) (L :
   obtain ⟨x, hx, hx0⟩ := intermediate_value_uIcc
     (((hG.iterate L).sub continuous_id).continuousOn (s := uIcc s t)) h1
   exact ⟨x, sub_eq_zero.1 hx0, hmem x hx⟩
+
+/-- If some element of the finite set `S` satisfies `q`, there is a greatest such element. -/
+private theorem exists_greatest (S : Finset ℝ) (q : ℝ → Prop) {y : ℝ} (hy : y ∈ S) (hq : q y) :
+    ∃ v ∈ S, q v ∧ ∀ z ∈ S, q z → z ≤ v := by
+  classical
+  obtain ⟨v, hv, hmax⟩ := (S.filter q).exists_max_image id ⟨y, Finset.mem_filter.2 ⟨hy, hq⟩⟩
+  obtain ⟨hvS, hvq⟩ := Finset.mem_filter.1 hv
+  exact ⟨v, hvS, hvq, fun z hz h => hmax z (Finset.mem_filter.2 ⟨hz, h⟩)⟩
+
+/-- If some element of the finite set `S` satisfies `q`, there is a least such element. -/
+private theorem exists_least (S : Finset ℝ) (q : ℝ → Prop) {y : ℝ} (hy : y ∈ S) (hq : q y) :
+    ∃ v ∈ S, q v ∧ ∀ z ∈ S, q z → v ≤ z := by
+  classical
+  obtain ⟨v, hv, hmin⟩ := (S.filter q).exists_min_image id ⟨y, Finset.mem_filter.2 ⟨hy, hq⟩⟩
+  obtain ⟨hvS, hvq⟩ := Finset.mem_filter.1 hv
+  exact ⟨v, hvS, hvq, fun z hz h => hmin z (Finset.mem_filter.2 ⟨hz, h⟩)⟩
 
 /-- A cycle of odd period at least three forces infinitely many periodic points. -/
 private theorem infinite_periodic_of_odd {g : ℝ → ℝ} (hg : Continuous g) {p : ℝ}
@@ -1435,30 +1416,16 @@ private theorem infinite_periodic_of_odd {g : ℝ → ℝ} (hg : Continuous g) {
     obtain ⟨i, -, rfl⟩ := hSorb x hx
     exact hb i
   -- the last point moving right, and its successor
-  have hne1 : (S.filter fun x => x < g x).Nonempty := by
-    refine ⟨S.min' hSne, Finset.mem_filter.2 ⟨S.min'_mem hSne, ?_⟩⟩
-    exact lt_of_le_of_ne (S.min'_le _ (hgS _ (S.min'_mem hSne)))
-      (hnofix _ (S.min'_mem hSne)).symm
-  obtain ⟨x₀, hx₀, hx₀max⟩ : ∃ x₀ ∈ S.filter (fun x => x < g x),
-      ∀ y ∈ S.filter (fun x => x < g x), y ≤ x₀ :=
-    ⟨_, Finset.max'_mem _ hne1, fun y hy => Finset.le_max' _ y hy⟩
-  obtain ⟨hx₀S, hx₀g⟩ := Finset.mem_filter.1 hx₀
-  have hne2 : (S.filter fun x => x₀ < x).Nonempty :=
-    ⟨g x₀, Finset.mem_filter.2 ⟨hgS _ hx₀S, hx₀g⟩⟩
-  obtain ⟨x₁, hx₁, hx₁min⟩ : ∃ x₁ ∈ S.filter (fun x => x₀ < x),
-      ∀ y ∈ S.filter (fun x => x₀ < x), x₁ ≤ y :=
-    ⟨_, Finset.min'_mem _ hne2, fun y hy => Finset.min'_le _ y hy⟩
-  obtain ⟨hx₁S, hx₀₁⟩ := Finset.mem_filter.1 hx₁
-  have hsplit : ∀ y ∈ S, y ≤ x₀ ∨ x₁ ≤ y := by
-    intro y hy
-    rcases le_or_gt y x₀ with h | h
-    · exact Or.inl h
-    · exact Or.inr (hx₁min y (Finset.mem_filter.2 ⟨hy, h⟩))
+  obtain ⟨x₀, hx₀S, hx₀g, hx₀max⟩ := exists_greatest S (fun x => x < g x) (S.min'_mem hSne)
+    (lt_of_le_of_ne (S.min'_le _ (hgS _ (S.min'_mem hSne))) (hnofix _ (S.min'_mem hSne)).symm)
+  obtain ⟨x₁, hx₁S, hx₀₁, hx₁min⟩ := exists_least S (x₀ < ·) (hgS _ hx₀S) hx₀g
+  have hsplit : ∀ y ∈ S, y ≤ x₀ ∨ x₁ ≤ y := fun y hy =>
+    (le_or_gt y x₀).imp_right (hx₁min y hy)
   have hgx₀ : x₁ ≤ g x₀ := (hsplit _ (hgS _ hx₀S)).resolve_left (not_le.2 hx₀g)
   have hgx₁ : g x₁ ≤ x₀ := by
     refine (hsplit _ (hgS _ hx₁S)).resolve_right fun h => ?_
     have h' : x₁ < g x₁ := lt_of_le_of_ne h (hnofix _ hx₁S).symm
-    exact absurd (hx₀max x₁ (Finset.mem_filter.2 ⟨hx₁S, h'⟩)) (not_le.2 hx₀₁)
+    exact absurd (hx₀max x₁ hx₁S h') (not_le.2 hx₀₁)
   -- images of `[x₀, x₁]` grow and eventually contain the whole orbit
   have hgrow1 : Icc x₀ x₁ ⊆ g '' Icc x₀ x₁ :=
     (Icc_subset_Icc hgx₁ hgx₀).trans (intermediate_value_Icc' hx₀₁.le hg.continuousOn)
@@ -1483,6 +1450,7 @@ private theorem infinite_periodic_of_odd {g : ℝ → ℝ} (hg : Continuous g) {
     by_contra hcon
     push Not at hcon
     have hlt : ∀ y, y ≤ x₀ → ¬ x₁ ≤ y := fun y h h' => absurd (h'.trans h) (not_le.2 hx₀₁)
+    have hinjT : ∀ T ⊆ S, InjOn g T := fun T hT y hy z hz h => hinj y (hT hy) z (hT hz) h
     have c1 : (S.filter (· ≤ x₀)).card = (S.filter (x₁ ≤ ·)).card := by
       apply le_antisymm
       · refine Finset.card_le_card_of_injOn g ?_ ?_
@@ -1490,17 +1458,13 @@ private theorem infinite_periodic_of_odd {g : ℝ → ℝ} (hg : Continuous g) {
           obtain ⟨hy, hy'⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hy)
           exact Finset.mem_coe.2 (Finset.mem_filter.2
             ⟨hgS y hy, (hsplit _ (hgS y hy)).resolve_left (not_le.2 ((hcon y hy).1 hy'))⟩)
-        · intro y hy z hz h
-          exact hinj y (Finset.mem_filter.1 (Finset.mem_coe.1 hy)).1 z
-            (Finset.mem_filter.1 (Finset.mem_coe.1 hz)).1 h
+        · exact hinjT _ (Finset.filter_subset _ _)
       · refine Finset.card_le_card_of_injOn g ?_ ?_
         · intro y hy
           obtain ⟨hy, hy'⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hy)
           exact Finset.mem_coe.2 (Finset.mem_filter.2
             ⟨hgS y hy, (hsplit _ (hgS y hy)).resolve_right (not_le.2 ((hcon y hy).2 hy'))⟩)
-        · intro y hy z hz h
-          exact hinj y (Finset.mem_filter.1 (Finset.mem_coe.1 hy)).1 z
-            (Finset.mem_filter.1 (Finset.mem_coe.1 hz)).1 h
+        · exact hinjT _ (Finset.filter_subset _ _)
     have c2 : (S.filter (· ≤ x₀)).card + (S.filter (x₁ ≤ ·)).card = S.card := by
       rw [← Finset.card_filter_add_card_filter_not (s := S) (· ≤ x₀)]
       congr 2
@@ -1513,56 +1477,34 @@ private theorem infinite_periodic_of_odd {g : ℝ → ℝ} (hg : Continuous g) {
       Icc x₀ x₁ ⊆ g '' Icc v w ∧ (∀ y ∈ S, y ∈ Icc v w → y = v ∨ y = w) ∧
       (∀ y ∈ Icc x₀ x₁, y ∈ Icc v w → y ∈ S) := by
     obtain ⟨y, hyS, hy | hy⟩ := hside
-    · have hne : (S.filter fun y => y ≤ x₀ ∧ g y ≤ x₀).Nonempty :=
-        ⟨y, Finset.mem_filter.2 ⟨hyS, hy⟩⟩
-      obtain ⟨v, hv, hvmax⟩ : ∃ v ∈ S.filter (fun y => y ≤ x₀ ∧ g y ≤ x₀),
-          ∀ z ∈ S.filter (fun y => y ≤ x₀ ∧ g y ≤ x₀), z ≤ v :=
-        ⟨_, Finset.max'_mem _ hne, fun z hz => Finset.le_max' _ z hz⟩
-      obtain ⟨hvS, hvx, hgv⟩ := Finset.mem_filter.1 hv
+    · obtain ⟨v, hvS, ⟨hvx, hgv⟩, hvmax⟩ :=
+        exists_greatest S (fun y => y ≤ x₀ ∧ g y ≤ x₀) hyS hy
       have hvlt : v < x₀ := lt_of_le_of_ne hvx fun h => by
         rw [h] at hgv
         exact absurd hx₀g (not_lt.2 hgv)
-      have hne' : (S.filter fun y => v < y).Nonempty :=
-        ⟨x₀, Finset.mem_filter.2 ⟨hx₀S, hvlt⟩⟩
-      obtain ⟨w, hw, hwmin⟩ : ∃ w ∈ S.filter (fun y => v < y),
-          ∀ z ∈ S.filter (fun y => v < y), w ≤ z :=
-        ⟨_, Finset.min'_mem _ hne', fun z hz => Finset.min'_le _ z hz⟩
-      obtain ⟨hwS, hvw⟩ := Finset.mem_filter.1 hw
-      have hwx : w ≤ x₀ := hwmin x₀ (Finset.mem_filter.2 ⟨hx₀S, hvlt⟩)
+      obtain ⟨w, hwS, hvw, hwmin⟩ := exists_least S (v < ·) hx₀S hvlt
+      have hwx : w ≤ x₀ := hwmin x₀ hx₀S hvlt
       have hgw : x₁ ≤ g w := (hsplit _ (hgS w hwS)).resolve_left fun h =>
-        absurd (hvmax w (Finset.mem_filter.2 ⟨hwS, hwx, h⟩)) (not_le.2 hvw)
+        absurd (hvmax w hwS ⟨hwx, h⟩) (not_le.2 hvw)
       refine ⟨v, w, hvS, hwS, hvw, ?_, ?_, ?_⟩
       · exact (Icc_subset_Icc hgv hgw).trans (intermediate_value_Icc hvw.le hg.continuousOn)
       · intro z hz hzI
-        rcases eq_or_lt_of_le hzI.1 with h | h
-        · exact Or.inl h.symm
-        · exact Or.inr (le_antisymm hzI.2 (hwmin z (Finset.mem_filter.2 ⟨hz, h⟩)))
+        exact (eq_or_lt_of_le hzI.1).imp Eq.symm fun h => le_antisymm hzI.2 (hwmin z hz h)
       · intro z hz hz'
         rwa [le_antisymm (hz'.2.trans hwx) hz.1]
-    · have hne : (S.filter fun y => x₁ ≤ y ∧ x₁ ≤ g y).Nonempty :=
-        ⟨y, Finset.mem_filter.2 ⟨hyS, hy⟩⟩
-      obtain ⟨w, hw, hwmin⟩ : ∃ w ∈ S.filter (fun y => x₁ ≤ y ∧ x₁ ≤ g y),
-          ∀ z ∈ S.filter (fun y => x₁ ≤ y ∧ x₁ ≤ g y), w ≤ z :=
-        ⟨_, Finset.min'_mem _ hne, fun z hz => Finset.min'_le _ z hz⟩
-      obtain ⟨hwS, hwx, hgw⟩ := Finset.mem_filter.1 hw
+    · obtain ⟨w, hwS, ⟨hwx, hgw⟩, hwmin⟩ :=
+        exists_least S (fun y => x₁ ≤ y ∧ x₁ ≤ g y) hyS hy
       have hwlt : x₁ < w := lt_of_le_of_ne hwx fun h => by
         rw [← h] at hgw
         exact absurd (hgw.trans hgx₁) (not_le.2 hx₀₁)
-      have hne' : (S.filter fun y => y < w).Nonempty :=
-        ⟨x₁, Finset.mem_filter.2 ⟨hx₁S, hwlt⟩⟩
-      obtain ⟨v, hv, hvmax⟩ : ∃ v ∈ S.filter (fun y => y < w),
-          ∀ z ∈ S.filter (fun y => y < w), z ≤ v :=
-        ⟨_, Finset.max'_mem _ hne', fun z hz => Finset.le_max' _ z hz⟩
-      obtain ⟨hvS, hvw⟩ := Finset.mem_filter.1 hv
-      have hvx : x₁ ≤ v := hvmax x₁ (Finset.mem_filter.2 ⟨hx₁S, hwlt⟩)
+      obtain ⟨v, hvS, hvw, hvmax⟩ := exists_greatest S (· < w) hx₁S hwlt
+      have hvx : x₁ ≤ v := hvmax x₁ hx₁S hwlt
       have hgv : g v ≤ x₀ := (hsplit _ (hgS v hvS)).resolve_right fun h =>
-        absurd (hwmin v (Finset.mem_filter.2 ⟨hvS, hvx, h⟩)) (not_le.2 hvw)
+        absurd (hwmin v hvS ⟨hvx, h⟩) (not_le.2 hvw)
       refine ⟨v, w, hvS, hwS, hvw, ?_, ?_, ?_⟩
       · exact (Icc_subset_Icc hgv hgw).trans (intermediate_value_Icc hvw.le hg.continuousOn)
       · intro z hz hzI
-        rcases eq_or_lt_of_le hzI.2 with h | h
-        · exact Or.inr h
-        · exact Or.inl (le_antisymm (hvmax z (Finset.mem_filter.2 ⟨hz, h⟩)) hzI.1)
+        exact (eq_or_lt_of_le hzI.2).symm.imp (fun h => le_antisymm (hvmax z hz h) hzI.1) id
       · intro z hz hz'
         rwa [le_antisymm hz.2 (hvx.trans hz'.1)]
   -- the horseshoe of `g^[m + 1]`
@@ -1691,6 +1633,12 @@ private theorem exists_umap {r A K : ℝ} (hr : 0 < r) (hA : 0 < A) (hK : 0 < K)
   have hP : ∀ x, 1 + b * x - a * x ^ 2 = a * (D - x) * (x + E) := by
     intro x
     linear_combination x * hb' - hDE
+  have hanti : ∀ x y, 0 < x → x ≤ y → 1 / (y - D) ≤ 1 / (x - D) →
+      (b - a * y) + 1 / (y - D) + 1 / (y + E) ≤ (b - a * x) + 1 / (x - D) + 1 / (x + E) := by
+    intro x y hx hxy h1
+    have h2 : 1 / (y + E) ≤ 1 / (x + E) := one_div_le_one_div_of_le (by linarith) (by linarith)
+    have h3 := mul_le_mul_of_nonneg_left hxy ha.le
+    linarith
   let q : ℝ → ℝ := fun x => r * (1 - x / K) * (x / A - 1)
   have hq : ∀ x, HasDerivAt q (b - a * x) x := by
     intro x
@@ -1732,20 +1680,10 @@ private theorem exists_umap {r A K : ℝ} (hr : 0 < r) (hA : 0 < A) (hK : 0 < K)
       have h1 : 0 < x + E := by linarith
       have h2 : a * (D - x) < 0 := mul_neg_of_pos_of_neg ha (sub_neg.2 hx)
       exact mul_neg_of_pos_of_neg (Real.exp_pos _) (mul_neg_of_neg_of_pos h2 h1)
-    · intro x y hx hxy hy
-      have h1 : 1 / (y - D) ≤ 1 / (x - D) :=
-        one_div_le_one_div_of_neg_of_le (sub_neg.2 hy) (by linarith)
-      have h2 : 1 / (y + E) ≤ 1 / (x + E) := one_div_le_one_div_of_le (by linarith) (by linarith)
-      have h3 := mul_le_mul_of_nonneg_left hxy ha.le
-      change (b - a * y) + 1 / (y - D) + 1 / (y + E) ≤ (b - a * x) + 1 / (x - D) + 1 / (x + E)
-      linarith
-    · intro x y hx hxy
-      have h1 : 1 / (y - D) ≤ 1 / (x - D) :=
-        one_div_le_one_div_of_le (sub_pos.2 hx) (by linarith)
-      have h2 : 1 / (y + E) ≤ 1 / (x + E) := one_div_le_one_div_of_le (by linarith) (by linarith)
-      have h3 := mul_le_mul_of_nonneg_left hxy ha.le
-      change (b - a * y) + 1 / (y - D) + 1 / (y + E) ≤ (b - a * x) + 1 / (x - D) + 1 / (x + E)
-      linarith
+    · exact fun x y hx hxy hy => hanti x y hx hxy
+        (one_div_le_one_div_of_neg_of_le (sub_neg.2 hy) (by linarith))
+    · exact fun x y hx hxy => hanti x y (hD.trans hx) hxy
+        (one_div_le_one_div_of_le (sub_pos.2 hx) (by linarith))
     · simp [alleeMap]
     · intro x hx
       exact mul_nonneg hx (Real.exp_pos _).le
@@ -1821,15 +1759,20 @@ private theorem continuous_fderiv_cp {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (
   rw [h]
   exact ((contDiff_cp hf m).continuous_fderiv one_ne_zero).clm_comp continuous_const
 
+/-- For a continuous `F` and a compact set `B`, the values `F (d, z)` with `z ∈ B` are uniformly
+within `η > 0` of `F (0, z)` for all `d` near `0`. -/
+private theorem eventually_close {E : Type*} [SeminormedAddCommGroup E] {F : ℝ × (ℝ × ℝ) → E}
+    (hF : Continuous F) {B : Set (ℝ × ℝ)} (hB : IsCompact B) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), ∀ z ∈ B, ‖F (d, z) - F (0, z)‖ < η := by
+  refine hB.eventually_forall_of_forall_eventually fun z _ => ?_
+  have h1 : Continuous fun w : ℝ × (ℝ × ℝ) => ‖F w - F (0, w.2)‖ := by fun_prop
+  exact (h1.tendsto (0, z)).eventually_lt_const (by simpa using hη)
+
 /-- On a compact set the iterates of the coupled map are uniformly close to the uncoupled ones. -/
 private theorem cp_close {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (m : ℕ) {B : Set (ℝ × ℝ)}
     (hB : IsCompact B) {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ d in 𝓝 (0 : ℝ), ∀ z ∈ B, ‖(cp f d)^[m] z - (cp f 0)^[m] z‖ < η := by
-  refine hB.eventually_forall_of_forall_eventually fun z _ => ?_
-  have hc := (contDiff_cp hf m).continuous
-  have h1 : Continuous fun w : ℝ × (ℝ × ℝ) => ‖(cp f w.1)^[m] w.2 - (cp f 0)^[m] w.2‖ :=
-    (hc.sub (hc.comp (continuous_const.prodMk continuous_snd))).norm
-  exact (h1.tendsto (0, z)).eventually_lt_const (by simpa using hη)
+    ∀ᶠ d in 𝓝 (0 : ℝ), ∀ z ∈ B, ‖(cp f d)^[m] z - (cp f 0)^[m] z‖ < η :=
+  eventually_close (contDiff_cp hf m).continuous hB hη
 
 /-- On a compact convex set the difference of the coupled and uncoupled iterates has a small
 Lipschitz constant. -/
@@ -1837,15 +1780,7 @@ private theorem cp_lip {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (m : ℕ) {B : 
     (hB : IsCompact B) (hBc : Convex ℝ B) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ d in 𝓝 (0 : ℝ), ∀ z ∈ B, ∀ w ∈ B,
       ‖((cp f d)^[m] z - (cp f 0)^[m] z) - ((cp f d)^[m] w - (cp f 0)^[m] w)‖ ≤ η * ‖z - w‖ := by
-  have hc := continuous_fderiv_cp hf m
-  have h0 : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ z ∈ B,
-      ‖fderiv ℝ ((cp f d)^[m]) z - fderiv ℝ ((cp f 0)^[m]) z‖ < η := by
-    refine hB.eventually_forall_of_forall_eventually fun z _ => ?_
-    have h1 : Continuous fun w : ℝ × (ℝ × ℝ) =>
-        ‖fderiv ℝ ((cp f w.1)^[m]) w.2 - fderiv ℝ ((cp f 0)^[m]) w.2‖ :=
-      (hc.sub (hc.comp (continuous_const.prodMk continuous_snd))).norm
-    exact (h1.tendsto (0, z)).eventually_lt_const (by simpa using hη)
-  filter_upwards [h0] with d hd z hz w hw
+  filter_upwards [eventually_close (continuous_fderiv_cp hf m) hB hη] with d hd z hz w hw
   refine hBc.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
     (f := fun z => (cp f d)^[m] z - (cp f 0)^[m] z) (fun u _ => ?_) (fun u hu => ?_) hw hz
   · exact ((differentiable_cp hf m d) u).sub ((differentiable_cp hf m 0) u)
@@ -1976,6 +1911,13 @@ private theorem isAddHaarMeasure_plane : (volume : Measure (ℝ × ℝ)).IsAddHa
   rw [Measure.volume_eq_prod]
   infer_instance
 
+/-- If `c - a` and `d - b` differ by at most `η`, then so do `|a - b|` and `|c - d|`. -/
+private theorem abs_sub_close {a b c d η : ℝ} (h : |c - a - (d - b)| ≤ η) :
+    |a - b| ≤ |c - d| + η ∧ |c - d| ≤ |a - b| + η := by
+  rw [sub_sub_sub_comm] at h
+  have h1 := abs_le.1 ((abs_abs_sub_abs_le (c - d) (a - b)).trans h)
+  constructor <;> linarith [h1.1, h1.2]
+
 /-- A finite-volume set `S ⊆ X ×ˢ X` preserved by `G` (a `1/2`-Lipschitz perturbation of
 `(x, y) ↦ (Φ x, Φ y)`, where `Φ` expands on pieces covering `X` with
 `∑' i, ENNReal.ofReal (1 / Λ i) ≤ 1 / 2`)
@@ -2031,24 +1973,10 @@ private theorem volume_eq_zero_of_expanding {Φ : ℝ → ℝ} {X : Set ℝ} {ι
         have c1 := hexp p.1 _ ⟨hz.2.1, (hSX z hz.1).1⟩ _ ⟨hw.2.1, (hSX w hw.1).1⟩
         have c2 := hexp p.2 _ ⟨hz.2.2, (hSX z hz.1).2⟩ _ ⟨hw.2.2, (hSX w hw.1).2⟩
         simp only [Prod.fst_sub, Prod.snd_sub, Real.norm_eq_abs] at e1 e2
-        have g1 : |Φ z.1 - Φ w.1| ≤ |(G z).1 - (G w).1| + 1 / 2 * ‖z - w‖ := by
-          have := abs_sub_abs_le_abs_sub (Φ z.1 - Φ w.1) ((G z).1 - (G w).1)
-          rw [abs_sub_comm (Φ z.1 - Φ w.1)] at this
-          rw [show (G z).1 - (G w).1 - (Φ z.1 - Φ w.1)
-            = (G z).1 - Φ z.1 - ((G w).1 - Φ w.1) by ring] at this
-          linarith
-        have g2 : |Φ z.2 - Φ w.2| ≤ |(G z).2 - (G w).2| + 1 / 2 * ‖z - w‖ := by
-          have := abs_sub_abs_le_abs_sub (Φ z.2 - Φ w.2) ((G z).2 - (G w).2)
-          rw [abs_sub_comm (Φ z.2 - Φ w.2)] at this
-          rw [show (G z).2 - (G w).2 - (Φ z.2 - Φ w.2)
-            = (G z).2 - Φ z.2 - ((G w).2 - Φ w.2) by ring] at this
-          linarith
-        have k1 : |(G z).1 - (G w).1| ≤ dist (G z) (G w) := by
-          rw [dist_eq_norm]
-          exact norm_fst_le (G z - G w)
-        have k2 : |(G z).2 - (G w).2| ≤ dist (G z) (G w) := by
-          rw [dist_eq_norm]
-          exact norm_snd_le (G z - G w)
+        have g1 := (abs_sub_close e1).1
+        have g2 := (abs_sub_close e2).1
+        have k1 : |(G z).1 - (G w).1| ≤ dist (G z) (G w) := le_max_left _ _
+        have k2 : |(G z).2 - (G w).2| ≤ dist (G z) (G w) := le_max_right _ _
         have hzw : ‖z - w‖ = max |z.1 - w.1| |z.2 - w.2| := rfl
         have m1 := mul_le_mul_of_nonneg_right (h2 p.1) (abs_nonneg (z.1 - w.1))
         have m2 := mul_le_mul_of_nonneg_right (h2 p.2) (abs_nonneg (z.2 - w.2))
@@ -2143,17 +2071,8 @@ private theorem volume_eq_zero_of_horizontal {Φ : ℝ → ℝ} {X : Set ℝ} {�
         have hzw : ‖z - w‖ = |z.1 - w.1| := max_eq_left c3
         rw [hzw] at e1 e2
         simp only [Prod.fst_sub, Prod.snd_sub, Real.norm_eq_abs] at e1 e2
-        have g1 : |Φ z.1 - Φ w.1| ≤ |(G z).1 - (G w).1| + 1 / 2 * |z.1 - w.1| := by
-          have := abs_sub_abs_le_abs_sub (Φ z.1 - Φ w.1) ((G z).1 - (G w).1)
-          rw [abs_sub_comm (Φ z.1 - Φ w.1)] at this
-          rw [show (G z).1 - (G w).1 - (Φ z.1 - Φ w.1)
-            = (G z).1 - Φ z.1 - ((G w).1 - Φ w.1) by ring] at this
-          linarith
-        have g2 : |(G z).2 - (G w).2| ≤ |Φ z.2 - Φ w.2| + 1 / 2 * |z.1 - w.1| := by
-          have := abs_sub_abs_le_abs_sub ((G z).2 - (G w).2) (Φ z.2 - Φ w.2)
-          rw [show (G z).2 - (G w).2 - (Φ z.2 - Φ w.2)
-            = (G z).2 - Φ z.2 - ((G w).2 - Φ w.2) by ring] at this
-          linarith
+        have g1 := (abs_sub_close e1).1
+        have g2 := (abs_sub_close e2).2
         have m1 := mul_le_mul_of_nonneg_right (h2 i) (abs_nonneg (z.1 - w.1))
         have m0 := abs_nonneg (z.1 - w.1)
         constructor <;> linarith
@@ -2310,12 +2229,8 @@ private theorem norm_lt_one_of_mem_spectrum {a b c e : ℝ} (h1 : |a| + |b| < 1)
   have h4 := congrArg norm h
   rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
     Real.norm_eq_abs] at h4
-  have h5 : ‖μ‖ - |a| ≤ ‖μ - a‖ := by
-    have := norm_sub_norm_le μ (a : ℂ)
-    rwa [Complex.norm_real, Real.norm_eq_abs] at this
-  have h6 : ‖μ‖ - |e| ≤ ‖μ - e‖ := by
-    have := norm_sub_norm_le μ (e : ℂ)
-    rwa [Complex.norm_real, Real.norm_eq_abs] at this
+  have h5 : ‖μ‖ - |a| ≤ ‖μ - a‖ := by simpa using norm_sub_norm_le μ (a : ℂ)
+  have h6 : ‖μ‖ - |e| ≤ ‖μ - e‖ := by simpa using norm_sub_norm_le μ (e : ℂ)
   have h7 : |b| * |c| < ‖μ - a‖ * ‖μ - e‖ :=
     mul_lt_mul'' (by linarith) (by linarith) (abs_nonneg _) (abs_nonneg _)
   exact absurd h4 h7.ne'
@@ -2374,17 +2289,8 @@ private theorem cp_mem_box {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D
     cp f d z ∈ Icc 0 M ×ˢ Icc 0 M := by
   have h1 := H.mem_Icc hz.1
   have h2 := H.mem_Icc hz.2
-  have h3 := sub_nonneg.2 hd1
-  have h4 := mul_nonneg h3 h1.1
-  have h5 := mul_nonneg hd0 h2.1
-  have h6 := mul_nonneg hd0 h1.1
-  have h7 := mul_nonneg h3 h2.1
-  have h8 := mul_le_mul_of_nonneg_left h1.2 h3
-  have h9 := mul_le_mul_of_nonneg_left h2.2 hd0
-  have h10 := mul_le_mul_of_nonneg_left h1.2 hd0
-  have h11 := mul_le_mul_of_nonneg_left h2.2 h3
-  exact ⟨⟨add_nonneg h4 h5, by simp only [cp]; linarith⟩,
-    ⟨add_nonneg h6 h7, by simp only [cp]; linarith⟩⟩
+  exact ⟨convex_Icc 0 M h1 h2 (sub_nonneg.2 hd1) hd0 (sub_add_cancel 1 d),
+    convex_Icc 0 M h1 h2 hd0 (sub_nonneg.2 hd1) (add_sub_cancel d 1)⟩
 
 private theorem box_subset {M : ℝ} : Icc 0 M ×ˢ Icc 0 M ⊆ quadrant :=
   fun _ hz => ⟨hz.1.1, hz.2.1⟩
@@ -2401,29 +2307,20 @@ private theorem cp_iter_box {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N 
 private theorem cp_pseudo {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D M) {d η : ℝ}
     (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (hη : d * M ≤ η) {z : ℝ × ℝ} (hz : z ∈ Icc 0 M ×ˢ Icc 0 M) :
     Pseudo f M η (fun t => ((cp f d)^[t] z).1) ∧ Pseudo f M η (fun t => ((cp f d)^[t] z).2) := by
-  have key : ∀ t, |f ((cp f d)^[t] z).2 - f ((cp f d)^[t] z).1| ≤ M := by
-    intro t
-    have h := cp_iter_box H hd0 hd1 hz t
+  have key : ∀ w ∈ Icc 0 M ×ˢ Icc 0 M, Pseudo f M η fun t => ((cp f d)^[t] w).1 := by
+    intro w hw t
+    have h := cp_iter_box H hd0 hd1 hw t
     have h1 := H.mem_Icc h.1.1
     have h2 := H.mem_Icc h.2.1
-    exact abs_le.2 ⟨by linarith [h1.2, h2.1], by linarith [h1.1, h2.2]⟩
-  have hdM : ∀ t, d * |f ((cp f d)^[t] z).2 - f ((cp f d)^[t] z).1| ≤ η := fun t =>
-    (mul_le_mul_of_nonneg_left (key t) hd0).trans hη
-  constructor
-  · intro t
-    refine ⟨(cp_iter_box H hd0 hd1 hz t).1, ?_⟩
+    refine ⟨h.1, ?_⟩
     simp only [Function.iterate_succ_apply']
-    rw [show (cp f d ((cp f d)^[t] z)).1 - f ((cp f d)^[t] z).1
-      = d * (f ((cp f d)^[t] z).2 - f ((cp f d)^[t] z).1) by simp only [cp]; ring,
+    rw [show (cp f d ((cp f d)^[t] w)).1 - f ((cp f d)^[t] w).1
+      = d * (f ((cp f d)^[t] w).2 - f ((cp f d)^[t] w).1) by simp only [cp]; ring,
       abs_mul, abs_of_nonneg hd0]
-    exact hdM t
-  · intro t
-    refine ⟨(cp_iter_box H hd0 hd1 hz t).2, ?_⟩
-    simp only [Function.iterate_succ_apply']
-    rw [show (cp f d ((cp f d)^[t] z)).2 - f ((cp f d)^[t] z).2
-      = -(d * (f ((cp f d)^[t] z).2 - f ((cp f d)^[t] z).1)) by simp only [cp]; ring,
-      abs_neg, abs_mul, abs_of_nonneg hd0]
-    exact hdM t
+    exact (mul_le_mul_of_nonneg_left (abs_le.2
+      ⟨by linarith [h1.2, h2.1], by linarith [h1.1, h2.2]⟩) hd0).trans hη
+  refine ⟨key z hz, ?_⟩
+  simpa only [cp_swap, Prod.fst_swap] using key z.swap ⟨hz.2, hz.1⟩
 
 private theorem iterate_nonexpanding {f : ℝ → ℝ} {n : ℕ} {c δ κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     (hδ : 0 < δ) (hfix : f^[n] c = c)
@@ -2495,10 +2392,8 @@ private theorem null_never {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D
   have hbox : IsCompact (Icc (0 : ℝ) M ×ˢ Icc (0 : ℝ) M) := isCompact_Icc.prod isCompact_Icc
   have hboxc : Convex ℝ (Icc (0 : ℝ) M ×ˢ Icc (0 : ℝ) M) := (convex_Icc _ _).prod (convex_Icc _ _)
   have e1 := cp_lip hf (n * T0) hbox hboxc (η := 1 / 2) (by norm_num)
-  have e2 : ∀ᶠ d in 𝓝 (0 : ℝ), d * M < min η1 η2 := by
-    have : Tendsto (fun d : ℝ => d * M) (𝓝 0) (𝓝 (0 * M)) :=
-      (continuous_id.mul continuous_const).tendsto 0
-    exact this.eventually_lt_const (by rw [zero_mul]; exact lt_min hη1 hη2)
+  have e2 : ∀ᶠ d in 𝓝 (0 : ℝ), d * M < min η1 η2 :=
+    ((continuous_mul_const M).tendsto' 0 0 (zero_mul M)).eventually_lt_const (lt_min hη1 hη2)
   have e3 : ∀ᶠ d in 𝓝 (0 : ℝ), d < 1 / 2 := gt_mem_nhds (by norm_num)
   filter_upwards [eventually_nhdsWithin_of_eventually_nhds (e1.and (e2.and e3)),
     self_mem_nhdsWithin] with d hd hd0
@@ -2582,10 +2477,8 @@ private theorem ae_capture {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D
         ∃ c ∈ Cy, |((cp f d)^[t₀] z).2 - c| ≤ δ := by
   have e1 := null_never H hf A hδ hκ0 hκ1 hcon hW hG hcap hZ
   obtain ⟨η1, hη1, hcap⟩ := hcap
-  have e2 : ∀ᶠ d in 𝓝 (0 : ℝ), d * M < η1 := by
-    have : Tendsto (fun d : ℝ => d * M) (𝓝 0) (𝓝 (0 * M)) :=
-      (continuous_id.mul continuous_const).tendsto 0
-    exact this.eventually_lt_const (by rwa [zero_mul])
+  have e2 : ∀ᶠ d in 𝓝 (0 : ℝ), d * M < η1 :=
+    ((continuous_mul_const M).tendsto' 0 0 (zero_mul M)).eventually_lt_const hη1
   have e3 : ∀ᶠ d in 𝓝 (0 : ℝ), d < 1 / 2 := gt_mem_nhds (by norm_num)
   filter_upwards [e1, eventually_nhdsWithin_of_eventually_nhds (e2.and e3),
     self_mem_nhdsWithin] with d hnull hd hd0
@@ -2633,10 +2526,7 @@ private theorem repelling {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D 
   have hkp : f^[Function.minimalPeriod f x] x = x := Function.isPeriodicPt_minimalPeriod f x
   obtain ⟨k, hk⟩ : ∃ k, k = Function.minimalPeriod f x := ⟨_, rfl⟩
   rw [← hk] at hk0 hkp ⊢
-  have hkm : ∀ m, f^[k * m] x = x := by
-    intro m
-    rw [Function.iterate_mul]
-    exact Function.iterate_fixed hkp m
+  have hkm : ∀ m, f^[k * m] x = x := Function.IsPeriodicPt.mul_const hkp
   have hps : ∀ η > 0, ∀ s, Pseudo f M η fun t => f^[t + s] x := by
     intro η hη s t
     refine ⟨H.iter_mem hxM _, ?_⟩
@@ -2775,9 +2665,7 @@ private theorem good_tendsto {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) {n : ℕ}
   have h3 : ∀ i, Tendsto (fun k => dist ((cp f d)^[i] ((cp f d)^[n * k] w)) ((cp f d)^[i] q))
       atTop (𝓝 0) := fun i => tendsto_iff_dist_tendsto_zero.1
     (((differentiable_cp hf i d).continuous.tendsto q).comp h2)
-  have hqk : ∀ k, (cp f d)^[n * k] q = q := fun k => by
-    rw [Function.iterate_mul]
-    exact Function.iterate_fixed hfq k
+  have hqk : ∀ k, (cp f d)^[n * k] q = q := Function.IsPeriodicPt.mul_const hfq
   rw [Metric.tendsto_nhds]
   intro e he
   have h4 : ∀ᶠ k in atTop, ∀ i ∈ Finset.range n,
@@ -2930,6 +2818,16 @@ private theorem main_aux {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D M
     rw [hperE]
     dsimp only
     split_ifs <;> omega
+  have hrep0 : ∀ j : Fin (n + 3), j.val = 0 → per j = 1 ∧ a j = (0, 0) := by
+    intro j hj
+    refine ⟨by rw [hperE]; simp [hj], ?_⟩
+    rcases ha j with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨k, -, h, -⟩
+    · exact h
+    all_goals omega
+  have hrep1 : ∀ j : Fin (n + 3), j.val ≠ 0 → per j = n := by
+    intro j hj
+    rw [hperE]
+    simp [hj]
   have haC : ∀ j, (a j).1 ∈ Cy ∧ (a j).2 ∈ Cy := by
     intro j
     rcases ha j with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨k, -, -, h⟩ <;> rw [h]
@@ -2958,19 +2856,9 @@ private theorem main_aux {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D M
   have hast : ∀ j, |deriv (f^[per j]) (a j).1| < 1 ∧ |deriv (f^[per j]) (a j).2| < 1 := by
     intro j
     by_cases hj : j.val = 0
-    · have h1 : per j = 1 := by
-        rw [hperE]
-        simp [hj]
-      have h2 : a j = (0, 0) := by
-        rcases ha j with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨k, -, h, -⟩
-        · exact h
-        all_goals omega
-      rw [h1, h2, Function.iterate_one]
+    · rw [(hrep0 j hj).1, (hrep0 j hj).2, Function.iterate_one]
       exact ⟨h0, h0⟩
-    · have h1 : per j = n := by
-        rw [hperE]
-        simp [hj]
-      rw [h1]
+    · rw [hrep1 j hj]
       exact ⟨A.stab _ (haC j).1, A.stab _ (haC j).2⟩
   have hphase : ∀ i, ∀ l < n, ∀ l' < n, f^[i] p = p → f^[i] (f^[l] p) = f^[l'] p → l = l' := by
     intro i l hl l' hl' h1 h2
@@ -3145,23 +3033,14 @@ private theorem main_aux {f f' N : ℝ → ℝ} {D M : ℝ} (H : UMap f f' N D M
     have hQfix : ∀ j, (cp f d)^[per j] (Qf f n δ d (a j)) = Qf f n δ d (a j) := by
       intro j
       by_cases hj : j.val = 0
-      · have h1 : per j = 1 := by
-          rw [hperE]
-          simp [hj]
-        have h2 : a j = (0, 0) := by
-          rcases ha j with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨k, -, h, -⟩
-          · exact h
-          all_goals omega
+      · obtain ⟨h1, h2⟩ := hrep0 j hj
         have h3 : Qf f n δ d (a j) = (0, 0) := by
           refine good_unique g hκ1' (haC j).1 (haC j).2 (hsp j).1 ?_ (hsp j).2 ?_
           · rw [← h2]
             exact hself _ (haC j).1 (haC j).2
           · rw [cp_diag, hz]
         rw [h1, h3, cp_diag, hz]
-      · have h1 : per j = n := by
-          rw [hperE]
-          simp [hj]
-        rw [h1]
+      · rw [hrep1 j hj]
         exact (hsp j).2
     have hmin : ∀ j, Function.minimalPeriod (cp f d) (Qf f n δ d (a j)) = per j := fun j =>
       minimalPeriod_eq (hper0 j) (hQfix j) fun i h1 h2 =>
