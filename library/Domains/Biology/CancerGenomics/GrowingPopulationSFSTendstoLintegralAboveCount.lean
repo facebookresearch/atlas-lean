@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
 
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.MeasurableSpace.NCard
 import Mathlib.Probability.Independence.InfinitePi
@@ -283,6 +284,15 @@ private lemma measurable_others (hf : Measurable f) (hg : Measurable g) (q : Lis
     Measurable fun x ↦ others b d (f x) q (g x) :=
   measurable_encard_living hf hg {p | ¬ q <:+ p}
 
+private lemma measurable_indicator_living {h : X → ℝ} (hf : Measurable f) (hg : Measurable g)
+    (hh : Measurable h) (q : List Bool) (G : ℕ∞ → ℕ∞ → ℝ≥0∞) :
+    Measurable fun x ↦ (living b d (f x) (g x)).indicator
+      (fun q ↦ G (family b d (h x) q (g x)) (others b d (h x) q (g x))) q := by
+  classical
+  have hG : Measurable fun n : ℕ∞ × ℕ∞ ↦ G n.1 n.2 := .of_discrete
+  exact Measurable.ite (measurableSet_mem_living hf hg q) (hG.comp (f := fun x ↦
+    (family b d (h x) q (g x), others b d (h x) q (g x))) (by fun_prop)) measurable_const
+
 end Joint
 
 /-! ### The first event -/
@@ -491,6 +501,10 @@ private lemma integral_expMeasure_ite {r t c C : ℝ} (hr : 0 < r) (ht : 0 ≤ t
   rw [h1, h2]
   ring
 
+private lemma hasDerivAt_exp_neg_mul (c s : ℝ) :
+    HasDerivAt (fun u ↦ Real.exp (-(c * u))) (Real.exp (-(c * s)) * -c) s := by
+  simpa using (((hasDerivAt_id s).const_mul c).neg).exp
+
 /-- **Generating function of the population size.** -/
 private lemma pgf_eq {b d t z : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t) (hz0 : 0 ≤ z)
     (hz1 : z < 1) :
@@ -549,114 +563,65 @@ private lemma pgf_eq {b d t z : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t)
   have hWc : Continuous W := by
     have := intervalIntegral.continuous_primitive hk 0
     fun_prop
-  have hWd (s : ℝ) (hs : 0 < s) :
-      HasDerivAt W (-(b + d) * W s + (b * W s ^ 2 + d)) s := by
-    have hwW : w =ᶠ[𝓝 s] W := by
-      filter_upwards [lt_mem_nhds hs] with u hu using hrec u hu.le
-    have hwc : ContinuousAt w s := hWc.continuousAt.congr hwW.symm
-    have hkc : ContinuousAt k s := by fun_prop
-    have hK : HasDerivAt K (k s) s := intervalIntegral.integral_hasDerivAt_right (hk 0 s)
-      (by fun_prop : Measurable k).stronglyMeasurable.stronglyMeasurableAtFilter hkc
-    have he : HasDerivAt (fun u ↦ Real.exp (-((b + d) * u)))
-        (Real.exp (-((b + d) * s)) * -(b + d)) s := by
-      simpa using (((hasDerivAt_id s).const_mul (b + d)).neg).exp
-    convert he.mul (hK.const_add z) using 1
+  have hWd (s : ℝ) (hs : 0 ≤ s) :
+      HasDerivWithinAt W (-(b + d) * W s + (b * W s ^ 2 + d)) (Ici s) s := by
+    have hwc : ContinuousWithinAt w (Ioi s) s := hWc.continuousWithinAt.congr
+      (fun u hu ↦ hrec u (hs.trans (mem_Ioi.1 hu).le)) (hrec s hs)
+    have hkc : ContinuousWithinAt k (Ioi s) s := by fun_prop
+    have hK : HasDerivWithinAt K (k s) (Ici s) s := intervalIntegral.integral_hasDerivWithinAt_right
+      (hk 0 s) (by fun_prop : Measurable k).stronglyMeasurable.stronglyMeasurableAtFilter hkc
+    convert (hasDerivAt_exp_neg_mul (b + d) s).hasDerivWithinAt.mul (hK.const_add z) using 1
     have h1 : Real.exp (-((b + d) * s)) * Real.exp ((b + d) * s) = 1 := by
       rw [← Real.exp_add]
       simp
     have h2 : (b + d) * F s = b * W s ^ 2 + d := by
-      simp only [F, hrec s hs.le]
+      simp only [F, hrec s hs]
       field_simp
     simp only [k, ← h2, W]
     linear_combination (b + d) * F s * (-h1)
-  have hP (s : ℝ) (hs : 0 ≤ s) : W s < 1 := by
-    have h1 : ∫ v in (0 : ℝ)..s, (b + d) * Real.exp ((b + d) * v) =
-        Real.exp ((b + d) * s) - 1 := by
-      have h (v : ℝ) : HasDerivAt (fun u ↦ Real.exp ((b + d) * u))
-          ((b + d) * Real.exp ((b + d) * v)) v := by
-        simpa [mul_comm] using ((hasDerivAt_id v).const_mul (b + d)).exp
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun v _ ↦ h v)
-        (Continuous.intervalIntegrable (by fun_prop) _ _)]
-      simp
-    have h2 : K s ≤ Real.exp ((b + d) * s) - 1 := by
-      rw [← h1]
-      exact intervalIntegral.integral_mono_on hs (hk 0 s)
-        (Continuous.intervalIntegrable (by fun_prop) _ _)
-        fun v _ ↦ mul_le_of_le_one_right (by positivity) (hF1 v)
-    have h3 : Real.exp (-((b + d) * s)) * Real.exp ((b + d) * s) = 1 := by
-      rw [← Real.exp_add]
-      simp
-    calc W s ≤ Real.exp (-((b + d) * s)) * (z + (Real.exp ((b + d) * s) - 1)) :=
-          mul_le_mul_of_nonneg_left (by linarith) (Real.exp_pos _).le
-      _ = 1 - Real.exp (-((b + d) * s)) * (1 - z) := by linear_combination h3
-      _ < 1 := by
-          have := mul_pos (Real.exp_pos (-((b + d) * s))) (sub_pos.2 hz1)
-          linarith
-  -- `exp ((b - d) s) / (1 - W s) - b / (b - d) * exp ((b - d) s)` does not depend on `s`.
-  let Q : ℝ → ℝ := fun s ↦ Real.exp ((b - d) * s) / (1 - W s) - b / (b - d) * Real.exp ((b - d) * s)
-  have hQ : Q t = Q 0 := by
-    rcases ht.eq_or_lt with rfl | ht
-    · rfl
-    have he (s : ℝ) : HasDerivAt (fun u ↦ Real.exp ((b - d) * u))
-        (Real.exp ((b - d) * s) * (b - d)) s := by
-      simpa using ((hasDerivAt_id s).const_mul (b - d)).exp
-    obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_slope Q (fun _ ↦ 0) ht
-      (by
-        refine ContinuousOn.sub (ContinuousOn.div (by fun_prop) (by fun_prop) fun s hs ↦ ?_)
-          (by fun_prop)
-        exact (sub_pos.2 (hP s hs.1)).ne')
-      (fun s hs ↦ by
-        have h1 : 1 - W s ≠ 0 := (sub_pos.2 (hP s hs.1.le)).ne'
-        convert ((he s).div ((hWd s hs.1).const_sub 1) h1).sub ((he s).const_mul (b / (b - d)))
-          using 1
-        field_simp
-        ring)
-    rw [eq_comm, div_eq_zero_iff] at hc
-    linarith [hc.resolve_right (sub_pos.2 ht).ne']
-  have hW0 : W 0 = z := by simp [W, K]
-  have hz : 0 < 1 - z := sub_pos.2 hz1
-  have h1 : 0 < 1 - W t := sub_pos.2 (hP t ht)
+  -- The two sides of the claim agree, as their difference `R`, cleared of denominators, vanishes
+  -- at `0` and satisfies `R' = (b - d - b (1 - W)) R`.
+  let E : ℝ → ℝ := fun s ↦ Real.exp ((b - d) * s)
+  let R : ℝ → ℝ := fun s ↦ (1 - W s) * (b * (1 - z) * E s + b * z - d) - (b - d) * E s * (1 - z)
+  have hR : R t = 0 := by
+    refine eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (K := b)
+      (f' := fun s ↦ (b - d - b * (1 - W s)) * R s) (by fun_prop) (fun s hs ↦ ?_)
+      (by simp [R, E, W, K]; ring) (fun s hs ↦ ?_) t ⟨ht, le_rfl⟩
+    · have hE : HasDerivWithinAt E (E s * (b - d)) (Ici s) s := by
+        simpa using ((hasDerivAt_id s).const_mul (b - d)).exp.hasDerivWithinAt
+      convert (((hWd s hs.1).const_sub 1).mul (((hE.const_mul (b * (1 - z))).add_const
+        (b * z)).sub_const d)).sub ((hE.const_mul (b - d)).mul_const (1 - z)) using 1
+      simp only [R]
+      ring
+    · rw [norm_mul, ← hrec s hs.1]
+      refine mul_le_mul_of_nonneg_right (abs_le.2 ?_) (norm_nonneg _)
+      constructor <;> nlinarith [hw0 s, hw1 s]
   have hE : 1 ≤ Real.exp ((b - d) * t) := Real.one_le_exp (mul_nonneg hl.le ht)
   have hden : 0 < b * (1 - z) * Real.exp ((b - d) * t) + b * z - d := by
-    nlinarith [mul_le_mul_of_nonneg_left hE (mul_pos hb hz).le]
+    nlinarith [mul_le_mul_of_nonneg_left hE (mul_pos hb (sub_pos.2 hz1)).le]
   change w t = _
-  rw [hrec t ht]
-  simp only [Q, hW0, mul_zero, Real.exp_zero, mul_one] at hQ
-  rw [eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', div_eq_iff hden.ne']
-  field_simp at hQ
-  linear_combination hQ
+  rw [hrec t ht, eq_sub_iff_add_eq, ← eq_sub_iff_add_eq', div_eq_iff hden.ne']
+  exact (sub_eq_zero.1 hR).symm
 
 private lemma lintegral_comp_size {b d t : ℝ} {g : ℕ∞ → ℝ≥0∞} (hg : g ⊤ = 0) :
     ∫⁻ ω, g (size b d t ω) ∂noiseLaw 0 =
       ∑' n : ℕ, noiseLaw 0 {ω | size b d t ω = n} * g n := by
-  have hs (n : ℕ) : MeasurableSet {ω : Noise | size b d t ω = n} :=
-    measurableSet_eq_fun (by fun_prop) measurable_const
-  have h (ω : Noise) : g (size b d t ω) =
-      ∑' n : ℕ, {ω | size b d t ω = n}.indicator (fun _ ↦ g n) ω := by
-    cases hω : size b d t ω using ENat.recTopCoe with
-    | top => simp [hω, hg]
-    | coe m =>
-      rw [tsum_eq_single m fun n hn ↦ by simp [hω, hn.symm]]
-      simp [hω]
-  simp_rw [h]
-  rw [lintegral_tsum fun n ↦ (measurable_const.indicator (hs n)).aemeasurable]
-  exact tsum_congr fun n ↦ by rw [lintegral_indicator_const (hs n), mul_comm]
+  have hs : Measurable fun ω ↦ size b d t ω := by fun_prop
+  rw [← lintegral_map (f := g) .of_discrete hs, lintegral_countable',
+    ← Nat.cast_injective.tsum_eq (f := fun n : ℕ∞ ↦ _ * _) fun n hn ↦ ?_]
+  · exact tsum_congr fun n ↦ by rw [Measure.map_apply hs (.singleton _), mul_comm]; rfl
+  · exact ENat.ne_top_iff_exists.1 fun h ↦ hn (by simp [h, hg])
 
 /-- **Law of the population size** of one founder at time `t`. -/
 private lemma measure_size_eq {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t) (n : ℕ) :
     noiseLaw 0 {ω | size b d t ω = n} = ENNReal.ofReal (prob b d t n) := by
   have hb : 0 < b := hd.trans_lt hdb
-  have hsum (a : ℕ → ℝ) (h0 : ∀ n, 0 ≤ a n) (h1 : ∀ n, a n ≤ 1) (x : ℝ) (hx : |x| < 1) :
-      Summable fun n ↦ a n * x ^ n := by
-    refine .of_norm_bounded (summable_geometric_of_abs_lt_one (r := |x|) (by simpa)) fun n ↦ ?_
-    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg (h0 n)]
-    exact mul_le_of_le_one_left (by positivity) (h1 n)
   have key := coeff_eq_of_tsum_eq_on_inv_nat_add_two
     (fun n ↦ (noiseLaw 0).real {ω | size b d t ω = n}) (prob b d t)
-    (hsum _ (fun _ ↦ measureReal_nonneg) fun _ ↦ measureReal_le_one)
-    (hsum _ (fun _ ↦ prob_nonneg hb.le hd ht _) fun n ↦
-      (hasSum_prob hb.le hd ht).summable.le_tsum n (fun m _ ↦ prob_nonneg hb.le hd ht m) |>.trans_eq
-        (hasSum_prob hb.le hd ht).tsum_eq) fun m ↦ ?_
+    (fun x hx ↦ .of_norm_bounded (summable_geometric_of_abs_lt_one (r := |x|) (by simpa)) fun n ↦ by
+      rw [norm_mul, norm_pow, Real.norm_of_nonneg measureReal_nonneg]
+      exact mul_le_of_le_one_left (by positivity) measureReal_le_one)
+    (fun x hx ↦ (hasSum_prob_mul_pow hb.le hd ht hx.le).summable) fun m ↦ ?_
   · rw [← key n, ofReal_measureReal]
   · set z : ℝ := 1 / (m + 2)
     have hz0 : 0 < z := by positivity
@@ -849,6 +814,11 @@ private lemma survProb_geomParam_bounds {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < 
   · rw [h1]
     exact (div_le_one ((sub_pos.2 hdb).trans_le hden)).2 hden
 
+private lemma geomRatio_mul_lt_one {b d t z : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 ≤ t)
+    (hz1 : z < 1) : geomRatio b d t * z < 1 := by
+  obtain ⟨-, -, h0, h1⟩ := survProb_geomParam_bounds hd hdb ht
+  exact (mul_le_of_le_one_right (by linarith) hz1.le).trans_lt (sub_pos.1 h0)
+
 private lemma geomRatio_pos {b d t : ℝ} (hd : 0 ≤ d) (hdb : d < b) (ht : 0 < t) :
     0 < geomRatio b d t := by
   have hb : 0 < b := hd.trans_lt hdb
@@ -868,11 +838,9 @@ private lemma lintegral_size_mul_epow {b d t z : ℝ} (hd : 0 ≤ d) (hdb : d < 
     ∫⁻ ω, (size b d t ω : ℝ≥0∞) * epow (ENNReal.ofReal z) (size b d t ω) ∂noiseLaw 0 =
       ENNReal.ofReal (z * pgfDeriv b d t z) := by
   have hb : 0 < b := hd.trans_lt hdb
-  obtain ⟨-, -, hg0, hg1⟩ := survProb_geomParam_bounds hd hdb ht
-  have hβ0 : 0 ≤ geomRatio b d t := by linarith
-  have hr0 : 0 ≤ geomRatio b d t * z := mul_nonneg hβ0 hz0
-  have hr1 : geomRatio b d t * z < 1 :=
-    (mul_le_of_le_one_right hβ0 hz1.le).trans_lt (sub_pos.1 hg0)
+  obtain ⟨-, -, -, hg1⟩ := survProb_geomParam_bounds hd hdb ht
+  have hr0 : 0 ≤ geomRatio b d t * z := mul_nonneg (by linarith) hz0
+  have hr1 : geomRatio b d t * z < 1 := geomRatio_mul_lt_one hd hdb ht hz1
   have h : HasSum (fun n : ℕ ↦ prob b d t n * (n * z ^ n)) (z * pgfDeriv b d t z) := by
     have hn : ‖geomRatio b d t * z‖ < 1 := by rwa [Real.norm_of_nonneg hr0]
     have h1 := ((hasSum_coe_mul_geometric_of_norm_lt_one hn).add
@@ -905,10 +873,8 @@ private lemma tsum_lintegral_others {b d s r z : ℝ} (hd : 0 ≤ d) (hdb : d < 
   have hb : 0 < b := hd.trans_lt hdb
   have hbd : 0 < b + d := by linarith
   have hd0 (t : ℝ) (ht : 0 ≤ t) : 0 < pgfDeriv b d t z := by
-    obtain ⟨h1, -, h2, h3⟩ := survProb_geomParam_bounds hd hdb ht
-    have h4 : geomRatio b d t * z < 1 :=
-      (mul_le_of_le_one_right (by linarith) hz1.le).trans_lt (sub_pos.1 h2)
-    have := sub_pos.2 h4
+    obtain ⟨h1, -, h2, -⟩ := survProb_geomParam_bounds hd hdb ht
+    have := sub_pos.2 (geomRatio_mul_lt_one hd hdb ht hz1)
     unfold pgfDeriv
     positivity
   have hsr : 0 ≤ s + r := add_nonneg hs hr
@@ -916,10 +882,8 @@ private lemma tsum_lintegral_others {b d s r z : ℝ} (hd : 0 ≤ d) (hdb : d < 
   have hmeas (q : List Bool) (g : ℕ∞ → ℕ∞ → ℝ≥0∞) : AEMeasurable (fun ω ↦
       if q ∈ living b d s ω then g (family b d (s + r) q ω) (others b d (s + r) q ω) else 0)
       (noiseLaw 0) := by
-    have hg : Measurable fun n : ℕ∞ × ℕ∞ ↦ g n.1 n.2 := .of_discrete
-    exact (Measurable.ite (measurableSet_mem_living measurable_const measurable_id q)
-      (hg.comp (f := fun ω ↦ (family b d (s + r) q ω, others b d (s + r) q ω)) (by fun_prop))
-      measurable_const).aemeasurable
+    simpa only [indicator_apply] using (measurable_indicator_living measurable_const
+      measurable_id' measurable_const q g).aemeasurable
   have key : ENNReal.ofReal (z * pgfDeriv b d (s + r) z) = ENNReal.ofReal (z * pgfDeriv b d r z) *
       ∑' q, ∫⁻ ω, (if q ∈ living b d s ω then epow c (others b d (s + r) q ω) else 0)
         ∂noiseLaw 0 := by
@@ -1013,12 +977,10 @@ private lemma mul_tsum_lintegral_others {b d s r z c : ℝ} (hd : 0 ≤ d) (hdb 
       ENNReal.ofReal (c * survProb b d r) * epow (ENNReal.ofReal z) (others b d (s + r) q ω)) q
         ∂noiseLaw 0 = ENNReal.ofReal (c * meanLargeBound b d s r z) := by
   classical
-  obtain ⟨h1, -, h2, h3⟩ := survProb_geomParam_bounds hd hdb hr
-  have h4 : geomRatio b d r * z < 1 :=
-    (mul_le_of_le_one_right (by linarith) hz1.le).trans_lt (sub_pos.1 h2)
+  obtain ⟨h1, -, h2, -⟩ := survProb_geomParam_bounds hd hdb hr
   have h5 : c * meanLargeBound b d s r z =
       c * survProb b d r * (pgfDeriv b d (s + r) z / pgfDeriv b d r z) := by
-    have := (sub_pos.2 h4).ne'
+    have := (sub_pos.2 (geomRatio_mul_lt_one hd hdb hr hz1)).ne'
     simp only [meanLargeBound, pgfDeriv]
     field_simp
   rw [h5, ENNReal.ofReal_mul (mul_nonneg hc h1.le), ← tsum_lintegral_others hd hdb hs hr hz0 hz1,
@@ -1244,12 +1206,8 @@ private lemma meanLarge_le_exp {b d s r ρ : ℝ} (hd : 0 ≤ d) (hdb : d < b) (
 
 private lemma measurable_exceeds (b d ρ t : ℝ) (q : List Bool) :
     Measurable fun x : ℝ × Noise ↦ (living b d x.1 x.2).indicator (fun q ↦
-      exceeds ρ (family b d (x.1 + (t - x.1)) q x.2) (others b d (x.1 + (t - x.1)) q x.2)) q := by
-  classical
-  have hexceeds : Measurable fun n : ℕ∞ × ℕ∞ ↦ exceeds ρ n.1 n.2 := .of_discrete
-  exact Measurable.ite (measurableSet_mem_living measurable_fst measurable_snd q)
-    (hexceeds.comp (f := fun x : ℝ × Noise ↦ (family b d (x.1 + (t - x.1)) q x.2,
-      others b d (x.1 + (t - x.1)) q x.2)) (by fun_prop)) measurable_const
+      exceeds ρ (family b d (x.1 + (t - x.1)) q x.2) (others b d (x.1 + (t - x.1)) q x.2)) q :=
+  measurable_indicator_living measurable_fst measurable_snd (by fun_prop) q (exceeds ρ)
 
 private lemma measurable_meanLarge (b d ρ t : ℝ) :
     Measurable fun s ↦ meanLarge b d ρ s (t - s) :=
@@ -1263,11 +1221,9 @@ private lemma lintegral_meanLargeLimit {b d ρ : ℝ} (hd : 0 ≤ d) (hdb : d < 
   have hp : 0 < 1 - d / b := sub_pos.2 ((div_lt_one hb).2 hdb)
   let H : ℝ → ℝ := fun s ↦ (ρ + 1) ^ 2 / b * (ρ + Real.exp (-((b - d) * s)))⁻¹
   have hH (s : ℝ) : HasDerivAt H (meanLargeLimit b d ρ s) s := by
-    have he : HasDerivAt (fun u ↦ Real.exp (-((b - d) * u)))
-        (Real.exp (-((b - d) * s)) * -(b - d)) s := by
-      simpa using (((hasDerivAt_id s).const_mul (b - d)).neg).exp
     have h0 : ρ + Real.exp (-((b - d) * s)) ≠ 0 := by positivity
-    convert ((he.const_add ρ).inv h0).const_mul ((ρ + 1) ^ 2 / b) using 1
+    convert (((hasDerivAt_exp_neg_mul (b - d) s).const_add ρ).inv h0).const_mul
+      ((ρ + 1) ^ 2 / b) using 1
     unfold meanLargeLimit
     field_simp
   have hnn (s : ℝ) : 0 ≤ meanLargeLimit b d ρ s := by
@@ -1395,8 +1351,8 @@ private lemma lintegral_size_extinct_le {b d s : ℝ} (hd : 0 ≤ d) (hdb : d < 
       have h0 : others b d (s + r) q ω = 0 :=
         (add_eq_zero.1 ((family_add_others q ω).trans hω)).2
       simp [h0, indicator_apply, epow]
-    · exact (Measurable.ite (measurableSet_mem_living measurable_const measurable_id q)
-        ((Measurable.of_discrete (f := epow _)).comp (by fun_prop)) measurable_const).aemeasurable
+    · simpa only [indicator_apply] using (measurable_indicator_living measurable_const
+        measurable_id' measurable_const q fun _ v ↦ epow _ v).aemeasurable
   refine h1.trans ?_
   rw [tsum_lintegral_others hd hdb hs hr (by norm_num) (by norm_num)]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -1436,18 +1392,6 @@ private noncomputable def timeLarge (b d x t : ℝ) (ω : Noise) : ℝ≥0∞ :=
   ∫⁻ s in Ioc 0 t, ∑' q, (living b d s ω).indicator
     (fun q ↦ if x * popSize 1 b d t ω < familySize 1 b d t ω (0, q) then 1 else 0) q
 
-private lemma popSize_eq (b d t : ℝ) (ω : Noise) : popSize 1 b d t ω = (size b d t ω).toNat := by
-  have h : {c | IsAlive 1 b d ω t c} = Prod.mk 0 '' living b d t ω := by
-    ext ⟨i, p⟩
-    constructor
-    · intro h
-      obtain rfl : i = 0 := Nat.lt_one_iff.1 (isBorn_lt h.1.1)
-      exact ⟨p, h, rfl⟩
-    · rintro ⟨p, h, hp⟩
-      exact hp ▸ h
-  rw [popSize, h, ncard_image_of_injective _ (Prod.mk_right_injective 0)]
-  rfl
-
 private lemma familySize_eq (b d t : ℝ) (ω : Noise) (q : List Bool) :
     familySize 1 b d t ω (0, q) = (family b d t q ω).toNat := by
   have h : {c | IsAlive 1 b d ω t c ∧ IsDescendant (0, q) c} =
@@ -1461,6 +1405,12 @@ private lemma familySize_eq (b d t : ℝ) (ω : Noise) (q : List Bool) :
       exact hp ▸ ⟨h, rfl, hq⟩
   rw [familySize, h, ncard_image_of_injective _ (Prod.mk_right_injective 0)]
   rfl
+
+private lemma popSize_eq (b d t : ℝ) (ω : Noise) : popSize 1 b d t ω = (size b d t ω).toNat := by
+  rw [← family_nil, ← familySize_eq, popSize, familySize]
+  congr 1
+  ext c
+  exact (and_iff_left_of_imp fun h ↦ ⟨Nat.lt_one_iff.1 (isBorn_lt h.1.1), List.nil_suffix⟩).symm
 
 private lemma ite_eq_exceeds {b d x t : ℝ} (hx₁ : x < 1) {ω : Noise}
     (hω : size b d t ω ≠ ⊤) (q : List Bool) :
