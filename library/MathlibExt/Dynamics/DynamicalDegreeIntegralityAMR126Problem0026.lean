@@ -546,14 +546,21 @@ private noncomputable def advance (G : Tuple) : Tuple :=
     G 0 ^ 14 * G 1 ^ 35 * G 2 ^ 19 * G 3 ^ 34 * left G ^ 48 * bin G,
     G 0 ^ 14 * G 1 ^ 35 * G 2 ^ 17 * G 3 ^ 36 * right G ^ 48 * bin G]
 
-private lemma homogeneous_advance {d : ℕ} {G : Tuple} (h : ∀ i, (G i).IsHomogeneous d) :
-    ∀ i, (advance G i).IsHomogeneous (396 * d) := by
+/-- If all four entries of `G` are homogeneous of degree `d`, then `bin G`, `left G`
+and `right G` are homogeneous of degree `6 * d`. -/
+private lemma homogeneous_factors {d : ℕ} {G : Tuple} (h : ∀ i, (G i).IsHomogeneous d) :
+    (bin G).IsHomogeneous (6 * d) ∧ (left G).IsHomogeneous (6 * d) ∧
+      (right G).IsHomogeneous (6 * d) := by
   have hp := (((h 0).mul (h 3)).pow 3).add (((h 1).mul (h 2)).pow 3)
   have he := (((h 0).mul ((h 1).pow 2)).mul (h 2)).mul ((h 3).pow 2)
   have hP : (bin G).IsHomogeneous (6 * d) := by convert hp using 1 <;> first | rfl | ring
   have hE : (term G).IsHomogeneous (6 * d) := by convert he using 1 <;> first | rfl | ring
   have hL : (left G).IsHomogeneous (6 * d) := hP.sub hE
-  have hR : (right G).IsHomogeneous (6 * d) := hL.sub (hE.add hE)
+  exact ⟨hP, hL, hL.sub (hE.add hE)⟩
+
+private lemma homogeneous_advance {d : ℕ} {G : Tuple} (h : ∀ i, (G i).IsHomogeneous d) :
+    ∀ i, (advance G i).IsHomogeneous (396 * d) := by
+  obtain ⟨hP, hL, hR⟩ := homogeneous_factors h
   intro i
   fin_cases i
   · convert (hL.pow 52).mul (hR.pow 14) using 1 <;> first | rfl | ring
@@ -623,8 +630,7 @@ private lemma ord_int {p : Poly} (hp : Prime p) (i : ℕ) (hi : i ≠ 0) (f : Po
     simpa using (isUnit_iff_ne_zero.mpr (Nat.cast_ne_zero.mpr hi : (i : ℚ) ≠ 0)).map
       (C : ℚ →+* Poly)
   rw [ord_mul hp h.ne_zero hf]
-  have hn : ¬ p ∣ (i : Poly) := fun d => hp.not_isUnit (isUnit_of_dvd_unit d h)
-  simp [ord, multiplicity_eq_zero_of_not_dvd hn]
+  simp [ord, multiplicity_of_isUnit_right h]
 
 private def Good (G : Tuple) : Prop := ∀ i, G i ≠ 0
 
@@ -691,10 +697,8 @@ private lemma ties {p : Poly} {G : Tuple} (hp : Prime p) (h : Good G)
   rw [h2] at hs
   rw [h3] at ht''
   have heq : ord p (term G) = refOrd p G - 2*xv p G - mv p G := by
-    simp only [term, refOrd, xv, mv, ord_mul hp (h _) (pow_ne_zero _ (h _)),
-      ord_mul hp (mul_ne_zero (h _) (pow_ne_zero _ (h _))) (h _),
-      ord_mul hp (mul_ne_zero (mul_ne_zero (h _) (pow_ne_zero _ (h _))) (h _))
-        (pow_ne_zero _ (h _)), ord_pow hp]
+    unfold Good at h
+    simp (disch := simp [h]) only [term, refOrd, xv, mv, ord_mul hp, ord_pow hp]
     push_cast
     ring
   simp only [ord_pow hp, ord_mul hp (h _) (h _)] at ht
@@ -711,37 +715,10 @@ private lemma transport {p : Poly} {G : Tuple} (hp : Prime p) (h : Good G)
     tv p (advance G) = tv p G + 3*(lv p G - rv p G) ∧
     mv p (advance G) = 2*mv p G + 48*(lv p G - rv p G) := by
   obtain ⟨hc, hl, hr⟩ := aux_good ha
-  have h01 := mul_ne_zero (pow_ne_zero 14 (h 0)) (pow_ne_zero 36 (h 1))
-  have h02 := mul_ne_zero (pow_ne_zero 14 (h 0)) (pow_ne_zero 35 (h 1))
-  have e00 := mul_ne_zero h01 (pow_ne_zero 17 (h 2))
-  have e01 := mul_ne_zero e00 (pow_ne_zero 35 (h 3))
-  have e02 := mul_ne_zero e01 (pow_ne_zero 45 hr)
-  have e03 := mul_ne_zero e02 hc
-  have e10 := mul_ne_zero h02 (pow_ne_zero 19 (h 2))
-  have e11 := mul_ne_zero e10 (pow_ne_zero 34 (h 3))
-  have e12 := mul_ne_zero e11 (pow_ne_zero 48 hl)
-  have e20 := mul_ne_zero h02 (pow_ne_zero 17 (h 2))
-  have e21 := mul_ne_zero e20 (pow_ne_zero 36 (h 3))
-  have e22 := mul_ne_zero e21 (pow_ne_zero 48 hr)
   simp only [xv, tv, mv, lv, rv, pv, refOrd, advance,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
-  simp only [ord_pow hp,
-    ord_mul hp (pow_ne_zero 52 hl) (pow_ne_zero 14 hr),
-    ord_mul hp (pow_ne_zero 14 (h 0)) (pow_ne_zero 36 (h 1)),
-    ord_mul hp (pow_ne_zero 14 (h 0)) (pow_ne_zero 35 (h 1)),
-    ord_mul hp h01 (pow_ne_zero 17 (h 2)),
-    ord_mul hp e00 (pow_ne_zero 35 (h 3)),
-    ord_mul hp e01 (pow_ne_zero 45 hr),
-    ord_mul hp e02 hc,
-    ord_mul hp e03 (pow_ne_zero 3 hl),
-    ord_mul hp h02 (pow_ne_zero 19 (h 2)),
-    ord_mul hp e10 (pow_ne_zero 34 (h 3)),
-    ord_mul hp e11 (pow_ne_zero 48 hl),
-    ord_mul hp e12 hc,
-    ord_mul hp h02 (pow_ne_zero 17 (h 2)),
-    ord_mul hp e20 (pow_ne_zero 36 (h 3)),
-    ord_mul hp e21 (pow_ne_zero 48 hr),
-    ord_mul hp e22 hc]
+  unfold Good at h
+  simp (disch := simp [h, hc, hl, hr]) only [ord_pow hp, ord_mul hp]
   push_cast
   exact ⟨by ring, by ring, by ring⟩
 
@@ -830,14 +807,6 @@ private noncomputable instance instNormPoly : StrongNormalizationMonoid Poly :=
 
 private abbrev Factor := {p : Poly // Prime p ∧ normalize p = p}
 
-private lemma degree_unit {f : Poly} (hf : IsUnit f) : f.totalDegree = 0 := by
-  obtain ⟨g, hg⟩ := hf.dvd (a := (1 : Poly))
-  have h := totalDegree_mul_of_isDomain hf.ne_zero (show g ≠ 0 by
-    intro e
-    simp [e] at hg)
-  rw [← hg, totalDegree_one] at h
-  omega
-
 private lemma ord_prime (p : Factor) {q : Poly} (hq : Prime q) :
     ord p.val q = if p.val = normalize q then 1 else 0 := by
   simp [ord, multiplicity_eq_count_normalizedFactors p.property.1.irreducible,
@@ -854,17 +823,14 @@ private lemma mass_ord {f : Poly} (hf : f ≠ 0) :
   induction f using induction_on_prime with
   | h₁ => exact (hf rfl).elim
   | h₂ f hu =>
-    have hz (p : Factor) : ord p.val f = 0 := by
-      have nd : ¬p.val ∣ f := fun h => p.property.1.not_isUnit (isUnit_of_dvd_unit h hu)
-      simp [ord, multiplicity_eq_zero_of_not_dvd nd]
-    exact Eventually.of_forall fun s => by simp [mass, hz, degree_unit hu]
+    have hd : f.totalDegree = 0 := by
+      simpa using totalDegree_le_of_dvd_of_isDomain hu.dvd one_ne_zero
+    exact Eventually.of_forall fun s => by simp [mass, ord, multiplicity_of_isUnit_right hu, hd]
   | h₃ f q hne hq ih =>
     let r : Factor := ⟨normalize q, prime_normalize_iff.mpr hq, normalize_idem q⟩
-    have hd : r.val.totalDegree = q.totalDegree := by
-      obtain ⟨u, hu⟩ := associated_normalize q
-      change (normalize q).totalDegree = _
-      rw [← hu, totalDegree_mul_of_isDomain hq.ne_zero u.isUnit.ne_zero, degree_unit u.isUnit,
-        add_zero]
+    have hd : r.val.totalDegree = q.totalDegree :=
+      le_antisymm (totalDegree_le_of_dvd_of_isDomain (associated_normalize q).dvd' hq.ne_zero)
+        (totalDegree_le_of_dvd_of_isDomain (associated_normalize q).dvd r.property.1.ne_zero)
     filter_upwards [ih hne, eventually_ge_atTop ({r} : Finset Factor)] with s hs hr
     have hm : r ∈ s := hr (Finset.mem_singleton_self _)
     have ho (p : Factor) : ord p.val (q * f) = (if p = r then 1 else 0) + ord p.val f := by
@@ -903,9 +869,8 @@ private lemma reduced {G : Tuple} (hg : Good G) {d : ℕ} (hd : ∀ i, (G i).IsH
     rw [he, hi, Pi.zero_apply, zero_mul, zero_mul]
   refine ⟨H, good, hh, he, fun p => ?_⟩
   by_contra! h
-  have dvd (i : Fin 4) : p.val ∣ H i := by
-    by_contra hnd
-    exact h i (by simp [ord, multiplicity_eq_zero_of_not_dvd hnd])
+  have dvd (i : Fin 4) : p.val ∣ H i :=
+    dvd_of_multiplicity_pos (Nat.pos_of_ne_zero (by simpa [ord] using h i))
   choose K hK using dvd
   have kn (i) : K i ≠ 0 := by
     intro e
@@ -924,11 +889,9 @@ private lemma reduced {G : Tuple} (hg : Good G) {d : ℕ} (hd : ∀ i, (G i).IsH
     rw [e]
     exact (isUnit_iff_ne_zero.mpr hc).map C
   have lt : (K 0).totalDegree < sInf D := by have := dk 0; omega
-  obtain ⟨k, hk, hnz⟩ : ∃ k ≤ (K 0).totalDegree, homogeneousComponent k (K 0) ≠ 0 := by
-    by_contra! hz
-    apply kn 0
-    rw [← sum_homogeneousComponent (K 0)]
-    exact Finset.sum_eq_zero fun j hj => hz _ (Nat.le_of_lt_succ (Finset.mem_range.mp hj))
+  obtain ⟨k, hk, hnz⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+    ((sum_homogeneousComponent (K 0)).trans_ne (kn 0))
+  rw [Finset.mem_range, Nat.lt_succ_iff] at hk
   have hk' (i) : k ≤ (K i).totalDegree := by have := dk i; have := dk 0; omega
   apply (lt_of_le_of_lt hk lt).not_ge
   apply Nat.sInf_le (s := D)
@@ -951,9 +914,8 @@ private lemma phase_zero (δ : ℝ) (p : Factor) :
     Phase δ (xv p.val X) (tv p.val X) (mv p.val X) (potential δ p 0) := by
   have unique (i j : Fin 4) (hi : ord p.val (X i) ≠ 0) (hne : i ≠ j) :
       ord p.val (X j) = 0 := by
-    have dvd : p.val ∣ X i := by
-      by_contra h
-      exact hi (by simp [ord, multiplicity_eq_zero_of_not_dvd h])
+    have dvd : p.val ∣ X i :=
+      dvd_of_multiplicity_pos (Nat.pos_of_ne_zero (by simpa [ord] using hi))
     have nd : ¬p.val ∣ X j := fun h => hne (X_dvd_X.mp
       ((p.property.1.irreducible.associated_of_dvd prime_X.irreducible dvd).dvd'.trans h))
     simp [ord, multiplicity_eq_zero_of_not_dvd nd]
@@ -1079,13 +1041,7 @@ private lemma mass_seq (δ : ℝ) (n : ℕ) :
     norm_num
   | succ n ih =>
     have h := seq_forms n
-    have hP := (((h 0).mul (h 3)).pow 3).add (((h 1).mul (h 2)).pow 3)
-    have hE := (((h 0).mul ((h 1).pow 2)).mul (h 2)).mul ((h 3).pow 2)
-    have he : (term (seq n)).IsHomogeneous ((396 ^ n + 396 ^ n) * 3) := by
-      convert hE using 1 <;> first | rfl | ring
-    have hl : (left (seq n)).IsHomogeneous ((396 ^ n + 396 ^ n) * 3) := by
-      exact hP.sub he
-    have hr := hl.sub (he.add he)
+    obtain ⟨-, hl, hr⟩ := homogeneous_factors h
     have ha := good_seq (n + 1)
     rw [seq_succ] at ha
     obtain ⟨-, bl, br⟩ := aux_good ha
