@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.VerifiableRewards.RestartAfterCutoff
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -64,8 +65,8 @@ tokens. For $L \in \mathbb{N}$, $F(L) = \sum_{t = 1}^{L} p_t$, which is $0$ for 
 $p_t$ are such probabilities, it is the probability that an attempt ends with a right answer within
 $L$ tokens.
 
-Source: introduced here as notation. -/
-def cdf (p : ℕ → ℝ) (L : ℕ) : ℝ := ∑ t ∈ Icc 1 L, p t
+Source: `RestartAfterCutoff.cdf`. -/
+abbrev cdf := RestartAfterCutoff.cdf
 
 /-- **Probability that a phase of the restart schedule fails.** Let $p_1, p_2, \dots$ be real
 numbers, $p_t$ standing for the probability that an attempt ends with a right answer after exactly
@@ -226,7 +227,7 @@ theorem universal_restart (hp : ∀ t, 1 ≤ t → 0 ≤ p t) (hmass : ∀ L, cd
     (hF : 0 < cdf p L) :
     Summable (phaseCost p) ∧
       ∑' n, phaseCost p n ≤ 8 * (L / cdf p L) * (13 + 3 * Real.logb 2 (L / cdf p L)) := by
-  have hL : 1 ≤ L := Nat.one_le_iff_ne_zero.2 fun h ↦ by simp [h, cdf] at hF
+  have hL : 1 ≤ L := Nat.one_le_iff_ne_zero.2 fun h ↦ by simp [h, RestartAfterCutoff.cdf] at hF
   set f := cdf p L with hfdef
   have hf1 : f ≤ 1 := hmass L
   have hLr : (1 : ℝ) ≤ L := by exact_mod_cast hL

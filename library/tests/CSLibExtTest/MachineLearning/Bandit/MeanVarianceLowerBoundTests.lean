@@ -39,7 +39,7 @@ example : ∫ x, x ∂bernoulliMeasure (43 / 48 : ℝ) 0 ⟨27 / 43, by norm_num
     norm_num
 
 /-- The pseudo-regret of a two-armed mean-variance bandit after the history `h` of `n` rounds. -/
-noncomputable def mvRegret (ρ : ℝ) (ν : StochasticBandit 2) (n : ℕ) (h : History 2 n) : ℝ :=
+private noncomputable def mvRegret (ρ : ℝ) (ν : StochasticBandit 2) (n : ℕ) (h : History 2 n) : ℝ :=
   (∑ i, (pullCount i h : ℝ) *
       (((∫ x, (x - ν.mean i) ^ 2 ∂ν.law i) - ρ * ν.mean i) -
         univ.inf' univ_nonempty fun j => (∫ x, (x - ν.mean j) ^ 2 ∂ν.law j) - ρ * ν.mean j)) / n +

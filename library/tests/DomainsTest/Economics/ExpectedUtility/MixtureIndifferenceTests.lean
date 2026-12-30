@@ -42,16 +42,16 @@ theorem integral_two_atoms {Y : Type} [MeasurableSpace Y] [MeasurableSingletonCl
     ENNReal.toReal_ofReal (by linarith), smul_eq_mul, smul_eq_mul]
 
 /-- The even law on the two values of `Bool`. -/
-noncomputable def half : Measure Bool :=
+private noncomputable def half : Measure Bool :=
   ENNReal.ofReal (1 / 2) • Measure.dirac true + ENNReal.ofReal (1 - 1 / 2) • Measure.dirac false
 
-instance half_isProbabilityMeasure : IsProbabilityMeasure half := ⟨by
+private instance half_isProbabilityMeasure : IsProbabilityMeasure half := ⟨by
   simp only [half, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
   norm_num⟩
 
 -- The mean of the even mixture of two laws with finite means.
-theorem integral_comp_half (σ : Kernel Bool ℝ) [IsMarkovKernel σ]
+private theorem integral_comp_half (σ : Kernel Bool ℝ) [IsMarkovKernel σ]
     (ht : Integrable id (σ true)) (hf : Integrable id (σ false)) :
     ∫ x, x ∂(σ ∘ₘ half) = 1 / 2 * ∫ x, x ∂σ true + (1 - 1 / 2) * ∫ x, x ∂σ false := by
   have hint : Integrable id (σ ∘ₘ half) := by

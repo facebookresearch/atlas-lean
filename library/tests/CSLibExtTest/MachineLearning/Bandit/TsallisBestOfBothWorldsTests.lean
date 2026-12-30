@@ -35,7 +35,7 @@ open Finset Cslib.MachineLearning.Bandit.Adversarial
 private theorem lam_eq {k : ℕ} [NeZero k] {η : ℝ} (hη : 0 < η) {L : Fin k → ℝ} {c : ℝ}
     (hc : ∀ a, 0 < L a + c) (h : ∑ a, 1 / (η * (L a + c)) ^ 2 = 1) : anytimeLam η L = c := by
   have hex : ∃ c, (∀ a, 0 < L a + c) ∧ ∑ a, 1 / (η * (L a + c)) ^ 2 = 1 := ⟨c, hc, h⟩
-  unfold anytimeLam
+  unfold anytimeLam tsallisLam
   split_ifs
   obtain ⟨hc', h'⟩ := hex.choose_spec
   set c' := hex.choose
@@ -81,7 +81,7 @@ theorem prob_first : anytimeProb (anytimeRate 0) (anytimeEst 0 (fun _ : Fin 0 �
       norm_num)
   rw [hr, hest]
   funext a
-  simp only [anytimeProb, hl, Pi.zero_apply, zero_add]
+  simp only [anytimeProb, tsallisProb, hl, Pi.zero_apply, zero_add]
   field_simp
   rw [sqrt_two_sq]
 
@@ -96,7 +96,7 @@ example : anytimeProb (anytimeRate 1)
   have hest : anytimeEst 1 (fun _ : Fin 1 ↦ ((0 : Fin 2), 1 - 5 * √2 / 12)) =
       ![5 * √2 / 6, 0] := by
     funext a
-    have h0 := prob_first
+    have h0 := congrFun prob_first
     simp only [anytimeEst] at h0 ⊢
     simp only [h0]
     fin_cases a
@@ -115,7 +115,7 @@ example : anytimeProb (anytimeRate 1)
       ring)
   rw [hr, hest]
   funext a
-  fin_cases a <;> simp only [anytimeProb, hl] <;> simp <;> field_simp <;> norm_num
+  fin_cases a <;> simp only [anytimeProb, tsallisProb, hl] <;> simp <;> field_simp <;> norm_num
 
 /-! ### Instances of the theorem -/
 

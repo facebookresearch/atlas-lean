@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.PerformanceDifference
 public import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import MathlibExt.GameTheory.ImplicitMultiplicativeWeights
 import CSLibExt.MachineLearning.KLRegularizedOptimalPolicy
 import MathlibExt.GameTheory.MixedPayoffProductMeasure
 import MathlibExt.InformationTheory.FiniteEntropy
@@ -78,8 +79,8 @@ variable {S A : Type*} [Fintype A]
 -- vectors, with `0 log (0 / x) = 0`; it is the divergence of their laws when `ν(a) = 0` implies
 -- `μ(a) = 0`.
 @[nolint docBlame]
-noncomputable def klRow (μ ν : StdSimplex ℝ A) : ℝ :=
-  ∑ a, μ.weights a * Real.log (μ.weights a / ν.weights a)
+noncomputable abbrev klRow (μ ν : StdSimplex ℝ A) : ℝ :=
+  MathlibExt.GameTheory.ImplicitMultiplicativeWeights.kl μ ν
 
 -- The normalization `∑ b, π(b | s) exp (Q(s, b) / β)` of the tilted policy is positive.
 theorem sum_prob_mul_exp_pos (π : StochasticPolicy S A) (Q : S → A → ℝ) (β : ℝ) (s : S) :

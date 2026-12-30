@@ -31,7 +31,7 @@ private noncomputable def sure (t : ℕ) : ℝ := if t = 1 then 1 else 0
 
 private lemma sure_reach (n : ℕ) : reachPhase sure (n + 1) = 0 := by
   rw [reachPhase, prod_range_succ']
-  norm_num [phaseFail, cdf, sure]
+  norm_num [phaseFail, RestartAfterCutoff.cdf, sure]
 
 example : ∑' n, phaseCost sure n = 1 := by
   rw [tsum_eq_single 0 fun n hn => by
@@ -44,13 +44,12 @@ private noncomputable def half (t : ℕ) : ℝ := if t = 1 then 1 / 2 else 0
 
 example : phaseCost half 0 = 1 ∧ phaseCost half 1 = 2 ∧ phaseCost half 2 = 3 / 4 := by
   refine ⟨?_, ?_, ?_⟩ <;>
-    norm_num [phaseCost, reachPhase, phaseFail, cdf, half, prod_range_succ]
+    norm_num [phaseCost, reachPhase, phaseFail, RestartAfterCutoff.cdf, half, prod_range_succ]
 
 example : Summable (phaseCost half) ∧ ∑' n, phaseCost half n ≤ 256 := by
-  have h1 : cdf half 1 = 1 / 2 := by simp [cdf, half]
+  have h1 : cdf half 1 = 1 / 2 := by simp [RestartAfterCutoff.cdf, half]
   have hmass : ∀ L, cdf half L ≤ 1 := fun L ↦ by
-    rw [cdf]
-    simp only [half]
+    simp only [RestartAfterCutoff.cdf, half]
     rw [sum_ite_eq']
     split_ifs <;> norm_num
   obtain ⟨hs, hb⟩ := universal_restart (p := half) (L := 1)

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.Probability.Statistics.BernoulliMLE
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import MathlibExt.Analysis.SpecialFunctions.SigmoidLogOdds
 
@@ -64,9 +65,9 @@ second of two answers, a tuple $v$ of votes gets the weight $\prod_i w(v_i)$, wh
 vote for the first answer and $1 - p$ for a vote for the second. For $0 \le p \le 1$ this is the law
 of $k$ independent votes, each for the first answer with probability $p$.
 
-Source: introduced here. -/
-noncomputable def voteLaw (p : ℝ) {k : ℕ} (v : Fin k → Bool) : ℝ :=
-  ∏ i, if v i then p else 1 - p
+Source: `Statistics.BernoulliMLE.bernoulliLikelihood`, with the arguments in the other order. -/
+noncomputable abbrev voteLaw (p : ℝ) {k : ℕ} (v : Fin k → Bool) : ℝ :=
+  MathlibExt.Probability.Statistics.BernoulliMLE.bernoulliLikelihood v p
 
 /-- **The probability that the majority of three votes is for the first answer.** For a real number
 $p$, $M(p)$ is the total weight of the tuples of three votes in which at least two votes are for the
@@ -110,8 +111,8 @@ private theorem sum_fun_zero (F : (Fin 0 → Bool) → ℝ) : ∑ v, F v = F Fin
 -- The majority of three votes as a polynomial.
 private theorem majorityThree_eq (p : ℝ) : majorityThree p = p ^ 2 * (3 - 2 * p) := by
   rw [majorityThree]
-  simp only [sum_fun_succ, sum_fun_zero, voteLaw, Fin.prod_univ_succ, Fin.prod_univ_zero,
-    Fin.cons_zero, Fin.cons_succ]
+  simp only [sum_fun_succ, sum_fun_zero, voteLaw, Statistics.BernoulliMLE.bernoulliLikelihood,
+    Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.cons_zero, Fin.cons_succ]
   have h1 : ∀ a b c : Bool, (univ.filter fun i => (Fin.cons a (Fin.cons b (Fin.cons c Fin.elim0
       : Fin 1 → Bool) : Fin 2 → Bool) : Fin 3 → Bool) i = true).card =
       (if a then 1 else 0) + (if b then 1 else 0) + (if c then 1 else 0) := by
@@ -458,7 +459,8 @@ private theorem sum_voteLaw_eval {k : ℕ} (p : ℝ) (i : Fin k) :
     if j = i then (if b then p else 0) else (if b then p else 1 - p) with hg
   have e : ∀ v : Fin k → Bool, voteLaw p v * (if v i then 1 else 0) = ∏ j, g j (v j) := by
     intro v
-    rw [voteLaw, ← mul_prod_erase _ _ (mem_univ i), ← mul_prod_erase _ _ (mem_univ i)]
+    rw [voteLaw, Statistics.BernoulliMLE.bernoulliLikelihood, ← mul_prod_erase _ _ (mem_univ i),
+      ← mul_prod_erase _ _ (mem_univ i)]
     have hrest : ∏ j ∈ univ.erase i, g j (v j) = ∏ j ∈ univ.erase i, (if v j then p else 1 - p) :=
       prod_congr rfl fun j hj => by simp [hg, ne_of_mem_erase hj]
     rw [hrest]

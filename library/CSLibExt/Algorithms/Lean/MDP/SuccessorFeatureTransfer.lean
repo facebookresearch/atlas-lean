@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.PolicyIteration
+public import CSLibExt.Algorithms.Lean.MDP.StochasticShortestPath
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import MathlibExt.Probability.MarkovChain.AbelResolvent
@@ -95,8 +96,8 @@ def task (M : MDP S A ℝ) (φ : S → A → E) (v : E) : MDP S A ℝ :=
 weights $P(z \mid y, a)$ and a deterministic stationary policy $\pi$, the matrix $P_\pi(y, z) = P(z
 \mid y, \pi(y))$.
 
-Source: introduced here as notation. -/
-def policyMatrix (M : MDP S A ℝ) (π : S → A) : Matrix S S ℝ := fun y z => M.prob y (π y) z
+Source: `MarkovDecision.transitionMatrix`, under the name used in this file. -/
+abbrev policyMatrix (M : MDP S A ℝ) (π : S → A) : Matrix S S ℝ := transitionMatrix M π
 
 /-- **Successor features of a deterministic policy.** Let a finite Markov decision process have real
 transition weights $P(y \mid s,a)$, let $\gamma$ be real, $\phi(s,a)$ features in a real inner
@@ -141,7 +142,7 @@ private lemma stateSF_eq (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (
   have hentry : ∀ z, N y z = (1 : Matrix S S ℝ) y z + γ * ∑ x, M.prob y (π y) x * N x z :=
     fun z => by
       conv_lhs => rw [hNN]
-      simp [Matrix.mul_apply, policyMatrix]
+      simp [Matrix.mul_apply, policyMatrix, transitionMatrix]
   simp only [hentry, add_smul, sum_add_distrib, Matrix.one_apply, ite_smul, one_smul, zero_smul,
     sum_ite_eq, mem_univ, ite_true, smul_sum, mul_smul]
   congr 1

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Bandit.ObliviousAdversarial
+public import CSLibExt.MachineLearning.Bandit.TsallisEntropy
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import CSLibExt.MachineLearning.Bandit.Exp3
@@ -53,9 +54,6 @@ namespace Cslib.MachineLearning.Bandit.Adversarial
 
 variable {k : ℕ}
 
--- The normalizing number `λ` for the cumulative estimated losses `L`: a number with
--- `L a + λ > 0` for every arm `a` and `∑_a (η (L a + λ))⁻² = 1` when there is one, else `0`.
-open Classical in
 /-- **Normalizing number of the Tsallis-entropy probabilities.** Let $k$ be a natural number, $\eta$
 a real number and $L \in \mathbb{R}^k$. If some real $c$ satisfies $L_a + c > 0$ for every arm $a$
 and $\sum_a (\eta (L_a + c))^{-2} = 1$, the normalizing number is such a $c$; there is then exactly
@@ -65,8 +63,7 @@ number is $0$.
 Source: the normalization of the weights of Tsallis-INF with $\alpha = 1/2$, J. Zimmert and Y.
 Seldin, *Tsallis-INF: an optimal algorithm for stochastic and adversarial bandits*, Journal of
 Machine Learning Research 22(28), 1–49, 2021. -/
-noncomputable def anytimeLam (η : ℝ) (L : Fin k → ℝ) : ℝ :=
-  if h : ∃ c, (∀ a, 0 < L a + c) ∧ ∑ a, 1 / (η * (L a + c)) ^ 2 = 1 then h.choose else 0
+noncomputable abbrev anytimeLam (η : ℝ) (L : Fin k → ℝ) : ℝ := tsallisLam η L
 
 /-- **Probabilities of the Tsallis-entropy policy.** Let $k$ be a natural number, $\eta$ a real
 number, $L \in \mathbb{R}^k$, and $\lambda$ the normalizing number of $L$: the $c$ with $L_a + c >
@@ -77,8 +74,7 @@ number exists, $p$ is a probability vector with positive entries.
 Source: the weights of Tsallis-INF with $\alpha = 1/2$, J. Zimmert and Y. Seldin, *Tsallis-INF: an
 optimal algorithm for stochastic and adversarial bandits*, Journal of Machine Learning Research
 22(28), 1–49, 2021; adapted: with the factor of the regularizer used here. -/
-noncomputable def anytimeProb (η : ℝ) (L : Fin k → ℝ) (a : Fin k) : ℝ :=
-  1 / (η * (L a + anytimeLam η L)) ^ 2
+noncomputable abbrev anytimeProb (η : ℝ) (L : Fin k → ℝ) (a : Fin k) : ℝ := tsallisProb η L a
 
 /-! ### The normalizing number -/
 
@@ -152,7 +148,7 @@ private theorem eq_of_lam [NeZero k] {η : ℝ} (hη : 0 < η) {L : Fin k → �
 private theorem lam_spec [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) :
     (∀ a, 0 < L a + anytimeLam η L) ∧ ∑ a, 1 / (η * (L a + anytimeLam η L)) ^ 2 = 1 := by
   have h := exists_lam hη L
-  unfold anytimeLam
+  unfold anytimeLam tsallisLam
   split_ifs
   exact h.choose_spec
 
@@ -160,7 +156,7 @@ private theorem lam_spec [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ
 private theorem anytimeProb_pos [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) (a : Fin k) :
     0 < anytimeProb η L a := by
   have := mul_pos hη ((lam_spec hη L).1 a)
-  unfold anytimeProb
+  unfold anytimeProb tsallisProb
   positivity
 
 -- The probabilities sum to `1`.
@@ -261,7 +257,7 @@ private theorem lam_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k �
 private theorem prob_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) (c : ℝ) :
     anytimeProb η (fun a ↦ L a + c) = anytimeProb η L := by
   funext a
-  simp only [anytimeProb, lam_add_const hη]
+  simp only [anytimeProb, tsallisProb, lam_add_const hη]
   congr 2
   ring
 
@@ -276,14 +272,14 @@ private theorem pot_add_const [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k �
 private theorem sqrt_prob [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) (a : Fin k) :
     √(anytimeProb η L a) = 1 / (η * (L a + anytimeLam η L)) := by
   have := mul_pos hη ((lam_spec hη L).1 a)
-  rw [anytimeProb, ← one_div_pow, Real.sqrt_sq (by positivity)]
+  rw [anytimeProb, tsallisProb, ← one_div_pow, Real.sqrt_sq (by positivity)]
 
 -- The potential is the objective `⟨p, L⟩ - (2/η) ∑_a √p_a` at the probabilities `p`.
 private theorem pot_eq_objective [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ) :
     pot η L = ∑ a, anytimeProb η L a * L a - 2 / η * ∑ a, √(anytimeProb η L a) := by
   simp only [sqrt_prob hη]
   rw [← objective_eq hη L]
-  simp only [anytimeProb, one_div_pow]
+  simp only [anytimeProb, tsallisProb, one_div_pow]
 
 -- The potential is at most the objective at every probability vector `q`.
 private theorem pot_le_objective [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → ℝ)
@@ -395,7 +391,7 @@ private theorem one_le_mul [NeZero k] {η : ℝ} (hη : 0 < η) (L : Fin k → �
     exact single_le_sum (f := anytimeProb η L) (fun b _ ↦ (anytimeProb_pos hη L b).le)
       (mem_univ a)
   have h0 : 0 < η * (L a + anytimeLam η L) := mul_pos hη hd
-  rw [anytimeProb, div_le_one (by positivity)] at hp1
+  rw [anytimeProb, tsallisProb, div_le_one (by positivity)] at hp1
   nlinarith
 
 -- One round at a rate `η ≤ 1/2`: adding the estimate `y / p_i` to the drawn arm `i` raises the
@@ -521,7 +517,7 @@ private theorem sum_mul_stepLoss_le [NeZero k] {η : ℝ} (hη : 0 < η) (L y : 
     obtain ⟨h1, h2, h3, h4⟩ := hs j
     have hy2 : y j ^ 2 ≤ 1 := by nlinarith [(hy j).1, (hy j).2]
     have hy0 : 0 ≤ y j ^ 2 := sq_nonneg _
-    simp only [stepLoss, ← hp_def, hTj]
+    simp only [stepLoss, show ∀ a, anytimeProb η L a = p a from fun _ ↦ rfl, hTj]
     have e : p j * (η * y j ^ 2 * (1 - p j) ^ 2 / √(p j)) =
         η * y j ^ 2 * √(p j) * (1 - p j) ^ 2 := by
       rw [show p j * (η * y j ^ 2 * (1 - p j) ^ 2 / √(p j)) =
@@ -1232,8 +1228,8 @@ private theorem measurable_lam [NeZero k] {η : ℝ} (hη : 0 < η) :
 -- The probabilities are measurable functions of the losses.
 private theorem measurable_prob [NeZero k] {η : ℝ} (hη : 0 < η) (a : Fin k) :
     Measurable fun L : Fin k → ℝ ↦ anytimeProb η L a := by
-  have := measurable_lam (k := k) hη
-  unfold anytimeProb
+  have : Measurable (tsallisLam η : (Fin k → ℝ) → ℝ) := measurable_lam hη
+  unfold anytimeProb tsallisProb
   fun_prop
 
 -- `Fin.init` is measurable.

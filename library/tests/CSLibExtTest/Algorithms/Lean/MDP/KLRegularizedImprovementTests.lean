@@ -56,7 +56,7 @@ theorem klRow_nonneg (μ ν : StdSimplex ℝ A) (h : ∀ a, ν.weights a = 0 →
   have := MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_support _ _
     (fun a => μ.weights_nonneg a) (fun a => ν.weights_nonneg a) μ.total_of_fintype
     ν.total_of_fintype h
-  unfold klRow
+  unfold klRow MathlibExt.GameTheory.ImplicitMultiplicativeWeights.kl
   nlinarith [sq_nonneg (∑ a, |μ.weights a - ν.weights a|)]
 
 /-- **One state.** For an MDP with a single state, the occupancy is `1` and the exact gain is the
