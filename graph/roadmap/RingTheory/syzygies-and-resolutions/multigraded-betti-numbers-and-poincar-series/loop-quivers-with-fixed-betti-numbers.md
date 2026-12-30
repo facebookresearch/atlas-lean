@@ -54,10 +54,13 @@ with all other entries zero.
 - [Base change of a resolution to the residue field](multigraded-betti-numbers-after-residue-field-ba/base-changed-complex.md)
 - [Degree pieces of the base-changed resolution](multigraded-betti-numbers-after-residue-field-ba/base-changed-degree-piece.md)
 - [Betti numbers agree across comparable resolutions](invariance-of-multigraded-betti-numbers-across-g/multigraded-betti-number-eq-of-resolutio.md)
+- [Maps preserving the coordinate axes and graphs of operators](maps-preserving-coordinate-axes-and-graphs.md)
+- [A bigraded resolution from consecutive complementary subspaces](resolution-from-consecutive-complementary-subspaces.md)
+- An idempotent splits its space into kernel and image. Each operator commuting with the idempotent preserves both summands.
 
 ## Expansion
 
-The remaining inputs are the description of degree-zero maps between these modules and their minimal bigraded free resolution.
+Check the grading and Betti conventions. Take $K_i=\ker P_i$ for $0\le i\le m$ and $K_{-1}=K_{m+1}=0\oplus V$. Identify the degree-$m$ quotients using $P_i$ and read the Betti numbers from the free shifts. Recover the map in degree zero from the axes, diagonal and operator graphs. Apply the same description to idempotents to test indecomposability.
 
 ## Sources
 
