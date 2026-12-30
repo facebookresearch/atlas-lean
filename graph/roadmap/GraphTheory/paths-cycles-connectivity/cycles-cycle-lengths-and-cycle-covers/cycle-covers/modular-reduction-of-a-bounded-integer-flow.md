@@ -4,15 +4,20 @@ Let $G$ be a finite loopless multigraph with an orientation, and let $m$ be a po
 
 ## Expansion
 
-A good expansion first compares the statement with the passage of the book cited below. The proof needs no further pages: reduction preserves conservation, and each bounded nonzero label has a nonzero residue.
+Comparison of the statement with the passage in Diestel, §6.3, immediately before Theorem 6.3.3.
 
 ## Depends on
 
 - [Nowhere-zero group flows on loopless multigraphs](nowhere-zero-group-flows-on-multigraphs.md)
+- [Integers modulo a natural number](integers-modulo-a-natural-number.md): the residue labels use the representatives $0,\ldots,m-1$.
+- [Ring structure on the integers modulo a natural number](ring-structure-on-integers-modulo-a-natural-number.md): its additive group supplies the addition and subtraction in the conservation equation.
+- [The integer cast as a ring homomorphism](integer-cast-ring-homomorphism.md): the reduction map sends each integer label to its image in $\mathbb Z/m\mathbb Z$.
 
 ## Proof depends on
 
-None.
+- [Additive monoid homomorphisms preserve finite sums](../../../../Algebra/not-yet-classified/tensor-hom-functoriality/tensor-hom-sum.md): the sums of outgoing and incoming labels at each vertex are preserved separately.
+- [Kernel of integer reduction modulo a natural number](kernel-of-integer-reduction.md): an edge label maps to zero precisely when $m$ divides it.
+- [Absolute value of a divisor of a nonzero integer](absolute-value-of-an-integer-divisor.md): a nonzero multiple of $m$ has absolute value at least $m$.
 
 ## Sources
 
