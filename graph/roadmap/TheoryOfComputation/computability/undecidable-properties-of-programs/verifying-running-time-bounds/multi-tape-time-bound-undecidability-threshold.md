@@ -8,23 +8,17 @@ For example, verifying the time bounds $n + 1$, $n^2 + 1$, or $2^n$ is undecidab
 
 ## Depends on
 
-- [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)
-- [Time-bounded multi-tape machine](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
-- [Decidability by multi-stack machines](../../decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md): the fixed real bound, machine encodings and multi-tape deciders.
 
 ## Proof depends on
 
-- [Empty-input halting in the recurrent network reductions](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md): halting of a one-tape machine on the empty word is undecidable, hence so is non-halting; a machine step that leaves the head in place is replaced by two moves to fit the one-tape model of this folder.
-- [Transfer of multi-stack decidability along many-one reductions](../halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Closure of multi-stack decidability under complement](../../decidable-and-recognizable-predicates/not.md)
+- [Halting on the empty input is undecidable for one-tape machines](halting-on-empty-input-is-undecidable-for-one-tape-machines.md): the same one-tape model, with a left or right move on every step, as in the reduction below.
 - [Verifying a multi-tape time bound below n+1 at some length is decidable](sublinear-threshold-time-bound-is-decidable.md)
 - [Reduction from empty-input non-halting to multi-tape time bounds at least n+1](multi-tape-linear-step-reduction.md)
 
 ## Expansion
 
-A good expansion starts by checking the statement against Theorem 3.3 of the source below. The proof then combines the two pages of this folder listed
-above; what remains is to match the codes of one-tape machines on the page about the empty input, where a machine may leave its head in place, with
-those of this folder.
+- A check of the threshold and machine conventions against Gajser, Theorem 3.3, including the empty input and the absence of computability or monotonicity assumptions on $T$.
 
 ## Sources
 
