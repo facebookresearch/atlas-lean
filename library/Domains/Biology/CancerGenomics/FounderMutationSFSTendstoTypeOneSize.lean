@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.MeasurableSpace.NCard
+import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.StrongLaw
-import Mathlib.Topology.ContinuousMap.Weierstrass
 import MathlibExt.Probability.Distributions.ExponentialMoments
+import MathlibExt.Probability.Process.PoissonGeneratingFunctional
 import MathlibExt.Probability.Renewal.CountCLT
 
 /-!
@@ -62,168 +62,85 @@ open Domains.Biology.CancerGenomics.FounderMutationSFS
 
 /-! ### Continuity theorem for Laplace transforms -/
 
-section Laplace
-
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
-private theorem integrable_comp_exp_neg {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
-    (hZ0 : ∀ᵐ ω ∂P, 0 ≤ Z ω) {f : ℝ → ℝ} (hf : Continuous f) :
-    Integrable (fun ω => f (exp (-Z ω))) P := by
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (0 : ℝ) 1) hf.continuousOn
-  refine Integrable.of_bound (hf.measurable.comp_aemeasurable
-    (measurable_exp.comp_aemeasurable hZ.neg)).aestronglyMeasurable C ?_
-  filter_upwards [hZ0] with ω hω
-  exact hC _ ⟨(exp_pos _).le, exp_le_one_iff.2 (neg_nonpos.2 hω)⟩
-
-private theorem abs_integral_comp_exp_neg_sub_le {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
-    (hZ0 : ∀ᵐ ω ∂P, 0 ≤ Z ω) {f h : ℝ → ℝ} (hf : Continuous f) (hh : Continuous h) {ε : ℝ}
-    (hfh : ∀ x ∈ Icc (0 : ℝ) 1, |f x - h x| ≤ ε) :
-    |∫ ω, f (exp (-Z ω)) ∂P - ∫ ω, h (exp (-Z ω)) ∂P| ≤ ε := by
-  rw [← integral_sub (integrable_comp_exp_neg hZ hZ0 hf) (integrable_comp_exp_neg hZ hZ0 hh)]
-  have := norm_integral_le_of_norm_le_const (μ := P) (C := ε)
-    (f := fun ω => f (exp (-Z ω)) - h (exp (-Z ω))) (by
-      filter_upwards [hZ0] with ω hω
-      exact hfh _ ⟨(exp_pos _).le, exp_le_one_iff.2 (neg_nonpos.2 hω)⟩)
-  simpa using this
-
-private theorem integral_eval_exp_neg {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
-    (hZ0 : ∀ᵐ ω ∂P, 0 ≤ Z ω) (p : Polynomial ℝ) :
-    ∫ ω, p.eval (exp (-Z ω)) ∂P =
-      ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * ∫ ω, exp (-((k : ℝ) * Z ω)) ∂P := by
-  have he : ∀ (k : ℕ) (x : ℝ), exp (-((k : ℝ) * x)) = exp (-x) ^ k := fun k x => by
-    rw [← exp_nat_mul, mul_neg]
-  simp_rw [Polynomial.eval_eq_sum_range, he]
-  rw [integral_finsetSum _ fun k _ =>
-    (integrable_comp_exp_neg hZ hZ0 (continuous_pow k)).const_mul _]
-  exact Finset.sum_congr rfl fun k _ => integral_const_mul _ _
-
-variable {ι Ω' : Type*} {L : Filter ι} [MeasurableSpace Ω'] {Q : Measure Ω'}
-  [IsProbabilityMeasure Q] {X : ι → Ω → ℝ} {Y : Ω' → ℝ}
-
-/-- Convergence of the Laplace transforms gives convergence of `E f(e^{-X i})` for every
-continuous `f`. -/
-private theorem tendsto_integral_comp_exp_neg (hX : ∀ i, AEMeasurable (X i) P)
-    (hX0 : ∀ i, ∀ᵐ ω ∂P, 0 ≤ X i ω) (hY : AEMeasurable Y Q) (hY0 : ∀ᵐ ω ∂Q, 0 ≤ Y ω)
-    (h : ∀ θ : ℝ, 0 < θ → Tendsto (fun i => ∫ ω, exp (-(θ * X i ω)) ∂P) L
-      (𝓝 (∫ ω, exp (-(θ * Y ω)) ∂Q))) {f : ℝ → ℝ} (hf : Continuous f) :
-    Tendsto (fun i => ∫ ω, f (exp (-X i ω)) ∂P) L (𝓝 (∫ ω, f (exp (-Y ω)) ∂Q)) := by
-  refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  obtain ⟨p, hp⟩ := exists_polynomial_near_of_continuousOn 0 1 f hf.continuousOn (ε / 3)
-    (by positivity)
-  have hpoly : Tendsto (fun i => ∫ ω, p.eval (exp (-X i ω)) ∂P) L
-      (𝓝 (∫ ω, p.eval (exp (-Y ω)) ∂Q)) := by
-    simp_rw [integral_eval_exp_neg (hX _) (hX0 _), integral_eval_exp_neg hY hY0]
+/-- **Continuity theorem for Laplace transforms.** Let `μ i` and `μ₀` be probability measures on `ℝ`
+with `μ i (-∞, 0) = 0` and `μ₀ (-∞, 0) = 0`. If `∫ e^{-θ x} dμ i → ∫ e^{-θ x} dμ₀` along a countably
+generated filter for every `θ > 0`, then `μ i → μ₀` weakly along it. -/
+private theorem tendsto_of_tendsto_laplace {ι : Type*} {L : Filter ι} [L.IsCountablyGenerated]
+    {μ : ι → ProbabilityMeasure ℝ} {μ₀ : ProbabilityMeasure ℝ}
+    (hμ : ∀ i, ∀ᵐ x ∂(μ i : Measure ℝ), 0 ≤ x) (hμ₀ : ∀ᵐ x ∂(μ₀ : Measure ℝ), 0 ≤ x)
+    (h : ∀ θ : ℝ, 0 < θ → Tendsto (fun i => ∫ x, exp (-(θ * x)) ∂(μ i : Measure ℝ)) L
+      (𝓝 (∫ x, exp (-(θ * x)) ∂(μ₀ : Measure ℝ)))) : Tendsto μ L (𝓝 μ₀) := by
+  -- the laws of `e x = e^{-x}` on `[0, 1]` converge, since their moments do
+  let e : ℝ → I := fun x => projIcc 0 1 zero_le_one (exp (-x))
+  have he : Continuous e := continuous_projIcc.comp (by fun_prop)
+  have hval : ∀ x, 0 ≤ x → (e x : ℝ) = exp (-x) := fun x hx => congrArg Subtype.val
+    (projIcc_of_mem zero_le_one ⟨(exp_pos _).le, exp_le_one_iff.2 (neg_nonpos.2 hx)⟩)
+  have hpoly : ∀ m : ProbabilityMeasure ℝ, (∀ᵐ x ∂(m : Measure ℝ), 0 ≤ x) → ∀ p : Polynomial ℝ,
+      ∫ x, p.eval (e x : ℝ) ∂(m : Measure ℝ) = ∑ k ∈ Finset.range (p.natDegree + 1),
+        p.coeff k * ∫ x, exp (-((k : ℝ) * x)) ∂(m : Measure ℝ) := by
+    intro m hm p
+    simp_rw [Polynomial.eval_eq_sum_range]
+    rw [integral_finsetSum _ fun k _ => (Integrable.of_bound
+      (by fun_prop : Continuous fun x => (e x : ℝ) ^ k).aestronglyMeasurable 1
+        (ae_of_all _ fun x => (Real.norm_of_nonneg (pow_nonneg (e x).2.1 k)).trans_le
+          (pow_le_one₀ (e x).2.1 (e x).2.2))).const_mul _]
+    refine Finset.sum_congr rfl fun k _ => (integral_const_mul _ _).trans (congrArg _ ?_)
+    refine integral_congr_ae ?_
+    filter_upwards [hm] with x hx
+    rw [hval x hx, ← exp_nat_mul, mul_neg]
+  let A : StarSubalgebra ℝ (I →ᵇ ℝ) :=
+    { carrier := {f | ∃ p : Polynomial ℝ, ∀ u, f u = p.eval (u : ℝ)}
+      mul_mem' := fun ⟨p, hp⟩ ⟨q, hq⟩ => ⟨p * q, by simp [hp, hq]⟩
+      add_mem' := fun ⟨p, hp⟩ ⟨q, hq⟩ => ⟨p + q, by simp [hp, hq]⟩
+      algebraMap_mem' := fun c => ⟨Polynomial.C c, by simp⟩
+      star_mem' := fun ⟨p, hp⟩ => ⟨p, by simp [hp]⟩ }
+  have hν : Tendsto (fun i => (μ i).map e) L (𝓝 (μ₀.map e)) := by
+    refine ProbabilityMeasure.tendsto_of_tight_of_separatesPoints ℝ .of_compactSpace (A := A)
+      (fun u v huv => ⟨_, ⟨_, ⟨.mkOfCompact ⟨Subtype.val, continuous_subtype_val⟩,
+        ⟨Polynomial.X, by simp⟩, rfl⟩, rfl⟩, fun h => huv (Subtype.ext h)⟩) ?_
+    rintro f ⟨p, hp⟩
+    simp only [hp, ProbabilityMeasure.toMeasure_map]
+    have hp' : Continuous fun u : I => p.eval (u : ℝ) := by fun_prop
+    simp_rw [integral_map he.aemeasurable hp'.aestronglyMeasurable, hpoly _ (hμ _), hpoly _ hμ₀]
     refine tendsto_finsetSum _ fun k _ => Tendsto.const_mul _ ?_
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · simpa using tendsto_const_nhds
     · exact h k (by exact_mod_cast hk)
-  filter_upwards [Metric.tendsto_nhds.1 hpoly (ε / 3) (by positivity)] with i hi
-  have h1 := abs_le.1 (abs_integral_comp_exp_neg_sub_le (hX i) (hX0 i) p.continuous hf
-    fun x hx => (hp x hx).le)
-  have h2 := abs_le.1 (abs_integral_comp_exp_neg_sub_le hY hY0 p.continuous hf
-    fun x hx => (hp x hx).le)
-  rw [Real.dist_eq, abs_lt] at hi ⊢
-  constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, hi.1, hi.2]
+  -- `x ↦ e^{-x}` is an open embedding, so open sets of `x` correspond to open sets of `e x`
+  refine tendsto_of_forall_isOpen_le_liminf' fun G hG => ?_
+  have hV : IsOpen {u : I | (u : ℝ) ∈ (fun x => exp (-x)) '' G} :=
+    ((isOpenEmbedding_exp.comp (Homeomorph.neg ℝ).isOpenEmbedding).isOpenMap G hG).preimage
+      continuous_subtype_val
+  have hlaw : ∀ m : ProbabilityMeasure ℝ, (∀ᵐ x ∂(m : Measure ℝ), 0 ≤ x) → (m : Measure ℝ) G =
+      (m.map e : Measure I) {u : I | (u : ℝ) ∈ (fun x => exp (-x)) '' G} := by
+    intro m hm
+    rw [ProbabilityMeasure.toMeasure_map, Measure.map_apply he.measurable hV.measurableSet]
+    refine measure_congr ?_
+    filter_upwards [hm] with x hx
+    refine ⟨fun hG => ⟨x, hG, (hval x hx).symm⟩, fun ⟨y, hy, hxy⟩ => ?_⟩
+    rwa [← neg_injective (exp_injective (hxy.trans (hval x hx)))]
+  rw [hlaw _ hμ₀]
+  simp_rw [hlaw _ (hμ _)]
+  exact ProbabilityMeasure.le_liminf_measure_open_of_tendsto hν hV
 
-/-- The cutoff `min 1 (n |y|)`, which removes the points `y` near `0`. -/
-private noncomputable def cutoff (n : ℕ) (y : ℝ) : ℝ := min 1 ((n : ℝ) * |y|)
-
-private theorem continuous_cutoff (n : ℕ) : Continuous (cutoff n) :=
-  continuous_const.min (continuous_const.mul continuous_abs)
-
-private theorem cutoff_nonneg (n : ℕ) (y : ℝ) : 0 ≤ cutoff n y :=
-  le_min zero_le_one (by positivity)
-
-private theorem cutoff_le_one (n : ℕ) (y : ℝ) : cutoff n y ≤ 1 := min_le_left _ _
-
-private theorem continuous_comp_neg_log_mul_cutoff (g : ℝ →ᵇ ℝ) (n : ℕ) :
-    Continuous fun y => g (-log y) * cutoff n y := by
-  rw [continuous_iff_continuousAt]
-  intro y
-  by_cases hy : y = 0
-  · subst hy
-    have h0 : g (-log 0) * cutoff n 0 = 0 := by simp [cutoff]
-    rw [ContinuousAt, h0]
-    refine squeeze_zero_norm (a := fun y => ‖g‖ * ((n : ℝ) * |y|)) (fun y => ?_) ?_
-    · rw [norm_mul, Real.norm_of_nonneg (cutoff_nonneg n y)]
-      exact mul_le_mul (g.norm_coe_le_norm _) (min_le_right _ _) (cutoff_nonneg n y)
-        (norm_nonneg _)
-    · have : Continuous fun y : ℝ => ‖g‖ * ((n : ℝ) * |y|) := by fun_prop
-      simpa using this.tendsto 0
-  · exact (g.continuous.continuousAt.comp (continuousAt_log hy).neg).mul
-      (continuous_cutoff n).continuousAt
-
-/-- The error made by inserting the cutoff into `E g(Z)`. -/
-private theorem abs_integral_sub_integral_cutoff_le {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
-    (hZ0 : ∀ᵐ ω ∂P, 0 ≤ Z ω) (g : ℝ →ᵇ ℝ) (n : ℕ) :
-    |∫ ω, g (Z ω) ∂P - ∫ ω, g (-log (exp (-Z ω))) * cutoff n (exp (-Z ω)) ∂P| ≤
-      ‖g‖ * (1 - ∫ ω, cutoff n (exp (-Z ω)) ∂P) := by
-  have hgi : Integrable (fun ω => g (Z ω)) P :=
-    Integrable.of_bound (g.continuous.measurable.comp_aemeasurable hZ).aestronglyMeasurable ‖g‖
-      (ae_of_all _ fun ω => g.norm_coe_le_norm _)
-  have hχi := integrable_comp_exp_neg hZ hZ0 (continuous_cutoff n)
-  rw [← integral_sub hgi
-    (integrable_comp_exp_neg hZ hZ0 (continuous_comp_neg_log_mul_cutoff g n))]
-  calc |∫ ω, (g (Z ω) - g (-log (exp (-Z ω))) * cutoff n (exp (-Z ω))) ∂P|
-      ≤ ∫ ω, ‖g‖ * (1 - cutoff n (exp (-Z ω))) ∂P := by
-        rw [← Real.norm_eq_abs]
-        refine norm_integral_le_of_norm_le (((integrable_const (1 : ℝ)).sub hχi).const_mul _)
-          (ae_of_all _ fun ω => ?_)
-        rw [log_exp, neg_neg, show g (Z ω) - g (Z ω) * cutoff n (exp (-Z ω)) =
-          g (Z ω) * (1 - cutoff n (exp (-Z ω))) by ring, norm_mul,
-          Real.norm_of_nonneg (sub_nonneg.2 (cutoff_le_one n (exp (-Z ω))))]
-        exact mul_le_mul_of_nonneg_right (g.norm_coe_le_norm _)
-          (sub_nonneg.2 (cutoff_le_one _ _))
-    _ = ‖g‖ * (1 - ∫ ω, cutoff n (exp (-Z ω)) ∂P) := by
-        rw [integral_const_mul, integral_sub (integrable_const 1) hχi]
-        simp
-
-private theorem tendsto_integral_cutoff {Z : Ω → ℝ} (hZ : AEMeasurable Z P)
-    (hZ0 : ∀ᵐ ω ∂P, 0 ≤ Z ω) :
-    Tendsto (fun n : ℕ => ∫ ω, cutoff n (exp (-Z ω)) ∂P) atTop (𝓝 1) := by
-  have h1 : ∫ _ : Ω, (1 : ℝ) ∂P = 1 := by simp
-  rw [← h1]
-  refine tendsto_integral_of_dominated_convergence (fun _ => 1)
-    (fun n => (integrable_comp_exp_neg hZ hZ0 (continuous_cutoff n)).aestronglyMeasurable)
-    (integrable_const 1) (fun n => ae_of_all _ fun ω => ?_) (ae_of_all _ fun ω => ?_)
-  · rw [Real.norm_of_nonneg (cutoff_nonneg n (exp (-Z ω)))]
-    exact cutoff_le_one _ _
-  · refine tendsto_const_nhds.congr' ?_
-    obtain ⟨N, hN⟩ := exists_nat_ge (1 / exp (-Z ω))
-    filter_upwards [eventually_ge_atTop N] with n hn
-    refine (min_eq_left ?_).symm
-    rw [abs_of_pos (exp_pos _), ← div_le_iff₀ (exp_pos _)]
-    exact hN.trans (by exact_mod_cast hn)
-
-/-- **Continuity theorem for Laplace transforms.** If `X i` and `Y` are almost surely
-nonnegative and `E e^{-θ X i} → E e^{-θ Y}` for every `θ > 0`, then `X i` converges in
-distribution to `Y`. -/
-private theorem tendsto_integral_of_tendsto_laplace (hX : ∀ i, AEMeasurable (X i) P)
-    (hX0 : ∀ i, ∀ᵐ ω ∂P, 0 ≤ X i ω) (hY : AEMeasurable Y Q) (hY0 : ∀ᵐ ω ∂Q, 0 ≤ Y ω)
+/-- **Continuity theorem for Laplace transforms, random variables.** Let `X i` and `Y` be a.e.
+measurable and almost surely nonnegative on probability spaces. If `E e^{-θ X i} → E e^{-θ Y}` along
+a countably generated filter for every `θ > 0`, then `E g(X i) → E g(Y)` along it for every bounded
+continuous `g`. -/
+private theorem tendsto_integral_of_tendsto_laplace {Ω Ω' ι : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace Ω'] {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure P]
+    [IsProbabilityMeasure Q] {L : Filter ι} [L.IsCountablyGenerated] {X : ι → Ω → ℝ} {Y : Ω' → ℝ}
+    (hX : ∀ i, AEMeasurable (X i) P) (hX0 : ∀ i, ∀ᵐ ω ∂P, 0 ≤ X i ω) (hY : AEMeasurable Y Q)
+    (hY0 : ∀ᵐ ω ∂Q, 0 ≤ Y ω)
     (h : ∀ θ : ℝ, 0 < θ → Tendsto (fun i => ∫ ω, exp (-(θ * X i ω)) ∂P) L
       (𝓝 (∫ ω, exp (-(θ * Y ω)) ∂Q))) (g : ℝ →ᵇ ℝ) :
     Tendsto (fun i => ∫ ω, g (X i ω) ∂P) L (𝓝 (∫ ω, g (Y ω) ∂Q)) := by
-  refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  set δ : ℝ := ε / (4 * (‖g‖ + 1)) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hgδ : ‖g‖ * δ ≤ ε / 4 := by
-    rw [hδ, ← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [norm_nonneg g]
-  obtain ⟨n, hn⟩ := ((tendsto_integral_cutoff hY hY0).eventually
-    (lt_mem_nhds (show 1 - δ < 1 by linarith))).exists
-  have h1 := tendsto_integral_comp_exp_neg hX hX0 hY hY0 h (continuous_cutoff n)
-  have h2 := tendsto_integral_comp_exp_neg hX hX0 hY hY0 h
-    (continuous_comp_neg_log_mul_cutoff g n)
-  filter_upwards [h1.eventually (lt_mem_nhds hn),
-    Metric.tendsto_nhds.1 h2 (ε / 4) (by positivity)] with i hi1 hi2
-  have h3 := abs_le.1 ((abs_integral_sub_integral_cutoff_le (hX i) (hX0 i) g n).trans
-    ((mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg g)).trans hgδ))
-  have h4 := abs_le.1 ((abs_integral_sub_integral_cutoff_le hY hY0 g n).trans
-    ((mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg g)).trans hgδ))
-  rw [Real.dist_eq, abs_lt] at hi2 ⊢
-  constructor <;> linarith [h3.1, h3.2, h4.1, h4.2, hi2.1, hi2.2]
-
-end Laplace
+  refine (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ hX hY).1 ⟨hX, hY,
+    tendsto_of_tendsto_laplace (fun i => (ae_map_iff (hX i) measurableSet_Ici).2 (hX0 i))
+      ((ae_map_iff hY measurableSet_Ici).2 hY0) fun θ hθ => ?_⟩ g
+  have hc : Continuous fun x : ℝ => exp (-(θ * x)) := by fun_prop
+  simpa only [ProbabilityMeasure.coe_mk, integral_map hY hc.aestronglyMeasurable,
+    integral_map (hX _) hc.aestronglyMeasurable] using h θ hθ
 
 /-! ### The first event of a clone -/
 
@@ -792,51 +709,21 @@ private theorem hasLaw_gap (k : ℕ) :
 private theorem iIndepFun_gap : iIndepFun (fun k (e : ℕ → ℝ) => e k) arrivalLaw :=
   iIndepFun_infinitePi (X := fun _ x => x) fun _ => measurable_id
 
-private theorem measurable_arrival (j : ℕ) : Measurable (arrival j) := by
-  unfold arrival PoissonProcess.arrivalTime
-  fun_prop
+/-- If `f` preserves measure from `P` to the law of an i.i.d. sequence of law `μ`, a probability
+measure, then the coordinates of `f` are independent under `P`, each of law `μ`. -/
+private theorem coordinates_of_measurePreserving {Ω E : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace E] {P : Measure Ω} {μ : Measure E} [IsProbabilityMeasure μ] {f : Ω → ℕ → E}
+    (hf : MeasurePreserving f P (Measure.infinitePi fun _ => μ)) :
+    (∀ k, HasLaw (fun ω => f ω k) μ P) ∧ iIndepFun (fun k ω => f ω k) P := by
+  have hk : ∀ k, HasLaw (fun ω => f ω k) μ P := fun k =>
+    (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) k).hasLaw.comp hf.hasLaw
+  have := (hk 0).isProbabilityMeasure
+  refine ⟨hk, (iIndepFun_iff_map_fun_eq_infinitePi_map₀' fun k => (hk k).aemeasurable).2 ?_⟩
+  simp_rw [(hk _).map_eq]
+  exact hf.map_eq
 
-private theorem measurable_arrivalCount (T : ℝ≥0) : Measurable (arrivalCount T) :=
-  measurable_ncard.comp (measurable_set_iff.2 fun n => measurableSet_setOfPred.1
-    (measurableSet_le (measurable_arrival (n + 1)) measurable_const))
-
-/-- **Product functional of the arrivals.** For continuous `g ≥ 0` the product of `g` over the
-arrival times in `[0, T]` has mean `exp (∫_0^T g - T)`. -/
-private theorem lintegral_prod_arrival {g : ℝ → ℝ} (hg : Continuous g) (hg0 : ∀ x, 0 ≤ g x)
-    (T : ℝ≥0) :
-    ∫⁻ e, ∏ j ∈ Finset.range (arrivalCount T e), ENNReal.ofReal (g (arrival (j + 1) e))
-      ∂arrivalLaw = ENNReal.ofReal (exp ((∫ x in (0 : ℝ)..T, g x) - T)) := by
-  set A := ∫ x in (0 : ℝ)..T, g x with hA
-  have hA0 : 0 ≤ A := intervalIntegral.integral_nonneg T.coe_nonneg fun x _ => hg0 x
-  have hms : ∀ n, MeasurableSet {e | arrivalCount T e = n} := fun n =>
-    measurable_arrivalCount T (measurableSet_singleton n)
-  have hU : ⋃ n, {e | arrivalCount T e = n} = univ := by
-    ext e
-    simp
-  have hterm : ∀ n, ∫⁻ e in {e | arrivalCount T e = n}, ∏ j ∈ Finset.range (arrivalCount T e),
-      ENNReal.ofReal (g (arrival (j + 1) e)) ∂arrivalLaw =
-        ENNReal.ofReal (exp (-T) * (A ^ n / n.factorial)) := by
-    intro n
-    have h := PoissonProcess.setLIntegral_prod_arrivalTime one_pos hasLaw_gap iIndepFun_gap
-      hg hg0 T n
-    simp only [NNReal.coe_one, one_mul, one_pow, mul_one] at h
-    rw [← mul_div_assoc, ← h]
-    refine setLIntegral_congr_fun (hms n) fun e he => ?_
-    rw [mem_ofPred_eq] at he
-    simp only [he]
-    exact (Fin.prod_univ_eq_prod_range (fun j => ENNReal.ofReal (g (arrival (j + 1) e))) n).symm
-  have hdisj : Pairwise (Function.onFun Disjoint fun n => {e | arrivalCount T e = n}) := by
-    intro m n hmn
-    exact Set.disjoint_left.2 fun e hm hn => hmn (hm.symm.trans hn)
-  rw [← setLIntegral_univ, ← hU, lintegral_iUnion hms hdisj]
-  simp_rw [hterm]
-  have hs : HasSum (fun n : ℕ => exp (-T) * (A ^ n / n.factorial)) (exp (-T) * exp A) := by
-    refine HasSum.mul_left _ ?_
-    rw [Real.exp_eq_exp_ℝ]
-    exact NormedSpace.expSeries_div_hasSum_exp A
-  rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hs.summable, hs.tsum_eq,
-    ← exp_add]
-  ring_nf
+private theorem measurable_arrival (j : ℕ) : Measurable (arrival j) :=
+  PoissonProcess.measurable_arrivalTime measurable_pi_apply j
 
 /-! ### Almost sure behaviour of the arrivals -/
 
@@ -851,12 +738,9 @@ private theorem ae_arrival :
     ((hasLaw_gap 0).integrable_comp (f := id) (by simpa using integrable_id_expMeasure one_pos))
     (fun i j hij => iIndepFun_gap.indepFun hij)
     (fun i => (hasLaw_gap i).identDistrib (hasLaw_gap 0))
-  filter_upwards [PoissonProcess.ae_interarrival_pos one_pos hasLaw_gap, hlln] with e hpos hlim
-  rw [hm] at hlim
-  refine ⟨hpos, hlim, ?_⟩
-  refine (Tendsto.pos_mul_atTop one_pos hlim tendsto_natCast_atTop_atTop).congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  exact div_mul_cancel₀ _ (by exact_mod_cast hn.ne')
+  filter_upwards [PoissonProcess.ae_interarrival_pos one_pos hasLaw_gap, hlln,
+    PoissonProcess.ae_arrivalTime_tendsto one_pos hasLaw_gap iIndepFun_gap] with e hpos hlim htop
+  exact ⟨hpos, hm ▸ hlim, htop⟩
 
 private theorem arrival_succ_pos {e : ℕ → ℝ} (he : ∀ k, 0 < e k) (j : ℕ) : 0 < arrival (j + 1) e :=
   Finset.sum_pos (fun k _ => he k) Finset.nonempty_range_add_one
@@ -919,52 +803,6 @@ private theorem integrableOn_min_one_rpow {c p : ℝ} (hc : 0 ≤ c) (hp : 1 < p
       (mul_nonneg hc (Real.rpow_nonneg (zero_le_one.trans (mem_Ioi.1 hx).le) _)))]
     exact min_le_right _ _
 
-/-- The factor `e^{-θ (x / C)^{-p}}` of an arrival at `x > 0`, extended by `0` to `x ≤ 0`. -/
-private noncomputable def founderFactor (C p θ x : ℝ) : ℝ :=
-  if x ≤ 0 then 0 else exp (-(θ * (x / C) ^ (-p)))
-
-private theorem founderFactor_of_pos (C p θ : ℝ) {x : ℝ} (hx : 0 < x) :
-    founderFactor C p θ x = exp (-(θ * (x / C) ^ (-p))) := ite_eq_right hx.not_ge
-
-private theorem founderFactor_nonneg (C p θ x : ℝ) : 0 ≤ founderFactor C p θ x := by
-  unfold founderFactor
-  split_ifs
-  · exact le_rfl
-  · exact (exp_pos _).le
-
-private theorem continuous_founderFactor {C p θ : ℝ} (hC : 0 < C) (hp : 0 < p) (hθ : 0 < θ) :
-    Continuous (founderFactor C p θ) := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  rcases lt_trichotomy x 0 with hx | rfl | hx
-  · refine (continuousAt_const (y := (0 : ℝ))).congr ?_
-    filter_upwards [Iio_mem_nhds hx] with y hy
-    exact (ite_eq_left (mem_Iio.1 hy).le).symm
-  · have h0 : founderFactor C p θ 0 = 0 := ite_eq_left le_rfl
-    rw [ContinuousAt, h0]
-    refine squeeze_zero (g := fun y => (|y| / C) ^ p / θ) (founderFactor_nonneg C p θ)
-      (fun y => ?_) ?_
-    · unfold founderFactor
-      split_ifs with hy
-      · positivity
-      · have hy' := not_le.1 hy
-        have hu : 0 < θ * (y / C) ^ (-p) := by positivity
-        rw [abs_of_pos hy', exp_neg]
-        calc (exp (θ * (y / C) ^ (-p)))⁻¹ ≤ (θ * (y / C) ^ (-p))⁻¹ :=
-              inv_anti₀ hu ((lt_add_one _).le.trans (add_one_le_exp _))
-          _ = (y / C) ^ p / θ := by
-              rw [Real.rpow_neg (by positivity), mul_inv, inv_inv]
-              field_simp
-    · have hc : Continuous fun y : ℝ => (|y| / C) ^ p / θ :=
-        ((Real.continuous_rpow_const hp.le).comp (by fun_prop)).div_const θ
-      simpa [hp.ne'] using hc.tendsto 0
-  · have hc : ContinuousAt (fun y : ℝ => exp (-(θ * (y / C) ^ (-p)))) x :=
-      ((((continuousAt_id.div_const C).rpow_const (Or.inl (div_pos hx hC).ne')).const_mul
-        θ).neg).rexp
-    refine hc.congr ?_
-    filter_upwards [Ioi_mem_nhds hx] with y hy
-    exact (founderFactor_of_pos C p θ hy).symm
-
 private theorem integrableOn_one_sub_exp_rpow {C p θ : ℝ} (hC : 0 < C) (hp : 1 < p)
     (hθ : 0 < θ) :
     IntegrableOn (fun x : ℝ => 1 - exp (-(θ * (x / C) ^ (-p)))) (Ioi 0) := by
@@ -980,49 +818,6 @@ private theorem integrableOn_one_sub_exp_rpow {C p θ : ℝ} (hC : 0 < C) (hp : 
   exact le_min (sub_le_self _ (exp_pos _).le)
     (by linarith [one_sub_le_exp_neg (θ * (x / C) ^ (-p))])
 
-/-- The product of the factors of the arrivals by time `n`. -/
-private noncomputable def founderProd (C p θ : ℝ) (n : ℕ) (e : ℕ → ℝ) : ℝ≥0∞ :=
-  ∏ j ∈ Finset.range (arrivalCount n e), ENNReal.ofReal (founderFactor C p θ (arrival (j + 1) e))
-
-private theorem measurable_prod_range {f : ℝ → ℝ≥0∞} (hf : Measurable f) {N : (ℕ → ℝ) → ℕ}
-    (hN : Measurable N) :
-    Measurable fun e => ∏ j ∈ Finset.range (N e), f (arrival (j + 1) e) := by
-  have hG : ∀ m, Measurable fun e => ∏ j ∈ Finset.range m, f (arrival (j + 1) e) := fun m =>
-    Finset.measurable_fun_prod _ fun j _ => hf.comp (measurable_arrival (j + 1))
-  exact (measurable_from_prod_countable_right (f := fun x : ℕ × (ℕ → ℝ) =>
-    ∏ j ∈ Finset.range x.1, f (arrival (j + 1) x.2)) hG).comp (hN.prodMk measurable_id)
-
-private theorem measurable_founderProd {C p θ : ℝ} (hC : 0 < C) (hp : 0 < p) (hθ : 0 < θ) (n : ℕ) :
-    Measurable (founderProd C p θ n) :=
-  measurable_prod_range (continuous_founderFactor hC hp hθ).measurable.ennreal_ofReal
-    (measurable_arrivalCount n)
-
-private theorem founderProd_eq (C α θ : ℝ) {e : ℕ → ℝ} (he : ∀ k, 0 < e k) (n : ℕ) :
-    founderProd C (1 / α) θ n e = ENNReal.ofReal
-      (exp (-(θ * ∑ j ∈ Finset.range (arrivalCount n e), founderPoint C α e j))) := by
-  unfold founderProd
-  rw [← ENNReal.ofReal_prod_of_nonneg fun j _ => founderFactor_nonneg _ _ _ _, Finset.mul_sum,
-    ← Finset.sum_neg_distrib, exp_sum]
-  congr 1
-  exact Finset.prod_congr rfl fun j _ => founderFactor_of_pos C _ θ (arrival_succ_pos he j)
-
-private theorem lintegral_founderProd {C p θ : ℝ} (hC : 0 < C) (hp : 0 < p) (hθ : 0 < θ) (n : ℕ) :
-    ∫⁻ e, founderProd C p θ n e ∂arrivalLaw = ENNReal.ofReal
-      (exp (-∫ x in (0 : ℝ)..n, (1 - exp (-(θ * (x / C) ^ (-p)))))) := by
-  have hgc := continuous_founderFactor hC hp hθ
-  have h := lintegral_prod_arrival hgc (founderFactor_nonneg C p θ) (n : ℝ≥0)
-  rw [NNReal.coe_natCast] at h
-  refine h.trans ?_
-  congr 2
-  have hcongr : ∫ x in (0 : ℝ)..n, (1 - exp (-(θ * (x / C) ^ (-p)))) =
-      ∫ x in (0 : ℝ)..n, (1 - founderFactor C p θ x) := by
-    refine intervalIntegral.integral_congr_ae (ae_of_all _ fun x hx => ?_)
-    rw [uIoc_of_le n.cast_nonneg] at hx
-    rw [founderFactor_of_pos C p θ hx.1]
-  rw [hcongr, intervalIntegral.integral_sub (by simp) (hgc.intervalIntegrable _ _),
-    intervalIntegral.integral_const]
-  simp
-
 /-- **Laplace transform of the founder sum.** For `0 < C`, `0 < α < 1` and `0 < θ`, the sum `V` of
 the founder points has `E e^{-θ V} = exp (-∫_0^∞ (1 - e^{-θ (x / C)^{-1/α}}) dx)`. -/
 private theorem lintegral_exp_neg_founderSum {C α θ : ℝ} (hC : 0 < C) (hα0 : 0 < α) (hα1 : α < 1)
@@ -1030,23 +825,44 @@ private theorem lintegral_exp_neg_founderSum {C α θ : ℝ} (hC : 0 < C) (hα0 
     ∫⁻ e, ENNReal.ofReal (exp (-(θ * founderSum C α e))) ∂arrivalLaw =
       ENNReal.ofReal (exp (-∫ x in Ioi (0 : ℝ), (1 - exp (-(θ * (x / C) ^ (-(1 / α))))))) := by
   have hp : 1 < 1 / α := (one_lt_div hα0).2 hα1
-  have hp0 : 0 < 1 / α := one_pos.trans hp
-  have h1 : Tendsto (fun n => ∫⁻ e, founderProd C (1 / α) θ n e ∂arrivalLaw) atTop
+  -- `|x|` replaces `x` in the factor of an arrival, so that it is at most `1` for every real `x`
+  let g : ℝ → ℝ := fun x => exp (-(θ * (|x| / C) ^ (-(1 / α))))
+  have hgm : Measurable g := by fun_prop
+  have hg1 : ∀ x, g x ≤ 1 := fun x => exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+  have h0 : ∀ n : ℕ, ∫⁻ e, ∏ j ∈ Finset.range (arrivalCount n e),
+      ENNReal.ofReal (g (arrival (j + 1) e)) ∂arrivalLaw = ENNReal.ofReal
+        (exp (-∫ x in (0 : ℝ)..n, (1 - exp (-(θ * (x / C) ^ (-(1 / α))))))) := by
+    intro n
+    have h := PoissonProcess.lintegral_prod_arrivalTime one_pos hasLaw_gap iIndepFun_gap hgm
+      (fun _ => (exp_pos _).le) hg1 n
+    rw [NNReal.coe_one, one_mul, NNReal.coe_natCast] at h
+    refine h.trans (congrArg (fun a => ENNReal.ofReal (exp (-a))) ?_)
+    refine intervalIntegral.integral_congr_ae (ae_of_all _ fun x hx => ?_)
+    rw [uIoc_of_le n.cast_nonneg] at hx
+    simp only [g, abs_of_pos hx.1]
+  have h1 : Tendsto (fun n : ℕ => ∫⁻ e, ∏ j ∈ Finset.range (arrivalCount n e),
+      ENNReal.ofReal (g (arrival (j + 1) e)) ∂arrivalLaw) atTop
       (𝓝 (∫⁻ e, ENNReal.ofReal (exp (-(θ * founderSum C α e))) ∂arrivalLaw)) := by
-    refine tendsto_lintegral_of_dominated_convergence (fun _ => 1)
-      (measurable_founderProd hC hp0 hθ) (fun n => ?_) (by simp) ?_
+    refine tendsto_lintegral_of_dominated_convergence (fun _ => 1) (fun n => ?_)
+      (fun n => ae_of_all _ fun e => Finset.prod_le_one fun j _ => ENNReal.ofReal_le_one.2 (hg1 _))
+      (by simp) ?_
+    · exact (PoissonProcess.measurable_prod_arrivalTime_mark (T := fun k (e : ℕ → ℝ) => e k)
+        (F := fun _ e => e) (h := fun x _ => ENNReal.ofReal (g x)) measurable_pi_apply
+        (fun _ => measurable_id) (hgm.ennreal_ofReal.comp measurable_fst)).comp
+          (f := fun e : ℕ → ℝ => ((n : ℝ≥0), e)) measurable_prodMk_left
     · filter_upwards [ae_arrival] with e he
-      rw [founderProd_eq C α θ he.1 n, ENNReal.ofReal_le_one, exp_le_one_iff, neg_nonpos]
-      exact mul_nonneg hθ.le (Finset.sum_nonneg fun j _ =>
-        Real.rpow_nonneg (div_pos (arrival_succ_pos he.1 j) hC).le _)
-    · filter_upwards [ae_arrival] with e he
-      simp only [founderProd_eq C α θ he.1]
       have h3 := (summable_founderPoint hC hα0 hα1 he.1 he.2.1).hasSum.tendsto_sum_nat.comp
         (tendsto_arrivalCount he.1 he.2.2)
-      exact (ENNReal.continuous_ofReal.tendsto _).comp ((continuous_exp.tendsto _).comp
-        (h3.const_mul θ).neg)
+      refine ((ENNReal.continuous_ofReal.tendsto _).comp ((continuous_exp.tendsto _).comp
+        (h3.const_mul θ).neg)).congr fun n => ?_
+      simp only [Function.comp_apply]
+      rw [Finset.mul_sum, ← Finset.sum_neg_distrib, exp_sum,
+        ENNReal.ofReal_prod_of_nonneg fun j _ => (exp_pos _).le]
+      refine Finset.prod_congr rfl fun j _ => ?_
+      simp only [g, abs_of_pos (arrival_succ_pos he.1 j)]
+      rfl
   refine tendsto_nhds_unique h1 ?_
-  simp_rw [lintegral_founderProd hC hp0 hθ]
+  simp_rw [h0]
   exact (ENNReal.continuous_ofReal.tendsto _).comp ((continuous_exp.tendsto _).comp
     (intervalIntegral_tendsto_integral_Ioi 0 (integrableOn_one_sub_exp_rpow hC hp hθ)
       tendsto_natCast_atTop_atTop).neg)
@@ -1322,30 +1138,31 @@ private noncomputable def horizon (l₀ u₁ V₀ t : ℝ) : ℝ := u₁ * V₀ 
 private theorem horizon_pos {l₀ u₁ V₀ : ℝ} (hl₀ : 0 < l₀) (hu₁ : 0 < u₁) (hV₀ : 0 < V₀) (t : ℝ) :
     0 < horizon l₀ u₁ V₀ t := div_pos (mul_pos (mul_pos hu₁ hV₀) (exp_pos _)) hl₀
 
-private theorem mutationTime_le_iff {l₀ u₁ V₀ : ℝ} (hl₀ : 0 < l₀) (hu₁ : 0 < u₁) (hV₀ : 0 < V₀)
-    {e : ℕ → ℝ} {i : ℕ} (hS : 0 < arrival (i + 1) e) (t : ℝ) :
-    mutationTime l₀ u₁ V₀ e i ≤ t ↔ arrival (i + 1) e ≤ horizon l₀ u₁ V₀ t := by
+/-- For `0 < l₀`, `0 < u₁` and `0 < V₀`, the family founded at an arrival `s > 0` is founded by time
+`t` exactly when `s ≤ horizon l₀ u₁ V₀ t`. -/
+private theorem mutationTime_le_iff {l₀ u₁ V₀ s : ℝ} (hl₀ : 0 < l₀) (hu₁ : 0 < u₁) (hV₀ : 0 < V₀)
+    (hs : 0 < s) (t : ℝ) :
+    l₀⁻¹ * Real.log (l₀ * s / (u₁ * V₀)) ≤ t ↔ s ≤ horizon l₀ u₁ V₀ t := by
   have huV : 0 < u₁ * V₀ := mul_pos hu₁ hV₀
-  unfold mutationTime horizon
-  rw [inv_mul_le_iff₀ hl₀, Real.log_le_iff_le_exp (div_pos (mul_pos hl₀ hS) huV),
-    div_le_iff₀ huV, le_div_iff₀ hl₀, mul_comm l₀ (arrival (i + 1) e), mul_comm (exp (l₀ * t))]
+  unfold horizon
+  rw [inv_mul_le_iff₀ hl₀, Real.log_le_iff_le_exp (div_pos (mul_pos hl₀ hs) huV),
+    div_le_iff₀ huV, le_div_iff₀ hl₀, mul_comm l₀ s, mul_comm (exp (l₀ * t))]
 
-/-- The factor `e^{-l₁ a}` for the age `a` at time `t` of the family founded at an arrival. -/
-private theorem exp_neg_age {l₀ l₁ u₁ V₀ : ℝ} (hl₀ : 0 < l₀) (hl₁ : 0 < l₁) (hu₁ : 0 < u₁)
-    (hV₀ : 0 < V₀) {e : ℕ → ℝ} {i : ℕ} (hS : 0 < arrival (i + 1) e) (t : ℝ) :
-    exp (-(l₁ * (t - mutationTime l₀ u₁ V₀ e i))) =
-      (arrival (i + 1) e / horizon l₀ u₁ V₀ t) ^ (1 / (l₀ / l₁)) := by
+/-- For `0 < l₀`, `0 < l₁`, `0 < u₁` and `0 < V₀`, the factor `e^{-l₁ a}` for the age `a` at time
+`t` of the family founded at an arrival `s > 0`. -/
+private theorem exp_neg_age {l₀ l₁ u₁ V₀ s : ℝ} (hl₀ : 0 < l₀) (hl₁ : 0 < l₁) (hu₁ : 0 < u₁)
+    (hV₀ : 0 < V₀) (hs : 0 < s) (t : ℝ) :
+    exp (-(l₁ * (t - l₀⁻¹ * Real.log (l₀ * s / (u₁ * V₀))))) =
+      (s / horizon l₀ u₁ V₀ t) ^ (1 / (l₀ / l₁)) := by
   have huV : 0 < u₁ * V₀ := mul_pos hu₁ hV₀
-  have hq : 0 < l₀ * arrival (i + 1) e / (u₁ * V₀) := div_pos (mul_pos hl₀ hS) huV
-  have h : arrival (i + 1) e / horizon l₀ u₁ V₀ t =
-      l₀ * arrival (i + 1) e / (u₁ * V₀) * exp (-(l₀ * t)) := by
+  have hq : 0 < l₀ * s / (u₁ * V₀) := div_pos (mul_pos hl₀ hs) huV
+  have h : s / horizon l₀ u₁ V₀ t = l₀ * s / (u₁ * V₀) * exp (-(l₀ * t)) := by
     unfold horizon
     rw [exp_neg]
     field_simp
   rw [h, Real.rpow_def_of_pos (mul_pos hq (exp_pos _)), Real.log_mul hq.ne' (exp_pos _).ne',
     Real.log_exp]
   congr 1
-  unfold mutationTime
   field_simp
   ring
 
@@ -1375,33 +1192,6 @@ private theorem kendall_eq_cloneRatio (l z r : ℝ) :
   rw [show (1 - z) * (1 - (exp (l * r))⁻¹) + l * (exp (l * r))⁻¹ =
     ((1 - z) * (exp (l * r) - 1) + l) / exp (l * r) by field_simp, div_div_eq_mul_div]
 
-/-- The factor of an arrival at `x` in the conditional Laplace transform, extended continuously to
-all real `x`. -/
-private noncomputable def cloneFactor (l w p T x : ℝ) : ℝ :=
-  1 - cloneRatio l w (min (max x 0 / T) 1 ^ p)
-
-private theorem clip_mem_Icc {p T : ℝ} (hp : 0 < p) (hT : 0 < T) (x : ℝ) :
-    min (max x 0 / T) 1 ^ p ∈ Icc (0 : ℝ) 1 := by
-  have h : 0 ≤ min (max x 0 / T) 1 := le_min (div_nonneg (le_max_right _ _) hT.le) zero_le_one
-  exact ⟨Real.rpow_nonneg h _, Real.rpow_le_one h (min_le_right _ _) hp.le⟩
-
-private theorem continuous_cloneFactor {l w p T : ℝ} (hl : 0 < l) (hw : 0 < w) (hp : 0 < p)
-    (hT : 0 < T) : Continuous (cloneFactor l w p T) := by
-  have hq : Continuous fun x : ℝ => min (max x 0 / T) 1 ^ p :=
-    (by fun_prop : Continuous fun x : ℝ => min (max x 0 / T) 1).rpow_const fun _ => Or.inr hp.le
-  unfold cloneFactor cloneRatio
-  refine continuous_const.sub (continuous_const.div (by fun_prop) fun x => ?_)
-  exact (cloneRatio_denom_pos hl hw (clip_mem_Icc hp hT x).1 (clip_mem_Icc hp hT x).2).ne'
-
-private theorem cloneFactor_nonneg {l w p T : ℝ} (hl : 0 < l) (hl1 : l ≤ 1) (hw : 0 < w)
-    (hw1 : w ≤ 1) (hp : 0 < p) (hT : 0 < T) (x : ℝ) : 0 ≤ cloneFactor l w p T x :=
-  sub_nonneg.2 (cloneRatio_le_one hl hl1 hw hw1 (clip_mem_Icc hp hT x).1 (clip_mem_Icc hp hT x).2)
-
-private theorem cloneFactor_of_mem {l w p T x : ℝ} (hx : x ∈ Ioc 0 T) :
-    cloneFactor l w p T x = 1 - cloneRatio l w ((x / T) ^ p) := by
-  unfold cloneFactor
-  rw [max_eq_left hx.1.le, min_eq_left ((div_le_one (hx.1.trans_le hx.2)).2 hx.2)]
-
 private theorem measurable_typeOneSize (l₀ l₁ u₁ V₀ t : ℝ) :
     Measurable (typeOneSize l₀ l₁ u₁ V₀ t) := by
   refine Measurable.tsum fun i => ?_
@@ -1417,58 +1207,6 @@ private theorem measurable_typeOneSize (l₀ l₁ u₁ V₀ t : ℝ) :
 private theorem measurable_founderSum (C α : ℝ) : Measurable (founderSum C α) :=
   Measurable.tsum fun j => ((measurable_arrival (j + 1)).div_const C).pow_const _
 
-private theorem measurable_exp_neg_popSize (b d θ r : ℝ) :
-    Measurable fun ω : Noise => ENNReal.ofReal (exp (-(θ * (popSize 1 b d r ω : ℝ)))) := by
-  have h : Measurable fun ω : Noise => popSize 1 b d r ω :=
-    (measurable_popSize b d).comp measurable_prodMk_left
-  exact (Measurable.of_discrete (f := fun n : ℕ => ENNReal.ofReal (exp (-(θ * (n : ℝ)))))).comp h
-
-/-- The integral of a product of functions of distinct coordinates of an i.i.d. sequence. -/
-private theorem lintegral_prod_range_infinitePi {A : Type*} [MeasurableSpace A] (μ : Measure A)
-    [IsProbabilityMeasure μ] {X : ℕ → A → ℝ≥0∞} (hX : ∀ j, Measurable (X j)) (n : ℕ) :
-    ∫⁻ ω, ∏ j ∈ Finset.range n, X j (ω j) ∂(Measure.infinitePi fun _ : ℕ => μ) =
-      ∏ j ∈ Finset.range n, ∫⁻ x, X j x ∂μ := by
-  refine (lintegral_prod_eq_prod_lintegral_of_indepFun (Finset.range n)
-    (fun j (ω : ℕ → A) => X j (ω j)) (iIndepFun_infinitePi hX) fun j =>
-      (hX j).comp (measurable_pi_apply j)).trans ?_
-  exact Finset.prod_congr rfl fun j _ =>
-    (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) j).lintegral_comp (hX j)
-
-/-- Laplace transform of the type-1 population given the founding times, when exactly the first
-`n` families are founded by time `t`. -/
-private theorem lintegral_exp_neg_typeOneSize_of_arrival {l₀ l₁ u₁ V₀ θ : ℝ} (hl₀ : 0 < l₀)
-    (hl₁ : 0 < l₁) (hl₁1 : l₁ ≤ 1) (hu₁ : 0 < u₁) (hV₀ : 0 < V₀) (hθ : 0 < θ) (t : ℝ)
-    {e : ℕ → ℝ} (he : ∀ k, 0 < e k) {n : ℕ}
-    (hn : ∀ j, j < n ↔ arrival (j + 1) e ≤ horizon l₀ u₁ V₀ t) :
-    ∫⁻ ω, ENNReal.ofReal (exp (-(θ * typeOneSize l₀ l₁ u₁ V₀ t (e, ω))))
-        ∂(Measure.infinitePi fun _ : ℕ => noiseLaw 0) =
-      ∏ j ∈ Finset.range n, ENNReal.ofReal (cloneFactor l₁ (1 - exp (-θ)) (1 / (l₀ / l₁))
-        (horizon l₀ u₁ V₀ t) (arrival (j + 1) e)) := by
-  let s : ℕ → ℝ := mutationTime l₀ u₁ V₀ e
-  have hmem : ∀ j, s j ≤ t ↔ j ∈ Finset.range n := fun j =>
-    (mutationTime_le_iff hl₀ hu₁ hV₀ (arrival_succ_pos he j) t).trans
-      ((hn j).symm.trans Finset.mem_range.symm)
-  have hsum : ∀ ω : ℕ → Noise, typeOneSize l₀ l₁ u₁ V₀ t (e, ω) =
-      ∑ j ∈ Finset.range n, (popSize 1 1 (1 - l₁) (t - s j) (ω j) : ℝ) := by
-    intro ω
-    unfold typeOneSize
-    rw [tsum_eq_sum (s := Finset.range n) fun j hj => ite_eq_right (mt (hmem j).1 hj)]
-    exact Finset.sum_congr rfl fun j hj => ite_eq_left ((hmem j).2 hj)
-  let X : ℕ → Noise → ℝ≥0∞ := fun j x =>
-    ENNReal.ofReal (exp (-(θ * (popSize 1 1 (1 - l₁) (t - s j) x : ℝ))))
-  have hX : ∀ j, Measurable (X j) := fun j => measurable_exp_neg_popSize _ _ _ _
-  have hprod : ∀ ω : ℕ → Noise, ENNReal.ofReal (exp (-(θ * typeOneSize l₀ l₁ u₁ V₀ t (e, ω)))) =
-      ∏ j ∈ Finset.range n, X j (ω j) := by
-    intro ω
-    rw [hsum, Finset.mul_sum, ← Finset.sum_neg_distrib, exp_sum,
-      ENNReal.ofReal_prod_of_nonneg fun j _ => (exp_pos _).le]
-  rw [lintegral_congr hprod, lintegral_prod_range_infinitePi (noiseLaw 0) hX]
-  refine Finset.prod_congr rfl fun j hj => ?_
-  have hS : arrival (j + 1) e ∈ Ioc 0 (horizon l₀ u₁ V₀ t) :=
-    ⟨arrival_succ_pos he j, (hn j).1 (Finset.mem_range.1 hj)⟩
-  rw [lintegral_exp_neg_popSize hl₁ hl₁1 hθ.le (sub_nonneg.2 ((hmem j).2 hj)),
-    kendall_eq_cloneRatio, cloneFactor_of_mem hS, exp_neg_age hl₀ hl₁ hu₁ hV₀ hS.1]
-
 /-- **Laplace transform of the type-1 population at time `t`.** With `T = horizon l₀ u₁ V₀ t` and
 `α = l₀ / l₁`, `E e^{-θ Z₁*(t)} = exp (-∫_0^T cloneRatio l₁ (1 - e^{-θ}) ((x / T)^{1/α}) dx)`. -/
 private theorem lintegral_exp_neg_typeOneSize {l₀ l₁ u₁ V₀ θ : ℝ} (hl₀ : 0 < l₀) (hl₁ : 0 < l₁)
@@ -1477,32 +1215,42 @@ private theorem lintegral_exp_neg_typeOneSize {l₀ l₁ u₁ V₀ θ : ℝ} (hl
       ENNReal.ofReal (exp (-∫ x in (0 : ℝ)..horizon l₀ u₁ V₀ t,
         cloneRatio l₁ (1 - exp (-θ)) ((x / horizon l₀ u₁ V₀ t) ^ (1 / (l₀ / l₁))))) := by
   have hT0 := horizon_pos hl₀ hu₁ hV₀ t
-  have hw0 : 0 < 1 - exp (-θ) := sub_pos.2 (exp_lt_one_iff.2 (neg_lt_zero.2 hθ))
-  have hw1 : 1 - exp (-θ) ≤ 1 := sub_le_self _ (exp_pos _).le
-  have hp : 0 < 1 / (l₀ / l₁) := by positivity
-  have hc := continuous_cloneFactor hl₁ hw0 hp hT0
   have hT := Real.coe_toNNReal _ hT0.le
-  have hm : Measurable fun p => ENNReal.ofReal (exp (-(θ * typeOneSize l₀ l₁ u₁ V₀ t p))) :=
-    ((measurable_typeOneSize l₀ l₁ u₁ V₀ t).const_mul θ).neg.exp.ennreal_ofReal
-  have hae : ∀ᵐ e ∂arrivalLaw, ∫⁻ ω, ENNReal.ofReal (exp (-(θ * typeOneSize l₀ l₁ u₁ V₀ t (e, ω))))
-      ∂(Measure.infinitePi fun _ : ℕ => noiseLaw 0) =
-        ∏ j ∈ Finset.range (arrivalCount (horizon l₀ u₁ V₀ t).toNNReal e),
-          ENNReal.ofReal (cloneFactor l₁ (1 - exp (-θ)) (1 / (l₀ / l₁)) (horizon l₀ u₁ V₀ t)
-            (arrival (j + 1) e)) := by
-    filter_upwards [ae_arrival] with e he
-    refine lintegral_exp_neg_typeOneSize_of_arrival hl₀ hl₁ hl₁1 hu₁ hV₀ hθ t he.1 fun j => ?_
-    rw [lt_arrivalCount_iff he.1 he.2.2, hT]
-  have hcongr : ∫ x in (0 : ℝ)..horizon l₀ u₁ V₀ t,
-      cloneRatio l₁ (1 - exp (-θ)) ((x / horizon l₀ u₁ V₀ t) ^ (1 / (l₀ / l₁))) =
-        ∫ x in (0 : ℝ)..horizon l₀ u₁ V₀ t,
-          (1 - cloneFactor l₁ (1 - exp (-θ)) (1 / (l₀ / l₁)) (horizon l₀ u₁ V₀ t) x) := by
-    refine intervalIntegral.integral_congr_ae (ae_of_all _ fun x hx => ?_)
-    rw [uIoc_of_le hT0.le] at hx
-    rw [cloneFactor_of_mem hx, sub_sub_cancel]
-  rw [twoTypeLaw, lintegral_prod _ hm.aemeasurable, lintegral_congr_ae hae,
-    lintegral_prod_arrival hc (cloneFactor_nonneg hl₁ hl₁1 hw0 hw1 hp hT0), hT, hcongr,
-    intervalIntegral.integral_sub (by simp) (hc.intervalIntegrable _ _),
-    intervalIntegral.integral_const, smul_eq_mul, mul_one, sub_zero, neg_sub]
+  have hfst := coordinates_of_measurePreserving (P := twoTypeLaw) (f := Prod.fst)
+    measurePreserving_fst
+  have hsnd := coordinates_of_measurePreserving (P := twoTypeLaw) (f := Prod.snd)
+    measurePreserving_snd
+  -- the families are the marks of the arrivals; the one founded at `s` has age `a s` at time `t`
+  let a : ℝ → ℝ := fun s => t - l₀⁻¹ * Real.log (l₀ * s / (u₁ * V₀))
+  have hg : Measurable fun x : ℝ × Noise => exp (-(θ * (popSize 1 1 (1 - l₁) (a x.1) x.2 : ℝ))) :=
+    (Measurable.of_discrete (f := fun n : ℕ => exp (-(θ * (n : ℝ))))).comp
+      ((measurable_popSize 1 (1 - l₁)).comp (f := fun x : ℝ × Noise => (a x.1, x.2)) (by fun_prop))
+  have h := PoissonProcess.lintegral_prod_arrivalTime_mark one_pos hfst.1 hfst.2 hsnd.1 hsnd.2
+    (indepFun_prod measurable_id measurable_id)
+    (g := fun s ω => exp (-(θ * (popSize 1 1 (1 - l₁) (a s) ω : ℝ)))) hg
+    (fun _ _ => (exp_pos _).le) (fun _ _ => exp_le_one_iff.2 (neg_nonpos.2 (by positivity)))
+    (horizon l₀ u₁ V₀ t).toNNReal
+  rw [NNReal.coe_one, one_mul, hT] at h
+  refine (lintegral_congr_ae ?_).trans (h.trans (congrArg (fun b => ENNReal.ofReal (exp (-b))) ?_))
+  · filter_upwards [measurePreserving_fst.quasiMeasurePreserving.ae ae_arrival] with p hp
+    have hmem : ∀ j, mutationTime l₀ u₁ V₀ p.1 j ≤ t ↔
+        j ∈ Finset.range (arrivalCount (horizon l₀ u₁ V₀ t).toNNReal p.1) := fun j => by
+      rw [Finset.mem_range, lt_arrivalCount_iff hp.1 hp.2.2, hT]
+      exact mutationTime_le_iff hl₀ hu₁ hV₀ (arrival_succ_pos hp.1 j) t
+    unfold typeOneSize
+    rw [tsum_eq_sum fun j hj => ite_eq_right (mt (hmem j).1 hj),
+      Finset.sum_congr rfl fun j hj => ite_eq_left ((hmem j).2 hj), Finset.mul_sum,
+      ← Finset.sum_neg_distrib, exp_sum, ENNReal.ofReal_prod_of_nonneg fun j _ => (exp_pos _).le]
+    rfl
+  · refine intervalIntegral.integral_congr_ae (ae_of_all _ fun s hs => ?_)
+    rw [uIoc_of_le hT0.le] at hs
+    have ha : 0 ≤ a s := sub_nonneg.2 ((mutationTime_le_iff hl₀ hu₁ hV₀ hs.1 t).2 hs.2)
+    have hz := exp_le_one_iff.2 (neg_nonpos.2 hθ.le)
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ => (exp_pos _).le)
+      (hg.comp measurable_prodMk_left).aestronglyMeasurable,
+      lintegral_exp_neg_popSize hl₁ hl₁1 hθ.le ha,
+      ENNReal.toReal_ofReal (kendall_mem_Icc hl₁ hl₁1 (exp_pos _).le hz ha).1,
+      kendall_eq_cloneRatio, exp_neg_age hl₀ hl₁ hu₁ hV₀ hs.1, sub_sub_cancel]
 
 /-- **Limit of the type-1 population (Theorem 1).** Let `0 < l₀ < l₁ ≤ 1`, `0 < u₁` and
 `0 < V₀`, let `s_{1/2} = medianSuccessTime l₀ l₁ u₁` and `α = l₀ / l₁`. Under `twoTypeLaw`, the
