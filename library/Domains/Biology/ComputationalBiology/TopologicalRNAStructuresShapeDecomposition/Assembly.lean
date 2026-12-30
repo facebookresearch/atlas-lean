@@ -149,7 +149,8 @@ private lemma gap_iff {m : ℕ} {P : Fin n → Prop} (e : Fin m ≃o {x // P x})
     by_contra hbad
     exact h i ⟨j, (btw_order e).mp hb, hbad⟩
 
-/-- The core is short-arc-free and every numbered gap has genus zero. -/
+/-- The core has no unpaired vertex and no short arc (one joining consecutive core positions), and
+every numbered gap has genus zero. -/
 def Admissible (c : Composition (n + 1)) (D : Fields c) := Runs.NoLeaf D.1 ∧ ∀ j, (D.2 j).genus = 0
 
 /-- Reduced pieces are precisely a pruned core and genus-zero gaps. -/

@@ -25,8 +25,9 @@ This supplies execution semantics in addition to the framework's query-tree sema
 Registers are global across memory banks. Named-bank bit and word accesses leave the active
 bank unchanged, and address-word comparison costs one step. Static bank namespaces and register
 names can be renamed to isolate simulation state without adding instructions to the adversary.
-An evaluator call uses fresh, isolated registers and banks, preserves the caller's state except
-for its output block, and charges its executed instructions plus one step and every copied bit.
+An evaluator call uses fresh, isolated registers and banks, changes the caller's registers and
+banks only in its output block, and charges the callee's steps, nested evaluator calls included at
+their full cost, plus one step and one for every copied bit.
 Fresh workspace allocation and release cost one step together; no clearing of old memory is
 performed. This is the unit-cost workspace convention used for the concrete reduction.
 
@@ -173,7 +174,8 @@ def localStep (instruction : Instruction) (coins : List Bool) (c : Configuration
 /-- Execute at most `fuel` RAM steps. `none` records a timeout or an invalid instance index.
 Halting consumes no step. Falling off the end of the finite program halts.
 `evaluate` copies a key and input into a fresh oracle-free execution, then copies its output
-back. Its cost is the callee's actual instruction count plus `1 + b + 2 * k`. -/
+back. Its cost is the callee's step count, in which nested `evaluate` calls count at their full
+cost, plus `1 + b + 2 * k`. -/
 def execute (program : Program) (Q b k : ℕ) (coins : List Bool) :
     ℕ → Configuration → OracleComp (Fin Q × Bits b) (Bits k) (Option Configuration)
   | fuel, c =>

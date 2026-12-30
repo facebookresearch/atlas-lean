@@ -20,9 +20,11 @@ open Finset
 
 /-- **An exchange crosses exactly the pairs with one position in each moved block.**
 The two half-open blocks are $[a,b)$ and $[b,c)$ in their original order.
-On a word of distinctly indexed letters, the entry for original positions
-$x,y$ counts one if the exchange puts the later letter before the earlier
-one, and zero otherwise. Empty or reversed blocks contribute zero.
+The entry at $x,y$ is one if $x$ lies in the left block and $y$ in the
+right block, and zero otherwise. On a word of distinctly indexed letters,
+for original positions $x<y$, it is one exactly when the exchange puts the
+later letter before the earlier one; for $x\ge y$ it is zero. Empty or
+reversed blocks contribute zero.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indices and subsequences, pp. 6–7,
@@ -34,8 +36,9 @@ def cross (a b c x y : ℕ) : ℤ := if a ≤ x ∧ x < b ∧ b ≤ y ∧ y < c 
 For $n$ short moves per starting cut, the middle cut of move $i$ is $i+2$
 and its right block has one letter. The long move has middle cut two and
 right block length $n$. The left block begins at cut zero or one. Its
-integer weights may be signed when comparing two laws. The reading at
-$x,y$ sums the weights of exactly those moves reversing that named pair.
+integer weights may be signed when comparing two laws. For original
+positions $x<y$, the reading at $x,y$ sums the weights of exactly those
+moves reversing that named pair; for $x\ge y$ it is zero.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indices and subsequences, pp. 6–7,
@@ -135,9 +138,10 @@ theorem trades {n : ℕ} (hn : 2 ≤ n) :
 /-- **A two-start menu allows arbitrary right blocks between named cuts.**
 A finite menu lists pairs of middle and end cuts. Each listed right block
 can be preceded by a left block beginning at zero or at one, with separate
-integer weights. Every entry is the total weight of operations reversing the
-two specified original positions. Repeated endpoint pairs, if supplied,
-contribute additively. This register is defined without an ordering premise.
+integer weights. For original positions $x<y$, the entry at $x,y$ is the
+total weight of the operations reversing them; for $x\ge y$ it is zero.
+Repeated endpoint pairs, if supplied, contribute additively. This register
+is defined without an ordering premise.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indices and subsequences, pp. 6–7,

@@ -104,7 +104,9 @@ inductive Lab
   | edges | unrev | bad | done
   deriving DecidableEq
 
-/-- The labels of the machine that belong to no embedded stage. -/
+/-- The labels of the machine that belong to no embedded stage and take no argument. The labels
+`Lab.cmpA o` and `Lab.cmpB o` belong to no embedded stage either; `labEquiv` lists them
+separately. -/
 inductive Glue | cmp | cpI | rsI | cpA | rsA | incU | edges | unrev | bad | done
   deriving DecidableEq
 
