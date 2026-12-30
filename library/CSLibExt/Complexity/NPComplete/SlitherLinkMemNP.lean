@@ -10,15 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SlitherLinkDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBoundMemNP
-import CSLibExt.Complexity.NPComplete.GeodeticSetMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -36,49 +32,9 @@ steps. The only arithmetic is comparison and adding a constant, both on decoded 
 
 namespace MetaMathlibExt.Complexity.NPComplete.SlitherLink
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open CodeGenerationUnfixedVariableLocationsFixedBound (Reads Tests readsId readsConst)
-open GeodeticSet.Tests renaming imp → testImp, not → testNot, mem → testMem
-
-/-! ### Counting the sides that satisfy a test -/
-
-section Counting
-
-variable {T : Type} [BitstringEncoding T]
-
-open Classical in
-/-- A test for the number of successful entries of a fixed list, plus an offset, matching `c`. -/
-private theorem decides_countP_add {E : Type} {q : T → E → Prop} {c : T → ℕ}
-    (hc : Reads c) (es : List (T → E)) (hq : ∀ e ∈ es, Tests fun t => q t (e t)) (a : ℕ) :
-    Tests fun t => (es.map (· t)).countP (fun x => decide (q t x)) + a = c t := by
-  induction es generalizing a with
-  | nil => simpa using (readsConst a).eq hc
-  | cons e es ih =>
-    have he := hq e (by simp)
-    have hes : ∀ e ∈ es, Tests fun t => q t (e t) := fun e' h => hq e' (by simp [h])
-    convert (he.and (ih hes (a + 1))).or (Tests.and (testNot he) (ih hes a)) using 1
-    funext t
-    apply propext
-    symm
-    rw [List.map_cons, List.countP_cons]
-    by_cases h : q t (e t)
-    · rw [ite_eq_left (decide_eq_true h)]
-      constructor
-      · rintro (⟨-, h'⟩ | ⟨h', -⟩)
-        · omega
-        · exact absurd h h'
-      · exact fun h' => Or.inl ⟨h, by omega⟩
-    · rw [ite_eq_right (by simpa using h)]
-      constructor
-      · rintro (⟨h', -⟩ | ⟨-, h'⟩)
-        · exact absurd h' h
-        · omega
-      · exact fun h' => Or.inr ⟨h, by omega⟩
-
-end Counting
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### The checked conditions -/
 
@@ -300,187 +256,24 @@ private theorem sound {i : SlitherLinkInstance} {m n len : ℕ} {D : List ℕ} {
   obtain ⟨u, p, hp, rfl, rfl⟩ := (loop_iff fun j hj => hD j (Or.inr (Or.inr hj))).mp hloop
   exact ⟨⟨hm, hn, hrows, hent⟩, u, p, hp, (clues_iff p hD).mp hclues⟩
 
-/-! ### The checks are polynomial-time -/
-
-section Tests
-
-variable {T : Type} [BitstringEncoding T]
-
-private theorem decides_step {m n : T → ℕ} {a b : T → ℕ × ℕ} (hm : Reads m)
-    (hn : Reads n) (ha : Reads a) (hb : Reads b) :
-    Tests fun t => Step (m t) (n t) (a t) (b t) := by
-  have one := readsConst (α := T) 1
-  exact (ha.fst.le hm).and ((ha.snd.le hn).and ((hb.fst.le hm).and ((hb.snd.le hn).and
-    ((((ha.fst.addEq one hb.fst).or (hb.fst.addEq one ha.fst)).and (ha.snd.eq hb.snd)).or
-      (((ha.snd.addEq one hb.snd).or (hb.snd.addEq one ha.snd)).and (ha.fst.eq hb.fst))))))
-
-private theorem decides_cornerEq {r k : T → ℕ} {p : T → ℕ × ℕ} (hr : Reads r)
-    (hk : Reads k) (hp : Reads p) (a b : ℕ) :
-    Tests fun t => (r t + a, k t + b) = p t := by
-  simp only [Prod.ext_iff]
-  exact (hr.addEq (readsConst a) hp.fst).and (hk.addEq (readsConst b) hp.snd)
-
-private theorem decides_sideEq {r k : T → ℕ} {p q : T → ℕ × ℕ} (hr : Reads r)
-    (hk : Reads k) (hp : Reads p) (hq : Reads q) (a b a' b' : ℕ) :
-    Tests fun t => s((r t + a, k t + b), (r t + a', k t + b')) = s(p t, q t) := by
-  simp only [Sym2.eq_iff]
-  exact ((decides_cornerEq hr hk hp a b).and (decides_cornerEq hr hk hq a' b')).or
-    ((decides_cornerEq hr hk hq a b).and (decides_cornerEq hr hk hp a' b'))
-
-private theorem decides_onLoop {D : T → List ℕ} {len r k : T → ℕ} {V : T → List (ℕ × ℕ)}
-    (hD : Reads D) (hlen : Reads len) (hV : Reads V) (hr : Reads r)
-    (hk : Reads k) (a b a' b' : ℕ) :
-    Tests fun t => OnLoop (D t) (len t) (V t) s((r t + a, k t + b), (r t + a', k t + b')) := by
-  unfold OnLoop
-  apply hD.ex
-  have hj := (readsId (α := T × ℕ)).snd
-  refine (hj.lt hlen.up).and ?_
-  apply hD.up.ex
-  have hj' := (readsId (α := (T × ℕ) × ℕ)).snd
-  refine (hj.up.addEq (readsConst 1) hj').and ?_
-  exact decides_sideEq hr.up.up hk.up.up (hV.up.up.atD hj.up (0, 0))
-    (hV.up.up.atD hj' (0, 0)) a b a' b'
-
-private theorem decides_loop {D : T → List ℕ} {m n len : T → ℕ} {V : T → List (ℕ × ℕ)}
-    (hD : Reads D) (hm : Reads m) (hn : Reads n) (hlen : Reads len)
-    (hV : Reads V) : Tests fun t => Loop (D t) (m t) (n t) (len t) (V t) := by
-  simp only [Loop, Prod.ext_iff]
-  have hj := (readsId (α := T × ℕ)).snd
-  refine ((readsConst 2).lt hlen).and (Tests.and ?_ (Tests.and ?_ ?_))
-  · apply hD.ex
-    exact (hlen.up.addEq (readsConst 1) hj).and (hV.up.count hj)
-  · have first := hV.atD (readsConst 0) (0, 0)
-    have last := hV.atD hlen (0, 0)
-    exact (first.fst.eq last.fst).and (first.snd.eq last.snd)
-  · apply hD.all
-    refine testImp (hj.lt hlen.up) ?_
-    have hk := (readsId (α := (T × ℕ) × ℕ)).snd
-    have left := (hV.up.atD hj (0, 0)).up (γ := ℕ)
-    have right := hV.up.up.atD hk (0, 0)
-    apply Tests.and
-    · apply hD.up.all
-      exact testImp (hk.lt hlen.up.up) (testImp
-        ((left.fst.eq right.fst).and (left.snd.eq right.snd)) (hj.up.eq hk))
-    · apply hD.up.all
-      exact testImp (hj.up.addEq (readsConst 1) hk) (decides_step hm.up.up hn.up.up left right)
-
-private theorem decides_clues {i : T → SlitherLinkInstance} {D : T → List ℕ} {m n len : T → ℕ}
-    {V : T → List (ℕ × ℕ)} (hi : Reads i) (hD : Reads D) (hm : Reads m)
-    (hn : Reads n) (hlen : Reads len) (hV : Reads V) :
-    Tests fun t => Clues (i t) (D t) (m t) (n t) (len t) (V t) := by
-  unfold Clues
-  apply hD.all
-  have hr := (readsId (α := T × ℕ)).snd
-  refine testImp (hr.lt hm.up) ?_
-  apply hD.up.all
-  have hk := (readsId (α := (T × ℕ) × ℕ)).snd
-  have hv := (hi.up.up.atD hr.up []).atD hk 0
-  refine testImp (hk.lt hn.up.up) (testImp (testNot (hv.eq (readsConst 0))) ?_)
-  have hq := fun a b a' b' => decides_onLoop hD.up.up hlen.up.up hV.up.up hr.up hk a b a' b'
-  exact decides_countP_add hv
-    [fun t => s((t.1.2 + 0, t.2 + 0), (t.1.2 + 0, t.2 + 1)),
-      fun t => s((t.1.2 + 1, t.2 + 0), (t.1.2 + 1, t.2 + 1)),
-      fun t => s((t.1.2 + 0, t.2 + 0), (t.1.2 + 1, t.2 + 0)),
-      fun t => s((t.1.2 + 0, t.2 + 1), (t.1.2 + 1, t.2 + 1))]
-    (by
-      intro e he
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-      rcases he with rfl | rfl | rfl | rfl
-      · exact hq 0 0 0 1
-      · exact hq 1 0 1 1
-      · exact hq 0 0 1 0
-      · exact hq 0 1 1 1) 1
-
-private theorem decides_pass {i : T → SlitherLinkInstance} {m n len : T → ℕ} {D : T → List ℕ}
-    {V : T → List (ℕ × ℕ)} (hi : Reads i) (hm : Reads m) (hn : Reads n)
-    (hlen : Reads len) (hD : Reads D) (hV : Reads V) :
-    Tests fun t => Pass (i t) (m t) (n t) (len t) (D t) (V t) := by
-  unfold Pass
-  refine (hi.count hm).and (((readsConst 0).lt hm).and (((readsConst 0).lt hn).and
-    (Tests.and ?_ (Tests.and ?_ (Tests.and ?_ (Tests.and (testMem hm hD) (Tests.and (testMem hn hD)
-      ((decides_loop hD hm hn hlen hV).and (decides_clues hi hD hm hn hlen hV)))))))))
-  · apply hi.all
-    exact (readsId (α := T × List ℕ)).snd.count hn.up
-  · apply hi.all
-    apply (readsId (α := T × List ℕ)).snd.all
-    exact (readsId (α := (T × List ℕ) × ℕ)).snd.le (readsConst 4)
-  · unfold Downward
-    apply hD.all
-    have hj := (readsId (α := T × ℕ)).snd
-    refine (hj.eq (readsConst 0)).or ?_
-    apply hD.up.ex
-    exact (readsId (α := (T × ℕ) × ℕ)).snd.addEq (readsConst 1) hj.up
-
-end Tests
-
-/-! ### The verifier -/
+/-! ### Short certificates for yes-instances -/
 
 private abbrev Cert := ℕ × ℕ × ℕ × List ℕ × List (ℕ × ℕ)
 
-open Classical in
-/-- Both strings must decode, and the decoded values must pass every check. -/
-private noncomputable def accepts (q : List Bool × List Bool) : Bool :=
-  decide (∃ (i : SlitherLinkInstance) (c : Cert), bitDecode q.1 = some i ∧
-    bitDecode q.2 = some c ∧ Pass i c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2)
-
-private theorem polyAccepts : IsPolyTime accepts := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  let X : List Bool → List Bool := fun s => StreamScan.unframeBits (firstFrame s)
-  let W : List Bool → List Bool := fun s => StreamScan.unframeBits (afterFrame s)
-  have hX : IsPolyTime X := polyFirstFrame.comp hu
-  have hW : IsPolyTime W := polyAfterFrame.comp hu
-  have h := readsId (α := SlitherLinkInstance × Cert)
-  have hc := h.snd
-  obtain ⟨g, hg, hgd⟩ := decides_pass h.fst hc.fst hc.snd.fst hc.snd.snd.fst hc.snd.snd.snd.fst
-    hc.snd.snd.snd.snd
-  have h₁ : PolyDecodable SlitherLinkInstance :=
-    polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have h₂ : PolyDecodable Cert :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-          (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))))
-  -- The test reads a single pair, even when the two strings are not canonical encodings.
-  refine polyFromRaw (combine Bool.and (combine Bool.and (h₁ _ hX) (h₂ _ hW))
-    ((polyPack hX hW).comp hg)) ?_
-  rintro ⟨x, w⟩
-  have hx : X (bitEncode (x, w)) = x := by
-    change StreamScan.unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)) = x
-    simp [StreamScan.unframeBits_encode]
-  have hw : W (bitEncode (x, w)) = w := by
-    change StreamScan.unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w)) = w
-    simp [StreamScan.unframeBits_encode]
-  rw [hx, hw]
-  cases dx : bitDecode (α := SlitherLinkInstance) x with
-  | none => simp [accepts, dx]
-  | some i =>
-    cases dw : bitDecode (α := Cert) w with
-    | none => simp [accepts, dw]
-    | some c =>
-      have ht := hgd (delimit x ++ w) (i, c) (by
-        rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-        simp [dx, dw])
-      rw [Bool.eq_iff_iff]
-      simp [accepts, dx, dw, hx, hw, ht]
-
-/-! ### Short certificates for yes-instances -/
-
-private theorem dims_le {x : List Bool} {i : SlitherLinkInstance} (hx : bitDecode x = some i) :
-    rows i ≤ x.length ∧ cols i ≤ x.length := by
-  refine ⟨decoded_list_length_le hx, ?_⟩
-  have ht := sum_le_of_decode (List.length (α := ℕ)) (fun _ _ h => decoded_list_length_le h) hx
-  cases i with
-  | nil => simp [cols]
-  | cons a l =>
-    simp only [List.map_cons, List.sum_cons] at ht
-    simp only [cols, List.headD_cons]
-    exact (Nat.le_add_right a.length _).trans ht
-
-private theorem complete {x : List Bool} {i : SlitherLinkInstance} (hx : bitDecode x = some i)
-    (hwf : WellFormed i) (hf : SlitherLinkFeasible i) :
-    ∃ y : List Bool, y.length ≤ 16 * ((x.length + 1) ^ 2 + 2) ^ 2 ∧ accepts (x, y) := by
+private theorem complete {i : SlitherLinkInstance} (hwf : WellFormed i)
+    (hf : SlitherLinkFeasible i) :
+    ∃ c : Cert, (bitEncode c).length ≤ 16 * (((bitEncode i).length + 1) ^ 2 + 2) ^ 2 ∧
+      Pass i c.1 c.2.1 c.2.2.1 c.2.2.2.1 c.2.2.2.2 := by
   classical
-  obtain ⟨hm, hn⟩ := dims_le hx
+  let x := bitEncode i
+  have hm : rows i ≤ x.length := length_le_length_bitEncode i
+  have hn : cols i ≤ x.length := by
+    cases i with
+    | nil => simp [cols]
+    | cons a l =>
+      simp only [cols, List.headD_cons, x, length_bitEncode_cons]
+      have := length_le_length_bitEncode a
+      omega
   obtain ⟨u, p, hp, hc⟩ := hf
   have hlen : p.length ≤ (rows i + 1) * (cols i + 1) := by
     have h := hp.nodup_dropLast_support.length_le_card
@@ -498,16 +291,16 @@ private theorem complete {x : List Bool} {i : SlitherLinkInstance} (hx : bitDeco
     rw [hD, List.mem_range]
     omega
   let cert : Cert := (rows i, cols i, p.length, D, p.support.map toN)
-  refine ⟨bitEncode cert, ?_, ?_⟩
-  · have hs (a : ℕ) (ha : a ≤ B) : a.size ≤ B := (Nat.size_le.mpr Nat.lt_two_pow_self).trans ha
+  refine ⟨cert, ?_, ?_⟩
+  · have hs (a : ℕ) (ha : a ≤ B) : a.size ≤ B := (size_le_self a).trans ha
     have hDl : (bitEncode D).length ≤ (B + 1) * (2 * B + 1) := by
-      have h := MinimumEquivalentDigraph.length_encode_list_le D B fun a ha => by
+      have h := length_bitEncode_list_le (l := D) (m := B) fun a ha => by
         rw [BinaryNatEncoding.length_bitEncode]
         rw [hD, List.mem_range] at ha
         exact hs a (by omega)
       simpa only [hD, List.length_range] using h
     have hVl : (bitEncode (p.support.map toN)).length ≤ (B + 1) * (2 * (3 * B + 1) + 1) := by
-      refine (MinimumEquivalentDigraph.length_encode_list_le _ (3 * B + 1) ?_).trans ?_
+      refine (length_bitEncode_list_le (m := 3 * B + 1) ?_).trans ?_
       · intro a ha
         obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
         rw [BinaryNatEncoding.bitEncode_pair_nat_length]
@@ -519,15 +312,11 @@ private theorem complete {x : List Bool} {i : SlitherLinkInstance} (hx : bitDeco
     have hn' := hs _ hnB
     have hl' := hs p.length (by omega)
     have hsum : (bitEncode cert).length ≤ 16 * (B + 1) ^ 2 := by
-      change (delimit (bitEncode (rows i)) ++ (delimit (bitEncode (cols i)) ++
-        (delimit (bitEncode p.length) ++ (delimit (bitEncode D) ++
-          bitEncode (p.support.map toN))))).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+      simp only [cert, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       nlinarith
     calc (bitEncode cert).length ≤ 16 * (B + 1) ^ 2 := hsum
       _ = 16 * ((x.length + 1) ^ 2 + 2) ^ 2 := by rw [hB]
-  · rw [accepts, decide_eq_true_eq]
-    refine ⟨i, cert, hx, bitDecode_bitEncode cert, rfl, hwf.1, hwf.2.1, hwf.2.2.1, hwf.2.2.2,
+  · refine ⟨rfl, hwf.1, hwf.2.1, hwf.2.2.1, hwf.2.2.2,
       ?_, hcov _ (Or.inl le_rfl), hcov _ (Or.inr (Or.inl le_rfl)),
       (loop_iff fun j hj => hcov j (Or.inr (Or.inr hj))).mpr ⟨u, p, hp, rfl, rfl⟩,
       (clues_iff p hcov).mpr hc⟩
@@ -540,22 +329,34 @@ private theorem complete {x : List Bool} {i : SlitherLinkInstance} (hx : bitDeco
       rw [hD, List.mem_range] at hj ⊢
       omega
 
+/-! ### The check is polynomial-time -/
+
+attribute [local fun_prop] BinaryNatGcd.le2
+
+open Classical in
+private theorem polyRaw_check :
+    PolyRaw fun z : SlitherLinkInstance × Cert => decide
+      (Pass z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2.1 z.2.2.2.2.2) := by
+  simp only [Pass, Downward, Loop, Step, OnLoop, Clues, cellSides, List.countP_cons,
+    List.countP_nil, Sym2.eq_iff, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_or,
+    Bool.decide_and, decide_implies, dite_eq_ite, ne_eq, ite_not]
+  fun_prop
+
 /-- **SLITHER LINK belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem slitherLink_mem_NP :
     slitherLinkDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 16 * ((Polynomial.X + 1) ^ 2 + 2) ^ 2, accepts, polyAccepts, fun x => ?_⟩
-  constructor
-  · cases hx : bitDecode (α := SlitherLinkInstance) x with
-    | none => simp [slitherLinkDec, hx]
-    | some i =>
-      simp only [slitherLinkDec, hx, decide_eq_true_eq]
-      rintro ⟨hw, hf⟩
-      simpa using complete hx hw hf
-  · rintro ⟨y, _, hy⟩
-    rw [accepts, decide_eq_true_eq] at hy
-    obtain ⟨i, c, hx, _, hp⟩ := hy
-    simpa only [slitherLinkDec, hx, decide_eq_true_eq] using sound hp
+  refine mem_NP_of_polyRaw (α := SlitherLinkInstance) (β := Cert) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed i ∧ SlitherLinkFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 16 * ((Polynomial.X + 1) ^ 2 + 2) ^ 2) ?_
+  iterate 2
+    · repeat first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+    · repeat first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
+  · cases h : bitDecode (α := SlitherLinkInstance) x <;> simp [slitherLinkDec, h]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hl, hc⟩ := complete hw hf
+    exact ⟨c, decide_eq_true hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SlitherLink
