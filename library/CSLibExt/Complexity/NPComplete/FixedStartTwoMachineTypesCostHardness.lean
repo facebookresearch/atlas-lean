@@ -11,11 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.FixedStartTwoMachineTypesCostDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.BinaryCsp
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.List.GetD
@@ -749,146 +747,44 @@ private theorem feasible_of_csp {D : List (List ℕ)} {C : List Constraint}
 section Poly
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.BinaryNatArith
+open Cslib.Complexity.PolynomialEncoding
 
-variable {α β γ δ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-  [BitstringEncoding δ]
+variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
-private theorem polyFst {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).1 :=
-  PolyRaw.comp h PolyRaw.fst
-
-private theorem polySnd {f : α → β × γ} (h : PolyRaw f) : PolyRaw fun a => (f a).2 :=
-  PolyRaw.comp h PolyRaw.snd
-
--- A map of the first component of a pair.
-private theorem polyLeft {f : α → β} (h : PolyRaw f) : PolyRaw fun p : α × γ => f p.1 :=
-  PolyRaw.comp PolyRaw.fst h
-
-private theorem polyLength {l : α → List β} (h : PolyRaw l) : PolyRaw fun a => (l a).length :=
-  PolyRaw.comp h PolyRaw.length
-
-private theorem polyRange {l : α → List β} (h : PolyRaw l) :
-    PolyRaw fun a => List.range (l a).length :=
-  PolyRaw.comp (g := fun l : List β => List.range l.length) h PolyRaw.rangeLength
-
-private theorem polyAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a + g a :=
-  PolyRaw.comp (PolyRaw.pair hf hg) natAdd_raw
-
-private theorem polyMul {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a * g a :=
-  PolyRaw.comp (PolyRaw.pair hf hg) natMul_raw
-
-private theorem polySub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => f a - g a :=
-  PolyRaw.comp (PolyRaw.pair hf hg) natSub_raw
-
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) :=
-  PolyRaw.comp (PolyRaw.pair hf hg) PolyRaw.natLt
-
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) :=
-  PolyRaw.comp (PolyRaw.pair hf hg) PolyRaw.natEq
-
-private theorem polyAny {l : α → List δ} {p : α → δ → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun x : α × δ => p x.1 x.2) : PolyRaw fun a => (l a).any (p a) := by
-  have h := PolyRaw.listFlatMap (h := l) (f := fun a d => if p a d then [true] else []) hl
-    (PolyRaw.ite hp (PolyRaw.const [true]) (PolyRaw.const []))
-  refine (polyLt (PolyRaw.const 0) (polyLength h)).congr fun a => ?_
-  induction l a with
-  | nil => rfl
-  | cons d l ih => cases hd : p a d <;> simp_all [List.flatMap_cons]
-
+@[local fun_prop]
 private theorem polyTask {n j q : α → ℕ} {K : α → List ℕ} (hn : PolyRaw n) (hj : PolyRaw j)
     (hK : PolyRaw K) (hq : PolyRaw q) : PolyRaw fun a => task (n a) (j a) (K a) (q a) := by
-  have mul (c : ℕ) {f : α → ℕ} (hf : PolyRaw f) : PolyRaw fun a => c * f a :=
-    polyMul (PolyRaw.const c) hf
-  have add (c : ℕ) {f : α → ℕ} (hf : PolyRaw f) : PolyRaw fun a => f a + c :=
-    polyAdd hf (PolyRaw.const c)
-  have hP := add 4 (mul 4 hn)
-  have hb := polyMul hj hP
-  have hmem : PolyRaw fun a => (K a).any fun k => decide (k = q a) :=
-    polyAny hK (polyEq PolyRaw.snd (polyLeft hq))
-  have hi := polySub hq (mul 2 hn)
-  have h₁ := PolyRaw.pair (polyAdd hb (mul 2 hq)) (PolyRaw.pair
-    (polySub (PolyRaw.ite hmem (add 4 (mul 8 hn)) (add 6 (mul 8 hn))) (mul 2 hq)) hP)
-  have h₂ := PolyRaw.pair (polyAdd hb (add 2 (mul 4 hn)))
-    (PolyRaw.pair (add 2 (mul 4 hi)) (add 1 (mul 4 hi)))
-  have h₃ := PolyRaw.pair (polyAdd (polyMul (add 1 hj) hP) (mul 4 hn))
-    (PolyRaw.const (α := α) (2, 1))
-  refine (PolyRaw.ite (polyLt hq (mul 2 hn)) h₁
-    (PolyRaw.ite (polyLt hq (mul 3 hn)) h₂ h₃)).congr fun a => ?_
-  simp only [task, base, decide_eq_true_eq, List.any_eq_true, exists_eq_right]
+  unfold task base
+  fun_prop
 
+@[local fun_prop]
 private theorem polyEntries {D : α → List (List ℕ)} (hD : PolyRaw D) :
-    PolyRaw fun a => entries (D a) :=
-  PolyRaw.listFlatMapIdx (h := D) (f := fun _ d => d.1.map fun v => (d.2, v)) hD
-    (PolyRaw.listMap (h := fun p : α × (List ℕ × ℕ) => p.2.1) (f := fun p v => (p.2.2, v))
-      (polyFst PolyRaw.snd) (PolyRaw.pair (polySnd (polySnd PolyRaw.fst)) PolyRaw.snd))
+    PolyRaw fun a => entries (D a) := by
+  unfold entries
+  fun_prop
 
+@[local fun_prop]
 private theorem polyClash {c : α → Constraint} {x y : α → (ℕ × ℕ) × ℕ} (hc : PolyRaw c)
     (hx : PolyRaw x) (hy : PolyRaw y) : PolyRaw fun a => clash (c a) (x a) (y a) := by
-  have hP : PolyRaw fun a => (c a).2.2.any fun z =>
-      decide (z.1 = (x a).1.2) && decide (z.2 = (y a).1.2) :=
-    polyAny (p := fun a z => decide (z.1 = (x a).1.2) && decide (z.2 = (y a).1.2))
-      (polySnd (polySnd hc)) (PolyRaw.boolOp (· && ·)
-        (polyEq (polyFst PolyRaw.snd) (polySnd (polyFst (polyLeft hx))))
-        (polyEq (polySnd PolyRaw.snd) (polySnd (polyFst (polyLeft hy)))))
-  refine (PolyRaw.ite (PolyRaw.boolOp (fun u v => u && !v)
-    (PolyRaw.boolOp (· && ·) (polyEq (polyFst (polyFst hx)) (polyFst hc))
-      (polyEq (polyFst (polyFst hy)) (polyFst (polySnd hc)))) hP)
-    (PolyRaw.singleton (PolyRaw.cons (polyMul (PolyRaw.const 2) (polySnd hx))
-      (PolyRaw.singleton (polyMul (PolyRaw.const 2) (polySnd hy))))) PolyRaw.nil).congr
-    fun a => ?_
-  have h : ((c a).2.2.any fun z => decide (z.1 = (x a).1.2) && decide (z.2 = (y a).1.2)) =
-      decide (((x a).1.2, (y a).1.2) ∈ (c a).2.2) := by
-    rw [Bool.eq_iff_iff]
-    simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨fun ⟨z, hz, h₁, h₂⟩ => by rw [← h₁, ← h₂]; exact hz, fun h => ⟨_, h, rfl, rfl⟩⟩
-  simp only [clash, h, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-    decide_eq_false_iff_not]
+  simp only [clash, ← decide_eq_false_iff_not]
+  fun_prop
 
 private theorem polyConflicts {D : α → List (List ℕ)} {C : α → List Constraint}
     (hD : PolyRaw D) (hC : PolyRaw C) : PolyRaw fun a => conflicts (D a) (C a) := by
-  have hN : PolyRaw fun p : α × Constraint => (D p.1).length := polyLength (polyLeft hD)
-  have h₁ : PolyRaw fun p : (α × Constraint) × ((ℕ × ℕ) × ℕ) =>
-      (entries (D p.1.1)).zipIdx.flatMap fun y => clash p.1.2 p.2 y :=
-    PolyRaw.listFlatMapIdx (h := fun p : (α × Constraint) × ((ℕ × ℕ) × ℕ) => entries (D p.1.1))
-      (f := fun p y => clash p.1.2 p.2 y) (polyEntries (polyLeft (polyLeft hD)))
-      (polyClash (polySnd (polyFst PolyRaw.fst)) (polySnd PolyRaw.fst) PolyRaw.snd)
-  have h₂ : PolyRaw fun p : α × Constraint =>
-      (entries (D p.1)).zipIdx.flatMap fun x => (entries (D p.1)).zipIdx.flatMap fun y =>
-        clash p.2 x y :=
-    PolyRaw.listFlatMapIdx (h := fun p : α × Constraint => entries (D p.1))
-      (f := fun p x => (entries (D p.1)).zipIdx.flatMap fun y => clash p.2 x y)
-      (polyEntries (polyLeft hD)) h₁
-  have h₃ := PolyRaw.ite (PolyRaw.boolOp (· && ·) (polyLt (polyFst PolyRaw.snd) hN)
-    (polyLt (polyFst (polySnd PolyRaw.snd)) hN)) h₂ (PolyRaw.const [[]])
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h₃
-  exact PolyRaw.listFlatMap (h := C) (f := fun a c =>
-    if c.1 < (D a).length ∧ c.2.1 < (D a).length then
-      (entries (D a)).zipIdx.flatMap fun x => (entries (D a)).zipIdx.flatMap fun y => clash c x y
-    else [[]]) hC h₃
+  unfold conflicts
+  fun_prop
 
+@[local fun_prop]
 private theorem polyCover {D : α → List (List ℕ)} {i : α → ℕ} (hD : PolyRaw D) (hi : PolyRaw i) :
     PolyRaw fun a => cover (D a) (i a) := by
-  have h := PolyRaw.ite (polyEq (polyFst (polyFst PolyRaw.snd)) (polyLeft hi))
-    (PolyRaw.singleton (polyAdd (polyMul (PolyRaw.const 2) (polySnd PolyRaw.snd))
-      (PolyRaw.const 1))) (PolyRaw.nil (α := α × ((ℕ × ℕ) × ℕ)))
-  simp only [decide_eq_true_eq] at h
-  exact PolyRaw.listFlatMapIdx (h := fun a => entries (D a))
-    (f := fun a x => if x.1.1 = i a then [2 * x.2 + 1] else []) (polyEntries hD) h
+  unfold cover
+  fun_prop
 
 private theorem polySystem {n : α → ℕ} {A B : α → List (List ℕ)} {l : α → List β}
     (hl : PolyRaw l) (hn : ∀ a, (l a).length = n a) (hA : PolyRaw A) (hB : PolyRaw B) :
     PolyRaw fun a => system (n a) (A a) (B a) := by
-  have h : PolyRaw fun a => (List.range (l a).length).map fun i => [2 * i, 2 * i + 1] :=
-    PolyRaw.listMap (h := fun a => List.range (l a).length) (f := fun _ i => [2 * i, 2 * i + 1])
-      (polyRange hl) (PolyRaw.cons (polyMul (PolyRaw.const 2) PolyRaw.snd)
-        (PolyRaw.singleton (polyAdd (polyMul (PolyRaw.const 2) PolyRaw.snd) (PolyRaw.const 1))))
-  simp only [hn] at h
-  exact PolyRaw.append h (PolyRaw.append hA (PolyRaw.append hB (PolyRaw.const [[0, 1]])))
+  simp only [system, ← hn]
+  fun_prop
 
 private theorem cells_map (n : ℕ) (R : List (List ℕ)) : (cells n R.length).map (cell n R) =
     R.zipIdx.flatMap fun x => (List.range (3 * n + 1)).map (task n x.2 x.1) := by
@@ -905,20 +801,8 @@ private theorem cells_map (n : ℕ) (R : List (List ℕ)) : (cells n R.length).m
 private theorem polySchedule {n : α → ℕ} {R : α → List (List ℕ)} {l : α → List β}
     (hl : PolyRaw l) (hn : ∀ a, (l a).length = 3 * n a + 1) (hn' : PolyRaw n) (hR : PolyRaw R) :
     PolyRaw fun a => schedule (n a) (R a) := by
-  have h₁ : PolyRaw fun a => (R a).zipIdx.flatMap fun x =>
-      (List.range (l a).length).map (task (n a) x.2 x.1) :=
-    PolyRaw.listFlatMapIdx (h := R) (f := fun a x =>
-      (List.range (l a).length).map (task (n a) x.2 x.1)) hR
-      (PolyRaw.listMap (h := fun p : α × (List ℕ × ℕ) => List.range (l p.1).length)
-        (f := fun p q => task (n p.1) p.2.2 p.2.1 q) (polyRange (polyLeft hl))
-        (polyTask (polyLeft (polyLeft hn')) (polySnd (polySnd PolyRaw.fst))
-          (polyFst (polySnd PolyRaw.fst)) PolyRaw.snd))
-  have h₂ (c : ℕ) : PolyRaw fun a => 3 * n a + c :=
-    polyAdd (polyMul (PolyRaw.const 3) hn') (PolyRaw.const c)
-  simp only [hn] at h₁
-  refine (PolyRaw.pair h₁ (PolyRaw.pair (h₂ 1) (PolyRaw.pair (h₂ 2) (polyAdd
-    (polyMul (polyMul (PolyRaw.const 2) hn') (h₂ 1)) (polyMul hn' (h₂ 2)))))).congr fun a => ?_
-  rw [schedule, cells_map]
+  simp only [schedule, cells_map, ← hn]
+  fun_prop
 
 private theorem polyToSchedule : PolyRaw toSchedule := by
   have hE : PolyRaw fun i : BinaryCsp.BinaryCspInstance => entries i.1 := polyEntries PolyRaw.fst
@@ -928,11 +812,9 @@ private theorem polyToSchedule : PolyRaw toSchedule := by
   exact polySchedule (PolyRaw.cons (PolyRaw.const (0, 0))
       (PolyRaw.append hl (PolyRaw.append hl hl)))
     (fun i => by simp only [List.length_cons, List.length_append]; ring)
-    (polyAdd (polyLength hE) (PolyRaw.const 1))
+    (PolyRaw.natAdd (PolyRaw.length_comp hE) (PolyRaw.const 1))
     (polySystem hl (fun i => List.length_cons) (polyConflicts PolyRaw.fst PolyRaw.snd)
-      (PolyRaw.listMap (h := fun i : BinaryCsp.BinaryCspInstance => List.range i.1.length)
-        (f := fun i => cover i.1) (polyRange PolyRaw.fst)
-        (polyCover (polyFst PolyRaw.fst) PolyRaw.snd)))
+      (by fun_prop))
 
 /-! ### The reduction -/
 
@@ -940,19 +822,15 @@ private theorem polyToSchedule : PolyRaw toSchedule := by
 private def reduce (x : List Bool) : List Bool :=
   bitEncode ((bitDecode (α := BinaryCsp.BinaryCspInstance) x).elim ([], 0, 0, 0) toSchedule)
 
-private theorem polyReduce : IsPolyTime reduce :=
-  (PolyRaw.decodeElim (polyCanonical_prod (polyCanonical_list (polyCanonical_list
-      polyCanonical_nat)) (polyCanonical_list (polyCanonical_prod polyCanonical_nat
-        (polyCanonical_prod polyCanonical_nat (polyCanonical_list
-          (polyCanonical_prod polyCanonical_nat polyCanonical_nat))))))
-    (FrameLoop.polyDecodable_prod (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_list
-      FrameLoop.polyDecodable_nat)) (FrameLoop.polyDecodable_list
-        (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-          (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat (FrameLoop.polyDecodable_list
-            (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
-              FrameLoop.polyDecodable_nat))))))
-    polyToSchedule ([], 0, 0, 0)).comp
-      MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode
+private theorem polyReduce : IsPolyTime reduce := by
+  have hbits : PolyRaw (fun x : List Bool => bitEncode x) := by
+    simp only [PolyRaw.encode_list, List.map_map, Function.comp_def, PolyRaw.encode_bool, delimit]
+    fun_prop
+  refine (PolyRaw.decodeElim ?_ ?_ polyToSchedule ([], 0, 0, 0)).comp (g := bitEncode)
+    (StreamScan.polyEncoded hbits.isPolyTime fun _ => rfl)
+  · apply_rules [polyCanonical_prod, polyCanonical_list, polyCanonical_nat]
+  · apply_rules [FrameLoop.polyDecodable_prod, FrameLoop.polyDecodable_list,
+      FrameLoop.polyDecodable_nat]
 
 private theorem wellFormed_toSchedule (i : BinaryCsp.BinaryCspInstance) :
     WellFormed (toSchedule i) := by
