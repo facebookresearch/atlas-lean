@@ -57,18 +57,18 @@ theorem iterate_mem_of_mem_twoBranchSurvivor {F : α → α} {I₀ I₁ : Set α
   mem_twoBranchSurvivor_iff.mp hx j
 
 /-- **Binary itinerary on a two-branch survivor.** For a self-map $F$ of a type $\alpha$ and two
-sets $I_0, I_1 \subseteq \alpha$, the map $h$ from the forward survivor $K$
-(`twoBranchSurvivor F I₀ I₁`) to sequences in $\{0, 1\}$ indexed by $j = 0, 1, \ldots$ whose
-$j$th entry $h(x)_j$ is $0$ if $F^j(x) \in I_0$ and $1$ otherwise, where $F^0(x) = x$. As
-$F^j(x) \in I_0 \cup I_1$, the entry is an $i$ with $F^j(x) \in I_i$; it is the unique one when
-$I_0$ and $I_1$ are disjoint (`binaryItinerary_eq_iff`).
+sets $I_0, I_1 \subseteq \alpha$, let $K$ be the forward survivor of $I_0$ and $I_1$: the points
+$x$ with $F^j(x) \in I_0 \cup I_1$ for every $j \ge 0$. The binary itinerary is the map $h$ from
+$K$ to sequences in $\{0, 1\}$ indexed by $j = 0, 1, \ldots$ whose $j$th entry $h(x)_j$ is $0$ if
+$F^j(x) \in I_0$ and $1$ otherwise, where $F^0(x) = x$. As $F^j(x) \in I_0 \cup I_1$, the entry is
+an $i$ with $F^j(x) \in I_i$; it is the unique one when $I_0$ and $I_1$ are disjoint.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§11.7,
 Theorem 11.23, (11.59), p. 312)][teschl2012ode], the itinerary map $\varphi$, for disjoint
 compact intervals of a continuously differentiable interval map; here for any self-map and any
 two sets. The codomain is the source's space $\Sigma_2 = \{0, 1\}^{\mathbb{N}_0}$ of sequences
 indexed from $0$ ([G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§11.5,
-(11.27), p. 302)][teschl2012ode]), here `ℕ → Fin 2`. -/
+(11.27), p. 302)][teschl2012ode]), here the maps from $\{0, 1, 2, \ldots\}$ to $\{0, 1\}$. -/
 noncomputable def binaryItinerary (F : α → α) (I₀ I₁ : Set α) (x : twoBranchSurvivor F I₀ I₁) :
     ℕ → Fin 2 := by
   classical
