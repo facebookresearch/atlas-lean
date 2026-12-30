@@ -90,6 +90,44 @@ private def brouwerPiece {X : Type*} (kids : ℕ → Set X → List (Set X)) (t 
     Set X :=
   ⋃ s ∈ (brouwerState kids t).1, s
 
+/--
+The invariant of a state `S = (L, n)` of the construction, for a real number `B`: the list `L` is
+nonempty, its members are pairwise disjoint, clopen and nonempty, and any two points of the same
+member are at distance at most `B * 2⁻¹ ^ n`.
+-/
+private def BrouwerInvariant {X : Type*} [TopologicalSpace X] [Dist X] (B : ℝ)
+    (S : List (Set X) × ℕ) : Prop :=
+  S.1 ≠ [] ∧ S.1.Pairwise Disjoint ∧ (∀ C ∈ S.1, IsClopen C) ∧ (∀ C ∈ S.1, C.Nonempty) ∧
+    ∀ C ∈ S.1, ∀ x ∈ C, ∀ y ∈ C, dist x y ≤ B * (2⁻¹ : ℝ) ^ S.2
+
+/--
+Normal form of a state before a step. Assume that for every `n` and every nonempty clopen set `P`
+the list `kids n P` has at least two members, satisfies `BrouwerInvariant B` at depth `n + 1` and
+has union `P`, and that the state `S` satisfies `BrouwerInvariant B`. Then some list
+`a :: b :: rest` satisfies `BrouwerInvariant B` at a depth `n ≥ S.2` and has the same union as the
+list of `S`; the step `false` takes `S` to `([a], n)`, and the step `true` takes `S` to
+`(b :: rest, n)`.
+-/
+private lemma brouwerStep_normal_form {X : Type*} [TopologicalSpace X] [Dist X] {B : ℝ}
+    {kids : ℕ → Set X → List (Set X)}
+    (hkids : ∀ (n : ℕ) (P : Set X), IsClopen P → P.Nonempty →
+      2 ≤ (kids n P).length ∧ BrouwerInvariant B (kids n P, n + 1) ∧ (⋃ C ∈ kids n P, C) = P)
+    {S : List (Set X) × ℕ} (hS : BrouwerInvariant B S) :
+    ∃ (a b : Set X) (rest : List (Set X)) (n : ℕ), S.2 ≤ n ∧
+      BrouwerInvariant B (a :: b :: rest, n) ∧ (⋃ C ∈ a :: b :: rest, C) = (⋃ C ∈ S.1, C) ∧
+      brouwerStep kids S false = ([a], n) ∧ brouwerStep kids S true = (b :: rest, n) := by
+  obtain ⟨_ | ⟨C, _ | ⟨D, rest⟩⟩, n⟩ := S
+  · exact absurd rfl hS.1
+  -- A single set `C` is replaced by its children, one level deeper.
+  · obtain ⟨hlen, hK, hU⟩ := hkids n C (hS.2.2.1 C (by simp)) (hS.2.2.2.1 C (by simp))
+    rcases h : kids n C with _ | ⟨a, _ | ⟨b, rest⟩⟩ <;> rw [h] at hlen hK hU
+    · simp at hlen
+    · simp at hlen
+    · exact ⟨a, b, rest, n + 1, n.le_succ, hK, by rw [hU, list_iUnion_singleton],
+        by simp only [brouwerStep, h], by simp only [brouwerStep, h]⟩
+  -- A list with at least two members is already in normal form.
+  · exact ⟨C, D, rest, n, le_rfl, hS, rfl, rfl, rfl⟩
+
 private def brouwerPref (σ : ℕ → Bool) (n : ℕ) : List Bool :=
   (List.range n).map σ
 
@@ -116,10 +154,7 @@ theorem brouwer_cantor_space_characterization
     le_trans (hC0 (Set.mem_univ x) (Set.mem_univ y)) (le_max_left _ _)
   have key' : ∀ (n : ℕ) (P : Set X), IsClopen P → P.Nonempty →
       ∃ L : List (Set X),
-        2 ≤ L.length ∧ (∀ Cc ∈ L, IsClopen Cc) ∧ (∀ Cc ∈ L, Cc.Nonempty) ∧
-        (∀ Cc ∈ L, Cc ⊆ P) ∧
-        (∀ Cc ∈ L, ∀ x ∈ Cc, ∀ y ∈ Cc, dist x y ≤ B * (2⁻¹ : ℝ) ^ (n + 1)) ∧
-        L.Pairwise Disjoint ∧ (⋃ Cc ∈ L, Cc) = P := by
+        2 ≤ L.length ∧ BrouwerInvariant B (L, n + 1) ∧ (⋃ C ∈ L, C) = P := by
     intro n P hP hPne
     have hr : (0 : ℝ) < B * (2⁻¹ : ℝ) ^ (n + 1) / 2 :=
       half_pos (mul_pos hBpos (pow_pos (by norm_num) _))
@@ -205,7 +240,8 @@ theorem brouwer_cantor_space_characterization
       have hmem : Df i ∈ L0 := (hL0mem _).mpr ⟨i, ⟨x, hxi⟩, rfl⟩
       exact Set.mem_iUnion₂.mpr ⟨Df i, hmem, hxi⟩
     by_cases hlen : 2 ≤ L0.length
-    · exact ⟨L0, hlen, hL0cl, hL0ne', hL0sub, hL0mesh, hL0disj, hL0union⟩
+    · exact ⟨L0, hlen, ⟨List.ne_nil_of_length_pos (two_pos.trans_le hlen), hL0disj, hL0cl, hL0ne',
+        hL0mesh⟩, hL0union⟩
     · push Not at hlen
       have hL0ne : L0 ≠ [] := by
         intro hcon
@@ -242,33 +278,18 @@ theorem brouwer_cantor_space_characterization
         rcases hCc' with rfl | rfl
         · exact hball (Vf i₀) c hcb x (hsub1 hx) y (hsub1 hy)
         · exact hball (Vf i₀) c hcb x (hsub2 hx) y (hsub2 hy)
-      refine ⟨[A1, A2], by simp, ?_, ?_, ?_, hmesh12, ?_, ?_⟩
-      · intro Cc hCc
-        have hCc' : Cc = A1 ∨ Cc = A2 := by simpa using hCc
-        rcases hCc' with rfl | rfl <;> assumption
-      · intro Cc hCc
-        have hCc' : Cc = A1 ∨ Cc = A2 := by simpa using hCc
-        rcases hCc' with rfl | rfl <;> assumption
-      · intro Cc hCc
-        have hCc' : Cc = A1 ∨ Cc = A2 := by simpa using hCc
-        rcases hCc' with rfl | rfl
-        · exact hA1A.trans (hAP ▸ le_rfl)
-        · exact hA2A.trans (hAP ▸ le_rfl)
+      refine ⟨[A1, A2], by simp, ⟨by simp, ?_, ?_, ?_, hmesh12⟩, ?_⟩
       · exact List.pairwise_cons.mpr ⟨fun b hb => by
           rw [List.mem_singleton.mp hb]; exact hdisj12, List.pairwise_singleton _ _⟩
+      · intro Cc hCc
+        have hCc' : Cc = A1 ∨ Cc = A2 := by simpa using hCc
+        rcases hCc' with rfl | rfl <;> assumption
+      · intro Cc hCc
+        have hCc' : Cc = A1 ∨ Cc = A2 := by simpa using hCc
+        rcases hCc' with rfl | rfl <;> assumption
       · rw [show (⋃ Cc ∈ [A1, A2], Cc) = A1 ∪ A2 from by
           rw [list_iUnion_cons, list_iUnion_singleton], hunion12, hAP]
-  have key : ∀ (n : ℕ) (P : Set X), ∃ L : List (Set X), IsClopen P → P.Nonempty →
-        2 ≤ L.length ∧ (∀ Cc ∈ L, IsClopen Cc) ∧ (∀ Cc ∈ L, Cc.Nonempty) ∧
-        (∀ Cc ∈ L, Cc ⊆ P) ∧
-        (∀ Cc ∈ L, ∀ x ∈ Cc, ∀ y ∈ Cc, dist x y ≤ B * (2⁻¹ : ℝ) ^ (n + 1)) ∧
-        L.Pairwise Disjoint ∧ (⋃ Cc ∈ L, Cc) = P := by
-    intro n P
-    by_cases h : IsClopen P ∧ P.Nonempty
-    · obtain ⟨L, hL⟩ := key' n P h.1 h.2
-      exact ⟨L, fun _ _ => hL⟩
-    · exact ⟨[], fun h1 h2 => absurd ⟨h1, h2⟩ h⟩
-  choose kids hkids using key
+  choose! kids hkids using key'
   have hRapp : ∀ (l : List Bool) (b : Bool),
       brouwerState kids (l ++ [b]) = brouwerStep kids (brouwerState kids l) b := by
     intro l b
@@ -283,121 +304,27 @@ theorem brouwer_cantor_space_characterization
     have h2 : brouwerPiece kids s = ⋃ s_1 ∈ [Cc], s_1 := by
       simp only [brouwerPiece, h1]
     rw [h2, list_iUnion_singleton]
-  have hStep : ∀ S : List (Set X) × ℕ, S.1 ≠ [] ∧ S.1.Pairwise Disjoint ∧
-      (∀ Cc ∈ S.1, IsClopen Cc) ∧ (∀ Cc ∈ S.1, Cc.Nonempty) ∧
-      (∀ Cc ∈ S.1, ∀ x ∈ Cc, ∀ y ∈ Cc, dist x y ≤ B * (2⁻¹ : ℝ) ^ (S.2)) →
-      ∀ b : Bool, (brouwerStep kids S b).1 ≠ [] ∧
-        (brouwerStep kids S b).1.Pairwise Disjoint ∧
-        (∀ Cc ∈ (brouwerStep kids S b).1, IsClopen Cc) ∧
-        (∀ Cc ∈ (brouwerStep kids S b).1, Cc.Nonempty) ∧
-        (∀ Cc ∈ (brouwerStep kids S b).1, ∀ x ∈ Cc, ∀ y ∈ Cc,
-          dist x y ≤ B * (2⁻¹ : ℝ) ^ ((brouwerStep kids S b).2)) := by
+  have hStep : ∀ S : List (Set X) × ℕ, BrouwerInvariant B S →
+      ∀ b : Bool, BrouwerInvariant B (brouwerStep kids S b) := by
     intro S hS b
-    obtain ⟨hne, hpair, hcl, hne', hmesh⟩ := hS
-    cases hL : S.1 with
-    | nil => exact absurd hL hne
-    | cons C rest =>
-      cases rest with
-      | nil =>
-        have hSeq : S = ([C], S.2) := by rw [← hL, Prod.mk.eta]
-        have hCcl : IsClopen C := hcl C (by rw [hL]; simp)
-        have hCne : C.Nonempty := hne' C (by rw [hL]; simp)
-        obtain ⟨Klen, Kcl, Kne, Ksub, Kmesh, Kpair, Kunion⟩ := hkids S.2 C hCcl hCne
-        obtain ⟨a, r1, hr1⟩ := List.exists_cons_of_ne_nil (l := kids S.2 C)
-          (by intro hcon; rw [hcon] at Klen; simp at Klen)
-        have hr1ne : r1 ≠ [] := by
-          intro hcon; rw [hr1, hcon] at Klen; simp at Klen
-        obtain ⟨b0, rest'', hr2⟩ := List.exists_cons_of_ne_nil hr1ne
-        have hK : kids S.2 C = a :: b0 :: rest'' := by rw [hr1, hr2]
-        rw [hSeq]
-        cases b with
-        | false =>
-          have ef1 : (brouwerStep kids ([C], S.2) false).1 = [a] := by
-            simp only [brouwerStep, hK]
-          have ef2 : (brouwerStep kids ([C], S.2) false).2 = S.2 + 1 := by
-            simp only [brouwerStep, hK]
-          rw [ef1, ef2]
-          refine ⟨by simp, List.pairwise_singleton _ _, ?_, ?_, ?_⟩
-          · intro Cc hCc
-            rw [List.mem_singleton.mp hCc]
-            exact Kcl a (by rw [hK]; simp)
-          · intro Cc hCc
-            rw [List.mem_singleton.mp hCc]
-            exact Kne a (by rw [hK]; simp)
-          · intro Cc hCc x hx y hy
-            rw [List.mem_singleton.mp hCc] at hx hy
-            exact Kmesh a (by rw [hK]; simp) x hx y hy
-        | true =>
-          have et1 : (brouwerStep kids ([C], S.2) true).1 = b0 :: rest'' := by
-            simp only [brouwerStep, hK]
-          have et2 : (brouwerStep kids ([C], S.2) true).2 = S.2 + 1 := by
-            simp only [brouwerStep, hK]
-          rw [et1, et2]
-          have Kpair' : (a :: b0 :: rest'').Pairwise Disjoint := by
-            rw [← hK]; exact Kpair
-          refine ⟨by simp, (List.pairwise_cons.mp Kpair').2, ?_, ?_, ?_⟩
-          · intro Cc hCc
-            exact Kcl Cc (by rw [hK]; exact List.mem_cons_of_mem a hCc)
-          · intro Cc hCc
-            exact Kne Cc (by rw [hK]; exact List.mem_cons_of_mem a hCc)
-          · intro Cc hCc x hx y hy
-            exact Kmesh Cc (by rw [hK]; exact List.mem_cons_of_mem a hCc) x hx y hy
-      | cons D rest' =>
-        have hSeq : S = ((C :: D :: rest'), S.2) := by rw [← hL, Prod.mk.eta]
-        have hCm : C ∈ S.1 := by rw [hL]; simp
-        rw [hSeq]
-        cases b with
-        | false =>
-          have ef1 : (brouwerStep kids ((C :: D :: rest'), S.2) false).1 = [C] := by
-            simp only [brouwerStep]
-          have ef2 : (brouwerStep kids ((C :: D :: rest'), S.2) false).2 = S.2 := by
-            simp only [brouwerStep]
-          rw [ef1, ef2]
-          refine ⟨by simp, List.pairwise_singleton _ _, ?_, ?_, ?_⟩
-          · intro Cc hCc
-            rw [List.mem_singleton.mp hCc]
-            exact hcl C hCm
-          · intro Cc hCc
-            rw [List.mem_singleton.mp hCc]
-            exact hne' C hCm
-          · intro Cc hCc x hx y hy
-            rw [List.mem_singleton.mp hCc] at hx hy
-            exact hmesh C hCm x hx y hy
-        | true =>
-          have et1 : (brouwerStep kids ((C :: D :: rest'), S.2) true).1 = D :: rest' := by
-            simp only [brouwerStep]
-          have et2 : (brouwerStep kids ((C :: D :: rest'), S.2) true).2 = S.2 := by
-            simp only [brouwerStep]
-          rw [et1, et2]
-          have hpair' : (C :: D :: rest').Pairwise Disjoint := by
-            rw [← hL]; exact hpair
-          refine ⟨by simp, (List.pairwise_cons.mp hpair').2, ?_, ?_, ?_⟩
-          · intro Cc hCc
-            exact hcl Cc (by rw [hL]; exact List.mem_cons_of_mem C hCc)
-          · intro Cc hCc
-            exact hne' Cc (by rw [hL]; exact List.mem_cons_of_mem C hCc)
-          · intro Cc hCc x hx y hy
-            exact hmesh Cc (by rw [hL]; exact List.mem_cons_of_mem C hCc) x hx y hy
+    obtain ⟨a, b0, rest, n, -, ⟨-, hpair, hcl, hne, hmesh⟩, -, hf, ht⟩ :=
+      brouwerStep_normal_form hkids hS
+    -- The invariant passes to every nonempty sublist of the normal form.
+    have hsub : ∀ l : List (Set X), l ≠ [] → l.Sublist (a :: b0 :: rest) →
+        BrouwerInvariant B (l, n) := fun l hl hs =>
+      ⟨hl, hpair.sublist hs, fun Cc h => hcl Cc (hs.subset h), fun Cc h => hne Cc (hs.subset h),
+        fun Cc h => hmesh Cc (hs.subset h)⟩
+    cases b with
+    | false => rw [hf]; exact hsub _ (by simp) (by simp)
+    | true => rw [ht]; exact hsub _ (by simp) (by simp)
   have hfold : ∀ (l : List Bool) (S : List (Set X) × ℕ),
-      (S.1 ≠ [] ∧ S.1.Pairwise Disjoint ∧ (∀ Cc ∈ S.1, IsClopen Cc) ∧
-      (∀ Cc ∈ S.1, Cc.Nonempty) ∧
-      (∀ Cc ∈ S.1, ∀ x ∈ Cc, ∀ y ∈ Cc, dist x y ≤ B * (2⁻¹ : ℝ) ^ (S.2))) →
-      ((l.foldl (brouwerStep kids) S).1 ≠ [] ∧
-      ((l.foldl (brouwerStep kids) S)).1.Pairwise Disjoint ∧
-      (∀ Cc ∈ (l.foldl (brouwerStep kids) S).1, IsClopen Cc) ∧
-      (∀ Cc ∈ (l.foldl (brouwerStep kids) S).1, Cc.Nonempty) ∧
-      (∀ Cc ∈ (l.foldl (brouwerStep kids) S).1, ∀ x ∈ Cc, ∀ y ∈ Cc,
-        dist x y ≤ B * (2⁻¹ : ℝ) ^ ((l.foldl (brouwerStep kids) S).2))) := by
+      BrouwerInvariant B S → BrouwerInvariant B (l.foldl (brouwerStep kids) S) := by
     intro l
     induction l with
     | nil => intro S h; simpa using h
     | cons b l ih => intro S h; exact ih _ (hStep S h b)
   have hInitAux : ∀ S : List (Set X) × ℕ, S = ([Set.univ], (0 : ℕ)) →
-      (S.1 ≠ [] ∧ S.1.Pairwise Disjoint ∧
-      (∀ (Cc : Set X), Cc ∈ S.1 → IsClopen Cc) ∧
-      (∀ (Cc : Set X), Cc ∈ S.1 → Cc.Nonempty) ∧
-      (∀ (Cc : Set X), Cc ∈ S.1 → ∀ (x : X), x ∈ Cc → ∀ (y : X), y ∈ Cc →
-        dist x y ≤ B * (2⁻¹ : ℝ) ^ (S.2))) := by
+      BrouwerInvariant B S := by
     intro S hS
     subst hS
     obtain ⟨x0⟩ := ‹Nonempty X›
@@ -414,102 +341,17 @@ theorem brouwer_cantor_space_characterization
       have hCce : Cc = Set.univ := List.mem_singleton.mp hCc
       subst hCce
       simpa using hBbound x y
-  have hInv : ∀ t : List Bool, (brouwerState kids t).1 ≠ [] ∧
-      (brouwerState kids t).1.Pairwise Disjoint ∧
-      (∀ Cc ∈ (brouwerState kids t).1, IsClopen Cc) ∧
-      (∀ Cc ∈ (brouwerState kids t).1, Cc.Nonempty) ∧
-      (∀ Cc ∈ (brouwerState kids t).1, ∀ x ∈ Cc, ∀ y ∈ Cc,
-        dist x y ≤ B * (2⁻¹ : ℝ) ^ ((brouwerState kids t).2)) := by
-    intro t
-    have hfoldt := hfold t ([Set.univ], (0 : ℕ)) (hInitAux _ rfl)
-    simpa [brouwerState] using hfoldt
+  have hInv : ∀ t : List Bool, BrouwerInvariant B (brouwerState kids t) :=
+    fun t => hfold t _ (hInitAux _ rfl)
   have hChild : ∀ t : List Bool,
       brouwerPiece kids (t ++ [false]) ∪ brouwerPiece kids (t ++ [true]) =
         brouwerPiece kids t ∧
       Disjoint (brouwerPiece kids (t ++ [false])) (brouwerPiece kids (t ++ [true])) := by
     intro t
-    have hRappf : brouwerState kids (t ++ [false]) =
-        brouwerStep kids (brouwerState kids t) false := hRapp t false
-    have hRappt : brouwerState kids (t ++ [true]) =
-        brouwerStep kids (brouwerState kids t) true := hRapp t true
-    obtain ⟨hne, hpair, hcl, hne', hmesh⟩ := hInv t
-    cases hL : (brouwerState kids t).1 with
-    | nil => exact absurd hL hne
-    | cons C rest =>
-      cases rest with
-      | nil =>
-        have hS : brouwerState kids t = ([C], (brouwerState kids t).2) := by
-          rw [← hL, Prod.mk.eta]
-        have hCcl : IsClopen C := hcl C (by rw [hL]; simp)
-        have hCne : C.Nonempty := hne' C (by rw [hL]; simp)
-        obtain ⟨Klen, Kcl, Kne, Ksub, Kmesh, Kpair, Kunion⟩ := hkids _ C hCcl hCne
-        obtain ⟨a, r1, hr1⟩ := List.exists_cons_of_ne_nil (l := kids _ C)
-          (by intro hcon; rw [hcon] at Klen; simp at Klen)
-        have hr1ne : r1 ≠ [] := by
-          intro hcon; rw [hr1, hcon] at Klen; simp at Klen
-        obtain ⟨b0, rest'', hr2⟩ := List.exists_cons_of_ne_nil hr1ne
-        have hK : kids (brouwerState kids t).2 C = a :: b0 :: rest'' := by rw [hr1, hr2]
-        have hEf : brouwerPiece kids (t ++ [false]) = a := by
-          have hst : brouwerState kids (t ++ [false]) =
-              ([a], (brouwerState kids t).2 + 1) := by
-            have e : brouwerStep kids ([C], (brouwerState kids t).2) false =
-                ([a], (brouwerState kids t).2 + 1) := by simp only [brouwerStep, hK]
-            rw [hRappf, hS]; exact e
-          exact hE_single _ _ _ hst
-        have hEt : brouwerPiece kids (t ++ [true]) = ⋃ s ∈ b0 :: rest'', s := by
-          have hst : brouwerState kids (t ++ [true]) =
-              ((b0 :: rest''), (brouwerState kids t).2 + 1) := by
-            have e : brouwerStep kids ([C], (brouwerState kids t).2) true =
-                ((b0 :: rest''), (brouwerState kids t).2 + 1) := by simp only [brouwerStep, hK]
-            rw [hRappt, hS]; exact e
-          simp only [brouwerPiece, hst]
-        have hEt2 : brouwerPiece kids t = C := hE_single _ _ _ hS
-        constructor
-        · rw [hEf, hEt, hEt2]
-          have hKK : (⋃ s ∈ a :: b0 :: rest'', s) = C := by
-            rw [← hK]; exact Kunion
-          rw [← list_iUnion_cons]
-          exact hKK
-        · rw [hEf, hEt]
-          apply Set.disjoint_left.mpr
-          intro x hxa hxU
-          obtain ⟨s, hsU⟩ := Set.mem_iUnion.mp hxU
-          obtain ⟨hsmem, hxs⟩ := Set.mem_iUnion.mp hsU
-          have hpair' : (a :: b0 :: rest'').Pairwise Disjoint := by
-            rw [← hK]; exact Kpair
-          have hds := (List.pairwise_cons.mp hpair').1 s hsmem
-          exact (Set.disjoint_left.mp hds hxa) hxs
-      | cons D rest' =>
-        have hS : brouwerState kids t = ((C :: D :: rest'), (brouwerState kids t).2) := by
-          rw [← hL, Prod.mk.eta]
-        have hEf : brouwerPiece kids (t ++ [false]) = C := by
-          have hst : brouwerState kids (t ++ [false]) = ([C], (brouwerState kids t).2) := by
-            have e : brouwerStep kids ((C :: D :: rest'), (brouwerState kids t).2) false =
-                ([C], (brouwerState kids t).2) := by simp only [brouwerStep]
-            rw [hRappf, hS]; exact e
-          exact hE_single _ _ _ hst
-        have hEt : brouwerPiece kids (t ++ [true]) = ⋃ s ∈ D :: rest', s := by
-          have hst : brouwerState kids (t ++ [true]) =
-              ((D :: rest'), (brouwerState kids t).2) := by
-            have e : brouwerStep kids ((C :: D :: rest'), (brouwerState kids t).2) true =
-                ((D :: rest'), (brouwerState kids t).2) := by simp only [brouwerStep]
-            rw [hRappt, hS]; exact e
-          simp only [brouwerPiece, hst]
-        have hL2 : (brouwerState kids t).1 = C :: D :: rest' := by rw [hS]
-        have hEt2 : brouwerPiece kids t = ⋃ s ∈ C :: D :: rest', s := by
-          simp only [brouwerPiece, hL2]
-        constructor
-        · rw [hEf, hEt, hEt2]
-          conv_rhs => rw [list_iUnion_cons]
-        · rw [hEf, hEt]
-          apply Set.disjoint_left.mpr
-          intro x hxc hxU
-          obtain ⟨s, hsU⟩ := Set.mem_iUnion.mp hxU
-          obtain ⟨hsmem, hxs⟩ := Set.mem_iUnion.mp hsU
-          have hpair' : (C :: D :: rest').Pairwise Disjoint := by
-            rw [← hL]; exact hpair
-          have hds := (List.pairwise_cons.mp hpair').1 s hsmem
-          exact (Set.disjoint_left.mp hds hxc) hxs
+    obtain ⟨a, b, rest, n, -, ⟨-, hpair, -⟩, hU, hf, ht⟩ := brouwerStep_normal_form hkids (hInv t)
+    simp only [brouwerPiece, hRapp, hf, ht, list_iUnion_singleton]
+    exact ⟨by rw [← list_iUnion_cons, hU],
+      Set.disjoint_iUnion₂_right.mpr (List.pairwise_cons.mp hpair).1⟩
   have hstep_sub : ∀ (t : List Bool) (b : Bool),
       brouwerPiece kids (t ++ [b]) ⊆ brouwerPiece kids t := by
     intro t b
@@ -588,27 +430,13 @@ theorem brouwer_cantor_space_characterization
         cases r with
         | nil => simp only [brouwerStep, hK]
         | cons b0 r' => simp only [brouwerStep, hK]
-  have hLvlMulti : ∀ (n : ℕ) (C D : Set X) (rest' : List (Set X)) (b : Bool),
-      (brouwerStep kids ((C :: D :: rest'), n) b).2 = n := by
-    intro n C D rest' b
-    cases b <;> simp only [brouwerStep]
   have hLvlMono : ∀ (t : List Bool) (b : Bool),
       (brouwerState kids t).2 ≤ (brouwerState kids (t ++ [b])).2 := by
     intro t b
-    rw [hRapp t b]
-    cases hL : (brouwerState kids t).1 with
-    | nil => exact absurd hL (hInv t).1
-    | cons C rest =>
-      cases rest with
-      | nil =>
-        have hS : brouwerState kids t = ([C], (brouwerState kids t).2) := by
-          rw [← hL, Prod.mk.eta]
-        rw [hS, hLvlSingle]
-        exact Nat.le_succ _
-      | cons D rest' =>
-        have hS : brouwerState kids t = ((C :: D :: rest'), (brouwerState kids t).2) := by
-          rw [← hL, Prod.mk.eta]
-        rw [hS, hLvlMulti]
+    obtain ⟨_, _, _, _, hn, -, -, hf, ht⟩ := brouwerStep_normal_form hkids (hInv t)
+    cases b with
+    | false => rw [hRapp, hf]; exact hn
+    | true => rw [hRapp, ht]; exact hn
   have hLvlPrefMono : ∀ (σ : ℕ → Bool) (m n : ℕ), m ≤ n →
       (brouwerState kids (brouwerPref σ m)).2 ≤
         (brouwerState kids (brouwerPref σ n)).2 := by
