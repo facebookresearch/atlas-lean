@@ -12,6 +12,7 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 ## Root formulas and coprimality
 
 - [Root of a polynomial](root-of-a-polynomial.md)
+- [Evaluation at a point as a linear map on polynomials](evaluation-at-a-point-as-a-linear-map.md)
 - [The resultant as a product of evaluations](resultant-as-a-product-of-evaluations.md)
 - [Common roots and vanishing leading coefficients at fixed sizes](fixed-size-resultant-vanishing.md)
 
