@@ -671,92 +671,25 @@ theorem clean_of_not_stripAt {q : Peg} (h : ∀ i : Fin q.size, i.val + 1 < q.si
     exact hs (Or.inr ⟨hv.symm, hm.1, hm.2⟩)
 
 /-- **Inflating an entry of a clean peg creates only one strip**, between the two copies. -/
-theorem not_stripAt_splitPeg {α : Peg} (hα : α.Clean) (hμ : ∀ i, α.mark i ≠ 0)
-    (j : Fin α.size) (i : Fin (α.size + 1)) (hi : i.val + 1 < α.size + 1)
-    (hij : i.val ≠ j.val) : ¬ StripAt (splitPeg α j) i := by
-  set i1 : Fin (α.size + 1) := ⟨i.val + 1, hi⟩
-  set u := j.predAbove i
-  set w := j.predAbove i1
-  have huw : u.val + 1 = w.val := predAbove_adjacent j (i := i) (j := i1) rfl hij
-  have hpj : ∀ x : Fin α.size, x ≠ j → (α.perm x).val ≠ (α.perm j).val :=
-    fun x hx h => hx (α.perm.injective (Fin.ext h))
-  have hpuw : (α.perm u).val ≠ (α.perm w).val := fun h => by
-    have := α.perm.injective (Fin.ext h)
-    rw [this] at huw
+theorem not_stripAt_splitPeg {α : Peg} (hα : α.Clean) (j : Fin α.size)
+    (i : Fin (α.size + 1)) (hi : i.val + 1 < α.size + 1) (hij : i.val ≠ j.val) :
+    ¬ StripAt (splitPeg α j) i := by
+  let i' : Fin (α.size + 1) := ⟨i.val + 1, hi⟩
+  have huw : (j.predAbove i).val + 1 = (j.predAbove i').val := predAbove_adjacent j rfl hij
+  have hne : (α.perm (j.predAbove i)).val ≠ (α.perm (j.predAbove i')).val := fun h => by
+    rw [α.perm.injective (Fin.ext h)] at huw
     omega
-  have hsv_i : splitVal α j i = if u = j then (α.perm j).val + (if α.mark j = -1 then 0 else 1)
-      else if (α.perm u).val < (α.perm j).val then (α.perm u).val else (α.perm u).val + 1 := by
-    by_cases hu : u = j
-    · rw [ite_eq_left hu]
-      have hi' := (predAbove_eq_self_iff j i).mp hu
-      have : i = j.succ := Fin.ext (by simp only [Fin.val_succ]; omega)
-      rw [this, splitVal_second]
-    · rw [ite_eq_right hu]
-      exact splitVal_of_ne hu
-  have hsv_i1 : splitVal α j i1 = if w = j then (α.perm j).val + (if α.mark j = -1 then 1 else 0)
-      else if (α.perm w).val < (α.perm j).val then (α.perm w).val else (α.perm w).val + 1 := by
-    by_cases hw : w = j
-    · rw [ite_eq_left hw]
-      have hi' := (predAbove_eq_self_iff j i1).mp hw
-      have : i1 = j.castSucc := Fin.ext (by simp only [i1, Fin.val_castSucc] at hi' ⊢; omega)
-      rw [this, splitVal_first]
-    · rw [ite_eq_right hw]
-      exact splitVal_of_ne hw
-  rw [stripAt_iff_of_lt (splitPeg α j) i i1 rfl, splitPeg_perm_val, splitPeg_perm_val,
-    splitPeg_mark, splitPeg_mark, hsv_i, hsv_i1]
-  have hc := hα u w huw
-  rintro (⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩)
-  · -- ascending
-    have key : (α.perm u).val + 1 = (α.perm w).val := by
-      by_cases hu : u = j
-      · have hw : w ≠ j := fun h => by rw [hu, h] at huw; omega
-        have hm : α.mark j ≠ -1 := fun h => h2 (by rw [show j.predAbove i = j from hu]; exact h)
-        rw [ite_eq_left hu, ite_eq_right hm, ite_eq_right hw] at h1
-        have := hpj w hw
-        rw [hu]
-        split_ifs at h1 <;> omega
-      · by_cases hw : w = j
-        · have hm : α.mark j ≠ -1 := fun h =>
-            h3 (by rw [show j.predAbove i1 = j from hw]; exact h)
-          rw [ite_eq_right hu, ite_eq_left hw, ite_eq_right hm] at h1
-          have := hpj u hu
-          rw [hw]
-          split_ifs at h1 <;> omega
-        · rw [ite_eq_right hu, ite_eq_right hw] at h1
-          have := hpj u hu
-          have := hpj w hw
-          split_ifs at h1 <;> omega
-    rcases hc.1 key with h | h
-    · exact h2 h
-    · exact h3 h
-  · -- descending
-    have key : (α.perm w).val + 1 = (α.perm u).val := by
-      by_cases hu : u = j
-      · have hw : w ≠ j := fun h => by rw [hu, h] at huw; omega
-        have hm : α.mark j = -1 := by
-          rcases signType_cases _ (hμ j) with h | h
-          · exact absurd (show α.mark u = 1 by rw [hu]; exact h) h2
-          · exact h
-        rw [ite_eq_left hu, ite_eq_left hm, ite_eq_right hw] at h1
-        have := hpj w hw
-        rw [hu]
-        split_ifs at h1 <;> omega
-      · by_cases hw : w = j
-        · have hm : α.mark j = -1 := by
-            rcases signType_cases _ (hμ j) with h | h
-            · exact absurd (show α.mark w = 1 by rw [hw]; exact h) h3
-            · exact h
-          rw [ite_eq_right hu, ite_eq_left hw, ite_eq_left hm] at h1
-          have := hpj u hu
-          rw [hw]
-          split_ifs at h1 <;> omega
-        · rw [ite_eq_right hu, ite_eq_right hw] at h1
-          have := hpj u hu
-          have := hpj w hw
-          split_ifs at h1 <;> omega
-    rcases hc.2 key with h | h
-    · exact h2 h
-    · exact h3 h
+  -- distinct values that become consecutive after the split were consecutive before it
+  have key {p q : Fin (α.size + 1)}
+      (hne : (α.perm (j.predAbove p)).val ≠ (α.perm (j.predAbove q)).val)
+      (h : splitVal α j p = splitVal α j q + 1) :
+      (α.perm (j.predAbove p)).val = (α.perm (j.predAbove q)).val + 1 := by
+    unfold splitVal at h
+    split_ifs at h <;> omega
+  rw [stripAt_iff_of_lt (splitPeg α j) i i' rfl]
+  exact fun h => not_stripAt_of_clean hα _ (huw ▸ (j.predAbove i').isLt)
+    ((stripAt_iff_of_lt α _ _ huw.symm).mpr
+      (h.imp (And.imp_left (key hne.symm)) (And.imp_left (key hne))))
 
 theorem stepPeg_perm (α : Peg) (j : Fin α.size) (x : Fin (α.size + 1)) :
     (stepPeg α j).perm x = (splitPeg α j).perm (revFun (j.val + 1) (α.size + 1) x) := rfl
@@ -849,7 +782,7 @@ theorem stepPeg_clean {α : Peg} (hα : α.Clean) (hμ : ∀ i, α.mark i ≠ 0)
       at hst
     rw [hix] at hst
     rw [← hst]
-    exact not_stripAt_splitPeg hα hμ j i
+    exact not_stripAt_splitPeg hα j i
       (by change (cutMap (j.val + 1) (α.size + 1) x).val + 1 < α.size + 1; rw [hiv]
           split_ifs <;> omega)
       (by change (cutMap (j.val + 1) (α.size + 1) x).val ≠ j.val; rw [hiv]; split_ifs <;> omega)
