@@ -15,12 +15,13 @@ public import CSLibExt.Complexity.NPComplete.MinimumSnpRemovalDefs
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArithMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ScanIterate
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.FinCases
 
@@ -78,13 +79,13 @@ open MetaMathlibExt.Complexity.NPComplete.MinimumFragmentRemoval
   (ConflictAt fragmentConflictGraph)
 open Cslib.Complexity.Karp (pairs adjBits toGraph encodeKG noKG reduceClique flipKG isToVc
   vertexCoverDec)
+open Cslib.Complexity.PolynomialEncoding.BinaryNatArith (isPolyTime_reverse)
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyScan polyAppend polyDelimit)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyHead polyTail polyIte)
+  (scan scan_length_le polyScan polyAppend polyDelimit)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyHead polyLength polyIte)
 open Cslib.Complexity.DenseSAT.Converter
   (delimit_eq bitEncode_cons bitEncode_eq_flatMap length_bitEncode_list)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polySize)
-open Turing Function MetaMathlibExt.TM2Program
 
 /-! ### Part 1: Combinatorial reduction from VERTEX-COVER to MINIMUM SNP REMOVAL -/
 
@@ -433,22 +434,6 @@ private theorem noMsr_not_feasible : ¬ MinimumSnpRemovalFeasible noMsr := by
 
 /-! ### Part 2: Bit reversal and quadratic unary padding -/
 
-private theorem isPolyTime_rev : IsPolyTime (List.reverse : List Bool → List Bool) := by
-  let prog : Bool → TM2.Stmt (fun _ : Fin 2 => Bool) Bool Bool
-    | false => moveB 0 1 some id false true
-    | true => .halt
-  let comp : Cslib.Complexity.Host.Comp := {
-    K := Fin 2, Γ := fun _ => Bool, L := Bool, prog := prog,
-    ks := [0, 1], ks_nodup := by decide, mem_ks := by decide }
-  refine Cslib.Complexity.Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 1)
-    (gX := id) (start := false) (done := true) (Equiv.refl Bool) List.reverse
-    (Polynomial.X + 1) rfl fun x => ?_
-  obtain ⟨v, S, hr, _, ho, _⟩ := moveB_run (M := prog) (a := (0 : Fin 2)) (b := 1)
-    (d := some) (g := id) (self := false) (next := true) rfl (by decide) x x [] false
-    (update (fun _ => []) 0 (x.map id)) (by simp) (by simp [IsBitBlock]) rfl
-  refine ⟨v, S, hr.le (by simp), ?_⟩
-  simpa [comp] using ho
-
 private def quadPad (x : List Bool) : List Bool :=
   List.replicate (x.length * x.length) true ++ false :: x
 
@@ -480,132 +465,7 @@ private theorem isPolyTime_quadPad : IsPolyTime quadPad := by
 
 /-! ### Part 3: Unary-to-binary conversion via iterated finite-state scan -/
 
-private inductive IncQ | start | drop | carry | copy
-  deriving DecidableEq
-
-private instance instFintypeIncQ : Fintype IncQ where
-  elems := ⟨↑[IncQ.start, .drop, .carry, .copy], by decide⟩
-  complete x := by cases x <;> decide
-
-private def incStep : IncQ → Bool → IncQ × List Bool
-  | .start, true => (.drop, [])
-  | .start, false => (.copy, [false])
-  | .drop, true => (.drop, [true])
-  | .drop, false => (.carry, [false])
-  | .carry, true => (.carry, [false])
-  | .carry, false => (.copy, [true])
-  | .copy, b => (.copy, [b])
-
-private def incFin : IncQ → List Bool
-  | .carry => [true]
-  | _ => []
-
-private def incScan : List Bool → List Bool := scan incStep incFin .start
-
-private theorem incScan_copy (l : List Bool) : scan incStep incFin .copy l = l := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [scan, incStep, ih]
-
-private theorem incScan_carry (l : List Bool) :
-    scan incStep incFin .carry l = Cslib.Complexity.ClosestBinarySucc.incBits l := by
-  induction l with
-  | nil => rfl
-  | cons b l ih =>
-    cases b
-    · simp [scan, incStep, Cslib.Complexity.ClosestBinarySucc.incBits, incScan_copy]
-    · simp [scan, incStep, Cslib.Complexity.ClosestBinarySucc.incBits, ih]
-
-private theorem incScan_drop (r : ℕ) (p : List Bool) :
-    scan incStep incFin .drop (List.replicate r true ++ false :: p) =
-      List.replicate r true ++ false :: Cslib.Complexity.ClosestBinarySucc.incBits p := by
-  induction r with
-  | zero => simp [scan, incStep, incScan_carry]
-  | succ r ih => simp [List.replicate_succ, scan, incStep, ih]
-
-private theorem incScan_succ (r m : ℕ) :
-    incScan (List.replicate (r + 1) true ++ false :: Computability.encodeNat m) =
-      List.replicate r true ++ false :: Computability.encodeNat (m + 1) := by
-  simp only [incScan, List.replicate_succ, List.cons_append, scan, incStep, List.nil_append,
-    incScan_drop, Cslib.Complexity.ClosestBinarySucc.incBits_encodeNat]
-
-private theorem incScan_zero (p : List Bool) : incScan (false :: p) = false :: p := by
-  simp [incScan, scan, incStep, incScan_copy]
-
-private theorem incScan_iterate (t r m : ℕ) :
-    incScan^[t] (List.replicate r true ++ false :: Computability.encodeNat m) =
-      List.replicate (r - t) true ++ false :: Computability.encodeNat (m + min t r) := by
-  induction t generalizing r m with
-  | zero => simp
-  | succ t ih =>
-    rw [Function.iterate_succ_apply]
-    cases r with
-    | zero =>
-      simp only [List.replicate_zero, List.nil_append, incScan_zero, Nat.zero_sub, Nat.min_zero,
-        Nat.add_zero]
-      simpa using ih 0 m
-    | succ r =>
-      rw [incScan_succ, ih]
-      have hsub : r - t = r + 1 - (t + 1) := by omega
-      have hmin : m + 1 + min t r = m + min (t + 1) (r + 1) := by
-        by_cases htr : t ≤ r
-        · rw [Nat.min_eq_left htr, Nat.min_eq_left (by omega : t + 1 ≤ r + 1)]
-          omega
-        · rw [Nat.min_eq_right (by omega : r ≤ t), Nat.min_eq_right (by omega : r + 1 ≤ t + 1)]
-          omega
-      rw [hsub, hmin]
-
-private def incPot : IncQ → ℕ
-  | .start => 0
-  | .drop => 1
-  | .carry => 1
-  | .copy => 0
-
-private theorem incScan_length_aux (q : IncQ) (l : List Bool) :
-    (scan incStep incFin q l).length ≤ l.length + incPot q := by
-  induction l generalizing q with
-  | nil => cases q <;> decide
-  | cons b l ih =>
-    have h1 := ih (incStep q b).1
-    have h2 : (incStep q b).2.length + incPot (incStep q b).1 ≤ incPot q + 1 := by
-      cases q <;> cases b <;> decide
-    simp only [scan, List.length_append, List.length_cons]
-    omega
-
-private theorem incScan_length_le (l : List Bool) : (incScan l).length ≤ l.length :=
-  incScan_length_aux .start l
-
-private def unaryToBin (u : List Bool) : List Bool :=
-  (incScan^[(bitEncode (u ++ [false])).length + 1] (u ++ [false])).tail
-
-private theorem isPolyTime_unaryToBin : IsPolyTime unaryToBin := by
-  have hinit : IsPolyTime fun u : List Bool => u ++ [false] :=
-    polyAppend (polyScan (fun (_ : Unit) b => ((), [b])) (fun _ => []) () |> fun h => by
-      have hid : scan (fun (_ : Unit) b => ((), [b])) (fun _ => []) () = id := by
-        funext x; induction x with | nil => rfl | cons b x ih => simp [scan, ih]
-      rwa [hid] at h) (polyConst [false])
-  have hstep : IsPolyTime incScan := polyScan incStep incFin .start
-  have hiter : IsPolyTime fun s : List Bool => incScan^[(bitEncode s).length + 1] s :=
-    hstep.iterate 0 fun s => by
-      rw [length_bitEncode_list, length_bitEncode_list]
-      have := incScan_length_le s
-      omega
-  exact (hinit.comp hiter).comp polyTail
-
-private theorem unaryToBin_replicate (m : ℕ) :
-    unaryToBin (List.replicate m true) = Computability.encodeNat m := by
-  unfold unaryToBin
-  have h0 : List.replicate m true ++ [false] =
-      List.replicate m true ++ false :: Computability.encodeNat 0 := by
-    simp [MetaMathlibExt.TM2Recursive.encodeNat_zero]
-  rw [h0, incScan_iterate]
-  have hlen : m ≤ (bitEncode (List.replicate m true ++ false :: Computability.encodeNat 0)).length +
-      1 := by
-    rw [length_bitEncode_list]
-    simp
-    omega
-  rw [Nat.sub_eq_zero_of_le hlen, Nat.min_eq_right hlen, Nat.zero_add]
-  rfl
+private def unaryToBin (u : List Bool) : List Bool := Computability.encodeNat u.length
 
 /-! ### Part 4: Moving the trailing two state bits to the front -/
 
@@ -633,17 +493,6 @@ private def s2Pot : S2Q → ℕ
   | .b1 _ _ _ => 1
   | .b2 _ _ _ _ => 2
 
-private theorem shift2_length_aux (q : S2Q) (l : List Bool) :
-    (scan s2Step s2Fin q l).length ≤ l.length + s2Pot q := by
-  induction l generalizing q with
-  | nil => cases q <;> simp [scan, s2Fin, s2Pot]
-  | cons x l ih =>
-    have h1 := ih (s2Step q x).1
-    have h2 : (s2Step q x).2.length + s2Pot (s2Step q x).1 ≤ s2Pot q + 1 := by
-      cases q <;> simp [s2Step, s2Pot]
-    simp only [scan, List.length_append, List.length_cons]
-    omega
-
 private theorem shift2_b2 (a b c d p0 p1 : Bool) (xs : List Bool) :
     scan s2Step s2Fin (.b2 a b c d) (xs ++ [p0, p1]) = c :: d :: (xs ++ [a, b]) := by
   induction xs generalizing c d with
@@ -653,11 +502,12 @@ private theorem shift2_b2 (a b c d p0 p1 : Bool) (xs : List Bool) :
 private def moveEnd2ToFront (l : List Bool) : List Bool := (shift2Scan l.reverse).reverse
 
 private theorem isPolyTime_moveEnd2ToFront : IsPolyTime moveEnd2ToFront :=
-  (isPolyTime_rev.comp (polyScan s2Step s2Fin .r0)).comp isPolyTime_rev
+  (isPolyTime_reverse.comp (polyScan s2Step s2Fin .r0)).comp isPolyTime_reverse
 
 private theorem moveEnd2ToFront_length_le (l : List Bool) :
     (moveEnd2ToFront l).length ≤ l.length := by
-  simpa [moveEnd2ToFront, shift2Scan, s2Pot] using shift2_length_aux .r0 l.reverse
+  simpa [moveEnd2ToFront, shift2Scan, s2Pot] using
+    scan_length_le s2Step s2Fin s2Pot (by decide) (by decide) .r0 l.reverse
 
 private theorem moveEnd2ToFront_eq (p1 p0 q1 q0 : Bool) (body : List Bool) :
     moveEnd2ToFront ([p1, p0] ++ body ++ [q1, q0]) = [q1, q0] ++ body := by
@@ -868,18 +718,8 @@ private theorem bpot_step :
     ∀ q : BQ, ∀ b : Bool, (bstep q b).2.length + bpot (bstep q b).1 ≤ bpot q + 1 := by
   decide
 
-private theorem bodyScan_length_aux (q : BQ) (l : List Bool) :
-    (scan bstep bfin q l).length ≤ l.length + bpot q := by
-  induction l generalizing q with
-  | nil => simpa [scan] using bpot_fin q
-  | cons b l ih =>
-    have h1 := ih (bstep q b).1
-    have h2 := bpot_step q b
-    simp only [scan, List.length_append, List.length_cons]
-    omega
-
 private theorem edgeStep_length_le (l : List Bool) : (edgeStep l).length ≤ l.length + 12 :=
-  (moveEnd2ToFront_length_le _).trans (bodyScan_length_aux .p0 l)
+  (moveEnd2ToFront_length_le _).trans (scan_length_le bstep bfin bpot bpot_step bpot_fin .p0 l)
 
 private theorem isPolyTime_edgeStep : IsPolyTime edgeStep :=
   (polyScan bstep bfin .p0).comp isPolyTime_moveEnd2ToFront
@@ -1038,185 +878,85 @@ private theorem finish_edgeStep (p q : Fin 4) (body : List Bool) :
     moveEnd2ToFront (phaseBits p ++ body ++ phaseBits q) = phaseBits q ++ body := by
   fin_cases p <;> fin_cases q <;> exact moveEnd2ToFront_eq _ _ _ _ body
 
+private theorem edgeStep_of_scan {p q : Fin 4} {pad : ℕ} {r s : List Bool}
+    (h : scan bstep bfin (.bit0 p) r = s ++ phaseBits q) :
+    edgeStep (phaseBits p ++ (List.replicate pad true ++ false :: r)) =
+      phaseBits q ++ (List.replicate pad true ++ false :: s) := by
+  rw [edgeStep, ← List.append_assoc, scan_phase_pad, h]
+  simpa only [List.append_assoc, List.cons_append] using
+    finish_edgeStep p q (List.replicate pad true ++ false :: s)
+
 private theorem edgeStep_nil (pad : ℕ) (s : ESt) (h : s.bits = []) :
     edgeStep (encESt pad s) = encESt pad s := by
-  unfold edgeStep encESt
-  rw [h]
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits s.phase), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, scan_cp, appBits, List.nil_append,
-    List.append_nil]
-  rw [show phaseBits s.phase ++ List.replicate pad true ++
-      false :: false :: (slot s.mRem s.mDone ++ (slot s.rRem s.rDone ++
-        (slot s.lRem s.lDone ++ s.out)) ++ phaseBits s.phase) =
-      phaseBits s.phase ++ (List.replicate pad true ++ false :: false ::
-        (slot s.mRem s.mDone ++ (slot s.rRem s.rDone ++ (slot s.lRem s.lDone ++ s.out)))) ++
-      phaseBits s.phase by simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [h, delimit, scan, bstep, scan_cp, appBits, List.append_assoc]
 
 private theorem edgeStep_false (pad m r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨false :: rest, 0, m, 0, r, 0, l, 0, out⟩) =
       let t := advTriple m r l
       encESt pad ⟨rest, 0, t.1, 0, t.2.1, 0, t.2.2, 0, out⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 0), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, and_self, ↓reduceIte, List.nil_append]
-  rw [scan_bitsM, slotsStart]
-  have hslot : slot m 0 ++ (slot r 0 ++ (slot l 0 ++ out)) =
-      slot m 0 ++ slot r 0 ++ slot l 0 ++ out := by simp [List.append_assoc]
-  rw [hslot, scan_adv0]
-  dsimp only
-  rw [show phaseBits 0 ++ List.replicate pad true ++ false :: (delimit rest ++
-        (slot (advTriple m r l).1 0 ++ slot (advTriple m r l).2.1 0 ++
-          slot (advTriple m r l).2.2 0 ++ out ++ phaseBits 0)) =
-      phaseBits 0 ++ (List.replicate pad true ++ false :: (delimit rest ++
-        (slot (advTriple m r l).1 0 ++ slot (advTriple m r l).2.1 0 ++
-          slot (advTriple m r l).2.2 0 ++ out))) ++ phaseBits 0 by simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simpa [delimit, scan, bstep, scan_bitsM, slotsStart, List.append_assoc] using
+    congrArg (delimit rest ++ ·) (scan_adv0 m r l out)
 
 private theorem edgeStep_decL_step (pad m r a b : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 0, m, 0, r, 0, a + 1, b, out⟩) =
       encESt pad ⟨true :: rest, 0, m, 0, r, 0, a, b + 1, out ++ w2⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 0), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Bool.true_eq_false, and_false, ↓reduceIte,
-    Fin.reduceEq, List.nil_append]
-  rw [scan_bitsM, slotsStart]
-  rw [scan_skip4, scan_skip2, scan_dec_pos]
-  rw [show phaseBits 0 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++ (slot m 0 ++ (slot r 0 ++
-        (slot a (b + 1) ++ out ++ w2 ++ phaseBits (0 : Fin 3).castSucc))))) =
-      phaseBits 0 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++ (slot m 0 ++ (slot r 0 ++
-          (slot a (b + 1) ++ out ++ w2)))))) ++ phaseBits 0 by
-    simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart, scan_skip4, scan_skip2,
+    scan_dec_pos, List.append_assoc]
 
 private theorem edgeStep_decL_zero (pad m r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 0, m, 0, r, 0, 0, l, out⟩) =
       encESt pad ⟨true :: rest, 1, m, 0, r, 0, 0, l, out ++ w1⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 0), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Bool.true_eq_false, and_false, ↓reduceIte,
-    Fin.reduceEq, List.nil_append]
-  rw [scan_bitsM, slotsStart]
-  rw [scan_skip4, scan_skip2, scan_dec_zero]
-  rw [show phaseBits 0 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++ (slot m 0 ++ (slot r 0 ++
-        (slot 0 l ++ out ++ appBits (zeroApp 0) ++ phaseBits (zeroNextP 0)))))) =
-      phaseBits 0 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++ (slot m 0 ++ (slot r 0 ++
-          (slot 0 l ++ out ++ w1)))))) ++ phaseBits 1 by
-    simp [zeroApp, zeroNextP, appBits, List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart, scan_skip4, scan_skip2,
+    scan_dec_zero, zeroApp, zeroNextP, appBits, List.append_assoc]
 
 private theorem edgeStep_decM_step (pad a b r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 1, a + 1, b, r, 0, 0, l, out⟩) =
       encESt pad ⟨true :: rest, 1, a, b + 1, r, 0, 0, l, out ++ w2⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 1), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Fin.reduceEq, false_and, ↓reduceIte,
-    List.nil_append]
-  rw [scan_bitsM, slotsStart, scan_dec_pos]
-  rw [show phaseBits 1 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++
-        (slot a (b + 1) ++ (slot r 0 ++ (slot 0 l ++ out)) ++ w2 ++
-          phaseBits (1 : Fin 3).castSucc))) =
-      phaseBits 1 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++
-          (slot a (b + 1) ++ (slot r 0 ++ (slot 0 l ++ out)) ++ w2)))) ++ phaseBits 1 by
-    simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart,
+    scan_dec_pos, List.append_assoc]
 
 private theorem edgeStep_decM_zero (pad m r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 1, 0, m, r, 0, 0, l, out⟩) =
       encESt pad ⟨true :: rest, 2, 0, m, r, 0, 0, l, out ++ w0⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 1), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Fin.reduceEq, false_and, ↓reduceIte,
-    List.nil_append]
-  rw [scan_bitsM, slotsStart, scan_dec_zero]
-  rw [show phaseBits 1 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++
-        (slot 0 m ++ (slot r 0 ++ (slot 0 l ++ out)) ++ appBits (zeroApp 1) ++
-          phaseBits (zeroNextP 1)))) =
-      phaseBits 1 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++
-          (slot 0 m ++ (slot r 0 ++ (slot 0 l ++ out)) ++ w0)))) ++ phaseBits 2 by
-    simp [zeroApp, zeroNextP, appBits, List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart,
+    scan_dec_zero, zeroApp, zeroNextP, appBits, List.append_assoc]
 
 private theorem edgeStep_decR_step (pad m a b l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 2, 0, m, a + 1, b, 0, l, out⟩) =
       encESt pad ⟨true :: rest, 2, 0, m, a, b + 1, 0, l, out ++ w2⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 2), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Fin.reduceEq, false_and, ↓reduceIte,
-    List.nil_append]
-  rw [scan_bitsM, slotsStart, scan_skip2, scan_dec_pos]
-  rw [show phaseBits 2 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++ (slot 0 m ++
-        (slot a (b + 1) ++ (slot 0 l ++ out) ++ w2 ++ phaseBits (2 : Fin 3).castSucc)))) =
-      phaseBits 2 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++ (slot 0 m ++
-          (slot a (b + 1) ++ (slot 0 l ++ out) ++ w2))))) ++ phaseBits 2 by
-    simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart, scan_skip2,
+    scan_dec_pos, List.append_assoc]
 
 private theorem edgeStep_decR_zero (pad m r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 2, 0, m, 0, r, 0, l, out⟩) =
       encESt pad ⟨true :: rest, 3, 0, m, 0, r, 0, l, out ++ [false]⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 2), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Fin.reduceEq, false_and, ↓reduceIte,
-    List.nil_append]
-  rw [scan_bitsM, slotsStart, scan_skip2, scan_dec_zero]
-  rw [show phaseBits 2 ++ List.replicate pad true ++ false ::
-      (true :: true :: (delimit rest ++ (slot 0 m ++
-        (slot 0 r ++ (slot 0 l ++ out) ++ appBits (zeroApp 2) ++ phaseBits (zeroNextP 2))))) =
-      phaseBits 2 ++ (List.replicate pad true ++ false ::
-        (true :: true :: (delimit rest ++ (slot 0 m ++
-          (slot 0 r ++ (slot 0 l ++ out) ++ [false]))))) ++ phaseBits 3 by
-    simp [zeroApp, zeroNextP, appBits, List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simp [delimit, scan, bstep, scan_bitsM, slotsStart, scan_skip2,
+    scan_dec_zero, zeroApp, zeroNextP, appBits, List.append_assoc]
 
 private theorem edgeStep_adv3 (pad m r l : ℕ) (rest out : List Bool) :
     edgeStep (encESt pad ⟨true :: rest, 3, 0, m, 0, r, 0, l, out⟩) =
       let t := advTriple m r l
       encESt pad ⟨rest, 0, t.1, 0, t.2.1, 0, t.2.2, 0, out⟩ := by
-  unfold edgeStep encESt
-  simp only [List.append_assoc, List.cons_append]
-  rw [← List.append_assoc (phaseBits 3), scan_phase_pad]
-  simp only [delimit, List.cons_append, scan, bstep, Fin.reduceEq, false_and, ↓reduceIte,
-    List.nil_append]
-  rw [scan_bitsM, slotsStart]
-  have hslot : slot 0 m ++ (slot 0 r ++ (slot 0 l ++ out)) =
-      slot 0 m ++ slot 0 r ++ slot 0 l ++ out := by simp [List.append_assoc]
-  rw [hslot, scan_adv3]
-  dsimp only
-  rw [show phaseBits 3 ++ List.replicate pad true ++ false :: (delimit rest ++
-        (slot (advTriple m r l).1 0 ++ slot (advTriple m r l).2.1 0 ++
-          slot (advTriple m r l).2.2 0 ++ out ++ phaseBits 0)) =
-      phaseBits 3 ++ (List.replicate pad true ++ false :: (delimit rest ++
-        (slot (advTriple m r l).1 0 ++ slot (advTriple m r l).2.1 0 ++
-          slot (advTriple m r l).2.2 0 ++ out))) ++ phaseBits 0 by simp [List.append_assoc]]
-  rw [finish_edgeStep]
-  simp [List.append_assoc]
+  simp only [encESt, List.append_assoc, List.cons_append]
+  apply edgeStep_of_scan
+  simpa [delimit, scan, bstep, scan_bitsM, slotsStart, List.append_assoc] using
+    congrArg (delimit rest ++ ·) (scan_adv3 m r l out)
 
 private theorem iter_decL (pad m r : ℕ) (rest : List Bool) :
     ∀ a b out, edgeStep^[a] (encESt pad ⟨true :: rest, 0, m, 0, r, 0, a, b, out⟩) =
@@ -1638,8 +1378,8 @@ private theorem isPolyTime_reduceVC : IsPolyTime reduceVC := by
     polyAppend (polyAppend (hn.comp hr0) (hn.comp hr1)) isPolyTime_emitEdges
   have hval : IsPolyTime reduceValid :=
     polyAppend
-      (polyAppend ((hn.comp isPolyTime_unaryToBin).comp polyDelimit) (hrows.comp polyDelimit))
-      (hk.comp isPolyTime_unaryToBin)
+      (polyAppend ((hn.comp polyLength).comp polyDelimit) (hrows.comp polyDelimit))
+      (hk.comp polyLength)
   exact polyIte (polyHead (polyScan _ _ _)) (polyConst (bitEncode noMsr)) hval
 
 private theorem initEdge_encodeKG (k n : ℕ) (bits : List Bool) :
@@ -1687,9 +1427,9 @@ private theorem reduceValid_encodeKG (k n : ℕ) (bits : List Bool)
     (hbs : bits.length = (pairs n).length) :
     reduceValid (encodeKG k n bits) = bitEncode (msrInst k n bits) := by
   unfold reduceValid msrInst msrRows
-  rw [extractN_encodeKG, encodeKG, extractK_unary, ← encodeKG, unaryToBin_replicate,
-    unaryToBin_replicate, emitRow0_replicate, emitRow1_replicate,
-    emitEdges_encodeKG k n bits hbs]
+  rw [extractN_encodeKG, encodeKG, extractK_unary, ← encodeKG, emitRow0_replicate,
+    emitRow1_replicate, emitEdges_encodeKG k n bits hbs]
+  simp only [unaryToBin, List.length_replicate]
   change delimit (bitEncode n) ++
       delimit (delimit (bitEncode (List.replicate n 0)) ++
         delimit (bitEncode (List.replicate n 1)) ++ bitEncode (edgeRows n bits)) ++
