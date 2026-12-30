@@ -24,7 +24,7 @@ These charts give a numerable bundle, and its isomorphism class depends only on 
 - [Isomorphism classes of complex vector bundles](complex-bundle-quotient.md)
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 
 ## Proof depends on
 

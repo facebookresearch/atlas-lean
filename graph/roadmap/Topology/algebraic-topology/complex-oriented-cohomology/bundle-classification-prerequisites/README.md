@@ -2,7 +2,8 @@
 
 ## Bundles and pullbacks
 
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable covers by positive loci](numerable-covers-by-positive-loci.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 - [Numerable refinements on CW complexes](cw-numerable-refinement.md)
 - [Complex vector bundles of fixed rank](complex-vector-bundles.md)
 - [Isomorphism of complex vector bundles over a fixed base](complex-bundle-isomorphism.md)

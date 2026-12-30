@@ -7,7 +7,7 @@ on pairs of vectors in the same fibre is continuous on $E\times_B E$.
 
 ## Depends on
 
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 - [Complex vector bundles of fixed rank](complex-vector-bundles.md)
 - [Hermitian metrics and unitary frames](unitary-frames.md)
 

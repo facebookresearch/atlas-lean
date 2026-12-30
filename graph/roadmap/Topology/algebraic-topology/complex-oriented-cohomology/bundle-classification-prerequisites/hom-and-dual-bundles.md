@@ -25,7 +25,7 @@ change by $M\mapsto MP^{-1}$, with no complex conjugation.
 
 - [Complex vector bundles of fixed rank](complex-vector-bundles.md)
 - [Isomorphism classes of complex vector bundles](complex-bundle-quotient.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 - [Total space of an indexed family](../../../../SetTheory/sets-functions-relations/total-spaces-of-indexed-families/definition-of-total-spaces-of-indexed-families.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md), over $\mathbb C$.
 

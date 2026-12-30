@@ -22,7 +22,7 @@ class depends only on $[E]$ and $[F]$.
 
 - [Complex vector bundles of fixed rank](complex-vector-bundles.md)
 - [Isomorphism classes of complex vector bundles](complex-bundle-quotient.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 - [Total space of an indexed family](../../../../SetTheory/sets-functions-relations/total-spaces-of-indexed-families/definition-of-total-spaces-of-indexed-families.md)
 - [Tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-of-modules/formal-sums-of-bilinear-generators.md)
 - [Tensor product of linear maps](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-of-modules/tensor-product-of-semilinear-maps.md), over the identity of $\mathbb C$.

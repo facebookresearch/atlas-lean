@@ -27,7 +27,7 @@ the fibre product. The same charts apply, and a numerable bundle has numerable p
 - [Continuous map](../../../topological-spaces/continuous-map.md)
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 - [Final topology from compact Hausdorff test maps](../../../compactness/the-compactly-generated-topology/final-topology-from-compact-hausdorff-test-maps.md)
 
 ## Proof depends on

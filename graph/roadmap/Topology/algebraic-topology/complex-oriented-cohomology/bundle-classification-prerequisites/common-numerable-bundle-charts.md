@@ -20,7 +20,8 @@ required.
 ## Depends on
 
 - [Complex vector bundles of fixed rank](complex-vector-bundles.md)
-- [Numerable covers and fibre bundles](numerable-bundles.md)
+- [Numerable covers by positive loci](numerable-covers-by-positive-loci.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
 
 ## Proof depends on
 

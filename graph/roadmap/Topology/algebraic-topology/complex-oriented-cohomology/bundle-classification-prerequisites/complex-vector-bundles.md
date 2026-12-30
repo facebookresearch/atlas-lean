@@ -23,7 +23,8 @@ an arbitrary topological space does not require numerability.
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Linear equivalences](../../../../Algebra/modules/semilinear-equivalences/statement.md), over the identity of $\mathbb C$.
-- [Numerable covers and fibre bundles](numerable-bundles.md), for the compactly generated convention.
+- [Numerable covers by positive loci](numerable-covers-by-positive-loci.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md), for the compactly generated convention.
 
 ## Proof depends on
 
