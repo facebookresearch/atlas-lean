@@ -154,23 +154,17 @@ def PeriodicDiameterDiverges (γ α₁ : ℝ) : Prop :=
 
 private theorem le_of_deriv {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hc : ContinuousOn f (Icc a b))
     (hd : ∀ x ∈ Ioo a b, HasDerivAt f (f' x) x) (h0 : ∀ x ∈ Ioo a b, 0 ≤ f' x) : f a ≤ f b := by
-  rcases hab.eq_or_lt with rfl | hlt
-  · exact le_rfl
-  · obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_slope f f' hlt hc hd
-    have h1 := h0 c hc1
-    rw [hc2] at h1
-    have h2 : 0 < b - a := by linarith
-    by_contra hn
-    linarith [div_neg_of_neg_of_pos (show f b - f a < 0 by linarith) h2]
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := f') (convex_Icc a b) hc ?_ ?_
+    (left_mem_Icc.mpr hab) (right_mem_Icc.mpr hab) hab
+  · rw [interior_Icc]; exact fun x hx => (hd x hx).hasDerivWithinAt
+  · rwa [interior_Icc]
 
 private theorem lt_of_deriv {f f' : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hc : ContinuousOn f (Icc a b))
     (hd : ∀ x ∈ Ioo a b, HasDerivAt f (f' x) x) (h0 : ∀ x ∈ Ioo a b, 0 < f' x) : f a < f b := by
   obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_slope f f' hab hc hd
   have h1 := h0 c hc1
   rw [hc2] at h1
-  have h2 : 0 < b - a := by linarith
-  by_contra hn
-  linarith [div_nonpos_of_nonpos_of_nonneg (show f b - f a ≤ 0 by linarith) h2.le]
+  exact sub_pos.mp ((div_pos_iff_of_pos_right (sub_pos.mpr hab)).mp h1)
 
 /-- The Liénard coordinate. -/
 private noncomputable def G (γ y : ℝ) : ℝ := ∫ v in (1:ℝ)..y, (v - 1) * v ^ (-γ)
@@ -398,6 +392,28 @@ section
 
 open MathlibExt.Analysis.ODE
 
+/-- For `a ≤ b`, if `f` is continuous on `[a,b]` and has derivative `f' ≥ k f` on `(a,b)`,
+then `f b` is at least `f a` times the exponential growth factor. -/
+private theorem exp_lower_of_deriv {f f' : ℝ → ℝ} {a b k : ℝ} (hab : a ≤ b)
+    (hc : ContinuousOn f (Icc a b)) (hd : ∀ s ∈ Ioo a b, HasDerivAt f (f' s) s)
+    (hl : ∀ s ∈ Ioo a b, k * f s ≤ f' s) : f a * Real.exp (k * (b - a)) ≤ f b := by
+  have h := le_of_deriv (f := fun s => f s * Real.exp (k * (b - s))) hab
+    (hc.mul (by fun_prop))
+    (fun s hs => (hd s hs).mul (((hasDerivAt_id' s).const_sub b).const_mul k).exp)
+    (fun s hs => by
+      linarith only [mul_le_mul_of_nonneg_right (hl s hs) (Real.exp_pos (k * (b - s))).le])
+  simpa only [sub_self, mul_zero, Real.exp_zero, mul_one] using h
+
+/-- For `0 ≤ t ≤ T` and `0 ≤ k`, if `f 0 ≥ 0`, `f` is continuous on `[0,t]` and has
+derivative `f' ≥ -k f` on `(0,t)`, the decay factor at `T` gives a lower bound at `t`. -/
+private theorem exp_lower_until {f f' : ℝ → ℝ} {t T k : ℝ} (ht : t ∈ Icc 0 T) (hk : 0 ≤ k)
+    (h0 : 0 ≤ f 0) (hc : ContinuousOn f (Icc 0 t)) (hd : ∀ s ∈ Ioo 0 t, HasDerivAt f (f' s) s)
+    (hl : ∀ s ∈ Ioo 0 t, -k * f s ≤ f' s) : f 0 * Real.exp (-k * T) ≤ f t := by
+  refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) h0)
+    (exp_lower_of_deriv ht.1 hc hd hl)
+  rw [sub_zero]
+  exact mul_le_mul_of_nonpos_left ht.2 (neg_nonpos.mpr hk)
+
 /-- Positivity barrier with a linear lower bound for the derivative. -/
 private theorem barrier {D D' : ℝ → ℝ} {p q C : ℝ} (hc : ContinuousOn D (Icc p q))
     (hd : ∀ s ∈ Ioo p q, HasDerivAt D (D' s) s) (h0 : 0 < D p)
@@ -423,21 +439,10 @@ private theorem barrier {D D' : ℝ → ℝ} {p q C : ℝ} (hc : ContinuousOn D 
     by_contra hn
     have : s ∈ Bad := ⟨⟨hs.1, hs.2.le.trans hmem.1.2⟩, not_lt.1 hn⟩
     exact absurd (csInf_le hbdd this) (not_le.2 hs.2)
-  have key := le_of_deriv (f := fun s => Real.exp (C * s) * D s)
-    (f' := fun s => Real.exp (C * s) * C * D s + Real.exp (C * s) * D' s) hp.le
-    ((by fun_prop : Continuous fun s => Real.exp (C * s)).continuousOn.mul
-      (hc.mono (Icc_subset_Icc_right hs0q)))
-    (fun s hs => by
-      have h1 : HasDerivAt (fun s => Real.exp (C * s)) (Real.exp (C * s) * C) s := by
-        simpa using ((hasDerivAt_id s).const_mul C).exp
-      exact h1.mul (hd s ⟨hs.1, hs.2.trans_le hs0q⟩))
-    (fun s hs => by
-      have h1 := h s ⟨hs.1, hs.2.trans_le hs0q⟩ (hpos s ⟨hs.1.le, hs.2⟩)
-      have h2 := Real.exp_pos (C * s)
-      nlinarith)
-  have h2 := mul_pos (Real.exp_pos (C * p)) h0
-  have h3 := mul_nonneg (Real.exp_pos (C * s0)).le (neg_nonneg.2 hs0D)
-  nlinarith
+  have key := exp_lower_of_deriv (k := -C) hp.le (hc.mono (Icc_subset_Icc_right hs0q))
+    (fun s hs => hd s ⟨hs.1, hs.2.trans_le hs0q⟩)
+    (fun s hs => h s ⟨hs.1, hs.2.trans_le hs0q⟩ (hpos s ⟨hs.1.le, hs.2⟩))
+  exact (not_lt_of_ge hs0D) ((mul_pos h0 (Real.exp_pos _)).trans_le key)
 
 /-- A solution of `z' = φ z - s`, positive after its start on the axis. -/
 private structure Half (φ : ℝ → ℝ) (b t : ℝ) (z : ℝ → ℝ) : Prop where
@@ -555,9 +560,7 @@ private theorem strictMono_of_deriv {f f' : ℝ → ℝ} {a b : ℝ} (hc : Conti
 private theorem image_Icc_of_strictMono {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hc : ContinuousOn f (Icc a b))
     (hm : StrictMonoOn f (Icc a b)) : f '' Icc a b = Icc (f a) (f b) := by
-  refine Subset.antisymm ?_ (intermediate_value_Icc hab hc)
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨hm.monotoneOn ⟨le_rfl, hab⟩ hx hx.1, hm.monotoneOn hx ⟨hab, le_rfl⟩ hx.2⟩
+  exact hc.image_Icc_of_monotoneOn hab hm.monotoneOn
 
 /-- The inverse of a strictly increasing continuous function on a compact interval. -/
 private theorem inv_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hc : ContinuousOn f (Icc a b))
@@ -584,6 +587,18 @@ private theorem inv_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (
       change T (f x) ∈ K
       rw [hT x hx]; exact hxK
 
+/-- If `f` is continuous and strictly increasing on `[a,b]`, and `f` and `g` have derivatives
+`p ≠ 0` and `q` at `x ∈ (a,b)`, the derivative of `g` in the `f` coordinate is `q / p`. -/
+private theorem hasDerivAt_reparametrize_Ioo {f g : ℝ → ℝ} {a b x p q : ℝ}
+    (hc : ContinuousOn f (Icc a b)) (hm : StrictMonoOn f (Icc a b)) (hx : x ∈ Ioo a b)
+    (hf : HasDerivAt f p x) (hg : HasDerivAt g q x) (hp : p ≠ 0) :
+    HasDerivAt (g ∘ Function.invFunOn f (Icc a b)) (q / p) (f x) := by
+  have h := (hasDerivWithinAt_reparametrize (Ioo_subset_Icc_self hx) hc hm
+    hf.hasDerivWithinAt hg.hasDerivWithinAt hp).2
+  rw [image_Icc_of_strictMono (hx.1.trans hx.2).le hc hm] at h
+  have hx' := hm.image_Ioo_subset (mem_image_of_mem f hx)
+  exact h.hasDerivAt (Icc_mem_nhds hx'.1 hx'.2)
+
 /-- Comparison of two integrals along increasing branches, level by level. -/
 private theorem branch_compare {z1 z2 V1 V2 F1 F2 : ℝ → ℝ} {b1 p1 b2 p2 c : ℝ} (h1 : b1 < p1)
     (h2 : b2 < p2) (hz1 : ContinuousOn z1 (Icc b1 p1)) (hz2 : ContinuousOn z2 (Icc b2 p2))
@@ -601,7 +616,7 @@ private theorem branch_compare {z1 z2 V1 V2 F1 F2 : ℝ → ℝ} {b1 p1 b2 p2 c 
           X' v = F s / V s := by
     intro z V F b p hbp hz hF hd hV
     have hm := strictMono_of_deriv hz hd hV
-    have him := image_Icc_of_strictMono hbp.le hz hm
+    have hsurj : SurjOn z (Icc b p) (Icc (z b) (z p)) := intermediate_value_Icc hbp.le hz
     set T := Function.invFunOn z (Icc b p) with hTdef
     have hT : ∀ x ∈ Icc b p, T (z x) = x := fun x hx => hm.injOn.leftInvOn_invFunOn hx
     have hTc := inv_continuousOn hbp.le hz hm
@@ -610,34 +625,22 @@ private theorem branch_compare {z1 z2 V1 V2 F1 F2 : ℝ → ℝ} {b1 p1 b2 p2 c 
         (μ := MeasureTheory.volume) (f := F) (a := b) (b := p)
         (by rw [uIcc_of_le hbp.le]; exact hF.integrableOn_Icc)
       rwa [uIcc_of_le hbp.le] at this
-    have hTm : MapsTo T (Icc (z b) (z p)) (Icc b p) := by
-      intro v hv
-      rw [← him] at hv
-      obtain ⟨x, hx, rfl⟩ := hv
-      rw [hT x hx]; exact hx
-    refine ⟨(fun s => ∫ u in b..s, F u) ∘ T, fun v => F (T v) / V (T v), hU.comp hTc hTm, ?_, ?_,
-      ?_⟩
+    refine ⟨(fun s => ∫ u in b..s, F u) ∘ T, fun v => F (T v) / V (T v),
+      hU.comp hTc hsurj.mapsTo_invFunOn, ?_, ?_, ?_⟩
     · simp [hT b ⟨le_rfl, hbp.le⟩]
     · simp [hT p ⟨hbp.le, le_rfl⟩]
     · intro v hv
-      have hv' : v ∈ z '' Icc b p := by rw [him]; exact Ioo_subset_Icc_self hv
-      obtain ⟨x, hx, rfl⟩ := hv'
-      have hx1 : x ∈ Ioo b p := by
-        refine ⟨lt_of_le_of_ne hx.1 ?_, lt_of_le_of_ne hx.2 ?_⟩
-        · rintro rfl; exact lt_irrefl _ hv.1
-        · rintro rfl; exact lt_irrefl _ hv.2
+      obtain ⟨x, hx1, rfl⟩ := intermediate_value_Ioo hbp.le hz hv
+      have hx := Ioo_subset_Icc_self hx1
       have hFd : HasDerivAt (fun s => ∫ u in b..s, F u) (F x) x := by
         have hFi : IntervalIntegrable F MeasureTheory.volume b x :=
           ContinuousOn.intervalIntegrable_of_Icc hx1.1.le (hF.mono (Icc_subset_Icc_right hx.2))
         refine intervalIntegral.integral_hasDerivAt_right hFi ?_
           (hF.continuousAt (Icc_mem_nhds hx1.1 hx1.2))
         exact (hF.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo _ hx1
-      have := (hasDerivWithinAt_reparametrize hx hz hm (hd x hx1).hasDerivWithinAt
-        hFd.hasDerivWithinAt (hV x hx1).ne').2
-      rw [him] at this
       refine ⟨?_, x, hx1, rfl, by simp only [hT x hx]⟩
       simp only [hT x hx]
-      exact this.hasDerivAt (Icc_mem_nhds hv.1 hv.2)
+      exact hasDerivAt_reparametrize_Ioo hz hm hx1 (hd x hx1) hFd (hV x hx1).ne'
   obtain ⟨X1, X1', hX1c, hX10, hX1e, hX1d⟩ := prep h1 hz1 hF1 hd1 hV1
   obtain ⟨X2, X2', hX2c, hX20, hX2e, hX2d⟩ := prep h2 hz2 hF2 hd2 hV2
   have hlt : z1 b1 < c := hp1 ▸ strictMono_of_deriv hz1 hd1 hV1 ⟨le_rfl, h1.le⟩ ⟨h1.le, le_rfl⟩ h1
@@ -1188,28 +1191,11 @@ private theorem LH.nest {γ r1 r2 b1 t1 b2 t2 t : ℝ} {z1 z2 : ℝ → ℝ} (h�
     linarith)
   intro s hs
   refine ⟨by linarith [key s hs], ?_⟩
-  have := le_of_deriv (f := fun u => Real.exp (-k * (u - s0)) * (z2 u - z1 u))
-    (f' := fun u => Real.exp (-k * (u - s0)) * (-k) * (z2 u - z1 u) +
-      Real.exp (-k * (u - s0)) * ((phL γ r2 (z2 u) - u) - (phL γ r1 (z1 u) - u))) hs.1
-    ((by fun_prop : Continuous fun u => Real.exp (-k * (u - s0))).continuousOn.mul
-      (hc.mono (Icc_subset_Icc_right hs.2)))
-    (fun u hu => by
-      have h5 : HasDerivAt (fun u => Real.exp (-k * (u - s0)))
-          (Real.exp (-k * (u - s0)) * (-k)) u := by
-        simpa using (((hasDerivAt_id u).sub_const s0).const_mul (-k)).exp
-      exact h5.mul (hd u ⟨hu.1, hu.2.trans_le hs.2⟩))
-    (fun u hu => by
-      have hu' : u ∈ Ioo s0 t := ⟨hu.1, hu.2.trans_le hs.2⟩
-      have h6 := low u hu' (by linarith [key u (Ioo_subset_Icc_self hu')])
-      have h7 := Real.exp_pos (-k * (u - s0))
-      nlinarith)
-  simp only [sub_self, mul_zero, Real.exp_zero, one_mul] at this
-  have h8 : Real.exp (-k * (s - s0)) * Real.exp (k * (s - s0)) = 1 := by
-    rw [← Real.exp_add]; simp
-  have h9 := mul_le_mul_of_nonneg_right this (Real.exp_pos (k * (s - s0))).le
-  calc _ ≤ _ := h9
-    _ = (z2 s - z1 s) * (Real.exp (-k * (s - s0)) * Real.exp (k * (s - s0))) := by ring
-    _ = _ := by rw [h8, mul_one]
+  refine exp_lower_of_deriv (k := k) hs.1 (hc.mono (Icc_subset_Icc_right hs.2))
+    (fun u hu => hd u ⟨hu.1, hu.2.trans_le hs.2⟩) ?_
+  intro u hu
+  have hu' : u ∈ Ioo s0 t := ⟨hu.1, hu.2.trans_le hs.2⟩
+  exact low u hu' (sub_pos.mp (key u (Ioo_subset_Icc_self hu')))
 
 /-- Energy balance along an arc against a line. -/
 private theorem Arc.balance {φ : ℝ → ℝ} {b t : ℝ} {z : ℝ → ℝ} (h : Arc φ b t z) (κ c : ℝ) :
@@ -1616,31 +1602,20 @@ private theorem LA.trap {γ r b a s0 : ℝ} {z : ℝ → ℝ} (hγ : 1 < γ) (hr
     (h0 : s0 / (r * (γ - 1)) + 1 / (r * (γ - 1)) ^ 2 ≤ z s0) : False := by
   set k := r * (γ - 1) with hk
   have hk0 : 0 < k := mul_pos hr (by linarith)
-  have := le_of_deriv (f := fun u => Real.exp (-k * u) * (z u - (u / k + 1 / k ^ 2)))
-    (f' := fun u => Real.exp (-k * u) * (-k) * (z u - (u / k + 1 / k ^ 2)) +
-      Real.exp (-k * u) * ((phL γ r (z u) - u) - 1 / k)) hs0.2
-    ((by fun_prop : Continuous fun u => Real.exp (-k * u)).continuousOn.mul
-      ((h.1.1.cont.mono (Icc_subset_Icc_left hs0.1)).sub (by fun_prop)))
-    (fun u hu => by
-      have h5 : HasDerivAt (fun u => Real.exp (-k * u)) (Real.exp (-k * u) * (-k)) u := by
-        simpa using ((hasDerivAt_id u).const_mul (-k)).exp
-      have h6 : HasDerivAt (fun s : ℝ => s / k + 1 / k ^ 2) (1 / k) u :=
-        ((hasDerivAt_id u).div_const k).add_const _
-      exact h5.mul ((h.1.1.der u ⟨hs0.1.trans_lt hu.1, hu.2⟩).sub h6))
-    (fun u hu => by
+  have key := exp_lower_of_deriv (f := fun u => z u - (u / k + 1 / k ^ 2)) (k := k)
+    (f' := fun u => (phL γ r (z u) - u) - 1 / k) hs0.2
+    ((h.1.1.cont.mono (Icc_subset_Icc_left hs0.1)).sub (by fun_prop))
+    (fun u hu => (h.1.1.der u ⟨hs0.1.trans_lt hu.1, hu.2⟩).sub
+      (((hasDerivAt_id' u).div_const k).add_const _)) (fun u hu => by
       obtain ⟨y, hy0, hy1, e⟩ := h.1.2 u ⟨(hs0.1.trans_lt hu.1).le, hu.2.le⟩
       have h7 := Ph_left hγ hr hb hy0 hy1 le_rfl
       rw [G_one, Ph_one] at h7
-      rw [e, phL_G hy0 hy1]
-      have h8 : Real.exp (-k * u) * (-k) * (G γ y - (u / k + 1 / k ^ 2)) +
-          Real.exp (-k * u) * ((Ph γ r y - u) - 1 / k) =
-          Real.exp (-k * u) * (Ph γ r y - k * G γ y) := by field_simp; ring
-      rw [h8]
-      exact mul_nonneg (Real.exp_pos _).le (by linarith))
-  simp only [h.2] at this
-  have h1 := mul_nonneg (Real.exp_pos (-k * s0)).le (sub_nonneg.2 h0)
-  have h2 : 0 < Real.exp (-k * a) * (a / k + 1 / k ^ 2) := by positivity
-  linarith
+      rw [e, phL_G hy0 hy1, mul_sub]
+      have h8 : k * (u / k + 1 / k ^ 2) = u + 1 / k := by field_simp
+      linarith only [h7, h8])
+  have h1 := sub_nonneg.mp ((mul_nonneg (sub_nonneg.mpr h0) (Real.exp_pos _).le).trans key)
+  rw [h.2] at h1
+  exact (not_lt_of_ge h1) (by positivity)
 
 private theorem LA.trap_start {γ r b a : ℝ} {z : ℝ → ℝ} (hγ : 1 < γ) (hr : 0 < r)
     (hb : 1 ≤ r ^ 2 * (γ - 1)) (h : LA γ r b a z) (ha : 0 < a) : -(1 / (r * (γ - 1))) < b := by
@@ -2024,54 +1999,25 @@ private theorem sol_exists {α γ : ℝ} (hα : 0 < α) (hγ : 1 < γ) {p : Plan
     rw [hM2]; linarith
   have b3 : ∀ t ∈ I, 0 ≤ t → p 1 * Real.exp (-α * T) ≤ z t 1 := by
     intro t ht h0
-    have := le_of_deriv (f := fun s => Real.exp (α * s) * z s 1) h0
-      ((by fun_prop : Continuous fun s => Real.exp (α * s)).continuousOn.mul (cy t ht h0))
-      (fun s hs => (by simpa using ((hasDerivAt_id s).const_mul α).exp :
-        HasDerivAt (fun s => Real.exp (α * s)) (Real.exp (α * s) * α) s).mul
-          (hy s (hsub t ht h0 (Ioo_subset_Icc_self hs))))
-      (fun s hs => by
-        have hsI := hsub t ht h0 (Ioo_subset_Icc_self hs)
-        have h1 := mul_pos (hpos s hsI).1 (hw s hsI)
-        have h2 := mul_pos (mul_pos (Real.exp_pos (α * s)) hα) h1
-        linarith)
-    simp only [hz0, mul_zero, Real.exp_zero, one_mul] at this
-    have h3 : Real.exp (-α * T) * Real.exp (α * t) ≤ 1 := by
-      rw [← Real.exp_add, Real.exp_le_one_iff]
-      have := mul_le_mul_of_nonneg_left (hltT t ht h0).le hα.le
-      linarith
-    calc p 1 * Real.exp (-α * T) ≤ Real.exp (α * t) * z t 1 * Real.exp (-α * T) :=
-          mul_le_mul_of_nonneg_right this (Real.exp_pos _).le
-      _ = z t 1 * (Real.exp (-α * T) * Real.exp (α * t)) := by ring
-      _ ≤ z t 1 * 1 := mul_le_mul_of_nonneg_left h3 (hpos t ht).2.le
-      _ = z t 1 := mul_one _
+    rw [← hz0]
+    refine exp_lower_until ⟨h0, (hltT t ht h0).le⟩ hα.le (hpos 0 h0I).2.le (cy t ht h0)
+      (fun s hs => hy s (hsub t ht h0 (Ioo_subset_Icc_self hs))) ?_
+    intro s hs
+    have hsI := hsub t ht h0 (Ioo_subset_Icc_self hs)
+    linarith only [mul_pos hα (mul_pos (hpos s hsI).1 (hw s hsI))]
   set L := M2 ^ γ with hL
   have hM20 : 0 < M2 := by positivity
   have hL0 : 0 < L := Real.rpow_pos_of_pos hM20 _
   have b4 : ∀ t ∈ I, 0 ≤ t → p 0 * Real.exp (-L * T) ≤ z t 0 := by
     intro t ht h0
-    have := le_of_deriv (f := fun s => Real.exp (L * s) * z s 0) h0
-      ((by fun_prop : Continuous fun s => Real.exp (L * s)).continuousOn.mul (cx t ht h0))
-      (fun s hs => (by simpa using ((hasDerivAt_id s).const_mul L).exp :
-        HasDerivAt (fun s => Real.exp (L * s)) (Real.exp (L * s) * L) s).mul
-          (hx s (hsub t ht h0 (Ioo_subset_Icc_self hs))))
-      (fun s hs => by
-        have hsI := hsub t ht h0 (Ioo_subset_Icc_self hs)
-        have h1 : z s 1 ^ γ ≤ L :=
-          Real.rpow_le_rpow (hpos s hsI).2.le (b2 s hsI hs.1.le) (by linarith)
-        have h2 := mul_le_mul_of_nonneg_left h1 (hpos s hsI).1.le
-        have h3 := mul_nonneg (Real.exp_pos (L * s)).le
-          (show 0 ≤ L * z s 0 + (1 - z s 0 * z s 1 ^ γ) by linarith)
-        linarith)
-    simp only [hz0, mul_zero, Real.exp_zero, one_mul] at this
-    have h3 : Real.exp (-L * T) * Real.exp (L * t) ≤ 1 := by
-      rw [← Real.exp_add, Real.exp_le_one_iff]
-      have := mul_le_mul_of_nonneg_left (hltT t ht h0).le hL0.le
-      linarith
-    calc p 0 * Real.exp (-L * T) ≤ Real.exp (L * t) * z t 0 * Real.exp (-L * T) :=
-          mul_le_mul_of_nonneg_right this (Real.exp_pos _).le
-      _ = z t 0 * (Real.exp (-L * T) * Real.exp (L * t)) := by ring
-      _ ≤ z t 0 * 1 := mul_le_mul_of_nonneg_left h3 (hpos t ht).1.le
-      _ = z t 0 := mul_one _
+    rw [← hz0]
+    refine exp_lower_until ⟨h0, (hltT t ht h0).le⟩ hL0.le (hpos 0 h0I).1.le (cx t ht h0)
+      (fun s hs => hx s (hsub t ht h0 (Ioo_subset_Icc_self hs))) ?_
+    intro s hs
+    have hsI := hsub t ht h0 (Ioo_subset_Icc_self hs)
+    have h1 : z s 1 ^ γ ≤ L :=
+      Real.rpow_le_rpow (hpos s hsI).2.le (b2 s hsI hs.1.le) (by linarith)
+    linarith only [mul_le_mul_of_nonneg_left h1 (hpos s hsI).1.le]
   obtain ⟨⟨c, hcI, hc⟩, -⟩ := hexit (Icc 0 T ×ˢ {q : Plane |
       q 0 ∈ Icc (p 0 * Real.exp (-L * T)) (p 0 + T) ∧ q 1 ∈ Icc (p 1 * Real.exp (-α * T)) M2})
     (isCompact_Icc.prod (plane_box _ _ _ _)) (by
@@ -2844,37 +2790,21 @@ private theorem half_of_time {φ s w ψ V : ℝ → ℝ} {p q : ℝ} (hpq : p < 
     ∃ Z, Half φ (s p) (s q) Z ∧ (∀ t ∈ Icc p q, Z (s t) = w t) ∧
       ∀ u ∈ Icc (s p) (s q), ∃ t ∈ Icc p q, s t = u := by
   have hm := strictMono_of_deriv hs hds hV
-  have him := image_Icc_of_strictMono hpq.le hs hm
   set T := Function.invFunOn s (Icc p q) with hTdef
   have hT : ∀ t ∈ Icc p q, T (s t) = t := fun t ht => hm.injOn.leftInvOn_invFunOn ht
   have hTc := inv_continuousOn hpq.le hs hm
-  have hsurj : ∀ u ∈ Icc (s p) (s q), ∃ t ∈ Icc p q, s t = u := by
-    intro u hu
-    rw [← him] at hu
-    obtain ⟨t, ht, e⟩ := hu
-    exact ⟨t, ht, e⟩
-  have hTm : MapsTo T (Icc (s p) (s q)) (Icc p q) := by
-    intro u hu
-    obtain ⟨t, ht, rfl⟩ := hsurj u hu
-    rw [hT t ht]; exact ht
-  have hsurj' : ∀ u ∈ Ioo (s p) (s q), ∃ t ∈ Ioo p q, s t = u := by
-    intro u hu
-    obtain ⟨t, ht, rfl⟩ := hsurj u (Ioo_subset_Icc_self hu)
-    refine ⟨t, ⟨lt_of_le_of_ne ht.1 ?_, lt_of_le_of_ne ht.2 ?_⟩, rfl⟩
-    · rintro rfl; exact lt_irrefl _ hu.1
-    · rintro rfl; exact lt_irrefl _ hu.2
-  have hcomp : ∀ (F : ℝ → ℝ) (F' : ℝ) (t : ℝ), t ∈ Ioo p q → HasDerivAt F F' t →
-      HasDerivAt (F ∘ T) (F' / V t) (s t) := by
-    intro F F' t ht hF
-    have h1 := Ioo_subset_Icc_self ht
-    have := (hasDerivWithinAt_reparametrize h1 hs hm (hds t ht).hasDerivWithinAt
-      hF.hasDerivWithinAt (hV t ht).ne').2
-    rw [him] at this
-    exact this.hasDerivAt (Icc_mem_nhds (hm ⟨le_rfl, hpq.le⟩ h1 ht.1) (hm h1 ⟨hpq.le, le_rfl⟩ ht.2))
+  have hsurj : SurjOn s (Icc p q) (Icc (s p) (s q)) := intermediate_value_Icc hpq.le hs
+  have hTm := hsurj.mapsTo_invFunOn
+  have hsurj' : ∀ u ∈ Ioo (s p) (s q), ∃ t ∈ Ioo p q, s t = u :=
+    fun _ hu => intermediate_value_Ioo hpq.le hs hu
+  have hcomp {F : ℝ → ℝ} {F' t : ℝ} (ht : t ∈ Ioo p q) (hF : HasDerivAt F F' t) :
+      HasDerivAt (F ∘ T) (F' / V t) (s t) :=
+    hasDerivAt_reparametrize_Ioo hs hm ht (hds t ht) hF (hV t ht).ne'
   have hφT : ∀ u ∈ Icc (s p) (s q), φ ((w ∘ T) u) = (ψ ∘ T) u := fun u hu =>
     hφ (T u) (hTm hu)
   refine ⟨w ∘ T, ⟨hm ⟨le_rfl, hpq.le⟩ ⟨hpq.le, le_rfl⟩ hpq, hw.comp hTc hTm,
-    (hψ.comp hTc hTm).congr hφT, ?_, ?_, ?_, ?_⟩, fun t ht => by simp [hT t ht], hsurj⟩
+    (hψ.comp hTc hTm).congr hφT, ?_, ?_, ?_, ?_⟩, fun t ht => by simp [hT t ht],
+    fun _ hu => hsurj hu⟩
   · simp [hT p ⟨le_rfl, hpq.le⟩, h0]
   · intro u hu
     obtain ⟨t, ht, rfl⟩ := hsurj' u hu
@@ -2882,14 +2812,14 @@ private theorem half_of_time {φ s w ψ V : ℝ → ℝ} {p q : ℝ} (hpq : p < 
   · intro u hu
     obtain ⟨t, ht, rfl⟩ := hsurj' u hu
     have h1 := Ioo_subset_Icc_self ht
-    refine (hcomp w _ t ht (hdw t ht)).congr_deriv ?_
+    refine (hcomp ht (hdw t ht)).congr_deriv ?_
     simp only [Function.comp, hT t h1, hφ t h1]
     exact mul_div_cancel_left₀ _ (hV t ht).ne'
   · intro u hu
     obtain ⟨t, ht, rfl⟩ := hsurj' u hu
     have h1 := Ioo_subset_Icc_self ht
     obtain ⟨d, hd⟩ := hdψ t ht
-    refine ⟨d / V t, ((hcomp ψ _ t ht hd).congr_of_eventuallyEq ?_).congr_deriv ?_⟩
+    refine ⟨d / V t, ((hcomp ht hd).congr_of_eventuallyEq ?_).congr_deriv ?_⟩
     · filter_upwards [Ioo_mem_nhds hu.1 hu.2] with v hv
       exact hφT v (Ioo_subset_Icc_self hv)
     · simp only [Function.comp, hT t h1, hφ t h1]
@@ -4026,26 +3956,13 @@ private theorem x_small {γ α ε : ℝ} {z : ℝ → Plane} (hγ : 1 < γ) (hα
   push Not at hcon
   have hq : ∀ t ∈ Icc (0 : ℝ) 1, 1 + 4 / ε ≤ z t 1 := by
     intro t ht
-    have := le_of_deriv (f := fun t => z t 1 * Real.exp (α * t))
-      (f' := fun t => α * (z t 0 * z t 1 ^ γ - z t 1) * Real.exp (α * t) +
-        z t 1 * (Real.exp (α * t) * (α * 1))) ht.1
-      ((icc_cont (cont_i hz 1) le_rfl).mul (by fun_prop))
-      (fun s hs => (sol_y' hz hs.1).mul (((hasDerivAt_id s).const_mul α).exp))
-      (fun s hs => by
-        have hp := hz.2 s hs.1.le
-        have h1 : 0 < z s 1 ^ γ := Real.rpow_pos_of_pos hp.2 _
-        have : α * (z s 0 * z s 1 ^ γ - z s 1) * Real.exp (α * s) +
-          z s 1 * (Real.exp (α * s) * (α * 1)) = α * (z s 0 * z s 1 ^ γ) * Real.exp (α * s) := by
-            ring
-        rw [this]
-        have := mul_pos hp.1 h1
-        positivity)
-    simp only [mul_zero, Real.exp_zero, mul_one] at this
-    have h2 : Real.exp (α * t) ≤ Real.exp α := Real.exp_le_exp.2 (by nlinarith [ht.2])
-    have h3 := (hz.2 t ht.1).2
-    have h4 : z t 1 * Real.exp (α * t) ≤ z t 1 * Real.exp α := by gcongr
-    have h5 : Real.exp α * (1 + 4 / ε) ≤ Real.exp α * z t 1 := by linarith
-    exact le_of_mul_le_mul_left h5 (Real.exp_pos α)
+    refine le_trans ?_ (exp_lower_until ht hα.le (hz.2 0 le_rfl).2.le
+      (icc_cont (cont_i hz 1) le_rfl) (fun s hs => sol_y' hz hs.1) ?_)
+    · rw [mul_one, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.exp_pos _), mul_comm]
+      exact hY
+    · intro s hs
+      have hp := hz.2 s hs.1.le
+      linarith only [mul_pos hα (mul_pos hp.1 (Real.rpow_pos_of_pos hp.2 γ))]
   have key := le_of_deriv (f := fun t => -z t 0 - 3 * t)
     (f' := fun t => -(1 - z t 0 * z t 1 ^ γ) - 3 * 1) zero_le_one
     ((icc_cont (cont_i hz 0) le_rfl).neg.sub (by fun_prop))
@@ -4071,29 +3988,17 @@ private theorem x_bdd {γ α ε T : ℝ} {z : ℝ → Plane} (hγ : 1 < γ)
   set q := ε ^ γ with hq
   have hq0 : 0 < q := Real.rpow_pos_of_pos hε _
   refine ⟨1 / q + |z T 0 - 1 / q|, fun t ht => ?_⟩
-  have key := le_of_deriv (f := fun t => -((z t 0 - 1 / q) * Real.exp (q * t)))
-    (f' := fun t => -((1 - z t 0 * z t 1 ^ γ) * Real.exp (q * t) +
-      (z t 0 - 1 / q) * (Real.exp (q * t) * (q * 1)))) ht
-    (((icc_cont (cont_i hz 0) hT).sub continuousOn_const).mul
-      (by fun_prop)).neg
-    (fun s hs => (((sol_x hz (hT.trans_lt hs.1)).sub_const _).mul
-      (((hasDerivAt_id s).const_mul q).exp)).neg)
-    (fun s hs => by
+  have key := exp_lower_of_deriv (f := fun s => 1 / q - z s 0) (k := -q) ht
+    (continuousOn_const.sub (icc_cont (cont_i hz 0) hT))
+    (fun s hs => (sol_x hz (hT.trans_lt hs.1)).const_sub _) (fun s hs => by
       have hp := hz.2 s (hT.trans hs.1.le)
       have h1 : q ≤ z s 1 ^ γ := Real.rpow_le_rpow hε.le (h s hs.1.le) (by linarith)
-      have e : -((1 - z s 0 * z s 1 ^ γ) * Real.exp (q * s) +
-        (z s 0 - 1 / q) * (Real.exp (q * s) * (q * 1))) =
-          z s 0 * (z s 1 ^ γ - q) * Real.exp (q * s) := by field_simp; ring
-      rw [e]
-      have := hp.1
-      have := sub_nonneg.2 h1
-      positivity)
-  have h1 : (z t 0 - 1 / q) * Real.exp (q * t) ≤ |z T 0 - 1 / q| * Real.exp (q * T) := by
-    have := mul_le_mul_of_nonneg_right (le_abs_self (z T 0 - 1 / q)) (Real.exp_pos (q * T)).le
-    linarith
-  have h2 : |z T 0 - 1 / q| * Real.exp (q * T) ≤ |z T 0 - 1 / q| * Real.exp (q * t) := by gcongr
-  have := le_of_mul_le_mul_right (h1.trans h2) (Real.exp_pos (q * t))
-  linarith
+      have hq1 : q * (1 / q) = 1 := by field_simp
+      linarith only [mul_le_mul_of_nonneg_left h1 hp.1.le, hq1])
+  have he : Real.exp (-q * (t - T)) ≤ 1 := Real.exp_le_one_iff.mpr
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hq0.le) (sub_nonneg.mpr ht))
+  have hb := mul_le_mul (le_abs_self (z T 0 - 1 / q)) he (Real.exp_pos _).le (abs_nonneg _)
+  linarith only [key, hb]
 
 /-- If all turns are expanding, a forward solution visiting the right section at a positive
 coordinate and returning thereafter oscillates without bound. -/
