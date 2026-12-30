@@ -98,8 +98,17 @@ namespace Domains.Biology.Epidemiology.DelayLikelihood
 
 open MeasureTheory ProbabilityTheory Set
 
--- What one observation records about its delay `V`. Of the definitions here, only
--- `delayLikelihood` has a docstring: it is the one that states the likelihood.
+/-- **Observation of an epidemiological delay.** What one observation records about its delay $V$:
+its exact value ($V = v$), only a lower bound ($V > v^{L}$, right censoring), or only a range
+($v^{L} < V \le v^{U}$, interval censoring).
+
+Source: as defined on the repository page
+`censored-and-truncated-likelihood-for-epidemiological-delays.md` in the folder
+`delay-adjusted-case-fatality-risk/` of
+`graph/roadmap/Biology/epidemiology/burden-surveillance-and-intervention-effects/`, which credits
+[J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+transmission dynamics in Wuhan, China*][wu2020estimating] (Methods, likelihood components for
+onset-to-death delays and serial intervals) (not read; unverified). -/
 inductive DelayObservation where
   /-- The delay is observed exactly: `V = v`. -/
   | exact (v : ℝ)
@@ -110,18 +119,45 @@ inductive DelayObservation where
 
 namespace DelayObservation
 
--- The likelihood factor of an observation that is included only because its delay exceeds
--- `vstar`, for a density `f` and a distribution function `F`. Truncation at `vstar = 0` imposes
--- nothing on a delay on `[0, ∞)` with a density, as `F 0 = 0` there. The value is the conditional
--- density or probability given the selection for an exact value `v > vstar`, a lower bound, and a
--- range with `vL ≤ vU` and `vU > vstar`; for other exact values and ranges that conditional density
--- or probability is `0`, which the formulas need not give.
+/-- **Likelihood factor of a left-truncated observation.** For a density $f$ and a distribution
+function $F$ of the delay $V$ (the page's $f(\cdot \mid \theta)$ and $F(\cdot \mid \theta)$ at a
+fixed parameter $\theta$), an observation that is included only because $V > v^{*}$ contributes
+the probability, or for an exact value the density, that its observed event and the selection
+event $V > v^{*}$ both occur, divided by $1 - F(v^{*})$: the factor is $f(v) / (1 - F(v^{*}))$ for
+an exact value $v$, $(1 - F(\max(v^{L}, v^{*}))) / (1 - F(v^{*}))$ for a lower bound $v^{L}$, and
+$(F(v^{U}) - F(\max(v^{L}, v^{*}))) / (1 - F(v^{*}))$ for a range $(v^{L}, v^{U}]$. The truncation
+point $v^{*} = 0$ imposes nothing on a delay on $[0, \infty)$ with a density, since then
+$F(0) = 0$.
+
+Allowing exact values $v \le v^{*}$ and ranges with $v^{U} \le v^{*}$ or $v^{U} < v^{L}$ is
+introduced here: for them the conditional density or probability is $0$, which these formulas need
+not give; the page's observations have $v > v^{*}$, and its ranges have $v^{L} \le v^{U}$ and
+$v^{U} > v^{*}$. Allowing $F(v^{*}) = 1$ is introduced here as well, where every factor is $0$ by
+the convention $x / 0 = 0$; the page's selection probability $1 - F(v^{*})$ is positive.
+
+Source: as defined on the repository page
+`censored-and-truncated-likelihood-for-epidemiological-delays.md` in the folder
+`delay-adjusted-case-fatality-risk/` of
+`graph/roadmap/Biology/epidemiology/burden-surveillance-and-intervention-effects/`, which credits
+[J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+transmission dynamics in Wuhan, China*][wu2020estimating] (Methods, likelihood components for
+onset-to-death delays and serial intervals) (not read; unverified). -/
 noncomputable def factor (f F : ℝ → ℝ) (vstar : ℝ) : DelayObservation → ℝ
   | exact v => f v / (1 - F vstar)
   | rightCensored vL => (1 - F (max vL vstar)) / (1 - F vstar)
   | intervalCensored vL vU => (F vU - F (max vL vstar)) / (1 - F vstar)
 
--- The event that an observation records about its delay.
+/-- **Observed event of a delay observation.** The set of delays consistent with what an
+observation records: $\{v\}$ for an exact value $v$, the interval $(v^{L}, \infty)$ for a lower
+bound $v^{L}$, and $(v^{L}, v^{U}]$ for a range.
+
+Source: as defined on the repository page
+`censored-and-truncated-likelihood-for-epidemiological-delays.md` in the folder
+`delay-adjusted-case-fatality-risk/` of
+`graph/roadmap/Biology/epidemiology/burden-surveillance-and-intervention-effects/`, which credits
+[J. T. Wu, K. Leung, M. Bushman, et al., *Estimating clinical severity of COVID-19 from the
+transmission dynamics in Wuhan, China*][wu2020estimating] (Methods, likelihood components for
+onset-to-death delays and serial intervals) (not read; unverified). -/
 def event : DelayObservation → Set ℝ
   | exact v => {v}
   | rightCensored vL => Ioi vL
