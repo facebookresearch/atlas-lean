@@ -21,6 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Combinatorics.SimpleGraph.Subgraph
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+import Mathlib.Data.Bool.Count
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.SymmDiff
 import Mathlib.Data.Fintype.Card
@@ -129,161 +130,31 @@ private theorem aug_matching {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph
       · intro hcon₂
         exact (walk_far_edges_disjoint G p hsup j i hj hi hfar w hcon₂) hw₁
 
--- Alternating-list counting lemma (pure list).
-private theorem alternating_counts {α : Type*} (f : α → Bool) :
-    ∀ (l : List α), List.IsChain (fun a b => f a ≠ f b) l →
-    ∀ (b : Bool), l.head?.map f = some b →
-    l.countP (fun a => f a == b)
-      = l.countP (fun a => f a == !b) + (if l.length % 2 = 1 then 1 else 0) := by
-  intro l
-  induction l with
-  | nil => intro h b hb; nomatch hb
-  | cons a t ih =>
-    intro h b hb
-    have hb2 : f a = b := Option.some_inj.mp hb
-    subst hb2
-    cases t with
-    | nil =>
-      simp [List.countP_nil]
-    | cons b2 t2 =>
-      have htail : List.IsChain (fun a b => f a ≠ f b) (b2 :: t2) :=
-        (List.isChain_cons_cons.mp h).2
-      have hhead : (b2 :: t2).head?.map f = some (f b2) := rfl
-      have ihn := ih htail (f b2) hhead
-      have hflip : f b2 = !(f a) := by
-        have hrel : f a ≠ f b2 := (List.isChain_cons_cons.mp h).1
-        cases hf : f a <;> cases hg : f b2 <;> simp_all
-      rw [hflip, Bool.not_not] at ihn
-      have c1 : List.countP (fun x => f x == f a) (a :: b2 :: t2)
-          = List.countP (fun x => f x == f a) (b2 :: t2) + 1 := by
-        simp [List.countP_cons]
-      have c2 : List.countP (fun x => f x == !(f a)) (a :: b2 :: t2)
-          = List.countP (fun x => f x == !(f a)) (b2 :: t2) := by
-        have ha : (f a == !(f a)) = false := by cases f a <;> rfl
-        simp [List.countP_cons, ha]
-      rw [c1, c2]
-      have hlen : (a :: b2 :: t2).length = (b2 :: t2).length + 1 := rfl
-      by_cases ho : (b2 :: t2).length % 2 = 1
-      · have hf : ¬ ((a :: b2 :: t2).length % 2 = 1) := by omega
-        simp only [ho, ite_true] at ihn
-        simp only [hf, ite_false]
-        omega
-      · have hf : (a :: b2 :: t2).length % 2 = 1 := by omega
-        simp only [ho, ite_false] at ihn
-        simp only [hf, ite_true]
-        omega
-
--- Alternating-list last-value lemma (pure list).
-private theorem alternating_last {α : Type*} (f : α → Bool) :
-    ∀ (l : List α), List.IsChain (fun a b => f a ≠ f b) l →
-    ∀ (b : Bool), l.head?.map f = some b →
-    l.getLast?.map f = some (if l.length % 2 = 1 then b else !b) := by
-  intro l
-  induction l with
-  | nil => intro h b hb; nomatch hb
-  | cons a t ih =>
-    intro h b hb
-    have hb2 : f a = b := Option.some_inj.mp hb
-    subst hb2
-    cases t with
-    | nil => simp
-    | cons b2 t2 =>
-      have htail : List.IsChain (fun a b => f a ≠ f b) (b2 :: t2) :=
-        (List.isChain_cons_cons.mp h).2
-      have hhead : (b2 :: t2).head?.map f = some (f b2) := rfl
-      have ihn := ih htail (f b2) hhead
-      have hrel : f a ≠ f b2 := (List.isChain_cons_cons.mp h).1
-      have hlast : (a :: b2 :: t2).getLast? = (b2 :: t2).getLast? := by simp
-      rw [hlast, ihn]
-      have hflip : f b2 = !(f a) := by
-        cases hf : f a <;> cases hg : f b2 <;> simp_all
-      rw [hflip]
-      have hlen : (a :: b2 :: t2).length = (b2 :: t2).length + 1 := rfl
-      by_cases ho : (b2 :: t2).length % 2 = 1
-      · have hf : ¬ ((a :: b2 :: t2).length % 2 = 1) := by omega
-        have ho' : (t2.length + 1) % 2 = 1 := ho
-        have hf' : ¬ ((t2.length + 1 + 1) % 2 = 1) := hf
-        simp [ho', hf']
-      · have hf : (a :: b2 :: t2).length % 2 = 1 := by omega
-        have ho' : ¬ ((t2.length + 1) % 2 = 1) := ho
-        have hf' : (t2.length + 1 + 1) % 2 = 1 := hf
-        simp [ho', hf']
-
--- The augmented edge set has one more edge than M.
-private theorem aug_card {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
-    (M : Finset (Sym2 V))
-    {u v : V} (p : G.Walk u v)
-    (hEnodup : p.edges.Nodup)
-    (hchain : List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges)
-    (hfirst : p.edges.head?.map (fun e => decide (e ∈ M)) = some false)
-    (hlast : p.edges.getLast?.map (fun e => decide (e ∈ M)) = some false) :
-    ((M \ p.edges.toFinset) ∪ (p.edges.toFinset.filter (· ∉ M))).card
-      = M.card + 1 := by
-  have key : ∀ a b : Sym2 V, ((a ∈ M) ≠ (b ∈ M)) →
-      ((fun e => decide (e ∈ M)) a ≠ (fun e => decide (e ∈ M)) b) := by
-    intro a b h hcon
-    change decide (a ∈ M) = decide (b ∈ M) at hcon
-    cases Decidable.em (a ∈ M) with
-    | inl ha =>
-      cases Decidable.em (b ∈ M) with
-      | inl hb => exact h (propext (iff_of_true ha hb))
-      | inr hb =>
-        rw [decide_eq_true ha, decide_eq_false hb] at hcon
-        exact Bool.noConfusion hcon
-    | inr ha =>
-      cases Decidable.em (b ∈ M) with
-      | inl hb =>
-        rw [decide_eq_false ha, decide_eq_true hb] at hcon
-        exact Bool.noConfusion hcon
-      | inr hb => exact h (propext (iff_of_false ha hb))
-  have hchainf : List.IsChain
-      (fun a b => (fun e => decide (e ∈ M)) a ≠ (fun e => decide (e ∈ M)) b)
-      p.edges := hchain.imp key
-  have hodd : p.edges.length % 2 = 1 := by
-    by_contra hcon
-    have hLast := alternating_last (fun e => decide (e ∈ M)) p.edges hchainf
-      false hfirst
-    rw [hlast, ite_eq_right hcon] at hLast
-    simp at hLast
-  have hcount := alternating_counts (fun e => decide (e ∈ M)) p.edges hchainf
-    false hfirst
-  simp only [hodd, ite_true] at hcount
-  have hA : (p.edges.toFinset.filter (· ∈ M)).card =
-      p.edges.countP (fun e => decide (e ∈ M) == true) := by
-    rw [List.countP_eq_length_filter]
-    have h1 : (p.edges.filter (fun e => decide (e ∈ M) == true)).toFinset =
-        p.edges.toFinset.filter (· ∈ M) := by
-      rw [List.toFinset_filter]
-      apply Finset.filter_congr
-      intro x _
-      by_cases hx : x ∈ M <;> simp_all
-    rw [← h1, List.toFinset_card_of_nodup]
-    exact List.Sublist.nodup List.filter_sublist hEnodup
-  have hB : (p.edges.toFinset.filter (· ∉ M)).card =
-      p.edges.countP (fun e => decide (e ∈ M) == false) := by
-    rw [List.countP_eq_length_filter]
-    have h1 : (p.edges.filter (fun e => decide (e ∈ M) == false)).toFinset =
-        p.edges.toFinset.filter (· ∉ M) := by
-      rw [List.toFinset_filter]
-      apply Finset.filter_congr
-      intro x _
-      by_cases hx : x ∈ M <;> simp_all
-    rw [← h1, List.toFinset_card_of_nodup]
-    exact List.Sublist.nodup List.filter_sublist hEnodup
-  have hAE : p.edges.toFinset ∩ M = p.edges.toFinset.filter (· ∈ M) :=
-    Finset.filter_mem_eq_inter.symm
-  have hdisj : Disjoint (M \ p.edges.toFinset)
-      (p.edges.toFinset.filter (· ∉ M)) := by
-    apply Finset.disjoint_left.mpr
-    intro a ha hb
-    exact (Finset.mem_filter.mp hb).2 (Finset.mem_sdiff.mp ha).1
-  have hle : (p.edges.toFinset ∩ M).card ≤ M.card :=
-    Finset.card_le_card Finset.inter_subset_right
-  have hAEc : (p.edges.toFinset ∩ M).card =
-      (p.edges.toFinset.filter (· ∈ M)).card := by rw [hAE]
-  simp only [Bool.not_false] at hcount
-  rw [← hA, ← hB] at hcount
-  rw [Finset.card_union_of_disjoint hdisj, Finset.card_sdiff]
+/-- Let `M` be a finite set in a type with decidable equality, and let `l` be a nonempty list with
+no repeated entry whose consecutive entries alternate between `M` and its complement, and whose
+first and last entries are not in `M`. Then the symmetric difference of `M` and `l.toFinset` has
+one more element than `M`. -/
+private theorem aug_card {α : Type*} [DecidableEq α] (M : Finset α) (l : List α) (hne : l ≠ [])
+    (hnodup : l.Nodup) (hchain : List.IsChain (fun a b => (a ∈ M) ≠ (b ∈ M)) l)
+    (hfirst : l.head hne ∉ M) (hlast : l.getLast hne ∉ M) :
+    ((M \ l.toFinset) ∪ (l.toFinset.filter (· ∉ M))).card = M.card + 1 := by
+  -- Adding `true` at both ends keeps the list of membership bits alternating.
+  have hbool : List.IsChain (· ≠ ·) ((true :: l.map (fun a => decide (a ∈ M))) ++ [true]) := by
+    refine List.isChain_append.mpr ⟨List.isChain_cons.mpr
+      ⟨?_, (List.isChain_map _).mpr (hchain.imp fun _ _ h => by simpa using h)⟩, .singleton _, ?_⟩
+    · simp [List.head?_eq_some_head hne, hfirst]
+    · simp [List.getLast?_cons, List.getLast?_eq_some_getLast hne, hlast]
+  have hcard (b : Bool) : (l.map (fun a => decide (a ∈ M))).count b =
+      (l.toFinset.filter (fun a => decide (a ∈ M) = b)).card := by
+    rw [List.count_eq_countP, List.countP_map, List.countP_eq_length_filter,
+      ← List.toFinset_card_of_nodup (hnodup.filter _), List.toFinset_filter]
+    simp
+  have h₁ := hbool.left_of_append.count_not_cons
+  have h₂ := hbool.count_not_cons
+  simp [hcard, Finset.filter_mem_eq_inter, Finset.filter_notMem_eq_sdiff] at h₁ h₂
+  have h₃ := Finset.card_sdiff_add_card_inter M l.toFinset
+  rw [Finset.inter_comm] at h₃
+  rw [Finset.filter_notMem_eq_sdiff, Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
   omega
 
 /-- Assume decidable equality on `Sym2 V`. If `M` is a matching of `G` and `p` is a walk from
@@ -307,15 +178,12 @@ private theorem aug_isMatching_card {V : Type*} [DecidableEq (Sym2 V)] (G : Simp
     rcases he with he | he
     · exact hG e (Finset.mem_sdiff.mp he).1
     · exact p.edges_subset_edgeSet (List.mem_toFinset.mp (Finset.mem_filter.mp he).1)
-  · have hEnodup : p.edges.Nodup := SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup
-    have hne_list : p.edges ≠ [] := SimpleGraph.Walk.edges_eq_nil.not.mpr (p.not_nil_of_ne hne)
-    have hfirst : s(u, p.snd) ∉ M := fun h => hexpu _ h (Sym2.mem_mk_left _ _)
-    have hlast : s(p.penultimate, v) ∉ M := fun h => hexpv _ h (Sym2.mem_mk_right _ _)
-    apply aug_card G M p hEnodup hchain
-    · simp only [List.head?_eq_some_head hne_list, p.head_edges_eq_mk_start_snd,
-        Option.map_some, decide_eq_false hfirst]
-    · simp only [List.getLast?_eq_some_getLast hne_list, p.getLast_edges_eq_mk_penultimate_end,
-        Option.map_some, decide_eq_false hlast]
+  · refine aug_card M p.edges (SimpleGraph.Walk.edges_eq_nil.not.mpr (p.not_nil_of_ne hne))
+      (SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup) hchain ?_ ?_
+    · rw [p.head_edges_eq_mk_start_snd]
+      exact fun h => hexpu _ h (Sym2.mem_mk_left _ _)
+    · rw [p.getLast_edges_eq_mk_penultimate_end]
+      exact fun h => hexpv _ h (Sym2.mem_mk_right _ _)
 
 -- Forward direction: a maximum matching has no augmenting path.
 private theorem berge_forward {V : Type*} (G : SimpleGraph V)
@@ -571,66 +439,21 @@ private theorem isChain_of_mem_symmDiff {V : Type*} [DecidableEq (Sym2 V)]
     (hmem : ∀ e ∈ q.edges, e ∈ M ∆ N) :
     List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M))
       (q.mapLe hle).edges := by
-  rw [SimpleGraph.Walk.edges_mapLe_eq_edges]
-  revert hpath hmem
-  induction q with
-  | nil =>
-    intro hpath hmem
-    rw [SimpleGraph.Walk.edges_nil]
-    exact List.IsChain.nil
-  | @cons u v w hadj q' ih =>
-    intro hpath hmem
-    have hpath' : q'.IsPath := SimpleGraph.Walk.IsPath.of_cons hpath
-    have hmem' : ∀ e ∈ q'.edges, e ∈ M ∆ N := by
-      intro e he
-      apply hmem
-      rw [SimpleGraph.Walk.edges_cons]
-      exact List.mem_cons.mpr (Or.inr he)
-    have hih := ih hpath' hmem'
-    cases he : q'.edges with
-    | nil =>
-      rw [SimpleGraph.Walk.edges_cons, he]
-      exact List.isChain_singleton _
-    | cons e2 rest =>
-      rw [he] at hih
-      have hve2 : v ∈ e2 := by
-        have hne : q'.edges ≠ [] := by simp [he]
-        have h := q'.head_edges_eq_mk_start_snd hne
-        simp only [he, List.head_cons] at h
-        rw [h]
-        exact Sym2.mem_mk_left _ _
-      have hvs : v ∈ s(u, v) := Sym2.mem_mk_right u v
-      have hnodup := hpath.isTrail.edges_nodup
-      rw [SimpleGraph.Walk.edges_cons, he] at hnodup
-      have hne : s(u, v) ≠ e2 := by
-        intro hcon
-        have hmem2 : s(u, v) ∈ e2 :: rest := by
-          rw [← hcon]
-          exact List.mem_cons.mpr (Or.inl rfl)
-        exact (List.nodup_cons.mp hnodup).1 hmem2
-      have hs_mem : s(u, v) ∈ (SimpleGraph.Walk.cons hadj q').edges := by
-        rw [SimpleGraph.Walk.edges_cons]
-        exact List.mem_cons.mpr (Or.inl rfl)
-      have he2_mem : e2 ∈ (SimpleGraph.Walk.cons hadj q').edges := by
-        rw [SimpleGraph.Walk.edges_cons, he]
-        exact List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))
-      have hsMN := hmem s(u, v) hs_mem
-      have he2MN := hmem e2 he2_mem
-      have hR : (s(u, v) ∈ M) ≠ (e2 ∈ M) := by
-        intro heq
-        have hiff : (s(u, v) ∈ M) ↔ (e2 ∈ M) := iff_of_eq heq
-        rw [Finset.mem_symmDiff] at hsMN he2MN
-        rcases hsMN with ⟨hsM, hsN⟩ | ⟨hsN, hsM⟩
-        · have he2M : e2 ∈ M := hiff.mp hsM
-          rcases he2MN with ⟨_, _⟩ | ⟨_, he2M'⟩
-          · exact (hM s(u, v) hsM e2 he2M hne v hvs) hve2
-          · exact he2M' he2M
-        · have he2nM : e2 ∉ M := fun he => hsM (hiff.mpr he)
-          rcases he2MN with ⟨he2M, _⟩ | ⟨he2N, _⟩
-          · exact he2nM he2M
-          · exact (hNM s(u, v) hsN e2 he2N hne v hvs) hve2
-      rw [SimpleGraph.Walk.edges_cons, he]
-      exact List.IsChain.cons_cons hR hih
+  rw [SimpleGraph.Walk.edges_mapLe_eq_edges, List.isChain_iff_getElem]
+  intro i hi heq
+  have hne : q.edges[i] ≠ q.edges[i + 1] := fun h =>
+    absurd (hpath.isTrail.edges_nodup.getElem_inj_iff.mp h) (by omega)
+  have hv₁ : q.getVert (i + 1) ∈ q.edges[i] := by
+    rw [q.getElem_edges]
+    exact Sym2.mem_mk_right _ _
+  have hv₂ : q.getVert (i + 1) ∈ q.edges[i + 1] := by
+    rw [q.getElem_edges]
+    exact Sym2.mem_mk_left _ _
+  have h₂ := Finset.mem_symmDiff.mp (hmem _ (List.getElem_mem hi))
+  rcases Finset.mem_symmDiff.mp (hmem _ (List.getElem_mem (Nat.lt_of_succ_lt hi))) with
+    ⟨h₁, -⟩ | ⟨h₁, hn⟩
+  · exact hM _ h₁ _ (heq ▸ h₁) hne _ hv₁ hv₂
+  · exact hNM _ h₁ _ (h₂.resolve_left fun h => hn (heq ▸ h.1)).1 hne _ hv₁ hv₂
 
 private theorem aug_of_path {V : Type*} [DecidableEq (Sym2 V)]
     (G : SimpleGraph V)
@@ -772,21 +595,10 @@ private theorem edgeSet_subgraphOfFinset {V : Type*} (G : SimpleGraph V)
   simp only [SimpleGraph.Subgraph.mem_edgeSet, Finset.mem_coe]
   rfl
 
-private theorem mem_edgeSet_subgraphOfFinset {V : Type*} (G : SimpleGraph V)
-    (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) (e : Sym2 V) :
-    e ∈ (subgraphOfFinset G M hG).edgeSet ↔ e ∈ M := by
-  rw [edgeSet_subgraphOfFinset]
-  rfl
-
 private theorem mem_verts_subgraphOfFinset {V : Type*} (G : SimpleGraph V)
     (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) (v : V) :
     v ∈ (subgraphOfFinset G M hG).verts ↔ ∃ e ∈ M, v ∈ e :=
   Iff.rfl
-
-private theorem not_mem_verts_subgraphOfFinset {V : Type*} (G : SimpleGraph V)
-    (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) (v : V) :
-    v ∉ (subgraphOfFinset G M hG).verts ↔ ∀ e ∈ M, v ∉ e := by
-  simp [mem_verts_subgraphOfFinset]
 
 private theorem ncard_edgeSet_subgraphOfFinset {V : Type*} (G : SimpleGraph V)
     (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) :
@@ -903,17 +715,6 @@ private theorem isChain_finsetOfSubgraph_iff {V : Type*} [Finite V]
   intro a b
   rw [mem_finsetOfSubgraph, mem_finsetOfSubgraph]
 
-/-- Alternating predicates agree between `M` and `subgraphOfFinset`. -/
-private theorem isChain_subgraphOfFinset_iff {V : Type*} (G : SimpleGraph V)
-    (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) (l : List (Sym2 V)) :
-    List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) l ↔
-    List.IsChain
-      (fun e₁ e₂ => (e₁ ∈ (subgraphOfFinset G M hG).edgeSet) ≠
-        (e₂ ∈ (subgraphOfFinset G M hG).edgeSet)) l := by
-  apply List.IsChain.iff
-  intro a b
-  rw [mem_edgeSet_subgraphOfFinset, mem_edgeSet_subgraphOfFinset]
-
 /-- Augmenting paths agree between `finsetOfSubgraph` and the subgraph. -/
 private theorem aug_exists_finsetOfSubgraph_iff {V : Type*} [Finite V]
     (G : SimpleGraph V) (M : G.Subgraph) (hM : M.IsMatching) :
@@ -938,32 +739,6 @@ private theorem aug_exists_finsetOfSubgraph_iff {V : Type*} [Finite V]
     · exact (not_mem_verts_iff_forall_not_mem G M hM u).mp hexpu
     · exact (not_mem_verts_iff_forall_not_mem G M hM v).mp hexpv
     · exact (isChain_finsetOfSubgraph_iff G M p.edges).mpr hchain
-
-/-- Augmenting paths agree between `M` and `subgraphOfFinset`. -/
-private theorem aug_exists_subgraphOfFinset_iff {V : Type*} (G : SimpleGraph V)
-    (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet) :
-    (∃ (u v : V) (_ : u ≠ v) (p : G.Walk u v),
-      p.support.Nodup ∧ (∀ e ∈ M, u ∉ e) ∧ (∀ e ∈ M, v ∉ e) ∧
-        List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges ∧
-        0 < p.length) ↔
-    (∃ (u v : V) (_ : u ≠ v) (p : G.Walk u v),
-      p.support.Nodup ∧ u ∉ (subgraphOfFinset G M hG).verts ∧
-        v ∉ (subgraphOfFinset G M hG).verts ∧
-        List.IsChain
-          (fun e₁ e₂ => (e₁ ∈ (subgraphOfFinset G M hG).edgeSet) ≠
-            (e₂ ∈ (subgraphOfFinset G M hG).edgeSet)) p.edges ∧
-        0 < p.length) := by
-  constructor
-  · rintro ⟨u, v, hne, p, hnodup, hexpu, hexpv, hchain, hpos⟩
-    refine ⟨u, v, hne, p, hnodup, ?_, ?_, ?_, hpos⟩
-    · exact (not_mem_verts_subgraphOfFinset G M hG u).mpr hexpu
-    · exact (not_mem_verts_subgraphOfFinset G M hG v).mpr hexpv
-    · exact (isChain_subgraphOfFinset_iff G M hG p.edges).mp hchain
-  · rintro ⟨u, v, hne, p, hnodup, hexpu, hexpv, hchain, hpos⟩
-    refine ⟨u, v, hne, p, hnodup, ?_, ?_, ?_, hpos⟩
-    · exact (not_mem_verts_subgraphOfFinset G M hG u).mp hexpu
-    · exact (not_mem_verts_subgraphOfFinset G M hG v).mp hexpv
-    · exact (isChain_subgraphOfFinset_iff G M hG p.edges).mpr hchain
 
 section
 namespace MetaMathlibExt
@@ -1047,31 +822,8 @@ theorem Berge :
       ¬ ∃ (u v : V) (_ : u ≠ v) (p : G.Walk u v),
         p.support.Nodup ∧ (∀ e ∈ M, u ∉ e) ∧ (∀ e ∈ M, v ∉ e) ∧
         List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges ∧ 0 < p.length) := by
-  intro V inst G M hG hM
-  have hSub : (subgraphOfFinset G M hG).IsMatching :=
-    isMatching_subgraphOfFinset G M hG hM
-  have hgen := berge_general (V := V) G _ hSub
-  have max_iff' :
-      (∀ M' : Finset (Sym2 V), (∀ e ∈ M', e ∈ G.edgeSet) →
-        (∀ e₁ ∈ M', ∀ e₂ ∈ M', e₁ ≠ e₂ → ∀ v : V, v ∈ e₁ → v ∉ e₂) →
-        M'.card ≤ M.card) ↔
-      (∀ M' : G.Subgraph, M'.IsMatching →
-        M'.edgeSet.ncard ≤ (subgraphOfFinset G M hG).edgeSet.ncard) := by
-    constructor
-    · intro hFin N' hN'
-      have hle := hFin _ (edge_mem_finsetOfSubgraph G N')
-        (matching_finsetOfSubgraph G N' hN')
-      rw [card_finsetOfSubgraph G N'] at hle
-      rw [ncard_edgeSet_subgraphOfFinset G M hG]
-      exact hle
-    · intro hSub' N hNG hNM
-      have hle := hSub' _ (isMatching_subgraphOfFinset G N hNG hNM)
-      rw [ncard_edgeSet_subgraphOfFinset G N hNG,
-        ncard_edgeSet_subgraphOfFinset G M hG] at hle
-      exact hle
-  have aug_iff' := aug_exists_subgraphOfFinset_iff G M hG
-  rw [max_iff', aug_iff']
-  exact hgen
+  intro V _ G M hG hM
+  exact ⟨berge_forward G M hG hM, berge_backward G M hG hM⟩
 
 /-- **Augmenting path.** For a finite edge set `M` of a simple graph `G` (in practice a matching),
 a walk `p` from `u` to `v` is `M`-augmenting if `u ≠ v`, `p` has no repeated vertex and positive
