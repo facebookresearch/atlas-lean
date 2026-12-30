@@ -197,125 +197,54 @@ private lemma exists_step (P : ℕ → Prop) :
     rcases h with h | h | h | h | h | h | h
     all_goals exact ⟨_, by omega, h⟩
 
-private lemma augment0 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    state r (a - b) 0 b = augmentFlow (path 0) 7 (capacity r) (state r a b 0) b := by
-  have hA : (1 + r - a - b) / 2 < 10 := by linarith
-  have hB : (1 - a) / 2 < 10 := by linarith
-  have hC : (r - b) / 2 < 10 := by linarith
-  have hAB : (1 + r - a - b) / 2 + (1 - a) / 2 < 10 := by linarith
-  have hRB : r + (1 - a) / 2 < 10 := by linarith
-  have h1C : 1 + (r - b) / 2 < 10 := by linarith
-  have hR : 0 < r := lt_of_lt_of_le hb hbr
+/-- The flow of phase `j`: the special arcs carry `a`, `b` and `0`, rotated cyclically by `j`. -/
+private noncomputable def phase (r a b : ℝ) (j : Fin 3) : Fin 8 → Fin 8 → ℝ :=
+  match j with
+  | 0 => state r a b 0
+  | 1 => state r b 0 a
+  | 2 => state r 0 a b
+
+/-- In phase `j`, step `i` of `path j` has spare forward capacity unless `i` is `1` or `3`. -/
+private lemma phase_forward (r a b : ℝ) (hr1 : r ≤ 1)
+    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) (j : Fin 3) (i : ℕ) (hi : i < 7) :
+    phase r a b j (path j i) (path j (i + 1)) < capacity r (path j i) (path j (i + 1)) ↔
+      i ≠ 1 ∧ i ≠ 3 := by
+  fin_cases j <;> interval_cases i <;> norm_num [phase, path, state, capacity] <;> linarith
+
+/-- Augmenting phase `j` along `path j` by `b` gives the next phase, with `b` and `a - b`. -/
+private lemma phase_augment (r a b : ℝ) (hr1 : r ≤ 1)
+    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) (j : Fin 3) :
+    phase r b (a - b) (j + 1) = augmentFlow (path j) 7 (capacity r) (phase r a b j) b := by
   funext u v
-  simp only [augmentFlow, exists_step]
-  norm_num [path, state, capacity, hA, hB, hC, hAB, hRB, h1C, hR]
-  fin_cases u <;> fin_cases v <;> norm_num <;> linarith
+  simp only [augmentFlow, exists_step, phase_forward r a b hr1 hb hba hbr, Nat.reduceLT]
+  fin_cases j <;> norm_num [path, phase] <;> fin_cases u <;> fin_cases v <;> try rfl
+  all_goals norm_num [state]
+  all_goals ring
 
-private lemma gaps0 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    ∀ i, i < 7 → b ≤ resGap (capacity r) (state r a b 0) (path 0) i := by
-  intro i hi
-  interval_cases i <;> norm_num [resGap, path, state, capacity] <;>
-    (try split_ifs) <;> linarith
+/-- Every step of `path j` has residual capacity at least `b` in phase `j`. -/
+private lemma phase_gap (r a b : ℝ) (hr1 : r ≤ 1)
+    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) (j : Fin 3) (i : ℕ) (hi : i < 7) :
+    b ≤ resGap (capacity r) (phase r a b j) (path j) i := by
+  simp only [resGap, phase_forward r a b hr1 hb hba hbr j i hi]
+  fin_cases j <;> interval_cases i <;> norm_num [phase, path, state, capacity] <;> linarith
 
-private lemma residual0 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) :
-    IsAugmentingPath (capacity r) (state r a b 0) 0 7 7 (path 0) := by
-  refine ⟨rfl, rfl, ?_, path_simple 0⟩
-  intro i hi
-  interval_cases i <;> norm_num [path, state, capacity] <;> first | linarith | left; linarith
-
-private lemma step0 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    IsFFStep (capacity r) 0 7 (state r a b 0) (state r (a - b) 0 b) := by
-  refine ⟨7, path 0, b, residual0 r a b hr1 hb hba, hb,
-    gaps0 r a b hr1 hb hba hbr, ?_,
-    augment0 r a b hr1 hb hba hbr⟩
-  refine ⟨3, by norm_num, ?_⟩
-  norm_num [resGap, path, state, capacity]
-
-private lemma augment1 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    state r 0 b (a - b) = augmentFlow (path 1) 7 (capacity r) (state r b 0 a) b := by
-  have hA : (1 + r - b) / 2 < 10 := by linarith
-  have hB : (1 - b - a) / 2 < 10 := by linarith
-  have hC : (r - a) / 2 < 10 := by linarith
-  have hAB : (1 + r - b) / 2 + (1 - b - a) / 2 < 10 := by linarith
-  have hRB : r + (1 - b - a) / 2 < 10 := by linarith
-  have h1C : 1 + (r - a) / 2 < 10 := by linarith
-  have hR : 0 < r := lt_of_lt_of_le hb hbr
-  funext u v
-  simp only [augmentFlow, exists_step]
-  norm_num [path, state, capacity, hA, hB, hC, hAB, hRB, h1C, hR]
-  fin_cases u <;> fin_cases v <;> norm_num <;> linarith
-
-private lemma gaps1 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    ∀ i, i < 7 → b ≤ resGap (capacity r) (state r b 0 a) (path 1) i := by
-  intro i hi
-  interval_cases i <;> norm_num [resGap, path, state, capacity] <;>
-    (try split_ifs) <;> linarith
-
-private lemma residual1 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    IsAugmentingPath (capacity r) (state r b 0 a) 0 7 7 (path 1) := by
-  refine ⟨rfl, rfl, ?_, path_simple 1⟩
-  intro i hi
-  interval_cases i <;> norm_num [path, state, capacity] <;> first | linarith | left; linarith
-
-private lemma step1 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    IsFFStep (capacity r) 0 7 (state r b 0 a) (state r 0 b (a - b)) := by
-  refine ⟨7, path 1, b, residual1 r a b hr1 hb hba hbr, hb,
-    gaps1 r a b hr1 hb hba hbr, ?_,
-    augment1 r a b hr1 hb hba hbr⟩
-  refine ⟨1, by norm_num, ?_⟩
-  norm_num [resGap, path, state, capacity]
-
-private lemma augment2 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    state r b (a - b) 0 = augmentFlow (path 2) 7 (capacity r) (state r 0 a b) b := by
-  have hA : (1 + r - a) / 2 < 10 := by linarith
-  have hB : (1 - b) / 2 < 10 := by linarith
-  have hC : (r - a - b) / 2 < 10 := by linarith
-  have hAB : (1 + r - a) / 2 + (1 - b) / 2 < 10 := by linarith
-  have hRB : r + (1 - b) / 2 < 10 := by linarith
-  have h1C : 1 + (r - a - b) / 2 < 10 := by linarith
-  have hR : 0 < r := lt_of_lt_of_le hb hbr
-  funext u v
-  simp only [augmentFlow, exists_step]
-  norm_num [path, state, capacity, hA, hB, hC, hAB, hRB, h1C, hR]
-  fin_cases u <;> fin_cases v <;> norm_num <;> linarith
-
-private lemma gaps2 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    ∀ i, i < 7 → b ≤ resGap (capacity r) (state r 0 a b) (path 2) i := by
-  intro i hi
-  interval_cases i <;> norm_num [resGap, path, state, capacity] <;>
-    (try split_ifs) <;> linarith
-
-private lemma residual2 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) :
-    IsAugmentingPath (capacity r) (state r 0 a b) 0 7 7 (path 2) := by
-  refine ⟨rfl, rfl, ?_, path_simple 2⟩
-  intro i hi
-  interval_cases i <;> norm_num [path, state, capacity] <;> linarith
-
-private lemma step2 (r a b : ℝ) (hr1 : r ≤ 1)
-    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) :
-    IsFFStep (capacity r) 0 7 (state r 0 a b) (state r b (a - b) 0) := by
-  refine ⟨7, path 2, b, residual2 r a b hr1 hb hba, hb,
-    gaps2 r a b hr1 hb hba hbr, ?_,
-    augment2 r a b hr1 hb hba hbr⟩
-  refine ⟨3, by norm_num, ?_⟩
-  norm_num [resGap, path, state, capacity]
+/-- Phase `j` with `a` and `b` steps to the next phase with `b` and `a - b`; the bottleneck of
+`path j` is `b`. -/
+private lemma phase_step (r a b : ℝ) (hr1 : r ≤ 1)
+    (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) (j : Fin 3) :
+    IsFFStep (capacity r) 0 7 (phase r a b j) (phase r b (a - b) (j + 1)) := by
+  refine ⟨7, path j, b, ⟨by fin_cases j <;> rfl, by fin_cases j <;> rfl, ?_, path_simple j⟩, hb,
+    phase_gap r a b hr1 hb hba hbr j, ⟨![3, 1, 3] j, by fin_cases j <;> norm_num, ?_⟩,
+    phase_augment r a b hr1 hb hba hbr j⟩
+  · intro i hi
+    have h := hb.trans_le (phase_gap r a b hr1 hb hba hbr j i hi)
+    unfold resGap at h
+    split_ifs at h with hf
+    exacts [.inl hf, .inr h]
+  · fin_cases j <;> norm_num [resGap, phase, path, state, capacity]
 
 private noncomputable def tailFlow (r : ℝ) (k : ℕ) : Fin 8 → Fin 8 → ℝ :=
-  match k % 3 with
-  | 0 => state r (r ^ k) (r * r ^ k) 0
-  | 1 => state r (r * r ^ k) 0 (r ^ k)
-  | _ => state r 0 (r ^ k) (r * r ^ k)
+  phase r (r ^ k) (r * r ^ k) (Fin.ofNat 3 k)
 
 private lemma tail_feasible (k : ℕ) :
     IsFeasibleFlow (capacity ratio) 0 7 (tailFlow ratio k) := by
@@ -330,7 +259,7 @@ private lemma tail_feasible (k : ℕ) :
   have hmod := Nat.mod_lt k (show 0 < 3 by decide)
   generalize hm : k % 3 = j at hmod
   interval_cases j
-  · simp only [tailFlow, hm]
+  · simp only [tailFlow, Fin.ofNat, hm]
     apply state_feasible _ _ _ _ hr.le hr1.le hq (mul_nonneg hr.le hq) (by norm_num)
     · nlinarith
     · simpa using hq1
@@ -338,7 +267,7 @@ private lemma tail_feasible (k : ℕ) :
   · have hq2 : ratio ^ k ≤ ratio := by
       simpa using pow_le_pow_of_le_one hr.le hr1.le (show 1 ≤ k by omega)
     have hb := mul_le_mul_of_nonneg_left hq2 (by linarith : 0 ≤ 1 + ratio)
-    simp only [tailFlow, hm]
+    simp only [tailFlow, Fin.ofNat, hm]
     apply state_feasible _ _ _ _ hr.le hr1.le (mul_nonneg hr.le hq) (by norm_num) hq
     · nlinarith
     · nlinarith [hmul]
@@ -346,7 +275,7 @@ private lemma tail_feasible (k : ℕ) :
   · have hq2 : ratio ^ k ≤ ratio ^ 2 :=
       pow_le_pow_of_le_one hr.le hr1.le (show 2 ≤ k by omega)
     have hb := mul_le_mul_of_nonneg_left hq2 (by linarith : 0 ≤ 1 + ratio)
-    simp only [tailFlow, hm]
+    simp only [tailFlow, Fin.ofNat, hm]
     apply state_feasible _ _ _ _ hr.le hr1.le (by norm_num) hq (mul_nonneg hr.le hq)
     · nlinarith
     · nlinarith
@@ -360,27 +289,17 @@ private lemma tail_step (k : ℕ) :
   have hb : 0 < ratio * ratio ^ k := mul_pos hr hq
   have hba : ratio * ratio ^ k ≤ ratio ^ k := by nlinarith
   have hbr : ratio * ratio ^ k ≤ ratio := by nlinarith
-  have hdiff : ratio ^ k - ratio ^ k * ratio = ratio * (ratio ^ k * ratio) := by
+  have hdiff : ratio ^ k - ratio * ratio ^ k = ratio * (ratio * ratio ^ k) := by
     nlinarith [congrArg (fun x : ℝ => ratio ^ k * x) he]
-  have hmod := Nat.mod_lt k (show 0 < 3 by decide)
-  generalize hm : k % 3 = j at hmod
-  interval_cases j
-  · have hn : (k + 1) % 3 = 1 := by omega
-    simpa only [tailFlow, hm, hn, pow_succ, hdiff, mul_comm ratio (ratio ^ k)] using
-      step0 ratio (ratio ^ k) (ratio * ratio ^ k) hr1.le hb hba hbr
-  · have hn : (k + 1) % 3 = 2 := by omega
-    simpa only [tailFlow, hm, hn, pow_succ, hdiff, mul_comm ratio (ratio ^ k)] using
-      step1 ratio (ratio ^ k) (ratio * ratio ^ k) hr1.le hb hba hbr
-  · have hn : (k + 1) % 3 = 0 := by omega
-    simpa only [tailFlow, hm, hn, pow_succ, hdiff, mul_comm ratio (ratio ^ k)] using
-      step2 ratio (ratio ^ k) (ratio * ratio ^ k) hr1.le hb hba hbr
+  simpa only [tailFlow, pow_succ', hdiff, Fin.ofNat_add, Fin.val_one] using
+    phase_step ratio (ratio ^ k) (ratio * ratio ^ k) hr1.le hb hba hbr (Fin.ofNat 3 k)
 
 private lemma tail_value (k : ℕ) :
     flowValue (0 : Fin 8) (tailFlow ratio k) =
       2 + 2 * ratio - (1 + ratio) * ratio ^ k := by
   have hmod := Nat.mod_lt k (show 0 < 3 by decide)
   generalize hm : k % 3 = j at hmod
-  interval_cases j <;> simp only [tailFlow, hm, state_value] <;> ring
+  interval_cases j <;> simp only [tailFlow, phase, Fin.ofNat, hm, state_value] <;> ring
 
 private noncomputable def firstFlow (u v : Fin 8) : ℝ :=
   if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 7) then 1 else 0
@@ -450,7 +369,7 @@ private lemma second_step : IsFFStep (capacity ratio) 0 7 firstFlow (tailFlow ra
   · funext u v
     simp only [augmentFlow, exists_short]
     norm_num [shortPath, capacity, firstFlow, hr]
-    fin_cases u <;> fin_cases v <;> norm_num [tailFlow, state, firstFlow]
+    fin_cases u <;> fin_cases v <;> norm_num [tailFlow, phase, state, firstFlow]
 
 private lemma run_feasible (k : ℕ) : IsFeasibleFlow (capacity ratio) 0 7 (run k) := by
   rcases k with _ | k
