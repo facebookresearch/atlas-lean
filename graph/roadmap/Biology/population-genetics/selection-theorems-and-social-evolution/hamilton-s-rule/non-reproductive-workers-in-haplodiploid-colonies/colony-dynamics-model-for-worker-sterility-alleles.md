@@ -8,11 +8,6 @@ where $\phi$ is a density-dependent death rate and $c > 0$ a constant.
 
 **Colony phenotype.** The allele $a$ acts in workers under one of two rules, fixed for the model: as a recessive allele, so that only $aa$ workers are non-reproductive, or as a dominant allele, so that $Aa$ and $aa$ workers are non-reproductive. Let $z$ be the fraction of a colony's workers that are non-reproductive under that rule; the colony produces reproductives at rate $r_z$, and a fraction $p_z$ of its males are laid by the queen (the rest by reproductive workers, in proportion to their genotypes); $p_1 = 1$, and one normalizes $r_0 = 1$. Females are produced by the queen from her two alleles and her mates' sperm, males by the queen (one of her alleles) or by workers (one of a worker's alleles).
 
-## Depends on
-
-- [Mendel's law of segregation](../../../hardy-weinberg-law/transmit.md)
-- [Binomial law as a probability measure](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
-
 ## Remarks
 
 The source's claims beyond the statement above. Olejarz, Allen, Veller and Nowak require the total number of colonies $\sum_{G,m} X_{G,m}$ to stay equal to $c$ and choose $\phi$ as above to enforce it ("Description of the model", Eqs. (6) and (7)). They then give the following.
