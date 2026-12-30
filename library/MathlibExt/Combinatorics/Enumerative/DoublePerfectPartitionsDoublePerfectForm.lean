@@ -39,11 +39,30 @@ public theorem doublePerfect_form (N : ℕ) (hN : 4 ≤ N) (l : Multiset ℕ)
     ∃ q₁ q₂ : ℕ, ∃ qs : List ℕ, 2 ≤ q₁ ∧ 1 ≤ q₂ ∧ (∀ q ∈ qs, 1 ≤ q) ∧ (q₁ ≠ 3 → q₂ = 1) ∧
       l = Multiset.replicate q₁ 1 + Multiset.replicate q₂ 2 +
         (perfectPartitionOfFactorization (qs.map (· + 1))).map ((q₁ + 2 * q₂ - 1) * ·) := by
-  rcases doublePerfect_lee_forms N hN l hl with ⟨q₂, qs, h₂, hqs, he⟩ | ⟨q₁, qs, h₁, hqs, he⟩
-  · refine ⟨3, q₂, qs, by decide, h₂.le, hqs, by simp, ?_⟩
-    rwa [show 3 + 2 * q₂ - 1 = 2 * (q₂ + 1) by omega]
-  · refine ⟨q₁, 1, qs, h₁, le_rfl, hqs, fun _ => rfl, ?_⟩
-    rwa [Multiset.replicate_one, show q₁ + 2 * 1 - 1 = q₁ + 1 by omega]
+  obtain ⟨β, hβ, hcases⟩ := (isDoublePerfect_one_iff N hN l).mp hl
+  obtain ⟨as, has, -, rfl⟩ := exists_factorization_of_perfect _ β hβ
+  obtain ⟨qs, hqs, rfl⟩ : ∃ qs : List ℕ, (∀ q ∈ qs, 1 ≤ q) ∧ as = qs.map (· + 1) :=
+    ⟨as.map (· - 1), List.forall_mem_map.mpr fun a ha => Nat.le_sub_of_add_le (has a ha), by
+      rw [List.map_map]
+      exact ((List.map_congr_left fun a ha =>
+        Nat.sub_add_cancel (one_le_two.trans (has a ha))).trans (List.map_id as)).symm⟩
+  have hs := hβ.2.1
+  rcases qs with _ | ⟨q, qs⟩ <;> simp only [List.map, perfectPartitionOfFactorization] at hs hcases
+  · simp at hs; omega
+  obtain rfl | hq := (hqs q (by simp)).eq_or_lt
+  · rcases qs with _ | ⟨t, qs⟩
+    · simp [perfectPartitionOfFactorization] at hs; omega
+    have ht := hqs t (by simp)
+    obtain ⟨-, rfl⟩ | ⟨h, -⟩ := hcases
+    · refine ⟨3, t, qs, by decide, ht, fun q hq => hqs q (by simp [hq]), by simp, ?_⟩
+      rw [show 3 + 2 * t - 1 = 2 * (t + 1) by omega]
+      simp [perfectPartitionOfFactorization, Multiset.replicate_succ, ← Multiset.singleton_add,
+        mul_assoc, add_assoc, add_left_comm, add_comm]
+    · simp [perfectPartitionOfFactorization, Multiset.mem_replicate] at h; omega
+  · obtain ⟨hc, -⟩ | ⟨-, rfl⟩ := hcases
+    · simp at hc; omega
+    · exact ⟨q, 1, qs, hq, le_rfl, fun q hq => hqs q (by simp [hq]), by simp, by
+        simp [add_right_comm]⟩
 
 end
 
