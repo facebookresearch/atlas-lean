@@ -8,11 +8,7 @@ None.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that for every irrational $\alpha \in \mathbb{R}$, the fractional parts $\{n\alpha\}_1$ ($n \in \mathbb{N}$) are equidistributed in $[0, 1)$ (Kuipers and Niederreiter 1974, Chapter 1, Example 2.1).
+- [Uniform distribution of multiples modulo one](../../real-functions/continuity-and-functional-equations/uniform-distribution-and-dilates-of-sets/uniform-distribution-of-integer-multiples.md)
 
 ## Sources
 
