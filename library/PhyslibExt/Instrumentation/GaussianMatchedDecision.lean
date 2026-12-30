@@ -346,63 +346,6 @@ lemma matchedFilterRule_of_eq {ι : Type} [Fintype ι] [DecidableEq ι]
 
 /-! ## F. Validation -/
 
-/-- Upper bound for the `n = 1` threshold logarithm. -/
-private lemma log_two_ninths_lt : Real.log (2 / 9 : ℝ) < -1 / 2 := by
-  have hexp : (2 / 9 : ℝ) < Real.exp (-1 / 2) := by
-    have h := Real.add_one_le_exp (-1 / 2 : ℝ)
-    linarith
-  have hpos1 : (0:ℝ) < 2 / 9 := by norm_num
-  have hpos2 : (0:ℝ) < Real.exp (-1 / 2) := Real.exp_pos _
-  have h := (Real.log_lt_log_iff hpos1 hpos2).mpr hexp
-  rw [Real.log_exp] at h
-  exact h
-
-/-- Lower bound for the `n = 1` threshold logarithm. -/
-private lemma log_two_ninths_gt : (-5 / 2 : ℝ) < Real.log (2 / 9 : ℝ) := by
-  have e1 : (2:ℝ) ≤ Real.exp 1 := by
-    have h := Real.add_one_le_exp (1:ℝ)
-    linarith
-  have e12 : (3/2:ℝ) ≤ Real.exp (1/2) := by
-    have h := Real.add_one_le_exp (1/2:ℝ)
-    linarith
-  have h5 : Real.exp (5/2:ℝ) = Real.exp 1 * Real.exp 1 * Real.exp (1/2) := by
-    have h : (5/2:ℝ) = 1 + 1 + 1/2 := by norm_num
-    rw [h, Real.exp_add, Real.exp_add]
-  have p1 : (0:ℝ) ≤ Real.exp 1 := (Real.exp_pos 1).le
-  have p12 : (0:ℝ) ≤ Real.exp (1/2) := (Real.exp_pos _).le
-  have m1 : (2:ℝ) * 2 ≤ Real.exp 1 * Real.exp 1 :=
-    (mul_le_mul_of_nonneg_left e1 (by norm_num)).trans
-      (mul_le_mul_of_nonneg_right e1 p1)
-  have m2 : (2:ℝ) * 2 * (3/2) ≤ Real.exp 1 * Real.exp 1 * Real.exp (1/2) :=
-    (mul_le_mul_of_nonneg_right m1 (by norm_num)).trans
-      (mul_le_mul_of_nonneg_left e12 (mul_nonneg p1 p1))
-  have hexp : (9/2 : ℝ) < Real.exp (5/2) := by
-    rw [h5]
-    linarith [m2]
-  have hexp_neg : Real.exp (-5/2) = 1 / Real.exp (5/2) := by
-    have hneg : (-5/2 : ℝ) = -(5/2) := by norm_num
-    rw [hneg, Real.exp_neg, one_div]
-  have hlt : Real.exp (-5/2) < (2/9 : ℝ) := by
-    rw [hexp_neg, div_lt_iff₀ (Real.exp_pos (5/2))]
-    linarith [hexp]
-  have hpos1 : (0:ℝ) < 2 / 9 := by norm_num
-  have hpos2 : (0:ℝ) < Real.exp (-5/2) := Real.exp_pos _
-  have h := (Real.log_lt_log_iff hpos2 hpos1).mpr hlt
-  rw [Real.log_exp] at h
-  exact h
-
-/-- Lower bound for the flipped `n = 1` threshold logarithm. -/
-private lemma log_four_thirds_gt : (-1/2 : ℝ) < Real.log (4/3 : ℝ) := by
-  have hexp : Real.exp (-1/2) < (4/3 : ℝ) := by
-    have h1 : Real.exp (-1/2) < Real.exp (0:ℝ) := Real.exp_lt_exp.mpr (by norm_num)
-    rw [Real.exp_zero] at h1
-    linarith
-  have hpos1 : (0:ℝ) < 4/3 := by norm_num
-  have hpos2 : (0:ℝ) < Real.exp (-1/2) := Real.exp_pos _
-  have h := (Real.log_lt_log_iff hpos2 hpos1).mpr hexp
-  rw [Real.log_exp] at h
-  exact h
-
 /-- Inverse of the `n = 1` fixture covariance. -/
 private lemma fin_one_inv : !![(1:ℝ)]⁻¹ = !![(1:ℝ)] := by
   have hRS : !![(1:ℝ)] * !![(1:ℝ)] = 1 := by
@@ -473,11 +416,16 @@ lemma matchedFilterRule_fin_one_example (tie : Bool) :
   constructor
   · simp only [matchedFilterRule]
     rw [fin_one_stat_zero, fin_one_threshold]
-    have hlt : Real.log (2 / 9) + 1 / 2 < (0:ℝ) := by linarith [log_two_ninths_lt]
+    have hlt : Real.log (2 / 9) + 1 / 2 < (0 : ℝ) := by
+      linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 / 9 by norm_num)]
     rw [ite_eq_left hlt]
   · simp only [matchedFilterRule]
     rw [fin_one_stat_neg_two, fin_one_threshold]
-    have hgt : (-2:ℝ) < Real.log (2 / 9) + 1 / 2 := by linarith [log_two_ninths_gt]
+    have hgt : (-2 : ℝ) < Real.log (2 / 9) + 1 / 2 := by
+      rw [← sub_lt_iff_lt_add, Real.lt_log_iff_exp_lt (by norm_num),
+        show (-2 : ℝ) - 1 / 2 = -(5 / 2) by norm_num, Real.exp_neg,
+        inv_lt_iff_one_lt_mul₀ (Real.exp_pos _)]
+      linarith [Real.two_mul_le_exp (x := 5 / 2)]
     rw [ite_eq_right (not_lt.mpr hgt.le), ite_eq_right (ne_of_lt hgt)]
 
 /-- **Flipped cost index changes the threshold.** Transposing `C01` and `C10` in the
@@ -487,8 +435,7 @@ lemma matchedThreshold_fin_one_flipped_ne :
     matchedThreshold (toLp 2 ![(1 : ℝ)]) (toLp 2 ![0]) !![(1 : ℝ)] (1 / 4) (3 / 4) 0 2 4 1 ≠
       matchedThreshold (toLp 2 ![(1 : ℝ)]) (toLp 2 ![0]) !![(1 : ℝ)] (1 / 4) (3 / 4) 0 4 2 1 := by
   rw [fin_one_threshold_flipped, fin_one_threshold]
-  intro hcon
-  linarith [log_two_ninths_lt, log_four_thirds_gt]
+  exact ne_of_gt (add_lt_add_left (Real.log_lt_log (by norm_num) (by norm_num)) _)
 
 /-- **Flipped cost index changes the decision.** At `y = 0` the transposed-cost rule decides
 `false`, while the rule with the original costs decides `true`. -/
@@ -497,7 +444,8 @@ lemma matchedFilterRule_fin_one_flipped_example (tie : Bool) :
       (toLp 2 ![0]) = false := by
   simp only [matchedFilterRule]
   rw [fin_one_stat_zero, fin_one_threshold_flipped]
-  have hpos : (0:ℝ) < Real.log (4 / 3) + 1 / 2 := by linarith [log_four_thirds_gt]
+  have hpos : (0 : ℝ) < Real.log (4 / 3) + 1 / 2 :=
+    add_pos (Real.log_pos (by norm_num)) (by norm_num)
   rw [ite_eq_right (not_lt.mpr hpos.le), ite_eq_right (ne_of_lt hpos)]
 
 /-- Inverse of the `n = 2` fixture covariance. -/
