@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.RealDeRhamSingularModels
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 import MathlibExt.AlgebraicGeometry.AnalyticCurrentsCurrentDifferentialTheory
 import MathlibExt.AlgebraicGeometry.AnalyticCyclePairingsPullbackTheory
 import MathlibExt.AlgebraicTopology.SingularHomology.SingularSubdivision.QuasiIso
 import MathlibExt.Analysis.Calculus.DifferentialForm.PoincareLemma
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
@@ -1199,56 +1199,6 @@ private lemma isCoboundaryOn_union_of_small {U V : Set M} (hU : IsOpen U) (hV : 
 
 end Small
 
-section QuasiIso
-
-/-- An elementwise criterion for a map of short complexes of real vector spaces to be a
-quasi-isomorphism. -/
-private lemma quasiIso_of_elements {S T : ShortComplex (ModuleCat.{0} ℝ)} (φ : S ⟶ T)
-    (hinj : ∀ x : S.X₂, S.g.hom x = 0 → ∀ y : T.X₁, T.f.hom y = φ.τ₂.hom x →
-      ∃ u : S.X₁, S.f.hom u = x)
-    (hsurj : ∀ y : T.X₂, T.g.hom y = 0 →
-      ∃ x : S.X₂, S.g.hom x = 0 ∧ ∃ w : T.X₁, φ.τ₂.hom x = y + T.f.hom w) :
-    ShortComplex.QuasiIso φ := by
-  have hi (U : ShortComplex (ModuleCat.{0} ℝ)) : Function.Injective U.iCycles.hom :=
-    (ModuleCat.mono_iff_injective _).1 inferInstance
-  have hπ (U : ShortComplex (ModuleCat.{0} ℝ)) : Function.Surjective U.homologyπ.hom :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance
-  have hg (U : ShortComplex (ModuleCat.{0} ℝ)) (z : U.cycles) : U.g.hom (U.iCycles.hom z) = 0 :=
-    congrArg (fun f => f.hom z) U.iCycles_g
-  have hc (z : S.cycles) : T.iCycles.hom ((ShortComplex.cyclesMap φ).hom z) =
-      φ.τ₂.hom (S.iCycles.hom z) := congrArg (fun f => f.hom z) (ShortComplex.cyclesMap_i φ)
-  have ht (U : ShortComplex (ModuleCat.{0} ℝ)) (u : U.X₁) :
-      U.iCycles.hom (U.toCycles.hom u) = U.f.hom u := congrArg (fun f => f.hom u) U.toCycles_i
-  have hb (U : ShortComplex (ModuleCat.{0} ℝ)) (u : U.X₁) :
-      U.homologyπ.hom (U.toCycles.hom u) = 0 :=
-    congrArg (fun f => f.hom u) U.toCycles_comp_homologyπ
-  have hm (z : S.cycles) : (ShortComplex.homologyMap φ).hom (S.homologyπ.hom z) =
-      T.homologyπ.hom ((ShortComplex.cyclesMap φ).hom z) :=
-    congrArg (fun f => f.hom z) (ShortComplex.homologyπ_naturality φ)
-  have hz (U : ShortComplex (ModuleCat.{0} ℝ)) (z : U.cycles) (h : U.homologyπ.hom z = 0) :
-      ∃ u, U.toCycles.hom u = z :=
-    (ShortComplex.moduleCat_exact_iff _).1 (ShortComplex.exact_of_g_is_cokernel
-      (ShortComplex.mk _ _ U.toCycles_comp_homologyπ) U.homologyIsCokernel) z h
-  rw [ShortComplex.quasiIso_iff, ConcreteCategory.isIso_iff_bijective]
-  refine ⟨(injective_iff_map_eq_zero (ShortComplex.homologyMap φ).hom).2 fun h hh => ?_,
-    fun h => ?_⟩
-  · obtain ⟨z, rfl⟩ := hπ S h
-    rw [hm] at hh
-    obtain ⟨y, hy⟩ := hz T _ hh
-    obtain ⟨u, hu⟩ := hinj _ (hg S z) y (by rw [← ht, hy, hc])
-    rw [← hi S ((ht S u).trans hu), hb]
-  · obtain ⟨z, rfl⟩ := hπ T h
-    obtain ⟨x, hx, w, hw⟩ := hsurj _ (hg T z)
-    obtain ⟨z', hz'⟩ : ∃ z', S.iCycles.hom z' = x :=
-      (ShortComplex.moduleCat_exact_iff _).1 (ShortComplex.exact_of_f_is_kernel
-        (ShortComplex.mk _ _ S.iCycles_g) S.cyclesIsKernel) x hx
-    refine ⟨S.homologyπ.hom z', (hm z').trans ?_⟩
-    have h : (ShortComplex.cyclesMap φ).hom z' = z + T.toCycles.hom w :=
-      hi T (by rw [hc, hz', hw, map_add, ht])
-    rw [h, map_add, hb, add_zero]
-
-end QuasiIso
-
 section Main
 
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
@@ -1719,9 +1669,8 @@ private lemma quasiIso_of_deRhamNear (I : SingularIntegrationSource (n := n) (M 
   refine ⟨fun i => ?_⟩
   cases i with
   | zero =>
-    rw [CochainComplex.quasiIsoAt₀_iff]
-    refine quasiIso_of_elements _ (fun (α : GlobalForms ℝ (Coordinates n) M 0) hα y hy => ?_)
-      fun y hy => ?_
+    refine (HomologicalComplex.moduleCat_quasiIsoAt_iff _ 0 0 1 (by simp) (by simp)).2
+      ⟨fun (α : GlobalForms ℝ (Coordinates n) M 0) hα y hy => ?_, fun y hy => ?_⟩
     · have h₀ : (I.map.f 0).hom α = 0 := hy.symm.trans (congrArg (fun f => f.hom y)
         ((smoothSingularCochains (n := n) (M := M) ℝ).shape 0 0 (by simp)))
       refine ⟨0, (map_zero _).trans (form_ext fun x => ?_)⟩
@@ -1731,20 +1680,21 @@ private lemma quasiIso_of_deRhamNear (I : SingularIntegrationSource (n := n) (M 
       rw [Subsingleton.elim v 0, ← hx]
       rfl
     · obtain ⟨η, hη, hb⟩ := hsurj 0 y hy
-      refine ⟨η, (hd 0 η).trans hη, 0, value_ext fun σ => ?_⟩
+      refine ⟨η, 0, (hd 0 η).trans hη, value_ext fun σ => ?_⟩
       rw [map_zero, add_zero]
       exact (congrFun (hv 0 η) σ).trans (sub_eq_zero.1 (hb σ (subset_univ _)))
   | succ q =>
-    rw [quasiIsoAt_iff' _ q (q + 1) (q + 2) (by simp) (by simp)]
-    refine quasiIso_of_elements _ (fun (α : GlobalForms ℝ (Coordinates n) M (q + 1)) hα y hy => ?_)
-      fun y hy => ?_
+    refine (HomologicalComplex.moduleCat_quasiIsoAt_iff _ q (q + 1) (q + 2) (by simp) (by simp)).2
+      ⟨fun (α : GlobalForms ℝ (Coordinates n) M (q + 1)) hα y hy => ?_, fun y hy => ?_⟩
     · obtain ⟨η, hη, -⟩ := key q α (smoothCochainValue (n := n) ℝ q y) ((hd _ α).symm.trans hα)
         (by rw [← value_d, ← hv]; exact congrArg (smoothCochainValue (n := n) ℝ (q + 1)) hy.symm)
       exact ⟨η, (hd q η).trans hη⟩
     · obtain ⟨η, hη, b, hb⟩ := hsurj (q + 1) y hy
       obtain ⟨w, hw⟩ : ∃ w : (smoothSingularCochains (n := n) (M := M) ℝ).X q,
           smoothCochainValue (n := n) ℝ q w = b := ⟨dual b, funext (dual_apply b)⟩
-      refine ⟨η, (hd _ η).trans hη, w, value_ext fun σ => ?_⟩
+      refine ⟨η, -w, (hd _ η).trans hη, ?_⟩
+      rw [map_neg, ← sub_eq_add_neg, sub_eq_iff_eq_add]
+      refine value_ext fun σ => ?_
       have h₁ := congrFun (value_d w) σ
       rw [hw, ← hb σ (subset_univ _)] at h₁
       exact ((congrFun (hv _ η) σ).trans (add_sub_cancel _ _).symm).trans
