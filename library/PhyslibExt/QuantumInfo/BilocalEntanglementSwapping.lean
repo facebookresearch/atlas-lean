@@ -112,12 +112,9 @@ private def pm {X : Type*} (a : Bool → X → ℝ) (b : Bool) (x : X) :=
 
 private lemma both (u v : ℝ) (hu : |u| ≤ 1) (hv : |v| ≤ 1) :
     |(u + v) / 2| + |(u - v) / 2| ≤ 1 := by
-  rw [abs_le] at hu hv; rw [abs_div, abs_div]; norm_num
-  rcases le_total 0 (u + v) with hp | hp <;> rcases le_total 0 (u - v) with hm | hm
-  · rw [abs_of_nonneg hp, abs_of_nonneg hm]; linarith
-  · rw [abs_of_nonneg hp, abs_of_nonpos hm]; linarith
-  · rw [abs_of_nonpos hp, abs_of_nonneg hm]; linarith
-  · rw [abs_of_nonpos hp, abs_of_nonpos hm]; linarith
+  rw [abs_le] at hu hv
+  rcases abs_cases ((u + v) / 2) with hp | hp <;> rcases abs_cases ((u - v) / 2) with hm | hm <;>
+    linarith
 
 private lemma pm_both {X : Type*} (a : Bool → X → ℝ) (ha : ∀ i x, |a i x| ≤ 1) (x : X) :
     |pm a false x| + |pm a true x| ≤ 1 := by
@@ -142,27 +139,12 @@ private lemma integ {X : Type*} [MeasurableSpace X] (μ : Measure X)
 -- does the absolute-value bound factor into two independent integrals.
 private lemma tri_bound (μ : Measure L) (ν : Measure R) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (a : L → ℝ) (b : L × R → ℝ) (c : R → ℝ) (ma : Measurable a)
-    (mb : Measurable b) (mc : Measurable c) (ha : ∀ x, |a x| ≤ 1) (hb : ∀ x, |b x| ≤ 1)
-    (hc : ∀ x, |c x| ≤ 1) :
+    (mc : Measurable c) (ha : ∀ x, |a x| ≤ 1) (hb : ∀ x, |b x| ≤ 1) (hc : ∀ x, |c x| ≤ 1) :
     |∫ ω, a ω.1 * b ω * c ω.2 ∂μ.prod ν| ≤ (∫ x, |a x| ∂μ) * (∫ z, |c z| ∂ν) := by
-  have dom (ω : L × R) : |a ω.1 * b ω * c ω.2| ≤ |a ω.1| * |c ω.2| := by
-    simp only [abs_mul]; gcongr; exact mul_le_of_le_one_right (abs_nonneg _) (hb ω)
-  have bd (ω : L × R) : |a ω.1| * |c ω.2| ≤ 1 :=
-    (mul_le_of_le_one_right (abs_nonneg _) (hc _)).trans (ha _)
-  have h1 :=
-    integ (μ.prod ν) ((ma.comp measurable_fst).mul mb |>.mul (mc.comp measurable_snd))
-      (fun ω ↦ (dom ω).trans (bd ω))
-  have h2 :=
-    integ (μ.prod ν)
-      (((continuous_abs.measurable.comp ma).comp measurable_fst).mul
-        ((continuous_abs.measurable.comp mc).comp measurable_snd))
-      (fun ω ↦ by simpa [abs_mul] using bd ω)
-  rw [← integral_prod_mul]
-  refine
-    (norm_integral_le_integral_norm (μ := μ.prod ν)
-          (fun ω : L × R ↦ a ω.1 * b ω * c ω.2)).trans
-      ?_
-  exact integral_mono h1.norm h2 dom
+  rw [← integral_prod_mul, ← Real.norm_eq_abs]
+  refine norm_integral_le_of_norm_le ((integ μ ma ha).abs.mul_prod (integ ν mc hc).abs)
+    (.of_forall fun ω ↦ ?_)
+  simp only [Real.norm_eq_abs, abs_mul]; gcongr; exact mul_le_of_le_one_right (abs_nonneg _) (hb ω)
 
 /-- Source average of the absolute half-sum or half-difference. -/
 private def av {X : Type*} [MeasurableSpace X] (μ : Measure X) (a : Bool → X → ℝ)
@@ -174,36 +156,13 @@ private lemma avsum {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (ha : ∀ i x, |a i x| ≤ 1) : av μ a false + av μ a true ≤ 1 := by
   have h (i : Bool) := (integ μ (pm_meas a ma i) (pm_le a ha i)).abs; unfold av
   rw [← integral_add (h false) (h true)]
-  convert
-    integral_mono ((h false).add (h true)) (integrable_const (1 : ℝ))
-      (fun x ↦ pm_both a ha x) using
-    1
-  simp
+  simpa using integral_mono ((h false).add (h true)) (integrable_const (1 : ℝ)) (pm_both a ha)
 
 private lemma cs (u v w z : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) (hz : 0 ≤ z)
     (ha : u + v ≤ 1) (hc : w + z ≤ 1) : Real.sqrt (u * w) + Real.sqrt (v * z) ≤ 1 := by
-  rw [Real.sqrt_mul hu, Real.sqrt_mul hv]
-  have h := sq_nonneg (Real.sqrt u * Real.sqrt z - Real.sqrt v * Real.sqrt w)
-  have hyp := (mul_le_of_le_one_right (add_nonneg hu hv) hc).trans ha
-  nlinarith [Real.sq_sqrt hu, Real.sq_sqrt hv, Real.sq_sqrt hw, Real.sq_sqrt hz,
-    show
-      (Real.sqrt u * Real.sqrt w + Real.sqrt v * Real.sqrt z) ^ 2 +
-          (Real.sqrt u * Real.sqrt z - Real.sqrt v * Real.sqrt w) ^ 2 =
-        (u + v) * (w + z)
-      by
-      ring_nf
-      nlinarith [Real.sq_sqrt hu, Real.sq_sqrt hv, Real.sq_sqrt hw, Real.sq_sqrt hz]]
-
-private lemma lin {X : Type*} [MeasurableSpace X] (μ : Measure X) (f g h k : X → ℝ)
-    (hf : Integrable f μ) (hg : Integrable g μ) (hh : Integrable h μ) (hk : Integrable k μ)
-    (b : Bool) :
-    ((∫ x, f x ∂μ) + sg b * (∫ x, g x ∂μ) + sg b * (∫ x, h x ∂μ) + (∫ x, k x ∂μ)) / 4 =
-      ∫ x, (f x + sg b * g x + sg b * h x + k x) / 4 ∂μ :=
-  by
-  rw [integral_div]
-  erw [integral_add ((hf.add (hg.const_mul (sg b))).add (hh.const_mul (sg b))) hk,
-    integral_add (hf.add (hg.const_mul (sg b))) (hh.const_mul (sg b)),
-    integral_add hf (hg.const_mul (sg b)), integral_const_mul, integral_const_mul]
+  have h {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) : Real.sqrt (x * y) ≤ (x + y) / 2 :=
+    Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith [sq_nonneg (x - y)]⟩
+  linarith [h hu hw, h hv hz]
 
 private lemma full (μ : Measure L) (ν : Measure R) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (A : Bool → L → ℝ) (B : Bool → L × R → ℝ) (C : Bool → R → ℝ)
@@ -212,39 +171,25 @@ private lemma full (μ : Measure L) (ν : Measure R) [IsProbabilityMeasure μ]
     Real.sqrt |firstWitness (tri μ ν A B C)| + Real.sqrt |secondWitness (tri μ ν A B C)| ≤ 1 := by
   let f := fun x y z (ω : L × R) ↦ A x ω.1 * B y ω * C z ω.2
   have it (x y z : Bool) : Integrable (f x y z) (μ.prod ν) := by
-    refine integ _ ?_ ?_
-    · exact ((ma x).comp measurable_fst |>.mul (mb y)).mul ((mc z).comp measurable_snd)
-    intro ω; simp only [f, abs_mul]
-    calc
-      _ ≤ (1 : ℝ) * 1 * 1 := by
-        gcongr <;>
-          first
-          | exact ha _ _
-          | exact hb _ _
-          | exact hc _ _
-      _ = _ := by ring
+    refine integ _ (by fun_prop) fun ω ↦ ?_
+    simp only [f, abs_mul]
+    exact (mul_le_of_le_one_right (by positivity) (hc _ _)).trans
+      ((mul_le_of_le_one_right (abs_nonneg _) (hb _ _)).trans (ha _ _))
   have eq (y : Bool) :
     (if y then secondWitness (tri μ ν A B C) else firstWitness (tri μ ν A B C)) =
       ∫ ω, pm A y ω.1 * B y ω * pm C y ω.2 ∂μ.prod ν := by
-    have hh :=
-      lin (μ.prod ν) _ _ _ _ (it false y false) (it false y true) (it true y false)
-        (it true y true) y
-    have he (ω : L × R) :
-      (f false y false ω + sg y * f false y true ω + sg y * f true y false ω +
-            f true y true ω) /
-          4 =
-        pm A y ω.1 * B y ω * pm C y ω.2 :=
-      by cases y <;> simp [pm, f, sg] <;> ring
-    simp_rw [he] at hh
-    cases y <;> simpa [tri, firstWitness, secondWitness, f, sg, sub_eq_add_neg, add_assoc] using hh
+    have he (ω : L × R) : pm A y ω.1 * B y ω * pm C y ω.2 =
+        ∑ p : Bool × Bool, sg (y && (p.1 != p.2)) / 4 * f p.1 y p.2 ω := by
+      cases y <;> simp [Fintype.sum_prod_type, pm, f, sg] <;> ring
+    simp_rw [he]
+    rw [integral_finsetSum _ fun p _ ↦ (it p.1 y p.2).const_mul _]
+    simp_rw [integral_const_mul]
+    cases y <;> simp [Fintype.sum_prod_type, tri, firstWitness, secondWitness, f, sg] <;> ring
   have bd (y : Bool) :
     |if y then secondWitness (tri μ ν A B C) else firstWitness (tri μ ν A B C)| ≤
-      av μ A y * av ν C y :=
-    by
+      av μ A y * av ν C y := by
     rw [eq]
-    exact
-      tri_bound μ ν _ _ _ (pm_meas A ma y) (mb y) (pm_meas C mc y) (pm_le A ha y) (hb y)
-        (pm_le C hc y)
+    exact tri_bound μ ν _ _ _ (pm_meas A ma y) (pm_meas C mc y) (pm_le A ha y) (hb y) (pm_le C hc y)
   refine
     (add_le_add (Real.sqrt_le_sqrt (bd false)) (Real.sqrt_le_sqrt (bd true))).trans ?_
   apply cs <;>
@@ -391,12 +336,8 @@ private lemma ortho (u v u' v' : Bool) :
   · obtain ⟨rfl, rfl⟩ := Prod.mk.inj he; simp
   · simp only [ite_eq_right he, zero_smul]; ext i j; simp
 
-private lemma bell_pos (u v : Bool) : (bell u v).PosSemidef := by
-  let M : Matrix Pair Unit ℂ := .of fun i _ ↦ vec u v i
-  have he : bell u v = M * Mᴴ := by
-    ext i j
-    simp [bell, M, Matrix.mul_apply, Matrix.vecMulVec, Matrix.conjTranspose_apply]
-  rw [he]; exact Matrix.posSemidef_self_mul_conjTranspose M
+private lemma bell_pos (u v : Bool) : (bell u v).PosSemidef :=
+  Matrix.posSemidef_vecMulVec_self_star _
 
 private lemma bell_tr (u v : Bool) : (bell u v).trace = 1 := by
   cases u <;> cases v <;>

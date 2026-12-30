@@ -131,26 +131,18 @@ private lemma length_sum {V : Type*} [NormedAddCommGroup V] [InnerProductSpace �
 private lemma jensen (t : Fin n → ℝ) (hn : ∀ i, 0 ≤ t i) (hu : ∀ i, t i ≤ π / 2)
     (hs : π / 2 ≤ ∑ i, t i) : ∑ i, cos (t i) ≤ n * cos (delta n) := by
   have hN : (0 : ℝ) < n := by exact_mod_cast NeZero.pos n
-  let w := (n : ℝ)⁻¹
-  have h :=
-    strictConcaveOn_cos_Icc.concaveOn.le_map_sum (t := univ) (w := fun _ : Fin n ↦ w)
-      (p := t) (fun _ _ ↦ inv_nonneg.mpr hN.le) (by simp [nsmul_eq_mul, w, hN.ne'])
-      (fun i _ ↦ ⟨by linarith [hn i, Real.pi_pos], hu i⟩)
-  simp only [smul_eq_mul, ← mul_sum] at h
-  have ha : w * (∑ i, t i) ≤ π / 2 := by
-    calc
-      _ ≤ w * (∑ _i : Fin n, π / 2) :=
-        mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦ hu i) (inv_nonneg.mpr hN.le)
-      _ = _ := by simp [w, nsmul_eq_mul, hN.ne']
-  have hlo : delta n ≤ w * (∑ i, t i) := by
-    unfold delta w
-    rw [show π / (2 * (n : ℝ)) = (n : ℝ)⁻¹ * (π / 2) by ring]
-    exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hN.le)
-  have hd :=
-    Real.cos_le_cos_of_nonneg_of_le_pi (by unfold delta; positivity)
-      (by linarith [Real.pi_pos] : w * (∑ i, t i) ≤ π) hlo
-  have hh := mul_le_mul_of_nonneg_left (h.trans hd) hN.le
-  simpa [w, ← mul_assoc, hN.ne'] using hh
+  have hw (i : Fin n) (_ : i ∈ univ) : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.mpr hN.le
+  have h1 : ∑ _i : Fin n, (n : ℝ)⁻¹ = 1 := by simp [hN.ne']
+  have hp (i : Fin n) (_ : i ∈ univ) : t i ∈ Set.Icc (-(π / 2)) (π / 2) :=
+    ⟨by linarith [hn i, Real.pi_pos], hu i⟩
+  have h := strictConcaveOn_cos_Icc.concaveOn.le_map_sum hw h1 hp
+  have ha := (convex_Icc _ _).sum_mem hw h1 hp
+  simp only [smul_eq_mul, ← mul_sum] at h ha
+  have hlo : delta n ≤ (n : ℝ)⁻¹ * ∑ i, t i := by
+    rw [show delta n = (n : ℝ)⁻¹ * (π / 2) by unfold delta; ring]; gcongr
+  rw [← inv_mul_le_iff₀ hN]
+  exact h.trans (Real.cos_le_cos_of_nonneg_of_le_pi (by unfold delta; positivity)
+    (by linarith [ha.2, Real.pi_pos]) hlo)
 
 private lemma vect {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     (a b : Fin n → V) (ha : ∀ i, ‖a i‖ = 1) (hb : ∀ i, ‖b i‖ = 1) :
@@ -201,15 +193,6 @@ private lemma hs {K : Type*} [Fintype K] (U V : M K) :
     Fintype.sum_prod_type, Complex.re_sum]
   rw [Finset.sum_comm]; simp [mul_comm]
 
--- A mixed state can be represented directly by a Hilbert–Schmidt vector.
-private lemma sqrtD {K : Type*} [Fintype K] (ρ : M K) (hp : ρ.PosSemidef) :
-    ∃ D : M K, D * Dᴴ = ρ := by
-  classical
-  have h : 0 ≤ ρ := hp.nonneg
-  refine ⟨CFC.sqrt ρ, ?_⟩
-  rw [show (CFC.sqrt ρ)ᴴ = CFC.sqrt ρ from (CFC.sqrt_nonneg ρ).isSelfAdjoint]
-  exact CFC.sqrt_mul_sqrt_self ρ
-
 private lemma hsunit {K : Type*} [Fintype K] [DecidableEq K] (d u : M K)
     (hd : (d * dᴴ).trace = 1) (hu : uᴴ * u = 1) : ‖flat (u * d)‖ = 1 := by
   have he := hs (u * d) (u * d)
@@ -245,7 +228,9 @@ private lemma quantum (ρ : M (I × J)) (hp : ρ.PosSemidef) (ht : ρ.trace = 1)
     (a : Fin n → M I) (b : Fin n → M J) (ha : ∀ i, (a i).IsHermitian ∧ a i * a i = 1)
     (hb : ∀ j, (b j).IsHermitian ∧ b j * b j = 1) :
     |chainScore (corr ρ a b)| ≤ 2 * n * cos (delta n) := by
-  obtain ⟨d, hd⟩ := sqrtD ρ hp; let u := fun i ↦ a i ⊗ₖ (1 : M J)
+  -- A mixed state can be represented directly by a Hilbert–Schmidt vector.
+  obtain ⟨d, rfl⟩ := CStarAlgebra.nonneg_iff_eq_mul_star_self.mp hp.nonneg
+  let u := fun i ↦ a i ⊗ₖ (1 : M J)
   let v := fun j ↦ (1 : M I) ⊗ₖ b j
   have eu (i) : (u i)ᴴ = u i := by simp [u, Matrix.conjTranspose_kronecker, (ha i).1.eq]
   have ev (j) : (v j)ᴴ = v j := by simp [v, Matrix.conjTranspose_kronecker, (hb j).1.eq]
@@ -255,11 +240,12 @@ private lemma quantum (ρ : M (I × J)) (hp : ρ.PosSemidef) (ht : ρ.trace = 1)
   have vn (j) : (v j)ᴴ * v j = 1 := by
     rw [ev]
     simp [v, ← Matrix.mul_kronecker_mul, (hb j).2]
-  have e (i j) : inner ℝ (flat (u i * d)) (flat (v j * d)) = corr ρ a b i j := by
-    rw [hscorr _ _ _ (eu i), hd]; simp [u, v, corr, ← Matrix.mul_kronecker_mul]
+  have e (i j) : inner ℝ (flat (u i * d)) (flat (v j * d)) = corr (d * star d) a b i j := by
+    rw [hscorr _ _ _ (eu i)]
+    simp [u, v, corr, star_eq_conjTranspose, ← Matrix.mul_kronecker_mul]
   have h :=
     vect (fun i ↦ flat (u i * d)) (fun j ↦ flat (v j * d))
-      (fun i ↦ hsunit _ _ (hd ▸ ht) (un i)) (fun j ↦ hsunit _ _ (hd ▸ ht) (vn j))
+      (fun i ↦ hsunit _ _ ht (un i)) (fun j ↦ hsunit _ _ ht (vn j))
   simpa only [e] using h
 
 /-- **Tsirelson bound for a finite-dimensional chained experiment.** Let the parties share any
@@ -307,37 +293,16 @@ omit [NeZero n] in
 private lemma local_form (p : PMF (Strat n)) (i j : Fin n) :
     classicalCorrelation p i j = ∑ s, (p s).toReal * detCorr s i j := rfl
 
-private lemma sqsg (b : Bool) : sign b * sign b = 1 := by cases b <;> norm_num [sign]
-
-private lemma sign_path (a : Fin n → Bool) (j : ℕ) :
-    path (sign ∘ a) j * path (sign ∘ a) j = 1 := by unfold path; split <;> simp [sqsg]
-
--- The product of adjacent signs telescopes to the reversed endpoint sign.
+-- The path starts away from its reversed endpoint, so some step first enters that value.
 private lemma flip (a : Fin n → Bool) :
     ∃ k : Fin n, path (sign ∘ a) (k.val + 1) = -sign (a k) := by
-  let f := path (sign ∘ a); let g := fun j : ℕ ↦ f j * f (j + 1)
-  have telesc (k : ℕ) : (∏ j ∈ range k, g j) = f 0 * f k := by
-    induction k with
-    | zero => exact (by simpa [f] using (sign_path a 0).symm)
-    | succ k ih =>
-      rw [prod_range_succ, ih]; unfold g
-      calc
-        _ = f 0 * (f k * f k) * f (k + 1) := by ring
-        _ = _ := by rw [sign_path]; ring
-  have hp : (∏ i : Fin n, g i.val) = -1 := by
-    rw [Fin.prod_univ_eq_prod_range g n, telesc]
-    simp [f, pzero, pend, sqsg]
-  by_contra! h
-  have hh (i : Fin n) : g i.val = 1 := by
-    have e : (f (i.val + 1) - f i.val) * (f (i.val + 1) + f i.val) = 0 := by
-      unfold f
-      nlinarith [sign_path a (i.val + 1), sign_path a i.val]
-    have en : f (i.val + 1) ≠ -f i.val := by simpa [f, pat] using h i
-    have ex : f (i.val + 1) = f i.val :=
-      sub_eq_zero.mp
-        ((mul_eq_zero.mp e).resolve_right (fun ez ↦ en (eq_neg_of_add_eq_zero_left ez)))
-    unfold g; rw [ex]; exact sign_path ..
-  norm_num [hh] at hp
+  obtain ⟨j, hj, h⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun j ↦ path (sign ∘ a) j = -sign (a 0))
+    (by rw [pzero]; cases h : a 0 <;> norm_num [sign, h]) ⟨n, pend _⟩
+  have hn : j < n := by by_contra hn; exact hj (by simp [path, hn])
+  refine ⟨⟨j, hn⟩, h.trans ?_⟩
+  simp only [path, hn, dite_true, Function.comp_apply] at hj
+  cases h0 : a 0 <;> cases hk : a ⟨j, hn⟩ <;> simp_all [sign]
 
 private lemma det_bd (s : Strat n) : |chainScore (detCorr s)| ≤ 2 * n - 2 := by
   let a := sign ∘ s.1; let f := path a
@@ -347,19 +312,11 @@ private lemma det_bd (s : Strat n) : |chainScore (detCorr s)| ≤ 2 * n - 2 := b
     intro i _; simp only [d, f, path, a, detCorr, Function.comp_apply]; split <;> ring
   obtain ⟨k, hk⟩ := flip s.1
   have hz : d k = 0 := by dsimp [d, f, a]; rw [hk]; ring
-  have le (i : Fin n) : |d i| ≤ if i = k then 0 else 2 := by
-    by_cases hi : i = k
-    · subst i; simp [hz]
-    · rw [ite_eq_right hi]; dsimp [d, f, a, path, sign]; split <;> split_ifs <;> norm_num
-  rw [eq]
-  calc
-    _ ≤ ∑ i : Fin n, |d i| := abs_sum_le_sum_abs ..
-    _ ≤ ∑ i : Fin n, if i = k then (0 : ℝ) else 2 := (sum_le_sum fun i _ ↦ le i)
-    _ = _ := by
-      have hh (i : Fin n) :
-        (if i = k then (0 : ℝ) else 2) = 2 - (if i = k then 2 else 0) := by
-        split <;> norm_num
-      simp_rw [hh]; rw [sum_sub_distrib]; simp; ring
+  have le (i : Fin n) : |d i| ≤ 2 := by
+    dsimp [d, f, a, path, sign]; split <;> split_ifs <;> norm_num
+  rw [eq, ← sum_erase univ hz]
+  refine (abs_sum_le_sum_abs ..).trans ((sum_le_card_nsmul _ _ 2 fun i _ ↦ le i).trans_eq ?_)
+  simp [Nat.cast_pred (NeZero.pos n)]; ring
 
 private lemma lscore (p : PMF (Strat n)) :
     chainScore (classicalCorrelation p) = ∑ s : Strat n, (p s).toReal * chainScore (detCorr s) := by
@@ -384,24 +341,10 @@ private def plus (n : ℕ) : Strat n :=
   (fun _ ↦ false, fun _ ↦ false)
 
 private lemma allplus : chainScore (classicalCorrelation (PMF.pure (plus n))) = 2 * n - 2 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   rw [lscore]
-  simp only [PMF.pure_apply, apply_ite ENNReal.toReal, ENNReal.toReal_one,
-    ENNReal.toReal_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-    ite_true]
-  unfold chainScore detCorr plus; let k : Fin n := ⟨n - 1, by have hn := NeZero.pos n; omega⟩
-  have he (i : Fin n) :
-    (1 + (if i.val + 1 < n then (1 : ℝ) else -1)) = 2 - (if i = k then 2 else 0) := by
-    by_cases hi : i = k
-    · subst i; dsimp [k]
-      split <;>
-        first
-        | omega
-        | norm_num
-    · rw [ite_eq_right hi,
-        ite_eq_left (by by_contra! hh; exact hi (Fin.ext (by dsimp [k]; omega)))]
-      norm_num
-  simp only [sign, Bool.false_eq_true, ite_false, one_mul, dite_eq_ite]
-  simp_rw [he]; rw [sum_sub_distrib]; simp; ring
+  simp [chainScore, detCorr, plus, sign, PMF.pure_apply, apply_ite ENNReal.toReal,
+    Fin.sum_univ_castSucc]; ring
 
 /-- **Sharp classical bound for the chained Bell score.** Allow any shared random choice of a
 pair of deterministic local sign assignments on the $n$ settings. The greatest absolute score is
@@ -506,10 +449,7 @@ private lemma attain : chainScore (corr epr (alice n) (bob n)) = 2 * n * cos (de
       unfold corr alice bob; rw [trace_meas]
       simp only [Fin.val_zero, Nat.cast_zero, mul_zero, zero_mul, zero_sub, Real.cos_neg]
       have eq : (2 * (i.val : ℝ) + 1) * delta n = π - delta n := by
-        nlinarith [show
-            (2 * (i.val : ℝ) + 1) * delta n = (2 * ((i.val : ℝ) + 1)) * delta n - delta n
-            by ring,
-          show 2 * ((i.val : ℝ) + 1) * delta n = π by rw [hl', hd]]
+        linear_combination 2 * delta n * hl' + hd
       rw [eq, Real.cos_pi_sub]; ring
   unfold chainScore; simp_rw [e, reg]; simp [nsmul_eq_mul]; ring
 
