@@ -9,4 +9,5 @@
 - [Is Coisometry](is-coisometry-2.md)
 - [Is Unitary Between iff is Isometry and is Coisometry](is-unitary-between-iff-is-isometry-and-i.md)
 - [Is Unitary Between iff mem unitary Group](is-unitary-between-iff-mem-unitary-group.md)
+- [Orthogonal left multiplication preserves quaternion denominators](rational-quaternion-left-multiplication.md)
 - [Exists unitary mul eq of isometry](exists-unitary-mul-eq-of-isometry.md)

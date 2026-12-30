@@ -12,16 +12,13 @@ have distinct matrices.
 
 ## Depends on
 
+- [Free monoid of finite words](../../../../GroupTheory/semigroups-and-monoids/free-monoids-and-words/free-monoid-of-finite-words.md)
 - [Unitary matrices](../../../../LinearAlgebra/matrix-algebra/unitary-between/is-unitary-between.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion gives a pair of rational quaternions that freely generate a semigroup under multiplication
-and a faithful representation of that semigroup by rational unitary $4 \times 4$ matrices.
+- [Two rational unit quaternions generate a free monoid](../../../../GroupTheory/semigroups-and-monoids/free-monoids-and-words/rational-quaternion-word-products.md)
+- [Orthogonal left multiplication preserves quaternion denominators](../../../../LinearAlgebra/matrix-algebra/unitary-between/rational-quaternion-left-multiplication.md)
 
 ## Sources
 
