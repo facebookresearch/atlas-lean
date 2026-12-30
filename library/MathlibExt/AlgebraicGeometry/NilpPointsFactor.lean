@@ -431,33 +431,11 @@ private noncomputable def baseHom : 𝒪 →+* Γ(M, ⊤) :=
 private noncomputable def toHom {B : Type} [CommRing B] (φ : Spec (CommRingCat.of B) ⟶ M) : Γ(M, ⊤) →+* B :=
   (Scheme.ΓSpecIso (CommRingCat.of B)).hom.hom.comp φ.appTop.hom
 
-private theorem ΓSpecIso_inv_hom_apply (R : Type) [CommRing R] (r : R) :
-    (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom ((Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom r) = r := by
-  change ((Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫ (Scheme.ΓSpecIso (CommRingCat.of R)).hom).hom r = r
-  rw [Iso.inv_hom_id]; rfl
-
-private theorem ΓSpecIso_hom_inv_apply (R : Type) [CommRing R] (r : Γ(Spec (CommRingCat.of R), ⊤)) :
-    (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom ((Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom r) = r := by
-  change ((Scheme.ΓSpecIso (CommRingCat.of R)).hom ≫ (Scheme.ΓSpecIso (CommRingCat.of R)).inv).hom r = r
-  rw [Iso.hom_inv_id]; rfl
-
-private theorem ΓSpecIso_nat_apply {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (r : Γ(Spec (CommRingCat.of R), ⊤)) :
-    (Scheme.ΓSpecIso (CommRingCat.of S)).hom.hom ((Spec.map (CommRingCat.ofHom f)).appTop.hom r) =
-      f ((Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom r) := by
-  have := Scheme.ΓSpecIso_naturality (CommRingCat.ofHom f)
-  have h := congrArg (fun g : Γ(Spec (CommRingCat.of R), ⊤) ⟶ CommRingCat.of S => g.hom r) this
-  simpa only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] using h
-
 private theorem toHom_comp_baseHom {B : Type} [CommRing B] [Algebra 𝒪 B] (φ : Spec (CommRingCat.of B) ⟶ M)
     (hφ : φ ≫ fM = Scheme.specOver B) : (toHom φ).comp (baseHom fM) = algebraMap 𝒪 B := by
-  apply RingHom.ext
-  intro o
-  show (Scheme.ΓSpecIso (CommRingCat.of B)).hom.hom (φ.appTop.hom (fM.appTop.hom ((Scheme.ΓSpecIso (CommRingCat.of 𝒪)).inv.hom o))) =
-    algebraMap 𝒪 B o
-  have h1 : φ.appTop.hom (fM.appTop.hom ((Scheme.ΓSpecIso (CommRingCat.of 𝒪)).inv.hom o)) =
-      (Scheme.specOver (𝒪 := 𝒪) B).appTop.hom ((Scheme.ΓSpecIso (CommRingCat.of 𝒪)).inv.hom o) := by
-    rw [← hφ, Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply]
-  rw [h1, Scheme.specOver, ΓSpecIso_nat_apply, ΓSpecIso_inv_hom_apply]
+  change ((Scheme.ΓSpecIso (.of 𝒪)).inv ≫ (φ ≫ fM).appTop ≫
+    (Scheme.ΓSpecIso (.of B)).hom).hom = _
+  rw [hφ, Scheme.specOver, Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc, CommRingCat.hom_ofHom]
 
 private noncomputable def ofHom [IsAffine M] {B : Type} [CommRing B] (ξ : Γ(M, ⊤) →+* B) : Spec (CommRingCat.of B) ⟶ M :=
   Spec.map (CommRingCat.ofHom ξ) ≫ M.isoSpec.inv
@@ -469,34 +447,16 @@ private theorem ofHom_toHom [IsAffine M] {B : Type} [CommRing B] (φ : Spec (Com
     Category.comp_id]
 
 private theorem toHom_ofHom [IsAffine M] {B : Type} [CommRing B] (ξ : Γ(M, ⊤) →+* B) : toHom (ofHom ξ) = ξ := by
-  unfold ofHom toHom
-  apply RingHom.ext
-  intro a
-  rw [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply, RingHom.comp_apply, ΓSpecIso_nat_apply]
-  congr 1
-  have h1 : M.isoSpec.hom.appTop = (Scheme.ΓSpecIso Γ(M, ⊤)).hom := by rw [Scheme.isoSpec_hom, Scheme.toSpecΓ_appTop]
-  have h2 : M.isoSpec.hom.appTop ≫ M.isoSpec.inv.appTop = 𝟙 _ := by
-    rw [← Scheme.Hom.comp_appTop, Iso.inv_hom_id]; simp
-  have h3 : M.isoSpec.inv.appTop ≫ (Scheme.ΓSpecIso Γ(M, ⊤)).hom = 𝟙 _ := by
-    rw [← h1, ← Scheme.Hom.comp_appTop, Iso.hom_inv_id]; simp
-  have := congrArg (fun g : Γ(M, ⊤) ⟶ Γ(M, ⊤) => g.hom a) h3
-  simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_id, RingHom.id_apply] at this
-  exact this
-
-private theorem isoSpec_inv_comp [IsAffine M] :
-    M.isoSpec.inv ≫ fM = Spec.map (CommRingCat.ofHom (baseHom fM)) := by
-  have h1 : fM = M.toSpecΓ ≫ Spec.map fM.appTop ≫ (Spec (CommRingCat.of 𝒪)).isoSpec.inv := by
-    rw [← Category.assoc, ← Scheme.toSpecΓ_naturality, Category.assoc, Scheme.toSpecΓ_isoSpec_inv, Category.comp_id]
-  have h2 : (Spec (CommRingCat.of 𝒪)).isoSpec.inv = Spec.map (Scheme.ΓSpecIso (CommRingCat.of 𝒪)).inv :=
-    Scheme.isoSpec_Spec_inv _
-  rw [Iso.inv_comp_eq, Scheme.isoSpec_hom]
-  conv_lhs => rw [h1]
-  rw [h2, ← Spec.map_comp, baseHom, CommRingCat.ofHom_comp, CommRingCat.ofHom_hom, CommRingCat.ofHom_hom]
+  have h := ofHom_toHom (ofHom ξ)
+  unfold ofHom at h
+  rw [cancel_mono] at h
+  exact congrArg CommRingCat.Hom.hom (Spec.map_injective h)
 
 private theorem ofHom_over [IsAffine M] {B : Type} [CommRing B] [Algebra 𝒪 B] (ξ : Γ(M, ⊤) →+* B)
     (hξ : ξ.comp (baseHom fM) = algebraMap 𝒪 B) : ofHom ξ ≫ fM = Scheme.specOver B := by
-  unfold ofHom
-  rw [Category.assoc, isoSpec_inv_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hξ]
+  rw [ofHom, Category.assoc, ← Scheme.isoSpec_inv_naturality, Scheme.isoSpec_Spec_inv,
+    ← Spec.map_comp, ← Spec.map_comp, Scheme.specOver, ← hξ, baseHom,
+    CommRingCat.ofHom_comp, CommRingCat.ofHom_comp, CommRingCat.ofHom_hom, CommRingCat.ofHom_hom]
 
 end Dictionary
 
@@ -522,16 +482,6 @@ private noncomputable def sectionsAction : MulSemiringAction G Γ(M, ⊤) where
 
 private theorem sectionsAction_smul (g : G) (a : Γ(M, ⊤)) :
     (letI := sectionsAction ρ; g • a) = (ρ g⁻¹).asIso.hom.appTop.hom a := rfl
-
-private theorem ofHom_comp_hom [IsAffine M] {B : Type} [CommRing B] (ξ : Γ(M, ⊤) →+* B) (h : M ⟶ M) :
-    ofHom ξ ≫ h = ofHom (ξ.comp h.appTop.hom) := by
-  unfold ofHom
-  have hnat : h = M.isoSpec.hom ≫ Spec.map h.appTop ≫ M.isoSpec.inv := by
-    rw [Scheme.isoSpec_hom, ← Category.assoc, ← Scheme.toSpecΓ_naturality, Category.assoc,
-      Scheme.toSpecΓ_isoSpec_inv, Category.comp_id]
-  conv_lhs => rw [hnat]
-  rw [Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc, ← Spec.map_comp, CommRingCat.ofHom_comp,
-    CommRingCat.ofHom_hom]
 
 end Action
 
@@ -736,8 +686,10 @@ private theorem tower_invariant (a : Γ(M, ⊤)) (ha : ∀ g : G, (ρ g).asIso.h
       (Scheme.pointsOver.mapHom fM fM (ρ g).asIso.hom (hover g)).app _ (canPt fM a n) := by
     apply Subtype.ext
     show Spec.map (CommRingCat.ofHom gbar.toRingHom) ≫ ofHom (Ideal.Quotient.mk _) = ofHom (Ideal.Quotient.mk _) ≫ (ρ g).asIso.hom
-    rw [specMap_comp_ofHom, ofHom_comp_hom]
-    congr 1
+    unfold ofHom
+    rw [Category.assoc, ← Scheme.isoSpec_inv_naturality, ← Spec.map_comp_assoc,
+      ← Spec.map_comp_assoc]
+    rfl
   have hz : (Scheme.pointsOver t).map (CommAlgCat.ofHom gbar) (u _ (hBn n) (canPt fM a n)) =
       u _ (hBn n) (canPt fM a n) := by
     rw [← hu_nat _ _ (hBn n) (hBn n) (CommAlgCat.ofHom gbar) (canPt fM a n), hpt]

@@ -1128,19 +1128,6 @@ section lift
 
 variable (t : W) (e : ℕ)
 
-private theorem specMap_cancel {R K : Type u2} [CommRing R] [CommRing K] [Algebra R K]
-    (hinj : Function.Injective (algebraMap R K))
-    {B : CommRingCat.{u2}} {f g : Spec (CommRingCat.of R) ⟶ Spec B}
-    (h : Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ f =
-      Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ g) : f = g := by
-  obtain ⟨f, rfl⟩ := Spec.map_surjective f
-  obtain ⟨g, rfl⟩ := Spec.map_surjective g
-  rw [← Spec.map_comp, ← Spec.map_comp] at h
-  have h' := Spec.map_injective h
-  congr 1
-  ext x
-  exact hinj (congrArg (fun k : B ⟶ CommRingCat.of K => k.hom x) h')
-
 private theorem hasLift_of (S : ValuativeCommSq (Resolution.toCrossing t e)) (i j : Fin e)
     (φ : CrossingQuotient W t →+* S.K)
     (hφ : Spec.map (CommRingCat.ofHom φ) ≫ Resolution.ι t e i = S.i₁)
@@ -1152,7 +1139,8 @@ private theorem hasLift_of (S : ValuativeCommSq (Resolution.toCrossing t e)) (i 
       Spec.map (CommRingCat.ofHom φ') ≫ Resolution.ι t e j = S.i₁ := by
     rw [← Category.assoc, ← specMap_ofHom_comp, hglue, hφ]
   refine CommSq.HasLift.mk' ⟨Spec.map (CommRingCat.ofHom φ') ≫ Resolution.ι t e j, fac_left, ?_⟩
-  apply specMap_cancel (IsFractionRing.injective S.R S.K)
+  refine eq_of_SpecMap_comp_eq_of_isAffineOpen (CommRingCat.ofHom (algebraMap S.R S.K))
+    (IsFractionRing.injective S.R S.K) ⊤ (isAffineOpen_top _) (by simp) (by simp) ?_
   rw [← Category.assoc, fac_left]
   exact S.commSq.w
 
