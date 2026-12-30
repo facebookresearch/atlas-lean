@@ -198,17 +198,6 @@ private theorem tsum_A_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
   rw [h3] at h2
   exact h2
 
-/-- The `B` series is summable. -/
-private theorem summable_B {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
-    (hratio : ∀ n, |(b n : ℝ) ^ 2 / b (n + 1) - 1| ≤ 1 / 3) (n : ℕ)
-    (hn : (15 : ℝ) ≤ b n) :
-    Summable (fun j => (b n : ℝ) ^ 2 / b (n + 2 + j)) := by
-  obtain ⟨hq2lt, -, -⟩ := qfacts hpos n hn
-  exact (summable_and_tsum_le_of_le_geometric
-    (c := (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
-    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt (fun j => by positivity)
-    (fun j => (termB_le hpos hratio n hn j).trans_eq (by rw [pow_add, pow_mul]; ring))).1
-
 /-- Bound on the `B` series: `B ≤ (512 / 189) / aₙ ^ 2`. -/
 private theorem tsum_B_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hratio : ∀ n, |(b n : ℝ) ^ 2 / b (n + 1) - 1| ≤ 1 / 3) (n : ℕ)

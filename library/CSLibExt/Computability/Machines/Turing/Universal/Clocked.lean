@@ -392,13 +392,6 @@ private theorem addU_nil (n : ℕ) (S : ∀ j, List (Γ j)) : addU ([] : List (�
 /-- The empty list of targets has no duplicate keys. -/
 private theorem nodup_nil : ([] : List (Σ j, Γ j)).NodupKeys := List.nodupKeys_nil
 
-/-- The cells of a list: the units of its first cell, then the rest. -/
-private theorem cells_eq (l : List ℕ) :
-    cells l = cnt true l.headI ++ (if l = [] then [] else false :: cells l.tail) := by
-  cases l with
-  | nil => rfl
-  | cons a l => simp [cells, cell]
-
 /-- Units read as `true` bits. -/
 private theorem isBitBlock_cnt (n : ℕ) : IsBitBlock dU (cnt true n) (cnt true n) := by
   simp [IsBitBlock, dU]

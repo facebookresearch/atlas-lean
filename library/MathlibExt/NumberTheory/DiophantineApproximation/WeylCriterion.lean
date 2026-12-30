@@ -235,22 +235,6 @@ private lemma wc_maps (x : ℕ → ℝ) (M N : ℕ) (hM : 1 ≤ M) :
         mul_lt_mul_of_pos_left hy1 hMpos
     _ = ((M : ℕ) : ℝ) := mul_one _
 
-/-- The cell counts add up to `N`. -/
-private lemma wc_cells_sum (x : ℕ → ℝ) (M N : ℕ) (hM : 1 ≤ M) :
-    ∑ k ∈ Finset.range M,
-      wcCnt x ((k : ℝ) / (M : ℝ)) (((k : ℝ) + 1) / (M : ℝ)) N = N := by
-  have hmapsSet : ((Finset.range N : Set ℕ)).MapsTo
-      (fun n => ⌊(M : ℝ) * Int.fract (x n)⌋₊) (Finset.range M) :=
-    fun n hn => Finset.mem_coe.mpr (wc_maps x M N hM n (Finset.mem_coe.mp hn))
-  calc ∑ k ∈ Finset.range M,
-          wcCnt x ((k : ℝ) / (M : ℝ)) (((k : ℝ) + 1) / (M : ℝ)) N
-      = ∑ k ∈ Finset.range M, (Finset.filter
-          (fun n => ⌊(M : ℝ) * Int.fract (x n)⌋₊ = k) (Finset.range N)).card :=
-        Finset.sum_congr rfl (fun k _ => (wc_fibre_eq x M N k hM).symm)
-    _ = (Finset.range N).card :=
-        (Finset.card_eq_sum_card_fiberwise hmapsSet).symm
-    _ = N := Finset.card_range N
-
 /-- Approximation of the exponential sum by cell contributions. -/
 private lemma wc_cells_approx (x : ℕ → ℝ) (h : ℤ) (M N : ℕ) (hM : 1 ≤ M) :
     ‖∑ n ∈ Finset.range N, wcE h (x n) -

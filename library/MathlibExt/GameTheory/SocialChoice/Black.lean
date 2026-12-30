@@ -426,11 +426,6 @@ private theorem bordaScore_bordaP_one : bordaScore bordaP 1 = 7 := by
   rw [bordaScore_unfold, Fin.sum_univ_five, bordaP_zero, bordaP_one, bordaP_two,
     bordaP_three, bordaP_four, filterCard_012_1, filterCard_102_1]
 
-/-- Borda score computation for `bordaP` (helper for C6). -/
-private theorem bordaScore_bordaP_two : bordaScore bordaP 2 = 0 := by
-  rw [bordaScore_unfold, Fin.sum_univ_five, bordaP_zero, bordaP_one, bordaP_two,
-    bordaP_three, bordaP_four, filterCard_012_2, filterCard_102_2]
-
 /-- Borda score computation for `bordaQ` (helper for C6). -/
 private theorem bordaScore_bordaQ_zero : bordaScore bordaQ 0 = 6 := by
   rw [bordaScore_unfold, Fin.sum_univ_five, bordaQ_zero, bordaQ_one, bordaQ_two,
