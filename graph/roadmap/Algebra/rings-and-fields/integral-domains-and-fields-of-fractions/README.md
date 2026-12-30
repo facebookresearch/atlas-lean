@@ -9,6 +9,7 @@ Which factors can be cancelled in a ring? How does the characteristic constrain 
 - [A positive characteristic of an integral domain is prime](characteristic-of-an-integral-domain.md)
 - [Which integer residue classes are units?](units-in-integer-residue-rings.md)
 - [Prime moduli characterize integer residue fields and domains](integer-residue-fields-and-domains.md)
+- [A ring with identity and a prime number of elements is isomorphic to the integers modulo that prime](rings-of-prime-order.md)
 - [Fraction classes of an integral domain form a field](fraction-classes-form-a-field.md)
 - [The canonical map into the field of fractions is injective](embedding-in-the-fraction-field.md)
 - [Every element of the fraction field is a quotient of embedded elements](quotients-of-embedded-domain-elements.md)
