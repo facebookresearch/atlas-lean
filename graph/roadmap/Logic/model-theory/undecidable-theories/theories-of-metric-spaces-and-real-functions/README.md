@@ -9,6 +9,8 @@ Theories of metric and normed spaces, of continuous or monotone real functions a
 - [Coding sets of natural numbers by real numbers through ternary expansions](ternary-coding-of-sets-of-naturals-by-reals.md)
 - [Translating second-order arithmetic into a language for the real numbers](translating-second-order-arithmetic-into-a-language-of-the-reals.md)
 - [Defining the natural numbers over the real field reduces second-order arithmetic](definable-naturals-reduce-second-order-arithmetic.md)
+- [A sentence saying that a formula defines the multiplication of real numbers](sentence-saying-a-formula-defines-real-multiplication.md)
+- [Multiplication can be unnested in first-order formulas](unnesting-multiplication-in-first-order-formulas.md)
 - [An additive variant of the reduction of second-order arithmetic](additive-definability-reduces-second-order-arithmetic.md)
 - [Second-order arithmetic reduces to the metric-space theory MS](second-order-arithmetic-reduces-to-metric-space-theory.md)
 - [A plane metric space in which the natural numbers and multiplication are additively definable](plane-metric-space-defining-naturals-and-multiplication.md)
