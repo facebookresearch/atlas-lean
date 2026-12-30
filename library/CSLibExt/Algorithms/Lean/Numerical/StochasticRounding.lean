@@ -16,8 +16,8 @@ public import Mathlib.Probability.Distributions.Bernoulli
 The one-step law rounds a real input to its two neighboring representable values, with
 probabilities proportional to the distances to the opposite endpoints. We allow any set
 of representable values for which these neighbors exist; existence is part of the input.
-The law is a point mass when the input is already representable. It does not specify a
-joint law for a sequence of rounding operations.
+The law is a point mass when the input is already representable, and its mean is always the
+input. It does not specify a joint law for a sequence of rounding operations.
 
 See Connolly, Higham and Mary, *Stochastic rounding and its probabilistic backward error
 analysis*, SIAM J. Sci. Comput. 43(1) (2021), A566–A585, §1, equation (1.2).
@@ -80,6 +80,68 @@ public theorem law_eq_dirac_of_mem (b : Neighbors F x) (hx : x ∈ F) : b.law = 
   have hl : b.lower = x := le_antisymm b.lower_spec.1.2 (b.lower_spec.2 ⟨hx, le_rfl⟩)
   have hu : b.upper = x := le_antisymm (b.upper_spec.2 ⟨hx, le_rfl⟩) b.upper_spec.1.2
   rw [law_eq_bernoulli, hl, hu, bernoulliMeasure_self_eq_dirac]
+
+/-- **Stochastic rounding is unbiased.** Let $F$ be a set of real numbers and $x$ a real number
+such that $F$ has a largest member $\lfloor x \rfloor$ at most $x$ and a smallest member
+$\lceil x \rceil$ at least $x$. Then the value $\mathrm{fl}(x)$ given by proportional stochastic
+rounding has mean $x$, and if $x \ne 0$ its relative error $(\mathrm{fl}(x) - x)/x$ has mean zero.
+
+If $x \notin F$, rounding to $\lceil x \rceil$ or $\lfloor x \rfloor$ with probability $1/2$ each
+has mean $(\lceil x \rceil + \lfloor x \rfloor)/2$ instead. This is not the input in general: there
+is then a real number $z \notin F$, for which $F$ also has a largest member at most $z$ and a
+smallest member at least $z$, whose rounded value under this second law has mean different from $z$.
+
+Source: M. P. Connolly, N. J. Higham and T. Mary, *Stochastic rounding and its probabilistic
+backward error analysis*, SIAM J. Sci. Comput. 43(1) (2021), A566–A585; MIMS EPrint 2020.12,
+https://eprints.maths.manchester.ac.uk/2763/1/paper.pdf, Section 4.1, Lemma 4.4 and the remark
+after it on mode 1, the second law above, for $x$ in the range of the floating-point numbers $F$
+(not read; unverified). The general set $F$ and the existence of $z$ are derived here. -/
+public theorem law_unbiased (b : Neighbors F x) :
+    ∫ y, y ∂b.law = x ∧
+      (x ≠ 0 → ∫ y, (y - x) / x ∂b.law = 0) ∧
+      (x ∉ F →
+        ∫ y, y ∂bernoulliMeasure b.upper b.lower ⟨1 / 2, by norm_num⟩ =
+            (b.upper + b.lower) / 2 ∧
+          ∃ (z : ℝ) (c : Neighbors F z), z ∉ F ∧
+            ∫ y, y ∂bernoulliMeasure c.upper c.lower ⟨1 / 2, by norm_num⟩ ≠ z) := by
+  have hl : b.lower ≤ x := b.lower_spec.1.2
+  have hu : x ≤ b.upper := b.upper_spec.1.2
+  have hmean : (b.probabilityUp : ℝ) * b.upper + (1 - b.probabilityUp) * b.lower = x := by
+    rcases (hl.trans hu).lt_or_eq with h | h
+    · rw [b.probabilityUp_eq h]
+      field_simp [(sub_pos.mpr h).ne']
+      ring
+    · rw [← h]
+      linarith
+  have hhalf (z : ℝ) (c : Neighbors F z) :
+      ∫ y, y ∂bernoulliMeasure c.upper c.lower ⟨1 / 2, by norm_num⟩ =
+        (c.upper + c.lower) / 2 := by
+    rw [integral_bernoulliMeasure]
+    simp only [smul_eq_mul]
+    ring
+  refine ⟨?_, fun hx => ?_, fun hx => ⟨hhalf x b, ?_⟩⟩
+  · rw [law_eq_bernoulli, integral_bernoulliMeasure, smul_eq_mul, smul_eq_mul, hmean]
+  · rw [law_eq_bernoulli, integral_bernoulliMeasure, smul_eq_mul, smul_eq_mul]
+    field_simp
+    linarith
+  · have hl' : b.lower < x := hl.lt_of_ne fun h => hx (h ▸ b.lower_spec.1.1)
+    have hgap (y : ℝ) (hy : y ∈ F) : y ≤ b.lower ∨ b.upper ≤ y :=
+      (le_total y x).imp (fun h => b.lower_spec.2 ⟨hy, h⟩) fun h => b.upper_spec.2 ⟨hy, h⟩
+    -- A quarter of the way up the gap the neighbors are the same, but `z` is not their midpoint.
+    obtain ⟨z, hz⟩ : ∃ z, z = (3 * b.lower + b.upper) / 4 := ⟨_, rfl⟩
+    have hlz : b.lower < z := by linarith
+    have hzu : z < b.upper := by linarith
+    let c : Neighbors F z :=
+      { lower := b.lower
+        upper := b.upper
+        lower_spec := ⟨⟨b.lower_spec.1.1, hlz.le⟩, fun y hy =>
+          (hgap y hy.1).resolve_right (hy.2.trans_lt hzu).not_ge⟩
+        upper_spec := ⟨⟨b.upper_spec.1.1, hzu.le⟩, fun y hy =>
+          (hgap y hy.1).resolve_left (hlz.trans_le hy.2).not_ge⟩ }
+    refine ⟨z, c, fun h => (hgap z h).elim hlz.not_ge hzu.not_ge, ?_⟩
+    rw [hhalf z c]
+    change (b.upper + b.lower) / 2 ≠ z
+    linarith
 
 end Neighbors
 end Cslib.Algorithms.Lean.Numerical.StochasticRounding

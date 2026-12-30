@@ -68,6 +68,21 @@ example : ∀ᵐ y ∂carryNeighbors.law, ∃ δ : ℝ, |δ| ≤ 1 / 4 ∧ y = (
   norm_num at h ⊢
   exact h
 
+private theorem carry_notMem : (-113 / 64 : ℝ) ∉ format := by
+  intro h
+  obtain ⟨k, hk⟩ := format_grid h
+  have hk' : (16 * k : ℝ) = -113 := by linarith
+  have hk₁ : 16 * k = -113 := by exact_mod_cast hk'
+  omega
+
+-- In a floating-point format the proportional law has mean $x$; equal probabilities do not.
+example : ∫ y, y ∂carryNeighbors.law = -113 / 64 ∧
+    ∫ y, (y - -113 / 64) / (-113 / 64) ∂carryNeighbors.law = 0 ∧
+    ∫ y : ℝ, y ∂bernoulliMeasure (-7 / 4) (-2) ⟨1 / 2, by norm_num⟩ = -15 / 8 := by
+  obtain ⟨hmean, herr, hhalf⟩ := carryNeighbors.law_unbiased
+  refine ⟨hmean, herr (by norm_num), (hhalf carry_notMem).1.trans ?_⟩
+  norm_num [carryNeighbors]
+
 private theorem maxFinite_mem : (-7 / 2 : ℝ) ∈ format :=
   ⟨-7, -1, by norm_num, by norm_num, le_rfl, by norm_num⟩
 
@@ -154,5 +169,17 @@ example : ∃ b : Neighbors format (1 / 8), b.lower = 0 ∧ b.upper = 1 / 4 ∧
   · rw [b.law_eq_bernoulli, hl, hu,
       bernoulliMeasure_real_apply_of_mem_of_notMem _ (measurableSet_singleton _) (by simp)
         (by norm_num), hprob]
+
+-- Every bounded binary format of precision at least two has inputs at which rounding to either
+-- neighbor with probability $1/2$ is biased.
+example {p : ℕ} {qmin qmax : ℤ} (hp : 2 ≤ p) (hq : qmin ≤ qmax) :
+    ∃ (z : ℝ) (c : Neighbors {y : ℝ | IsFloatIn p qmin qmax y} z),
+      ¬ IsFloatIn p qmin qmax z ∧
+        ∫ y, y ∂bernoulliMeasure c.upper c.lower ⟨1 / 2, by norm_num⟩ ≠ z := by
+  obtain ⟨-, b, hl, -⟩ := exists_subnormal_midpoint_neighbors hp hq
+  refine (b.law_unbiased.2.2 fun h => ?_).2
+  have hle := b.lower_spec.2 ⟨h, le_rfl⟩
+  rw [hl] at hle
+  exact hle.not_gt (half_pos (two_zpow_pos qmin))
 
 end Cslib.Algorithms.Lean.Numerical.StochasticRounding
