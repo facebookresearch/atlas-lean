@@ -28,18 +28,6 @@ For `1 ≤ d` and `d + 1 ≤ n`,
 
 open Finset Nat
 
-private lemma neg_one_pow_sub_aux {n k : ℕ} (hk : k ≤ n) :
-    (-1 : ℤ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
-  have h := pow_add (-1 : ℤ) (n - k) k
-  rw [Nat.sub_add_cancel hk] at h
-  have hsq : ((-1 : ℤ) ^ k) * ((-1) ^ k) = 1 := by
-    rw [← pow_add]
-    exact Even.neg_one_pow ⟨k, by omega⟩
-  calc (-1 : ℤ) ^ (n - k)
-      = (-1) ^ (n - k) * (((-1) ^ k) * ((-1) ^ k)) := by rw [hsq, mul_one]
-    _ = ((-1) ^ (n - k) * (-1) ^ k) * (-1) ^ k := by ring
-    _ = (-1) ^ n * (-1) ^ k := by rw [h]
-
 namespace Nat
 
 /-- For `1 ≤ d` and `d + 1 ≤ n`,
@@ -47,87 +35,37 @@ namespace Nat
 theorem sum_range_neg_one_pow_mul_choose_mul_min (d n : ℕ) (hd : 1 ≤ d) (hn : d + 1 ≤ n) :
     ∑ k ∈ Finset.range (n + 1), ((-1 : ℤ) ^ (n - k) * ↑(n.choose k) * ↑(min k d)) =
     (-1 : ℤ) ^ (n - d) * ↑((n - 2).choose (d - 1)) := by
-  have hdn : d ≤ n := by omega
-  have hn2 : 2 ≤ n := by omega
-  have hn0 : 0 < n := by omega
-  have hfactor : ∀ k ∈ Finset.range (n + 1),
-      (-1 : ℤ) ^ (n - k) * ↑(n.choose k) * ↑(min k d) =
-      (-1 : ℤ) ^ n * ((-1) ^ k * ↑(n.choose k) * ↑(min k d)) := by
-    intro k hk
-    rw [Finset.mem_range] at hk
-    rw [neg_one_pow_sub_aux (by omega : k ≤ n)]
-    ring
-  rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum, neg_one_pow_sub_aux hdn]
-  rw [show (-1 : ℤ) ^ n * (-1) ^ d * ↑((n - 2).choose (d - 1)) =
-    (-1 : ℤ) ^ n * ((-1) ^ d * ↑((n - 2).choose (d - 1))) from by ring]
-  congr 1
-  have hsplit : n + 1 = (d + 1) + (n - d) := by omega
-  rw [hsplit, Finset.sum_range_add]
-  have hmin1 : ∀ k ∈ Finset.range (d + 1),
-      (-1 : ℤ) ^ k * ↑(n.choose k) * ↑(min k d) =
-      (-1 : ℤ) ^ k * ↑(n.choose k) * ↑k := by
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have : min k d = k := Nat.min_eq_left (by omega)
-    rw [this]
-  have hmin2 : ∀ k ∈ Finset.range (n - d),
-      (-1 : ℤ) ^ (d + 1 + k) * ↑(n.choose (d + 1 + k)) * ↑(min (d + 1 + k) d) =
-      ↑d * ((-1 : ℤ) ^ (d + 1 + k) * ↑(n.choose (d + 1 + k))) := by
-    intro k _
-    have : min (d + 1 + k) d = d := Nat.min_eq_right (by omega)
-    rw [this]; ring
-  rw [Finset.sum_congr rfl hmin1, Finset.sum_congr rfl hmin2, ← Finset.mul_sum]
-  have hfull : ∑ k ∈ Finset.range (n + 1), ((-1 : ℤ) ^ k * ↑(n.choose k)) = 0 :=
-    Int.alternating_sum_range_choose_of_ne (by omega)
-  have hreindex : ∑ k ∈ Finset.range (n - d), ((-1 : ℤ) ^ (d + 1 + k) * ↑(n.choose (d + 1 + k))) =
-      -(∑ k ∈ Finset.range (d + 1), ((-1 : ℤ) ^ k * ↑(n.choose k))) := by
-    have hsplit2 : ∑ k ∈ Finset.range (n + 1), ((-1 : ℤ) ^ k * ↑(n.choose k)) =
-        ∑ k ∈ Finset.range (d + 1), ((-1 : ℤ) ^ k * ↑(n.choose k)) +
-        ∑ k ∈ Finset.range (n - d), ((-1 : ℤ) ^ (d + 1 + k) * ↑(n.choose (d + 1 + k))) := by
-      conv_lhs => rw [hsplit]
-      rw [Finset.sum_range_add]
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' (show 2 ≤ n by omega)
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hd
+  have hsign {k : ℕ} (hk : k ≤ n + 2) : (-1 : ℤ) ^ (n + 2 - k) = (-1) ^ n * (-1) ^ k := by
+    rw [← pow_add, neg_one_pow_congr]
+    grind
+  -- Raising the truncation level from `e` to `e + 1` subtracts a partial alternating sum.
+  have hstep {e : ℕ} (he : e ≤ n + 1) :
+      ∑ k ∈ range (n + 3), (-1 : ℤ) ^ k * (n + 2).choose k * (min k (e + 1) : ℕ) =
+        ∑ k ∈ range (n + 3), (-1 : ℤ) ^ k * (n + 2).choose k * (min k e : ℕ) -
+          (-1) ^ e * (n + 1).choose e := by
+    have h : ∑ k ∈ range (e + 1), (-1 : ℤ) ^ k * (n + 2).choose k = ∑ k ∈ range (n + 3),
+        (-1 : ℤ) ^ k * (n + 2).choose k * ((min k e : ℕ) + 1 - (min k (e + 1) : ℕ)) :=
+      sum_subset_zero_on_sdiff (by grind) (by grind) (by grind)
+    simp only [mul_sub, mul_add, sum_sub_distrib, sum_add_distrib, mul_one,
+      Int.alternating_sum_range_choose_eq_choose,
+      Int.alternating_sum_range_choose_of_ne (n + 1).succ_ne_zero] at h
     linarith
-  have hpartial : ∑ k ∈ Finset.range (d + 1), ((-1 : ℤ) ^ k * ↑(n.choose k)) =
-      (-1) ^ d * ↑((n - 1).choose d) := by
-    have hn1 : n = n - 1 + 1 := by omega
-    conv_lhs => arg 2; ext k; rw [hn1]
-    exact Int.alternating_sum_range_choose_eq_choose
-  rw [hreindex, hpartial]
-  rw [Finset.sum_range_succ']
-  simp only [Nat.cast_zero, mul_zero]
-  have habsorb : ∀ k ∈ Finset.range d,
-      ((-1 : ℤ) ^ (k + 1) * ↑(n.choose (k + 1)) * ↑(k + 1)) =
-      -(↑n * ((-1 : ℤ) ^ k * ↑((n - 1).choose k))) := by
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have h := Nat.add_one_mul_choose_eq (n - 1) k
-    have hn' : n - 1 + 1 = n := by omega
-    rw [hn'] at h
-    have hnat' : (↑(n.choose (k + 1)) : ℤ) * ↑(k + 1) = ↑n * ↑((n - 1).choose k) := by
-      exact_mod_cast h.symm
-    linear_combination -((-1 : ℤ) ^ k * hnat')
-  rw [Finset.sum_congr rfl habsorb, Finset.sum_neg_distrib, ← Finset.mul_sum]
-  have hpartial2 : ∑ k ∈ Finset.range d, ((-1 : ℤ) ^ k * ↑((n - 1).choose k)) =
-      (-1) ^ (d - 1) * ↑((n - 2).choose (d - 1)) := by
-    have hd1 : d = d - 1 + 1 := by omega
-    have hn2' : n - 1 = (n - 2) + 1 := by omega
-    conv_lhs => rw [hd1]; arg 2; ext k; rw [hn2']
-    exact Int.alternating_sum_range_choose_eq_choose
-  rw [hpartial2]
-  have habsorb2 : (↑d : ℤ) * ↑((n - 1).choose d) = ↑(n - 1) * ↑((n - 2).choose (d - 1)) := by
-    have h := Nat.add_one_mul_choose_eq (n - 2) (d - 1)
-    have hn3 : n - 2 + 1 = n - 1 := by omega
-    have hd2 : d - 1 + 1 = d := by omega
-    rw [hn3, hd2] at h
-    have hnat : (n - 1).choose d * d = (n - 1) * (n - 2).choose (d - 1) := h.symm
-    exact_mod_cast (show d * (n - 1).choose d = (n - 1) * (n - 2).choose (d - 1) from by linarith)
-  have hpow : (-1 : ℤ) ^ (d - 1) = -((-1) ^ d) := by
-    have hd1 : d = d - 1 + 1 := by omega
-    conv_rhs => rw [hd1, pow_succ]
-    ring
-  rw [hpow]
-  have hn1_cast : (↑(n - 1) : ℤ) = ↑n - 1 := by omega
-  linear_combination -((-1 : ℤ) ^ d * (↑((n - 2).choose (d - 1)) : ℤ)) * hn1_cast -
-    (-1 : ℤ) ^ d * habsorb2
+  have key : ∑ k ∈ range (n + 3), (-1 : ℤ) ^ k * (n + 2).choose k * (min k (d + 1) : ℕ) =
+      -((-1) ^ d * n.choose d) := by
+    induction d with
+    | zero => rw [hstep (by omega)]; simp
+    | succ d ih =>
+      rw [hstep (by omega), ih (by omega) (by omega), Nat.choose_succ_succ]
+      push_cast
+      ring
+  calc
+    _ = ∑ k ∈ range (n + 3),
+        (-1 : ℤ) ^ n * ((-1) ^ k * (n + 2).choose k * (min k (d + 1) : ℕ)) :=
+      sum_congr rfl fun k hk ↦ by rw [hsign (by grind)]; ring
+    _ = _ := by
+      rw [← mul_sum, hsign (by omega), Nat.add_sub_cancel, Nat.add_sub_cancel]
+      linear_combination (-1 : ℤ) ^ n * key
 
 end Nat
