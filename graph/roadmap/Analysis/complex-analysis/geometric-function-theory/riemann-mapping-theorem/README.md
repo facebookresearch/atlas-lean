@@ -7,6 +7,8 @@
 - [Connectedness of the spherical complement and exterior winding of plane cycles](the-spherical-complement-and-exterior-winding-of-plane-cycles.md)
 - [Open unit disc](unit-disk.md)
 - [A punctured-disc coordinate outside two tangent closed discs](a-punctured-disc-coordinate-outside-two-tangent-closed-discs.md)
+- [Inversion maps the complement of two tangent closed discs onto a punctured strip](inversion-of-the-complement-of-two-tangent-closed-discs.md)
+- [The scaled exponential maps a horizontal strip bijectively onto the right half-plane](exponential-of-a-horizontal-strip-onto-the-right-half-plane.md)
 - [Admissible maps into the unit disc](admissible-family.md)
 - [Recovering a domain from two conformal-radius traces](recovering-a-domain-from-two-conformal-radius-traces.md)
 - [Conformal radius of a radially perturbed disk](conformal-radius-of-a-radially-perturbed-disk.md)
