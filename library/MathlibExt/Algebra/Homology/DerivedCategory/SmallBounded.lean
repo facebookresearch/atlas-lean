@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.ObjectProperty.Small
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+import MathlibExt.Algebra.Homology.DerivedCategory.BoundedDevissage
 import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
 
 /-!
@@ -64,26 +65,6 @@ private theorem smallExtension [LocallySmall.{w} (DerivedCategory A)]
   refine ⟨mid i, ⟨i⟩, ⟨Triangle.π₂.mapIso (isoTriangleOfIso₁₃ _ _ hd (hmid i) e e' ?_)⟩⟩
   exact (e'.hom_inv_id_assoc _).symm
 
-open HomologySequence
-
-private theorem lowIso (T : Triangle (DerivedCategory A)) (ht : T ∈ distTriang _)
-    (n : ℤ) [T.obj₃.IsGE n] (i : ℤ) (hi : i < n) : IsIso ((homologyFunctor A i).map T.mor₁) := by
-  have : Mono ((homologyFunctor A i).map T.mor₁) :=
-    (mono_homologyMap_mor₁_iff T ht (i-1) i).2 <|
-      (isZero_of_isGE _ n (i-1) (by omega)).eq_of_src _ _
-  have : Epi ((homologyFunctor A i).map T.mor₁) :=
-    (epi_homologyMap_mor₁_iff T ht i).2 <| (isZero_of_isGE _ n i hi).eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
-private theorem highIso (T : Triangle (DerivedCategory A)) (ht : T ∈ distTriang _)
-    (n : ℤ) [T.obj₁.IsLE n] (i : ℤ) (hi : n < i) : IsIso ((homologyFunctor A i).map T.mor₂) := by
-  have : Mono ((homologyFunctor A i).map T.mor₂) :=
-    (mono_homologyMap_mor₂_iff T ht i).2 <| (isZero_of_isLE _ n i hi).eq_of_src _ _
-  have : Epi ((homologyFunctor A i).map T.mor₂) :=
-    (epi_homologyMap_mor₂_iff T ht i (i+1)).2 <|
-      (isZero_of_isLE _ n (i+1) (by omega)).eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
 private def interval (P : ObjectProperty A) (a b : ℤ) : ObjectProperty (DerivedCategory A) :=
   fun X => X.IsGE a ∧ X.IsLE b ∧ ∀ i : ℤ, a ≤ i → i ≤ b → P ((homologyFunctor A i).obj X)
 
@@ -101,11 +82,12 @@ private theorem interval_succ (P : ObjectProperty A) [P.IsClosedUnderIsomorphism
   obtain ⟨L, H, hl, hh, f, g, d, hd⟩ := TStructure.t.exists_triangle X b (b + 1) rfl
   have hl' : L.IsLE b := ⟨hl⟩
   have hh' : H.IsGE (b + 1) := ⟨hh⟩
-  have : (Triangle.mk f g d).obj₃.IsGE (b + 1) := hh'
-  have : (Triangle.mk f g d).obj₁.IsLE b := hl'
   have lo (i : ℤ) (hi : i ≤ b) : IsIso ((homologyFunctor A i).map f) :=
-    lowIso _ hd (b + 1) i (by omega)
-  have hi (i : ℤ) (hi : b < i) : IsIso ((homologyFunctor A i).map g) := highIso _ hd b i hi
+    MathlibExt.BoundedDevissage.isIso_homology₁ hd i (isZero_of_isGE H (b + 1) i (by omega))
+      (isZero_of_isGE H (b + 1) (i - 1) (by omega))
+  have hi (i : ℤ) (hi : b < i) : IsIso ((homologyFunctor A i).map g) :=
+    MathlibExt.BoundedDevissage.isIso_homology₂ hd i (isZero_of_isLE L b i hi)
+      (isZero_of_isLE L b (i + 1) (by omega))
   refine ⟨L, H, f, g, d, hd, ⟨?_, hl', ?_⟩, hh', ?_, ?_⟩
   · rw [isGE_iff]
     intro i hi

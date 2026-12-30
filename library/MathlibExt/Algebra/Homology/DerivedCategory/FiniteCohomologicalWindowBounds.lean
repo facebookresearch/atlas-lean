@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Algebra.Homology.DerivedCategory.FiniteCohomologicalWindowMaps
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+import MathlibExt.Algebra.Homology.DerivedCategory.BoundedDevissage
 
 /-!
 # Structural bounds make both maps of the finite-window cospan invertible
@@ -31,28 +32,6 @@ namespace DerivedCategory.FiniteWindow
 variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
   {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
 
-private theorem first_map_isIso (Δ : Triangle (DerivedCategory D)) (hΔ : Δ ∈ distTriang _)
-    (n : ℤ) (h₀ : IsZero ((homologyFunctor D n).obj Δ.obj₃))
-    (hPrev : IsZero ((homologyFunctor D (n - 1)).obj Δ.obj₃)) :
-    IsIso ((homologyFunctor D n).map Δ.mor₁) := by
-  letI : Epi ((homologyFunctor D n).map Δ.mor₁) :=
-    (HomologySequence.epi_homologyMap_mor₁_iff Δ hΔ n).mpr (h₀.eq_of_tgt _ _)
-  letI : Mono ((homologyFunctor D n).map Δ.mor₁) :=
-    (HomologySequence.mono_homologyMap_mor₁_iff Δ hΔ (n - 1) n (by omega)).mpr
-      (hPrev.eq_of_src _ _)
-  exact isIso_of_mono_of_epi _
-
-private theorem second_map_isIso (Δ : Triangle (DerivedCategory D)) (hΔ : Δ ∈ distTriang _)
-    (n : ℤ) (h₀ : IsZero ((homologyFunctor D n).obj Δ.obj₁))
-    (hNext : IsZero ((homologyFunctor D (n + 1)).obj Δ.obj₁)) :
-    IsIso ((homologyFunctor D n).map Δ.mor₂) := by
-  letI : Mono ((homologyFunctor D n).map Δ.mor₂) :=
-    (HomologySequence.mono_homologyMap_mor₂_iff Δ hΔ n).mpr (h₀.eq_of_src _ _)
-  letI : Epi ((homologyFunctor D n).map Δ.mor₂) :=
-    (HomologySequence.epi_homologyMap_mor₂_iff Δ hΔ n (n + 1) rfl).mpr
-      (hNext.eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi _
-
 variable (T : DerivedCategory C ⥤ DerivedCategory D) [T.CommShift ℤ] [T.IsTriangulated]
   (e d : ℤ) [hAmplitude : StructuralAmplitude T e d] (n a b : ℤ) (K : DerivedCategory C)
 
@@ -65,7 +44,7 @@ theorem lowerMap_isIso (ha : a + d ≤ n) : IsIso (lowerMap T n a K) := by
   let Δ := T.mapTriangle.obj ((TStructure.t.triangleLTGE a).obj K)
   have hΔ : Δ ∈ distTriang _ :=
     T.map_distinguished _ (TStructure.t.triangleLTGE_distinguished a K)
-  exact second_map_isIso Δ hΔ n
+  exact MathlibExt.BoundedDevissage.isIso_homology₂ hΔ n
     (DerivedCategory.isZero_of_isLE (T.obj A) (a - 1 + d) n (by omega))
     (DerivedCategory.isZero_of_isLE (T.obj A) (a - 1 + d) (n + 1) (by omega))
 
@@ -79,7 +58,7 @@ theorem upperMap_isIso (hb : n ≤ b + e) : IsIso (upperMap T n a b K) := by
   let Δ := T.mapTriangle.obj ((TStructure.t.triangleLEGT b).obj L)
   have hΔ : Δ ∈ distTriang _ :=
     T.map_distinguished _ (TStructure.t.triangleLEGT_distinguished b L)
-  exact first_map_isIso Δ hΔ n
+  exact MathlibExt.BoundedDevissage.isIso_homology₁ hΔ n
     (DerivedCategory.isZero_of_isGE (T.obj B) (b + 1 + e) n (by omega))
     (DerivedCategory.isZero_of_isGE (T.obj B) (b + 1 + e) (n - 1) (by omega))
 
