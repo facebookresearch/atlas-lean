@@ -13,7 +13,7 @@ public import CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.BinaryCspEmit
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -322,20 +322,6 @@ private theorem cleanBits_encode (es : List Edge) :
   simp only [List.append_nil] at he
   rw [he, afterFrame_delimit]
 
-/-- Convert the length of a bit list to a framed binary natural. -/
-private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (encodeNat x.length)) := by
-  let c := PolynomialEncoding.UnaryNat.component true
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-  intro x
-  let S := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A
-    (x.map fun _ => EmitSS.U)
-  obtain ⟨U, hr, ho, _⟩ := PolynomialEncoding.UnaryNat.run_framed x.length [] false S
-    (by simp [S, TM2Program.cnt]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨false, U, by simpa [c, S, PolynomialEncoding.UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
-
 /-- Count the domains for the vertex count and turn the constraint list into a simple edge list. -/
 private def fromCsp (x : Bits) : Bits :=
   delimit (encodeNat ((marks [true] (firstFrame x)).length)) ++
@@ -343,7 +329,7 @@ private def fromCsp (x : Bits) : Bits :=
 
 private theorem polyFromCsp : IsPolyTime fromCsp :=
   polyAppend ((polyFirstFrame.comp (polyBlocks [] (fun _ => []) (fun _ => [true]))).comp
-    polyFramedLength) (polyPack (polyAfterFrame.comp polyCleanBits) (polyConst _))
+    (polyLength.comp polyDelimit)) (polyPack (polyAfterFrame.comp polyCleanBits) (polyConst _))
 
 private theorem fromCsp_encode (n : ℕ) (es : List Edge) :
     fromCsp (bitEncode (cspOfGraph n es)) = bitEncode (toInstance n es) := by

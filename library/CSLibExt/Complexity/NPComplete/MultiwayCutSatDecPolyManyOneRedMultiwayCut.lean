@@ -15,8 +15,9 @@ public import CSLibExt.Complexity.NPComplete.MultiwayCutDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
+import CSLibExt.Computability.Complexity.PolyTime.Fold
 import MathlibExt.Computability.TuringMachine.Composition
 import MathlibExt.Computability.TuringMachine.Iteration
 
@@ -512,82 +513,6 @@ private theorem pack_length (x y : Bits) : (pack x y).length = 2 * x.length + 1 
 @[simp] private theorem pack_isEmpty (x y : Bits) : (pack x y).isEmpty = false := by
   cases x <;> rfl
 
-open Turing Function TM2Program in
-private theorem poly_length_word :
-    IsPolyTime (fun x : Bits => delimit (Computability.encodeNat x.length)) := by
-  let c := UnaryNat.component true
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-  intro x
-  let S := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨U, hr, ho, _⟩ := UnaryNat.run_framed x.length [] false S
-    (by simp [S, cnt]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨false, U, by simpa [c, S, UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
-
-private theorem poly_length_bits :
-    IsPolyTime (fun x : Bits => Computability.encodeNat x.length) := by
-  have he : (fun x : Bits => Computability.encodeNat x.length) =
-      firstFrame ∘ (fun x : Bits => delimit (Computability.encodeNat x.length)) := by
-    funext x
-    simpa [Function.comp_def, pack] using (first_pack (Computability.encodeNat x.length) []).symm
-  rw [he]
-  exact poly_length_word.comp polyFirstFrame
-
-private def dropStep (s : Bits) : Bits :=
-  if (firstFrame s).isEmpty then s
-  else pack (firstFrame s).tail (afterFrame s).tail
-
-private theorem dropStep_poly : IsPolyTime dropStep :=
-  polyIte (polyFirstFrame.comp polyIsEmpty) poly_id
-    (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-
-private theorem dropStep_length (s : Bits) : (dropStep s).length ≤ s.length + 1 := by
-  unfold dropStep
-  split
-  · omega
-  · rw [pack_length]
-    have h₁ := length_frames s
-    have h₂ := List.length_tail (l := firstFrame s)
-    have h₃ := List.length_tail (l := afterFrame s)
-    omega
-
-private def dropBy (x y : Bits) : Bits :=
-  let s := pack x y
-  afterFrame (dropStep^[(bitEncode s).length + 1] s)
-
-private theorem dropBy_poly {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun s => dropBy (f s) (g s)) :=
-  ((polyPack hf hg).comp (dropStep_poly.iterate 3 (fun s => by
-    simp only [length_bitEncode_bits]
-    have := dropStep_length s
-    omega))).comp polyAfterFrame
-
-private theorem drop_iterate (x y : Bits) (j : ℕ) (h : x.length ≤ j) :
-    dropStep^[j] (pack x y) = pack [] (y.drop x.length) := by
-  induction j generalizing x y with
-  | zero =>
-    have hx : x = [] := List.length_eq_zero_iff.mp (by omega)
-    simp [hx]
-  | succ j ih =>
-    rw [Function.iterate_succ_apply]
-    cases x with
-    | nil =>
-      rw [show dropStep (pack [] y) = pack [] y by simp [dropStep]]
-      exact ih [] y (by simp)
-    | cons b x =>
-      have h' : x.length ≤ j := by simp only [List.length_cons] at h; omega
-      rw [show dropStep (pack (b :: x) y) = pack x y.tail by simp [dropStep],
-        ih x y.tail h']
-      cases y <;> simp
-
-private theorem dropBy_eq (x y : Bits) : dropBy x y = y.drop x.length := by
-  have h : x.length ≤ (bitEncode (pack x y)).length + 1 := by
-    simp only [length_bitEncode_bits, pack_length]
-    omega
-  simp only [dropBy, drop_iterate x y _ h, after_pack]
-
 private def wordSite (k u v : Bits) (s : Site) : Bits :=
   if s.val < 3 then List.replicate s.val true
   else if s.val = 3 then u ++ [true, true, true]
@@ -646,8 +571,8 @@ private theorem wordEdges_poly {k u v : Bits → Bits}
     induction l with
     | nil => exact polyConst []
     | cons p l ih =>
-      exact polyAppend ((polyPack ((wordSite_poly hk hu hv p.1).comp poly_length_bits)
-        ((wordSite_poly hk hu hv p.2).comp poly_length_bits)).comp polyDelimit) ih
+      exact polyAppend ((polyPack ((wordSite_poly hk hu hv p.1).comp polyLength)
+        ((wordSite_poly hk hu hv p.2).comp polyLength)).comp polyDelimit) ih
   exact h template
 
 private def edgeFrames : List (ℕ × ℕ) → Bits
@@ -749,7 +674,7 @@ private def loopStep (s : Bits) : Bits :=
   let next := afterFrame rest
   let new := wordEdges k (firstFrame rest) (firstFrame next)
   if !rest.isEmpty && decide (new.length ≤ pad.length) then
-    state (afterFrame next) (k ++ List.replicate 36 true) (dropBy new pad) (out ++ new)
+    state (afterFrame next) (k ++ List.replicate 36 true) (pad.drop new.length) (out ++ new)
   else s
 
 private theorem loopStep_poly : IsPolyTime loopStep := by
@@ -763,7 +688,7 @@ private theorem loopStep_poly : IsPolyTime loopStep := by
   have hguard := IsPolyTime.combine Bool.and (polyNotB (hr.comp polyIsEmpty)) hl
   exact polyIte hguard
     (polyPack ((hr.comp ht).comp ht) (polyPack (polyAppend hk (polyConst _))
-      (polyPack (dropBy_poly hn hp) (polyAppend ho hn)))) poly_id
+      (polyPack ((polyPair hn hp).comp PolyTime.dropU) (polyAppend ho hn)))) poly_id
 
 private theorem loopStep_length (s : Bits) : (loopStep s).length ≤ s.length + 75 := by
   dsimp only [loopStep]
@@ -771,7 +696,7 @@ private theorem loopStep_length (s : Bits) : (loopStep s).length ≤ s.length + 
   · rename_i h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     have hp := h.2
-    rw [state, pack_length, pack_length, pack_length, dropBy_eq, List.length_drop]
+    rw [state, pack_length, pack_length, pack_length, List.length_drop]
     simp only [List.length_append, List.length_replicate]
     have h₁ := length_frames s
     have h₂ := length_frames (afterFrame s)
@@ -822,9 +747,9 @@ private def graphReduce (x : Bits) : Bits :=
 private theorem graphReduce_poly : IsPolyTime graphReduce := by
   have hr := startLoop_poly.comp runLoop_poly
   have hb : IsPolyTime budgetUnary := polyScan _ _ _
-  have hk := (hr.comp (polyAfterFrame.comp polyFirstFrame)).comp poly_length_bits
+  have hk := (hr.comp (polyAfterFrame.comp polyFirstFrame)).comp polyLength
   have ho := hr.comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
-  exact polyPack hk (polyPack ho (polyPack (polyConst _) (hb.comp poly_length_bits)))
+  exact polyPack hk (polyPack ho (polyPack (polyConst _) (hb.comp polyLength)))
 
 private theorem block_length {k u v C : ℕ} (hk : k + 36 ≤ C) (hu : u + 3 < k)
     (hv : v + 3 < k) (h : 3 ≤ k) :
@@ -876,7 +801,7 @@ private theorem loop_correct {C n : ℕ} (es : List (ℕ × ℕ)) (k j : ℕ) (p
           (pad.drop new.length) (out ++ new) := by
       unfold loopStep
       simp only [state, edgeFrames, first_pack, after_pack, wordEdges_eq, List.length_replicate,
-        dropBy_eq, ← List.replicate_add, pack_isEmpty, Bool.not_false, Bool.true_and]
+        ← List.replicate_add, pack_isEmpty, Bool.not_false, Bool.true_and]
       rw [ite_eq_left (decide_eq_true hpad)]
     cases j with
     | zero => simp at hj

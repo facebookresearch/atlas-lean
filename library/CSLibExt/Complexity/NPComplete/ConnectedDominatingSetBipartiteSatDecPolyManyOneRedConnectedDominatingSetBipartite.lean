@@ -12,8 +12,8 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetBipartiteDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
+import CSLibExt.Computability.Complexity.PolyTime.Fold
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -71,39 +71,6 @@ private def pack (x y : Bits) := delimit x ++ y
 @[simp] private theorem len_pack (x y : Bits) :
     (pack x y).length = 2 * x.length + 1 + y.length := by simp [pack]
 
-private def shrink (s : Bits) :=
-  if (firstFrame s).isEmpty then s else pack (firstFrame s).tail (afterFrame s).tail
-
-private theorem shrink_iter (x y : Bits) (k : ℕ) (hk : x.length ≤ k) :
-    afterFrame (shrink^[k] (pack x y)) = y.drop x.length := by
-  induction k generalizing x y with
-  | zero => simp_all
-  | succ k ih =>
-    rw [Function.iterate_succ_apply]
-    cases x with
-    | nil => simpa [show shrink (pack [] y) = pack [] y by simp [shrink]] using ih [] y (by simp)
-    | cons b x =>
-      simp only [List.length_cons] at hk
-      rw [show shrink (pack (b :: x) y) = pack x y.tail by simp [shrink], List.length_cons]
-      rw [ih x y.tail (by omega)]
-      cases y <;> simp
-
-private theorem polyDrop {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => (g x).drop (f x).length) := by
-  have hs : IsPolyTime shrink := polyIte (polyFirstFrame.comp polyIsEmpty) polyId
-    (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-  have hi := IsPolyTime.iterate hs 3 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := length_frames s
-    unfold shrink
-    split
-    · omega
-    · rw [len_pack, List.length_tail, List.length_tail]
-      omega
-  convert ((polyPack hf hg).comp hi).comp polyAfterFrame using 2 with x
-  exact (shrink_iter _ _ _ (by
-    simp only [length_bitEncode_bits, List.length_append, length_delimit]; omega)).symm
-
 -- Each iteration pays for its output by dropping the same number of padding bits.
 private def state (c xs i p a : Bits) := pack c (pack xs (pack i (pack p a)))
 
@@ -130,7 +97,7 @@ private theorem polyBounded {f : Bits → Bits} (hf : IsPolyTime f) :
   have ha : IsPolyTime (advance f) :=
     polyIte (xs.comp polyIsEmpty) polyId (polyPack b (polyPack (xs.comp a)
       (polyPack (polyAppend (polyConst [false]) i)
-        (polyPack (polyDrop v (r.comp b)) (polyAppend (r.comp a) v)))))
+        (polyPack ((polyPair v (r.comp b)).comp PolyTime.dropU) (polyAppend (r.comp a) v)))))
   exact polyIte ((polyPair (polyAppend polyId (polyConst [false, false])) ha).comp
     polyLengthLe) ha polyId
 
@@ -285,19 +252,6 @@ private theorem rows {c : α → Bits} {e : β → Bits} {xs : α → List β}
     simp only [List.map_cons, List.zipIdx_cons, List.flatMap_cons, ih]
     rw [show f (pack (c a) (pack (unary i) (e b))) = _ from ef (a, i, b)]
 
-open Cslib.Complexity Turing Function TM2Program in
-private theorem polyLength :
-    IsPolyTime (fun x : Bits => delimit (Computability.encodeNat x.length)) := by
-  let c := PolynomialEncoding.UnaryNat.component true
-  apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
-    (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
-    _ (Polynomial.C 708 * Polynomial.X + Polynomial.C 304) rfl
-  intro x
-  let S := update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k))) .A (x.map fun _ => EmitSS.U)
-  obtain ⟨U, hr, ho, _⟩ := PolynomialEncoding.UnaryNat.run_framed x.length [] false S
-    (by simp [S, cnt]) (by simp [S]) (by simp [S]) (by simp [S])
-  exact ⟨false, U, by simpa [c, S, PolynomialEncoding.UnaryNat.component] using hr,
-    by change U .O = List.map id _; simpa using ho⟩
 private theorem Realizes.congr {x y z : α → Bits} (h : Realizes x y) (e : ∀ a, y a = z a) :
     Realizes x z := h.thenMap polyId e
 
@@ -311,10 +265,7 @@ private theorem Realizes.flatMapList {γ : Type} {x : α → Bits} (l : List γ)
 
 private theorem Realizes.num {x y : α → Bits} {L : α → ℕ} (h : Realizes x y)
     (hl : ∀ a, (y a).length = L a) : Realizes x (fun a => bitEncode (L a)) :=
-  h.thenMap (polyLength.comp polyFirstFrame) fun a => by
-    have := fst_pack (Computability.encodeNat (L a)) []
-    simp only [pack, List.append_nil] at this
-    simpa [hl] using this
+  h.thenMap polyLength fun a => congrArg Computability.encodeNat (hl a)
 
 private theorem Realizes.edge {x : α → Bits} {p t : α → ℕ}
     (hp : Realizes x (fun a => bitEncode (p a))) (ht : Realizes x (fun a => bitEncode (t a))) :
