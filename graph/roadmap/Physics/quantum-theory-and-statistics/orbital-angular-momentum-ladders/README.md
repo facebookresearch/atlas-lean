@@ -11,5 +11,6 @@ These pages describe orbital angular momentum on polynomial Gaussian wave functi
 - [Gaussian highest orbital weight](gaussian-highest-orbital-weight.md)
 - [Normalized descendants of a Gaussian highest weight](normalized-descendants-of-a-gaussian-highest-weight.md)
 - [Commutation and ladder product identities for orbital angular momentum](orbital-angular-momentum-commutation-and-ladder-identities.md)
+- [Cartesian position commutators on polynomial Gaussians](cartesian-position-commutators.md)
 - [Commutators of $x_+ = x_1 + i x_2$ with orbital angular momentum](x-plus-orbital-angular-momentum-commutators.md)
 - [Multiplication by $x_+$ raises the highest orbital weight](x-plus-on-highest-orbital-weights.md)
