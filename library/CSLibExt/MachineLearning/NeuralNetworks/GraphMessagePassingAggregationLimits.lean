@@ -168,35 +168,15 @@ theorem sameDistribution_iff_count_div {X : Type*} [DecidableEq X] (X₁ X₂ : 
         exact_mod_cast hnat
       exact (div_eq_div_iff hq1 hq2).mpr hq
   · intro hdiv
-    have hempty : X₁ = 0 ↔ X₂ = 0 := by
-      constructor
-      · intro h1
-        by_contra h2ne
-        obtain ⟨y, hy⟩ := Multiset.exists_mem_of_ne_zero h2ne
-        have hle : 1 ≤ X₂.count y := Multiset.one_le_count_iff_mem.mpr hy
-        have hpos : 0 < X₂.count y := by omega
-        have hcpos : 0 < X₂.card := Multiset.card_pos.mpr h2ne
-        have hqpos : (0 : ℚ) < (X₂.count y : ℚ) / (X₂.card : ℚ) :=
-          div_pos (Nat.cast_pos.mpr hpos) (Nat.cast_pos.mpr hcpos)
-        have hzero : (X₁.count y : ℚ) / (X₁.card : ℚ) = 0 := by
-          rw [h1]
-          simp
-        rw [hdiv y] at hzero
-        exact ne_of_gt hqpos hzero
-      · intro h2
-        by_contra h1ne
-        obtain ⟨y, hy⟩ := Multiset.exists_mem_of_ne_zero h1ne
-        have hle : 1 ≤ X₁.count y := Multiset.one_le_count_iff_mem.mpr hy
-        have hpos : 0 < X₁.count y := by omega
-        have hcpos : 0 < X₁.card := Multiset.card_pos.mpr h1ne
-        have hqpos : (0 : ℚ) < (X₁.count y : ℚ) / (X₁.card : ℚ) :=
-          div_pos (Nat.cast_pos.mpr hpos) (Nat.cast_pos.mpr hcpos)
-        have hzero : (X₂.count y : ℚ) / (X₂.card : ℚ) = 0 := by
-          rw [h2]
-          simp
-        have heq := hdiv y
-        rw [hzero] at heq
-        exact ne_of_gt hqpos heq
+    have hzero : ∀ M : Multiset X, M = 0 ↔ ∀ x, (M.count x : ℚ) / (M.card : ℚ) = 0 := by
+      refine fun M => ⟨fun h x => by simp [h], fun h =>
+        Multiset.eq_zero_of_forall_notMem fun x hx => ?_⟩
+      have hx0 := h x
+      rw [div_eq_zero_iff, Nat.cast_eq_zero, Nat.cast_eq_zero, Multiset.count_eq_zero,
+        Multiset.card_eq_zero] at hx0
+      rcases hx0 with h' | rfl
+      exacts [h' hx, Multiset.notMem_zero x hx]
+    have hempty : X₁ = 0 ↔ X₂ = 0 := by simp only [hzero, hdiv]
     refine ⟨hempty, ?_⟩
     apply Multiset.ext'
     intro a
@@ -453,6 +433,20 @@ theorem exists_ne_multisets_reluSumAgg_eq (d : ℕ) :
       rw [hsum1, hsum2, two_smul]
     rw [h1, h2, hsum_eq]
 
+-- Two graphs on finite vertex types, with decidable adjacency, whose multisets of vertex
+-- degrees differ are distinguished by the first round of 1-WL from any initial colors.
+private theorem wlDistinguishesAt_one_of_card_ne {C : Type u}
+    (G : SimpleGraph V) [DecidableRel G.Adj] (H : SimpleGraph W) [DecidableRel H.Adj]
+    (initialG : V → C) (initialH : W → C)
+    (hdeg : Finset.univ.val.map (fun v => (G.neighborFinset v).card) ≠
+      Finset.univ.val.map fun w => (H.neighborFinset w).card) :
+    wlDistinguishesAt G H initialG initialH 1 := by
+  intro heq
+  have h := congrArg (Multiset.map fun c : WLColor C 1 => c.2.card) heq
+  rw [wlColors, wlColors, Multiset.map_map, Multiset.map_map] at h
+  exact hdeg ((Multiset.map_congr rfl fun v _ => (Multiset.card_map initialG _).symm).trans
+    (h.trans (Multiset.map_congr rfl fun w _ => Multiset.card_map initialH _)))
+
 private def reluG6 : SimpleGraph (Fin 6) where
   Adj v w :=
     (v = 0 ∧ w = 1) ∨ (v = 1 ∧ w = 0) ∨ (v = 0 ∧ w = 2) ∨ (v = 2 ∧ w = 0)
@@ -502,153 +496,28 @@ theorem exists_wlDistinguishesAt_reluSumLayer_graphEmbedding_eq (d : ℕ) :
     if v = 0 then c else if v = 1 then u else if v = 2 then u
     else if v = 3 then t else c
   refine ⟨reluG6, reluH6, inferInstance, inferInstance, init, init, ?_, ?_⟩
-  · have hdeg : Finset.univ.val.map (fun v : Fin 6 =>
-        (reluG6.neighborFinset v).card) ≠ Finset.univ.val.map
-        (fun v : Fin 6 => (reluH6.neighborFinset v).card) := by
-      decide
-    intro heq
-    have hmap := congrArg (Multiset.map fun c : WLColor (Fin d → ℝ) 1 =>
-      c.2.card) heq
-    have eG : Multiset.map (fun c : WLColor (Fin d → ℝ) 1 => c.2.card)
-        (wlColors reluG6 init 1) =
-        Finset.univ.val.map fun v : Fin 6 =>
-          (reluG6.neighborFinset v).card := by
-      simp only [wlColors, Multiset.map_map]
-      apply Multiset.map_congr rfl
-      intro v _
-      simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-        neighborFeatures, id_eq, WLColor]
-      simp only [Multiset.card_map]
-      rfl
-    have eH : Multiset.map (fun c : WLColor (Fin d → ℝ) 1 => c.2.card)
-        (wlColors reluH6 init 1) =
-        Finset.univ.val.map fun v : Fin 6 =>
-          (reluH6.neighborFinset v).card := by
-      simp only [wlColors, Multiset.map_map]
-      apply Multiset.map_congr rfl
-      intro v _
-      simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-        neighborFeatures, id_eq, WLColor]
-      simp only [Multiset.card_map]
-      rfl
-    rw [eG, eH] at hmap
-    exact hdeg hmap
+  · exact wlDistinguishesAt_one_of_card_ne _ _ _ _ (by decide)
   · intro n W _ combine tail _ readout F layers
-    have hi0 : init 0 = c := by
-      simp [init]
-    have hi1 : init 1 = u := by
-      simp [init, show (1 : Fin 6) ≠ 0 by decide]
-    have hi2 : init 2 = u := by
-      simp [init, show (2 : Fin 6) ≠ 0 by decide, show (2 : Fin 6) ≠ 1 by decide]
-    have hi3 : init 3 = t := by
-      simp [init, show (3 : Fin 6) ≠ 0 by decide, show (3 : Fin 6) ≠ 1 by decide,
-        show (3 : Fin 6) ≠ 2 by decide]
-    have hnG0 : reluG6.neighborFinset 0 = {1, 2} := by decide
-    have hnG1 : reluG6.neighborFinset 1 = {0} := by decide
-    have hnG2 : reluG6.neighborFinset 2 = {0} := by decide
-    have hnG3 : reluG6.neighborFinset 3 = ∅ := by decide
-    have hnG4 : reluG6.neighborFinset 4 = ∅ := by decide
-    have hnG5 : reluG6.neighborFinset 5 = ∅ := by decide
-    have hnH0 : reluH6.neighborFinset 0 = {3} := by decide
-    have hnH1 : reluH6.neighborFinset 1 = ∅ := by decide
-    have hnH2 : reluH6.neighborFinset 2 = ∅ := by decide
-    have hnH3 : reluH6.neighborFinset 3 = {0} := by decide
-    have hnH4 : reluH6.neighborFinset 4 = ∅ := by decide
-    have hnH5 : reluH6.neighborFinset 5 = ∅ := by decide
-    have hni : (1 : Fin 6) ∉ ({2} : Finset (Fin 6)) := by decide
-    have hG0 : neighborFeatures reluG6 init 0 = u ::ₘ {u} := by
-      simp only [neighborFeatures, hnG0, Finset.insert_val_of_notMem hni,
-        Finset.singleton_val, Multiset.map_cons, Multiset.map_singleton, hi1, hi2]
-    have hG1 : neighborFeatures reluG6 init 1 = {c} := by
-      simp only [neighborFeatures, hnG1, Finset.singleton_val,
-        Multiset.map_singleton, hi0]
-    have hG2 : neighborFeatures reluG6 init 2 = {c} := by
-      simp only [neighborFeatures, hnG2, Finset.singleton_val,
-        Multiset.map_singleton, hi0]
-    have hG3 : neighborFeatures reluG6 init 3 = 0 := by
-      simp only [neighborFeatures, hnG3, Finset.empty_val, Multiset.map_zero]
-    have hG4 : neighborFeatures reluG6 init 4 = 0 := by
-      simp only [neighborFeatures, hnG4, Finset.empty_val, Multiset.map_zero]
-    have hG5 : neighborFeatures reluG6 init 5 = 0 := by
-      simp only [neighborFeatures, hnG5, Finset.empty_val, Multiset.map_zero]
-    have hH0 : neighborFeatures reluH6 init 0 = {t} := by
-      simp only [neighborFeatures, hnH0, Finset.singleton_val,
-        Multiset.map_singleton, hi3]
-    have hH1 : neighborFeatures reluH6 init 1 = 0 := by
-      simp only [neighborFeatures, hnH1, Finset.empty_val, Multiset.map_zero]
-    have hH2 : neighborFeatures reluH6 init 2 = 0 := by
-      simp only [neighborFeatures, hnH2, Finset.empty_val, Multiset.map_zero]
-    have hH3 : neighborFeatures reluH6 init 3 = {c} := by
-      simp only [neighborFeatures, hnH3, Finset.singleton_val,
-        Multiset.map_singleton, hi0]
-    have hH4 : neighborFeatures reluH6 init 4 = 0 := by
-      simp only [neighborFeatures, hnH4, Finset.empty_val, Multiset.map_zero]
-    have hH5 : neighborFeatures reluH6 init 5 = 0 := by
-      simp only [neighborFeatures, hnH5, Finset.empty_val, Multiset.map_zero]
-    have hempty : reluSumAgg W (0 : Multiset (Fin d → ℝ)) = 0 := by
-      simp only [reluSumAgg, Multiset.map_zero, Multiset.sum_zero]
-    have hcmem : ∀ x ∈ ({c} : Multiset (Fin d → ℝ)),
-        ∃ c' : ℝ, 0 ≤ c' ∧ x = c' • u := by
-      intro x hx
-      simp only [Multiset.mem_singleton] at hx
-      rw [hx]
-      exact ⟨0, le_refl 0, by simp [c]⟩
-    have hcsum : ({c} : Multiset (Fin d → ℝ)).sum = 0 := by simp [c]
-    have hcsingle : reluSumAgg W {c} = 0 := by
-      have h1 := reluSumAgg_eq_vecRelu_sum W u _ hcmem
-      rw [h1, hcsum, map_zero]
-      funext i
-      simp only [vecRelu, Pi.zero_apply, max_self]
-    have h1mem : ∀ x ∈ (u ::ₘ {u} : Multiset (Fin d → ℝ)),
-        ∃ c : ℝ, 0 ≤ c ∧ x = c • u := by
-      intro x hx
-      simp only [Multiset.mem_cons, Multiset.mem_singleton, or_self] at hx
-      rcases hx with rfl
-      exact ⟨1, zero_le_one, (one_smul ℝ u).symm⟩
-    have h2mem : ∀ x ∈ ({t} : Multiset (Fin d → ℝ)),
-        ∃ c : ℝ, 0 ≤ c ∧ x = c • u := by
-      intro x hx
-      simp only [Multiset.mem_singleton] at hx
-      rw [hx]
-      exact ⟨2, zero_le_two, rfl⟩
-    have hzero : reluSumAgg W (u ::ₘ {u}) = reluSumAgg W {t} := by
-      have ha1 := reluSumAgg_eq_vecRelu_sum W u _ h1mem
-      have ha2 := reluSumAgg_eq_vecRelu_sum W u _ h2mem
-      have hsum1 : (u ::ₘ {u} : Multiset (Fin d → ℝ)).sum = u + u := by simp
-      have hsum2 : ({t} : Multiset (Fin d → ℝ)).sum = (2 : ℝ) • u := by simp [t]
-      have hsum_eq : (u ::ₘ {u} : Multiset (Fin d → ℝ)).sum =
-          ({t} : Multiset (Fin d → ℝ)).sum := by
-        rw [hsum1, hsum2, two_smul]
-      rw [ha1, ha2, hsum_eq]
-    simp only [graphEmbedding]
-    apply congrArg
-    apply Multiset.map_congr rfl
-    intro v _
-    fin_cases v
-    · change nodeFeatures reluG6 layers init 1 0 =
-          nodeFeatures reluH6 layers init 1 0
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG0, hH0, hzero]
-    · change nodeFeatures reluG6 layers init 1 1 =
-          nodeFeatures reluH6 layers init 1 1
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG1, hH1, hcsingle, hempty]
-    · change nodeFeatures reluG6 layers init 1 2 =
-          nodeFeatures reluH6 layers init 1 2
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG2, hH2, hcsingle, hempty]
-    · change nodeFeatures reluG6 layers init 1 3 =
-          nodeFeatures reluH6 layers init 1 3
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG3, hH3, hempty, hcsingle]
-    · change nodeFeatures reluG6 layers init 1 4 =
-          nodeFeatures reluH6 layers init 1 4
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG4, hH4]
-    · change nodeFeatures reluG6 layers init 1 5 =
-          nodeFeatures reluH6 layers init 1 5
-      simp only [nodeFeatures, Layer.step, layers, reluSumLayer]
-      rw [hG5, hH5]
+    have hG : (fun v => reluG6.neighborFinset v) = ![{1, 2}, {0}, {0}, ∅, ∅, ∅] := by decide
+    have hH : (fun v => reluH6.neighborFinset v) = ![{3}, ∅, ∅, {0}, ∅, ∅] := by decide
+    -- Every feature is a nonnegative multiple of `u`, so ReLU-sum sees only the neighbor sums.
+    have hcone : ∀ v, ∃ c' : ℝ, 0 ≤ c' ∧ init v = c' • u := by
+      intro v
+      fin_cases v
+      exacts [⟨0, le_rfl, (zero_smul ℝ u).symm⟩, ⟨1, zero_le_one, (one_smul ℝ u).symm⟩,
+        ⟨1, zero_le_one, (one_smul ℝ u).symm⟩, ⟨2, zero_le_two, rfl⟩,
+        ⟨0, le_rfl, (zero_smul ℝ u).symm⟩, ⟨0, le_rfl, (zero_smul ℝ u).symm⟩]
+    have hagg : ∀ v, reluSumAgg W (neighborFeatures reluG6 init v) =
+        reluSumAgg W (neighborFeatures reluH6 init v) := by
+      intro v
+      rw [reluSumAgg_eq_vecRelu_sum W u _ (by simp [neighborFeatures, hcone]),
+        reluSumAgg_eq_vecRelu_sum W u _ (by simp [neighborFeatures, hcone])]
+      congr 2
+      change ∑ w ∈ reluG6.neighborFinset v, init w = ∑ w ∈ reluH6.neighborFinset v, init w
+      rw [congrFun hG v, congrFun hH v]
+      fin_cases v <;> simp [init, c, t, two_smul]
+    exact congrArg readout
+      (Multiset.map_congr rfl fun v _ => congrArg (combine (init v)) (hagg v))
 
 /-- Mean aggregation agrees on multisets with the same distribution. Hypotheses:
 `AddCommMonoid E`, `Module ℝ E`, and `SameDistribution X₁ X₂`. -/
@@ -815,41 +684,8 @@ theorem exists_meanAgg_eq_iff_sameDistribution {X : Type u} [Countable X] :
     have key : (X₂.card : ℝ) *
           ((X₁.map (fun x => Real.log (g x : ℝ))).sum) =
         (X₁.card : ℝ) * ((X₂.map (fun x => Real.log (g x : ℝ))).sum) := by
-      have h2 := congrArg
-        (fun t : ℝ => (X₁.card : ℝ) * ((X₂.card : ℝ) * t)) hmean
-      have e1 : (X₁.card : ℝ) * ((X₂.card : ℝ) *
-            (((X₁.card : ℝ))⁻¹ *
-              ((X₁.map (fun x => Real.log (g x : ℝ))).sum))) =
-          (X₂.card : ℝ) * ((X₁.map (fun x => Real.log (g x : ℝ))).sum) := by
-        have hcan : (X₁.card : ℝ) * (((X₁.card : ℝ))⁻¹ *
-            ((X₁.map (fun x => Real.log (g x : ℝ))).sum)) =
-            ((X₁.map (fun x => Real.log (g x : ℝ))).sum) := by
-          rw [← mul_assoc, mul_inv_cancel₀ ha, one_mul]
-        calc (X₁.card : ℝ) * ((X₂.card : ℝ) * (((X₁.card : ℝ))⁻¹ *
-              ((X₁.map (fun x => Real.log (g x : ℝ))).sum)))
-            = (X₂.card : ℝ) * ((X₁.card : ℝ) * (((X₁.card : ℝ))⁻¹ *
-              ((X₁.map (fun x => Real.log (g x : ℝ))).sum))) := by ring
-          _ = (X₂.card : ℝ) *
-              ((X₁.map (fun x => Real.log (g x : ℝ))).sum) := by rw [hcan]
-      have e2 : (X₁.card : ℝ) * ((X₂.card : ℝ) *
-            (((X₂.card : ℝ))⁻¹ *
-              ((X₂.map (fun x => Real.log (g x : ℝ))).sum))) =
-          (X₁.card : ℝ) * ((X₂.map (fun x => Real.log (g x : ℝ))).sum) := by
-        have hcan : (X₂.card : ℝ) * (((X₂.card : ℝ))⁻¹ *
-            ((X₂.map (fun x => Real.log (g x : ℝ))).sum)) =
-            ((X₂.map (fun x => Real.log (g x : ℝ))).sum) := by
-          rw [← mul_assoc, mul_inv_cancel₀ hb, one_mul]
-        calc (X₁.card : ℝ) * ((X₂.card : ℝ) * (((X₂.card : ℝ))⁻¹ *
-              ((X₂.map (fun x => Real.log (g x : ℝ))).sum)))
-            = ((X₂.card : ℝ) * (((X₂.card : ℝ))⁻¹ *
-              ((X₂.map (fun x => Real.log (g x : ℝ))).sum))) *
-              (X₁.card : ℝ) := by ring
-          _ = ((X₂.map (fun x => Real.log (g x : ℝ))).sum) *
-              (X₁.card : ℝ) := by rw [hcan]
-          _ = (X₁.card : ℝ) *
-              ((X₂.map (fun x => Real.log (g x : ℝ))).sum) := by ring
-      rw [e1, e2] at h2
-      exact h2
+      field_simp at hmean
+      linarith
     rw [hS1, hS2] at key
     have hlog : Real.log (((X₁.map g).prod ^ X₂.card : ℕ) : ℝ) =
         Real.log (((X₂.map g).prod ^ X₁.card : ℕ) : ℝ) := by
@@ -1062,71 +898,18 @@ theorem exists_wlDistinguishesAt_isDistributionInvariant_graphEmbedding_eq :
             graphEmbedding H layers (φ0 ∘ initialH) depth readout := by
   refine ⟨c4dist, stardist, inferInstance, inferInstance, fun _ => 0, fun _ => 0,
     ?_, ?_⟩
-  · have hdeg : Finset.univ.val.map (fun v : Fin 4 =>
-        (c4dist.neighborFinset v).card) ≠ Finset.univ.val.map
-        (fun v : Fin 4 => (stardist.neighborFinset v).card) := by
-      decide
-    have h1 : wlDistinguishesAt c4dist stardist (fun _ => (0 : ℕ))
-        (fun _ => (0 : ℕ)) 1 := by
-      intro heq
-      have hmap := congrArg (Multiset.map fun c : WLColor ℕ 1 => c.2.card)
-        heq
-      have eG : Multiset.map (fun c : WLColor ℕ 1 => c.2.card)
-          (wlColors c4dist (fun _ => (0 : ℕ)) 1) =
-          Finset.univ.val.map fun v : Fin 4 =>
-            (c4dist.neighborFinset v).card := by
-        simp only [wlColors, Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro v _
-        simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-          neighborFeatures, id_eq, WLColor]
-        simp only [Multiset.card_map]
-        rfl
-      have eH : Multiset.map (fun c : WLColor ℕ 1 => c.2.card)
-          (wlColors stardist (fun _ => (0 : ℕ)) 1) =
-          Finset.univ.val.map fun v : Fin 4 =>
-            (stardist.neighborFinset v).card := by
-        simp only [wlColors, Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro v _
-        simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-          neighborFeatures, id_eq, WLColor]
-        simp only [Multiset.card_map]
-        rfl
-      rw [eG, eH] at hmap
-      exact hdeg hmap
-    intro depth hdepth
-    exact wlDistinguishesAt_mono c4dist stardist _ _ hdepth h1
-  · intro F layers hinv φ0 depth readout
-    have hinv' : ∀ k < depth, IsDistributionInvariant (layers k) := by
-      intro k _
-      exact hinv k
-    apply graphEmbedding_eq_of_isCommonDistributionEquitable _ _ _ _ hinv' _ _ _
-      (fun _ => ()) (fun _ => ())
-    refine ⟨rfl, ?_, ?_⟩
-    · intro v w _
-      rfl
-    · intro v w _
-      have hposG : ∀ u : Fin 4, 0 < (c4dist.neighborFinset u).card := by
-        decide
-      have hposH : ∀ u : Fin 4, 0 < (stardist.neighborFinset u).card := by
-        decide
-      have hposGv := hposG v
-      have hposHw := hposH w
-      have hG : (c4dist.neighborFinset v).val.map (fun _ => ()) =
-          (c4dist.neighborFinset v).card • ({()} : Multiset Unit) := by
-        rw [Multiset.map_const', ← Multiset.nsmul_singleton]
-        simp
-      have hH : (stardist.neighborFinset w).val.map (fun _ => ()) =
-          (stardist.neighborFinset w).card • ({()} : Multiset Unit) := by
-        rw [Multiset.map_const', ← Multiset.nsmul_singleton]
-        simp
-      have h1 := sameDistribution_nsmul ({()} : Multiset Unit) hposGv
-      have h2 := sameDistribution_nsmul ({()} : Multiset Unit) hposHw
-      have hdist := SameDistribution_trans (SameDistribution_symm h1) h2
-      simp only [neighborFeatures] at hdist ⊢
-      rw [hG, hH]
-      exact hdist
+  · exact fun depth hdepth => wlDistinguishesAt_mono c4dist stardist _ _ hdepth
+      (wlDistinguishesAt_one_of_card_ne _ _ _ _ (by decide))
+  · intro F layers hinv φ0 depth _ readout
+    refine graphEmbedding_eq_of_isCommonDistributionEquitable _ _ _ _ (fun k _ => hinv k) _ _ _
+      (fun _ => ()) (fun _ => ()) ⟨rfl, fun _ _ _ => rfl, fun v w _ => ?_⟩ readout
+    have hG : ∀ u, 0 < (c4dist.neighborFinset u).card := by decide
+    have hH : ∀ u, 0 < (stardist.neighborFinset u).card := by decide
+    have hdist := SameDistribution_trans
+      (SameDistribution_symm (sameDistribution_nsmul ({()} : Multiset Unit) (hG v)))
+      (sameDistribution_nsmul ({()} : Multiset Unit) (hH w))
+    simpa only [neighborFeatures, Multiset.map_const', Finset.card_val,
+      ← Multiset.nsmul_singleton] using hdist
 
 /-- Coordinatewise-max aggregation agrees on multisets with the same support.
 Hypothesis: `SameSupport X₁ X₂`. -/
@@ -1260,52 +1043,14 @@ theorem not_exists_fin_vecMax_eq_iff_sameSupport {X : Type u} [Infinite X] (n : 
       omega
     have hmax_eq : vecMax f s.val = vecMax f (s.erase x).val := by
       funext i
-      obtain ⟨hwmem, hweq⟩ := hw i
-      have hwne : w i ≠ x := by
-        intro heq
-        apply hxt
-        rw [← heq]
-        exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩
-      have hwmem2 : w i ∈ s.erase x := Finset.mem_erase.mpr ⟨hwne, hwmem⟩
-      have hg1 := vecMax_isGreatest f hMne i
-      have hgreatest1 : IsGreatest ((fun y => f y i) '' {y | y ∈ s.val})
-          (f (w i) i) := by
-        constructor
-        · refine ⟨w i, ?_, rfl⟩
-          change w i ∈ s.val
-          rw [Finset.mem_val]
-          exact hwmem
-        · intro y hy
-          obtain ⟨z, hz, rfl⟩ := hy
-          have hmem : f z i ∈ (fun y => f y i) '' {y | y ∈ s.val} :=
-            ⟨z, hz, rfl⟩
-          have hle := hg1.2 hmem
-          rw [← hweq] at hle
-          change f z i ≤ f (w i) i at hle
-          exact hle
-      have hgreatest2 : IsGreatest ((fun y => f y i) '' {y | y ∈ (s.erase x).val})
-          (f (w i) i) := by
-        constructor
-        · refine ⟨w i, ?_, rfl⟩
-          change w i ∈ (s.erase x).val
-          rw [Finset.mem_val]
-          exact hwmem2
-        · intro y hy
-          obtain ⟨z, hz, rfl⟩ := hy
-          have hz1 : z ∈ s.val := by
-            have hz2 : z ∈ (s.erase x).val := hz
-            rw [Finset.mem_val] at hz2 ⊢
-            exact Finset.mem_of_mem_erase hz2
-          have hmem : f z i ∈ (fun y => f y i) '' {y | y ∈ s.val} :=
-            ⟨z, hz1, rfl⟩
-          have hle := hg1.2 hmem
-          rw [← hweq] at hle
-          change f z i ≤ f (w i) i at hle
-          exact hle
-      have e1 := hgreatest1.csSup_eq
-      have e2 := hgreatest2.csSup_eq
-      unfold vecMax at e1 e2 ⊢
-      rw [e1, e2]
+      have hg := vecMax_isGreatest f hMne i
+      have hwne : w i ≠ x := fun heq => hxt (heq ▸ Finset.mem_image_of_mem w (Finset.mem_univ i))
+      rw [← (hw i).2] at hg ⊢
+      have hg' : IsGreatest ((fun y => f y i) '' {y | y ∈ (s.erase x).val}) (f (w i) i) := by
+        refine ⟨⟨w i, Finset.mem_erase.2 ⟨hwne, (hw i).1⟩, rfl⟩, ?_⟩
+        rintro _ ⟨z, hz, rfl⟩
+        exact hg.2 ⟨z, Finset.mem_of_mem_erase hz, rfl⟩
+      exact hg'.csSup_eq.symm
     have hnsupp : ¬ SameSupport s.val (s.erase x).val := by
       intro hsupp
       have h1 : x ∈ s.val := by rw [Finset.mem_val]; exact hxs
@@ -1463,40 +1208,8 @@ theorem exists_distributionInvariant_separates_isSupportInvariant_graphEmbedding
             graphEmbedding H layers (φ0 ∘ initialH) depth readout := by
   let init : Fin 4 → ℕ := fun v => if v = 0 then 0 else if v = 1 then 0 else 1
   refine ⟨gsep, hsep, inferInstance, inferInstance, init, init, ?_, ?_, ?_⟩
-  · have hdeg : Finset.univ.val.map (fun v : Fin 4 =>
-        (gsep.neighborFinset v).card) ≠ Finset.univ.val.map
-        (fun v : Fin 4 => (hsep.neighborFinset v).card) := by
-      decide
-    have h1 : wlDistinguishesAt gsep hsep init init 1 := by
-      intro heq
-      have hmap := congrArg (Multiset.map fun c : WLColor ℕ 1 => c.2.card)
-        heq
-      have eG : Multiset.map (fun c : WLColor ℕ 1 => c.2.card)
-          (wlColors gsep init 1) =
-          Finset.univ.val.map fun v : Fin 4 =>
-            (gsep.neighborFinset v).card := by
-        simp only [wlColors, Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro v _
-        simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-          neighborFeatures, id_eq, WLColor]
-        simp only [Multiset.card_map]
-        rfl
-      have eH : Multiset.map (fun c : WLColor ℕ 1 => c.2.card)
-          (wlColors hsep init 1) =
-          Finset.univ.val.map fun v : Fin 4 =>
-            (hsep.neighborFinset v).card := by
-        simp only [wlColors, Multiset.map_map]
-        apply Multiset.map_congr rfl
-        intro v _
-        simp only [Function.comp_apply, wlColor, nodeFeatures, Layer.step,
-          neighborFeatures, id_eq, WLColor]
-        simp only [Multiset.card_map]
-        rfl
-      rw [eG, eH] at hmap
-      exact hdeg hmap
-    intro depth hdepth
-    exact wlDistinguishesAt_mono gsep hsep _ _ hdepth h1
+  · exact fun depth hdepth => wlDistinguishesAt_mono gsep hsep _ _ hdepth
+      (wlDistinguishesAt_one_of_card_ne _ _ _ _ (by decide))
   · let F : ℕ → Type u := fun _ => ULift.{u, 0} ℝ
     let f : ULift.{u, 0} ℝ → ULift.{u, 0} ℝ := fun a => ⟨a.down⟩
     let combine : ULift.{u, 0} ℝ → ULift.{u, 0} ℝ → ULift.{u, 0} ℝ :=
@@ -1506,122 +1219,31 @@ theorem exists_distributionInvariant_separates_isSupportInvariant_graphEmbedding
     let φ0 : ℕ → F 0 := fun n => ⟨(n : ℝ)⟩
     refine ⟨F, layers, φ0, ULift ℝ, fun M => ⟨(M.map ULift.down).sum⟩, ?_, ?_⟩
     · exact fun _ => isDistributionInvariant_meanLayer f combine
-    · have i0 : init 0 = 0 := rfl
-      have i1 : init 1 = 0 := rfl
-      have i2 : init 2 = 1 := rfl
-      have i3 : init 3 = 1 := rfl
-      have eG0 : ((nodeFeatures gsep layers (φ0 ∘ init) 1) 0).down = 1 := by
-        have hN : (gsep.neighborFinset 0).val = ({2} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((gsep.neighborFinset 0).val.map (φ0 ∘ init))).down
-          = 1
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_singleton, Multiset.card_singleton,
-          Function.comp_apply, f, φ0, i2, Nat.cast_one, Multiset.sum_singleton,
-          smul_eq_mul]
-        norm_num
-      have eG1 : ((nodeFeatures gsep layers (φ0 ∘ init) 1) 1).down = 1 := by
-        have hN : (gsep.neighborFinset 1).val = ({3} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((gsep.neighborFinset 1).val.map (φ0 ∘ init))).down
-          = 1
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_singleton, Multiset.card_singleton,
-          Function.comp_apply, f, φ0, i3, Nat.cast_one, Multiset.sum_singleton,
-          smul_eq_mul]
-        norm_num
-      have eG2 : ((nodeFeatures gsep layers (φ0 ∘ init) 1) 2).down = 1 / 2 := by
-        have hN : (gsep.neighborFinset 2).val = 0 ::ₘ ({3} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((gsep.neighborFinset 2).val.map (φ0 ∘ init))).down
-          = 1 / 2
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i0, i3, Nat.cast_zero, Nat.cast_one, Multiset.sum_cons,
-          Multiset.sum_singleton, smul_eq_mul]
-        norm_num
-      have eG3 : ((nodeFeatures gsep layers (φ0 ∘ init) 1) 3).down = 1 / 2 := by
-        have hN : (gsep.neighborFinset 3).val = 2 ::ₘ ({1} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((gsep.neighborFinset 3).val.map (φ0 ∘ init))).down
-          = 1 / 2
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i2, i1, Nat.cast_zero, Nat.cast_one, Multiset.sum_cons,
-          Multiset.sum_singleton, smul_eq_mul]
-        norm_num
-      have eH0 : ((nodeFeatures hsep layers (φ0 ∘ init) 1) 0).down = 1 := by
-        have hN : (hsep.neighborFinset 0).val = 2 ::ₘ ({3} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((hsep.neighborFinset 0).val.map (φ0 ∘ init))).down
-          = 1
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i2, i3, Nat.cast_one, Multiset.sum_cons, Multiset.sum_singleton,
-          smul_eq_mul]
-        norm_num
-      have eH1 : ((nodeFeatures hsep layers (φ0 ∘ init) 1) 1).down = 1 := by
-        have hN : (hsep.neighborFinset 1).val = 2 ::ₘ ({3} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((hsep.neighborFinset 1).val.map (φ0 ∘ init))).down
-          = 1
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i2, i3, Nat.cast_one, Multiset.sum_cons, Multiset.sum_singleton,
-          smul_eq_mul]
-        norm_num
-      have eH2 : ((nodeFeatures hsep layers (φ0 ∘ init) 1) 2).down = 1 / 3 := by
-        have hN : (hsep.neighborFinset 2).val =
-            0 ::ₘ 1 ::ₘ ({3} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((hsep.neighborFinset 2).val.map (φ0 ∘ init))).down
-          = 1 / 3
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i0, i1, i3, Nat.cast_zero, Nat.cast_one, Multiset.sum_cons,
-          Multiset.sum_singleton, smul_eq_mul]
-        norm_num
-      have eH3 : ((nodeFeatures hsep layers (φ0 ∘ init) 1) 3).down = 1 / 3 := by
-        have hN : (hsep.neighborFinset 3).val =
-            0 ::ₘ 1 ::ₘ ({2} : Multiset (Fin 4)) := by
-          decide
-        change (meanAgg f ((hsep.neighborFinset 3).val.map (φ0 ∘ init))).down
-          = 1 / 3
-        rw [hN, down_meanAgg]
-        simp only [meanAgg, Multiset.map_cons, Multiset.map_singleton,
-          Multiset.card_cons, Multiset.card_singleton, Function.comp_apply, f,
-          φ0, i0, i1, i2, Nat.cast_zero, Nat.cast_one, Multiset.sum_cons,
-          Multiset.sum_singleton, smul_eq_mul]
-        norm_num
-      have huniv : (Finset.univ.val : Multiset (Fin 4)) =
-          0 ::ₘ 1 ::ₘ 2 ::ₘ ({3} : Multiset (Fin 4)) := by
-        decide
+    · -- The embedding is the sum over the vertices of the means of their neighbors' features.
+      have hmean : ∀ (K : SimpleGraph (Fin 4)) [DecidableRel K.Adj],
+          (graphEmbedding K layers (φ0 ∘ init) 1
+            fun M => (⟨(M.map ULift.down).sum⟩ : ULift ℝ)).down =
+            ∑ v, ((∑ w ∈ K.neighborFinset v, init w : ℕ) : ℝ) / (K.neighborFinset v).card := by
+        intro K _
+        change (Multiset.map ULift.down (Finset.univ.val.map
+          (nodeFeatures K layers (φ0 ∘ init) 1))).sum = _
+        rw [Multiset.map_map]
+        refine Finset.sum_congr rfl fun v _ => (down_meanAgg f _).trans ?_
+        simp only [meanAgg, neighborFeatures, nodeFeatures, Multiset.map_map, Multiset.card_map,
+          div_eq_inv_mul, Nat.cast_sum]
+        rfl
       intro heq
-      have hdown := congrArg ULift.down heq
-      simp only [graphEmbedding, ULift.down_up, huniv, Multiset.map_cons,
-        Multiset.map_singleton, Multiset.sum_cons, Multiset.sum_singleton] at hdown
-      rw [eG0, eG1, eG2, eG3, eH0, eH1, eH2, eH3] at hdown
-      norm_num at hdown
-  · intro F layers hinv φ0 depth readout
-    have hinv' : ∀ k < depth, IsSupportInvariant (layers k) := by
-      intro k _
-      exact hinv k
-    apply graphEmbedding_eq_of_isCommonSupportEquitable _ _ _ _ hinv' _ _ _
-      init init
-    refine ⟨rfl, ?_, ?_⟩
-    · intro v w h
-      exact h
-    · have hdec : ∀ v w : Fin 4, init v = init w →
-          (neighborFeatures gsep init v).toFinset =
-            (neighborFeatures hsep init w).toFinset := by
-        decide
-      intro v w hvw
-      rw [SameSupport_iff_toFinset_eq]
-      exact hdec v w hvw
+      have h := congrArg ULift.down heq
+      rw [hmean, hmean, Fin.sum_univ_four, Fin.sum_univ_four] at h
+      have hG : (fun v => gsep.neighborFinset v) = ![{2}, {3}, {0, 3}, {1, 2}] := by decide
+      have hH : (fun v => hsep.neighborFinset v) =
+          ![{2, 3}, {2, 3}, {0, 1, 3}, {0, 1, 2}] := by decide
+      simp only [congrFun hG, congrFun hH] at h
+      norm_num [init] at h
+  · intro F layers hinv φ0 depth _ readout
+    refine graphEmbedding_eq_of_isCommonSupportEquitable _ _ _ _ (fun k _ => hinv k) _ _ _
+      init init ⟨rfl, fun _ _ h => h, ?_⟩ readout
+    simp only [SameSupport_iff_toFinset_eq]
+    decide
 
 end CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
