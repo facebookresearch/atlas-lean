@@ -20,7 +20,6 @@ derived isomorphisms. The two existence requests are `derivedScalarExtensions_ex
 left derived functor of termwise scalar extension, and `projectiveSources_exists`, for the
 invertibility of the determinant of a finite projective module.
 
-`derivedTildeComparison` identifies affine derived pullback with derived scalar extension.
 `globalDeterminant` asks for the resulting determinant line on the given derived object, and
 `globalDeligne` for the global Deligne line of the full subset tensor expression.
 
@@ -59,12 +58,6 @@ variable [MathlibExt.AlgebraicGeometry.FourierMukai.HasDerivedPullbacks.{0}]
   [MathlibExt.AlgebraicGeometry.AffineDerivedCoefficientModules.HasDerivedScalarExtensions.{0}]
   [∀ R : CommRingCat.{0}, CategoryTheory.Limits.PreservesFiniteLimits
     (_root_.AlgebraicGeometry.tilde.functor R)]
-
-/-- Derived pullback along `Spec g` of the affine coefficient functor is derived scalar
-extension, normalized by the native cochain comparison. This provides the
-`DerivedComparison` input of the determinant transitions. -/
-public def_wanted derivedTildeComparison {R S : CommRingCat.{0}} (g : R ⟶ S) :
-    MathlibExt.AlgebraicGeometry.AffineDerivedCoefficientModules.DerivedComparison g
 
 /-- Construct the source-normalized determinant data and its global
 line on this exact derived object. -/
