@@ -26,10 +26,8 @@ The ratio is taken for $N$ large enough that $N+1>M(1+\delta)$.
 ## Proof depends on
 
 - [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): convergence of the normalizing integrals.
-
-## Expansion
-
-The density estimate needed is a uniform lower bound on $F_{M,N}/F_M$ on $A_\delta$ tending to one for fixed $M$ and $\delta$.
+- [Evaluation of the Gaussian integral on the real line](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/one-dimensional-gaussian-integrals/evaluation-of-the-gaussian-integral-on-the-real.md): the limit of the normalizing integrals.
+- [Linear lower bound for the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md): the Gaussian domination of the one-dimensional factors.
 
 ## Sources
 
