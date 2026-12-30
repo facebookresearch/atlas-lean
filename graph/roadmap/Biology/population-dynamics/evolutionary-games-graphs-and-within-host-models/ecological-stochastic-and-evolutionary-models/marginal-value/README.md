@@ -6,4 +6,5 @@
 - [The marginal value theorem, necessity](deriv-eq-intake-rate-of-is-max-on.md)
 - [The marginal value theorem, sufficiency](is-max-on-of-deriv-eq.md)
 - [Uniqueness under strict concavity](eq-of-intake-rate-eq.md)
-- [Optimal residence times and patches that are not worth entering](optimal-residence-times-and-patches-not-worth-entering.md)
+- [The best long-run intake rate as the least solution of an inequality](best-intake-rate-as-a-least-solution.md)
+- [Optimal residence times when some patches are not worth entering](optimal-residence-times-with-unused-patches.md)
