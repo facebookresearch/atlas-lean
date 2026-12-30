@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/extension-formula.md"}], "id": "af_a62930298c2c36dcf0451129", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/extension-formula.md"}], "id": "af_a62930298c2c36dcf0451129", "object": [{"location": {"declaration": "Differential.existsUnique_adjoinSimple_of_isSeparable"}}]}

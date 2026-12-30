@@ -8,14 +8,6 @@ $$
 
 Thus for fixed matrices the central coordinate is a polynomial of total degree at most two in the exponents.
 
-## Depends on
-
-- [Group](../../../group-basics/group.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. König, M. Lohrey and G. Zetzsche, "Knapsack and subset sum problems in nilpotent, polycyclic, and co-context-free groups", in Algebra and Computer Science, Contemporary Mathematics 677, American Mathematical Society (2016), 129–144, doi:10.1090/conm/677/13625; arXiv:1507.05145v1, Section 6.2, proof of Theorem 6.8, p. 13.
