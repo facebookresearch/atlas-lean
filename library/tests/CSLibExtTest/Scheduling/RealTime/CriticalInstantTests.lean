@@ -33,6 +33,17 @@ private theorem pair_feasible (φ : Fin 2 → ℕ) :
   intro i
   fin_cases i <;> decide
 
+-- A feasible rule preferring the seven-slot period certifies the opposite, rate-monotonic order.
+example (φ : Fin 2 → ℕ) :
+    Feasible (pair φ) (produceSchedule (pair φ) (fun i _ ↦ (pair φ i).T)) := by
+  let longerFirst : PriorityRule (Fin 2) ℕ := fun i _ ↦ if i = 0 then 1 else 0
+  have fixed : IsFixedPriority (Fin 2) ℕ longerFirst := fun _ _ _ ↦ rfl
+  apply rate_monotonic_optimality (π := ℕ) (pair fun _ ↦ 0) _ φ
+  refine ⟨longerFirst, fixed, ?_⟩
+  apply (critical_instant_theorem (pair fun _ ↦ 0) longerFirst fixed).2
+  intro i
+  fin_cases i <;> decide
+
 private def offsets (i : Fin 2) : ℕ := if i = 0 then 0 else 1
 
 -- At time 8, request 1 of task 1 coincides with request 2 of task 0. Its last slot is 10.

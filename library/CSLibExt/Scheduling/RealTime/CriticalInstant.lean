@@ -394,4 +394,68 @@ public theorem critical_instant_theorem {ι π : Type*} [Fintype ι] [LinearOrde
       rw [deadline_eq]
       exact Nat.add_le_add_left hr _
 
+/-- **Optimality of rate-monotonic priorities.** Consider a finite, linearly ordered set of
+independent periodic tasks on one processor, with no non-periodic routines. Each task has a
+positive integer run-time and period. Its phase is an arbitrary nonnegative integer giving its
+first release. Each request must receive its run-time in slots by the next release of that task.
+In each slot the processor runs the pending request with the smallest priority value, breaking
+ties by the least task index, and idles if none is pending. Unfinished requests expire at their
+deadlines.
+
+Suppose there is one assignment of priorities in a linear order, constant across each task's
+requests, that meets every deadline for every choice of phases. Then assigning each task its
+period as priority (shorter periods first) also meets every deadline for every choice of phases.
+
+Source: [C. L. Liu and J. W. Layland, *Scheduling Algorithms for Multiprogramming in a
+Hard-Real-Time Environment* (§4, Theorem 2)][liuLayland1973] (not read; unverified). -/
+public theorem rate_monotonic_optimality {ι π : Type*} [Fintype ι] [LinearOrder ι]
+    [LinearOrder π] (tasks : TaskSet ι) :
+    let phased : (ι → ℕ) → TaskSet ι := fun φ i ↦ { tasks i with phase := φ i }
+    (∃ rule : PriorityRule ι π, IsFixedPriority ι π rule ∧
+      ∀ φ, Feasible (phased φ) (produceSchedule (phased φ) rule)) →
+    ∀ φ, Feasible (phased φ) (produceSchedule (phased φ) (fun i _ ↦ (tasks i).T)) := by
+  intro phased
+  rintro ⟨rule, fixed, feasible⟩ φ i k
+  let rm : PriorityRule ι ℕ := fun a _ ↦ (tasks a).T
+  -- Take the last task in the original order among those up to and including i in period order.
+  obtain ⟨j, hj, last⟩ := exists_max_image (insert i (higher rm i)) (key rule)
+    (insert_nonempty i _)
+  have sub : insert i (higher rm i) ⊆ insert j (higher rule j) := by
+    intro a ha
+    rcases (last a ha).lt_or_eq with lt | eq
+    · exact mem_insert_of_mem (mem_higher.mpr lt)
+    · exact mem_insert.mpr (.inl (congrArg (fun x ↦ (ofLex x).2) eq))
+  have periods : (tasks j).T ≤ (tasks i).T := by
+    rcases mem_insert.mp hj with rfl | h
+    · exact le_rfl
+    · exact (Prod.Lex.toLex_lt_toLex.mp (mem_higher.mp h)).elim
+        (fun lt ↦ lt.le) (fun eq ↦ eq.1.le)
+  let zero : ι → ℕ := fun _ ↦ 0
+  obtain ⟨r, hr, _, budget⟩ := synchronous_budget (phased zero) fixed j 0
+    (feasible zero j 0) (fun a _ ↦ feasible zero a)
+    (fun _ _ ↦ ⟨0, by simp [release, phased, zero]⟩)
+  have hri : r ≤ (tasks i).T := hr.trans periods
+  -- The synchronous interval for j contains exactly one release each of j and i.
+  have pos : 0 < r := (tasks j).hC.trans ((Nat.le_add_left _ _).trans budget)
+  let demand := fun a ↦ (arrivals (tasks a).T r).card * (tasks a).C
+  have cost (a : ι) (ha : r ≤ (tasks a).T) : demand a = (tasks a).C := by
+    have single : arrivals (tasks a).T r = {0} := by
+      ext n
+      rw [arrivals, mem_filter, mem_range, mem_singleton]
+      constructor
+      · intro hn
+        by_contra ne
+        exact (ha.trans (Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero ne))).not_gt hn.2
+      · rintro rfl
+        simp [pos]
+    simp [demand, single]
+  have le := sum_le_sum_of_subset (f := demand) sub
+  rw [sum_insert (by simp [mem_higher]), sum_insert (by simp [mem_higher]), cost i hri,
+    cost j hr, add_comm (tasks i).C, add_comm (tasks j).C] at le
+  have done := complete_of_budget (phased φ) (rule := rm) (fun _ _ _ ↦ rfl) i k r hri
+    (le.trans budget)
+  apply Nat.not_lt_of_ge (done.trans (receivedWork_mono _ _ _ _ _ _ ?_))
+  rw [deadline_eq]
+  exact Nat.add_le_add_left hri _
+
 end Cslib.Scheduling.RealTime
