@@ -37,48 +37,6 @@ universe u
 
 variable {S : Type u} [CommRing S] [IsDedekindDomain S] [Module.Free ℤ S] [Module.Finite ℤ S]
 
--- Coprime natural numbers generate coprime principal ideals.
-omit [IsDedekindDomain S] [Module.Free ℤ S] [Module.Finite ℤ S] in
-private lemma sup_span_natCast_eq_top {m n : ℕ} (h : m.Coprime n) :
-    span {(m : S)} ⊔ span {(n : S)} = ⊤ := by
-  have : IsCoprime (m : S) (n : S) := by
-    have := (Nat.Coprime.isCoprime h).map (Int.castRingHom S)
-    simpa using this
-  exact (Ideal.isCoprime_iff_sup_eq).1 ((isCoprime_span_singleton_iff _ _).2 this)
-
--- Divisors `a ∣ m`, `b ∣ n` of coprime `m`, `n` with `a * b = m * n` are `m` and `n`.
-private lemma eq_of_dvd_of_mul_eq {a b m n : ℕ} (h : m.Coprime n) (ha : a ∣ m) (hb : b ∣ n)
-    (hab : a * b = m * n) : a = m ∧ b = n := by
-  rcases eq_or_ne m 0 with rfl | hm
-  · have hn : n = 1 := Nat.coprime_zero_left _ |>.1 h
-    subst hn
-    have hb1 : b = 1 := Nat.dvd_one.1 hb
-    subst hb1
-    simpa using hab
-  rcases eq_or_ne n 0 with rfl | hn
-  · have hm1 : m = 1 := Nat.coprime_zero_right _ |>.1 h
-    subst hm1
-    have ha1 : a = 1 := Nat.dvd_one.1 ha
-    subst ha1
-    simpa using hab
-  have ha' : a ≤ m := Nat.le_of_dvd (Nat.pos_of_ne_zero hm) ha
-  have hb' : b ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hb
-  refine ⟨le_antisymm ha' ?_, le_antisymm hb' ?_⟩
-  · by_contra hlt
-    push Not at hlt
-    have : a * b < m * n := Nat.mul_lt_mul_of_lt_of_le hlt hb' (Nat.pos_of_ne_zero hn)
-    omega
-  · by_contra hlt
-    push Not at hlt
-    have : a * b < m * n := Nat.mul_lt_mul_of_le_of_lt ha' hlt (Nat.pos_of_ne_zero hm)
-    omega
-
--- If `I` contains `m`, the absolute norm of `I` divides a power of `m`.
-private lemma absNorm_dvd_pow_of_natCast_mem {I : Ideal S} {m : ℕ} (hm : (m : S) ∈ I) :
-    absNorm I ∣ m ^ Module.finrank ℤ S := by
-  rw [← Ideal.absNorm_span_natCast]
-  exact absNorm_dvd_absNorm_of_le ((span_singleton_le_iff_mem I).2 hm)
-
 -- For an ideal `I` of norm `m * n` with `m`, `n` coprime, `I` is the product of `I + (m)` and
 -- `I + (n)`, of norms `m` and `n`.
 private lemma mul_sup_eq_and_absNorm {I : Ideal S} {m n : ℕ} (h : m.Coprime n)
@@ -87,8 +45,9 @@ private lemma mul_sup_eq_and_absNorm {I : Ideal S} {m n : ℕ} (h : m.Coprime n)
       absNorm (I ⊔ span {(m : S)}) = m ∧ absNorm (I ⊔ span {(n : S)}) = n := by
   set A := I ⊔ span {(m : S)}
   set B := I ⊔ span {(n : S)}
-  have hcop : A ⊔ B = ⊤ := eq_top_iff.2 ((sup_span_natCast_eq_top h).symm.le.trans
-    (sup_le_sup le_sup_right le_sup_right))
+  have hcop : A ⊔ B = ⊤ := eq_top_iff.2
+    (((isCoprime_span_singleton_iff _ _).2 (h.cast (R := S))).sup_eq.symm.le.trans
+      (sup_le_sup le_sup_right le_sup_right))
   have hAB : A * B = I := by
     refine le_antisymm ?_ ?_
     · have hmn : ((m * n : ℕ) : S) ∈ I := hI ▸ absNorm_mem I
@@ -100,9 +59,9 @@ private lemma mul_sup_eq_and_absNorm {I : Ideal S} {m n : ℕ} (h : m.Coprime n)
       exact le_inf le_sup_left le_sup_left
   have hnorm : absNorm A * absNorm B = m * n := by rw [← map_mul, hAB, hI]
   have hAm : absNorm A ∣ m ^ Module.finrank ℤ S :=
-    absNorm_dvd_pow_of_natCast_mem (le_sup_right (a := I) (mem_span_singleton_self _))
+    absNorm_span_natCast (S := S) m ▸ absNorm_dvd_absNorm_of_le le_sup_right
   have hBn : absNorm B ∣ n ^ Module.finrank ℤ S :=
-    absNorm_dvd_pow_of_natCast_mem (le_sup_right (a := I) (mem_span_singleton_self _))
+    absNorm_span_natCast (S := S) n ▸ absNorm_dvd_absNorm_of_le le_sup_right
   have hA : absNorm A ∣ m := by
     have hc : (absNorm A).Coprime n :=
       Nat.Coprime.coprime_dvd_left hAm (Nat.Coprime.pow_left _ h)
@@ -111,7 +70,9 @@ private lemma mul_sup_eq_and_absNorm {I : Ideal S} {m n : ℕ} (h : m.Coprime n)
     have hc : (absNorm B).Coprime m :=
       Nat.Coprime.coprime_dvd_left hBn (Nat.Coprime.pow_left _ h.symm)
     exact hc.dvd_of_dvd_mul_left (hnorm ▸ dvd_mul_left _ _)
-  exact ⟨hAB, (eq_of_dvd_of_mul_eq h hA hB hnorm).1, (eq_of_dvd_of_mul_eq h hA hB hnorm).2⟩
+  exact ⟨hAB,
+    Nat.dvd_antisymm hA ((h.of_dvd_right hB).dvd_mul_right.1 (hnorm ▸ dvd_mul_right _ _)),
+    Nat.dvd_antisymm hB ((h.symm.of_dvd_right hA).dvd_mul_left.1 (hnorm ▸ dvd_mul_left _ _))⟩
 
 -- For ideals `J`, `L` of coprime norms `m`, `n`, adding `(m)` to `J * L` recovers `J`.
 omit [Module.Free ℤ S] [Module.Finite ℤ S] in
@@ -120,8 +81,9 @@ private lemma mul_sup_span_eq {J L : Ideal S} {m n : ℕ} (h : m.Coprime n) (hJ 
   have hmJ : span {(m : S)} ≤ J := hJ ▸ span_singleton_absNorm_le J
   have hnL : span {(n : S)} ≤ L := hL ▸ span_singleton_absNorm_le L
   refine le_antisymm (sup_le (Ideal.mul_le_inf.trans inf_le_left) hmJ) ?_
-  have htop : L ⊔ span {(m : S)} = ⊤ :=
-    eq_top_iff.2 (by rw [← sup_span_natCast_eq_top h, sup_comm]; exact sup_le_sup_right hnL _)
+  have htop : L ⊔ span {(m : S)} = ⊤ := eq_top_iff.2
+    (((isCoprime_span_singleton_iff _ _).2 (h.symm.cast (R := S))).sup_eq.symm.le.trans
+      (sup_le_sup_right hnL _))
   calc J = J * (L ⊔ span {(m : S)}) := by rw [htop, Ideal.mul_top]
     _ = J * L ⊔ J * span {(m : S)} := Ideal.mul_sup _ _ _
     _ ≤ J * L ⊔ span {(m : S)} := sup_le_sup_left (Ideal.mul_le_inf.trans inf_le_right) _
