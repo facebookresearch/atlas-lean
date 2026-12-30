@@ -10,10 +10,15 @@
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Checking an integer ratio of two stopwatches](checking-an-integer-ratio-of-two-stopwatches.md)
+- [Checked multiplication and division with four stopwatches](checked-scaling-with-four-stopwatches.md)
+- [Testing a counter by bounded-time multiplication](testing-a-counter-by-bounded-time-multiplication.md)
+- [A geometric time budget for checked counter instructions](geometric-time-budget-for-checked-counter-instructions.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-A good expansion adds pages for the steps of the stopwatch version of the reduction (Section 4.2, pp. 257–258, Figure 4 on p. 257), which keeps the encoding of the [three-clock case](time-bounded-games-on-three-clock-rta.md) and uses a fourth stopwatch $u$ for the delays: the division component with its checks, the increment, decrement and zero-test components, each taking fewer than $2\beta$ time units when entered with $y = \beta$, and the correctness of the reduction. The source gives the increment component and refers to the authors' unrefereed manuscript cited below (Section 5.2, Lemma 7) for the other components.
+Check the stopwatch and target conventions against the source. The separate construction above uses the encoding described for the [three-clock case](time-bounded-games-on-three-clock-rta.md), but uses terminal tests that can discard the other data. With no boxes, both the hierarchy and the glitch-free condition hold vacuously. The constants in this construction need not be those of the source.
 
 ## Sources
 
