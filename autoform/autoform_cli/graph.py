@@ -388,10 +388,8 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
 
     An article takes its facts from its annotation in ``blueprint/links/``, and
     only the settings from its frontmatter; a warning names the articles whose
-    frontmatter still holds facts. *frontmatter_facts* is only for the commands
-    that move facts out of frontmatter, ``migrate links`` and ``links set``: with
-    it, an article with no annotation takes its facts from its frontmatter, as
-    before 0.8.0, so they can compare an article before and after the move.
+    frontmatter still holds facts. With *frontmatter_facts*, which no command
+    sets, an article with no annotation takes its facts from its frontmatter.
     *site_reading*, for check, also reads each article's links as
     the site does and fills :attr:`Graph.site_reading_warnings`; the graph
     is the same either way.
@@ -1286,7 +1284,7 @@ def _implementation_note_warnings(
             elif name in article_ids:
                 legacy.append((relative, article_ids[name]))
             elif name in unread_ids:
-                continue  # its article_id is in unread frontmatter, whose warning names the command that moves it
+                continue  # its article_id is in unread frontmatter, which has its own warning
             elif ARTICLE_ID_PATTERN.fullmatch(name):
                 issues.append(
                     f"{relative}: implementation note names no roadmap article; restore the "

@@ -2912,7 +2912,7 @@ def test_an_unusable_implementation_note_is_a_warning(
 
 
 def test_a_note_named_by_an_unread_article_id_is_not_told_to_be_deleted(tmp_path: Path) -> None:
-    """Before `migrate links` moves the article_id, the note's article exists; only the unread warning is printed."""
+    """An article_id in unread frontmatter does not make its implementation note an orphan."""
     blueprint = tmp_path / "blueprint"
     article_id = "af_0123456789abcdef01234567"
     _frontmatter_node(blueprint, "result.md", "# Result\n", article_id=article_id, declaration="theorem")

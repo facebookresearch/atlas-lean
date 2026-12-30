@@ -2,7 +2,7 @@
 
 An annotation (literature-links, docs/companion.md) whose subject is a roadmap
 article carries that article's facts. :func:`~autoform_cli.graph.load_graph`
-reads them there, and from frontmatter only for the commands that move them
+reads them there, and from frontmatter only with ``frontmatter_facts``
 (reference/links.md). Nothing here refuses a vault (#325): a file, a line or a
 value that cannot be read is left out, and every fact left out is warned about,
 counted, with the first few places.

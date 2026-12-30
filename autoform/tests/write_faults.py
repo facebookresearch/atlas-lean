@@ -1,7 +1,7 @@
 """Stops, failures and other runs' edits at the steps a write goes through, named in one place.
 
-The annotation writer records each step before its file changes, and ``links set`` and ``move`` read their result
-back before they keep it. The tests that stop a run, fail one of its files, or let another run edit a file meanwhile
+The annotation writer records each step before its file changes, and ``move`` reads its result
+back before it keeps it. The tests that stop a run, fail one of its files, or let another run edit a file meanwhile
 say where with :class:`Faults`; it is the only code that names the functions those steps go through, so renaming one
 fails here rather than in every such test.
 """
