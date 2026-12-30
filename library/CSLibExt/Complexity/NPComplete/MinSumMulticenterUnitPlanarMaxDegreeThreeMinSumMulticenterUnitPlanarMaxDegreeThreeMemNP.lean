@@ -10,14 +10,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinSumMulticenterUnitPlanarMaxDegreeThreeDefs
-import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBoundMemNP
-import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsMemNP
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
@@ -53,8 +48,9 @@ decoding to an instance which violates one of these restrictions, are no-instanc
   a smaller one. The centres are the vertices with label zero, and running totals of the labels and
   of the centres are compared with the two bounds of the instance.
 
-The verifier only scans the lists of the instance and of the certificate, so it runs in polynomial
-time, also on strings which are not canonical encodings.
+For a well-formed, feasible instance with canonical encoding of length `n`, `complete` constructs
+a witness passing `Check` whose encoding has length at most `200 * (n + 1) ^ 3`. The check runs in
+polynomial time on decoded values. The shared verifier handles decoding and canonicalization.
 
 Source: membership in NP is derived here for the problem defined in
 `CSLibExt.Complexity.NPComplete.MinSumMulticenterUnitPlanarMaxDegreeThreeDefs`
@@ -1330,34 +1326,13 @@ private theorem sound {z : Cert} (h : Check i z) :
     · exact ⟨⟨e.2.1, (hw.1.2 e he).2.1⟩, (adj_iff hw).mpr (.inl ⟨e, he, h, rfl⟩), hlt⟩
     · exact ⟨⟨e.1, (hw.1.2 e he).1⟩, (adj_iff hw).mpr (.inr ⟨e, he, rfl, h⟩), hlt⟩
 
-/-! ### Short certificates -/
+/-! ### Completeness and the size of the constructed witness -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le)
 
-private theorem small {x : List Bool} (hx : bitDecode x = some i)
-    (hw : MinSumMulticenter.WellFormed i) :
-    i.1 ≤ x.length ∧ i.2.2.2.2.1 < 2 ^ (x.length + 1) := by
-  obtain ⟨_, _, rfl, -, h⟩ := decoded_pair_parts hx
-  obtain ⟨_, _, rfl, -, h⟩ := decoded_pair_parts h
-  obtain ⟨_, _, rfl, hW, h⟩ := decoded_pair_parts h
-  obtain ⟨_, _, rfl, -, h⟩ := decoded_pair_parts h
-  obtain ⟨u, _, rfl, hp, -⟩ := decoded_pair_parts h
-  have h₁ : i.2.2.1.length ≤ _ := decoded_list_length_le hW
-  have h₂ : i.2.2.2.2.1.size ≤ u.length + 1 := Option.some.inj hp ▸ size_decodeNat_le u
-  rw [← Nat.size_le, ← hw.2.1]
-  simp only [List.length_append, length_delimit]
-  constructor <;> omega
-
-private theorem length_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α)
-    (b : β) : (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl, List.length_append,
-    length_delimit]
-
-private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : MinSumMulticenterFeasible i) :
-    ∃ z, Check i z ∧ (bitEncode z).length ≤ 200 * (x.length + 1) ^ 3 := by
+private theorem complete (hw : WellFormed i) (hf : MinSumMulticenterFeasible i) :
+    ∃ z, Check i z ∧ (bitEncode z).length ≤ 200 * ((bitEncode i).length + 1) ^ 3 := by
   classical
   obtain ⟨hw, h₁, hl, hG, hdeg⟩ := hw
   obtain ⟨y, k, hy, ⟨hsym, hk⟩, hyn, hkn⟩ := ranked_of_isPlanar hG
@@ -1449,45 +1424,45 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
           exact Or.inr (Or.inr (lt_or_gt_of_ne h₄))
         · exact Or.inr (Or.inl h)
     · exact Or.inl ⟨rfl, by rw [sum_s]; exact hd₃, by rw [sum_n]; exact hd₁⟩
-  · obtain ⟨hn, hp⟩ := small hx hw
-    let b := x.length + 1
-    have low {a : ℕ} (h : a < 2 ^ b) : (bitEncode a).length ≤ 2 * b := by
-      rw [BinaryNatEncoding.length_bitEncode]
-      exact (Nat.size_le.mpr h).trans (by omega)
-    have index {a : ℕ} (h : a ≤ i.1) : (bitEncode a).length ≤ 2 * b :=
-      low ((show a < b by omega).trans Nat.lt_two_pow_self)
-    have total {a : ℕ} (h : a ≤ ∑ v, d v) : (bitEncode a).length ≤ 2 * b :=
-      low ((h.trans ((Nat.le_mul_of_pos_right _ hw.2.2.2.2.2).trans hd₃)).trans_lt hp)
-    have edge (u v : Fin i.1) : (bitEncode (k u v)).length ≤ 2 * b := by
-      rw [BinaryNatEncoding.length_bitEncode, Nat.size_le, two_mul, pow_add]
+  · let b := (bitEncode i).length + 1
+    -- The weights account for all vertices, and the vertex count is delimited in the input.
+    have bounds : i.1 < b ∧ 2 * i.1.size ≤ b ∧ i.2.2.2.2.1.size ≤ b := by
+      have h := PolyRaw.length_le_encode_list i.2.2.1
+      rw [hw.2.1] at h
+      simp only [b, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    obtain ⟨hn, hs, hp⟩ := bounds
+    have index {a : ℕ} (h : a ≤ i.1) : a.size ≤ b := (Nat.size_le_size h).trans (by omega)
+    have total {a : ℕ} (h : a ≤ ∑ v, d v) : a.size ≤ b :=
+      (Nat.size_le_size (h.trans ((Nat.le_mul_of_pos_right _ hw.2.2.2.2.2).trans hd₃))).trans hp
+    have edge (u v : Fin i.1) : (k u v).size ≤ b := by
       have h := hkn u v
       rw [Fintype.card_prod, Fintype.card_fin] at h
-      have h' : i.1 ≤ 2 ^ b := ((show i.1 < b by omega).trans Nat.lt_two_pow_self).le
-      exact h.trans_le (Nat.mul_le_mul h' h')
-    have hT := length_encode_list_le (18 * b + 4) T fun t ht => by
+      exact (Nat.size_le_size h.le).trans ((size_mul_le _ _).trans (by omega))
+    have hT := PolyRaw.length_encode_list_le T (9 * b + 4) fun t ht => by
       obtain ⟨v, rfl⟩ := List.mem_ofFn.mp ht
       have := index ((hyn v).le.trans_eq (Fintype.card_fin _))
       have := total (Finset.single_le_sum (f := d) (fun _ _ => Nat.zero_le _) (Finset.mem_univ v))
       have := index (r v).1.isLt.le
       have := index (r v).2.1.isLt.le
       have := index (r v).2.2.isLt.le
-      simp only [length_pair]
+      simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
       omega
-    have hX := length_encode_list_le (10 * b + 2) X fun t ht => by
+    have hX := PolyRaw.length_encode_list_le X (5 * b + 2) fun t ht => by
       obtain ⟨u, v, -, rfl⟩ := memX.mp ht
       have := index u.isLt.le
       have := index v.isLt.le
       have := edge u v
-      simp only [length_pair]
+      simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
       omega
-    have hC := length_encode_list_le (10 * b + 2) C fun t ht => by
+    have hC := PolyRaw.length_encode_list_le C (5 * b + 2) fun t ht => by
       obtain ⟨m, hm, rfl⟩ := List.mem_map.mp ht
       have hm : m ≤ i.1 := Nat.lt_succ_iff.mp (List.mem_range.mp hm)
       have := index hm
       have := total (a := s m) (sum_s ▸ Finset.sum_le_sum_of_subset (Finset.range_mono hm))
       have := index (a := n m) (((Finset.card_filter _ _).symm.trans_le
         (Finset.card_filter_le _ _)).trans ((Finset.card_range m).trans_le hm))
-      simp only [length_pair]
+      simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
       omega
     have lT : T.length ≤ b := by simp only [T, List.length_ofFn]; omega
     have lX : X.length ≤ b * b := by
@@ -1502,135 +1477,47 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
     have p₁ : 1 ≤ b := by omega
     have p₂ : b ≤ b ^ 2 := Nat.le_self_pow (by decide) b
     have p₃ : b ^ 2 ≤ b ^ 3 := Nat.pow_le_pow_right p₁ (by decide)
-    simp only [length_pair]
     change _ ≤ 200 * b ^ 3
+    simp only [PolyRaw.length_encode_prod]
     ring_nf at hT hX hC ⊢
     omega
 
 /-! ### The polynomial-time check -/
 
-open CodeGenerationUnfixedVariableLocationsFixedBound (Reads Tests readsId readsConst)
+attribute [local fun_prop] PolyRaw.le
 
-section Machine
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem reads_mul {a b : α → ℕ} (ha : Reads a) (hb : Reads b) :
-    Reads fun x => a x * b x := by
-  obtain ⟨A, hA, eA⟩ := ha
-  obtain ⟨B, hB, eB⟩ := hb
-  refine ⟨_, polyEncodeMul hA hB, fun u x hu => ?_⟩
-  change _ = some (a x * b x)
-  rw [← show decodeNat (A u) = a x from Option.some.inj (eA u x hu),
-    ← show decodeNat (B u) = b x from Option.some.inj (eB u x hu)]
-  exact bitDecode_bitEncode _
-
-private theorem reads_row {T : α → List Row} {v : α → ℕ} (hT : Reads T) (hv : Reads v) :
-    Reads fun x => row (T x) (v x) := hT.atD hv _
-
-private theorem tests_slot {r : α → Row} {u : α → ℕ} (hr : Reads r) (hu : Reads u) :
-    Tests fun x => Slot (r x) (u x) :=
-  (hu.eq hr.snd.snd.fst).or ((hu.eq hr.snd.snd.snd.fst).or (hu.eq hr.snd.snd.snd.snd))
-
-private theorem tests_wellFormed {i : α → Inst} (hi : Reads i) :
-    Tests fun x => MinSumMulticenter.WellFormed (i x) := by
-  have hsimple : Tests fun x =>
-      MinimumSpanningTreeDeletingKEdges.Simple (i x).1 (i x).2.1 := by
-    obtain ⟨N, hN, eN⟩ := hi.fst
-    obtain ⟨L, hL, eL⟩ := hi.snd.fst
-    obtain ⟨F, hF, eF⟩ := MinimumSpanningTreeDeletingKEdges.Reads.simple
-      (L := fun x => (i x).2.1) (f := fun x => (i x).1) ⟨L, hL, fun h => eL _ _ h⟩
-      ⟨N, hN, fun h => eN _ _ h⟩
-    exact ⟨F, hF, fun _ _ h => eF h⟩
-  have hK := hi.snd.snd.snd.fst
-  have zero := readsConst (α := α) 0
-  exact hsimple.and ((hi.snd.snd.fst.count hi.fst).and ((zero.lt hK).and ((hK.le hi.fst).and
-    ((zero.lt hi.snd.snd.snd.snd.fst).and (zero.lt hi.snd.snd.snd.snd.snd)))))
-
-private theorem tests_edgeOK {z : α → Cert} {e : α → Triple} (hz : Reads z) (he : Reads e) :
-    Tests fun x => EdgeOK (z x) (e x) := by
-  have X := hz.snd.fst
-  refine (X.ex ?_).and ((tests_slot (reads_row hz.fst he.fst) he.snd.fst).and
-    (tests_slot (reads_row hz.fst he.snd.fst) he.fst))
-  have t := (readsId (α := α × Triple)).snd
-  refine ((t.fst.eq he.fst.up).and (t.snd.fst.eq he.snd.fst.up)).and (X.up.ex ?_)
-  have s := (readsId (α := (α × Triple) × Triple)).snd
-  exact ((s.fst.eq he.snd.fst.up.up).and (s.snd.fst.eq he.fst.up.up)).and
-    (s.snd.snd.eq t.snd.snd.up)
-
-private theorem tests_apart {T : α → List Row} {t s f : α → Triple} (hT : Reads T)
-    (ht : Reads t) (hs : Reads s) (hf : Reads f) :
-    Tests fun x => Apart (T x) (t x) (s x) (f x) := by
-  have h {v : α → ℕ} (hv : Reads v) := (reads_row hT hv).fst
-  exact (ht.fst.lt hs.fst).or ((hs.fst.lt ht.fst).or (((h ht.fst).le (h hf.fst)).or
-    (((h hf.snd.fst).le (h ht.fst)).or
-      ((hf.snd.snd.lt ht.snd.snd).or (hs.snd.snd.lt hf.snd.snd)))))
-
-private theorem tests_final {i : α → Inst} {c : α → Triple} (hi : Reads i) (hc : Reads c) :
-    Tests fun x => Final (i x) (c x) :=
-  (hc.fst.eq hi.fst).and (((reads_mul hc.snd.fst hi.snd.snd.snd.snd.snd).le
-    hi.snd.snd.snd.snd.fst).and (hc.snd.snd.le hi.snd.snd.snd.fst))
-
-private theorem tests_step {i : α → Inst} {z : α → Cert} {c : α → Triple} (hi : Reads i)
-    (hz : Reads z) (hc : Reads c) : Tests fun x => Step (i x) (z x) (c x) := by
-  have d := (reads_row hz.fst hc.fst).snd.fst
-  refine (hc.fst.lt hi.fst).and ((hz.snd.snd.ex ?_).and (Tests.and ?_ (hz.snd.snd.all ?_)))
-  · have b := (readsId (α := α × Triple)).snd
-    have k := hc.snd.snd.up (γ := Triple)
-    exact (hc.fst.up.addEq (readsConst 1) b.fst).and ((hc.snd.fst.up.addEq d.up b.snd.fst).and
-      ((((readsConst 0).lt d.up).and (k.eq b.snd.snd)).or
-        ((d.up.eq (readsConst 0)).and (k.addEq (readsConst 1) b.snd.snd))))
-  · refine (d.eq (readsConst 0)).or (hi.snd.fst.ex ?_)
-    have e := (readsId (α := α × Triple)).snd
-    have near {v : α × Triple → ℕ} (hv : Reads v) :=
-      (reads_row hz.fst.up hv).snd.fst.lt d.up
-    exact ((e.fst.eq hc.fst.up).and (near e.snd.fst)).or ((e.snd.fst.eq hc.fst.up).and (near e.fst))
-  · have b := (readsId (α := α × Triple)).snd
-    have h₁ := (reads_row hz.fst.up b.fst).fst
-    have h₂ := (reads_row hz.fst hc.fst).fst.up (γ := Triple)
-    exact (b.fst.eq hc.fst.up).or ((hi.fst.up.le b.fst).or ((h₁.lt h₂).or (h₂.lt h₁)))
-
-private theorem tests_check : Tests fun x : Inst × Cert => Check x.1 x.2 := by
-  have i := (readsId (α := Inst × Cert)).fst
-  have z := (readsId (α := Inst × Cert)).snd
-  have X := z.snd.fst
-  refine ((tests_wellFormed i).and ((i.snd.snd.fst.all ?_).and (i.snd.fst.all ?_))).and
-    ((i.snd.fst.all ?_).and ((X.all (X.up.all (X.up.up.all ?_))).and
-      ((z.snd.snd.ex ?_).and (z.snd.snd.all ?_))))
-  · exact readsId.snd.eq (readsConst 1)
-  · exact readsId.snd.snd.snd.eq (readsConst 1)
-  · exact tests_edgeOK z.up readsId.snd
-  · exact tests_apart z.fst.up.up.up readsId.fst.fst.snd readsId.fst.snd readsId.snd
-  · have c := (readsId (α := (Inst × Cert) × Triple)).snd
-    exact (c.fst.eq (readsConst 0)).and
-      ((c.snd.fst.eq (readsConst 0)).and (c.snd.snd.eq (readsConst 0)))
-  · exact (tests_final i.up readsId.snd).or (tests_step i.up z.up readsId.snd)
-
-end Machine
+open Classical in
+private theorem poly_check : PolyRaw (fun z : Inst × Cert => decide (Check z.1 z.2)) := by
+  simp only [Check, MinSumMulticenter.WellFormed, EdgeOK, Slot, Apart, Final, Step, Next, Near, row,
+    ← List.dedup_eq_self, ne_eq, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and,
+    Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **MIN-SUM MULTICENTER belongs to NP with unit weights and lengths on planar graphs of maximum
 degree 3.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem minSumMulticenterUnitPlanarMaxDegreeThree_mem_NP :
     minSumMulticenterUnitPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨F, hF, spec⟩ := tests_check
-  have nat := polyDecodable_nat
-  have triple := polyDecodable_prod nat (polyDecodable_prod nat nat)
-  refine DirectedTwoDisjointConnectingPaths.mem_NP_of_check (α := Inst) (β := Cert)
-    (P := fun i => WellFormed i ∧ MinSumMulticenterFeasible i) (fun x => ?_)
-    (check := fun i z => decide (Check i z)) (R := fun x w => F (delimit x ++ w))
-    (fun hx hw => ?_) ?_ ?_ (fun hX hW => (polyPack hX hW).comp hF)
-    (Polynomial.C 200 * (Polynomial.X + 1) ^ 3) (fun i z h => sound (of_decide_eq_true h))
-    (fun x i hx h => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have ct := polyCanonical_prod cn (polyCanonical_prod cn cn)
+  have dt := polyDecodable_prod dn (polyDecodable_prod dn dn)
+  have ci : PolyCanonical Inst := polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list ct)
+    (polyCanonical_prod (polyCanonical_list cn) ct))
+  have di : PolyDecodable Inst := polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dt)
+    (polyDecodable_prod (polyDecodable_list dn) dt))
+  have cz : PolyCanonical Cert := polyCanonical_prod
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn ct)))
+    (polyCanonical_prod (polyCanonical_list ct) (polyCanonical_list ct))
+  have dz : PolyDecodable Cert := polyDecodable_prod
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dt)))
+    (polyDecodable_prod (polyDecodable_list dt) (polyDecodable_list dt))
+  refine mem_NP_of_polyRaw ci di cz dz (P := fun i => WellFormed i ∧ MinSumMulticenterFeasible i)
+    (fun x => ?_) poly_check (fun i z h => sound (of_decide_eq_true h))
+    (Polynomial.C 200 * (Polynomial.X + 1) ^ 3) (fun i h => ?_)
   · cases hx : bitDecode (α := Inst) x <;>
       simp [minSumMulticenterUnitPlanarMaxDegreeThreeDec, hx]
-  · rw [Bool.eq_iff_iff, decide_eq_true_eq]
-    exact spec _ _ (MinimumSpanningTreeDeletingKEdges.pack_ok hx hw)
-  · exact polyDecodable_prod nat (polyDecodable_prod (polyDecodable_list triple)
-      (polyDecodable_prod (polyDecodable_list nat) triple))
-  · exact polyDecodable_prod (polyDecodable_list (polyDecodable_prod nat (polyDecodable_prod nat
-      triple))) (polyDecodable_prod (polyDecodable_list triple) (polyDecodable_list triple))
-  · obtain ⟨z, hz, hlen⟩ := complete hx h.1 h.2
+  · obtain ⟨z, hz, hlen⟩ := complete h.1 h.2
     exact ⟨z, decide_eq_true hz, by simpa using hlen⟩
 
 end Centres
