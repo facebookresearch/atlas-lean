@@ -52,62 +52,6 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace EtaleFrobeniusPushoutAux
 
-open TensorProduct
-
-
-private theorem surjective_algebraMap_of_pow_mem_range
-    (K C : Type*) [Field K] [CommRing C] [Algebra K C]
-    [Algebra.FormallyUnramified K C] [Algebra.EssFiniteType K C]
-    (p : ℕ) [ExpChar K p]
-    (h : ∀ x : C, x ^ p ∈ (algebraMap K C).range) :
-    Function.Surjective (algebraMap K C) := by
-  classical
-  rcases subsingleton_or_nontrivial C with hC | hC
-  · intro x
-    exact ⟨0, Subsingleton.elim _ _⟩
-  intro x
-  have hinj : Function.Injective (algebraMap K (C ⊗[K] C)) := (algebraMap K _).injective
-  have : ExpChar (C ⊗[K] C) p := expChar_of_injective_ringHom hinj p
-  have hnil : (1 ⊗ₜ x - x ⊗ₜ 1 : C ⊗[K] C) ^ p = 0 := by
-    rw [sub_pow_expChar, Algebra.TensorProduct.tmul_pow, one_pow,
-      Algebra.TensorProduct.tmul_pow, one_pow]
-    obtain ⟨r, hr⟩ := h x
-    rw [← hr, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul, sub_self]
-  have H : (1 ⊗ₜ x : C ⊗[K] C) = x ⊗ₜ 1 := by
-    haveI : Algebra.FormallyUnramified K (C ⊗[K] C) := Algebra.FormallyUnramified.comp K C _
-    haveI : Algebra.EssFiniteType K (C ⊗[K] C) := Algebra.EssFiniteType.comp K C _
-    have inst : IsReduced (C ⊗[K] C) := Algebra.FormallyUnramified.isReduced_of_field K _
-    exact sub_eq_zero.mp (IsNilpotent.eq_zero ⟨_, hnil⟩)
-  by_cases h' : LinearIndependent K ![1, x]
-  · have hli := h'.linearIndepOn_id
-    let S := hli.extend (Set.subset_univ _)
-    let a : S := ⟨1, hli.subset_extend _ (by simp)⟩
-    have ha : Module.Basis.extend hli a = 1 := by simp [a]
-    let b : S := ⟨x, hli.subset_extend _ (by simp)⟩
-    have hb : Module.Basis.extend hli b = x := by simp [b]
-    by_cases e : a = b
-    · obtain rfl : 1 = x := congr_arg Subtype.val e
-      exact ⟨1, map_one _⟩
-    have := DFunLike.congr_fun
-      (DFunLike.congr_arg
-        ((Module.Basis.extend hli).tensorProduct (Module.Basis.extend hli)).repr H)
-        (a, b)
-    simp only [Module.Basis.tensorProduct_repr_tmul_apply, ← ha, ← hb, Module.Basis.repr_self,
-      smul_eq_mul, Finsupp.single_apply, e, Ne.symm e, ↓reduceIte, mul_one, mul_zero,
-      one_ne_zero] at this
-  · rw [LinearIndependent.pair_iff] at h'
-    simp only [not_forall, not_and, exists_prop] at h'
-    obtain ⟨a, b, e, hab⟩ := h'
-    have : IsUnit b := by
-      rw [isUnit_iff_ne_zero]
-      rintro rfl
-      rw [zero_smul, ← Algebra.algebraMap_eq_smul_one, add_zero,
-        (injective_iff_map_eq_zero' _).mp (algebraMap K C).injective] at e
-      cases hab e rfl
-    use (-this.unit⁻¹ * a)
-    rw [map_mul, ← Algebra.smul_def, Algebra.algebraMap_eq_smul_one, eq_neg_iff_add_eq_zero.mpr e,
-      smul_neg, neg_smul, neg_neg, smul_smul, this.val_inv_mul, one_smul]
-
 section
 
 variable {A P B : Type*} [CommRing A] [CommRing P] [CommRing B]
@@ -153,13 +97,30 @@ private theorem surjective_algebraMap_of_frobenius_factor
       map_zero]
   haveI : ExpChar (P ⧸ 𝔪) p := ExpChar.prime hp
   set 𝔪B : Ideal B := 𝔪.map (algebraMap P B) with h𝔪B
-  have hsurjL : Function.Surjective (algebraMap (P ⧸ 𝔪) (B ⧸ 𝔪B)) := by
-    apply surjective_algebraMap_of_pow_mem_range (P ⧸ 𝔪) (B ⧸ 𝔪B) p
-    intro c
+  have hpow (c : B ⧸ 𝔪B) : c ^ p ∈ (algebraMap (P ⧸ 𝔪) (B ⧸ 𝔪B)).range := by
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective c
     refine ⟨Ideal.Quotient.mk 𝔪 (G b), ?_⟩
     rw [← map_pow, ← hGΦ]
     rfl
+  have hsurjL : Function.Surjective (algebraMap (P ⧸ 𝔪) (B ⧸ 𝔪B)) := by
+    rcases subsingleton_or_nontrivial (B ⧸ 𝔪B) with h | h
+    · exact fun _ => ⟨0, Subsingleton.elim _ _⟩
+    have : IsReduced (B ⧸ 𝔪B) := Algebra.FormallyUnramified.isReduced_of_field (P ⧸ 𝔪) _
+    -- In the reduced fibre, every nonzero element has a nonzero p-th power in the base field.
+    have hf : IsField (B ⧸ 𝔪B) := by
+      refine ⟨exists_pair_ne _, mul_comm, ?_⟩
+      intro x hx
+      obtain ⟨a, ha⟩ := hpow x
+      apply IsUnit.exists_right_inv
+      rw [← isUnit_pow_iff hp.ne_zero, ← ha]
+      refine IsUnit.map _ (isUnit_iff_ne_zero.mpr ?_)
+      rintro rfl
+      exact hx (IsNilpotent.eq_zero ⟨p, ha.symm.trans (map_zero _)⟩)
+    let := hf.toField
+    have : IsPurelyInseparable (P ⧸ 𝔪) (B ⧸ 𝔪B) :=
+      (isPurelyInseparable_iff_pow_mem _ p).mpr fun x => ⟨1, by simpa only [pow_one] using hpow x⟩
+    exact RingHom.range_eq_top.mp
+      (Algebra.FormallyUnramified.range_eq_top_of_isPurelyInseparable _ _)
 
   have hle : (⊤ : Submodule P (B ⧸ N)) ≤ 𝔪 • ⊤ := by
     rintro m -
@@ -223,9 +184,16 @@ private theorem bijective_algebraMap_of_frobenius_factor
 
 end
 
-section
+end EtaleFrobeniusPushoutAux
 
-private theorem isPushout_frobenius_of_etale
+namespace RingHom.Etale
+
+/-- **Frobenius pushout square for an étale map.** Let `p` be a prime, `A` and `B` commutative rings
+of characteristic `p`, and `φ : A → B` an étale ring homomorphism. Then the commutative square
+`φ ∘ Frob_A = Frob_B ∘ φ`, where `Frob_A` and `Frob_B` are the Frobenius endomorphisms `x ↦ x ^ p`,
+is a pushout in the category of commutative rings: `B`, with the maps `φ : A → B` and
+`Frob_B : B → B`, is the pushout of `Frob_A : A → A` and `φ : A → B`. -/
+public theorem isPushout_frobenius
     {A B : Type u} [CommRing A] [CommRing B] (p : ℕ) [Fact p.Prime] [CharP A p] [CharP B p]
     {φ : A →+* B} (hφ : φ.Etale) :
     IsPushout (CommRingCat.ofHom (frobenius A p)) (CommRingCat.ofHom φ)
@@ -298,8 +266,8 @@ private theorem isPushout_frobenius_of_etale
         MorphismProperty.IsStableUnderCobaseChange.of_isPushout (IsPushout.of_hasPushout f g)
           (show (RingHom.toMorphismProperty @RingHom.Etale) g from hφ)
       exact hinl
-    exact bijective_algebraMap_of_frobenius_factor (A := A) (P := ↥(pushout f g)) (B := B) p
-      (G := (pushout.inr f g).hom) hGΦ hΦG (map_zero _)
+    exact EtaleFrobeniusPushoutAux.bijective_algebraMap_of_frobenius_factor
+      (A := A) (P := ↥(pushout f g)) (B := B) p (G := (pushout.inr f g).hom) hGΦ hΦG (map_zero _)
 
   haveI : IsIso Φ := by
     have : IsIso (CommRingCat.ofHom (RingEquiv.ofBijective Φ.hom hbij).toRingHom) :=
@@ -309,23 +277,5 @@ private theorem isPushout_frobenius_of_etale
   refine IsPushout.of_iso_pushout ⟨w⟩ (asIso Φ).symm ?_ ?_
   · rw [Iso.symm_hom, asIso_inv, IsIso.comp_inv_eq, hinlΦ]
   · rw [Iso.symm_hom, asIso_inv, IsIso.comp_inv_eq, hinrΦ]
-
-end
-
-end EtaleFrobeniusPushoutAux
-
-namespace RingHom.Etale
-
-/-- **Frobenius pushout square for an étale map.** Let `p` be a prime, `A` and `B` commutative rings
-of characteristic `p`, and `φ : A → B` an étale ring homomorphism. Then the commutative square
-`φ ∘ Frob_A = Frob_B ∘ φ`, where `Frob_A` and `Frob_B` are the Frobenius endomorphisms `x ↦ x ^ p`,
-is a pushout in the category of commutative rings: `B`, with the maps `φ : A → B` and
-`Frob_B : B → B`, is the pushout of `Frob_A : A → A` and `φ : A → B`. -/
-public theorem isPushout_frobenius
-    {A B : Type u} [CommRing A] [CommRing B] (p : ℕ) [Fact p.Prime] [CharP A p] [CharP B p]
-    {φ : A →+* B} (hφ : φ.Etale) :
-    IsPushout (CommRingCat.ofHom (frobenius A p)) (CommRingCat.ofHom φ)
-      (CommRingCat.ofHom φ) (CommRingCat.ofHom (frobenius B p)) :=
-  EtaleFrobeniusPushoutAux.isPushout_frobenius_of_etale p hφ
 
 end RingHom.Etale
