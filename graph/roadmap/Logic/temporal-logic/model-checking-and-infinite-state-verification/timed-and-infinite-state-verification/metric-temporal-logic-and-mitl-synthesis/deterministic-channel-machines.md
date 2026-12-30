@@ -12,22 +12,16 @@ A deterministic channel machine is a finite-state automaton equipped with a sing
   1. if $(s, a, s') \in \Delta$ and $(s, a, s'') \in \Delta$, then $s' = s''$;
   2. if $(s, m!, s') \in \Delta$ for some $m \in M$, then $(s, m!, s')$ is the only outgoing transition from $s$ in $\Delta$.
 
-**Operational semantics.** The transition graph $G(\mathcal{S})$ of $\mathcal{S}$ has vertices $(s, x) \in S \times M^\star$, where $s \in S$ is the current control state and $x \in M^\star$ is the finite word of messages currently stored in the FIFO channel (from head on the left to tail on the right; $\varepsilon$ denotes the empty word). Its labelled edges are:
+The halting state may have outgoing transitions.
+
+**Operational semantics.** The [transition graph](computations-of-deterministic-channel-machines/transition-graph.md) $G(\mathcal{S})$ of $\mathcal{S}$ has vertices $(s, x) \in S \times M^\star$, where $s \in S$ is the current control state and $x \in M^\star$ is the finite word of messages currently stored in the FIFO channel (from head on the left to tail on the right; $\varepsilon$ denotes the empty word). Its labelled edges are:
 
 - $(s, x) \xrightarrow{m!} (s', x m)$ whenever $(s, m!, s') \in \Delta$ (writing $m$ to the tail of the channel);
 - $(s, m x) \xrightarrow{m?} (s', x)$ whenever $(s, m?, s') \in \Delta$ (reading $m$ from the head of the channel).
 
-A *computation* of $\mathcal{S}$ is a finite or infinite path in $G(\mathcal{S})$ starting from $(s_0, \varepsilon)$. A *halting computation* of $\mathcal{S}$ is a finite computation ending at $(s_{\mathrm{halt}}, x)$ for some $x \in M^\star$. A configuration $(s, x)$ reachable from $(s_0, \varepsilon)$ is *blocking* when $s \neq s_{\mathrm{halt}}$ has only read outgoing transitions in $\Delta$ and either $x = \varepsilon$ or the first letter of $x$ labels no outgoing transition from $s$ in $\Delta$; $\mathcal{S}$ is *blocking* if a computation of $\mathcal{S}$ reaches a blocking configuration.
+A *computation* of $\mathcal{S}$ is a [finite](computations-of-deterministic-channel-machines/is-finite-computation.md) or [infinite](computations-of-deterministic-channel-machines/is-infinite-computation.md) path in $G(\mathcal{S})$ starting from $(s_0, \varepsilon)$. A [*halting computation*](computations-of-deterministic-channel-machines/is-halting-computation.md) of $\mathcal{S}$ is a finite computation ending at $(s_{\mathrm{halt}}, x)$ for some $x \in M^\star$. A configuration $(s, x)$ reachable from $(s_0, \varepsilon)$ is [*blocking*](computations-of-deterministic-channel-machines/is-blocking-configuration.md) when $s \neq s_{\mathrm{halt}}$ has only read outgoing transitions in $\Delta$, possibly none, and either $x = \varepsilon$ or the first letter of $x$ labels no outgoing transition from $s$ in $\Delta$; $\mathcal{S}$ is [*blocking*](computations-of-deterministic-channel-machines/is-blocking.md) if a computation of $\mathcal{S}$ reaches a blocking configuration.
 
-The *halting problem for deterministic channel machines* asks, given a deterministic channel machine $\mathcal{S}$, whether $\mathcal{S}$ has a halting computation.
-
-## Depends on
-
-- [Finite set](../../../../../SetTheory/finite-sets/finite-set.md)
-
-## Proof depends on
-
-None.
+The [*halting problem for deterministic channel machines*](computations-of-deterministic-channel-machines/has-halting-computation.md) asks, given a deterministic channel machine $\mathcal{S}$, whether $\mathcal{S}$ has a halting computation.
 
 ## Sources
 
