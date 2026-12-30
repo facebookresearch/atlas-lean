@@ -5,6 +5,8 @@ Questions about the outcomes of infinite families of impartial games, such as re
 - [Take-away games emulating cellular automata](take-away-games-emulating-cellular-automata.md)
 - [Rewrite games](rewrite-games.md)
 - [The rewrite game of a Turing machine](rewrite-game-of-a-turing-machine.md)
+- [Lengths of the shift, transition and halting rules](lengths-of-shift-transition-and-halting-rules.md)
+- [Starting words by excluding forbidden suffix letters](starting-words-by-excluding-forbidden-suffix-letters.md)
 - [The rewrite game of a Turing machine is strongly terminating and its starting language is star-free](rewrite-game-of-a-turing-machine-is-strongly-terminating.md)
 - [Play from a starting position of the game of a Turing machine is forced](play-from-a-starting-position-is-forced.md)
 - [Positions of the game of a Turing machine follow the run of the machine](positions-follow-the-run-of-the-machine.md)

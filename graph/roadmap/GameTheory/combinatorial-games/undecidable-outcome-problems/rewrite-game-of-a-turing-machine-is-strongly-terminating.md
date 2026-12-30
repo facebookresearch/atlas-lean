@@ -13,10 +13,13 @@ Let $T$ be a [deterministic Turing machine with a left end marker](../../../Theo
 ## Proof depends on
 
 - [Star-free languages are regular](../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/eilenberg-varieties-pseudovarieties-and-sch-tzen/is-regular.md)
+- [Lengths of the shift, transition and halting rules](lengths-of-shift-transition-and-halting-rules.md)
+- [Starting words by excluding forbidden suffix letters](starting-words-by-excluding-forbidden-suffix-letters.md)
+- [Length Decreasing](length-decreasing.md) is the rule-list condition, and [Of Length Decreasing](of-length-decreasing.md) gives termination from it.
 
 ## Expansion
 
-A good expansion adds a page for the length decrease of each family of rules of $G_T$ and a page expressing $L_T$ by letters, complement and concatenation.
+Check the alphabet and rule conventions against the source. Apply the length table to every rule, not just those reached from a starting word. For the language, exclude forbidden letters only after the three-letter prefix and apply regularity of star-free languages.
 
 ## Sources
 
