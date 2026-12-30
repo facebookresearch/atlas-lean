@@ -15,6 +15,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Option
+import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Deterministic collapse for NRA ∩ co-NRA and URA universality
@@ -76,6 +77,31 @@ private theorem card_permSupp_configFSSet_le {Atom S Q : Type*} [Infinite Atom] 
   have hsup : MulAction.Supports (Equiv.Perm Atom) (c.atoms : Set Atom) (configFSSet A c) :=
     FSSet.supports_iff_carrier.mpr (A.configLang_supported c)
   exact (Finset.card_le_card (permSupp_subset hsup)).trans c.card_atoms_le
+
+/-- For a register automaton over any relational structure, a suffix `w` belongs to the left
+quotient by `v` exactly when some configuration reachable along `v` accepts `w`. -/
+private theorem mem_leftQuotient_iff {Sig : ℕ → Type*} {Atom S Q : Type*}
+    {M : RelStructure Sig Atom} {r : ℕ} (A : RegisterAutomaton M S Q r) (v w : List (S × Atom)) :
+    w ∈ A.language.leftQuotient v ↔ ∃ c ∈ A.reachable v, w ∈ A.configLang c :=
+  (Set.ext_iff.mp (A.leftQuotient_language v) w).trans
+    (Set.mem_iUnion₂.trans (by simp only [exists_prop]; rfl))
+
+/-- Let `A` be a register automaton with finite control over atoms with decidable equality and no
+other relations. If `ℱ` contains every configuration language of `A` as a finitely supported set,
+then for any prefix `v` the left quotient by `v` is a finite union of carriers of members of `ℱ`. -/
+private theorem exists_cover_leftQuotient {Atom S Q : Type*} [DecidableEq Atom] [Finite Q] {r : ℕ}
+    (A : RegisterAutomaton (eqStructure Atom) S Q r) {ℱ : Set (FSSet Atom (DataWord S Atom))}
+    (hℱ : ∀ c, configFSSet A c ∈ ℱ) (v : List (S × Atom)) :
+    ∃ 𝒰 : Finset (Set (DataWord S Atom)), (↑𝒰 : Set (Set (DataWord S Atom))) ⊆
+      FSSet.carrier '' ℱ ∧ ⋃ F ∈ 𝒰, F = DataWord.ofLang (A.language.leftQuotient v) := by
+  classical
+  refine ⟨(A.reachable_finite v).toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
+  · intro K hK
+    obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
+    exact ⟨configFSSet A c, hℱ c, rfl⟩
+  · ext w
+    rw [DataWord.mem_ofLang, mem_leftQuotient_iff]
+    simp
 
 /-- Upper bound `q₁ * (r₁ + 1) ^ r₁ + q₂ * (r₂ + 1) ^ r₂` on the number of configuration orbits of
 two input automata with `q₁, q₂` control states and `r₁, r₂` registers. -/
@@ -140,59 +166,10 @@ theorem exists_dra_of_complementary_nras {Atom S Q₁ Q₂ : Type*} [Infinite At
   have hwordSplit : ∀ v : List (S × Atom),
       IsSplit (FSSet.carrier '' ℱ)
         (DataWord.ofLang (L.leftQuotient v)) (DataWord.ofLang (Lᶜ.leftQuotient v)) := by
-    intro v
-    have hdisj : Disjoint (DataWord.ofLang (L.leftQuotient v))
-        (DataWord.ofLang (Lᶜ.leftQuotient v)) := by
-      rw [Set.disjoint_left]
-      intro w hw₁ hw₂
-      exact hw₂ hw₁
-    have hcov : DataWord.ofLang (L.leftQuotient v) ∪ DataWord.ofLang (Lᶜ.leftQuotient v) =
-        Set.univ := by
-      ext w
-      simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
-        Set.mem_univ, iff_true]
-      exact em _
-    have hAfin : (A.reachable v).Finite := A.reachable_finite v
-    have hBfin : (B.reachable v).Finite := B.reachable_finite v
-    refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configFSSet A c, ⟨Sum.inl c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hAL, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (A.leftQuotient_language v)
-        change (w.toList ∈ A.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ A.reachable v, (A.configLang c : Set (List (S × Atom)))) at hq
-        rw [hq]
-        constructor
-        · intro hw
-          obtain ⟨K, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-          obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-          exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩
-        · intro hw
-          obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-          exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (A.configLang c),
-            Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (B.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configFSSet B c, ⟨Sum.inr c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hBL, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (B.leftQuotient_language v)
-        change (w.toList ∈ B.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ B.reachable v, (B.configLang c : Set (List (S × Atom)))) at hq
-        rw [hq]
-        constructor
-        · intro hw
-          obtain ⟨K, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-          obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-          exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩
-        · intro hw
-          obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-          exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (B.configLang c),
-            Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩
+    refine fun v => ⟨Set.eq_univ_of_forall fun w => em _,
+      Set.disjoint_left.mpr fun w hw₁ hw₂ => hw₂ hw₁, ?_, ?_⟩
+    · exact hAL ▸ exists_cover_leftQuotient A (fun c => Set.mem_range_self (Sum.inl c)) v
+    · exact hBL ▸ exists_cover_leftQuotient B (fun c => Set.mem_range_self (Sum.inr c)) v
   -- Embed `DataNerodeClass L hL_eqv` equivariantly and injectively into the splits of `ℱ`.
   let toSplit : DataNerodeClass L hL_eqv →
       Set (DataWord S Atom) × Set (DataWord S Atom) := fun q =>
@@ -287,29 +264,29 @@ section URA
 
 variable {Sig : ℕ → Type*} {Atom S Q : Type*} {M : RelStructure Sig Atom} {r : ℕ}
 
-/-- Convert a multi-step `Run` into an explicit configuration sequence starting at `c₁` and ending
-at `c₂`. -/
-private theorem exists_trace_of_run {A : RegisterAutomaton M S Q r}
-    {c₁ c₂ : Config Q Atom r} {w : List (S × Atom)} (h : A.Run c₁ w c₂) :
-    ∃ cs : List (Config Q Atom r), ∃ hlen : cs.length = w.length + 1,
-      cs[0]'(by omega) = c₁ ∧
-      cs[w.length]'(by omega) = c₂ ∧
-      ∀ (i : ℕ) (hi : i < w.length),
-        A.Step (cs[i]'(by omega)) (w[i]'hi) (cs[i + 1]'(by omega)) := by
+/-- Given a run from `c₁` to `c` on `w` and a configuration trace from `c` to `c'` on `u` in the
+same register automaton, there is a trace from `c₁` to `c'` on `w ++ u` visiting `c` after `w`.
+Each trace includes its start and one configuration reached by a step for each input letter. -/
+private theorem exists_trace_append {A : RegisterAutomaton M S Q r}
+    {c₁ c c' : Config Q Atom r} {w u : List (S × Atom)} (h : A.Run c₁ w c)
+    (hu : ∃ cs : List (Config Q Atom r), ∃ hlen : cs.length = u.length + 1,
+      cs[0]'(by omega) = c ∧ cs[u.length]'(by omega) = c' ∧ ∀ (i : ℕ) (hi : i < u.length),
+        A.Step (cs[i]'(by omega)) (u[i]'hi) (cs[i + 1]'(by omega))) :
+    ∃ cs : List (Config Q Atom r), ∃ hlen : cs.length = (w ++ u).length + 1,
+      cs[0]'(by omega) = c₁ ∧ cs[(w ++ u).length]'(by omega) = c' ∧
+      (∀ (i : ℕ) (hi : i < (w ++ u).length),
+        A.Step (cs[i]'(by omega)) ((w ++ u)[i]'hi) (cs[i + 1]'(by omega))) ∧
+      cs[w.length]'(by simp [hlen]) = c := by
   induction h with
   | nil c =>
-    refine ⟨[c], rfl, rfl, rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
+    obtain ⟨cs, hlen, h0, hlast, hsteps⟩ := hu
+    exact ⟨cs, hlen, h0, hlast, hsteps, h0⟩
   | @cons c c₁ c₂ p w hs _ ih =>
-    obtain ⟨cs, hlen, h0, hlast, hsteps⟩ := ih
-    refine ⟨c :: cs, by simp [hlen], rfl, ?_, ?_⟩
-    · simpa using hlast
-    · intro i hi
-      cases i with
-      | zero =>
-        simpa [h0] using hs
-      | succ i =>
-        have hi' : i < w.length := Nat.lt_of_succ_lt_succ hi
-        simpa using hsteps i hi'
+    obtain ⟨cs, hlen, h0, hlast, hsteps, hmid⟩ := ih hu
+    refine ⟨c :: cs, by simp [hlen], rfl, by simpa using hlast, ?_, by simpa using hmid⟩
+    rintro (_ | i) hi
+    · simpa [h0] using hs
+    · simpa using hsteps i (Nat.lt_of_succ_lt_succ hi)
 
 /-- Concatenate two run traces sharing their middle configuration. -/
 private theorem isAcceptingRunTrace_of_split {A : RegisterAutomaton M S Q r}
@@ -317,84 +294,13 @@ private theorem isAcceptingRunTrace_of_split {A : RegisterAutomaton M S Q r}
     (h₁ : A.Run (Config.init q₀) w c) (h₂ : A.Run c u c') (hacc : c'.state ∈ A.accept) :
     ∃ cs : List (Config Q Atom r), ∃ hlen : cs.length = (w ++ u).length + 1,
       A.IsAcceptingRunTrace (w ++ u) cs ∧ cs[w.length]'(by simp [hlen]) = c := by
-  have hwu : (w ++ u).length = w.length + u.length := List.length_append
-  obtain ⟨cs₁, hlen₁, h0₁, hlast₁, hsteps₁⟩ := exists_trace_of_run h₁
-  obtain ⟨cs₂, hlen₂, h0₂, hlast₂, hsteps₂⟩ := exists_trace_of_run h₂
-  let cs := cs₁ ++ cs₂.tail
-  have htail_len : cs₂.tail.length = u.length := by
-    cases cs₂ with
-    | nil => simp at hlen₂
-    | cons _ _ => simp at hlen₂ ⊢; omega
-  have hlen : cs.length = (w ++ u).length + 1 := by
-    simp [cs, hlen₁, htail_len, hwu]
-    omega
-  have hget_left : ∀ (i : ℕ) (hi : i < cs₁.length),
-      cs[i]'(by simp [cs]; omega) = cs₁[i]'hi := fun i hi =>
-    List.getElem_append_left hi
-  have hget_right : ∀ (j : ℕ) (hj : j < u.length),
-      cs[w.length + 1 + j]'(by omega) = cs₂[j + 1]'(by omega) := by
-    intro j hj
-    have hidx : cs₁.length ≤ w.length + 1 + j := by omega
-    rw [List.getElem_append_right hidx]
-    have hsub : w.length + 1 + j - cs₁.length = j := by omega
-    cases cs₂ with
-    | nil => simp at hlen₂
-    | cons _ _ => simp [hsub]
-  refine ⟨cs, hlen, ⟨⟨hlen, ⟨q₀, hq₀, ?_⟩, ?_⟩, ⟨by omega, ?_⟩⟩, ?_⟩
-  · rw [hget_left 0 (by omega)]
-    exact h0₁
-  · intro i hi
-    by_cases hlt : i < w.length
-    · have hw : (w ++ u)[i]'hi = w[i]'hlt := List.getElem_append_left hlt
-      rw [hw, hget_left i (by omega), hget_left (i + 1) (by omega)]
-      exact hsteps₁ i hlt
-    · have hge : w.length ≤ i := Nat.le_of_not_lt hlt
-      have hj : i - w.length < u.length := by omega
-      have hw : (w ++ u)[i]'hi = u[i - w.length]'hj := List.getElem_append_right hge
-      rw [hw]
-      by_cases hj0 : i - w.length = 0
-      · have hiw : i = w.length := by omega
-        have hcs_i : cs[i]'(by omega) = cs₂[0]'(by omega) := by
-          rw [hget_left i (by omega)]
-          have : cs₁[i]'(by omega) = cs₁[w.length]'(by omega) := by congr 1
-          rw [this, hlast₁, h0₂]
-        have hcs_next : cs[i + 1]'(by omega) = cs₂[1]'(by omega) := by
-          have : i + 1 = w.length + 1 + 0 := by omega
-          simpa [this] using hget_right 0 (by omega)
-        have hu_eq : u[i - w.length]'hj = u[0]'(by omega) := by congr 1
-        rw [hcs_i, hcs_next, hu_eq]
-        exact hsteps₂ 0 (by omega)
-      · let j' := i - w.length - 1
-        have hj' : j' + 1 = i - w.length := by omega
-        have hcs_i : cs[i]'(by omega) = cs₂[j' + 1]'(by omega) := by
-          have : i = w.length + 1 + j' := by omega
-          simpa [this] using hget_right j' (by omega)
-        have hcs_next : cs[i + 1]'(by omega) = cs₂[j' + 2]'(by omega) := by
-          have : i + 1 = w.length + 1 + (j' + 1) := by omega
-          simpa [this] using hget_right (j' + 1) (by omega)
-        have hu_eq : u[i - w.length]'hj = u[j' + 1]'(by omega) := by congr 1; exact hj'.symm
-        rw [hcs_i, hcs_next, hu_eq]
-        exact hsteps₂ (j' + 1) (by omega)
-  · cases hu : u.length with
-    | zero =>
-      have hidx : cs.length - 1 = w.length := by omega
-      have hlast : cs[cs.length - 1]'(by omega) = c := by
-        rw [hget_left (cs.length - 1) (by omega)]
-        simpa [hidx] using hlast₁
-      have hu_nil : u = [] := List.eq_nil_of_length_eq_zero hu
-      subst hu_nil
-      cases h₂
-      rwa [hlast]
-    | succ m =>
-      have hidx : cs.length - 1 = w.length + 1 + m := by omega
-      have hlast : cs[cs.length - 1]'(by omega) = c' := by
-        have := hget_right m (by omega)
-        have h1 : cs[cs.length - 1]'(by omega) = cs[w.length + 1 + m]'(by omega) := by congr 1
-        rw [h1, this]
-        simpa [hu] using hlast₂
-      rwa [hlast]
-  · rw [hget_left w.length (by omega)]
-    exact hlast₁
+  obtain ⟨cs₂, hlen₂, h0₂, hlast₂, hsteps₂, -⟩ :=
+    exists_trace_append (u := []) h₂ ⟨[c'], rfl, rfl, rfl, by simp⟩
+  obtain ⟨cs, hlen, h0, hlast, hsteps, hmid⟩ := exists_trace_append h₁
+    ⟨cs₂, by simpa using hlen₂, h0₂, by simpa using hlast₂, by simpa using hsteps₂⟩
+  refine ⟨cs, hlen, ⟨⟨hlen, ⟨q₀, hq₀, h0⟩, hsteps⟩, by omega, ?_⟩, hmid⟩
+  have hlen' : cs.length - 1 = (w ++ u).length := by omega
+  simpa only [hlen', hlast] using hacc
 
 /-- In an unambiguous register automaton, configurations reachable along the same prefix `w` have
 pairwise disjoint configuration languages. -/
@@ -475,16 +381,9 @@ theorem ura_reachable_card_le {Atom S Q : Type*} [Infinite Atom] [Finite Q] {r :
     intro x hx₁ hx₂
     exact Set.disjoint_left.mp hdisj hx₁ hx₂
   have hPcov : (⋃ F ∈ P, F.carrier) = Set.univ := by
-    ext x
-    simp only [Set.mem_univ, iff_true]
-    have hmem : x.toList ∈ A.language.leftQuotient w := by
-      rw [Language.mem_leftQuotient, hUniv]
-      exact Set.mem_univ _
-    have hq := congrArg (x.toList ∈ ·) (A.leftQuotient_language w)
-    change (x.toList ∈ A.language.leftQuotient w) =
-      (x.toList ∈ ⋃ c ∈ A.reachable w, (A.configLang c : Set (List (S × Atom)))) at hq
-    rw [hq] at hmem
-    obtain ⟨c, hc, hxc⟩ := Set.mem_iUnion₂.mp hmem
+    refine Set.eq_univ_of_forall fun x => ?_
+    obtain ⟨c, hc, hxc⟩ := (mem_leftQuotient_iff A w x.toList).mp
+      (by rw [Language.mem_leftQuotient, hUniv]; exact Set.mem_univ _)
     exact Set.mem_iUnion₂.mpr ⟨configFSSet A c,
       Finset.mem_image_of_mem _ (hfin.mem_toFinset.mpr hc), hxc⟩
   have hbound : P.card ≤ partitionSizeBound l r :=
@@ -524,11 +423,6 @@ noncomputable def instMulActionTruncState (Q Atom : Type*) (r M : ℕ) :
           ext c
           simp [Finset.mem_image, mul_smul] }
 
-private theorem flatIdx_lt {M r : ℕ} (i : Fin M) (j : Fin r) : i.1 * r + j.1 < M * r :=
-  calc i.1 * r + j.1 < i.1 * r + r := Nat.add_lt_add_left j.2 _
-    _ = (i.1 + 1) * r := (Nat.succ_mul i.1 r).symm
-    _ ≤ M * r := Nat.mul_le_mul_right r i.2
-
 /-- The truncated powerset state space `TruncState Q Atom r M` has at most
 `1 + (Nat.card Q + 1) ^ M * (M * r + 1) ^ (M * r)` orbits under `Equiv.Perm Atom`. -/
 theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (r M : ℕ) :
@@ -539,20 +433,16 @@ theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (
   let _ := instMulActionTruncState Q Atom r M
   let _ := Fintype.ofFinite Q
   let Tup := Option ((Fin M → Option Q) × (Fin (M * r) → Option Atom))
-  let toTrunc : Tup → TruncState Q Atom r M
-    | none => none
-    | some (qs, regs) =>
-      let item : Fin M → Finset (Config Q Atom r) := fun i =>
-        match qs i with
-        | none => ∅
-        | some q => {⟨q, fun j : Fin r => regs ⟨i.1 * r + j.1, flatIdx_lt i j⟩⟩}
-      let img : Finset (Config Q Atom r) := Finset.univ.biUnion item
-      have hcard : img.card ≤ M := by
-        calc img.card ≤ ∑ i : Fin M, (item i).card := Finset.card_biUnion_le
-          _ ≤ ∑ _i : Fin M, 1 := Finset.sum_le_sum fun i _ => by
-              dsimp only [item]; cases qs i <;> simp
-          _ = M := by simp
-      some ⟨img, hcard⟩
+  -- A tuple stores at most one configuration at each position `i`.
+  let item (p : (Fin M → Option Q) × (Fin (M * r) → Option Atom)) (i : Fin M) :
+      Finset (Config Q Atom r) :=
+    (p.1 i).elim ∅ fun q => {⟨q, fun j => p.2 (finProdFinEquiv (i, j))⟩}
+  let toTrunc : Tup → TruncState Q Atom r M := fun t => t.map fun p =>
+    ⟨Finset.univ.biUnion (item p), by
+      refine (Finset.card_biUnion_le_card_mul _ _ 1 ?_).trans (by simp)
+      intro i _
+      dsimp only [item]
+      cases p.1 i <;> simp⟩
   let _ : MulAction (Equiv.Perm Atom) Tup :=
     { smul := fun π t => t.map fun p => (p.1, π • p.2)
       one_smul := fun t => by
@@ -564,93 +454,34 @@ theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (
         | none => rfl
         | some p => exact congrArg some (Prod.ext rfl (mul_smul _ _ _)) }
   have htoTrunc_eqv : ∀ (π : Equiv.Perm Atom) (t : Tup), toTrunc (π • t) = π • toTrunc t := by
-    intro π t
-    cases t with
-    | none => rfl
-    | some p =>
-      rcases p with ⟨qs, regs⟩
-      apply congrArg some
-      apply Subtype.ext
-      ext c
-      simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image]
-      constructor
-      · rintro ⟨i, hi⟩
-        cases hq : qs i with
-        | none => simp [hq] at hi
-        | some q =>
-          simp only [hq, Finset.mem_singleton] at hi
-          refine ⟨⟨q, fun j : Fin r => regs ⟨i.1 * r + j.1, flatIdx_lt i j⟩⟩,
-            ⟨i, by simp [hq]⟩, ?_⟩
-          rw [hi]
-          exact Config.ext rfl (funext fun j => rfl)
-      · rintro ⟨c₀, ⟨i, hi⟩, rfl⟩
-        cases hq : qs i with
-        | none => simp [hq] at hi
-        | some q =>
-          simp only [hq, Finset.mem_singleton] at hi
-          refine ⟨i, ?_⟩
-          simp only [hq, Finset.mem_singleton]
-          rw [hi]
-          exact Config.ext rfl (funext fun j => rfl)
+    rintro π (_ | p)
+    · rfl
+    · refine congrArg some (Subtype.ext ?_)
+      change Finset.univ.biUnion (item (p.1, π • p.2)) =
+        (Finset.univ.biUnion (item p)).image (π • ·)
+      rw [Finset.biUnion_image]
+      refine Finset.biUnion_congr rfl fun i _ => ?_
+      dsimp only [item]
+      cases p.1 i <;> rfl
   have htoTrunc_surj : Function.Surjective toTrunc := by
-    intro s
-    cases s with
-    | none => exact ⟨none, rfl⟩
-    | some X =>
-      obtain ⟨L, hLnodup, hLmem⟩ : ∃ L : List (Config Q Atom r), L.Nodup ∧ ∀ c, c ∈ L ↔ c ∈ X.1 :=
-        ⟨X.1.toList, X.1.nodup_toList, fun c => Finset.mem_toList⟩
-      have hLlen : L.length ≤ M := by
-        have : L.length = X.1.card := by
-          rw [← List.toFinset_card_of_nodup hLnodup]
-          congr 1
-          ext c
-          simp [hLmem]
-        omega
-      let qs : Fin M → Option Q := fun i =>
-        if hi : i.1 < L.length then some (L[i.1]'hi).state else none
-      let regs : Fin (M * r) → Option Atom := fun idx =>
-        if hr0 : r = 0 then none
-        else
-          let i := idx.1 / r
-          let j := idx.1 % r
-          if hi : i < L.length then (L[i]'hi).regs ⟨j, Nat.mod_lt _ (Nat.pos_of_ne_zero hr0)⟩
-          else none
-      refine ⟨some (qs, regs), ?_⟩
-      apply congrArg some
-      apply Subtype.ext
-      ext c
+    rintro (_ | X)
+    · exact ⟨none, rfl⟩
+    · let L := X.1.toList
+      let qs (i : Fin M) := L[i.1]?.map Config.state
+      let regs (k : Fin (M * r)) :=
+        let (i, j) := finProdFinEquiv.symm k
+        L[i.1]?.bind (·.regs j)
+      refine ⟨some (qs, regs), congrArg some (Subtype.ext (Finset.ext fun c => ?_))⟩
+      change c ∈ Finset.univ.biUnion (item (qs, regs)) ↔ c ∈ X.1
       simp only [Finset.mem_biUnion, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨i, hi⟩
-        dsimp only [qs] at hi
-        split_ifs at hi with hlt
-        · simp only [Finset.mem_singleton] at hi
-          have hEq : c = L[i.1]'hlt := by
-            rw [hi]
-            refine Config.ext rfl (funext fun j => ?_)
-            have hr0 : r ≠ 0 := Nat.ne_of_gt (Nat.lt_of_le_of_lt (Nat.zero_le _) j.2)
-            have hdiv : (i.1 * r + j.1) / r = i.1 := by
-              rw [Nat.mul_comm, Nat.mul_add_div (Nat.pos_of_ne_zero hr0),
-                Nat.div_eq_of_lt j.2, add_zero]
-            have hmod : (i.1 * r + j.1) % r = j.1 := by
-              rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt j.2]
-            simp only [regs, hr0, ↓reduceDIte, hdiv, hlt, hmod]
-          rw [hEq]
-          exact (hLmem _).mp (List.getElem_mem hlt)
-        · exact False.elim (Finset.notMem_empty _ hi)
-      · intro hcX
-        have hcL : c ∈ L := (hLmem c).mpr hcX
-        obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hcL
-        refine ⟨⟨i, lt_of_lt_of_le hi hLlen⟩, ?_⟩
-        simp only [qs, hi, ↓reduceDIte, Finset.mem_singleton]
-        refine Config.ext rfl (funext fun j => ?_)
-        have hr0 : r ≠ 0 := Nat.ne_of_gt (Nat.lt_of_le_of_lt (Nat.zero_le _) j.2)
-        have hdiv : (i * r + j.1) / r = i := by
-          rw [Nat.mul_comm, Nat.mul_add_div (Nat.pos_of_ne_zero hr0),
-            Nat.div_eq_of_lt j.2, add_zero]
-        have hmod : (i * r + j.1) % r = j.1 := by
-          rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt j.2]
-        simp only [regs, hr0, ↓reduceDIte, hdiv, hi, hmod]
+      trans ∃ i : Fin M, L[i.1]? = some c
+      · refine exists_congr fun i => ?_
+        simp only [item, qs, regs, Equiv.symm_apply_apply]
+        cases L[i.1]? <;> simp [eq_comm]
+      · rw [← Finset.mem_toList, List.mem_iff_getElem?]
+        refine ⟨fun ⟨i, hi⟩ => ⟨i, hi⟩, fun ⟨i, hi⟩ => ⟨⟨i, ?_⟩, hi⟩⟩
+        have hlen : L.length ≤ M := (Finset.length_toList _).trans_le X.2
+        exact (List.getElem?_eq_some_iff.mp hi).choose.trans_le hlen
   -- Bound the orbits of `Tup` using `hasAtMostOrbits_fin_option Atom (M * r)`.
   obtain ⟨rRegs, hrRegs_card, -, hrRegs_cov⟩ := hasAtMostOrbits_fin_option Atom (M * r)
   let tupReps : Finset Tup :=
@@ -672,12 +503,11 @@ theorem hasAtMostOrbits_truncState (Q Atom : Type*) [Finite Q] [Infinite Atom] (
     refine (Finset.card_insert_le _ _).trans ?_
     rw [add_comm _ 1]
     refine Nat.add_le_add_left ?_ 1
-    calc _ ≤ ∑ _qs : Fin M → Option Q, rRegs.card :=
-          Finset.card_biUnion_le.trans (Finset.sum_le_sum fun _ _ => Finset.card_image_le)
-      _ = (Nat.card Q + 1) ^ M * rRegs.card := by
-          rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, Fintype.card_fun,
-            Fintype.card_option, Fintype.card_fin, Nat.card_eq_fintype_card]
-      _ ≤ _ := Nat.mul_le_mul_left _ hrRegs_card
+    refine (Finset.card_biUnion_le_card_mul _ _ rRegs.card fun _ _ =>
+      Finset.card_image_le).trans ?_
+    rw [Finset.card_univ, Fintype.card_fun, Fintype.card_option, Fintype.card_fin,
+      Nat.card_eq_fintype_card]
+    exact Nat.mul_le_mul_left _ hrRegs_card
   have hImg := hTupOrb.image htoTrunc_eqv
   rw [Set.image_univ, htoTrunc_surj.range_eq] at hImg
   exact hImg.mono hcard
@@ -794,74 +624,69 @@ noncomputable def truncatedPowersetDA {Atom S Q : Type*} [Infinite Atom] [Finite
           exact ⟨fun ⟨_, ⟨c, hc, rfl⟩, hacc⟩ => ⟨c, hc, hacc⟩,
             fun ⟨c, hc, hacc⟩ => ⟨π⁻¹ • c, ⟨c, hc, rfl⟩, hacc⟩⟩ }
 
+/-- For a register automaton `A` with finite control over infinitely many equality atoms and any
+bound `M`, the truncated powerset automaton on `w` either returns exactly the configurations `A`
+reaches on `w` or overflows. In the latter case some word reaches more than `M` configurations. -/
+private theorem eval_truncatedPowersetDA {Atom S Q : Type*} [Infinite Atom] [Finite Q] {r : ℕ}
+    (A : RegisterAutomaton (eqStructure Atom) S Q r) (M : ℕ) (w : List (S × Atom)) :
+    (∃ X, (truncatedPowersetDA A M).eval w = some X ∧
+      (X.1 : Set (Config Q Atom r)) = A.reachable w) ∨
+    (truncatedPowersetDA A M).eval w = none ∧ ∃ v, M < Nat.card (A.reachable v) := by
+  classical
+  have htrunc (Y : Finset (Config Q Atom r)) (v) (hY : (Y : Set (Config Q Atom r)) = A.reachable v)
+      (s : TruncState Q Atom r M) (hs : s = if h : Y.card ≤ M then some ⟨Y, h⟩ else none) :
+      (∃ X, s = some X ∧ (X.1 : Set (Config Q Atom r)) = A.reachable v) ∨
+        s = none ∧ ∃ v, M < Nat.card (A.reachable v) := by
+    split_ifs at hs with h
+    · exact .inl ⟨_, hs, hY⟩
+    · exact .inr ⟨hs, v, by rw [← hY, Nat.card_coe_set_eq, Set.ncard_coe_finset]; omega⟩
+  induction w using List.reverseRecOn with
+  | nil =>
+    refine htrunc _ [] ?_ _ rfl
+    ext c
+    simp only [Finset.mem_coe, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
+      RegisterAutomaton.reachable, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨q₀, hq₀, rfl⟩
+      exact ⟨q₀, hq₀, .nil _⟩
+    · rintro ⟨q₀, hq₀, hr⟩
+      cases hr
+      exact ⟨q₀, hq₀, rfl⟩
+  | append_singleton w p ih =>
+    rw [DFA.eval_append_singleton]
+    obtain ⟨X, hX, hXw⟩ | ⟨hw, hv⟩ := ih
+    · rw [hX]
+      refine htrunc _ _ ?_ _ rfl
+      ext c'
+      simp only [Finset.mem_coe, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
+        Set.Finite.mem_toFinset, RegisterAutomaton.reachable, Set.mem_ofPred_eq,
+        RegisterAutomaton.run_append_iff]
+      constructor
+      · rintro ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, rfl⟩
+        obtain ⟨q₀, hq₀, hr⟩ := hXw ▸ Finset.mem_coe.mpr hcX
+        exact ⟨q₀, hq₀, c, hr, .cons ⟨t, ht, hsrc, hlab, rfl, hguard, rfl⟩ (.nil _)⟩
+      · rintro ⟨q₀, hq₀, c, hr, hlast⟩
+        cases hlast with
+        | cons hs hnil =>
+          cases hnil
+          obtain ⟨t, ht, hsrc, hlab, hdst, hguard, hregs⟩ := hs
+          have hcX : c ∈ X.1 := Finset.mem_coe.mp (hXw.symm ▸ ⟨q₀, hq₀, hr⟩)
+          exact ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, Config.ext hdst hregs.symm⟩
+    · exact .inr ⟨by rw [hw]; rfl, hv⟩
+
 /-- **Section 7 (Theorem 4 reduction):** for any equality-atom NRA `A` and bound `M`, the truncated
 powerset automaton `truncatedPowersetDA A M` accepts a sublanguage of `L(A)`. -/
 theorem truncatedPowersetDA_accepts_subset {Atom S Q : Type*} [Infinite Atom] [Finite Q] {r : ℕ}
     (A : RegisterAutomaton (eqStructure Atom) S Q r) (M : ℕ) :
     (truncatedPowersetDA A M).accepts ≤ A.language := by
-  classical
-  let D := truncatedPowersetDA A M
-  have hinv : ∀ w : List (S × Atom),
-      match D.eval w with
-      | none => True
-      | some X => (X.1 : Set (Config Q Atom r)) = A.reachable w := by
-    intro w
-    induction w using List.reverseRecOn with
-    | nil =>
-      change match D.start with
-        | none => True
-        | some X => (X.1 : Set (Config Q Atom r)) = A.reachable []
-      dsimp only [D, truncatedPowersetDA]
-      split_ifs with h
-      · ext c
-        simp only [Finset.mem_coe, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
-          RegisterAutomaton.reachable, Set.mem_ofPred_eq]
-        constructor
-        · rintro ⟨q₀, hq₀, rfl⟩
-          exact ⟨q₀, hq₀, .nil _⟩
-        · rintro ⟨q₀, hq₀, hr⟩
-          cases hr
-          exact ⟨q₀, hq₀, rfl⟩
-      · trivial
-    | append_singleton w p ih =>
-      simp only [DFA.eval, DFA.evalFrom_append_singleton]
-      change match D.step (D.eval w) p with
-        | none => True
-        | some Y => (Y.1 : Set (Config Q Atom r)) = A.reachable (w ++ [p])
-      cases hDw : D.eval w with
-      | none => trivial
-      | some X =>
-        rw [hDw] at ih
-        dsimp only [D, truncatedPowersetDA]
-        split_ifs with hcard
-        · ext c'
-          simp only [Finset.mem_coe, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
-            Set.Finite.mem_toFinset, RegisterAutomaton.reachable, Set.mem_ofPred_eq,
-            RegisterAutomaton.run_append_iff]
-          constructor
-          · rintro ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, rfl⟩
-            have hcA : c ∈ A.reachable w := ih ▸ (Finset.mem_coe.mpr hcX)
-            obtain ⟨q₀, hq₀, hr⟩ := hcA
-            exact ⟨q₀, hq₀, c, hr, .cons ⟨t, ht, hsrc, hlab, rfl, hguard, rfl⟩ (.nil _)⟩
-          · rintro ⟨q₀, hq₀, c, hr, hlast⟩
-            cases hlast with
-            | cons hs hnil =>
-              cases hnil
-              obtain ⟨t, ht, hsrc, hlab, hdst, hguard, hregs⟩ := hs
-              have hcX : c ∈ X.1 := Finset.mem_coe.mp (ih.symm ▸ ⟨q₀, hq₀, hr⟩)
-              exact ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, Config.ext hdst hregs.symm⟩
-        · trivial
   intro w hw
-  have hw' : D.eval w ∈ D.accept := hw
-  have hi := hinv w
-  cases hDw : D.eval w with
-  | none =>
-    rw [hDw] at hw'
-    exact False.elim hw'
-  | some X =>
-    rw [hDw] at hw' hi
+  have hw' : (truncatedPowersetDA A M).eval w ∈ (truncatedPowersetDA A M).accept := hw
+  obtain ⟨X, hX, hXw⟩ | ⟨h, -⟩ := eval_truncatedPowersetDA A M w
+  · rw [hX] at hw'
     obtain ⟨c, hcX, hacc⟩ := hw'
-    exact ⟨c, hi ▸ (Finset.mem_coe.mpr hcX), hacc⟩
+    exact ⟨c, hXw ▸ Finset.mem_coe.mpr hcX, hacc⟩
+  · rw [h] at hw'
+    exact hw'.elim
 
 /-- Universality equivalence between a URA with nonempty configurations and its truncated powerset
 automaton (Section 7 of Klin, Lasota, and Toruńczyk, FoSSaCS 2021). -/
@@ -871,110 +696,15 @@ theorem truncatedPowersetDA_universal_iff {Atom S Q : Type*} [Infinite Atom] [Fi
     (hNonempty : ∀ w, ∀ c ∈ A.reachable w, (A.configLang c : Set (List (S × Atom))).Nonempty) :
     let M := partitionSizeBound (Nat.card Q * (r + 1) ^ r) r
     A.language = Set.univ ↔ (truncatedPowersetDA A M).accepts = Set.univ := by
-  classical
-  let _ := Fintype.ofFinite Q
   intro M
-  constructor
-  · intro hUniv
-    let D := truncatedPowersetDA A M
-    have hbound : ∀ w, (A.reachable_finite w).toFinset.card ≤ M := by
-      intro w
-      have hb := ura_reachable_card_le A hURA hNonempty hUniv w
-      have hcard : Nat.card (A.reachable w) = (A.reachable_finite w).toFinset.card := by
-        let R := (A.reachable_finite w).toFinset
-        change Nat.card (A.reachable w) = R.card
-        rw [Nat.card_coe_set_eq, ← (A.reachable_finite w).coe_toFinset, Set.ncard_coe_finset]
-      omega
-    have hnoOverflow : ∀ w : List (S × Atom),
-        ∃ X : {X : Finset (Config Q Atom r) // X.card ≤ M},
-          D.eval w = some X ∧ (X.1 : Set (Config Q Atom r)) = A.reachable w := by
-      intro w
-      induction w using List.reverseRecOn with
-      | nil =>
-        let initS : Finset (Config Q Atom r) :=
-          (Finset.univ.filter fun q : Q => q ∈ A.init).image Config.init
-        have hEq : (initS : Set (Config Q Atom r)) = A.reachable [] := by
-          ext c
-          simp only [initS, Finset.mem_coe, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
-            true_and, RegisterAutomaton.reachable, Set.mem_ofPred_eq]
-          constructor
-          · rintro ⟨q₀, hq₀, rfl⟩
-            exact ⟨q₀, hq₀, .nil _⟩
-          · rintro ⟨q₀, hq₀, hr⟩
-            cases hr
-            exact ⟨q₀, hq₀, rfl⟩
-        have hle : initS.card ≤ M := by
-          have hsetEq : initS = (A.reachable_finite []).toFinset := by
-            ext c
-            rw [Set.Finite.mem_toFinset, ← hEq]
-            rfl
-          rw [hsetEq]
-          exact hbound []
-        refine ⟨⟨initS, hle⟩, ?_, hEq⟩
-        dsimp only [D, truncatedPowersetDA, DFA.eval, DFA.evalFrom]
-        simp only [initS, hle, ↓reduceDIte, List.foldl_nil]
-      | append_singleton w p ih =>
-        obtain ⟨X, hXw, hXeq⟩ := ih
-        have hnextEq : ∀ Y : Finset (Config Q Atom r),
-            (∀ c', c' ∈ Y ↔ ∃ c ∈ X.1, A.Step c p c') →
-            (Y : Set (Config Q Atom r)) = A.reachable (w ++ [p]) := by
-          intro Y hY
-          ext c'
-          rw [Finset.mem_coe, hY]
-          simp only [RegisterAutomaton.reachable, Set.mem_ofPred_eq,
-            RegisterAutomaton.run_append_iff]
-          constructor
-          · rintro ⟨c, hcX, hstep⟩
-            have hcA : c ∈ A.reachable w := hXeq ▸ (Finset.mem_coe.mpr hcX)
-            obtain ⟨q₀, hq₀, hr⟩ := hcA
-            exact ⟨q₀, hq₀, c, hr, .cons hstep (.nil _)⟩
-          · rintro ⟨q₀, hq₀, c, hr, hlast⟩
-            cases hlast with
-            | cons hs hnil =>
-              cases hnil
-              exact ⟨c, Finset.mem_coe.mp (hXeq.symm ▸ ⟨q₀, hq₀, hr⟩), hs⟩
-        let Y : Finset (Config Q Atom r) :=
-          X.1.biUnion fun c =>
-            (A.rules_finite.toFinset.filter fun t =>
-              t.src = c.state ∧ t.label = p.1 ∧
-                QFFormula.evalPartial (eqStructure Atom) c.regs p.2 t.guard).image
-              fun t => ⟨t.dst, Config.update c.regs t.store p.2⟩
-        have hYeq : (Y : Set (Config Q Atom r)) = A.reachable (w ++ [p]) := by
-          apply hnextEq
-          intro c'
-          simp only [Y, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
-            Set.Finite.mem_toFinset, RegisterAutomaton.Step]
-          constructor
-          · rintro ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, rfl⟩
-            exact ⟨c, hcX, t, ht, hsrc, hlab, rfl, hguard, rfl⟩
-          · rintro ⟨c, hcX, t, ht, hsrc, hlab, hdst, hguard, hregs⟩
-            exact ⟨c, hcX, t, ⟨ht, hsrc, hlab, hguard⟩, Config.ext hdst hregs.symm⟩
-        have hYle : Y.card ≤ M := by
-          have hsetEq : Y = (A.reachable_finite (w ++ [p])).toFinset := by
-            ext c
-            rw [Set.Finite.mem_toFinset, ← hYeq]
-            rfl
-          rw [hsetEq]
-          exact hbound (w ++ [p])
-        refine ⟨⟨Y, hYle⟩, ?_, hYeq⟩
-        simp only [DFA.eval, DFA.evalFrom_append_singleton]
-        change D.step (D.eval w) p = some ⟨Y, hYle⟩
-        rw [hXw]
-        dsimp only [D, truncatedPowersetDA]
-        simp only [Y, hYle, ↓reduceDIte]
-    ext w
-    constructor
-    · intro _; exact Set.mem_univ w
-    · intro _
-      rw [DFA.mem_accepts]
-      obtain ⟨X, hXw, hXeq⟩ := hnoOverflow w
-      have hwA : w ∈ A.language := hUniv ▸ Set.mem_univ w
-      obtain ⟨c, hcA, hacc⟩ := hwA
-      change D.eval w ∈ D.accept
-      rw [hXw]
-      exact ⟨c, Finset.mem_coe.mp (hXeq.symm ▸ hcA), hacc⟩
-  · intro hDUniv
-    exact Set.eq_univ_of_subset (truncatedPowersetDA_accepts_subset A M) hDUniv
+  refine ⟨fun hUniv => Set.eq_univ_of_forall fun w => ?_,
+    fun h => Set.eq_univ_of_subset (truncatedPowersetDA_accepts_subset A M) h⟩
+  obtain ⟨X, hX, hXw⟩ | ⟨-, v, hv⟩ := eval_truncatedPowersetDA A M w
+  · obtain ⟨c, hcA, hacc⟩ : w ∈ A.language := hUniv ▸ Set.mem_univ w
+    change (truncatedPowersetDA A M).eval w ∈ (truncatedPowersetDA A M).accept
+    rw [hX]
+    exact ⟨c, Finset.mem_coe.mp (hXw.symm ▸ hcA), hacc⟩
+  · exact absurd (ura_reachable_card_le A hURA hNonempty hUniv v) (not_le.mpr hv)
 
 end URA
 
