@@ -18,11 +18,13 @@ The source's claims beyond the statement above. The Cameron permutoid $B_\rho(P)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion adds pages for the universal group $\Gamma(\Pi; X)$ attached to a permutoid (Definition 2.3, p. 3) with Lemma 2.4(1) and (3) (p. 3); for the isomorphism between the universal group of $B_\rho(P)$ and $G$ for such $\rho$ (Proposition 3.6, pp. 4–5); for the quotient maps between Cameron permutoids that come from adding relators (Lemma 3.4, p. 4); and for the developability of $B_\rho(P)$ for every $\rho$ when $P$ presents a finite group (Corollary 3.8, p. 5).
+- [The universal group of a developable permutoid has a non-trivial finite quotient](developable-permutoids-have-universal-groups-with-finite-quotients.md), for a developable non-trivial quotient permutoid
+- [A morphism of permutoids induces a homomorphism of universal groups](morphisms-induce-homomorphisms-of-universal-groups.md), for the surjection onto the universal group of a quotient permutoid
+- [The universal group of a Cameron permutoid is the presented group](universal-group-of-a-cameron-permutoid.md), for identifying the universal group of $B_\rho(P)$ with $G$
+- [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md), for passing between surjections onto finite groups and finite quotients
+- [Schreier's lemma: finite-index subgroups of finitely generated groups are finitely generated](../../free-groups/free-groups-and-actions-on-trees/schreier-lemma.md), for presenting a finite quotient of $G$ on the generators $A$ by finitely many relators that include $R$
+- [Adding relators gives a quotient map of Cameron permutoids](quotients-of-cameron-permutoids-from-added-relators.md), for the Cameron permutoid of that quotient as a quotient permutoid of $B_\rho(P)$
+- [Cameron permutoids of finite groups are developable](cameron-permutoids-of-finite-groups-are-developable.md), for the developability of that quotient permutoid
 
 ## Sources
 
