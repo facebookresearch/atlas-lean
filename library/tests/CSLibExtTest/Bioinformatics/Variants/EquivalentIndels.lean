@@ -14,6 +14,15 @@ import CSLibExt.Bioinformatics.Variants.EquivalentIndels
 
 open Cslib.Bioinformatics.Variants
 
+-- Inserting into the empty word and deleting the entire word select the same longer word.
+example : IndelCall.longer [] ⟨.insertion, 0, [1, 2]⟩ = [1, 2] ∧
+    IndelCall.longer [1, 2] ⟨.deletion, 0, [1, 2]⟩ = [1, 2] := by decide
+
+-- The cut is admissible and leaves the same word, but the proposed block is wrong.
+example : ¬ (⟨.deletion, 0, [1]⟩ : IndelCall ℕ).Equivalent [1, 1] ⟨.deletion, 1, [2]⟩ := by
+  rw [IndelCall.equivalent_iff (by decide)]
+  decide
+
 /-- The equivalent insertions of the source's Table 1: on `GTCTA`, inserting `TC` after the first
 letter and `CT` after the fourth both give `GTCTCTA`. -/
 example : (⟨.insertion, 1, "TC".toList⟩ : IndelCall Char).Equivalent "GTCTA".toList
