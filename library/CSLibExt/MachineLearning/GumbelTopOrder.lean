@@ -212,8 +212,12 @@ private theorem gumbelCDF_rpow (x a : ℝ) :
   congr 1
   ring_nf
 
--- The scale is positive when some shock has the Gumbel law.
-private theorem scale_pos (μ : Measure ℝ) (h : ∀ x, cdf μ x = gumbelCDF 0 σ x) : 0 < σ := by
+/-- **A measure on the real line with the Gumbel distribution function of location $0$ and scale
+$\sigma$ has $\sigma > 0$.** For a measure $\mu$ on $\mathbb{R}$ and a real $\sigma$, if the
+distribution function of $\mu$ is $\exp(-e^{-x/\sigma})$ at every $x$, then $\sigma > 0$.
+
+Source: derived here. -/
+theorem scale_pos (μ : Measure ℝ) (h : ∀ x, cdf μ x = gumbelCDF 0 σ x) : 0 < σ := by
   by_contra hσ
   push Not at hσ
   have hlt : exp (-1) < (1 : ℝ) := by
