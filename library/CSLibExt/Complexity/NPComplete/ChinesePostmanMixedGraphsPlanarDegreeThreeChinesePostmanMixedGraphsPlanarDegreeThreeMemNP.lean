@@ -10,11 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsPlanarDegreeThreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PairedCertificates
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.CountableDenseLinearOrder
@@ -41,21 +41,25 @@ In the namespace `MetaMathlibExt.Complexity.NPComplete.ChinesePostmanMixedGraphs
 
 ## The proof
 
-The unrestricted problem belongs to NP, so it has a polynomial-time verifier `R` with a polynomial
-length bound `p`. A certificate for the restricted problem consists of a certificate for `R` and a
-list `C` of vertices, each with three natural numbers, its ranks. The verifier (`verify`) runs `R`,
-after checking the bound `p` on the length of its certificate, and `check`, which asks that
+The restricted problem is the conjunction of the unrestricted problem, which belongs to NP, and of
+the problem whether a string decodes to an instance that satisfies `Restricted`: every edge joins
+two different vertices below the number `n` of vertices, all lengths are equal, the underlying graph
+is planar, and every vertex has degree at most three. So it suffices that the second problem belongs
+to NP (`restricted_mem_NP`, `Cslib.Complexity.and_mem_NP`).
 
-* all lengths are equal and every endpoint of an edge is an endpoint of at most three edges
-  (`shapeOk`);
-* every endpoint of an edge occurs in `C`, any two different vertices of `C` are each above the
-  other one in some rank, and for each edge every vertex of `C` that is not an endpoint is above
-  both endpoints in some rank (`rankOk`).
+A certificate for the second problem is a list `C` of vertices, each with three natural numbers, its
+ranks. The verifier (`check`) reads the decoded instance and `C`, and asks that
+
+* every edge joins two different vertices below `n`, every endpoint of an edge is an endpoint of at
+  most three edges, and all lengths are equal;
+* every endpoint of an edge occurs in `C`, any two entries of `C` with different vertices are each
+  above the other one in some rank, and for each edge every entry of `C` whose vertex is not an
+  endpoint is above the entries of both endpoints in some rank (`RankOk`).
 
 Vertices without edges need not occur in `C`: the number of vertices is given in binary, so there
 may be exponentially many of them. The certificate for planarity consists of three vertex
-rankings: a graph is planar exactly when three rankings with the property in `rankOk` exist.
-Both directions are proved here.
+rankings: an instance whose edges join two different vertices below `n` has a planar graph exactly
+when some list `C` satisfies `RankOk`. Both directions are proved here.
 
 * From rankings to a drawing (`planar_of_ranks`): the vertex `v` with ranks `r₁`, `r₂`, `r₃` is
   placed at the point of a triangle with barycentric coordinates proportional to `3 ^ r₁`,
@@ -70,10 +74,13 @@ Both directions are proved here.
   first ranking, just after its marked predecessors in the second one and just after its marked
   successors in the third one (`Sweep.extend`).
 
-A graph with `m` edges needs at most `2 * m` entries with ranks at most `2 * m` (`exists_rankOk`),
-hence at most `62 * (|x| + 1) ^ 2` bits when the string `x` encodes the instance
-(`Small.length_le`). The check is a program over encoded data, so it runs in polynomial time
-(`polyCheck`, `polyVerify`).
+If the edges join two different vertices below `n`, there are `m` of them and the graph is planar,
+then some list of at most `2 * m` entries with vertices below `n` and ranks at most `2 * m`
+satisfies `RankOk` (`exists_rankOk`). So an instance that satisfies `Restricted` has a list that
+passes `check` and whose encoding has at most `17 * Y ^ 2` bits, where `Y` is the length of the
+encoding of the instance (`check_complete`). The verifier is a program on the decoded instance and
+list that runs in polynomial time (`polyCheck`), and `mem_NP_of_polyRaw` derives membership in NP
+from it.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -575,7 +582,7 @@ private theorem Sweep.next {y : V} (hy : y ∈ W) :
 
 omit h in
 /-- One of the three maps is larger at `z` than at both `a` and `b`. -/
-private def Above {α : Type} [LT α] (t₁ t₂ t₃ : V → α) (a b z : V) : Prop :=
+private abbrev Above {α : Type} [LT α] (t₁ t₂ t₃ : V → α) (a b z : V) : Prop :=
   (t₁ a < t₁ z ∧ t₁ b < t₁ z) ∨ (t₂ a < t₂ z ∧ t₂ b < t₂ z) ∨ (t₃ a < t₃ z ∧ t₃ b < t₃ z)
 
 /-- Three orders of `S` that fit the marked vertices `W`: along the marked vertices the second one
@@ -1047,10 +1054,9 @@ end Realize
 
 section Check
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polySize polyLengthLe)
 
 /-- An edge with its length. -/
 private abbrev Edge := ℕ × ℕ × ℕ
@@ -1059,168 +1065,44 @@ private abbrev Edge := ℕ × ℕ × ℕ
 private abbrev Entry := ℕ × ℕ × ℕ × ℕ
 
 /-- One of the ranks of `r` is larger than those of `p` and `q`. -/
-private def over (p q r : Entry) : Bool :=
-  (decide (p.2.1 < r.2.1) && decide (q.2.1 < r.2.1)) ||
-    ((decide (p.2.2.1 < r.2.2.1) && decide (q.2.2.1 < r.2.2.1)) ||
-      (decide (p.2.2.2 < r.2.2.2) && decide (q.2.2.2 < r.2.2.2)))
+private abbrev Over (p q r : Entry) : Prop :=
+  Above (fun s : Entry => s.2.1) (fun s => s.2.2.1) (fun s => s.2.2.2) p q r
 
-/-- The vertex `v` is an endpoint of `e`. -/
-private def meets (v : ℕ) (e : Edge) : Bool := decide (e.1 = v) || decide (e.2.1 = v)
+/-- Every endpoint of an edge of `es` has an entry in `C`; of two entries of `C` with different
+vertices each is above the other one in some rank; and for each edge of `es` every entry of `C`
+whose vertex is no endpoint is above any two entries of the two endpoints in some rank. -/
+private abbrev RankOk (es : List Edge) (C : List Entry) : Prop :=
+  (∀ e ∈ es, (∃ p ∈ C, p.1 = e.1) ∧ ∃ p ∈ C, p.1 = e.2.1) ∧
+    (∀ p ∈ C, ∀ r ∈ C, r.1 = p.1 ∨ Over p p r) ∧
+      ∀ e ∈ es, ∀ p ∈ C, ∀ q ∈ C, ∀ r ∈ C,
+        ¬(p.1 = e.1 ∧ q.1 = e.2.1 ∧ r.1 ≠ e.1 ∧ r.1 ≠ e.2.1) ∨ Over p q r
 
-/-- All lengths are equal, and every endpoint is an endpoint of at most three edges. -/
-private def shapeOk (es : List Edge) : Bool :=
-  (es.all fun e => es.all fun f => decide (e.2.2 = f.2.2)) &&
-    es.all fun e => decide (es.countP (meets e.1) < 4) && decide (es.countP (meets e.2.1) < 4)
+/-- The verifier: every edge joins two different vertices below `n`, every endpoint has degree at
+most three, all lengths are equal, and the list satisfies `RankOk`. -/
+private def check (z : ChinesePostmanMixedGraphsInstance × List Entry) : Bool :=
+  decide ((∀ e ∈ z.1.2.1 ++ z.1.2.2.1, (e.1 < z.1.1 ∧ e.2.1 < z.1.1 ∧ e.1 ≠ e.2.1) ∧
+    (mixedDegree z.1 e.1 ≤ 3 ∧ mixedDegree z.1 e.2.1 ≤ 3) ∧
+      ∀ f ∈ z.1.2.1 ++ z.1.2.2.1, f.2.2 = e.2.2) ∧ RankOk (z.1.2.1 ++ z.1.2.2.1) z.2)
 
-/-- Every endpoint is ranked; each ranked vertex is above each other one in some rank; and for each
-edge every ranked vertex that is no endpoint is above both endpoints in some rank. -/
-private def rankOk (es : List Edge) (C : List Entry) : Bool :=
-  (es.all fun e => (C.any fun p => decide (p.1 = e.1)) && C.any fun p => decide (p.1 = e.2.1)) &&
-    ((C.all fun p => C.all fun r => decide (r.1 = p.1) || over p p r) &&
-      es.all fun e => C.all fun p => C.all fun q => C.all fun r =>
-        !(decide (p.1 = e.1) && decide (q.1 = e.2.1)) || (meets r.1 e || over p q r))
-
-private def check (i : ChinesePostmanMixedGraphsInstance) (C : List Entry) : Bool :=
-  shapeOk (i.2.1 ++ i.2.2.1) && rankOk (i.2.1 ++ i.2.2.1) C
-
-/-! ### The check is polynomial-time -/
-
-variable {α δ : Type} [BitstringEncoding α] [BitstringEncoding δ]
-
-private theorem polyCountP {h : α → List δ} {f : α → δ → Bool} (hh : PolyRaw h)
-    (hf : PolyRaw fun p : α × δ => f p.1 p.2) : PolyRaw fun a => (h a).countP (f a) := by
-  have hs : PolyRaw fun p : α × δ => if f p.1 p.2 then [true] else [] :=
-    .ite hf (.const [true]) (.const [])
-  refine ((PolyRaw.listFlatMap (f := fun a d => if f a d then [true] else []) hh hs).comp
-    PolyRaw.length).congr fun a => ?_
-  induction h a with
-  | nil => rfl
-  | cons d l ih => cases hd : f a d <;> simp_all
-
-private theorem polyLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a < g a) :=
-  (hf.pair hg).comp .natLt
-
-private theorem polyEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw fun a => decide (f a = g a) :=
-  (hf.pair hg).comp .natEq
-
-private theorem polyNot {f : α → Bool} (hf : PolyRaw f) : PolyRaw fun a => !f a :=
-  .boolOp (fun b _ => !b) hf hf
-
-private theorem polyAll {h : α → List δ} {f : α → δ → Bool} (hh : PolyRaw h)
-    (hf : PolyRaw fun p : α × δ => f p.1 p.2) : PolyRaw fun a => (h a).all (f a) := by
-  refine (polyEq (polyCountP (f := fun a d => !f a d) hh (polyNot hf)) (.const 0)).congr
-    fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, List.countP_eq_zero, List.all_eq_true]
-  simp
-
-private theorem polyAny {h : α → List δ} {f : α → δ → Bool} (hh : PolyRaw h)
-    (hf : PolyRaw fun p : α × δ => f p.1 p.2) : PolyRaw fun a => (h a).any (f a) := by
-  refine (polyLt (.const 0) (polyCountP hh hf)).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, List.countP_pos_iff, List.any_eq_true]
-
-private theorem polyOver {p q r : α → Entry} (hp : PolyRaw p) (hq : PolyRaw q) (hr : PolyRaw r) :
-    PolyRaw fun a => over (p a) (q a) (r a) := by
-  have h₁ {s : α → Entry} (hs : PolyRaw s) : PolyRaw fun a => (s a).2.1 := (hs.comp .snd).comp .fst
-  have h₂ {s : α → Entry} (hs : PolyRaw s) : PolyRaw fun a => (s a).2.2.1 :=
-    ((hs.comp .snd).comp .snd).comp .fst
-  have h₃ {s : α → Entry} (hs : PolyRaw s) : PolyRaw fun a => (s a).2.2.2 :=
-    ((hs.comp .snd).comp .snd).comp .snd
-  exact .boolOp or (.boolOp and (polyLt (h₁ hp) (h₁ hr)) (polyLt (h₁ hq) (h₁ hr)))
-    (.boolOp or (.boolOp and (polyLt (h₂ hp) (h₂ hr)) (polyLt (h₂ hq) (h₂ hr)))
-      (.boolOp and (polyLt (h₃ hp) (h₃ hr)) (polyLt (h₃ hq) (h₃ hr))))
-
-private theorem polyMeets {v : α → ℕ} {e : α → Edge} (hv : PolyRaw v) (he : PolyRaw e) :
-    PolyRaw fun a => meets (v a) (e a) :=
-  .boolOp or (polyEq (he.comp .fst) hv) (polyEq ((he.comp .snd).comp .fst) hv)
-
-private theorem polyShapeOk {es : α → List Edge} (hes : PolyRaw es) :
-    PolyRaw fun a => shapeOk (es a) := by
-  have count {v : α × Edge → ℕ} (hv : PolyRaw v) :
-      PolyRaw fun s : α × Edge => decide ((es s.1).countP (meets (v s)) < 4) :=
-    polyLt (polyCountP (PolyRaw.fst.comp hes) (polyMeets (PolyRaw.fst.comp hv) .snd)) (.const 4)
-  refine .boolOp and (polyAll hes (polyAll (PolyRaw.fst.comp hes) (polyEq ?_ ?_)))
-    (polyAll hes (.boolOp and (count (PolyRaw.snd.comp .fst))
-      (count ((PolyRaw.snd.comp .snd).comp .fst))))
-  · exact ((PolyRaw.fst.comp .snd).comp .snd).comp .snd
-  · exact (PolyRaw.snd.comp .snd).comp .snd
-
-private theorem polyRankOk {es : α → List Edge} {C : α → List Entry} (hes : PolyRaw es)
-    (hC : PolyRaw C) : PolyRaw fun a => rankOk (es a) (C a) := by
-  refine .boolOp and (polyAll hes (.boolOp and (polyAny (PolyRaw.fst.comp hC) (polyEq
-      (PolyRaw.snd.comp .fst) ((PolyRaw.fst.comp .snd).comp .fst)))
-      (polyAny (PolyRaw.fst.comp hC) (polyEq (PolyRaw.snd.comp .fst)
-        (((PolyRaw.fst.comp .snd).comp .snd).comp .fst)))))
-    (.boolOp and (polyAll hC (polyAll (PolyRaw.fst.comp hC) (.boolOp or
-      (polyEq (PolyRaw.snd.comp .fst) ((PolyRaw.fst.comp .snd).comp .fst))
-      (polyOver (PolyRaw.fst.comp .snd) (PolyRaw.fst.comp .snd) .snd)))) ?_)
-  refine polyAll hes (polyAll (PolyRaw.fst.comp hC) (polyAll ((PolyRaw.fst.comp .fst).comp hC)
-    (polyAll (((PolyRaw.fst.comp .fst).comp .fst).comp hC) ?_)))
-  -- the edge and the three entries of the innermost check
-  have he : PolyRaw fun s : (((α × Edge) × Entry) × Entry) × Entry => s.1.1.1.2 :=
-    ((PolyRaw.fst.comp .fst).comp .fst).comp .snd
-  have hp : PolyRaw fun s : (((α × Edge) × Entry) × Entry) × Entry => s.1.1.2 :=
-    (PolyRaw.fst.comp .fst).comp .snd
-  have hq : PolyRaw fun s : (((α × Edge) × Entry) × Entry) × Entry => s.1.2 := PolyRaw.fst.comp .snd
-  exact .boolOp or (polyNot (.boolOp and (polyEq (hp.comp .fst) (he.comp .fst))
-    (polyEq (hq.comp .fst) ((he.comp .snd).comp .fst))))
-    (.boolOp or (polyMeets (PolyRaw.snd.comp .fst) he) (polyOver hp hq .snd))
-
-private theorem polyCheck :
-    PolyRaw fun q : ChinesePostmanMixedGraphsInstance × List Entry => check q.1 q.2 := by
-  have hes : PolyRaw fun q : ChinesePostmanMixedGraphsInstance × List Entry =>
-      q.1.2.1 ++ q.1.2.2.1 :=
-    .append ((PolyRaw.fst.comp .snd).comp .fst) (((PolyRaw.fst.comp .snd).comp .snd).comp .fst)
-  exact .boolOp and (polyShapeOk hes) (polyRankOk hes .snd)
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [RankOk, Over, Above, mixedDegree, ne_eq, Bool.decide_and, Bool.decide_or, decide_not,
+    List.decide_forall_mem, List.decide_exists_mem, List.countP_eq_length_filter]
+  fun_prop
 
 /-! ### The check is correct -/
-
-/-- `shapeOk` says that all lengths are equal and all degrees are at most three. -/
-private theorem shapeOk_iff {es : List Edge} : shapeOk es = true ↔
-    (∃ c, ∀ e ∈ es, e.2.2 = c) ∧
-      ∀ v, es.countP (fun e => decide (e.1 = v ∨ e.2.1 = v)) ≤ 3 := by
-  have hm (v : ℕ) : (fun e : Edge => decide (e.1 = v ∨ e.2.1 = v)) = meets v :=
-    funext fun e => Bool.decide_or _ _
-  simp only [shapeOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, hm]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    refine ⟨?_, fun v => ?_⟩
-    · cases es with
-      | nil => exact ⟨0, by simp⟩
-      | cons e es => exact ⟨e.2.2, fun f hf => h₁ f hf e List.mem_cons_self⟩
-    · rcases Nat.eq_zero_or_pos (es.countP (meets v)) with h | h
-      · omega
-      · obtain ⟨e, he, hv⟩ := List.countP_pos_iff.1 h
-        have := h₂ e he
-        simp only [meets, Bool.or_eq_true, decide_eq_true_eq] at hv
-        rcases hv with rfl | rfl <;> omega
-  · rintro ⟨⟨c, hc⟩, h⟩
-    exact ⟨fun e he f hf => (hc e he).trans (hc f hf).symm,
-      fun e _ => ⟨Nat.lt_succ_of_le (h _), Nat.lt_succ_of_le (h _)⟩⟩
-
-private theorem over_iff {p q r : Entry} : over p q r = true ↔
-    Above (fun s : Entry => s.2.1) (fun s => s.2.2.1) (fun s => s.2.2.2) p q r := by
-  simp [over, Above]
-
-private theorem rankOk_iff {es : List Edge} {C : List Entry} : rankOk es C = true ↔
-    (∀ e ∈ es, (∃ p ∈ C, p.1 = e.1) ∧ ∃ p ∈ C, p.1 = e.2.1) ∧
-      (∀ p ∈ C, ∀ r ∈ C, r.1 ≠ p.1 → over p p r = true) ∧
-        ∀ e ∈ es, ∀ p ∈ C, ∀ q ∈ C, ∀ r ∈ C, p.1 = e.1 → q.1 = e.2.1 → r.1 ≠ e.1 → r.1 ≠ e.2.1 →
-          over p q r = true := by
-  simp only [rankOk, meets, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_true_eq, decide_eq_false_iff_not]
-  refine and_congr_right fun _ => and_congr ?_ ?_
-  · refine forall₂_congr fun p _ => forall₂_congr fun r _ => ?_
-    exact or_iff_not_imp_left
-  · refine forall₂_congr fun e _ => forall₂_congr fun p _ => forall₂_congr fun q _ =>
-      forall₂_congr fun r _ => ?_
-    rw [ne_eq, ne_eq, eq_comm (a := r.1), eq_comm (a := r.1)]
-    tauto
 
 section Correct
 
 variable {i : ChinesePostmanMixedGraphsInstance}
+
+/-- Every edge joins two different vertices below `n`, all lengths are equal, the underlying graph
+is planar, and every vertex has degree at most three. -/
+private def Restricted (i : ChinesePostmanMixedGraphsInstance) : Prop :=
+  (∀ e ∈ i.2.1 ++ i.2.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1) ∧
+    (∃ c, ∀ e ∈ i.2.1 ++ i.2.2.1, e.2.2 = c) ∧ (underlyingGraph i).IsPlanar ∧
+      ∀ v, mixedDegree i v ≤ 3
 
 private theorem adj_iff {a b : Fin i.1} : (underlyingGraph i).Adj a b ↔
     a ≠ b ∧ ∃ e ∈ i.2.1 ++ i.2.2.1, (e.1 = a ∧ e.2.1 = b) ∨ (e.1 = b ∧ e.2.1 = a) := by
@@ -1234,11 +1116,11 @@ private theorem adj_iff {a b : Fin i.1} : (underlyingGraph i).Adj a b ↔
     · exact .inl ⟨e, he, h⟩
     · exact .inr ⟨e, he, h⟩
 
-/-- The graph of an instance with ranks that pass the check is planar. -/
-private theorem planar_of_rankOk {C : List Entry} (h : rankOk (i.2.1 ++ i.2.2.1) C = true) :
+/-- The graph of an instance with a list that satisfies `RankOk` for its edges is planar. -/
+private theorem planar_of_rankOk {C : List Entry} (h : RankOk (i.2.1 ++ i.2.2.1) C) :
     (underlyingGraph i).IsPlanar := by
   classical
-  obtain ⟨hcov, hpair, hedge⟩ := rankOk_iff.1 h
+  obtain ⟨hcov, hpair, hedge⟩ := h
   -- an entry of each ranked vertex
   let pick (v : Fin i.1) : Entry := if h : ∃ p ∈ C, p.1 = (v : ℕ) then h.choose else (0, 0, 0, 0)
   have hpick {v : Fin i.1} (hv : ∃ p ∈ C, p.1 = (v : ℕ)) : pick v ∈ C ∧ (pick v).1 = v := by
@@ -1258,25 +1140,26 @@ private theorem planar_of_rankOk {C : List Entry} (h : rankOk (i.2.1 ++ i.2.2.1)
     have hza : (z : ℕ) ≠ a := Fin.val_injective.ne hza
     have hzb : (z : ℕ) ≠ b := Fin.val_injective.ne hzb
     obtain ⟨-, e, he, ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩ := adj_iff.1 hab
-    · exact over_iff.1 (hedge e he _ ha _ hb _ hz (by omega) (by omega) (by omega) (by omega))
-    · exact (over_iff.1 (hedge e he _ hb _ ha _ hz (by omega) (by omega) (by omega)
-        (by omega))).imp And.symm (.imp And.symm And.symm)
+    · exact (hedge e he _ ha _ hb _ hz).resolve_left (not_not.2 (by omega))
+    · exact ((hedge e he _ hb _ ha _ hz).resolve_left (not_not.2 (by omega))).imp And.symm
+        (.imp And.symm And.symm)
   · intro a ha z hz hza
     obtain ⟨ha, ha'⟩ := hpick ha
     obtain ⟨hz, hz'⟩ := hpick hz
     have hza : (z : ℕ) ≠ a := Fin.val_injective.ne hza
-    exact over_iff.1 (hpair _ ha _ hz (by omega))
+    exact (hpair _ ha _ hz).resolve_left (by omega)
 
 /-- The size of a list of ranks: at most two entries for each of the `m` edges, with vertices below
 `n` and ranks at most `2 * m`. -/
 private def Small (n m : ℕ) (C : List Entry) : Prop :=
   C.length ≤ 2 * m ∧ ∀ p ∈ C, p.1 < n ∧ p.2.1 ≤ 2 * m ∧ p.2.2.1 ≤ 2 * m ∧ p.2.2.2 ≤ 2 * m
 
-/-- A planar instance whose edges join two different vertices below `n` has ranks that pass. -/
+/-- An instance with a planar graph whose edges join two different vertices below `n` has a list
+that satisfies `RankOk` and `Small` for its edges. -/
 private theorem exists_rankOk
     (hwf : ∀ e ∈ i.2.1 ++ i.2.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1)
     (hp : (underlyingGraph i).IsPlanar) :
-    ∃ C, rankOk (i.2.1 ++ i.2.2.1) C = true ∧ Small i.1 (i.2.1 ++ i.2.2.1).length C := by
+    ∃ C, RankOk (i.2.1 ++ i.2.2.1) C ∧ Small i.1 (i.2.1 ++ i.2.2.1).length C := by
   classical
   -- the endpoints of the edges, and the graph on them
   let L : List ℕ := (i.2.1 ++ i.2.2.1).map (fun e => e.1) ++ (i.2.1 ++ i.2.2.1).map fun e => e.2.1
@@ -1305,13 +1188,13 @@ private theorem exists_rankOk
     exact ⟨v, h⟩
   have put (v : {v // v ∈ L}) : entry v ∈ L.attach.map entry :=
     List.mem_map_of_mem (List.mem_attach _ _)
-  refine ⟨L.attach.map entry, rankOk_iff.2 ⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨L.attach.map entry, ⟨?_, ?_, ?_⟩, ?_, ?_⟩
   · exact fun e he => ⟨⟨_, put ⟨_, mem₁ he⟩, rfl⟩, ⟨_, put ⟨_, mem₂ he⟩, rfl⟩⟩
-  · intro p hp r hr hne
+  · intro p hp r hr
     obtain ⟨u, rfl⟩ := get hp
     obtain ⟨w, rfl⟩ := get hr
-    exact over_iff.2 (hpair u w fun h => hne (congrArg Subtype.val h))
-  · intro e he p hp q hq r hr h₁ h₂ h₃ h₄
+    exact or_iff_not_imp_left.2 fun hne => hpair u w fun h => hne (congrArg Subtype.val h)
+  · refine fun e he p hp q hq r hr => imp_iff_not_or.1 fun ⟨h₁, h₂, h₃, h₄⟩ => ?_
     obtain ⟨u, rfl⟩ := get hp
     obtain ⟨v, rfl⟩ := get hq
     obtain ⟨w, rfl⟩ := get hr
@@ -1319,8 +1202,8 @@ private theorem exists_rankOk
     have h₂ : (v : ℕ) = e.2.1 := h₂
     have h₃ : (w : ℕ) ≠ e.1 := h₃
     have h₄ : (w : ℕ) ≠ e.2.1 := h₄
-    refine over_iff.2 (hedge u v (adj_iff.2 ⟨fun h => (hwf e he).2.2 ?_, e, he,
-      .inl ⟨h₁.symm, h₂.symm⟩⟩) w ?_ ?_)
+    refine hedge u v (adj_iff.2 ⟨fun h => (hwf e he).2.2 ?_, e, he,
+      .inl ⟨h₁.symm, h₂.symm⟩⟩) w ?_ ?_
     · rw [← h₁, ← h₂]
       exact Fin.mk.inj h
     · rintro rfl
@@ -1332,99 +1215,69 @@ private theorem exists_rankOk
     obtain ⟨v, rfl⟩ := get hp
     exact ⟨hlt v v.2, (hle v).1.trans hcard, (hle v).2.1.trans hcard, (hle v).2.2.trans hcard⟩
 
-/-- An instance with a certificate that passes satisfies the three restrictions. -/
-private theorem check_sound {C : List Entry} (h : check i C = true) :
-    (∃ c, ∀ e ∈ i.2.1 ++ i.2.2.1, e.2.2 = c) ∧ (underlyingGraph i).IsPlanar ∧
-      ∀ v, mixedDegree i v ≤ 3 := by
-  obtain ⟨h₁, h₂⟩ := Bool.and_eq_true_iff.1 h
-  exact ⟨(shapeOk_iff.1 h₁).1, planar_of_rankOk h₂, (shapeOk_iff.1 h₁).2⟩
+/-- An instance with a list of ranks that passes the check satisfies the restriction. -/
+private theorem check_sound {C : List Entry} (h : check (i, C) = true) : Restricted i := by
+  obtain ⟨h, hC⟩ := of_decide_eq_true h
+  refine ⟨fun e he => (h e he).1, ?_, planar_of_rankOk hC, fun v => ?_⟩
+  · rcases hes : i.2.1 ++ i.2.2.1 with _ | ⟨e, es⟩
+    · exact ⟨0, by simp⟩
+    · exact ⟨e.2.2, fun f hf => (h e (hes ▸ List.mem_cons_self)).2.2 f (hes ▸ hf)⟩
+  · rcases Nat.eq_zero_or_pos (mixedDegree i v) with h₀ | h₀
+    · omega
+    · obtain ⟨e, he, hv⟩ := List.countP_pos_iff.1 h₀
+      rcases of_decide_eq_true hv with rfl | rfl
+      · exact (h e he).2.1.1
+      · exact (h e he).2.1.2
 
-/-- A well-formed instance has a small certificate that passes. -/
-private theorem check_complete (h : WellFormed i) :
-    ∃ C, check i C = true ∧ Small i.1 (i.2.1 ++ i.2.2.1).length C := by
-  obtain ⟨⟨hA, -, hE, -, -⟩, hc, hp, hd⟩ := h
-  obtain ⟨C, hC, hs⟩ := exists_rankOk (i := i) (fun e he => (List.mem_append.1 he).elim (hA e)
-    fun he => ⟨(hE e he).1, (hE e he).2.1, (hE e he).2.2.1⟩) hp
-  exact ⟨C, Bool.and_eq_true_iff.2 ⟨shapeOk_iff.2 ⟨hc, hd⟩, hC⟩, hs⟩
+/-- An instance that satisfies the restriction has a list of ranks that passes the check and whose
+encoding has at most `17 * Y ^ 2` bits, where `Y` is the length of the encoding of the instance. -/
+private theorem check_complete (h : Restricted i) :
+    ∃ C, check (i, C) = true ∧ (bitEncode C).length ≤ 17 * (bitEncode i).length ^ 2 := by
+  obtain ⟨hwf, ⟨c, hc⟩, hp, hd⟩ := h
+  obtain ⟨C, hC, hlen, hs⟩ := exists_rankOk hwf hp
+  refine ⟨C, decide_eq_true ⟨fun e he => ⟨hwf e he, ⟨hd _, hd _⟩,
+    fun f hf => (hc f hf).trans (hc e he).symm⟩, hC⟩, ?_⟩
+  have hA := PolyRaw.length_le_encode_list i.2.1
+  have hE := PolyRaw.length_le_encode_list i.2.2.1
+  simp only [List.length_append] at hlen hs
+  have hY := PolyRaw.length_encode_prod i
+  have hY₁ := PolyRaw.length_encode_prod i.2
+  have hY₂ := PolyRaw.length_encode_prod i.2.2
+  have size_le (m : ℕ) : m.size ≤ m := Nat.size_le.2 Nat.lt_two_pow_self
+  refine (PolyRaw.length_encode_list_le C (8 * (bitEncode i).length) fun p hp => ?_).trans ?_
+  · obtain ⟨h₀, h₁, h₂, h₃⟩ := hs p hp
+    have k₀ := Nat.size_le_size h₀.le
+    have k₁ := size_le p.2.1
+    have k₂ := size_le p.2.2.1
+    have k₃ := size_le p.2.2.2
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode] at *
+    omega
+  · calc C.length * (2 * (8 * (bitEncode i).length) + 1)
+        ≤ (bitEncode i).length * (17 * (bitEncode i).length) :=
+          Nat.mul_le_mul (by omega) (by omega)
+      _ = 17 * (bitEncode i).length ^ 2 := by ring
 
 end Correct
 
-/-! ### The verifier -/
+/-! ### Membership in NP -/
 
-/-- The verifier: the certificate consists of a certificate for the unrestricted problem, checked by
-its verifier `R` with the length bound `p`, and a list of ranks, checked by `check`. -/
-private def verify (p : Polynomial ℕ) (R : List Bool × List Bool → Bool)
-    (q : List Bool × List Bool) : Bool :=
-  (decide ((firstFrame q.2).length ≤ p.eval q.1.length) && R (q.1, firstFrame q.2)) &&
-    (bitDecode (α := ChinesePostmanMixedGraphsInstance × List Entry)
-      (delimit q.1 ++ afterFrame q.2)).elim false fun s => check s.1 s.2
-
-private theorem polyVerify (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
-    (hR : IsPolyTime R) : IsPolyTime (verify p R) := by
-  have hw : PolyRaw fun q : List Bool × List Bool => firstFrame q.2 :=
-    PolyRaw.snd.comp (.of_bits polyFirstFrame)
-  have hlen : IsPolyTime fun q : List Bool × List Bool =>
-      decide ((firstFrame q.2).length ≤ p.eval q.1.length) := by
-    have h := ((PolyRaw.fst.comp (.of_bits (polySize p))).pair hw).isPolyTime.comp polyLengthLe
-    simpa [Function.comp_def] using h
-  have hs : IsPolyTime fun q : List Bool × List Bool => delimit q.1 ++ afterFrame q.2 :=
-    (PolyRaw.append (PolyRaw.fst.comp (.of_bits polyDelimit))
-      (PolyRaw.snd.comp (.of_bits polyAfterFrame))).isPolyTime
+open scoped Classical in
+/-- The bit strings that decode to an instance satisfying the restriction form a problem in NP. -/
+private theorem restricted_mem_NP :
+    (fun x => decide (∃ i, bitDecode x = some i ∧ Restricted i)) ∈ Cslib.Complexity.NP := by
   have cE := polyCanonical_prod polyCanonical_nat
     (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
   have dE := polyDecodable_prod polyDecodable_nat
     (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hc := polyCanonical_prod (polyCanonical_prod polyCanonical_nat (polyCanonical_prod
-    (polyCanonical_list cE) (polyCanonical_prod (polyCanonical_list cE) polyCanonical_nat)))
+  exact mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list cE)
+      (polyCanonical_prod (polyCanonical_list cE) polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list dE)
+      (polyDecodable_prod (polyDecodable_list dE) polyDecodable_nat)))
     (polyCanonical_list (polyCanonical_prod polyCanonical_nat cE))
-  have hd := polyDecodable_prod (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-    (polyDecodable_list dE) (polyDecodable_prod (polyDecodable_list dE) polyDecodable_nat)))
     (polyDecodable_list (polyDecodable_prod polyDecodable_nat dE))
-  exact polyCombinePair (polyCombinePair hlen ((PolyRaw.fst.pair hw).isPolyTime.comp hR))
-    (hs.comp (PolyRaw.decodeElim hc hd polyCheck false))
-
-private theorem decode_frame (x c : List Bool) :
-    bitDecode (α := α × δ) (delimit x ++ c) =
-      (bitDecode (α := α) x).bind fun a => (bitDecode (α := δ) c).map (Prod.mk a) := by
-  change (match undelimit (delimit x ++ c) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := δ) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  dsimp only
-  cases bitDecode (α := α) x <;> cases bitDecode (α := δ) c <;> rfl
-
-/-- A list of ranks for the instance encoded by `x` has at most `62 * (|x| + 1) ^ 2` bits. -/
-private theorem Small.length_le {x : List Bool} {i : ChinesePostmanMixedGraphsInstance}
-    (hx : bitDecode x = some i) {C : List Entry} (h : Small i.1 (i.2.1 ++ i.2.2.1).length C) :
-    (bitEncode C).length ≤ 62 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, A, E, B⟩ := i
-  obtain ⟨u, r, rfl, hu, hr⟩ := decoded_pair_parts hx
-  obtain ⟨a, r, rfl, ha, hr⟩ := decoded_pair_parts hr
-  obtain ⟨e, b, rfl, he, -⟩ := decoded_pair_parts hr
-  have hn := MinimumEquivalentDigraph.size_decodeNat_le u
-  rw [show decodeNat u = n from Option.some.inj hu] at hn
-  have ha := decoded_list_length_le ha
-  have he := decoded_list_length_le he
-  obtain ⟨hlen, hC⟩ := h
-  simp only [List.length_append, length_delimit] at hlen hC ⊢
-  set Y := 2 * u.length + 1 + (2 * a.length + 1 + (2 * e.length + 1 + b.length)) + 1 with hY
-  have size_le (m : ℕ) : m.size ≤ m := Nat.size_le.2 Nat.lt_two_pow_self
-  have hentry : ∀ p ∈ C, (bitEncode p).length ≤ 15 * Y := by
-    rintro ⟨v, r₁, r₂, r₃⟩ hp
-    obtain ⟨h₀, h₁, h₂, h₃⟩ := hC _ hp
-    have k₀ := Nat.size_le_size h₀.le
-    have k₁ := size_le r₁
-    have k₂ := size_le r₂
-    have k₃ := size_le r₃
-    simp only [PolyRaw.encode_pair, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode] at *
-    omega
-  refine (MinimumEquivalentDigraph.length_encode_list_le C _ hentry).trans ?_
-  calc C.length * (2 * (15 * Y) + 1) ≤ (2 * Y) * (31 * Y) :=
-        Nat.mul_le_mul (by omega) (by omega)
-    _ = 62 * Y ^ 2 := by ring
+    (fun _ => by simp only [decide_eq_true_eq]) polyCheck (fun _ _ => check_sound)
+    (17 * Polynomial.X ^ 2) fun _ h => by simpa using check_complete h
 
 /-- **CHINESE POSTMAN FOR MIXED GRAPHS belongs to NP for planar graphs of maximum degree 3 with
 equal edge lengths.** A yes-instance has a polynomially bounded certificate checkable in
@@ -1433,34 +1286,22 @@ public theorem chinesePostmanMixedGraphsPlanarDegreeThree_mem_NP :
     chinesePostmanMixedGraphsPlanarDegreeThreeDec ∈ Cslib.Complexity.NP
     := by
   classical
-  obtain ⟨p, R, hR, hs⟩ := ChinesePostmanMixedGraphs.chinesePostmanMixedGraphs_mem_NP
-  refine ⟨2 * p + 1 + 62 * (Polynomial.X + 1) ^ 2, verify p R, polyVerify p hR, fun x => ?_⟩
-  have hs := hs x
+  convert Cslib.Complexity.and_mem_NP ChinesePostmanMixedGraphs.chinesePostmanMixedGraphs_mem_NP
+    restricted_mem_NP using 1
+  funext x
   cases hx : bitDecode (α := ChinesePostmanMixedGraphsInstance) x with
   | none =>
-    simp [chinesePostmanMixedGraphsPlanarDegreeThreeDec, hx, verify, decode_frame]
+    simp [chinesePostmanMixedGraphsPlanarDegreeThreeDec, hx]
   | some i =>
-    simp only [ChinesePostmanMixedGraphs.chinesePostmanMixedGraphsDec, hx,
-      decide_eq_true_eq] at hs
-    simp only [chinesePostmanMixedGraphsPlanarDegreeThreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hf⟩
-      obtain ⟨w, hw, hv⟩ := hs.1 ⟨hwf.1, hf⟩
-      obtain ⟨C, hC, hsmall⟩ := check_complete hwf
-      refine ⟨delimit w ++ bitEncode C, ?_, ?_⟩
-      · have := hsmall.length_le hx
-        simp only [List.length_append, length_delimit, Polynomial.eval_add, Polynomial.eval_mul,
-          Polynomial.eval_pow, Polynomial.eval_ofNat, Polynomial.eval_X, Polynomial.eval_one]
-        omega
-      · simp [verify, decode_frame, hx, hw, hv, hC]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, decode_frame, hx, Bool.and_eq_true, decide_eq_true_eq,
-        Option.bind_some] at hv
-      obtain ⟨⟨hw, hv⟩, hc⟩ := hv
-      obtain ⟨hwf, hf⟩ := hs.2 ⟨_, hw, hv⟩
-      cases hC : bitDecode (α := List Entry) (afterFrame w) with
-      | none => simp [hC] at hc
-      | some C => exact ⟨⟨hwf, check_sound (by simpa [hC] using hc)⟩, hf⟩
+    have hends (h : ChinesePostmanMixedGraphs.WellFormed i) :
+        ∀ e ∈ i.2.1 ++ i.2.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1 := fun e he =>
+      (List.mem_append.1 he).elim (h.1 e) fun he =>
+        ⟨(h.2.2.1 e he).1, (h.2.2.1 e he).2.1, (h.2.2.1 e he).2.2.1⟩
+    simp only [chinesePostmanMixedGraphsPlanarDegreeThreeDec,
+      ChinesePostmanMixedGraphs.chinesePostmanMixedGraphsDec, hx, Option.some.injEq,
+      exists_eq_left', ← Bool.decide_and, WellFormed, Restricted]
+    exact decide_eq_decide.2 ⟨fun ⟨⟨h, h'⟩, hf⟩ => ⟨⟨h, hf⟩, hends h, h'⟩,
+      fun ⟨⟨h, hf⟩, _, h'⟩ => ⟨⟨h, h'⟩, hf⟩⟩
 
 end Check
 
