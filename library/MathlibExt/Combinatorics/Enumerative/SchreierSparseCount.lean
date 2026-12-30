@@ -1017,9 +1017,6 @@ theorem stronglySparseStrongCount_eq_one (n l : ℕ) (hn : 1 ≤ n) (hle : n ≤
   unfold stronglySparseStrongCount
   rw [hfamily, Finset.card_singleton]
 
-private abbrev partSets (i l : ℕ) :=
-  (Finset.Icc (l + 1) i).powerset.filter (fun S => ∑ x ∈ S, x = i)
-
 /-- **Counting distinct-part partitions by sets of parts.** For natural numbers `i` and `l`, the
 partitions of `i` into distinct parts at least `l + 1` correspond to subsets of the interval
 `[l + 1, i]` whose elements sum to `i`. -/
@@ -1055,21 +1052,122 @@ theorem partitionDistinctMinPartCount_eq_card_powerset (i l : ℕ) :
       Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨hlo, S.nodup⟩
 
-private theorem partSets_le_of_mem_sort {i l : ℕ} {S : Finset ℕ} (hS : S ∈ partSets i l)
-    {p : ℕ} (hp : p ∈ S.sort) : l + 1 ≤ p :=
-  (Finset.mem_Icc.mp
-    (Finset.mem_powerset.mp (Finset.mem_filter.mp hS).1 ((Finset.mem_sort _).mp hp))).1
+private theorem partitionPart_le_of_mem_sort {i l : ℕ} {P : Nat.Partition i}
+    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) {x : ℕ}
+    (hx : x ∈ P.parts.sort) : l + 1 ≤ x :=
+  (Finset.mem_filter.mp hP).2 x ((Multiset.mem_sort _).mp hx)
 
-private theorem partSets_gaps_pos {i l : ℕ} {S : Finset ℕ} (hS : S ∈ partSets i l) :
-    ∀ d ∈ S.sort.map (· - l), 0 < d := by
+private theorem partitionGaps_pos {i l : ℕ} {P : Nat.Partition i}
+    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) :
+    ∀ d ∈ P.parts.sort.map (· - l), 0 < d := by
   intro d hd
-  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hd
-  have := partSets_le_of_mem_sort hS hp
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hd
+  have := partitionPart_le_of_mem_sort hP hx
   omega
 
-private theorem sum_sort (S : Finset ℕ) : S.sort.sum = ∑ x ∈ S, x := by
-  rw [Finset.sum_eq_multiset_sum, Multiset.map_id', ← Multiset.sum_coe]
-  exact congrArg Multiset.sum (Finset.sort_eq _ _)
+-- For a partition of `i < n` whose parts are at least `l + 1`, subtracting `l` from each sorted
+-- part gives the gaps of a set ending at `n`.
+private def partitionPoints (n l : ℕ) {i : ℕ} (P : Nat.Partition i) : List ℕ :=
+  let ds := P.parts.sort.map (· - l)
+  points (n - ds.sum) ds
+
+-- Adding `l` to the ordered gaps gives the parts. An extra condition on their multiset
+-- restricts the same bijection, for instance to partitions into distinct parts.
+private theorem strongSchreierCount_eq_sum_filter (n l : ℕ) (hn : 1 ≤ n)
+    (sparse : Finset ℕ → Prop) [decSparse : DecidablePred sparse]
+    (p : Multiset ℕ → Prop) [decParts : DecidablePred p]
+    (hsparse : ∀ (a : ℕ) (ds : List ℕ), (∀ d ∈ ds, 0 < d) →
+      (sparse (points a ds).toFinset ↔ ds.Pairwise (· ≤ ·) ∧ p (ds.map (· + l)))) :
+    ((Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧ sparse A ∧ IsStrongSchreier l A)).card =
+      ∑ i ∈ Finset.range n, ((Nat.Partition.restricted i (fun x => l + 1 ≤ x)).filter
+        (fun P => p P.parts)).card := by
+  rw [← Finset.card_sigma]
+  symm
+  refine Finset.card_bij (fun q _ => (partitionPoints n l q.2).toFinset) ?_ ?_ ?_
+  · rintro ⟨i, P⟩ hP
+    obtain ⟨hi, hfilter⟩ := Finset.mem_sigma.mp hP
+    obtain ⟨hp, hparts⟩ := Finset.mem_filter.mp hfilter
+    let ds := P.parts.sort.map (· - l)
+    have hshift : ds.map (· + l) = P.parts.sort :=
+      unshift_parts fun _ hx => partitionPart_le_of_mem_sort hp hx
+    have hsort : (↑P.parts.sort : Multiset ℕ) = P.parts := by simp
+    have hsum : P.parts.sort.sum = i := by
+      simpa only [Multiset.sum_coe] using (congrArg Multiset.sum hsort).trans P.parts_sum
+    have hmass : ds.sum + l * ds.length = i := by
+      rw [← sum_map_add, hshift, hsum]
+    have hi' : i < n := Finset.mem_range.mp hi
+    have hpos : ∀ d ∈ ds, 0 < d := partitionGaps_pos hp
+    have hord : ds.Pairwise (· ≤ ·) :=
+      (Multiset.pairwise_sort _ _).map _ (fun _ _ hab => Nat.sub_le_sub_right hab l)
+    let a := n - ds.sum
+    have ha : l * ds.length + 1 ≤ a := by dsimp [a]; omega
+    have hlast : a + ds.sum = n := by dsimp [a]; omega
+    have hcard : (points a ds).toFinset.card = ds.length + 1 := card_toFinset_points a hpos
+    have hpred : p (ds.map (· + l)) := by rw [hshift, hsort]; exact hparts
+    change (points a ds).toFinset ∈ _
+    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_,
+      (hsparse a ds hpos).2 ⟨hord, hpred⟩, ?_⟩
+    · intro x hx
+      obtain ⟨hxlo, hxhi⟩ := mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)
+      exact Finset.mem_Icc.mpr ⟨by omega, hxhi.trans_eq hlast⟩
+    · rw [← hlast, List.mem_toFinset]
+      exact (endpoints_mem a ds).2
+    · intro x hx
+      have := (mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)).1
+      rw [hcard, Nat.mul_succ]
+      omega
+  · rintro ⟨i, P⟩ hP ⟨j, Q⟩ hQ heq
+    have hp := (Finset.mem_filter.mp (Finset.mem_sigma.mp hP).2).1
+    have hq := (Finset.mem_filter.mp (Finset.mem_sigma.mp hQ).2).1
+    have sorted {k : ℕ} {R : Nat.Partition k}
+        (hr : R ∈ Nat.Partition.restricted k (fun x => l + 1 ≤ x)) :
+        (partitionPoints n l R).toFinset.sort = partitionPoints n l R := by
+      have hs := (points_sorted (n - (R.parts.sort.map (· - l)).sum)
+        (partitionGaps_pos hr)).sortedLT
+      exact (List.toFinset_sort _ hs.nodup).2 hs.sortedLE.pairwise
+    have hpoints := congrArg (fun A : Finset ℕ => A.sort) heq
+    change (partitionPoints n l P).toFinset.sort = (partitionPoints n l Q).toFinset.sort at hpoints
+    rw [sorted hp, sorted hq] at hpoints
+    have hg := congrArg (List.map (· + l)) (points_inj hpoints).2
+    rw [unshift_parts (fun _ => partitionPart_le_of_mem_sort hp),
+      unshift_parts (fun _ => partitionPart_le_of_mem_sort hq)] at hg
+    have hparts : P.parts = Q.parts := by
+      simpa using congrArg (fun xs : List ℕ => (xs : Multiset ℕ)) hg
+    have hij : i = j := P.parts_sum.symm.trans ((congrArg Multiset.sum hparts).trans Q.parts_sum)
+    subst j
+    obtain rfl : P = Q := Nat.Partition.ext hparts
+    rfl
+  · intro A hA
+    obtain ⟨hsub, hnA, hsp, hstrong⟩ := Finset.mem_filter.mp hA
+    obtain ⟨a, ds, hpos, hset, hlen⟩ := exists_gaps_of_finset ⟨_, hnA⟩
+    have ha := hstrong a (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).1)
+    rw [← hlen, Nat.mul_succ] at ha
+    have hupper := (Finset.mem_Icc.mp (Finset.mem_powerset.mp hsub
+      (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).2))).2
+    have hlower := (mem_bounds (a := a) (ds := ds)
+      (List.mem_toFinset.mp (hset.symm ▸ hnA))).2
+    obtain ⟨hord, hpred⟩ := (hsparse a ds hpos).1 (hset.symm ▸ hsp)
+    let ps := ds.map (· + l)
+    have hmass : ps.sum < n := by
+      refine lt_of_le_of_lt ?_ (Nat.sub_lt hn (by decide : 0 < 1))
+      dsimp [ps]
+      rw [sum_map_add]
+      omega
+    have hmin (x : ℕ) (hx : x ∈ ps) : l + 1 ≤ x := by
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
+      have := hpos d hd
+      omega
+    let P : Nat.Partition ps.sum :=
+      ⟨ps, fun {x} hx => Nat.zero_lt_of_lt (hmin x hx), Multiset.sum_coe _⟩
+    have hps : ps.Pairwise (· ≤ ·) := hord.map _ (fun _ _ h => Nat.add_le_add_right h _)
+    have hsort : P.parts.sort = ps := List.mergeSort_eq_self _ hps
+    have hback : P.parts.sort.map (· - l) = ds := by
+      simp [hsort, ps, List.map_map, Function.comp_def]
+    have hstart : n - ds.sum = a := by omega
+    refine ⟨⟨ps.sum, P⟩, Finset.mem_sigma.mpr ⟨Finset.mem_range.mpr hmass, ?_⟩, ?_⟩
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmin⟩, hpred⟩
+    · change (partitionPoints n l P).toFinset = A
+      simpa [partitionPoints, hback, hstart] using hset
 
 /-- **Strongly sparse strong Schreier sets and partitions into distinct parts.** For all natural
 numbers $n \ge 1$ and $\ell \ge 0$, the number $|A^s_{n,\ell}|$ of strongly sparse $\ell$-strong
@@ -1086,106 +1184,13 @@ theorem stronglySparseStrongCount_eq_sum (n l : ℕ)
     (hn : 1 ≤ n) :
     stronglySparseStrongCount n l =
       ∑ i ∈ Finset.range n, partitionDistinctMinPartCount i (l + 1) := by
-  simp_rw [partitionDistinctMinPartCount_eq_card_powerset]
-  by_cases hsmall : n ≤ l + 1
-  · rw [stronglySparseStrongCount_eq_one n l hn hsmall]
-    symm
-    rw [Finset.sum_eq_single 0]
-    · rw [Finset.Icc_eq_empty_of_lt (Nat.zero_lt_succ l), Finset.powerset_empty,
-        Finset.filter_singleton]
-      simp
-    · intro i hi hi0
-      have hlt := (Finset.mem_range.mp hi).trans_le hsmall
-      simp [Finset.Icc_eq_empty_of_lt hlt, Finset.powerset_empty, hi0.symm]
-    · exact fun h => (h (Finset.mem_range.mpr hn)).elim
-  let family := (Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
-    IsStronglySparse A ∧ IsStrongSchreier l A)
-  let parts := (Finset.range n).sigma (fun i => partSets i l)
-  change family.card = ∑ i ∈ Finset.range n, (partSets i l).card
-  rw [← Finset.card_sigma]
-  symm
-  change parts.card = family.card
-  refine Finset.card_bij (fun p _ =>
-    (points (n - (p.2.sort.map (· - l)).sum) (p.2.sort.map (· - l))).toFinset) ?_ ?_ ?_
-  · rintro ⟨i, S⟩ hS
-    obtain ⟨hi, hs⟩ := Finset.mem_sigma.mp hS
-    let ds := S.sort.map (· - l)
-    have hshift : ds.map (· + l) = S.sort := unshift_parts fun _ => partSets_le_of_mem_sort hs
-    have hsum : ∑ p ∈ S, p = i := (Finset.mem_filter.mp hs).2
-    have hmass : ds.sum + l * ds.length = i := by rw [← sum_map_add, hshift, sum_sort, hsum]
-    have hlt : i < n := Finset.mem_range.mp hi
-    have hpos : ∀ d ∈ ds, 0 < d := partSets_gaps_pos hs
-    have hord : ds.Pairwise (· < ·) := by
-      apply List.pairwise_map.mpr
-      refine S.sortedLT_sort.pairwise.imp_of_mem ?_
-      intro p q hp _ hpq
-      have := partSets_le_of_mem_sort hs hp
-      omega
-    let a := n - ds.sum
-    have ha : l * ds.length + 1 ≤ a := by dsimp [a]; omega
-    have hlast : a + ds.sum = n := by dsimp [a]; omega
-    have hcard : (points a ds).toFinset.card = ds.length + 1 := card_toFinset_points a hpos
-    change (points a ds).toFinset ∈ family
-    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_,
-      (isStronglySparse_scanl_iff a hpos).2 hord, ?_⟩
-    · intro x hx
-      obtain ⟨hmin, hmax⟩ := mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)
-      exact Finset.mem_Icc.mpr ⟨by omega, hmax.trans_eq hlast⟩
-    · rw [← hlast, List.mem_toFinset]
-      exact (endpoints_mem a ds).2
-    · intro x hx
-      have := (mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)).1
-      rw [hcard, Nat.mul_succ]
-      omega
-  · rintro ⟨i, S⟩ hS ⟨j, T⟩ hT heq
-    obtain ⟨-, hs⟩ := Finset.mem_sigma.mp hS
-    obtain ⟨-, ht⟩ := Finset.mem_sigma.mp hT
-    have sorted {U : Finset ℕ} {v : ℕ} (hu : U ∈ partSets v l) :
-        (points (n - (U.sort.map (· - l)).sum) (U.sort.map (· - l))).toFinset.sort =
-          points (n - (U.sort.map (· - l)).sum) (U.sort.map (· - l)) := by
-      have h := (points_sorted (n - (U.sort.map (· - l)).sum) (partSets_gaps_pos hu)).sortedLT
-      exact (List.toFinset_sort _ h.nodup).2 h.sortedLE.pairwise
-    have hpoints := congrArg (fun A : Finset ℕ => A.sort) heq
-    change _ = _ at hpoints
-    rw [sorted hs, sorted ht] at hpoints
-    have hsort := congrArg (List.map (· + l)) (points_inj hpoints).2
-    rw [unshift_parts (fun _ => partSets_le_of_mem_sort hs),
-      unshift_parts (fun _ => partSets_le_of_mem_sort ht)] at hsort
-    have hST : S = T := by simpa using congrArg List.toFinset hsort
-    subst T
-    have hij : i = j := ((Finset.mem_filter.mp hs).2).symm.trans (Finset.mem_filter.mp ht).2
-    subst j
-    rfl
-  · intro A hA
-    obtain ⟨hsub, hmax, hsp, hstrong⟩ := Finset.mem_filter.mp hA
-    obtain ⟨a, ds, hpos, hset, hlen⟩ := exists_gaps_of_finset ⟨_, hmax⟩
-    have ha := hstrong a (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).1)
-    rw [← hlen, Nat.mul_succ] at ha
-    have hupper := (Finset.mem_Icc.mp (Finset.mem_powerset.mp hsub
-      (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).2))).2
-    have hlower := (mem_bounds (a := a) (ds := ds)
-      (List.mem_toFinset.mp (hset.symm ▸ hmax))).2
-    have hmass : (ds.map (· + l)).sum < n := by rw [sum_map_add]; omega
-    let ps := ds.map (· + l)
-    have hps : ps.Pairwise (· < ·) :=
-      ((isStronglySparse_scanl_iff a hpos).1 (hset.symm ▸ hsp)).map _
-        (fun _ _ h => Nat.add_lt_add_right h _)
-    let S := ps.toFinset
-    have hsSort : S.sort = ps :=
-      (List.toFinset_sort _ hps.sortedLT.nodup).2 hps.sortedLT.sortedLE.pairwise
-    have hback : S.sort.map (· - l) = ds := by simp [hsSort, ps, List.map_map, Function.comp_def]
-    have hstart : n - ds.sum = a := by omega
-    refine ⟨⟨ps.sum, S⟩, Finset.mem_sigma.mpr ⟨Finset.mem_range.mpr hmass, ?_⟩, ?_⟩
-    · refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩
-      · intro p hp
-        have hp' := List.mem_toFinset.mp hp
-        refine Finset.mem_Icc.mpr ⟨?_, List.le_sum_of_mem hp'⟩
-        obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hp'
-        have := hpos d hd
-        omega
-      · rw [← sum_sort, hsSort]
-    · change (points (n - (S.sort.map (· - l)).sum) (S.sort.map (· - l))).toFinset = A
-      rw [hback, hstart, hset]
+  simp only [partitionDistinctMinPartCount, Nat.Partition.distincts, Finset.inter_filter,
+    Finset.inter_univ]
+  refine strongSchreierCount_eq_sum_filter n l hn IsStronglySparse Multiset.Nodup ?_
+  intro a ds hpos
+  rw [isStronglySparse_scanl_iff a hpos, ← List.sortedLT_iff_pairwise,
+    List.sortedLT_iff_nodup_and_sortedLE, List.sortedLE_iff_pairwise, Multiset.coe_nodup,
+    List.nodup_map_iff (add_left_injective l), and_comm]
 
 /-! ### Sparse strong Schreier sets and partitions avoiding small parts -/
 
@@ -1294,25 +1299,6 @@ private theorem GapData.noSmall_iff {u t : ℕ} (c : GapData u) :
 private abbrev strongFamily (n l : ℕ) :=
   (Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧ IsSparse A ∧ IsStrongSchreier l A)
 
-private theorem partitionPart_le_of_mem_sort {i l : ℕ} {P : Nat.Partition i}
-    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) {x : ℕ}
-    (hx : x ∈ P.parts.sort) : l + 1 ≤ x :=
-  (Finset.mem_filter.mp hP).2 x ((Multiset.mem_sort _).mp hx)
-
-private theorem partitionGaps_pos {i l : ℕ} {P : Nat.Partition i}
-    (hP : P ∈ Nat.Partition.restricted i (fun x => l + 1 ≤ x)) :
-    ∀ d ∈ P.parts.sort.map (· - l), 0 < d := by
-  intro d hd
-  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hd
-  have := partitionPart_le_of_mem_sort hP hx
-  omega
-
--- For a partition of `i < n` whose parts are at least `l + 1`, subtracting `l` from each sorted
--- part gives the gaps of a set ending at `n`.
-private def partitionPoints (n l : ℕ) {i : ℕ} (P : Nat.Partition i) : List ℕ :=
-  let ds := P.parts.sort.map (· - l)
-  points (n - ds.sum) ds
-
 /-- **Sparse strong Schreier sets as a sum of partition counts.** For every integer $n \ge 1$
  and every natural number $\ell$, the number of sparse $\ell$-strong Schreier sets
 $A \subseteq \{1, \dots, n\}$ with $n \in A$ equals $\sum_{i=0}^{n-1} |E_{i,\ell+1}|$, where
@@ -1326,106 +1312,9 @@ Journal of Integer Sequences 27 (2024), Article 24.4.4, Theorem 6, equation (3).
 theorem sparseStrongCount_eq_sum (n l : ℕ) (hn : 1 ≤ n) :
     sparseStrongCount n l =
       ∑ i ∈ Finset.range n, partitionMinPartCount i (l + 1) := by
-  classical
-  change (strongFamily n l).card =
-    ∑ i ∈ Finset.range n, (Nat.Partition.restricted i (fun x => l + 1 ≤ x)).card
-  rw [← Finset.card_sigma]
-  symm
-  refine Finset.card_bij (fun p _ => (partitionPoints n l p.2).toFinset) ?_ ?_ ?_
-  · rintro ⟨i, P⟩ hP
-    obtain ⟨hi, hp⟩ := Finset.mem_sigma.mp hP
-    let ds := P.parts.sort.map (· - l)
-    have hshift : ds.map (· + l) = P.parts.sort :=
-      unshift_parts fun _ hx => partitionPart_le_of_mem_sort hp hx
-    have hsort : (↑P.parts.sort : Multiset ℕ) = P.parts := by simp
-    have hsum : P.parts.sort.sum = i := by
-      simpa only [Multiset.sum_coe] using (congrArg Multiset.sum hsort).trans P.parts_sum
-    have hmass : ds.sum + l * ds.length = i := by
-      rw [← sum_map_add, hshift, hsum]
-    have hi' : i < n := Finset.mem_range.mp hi
-    have hpos : ∀ d ∈ ds, 0 < d := partitionGaps_pos hp
-    have hord : ds.Pairwise (· ≤ ·) :=
-      (Multiset.pairwise_sort _ _).map _ (fun _ _ hab => Nat.sub_le_sub_right hab l)
-    let a := n - ds.sum
-    have ha : l * ds.length + 1 ≤ a := by dsimp [a]; omega
-    have hlast : a + ds.sum = n := by dsimp [a]; omega
-    have hcard : (points a ds).toFinset.card = ds.length + 1 := card_toFinset_points a hpos
-    change (points a ds).toFinset ∈ strongFamily n l
-    refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_,
-      (points_sparse_iff a hpos).2 hord, ?_⟩
-    · intro x hx
-      obtain ⟨hxlo, hxhi⟩ := mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)
-      exact Finset.mem_Icc.mpr ⟨by omega, hxhi.trans_eq hlast⟩
-    · rw [← hlast, List.mem_toFinset]
-      exact (endpoints_mem a ds).2
-    · intro x hx
-      have := (mem_bounds (a := a) (ds := ds) (List.mem_toFinset.mp hx)).1
-      rw [hcard, Nat.mul_succ]
-      omega
-  · rintro ⟨i, P⟩ hP ⟨j, Q⟩ hQ heq
-    obtain ⟨-, hp⟩ := Finset.mem_sigma.mp hP
-    obtain ⟨-, hq⟩ := Finset.mem_sigma.mp hQ
-    have sorted {k : ℕ} {R : Nat.Partition k}
-        (hr : R ∈ Nat.Partition.restricted k (fun x => l + 1 ≤ x)) :
-        (partitionPoints n l R).toFinset.sort = partitionPoints n l R := by
-      have hs := (points_sorted (n - (R.parts.sort.map (· - l)).sum)
-        (partitionGaps_pos hr)).sortedLT
-      exact (List.toFinset_sort _ hs.nodup).2 hs.sortedLE.pairwise
-    have hpoints := congrArg (fun A : Finset ℕ => A.sort) heq
-    change (partitionPoints n l P).toFinset.sort = (partitionPoints n l Q).toFinset.sort at hpoints
-    rw [sorted hp, sorted hq] at hpoints
-    have hg := congrArg (List.map (· + l)) (points_inj hpoints).2
-    rw [unshift_parts (fun _ => partitionPart_le_of_mem_sort hp),
-      unshift_parts (fun _ => partitionPart_le_of_mem_sort hq)] at hg
-    have hparts : P.parts = Q.parts := by
-      simpa using congrArg (fun xs : List ℕ => (xs : Multiset ℕ)) hg
-    have hij : i = j := P.parts_sum.symm.trans ((congrArg Multiset.sum hparts).trans Q.parts_sum)
-    subst j
-    obtain rfl : P = Q := Nat.Partition.ext hparts
-    rfl
-  · intro A hA
-    obtain ⟨hsub, hnA, hsp, hstrong⟩ := Finset.mem_filter.mp hA
-    obtain ⟨a, ds, hpos, hset, hlen⟩ := exists_gaps_of_finset ⟨_, hnA⟩
-    have ha := hstrong a (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).1)
-    rw [← hlen, Nat.mul_succ] at ha
-    have hupper := (Finset.mem_Icc.mp (Finset.mem_powerset.mp hsub
-      (hset ▸ List.mem_toFinset.mpr (endpoints_mem a ds).2))).2
-    have hlower := (mem_bounds (a := a) (ds := ds)
-      (List.mem_toFinset.mp (hset.symm ▸ hnA))).2
-    let ps := ds.map (· + l)
-    have hmass : ps.sum < n := by
-      have hle : ps.sum ≤ n - 1 := by
-        dsimp [ps]
-        rw [sum_map_add]
-        omega
-      exact hle.trans_lt (Nat.sub_lt hn (by decide))
-    let P : Nat.Partition ps.sum :=
-      { parts := ps
-        parts_pos := by
-          intro x hx
-          change x ∈ ps at hx
-          obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
-          exact (hpos d hd).trans_le (Nat.le_add_right _ _)
-        parts_sum := Multiset.sum_coe _ }
-    have hps : ps.Pairwise (· ≤ ·) :=
-      ((points_sparse_iff a hpos).1 (hset.symm ▸ hsp)).map _
-        (fun _ _ h => Nat.add_le_add_right h _)
-    have hsort : P.parts.sort = ps := by
-      have hms : (↑P.parts.sort : Multiset ℕ) = (↑ps : Multiset ℕ) :=
-        Multiset.sort_eq P.parts (· ≤ ·)
-      exact (Multiset.coe_eq_coe.mp hms).eq_of_pairwise' (Multiset.pairwise_sort _ _) hps
-    have hback : P.parts.sort.map (· - l) = ds := by
-      simp [hsort, ps, List.map_map, Function.comp_def]
-    have hstart : n - ds.sum = a := by omega
-    refine ⟨⟨ps.sum, P⟩, Finset.mem_sigma.mpr ⟨Finset.mem_range.mpr hmass, ?_⟩, ?_⟩
-    · refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      intro x hx
-      change x ∈ ps at hx
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
-      have := hpos d hd
-      omega
-    · change (partitionPoints n l P).toFinset = A
-      simpa [partitionPoints, hback, hstart] using hset
+  simpa only [sparseStrongCount, partitionMinPartCount, Finset.filter_true] using
+    strongSchreierCount_eq_sum_filter n l hn IsSparse (fun _ => True)
+      (fun a ds hpos => by rw [points_sparse_iff a hpos, and_true])
 
 private theorem strongFamily_sub {u t : ℕ} {F : Finset ℕ}
     (hF : F ∈ strongFamily (u + 1) (t + 1)) : F ∈ family (u + 1) := by
