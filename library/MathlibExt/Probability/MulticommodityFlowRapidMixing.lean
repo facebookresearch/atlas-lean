@@ -544,46 +544,6 @@ private theorem walkUseSum_le_stepSum {S : Type*} [Fintype S] [DecidableEq S]
         Finset.sum_congr rfl fun k hk =>
           sum_edgeAt hP k N x (Finset.mem_range.mp hk) u v
 
-/-- Detailed balance makes `π` stationary. -/
-private theorem sum_mul_eq {S : Type*} [Fintype S] [DecidableEq S] {π : S → ℝ}
-    {P : Matrix S S ℝ}
-    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) (w : S) :
-    ∑ x, π x * P x w = π w := by
-  calc ∑ x, π x * P x w = ∑ x, π w * P w x :=
-        Finset.sum_congr rfl fun x _ => hrev x w
-    _ = π w * ∑ x, P w x := by rw [Finset.mul_sum]
-    _ = π w := by rw [sum_row_of_mem_rowStochastic hP w, mul_one]
-
-/-- Stationarity passes to powers of `P`. -/
-private theorem sum_mul_pow_eq {S : Type*} [Fintype S] [DecidableEq S] {π : S → ℝ}
-    {P : Matrix S S ℝ}
-    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
-    ∀ (k : ℕ) (u : S), ∑ x, π x * (P ^ k) x u = π u := by
-  intro k
-  induction k with
-  | zero =>
-    intro u
-    simp only [pow_zero]
-    rw [Finset.sum_eq_single u]
-    · simp
-    · intro x _ hxu; simp [Matrix.one_apply_ne hxu]
-    · simp
-  | succ k ih =>
-    intro u
-    calc ∑ x, π x * (P ^ (k + 1)) x u
-        = ∑ x, ∑ w, π x * (P x w * (P ^ k) w u) := by
-          refine Finset.sum_congr rfl fun x _ => ?_
-          rw [pow_succ', Matrix.mul_apply, Finset.mul_sum]
-      _ = ∑ w, (∑ x, π x * P x w) * (P ^ k) w u := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun w _ => ?_
-          rw [Finset.sum_mul]
-          exact Finset.sum_congr rfl fun x _ => by ring
-      _ = ∑ w, π w * (P ^ k) w u := by
-          refine Finset.sum_congr rfl fun w _ => ?_
-          rw [sum_mul_eq hP hrev w]
-      _ = π u := ih u
-
 /-- The walks from `x` to `y` whose cycle bypass is `p`. -/
 private def flowFiber {S : Type*} [Fintype S] [DecidableEq S] (_P : Matrix S S ℝ)
     (N : ℕ) (x y : S) (p : List S) : Finset (List S) :=
@@ -868,11 +828,9 @@ private theorem mkFlow_load_le {S : Type*} [Fintype S] [DecidableEq S] {π : S �
       8 * (N : ℝ) * (π u * P u v) := by
     have h1 : ∀ k : ℕ, ∑ x, π x * ((P ^ k) x u * P u v) = π u * P u v := by
       intro k
-      calc ∑ x, π x * ((P ^ k) x u * P u v)
-          = ∑ x, (π x * (P ^ k) x u) * P u v :=
-            Finset.sum_congr rfl fun x _ => by ring
-        _ = (∑ x, π x * (P ^ k) x u) * P u v := (Finset.sum_mul ..).symm
-        _ = π u * P u v := by rw [sum_mul_pow_eq hP hrev k u]
+      simp_rw [← mul_assoc, fun x => pow_detailedBalance hrev k x u]
+      rw [← Finset.sum_mul, ← Finset.mul_sum,
+        sum_row_of_mem_rowStochastic (pow_mem hP k) u, mul_one]
     calc ∑ x, 8 * π x * ∑ k ∈ Finset.range N, (P ^ k) x u * P u v
         = ∑ x, ∑ k ∈ Finset.range N, 8 * (π x * ((P ^ k) x u * P u v)) := by
           refine Finset.sum_congr rfl fun x _ => ?_
