@@ -36,7 +36,11 @@ open HamiltonianPathUndirected
 
 /-! ### Replacing an order of edge positions by an order of edges -/
 
-private theorem line_adj_iff (i : HamiltonianPathUndirectedInstance) (a b : Fin i.2.length) :
+-- `line_adj_iff` and `feasible_iff` are public, without pages, for reuse in
+-- `BipartiteLineGraphHamiltonianPathHardness`.
+
+-- Two edge positions are adjacent when they are distinct and their edges share an endpoint.
+public theorem line_adj_iff (i : HamiltonianPathUndirectedInstance) (a b : Fin i.2.length) :
     (Graph (toLineGraphInstance i)).Adj a b ↔
       a ≠ b ∧ ShareEndpoint (i.2.get a) (i.2.get b) := by
   have mem (u v : Fin i.2.length) : (u.val, v.val) ∈ lineEdges i ↔
@@ -50,7 +54,9 @@ private theorem line_adj_iff (i : HamiltonianPathUndirectedInstance) (a b : Fin 
   rw [flip (i.2.get b), ← or_and_right]
   exact and_congr_right fun h => and_iff_right (lt_or_gt_of_ne h)
 
-private theorem feasible_iff (i : HamiltonianPathUndirectedInstance) :
+-- The line graph has a Hamiltonian path when the edges can be ordered so that consecutive ones
+-- share an endpoint.
+public theorem feasible_iff (i : HamiltonianPathUndirectedInstance) :
     HamiltonianPathUndirectedFeasible (toLineGraphInstance i) ↔
       ∃ es : List (ℕ × ℕ), es.Perm i.2 ∧ es.IsChain ShareEndpoint := by
   simp only [HamiltonianPathUndirectedFeasible, toLineGraphInstance]
