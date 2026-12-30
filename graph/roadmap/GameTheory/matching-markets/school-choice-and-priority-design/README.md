@@ -4,6 +4,7 @@ School choice and college admissions in which schools rank students by prioritie
 
 - [Affirmative action in school choice](affirmative-action-in-school-choice/README.md)
 - [Slot-specific priorities](slot-specific-priorities/README.md)
+- [Cumulative offer mechanism and incentives](cumulative-offer-mechanism-and-incentives/README.md)
 - [School-choice lotteries](school-choice-lotteries/README.md)
 - [Justified envy in priority-based matching](justified-envy-in-priority-based-matching/README.md)
 - [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
