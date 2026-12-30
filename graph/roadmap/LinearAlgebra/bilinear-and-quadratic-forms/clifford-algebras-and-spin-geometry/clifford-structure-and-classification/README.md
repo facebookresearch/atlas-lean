@@ -2,6 +2,7 @@
 
 Multivector grade projection via the exterior-algebra isomorphism, volume element and center, the Lipschitz group and twisted adjoint action, Cartan–Dieudonné reflection generation, spinor norm, periodicity isomorphisms, the Atiyah–Bott–Shapiro mod-8 real / mod-2 complex classification and $K$-theory bridge, and degenerate $Q \equiv 0$ collapse.
 
+- [Clifford algebra map induced by an isometry](clifford-algebra-map-induced-by-an-isometry.md)
 - [Multivector grade projection in a Clifford algebra](multivector-grade-projection.md)
 - [Volume element and center of a nondegenerate Clifford algebra](clifford-volume-element-and-center.md)
 - [Lipschitz group and twisted adjoint action](lipschitz-group-and-twisted-adjoint.md)
