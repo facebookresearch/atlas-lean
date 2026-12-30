@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.Quaternion.Order
 public import Mathlib.Algebra.Algebra.Operations
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.RingTheory.IntegralClosure.IsIntegral.AlmostIntegral
 import Mathlib.Tactic
 
 open scoped Quaternion Pointwise
@@ -67,33 +68,30 @@ private lemma nO {x : Q} (hx : x ∈ order) : ∃ k : ℕ, 4*N x=k ∧ ∃ j : �
     simp [a,b,t,N,T,oLin,vmap,G,B] <;> ring
 private lemma denom (L : Submodule ℤ Q) (hL : L.FG) :
     ∃ d : ℕ, d≠0 ∧ ∀ x ∈ L, (d:ℤ) • x ∈ order := by
-  induction L,hL using Submodule.fg_induction with
-  | singleton x =>
-    obtain ⟨d,hd,hx⟩ := exists_natCast_smul_mem_of_mem_span (Λ:=order) (y:=x)
-      (by rw [order_full.spanTop]; trivial)
-    refine ⟨d,hd,?_⟩; intro y hy; obtain ⟨n,rfl⟩ := Submodule.mem_span_singleton.mp hy
-    rw [smul_comm]; exact order.smul_mem _ hx
-  | sup A B _ _ ha hb =>
-    obtain ⟨a,ha,m⟩ := ha; obtain ⟨b,hb,n⟩ := hb
-    refine ⟨a*b,mul_ne_zero ha hb,?_⟩; intro x hx; obtain ⟨y,hy,z,hz,rfl⟩ := Submodule.mem_sup.mp hx
-    rw [smul_add,Nat.cast_mul]; apply order.add_mem
-    · rw [mul_comm,mul_smul]; exact order.smul_mem _ (m _ hy)
-    · rw [mul_smul]; exact order.smul_mem _ (n _ hz)
+  obtain ⟨s,rfl⟩ := hL
+  choose d hd h using fun x : Q => exists_natCast_smul_mem_of_mem_span (Λ:=order) (y:=x)
+    (by rw [order_full.spanTop]; trivial)
+  refine ⟨∏ x ∈ s, d x,Finset.prod_ne_zero_iff.mpr fun x _ => hd x,?_⟩
+  refine Submodule.span_le (p:=order.comap (LinearMap.lsmul ℤ Q _)) |>.mpr fun x hx => ?_
+  obtain ⟨k,hk⟩ := Finset.dvd_prod_of_mem d hx
+  change ((∏ x ∈ s, d x:ℕ):ℤ) • x ∈ order
+  rw [hk,mul_comm,Nat.cast_mul,mul_smul]; exact order.smul_mem _ (h x)
 private lemma least (L : Submodule ℤ Q) (fg : L.FG) (f : Q → ℚ)
     (hf : ∀ x ∈ order, ∃ n : ℕ, 4 * f x = n) (sc : ∀ (d : ℕ) x, f ((d : ℤ) • x) = (d : ℚ) ^ 2 * f x)
     (non : ∃ x ∈ L, 0 < f x) : ∃ x ∈ L, 0 < f x ∧ ∀ y ∈ L, 0 < f y → f x ≤ f y := by
-  classical
   obtain ⟨d,hd,H⟩ := denom L fg
-  let P (n : ℕ) := ∃ y ∈ L, 0<f y ∧ 4*f ((d:ℤ) • y)=n
-  have ex : ∃ n, P n := by
-    obtain ⟨y,hy,hn⟩ := non; obtain ⟨n,h⟩ := hf _ (H _ hy); exact ⟨n,y,hy,hn,h⟩
-  obtain ⟨y,hy,hp,he⟩ := Nat.find_spec ex; refine ⟨y,hy,hp,?_⟩
-  intro w hw nz; obtain ⟨n,hn⟩ := hf _ (H _ hw)
-  have lo : (Nat.find ex:ℚ)≤n := by exact_mod_cast (Nat.find_min' ex ⟨w,hw,nz,hn⟩)
-  rw [←he,←hn,sc,sc] at lo
+  choose! g hg using fun y hy => hf _ (H y hy)
+  obtain ⟨x,⟨hx,hp⟩,h⟩ := (measure g).wf.has_min {y | y ∈ L ∧ 0<f y} non
+  refine ⟨x,hx,hp,fun y hy hn => ?_⟩
+  have lo : (g x:ℚ)≤g y := by exact_mod_cast not_lt.mp (h y ⟨hy,hn⟩)
+  rw [←hg x hx,←hg y hy,sc,sc] at lo
   have dpos : (0:ℚ)<d := by exact_mod_cast Nat.pos_of_ne_zero hd
-  exact (mul_le_mul_iff_right₀ (sq_pos_of_pos dpos)).mp
-    (by linarith)
+  exact le_of_mul_le_mul_left (by linarith) (sq_pos_of_pos dpos)
+private lemma minN (L : Submodule ℤ Q) (fg : L.FG) (non : L ≠ ⊥) :
+    ∃ x ∈ L, 0<N x ∧ ∀ y ∈ L, 0<N y → N x≤N y := by
+  obtain ⟨x,hx,h⟩ := Submodule.exists_mem_ne_zero_of_ne_bot non
+  exact least L fg N (fun _ h => (nO h).imp fun n h => h.1)
+    (fun d x => by simp [N,zsmul_eq_mul]; ring) ⟨x,hx,pos h⟩
 private lemma inv {x : Q} (hx : x ≠ 0) : ∃ u : Qˣ, u.val = x := by
   let y : Q := ⟨x.re/N x,-x.imI/N x,-x.imJ/N x,-x.imK/N x⟩; have nz := (pos hx).ne'
   exact ⟨⟨x,y,by ext <;> simp [y] <;> field_simp <;> dsimp [N] <;> ring,
@@ -103,38 +101,28 @@ private def stable (L : Submodule ℤ Q) := ∀ x ∈ L, ∀ y ∈ order,x*y ∈
 private lemma normalizeL (L : Submodule ℤ Q) (fg : L.FG) (hn : L ≠ ⊥) (st : stable L) :
     ∃ (u : Qˣ) (K : Submodule ℤ Q), K.FG ∧ stable K ∧ order≤K ∧
       (∀ x ∈ K, x≠0 → 1≤N x) ∧ L=K.map (left u.val) := by
-  obtain ⟨x,hx,nz⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hn
-  obtain ⟨y,hy,hp,min⟩ := least L fg N (fun _ h => (nO h).imp fun n h => h.1)
-    (fun d x => by simp [N,zsmul_eq_mul]; ring) ⟨x,hx,pos nz⟩
+  obtain ⟨y,hy,hp,min⟩ := minN L fg hn
   obtain ⟨u,rfl⟩ := inv (x:=y) (by rintro rfl; norm_num [N] at hp)
   let K := L.map (left (↑u⁻¹)); have oneK : (1:Q) ∈ K := ⟨_,hy,u.inv_mul⟩
   have s : stable K := by rintro _ ⟨x,hx,rfl⟩ y hy; exact ⟨_,st _ hx _ hy,mul_assoc .. |>.symm⟩
-  refine ⟨u,K,fg.map _,s,fun a ha => by simpa using s _ oneK _ ha,?_,?_⟩
-  · rintro z ⟨w,hw,rfl⟩ ne; change 1≤N ((↑u⁻¹:Q)*w)
-    have h : (u:Q)*((↑u⁻¹:Q)*w)=w := by simp
-    have ineq := min w hw (pos (by rintro rfl; apply ne; exact map_zero _))
-    rw [←h,nm] at ineq; exact (le_mul_iff_one_le_right hp).mp ineq
-  · ext z; constructor
-    · intro hz; exact ⟨(↑u⁻¹:Q)*z,⟨_,hz,rfl⟩,by change (u:Q)*((↑u⁻¹:Q)*z)=z; simp⟩
-    · rintro ⟨_,⟨w,hw,rfl⟩,rfl⟩; change (u:Q)*((↑u⁻¹:Q)*w) ∈ L; simpa
+  refine ⟨u,K,fg.map _,s,fun a ha => by simpa using s _ oneK _ ha,?_,(smul_inv_smul u L).symm⟩
+  rintro z ⟨w,hw,rfl⟩ ne; change 1≤N ((↑u⁻¹:Q)*w)
+  have h : (u:Q)*((↑u⁻¹:Q)*w)=w := by simp
+  have ineq := min w hw (pos (by rintro rfl; apply ne; exact map_zero _))
+  rw [←h,nm] at ineq; exact (le_mul_iff_one_le_right hp).mp ineq
 
 
-private def distG (x y : Q) := G (x.re-y.re) (x.imI-y.imI)
-private def roundZ (a : ℚ) := ⌊a+1/2⌋
-private lemma round_bound (x : ℚ) : |x-roundZ x|≤1/2 := by
-  rw [abs_le]; have a := Int.floor_le (x+1/2); have b := Int.lt_floor_add_one (x+1/2)
-  unfold roundZ; constructor <;> linarith
-private def corr (x : Q) := G (roundZ x.re) (roundZ x.imI)
+private lemma sub_round_sq_le (x : ℚ) : (x-round x)^2≤1/4 := by
+  nlinarith [abs_le.mp (abs_sub_round x)]
+private def corr (x : Q) := G (round x.re) (round x.imI)
 private lemma norm_small {K : Submodule ℤ Q} (le : order ≤ K) (min : ∀ x ∈ K, x ≠ 0 → 1 ≤ N x)
     {x : Q} (hx : x ∈ K) (zero : T x = 0) : ∃ a b : ℤ, x = G a b := by
   have hj : x.imJ=0 := by dsimp [T] at zero; nlinarith [sq_nonneg x.imK]
   have hk : x.imK=0 := by dsimp [T] at zero; nlinarith [sq_nonneg x.imJ]
-  use roundZ x.re,roundZ x.imI; by_contra ne
+  use round x.re,round x.imI; by_contra ne
   have h := min (x-corr x) (K.sub_mem hx (le (gO ..))) (sub_ne_zero.mpr ne)
-  have B (x : ℚ) : (x-roundZ x)^2≤1/4 := by
-    have := sq_le_sq₀ (abs_nonneg _) (by norm_num : (0:ℚ)≤1/2) |>.mpr (round_bound x)
-    norm_num [sq_abs] at this ⊢; exact this
-  dsimp [N,corr,G] at h; rw [hj,hk] at h; linarith only [B x.re,B x.imI,h]
+  dsimp [N,corr,G] at h; rw [hj,hk] at h
+  linarith only [sub_round_sq_le x.re,sub_round_sq_le x.imI,h]
 private def quotRe (x y : Q) := (x.imJ*y.imJ+x.imK*y.imK)/T y
 private def quotIm (x y : Q) := (x.imJ*y.imK-x.imK*y.imJ)/T y
 private lemma remT (x y : Q) (hp : 0 < T y) (a b : ℚ) :
@@ -148,17 +136,14 @@ private lemma reduceK {K : Submodule ℤ Q} (fg : K.FG) (st : stable K) (le : or
   let y := z-corr z; have hy : y ∈ K := K.sub_mem hz (le (gO ..))
   have eq : T y=T z := by simp [T,y,corr,G]
   change ∃ y ∈ K, _
-  refine ⟨y,hy,round_bound _,round_bound _,eq.symm ▸ nz,?_⟩; intro x; constructor
-  · intro hx; let a := roundZ (quotRe x y); let b := roundZ (quotIm x y)
+  refine ⟨y,hy,abs_sub_round _,abs_sub_round _,eq.symm ▸ nz,?_⟩; intro x; constructor
+  · intro hx; let a := round (quotRe x y); let b := round (quotIm x y)
     let v := x-y*G a b; have hv : v ∈ K := K.sub_mem hx (st _ hy _ (gO ..))
     have tv : T v=0 := by
       by_contra ne; have hh := small _ hv (lt_of_le_of_ne tin (Ne.symm ne))
       rw [←eq] at hh; have hr := remT x y (eq.symm ▸ nz) a b
-      have bound (x : ℚ) : (x-roundZ x)^2≤1/4 := by
-        have H := (sq_le_sq₀ (abs_nonneg _) (by norm_num : (0:ℚ)≤1/2)).mpr (round_bound x)
-        norm_num [sq_abs] at H ⊢; exact H
       have H : (quotRe x y-a)^2+(quotIm x y-b)^2<1 := by
-        linarith [bound (quotRe x y),bound (quotIm x y)]
+        linarith [sub_round_sq_le (quotRe x y),sub_round_sq_le (quotIm x y)]
       exact hh.not_gt (hr.trans_lt ((mul_lt_mul_of_pos_left H (eq.symm ▸ nz)).trans_eq (mul_one _)))
     obtain ⟨u,w,H⟩ := norm_small le min hv tv; exact ⟨u,w,a,b,sub_eq_iff_eq_add.mp H⟩
   · rintro ⟨a,b,c,d,rfl⟩; exact K.add_mem (le (gO ..)) (st _ hy _ (gO ..))
@@ -344,33 +329,20 @@ private lemma classify (L : Submodule ℤ Q) (hn : L ≠ ⊥) (fg : L.FG) (hs : 
     ∃ (t : Bool) (u : Qˣ), L=(rep t).map (left u.val) := by
   obtain ⟨u,K,hK,st,le,mi,eq⟩ := normalizeL L fg hn hs
   obtain ⟨t,v,rfl⟩ := reduced_type K hK st le mi
-  use t,u*v; rw [eq]; ext x; constructor
-  · rintro ⟨_,⟨y,hy,rfl⟩,rfl⟩; exact ⟨y,hy,mul_assoc ..⟩
-  · rintro ⟨y,hy,rfl⟩; exact ⟨v.val*y,⟨y,hy,rfl⟩,(mul_assoc ..).symm⟩
+  exact ⟨t,u*v,eq.trans (mul_smul u v (rep t)).symm⟩
 
 
 private lemma norm_int {M : Submodule ℤ Q} (hM : IsOrder M) {x : Q} (hx : x ∈ M) :
     ∃ n : ℤ, N x=n := by
   obtain ⟨d,hd,den⟩ := denom M hM.fg
-  have px (k : ℕ) : x^k ∈ M := by
-    induction k with
-    | zero => simpa using hM.one_mem
-    | succ k ih => simpa [pow_succ] using hM.mul_mem ih hx
-  have np (k : ℕ) : N (x^k)=N x^k := by
-    induction k with
-    | zero => norm_num [N]
-    | succ k ih => rw [pow_succ,pow_succ,nm,ih]
-  have bound (k : ℕ) : (N x).den^k≤4*d^2 := by
-    obtain ⟨n,e,_⟩ := nO (den _ (px k)); have sc : 4*(d:ℚ)^2*(N x)^k=n := by
-      rw [←np,←e]; simp [N,zsmul_eq_mul]; ring
-    have ne : (d:ℚ)≠0 := by exact_mod_cast hd
-    have eq : (N x)^k=Rat.divInt n (4*(d:ℤ)^2) := by
-      rw [Rat.divInt_eq_div]; push_cast
-      apply (eq_div_iff (by positivity)).mpr; linarith only [sc]
-    have h := Rat.den_dvd n (4*(d:ℤ)^2); rw [←eq,Rat.den_pow] at h
-    exact Nat.le_of_dvd (by positivity) (by exact_mod_cast h)
-  refine ⟨(N x).num,((Rat.den_eq_one_iff _).mp ?_).symm⟩; have := (N x).den_pos
-  by_contra h; exact (bound _).not_gt (Nat.lt_pow_self (show 1<(N x).den by omega))
+  let S : Submonoid Q := ⟨⟨M,fun h k => hM.mul_mem h k⟩,hM.one_mem⟩
+  let F : Q →* ℚ := ⟨⟨N,by norm_num [N]⟩,nm⟩
+  have H : IsAlmostIntegral ℤ (N x) := by
+    refine ⟨4*(d:ℤ)^2,mem_nonZeroDivisors_of_ne_zero (by positivity),fun k => ?_⟩
+    obtain ⟨n,e,_⟩ := nO (den _ (S.pow_mem hx k))
+    refine ⟨n,?_⟩; change ((n:ℤ):ℚ)=_ • F x^k
+    rw [←map_pow,Int.cast_natCast,←e]; simp [F,N,zsmul_eq_mul]; ring
+  exact (IsIntegrallyClosed.isIntegral_iff.mp H.isIntegral).imp fun _ h => h.symm
 private lemma maximal : IsMaximalOrder order := by
   refine ⟨order_full,fun M hm le => le_antisymm ?_ le⟩; intro x hx
   obtain ⟨n,hn⟩ := norm_int hm hx
@@ -408,42 +380,29 @@ private lemma maximal : IsMaximalOrder order := by
   have h₁ : (2:ℚ)*x.imJ=u := by linarith only [eA,eC,huQ]
   have h₂ : -2*x.imK=v := by linarith only [eB,eD,show 2*(d:ℚ)-b=11*v by exact_mod_cast hv]
   refine ⟨![c-6*u,d-6*v,u,v],?_⟩; apply QuaternionAlgebra.ext <;> simp [oLin,vmap,G,B] <;> linarith
-private def dc (t : Bool) : ℕ := if t then 2 else 1
 private def genU (t : Bool) : Q := if t then ⟨1/2,-1/4,0,-1/4⟩ else iQ
 private def size (t : Bool) := if t then 6 else 4
 private def elemU (t : Bool) (j : Fin (size t)) := genU t^j.val
 private def stab (t : Bool) := {u : Qˣ // (rep t).map (left u.val)=rep t}
 private lemma basis_mem (b : Bool) (i : Fin 4) : bas b i ∈ rep b := by
   refine ⟨Pi.single i 1,?_⟩; simp [lin_spec,Pi.single_apply,ite_smul]
+private lemma rep_ne_bot (b : Bool) : rep b≠⊥ := by
+  intro e; have H := basis_mem b 0; rw [e] at H; change bas b 0=0 at H
+  cases b <;> norm_num [bas,QuaternionAlgebra.ext_iff] at H
 private lemma rep0 : rep false=order := by
   have eq : lin (bas false)=oLin := by
     apply LinearMap.ext; intro v
     ext <;> simp [lin_spec,bas,oLin,vmap,G,B,Fin.sum_univ_four,zsmul_eq_mul] <;> ring
   exact congrArg LinearMap.range eq
-private lemma minN (L : Submodule ℤ Q) (fg : L.FG) (non : L ≠ ⊥) :
-    ∃ x ∈ L, 0<N x ∧ ∀ y ∈ L, 0<N y → N x≤N y := by
-  obtain ⟨x,hx,h⟩ := Submodule.exists_mem_ne_zero_of_ne_bot non
-  exact least L fg N (fun _ h => (nO h).imp fun n h => h.1)
-    (fun d x => by simp [N,zsmul_eq_mul]; ring) ⟨x,hx,pos h⟩
 private lemma normUnit (t : Bool) (u : Qˣ) (h : (rep t).map (left u.val) = rep t) :
     N (u : Q) = 1 := by
-  have ne : rep t≠⊥ := by
-    intro e; have H := basis_mem t 0; rw [e] at H; change bas t 0=0 at H
-    cases t <;> norm_num [bas,QuaternionAlgebra.ext_iff] at H
-  obtain ⟨x,hx,hp,min⟩ := minN (rep t) (by simp [rep]) ne
-  have hu := min ((u:Q)*x)
-    (h ▸ (show (left u.val) x ∈ (rep t).map (left u.val) from ⟨x,hx,rfl⟩))
-    (by rw [nm]; exact mul_pos (pos u.ne_zero) hp)
-  obtain ⟨w,hw,eq⟩ : x ∈ (rep t).map (left u.val) := h.symm ▸ hx
-  change u.val*w=x at eq
-  have we : 0<N w := by
-    apply pos; intro he; rw [he,mul_zero] at eq; rw [←eq] at hp; norm_num [N] at hp
-  rw [nm] at hu
-  have hu' : N u.val*N x≤N x :=
-    (mul_le_mul_of_nonneg_left (min _ hw we) (pos u.ne_zero).le).trans_eq
-      ((nm ..).symm.trans (congrArg N eq))
-  exact le_antisymm ((mul_le_mul_iff_left₀ hp).mp (hu'.trans_eq (one_mul _).symm))
-    ((mul_le_mul_iff_left₀ hp).mp ((one_mul _).trans_le hu))
+  obtain ⟨x,hx,hp,min⟩ := minN (rep t) (by simp [rep]) (rep_ne_bot t)
+  have one (u : Qˣ) (h : u • rep t=rep t) : 1≤N u.val := by
+    have hu := min (u.val*x) (h ▸ Submodule.smul_mem_pointwise_smul x u _ hx)
+      (by rw [nm]; exact mul_pos (pos u.ne_zero) hp)
+    rw [nm] at hu; exact (le_mul_iff_one_le_left hp).mp hu
+  have mul : N u.val*N (↑u⁻¹:Q)=1 := by rw [←nm,u.mul_inv]; norm_num [N]
+  nlinarith only [one u h,one u⁻¹ (inv_smul_eq_iff.mpr h.symm),mul]
 
 
 private def memTest (b : Bool) (x : Q) := ∀ i, integral (boc b x i)
@@ -532,7 +491,6 @@ private noncomputable def stEquiv (t : Bool) : Fin (size t) ≃ stab t := by
 
 
 private def conn : Q := 1+iQ*B
-private def coef (x : Q) : V := fun i => (boc true x i).num
 private lemma ofIdeal (x : Q) : x ∈ rep true ↔ ∃ a ∈ order, ∃ b ∈ order, x=(2:ℤ) • a+conn*b := by
   constructor
   · rintro ⟨v,rfl⟩
@@ -551,30 +509,8 @@ private lemma ofIdeal (x : Q) : x ∈ rep true ↔ ∃ a ∈ order, ∃ b ∈ or
     exact (rep true).add_mem (eq.symm ▸ h2) (mult_closed true _ c _ hb)
 private def equivalent (L K : Submodule ℤ Q) := ∃ u : Qˣ, L=K.map (left u.val)
 private noncomputable def conjug (a : Qˣ) (L K : Submodule ℤ Q) (eq : L = K.map (left a.val)) :
-    {u : Qˣ // L.map (left u.val)=L} ≃ {v : Qˣ // K.map (left v.val)=K} := by
-  have mem (x : Q) : a.val*x ∈ L ↔ x ∈ K := by
-    rw [eq]; exact ⟨fun ⟨y,hy,h⟩ => a.isUnit.mul_right_inj.mp h ▸ hy,fun h => ⟨x,h,rfl⟩⟩
-  have test (M : Submodule ℤ Q) (u : Qˣ) : M.map (left u.val)=M ↔ ∀ x, u.val*x ∈ M ↔ x ∈ M := by
-    constructor
-    · intro e x; rw [←e]; constructor
-      · rintro ⟨y,hy,h⟩; rw [e]; exact u.isUnit.mul_right_inj.mp h ▸ hy
-      · rw [e]; intro h; exact e ▸ (show left u.val x ∈ M.map (left u.val) from ⟨x,h,rfl⟩)
-    · intro h; ext x; constructor
-      · rintro ⟨y,hy,rfl⟩; exact (h y).mpr hy
-      · intro hx; exact ⟨(↑u⁻¹:Q)*x,(h _).mp (by simpa using hx),by
-          change u.val*((↑u⁻¹:Q)*x)=x; simp⟩
-  refine {
-    toFun := fun u => ⟨a⁻¹*u.val*a,(test ..).mpr ?_⟩
-    invFun := fun v => ⟨a*v.val*a⁻¹,(test ..).mpr ?_⟩
-    left_inv := fun _ => Subtype.ext (by simp [mul_assoc]),
-    right_inv := fun _ => Subtype.ext (by simp [mul_assoc])}
-  · intro x; rw [←mem,←mem x]; simpa [mul_assoc] using (test ..).mp u.property (a.val*x)
-  · intro x; have e := mem ((↑a⁻¹:Q)*x); simp only [Units.mul_inv_cancel_left] at e
-    rw [e]; simpa [mul_assoc] using (mem ((v.val:Q)*((↑a⁻¹:Q)*x))).trans ((test ..).mp v.property _)
-private lemma distinct (a b : Bool) (h : equivalent (rep a) (rep b)) : a=b := by
-  obtain ⟨u,h⟩ := h
-  have E := (stEquiv a).trans ((conjug u _ _ h).trans (stEquiv b).symm)
-  have eq := Fintype.card_congr E; cases a <;> cases b <;> first | rfl | norm_num [size] at eq
+    {u : Qˣ // L.map (left u.val)=L} ≃ {v : Qˣ // K.map (left v.val)=K} :=
+  (MulAction.stabilizerEquivStabilizer (G:=Qˣ) (a:=K) (b:=L) eq).symm.toEquiv
 private lemma exclusive (L : Submodule ℤ Q) {a b : Bool} (hA : equivalent L (rep a))
     (hB : equivalent L (rep b)) : a=b := by
   obtain ⟨u,e₁⟩ := hA; obtain ⟨v,e₂⟩ := hB
@@ -613,9 +549,7 @@ public theorem the_two_ideal_classes_and_their_masses_at_discriminant_eleven :
   have card (t : Bool) : Nat.card (stab t)=size t := by
     rw [←Nat.card_congr (stEquiv t),Nat.card_fin]
   refine ⟨maximal,rep0,ofIdeal,?_,?_,?_,card false,card true,?_,?_⟩
-  · intro t; refine ⟨by simp [rep],?_,mult_closed t⟩; intro e
-    have h := basis_mem t 0; rw [e] at h; change bas t 0=0 at h
-    cases t <;> norm_num [bas,QuaternionAlgebra.ext_iff] at h
+  · exact fun t => ⟨by simp [rep],rep_ne_bot t,mult_closed t⟩
   · intro L hn fg st; obtain ⟨t,u,h⟩ := classify L hn fg st
     exact ⟨t,⟨u,h⟩,fun b hb => exclusive L hb ⟨u,h⟩⟩
   · intro t u; constructor
