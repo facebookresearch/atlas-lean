@@ -549,6 +549,44 @@ private theorem medianOfMediansGroups_length_le_time (xs : List α) :
   change xs.length ≤ (medianOfMediansGroups.loop (xs.toChunks 5)).time + _
   omega
 
+private theorem insertionSortInsert_time_le_events (a : α) (xs : List α) :
+    (insertionSortInsert a xs).time ≤ (insertionSortInsertEvents a xs).time := by
+  induction xs with
+  | nil => simp [insertionSortInsert, insertionSortInsertEvents]
+  | cons b xs ih =>
+      by_cases h : a ≤ b
+      · simp [insertionSortInsert, insertionSortInsertEvents, compareLE, TimeM.bind, h]
+      · simp [insertionSortInsert, insertionSortInsertEvents, compareLE, TimeM.bind, h]
+        omega
+
+private theorem insertionSort_time_le_events (xs : List α) :
+    (insertionSort xs).time ≤ (insertionSortEvents xs).time := by
+  induction xs with
+  | nil => simp [insertionSort, insertionSortEvents]
+  | cons a xs ih =>
+      have hinsert := insertionSortInsert_time_le_events a (insertionSort xs).ret
+      simp only [insertionSort, insertionSortEvents, TimeM.bind, time_bind, time_tick,
+        insertionSortEvents_ret]
+      omega
+
+private theorem medianOfMediansGroups_loop_time_le_events (groups : List (List α)) :
+    (medianOfMediansGroups.loop groups).time ≤
+      (medianOfMediansGroupsEvents.loop groups).time := by
+  induction groups with
+  | nil => simp [medianOfMediansGroups.loop, medianOfMediansGroupsEvents.loop]
+  | cons group groups ih =>
+      have hsort := insertionSort_time_le_events group
+      simp only [medianOfMediansGroups.loop, medianOfMediansGroupsEvents.loop, time_bind,
+        time_tick]
+      split <;> split <;> simp only [time_pure, time_bind, time_tick] <;> omega
+
+private theorem medianOfMediansGroups_time_le_events (xs : List α) :
+    (medianOfMediansGroups xs).time ≤ (medianOfMediansGroupsEvents xs).time := by
+  have h := medianOfMediansGroups_loop_time_le_events (xs.toChunks 5)
+  simp only [medianOfMediansGroupsEvents, time_bind, toChunksEvents_ret]
+  change (medianOfMediansGroups.loop (xs.toChunks 5)).time ≤ _
+  omega
+
 /-! ### Quickselect -/
 
 /- **Quickselect with structural events.** Given a list $L$ over a linear order and a zero-based
@@ -601,34 +639,15 @@ def quickselectEvents (xs : List α) (k : Nat) : TimeM Nat (Option α) :=
       loop xs.length xs k
     else pure none
 
-private theorem quickselectEvents_loop_ret (fuel : Nat) (xs : List α) (k : Nat) :
-    (quickselectEvents.loop fuel xs k).ret = (quickselect.loop fuel xs k).ret := by
-  induction fuel generalizing xs k with
-  | zero => rfl
-  | succ fuel ih =>
-      cases xs with
-      | nil => rfl
-      | cons pivot tail =>
-          simp only [quickselectEvents.loop, quickselect.loop, ret_bind, partition3Events_ret]
-          by_cases hbelow : k < (partition3 pivot tail).ret.below.length
-          · simp only [ite_eq_left hbelow, ih]
-          · by_cases hequal : k < (partition3 pivot tail).ret.below.length +
-                (partition3 pivot tail).ret.equal.length + 1
-            · simp [ite_eq_right hbelow, ite_eq_left hequal]
-            · simp [ite_eq_right hbelow, ite_eq_right hequal, ih]
-
-/- **Metered quickselect returns quickselect.** For every list $L$ over a linear order and every
-natural number $k$, quickselect with structural events on $L$ at rank $k$ returns the same
-result as quickselect on $L$ at rank $k$. -/
-theorem quickselectEvents_ret (xs : List α) (k : Nat) :
-    (quickselectEvents xs k).ret = (quickselect xs k).ret := by
-  by_cases hk : k < xs.length
-  · simp [quickselectEvents, quickselect, hk, quickselectEvents_loop_ret]
-  · simp [quickselectEvents, quickselect, hk]
-
-private theorem quickselectEvents_loop_time (fuel : Nat) (xs : List α) (k : Nat) :
-    (quickselectEvents.loop fuel xs k).time ≤
-      7 * (quickselect.loop fuel xs k).time + 15 * fuel + 1 := by
+/- For every fuel $f$, every list $L$ over a linear order and every natural number $k$, the
+recursion of quickselect with structural events on $L$ at rank $k$ with fuel $f$ returns the same
+result as the recursion of quickselect on the same arguments. If the latter charges $c$
+comparisons, the former charges at least $c$ and at most $7c + 15f + 1$ events. -/
+private theorem quickselectEvents_loop_spec (fuel : Nat) (xs : List α) (k : Nat) :
+    (quickselectEvents.loop fuel xs k).ret = (quickselect.loop fuel xs k).ret ∧
+      (quickselect.loop fuel xs k).time ≤ (quickselectEvents.loop fuel xs k).time ∧
+      (quickselectEvents.loop fuel xs k).time ≤
+        7 * (quickselect.loop fuel xs k).time + 15 * fuel + 1 := by
   induction fuel generalizing xs k with
   | zero => simp [quickselectEvents.loop, quickselect.loop]
   | succ fuel ih =>
@@ -637,35 +656,49 @@ private theorem quickselectEvents_loop_time (fuel : Nat) (xs : List α) (k : Nat
       | cons pivot tail =>
           have hpart := partition3Events_time pivot tail
           have hlength := partition3_length pivot tail
-          simp only [quickselectEvents.loop, quickselect.loop, time_bind, time_tick,
+          simp only [quickselectEvents.loop, quickselect.loop, ret_bind, time_bind, time_tick,
             partition3Events_ret, partition3_time, hpart]
           by_cases hbelow : k < (partition3 pivot tail).ret.below.length
           · have hrec := ih (partition3 pivot tail).ret.below k
             simp only [ite_eq_left hbelow]
-            omega
+            exact ⟨hrec.1, by omega⟩
           · by_cases hequal : k < (partition3 pivot tail).ret.below.length +
                 (partition3 pivot tail).ret.equal.length + 1
-            · simp only [ite_eq_right hbelow, ite_eq_left hequal, time_bind, time_tick,
-                time_pure]
+            · simp only [ite_eq_right hbelow, ite_eq_left hequal, ret_bind, time_bind, time_tick,
+                time_pure, true_and]
               omega
             · have hrec := ih (partition3 pivot tail).ret.above
                 (k - ((partition3 pivot tail).ret.below.length +
                   (partition3 pivot tail).ret.equal.length + 1))
-              simp only [ite_eq_right hbelow, ite_eq_right hequal, time_bind, time_tick]
-              omega
+              simp only [ite_eq_right hbelow, ite_eq_right hequal, ret_bind, time_bind, time_tick]
+              exact ⟨hrec.1, by omega⟩
+
+/- **Metered quickselect returns quickselect.** For every list $L$ over a linear order and every
+natural number $k$, quickselect with structural events on $L$ at rank $k$ returns the same
+result as quickselect on $L$ at rank $k$. -/
+theorem quickselectEvents_ret (xs : List α) (k : Nat) :
+    (quickselectEvents xs k).ret = (quickselect xs k).ret := by
+  by_cases hk : k < xs.length
+  · simp [quickselectEvents, quickselect, hk, quickselectEvents_loop_spec]
+  · simp [quickselectEvents, quickselect, hk]
+
+private theorem quickselectEvents_time_bounds (xs : List α) (k : Nat) :
+    (quickselect xs k).time ≤ (quickselectEvents xs k).time ∧
+      (quickselectEvents xs k).time ≤ 7 * (quickselect xs k).time + 17 * xs.length + 4 := by
+  by_cases hk : k < xs.length
+  · have h := quickselectEvents_loop_spec xs.length xs k
+    simp only [quickselectEvents, quickselect, ite_eq_left hk, time_bind, time_tick]
+    omega
+  · simp only [quickselectEvents, quickselect, ite_eq_right hk, time_bind, time_tick, time_pure]
+    omega
 
 /- **Structural events of quickselect.** For every list $L$ of length $n$ over a linear order and
 every natural number $k$, quickselect with structural events on $L$ at rank $k$ charges at most
 $7c + 17n + 4$ events, where $c$ is the number of comparisons charged by quickselect on $L$ at
 rank $k$. -/
 theorem quickselectEvents_time (xs : List α) (k : Nat) :
-    (quickselectEvents xs k).time ≤ 7 * (quickselect xs k).time + 17 * xs.length + 4 := by
-  by_cases hk : k < xs.length
-  · have h := quickselectEvents_loop_time xs.length xs k
-    simp only [quickselectEvents, quickselect, ite_eq_left hk, time_bind, time_tick]
-    omega
-  · simp only [quickselectEvents, quickselect, ite_eq_right hk, time_bind, time_tick, time_pure]
-    omega
+    (quickselectEvents xs k).time ≤ 7 * (quickselect xs k).time + 17 * xs.length + 4 :=
+  (quickselectEvents_time_bounds xs k).2
 
 /-! ### Median-of-medians selection -/
 
@@ -729,30 +762,57 @@ def medianOfMediansEvents (xs : List α) (k : Nat) : TimeM Nat (Option α) :=
       loop xs.length xs k
     else pure none
 
-private theorem medianOfMediansEvents_loop_ret (fuel : Nat) :
-    ∀ (ys : List α) (rank : Nat),
-      (medianOfMediansEvents.loop fuel ys rank).ret =
-        (medianOfMedians.loop fuel ys rank).ret := by
-  induction fuel with
-  | zero => intro ys rank; rfl
+/- For every budget $f$ of nested calls, every list $L$ over a linear order and every natural
+number $k$, the recursion of median-of-medians selection with structural events on $L$ at rank $k$
+with budget $f$ returns the same result as the recursion of median-of-medians selection on the
+same arguments. If the latter charges $c$ comparisons, the former charges at least $c$ and at most
+$41c + 2527$ events. -/
+private theorem medianOfMediansEvents_loop_spec (fuel : Nat) (ys : List α) (rank : Nat) :
+    (medianOfMediansEvents.loop fuel ys rank).ret = (medianOfMedians.loop fuel ys rank).ret ∧
+      (medianOfMedians.loop fuel ys rank).time ≤ (medianOfMediansEvents.loop fuel ys rank).time ∧
+      (medianOfMediansEvents.loop fuel ys rank).time ≤
+        41 * (medianOfMedians.loop fuel ys rank).time + 2527 := by
+  induction fuel generalizing ys rank with
+  | zero => simp [medianOfMediansEvents.loop, medianOfMedians.loop]
   | succ fuel ih =>
-      intro ys rank
       by_cases hbase : ys.length ≤ 140
-      · simp only [medianOfMediansEvents.loop, medianOfMedians.loop, ret_bind,
-          ite_eq_left hbase, quickselectEvents_ret]
-      · simp only [medianOfMediansEvents.loop, medianOfMedians.loop, ret_bind,
-          ite_eq_right hbase, medianOfMediansGroupsEvents_ret, ih]
+      · have hquick := quickselectEvents_time_bounds ys rank
+        simp only [medianOfMediansEvents.loop, medianOfMedians.loop, ret_bind, time_bind,
+          time_tick, ite_eq_left hbase]
+        exact ⟨quickselectEvents_ret ys rank, by omega⟩
+      · have hgroupsEvents := medianOfMediansGroupsEvents_time ys
+        have hgroupsLower := medianOfMediansGroups_time_le_events ys
+        have hgroups := medianOfMediansGroups_length_le_time ys
+        have hcount := medianOfMediansGroups_length ys
+        have hmedians := ih (medianOfMediansGroups ys).ret
+          ((medianOfMediansGroups ys).ret.length / 2)
+        simp only [medianOfMediansEvents.loop, medianOfMedians.loop, ret_bind, time_bind,
+          time_tick, ite_eq_right hbase, medianOfMediansGroupsEvents_ret, hmedians.1]
         cases (medianOfMedians.loop fuel (medianOfMediansGroups ys).ret
             ((medianOfMediansGroups ys).ret.length / 2)).ret with
-        | none => rfl
+        | none =>
+            simp only [time_pure, true_and]
+            omega
         | some x =>
-            simp only [ret_bind, partition3Events_ret]
+            have hpart := partition3Events_time x ys
+            have hlength := partition3_length x ys
+            simp only [ret_bind, time_bind, time_tick, partition3Events_ret, partition3_time,
+              hpart]
             by_cases hbelow : rank < (partition3 x ys).ret.below.length
-            · simp only [ite_eq_left hbelow, ih]
+            · have hrec := ih (partition3 x ys).ret.below rank
+              simp only [ite_eq_left hbelow]
+              exact ⟨hrec.1, by omega⟩
             · by_cases hequal : rank < (partition3 x ys).ret.below.length +
                   (partition3 x ys).ret.equal.length
-              · simp [ite_eq_right hbelow, ite_eq_left hequal]
-              · simp [ite_eq_right hbelow, ite_eq_right hequal, ih]
+              · simp only [ite_eq_right hbelow, ite_eq_left hequal, ret_bind, time_bind,
+                  time_tick, time_pure, true_and]
+                omega
+              · have hrec := ih (partition3 x ys).ret.above
+                  (rank - ((partition3 x ys).ret.below.length +
+                    (partition3 x ys).ret.equal.length))
+                simp only [ite_eq_right hbelow, ite_eq_right hequal, ret_bind, time_bind,
+                  time_tick]
+                exact ⟨hrec.1, by omega⟩
 
 /-- **Metered median-of-medians selection returns median-of-medians selection.** For every list
 $L$ over a linear order and every natural number $k$, median-of-medians selection with
@@ -761,54 +821,8 @@ $L$ at rank $k$. -/
 theorem medianOfMediansEvents_ret (xs : List α) (k : Nat) :
     (medianOfMediansEvents xs k).ret = (medianOfMedians xs k).ret := by
   by_cases hk : k < xs.length
-  · simp [medianOfMediansEvents, medianOfMedians, hk, medianOfMediansEvents_loop_ret]
+  · simp [medianOfMediansEvents, medianOfMedians, hk, medianOfMediansEvents_loop_spec]
   · simp [medianOfMediansEvents, medianOfMedians, hk]
-
-private theorem medianOfMediansEvents_loop_time (fuel : Nat) :
-    ∀ (ys : List α) (rank : Nat),
-      (medianOfMediansEvents.loop fuel ys rank).time ≤
-        41 * (medianOfMedians.loop fuel ys rank).time + 2527 := by
-  induction fuel with
-  | zero => intro ys rank; simp [medianOfMediansEvents.loop, medianOfMedians.loop]
-  | succ fuel ih =>
-      intro ys rank
-      by_cases hbase : ys.length ≤ 140
-      · have hquick := quickselectEvents_time ys rank
-        simp only [medianOfMediansEvents.loop, medianOfMedians.loop, time_bind, time_tick,
-          ite_eq_left hbase]
-        omega
-      · have hgroupsEvents := medianOfMediansGroupsEvents_time ys
-        have hgroups := medianOfMediansGroups_length_le_time ys
-        have hcount := medianOfMediansGroups_length ys
-        have hmedians := ih (medianOfMediansGroups ys).ret
-          ((medianOfMediansGroups ys).ret.length / 2)
-        have hpivotRet := medianOfMediansEvents_loop_ret fuel (medianOfMediansGroups ys).ret
-          ((medianOfMediansGroups ys).ret.length / 2)
-        simp only [medianOfMediansEvents.loop, medianOfMedians.loop, time_bind, time_tick,
-          ite_eq_right hbase, medianOfMediansGroupsEvents_ret, hpivotRet]
-        cases (medianOfMedians.loop fuel (medianOfMediansGroups ys).ret
-            ((medianOfMediansGroups ys).ret.length / 2)).ret with
-        | none =>
-            simp only [time_pure]
-            omega
-        | some x =>
-            have hpart := partition3Events_time x ys
-            have hlength := partition3_length x ys
-            simp only [time_bind, time_tick, partition3Events_ret, partition3_time, hpart]
-            by_cases hbelow : rank < (partition3 x ys).ret.below.length
-            · have hrec := ih (partition3 x ys).ret.below rank
-              simp only [ite_eq_left hbelow]
-              omega
-            · by_cases hequal : rank < (partition3 x ys).ret.below.length +
-                  (partition3 x ys).ret.equal.length
-              · simp only [ite_eq_right hbelow, ite_eq_left hequal, time_bind, time_tick,
-                  time_pure]
-                omega
-              · have hrec := ih (partition3 x ys).ret.above
-                  (rank - ((partition3 x ys).ret.below.length +
-                    (partition3 x ys).ret.equal.length))
-                simp only [ite_eq_right hbelow, ite_eq_right hequal, time_bind, time_tick]
-                omega
 
 /- **Structural events of median-of-medians selection are dominated by its comparisons.** For
 every list $L$ of length $n$ over a linear order and every natural number $k$,
@@ -819,7 +833,7 @@ theorem medianOfMediansEvents_time_le_comparisons (xs : List α) (k : Nat) :
     (medianOfMediansEvents xs k).time ≤
       41 * (medianOfMedians xs k).time + 2 * xs.length + 2530 := by
   by_cases hk : k < xs.length
-  · have h := medianOfMediansEvents_loop_time xs.length xs k
+  · have h := medianOfMediansEvents_loop_spec xs.length xs k
     simp only [medianOfMediansEvents, medianOfMedians, ite_eq_left hk, time_bind, time_tick]
     omega
   · simp only [medianOfMediansEvents, medianOfMedians, ite_eq_right hk, time_bind, time_tick,
@@ -849,123 +863,6 @@ theorem medianOfMediansEvents_time_of_ne_nil (xs : List α) (k : Nat) (hxs : xs 
 
 /-! ### Every comparison is an event -/
 
-private theorem insertionSortInsert_time_le_events (a : α) (xs : List α) :
-    (insertionSortInsert a xs).time ≤ (insertionSortInsertEvents a xs).time := by
-  induction xs with
-  | nil => simp [insertionSortInsert, insertionSortInsertEvents]
-  | cons b xs ih =>
-      by_cases h : a ≤ b
-      · simp [insertionSortInsert, insertionSortInsertEvents, compareLE, TimeM.bind, h]
-      · simp [insertionSortInsert, insertionSortInsertEvents, compareLE, TimeM.bind, h]
-        omega
-
-private theorem insertionSort_time_le_events (xs : List α) :
-    (insertionSort xs).time ≤ (insertionSortEvents xs).time := by
-  induction xs with
-  | nil => simp [insertionSort, insertionSortEvents]
-  | cons a xs ih =>
-      have hinsert := insertionSortInsert_time_le_events a (insertionSort xs).ret
-      simp only [insertionSort, insertionSortEvents, TimeM.bind, time_bind, time_tick,
-        insertionSortEvents_ret]
-      omega
-
-private theorem medianOfMediansGroups_loop_time_le_events (groups : List (List α)) :
-    (medianOfMediansGroups.loop groups).time ≤
-      (medianOfMediansGroupsEvents.loop groups).time := by
-  induction groups with
-  | nil => simp [medianOfMediansGroups.loop, medianOfMediansGroupsEvents.loop]
-  | cons group groups ih =>
-      have hsort := insertionSort_time_le_events group
-      simp only [medianOfMediansGroups.loop, medianOfMediansGroupsEvents.loop, time_bind,
-        time_tick]
-      split <;> split <;> simp only [time_pure, time_bind, time_tick] <;> omega
-
-private theorem medianOfMediansGroups_time_le_events (xs : List α) :
-    (medianOfMediansGroups xs).time ≤ (medianOfMediansGroupsEvents xs).time := by
-  have h := medianOfMediansGroups_loop_time_le_events (xs.toChunks 5)
-  simp only [medianOfMediansGroupsEvents, time_bind, toChunksEvents_ret]
-  change (medianOfMediansGroups.loop (xs.toChunks 5)).time ≤ _
-  omega
-
-private theorem quickselect_loop_time_le_events (fuel : Nat) (xs : List α) (k : Nat) :
-    (quickselect.loop fuel xs k).time ≤ (quickselectEvents.loop fuel xs k).time := by
-  induction fuel generalizing xs k with
-  | zero => simp [quickselect.loop, quickselectEvents.loop]
-  | succ fuel ih =>
-      cases xs with
-      | nil => simp [quickselect.loop, quickselectEvents.loop]
-      | cons pivot tail =>
-          have hpart := partition3Events_time pivot tail
-          simp only [quickselect.loop, quickselectEvents.loop, time_bind, time_tick,
-            partition3Events_ret, partition3_time, hpart]
-          by_cases hbelow : k < (partition3 pivot tail).ret.below.length
-          · have hrec := ih (partition3 pivot tail).ret.below k
-            simp only [ite_eq_left hbelow]
-            omega
-          · by_cases hequal : k < (partition3 pivot tail).ret.below.length +
-                (partition3 pivot tail).ret.equal.length + 1
-            · simp only [ite_eq_right hbelow, ite_eq_left hequal, time_bind, time_tick,
-                time_pure]
-              omega
-            · have hrec := ih (partition3 pivot tail).ret.above
-                (k - ((partition3 pivot tail).ret.below.length +
-                  (partition3 pivot tail).ret.equal.length + 1))
-              simp only [ite_eq_right hbelow, ite_eq_right hequal, time_bind, time_tick]
-              omega
-
-private theorem quickselect_time_le_events (xs : List α) (k : Nat) :
-    (quickselect xs k).time ≤ (quickselectEvents xs k).time := by
-  by_cases hk : k < xs.length
-  · have h := quickselect_loop_time_le_events xs.length xs k
-    simp only [quickselect, quickselectEvents, ite_eq_left hk, time_bind, time_tick]
-    omega
-  · simp only [quickselect, quickselectEvents, ite_eq_right hk, time_bind, time_tick,
-      time_pure]
-    omega
-
-private theorem medianOfMedians_loop_time_le_events (fuel : Nat) :
-    ∀ (ys : List α) (rank : Nat),
-      (medianOfMedians.loop fuel ys rank).time ≤
-        (medianOfMediansEvents.loop fuel ys rank).time := by
-  induction fuel with
-  | zero => intro ys rank; simp [medianOfMedians.loop, medianOfMediansEvents.loop]
-  | succ fuel ih =>
-      intro ys rank
-      by_cases hbase : ys.length ≤ 140
-      · have hquick := quickselect_time_le_events ys rank
-        simp only [medianOfMedians.loop, medianOfMediansEvents.loop, time_bind, time_tick,
-          ite_eq_left hbase]
-        omega
-      · have hgroups := medianOfMediansGroups_time_le_events ys
-        have hmedians := ih (medianOfMediansGroups ys).ret
-          ((medianOfMediansGroups ys).ret.length / 2)
-        have hpivotRet := medianOfMediansEvents_loop_ret fuel (medianOfMediansGroups ys).ret
-          ((medianOfMediansGroups ys).ret.length / 2)
-        simp only [medianOfMedians.loop, medianOfMediansEvents.loop, time_bind, time_tick,
-          ite_eq_right hbase, medianOfMediansGroupsEvents_ret, hpivotRet]
-        cases (medianOfMedians.loop fuel (medianOfMediansGroups ys).ret
-            ((medianOfMediansGroups ys).ret.length / 2)).ret with
-        | none =>
-            simp only [time_pure]
-            omega
-        | some x =>
-            have hpart := partition3Events_time x ys
-            simp only [time_bind, time_tick, partition3Events_ret, partition3_time, hpart]
-            by_cases hbelow : rank < (partition3 x ys).ret.below.length
-            · have hrec := ih (partition3 x ys).ret.below rank
-              simp only [ite_eq_left hbelow]
-              omega
-            · by_cases hequal : rank < (partition3 x ys).ret.below.length +
-                  (partition3 x ys).ret.equal.length
-              · simp only [ite_eq_right hbelow, ite_eq_left hequal, time_bind, time_tick,
-                  time_pure]
-                omega
-              · have hrec := ih (partition3 x ys).ret.above
-                  (rank - ((partition3 x ys).ret.below.length +
-                    (partition3 x ys).ret.equal.length))
-                simp only [ite_eq_right hbelow, ite_eq_right hequal, time_bind, time_tick]
-                omega
-
 /-- **Every comparison of median-of-medians selection is a structural event.** For every list $L$
 over a linear order and every natural number $k$, the number of comparisons charged by
 median-of-medians selection on $L$ at rank $k$ is at most the number of structural events
@@ -973,7 +870,7 @@ charged by median-of-medians selection with structural events on $L$ at rank $k$
 theorem medianOfMedians_time_le_events (xs : List α) (k : Nat) :
     (medianOfMedians xs k).time ≤ (medianOfMediansEvents xs k).time := by
   by_cases hk : k < xs.length
-  · have h := medianOfMedians_loop_time_le_events xs.length xs k
+  · have h := medianOfMediansEvents_loop_spec xs.length xs k
     simp only [medianOfMedians, medianOfMediansEvents, ite_eq_left hk, time_bind, time_tick]
     omega
   · simp only [medianOfMedians, medianOfMediansEvents, ite_eq_right hk, time_bind, time_tick,
