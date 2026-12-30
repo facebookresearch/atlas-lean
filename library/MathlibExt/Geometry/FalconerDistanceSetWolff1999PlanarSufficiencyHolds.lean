@@ -481,6 +481,17 @@ private theorem exists_window {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
           ENNReal.toReal_ofReal (by positivity)]
         ring
 
+private theorem lintegral_fourier_sq (F : SchwartzMap ℂ ℂ) :
+    ∫⁻ ξ, ENNReal.ofReal ‖FourierTransform.fourier F ξ‖ ^ 2 =
+      ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2) := by
+  have hsq (H : SchwartzMap ℂ ℂ) : ENNReal.ofReal (∫ ξ, ‖H ξ‖ ^ 2) =
+      ∫⁻ ξ, ENNReal.ofReal (‖H ξ‖ ^ 2) :=
+    ofReal_integral_eq_lintegral_ofReal
+      ((memLp_two_iff_integrable_sq_norm H.continuous.aestronglyMeasurable).mp (H.memLp 2))
+      (Filter.Eventually.of_forall fun _ ↦ by positivity)
+  rw [← hsq F, ← SchwartzMap.integral_norm_sq_fourier, hsq]
+  exact lintegral_congr fun ξ ↦ (ENNReal.ofReal_pow (norm_nonneg _) 2).symm
+
 /-- The square mass of a trigonometric sum on a box of frequencies is controlled by the
 largest mass of a dual box. -/
 private theorem hat_box {ι : Type*} (S : Finset ι) (x : ι → ℂ) (w : ι → ℝ) (l : ι → ℂ)
@@ -563,19 +574,12 @@ private theorem hat_box {ι : Type*} (S : Finset ι) (x : ι → ℂ) (w : ι �
       linarith
     rw [integral_const_mul] at h2
     linarith [Complex.re_le_norm (c ξ)]
-  have hsq (H : SchwartzMap ℂ ℂ) : ENNReal.ofReal (∫ ξ, ‖H ξ‖ ^ 2) =
-      ∫⁻ ξ, ENNReal.ofReal (‖H ξ‖ ^ 2) :=
-    ofReal_integral_eq_lintegral_ofReal
-      ((memLp_two_iff_integrable_sq_norm H.continuous.aestronglyMeasurable).mp (H.memLp 2))
-      (Filter.Eventually.of_forall fun _ ↦ by positivity)
   have hpl : ∫⁻ ξ, ENNReal.ofReal (‖hat S x l ξ * c ξ‖ ^ 2) = ∫⁻ y, ENNReal.ofReal (‖f y‖ ^ 2) := by
-    have h1 := hsq F
-    have h2 := hsq (FourierTransform.fourier F)
-    rw [SchwartzMap.integral_norm_sq_fourier, h1] at h2
-    simp only [hF] at h2
-    rw [h2, ← lintegral_neg_eq_self]
+    refine Eq.trans ?_ (lintegral_fourier_sq F)
+    rw [← lintegral_neg_eq_self]
     refine lintegral_congr fun ξ ↦ ?_
-    rw [← hFhat, Real.fourierInv_eq_fourier_neg, SchwartzMap.fourier_coe, neg_neg]
+    rw [← hFhat, Real.fourierInv_eq_fourier_neg, SchwartzMap.fourier_coe, neg_neg,
+      ENNReal.ofReal_pow (norm_nonneg _)]
   have hfb : ∫⁻ y, ENNReal.ofReal (‖f y‖ ^ 2) ≤
       ENNReal.ofReal (A * ((∑ i ∈ S, w i) * (4 * (a * b)))) := by
     let g (y : ℂ) : ℝ := ∑ i ∈ S, w i * G (y - x i)
@@ -796,27 +800,10 @@ private theorem sum_nsq_avg {s : ℝ} (hs : 0 < s) {ψ : ℝ → ℝ} (hψ : Mea
     (hψ1 : ∀ v ∈ Set.Ioc 0 s, |ψ v| ≤ 1) {g : ℝ → ℂ} {a b : ℝ} (hg : Nice g a b)
     (F : Finset ℤ) : ∑ m ∈ F, nsq (avg s ψ g m) ≤ 2 * Real.pi * nsq g := by
   obtain ⟨B, hB⟩ := hg.bdd
-  have hB' (t : ℝ) : ‖‖g t‖ ^ 2‖ ≤ B ^ 2 := by
-    rw [norm_pow, norm_norm]
-    exact pow_le_pow_left₀ (norm_nonneg _) (hB t) 2
   have hi : Integrable (fun p : ℝ × ℝ ↦ ‖g (p.1 - p.2)‖ ^ 2)
-      (volume.prod (volume.restrict (Set.Ioc 0 s))) := by
-    have hm : Measurable (fun p : ℝ × ℝ ↦ ‖g (p.1 - p.2)‖ ^ 2) :=
-      (hg.meas.comp (measurable_fst.sub measurable_snd)).norm.pow_const 2
-    rw [← Measure.restrict_univ (μ := (volume : Measure ℝ)), Measure.prod_restrict]
-    refine IntegrableOn.integrable ?_
-    refine (integrable_of_box (T := Set.Icc a (b + s) ×ˢ Set.Ioc 0 s)
-      (hm.indicator (MeasurableSet.univ.prod measurableSet_Ioc)).aestronglyMeasurable
-      (B := B ^ 2) (fun p ↦ ?_) ?_ fun p hp ↦ ?_).integrableOn.congr_fun
-        (f := (Set.univ ×ˢ Set.Ioc 0 s).indicator _) (fun p hp ↦ Set.indicator_of_mem hp _)
-        (MeasurableSet.univ.prod measurableSet_Ioc)
-    · exact (norm_indicator_le_norm_self _ _).trans (hB' _)
-    · rw [Measure.prod_prod]
-      exact ENNReal.mul_ne_top isCompact_Icc.measure_lt_top.ne measure_Ioc_lt_top.ne
-    · have h1 := Set.mem_of_indicator_ne_zero hp
-      rw [Set.indicator_of_mem h1] at hp
-      have h2 := hg.supp (p.1 - p.2) (fun h ↦ hp (by simp [h]))
-      exact ⟨⟨by linarith [h2.1, h1.2.1], by linarith [h2.2, h1.2.2]⟩, h1.2⟩
+      (volume.prod (volume.restrict (Set.Ioc 0 s))) :=
+    (measurePreserving_sub_prod volume _).integrable_comp_of_integrable
+      (hg.integrable_sq.comp_fst (volume.restrict (Set.Ioc 0 s)))
   have hpt (t : ℝ) : ∑ m ∈ F, ‖avg s ψ g m t‖ ^ 2 ≤
       2 * Real.pi * s⁻¹ * ∫ v in Set.Ioc 0 s, ‖g (t - v)‖ ^ 2 := by
     have h1 := bessel hs (f := fun v ↦ (ψ v : ℂ) * g (t - v))
@@ -825,9 +812,7 @@ private theorem sum_nsq_avg {s : ℝ} (hs : 0 < s) {ψ : ℝ → ℝ} (hψ : Mea
     · have h2 : ∫ v in Set.Ioc 0 s, ‖(ψ v : ℂ) * g (t - v)‖ ^ 2 ≤
           ∫ v in Set.Ioc 0 s, ‖g (t - v)‖ ^ 2 := by
         refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun v ↦ by positivity)
-          (integrable_of_box (((hg.meas.comp (measurable_const.sub measurable_id)).norm.pow_const
-            2).aestronglyMeasurable) (fun v ↦ hB' (t - v)) (T := Set.univ) (measure_ne_top _ _)
-            fun _ _ ↦ Set.mem_univ _) ?_
+          (hg.integrable_sq.comp_sub_left t).integrableOn ?_
         filter_upwards [ae_restrict_mem measurableSet_Ioc] with v hv
         rw [norm_mul, Complex.norm_real]
         gcongr
@@ -880,6 +865,17 @@ private theorem osc_integrable {R : ℝ} {g : ℝ → ℂ} {a b : ℝ} (hg : Nic
     (Filter.Eventually.of_forall fun _ ↦ (norm_wv _ _).le)
 
 private noncomputable def ramp (s v : ℝ) : ℝ := 1 - v / s
+
+private theorem measurable_ramp (s : ℝ) : Measurable (ramp s) := by
+  unfold ramp
+  fun_prop
+
+private theorem abs_ramp_le {s v : ℝ} (hs : 0 < s) (hv : v ∈ Set.Ioc 0 s) : |ramp s v| ≤ 1 := by
+  have h1 : v / s ≤ 1 := (div_le_one hs).mpr hv.2
+  have h2 : 0 ≤ v / s := div_nonneg hv.1.le hs.le
+  rw [abs_le]
+  unfold ramp
+  constructor <;> linarith
 
 /-- One integration by parts moves the phase derivative onto a short-window average. -/
 private theorem osc_eq_avg {R θ s : ℝ} (hs : 0 < s) (hθ : 0 < θ)
@@ -935,88 +931,51 @@ private theorem osc_eq_avg {R θ s : ℝ} (hs : 0 < s) (hθ : 0 < θ)
         (Continuous.intervalIntegrable (hPc.comp (by fun_prop :
           Continuous fun v : ℝ ↦ (t + v, v))) _ _)]
     simp [ramp, hs.ne']
-  obtain ⟨B, hB⟩ := hg.bdd
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   let H (t : ℝ) : ℂ := g t * Complex.exp ((m * t / s : ℝ) * Complex.I)
-  have hHm : Measurable H := hg.meas.mul (by fun_prop)
-  have hHn (t : ℝ) : ‖H t‖ = ‖g t‖ := by
-    simp only [H]
-    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
+  have hHi : Integrable H := by
+    unfold H
+    exact hg.integrable.mul_bdd (c := 1) (by fun_prop)
+      (Filter.Eventually.of_forall fun _ ↦ (Complex.norm_exp_ofReal_mul_I _).le)
   have hHE (t : ℝ) : H t * E t = g t * wv y (circ R t) := by
     simp only [H, E]
     rw [mul_mul_mul_comm, ← Complex.exp_add]
     have : ((m * t / s : ℝ) : ℂ) * Complex.I + ((-(m * t / s) : ℝ) : ℂ) * Complex.I = 0 := by
       push_cast; ring
     rw [this, Complex.exp_zero, mul_one]
+  have phase_bound (t : ℝ) : |y.im * Real.cos t - y.re * Real.sin t - m * θ| ≤
+      |y.im| + |y.re| + |m * θ| := by
+    refine (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add ?_ ?_)) le_rfl)
+    · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one t)
+    · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one t)
   let C : ℝ := s⁻¹ + (|y.im| + |y.re| + |m * θ|) / (s * θ)
   have hPb (v t : ℝ) (hv : v ∈ Set.Ioc 0 s) : ‖P v t‖ ≤ C := by
-    have hr : |ramp s v| ≤ 1 := by
-      have h1 : v / s ≤ 1 := (div_le_one hs).mpr hv.2
-      have h2 : 0 ≤ v / s := div_nonneg hv.1.le hs.le
-      rw [abs_le]; unfold ramp; constructor <;> linarith
     have hct : |c t| ≤ (|y.im| + |y.re| + |m * θ|) / (s * θ) := by
-      simp only [c]
-      rw [abs_div, abs_of_pos (mul_pos hs hθ)]
-      gcongr
-      refine (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add ?_ ?_)) le_rfl)
-      · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one t)
-      · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one t)
+      simp only [c, abs_div, abs_of_pos (mul_pos hs hθ)]
+      exact div_le_div_of_nonneg_right (phase_bound t) (mul_pos hs hθ).le
     refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
     · rw [norm_mul, hE1, mul_one, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     · rw [norm_mul, norm_mul, norm_mul, hE1, mul_one, Complex.norm_I, one_mul, Complex.norm_real,
         Complex.norm_real]
-      exact (mul_le_of_le_one_left (norm_nonneg _) hr).trans hct
-  have hint {f : ℝ × ℝ → ℂ} (hf : Measurable f)
-      (hfb : ∀ t, ∀ v ∈ Set.Ioc 0 s, ‖f (t, v)‖ ≤ B * C)
-      (hfs : ∀ t, ∀ v ∈ Set.Ioc 0 s, f (t, v) ≠ 0 → t ∈ Set.Icc a (b + s)) :
-      Integrable f (volume.prod (volume.restrict (Set.Ioc 0 s))) := by
-    have hms : MeasurableSet ((Set.univ : Set ℝ) ×ˢ Set.Ioc 0 s) :=
-      MeasurableSet.univ.prod measurableSet_Ioc
-    rw [← Measure.restrict_univ (μ := (volume : Measure ℝ)), Measure.prod_restrict]
-    refine IntegrableOn.integrable ?_
-    refine (integrable_of_box (T := Set.Icc a (b + s) ×ˢ Set.Ioc 0 s)
-      (hf.indicator hms).aestronglyMeasurable (B := |B * C|) (fun p ↦ ?_) ?_
-        fun p hp ↦ ?_).integrableOn.congr_fun (fun p hp ↦ Set.indicator_of_mem hp _) hms
-    · by_cases hp : p ∈ (Set.univ : Set ℝ) ×ˢ Set.Ioc 0 s
-      · rw [Set.indicator_of_mem hp]
-        exact (hfb p.1 p.2 hp.2).trans (le_abs_self _)
-      · rw [Set.indicator_of_notMem hp, norm_zero]; positivity
-    · rw [Measure.prod_prod]
-      exact ENNReal.mul_ne_top isCompact_Icc.measure_lt_top.ne measure_Ioc_lt_top.ne
-    · have h1 := Set.mem_of_indicator_ne_zero hp
-      rw [Set.indicator_of_mem h1] at hp
-      exact ⟨hfs p.1 p.2 h1.2 hp, h1.2⟩
-  have hHs {t : ℝ} {z : ℂ} (h : H t * z ≠ 0) : t ∈ Set.Icc a b := hg.supp t fun h' ↦ by
-    simp [H, h'] at h
-  have int1 : Integrable (fun p : ℝ × ℝ ↦ H p.1 * P p.2 (p.1 + p.2))
-      (volume.prod (volume.restrict (Set.Ioc 0 s))) := by
-    refine hint ((hHm.comp measurable_fst).mul (hPc.comp (by fun_prop :
-      Continuous fun p : ℝ × ℝ ↦ (p.1 + p.2, p.2))).measurable) (fun t v hv ↦ ?_)
-      fun t v hv h ↦ ⟨(hHs h).1, by linarith [(hHs h).2]⟩
-    rw [norm_mul, hHn]
-    exact mul_le_mul (hB t) (hPb _ _ hv) (norm_nonneg _) hB0
+      exact (mul_le_of_le_one_left (norm_nonneg _) (abs_ramp_le hs hv)).trans hct
   have int2 : Integrable (fun p : ℝ × ℝ ↦ H (p.1 - p.2) * P p.2 p.1)
       (volume.prod (volume.restrict (Set.Ioc 0 s))) := by
-    refine hint ((hHm.comp (measurable_fst.sub measurable_snd)).mul hPc.measurable)
-      (fun t v hv ↦ ?_) fun t v hv h ↦ ?_
-    · rw [norm_mul, hHn]
-      exact mul_le_mul (hB _) (hPb _ _ hv) (norm_nonneg _) hB0
-    · have := hHs h
-      exact ⟨by linarith [this.1, hv.1], by linarith [this.2, hv.2]⟩
+    have hi := (measurePreserving_sub_prod volume _).integrable_comp_of_integrable
+      (hHi.comp_fst (volume.restrict (Set.Ioc 0 s)))
+    refine hi.mul_bdd (c := C) hPc.aestronglyMeasurable ?_
+    filter_upwards [Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioc)]
+      with p hp using hPb p.2 p.1 hp
+  have int1 : Integrable (fun p : ℝ × ℝ ↦ H p.1 * P p.2 (p.1 + p.2))
+      (volume.prod (volume.restrict (Set.Ioc 0 s))) := by
+    simpa only [Function.comp_def, add_sub_cancel_right] using
+      (measurePreserving_add_prod volume _).integrable_comp_of_integrable int2
   have hψ1 : ∀ v ∈ Set.Ioc 0 s, |(fun _ ↦ 1 : ℝ → ℝ) v| ≤ 1 := by simp
-  have hrm : Measurable (ramp s) := by unfold ramp; fun_prop
-  have hr1 : ∀ v ∈ Set.Ioc 0 s, |ramp s v| ≤ 1 := by
-    intro v hv
-    have h1 : v / s ≤ 1 := (div_le_one hs).mpr hv.2
-    have h2 : 0 ≤ v / s := div_nonneg hv.1.le hs.le
-    rw [abs_le]; unfold ramp; constructor <;> linarith
+  have hrm := measurable_ramp s
+  have hr1 : ∀ v ∈ Set.Ioc 0 s, |ramp s v| ≤ 1 := fun _ hv ↦ abs_ramp_le hs hv
   have hkint {ψ : ℝ → ℝ} (hψ : Measurable ψ) (h1 : ∀ v ∈ Set.Ioc 0 s, |ψ v| ≤ 1) (t : ℝ) :
-      Integrable (fun v ↦ ker s ψ g m (t, v)) (volume.restrict (Set.Ioc 0 s)) :=
-    Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne
-      ((measurable_ker hψ hg.meas m).comp measurable_prodMk_left).aestronglyMeasurable
-      (M := B) (by
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with v hv
-        exact (norm_ker_le h1 g m t hv).trans (hB _))
+      Integrable (fun v ↦ ker s ψ g m (t, v)) (volume.restrict (Set.Ioc 0 s)) := by
+    refine Integrable.mono (hg.integrable.comp_sub_left t).integrableOn
+      ((measurable_ker hψ hg.meas m).comp measurable_prodMk_left).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with v hv using norm_ker_le h1 g m t hv
   have inner (t : ℝ) : ∫ v in Set.Ioc 0 s, H (t - v) * P v t =
       avg s (fun _ ↦ 1) g m t * wv y (circ R t) -
       (Complex.I * ((y.im * Real.cos t - y.re * Real.sin t - m * θ) / θ : ℝ)) *
@@ -1076,10 +1035,7 @@ private theorem osc_eq_avg {R θ s : ℝ} (hs : 0 < s) (hθ : 0 < θ)
           (C := (|y.im| + |y.re| + |m * θ|) / θ) fun t _ ↦ ?_).1 y
         rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_div,
           abs_of_pos hθ]
-        gcongr
-        refine (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add ?_ ?_)) le_rfl)
-        · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one t)
-        · rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one t)
+        exact div_le_div_of_nonneg_right (phase_bound t) hθ.le
 
 private noncomputable def piece (s θ : ℝ) (g : ℝ → ℂ) (m : ℤ) : Fin 4 → ℝ → ℂ :=
   ![avg s (fun _ ↦ 1) g m, fun t ↦ (-Complex.I) * avg s (ramp s) g m t,
@@ -1091,17 +1047,6 @@ private noncomputable def coef (θ : ℝ) (m : ℤ) (y : ℂ) : Fin 4 → ℝ :=
 
 private noncomputable def level (s : ℝ) (g : ℝ → ℂ) (m : ℤ) : ℝ :=
   nsq (avg s (fun _ ↦ 1) g m) + nsq (avg s (ramp s) g m)
-
-private theorem measurable_ramp (s : ℝ) : Measurable (ramp s) := by
-  unfold ramp
-  fun_prop
-
-private theorem abs_ramp_le {s v : ℝ} (hs : 0 < s) (hv : v ∈ Set.Ioc 0 s) : |ramp s v| ≤ 1 := by
-  have h1 : v / s ≤ 1 := (div_le_one hs).mpr hv.2
-  have h2 : 0 ≤ v / s := div_nonneg hv.1.le hs.le
-  rw [abs_le]
-  unfold ramp
-  constructor <;> linarith
 
 private theorem piece_spec {R θ s L : ℝ} (hs : 0 < s) (hθ : 0 < θ)
     (hsθ : 2 * Real.pi * R * (s * θ) = 1) (hL : 1 ≤ L) (hLθ : L * θ ≤ 1) {g : ℝ → ℂ} {a b : ℝ}
@@ -1386,26 +1331,18 @@ private theorem lintegral_chord_le {R η : ℝ} (hR : 0 < R) (hη : 0 < η) {Ψ 
     fun_prop
   have hr : Continuous r := by fun_prop
   have chord (t d : ℝ) : circ R t - circ R (t + d) = pt (r d) (t + (d / 2 - Real.pi / 2)) := by
+    have hd : (t - (t + d)) / 2 = -(d / 2) := by ring
+    have ha : t + (d / 2 - Real.pi / 2) = (t + (t + d)) / 2 - Real.pi / 2 := by ring
+    change _ = circ (r d) _
+    rw [ha]
     apply Complex.ext
-    · rw [Complex.sub_re, circ_re, circ_re]
-      simp only [pt, r]
-      rw [Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re]
-      have e1 : t = (t + d / 2) - d / 2 := by ring
-      have e2 : t + d = (t + d / 2) + d / 2 := by ring
-      have e3 : t + (d / 2 - Real.pi / 2) = (t + d / 2) - Real.pi / 2 := by ring
-      rw [e2, e3, Real.cos_sub_pi_div_two, Real.cos_add]
-      nth_rewrite 1 [e1]
-      rw [Real.cos_sub]
+    · rw [Complex.sub_re, circ_re, circ_re, circ_re, ← mul_sub, Real.cos_sub_cos,
+        hd, Real.sin_neg, Real.cos_sub_pi_div_two]
+      unfold r
       ring
-    · rw [Complex.sub_im, circ_im, circ_im]
-      simp only [pt, r]
-      rw [Complex.im_ofReal_mul, Complex.exp_ofReal_mul_I_im]
-      have e1 : t = (t + d / 2) - d / 2 := by ring
-      have e2 : t + d = (t + d / 2) + d / 2 := by ring
-      have e3 : t + (d / 2 - Real.pi / 2) = (t + d / 2) - Real.pi / 2 := by ring
-      rw [e2, e3, Real.sin_sub_pi_div_two, Real.sin_add]
-      nth_rewrite 1 [e1]
-      rw [Real.sin_sub]
+    · rw [Complex.sub_im, circ_im, circ_im, circ_im, ← mul_sub, Real.sin_sub_sin,
+        hd, Real.sin_neg, Real.sin_sub_pi_div_two]
+      unfold r
       ring
   let Φ (ρ : ℝ) : ℝ≥0∞ := ∫⁻ ω in Set.Ioo (-Real.pi) Real.pi, Ψ (pt ρ ω)
   have hΦ : Measurable Φ := (hΨ.comp hpt).lintegral_prod_right'
@@ -2595,11 +2532,7 @@ private theorem one_le_pairing {S : Finset ℕ} {x : ℕ → ℂ} {w : ℕ → �
   let F' : SchwartzMap ℂ ℂ := FourierTransform.fourier F
   have inv (z : ℂ) : F z = ∫ v, wv z v * F' v := by
     have h1 : FourierTransformInv.fourierInv (F' : ℂ → ℂ) z = F z := by
-      simp only [F']
-      rw [SchwartzMap.fourier_coe]
-      refine congrFun (F.continuous.fourierInv_fourier_eq F.integrable ?_) z
-      rw [← SchwartzMap.fourier_coe]
-      exact SchwartzMap.integrable _
+      simp only [← SchwartzMap.fourierInv_coe, F', FourierTransform.fourierInv_fourier_eq]
     rw [← h1, fourierInv_eq_wv]
     simp only [wv_comm z]
   have int (z : ℂ) : Integrable fun v ↦ wv z v * F' v :=
@@ -2649,17 +2582,6 @@ private theorem fourier_radial (F : SchwartzMap ℂ ℂ) (hF : ∀ z z', ‖z‖
   rw [hFA, hA] at h
   rw [SchwartzMap.fourier_coe]
   exact h.symm
-
-private theorem lintegral_fourier_sq (F : SchwartzMap ℂ ℂ) :
-    ∫⁻ ξ, ENNReal.ofReal ‖FourierTransform.fourier F ξ‖ ^ 2 =
-      ∫⁻ z, ENNReal.ofReal (‖F z‖ ^ 2) := by
-  have hsq (H : SchwartzMap ℂ ℂ) : ENNReal.ofReal (∫ ξ, ‖H ξ‖ ^ 2) =
-      ∫⁻ ξ, ENNReal.ofReal (‖H ξ‖ ^ 2) :=
-    ofReal_integral_eq_lintegral_ofReal
-      ((memLp_two_iff_integrable_sq_norm H.continuous.aestronglyMeasurable).mp (H.memLp 2))
-      (Filter.Eventually.of_forall fun _ ↦ by positivity)
-  rw [← hsq F, ← SchwartzMap.integral_norm_sq_fourier, hsq]
-  exact lintegral_congr fun ξ ↦ (ENNReal.ofReal_pow (norm_nonneg _) 2).symm
 
 /-- The high-frequency part of a Schwartz function is small. -/
 private theorem tail_le (F : SchwartzMap ℂ ℂ) {ε : ℝ} (hε : 0 < ε) :
