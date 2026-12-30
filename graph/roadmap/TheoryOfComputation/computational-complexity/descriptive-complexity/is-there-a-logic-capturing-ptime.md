@@ -25,7 +25,7 @@ This node records an open question, not a proved theorem. Separate pages state t
 
 ## What would settle it
 
-Either a concrete logic $\mathcal{L}$ satisfying (L1), (L2), (C1), and (C2) for all finite relational vocabularies $\tau$, or a proof that no such logic exists. Capturing PTIME on ordered structures or on proper graph classes, or capturing PTIME under the non-effective condition (C2''), does not settle the general question.
+Either a concrete logic $\mathcal{L}$ satisfying (L1), (L2), (C1), and (C2) for all finite relational vocabularies $\tau$, or a proof that no such logic exists. [Capturing PTIME on ordered structures](immerman-vardi-theorem/immerman-vardi.md) or on proper graph classes, or capturing PTIME under the non-effective condition (C2''), does not settle the general question.
 
 ## Status
 
