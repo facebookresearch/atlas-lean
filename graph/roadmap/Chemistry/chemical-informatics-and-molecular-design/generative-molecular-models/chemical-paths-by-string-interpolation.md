@@ -22,7 +22,7 @@ Three further restrictions. Admissibility of each decoded intermediate is the in
 ## Proof depends on
 
 - [Robustness of the SELFIES representation](../../chemical-informatics-and-molecular-design/molecular-string-representations/robustness-of-the-selfies-representation.md)
-- [Gaps between retained words on a substitution path](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/gaps-between-retained-words-on-a-substitution-path.md)
+- [Distances between the words of a substitution path, and gaps between retained words](../../../InformationTheory/error-correcting-codes/hamming-space-bounds/distances-along-a-substitution-path.md)
 
 ## Expansion
 
