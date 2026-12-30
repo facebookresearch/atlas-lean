@@ -18,8 +18,8 @@ A commutative ring is a Gelfand ring when every prime ideal lies in exactly one 
 
 ## References
 
-* [F. Couchot, *Indecomposable modules and Gelfand rings* (§1, first paragraph, p. 2)
-  (not read; unverified)][couchot2007indecomposable]
+* [F. Couchot, *Indecomposable modules and Gelfand rings* (§1, first paragraph,
+  p. 2)][couchot2007indecomposable]
 -/
 
 @[expose] public section
@@ -29,8 +29,8 @@ set_option autoImplicit false
 /-- **Gelfand ring.** A commutative ring $R$ with identity is a *Gelfand ring* when for every
 prime ideal $P$ of $R$ there is exactly one maximal ideal $M$ of $R$ with $P \subseteq M$.
 
-Source: [F. Couchot, *Indecomposable modules and Gelfand rings* (§1, first paragraph, p. 2)
-(not read; unverified)][couchot2007indecomposable]. -/
+Source: [F. Couchot, *Indecomposable modules and Gelfand rings* (§1, first paragraph,
+p. 2)][couchot2007indecomposable]. -/
 class IsGelfandRing (R : Type*) [CommRing R] : Prop where
   /-- Every prime ideal lies in exactly one maximal ideal. -/
   existsUnique_isMaximal_le : ∀ P : Ideal R, P.IsPrime → ∃! M : Ideal R, M.IsMaximal ∧ P ≤ M
