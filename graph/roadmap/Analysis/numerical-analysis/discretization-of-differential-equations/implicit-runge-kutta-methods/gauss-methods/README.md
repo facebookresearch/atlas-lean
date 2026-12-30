@@ -12,7 +12,8 @@ The Radau IIA methods, which use the right end of the step as a node, have order
 
 - [Collocation method with given nodes](collocation-method.md)
 - [The conditions B(s) and C(s) determine a method with distinct nodes](collocation-methods-and-the-simplifying-conditions.md)
-- [Collocation polynomials correspond to stage solutions](collocation-polynomials-and-stage-solutions.md)
+- [Polynomial collocation at distinct Runge–Kutta nodes](polynomial-collocation-at-distinct-runge-kutta-nodes.md)
+- [Collocation polynomial reconstruction and stage correspondence](collocation-polynomial-reconstruction-and-stage-correspondence.md)
 - [Collocation polynomials approximate the solution and its derivatives](collocation-polynomials-approximate-the-solution.md)
 - [A collocation method has the order of its quadrature rule](order-of-a-collocation-method.md)
 

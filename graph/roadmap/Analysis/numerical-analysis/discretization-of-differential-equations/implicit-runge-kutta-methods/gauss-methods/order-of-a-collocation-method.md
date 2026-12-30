@@ -11,7 +11,7 @@ Let $c_1,\dots,c_s\in[0,1]$ be distinct and let $p\ge1$ be an integer. If the qu
 ## Proof depends on
 
 - [Stage solutions near the initial state](stage-solutions-near-the-initial-state.md)
-- [Collocation polynomials correspond to stage solutions](collocation-polynomials-and-stage-solutions.md)
+- [Collocation polynomial reconstruction and stage correspondence](collocation-polynomial-reconstruction-and-stage-correspondence.md)
 - [Collocation polynomials approximate the solution and its derivatives](collocation-polynomials-approximate-the-solution.md)
 - [Perturbation formula for a nonlinear differential equation](../../../../ordinary-differential-equations/perturbation-formula-for-a-nonlinear-equation.md): the local error is the integral of the flow derivative applied to the defect of the collocation polynomial, and the defect vanishes at the nodes.
 - [Smooth dependence on initial data](../../../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): applied to the autonomous system in $(t,y)$, it bounds the derivatives of the integrand.
