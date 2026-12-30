@@ -17,10 +17,16 @@ Let $F_2$ be the [free group](../../../free-groups/free-group.md) on a basis $\{
 
 - [The generation problem of $F_n \times F_n$ is unsolvable for $n \ge 6$](generation-problem-for-products-of-free-groups.md), for $n = 6$
 - [A free group on at least two generators contains free subgroups with arbitrarily large finite bases](../../../free-groups/free-groups-and-actions-on-trees/free-groups-contain-free-subgroups-of-large-finite-rank.md), for a copy of $F_6 \times F_6$ inside $F_2 \times F_2$
-
-## Expansion
-
-A good expansion also links pages for two facts the source's proof uses without proof (p. 29): that it is decidable whether a finite subset of a free group of finite rank generates the whole group, settled by a source read first-hand, and that the centralizer of a nontrivial element of a free group is cyclic, which pinned Mathlib states as `IsFreeGroup.isCyclic_centralizer`.
+- [Membership in finitely generated subgroups of a free group of finite rank is decidable](membership-in-subgroups-of-free-groups-is-decidable.md), for recognizing the elements of that copy
+- [Centralizers of non-identity elements of a free group are cyclic](centralizers-in-free-groups-are-cyclic.md), for splitting a subgroup isomorphic to $F_6 \times F_6$ along the two factors
+- [A free group is commutative exactly when its basis has at most one element](free-group-commutative-iff-basis-has-at-most-one-element.md), for the non-commutativity of $F_6$
+- [Cyclic groups are commutative](cyclic-groups-are-commutative.md), for the commutativity of those centralizers
+- [Whether finitely many elements generate the whole of a free group of finite rank is decidable](generation-of-free-groups-is-decidable.md), for testing the two projections
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md), for passing between algorithms and multi-stack machines
+- [Exists computable word translation](../../word-problem-for-groups/exists-computable-word-translation.md), for rewriting words in a basis of $F_6$ as words in $F_2$
+- [Primitive recursiveness of free-group word reduction](../../word-problem-for-groups/primrec-free-group-reduce.md), for freely reducing the words handed to the two decidability pages
+- [Computable predicates are closed under conjunction](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/and.md), for combining the tests
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md), for composing the deciders with the computable translation and projection maps
 
 ## Sources
 
