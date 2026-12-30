@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
 public import MathlibExt.NumberTheory.ModularForms.CharacterTwist
 public import MathlibExt.NumberTheory.ModularForms.FrickeGamma0
 public import MathlibExt.NumberTheory.ModularForms.NewSubspaceGamma0
+public import MathlibExt.NumberTheory.ModularForms.QuadraticTwistTwistFunSlashFrickeGL
 
 /-!
 # Quadratic twists of weight-two newforms
@@ -25,7 +26,7 @@ outside a finite set. The level at which the sum transforms need not be the newf
 The motivation is the quadratic twist formula in
 [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*
 (§2.2, p. 313)][oesterle1985nombres] (not read; unverified). The targets below separate
-Atkin–Lehner multiplicity one and the local eigenvalues from the two calculations with
+Atkin–Lehner multiplicity one and the local eigenvalues from the remaining calculation with
 `CuspForm.twistFun`; they are not attributed to that survey as separate results.
 -/
 
@@ -82,25 +83,5 @@ public theorem_wanted IsGamma0Newform.alSlash_of_squarefree
     {N Q : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2} (hf : IsGamma0Newform f)
     (W : ModularForm.AtkinLehnerDatum N Q) (hQ : Squarefree Q) :
     ModularForm.alSlash W 2 ⇑f = (∏ p ∈ Q.primeFactors, -qCoeff ⇑f p) • ⇑f
-
-/-- **Fricke action on the sum of translates.** Let $N=AB$ and $d$ be positive integers with
-$A$ coprime to $d$ and $B\mid d$. Let $f$ be a weight-two cusp form for $\Gamma_0(N)$ and
-$\chi$ a primitive Dirichlet character modulo $d$ taking values in $\{0,1,-1\}$, including
-the trivial character for $d=1$. For a function $h$ put
-
-$$D_\chi h(z)=\frac{\sum_{u\bmod d}\chi(u)h(z+u/d)}{\sum_{u\bmod d}\chi(u)e^{2\pi i u/d}}.$$
-
-For integers $a,b$ with $Aa-Bb=1$, there exists a weight-two cusp form $g$ on $\Gamma_0(N)$
-given by $g(z)=A(Nz+A)^{-2}f((Aa z+b)/(Nz+A))$. With $L=Ad^2$, for all $z$ in the upper
-half-plane,
-
-$$\frac{1}{Lz^2}(D_\chi f)(-1/(Lz))=\chi(-A)(D_\chi g)(z).$$ -/
-public theorem_wanted twistFun_slash_frickeGL
-    {N A d : ℕ} [NeZero N] [NeZero A] [NeZero d] (f : CuspForm (Gamma0 N) 2)
-    {χ : DirichletCharacter ℂ d} (hχ : χ.IsPrimitive) (hquad : χ.IsQuadratic)
-    (W : ModularForm.AtkinLehnerDatum N A) (hA : A.Coprime d) (hB : W.R ∣ d) :
-    ∃ g : CuspForm (Gamma0 N) 2, ⇑g = ModularForm.alSlash W 2 ⇑f ∧
-      twistFun 2 f χ ∣[(2 : ℤ)] ModularForm.frickeGL (A * d ^ 2) =
-        χ (-(A : ZMod d)) • twistFun 2 g χ
 
 end CuspForm
