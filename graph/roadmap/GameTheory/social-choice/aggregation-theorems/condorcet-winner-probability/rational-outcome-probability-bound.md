@@ -14,17 +14,6 @@ The source states the asymptotic form ("$o_n(1)$ influences"); the quantified fo
 
 By Kalai's formula the probability is $\frac34 - \frac34\mathrm{Stab}_{-1/3}[f]$, which equals $\frac34 + \frac34\mathrm{Stab}_{1/3}[f]$ because $f$ is odd. An odd $f$ has mean $0$, so Majority Is Stablest bounds $\mathrm{Stab}_{1/3}[f]$ by $\frac{2}{\pi}\arcsin\frac13 + \frac43\varepsilon$ once all influences are small enough.
 
-## Depends on
-
-- [Influence of a coordinate](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-influence.md)
-
-## Proof depends on
-
-- [Influence of a Boolean function as a flip probability](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-influence-eq-expect-ite-ne.md)
-- [Kalai's formula for the probability of a Condorcet winner](kalais-formula-for-condorcet-winners.md)
-- [Odd functions have odd-degree Fourier weight](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/odd-function-noise-stability.md)
-- [Majority Is Stablest](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/majority-is-stablest.md)
-
 ## Sources
 
 - E. Mossel, R. O'Donnell and K. Oleszkiewicz, "Noise stability of functions with low influences: invariance and optimality", *Annals of Mathematics* 171(1) (2010), 295–341, <https://annals.math.princeton.edu/2010/171-1/p05>; extended abstract in *Proceedings of the 46th Annual IEEE Symposium on Foundations of Computer Science* (FOCS 2005), 21–30. Theorem 2.9, with Kalai's identity recalled in Section 2.3.1.
