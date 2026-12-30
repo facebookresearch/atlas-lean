@@ -1834,136 +1834,42 @@ private lemma exists_invol : ∀ (n : ℕ) (D : Finset α) (C : Finset (Finset �
       exact step x hx y hy hxy ∅ (Finset.Subset.refl _) (by simp) (by simp) (by simp)
 
 omit [DecidableEq α] in
-/-- Two fixed-point-free involutions have a common transversal. -/
-private lemma exists_transversal : ∀ (n : ℕ) (D : Finset α) (σ τ : α → α), D.card = n →
-    Invol D σ → Invol D τ → ∃ P ⊆ D, ∀ x ∈ D, (σ x ∈ P ↔ x ∉ P) ∧ (τ x ∈ P ↔ x ∉ P) := by
+/-- Two fixed-point-free involutions `σ` and `τ` of a finite set `D` have a common transversal: some
+`P ⊆ D` contains exactly one of `x` and `σ x`, and exactly one of `x` and `τ x`, for all `x ∈ D`. -/
+private lemma exists_transversal {D : Finset α} {σ τ : α → α} (hσ : Invol D σ) (hτ : Invol D τ) :
+    ∃ P ⊆ D, ∀ x ∈ D, (σ x ∈ P ↔ x ∉ P) ∧ (τ x ∈ P ↔ x ∉ P) := by
   classical
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n IH =>
-  intro D σ τ hn hσ hτ
-  rcases D.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · exact ⟨∅, by simp, by simp⟩
-  obtain ⟨hy, hyx, hne⟩ := hσ x hx
-  set y := σ x with hydef
-  have hxyD : ({x, y} : Finset α) ⊆ D := by
-    intro z hz
-    rcases Finset.mem_insert.mp hz with rfl | hz
-    · exact hx
-    · rw [Finset.mem_singleton.mp hz]; exact hy
-  have hcard : (D \ {x, y}).card + 2 = n := by
-    rw [← hn, ← Finset.card_sdiff_add_card_eq_card hxyD, Finset.card_pair hne.symm]
-  have hmem : ∀ z, z ∈ D \ {x, y} ↔ z ∈ D ∧ z ≠ x ∧ z ≠ y := fun z => by simp
-  obtain ⟨a1, a2, a3⟩ := hτ x hx
-  obtain ⟨b1, b2, b3⟩ := hτ y hy
-  -- join `τ x` and `τ y`
-  let τ' : α → α := fun z => if z = τ x then τ y else if z = τ y then τ x else τ z
-  have hσ' : Invol (D \ {x, y}) σ := by
-    intro z hz
-    obtain ⟨h1, h2, h3⟩ := (hmem z).mp hz
-    obtain ⟨c1, c2, c3⟩ := hσ z h1
-    refine ⟨(hmem _).mpr ⟨c1, fun h => h3 ?_, fun h => h2 ?_⟩, c2, c3⟩
-    · rw [← c2, h]
-    · rw [← c2, h, hyx]
-  have hτ' : Invol (D \ {x, y}) τ' := by
-    intro z hz
-    obtain ⟨h1, h2, h3⟩ := (hmem z).mp hz
-    obtain ⟨c1, c2, c3⟩ := hτ z h1
-    have hxy' : τ x ≠ τ y := fun h => hne (by rw [← b2, ← h, a2])
-    by_cases e1 : z = τ x
-    · have h4 : τ y ≠ x := fun h => h3 (by rw [e1, ← h, b2])
-      have e2 : τ' z = τ y := by simp [τ', e1]
-      have e3 : τ' (τ y) = τ x := by simp [τ', hxy'.symm]
-      rw [e2, e3, e1]
-      exact ⟨(hmem _).mpr ⟨b1, h4, b3⟩, rfl, hxy'.symm⟩
-    · by_cases e2 : z = τ y
-      · have h4 : τ x ≠ y := fun h => h2 (by rw [e2, ← h, a2])
-        have e3 : τ' z = τ x := by simp [τ', e2, hxy'.symm]
-        have e4 : τ' (τ x) = τ y := by simp [τ']
-        rw [e3, e4, e2]
-        exact ⟨(hmem _).mpr ⟨a1, a3, h4⟩, rfl, hxy'⟩
-      · have e3 : τ' z = τ z := by simp [τ', e1, e2]
-        have h5 : τ z ≠ x := fun h => e1 (by rw [← c2, h])
-        have h6 : τ z ≠ y := fun h => e2 (by rw [← c2, h])
-        have h7 : τ z ≠ τ x := fun h => h2 (by rw [← c2, h, a2])
-        have h8 : τ z ≠ τ y := fun h => h3 (by rw [← c2, h, b2])
-        have e4 : τ' (τ z) = z := by simp [τ', h7, h8, c2]
-        rw [e3, e4]
-        exact ⟨(hmem _).mpr ⟨c1, h5, h6⟩, rfl, c3⟩
-  obtain ⟨P, hP, hPs⟩ := IH _ (by omega) (D \ {x, y}) σ τ' rfl hσ' hτ'
-  have hxP : x ∉ P := fun h => ((hmem x).mp (hP h)).2.1 rfl
-  have hyP : y ∉ P := fun h => ((hmem y).mp (hP h)).2.2 rfl
-  have hPD : P ⊆ D := hP.trans Finset.sdiff_subset
-  -- the new element: `x` if `τ x` is not in `P`, else `y`
-  by_cases hq : τ x = y
-  · have hq' : τ y = x := by rw [← hq, a2]
-    refine ⟨insert x P, Finset.insert_subset hx hPD, fun z hz => ?_⟩
-    by_cases h1 : z = x
-    · subst h1
-      simp [← hydef, hq, hne, hyP]
-    · by_cases h2 : z = y
-      · subst h2
-        rw [hyx, hq']; simp [hne, hyP]
-      · obtain ⟨c1, c2⟩ := hPs z ((hmem z).mpr ⟨hz, h1, h2⟩)
-        have e1 : z ≠ τ x := fun h => h2 (h.trans hq)
-        have e2 : z ≠ τ y := fun h => h1 (h.trans hq')
-        have e3 : τ' z = τ z := by simp [τ', e1, e2]
-        rw [e3] at c2
-        have f1 := (hmem _).mp (hσ' z ((hmem z).mpr ⟨hz, h1, h2⟩)).1
-        have f2 := (hmem _).mp (hτ' z ((hmem z).mpr ⟨hz, h1, h2⟩)).1
-        rw [e3] at f2
-        simp only [Finset.mem_insert, h1, f1.2.1, f2.2.1, false_or]
-        exact ⟨c1, c2⟩
-  · have hxy' : τ x ≠ τ y := fun h => hne (by rw [← b2, ← h, a2])
-    have hq' : τ y ≠ x := fun h => hq (by rw [← h, b2])
-    have m1 : τ x ∈ D \ {x, y} := (hmem _).mpr ⟨a1, a3, hq⟩
-    have m2 : τ y ∈ D \ {x, y} := (hmem _).mpr ⟨b1, hq', b3⟩
-    have e0 : τ' (τ x) = τ y := by simp [τ']
-    have hopp := (hPs _ m1).2
-    rw [e0] at hopp
-    by_cases ht : τ x ∈ P
-    · -- add `y`
-      have ht' : τ y ∉ P := fun h => (hopp.mp h) ht
-      refine ⟨insert y P, Finset.insert_subset hy hPD, fun z hz => ?_⟩
-      by_cases h1 : z = x
-      · subst h1
-        simp [← hydef, ht, hne.symm, hxP]
-      · by_cases h2 : z = y
-        · subst h2
-          rw [hyx]; simp [hne.symm, hxP, ht', b3]
-        · obtain ⟨c1, c2⟩ := hPs z ((hmem z).mpr ⟨hz, h1, h2⟩)
-          have f1 := (hmem _).mp (hσ' z ((hmem z).mpr ⟨hz, h1, h2⟩)).1
-          simp only [Finset.mem_insert, h2, f1.2.2, false_or]
-          refine ⟨c1, ?_⟩
-          by_cases e1 : z = τ x
-          · rw [e1, a2]; simp [ht, hne.symm, hxP]
-          · by_cases e2 : z = τ y
-            · rw [e2, b2]; simp [ht']
-            · have e3 : τ' z = τ z := by simp [τ', e1, e2]
-              rw [e3] at c2
-              have h6 : τ z ≠ y := fun h => e2 (by rw [← (hτ z hz).2.1, h])
-              simp only [h6, false_or]; exact c2
-    · -- add `x`
-      have ht' : τ y ∈ P := hopp.mpr ht
-      refine ⟨insert x P, Finset.insert_subset hx hPD, fun z hz => ?_⟩
-      by_cases h1 : z = x
-      · subst h1
-        simp [← hydef, ht, hne, hyP, a3]
-      · by_cases h2 : z = y
-        · subst h2
-          rw [hyx]; simp [hne, hyP, ht']
-        · obtain ⟨c1, c2⟩ := hPs z ((hmem z).mpr ⟨hz, h1, h2⟩)
-          have f1 := (hmem _).mp (hσ' z ((hmem z).mpr ⟨hz, h1, h2⟩)).1
-          simp only [Finset.mem_insert, h1, f1.2.1, false_or]
-          refine ⟨c1, ?_⟩
-          by_cases e1 : z = τ x
-          · rw [e1, a2]; simp [ht]
-          · by_cases e2 : z = τ y
-            · rw [e2, b2]; simp [ht', hne, hyP]
-            · have e3 : τ' z = τ z := by simp [τ', e1, e2]
-              rw [e3] at c2
-              have h6 : τ z ≠ x := fun h => e1 (by rw [← (hτ z hz).2.1, h])
-              simp only [h6, false_or]; exact c2
+  let s : Equiv.Perm D := Function.Involutive.toPerm (fun x => ⟨σ x, (hσ x x.2).1⟩)
+    fun x => Subtype.ext (hσ x x.2).2.1
+  let t : Equiv.Perm D := Function.Involutive.toPerm (fun x => ⟨τ x, (hτ x x.2).1⟩)
+    fun x => Subtype.ext (hτ x x.2).2.1
+  have hs : ∀ x, s (s x) = x := fun x => Subtype.ext (hσ x x.2).2.1
+  have ht : ∀ x, t (t x) = x := fun x => Subtype.ext (hτ x x.2).2.1
+  -- `σ x` is never in the orbit of `x` under `σ ∘ τ`
+  have horb : ∀ (n : ℕ) x, ((s * t) ^ n) x ≠ s x := by
+    intro n
+    induction n using Nat.twoStepInduction with
+    | zero => exact fun x h => (hσ x x.2).2.2 (congrArg Subtype.val h).symm
+    | one => exact fun x h => (hτ x x.2).2.2 (congrArg Subtype.val (s.injective h))
+    | more n ih _ =>
+      intro x h
+      rw [pow_succ', pow_succ] at h
+      exact ih (s (t x)) ((ht _).symm.trans ((congrArg t (s.injective h)).trans (hs _).symm))
+  -- so take the `x` whose orbit comes before the orbit of `σ x` in a linear order of the orbits
+  let q := Quotient.mk (Equiv.Perm.SameCycle.setoid (s * t))
+  let := linearOrderOfSTO (WellOrderingRel (α := Quotient (Equiv.Perm.SameCycle.setoid (s * t))))
+  have hne : ∀ x, q (s x) ≠ q x := fun x h =>
+    (Quotient.exact h.symm).exists_nat_pow_eq.elim fun n => horb n x
+  have hst : ∀ x, q (t x) = q (s x) := fun x => Quotient.sound <|
+    Equiv.Perm.sameCycle_apply_left.mp (by simp [ht, Equiv.Perm.SameCycle.rfl])
+  obtain ⟨P, hPD, hP⟩ : ∃ P ⊆ D, ∀ x : D, (x : α) ∈ P ↔ q x < q (s x) :=
+    ⟨(Finset.univ.filter fun x => q x < q (s x)).map (Function.Embedding.subtype _),
+      Finset.map_subtype_subset _, by simp⟩
+  have hlt : ∀ x, q (s x) < q x ↔ (x : α) ∉ P := fun x => by
+    rw [hP, not_lt, (hne x).le_iff_lt]
+  refine ⟨P, hPD, fun x hx => ⟨(hP (s ⟨x, hx⟩)).trans ?_, (hP (t ⟨x, hx⟩)).trans ?_⟩⟩
+  · rw [hs, hlt]
+  · rw [← hst (t _), ht, hst, hlt]
 
 end splitting
 
@@ -2173,35 +2079,46 @@ private def Fill (m : V → V → ℕ) (I Y : Finset V) (t : V → ℕ) : Prop :
     ∀ y ∈ Y, ∑ x ∈ I, c x y + t y = 1 ∨ ∑ x ∈ I, c x y + t y = 4
 
 omit [DecidableEq V] in
+/-- Completion that leaves out a weight `d` and a matching between `X ⊆ I` and `Z ⊆ Y`. Here `d` is
+at most `m` on `I × Y`; the sum of `d x y` over `y ∈ Y` is `0` for `x ∈ X`, and `1` or `4` for the
+other `x ∈ I`; the sum of `d x y` over `x ∈ I`, plus `t y`, is `0` for `y ∈ Z`, and `1` or `4` for
+the other `y ∈ Y`; `X` and `Z` have the same size; and every nonempty `S ⊆ X` has at least `|S|`
+neighbours in `Z`. -/
+private lemma fill_hall {t : V → ℕ} {d : V → V → ℕ} (hX : X ⊆ I) (hZ : Z ⊆ Y)
+    (hd : ∀ x ∈ I, ∀ y ∈ Y, d x y ≤ m x y) (hdX : ∀ x ∈ X, ∑ y ∈ Y, d x y = 0)
+    (hdI : ∀ x ∈ I, x ∉ X → ∑ y ∈ Y, d x y = 1 ∨ ∑ y ∈ Y, d x y = 4)
+    (hdZ : ∀ y ∈ Z, ∑ x ∈ I, d x y + t y = 0)
+    (hdY : ∀ y ∈ Y, y ∉ Z → ∑ x ∈ I, d x y + t y = 1 ∨ ∑ x ∈ I, d x y + t y = 4)
+    (hc : X.card = Z.card) (hH : ∀ S ⊆ X, S.Nonempty → S.card ≤ (Nb Z m S).card) :
+    Fill m I Y t := by
+  classical
+  obtain ⟨g, hg, hinj, hsur⟩ := hall hc hH
+  refine ⟨fun x y => d x y + if x ∈ X ∧ y = g x then 1 else 0, fun x hx y hy => ?_,
+    fun x hx => ?_, fun y hy => ?_⟩
+  · dsimp only
+    split_ifs with h
+    · rw [Finset.sum_eq_zero_iff.mp (hdX x h.1) y hy, h.2]; exact (hg x h.1).2
+    · exact hd x hx y hy
+  · rw [Finset.sum_add_distrib]
+    by_cases h : x ∈ X
+    · left; simp [hdX x h, h, hZ (hg x h).1]
+    · simpa [h] using hdI x hx h
+  · rw [Finset.sum_add_distrib, sum_match hX hinj, add_right_comm]
+    by_cases h : y ∈ Z
+    · left; rw [hdZ y h, ite_eq_left (hsur y h)]
+    · rw [ite_eq_right fun ⟨x, hx, hxy⟩ => h (hxy ▸ (hg x hx).1)]; exact hdY y hy h
+
+omit [DecidableEq V] in
 /-- Completion by a matching. -/
 private lemma fill_match {t : V → ℕ} (ht : ∀ y ∈ Y, t y ≤ 1)
     (hc : I.card = (Y.filter fun y => t y = 0).card)
     (hH : ∀ S ⊆ I, S.Nonempty → S.card ≤ (Nb (Y.filter fun y => t y = 0) m S).card) :
     Fill m I Y t := by
-  classical
-  obtain ⟨g, hg, hinj, hsur⟩ := hall hc hH
-  refine ⟨fun x y => if x ∈ I ∧ y = g x then 1 else 0, ?_, ?_, ?_⟩
-  · intro x hx y _
-    dsimp only
-    split_ifs with h
-    · rw [h.2]; exact (hg x hx).2
-    · exact Nat.zero_le _
-  · intro x hx
-    left
-    have := (Finset.mem_filter.mp (hg x hx).1).1
-    simp [hx, this]
-  · intro y hy
-    left
-    rw [sum_match (Finset.Subset.refl I) hinj]
-    have h1 := ht y hy
-    by_cases h0 : t y = 0
-    · obtain ⟨x, hx, hxy⟩ := hsur y (Finset.mem_filter.mpr ⟨hy, h0⟩)
-      simp only [h0, add_zero, ite_eq_left_iff]
-      exact fun h => absurd ⟨x, hx, hxy⟩ h
-    · have : ¬ ∃ x ∈ I, g x = y := by
-        rintro ⟨x, hx, rfl⟩
-        exact h0 (Finset.mem_filter.mp (hg x hx).1).2
-      simp only [this, ↓reduceIte]; omega
+  refine fill_hall (d := 0) subset_rfl (Finset.filter_subset _ _) (by simp) (by simp)
+    (fun x hx h => absurd hx h) (by simp) (fun y hy h => .inl ?_) hc hH
+  have h0 : t y ≠ 0 := by simpa [hy] using h
+  have := ht y hy
+  simp; omega
 
 /-- Completion that leaves out `r` and uses a matching for the rest. -/
 private lemma fill_vertex {t : V → ℕ} (hs : ∀ x ∈ I, ∀ y ∈ Y, m x y ≤ 1) {r : V} (hr : r ∈ Y)
@@ -2209,47 +2126,19 @@ private lemma fill_vertex {t : V → ℕ} (hs : ∀ x ∈ I, ∀ y ∈ Y, m x y 
     (hc : (I.filter fun x => m x r = 0).card = (Y.filter fun y => y ≠ r ∧ t y = 0).card)
     (hH : ∀ S ⊆ I.filter fun x => m x r = 0, S.Nonempty →
       S.card ≤ (Nb (Y.filter fun y => y ≠ r ∧ t y = 0) m S).card) : Fill m I Y t := by
-  obtain ⟨g, hg, hinj, hsur⟩ := hall hc hH
-  set X := I.filter fun x => m x r = 0 with hX
-  have hXm : ∀ x, x ∈ X ↔ x ∈ I ∧ m x r = 0 := fun x => by simp [hX]
-  have hXI : X ⊆ I := Finset.filter_subset _ _
-  refine ⟨fun x y => if y = r then m x r else if x ∈ X ∧ y = g x then 1 else 0, ?_, ?_, ?_⟩
-  · intro x hx y _
-    dsimp only
-    split_ifs with h1 h2
-    · rw [h1]
-    · rw [h2.2]; exact (hg x h2.1).2
-    · exact Nat.zero_le _
-  · intro x hx
-    left
-    rw [← Finset.add_sum_erase Y _ hr]
-    simp only [↓reduceIte]
-    by_cases h0 : m x r = 0
-    · have hxX : x ∈ X := (hXm x).mpr ⟨hx, h0⟩
-      obtain ⟨h1, h2, h3⟩ := Finset.mem_filter.mp (hg x hxX).1
-      rw [h0, Finset.sum_eq_single_of_mem (g x) (Finset.mem_erase.mpr ⟨h2, h1⟩)]
-      · simp [h2, hxX]
-      · intro y hy hne
-        simp [Finset.ne_of_mem_erase hy, hne]
-    · have hxX : x ∉ X := fun h => h0 ((hXm x).mp h).2
-      have h1 := hs x hx r hr
-      rw [Finset.sum_eq_zero fun y hy => by simp [Finset.ne_of_mem_erase hy, hxX]]
-      omega
-  · intro y hy
-    by_cases hyr : y = r
-    · right; subst hyr; simpa using htr
-    · left
-      simp only [hyr, ↓reduceIte]
-      rw [sum_match hXI hinj]
-      have h1 := ht y hy hyr
-      by_cases h0 : t y = 0
-      · obtain ⟨x, hx, hxy⟩ := hsur y (Finset.mem_filter.mpr ⟨hy, hyr, h0⟩)
-        simp only [h0, add_zero, ite_eq_left_iff]
-        exact fun h => absurd ⟨x, hx, hxy⟩ h
-      · have : ¬ ∃ x ∈ X, g x = y := by
-          rintro ⟨x, hx, rfl⟩
-          exact h0 (Finset.mem_filter.mp (hg x hx).1).2.2
-        simp only [this, ↓reduceIte]; omega
+  have hrow : ∀ x, ∑ y ∈ Y, (if y = r then m x y else 0) = m x r := fun x => by simp [hr]
+  refine fill_hall (d := fun x y => if y = r then m x y else 0) (Finset.filter_subset _ _)
+    (Finset.filter_subset _ _) (fun x _ y _ => by split_ifs <;> simp)
+    (fun x hx => (hrow x).trans (Finset.mem_filter.mp hx).2) (fun x hx h => .inl ?_)
+    (fun y hy => by simp_all) (fun y hy h => ?_) hc hH
+  · have h0 : m x r ≠ 0 := by simpa [hx] using h
+    have := hs x hx r hr
+    rw [hrow]; omega
+  · by_cases hy' : y = r
+    · subst hy'; simp [htr]
+    · have h0 : t y ≠ 0 := by simpa [hy, hy'] using h
+      have := ht y hy hy'
+      simp [hy']; omega
 
 omit [DecidableEq V] in
 /-- Completion that leaves out `r ∈ Y` and one of its neighbours `i ∈ I`. -/
@@ -2260,66 +2149,28 @@ private lemma fill_edge {t : V → ℕ} (hs : ∀ x ∈ I, ∀ y ∈ Y, m x y �
     (hH : ∀ S ⊆ I.filter fun x => m x r = 0, S.Nonempty →
       S.card ≤ (Nb (Y.filter fun y => m i y = 0) m S).card) : Fill m I Y t := by
   classical
-  obtain ⟨g, hg, hinj, hsur⟩ := hall hc hH
-  set X := I.filter fun x => m x r = 0 with hX
-  have hXm : ∀ x, x ∈ X ↔ x ∈ I ∧ m x r = 0 := fun x => by simp [hX]
-  have hXI : X ⊆ I := Finset.filter_subset _ _
-  have hiX : i ∉ X := fun h => by have := ((hXm i).mp h).2; omega
-  refine ⟨fun x y => if x = i then m i y else if y = r then m x r else
-    if x ∈ X ∧ y = g x then 1 else 0, ?_, ?_, ?_⟩
-  · intro x hx y _
-    dsimp only
-    split_ifs with h0 h1 h2
-    · rw [h0]
-    · rw [h1]
-    · rw [h2.2]; exact (hg x h2.1).2
-    · exact Nat.zero_le _
-  · intro x hx
+  have hrow : ∀ x, x ≠ i → ∑ y ∈ Y, (if x = i ∨ y = r then m x y else 0) = m x r := fun x h => by
+    simp [hr, h]
+  have hcol : ∀ y, y ≠ r → ∑ x ∈ I, (if x = i ∨ y = r then m x y else 0) = m i y := fun y h => by
+    simp [hi, h]
+  refine fill_hall (d := fun x y => if x = i ∨ y = r then m x y else 0) (Finset.filter_subset _ _)
+    (Finset.filter_subset _ _) (fun x _ y _ => by split_ifs <;> simp)
+    (fun x hx => ?_) (fun x hx h => ?_) (fun y hy => ?_) (fun y hy h => ?_) hc hH
+  · obtain ⟨-, h0⟩ := Finset.mem_filter.mp hx
+    rw [hrow x fun h => by rw [h] at h0; omega, h0]
+  · have h0 : m x r ≠ 0 := by simpa [hx] using h
+    have := hs x hx r hr
     by_cases hxi : x = i
-    · right; subst hxi; simpa using hi4
-    left
-    rw [← Finset.add_sum_erase Y _ hr]
-    simp only [hxi, ↓reduceIte]
-    by_cases h0 : m x r = 0
-    · have hxX : x ∈ X := (hXm x).mpr ⟨hx, h0⟩
-      obtain ⟨h1, h3⟩ := Finset.mem_filter.mp (hg x hxX).1
-      have h2 : g x ≠ r := fun h => by rw [h] at h3; omega
-      rw [h0, Finset.sum_eq_single_of_mem (g x) (Finset.mem_erase.mpr ⟨h2, h1⟩)]
-      · simp [h2, hxX]
-      · intro y hy hne
-        simp [Finset.ne_of_mem_erase hy, hne]
-    · have hxX : x ∉ X := fun h => h0 ((hXm x).mp h).2
-      have h1 := hs x hx r hr
-      rw [Finset.sum_eq_zero fun y hy => by simp [Finset.ne_of_mem_erase hy, hxX]]
-      omega
-  · intro y hy
-    by_cases hyr : y = r
-    · right; subst hyr
-      rw [← htr]
-      congr 1
-      refine Finset.sum_congr rfl fun x _ => ?_
-      by_cases hxi : x = i <;> simp [hxi]
-    · left
-      rw [ht y hy hyr, add_zero]
-      have h1 : ∀ x ∈ I, (if x = i then m i y else if y = r then m x r else
-          if x ∈ X ∧ y = g x then 1 else 0) =
-          (if x = i then m i y else 0) + if x ∈ X ∧ y = g x then 1 else 0 := by
-        intro x _
-        by_cases hxi : x = i
-        · subst hxi; simp [hiX]
-        · simp [hxi, hyr]
-      rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_ite_eq' I i,
-        sum_match hXI hinj]
-      simp only [hi, ↓reduceIte]
-      have h2 := hs i hi y hy
-      by_cases h0 : m i y = 0
-      · obtain ⟨x, hx, hxy⟩ := hsur y (Finset.mem_filter.mpr ⟨hy, h0⟩)
-        rw [h0, zero_add, ite_eq_left_iff]
-        exact fun h => absurd ⟨x, hx, hxy⟩ h
-      · have : ¬ ∃ x ∈ X, g x = y := by
-          rintro ⟨x, hx, rfl⟩
-          exact h0 (Finset.mem_filter.mp (hg x hx).1).2
-        simp only [this, ↓reduceIte]; omega
+    · subst hxi; simp [hi4]
+    · rw [hrow x hxi]; omega
+  · obtain ⟨hyY, h0⟩ := Finset.mem_filter.mp hy
+    have hyr : y ≠ r := fun h => by rw [h] at h0; omega
+    rw [hcol y hyr, h0, ht y hyY hyr]
+  · by_cases hyr : y = r
+    · subst hyr; simp [htr]
+    · have h0 : m i y ≠ 0 := by simpa [hy] using h
+      have := hs i hi y hy
+      rw [hcol y hyr, ht y hy hyr]; omega
 
 end block
 
@@ -2557,11 +2408,8 @@ private lemma Tight.fill_five (h : Tight A m I Y) (hA : IsFour A m)
     have hz := card_zero_add ht1
     set D := Y.filter fun y => ¬ t y = 0 with hD
     have hDc : D.card = 5 := by
-      have : (Y.filter fun y => t y = 0).card + D.card = Y.card := by
-        rw [hD, Finset.card_filter, Finset.card_filter, ← Finset.sum_add_distrib,
-          Finset.card_eq_sum_ones]
-        exact Finset.sum_congr rfl fun y _ => by split_ifs <;> omega
-      omega
+      have := Finset.card_filter_add_card_filter_not (s := Y) fun y => t y = 0
+      rw [← hD] at this; omega
     have hDm : ∀ y, y ∈ D ↔ y ∈ Y ∧ t y ≠ 0 := fun y => by simp [hD]
     by_contra hno
     -- a set showing that `r` cannot be left out
@@ -3106,7 +2954,7 @@ private lemma Tight.exists_split (h : Tight A m I Y) (hA : IsFour A m)
       obtain ⟨⟨u, u1, u2⟩, v, v1, v2⟩ := htwo _ ((hC₁ _).mpr (Or.inr ⟨W, hW, rfl⟩))
         (Finset.filter_subset _ _)
       exact ⟨fun hh => v2 (hh v1), fun hh => (Finset.mem_sdiff.mp (hh u1)).2 u2⟩
-  obtain ⟨P, hP, hPs⟩ := exists_transversal 8 O σ τ hO8 hσ hτ
+  obtain ⟨P, hP, hPs⟩ := exists_transversal hσ hτ
   have hPσ : ∀ x ∈ O, σ x ∈ P ↔ x ∉ P := fun x hx => (hPs x hx).1
   obtain ⟨k1, k2, k3⟩ := key P hP hPσ
   have htwo : ∀ S ∈ C₂, S ⊆ O → (∃ u ∈ S, u ∈ P) ∧ ∃ v ∈ S, v ∉ P := by
