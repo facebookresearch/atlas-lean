@@ -157,15 +157,6 @@ theorem markov_succ {𝕜 X U Y : Type*} [NontriviallyNormedField 𝕜]
     S.markov (k + 1) = S.C.comp ((S.A ^ k).comp S.B) := by
   rfl
 
-private theorem markov_succ_apply {𝕜 X U Y : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup X] [NormedSpace 𝕜 X]
-    [NormedAddCommGroup U] [NormedSpace 𝕜 U]
-    [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
-    (S : StateSpaceCoeffs 𝕜 X U Y) (k : ℕ) (v : U) :
-    S.markov (k + 1) v = S.C ((S.A ^ k) (S.B v)) := by
-  rw [markov_succ]
-  rfl
-
 /-- Zero-state output is the causal convolution of the input with the
 Markov parameters: `y n = ∑ k ≤ n, markov k (u (n-k))`. -/
 theorem zeroState_output_eq_sum_markov {𝕜 X U Y : Type*} [NontriviallyNormedField 𝕜]
@@ -174,34 +165,13 @@ theorem zeroState_output_eq_sum_markov {𝕜 X U Y : Type*} [NontriviallyNormedF
     [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
     (S : StateSpaceCoeffs 𝕜 X U Y) (u : ℕ → U) (n : ℕ) :
     S.dtOutput u 0 n = ∑ k ∈ Finset.range (n + 1), S.markov k (u (n - k)) := by
-  show S.C (dtTraj S u 0 n) + S.D (u n)
-    = ∑ k ∈ Finset.range (n + 1), S.markov k (u (n - k))
-  rw [dtTraj_closedForm, map_zero, zero_add, map_sum, Finset.sum_range_succ']
-  have h0 : n - 0 = n := by omega
-  rw [h0, markov_zero]
+  rw [dtOutput_closedForm, map_zero, zero_add, map_sum, Finset.sum_range_succ', markov_zero,
+    Nat.sub_zero, ← Finset.sum_range_reflect]
   congr 1
-  have hRefl := Finset.sum_range_reflect
-    (fun k => S.C ((S.A ^ k) (S.B (u (n - 1 - k))))) n
-  have hRHS : (∑ k ∈ Finset.range n, S.markov (k + 1) (u (n - (k + 1))))
-      = ∑ k ∈ Finset.range n, S.C ((S.A ^ k) (S.B (u (n - 1 - k)))) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [markov_succ_apply]
-    have hk1 : n - (k + 1) = n - 1 - k := by omega
-    rw [hk1]
-  rw [hRHS]
-  have hLHS : (∑ j ∈ Finset.range n, S.C ((S.A ^ (n - 1 - j)) (S.B (u j))))
-      = ∑ j ∈ Finset.range n,
-        (fun k => S.C ((S.A ^ k) (S.B (u (n - 1 - k))))) (n - 1 - j) := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjlt : j < n := Finset.mem_range.mp hj
-    have hjj : n - 1 - (n - 1 - j) = j := by omega
-    show S.C ((S.A ^ (n - 1 - j)) (S.B (u j)))
-      = S.C ((S.A ^ (n - 1 - j)) (S.B (u (n - 1 - (n - 1 - j)))))
-    rw [hjj]
-  rw [hLHS]
-  exact hRefl
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hjn : j ≤ n - 1 := Nat.le_sub_one_of_lt (Finset.mem_range.mp hj)
+  rw [Nat.sub_sub_self hjn, Nat.sub_sub, Nat.add_comm 1 j]
+  rfl
 
 /-- The response to a unit sample input `v` at time `0` (and `0`
 afterwards) is exactly the Markov sequence applied to `v`. -/
@@ -211,21 +181,11 @@ theorem dtOutput_unitSample {𝕜 X U Y : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup Y] [NormedSpace 𝕜 Y]
     (S : StateSpaceCoeffs 𝕜 X U Y) (v : U) (n : ℕ) :
     S.dtOutput (fun k => if k = 0 then v else 0) 0 n = S.markov n v := by
-  rw [zeroState_output_eq_sum_markov]
-  have hfn : S.markov n ((fun k => if k = 0 then v else 0) (n - n)) = S.markov n v := by
-    have hnn : n - n = 0 := by omega
-    show S.markov n (if n - n = 0 then v else 0) = S.markov n v
-    rw [ite_eq_left hnn]
-  rw [← hfn]
-  refine Finset.sum_eq_single n ?_ ?_
-  · intro k hk hkn
-    have hklt : k < n + 1 := Finset.mem_range.mp hk
-    have hnk : n - k ≠ 0 := by omega
-    show S.markov k (if n - k = 0 then v else 0) = 0
-    rw [ite_eq_right hnk, map_zero]
-  · intro hcon
-    have hmem : n ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_self n)
-    exact absurd hmem hcon
+  rw [zeroState_output_eq_sum_markov, Finset.sum_range_succ, Finset.sum_eq_zero, zero_add]
+  · simp
+  · intro k hk
+    have hnk : n - k ≠ 0 := by have := Finset.mem_range.mp hk; omega
+    simp [hnk]
 
 end StateSpaceCoeffs
 
