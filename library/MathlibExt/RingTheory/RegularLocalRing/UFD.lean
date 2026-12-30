@@ -58,14 +58,6 @@ private theorem isPrincipalIdealRing_of_spanFinrank_eq_one (S : Type*)
     IsLocalRing.finrank_CotangentSpace_eq_one_iff.mp hcot
   infer_instance
 
-private theorem isPrincipalIdealRing_of_maximalIdeal_eq_bot (S : Type*) [CommRing S]
-    [IsLocalRing S] (h : maximalIdeal S = ⊥) : IsPrincipalIdealRing S := by
-  refine ⟨fun I => ?_⟩
-  by_cases hI : I = ⊤
-  · exact ⟨⟨1, by simp [hI]⟩⟩
-  · have hIbot : I = ⊥ := le_bot_iff.mp (h ▸ IsLocalRing.le_maximalIdeal hI)
-    exact ⟨⟨0, by simp [hIbot]⟩⟩
-
 end RegularUFDaux
 
 /-- A regular local ring of Krull dimension at most two is a unique
@@ -87,7 +79,7 @@ theorem IsRegularLocalRing.uniqueFactorizationMonoid_of_ringKrullDim_le_two
       have hm : maximalIdeal R = ⊥ :=
         (Submodule.spanFinrank_eq_zero_iff_eq_bot (IsNoetherian.noetherian _)).mp h0'
       have : IsPrincipalIdealRing R :=
-        RegularUFDaux.isPrincipalIdealRing_of_maximalIdeal_eq_bot R hm
+        (isField_iff_maximalIdeal_eq.mpr hm).isPrincipalIdealRing
       infer_instance
     · have h1' : Submodule.spanFinrank (maximalIdeal R) = 1 := by omega
       have : IsPrincipalIdealRing R :=
