@@ -1,6 +1,6 @@
 # Bochner–Martinelli reconstruction from the boundary and the barred derivative
 
-Let $U\subseteq\mathbb C^n$ be bounded and open with smooth boundary, and $f:\overline U\to\mathbb C$ smooth up to that boundary. For every interior point $z\in U$,
+Let $n\ge 1$ be an integer, $U\subseteq\mathbb C^n$ bounded and open with smooth boundary, and $f:\overline U\to\mathbb C$ smooth up to that boundary. For every interior point $z\in U$,
 
 $$f(z)=\int_{\partial U}f(\zeta)\,\omega(\zeta,z)-\int_U\bar\partial f(\zeta)\wedge\omega(\zeta,z).$$
 
@@ -20,14 +20,13 @@ In the volume term write $\bar\partial f\wedge\omega=g\,dV$, where $dV$ is the s
 
 ## Proof depends on
 
-- [Exterior derivative of the weighted kernel away from its singularity](derivative-off-the-diagonal.md): differentiate the weighted kernel on the region outside a small ball about the evaluation point.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): the inner sphere occurs with the opposite of its own boundary orientation on that punctured region.
-- [The Bochner–Martinelli kernel integrates to one on a centered sphere](unit-integral-on-centered-spheres.md): the constant term in the inner-sphere integral gives $f(z)$. The variation of $f$ contributes a term tending to zero; the volume correction uses the locally integrable size $O(\|\zeta-z\|^{1-2n})$.
+- [Exterior derivative of the weighted kernel away from its singularity](derivative-off-the-diagonal.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [The Bochner–Martinelli kernel integrates to one on a centered sphere](unit-integral-on-centered-spheres.md)
+- [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): for the small-sphere remainder in local coordinates.
+- [Radial integrability on an open ball](../../../../../MeasureTheory/haar-measure/radial-integrability-on-an-open-ball.md): for the majorant $\|\zeta-z\|^{1-2n}$ in real dimension $2n$.
+- [Dominated convergence along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the shrinking-ball limit in the volume term.
 - [Bar Deriv Along eq zero of differentiable At](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-eq-zero-of-differentiabl.md): all barred derivatives vanish for holomorphic data.
-
-## Expansion
-
-Attach the small-sphere remainder estimate proved on p. 159 and the shrinking-ball limit on p. 158, where the integrability justification is assigned in Exercise 5.1.1.
 
 ## Related topics
 
