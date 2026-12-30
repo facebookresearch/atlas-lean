@@ -19,15 +19,7 @@ position. The one on the right compares truth of sentences.
 
 ## Proof depends on
 
-- [First-order logic and plain play](../logical-characterizations/plain-play.md)
-- [The two parity companions of a multigraph](../cfi-companions.md)
-- The comparison with ordinary $(k-1)$-pebble play and the plain strategies for the first witness pair.
-
-## Expansion
-
-Separate the inclusion from strictness. For the latter, check the strategies on the companions
-of the complete graph on $k$ vertices with individual replies rather than bijections, including
-the treatment of vertex colors.
+- [The plain $k$-pebble game](../plain-game.md)
 
 ## Sources
 
