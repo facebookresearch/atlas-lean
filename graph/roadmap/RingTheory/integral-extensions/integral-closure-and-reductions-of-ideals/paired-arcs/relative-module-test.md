@@ -40,14 +40,19 @@ Thus one tests the image of the pair modulo $zN_\rho$, not modulo $zR^2$. Both a
 
 ## Proof depends on
 
-- For $J=I+(h)$, the inclusion of Rees algebras induces $\operatorname{Proj}A[Jt]\to\operatorname{Proj}A[It]$, the map of blow-ups, and this map is a homeomorphism if $h\in{}^{*}I$ (v2, p. 23).
-- For two nonconstant arcs, the normalized leading rows record their centers on the $I$-blow-up: if the centers differ the columns span both residue coordinates, and if they agree weak subintegrality keeps the rows proportional after adjoining the $h$-column (v2, pp. 23–24).
+- [Weakly subintegral elements pass the two-arc test](weakly-subintegral-elements-pass-the-two-arc-test.md), for the implication from $h\in{}^{*}I$ to the relative condition; the article proves it through the map of blow-ups $\operatorname{Proj}A[Jt]\to\operatorname{Proj}A[It]$, $J=I+(h)$ (v2, pp. 23–24).
+- [The relative two-arc condition in terms of leading coefficients](leading-coefficients-along-two-arcs.md), for the two cases of independent and of proportional leading rows. All arcs of the test have the same base point, the closed point of $\operatorname{Spec}A$, and in both cases this holds; the leading rows are a finer datum.
 - In the converse direction, pairing any arc with the residue map gives the one-arc membership condition of Proposition 5.4 and hence $h\in\overline I$, making the induced blow-up map finite (v2, pp. 19, 24).
 - A split fiber would give two arcs whose leading rows become independent only after adjoining $h$, contrary to the relative test, so the blow-up map is a homeomorphism and Lemma 3.10 gives $h\in{}^{*}I$ (v2, pp. 12, 24–25).
 
 ## Expansion
 
-Express the relative test using the images of the two submodules under each pair of centered arcs, retaining the factor $z$ on the larger image module.
+The relative test in terms of leading coefficients and the implication from $h\in{}^{*}I$ to the test have pages of their own, listed above. What is left is the converse, that the test implies $h\in{}^{*}I$. A good expansion gives pages to:
+
+- the criterion by single arcs for $h\in\overline I$ in the local ring of a variety (Proposition 5.4);
+- arcs that lift to the blow-up of $J=I+(h)$ with a prescribed closed point over $\mathfrak m$ as center;
+- the comparison of proportional leading rows with arcs whose lifts to the blow-up of $I$ have the same center;
+- the elementwise description of weak subintegrality in the Rees algebra (Lemma 3.10 and §2, p. 7).
 
 ## Sources
 
