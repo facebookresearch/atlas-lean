@@ -79,38 +79,6 @@ private theorem normalTail_eq_of_Ioc (k : ℕ) (s : ℕ → ℕ) {q : ℕ} (hkq 
     rw [normalTail_succ, h0, List.replicate_zero, List.nil_append]
     exact ih hsub
 
--- Vanishing multiplicities above `k` leave the multiplicity sum unchanged.
-private theorem sum_Icc_eq_of_Ioc (k : ℕ) (s : ℕ → ℕ) {q : ℕ} (hkq : k ≤ q)
-    (hs : ∀ j ∈ Finset.Ioc k q, s j = 0) :
-    ∑ j ∈ Finset.Icc 1 q, s j = ∑ j ∈ Finset.Icc 1 k, s j := by
-  symm
-  apply Finset.sum_subset (Finset.Icc_subset_Icc le_rfl hkq)
-  intro j hj hnj
-  obtain ⟨hj1, hj2⟩ := Finset.mem_Icc.mp hj
-  have hkj : k < j := by
-    by_contra hcon
-    simp only [not_lt] at hcon
-    exact hnj (Finset.mem_Icc.mpr ⟨hj1, hcon⟩)
-  exact hs j (Finset.mem_Ioc.mpr ⟨hkj, hj2⟩)
-
--- The tail length is the multiplicity sum.
-private theorem length_normalTail (q : ℕ) (s : ℕ → ℕ) :
-    (normalTail q s).length = ∑ j ∈ Finset.Icc 1 q, s j := by
-  induction q with
-  | zero =>
-    simp only [normalTail_eq, List.range_zero, List.reverse_nil, List.flatMap_nil,
-      List.length_nil]
-    rw [Finset.Icc_eq_empty (by omega : ¬ 1 ≤ 0), Finset.sum_empty]
-  | succ q ih =>
-    rw [normalTail_succ, List.length_append, List.length_replicate, ih,
-      Finset.sum_Icc_succ_top (by omega : 1 ≤ q + 1) s]
-    exact Nat.add_comm _ _
-
--- Length of the normal form.
-private theorem length_diagonalNormalForm (q : ℕ) (s : ℕ → ℕ) :
-    (diagonalNormalForm q s).length = q + ∑ j ∈ Finset.Icc 1 q, s j := by
-  rw [diagonalNormalForm_eq, List.length_append, List.length_range', length_normalTail]
-
 -- Values of the normal-form sequence past the staircase, by tail index.
 private theorem diagonalOfList_normalForm_succ (m : ℕ) (s : ℕ → ℕ) (u : ℕ) (hu : m ≤ u) :
     diagonalOfList (diagonalNormalForm m s) (u + 1) = (normalTail m s).getD (u - m) 0 := by
@@ -229,6 +197,33 @@ private theorem diagonalClassOf_eq_diagonalClass (m : ℕ) (hm : 0 < m) (s : ℕ
   rw [← diagonalSequence_maxPartitionOf m hm s]
   rfl
 
+-- Index the product formula by offsets from the last step of the staircase.
+private theorem card_diagonalClassOf_eq_prod_range (m : ℕ) (hm : 0 < m) (s : ℕ → ℕ)
+    (hhead : (normalTail m s).getD 0 0 ≤ m) :
+    (diagonalClassOf (m * (m + 1) / 2 + ∑ j ∈ Finset.Icc 1 m, j * s j)
+        (diagonalOfList (diagonalNormalForm m s))).card =
+      ∏ t ∈ Finset.range (normalTail m s).length,
+        let d (i : ℕ) := diagonalOfList (diagonalNormalForm m s) (m + i)
+        ((d t - d (t + 1)) + (d (t + 1) - d (t + 2)) + 1).choose (d t - d (t + 1) + 1) := by
+  rw [diagonalClassOf_eq_diagonalClass m hm s,
+    card_diagonalClass_eq_prod_choose _ m (diagonalNormalForm m s).length,
+    diagonalSequence_maxPartitionOf, Finset.prod_Ico_eq_prod_range, normalTail, List.length_drop]
+  · rfl
+  all_goals rw [diagonalSequence_maxPartitionOf]
+  · intro j hj
+    obtain ⟨hj1, hj2⟩ := Finset.mem_Icc.mp hj
+    exact diagonalOfList_normalForm_stair m s j hj1 hj2
+  · rw [diagonalOfList_normalForm_succ_self]
+    exact (Nat.lt_succ_of_le hhead).ne
+  · have hlen : 1 ≤ (diagonalNormalForm m s).length := by
+      rw [diagonalNormalForm_eq, List.length_append, List.length_range']
+      exact Nat.le_trans hm (Nat.le_add_right _ _)
+    rw [diagonalOfList, ← Nat.sub_add_cancel hlen, List.getD_cons_succ,
+      List.getD_eq_getElem _ _ (Nat.sub_lt hlen Nat.one_pos)]
+    exact (pos_mem_diagonalNormalForm m s _ (List.getElem_mem _)).ne'
+  · rw [diagonalOfList, List.getD_cons_succ]
+    exact List.getD_eq_default _ _ le_rfl
+
 /-- **Truncating the staircase of a diagonal sequence.** For $m \ge 0$ and a sequence
 $s = (s_1, s_2, \dots)$ of natural numbers, let $d(m, s)$ be the sequence
 $(1, 2, \dots, m, m^{(s_m)}, (m-1)^{(s_{m-1})}, \dots, 1^{(s_1)})$ followed by zeros, where
@@ -245,126 +240,22 @@ public theorem card_diagonalClassOf_truncate (q k : ℕ) (s : ℕ → ℕ) (hk :
         (diagonalOfList (diagonalNormalForm q s))).card =
       (diagonalClassOf (k * (k + 1) / 2 + ∑ j ∈ Finset.Icc 1 k, j * s j)
         (diagonalOfList (diagonalNormalForm k s))).card := by
-  have hq1 : 1 ≤ q := by omega
-  have hqq : 0 < q := by omega
-  have htail : normalTail q s = normalTail k s :=
-    normalTail_eq_of_Ioc k s hkq.le hs
-  have hSsum : ∑ j ∈ Finset.Icc 1 q, s j = ∑ j ∈ Finset.Icc 1 k, s j :=
-    sum_Icc_eq_of_Ioc k s hkq.le hs
-  have hlen_q : (diagonalNormalForm q s).length = q + ∑ j ∈ Finset.Icc 1 k, s j := by
-    rw [length_diagonalNormalForm, hSsum]
-  have hlen_k : (diagonalNormalForm k s).length = k + ∑ j ∈ Finset.Icc 1 k, s j :=
-    length_diagonalNormalForm k s
-  have hdq := diagonalSequence_maxPartitionOf q hqq s
-  have hdk := diagonalSequence_maxPartitionOf k hk s
-  have hstair_q :
-      ∀ j ∈ Finset.Icc 1 q, diagonalSequence (maxPartitionOf q hqq s).parts j = j := by
-    intro j hj
-    obtain ⟨hj1, hj2⟩ := Finset.mem_Icc.mp hj
-    rw [hdq]
-    exact diagonalOfList_normalForm_stair q s j hj1 hj2
-  have hstair_k :
-      ∀ j ∈ Finset.Icc 1 k, diagonalSequence (maxPartitionOf k hk s).parts j = j := by
-    intro j hj
-    obtain ⟨hj1, hj2⟩ := Finset.mem_Icc.mp hj
-    rw [hdk]
-    exact diagonalOfList_normalForm_stair k s j hj1 hj2
-  have hq1v : diagonalOfList (diagonalNormalForm q s) (q + 1) = k := by
-    rw [diagonalOfList_normalForm_succ_self, htail]
-    exact getD_zero_normalTail k s hk (by omega)
-  have hk1v : diagonalOfList (diagonalNormalForm k s) (k + 1) = k := by
-    rw [diagonalOfList_normalForm_succ_self]
-    exact getD_zero_normalTail k s hk (by omega)
-  have hnext_q : diagonalSequence (maxPartitionOf q hqq s).parts (q + 1) ≠ q + 1 := by
-    rw [hdq, hq1v]
-    omega
-  have hnext_k : diagonalSequence (maxPartitionOf k hk s).parts (k + 1) ≠ k + 1 := by
-    rw [hdk, hk1v]
-    omega
-  have hlast_q :
-      diagonalSequence (maxPartitionOf q hqq s).parts (diagonalNormalForm q s).length ≠ 0 := by
-    rw [hdq]
-    unfold diagonalOfList
-    have hL : 1 ≤ (diagonalNormalForm q s).length := by
-      rw [hlen_q]
-      omega
-    obtain ⟨u, hu⟩ := Nat.exists_eq_add_of_le hL
-    rw [hu, Nat.add_comm 1 u, List.getD_cons_succ]
-    have hu' : u < (diagonalNormalForm q s).length := by omega
-    rw [List.getD_eq_getElem _ _ hu']
-    have hmem := List.getElem_mem hu'
-    have hpos := pos_mem_diagonalNormalForm q s _ hmem
-    omega
-  have hlast_k :
-      diagonalSequence (maxPartitionOf k hk s).parts (diagonalNormalForm k s).length ≠ 0 := by
-    rw [hdk]
-    unfold diagonalOfList
-    have hL : 1 ≤ (diagonalNormalForm k s).length := by
-      rw [hlen_k]
-      omega
-    obtain ⟨u, hu⟩ := Nat.exists_eq_add_of_le hL
-    rw [hu, Nat.add_comm 1 u, List.getD_cons_succ]
-    have hu' : u < (diagonalNormalForm k s).length := by omega
-    rw [List.getD_eq_getElem _ _ hu']
-    have hmem := List.getElem_mem hu'
-    have hpos := pos_mem_diagonalNormalForm k s _ hmem
-    omega
-  have hend_q :
-      diagonalSequence (maxPartitionOf q hqq s).parts ((diagonalNormalForm q s).length + 1) =
-        0 := by
-    rw [hdq]
-    unfold diagonalOfList
-    rw [List.getD_cons_succ]
-    exact List.getD_eq_default _ _ le_rfl
-  have hend_k :
-      diagonalSequence (maxPartitionOf k hk s).parts ((diagonalNormalForm k s).length + 1) =
-        0 := by
-    rw [hdk]
-    unfold diagonalOfList
-    rw [List.getD_cons_succ]
-    exact List.getD_eq_default _ _ le_rfl
-  rw [diagonalClassOf_eq_diagonalClass q hqq s, diagonalClassOf_eq_diagonalClass k hk s,
-    card_diagonalClass_eq_prod_choose _ q _ hstair_q hnext_q hlast_q hend_q,
-    card_diagonalClass_eq_prod_choose _ k _ hstair_k hnext_k hlast_k hend_k, hdq, hdk,
-    hlen_q, hlen_k, Finset.prod_Ico_eq_prod_range _ q _,
-    Finset.prod_Ico_eq_prod_range _ k _]
-  have e1 : q + ∑ j ∈ Finset.Icc 1 k, s j - q = ∑ j ∈ Finset.Icc 1 k, s j := by omega
-  have e2 : k + ∑ j ∈ Finset.Icc 1 k, s j - k = ∑ j ∈ Finset.Icc 1 k, s j := by omega
-  rw [e1, e2]
+  have htail := normalTail_eq_of_Ioc k s hkq.le hs
+  have hfirst := getD_zero_normalTail k s hk (by omega)
+  have hhead : (normalTail q s).getD 0 0 ≤ q := by
+    rw [htail, hfirst]
+    exact hkq.le
+  rw [card_diagonalClassOf_eq_prod_range q (hk.trans hkq.le) s hhead,
+    card_diagonalClassOf_eq_prod_range k hk s hfirst.le, htail]
   apply Finset.prod_congr rfl
   intro t _
-  by_cases ht0 : t = 0
-  · subst ht0
-    simp only [Nat.add_zero]
-    have hq2v : diagonalOfList (diagonalNormalForm q s) (q + 2) = k := by
-      rw [diagonalOfList_normalForm_succ_succ, htail]
-      exact getD_one_normalTail k s hk hsk
-    have hk2v : diagonalOfList (diagonalNormalForm k s) (k + 2) = k := by
-      rw [diagonalOfList_normalForm_succ_succ]
-      exact getD_one_normalTail k s hk hsk
-    have hqqv : diagonalOfList (diagonalNormalForm q s) q = q :=
-      diagonalOfList_normalForm_stair q s q hq1 le_rfl
-    have hkkv : diagonalOfList (diagonalNormalForm k s) k = k :=
-      diagonalOfList_normalForm_stair k s k hk le_rfl
-    rw [hqqv, hq1v, hq2v, hkkv, hk1v, hk2v]
-    simp only [Nat.sub_self, Nat.add_zero, Nat.zero_add, Nat.choose_self]
-  · have ht1 : 1 ≤ t := by omega
-    have e1' : diagonalOfList (diagonalNormalForm q s) (q + t) =
-        diagonalOfList (diagonalNormalForm k s) (k + t) := by
-      rw [diagonalOfList_normalForm_add q s t ht1,
-        diagonalOfList_normalForm_add k s t ht1, htail]
-    have e2' : diagonalOfList (diagonalNormalForm q s) (q + t + 1) =
-        diagonalOfList (diagonalNormalForm k s) (k + t + 1) := by
-      have h1 : q + t + 1 = q + (t + 1) := by omega
-      have h2 : k + t + 1 = k + (t + 1) := by omega
-      rw [h1, h2, diagonalOfList_normalForm_add q s (t + 1) (by omega),
-        diagonalOfList_normalForm_add k s (t + 1) (by omega), htail]
-    have e3' : diagonalOfList (diagonalNormalForm q s) (q + t + 2) =
-        diagonalOfList (diagonalNormalForm k s) (k + t + 2) := by
-      have h1 : q + t + 2 = q + (t + 2) := by omega
-      have h2 : k + t + 2 = k + (t + 2) := by omega
-      rw [h1, h2, diagonalOfList_normalForm_add q s (t + 2) (by omega),
-        diagonalOfList_normalForm_add k s (t + 2) (by omega), htail]
-    rw [e1', e2', e3']
+  cases t with
+  | zero =>
+    -- The first two tail entries coincide, so both initial factors are one.
+    simp only [Nat.zero_add, diagonalOfList_normalForm_succ_self,
+      diagonalOfList_normalForm_succ_succ, htail, hfirst, getD_one_normalTail k s hk hsk,
+      Nat.sub_self, Nat.add_zero, Nat.choose_self]
+  | succ t =>
+    simp (disch := omega) only [diagonalOfList_normalForm_add, htail]
 
 end MetaMathlibExt
