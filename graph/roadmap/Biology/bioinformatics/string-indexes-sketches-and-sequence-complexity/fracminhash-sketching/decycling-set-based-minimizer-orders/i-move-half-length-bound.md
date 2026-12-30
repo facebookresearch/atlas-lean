@@ -17,9 +17,16 @@ For $f \in \Sigma^{k-1}$, put $\mathrm{lc}(f)=\{af:a\in\Sigma\}$ and $\mathrm{rc
 - [F-move](../../moves-between-minimum-decycling-sets/f-move.md)
 - [Remaining path length](../../moves-between-minimum-decycling-sets/remaining-path-length.md)
 
-## Expansion
+## Proof depends on
 
-A proof for alphabets with more than two letters, where a valid I-move may add more than one right companion.
+- [A path that avoids a decycling set contains at most one right companion of a word](../../moves-between-minimum-decycling-sets/one-right-companion-on-a-path-avoiding-a-decycling-set.md)
+- [F-moves preserve decycling sets](../../moves-between-minimum-decycling-sets/f-move-2.md), for the finiteness of $L(fM)$
+- [Walks that avoid a decycling set repeat no vertex](../../moves-between-minimum-decycling-sets/injective-of-forall-not-mem.md)
+
+## Related results
+
+- [An I-move over the binary alphabet keeps about half the remaining path length](../../moves-between-minimum-decycling-sets/remaining-path-length-le-two-mul-f-move.md), the case of two letters
+- [How far an I-move can lower the remaining path length](../../moves-between-minimum-decycling-sets/remaining-path-length-le-f-move-of-ncard.md), a bound by the number of added right companions
 
 ## Sources
 
