@@ -16,27 +16,24 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 import MathlibExt.Combinatorics.Graph.FiveColorDrawing
-import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeMemNP
 import Mathlib.Data.Finset.Sort
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Hamiltonian path in 4-regular planar graphs belongs to NP
 
-The proof of `hamiltonianPathFourRegularPlanar_mem_NP` uses one row per vertex. It gives
-the vertex number, its position on the path, its horizontal rank and its insertion time.
-A vertex may attach to earlier neighbors only if they are visible from above. The verifier
-checks this by comparing ranks. Exponentially spaced heights realize any such layout.
+The proof of `hamiltonianPathFourRegularPlanar_mem_NP` uses a table with one row per vertex.
+Row `j` gives the vertex at position `j` of the path, and the horizontal rank and insertion
+time of the vertex `j`. A vertex may attach to earlier neighbors only if they are visible from
+above. The verifier, a test on the decoded instance and table, checks this by comparing ranks.
+Exponentially spaced heights realize any such layout.
 
 Conversely, signed crossings of vertical rays in a planar drawing give an order on the
 exposed vertices. Removing one vertex at a time and reversing the removals gives a layout.
-Since every vertex occurs in the edge list, the table has quadratic encoded size.
+In a well-formed instance every vertex occurs in the edge list. The table that completeness
+builds for a yes-instance therefore has encoded length at most quadratic in that of the instance.
 -/
 
 @[expose] public section Frozen
@@ -867,208 +864,130 @@ private theorem planar_of_layout [Fintype V] (l : Layout G Finset.univ x t) :
 
 end Drawings
 
-open DominatingSetGirthNineHX85K14Free
-open BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.FramedCNF
-open Complexity.KeyTheorems.PHCollapse (polyFromRaw)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
 
-private abbrev Row := ℕ × ℕ × ℕ × ℕ
-private abbrev Input := HamiltonianPathUndirectedInstance × List Row
+/-! ### The verifier -/
 
-private theorem successor {Z : Type} [BitstringEncoding Z] {f : Z → ℕ} (r : Reads f) :
-    Reads (fun z => f z + 1) := by
-  obtain ⟨g, p, q⟩ := r
-  refine ⟨_, (p.comp NormalizeMachine.isPolyTime_normalizeNat).comp polySuccBits, ?_⟩
-  intro s z h
-  have e : Computability.decodeNat (g s) = f z := Option.some.inj (q s z h)
-  change bitDecode (succBits (normalizeNat (g s))) = _
-  rw [normalizeNat_eq_encode_decode, e, succBits_encodeNat]
-  exact bitDecode_bitEncode _
+private abbrev Row := ℕ × ℕ × ℕ
 
-private theorem testImp {Z : Type} [BitstringEncoding Z] {P Q : Z → Prop}
-    (p : Test P) (q : Test Q) : Test (fun z => P z → Q z) := by
-  simpa only [imp_iff_not_or] using p.neg.either q
+-- Row `j` holds the vertex at position `j` of the path, then the horizontal rank and the
+-- insertion time of the vertex `j`.
+private def row (s : List Row) (j : ℕ) : Row := s.getD j (0, 0, 0)
 
-private def Cover (n : ℕ) (s : List Row) : Prop :=
-  (∃ a ∈ s, a.1 = 0) ∧ ∀ a ∈ s, a.1 < n ∧ a.2.1 < n ∧
-    (a.1 + 1 < n → ∃ b ∈ s, b.1 = a.1 + 1)
+private def link (es : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
+  !decide (u = v) && (decide ((u, v) ∈ es) || decide ((v, u) ∈ es))
 
-private theorem testCover : Test (fun z : Input => Cover z.1.1 z.2) := by
-  have n := (readsId (X := Input)).fst.fst
-  have s := (readsId (X := Input)).snd
-  have a := (readsId (X := Input × Row)).snd
-  have b := (readsId (X := (Input × Row) × Row)).snd
-  refine Test.both (s.someEntry (a.fst.eq (readsConst 0))) (s.allEntries ?_)
-  exact (a.fst.lt n.weaken).both ((a.snd.fst.lt n.weaken).both
-    (testImp ((successor a.fst).lt n.weaken)
-      (s.weaken.someEntry (b.fst.eq (successor a.fst).weaken))))
+private def simple (n : ℕ) (es : List (ℕ × ℕ)) : Bool :=
+  decide (0 < n) && decide (es.dedup = es) &&
+    es.all fun e => decide (e.1 < n ∧ e.2 < n) && !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ es)
 
-private def Paths (es : Edges) (s : List Row) : Prop :=
-  ∀ a ∈ s, ∀ b ∈ s, (a.1 ≠ b.1 → a.2.1 ≠ b.2.1 ∧ a.2.2.1 ≠ b.2.2.1 ∧
-    a.2.2.2 ≠ b.2.2.2) ∧ (a.2.1 + 1 = b.2.1 → Link es a.1 b.1)
+-- Rows `a` and `b` differ in every column, unless `a = b`.
+private def distinct (s : List Row) (a b : ℕ) : Bool :=
+  decide (a = b) || !(decide ((row s a).1 = (row s b).1) ||
+    decide ((row s a).2.1 = (row s b).2.1) || decide ((row s a).2.2 = (row s b).2.2))
 
-private theorem testPaths : Test (fun z : Input => Paths z.1.2 z.2) := by
-  have es := (readsId (X := Input)).fst.snd
-  have s := (readsId (X := Input)).snd
-  have a := (readsId (X := Input × Row)).snd
-  have b := (readsId (X := (Input × Row) × Row)).snd
-  refine s.allEntries (s.weaken.allEntries (Test.both ?_ ?_))
-  · exact testImp (a.fst.weaken.eq b.fst).neg ((a.snd.fst.weaken.eq b.snd.fst).neg.both
-      ((a.snd.snd.fst.weaken.eq b.snd.snd.fst).neg.both
-        (a.snd.snd.snd.weaken.eq b.snd.snd.snd).neg))
-  · exact testImp ((successor a.snd.fst).weaken.eq b.snd.fst)
-      (es.weaken.weaken.link a.fst.weaken b.fst)
+-- If `a` is a neighbor of `v` inserted before `v`, and `cd` is an edge straddling `a` with both
+-- ends inserted before `v`, then both ends were inserted before `a`.
+private def clear (es : List (ℕ × ℕ)) (s : List Row) (v a c d : ℕ) : Bool :=
+  !(link es v a && link es c d && decide ((row s a).2.2 < (row s v).2.2 ∧
+      (row s c).2.2 < (row s v).2.2 ∧ (row s d).2.2 < (row s v).2.2) &&
+    (decide ((row s c).2.1 < (row s a).2.1 ∧ (row s a).2.1 < (row s d).2.1) ||
+      decide ((row s d).2.1 < (row s a).2.1 ∧ (row s a).2.1 < (row s c).2.1))) ||
+    decide ((row s c).2.2 < (row s a).2.2 ∧ (row s d).2.2 < (row s a).2.2)
 
-private def Visible (es : Edges) (s : List Row) : Prop :=
-  ∀ v ∈ s, ∀ a ∈ s, ∀ c ∈ s, ∀ d ∈ s, Link es v.1 a.1 → Link es c.1 d.1 →
-    a.2.2.2 < v.2.2.2 → c.2.2.2 < v.2.2.2 → d.2.2.2 < v.2.2.2 →
-    Inside (fun r : Row => r.2.2.1) c a d → c.2.2.2 < a.2.2.2 ∧ d.2.2.2 < a.2.2.2
+private def check (z : HamiltonianPathUndirectedInstance × List Row) : Bool :=
+  simple z.1.1 z.1.2 && decide (z.2.length = z.1.1) && (List.range z.2.length).all fun a =>
+    decide ((row z.2 a).1 < z.1.1 ∧ ((List.range z.2.length).filter (link z.1.2 a)).length = 4) &&
+    (decide (a + 1 = z.2.length) || link z.1.2 (row z.2 a).1 (row z.2 (a + 1)).1) &&
+    (List.range z.2.length).all fun b => distinct z.2 a b &&
+      (List.range z.2.length).all fun c => (List.range z.2.length).all fun d =>
+        clear z.1.2 z.2 a b c d
 
-private abbrev Rows1 := Input × Row
-private abbrev Rows2 := Rows1 × Row
-private abbrev Rows3 := Rows2 × Row
-private abbrev Rows4 := Rows3 × Row
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check simple distinct clear link row
+  fun_prop
 
-private theorem testVisible : Test (fun z : Input => Visible z.1.2 z.2) := by
-  have r := readsId (X := Rows4)
-  have v := r.fst.fst.fst.snd
-  have a := r.fst.fst.snd
-  have c := r.fst.snd
-  have d := r.snd
-  have es := r.fst.fst.fst.fst.fst.snd
-  have s := (readsId (X := Input)).snd
-  have inside := ((c.snd.snd.fst.lt a.snd.snd.fst).both
-    (a.snd.snd.fst.lt d.snd.snd.fst)).either
-    ((d.snd.snd.fst.lt a.snd.snd.fst).both (a.snd.snd.fst.lt c.snd.snd.fst))
-  refine s.allEntries (s.weaken.allEntries (s.weaken.weaken.allEntries
-    (s.weaken.weaken.weaken.allEntries ?_)))
-  exact testImp (es.link v.fst a.fst) (testImp (es.link c.fst d.fst)
-    (testImp (a.snd.snd.snd.lt v.snd.snd.snd) (testImp (c.snd.snd.snd.lt v.snd.snd.snd)
-      (testImp (d.snd.snd.snd.lt v.snd.snd.snd) (testImp inside
-        ((c.snd.snd.snd.lt a.snd.snd.snd).both (d.snd.snd.snd.lt a.snd.snd.snd)))))))
-
-private def Four (es : Edges) (s : List Row) : Prop :=
-  ∀ v ∈ s, ∃ a ∈ s, ∃ b ∈ s, ∃ c ∈ s, ∃ d ∈ s,
-    (a.1 ≠ b.1 ∧ a.1 ≠ c.1 ∧ a.1 ≠ d.1 ∧ b.1 ≠ c.1 ∧ b.1 ≠ d.1 ∧ c.1 ≠ d.1) ∧
-    ∀ w ∈ s, (Link es v.1 w.1 ↔ w.1 = a.1 ∨ w.1 = b.1 ∨ w.1 = c.1 ∨ w.1 = d.1)
-
-private theorem testIff {Z : Type} [BitstringEncoding Z] {P Q : Z → Prop}
-    (p : Test P) (q : Test Q) : Test (fun z => P z ↔ Q z) := by
-  simpa only [iff_iff_implies_and_implies] using (testImp p q).both (testImp q p)
-
-private theorem testFour : Test (fun z : Input => Four z.1.2 z.2) := by
-  have r := readsId (X := Rows4 × Row)
-  have v := r.fst.fst.fst.fst.snd.fst
-  have a := r.fst.fst.fst.snd.fst
-  have b := r.fst.fst.snd.fst
-  have c := r.fst.snd.fst
-  have d := r.snd.fst
-  have es := r.fst.fst.fst.fst.fst.fst.snd
-  have s := (readsId (X := Input)).snd
-  have w := (readsId (X := (Rows4 × Row) × Row)).snd.fst
-  have distinct := (a.eq b).neg.both ((a.eq c).neg.both ((a.eq d).neg.both
-    ((b.eq c).neg.both ((b.eq d).neg.both (c.eq d).neg))))
-  have choices := (w.eq a.weaken).either ((w.eq b.weaken).either
-    ((w.eq c.weaken).either (w.eq d.weaken)))
-  refine s.allEntries (s.weaken.someEntry (s.weaken.weaken.someEntry
-    (s.weaken.weaken.weaken.someEntry (s.weaken.weaken.weaken.weaken.someEntry ?_))))
-  exact distinct.both (r.fst.fst.fst.fst.fst.snd.allEntries
-    (testIff (es.weaken.link v.weaken w) choices))
-
-private def Check (i : HamiltonianPathUndirectedInstance) (s : List Row) : Prop :=
-  HamiltonianPathUndirected.WellFormed i ∧ Cover i.1 s ∧ Paths i.2 s ∧ Visible i.2 s ∧ Four i.2 s
-
-private theorem testCheck : Test (fun z : Input => Check z.1 z.2) := by
-  have i := (readsId (X := Input)).fst
-  exact (((readsConst 0).lt i.fst).both (testSimple i.fst i.snd)).both
-    (testCover.both (testPaths.both (testVisible.both testFour)))
-
-private theorem represented {n : ℕ} {s : List Row} (h : Cover n s) (a : Fin n) :
-    ∃ r ∈ s, r.1 = a.val := by
-  suffices ∀ j, j < n → ∃ r ∈ s, r.1 = j from this a a.isLt
-  intro j
-  induction j with
-  | zero => exact fun _ => h.1
-  | succ j ih =>
-    intro hj
-    obtain ⟨r, hr, he⟩ := ih (by omega)
-    rw [← he]
-    exact (h.2 r hr).2.2 (by omega)
+private theorem simple_iff (i : HamiltonianPathUndirectedInstance) :
+    simple i.1 i.2 = true ↔ HamiltonianPathUndirected.WellFormed i := by
+  simp [simple, HamiltonianPathUndirected.WellFormed, List.dedup_eq_self, and_assoc]
 
 private theorem link_iff {i : HamiltonianPathUndirectedInstance} {a b : Fin i.1} :
-    Link i.2 a.val b.val ↔ (Graph i).Adj a b := by
-  change (a.val ≠ b.val ∧ _) ↔ (a ≠ b ∧ _)
-  simp only [ne_eq, Fin.val_inj]
+    link i.2 a b = true ↔ (Graph i).Adj a b := by
+  simp [link, Graph, Cslib.Complexity.Karp.edgeGraph, Fin.ext_iff]
 
-private theorem path_equiv {i : HamiltonianPathUndirectedInstance}
-    (p : Fin i.1 ≃ Fin i.1) (e : ∀ a b, (p a).val + 1 = (p b).val → (Graph i).Adj a b) :
-    HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i := by
-  refine ⟨List.ofFn p.symm, List.nodup_ofFn.mpr p.symm.injective,
-    List.length_ofFn, ?_, ?_⟩
-  · intro a
-    exact List.mem_ofFn.mpr ⟨p a, p.symm_apply_apply a⟩
-  · intro j hj
-    simp only [List.getElem_ofFn]
-    apply e
-    simp
+open Classical in
+private theorem degree_eq (i : HamiltonianPathUndirectedInstance) (a : Fin i.1) :
+    ((List.range i.1).filter (link i.2 a)).length = (Graph i).degree a := by
+  rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _),
+    ← SimpleGraph.card_neighborFinset_eq_degree, ← Finset.card_map Fin.valEmbedding]
+  congr 1
+  ext b
+  simp only [List.mem_toFinset, List.mem_filter, List.mem_range, Finset.mem_map,
+    SimpleGraph.mem_neighborFinset, Fin.valEmbedding_apply, ← link_iff]
+  exact ⟨fun h => ⟨⟨b, h.1⟩, h.2, rfl⟩, by rintro ⟨c, h, rfl⟩; exact ⟨c.isLt, h⟩⟩
 
-private theorem sound {i : HamiltonianPathUndirectedInstance} {s : List Row} (h : Check i s) :
+private theorem feasible_iff {i : HamiltonianPathUndirectedInstance} :
+    HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i ↔
+      ∃ q : Fin i.1 → Fin i.1, Function.Injective q ∧
+        ∀ j (h : j + 1 < i.1), (Graph i).Adj (q ⟨j, by omega⟩) (q ⟨j + 1, h⟩) := by
+  constructor
+  · rintro ⟨l, nd, len, _, steps⟩
+    exact ⟨fun j => l[j.val]'(by omega), fun j k h => Fin.ext ((nd.getElem_inj_iff).mp h),
+      fun j h => steps j (by omega)⟩
+  · rintro ⟨q, inj, step⟩
+    refine ⟨List.ofFn q, List.nodup_ofFn.mpr inj, List.length_ofFn,
+      fun a => List.mem_ofFn.mpr (Finite.injective_iff_surjective.mp inj a), fun j h => ?_⟩
+    simpa using step j (by simpa using h)
+
+open Classical in
+private theorem check_iff {i : HamiltonianPathUndirectedInstance} {s : List Row}
+    (hs : s.length = i.1) : check (i, s) = true ↔
+      HamiltonianPathUndirected.WellFormed i ∧ (Graph i).IsRegularOfDegree 4 ∧
+      Layout (Graph i) Finset.univ (fun a => (row s a).2.1) (fun a => (row s a).2.2) ∧
+      (∀ a : Fin i.1, (row s a).1 < i.1) ∧
+      (∀ a b : Fin i.1, a ≠ b → (row s a).1 ≠ (row s b).1) ∧
+      ∀ j, j + 1 < i.1 → link i.2 (row s j).1 (row s (j + 1)).1 = true := by
+  have key : check (i, s) = true ↔ simple i.1 i.2 = true ∧ ∀ a : Fin i.1,
+      ((row s a).1 < i.1 ∧ ((List.range i.1).filter (link i.2 a)).length = 4) ∧
+      (a.val + 1 = i.1 ∨ link i.2 (row s a).1 (row s (a + 1)).1 = true) ∧
+      ∀ b : Fin i.1, distinct s a b = true ∧ ∀ c d : Fin i.1, clear i.2 s a b c d = true := by
+    simp [check, hs, Fin.forall_iff, and_assoc]
+  have dis (a b : Fin i.1) : distinct s a b = true ↔ (a ≠ b → (row s a).1 ≠ (row s b).1 ∧
+      (row s a).2.1 ≠ (row s b).2.1 ∧ (row s a).2.2 ≠ (row s b).2.2) := by
+    simp [distinct, Fin.ext_iff, or_iff_not_imp_left, and_assoc]
+  have vis (v a c d : Fin i.1) : clear i.2 s v a c d = true ↔ ((Graph i).Adj v a →
+      (Graph i).Adj c d → (row s a).2.2 < (row s v).2.2 → (row s c).2.2 < (row s v).2.2 →
+      (row s d).2.2 < (row s v).2.2 → Inside (fun e : Fin i.1 => (row s e).2.1) c a d →
+      (row s c).2.2 < (row s a).2.2 ∧ (row s d).2.2 < (row s a).2.2) := by
+    rw [← link_iff, ← link_iff]
+    simp only [clear, Inside, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
+      Bool.and_eq_true, decide_eq_true_eq]
+    tauto
+  simp only [key, simple_iff, degree_eq, dis, vis]
+  constructor
+  · rintro ⟨wf, h⟩
+    exact ⟨wf, fun a => (h a).1.2, ⟨fun a _ b _ ne => (((h a).2.2 b).1 ne).2,
+      fun v _ a _ c _ d _ => ((h v).2.2 a).2 c d⟩, fun a => (h a).1.1,
+      fun a b ne => (((h a).2.2 b).1 ne).1,
+      fun j hj => (h ⟨j, by omega⟩).2.1.resolve_left hj.ne⟩
+  · rintro ⟨wf, reg, l, lt, inj, step⟩
+    exact ⟨wf, fun a => ⟨⟨lt a, reg a⟩, or_iff_not_imp_left.mpr fun ne => step a (by omega),
+      fun b => ⟨fun ne => ⟨inj a b ne, l.inj a (Finset.mem_univ _) b (Finset.mem_univ _) ne⟩,
+        fun c d => l.clear a (Finset.mem_univ _) b (Finset.mem_univ _) c (Finset.mem_univ _)
+          d (Finset.mem_univ _)⟩⟩⟩
+
+private theorem sound {i : HamiltonianPathUndirectedInstance} {s : List Row}
+    (h : check (i, s) = true) :
     WellFormed i ∧ HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i := by
-  classical
-  obtain ⟨wf, cov, paths, vis, four⟩ := h
-  choose r mem val using represented cov
-  let p (a : Fin i.1) : Fin i.1 := ⟨(r a).2.1, (cov.2 _ (mem a)).2.1⟩
-  have distinct (a b : Fin i.1) (ne : a ≠ b) :=
-    (paths _ (mem a) _ (mem b)).1 (by rw [val, val]; exact Fin.val_ne_of_ne ne)
-  have inj : Function.Injective p := by
-    intro a b eq
-    by_contra ne
-    exact (distinct a b ne).1 (congrArg Fin.val eq)
-  have adj (a b : Fin i.1) : Link i.2 (r a).1 (r b).1 ↔ (Graph i).Adj a b := by
-    rw [val, val]
-    exact link_iff
-  refine ⟨⟨wf, ?_, ?_⟩, path_equiv (Equiv.ofBijective p
-    (Finite.injective_iff_bijective.mp inj)) ?_⟩
-  · apply planar_of_layout (x := fun a => (r a).2.2.1) (t := fun a => (r a).2.2.2)
-    constructor
-    · exact fun a _ b _ ne => (distinct a b ne).2
-    · intro v _ a _ c _ d _ va cd
-      exact vis _ (mem v) _ (mem a) _ (mem c) _ (mem d) ((adj v a).mpr va) ((adj c d).mpr cd)
-  · intro v
-    obtain ⟨a, ha, b, hb, c, hc, d, hd, ⟨ab, ac, ad, bc, bd, cd⟩, all⟩ := four _ (mem v)
-    let key (a : Row) (ha : a ∈ s) : Fin i.1 := ⟨a.1, (cov.2 a ha).1⟩
-    rw [← SimpleGraph.card_neighborFinset_eq_degree]
-    refine Finset.card_eq_four.mpr ⟨key a ha, key b hb, key c hc, key d hd,
-      fun e => ab (congrArg Fin.val e), fun e => ac (congrArg Fin.val e),
-      fun e => ad (congrArg Fin.val e), fun e => bc (congrArg Fin.val e),
-      fun e => bd (congrArg Fin.val e), fun e => cd (congrArg Fin.val e), ?_⟩
-    ext w
-    rw [SimpleGraph.mem_neighborFinset, ← adj, all _ (mem w), val]
-    simp only [Finset.mem_insert, Finset.mem_singleton, ← Fin.val_inj]
-    rfl
-  · exact fun a b e => (adj a b).mp ((paths _ (mem a) _ (mem b)).2 e)
-
-private theorem numbering {i : HamiltonianPathUndirectedInstance}
-    (h : HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i) :
-    ∃ p : Fin i.1 ≃ Fin i.1, ∀ a b, (p a).val + 1 = (p b).val → (Graph i).Adj a b := by
-  classical
-  obtain ⟨l, nd, len, _, steps⟩ := h
-  let f (j : Fin i.1) := l.get (j.cast len.symm)
-  have inj : Function.Injective f := by
-    intro j k eq
-    exact Fin.ext (congrArg (@Fin.val l.length) (nd.injective_get eq))
-  let e := Equiv.ofBijective f (Finite.injective_iff_bijective.mp inj)
-  refine ⟨e.symm, ?_⟩
-  intro a b
-  obtain ⟨j, rfl⟩ := e.surjective a
-  obtain ⟨k, rfl⟩ := e.surjective b
-  simp only [Equiv.symm_apply_apply]
-  intro eq
-  have lt : j.val + 1 < l.length := by omega
-  have ek : k = ⟨j.val + 1, eq.symm ▸ k.isLt⟩ := Fin.ext eq.symm
-  rw [ek]
-  exact steps j.val lt
+  have hs : s.length = i.1 := by
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.1.2
+  obtain ⟨wf, reg, l, lt, inj, step⟩ := (check_iff hs).mp h
+  refine ⟨⟨wf, planar_of_layout l, reg⟩, feasible_iff.mpr ⟨fun a => ⟨_, lt a⟩, fun a b e => ?_,
+    fun j h => link_iff.mp (step j h)⟩⟩
+  by_contra ne
+  exact inj a b ne (congrArg Fin.val e)
 
 private theorem compress {n : ℕ} (q : Fin n → ℕ) :
     ∃ r : Fin n → ℕ, (∀ a, r a < n) ∧ ∀ a b, r a < r b ↔ q a < q b := by
@@ -1095,153 +1014,73 @@ private theorem smallLayout {n : ℕ} [Nonempty (Fin n)] {G : SimpleGraph (Fin n
   · simp only [Inside, yr, ur]
     exact l.clear
 
-private theorem certificate {i : HamiltonianPathUndirectedInstance}
+private theorem complete {i : HamiltonianPathUndirectedInstance}
     (wf : WellFormed i) (feas : HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i) :
-    ∃ s, Check i s ∧ s.length = i.1 ∧ ∀ r ∈ s,
-      r.1 < i.1 ∧ r.2.1 < i.1 ∧ r.2.2.1 < i.1 ∧ r.2.2.2 < i.1 := by
-  classical
-  let z : Fin i.1 := ⟨0, wf.1.1⟩
-  have instLocalAuto2 : Nonempty (Fin i.1) := ⟨z⟩
+    ∃ s, check (i, s) = true ∧ (bitEncode s).length ≤ i.1 * (10 * i.1 + 5) := by
+  have : Nonempty (Fin i.1) := ⟨⟨0, wf.1.1⟩⟩
   obtain ⟨x, t, l, bound⟩ := smallLayout wf.2.1
-  obtain ⟨p, step⟩ := numbering feas
-  let r (a : Fin i.1) : Row := (a.val, (p a).val, x a, t a)
-  let s := List.ofFn r
-  have mem (a : Fin i.1) : r a ∈ s := List.mem_ofFn.mpr ⟨a, rfl⟩
-  have rows (u : Row) (hu : u ∈ s) : ∃ a, r a = u := List.mem_ofFn.mp hu
-  have adj (a b : Fin i.1) : Link i.2 (r a).1 (r b).1 ↔ (Graph i).Adj a b := link_iff
-  refine ⟨s, ⟨wf.1, ⟨⟨_, mem z, rfl⟩, ?_⟩, ?_, ?_, ?_⟩, List.length_ofFn, ?_⟩
-  · intro u hu
-    obtain ⟨a, rfl⟩ := rows u hu
-    exact ⟨a.isLt, (p a).isLt, fun h => ⟨_, mem ⟨a.val + 1, h⟩, rfl⟩⟩
-  · intro u hu v hv
-    obtain ⟨a, rfl⟩ := rows u hu
-    obtain ⟨b, rfl⟩ := rows v hv
-    refine ⟨fun ne => ?_, fun h => (adj a b).mpr (step a b h)⟩
-    have ab : a ≠ b := fun e => ne (congrArg Fin.val e)
-    exact ⟨Fin.val_ne_of_ne (p.injective.ne ab),
-      l.inj a (Finset.mem_univ _) b (Finset.mem_univ _) ab⟩
-  · intro u hu w hw y hy q hq
-    obtain ⟨v, rfl⟩ := rows u hu
-    obtain ⟨a, rfl⟩ := rows w hw
-    obtain ⟨c, rfl⟩ := rows y hy
-    obtain ⟨d, rfl⟩ := rows q hq
-    rw [adj, adj]
-    exact l.clear v (Finset.mem_univ _) a (Finset.mem_univ _) c (Finset.mem_univ _)
-      d (Finset.mem_univ _)
-  · intro u hu
-    obtain ⟨v, rfl⟩ := rows u hu
-    have card := wf.2.2 v
-    rw [← SimpleGraph.card_neighborFinset_eq_degree] at card
-    obtain ⟨a, b, c, d, ab, ac, ad, bc, bd, cd, eq⟩ := Finset.card_eq_four.mp card
-    refine ⟨_, mem a, _, mem b, _, mem c, _, mem d, ⟨Fin.val_ne_of_ne ab,
-      Fin.val_ne_of_ne ac, Fin.val_ne_of_ne ad, Fin.val_ne_of_ne bc, Fin.val_ne_of_ne bd,
-      Fin.val_ne_of_ne cd⟩, ?_⟩
-    intro y hy
-    obtain ⟨w, rfl⟩ := rows y hy
-    rw [adj, ← SimpleGraph.mem_neighborFinset, eq]
-    simp [r, Fin.val_inj]
-  · intro u hu
-    obtain ⟨a, rfl⟩ := rows u hu
-    exact ⟨a.isLt, (p a).isLt, bound a⟩
-
-private theorem rowBound {s : List Row} {n : ℕ}
-    (h : ∀ r ∈ s, r.1 < n ∧ r.2.1 < n ∧ r.2.2.1 < n ∧ r.2.2.2 < n) :
-    (bitEncode s).length ≤ s.length * (14 * n + 7) := by
-  have small (a : ℕ) (ha : a < n) : a.size ≤ n :=
-    Nat.size_le.mpr (ha.trans (Nat.lt_two_pow_self))
-  induction s with
-  | nil => simp only [List.length_nil, Nat.zero_mul]; exact le_rfl
-  | cons a s ih =>
-    obtain ⟨u, v, w, z⟩ := a
-    obtain ⟨hu, hv, hw, hz⟩ := h _ List.mem_cons_self
-    have := small u hu
-    have := small v hv
-    have := small w hw
-    have := small z hz
-    have rest := ih (fun r hr => h r (List.mem_cons_of_mem _ hr))
-    change (delimit (bitEncode (u, v, w, z)) ++ bitEncode s).length ≤ _
-    simp only [PolyRaw.encode_pair, List.length_append, length_delimit,
-      BinaryNatEncoding.length_bitEncode, List.length_cons]
-    rw [Nat.add_mul s.length 1, one_mul]
+  obtain ⟨q, inj, step⟩ := feasible_iff.mp feas
+  let r (a : Fin i.1) : Row := (q a, x a, t a)
+  have hr (a : Fin i.1) : row (List.ofFn r) a = r a := by simp [row]
+  refine ⟨List.ofFn r, (check_iff List.length_ofFn).mpr ⟨wf.1, wf.2.2, ?_, fun a => ?_,
+    fun a b ne => ?_, fun j h => ?_⟩, ?_⟩
+  · simpa only [hr] using l
+  · exact hr a ▸ (q a).isLt
+  · simpa only [hr] using Fin.val_ne_of_ne (inj.ne ne)
+  · rw [hr ⟨j, by omega⟩, hr ⟨j + 1, h⟩]
+    exact link_iff.mpr (step j h)
+  · refine (PolyRaw.length_encode_list_le _ (5 * i.1 + 2) fun u hu => ?_).trans (by
+      rw [List.length_ofFn]; exact Nat.mul_le_mul_left _ (by omega))
+    obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hu
+    have size {k : ℕ} (hk : k < i.1) : k.size ≤ i.1 :=
+      Nat.size_le.mpr (hk.trans Nat.lt_two_pow_self)
+    have := size (q a).isLt
+    have := size (bound a).1
+    have := size (bound a).2
+    simp only [r, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
 
-private theorem sizeBound {i : HamiltonianPathUndirectedInstance} {x : Bits}
-    (hx : bitDecode x = some i) (wf : WellFormed i) : i.1 ≤ 2 * x.length := by
+private theorem size_bound {i : HamiltonianPathUndirectedInstance} (wf : WellFormed i) :
+    i.1 ≤ 2 * (bitEncode i).length := by
   classical
-  let ends := i.2.map Prod.fst ++ i.2.map Prod.snd
-  have sub : List.range i.1 ⊆ ends := by
+  have sub : List.range i.1 ⊆ i.2.map Prod.fst ++ i.2.map Prod.snd := by
     intro j hj
-    let v : Fin i.1 := ⟨j, List.mem_range.mp hj⟩
-    have card := wf.2.2 v
-    rw [← SimpleGraph.card_neighborFinset_eq_degree] at card
-    obtain ⟨w, hw⟩ := Finset.card_pos.mp (show 0 < ((Graph i).neighborFinset v).card by omega)
-    rw [SimpleGraph.mem_neighborFinset] at hw
-    have e := (link_iff (i := i)).mpr hw
-    apply List.mem_append.mpr
-    rcases e.2 with he | he
-    · exact .inl (List.mem_map.mpr ⟨_, he, rfl⟩)
-    · exact .inr (List.mem_map.mpr ⟨_, he, rfl⟩)
+    have card := wf.2.2 ⟨j, List.mem_range.mp hj⟩
+    obtain ⟨w, hw⟩ := (SimpleGraph.degree_pos_iff_exists_adj _ _).mp (card.symm ▸ four_pos)
+    have e := link_iff.mpr hw
+    simp only [link, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at e
+    exact List.mem_append.mpr (e.2.imp (List.mem_map_of_mem (f := Prod.fst))
+      (List.mem_map_of_mem (f := Prod.snd)))
   have hn := List.nodup_range.length_le_of_subset sub
-  have he : i.2.length ≤ x.length := decoded_snd_list_length_le hx
-  simp only [ends, List.length_range, List.length_append, List.length_map] at hn
+  have he := PolyRaw.length_le_encode_list i.2
+  have := PolyRaw.length_encode_snd_le i
+  simp only [List.length_range, List.length_append, List.length_map] at hn
   omega
-
-private def run (f : Bits → Bool) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := HamiltonianPathUndirectedInstance) q.1).isSome &&
-    (bitDecode (α := List Row) q.2).isSome && f (delimit q.1 ++ q.2)
-
-private theorem polyRun {f : Bits → Bool} (hf : IsPolyTime f) : IsPolyTime (run f) := by
-  have unpack : IsPolyTime unframeBits := polyBlocks [] (fun b => [b]) (fun _ => [])
-  have left := polyFirstFrame.comp unpack
-  have right := polyAfterFrame.comp unpack
-  have nat := polyDecodable_nat
-  have pair := polyDecodable_prod nat nat
-  have graph := polyDecodable_prod nat (polyDecodable_list pair)
-  have table := polyDecodable_list (polyDecodable_prod nat (polyDecodable_prod nat pair))
-  have guards := IsPolyTime.combine Bool.and (graph _ left) (table _ right)
-  apply polyFromRaw (IsPolyTime.combine Bool.and guards ((polyPack left right).comp hf))
-  rintro ⟨x, w⟩
-  simp only [run, PolyRaw.encode_pair, Function.comp_apply, firstFrame_delimit,
-    afterFrame_delimit, unframeBits_encode]
-
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq) in
-private theorem packed {x w : Bits} {i : HamiltonianPathUndirectedInstance} {s : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some s) :
-    bitDecode (delimit x ++ w) = some (i, s) := by
-  rw [bitDecode_prod_eq, undelimit_delimit]
-  simp [hx, hw]
 
 /-- **HAMILTONIAN PATH on 4-regular planar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianPathFourRegularPlanar_mem_NP :
     hamiltonianPathFourRegularPlanarDec ∈ Cslib.Complexity.NP
     := by
-  obtain ⟨f, hf, correct⟩ := testCheck
-  refine ⟨Polynomial.C 56 * (Polynomial.X + 1) ^ 2, run f, polyRun hf, ?_⟩
-  intro x
-  cases hx : bitDecode (α := HamiltonianPathUndirectedInstance) x with
-  | none => simp [hamiltonianPathFourRegularPlanarDec, run, hx]
-  | some i =>
-    simp only [hamiltonianPathFourRegularPlanarDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨wf, feas⟩
-      obtain ⟨s, hs, len, bounds⟩ := certificate wf feas
-      refine ⟨bitEncode s, ?_, ?_⟩
-      · have sz := sizeBound hx wf
-        apply (rowBound bounds).trans
-        rw [len]
-        simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-          Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        nlinarith [Nat.mul_self_le_mul_self sz]
-      · have ok := (correct _ _ (packed hx (bitDecode_bitEncode s))).mpr hs
-        simp only [run, hx, bitDecode_bitEncode, ok, Option.isSome_some, Bool.and_self]
-    · rintro ⟨w, _, accept⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [run, hw] at accept
-      | some s =>
-        apply sound (s := s)
-        apply (correct _ _ (packed hx hw)).mp
-        simp only [run, Bool.and_eq_true] at accept
-        exact accept.2
+  have cn := polyCanonical_nat
+  have dn := FrameLoop.polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cn)))
+    (FrameLoop.polyDecodable_prod dn
+      (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_prod dn dn)))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn)))
+    (FrameLoop.polyDecodable_list
+      (FrameLoop.polyDecodable_prod dn (FrameLoop.polyDecodable_prod dn dn)))
+    (P := fun i => WellFormed i ∧ HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible i)
+    (fun x => ?_) polyRaw_check (fun _ _ => sound)
+    (Polynomial.C 10 * Polynomial.X * (Polynomial.C 4 * Polynomial.X + 1)) fun i h => ?_
+  · cases hx : bitDecode (α := HamiltonianPathUndirectedInstance) x <;>
+      simp [hamiltonianPathFourRegularPlanarDec, hx]
+  · obtain ⟨s, hs, len⟩ := complete h.1 h.2
+    refine ⟨s, hs, len.trans ?_⟩
+    have := size_bound h.1
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add, Polynomial.eval_X,
+      Polynomial.eval_one]
+    nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathFourRegularPlanar
