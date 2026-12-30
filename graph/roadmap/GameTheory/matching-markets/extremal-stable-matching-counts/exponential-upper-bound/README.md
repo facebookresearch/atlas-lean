@@ -15,6 +15,7 @@ counts both sides, not just one.
 - [An exponential upper bound for the maximum number of stable matchings](exponential-bound-for-the-maximum-count.md)
 - [Mixing poset](mixing-poset.md)
 - [Exponential bound on the downsets of a mixing poset](downset-count-of-a-mixing-poset.md)
+- [Large mixing posets have an element with many elements above and below it](critical-elements-of-mixing-posets.md)
 - [Stable matching counts as downset counts](stable-matching-count-as-a-downset-count.md)
 - [Rotations and the rotation poset of a preference profile](rotations-and-the-rotation-poset.md)
 - [A couple belongs to at most one rotation](a-pair-lies-in-at-most-one-rotation.md)
