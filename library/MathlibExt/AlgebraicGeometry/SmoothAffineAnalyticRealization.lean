@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import MathlibExt.AlgebraicGeometry.AnalyticRealization
 import Mathlib.Analysis.Analytic.Polynomial
@@ -14,11 +15,12 @@ import Mathlib.Analysis.Calculus.ImplicitContDiff
 import MathlibExt.Analysis.Calculus.MvPolynomial
 
 /-!
-# Holomorphic charts for smooth affine complex schemes
+# Holomorphic charts for smooth complex schemes
 
-For an affine scheme over `ℂ` smooth of fixed relative dimension `d`, the complex points form a
+For a scheme over `ℂ` smooth of fixed relative dimension `d`, the complex points form a
 `d`-dimensional complex manifold in their fixed topology. The map from regular to holomorphic
-functions sends each section to its pointwise evaluation.
+functions sends each section to its pointwise evaluation. The construction is local on affine
+opens, so the proper case uses only smoothness.
 
 ## References
 
@@ -414,12 +416,12 @@ private structure Patch (X : ComplexScheme) (d : ℕ) where
   chart : OpenPartialHomeomorph (ComplexPoints X.hom) (CoordinateSpace d)
   forward (f : CoordinateSpace d → ComplexPoints X.hom) (y : CoordinateSpace d)
     (hc : ContinuousAt f y) (hx : f y ∈ chart.source)
-    (h : ∀ a : Γ(X.left, ⊤), AnalyticAt ℂ (sample a ∘ f) y) :
+    (h : ∀ (V : X.left.Opens) (a : Γ(X.left, V)), (f y).Mem V → AnalyticAt ℂ (sample a ∘ f) y) :
     AnalyticAt ℂ (chart ∘ f) y
   backward (y : CoordinateSpace d) (hy : y ∈ chart.target) (V : X.left.Opens) (a : Γ(X.left, V))
     (hx : (chart.symm y).Mem V) : AnalyticAt ℂ (sample a ∘ chart.symm) y
 
-private theorem patchOfAffine [IsAffine X.left] {d : ℕ} {ι σ : Type}
+private theorem patchOfAffine {d : ℕ} {ι σ : Type}
     [Finite ι] [Finite σ]
     (hU : IsAffineOpen U) (P : Algebra.SubmersivePresentation ℂ Γ(X.left, U) ι σ)
     (hP : P.dimension = d) (p : OpenPts X U) : ∃ C : Patch X d, p.1 ∈ C.chart.source := by
@@ -453,8 +455,7 @@ private theorem patchOfAffine [IsAffine X.left] {d : ℕ} {ι σ : Type}
   · intro f y hc hx h
     have hv := hsrc hx
     have hcoord : AnalyticAt ℂ (fun t i => sample (P.val i) (f t)) y :=
-      analyticAt_pi_iff.mpr fun i =>
-      analyticOfAffine (isAffineOpen_top _) f hc (ComplexPoints.mem_top _) h (P.val i) hv
+      analyticAt_pi_iff.mpr fun i => h U (P.val i) hv
     apply ((g.analyticAt _).comp hcoord).congr
     filter_upwards [hc ((ComplexPoints.isOpen_setOf_mem U).mem_nhds hv)] with t ht
     let q : OpenPts X U := ⟨f t, ht⟩
@@ -475,7 +476,7 @@ private theorem patchOfAffine [IsAffine X.left] {d : ℕ} {ι σ : Type}
     rw [ei, sample_eq _ _ (modelPoint hU P.toPresentation (c.symm t)).2]
     exact (modelPoint_eval hU P.toPresentation (c.symm t) s).symm
 
-private theorem existsPatch (X : ComplexScheme) (d : ℕ) [IsAffine X.left]
+private theorem existsPatch (X : ComplexScheme) (d : ℕ)
     [SmoothOfRelativeDimension d X.hom] (p : ComplexPoints X.hom) :
     ∃ C : Patch X d, p ∈ C.chart.source := by
   obtain ⟨U, hU, hx, h⟩ := affineAt p d
@@ -483,7 +484,7 @@ private theorem existsPatch (X : ComplexScheme) (d : ℕ) [IsAffine X.left]
   exact patchOfAffine hU P hP ⟨p, hx⟩
 
 section Assembly
-variable (X : ComplexScheme) (d : ℕ) [IsAffine X.left] [SmoothOfRelativeDimension d X.hom]
+variable (X : ComplexScheme) (d : ℕ) [SmoothOfRelativeDimension d X.hom]
 
 private def chosenPatch (x : ComplexPoints X.hom) := (existsPatch X d x).choose
 
@@ -509,7 +510,7 @@ private def chosenPatch (x : ComplexPoints X.hom) := (existsPatch X d x).choose
     intro z hz
     have hz' : z ∈ a.chart.target ∧ a.chart.symm z ∈ b.chart.source := hz
     exact (b.forward a.chart.symm z (a.chart.symm.continuousAt hz'.1) hz'.2
-      (fun s => a.backward z hz'.1 ⊤ s (ComplexPoints.mem_top _))).contDiffAt
+      (a.backward z hz'.1)).contDiffAt
 
 private local instance manifoldInstance : AnalyticManifold X d := realization X d
 
@@ -572,3 +573,17 @@ public def smoothAffineAnalyticRealization
   ⟨realization X d, evaluationMap X d⟩
 
 end WantedExt.AlgebraicGeometry.AffineAnalyticCartanBWanted
+
+namespace WantedExt.AlgebraicGeometry.CoherentHypercohomologyGAGAWanted
+
+open AffineAnalyticCartanBWanted
+
+/-- Construct the pointwise normalized analytic realization for a smooth proper
+scheme; the carrier and holomorphic sheaf are fixed in MathlibExt. -/
+public def smoothProperAnalyticRealization
+    (X : ComplexScheme) (d : ℕ)
+    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] :
+    Σ a : AnalyticManifold X d, @RegularFunctions X d a :=
+  ⟨realization X d, evaluationMap X d⟩
+
+end WantedExt.AlgebraicGeometry.CoherentHypercohomologyGAGAWanted

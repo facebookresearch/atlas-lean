@@ -36,13 +36,6 @@ namespace WantedExt.AlgebraicGeometry.CoherentHypercohomologyGAGAWanted
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.AnalyticRealization
 
-/-- Construct the pointwise normalized analytic realization for a smooth proper
-scheme; the carrier and holomorphic sheaf are fixed in MathlibExt. -/
-public def_wanted smoothProperAnalyticRealization
-    (X : ComplexScheme) (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] :
-    Σ a : AnalyticManifold X d, @RegularFunctions X d a
-
 /-- Exactness of analytification: let $X$ be a scheme over $\mathbb{C}$ that is smooth of relative
 dimension $d$ and proper, with a chosen complex manifold structure of dimension $d$ on its complex
 points for which regular functions are holomorphic (`AnalyticManifold X d`, `RegularFunctions X d`).

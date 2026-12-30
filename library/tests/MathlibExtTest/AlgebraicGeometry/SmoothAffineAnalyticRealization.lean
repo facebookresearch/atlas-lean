@@ -13,11 +13,11 @@ import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Geometry.Manifold.Instances.RiemannSphere
 
 /-!
-# Tests for smooth affine analytification
+# Tests for smooth affine and proper analytification
 
-For an affine complex scheme smooth of fixed relative dimension `d`, test regular-function
-evaluation on each scheme open. On the zero-dimensional base test the atlas, and on the affine
-line test the overlap of the algebraic coordinate and its reciprocal on the punctured line.
+For a smooth affine or proper complex scheme of relative dimension `d`, test evaluation on each
+scheme open. On the zero-dimensional base test the atlas, and on the affine line test the
+overlap of the algebraic coordinate and its reciprocal on the punctured line.
 -/
 
 noncomputable section
@@ -43,6 +43,22 @@ example (X : ComplexScheme) (d : ℕ) [IsAffine X.left] [SmoothOfRelativeDimensi
     (show C^∞⟮𝓘(ℂ, CoordinateSpace d), analyticOpen X U; 𝓘(ℂ), ℂ⟯ from
       data.2.regularMap.app (op U) g) p = ComplexPoints.eval g p.1 (mem_analyticOpen.mp p.2) :=
   (smoothAffineAnalyticRealization X d).2.regularMap_eval U g p
+
+open WantedExt.AlgebraicGeometry.CoherentHypercohomologyGAGAWanted
+
+example : AnalyticManifold base 0 := by
+  let smooth : SmoothOfRelativeDimension 0 base.hom :=
+    inferInstanceAs (SmoothOfRelativeDimension 0 (𝟙 (Spec (.of ℂ))))
+  let proper : IsProper base.hom := inferInstanceAs (IsProper (𝟙 (Spec (.of ℂ))))
+  exact (smoothProperAnalyticRealization base 0).1
+
+example (X : ComplexScheme) (d : ℕ) [SmoothOfRelativeDimension d X.hom] [IsProper X.hom]
+    (U : X.left.Opens) (g : Γ(X.left, U)) (p : analyticOpen X U) :
+    let data := smoothProperAnalyticRealization X d
+    letI _atlas : AnalyticManifold X d := data.1
+    (show C^∞⟮𝓘(ℂ, CoordinateSpace d), analyticOpen X U; 𝓘(ℂ), ℂ⟯ from
+      data.2.regularMap.app (op U) g) p = ComplexPoints.eval g p.1 (mem_analyticOpen.mp p.2) :=
+  (smoothProperAnalyticRealization X d).2.regularMap_eval U g p
 
 open scoped AlgebraicGeometry
 
