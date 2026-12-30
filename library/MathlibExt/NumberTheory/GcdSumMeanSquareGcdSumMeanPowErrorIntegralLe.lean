@@ -16,13 +16,13 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanSquare
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.MellinInversion
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.Deriv
+import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.TaylorRemainder
 import MathlibExt.Analysis.Complex.RectilinearCycle
 import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanPow
@@ -57,120 +57,95 @@ private lemma continuous_verticalPoint (σ : ℝ) : Continuous (verticalPoint σ
   unfold verticalPoint
   fun_prop
 
+-- The point `x + it` is not the pole of zeta when `1 ≤ |t|`.
+private lemma verticalPoint_ne_one (x : ℝ) {t : ℝ} (ht : 1 ≤ |t|) : verticalPoint x t ≠ 1 := by
+  intro h
+  have h' : t = 0 := by simpa using congrArg im h
+  norm_num [h'] at ht
+
+-- For `0 ≤ x ≤ b`, `1 ≤ |t|` and `‖c‖ ≤ 1`, the norm of `x + it + c` is at most
+-- `(b + 2) * |t|`.
+private lemma norm_verticalPoint_add_le {x b t : ℝ} (hx : 0 ≤ x) (hxb : x ≤ b) (ht : 1 ≤ |t|)
+    {c : ℂ} (hc : ‖c‖ ≤ 1) : ‖verticalPoint x t + c‖ ≤ (b + 2) * |t| := by
+  have h := norm_le_abs_re_add_abs_im (verticalPoint x t)
+  rw [verticalPoint_re, verticalPoint_im, abs_of_nonneg hx] at h
+  nlinarith [norm_add_le (verticalPoint x t) c, mul_nonneg (hx.trans hxb) (sub_nonneg.mpr ht)]
+
+-- The denominator `s * (s + 1)` of the Mellin kernel is nonzero when `0 < s.re`.
+private lemma mul_add_one_ne_zero {s : ℂ} (hs : 0 < s.re) : s * (s + 1) ≠ 0 :=
+  mul_ne_zero (ne_zero_of_re_pos hs) (ne_zero_of_re_pos (by simp; linarith))
+
+private lemma norm_pole_kernel (s : ℂ) (hs : 0 < |s.im|) :
+    ‖(s * (s + 1))⁻¹‖ ≤ |s.im| ^ (-2 : ℝ) := by
+  rw [norm_inv, norm_mul, Real.rpow_neg (abs_nonneg _), Real.rpow_two]
+  apply inv_anti₀ (by positivity)
+  have h := abs_im_le_norm (s + 1)
+  rw [add_im, one_im, add_zero] at h
+  rw [sq]
+  exact mul_le_mul (abs_im_le_norm _) h (abs_nonneg _) (norm_nonneg _)
+
 private lemma integrable_of_vertical_bound {f : ℝ → ℂ} (hf : Continuous f) {p C T : ℝ}
     (hp : p < -1) (h : ∀ t, T ≤ |t| → ‖f t‖ ≤ C * |t| ^ p) : Integrable f := by
-  set R := max T 1
-  have hR : 0 < R := zero_lt_one.trans_le (le_max_right _ _)
   have hr : Integrable (fun t : ℝ => ((1 + ‖t‖ ^ 2) : ℝ) ^ (p / 2)) := by
     have hdim : (Module.finrank ℝ ℝ : ℝ) < -p := by simpa using (neg_lt_neg hp)
     simpa only [neg_neg] using integrable_rpow_neg_one_add_norm_sq hdim
-  obtain ⟨B, hB⟩ := (isCompact_Icc (a := -R) (b := R)).exists_bound_of_continuousOn
-    hf.continuousOn
-  set D := max (max C 0 * (2 : ℝ) ^ (-(p / 2))) (max B 0 * (1 + R ^ 2) ^ (-(p / 2)))
-  refine (hr.const_mul D).mono' hf.aestronglyMeasurable (ae_of_all _ fun t => ?_)
-  change ‖f t‖ ≤ D * (1 + ‖t‖ ^ 2) ^ (p / 2)
-  rw [Real.norm_eq_abs]
+  refine hf.locallyIntegrable.integrable_of_isBigO_cocompact
+    (.of_bound (max C 0 * (2 : ℝ) ^ (-(p / 2))) ?_) (hr.integrableAtFilter _)
+  filter_upwards [(tendsto_norm_cocompact_atTop (E := ℝ)).eventually_ge_atTop (max T 1)] with t ht
+  rw [Real.norm_eq_abs] at ht
+  have ht1 : 1 ≤ |t| := (le_max_right _ _).trans ht
   have hpos : 0 < 1 + |t| ^ 2 := by positivity
-  have he : (1 + |t| ^ 2) ^ (p / 2) = ((1 + |t| ^ 2) ^ (-(p / 2)))⁻¹ := by
-    rw [← Real.rpow_neg hpos.le, neg_neg]
-  rw [he, ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos hpos _)]
-  by_cases ht : |t| ≤ R
-  · refine le_trans ?_ (le_max_right _ _)
-    gcongr
-    · exact (hB t (abs_le.mp ht)).trans (le_max_left _ _)
-    · linarith
-  · have htR : R ≤ |t| := le_of_not_ge ht
-    have ht1 : 1 ≤ |t| := (le_max_right _ _).trans htR
-    have hb : 1 + |t| ^ 2 ≤ 2 * |t| ^ 2 := by nlinarith
-    refine le_trans ?_ (le_max_left _ _)
-    calc
-      ‖f t‖ * (1 + |t| ^ 2) ^ (-(p / 2)) ≤
-          max C 0 * |t| ^ p * (2 * |t| ^ 2) ^ (-(p / 2)) := by
-        gcongr
-        · exact (h t ((le_max_left _ _).trans htR)).trans
-            (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-        · linarith
-      _ = max C 0 * 2 ^ (-(p / 2)) := by
-        rw [Real.mul_rpow (by norm_num) (by positivity)]
-        conv_lhs => rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg t)]
-        norm_num
-        rw [show -(2 * (p / 2)) = -p by ring]
-        rw [mul_mul_mul_comm, ← Real.rpow_add (zero_lt_one.trans_le ht1), add_neg_cancel,
-          Real.rpow_zero, mul_one]
+  have hb : 1 + |t| ^ 2 ≤ 2 * |t| ^ 2 := by nlinarith
+  rw [Real.norm_of_nonneg (by positivity), Real.norm_eq_abs, ← neg_neg (p / 2),
+    Real.rpow_neg hpos.le, neg_neg, ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos hpos _)]
+  calc
+    ‖f t‖ * (1 + |t| ^ 2) ^ (-(p / 2)) ≤
+        max C 0 * |t| ^ p * (2 * |t| ^ 2) ^ (-(p / 2)) := by
+      gcongr
+      · exact (h t ((le_max_left _ _).trans ht)).trans
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
+      · linarith
+    _ = max C 0 * 2 ^ (-(p / 2)) := by
+      rw [Real.mul_rpow (by norm_num) (by positivity)]
+      conv_lhs => rw [← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg t)]
+      norm_num
+      rw [show -(2 * (p / 2)) = -p by ring]
+      rw [mul_mul_mul_comm, ← Real.rpow_add (zero_lt_one.trans_le ht1), add_neg_cancel,
+        Real.rpow_zero, mul_one]
+
+-- The kernel `(s * (s + 1))⁻¹` is continuous on the line `s.re = σ` when `0 < σ`.
+private lemma continuous_kernel {σ : ℝ} (hσ : 0 < σ) :
+    Continuous (fun t => (verticalPoint σ t * (verticalPoint σ t + 1))⁻¹) :=
+  ((continuous_verticalPoint σ).mul ((continuous_verticalPoint σ).add continuous_const)).inv₀
+    fun t => mul_add_one_ne_zero (by simpa using hσ)
 
 private lemma kernel_integrable {σ : ℝ} (hσ : 0 < σ) :
-    Integrable (fun t => (verticalPoint σ t * (verticalPoint σ t + 1))⁻¹) := by
-  have hn (t : ℝ) : verticalPoint σ t * (verticalPoint σ t + 1) ≠ 0 := by
-    apply mul_ne_zero
-    · intro h
-      have := congrArg re h
-      simp at this
-      linarith
-    · intro h
-      have := congrArg re h
-      simp at this
-      linarith
-  refine integrable_of_vertical_bound ((continuous_verticalPoint σ).mul
-    ((continuous_verticalPoint σ).add continuous_const) |>.inv₀ hn)
-    (p := -2) (C := 1) (T := 1) (by norm_num) ?_
-  intro t ht
-  rw [norm_inv, norm_mul, one_mul, Real.rpow_neg (abs_nonneg t)]
-  rw [Real.rpow_two]
-  apply inv_anti₀ (by positivity)
-  have h₁ := abs_im_le_norm (verticalPoint σ t)
-  have h₂ := abs_im_le_norm (verticalPoint σ t + 1)
-  simp at h₁ h₂
-  rw [sq]
-  gcongr
+    Integrable (fun t => (verticalPoint σ t * (verticalPoint σ t + 1))⁻¹) :=
+  integrable_of_vertical_bound (continuous_kernel hσ) (p := -2) (C := 1) (T := 1) (by norm_num)
+    fun t ht => by
+      simpa using norm_pole_kernel (verticalPoint σ t) (by simpa using zero_lt_one.trans_le ht)
 
 -- The integrated summatory function uses the Mellin transform of the ramp.
 private noncomputable def ramp (x : ℝ) : ℂ := (max (1 - x) 0 : ℝ)
 
 private lemma mellin_ramp {s : ℂ} (hs : 0 < s.re) :
     MellinConvergent ramp s ∧ mellin ramp s = (s * (s + 1))⁻¹ := by
-  have hpow {z : ℂ} (hz : -1 < z.re) :
-      IntegrableOn (fun x : ℝ => (x : ℂ) ^ z) (Ioo 0 1) :=
-    (intervalIntegral.integrableOn_Ioo_cpow_iff (by norm_num)).2 hz
-  have h₀ : -1 < (s - 1).re := by simp; linarith
-  have h₁ : -1 < s.re := by linarith
-  have heq : EqOn (fun x : ℝ => (x : ℂ) ^ (s - 1) • ramp x)
-      ((Ioo 0 1).indicator (fun x : ℝ => (x : ℂ) ^ (s - 1) - (x : ℂ) ^ s)) (Ioi 0) := by
+  have h₁ := hasMellin_one_Ioc hs
+  have h₂ := hasMellin_cpow_Ioc 1 (show 0 < s.re + (1 : ℂ).re by simp; linarith)
+  have h := hasMellin_sub h₁.1 h₂.1
+  have heq : EqOn (fun x : ℝ => (x : ℂ) ^ (s - 1) •
+      ((Ioc 0 1).indicator (fun _ => 1) x - (Ioc 0 1).indicator (fun t : ℝ => (t : ℂ) ^ (1 : ℂ)) x))
+      (fun x => (x : ℂ) ^ (s - 1) • ramp x) (Ioi 0) := by
     intro x hx
-    change (x : ℂ) ^ (s - 1) • ramp x =
-      (Ioo (0 : ℝ) 1).indicator (fun y : ℝ => (y : ℂ) ^ (s - 1) - (y : ℂ) ^ s) x
-    by_cases hx1 : x < 1
-    · rw [indicator_of_mem (mem_Ioo.mpr ⟨hx, hx1⟩), ramp, max_eq_left (by linarith)]
-      have hx0 : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr (mem_Ioi.mp hx).ne'
-      push_cast
-      have hmul : (x : ℂ) ^ (s - 1) * x = (x : ℂ) ^ s := by
-        calc
-          (x : ℂ) ^ (s - 1) * x = (x : ℂ) ^ (s - 1) * (x : ℂ) ^ (1 : ℂ) := by rw [cpow_one]
-          _ = (x : ℂ) ^ s := by rw [← cpow_add _ _ hx0, sub_add_cancel]
-      rw [smul_eq_mul, mul_sub, mul_one, hmul]
-    · have hxn : x ∉ Ioo (0 : ℝ) 1 := fun h => hx1 h.2
-      rw [indicator_of_notMem hxn, ramp, max_eq_right (by linarith)]
-      simp
-  constructor
-  · refine ((integrable_indicator_iff measurableSet_Ioo).2
-        ((hpow h₀).sub (hpow h₁))).integrableOn.congr_fun ?_ measurableSet_Ioi
-    exact heq.symm
-  · unfold mellin
-    rw [setIntegral_congr_fun measurableSet_Ioi heq, setIntegral_indicator measurableSet_Ioo,
-      inter_eq_right.mpr Ioo_subset_Ioi_self, integral_sub (hpow h₀) (hpow h₁),
-      setIntegral_congr_set Ioo_ae_eq_Ioc, setIntegral_congr_set Ioo_ae_eq_Ioc,
-      ← intervalIntegral.integral_of_le zero_le_one, ← intervalIntegral.integral_of_le zero_le_one,
-      integral_cpow (Or.inl h₀), integral_cpow (Or.inl h₁)]
-    have hs0 : s ≠ 0 := by
-      intro h
-      simp [h] at hs
-    have hs1 : s + 1 ≠ 0 := by
-      intro h
-      have := congrArg re h
-      simp at this
-      linarith
-    simp [zero_cpow hs0, zero_cpow hs1]
-    field_simp
-    ring
+    rcases le_or_gt x 1 with hx1 | hx1
+    · simp [ramp, mem_Ioi.mp hx, hx1]
+    · simp [ramp, hx1.not_ge, hx1.le]
+  refine ⟨h.1.congr_fun heq measurableSet_Ioi,
+    (setIntegral_congr_fun measurableSet_Ioi heq).symm.trans (h.2.trans ?_)⟩
+  rw [h₁.2, h₂.2]
+  have h₀ := mul_add_one_ne_zero hs
+  field_simp [left_ne_zero_of_mul h₀, right_ne_zero_of_mul h₀]
+  ring
 
 private lemma mellinInv_kernel {σ x : ℝ} (hσ : 0 < σ) (hx : 0 < x) :
     mellinInv σ (fun s : ℂ => (s * (s + 1))⁻¹) x = ramp x := by
@@ -191,48 +166,23 @@ private lemma mellinInv_kernel {σ x : ℝ} (hσ : 0 < σ) (hx : 0 < x) :
 private lemma integral_summatory (a : ℕ → ℂ) {T : ℝ} (hT : 1 ≤ T) :
     (∫ u in (1 : ℝ)..T, ∑ n ∈ Finset.Icc 1 ⌊u⌋₊, a n) =
       ∑ n ∈ Finset.Icc 1 ⌊T⌋₊, (T - n : ℝ) • a n := by
-  let S := Finset.Icc 1 ⌊T⌋₊
-  have hpoint : EqOn (fun u : ℝ => ∑ n ∈ Finset.Icc 1 ⌊u⌋₊, a n)
-      (fun u => ∑ n ∈ S, (Ici (n : ℝ)).indicator (fun _ => a n) u) (uIcc 1 T) := by
-    intro u hu
-    rw [uIcc_of_le hT] at hu
-    have hsub : Finset.Icc 1 ⌊u⌋₊ ⊆ S :=
-      Finset.Icc_subset_Icc le_rfl (Nat.floor_mono hu.2)
-    symm
-    trans ∑ n ∈ Finset.Icc 1 ⌊u⌋₊, (Ici (n : ℝ)).indicator (fun _ => a n) u
-    · symm
-      apply Finset.sum_subset hsub
-      intro n hn hnu
-      apply indicator_of_notMem
-      intro h
-      exact hnu (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hn).1,
-        (Nat.le_floor_iff (zero_le_one.trans hu.1)).2 h⟩)
-    · apply Finset.sum_congr rfl
-      intro n hn
-      exact indicator_of_mem (Nat.floor_le (zero_le_one.trans hu.1) |>.trans'
-        (Nat.cast_le.mpr (Finset.mem_Icc.mp hn).2)) _
-  have hi (n : ℕ) :
-      IntervalIntegrable ((Ici (n : ℝ)).indicator (fun _ => a n)) volume 1 T := by
-    rw [intervalIntegrable_iff]
-    have hconst : IntegrableOn (fun _ : ℝ => a n) (uIcc 1 T) volume :=
-      ContinuousOn.integrableOn_compact isCompact_uIcc continuousOn_const
-    exact (hconst.indicator measurableSet_Ici).mono_set uIoc_subset_uIcc
-  rw [intervalIntegral.integral_congr hpoint, intervalIntegral.integral_finsetSum fun n _ => hi n]
-  apply Finset.sum_congr rfl
-  intro n hn
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Icc.mp hn).1
-  have hnT : (n : ℝ) ≤ T := (Nat.le_floor_iff (zero_le_one.trans hT)).1 (Finset.mem_Icc.mp hn).2
-  rw [intervalIntegral.integral_of_le hT, setIntegral_indicator measurableSet_Ici]
-  have hs : Ioc (1 : ℝ) T ∩ Ici (n : ℝ) = Ici (n : ℝ) ∩ Ioc (1 : ℝ) T := inter_comm _ _
-  rw [hs]
-  have hev : Ici (n : ℝ) ∩ Ioc (1 : ℝ) T =ᵐ[volume] Ioc (n : ℝ) T := by
-    filter_upwards [Ioi_ae_eq_Ici (μ := (volume : Measure ℝ)) (a := (n : ℝ))] with u hu
-    simp only [mem_inter_iff, mem_Ioc, mem_Ioi, mem_Ici] at hu ⊢
-    constructor
-    · exact fun h => ⟨hu.mpr h.1, h.2.2⟩
-    · exact fun h => ⟨hu.mp h.1, hn1.trans_lt h.1, h.2⟩
-  rw [setIntegral_congr_set hev, ← intervalIntegral.integral_of_le hnT,
-    intervalIntegral.integral_const]
+  let c := Function.update a 0 0
+  have hc (m : ℕ) (g : ℕ → ℂ) :
+      ∑ n ∈ Finset.Icc 0 m, g n * c n = ∑ n ∈ Finset.Icc 1 m, g n * a n := by
+    rw [← Finset.sum_Ioc_add_eq_sum_Icc (Nat.zero_le m)]
+    simp only [c, Function.update_self, mul_zero, add_zero]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    rw [Function.update_of_ne (Finset.mem_Ioc.mp hn).1.ne']
+  let f := fun t : ℝ => ((T - t : ℝ) : ℂ)
+  have hd (t : ℝ) : HasDerivAt f (-1) t := by
+    simpa [f] using ((hasDerivAt_id t).const_sub T).ofReal_comp
+  have hderiv : deriv f = fun _ => -1 := funext fun t => (hd t).deriv
+  have h := sum_mul_eq_sub_integral_mul₀ (f := f) c (Function.update_self ..) T
+    (fun t _ => (hd t).differentiableAt) (by simp [hderiv])
+  have hc₁ (m : ℕ) := hc m fun _ => 1
+  simp only [one_mul] at hc₁
+  rw [hderiv] at h
+  simpa [f, hc, hc₁, integral_neg, intervalIntegral.integral_of_le hT] using h.symm
 
 private lemma perron_integrated (a : ℕ → ℂ) {σ T : ℝ} (hσ : 0 < σ) (hT : 1 ≤ T)
     (ha : LSeriesSummable a (σ : ℂ)) :
@@ -250,16 +200,7 @@ private lemma perron_integrated (a : ℕ → ℂ) {σ T : ℝ} (hσ : 0 < σ) (h
     simp [F, z, LSeries.norm_term_eq, norm_cpow_eq_rpow_re_of_pos hT₀]
   have hFm (n : ℕ) : Continuous (F n) := by
     have hz : Continuous z := continuous_verticalPoint σ
-    have hK : Continuous K := by
-      refine (hz.mul (hz.add continuous_const)).inv₀ fun t => mul_ne_zero ?_ ?_
-      · intro h
-        have := congrArg re h
-        simp [z] at this
-        linarith
-      · intro h
-        have := congrArg re h
-        simp [z] at this
-        linarith
+    have hK : Continuous K := continuous_kernel hσ
     have hpow (x : ℝ) (hx : 0 < x) : Continuous (fun t => (x : ℂ) ^ (z t)) := by
       exact hz.const_cpow (Or.inl (ofReal_ne_zero.mpr hx.ne'))
     by_cases hn : n = 0
@@ -510,6 +451,14 @@ private lemma shift_integral {a b : ℝ} (hab : a ≤ b) (f : ℂ → ℂ) (R : 
     ofBounds_second_im, smul_eq_mul, ← verticalPoint.eq_def] at h
   linear_combination h
 
+-- For `1 ≤ T`, the main term `u * P (log u)` is integrable on `[1, T]`.
+private lemma intervalIntegrable_mul_eval_log (P : ℝ[X]) {T : ℝ} (hT : 1 ≤ T) :
+    IntervalIntegrable (fun u => u * P.eval (Real.log u)) volume 1 T := by
+  refine (continuous_id.continuousOn.mul (P.continuous.comp_continuousOn
+    (Real.continuousOn_log.mono fun u hu => ?_))).intervalIntegrable
+  rw [uIcc_of_le hT] at hu
+  exact (zero_lt_one.trans_le hu.1).ne'
+
 private lemma integral_log_polynomial (Q : ℝ[X]) {T : ℝ} (hT : 1 ≤ T) :
     (∫ u in (1 : ℝ)..T, u * (2 • Q + Q.derivative).eval (Real.log u)) =
       T ^ 2 * Q.eval (Real.log T) - Q.eval 0 := by
@@ -521,14 +470,8 @@ private lemma integral_log_polynomial (Q : ℝ[X]) {T : ℝ} (hT : 1 ≤ T) :
     convert (((hasDerivAt_id u).pow 2).mul
       ((Q.hasDerivAt (Real.log u)).comp u (Real.hasDerivAt_log hu0))) using 1
     all_goals first | rfl | (simp [Polynomial.eval_add, nsmul_eq_mul]; field_simp)
-  have hi : IntervalIntegrable (fun u => u * (2 • Q + Q.derivative).eval (Real.log u))
-      volume 1 T := by
-    apply ContinuousOn.intervalIntegrable
-    refine continuous_id.continuousOn.mul ?_
-    exact (2 • Q + Q.derivative).continuous.continuousOn.comp
-      (Real.continuousOn_log.mono fun u hu => by rw [uIcc_of_le hT] at hu; simpa using
-        (zero_lt_one.trans_le hu.1).ne') (mapsTo_univ _ _)
-  simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi
+  simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (intervalIntegrable_mul_eval_log _ hT)
 
 private noncomputable def residuePolynomial (m : ℕ) (H : ℂ → ℂ) : ℝ[X] :=
   ∑ j ∈ Finset.range (m + 1),
@@ -585,14 +528,8 @@ private lemma integrated_error_of_pole {a : ℕ → ℝ} {H : ℂ → ℂ} {d σ
   have hσb : σ ≤ b := hσ1.le.trans hb.le
   have hopen : IsOpen {s : ℂ | d < s.re} := isOpen_lt continuous_const continuous_re
   have hh1 : (1 : ℂ) ∈ {s : ℂ | d < s.re} := by simpa using hd.trans hσ1
-  have hEa (t : ℝ) : verticalPoint σ t ≠ 1 := by
-    intro h
-    have he : σ = 1 := by simpa using congrArg re h
-    linarith
-  have hEb (t : ℝ) : verticalPoint b t ≠ 1 := by
-    intro h
-    have he : b = 1 := by simpa using congrArg re h
-    linarith
+  have hEa (t : ℝ) : verticalPoint σ t ≠ 1 := ne_of_apply_ne re (by simpa using hσ1.ne)
+  have hEb (t : ℝ) : verticalPoint b t ≠ 1 := ne_of_apply_ne re (by simpa using hb.ne')
   have hcont (x : ℝ) (hx : d < x) (hne : ∀ t, verticalPoint x t ≠ 1) :
       Continuous fun t => F (verticalPoint x t) := by
     refine continuous_iff_continuousAt.mpr fun t => ?_
@@ -600,8 +537,6 @@ private lemma integrated_error_of_pole {a : ℕ → ℝ} {H : ℂ → ℂ} {d σ
     exact (han.continuousAt.comp (continuous_verticalPoint x).continuousAt).div
       (((continuous_verticalPoint x).sub continuous_const).pow _).continuousAt
       (pow_ne_zero _ (sub_ne_zero.mpr (hne t)))
-  have hi := integrable_of_vertical_bound (hcont σ hd hEa) hp
-    (hbound σ ⟨le_rfl, hσb⟩)
   let D₀ := (1 / (2 * Real.pi)) * ∫ t : ℝ, ‖F (verticalPoint σ t)‖
   have hD₀ : 0 ≤ D₀ := by
     exact mul_nonneg (by positivity) (integral_nonneg fun t => norm_nonneg _)
@@ -671,13 +606,8 @@ private lemma integrated_error_of_pole {a : ℕ → ℝ} {H : ℂ → ℂ} {d σ
       (hi'.mono_set (by rw [uIoc_of_le hT]; exact Ioc_subset_Icc_self))
     simpa [abelSummatory, abelPartialSum, ← ofReal_sum, Function.comp_def] using
       intervalIntegrable_iff.mpr (reCLM.integrable_comp hin.def')
-  have hmainI : IntervalIntegrable (fun u => u * P.eval (Real.log u)) volume 1 T := by
-    apply ContinuousOn.intervalIntegrable
-    apply continuous_id.continuousOn.mul
-    exact P.continuous.continuousOn.comp
-      (Real.continuousOn_log.mono fun u hu => by rw [uIcc_of_le hT] at hu; simpa using
-        (zero_lt_one.trans_le hu.1).ne') (mapsTo_univ _ _)
-  rw [intervalIntegral.integral_sub hsum hmainI, hmain, integral_log_polynomial Q hT]
+  rw [intervalIntegral.integral_sub hsum (intervalIntegrable_mul_eval_log P hT), hmain,
+    integral_log_polynomial Q hT]
   have he : |((1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, G (verticalPoint σ t)).re| ≤
       D₀ * T ^ (1 + σ) := by
     refine (abs_re_le_norm _).trans ?_
@@ -737,6 +667,12 @@ private lemma gamma_half_decay (t : ℝ) :
     rw [mul_comm (Real.exp (Real.pi * |t|))]
     exact mul_le_mul_of_nonneg_left hcosh Real.pi_pos.le)
 
+-- A complex number with positive real part is not a pole of the Gamma function.
+private lemma ne_neg_natCast_of_re_pos {s : ℂ} (hs : 0 < s.re) (n : ℕ) : s ≠ -n := by
+  rintro rfl
+  simp at hs
+  linarith [Nat.cast_nonneg (α := ℝ) n]
+
 private noncomputable def gammaCos (s : ℂ) : ℂ := Gamma s * Complex.cos (Real.pi * s / 2)
 
 private lemma gammaCos_bound {x : ℝ} (hx : 1 / 2 ≤ x) (hx' : x ≤ 3 / 2) :
@@ -750,37 +686,26 @@ private lemma gammaCos_bound {x : ℝ} (hx : 1 / 2 ≤ x) (hx' : x ≤ 3 / 2) :
       ring
     rw [← abs_of_pos (show 0 < Real.pi / 2 by positivity), ← abs_mul, ← him]
     exact cos_norm_le_exp _
-  have h₀ (t : ℝ) : ‖gammaCos (verticalPoint (1 / 2) t)‖ ≤ B := by
-    rw [gammaCos, norm_mul]
+  have hprod (t : ℝ) {z : ℂ} (hz : z.im = t) :
+      ‖Gamma (verticalPoint (1 / 2) t)‖ * ‖Complex.cos (Real.pi * z / 2)‖ ≤ B := by
     refine (mul_le_mul (gamma_half_decay t) (hcos _) (norm_nonneg _) (by positivity)).trans ?_
-    rw [verticalPoint_im, mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel,
-      Real.exp_zero, mul_one]
+    rw [hz, mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one]
+  have h₀ (t : ℝ) : ‖gammaCos (verticalPoint (1 / 2) t)‖ ≤ B :=
+    (norm_mul _ _).trans_le (hprod t (verticalPoint_im _ _))
   have h₁ (t : ℝ) : ‖gammaCos (verticalPoint (3 / 2) t)‖ ≤ B * (1 + |t|) := by
     let z := verticalPoint (1 / 2) t
     have hz : verticalPoint (3 / 2) t = z + 1 := by
       apply Complex.ext <;> norm_num [z]
-    have hz0 : z ≠ 0 := by
-      intro h
-      have := congrArg re h
-      norm_num [z] at this
+    have hz0 : z ≠ 0 := ne_zero_of_re_pos (by simp [z])
     rw [gammaCos, hz, Gamma_add_one _ hz0, norm_mul, norm_mul, mul_assoc]
-    have hbound : ‖Gamma z‖ * ‖Complex.cos (Real.pi * (z + 1) / 2)‖ ≤ B := by
-      refine (mul_le_mul (gamma_half_decay t) (hcos _) (norm_nonneg _) (by positivity)).trans ?_
-      simp only [z, add_im, one_im, add_zero, verticalPoint_im]
-      rw [mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one]
     have hn : ‖z‖ ≤ 1 + |t| := (norm_le_abs_re_add_abs_im z).trans (by norm_num [z])
-    exact (mul_le_mul hn hbound (by positivity) (by positivity)).trans_eq (mul_comm _ _)
+    exact (mul_le_mul hn (hprod t (by simp [z])) (by positivity) (by positivity)).trans_eq
+      (mul_comm _ _)
   have hrough : ∃ D : ℝ, 0 ≤ D ∧ ∀ z : ℂ, 1 / 2 ≤ z.re → z.re ≤ 3 / 2 →
       ‖gammaCos z‖ ≤ D * Real.exp (Real.pi / 2 * |z.im|) := by
-    have hcont : ContinuousOn Real.Gamma (Icc (1 / 2) (3 / 2)) := by
-      intro y hy
-      have hn : ∀ n : ℕ, (y : ℂ) ≠ -n := by
-        intro n h
-        have he := congrArg re h
-        simp at he
-        linarith [hy.1, Nat.cast_nonneg (α := ℝ) n]
-      exact (continuous_re.continuousAt.comp
-        ((continuousAt_Gamma _ hn).comp continuous_ofReal.continuousAt)).continuousWithinAt
+    have hcont : ContinuousOn Real.Gamma (Icc (1 / 2) (3 / 2)) :=
+      Real.differentiableOn_Gamma_Ioi.continuousOn.mono fun y hy =>
+        (one_half_pos (α := ℝ)).trans_le hy.1
     obtain ⟨D, hD⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont
     refine ⟨max D 0, le_max_right _ _, fun z hl hr => ?_⟩
     rw [gammaCos, norm_mul]
@@ -806,23 +731,16 @@ private lemma gammaCos_bound {x : ℝ} (hx : 1 / 2 ≤ x) (hx' : x ≤ 3 / 2) :
   have hfd : DiffContOnCl ℂ f (HadamardThreeLines.verticalStrip (1 / 2) (3 / 2)) := by
     have hdiff : DifferentiableOn ℂ f {z : ℂ | 0 < z.re} := by
       intro z hz
-      have hΓ : DifferentiableAt ℂ Gamma z := differentiableAt_Gamma z (by
-        intro n h
-        have hn : 0 ≤ (n : ℝ) := by positivity
-        have hz' : 0 < z.re := hz
-        rw [h] at hz'
-        simp at hz'
-        linarith)
+      have hΓ : DifferentiableAt ℂ Gamma z :=
+        differentiableAt_Gamma z (ne_neg_natCast_of_re_pos hz)
       exact (show DifferentiableAt ℂ f z by
         unfold f gammaCos
         fun_prop (disch := first | exact hΓ | exact Or.inl (ofReal_ne_zero.mpr (by linarith)))
         ).differentiableWithinAt
     apply DifferentiableOn.diffContOnCl (hdiff.mono ?_)
     intro z hz
-    have hz' := closure_minimal (show HadamardThreeLines.verticalStrip (1 / 2) (3 / 2) ⊆
-        {z : ℂ | 1 / 2 ≤ z.re} from fun w hw => hw.1.le)
-      (isClosed_le continuous_const continuous_re) hz
-    exact (show (0 : ℝ) < 1 / 2 by norm_num).trans_le hz'
+    rw [HadamardThreeLines.verticalStrip, closure_preimage_re, closure_Ioo (by norm_num)] at hz
+    exact (one_half_pos (α := ℝ)).trans_le hz.1
   have hbdd : BddAbove ((norm ∘ f) '' HadamardThreeLines.verticalClosedStrip (1 / 2) (3 / 2)) := by
     refine ⟨D * Real.exp (9 / 4 + Real.pi / 2 * |t| + (Real.pi / 2) ^ 2), ?_⟩
     rintro _ ⟨z, ⟨hl, hr⟩, rfl⟩
@@ -923,30 +841,6 @@ private lemma zeta_ne_zero_rh (hRH : RiemannHypothesis) {s : ℂ}
   simp at hs
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
-private lemma normalized_log_on_ball {f : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
-    (hd : DifferentiableOn ℂ f (Metric.ball 0 r)) (hn : ∀ z ∈ Metric.ball 0 r, f z ≠ 0) :
-    ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (Metric.ball 0 r) ∧ g 0 = 0 ∧
-      ∀ z ∈ Metric.ball 0 r, f z = f 0 * Complex.exp (g z) := by
-  let D := Metric.ball (0 : ℂ) r
-  have ho : IsOpen D := Metric.isOpen_ball
-  have h0 : (0 : ℂ) ∈ D := Metric.mem_ball_self hr
-  have hqd : DifferentiableOn ℂ (fun z => deriv f z / f z) D :=
-    ((hd.analyticOnNhd ho).deriv.differentiableOn).div hd hn
-  obtain ⟨g, hg0, hg⟩ := hqd.isExactOn_ball.with_val_at (0 : ℂ) (0 : ℂ)
-  refine ⟨g, fun z hz => (hg z hz).differentiableAt.differentiableWithinAt, hg0, ?_⟩
-  let F := fun z : ℂ => f z / Complex.exp (g z)
-  have hF (z : ℂ) (hz : z ∈ D) : HasDerivAt F 0 z := by
-    have h := ((hd.differentiableAt (ho.mem_nhds hz)).hasDerivAt).div
-      ((hg z hz).cexp) (Complex.exp_ne_zero _)
-    convert h using 1
-    field_simp [hn z hz, Complex.exp_ne_zero]
-    ring
-  intro z hz
-  have h := ho.is_const_of_deriv_eq_zero (convex_ball _ _).isPreconnected
-    (fun w hw => (hF w hw).differentiableAt.differentiableWithinAt)
-    (fun w hw => (hF w hw).deriv) hz h0
-  simpa [F, hg0, div_eq_iff (Complex.exp_ne_zero _)] using h
-
 private lemma invZeta_strip_growth (hRH : RiemannHypothesis) {a : ℝ}
     (ha : 1 / 2 < a) (ha' : a ≤ 1) (b : ℝ) :
     ∃ C A : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ ∀ s : ℂ, a ≤ s.re → s.re ≤ b → 4 ≤ |s.im| →
@@ -1001,13 +895,12 @@ private lemma invZeta_strip_growth (hRH : RiemannHypothesis) {a : ℝ}
     norm_num [h] at h'
   have hfn (z : ℂ) (hz : z ∈ Metric.ball 0 R) : f z ≠ 0 :=
     zeta_ne_zero_rh hRH (hw z hz).1 (hne1 z hz)
-  obtain ⟨g, hgd, hg0, hg⟩ := normalized_log_on_ball hR0
-    (f := f) (fun z hz => ((differentiableAt_riemannZeta (hne1 z hz)).comp z
-      ((differentiableAt_const c).add differentiableAt_id)).differentiableWithinAt) hfn
-  have hc1 : c ≠ 1 := by
-    intro h
-    have := congrArg re h
-    norm_num [c] at this
+  have hf0 : f 0 ≠ 0 := hfn 0 (Metric.mem_ball_self hR0)
+  obtain ⟨g, hgd, hg0, hg⟩ := MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball 0 R
+    (fun z => f z / f 0) (fun z hz => (((differentiableAt_riemannZeta (hne1 z hz)).comp z
+      ((differentiableAt_const c).add differentiableAt_id)).div_const _).differentiableWithinAt)
+    (fun z hz => div_ne_zero (hfn z hz) hf0) 0 (by simp [hf0]) (Metric.mem_ball_self hR0)
+  have hc1 : c ≠ 1 := ne_of_apply_ne re (by norm_num [c])
   have hc : ‖(f 0)⁻¹‖ ≤ max 1 K * |s.im| ^ P := by
     have h := hright c (by simp [c]) (by simp [c])
       (by simpa [c] using ht2)
@@ -1017,9 +910,7 @@ private lemma invZeta_strip_growth (hRH : RiemannHypothesis) {a : ℝ}
   have hlog (z : ℂ) (hz : z ∈ Metric.ball 0 R) :
       (g z).re ≤ Real.log L + (q + P) * Real.log |s.im| + 1 := by
     obtain ⟨hre, hre', him, him'⟩ := hw z hz
-    have hgf : Complex.exp (g z) = f z * (f 0)⁻¹ := by
-      rw [hg z hz]
-      field_simp [hfn 0 (Metric.mem_ball_self hR0)]
+    have hgf : Complex.exp (g z) = f z * (f 0)⁻¹ := (hg z hz).trans (div_eq_mul_inv _ _)
     have h := hupper (c + z) hre.le hre' him
     have hh : Real.exp (g z).re ≤ L * |s.im| ^ (q + P) := by
       rw [← Complex.norm_exp, hgf, norm_mul]
@@ -1064,8 +955,9 @@ private lemma invZeta_strip_growth (hRH : RiemannHypothesis) {a : ℝ}
         _ = _ := by ring
     · exact hR2
     · linarith
-  have he := hg (s - c) hball
-  have heq : riemannZeta s = f 0 * Complex.exp (g (s - c)) := by simpa [f] using he
+  have heq : riemannZeta s = f 0 * Complex.exp (g (s - c)) := by
+    rw [hg _ hball, mul_div_cancel₀ _ hf0]
+    simp [f]
   have hs1 : s ≠ 1 := by
     rintro rfl
     norm_num at ht
@@ -1102,16 +994,8 @@ private lemma zeta_left_of_rh (hRH : RiemannHypothesis) {σ ε : ℝ}
   let w := verticalPoint (1 - σ) (-t)
   have hw : 1 - w = verticalPoint σ t := by
     apply Complex.ext <;> simp [w]
-  have hne : ∀ n : ℕ, w ≠ -n := by
-    intro n h
-    have h' := congrArg re h
-    simp [w] at h'
-    linarith [Nat.cast_nonneg (α := ℝ) n]
-  have hne1 : w ≠ 1 := by
-    intro h
-    have h' := congrArg re h
-    simp [w] at h'
-    linarith
+  have hne := ne_neg_natCast_of_re_pos (show 0 < w.re by simp [w]; linarith)
+  have hne1 : w ≠ 1 := ne_of_apply_ne re (by simp [w, hσ.ne'])
   rw [← hw, riemannZeta_one_sub hne hne1]
   have he : 2 * (2 * (Real.pi : ℂ)) ^ (-w) * Gamma w * Complex.cos (Real.pi * w / 2) *
         riemannZeta w = ((2 : ℂ) * (2 * Real.pi) ^ (-w)) * gammaCos w * riemannZeta w := by
@@ -1151,12 +1035,8 @@ private lemma edge_bound_to_strip {H : ℂ → ℂ} {d σ b : ℝ}
   let f := fun z : ℂ => (H z / (z + 1) ^ N) * (z + 1) ^ ((5 / 4 : ℝ) : ℂ)
   have hfd : DifferentiableOn ℂ f {z : ℂ | max d 0 < z.re} := by
     intro z hz
-    have hz1 : (z + 1) ≠ 0 := by
-      intro h
-      have h' := congrArg re h
-      simp at h'
-      linarith [lt_of_le_of_lt (le_max_right d 0) hz]
     have hz' : max d 0 < z.re := hz
+    have hz1 := right_ne_zero_of_mul (mul_add_one_ne_zero ((le_max_right d 0).trans_lt hz'))
     have hdz : d < z.re := (le_max_left d 0).trans_lt hz'
     have hhd := (hH z hdz).differentiableAt
     have hweight : DifferentiableAt ℂ (fun z : ℂ => (z + 1) ^ ((5 / 4 : ℝ) : ℂ)) z :=
@@ -1169,27 +1049,19 @@ private lemma edge_bound_to_strip {H : ℂ → ℂ} {d σ b : ℝ}
     exact (((hhd.div ((differentiableAt_id.add_const 1).pow N)
       (pow_ne_zero _ hz1)).mul hweight).differentiableWithinAt)
   have hstrip : DiffContOnCl ℂ f (re ⁻¹' Ioo σ b) :=
-    (hfd.mono (fun z hz => (max_lt hd hσ).trans_le
-      (closure_minimal (show re ⁻¹' Ioo σ b ⊆ {z : ℂ | σ ≤ z.re} from fun w hw => hw.1.le)
-        (isClosed_le continuous_const continuous_re) hz))).diffContOnCl
+    (hfd.mono fun z hz => by
+      rw [closure_preimage_re, closure_Ioo hσb.ne] at hz
+      exact (max_lt hd hσ).trans_le hz.1).diffContOnCl
   have hgeom (x t : ℝ) (hx : x ∈ Icc σ b) (ht : 1 ≤ |t|) :
       |t| ≤ ‖verticalPoint x t + 1‖ ∧ |t| ≤ ‖verticalPoint x t - 1‖ ∧
         ‖verticalPoint x t + 1‖ ≤ (b + 2) * |t| ∧
         ‖verticalPoint x t - 1‖ ≤ (b + 2) * |t| := by
-    let z := verticalPoint x t
-    have hp := abs_im_le_norm (z + 1)
-    have hm := abs_im_le_norm (z - 1)
-    refine ⟨by simpa [z] using hp, by simpa [z] using hm, ?_, ?_⟩
-    · refine (norm_le_abs_re_add_abs_im (z + 1)).trans ?_
-      simp only [z, add_re, one_re, add_im, one_im, add_zero, verticalPoint_re, verticalPoint_im]
-      rw [abs_of_nonneg (by linarith [hx.1])]
-      nlinarith [hx.2, mul_nonneg (by linarith : 0 ≤ b + 1) (sub_nonneg.mpr ht)]
-    · refine (norm_le_abs_re_add_abs_im (z - 1)).trans ?_
-      simp only [z, sub_re, one_re, sub_im, one_im, sub_zero, verticalPoint_re, verticalPoint_im]
-      have hh : |x - 1| ≤ b + 1 := by
-        rw [abs_le]
-        constructor <;> linarith [hx.1, hx.2]
-      nlinarith [mul_nonneg (by linarith : 0 ≤ b + 1) (sub_nonneg.mpr ht)]
+    have hx0 : 0 ≤ x := hσ.le.trans hx.1
+    refine ⟨by simpa using abs_im_le_norm (verticalPoint x t + 1),
+      by simpa using abs_im_le_norm (verticalPoint x t - 1),
+      norm_verticalPoint_add_le hx0 hx.2 ht (by simp), ?_⟩
+    rw [sub_eq_add_neg]
+    exact norm_verticalPoint_add_le hx0 hx.2 ht (by simp)
   have hn (z : ℂ) :
       ‖f z‖ = ‖H z‖ / ‖z + 1‖ ^ N * ‖z + 1‖ ^ (5 / 4 : ℝ) := by
     simp only [f, norm_mul, norm_div, norm_pow, norm_cpow_real]
@@ -1326,15 +1198,6 @@ private lemma invZeta_diff (hRH : RiemannHypothesis) {s : ℂ} (hs : 1 / 2 < s.r
     filter_upwards [isOpen_ne.mem_nhds hs1] with w hw
     simp [invRiemannZeta, hw]
 
-private lemma norm_pole_kernel (s : ℂ) (hs : 0 < |s.im|) :
-    ‖(s * (s + 1))⁻¹‖ ≤ |s.im| ^ (-2 : ℝ) := by
-  rw [norm_inv, norm_mul, Real.rpow_neg (abs_nonneg _), Real.rpow_two]
-  apply inv_anti₀ (by positivity)
-  have h := abs_im_le_norm (s + 1)
-  rw [add_im, one_im, add_zero] at h
-  rw [sq]
-  exact mul_le_mul (abs_im_le_norm _) h (abs_nonneg _) (norm_nonneg _)
-
 private lemma gcd_coeff_summable (k : ℕ) :
     LSeriesSummable (fun n => ((gcdSumMean n ^ k : ℝ) : ℂ)) ((k : ℝ) + 2 : ℝ) := by
   let a := fun n : ℕ => ((gcdSumMean n ^ k : ℝ) : ℂ)
@@ -1398,15 +1261,7 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
     have hi : DifferentiableAt ℂ (fun z : ℂ => invRiemannZeta (2 * z)) s := by
       refine (invZeta_diff hRH (s := 2 * s) (by simp; linarith)).comp s ?_
       fun_prop
-    have hs₀ : s * (s + 1) ≠ 0 := by
-      apply mul_ne_zero
-      · intro he
-        simp [he] at hs3
-        linarith
-      · intro he
-        have h' := congrArg re he
-        simp at h'
-        linarith
+    have hs₀ := mul_add_one_ne_zero (show 0 < s.re by linarith)
     exact (((differentiable_riemannZeta₁.differentiableAt.pow m).mul hLh.differentiableAt).mul
       (hi.pow e) |>.div (by fun_prop) hs₀).differentiableWithinAt
   have hH_eq {s : ℂ} (hs : s ≠ 1) :
@@ -1420,11 +1275,7 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
     let s := verticalPoint b t
     have hs : 1 < s.re := by simpa [s] using hb
     obtain ⟨h₁, h₂⟩ := hfac s hs
-    have h2s : (2 * s : ℂ) ≠ 1 := by
-      intro he
-      have h' := congrArg re he
-      simp at h'
-      linarith
+    have h2s : (2 * s : ℂ) ≠ 1 := ne_of_apply_ne re (by simp; linarith)
     have hζ : riemannZeta (2 * s) ≠ 0 := zeta_ne_zero_rh hRH (by simp; linarith) h2s
     change L s = LSeries a s
     simp only [L, invRiemannZeta, ite_eq_right h2s]
@@ -1450,12 +1301,7 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
     have htJ := (le_max_right tK tJ).trans ((le_max_right _ _).trans ht)
     have hw : (2 * s : ℂ) = verticalPoint (2 * σ) (2 * t) := by
       apply Complex.ext <;> simp [s]
-    have hw1 : (2 * s : ℂ) ≠ 1 := by
-      intro he
-      have h' : 2 * t = 0 := by
-        simpa only [hw, verticalPoint_im, one_im] using congrArg im he
-      have ht' : t = 0 := by linarith
-      norm_num [ht'] at ht1
+    have hw1 : (2 * s : ℂ) ≠ 1 := hw ▸ verticalPoint_ne_one _ (by rw [abs_mul, abs_two]; linarith)
     have hJ' : ‖invRiemannZeta (2 * s)‖ ≤ (max J 0 * (2 : ℝ) ^ ε) * |t| ^ ε := by
       have h2 : tJ ≤ |2 * t| := by rw [abs_mul, abs_two]; linarith
       have h := hJ (2 * t) h2
@@ -1498,10 +1344,7 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
     let z := verticalPoint x t
     have ht' : 1 ≤ |t| := (le_max_left _ _).trans ht
     have ht0 : 0 < |t| := zero_lt_one.trans_le ht'
-    have hz : z ≠ 1 := by
-      intro he
-      have h' : t = 0 := by simpa [z] using congrArg im he
-      norm_num [h'] at ht'
+    have hz : z ≠ 1 := verticalPoint_ne_one x ht'
     have hL : ‖L z‖ ≤ C' * |t| ^ (3 / 4 : ℝ) := by
       simp only [mem_insert_iff, mem_singleton_iff] at hx
       rcases hx with rfl | rfl
@@ -1528,17 +1371,10 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
     let s := verticalPoint x t
     have ht0 : 0 < |t| := by linarith
     have ht1 : 1 ≤ |t| := by linarith
-    have hs1 : s ≠ 1 := by
-      intro he
-      have ht' : t = 0 := by simpa [s] using congrArg im he
-      norm_num [ht'] at ht
+    have hs1 : s ≠ 1 := verticalPoint_ne_one x ht1
     have hs₂ : ‖s - 1‖ ≤ (b + 2) * |t| := by
-      refine (norm_le_abs_re_add_abs_im (s - 1)).trans ?_
-      simp only [s, sub_re, one_re, sub_im, one_im, sub_zero, verticalPoint_re, verticalPoint_im]
-      have hh : |x - 1| ≤ b + 1 := by
-        rw [abs_le]
-        constructor <;> linarith [hx.1, hx.2]
-      nlinarith [mul_nonneg (by linarith : 0 ≤ b + 1) (sub_nonneg.mpr ht1)]
+      rw [sub_eq_add_neg]
+      exact norm_verticalPoint_add_le (by linarith [hx.1]) hx.2 ht1 (by simp)
     have hζ : ‖riemannZeta₁ s‖ ≤ ((b + 2) * K₀) * |t| ^ (1 + P) := by
       have he : riemannZeta₁ s = (s - 1) * riemannZeta s := by
         rw [riemannZeta_eq_inv_sub_mul hs1, ← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.mpr hs1),
@@ -1576,11 +1412,7 @@ private lemma integrated_gcd_pow_asymptotic (hRH : RiemannHypothesis) (k : ℕ) 
   obtain ⟨Q, C₁, hC₁, hQ⟩ := integrated_error_of_pole
     hσ (by linarith) (by linarith) hb (m - 1) hH habs
     (fun t => by
-      rw [hm', hH_eq (by
-        intro he
-        have h' := congrArg re he
-        simp at h'
-        linarith), hright_eq, div_eq_mul_inv])
+      rw [hm', hH_eq (ne_of_apply_ne re (by simpa using hb.ne')), hright_eq, div_eq_mul_inv])
     (by norm_num : -(5 / 4 : ℝ) < -1) (by simpa only [hm'] using hC)
   refine ⟨Q, C₁, hC₁, fun T hT => (hQ T hT).trans_eq ?_⟩
   congr 2
@@ -1601,13 +1433,8 @@ private lemma eta_threshold_nonneg (k : ℕ) :
       simp only [pow_succ]
       linarith
   let n : ℕ := 2 ^ k
-  have hn : 1 ≤ n := Nat.one_le_two_pow
-  have hchoose : (n.choose 2 : ℝ) * 2 ≤ (n : ℝ) * ((n : ℝ) - 1) := by
-    have h : n.choose 2 * 2 ≤ n * (n - 1) := by
-      rw [Nat.choose_two_right]
-      exact Nat.div_mul_le_self _ _
-    have h' : (n.choose 2 : ℝ) * 2 ≤ ((n * (n - 1) : ℕ) : ℝ) := by exact_mod_cast h
-    simpa [Nat.cast_sub hn] using h'
+  have hchoose : (n.choose 2 : ℝ) * 2 = (n : ℝ) * ((n : ℝ) - 1) := by
+    rw [Nat.cast_choose_two, div_mul_cancel₀ _ two_ne_zero]
   have he : (n : ℝ) * n = (4 : ℝ) ^ k := by
     simp [n, ← mul_pow]
     norm_num
