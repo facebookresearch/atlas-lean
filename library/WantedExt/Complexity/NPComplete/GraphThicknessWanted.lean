@@ -26,6 +26,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
+public import CSLibExt.Complexity.NPComplete.GraphThicknessSatDecPolyManyOneRedGraphThickness
 
 @[expose] public section
 
@@ -57,27 +58,9 @@ SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-open Classical in
-/-- GRAPH THICKNESS as a decision problem over bitstrings. -/
-noncomputable def graphThicknessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphThicknessInstance) x with
-  | some i => decide (WellFormed i ∧ GraphThicknessFeasible i)
-  | none => false
-
 /-- **GRAPH THICKNESS belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted graphThickness_mem_NP :
     graphThicknessDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GRAPH THICKNESS.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Mansfield (1983); Garey and Johnson (1979) list the
-problem as open problem [OPEN3]. -/
-public theorem_wanted satDec_polyManyOneRed_graphThickness :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec graphThicknessDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphThickness
