@@ -39,55 +39,23 @@ namespace MathlibExt.Physics
 open MeasureTheory
 open scoped BigOperators
 
-private theorem coord_measurable (i : Fin 3) :
-    Measurable (fun v : EuclideanSpace ℝ (Fin 3) => v i) :=
-  (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) i).measurable
-
-private theorem coord_abs_le (v : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
-    |v i| ≤ ‖v‖ := by
-  have h := PiLp.norm_apply_le v i
-  simpa [Real.norm_eq_abs] using h
-
-private theorem norm_le_one_add_sq (v : EuclideanSpace ℝ (Fin 3)) :
-    ‖v‖ ≤ (1 + ‖v‖ ^ 2) / 2 := by
-  nlinarith [sq_nonneg (‖v‖ - 1)]
-
 private theorem integrable_first (f : EuclideanSpace ℝ (Fin 3) → ℝ)
     (hf : Measurable f) (hpos : ∀ v, 0 ≤ f v) (h0 : Integrable f volume)
     (h2 : Integrable (fun v => ‖v‖ ^ 2 * f v) volume) (i : Fin 3) :
     Integrable (fun v => v i * f v) volume := by
-  have hmeas : AEStronglyMeasurable (fun v => v i * f v) volume :=
-    ((coord_measurable i).mul hf).aestronglyMeasurable
-  have hdom : Integrable (fun v => (f v + ‖v‖ ^ 2 * f v) / 2) volume :=
-    (h0.add h2).div_const 2
-  refine hdom.mono' hmeas (Filter.Eventually.of_forall fun v => ?_)
-  have hvi : |v i| ≤ ‖v‖ := coord_abs_le v i
-  have hn : ‖v‖ ≤ (1 + ‖v‖ ^ 2) / 2 := norm_le_one_add_sq v
-  have hmul1 : |v i| * f v ≤ ‖v‖ * f v :=
-    mul_le_mul_of_nonneg_right hvi (hpos v)
-  have hmul2 : ‖v‖ * f v ≤ ((1 + ‖v‖ ^ 2) / 2) * f v :=
-    mul_le_mul_of_nonneg_right hn (hpos v)
-  have hnorm : ‖v i * f v‖ = |v i| * f v := by
-    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hpos v)]
-  rw [hnorm]
-  linarith
+  refine (h0.add h2).mono' (by fun_prop) (.of_forall fun v => ?_)
+  rw [norm_mul, Real.norm_of_nonneg (hpos v), Pi.add_apply]
+  linarith [mul_le_mul_of_nonneg_right (PiLp.norm_apply_le v i) (hpos v),
+    mul_nonneg (sq_nonneg (‖v‖ - 1)) (hpos v), mul_nonneg (sq_nonneg ‖v‖) (hpos v), hpos v]
 
 private theorem integrable_second (f : EuclideanSpace ℝ (Fin 3) → ℝ)
     (hf : Measurable f) (hpos : ∀ v, 0 ≤ f v)
     (h2 : Integrable (fun v => ‖v‖ ^ 2 * f v) volume) (i j : Fin 3) :
     Integrable (fun v => v i * v j * f v) volume := by
-  have hmeas : AEStronglyMeasurable (fun v => v i * v j * f v) volume :=
-    (((coord_measurable i).mul (coord_measurable j)).mul hf).aestronglyMeasurable
-  refine h2.mono' hmeas (Filter.Eventually.of_forall fun v => ?_)
-  have hvi : |v i| ≤ ‖v‖ := coord_abs_le v i
-  have hvj : |v j| ≤ ‖v‖ := coord_abs_le v j
-  have hmul : |v i| * |v j| ≤ ‖v‖ * ‖v‖ :=
-    mul_le_mul hvi hvj (abs_nonneg _) (norm_nonneg _)
-  have hnorm : ‖v i * v j * f v‖ = |v i| * |v j| * f v := by
-    rw [norm_mul, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs,
-      abs_of_nonneg (hpos v)]
-  rw [hnorm, pow_two]
-  exact mul_le_mul_of_nonneg_right hmul (hpos v)
+  refine h2.mono' (by fun_prop) (.of_forall fun v => ?_)
+  rw [norm_mul, norm_mul, Real.norm_of_nonneg (hpos v), pow_two]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul (PiLp.norm_apply_le v i) (PiLp.norm_apply_le v j)
+    (norm_nonneg _) (norm_nonneg _)) (hpos v)
 
 private theorem integrable_centered (f : EuclideanSpace ℝ (Fin 3) → ℝ)
     (hf : Measurable f) (hpos : ∀ v, 0 ≤ f v) (h0 : Integrable f volume)
@@ -145,57 +113,16 @@ public theorem velocity_moments {S : Type*} [Fintype S]
           Integrable (fun v => (v i - u hn i) * (v j - u hn j) * f s v) volume ∧
           P hn i j = m s * ∫ v, (v i - u hn i) * (v j - u hn j) * f s v) ∧
         (∀ hn, p hn = (1 / 3 : ℝ) * ∑ i, P hn i i) := by
-  refine ⟨rfl, fun i => rfl, fun s => ?_⟩
-  change 0 ≤ (∫ v, f s v) ∧
-    (∀ i, Integrable (fun v => v i * f s v) volume) ∧
-    ((∫ v, f s v) = 0 → f s =ᵐ[volume] 0 ∧ (fun i => ∫ v, v i * f s v) = 0 ∧
-      q s * (∫ v, f s v) = 0 ∧ (fun i => q s * (∫ v, v i * f s v)) = 0) ∧
-    ∃ (u : 0 < (∫ v, f s v) → EuclideanSpace ℝ (Fin 3))
-      (P : 0 < (∫ v, f s v) → Fin 3 → Fin 3 → ℝ) (p : 0 < (∫ v, f s v) → ℝ),
-      (∀ hn i, u hn i = (∫ v, v i * f s v) / (∫ v, f s v)) ∧
-      (∀ hn i j,
-        Integrable (fun v => (v i - u hn i) * (v j - u hn j) * f s v) volume ∧
-        P hn i j = m s * ∫ v, (v i - u hn i) * (v j - u hn j) * f s v) ∧
-      (∀ hn, p hn = (1 / 3 : ℝ) * ∑ i, P hn i i)
-  have hnn : 0 ≤ (∫ v, f s v) := integral_nonneg fun v => hf_nonneg s v
-  have hfirst : ∀ i, Integrable (fun v => v i * f s v) volume :=
-    fun i => integrable_first (f s) (hf s) (hf_nonneg s) (hf_integrable s)
-      (hf_second s) i
-  have hzero : (∫ v, f s v) = 0 → f s =ᵐ[volume] 0 ∧
-      (fun i => ∫ v, v i * f s v) = 0 ∧ q s * (∫ v, f s v) = 0 ∧
-      (fun i => q s * (∫ v, v i * f s v)) = 0 := by
-    intro hn0
-    have hmem : f s =ᵐ[volume] 0 :=
-      (integral_eq_zero_iff_of_nonneg (fun v => hf_nonneg s v)
-        (hf_integrable s)).mp hn0
-    have hΓ : ∀ i, (∫ v, v i * f s v) = 0 := fun i => by
-      have h : (fun v => v i * f s v) =ᵐ[volume] 0 := by
-        filter_upwards [hmem] with v hv
-        simp [hv]
-      simpa using integral_congr_ae h
-    refine ⟨hmem, ?_, ?_, ?_⟩
-    · exact funext hΓ
-    · rw [hn0, mul_zero]
-    · funext i
-      simpa using congrArg (fun x : ℝ => q s * x) (hΓ i)
-  have hex : ∃ (u : 0 < (∫ v, f s v) → EuclideanSpace ℝ (Fin 3))
-      (P : 0 < (∫ v, f s v) → Fin 3 → Fin 3 → ℝ) (p : 0 < (∫ v, f s v) → ℝ),
-      (∀ hn i, u hn i = (∫ v, v i * f s v) / (∫ v, f s v)) ∧
-      (∀ hn i j,
-        Integrable (fun v => (v i - u hn i) * (v j - u hn j) * f s v) volume ∧
-        P hn i j = m s * ∫ v, (v i - u hn i) * (v j - u hn j) * f s v) ∧
-      (∀ hn, p hn = (1 / 3 : ℝ) * ∑ i, P hn i i) := by
-    refine ⟨fun _ => WithLp.toLp 2 (fun i => (∫ v, v i * f s v) / (∫ v, f s v)),
-      fun _ i j => m s * ∫ v, (v i - (∫ w, w i * f s w) / (∫ w, f s w)) *
-        (v j - (∫ w, w j * f s w) / (∫ w, f s w)) * f s v,
-      fun _ => (1 / 3 : ℝ) * ∑ i, m s * ∫ v,
-        (v i - (∫ w, w i * f s w) / (∫ w, f s w)) *
-        (v i - (∫ w, w i * f s w) / (∫ w, f s w)) * f s v,
-      fun hn i => rfl, ?_, fun hn => rfl⟩
-    intro hn i j
-    refine ⟨?_, rfl⟩
-    exact integrable_centered (f s) (hf s) (hf_nonneg s) (hf_integrable s)
-      (hf_second s) i j _ _
-  exact ⟨hnn, hfirst, hzero, hex⟩
+  -- The pressure tensor and scalar pressure are read off from their defining equations.
+  refine ⟨rfl, fun _ => rfl, fun s => ⟨integral_nonneg (hf_nonneg s),
+    integrable_first (f s) (hf s) (hf_nonneg s) (hf_integrable s) (hf_second s), fun hn => ?_,
+    fun _ => WithLp.toLp 2 fun i => (∫ v, v i * f s v) / ∫ v, f s v, fun _ _ _ => _, fun _ => _,
+    fun _ _ => rfl, fun _ i j => ⟨integrable_centered (f s) (hf s) (hf_nonneg s)
+      (hf_integrable s) (hf_second s) i j _ _, rfl⟩, fun _ => rfl⟩⟩
+  have hae : f s =ᵐ[volume] 0 :=
+    (integral_eq_zero_iff_of_nonneg (hf_nonneg s) (hf_integrable s)).mp hn
+  have hΓ i : ∫ v, v i * f s v = 0 :=
+    integral_eq_zero_of_ae (hae.mono fun v hv => by simp [hv])
+  exact ⟨hae, funext hΓ, mul_eq_zero_of_right _ hn, funext fun i => mul_eq_zero_of_right _ (hΓ i)⟩
 
 end MathlibExt.Physics
