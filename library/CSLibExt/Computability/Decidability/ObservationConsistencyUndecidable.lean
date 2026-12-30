@@ -203,12 +203,7 @@ end EncodedInstance
 
 private theorem mem_step_toPDA {I : EncodedInstance} {q : ℕ} {a : Option ℕ} {γ : ℕ}
     {y : ℕ × List ℕ} : y ∈ I.toPDA.step q a γ ↔ (((q, a), γ), y) ∈ I.trans := by
-  simp only [EncodedInstance.toPDA, List.mem_toFinset, List.mem_map, List.mem_filter,
-    decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨k, y'⟩, ⟨he, rfl⟩, rfl⟩
-    exact he
-  · exact fun h => ⟨_, ⟨h, rfl⟩, rfl⟩
+  simp [EncodedInstance.toPDA]
 
 private theorem finitelySupported_toPDA (I : EncodedInstance) : I.toPDA.FinitelySupported := by
   refine ⟨insert I.start (I.trans.map fun e => e.2.1).toFinset,
@@ -313,8 +308,8 @@ private theorem stateOf_ne_zero (β : Bool) (k : ℕ) : stateOf β k ≠ 0 := by
   unfold stateOf
   omega
 
-private theorem transitions_cases {P : List (Post.Domino Bool)}
-    {x : ((ℕ × Option ℕ) × ℕ) × (ℕ × List ℕ)} (h : x ∈ transitions P) :
+private theorem mem_transitions {P : List (Post.Domino Bool)}
+    {x : ((ℕ × Option ℕ) × ℕ) × (ℕ × List ℕ)} : x ∈ transitions P ↔
     ∃ β : Bool, x = (((0, some (markLetter β)), 0), (stateOf β 0, [0])) ∨
       (∃ k, (k = 1 ∨ k = 2) ∧
         x = (((stateOf β k, some (endLetter β)), 0), (stateOf β 3, [0]))) ∨
@@ -324,41 +319,25 @@ private theorem transitions_cases {P : List (Post.Domino Bool)}
       (∃ d ∈ P, ∃ γ ≤ 2,
         x = (((stateOf β 1, some (idxLetter d)), γ), (stateOf β 1, pushed β d ++ [γ]))) := by
   simp only [transitions, fixedTrans, idxTrans, List.mem_flatMap, List.mem_append,
-    List.mem_cons, List.mem_map, List.not_mem_nil, or_false] at h
-  obtain ⟨β, -, h⟩ := h
-  refine ⟨β, ?_⟩
-  rcases h with (rfl | ⟨k, hk, rfl | ⟨b, -, rfl⟩⟩) | ⟨d, hd, rfl | ⟨γ, hγ, rfl⟩⟩
-  · exact .inl rfl
-  · exact .inr (.inl ⟨k, hk, rfl⟩)
-  · exact .inr (.inr (.inl ⟨k, b, hk, rfl⟩))
-  · exact .inr (.inr (.inr (.inl ⟨d, hd, rfl⟩)))
-  · exact .inr (.inr (.inr (.inr ⟨d, hd, γ, by omega, rfl⟩)))
+    List.mem_cons, List.mem_map, List.not_mem_nil, or_false]
+  constructor
+  · grind
+  · rintro ⟨β, h⟩
+    grind
 
 private theorem notMem_transitions_none {P : List (Post.Domino Bool)} {q γ : ℕ}
     {y : ℕ × List ℕ} : (((q, none), γ), y) ∉ transitions P := by
-  intro h
-  obtain ⟨β, h | ⟨k, -, h⟩ | ⟨k, b, -, h⟩ | ⟨d, -, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h <;> simp at h
+  grind [mem_transitions]
 
 private theorem transitions_from_start {P : List (Post.Domino Bool)} {a γ q' : ℕ}
     {u : List ℕ} (h : (((0, some a), γ), (q', u)) ∈ transitions P) :
     ∃ β, a = markLetter β ∧ γ = 0 ∧ q' = stateOf β 0 ∧ u = [0] := by
-  obtain ⟨β, h | ⟨k, -, h⟩ | ⟨k, b, -, h⟩ | ⟨d, -, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h <;> simp only [Prod.mk.injEq, Option.some.injEq] at h
-  · exact ⟨β, h.1.1.2, h.1.2, h.2.1, h.2.2⟩
-  all_goals exact absurd h.1.1.1.symm (stateOf_ne_zero _ _)
+  grind [mem_transitions, stateOf_ne_zero]
 
 private theorem transitions_from_marked {P : List (Post.Domino Bool)} {β : Bool} {a γ q' : ℕ}
     {u : List ℕ} (h : (((stateOf β 0, some a), γ), (q', u)) ∈ transitions P) :
     ∃ d ∈ P, a = idxLetter d ∧ γ = 0 ∧ q' = stateOf β 1 ∧ u = pushed β d ++ [0] := by
-  obtain ⟨β', h | ⟨k, hk, h⟩ | ⟨k, b, hk, h⟩ | ⟨d, hd, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h <;> simp only [Prod.mk.injEq, Option.some.injEq, stateOf_inj] at h
-  · exact absurd h.1.1.1 (stateOf_ne_zero _ _)
-  · exact absurd h.1.1.1.2 (by omega)
-  · exact absurd h.1.1.1.2 (by omega)
-  · obtain ⟨⟨⟨⟨rfl, -⟩, ha⟩, hγ⟩, hq, hu⟩ := h
-    exact ⟨d, hd, ha, hγ, hq, hu⟩
-  · exact absurd h.1.1.1.2 (by omega)
+  grind [mem_transitions, stateOf_inj, stateOf_ne_zero]
 
 private theorem transitions_from_reading {P : List (Post.Domino Bool)} {β : Bool}
     {k a γ q' : ℕ} {u : List ℕ} (hk : k = 1 ∨ k = 2)
@@ -366,27 +345,11 @@ private theorem transitions_from_reading {P : List (Post.Domino Bool)} {β : Boo
     (∃ b, a = b.toNat ∧ γ = stackSym b ∧ q' = stateOf β 2 ∧ u = []) ∨
       (a = endLetter β ∧ γ = 0 ∧ q' = stateOf β 3 ∧ u = [0]) ∨
       (k = 1 ∧ ∃ d ∈ P, a = idxLetter d ∧ γ ≤ 2 ∧ q' = stateOf β 1 ∧ u = pushed β d ++ [γ]) := by
-  obtain ⟨β', h | ⟨k', -, h⟩ | ⟨k', b, -, h⟩ | ⟨d, hd, h⟩ | ⟨d, hd, γ', hγ', h⟩⟩ :=
-    transitions_cases h <;> simp only [Prod.mk.injEq, Option.some.injEq, stateOf_inj] at h
-  · exact absurd h.1.1.1 (stateOf_ne_zero _ _)
-  · obtain ⟨⟨⟨⟨rfl, rfl⟩, ha⟩, hγ⟩, hq, hu⟩ := h
-    exact .inr (.inl ⟨ha, hγ, hq, hu⟩)
-  · obtain ⟨⟨⟨⟨rfl, rfl⟩, ha⟩, hγ⟩, hq, hu⟩ := h
-    exact .inl ⟨b, ha, hγ, hq, hu⟩
-  · exact absurd h.1.1.1.2 (by omega)
-  · obtain ⟨⟨⟨⟨rfl, rfl⟩, ha⟩, rfl⟩, hq, hu⟩ := h
-    exact .inr (.inr ⟨rfl, d, hd, ha, hγ', hq, hu⟩)
+  grind [mem_transitions, stateOf_inj, stateOf_ne_zero]
 
 private theorem notMem_transitions_final {P : List (Post.Domino Bool)} {β : Bool} {a γ : ℕ}
     {y : ℕ × List ℕ} : (((stateOf β 3, some a), γ), y) ∉ transitions P := by
-  intro h
-  obtain ⟨β', h | ⟨k, hk, h⟩ | ⟨k, b, hk, h⟩ | ⟨d, -, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h <;> simp only [Prod.mk.injEq, Option.some.injEq, stateOf_inj] at h
-  · exact stateOf_ne_zero _ _ h.1.1.1
-  · exact absurd h.1.1.1.2 (by omega)
-  · exact absurd h.1.1.1.2 (by omega)
-  · exact absurd h.1.1.1.2 (by omega)
-  · exact absurd h.1.1.1.2 (by omega)
+  grind [mem_transitions, stateOf_inj, stateOf_ne_zero]
 
 private theorem toNat_injective : Function.Injective Bool.toNat :=
   Function.LeftInverse.injective Bool.ofNat_toNat
@@ -514,47 +477,10 @@ private theorem state_lt_of_reach {P : List (Post.Domino Bool)} {v : List ℕ} {
 
 /-! ### Accepted words -/
 
-private theorem mem_transitions_of_fixedTrans {P : List (Post.Domino Bool)} {β : Bool}
-    {x : ((ℕ × Option ℕ) × ℕ) × (ℕ × List ℕ)} (h : x ∈ fixedTrans β) : x ∈ transitions P :=
-  List.mem_flatMap.mpr ⟨β, by cases β <;> simp, List.mem_append_left _ h⟩
-
-private theorem mem_transitions_of_idxTrans {P : List (Post.Domino Bool)} {β : Bool}
-    {d : Post.Domino Bool} {x : ((ℕ × Option ℕ) × ℕ) × (ℕ × List ℕ)} (hd : d ∈ P)
-    (h : x ∈ idxTrans β d) : x ∈ transitions P :=
-  List.mem_flatMap.mpr ⟨β, by cases β <;> simp,
-    List.mem_append_right _ (List.mem_flatMap.mpr ⟨d, hd, h⟩)⟩
-
 private theorem step_of_mem {P : List (Post.Domino Bool)} {q a γ q' : ℕ} {u w stk : List ℕ}
     (h : (((q, some a), γ), (q', u)) ∈ transitions P) :
     PDA.Step (pcpInstance P).toPDA ⟨q, a :: w, γ :: stk⟩ ⟨q', w, u ++ stk⟩ :=
   .consume (mem_step_toPDA.mpr h)
-
-private theorem mem_transitions_mark {P : List (Post.Domino Bool)} (β : Bool) :
-    (((0, some (markLetter β)), 0), (stateOf β 0, [0])) ∈ transitions P :=
-  mem_transitions_of_fixedTrans (β := β) (by simp [fixedTrans])
-
-private theorem mem_transitions_end {P : List (Post.Domino Bool)} (β : Bool) {k : ℕ}
-    (hk : k = 1 ∨ k = 2) :
-    (((stateOf β k, some (endLetter β)), 0), (stateOf β 3, [0])) ∈ transitions P :=
-  mem_transitions_of_fixedTrans (β := β) (by rcases hk with rfl | rfl <;> simp [fixedTrans])
-
-private theorem mem_transitions_pop {P : List (Post.Domino Bool)} (β b : Bool) {k : ℕ}
-    (hk : k = 1 ∨ k = 2) :
-    (((stateOf β k, some b.toNat), stackSym b), (stateOf β 2, [])) ∈ transitions P :=
-  mem_transitions_of_fixedTrans (β := β)
-    (by rcases hk with rfl | rfl <;> cases b <;> simp [fixedTrans])
-
-private theorem mem_transitions_first {P : List (Post.Domino Bool)} (β : Bool)
-    {d : Post.Domino Bool} (hd : d ∈ P) :
-    (((stateOf β 0, some (idxLetter d)), 0), (stateOf β 1, pushed β d ++ [0])) ∈
-      transitions P :=
-  mem_transitions_of_idxTrans (β := β) hd List.mem_cons_self
-
-private theorem mem_transitions_next {P : List (Post.Domino Bool)} (β : Bool)
-    {d : Post.Domino Bool} {γ : ℕ} (hd : d ∈ P) (hγ : γ ≤ 2) :
-    (((stateOf β 1, some (idxLetter d)), γ), (stateOf β 1, pushed β d ++ [γ])) ∈
-      transitions P :=
-  mem_transitions_of_idxTrans (β := β) hd (by simp [idxTrans]; omega)
 
 private theorem derives_indices {P : List (Post.Domino Bool)} {β : Bool} (r : List ℕ) :
     ∀ t s : List (Post.Domino Bool), (∀ d ∈ t, d ∈ P) →
@@ -571,7 +497,7 @@ private theorem derives_indices {P : List (Post.Domino Bool)} {β : Bool} (r : L
     have h1 : PDA.Step (pcpInstance P).toPDA
         ⟨stateOf β 1, (d :: t).map idxLetter ++ r, γ :: rest⟩
         ⟨stateOf β 1, t.map idxLetter ++ r, pushed β d ++ [γ] ++ rest⟩ :=
-      step_of_mem (mem_transitions_next β (ht d List.mem_cons_self) hγ)
+      step_of_mem (mem_transitions.mpr ⟨β, by grind⟩)
     have h2 := derives_indices (β := β) r t (s ++ [d]) fun d' hd' =>
       ht d' (List.mem_cons_of_mem _ hd')
     rw [hrest]
@@ -584,8 +510,9 @@ private theorem derives_pop {P : List (Post.Domino Bool)} {β : Bool} :
       (pcpInstance P).toPDA.Derives
         ⟨stateOf β k, z.map Bool.toNat ++ [endLetter β], z.map stackSym ++ [0]⟩
         ⟨stateOf β 3, [], [0]⟩
-  | [], _, hk => .single (step_of_mem (stk := []) (mem_transitions_end β hk))
-  | b :: z, _, hk => .head (step_of_mem (mem_transitions_pop β b hk)) (derives_pop z 2 (.inr rfl))
+  | [], _, hk => .single (step_of_mem (u := [0]) (mem_transitions.mpr ⟨β, by grind⟩))
+  | b :: z, _, hk => .head (step_of_mem (u := []) (mem_transitions.mpr ⟨β, by grind⟩))
+      (derives_pop z 2 (.inr rfl))
 
 private theorem mem_language_full {P : List (Post.Domino Bool)} {β : Bool}
     {s : List (Post.Domino Bool)} (hs : IsSeq P s) :
@@ -595,14 +522,15 @@ private theorem mem_language_full {P : List (Post.Domino Bool)} {β : Bool}
   · have h1 : PDA.Step (pcpInstance P).toPDA
         ((pcpInstance P).toPDA.initConfig (markLetter β :: core β (d :: t) ++ [endLetter β]))
         ⟨stateOf β 0, core β (d :: t) ++ [endLetter β], [0]⟩ :=
-      step_of_mem (stk := []) (mem_transitions_mark β)
+      step_of_mem (stk := []) (mem_transitions.mpr ⟨β, .inl rfl⟩)
     have h2 : PDA.Step (pcpInstance P).toPDA ⟨stateOf β 0, core β (d :: t) ++ [endLetter β], [0]⟩
         ⟨stateOf β 1, t.map idxLetter ++ ((sideWord β (d :: t)).reverse.map Bool.toNat ++
           [endLetter β]), (sideWord β [d]).reverse.map stackSym ++ [0]⟩ := by
-      have := step_of_mem (w := t.map idxLetter ++ ((sideWord β (d :: t)).reverse.map
-        Bool.toNat ++ [endLetter β])) (stk := [])
-        (mem_transitions_first β (hs.2 d List.mem_cons_self))
-      simpa [core, sideWord, pushed] using this
+      simp only [core, List.map_cons, List.cons_append, List.append_assoc]
+      have hstack : (sideWord β [d]).reverse.map stackSym ++ [0] = pushed β d ++ [0] ++ [] := by
+        simp [sideWord, pushed]
+      rw [hstack]
+      exact step_of_mem (u := pushed β d ++ [0]) (mem_transitions.mpr ⟨β, by grind [IsSeq]⟩)
     have h3 := derives_indices (P := P) (β := β)
       ((sideWord β (d :: t)).reverse.map Bool.toNat ++ [endLetter β]) t [d]
       fun d' hd' => hs.2 d' (List.mem_cons_of_mem _ hd')
@@ -637,9 +565,7 @@ private theorem isPrefixClosed_language (P : List (Post.Domino Bool)) :
   rintro w ⟨c, hc, hin, -⟩ u ⟨v, rfl⟩
   obtain ⟨c', hc', hc'in⟩ := derives_truncate hc u v rfl
   have hin' : c'.input = [] := by
-    rcases hc'in with h | rfl
-    · exact h
-    · exact (List.append_eq_nil_iff.mp hin).1
+    rcases hc'in with h | rfl <;> simp_all
   obtain ⟨v', -, hr⟩ := reach_of_derives hc'
   exact ⟨c', hc', hin', List.mem_range.mpr (state_lt_of_reach hr)⟩
 
@@ -657,9 +583,7 @@ private theorem mem_alphabet {P : List (Post.Domino Bool)} {w : List ℕ}
       exact hsmall _ (by have := Bool.toNat_lt b; omega)
   rcases language_cases hw with rfl | ⟨β, s, x, hs, rfl⟩ | ⟨β, s, hs, rfl⟩
   · simp at ha
-  · rcases List.mem_cons.mp ha with rfl | ha
-    · exact hsmall _ (by have := markLetter_bounds β; omega)
-    · exact hletter s hs x a ha
+  · grind [markLetter_bounds]
   · rcases List.mem_cons.mp ha with rfl | ha
     · exact hsmall _ (by have := markLetter_bounds β; omega)
     rcases List.mem_append.mp ha with ha | ha
@@ -673,39 +597,14 @@ private theorem transitions_functional {P : List (Post.Domino Bool)} {q a γ : �
   obtain ⟨q₁, u₁⟩ := y₁
   obtain ⟨q₂, u₂⟩ := y₂
   obtain ⟨β, h | ⟨k, hk, h⟩ | ⟨k, b, hk, h⟩ | ⟨d, -, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h₁ <;> simp only [Prod.mk.injEq, Option.some.injEq] at h <;>
+    mem_transitions.mp h₁ <;> simp only [Prod.mk.injEq, Option.some.injEq] at h <;>
     obtain ⟨⟨⟨rfl, rfl⟩, rfl⟩, rfl, rfl⟩ := h
-  · obtain ⟨β', hβ, -, rfl, rfl⟩ := transitions_from_start h₂
-    rw [markLetter_injective hβ]
-  · rcases transitions_from_reading hk h₂ with ⟨b, hb, -⟩ | ⟨-, -, rfl, rfl⟩ |
-      ⟨-, d, -, hd, -⟩
-    · have := endLetter_bounds β
-      have := Bool.toNat_lt b
-      omega
-    · rfl
-    · have := endLetter_bounds β
-      have := six_le_idxLetter d
-      omega
-  · rcases transitions_from_reading hk h₂ with ⟨-, -, -, rfl, rfl⟩ | ⟨hb, -⟩ |
-      ⟨-, d, -, hd, -⟩
-    · rfl
-    · have := endLetter_bounds β
-      have := Bool.toNat_lt b
-      omega
-    · have := six_le_idxLetter d
-      have := Bool.toNat_lt b
-      omega
-  · obtain ⟨d', -, hd, -, rfl, rfl⟩ := transitions_from_marked h₂
-    rw [idxLetter_injective hd]
-  · rcases transitions_from_reading (.inl rfl) h₂ with ⟨b, hb, -⟩ | ⟨hb, -⟩ |
-      ⟨-, d', -, hd, -, rfl, rfl⟩
-    · have := six_le_idxLetter d
-      have := Bool.toNat_lt b
-      omega
-    · have := six_le_idxLetter d
-      have := endLetter_bounds β
-      omega
-    · rw [idxLetter_injective hd]
+  · grind [transitions_from_start h₂, markLetter_injective.eq_iff]
+  · grind [transitions_from_reading hk h₂, endLetter_bounds β, six_le_idxLetter, Bool.toNat_lt]
+  · grind [transitions_from_reading hk h₂, endLetter_bounds β, six_le_idxLetter, Bool.toNat_lt]
+  · grind [transitions_from_marked h₂, idxLetter_injective.eq_iff]
+  · grind [transitions_from_reading (.inl rfl) h₂, endLetter_bounds β, six_le_idxLetter,
+      Bool.toNat_lt, idxLetter_injective.eq_iff]
 
 private theorem isDeterministic_pcpInstance (P : List (Post.Domino Bool)) :
     (pcpInstance P).toPDA.IsDeterministic := by
@@ -722,17 +621,7 @@ popping states and never grow the stack. -/
 private theorem transitions_height {P : List (Post.Domino Bool)} {q : ℕ} {a : Option ℕ}
     {γ q' : ℕ} {u : List ℕ} (h : (((q, a), γ), (q', u)) ∈ transitions P) :
     (u = [] → 5 ≤ q') ∧ (5 ≤ q → 5 ≤ q' ∧ u.length ≤ 1) := by
-  obtain ⟨β, h | ⟨k, hk, h⟩ | ⟨k, b, hk, h⟩ | ⟨d, -, h⟩ | ⟨d, -, γ', -, h⟩⟩ :=
-    transitions_cases h <;> simp only [Prod.mk.injEq] at h <;>
-    obtain ⟨⟨⟨rfl, -⟩, -⟩, rfl, rfl⟩ := h <;> have := Bool.toNat_lt β
-  · exact ⟨fun hu => absurd hu (List.cons_ne_nil _ _), fun hq => absurd hq (by omega)⟩
-  · exact ⟨fun hu => absurd hu (List.cons_ne_nil _ _),
-      fun _ => ⟨by unfold stateOf; omega, by simp⟩⟩
-  · exact ⟨fun _ => by unfold stateOf; omega, fun _ => ⟨by unfold stateOf; omega, by simp⟩⟩
-  · exact ⟨fun hu => absurd (List.append_eq_nil_iff.mp hu).2 (List.cons_ne_nil _ _),
-      fun hq => absurd hq (by unfold stateOf; omega)⟩
-  · exact ⟨fun hu => absurd (List.append_eq_nil_iff.mp hu).2 (List.cons_ne_nil _ _),
-      fun hq => absurd hq (by unfold stateOf; omega)⟩
+  grind [mem_transitions, stateOf, Bool.toNat_lt]
 
 private theorem isOneTurn_pcpInstance (P : List (Post.Domino Bool)) :
     IsOneTurn (pcpInstance P).toPDA := by
@@ -745,16 +634,12 @@ private theorem isOneTurn_pcpInstance (P : List (Post.Domino Bool)) :
     | consume hm =>
       obtain ⟨h₁, h₂⟩ := transitions_height (mem_step_toPDA.mp hm)
       simp only [List.length_append, List.length_cons]
-      refine ⟨fun hlt => h₁ (List.eq_nil_of_length_eq_zero (by omega)), fun hq => ?_⟩
-      have := h₂ hq
-      exact ⟨this.1, by omega⟩
+      grind
   intro w c₁ c₂ c₃ c₄ _ h₁₂ h₂₃ h₃₄ hlt
   have hc₂ := (key h₁₂).1 hlt
   have hc₃ : 5 ≤ c₃.state := by
     clear h₃₄
-    induction h₂₃ with
-    | refl => exact hc₂
-    | tail _ hstep ih => exact ((key hstep).2 ih).1
+    induction h₂₃ <;> grind
   exact ((key h₃₄).2 hc₃).2
 
 private theorem isValid_pcpInstance (P : List (Post.Domino Bool)) : (pcpInstance P).IsValid := by
@@ -820,43 +705,16 @@ private theorem core_inj {β β' : Bool} {s s' : List (Post.Domino Bool)}
   exact ⟨rfl, List.reverse_injective
     (List.map_injective_iff.mpr toNat_injective (List.append_cancel_left h))⟩
 
-private theorem markLetter_notMem_high (P : List (Post.Domino Bool)) (β : Bool) :
-    markLetter β ∉ (pcpInstance P).high.toFinset := by
-  have := markLetter_bounds β
-  rw [List.mem_toFinset]
-  intro h
-  rcases List.mem_append.mp h with h | h
-  · simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    omega
-  · obtain ⟨d, -, hd⟩ := List.mem_map.mp h
-    have := six_le_idxLetter d
-    omega
-
-private theorem markLetter_mem_observable (P : List (Post.Domino Bool)) (β : Bool) :
-    markLetter β ∈ (pcpInstance P).observable.toFinset := by
-  have := markLetter_bounds β
-  refine List.mem_toFinset.mpr (List.mem_append_left _ ?_)
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  omega
-
-private theorem endLetter_mem_high (P : List (Post.Domino Bool)) (β : Bool) :
-    endLetter β ∈ (pcpInstance P).high.toFinset := by
-  have := endLetter_bounds β
-  refine List.mem_toFinset.mpr (List.mem_append_left _ ?_)
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  omega
-
-private theorem endLetter_notMem_observable (P : List (Post.Domino Bool)) (β : Bool) :
-    endLetter β ∉ (pcpInstance P).observable.toFinset := by
-  have := endLetter_bounds β
-  rw [List.mem_toFinset]
-  intro h
-  rcases List.mem_append.mp h with h | h
-  · simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    omega
-  · obtain ⟨d, -, hd⟩ := List.mem_map.mp h
-    have := six_le_idxLetter d
-    omega
+/-- For any list of Boolean dominoes and either branch, the branch marker is observable but
+not high-level, and the end marker is high-level but not observable. -/
+private theorem marker_mem (P : List (Post.Domino Bool)) (β : Bool) :
+    (markLetter β ∉ (pcpInstance P).high.toFinset ∧
+      markLetter β ∈ (pcpInstance P).observable.toFinset) ∧
+    endLetter β ∈ (pcpInstance P).high.toFinset ∧
+      endLetter β ∉ (pcpInstance P).observable.toFinset := by
+  simp only [pcpInstance, List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil,
+    List.mem_map]
+  constructor <;> grind [markLetter_bounds, endLetter_bounds, six_le_idxLetter]
 
 /-- Domino letters and Boolean letters are high-level and observable. -/
 private theorem mem_high_observable {P s : List (Post.Domino Bool)} (hs : ∀ d ∈ s, d ∈ P)
@@ -877,12 +735,8 @@ private theorem observationConsistent_iff (P : List (Post.Domino Bool)) :
       (pcpInstance P).language ↔ ¬Post.PCP P := by
   set hi := (pcpInstance P).high.toFinset
   set o := (pcpInstance P).observable.toFinset
-  have hmk : ∀ β, markLetter β ∉ hi := markLetter_notMem_high P
-  have hmk' : ∀ β, markLetter β ∉ hi ∩ o := fun β h => hmk β (Finset.mem_inter.mp h).1
-  have hmko : ∀ β, markLetter β ∈ o := markLetter_mem_observable P
-  have hek : ∀ β, endLetter β ∈ hi := endLetter_mem_high P
-  have heko : ∀ β, endLetter β ∉ o := endLetter_notMem_observable P
-  have hek' : ∀ β, endLetter β ∉ hi ∩ o := fun β h => heko β (Finset.mem_inter.mp h).2
+  have hmarkers := marker_mem P
+  have hek' : ∀ β, endLetter β ∉ hi ∩ o := by grind
   have hword : ∀ A : Finset ℕ, (∀ a, a ∈ hi → a ∈ o → a ∈ A) →
       ∀ s : List (Post.Domino Bool), (∀ d ∈ s, d ∈ P) → ∀ x : List Bool,
         proj A (s.map idxLetter ++ x.map Bool.toNat) = s.map idxLetter ++ x.map Bool.toNat :=
@@ -898,23 +752,10 @@ private theorem observationConsistent_iff (P : List (Post.Domino Bool)) :
       proj hi (markLetter β :: core β s ++ [endLetter β]) = core β s ++ [endLetter β] ∧
         proj o (markLetter β :: core β s ++ [endLetter β]) = markLetter β :: core β s ∧
         proj (hi ∩ o) (markLetter β :: core β s ++ [endLetter β]) = core β s := by
-    intro β s hs
-    refine ⟨?_, ?_, ?_⟩
-    · rw [proj_append, proj_cons_of_notMem (hmk β), hcore hi hhi β s hs,
-        proj_cons_of_mem (hek β), proj_nil]
-    · rw [proj_append, proj_cons_of_mem (hmko β), hcore o ho β s hs,
-        proj_cons_of_notMem (heko β), proj_nil, List.append_nil]
-    · rw [proj_append, proj_cons_of_notMem (hmk' β), hcore (hi ∩ o) hio β s hs,
-        proj_cons_of_notMem (hek' β), proj_nil, List.append_nil]
+    grind [proj_append, proj_cons_of_notMem, proj_cons_of_mem, proj_nil]
   have hdich : ∀ w ∈ (pcpInstance P).language, proj hi w = proj (hi ∩ o) w ∨
       ∃ β s, IsSeq P s ∧ w = markLetter β :: core β s ++ [endLetter β] := by
-    intro w hw
-    rcases language_cases hw with rfl | ⟨β, s, x, hs, rfl⟩ | ⟨β, s, hs, rfl⟩
-    · exact .inl rfl
-    · left
-      rw [List.cons_append, proj_cons_of_notMem (hmk β), proj_cons_of_notMem (hmk' β),
-        hword hi hhi s hs x, hword (hi ∩ o) hio s hs x]
-    · exact .inr ⟨β, s, hs, rfl⟩
+    grind [proj, language_cases, proj_cons_of_notMem]
   have hprefix : ∀ β s, IsSeq P s → markLetter β :: core β s ∈ (pcpInstance P).language :=
     fun β s hs => isPrefixClosed_language P _ (mem_language_full hs) _ ⟨[endLetter β], rfl⟩
   constructor
@@ -940,22 +781,16 @@ private theorem observationConsistent_iff (P : List (Post.Domino Bool)) :
     rw [(hfull β₁ t₁ ht₁).2.1, (hfull β₂ t₂ ht₂).2.1] at h₁₂
     have e₁ := endLetter_injective (List.singleton_inj.mp (List.append_inj' h₁ rfl).2)
     have e₂ := endLetter_injective (List.singleton_inj.mp (List.append_inj' h₂ rfl).2)
-    have e₁₂ := markLetter_injective (List.cons.inj h₁₂).1
-    subst e₁ e₂
-    exact absurd e₁₂ (by decide)
+    grind [markLetter_injective]
   · rintro hnp t t' ⟨u, hu, rfl⟩ ⟨u', hu', rfl⟩ hc
     rw [proj_inter_proj, proj_inter_proj] at hc
     rcases hdich u hu with hN | ⟨β, s, hs, rfl⟩ <;>
       rcases hdich u' hu' with hN' | ⟨β', s', hs', rfl⟩
     · exact ⟨u, hu, u, hu, rfl, by rw [hN, hN', hc], rfl⟩
-    · refine ⟨_, hprefix β' s' hs', _, hu', ?_, rfl, ?_⟩
-      · rw [proj_cons_of_notMem (hmk β'), hcore hi hhi β' s' hs', hN, hc,
-          (hfull β' s' hs').2.2]
-      · rw [proj_cons_of_mem (hmko β'), hcore o ho β' s' hs', (hfull β' s' hs').2.1]
-    · refine ⟨_, hu, _, hprefix β s hs, rfl, ?_, ?_⟩
-      · rw [proj_cons_of_notMem (hmk β), hcore hi hhi β s hs, hN', ← hc,
-          (hfull β s hs).2.2]
-      · rw [proj_cons_of_mem (hmko β), hcore o ho β s hs, (hfull β s hs).2.1]
+    · refine ⟨_, hprefix β' s' hs', _, hu', ?_, rfl, ?_⟩ <;>
+        grind [proj_cons_of_notMem, proj_cons_of_mem]
+    · refine ⟨_, hu, _, hprefix β s hs, rfl, ?_, ?_⟩ <;>
+        grind [proj_cons_of_notMem, proj_cons_of_mem]
     · rw [(hfull β s hs).2.2, (hfull β' s' hs').2.2] at hc
       obtain ⟨rfl, hsw⟩ := core_inj hc
       by_cases hββ : β = β'
