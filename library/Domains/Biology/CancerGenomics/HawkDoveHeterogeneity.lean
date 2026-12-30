@@ -392,6 +392,10 @@ theorem game_sub_game_of_eq (hn : 2 ≤ n) (hc : c ≠ 0) (hx : ∑ K, x K = 1)
   linear_combination aggressionGain_sub_of_eq (v := v) (c := c) (n := n) (x := x)
     (fun i => (t i : ℝ)) (fun i => (s i : ℝ)) K hts
 
+private lemma gainFactor_pos (hn : 2 ≤ n) (hc : 0 < c) {p : ℝ} (hp : 1 ≤ (n : ℝ) * p) :
+    0 < c / 2 * ((n : ℝ) * p / ((n : ℝ) - 1)) :=
+  mul_pos (half_pos hc) (div_pos (zero_lt_one.trans_le hp) (cast_sub_one_pos hn))
+
 /- A sufficient condition for evolutionary stability: every type but `K` is attacked fully
 where aggression gains and not at all where it loses, and `K` either is too, or is a type on
 which aggression neither gains nor loses and that has more than one cell. -/
@@ -445,14 +449,8 @@ theorem isEvolutionarilyStable_of_aggressionGain (hn : 2 ≤ n) (hc : 0 < c)
       rw [h1, zero_add] at h2
       have hn1 := cast_sub_one_pos hn
       have hn0 : (0 : ℝ) < n := by linarith
-      have hxK0 : 0 < x K := by
-        by_contra hneg
-        push Not at hneg
-        nlinarith
-      have hd : 0 < ((t K : ℝ) - s K) ^ 2 := by
-        have := sub_ne_zero.2 hKne
-        positivity
-      have hk : 0 < c / 2 * ((n : ℝ) * x K / ((n : ℝ) - 1)) := by positivity
+      have hd := sq_pos_of_ne_zero (sub_ne_zero.2 hKne)
+      have hk := gainFactor_pos hn hc hxK.le
       have hq : 0 < x K - 1 / (n : ℝ) := by
         rw [sub_pos, div_lt_iff₀ hn0]; linarith
       nlinarith [mul_pos (mul_pos hk hq) hd]
@@ -509,9 +507,7 @@ theorem one_lt_of_isEvolutionarilyStable (hn : 2 ≤ n) (hc : 0 < c) (hx : ∑ K
   · have hn1 := cast_sub_one_pos hn
     have hn0 : (0 : ℝ) < n := by linarith
     have hk : 0 < c / 2 * ((n : ℝ) * x K / ((n : ℝ) - 1)) := by positivity
-    have hsq : 0 < ((γ : ℝ) - s K) ^ 2 := by
-      have := sub_ne_zero.2 hγ
-      positivity
+    have hsq := sq_pos_of_ne_zero (sub_ne_zero.2 hγ)
     have hpos : 0 < c / 2 * ((n : ℝ) * x K / ((n : ℝ) - 1)) *
         ((1 / (n : ℝ) - x K) * ((γ : ℝ) - s K)) * ((s K : ℝ) - γ) := by linarith [hd.2]
     have hq : 0 < x K - 1 / (n : ℝ) := by
@@ -611,6 +607,40 @@ theorem aggressionGain_three (xA xE : ℝ) (b : Fin 3 → ℝ) (J : Fin 3) :
         (v / c * (1 - 1 / (n : ℝ)) - (xA * b 0 + (1 - xA - xE) * b 1 + xE * b 2) + b J / n) := by
   unfold aggressionGain; rw [Fin.sum_univ_three]; simp
 
+private lemma alphaB2_num_lt_den (hn : 2 ≤ n) {xA : ℝ} (hxA : xA < xbarA n v c) :
+    ((n : ℝ) - 1) * (v / c) < (n : ℝ) - n * xA - 1 := by
+  have h := mul_lt_mul_of_pos_left hxA (Nat.cast_pos.mpr (by omega : 0 < n))
+  rw [n_mul_xbarA hn] at h
+  linarith
+
+private lemma alphaB2_den_pos (hn : 2 ≤ n) (hv : 0 < v) (hc : 0 < c) {xA : ℝ}
+    (hxA : xA < xbarA n v c) : 0 < (n : ℝ) - n * xA - 1 :=
+  (mul_pos (cast_sub_one_pos hn) (div_pos hv hc)).trans (alphaB2_num_lt_den hn hxA)
+
+private lemma alphaB3_num_pos (hn : 2 ≤ n) {xE : ℝ} (hxE : xE < xbarE n v c) :
+    0 < ((n : ℝ) - 1) * (v / c) - n * xE := by
+  rw [← n_mul_xbarE hn, sub_pos]
+  exact mul_lt_mul_of_pos_left hxE (Nat.cast_pos.mpr (by omega))
+
+private lemma alphaB3_den_pos (hn : 2 ≤ n) {xA xE : ℝ}
+    (hxA : xA < xbarA n v c) (hxE : xE < xbarE n v c) :
+    0 < (n : ℝ) - n * xA - n * xE - 1 := by
+  linarith [alphaB2_num_lt_den hn hxA, alphaB3_num_pos hn hxE]
+
+private lemma threeType_bounds {xA xE : ℝ} (hA : 1 ≤ (n : ℝ) * xA)
+    (hB : 1 ≤ (n : ℝ) * (1 - xA - xE)) (hE : 1 ≤ (n : ℝ) * xE) :
+    (∀ K, 0 < threeTypeProportions xA xE K) ∧
+      (∀ K, 1 ≤ (n : ℝ) * threeTypeProportions xA xE K) := by
+  have h : ∀ K, 1 ≤ (n : ℝ) * threeTypeProportions xA xE K := by
+    intro K; fin_cases K <;> simpa
+  exact ⟨fun K => pos_of_mul_pos_right (zero_lt_one.trans_le (h K)) (Nat.cast_nonneg n), h⟩
+
+private lemma twoType_bounds {xA : ℝ} (hA : 1 ≤ (n : ℝ) * xA) (hB : 1 ≤ (n : ℝ) * (1 - xA)) :
+    (∀ K, 0 < twoTypeProportions xA K) ∧ (∀ K, 1 ≤ (n : ℝ) * twoTypeProportions xA K) := by
+  have h : ∀ K, 1 ≤ (n : ℝ) * twoTypeProportions xA K := by
+    intro K; fin_cases K <;> simpa
+  exact ⟨fun K => pos_of_mul_pos_right (zero_lt_one.trans_le (h K)) (Nat.cast_nonneg n), h⟩
+
 /-! ### Three types, `U_A > U_B > U_E` -/
 
 /-- **Three types: the evolutionarily stable strategy with `U_A > U_B > U_E`.** In a tumour of
@@ -638,21 +668,14 @@ theorem threeType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : 
   have hc : 0 < c := hv.trans hvc
   have hn1 := cast_sub_one_pos hn
   have hn0 : (0 : ℝ) < n := by linarith
-  have hr0 : 0 < v / c := div_pos hv hc
-  have hr1 : v / c < 1 := (div_lt_one hc).2 hvc
   have hx := sum_threeTypeProportions xA xE
-  have hxA0 : 0 < xA := by nlinarith
-  have hxB0 : 0 < 1 - xA - xE := by nlinarith
-  have hxE0 : 0 < xE := by nlinarith
-  have hx0 : ∀ K, 0 ≤ threeTypeProportions xA xE K := by
-    intro K; fin_cases K <;> simp <;> linarith
-  have hnx : ∀ K, 1 ≤ (n : ℝ) * threeTypeProportions xA xE K := by
-    intro K; fin_cases K <;> simpa
+  obtain ⟨hpos, hnx⟩ := threeType_bounds hA hB hE
+  have hx0 := fun K => (hpos K).le
   have hA' := n_mul_xbarA (v := v) (c := c) hn
   have hE' := n_mul_xbarE (v := v) (c := c) hn
-  have hk0 : 0 < c / 2 * ((n : ℝ) * xA / ((n : ℝ) - 1)) := by positivity
-  have hk1 : 0 < c / 2 * ((n : ℝ) * (1 - xA - xE) / ((n : ℝ) - 1)) := by positivity
-  have hk2 : 0 < c / 2 * ((n : ℝ) * xE / ((n : ℝ) - 1)) := by positivity
+  have hk0 := gainFactor_pos hn hc hA
+  have hk1 := gainFactor_pos hn hc hB
+  have hk2 := gainFactor_pos hn hc hE
   obtain ⟨g0, hg0, f0⟩ : ∃ g, g = v / c * (1 - 1 / (n : ℝ)) -
       (xA * (s 0 : ℝ) + (1 - xA - xE) * s 1 + xE * s 2) + (s 0 : ℝ) / n ∧
       aggressionGain v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ)) 0 =
@@ -700,7 +723,7 @@ theorem threeType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : 
       rw [e21, hg1z, zero_add]; exact div_pos (by linarith) hn0)
     have hB1 : 1 < (n : ℝ) * (1 - xA - xE) := by
       have := one_lt_of_isEvolutionarilyStable hn hc hx hess (K := 1)
-        (by rw [f1, hg1z, mul_zero]) (by simpa using hxB0)
+        (by rw [f1, hg1z, mul_zero]) (hpos 1)
       simpa using this
     have hlin := hD _ hs0 hs2 rfl
     rw [hg1z, mul_zero, sub_zero] at hlin
@@ -721,13 +744,7 @@ theorem threeType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : 
       rw [eq_div_iff hDpos.ne', hlin]
       ring
   · rintro ⟨hxa, hxe, hs0, hs1, hs2⟩
-    have hxa' : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-      rw [← hA']; exact mul_lt_mul_of_pos_left hxa hn0
-    have hxe' : (n : ℝ) * xE < ((n : ℝ) - 1) * (v / c) := by
-      rw [← hE']; exact mul_lt_mul_of_pos_left hxe hn0
-    have hDpos : 0 < (n : ℝ) - n * xA - n * xE - 1 := by
-      have : ((n : ℝ) - 1) * (1 - v / c) + ((n : ℝ) - 1) * (v / c) = n - 1 := by ring
-      linarith
+    have hDpos := alphaB3_den_pos hn hxa hxe
     have hb : (s 1 : ℝ) * ((n : ℝ) - n * xA - n * xE - 1) =
         ((n : ℝ) - 1) * (v / c) - n * xE := by
       rw [hs1]; unfold alphaB3; rw [div_mul_cancel₀ _ hDpos.ne']; ring
@@ -735,8 +752,10 @@ theorem threeType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : 
       have := hD _ hs0 hs2 rfl
       have h' : (n : ℝ) * g1 = 0 := by linarith
       exact (mul_eq_zero.1 h').resolve_left hn0.ne'
-    have hpos1 : 0 < (s 1 : ℝ) := (mul_pos_iff_of_pos_right hDpos).1 (by rw [hb]; linarith)
-    have hlt1 : (s 1 : ℝ) < 1 := (mul_lt_iff_lt_one_left hDpos).1 (by rw [hb]; linarith)
+    have hpos1 : 0 < (s 1 : ℝ) := (mul_pos_iff_of_pos_right hDpos).1 (by
+      rw [hb]; exact alphaB3_num_pos hn hxe)
+    have hlt1 : (s 1 : ℝ) < 1 := (mul_lt_iff_lt_one_left hDpos).1 (by
+      rw [hb]; linarith [alphaB2_num_lt_den hn hxa])
     have hf0 : aggressionGain v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ)) 0 < 0 := by
       rw [f0]; refine mul_neg_of_pos_of_neg hk0 ?_
       rw [e01, hg1z, zero_add, hs0]; exact div_neg_of_neg_of_pos (by linarith) hn0
@@ -777,22 +796,15 @@ theorem twoType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
   have hc : 0 < c := hv.trans hvc
   have hn1 := cast_sub_one_pos hn
   have hn0 : (0 : ℝ) < n := by linarith
-  have hr0 : 0 < v / c := div_pos hv hc
-  have hr1 : v / c < 1 := (div_lt_one hc).2 hvc
   have hx := sum_twoTypeProportions xA
-  have hA' := n_mul_xbarA (v := v) (c := c) hn
-  have hxa' : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-    rw [← hA']; exact mul_lt_mul_of_pos_left hxA hn0
-  have hD2 : 0 < (n : ℝ) - n * xA - 1 := by nlinarith
-  have hB : 1 < (n : ℝ) * (1 - xA) := by nlinarith
-  have hxA0 : 0 < xA := by nlinarith
-  have hxB0 : 0 < 1 - xA := by nlinarith
-  have hx0 : ∀ K, 0 ≤ twoTypeProportions xA K := by
-    intro K; fin_cases K <;> simp <;> linarith
-  have hnx : ∀ K, 1 ≤ (n : ℝ) * twoTypeProportions xA K := by
-    intro K; fin_cases K <;> simp <;> linarith
-  have hk0 : 0 < c / 2 * ((n : ℝ) * xA / ((n : ℝ) - 1)) := by positivity
-  have hk1 : 0 < c / 2 * ((n : ℝ) * (1 - xA) / ((n : ℝ) - 1)) := by positivity
+  have hlt := alphaB2_num_lt_den hn hxA
+  have hD2 := alphaB2_den_pos hn hv hc hxA
+  have hB : 1 < (n : ℝ) * (1 - xA) := by linarith
+  obtain ⟨hpos, hnx⟩ := twoType_bounds hA hB.le
+  have hx0 := fun K => (hpos K).le
+  have hxA0 : 0 < xA := hpos 0
+  have hk0 := gainFactor_pos hn hc hA
+  have hk1 := gainFactor_pos hn hc hB.le
   obtain ⟨g0, hg0, f0⟩ : ∃ g, g = v / c * (1 - 1 / (n : ℝ)) -
       (xA * (s 0 : ℝ) + (1 - xA) * s 1) + (s 0 : ℝ) / n ∧
       aggressionGain v c n (twoTypeProportions xA) (fun i => (s i : ℝ)) 0 =
@@ -862,16 +874,11 @@ theorem twoType_isEvolutionarilyStable_iff (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
 theorem alphaB2_pos_lt_one (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) {xA : ℝ}
     (hxA : xA < xbarA n v c) : 0 < alphaB2 n v c xA ∧ alphaB2 n v c xA < 1 := by
   have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hr0 : 0 < v / c := div_pos hv hc
-  have hxa' : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-    rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hxA hn0
-  have hD2 : 0 < (n : ℝ) - n * xA - 1 := by nlinarith
+  have hD := alphaB2_den_pos hn hv hc hxA
   unfold alphaB2
-  refine ⟨by positivity, ?_⟩
-  rw [div_mul_eq_mul_div, div_lt_one hD2]
-  nlinarith
+  rw [div_mul_eq_mul_div]
+  exact ⟨div_pos (mul_pos (cast_sub_one_pos hn) (div_pos hv hc)) hD,
+    (div_lt_one hD).2 (alphaB2_num_lt_den hn hxA)⟩
 
 /-- **The aggression on B saturates at the threshold.** For `n ≥ 2`, `v > 0` and `c > 0`, the
 aggression `((n - 1) / (n - n x_A - 1)) (v / c)` on type B of the two-type game equals `1` at
@@ -1004,21 +1011,13 @@ Appendix A. -/
 theorem bestOffPayoffTwo_strictMonoOn (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) :
     StrictMonoOn (bestOffPayoffTwo n v c) (Set.Iio (xbarA n v c)) := by
   have hc : 0 < c := hv.trans hvc
-  have hn0 : (0 : ℝ) < n := by have := cast_sub_one_pos hn; linarith
-  have hr0 : 0 < v / c := div_pos hv hc
-  have hD : ∀ x ∈ Set.Iio (xbarA n v c), 0 < (n : ℝ) - n * x - 1 := fun x hx => by
-    have : (n : ℝ) * x < ((n : ℝ) - 1) * (1 - v / c) := by
-      rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hx hn0
-    nlinarith [cast_sub_one_pos hn]
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
   intro a ha b hb hab
-  have hDa := hD a ha
-  have hDb := hD b hb
+  have hDa := alphaB2_den_pos hn hv hc ha
+  have hDb := alphaB2_den_pos hn hv hc hb
   rw [bestOffPayoffTwo_eq hc.ne' hDa.ne', bestOffPayoffTwo_eq hc.ne' hDb.ne']
-  have hK : 0 < v ^ 2 / (2 * c) := by positivity
-  have : v ^ 2 / (2 * c) / ((n : ℝ) - n * a - 1) < v ^ 2 / (2 * c) / ((n : ℝ) - n * b - 1) := by
-    rw [div_lt_div_iff₀ hDa hDb]
-    nlinarith [mul_pos hK hn0, mul_lt_mul_of_pos_left hab (mul_pos hK hn0)]
-  linarith
+  exact add_lt_add_right (div_lt_div_of_pos_left (by positivity) hDb
+    (by linarith [mul_lt_mul_of_pos_left hab hn0])) _
 
 /-- **The best-off payoff with two types is convex.** For `n ≥ 2` and `0 < v < c`,
 `U_A**(x_A) = (v / 2) (1 - v / c) + (v² / (2 c)) (2 n (1 - x_A) - 1) / (n - n x_A - 1)` is
@@ -1029,17 +1028,12 @@ Sect. 3, discussion of Fig. 1 (positive second derivative). -/
 theorem bestOffPayoffTwo_strictConvexOn (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) :
     StrictConvexOn ℝ (Set.Iio (xbarA n v c)) (bestOffPayoffTwo n v c) := by
   have hc : 0 < c := hv.trans hvc
-  have hn0 : (0 : ℝ) < n := by have := cast_sub_one_pos hn; linarith
-  have hr0 : 0 < v / c := div_pos hv hc
-  have hD : ∀ x ∈ Set.Iio (xbarA n v c), 0 < (n : ℝ) - n * x - 1 := fun x hx => by
-    have : (n : ℝ) * x < ((n : ℝ) - 1) * (1 - v / c) := by
-      rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hx hn0
-    nlinarith [cast_sub_one_pos hn]
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
   refine ⟨convex_Iio _, fun a ha b hb hab p q hp hq hpq => ?_⟩
   obtain rfl : q = 1 - p := by linarith
   simp only [smul_eq_mul]
-  have hDa := hD a ha
-  have hDb := hD b hb
+  have hDa := alphaB2_den_pos hn hv hc ha
+  have hDb := alphaB2_den_pos hn hv hc hb
   have hab' : (n : ℝ) - n * a - 1 ≠ (n : ℝ) - n * b - 1 := fun e =>
     hab (mul_left_cancel₀ hn0.ne' (by linarith))
   have hDpq : (n : ℝ) - n * (p * a + (1 - p) * b) - 1 =
@@ -1060,6 +1054,15 @@ theorem bestOffPayoffTwo_strictConvexOn (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c
         1 / (p * ((n : ℝ) - n * a - 1) + (1 - p) * ((n : ℝ) - n * b - 1))) := by ring
   nlinarith [mul_pos hK (sub_pos.2 key)]
 
+private lemma bestOffPayoffThree_lt_iff (hn : 2 ≤ n) (hv : 0 < v) (hc : c ≠ 0)
+    {a e b f : ℝ} (ha : 0 < (n : ℝ) - n * a - n * e - 1) (hb : 0 < (n : ℝ) - n * b - n * f - 1) :
+    bestOffPayoffThree n v c a e < bestOffPayoffThree n v c b f ↔
+      (((n : ℝ) - 1) * (v / c) - n * e) * (n - n * b - n * f - 1) <
+        (((n : ℝ) - 1) * (v / c) - n * f) * (n - n * a - n * e - 1) := by
+  have hn1 := cast_sub_one_pos hn
+  rw [bestOffPayoffThree_eq hn hc ha.ne', bestOffPayoffThree_eq hn hc hb.ne',
+    add_lt_add_iff_left, mul_lt_mul_iff_right₀ (by positivity), div_lt_div_iff₀ ha hb]
+
 /-- **The best-off payoff with three types increases in `x_A`.** For `n ≥ 2`, `0 < v < c` and
 `x_E < x̄_E = (v / c) (1 - 1 / n)`, the payoff `U_A***(x_A, x_E)` of `bestOffPayoffThree` is
 strictly increasing in `x_A` on `x_A < x̄_A = (1 - v / c) (1 - 1 / n)`.
@@ -1069,26 +1072,12 @@ Appendix E. -/
 theorem bestOffPayoffThree_strictMonoOn (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) {xE : ℝ}
     (hxE : xE < xbarE n v c) :
     StrictMonoOn (fun xA => bestOffPayoffThree n v c xA xE) (Set.Iio (xbarA n v c)) := by
-  have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hN : 0 < ((n : ℝ) - 1) * (v / c) - n * xE := by
-    rw [← n_mul_xbarE hn]; nlinarith
-  have hD : ∀ x ∈ Set.Iio (xbarA n v c), 0 < (n : ℝ) - n * x - n * xE - 1 := fun x hx => by
-    have : (n : ℝ) * x < ((n : ℝ) - 1) * (1 - v / c) := by
-      rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hx hn0
-    nlinarith
   intro a ha b hb hab
-  have hDa := hD a ha
-  have hDb := hD b hb
-  simp only
-  rw [bestOffPayoffThree_eq hn hc.ne' hDa.ne', bestOffPayoffThree_eq hn hc.ne' hDb.ne']
-  have hK : 0 < v / (2 * ((n : ℝ) - 1)) := by positivity
-  have : (((n : ℝ) - 1) * (v / c) - n * xE) / ((n : ℝ) - n * a - n * xE - 1) <
-      (((n : ℝ) - 1) * (v / c) - n * xE) / ((n : ℝ) - n * b - n * xE - 1) := by
-    rw [div_lt_div_iff₀ hDa hDb]
-    nlinarith [mul_lt_mul_of_pos_left hab (mul_pos hN hn0)]
-  nlinarith [mul_lt_mul_of_pos_left this hK]
+  apply (bestOffPayoffThree_lt_iff hn hv (hv.trans hvc).ne'
+    (alphaB3_den_pos hn ha hxE) (alphaB3_den_pos hn hb hxE)).2
+  apply mul_lt_mul_of_pos_left _ (alphaB3_num_pos hn hxE)
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  linarith [mul_lt_mul_of_pos_left hab hn0]
 
 /-- **The best-off payoff with three types decreases in `x_E`.** For `n ≥ 2`, `0 < v < c` and
 `x_A < x̄_A = (1 - v / c) (1 - 1 / n)`, the payoff `U_A***(x_A, x_E)` of `bestOffPayoffThree`
@@ -1099,28 +1088,11 @@ Appendix E. -/
 theorem bestOffPayoffThree_strictAntiOn (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c) {xA : ℝ}
     (hxA : xA < xbarA n v c) :
     StrictAntiOn (fun xE => bestOffPayoffThree n v c xA xE) (Set.Iio (xbarE n v c)) := by
-  have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hP : 0 < (n : ℝ) - n * xA - 1 - ((n : ℝ) - 1) * (v / c) := by
-    have : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-      rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hxA hn0
-    nlinarith
-  have hD : ∀ e ∈ Set.Iio (xbarE n v c), 0 < (n : ℝ) - n * xA - n * e - 1 := fun e he => by
-    have : (n : ℝ) * e < ((n : ℝ) - 1) * (v / c) := by
-      rw [← n_mul_xbarE hn]; exact mul_lt_mul_of_pos_left he hn0
-    nlinarith
   intro a ha b hb hab
-  have hDa := hD a ha
-  have hDb := hD b hb
-  simp only
-  rw [bestOffPayoffThree_eq hn hc.ne' hDa.ne', bestOffPayoffThree_eq hn hc.ne' hDb.ne']
-  have hK : 0 < v / (2 * ((n : ℝ) - 1)) := by positivity
-  have : (((n : ℝ) - 1) * (v / c) - n * b) / ((n : ℝ) - n * xA - n * b - 1) <
-      (((n : ℝ) - 1) * (v / c) - n * a) / ((n : ℝ) - n * xA - n * a - 1) := by
-    rw [div_lt_div_iff₀ hDb hDa]
-    nlinarith [mul_pos (mul_pos hn0 (sub_pos.2 hab)) hP]
-  nlinarith [mul_lt_mul_of_pos_left this hK]
+  apply (bestOffPayoffThree_lt_iff hn hv (hv.trans hvc).ne'
+    (alphaB3_den_pos hn hxA hb) (alphaB3_den_pos hn hxA ha)).2
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  linarith [mul_pos (mul_pos hn0 (sub_pos.2 hab)) (sub_pos.2 (alphaB2_num_lt_den hn hxA))]
 
 /-- **Heterogeneity penalizes the best-off type (closed forms).** For `n ≥ 2`, `0 < v < c`,
 `y < x̄_A = (1 - v / c) (1 - 1 / n)` and `0 < x_E < x̄_E = (v / c) (1 - 1 / n)`, the best-off
@@ -1132,35 +1104,8 @@ Proposition 3, proved in Appendix F. -/
 theorem bestOffPayoffThree_lt_bestOffPayoffTwo (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c)
     {y xE : ℝ} (hy : y < xbarA n v c) (hE0 : 0 < xE) (hxE : xE < xbarE n v c) :
     bestOffPayoffThree n v c y xE < bestOffPayoffTwo n v c y := by
-  have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hy' : (n : ℝ) * y < ((n : ℝ) - 1) * (1 - v / c) := by
-    rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hy hn0
-  have hxE' : (n : ℝ) * xE < ((n : ℝ) - 1) * (v / c) := by
-    rw [← n_mul_xbarE hn]; exact mul_lt_mul_of_pos_left hxE hn0
-  have hD2 : 0 < (n : ℝ) - n * y - 1 := by nlinarith
-  have hD3 : 0 < (n : ℝ) - n * y - n * xE - 1 := by nlinarith
-  have e : bestOffPayoffTwo n v c y - bestOffPayoffThree n v c y xE =
-      v / 2 * ((n : ℝ) * xE * (((n : ℝ) - 1) * (1 - v / c) - n * y)) /
-        (((n : ℝ) - 1) * ((n : ℝ) - n * y - 1) * ((n : ℝ) - n * y - n * xE - 1)) := by
-    rw [bestOffPayoffTwo_eq hc.ne' hD2.ne', bestOffPayoffThree_eq hn hc.ne' hD3.ne']
-    have hn0' : (n : ℝ) ≠ 0 := hn0.ne'
-    have hn1' : (n : ℝ) - 1 ≠ 0 := hn1.ne'
-    obtain ⟨D2, hD2e⟩ : ∃ D, (n : ℝ) - n * y - 1 = D := ⟨_, rfl⟩
-    obtain ⟨D3, hD3e⟩ : ∃ D, (n : ℝ) - n * y - n * xE - 1 = D := ⟨_, rfl⟩
-    have hy : y = ((n : ℝ) - 1 - D2) / n := by rw [← hD2e]; field_simp; ring
-    have hxE : xE = (D2 - D3) / n := by rw [← hD2e, ← hD3e]; field_simp; ring
-    have hD2' : D2 ≠ 0 := hD2e ▸ hD2.ne'
-    have hD3' : D3 ≠ 0 := hD3e ▸ hD3.ne'
-    rw [hD2e, hD3e, hy, hxE]
-    field_simp
-    ring
-  have : 0 < v / 2 * ((n : ℝ) * xE * (((n : ℝ) - 1) * (1 - v / c) - n * y)) /
-      (((n : ℝ) - 1) * ((n : ℝ) - n * y - 1) * ((n : ℝ) - n * y - n * xE - 1)) := by
-    have : 0 < ((n : ℝ) - 1) * (1 - v / c) - n * y := by linarith
-    positivity
-  linarith
+  have h := bestOffPayoffThree_strictAntiOn hn hv hvc hy (hE0.trans hxE) hxE hE0
+  simpa [bestOffPayoffThree, bestOffPayoffTwo] using h
 
 /-! ### Above the threshold: `α_B = α_E = 1` -/
 
@@ -1251,20 +1196,13 @@ theorem threeType_isEvolutionarilyStable_high (hn : 2 ≤ n) (hv : 0 < v) (hvc :
         typePayoff v c n (threeTypeProportions xA xE) (fun i => (s i : ℝ))
           (fun i => (s i : ℝ)) 0 := by
   have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
   have hx := sum_threeTypeProportions xA xE
-  have hxA0 : 0 < xA := by nlinarith
-  have hxB0 : 0 < 1 - xA - xE := by nlinarith
-  have hxE0 : 0 < xE := by nlinarith
-  have hx0 : ∀ K, 0 ≤ threeTypeProportions xA xE K := by
-    intro K; fin_cases K <;> simp <;> linarith
-  have hnx : ∀ K, 1 ≤ (n : ℝ) * threeTypeProportions xA xE K := by
-    intro K; fin_cases K <;> simpa
+  obtain ⟨hpos, hnx⟩ := threeType_bounds hA hB hE
+  have hx0 := fun K => (hpos K).le
   obtain ⟨-, ha1, hG1, hcase⟩ := alphaAHigh_spec hn hv hvc hxA
-  have hk0 : 0 < c / 2 * ((n : ℝ) * xA / ((n : ℝ) - 1)) := by positivity
-  have hk1 : 0 < c / 2 * ((n : ℝ) * (1 - xA - xE) / ((n : ℝ) - 1)) := by positivity
-  have hk2 : 0 < c / 2 * ((n : ℝ) * xE / ((n : ℝ) - 1)) := by positivity
+  have hk0 := gainFactor_pos hn hc hA
+  have hk1 := gainFactor_pos hn hc hB
+  have hk2 := gainFactor_pos hn hc hE
   have hS : xA * (s 0 : ℝ) + (1 - xA - xE) * s 1 + xE * s 2 =
       xA * alphaAHigh n v c xA + (1 - xA) := by
     rw [hs0, hs1, hs2]; ring
@@ -1310,18 +1248,12 @@ theorem twoType_isEvolutionarilyStable_high (hn : 2 ≤ n) (hv : 0 < v) (hvc : v
       typePayoff v c n (twoTypeProportions xA) (fun i => (s i : ℝ)) (fun i => (s i : ℝ)) 1 <
         typePayoff v c n (twoTypeProportions xA) (fun i => (s i : ℝ)) (fun i => (s i : ℝ)) 0 := by
   have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
   have hx := sum_twoTypeProportions xA
-  have hxA0 : 0 < xA := by nlinarith
-  have hxB0 : 0 < 1 - xA := by nlinarith
-  have hx0 : ∀ K, 0 ≤ twoTypeProportions xA K := by
-    intro K; fin_cases K <;> simp <;> linarith
-  have hnx : ∀ K, 1 ≤ (n : ℝ) * twoTypeProportions xA K := by
-    intro K; fin_cases K <;> simpa
+  obtain ⟨hpos, hnx⟩ := twoType_bounds hA hB
+  have hx0 := fun K => (hpos K).le
   obtain ⟨-, ha1, hG1, hcase⟩ := alphaAHigh_spec hn hv hvc hxA
-  have hk0 : 0 < c / 2 * ((n : ℝ) * xA / ((n : ℝ) - 1)) := by positivity
-  have hk1 : 0 < c / 2 * ((n : ℝ) * (1 - xA) / ((n : ℝ) - 1)) := by positivity
+  have hk0 := gainFactor_pos hn hc hA
+  have hk1 := gainFactor_pos hn hc hB
   have hS : xA * (s 0 : ℝ) + (1 - xA) * s 1 = xA * alphaAHigh n v c xA + (1 - xA) := by
     rw [hs0, hs1]; ring
   have f0 : aggressionGain v c n (twoTypeProportions xA) (fun i => (s i : ℝ)) 0 =
@@ -1372,16 +1304,11 @@ thresholds. -/
 theorem alphaB3_pos_lt_one (hn : 2 ≤ n) {xA xE : ℝ}
     (hxA : xA < xbarA n v c) (hxE : xE < xbarE n v c) :
     0 < alphaB3 n v c xA xE ∧ alphaB3 n v c xA xE < 1 := by
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hxa' : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-    rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hxA hn0
-  have hxe' : (n : ℝ) * xE < ((n : ℝ) - 1) * (v / c) := by
-    rw [← n_mul_xbarE hn]; exact mul_lt_mul_of_pos_left hxE hn0
-  have hD : 0 < (n : ℝ) - n * xA - n * xE - 1 := by nlinarith
+  have hD := alphaB3_den_pos hn hxA hxE
   unfold alphaB3
   rw [mul_div_assoc]
-  exact ⟨div_pos (by linarith) hD, (div_lt_one hD).2 (by nlinarith)⟩
+  exact ⟨div_pos (alphaB3_num_pos hn hxE) hD,
+    (div_lt_one hD).2 (by linarith [alphaB2_num_lt_den hn hxA])⟩
 
 /-- **Three types: existence of an evolutionarily stable strategy with `U_A > U_B > U_E`.** In a
 tumour of `n ≥ 2` cells of types A, B, E in proportions `x_A`, `1 - x_A - x_E`, `x_E`, with at
@@ -1439,19 +1366,13 @@ theorem typePayoff_threeType_lt_twoType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v < c
     typePayoff v c n (threeTypeProportions y xE) (fun i => (s₃ i : ℝ)) (fun i => (s₃ i : ℝ)) 0 <
       typePayoff v c n (twoTypeProportions y) (fun i => (s₂ i : ℝ)) (fun i => (s₂ i : ℝ)) 0 := by
   have hc : 0 < c := hv.trans hvc
-  have hn1 := cast_sub_one_pos hn
-  have hn0 : (0 : ℝ) < n := by linarith
   obtain ⟨hy, hxe, a0, a1, a2⟩ := (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE s₃).1 h₃
   obtain ⟨b0, b1⟩ := (twoType_isEvolutionarilyStable_iff hn hv hvc hA hy s₂).1 h₂
-  have hy' : (n : ℝ) * y < ((n : ℝ) - 1) * (1 - v / c) := by
-    rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hy hn0
-  have hxE' : (n : ℝ) * xE < ((n : ℝ) - 1) * (v / c) := by
-    rw [← n_mul_xbarE hn]; exact mul_lt_mul_of_pos_left hxe hn0
-  have hD2 : 0 < (n : ℝ) - n * y - 1 := by nlinarith
-  have hD3 : 0 < (n : ℝ) - n * y - n * xE - 1 := by nlinarith
+  have hD2 := alphaB2_den_pos hn hv hc hy
+  have hD3 := alphaB3_den_pos hn hy hxe
   rw [typePayoff_threeType_eq_bestOffPayoffThree hn hc.ne' hD3.ne' s₃ a0 a1 a2,
     typePayoff_twoType_eq_bestOffPayoffTwo hn hc.ne' hD2.ne' s₂ b0 b1]
-  exact bestOffPayoffThree_lt_bestOffPayoffTwo hn hv hvc hy (by nlinarith) hxe
+  exact bestOffPayoffThree_lt_bestOffPayoffTwo hn hv hvc hy ((threeType_bounds hA hB hE).1 2) hxe
 
 /-- **Best-off cell payoff in two-type versus three-type hawk–dove tumours.** Let `n ≥ 2` and
 `0 < v < c`, and write `x̄_A = (1 - v / c) (1 - 1 / n)` and `x̄_E = (v / c) (1 - 1 / n)`.
@@ -1564,11 +1485,7 @@ theorem bestOffPayoff_twoType_vs_threeType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
     fun y xE hy hE0 hxE => bestOffPayoffThree_lt_bestOffPayoffTwo hn hv hvc hy hE0 hxE⟩
   · intro xA hA hxA
     obtain ⟨h0, h1⟩ := alphaB2_pos_lt_one hn hv hvc hxA
-    have hD : (n : ℝ) - n * xA - 1 ≠ 0 := by
-      have : (n : ℝ) * xA < ((n : ℝ) - 1) * (1 - v / c) := by
-        rw [← n_mul_xbarA hn]; exact mul_lt_mul_of_pos_left hxA hn0
-      have : 0 < v / c := div_pos hv hc
-      nlinarith
+    have hD := (alphaB2_den_pos hn hv hc hxA).ne'
     exact ⟨h0, h1, fun s => ⟨twoType_isEvolutionarilyStable_iff hn hv hvc hA hxA s,
       fun hs0 hs1 => typePayoff_twoType_eq_bestOffPayoffTwo hn hc.ne' hD s hs0 hs1⟩⟩
   · intro xA xE hA hB hE
@@ -1577,8 +1494,7 @@ theorem bestOffPayoff_twoType_vs_threeType (hn : 2 ≤ n) (hv : 0 < v) (hvc : v 
       fun hxA s s' h0 h1 h2 h0' h1' => ?_⟩
     · obtain ⟨hxa, hxe, a0, a1, a2⟩ :=
         (threeType_isEvolutionarilyStable_iff hn hv hvc hA hB hE s).1 hs
-      have hD : (n : ℝ) - n * xA - n * xE - 1 ≠ 0 := (alphaB3_pos_lt_one hn hxa hxe).1.ne' ∘
-        fun h => by unfold alphaB3; rw [h, div_zero]
+      have hD := (alphaB3_den_pos hn hxa hxe).ne'
       exact typePayoff_threeType_eq_bestOffPayoffThree hn hc.ne' hD s a0 a1 a2
     · have hE0 : 0 ≤ xE := by nlinarith
       have hB' : 1 ≤ (n : ℝ) * (1 - xA) := by nlinarith
