@@ -27,6 +27,8 @@ Write $E=\widetilde E_{sc}(A,\mathbb F_q)$ for the elementary subgroup, $\Phi$ f
 - [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md): compare the single-polynomial input with the systems used in the reduction.
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](../../../NumberTheory/diophantine-equations/hilbert-s-tenth-problem-over-number-rings/h10-over-every-finitely-generated-ring.md): check the hypotheses and coefficient encoding for the Laurent ring in clause 2.
+- [Defining a subgroup by bounded products of ambient commutators](membership-by-bounded-commutator-products.md)
+- [Lifting equations with constants from a central quotient](lifting-central-quotient-equations-with-constants.md)
 
 ## Remarks
 
@@ -38,11 +40,13 @@ For a field $K$ and $\operatorname{rank}\Phi\ge 2$, Theorem 10 on p. 6 and the p
 
 ## Expansion
 
-Give generators for $E$ and check the commutator bounds needed to define it in $G$. Use the center test in $E$ to encode equality modulo $Z(E)$. Specify equations for the root subgroups of the loop group and for ring operations on representatives. Identify where the finite root system must have rank at least two and treat any missing affine types separately. Supply the reduction on encoded systems, including constants. Check the application of the infinite finitely generated ring criterion to $\mathbb F_q[t,t^{-1}]$ in positive characteristic: a characteristic-zero theorem or an addition-and-divisibility result for ordinary polynomials would need a further argument. Treat $q=2,3$ separately before extending the target beyond the field-size hypothesis of Corollary 13.
+Check the sources for a finite generating set of $E$ given by words in the generators of $G$, the inclusion $[G,G]\subseteq E$, perfectness of $E$ and a fixed positive bound on its commutator width. The two conditional lemmas isolate the passage from $E/Z(E)$ to $G$; they do not establish these hypotheses or identify the quotient with the loop group.
+
+Specify lifts of loop-group generators and equations for the root subgroups and ring operations, including the encoding of constants. Check where the rank of $\Phi$ must be at least two and account separately for missing affine types. Verify the Laurent ring undecidability input in positive characteristic. Do not extend the field range to $q=2,3$ without a separate argument.
 
 ## Sources
 
-- J. Morita and E. Plotkin, [*Elementary equivalence of Kac-Moody groups*](https://arxiv.org/abs/2103.04575v3), arXiv:2103.04575v3 (2023), §2, pp. 2–3, and §3, pp. 5–7, Definitions 8–9, Theorem 10, Corollaries 12–13 and Proposition 15; p. 9, references [32]–[33].
-- J. Morita and E. Plotkin, [*Elementary equivalence and Diophantine problem of affine Kac-Moody groups*](https://u.cs.biu.ac.il/~plotkin/papers/KacMoodyRev_IJAC.pdf#page=7), author manuscript, §3, p. 7, proof of Proposition 15, and pp. 8–9, references [13], [22], [33] and [34].
-- J. Morita and E. Plotkin, [*Elementary equivalence and Diophantine problem of affine Kac-Moody groups*](https://doi.org/10.1142/S0218196726400126), *International Journal of Algebra and Computation* (2026), online edition, pp. 1–11 (not read; unverified).
-- P. Pappas, [*A Diophantine problem for Laurent polynomial rings*](https://doi.org/10.1090/S0002-9939-1985-0776209-6), *Proceedings of the American Mathematical Society* 93 (1985), no. 4, pp. 713–718 (not read; unverified).
+- J. Morita and E. Plotkin, *Elementary equivalence of Kac-Moody groups*, arXiv:2103.04575v3 (2023).
+- J. Morita and E. Plotkin, *Elementary equivalence and Diophantine problem of affine Kac-Moody groups*, author manuscript.
+- J. Morita and E. Plotkin, *Elementary equivalence and Diophantine problem of affine Kac-Moody groups*, International Journal of Algebra and Computation (2026), DOI 10.1142/S0218196726400126.
+- P. Pappas, *A Diophantine problem for Laurent polynomial rings*, Proceedings of the American Mathematical Society 93 (1985), no. 4, 713–718, DOI 10.1090/S0002-9939-1985-0776209-6.
