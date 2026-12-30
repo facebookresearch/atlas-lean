@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.FalconerLatticeExamples
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.FalconerDistanceSetUpperBoundFalconer1985Holds
 public import MathlibExt.Geometry.FalconerDistanceSetWolff1999PlanarSufficiencyHolds
+public import MathlibExt.Geometry.FalconerDistanceSetUpperBoundWolff1999Holds
 
 /-!
 # Source requests for the Falconer distance threshold
@@ -22,9 +23,11 @@ The Euclidean model and the proved planar lower bound are in MathlibExt.
 The remaining source-labelled propositions adapt the C34a catalogue.
 
 Proved and moved to `MathlibExt.Geometry.FalconerDistanceSetUpperBoundFalconer1985Holds`:
-`upperBound_Falconer1985_holds`; and to
+`upperBound_Falconer1985_holds`; to
 `MathlibExt.Geometry.FalconerDistanceSetWolff1999PlanarSufficiencyHolds`:
-`wolff1999PlanarSufficiency`, `wolff1999PlanarSufficiency_holds`.
+`wolff1999PlanarSufficiency`, `wolff1999PlanarSufficiency_holds`; and to
+`MathlibExt.Geometry.FalconerDistanceSetUpperBoundWolff1999Holds`:
+`upperBound_Wolff1999`, `upperBound_Wolff1999_holds`.
 -/
 
 @[expose] public section
@@ -43,15 +46,6 @@ Source: Guth, Iosevich, Ou, and Wang, arXiv:1808.09346v1, Theorem 1.1, lines 80-
 def guthIosevichOuWang2018PlanarSufficiency : Prop :=
   FalconerDistanceSet.planarThresholdProperty ((5 : ℝ≥0∞) / 4)
 
-/-- **The Wolff bound, as a proposition.** The proposition that the planar Falconer distance
-threshold is at most $4/3$. Here the planar Falconer distance threshold is the infimum of the
-$s \in [0, 2]$ such that every compact set $E \subseteq \mathbb{R}^2$ with Hausdorff dimension
-greater than $s$ has a distance set $\{|x - y| : x, y \in E\}$ of positive Lebesgue measure.
-
-Source: optimization catalogue C34a, Wolff (1999) upper row. -/
-def upperBound_Wolff1999 : Prop :=
-  FalconerDistanceSet.planarDistanceThreshold ≤ (4 : ℝ≥0∞) / 3
-
 /-- **The Guth–Iosevich–Ou–Wang bound, as a proposition.** The proposition that the planar
 Falconer distance threshold is at most $5/4$. Here the planar Falconer distance threshold is the
 infimum of the $s \in [0, 2]$ such that every compact set $E \subseteq \mathbb{R}^2$ with
@@ -69,14 +63,6 @@ distance set $\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue m
 Source: GIOW, arXiv:1808.09346v1, Theorem 1.1, lines 80-81. -/
 theorem_wanted guthIosevichOuWang2018PlanarSufficiency_holds :
   guthIosevichOuWang2018PlanarSufficiency
-
-/-- **Wolff's upper bound for the planar Falconer threshold.** The planar Falconer distance
-threshold, the infimum of the $s \in [0, 2]$ such that every compact set
-$E \subseteq \mathbb{R}^2$ with Hausdorff dimension greater than $s$ has a distance set
-$\{|x - y| : x, y \in E\}$ of positive Lebesgue measure, is at most $4/3$.
-
-Source: optimization catalogue C34a, Wolff (1999) upper row. -/
-theorem_wanted upperBound_Wolff1999_holds : upperBound_Wolff1999
 
 /-- **Guth–Iosevich–Ou–Wang upper bound for the planar Falconer threshold.** The planar Falconer
 distance threshold, the infimum of the $s \in [0, 2]$ such that every compact set
