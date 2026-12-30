@@ -283,36 +283,12 @@ private theorem sa_b_step_mem (t : ℕ) : 1 / ((t : ℝ) + 1) ∈ Set.Icc (0 : �
   have hnn : (0 : ℝ) ≤ (t : ℝ) := by exact_mod_cast Nat.zero_le t
   linarith
 
-/-- The harmonic step sums diverge. -/
-private theorem sa_b_harm_tendsto :
-    Tendsto (fun n : ℕ => ∑ t ∈ Finset.range n, 1 / ((t : ℝ) + 1)) atTop atTop :=
-  Real.tendsto_sum_range_one_div_nat_succ_atTop
-
-/-- Telescoping bound for the squared harmonic partial sums. -/
-private theorem sa_b_sq_aux (n : ℕ) :
-    ∑ t ∈ Finset.range n, (1 / ((t : ℝ) + 1)) ^ 2 ≤ 2 - 2 / ((n : ℝ) + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [Finset.sum_range_succ]
-    have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have h2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
-    have hnn : (0 : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.zero_le n
-    have hne1 : ((n : ℝ) + 1) ≠ 0 := ne_of_gt h1
-    have hne2 : ((n : ℝ) + 2) ≠ 0 := ne_of_gt h2
-    have hcast : ((((n + 1 : ℕ)) : ℝ) + 1) = (n : ℝ) + 2 := by push_cast; ring
-    rw [hcast]
-    have hkey : (1 / ((n : ℝ) + 1)) ^ 2 ≤ 2 / ((n : ℝ) + 1) - 2 / ((n : ℝ) + 2) := by
-      field_simp
-      nlinarith [mul_nonneg h1.le hnn]
-    linarith [ih, hkey]
-
 /-- Every squared harmonic partial sum is at most `2`. -/
 private theorem sa_b_sq_le (n : ℕ) :
     ∑ t ∈ Finset.range n, (1 / ((t : ℝ) + 1)) ^ 2 ≤ 2 := by
-  have h := sa_b_sq_aux n
-  have hpos : (0 : ℝ) ≤ 2 / ((n : ℝ) + 1) := by positivity
-  linarith
+  have h := sum_Ioo_inv_sq_le (α := ℝ) 0 (n + 1)
+  rw [← Finset.Ico_add_one_left_eq_Ioo, zero_add, Finset.sum_Ico_eq_sum_range] at h
+  simpa [one_div, inv_pow, add_comm] using h
 
 /-- Translation by one in every coordinate is measurable. -/
 private theorem sa_b_meas_add_one :
@@ -337,27 +313,6 @@ private theorem sa_b_growth_one [Finite ι] (v : ι → ℝ) (hv : ∀ i, 0 < v 
     _ ≤ v i * weightedMaxNorm v y + v i * weightedMaxNorm v (fun _ => 1) :=
         add_le_add h3 h4
     _ = v i * (1 * weightedMaxNorm v y + weightedMaxNorm v (fun _ => 1)) := by ring
-
-/-- Zero noise is centered with zero envelope. -/
-private theorem sa_b_centered_of_zero {m0 : MeasurableSpace Ω} (μ : Measure Ω)
-    (ℱ : Filtration ℕ m0) (t : ℕ) {w : Ω → ℝ} {B : Ω → ℝ}
-    (hw : ∀ ω, w ω = 0) : IsCenteredNoise (ℱ t) μ w B := by
-  constructor
-  · have hInt : (fun ω : Ω => ENNReal.ofReal (w ω ^ 2)) = 0 := by
-      funext ω
-      simp only [hw ω]
-      simp [ENNReal.ofReal_zero]
-    rw [hInt, MeasureTheory.condLExp_zero]
-    exact Filter.Eventually.of_forall fun _ => zero_le
-  · have h1 : (fun ω : Ω => ENNReal.ofReal (w ω)) = 0 := by
-      funext ω
-      simp only [hw ω]
-      simp [ENNReal.ofReal_zero]
-    have h2 : (fun ω : Ω => ENNReal.ofReal (-w ω)) = 0 := by
-      funext ω
-      simp only [hw ω]
-      simp [ENNReal.ofReal_zero]
-    rw [h1, h2, MeasureTheory.condLExp_zero]
 
 /-- **Assumption 6 cannot be dropped.** On every filtered probability space and for every finite
 nonempty index type, there exist an iteration map, steps, noise, delays and iterates that satisfy
@@ -385,95 +340,48 @@ theorem exists_isAsyncIteration_not_ae_bounded {m0 : MeasurableSpace Ω} (μ : M
       (¬∃ (v : ι → ℝ) (β D : ℝ), (∀ i, 0 < v i) ∧ β < 1 ∧
         ∀ y, weightedMaxNorm v (F y) ≤ β * weightedMaxNorm v y + D) ∧
       ¬∀ᵐ ω ∂μ, ∃ K, ∀ t i, |x t ω i| ≤ K := by
-  refine ⟨fun y i => y i + 1, fun i t ω => 1 / ((t : ℝ) + 1), fun i t ω => 0,
-    fun i j t ω => t, fun t ω i => ∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1),
-    by
-      intro t _ _
-      change (∑ s ∈ Finset.range (t + 1), 1 / ((s : ℝ) + 1)) =
-          (∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) + (1 / ((t : ℝ) + 1)) *
-            (((∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) + 1) -
-              (∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) + 0)
-      have hS : ((∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) + 1) -
-          (∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) + 0 = 1 := by ring
-      simp only [Finset.sum_range_succ, hS, mul_one],
-    by intro _ _ _ _; exact le_rfl,
-    by exact Filter.Eventually.of_forall fun _ _ _ => tendsto_id,
-    by
-      simp only [Finset.sum_range_zero]
-      exact stronglyMeasurable_const,
-    by intro _ _; exact stronglyMeasurable_const,
-    by intro _ _; exact stronglyMeasurable_const,
-    by intro _ _ _; exact measurable_const,
-    sa_b_meas_add_one,
-    by intro _ t; exact sa_b_centered_of_zero μ ℱ t (fun _ => rfl),
-    by exact Filter.Eventually.of_forall fun _ _ t => sa_b_step_mem t,
-    by exact Filter.Eventually.of_forall fun _ _ => sa_b_harm_tendsto,
-    by exact Filter.Eventually.of_forall fun _ _ n => sa_b_sq_le n,
-    by intro v hv y; exact sa_b_growth_one v hv y,
-    by
-      rintro ⟨v, β, D, hv, hβ1, hF⟩
-      obtain ⟨i₀⟩ := (inferInstance : Nonempty ι)
-      have hvi₀ : 0 < v i₀ := hv i₀
-      have hne : v i₀ ≠ 0 := ne_of_gt hvi₀
-      have key : ∀ n : ℕ, ((n : ℝ) + 1) / v i₀ ≤ β * ((n : ℝ) / v i₀) + D := by
-        intro n
-        classical
-        have hnn : (0 : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.zero_le n
-        set y : ι → ℝ := fun j => if j = i₀ then (n : ℝ) else 0 with hy
-        have hFy := hF y
-        have hFyi₀ : (fun y i => y i + 1) y i₀ = (n : ℝ) + 1 := by simp [hy]
-        have hyi₀ : y i₀ = (n : ℝ) := by simp [hy]
-        have hlb : ((n : ℝ) + 1) / v i₀ ≤ weightedMaxNorm v ((fun y i => y i + 1) y) := by
-          have h := div_le_weightedMaxNorm v ((fun y i => y i + 1) y) i₀
-          rw [hFyi₀, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)] at h
-          exact h
-        have hub : weightedMaxNorm v y ≤ (n : ℝ) / v i₀ := by
-          refine weightedMaxNorm_le hv (div_nonneg hnn hvi₀.le) (fun j => ?_)
-          by_cases hj : j = i₀
-          · rw [hj]
-            rw [hyi₀, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ))]
-            rw [mul_comm (v i₀), div_mul_cancel₀ _ hne]
-          · have hyj : y j = 0 := by simp [hy, hj]
-            have hpos : (0 : ℝ) ≤ v j * ((n : ℝ) / v i₀) :=
-              mul_nonneg (le_of_lt (hv j)) (div_nonneg hnn hvi₀.le)
-            simp only [hyj, abs_zero]
-            exact hpos
-        have hlb2 : (n : ℝ) / v i₀ ≤ weightedMaxNorm v y := by
-          have h := div_le_weightedMaxNorm v y i₀
-          rw [hyi₀, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ))] at h
-          exact h
-        have hWy : weightedMaxNorm v y = (n : ℝ) / v i₀ := le_antisymm hub hlb2
-        rw [hWy] at hFy
-        exact le_trans hlb hFy
-      have hβ' : (0 : ℝ) < 1 - β := by linarith
-      have hle : ∀ n : ℕ, (n : ℝ) * (1 - β) ≤ D * v i₀ - 1 := by
-        intro n
-        have h := key n
-        have h2 := mul_le_mul_of_nonneg_right h hvi₀.le
-        rw [div_mul_cancel₀ _ hne] at h2
-        have e2 : (β * ((n : ℝ) / v i₀) + D) * v i₀ = β * (n : ℝ) + D * v i₀ := by
-          have hmul : β * ((n : ℝ) / v i₀) * v i₀ = β * (n : ℝ) := by
-            rw [mul_assoc, div_mul_cancel₀ _ hne]
-          rw [add_mul, hmul]
-        rw [e2] at h2
-        linarith
-      obtain ⟨N, hN⟩ := exists_nat_gt ((D * v i₀ - 1) / (1 - β))
-      have h4 := hle N
-      have h5 : D * v i₀ - 1 < (N : ℝ) * (1 - β) := (div_lt_iff₀ hβ').mp hN
-      linarith,
-    by
-      intro hcon
-      obtain ⟨_, K, hK⟩ := hcon.exists
-      obtain ⟨i₀⟩ := (inferInstance : Nonempty ι)
-      have hH : Tendsto (fun t : ℕ => ∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)) atTop atTop :=
-        sa_b_harm_tendsto
-      obtain ⟨t, ht⟩ := (hH.eventually (Filter.eventually_gt_atTop K)).exists
-      have ht' : K < ∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1) := ht
-      have hKt : |∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1)| ≤ K := hK t i₀
-      have hnn : (0 : ℝ) ≤ ∑ s ∈ Finset.range t, 1 / ((s : ℝ) + 1) :=
-        Finset.sum_nonneg fun s _ => by positivity
-      rw [abs_of_nonneg hnn] at hKt
-      linarith⟩
+  let F (y : ι → ℝ) (i : ι) := y i + 1
+  let a (t : ℕ) := 1 / ((t : ℝ) + 1)
+  let α : ι → ℕ → Ω → ℝ := fun _ t _ => a t
+  let w : ι → ℕ → Ω → ℝ := fun _ _ _ => 0
+  let τ : ι → ι → ℕ → Ω → ℕ := fun _ _ t _ => t
+  let x : ℕ → Ω → ι → ℝ := fun t _ _ => ∑ s ∈ Finset.range t, a s
+  have hx : IsAsyncIteration F α w τ x := by
+    intro t ω i
+    simp [F, delayedState, x, τ, α, w, Finset.sum_range_succ]
+  have hτ : ∀ i j t ω, τ i j t ω ≤ t := fun _ _ _ _ => le_rfl
+  have hx0 : StronglyMeasurable[ℱ 0] (x 0) := stronglyMeasurable_const
+  have hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t) := fun _ _ => stronglyMeasurable_const
+  have hα : ∀ i, StronglyAdapted ℱ (α i) := fun _ _ => stronglyMeasurable_const
+  have hτ_meas : ∀ i j t, Measurable[ℱ t] (τ i j t) := fun _ _ _ => measurable_const
+  have hw : ∀ i t, IsCenteredNoise (ℱ t) μ (w i t)
+      fun ω => 0 + 0 * runMax (fun _ => 1) (fun s => x s ω) t ^ 2 := by
+    intro i t
+    refine IsCenteredNoise.of_memLp MemLp.zero' ?_ ?_ <;>
+      simp [w, Filter.EventuallyEq, Filter.EventuallyLE]
+  have hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1 :=
+    ae_of_all μ fun _ _ => sa_b_step_mem
+  have hdiv := Real.tendsto_sum_range_one_div_nat_succ_atTop
+  have hα_div : ∀ᵐ ω ∂μ, ∀ i, Tendsto (fun n => ∑ t ∈ Finset.range n, α i t ω) atTop atTop :=
+    ae_of_all μ fun _ _ => hdiv
+  have hα_sq : ∀ᵐ ω ∂μ, ∀ i n, ∑ t ∈ Finset.range n, α i t ω ^ 2 ≤ 2 :=
+    ae_of_all μ fun _ _ => sa_b_sq_le
+  have hnot : ¬∀ᵐ ω ∂μ, ∃ K, ∀ t i, |x t ω i| ≤ K := by
+    intro hbdd
+    obtain ⟨ω, K, hK⟩ := hbdd.exists
+    obtain ⟨i⟩ := ‹Nonempty ι›
+    obtain ⟨t, ht⟩ := (hdiv.eventually_gt_atTop K).exists
+    exact ht.not_ge ((le_abs_self _).trans (hK t i))
+  refine ⟨F, α, w, τ, x, hx, hτ, ae_of_all μ fun _ _ _ => tendsto_id, hx0, hw_meas, hα,
+    hτ_meas, sa_b_meas_add_one, hw, hα01, hα_div, hα_sq, sa_b_growth_one, ?_, hnot⟩
+  -- Even a negative growth coefficient would give a bound with coefficient zero.
+  rintro ⟨v, β, D, hv, hβ, hF⟩
+  apply hnot
+  refine ae_bounded_of_growth (A := 0) (B := 0) (D := D) hx hτ hx0 hw_meas hα hτ_meas
+    sa_b_meas_add_one hw hα01 hα_div hα_sq hv (le_max_right β 0) (max_lt hβ zero_lt_one) ?_
+  intro y
+  exact (hF y).trans (add_le_add_left (mul_le_mul_of_nonneg_right (le_max_left β 0)
+    (weightedMaxNorm_nonneg hv y)) D)
 
 end Counterexample
 
