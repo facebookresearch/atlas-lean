@@ -72,6 +72,15 @@ structure ClaimRecord where
 
 namespace ClaimRecord
 
+/-- **Total loss of a class.** In the observed claim record of a class, with recorded losses
+$x_1, \dots, x_n \ge 0$ on its $n$ observed claims, the total loss is $L = \sum_{k=1}^{n} x_k$;
+when $n = 0$ the sum is empty and the total loss is $0$.
+
+Source: as defined on the repository page `loss-cost.md` in the folder
+`claim-frequency-severity-and-loss-cost/` of `graph/roadmap/Economics/actuarial-mathematics/`,
+which credits [G. Werner and C. Modlin, *Basic Ratemaking*][wernerModlin2016BasicRatemaking]
+(ch. 1, Basic Insurance Ratios (pure premium), and ch. 6, Common Ratios Involving Loss
+Statistics) (not read; unverified). -/
 noncomputable def totalLoss (r : ClaimRecord) : ℝ := ∑ k, r.loss k
 
 /-- **Claim frequency of a class.** For an observed claim record with earned exposure `e` and

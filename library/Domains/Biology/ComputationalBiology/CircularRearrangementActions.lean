@@ -229,7 +229,16 @@ Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circula
 abbrev RearrangementAction (n : ℕ) :=
   DoubleCoset.Quotient (dihedral n : Set (hyperoctahedral n)) (dihedral n)
 
--- The action `𝒟ₙ α 𝒟ₙ` of `α`.
+/-- **Rearrangement action of a signed permutation.** For a signed permutation $\alpha$ in the
+hyperoctahedral group $H_n$, its rearrangement action is the double coset
+$\mathcal D_n \alpha \mathcal D_n$ of $\alpha$ by the dihedral subgroup $\mathcal D_n$ on both
+sides.
+
+Source: as defined on the repository page `rearrangement-action.md` in the folder
+`rearrangement-actions-on-circular-genomes/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits J. Stevenson,
+V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math. Biol.* 85
+(2023), 107 (Section 2.2), and gives no full reference for it (not read; unverified). -/
 abbrev actionOf (α : hyperoctahedral n) : RearrangementAction n :=
   DoubleCoset.mk (dihedral n) (dihedral n) α
 
