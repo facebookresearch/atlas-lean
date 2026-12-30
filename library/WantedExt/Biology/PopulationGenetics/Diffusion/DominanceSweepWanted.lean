@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixationTimeDominant
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -122,28 +123,6 @@ theorem_wanted fixationTime_mean_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : ℝ) 
     (fun α => ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α -
         (log (2 * α) + eulerMascheroniConstant + (2 - 3 * h) * log h +
           (3 * h - 1) * log (1 - h)) / (α * h * (1 - h))) =o[atTop] fun α => 1 / α
-
-/-- **Length of a dominant sweep.** Let `h = 1`. For every sample space `Ω` and every family of
-filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such that, for every `α > 0`,
-`X_α` solves the martingale problem for `conditionedSweepDrift α 1` with `X_α 0 = 0` almost
-surely, the fixation times `T*_α = fixationTime X_α` satisfy, as `α → ∞`,
-
-`E[T*_α] - π^{3/2} / (2 √α) ~ 3 log α / (2α)`,
-
-and there is `c''' > 0` with `V[T*_α] ~ c''' / α`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 3, item 2, equation (4.3). -/
-theorem_wanted fixationTime_dominant (Ω : Type) [mΩ : MeasurableSpace Ω]
-    (ℱ : ℝ → Filtration ℝ≥0 mΩ) (μ : ℝ → Measure Ω) (hμ : ∀ α, IsProbabilityMeasure (μ α))
-    (X : ℝ → ℝ≥0 → Ω → ℝ)
-    (hX : ∀ α, 0 < α → IsWrightFisherDriftSolution (conditionedSweepDrift α 1) (ℱ α) (μ α) (X α))
-    (hX0 : ∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) :
-    ((fun α => ∫ ω, (fixationTime (X α) ω : ℝ) ∂μ α - π ^ ((3 : ℝ) / 2) / (2 * √α))
-        ~[atTop] fun α => 3 * log α / (2 * α)) ∧
-      ∃ c : ℝ, 0 < c ∧
-        (fun α => variance (fun ω => (fixationTime (X α) ω : ℝ)) (μ α)) ~[atTop] fun α => c / α
 
 /-- **A single lineage in an incompletely dominant sweep.** Let `0 < h < 1`, `κ > 0` and let
 the recombination rates `ρ_α` satisfy `ρ_α log α / α → κ` as `α → ∞`. For every sample space
