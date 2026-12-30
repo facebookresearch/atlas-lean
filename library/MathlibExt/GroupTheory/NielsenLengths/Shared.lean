@@ -78,10 +78,6 @@ def part1 : List Entry :=
     839843152814247158338543107415443102366147108602541037632641032851189076019147365,
     11743625424343021426043021088243607174143602122547608289543021297143021445589076023243756)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok1 : check reference 28 part1 = true := by decide +kernel
-
 /-- Signed basis hints for entries 16 through 30 in triangular order. -/
 def part2 : List Entry :=
   List.map unpackThree
@@ -130,10 +126,6 @@ def part2 : List Entry :=
    (25514870123838970643974130745574130277278970666398976066918976000134351200124370118576876,
     422443201433543201340643107417743102369047108600642036630142031871776098233548701,
     184843201186343201189543201089443607175443602124247608108548567568142531867776598168843201)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok2 : check reference 28 part2 = true := by decide +kernel
 
 /-- Signed basis hints for entries 31 through 45 in triangular order. -/
 def part3 : List Entry :=
@@ -184,10 +176,6 @@ def part3 : List Entry :=
     138400000267240231001943120316643125280245371829847180314042135591226548696048710,
     694800000052043125269940731000843120058443175267345871733047680055242135548576598696400000)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok3 : check reference 28 part3 = true := by decide +kernel
-
 /-- Signed basis hints for entries 46 through 60 in triangular order. -/
 def part4 : List Entry :=
   List.map unpackThree
@@ -236,10 +224,6 @@ def part4 : List Entry :=
    (4534325658786795813814182078754871059346790865903912067088976000464321000354301758575868,
     47443657370748107007843157005843157030148067373048620817348120589667548211148710,
     82443120037843657109548107167143120746743120554947518113448620718448170546967598342843120)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok4 : check reference 28 part4 = true := by decide +kernel
 
 /-- Signed basis hints for entries 61 through 75 in triangular order. -/
 def part5 : List Entry :=
@@ -290,10 +274,6 @@ def part5 : List Entry :=
     832043120606147068394743120837943120618947018388748170834143120613467098056342315,
     9943170038743170029146078073143120705243120557347518067648170701548170551867598382743120)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok5 : check reference 28 part5 = true := by decide +kernel
-
 /-- Signed basis hints for entries 76 through 90 in triangular order. -/
 def part6 : List Entry :=
   List.map unpackThree
@@ -342,10 +322,6 @@ def part6 : List Entry :=
    (26054785130497695857914871058234871080297690868759876069119876000314370100304360768577266,
     400143152349347158760043021762843021764843021791643021796443021675767098033948701,
     22743012161443652105347658197943021200743021204443021290843021298443021650167598047543012)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok6 : check reference 28 part6 = true := by decide +kernel
 
 /-- Signed basis hints for entries 91 through 105 in triangular order. -/
 def part7 : List Entry :=
@@ -396,10 +372,6 @@ def part7 : List Entry :=
     402543152352342108168843521422443521433543521597747086624547081676976098234748701,
     78643657162643652107047658711343607750943602201348751539747586563747581651776598334643157)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok7 : check reference 28 part7 = true := by decide +kernel
-
 /-- Signed basis hints for entries 106 through 120 in triangular order. -/
 def part8 : List Entry :=
   List.map unpackThree
@@ -448,10 +420,6 @@ def part8 : List Entry :=
    (15124870144329870680714870173844870184889870664023791065586798000314317000314371071576158,
     157943201299643102809743026743243201541046870807047086738547081848976098325548701,
     320743201144743201291643102331443526157843521299742513325447586151347581443376598331543201)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok8 : check reference 28 part8 = true := by decide +kernel
 
 /-- Signed basis hints for entries 121 through 135 in triangular order. -/
 def part9 : List Entry :=
@@ -502,10 +470,6 @@ def part9 : List Entry :=
     758943062790242063751243021760543012794142013425541587189541587849867098540348710,
     79143021194643562287842563090543625184843210296242513107448521107048521444267598711643021)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok9 : check reference 28 part9 = true := by decide +kernel
-
 /-- Signed basis hints for entries 136 through 150 in triangular order. -/
 def part10 : List Entry :=
   List.map unpackThree
@@ -554,10 +518,6 @@ def part10 : List Entry :=
    (60644871054988465755764871061924871059008970655278976061438976000354371000314371071577677,
     38743076044947680808943026705243076792942013806342036701542036853467098033446825,
     23843526141843571284942563329043526155043521294142513323347586148647581447867598000643210)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok10 : check reference 28 part10 = true := by decide +kernel
 
 /-- Signed basis hints for entries 151 through 165 in triangular order. -/
 def part11 : List Entry :=
@@ -608,10 +568,6 @@ def part11 : List Entry :=
     411143102226947568028643125432943512247447518031148576369748521240967598219200000,
     97543102183143102127948107407543120755943102370248521357548170817948170240976598007543607)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok11 : check reference 28 part11 = true := by decide +kernel
-
 /-- Signed basis hints for entries 166 through 180 in triangular order. -/
 def part12 : List Entry :=
   List.map unpackThree
@@ -660,10 +616,6 @@ def part12 : List Entry :=
    (3624182065099865229480000079320000066506790844608976085168976000314301700134312576575377,
     25843521769347068155243120487843670780947018149148170486243620777767098285600000,
     62643576049043021230547568073443526395443521250947518068547586389747581243767598142343120)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok12 : check reference 28 part12 = true := by decide +kernel
 
 /-- Signed basis hints for entries 181 through 195 in triangular order. -/
 def part13 : List Entry :=
@@ -714,10 +666,6 @@ def part13 : List Entry :=
     176243062124547068341443017418543012124342518440541037456641032847989076125748657,
     90543602089143206425543021194043021089543107201243021287543021070746735442389076089043576)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok13 : check reference 28 part13 = true := by decide +kernel
-
 /-- Signed basis hints for entries 196 through 210 in triangular order. -/
 def part14 : List Entry :=
   List.map unpackThree
@@ -766,10 +714,6 @@ def part14 : List Entry :=
    (25914870124238970660184130763174130277638970666398967066918967000134351200124307127586876,
     173743062121847068338243017415043012365447018214547086270947081308176098237248701,
     7943107187943201190843201009243571756843201758043201019347185576748170798576598087743067)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok14 : check reference 28 part14 = true := by decide +kernel
 
 /-- Signed basis hints for entries 211 through 225 in triangular order. -/
 def part15 : List Entry :=
@@ -820,10 +764,6 @@ def part15 : List Entry :=
     23343620282747365048743206427200000253846280045346785436000000666293526438443125,
     86743125009343620297746780172443125193600000258246280120448175205200000661093526043743765)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok15 : check reference 28 part15 = true := by decide +kernel
-
 /-- Signed basis hints for entries 226 through 240 in triangular order. -/
 def part16 : List Entry :=
   List.map unpackThree
@@ -872,10 +812,6 @@ def part16 : List Entry :=
    (29644320144448970151584032652984130285008970151290739651290793100314307100234371007586376,
     198743201067443625495043026527743102069043625493847086534940132864276098208547865,
     3143062423943201323043125046643715526143602324243125033548071533740632861076598196043201)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok16 : check reference 28 part16 = true := by decide +kernel
 
 /-- Signed basis hints for entries 241 through 255 in triangular order. -/
 def part17 : List Entry :=
@@ -926,10 +862,6 @@ def part17 : List Entry :=
     2743210521600000380943620005143210618647108379747680001341375590576098326442306,
     134543670491600000521200000139743620857600000605447608136547680624048170550862048331643706)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok17 : check reference 28 part17 = true := by decide +kernel
-
 /-- Signed basis hints for entries 256 through 270 in triangular order. -/
 def part18 : List Entry :=
   List.map unpackThree
@@ -978,10 +910,6 @@ def part18 : List Entry :=
    (12124871055096795850104032636484871059047145880008967030968967000124317000354310757580776,
     173200000561747158499443026414400000104446028479047086271948170594276098475040376,
     7843765087200000542443201011643521337600000603243201016547581215548170588676598473443076)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok18 : check reference 28 part18 = true := by decide +kernel
 
 /-- Signed basis hints for entries 271 through 285 in triangular order. -/
 def part19 : List Entry :=
@@ -1032,10 +960,6 @@ def part19 : List Entry :=
     1843201301042153707743701000043210631447018538147680003747301675567589069942306,
     63743751145243201292642653699743701736743201792443102536947680562947680649789567074943751)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok19 : check reference 28 part19 = true := by decide +kernel
-
 /-- Signed basis hints for entries 286 through 300 in triangular order. -/
 def part20 : List Entry :=
   List.map unpackThree
@@ -1084,10 +1008,6 @@ def part20 : List Entry :=
    (14824785144588420642564581718964581785146790865249867067769867000304307600314317061587668,
     156243251294642153750443021741843201439243517724448071822448071690667098323047856,
     23243751142543751285442653003143675008343076018348062034447680351148071687067598329843256)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok20 : check reference 28 part20 = true := by decide +kernel
 
 /-- Signed basis hints for entries 301 through 315 in triangular order. -/
 def part21 : List Entry :=
@@ -1138,10 +1058,6 @@ def part21 : List Entry :=
     76343526208448102845743107760943102794542103635847086582947081693067098425741357,
     423343657194943652288142653462443120487543120507543120460048170485548170689467598090943265)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok21 : check reference 28 part21 = true := by decide +kernel
-
 /-- Signed basis hints for entries 316 through 330 in triangular order. -/
 def part22 : List Entry :=
   List.map unpackThree
@@ -1190,10 +1106,6 @@ def part22 : List Entry :=
    (38824785124266795820164581243364581277666790865169867067689867000304307600134321566587668,
     395843251251847158705843206838643201454443512724048071822048071665867098067447856,
     9243751333643021231047658037143175402043021452443012030447680350448071660667598073843256)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok22 : check reference 28 part22 = true := by decide +kernel
 
 /-- Signed basis hints for entries 331 through 345 in triangular order. -/
 def part23 : List Entry :=
@@ -1244,10 +1156,6 @@ def part23 : List Entry :=
     430143152256647158756643107173643201783447108578247086638547081668667098189741357,
     185343657427743652234947658462343120087643201507143120459648170484848170663467598186643157)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok23 : check reference 28 part23 = true := by decide +kernel
-
 /-- Signed basis hints for entries 346 through 360 in triangular order. -/
 def part24 : List Entry :=
   List.map unpackThree
@@ -1296,10 +1204,6 @@ def part24 : List Entry :=
    (12084871065096795881364871036444871066509365779838967030798967000124317000304306777580776,
     174400000573143201735043210058143215270240231766247086272348170804276098714448710,
     10643062088400000105847568024643062338800000349847518019948675215948170306276598710243067)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok24 : check reference 28 part24 = true := by decide +kernel
 
 /-- Signed basis hints for entries 361 through 375 in triangular order. -/
 def part25 : List Entry :=
@@ -1350,10 +1254,6 @@ def part25 : List Entry :=
     317543201249942653707643701000043210631543012813547180362247180665393571765248710,
     708843120091443670229542153744843120004043125571543012713147180117747680660371093810843120)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok25 : check reference 28 part25 = true := by decide +kernel
-
 /-- Signed basis hints for entries 376 through 390 in triangular order. -/
 def part26 : List Entry :=
   List.map unpackThree
@@ -1402,10 +1302,6 @@ def part26 : List Entry :=
    (29394320124276245303494028145534132085398970668678976069038976000314307100124371008666376,
     154443102150348107037443675417443120558042086815347185367847180872576089284743201,
     319543102011643157324348107046743576020243576558442586715747685031947680868576589141543102)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok26 : check reference 28 part26 = true := by decide +kernel
 
 /-- Signed basis hints for entries 391 through 405 in triangular order. -/
 def part27 : List Entry :=
@@ -1456,10 +1352,6 @@ def part27 : List Entry :=
     707243067599347068498143026001243521628147018490247086857243120675767089509740326,
     463743526074743067503543120470943526003043517477543120465047586125742680650167589488543026)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok27 : check reference 28 part27 = true := by decide +kernel
-
 /-- Signed basis hints for entries 406 through 420 in triangular order. -/
 def part28 : List Entry :=
   List.map unpackThree
@@ -1508,10 +1400,6 @@ def part28 : List Entry :=
    (25194870124278970645254231545454231577678970666078976066598976000134351200304367058666876,
     395943102388348107402143125838743102433748215350547185822147180676976089231148701,
     9343602073943102067548107037043076705943102201748715030548571724147680651776589333743175)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok28 : check reference 28 part28 = true := by decide +kernel
 
 /-- Signed basis hints for entries 421 through 435 in triangular order. -/
 def part29 : List Entry :=
@@ -1562,10 +1450,6 @@ def part29 : List Entry :=
     407143102356248602184343120756343120817248107126748170573541028548967589219148201,
     92843102011643751130248602411943120020243675727248107353148170031947180548976589098343120)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok29 : check reference 28 part29 = true := by decide +kernel
-
 /-- Signed basis hints for entries 436 through 450 in triangular order. -/
 def part30 : List Entry :=
   List.map unpackThree
@@ -1614,10 +1498,6 @@ def part30 : List Entry :=
    (50744036268958970620854281579440000069318970644248976084808976000314301700354307168665377,
     487443062485447068076243657760800000582848107201600000569547018614267089288000000,
     423200000462543562460147568090843021845600000635948107425600000558547581552667589194800000)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok30 : check reference 28 part30 = true := by decide +kernel
 
 /-- Signed basis hints for entries 451 through 465 in triangular order. -/
 def part31 : List Entry :=
@@ -1668,10 +1548,6 @@ def part31 : List Entry :=
     809443062807447068499543062742143012739047018104548012223141578849867089210046753,
     320143567330543562325847568143443517156543512151847518107748512104948517444267589414643251)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok31 : check reference 28 part31 = true := by decide +kernel
-
 /-- Signed basis hints for entries 466 through 480 in triangular order. -/
 def part32 : List Entry :=
   List.map unpackThree
@@ -1720,10 +1596,6 @@ def part32 : List Entry :=
    (60804871058758970656004871001484675359318970654728976061088976000354371000314370172667677,
     808143062805747068735443017040243012737347018765942063511942068853467089545248710,
     318243567327443562322247568140243517011043012147447518268742653222746078447867589805343067)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok32 : check reference 28 part32 = true := by decide +kernel
 
 /-- Signed basis hints for entries 481 through 495 in triangular order. -/
 def part33 : List Entry :=
@@ -1774,10 +1646,6 @@ def part33 : List Entry :=
     395143102389148107832743102838043102834748107768947086780547081776976089230048701,
     36643576046343206044742103383043517395043512389047518230147586250547581242976589383143102)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok33 : check reference 28 part33 = true := by decide +kernel
-
 /-- Signed basis hints for entries 496 through 510 in triangular order. -/
 def part34 : List Entry :=
   List.map unpackThree
@@ -1826,10 +1694,6 @@ def part34 : List Entry :=
    (26834870124431735427034871055554568767158960786896798587306798000464321000124301726685868,
     405943652356748657000743026002643120003147536033546587824048170679589067213548701,
     81143102165143102112748107169543120745543102717148107111547180716347180642368097023943657)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok34 : check reference 28 part34 = true := by decide +kernel
 
 /-- Signed basis hints for entries 511 through 525 in triangular order. -/
 def part35 : List Entry :=
@@ -1880,10 +1744,6 @@ def part35 : List Entry :=
     338243071214547068173743026415043021270947018121847086365447081308167089237248710,
     7943170009243517019247063187600000756800000576748107190800000758000000798567589087743076)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok35 : check reference 28 part35 = true := by decide +kernel
-
 /-- Signed basis hints for entries 526 through 540 in triangular order. -/
 def part36 : List Entry :=
   List.map unpackThree
@@ -1932,10 +1792,6 @@ def part36 : List Entry :=
    (25204870123798970626694120827694170823798965766118971066638971000134351200224365216686876,
     394643157388643152008443701009043751019241703575842135633842081863476089231248701,
     141843657155043657148643652061943152072743152067148157573742586574542581860276589382643157)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok36 : check reference 28 part36 = true := by decide +kernel
 
 /-- Signed basis hints for entries 541 through 555 in triangular order. -/
 def part37 : List Entry :=
@@ -1986,10 +1842,6 @@ def part37 : List Entry :=
     405843152356647158000743125002743620003046037033446082824148670679487569221842856,
     92243607177843602130647608470443120497643120518443120465247180490447180679487096023843152)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok37 : check reference 28 part37 = true := by decide +kernel
-
 /-- Signed basis hints for entries 556 through 570 in triangular order. -/
 def part38 : List Entry :=
   List.map unpackThree
@@ -2038,10 +1890,6 @@ def part38 : List Entry :=
    (28094185258718960728304132562044821059278960755238917061398917000354371000364317053687677,
     408243152359847158181843125530843701532043701133847185531543701532843701223341857,
     6743021021543021015248607409743625524000000532400000361447685524800000532800000096243175)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok38 : check reference 28 part38 = true := by decide +kernel
 
 /-- Signed basis hints for entries 571 through 585 in triangular order. -/
 def part39 : List Entry :=
@@ -2092,10 +1940,6 @@ def part39 : List Entry :=
     759600000578448107199600000762000000581347018203600000764400000692267089290000000,
     23143120047943120034346537196943625759743620578547518290142635791342630688667589196800000)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok39 : check reference 28 part39 = true := by decide +kernel
-
 /-- Signed basis hints for entries 586 through 600 in triangular order. -/
 def part40 : List Entry :=
   List.map unpackThree
@@ -2144,10 +1988,6 @@ def part40 : List Entry :=
    (25324870124288960743424132563094170877688960723976798577416798000134351200134325157686876,
     393643102386448107021043715037543706030445867255347185782147180667076089190241375,
     60843102071643102065248107428143625704743102636547518233747685770547680661876589187043175)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok40 : check reference 28 part40 = true := by decide +kernel
 
 /-- Signed basis hints for entries 601 through 615 in triangular order. -/
 def part41 : List Entry :=
@@ -2198,10 +2038,6 @@ def part41 : List Entry :=
     199543201203543201421443125761643201764043201375047185825347180682276089289943201,
     23243701168643652116647658047543675417143021721047608034448670719347680645876589196443201)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok41 : check reference 28 part41 = true := by decide +kernel
-
 /-- Signed basis hints for entries 616 through 630 in triangular order. -/
 def part42 : List Entry :=
   List.map unpackThree
@@ -2250,10 +2086,6 @@ def part42 : List Entry :=
    (12524871086958960781604871036964871087358960754626798561026798000124317000354317066680776,
     21443576481347068840800000022243576629543102559347185031142081594276089475840367,
     184943760090400000296348062810400000342000000600343102544647685441200000588676589474143067)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok42 : check reference 28 part42 = true := by decide +kernel
 
 /-- Signed basis hints for entries 631 through 645 in triangular order. -/
 def part43 : List Entry :=
@@ -2304,10 +2136,6 @@ def part43 : List Entry :=
     317443602218348567004043021000043210003446730117647581362347581306869587292643206,
     80543526335643021209347518164543526404443021264947518100647586345947081303169087091543571)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok43 : check reference 28 part43 = true := by decide +kernel
-
 /-- Signed basis hints for entries 646 through 660 in triangular order. -/
 def part44 : List Entry :=
   List.map unpackThree
@@ -2356,10 +2184,6 @@ def part44 : List Entry :=
    (60884871058638960756084871062124871059198960754998976059018467500354371000304307676687677,
     811343071766647068749443026842143021788247018723847086821447081803867089545648710,
     5943021020343021014448607160543526399343521260947518104147586348547581305767589710643076)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok44 : check reference 28 part44 = true := by decide +kernel
 
 /-- Signed basis hints for entries 661 through 675 in triangular order. -/
 def part45 : List Entry :=
@@ -2410,10 +2234,6 @@ def part45 : List Entry :=
     468843206570242153042943026043343026016842630731548071520940231805189076542848710,
     51143021027943576232042513056743021314743021252842563053548071312348071244721543730043021)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok45 : check reference 28 part45 = true := by decide +kernel
-
 /-- Signed basis hints for entries 676 through 690 in triangular order. -/
 def part46 : List Entry :=
   List.map unpackThree
@@ -2462,10 +2282,6 @@ def part46 : List Entry :=
    (30114320144518960779244320163144781085078960764967698067557698500314307100314307163766376,
     1843102152947158736743102000043210740147108562848071003747103655876098292642356,
     63643602074843607069942603699643602707743107703142603536848571538147086640391573145343157)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok46 : check reference 28 part46 = true := by decide +kernel
 
 /-- Signed basis hints for entries 691 through 705 in triangular order. -/
 def part47 : List Entry :=
@@ -2516,10 +2332,6 @@ def part47 : List Entry :=
     2243602389548102752543026003543071620342081726147086356940781684398076229148701,
     64743102075643102068048102178143526406143521277442518129747586355347581640798076386343102)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok47 : check reference 28 part47 = true := by decide +kernel
-
 /-- Signed basis hints for entries 706 through 720 in triangular order. -/
 def part48 : List Entry :=
   List.map unpackThree
@@ -2568,10 +2380,6 @@ def part48 : List Entry :=
    (37144785168918970610844182054184718569278970644288967084848967000314301700464310266765377,
     28643512031148067184943526763200000786947018108042180475848607670167098106441870,
     83043576343743571210647568089543062420243521266147518106342680373747581658167598007543170)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok48 : check reference 28 part48 = true := by decide +kernel
 
 /-- Signed basis hints for entries 721 through 735 in triangular order. -/
 def part49 : List Entry :=
@@ -2622,10 +2430,6 @@ def part49 : List Entry :=
     396543152392247158734743021831943021836147108731648071828048071685067098225747856,
     10043701024043701018448706057943021315943021436743021053948071312748071641467598384243157)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok49 : check reference 28 part49 = true := by decide +kernel
-
 /-- Signed basis hints for entries 736 through 750 in triangular order. -/
 def part50 : List Entry :=
   List.map unpackThree
@@ -2674,10 +2478,6 @@ def part50 : List Entry :=
    (26824158266118960724804821027664158766638960724048917077488917000134352100224356226775877,
     696943062695347068000743026002643120003147536035941875836448170672319073227648210,
     63143120139343562136147568074343120380543512379347518069248170451041532672319537038943765)]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok50 : check reference 28 part50 = true := by decide +kernel
 
 /-- Signed basis hints for entries 751 through 765 in triangular order. -/
 def part51 : List Entry :=
@@ -2728,10 +2528,6 @@ def part51 : List Entry :=
     854143071563447068000743125002743620003046037467847086854547081656267089482540376,
     63043175139243512136048517074243175380443562379248567069343125451146582672267589467443076)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok51 : check reference 28 part51 = true := by decide +kernel
-
 /-- Signed basis hints for entries 766 through 780 in triangular order. -/
 def part52 : List Entry :=
   List.map unpackThree
@@ -2781,10 +2577,6 @@ def part52 : List Entry :=
     827643021785248017004043021000043210003446730733248071830247081804667089543948710,
     52843512059243517055743062059243021317543021206348017055648071206342536301743021730843021)]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok52 : check reference 28 part52 = true := by decide +kernel
-
 /-- Concatenate the verified entries in triangular order. -/
 def table : List Entry :=
   [part1, part2, part3, part4, part5, part6, part7, part8, part9, part10, part11, part12, part13,
@@ -2793,66 +2585,12 @@ def table : List Entry :=
    part36, part37, part38, part39, part40, part41, part42, part43, part44, part45, part46,
    part47, part48, part49, part50, part51, part52].flatten
 
-private theorem join {s : List Entry} {t : List (List Entry)}
-    (u : check reference 28 s = true) (v : check reference 28 t.flatten = true) :
-    check reference 28 (s :: t).flatten = true :=
-  check_append _ _ _ _ u v
-
+set_option maxHeartbeats 16000000 in
+-- Verify the signed basis images in the kernel, one batch at a time.
 /-- The 28 slots of each entry in the table pass the signed basis check. -/
 theorem verified : check reference 28 table = true := by
-  unfold table
-  apply join ok1
-  apply join ok2
-  apply join ok3
-  apply join ok4
-  apply join ok5
-  apply join ok6
-  apply join ok7
-  apply join ok8
-  apply join ok9
-  apply join ok10
-  apply join ok11
-  apply join ok12
-  apply join ok13
-  apply join ok14
-  apply join ok15
-  apply join ok16
-  apply join ok17
-  apply join ok18
-  apply join ok19
-  apply join ok20
-  apply join ok21
-  apply join ok22
-  apply join ok23
-  apply join ok24
-  apply join ok25
-  apply join ok26
-  apply join ok27
-  apply join ok28
-  apply join ok29
-  apply join ok30
-  apply join ok31
-  apply join ok32
-  apply join ok33
-  apply join ok34
-  apply join ok35
-  apply join ok36
-  apply join ok37
-  apply join ok38
-  apply join ok39
-  apply join ok40
-  apply join ok41
-  apply join ok42
-  apply join ok43
-  apply join ok44
-  apply join ok45
-  apply join ok46
-  apply join ok47
-  apply join ok48
-  apply join ok49
-  apply join ok50
-  apply join ok51
-  apply join ok52
-  rfl
+  rw [check, table, List.all_flatten]
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  and_intros <;> decide +kernel
 
 end MathlibExt.NielsenLengths.Evaluator.Shared

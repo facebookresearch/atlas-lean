@@ -76,10 +76,6 @@ def part1 : List Entry :=
    65800000067000000000474362000314326021522252, 58480000059560000000304315700314326021521352,
    65480000065513421000374352100314326021522611, 86080000086400000000224315200314326021526316]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok1 : check reference 4 part1 = true := by decide +kernel
-
 /-- Signed basis hints for entries 93 through 184 in triangular order. -/
 def part2 : List Entry :=
   List.map (unpack 4)
@@ -129,10 +125,6 @@ def part2 : List Entry :=
    66108471566628471500124356700224315263167613, 44440000085000000000314365700224315263165713,
    24040000077480000000134370100224315263165213, 64880000067480000000304352600224315263162613,
    54840000059139371500354362000224315263161613, 1640000001764785600064321000224315263160052]
-
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok2 : check reference 4 part2 = true := by decide +kernel
 
 /-- Signed basis hints for entries 185 through 276 in triangular order. -/
 def part3 : List Entry :=
@@ -184,25 +176,16 @@ def part3 : List Entry :=
    2934371503384371500074325100354362016130016, 224132000354531700064321000064321000520052,
    314231000134632500074325100064321000520016, 474536200374532100074325100074325100160016]
 
-set_option maxHeartbeats 16000000 in
--- Verify the signed basis images for this batch.
-private theorem ok3 : check reference 4 part3 = true := by decide +kernel
-
 /-- Concatenate the verified entries in triangular order. -/
 def table : List Entry :=
   [part1, part2, part3].flatten
 
-private theorem join {s : List Entry} {t : List (List Entry)}
-    (u : check reference 4 s = true) (v : check reference 4 t.flatten = true) :
-    check reference 4 (s :: t).flatten = true :=
-  check_append _ _ _ _ u v
-
+set_option maxHeartbeats 16000000 in
+-- Verify the signed basis images in the kernel, one batch at a time.
 /-- The 4 slots of each entry in the table pass the signed basis check. -/
 theorem verified : check reference 4 table = true := by
-  unfold table
-  apply join ok1
-  apply join ok2
-  apply join ok3
-  rfl
+  rw [check, table, List.all_flatten]
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
+  and_intros <;> decide +kernel
 
 end MathlibExt.NielsenLengths.Evaluator.Even
