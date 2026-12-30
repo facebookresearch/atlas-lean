@@ -308,17 +308,19 @@ theorem dist_map_le (hγ : 0 ≤ p.γ) {V U : Fin N → ℝ} (h : ∀ j, (p.θ �
   · rw [abs_mul, abs_of_nonneg hγ, ← Real.dist_eq]
     exact mul_le_mul_of_nonneg_left (dist_le_pi_dist V U i) hγ
 
+private lemma dist_iterate_succ_le (hγ : 0 ≤ p.γ) {V U : Fin N → ℝ} {t : ℕ}
+    (h : ∀ j, p.θ ≤ (p.map^[t] V) j ↔ p.θ ≤ (p.map^[t] U) j)
+    (ht : dist (p.map^[t] V) (p.map^[t] U) ≤ p.γ ^ t * dist V U) :
+    dist (p.map^[t + 1] V) (p.map^[t + 1] U) ≤ p.γ ^ (t + 1) * dist V U := by
+  rw [iterate_succ_apply', iterate_succ_apply', pow_succ', mul_assoc]
+  exact (p.dist_map_le hγ h).trans (mul_le_mul_of_nonneg_left ht hγ)
+
 theorem dist_iterate_le_of_forall_iff (hγ : 0 ≤ p.γ) {V U : Fin N → ℝ}
     (h : ∀ t j, (p.θ ≤ (p.map^[t] V) j ↔ p.θ ≤ (p.map^[t] U) j)) (t : ℕ) :
     dist (p.map^[t] V) (p.map^[t] U) ≤ p.γ ^ t * dist V U := by
   induction t with
   | zero => simp
-  | succ t ih =>
-    rw [iterate_succ_apply', iterate_succ_apply', pow_succ']
-    calc dist (p.map (p.map^[t] V)) (p.map (p.map^[t] U))
-        ≤ p.γ * dist (p.map^[t] V) (p.map^[t] U) := p.dist_map_le hγ (h t)
-      _ ≤ p.γ * (p.γ ^ t * dist V U) := mul_le_mul_of_nonneg_left ih hγ
-      _ = p.γ * p.γ ^ t * dist V U := by ring
+  | succ t ih => exact p.dist_iterate_succ_le hγ (h t) ih
 
 theorem iff_of_dist_lt {δ : ℝ} {V y : Fin N → ℝ} (hy : ∀ j, δ ≤ |y j - p.θ|)
     (h : dist V y < δ) (j : Fin N) : (p.θ ≤ V j ↔ p.θ ≤ y j) := by
@@ -342,16 +344,9 @@ theorem shadow (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ ≤ 1) {δ : ℝ} {V y : Fin N �
   induction t with
   | zero => exact ⟨by simp, p.iff_of_dist_lt (hy 0) (by simpa using h)⟩
   | succ t ih =>
-    have h1 : dist (p.map^[t + 1] V) (p.map^[t + 1] y) ≤ p.γ ^ (t + 1) * dist V y := by
-      rw [iterate_succ_apply', iterate_succ_apply', pow_succ']
-      calc dist (p.map (p.map^[t] V)) (p.map (p.map^[t] y))
-          ≤ p.γ * dist (p.map^[t] V) (p.map^[t] y) := p.dist_map_le hγ0 ih.2
-        _ ≤ p.γ * (p.γ ^ t * dist V y) := mul_le_mul_of_nonneg_left ih.1 hγ0
-        _ = p.γ * p.γ ^ t * dist V y := by ring
+    have h1 := p.dist_iterate_succ_le hγ0 ih.2 ih.1
     refine ⟨h1, p.iff_of_dist_lt (hy (t + 1)) (h1.trans_lt ?_)⟩
-    calc p.γ ^ (t + 1) * dist V y ≤ 1 * dist V y :=
-          mul_le_mul_of_nonneg_right (pow_le_one₀ hγ0 hγ1) dist_nonneg
-      _ < δ := by simpa using h
+    exact (mul_le_of_le_one_left dist_nonneg (pow_le_one₀ hγ0 hγ1)).trans_lt h
 
 /-! ### The absorbing phase space -/
 
@@ -420,13 +415,18 @@ private theorem iterate_apply_mem_Icc (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {x :
     (p.map^[t] x) i ∈ Icc p.lowerBound p.upperBound :=
   p.iterate_mem_phaseSpace hγ0 hγ1 hx t i (mem_univ i)
 
+private lemma closure_orbit_subset_phaseSpace (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {x : Fin N → ℝ}
+    (hx : x ∈ p.phaseSpace) :
+    closure (image2 (fun t V => p.map^[t] V) (univ : Set ℕ) {x}) ⊆ p.phaseSpace := by
+  refine closure_minimal ?_ p.isCompact_phaseSpace.isClosed
+  rintro _ ⟨t, -, y, rfl, rfl⟩
+  exact p.iterate_mem_phaseSpace hγ0 hγ1 hx t
+
 theorem omegaLimit_subset_phaseSpace (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {x : Fin N → ℝ}
     (hx : x ∈ p.phaseSpace) :
     omegaLimit atTop (fun t V => p.map^[t] V) {x} ⊆ p.phaseSpace := by
-  refine (omegaLimit_subset_closure_image2 atTop _ {x} univ_mem).trans
-    (closure_minimal ?_ p.isCompact_phaseSpace.isClosed)
-  rintro _ ⟨t, -, y, rfl, rfl⟩
-  exact p.iterate_mem_phaseSpace hγ0 hγ1 hx t
+  exact (omegaLimit_subset_closure_image2 atTop _ {x} univ_mem).trans
+    (p.closure_orbit_subset_phaseSpace hγ0 hγ1 hx)
 
 theorem omegaSet_subset_phaseSpace (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) :
     p.omegaSet ⊆ p.phaseSpace := by
@@ -467,73 +467,52 @@ private theorem frequently_dist_lt_of_mem_omegaLimit {x y : Fin N → ℝ}
   rw [mem_omegaLimit_singleton_iff_mapClusterPt] at hy
   exact hy.frequently (Metric.ball_mem_nhds y hε)
 
+private lemma dist_iterate_le_of_mem_omegaSet (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ ≤ 1)
+    {V y : Fin N → ℝ} (hy : y ∈ p.omegaSet) (h : dist V y < p.thresholdDist) (t : ℕ) :
+    dist (p.map^[t] V) (p.map^[t] y) ≤ dist V y :=
+  (p.shadow hγ0 hγ1 (p.thresholdDist_le hy) h t).1.trans
+    (mul_le_of_le_one_left dist_nonneg (pow_le_one₀ hγ0 hγ1))
+
 private theorem recurrent_of_mem_omegaSet (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (hd : 0 < p.thresholdDist)
     {y : Fin N → ℝ} (hy : y ∈ p.omegaSet) {ε : ℝ} (hε : 0 < ε) (S : ℕ) :
     ∃ s, S ≤ s ∧ dist (p.map^[s] y) y < ε := by
-  obtain ⟨x, -, hyx⟩ := mem_iUnion₂.1 hy
-  set d := p.thresholdDist
-  have hδ : ∀ t j, d ≤ |(p.map^[t] y) j - p.θ| := fun t j => p.thresholdDist_le hy t j
-  obtain ⟨T0, hT0⟩ := (p.frequently_dist_lt_of_mem_omegaLimit hyx hd).exists
-  have hsh : ∀ s, dist (p.map^[s] (p.map^[T0] x)) (p.map^[s] y) ≤ p.γ ^ s * d := fun s =>
-    (p.shadow hγ0 hγ1.le hδ hT0 s).1.trans (mul_le_mul_of_nonneg_left hT0.le (pow_nonneg hγ0 s))
-  have hpow : Tendsto (fun n => p.γ ^ n * d) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hγ0 hγ1).mul_const d
-  obtain ⟨R, hR⟩ := eventually_atTop.1 (hpow.eventually (gt_mem_nhds (half_pos hε)))
+  obtain ⟨x, -, hyx⟩ := p.mem_omegaSet.mp hy
+  -- Between two visits to the half-radius ball, shadowing cannot increase the first error.
+  obtain ⟨T, hT⟩ := (p.frequently_dist_lt_of_mem_omegaLimit hyx (lt_min hd (half_pos hε))).exists
   obtain ⟨t, ht, htx⟩ := frequently_atTop.1
-    (p.frequently_dist_lt_of_mem_omegaLimit hyx (half_pos hε)) (T0 + max S R)
-  refine ⟨t - T0, by omega, ?_⟩
-  have hts : p.map^[t] x = p.map^[t - T0] (p.map^[T0] x) := by
-    rw [← iterate_add_apply]; congr 1; omega
-  have h1 := hsh (t - T0)
-  rw [← hts] at h1
-  have h2 := hR (t - T0) (by omega)
-  calc dist (p.map^[t - T0] y) y ≤ dist (p.map^[t - T0] y) (p.map^[t] x) + dist (p.map^[t] x) y :=
-        dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := by rw [dist_comm] at h1; exact add_lt_add_of_le_of_lt (h1.trans h2.le) htx
-    _ = ε := add_halves ε
+    (p.frequently_dist_lt_of_mem_omegaLimit hyx (half_pos hε)) (S + T)
+  refine ⟨t - T, by omega, ?_⟩
+  have hsh := p.dist_iterate_le_of_mem_omegaSet hγ0 hγ1.le hy (lt_min_iff.mp hT).1 (t - T)
+  rw [← iterate_add_apply, Nat.sub_add_cancel (by omega : T ≤ t)] at hsh
+  exact (dist_triangle_left _ _ _).trans_lt
+    ((add_lt_add (hsh.trans_lt (lt_min_iff.mp hT).2) htx).trans_eq (add_halves ε))
 
 theorem isPeriodicPt_of_mem_omegaSet (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (hd : 0 < p.thresholdDist)
     {y : Fin N → ℝ} (hy : y ∈ p.omegaSet) : ∃ n, 0 < n ∧ IsPeriodicPt p.map n y := by
-  set d := p.thresholdDist
-  have hδ : ∀ t j, d ≤ |(p.map^[t] y) j - p.θ| := fun t j => p.thresholdDist_le hy t j
   obtain ⟨P, hP1, hPd⟩ := p.recurrent_of_mem_omegaSet hγ0 hγ1 hd hy hd 1
-  have hasym : ∀ r, dist (p.map^[r] (p.map^[P] y)) (p.map^[r] y) ≤ p.γ ^ r * d := fun r =>
-    (p.shadow hγ0 hγ1.le hδ hPd r).1.trans (mul_le_mul_of_nonneg_left hPd.le (pow_nonneg hγ0 r))
   refine ⟨P, hP1, eq_of_forall_dist_le fun ε hε => ?_⟩
-  have hpow : Tendsto (fun n => p.γ ^ n * d) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hγ0 hγ1).mul_const d
-  obtain ⟨R, hR⟩ := eventually_atTop.1 (hpow.eventually (gt_mem_nhds (div_pos hε three_pos)))
-  set ε' := min (ε / 3) (d / 2)
-  have hε' : 0 < ε' := lt_min (div_pos hε three_pos) (half_pos hd)
-  obtain ⟨r, hrR, hr⟩ := p.recurrent_of_mem_omegaSet hγ0 hγ1 hd hy hε' R
-  have hrd : dist (p.map^[r] y) y < d := hr.trans_le ((min_le_right _ _).trans (half_le_self hd.le))
-  have h1 : dist (p.map^[P] (p.map^[r] y)) (p.map^[P] y) ≤ ε' :=
-    (p.shadow hγ0 hγ1.le hδ hrd P).1.trans
-      ((mul_le_of_le_one_left dist_nonneg (pow_le_one₀ hγ0 hγ1.le)).trans hr.le)
-  have h2 : dist (p.map^[P] (p.map^[r] y)) (p.map^[r] y) < ε / 3 := by
-    have : p.map^[P] (p.map^[r] y) = p.map^[r] (p.map^[P] y) := by
-      rw [← iterate_add_apply, ← iterate_add_apply, add_comm]
-    rw [this]
-    exact (hasym r).trans_lt (hR r hrR)
-  calc dist (p.map^[P] y) y ≤ dist (p.map^[P] y) (p.map^[P] (p.map^[r] y)) +
-        dist (p.map^[P] (p.map^[r] y)) y := dist_triangle _ _ _
-    _ ≤ dist (p.map^[P] y) (p.map^[P] (p.map^[r] y)) +
-        (dist (p.map^[P] (p.map^[r] y)) (p.map^[r] y) + dist (p.map^[r] y) y) :=
-        add_le_add le_rfl (dist_triangle _ _ _)
-    _ ≤ ε / 3 + (ε / 3 + ε / 3) := by
-        rw [dist_comm] at h1
-        refine add_le_add (h1.trans (min_le_left _ _)) (add_le_add h2.le ?_)
-        exact hr.le.trans (min_le_left _ _)
-    _ = ε := by ring
+  have hpow : Tendsto (fun n => p.γ ^ n * dist (p.map^[P] y) y) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hγ0 hγ1).mul_const (dist (p.map^[P] y) y)
+  have hthird := div_pos hε three_pos
+  obtain ⟨R, hR⟩ := eventually_atTop.1 (hpow.eventually (gt_mem_nhds hthird))
+  obtain ⟨r, hrR, hr⟩ := p.recurrent_of_mem_omegaSet hγ0 hγ1 hd hy (lt_min hd hthird) R
+  obtain ⟨hrd, hrε⟩ := lt_min_iff.mp hr
+  have h1 := (p.dist_iterate_le_of_mem_omegaSet hγ0 hγ1.le hy hrd P).trans_lt hrε
+  have h2 := (p.shadow hγ0 hγ1.le (p.thresholdDist_le hy) hPd r).1.trans_lt (hR r hrR)
+  rw [dist_comm, ← iterate_add_apply, add_comm P r, iterate_add_apply] at h1
+  exact (dist_triangle4 _ _ _ _).trans
+    ((add_le_add (add_le_add h1.le h2.le) hrε.le).trans_eq (by ring))
 
-private theorem eq_of_isPeriodicPt_of_contract (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {y z : Fin N → ℝ}
-    {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hy : IsPeriodicPt p.map m y) (hz : IsPeriodicPt p.map n z)
-    (h : dist (p.map^[m * n] y) (p.map^[m * n] z) ≤ p.γ ^ (m * n) * dist y z) : y = z := by
-  rw [(hy.mul_const n).eq, (hz.const_mul m).eq] at h
+private lemma eq_of_mem_omegaSet_of_contract (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1)
+    (hd : 0 < p.thresholdDist) {y z : Fin N → ℝ} (hy : y ∈ p.omegaSet) (hz : z ∈ p.omegaSet)
+    (h : ∀ t, dist (p.map^[t] y) (p.map^[t] z) ≤ p.γ ^ t * dist y z) : y = z := by
+  obtain ⟨m, hm, hym⟩ := p.isPeriodicPt_of_mem_omegaSet hγ0 hγ1 hd hy
+  obtain ⟨n, hn, hzn⟩ := p.isPeriodicPt_of_mem_omegaSet hγ0 hγ1 hd hz
+  specialize h (m * n)
+  rw [(hym.mul_const n).eq, (hzn.const_mul m).eq] at h
   by_contra hne
-  have hpos : 0 < dist y z := dist_pos.2 hne
-  have hlt : p.γ ^ (m * n) < 1 := pow_lt_one₀ hγ0 hγ1 (Nat.mul_ne_zero hm.ne' hn.ne')
-  nlinarith
+  exact h.not_gt (mul_lt_of_lt_one_left (dist_pos.2 hne)
+    (pow_lt_one₀ hγ0 hγ1 (Nat.mul_ne_zero hm.ne' hn.ne')))
 
 private theorem mapsTo_omegaSet (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (hd : 0 < p.thresholdDist) :
     MapsTo p.map p.omegaSet p.omegaSet := by
@@ -541,16 +520,12 @@ private theorem mapsTo_omegaSet (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (hd : 0 < 
   obtain ⟨x, hx, hyx⟩ := mem_iUnion₂.1 hy
   refine mem_iUnion₂.2 ⟨x, hx, ?_⟩
   rw [mem_omegaLimit_singleton_iff_mapClusterPt] at hyx ⊢
-  have hδ : ∀ j, p.thresholdDist ≤ |y j - p.θ| := fun j => by
-    simpa using p.thresholdDist_le hy 0 j
   have hcont : ContinuousAt p.map y := by
     rw [Metric.continuousAt_iff]
     intro ε hε
     refine ⟨min p.thresholdDist ε, lt_min hd hε, fun {V} hV => ?_⟩
-    calc dist (p.map V) (p.map y)
-        ≤ p.γ * dist V y := p.dist_map_le hγ0 (p.iff_of_dist_lt hδ (hV.trans_le (min_le_left _ _)))
-      _ ≤ dist V y := mul_le_of_le_one_left dist_nonneg hγ1.le
-      _ < ε := hV.trans_le (min_le_right _ _)
+    obtain ⟨hVd, hVε⟩ := lt_min_iff.mp hV
+    exact (p.dist_iterate_le_of_mem_omegaSet hγ0 hγ1.le hy hVd 1).trans_lt hVε
   have hshift : (p.map ∘ fun t => p.map^[t] x) = (fun t => p.map^[t] x) ∘ (· + 1) :=
     funext fun t => (iterate_succ_apply' p.map t x).symm
   have h := hyx.continuousAt_comp hcont
@@ -591,41 +566,22 @@ theorem omegaSet_finite_periodic_stable (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1)
         ∀ t, dist (p.map^[t] V) (p.map^[t] y) ≤ p.γ ^ t * dist V y) ∧
       InjOn p.raster p.omegaSet := by
   set d := p.thresholdDist
-  have hper := fun y (hy : y ∈ p.omegaSet) => p.isPeriodicPt_of_mem_omegaSet hγ0 hγ1 hd hy
   have hstab : ∀ y ∈ p.omegaSet, ∀ V, dist V y < d →
       ∀ t, dist (p.map^[t] V) (p.map^[t] y) ≤ p.γ ^ t * dist V y := fun y hy V hV t =>
-    (p.shadow hγ0 hγ1.le (fun t j => p.thresholdDist_le hy t j) hV t).1
-  have hsep : ∀ y ∈ p.omegaSet, ∀ z ∈ p.omegaSet, dist z y < d → z = y := by
-    intro y hy z hz hzy
-    obtain ⟨m, hm, hym⟩ := hper y hy
-    obtain ⟨n, hn, hzn⟩ := hper z hz
-    exact p.eq_of_isPeriodicPt_of_contract hγ0 hγ1 hn hm hzn hym
-      (by rw [mul_comm n m]; exact hstab y hy z hzy (m * n))
-  refine ⟨?_, p.mapsTo_omegaSet hγ0 hγ1 hd, hper, hstab, ?_⟩
-  · obtain ⟨c, hc, hcov⟩ := Metric.totallyBounded_iff.1
-      p.isCompact_phaseSpace.totallyBounded (d / 2) (half_pos hd)
-    have hmem : ∀ y ∈ p.omegaSet, ∃ z ∈ c, y ∈ Metric.ball z (d / 2) := fun y hy => by
-      obtain ⟨z, hz, hyz⟩ := mem_iUnion₂.1 (hcov (p.omegaSet_subset_phaseSpace hγ0 hγ1 hy))
-      exact ⟨z, hz, hyz⟩
-    choose! g hgc hgb using hmem
-    refine Set.Finite.of_finite_image (f := g) (hc.subset ?_) fun y hy z hz hyz => ?_
-    · rintro _ ⟨y, hy, rfl⟩; exact hgc y hy
-    · refine (hsep y hy z hz ?_).symm
-      have h1 := hgb y hy
-      have h2 := hgb z hz
-      rw [hyz, Metric.mem_ball] at h1
-      rw [Metric.mem_ball] at h2
-      calc dist z y ≤ dist z (g z) + dist y (g z) := dist_triangle_right _ _ _
-        _ < d / 2 + d / 2 := add_lt_add h2 h1
-        _ = d := add_halves d
+    (p.shadow hγ0 hγ1.le (p.thresholdDist_le hy) hV t).1
+  refine ⟨?_, p.mapsTo_omegaSet hγ0 hγ1 hd,
+    fun _ hy => p.isPeriodicPt_of_mem_omegaSet hγ0 hγ1 hd hy, hstab, ?_⟩
+  · have htb := p.isCompact_phaseSpace.totallyBounded.subset (p.omegaSet_subset_phaseSpace hγ0 hγ1)
+    obtain ⟨c, hsub, hc, hcov⟩ := Metric.finite_approx_of_totallyBounded htb d hd
+    refine hc.subset fun y hy => ?_
+    obtain ⟨z, hz, hyz⟩ := mem_iUnion₂.1 (hcov hy)
+    have heq := p.eq_of_mem_omegaSet_of_contract hγ0 hγ1 hd hy (hsub hz) (hstab z (hsub hz) y hyz)
+    exact heq.symm ▸ hz
   · intro y hy z hz hyz
-    obtain ⟨m, hm, hym⟩ := hper y hy
-    obtain ⟨n, hn, hzn⟩ := hper z hz
-    have hiff : ∀ t j, (p.θ ≤ (p.map^[t] y) j ↔ p.θ ≤ (p.map^[t] z) j) := fun t j => by
-      have := congrFun (congrFun hyz t) j
-      simpa [raster] using this
-    exact p.eq_of_isPeriodicPt_of_contract hγ0 hγ1 hm hn hym hzn
-      (p.dist_iterate_le_of_forall_iff hγ0 hiff (m * n))
+    refine p.eq_of_mem_omegaSet_of_contract hγ0 hγ1 hd hy hz
+      (p.dist_iterate_le_of_forall_iff hγ0 ?_)
+    intro t j
+    simpa [raster] using congrFun (congrFun hyz t) j
 
 /-- **Eventually periodic spike trains of the Beslon–Mazet–Soula network.** Consider a network of
 $N$ neurons with weights $W_{ij}$, threshold $\theta$, leak rate $\gamma$ and external currents
@@ -659,18 +615,12 @@ theorem eventually_periodic_raster (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (hd : 0
     ∃ y ∈ p.omegaSet, ∃ T, (∀ s, dist (p.map^[T + s] x) (p.map^[s] y) ≤ p.γ ^ s * p.thresholdDist ∧
       p.raster x (T + s) = p.raster y s) ∧
       ∃ n, 0 < n ∧ ∀ t, T ≤ t → p.raster x (t + n) = p.raster x t := by
-  have hsub : closure (image2 (fun t V => p.map^[t] V) (univ : Set ℕ) {x}) ⊆ p.phaseSpace := by
-    refine closure_minimal ?_ p.isCompact_phaseSpace.isClosed
-    rintro _ ⟨t, -, y, rfl, rfl⟩
-    exact p.iterate_mem_phaseSpace hγ0 hγ1 hx t
-  have hne : (omegaLimit atTop (fun t V => p.map^[t] V) {x}).Nonempty :=
-    nonempty_omegaLimit_of_isCompact_absorbing atTop _ {x} p.isCompact_phaseSpace
-      ⟨univ, univ_mem, hsub⟩ (singleton_nonempty x)
-  obtain ⟨y, hyx⟩ := hne
-  have hy : y ∈ p.omegaSet := mem_iUnion₂.2 ⟨x, hx, hyx⟩
+  obtain ⟨y, hyx⟩ := nonempty_omegaLimit_of_isCompact_absorbing atTop (fun t V => p.map^[t] V)
+    {x} p.isCompact_phaseSpace ⟨univ, univ_mem, p.closure_orbit_subset_phaseSpace hγ0 hγ1 hx⟩
+    (singleton_nonempty x)
+  have hy : y ∈ p.omegaSet := p.mem_omegaSet.mpr ⟨x, hx, hyx⟩
   obtain ⟨T, hT⟩ := (p.frequently_dist_lt_of_mem_omegaLimit hyx hd).exists
-  have hδ : ∀ t j, p.thresholdDist ≤ |(p.map^[t] y) j - p.θ| := fun t j => p.thresholdDist_le hy t j
-  have hsh := p.shadow hγ0 hγ1.le hδ hT
+  have hsh := p.shadow hγ0 hγ1.le (p.thresholdDist_le hy) hT
   have hTs : ∀ s, p.map^[T + s] x = p.map^[s] (p.map^[T] x) := fun s => by
     rw [← iterate_add_apply, add_comm]
   have hras : ∀ s, p.raster x (T + s) = p.raster y s := fun s => by
@@ -709,10 +659,15 @@ private theorem limsup_le_supPotential (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {x 
     limsup (fun t => (p.map^[t] x) i) atTop ≤ p.supPotential :=
   (le_csSup (p.bddAbove_limsup_image hγ0 hγ1 i) ⟨x, hx, rfl⟩).trans (p.sSup_le_supPotential i)
 
+private lemma supPotential_le_of_limsup_le [hN : NeZero N] {a : ℝ}
+    (h : ∀ x ∈ p.phaseSpace, ∀ i, limsup (fun t => (p.map^[t] x) i) atTop ≤ a) :
+    p.supPotential ≤ a :=
+  ciSup_le fun i => csSup_le ⟨_, ⟨0, p.zero_mem_phaseSpace, rfl⟩⟩ (by
+    rintro _ ⟨x, hx, rfl⟩; exact h x hx i)
+
 theorem supPotential_le_upperBound [NeZero N] (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) :
     p.supPotential ≤ p.upperBound :=
-  ciSup_le fun i => csSup_le ⟨_, ⟨0, p.zero_mem_phaseSpace, rfl⟩⟩ (by
-    rintro _ ⟨x, hx, rfl⟩; exact p.limsup_le_upperBound hγ0 hγ1 hx i)
+  p.supPotential_le_of_limsup_le fun _ hx => p.limsup_le_upperBound hγ0 hγ1 hx
 
 theorem exists_mem_omegaLimit_eq_limsup (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) {x : Fin N → ℝ}
     (hx : x ∈ p.phaseSpace) (i : Fin N) :
@@ -834,33 +789,14 @@ theorem neural_death [NeZero N] (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) (h : p.sup
 
 theorem supPotential_le_sub_or_add_le (hγ0 : 0 ≤ p.γ) (hγ1 : p.γ < 1) [NeZero N] :
     p.supPotential ≤ p.θ - p.thresholdDist ∨ p.θ + p.thresholdDist ≤ p.supPotential := by
-  set d := p.thresholdDist
-  set A : Fin N → Set ℝ := fun i =>
-    (fun V => limsup (fun t => (p.map^[t] V) i) atTop) '' p.phaseSpace with hA
-  have helem : ∀ i, ∀ a ∈ A i, a ≤ p.θ - d ∨ p.θ + d ≤ a := by
-    rintro i _ ⟨x, hx, rfl⟩
-    obtain ⟨y, hyx, hyi⟩ := p.exists_mem_omegaLimit_eq_limsup hγ0 hγ1 hx i
-    have hy : y ∈ p.omegaSet := mem_iUnion₂.2 ⟨x, hx, hyx⟩
-    have := p.thresholdDist_le hy 0 i
-    rw [iterate_zero_apply, le_abs'] at this
-    dsimp only
-    rw [← hyi]
-    rcases this with h | h
-    · left; linarith
-    · right; linarith
-  have hcomp : ∀ i, sSup (A i) ≤ p.θ - d ∨ p.θ + d ≤ sSup (A i) := by
-    intro i
-    by_cases hex : ∃ a ∈ A i, p.θ + d ≤ a
-    · obtain ⟨a, ha, hle⟩ := hex
-      exact Or.inr (hle.trans (le_csSup (p.bddAbove_limsup_image hγ0 hγ1 i) ha))
-    · simp only [not_exists, not_and, not_le] at hex
-      refine Or.inl (csSup_le ⟨_, ⟨0, p.zero_mem_phaseSpace, rfl⟩⟩ fun a ha => ?_)
-      exact (helem i a ha).resolve_right (not_le.2 (hex a ha))
-  by_cases hex : ∃ i, p.θ + d ≤ sSup (A i)
-  · obtain ⟨i, hi⟩ := hex
-    exact Or.inr (hi.trans (p.sSup_le_supPotential i))
-  · simp only [not_exists, not_le] at hex
-    exact Or.inl (ciSup_le fun i => (hcomp i).resolve_right (not_le.2 (hex i)))
+  by_cases h : p.θ + p.thresholdDist ≤ p.supPotential
+  · exact Or.inr h
+  refine Or.inl (p.supPotential_le_of_limsup_le fun x hx i => ?_)
+  obtain ⟨y, hyx, hyi⟩ := p.exists_mem_omegaLimit_eq_limsup hγ0 hγ1 hx i
+  have hlt := (p.limsup_le_supPotential hγ0 hγ1 hx i).trans_lt (not_le.mp h)
+  have hdist := p.thresholdDist_le (p.mem_omegaSet.mpr ⟨x, hx, hyx⟩) 0 i
+  rw [iterate_zero_apply, hyi, le_abs'] at hdist
+  rcases hdist with hlo | hhi <;> linarith
 
 /-- **Asymptotic trichotomy for the Beslon–Mazet–Soula network.** Consider a network of $N$ neurons
 with weights $W_{ij}$, threshold $\theta$, leak rate $\gamma$ and external currents
