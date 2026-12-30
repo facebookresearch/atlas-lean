@@ -11,11 +11,10 @@ For any positive integer $k$ and any polynomials $P, Q$ in $x_1, \ldots, x_k$ wi
 
 ## Proof depends on
 
-None.
+- [Termination probability of the order-one doubling scheme](../order-one-doubling-scheme.md), for the threshold at left probability $1/2$.
 
 ## Expansion
 
-- Prove that for the order-$1$ scheme $\mathcal{G}_1$ with rules $S = F\,\mathtt{e} \oplus_1 \Omega$ and $F\,x = x \oplus_p F(F\,x)$ ($p \in [0, 1]$), the termination probability $\mathcal{P}(\mathcal{G}_1)$ is the least solution in $[0, 1]$ of $r = p + (1 - p)r^2$, equal to $p/(1 - p)$ when $0 \le p < \frac{1}{2}$ and $1$ when $\frac{1}{2} \le p \le 1$ (stated without proof in Kobayashi, Dal Lago and Grellois, 2020, LMCS 16(4:2), Example 2.3, p. 2:6, and Example 4.5, p. 2:20).
 - Prove that for Church numerals $m_1, m_2$, the function $\mathtt{CheckLt}\,m_1\,m_2 = \lambda x\,y.\,(\mathtt{NatToPr}\,m_1\,x\,y) \oplus_{1/2} (\mathtt{NatToPr}\,m_2\,y\,x)$ picks $x$ with probability $\tfrac12 + \tfrac12\bigl(2^{-[m_2]} - 2^{-[m_1]}\bigr)$, which is below $\tfrac12$ exactly when $[m_1] < [m_2]$ (Kobayashi, Dal Lago and Grellois, 2020, LMCS 16(4:2), Section 3.1, p. 2:12).
 - Prove that if $g_1$ and $g_2$ pick their second argument with probabilities $2^{-m_1}$ and $2^{-m_2}$, then $\mathtt{AddPr}\,g_1\,g_2$ picks its second argument with probability $2^{-(m_1+m_2)}$ (Kobayashi, Dal Lago and Grellois, 2020, LMCS 16(4:2), Section 3.2, pp. 2:13–2:14).
 
