@@ -14,6 +14,7 @@ import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 import Mathlib.CategoryTheory.Monoidal.Internal.Limits
 import Mathlib.Logic.Small.Set
+import MathlibExt.Algebra.Homology.CyclicComplexHomology
 import MathlibExt.Algebra.Homology.QuasiIsoElements
 import MathlibExt.AlgebraicTopology.SimplexCategory.Reedy
 import MathlibExt.CategoryTheory.Reedy.BoundaryLifting
@@ -102,20 +103,20 @@ private abbrev complex : Cochains k where
     intro i
     change S.ev n i (S.diff q n (S.diff p q x)) = S.ev n i 0
     rw [S.ev_diff, S.ev_diff, map_zero]
-    exact congrArg (fun f : (A i).X.X p ⟶ (A i).X.X n => f (S.ev p i x)) ((A i).X.d_comp_d p q n)
+    exact ConcreteCategory.congr_hom ((A i).X.d_comp_d p q n) (S.ev p i x)
 
 private def eval (i : I) : S.complex ⟶ (A i).X where
   f n := ModuleCat.ofHom (S.ev n i)
   comm' p q _ := by ext x; exact (S.ev_diff p q i x).symm
 
+private theorem comp_evalAt_ext {V : ModuleCat.{u} k} (n : ℤ) {f g : V ⟶ S.complex.X n}
+    (h : ∀ i, f ≫ (S.eval i).f n = g ≫ (S.eval i).f n) : f = g :=
+  ConcreteCategory.hom_ext _ _ fun x => S.extEv fun i => ConcreteCategory.congr_hom (h i) x
+
 private theorem hom_ext {K : Cochains k} {f g : K ⟶ S.complex}
-    (h : ∀ i, f ≫ S.eval i = g ≫ S.eval i) : f = g := by
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  exact S.extEv (fun i => congrArg (fun e : K ⟶ (A i).X => e.f n x) (h i))
+    (h : ∀ i, f ≫ S.eval i = g ≫ S.eval i) : f = g :=
+  HomologicalComplex.hom_ext _ _ fun n => S.comp_evalAt_ext n fun i =>
+    HomologicalComplex.congr_hom (h i) n
 
 private def liftAt {V : ModuleCat.{u} k} (n : ℤ) (f : ∀ i, V ⟶ (A i).X.X n)
     (mem : ∀ x : V, (fun i => f i x) ∈ S.M n) : V ⟶ S.complex.X n :=
@@ -129,24 +130,34 @@ private theorem ev_liftAt {V : ModuleCat.{u} k} (n : ℤ) (f : ∀ i, V ⟶ (A i
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
-private def oneAt (n : ℤ) : (𝟙_ (Cochains k)).X n ⟶ S.complex.X n :=
-  S.liftAt n (fun i => (MonObj.one (X := (A i).X)).f n) (S.one_mem n)
+/-- Over a commutative ring, degreewise maps from a cochain complex to sections of a family
+of DG algebras assemble to a cochain map if each evaluation agrees in every degree with the
+corresponding given cochain map. -/
+private def assemble {K : Cochains k} (f : ∀ i, K ⟶ (A i).X) (g : ∀ n, K.X n ⟶ S.complex.X n)
+    (h : ∀ n i, g n ≫ (S.eval i).f n = (f i).f n) : K ⟶ S.complex where
+  f := g
+  comm' p q _ := S.comp_evalAt_ext q fun i => by
+    rw [Category.assoc, ← (S.eval i).comm p q, ← Category.assoc, h,
+      Category.assoc (K.d p q), h]
+    exact (f i).comm p q
 
-private theorem ev_oneAt (i : I) (n : ℤ) (x : (𝟙_ (Cochains k)).X n) :
-    S.ev n i (S.oneAt n x) = (MonObj.one (X := (A i).X)).f n x := S.ev_liftAt _ _ _ i x
+/-- Over a commutative ring, a family of cochain maps to the underlying complexes of DG algebras
+lifts to the complex of sections if its values lie in the specified submodule in every degree. -/
+private def liftCochains {K : Cochains k} (f : ∀ i, K ⟶ (A i).X)
+    (mem : ∀ n (x : K.X n), (fun i => (f i).f n x) ∈ S.M n) : K ⟶ S.complex :=
+  S.assemble f (fun n => S.liftAt n (fun i => (f i).f n) (mem n)) fun n i =>
+    ConcreteCategory.hom_ext _ _ (S.ev_liftAt n _ _ i)
 
-private def one : 𝟙_ (Cochains k) ⟶ S.complex where
-  f := S.oneAt
-  comm' p q _ := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    apply S.extEv
-    intro i
-    change S.ev q i (S.diff p q (S.oneAt p x)) = S.ev q i (S.oneAt q ((𝟙_ (Cochains k)).d p q x))
-    rw [S.ev_diff, S.ev_oneAt, S.ev_oneAt]
-    exact congrArg (fun f : (𝟙_ (Cochains k)).X p ⟶ (A i).X.X q => f x)
-      ((MonObj.one (X := (A i).X)).comm p q)
+/-- Over a commutative ring, when the values of a family of cochain maps into DG algebras
+belong to the specified sections in every degree, evaluation of the lift at any index recovers
+that cochain map. -/
+private theorem liftCochains_eval {K : Cochains k} (f : ∀ i, K ⟶ (A i).X)
+    (mem : ∀ n (x : K.X n), (fun i => (f i).f n x) ∈ S.M n) (i : I) :
+    S.liftCochains f mem ≫ S.eval i = f i :=
+  HomologicalComplex.hom_ext _ _ fun n => ConcreteCategory.hom_ext _ _ (S.ev_liftAt n _ _ i)
+
+private def one : 𝟙_ (Cochains k) ⟶ S.complex :=
+  S.liftCochains (fun i => MonObj.one (X := (A i).X)) S.one_mem
 
 private def productIn (i : I) : S.complex ⊗ S.complex ⟶ (A i).X :=
   (S.eval i ⊗ₘ S.eval i) ≫ MonObj.mul
@@ -179,37 +190,16 @@ private theorem mulAt_eval (n : ℤ) (i : I) : S.mulAt n ≫ (S.eval i).f n = (S
   apply mapBifunctor.hom_ext
   intro p q h
   rw [mulAt, ι_mapBifunctorDesc_assoc]
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  exact S.ev_liftAt _ _ _ i x
+  exact ConcreteCategory.hom_ext _ _ (S.ev_liftAt n _ _ i)
 
-private theorem comp_evalAt_ext {V : ModuleCat.{u} k} (n : ℤ) {f g : V ⟶ S.complex.X n}
-    (h : ∀ i, f ≫ (S.eval i).f n = g ≫ (S.eval i).f n) : f = g := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  exact S.extEv (fun i => congrArg (fun l : V ⟶ (A i).X.X n => l x) (h i))
+private def mul : S.complex ⊗ S.complex ⟶ S.complex :=
+  S.assemble S.productIn S.mulAt S.mulAt_eval
 
-private def mul : S.complex ⊗ S.complex ⟶ S.complex where
-  f := S.mulAt
-  comm' p q _ := by
-    apply S.comp_evalAt_ext q
-    intro i
-    rw [Category.assoc, ← (S.eval i).comm p q, ← Category.assoc, S.mulAt_eval,
-      Category.assoc ((S.complex ⊗ S.complex).d p q), S.mulAt_eval]
-    exact (S.productIn i).comm p q
+private theorem mul_eval (i : I) : S.mul ≫ S.eval i = S.productIn i :=
+  HomologicalComplex.hom_ext _ _ fun n => S.mulAt_eval n i
 
-private theorem mul_eval (i : I) : S.mul ≫ S.eval i = S.productIn i := by
-  apply HomologicalComplex.Hom.ext
-  exact funext (fun n => S.mulAt_eval n i)
-
-private theorem one_eval (i : I) : S.one ≫ S.eval i = MonObj.one := by
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  exact S.ev_oneAt i n
+private theorem one_eval (i : I) : S.one ≫ S.eval i = MonObj.one :=
+  S.liftCochains_eval (fun j => MonObj.one (X := (A j).X)) S.one_mem i
 
 private def algebra : DGAlgebra k where
   X := S.complex
@@ -234,24 +224,8 @@ private def projection (i : I) : S.algebra ⟶ A i where
 
 private def liftHom {B : DGAlgebra k} (f : ∀ i, B ⟶ A i)
     (mem : ∀ n (x : B.X.X n), (fun i => (f i).hom.f n x) ∈ S.M n) : B ⟶ S.algebra := by
-  let g : B.X ⟶ S.complex := {
-    f := fun n => S.liftAt n (fun i => (f i).hom.f n) (mem n)
-    comm' := fun p q _ => by
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      apply S.extEv
-      intro i
-      change S.ev q i (S.diff p q (S.liftAt p (fun j => (f j).hom.f p) (mem p) x)) =
-        S.ev q i (S.liftAt q (fun j => (f j).hom.f q) (mem q) (B.X.d p q x))
-      rw [S.ev_diff, S.ev_liftAt, S.ev_liftAt]
-      exact congrArg (fun e : B.X.X p ⟶ (A i).X.X q => e x) ((f i).hom.comm p q) }
-  have hg (i) : g ≫ S.eval i = (f i).hom := by
-    apply HomologicalComplex.Hom.ext
-    funext n
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    exact S.ev_liftAt _ _ _ i
+  let g := S.liftCochains (fun i => (f i).hom) mem
+  have hg (i) : g ≫ S.eval i = (f i).hom := S.liftCochains_eval _ _ i
   exact { hom := g
           isMonHom_hom.one_hom := S.hom_ext fun i => by
             change (MonObj.one ≫ g) ≫ S.eval i = S.one ≫ S.eval i
@@ -263,13 +237,8 @@ private def liftHom {B : DGAlgebra k} (f : ∀ i, B ⟶ A i)
 
 private theorem liftHom_proj {B : DGAlgebra k} (f : ∀ i, B ⟶ A i)
     (mem : ∀ n (x : B.X.X n), (fun i => (f i).hom.f n x) ∈ S.M n) (i : I) :
-    S.liftHom f mem ≫ S.projection i = f i := by
-  apply Mon.Hom.ext'
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  exact S.ev_liftAt _ _ _ i
+    S.liftHom f mem ≫ S.projection i = f i :=
+  Mon.Hom.ext' (S.liftCochains_eval (fun j => (f j).hom) mem i)
 
 private theorem alg_ext {B : DGAlgebra k} {f g : B ⟶ S.algebra}
     (h : ∀ i, f ≫ S.projection i = g ≫ S.projection i) : f = g :=
@@ -385,13 +354,24 @@ private theorem map_run {P Q : Interpretation (k := k) G B} (f : P.alg ⟶ Q.alg
   | mul h x y hx hy =>
     exact (map_mul f h _ _).trans (congrArg₂ (fun a b => multiplyHomogeneous Q.alg a b h) hx hy)
   | @d p q x hx =>
-    exact (congrArg (fun e : P.alg.X.X p ⟶ Q.alg.X.X q => e (P.run x))
-      (f.hom.comm p q).symm).trans (congrArg (Q.alg.X.d p q) hx)
+    exact (f.hom.comm_apply p q (P.run x)).symm.trans (congrArg (Q.alg.X.d p q) hx)
   | fill b x hx => exact (hf _ b _).trans (congrArg (Q.fill b) hx)
 
 private theorem run_generic {n : ℤ} (t : Term k G B n) : (generic M).run t = term M t :=
   (sections M).extEv (fun i => (map_run (P := generic M) (Q := M i) ((sections M).projection i)
     (fun _ => proj_var M i) (proj_fill M i) t).trans (proj_term M i t).symm)
+
+/-- For a family of interpretations over a commutative ring, two DG-algebra maps from the
+algebra of the generic interpretation agree if they agree on its evaluation of every homogeneous
+term in every degree. -/
+private theorem hom_ext_run {Y : DGAlgebra k} {f g : (generic M).alg ⟶ Y}
+    (h : ∀ n (t : Term k G B n), f.hom.f n ((generic M).run t) = g.hom.f n ((generic M).run t)) :
+    f = g := by
+  refine Mon.Hom.ext' (HomologicalComplex.hom_ext _ _ fun n => ConcreteCategory.hom_ext _ _ ?_)
+  intro x
+  obtain ⟨t, rfl⟩ := term_surj M n x
+  rw [← run_generic]
+  exact h n t
 
 end Interpretation
 
@@ -437,14 +417,7 @@ private def isColimit : IsColimit (cocone F) where
   desc := (sections F).projection
   fac := fun c j => ι_proj F j c
   uniq c m hm := by
-    apply Mon.Hom.ext'
-    apply HomologicalComplex.Hom.ext
-    funext n
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    obtain ⟨t, rfl⟩ := Interpretation.term_surj (interpret F) n z
-    rw [← Interpretation.run_generic]
+    refine Interpretation.hom_ext_run (interpret F) fun _ t => ?_
     apply (Interpretation.map_run (P := Interpretation.generic (interpret F))
       (Q := interpret F c) m ?_ ?_ t).trans
     · rw [Interpretation.run_generic]
@@ -477,13 +450,6 @@ open MathlibExt.CategoryTheory.CosimplicialDGMappingModels
 universe u
 variable {k : Type u} [CommRing k]
 
-private theorem chain_comm {X Y : Cochains k} (f : X ⟶ Y) (p q : ℤ) (x : X.X p) :
-    f.f q (X.d p q x) = Y.d p q (f.f p x) :=
-  congrArg (fun e : X.X p ⟶ Y.X q => e x) (f.comm p q).symm
-
-private theorem chain_square (X : Cochains k) (p q n : ℤ) (x : X.X p) : X.d q n (X.d p q x) = 0 :=
-  congrArg (fun e : X.X p ⟶ X.X n => e x) (X.d_comp_d p q n)
-
 private def DiskLift {X Y : DGAlgebra k} (f : X ⟶ Y) : Prop :=
   ∀ (n j : ℤ), n + 1 = j → ∀ (x : X.X.X j) (y : Y.X.X n), X.X.d j (j + 1) x = 0 →
     f.hom.f j x = Y.X.d n j y → ∃ z : X.X.X n, f.hom.f n z = y ∧ X.X.d n j z = x
@@ -495,13 +461,14 @@ private theorem disk_of_triv {X Y : DGAlgebra k} (f : X ⟶ Y)
   obtain ⟨z, hz⟩ := ((moduleCat_quasiIsoAt_iff f.hom n j (j + 1)
     (by subst j; simp) (by simp)).mp (hq.quasiIsoAt j)).1 x hx y hxy.symm
   have hc : Y.X.d n j (y - f.hom.f n z) = 0 := by
-    rw [map_sub, ← chain_comm, hz, ← hxy, sub_self]
+    rw [map_sub, Hom.comm_apply, hz, ← hxy, sub_self]
   obtain ⟨v, w, hv, hw⟩ := ((moduleCat_quasiIsoAt_iff f.hom (n - 1) n j
     (by simp) (by simp [← h])).mp (hq.quasiIsoAt n)).2 _ hc
   obtain ⟨t, ht⟩ := hs (n - 1) w
   refine ⟨z + (v + X.X.d (n - 1) n t), ?_, ?_⟩
-  · rw [map_add, map_add, chain_comm, ht, hw]; abel
-  · rw [map_add, map_add, hz, hv, chain_square, add_zero, add_zero]
+  · rw [map_add, map_add, ← Hom.comm_apply, ht, hw]; abel
+  · rw [map_add, map_add, hz, hv, zero_add, ← ModuleCat.comp_apply, d_comp_d]
+    exact add_zero _
 
 private theorem triv_of_disk {X Y : DGAlgebra k} (f : X ⟶ Y) (hf : DiskLift f) :
     IsDGAlgebraTrivialFibration k f := by
@@ -519,7 +486,8 @@ private theorem triv_of_disk {X Y : DGAlgebra k} (f : X ⟶ Y) (hf : DiskLift f)
       obtain ⟨z, hz, hdz⟩ := cycleLift j y hy
       exact ⟨z, 0, hdz, by rw [hz, map_zero, add_zero]⟩
   · intro n y
-    obtain ⟨x, hx, hdx⟩ := cycleLift (n + 1) (Y.X.d n (n + 1) y) (chain_square _ _ _ _ _)
+    obtain ⟨x, hx, hdx⟩ := cycleLift (n + 1) (Y.X.d n (n + 1) y)
+      (ConcreteCategory.congr_hom (Y.X.d_comp_d n (n + 1) (n + 1 + 1)) y)
     obtain ⟨z, hz, _⟩ := hf n (n + 1) rfl x y hdx hx
     exact ⟨z, hz⟩
 
@@ -531,14 +499,15 @@ private theorem disk_pullback {W X Y Z : DGAlgebra k} {u : W ⟶ X} {v : W ⟶ Y
   intro n j hn x y hx he
   have hs (a : ℤ) := h.map (evalAt k a)
   have hx' : X.X.d j (j + 1) (u.hom.f j x) = 0 := by
-    rw [← chain_comm, hx, map_zero]
+    rw [Hom.comm_apply, hx, map_zero]
   have hw := congrArg (fun a : W ⟶ Z => a.hom.f j x) h.w
   change p.hom.f j (u.hom.f j x) = b.hom.f j (v.hom.f j x) at hw
-  obtain ⟨s, hs₁, hs₂⟩ := hp n j hn _ (b.hom.f n y) hx' (hw.trans (he ▸ chain_comm b.hom n j y))
+  obtain ⟨s, hs₁, hs₂⟩ := hp n j hn _ (b.hom.f n y) hx'
+    (hw.trans (he ▸ (b.hom.comm_apply n j y).symm))
   obtain ⟨z, hzu, hzv⟩ := Types.exists_of_isPullback (hs n) s y hs₁
   refine ⟨z, hzv, Types.ext_of_isPullback (hs j) ?_ ?_⟩
-  · exact (chain_comm u.hom n j z).trans ((congrArg (X.X.d n j) hzu).trans hs₂)
-  · exact (chain_comm v.hom n j z).trans ((congrArg (Y.X.d n j) hzv).trans he.symm)
+  · exact (u.hom.comm_apply n j z).symm.trans ((congrArg (X.X.d n j) hzu).trans hs₂)
+  · exact (v.hom.comm_apply n j z).symm.trans ((congrArg (Y.X.d n j) hzv).trans he.symm)
 
 private theorem prescribedLift {X Y : DGAlgebra k} (v : X ⟶ Y) (hv : DiskLift v) (n : ℤ)
     (y : Y.X.X n) (x : X.X.X (n + 1)) : ∃ z : X.X.X n, v.hom.f n z = y ∧
@@ -601,14 +570,7 @@ private theorem var_left {n : ℤ} (x : A.X.X n) : (G f).var x = (left f).hom.f 
     (congrArg (fun e : A ⟶ s.alg => e.hom.f n x) (left_pr f s)).symm
 
 private theorem pr_right (s : Test f) : pr f s ≫ s.p = right f := by
-  apply Mon.Hom.ext'
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  obtain ⟨t, rfl⟩ := Interpretation.term_surj (interpret f) n x
-  rw [← Interpretation.run_generic]
+  refine Interpretation.hom_ext_run (interpret f) fun _ t => ?_
   apply (Interpretation.map_run (P := G f) (Q := interpret f (target f))
     (pr f s ≫ s.p) ?_ ?_ t).trans
   · rw [Interpretation.run_generic]
@@ -626,10 +588,10 @@ private theorem right_diff (n : ℤ) (b : B.X.X n) (x : (mid f).X.X (n + 1))
     (mid f).X.d n (n + 1) ((G f).fill b x) = x := by
   apply (S f).extEv
   intro s
-  refine (chain_comm (pr f s).hom n (n + 1) _).trans ?_
+  refine ((pr f s).hom.comm_apply n (n + 1) _).symm.trans ?_
   refine (congrArg (s.alg.X.d n (n + 1)) (Interpretation.proj_fill (interpret f) s n b x)).trans ?_
   apply s.diff
-  · exact (chain_comm (pr f s).hom _ _ x).symm.trans ((congrArg _ hx).trans (map_zero _))
+  · exact ((pr f s).hom.comm_apply _ _ x).trans ((congrArg _ hx).trans (map_zero _))
   · exact (congrArg (fun g : mid f ⟶ B => g.hom.f (n + 1) x) (pr_right f s)).trans he
 
 private theorem right_triv : IsDGAlgebraTrivialFibration k (right f) := by
@@ -649,19 +611,12 @@ private def liftTest {C : DGAlgebra k} (a : A ⟶ C) (v : C ⟶ mid f) (hv : Dis
   fill_image n b x := (congrArg ((right f).hom.f n) (prescribedLift v hv n _ x).choose_spec.1).trans
     (Interpretation.proj_fill (interpret f) (target f) n b _)
   diff n b x hx he := (prescribedLift v hv n _ x).choose_spec.2 hx ((right_diff f n b _
-    ((chain_comm v.hom _ _ x).symm.trans ((congrArg _ hx).trans (map_zero _))) he).symm)
+    ((v.hom.comm_apply _ _ x).trans ((congrArg _ hx).trans (map_zero _))) he).symm)
 
 private theorem splitLift {C : DGAlgebra k} (a : A ⟶ C) (v : C ⟶ mid f) (hv : DiskLift v)
     (ha : a ≫ v = left f) : pr f (liftTest f a v hv ha) ≫ v = 𝟙 (mid f) := by
   let s := liftTest f a v hv ha
-  apply Mon.Hom.ext'
-  apply HomologicalComplex.Hom.ext
-  funext n
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  obtain ⟨t, rfl⟩ := Interpretation.term_surj (interpret f) n x
-  rw [← Interpretation.run_generic]
+  refine Interpretation.hom_ext_run (interpret f) fun _ t => ?_
   apply Interpretation.map_run (P := G f) (Q := G f) (pr f s ≫ v) ?_ ?_ t
   · intro n z
     exact (congrArg (v.hom.f n) (Interpretation.proj_var (interpret f) s z)).trans
