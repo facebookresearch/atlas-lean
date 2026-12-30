@@ -17,7 +17,8 @@ For every integer $k\ge1$,
 $$\mathbb E_p[A(T_n)^k]\uparrow\mathbb E_p[A(T^*)^k]\quad\text{in }[0,\infty].$$
 
 In particular, the first and second moments are the limits of the
-[band mean](mean-band-occupation.md) and [second moment](second-moment-of-band-occupation.md)
+[band mean](mean-band-occupation.md) and the formula in
+[Second moment of time spent in an interior band](second-moment-of-time-spent-in-an-interior-band.md)
 computed with $G_{a_n,b_n}$, even when $G_{a,b}$ would involve infinite
 scale values.
 
@@ -29,7 +30,7 @@ scale values.
 ## Proof depends on
 
 - [Mean occupation time of a frequency band](mean-band-occupation.md)
-- [Second moment and variance of band occupation](second-moment-of-band-occupation.md)
+- [Second moment of time spent in an interior band](second-moment-of-time-spent-in-an-interior-band.md)
 - [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
 
 ## Expansion
