@@ -26,6 +26,9 @@ Since $S_4$, $A_4$ and $V$ are normal in $S_4$, a subgroup conjugate to one of t
 
 ## Proof depends on
 
+- [Orders of the transitive subgroups of the symmetric group on four letters](orders-of-transitive-subgroups-of-s4.md)
+- [The transitive subgroups of order four of the symmetric group on four letters](transitive-subgroups-of-order-four-in-s4.md)
+- [Intersections of the transitive subgroups of the symmetric group on four letters with the Klein group](intersections-of-transitive-subgroups-of-s4-with-v.md), for the table
 - [Orbit–stabilizer formula: the length of an orbit is the index of a stabilizer](../../../../../GroupTheory/permutation-groups/group-actions/orbit-stabilizer-formula.md)
 - [Lagrange's theorem](../../../../../GroupTheory/group-basics/lagrange-theorem.md)
 - [The alternating group is the only subgroup of index two of the symmetric group](../../../../../GroupTheory/finite-simple-groups/composition-series-and-the-holder-program/the-alternating-group-is-the-only-subgroup-of-index-two.md), for order $12$
@@ -35,11 +38,7 @@ Since $S_4$, $A_4$ and $V$ are normal in $S_4$, a subgroup conjugate to one of t
 
 ## Expansion
 
-A good expansion first compares the table with the page of the lecture notes cited below. It then states separately:
-
-- the possible orders $4$, $8$, $12$ and $24$ of a transitive subgroup;
-- the transitive subgroups of order $4$;
-- the intersections with $V$ and their indices.
+The three separate statements, the possible orders, the transitive subgroups of order $4$ and the intersections with $V$, have pages of their own, listed above. It remains to compare the table with the page of the lecture notes cited below.
 
 ## Sources
 
