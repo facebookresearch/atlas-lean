@@ -17,21 +17,27 @@ $$
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Odd and even extensions from an interval to the circle of twice its length](odd-and-even-extensions-to-the-circle-of-length-2l.md): the extension $F$ of $f$.
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
-- [Fourier inversion on a finite abelian group](../../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescaled to $(0,L)$ and complexified, for the Dirichlet modes.
+- [Change of variables on an injective differentiable image](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): $x=Ly$ carries the sine basis of $L^2(0,1)$ to $\sqrt{2/L}\sin(n\pi x/L)$ in $L^2(0,L)$.
+- [The cosines $\cos(n\pi x/L)$, $n\ge0$, form an orthogonal basis of $L^2(0,L)$](cosine-orthogonal-basis-of-an-interval.md): for the Neumann modes.
+- [Odd and even extensions from an interval to the circle of twice its length](odd-and-even-extensions-to-the-circle-of-length-2l.md): $F$, and the expansion of the modes in the characters $e^{in\pi x/L}$.
+- [Fourier Hilbert basis on a circle](../../fourier-basis-of-the-circle/basis.md): with $T=2L$, for the expansion of $F$.
+- [Fourier inversion on a finite abelian group](../../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md): on $\mathbb Z/q\mathbb Z$, for the coefficients $c_r$.
+- [The reflection $x\mapsto L-x$ multiplies the $n$th Dirichlet and Neumann modes of $(0,L)$ by $\mp(-1)^n$](reflection-action-on-dirichlet-and-neumann-modes.md): for the half-period and quarter-period formulas.
+- [Bounded diagonal operator on a Hilbert basis](../../../../../Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator.md) and [Action of a diagonal operator on the basis](../../../../../Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator-apply-basis.md): $U(t)$, and the circle evolution, are diagonal operators with coefficients of modulus one.
+- [Fourier coefficient on the additive circle](../../fourier-basis-of-the-circle/coefficient.md) and [Normalized Haar measure on the additive circle](../../fourier-basis-of-the-circle/normalized-haar.md): with the substitution $y=x-a$ and the translation invariance of the measure, translation by $a$ multiplies the $n$th coefficient by $e^{-in\pi a/L}$.
+- [Addition law for the complex exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): $e^{-in\pi(y+a)/L}=e^{-in\pi a/L}e^{-in\pi y/L}$.
+- [Exponentiating a residue class](../../../discrete-fourier-analysis/the-standard-circle-character-of-a-cyclic-group/exponentiating-a-residue-class.md): the characters $j\mapsto e^{2\pi irj/q}$, $r=0,\dots,q-1$, of $\mathbb Z/q\mathbb Z$.
+- Every additive character of $\mathbb Z/q\mathbb Z$ is one of these $q$ distinct characters, being determined by its value at $1$, a $q$th root of unity (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md), rescaled to $(0,L)$, for the Dirichlet modes;
-- the cosines $\cos(n\pi x/L)$, $n\ge0$, form an orthogonal basis of $L^2(0,L)$ (no page yet);
-- the odd and even extensions of $\sin(n\pi x/L)$ and $\cos(n\pi x/L)$ to the circle of length $2L$, and their expansion in the characters $e^{in\pi x/L}$ (no page yet);
-- [Fourier inversion on a finite abelian group](../../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md), on $\mathbb Z/q\mathbb Z$, for the coefficients $c_r$;
-- the action of the reflection $Rf(x)=f(L-x)$ on the modes, $\sigma R\varphi_n=(-1)^n\varphi_n$ (no page yet).
+- Check the interval equation, its modal phases, the Dirichlet and Neumann modes and the periodic continuations against Victor Ivrii, *Partial Differential Equations*, §6.2.1, (6.2.1)–(6.2.9), printed pp. 213–214, Examples 4.2.1–4.2.2, (4.2.3)–(4.2.8), printed p. 132, and §§4.5.2–4.5.3, printed pp. 158–160.
+- Check the rational-time kernel on the circle against M. Taylor, *The Schrödinger equation on spheres*, Pacific J. Math. 209 (2003), §2, (2.1)–(2.4), p. 146.
 
 ## Sources
 
