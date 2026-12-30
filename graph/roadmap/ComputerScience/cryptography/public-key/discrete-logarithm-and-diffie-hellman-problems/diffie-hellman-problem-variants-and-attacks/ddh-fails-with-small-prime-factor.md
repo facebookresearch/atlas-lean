@@ -1,6 +1,6 @@
 # DDH fails when the group order has a small prime factor
 
-Let $\ell$ be a prime divisor of the group order $q$. The test accepting $(g^a, g^b, w)$ iff [$w^{q/\ell} = 1$] equals [$(g^a)^{q/\ell} = 1$ or $(g^b)^{q/\ell} = 1$] has DDH advantage at least $1/\ell - 1/\ell^2 \ge 1/(2\ell)$. Hence if every group in the support of the setup has a prime factor of the order bounded by a polynomial $B(n)$ that can be found in polynomial time, DDH does not hold.
+Let $\ell$ be a prime divisor of the group order $q$. The test accepting $(g^a, g^b, w)$ iff [$w^{q/\ell} = 1$] equals [$(g^a)^{q/\ell} = 1$ or $(g^b)^{q/\ell} = 1$] has DDH advantage at least $1/\ell - 1/\ell^2 \ge 1/(2\ell)$.
 
 ## Proof sketch
 
@@ -13,6 +13,12 @@ The test checks whether $ab \equiv 0 \pmod{\ell}$ agrees with $a \equiv 0$ or $b
 - [Setup of a group family](setup.md)
 - [Real DDH experiment averaged over the setup](ddh-real.md)
 - [Random DDH experiment averaged over the setup](ddh-rand.md)
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+By the advantage bound above, if every group in the support of the setup has a prime factor of the order bounded by a polynomial $B(n)$ that can be found in polynomial time, DDH does not hold.
 
 ## Sources
 
