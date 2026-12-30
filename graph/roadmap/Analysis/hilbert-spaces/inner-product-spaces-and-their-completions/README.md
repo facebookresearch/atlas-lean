@@ -19,3 +19,4 @@
 - [Weak Cauchy limits characterize closed Hilbert subspaces](weak-cauchy-limits-characterize-closed-hilbert-subspaces.md)
 - [Completing the squared point-evaluation form adds an independent scalar](completion-of-the-squared-point-evaluation-form.md)
 - [Generalized parallelogram law for a finite family](generalized-parallelogram-law-for-a-finite-family.md)
+- [Two families in $\mathbb R^d$ with the same Gram matrix differ by one orthogonal map](families-with-the-same-gram-matrix-differ-by-an-orthogonal-map.md)

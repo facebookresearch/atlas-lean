@@ -20,6 +20,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Exponential characters are continuous](exp-char-continuous.md)
 - [Poisson summation formula in Euclidean space](tsum-eq-tsum-fourier-euclidean-space.md)
 - [Fourier basis of the circle](fourier-basis-of-the-circle/README.md)
+- [Heat evolution on the circle](heat-evolution-on-the-circle/README.md)
 - [Periodic Hilbert transform](periodic-hilbert-transform/README.md)
 - [The sine series solution of y'' + 2y = g](cont-diff-and-solves-sine-series.md)
 - [Averages of periodic functions along an irrational rotation](irrational-rotation-averages/README.md)

@@ -20,6 +20,7 @@
 - [Fourier series of a square-integrable function converge in L²](fourier-series-converges-in-l2.md)
 - [Uniform convergence from summable Fourier coefficients](uniform-sum-from-summable-fourier-coefficients.md)
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
+- [The functions $1$, $\sqrt2\cos(nx)$, $\sqrt2\sin(nx)$ form an orthonormal basis of real $L^2$ of the circle](real-trigonometric-orthonormal-basis-of-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
 

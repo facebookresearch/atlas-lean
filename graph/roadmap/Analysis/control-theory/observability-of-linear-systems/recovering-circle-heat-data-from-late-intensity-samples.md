@@ -21,22 +21,19 @@ These are the two-variable Fourier coefficients, in the basis $e^{inx}e^{-imy}$,
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Locally uniform limits of holomorphic functions are holomorphic](../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md)
-- [Identity theorem for agreement on a sequence](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Equal circle heat intensities on a set with an accumulation point are equal everywhere](../../harmonic-analysis/fourier-series/heat-evolution-on-the-circle/circle-heat-intensities-equal-on-an-accumulating-set.md): one snapshot on $S$ gives the intensity on the whole circle.
+- [Fourier coefficients of a circle heat intensity](../../harmonic-analysis/fourier-series/heat-evolution-on-the-circle/fourier-coefficients-of-a-circle-heat-intensity.md): the $k$-th coefficient is $\sum_{q\ge0}D_{k,q}e^{-\kappa qt}$ with $D_{k,q}=\sum_{n-m=k,\ n^2+m^2=q}a_n\overline{a_m}$ and $\sum_q|D_{k,q}|\le\|a\|_{\ell^2}^2$; each $D_{k,q}$ is $2H_{nm}$, or $H_{n,-n}$ when $n=-m$.
+- [Two families in $\mathbb R^d$ with the same Gram matrix differ by one orthogonal map](../../hilbert-spaces/inner-product-spaces-and-their-completions/families-with-the-same-gram-matrix-differ-by-an-orthogonal-map.md): with $d=2$.
+- [The functions $1$, $\sqrt2\cos(nx)$, $\sqrt2\sin(nx)$ form an orthonormal basis of real $L^2$ of the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/real-trigonometric-orthonormal-basis-of-the-circle.md)
+- The values of $\sum_{q\ge0}D_qe^{-\kappa qt}$, with $\sum_q|D_q|<\infty$, along times tending to infinity determine every $D_q$; applied to each $k$ with $D_q=D_{k,q}$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- A page stating that for each $t>0$ the profile $u_f(t,\cdot)$ extends to an entire function, and so does its intensity $|u_f(t,\cdot)|^2$ (as $z\mapsto U_t(z)\overline{U_t(\bar z)}$).
-- A page stating that, at one time $t>0$, equal intensities on a set with an accumulation point give equal intensities on the whole circle.
-- A page stating that the $k$-th Fourier coefficient of $|u_f(t,\cdot)|^2$ is $\sum_{n-m=k}a_n\overline{a_m}e^{-\kappa(n^2+m^2)t}$.
-- A page stating that the values of $\sum_{q\ge0}D_qe^{-\kappa qt}$, with $\sum_q|D_q|<\infty$, along a sequence of times tending to infinity determine every $D_q$.
-- A page stating that two families of vectors in $\mathbb R^2$ with the same Gram matrix differ by one orthogonal map of $\mathbb R^2$.
-- A page stating that $1$, $\sqrt2\cos(nx)$, $\sqrt2\sin(nx)$ ($n\ge1$) form an orthonormal basis of $L^2(\mu;\mathbb R)$.
+- Link a page stating that the values of $\sum_{q\ge0}D_qe^{-\kappa qt}$, with $\sum_q|D_q|<\infty$, along a sequence of times tending to infinity determine every $D_q$.
+- Check the complex Fourier modes against Victor Ivrii, *Partial Differential Equations*, §4.5, (4.5.18)–(4.5.22), printed p. 162, and the decay of separated heat modes against §6.1.1, (6.1.4)–(6.1.5), printed p. 209.
 
 ## Sources
 
