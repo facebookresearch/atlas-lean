@@ -209,7 +209,6 @@ variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
 
 omit [Finite G] in
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_compl_addSubgroup [Finite G] [NeZero ((Nat.card G : ℕ) : ZMod p)]
     {M : Type*} [AddCommGroup M] [Module (ZMod p) M]
     (τ : Representation (ZMod p) G M) (W : AddSubgroup M) (hW : ∀ g, ∀ x ∈ W, τ g x ∈ W) :
@@ -217,12 +216,7 @@ private theorem exists_compl_addSubgroup [Finite G] [NeZero ((Nat.card G : ℕ) 
       ∈ W, ∃ z ∈ W', x = y + z) := by
   let Wsub : Subrepresentation τ :=
     ⟨(AddSubgroup.toZModSubmodule p) W, fun g v hv => hW g v hv⟩
-  have hex : ∃ q : Subrepresentation τ, IsCompl Wsub q := by
-    obtain ⟨q, hq⟩ := exists_isCompl
-      (Subrepresentation.subrepresentationSubmoduleOrderIso Wsub)
-    exact ⟨Subrepresentation.subrepresentationSubmoduleOrderIso.symm q,
-      (Subrepresentation.subrepresentationSubmoduleOrderIso.isCompl_iff).2 hq⟩
-  obtain ⟨Wc, hWc⟩ := hex
+  obtain ⟨Wc, hWc⟩ := exists_isCompl Wsub
   refine ⟨Wc.toSubmodule.toAddSubgroup, fun g x hx => Wc.apply_mem_toSubmodule g hx, fun x hxW
     hxW' => ?_, fun x => ?_⟩
   · have hx : x ∈ (⟨(AddSubgroup.toZModSubmodule p) W, fun g v hv => hW g v hv⟩ :
@@ -236,18 +230,6 @@ private theorem exists_compl_addSubgroup [Finite G] [NeZero ((Nat.card G : ℕ) 
     obtain ⟨y, hy, z, hz, rfl⟩ := hx
     exact ⟨y, hy, z, hz, rfl⟩
 
-private noncomputable def toZMod (p : ℕ) {M : Type*} [AddCommGroup M] [Module (ZMod p) M] {inst :
-  Module ℤ M} (σ : @Representation ℤ G M _ _ _ inst) :
-    Representation (ZMod p) G M where
-  toFun g := (σ g).toAddMonoidHom.toZModLinearMap p
-  map_one' := by ext; simp
-  map_mul' g h := by ext; simp
-
-omit [Finite G] [Fact p.Prime] in
-private theorem toZMod_apply (p : ℕ) {M : Type*} [AddCommGroup M] [Module (ZMod p) M] {inst :
-  Module ℤ M} (σ : @Representation ℤ G M _ _ _ inst)
-    (g : G) (m : M) : toZMod p σ g m = σ g m := rfl
-
 private theorem exists_isCompl_of_coprime (hG : (Nat.card G).Coprime p) {M : Type*} [AddCommGroup
   M] {inst : Module ℤ M}
     (σ : @Representation ℤ G M _ _ _ inst) (hM : ∀ m : M, p • m = 0)
@@ -257,7 +239,8 @@ private theorem exists_isCompl_of_coprime (hG : (Nat.card G).Coprime p) {M : Typ
     rw [Ne, ZMod.natCast_eq_zero_iff]
     exact fun h => (Nat.Prime.coprime_iff_not_dvd (Fact.out)).1 (Nat.Coprime.symm hG) h⟩
   obtain ⟨W', h1, h2, h3⟩ := @exists_compl_addSubgroup G _ p _ _ _ M _ (AddCommGroup.zmodModule hM)
-    (@toZMod G _ p M _ (AddCommGroup.zmodModule hM) inst σ) W.toAddSubgroup (fun g x hx => hW g hx)
+    (@Rep.toZMod ℤ G _ _ p M _ (AddCommGroup.zmodModule hM) inst σ) W.toAddSubgroup
+    (fun g x hx => hW g hx)
   refine ⟨{ carrier := W', add_mem' := fun ha hb => W'.add_mem ha hb, zero_mem' := W'.zero_mem,
             smul_mem' := fun c x hx => by
               change inst.smul c x ∈ W'
@@ -279,16 +262,6 @@ end Compl
 section Generic
 
 variable {k G : Type*} [CommRing k] [Group G]
-
-private noncomputable def equivOfSubsingleton {V V' : Type*} [AddCommGroup V] [AddCommGroup V'] {iV
-  : Module k V} {iV' : Module k V'}
-    (ρ : Representation k G V) (ρ' : Representation k G V') [Subsingleton V] [Subsingleton V'] :
-      ρ.Equiv ρ' :=
-  Representation.Equiv.mk
-    { toFun := 0, invFun := 0, map_add' := fun _ _ => Subsingleton.elim _ _, map_smul' := fun _ _
-      => Subsingleton.elim _ _,
-      left_inv := fun _ => Subsingleton.elim _ _, right_inv := fun _ => Subsingleton.elim _ _ }
-    (fun _ => LinearMap.ext fun _ => Subsingleton.elim _ _)
 
 private theorem nonempty_equiv_of_isCompl {V V' : Type*} [AddCommGroup V] [AddCommGroup V'] {iV :
   Module k V} {iV' : Module k V'}
@@ -360,22 +333,6 @@ private theorem nonempty_equiv_of_isCompl_ker_of_surjective {M N : Type*} [AddCo
   refine ⟨Representation.Equiv.mk (LinearEquiv.ofBijective ψ ⟨hinj, hsurj⟩) fun g => LinearMap.ext
     fun c => ?_⟩
   exact hφ g (c : M)
-
-private theorem torsionBy_le_comap {M : Type*} [AddCommGroup M] {iM : Module k M} (ρ :
-  Representation k G M) (a : k) (g : G) :
-    Submodule.torsionBy k M a ≤ (Submodule.torsionBy k M a).comap (ρ g) := fun x hx => by
-  rw [Submodule.mem_comap, Submodule.mem_torsionBy_iff, ← map_smul]
-  rw [Submodule.mem_torsionBy_iff] at hx
-  rw [hx, map_zero]
-
-
-private theorem smul_top_le_comap {M : Type*} [AddCommGroup M] {iM : Module k M} (ρ :
-  Representation k G M) (a : k) (g : G) :
-    (a • (⊤ : Submodule k M)) ≤ (a • (⊤ : Submodule k M)).comap (ρ g) := fun x hx => by
-  rw [Submodule.mem_comap]
-  obtain ⟨y, -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hx
-  rw [map_smul]
-  exact Submodule.smul_mem_pointwise_smul _ _ _ Submodule.mem_top
 
 end Generic
 
@@ -452,7 +409,8 @@ private theorem main (hG : (Nat.card G).Coprime p) (n : ℕ) : ∀ (A : Type*) [
       obtain ⟨b, rfl⟩ := Submodule.Quotient.mk_surjective P y
       rw [(Submodule.Quotient.mk_eq_zero P).2 (htop ▸ Submodule.mem_top),
         (Submodule.Quotient.mk_eq_zero P).2 (htop ▸ Submodule.mem_top)]⟩
-    exact ⟨equivOfSubsingleton _ _⟩
+    exact ⟨Representation.Equiv.mk (LinearEquiv.ofSubsingleton _ _)
+      fun _ => LinearMap.ext fun _ => Subsingleton.elim _ _⟩
   ·
     obtain ⟨a₀, ha₀⟩ : ∃ a : A, a ∉ P := by
       by_contra h
@@ -460,8 +418,8 @@ private theorem main (hG : (Nat.card G).Coprime p) (n : ℕ) : ∀ (A : Type*) [
     have hlt : Nat.card ↥P < n := hn ▸ Finite.card_subtype_lt ha₀
 
     set ρB := ρ.subrepresentation P h2 with hρB
-    have h1B := torsionBy_le_comap ρB (p : ℤ)
-    have h2B := smul_top_le_comap ρB (p : ℤ)
+    have h1B := Rep.torsionBy_le_comap ρB (p : ℤ)
+    have h2B := Rep.smul_top_le_comap ρB (p : ℤ)
     obtain ⟨eB⟩ := ih _ hlt ↥P ρB h1B h2B rfl
 
     set ρT := ρ.subrepresentation T h1 with hρT
@@ -574,7 +532,7 @@ theorem nonempty_repTorsionP_iso_repModP {G : Type v} [Group G] [Finite G]
   obtain @⟨V, hV1, hV2, ρ⟩ := A
   obtain rfl : hV2 = AddCommGroup.toIntModule V := Subsingleton.elim _ _
   obtain ⟨e⟩ := Representation.nonempty_equiv_torsionBy_quotient_of_coprime hG ρ
-    (Representation.torsionBy_le_comap ρ (p : ℤ)) (Representation.smul_top_le_comap ρ (p : ℤ))
+    (torsionBy_le_comap ρ (p : ℤ)) (smul_top_le_comap ρ (p : ℤ))
   refine ⟨Rep.mkIso (Representation.Equiv.mk
     (e.toLinearEquiv.toAddEquiv.toLinearEquiv fun c x => ZMod.map_smul e.toLinearEquiv c x)
     fun g => LinearMap.ext fun x => ?_)⟩
