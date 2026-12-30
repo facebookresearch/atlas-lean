@@ -24,7 +24,7 @@ $$
 
 ## Proof depends on
 
-- [Supermartingale convergence of optimal marginal utility](marginal-utility-supermartingale.md)
+- [Limits of scaled and unscaled marginal utility](limits-of-scaled-and-unscaled-marginal-utility.md)
 - [A strictly increasing consumption policy on an unbounded asset domain](consumption-policy-on-unbounded-assets.md)
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - [Second Borel–Cantelli lemma for independent measurable sets](../../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
