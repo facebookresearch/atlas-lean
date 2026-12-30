@@ -37,21 +37,6 @@ public theorem_wanted perrinNeg_eq_pm_perrinSequence_sq :
         perrinNeg nm.1 = -((perrinSequence nm.2 : ℤ) ^ 2))} =
       {(5, 2), (5, 4), (18, 5), (18, 6)}
 
-/-- **Size of the Perrin numbers at negative indices.** Let $\alpha$ be a real number with
-$\alpha^3 = \alpha + 1$ (the real root of $X^3 - X - 1$), and let $R_{-k}$ denote the Perrin
-sequence extended to negative indices. For every integer $k \ge 6$,
-
-$$\alpha^{k/2 - 3 \cdot 10^{15} \log k} < |R_{-k}| < 2.01 \, \alpha^{k/2}.$$
-
-The source quotes this bound from Bravo, Bravo and Luca.
-
-Source: Karen J. Sacanamboy, Eric F. Bravo, and Jhon J. Bravo, *Perrin Squares
-Which Are Again Perrin*, INTEGERS 25 (2025), Article A70, Lemma 1
-(`integers-2025-A70-lem-1`). -/
-public theorem_wanted perrinNeg_abs_bounds {α : ℝ} (hα : α ^ 3 = α + 1) {k : ℕ} (hk : 6 ≤ k) :
-    α ^ ((k : ℝ) / 2 - 3 * 10 ^ 15 * Real.log k) < |(perrinNeg k : ℝ)| ∧
-      |(perrinNeg k : ℝ)| < 2.01 * α ^ ((k : ℝ) / 2)
-
 end
 
 end MetaMathlibExt
