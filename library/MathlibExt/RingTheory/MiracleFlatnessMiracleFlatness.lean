@@ -144,16 +144,6 @@ private lemma factB_Jkilled_aux
   apply hcomp
   simp only [LinearMap.coe_comp, Function.comp_apply, hxy]
 
-private lemma smul_top_eq_bot_of_injective {S : Type*} [CommRing S] {J : Ideal S}
-    {A B : Type*} [AddCommGroup A] [Module S A] [AddCommGroup B] [Module S B]
-    (f : A →ₗ[S] B) (hf : Function.Injective f) (h : J • LinearMap.range f = ⊥) :
-    J • (⊤ : Submodule S A) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hfx : f x ∈ (J • (⊤ : Submodule S A)).map f := Submodule.mem_map_of_mem hx
-  rw [Submodule.map_smul'', Submodule.map_top, h, Submodule.mem_bot] at hfx
-  exact hf (by simpa using hfx)
-
 private lemma finsupp_mem_smul_top {S : Type*} [CommRing S] {J : Ideal S} {Q : Type*}
     (f : Q →₀ S) (hf : ∀ q, f q ∈ J) : f ∈ J • (⊤ : Submodule S (Q →₀ S)) := by
   classical
@@ -169,9 +159,9 @@ private lemma step2_Jkilled_lTensor_subtype
     {P : Type w} [AddCommGroup P] [Module S P]
     (hP : J • (⊤ : Submodule S P) = ⊥) (K : Submodule S P) :
     Function.Injective ((K.subtype).lTensor N) := by
-  have hK : J • (⊤ : Submodule S K) = ⊥ :=
-    smul_top_eq_bot_of_injective K.subtype K.subtype_injective
-      (by rw [eq_bot_iff, ← hP]; exact Submodule.smul_mono le_rfl le_top)
+  have hK : J • (⊤ : Submodule S K) = ⊥ := by
+    rw [← Submodule.le_annihilator_iff, Submodule.annihilator_top] at hP ⊢
+    exact hP.trans (K.subtype.annihilator_le_of_injective K.subtype_injective)
   exact factB_Jkilled_aux J hquot hK hP K.subtype K.subtype_injective
 
 private theorem lemmaC_reduction_tor {R : Type*} [CommRing R]
@@ -335,12 +325,10 @@ private theorem finsupp_ker_quotient
 private theorem finsupp_quotient_annihilated
     {S Q : Type*} [CommRing S] (J : Ideal S) :
     J • (⊤ : Submodule S (Q →₀ (S ⧸ J))) = ⊥ := by
-  rw [eq_bot_iff, Submodule.smul_le]
-  intro s hs x _
-  rw [Submodule.mem_bot]
-  ext q
-  rw [Finsupp.smul_apply, Finsupp.coe_zero, Pi.zero_apply, Algebra.smul_def,
-    Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem.mpr hs, zero_mul]
+  cases isEmpty_or_nonempty Q
+  · exact Subsingleton.elim _ _
+  · rw [← Submodule.le_annihilator_iff, Submodule.annihilator_top, Module.annihilator_finsupp,
+      Ideal.annihilator_quotient]
 
 private theorem submodule_rTensor_injective_of_quotient
     {S N P F : Type*} [CommRing S] [AddCommGroup N] [Module S N]
@@ -461,69 +449,40 @@ private theorem tor2_of_submodule {R : Type u} [CommRing R] {M : Type w}
     Module.Flat.lTensor_preserves_injective_linearMap P.subtype P.subtype_injective
   have hex : Function.Exact (LinearMap.lTensor ↥K P.subtype) (LinearMap.lTensor ↥K P.mkQ) :=
     lTensor_exact ↥K (LinearMap.exact_subtype_mkQ P) P.mkQ_surjective
-  have main : ∀ z : ↥K ⊗[R] Q, LinearMap.rTensor Q K.subtype z = 0 → z = 0 := by
-    intro z hz
-    have h1 : LinearMap.lTensor ↥K P.mkQ z = 0 := by
-      apply hQP
-      rw [map_zero, ← LinearMap.comp_apply, ← hsqQ, LinearMap.comp_apply, hz, map_zero]
-    obtain ⟨y, hy⟩ := (hex z).mp h1
-    have h3 : LinearMap.rTensor ↥P K.subtype y = 0 := by
-      apply hFinj
-      rw [map_zero, ← LinearMap.comp_apply, hsqP, LinearMap.comp_apply, hy, hz]
-    have h4 : y = 0 := hP (by rw [h3, map_zero])
-    rw [← hy, h4, map_zero]
-  rw [← LinearMap.lTensor_inj_iff_rTensor_inj]
-  apply (LinearMap.ker_eq_bot (f := LinearMap.lTensor Q K.subtype)).mp
-  rw [eq_bot_iff]
+  let : AddCommGroup (↥K ⊗[R] Q) := Module.addCommMonoidToAddCommGroup R
+  rw [injective_iff_map_eq_zero]
   intro z hz
-  change z = 0
-  apply (TensorProduct.comm R Q K).injective
-  rw [map_zero]
-  apply main
-  rw [LinearMap.rTensor_comm, hz, map_zero]
+  have h1 : LinearMap.lTensor ↥K P.mkQ z = 0 := by
+    apply hQP
+    rw [map_zero, ← LinearMap.comp_apply, ← hsqQ, LinearMap.comp_apply, hz, map_zero]
+  obtain ⟨y, hy⟩ := (hex z).mp h1
+  have h3 : LinearMap.rTensor ↥P K.subtype y = 0 := by
+    apply hFinj
+    rw [map_zero, ← LinearMap.comp_apply, hsqP, LinearMap.comp_apply, hy, hz]
+  have h4 : y = 0 := hP (by rw [h3, map_zero])
+  rw [← hy, h4, map_zero]
 
 private theorem tor2_of_annihilated {R : Type u} [CommRing R] {M : Type w}
     [AddCommGroup M] [Module R M] (I : Ideal R)
     (hquot : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M))))
     (htor : Function.Injective (TensorProduct.lift ((LinearMap.lsmul R M).comp I.subtype)))
-    (Q : Type x) [AddCommGroup Q] [Module R Q] (m : ℕ) (hQ : (I ^ m) • (⊤ : Submodule R Q) = ⊥) :
+    (Q : Type x) [AddCommGroup Q] [Module R Q] (m : ℕ) (hQ : I ^ m ≤ Module.annihilator R Q) :
     Function.Injective
       (LinearMap.rTensor Q
         (LinearMap.ker (Finsupp.linearCombination R (id : M → M))).subtype) := by
   induction m generalizing Q with
   | zero =>
-    rw [pow_zero, Ideal.one_eq_top, Submodule.top_smul] at hQ
-    have hz : ∀ y : Q, y = 0 := by
-      intro y
-      have hy : y ∈ (⊤ : Submodule R Q) := Submodule.mem_top
-      rw [hQ, Submodule.mem_bot] at hy
-      exact hy
-    have hall :
-      ∀ t : ↥(LinearMap.ker (Finsupp.linearCombination R (id : M → M))) ⊗[R] Q, t = 0 := by
-      intro t
-      induction t using TensorProduct.inductionOn with
-      | tmul a q => rw [hz q, TensorProduct.tmul_zero]
-      | add a b ha hb => rw [ha, hb, add_zero]
-    intro a b _
-    rw [hall a, hall b]
+    rw [pow_zero, Ideal.one_eq_top, top_le_iff, Module.annihilator_eq_top_iff] at hQ
+    exact Function.injective_of_subsingleton _
   | succ k ih =>
     set P : Submodule R Q := I • (⊤ : Submodule R Q) with hPdef
-    have hkP : I ^ k • P = ⊥ := by
-      rw [hPdef, smul_smul, ← pow_succ]
-      exact hQ
-    have hPtop : (I ^ k) • (⊤ : Submodule R ↥P) = ⊥ := by
-      have hmap : Submodule.map P.subtype ((I ^ k) • (⊤ : Submodule R ↥P)) = I ^ k • P := by
-        rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_subtype]
-      have hinj : Function.Injective (Submodule.map P.subtype) :=
-        Submodule.map_injective_of_injective Subtype.coe_injective
-      apply hinj
-      rw [Submodule.map_bot, hmap, hkP]
+    have hP : I ^ k ≤ Module.annihilator R ↥P := by
+      rwa [Submodule.le_annihilator_iff, hPdef, smul_smul, ← pow_succ,
+        ← Submodule.le_annihilator_iff, Submodule.annihilator_top]
     have hQkill : I • (⊤ : Submodule R (Q ⧸ P)) = ⊥ := by
-      have hmap :
-        I • (⊤ : Submodule R (Q ⧸ P)) = Submodule.map P.mkQ (I • (⊤ : Submodule R Q)) := by
-        rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ]
-      rw [hmap, ← hPdef, Submodule.mkQ_map_self]
-    exact tor2_of_submodule P (ih ↥P hPtop) (tor2_of_smul_eq_bot I hquot htor hQkill)
+      rw [← P.range_mkQ, ← Submodule.map_top, ← Submodule.map_smul'', ← hPdef,
+        Submodule.mkQ_map_self]
+    exact tor2_of_submodule P (ih ↥P hP) (tor2_of_smul_eq_bot I hquot htor hQkill)
 
 private theorem lTensor_subtype_injective_of_quotient_annihilated
     {R : Type u} [CommRing R] {M : Type w}
@@ -531,62 +490,23 @@ private theorem lTensor_subtype_injective_of_quotient_annihilated
     (hquot : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M))))
     (htor : Function.Injective (TensorProduct.lift ((LinearMap.lsmul R M).comp I.subtype)))
     {Fr : Type x} [AddCommGroup Fr] [Module R Fr] (P : Submodule R Fr) (m : ℕ)
-    (h : (I ^ m) • (⊤ : Submodule R (Fr ⧸ P)) = ⊥) :
+    (h : I ^ m ≤ Module.annihilator R (Fr ⧸ P)) :
     Function.Injective (LinearMap.lTensor M P.subtype) :=
   lemmaC_reduction_tor P.mkQ P.mkQ_surjective P.subtype P.subtype_injective
     (LinearMap.exact_subtype_mkQ P) M (tor2_of_annihilated I hquot htor (Fr ⧸ P) m h)
-
-private theorem smul_top_quotient_self {R : Type u} [CommRing R] (A : Ideal R) :
-    A • (⊤ : Submodule R (R ⧸ A)) = ⊥ := by
-  calc
-    A • (⊤ : Submodule R (R ⧸ A)) = A • Submodule.map A.mkQ (⊤ : Submodule R R) := by
-      rw [Submodule.map_top, Submodule.range_mkQ]
-    _ = Submodule.map A.mkQ (A • (⊤ : Submodule R R)) := by rw [Submodule.map_smul'']
-    _ = Submodule.map A.mkQ A := by simp
-    _ = ⊥ := A.mkQ_map_self
-
-private theorem smul_top_quotient_of_smul_top
-    {R : Type u} [CommRing R] {A : Ideal R} {X : Type x} [AddCommGroup X]
-    [Module R X] (hX : A • (⊤ : Submodule R X) = ⊥) (P : Submodule R X) :
-    A • (⊤ : Submodule R (X ⧸ P)) = ⊥ := by
-  calc
-    A • (⊤ : Submodule R (X ⧸ P)) = A • Submodule.map P.mkQ (⊤ : Submodule R X) := by
-      rw [Submodule.map_top, Submodule.range_mkQ]
-    _ = Submodule.map P.mkQ (A • (⊤ : Submodule R X)) := by rw [Submodule.map_smul'']
-    _ = ⊥ := by rw [hX, Submodule.map_bot]
 
 private theorem lTensor_range_subtype_le_smul_top
     {R : Type u} [CommRing R] {M : Type w}
     [AddCommGroup M] [Module R M] {J : Ideal R} (K : Ideal R) (N : Submodule R ↥J)
     (hN : N ≤ Submodule.comap J.subtype (K • (J : Submodule R R))) :
     LinearMap.range (LinearMap.lTensor M N.subtype) ≤ K • (⊤ : Submodule R (M ⊗[R] ↥J)) := by
-  have hP : Submodule.map J.subtype (K • (⊤ : Submodule R ↥J)) = K • (J : Submodule R R) := by
-    rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_subtype]
-  have hsub : Submodule.comap J.subtype (K • (J : Submodule R R)) ≤ K • (⊤ : Submodule R ↥J) := by
-    rw [← hP, Submodule.comap_map_eq_of_injective Subtype.val_injective]
-  have key :
-    ∀ (m : M) (y : ↥J),
-      y ∈ K • (⊤ : Submodule R ↥J) → m ⊗ₜ[R] y ∈ K • (⊤ : Submodule R (M ⊗[R] ↥J)) := by
-    intro m y hy
-    refine Submodule.smul_induction_on hy ?_ ?_
-    · intro r hr z _
-      rw [TensorProduct.tmul_smul]
-      exact Submodule.smul_mem_smul hr Submodule.mem_top
-    · intro y z hy hz
-      rw [TensorProduct.tmul_add]
-      exact Submodule.add_mem _ hy hz
   rintro _ ⟨z, rfl⟩
   induction z using TensorProduct.inductionOn with
-  | tmul m y => simpa using key m _ (hsub (hN y.2))
+  | tmul m y =>
+    exact Submodule.smul_top_le_comap_smul_top K (TensorProduct.mk R M ↥J m)
+      ((Submodule.mem_smul_top_iff K J _).mpr (hN y.2))
   | add u v hu hv =>
     rw [map_add]; exact Submodule.add_mem _ hu hv
-
-private theorem lTensor_eq_zero_of_comp_injective {A W X Y Z : Type*} [CommRing A]
-    [AddCommGroup W] [Module A W] [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y]
-    [AddCommGroup Z] [Module A Z] (p : Y →ₗ[A] Z) (g : X →ₗ[A] Y)
-    (hp : Function.Injective (p.lTensor W)) {x : W ⊗[A] X} (hx : (p ∘ₗ g).lTensor W x = 0) :
-    g.lTensor W x = 0 :=
-  hp (by rwa [map_zero, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp])
 
 private theorem of_rTensor_subtype_injective_of_flat_quotient {R : Type u} (S : Type v) (M : Type w)
     [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing R]
@@ -596,16 +516,8 @@ private theorem of_rTensor_subtype_injective_of_flat_quotient {R : Type u} (S : 
     (hflat : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M)))) : Module.Flat R M := by
   have htor := lift_lsmul_injective_of_rTensor_injective I
     hTor
-  have hIS : I.map (algebraMap R S) ≠ ⊤ := by
-    have hIm : I ≤ IsLocalRing.maximalIdeal R := IsLocalRing.le_maximalIdeal hI
-    have h1 : I.map (algebraMap R S) ≤ IsLocalRing.maximalIdeal S := by
-      rw [Ideal.map_le_iff_le_comap]
-      intro r hr
-      simp only [Ideal.mem_comap]
-      rw [IsLocalRing.mem_maximalIdeal]
-      intro hu
-      exact (IsLocalRing.mem_maximalIdeal r).mp (hIm hr) (isUnit_of_map_unit (algebraMap R S) r hu)
-    exact fun h => (IsLocalRing.maximalIdeal.isMaximal S).ne_top (top_le_iff.mp (h ▸ h1))
+  have hIS : I.map (algebraMap R S) ≠ ⊤ :=
+    ((Ideal.map_mono (le_maximalIdeal hI)).trans_lt (map_maximalIdeal_lt_top (algebraMap R S))).ne
   rw [Module.Flat.iff_rTensor_injective']
   intro J
   rw [← LinearMap.lTensor_inj_iff_rTensor_inj]
@@ -626,11 +538,12 @@ private theorem of_rTensor_subtype_injective_of_flat_quotient {R : Type u} (S : 
     have hinj : Function.Injective (LinearMap.lTensor M P.subtype) :=
       lTensor_subtype_injective_of_quotient_annihilated I
         hflat htor P (n + c)
-        (smul_top_quotient_of_smul_top
-          (smul_top_quotient_self L) P)
+        (Ideal.annihilator_quotient.ge.trans
+          (P.mkQ.annihilator_le_of_surjective P.mkQ_surjective))
     have hxrho : LinearMap.lTensor M rho.rangeRestrict x = 0 := by
-      refine lTensor_eq_zero_of_comp_injective _ _ hinj ?_
-      rw [hfact, hrho, LinearMap.lTensor_comp, LinearMap.comp_apply, hx, map_zero]
+      apply hinj
+      rw [map_zero, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hfact, hrho,
+        LinearMap.lTensor_comp, LinearMap.comp_apply, hx, map_zero]
     have hmemrange :
       x ∈ LinearMap.range (LinearMap.lTensor M (LinearMap.ker rho.rangeRestrict).subtype) := by
       rw [←
@@ -655,22 +568,14 @@ private theorem of_rTensor_subtype_injective_of_flat_quotient {R : Type u} (S : 
       y ∈ I ^ n • (⊤ : Submodule R (M ⊗[R] ↥J)) →
         y ∈ (I.map (algebraMap R S)) ^ n • (⊤ : Submodule S (M ⊗[R] ↥J)) := by
     intro n y hy
-    refine Submodule.smul_induction_on hy ?_ (fun a b ha hb => Submodule.add_mem _ ha hb)
-    intro r hr z _
-    rw [← IsScalarTower.algebraMap_smul S r z]
-    refine Submodule.smul_mem_smul ?_ Submodule.mem_top
-    rw [← Ideal.map_pow]
-    exact Ideal.mem_map_of_mem _ hr
+    rwa [← Ideal.map_pow, ← Submodule.restrictScalars_mem R, Ideal.smul_restrictScalars]
   have hkrull : (⨅ i : ℕ, (I.map (algebraMap R S)) ^ i • (⊤ : Submodule S (M ⊗[R] ↥J))) = ⊥ :=
     Ideal.iInf_pow_smul_eq_bot_of_isLocalRing (I.map (algebraMap R S)) hIS
-  have hzero : ∀ x : M ⊗[R] ↥J, LinearMap.lTensor M J.subtype x = 0 → x = 0 := by
-    intro x hx
-    have hx2 : x ∈ (⨅ i : ℕ, (I.map (algebraMap R S)) ^ i • (⊤ : Submodule S (M ⊗[R] ↥J))) :=
-      (Submodule.mem_iInf _).mpr fun i => hRS i x (hmem i x hx)
-    rw [hkrull, Submodule.mem_bot] at hx2
-    exact hx2
-  intro a b hab
-  exact sub_eq_zero.mp (hzero (a - b) (by rw [map_sub, hab, sub_self]))
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  have hx2 : x ∈ (⨅ i : ℕ, (I.map (algebraMap R S)) ^ i • (⊤ : Submodule S (M ⊗[R] ↥J))) :=
+    (Submodule.mem_iInf _).mpr fun i => hRS i x (hmem i x hx)
+  rwa [hkrull, Submodule.mem_bot] at hx2
 
 private theorem exists_parameters (R : Type*) [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] : ∃ ys : List R,
