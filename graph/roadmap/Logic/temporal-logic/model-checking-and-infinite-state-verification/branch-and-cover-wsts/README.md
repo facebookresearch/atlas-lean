@@ -5,6 +5,7 @@ A branch-WSTS imposes order conditions along runs. A cover-WSTS restricts the st
 - [Branch-well-structured transition systems](branch-wsts.md)
 - [Halting as coverability on pairs of natural numbers](halting-as-coverability.md)
 - [Undecidability of coverability for branch-WSTS](branch-coverability.md)
+- [Halting as boundedness on the natural numbers](halting-as-boundedness.md)
 - [Undecidability of boundedness for branch-WSTS](branch-boundedness.md)
 - [Cover monotonicity at a distinguished initial state](cover-monotonicity-at-a-distinguished-initial-state.md)
 - [Undecidable coverability with a separate query start](undecidable-coverability-with-a-separate-query-start.md)

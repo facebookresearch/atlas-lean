@@ -15,12 +15,17 @@ is finite. This remains undecidable when the quasi-order is a well-quasi-order o
 
 ## Proof depends on
 
-- [Dickson's lemma for finite products](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/dickson-s-lemma.md)
+- [Halting as boundedness on the natural numbers](halting-as-boundedness.md)
+- [Undecidability of halting on the empty word](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
+- [Parametrized s-m-n theorem](../../../../TheoryOfComputation/computability/exists-computable-code.md), for the programs of the systems, computed from the table
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-- Reset Petri nets as effective WSTS with general monotony and as branch-effective branch-WSTS under the componentwise order on markings.
-- Undecidability of boundedness for reset Petri nets (Dufourd, Finkel and Schnoebelen).
+The reduction from halting on the empty word has a page of its own, listed first under Proof depends on; the systems it uses are even strongly monotone. No further steps need pages.
+
+- Source check: compare the statement and the route of its proof with Proposition 3.16 of the source, including whether it goes through reset Petri nets.
 
 ## Sources
 
