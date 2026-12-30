@@ -4,7 +4,7 @@ The synthesis problem for $6$-player [Petri games](petri-games-and-winning-strat
 
 ## Remarks
 
-The source's claims beyond the statement above. Undecidability already holds with two system players, in games with two additional environment players (§4, p. 129). For comparison, [synthesis is decidable for Petri games with at most four players and a global safety condition](synthesis-for-petri-games-with-at-most-four-players.md), and the source leaves the case of five players open (§5, p. 129).
+The source's claims beyond the statement above. Undecidability already holds with two system players, in games with two additional environment players (§4, p. 129). For comparison, [synthesis is decidable for Petri games with at most four players and a global safety condition](synthesis-for-petri-games-with-at-most-four-players-is-decidable.md), and the source leaves the case of five players open (§5, p. 129).
 
 ## Depends on
 

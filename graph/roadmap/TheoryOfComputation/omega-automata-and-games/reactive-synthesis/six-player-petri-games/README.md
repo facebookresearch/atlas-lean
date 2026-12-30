@@ -7,7 +7,14 @@ Petri games model distributed systems by tokens moving on a Petri net, the syste
 - [Undecidability of the ω bipartite coloring problem](omega-bipartite-coloring-problem-is-undecidable.md)
 - [The ω bipartite coloring problem reduces to synthesis for six-player Petri games](omega-bipartite-coloring-reduces-to-six-player-petri-games.md)
 - [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-with-local-safety-is-undecidable.md)
-- [Synthesis for Petri games with at most four players is decidable](synthesis-for-petri-games-with-at-most-four-players.md)
+- [Cuts, futures and last known cuts of a branching process](cuts-futures-and-last-known-cuts.md)
+- [Cut and glue of branching processes and imitable cuts](cut-and-glue-and-imitable-cuts.md)
+- [Partial repetition cuts are imitable](partial-repetition-cuts-are-imitable.md)
+- [Maximally repeated strategies, synchronisation segments and synchronisation equivalent cuts](synchronisation-segments-and-equivalent-cuts.md)
+- [Synchronisation equivalent cuts are imitable](synchronisation-equivalent-cuts-are-imitable.md)
+- [3-SAT reduces to synthesis for two-player Petri games](three-sat-reduces-to-two-player-petri-games.md)
+- [Synthesis for Petri games with at most four players is in NEXP](petri-games-with-at-most-four-players-are-in-nexp.md)
+- [Synthesis for Petri games with at most four players is decidable](synthesis-for-petri-games-with-at-most-four-players-is-decidable.md)
 
 ## Sources
 
