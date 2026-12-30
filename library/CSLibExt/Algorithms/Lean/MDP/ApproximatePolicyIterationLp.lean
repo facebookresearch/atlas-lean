@@ -106,9 +106,16 @@ private theorem vecMul_three_le (ν : StdSimplex ℝ S) {μ : S → ℝ} {c : �
 
 /-! ### Two inequalities on sums -/
 
--- With `g ≥ 0` and `∑_{m < N} (m + 1) g m ≤ D` for every `N`, the tails of `g` satisfy
--- `∑_{j < K} ∑ᵢ g (j + i) ≤ D`.
-private theorem sum_tsum_tail_le {g : ℕ → ℝ} (hg : ∀ m, 0 ≤ g m) {D : ℝ}
+/-- **Sums of tails bounded by a weighted series.** Let $g_0, g_1, \dots$ be nonnegative real
+numbers and $D$ a real number with $\sum_{m < N} (m + 1)\, g_m \le D$ for every $N$. Then for
+every $K$,
+
+$$
+\sum_{j < K} \sum_{i \ge 0} g_{j + i} \le D.
+$$
+
+Source: derived here. -/
+theorem sum_tsum_tail_le {g : ℕ → ℝ} (hg : ∀ m, 0 ≤ g m) {D : ℝ}
     (hD : ∀ N, ∑ m ∈ range N, ((m : ℝ) + 1) * g m ≤ D) (K : ℕ) :
     ∑ j ∈ range K, ∑' i, g (j + i) ≤ D := by
   have hs1 : Summable fun m : ℕ => ((m : ℝ) + 1) * g m :=
@@ -147,12 +154,23 @@ private theorem sum_tsum_tail_le {g : ℕ → ℝ} (hg : ∀ m, 0 ≤ g m) {D : 
         (hmin K).tsum_le_tsum (fun m => mul_le_mul_of_nonneg_right (min_le_left _ _) (hg m)) hs1
     _ ≤ D := Real.tsum_le_of_sum_range_le (fun m => mul_nonneg (by positivity) (hg m)) hD
 
--- Hölder's inequality in each row, the bounds `ν Q t ≤ κ t μ` and `‖g t‖_{p,μ} ≤ ε`, and
--- Minkowski's inequality: if `0 ≤ d ≤ ∑ₜ Q t g t + δ`, then
--- `‖d‖_{p,ν} ≤ W ^ (1 - 1/p) L ^ (1/p) ε + δ`, with `W` a bound on the row masses of the `Q t`
--- and `L` a bound on `∑ₜ κ t`.
 omit [DecidableEq S] in
-private theorem lp_le_of_le_sum {ι : Type*} (T : Finset ι) {p : ℝ} (hp : 1 ≤ p)
+/-- **A weighted $L_p$ bound from a sum of nonnegative matrices applied to small functions.** Let
+$S$ be a finite set, $p \ge 1$, $\nu$ a probability vector on $S$, $\mu \ge 0$ weights on $S$, and
+$T$ a finite index set. For each $t \in T$ let $Q_t$ be a matrix on $S$ with nonnegative entries,
+$g_t \ge 0$ a function on $S$ and $\kappa_t \ge 0$ a number, such that
+$\sum_s \nu(s)\, Q_t(s, y) \le \kappa_t\, \mu(y)$ for every $y$ and
+$\sum_y \mu(y)\, g_t(y)^p \le \varepsilon^p$, with $\varepsilon \ge 0$. Let $W$ bound the row
+masses, $\sum_{t \in T} \sum_y Q_t(s, y) \le W$ for every $s$, and let
+$\sum_{t \in T} \kappa_t \le L$. If $d \ge 0$ and $\delta \ge 0$ satisfy
+$d(s) \le \sum_{t \in T} (Q_t g_t)(s) + \delta$ for every $s$, then
+
+$$
+\Bigl(\sum_s \nu(s)\, |d(s)|^p\Bigr)^{1/p} \le W^{1 - 1/p} L^{1/p} \varepsilon + \delta.
+$$
+
+Source: derived here. -/
+theorem lp_le_of_le_sum {ι : Type*} (T : Finset ι) {p : ℝ} (hp : 1 ≤ p)
     (ν : StdSimplex ℝ S) {μ : S → ℝ} (Q : ι → Matrix S S ℝ) (hQ : ∀ t i j, 0 ≤ Q t i j)
     (g : ι → S → ℝ) (hg : ∀ t y, 0 ≤ g t y) {W : ℝ} (hW : ∀ s, ∑ t ∈ T, ∑ y, Q t s y ≤ W)
     (κ : ι → ℝ) (hκ0 : ∀ t, 0 ≤ κ t) (hκ : ∀ t ∈ T, ∀ y, ∑ s, ν.weights s * Q t s y ≤ κ t * μ y)
@@ -251,7 +269,13 @@ variable (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
 include hM hγ0 hγ1
 
 omit [Fintype A] in
-private theorem resolvent_nonneg (σ : S → A) (i j : S) :
+/-- **The resolvent of a deterministic policy has nonnegative entries.** For a Markov decision
+process with finitely many states and stochastic transitions, $0 \le \gamma < 1$ and a
+deterministic policy $\sigma$ with transition matrix $P^\sigma$, every entry of
+$(I - \gamma P^\sigma)^{-1}$ is nonnegative.
+
+Source: derived here. -/
+theorem resolvent_nonneg (σ : S → A) (i j : S) :
     0 ≤ (1 - γ • transitionMatrix M σ)⁻¹ i j := by
   have h := inv_mulVec_eq_mrpValue (transitionMatrix_mem_rowStochastic hM σ) hγ0 hγ1
     (Pi.single j 1)
@@ -263,15 +287,27 @@ private theorem resolvent_nonneg (σ : S → A) (i j : S) :
   exact mrpValue_nonneg _ hγ0 hγ1 (Pi.single_nonneg.2 zero_le_one) i
 
 omit [Fintype A] in
-private theorem resolvent_mulVec_one (σ : S → A) :
+/-- **The rows of the resolvent of a deterministic policy sum to $1/(1 - \gamma)$.** For a Markov
+decision process with finitely many states and stochastic transitions, $0 \le \gamma < 1$ and a
+deterministic policy $\sigma$ with transition matrix $P^\sigma$, the matrix
+$(I - \gamma P^\sigma)^{-1}$ maps the constant function $1$ to the constant function
+$1/(1 - \gamma)$.
+
+Source: derived here. -/
+theorem resolvent_mulVec_one (σ : S → A) :
     (1 - γ • transitionMatrix M σ)⁻¹ *ᵥ (fun _ => (1 : ℝ)) = fun _ => 1 / (1 - γ) := by
   rw [inv_mulVec_eq_mrpValue (transitionMatrix_mem_rowStochastic hM σ) hγ0 hγ1,
     mrpValue_const]
 
 omit [Fintype A] in
--- The coefficients bound the weights moved by the resolvent: `a ω (I - γP)⁻¹ f ≤ B` as soon as
--- every partial sum of the series `a ∑ᵢ γⁱ ω Pⁱ f` is at most `B`.
-private theorem dot_resolvent_le (σ : S → A) (a : ℝ) (ω f : S → ℝ) {B : ℝ}
+/-- **A bound on the resolvent from the partial sums of its series.** For a Markov decision
+process with finitely many states and stochastic transitions, $0 \le \gamma < 1$, a deterministic
+policy $\sigma$ with transition matrix $P^\sigma$, a real number $a$, functions $\omega$ and $f$ on
+the states and a real number $B$: if $a \sum_{i < n} \gamma^i\, \omega \cdot (P^\sigma)^i f \le B$
+for every $n$, then $a\, \omega \cdot (I - \gamma P^\sigma)^{-1} f \le B$.
+
+Source: derived here. -/
+theorem dot_resolvent_le (σ : S → A) (a : ℝ) (ω f : S → ℝ) {B : ℝ}
     (h : ∀ n, a * ∑ i ∈ range n, γ ^ i * (ω ⬝ᵥ (transitionMatrix M σ ^ i *ᵥ f)) ≤ B) :
     a * (ω ⬝ᵥ ((1 - γ • transitionMatrix M σ)⁻¹ *ᵥ f)) ≤ B := by
   rw [inv_mulVec_eq_mrpValue (transitionMatrix_mem_rowStochastic hM σ) hγ0 hγ1]
@@ -284,7 +320,13 @@ private theorem dot_resolvent_le (σ : S → A) (a : ℝ) (ω f : S → ℝ) {B 
   simpa [dotProduct_sum, dotProduct_smul] using h n
 
 omit [Fintype A] in
-private theorem resolvent_mul_nonneg (σ : S → A) {X : Matrix S S ℝ} (hX : ∀ i j, 0 ≤ X i j)
+/-- **The resolvent times a nonnegative matrix is nonnegative.** For a Markov decision process
+with finitely many states and stochastic transitions, $0 \le \gamma < 1$, a deterministic policy
+$\sigma$ with transition matrix $P^\sigma$ and a matrix $X$ with nonnegative entries, every entry of
+$(I - \gamma P^\sigma)^{-1} X$ is nonnegative.
+
+Source: derived here. -/
+theorem resolvent_mul_nonneg (σ : S → A) {X : Matrix S S ℝ} (hX : ∀ i j, 0 ≤ X i j)
     (i j : S) : 0 ≤ ((1 - γ • transitionMatrix M σ)⁻¹ * X) i j :=
   sum_nonneg fun z _ => mul_nonneg (resolvent_nonneg hM hγ0 hγ1 σ i z) (hX z j)
 
@@ -368,9 +410,12 @@ private theorem coeff_nonneg [Nonempty A] (ν : StdSimplex ℝ S) {μ : S → �
     (sum_nonneg fun y (_ : y ∈ univ) => hμ y)
   linarith
 
--- `0 ≤ a` gives `a ^ (1 - 1/p) (a C) ^ (1/p) = C ^ (1/p) a`.
 omit [Fintype S] [DecidableEq S] [Fintype A] [Nonempty A] hM hγ0 hγ1 in
-private theorem rpow_mul_rpow_eq {a C p : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C) :
+/-- **A product of real powers.** For real numbers $a \ge 0$, $C \ge 0$ and $p$,
+$a^{1 - 1/p} (a C)^{1/p} = C^{1/p} a$.
+
+Source: derived here. -/
+theorem rpow_mul_rpow_eq {a C p : ℝ} (ha : 0 ≤ a) (hC : 0 ≤ C) :
     a ^ (1 - 1 / p) * (a * C) ^ (1 / p) = C ^ (1 / p) * a := by
   rw [Real.mul_rpow ha hC, ← mul_assoc, ← Real.rpow_add' ha (by simp), sub_add_cancel,
     Real.rpow_one, mul_comm]
@@ -513,8 +558,12 @@ private theorem lp_le_of_step {p : ℝ} (hp : 1 ≤ p) (ν : StdSimplex ℝ S) {
   rwa [rpow_mul_rpow_eq (by positivity) hC0] at h
 
 omit hM [Fintype S] [DecidableEq S] [Fintype A] [Nonempty A] in
--- A sequence with `0 ≤ F (k₀ + K) ≤ B + γ^K D` has limit superior at most `B`.
-private theorem limsup_le_of_shift {F : ℕ → ℝ} (hF : ∀ k, 0 ≤ F k) {B D : ℝ} (k₀ : ℕ)
+/-- **A limit superior bound from geometrically decaying excesses.** For $0 \le \gamma < 1$, a
+sequence of nonnegative real numbers $F_k$, real numbers $B$ and $D$ and an index $k_0$ with
+$F_{k_0 + K} \le B + \gamma^K D$ for every $K$, the limit superior of $F_k$ is at most $B$.
+
+Source: derived here. -/
+theorem limsup_le_of_shift {F : ℕ → ℝ} (hF : ∀ k, 0 ≤ F k) {B D : ℝ} (k₀ : ℕ)
     (h : ∀ K, F (k₀ + K) ≤ B + γ ^ K * D) : limsup F atTop ≤ B := by
   have hcob : IsCoboundedUnder (· ≤ ·) atTop F := isCoboundedUnder_le_of_le atTop hF
   refine le_of_forall_pos_le_add fun η hη => limsup_le_of_le hcob ?_
