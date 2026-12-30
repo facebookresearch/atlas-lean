@@ -472,15 +472,7 @@ private theorem yval_app (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V) (r : �
     yval k g V hV ((fK k g).fromNormalization.app V r) = algebraMap X.functionField (KA k g)
       (X.germToFunctionField V r) := by
   letI := ((fK k g).app V).hom.toAlgebra
-  have h1 : ((fK k g).normalizationObjIso hV).hom ((fK k g).fromNormalization.app V r) =
-      algebraMap Γ(X, V) (integralClosure Γ(X, V) Γ(Spec (CommRingCat.of (KA k g)),
-        (fK k g) ⁻¹ᵁ V)) r := by
-    rw [(fK k g).fromNormalization_app hV]
-    change (((fK k g).normalizationObjIso hV).inv ≫ ((fK k g).normalizationObjIso hV).hom)
-      (algebraMap _ _ r) = _
-    rw [Iso.inv_hom_id]
-    rfl
-  rw [yval_apply, h1, ← secIso_hom_app]
+  rw [yval_apply, normalizationObjIso_hom_app, ← secIso_hom_app]
   rfl
 
 private theorem exists_yval_eq_root (hk : k ≠ 0) (V : X.Opens) [Nonempty V] (hV : IsAffineOpen V)
@@ -672,32 +664,21 @@ private theorem existsUnique_algHom (hnorm : ∀ x ∈ V,
   let θ : AdjoinRoot fu →ₐ[Γ(X, V)] Algebra.adjoin Γ(X, V) {ρ} :=
     AdjoinRoot.liftAlgHom fu (Algebra.ofId _ _) ρ' hρ'root
   have hθroot : θ (AdjoinRoot.root fu) = ρ' := AdjoinRoot.liftAlgHom_root _ _ _ _
+  have hθmk (p : Γ(X, V)[X]) : (θ (AdjoinRoot.mk fu p) : KA k g) = Polynomial.aeval ρ p :=
+    Polynomial.aeval_subalgebra_coe p _ ρ'
   have hθsurj : Function.Surjective θ := by
     rintro ⟨y, hy⟩
     rw [Algebra.adjoin_singleton_eq_range_aeval] at hy
     obtain ⟨p, rfl⟩ := hy
-    refine ⟨AdjoinRoot.mk fu p, Subtype.ext ?_⟩
-    change ((AdjoinRoot.liftAlgHom fu (Algebra.ofId _ _) ρ' hρ'root (AdjoinRoot.mk fu p) :
-      Algebra.adjoin Γ(X, V) {ρ}) : KA k g) = _
-    change ((Polynomial.eval₂ (algebraMap Γ(X, V) (Algebra.adjoin Γ(X,
-      V) {ρ})) ρ' p : Algebra.adjoin Γ(X, V) {ρ}) : KA k g) =
-      Polynomial.aeval ρ p
-    rw [← Polynomial.aeval_def, Polynomial.aeval_subalgebra_coe]
+    exact ⟨AdjoinRoot.mk fu p, Subtype.ext (hθmk p)⟩
   have hθinj : Function.Injective θ := by
     rw [injective_iff_map_eq_zero]
     intro x hx
-    induction x using AdjoinRoot.induction_on with
-    | ih p =>
-      rw [hfu]
-      apply mk_eq_zero_of_aeval_rho_eq_zero k g V hV hk0 h hh uV huV p
-      have hx' := congrArg (fun y : Algebra.adjoin Γ(X, V) {ρ} => (y : KA k g)) hx
-      change ((AdjoinRoot.liftAlgHom fu (Algebra.ofId _ _) ρ' hρ'root (AdjoinRoot.mk fu p) :
-        Algebra.adjoin Γ(X, V) {ρ}) : KA k g) = 0 at hx'
-      change ((Polynomial.eval₂ (algebraMap Γ(X, V) (Algebra.adjoin Γ(X,
-        V) {ρ})) ρ' p : Algebra.adjoin Γ(X, V) {ρ}) : KA k g) = 0
-        at hx'
-      rw [← Polynomial.aeval_def, Polynomial.aeval_subalgebra_coe] at hx'
-      exact hx'
+    obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective x
+    rw [hfu]
+    apply mk_eq_zero_of_aeval_rho_eq_zero k g V hV hk0 h hh uV huV p
+    rw [← hθmk, hx]
+    rfl
   let Θ : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V) ≃ₐ[Γ(X, V)] AdjoinRoot fu :=
     Ψ.trans (AlgEquiv.ofBijective θ ⟨hθinj, hθsurj⟩).symm
   have hΘT : Θ T = AdjoinRoot.root fu := by
@@ -866,89 +847,40 @@ public theorem AlgebraicGeometry.existsUnique_lift_fromNormalization_kummer_of_i
       Scheme.Hom.appLE_eq_app]
   have F2 := eq_toSpecΓ_SpecMap_appLE_fromSpec z V hV hz
 
-  have F3 : ∀ φ' : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V) ⟶ Γ(Z, ⊤),
-      (Z.toSpecΓ ≫ Spec.map φ').appTop = (Scheme.ΓSpecIso _).hom ≫ φ' := by
-    intro φ'
-    rw [Scheme.Hom.comp_appTop, Scheme.toSpecΓ_appTop, Scheme.ΓSpecIso_naturality]
-
-  have e₂ : (⊤ : (Spec Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V)).Opens) ≤
-      hπV.fromSpec ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V) := by rw
-        [IsAffineOpen.fromSpec_preimage_self]
-  have F4 : ∀ (t : Z ⟶ Spec Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V))
-      (e : (⊤ : Z.Opens) ≤ (t ≫ hπV.fromSpec) ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V)),
-      (t ≫ hπV.fromSpec).appLE ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ e = (Scheme.ΓSpecIso _).inv ≫
-        t.appTop := by
-    intro t e
-    rw [← Scheme.Hom.appLE_comp_appLE t hπV.fromSpec ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ ⊤ e₂
-      le_top,
-      fromSpec_appLE_top hπV e₂]
-    exact congrArg (fun φ => (Scheme.ΓSpecIso _).inv ≫ φ) (appLE_top_top t _)
   have hcomp : ((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec) ≫ (fK k g).fromNormalization = z := by
     rw [Category.assoc, Category.assoc, F1, ← Spec.map_comp_assoc, hφA, ← F2]
   refine ⟨(Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec, ⟨hcomp, ?_⟩, ?_⟩
-  ·
-    have e : (⊤ : Z.Opens) ≤ ((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec) ⁻¹ᵁ ((fK k
-      g).fromNormalization ⁻¹ᵁ V) := by
+  · let t := Z.toSpecΓ ≫ Spec.map φ
+    have e : (⊤ : Z.Opens) ≤ (t ≫ hπV.fromSpec) ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V) := by
       rw [← Scheme.Hom.comp_preimage, hcomp, hz]
-    have happLE : ((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec).appLE ((fK k g).fromNormalization ⁻¹ᵁ
-      V) ⊤ e = φ := by
-      rw [F4, F3, Iso.inv_hom_id_assoc]
-    have hval : ((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec).appLE ((fK k g).fromNormalization ⁻¹ᵁ V)
-      ⊤ e T = τ := by
+    have happLE : (t ≫ hπV.fromSpec).appLE ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ e = φ := by
+      rw [← Scheme.Hom.appLE_comp_appLE t hπV.fromSpec _ ⊤ ⊤ hπV.fromSpec_preimage_self.ge le_top,
+        fromSpec_appLE_top]
+      erw [appLE_top_top t]
+      exact ΓSpecIso_inv_ΓSpec_adjunction_homEquiv φ
+    have hφT : (t ≫ hπV.fromSpec).appLE ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ e T = τ := by
       rw [happLE, hφ]
       exact hχT
-    rw [Scheme.Hom.appLE] at hval
-    have htest : (Z.presheaf.map (homOfLE e).op)
-        ((((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec).app
-          ((fK k g).fromNormalization ⁻¹ᵁ V)) T) = τ := hval
-    have h2 := congrArg (Z.presheaf.map (homOfLE (le_top :
-      ((Z.toSpecΓ ≫ Spec.map φ) ≫ hπV.fromSpec) ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V) ≤ ⊤)).op)
-        htest
-    rw [map_map _ _ (𝟙 _), op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply] at h2
-    exact h2
-  ·
-    rintro s' ⟨h1', h2'⟩
-    have hrange : Set.range s' ⊆ Set.range hπV.fromSpec := by
-      rw [IsAffineOpen.range_fromSpec]
-      rintro _ ⟨x, rfl⟩
-      change (fK k g).fromNormalization (s' x) ∈ V
-      rw [← Scheme.Hom.comp_apply, h1']
-      have : x ∈ z ⁻¹ᵁ V := by rw [hz]; trivial
-      exact this
-    obtain ⟨t', ht'⟩ : ∃ t' : Z ⟶ Spec Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V),
-        t' ≫ hπV.fromSpec = s' :=
-      ⟨IsOpenImmersion.lift hπV.fromSpec s' hrange, IsOpenImmersion.lift_fac _ _ _⟩
-
-    obtain ⟨φ', hφ'def⟩ : ∃ φ' : Γ((fK k g).normalization,
-      (fK k g).fromNormalization ⁻¹ᵁ V) ⟶ Γ(Z, ⊤),
-        φ' = (Scheme.ΓSpecIso _).inv ≫ t'.appTop := ⟨_, rfl⟩
-    have e' : (⊤ : Z.Opens) ≤ s' ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V) := by
+    erw [← hφT, ← ConcreteCategory.comp_apply, Scheme.Hom.appLE_map,
+      Scheme.Hom.appLE_eq_app]
+  · rintro s' ⟨h1', h2'⟩
+    have e' : s' ⁻¹ᵁ ((fK k g).fromNormalization ⁻¹ᵁ V) = ⊤ := by
       rw [← Scheme.Hom.comp_preimage, h1', hz]
-    have hs'appLE : s'.appLE ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ e' = φ' := by
-      rw [hφ'def, ← F4 t' (by rw [ht']; exact e')]
-      exact appLE_eq_of_eq ht'.symm _ _ _ _
+    let φ' := s'.appLE ((fK k g).fromNormalization ⁻¹ᵁ V) ⊤ e'.ge
     have hφ'A : ∀ a : Γ(X, V), φ' ((fK k g).fromNormalization.app V a) = z.appLE V ⊤ hz.ge a := by
       intro a
-      rw [← hs'appLE, ← ConcreteCategory.comp_apply, Scheme.Hom.app_eq_appLE,
-        Scheme.Hom.appLE_comp_appLE]
-      rw [appLE_eq_of_eq h1' V ⊤ _ hz.ge]
+      unfold φ'
+      rw [← ConcreteCategory.comp_apply, Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE,
+        appLE_eq_of_eq h1' V ⊤ _ hz.ge]
     have hφ'T : φ' T = τ := by
-      rw [← hs'appLE, Scheme.Hom.appLE]
-      have hsplit : (Z.presheaf.map (homOfLE e').op)
-          ((s'.app ((fK k g).fromNormalization ⁻¹ᵁ V)) T) = τ := by
-        rw [h2', map_map _ _ (𝟙 _), op_id, CategoryTheory.Functor.map_id,
-          ConcreteCategory.id_apply]
-      exact hsplit
+      unfold φ'
+      erw [Scheme.Hom.appLE, ConcreteCategory.comp_apply, h2',
+        map_map _ _ (𝟙 _), op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
     let χ' : Γ((fK k g).normalization, (fK k g).fromNormalization ⁻¹ᵁ V) →ₐ[Γ(X, V)] Γ(Z, ⊤) :=
       { φ'.hom with commutes' := fun a => hφ'A a }
-    have hχ' : χ' = χ := hχuniq χ' hφ'T
     have hφφ' : φ' = φ := by
       rw [hφ]
       ext x
-      change χ' x = χ x
-      rw [hχ']
-
-    have ht'eq : t' = Z.toSpecΓ ≫ Spec.map φ := by
-      apply ext_of_isAffine
-      rw [F3, ← hφφ', hφ'def, Iso.hom_inv_id_assoc]
-    rw [← ht', ht'eq]
+      exact DFunLike.congr_fun (hχuniq χ' hφ'T) x
+    refine (eq_toSpecΓ_SpecMap_appLE_fromSpec s' _ hπV e').trans ?_
+    rw [← hφφ', Category.assoc]
