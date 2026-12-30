@@ -11,8 +11,6 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTimeDefs
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PairEncodingConverter
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
@@ -20,9 +18,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.Data.List.SublistSum
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 
 /-!
 # Fixed-processor preemptive weighted completion time
@@ -68,22 +65,9 @@ private theorem latest_slots (E : Finset ℕ) (C : ℕ) (h : ∀ u ∈ E, u < C)
 
 private theorem penalty_triangle (S : ℕ) :
     2 * (∑ u ∈ range S, (S - (u + 1))) + S = S ^ 2 := by
-  induction S with
-  | zero => simp
-  | succ S ih =>
-    rw [sum_range_succ]
-    have he : (∑ u ∈ range S, (S + 1 - (u + 1))) =
-        (∑ u ∈ range S, (S - (u + 1))) + S := by
-      calc
-        _ = ∑ u ∈ range S, ((S - (u + 1)) + 1) := by
-          apply sum_congr rfl
-          intro u hu
-          have := mem_range.mp hu
-          omega
-        _ = _ := by simp [sum_add_distrib]
-    rw [he]
-    simp only [Nat.sub_self, Nat.add_zero]
-    nlinarith
+  simp_rw [Nat.add_comm _ 1, ← Nat.sub_sub]
+  rw [sum_range_reflect (fun u => u), mul_comm, sum_range_id_mul_two]
+  cases S <;> simp [pow_two, Nat.mul_succ]
 
 private theorem penalty_bound {n : ℕ} (E : Fin n → Finset ℕ) (m S : ℕ)
     (hr : ∀ u, (∑ t, if u ∈ E t then 1 else 0) ≤ m) :
@@ -534,13 +518,6 @@ private theorem positiveEntries_sum (xs : List ℕ) : (positiveEntries xs).sum =
   | cons a xs ih =>
     by_cases ha : a = 0 <;> simp [positiveEntries, ha, positiveEntries] at ih ⊢ <;> omega
 
-private theorem positiveEntries_squares (xs : List ℕ) :
-    (xs.map (· ^ 2)).sum = ((positiveEntries xs).map (· ^ 2)).sum := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    by_cases ha : a = 0 <;> simpa [positiveEntries, ha] using ih
-
 private theorem positiveEntries_partition (xs : List ℕ) :
     Partition.PartitionFeasible (positiveEntries xs) ↔ Partition.PartitionFeasible xs := by
   constructor
@@ -747,201 +724,20 @@ private theorem target_correct (m : ℕ) (hm : 2 ≤ m) (xs : List ℕ) :
     · exact (diagonal_balance m (by omega) _ _ _ hp (lengths_sum m hm xs) hk).trans
         (lengths_balance m hm xs)
 
-open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyLengthLe)
-open Computability (encodeNat decodeNat)
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons bitEncode_eq_flatMap)
+open MetaMathlibExt.BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
 
-@[simp] private theorem code_product {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (a : α) (b : β) : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-
-private abbrev Word := List Bool
-
-private theorem word_id : IsPolyTime (id : Word → Word) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
-@[simp] private theorem first_delimit (p : Word) : firstFrame (delimit p) = p := by
-  simpa only [List.append_nil] using firstFrame_delimit p []
-
-@[simp] private theorem after_delimit (p : Word) : afterFrame (delimit p) = [] := by
-  simpa only [List.append_nil] using afterFrame_delimit p []
-
-private def reserve (r a : Word) : Word := delimit (delimit (delimit r)) ++ a
-
-private def pending (s : Word) : Word := firstFrame (firstFrame (firstFrame s))
-
-@[simp] private theorem pending_reserve (r a : Word) : pending (reserve r a) = r := by
-  simp [pending, reserve]
-
-private theorem emit_words (chunk : Word → Word) (hc : IsPolyTime chunk)
-    (hb : ∀ a, (chunk (encodeNat a)).length ≤ 16 * (encodeNat a).length + 8) :
-    ∃ f : Word → Word, IsPolyTime f ∧
-      ∀ xs : List ℕ, f (bitEncode xs) = xs.flatMap (fun a => chunk (encodeNat a)) := by
-  let output (s : Word) := reserve (afterFrame (pending s))
-    (afterFrame s ++ chunk (firstFrame (pending s)))
-  have hp : IsPolyTime pending := (polyFirstFrame.comp polyFirstFrame).comp polyFirstFrame
-  have ho : IsPolyTime output := polyPack
-    (((hp.comp polyAfterFrame).comp polyDelimit).comp polyDelimit)
-    (polyAppend polyAfterFrame ((hp.comp polyFirstFrame).comp hc))
-  have hg : IsPolyTime (fun s => decide ((output s).length ≤ s.length)) :=
-    ((isPolyTime_dup.comp ho.map_fst).comp isPolyTime_swap).comp polyLengthLe
-  let step (s : Word) := if (pending s).isEmpty then s else
-    if decide ((output s).length ≤ s.length) then output s else s
-  have hs : IsPolyTime step := polyIte (hp.comp polyIsEmpty) word_id
-    (polyIte hg ho word_id)
-  have hlen (s : Word) : (step s).length ≤ s.length := by
-    simp only [step, decide_eq_true_eq]
-    split
-    · exact le_rfl
-    · split
-      · assumption
-      · exact le_rfl
-  have hi := hs.iterate 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := hlen s
-    omega)
-  have hinit : IsPolyTime (fun r => reserve r []) :=
-    polyPack ((word_id.comp polyDelimit).comp polyDelimit) (polyConst [])
-  have hrun : ∀ (xs : List ℕ) (a : Word) (k : ℕ), xs.length ≤ k →
-      afterFrame (step^[k] (reserve (bitEncode xs) a)) =
-        a ++ xs.flatMap (fun a => chunk (encodeNat a)) := by
-    intro xs
-    induction xs with
-    | nil =>
-      intro a k hk
-      have hf : step (reserve (bitEncode ([] : List ℕ)) a) =
-          reserve (bitEncode ([] : List ℕ)) a := by
-        simp [step, pending_reserve, bitEncode_eq_flatMap]
-      rw [Function.iterate_fixed hf]
-      simp [reserve]
-    | cons b xs ih =>
-      intro a k hk
-      cases k with
-      | zero => simp at hk
-      | succ k =>
-        have henc : bitEncode (b :: xs) = delimit (encodeNat b) ++ bitEncode xs := rfl
-        have he : output (reserve (bitEncode (b :: xs)) a) =
-            reserve (bitEncode xs) (a ++ chunk (encodeNat b)) := by
-          simp [output, pending, reserve, henc]
-        have hl : (output (reserve (bitEncode (b :: xs)) a)).length ≤
-            (reserve (bitEncode (b :: xs)) a).length := by
-          rw [he]
-          simp only [reserve, henc, List.length_append, length_delimit]
-          have := hb b
-          omega
-        have ht : step (reserve (bitEncode (b :: xs)) a) =
-            reserve (bitEncode xs) (a ++ chunk (encodeNat b)) := by
-          have hn : (bitEncode (b :: xs)).isEmpty = false := by
-            rw [henc]
-            cases encodeNat b <;> rfl
-          simp only [step, pending_reserve, hn, Bool.false_eq_true, ite_false,
-            decide_eq_true_eq]
-          rw [ite_eq_left hl, he]
-        rw [Function.iterate_succ_apply, ht, ih _ k (by simpa using hk)]
-        simp [List.append_assoc]
-  refine ⟨_, (hinit.comp hi).comp polyAfterFrame, fun xs => ?_⟩
-  have hb' : xs.length ≤ (bitEncode xs).length := by
-    induction xs with
-    | nil => simp
-    | cons a xs ih =>
-      change xs.length + 1 ≤ (delimit (encodeNat a) ++ bitEncode xs).length
-      simp only [List.length_append, length_delimit]
-      omega
-  exact (hrun xs [] ((bitEncode (reserve (bitEncode xs) [])).length + 1) (by
-    simp only [length_bitEncode_bits, reserve, List.length_append, length_delimit]
-    omega)).trans (List.nil_append _)
-
-private theorem repeat_words (n : ℕ) {f : Word → Word} (hf : IsPolyTime f) :
-    IsPolyTime (fun s => (List.replicate n (f s)).flatten) := by
-  induction n with
-  | zero => exact polyConst []
-  | succ n ih => simpa only [List.replicate_succ, List.flatten_cons] using polyAppend hf ih
-
-private theorem target_machine (m : ℕ) : ∃ f : Word → Word, IsPolyTime f ∧
-    ∀ xs : List ℕ, f (bitEncode xs) = bitEncode (target m xs) := by
-  let double (s : Word) := encodeNat (decodeNat s + decodeNat s)
-  have hd : IsPolyTime double := polyEncodeAdd word_id word_id
-  let job (s : Word) := if decodeNat s = 0 then [] else delimit (delimit (double s) ++ double s)
-  have hj : IsPolyTime job := by
-    have hzero : decodeNat ([] : Word) = 0 := rfl
-    simpa only [job, Function.comp_def, id_eq, hzero, decide_eq_true_eq] using
-      polyIte (polyNatEq word_id (polyConst [])) (polyConst [])
-      ((polyPack hd hd).comp polyDelimit)
-  obtain ⟨jobs, hJobs, eJobs⟩ := emit_words job hj (by
-    intro a
-    have hsize : (2 * a).size ≤ a.size + 1 := by
-      rw [Nat.size_le, pow_succ]
-      have := Nat.lt_size_self a
-      omega
-    simp only [job, double, Computability.decode_encodeNat, ← two_mul]
-    split
-    · simp
-    · rename_i ha
-      have hpos : 1 ≤ a.size := by
-        have h : a.size ≠ 0 := fun h => ha (Nat.size_eq_zero.mp h)
-        omega
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
-      omega)
-  let square (s : Word) := encodeNat (decodeNat s * decodeNat s)
-  have hsq : IsPolyTime square := polyEncodeMul word_id word_id
-  obtain ⟨squares, hSquares, eSquares⟩ := emit_words (fun s => delimit (square s))
-    (hsq.comp polyDelimit) (by
-      intro a
-      have hsize : (a * a).size ≤ 2 * a.size := by
-        rw [Nat.size_le, two_mul, pow_add]
-        exact Nat.mul_self_lt_mul_self (Nat.lt_size_self a)
-      simp only [square, Computability.decode_encodeNat, length_delimit,
-        BinaryNatEncoding.length_encodeNat]
-      omega)
-  have ej (xs : List ℕ) : jobs (bitEncode xs) =
-      bitEncode ((positiveEntries xs).map (fun a => (2 * a, 2 * a))) := by
-    rw [eJobs]
-    induction xs with
-    | nil => rfl
-    | cons a xs ih =>
-      by_cases ha : a = 0 <;>
-        simpa [positiveEntries, job, double, ha, Computability.decode_encodeNat, two_mul,
-          bitEncode_eq_flatMap, List.flatMap_map, BinaryNatEncoding.bitEncode_nat] using ih
-  have eq (xs : List ℕ) : squares (bitEncode xs) = bitEncode (xs.map (· ^ 2)) := by
-    rw [eSquares, bitEncode_eq_flatMap]
-    simp only [List.flatMap_map, square, Computability.decode_encodeNat,
-      BinaryNatEncoding.bitEncode_nat, pow_two]
-  let sumWord := Partition.reduceToSubsetSum ∘ id
-  have hsum : IsPolyTime (fun s => firstFrame (sumWord s)) :=
-    Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
-  have esum (xs : List ℕ) : firstFrame (sumWord (bitEncode xs)) = encodeNat xs.sum := by
-    simp [sumWord, Partition.reduceToSubsetSum, Cslib.Complexity.Karp.encodeSS]
-  have hQ := hSquares.comp hsum
-  have hS2 := polyEncodeMul hsum hsum
-  have hK := polyEncodeAdd (polyEncodeMul (polyConst (encodeNat (m - 1))) hS2)
-    (polyEncodeAdd hQ hQ)
-  have hpad := repeat_words (m - 2) ((polyPack hsum hsum).comp polyDelimit)
-  have hbody := polyAppend hpad hJobs
-  let result := fun s => delimit (encodeNat m) ++
-    (delimit (((List.replicate (m - 2)
-      (delimit (delimit (firstFrame (sumWord s)) ++ firstFrame (sumWord s)))).flatten) ++ jobs s) ++
-      encodeNat ((m - 1) * (decodeNat (firstFrame (sumWord s))) ^ 2 +
-        (decodeNat (firstFrame (sumWord (squares s)))) +
-          (decodeNat (firstFrame (sumWord (squares s))))))
-  have hresult : IsPolyTime result := by
-    simpa only [result, Function.comp_def, Computability.decode_encodeNat, pow_two,
-      Nat.add_assoc] using polyPack (polyConst (encodeNat m)) (polyPack hbody hK)
-  refine ⟨_, polyIte (hsum.comp polyIsEmpty) (polyConst (bitEncode (m, ([] : List (ℕ × ℕ)), 1)))
-    hresult, fun xs => ?_⟩
-  have hz : (encodeNat xs.sum).isEmpty = true ↔ xs.sum = 0 := by
-    rw [List.isEmpty_iff, ← List.length_eq_zero_iff, BinaryNatEncoding.length_encodeNat,
-      Nat.size_eq_zero]
-  simp only [Function.comp_apply, esum, hz, eq, ej, result, target]
-  split
-  · rfl
-  · have hq := positiveEntries_squares xs
-    simp only [Computability.decode_encodeNat, hq]
-    simp only [lengths, List.map_append, List.map_replicate, List.map_map, Function.comp_def,
-      code_product, BinaryNatEncoding.bitEncode_nat, bitEncode_eq_flatMap, List.flatMap_def,
-      List.map_append, List.map_replicate, List.map_map, List.flatten_append, two_mul,
-      Nat.add_assoc]
+private theorem target_machine (m : ℕ) : PolyRaw (target m) := by
+  -- The decoded sum still needs a canonical binary encoding for the raw map.
+  have hsum : PolyRaw (fun xs : List ℕ => xs.sum) := by
+    obtain ⟨_, hf, ef⟩ := Decoded.Readable.input.sum
+    obtain ⟨_, hc, ec⟩ := polyCanonical_nat
+    exact ⟨_, hf.comp hc, fun xs => ec _ _ (ef _ xs (bitDecode_bitEncode xs))⟩
+  have hpad (s : ℕ) : List.replicate (m - 2) s = (List.range (m - 2)).map (fun _ => s) := by
+    simp
+  unfold target lengths positiveEntries
+  simp only [hpad, pow_two, ne_eq, decide_not]
+  fun_prop
 
 /-- **SAT reduces to PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed
 number `m ≥ 2` of processors (`Pm|pmtn|Σw_iC_i`).** The reduction is polynomial-time and preserves
