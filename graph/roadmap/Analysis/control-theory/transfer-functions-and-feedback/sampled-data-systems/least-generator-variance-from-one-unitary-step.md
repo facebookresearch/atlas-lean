@@ -17,12 +17,20 @@ $$ |\widehat\mu_f(k)|\le\tfrac12 k^2\big(\pi^2/3-v(f)\big).$$
 ## Depends on
 
 - [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
-- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the exponential $e^{-iA}$ and the domain $D(A)$ of a self-adjoint operator on an arbitrary Hilbert space.
 
 ## Proof depends on
 
+- [The spectral law at a unit vector of any self-adjoint logarithm of a unitary wraps onto the angle law of the unitary](wrapping-the-spectral-law-of-a-unitary-logarithm.md)
+- [Every self-adjoint logarithm of a unitary has variance at a unit vector at least the least mean squared circular distance of the angle law](lower-bound-for-the-variance-of-a-unitary-logarithm.md)
+- [At a minimizing center $c$, the logarithm of a unitary with angles lifted into $[c-\pi,c+\pi)$ attains the least variance, with no angle mass at the cut and lifted mean $c$](lifted-logarithm-attains-the-least-variance.md)
+- [The self-adjoint logarithms of a unitary with least variance at a unit vector are a lifted logarithm on the cyclic space of the vector and any logarithm on its complement](all-least-variance-logarithms-of-a-unitary.md)
+- [Variance range of a self-adjoint operator, and the value $\pi^2$ of the least worst-case variance among logarithms of a unitary with full spectrum](variance-range-and-minimax-for-unitary-logarithms.md)
+- [Averaging the mean squared circular distance of a probability measure on the circle over all centers gives $\pi^2/3$](average-circular-variance-over-centers.md)
+- [The Fourier coefficients of a probability measure on the circle are bounded by its deficit of least mean squared circular distance below $\pi^2/3$](fourier-coefficients-bounded-by-the-circular-variance-deficit.md)
+- [A unit vector has least angle variance $\pi^2/3$ for a unitary exactly when its orbit under the unitary is orthonormal, and such vectors need not exist when the spectrum is the whole circle](unit-vectors-of-largest-least-angle-variance.md)
+- [Probability measures on the circle approach least mean squared circular distance $\pi^2/3$ exactly when they converge weakly to the uniform measure](sequences-approaching-the-largest-least-angle-variance.md)
 - [Continuous integral representation of CFC coefficients](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/normal-operator-coefficient-measures/normal-cfccoefficient-measure-represents.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Fourier coefficients of a measure on the circle](../../../harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md)
@@ -30,17 +38,10 @@ $$ |\widehat\mu_f(k)|\le\tfrac12 k^2\big(\pi^2/3-v(f)\big).$$
 
 ## Expansion
 
-A good expansion links:
+- Settle the nine lemma pages linked first under `## Proof depends on`; they are own results whose derivations are given with the change that adds them.
+- Check the variance convention against [Teschl, *Mathematical Methods in Quantum Mechanics*][teschl2014mathematical], §2.1, (2.5)–(2.6), printed p. 64, and the sign convention $e^{-itA}$ against §5.1, Theorem 5.1(i), printed pp. 145–146.
 
-- a page showing that the spectral law at $f$ of any self-adjoint $A$ with $e^{-iA}=U$ wraps onto $\mu_f$ on the circle, by comparing [Fourier coefficients of measures on the circle](../../../harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-measures-on-the-circle/fourier-coeff-measure.md), through the [measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md);
-- a page for the lower bound $V_A(f)\ge\min_c\int d(\theta,c)^2\,d\mu_f$, with variance as the squared centered norm (Teschl, §2.1, (2.5)–(2.6), for expectation and variance);
-- a page showing that the lifted logarithm $B_c=L_c(U)$ is a bounded generator attaining the bound at a minimizing center, with no atom of $\mu_f$ at the cut and lifted mean $c$;
-- a page for the description of all minimizing generators through the cyclic space $C_f$ and its complement;
-- a page for the variance range of a fixed generator and the first minimax value $\pi^2$, attained exactly by the bounded generators of spectral diameter $2\pi$;
-- a page for the average of the centered angle variance over centers, which gives $v(f)\le\pi^2/3$, using [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md);
-- a page for the Fourier-coefficient bound on $|\widehat\mu_f(k)|$ in terms of the deficit $\pi^2/3-v(f)$;
-- a page identifying the states with $v(f)=\pi^2/3$ as those with $\{U^jf\}$ orthonormal, with an example where none exists;
-- a page for the criterion for sequences approaching $\pi^2/3$, by weak convergence to the uniform measure, using [Fejér's theorem](../../../harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md).
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76
 
 ## Sources
 
