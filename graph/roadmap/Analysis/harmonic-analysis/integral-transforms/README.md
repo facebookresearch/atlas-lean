@@ -22,3 +22,4 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Mellin transform of a positive scaled Gaussian](has-mellin-exp-neg-mul-sq.md)
 - [Power series for a tilted Gaussian Mellin transform](has-sum-gaussian-laplace-mellin.md)
 - [Lipschitz Radon](exists-set-lipschitz-radon.md)
+- [Inversion of the Abel transform](inversion-of-the-abel-transform.md)

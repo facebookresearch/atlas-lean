@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/inversion-of-the-abel-transform.md"}], "id": "af_d0dcf7400c6cafc937cd49db", "object": [{"location": {"declaration": "MetaMathlibExt.abelTransform_inversion", "module": "MathlibExt.Analysis.IntegralTransform.AbelInversion"}}]}
