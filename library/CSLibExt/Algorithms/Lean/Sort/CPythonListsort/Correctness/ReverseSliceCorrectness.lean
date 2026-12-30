@@ -47,78 +47,48 @@ theorem size_reverseRange {α} (xs : Array α) (start stop : Nat)
   simp [reverseRangeEntries]
   omega
 
+private theorem getElem?_reverseRange_parts {α} {xs : Array α} {start stop k : Nat}
+    (hstart : start ≤ stop) (hstop : stop ≤ xs.size) :
+    (reverseRangeEntries xs start stop)[k]? =
+      if k < stop then
+        if k < start then (xs.extract 0 start)[k]?
+        else (xs.extract start stop).reverse[k - start]?
+      else (xs.extract stop xs.size)[k - stop]? := by
+  rw [reverseRangeEntries, Array.getElem?_append, Array.getElem?_append,
+    Array.size_append, Array.size_reverse, Array.size_extract_of_le (hstart.trans hstop),
+    Nat.sub_zero, Array.size_extract_of_le hstop, Nat.add_sub_of_le hstart]
+
 theorem getElem?_reverseRange_before {α} (xs : Array α) (start stop k : Nat)
     (hstart : start ≤ stop) (hstop : stop ≤ xs.size) (hk : k < start) :
     (reverseRangeEntries xs start stop)[k]? = xs[k]? := by
-  have hstartSize : start ≤ xs.size := hstart.trans hstop
-  have hprefixSize : (xs.extract 0 start).size = start := by
-    simp
-    omega
-  have hmiddleSize : (xs.extract start stop).size = stop - start := by
-    simp
-    omega
-  have hleftSize :
-      (xs.extract 0 start ++ (xs.extract start stop).reverse).size = stop := by
-    simp [hprefixSize, hmiddleSize]
-    omega
-  rw [reverseRangeEntries, Array.getElem?_append, hleftSize,
-    if_pos (hk.trans_le hstart), Array.getElem?_append, hprefixSize,
-    if_pos hk,
-    Array.getElem?_extract]
-  rw [if_pos (by simpa [hstartSize] using hk)]
-  simp
+  rw [getElem?_reverseRange_parts hstart hstop, ite_eq_left (hk.trans_le hstart),
+    ite_eq_left hk, Array.getElem?_extract, min_eq_left (hstart.trans hstop),
+    Nat.sub_zero, ite_eq_left hk, Nat.zero_add]
 
 theorem getElem?_reverseRange_inside {α} (xs : Array α) (start stop k : Nat)
     (hstart : start ≤ stop) (hstop : stop ≤ xs.size)
     (hklo : start ≤ k) (hkhi : k < stop) :
     (reverseRangeEntries xs start stop)[k]? = xs[start + stop - 1 - k]? := by
-  have hstartSize : start ≤ xs.size := hstart.trans hstop
-  have hprefixSize : (xs.extract 0 start).size = start := by
-    simp
-    omega
-  have hmiddleSize : (xs.extract start stop).size = stop - start := by
-    simp
-    omega
-  have hleftSize :
-      (xs.extract 0 start ++ (xs.extract start stop).reverse).size = stop := by
-    simp [hprefixSize, hmiddleSize]
-    omega
   have hoff : k - start < (xs.extract start stop).size := by
-    simp [hmiddleSize]
+    rw [Array.size_extract_of_le hstop]
     omega
-  rw [reverseRangeEntries, Array.getElem?_append, hleftSize, if_pos hkhi,
-    Array.getElem?_append, hprefixSize, if_neg (not_lt_of_ge hklo),
-    Array.getElem?_reverse hoff, Array.getElem?_extract]
-  rw [min_eq_left hstop, hmiddleSize]
+  rw [getElem?_reverseRange_parts hstart hstop, ite_eq_left hkhi,
+    ite_eq_right (not_lt_of_ge hklo), Array.getElem?_reverse hoff,
+    Array.getElem?_extract, min_eq_left hstop, Array.size_extract_of_le hstop]
   have hreverseIndex : stop - start - 1 - (k - start) < stop - start := by
     omega
-  rw [if_pos hreverseIndex]
+  rw [ite_eq_left hreverseIndex]
   congr 1
   omega
 
 theorem getElem?_reverseRange_after {α} (xs : Array α) (start stop k : Nat)
     (hstart : start ≤ stop) (hstop : stop ≤ xs.size) (hk : stop ≤ k) :
     (reverseRangeEntries xs start stop)[k]? = xs[k]? := by
-  have hstartSize : start ≤ xs.size := hstart.trans hstop
-  have hprefixSize : (xs.extract 0 start).size = start := by
-    simp
-    omega
-  have hmiddleSize : (xs.extract start stop).size = stop - start := by
-    simp
-    omega
-  have hleftSize :
-      (xs.extract 0 start ++ (xs.extract start stop).reverse).size = stop := by
-    simp [hprefixSize, hmiddleSize]
-    omega
-  rw [reverseRangeEntries, Array.getElem?_append, hleftSize,
-    if_neg (not_lt_of_ge hk), Array.getElem?_extract]
-  simp only [min_self]
-  have hkIndex : stop + (k - stop) = k := Nat.add_sub_of_le hk
-  by_cases hkSize : k < xs.size
-  · have hoff : k - stop < xs.size - stop := by omega
-    rw [if_pos hoff, hkIndex]
-  · have hoff : ¬k - stop < xs.size - stop := by omega
-    rw [if_neg hoff, Array.getElem?_eq_none (Nat.le_of_not_gt hkSize)]
+  rw [getElem?_reverseRange_parts hstart hstop, ite_eq_right (not_lt_of_ge hk),
+    Array.getElem?_extract, min_self, Nat.add_sub_of_le hk]
+  split
+  · rfl
+  · exact (Array.getElem?_eq_none (by omega)).symm
 
 /-- Reversing a valid range twice is the identity. -/
 theorem reverseRange_involutive {α} (xs : Array α) (start stop : Nat)
@@ -202,27 +172,30 @@ private def ReverseRangeLoopInvariant {α}
       if i ≤ k ∧ k ≤ j then original[k]?
       else (ReverseRangeSpec.reverseRangeEntries original start stop)[k]?
 
+private theorem ReverseRangeLoopInvariant.mirror {α}
+    {original current : Array α} {start stop i j : Nat}
+    (hinv : ReverseRangeLoopInvariant original current start stop i j)
+    (hstart : start < stop) (hstop : stop ≤ original.size) ⦃k l : Nat⦄
+    (hk : i ≤ k ∧ k ≤ j) (hmirror : k + l = i + j) :
+    current[k]? = (ReverseRangeSpec.reverseRangeEntries original start stop)[l]? := by
+  rcases hinv with ⟨_, histart, _, _, hjstop, hsum, hpoint⟩
+  rw [hpoint, ite_eq_left hk, ReverseRangeSpec.getElem?_reverseRange_inside
+    original start stop l hstart.le hstop (by omega) (by omega)]
+  congr 1
+  omega
+
 private theorem ReverseRangeLoopInvariant.terminal {α}
     {original current : Array α} {start stop i j : Nat}
     (hstart : start < stop) (hstop : stop ≤ original.size)
     (hinv : ReverseRangeLoopInvariant original current start stop i j)
     (hterminal : ¬i < j) :
     current = ReverseRangeSpec.reverseRangeEntries original start stop := by
-  rcases hinv with ⟨hsize, histart, _histop, hjstart, hjstop, hsum, hpoint⟩
   apply Array.ext_getElem?
   intro k
-  rw [hpoint]
-  split
-  · rename_i hinside
-    have hik : i = k := by omega
-    have hjk : j = k := by omega
-    subst i
-    subst j
-    rw [ReverseRangeSpec.getElem?_reverseRange_inside original start stop k
-      hstart.le hstop (by omega) (by omega)]
-    congr 1
-    omega
-  · rfl
+  by_cases hk : i ≤ k ∧ k ≤ j
+  · exact hinv.mirror hstart hstop hk (by omega)
+  · rcases hinv with ⟨_, _, _, _, _, _, hpoint⟩
+    rw [hpoint, ite_eq_right hk]
 
 private theorem ReverseRangeLoopInvariant.swap_shrink {α}
     {original current : Array α} {start stop i j : Nat}
@@ -233,44 +206,24 @@ private theorem ReverseRangeLoopInvariant.swap_shrink {α}
       (current.swap i j (by rcases hinv with ⟨hsize, _, _, _, _hjstop, _⟩; omega)
         (by rcases hinv with ⟨hsize, _, _, _, _hjstop, _⟩; omega))
       start stop (i + 1) (j - 1) := by
+  have hmirror := hinv.mirror hstart hstop
   rcases hinv with ⟨hsize, histart, histop, hjstart, hjstop, hsum, hpoint⟩
   have hi : i < current.size := by omega
   have hj : j < current.size := by omega
-  have hjpos : 0 < j := by omega
   refine ⟨by simp [hsize], by omega, by omega, by omega, by omega, by omega, ?_⟩
   intro k
-  rw [Array.getElem?_swap hi hj]
-  by_cases hkj : k = j
+  rw [Array.getElem?_swap hi hj, ← Array.getElem?_eq_getElem hi,
+    ← Array.getElem?_eq_getElem hj]
+  split
   · subst k
-    rw [if_pos rfl, ← Array.getElem?_eq_getElem hi, hpoint]
-    have hold : i ≤ i ∧ i ≤ j := ⟨le_rfl, hactive.le⟩
-    rw [if_pos hold]
-    have hnew : ¬(i + 1 ≤ j ∧ j ≤ j - 1) := by omega
-    rw [if_neg hnew]
-    symm
-    rw [ReverseRangeSpec.getElem?_reverseRange_inside original start stop j
-      hstart.le hstop (by omega) hjstop]
-    congr 1
-    omega
-  · by_cases hki : k = i
-    · subst k
-      rw [if_neg (by exact Ne.symm (ne_of_lt hactive)), if_pos rfl,
-        ← Array.getElem?_eq_getElem hj, hpoint]
-      have hold : i ≤ j ∧ j ≤ j := ⟨hactive.le, le_rfl⟩
-      rw [if_pos hold]
-      have hnew : ¬(i + 1 ≤ i ∧ i ≤ j - 1) := by omega
-      rw [if_neg hnew]
-      symm
-      rw [ReverseRangeSpec.getElem?_reverseRange_inside original start stop i
-        hstart.le hstop histart (by omega)]
-      congr 1
-      omega
-    · rw [if_neg (Ne.symm hkj), if_neg (Ne.symm hki), hpoint]
-      by_cases hold : i ≤ k ∧ k ≤ j
-      · have hnew : i + 1 ≤ k ∧ k ≤ j - 1 := by omega
-        rw [if_pos hold, if_pos hnew]
-      · have hnew : ¬(i + 1 ≤ k ∧ k ≤ j - 1) := by omega
-        rw [if_neg hold, if_neg hnew]
+    rw [ite_eq_right (by omega)]
+    exact hmirror ⟨le_rfl, hactive.le⟩ rfl
+  split
+  · subst k
+    rw [ite_eq_right (by omega)]
+    exact hmirror ⟨hactive.le, le_rfl⟩ (Nat.add_comm j i)
+  have hinside : (i ≤ k ∧ k ≤ j) ↔ (i + 1 ≤ k ∧ k ≤ j - 1) := by omega
+  simp only [hpoint, hinside]
 
 private theorem reverseSliceLoop_correct_of_invariant
     (fuel : Nat) (original current : Array (SortSliceEntry κ ν))
