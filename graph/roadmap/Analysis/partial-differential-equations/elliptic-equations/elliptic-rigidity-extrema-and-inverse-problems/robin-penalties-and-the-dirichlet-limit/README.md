@@ -17,6 +17,8 @@ Here $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of $-\Delta$ with zero tra
 - [Successive constrained minima for mixed Laplacian eigenvalues](successive-constrained-minima-for-mixed-laplacian-eigenvalues.md)
 - [Maximum energy on the first mixed Laplacian eigenfunction span](maximum-energy-on-the-first-mixed-laplacian-eigenfunction-span.md)
 - [A common subsequence for the first Robin modes](common-subsequence-for-the-first-robin-modes.md)
+- [Mixed energy on the span of orthonormal eigenfunctions](mixed-energy-on-the-span-of-orthonormal-eigenfunctions.md)
+- [Lower semicontinuity of the Dirichlet energy along linear combinations](lower-semicontinuity-of-the-energy-along-linear-combinations.md)
 - [Dirichlet energy on the span of the limiting modes](dirichlet-energy-on-the-span-of-the-limiting-modes.md)
 
 ## Related topics

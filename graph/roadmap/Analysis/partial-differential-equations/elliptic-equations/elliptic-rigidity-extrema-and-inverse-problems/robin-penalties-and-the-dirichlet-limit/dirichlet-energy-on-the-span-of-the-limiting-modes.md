@@ -36,6 +36,8 @@ where $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of $-\Delta$ with zero tr
 
 ## Proof depends on
 
+- [Mixed energy on the span of orthonormal eigenfunctions](mixed-energy-on-the-span-of-orthonormal-eigenfunctions.md), the diagonalization of the mixed form, repeated eigenvalues included
+- [Lower semicontinuity of the Dirichlet energy along linear combinations](lower-semicontinuity-of-the-energy-along-linear-combinations.md)
 - [Mixed Laplacian eigenvalues by trial spaces](mixed-laplacian-eigenvalues-by-trial-spaces.md)
 - [Bounded operators preserve weak convergence](../../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-apply-of-forall-tendsto.md)
 - [Weak lower semicontinuity of the norm](../../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md)
@@ -49,7 +51,7 @@ where $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of $-\Delta$ with zero tr
 
 ## Expansion
 
-Separate diagonalization of the mixed form, including repeated eigenvalues, from lower semicontinuity for linear combinations. Include the sharpness statement for the entire limiting trial space, not only estimates on individual modes.
+The diagonalization of the mixed form, including repeated eigenvalues, and the lower semicontinuity for linear combinations have pages of their own, listed above; the sharpness for the entire limiting trial space follows from the trial-space characterization. No further steps need pages.
 
 ## Sources
 
