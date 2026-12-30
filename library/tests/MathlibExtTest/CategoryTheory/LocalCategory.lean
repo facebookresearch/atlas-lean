@@ -18,8 +18,9 @@ import Mathlib.CategoryTheory.Limits.Types.Products
 The category of types is a well-pointed local category in which every type is separated and the
 one-element type is generic; isomorphisms are dense and closed in a local category, and every arrow
 is closed when all units are isomorphisms; the terminal object is discrete; an object whose unit is
-an isomorphism is separated; a category whose pullback functors have right adjoints is weakly
-locally cartesian closed. The tests use only the public unfolding lemmas of the definitions.
+an isomorphism is separated; a category with finite limits whose pullback functors have right
+adjoints is weakly locally cartesian closed. The tests use only the public unfolding lemmas of the
+definitions.
 -/
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.LocalCategory
@@ -54,8 +55,8 @@ example [HasFiniteLimits C] [IsLocal C] [∀ X : C, IsIso (unit X)] {B A : C} (f
   (isClosed_iff f).2 (IsPullback.of_vert_isIso
     ⟨(Adjunction.ofIsLeftAdjoint (globalSections C)).unit.naturality f⟩)
 
-/-- If every pullback functor has a right adjoint, the category is weakly locally cartesian
-closed. -/
+/-- If every pullback functor of a category with finite limits has a right adjoint, the category is
+weakly locally cartesian closed. -/
 example [HasFiniteLimits C] (h : ∀ {J I : C} (u : J ⟶ I), (Over.pullback u).IsLeftAdjoint) :
     IsWeaklyLocallyCartesianClosed C :=
   (isWeaklyLocallyCartesianClosed_iff C).2 fun _ _ _ b u =>
