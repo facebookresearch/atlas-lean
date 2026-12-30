@@ -127,21 +127,17 @@ theorem valueAt_pow {f : ℂ⟦X⟧} {x : ℂ} (hf : AbsConv f x) (m : ℕ) :
   | zero => simpa using valueAt_one x
   | succ m ih => rw [pow_succ, valueAt_mul (hf.pow m) hf, ih, pow_succ]
 
-private theorem AbsConv.neg {f : ℂ⟦X⟧} {x : ℂ} (hf : AbsConv f x) : AbsConv (-f) x := by
-  simpa [AbsConv] using hf
-
-private theorem valueAt_neg (f : ℂ⟦X⟧) (x : ℂ) : valueAt (-f) x = -valueAt f x := by
-  simp [valueAt, tsum_neg]
-
 /-- The difference of two absolutely convergent series converges absolutely. -/
 theorem AbsConv.sub {f g : ℂ⟦X⟧} {x : ℂ} (hf : AbsConv f x) (hg : AbsConv g x) :
     AbsConv (f - g) x := by
-  rw [sub_eq_add_neg]; exact hf.add hg.neg
+  rw [sub_eq_add_neg]; exact hf.add (by simpa [AbsConv] using hg)
 
 /-- The value of a difference is the difference of the values. -/
 theorem valueAt_sub {f g : ℂ⟦X⟧} {x : ℂ} (hf : AbsConv f x) (hg : AbsConv g x) :
     valueAt (f - g) x = valueAt f x - valueAt g x := by
-  rw [sub_eq_add_neg, valueAt_add hf hg.neg, valueAt_neg, sub_eq_add_neg]
+  unfold valueAt
+  rw [← hf.summable.tsum_sub hg.summable]
+  simp only [map_sub, sub_mul]
 
 /-- Absolute convergence at `x` gives absolute convergence at each `z` with `|z| ≤ |x|`. -/
 theorem AbsConv.of_norm_le {f : ℂ⟦X⟧} {x z : ℂ} (hf : AbsConv f x) (h : ‖z‖ ≤ ‖x‖) :
@@ -149,13 +145,6 @@ theorem AbsConv.of_norm_le {f : ℂ⟦X⟧} {x z : ℂ} (hf : AbsConv f x) (h : 
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) hf
   rw [norm_mul, norm_mul, norm_pow, norm_pow]
   gcongr
-
-private theorem absConv_rescale_iff {f : ℂ⟦X⟧} {c x : ℂ} :
-    AbsConv (PowerSeries.rescale c f) x ↔ AbsConv f (c * x) := by
-  unfold AbsConv
-  simp only [PowerSeries.coeff_rescale, mul_pow]
-  refine summable_congr fun n => ?_
-  congr 1; ring
 
 private theorem valueAt_rescale (f : ℂ⟦X⟧) (c x : ℂ) :
     valueAt (PowerSeries.rescale c f) x = valueAt f (c * x) := by
@@ -236,131 +225,76 @@ theorem CoeffBound.add {f g : ℂ⟦X⟧} {M M' q : ℝ} {k l : ℕ} (hq : 0 ≤
 
 private theorem summable_succ_pow_mul_geometric (k : ℕ) {t : ℝ} (ht0 : 0 ≤ t) (ht : t < 1) :
     Summable fun n : ℕ => ((n : ℝ) + 1) ^ k * t ^ n := by
-  have h := summable_pow_mul_geometric_of_norm_lt_one k
-    (show ‖t‖ < 1 by rwa [Real.norm_of_nonneg ht0])
-  rcases eq_or_lt_of_le ht0 with h0 | h0
-  · refine summable_of_ne_finset_zero (s := {0}) fun n hn => ?_
-    rw [← h0, zero_pow (by simpa using hn), mul_zero]
-  · have h2 := ((summable_nat_add_iff 1).mpr h).mul_left t⁻¹
-    refine h2.congr fun n => ?_
-    push_cast
-    rw [pow_succ]
-    field_simp
+  refine (summable_sum (s := range (k + 1)) fun j _ => (summable_pow_mul_geometric_of_norm_lt_one j
+    (r := t) (by rwa [Real.norm_of_nonneg ht0])).mul_left (k.choose j : ℝ)).congr fun n => ?_
+  simp only [add_pow, sum_mul, one_pow, mul_one]
+  exact sum_congr rfl fun j _ => by ring
+
+/-- If the coefficients of `f` satisfy `|fₙ| ≤ M (n + 1)ᵏ qⁿ` and `|x| ≤ R`, then
+`|fₙ xⁿ| ≤ M (n + 1)ᵏ (q R)ⁿ`. -/
+private theorem CoeffBound.norm_term_le {f : ℂ⟦X⟧} {M q R : ℝ} {k : ℕ} (hf : CoeffBound f M k q)
+    {x : ℂ} (hx : ‖x‖ ≤ R) (n : ℕ) :
+    ‖PowerSeries.coeff n f * x ^ n‖ ≤ M * (((n : ℝ) + 1) ^ k * (q * R) ^ n) := by
+  rw [norm_mul, norm_pow, mul_pow]
+  exact (mul_le_mul (hf n) (pow_le_pow_left₀ (norm_nonneg x) hx n) (by positivity)
+    ((norm_nonneg _).trans (hf n))).trans_eq (by ring)
 
 /-- A coefficient bound gives absolute convergence for `q |x| < 1`. -/
 theorem CoeffBound.absConv {f : ℂ⟦X⟧} {M q : ℝ} {k : ℕ} (hq : 0 ≤ q) (hf : CoeffBound f M k q)
-    {x : ℂ} (hx : q * ‖x‖ < 1) : AbsConv f x := by
-  have h := (summable_succ_pow_mul_geometric k (mul_nonneg hq (norm_nonneg x)) hx).mul_left M
-  refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_) h
-  rw [norm_mul, norm_pow, mul_pow]
-  calc ‖PowerSeries.coeff n f‖ * ‖x‖ ^ n ≤ (M * ((n : ℝ) + 1) ^ k * q ^ n) * ‖x‖ ^ n := by
-        gcongr; exact hf n
-    _ = _ := by ring
+    {x : ℂ} (hx : q * ‖x‖ < 1) : AbsConv f x :=
+  .of_nonneg_of_le (fun _ => norm_nonneg _) (hf.norm_term_le le_rfl)
+    ((summable_succ_pow_mul_geometric k (mul_nonneg hq (norm_nonneg x)) hx).mul_left M)
 
 /-! ### The binomial series `(1 - X)^{-a}` -/
 
-/-- The coefficient of `Xⁿ` in `(1 - X)^{-a}`. -/
-private noncomputable def binCoeff (a : ℝ) (n : ℕ) : ℝ := ∏ i ∈ range n, (a + i) / (i + 1)
+/-- The recurrence `bₙ₊₁ = bₙ (a + n) / (n + 1)` for `bₙ = a (a + 1) ⋯ (a + n - 1) / n!`. -/
+private theorem multichoose_succ (a : ℝ) (n : ℕ) :
+    Ring.multichoose a (n + 1) = Ring.multichoose a n * ((a + n) / (n + 1)) := by
+  have h0 := Ring.factorial_nsmul_multichoose_eq_ascPochhammer a n
+  have h1 := Ring.factorial_nsmul_multichoose_eq_ascPochhammer a (n + 1)
+  rw [Polynomial.ascPochhammer_smeval_eq_eval, nsmul_eq_mul] at h0 h1
+  rw [ascPochhammer_succ_eval, ← h0, Nat.factorial_succ] at h1
+  push_cast at h1
+  field_simp
+  exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr n.factorial_ne_zero) (by linear_combination h1)
 
-private theorem binCoeff_zero (a : ℝ) : binCoeff a 0 = 1 := by simp [binCoeff]
-
-private theorem binCoeff_succ (a : ℝ) (n : ℕ) :
-    binCoeff a (n + 1) = binCoeff a n * ((a + n) / (n + 1)) := by
-  rw [binCoeff, prod_range_succ, binCoeff]
-
-private theorem binCoeff_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < binCoeff a n := by
-  refine prod_pos fun i _ => ?_
-  positivity
-
-private theorem choose_neg_eq_binCoeff (a : ℝ) (n : ℕ) :
-    Ring.choose (-a) n = (-1) ^ n * binCoeff a n := by
+private theorem multichoose_pos {a : ℝ} (ha : 0 < a) (n : ℕ) : 0 < Ring.multichoose a n := by
   induction n with
-  | zero => simp [binCoeff_zero]
+  | zero => simp
+  | succ n ih => rw [multichoose_succ]; positivity
+
+private theorem multichoose_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : 0 ≤ Ring.multichoose a n := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [multichoose_succ]; positivity
+
+private theorem multichoose_half_le_one (n : ℕ) : Ring.multichoose (1 / 2 : ℝ) n ≤ 1 := by
+  induction n with
+  | zero => simp
   | succ n ih =>
-    have hc : ((n : ℝ) + 1) * Ring.choose (-a) (n + 1) = Ring.choose (-a) n * (-a - n) := by
-      simpa [Nat.choose_succ_self_right, nsmul_eq_mul, Nat.cast_add] using
-        Ring.choose_smul_choose (-a) (Nat.le_succ n)
-    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-    apply mul_left_cancel₀ hn
-    rw [hc, ih, binCoeff_succ]
-    field_simp
-    ring
+    rw [multichoose_succ]
+    exact (mul_le_of_le_one_right (multichoose_nonneg (by norm_num) n)
+      ((div_le_one (by positivity)).mpr (by linarith))).trans ih
 
-/-- The series `(1 - X)^{-a}`. -/
-private noncomputable def binSeries (a : ℝ) : ℂ⟦X⟧ :=
-  PowerSeries.mk fun n => (binCoeff a n : ℂ)
-
-private theorem coeff_binSeries (a : ℝ) (n : ℕ) :
-    PowerSeries.coeff n (binSeries a) = (binCoeff a n : ℂ) := by
-  rw [binSeries, PowerSeries.coeff_mk]
-
-private theorem binSeries_eq_rescale (a : ℝ) :
-    binSeries a = PowerSeries.rescale (-1 : ℂ) (PowerSeries.binomialSeries ℂ (-a)) := by
-  ext n
-  rw [coeff_binSeries, PowerSeries.coeff_rescale, PowerSeries.binomialSeries_coeff,
-    choose_neg_eq_binCoeff, Complex.real_smul]
-  push_cast
-  rw [mul_one, ← mul_assoc, ← mul_pow]
-  simp
-
-private theorem binSeries_add (a b : ℝ) : binSeries (a + b) = binSeries a * binSeries b := by
-  rw [binSeries_eq_rescale, binSeries_eq_rescale, binSeries_eq_rescale, neg_add,
-    PowerSeries.binomialSeries_add, map_mul]
-
-private theorem binSeries_zero : binSeries 0 = 1 := by
-  rw [binSeries_eq_rescale, neg_zero, PowerSeries.binomialSeries_zero, map_one]
-
-private theorem binSeries_neg_one : binSeries (-1) = 1 - PowerSeries.X := by
-  have h := PowerSeries.binomialSeries_nat (R := ℝ) (A := ℂ) 1
-  rw [Nat.cast_one, pow_one] at h
-  rw [binSeries_eq_rescale, neg_neg, h, map_add, map_one, PowerSeries.rescale_X]
-  simp [sub_eq_add_neg]
-
-private theorem binSeries_natCast_mul (a : ℝ) (m : ℕ) : binSeries (m * a) = binSeries a ^ m := by
-  induction m with
-  | zero => simp [binSeries_zero]
-  | succ m ih => rw [pow_succ, ← ih, ← binSeries_add]; push_cast; ring_nf
-
-private theorem binSeries_mul_neg (a : ℝ) : binSeries a * binSeries (-a) = 1 := by
-  rw [← binSeries_add, add_neg_cancel, binSeries_zero]
-
-private theorem binSeries_half_sq : binSeries (1 / 2) ^ 2 * (1 - PowerSeries.X) = 1 := by
-  rw [← binSeries_neg_one, ← binSeries_natCast_mul, ← binSeries_add]
-  norm_num [binSeries_zero]
-
-private theorem binomialSeries_apply_neg (a : ℝ) (w : ℂ) (n : ℕ) :
-    (binomialSeries ℂ (-(a : ℂ)) n fun _ => -w) = PowerSeries.coeff n (binSeries a) * w ^ n := by
-  rw [binomialSeries_apply, List.ofFn_const, List.prod_replicate, coeff_binSeries,
-    ← Complex.ofReal_neg, ← Complex.ofReal_choose, choose_neg_eq_binCoeff, smul_eq_mul, neg_pow w]
-  push_cast
+/-- The coefficient of `Xⁿ` in `(1 - cX)^{-a}` is `cⁿ a (a + 1) ⋯ (a + n - 1) / n!`. -/
+private theorem coeff_rescale_binomialSeries_neg (a : ℝ) (c : ℂ) (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.rescale (-c) (PowerSeries.binomialSeries ℂ (-a))) =
+      c ^ n * ((Ring.multichoose a n : ℝ) : ℂ) := by
+  rw [PowerSeries.coeff_rescale, PowerSeries.binomialSeries_coeff, Ring.choose_neg', neg_pow c]
   have : ((-1 : ℂ) ^ n) * (-1) ^ n = 1 := by rw [← mul_pow]; simp
-  linear_combination (binCoeff a n : ℂ) * w ^ n * this
+  simp only [Units.smul_def, Int.coe_negOnePow_natCast, zsmul_eq_mul, Complex.real_smul]
+  push_cast
+  linear_combination c ^ n * ((Ring.multichoose a n : ℝ) : ℂ) * this
 
-private theorem hasSum_binSeries (a : ℝ) {w : ℂ} (hw : ‖w‖ < 1) :
-    HasSum (fun n => PowerSeries.coeff n (binSeries a) * w ^ n) ((1 - w) ^ (-(a : ℂ))) := by
-  have h := (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := -(a : ℂ))).hasSum
-    (y := -w) (by
-      rw [mem_eball_zero_iff, ← ofReal_norm, norm_neg]
-      exact ENNReal.ofReal_lt_one.mpr hw)
-  rw [zero_add, ← sub_eq_add_neg] at h
-  refine h.congr_fun fun n => (binomialSeries_apply_neg a w n).symm
-
-private theorem absConv_binSeries (a : ℝ) {w : ℂ} (hw : ‖w‖ < 1) : AbsConv (binSeries a) w := by
-  have h := (binomialSeries ℂ (-(a : ℂ))).summable_norm_apply (x := -w) (by
-    refine Metric.eball_subset_eball
-      (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := -(a : ℂ))).r_le ?_
-    rw [mem_eball_zero_iff, ← ofReal_norm, norm_neg]
-    exact ENNReal.ofReal_lt_one.mpr hw)
-  exact h.congr fun n => by rw [binomialSeries_apply_neg]
-
-private theorem valueAt_binSeries (a : ℝ) {w : ℂ} (hw : ‖w‖ < 1) :
-    valueAt (binSeries a) w = (1 - w) ^ (-(a : ℂ)) :=
-  (hasSum_binSeries a hw).tsum_eq
-
-private theorem binCoeff_half_le_one (n : ℕ) : binCoeff (1 / 2) n ≤ 1 := by
-  refine prod_le_one₀ (fun i _ => by positivity) fun i _ => ?_
-  rw [div_le_one (by positivity)]
-  linarith
+/-- The `n`-th term of the power series `(1 + cX)^r` at `x` is that of Mathlib's formal multilinear
+series `binomialSeries` at `c x`. -/
+private theorem coeff_rescale_binomialSeries_mul_pow (r : ℝ) (c x : ℂ) (n : ℕ) :
+    PowerSeries.coeff n (PowerSeries.rescale c (PowerSeries.binomialSeries ℂ r)) * x ^ n =
+      binomialSeries ℂ (r : ℂ) n fun _ => c * x := by
+  rw [PowerSeries.coeff_rescale, PowerSeries.binomialSeries_coeff, binomialSeries_apply,
+    List.ofFn_const, List.prod_replicate, ← Complex.ofReal_choose, mul_pow, Complex.real_smul,
+    smul_eq_mul]
+  ring
 
 /-- `(1 + X)^r` to the power `m` is `(1 + X)^{mr}`. -/
 theorem binomialSeries_pow {R A : Type*} [CommRing R] [BinomialRing R] [CommRing A] [Algebra R A]
@@ -370,36 +304,32 @@ theorem binomialSeries_pow {R A : Type*} [CommRing R] [BinomialRing R] [CommRing
   | zero => simp
   | succ m ih => rw [pow_succ, ih, ← PowerSeries.binomialSeries_add, Nat.cast_succ, add_one_mul]
 
-private theorem rescale_binSeries (a : ℝ) (c : ℂ) : PowerSeries.rescale c (binSeries a) =
-    PowerSeries.rescale (-c) (PowerSeries.binomialSeries ℂ (-a)) := by
-  rw [binSeries_eq_rescale, PowerSeries.rescale_rescale, neg_one_mul]
-
 /-- `(1 + cX)^r` converges absolutely for `|cx| < 1`. -/
 theorem absConv_rescale_binomialSeries (r : ℝ) {c x : ℂ} (h : ‖c * x‖ < 1) :
     AbsConv (PowerSeries.rescale c (PowerSeries.binomialSeries ℂ r)) x := by
-  have e := rescale_binSeries (-r) (-c)
-  rw [neg_neg, neg_neg] at e
-  rw [← e, absConv_rescale_iff]
-  exact absConv_binSeries _ (by rwa [neg_mul, norm_neg])
+  refine ((binomialSeries ℂ (r : ℂ)).summable_norm_apply (x := c * x) ?_).congr fun n => by
+    rw [coeff_rescale_binomialSeries_mul_pow]
+  refine Metric.eball_subset_eball binomialSeries_radius_ge_one ?_
+  rwa [mem_eball_zero_iff, ← ofReal_norm, ENNReal.ofReal_lt_one]
 
 /-- The value of `(1 + cX)^r` at `x` is the principal power `(1 + cx)^r` for `|cx| < 1`. -/
 theorem valueAt_rescale_binomialSeries (r : ℝ) {c x : ℂ} (h : ‖c * x‖ < 1) :
     valueAt (PowerSeries.rescale c (PowerSeries.binomialSeries ℂ r)) x = (1 + c * x) ^ (r : ℂ) := by
-  have e := rescale_binSeries (-r) (-c)
-  rw [neg_neg, neg_neg] at e
-  rw [← e, valueAt_rescale, valueAt_binSeries _ (by rwa [neg_mul, norm_neg])]
-  push_cast
-  rw [neg_neg, neg_mul, sub_neg_eq_add]
+  have hs := (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := (r : ℂ))).hasSum (y := c * x)
+    (by rwa [mem_eball_zero_iff, ← ofReal_norm, ENNReal.ofReal_lt_one])
+  rw [zero_add] at hs
+  simpa only [valueAt, coeff_rescale_binomialSeries_mul_pow] using hs.tsum_eq
 
 /-- The square of `(1 - cX)^{-1/2}` is inverse to `1 - cX`. -/
 theorem rescale_binomialSeries_neg_half_sq (c : ℂ) :
     PowerSeries.rescale (-c) (PowerSeries.binomialSeries ℂ (-(1 / 2) : ℝ)) ^ 2 *
       ((1 - Polynomial.C c * Polynomial.X : ℂ[X]) : ℂ⟦X⟧) = 1 := by
-  have h := congrArg (PowerSeries.rescale c) binSeries_half_sq
-  rw [map_mul, map_pow, map_sub, map_one, PowerSeries.rescale_X, rescale_binSeries] at h
-  rw [← h]
-  push_cast
-  rfl
+  have h : ((1 - Polynomial.C c * Polynomial.X : ℂ[X]) : ℂ⟦X⟧) =
+      PowerSeries.rescale (-c) (PowerSeries.binomialSeries ℂ ((1 : ℕ) : ℝ)) := by
+    rw [PowerSeries.binomialSeries_nat]
+    simp [PowerSeries.rescale_X, sub_eq_add_neg]
+  rw [h, ← map_pow, binomialSeries_pow, ← map_mul, ← PowerSeries.binomialSeries_add]
+  norm_num
 
 /-- A series with constant term `1` and square `1` is `1`. -/
 theorem eq_one_of_sq_eq_one {f : ℂ⟦X⟧} (h : f ^ 2 = 1) (h0 : PowerSeries.constantCoeff f = 1) :
@@ -411,261 +341,187 @@ theorem eq_one_of_sq_eq_one {f : ℂ⟦X⟧} (h : f ^ 2 = 1) (h0 : PowerSeries.c
 
 /-! ### Asymptotics of the binomial coefficients -/
 
-private theorem abs_log_sub_mul_log_le {a : ℝ} (ha : 0 < a) {n : ℕ} (hn : 1 ≤ n) :
-    |Real.log (1 + a / n) - a * Real.log (1 + 1 / n)| ≤ (a + a ^ 2) / 2 / (n : ℝ) ^ 2 := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have key : ∀ t : ℝ, 0 ≤ t → t - t ^ 2 / 2 ≤ Real.log (1 + t) ∧ Real.log (1 + t) ≤ t := by
-    intro t ht
-    constructor
-    · refine le_trans ?_ (Real.le_log_one_add_of_nonneg ht)
-      rw [le_div_iff₀ (by linarith)]
-      nlinarith [pow_nonneg ht 3]
-    · have := Real.log_le_sub_one_of_pos (show 0 < 1 + t by linarith)
-      linarith
-  obtain ⟨h1, h2⟩ := key (a / n) (by positivity)
-  obtain ⟨h3, h4⟩ := key (1 / n) (by positivity)
-  have e1 : (a / n) ^ 2 / 2 = a ^ 2 / 2 / (n : ℝ) ^ 2 := by field_simp
-  have e2 : a * ((1 / n) ^ 2 / 2) = a / 2 / (n : ℝ) ^ 2 := by field_simp
-  have e3 : a * (1 / n) = a / n := by ring
-  have h5 := mul_le_mul_of_nonneg_left h3 ha.le
-  have h6 := mul_le_mul_of_nonneg_left h4 ha.le
-  have p1 : 0 ≤ a ^ 2 / 2 / (n : ℝ) ^ 2 := by positivity
-  have p2 : 0 ≤ a / 2 / (n : ℝ) ^ 2 := by positivity
-  have e4 : (a + a ^ 2) / 2 / (n : ℝ) ^ 2 = a / 2 / (n : ℝ) ^ 2 + a ^ 2 / 2 / (n : ℝ) ^ 2 := by ring
-  rw [mul_sub, e2, e3] at h5
-  rw [e3] at h6
-  rw [e1] at h1
-  rw [abs_le, e4]
-  constructor <;> linarith
+/-- `|log (1 + t) - t| ≤ t² / 2` for `t ≥ 0`. -/
+private theorem abs_log_one_add_sub_le {t : ℝ} (ht : 0 ≤ t) :
+    |Real.log (1 + t) - t| ≤ t ^ 2 / 2 := by
+  have h1 := Real.log_le_sub_one_of_pos (show 0 < 1 + t by linarith)
+  have h2 : t - t ^ 2 / 2 ≤ 2 * t / (t + 2) := by
+    rw [le_div_iff₀ (by linarith)]
+    nlinarith [pow_nonneg ht 3]
+  have h3 := Real.le_log_one_add_of_nonneg ht
+  rw [abs_le]
+  constructor <;> nlinarith
 
-private theorem exists_binCoeff_asymptotic {a : ℝ} (ha : 0 < a) :
+private theorem exists_multichoose_asymptotic {a : ℝ} (ha : 0 < a) :
     ∃ L > 0, ∃ K ≥ 0, ∀ n : ℕ, 1 ≤ n →
-      |binCoeff a n - L * (n : ℝ) ^ (a - 1)| ≤ K * (n : ℝ) ^ (a - 1) / n := by
-  set C := (a + a ^ 2) / 2 with hC
+      |Ring.multichoose a n - L * (n : ℝ) ^ (a - 1)| ≤ K * (n : ℝ) ^ (a - 1) / n := by
+  set C := a + a ^ 2 with hC
   have hC0 : 0 < C := by positivity
-  let v : ℕ → ℝ := fun n => Real.log (binCoeff a (n + 1)) - (a - 1) * Real.log ((n : ℝ) + 1)
-  have hstep : ∀ n, |v (n + 1) - v n| ≤ C / ((n : ℝ) + 1) ^ 2 := by
+  let v : ℕ → ℝ := fun n =>
+    Real.log (Ring.multichoose a (n + 1)) - (a - 1) * Real.log ((n : ℝ) + 1)
+  let g : ℕ → ℝ := fun n => C / ((n : ℝ) + 1)
+  have hg : ∀ n, 0 ≤ g n := fun n => by positivity
+  have hstep : ∀ n, |v (n + 1) - v n| ≤ g n - g (n + 1) := by
     intro n
-    have h := abs_log_sub_mul_log_le ha (n := n + 1) (by omega)
-    push_cast at h
-    have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have e : v (n + 1) - v n =
-        Real.log (1 + a / ((n : ℝ) + 1)) - a * Real.log (1 + 1 / ((n : ℝ) + 1)) := by
-      have h1 : 1 + a / ((n : ℝ) + 1) = (a + ((n : ℝ) + 1)) / ((n : ℝ) + 1) := by field_simp; ring
-      have h2 : 1 + 1 / ((n : ℝ) + 1) = ((n : ℝ) + 1 + 1) / ((n : ℝ) + 1) := by field_simp
+    have hm : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hl : ∀ c > 0, Real.log (1 + c / ((n : ℝ) + 1)) =
+        Real.log (c + (n + 1)) - Real.log ((n : ℝ) + 1) := fun c hc => by
+      rw [← Real.log_div (by positivity) hm.ne', add_div, div_self hm.ne', add_comm]
+    have h1 := abs_le.mp (abs_log_one_add_sub_le (t := a / ((n : ℝ) + 1)) (by positivity))
+    have h2 := abs_le.mp (abs_log_one_add_sub_le (t := 1 / ((n : ℝ) + 1)) (by positivity))
+    rw [hl a ha] at h1
+    rw [hl 1 one_pos] at h2
+    have e : v (n + 1) - v n = (Real.log (a + (n + 1)) - Real.log ((n : ℝ) + 1)) -
+        a * (Real.log (1 + (n + 1)) - Real.log ((n : ℝ) + 1)) := by
       simp only [v]
-      rw [binCoeff_succ a (n + 1), Real.log_mul (binCoeff_pos ha _).ne' (by positivity), h1, h2,
-        Real.log_div (by positivity) (by positivity), Real.log_div (by positivity) (by positivity)]
+      rw [multichoose_succ a (n + 1), Real.log_mul (multichoose_pos ha _).ne' (by positivity)]
       push_cast
-      rw [Real.log_div (by positivity) (by positivity)]
+      rw [Real.log_div (by positivity) (by positivity), add_comm (1 : ℝ)]
       ring
-    rw [e]
-    exact h
-  have hsq : ∀ n : ℕ, C / ((n : ℝ) + 1) ^ 2 ≤
-      2 * C / ((n : ℝ) + 1) - 2 * C / ((n : ℝ) + 1 + 1) := by
-    intro n
-    have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    rw [div_sub_div _ _ hn.ne' (by positivity), div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [mul_pos hC0 hn, mul_nonneg hC0.le (n.cast_nonneg (α := ℝ)),
-      mul_nonneg (mul_nonneg hC0.le (n.cast_nonneg (α := ℝ))) hn.le]
-  let lo : ℕ → ℝ := fun n => v n - 2 * C / ((n : ℝ) + 1)
-  let hi : ℕ → ℝ := fun n => v n + 2 * C / ((n : ℝ) + 1)
-  have hlo : Monotone lo := by
-    refine monotone_nat_of_le_succ fun n => ?_
-    have h1 := (abs_le.mp (hstep n)).1
-    have h2 := hsq n
-    simp only [lo]
-    push_cast
-    linarith
-  have hhi : Antitone hi := by
-    refine antitone_nat_of_succ_le fun n => ?_
-    have h1 := (abs_le.mp (hstep n)).2
-    have h2 := hsq n
-    simp only [hi]
-    push_cast
-    linarith
-  have hle : lo ≤ hi := by
-    intro n
-    simp only [lo, hi]
-    have : 0 ≤ 2 * C / ((n : ℝ) + 1) := by positivity
-    linarith
-  have hV := hlo.ciSup_mem_iInter_Icc_of_antitone hhi hle
-  set V := ⨆ n, lo n
+    have hb : (a / ((n : ℝ) + 1)) ^ 2 / 2 + a * ((1 / ((n : ℝ) + 1)) ^ 2 / 2) ≤
+        g n - g (n + 1) := by
+      simp only [g]
+      push_cast
+      have e2 : (a / ((n : ℝ) + 1)) ^ 2 / 2 + a * ((1 / ((n : ℝ) + 1)) ^ 2 / 2) =
+          C / (2 * ((n : ℝ) + 1) ^ 2) := by rw [hC]; field_simp; ring
+      rw [e2, div_sub_div _ _ hm.ne' (by positivity),
+        div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_pos hC0 hm, mul_pos (mul_pos hC0 hm) hm,
+        mul_nonneg (mul_pos hC0 hm).le (n.cast_nonneg (α := ℝ))]
+    have e3 : a * (1 / ((n : ℝ) + 1)) = a / ((n : ℝ) + 1) := by ring
+    have h3 := mul_le_mul_of_nonneg_left h2.1 ha.le
+    have h4 := mul_le_mul_of_nonneg_left h2.2 ha.le
+    rw [e, abs_le]
+    constructor <;> linarith
+  have hlo : Monotone (v - g) := monotone_nat_of_le_succ fun n => by
+    linarith [(abs_le.mp (hstep n)).1, Pi.sub_apply v g n, Pi.sub_apply v g (n + 1)]
+  have hhi : Antitone (v + g) := antitone_nat_of_succ_le fun n => by
+    linarith [(abs_le.mp (hstep n)).2, Pi.add_apply v g n, Pi.add_apply v g (n + 1)]
+  have hV := hlo.ciSup_mem_iInter_Icc_of_antitone hhi fun n => by
+    linarith [hg n, Pi.sub_apply v g n, Pi.add_apply v g n]
+  set V := ⨆ n, (v - g) n
   rw [Set.mem_iInter] at hV
-  refine ⟨Real.exp V, Real.exp_pos _, Real.exp V * (2 * C * Real.exp (2 * C)), by positivity, ?_⟩
+  refine ⟨Real.exp V, Real.exp_pos _, Real.exp V * (C * Real.exp C), by positivity, ?_⟩
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have hn : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   obtain ⟨h1, h2⟩ := hV k
-  simp only [lo, hi] at h1 h2
+  rw [Pi.sub_apply] at h1
+  rw [Pi.add_apply] at h2
   set t := v k - V with ht
-  have ht1 : |t| ≤ 2 * C / ((k : ℝ) + 1) := by rw [abs_le]; constructor <;> linarith
-  have ht2 : |t| ≤ 2 * C := ht1.trans (by
-    rw [div_le_iff₀ hn]; nlinarith [mul_nonneg hC0.le (k.cast_nonneg (α := ℝ))])
-  have e1 : binCoeff a (k + 1) = Real.exp V * Real.exp t * ((k : ℝ) + 1) ^ (a - 1) := by
-    rw [← Real.exp_add, ht, add_sub_cancel, Real.rpow_def_of_pos hn, ← Real.exp_add]
-    simp only [v]
-    rw [show Real.log (binCoeff a (k + 1)) - (a - 1) * Real.log ((k : ℝ) + 1) +
-      Real.log ((k : ℝ) + 1) * (a - 1) = Real.log (binCoeff a (k + 1)) by ring,
-      Real.exp_log (binCoeff_pos ha _)]
-  have e2 : |Real.exp t - 1| ≤ 2 * C / ((k : ℝ) + 1) * Real.exp (2 * C) := by
-    have h3 : |Real.exp t - 1| ≤ |t| * Real.exp |t| := by
-      have h4 := Real.add_one_le_exp t
-      have h5 := Real.add_one_le_exp (-t)
-      rcases le_total 0 t with h | h
-      · rw [abs_of_nonneg h, abs_of_nonneg (by linarith)]
-        have h6 : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
-        nlinarith [Real.exp_pos t]
-      · have h7 : Real.exp t ≤ 1 := Real.exp_le_one_iff.mpr h
-        rw [abs_of_nonpos h, abs_of_nonpos (by linarith)]
-        have h8 : 1 ≤ Real.exp (-t) := Real.one_le_exp (by linarith)
-        nlinarith
-    refine h3.trans (mul_le_mul ht1 (Real.exp_le_exp.mpr ht2) (Real.exp_pos _).le (by positivity))
+  have ht1 : |t| ≤ C / ((k : ℝ) + 1) := by
+    rw [abs_le]; constructor <;> linarith [show g k = C / ((k : ℝ) + 1) from rfl]
+  have ht2 : |t| ≤ C := ht1.trans (div_le_self hC0.le (by linarith [k.cast_nonneg (α := ℝ)]))
+  have e1 : Ring.multichoose a (k + 1) = Real.exp V * Real.exp t * ((k : ℝ) + 1) ^ (a - 1) := by
+    rw [← Real.exp_add, ht, add_sub_cancel, Real.rpow_def_of_pos hn, ← Real.exp_add, mul_comm,
+      sub_add_cancel, Real.exp_log (multichoose_pos ha _)]
+  have e2 : |Real.exp t - 1| ≤ C / ((k : ℝ) + 1) * Real.exp C := by
+    have h3 : ‖((Real.exp t - 1 : ℝ) : ℂ)‖ ≤ |t| * Real.exp |t| := by
+      simpa using Complex.norm_exp_sub_sum_le_norm_mul_exp t 1
+    rw [Complex.norm_real] at h3
+    exact h3.trans (by gcongr)
   push_cast
   rw [e1, show Real.exp V * Real.exp t * ((k : ℝ) + 1) ^ (a - 1) - Real.exp V *
     ((k : ℝ) + 1) ^ (a - 1) = Real.exp V * ((k : ℝ) + 1) ^ (a - 1) * (Real.exp t - 1) by ring,
     abs_mul, abs_of_pos (by positivity)]
-  calc Real.exp V * ((k : ℝ) + 1) ^ (a - 1) * |Real.exp t - 1|
-      ≤ Real.exp V * ((k : ℝ) + 1) ^ (a - 1) * (2 * C / ((k : ℝ) + 1) * Real.exp (2 * C)) := by
-        gcongr
-    _ = _ := by ring
+  exact (mul_le_mul_of_nonneg_left e2 (by positivity)).trans_eq (by ring)
 
 /-! ### Transfer of the singular factor to the coefficients -/
 
-private theorem binCoeff_succ_sub (a : ℝ) (n : ℕ) :
-    binCoeff a (n + 1) - binCoeff a n = binCoeff (a - 1) (n + 1) := by
-  induction n with
-  | zero => simp [binCoeff]
-  | succ n ih =>
-    have h : binCoeff a (n + 1) = binCoeff (a - 1) (n + 1) + binCoeff a n := by linarith
-    have hn : (n : ℝ) + 1 ≠ 0 := by positivity
-    have hn' : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
-    have e1 := binCoeff_succ a n
-    rw [binCoeff_succ (a - 1) (n + 1), binCoeff_succ a (n + 1), ← ih, e1]
-    push_cast
-    field_simp
-    ring
-
-private theorem binCoeff_nonneg {a : ℝ} (ha : 0 ≤ a) (n : ℕ) : 0 ≤ binCoeff a n :=
-  prod_nonneg fun i _ => by positivity
-
-private theorem binCoeff_mono {a : ℝ} (ha : 1 ≤ a) : Monotone (binCoeff a) := by
-  refine monotone_nat_of_le_succ fun n => ?_
-  have h := binCoeff_succ_sub a n
-  have := binCoeff_nonneg (a := a - 1) (by linarith) (n + 1)
+private theorem multichoose_succ_sub (a : ℝ) (n : ℕ) :
+    Ring.multichoose a (n + 1) - Ring.multichoose a n = Ring.multichoose (a - 1) (n + 1) := by
+  have h := Ring.multichoose_succ_succ (a - 1) n
+  rw [sub_add_cancel] at h
   linarith
 
-private theorem binCoeff_sub_one_le {a : ℝ} (ha : 1 < a) {n : ℕ} (hn : 1 ≤ n) :
-    binCoeff (a - 1) n ≤ (a - 1) / n * binCoeff a n := by
-  have key : ∀ m : ℕ, binCoeff (a - 1) m * (a - 1 + m) = binCoeff a m * (a - 1) := by
-    intro m
-    induction m with
-    | zero => simp [binCoeff]
-    | succ m ih =>
-      have hm : (m : ℝ) + 1 ≠ 0 := by positivity
-      rw [binCoeff_succ, binCoeff_succ]
-      push_cast
-      field_simp
-      linear_combination (a + m) * ih
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 := key n
-  have h2 := binCoeff_nonneg (a := a - 1) (by linarith) n
-  rw [div_mul_eq_mul_div, le_div_iff₀ hn']
-  nlinarith
+private theorem multichoose_mono {a : ℝ} (ha : 1 ≤ a) : Monotone (Ring.multichoose a) :=
+  monotone_nat_of_le_succ fun n => by
+    linarith [multichoose_succ_sub a n, multichoose_nonneg (sub_nonneg.mpr ha) (n + 1)]
 
-private theorem abs_binCoeff_sub_le {a : ℝ} (ha : 2 ≤ a) {n k : ℕ} (hk : k ≤ n) (hn : 1 ≤ n) :
-    |binCoeff a (n - k) - binCoeff a n| ≤ a * k / n * binCoeff a n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h1 : ∀ j, j ≤ n → binCoeff a n - binCoeff a (n - j) ≤ j * binCoeff (a - 1) n := by
+private theorem multichoose_sub_one_le {a : ℝ} (ha : 1 ≤ a) {n : ℕ} (hn : 1 ≤ n) :
+    Ring.multichoose (a - 1) n ≤ (a - 1) / n * Ring.multichoose a n := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have h : Ring.multichoose (a - 1) (m + 1) = (a - 1) / (m + 1 : ℕ) * Ring.multichoose a m := by
+    rw [← multichoose_succ_sub, multichoose_succ]; push_cast; field_simp; ring
+  rw [h]
+  exact mul_le_mul_of_nonneg_left (multichoose_mono ha m.le_succ)
+    (div_nonneg (sub_nonneg.mpr ha) (Nat.cast_nonneg _))
+
+private theorem abs_multichoose_sub_le {a : ℝ} (ha : 2 ≤ a) {n k : ℕ} (hk : k ≤ n) (hn : 1 ≤ n) :
+    |Ring.multichoose a (n - k) - Ring.multichoose a n| ≤ a * k / n * Ring.multichoose a n := by
+  have h1 : ∀ j, j ≤ n →
+      Ring.multichoose a n - Ring.multichoose a (n - j) ≤ j * Ring.multichoose (a - 1) n := by
     intro j
     induction j with
     | zero => simp
     | succ j ih =>
       intro hj
       have h2 := ih (by omega)
-      have h3 := binCoeff_succ_sub a (n - (j + 1))
+      have h3 := multichoose_succ_sub a (n - (j + 1))
       rw [show n - (j + 1) + 1 = n - j by omega] at h3
-      have h4 : binCoeff (a - 1) (n - j) ≤ binCoeff (a - 1) n :=
-        binCoeff_mono (by linarith) (Nat.sub_le _ _)
+      have h4 := multichoose_mono (a := a - 1) (by linarith) (Nat.sub_le n j)
       push_cast
       linarith
-  have h5 : binCoeff a (n - k) ≤ binCoeff a n := binCoeff_mono (by linarith) (Nat.sub_le _ _)
+  have h5 := multichoose_mono (a := a) (by linarith) (Nat.sub_le n k)
+  have h6 := multichoose_sub_one_le (a := a) (by linarith) hn
+  have h7 := multichoose_nonneg (a := a) (by linarith) n
   rw [abs_sub_comm, abs_of_nonneg (by linarith)]
-  refine (h1 k hk).trans ?_
-  have h6 := binCoeff_sub_one_le (a := a) (by linarith) hn
-  have h7 := binCoeff_nonneg (a := a) (by linarith) n
-  have hk0 : (0 : ℝ) ≤ k := k.cast_nonneg
-  calc (k : ℝ) * binCoeff (a - 1) n ≤ k * ((a - 1) / n * binCoeff a n) := by gcongr
-    _ ≤ k * (a / n * binCoeff a n) := by gcongr; linarith
+  calc _ ≤ k * ((a - 1) / n * Ring.multichoose a n) := (h1 k hk).trans (by gcongr)
+    _ ≤ k * (a / n * Ring.multichoose a n) := by gcongr; linarith
     _ = _ := by ring
 
-private theorem norm_coeff_mul_binSeries_sub_le {h : ℂ⟦X⟧} {a S : ℝ} (ha : 2 ≤ a)
-    (hs : Summable fun k : ℕ => (k : ℝ) * ‖PowerSeries.coeff k h‖)
-    (hS : ∑' k : ℕ, (k : ℝ) * ‖PowerSeries.coeff k h‖ ≤ S) {n : ℕ} (hn : 1 ≤ n) :
-    ‖PowerSeries.coeff n (h * binSeries a) - valueAt h 1 * (binCoeff a n : ℂ)‖ ≤
-      a * S / n * binCoeff a n := by
+/-- If `a ≥ 2`, `n ≥ 1` and `k |hₖ| ≤ uₖ` for a summable `u`, then the coefficient of `Xⁿ` in
+`h (1 - X)^{-a}` differs from `h(1) bₙ`, where `bₙ` is that of `(1 - X)^{-a}`, by at most
+`a (∑ₖ uₖ) bₙ / n`. -/
+private theorem norm_coeff_mul_binomialSeries_sub_le {h : ℂ⟦X⟧} {a : ℝ} (ha : 2 ≤ a) {u : ℕ → ℝ}
+    (hu : Summable u) (hhu : ∀ k : ℕ, (k : ℝ) * ‖PowerSeries.coeff k h‖ ≤ u k) {n : ℕ}
+    (hn : 1 ≤ n) :
+    ‖PowerSeries.coeff n (h * PowerSeries.rescale (-1) (PowerSeries.binomialSeries ℂ (-a))) -
+      valueAt h 1 * ((Ring.multichoose a n : ℝ) : ℂ)‖ ≤
+        a * (∑' k, u k) / n * Ring.multichoose a n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hbn := binCoeff_nonneg (a := a) (by linarith) n
-  have hs1 : Summable fun k => ‖PowerSeries.coeff k h‖ := by
-    rw [← summable_nat_add_iff 1] at hs ⊢
-    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_) hs
-    push_cast
-    nlinarith [norm_nonneg (PowerSeries.coeff (k + 1) h), k.cast_nonneg (α := ℝ)]
-  let f : ℕ → ℂ := fun k => if k ≤ n then PowerSeries.coeff k h * (binCoeff a (n - k) : ℂ) else 0
-  have hf : PowerSeries.coeff n (h * binSeries a) = ∑' k, f k := by
-    rw [PowerSeries.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-      tsum_eq_sum (s := range (n + 1))]
-    · refine sum_congr rfl fun k hk => ?_
-      simp only [f, coeff_binSeries]
-      rw [ite_eq_left (by rw [mem_range] at hk; omega)]
-    · intro k hk
-      simp only [f]
-      rw [ite_eq_right (by rw [mem_range] at hk; omega)]
-  have hfs : Summable f := summable_of_ne_finset_zero (s := range (n + 1)) fun k hk => by
-    simp only [f]; rw [ite_eq_right (by rw [mem_range] at hk; omega)]
-  have hev : valueAt h 1 * (binCoeff a n : ℂ) =
-      ∑' k, PowerSeries.coeff k h * (binCoeff a n : ℂ) := by
-    rw [tsum_mul_right]; simp [valueAt]
-  have hgs : Summable fun k => PowerSeries.coeff k h * (binCoeff a n : ℂ) :=
-    (Summable.of_norm hs1).mul_right _
-  rw [hf, hev, ← hfs.tsum_sub hgs]
-  have hb : ∀ k, ‖f k - PowerSeries.coeff k h * (binCoeff a n : ℂ)‖ ≤
-      a / n * binCoeff a n * ((k : ℝ) * ‖PowerSeries.coeff k h‖) := by
-    intro k
-    by_cases hk : k ≤ n
-    · simp only [f, ite_eq_left hk]
-      rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-      calc ‖PowerSeries.coeff k h‖ * |binCoeff a (n - k) - binCoeff a n|
-          ≤ ‖PowerSeries.coeff k h‖ * (a * k / n * binCoeff a n) := by
-            gcongr; exact abs_binCoeff_sub_le ha hk hn
-        _ = _ := by ring
-    · simp only [f, ite_eq_right hk]
-      rw [zero_sub, norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg hbn]
-      have h1 : (1 : ℝ) ≤ a / n * k := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hn']
-        have : (n : ℝ) ≤ k := by exact_mod_cast (by omega : n ≤ k)
-        nlinarith
-      calc ‖PowerSeries.coeff k h‖ * binCoeff a n
-          = 1 * (‖PowerSeries.coeff k h‖ * binCoeff a n) := by ring
-        _ ≤ (a / n * k) * (‖PowerSeries.coeff k h‖ * binCoeff a n) := by gcongr
-        _ = _ := by ring
-  refine (tsum_of_norm_bounded (hs.mul_left _).hasSum hb).trans ?_
-  rw [tsum_mul_left]
-  calc a / n * binCoeff a n * ∑' k : ℕ, (k : ℝ) * ‖PowerSeries.coeff k h‖
-      ≤ a / n * binCoeff a n * S := by gcongr
-    _ = _ := by ring
+  have hbn := multichoose_nonneg (a := a) (by linarith) n
+  have hs : Summable fun k => PowerSeries.coeff k h :=
+    .of_norm_bounded_eventually_nat hu <| (eventually_ge_atTop 1).mono fun k hk =>
+      (le_mul_of_one_le_left (norm_nonneg _) (by exact_mod_cast hk)).trans (hhu k)
+  let f : ℕ → ℂ := fun k =>
+    if k ≤ n then PowerSeries.coeff k h * ((Ring.multichoose a (n - k) : ℝ) : ℂ) else 0
+  have hf : HasSum f (PowerSeries.coeff n
+      (h * PowerSeries.rescale (-1) (PowerSeries.binomialSeries ℂ (-a)))) := by
+    rw [PowerSeries.coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    rw [sum_congr rfl (g := f) fun k hk => ?_]
+    · exact hasSum_sum_of_ne_finset_zero fun k hk => ite_eq_right (by rw [mem_range] at hk; omega)
+    · rw [coeff_rescale_binomialSeries_neg, one_pow, one_mul]
+      exact (ite_eq_left (by rw [mem_range] at hk; omega)).symm
+  have hg : HasSum (fun k => PowerSeries.coeff k h * ((Ring.multichoose a n : ℝ) : ℂ))
+      (valueAt h 1 * ((Ring.multichoose a n : ℝ) : ℂ)) := by
+    simpa [valueAt] using hs.hasSum.mul_right ((Ring.multichoose a n : ℝ) : ℂ)
+  rw [← (hf.sub hg).tsum_eq]
+  refine (tsum_of_norm_bounded (hu.hasSum.mul_left (a / n * Ring.multichoose a n))
+    fun k => ?_).trans_eq (by ring)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hhu k) (by positivity))
+  by_cases hk : k ≤ n
+  · simp only [f, ite_eq_left hk]
+    rw [← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+    exact (mul_le_mul_of_nonneg_left (abs_multichoose_sub_le ha hk hn)
+      (norm_nonneg _)).trans_eq (by ring)
+  · simp only [f, ite_eq_right hk]
+    rw [zero_sub, norm_neg, norm_mul, Complex.norm_real, Real.norm_of_nonneg hbn]
+    have h1 : (1 : ℝ) ≤ a / n * k := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hn']
+      nlinarith [show (n : ℝ) ≤ k by exact_mod_cast (not_le.mp hk).le]
+    exact (le_mul_of_one_le_left (by positivity) h1).trans_eq (by ring)
 
 /-! ### Inverse square roots of polynomials -/
 
-private theorem coeffBound_rescale_binSeries {z : ℂ} {R : ℝ} (hR : 0 < R) (hz : R ≤ ‖z‖) :
-    CoeffBound (PowerSeries.rescale z⁻¹ (binSeries (1 / 2))) 1 0 R⁻¹ := by
+private theorem coeffBound_rescale_binomialSeries {z : ℂ} {R : ℝ} (hR : 0 < R) (hz : R ≤ ‖z‖) :
+    CoeffBound (PowerSeries.rescale (-z⁻¹) (PowerSeries.binomialSeries ℂ (-(1 / 2) : ℝ))) 1 0
+      R⁻¹ := by
   intro n
-  rw [PowerSeries.coeff_rescale, coeff_binSeries, norm_mul, norm_pow, norm_inv, Complex.norm_real,
-    Real.norm_of_nonneg (binCoeff_nonneg (by norm_num) n), pow_zero, mul_one, one_mul]
-  calc ‖z‖⁻¹ ^ n * binCoeff (1 / 2) n ≤ R⁻¹ ^ n * 1 :=
-        mul_le_mul (by gcongr) (binCoeff_half_le_one n) (binCoeff_nonneg (by norm_num) n)
-          (by positivity)
-    _ = _ := mul_one _
+  have h := multichoose_nonneg (a := 1 / 2) (by norm_num) n
+  rw [coeff_rescale_binomialSeries_neg, norm_mul, norm_pow, norm_inv, Complex.norm_real,
+    Real.norm_of_nonneg h, pow_zero, mul_one, one_mul]
+  exact (mul_le_of_le_one_right (by positivity) (multichoose_half_le_one n)).trans (by gcongr)
 
 /-- A root `z ≠ 0` of `F ≠ 0` gives `F = (1 - X / z) G` with `deg G + 1 = deg F`. -/
 theorem exists_eq_one_sub_mul {F : ℂ[X]} {z : ℂ} (hz : F.IsRoot z) (hz0 : z ≠ 0) (hF : F ≠ 0) :
@@ -710,17 +566,15 @@ theorem exists_inv_sqrt {R : ℝ} (hR : 0 < R) {F : ℂ[X]} (h0 : F.eval 0 = 1)
       rw [hfac, Polynomial.eval_mul] at this
       simpa using this) (fun w hw => hroot w (by rw [hfac, Polynomial.eval_mul, hw, mul_zero]))
       (by omega)
-    refine ⟨p * PowerSeries.rescale z⁻¹ (binSeries (1 / 2)), ?_, ?_, ?_⟩
-    · have h2 := rescale_binomialSeries_neg_half_sq z⁻¹
-      rw [← rescale_binSeries] at h2
-      rw [hfac, Polynomial.coe_mul]
-      linear_combination (PowerSeries.rescale z⁻¹ (binSeries (1 / 2)) ^ 2 *
-        ((1 - Polynomial.C z⁻¹ * Polynomial.X : ℂ[X]) : ℂ⟦X⟧)) * hp1 + h2
+    refine ⟨p * PowerSeries.rescale (-z⁻¹) (PowerSeries.binomialSeries ℂ (-(1 / 2) : ℝ)),
+      ?_, ?_, ?_⟩
+    · rw [hfac, mul_comm _ G, Polynomial.coe_mul, mul_pow, mul_mul_mul_comm, hp1, one_mul]
+      exact rescale_binomialSeries_neg_half_sq z⁻¹
     · rw [map_mul, hp2, one_mul, ← PowerSeries.coeff_zero_eq_constantCoeff_apply,
-        PowerSeries.coeff_rescale, coeff_binSeries, binCoeff_zero]
+        coeff_rescale_binomialSeries_neg]
       simp
     · have := hp3.mul (by positivity) zero_le_one zero_le_one
-        (coeffBound_rescale_binSeries hR (hroot z hz))
+        (coeffBound_rescale_binomialSeries hR (hroot z hz))
       simpa using this
 
 /-! ### Lipschitz bound inside the disc of convergence -/
@@ -755,19 +609,13 @@ private theorem CoeffBound.lipschitz {f : ℂ⟦X⟧} {M q R : ℝ} {k : ℕ} (h
   · rw [← mul_sub, norm_mul]
     have h1 := norm_pow_sub_pow_mul_le hx hz n
     rw [← le_div_iff₀ hR] at h1
-    calc ‖PowerSeries.coeff n f‖ * ‖x ^ n - z ^ n‖
-        ≤ (M * ((n : ℝ) + 1) ^ k * q ^ n) * (n * R ^ n * ‖x - z‖ / R) := by
-          gcongr; exact hf n
-      _ ≤ (M * ((n : ℝ) + 1) ^ k * q ^ n) * (((n : ℝ) + 1) * R ^ n * ‖x - z‖ / R) := by
+    refine (mul_le_mul (hf n) h1 (norm_nonneg _) ((norm_nonneg _).trans (hf n))).trans ?_
+    calc _ ≤ (M * ((n : ℝ) + 1) ^ k * q ^ n) * (((n : ℝ) + 1) * R ^ n * ‖x - z‖ / R) := by
           gcongr; linarith
       _ = _ := by rw [mul_pow, pow_succ]; ring
   · rw [tsum_mul_left]; ring
 
 /-! ### The singular expansion of a family `H(x) (1 - x / ρ)^{-a}` -/
-
-private theorem rescale_binSeries_mul_neg {ρ : ℂ} (a : ℝ) :
-    PowerSeries.rescale ρ⁻¹ (binSeries a) * PowerSeries.rescale ρ⁻¹ (binSeries (-a)) = 1 := by
-  rw [← map_mul, binSeries_mul_neg, map_one]
 
 /-- Singular expansion and coefficient asymptotics, uniform for `y` near `1`, of a family
 `∑ₙ cₙ(y) xⁿ = H_y(x) (1 - x / ρ(y))^{-a}` with `a ≥ 2`. Here `cₙ` and `ρ` are holomorphic on an
@@ -787,38 +635,25 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
       ∃ K : ℝ, ∀ y ∈ V, ∀ n : ℕ, 1 ≤ n →
         ‖cf n y - c y * (((n : ℝ) ^ (a - 1) : ℝ) : ℂ) * (ρ y)⁻¹ ^ n‖ ≤
           K * ‖c y * (((n : ℝ) ^ (a - 1) : ℝ) : ℂ) * (ρ y)⁻¹ ^ n‖ / n := by
-  simp only [← rescale_binSeries] at hH
   have hρ0 : ∀ y ∈ U, ρ y ≠ 0 := fun y hy h => by
     have := hρre y hy
     rw [h] at this
     simp at this
   -- the regular factor at the singularity
   let κ : ℂ → ℂ := fun y => valueAt (H y) (ρ y)
-  have hHc : ∀ n, ∀ y ∈ U, PowerSeries.coeff n (H y) =
-      ∑ p ∈ antidiagonal n, cf p.1 y * ((ρ y)⁻¹ ^ p.2 * (binCoeff (-a) p.2 : ℂ)) := by
-    intro n y hy
-    have h2 : H y =
-        PowerSeries.mk (fun n => cf n y) * PowerSeries.rescale (ρ y)⁻¹ (binSeries (-a)) := by
-      rw [hH y hy, mul_assoc, rescale_binSeries_mul_neg, mul_one]
-    rw [h2, PowerSeries.coeff_mul]
-    refine sum_congr rfl fun p _ => ?_
-    rw [PowerSeries.coeff_mk, PowerSeries.coeff_rescale, coeff_binSeries]
-  have hκd : DifferentiableOn ℂ κ U := by
-    have hs := (summable_succ_pow_mul_geometric k (mul_nonneg hq hR.le) hqR).mul_left M
-    refine Complex.differentiableOn_tsum_of_summable_norm hs (fun n => ?_) hU fun n y hy => ?_
-    · refine DifferentiableOn.mul ?_ (hρ.pow n)
-      have h3 : DifferentiableOn ℂ (fun y => ∑ p ∈ antidiagonal n,
-          cf p.1 y * ((ρ y)⁻¹ ^ p.2 * (binCoeff (-a) p.2 : ℂ))) U := by
-        refine DifferentiableOn.fun_sum fun p _ => ?_
-        exact (hcf _).mul (((hρ.inv hρ0).pow _).mul (differentiableOn_const _))
-      exact h3.congr fun y hy => hHc n y hy
-    · rw [norm_mul, norm_pow, mul_pow]
-      calc ‖PowerSeries.coeff n (H y)‖ * ‖ρ y‖ ^ n
-          ≤ (M * ((n : ℝ) + 1) ^ k * q ^ n) * R ^ n := by
-            gcongr
-            · exact hHb y hy n
-            · exact hρR y hy
-        _ = _ := by ring
+  have hHd : ∀ n, DifferentiableOn ℂ (fun y => PowerSeries.coeff n (H y)) U := by
+    intro n
+    refine DifferentiableOn.congr (f := fun y => ∑ p ∈ antidiagonal n, cf p.1 y *
+      ((-(ρ y)⁻¹) ^ p.2 * PowerSeries.coeff p.2 (PowerSeries.binomialSeries ℂ a))) ?_ fun y hy => ?_
+    · exact .fun_sum fun p _ => (hcf _).mul (((hρ.inv hρ0).neg.pow _).mul_const _)
+    · have h2 : H y = PowerSeries.mk (fun n => cf n y) *
+          PowerSeries.rescale (-(ρ y)⁻¹) (PowerSeries.binomialSeries ℂ a) := by
+        rw [hH y hy, mul_assoc, ← map_mul, ← PowerSeries.binomialSeries_add, neg_add_cancel,
+          PowerSeries.binomialSeries_zero, map_one, mul_one]
+      simp only [h2, PowerSeries.coeff_mul, PowerSeries.coeff_mk, PowerSeries.coeff_rescale]
+  have hκd : DifferentiableOn ℂ κ U := Complex.differentiableOn_tsum_of_summable_norm
+    ((summable_succ_pow_mul_geometric k (mul_nonneg hq hR.le) hqR).mul_left M)
+    (fun n => (hHd n).mul (hρ.pow n)) hU fun n y hy => (hHb y hy).norm_term_le (hρR y hy) n
   have hκa : AnalyticAt ℂ κ 1 := hκd.analyticAt (hU.mem_nhds h1)
   have hκ1 : κ 1 ≠ 0 := hH0
   -- the neighbourhood
@@ -830,7 +665,7 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
     refine inter_mem (hU.mem_nhds h1) ?_
     have h4 : ContinuousAt (fun y => ‖κ y‖) 1 := hκa.continuousAt.norm
     exact h4.eventually (lt_mem_nhds (by rw [hκ₀]; have := norm_pos_iff.mpr hκ1; linarith))
-  obtain ⟨L, hL, K₁, hK₁, hasy⟩ := exists_binCoeff_asymptotic (a := a) (by linarith)
+  obtain ⟨L, hL, K₁, hK₁, hasy⟩ := exists_multichoose_asymptotic (a := a) (by linarith)
   have hρa : AnalyticAt ℂ ρ 1 := hρ.analyticAt (hU.mem_nhds h1)
   have hslit : ∀ y ∈ U, ρ y ∈ Complex.slitPlane := fun y hy => Or.inl (hρre y hy)
   refine ⟨V, hVU, hVn, fun y => κ y * ρ y ^ (a : ℂ), fun y => κ y * L, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -844,25 +679,26 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
     have hyU := hVU hy
     have hρn : 0 < ‖ρ y‖ := norm_pos_iff.mpr (hρ0 y hyU)
     have hxR : ‖x‖ ≤ R := hx.le.trans (hρR y hyU)
-    have hw : ‖(ρ y)⁻¹ * x‖ < 1 := by
-      rw [norm_mul, norm_inv, inv_mul_lt_iff₀ hρn, mul_one]; exact hx
-    have hval : (∑' n, cf n y * x ^ n) = valueAt (H y) x * (1 - (ρ y)⁻¹ * x) ^ (-(a : ℂ)) := by
+    have hw : ‖-(ρ y)⁻¹ * x‖ < 1 := by
+      rw [norm_mul, norm_neg, norm_inv, inv_mul_lt_iff₀ hρn, mul_one]; exact hx
+    have hval : (∑' n, cf n y * x ^ n) =
+        valueAt (H y) x * (1 + -(ρ y)⁻¹ * x) ^ (-(a : ℂ)) := by
       have h5 : (∑' n, cf n y * x ^ n) = valueAt (PowerSeries.mk fun n => cf n y) x := by
         simp [valueAt]
       rw [h5, hH y hyU, valueAt_mul ((hHb y hyU).absConv hq (lt_of_le_of_lt (by gcongr) hqR))
-        (absConv_rescale_iff.mpr (absConv_binSeries a hw)), valueAt_rescale, valueAt_binSeries a hw]
-    have hw' : 0 < (1 - (ρ y)⁻¹ * x).re := by
-      have h11 := abs_lt.mp ((Complex.abs_re_le_norm ((ρ y)⁻¹ * x)).trans_lt hw)
-      rw [Complex.sub_re, Complex.one_re]
-      linarith [h11.2]
-    have hcp : (1 - (ρ y)⁻¹ * x) ^ (-(a : ℂ)) * (ρ y - x) ^ (a : ℂ) = ρ y ^ (a : ℂ) := by
-      have e : ρ y - x = ρ y * (1 - (ρ y)⁻¹ * x) := by
-        rw [mul_sub, mul_one, mul_inv_cancel_left₀ (hρ0 y hyU)]
+        (absConv_rescale_binomialSeries _ hw), valueAt_rescale_binomialSeries _ hw,
+        Complex.ofReal_neg]
+    have hw' : 0 < (1 + -(ρ y)⁻¹ * x).re := by
+      have h11 := abs_lt.mp ((Complex.abs_re_le_norm (-(ρ y)⁻¹ * x)).trans_lt hw)
+      rw [Complex.add_re, Complex.one_re]
+      linarith [h11.1]
+    have hcp : (1 + -(ρ y)⁻¹ * x) ^ (-(a : ℂ)) * (ρ y - x) ^ (a : ℂ) = ρ y ^ (a : ℂ) := by
+      have e : ρ y - x = ρ y * (1 + -(ρ y)⁻¹ * x) := by
+        rw [mul_add, mul_one, neg_mul, mul_neg, mul_inv_cancel_left₀ (hρ0 y hyU), sub_eq_add_neg]
       have a1 := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl (hρre y hyU)))
       have a2 := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hw'))
-      have h12 : (1 - (ρ y)⁻¹ * x) ^ (a : ℂ) ≠ 0 := by
-        rw [Complex.cpow_ne_zero_iff]
-        exact Or.inl fun h => by rw [h] at hw'; simp at hw'
+      have h12 : (1 + -(ρ y)⁻¹ * x) ^ (a : ℂ) ≠ 0 :=
+        Complex.cpow_ne_zero_iff.mpr (Or.inl fun h => by rw [h] at hw'; simp at hw')
       rw [e, Complex.mul_cpow ⟨by linarith, by linarith⟩, Complex.cpow_neg, mul_left_comm,
         inv_mul_cancel₀ h12, mul_one]
     have hLip := (hHb y hyU).lipschitz hq hM hR hqR hxR (hρR y hyU)
@@ -880,8 +716,8 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
     have h6 : κ₀ < ‖κ y‖ := hy.2
     rw [h, norm_zero] at h6
     linarith
-  · set S := M * ∑' n : ℕ, ((n : ℝ) + 1) ^ (k + 1) * (q * R) ^ n with hS
-    have hS0 : 0 ≤ S := mul_nonneg hM (tsum_nonneg fun n => by positivity)
+  · set S := ∑' n : ℕ, M * (((n : ℝ) + 1) ^ (k + 1) * (q * R) ^ n) with hS
+    have hS0 : 0 ≤ S := tsum_nonneg fun n => by positivity
     refine ⟨(a * S * (L + K₁) / κ₀ + K₁) / L, fun y hy n hn => ?_⟩
     have hyU := hVU hy
     have hρn : 0 < ‖ρ y‖ := norm_pos_iff.mpr (hρ0 y hyU)
@@ -891,32 +727,24 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
     have hP0 : 0 < P := Real.rpow_pos_of_pos hn' _
     -- normalise the singularity to `1`
     let G : ℂ⟦X⟧ := PowerSeries.rescale (ρ y) (H y)
-    have hG : PowerSeries.rescale (ρ y) (PowerSeries.mk fun n => cf n y) = G * binSeries a := by
-      rw [hH y hyU, map_mul, PowerSeries.rescale_rescale, inv_mul_cancel₀ (hρ0 y hyU)]
-      simp [G]
+    have hG : PowerSeries.rescale (ρ y) (PowerSeries.mk fun n => cf n y) =
+        G * PowerSeries.rescale (-1) (PowerSeries.binomialSeries ℂ (-a)) := by
+      rw [hH y hyU, map_mul, PowerSeries.rescale_rescale, neg_mul, inv_mul_cancel₀ (hρ0 y hyU)]
     have hGn : ∀ j : ℕ, (j : ℝ) * ‖PowerSeries.coeff j G‖ ≤
         M * (((j : ℝ) + 1) ^ (k + 1) * (q * R) ^ j) := by
       intro j
-      rw [PowerSeries.coeff_rescale, norm_mul, norm_pow]
-      calc (j : ℝ) * (‖ρ y‖ ^ j * ‖PowerSeries.coeff j (H y)‖)
-          ≤ ((j : ℝ) + 1) * (R ^ j * (M * ((j : ℝ) + 1) ^ k * q ^ j)) := by
-            gcongr
-            · linarith
-            · exact hρR y hyU
-            · exact hHb y hyU j
-        _ = _ := by rw [mul_pow, pow_succ]; ring
-    have hsm := (summable_succ_pow_mul_geometric (k + 1) (mul_nonneg hq hR.le) hqR).mul_left M
-    have hGs : Summable fun j : ℕ => (j : ℝ) * ‖PowerSeries.coeff j G‖ :=
-      Summable.of_nonneg_of_le (fun _ => by positivity) hGn hsm
-    have hGS : ∑' j : ℕ, (j : ℝ) * ‖PowerSeries.coeff j G‖ ≤ S := by
-      rw [hS, ← tsum_mul_left]
-      exact hGs.tsum_le_tsum hGn hsm
-    have htr := norm_coeff_mul_binSeries_sub_le (h := G) ha hGs hGS hn
+      rw [PowerSeries.coeff_rescale, mul_comm (ρ y ^ j)]
+      calc _ ≤ ((j : ℝ) + 1) * (M * (((j : ℝ) + 1) ^ k * (q * R) ^ j)) :=
+            mul_le_mul (by linarith) ((hHb y hyU).norm_term_le (hρR y hyU) j) (norm_nonneg _)
+              (by positivity)
+        _ = _ := by ring
+    have htr := norm_coeff_mul_binomialSeries_sub_le ha
+      ((summable_succ_pow_mul_geometric (k + 1) (mul_nonneg hq hR.le) hqR).mul_left M) hGn hn
     have hevG : valueAt G 1 = κ y := by simp only [G, κ]; rw [valueAt_rescale, mul_one]
-    rw [← hG, PowerSeries.coeff_rescale, PowerSeries.coeff_mk, hevG] at htr
+    rw [← hG, PowerSeries.coeff_rescale, PowerSeries.coeff_mk, hevG, ← hS] at htr
     have hbcn := hasy n hn
     rw [← hP] at hbcn
-    have hbcle : binCoeff a n ≤ (L + K₁) * P := by
+    have hbcle : Ring.multichoose a n ≤ (L + K₁) * P := by
       have h7 := (abs_le.mp hbcn).2
       have h8 : K₁ * P / n ≤ K₁ * P := div_le_self (by positivity) (by exact_mod_cast hn)
       linarith
@@ -924,13 +752,14 @@ theorem uniform_expansion {U : Set ℂ} (hU : IsOpen U) (h1 : (1 : ℂ) ∈ U) {
     have hmain : ‖ρ y ^ n * cf n y - κ y * L * (P : ℂ)‖ ≤
         ((a * S * (L + K₁) / κ₀ + K₁) / L) * (‖κ y‖ * L * P) / n := by
       have h9 : ρ y ^ n * cf n y - κ y * L * (P : ℂ) =
-          (ρ y ^ n * cf n y - κ y * (binCoeff a n : ℂ)) +
-            κ y * ((binCoeff a n - L * P : ℝ) : ℂ) := by
+          (ρ y ^ n * cf n y - κ y * ((Ring.multichoose a n : ℝ) : ℂ)) +
+            κ y * ((Ring.multichoose a n - L * P : ℝ) : ℂ) := by
         push_cast; ring
       rw [h9]
       refine (norm_add_le _ _).trans ?_
       rw [norm_mul (κ y), Complex.norm_real, Real.norm_eq_abs]
-      calc ‖ρ y ^ n * cf n y - κ y * (binCoeff a n : ℂ)‖ + ‖κ y‖ * |binCoeff a n - L * P|
+      calc ‖ρ y ^ n * cf n y - κ y * ((Ring.multichoose a n : ℝ) : ℂ)‖ +
+            ‖κ y‖ * |Ring.multichoose a n - L * P|
           ≤ a * S / n * ((L + K₁) * P) + ‖κ y‖ * (K₁ * P / n) := by
             gcongr
             exact htr.trans (by gcongr)
