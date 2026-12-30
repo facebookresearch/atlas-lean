@@ -23,112 +23,13 @@ import Mathlib.GroupTheory.GroupAction.Jordan
 import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.ConjugationAndFrobeniusNineteenOnTheQuintic
 
 /-! # Frobenius acting on the complex roots of a rational polynomial -/
 
 namespace MetaMathlibExt
 open Polynomial NumberField Ideal Module Equiv
 open scoped NumberField Pointwise
-private lemma fixed {p : ℕ} [Fact p.Prime] {T : Type*} [Field T] (j : ZMod p →+* T) (a : T) :
-    a^p=a ↔ a∈j.range := by
-  let F : (ZMod p)[X] := X^p-X
-  have sp : F.Splits := by simpa [F] using FiniteField.splits_X_pow_card_sub_X (K:=ZMod p) p
-  have nz : F≠0 := X_pow_sub_X_ne_zero (Fact.out : Nat.Prime p).one_lt
-  constructor
-  · intro H; apply sp.mem_range_of_isRoot nz
-    simpa [F,Polynomial.IsRoot] using sub_eq_zero.mpr H
-  · rintro ⟨b,rfl⟩; rw [← map_pow,ZMod.pow_card]
-open Classical in
-private lemma frob {F : ℤ[X]} (hm : F.Monic) (p : ℕ) [Fact p.Prime]
-    (hsep : (F.map (Int.castRingHom (ZMod p))).Separable)
-    (sep : (F.map (Int.castRingHom ℚ)).Separable) :
-    let f := F.map (Int.castRingHom ℚ); let L := f.SplittingField
-    letI : NumberField L := { to_charZero := inferInstance, to_finiteDimensional := inferInstance }
-    letI : Fact ((f.map (algebraMap ℚ ℂ)).Splits) := ⟨IsAlgClosed.splits _⟩
-    let h := F.map (Int.castRingHom (ZMod p))
-    ∃ (Q : Ideal (𝓞 L)) (g : f.Gal), Q.IsMaximal ∧ Q.LiesOver (span {(p:ℤ)}) ∧ IsArithFrobAt ℤ g Q ∧
-      let π := Gal.galActionHom f ℂ g
-      Fintype.card (Function.fixedPoints π)=Fintype.card {b : ZMod p // h.IsRoot b} ∧
-      (∀ n : ℕ, h ∣ X^(p^n)-X → π^n=1) := by
-  classical
-  let f := F.map (Int.castRingHom ℚ); let L := f.SplittingField; let G := L ≃ₐ[ℚ] L
-  let _ : NumberField L := { to_charZero := inferInstance, to_finiteDimensional := inferInstance }
-  let _ : Fact ((f.map (algebraMap ℚ ℂ)).Splits) := ⟨IsAlgClosed.splits _⟩
-  let _ : IsGalois ℚ L := IsGalois.of_separable_splitting_field sep
-  let _ := IsGaloisGroup.of_isFractionRing G ℤ (𝓞 L) ℚ L
-  let P := span {(p:ℤ)}; let _ := Int.ideal_span_isMaximal_of_prime p
-  obtain ⟨Q,M,LO⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) P
-  let _ := M; let _ := LO; let _ := M.isPrime; let _ := Ideal.Quotient.field Q
-  let T := 𝓞 L ⧸ Q; let m := Ideal.Quotient.mk Q; have ov := Q.over_def P
-  have nz : Q ≠ ⊥ := by
-    have hp := Ideal.map_le_of_le_comap ov.le
-    intro h; rw [h] at hp; simp [P,Ideal.map_span,NeZero.ne p] at hp
-  obtain ⟨g,H⟩ := IsArithFrobAt.exists_of_isInvariant ℤ G Q
-  refine ⟨Q,g,M,LO,H,?_⟩
-  let j : ZMod p →+* T :=
-    (algebraMap (ℤ ⧸ P) T).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom
-  let _ : Algebra (ZMod p) T := j.toAlgebra
-  let h := F.map (Int.castRingHom (ZMod p)); let hO := F.map (algebraMap ℤ (𝓞 L))
-  let π := Gal.galActionHom f ℂ g
-  let e := Gal.rootsEquivRootsAux f ℂ
-  have evalL (z : f.rootSet ℂ) : aeval ((e.symm z).val) F=0 := by
-    rw [← aeval_map_algebraMap ℚ]; exact aeval_eq_zero_of_mem_rootSet (e.symm z).property
-  let u (z : f.rootSet ℂ) : 𝓞 L := ⟨_,F,hm,evalL z⟩
-  have mem (z : f.rootSet ℂ) : u z∈hO.roots := by
-    apply (mem_roots (hm.map _).ne_zero).mpr
-    apply IsFractionRing.injective (𝓞 L) L; rw [map_zero,eval_map,hom_eval₂]; exact evalL z
-  have eq : hO.map m=h.map j := by
-    simp only [hO,h,Polynomial.map_map]; congr 1; exact Subsingleton.elim _ _
-  have pr : (hO.map m).Separable := eq ▸ hsep.map
-  have no := Multiset.nodup_of_le (map_roots_le ((hm.map _).map _).ne_zero) (nodup_roots pr)
-  have nod := Multiset.Nodup.of_map _ no
-  let red (z : f.rootSet ℂ) := m (u z)
-  have inj : Function.Injective red := by
-    intro z v B; have b := (Multiset.nodup_map_iff_inj_on nod).mp no _ (mem z) _ (mem v) B
-    exact e.symm.injective (Subtype.ext (congrArg (fun a : 𝓞 L ↦ (a:L)) b))
-  have rv (z : f.rootSet ℂ) : (h.map j).IsRoot (red z) := by
-    rw [← eq]; change (hO.map m).eval (m (u z))=0; rw [eval_map,eval₂_at_apply,
-      (mem_roots (hm.map _).ne_zero |>.mp (mem z)),map_zero]
-  let red' (z : f.rootSet ℂ) : h.rootSet T := ⟨red z,(mem_rootSet_of_ne (hm.map _).ne_zero).mpr (by
-    rw [aeval_def,← eval_map]; exact rv z)⟩
-  have cr : Fintype.card (f.rootSet ℂ)=F.natDegree :=
-    (card_rootSet_eq_natDegree sep (IsAlgClosed.splits _)).trans (hm.natDegree_map _)
-  have up : Fintype.card (h.rootSet T) ≤ F.natDegree := by
-    simp only [rootSet_def,Finset.coe_sort_coe,Fintype.card_coe,aroots_def]
-    exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans_eq
-      (((hm.map _).natDegree_map _).trans (hm.natDegree_map _)))
-  have ri : Function.Injective red' := fun _ _ b ↦ inj (Subtype.ext_iff.mp b)
-  have onto : Function.Surjective red' := ((Fintype.bijective_iff_injective_and_card red').mpr
-    ⟨ri,Nat.le_antisymm (Fintype.card_le_of_injective red' ri) (cr ▸ up)⟩).2
-  have card : Nat.card (ℤ ⧸ Q.under ℤ)=p := by
-    rw [← ov,Nat.card_congr (Int.quotientSpanNatEquivZMod p).toEquiv,Nat.card_zmod]
-  have key (z : f.rootSet ℂ) : red (π z)=red z^p := by
-    have T : u (π z)=g • u z := by
-      apply RingOfIntegers.ext; change ((e.symm (e _)).val:L)=_; rw [e.symm_apply_apply]; rfl
-    change m (u (π z))=_; rw [T,← map_pow,Ideal.Quotient.eq,← card]; exact H (u z)
-  let V := {z : ZMod p // h.IsRoot z}; let U := Function.fixedPoints π
-  have lift (b : V) : ∃ z : U, red z.1=j b.1 := by
-    have hh : j b.1∈h.rootSet T := (mem_rootSet_of_ne (hm.map _).ne_zero).mpr (by
-      rw [aeval_def,← eval_map]; change (h.map j).eval (j b.1)=0
-      rw [eval_map,eval₂_at_apply,b.property,map_zero])
-    obtain ⟨z,B⟩ := onto ⟨_,hh⟩; have Z : red z=j b.1 := Subtype.ext_iff.mp B
-    exact ⟨⟨z,inj ((key z).trans (Z ▸ (fixed j (j b.1)).mpr ⟨_,rfl⟩))⟩,Z⟩
-  choose l hl using lift
-  have bij : Function.Bijective l := by
-    constructor
-    · intro b c e; apply Subtype.ext; apply j.injective; rw [← hl,← hl,e]
-    · intro z; have W : (red z.1)^p=red z.1 := (key z.1).symm.trans (congrArg red z.property)
-      obtain ⟨a,A⟩ := (fixed j _).mp W; have R : h.IsRoot a := by
-        apply j.injective; rw [map_zero,← eval₂_at_apply,← eval_map,A]; exact rv z.1
-      refine ⟨⟨a,R⟩,Subtype.ext (inj ((hl ⟨a,R⟩).trans A))⟩
-  refine ⟨(Fintype.card_congr (Equiv.ofBijective l bij)).symm,?_⟩
-  intro n dvd; apply Equiv.ext; intro z; apply inj; change red ((π^n) z)=red z
-  have N (n : ℕ) : red ((π^n) z)=red z^(p^n) := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ',Perm.mul_apply,key,ih,← pow_mul,pow_succ]
-  have E : ((X^(p^n)-X:(ZMod p)[X]).map j).IsRoot (red z) := (rv z).dvd (map_dvd j dvd)
-  rw [N]; simpa [IsRoot,sub_eq_zero] using E
 
 private abbrev sext {R : Type*} [Ring R] (x : R) := x^6+15*x^2+18*x-20
 private abbrev quint11 {R : Type*} [Ring R] (x : R) := x^5+10*x^4+x^3+10*x^2+5*x+2
@@ -709,8 +610,8 @@ public theorem three_frobenius_profiles_recognize_the_alternating_sextic_group :
     rw [card_rootSet_eq_natDegree I.separable (IsAlgClosed.splits _),eq]
     dsimp [sext]; compute_degree!
   have M : F.Monic := by dsimp [F,sext]; monicity!
-  obtain ⟨Q11,g11,m11,l11,b11,c11,pd11⟩ := frob (F:=F) M 11
-    (by simpa [F,sext] using sep11) I.separable
+  obtain ⟨Q11,g11,m11,l11,b11,c11,pd11⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
+    (F:=F) M 11 (by simpa [F,sext] using sep11) I.separable
   have card11 : Fintype.card (Function.fixedPoints (h g11))=1 := by
     rw [c11,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count11
   have pow11' := pd11 5 (by
@@ -718,8 +619,8 @@ public theorem three_frobenius_profiles_recognize_the_alternating_sextic_group :
     simpa only [F,sext,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,
       Polynomial.map_ofNat,Polynomial.map_pow,Polynomial.map_X] using pow11)
   have t11 : (h g11).cycleType={5} := lengths _ 5 (by decide) 1 n card11 (by decide) pow11'
-  obtain ⟨Q13,g13,m13,l13,b13,c13,pd13⟩ := frob (F:=F) M 13
-    (by simpa [F,sext] using sep13) I.separable
+  obtain ⟨Q13,g13,m13,l13,b13,c13,pd13⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
+    (F:=F) M 13 (by simpa [F,sext] using sep13) I.separable
   have card13 : Fintype.card (Function.fixedPoints (h g13))=0 := by
     rw [c13,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count13
   have pow13' := pd13 3 (by
@@ -727,8 +628,8 @@ public theorem three_frobenius_profiles_recognize_the_alternating_sextic_group :
     simpa only [F,sext,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,
       Polynomial.map_ofNat,Polynomial.map_pow,Polynomial.map_X] using pow13)
   have t13 : (h g13).cycleType={3,3} := lengths _ 3 (by decide) 2 n card13 (by decide) pow13'
-  obtain ⟨Q17,g17,m17,l17,b17,c17,pd17⟩ := frob (F:=F) M 17
-    (by simpa [F,sext] using sep17) I.separable
+  obtain ⟨Q17,g17,m17,l17,b17,c17,pd17⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots
+    (F:=F) M 17 (by simpa [F,sext] using sep17) I.separable
   have card17 : Fintype.card (Function.fixedPoints (h g17))=3 := by
     rw [c17,← Nat.card_eq_fintype_card]; simpa [F,sext,IsRoot] using count17
   have pow17' := pd17 3 (by

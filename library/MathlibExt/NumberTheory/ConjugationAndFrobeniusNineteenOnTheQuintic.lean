@@ -38,7 +38,17 @@ private lemma fixed {p : ℕ} [Fact p.Prime] {T : Type*} [Field T] (j : ZMod p �
     simpa [F,Polynomial.IsRoot] using sub_eq_zero.mpr H
   · rintro ⟨b,rfl⟩; rw [← map_pow,ZMod.pow_card]
 open Classical in
-private lemma frob {F : ℤ[X]} (hm : F.Monic) (p : ℕ) [Fact p.Prime]
+/-- **Frobenius elements and roots modulo $p$.** Let $F \in \mathbb{Z}[X]$ be monic and let $p$ be
+a prime such that $F$ is separable over $\mathbb{Q}$ and its reduction $\bar F$ modulo $p$ is
+separable over $\mathbb{Z}/p\mathbb{Z}$. Let $L$ be the splitting field of $F$ over $\mathbb{Q}$,
+with ring of integers $\mathcal{O}_L$. Then there are a maximal ideal $Q$ of $\mathcal{O}_L$ lying
+over $p\mathbb{Z}$ and an element $g$ of the Galois group of $F$ over $\mathbb{Q}$ with
+$g(x) - x^{p} \in Q$ for every $x \in \mathcal{O}_L$, such that the permutation $\pi$ of the
+complex roots of $F$ induced by $g$ has as many fixed points as $\bar F$ has roots in
+$\mathbb{Z}/p\mathbb{Z}$, and $\pi^n = 1$ for every natural number $n$ such that $\bar F$ divides
+$X^{p^n} - X$. -/
+public theorem exists_isArithFrobAt_card_fixedPoints_eq_card_roots {F : ℤ[X]} (hm : F.Monic)
+    (p : ℕ) [Fact p.Prime]
     (hsep : (F.map (Int.castRingHom (ZMod p))).Separable)
     (sep : (F.map (Int.castRingHom ℚ)).Separable) :
     let f := F.map (Int.castRingHom ℚ); let L := f.SplittingField
@@ -245,7 +255,8 @@ public theorem
   have cs : (h c).IsSwap := Perm.card_support_eq_two.mp (by omega)
   let _ : Fact (Nat.Prime 19) := ⟨by decide⟩
   have se : (F.map (Int.castRingHom (ZMod 19))).Separable := by simpa [F,quint] using separable19
-  obtain ⟨Q,g,M,LO,fg,fc,_⟩ := frob (F:=F) (by dsimp [F,quint]; monicity!) 19 se I.separable
+  obtain ⟨Q,g,M,LO,fg,fc,_⟩ := exists_isArithFrobAt_card_fixedPoints_eq_card_roots (F:=F)
+    (by dsimp [F,quint]; monicity!) 19 se I.separable
   have s : Fintype.card (Function.fixedPoints (h g))=3 := by
     rw [fc,← Nat.card_eq_fintype_card]; simpa [F,quint,IsRoot] using three19
   have swap : (h g).IsSwap := by
