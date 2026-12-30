@@ -14,7 +14,8 @@ Thus the isomorphism classes correspond to the orbits under this conjugation act
 
 ## Depends on
 
-- [Recovering the second group law from a regular subgroup](recovering-the-second-group-law.md), for the two constructions and the action defining regularity.
+- [The regular subgroup of a skew left brace](regular-subgroup-of-a-skew-brace.md), for the subgroup associated to a law and the action defining regularity.
+- [The skew left brace induced by a regular subgroup](skew-brace-from-a-regular-subgroup.md), for the law associated to a subgroup.
 - [Skew brace](../is-skew-brace.md), for the identity relating the two group operations.
 - [Automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for relabelings preserving the fixed group law.
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), applied to both operations.
@@ -28,7 +29,9 @@ Thus the isomorphism classes correspond to the orbits under this conjugation act
 
 ## Proof depends on
 
-- [Recovering the second group law from a regular subgroup](recovering-the-second-group-law.md), for recovering the law from the unique pair over each element.
+- [The regular subgroup of a skew left brace](regular-subgroup-of-a-skew-brace.md), for the graph pairs of the given law.
+- [The second projection of a regular subgroup of the holomorph](second-projection.md), for uniqueness of the pair over each element.
+- [The skew left brace induced by a regular subgroup](skew-brace-from-a-regular-subgroup.md), for recovering the product from those pairs.
 - [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), applied to the embedded automorphism in the holomorph.
 - [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for computing conjugation in the pair coordinates.
 - Guarnieri–Vendramin, proof of Proposition 4.3 (v3, p. 10): an isomorphism $\varphi$ carries the graph pair $(\lambda_a,a)$ to $(\varphi\lambda_a\varphi^{-1},\varphi(a))$. In the reverse direction the unique pair above $\varphi(a)$ recovers the second product there.
