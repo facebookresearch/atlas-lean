@@ -25,7 +25,7 @@ In the first convention every taxon labels a leaf. In the algorithm's convention
 
 ## Related problems
 
-For unbounded state counts, the [NP-completeness statement](../../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/sequencing-threading-and-phylogeny/perfect-phylogeny-np-complete.md) includes NP-hardness. Its [tree predicate](../../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/sequencing-threading-and-phylogeny/is-perfect-phylogeny.md) places species at vertices by a map; it does not require a bijection with the leaves.
+For unbounded state counts, the [NP-completeness statement](../../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/sequencing-threading-and-phylogeny/perfect-phylogeny-np-complete.md) includes NP-hardness. Its [tree predicate](../../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/sequencing-threading-and-phylogeny/is-perfect-phylogeny.md) places species at vertices by a map; it does not require a bijection with the leaves.
 
 Keep the following questions separate from the construction theorem:
 
