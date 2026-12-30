@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Order.BigOperators.ProdSubProdLeSum
 public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.APShape
 public import MathlibExt.GameTheory.MechanismDesign.ShiftStep
 public import MathlibExt.GameTheory.MechanismDesign.ShiftVirtualObjective
@@ -33,6 +32,10 @@ with mass `1` and curves `shift rᵢ aᵢ zᵢ`.
   bound of the shifted curves, `lemma8_feasible_above` bounds the shifted instance's
   anonymous-pricing revenue by one.
 
+The Lemma 2 shape `Lemma2Shape`, the tail `vTail` with its integrals, and the product bounds
+`prod_sub_prod_le_sum` and `integrableOn_one_sub_prod` are stated in
+`MathlibExt.GameTheory.MechanismDesign.ShiftVirtualObjective`, which this file imports.
+
 The choice of `θ` and of the cut points (Algorithm 4, lines 1–10) is not done here. -/
 
 open MeasureTheory Set Filter
@@ -40,105 +43,14 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
-/-- `vTail r x` is `(virtualLaw r).real (Ici x)`, the virtual-value upper tail at `x`. -/
-noncomputable def vTail (r : ℝ → ℝ) (x : ℝ) : ℝ := (virtualLaw r).real (Ici x)
-
 /-- `virtualObjective r₀ r` is `r₀ + ∑ i, r i 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - vTail (r i) x))`. -/
 noncomputable def virtualObjective {n : ℕ} (r₀ : ℝ) (r : Fin n → ℝ → ℝ) : ℝ :=
   r₀ + ∑ i, r i 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - vTail (r i) x))
-
-/-- Regular revenue-curve shape for a buyer curve `r` with monopoly quantile `a`: `r` is concave
-and continuous on `[0, 1]`, `r 0 ≥ 0`, `a ∈ (0, 1)`, `r` is nondecreasing on `[0, a]`, and `r q
-= r a * (1 - q) / (1 - a)` for every `q ∈ [a, 1]`. -/
-structure Lemma2Shape (r : ℝ → ℝ) (a : ℝ) : Prop where
-  /-- The revenue curve is concave on `[0, 1]`. -/
-  concave : ConcaveOn ℝ (Icc 0 1) r
-  /-- The revenue curve is continuous on `[0, 1]`. -/
-  cont : ContinuousOn r (Icc 0 1)
-  /-- Revenue at quantile zero is nonnegative. -/
-  zero_nonneg : 0 ≤ r 0
-  /-- The monopoly quantile is positive. -/
-  pos : 0 < a
-  /-- The monopoly quantile is strictly less than one. -/
-  lt_one : a < 1
-  /-- Revenue is nondecreasing from quantile zero to the monopoly quantile. -/
-  mono : MonotoneOn r (Icc 0 a)
-  /-- From quantile `a` to one, the curve follows the line from `(a, r a)` to `(1, 0)`. -/
-  lin : ∀ q ∈ Icc a 1, r q = r a * (1 - q) / (1 - a)
-
-/-- For any curve `r` and real `x`, `vTail r x ∈ [0, 1]`. -/
-lemma vTail_mem (r : ℝ → ℝ) (x : ℝ) : vTail r x ∈ Icc (0 : ℝ) 1 :=
-  ⟨measureReal_nonneg, measureReal_le_one⟩
-
-/-- For any curve `r`, `vTail r` is measurable. -/
-lemma measurable_vTail (r : ℝ → ℝ) : Measurable (vTail r) := by
-  have h : Antitone (vTail r) := fun x y hxy => measureReal_mono (Ici_subset_Ici.mpr hxy)
-  exact h.measurable
 
 namespace Lemma2Shape
 
 variable {r : ℝ → ℝ} {a z : ℝ} (h : Lemma2Shape r a)
 include h
-
-/-- Given `Lemma2Shape r a`, `0 ≤ r a`. -/
-lemma peak_nonneg : 0 ≤ r a :=
-  le_trans h.zero_nonneg (h.mono ⟨le_rfl, h.pos.le⟩ ⟨h.pos.le, le_rfl⟩ h.pos.le)
-
-/-- Given `Lemma2Shape r a` and `q ∈ [0, 1]`, `r q ≤ r a`. -/
-lemma le_peak {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : r q ≤ r a := by
-  rcases le_total q a with hqa | haq
-  · exact h.mono ⟨hq.1, hqa⟩ ⟨h.pos.le, le_rfl⟩ hqa
-  · rw [h.lin q ⟨haq, hq.2⟩]
-    have h1a : 0 < 1 - a := by linarith [h.lt_one]
-    rw [div_le_iff₀ h1a]; nlinarith [hq.2, h.peak_nonneg]
-
-/-- Given `Lemma2Shape r a`, `vTail r` is integrable on `(0, ∞)`. -/
-lemma integrableOn_vTail : IntegrableOn (vTail r) (Ioi 0) :=
-  integrableOn_virtualLaw_real_Ici h.concave h.cont
-
-/-- Given `Lemma2Shape r a`, `∫ x in Ioi 0, vTail r x = r a - r 0`. -/
-lemma integral_vTail : ∫ x in Ioi 0, vTail r x = r a - r 0 := by
-  have := add_integral_virtualLaw_real_Ici_eq h.concave h.cont ⟨h.pos.le, h.lt_one.le⟩
-    (fun q hq => h.le_peak hq)
-  unfold vTail; linarith
-
-/-- Given `Lemma2Shape r a`, `0 ≤ z ≤ a`, and `q ∈ [0, 1]`, `shift r a z q ≤ shift r a z (a -
-z)`. -/
-lemma shift_le_peak (hz0 : 0 ≤ z) (hza : z ≤ a) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
-    shift r a z q ≤ shift r a z (a - z) := by
-  have hR : r z ≤ r a := h.mono ⟨hz0, hza⟩ ⟨h.pos.le, le_rfl⟩ hza
-  rw [shift_eq_of_le h.concave h.lt_one hz0 hza h.mono (by linarith) le_rfl, sub_add_cancel]
-  rcases le_total q (a - z) with hqa | haq
-  · rw [shift_eq_of_le h.concave h.lt_one hz0 hza h.mono hq.1 hqa]
-    linarith [h.mono ⟨by linarith [hq.1], by linarith⟩ ⟨h.pos.le, le_rfl⟩ (by linarith :
-      q + z ≤ a)]
-  · rw [shift_eq_of_ge h.concave h.lt_one hz0 hza h.mono haq hq.2]
-    have hB : 0 < 1 - (a - z) := by linarith [h.lt_one]
-    rw [div_le_iff₀ hB]; nlinarith
-
-/-- Given `Lemma2Shape r a` and `0 ≤ z ≤ a`, `vTail (shift r a z)` is integrable on `(0, ∞)`. -/
-lemma integrableOn_vTail_shift (hz0 : 0 ≤ z) (hza : z ≤ a) :
-    IntegrableOn (vTail (shift r a z)) (Ioi 0) :=
-  integrableOn_virtualLaw_real_Ici (concaveOn_shift h.concave h.lt_one hz0 hza h.mono)
-    (continuousOn_shift h.cont h.lt_one hz0 hza)
-
-/-- Given `Lemma2Shape r a` and `0 ≤ z ≤ a`, `∫ x in Ioi 0, vTail (shift r a z) x = r a - r z`. -/
-lemma integral_vTail_shift (hz0 : 0 ≤ z) (hza : z ≤ a) :
-    ∫ x in Ioi 0, vTail (shift r a z) x = r a - r z := by
-  have := add_integral_virtualLaw_real_Ici_eq (concaveOn_shift h.concave h.lt_one hz0 hza h.mono)
-    (continuousOn_shift h.cont h.lt_one hz0 hza) ⟨by linarith, by linarith [h.lt_one]⟩
-    (fun q hq => h.shift_le_peak hz0 hza hq)
-  rw [shift_zero h.concave h.lt_one hz0 hza h.mono,
-    shift_eq_of_le h.concave h.lt_one hz0 hza h.mono (by linarith) le_rfl, sub_add_cancel] at this
-  unfold vTail; linarith
-
-/-- Given `Lemma2Shape r a`, `0 ≤ z ≤ a`, and `0 < x`, `vTail (shift r a z) x ≤ vTail r x`. -/
-lemma vTail_shift_le (hz0 : 0 ≤ z) (hza : z ≤ a) {x : ℝ} (hx : 0 < x) :
-    vTail (shift r a z) x ≤ vTail r x := by
-  unfold vTail
-  rw [virtualLaw_real_Ici (concaveOn_shift h.concave h.lt_one hz0 hza h.mono),
-    virtualLaw_real_Ici h.concave]
-  exact virtualQuantile_shift_le h.concave h.lt_one hz0 hza h.mono hx
 
 /-- Given `Lemma2Shape r a` and `a < r a`, `sellQuantile r (r a / a) = a`. -/
 lemma sellQuantile_peak (hv : a < r a) : sellQuantile r (r a / a) = a := by
@@ -151,35 +63,6 @@ lemma sellQuantile_peak (hv : a < r a) : sellQuantile r (r a / a) = a := by
   field_simp
 
 end Lemma2Shape
-
-/-! ## Products of numbers in `[0, 1]` -/
-
-/-- For `x, y : Fin n → ℝ` with `0 ≤ y i ≤ x i ≤ 1` for all `i`, `∏ i, x i - ∏ i, y i ≤ ∑ i, (x
-i - y i)`. -/
-theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
-    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i) := by
-  intro n x y hy hyx hx1
-  exact Finset.prod_sub_prod_le_sum Finset.univ x y (fun i _ => hy i) (fun i _ => hyx i)
-    (fun i _ => hx1 i)
-
-/-- For measurable `[0, 1]`-valued functions `G i : ℝ → ℝ` integrable on `(0, ∞)`, `x ↦ 1 - ∏ i,
-(1 - G i x)` is integrable on `(0, ∞)`. -/
-lemma integrableOn_one_sub_prod {n : ℕ} {G : Fin n → ℝ → ℝ} (hm : ∀ i, Measurable (G i))
-    (hG : ∀ i x, G i x ∈ Icc (0 : ℝ) 1) (hi : ∀ i, IntegrableOn (G i) (Ioi 0)) :
-    IntegrableOn (fun x => 1 - ∏ i, (1 - G i x)) (Ioi 0) := by
-  refine (integrable_finsetSum Finset.univ fun i _ => hi i).mono' ?_ ?_
-  · exact (measurable_const.sub (Finset.measurable_prod _ fun i _ =>
-      measurable_const.sub (hm i))).aestronglyMeasurable
-  · refine Eventually.of_forall fun x => ?_
-    have hle := prod_sub_prod_le_sum (fun _ => (1 : ℝ)) (fun i => 1 - G i x)
-      (fun i => by linarith [(hG i x).2]) (fun i => by linarith [(hG i x).1]) (fun _ => le_rfl)
-    have hnn : 0 ≤ 1 - ∏ i, (1 - G i x) := by
-      have : ∏ i, (1 - G i x) ≤ 1 := Finset.prod_le_one₀ (fun i _ => by linarith [(hG i x).2])
-        (fun i _ => by linarith [(hG i x).1])
-      linarith
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-    simp only [Finset.prod_const_one, sub_sub_cancel] at hle
-    simpa only [Finset.sum_apply] using hle
 
 /-! ## Analysis II: the objective -/
 
