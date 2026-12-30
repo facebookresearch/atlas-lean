@@ -170,6 +170,15 @@ def summary [DecidableEq α] : List (Option α) → SideState α
   | some a :: l => if ∀ x ∈ l, x = some a then .single a else .multi
   | _ => .multi
 
+/-- Two side configurations are equal if, for every base `a`, they agree on whether they
+are `single a`. -/
+private theorem SideState.eq_of_single_iff {s t : SideState α}
+    (h : ∀ a, s = .single a ↔ t = .single a) : s = t := by
+  match s, t with
+  | .single a, _ => exact ((h a).mp rfl).symm
+  | .multi, .single a => exact (h a).mpr rfl
+  | .multi, .multi => rfl
+
 variable [DecidableEq α]
 
 /-- **Single configuration of a symbol list.** Over an alphabet with decidable equality,
@@ -199,42 +208,16 @@ of side symbols that are empty together and have the same members determine the 
 Source: Khan and Patro (2021), doi:10.1093/bioinformatics/btab309, Section 4.3. -/
 theorem summary_congr {l₁ l₂ : List (Option α)} (h₀ : l₁ = [] ↔ l₂ = [])
     (h : ∀ x, x ∈ l₁ ↔ x ∈ l₂) : summary l₁ = summary l₂ := by
-  have key : ∀ a, summary l₁ = .single a ↔ summary l₂ = .single a := fun a => by
-    rw [summary_eq_single_iff, summary_eq_single_iff, ne_eq, ne_eq, h₀]
-    simp only [h]
-  cases e₁ : summary l₁ with
-  | single a => exact ((key a).1 e₁).symm
-  | multi =>
-    cases e₂ : summary l₂ with
-    | single b => simp [(key b).2 e₂] at e₁
-    | multi => rfl
+  refine SideState.eq_of_single_iff fun a => ?_
+  simp only [summary_eq_single_iff, ne_eq, h₀, h]
 
 private theorem step_summary {l : List (Option α)} (hl : l ≠ []) (x : Option α) :
     (summary l).step x = summary (l ++ [x]) := by
-  cases e : summary (l ++ [x]) with
-  | single a =>
-    obtain ⟨-, h⟩ := summary_eq_single_iff.1 e
-    have hl' : summary l = .single a :=
-      summary_eq_single_iff.2 ⟨hl, fun y hy => h y (List.mem_append_left _ hy)⟩
-    rw [hl', h x (by simp)]
-    simp [SideState.step]
-  | multi =>
-    cases e' : summary l with
-    | multi => rfl
-    | single a =>
-      obtain ⟨-, h⟩ := summary_eq_single_iff.1 e'
-      cases x with
-      | none => rfl
-      | some b =>
-        by_cases hab : a = b
-        · subst hab
-          have : summary (l ++ [some a]) = .single a :=
-            summary_eq_single_iff.2 ⟨by simp, fun y hy => by
-              rcases List.mem_append.1 hy with hy | hy
-              · exact h y hy
-              · simpa using hy⟩
-          rw [e] at this; cases this
-        · simp [SideState.step, hab]
+  refine SideState.eq_of_single_iff fun a => ?_
+  have hs : (summary l).step x = .single a ↔ summary l = .single a ∧ x = some a := by
+    cases summary l <;> cases x <;> grind [SideState.step]
+  rw [hs, summary_eq_single_iff, summary_eq_single_iff, List.forall_mem_append]
+  simp [hl]
 
 /-- **Final state of a vertex automaton.** Over an alphabet with decidable equality, the vertex
 automaton started in `unvisited` ends, on a nonempty list `l` of input pairs, in the visited state
@@ -910,41 +893,25 @@ private theorem occ_pick_some {c : α → α} (hc : Function.Involutive c) (hf :
     simp only [ofLex_toLex] at hx h <;> subst hx <;> cases σ <;>
     simp only [Side.pick, Bool.false_eq_true, ite_false, ite_true] at h
   · -- canonical occurrence, front: the preceding letter
-    have h0 : 0 < i := by
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · simp at h
-      · exact h0
+    have h0 : 0 < i := Nat.pos_of_ne_zero (by rintro rfl; simp at h)
     rw [getLast?_take_pos h0 (by omega), Option.some.injEq] at h
     subst h
     have := window_edge (c := c) hs (j := i - 1) (k := 2 * n + 1) (by omega)
     rwa [drop_pred_take h0 hi] at this
   · -- canonical occurrence, back: the following letter
-    have hlt : i + (2 * n + 1) < s.length := by
-      by_contra hn
-      rw [List.getElem?_eq_none (by omega)] at h
-      cases h
-    rw [List.getElem?_eq_getElem hlt, Option.some.injEq] at h
-    subst h
+    obtain ⟨hlt, rfl⟩ := List.getElem?_eq_some_iff.mp h
     have := window_edge (c := c) hs (j := i) (k := 2 * n + 1) (by omega)
     rwa [take_add_one_drop hlt] at this
   · -- reversed occurrence, front: the complement of the following letter
     obtain ⟨b₀, hb₀, rfl⟩ := Option.map_eq_some_iff.1 h
-    have hlt : i + (2 * n + 1) < s.length := by
-      by_contra hn
-      rw [List.getElem?_eq_none (by omega)] at hb₀
-      cases hb₀
-    rw [List.getElem?_eq_getElem hlt, Option.some.injEq] at hb₀
-    subst hb₀
+    obtain ⟨hlt, rfl⟩ := List.getElem?_eq_some_iff.mp hb₀
     have := window_edge (c := c) hs (j := i) (k := 2 * n + 1) (by omega)
     rw [take_add_one_drop hlt, ← normal_windowDart_rc hc hf (n := n) (by simp [hlen]),
       rc_concat'] at this
     exact this
   · -- reversed occurrence, back: the complement of the preceding letter
     obtain ⟨a₀, ha₀, rfl⟩ := Option.map_eq_some_iff.1 h
-    have h0 : 0 < i := by
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · simp at ha₀
-      · exact h0
+    have h0 : 0 < i := Nat.pos_of_ne_zero (by rintro rfl; simp at ha₀)
     rw [getLast?_take_pos h0 (by omega), Option.some.injEq] at ha₀
     subst ha₀
     have := window_edge (c := c) hs (j := i - 1) (k := 2 * n + 1) (by omega)
@@ -1119,16 +1086,9 @@ private theorem pick_spec {c : α → α} (hc : Function.Involutive c) (hf : ∀
   obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hy
   obtain ⟨s, hs, i, hi, hxv, rfl⟩ := mem_passInputs.1 hx
   refine ⟨fun h0 => ?_, fun b hb => ?_⟩
-  · unfold epsCount
-    rcases occ_pick_none (by omega) hi hxv h0 with h' | h'
-    · have : 0 < S.countP fun s =>
-          decide (2 * n + 1 ≤ s.length ∧ startSide c (2 * n + 1) s = (v, σ)) :=
-        List.countP_pos_iff.2 ⟨s, hs, by simp [h']; omega⟩
-      omega
-    · have : 0 < S.countP fun s =>
-          decide (2 * n + 1 ≤ s.length ∧ endSide c (2 * n + 1) s = (v, σ)) :=
-        List.countP_pos_iff.2 ⟨s, hs, by simp [h']; omega⟩
-      omega
+  · rw [epsCount, Nat.add_pos_iff_pos_or_pos]
+    apply (occ_pick_none (by omega) hi hxv h0).imp <;>
+      exact fun h => List.countP_pos_iff.mpr ⟨s, hs, decide_eq_true ⟨by omega, h⟩⟩
   · exact Finset.mem_filter.2 ⟨List.mem_toFinset.2 (occ_pick_some hc hf hs hi hxv hb),
       isIncident_extEdge hcan σ b⟩
 
