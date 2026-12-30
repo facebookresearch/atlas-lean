@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be a probabilistic automaton and $G_{\mathcal{A}}$ its [thresh
 
 ## Expansion
 
-Pages needed: the reduction of strategies on a POMDP with one observation to probability distributions on sequences of actions; the decomposition of the sequences of actions that avoid $\mathit{lose}$ into blocks, each simulating a run of $\mathcal{A}$ on a word and ending in the initial state, and the expected reward of a block; the bound on the limit-average reward of an ultimately periodic sequence of blocks by the strong law of large numbers, the source's Lemma 18; and the bound for randomized strategies, the source's Lemma 19.
+Pages needed: the reduction of strategies on a POMDP with one observation to probability distributions on sequences of actions; the decomposition of each sequence of actions that avoids $\mathit{lose}$ into complete blocks, each simulating a run of $\mathcal{A}$ on a word and ending in the initial state, possibly followed by an infinite final segment that keeps simulating letters and never plays $\mathsf{h}$, on which the limit-average reward is $1/2$, so that an almost-sure winning strategy completes infinitely many blocks with probability $1$; the expected reward of a block; the bound on the limit-average reward of an ultimately periodic sequence of blocks by the strong law of large numbers, the source's Lemma 18; and the bound for randomized strategies, the source's Lemma 19.
 
 ## Depends on
 

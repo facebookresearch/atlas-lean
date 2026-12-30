@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be a probabilistic automaton and $G'_{\mathcal{A}}$ its [value
 
 ## Expansion
 
-Pages needed: the reduction from randomized to pure strategies in POMDPs; the form $w_1\, \mathsf{d}\, \mathsf{h}^{n_1}\, \mathsf{d}\; w_2\, \mathsf{d}\, \mathsf{h}^{n_2}\, \mathsf{d} \cdots$ of the sequences of actions that avoid $\mathit{lose}$; and the bound on the expected limit-average reward by Fatou's lemma when every word is accepted with probability at most $1 - c$ for some $c > 0$.
+Pages needed: the reduction from randomized to pure strategies in POMDPs; the form of the sequences of actions that avoid $\mathit{lose}$: complete blocks $w_i\, \mathsf{d}\, \mathsf{h}^{n_i}\, \mathsf{d}$, each simulating a run of $\mathcal{A}$ on a word $w_i$, possibly followed by an infinite final segment, which is either an infinite sequence of letters or a word $w_k$ followed by $\mathsf{d}$ and by $\mathsf{h}$ forever, staying in $\mathit{good}$ or in $\mathit{bad}$; and the bound on the expected limit-average reward by Fatou's lemma, for sequences with and without a final segment, when every word is accepted with probability at most $1 - c$ for some $c > 0$.
 
 ## Depends on
 

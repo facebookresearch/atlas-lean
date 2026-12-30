@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be a probabilistic automaton and $G_{\mathcal{A}}$ its [thresh
 
 ## Expansion
 
-Pages needed: a periodic pure strategy that simulates a run of $\mathcal{A}$ on the word between consecutive visits to $(q_0, 1)$, which makes the average rewards of its periods independent and identically distributed; the value of their mean, which exceeds $1/2$; the strong law of large numbers for these averages; and the passage from the ends of periods to all times.
+Pages needed: a periodic pure strategy that repeats, for the word $w = w[1] \cdots w[n]$, the block $\mathsf{d}\, w[1]\, \mathsf{d}\, w[2] \cdots \mathsf{d}\, w[n]\, \mathsf{d}\, \mathsf{h}\, \mathsf{h}$, which simulates a run of $\mathcal{A}$ on $w$ and returns to $(q_0, 1)$ at its scheduled end, so that the average rewards of the blocks are independent and identically distributed; the value of their mean, which exceeds $1/2$; the strong law of large numbers for these averages; and the passage from the ends of periods to all times.
 
 ## Depends on
 
