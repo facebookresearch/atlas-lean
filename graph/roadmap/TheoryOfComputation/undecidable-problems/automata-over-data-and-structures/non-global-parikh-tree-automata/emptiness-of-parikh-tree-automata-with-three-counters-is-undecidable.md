@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Membership of a given tree is de
 
 ## Proof depends on
 
-- [Acceptance of two-counter machines is undecidable](acceptance-of-two-counter-machines-is-undecidable.md)
+- [Undecidable two-counter acceptance at zero](undecidable-two-counter-acceptance-at-zero.md)
 - [Three-counter Parikh tree automata simulate two-counter machines](three-counter-parikh-tree-automata-simulate-two-counter-machines.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
