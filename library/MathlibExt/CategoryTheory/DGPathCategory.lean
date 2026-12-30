@@ -10,6 +10,7 @@ module
 public import MathlibExt.CategoryTheory.DGModelContracts
 public import MathlibExt.CategoryTheory.DGSource.DGFunctorHomComplex
 public import MathlibExt.Algebra.Homology.HomotopyCategory.MappingConeModuleCat
+import MathlibExt.CategoryTheory.DGQuasiEquivalenceTwoOfThree
 
 /-!
 # Retractions of quasi-equivalences onto cofibrant DG categories
@@ -85,11 +86,6 @@ theorem pathD_last {p q : PathObj d} {n l : ℤ} (t : PathTerm p q n) (hl : l + 
 
 theorem d_arrow (p : PathObj d) : dgDifferential k 0 p.arrow = 0 := (mem_dgCycles k).1 p.closed
 
-theorem d_d {C : Type*} [DGCategory k C] {x y : C} (i j l : ℤ) (a : DGHom k i x y) :
-    ((dgHomComplex k x y).d j l).hom (((dgHomComplex k x y).d i j).hom a) = 0 := by
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.d_comp_d]
-  rfl
-
 theorem d_dgComp_arrow (q : PathObj d) {x : B} {n n' : ℤ} (h : n + 1 = n') (a : DGHom k n x q.tgt) :
     ((dgHomComplex k x (d.obj q.src)).d n n').hom (dgComp k a q.arrow (add_zero n)) =
       dgComp k (((dgHomComplex k x q.tgt).d n n').hom a) q.arrow (add_zero n') := by
@@ -114,12 +110,13 @@ def pathComplex (p q : PathObj d) : Cochains k :=
       apply LinearMap.ext
       intro t
       change pathD p q (n + 1) (pathD p q n t) = 0
-      refine term_ext (l := n + 1) rfl (d_d _ _ _ _) (d_d _ _ _ _) ?_
+      refine term_ext (l := n + 1) rfl (DGFibrations.d_d_apply _ _ _ _)
+        (DGFibrations.d_d_apply _ _ _ _) ?_
       rw [pathD_last _ (l := n) rfl, pathD_last _ (l := n - 1) (by omega)]
       change dgComp k (dgDifferential k n t.2.1) q.arrow _ -
         dgComp k p.arrow (d.dgMap (n + 1) (dgDifferential k n t.1)) _ - _ = 0
-      rw [map_sub, map_sub, d_d, sub_zero, d.dgMap_dgDifferential, d_dgComp_arrow q rfl,
-        d_arrow_dgComp p rfl, sub_self])
+      rw [map_sub, map_sub, DGFibrations.d_d_apply, sub_zero, d.dgMap_dgDifferential,
+        d_dgComp_arrow q rfl, d_arrow_dgComp p rfl, sub_self])
 
 theorem path_d (p q : PathObj d) (n : ℤ) : (pathComplex p q).d n (n + 1) =
     ModuleCat.ofHom (pathD p q n) :=
@@ -288,71 +285,6 @@ public theorem _root_.CategoryTheory.EnrichedFunctor.IsQuasiFullyFaithful.quasiI
   rw [quasiIsoAt_iff_isIso_homologyMap]
   exact EnrichedFunctor.IsQuasiFullyFaithful.isIso_homologyMap hf x y n
 
-/-- A closed morphism representing an isomorphism of `H⁰` has a closed inverse up to
-coboundaries. -/
-theorem exists_homotopy_inverse {C : DGCat k} {a b : C} (h : DGHom k 0 a b)
-    (hh : h ∈ dgCycles k a b) [IsIso (DGHomotopyCategory.homOf k h hh)] :
-    ∃ g : DGHom k 0 b a, dgDifferential k 0 g = 0 ∧
-      (∃ e : DGHom k (-1) a a, ((dgHomComplex k a a).d (-1) 0).hom e =
-        dgComp k h g (add_zero 0) - dgId k a) ∧
-      ∃ e : DGHom k (-1) b b, ((dgHomComplex k b b).d (-1) 0).hom e =
-          dgComp k g h (add_zero 0) - dgId k b := by
-  obtain ⟨g, hg, e⟩ := DGHomotopyCategory.exists_homOf_eq k
-    (inv (DGHomotopyCategory.homOf k h hh))
-  have h₁ := IsIso.hom_inv_id (DGHomotopyCategory.homOf k h hh)
-  have h₂ := IsIso.inv_hom_id (DGHomotopyCategory.homOf k h hh)
-  rw [← e, DGHomotopyCategory.homOf_comp, ← DGHomotopyCategory.homOf_dgId,
-    DGHomotopyCategory.homOf_eq_iff, mem_dgBoundaries, dgCompZero_def] at h₁ h₂
-  exact ⟨g, (mem_dgCycles k).1 hg, h₁, h₂⟩
-
-theorem map_d {x y : A} (i j : ℤ) (a : DGHom k i x y) :
-    d.dgMap j (((dgHomComplex k x y).d i j).hom a) =
-      ((dgHomComplex k (d.obj x) (d.obj y)).d i j).hom (d.dgMap i a) := d.dgMap_d i j a
-
-/-- Up to coboundaries, closed morphisms `p.tgt ⟶ d y` factor through the arrow of `p`. -/
-theorem exists_arrow_comp (hd : EnrichedFunctor.IsQuasiFullyFaithful d) (p : PathObj d) (y : A)
-    {i j l : ℤ} (hi : i + 1 = j) (hj : j + 1 = l) :
-    (∀ a : DGHom k j p.src y, ((dgHomComplex k p.src y).d j l).hom a = 0 →
-      ∀ u : DGHom k i p.tgt (d.obj y), ((dgHomComplex k p.tgt (d.obj y)).d i j).hom u =
-        dgComp k p.arrow (d.dgMap j a) (zero_add j) →
-      ∃ v : DGHom k i p.src y, ((dgHomComplex k p.src y).d i j).hom v = a) ∧
-    ∀ b : DGHom k j p.tgt (d.obj y), ((dgHomComplex k p.tgt (d.obj y)).d j l).hom b = 0 →
-      ∃ (a : DGHom k j p.src y) (u : DGHom k i p.tgt (d.obj y)),
-        ((dgHomComplex k p.src y).d j l).hom a = 0 ∧
-        dgComp k p.arrow (d.dgMap j a) (zero_add j) =
-          b + ((dgHomComplex k p.tgt (d.obj y)).d i j).hom u := by
-  have := p.isIso
-  obtain ⟨g, hg, ⟨e₁, he₁⟩, e₂, he₂⟩ := exists_homotopy_inverse p.arrow p.closed
-  have hq := (CochainComplex.quasiIso_iff_exists _).1 (hd.quasiIso_map p.src y) i j l hi hj
-  have hg' : ((dgHomComplex k (d.obj p.src) p.tgt).d 0 1).hom g = 0 := hg
-  constructor
-  · intro a ha u hu
-    refine hq.1 a ha (dgComp k g u (zero_add i) -
-      dgComp k e₂ (d.dgMap j a) (by omega)) ?_
-    have ha' : ((dgHomComplex k (d.obj p.src) (d.obj y)).d j l).hom (d.dgMap j a) = 0 := by
-      rw [← map_d, ha, map_zero]
-    refine Eq.trans ?_ (EnrichedFunctor.dgMap_apply d a)
-    change ((dgHomComplex k (d.obj p.src) (d.obj y)).d i j).hom _ = _
-    rw [map_sub, dgHomComplex_d_dgComp k (zero_add 1) hi hi, hg', zero_dgComp, zero_add,
-      Int.negOnePow_zero, one_smul, hu, dgHomComplex_d_dgComp k (neg_add_cancel 1) hj hi, he₂, ha',
-      dgComp_zero, smul_zero, add_zero, sub_eq_add_neg (dgComp k g p.arrow _), add_dgComp,
-      neg_dgComp, dgId_dgComp, dgComp_assoc k g p.arrow _ (add_zero 0) (zero_add j) (by omega)]
-    abel
-  · intro b hb
-    obtain ⟨a, u, ha, h⟩ := hq.2 (dgComp k g b (zero_add j)) (by
-      change ((dgHomComplex k (d.obj p.src) (d.obj y)).d j l).hom _ = 0
-      rw [dgHomComplex_d_dgComp k (zero_add 1) hj hj, hg', hb, zero_dgComp, dgComp_zero, smul_zero,
-        add_zero])
-    replace h : d.dgMap j a = dgComp k g b (zero_add j) +
-      ((dgHomComplex k (d.obj p.src) (d.obj y)).d i j).hom u :=
-        (EnrichedFunctor.dgMap_apply d a).trans h
-    refine ⟨a, dgComp k e₁ b (by omega) + dgComp k p.arrow u (zero_add i), ha, ?_⟩
-    rw [h, dgComp_add, ← d_arrow_dgComp p hi, map_add,
-      dgHomComplex_d_dgComp k (neg_add_cancel 1) hj hi, he₁, hb, dgComp_zero, smul_zero, add_zero,
-      sub_eq_add_neg, add_dgComp, neg_dgComp, dgId_dgComp,
-      dgComp_assoc k p.arrow g b (add_zero 0) (zero_add j) (by omega)]
-    abel
-
 theorem coords_d' {p q : PathObj d} {n n' : ℤ} (h : n + 1 = n') (a : DGHom k n p q) :
     (coords (((dgHomComplex k p q).d n n').hom a)).1 =
         ((dgHomComplex k p.src q.src).d n n').hom (coords a).1 ∧
@@ -370,7 +302,17 @@ theorem coords_d' {p q : PathObj d} {n n' : ℤ} (h : n + 1 = n') (a : DGHom k n
 /-- The projection of the mapping path category onto the target is quasi-fully faithful. -/
 theorem quasiIso_pathProj (hd : EnrichedFunctor.IsQuasiFullyFaithful d) (p q : PathObj d) :
     QuasiIso ((pathProj d).map p q) := by
-  rw [CochainComplex.quasiIso_iff_exists]
+  have hp : DGFibrations.IsHomotopyEquiv p.arrow := ⟨p.closed, p.isIso⟩
+  obtain ⟨φ, hφ, hf⟩ : ∃ φ : dgHomComplex k p.src q.src ⟶ dgHomComplex k p.tgt (d.obj q.src),
+      QuasiIso φ ∧ ∀ (n : ℤ) (a : DGHom k n p.src q.src),
+        φ.f n a = dgComp k p.arrow (d.dgMap n a) (zero_add n) :=
+    ⟨_, quasiIso_comp _ _ (hφ := hd.quasiIso_map p.src q.src)
+      (hφ' := hp.quasiIso_eHomWhiskerRight (d.obj q.src)), fun n a => by
+        have h := eHomWhiskerRight_f_apply k (dgClosedHomOf k p.arrow p.closed)
+          (ForgetEnrichment.of (Cochains k) (d.obj q.src)) n (d.dgMap n a)
+        rw [dgClosedHom_dgClosedHomOf, d.dgMap_apply] at h
+        rwa [d.dgMap_apply]⟩
+  rw [CochainComplex.quasiIso_iff_exists] at hφ ⊢
   intro i j l hi hj
   constructor
   · intro (a : DGHom k j p q) ha (u : DGHom k i p.tgt q.tgt) hu
@@ -380,16 +322,17 @@ theorem quasiIso_pathProj (hd : EnrichedFunctor.IsQuasiFullyFaithful d) (p q : P
     rw [ha] at h₁ h₂ h₃
     have h₄ := h₃ i hi
     change (0 : DGHom k j p.tgt (d.obj q.src)) = _ at h₄
-    obtain ⟨v, hv⟩ := (exists_arrow_comp hd p q.src hi hj).1 (coords a).1 h₁.symm
+    obtain ⟨v, hv⟩ := (hφ i j l hi hj).1 (coords a).1 h₁.symm
       (dgComp k u q.arrow (add_zero i) - (coords a).2.2 ⟨i, hi⟩) (by
+        refine Eq.trans ?_ (hf j _).symm
         rw [map_sub, d_dgComp_arrow q hi, hu]
         rw [eq_comm, sub_sub, sub_eq_zero] at h₄
         rw [h₄, add_sub_cancel_right])
     obtain ⟨m, hm⟩ : ∃ m, m + 1 = i := ⟨i - 1, by omega⟩
-    obtain ⟨c, s, hc, hs⟩ := (exists_arrow_comp hd p q.src hm hi).2
+    obtain ⟨c, s, hc, hs⟩ := (hφ m i j hm hi).2
       (dgComp k p.arrow (d.dgMap i v) (zero_add i) - dgComp k u q.arrow (add_zero i) +
         (coords a).2.2 ⟨i, hi⟩) (by
-        rw [map_add, map_sub, d_dgComp_arrow q hi, d_arrow_dgComp p hi, hu, ← map_d, hv]
+        rw [map_add, map_sub, d_dgComp_arrow q hi, d_arrow_dgComp p hi, hu, ← d.dgMap_d, hv]
         rw [eq_comm, sub_eq_zero] at h₄
         rw [← h₄]
         abel)
@@ -404,11 +347,11 @@ theorem quasiIso_pathProj (hd : EnrichedFunctor.IsQuasiFullyFaithful d) (p q : P
       rw [map_sub, hv, hc, sub_zero]
     · change dgComp k u q.arrow _ - dgComp k p.arrow (d.dgMap i (v - c)) _ - _ = _
       change _ - _ - ((dgHomComplex k p.tgt (d.obj q.src)).d m i).hom s = _
-      rw [map_sub, sub_eq_add_neg (d.dgMap i v), dgComp_add, dgComp_neg, hs]
+      rw [map_sub, sub_eq_add_neg (d.dgMap i v), dgComp_add, dgComp_neg, (hf i c).symm.trans hs]
       abel
   · intro (b : DGHom k j p.tgt q.tgt) hb
     change ((dgHomComplex k p.tgt q.tgt).d j l).hom b = 0 at hb
-    obtain ⟨a, u, ha, hu⟩ := (exists_arrow_comp hd p q.src hi hj).2
+    obtain ⟨a, u, ha, hu⟩ := (hφ i j l hi hj).2
       (dgComp k b q.arrow (add_zero j)) (by rw [d_dgComp_arrow q hj, hb, zero_dgComp])
     let t : PathTerm p q j := (a, b, fun z => by
       have e : i = z.1 := by have := z.2; omega
@@ -418,7 +361,7 @@ theorem quasiIso_pathProj (hd : EnrichedFunctor.IsQuasiFullyFaithful d) (p q : P
       refine term_ext hj (k₁.trans ha) (k₂.trans hb) ((k₃ i hi).trans ?_)
       change dgComp k b q.arrow _ - dgComp k p.arrow (d.dgMap j a) _ -
         ((dgHomComplex k p.tgt (d.obj q.src)).d i j).hom (-u) = 0
-      rw [hu, map_neg]
+      rw [(hf j a).symm.trans hu, map_neg]
       abel
     · rw [map_zero, add_zero]
       rfl
@@ -519,7 +462,7 @@ theorem pre_f {a b : C} (h : DGHom k 0 a b) (hh : dgDifferential k 0 h = 0) (c :
 
 theorem cls_post_comp (a : C) {b c : C} (h : DGHom k 0 b c) (hh : dgDifferential k 0 h = 0)
     (g : DGHom k 0 c b) (hg : dgDifferential k 0 g = 0) (e : DGHom k (-1) b b)
-    (he : ((dgHomComplex k b b).d (-1) 0).hom e = dgComp k h g (add_zero 0) - dgId k b) :
+    (he : dgComp k h g (add_zero 0) = dgId k b + ((dgHomComplex k b b).d (-1) 0).hom e) :
     cls (post a h hh) ≫ cls (post a g hg) = 𝟙 _ := by
   rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
   refine cls_eq _ _ (fun i j hi =>
@@ -531,15 +474,14 @@ theorem cls_post_comp (a : C) {b c : C} (h : DGHom k 0 b c) (hh : dgDifferential
     ((dgHomComplex k a b).d i j).hom (j.negOnePow • dgComp k x e (by omega)) +
       l.negOnePow • dgComp k (((dgHomComplex k a b).d j l).hom x) e (by omega)
   have hl : l.negOnePow = -j.negOnePow := by rw [← hj, Int.negOnePow_succ]
-  rw [map_zsmul_unit, dgHomComplex_d_dgComp k hj (neg_add_cancel 1) hi, he, smul_add, smul_smul,
-    Int.units_mul_self, one_smul, hl, Units.neg_smul, sub_eq_add_neg
-    (dgComp k h g _), dgComp_add, dgComp_neg, dgComp_dgId,
-    dgComp_assoc k x h g (add_zero j) (add_zero 0) (by omega)]
+  rw [map_zsmul_unit, dgHomComplex_d_dgComp k hj (neg_add_cancel 1) hi, smul_add, smul_smul,
+    Int.units_mul_self, one_smul, hl, Units.neg_smul,
+    dgComp_assoc k x h g (add_zero j) (add_zero 0) (by omega), he, dgComp_add, dgComp_dgId]
   abel
 
 theorem cls_pre_comp {a b : C} (h : DGHom k 0 a b) (hh : dgDifferential k 0 h = 0)
     (g : DGHom k 0 b a) (hg : dgDifferential k 0 g = 0) (c : C) (e : DGHom k (-1) b b)
-    (he : ((dgHomComplex k b b).d (-1) 0).hom e = dgComp k g h (add_zero 0) - dgId k b) :
+    (he : dgComp k g h (add_zero 0) = dgId k b + ((dgHomComplex k b b).d (-1) 0).hom e) :
     cls (pre h hh c) ≫ cls (pre g hg c) = 𝟙 _ := by
   rw [← Functor.map_comp, ← CategoryTheory.Functor.map_id]
   refine cls_eq _ _ (fun i j hi =>
@@ -550,19 +492,19 @@ theorem cls_pre_comp {a b : C} (h : DGHom k 0 a b) (hh : dgDifferential k 0 h = 
   change dgComp k g (dgComp k h x (zero_add j)) (zero_add j) - x =
     ((dgHomComplex k b c).d i j).hom (dgComp k e x (by omega)) +
       dgComp k e (((dgHomComplex k b c).d j l).hom x) (by omega)
-  rw [dgHomComplex_d_dgComp k (neg_add_cancel 1) hj hi, he, Int.negOnePow_neg, Int.negOnePow_one,
-    Units.neg_smul, one_smul, neg_add_cancel_right, sub_eq_add_neg (dgComp k g h _), add_dgComp,
-    neg_dgComp, dgId_dgComp, dgComp_assoc k g h x (add_zero 0) (zero_add j) (by omega)]
-  exact sub_eq_add_neg _ _
+  rw [dgHomComplex_d_dgComp k (neg_add_cancel 1) hj hi, Int.negOnePow_neg, Int.negOnePow_one,
+    Units.neg_smul, one_smul, neg_add_cancel_right,
+    ← dgComp_assoc k g h x (add_zero 0) (zero_add j) (by omega), he, add_dgComp, dgId_dgComp]
+  exact add_sub_cancel_left _ _
 
 theorem isIso_cls_post (a : C) {b c : C} (h : DGHom k 0 b c) (hh : h ∈ dgCycles k b c)
     [IsIso (DGHomotopyCategory.homOf k h hh)] : IsIso (cls (post a h ((mem_dgCycles k).1 hh))) := by
-  obtain ⟨g, hg, ⟨e₁, he₁⟩, e₂, he₂⟩ := exists_homotopy_inverse h hh
+  obtain ⟨-, g, hg, ⟨e₁, he₁⟩, e₂, he₂⟩ := DGFibrations.isHomotopyEquiv_iff.1 ⟨hh, ‹_›⟩
   exact ⟨cls (post a g hg), cls_post_comp a h _ g hg e₁ he₁, cls_post_comp a g hg h _ e₂ he₂⟩
 
 theorem isIso_cls_pre {a b : C} (h : DGHom k 0 a b) (hh : h ∈ dgCycles k a b) (c : C)
     [IsIso (DGHomotopyCategory.homOf k h hh)] : IsIso (cls (pre h ((mem_dgCycles k).1 hh) c)) := by
-  obtain ⟨g, hg, ⟨e₁, he₁⟩, e₂, he₂⟩ := exists_homotopy_inverse h hh
+  obtain ⟨-, g, hg, ⟨e₁, he₁⟩, e₂, he₂⟩ := DGFibrations.isHomotopyEquiv_iff.1 ⟨hh, ‹_›⟩
   exact ⟨cls (pre g hg c), cls_pre_comp h _ g hg c e₂ he₂, cls_pre_comp g hg h _ c e₁ he₁⟩
 
 /-- On the mapping path category, the two ways around the square of `p` and `q` are homotopic. -/
