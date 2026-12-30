@@ -47,26 +47,6 @@ namespace Cslib.Algorithms.Lean
 
 universe u v
 
-/-- The sum of mapped multisets splits off the contribution of one index. -/
-private theorem sum_map_eraseIdx {α : Type u} {β : Type v} (f : β → Multiset α)
-    {l : List β} {i : Nat} {x : β} (h : l[i]? = some x) :
-    (l.map f).sum = f x + ((l.eraseIdx i).map f).sum := by
-  induction l generalizing i with
-  | nil => simp at h
-  | cons a l ih =>
-      cases i with
-      | zero =>
-          have hax : a = x := by simpa using h
-          subst hax
-          rfl
-      | succ i =>
-          have h' : l[i]? = some x := h
-          have herase : (a :: l).eraseIdx (i + 1) = a :: l.eraseIdx i := rfl
-          rw [herase]
-          simp only [List.map_cons, List.sum_cons]
-          rw [ih h', ← Multiset.add_assoc (f a) (f x), Multiset.add_comm (f a) (f x),
-            Multiset.add_assoc]
-
 /-- The sum of mapped multisets over a list with one index replaced splits off the
 replacement's contribution against the erased list. -/
 private theorem sum_map_set {α : Type u} {β : Type v} (f : β → Multiset α)
@@ -78,13 +58,15 @@ private theorem sum_map_set {α : Type u} {β : Type v} (f : β → Multiset α)
       cases i with
       | zero => rfl
       | succ i =>
-          have h' : l[i]? = some x := h
-          have hset : (a :: l).set (i + 1) y = a :: l.set i y := rfl
-          have herase : (a :: l).eraseIdx (i + 1) = a :: l.eraseIdx i := rfl
-          rw [hset, herase]
-          simp only [List.map_cons, List.sum_cons]
-          rw [ih h', ← Multiset.add_assoc (f a) (f y), Multiset.add_comm (f a) (f y),
-            Multiset.add_assoc]
+          simp only [List.set_cons_succ, List.eraseIdx_cons_succ, List.map_cons, List.sum_cons]
+          rw [ih h, ← Multiset.add_assoc, Multiset.add_comm (f a), Multiset.add_assoc]
+
+/-- The sum of mapped multisets splits off the contribution of one index. -/
+private theorem sum_map_eraseIdx {α : Type u} {β : Type v} (f : β → Multiset α)
+    {l : List β} {i : Nat} {x : β} (h : l[i]? = some x) :
+    (l.map f).sum = f x + ((l.eraseIdx i).map f).sum := by
+  obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp h
+  rw [← sum_map_set f h, List.set_getElem_self]
 
 namespace FibonacciTree
 
@@ -175,6 +157,20 @@ public theorem Valid.decreaseRoot [Preorder α] {t : FibonacciTree α} (hv : Val
         simp only [elements]
         exact Multiset.mem_cons_of_mem hv_mem
 
+/-- If cutting the tree with root $r$ and children $c_0, \dots, c_{k-1}$ at an index $i$ followed by
+a path $p$ extracts $s$, then the child $c_i$ exists, cutting it at $p$ extracts $s$, and the
+remainder is the tree with root $r$ whose children are the original ones with $c_i$ removed (if its
+cut left no remainder) or replaced by its remainder, and whose stored degree is their number. -/
+private theorem cutAt_cons_eq_some {i : Nat} {p : List Nat} {d : Nat} {r : α}
+    {cs : List (FibonacciTree α)} {sub : FibonacciTree α} {rem : Option (FibonacciTree α)}
+    (h : cutAt (i :: p) (.node d r cs) = some (sub, rem)) :
+    ∃ child rem', cs[i]? = some child ∧ cutAt p child = some (sub, rem') ∧
+      rem = some (let cs' := rem'.elim (cs.eraseIdx i) (cs.set i ·); .node cs'.length r cs') := by
+  simp only [cutAt] at h
+  split at h
+  · cases h
+  · split at h <;> cases h <;> exact ⟨_, _, ‹_›, ‹_›, rfl⟩
+
 /-- **Subtrees of a valid Fibonacci tree are valid.** If a Fibonacci tree $t$ is valid and a path
 $p$ of child indices addresses a subtree $s$ of $t$, then $s$ is valid. -/
 public theorem Valid.subtreeAt [LE α] {t sub : FibonacciTree α} (hv : Valid t)
@@ -186,14 +182,8 @@ public theorem Valid.subtreeAt [LE α] {t sub : FibonacciTree α} (hv : Valid t)
   | cons i p ih =>
       cases t with
       | node d r cs =>
-          rw [subtreeAt_cons] at h
-          cases hchild : cs[i]? with
-          | none =>
-              rw [hchild] at h
-              simp at h
-          | some child =>
-              rw [hchild, Option.bind_some] at h
-              exact ih (hv.child_valid (List.mem_of_getElem? hchild)) h
+          obtain ⟨child, hchild, h⟩ := Option.bind_eq_some_iff.mp h
+          exact ih (hv.child_valid (List.mem_of_getElem? hchild)) h
 
 /-- **A cut extracts the addressed subtree.** Let $t$ be a Fibonacci tree and $p$ a path of
 child indices. If cutting $t$ at $p$ extracts a subtree $s$ (with or without a remainder),
@@ -201,28 +191,13 @@ then $s$ is the subtree of $t$ at $p$. -/
 public theorem cutAt_subtreeAt {p : List Nat} {t sub : FibonacciTree α}
     {rem : Option (FibonacciTree α)} (h : cutAt p t = some (sub, rem)) :
     subtreeAt p t = some sub := by
-  induction p generalizing t sub rem with
-  | nil =>
-      simp only [cutAt_nil, Option.some.injEq, Prod.mk.injEq] at h
-      rw [subtreeAt_nil, h.1]
+  induction p generalizing t rem with
+  | nil => cases h; rfl
   | cons i p ih =>
       cases t with
       | node d r cs =>
-          cases hchild : cs[i]? with
-          | none => simp [cutAt, hchild] at h
-          | some child =>
-              cases hcut : cutAt p child with
-              | none => simp [cutAt, hchild, hcut] at h
-              | some result =>
-                  rcases result with ⟨sub', rem'⟩
-                  have hsub : sub' = sub := by
-                    cases rem' <;>
-                      simp only [cutAt, hchild, hcut, Option.some.injEq,
-                        Prod.mk.injEq] at h
-                    · exact h.1
-                    · exact h.1
-                  rw [subtreeAt_cons, hchild, Option.bind_some]
-                  exact hsub ▸ ih hcut
+          obtain ⟨child, rem', hchild, hcut, -⟩ := cutAt_cons_eq_some h
+          rw [subtreeAt_cons, hchild, Option.bind_some, ih hcut]
 
 /-- **Every addressed subtree can be cut out.** If a path $p$ of child indices addresses a subtree
 $s$ of a Fibonacci tree $t$, then cutting $t$ at $p$ succeeds and extracts exactly $s$, together
@@ -257,21 +232,13 @@ path of child indices. If cutting $t$ at $p$ extracts a subtree $s$ and leaves n
 then $s = t$. -/
 public theorem cutAt_eq_self {p : List Nat} {t sub : FibonacciTree α}
     (h : cutAt p t = some (sub, none)) : sub = t := by
-  induction p generalizing t with
-  | nil =>
-      simp only [cutAt_nil, Option.some.injEq, Prod.mk.injEq] at h
-      exact h.1.symm
-  | cons i p ih =>
+  cases p with
+  | nil => cases h; rfl
+  | cons i p =>
       cases t with
       | node d r cs =>
-          cases hchild : cs[i]? with
-          | none => simp [cutAt, hchild] at h
-          | some child =>
-              cases hcut : cutAt p child with
-              | none => simp [cutAt, hchild, hcut] at h
-              | some result =>
-                  rcases result with ⟨sub', rem'⟩
-                  cases rem' <;> simp [cutAt, hchild, hcut] at h
+          obtain ⟨_, _, _, _, hrem⟩ := cutAt_cons_eq_some h
+          simp at hrem
 
 /-- **Cutting a subtree splits the elements of a Fibonacci tree.** Let $t$ be a Fibonacci tree
 and $p$ a path of child indices. If cutting $t$ at $p$ extracts a subtree $s$ and leaves a
@@ -285,33 +252,16 @@ public theorem cutAt_elements {p : List Nat} {t sub t' : FibonacciTree α}
   | cons i p ih =>
       cases t with
       | node d r cs =>
-          cases hchild : cs[i]? with
-          | none => simp [cutAt, hchild] at h
-          | some child =>
-              cases hcut : cutAt p child with
-              | none => simp [cutAt, hchild, hcut] at h
-              | some result =>
-                  rcases result with ⟨sub', rem'⟩
-                  cases rem' with
-                  | none =>
-                      have hsub : sub' = child := cutAt_eq_self hcut
-                      simp only [cutAt, hchild, hcut, Option.some.injEq,
-                        Prod.mk.injEq] at h
-                      obtain ⟨rfl, rfl⟩ := h
-                      simp only [elements]
-                      rw [sum_map_eraseIdx elements hchild, ← hsub, Multiset.cons_add,
-                        Multiset.add_comm sub'.elements]
-                  | some child' =>
-                      simp only [cutAt, hchild, hcut, Option.some.injEq,
-                        Prod.mk.injEq] at h
-                      obtain ⟨rfl, rfl⟩ := h
-                      have hih := ih hcut
-                      simp only [elements]
-                      rw [sum_map_eraseIdx elements hchild,
-                        sum_map_set elements hchild child', hih, Multiset.cons_add]
-                      congr 1
-                      rw [Multiset.add_assoc, Multiset.add_comm sub'.elements,
-                        ← Multiset.add_assoc]
+          obtain ⟨child, rem', hchild, hcut, hrem⟩ := cutAt_cons_eq_some h
+          obtain rfl := Option.some.inj hrem
+          cases rem' with
+          | none =>
+              simp only [elements, Option.elim, sum_map_eraseIdx elements hchild,
+                cutAt_eq_self hcut, Multiset.cons_add, Multiset.add_comm child.elements]
+          | some child' =>
+              simp only [elements, Option.elim, sum_map_eraseIdx elements hchild,
+                sum_map_set elements hchild child', ih hcut, Multiset.cons_add]
+              rw [Multiset.add_assoc, Multiset.add_comm sub.elements, ← Multiset.add_assoc]
 
 /-- **The subtree extracted by a cut from a valid tree is valid.** Let $t$ be a valid Fibonacci
 tree over a type with a relation $\le$, and $p$ a path of child indices. If cutting $t$ at $p$
@@ -333,40 +283,18 @@ public theorem cutAt_remainder_valid [LE α] {p : List Nat} {t sub t' : Fibonacc
   | cons i p ih =>
       cases t with
       | node d r cs =>
-          cases hchild : cs[i]? with
-          | none => simp [cutAt, hchild] at h
-          | some child =>
-              have hchildValid : Valid child :=
-                hv.child_valid (List.mem_of_getElem? hchild)
-              cases hcut : cutAt p child with
-              | none => simp [cutAt, hchild, hcut] at h
-              | some result =>
-                  rcases result with ⟨sub', rem'⟩
-                  have hElem : (FibonacciTree.node d r cs).elements =
-                      t'.elements + sub.elements := cutAt_elements h
-                  cases rem' with
-                  | none =>
-                      simp only [cutAt, hchild, hcut, Option.some.injEq,
-                        Prod.mk.injEq] at h
-                      obtain ⟨rfl, rfl⟩ := h
-                      refine Valid.node (fun c hc =>
-                        hv.child_valid (List.mem_of_mem_eraseIdx hc)) rfl ?_
-                      intro v hv_mem
-                      exact hv.root_le (hElem.symm ▸
-                        Multiset.mem_add.mpr (Or.inl hv_mem))
-                  | some child' =>
-                      simp only [cutAt, hchild, hcut, Option.some.injEq,
-                        Prod.mk.injEq] at h
-                      obtain ⟨rfl, rfl⟩ := h
-                      have hchild'Valid : Valid child' := ih hchildValid hcut
-                      refine Valid.node ?_ rfl ?_
-                      · intro c hc
-                        rcases (List.mem_or_eq_of_mem_set hc).symm with rfl | hc
-                        · exact hchild'Valid
-                        · exact hv.child_valid hc
-                      · intro v hv_mem
-                        exact hv.root_le (hElem.symm ▸
-                          Multiset.mem_add.mpr (Or.inl hv_mem))
+          obtain ⟨child, rem', hchild, hcut, hrem⟩ := cutAt_cons_eq_some h
+          have hElem := cutAt_elements h
+          obtain rfl := Option.some.inj hrem
+          refine Valid.node ?_ rfl fun v hv_mem =>
+            hv.root_le (hElem.symm ▸ Multiset.mem_add.mpr (Or.inl hv_mem))
+          cases rem' with
+          | none => exact fun c hc => hv.child_valid (List.mem_of_mem_eraseIdx hc)
+          | some child' =>
+              intro c hc
+              rcases (List.mem_or_eq_of_mem_set hc).symm with rfl | hc
+              · exact ih (hv.child_valid (List.mem_of_getElem? hchild)) hcut
+              · exact hv.child_valid hc
 
 end FibonacciTree
 
@@ -390,6 +318,19 @@ replaced by the remainder (otherwise). -/
       | some (sub, none) => some (sub, trees.eraseIdx i)
       | some (sub, some t') => some (sub, trees.set i t')
 
+/-- If cutting a forest at index $i$ and path $p$ extracts $s$, then the forest has a tree at
+position $i$, cutting that tree at $p$ extracts $s$, and the forest left is the original one with
+that tree removed (if its cut left no remainder) or replaced by its remainder. -/
+private theorem cutTreeAt_eq_some {trees : List (FibonacciTree α)} {i : Nat} {p : List Nat}
+    {sub : FibonacciTree α} {rest : List (FibonacciTree α)}
+    (h : cutTreeAt trees i p = some (sub, rest)) :
+    ∃ t rem, trees[i]? = some t ∧ t.cutAt p = some (sub, rem) ∧
+      rest = rem.elim (trees.eraseIdx i) (trees.set i ·) := by
+  simp only [cutTreeAt] at h
+  split at h
+  · cases h
+  · split at h <;> cases h <;> exact ⟨_, _, ‹_›, ‹_›, rfl⟩
+
 /-- **Cutting a subtree splits the elements of a Fibonacci forest.** Let $F$ be a forest of
 Fibonacci trees, $i$ an index and $p$ a path of child indices. If cutting $F$ at the $i$-th tree
 and path $p$ extracts a subtree $s$ and leaves the forest $F'$, then the multiset of elements
@@ -398,32 +339,15 @@ public theorem cutTreeAt_elements {trees : List (FibonacciTree α)} {i : Nat} {p
     {sub : FibonacciTree α} {rest : List (FibonacciTree α)}
     (h : cutTreeAt trees i p = some (sub, rest)) :
     elements trees = elements rest + sub.elements := by
-  cases htree : trees[i]? with
-  | none => simp [cutTreeAt, htree] at h
-  | some t =>
-      cases hcut : t.cutAt p with
-      | none => simp [cutTreeAt, htree, hcut] at h
-      | some result =>
-          rcases result with ⟨sub', rem'⟩
-          cases rem' with
-          | none =>
-              have hsub : sub' = t := FibonacciTree.cutAt_eq_self hcut
-              simp only [cutTreeAt, htree, hcut, Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨rfl, rfl⟩ := h
-              change (trees.map FibonacciTree.elements).sum =
-                ((trees.eraseIdx i).map FibonacciTree.elements).sum + sub'.elements
-              rw [sum_map_eraseIdx FibonacciTree.elements htree, ← hsub,
-                Multiset.add_comm]
-          | some t' =>
-              simp only [cutTreeAt, htree, hcut, Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨rfl, rfl⟩ := h
-              have hCutElem := FibonacciTree.cutAt_elements hcut
-              change (trees.map FibonacciTree.elements).sum =
-                ((trees.set i t').map FibonacciTree.elements).sum + sub'.elements
-              rw [sum_map_eraseIdx FibonacciTree.elements htree,
-                sum_map_set FibonacciTree.elements htree t', hCutElem,
-                Multiset.add_assoc, Multiset.add_comm sub'.elements,
-                ← Multiset.add_assoc]
+  obtain ⟨t, rem, htree, hcut, rfl⟩ := cutTreeAt_eq_some h
+  cases rem with
+  | none =>
+      simp only [elements, Option.elim, sum_map_eraseIdx FibonacciTree.elements htree,
+        FibonacciTree.cutAt_eq_self hcut, Multiset.add_comm t.elements]
+  | some t' =>
+      simp only [elements, Option.elim, sum_map_eraseIdx FibonacciTree.elements htree,
+        sum_map_set FibonacciTree.elements htree t', FibonacciTree.cutAt_elements hcut]
+      rw [Multiset.add_assoc, Multiset.add_comm sub.elements, ← Multiset.add_assoc]
 
 /-- **Cutting a valid forest leaves valid parts.** Let $F$ be a valid forest of Fibonacci trees
 over a type with a relation $\le$, $i$ an index and $p$ a path of child indices. If cutting $F$
@@ -433,29 +357,16 @@ public theorem cutTreeAt_valid [LE α] {trees : List (FibonacciTree α)} {i : Na
     {p : List Nat} {sub : FibonacciTree α} {rest : List (FibonacciTree α)}
     (hv : Valid trees) (h : cutTreeAt trees i p = some (sub, rest)) :
     sub.Valid ∧ Valid rest := by
-  cases htree : trees[i]? with
-  | none => simp [cutTreeAt, htree] at h
-  | some t =>
-      have htValid : t.Valid := hv t (List.mem_of_getElem? htree)
-      cases hcut : t.cutAt p with
-      | none => simp [cutTreeAt, htree, hcut] at h
-      | some result =>
-          rcases result with ⟨sub', rem'⟩
-          have hsubValid : sub'.Valid := FibonacciTree.cutAt_sub_valid htValid hcut
-          cases rem' with
-          | none =>
-              simp only [cutTreeAt, htree, hcut, Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨rfl, rfl⟩ := h
-              exact ⟨hsubValid, fun c hc => hv c (List.mem_of_mem_eraseIdx hc)⟩
-          | some t' =>
-              simp only [cutTreeAt, htree, hcut, Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨rfl, rfl⟩ := h
-              have ht'Valid : t'.Valid :=
-                FibonacciTree.cutAt_remainder_valid htValid hcut
-              refine ⟨hsubValid, fun c hc => ?_⟩
-              rcases (List.mem_or_eq_of_mem_set hc).symm with rfl | hc
-              · exact ht'Valid
-              · exact hv c hc
+  obtain ⟨t, rem, htree, hcut, rfl⟩ := cutTreeAt_eq_some h
+  have ht := hv t (List.mem_of_getElem? htree)
+  refine ⟨FibonacciTree.cutAt_sub_valid ht hcut, ?_⟩
+  cases rem with
+  | none => exact fun c hc => hv c (List.mem_of_mem_eraseIdx hc)
+  | some t' =>
+      intro c hc
+      rcases (List.mem_or_eq_of_mem_set hc).symm with rfl | hc
+      · exact FibonacciTree.cutAt_remainder_valid ht hcut
+      · exact hv c hc
 
 /-- **Every addressed subtree of a forest can be cut out.** Let $F$ be a forest of Fibonacci
 trees whose tree at position $i$ is $t$, and let $p$ be a path of child indices such that the
