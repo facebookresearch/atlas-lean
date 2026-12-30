@@ -13,13 +13,8 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.WeightedEarlinessTardinessCommonDueDateDefs
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Logics.Propositional.CookReckhowProperties
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.Interval.Finset.Nat
@@ -388,10 +383,7 @@ private theorem score_split (b : ℤ) (r : ℕ) (rows : List Row)
       ring
 
 private theorem countEnergy_nonneg (z : ℤ) : 0 ≤ 2 * z ^ 2 + z := by
-  by_cases h : 0 ≤ z
-  · positivity
-  · have hn : z ≤ -1 := by omega
-    nlinarith [mul_nonneg (show 0 ≤ -z by omega) (show 0 ≤ -z - 1 by omega)]
+  nlinarith [sq_nonneg z, sq_nonneg (z + 1)]
 
 private theorem countEnergy_eq_zero (z : ℤ) (h : 2 * z ^ 2 + z = 0) : z = 0 := by
   rcases mul_eq_zero.mp (show z * (2 * z + 1) = 0 by nlinarith) with h' | h'
@@ -1011,420 +1003,64 @@ private theorem instance_correct (xs : List ℕ) :
     rw [he] at hc
     exact_mod_cast hc.le.trans hscore
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
-open StreamScan FrameLoop Partition Cslib.Complexity.DenseSAT.Converter
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polySize)
+open FrameLoop Partition
 
-private abbrev Bits := List Bool
-private def frames (ps : List Bits) := (ps.map delimit).flatten
+-- Truncated subtraction agrees with the integer definition of a job.
+private theorem job_eq (b r a : ℕ) (e : Bool) :
+    job b r a e = if e then (2 * b + a, r * (b + a)) else (2 * b - a, r * (b - a)) := by
+  cases e
+  · refine Prod.ext (by simp [job, proc]; omega) ?_
+    simp only [job, weight, Bool.false_eq_true, ite_false]
+    rcases Nat.le_total a b with h | h
+    · rw [← sub_eq_add_neg, ← Nat.cast_sub h, ← Nat.cast_mul, Int.toNat_natCast]
+    · rw [Nat.sub_eq_zero_of_le h, mul_zero, Int.toNat_eq_zero]
+      exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (by omega)
+  · refine Prod.ext (by simp [job, proc]; omega) ?_
+    simp only [job, weight, ite_true, ← Nat.cast_add, ← Nat.cast_mul, Int.toNat_natCast]
 
--- A traversal can use both the processed prefix and the remaining suffix at each frame.
-private def visit (g : Bits → Bits) (x pre : Bits) : List Bits → Bits
-  | [] => []
-  | p :: ps =>
-    g (delimit x ++ (delimit pre ++ (delimit p ++ frames ps))) ++
-      visit g x (pre ++ delimit p) ps
-
-private def cursor (rest pre x acc : Bits) :=
-  delimit rest ++ (delimit pre ++ (delimit x ++ acc))
-
-private def advanceCursor (g : Bits → Bits) (s : Bits) :=
-  let rest := firstFrame s
-  let pre := firstFrame (afterFrame s)
-  let x := firstFrame (afterFrame (afterFrame s))
-  let acc := afterFrame (afterFrame (afterFrame s))
-  if rest.isEmpty then s else
-    cursor (afterFrame rest) (pre ++ delimit (firstFrame rest)) x
-      (acc ++ g (delimit x ++ (delimit pre ++ rest)))
-
-private def advanceWithin (g : Bits → Bits) (z : Bits) :=
-  (delimit (advanceCursor g (firstFrame z)) ++ z).take z.length
-
-private theorem poly_advanceWithin {g : Bits → Bits} (hg : IsPolyTime g) :
-    IsPolyTime (advanceWithin g) := by
-  have hpre := polyAfterFrame.comp polyFirstFrame
-  have hx := polyAfterFrame.comp hpre
-  have hacc := polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)
-  have hemit := (polyPack hx (polyPack hpre polyFirstFrame)).comp hg
-  have ha : IsPolyTime (advanceCursor g) := polyIte (polyFirstFrame.comp polyIsEmpty)
-    isPolyTime_id (polyPack (polyFirstFrame.comp polyAfterFrame)
-      (polyPack (polyAppend hpre ((polyFirstFrame.comp polyFirstFrame).comp polyDelimit))
-        (polyPack hx (polyAppend hacc hemit))))
-  have hz : IsPolyTime (fun z : Bits => List.replicate z.length false) := by
-    simpa using polySize Polynomial.X
-  have hw := (polyPair hz (polyPack (polyFirstFrame.comp ha) isPolyTime_id)).comp
-    ZipXor.isPolyTime_zipWith_xor
-  convert hw using 1
-  funext z
-  apply List.ext_getElem <;> simp [advanceWithin, List.getElem_zipWith]
-
-private theorem visit_size {q : Polynomial ℕ} {g : Bits → Bits}
-    (hq : ∀ s, (g s).length ≤ q.eval s.length) (x pre : Bits) (ps : List Bits)
-    (h : pre.length + (frames ps).length ≤ x.length) :
-    (visit g x pre ps).length ≤ ps.length * q.eval (4 * x.length + 2) := by
-  induction ps generalizing pre with
-  | nil => simp [visit]
-  | cons p ps ih =>
-    have h' : (pre ++ delimit p).length + (frames ps).length ≤ x.length := by
-      simpa [frames, Nat.add_assoc] using h
-    have harg : (delimit x ++ (delimit pre ++ (delimit p ++ frames ps))).length ≤
-        4 * x.length + 2 := by
-      simp only [List.length_append, length_delimit] at h' ⊢
-      omega
-    have hb := (hq _).trans (TM2Composition.eval_mono q harg)
-    simpa [visit, Nat.succ_mul, Nat.add_comm] using Nat.add_le_add hb (ih _ h')
-
-private theorem cursor_run (g : Bits → Bits) (k : ℕ) (x pre acc z : Bits) (ps : List Bits)
-    (hz : firstFrame z = cursor (frames ps) pre x acc) (hk : ps.length ≤ k)
-    (hw : (delimit (cursor (frames ps) pre x acc)).length +
-      2 * (visit g x pre ps).length ≤ z.length) :
-    afterFrame (afterFrame (afterFrame (firstFrame ((advanceWithin g)^[k] z)))) =
-      acc ++ visit g x pre ps := by
-  have first {z : Bits} (payload : Bits) (ha : advanceCursor g (firstFrame z) = payload)
-      (hsize : (delimit payload).length ≤ z.length) :
-      firstFrame (advanceWithin g z) = payload := by
-    rw [advanceWithin, ha, List.take_append, List.take_of_length_le hsize, firstFrame_delimit]
-  have len (z : Bits) : (advanceWithin g z).length = z.length := by simp [advanceWithin]
-  induction k generalizing pre acc ps z with
-  | zero =>
-    obtain rfl := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hk)
-    simp [hz, cursor, visit]
-  | succ k ih =>
-    rw [Function.iterate_succ_apply]
-    cases ps with
-    | nil =>
-      have hfix : advanceCursor g (firstFrame z) = cursor (frames []) pre x acc := by
-        simp [hz, cursor, frames, advanceCursor]
-      exact ih pre acc (advanceWithin g z) [] (first _ hfix (by simpa [visit] using hw))
-        (Nat.zero_le _) (by simpa only [len] using hw)
-    | cons p ps =>
-      let rest := frames ps
-      let out := g (delimit x ++ (delimit pre ++ (delimit p ++ rest)))
-      have ha : advanceCursor g (firstFrame z) =
-          cursor rest (pre ++ delimit p) x (acc ++ out) := by
-        have hn : delimit p ≠ [] := by
-          intro hh
-          have := length_delimit p
-          rw [hh] at this
-          simp at this
-        simp [hz, advanceCursor, cursor, frames, rest, out, hn]
-      have hspace : (delimit (cursor rest (pre ++ delimit p) x (acc ++ out))).length +
-          2 * (visit g x (pre ++ delimit p) ps).length ≤ z.length := by
-        simp only [frames, List.map_cons, List.flatten_cons, visit, cursor, out, rest,
-          List.length_append, length_delimit] at hw ⊢
-        omega
-      have hnext := first _ ha (by omega)
-      simpa [visit, List.append_assoc, out, rest] using
-        ih (pre ++ delimit p) (acc ++ out) (advanceWithin g z) ps hnext
-          (by simpa using hk) (by simpa only [len] using hspace)
-
-private theorem traverse {g : Bits → Bits} (hg : IsPolyTime g) :
-    ∃ f : Bits → Bits, IsPolyTime f ∧ ∀ ps, f (frames ps) = visit g (frames ps) [] ps := by
-  obtain ⟨q, hq⟩ := hg.length_bound
-  let p : Polynomial ℕ := 2 * Polynomial.X * q.comp (4 * Polynomial.X + 2)
-  let initial (x : Bits) := delimit (cursor x [] x []) ++ List.replicate (p.eval x.length) false
-  have hi : IsPolyTime initial := polyPack
-    (polyPack isPolyTime_id (polyPack (polyConst []) (polyPack isPolyTime_id (polyConst []))))
-    (polySize p)
-  have hs := (poly_advanceWithin hg).iterate 0 (fun z => by
-    simp [advanceWithin, length_bitEncode_bits])
-  have h := (((hi.comp hs).comp polyFirstFrame).comp polyAfterFrame).comp
-    (polyAfterFrame.comp polyAfterFrame)
-  refine ⟨_, h, fun ps => ?_⟩
-  let x := frames ps
-  have hn : ps.length ≤ x.length := length_le_length_flatten_delimit ps
-  have hz : firstFrame (initial x) = cursor (frames ps) [] x [] := by simp [initial, x]
-  have hk : ps.length ≤ (bitEncode (initial x)).length + 1 := by
-    simp [initial, cursor, length_bitEncode_bits]
-    omega
-  have hw := visit_size hq x [] ps (by simp [x])
-  have hsize : 2 * (visit g x [] ps).length ≤ p.eval x.length := by
-    simp only [p, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X,
-      Polynomial.eval_comp, Polynomial.eval_add]
-    nlinarith [Nat.mul_le_mul_right (q.eval (4 * x.length + 2)) hn]
-  exact (cursor_run g _ x [] [] (initial x) ps hz hk (by
-    change (delimit (cursor x [] x [])).length + 2 * (visit g x [] ps).length ≤ _
-    simp only [initial, List.length_append, List.length_replicate]
-    omega)).trans
-    (List.nil_append _)
-
-private def Realizes {A : Type} (v f : A → Bits) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ a, g (v a) = f a
-
-private abbrev Numbers {A : Type} (v : A → Bits) (f : A → ℕ) :=
-  Realizes v (fun a => encodeNat (f a))
-
-private theorem Realizes.thenMap {A : Type} {v f : A → Bits} (h : Realizes v f)
-    {g : Bits → Bits} (hg : IsPolyTime g) : Realizes v (g ∘ f) := by
-  obtain ⟨r, hr, he⟩ := h
-  exact ⟨g ∘ r, hr.comp hg, fun a => congrArg g (he a)⟩
-
-private theorem Realizes.liftFrom {A B : Type} {v : A → Bits} {w f : B → Bits}
-    (q : A → B) (h : Realizes v (w ∘ q)) (hf : Realizes w f) : Realizes v (f ∘ q) := by
-  obtain ⟨r, hr, he⟩ := hf
-  simpa only [Function.comp_def, he] using h.thenMap hr
-
-private theorem Realizes.pack {A : Type} {v f g : A → Bits} (h : Realizes v f)
-    (k : Realizes v g) : Realizes v (fun a => delimit (f a) ++ g a) := by
-  obtain ⟨f', hf, ef⟩ := h
-  obtain ⟨g', hg, eg⟩ := k
-  exact ⟨_, polyPack hf hg, by simp [ef, eg]⟩
-
-private theorem Realizes.append {A : Type} {v f g : A → Bits} (h : Realizes v f)
-    (k : Realizes v g) : Realizes v (fun a => f a ++ g a) := by
-  obtain ⟨f', hf, ef⟩ := h
-  obtain ⟨g', hg, eg⟩ := k
-  exact ⟨_, polyAppend hf hg, by simp [ef, eg]⟩
-
-private theorem Numbers.const {A : Type} (v : A → Bits) (n : ℕ) : Numbers v (fun _ => n) :=
-  ⟨_, polyConst _, fun _ => rfl⟩
-
-private theorem Numbers.add {A : Type} {v : A → Bits} {f g : A → ℕ} (h : Numbers v f)
-    (k : Numbers v g) : Numbers v (fun a => f a + g a) := by
-  obtain ⟨f', hf, ef⟩ := h
-  obtain ⟨g', hg, eg⟩ := k
-  exact ⟨_, polyEncodeAdd hf hg, by simp [ef, eg]⟩
-
-private theorem Numbers.mul {A : Type} {v : A → Bits} {f g : A → ℕ} (h : Numbers v f)
-    (k : Numbers v g) : Numbers v (fun a => f a * g a) := by
-  obtain ⟨f', hf, ef⟩ := h
-  obtain ⟨g', hg, eg⟩ := k
-  exact ⟨_, polyEncodeMul hf hg, by simp [ef, eg]⟩
-
-private abbrev Payloads := List Bits
-private abbrev Point := Payloads × Bits × Payloads
-private def whole (u : Point) := u.1 ++ u.2.1 :: u.2.2
-
-private def viewPoint (u : Point) :=
-  delimit (frames (whole u)) ++ (delimit (frames u.1) ++ (delimit u.2.1 ++ frames u.2.2))
-
-private def collect {A : Type} (f : Point → A) (pre : Payloads) : Payloads → List A
-  | [] => []
-  | a :: ps => f (pre, a, ps) :: collect f (pre ++ [a]) ps
-
-private theorem poly_collect {f : Point → Bits} (h : Realizes viewPoint f) :
-    Realizes frames (fun ps => (collect f [] ps).flatten) := by
-  obtain ⟨g, hg, he⟩ := h
-  obtain ⟨k, hk, hs⟩ := traverse hg
-  refine ⟨k, hk, fun ps => (hs ps).trans ?_⟩
-  have eqv (pre ps : Payloads) :
-      visit g (frames (pre ++ ps)) (frames pre) ps = (collect f pre ps).flatten := by
-    induction ps generalizing pre with
-    | nil => rfl
-    | cons a ps ih =>
-      have hval := he (pre, a, ps)
-      simp only [visit, collect, List.flatten_cons]
-      dsimp only [viewPoint, whole] at hval
-      rw [hval]
-      simpa [frames, List.append_assoc] using
-        congrArg (f (pre, a, ps) ++ ·) (ih (pre ++ [a]))
-  simpa [frames] using eqv [] ps
-
-private def total (ps : Payloads) := (ps.map decodeNat).sum
-
-private theorem parse_frames (ps : Payloads) : bitDecode (α := List ℕ) (frames ps) =
-    some (ps.map decodeNat) := by
-  rw [decode_list_nat, frames, undelimitBlocks_flatten_delimit]
-  rfl
-
-private theorem total_number : Numbers frames total := by
-  refine ⟨_, MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame, fun ps => ?_⟩
-  simp [Function.comp_def, reduceToSubsetSum, parse_frames, Karp.encodeSS, total]
-
-private theorem count_number : Numbers frames List.length := by
-  obtain ⟨s, hs, he⟩ := total_number
-  let one := encodeNat 1
-  have hm : IsPolyTime (marks (delimit one)) := polyBlocks _ _ _
-  refine ⟨_, hm.comp hs, fun ps => ?_⟩
-  change s (marks (delimit one) (frames ps)) = _
-  rw [frames, marks_frames, ← List.map_replicate (f := delimit)]
-  change s (frames (List.replicate ps.length one)) = _
-  rw [he]
-  simp [total, one]
-
-private theorem point_whole : Realizes viewPoint (frames ∘ whole) :=
-  ⟨_, polyFirstFrame, by simp [viewPoint]⟩
-
-private theorem point_pre : Realizes viewPoint (fun u => frames u.1) :=
-  ⟨_, polyAfterFrame.comp polyFirstFrame, by simp [viewPoint]⟩
-
-private theorem point_tail : Realizes viewPoint (fun u => frames u.2.2) :=
-  ⟨_, (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame, by
-    simp [viewPoint, Function.comp_def]⟩
-
-private theorem point_value : Numbers viewPoint (fun u => decodeNat u.2.1) := by
-  have hp := (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-  refine ⟨_, polyEncodeAdd hp (polyConst (encodeNat 0)), ?_⟩
-  simp [viewPoint, Function.comp_def]
-
-private def rankOf (ps : Payloads) := radius ps.length (total ps)
-
-private theorem rank_number : Numbers frames rankOf := by
-  change Numbers frames (fun ps => ps.length * (total ps) ^ 2 + 1)
-  simpa only [pow_two] using
-    (count_number.mul (total_number.mul total_number)).add (Numbers.const frames 1)
-
-private theorem sum_collect (f : Point → ℕ) (h : Numbers viewPoint f) :
-    Numbers frames (fun ps => (collect f [] ps).sum) := by
-  have hc := poly_collect (h.thenMap polyDelimit)
-  have he (pre ps : Payloads) : (collect (delimit ∘ (fun u => encodeNat (f u))) pre ps).flatten =
-      frames ((collect f pre ps).map encodeNat) := by
-    induction ps generalizing pre with
-    | nil => rfl
-    | cons p ps ih => exact congrArg (delimit (encodeNat (f (pre, p, ps))) ++ ·) (ih _)
-  obtain ⟨k, hk, hval⟩ := hc
-  obtain ⟨s, hs, hsum⟩ := total_number
-  refine ⟨_, hk.comp hs, fun ps => ?_⟩
-  simp only [Function.comp_apply, hval, he, hsum, total, List.map_map]
-  congr 2
-  simp [Function.comp_def]
-
-private def coefficient (u : Point) := (rankOf (whole u) + u.1.length) * (5 + 4 * u.2.2.length)
-
-private theorem coeff_sum (pre ps : Payloads) :
-    (collect coefficient pre ps).sum = base (rankOf (pre ++ ps) + pre.length) ps.length := by
-  induction ps generalizing pre with
-  | nil => rfl
-  | cons a ps ih =>
-    simp only [collect, List.sum_cons, ih, List.length_cons, base, coefficient, whole,
-      List.length_append, List.append_assoc, List.singleton_append]
-    simp only [List.length_nil, Nat.zero_add, Nat.add_assoc]
-    exact Nat.add_comm ..
-
-private theorem base_number : Numbers frames (fun ps => base (rankOf ps) ps.length) := by
-  have hi := Realizes.liftFrom whole point_whole rank_number
-  have hp := Realizes.liftFrom Prod.fst point_pre count_number
-  have ht := Realizes.liftFrom (fun u : Point => u.2.2) point_tail count_number
-  have hc : Numbers viewPoint coefficient :=
-    Numbers.mul (Numbers.add hi hp)
-      (Numbers.add (Numbers.const _ 5) (Numbers.mul (Numbers.const _ 4) ht))
-  simpa [coeff_sum] using sum_collect coefficient hc
-
-private theorem margin_number : Numbers frames (fun ps => margin ps.length (total ps)) :=
-  ((Numbers.const frames 10).mul (((base_number.add rank_number).add count_number).add
-    (Numbers.const _ 1))).mul (total_number.add (Numbers.const _ 1))
-
-private theorem scale_number : Numbers frames (fun ps => scale ps.length (total ps)) :=
-  margin_number.add total_number
-
-private theorem budget_number : Numbers frames (fun ps => budget ps.length (total ps)) := by
-  simpa [budget, rankOf, pow_two] using
-    (((scale_number.mul scale_number).mul base_number).add
-      (count_number.mul (total_number.mul total_number)))
-
-private def rowBytes (u : Point) : Bits :=
-  let ps := whole u
-  let b := scale ps.length (total ps)
-  let r := rankOf ps + u.1.length
-  let a := decodeNat u.2.1
-  delimit (bitEncode (job b r a false)) ++ delimit (bitEncode (job b r a true))
-
-private theorem row_realized : Realizes viewPoint rowBytes := by
-  let B (u : Point) := scale (whole u).length (total (whole u))
-  let R (u : Point) := rankOf (whole u) + u.1.length
-  let A (u : Point) := decodeNat u.2.1
-  let Lo (u : Point) := margin (whole u).length (total (whole u)) + total u.1 + total u.2.2
-  have hb : Numbers viewPoint B := Realizes.liftFrom whole point_whole scale_number
-  have hr : Numbers viewPoint R := Numbers.add (Realizes.liftFrom whole point_whole rank_number)
-    (Realizes.liftFrom Prod.fst point_pre count_number)
-  have hlo : Numbers viewPoint Lo := Numbers.add
-    (Numbers.add (Realizes.liftFrom whole point_whole margin_number)
-      (Realizes.liftFrom Prod.fst point_pre total_number))
-    (Realizes.liftFrom (fun u : Point => u.2.2) point_tail total_number)
-  have hhi : Numbers viewPoint (fun u => B u + A u) := hb.add point_value
-  have h := (((hb.add hlo).pack (hr.mul hlo)).thenMap polyDelimit).append
-    (((hb.add hhi).pack (hr.mul hhi)).thenMap polyDelimit)
-  convert h using 1
-  funext u
-  have he : Lo u + A u = B u := by
-    dsimp [Lo, B, A, whole, scale, total]
-    simp [List.map_append, List.sum_append]
-    omega
-  have hp (s : Bool) :
-      job (B u) (R u) (A u) s =
-        (B u + (if s then B u + A u else Lo u),
-          R u * (if s then B u + A u else Lo u)) := by
-    have hcast := job_cast (B u) (R u) (A u) (by omega) s
-    apply Prod.ext
-    · apply Int.ofNat_inj.mp
-      rw [hcast.1]
-      cases s <;> simp [proc] <;> omega
-    · apply Int.ofNat_inj.mp
-      rw [hcast.2, Nat.cast_mul]
-      cases s <;> simp [weight]
-      omega
-  change delimit (bitEncode (job (B u) (R u) (A u) false)) ++
-    delimit (bitEncode (job (B u) (R u) (A u) true)) = _
-  rw [hp, hp]
-  rfl
-
-private theorem collect_jobs (pre ps : Payloads) :
-    (collect rowBytes pre ps).flatten =
-      bitEncode (jobs (scale (pre ++ ps).length (total (pre ++ ps)))
-        (rankOf (pre ++ ps) + pre.length) (ps.map decodeNat)) := by
-  induction ps generalizing pre with
-  | nil => rfl
-  | cons p ps ih =>
-    simp only [collect, List.flatten_cons, rowBytes, whole, ih, List.map_cons, jobs,
-      List.append_assoc, List.singleton_append, List.length_append,
-      List.length_cons, bitEncode_cons, Nat.add_assoc]
-    ac_rfl
-
-private theorem jobs_number : Realizes frames (fun ps =>
-    bitEncode (jobs (scale ps.length (total ps)) (rankOf ps) (ps.map decodeNat))) := by
-  simpa [collect_jobs] using poly_collect row_realized
-
-private theorem processing_sum (b r : ℕ) (xs : List ℕ) (ha : ∀ x ∈ xs, x ≤ b) :
-    ((jobs b r xs).map Prod.fst).sum = 4 * b * xs.length := by
+-- The job list is one loop over the entries and their positions.
+private theorem jobs_eq (b r : ℕ) (xs : List ℕ) : jobs b r xs =
+    xs.zipIdx.flatMap fun p => [job b (r + p.2) p.1 false, job b (r + p.2) p.1 true] := by
   induction xs generalizing r with
-  | nil => simp [jobs]
+  | nil => rfl
   | cons a xs ih =>
-    simp only [jobs, List.map_cons, List.sum_cons, List.length_cons,
-      ih (r + 1) (fun x hx => ha x (List.mem_cons_of_mem _ hx)), Nat.mul_add, Nat.mul_one]
-    have h := ha a List.mem_cons_self
-    have h₁ := (job_cast b r a h true).1
-    have h₂ := (job_cast b r a h false).1
-    simp [proc] at h₁ h₂
-    omega
+    simp [jobs, ih, List.zipIdx_succ, List.flatMap_map, Nat.add_assoc, Nat.add_comm 1]
 
-private theorem encoded_instance : Realizes frames (fun ps => bitEncode (instanceOf
-    (ps.map decodeNat))) := by
-  let m := (Numbers.const frames 3).mul scale_number
-  have hd := m.add (((Numbers.const frames 4).mul scale_number).mul count_number)
-  have hj := (m.pack (budget_number.add (Numbers.const frames 1))).pack jobs_number
-  have h := hj.pack (hd.pack budget_number)
-  convert h using 1
-  funext ps
-  let xs := ps.map decodeNat
-  have hb (x : ℕ) (hx : x ∈ xs) : x ≤ scale ps.length (total ps) :=
-    (List.le_sum_of_mem hx).trans (by change total ps ≤ _; simp [scale])
-  have hsum := processing_sum (scale ps.length (total ps)) (rankOf ps) xs hb
-  simp only [xs, List.length_map, rankOf, total] at hsum
-  simp only [instanceOf, anchored, List.length_map, hsum]
-  rfl
+-- A closed form of `base`.
+private theorem base_eq (r n : ℕ) :
+    base r n = r * n * (2 * n + 3) + n * (n - 1) * (4 * n + 7) / 6 := by
+  have h : 6 * base r n = 6 * (r * n * (2 * n + 3)) + n * (n - 1) * (4 * n + 7) := by
+    induction n generalizing r with
+    | zero => simp [base]
+    | succ n ih =>
+      rw [base, Nat.mul_add, ih]
+      cases n <;> simp
+      ring
+  omega
+
+attribute [local fun_prop] PolyRaw.listSumNat in
+private theorem poly_instanceOf : PolyRaw instanceOf := by
+  unfold instanceOf anchored budget scale margin radius
+  simp only [jobs_eq, base_eq, job_eq, pow_two, Bool.false_eq_true, ite_true, ite_false]
+  fun_prop
 
 private theorem fromPartition : PolyManyOneRed partitionDec
     weightedEarlinessTardinessCommonDueDateDec := by
   classical
-  obtain ⟨f, hf, he⟩ := encoded_instance
-  let reduce (x : Bits) := if (bitDecode (α := List ℕ) x).isSome then f x else []
-  refine ⟨reduce, polyIte (polyDecodable_list polyDecodable_nat id isPolyTime_id) hf
-    (polyConst []), fun x => ?_⟩
+  obtain ⟨f, hf, he⟩ := poly_instanceOf
+  obtain ⟨c, hc, hce⟩ := polyCanonical_list polyCanonical_nat
+  refine ⟨_, polyIte (polyDecodable_list polyDecodable_nat _ polyId) (hc.comp hf)
+    (PolyRaw.const []).isPolyTime, fun x => ?_⟩
   cases hx : bitDecode (α := List ℕ) x with
-  | none => simp only [partitionDec, hx, reduce, Option.isSome_none, Bool.false_eq_true,
-      ite_false]; rfl
+  | none => simp only [partitionDec, hx, Option.isSome_none, Bool.false_eq_true, ite_false]; rfl
   | some xs =>
-    have h' := hx
-    rw [decode_list_nat] at h'
-    obtain ⟨ps, hps, rfl⟩ := Option.map_eq_some_iff.mp h'
-    have hframe : x = frames ps := blocks_decode_sound hps
-    subst x
-    simp only [partitionDec, hx, reduce, Option.isSome_some, ite_true, he,
-      weightedEarlinessTardinessCommonDueDateDec, bitDecode_bitEncode]
+    simp only [partitionDec, hx, Option.isSome_some, ite_true, Function.comp_apply, hce x xs hx,
+      he, weightedEarlinessTardinessCommonDueDateDec, bitDecode_bitEncode]
     rw [Bool.eq_iff_iff]
     simp only [decide_eq_true_eq]
-    simpa [PartitionFeasible, Nat.mul_comm] using (instance_correct (ps.map decodeNat)).symm
+    simpa [PartitionFeasible, Nat.mul_comm] using (instance_correct xs).symm
 
 /-- **SAT reduces to WEIGHTED EARLINESS-TARDINESS ABOUT A COMMON DUE DATE.** The reduction is
 polynomial-time and preserves the decision on every bit string.
