@@ -16,10 +16,18 @@ In particular the limiting norm depends on the direction, and the finite-radius 
 
 ## Proof depends on
 
-- [Duhamel's formula (variation of constants)](../../../../ordinary-differential-equations/duhamel-variation-of-constants.md)
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Trace characterization of W^{1,p}_0(U)](../../../../function-spaces/sobolev-spaces-and-variational-foundations/trace-characterization-of-zero-boundary-sobolev.md)
-- [Wirtinger's inequality on an interval, with a continuous derivative within the interval](../../../../inequalities/wirtinger-inequality-icc.md)
+- [The derivative with one endpoint fixed has empty spectrum](empty-spectrum-of-the-left-endpoint-derivative.md): bounded resolvent of the left-endpoint derivative.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the operator norm.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): recovery of an absolutely continuous function from its derivative.
+- [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): density of smooth approximants.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): Cauchy–Schwarz on each initial interval.
+- [Derivative of a product of functions with values in a normed algebra](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): the product rule.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): derivatives of real-variable composites such as $e^{i\kappa x}$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative of the exponential, for the phase factors.
+- [Modulus of the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): the unit modulus of $e^{i\kappa x}$.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): endpoint term for the squared modulus.
+- [Wirtinger's inequality for periodic functions](../../../../../Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/isoperimetric-inequality/wirtinger-inequality-for-periodic-functions.md): Wirtinger's inequality for continuous, piecewise $C^1$ periodic functions.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): first-order expansion of $(c^2+\varepsilon)^{-1/2}$.
 
 ## Sources
 
@@ -27,10 +35,4 @@ In particular the limiting norm depends on the direction, and the finite-radius 
 
 ## Expansion
 
-A good expansion links:
-
-- The variational formula for the norm: $\|R(z)\|^{-2}$ is the infimum of $\|u'-zu\|^2/\|u'\|^2$ over nonzero absolutely continuous $u$ on $[0,1]$ with $u(0)=0$ and $u'\in L^2(0,1)$.
-- The completed-square identity $\|u'-zu\|^2-c^2\|u'\|^2=\|du'-iru\|^2+r|c|\,|u(1)|^2$ for such $u$.
-- Completeness of the Fourier sine system $\sqrt{2/L}\sin(n\pi x/L)$, $n\ge1$, in $L^2(0,L)$.
-- Wirtinger's inequality $\int_0^L|w|^2\le(L/\pi)^2\int_0^L|w'|^2$ for complex absolutely continuous $w$ with $w(0)=w(L)=0$ and $w'\in L^2(0,L)$, extending [Wirtinger's inequality on an interval, with a continuous derivative within the interval](../../../../inequalities/wirtinger-inequality-icc.md).
-- The two-sided finite-radius bounds $d^2\lambda_r/(r+\sqrt{\lambda_r})^2\le\|R(z)\|^{-2}-c^2\le d^2\pi^2/(\pi^2+r^2/d^2)$ on an oblique ray, with $\lambda_r=d^2\pi^2/(1+d^2/(r|c|))^2$.
+- Check the left-endpoint derivative and its inverse against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §2.4, Problem 2.20, printed p. 88.
