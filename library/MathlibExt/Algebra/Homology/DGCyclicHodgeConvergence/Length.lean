@@ -9,8 +9,11 @@ module
 
 public import MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence.Trace
 public import MathlibExt.Algebra.Homology.CyclicModuleHomology
-import Mathlib.Algebra.Category.ModuleCat.Projective
+import MathlibExt.Algebra.Homology.HomologicalComplex.SplitExact
+import MathlibExt.Algebra.Homology.QuasiIsoElements
+import Mathlib.Algebra.Homology.BifunctorHomotopy
 import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+import Mathlib.Algebra.Module.Projective
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
@@ -26,7 +29,7 @@ of elements.
 
 namespace MathlibExt.Algebra.Homology.DGCyclicHodgeConvergence
 
-open _root_.CategoryTheory MonoidalCategory HomologicalComplex CochainComplex.HomComplex
+open _root_.CategoryTheory MonoidalCategory HomologicalComplex
 open MathlibExt.DGSource
 open MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGBarDiagonalModels
@@ -40,59 +43,23 @@ set_option backward.isDefEq.respectTransparency false
 
 universe u
 
-open Preadditive Columns
+open Columns
 
 variable {k : Type u} [Field k] {X Y : Cochains k}
 
-private lemma split_cycles (hX : X.Acyclic) (i j : ℤ) (h : i + 1 = j) :
-    ∃ s : X.cycles j ⟶ X.X i, s ≫ X.d i j = X.iCycles j := by
-  have hp : Projective (X.cycles j) :=
-    ModuleCat.projective_of_free (Module.Free.chooseBasis k _)
-  have e : (X.sc' i j (j + 1)).Exact :=
-    (X.exactAt_iff' i j (j + 1) ((ComplexShape.up ℤ).prev_eq' h)
-      ((ComplexShape.up ℤ).next_eq' rfl)).mp (hX j)
-  exact ⟨_, e.liftFromProjective_comp (X.iCycles j) (X.iCycles_d _ _)⟩
-
-private lemma contract (hX : X.Acyclic) : Nonempty (Homotopy (𝟙 X) 0) := by
-  choose s hs using split_cycles hX
-  let p (i : ℤ) := 𝟙 (X.X i) - X.toCycles i (i + 1) ≫ s i (i + 1) rfl
-  have hp (i : ℤ) : p i ≫ X.d i (i + 1) = 0 := by
-    simp only [p, sub_comp, Category.id_comp, Category.assoc, hs, toCycles_i, sub_self]
-  let π (i : ℤ) := X.liftCycles (p i) (i + 1) ((ComplexShape.up ℤ).next_eq' rfl) (hp i)
-  have hπ (i : ℤ) : π i ≫ X.iCycles i = p i := X.liftCycles_i _ _ _ _
-  have hπ' (i : ℤ) : X.d i (i + 1) ≫ π (i + 1) = X.toCycles i (i + 1) := by
-    apply (cancel_mono (X.iCycles _)).mp
-    rw [Category.assoc, hπ, toCycles_i]
-    simp only [p, comp_sub, Category.comp_id, d_toCycles_assoc, Limits.zero_comp, sub_zero]
-  let u : Cochain X X (-1) :=
-    Cochain.mk fun i j h ↦ π i ≫ s j i (by omega)
-  refine ⟨(Cochain.equivHomotopy _ _).symm ⟨u, ?_⟩⟩
-  rw [Cochain.ofHom_zero, add_zero]
-  refine Cochain.ext _ _ fun i j h ↦ ?_
-  have e : j = i := by omega
-  subst e
-  rw [δ_v (-1) 0 rfl _ j j _ (j - 1) (j + 1) rfl rfl, Cochain.ofHom_v, id_f,
-    Int.negOnePow_zero, one_smul]
-  unfold u
-  rw [Cochain.mk_v, Cochain.mk_v, Category.assoc, hs, hπ, ← Category.assoc, hπ']
-  exact (sub_add_cancel _ _).symm
-
 private lemma kproj (X : Cochains k) : X.IsKProjective where
-  nonempty_homotopy_zero f h := by
-    obtain ⟨u⟩ := contract h
+  nonempty_homotopy_zero {Y} f h := by
+    let s : Splitting Y := Splitting.ofEdgewise fun i j _ ↦ by
+      let d := (Y.d i j).hom
+      obtain ⟨u, hu⟩ := d.rangeRestrict.exists_rightInverse_of_surjective d.range_rangeRestrict
+      obtain ⟨v, hv⟩ := u.exists_extend
+      refine ⟨ModuleCat.ofHom v, ?_⟩
+      ext x
+      change d ((v.comp d.range.subtype) (d.rangeRestrict x)) = d x
+      rw [hv]
+      exact congrArg Subtype.val (LinearMap.congr_fun hu (d.rangeRestrict x))
     simpa only [Category.comp_id, Limits.comp_zero] using
-      (show Nonempty (Homotopy (f ≫ 𝟙 _) (f ≫ 0)) from ⟨u.compLeft f⟩)
-
-private lemma tensor_homotopy {f g : X ⟶ Y} (M : Cochains k) (h : Homotopy f g) :
-    Nonempty (Homotopy (f ⊗ₘ 𝟙 M) (g ⊗ₘ 𝟙 M)) := by
-  refine ⟨(Cochain.equivHomotopy _ _).symm ⟨first M (Cochain.ofHomotopy h), ?_⟩⟩
-  have e : first M (δ (-1) 0 (Cochain.ofHomotopy h)) =
-      δ (-1) 0 (first M (Cochain.ofHomotopy h)) := first_delta _ _
-  rw [← e, δ_ofHomotopy]
-  change _ = firstMap _ _ M 0 (_ - _) + _
-  rw [map_sub]
-  change _ = first M (Cochain.ofHom f) - first M (Cochain.ofHom g) + _
-  rw [first_ofHom, first_ofHom, sub_add_cancel]
+      Nonempty.intro ((s.contractingHomotopy h).compLeft f)
 
 private lemma tensor_quasi (f : X ⟶ Y) (M : Cochains k) (hf : QuasiIso f) :
     QuasiIso (f ⊗ₘ 𝟙 M) := by
@@ -100,47 +67,13 @@ private lemma tensor_quasi (f : X ⟶ Y) (M : Cochains k) (hf : QuasiIso f) :
   let _ := kproj Y
   obtain ⟨e, rfl⟩ := (CochainComplex.IsKProjective.quasiIso_iff f).mp hf
   refine homotopyEquivalences_le_quasiIso _ _ _ ⟨⟨e.hom ⊗ₘ 𝟙 M, e.inv ⊗ₘ 𝟙 M, ?_, ?_⟩, rfl⟩
-  · simpa only [tensorHom_comp_tensorHom, Category.id_comp, id_tensorHom_id] using
-      (tensor_homotopy M e.homotopyHomInvId).some
-  · simpa only [tensorHom_comp_tensorHom, Category.id_comp, id_tensorHom_id] using
-      (tensor_homotopy M e.homotopyInvHomId).some
+  all_goals
+    rw [tensorHom_comp_tensorHom, Category.id_comp, ← id_tensorHom_id,
+      tensorHom_eq_mapBifunctorMap, tensorHom_eq_mapBifunctorMap]
+  · exact mapBifunctorMapHomotopy₁ e.homotopyHomInvId _ _ _
+  · exact mapBifunctorMapHomotopy₁ e.homotopyInvHomId _ _ _
 
 variable {r i j : ℤ}
-
-private def cls (X : Cochains k) (x : X.X i) (hx : (X.d i (i + 1)).hom x = 0) :
-    X.homology i :=
-  X.homologyπ i (X.moduleCatCyclesMk x (i + 1) ((ComplexShape.up ℤ).next_eq' rfl) hx)
-
-/-- Represent classes in degree `i` via `exists_homologyπ_moduleCatCyclesMk_eq` with next
-degree `i + 1`. -/
-private lemma cls_surj (z : X.homology i) :
-    ∃ x : X.X i, ∃ hx, cls X x hx = z :=
-  X.exists_homologyπ_moduleCatCyclesMk_eq (i + 1) ((ComplexShape.up ℤ).next_eq' rfl) z
-
-/-- Apply `homologyMap_homologyπ_moduleCatCyclesMk` with next degree `i + 1`. -/
-private lemma map_cls (f : X ⟶ Y) (x : X.X i) (hx : (X.d i (i + 1)).hom x = 0) :
-    (homologyMap f i).hom (cls X x hx) =
-      cls Y ((f.f i).hom x) (by rw [Hom.comm_apply, hx, map_zero]) :=
-  homologyMap_homologyπ_moduleCatCyclesMk f x _ _ hx
-
-/-- Apply `moduleCat_homologyπ_eq_iff` to classes of cycles in degree `i`. -/
-private lemma cls_eq (h : r + 1 = i) (x y : X.X i) (hx hy) :
-    cls X x hx = cls X y hy ↔ ∃ b : X.X r, (X.d r i).hom b = x - y := by
-  unfold cls
-  rw [X.moduleCat_homologyπ_eq_iff ((ComplexShape.up ℤ).prev_eq' h),
-    iCycles_moduleCatCyclesMk, iCycles_moduleCatCyclesMk]
-
-/-- The zero-class criterion from `cls_eq` for the differential in degrees `r` and `r + 1`. -/
-private lemma cls_zero (h : r + 1 = i) (x : X.X i) (hx) :
-    cls X x hx = 0 ↔ ∃ b : X.X r, (X.d r i).hom b = x := by
-  have e : cls X 0 (map_zero (X.d i (i + 1)).hom) = 0 := by
-    unfold cls
-    have w : X.moduleCatCyclesMk 0 (i + 1) ((ComplexShape.up ℤ).next_eq' rfl)
-        (map_zero (X.d i (i + 1)).hom) = 0 := by
-      apply X.moduleCat_iCycles_injective
-      rw [iCycles_moduleCatCyclesMk, map_zero]
-    rw [w, map_zero]
-  rw [← e, cls_eq h, sub_zero]
 
 private def Fills (f : X ⟶ Y) : Prop :=
   ∀ {r i j : ℤ}, r + 1 = i → i + 1 = j → ∀ (x : X.X j) (y : Y.X i),
@@ -149,23 +82,17 @@ private def Fills (f : X ⟶ Y) : Prop :=
 
 private lemma fills_of_quasi {f : X ⟶ Y} (hf : QuasiIso f) : Fills f := by
   intro r i j hr hi x y hx hy
-  have ex : cls X x hx = 0 := by
-    apply (ModuleCat.mono_iff_injective (homologyMap f j)).mp inferInstance
-    change (homologyMap f j).hom _ = (homologyMap f j).hom 0
-    rw [map_zero, map_cls, cls_zero hi]
-    exact ⟨y, hy.symm⟩
-  obtain ⟨a, ha⟩ := (cls_zero hi _ _).mp ex
-  subst j
-  have ec : (Y.d i (i + 1)).hom (y - (f.f i).hom a) = 0 := by
+  obtain ⟨inj, -⟩ := (moduleCat_quasiIsoAt_iff f i j (j + 1)
+    ((ComplexShape.up ℤ).prev_eq' hi) (by simp)).mp (hf.quasiIsoAt j)
+  obtain ⟨a, ha⟩ := inj x hx y hy.symm
+  have ec : (Y.d i j).hom (y - (f.f i).hom a) = 0 := by
     rw [map_sub, Hom.comm_apply, ha, hy, sub_self]
-  obtain ⟨u, hu⟩ := (ModuleCat.epi_iff_surjective (homologyMap f i)).mp inferInstance
-    (cls Y _ ec)
-  obtain ⟨c, hc, rfl⟩ := cls_surj u
-  change (homologyMap f i).hom _ = _ at hu
-  rw [map_cls] at hu
-  obtain ⟨b, hb⟩ := (cls_eq hr _ _ _ _).mp hu.symm
+  obtain ⟨-, surj⟩ := (moduleCat_quasiIsoAt_iff f r i j
+    ((ComplexShape.up ℤ).prev_eq' hr) ((ComplexShape.up ℤ).next_eq' hi)).mp (hf.quasiIsoAt i)
+  obtain ⟨c, b, hc, hb⟩ := surj _ ec
   refine ⟨a + c, b, by rw [map_add, ha, hc, add_zero], ?_⟩
-  rw [map_add, hb, sub_sub]
+  rw [map_add, ← sub_sub]
+  exact eq_sub_of_add_eq' hb
 
 /-- Over a field, a cochain map induces an isomorphism in degree `n` if it detects
 boundaries among cycles there and every target cycle there lifts modulo boundaries. -/
@@ -175,25 +102,11 @@ lemma homology_iso_of_lifts (f : X ⟶ Y) (n : ℤ)
     (surj : ∀ y : Y.X n, (Y.d n (n + 1)).hom y = 0 →
       ∃ a b, (X.d n (n + 1)).hom a = 0 ∧ (Y.d (n - 1) n).hom b = y - (f.f n).hom a) :
     IsIso (homologyMap f n) := by
-  have mono : Mono (homologyMap f n) := by
-    apply (ModuleCat.mono_iff_injective _).mpr
-    apply (injective_iff_map_eq_zero (homologyMap f n).hom).mpr
-    intro z hz
-    obtain ⟨x, hx, rfl⟩ := cls_surj z
-    rw [map_cls, cls_zero (show n - 1 + 1 = n by omega)] at hz
-    obtain ⟨y, hy⟩ := hz
-    obtain ⟨a, ha⟩ := inj x y hx hy
-    exact (cls_zero (by omega : n - 1 + 1 = n) x hx).mpr ⟨a, ha⟩
-  have epi : Epi (homologyMap f n) := by
-    apply (ModuleCat.epi_iff_surjective _).mpr
-    intro z
-    obtain ⟨y, hy, rfl⟩ := cls_surj z
-    obtain ⟨a, b, ha, hb⟩ := surj y hy
-    refine ⟨cls X a ha, ?_⟩
-    change (homologyMap f n).hom _ = _
-    rw [map_cls, eq_comm, cls_eq (by omega : n - 1 + 1 = n)]
-    exact ⟨b, hb⟩
-  exact isIso_of_mono_of_epi _
+  rw [← quasiIsoAt_iff_isIso_homologyMap,
+    moduleCat_quasiIsoAt_iff f (n - 1) n (n + 1) (by simp) (by simp)]
+  refine ⟨fun x hx y ↦ inj x y hx, fun y hy ↦ ?_⟩
+  obtain ⟨a, b, ha, hb⟩ := surj y hy
+  exact ⟨a, b, ha, add_eq_of_eq_sub' hb⟩
 
 private lemma quasi_of_fills {f : X ⟶ Y} (hf : Fills f) : QuasiIso f := by
   rw [quasiIso_iff]
