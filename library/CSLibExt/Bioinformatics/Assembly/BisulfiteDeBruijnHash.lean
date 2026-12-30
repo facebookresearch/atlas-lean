@@ -12,6 +12,7 @@ public import CSLibExt.Bioinformatics.Assembly.KmerMapability
 public import Mathlib.Algebra.Order.Floor.Div
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.List.GetD
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Choose.Sum
 
@@ -442,15 +443,11 @@ private theorem ceilDiv_bounds {m w : ℕ} (hw : 0 < w) (hm : 0 < m) :
   rw [Nat.sub_one_mul, Nat.mul_comm ((m + w - 1) / w) w]
   constructor <;> omega
 
-private theorem getD_of_lt {l : List Bool} {b : ℕ} (hb : b < l.length) :
-    l.getD b false = l[b] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hb]
-
 private theorem getD_zipWith_xor {x y : List Bool} {b : ℕ} (hx : b < x.length)
     (hy : b < y.length) :
     (List.zipWith xor x y).getD b false = (x.getD b false ^^ y.getD b false) := by
-  rw [getD_of_lt (by simp; omega), getD_of_lt hx, getD_of_lt hy]
-  simp
+  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ hx,
+    List.getD_eq_getElem _ _ hy, List.getElem_zipWith]
 
 private theorem foldr_zipWith_xor {L : List (List Bool)} {init : List Bool} {w : ℕ}
     (hL : ∀ l ∈ L, l.length = w) (hi : init.length = w) :
@@ -508,7 +505,7 @@ private theorem ext_getD {x y : List Bool} (hl : x.length = y.length)
   apply List.ext_getElem hl
   intro b hb hb'
   have := h b hb
-  rwa [getD_of_lt hb, getD_of_lt hb'] at this
+  rwa [List.getD_eq_getElem _ _ hb, List.getD_eq_getElem _ _ hb'] at this
 
 /-- **The bisulfite hash has `w` bits.** For `w ≤ |P|`, the bisulfite hash of `P` is a bit
 string of length `w`.
@@ -647,7 +644,8 @@ private theorem bit_xor {w : ℕ} {s s' : List Bool} (hl : s'.length = s.length)
 where the letters differ. -/
 private theorem code_ne {P P' : List (Fin 4)} (hl : P'.length = P.length) {j : ℕ}
     (h : ((bsEncode P).getD j false ^^ (bsEncode P').getD j false) = true) :
-    j < P.length ∧ P[j]? ≠ P'[j]? := by
+    j ∈ (Finset.range P.length).filter (fun i => P[i]? ≠ P'[i]?) := by
+  rw [Finset.mem_filter, Finset.mem_range]
   have hne : P[j]? ≠ P'[j]? := by
     intro he
     simp only [bsEncode, List.getD_eq_getElem?_getD, List.getElem?_map, he,
@@ -713,21 +711,11 @@ theorem withinMismatches_bsHash {m w k : ℕ} (hwm : w ≤ m) {P P' : List (Fin 
   have hsP' := bsHash_spec (w := w) (P := P') (by omega)
   rw [withinMismatches_iff, hsP.1, hsP'.1]
   refine ⟨rfl, ?_⟩
-  rcases Nat.eq_zero_or_pos w with rfl | hw
-  · simp
   set s := bsEncode P with hs
   set s' := bsEncode P' with hs'
   have hls : s.length = m := by simp [hs, bsEncode, hP]
   have hls' : s'.length = s.length := by simp [hs, hs', bsEncode, hl]
-  let d : ℕ → Bool := fun j => s.getD j false ^^ s'.getD j false
-  let D := (Finset.range m).filter fun j => d j = true
-  have hD : D.card ≤ k := by
-    refine le_trans (Finset.card_le_card ?_) hcard
-    intro j hj
-    obtain ⟨hjm, hj⟩ := Finset.mem_filter.mp hj
-    obtain ⟨-, hne⟩ := code_ne hl hj
-    simp only [Finset.mem_filter, Finset.mem_range, hP]
-    exact ⟨Finset.mem_range.mp hjm, hne⟩
+  let D := (Finset.range P.length).filter fun j => P[j]? ≠ P'[j]?
   have hsub : ((Finset.range w).filter fun b => (bsHash w P)[b]? ≠ (bsHash w P')[b]?) ⊆
       D.image (· % w) ∪ D.image (· - (m - w)) := by
     intro b hb
@@ -737,23 +725,18 @@ theorem withinMismatches_bsHash {m w k : ℕ} (hwm : w ≤ m) {P P' : List (Fin 
       rw [← hsP.2 b hbw, ← hsP'.2 b hbw]
       rw [List.getElem?_eq_getElem (by omega : b < (bsHash w P).length),
         List.getElem?_eq_getElem (by omega : b < (bsHash w P').length)] at hne
-      rw [getD_of_lt (by omega), getD_of_lt (by omega)]
+      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
       simpa using hne
-    rw [bit_xor hls'] at hne'
+    rw [bit_xor hls', hls] at hne'
     rcases xorFold_eq_true hne' with ⟨i, -, hi⟩ | hlast
-    · refine Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i * w + b, ?_, ?_⟩)
-      · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by
-          have := (code_ne hl hi).1; omega), hi⟩
-      · simp [Nat.mul_comm i w, Nat.mod_eq_of_lt hbw]
-    · refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨s.length - w + b, ?_, ?_⟩)
-      · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by
-          have := (code_ne hl hlast).1; omega), hlast⟩
-      · simp only [hls]
-        omega
+    · refine Finset.mem_union_left _ (Finset.mem_image.mpr ⟨i * w + b, code_ne hl hi, ?_⟩)
+      simp [Nat.mul_comm i w, Nat.mod_eq_of_lt hbw]
+    · exact Finset.mem_union_right _ (Finset.mem_image.mpr
+        ⟨m - w + b, code_ne hl hlast, Nat.add_sub_cancel_left _ _⟩)
   calc _ ≤ (D.image (· % w) ∪ D.image (· - (m - w))).card := Finset.card_le_card hsub
     _ ≤ (D.image (· % w)).card + (D.image (· - (m - w))).card := Finset.card_union_le _ _
     _ ≤ D.card + D.card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
-    _ ≤ 2 * k := by omega
+    _ ≤ 2 * k := by simpa only [two_mul] using Nat.add_le_add hcard hcard
 
 /-- **A `k`-mismatch search only visits the radius-`2 k` ball.** For `w ≤ m`, a word `P` of
 length `m` and a word `P'` with at most `k` mismatches against `P`, the fingerprint `bsHash w P'`
@@ -816,14 +799,7 @@ theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
     have hls : s.length = m := by simp [hs, bsEncode, hP]
     have hls' : s'.length = s.length := by simp [hs, hs', bsEncode, hl]
     let d : ℕ → Bool := fun j => s.getD j false ^^ s'.getD j false
-    let D := (Finset.range m).filter fun j => d j = true
-    have hD : D.card ≤ k := by
-      refine le_trans (Finset.card_le_card ?_) hcard
-      intro j hj
-      obtain ⟨hjm, hj⟩ := Finset.mem_filter.mp hj
-      obtain ⟨-, hne⟩ := code_ne hl hj
-      simp only [Finset.mem_filter, Finset.mem_range, hP]
-      exact ⟨Finset.mem_range.mp hjm, hne⟩
+    let D := (Finset.range P.length).filter fun j => P[j]? ≠ P'[j]?
     let u : Fin w → Bool := fun b =>
       xorFold (List.range (m ⌈/⌉ w - 1)) (fun i => decide (i * w + b < m - w) && d (i * w + b))
         false
@@ -833,14 +809,12 @@ theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
       rw [Hamming.mem_ball]
       have hA : (Finset.univ.filter fun b : Fin w => u b = true).card ≤
           (D.filter fun j => j < m - w).card := by
-        refine le_trans (Finset.card_le_card ?_)
-          (Finset.card_image_le (f := fun j => (⟨j % w, Nat.mod_lt _ hw⟩ : Fin w)))
+        apply Finset.card_le_card_of_surjOn (fun j => (⟨j % w, Nat.mod_lt _ hw⟩ : Fin w))
         intro b hb
-        have hub := (Finset.mem_filter.mp hb).2
+        have hub := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
         rcases xorFold_eq_true hub with ⟨i, -, hi⟩ | hf
         · rw [Bool.and_eq_true, decide_eq_true_iff] at hi
-          refine Finset.mem_image.mpr ⟨i * w + b, Finset.mem_filter.mpr
-            ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hi.2⟩, hi.1⟩, ?_⟩
+          refine ⟨i * w + b, Finset.mem_filter.mpr ⟨code_ne hl hi.2, hi.1⟩, ?_⟩
           ext
           simp [Nat.mul_comm i w, Nat.mod_eq_of_lt b.isLt]
         · exact absurd hf Bool.false_ne_true
@@ -849,40 +823,13 @@ theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
         apply Finset.card_le_card_of_injOn (fun t : Fin w => m - w + t.val)
         · intro t ht
           have ht' := (Finset.mem_filter.mp (Finset.mem_coe.mp ht)).2
-          rw [Finset.mem_coe, Finset.mem_filter]
-          have htw := t.isLt
-          refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, ht'⟩, ?_⟩ <;> simp only <;> omega
+          exact Finset.mem_filter.mpr ⟨code_ne hl ht', Nat.not_lt.mpr (Nat.le_add_right _ _)⟩
         · intro t₁ _ t₂ _ h
-          ext
-          simp only at h
-          omega
+          exact Fin.ext (Nat.add_left_cancel h)
       have hsplit := Finset.card_filter_add_card_filter_not (s := D) (fun j => j < m - w)
-      have hx : (Finset.univ.filter fun σ : Fin w ⊕ Fin w => false ≠ x σ) ⊆
-          (Finset.univ.filter fun b : Fin w => u b = true).map Function.Embedding.inl ∪
-            (Finset.univ.filter fun t : Fin w => d (m - w + t) = true).map
-              Function.Embedding.inr := by
-        intro σ hσ
-        have hσ' := (Finset.mem_filter.mp hσ).2
-        rcases σ with b | t
-        · refine Finset.mem_union_left _ (Finset.mem_map.mpr
-            ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩)
-          have hxb : x (Sum.inl b) = u b := rfl
-          revert hσ'
-          rw [hxb]
-          cases u b <;> simp
-        · refine Finset.mem_union_right _ (Finset.mem_map.mpr
-            ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩)
-          have hxt : x (Sum.inr t) = d (m - w + t) := rfl
-          revert hσ'
-          rw [hxt]
-          cases d (m - w + t) <;> simp
       change (Finset.univ.filter fun σ : Fin w ⊕ Fin w => false ≠ x σ).card ≤ k
-      calc _ ≤ _ := Finset.card_le_card hx
-        _ ≤ _ := Finset.card_union_le _ _
-        _ = (Finset.univ.filter fun b : Fin w => u b = true).card +
-            (Finset.univ.filter fun t : Fin w => d (m - w + t) = true).card := by
-          rw [Finset.card_map, Finset.card_map]
-        _ ≤ k := by omega
+      rw [Finset.card_filter, Fintype.sum_sum_type]
+      simpa [x] using (Nat.add_le_add hA hB).trans (hsplit.le.trans hcard)
     · -- the fingerprint of `P'` is that of `P` XOR the change
       have hlen : (List.zipWith xor (bsHash w P) (change m w x)).length = w := by
         simp [hsP.1, change]
@@ -910,10 +857,7 @@ theorem isHammingAware_bsHash {m w : ℕ} (hw : 0 < w) (hwm : w ≤ m) :
         (xorFold (List.range (m ⌈/⌉ w - 1)) (fun i => d (i * w + b)) false ^^ d (m - w + b))
         at hdiff
       rw [hsplit] at hdiff
-      revert hdiff
-      cases bit w s b <;> cases bit w s' b <;> cases u ⟨b, hb⟩ <;> cases d (m - w + b) <;>
-        cases (decide (m - (m ⌈/⌉ w - 1) * w ≤ b) &&
-          d (m - w + (b - (m - (m ⌈/⌉ w - 1) * w)))) <;> simp
+      rw [Bool.xor_right_comm, ← hdiff, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor]
 
 /-- **The bisulfite hash has false positives.** For `0 < m` and every `w`, the word of `m`
 letters C does not match the text of `m` letters T at offset `0`, but its bisulfite hash matches
