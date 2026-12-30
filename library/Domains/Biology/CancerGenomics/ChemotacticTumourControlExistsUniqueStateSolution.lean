@@ -14,10 +14,12 @@ import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.MeasureTheory.Integral.Pi
@@ -222,10 +224,8 @@ private theorem of_ac [CompleteSpace E] (hT : 0 ≤ T) (hac : AbsolutelyContinuo
   have h3 : AbsolutelyContinuousOnInterval (fun t => u t - (0 + ∫ s in (0 : ℝ)..t, u' s)) 0 T :=
     hac.sub h2
   obtain ⟨C, hC⟩ := h3.const_of_ae_hasDerivAt_zero (by
-    have hne : ∀ᵐ x : ℝ, x ≠ 0 ∧ x ≠ T := by
-      have := (measure_singleton (0 : ℝ) : (volume : Measure ℝ) {0} = 0)
-      have h2 := (measure_singleton T : (volume : Measure ℝ) {T} = 0)
-      filter_upwards [compl_mem_ae_iff.2 this, compl_mem_ae_iff.2 h2] with x h1 h2 using ⟨h1, h2⟩
+    have hne : ∀ᵐ x : ℝ, x ≠ 0 ∧ x ≠ T :=
+      ((countable_singleton 0).ae_notMem volume).and ((countable_singleton T).ae_notMem volume)
     filter_upwards [hd, h1.ae_hasDerivAt hT, hne] with x hx1 hx2 hx3 hx
     rw [uIcc_of_le hT] at hx
     have hx' : x ∈ Ioo 0 T := ⟨lt_of_le_of_ne hx.1 (Ne.symm hx3.1), lt_of_le_of_ne hx.2 hx3.2⟩
@@ -375,6 +375,14 @@ private theorem gronwall {y y' : ℝ → ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : 0
 
 end Prim
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
+/-- A Lipschitz function grows at most linearly. -/
+private theorem lip_growth {f : E → F} {K : ℝ≥0} (hf : LipschitzWith K f) (x : E) :
+    ‖f x‖ ≤ K * ‖x‖ + ‖f 0‖ := by
+  have h := hf.dist_le_mul x 0
+  rw [dist_eq_norm, dist_zero_right] at h
+  linarith [norm_le_norm_add_norm_sub' (f x) (f 0)]
+
 end
 
 /-! ### Graphs of nonnegative self-adjoint operators and Yosida approximation -/
@@ -390,6 +398,23 @@ private theorem integrable_inner_L2 {X : Type*} [MeasurableSpace X] {μ : Measur
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) : Integrable (fun t => ⟪f t, g t⟫) μ :=
   (hf.norm.integrable_mul hg.norm).mono' (hf.aestronglyMeasurable.inner hg.aestronglyMeasurable)
     (.of_forall fun _ => norm_inner_le_norm _ _)
+
+/-- The squared norm of `F` in `L²`, when `F` equals `f` almost everywhere. -/
+private theorem norm_sq_L2 {X : Type*} [MeasurableSpace X] {μ : Measure X} {F : Lp H 2 μ}
+    {f : X → H} (h : ⇑F =ᵐ[μ] f) : ‖F‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [h] with x hx
+  rw [hx, real_inner_self_eq_norm_sq]
+
+omit [InnerProductSpace ℝ H] in
+/-- A square-integrable function whose square has integral zero vanishes almost everywhere. -/
+private theorem ae_zero_L2 {X : Type*} [MeasurableSpace X] {μ : Measure X} {f : X → H}
+    (hf : MemLp f 2 μ) (h : ∫ x, ‖f x‖ ^ 2 ∂μ = 0) : ∀ᵐ x ∂μ, f x = 0 := by
+  rw [integral_eq_zero_iff_of_nonneg (fun x => by positivity)
+    (hf.integrable_norm_pow two_ne_zero)] at h
+  filter_upwards [h] with x hx
+  simpa using hx
 
 /-- The graph `𝒢` of a nonnegative self-adjoint operator. -/
 private structure SA (𝒢 : Submodule ℝ (H × H)) : Prop where
@@ -730,11 +755,8 @@ private theorem prim [CompleteSpace H] {T : ℝ} (hT : 0 ≤ T) {u u' : ℝ → 
       ((innerSL ℝ).continuous.comp hK.continuous)
     fun R => ⟨K * |R| + ‖f 0‖, fun x hx => ?_⟩
   rw [innerSL_apply_norm]
-  have h1 := hK.dist_le_mul x 0
-  rw [dist_eq_norm, dist_zero_right] at h1
-  have h2 : ‖f x‖ ≤ ‖f x - f 0‖ + ‖f 0‖ := by simpa using norm_add_le (f x - f 0) (f 0)
-  have h3 : (K : ℝ) * ‖x‖ ≤ K * |R| := mul_le_mul_of_nonneg_left (hx.trans (le_abs_self R)) K.2
-  linarith
+  exact (lip_growth hK x).trans (add_le_add
+    (mul_le_mul_of_nonneg_left (hx.trans (le_abs_self R)) K.2) le_rfl)
 
 end Pot
 
@@ -785,6 +807,29 @@ private theorem cross_le {χ c P : ℝ} (hc : 0 ≤ c) {zp p s : H} (hpP : ‖p�
   rw [e]
   linarith [inner_le_half zp ((2 * χ) • s + c • p)]
 
+/-- The vector `m` is controlled by `α m + p` and `p`, for `α > 0`. -/
+private theorem norm_le_combo {α : ℝ} (hα : 0 < α) (m p : H) :
+    ‖m‖ ≤ α⁻¹ * (‖α • m + p‖ + ‖p‖) := by
+  have h : m = α⁻¹ • ((α • m + p) - p) := by
+    rw [add_sub_cancel_right, smul_smul, inv_mul_cancel₀ hα.ne', one_smul]
+  conv_lhs => rw [h, norm_smul, Real.norm_of_nonneg (inv_pos.2 hα).le]
+  exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (inv_pos.2 hα).le
+
+/-- Pairing with a source term `g` of linear growth: if `‖s‖ ≤ P`, `‖g‖ ≤ C N` and `N ≤ κ P` with
+`C ≥ 0`, then `⟪s, g⟫ ≤ C κ P²`. -/
+private theorem inner_source_le {s g : H} {P C N κ : ℝ} (hC : 0 ≤ C) (hs : ‖s‖ ≤ P)
+    (hg : ‖g‖ ≤ C * N) (hN : N ≤ κ * P) : ⟪s, g⟫ ≤ C * κ * P ^ 2 :=
+  (real_inner_le_norm _ _).trans ((mul_le_mul hs (hg.trans (mul_le_mul_of_nonneg_left hN hC))
+    (norm_nonneg _) ((norm_nonneg _).trans hs)).trans_eq (by ring))
+
+/-- A multiple of the pairing of two vectors of norm at most `P`. -/
+private theorem mul_inner_le (χ : ℝ) {p s : H} {P : ℝ} (hp : ‖p‖ ≤ P) (hs : ‖s‖ ≤ P) :
+    χ * ⟪p, s⟫ ≤ |χ| * P ^ 2 := by
+  refine (le_abs_self _).trans ?_
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ((abs_real_inner_le_norm _ _).trans ?_) (abs_nonneg χ)
+  exact (mul_le_mul hp hs (norm_nonneg _) ((norm_nonneg _).trans hp)).trans_eq (sq P).symm
+
 /-- The pointwise energy inequality. -/
 private theorem energy_pt {α β χ c C₀ M₀ : ℝ} (hα : 0 < α) (hc : 0 ≤ c) (hC₀ : 0 ≤ C₀) (hM₀ : 0 ≤
     M₀)
@@ -825,11 +870,8 @@ private theorem energy_pt {α β χ c C₀ M₀ : ℝ} (hα : 0 < α) (hc : 0 �
   have hpP : ‖p‖ ≤ P := by linarith
   have hsP : ‖s‖ ≤ P := by linarith
   have hwP : ‖w‖ ≤ P := by linarith
-  have hmP : ‖m‖ ≤ α⁻¹ * P := by
-    have : m = α⁻¹ • (w - p) :=
-        by rw [hw, add_sub_cancel_right, smul_smul, inv_mul_cancel₀ hα.ne', one_smul]
-    rw [this, norm_smul, Real.norm_eq_abs, abs_of_pos hαi]
-    exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (by linarith)) hαi.le
+  have hmP : ‖m‖ ≤ α⁻¹ * P := (norm_le_combo hα m p).trans
+    (mul_le_mul_of_nonneg_left (by rw [← hw]; linarith) hαi.le)
   have hP2 : P ^ 2 ≤ 4 * (1 + ‖p‖ ^ 2 + ‖s‖ ^ 2 + ‖w‖ ^ 2) := by
     rw [hP]; exact sq_sum4_le _ _ _
   have hN : 1 + ‖m‖ + ‖p‖ + ‖s‖ ≤ (1 + α⁻¹) * P := by linarith
@@ -839,24 +881,14 @@ private theorem energy_pt {α β χ c C₀ M₀ : ℝ} (hα : 0 < α) (hc : 0 �
   have PP : 0 ≤ P := by linarith
   have t2 : ⟪p, m⟫ ≤ α⁻¹ * P ^ 2 := by
     refine (real_inner_le_norm _ _).trans ((mul_le_mul hpP hmP nm PP).trans (le_of_eq (by ring)))
-  have t3 : χ * ⟪p, s⟫ ≤ |χ| * P ^ 2 := by
-    refine (le_abs_self _).trans ?_
-    rw [abs_mul]
-    refine mul_le_mul_of_nonneg_left ((abs_real_inner_le_norm _ _).trans ?_) (abs_nonneg χ)
-    exact (mul_le_mul hpP hsP ns PP).trans (le_of_eq (by ring))
+  have t3 : χ * ⟪p, s⟫ ≤ |χ| * P ^ 2 := mul_inner_le χ hpP hsP
   have t4 : c * ‖p‖ ^ 2 ≤ c * P ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ np hpP 2) hc
   have t5 : - ⟪f0, p⟫ ≤ M₀ * P ^ 2 := by
     refine (neg_le_abs _).trans ((abs_real_inner_le_norm _ _).trans ?_)
     refine (mul_le_mul h0 hpP np hM₀).trans (mul_le_mul_of_nonneg_left
       (by rw [sq]; exact le_mul_of_one_le_left PP hP1) hM₀)
-  have t6 : ⟪s, n2⟫ ≤ C₀ * (1 + α⁻¹) * P ^ 2 := by
-    refine (real_inner_le_norm _ _).trans ?_
-    refine (mul_le_mul hsP (hn2.trans (mul_le_mul_of_nonneg_left hN hC₀)) (norm_nonneg _) PP).trans
-      (le_of_eq (by ring))
-  have t7 : ⟪w, n1⟫ ≤ C₀ * (1 + α⁻¹) * P ^ 2 := by
-    refine (real_inner_le_norm _ _).trans ?_
-    refine (mul_le_mul hwP (hn1.trans (mul_le_mul_of_nonneg_left hN hC₀)) (norm_nonneg _) PP).trans
-      (le_of_eq (by ring))
+  have t6 : ⟪s, n2⟫ ≤ C₀ * (1 + α⁻¹) * P ^ 2 := inner_source_le hC₀ hsP hn2 hN
+  have t7 : ⟪w, n1⟫ ≤ C₀ * (1 + α⁻¹) * P ^ 2 := inner_source_le hC₀ hwP hn1 hN
   have hb : 0 ≤ 1 / 2 * (2 * |χ| + c) ^ 2 + α⁻¹ + |χ| + c + M₀ + 2 * C₀ * (1 + α⁻¹) := by positivity
   have t8 := mul_le_mul_of_nonneg_left hP2 hb
   have t9 : 0 ≤ α * ⟪zm, m⟫ := mul_nonneg hα.le hzm
@@ -918,6 +950,34 @@ private theorem intSq_smul {T : ℝ} (c : ℝ) (f : ℝ → H) :
   rw [← intervalIntegral.integral_const_mul]
   congr 1; ext t
   rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+
+/-- For `T ≥ 0` and square-integrable `f` and `g`, the integral of `‖f + c g‖²` over `(0, T]` is at
+most twice that of `‖f‖² + ‖c g‖²`. -/
+private theorem intSq_add_smul_le {T : ℝ} (hT : 0 ≤ T) (c : ℝ) {f g : ℝ → H}
+    (hf : MemLp f 2 (volume.restrict (Ioc 0 T))) (hg : MemLp g 2 (volume.restrict (Ioc 0 T))) :
+    ∫ t in (0 : ℝ)..T, ‖f t + c • g t‖ ^ 2 ≤
+      2 * (∫ t in (0 : ℝ)..T, ‖f t‖ ^ 2) + 2 * (c ^ 2 * ∫ t in (0 : ℝ)..T, ‖g t‖ ^ 2) := by
+  have h := intSq_add_le hT hf (hg.const_smul c)
+  simpa only [Pi.smul_apply, intSq_smul] using h
+
+omit [InnerProductSpace ℝ H] in
+/-- For `T ≥ 0`, square-integrable functions on `(0, T]` are interval integrable. -/
+private theorem int_of_L2 {T : ℝ} (hT : 0 ≤ T) {f : ℝ → H}
+    (hf : MemLp f 2 (volume.restrict (Ioc 0 T))) : IntervalIntegrable f volume 0 T :=
+  (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 (hf.integrable one_le_two)
+
+/-- For `T ≥ 0`, primitives are almost everywhere strongly measurable on `(0, T]`. -/
+private theorem prim_meas {T : ℝ} (hT : 0 ≤ T) {F F' : ℝ → H} (h : Prim T F F') :
+    AEStronglyMeasurable F (volume.restrict (Ioc 0 T)) :=
+  ((h.continuousOn hT).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+
+/-- For `T ≥ 0`, primitives are square integrable on `(0, T]`. -/
+private theorem prim_L2 {T : ℝ} (hT : 0 ≤ T) {F F' : ℝ → H} (h : Prim T F F') :
+    MemLp F 2 (volume.restrict (Ioc 0 T)) := by
+  obtain ⟨B, hB⟩ :=
+    (isCompact_Icc.image_of_continuousOn (h.continuousOn hT)).isBounded.exists_norm_le
+  refine MemLp.of_bound (prim_meas hT h) B ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using hB _ ⟨t, ⟨ht.1.le, ht.2⟩, rfl⟩
 
 variable [CompleteSpace H]
 
@@ -1047,13 +1107,8 @@ private theorem apriori₁ {T α β χ c C₀ M₀ : ℝ} (hT : 0 ≤ T) (hα : 
     refine ⟨hle _ ?_, hle _ ?_, hle _ ?_⟩ <;> linarith
   have hTm : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
   refine ⟨fun t ht => ⟨?_, (hsup t ht).1.trans hRR, (hsup t ht).2.1.trans hRR⟩, ?_, ?_⟩
-  · have h1 : μ t = α⁻¹ • ((α • μ t + φ t) - φ t) := by
-      rw [add_sub_cancel_right, smul_smul, inv_mul_cancel₀ hα.ne', one_smul]
-    rw [h1, norm_smul, Real.norm_eq_abs, abs_of_pos hαi]
-    have h2 := norm_sub_le (α • μ t + φ t) (φ t)
-    have h3 := mul_le_mul_of_nonneg_left (h2.trans (add_le_add (hsup t ht).2.2 (hsup t ht).1))
-        hαi.le
-    linarith
+  · have h3 := mul_le_mul_of_nonneg_left (add_le_add (hsup t ht).2.2 (hsup t ht).1) hαi.le
+    linarith [norm_le_combo hα (μ t) (φ t)]
   · have h1 := (hparts T hTm).2.2.2.2.trans (hYC T hTm)
     rw [intervalIntegral.integral_const_mul] at h1
     linarith
@@ -1116,10 +1171,8 @@ private theorem linear_est {T κ M₀ R : ℝ} (hT : 0 ≤ T) (hκ : 0 < κ) {ε
       rw [← ht, neg_one_smul, add_neg_cancel_right, smul_smul, inv_mul_cancel₀ hκ.ne', one_smul]
     rw [h1, intSq_smul]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    refine (intSq_add_le hT hr (hu.dz.const_smul (-1 : ℝ))).trans ?_
-    have h2 : ∫ t in (0 : ℝ)..T, ‖((-1 : ℝ) • z) t‖ ^ 2 = ∫ t in (0 : ℝ)..T, ‖z t‖ ^ 2 := by
-      simp
-    rw [h2]; linarith
+    refine (intSq_add_smul_le hT (-1) hr hu.dz).trans ?_
+    linarith
   · filter_upwards [hqa, ae_restrict_mem measurableSet_Ioc] with t h1 ht
     have ht' : t ∈ Icc 0 T := ⟨ht.1.le, ht.2⟩
     have h2 := key t ht'
@@ -1253,18 +1306,14 @@ private theorem apriori {T α β χ c C₀ M₀ : ℝ} (hT : 0 ≤ T) (hα : 0 <
     (hS.hn₁.add (hS.hφ.du.const_smul _)) (by
       filter_upwards [hS.e1] with t ht
       rw [← ht, neg_one_smul]; abel) iμ.2 (R := R₁) (by
-      refine (intSq_add_le hT hS.hn₁ (hS.hφ.du.const_smul (-1 : ℝ))).trans ?_
-      have h2 : ∫ t in (0 : ℝ)..T, ‖((-1 : ℝ) • φ') t‖ ^ 2 = ∫ t in (0 : ℝ)..T, ‖φ' t‖ ^ 2 := by
-        simp
-      rw [h2]; linarith)
+      refine (intSq_add_smul_le hT (-1) hS.hn₁ hS.hφ.du).trans ?_
+      linarith)
   have lσ := linear_est h𝒢 hT one_pos hε hS.hσ (r := fun t => χ • zφ t + n₂ t)
     ((hS.hφ.dz.const_smul _).add hS.hn₂) (by
       filter_upwards [hS.e3] with t ht
       rw [← ht, one_smul]) iσ.2 (R := R₂) (by
-      refine (intSq_add_le hT (hS.hφ.dz.const_smul χ) hS.hn₂).trans ?_
-      have h2 : ∫ t in (0 : ℝ)..T, ‖(χ • zφ) t‖ ^ 2 = χ ^ 2 * ∫ t in (0 : ℝ)..T, ‖zφ t‖ ^ 2 :=
-        intSq_smul χ zφ
-      rw [h2]
+      simp only [add_comm (χ • _)]
+      refine (intSq_add_smul_le hT χ hS.hn₂ hS.hφ.dz).trans ?_
       linarith [mul_le_mul_of_nonneg_left hzφ (sq_nonneg χ)])
   refine ⟨⟨fun t ht => ?_, ?_, ?_, ?_⟩, ⟨fun t ht => ?_, ?_, ?_, ?_⟩, ⟨fun t ht => ?_, ?_, ?_, ?_⟩⟩
   · linarith [(hsup t ht).1]
@@ -1307,11 +1356,8 @@ private theorem ode_exists {F : ℝ → E → E} {K : ℝ≥0} (hL : ∀ t, Lips
     (hm : ∀ x, StronglyMeasurable fun t => F t x) {B : ℝ} (hB : ∀ t, ‖F t 0‖ ≤ B)
     {T : ℝ} (hT : 0 ≤ T) (x₀ : E) :
     ∃ x : ℝ → E, Continuous x ∧ x 0 = x₀ ∧ Prim T x fun t => F t (x t) := by
-  have hbd : ∀ t x, ‖F t x‖ ≤ K * ‖x‖ + B := fun t x => by
-    have h1 := (hL t).dist_le_mul x 0
-    rw [dist_eq_norm, dist_zero_right] at h1
-    calc ‖F t x‖ = ‖(F t x - F t 0) + F t 0‖ := by rw [sub_add_cancel]
-      _ ≤ _ := (norm_add_le _ _).trans (add_le_add h1 (hB t))
+  have hbd : ∀ t x, ‖F t x‖ ≤ K * ‖x‖ + B := fun t x =>
+    (lip_growth (hL t) x).trans (add_le_add le_rfl (hB t))
   have hint : ∀ w : ℝ → E, Continuous w → ∀ a b, IntervalIntegrable (fun t => F t (w t)) volume a
       b := by
     intro w hw a b
@@ -1439,11 +1485,7 @@ private theorem WC.unique {f f' : ℕ → X → H} {g g' : X → H} (h : WC ν f
       rw [← inner_sub_right, real_inner_self_eq_norm_sq]
     simp only [this]
     rw [integral_sub (integrable_inner_L2 hd hg) (integrable_inner_L2 hd hg'), h1, sub_self]
-  rw [integral_eq_zero_iff_of_nonneg (fun t => by positivity)
-    (hd.integrable_norm_pow two_ne_zero)] at h2
-  filter_upwards [h2] with t ht
-  have : ‖g t - g' t‖ = 0 := by simpa using ht
-  exact sub_eq_zero.1 (norm_eq_zero.1 this)
+  filter_upwards [ae_zero_L2 hd h2] with t ht using sub_eq_zero.1 ht
 
 /-- Bounded pointwise convergence implies weak convergence. -/
 private theorem WC.of_ae [IsFiniteMeasure ν] {f : ℕ → X → H} {g : X → H} {C : ℝ}
@@ -1483,9 +1525,7 @@ private theorem WC.exists_subseq [CompleteSpace H] {f : ℕ → X → H} {C : �
     filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with t h1 h2
     rw [h1, h2]
   have hb : ∀ n, ‖(hf n).toLp (f n)‖ ≤ 1 + C := fun n => by
-    have h1 : ‖(hf n).toLp (f n)‖ ^ 2 = ∫ t, ‖f n t‖ ^ 2 ∂ν := by
-      rw [← real_inner_self_eq_norm_sq, key]
-      simp only [real_inner_self_eq_norm_sq]
+    have h1 := norm_sq_L2 (hf n).coeFn_toLp
     have h2 := hC n
     rw [← h1] at h2
     nlinarith [sq_nonneg (‖(hf n).toLp (f n)‖ - 1), norm_nonneg ((hf n).toLp (f n))]
@@ -1589,10 +1629,7 @@ private theorem graph_limit {X : Type*} [MeasurableSpace X] {ν : Measure X} {e 
       linarith
     simp only [e1]
     rw [integral_sub (integrable_inner_L2 hdb hw) (integrable_inner_L2 hb hv), hl, sub_self]
-  rw [integral_eq_zero_iff_of_nonneg (fun t => by positivity)
-    (hd.integrable_norm_pow two_ne_zero)] at hzero
-  filter_upwards [hzero] with t ht
-  have h1 : d t = 0 := by simpa using ht
+  filter_upwards [ae_zero_L2 hd hzero] with t h1
   have h2 : yG 𝒢 1 (v t + w t) (Y (v t + w t)) := h𝒢.yos_spec one_pos _
   have h3 : Y (v t + w t) = w t := (sub_eq_zero.1 h1).symm
   rw [h3] at h2
@@ -1610,9 +1647,7 @@ private theorem curve_limit (hK : Cpt 𝒢) {T C : ℝ} (hT : 0 ≤ T) {e : ℕ 
         ∧
     ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), Tendsto (fun n => u n t) atTop
       (𝓝 (u₀ + ∫ s in (0 : ℝ)..t, v' s)) := by
-  have hi : IntervalIntegrable v' volume 0 T := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT]
-    exact hv'.integrable one_le_two
+  have hi := int_of_L2 hT hv'
   have hP := Prim.ofIntegral hi u₀
   have hw1 := fun t ht g => weak_pointwise (fun n => (h n).prim) h0 hi c1 (t := t) ht g
   have hst : ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), Tendsto (fun n => u n t) atTop
@@ -1647,20 +1682,12 @@ private theorem curve_limit (hK : Cpt 𝒢) {T C : ℝ} (hT : 0 ≤ T) {e : ℕ 
         exact this.congr fun n => by rw [inner_sub_right])
     have := h6.add h4
     simpa using this
-  have hcv := hP.continuousOn hT
-  have hm : ∀ n, AEStronglyMeasurable (u n) (volume.restrict (Ioc 0 T)) := fun n =>
-    (((h n).prim.continuousOn hT).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  have hm := fun n => prim_meas hT (h n).prim
   have hbd : ∀ n, ∀ᵐ t ∂(volume.restrict (Ioc 0 T)), ‖u n t‖ ≤ C := fun n => by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     exact (hb n).sup t ⟨ht.1.le, ht.2⟩
-  have hum : ∀ n, MemLp (u n) 2 (volume.restrict (Ioc 0 T)) := fun n =>
-    MemLp.of_bound (hm n) C (hbd n)
-  have hvm : MemLp (fun t => u₀ + ∫ s in (0 : ℝ)..t, v' s) 2 (volume.restrict (Ioc 0 T)) := by
-    refine MemLp.of_bound ((hcv.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc) C
-        ?_
-    filter_upwards [hst, ae_restrict_mem measurableSet_Ioc] with t h1 ht
-    exact le_of_tendsto' h1.norm fun n => (hb n).sup t ⟨ht.1.le, ht.2⟩
-  have hG := graph_limit h𝒢 he0 hum (fun n => (h n).dz) hvm hw (fun n => (h n).graph)
+  have hG := graph_limit h𝒢 he0 (fun n => prim_L2 hT (h n).prim) (fun n => (h n).dz)
+    (prim_L2 hT hP) hw (fun n => (h n).graph)
     (WC.of_ae hm hbd hst) c2
   exact ⟨⟨hP, hv', hw, by simpa [yG] using hG⟩, hw1, hst⟩
 
@@ -1729,13 +1756,9 @@ private theorem sys_limit {T α β χ C : ℝ} (hT : 0 ≤ T) {f : H → H} (hf 
   obtain ⟨K, hK⟩ := hf
   set ν := volume.restrict (Ioc 0 T)
   have mU : ∀ {u u' z : ℝ → H} {ε : ℝ}, Traj 𝒢 ε T u u' z → AEStronglyMeasurable u ν := fun h =>
-    ((h.prim.continuousOn hT).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
-  have mL : ∀ {u u' z : ℝ → H} {ε : ℝ}, Traj 𝒢 ε T u u' z → MemLp u 2 ν := fun h => by
-    obtain ⟨B, hB⟩ :=
-        (isCompact_Icc.image_of_continuousOn (h.prim.continuousOn hT)).isBounded.exists_norm_le
-    refine MemLp.of_bound (mU h) B ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    exact hB _ ⟨t, ⟨ht.1.le, ht.2⟩, rfl⟩
+    prim_meas hT h.prim
+  have mL : ∀ {u u' z : ℝ → H} {ε : ℝ}, Traj 𝒢 ε T u u' z → MemLp u 2 ν := fun h =>
+    prim_L2 hT h.prim
   have wS : ∀ {u u' z : ℕ → ℝ → H} {v v' w : ℝ → H} (_ : Lim 𝒢 T u u' z v v' w)
       (_ : ∀ n, AEStronglyMeasurable (u n) ν) (_ : ∀ n, ∀ t ∈ Icc 0 T, ‖u n t‖ ≤ C), WC ν u v := by
     intro u u' z v v' w hL hm hb
@@ -1743,11 +1766,7 @@ private theorem sys_limit {T α β χ C : ℝ} (hT : 0 ≤ T) {f : H → H} (hf 
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using hb n t ⟨ht.1.le, ht.2⟩
   have cμ := wS Lμ (fun n => mU (hS n).hμ) bμ
   have cσ := wS Lσ (fun n => mU (hS n).hσ) bσ
-  have hfb : ∀ x, ‖f x‖ ≤ K * ‖x‖ + ‖f 0‖ := fun x => by
-    have h1 := hK.dist_le_mul x 0
-    rw [dist_eq_norm, dist_zero_right] at h1
-    calc ‖f x‖ = ‖(f x - f 0) + f 0‖ := by rw [sub_add_cancel]
-      _ ≤ _ := (norm_add_le _ _).trans (add_le_add h1 le_rfl)
+  have hfb := lip_growth hK
   have cf : WC ν (fun n t => f (φ n t)) (fun t => f (p t)) := by
     refine WC.of_ae (C := K * C + ‖f 0‖) (fun n => hK.continuous.comp_aestronglyMeasurable
         (mU (hS n).hφ))
@@ -1892,11 +1911,8 @@ private theorem exists_reg {T α β χ : ℝ} (hT : 0 ≤ T) (hα : 0 < α) (hβ
     rintro g ⟨L, hL⟩ hm ⟨B', hB'⟩
     refine MemLp.of_bound (sm_comp hL hm hxc).aestronglyMeasurable (L * R + B') ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-    have h1 := (hL t).dist_le_mul (x t) 0
-    rw [dist_eq_norm, dist_zero_right] at h1
-    calc ‖g t (x t)‖ = ‖(g t (x t) - g t 0) + g t 0‖ := by rw [sub_add_cancel]
-      _ ≤ _ := (norm_add_le _ _).trans (add_le_add (h1.trans
-        (mul_le_mul_of_nonneg_left (hR' t ⟨ht.1.le, ht.2⟩) L.2)) (hB' t))
+    exact (lip_growth (hL t) _).trans (add_le_add
+      (mul_le_mul_of_nonneg_left (hR' t ⟨ht.1.le, ht.2⟩) L.2) (hB' t))
   have zz : ∀ (π : H × H × H →L[ℝ] H), MemLp (fun t => Y (π (x t))) 2 (volume.restrict (Ioc 0 T)) :=
     fun π => fin (fun _ y => Y (π y)) ((uid.clm π).clm Y) (fun _ => stronglyMeasurable_const)
       ⟨0, fun _ => by simp⟩
@@ -1955,9 +1971,6 @@ private theorem exists_sys (hK : Cpt 𝒢) {T α β χ c C₀ : ℝ} (hT : 0 ≤
     (fun n => (hB (ψ₁ (ψ₂ n))).2.2)
   have Lm' := (Lm.subseq h₂).subseq h₃
   have Lp' := Lp.subseq h₃
-  have mU : ∀ {u u' z : ℝ → H} {ε : ℝ}, Traj 𝒢 ε T u u' z → AEStronglyMeasurable u
-      (volume.restrict (Ioc 0 T)) := fun h =>
-    ((h.prim.continuousOn hT).mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
   have src : ∀ g : ℝ → H × H × H → H, UL g →
       (∀ t x, ‖g t x‖ ≤ C₀ * (1 + ‖x.1‖ + ‖x.2.1‖ + ‖x.2.2‖)) →
       (∀ n, AEStronglyMeasurable (fun t => g t (μ n t, φ n t, σ n t)) (volume.restrict (Ioc 0 T))) →
@@ -2198,10 +2211,7 @@ private theorem lipschitz_time {T α β χ c C M₀ : ℝ} (hT : 0 < T) (hβ : 0
   have hNb : ∫ s in (0 : ℝ)..T, ‖μ' s + χ • σ' s‖ ≤ N := by
     have h1 : MemLp (fun s => μ' s + χ • σ' s) 2 (volume.restrict (Ioc 0 T)) :=
       hS.hμ.du.add (hS.hσ.du.const_smul χ)
-    have h2 := intSq_add_le hT.le hS.hμ.du (hS.hσ.du.const_smul χ)
-    have h3 : ∫ t in (0 : ℝ)..T, ‖(χ • σ') t‖ ^ 2 = χ ^ 2 * ∫ t in (0 : ℝ)..T, ‖σ' t‖ ^ 2 :=
-      intSq_smul χ σ'
-    rw [h3] at h2
+    have h2 := intSq_add_smul_le hT.le χ hS.hμ.du hS.hσ.du
     have h4 : ∫ s in (0 : ℝ)..T, ‖μ' s + χ • σ' s‖ ≤ ∫ s in (0 : ℝ)..T,
         (1 + ‖μ' s + χ • σ' s‖ ^ 2) := by
       refine int_mono_ae hT.le hgi.norm (intervalIntegrable_const.add (intSq hT.le h1))
@@ -2211,7 +2221,6 @@ private theorem lipschitz_time {T α β χ c C M₀ : ℝ} (hT : 0 < T) (hβ : 0
     simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one] at h4
     have h5 := mul_le_mul_of_nonneg_left bσ.du (sq_nonneg χ)
     have h6 := bμ.du
-    simp only [Pi.smul_apply] at h2
     rw [hN]; linarith
   have stepA : ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T, s ≤ t → ‖φ t - φ s‖ ≤ D₁ * (t - s) := by
     intro s hs t ht hst
@@ -2683,13 +2692,10 @@ private noncomputable def nem (g : ℝ → ℝ) (u : Lp ℝ 2 ν) : Lp ℝ 2 ν 
 variable [IsFiniteMeasure ν]
 
 private theorem lip_memLp {g : ℝ → ℝ} {K : ℝ≥0} (hg : LipschitzWith K g) {u : X → ℝ} {p : ℝ≥0∞}
-    (hu : MemLp u p ν) : MemLp (fun x => g (u x)) p ν := by
-  refine MemLp.mono' ((hu.norm.const_mul (K : ℝ)).add (memLp_const |g 0|))
-    (hg.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable) (.of_forall fun x => ?_)
-  have h := hg.dist_le_mul (u x) 0
-  rw [Real.dist_eq, dist_zero_right] at h
-  calc ‖g (u x)‖ = |(g (u x) - g 0) + g 0| := by rw [sub_add_cancel]; rfl
-    _ ≤ _ := (abs_add_le _ _).trans (add_le_add h le_rfl)
+    (hu : MemLp u p ν) : MemLp (fun x => g (u x)) p ν :=
+  MemLp.mono' ((hu.norm.const_mul (K : ℝ)).add (memLp_const |g 0|))
+    (hg.continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable)
+    (.of_forall fun x => lip_growth hg (u x))
 
 private theorem nem_ae {g : ℝ → ℝ} {K : ℝ≥0} (hg : LipschitzWith K g) (u : Lp ℝ 2 ν) :
     ⇑(nem g u) =ᵐ[ν] fun x => g (u x) := by
@@ -2884,17 +2890,10 @@ private theorem prm_sub {f : ℝ → ℝ} {K : ℝ≥0} (hL : LipschitzWith K f)
 private theorem prm_bound {f : ℝ → ℝ} {K : ℝ≥0} (hL : LipschitzWith K f) (r : ℝ) :
     ‖prm f r‖ ≤ |f 0| * |r| + K * r ^ 2 := by
   have h1 : ∀ s ∈ uIoc 0 r, ‖f s‖ ≤ |f 0| + K * |r| := fun s hs => by
-    have h := hL.dist_le_mul s 0
-    rw [Real.dist_eq, dist_zero_right] at h
-    have h2 : |s| ≤ |r| := by
-      have := abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc hs)
-      simpa using this
-    calc ‖f s‖ = |(f s - f 0) + f 0| := by rw [sub_add_cancel]; rfl
-      _ ≤ |f s - f 0| + |f 0| := abs_add_le _ _
-      _ ≤ _ := by
-        have := mul_le_mul_of_nonneg_left h2 K.coe_nonneg
-        rw [Real.norm_eq_abs] at h
-        linarith
+    have h2 : |s| ≤ |r| := by simpa using abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc hs)
+    have h := lip_growth hL s
+    rw [Real.norm_eq_abs s, Real.norm_eq_abs (f 0)] at h
+    linarith [mul_le_mul_of_nonneg_left h2 K.coe_nonneg]
   have h2 := intervalIntegral.norm_integral_le_of_norm_le_const h1
   rw [sub_zero] at h2
   refine h2.trans (le_of_eq ?_)
@@ -2986,36 +2985,20 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E pa
 
 variable {n : ℕ} {Ω : Set (E n)}
 
-private theorem sq_int_le {h : ℝ → ℝ} (hc : Continuous h) :
-    (∫ s in (0 : ℝ)..1, h s) ^ 2 ≤ ∫ s in (0 : ℝ)..1, h s ^ 2 := by
-  set I := ∫ s in (0 : ℝ)..1, h s with hI
-  have h1 : 0 ≤ ∫ s in (0 : ℝ)..1, (h s - I) ^ 2 :=
-    intervalIntegral.integral_nonneg zero_le_one fun s _ => sq_nonneg _
-  have h2 : ∀ s, (h s - I) ^ 2 = h s ^ 2 - 2 * I * h s + I ^ 2 := fun s => by ring
-  simp only [h2] at h1
-  rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _),
-    intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
-      (Continuous.intervalIntegrable (by fun_prop) _ _),
-    intervalIntegral.integral_const_mul, ← hI] at h1
-  simp only [intervalIntegral.integral_const, sub_zero, one_smul] at h1
-  linarith
-
 /-- Average version of `(∫ h)² ≤ ∫ h²`. -/
 private theorem sq_avg_le {X : Type*} [MeasurableSpace X] {ν : Measure X} [IsProbabilityMeasure ν]
     {h : X →
     ℝ}
     (h1 : Integrable h ν) (h2 : Integrable (fun x => h x ^ 2) ν) :
-    (∫ x, h x ∂ν) ^ 2 ≤ ∫ x, h x ^ 2 ∂ν := by
-  set I := ∫ x, h x ∂ν with hI
-  have h3 : 0 ≤ ∫ x, (h x - I) ^ 2 ∂ν := integral_nonneg fun s => sq_nonneg _
-  have h4 : ∀ s, (h s - I) ^ 2 = h s ^ 2 - 2 * I * h s + I ^ 2 := fun s => by ring
-  simp only [h4] at h3
-  have h5 : Integrable (fun x => 2 * I * h x) ν := h1.const_mul _
-  have h6 : Integrable (fun x => h x ^ 2 - 2 * I * h x) ν := h2.sub h5
-  rw [integral_add h6 (integrable_const _), integral_sub h2 h5, integral_const_mul, ← hI] at h3
-  simp only [integral_const, probReal_univ, one_smul] at h3
-  linarith
+    (∫ x, h x ∂ν) ^ 2 ≤ ∫ x, h x ^ 2 ∂ν :=
+  (even_two.convexOn_pow (𝕜 := ℝ)).map_integral_le (continuous_pow 2).continuousOn isClosed_univ
+    (.of_forall fun _ => mem_univ _) h1 h2
+
+private theorem sq_int_le {h : ℝ → ℝ} (hc : Continuous h) :
+    (∫ s in (0 : ℝ)..1, h s) ^ 2 ≤ ∫ s in (0 : ℝ)..1, h s ^ 2 := by
+  have : IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) := ⟨by simp⟩
+  simp only [intervalIntegral.integral_of_le zero_le_one]
+  exact sq_avg_le hc.integrableOn_Ioc (hc.pow 2).integrableOn_Ioc
 
 private theorem shift_le {g : E n → ℝ} (hg : Integrable g) (hg0 : ∀ x, 0 ≤ g x) {P : Set (E n)}
     (hP : MeasurableSet P) (hΩ : MeasurableSet Ω) {c : E n} (h : ∀ x ∈ P, x + c ∈ Ω) :
@@ -3044,6 +3027,28 @@ private theorem tst_bdd {v : E n → ℝ} (hv : v ∈ Tst n) : ∃ C, ∀ x, ‖
 private theorem gr_bdd {v : E n → ℝ} (hv : v ∈ Tst n) : ∃ C, ∀ x, ‖gr v x‖ ≤ C :=
   (gr_compact hv.2).exists_bound_of_continuous (gr_smooth hv.1).continuous
 
+/-- A test function whose gradient is bounded by `C` is Lipschitz with constant `C`. -/
+private theorem tst_sub_le {v : E n → ℝ} (hv : v ∈ Tst n) {C : ℝ} (hC : ∀ x, ‖gr v x‖ ≤ C)
+    (x y : E n) : |v x - v y| ≤ C * ‖x - y‖ := by
+  refine convex_univ.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ)
+    (fun z _ => hv.1.differentiable (by simp) z) (fun z _ => ?_) (mem_univ y) (mem_univ x)
+  refine ContinuousLinearMap.opNorm_le_bound _ ((norm_nonneg _).trans (hC z)) fun w => ?_
+  rw [← inner_gr]
+  exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hC z) (norm_nonneg _))
+
+/-- The derivative of a differentiable function along a line. -/
+private theorem hasDerivAt_line {v : E n → ℝ} (hv : Differentiable ℝ v) (x w : E n) (s : ℝ) :
+    HasDerivAt (fun s : ℝ => v (x + s • w)) (fderiv ℝ v (x + s • w) w) s := by
+  have h : HasDerivAt (fun s : ℝ => x + s • w) w s := by
+    simpa using ((hasDerivAt_id s).smul_const w).const_add x
+  exact (hv _).hasFDerivAt.comp_hasDerivAt s h
+
+/-- The square of the difference of two numbers bounded by `B`. -/
+private theorem sq_sub_bdd {a b B : ℝ} (ha : ‖a‖ ≤ B) (hb : ‖b‖ ≤ B) :
+    ‖(a - b) ^ 2‖ ≤ (B + B) ^ 2 := by
+  rw [norm_pow]
+  exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans (add_le_add ha hb)) 2
+
 /-- Translation estimate. -/
 private theorem trans_le {v : E n → ℝ} (hv : v ∈ Tst n) {P : Set (E n)} (hP : MeasurableSet P)
     [IsFiniteMeasure (volume.restrict P)] (hΩ : MeasurableSet Ω) {y : E n}
@@ -3062,9 +3067,7 @@ private theorem trans_le {v : E n → ℝ} (hv : v ∈ Tst n) {P : Set (E n)} (h
         s := by
       intro s _
       rw [inner_gr]
-      have h2 : HasDerivAt (fun s : ℝ => x + s • y) y s := by
-        simpa using ((hasDerivAt_id s).smul_const y).const_add x
-      exact (hv.1.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt s h2
+      exact hasDerivAt_line (hv.1.differentiable (by simp)) x y s
     have h3 := intervalIntegral.integral_eq_sub_of_hasDerivAt hd
       (Continuous.intervalIntegrable (by fun_prop) _ _)
     simp only [one_smul, zero_smul, add_zero] at h3
@@ -3080,11 +3083,9 @@ private theorem trans_le {v : E n → ℝ} (hv : v ∈ Tst n) {P : Set (E n)} (h
     exact abs_real_inner_le_norm _ _
   have hci : Continuous fun x => ∫ s in (0 : ℝ)..1, ‖gr v (x + s • y)‖ ^ 2 :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (by fun_prop) 0 1
-  have hint1 : Integrable (fun x => (v x - v (x + y)) ^ 2) (volume.restrict P) := by
-    refine Integrable.of_bound (Continuous.aestronglyMeasurable (by fun_prop)) ((B + B) ^ 2)
-        (.of_forall fun x => ?_)
-    rw [norm_pow]
-    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans (add_le_add (hB _) (hB _))) 2
+  have hint1 : Integrable (fun x => (v x - v (x + y)) ^ 2) (volume.restrict P) :=
+    Integrable.of_bound (Continuous.aestronglyMeasurable (by fun_prop)) ((B + B) ^ 2)
+        (.of_forall fun x => sq_sub_bdd (hB _) (hB _))
   have hint2 : Integrable (Function.uncurry fun x (s : ℝ) => ‖gr v (x + s • y)‖ ^ 2)
       ((volume.restrict P).prod (volume.restrict (Ioc (0 : ℝ) 1))) := by
     refine int_cb (by unfold Function.uncurry; fun_prop) (C := C ^ 2) fun x => ?_
@@ -3183,9 +3184,7 @@ private theorem patch_le {v : E n → ℝ} (hv : v ∈ Tst n) (hΩ : MeasurableS
   obtain ⟨B, hB⟩ := tst_bdd hv
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   have hae : ∀ᵐ w ∂ν, w ∈ ball a δ := ProbabilityTheory.ae_cond_mem measurableSet_ball
-  have hdb : ∀ x y, ‖(v x - v y) ^ 2‖ ≤ (B + B) ^ 2 := fun x y => by
-    rw [norm_pow]
-    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans (add_le_add (hB _) (hB _))) 2
+  have hdb : ∀ x y, ‖(v x - v y) ^ 2‖ ≤ (B + B) ^ 2 := fun x y => sq_sub_bdd (hB x) (hB y)
   have i1 : Integrable (Function.uncurry fun x w => (v x - v (x + t • w)) ^ 2)
       ((volume.restrict P).prod ν) :=
     int_cb (by unfold Function.uncurry; fun_prop) fun x => hdb _ _
@@ -3210,14 +3209,13 @@ private theorem patch_le {v : E n → ℝ} (hv : v ∈ Tst n) (hΩ : MeasurableS
   have bcp : ∀ {g : E n → ℝ}, Continuous g → (∃ C, ∀ x, ‖g x‖ ≤ C) →
       Integrable g (volume.restrict P) :=
     fun hg ⟨C, hC⟩ => Integrable.of_bound hg.aestronglyMeasurable C (.of_forall hC)
+  have idb : Integrable (fun x => (v x - ∫ w, v (x + t • w) ∂ν) ^ 2) (volume.restrict P) :=
+    bcp (by fun_prop) ⟨(B + B) ^ 2, fun x => sq_sub_bdd (hB x) (havb x)⟩
   have d2 : ∫ x in P, (v x - ∫ w, v (x + t • w) ∂ν) ^ 2 ≤ (t * (‖a‖ + δ)) ^ 2 * ∫ x in Ω,
       ‖gr v x‖ ^ 2 := by
     have j1 : ∫ x in P, (v x - ∫ w, v (x + t • w) ∂ν) ^ 2 ≤ ∫ x in P, ∫ w,
-        (v x - v (x + t • w)) ^ 2 ∂ν := by
-      refine integral_mono (bcp (by fun_prop) ⟨(B + B) ^ 2, fun x => ?_⟩) i1.integral_prod_left d1
-      rw [norm_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans (add_le_add (hB _) (havb _)))
-          2
+        (v x - v (x + t • w)) ^ 2 ∂ν :=
+      integral_mono idb i1.integral_prod_left d1
     refine j1.trans ?_
     rw [integral_integral_swap i1]
     have j2 : ∫ w, (∫ x in P, (v x - v (x + t • w)) ^ 2) ∂ν ≤ ∫ _w, (t * (‖a‖ + δ)) ^ 2 *
@@ -3246,25 +3244,16 @@ private theorem patch_le {v : E n → ℝ} (hv : v ∈ Tst n) (hΩ : MeasurableS
   rw [d3]
   have hsb : ∀ {g : E n → ℝ}, (∀ x, ‖g x‖ ≤ B) → ∀ x, ‖g x ^ 2‖ ≤ B ^ 2 := fun hg x => by
     rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (hg x) 2
+  have iav : Integrable (fun x => (∫ w, v (x + t • w) ∂ν) ^ 2) (volume.restrict P) :=
+    bcp (by fun_prop) ⟨B ^ 2, hsb havb⟩
   have k1 : ∫ x in P, v x ^ 2 ≤ ∫ x in P, (2 * (v x - ∫ w, v (x + t • w) ∂ν) ^ 2 + 2 *
       (∫ w, v (x + t • w) ∂ν) ^ 2) := by
-    have m1 : Integrable (fun x => (v x - ∫ w, v (x + t • w) ∂ν) ^ 2) (volume.restrict P) :=
-      bcp (by fun_prop) ⟨(B + B) ^ 2, fun x => by
-        rw [norm_pow]
-        exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans
-            (add_le_add (hB _) (havb _))) 2⟩
-    have m2 : Integrable (fun x => (∫ w, v (x + t • w) ∂ν) ^ 2) (volume.restrict P) :=
-      bcp (by fun_prop) ⟨B ^ 2, hsb havb⟩
-    refine integral_mono (bcp (by fun_prop) ⟨B ^ 2, hsb hB⟩) ((m1.const_mul 2).add (m2.const_mul 2))
-        fun x => ?_
+    refine integral_mono (bcp (by fun_prop) ⟨B ^ 2, hsb hB⟩)
+      ((idb.const_mul 2).add (iav.const_mul 2)) fun x => ?_
     simp only
     nlinarith [sq_nonneg (v x - 2 * ∫ w, v (x + t • w) ∂ν)]
-  rw [integral_add ((bcp (by fun_prop) ⟨(B + B) ^ 2, fun x => by
-        rw [norm_pow]
-        exact pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans
-            (add_le_add (hB _) (havb _))) 2⟩).const_mul 2)
-    ((bcp (by fun_prop) ⟨B ^ 2, hsb havb⟩).const_mul 2), integral_const_mul, integral_const_mul]
-        at k1
+  rw [integral_add (idb.const_mul 2) (iav.const_mul 2), integral_const_mul, integral_const_mul]
+    at k1
   linarith
 
 /-- The averaged part in terms of the `L¹` norm. -/
@@ -3286,14 +3275,6 @@ private theorem patch_L1 {v : E n → ℝ} (hv : v ∈ Tst n) (hΩ : MeasurableS
   have hM0 : 0 ≤ M := by have := ht.1; positivity
   set N := ∫ y in Ω, |v y| with hN
   have hN0 : 0 ≤ N := integral_nonneg fun _ => abs_nonneg _
-  have iv : ∀ x, Integrable (fun w => |v (x + t • w)|) ν := fun x =>
-    Integrable.of_bound (Continuous.aestronglyMeasurable (by fun_prop)) B (.of_forall fun w => by
-      rw [Real.norm_eq_abs, abs_abs]; exact hB _)
-  have hav : Continuous fun x => ∫ w, |v (x + t • w)| ∂ν := by
-    refine continuous_of_dominated (bound := fun _ => B) (fun x => Continuous.aestronglyMeasurable
-        (by fun_prop))
-      (fun x => .of_forall fun w => ?_) (integrable_const _) (.of_forall fun w => by fun_prop)
-    rw [Real.norm_eq_abs, abs_abs]; exact hB _
   have i1 : Integrable (Function.uncurry fun x w => |v (x + t • w)|) ((volume.restrict P).prod ν) :=
     int_cb (by unfold Function.uncurry; fun_prop) (C := B) fun x => by
       simp only [Function.uncurry]
@@ -3398,11 +3379,7 @@ private theorem cone_at {ρ : E n → ℝ} (hρ : ContDiff ℝ ∞ ρ) (h0 : ∀
           rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs.1])
         _ ≤ ‖x - x₀‖ + 1 * ‖w‖ := by gcongr; exact hs.2
         _ < η := by linarith
-    have hd : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ρ (x + s • w)) (fderiv ℝ ρ (x + s • w) w) s :=
-        fun s => by
-      have h2 : HasDerivAt (fun s : ℝ => x + s • w) w s := by
-        simpa using ((hasDerivAt_id s).smul_const w).const_add x
-      exact (hρ.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt s h2
+    have hd := hasDerivAt_line (hρ.differentiable (by simp)) x w
     have hanti : StrictAntiOn (fun s : ℝ => ρ (x + s • w)) (Icc 0 1) := by
       refine strictAntiOn_of_deriv_neg (convex_Icc 0 1) (fun s _ =>
           (hd s).continuousAt.continuousWithinAt) fun s hs => ?_
@@ -3418,9 +3395,8 @@ private theorem cone_at {ρ : E n → ℝ} (hρ : ContDiff ℝ ∞ ρ) (h0 : ∀
 private theorem coneCover (h : IsSmoothBoundedDomain Ω) : ConeCover Ω := by
   obtain ⟨ρ, hρ, hΩ, h0⟩ := h.exists_definingFunction
   have hcl : closure Ω ⊆ {x | ρ x ≤ 0} := by
-    refine closure_minimal ?_ (isClosed_le hρ.continuous continuous_const)
     rw [hΩ]
-    exact fun x hx => (show ρ x < 0 from hx).le
+    exact closure_lt_subset_le hρ.continuous continuous_const
   have hex : ∀ b : E n, ∃ r > 0, ∃ a : E n, ∃ δ > 0, b ∈ closure Ω → ∀ x, ρ x ≤ 0 → x ∈ ball b r →
       ∀ w ∈ ball a δ, ∀ t ∈ Ioc (0 : ℝ) 1, ρ (x + t • w) < 0 := fun b => by
     by_cases hb : b ∈ closure Ω
@@ -3554,10 +3530,9 @@ private theorem sum_patch (hΩ : IsOpen Ω) {s : Finset (E n)} {r : E n → ℝ}
 
 omit [IsFiniteMeasure (volume.restrict Ω)] in
 private theorem jet_norms (v : Tst n) : ‖(jet Ω v).1‖ ^ 2 = ∫ x in Ω, v.1 x ^ 2 ∧
-    ‖(jet Ω v).2‖ ^ 2 = ∫ x in Ω, ‖gr v.1 x‖ ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq, inner_HL (jet_fst v) (jet_fst v),
-    inner_VL (jet_snd v) (jet_snd v)]
-  simp only [real_inner_self_eq_norm_sq, sq, and_self]
+    ‖(jet Ω v).2‖ ^ 2 = ∫ x in Ω, ‖gr v.1 x‖ ^ 2 :=
+  ⟨by simpa only [Real.norm_eq_abs, sq_abs] using norm_sq_L2 (jet_fst v),
+    norm_sq_L2 (jet_snd v)⟩
 
 private theorem fin_patch (P : Set (E n)) : IsFiniteMeasure (volume.restrict (Ω ∩ P)) :=
   ⟨by
@@ -4275,10 +4250,7 @@ private theorem ae_reflect {T t : ℝ} (ht : t ≤ T) {P : ℝ → Prop}
     ∀ᵐ s ∂(volume.restrict (Ioc 0 t)), P (t - s) := by
   rw [ae_restrict_iff' measurableSet_Ioc] at h ⊢
   have h1 := (Measure.measurePreserving_sub_left volume t).quasiMeasurePreserving.ae h
-  have h2 : ∀ᵐ s : ℝ, s ≠ t := by
-    have := (measure_singleton t : (volume : Measure ℝ) {t} = 0)
-    filter_upwards [compl_mem_ae_iff.2 this] with s hs using hs
-  filter_upwards [h1, h2] with s hs hst hsT
+  filter_upwards [h1, (countable_singleton t).ae_notMem volume] with s hs hst hsT
   exact hs ⟨by linarith [lt_of_le_of_ne hsT.2 hst], by linarith [hsT.1]⟩
 
 /-- Duality with the heat flow. -/
@@ -4472,11 +4444,7 @@ private theorem slc_ae [SFinite m] [SFinite ν] {f : X × ℝ → ℝ} (hf : Mem
 
 private theorem slc_norm [SFinite m] [SFinite ν] {f : X × ℝ → ℝ} (hf : MemLp f 2 (m.prod ν)) :
     ∀ᵐ t ∂ν, ‖slc m f t‖ ^ 2 = ∫ x, ‖f (x, t)‖ ^ 2 ∂m := by
-  filter_upwards [slc_ae hf] with t ht
-  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [ht] with x hx
-  rw [hx, real_inner_self_eq_norm_sq]
+  filter_upwards [slc_ae hf] with t ht using norm_sq_L2 ht
 
 private theorem slc_memLp [SFinite m] [SFinite ν] [SecondCountableTopology (Lp ℝ 2 m)] {f : X × ℝ →
     ℝ}
@@ -4584,16 +4552,12 @@ private theorem exists_glue [SFinite m] [SFinite ν] [SecondCountableTopology (L
       intro i j
       have e1 : ‖(hg i).toLp (g i) - (hg j).toLp (g j)‖ ^ 2 = ∫ z,
           ‖(g i - g j) z‖ ^ 2 ∂(m.prod ν) := by
-        rw [← MemLp.toLp_sub, ← real_inner_self_eq_norm_sq, L2.inner_def]
-        refine integral_congr_ae ?_
-        filter_upwards [MemLp.coeFn_toLp ((hg i).sub (hg j))] with z hz
-        rw [hz, real_inner_self_eq_norm_sq]
-      have e2 : ‖G i - G j‖ ^ 2 = ∫ t, ‖slc m (g i - g j) t‖ ^ 2 ∂ν := by
-        rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-        refine integral_congr_ae ?_
+        rw [← MemLp.toLp_sub]
+        exact norm_sq_L2 (MemLp.coeFn_toLp _)
+      have e2 : ‖G i - G j‖ ^ 2 = ∫ t, ‖slc m (g i - g j) t‖ ^ 2 ∂ν := norm_sq_L2 (by
         filter_upwards [Lp.coeFn_sub (G i) (G j), hgG i, hgG j, slc_sub (hg i) (hg j)]
             with t h1 h2 h3 h4
-        rw [h1, Pi.sub_apply, real_inner_self_eq_norm_sq, h4, h2, h3]
+        rw [h1, Pi.sub_apply, h4, h2, h3])
       rw [slc_int ((hg i).sub (hg j)), ← e1] at e2
       exact ((pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 e2).symm
     have hcau : CauchySeq fun i => (hg i).toLp (g i) := by
@@ -4611,15 +4575,11 @@ private theorem exists_glue [SFinite m] [SFinite ν] [SecondCountableTopology (L
         ‖G i - G₀‖ ^ 2 := by
       intro i
       have e1 : ‖g₀ - (hg i).toLp (g i)‖ ^ 2 = ∫ t, ‖slc m (g₀ - g i) t‖ ^ 2 ∂ν := by
-        rw [slc_int ((Lp.memLp g₀).sub (hg i)), ← real_inner_self_eq_norm_sq, L2.inner_def]
-        refine integral_congr_ae ?_
+        rw [slc_int ((Lp.memLp g₀).sub (hg i))]
+        refine norm_sq_L2 ?_
         filter_upwards [Lp.coeFn_sub g₀ ((hg i).toLp (g i)), MemLp.coeFn_toLp (hg i)] with z h1 h2
-        rw [h1, real_inner_self_eq_norm_sq, Pi.sub_apply, Pi.sub_apply, h2]
-      have e2 : ‖G i - G₀‖ ^ 2 = ∫ t, ‖G i t - G₀ t‖ ^ 2 ∂ν := by
-        rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-        refine integral_congr_ae ?_
-        filter_upwards [Lp.coeFn_sub (G i) G₀] with t h1
-        rw [h1, Pi.sub_apply, real_inner_self_eq_norm_sq]
+        rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
+      have e2 : ‖G i - G₀‖ ^ 2 = ∫ t, ‖G i t - G₀ t‖ ^ 2 ∂ν := norm_sq_L2 (Lp.coeFn_sub (G i) G₀)
       have i1 : Integrable (fun t => ‖slc m (g₀ - g i) t‖ ^ 2) ν :=
         (slc_memLp ((Lp.memLp g₀).sub (hg i))).integrable_norm_pow two_ne_zero
       have i2 : Integrable (fun t => ‖G i t - G₀ t‖ ^ 2) ν :=
@@ -4643,12 +4603,8 @@ private theorem exists_glue [SFinite m] [SFinite ν] [SecondCountableTopology (L
       simpa using a1.add a2
     have h4 : ∫ t, ‖slc m g₀ t - G₀ t‖ ^ 2 ∂ν = 0 :=
       le_antisymm (ge_of_tendsto' h3 h2) (integral_nonneg fun t => by positivity)
-    have i3 : Integrable (fun t => ‖slc m g₀ t - G₀ t‖ ^ 2) ν :=
-      ((slc_memLp (Lp.memLp g₀)).sub (Lp.memLp G₀)).integrable_norm_pow two_ne_zero
-    rw [integral_eq_zero_iff_of_nonneg (fun t => by positivity) i3] at h4
-    filter_upwards [h4] with t ht
-    have : ‖slc m g₀ t - G₀ t‖ = 0 := by simpa using ht
-    exact sub_eq_zero.1 (norm_eq_zero.1 this)
+    filter_upwards [ae_zero_L2 ((slc_memLp (Lp.memLp g₀)).sub (Lp.memLp G₀)) h4] with t ht
+    exact sub_eq_zero.1 ht
   · rintro F G hFG - ⟨f, hf, h⟩
     refine ⟨f, hf, ?_⟩
     filter_upwards [h, hFG] with t h1 h2
@@ -4684,11 +4640,8 @@ private theorem exists_chart {Ω : Set (E 3)} (h : IsSmoothBoundedDomain Ω) {x�
     ∃ i e, Cht Ω x₀ i e := by
   obtain ⟨ρ, hρ, hΩ, h0⟩ := h.exists_definingFunction
   have hcl : ρ x₀ ≤ 0 := by
-    have : closure Ω ⊆ {x | ρ x ≤ 0} := by
-      refine closure_minimal ?_ (isClosed_le hρ.continuous continuous_const)
-      rw [hΩ]
-      exact fun x hx => (show ρ x < 0 from hx).le
-    exact this hx₀
+    rw [hΩ] at hx₀
+    exact closure_lt_subset_le hρ.continuous continuous_const hx₀
   rcases hcl.lt_or_eq with hlt | heq
   · -- interior point: a translated ball
     obtain ⟨r, hr, hb⟩ := Metric.isOpen_iff.1 (isOpen_lt hρ.continuous continuous_const) x₀ hlt
@@ -5129,12 +5082,10 @@ private theorem fld₃ {B : E 3 → E 3} (hB : ContDiff ℝ ∞ B) (hBc : HasCom
 
 omit h in
 private theorem gr_tsupport (b : E 3 → ℝ) : tsupport (gr b) ⊆ tsupport b := by
-  refine closure_minimal (fun y hy => ?_) (isClosed_tsupport b)
-  by_contra hcon
-  refine hy ?_
+  refine closure_minimal (Function.support_subset_iff'.2 fun y hy => ?_) (isClosed_tsupport b)
   ext j
   change partialDeriv j b y = 0
-  exact image_eq_zero_of_notMem_tsupport fun hj => hcon (partial_tsupport b j hj)
+  exact image_eq_zero_of_notMem_tsupport fun hj => hy (partial_tsupport b j hj)
 
 /-- The transported gradient. -/
 private noncomputable def trG (hΩ : MeasurableSet Ω) {b : E 3 → ℝ} (hb : b ∈ Tst 3)
@@ -5329,10 +5280,7 @@ private theorem sh_sub_le (hk : k ≠ i) (h : ℝ) {x : HL (Hs i) × VL (Hs i)} 
           (jet_fst v),
         jet_fst v] with y h1 h2 h3
       rw [h1, Pi.sub_apply, h2, h3]
-    have e2 : ‖(jet (Hs i) v).2‖ ^ 2 = ∫ y in Hs i, ‖gr v.1 y‖ ^ 2 := by
-      rw [← real_inner_self_eq_norm_sq, inner_VL (jet_snd v) (jet_snd v)]
-      simp only [real_inner_self_eq_norm_sq]
-    rw [mul_pow, sq_abs, e2, ← real_inner_self_eq_norm_sq, inner_HL e1 e1]
+    rw [mul_pow, sq_abs, (jet_norms v).2, ← real_inner_self_eq_norm_sq, inner_HL e1 e1]
     refine le_trans (le_of_eq ?_) (sh_tst hk h v.2)
     congr 1; ext y; ring
 
@@ -5366,9 +5314,7 @@ private theorem dq_grad (hk : k ≠ i) {w : HL (Hs i)} {G : VL (Hs i)} (hwG : (w
         hDf.integrable_norm_pow two_ne_zero
     have i2 : Integrable (fun y => ‖G y‖ * ‖D y‖) (volume.restrict (Hs i)) :=
         hGf.norm.integrable_mul hDf.norm
-    have e1 : ‖D‖ ^ 2 = ∫ y in Hs i, ‖D y‖ ^ 2 := by
-      rw [← real_inner_self_eq_norm_sq, inner_VL (ae_eq_refl _) (ae_eq_refl _)]
-      simp only [real_inner_self_eq_norm_sq]
+    have e1 : ‖D‖ ^ 2 = ∫ y in Hs i, ‖D y‖ ^ 2 := norm_sq_L2 (ae_eq_refl _)
     have e2 : ∫ y in Hs i, ‖G y‖ * ‖D y‖ ≤ ‖G‖ * ‖D‖ := by
       have i3 := hGf.norm
       have i4 := hDf.norm
@@ -5483,15 +5429,8 @@ private theorem weak_of_dq (hk : k ≠ i) {g : HL (Hs i)} {K : ℝ} (hg : ∀ h,
         by rw [norm_smul, hbn, mul_one, norm_neg, Real.norm_of_nonneg (hh n).le]
     by_cases hy : y ∈ S
     · rw [indicator_of_mem hy, abs_mul, abs_of_pos (inv_pos.2 (hh n)), inv_mul_le_iff₀ (hh n)]
-      have hl : LipschitzWith (Real.toNNReal C) η := by
-        refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) (hη.1.differentiable (by simp)) fun x =>
-            ?_
-        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hC0]
-        refine ContinuousLinearMap.opNorm_le_bound _ hC0 fun w => ?_
-        rw [← inner_gr]
-        exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _))
-      have := hl.dist_le_mul (y + (-h n) • b) y
-      rw [Real.dist_eq, Real.coe_toNNReal _ hC0, dist_eq_norm, add_sub_cancel_left] at this
+      have := tst_sub_le hη hC (y + (-h n) • b) y
+      rw [add_sub_cancel_left] at this
       calc _ ≤ C * ‖(-h n) • b‖ := this
         _ ≤ C * h n := mul_le_mul_of_nonneg_left hstep hC0
         _ = _ := mul_comm _ _
@@ -5509,10 +5448,7 @@ private theorem weak_of_dq (hk : k ≠ i) {g : HL (Hs i)} {K : ℝ} (hg : ∀ h,
   have hql : ∀ y, Tendsto (fun n => q n y) atTop (𝓝 (- partialDeriv k η y)) := by
     intro y
     have hd : HasDerivAt (fun s : ℝ => η (y + s • b)) (partialDeriv k η y) 0 := by
-      have h2 : HasDerivAt (fun s : ℝ => y + s • b) b 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const b).const_add y
-      have h3 := (hη.1.differentiable (by simp) (y + (0 : ℝ) • b)).hasFDerivAt.comp_hasDerivAt
-          (0 : ℝ) h2
+      have h3 := hasDerivAt_line (hη.1.differentiable (by simp)) y b 0
       rw [zero_smul, add_zero] at h3
       exact h3
     have h4 := hd.tendsto_slope_zero
@@ -5607,26 +5543,6 @@ private theorem hc_partial (n : ℕ) (j : Fin 3) (y : E 3) :
   · subst hj; simp; ring
   · simp [hj, Ne.symm hj]
 
-private theorem deriv_st_bdd : ∃ B, 0 ≤ B ∧ ∀ s, |deriv Real.smoothTransition s| ≤ B := by
-  have hc : Continuous (deriv Real.smoothTransition) :=
-      Real.smoothTransition.contDiff.continuous_deriv (n := 1) le_rfl
-  obtain ⟨B, hB⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
-      hc.continuousOn
-  refine ⟨max B 0, le_max_right _ _, fun s => ?_⟩
-  by_cases hs : s ∈ Icc (0 : ℝ) 1
-  · exact (hB s hs).trans (le_max_left _ _)
-  · have : deriv Real.smoothTransition s = 0 := by
-      rcases not_and_or.1 hs with h | h
-      · have : Real.smoothTransition =ᶠ[𝓝 s] fun _ => 0 := by
-          filter_upwards [Iio_mem_nhds (not_le.1 h)] with x hx
-              using Real.smoothTransition.zero_of_nonpos (le_of_lt hx)
-        rw [this.deriv_eq]; simp
-      · have : Real.smoothTransition =ᶠ[𝓝 s] fun _ => 1 := by
-          filter_upwards [Ioi_mem_nhds (not_le.1 h)] with x hx
-              using Real.smoothTransition.one_of_one_le (le_of_lt hx)
-        rw [this.deriv_eq]; simp
-    rw [this, abs_zero]; exact le_max_right _ _
-
 private theorem deriv_st_zero {s : ℝ} (hs : s ∉ Icc (0 : ℝ) 1) : deriv Real.smoothTransition s =
     0 := by
   rcases not_and_or.1 hs with h | h
@@ -5638,6 +5554,16 @@ private theorem deriv_st_zero {s : ℝ} (hs : s ∉ Icc (0 : ℝ) 1) : deriv Rea
       filter_upwards [Ioi_mem_nhds (not_le.1 h)] with x hx using Real.smoothTransition.one_of_one_le
           (le_of_lt hx)
     rw [this.deriv_eq]; simp
+
+private theorem deriv_st_bdd : ∃ B, 0 ≤ B ∧ ∀ s, |deriv Real.smoothTransition s| ≤ B := by
+  have hc : Continuous (deriv Real.smoothTransition) :=
+      Real.smoothTransition.contDiff.continuous_deriv (n := 1) le_rfl
+  obtain ⟨B, hB⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+      hc.continuousOn
+  refine ⟨max B 0, le_max_right _ _, fun s => ?_⟩
+  by_cases hs : s ∈ Icc (0 : ℝ) 1
+  · exact (hB s hs).trans (le_max_left _ _)
+  · rw [deriv_st_zero hs, abs_zero]; exact le_max_right _ _
 
 /-- The integral of a partial derivative over the half-space vanishes. -/
 private theorem half_zero {f : E 3 → ℝ} (hf : f ∈ Tst 3) {j : Fin 3} (h : j ≠ i ∨ ∀ y : E 3, y i =
@@ -5674,18 +5600,13 @@ private theorem half_zero {f : E 3 → ℝ} (hf : f ∈ Tst 3) {j : Fin 3} (h : 
     · exact hs.1.continuous.integrable_of_hasCompactSupport hs.2
   refine tendsto_nhds_unique h1 ?_
   simp only [h2]
-  rcases h with h | h
+  rcases ne_or_eq j i with hj | hj
   · have : ∀ n, ∫ y, partialDeriv j (hc i n) y * f y = 0 := fun n => by
-      simp [hc_partial, h]
+      simp [hc_partial, hj]
     simp only [this, neg_zero]
     exact tendsto_const_nhds
-  · by_cases hj : j = i
-    swap
-    · have : ∀ n, ∫ y, partialDeriv j (hc i n) y * f y = 0 := fun n => by
-        simp [hc_partial, hj]
-      simp only [this, neg_zero]
-      exact tendsto_const_nhds
-    subst hj
+  · subst hj
+    replace h := h.resolve_left fun h' => h' rfl
     obtain ⟨B, hB0, hB⟩ := deriv_st_bdd
     obtain ⟨L, hL⟩ := gr_bdd hf
     have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL 0)
@@ -5693,15 +5614,8 @@ private theorem half_zero {f : E 3 → ℝ} (hf : f ∈ Tst 3) {j : Fin 3} (h : 
       intro y
       let y₀ : E 3 := y - (y j) • EuclideanSpace.single j (1 : ℝ)
       have hy₀ : f y₀ = 0 := h y₀ (by simp [y₀])
-      have hl : LipschitzWith (Real.toNNReal L) f := by
-        refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) (hf.1.differentiable (by simp)) fun x =>
-            ?_
-        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hL0]
-        refine ContinuousLinearMap.opNorm_le_bound _ hL0 fun w => ?_
-        rw [← inner_gr]
-        exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hL x) (norm_nonneg _))
-      have h3 := hl.dist_le_mul y y₀
-      rw [Real.dist_eq, hy₀, sub_zero, Real.coe_toNNReal _ hL0, dist_eq_norm] at h3
+      have h3 := tst_sub_le hf hL y y₀
+      rw [hy₀, sub_zero] at h3
       refine h3.trans (le_of_eq ?_)
       simp [y₀, norm_smul]
     have h4 : Tendsto (fun n => ∫ y, partialDeriv j (hc j n) y * f y) atTop
@@ -5748,20 +5662,20 @@ private theorem half_zero {f : E 3 → ℝ} (hf : f ∈ Tst 3) {j : Fin 3} (h : 
           linarith
     simpa using h4.neg
 
-/-- Integration by parts on the half-space. -/
-private theorem half_ibp {x : HL (Hs i) × VL (Hs i)} (hx : x ∈ Vs (Hs i)) {η : E 3 → ℝ}
-    (hη : η ∈ Tst 3)
-    {j : Fin 3}
-    (h : j ≠ i ∨ ∀ y : E 3, y i = 0 → η y = 0) :
-    ∫ y in Hs i, x.1 y * partialDeriv j η y = -∫ y in Hs i, x.2 y j * η y := by
+/-- Integration by parts against a test function `η` holds for every function in `H¹(Ω)` when it
+holds for the restrictions of test functions. -/
+private theorem ibp_of_tst {Ω : Set (E 3)} {η : E 3 → ℝ} (hη : η ∈ Tst 3) (j : Fin 3)
+    (h : ∀ v : Tst 3, ∫ y in Ω, v.1 y * partialDeriv j η y = -∫ y in Ω, partialDeriv j v.1 y * η y)
+    {x : HL Ω × VL Ω} (hx : x ∈ Vs Ω) :
+    ∫ y in Ω, x.1 y * partialDeriv j η y = -∫ y in Ω, x.2 y j * η y := by
   let b : E 3 := EuclideanSpace.single j (1 : ℝ)
-  have m1 := tst_memLp (Hs i) (partial_tst hη j) 2
-  have m2 := tst_memLp (Hs i) hη 2
-  have m3 : MemLp (fun y => η y • b) 2 (volume.restrict (Hs i)) :=
+  have m1 := tst_memLp Ω (partial_tst hη j) 2
+  have m2 := tst_memLp Ω hη 2
+  have m3 : MemLp (fun y => η y • b) 2 (volume.restrict Ω) :=
     (ContinuousLinearMap.toSpanSingleton ℝ b).comp_memLp' m2
-  have e1 : ∀ u : HL (Hs i), ∫ y in Hs i, u y * partialDeriv j η y = ⟪u, m1.toLp _⟫ := fun u =>
+  have e1 : ∀ u : HL Ω, ∫ y in Ω, u y * partialDeriv j η y = ⟪u, m1.toLp _⟫ := fun u =>
     (inner_HL (ae_eq_refl _) (MemLp.coeFn_toLp m1)).symm
-  have e2 : ∀ p : VL (Hs i), ∫ y in Hs i, p y j * η y = ⟪p, m3.toLp _⟫ := fun p => by
+  have e2 : ∀ p : VL Ω, ∫ y in Ω, p y j * η y = ⟪p, m3.toLp _⟫ := fun p => by
     rw [inner_VL (ae_eq_refl _) (MemLp.coeFn_toLp m3)]
     refine integral_congr_ae (.of_forall fun y => ?_)
     simp only [b, inner_smul_right]
@@ -5772,6 +5686,20 @@ private theorem half_ibp {x : HL (Hs i) × VL (Hs i)} (hx : x ∈ Vs (Hs i)) {η
       (by fun_prop))
     (fun v => ?_) hx
   rw [← e1, ← e2]
+  have h4 : ∫ y in Ω, (jet Ω v).1 y * partialDeriv j η y = ∫ y in Ω, v.1 y * partialDeriv j η y :=
+    integral_congr_ae (by filter_upwards [jet_fst (Ω := Ω) v] with y hy; rw [hy])
+  have h5 : ∫ y in Ω, (jet Ω v).2 y j * η y = ∫ y in Ω, partialDeriv j v.1 y * η y :=
+    integral_congr_ae (by filter_upwards [jet_snd (Ω := Ω) v] with y hy; rw [hy]; rfl)
+  rw [h4, h5]
+  exact h v
+
+/-- Integration by parts on the half-space. -/
+private theorem half_ibp {x : HL (Hs i) × VL (Hs i)} (hx : x ∈ Vs (Hs i)) {η : E 3 → ℝ}
+    (hη : η ∈ Tst 3)
+    {j : Fin 3}
+    (h : j ≠ i ∨ ∀ y : E 3, y i = 0 → η y = 0) :
+    ∫ y in Hs i, x.1 y * partialDeriv j η y = -∫ y in Hs i, x.2 y j * η y := by
+  refine ibp_of_tst hη j (fun v => ?_) hx
   have hvη : (fun y => v.1 y * η y) ∈ Tst 3 := ⟨v.2.1.mul hη.1, hη.2.mul_left⟩
   have h0 := half_zero (i := i) hvη (j := j) (h.imp id fun h y hy => by simp [h y hy])
   have i1 : Integrable (fun y => v.1 y * partialDeriv j η y) (volume.restrict (Hs i)) :=
@@ -5788,12 +5716,6 @@ private theorem half_ibp {x : HL (Hs i) × VL (Hs i)} (hx : x ∈ Vs (Hs i)) {η
     simp [partialDeriv, mul_comm]
   simp only [h3] at h0
   rw [integral_add i1 i2] at h0
-  have h4 : ∫ y in Hs i, (jet (Hs i) v).1 y * partialDeriv j η y = ∫ y in Hs i, v.1 y *
-      partialDeriv j η y :=
-    integral_congr_ae (by filter_upwards [jet_fst (Ω := Hs i) v] with y hy; rw [hy])
-  have h5 : ∫ y in Hs i, (jet (Hs i) v).2 y j * η y = ∫ y in Hs i, partialDeriv j v.1 y * η y :=
-    integral_congr_ae (by filter_upwards [jet_snd (Ω := Hs i) v] with y hy; rw [hy]; rfl)
-  rw [h4, h5]
   linarith
 
 end
@@ -6061,10 +5983,8 @@ private theorem sq_tendsto {f : ℕ → E 3 → ℝ} {u : E 3 → ℝ}
     simpa using this
   refine h1.congr' ?_
   filter_upwards [h0] with n hn
-  rw [← Lp.norm_toLp _ hn, ← real_inner_self_eq_norm_sq, L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [MemLp.coeFn_toLp hn] with x hx
-  rw [hx, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]; rfl
+  rw [← Lp.norm_toLp _ hn, norm_sq_L2 hn.coeFn_toLp]
+  simp only [Pi.sub_apply, Real.norm_eq_abs, sq_abs]
 
 /-- Uniform limits of test functions that are Cauchy in the anisotropic norm. -/
 private theorem cont_of_cauchy (i : Fin 3) {f : ℕ → E 3 → ℝ} (hf : ∀ n, f n ∈ Tst 3) {W : E 3 → ℝ}
@@ -6694,12 +6614,9 @@ private theorem dq_field (hΩ : MeasurableSet Ω) {B : E 3 → E 3} (hB : ContDi
     ∃ C, 0 ≤ C ∧ ∀ k (hk : k ≠ i) (t : ℝ), ‖sh hk (E 3) t F - F‖ ≤ C * |t| := by
   have hBj : ∀ j, (fun y => B y j) ∈ Tst 3 := fun j => ⟨(contDiff_euclidean.1 hB) j,
     hBc.comp_left (g := fun v : E 3 => v j) (by simp)⟩
-  have hBjT : ∀ j, tsupport (fun y => B y j) ⊆ e.target := fun j => by
-    refine (closure_minimal (fun y hy => ?_) (isClosed_tsupport B)).trans hBT
-    by_contra hcon
-    refine hy ?_
-    have h0 : B y = 0 := image_eq_zero_of_notMem_tsupport hcon
-    simp only [h0, PiLp.zero_apply]
+  have hBjT : ∀ j, tsupport (fun y => B y j) ⊆ e.target := fun j =>
+    (closure_minimal (Function.support_subset_iff'.2 fun y hy => by
+      simp [image_eq_zero_of_notMem_tsupport hy]) (isClosed_tsupport B)).trans hBT
   refine ⟨∑ j, ‖h.trG hΩ (hBj j) (hBjT j) (u, p)‖, Finset.sum_nonneg fun _ _ => norm_nonneg _,
       fun k hk t => ?_⟩
   refine dq_comp (f := fun j => h.trU hΩ (hBj j) (hBjT j) u) ?_ (fun j k hk t => ?_) hk t
@@ -6803,10 +6720,8 @@ private theorem chart_cont (hΩ : MeasurableSet Ω) {u z : HL Ω} {p : VL Ω} (h
     · rw [hχζ y hy, one_smul]
     · rw [hz0 y hy, map_zero, map_zero]
   have hB : ContDiff ℝ ∞ fun y => h.cf y (gr ζ y) := hBe ▸ hB'
-  have hBs : tsupport (fun y => h.cf y (gr ζ y)) ⊆ tsupport ζ := by
-    refine closure_minimal (fun y hy => ?_) (isClosed_tsupport ζ)
-    by_contra hcon
-    exact hy (by simp [hz0 y hcon])
+  have hBs : tsupport (fun y => h.cf y (gr ζ y)) ⊆ tsupport ζ := closure_minimal
+    (Function.support_subset_iff'.2 fun y hy => by simp [hz0 y hy]) (isClosed_tsupport ζ)
   have hBc : HasCompactSupport fun y => h.cf y (gr ζ y) :=
       hζ.2.of_isClosed_subset (isClosed_tsupport _) hBs
   have hD' : ContDiff ℝ ∞ fun y =>
@@ -6821,10 +6736,8 @@ private theorem chart_cont (hΩ : MeasurableSet Ω) {u z : HL Ω} {p : VL Ω} (h
     · rw [hχζ y hy, one_smul]; rfl
     · simp [D, hz0 y hy]
   have hD : ContDiff ℝ ∞ D := hDe ▸ hD'
-  have hDs : tsupport D ⊆ tsupport ζ := by
-    refine closure_minimal (fun y hy => ?_) (isClosed_tsupport ζ)
-    by_contra hcon
-    exact hy (by simp [D, hz0 y hcon])
+  have hDs : tsupport D ⊆ tsupport ζ := closure_minimal
+    (Function.support_subset_iff'.2 fun y hy => by simp [D, hz0 y hy]) (isClosed_tsupport ζ)
   have hDc : HasCompactSupport D := hζ.2.of_isClosed_subset (isClosed_tsupport _) hDs
   have hJ : (fun y => ζ y * |(fderiv ℝ e.symm y).det|) ∈ Tst 3 :=
     ⟨ext_smooth e.open_target hζ.1 hζT h.sm_J, hζ.2.mul_right⟩
@@ -7775,13 +7688,8 @@ open Domains.Biology.CancerGenomics.ChemotacticTumourControl
 
 private theorem top_bdd {X : Type*} [MeasurableSpace X] {ν : Measure X} {f : X → ℝ}
     (hf : MemLp f ⊤ ν) :
-    ∃ B, 0 ≤ B ∧ ∀ᵐ x ∂ν, |f x| ≤ B := by
-  refine ⟨(eLpNorm f ⊤ ν).toReal, ENNReal.toReal_nonneg, ?_⟩
-  have h1 := ae_le_eLpNormEssSup (f := f) (μ := ν)
-  rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at h1
-  filter_upwards [h1] with x hx
-  have h2 := ENNReal.toReal_mono hf.ne hx
-  simpa using h2
+    ∃ B, 0 ≤ B ∧ ∀ᵐ x ∂ν, |f x| ≤ B :=
+  ⟨lpNorm f ⊤ ν, lpNorm_nonneg, ae_le_lpNorm_exponent_top hf⟩
 
 /-- **Uniform bounds and separation** for the truncated solutions. -/
 private theorem unif {M : Model} (hM : M.Assumptions) {Um : ℝ} (hUm : 0 ≤ Um) :
@@ -8106,18 +8014,16 @@ private theorem time_zero {d : ℝ → ℝ} (hd : MemLp d 2 (volume.restrict (Io
   rw [← e, ae_restrict_iff' measurableSet_Ioo]
   exact h1
 
-/-- Exchanging quantifiers over a subset of a separable Hilbert space. -/
-private theorem ae_all_sep {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-    [SecondCountableTopology H]
-    {ν : Measure ℝ} {A : ℝ → H} {S : Set H} (h : ∀ s ∈ S, ∀ᵐ t ∂ν, ⟪A t, s⟫ = 0) :
-    ∀ᵐ t ∂ν, ∀ s ∈ S, ⟪A t, s⟫ = 0 := by
+/-- Exchanging quantifiers over a subset of a second countable pseudometrizable space, for
+conditions that are closed in the space variable. -/
+private theorem ae_all_closed {Y : Type*} [TopologicalSpace Y]
+    [TopologicalSpace.PseudoMetrizableSpace Y] [SecondCountableTopology Y] {ν : Measure ℝ}
+    {P : ℝ → Y → Prop} (hP : ∀ t, IsClosed {s | P t s}) {S : Set Y}
+    (h : ∀ s ∈ S, ∀ᵐ t ∂ν, P t s) : ∀ᵐ t ∂ν, ∀ s ∈ S, P t s := by
   obtain ⟨c, hcS, hc, hcd⟩ := TopologicalSpace.IsSeparable.exists_countable_dense_subset
     (TopologicalSpace.IsSeparable.of_separableSpace S)
-  have h1 : ∀ᵐ t ∂ν, ∀ s ∈ c, ⟪A t, s⟫ = 0 := (ae_ball_iff hc).2 fun s hs => h s (hcS hs)
-  filter_upwards [h1] with t ht s hs
-  have h2 : closure c ⊆ {s | ⟪A t, s⟫ = 0} :=
-      closure_minimal ht (isClosed_eq (by fun_prop) continuous_const)
-  exact h2 (hcd hs)
+  filter_upwards [(ae_ball_iff hc).2 fun s hs => h s (hcS hs)] with t ht s hs
+  exact closure_minimal (t := {s | P t s}) ht (hP t) (hcd hs)
 
 /-- Exchanging quantifiers over a subset of a product of separable Hilbert spaces. -/
 private theorem ae_all_sep₂ {H H' : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -8125,15 +8031,8 @@ private theorem ae_all_sep₂ {H H' : Type*} [NormedAddCommGroup H] [InnerProduc
     [NormedAddCommGroup H'] [InnerProductSpace ℝ H'] [SecondCountableTopology H']
     {ν : Measure ℝ} {A : ℝ → H} {B : ℝ → H'} {S : Set (H × H')}
     (h : ∀ s ∈ S, ∀ᵐ t ∂ν, ⟪A t, s.1⟫ + ⟪B t, s.2⟫ = 0) :
-    ∀ᵐ t ∂ν, ∀ s ∈ S, ⟪A t, s.1⟫ + ⟪B t, s.2⟫ = 0 := by
-  obtain ⟨c, hcS, hc, hcd⟩ := TopologicalSpace.IsSeparable.exists_countable_dense_subset
-    (TopologicalSpace.IsSeparable.of_separableSpace S)
-  have h1 : ∀ᵐ t ∂ν, ∀ s ∈ c, ⟪A t, s.1⟫ + ⟪B t, s.2⟫ = 0 := (ae_ball_iff hc).2 fun s hs =>
-      h s (hcS hs)
-  filter_upwards [h1] with t ht s hs
-  have h2 : closure c ⊆ {s | ⟪A t, s.1⟫ + ⟪B t, s.2⟫ = 0} :=
-    closure_minimal ht (isClosed_eq (by fun_prop) continuous_const)
-  exact h2 (hcd hs)
+    ∀ᵐ t ∂ν, ∀ s ∈ S, ⟪A t, s.1⟫ + ⟪B t, s.2⟫ = 0 :=
+  ae_all_closed (fun t => isClosed_eq (by fun_prop) continuous_const) h
 
 end
 
@@ -8173,10 +8072,7 @@ private theorem time_prim {T : ℝ} (hT : 0 < T) {η : ℝ → ℝ} (hη : Tm (I
           (hηc.intervalIntegrable _ _)
     have h2 : ∫ s in t..T, η s = 0 := by
       refine (intervalIntegral.integral_congr_ae (g := fun _ => 0) ?_).trans (by simp)
-      have hne : ∀ᵐ s : ℝ, s ≠ T' := by
-        have := (measure_singleton T' : (volume : Measure ℝ) {T'} = 0)
-        filter_upwards [compl_mem_ae_iff.2 this] with s hs using hs
-      filter_upwards [hne] with s hs hst
+      filter_upwards [(countable_singleton T').ae_notMem volume] with s hs hst
       refine image_eq_zero_of_notMem_tsupport fun h => hs (le_antisymm (hsT' s h) ?_)
       rcases le_total t T with h3 | h3
       · rw [uIoc_of_le h3] at hst; exact ht.trans hst.1.le
@@ -8219,18 +8115,10 @@ private theorem wt_slice (hΩ : IsOpen Ω) (hT : 0 < T) {f g : E 3 × ℝ → �
   have mf := slc_memLp hf
   have mg := slc_memLp hg
   refine ⟨mg, ?_⟩
-  have hi : IntervalIntegrable (slc (volume.restrict Ω) g) volume 0 T := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le]
-    exact mg.integrable one_le_two
+  have hi := int_of_L2 hT.le mg
   have hP := Prim.ofIntegral hi (hf₀.toLp f₀)
   set F : ℝ → HL Ω := fun t => hf₀.toLp f₀ + ∫ s in (0 : ℝ)..t, slc (volume.restrict Ω) g s with hF
-  have hFc := hP.continuousOn hT.le
-  have mF : MemLp F 2 (volume.restrict (Ioc 0 T)) := by
-    obtain ⟨B, hB⟩ := (isCompact_Icc.image_of_continuousOn hFc).isBounded.exists_norm_le
-    refine MemLp.of_bound ((hFc.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc) B
-        ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using hB _ ⟨t, ⟨ht.1.le, ht.2⟩,
-        rfl⟩
+  have mF : MemLp F 2 (volume.restrict (Ioc 0 T)) := prim_L2 hT.le hP
   have key : ∀ v ∈ Tst 3, ∀ (hv : MemLp v 2 (volume.restrict Ω)), ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
       ⟪slc (volume.restrict Ω) f t - F t, hv.toLp v⟫ = 0 := by
     intro v hv hvm
@@ -8288,7 +8176,8 @@ private theorem wt_slice (hΩ : IsOpen Ω) (hT : 0 < T) {f g : E 3 × ℝ → �
       exact ae_restrict_mem measurableSet_Ioo
     filter_upwards [hoo] with t ht
     rw [hθη t ht]
-  have hall := ae_all_sep (A := fun t => slc (volume.restrict Ω) f t - F t)
+  have hall := ae_all_closed (P := fun t s => ⟪slc (volume.restrict Ω) f t - F t, s⟫ = 0)
+    (fun t => isClosed_eq (by fun_prop) continuous_const)
     (S := {u : HL Ω | ∃ v ∈ Tst 3, tsupport v ⊆ Ω ∧ ⇑u =ᵐ[volume.restrict Ω] v}) (by
       rintro s ⟨v, hv, -, hsv⟩
       have hvm := tst_memLp Ω hv 2
@@ -8454,6 +8343,43 @@ private theorem slice_all {Ω : Set (E 3)} (hΩ : IsOpen Ω) {T : ℝ} (hT : 0 <
   refine tendsto_nhds_unique h2 (h4.congr fun n => ?_)
   exact (h3 (ns n)).symm
 
+/-- The measure on the cylinder `Q` as a product. -/
+private theorem Q_eq_prod (M : Model) : (volume.restrict M.Q : Measure (E 3 × ℝ)) =
+    (volume.restrict M.Ω).prod (volume.restrict (Ioc 0 M.T)) := Q_measure M.Ω M.T
+
+/-- Pointwise values of both sides of the three truncated equations, under `Model.Assumptions`, for
+`K ≥ 0`, `|a| ≤ K`, `|b| ≤ K`, a Lipschitz truncated derivative, and `|m| ≤ K`, `|s| ≤ K` and
+`p ∈ [a, b]` almost everywhere. -/
+private theorem eqs_coe {M : Model} (hM : M.Assumptions) {K a b : ℝ} (hK : 0 ≤ K) (hKa : |a| ≤ K)
+    (hKb : |b| ≤ K) {L : ℝ≥0}
+    (hL : LipschitzWith L (fab M a b)) {m p s : HL M.Ω} (dm dp ds zm zp zs U₁ U₂ : HL M.Ω)
+    (h : ∀ᵐ x ∂(volume.restrict M.Ω), |m x| ≤ K ∧ |s x| ≤ K ∧ p x ∈ Icc a b) :
+    ∀ᵐ x ∂(volume.restrict M.Ω),
+      ((M.α • dm + dp + zm) x = M.α * dm x + dp x + zm x ∧
+        (nq M.P M.χ K (m, p, s) - mh M.h p U₁) x =
+          M.P (p x) * M.coupling (m x) (p x) (s x) - M.h (p x) * U₁ x) ∧
+      ((M.β • dp + zp + nem (fab M a b) p) x = M.β * dp x + zp x + deriv M.F (p x) ∧
+        (m + M.χ • s) x = m x + M.χ * s x) ∧
+      (ds + zs) x = ds x + zs x ∧
+        (M.χ • zp + (U₂ - nq M.P M.χ K (m, p, s))) x =
+          M.χ * zp x + (U₂ x - M.P (p x) * M.coupling (m x) (p x) (s x)) := by
+  have hfin := fin_dom hM
+  obtain ⟨BP, hBP0, hBP⟩ := bdd_of hM.P_bounded
+  obtain ⟨Bh, hBh0, hBh⟩ := bdd_of hM.h_bounded
+  filter_upwards [h, nq_ae hBP hM.P_contDiff.continuous M.χ hK (m, p, s),
+    mh_ae hBh hM.h_contDiff.continuous p U₁, nem_ae hL p, Lp.coeFn_add (M.α • dm + dp) zm,
+    Lp.coeFn_add (M.α • dm) dp, Lp.coeFn_smul M.α dm,
+    Lp.coeFn_sub (nq M.P M.χ K (m, p, s)) (mh M.h p U₁),
+    Lp.coeFn_add (M.β • dp + zp) (nem (fab M a b) p), Lp.coeFn_add (M.β • dp) zp,
+    Lp.coeFn_smul M.β dp, Lp.coeFn_add m (M.χ • s), Lp.coeFn_smul M.χ s, Lp.coeFn_add ds zs,
+    Lp.coeFn_add (M.χ • zp) (U₂ - nq M.P M.χ K (m, p, s)), Lp.coeFn_smul M.χ zp,
+    Lp.coeFn_sub U₂ (nq M.P M.χ K (m, p, s))]
+    with x b1 b2 b3 b4 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13
+  have hp : |p x| ≤ K := (abs_le_max_abs_abs b1.2.2.1 b1.2.2.2).trans (max_le hKa hKb)
+  rw [qK, cl_eq b1.2.1, cl_eq hp, cl_eq b1.1] at b2
+  simp only [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, b2, b3, b4, Pi.add_apply,
+    Pi.sub_apply, Pi.smul_apply, smul_eq_mul, fab_eq b1.2.2, Model.coupling, and_self]
+
 /-- The three equations at a fixed time, from their pointwise forms. -/
 private theorem eqs_at {M : Model} (hM : M.Assumptions) {K a b : ℝ} (hK : 0 ≤ K) (hKa : |a| ≤ K)
     (hKb : |b| ≤ K) {L : ℝ≥0}
@@ -8466,43 +8392,17 @@ private theorem eqs_at {M : Model} (hM : M.Assumptions) {K a b : ℝ} (hK : 0 �
     M.α • dm + dp + - lm = nq M.P M.χ K (m, p, s) - mh M.h p U₁ ∧
     M.β • dp + - lp + nem (fab M a b) p = m + M.χ • s ∧
     ds + - ls = M.χ • - lp + (U₂ - nq M.P M.χ K (m, p, s)) := by
-  have hfin := fin_dom hM
-  obtain ⟨BP, hBP0, hBP⟩ := bdd_of hM.P_bounded
-  obtain ⟨Bh, hBh0, hBh⟩ := bdd_of hM.h_bounded
-  have q : ∀ᵐ x ∂(volume.restrict M.Ω), nq M.P M.χ K (m, p, s) x = M.P (p x) * M.coupling (m x)
-      (p x) (s x) := by
-    filter_upwards [nq_ae hBP hM.P_contDiff.continuous M.χ hK (m, p, s), h] with x b1 b2
-    have m4 := b2.2.2.2
-    have m5 : |p x| ≤ K := abs_le.2 ⟨by linarith [m4.1, (abs_le.1 hKa).1], by
-        linarith [m4.2, (abs_le.1 hKb).2]⟩
-    rw [b1, qK, cl_eq b2.2.2.1, cl_eq m5, cl_eq b2.2.1, Model.coupling]
-  refine ⟨?_, ?_, ?_⟩
-  · refine Lp.ext ?_
-    filter_upwards [h, q, mh_ae hBh hM.h_contDiff.continuous p U₁, Lp.coeFn_add (M.α • dm + dp)
-        (- lm),
-      Lp.coeFn_add (M.α • dm) dp, Lp.coeFn_smul M.α dm, Lp.coeFn_neg lm,
-      Lp.coeFn_sub (nq M.P M.χ K (m, p, s)) (mh M.h p U₁)] with x b1 b2 b7 b8 b9 b10 b11 b12
-    rw [b8, Pi.add_apply, b9, Pi.add_apply, b10, Pi.smul_apply, b11, Pi.neg_apply, b12,
-        Pi.sub_apply, b2, b7,
-      smul_eq_mul, ← sub_eq_add_neg]
-    exact b1.1.1
-  · refine Lp.ext ?_
-    filter_upwards [h, nem_ae hL p, Lp.coeFn_add (M.β • dp + - lp) (nem (fab M a b) p), Lp.coeFn_add
-        (M.β • dp) (- lp),
-      Lp.coeFn_smul M.β dp, Lp.coeFn_neg lp, Lp.coeFn_add m (M.χ • s), Lp.coeFn_smul M.χ s]
-          with x b1 b5 b6 b7 b8 b9 b10 b11
-    rw [b6, Pi.add_apply, b7, Pi.add_apply, b8, Pi.smul_apply, b9, Pi.neg_apply, b5, b10,
-        Pi.add_apply, b11, Pi.smul_apply,
-      fab_eq b1.2.2.2, smul_eq_mul, smul_eq_mul, ← sub_eq_add_neg]
-    exact b1.1.2.1
-  · refine Lp.ext ?_
-    filter_upwards [h, q, Lp.coeFn_add ds (- ls), Lp.coeFn_neg ls, Lp.coeFn_neg lp,
-      Lp.coeFn_add (M.χ • - lp) (U₂ - nq M.P M.χ K (m, p, s)), Lp.coeFn_smul M.χ (- lp),
-      Lp.coeFn_sub U₂ (nq M.P M.χ K (m, p, s))] with x b1 b2 b7 b8 b9 b10 b11 b12
-    rw [b7, Pi.add_apply, b8, Pi.neg_apply, b10, Pi.add_apply, b11, Pi.smul_apply, b9, Pi.neg_apply,
-        b12, Pi.sub_apply,
-      b2, smul_eq_mul, ← sub_eq_add_neg, b1.1.2.2]
-    ring
+  have hc := eqs_coe hM hK hKa hKb hL dm dp ds (-lm) (-lp) (-ls) U₁ U₂ (h.mono fun _ hx => hx.2)
+  refine ⟨Lp.ext ?_, Lp.ext ?_, Lp.ext ?_⟩
+  · filter_upwards [h, hc, Lp.coeFn_neg lm] with x b c n
+    rw [c.1.1, c.1.2, n, Pi.neg_apply, ← sub_eq_add_neg]
+    exact b.1.1
+  · filter_upwards [h, hc, Lp.coeFn_neg lp] with x b c n
+    rw [c.2.1.1, c.2.1.2, n, Pi.neg_apply, ← sub_eq_add_neg]
+    exact b.1.2.1
+  · filter_upwards [h, hc, Lp.coeFn_neg lp, Lp.coeFn_neg ls] with x b c n1 n2
+    rw [c.2.2.1, c.2.2.2, n1, n2, Pi.neg_apply, Pi.neg_apply]
+    linarith [b.1.2.2]
 
 /-- The curve of a function with a weak time derivative and a Neumann Laplacian. -/
 private theorem to_curve {Ω : Set (E 3)} [IsFiniteMeasure (volume.restrict Ω)] (hΩ : IsOpen Ω)
@@ -8518,9 +8418,7 @@ private theorem to_curve {Ω : Set (E 3)} [IsFiniteMeasure (volume.restrict Ω)]
         ⇑(slc (volume.restrict Ω) L t) =ᵐ[volume.restrict Ω] fun x => L (x, t) := by
   obtain ⟨d, c⟩ := wt_slice hΩ hT h
   obtain ⟨l, n⟩ := wn_slice hΩ hC hN
-  have hi : IntervalIntegrable (slc (volume.restrict Ω) g) volume 0 T := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le]
-    exact d.integrable one_le_two
+  have hi := int_of_L2 hT.le d
   have mf := h.1
   have mg := h.2.1
   have mL := hN.2.1
@@ -8534,6 +8432,20 @@ private theorem to_curve {Ω : Set (E 3)} [IsFiniteMeasure (volume.restrict Ω)]
     exact MemLp.coeFn_toLp h.2.2.1
   · filter_upwards [c, slc_ae mf, slc_ae mg, slc_ae mL] with t a1 a2 a3 a4
     exact ⟨a1, a1 ▸ a2, a3, a4⟩
+
+/-- The slices of a bounded control are bounded. -/
+private theorem slc_bdd {M : Model} (hM : M.Assumptions) {u : Control} {Um : ℝ}
+    (hu₁ : MemLp u.1 2 (volume.restrict M.Q)) (hu₂ : MemLp u.2 2 (volume.restrict M.Q))
+    (hub : ∀ᵐ z ∂(volume.restrict M.Q), |u.1 z| ≤ Um ∧ |u.2 z| ≤ Um) :
+    ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)),
+      (∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.1 t x| ≤ Um) ∧
+      ∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.2 t x| ≤ Um := by
+  have hfin := fin_dom hM
+  rw [Q_eq_prod] at hu₁ hu₂ hub
+  filter_upwards [ae_slice hub, slc_ae hu₁, slc_ae hu₂] with t a b c
+  constructor
+  · filter_upwards [a, b] with x a1 b1; rw [b1]; exact a1.1
+  · filter_upwards [a, c] with x a1 c1; rw [c1]; exact a1.2
 
 /-- Every strong solution is a truncated solution for large truncation parameters. -/
 private theorem to_HS {M : Model} (hM : M.Assumptions) {u : Control} {Um : ℝ}
@@ -8580,12 +8492,10 @@ private theorem to_HS {M : Model} (hM : M.Assumptions) {u : Control} {Um : ℝ}
   obtain ⟨m, Tm, m0, hm⟩ := to_curve hΩ hcone hT tμ nμ
   obtain ⟨p, Tp, p0, hp⟩ := to_curve hΩ hcone hT tφ nφ
   obtain ⟨s, Ts, s0, hs⟩ := to_curve hΩ hcone hT tσ nσ
-  have hQm : (volume.restrict M.Q : Measure (E 3 × ℝ)) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) :=
-    Q_measure M.Ω M.T
+  have hbU := slc_bdd hM hu₁ hu₂ hub
   have hinQ : ∀ᵐ z ∂(volume.restrict M.Q), z ∈ M.Q :=
     self_mem_ae_restrict (hΩ.measurableSet.prod measurableSet_Ioo)
-  rw [hQm] at heq hbμ hbσ hub hinQ hu₁ hu₂
+  rw [Q_eq_prod] at heq hbμ hbσ hub hinQ hu₁ hu₂
   have S := ae_slice (heq.and ((hbμ.and hbσ).and (hub.and hinQ)))
   have hUae := (slc_ae hu₁).and (slc_ae hu₂)
   obtain ⟨_, _, hfab⟩ := fab_props hM
@@ -8613,13 +8523,6 @@ private theorem to_HS {M : Model} (hM : M.Assumptions) {u : Control} {Um : ℝ}
     have := ht.2.2
     simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply]
     rw [this, add_sub_cancel_left]
-  have hbU : ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)),
-      (∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.1 t x| ≤ Um) ∧
-      ∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.2 t x| ≤ Um := by
-    filter_upwards [S, hUae] with t S1 a1
-    constructor
-    · filter_upwards [S1, a1.1] with x b1 b2; rw [b2]; exact b1.2.2.1.1
-    · filter_upwards [S1, a1.2] with x b1 b2; rw [b2]; exact b1.2.2.1.2
   refine ⟨K, a, b, hK, hK₀, haJ, hbJ, haa, hbb, m, _, _, p, _, _, s, _, _,
     ⟨⟨Tm, Tp, Ts, hn₁, hn₂, hEq.mono fun t ht => ht.1, hEq.mono fun t ht => ht.2.1,
         hEq.mono fun t ht => ht.2.2⟩,
@@ -8698,9 +8601,7 @@ private theorem st_prim (hT : 0 ≤ T) {ψ : E 3 × ℝ → ℝ} (h1 : ContDiff 
   have c1 : Continuous dψ := (h1.continuous_fderiv (by simp)).clm_apply continuous_const
   have c2 : HasCompactSupport dψ := h2.fderiv_apply (𝕜 := ℝ) _
   have md : MemLp dψ 2 ((volume.restrict Ω).prod (volume.restrict (Ioc 0 T))) := st_bdd c1 c2
-  have hi : IntervalIntegrable (slc (volume.restrict Ω) dψ) volume 0 T := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT]
-    exact (slc_memLp md).integrable one_le_two
+  have hi := int_of_L2 hT (slc_memLp md)
   refine ⟨hi, fun t ht => ?_⟩
   refine ext_inner_left ℝ fun v => ?_
   have hsub : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht.2
@@ -8865,35 +8766,14 @@ private theorem Vs_weak {x : HL Ω × VL Ω} (hx : x ∈ Vs Ω) {w : E 3 → ℝ
     (hs : tsupport w ⊆
     Ω) (i : Fin 3) :
     ∫ y in Ω, x.1 y * partialDeriv i w y = -∫ y in Ω, x.2 y i * w y := by
-  let b : E 3 := EuclideanSpace.single i (1 : ℝ)
-  have m1 := tst_memLp Ω (partial_tst hw i) 2
-  have m2 := tst_memLp Ω hw 2
-  have m3 : MemLp (fun y => w y • b) 2 (volume.restrict Ω) :=
-      (ContinuousLinearMap.toSpanSingleton ℝ b).comp_memLp' m2
-  have e1 : ∀ u : HL Ω, ∫ y in Ω, u y * partialDeriv i w y = ⟪u, m1.toLp _⟫ := fun u =>
-    (inner_HL (ae_eq_refl _) (MemLp.coeFn_toLp m1)).symm
-  have e2 : ∀ p : VL Ω, ∫ y in Ω, p y i * w y = ⟪p, m3.toLp _⟫ := fun p => by
-    rw [inner_VL (ae_eq_refl _) (MemLp.coeFn_toLp m3)]
-    refine integral_congr_ae (.of_forall fun y => ?_)
-    simp only [b, inner_smul_right]
-    rw [real_inner_comm, EuclideanSpace.inner_single_left]
-    simp [mul_comm]
-  rw [e1, e2]
-  refine Vs_induct (P := fun x => ⟪x.1, m1.toLp _⟫ = -⟪x.2, m3.toLp _⟫) (isClosed_eq (by fun_prop)
-      (by fun_prop))
-    (fun v => ?_) hx
-  rw [← e1, ← e2]
-  have h4 : ∫ y in Ω, (jet Ω v).1 y * partialDeriv i w y = ∫ y in Ω, v.1 y * partialDeriv i w y :=
-    integral_congr_ae (by filter_upwards [jet_fst (Ω := Ω) v] with y hy; rw [hy])
-  have h5 : ∫ y in Ω, (jet Ω v).2 y i * w y = ∫ y in Ω, partialDeriv i v.1 y * w y :=
-    integral_congr_ae (by filter_upwards [jet_snd (Ω := Ω) v] with y hy; rw [hy]; rfl)
+  refine ibp_of_tst hw i (fun v => ?_) hx
   have h6 : ∫ y in Ω, v.1 y * partialDeriv i w y = ∫ y, v.1 y * partialDeriv i w y :=
     setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => by
       rw [image_eq_zero_of_notMem_tsupport fun h => hy (hs (partial_tsupport w i h)), mul_zero]
   have h7 : ∫ y in Ω, partialDeriv i v.1 y * w y = ∫ y, partialDeriv i v.1 y * w y :=
     setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => by
       rw [image_eq_zero_of_notMem_tsupport fun h => hy (hs h), mul_zero]
-  rw [h4, h5, h6, h7]
+  rw [h6, h7]
   exact ibp_tst v.2 hw i
 
 variable [IsFiniteMeasure (volume.restrict Ω)]
@@ -9010,6 +8890,22 @@ private theorem le_on_closure {Ω : Set (E 3)} (hΩ : IsOpen Ω) {f : E 3 → �
   have : (𝓝[Ω] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hx
   exact le_of_tendsto h3 (by filter_upwards [self_mem_nhdsWithin] with y hy using h1 y hy)
 
+/-- For open `Ω`, let `φ` be continuous on `closure Ω ×ˢ [0, T]`, with slices equal to `F t` almost
+everywhere in `Ω`. If each `F t` has values in `[a, b]` almost everywhere, so has `φ` everywhere on
+`closure Ω ×ˢ [0, T]`. -/
+private theorem range_of_slices {Ω : Set (E 3)} (hΩ : IsOpen Ω) {T a b : ℝ} {φ : E 3 × ℝ → ℝ}
+    (hφ : ContinuousOn φ (closure Ω ×ˢ Icc 0 T)) {F : ℝ → HL Ω}
+    (hF : ∀ t ∈ Icc 0 T, ⇑(F t) =ᵐ[volume.restrict Ω] fun x => φ (x, t))
+    (h : ∀ t ∈ Icc 0 T, ∀ᵐ x ∂(volume.restrict Ω), F t x ∈ Icc a b) :
+    ∀ z ∈ closure Ω ×ˢ Icc 0 T, φ z ∈ Icc a b := by
+  rintro ⟨x, t⟩ ⟨hx, ht⟩
+  have hct : ContinuousOn (fun x => φ (x, t)) (closure Ω) :=
+    hφ.comp (by fun_prop) fun y hy => ⟨hy, ht⟩
+  have hab : ∀ᵐ x ∂(volume.restrict Ω), φ (x, t) ∈ Icc a b := by
+    filter_upwards [h t ht, hF t ht] with y h1 h2 using h2 ▸ h1
+  exact ⟨neg_le_neg_iff.1 (le_on_closure hΩ hct.neg (hab.mono fun _ h => neg_le_neg h.1) x hx),
+    le_on_closure hΩ hct (hab.mono fun _ h => h.2) x hx⟩
+
 /-- **Joint continuity** of a curve that is Lipschitz in `L²` and bounded in the operator domain. -/
 private theorem joint_cont {Ω : Set (E 3)} (h : IsSmoothBoundedDomain Ω) [IsFiniteMeasure
     (volume.restrict Ω)] {T D : ℝ}
@@ -9121,58 +9017,9 @@ private theorem eqs_pt {M : Model} (hM : M.Assumptions) {K a b : ℝ} (hK : 0 �
         (s x) - M.h (p x) * U₁ x ∧
       M.β * dp x + zp x + deriv M.F (p x) = m x + M.χ * s x ∧
       ds x + zs x = M.χ * zp x - M.P (p x) * M.coupling (m x) (p x) (s x) + U₂ x) := by
-  have hfin := fin_dom hM
-  obtain ⟨BP, hBP0, hBP⟩ := bdd_of hM.P_bounded
-  obtain ⟨Bh, hBh0, hBh⟩ := bdd_of hM.h_bounded
-  have q : ∀ᵐ x ∂(volume.restrict M.Ω), nq M.P M.χ K (m, p, s) x = M.P (p x) * M.coupling (m x)
-      (p x) (s x) := by
-    filter_upwards [nq_ae hBP hM.P_contDiff.continuous M.χ hK (m, p, s), h] with x b1 b2
-    have m4 := b2.2.2
-    have m5 : |p x| ≤ K := abs_le.2 ⟨by linarith [m4.1, (abs_le.1 hKa).1], by
-        linarith [m4.2, (abs_le.1 hKb).2]⟩
-    rw [b1, qK, cl_eq b2.2.1, cl_eq m5, cl_eq b2.1, Model.coupling]
-  have r1 : ∀ᵐ x ∂(volume.restrict M.Ω), M.α * dm x + dp x + zm x =
-      M.P (p x) * M.coupling (m x) (p x) (s x) - M.h (p x) * U₁ x := by
-    have e1' : ⇑(M.α • dm + dp + zm) =ᵐ[volume.restrict M.Ω] ⇑(nq M.P M.χ K (m, p, s) - mh M.h p
-        U₁) := by rw [e1]
-    filter_upwards [e1', q, mh_ae hBh hM.h_contDiff.continuous p U₁, Lp.coeFn_add (M.α • dm + dp)
-        zm,
-      Lp.coeFn_add (M.α • dm) dp, Lp.coeFn_smul M.α dm,
-      Lp.coeFn_sub (nq M.P M.χ K (m, p, s)) (mh M.h p U₁)] with x b1 b2 b7 b8 b9 b10 b12
-    rw [b8, Pi.add_apply, b9, Pi.add_apply, b10, Pi.smul_apply, b12, Pi.sub_apply, b2, b7,
-        smul_eq_mul] at b1
-    exact b1
-  have r2 : ∀ᵐ x ∂(volume.restrict M.Ω), M.β * dp x + zp x + deriv M.F (p x) = m x + M.χ * s x := by
-    have e2' : ⇑(M.β • dp + zp + nem (fab M a b) p) =ᵐ[volume.restrict M.Ω] ⇑(m + M.χ • s) :=
-        by rw [e2]
-    filter_upwards [e2', h, nem_ae hL p, Lp.coeFn_add (M.β • dp + zp) (nem (fab M a b) p),
-        Lp.coeFn_add (M.β • dp) zp,
-      Lp.coeFn_smul M.β dp, Lp.coeFn_add m (M.χ • s), Lp.coeFn_smul M.χ s] with x b0 b1 b5 b6 b7 b8
-          b10 b11
-    rw [b6, Pi.add_apply, b7, Pi.add_apply, b8, Pi.smul_apply, b5, b10, Pi.add_apply, b11,
-        Pi.smul_apply,
-      fab_eq b1.2.2, smul_eq_mul, smul_eq_mul] at b0
-    exact b0
-  have r3 : ∀ᵐ x ∂(volume.restrict M.Ω), ds x + zs x = M.χ * zp x - M.P (p x) * M.coupling (m x)
-      (p x) (s x) + U₂ x := by
-    have e3' : ⇑(ds + zs) =ᵐ[volume.restrict M.Ω] ⇑(M.χ • zp + (U₂ - nq M.P M.χ K (m, p, s))) :=
-        by rw [e3]
-    filter_upwards [e3', q, Lp.coeFn_add ds zs, Lp.coeFn_add (M.χ • zp)
-        (U₂ - nq M.P M.χ K (m, p, s)),
-      Lp.coeFn_smul M.χ zp, Lp.coeFn_sub U₂ (nq M.P M.χ K (m, p, s))] with x b1 b2 b7 b10 b11 b12
-    rw [b7, Pi.add_apply, b10, Pi.add_apply, b11, Pi.smul_apply, b12, Pi.sub_apply, b2, smul_eq_mul]
-        at b1
-    rw [b1]; ring
-  filter_upwards [r1, r2, r3] with x h1 h2 h3 using ⟨h1, h2, h3⟩
-
-private theorem prim_L2 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {T : ℝ}
-    (hT : 0 ≤ T)
-    {F F' : ℝ → H}
-    (h : Prim T F F') : MemLp F 2 (volume.restrict (Ioc 0 T)) := by
-  have hc := h.continuousOn hT
-  obtain ⟨B, hB⟩ := (isCompact_Icc.image_of_continuousOn hc).isBounded.exists_norm_le
-  refine MemLp.of_bound ((hc.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc) B ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using hB _ ⟨t, ⟨ht.1.le, ht.2⟩, rfl⟩
+  filter_upwards [eqs_coe hM hK hKa hKb hL dm dp ds zm zp zs U₁ U₂ h] with x c
+  rw [e1, e2, e3] at c
+  exact ⟨c.1.1.symm.trans c.1.2, c.2.1.1.symm.trans c.2.1.2, by linarith [c.2.2.1, c.2.2.2]⟩
 
 /-- A trajectory glued to functions on `Q`. -/
 private theorem glue_traj {Ω : Set (E 3)} [IsFiniteMeasure (volume.restrict Ω)] (hΩ : IsOpen Ω)
@@ -9237,24 +9084,10 @@ private theorem of_HS {M : Model} (hM : M.Assumptions) {K a b Um D : ℝ} (hK : 
   have hΩ := domain_isOpen hM.domain
   have hT := hM.T_pos
   have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
-  have hQm : (volume.restrict M.Q : Measure (E 3 × ℝ)) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) :=
-    Q_measure M.Ω M.T
+  have hQm := Q_eq_prod M
   obtain ⟨φs, hφc, hφs⟩ := joint_cont hM.domain hD hl hd
   -- the range of the phase
-  have hrange : ∀ z ∈ closure M.Ω ×ˢ Icc 0 M.T, φs z ∈ Icc a b := by
-    rintro ⟨x, t⟩ ⟨hx, ht⟩
-    have hct : ContinuousOn (fun x => φs (x, t)) (closure M.Ω) :=
-      hφc.comp (by fun_prop) fun y hy => ⟨hy, ht⟩
-    constructor
-    · have := le_on_closure hΩ hct.neg (b := -a) (by
-        filter_upwards [hbd t ht, hφs t ht] with y h1 h2
-        rw [Pi.neg_apply, ← h2]; linarith [h1.2.2.1]) x hx
-      simp only [Pi.neg_apply] at this
-      linarith
-    · exact le_on_closure hΩ hct (by
-        filter_upwards [hbd t ht, hφs t ht] with y h1 h2
-        rw [← h2]; exact h1.2.2.2) x hx
+  have hrange := range_of_slices hΩ hφc hφs fun t ht => (hbd t ht).mono fun _ h => h.2.2
   have hQsub : M.Q ⊆ closure M.Ω ×ˢ Icc 0 M.T := prod_mono subset_closure Ioo_subset_Icc_self
   have hQmeas : MeasurableSet M.Q := hΩ.measurableSet.prod measurableSet_Ioo
   have hφm : AEStronglyMeasurable φs (volume.restrict M.Q) :=
@@ -9264,7 +9097,7 @@ private theorem of_HS {M : Model} (hM : M.Assumptions) {K a b Um D : ℝ} (hK : 
     refine MemLp.of_bound hφm K ?_
     filter_upwards [self_mem_ae_restrict hQmeas] with z hz
     have := hrange z (hQsub hz)
-    exact abs_le.2 ⟨by linarith [this.1, (abs_le.1 hKa).1], by linarith [this.2, (abs_le.1 hKb).2]⟩
+    exact (abs_le_max_abs_abs this.1 this.2).trans (max_le hKa hKb)
   have eφ : ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)), slc (volume.restrict M.Ω) φs t = φ t := by
     have h1 := hφ2
     rw [hQm] at h1
@@ -9434,31 +9267,18 @@ private theorem diff_pt {𝒢 : Submodule ℝ (H × H)} (h𝒢 : SA 𝒢) {α β
   have hpP : ‖p‖ ≤ P := by linarith
   have hsP : ‖s‖ ≤ P := by linarith
   have hwP : ‖w‖ ≤ P := by linarith
-  have hmP : ‖m‖ ≤ α⁻¹ * P := by
-    have : m = α⁻¹ • (w - p) := by
-      rw [hw, add_sub_cancel_right, smul_smul, inv_mul_cancel₀ hα.ne', one_smul]
-    rw [this, norm_smul, Real.norm_eq_abs, abs_of_pos hαi]
-    exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (by linarith)) hαi.le
+  have hmP : ‖m‖ ≤ α⁻¹ * P := (norm_le_combo hα m p).trans
+    (mul_le_mul_of_nonneg_left (by rw [← hw]; linarith) hαi.le)
   have hP2 : P ^ 2 ≤ 3 * (‖s‖ ^ 2 + ‖w‖ ^ 2 + ‖p‖ ^ 2) := by
     rw [hP]
     linarith [sq_nonneg (‖s‖ - ‖w‖), sq_nonneg (‖s‖ - ‖p‖), sq_nonneg (‖w‖ - ‖p‖)]
   have hαP : 0 ≤ α⁻¹ * P := by positivity
   have hN : ‖m‖ + ‖p‖ + ‖s‖ ≤ (1 + α⁻¹) * P := by linarith
-  have t6 : ⟪s, g₂⟫ ≤ C * (1 + α⁻¹) * P ^ 2 := by
-    refine (real_inner_le_norm _ _).trans ?_
-    refine (mul_le_mul hsP (h₂.trans (mul_le_mul_of_nonneg_left hN hC)) (norm_nonneg _) PP).trans
-      (le_of_eq (by ring))
-  have t7 : ⟪w, g₁⟫ ≤ C * (1 + α⁻¹) * P ^ 2 := by
-    refine (real_inner_le_norm _ _).trans ?_
-    refine (mul_le_mul hwP (h₁.trans (mul_le_mul_of_nonneg_left hN hC)) (norm_nonneg _) PP).trans
-      (le_of_eq (by ring))
+  have t6 : ⟪s, g₂⟫ ≤ C * (1 + α⁻¹) * P ^ 2 := inner_source_le hC hsP h₂ hN
+  have t7 : ⟪w, g₁⟫ ≤ C * (1 + α⁻¹) * P ^ 2 := inner_source_le hC hwP h₁ hN
   have t8 : ⟪p, m⟫ ≤ α⁻¹ * P ^ 2 := by
     refine (real_inner_le_norm _ _).trans ((mul_le_mul hpP hmP nm PP).trans (le_of_eq (by ring)))
-  have t9 : χ * ⟪p, s⟫ ≤ |χ| * P ^ 2 := by
-    refine (le_abs_self _).trans ?_
-    rw [abs_mul]
-    refine mul_le_mul_of_nonneg_left ((abs_real_inner_le_norm _ _).trans ?_) (abs_nonneg χ)
-    exact (mul_le_mul hpP hsP ns PP).trans (le_of_eq (by ring))
+  have t9 : χ * ⟪p, s⟫ ≤ |χ| * P ^ 2 := mul_inner_le χ hpP hsP
   have t10 : c * ‖p‖ ^ 2 ≤ c * P ^ 2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ np hpP 2) hc
   have t11 : κ * (β * ⟪p, p'⟫) ≤ κ * ((α⁻¹ + |χ| + c) * P ^ 2 - D) :=
     mul_le_mul_of_nonneg_left (by linarith) hκ0
@@ -9579,8 +9399,7 @@ private theorem HS.change {M : Model} (hM : M.Assumptions) {K K' a b a' b' Um : 
     filter_upwards [hbd t ⟨ht.1.le, ht.2⟩, nq_ae hBP hPc M.χ hK (μ t, φ t, σ t),
         nq_ae hBP hPc M.χ hK' (μ t, φ t, σ t)]
       with x h1 h2 h3
-    have h4 : |φ t x| ≤ K' := abs_le.2 ⟨by linarith [h1.2.2.1, (abs_le.1 hKa).1], by
-        linarith [h1.2.2.2, (abs_le.1 hKb).2]⟩
+    have h4 : |φ t x| ≤ K' := (abs_le_max_abs_abs h1.2.2.1 h1.2.2.2).trans (max_le hKa hKb)
     rw [h2, h3, qK, qK, cl_eq h1.2.1, cl_eq h4, cl_eq h1.1, cl_eq (h1.2.1.trans hKK),
         cl_eq (h4.trans hKK), cl_eq (h1.1.trans hKK)]
   have e2 : ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)), nem (fab M a b) (φ t) = nem (fab M a' b') (φ t) :=
@@ -9662,31 +9481,13 @@ private theorem ball_bdd {M : Model} {R : ℝ} {u : Control} (hu : u ∈ M.contr
       eLpNorm f ⊤ (volume.restrict M.Q) ≤ ENNReal.ofReal R →
       ∀ᵐ z ∂(volume.restrict M.Q), |f z| ≤ max R 0 := by
     intro f hf hR
-    have h1 := ae_le_eLpNormEssSup (f := f) (μ := volume.restrict M.Q)
-    rw [← eLpNorm_exponent_top hf.aestronglyMeasurable] at h1
-    filter_upwards [h1] with z hz
-    have h2 := ENNReal.toReal_mono ENNReal.ofReal_ne_top (hz.trans hR)
-    rw [ENNReal.toReal_ofReal'] at h2
-    simpa using h2
+    filter_upwards [ae_le_lpNorm_exponent_top hf] with z hz
+    refine hz.trans ?_
+    rw [← toReal_eLpNorm, ← ENNReal.toReal_ofReal']
+    exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hR
   have h := hu.2.2.le
   filter_upwards [key hu.1 ((le_max_left _ _).trans h), key hu.2.1 ((le_max_right _ _).trans h)]
     with z a b using ⟨a, b⟩
-
-/-- The slices of a bounded control are bounded. -/
-private theorem slc_bdd {M : Model} (hM : M.Assumptions) {u : Control} {Um : ℝ}
-    (hu₁ : MemLp u.1 2 (volume.restrict M.Q)) (hu₂ : MemLp u.2 2 (volume.restrict M.Q))
-    (hub : ∀ᵐ z ∂(volume.restrict M.Q), |u.1 z| ≤ Um ∧ |u.2 z| ≤ Um) :
-    ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)),
-      (∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.1 t x| ≤ Um) ∧
-      ∀ᵐ x ∂(volume.restrict M.Ω), |slc (volume.restrict M.Ω) u.2 t x| ≤ Um := by
-  have hfin := fin_dom hM
-  have hQm : (volume.restrict M.Q : Measure (E 3 × ℝ)) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) := Q_measure M.Ω M.T
-  rw [hQm] at hu₁ hu₂ hub
-  filter_upwards [ae_slice hub, slc_ae hu₁, slc_ae hu₂] with t a b c
-  constructor
-  · filter_upwards [a, b] with x a1 b1; rw [b1]; exact a1.1
-  · filter_upwards [a, c] with x a1 c1; rw [c1]; exact a1.2
 
 /-- Two functions with the same slices agree almost everywhere on the cylinder. -/
 private theorem ae_eq_of_slc {M : Model} (hM : M.Assumptions) {f g : SpaceTime → ℝ}
@@ -9696,9 +9497,7 @@ private theorem ae_eq_of_slc {M : Model} (hM : M.Assumptions) {f g : SpaceTime �
     (hG : ∀ᵐ t ∂(volume.restrict (Ioc 0 M.T)), ⇑(G t) =ᵐ[volume.restrict M.Ω] fun x => g (x, t))
     (h : ∀ t ∈ Icc 0 M.T, F t = G t) : f =ᵐ[volume.restrict M.Q] g := by
   have hfin := fin_dom hM
-  have hQm : (volume.restrict M.Q : Measure (E 3 × ℝ)) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) := Q_measure M.Ω M.T
-  rw [hQm] at hf hg ⊢
+  rw [Q_eq_prod] at hf hg ⊢
   have h1 := unslice (hf.aestronglyMeasurable.sub hg.aestronglyMeasurable) (S := {0})
     (measurableSet_singleton 0) (by
       filter_upwards [hF, hG, ae_restrict_mem measurableSet_Ioc] with t a b ht
@@ -9714,9 +9513,7 @@ private theorem eLpNorm_le_of_slc {M : Model} (hM : M.Assumptions) {f : SpaceTim
     (h : ∀ t ∈ Icc 0 M.T, ∀ᵐ x ∂(volume.restrict M.Ω), |F t x| ≤ K) :
     eLpNorm f ⊤ (volume.restrict M.Q) ≤ ENNReal.ofReal K := by
   have hfin := fin_dom hM
-  have hQm : (volume.restrict M.Q : Measure (E 3 × ℝ)) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) := Q_measure M.Ω M.T
-  rw [hQm] at hf ⊢
+  rw [Q_eq_prod] at hf ⊢
   have h1 := unslice hf.aestronglyMeasurable (S := Icc (-K) K) measurableSet_Icc (by
       filter_upwards [hF, ae_restrict_mem measurableSet_Ioc] with t a ht
       filter_upwards [a, h t ⟨ht.1.le, ht.2⟩] with x c d
@@ -9749,8 +9546,7 @@ public theorem exists_unique_stateSolution (M : Model) (hM : M.Assumptions) (R :
   have hΩ := domain_isOpen hM.domain
   have hT := hM.T_pos.le
   have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
-  have hQm : (volume.restrict M.Q : Measure SpaceTime) = (volume.restrict M.Ω).prod
-      (volume.restrict (Ioc 0 M.T)) := Q_measure M.Ω M.T
+  have hQm := Q_eq_prod M
   have hQfin : IsFiniteMeasure (volume.restrict M.Q) := by rw [hQm]; infer_instance
   have hUm : 0 ≤ max R 0 := le_max_right _ _
   obtain ⟨K₀, a₁, b₁, C, D, hK₀, ha₁, hb₁, ha0, hb0, hC, hD, hφr, hun⟩ := unif hM hUm
@@ -9816,17 +9612,6 @@ public theorem exists_unique_stateSolution (M : Model) (hM : M.Assumptions) (R :
       eLpNorm_le_of_slc hM l3 hs fun t ht => (hbd t ht).mono fun _ h => h.2.1⟩
     have hφc := h.2.2.2.1
     rw [closure_Q hM] at hφc ⊢
-    rintro ⟨x, t⟩ ⟨hx, ht⟩
-    have hct : ContinuousOn (fun x => φ (x, t)) (closure M.Ω) :=
-      hφc.comp (by fun_prop) fun y hy => ⟨hy, ht⟩
-    constructor
-    · have := le_on_closure hΩ hct.neg (b := -a₁) (by
-        filter_upwards [hbd t ht, hp t ht] with y h1 h2
-        rw [Pi.neg_apply, ← h2]; linarith [h1.2.2.1]) x hx
-      simp only [Pi.neg_apply] at this
-      linarith
-    · exact le_on_closure hΩ hct (by
-        filter_upwards [hbd t ht, hp t ht] with y h1 h2
-        rw [← h2]; exact h1.2.2.2) x hx
+    exact range_of_slices hΩ hφc hp fun t ht => (hbd t ht).mono fun _ h => h.2.2
 
 end WantedExt.Biology.CancerGenomics.ChemotacticTumourControlWanted
