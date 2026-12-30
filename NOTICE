@@ -192,6 +192,10 @@ Additional source notices
   (https://github.com/CBirkbeck/mathlib-quality, revision
   19f70887b0fdd0a7035aae793a08251fbafd8abd). The upstream MIT notice is in
   `scripts/redteam/upstream/LICENSE`.
+- Parts of the Lean file proving the Aaronson–Ambainis conjecture closely match
+  the Lean formalisation by David Turturean (Physical Superintelligence),
+  physical-superintelligence/aaronson-ambainis, licensed under the Apache License,
+  Version 2.0.
 
 Enriched categories, functors, and Reedy structures
 
