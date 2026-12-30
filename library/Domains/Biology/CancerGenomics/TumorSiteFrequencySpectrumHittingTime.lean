@@ -13,6 +13,7 @@ public import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.MeasureTheory.Measure.Lebesgue.FiniteWindowCriterion
 
 /-!
 # The expected fixed-size site frequency spectrum of a birth–death tumour
@@ -453,34 +454,17 @@ variable {ι X : Type*} [DecidableEq ι] [MeasurableSpace X] (ν : Measure X) [I
 private lemma measurePreserving_update (c : ι) :
     MeasurePreserving (fun z : (ι → X) × X ↦ Function.update z.1 c z.2)
       ((Measure.infinitePi fun _ : ι ↦ ν).prod ν) (Measure.infinitePi fun _ : ι ↦ ν) := by
-  have hm : Measurable fun z : (ι → X) × X ↦ Function.update z.1 c z.2 := by
-    refine measurable_pi_iff.2 fun a ↦ ?_
-    by_cases h : a = c
-    · subst h
-      simpa using measurable_snd
-    · simp only [Function.update_of_ne h]
-      fun_prop
-  refine ⟨hm, Measure.eq_infinitePi _ fun s t ht ↦ ?_⟩
-  rw [Measure.map_apply hm (.pi s.countable_toSet fun _ _ ↦ ht _)]
+  refine ⟨measurable_update', Measure.eq_infinitePi _ fun s t ht ↦ ?_⟩
   have hpre : (fun z : (ι → X) × X ↦ Function.update z.1 c z.2) ⁻¹' (s : Set ι).pi t =
-      ((s.erase c : Finset ι) : Set ι).pi t ×ˢ (if c ∈ s then t c else Set.univ) := by
-    ext ⟨ω, x⟩
-    simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Set.mem_prod, Finset.mem_erase]
-    constructor
-    · intro h
-      refine ⟨fun a ha ↦ by simpa [ha.1] using h a ha.2, ?_⟩
-      split_ifs with hc
-      · simpa using h c hc
-      · trivial
-    · rintro ⟨h1, h2⟩ a ha
-      by_cases hac : a = c
-      · subst hac
-        simpa [ha] using h2
-      · simpa [hac] using h1 a ⟨hac, ha⟩
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi _ fun a _ ↦ ht a]
-  split_ifs with hc
-  · rw [mul_comm, Finset.mul_prod_erase s (fun a ↦ ν (t a)) hc]
-  · rw [measure_univ, mul_one, Finset.erase_eq_of_notMem hc]
+      ((s.erase c : Finset ι) : Set ι).pi t ×ˢ {x | c ∈ s → x ∈ t c} := by
+    ext z
+    rw [Finset.coe_erase]
+    exact Set.update_mem_pi_iff
+  rw [Measure.map_apply measurable_update' (.pi s.countable_toSet fun _ _ ↦ ht _), hpre,
+    Measure.prod_prod, Measure.infinitePi_pi _ fun a _ ↦ ht a]
+  by_cases hc : c ∈ s
+  · simp [hc, Finset.prod_erase_mul s (fun a ↦ ν (t a)) hc]
+  · simp [hc]
 
 private lemma lintegral_update (c : ι) {f : (ι → X) → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ ω, f ω ∂(Measure.infinitePi fun _ : ι ↦ ν) =
@@ -503,26 +487,16 @@ private lemma map_rescale (u : I) :
   refine Measure.ext_of_Iic _ _ fun a ↦ ?_
   rw [Measure.map_apply hm measurableSet_Iic, Measure.restrict_apply (hm measurableSet_Iic),
     smul_apply, unitInterval.volume_Iic, smul_eq_mul, ← ENNReal.ofReal_mul u.2.1]
-  have hsub1 : Set.Ioo 0 (u * a) ⊆ rescale u ⁻¹' Set.Iic a ∩ {x | 0 < x ∧ x < u} := by
-    rintro x ⟨h0, h1⟩
-    have hu : x < u := h1.trans_le unitInterval.mul_le_left
-    have h0' : (0 : ℝ) < x := h0
-    have h1' : (x : ℝ) < u * a := h1
-    refine ⟨?_, h0, hu⟩
-    change (rescale u x : ℝ) ≤ a
-    rw [coe_rescale hu, div_le_iff₀ (h0'.trans hu), mul_comm]
-    exact h1'.le
-  have hsub2 : rescale u ⁻¹' Set.Iic a ∩ {x | 0 < x ∧ x < u} ⊆ Set.Iic (u * a) := by
-    rintro x ⟨h, h0, hu⟩
-    have h0' : (0 : ℝ) < x := h0
-    have h' : (rescale u x : ℝ) ≤ a := h
-    rw [coe_rescale hu, div_le_iff₀ (h0'.trans hu), mul_comm] at h'
-    exact h'
-  refine le_antisymm ((measure_mono hsub2).trans_eq ?_) (Eq.trans_le ?_ (measure_mono hsub1))
-  · rw [unitInterval.volume_Iic]
+  have key {x : I} (h0 : 0 < x) (hu : x < u) : rescale u x ≤ a ↔ x ≤ u * a := by
+    rw [← Subtype.coe_le_coe, coe_rescale hu, div_le_iff₀ (h0.trans hu : (0 : ℝ) < u), mul_comm]
     rfl
-  · rw [unitInterval.volume_Ioo]
-    simp
+  refine le_antisymm ((measure_mono ?_).trans_eq (unitInterval.volume_Iic (u * a)))
+    (Eq.trans_le ?_ (measure_mono (s := Set.Ioo 0 (u * a)) ?_))
+  · exact fun x ⟨h, h0, hu⟩ ↦ (key h0 hu).1 h
+  · simp [unitInterval.volume_Ioo]
+  · intro x ⟨h0, h1⟩
+    have hu := h1.trans_le unitInterval.mul_le_left
+    exact ⟨(key h0 hu).2 h1.le, h0, hu⟩
 
 private lemma lintegral_pow_unitInterval (n : ℕ) :
     ∫⁻ x : I, ENNReal.ofReal x ^ n = ((n : ℝ≥0∞) + 1)⁻¹ := by
@@ -843,14 +817,8 @@ private lemma Regenerative.measure_le {E : Finset Cell → Set Noise} (hE : Rege
       exact Or.inl ⟨⟨hF, hdiv⟩, h⟩
     · rw [afterEvent, ite_eq_right hdiv] at h
       exact Or.inr ⟨⟨hF, hdiv⟩, h⟩
-  calc noiseLaw μ (E A) ≤ noiseLaw μ ((⋃ i ∈ A, E A ∩ F i) ∪ (⋃ i ∈ A, F i)ᶜ) := by
-        refine measure_mono fun ω hω ↦ ?_
-        rw [← Set.inter_iUnion₂]
-        exact (em (ω ∈ ⋃ i ∈ A, F i)).imp (fun h ↦ ⟨hω, h⟩) id
-    _ ≤ noiseLaw μ (⋃ i ∈ A, E A ∩ F i) + noiseLaw μ (⋃ i ∈ A, F i)ᶜ := measure_union_le _ _
-    _ = noiseLaw μ (⋃ i ∈ A, E A ∩ F i) := by rw [hnull, add_zero]
-    _ ≤ ∑ i ∈ A, noiseLaw μ (E A ∩ F i) := measure_biUnion_finset_le _ _
-    _ ≤ _ := Finset.sum_le_sum key
+  rw [← measure_inter_conull hnull, Set.inter_iUnion₂]
+  exact (measure_biUnion_finset_le _ _).trans (Finset.sum_le_sum key)
 
 section Prob
 
@@ -992,22 +960,12 @@ at most `1`. -/
 private lemma nullMeasurableSet_of_add_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {s : Set Ω} (h : P.real s + P.real sᶜ ≤ 1) :
     NullMeasurableSet s P := by
-  set t := toMeasurable P s
-  set t' := toMeasurable P sᶜ
-  have ht' : MeasurableSet t' := measurableSet_toMeasurable P sᶜ
-  have h1 : t'ᶜ ⊆ s := Set.compl_subset_comm.1 (subset_toMeasurable P sᶜ)
-  have h2 : s ⊆ t := subset_toMeasurable P s
-  have h3 : P t ≤ P t'ᶜ := by
-    rw [prob_compl_eq_one_sub ht', measure_toMeasurable, measure_toMeasurable]
-    refine ENNReal.le_sub_of_add_le_right (measure_ne_top _ _) ?_
-    rw [← ENNReal.toReal_le_toReal (by finiteness) ENNReal.one_ne_top,
-      ENNReal.toReal_add (by finiteness) (by finiteness), ENNReal.toReal_one]
-    exact h
-  have h4 : t'ᶜ =ᵐ[P] t := ae_eq_of_subset_of_measure_ge (h1.trans h2) h3
-    ht'.compl.nullMeasurableSet (measure_ne_top _ _)
-  refine ⟨t, measurableSet_toMeasurable P s, ?_⟩
-  filter_upwards [h4] with ω hω
-  exact ⟨fun h ↦ h2 h, fun h ↦ h1 (hω.2 h)⟩
+  refine (nullMeasurableSet_iff_measure_add_sdiff .univ (measure_ne_top _ _) s.subset_univ).2
+    (le_antisymm ?_ ?_)
+  · rw [← Set.compl_eq_univ_sdiff, ← ofReal_measureReal, ← ofReal_measureReal,
+      ← ENNReal.ofReal_add measureReal_nonneg measureReal_nonneg, measure_univ]
+    exact ENNReal.ofReal_le_one.2 h
+  · simpa only [Set.compl_eq_univ_sdiff] using measure_univ_le_add_compl s
 
 section Prob
 
@@ -1060,11 +1018,8 @@ private lemma ae_lifetime_pos (hbd : 0 < b + d) :
     ∀ᵐ ω ∂(noiseLaw μ), ∀ a : Cell, 0 < lifetime b d ω a := by
   refine ae_all_iff.2 fun a ↦ ?_
   have h1 : ∀ᵐ u : I, 0 < u ∧ u < 1 := by
-    rw [ae_iff]
-    refine measure_mono_null (t := Set.Icc 0 0 ∪ Set.Icc 1 1) (fun u hu ↦ ?_)
-      (measure_union_null (by simp) (by simp))
-    simp only [Set.mem_ofPred_eq, not_and_or, not_lt] at hu
-    exact hu.imp (fun h ↦ ⟨u.2.1, h⟩) fun h ↦ ⟨h, u.2.2⟩
+    filter_upwards [Measure.ae_ne volume 0, Measure.ae_ne volume 1] with u h0 h1
+    exact ⟨unitInterval.pos_iff_ne_zero.2 h0, unitInterval.lt_one_iff_ne_one.2 h1⟩
   have h2 : MeasurePreserving (Function.eval a) (noiseLaw μ)
       ((volume : Measure I).prod ((volume : Measure I).prod μ)) :=
     measurePreserving_eval_infinitePi (fun _ : Cell ↦ _) a
@@ -1407,16 +1362,19 @@ private lemma mul_one_add_of_eq_div : q * (1 + p) = 1 := by
 
 include hdb hp
 
+/-- For `0 < b` and `0 ≤ d < b`, the numbers `p = d / b` and `q = b / (b + d)` satisfy `0 ≤ p < 1`
+and `0 < q ≤ 1`. -/
+private lemma params_mem : 0 ≤ p ∧ p < 1 ∧ 0 < q ∧ q ≤ 1 :=
+  ⟨hp ▸ div_nonneg hd hb.le, hp ▸ (div_lt_one hb).2 hdb, pos_of_eq_div hb hd hq,
+    le_one_of_eq_div hb hd hq⟩
+
 /-- The probability that the tumour started from `A` reaches `N` cells. -/
 private lemma real_atSize_true (hN : 1 ≤ N) {A : Finset Cell} (hA : Unrelated A)
     (hc : A.card ≤ N) :
     (noiseLaw μ).real (atSize b d N (fun _ ↦ True) A) = reachProb N p A.card := by
   have hbd : 0 < b + d := by linarith
-  have hp0 : 0 ≤ p := hp ▸ div_nonneg hd hb.le
-  have hp1 : p < 1 := hp ▸ (div_lt_one hb).2 hdb
+  obtain ⟨hp0, hp1, hq0, hq1⟩ := params_mem hb hd hdb hp hq
   have hpN : 1 - p ^ N ≠ 0 := (sub_pos.2 (pow_lt_one₀ hp0 hp1 (by omega))).ne'
-  have hq0 := pos_of_eq_div hb hd hq
-  have hq1 := le_one_of_eq_div hb hd hq
   refine eq_of_step hq0 hq1 (𝒞 := Unrelated) (fun _ h ↦ h)
     (fun A hA i hi ↦ ⟨hA.divide hi, hA.erase i⟩) (M := 1) (r := fun _ ↦ 0)
     (Φ := fun A ↦ (noiseLaw μ).real (atSize b d N (fun _ ↦ True) A))
@@ -1450,10 +1408,7 @@ private lemma real_atSize_hasFamily (hj : 1 ≤ j) (hjN : j ≤ N) {c : Cell} {A
     (noiseLaw μ).real (atSize b d N (HasFamily j c) A) = familyProb N p j c A := by
   classical
   have hbd : 0 < b + d := by linarith
-  have hp0 : 0 ≤ p := hp ▸ div_nonneg hd hb.le
-  have hp1 : p < 1 := hp ▸ (div_lt_one hb).2 hdb
-  have hq0 := pos_of_eq_div hb hd hq
-  have hq1 := le_one_of_eq_div hb hd hq
+  obtain ⟨hp0, hp1, hq0, hq1⟩ := params_mem hb hd hdb hp hq
   refine eq_of_step hq0 hq1 (𝒞 := NoAncestor c) (fun _ h ↦ h.1) (fun A hA i hi ↦ hA.next hi)
     (M := 1) (r := fun _ ↦ 0) (Φ := fun A ↦ (noiseLaw μ).real (atSize b d N (HasFamily j c) A))
     (Ψ := familyProb N p j c)
@@ -1556,10 +1511,7 @@ private lemma hasSum_unbornFamily {A : Finset Cell} (hA : Unrelated A) (hc : A.c
       (meanFamilies N p (absorptionProb N p j (N - j) 1) A.card) := by
   classical
   have hN1 : 1 ≤ N := hj.trans hjN
-  have hp0 : 0 ≤ p := hp ▸ div_nonneg hd hb.le
-  have hp1 : p < 1 := hp ▸ (div_lt_one hb).2 hdb
-  have hq0 := pos_of_eq_div hb hd hq
-  have hq1 := le_one_of_eq_div hb hd hq
+  obtain ⟨hp0, hp1, hq0, hq1⟩ := params_mem hb hd hdb hp hq
   set x := absorptionProb N p j (N - j) 1 with hx
   set K := ∑ n ∈ Finset.range (N + 1), |meanFamilies N p x n| with hKdef
   have hK : ∀ n ≤ N, |meanFamilies N p x n| ≤ K := fun n hn ↦
