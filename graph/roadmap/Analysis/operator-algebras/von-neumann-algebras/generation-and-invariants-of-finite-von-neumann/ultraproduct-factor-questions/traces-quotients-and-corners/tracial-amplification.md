@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-- Existence of a projection of trace $t$ in $M_m(N)$ for $0<t\le m$.
+- Existence of a projection of trace $t$ in $M_m(N)$ for $0<t\le m$. See [projections for interpolation](../../projections-for-interpolation.md) for $N=L(\mathbb F_2)$ and $0<t<m$.
 - Tracial isomorphism of the normalized corners for any two choices of $m$ and $p$ at the same $t$.
 
 ## Sources
