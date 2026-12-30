@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectAbundancySupLeOfGcdFifteen
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.NumberTheory.PrimeCounting
@@ -94,22 +95,6 @@ Lemma 11 (`integers-2025-A59-lem-11`). -/
 public theorem_wanted oddPerfect_factorization_five_eq_one_of_dvd
     (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h165 : 165 ∣ n) :
     n.factorization 5 = 1
-
-/-- **Suryanarayana's bounds on the prime product of an odd perfect number.** Let $n$ be an odd
-perfect number and $H(n) = \prod_{p \mid n} p/(p-1)$, the product over the primes $p$ dividing $n$.
-If $\gcd(15, n) = 1$ then $H(n) \le 2.014754$; if $\gcd(15, n) = 3$ then $H(n) \le 2.096234$;
-if $\gcd(15, n) = 5$ then $H(n) \le 2.031002$; and if $\gcd(15, n) = 15$ then
-$H(n) \le 2.165439$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 2, Table 2 (`integers-2025-A59-prop-2`). -/
-public theorem_wanted oddPerfect_abundancySup_le_of_gcd_fifteen
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
-    (Nat.gcd 15 n = 1 → abundancySup n ≤ 2.014754) ∧
-      (Nat.gcd 15 n = 3 → abundancySup n ≤ 2.096234) ∧
-      (Nat.gcd 15 n = 5 → abundancySup n ≤ 2.031002) ∧
-      (Nat.gcd 15 n = 15 → abundancySup n ≤ 2.165439)
 
 /-- **Refined fifth-power bound on the Euler prime of an odd perfect number.** If $(n, q, e, m)$
 is in Eulerian form, that is, $n$ is an odd perfect number, $q$ is a prime coprime to $m$,
