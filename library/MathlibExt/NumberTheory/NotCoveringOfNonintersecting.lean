@@ -16,18 +16,18 @@ public import Mathlib.Data.Nat.GCD.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Zeta
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.ErdosGrahamCovering
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Factorization.PrimePow
 import Mathlib.Data.ZMod.Basic
-import Mathlib.NumberTheory.ArithmeticFunction.Defs
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import MathlibExt.Algebra.Order.BigOperators.ProdDivSubOne
+import MathlibExt.Data.Int.CardIntervalMod
 
 /-!
 # No covering system of divisor form for a non-intersecting integer
@@ -122,180 +122,28 @@ theorem isNonIntersecting_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) :
   · exact hne rfl
   · exact lower_power_not_congruent hp hj h hy hx
 
-/-- The sum of the reciprocals of the divisors of `n` factors as a product
-over its prime factors of finite geometric sums. -/
-private theorem sum_inv_divisors_eq (n : ℕ) (hn : n ≠ 0) :
-    ∑ d ∈ n.divisors, (1 : ℚ) / d =
-      ∏ p ∈ n.primeFactors,
-        ∑ j ∈ Finset.range (n.factorization p + 1), (1 : ℚ) / (p : ℚ) ^ j := by
-  let invFun : ArithmeticFunction ℚ := ⟨fun d => (1 : ℚ) / d, by simp⟩
-  have hmul : invFun.IsMultiplicative := by
-    constructor
-    · simp [invFun]
-    · intro m k _
-      simp only [invFun, ArithmeticFunction.coe_mk]
-      rw [Nat.cast_mul, one_div, one_div, one_div, mul_inv]
-  have hH : (invFun * (↑ArithmeticFunction.zeta : ArithmeticFunction ℚ)).IsMultiplicative :=
-    hmul.mul ArithmeticFunction.isMultiplicative_zeta.natCast
-  have hfact := ArithmeticFunction.IsMultiplicative.multiplicative_factorization
-    (invFun * (↑ArithmeticFunction.zeta : ArithmeticFunction ℚ)) hH (n := n) hn
-  have hHn : (invFun * (↑ArithmeticFunction.zeta : ArithmeticFunction ℚ)) n =
-      ∑ d ∈ n.divisors, (1 : ℚ) / d := by
-    rw [ArithmeticFunction.coe_mul_zeta_apply]
-    refine Finset.sum_congr rfl fun d _ => rfl
-  rw [← hHn, hfact]
-  rw [Finsupp.prod, Nat.support_factorization]
-  refine Finset.prod_congr rfl fun p hp => ?_
-  have hpprime := Nat.prime_of_mem_primeFactors hp
-  rw [ArithmeticFunction.coe_mul_zeta_apply]
-  rw [Nat.divisors_prime_pow hpprime, Finset.sum_map]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have h1 : invFun (p ^ j) = (1 : ℚ) / (p : ℚ) ^ j := by
-    change (1 : ℚ) / ((p ^ j : ℕ) : ℚ) = (1 : ℚ) / (p : ℚ) ^ j
-    rw [Nat.cast_pow]
-  exact h1
-
-/-- The function `q ↦ q / (q - 1)` is antitone on integers at least `2`. -/
-private theorem f_antitone {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
-    (b : ℚ) / ((b : ℚ) - 1) ≤ (a : ℚ) / ((a : ℚ) - 1) := by
-  have ha' : (1 : ℚ) < a := by exact_mod_cast ha
-  have hb' : (1 : ℚ) < b := by exact_mod_cast (le_trans ha hab)
-  rw [div_le_div_iff₀ (by linarith) (by linarith)]
-  have hcast : (a : ℚ) ≤ b := by exact_mod_cast hab
-  nlinarith
-
-/-- The function `q ↦ q / (q - 1)` is nonnegative on integers at least `2`. -/
-private theorem f_nonneg {q : ℕ} (hq : 2 ≤ q) :
-    (0 : ℚ) ≤ (q : ℚ) / ((q : ℚ) - 1) := by
-  apply div_nonneg (Nat.cast_nonneg _)
-  exact sub_nonneg.mpr (by exact_mod_cast (show 1 ≤ q by omega))
-
-/-- The function `q ↦ q / (q - 1)` is positive on integers at least `2`. -/
-private theorem f_pos {q : ℕ} (hq : 2 ≤ q) :
-    (0 : ℚ) < (q : ℚ) / ((q : ℚ) - 1) := by
-  apply div_pos (by exact_mod_cast (show 0 < q by omega))
-  have h1 : (1 : ℚ) < q := by exact_mod_cast hq
-  linarith
-
-/-- A finite geometric sum with ratio `1 / p` is less than `p / (p - 1)`. -/
+/-- A finite geometric sum with ratio `1 / p`, for a natural number `p ≥ 2`, is less than
+`p / (p - 1)`. -/
 private theorem geom_sum_inv_lt {p : ℕ} (hp : 2 ≤ p) (k : ℕ) :
     ∑ j ∈ Finset.range (k + 1), (1 : ℚ) / (p : ℚ) ^ j < (p : ℚ) / ((p : ℚ) - 1) := by
-  have hp0 : (0 : ℚ) < p := by exact_mod_cast (lt_of_lt_of_le (by norm_num) hp)
   have hp1 : (1 : ℚ) < p := by exact_mod_cast hp
-  set x : ℚ := 1 / p with hx
-  have hx0 : 0 < x := by positivity
-  have hx1 : x < 1 := by rw [hx]; exact (div_lt_one hp0).mpr (by exact_mod_cast hp)
-  have hsum : ∑ j ∈ Finset.range (k + 1), (1 : ℚ) / (p : ℚ) ^ j =
-      ∑ j ∈ Finset.range (k + 1), x ^ j := by
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hx, div_pow, one_pow]
-  rw [hsum]
-  have hgeom := geom_sum_mul x (k + 1)
-  have hxp : x ^ (k + 1) < 1 := pow_lt_one₀ hx0.le hx1 (by norm_num)
-  have hxp0 : 0 < x ^ (k + 1) := pow_pos hx0 _
-  have hkey : (∑ j ∈ Finset.range (k + 1), x ^ j) * (1 - x) < 1 := by
-    have hEq : (∑ j ∈ Finset.range (k + 1), x ^ j) * (1 - x) = 1 - x ^ (k + 1) := by
-      linear_combination -hgeom
-    rw [hEq]; linarith
-  have h1x : (0 : ℚ) < 1 - x := by linarith
-  have hlt : (∑ j ∈ Finset.range (k + 1), x ^ j) < 1 / (1 - x) := by
-    rw [lt_div_iff₀ h1x]; linarith [hkey]
-  have heq : (1 : ℚ) / (1 - x) = (p : ℚ) / ((p : ℚ) - 1) := by
-    rw [hx]; field_simp
-  rwa [heq] at hlt
-
-/-- If every element of `T` is at least `L ≥ 2`, then the product of
-`q / (q - 1)` over `T` is at most the product over the smallest possible
-values `L, L + 1, …`. -/
-private theorem prod_f_le {T : Finset ℕ} {L : ℕ} (hL2 : 2 ≤ L)
-    (hT : ∀ q ∈ T, L ≤ q) :
-    ∏ q ∈ T, (q : ℚ) / ((q : ℚ) - 1) ≤
-      ∏ i ∈ Finset.range T.card, ((L + i : ℕ) : ℚ) / (((L + i : ℕ) : ℚ) - 1) := by
-  classical
-  have key : ∀ k (hk : k < T.card),
-      L + k ≤ T.orderEmbOfFin rfl ⟨k, hk⟩ := by
-    intro k
-    induction k with
-    | zero =>
-      intro hk
-      have hmem := hT _ (Finset.orderEmbOfFin_mem T (rfl : T.card = T.card) ⟨0, hk⟩)
-      simpa using hmem
-    | succ k ih =>
-      intro hk
-      have hk' : k < T.card := by omega
-      have hlt : T.orderEmbOfFin rfl ⟨k, hk'⟩ < T.orderEmbOfFin rfl ⟨k + 1, hk⟩ :=
-        (T.orderEmbOfFin rfl).strictMono (by simp [Fin.lt_def])
-      have hih := ih hk'
-      omega
-  have hprod : (∏ i : Fin T.card,
-        ((T.orderEmbOfFin rfl i : ℕ) : ℚ) / ((((T.orderEmbOfFin rfl i : ℕ) : ℚ)) - 1)) =
-      ∏ q ∈ T, (q : ℚ) / ((q : ℚ) - 1) := by
-    conv_rhs => rw [← Finset.map_orderEmbOfFin_univ T rfl, Finset.prod_map]
-    rfl
-  rw [← hprod]
-  have hle : ∏ i : Fin T.card,
-        ((T.orderEmbOfFin rfl i : ℕ) : ℚ) / ((((T.orderEmbOfFin rfl i : ℕ) : ℚ)) - 1) ≤
-      ∏ i : Fin T.card,
-        ((L + (i : ℕ) : ℕ) : ℚ) / ((((L + (i : ℕ) : ℕ) : ℚ)) - 1) := by
-    refine Finset.prod_le_prod₀ (fun i _ => f_nonneg (q := T.orderEmbOfFin rfl i) ?_)
-      fun i _ => ?_
-    · exact Nat.le_trans hL2 (hT _ (Finset.orderEmbOfFin_mem T (rfl : T.card = T.card) i))
-    · apply f_antitone (by omega : 2 ≤ L + (i : ℕ))
-      have hk := key (i : ℕ) i.isLt
-      simpa using hk
-  rw [Fin.prod_univ_eq_prod_range
-    (fun i => ((L + i : ℕ) : ℚ) / (((L + i : ℕ) : ℚ) - 1)) T.card] at hle
-  exact hle
-
-/-- The telescoping product `∏_{i < t} (L + i) / (L + i - 1)`. -/
-private theorem prod_f_range {L : ℕ} (hL : 2 ≤ L) : ∀ t : ℕ,
-    ∏ i ∈ Finset.range t, ((L + i : ℕ) : ℚ) / (((L + i : ℕ) : ℚ) - 1) =
-      (((L + t : ℕ) : ℚ) - 1) / ((L : ℚ) - 1) := by
-  have hg0 : ((L : ℚ) - 1) ≠ 0 := by
-    have h2 : (2 : ℚ) ≤ (L : ℚ) := by exact_mod_cast hL
-    linarith
-  intro t
-  induction t with
-  | zero => exact (div_self hg0).symm
-  | succ t ih =>
-    rw [Finset.prod_range_succ, ih]
-    have hgt : (((L + t : ℕ) : ℚ) - 1) ≠ 0 := by
-      have h2 : (2 : ℚ) ≤ ((L + t : ℕ) : ℚ) := by exact_mod_cast (by omega)
-      linarith
-    have hgt1 : (((L + (t + 1) : ℕ) : ℚ) - 1) ≠ 0 := by
-      have h2 : (2 : ℚ) ≤ ((L + (t + 1) : ℕ) : ℚ) := by exact_mod_cast (by omega)
-      linarith
-    field_simp
-    push_cast
-    ring
+  have hp0 : (0 : ℚ) < p := one_pos.trans hp1
+  simp_rw [one_div, ← inv_pow]
+  rw [lt_div_iff₀ (sub_pos.mpr hp1)]
+  calc (∑ j ∈ Finset.range (k + 1), (p : ℚ)⁻¹ ^ j) * ((p : ℚ) - 1)
+      = p * ((∑ j ∈ Finset.range (k + 1), (p : ℚ)⁻¹ ^ j) * (1 - (p : ℚ)⁻¹)) := by field_simp
+    _ = p * (1 - (p : ℚ)⁻¹ ^ (k + 1)) := by rw [geom_sum_mul_neg]
+    _ < p := mul_lt_of_lt_one_right hp0 (sub_lt_self _ (by positivity))
 
 /-- The Chinese remainder theorem for integers: two congruences that agree
 modulo the greatest common divisor of their moduli have a common solution. -/
-private theorem exists_int_modEq_of_modEq_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
-    {A B : ℤ} (h : A ≡ B [ZMOD (Nat.gcd m n : ℤ)]) :
+private theorem exists_int_modEq_of_modEq_gcd {m n : ℕ} {A B : ℤ}
+    (h : A ≡ B [ZMOD (Nat.gcd m n : ℤ)]) :
     ∃ x : ℤ, x ≡ A [ZMOD (m : ℤ)] ∧ x ≡ B [ZMOD (n : ℤ)] := by
-  classical
-  set a' := (A % (m : ℤ)).toNat with ha'
-  set b' := (B % (n : ℤ)).toNat with hb'
-  have ha'nn : (0 : ℤ) ≤ A % (m : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hm.ne')
-  have hb'nn : (0 : ℤ) ≤ B % (n : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hn.ne')
-  have hcastA : ((a' : ℤ)) = A % (m : ℤ) := Int.toNat_of_nonneg ha'nn
-  have hcastB : ((b' : ℤ)) = B % (n : ℤ) := Int.toNat_of_nonneg hb'nn
-  have hmod : a' ≡ b' [MOD Nat.gcd m n] := by
-    rw [← Int.natCast_modEq_iff]
-    have hA : ((a' : ℤ)) ≡ A [ZMOD (Nat.gcd m n : ℤ)] := by
-      rw [hcastA]
-      exact (Int.mod_modEq A (m : ℤ)).of_dvd (by exact_mod_cast Nat.gcd_dvd_left m n)
-    have hB : ((b' : ℤ)) ≡ B [ZMOD (Nat.gcd m n : ℤ)] := by
-      rw [hcastB]
-      exact (Int.mod_modEq B (n : ℤ)).of_dvd (by exact_mod_cast Nat.gcd_dvd_right m n)
-    exact hA.trans (h.trans hB.symm)
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder' hmod
-  refine ⟨(k : ℤ), ?_, ?_⟩
-  · have h1 : (k : ℤ) ≡ (a' : ℤ) [ZMOD (m : ℤ)] := Int.natCast_modEq_iff.mpr hk1
-    exact h1.trans (by rw [hcastA]; exact Int.mod_modEq A (m : ℤ))
-  · have h1 : (k : ℤ) ≡ (b' : ℤ) [ZMOD (n : ℤ)] := Int.natCast_modEq_iff.mpr hk2
-    exact h1.trans (by rw [hcastB]; exact Int.mod_modEq B (n : ℤ))
+  obtain ⟨k, hk⟩ := h.dvd
+  rw [Nat.gcd_eq_gcd_ab] at hk
+  refine ⟨A + m * (m.gcdA n * k), Int.modEq_iff_dvd.mpr ⟨-(m.gcdA n * k), by ring⟩,
+    Int.modEq_iff_dvd.mpr ⟨m.gcdB n * k, by linear_combination hk⟩⟩
 
 /-- **CD congruence sets via residues modulo the gcd.** An assignment is a CD congruence set
 of `n` exactly when the residues assigned to distinct nontrivial divisors that are not coprime
@@ -306,9 +154,7 @@ theorem isCDCongruenceSetOf_iff_not_modEq_gcd {n : ℕ} {a : ℕ → ℤ} :
         ¬ Nat.Coprime d e → ¬ a d ≡ a e [ZMOD (d.gcd e : ℤ)] := by
   constructor
   · intro ha d e hd he hd₁ he₁ hne hcop hmod
-    have hx := exists_int_modEq_of_modEq_gcd (Nat.zero_lt_of_lt hd₁)
-      (Nat.zero_lt_of_lt he₁) hmod
-    exact hcop (ha d hd e he hd₁ he₁ hne hx)
+    exact hcop (ha d hd e he hd₁ he₁ hne (exists_int_modEq_of_modEq_gcd hmod))
   · intro h d hd e he hd₁ he₁ hne
     rintro ⟨x, hxd, hxe⟩
     by_contra hcop
@@ -327,315 +173,156 @@ theorem card_primeFactors_div_minFac_lt (n : ℕ) (hn : 1 < n)
     (h : IsNonIntersecting n) :
     (n / n.minFac).primeFactors.card < n.minFac := by
   obtain ⟨a, ha⟩ := h
-  have hn0 : n ≠ 0 := by omega
-  simp only [IsCDCongruenceSetOf, Nat.mem_divisors, and_iff_left hn0] at ha
-  set p := n.minFac with hpdef
-  by_contra hcon
-  have hle : p ≤ (n / p).primeFactors.card := Nat.not_lt.mp hcon
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hp2 : 2 ≤ p := hp.two_le
-  have hpdvd : p ∣ n := Nat.minFac_dvd n
-  have hNe : NeZero p := ⟨hp.pos.ne'⟩
-  obtain ⟨T, hTsub, hTcard⟩ := Finset.exists_subset_card_eq hle
-  set e := T.orderEmbOfFin hTcard with hedef
-  have hqmem : ∀ i, e i ∈ (n / p).primeFactors :=
-    fun i => hTsub (Finset.orderEmbOfFin_mem T hTcard i)
-  have hqprime : ∀ i, (e i).Prime := fun i => (Nat.mem_primeFactors.mp (hqmem i)).1
-  have hqdvd : ∀ i, e i ∣ n / p := fun i => (Nat.mem_primeFactors.mp (hqmem i)).2.1
-  have hdiv : ∀ i, p * e i ∣ n := fun i => by
-    have h1 : p * e i ∣ p * (n / p) := Nat.mul_dvd_mul_left p (hqdvd i)
-    rwa [Nat.mul_div_cancel' hpdvd] at h1
-  have h1lt : ∀ i, 1 < p * e i := fun i => by
-    have hq2 := (hqprime i).two_le
-    calc 1 < 2 * 2 := by norm_num
-      _ ≤ p * e i := Nat.mul_le_mul hp2 hq2
-  set f : Fin p → ZMod p := fun i => (a (p * e i) : ZMod p) with hfdef
-  have hcop_false : ∀ d d' : ℕ, p ∣ d → p ∣ d' → ¬ Nat.Coprime d d' := by
-    intro d d' hd hd' hcop
-    have h1 : p ∣ Nat.gcd d d' := Nat.dvd_gcd hd hd'
-    rw [hcop] at h1
-    exact absurd (Nat.le_of_dvd one_pos h1) (by omega)
-  by_cases hinj : Function.Injective f
-  · have himg : Finset.univ.image f = Finset.univ := by
-      apply Finset.eq_univ_of_card
-      rw [Finset.card_image_of_injective _ hinj]
-      simp [ZMod.card]
-    have hmem : (a p : ZMod p) ∈ Finset.univ.image f := by
-      rw [himg]; exact Finset.mem_univ _
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hmem
-    have heq : ((a (p * e i) : ℤ) : ZMod p) = ((a p : ℤ) : ZMod p) := hi
-    have hmodeq : a (p * e i) ≡ a p [ZMOD (p : ℤ)] :=
-      ZMod.intCast_eq_intCast_iff _ _ _ |>.mp heq
-    have hne : p ≠ p * e i := by
-      intro hEq
-      have h2 : e i = 1 :=
-        Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact hEq.symm)
-      have hq2 := (hqprime i).two_le
-      omega
-    have hcop := ha p hpdvd (p * e i) (hdiv i) (by omega) (h1lt i) hne
-      ⟨a (p * e i), hmodeq, Int.ModEq.refl _⟩
-    exact hcop_false p (p * e i) (dvd_refl p) (Dvd.dvd.mul_right (dvd_refl p) _) hcop
-  · rw [Function.not_injective_iff] at hinj
-    obtain ⟨i, j, hij, hine⟩ := hinj
-    have hmodeq : a (p * e i) ≡ a (p * e j) [ZMOD (p : ℤ)] :=
-      ZMod.intCast_eq_intCast_iff _ _ _ |>.mp hij
-    have hgcd : Nat.gcd (p * e i) (p * e j) = p := by
-      rw [Nat.gcd_mul_left, (Nat.coprime_primes (hqprime i) (hqprime j)).mpr
-        (fun h => hine (e.injective h)), mul_one]
-    have hmodgcd : a (p * e i) ≡ a (p * e j)
-        [ZMOD (Nat.gcd (p * e i) (p * e j) : ℤ)] := by
-      rw [hgcd]; exact hmodeq
-    obtain ⟨x, hx1, hx2⟩ := exists_int_modEq_of_modEq_gcd
-      (Nat.mul_pos hp.pos (hqprime i).pos) (Nat.mul_pos hp.pos (hqprime j).pos) hmodgcd
-    have hcop := ha (p * e i) (hdiv i) (p * e j) (hdiv j) (h1lt i) (h1lt j) (by
-      intro hEq
-      exact hine (e.injective (Nat.mul_left_cancel (by omega : 0 < p) hEq)))
-      ⟨x, hx1, hx2⟩
-    exact hcop_false _ _ (Dvd.dvd.mul_right (dvd_refl p) _)
-      (Dvd.dvd.mul_right (dvd_refl p) _) hcop
+  rw [isCDCongruenceSetOf_iff_not_modEq_gcd] at ha
+  by_contra! hcon
+  have hp : n.minFac.Prime := Nat.minFac_prime hn.ne'
+  have : NeZero n.minFac := ⟨hp.ne_zero⟩
+  have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
+  -- The cofactors `1` and the primes dividing `n / p` outnumber the residues modulo `p`.
+  have hone : 1 ∉ (n / n.minFac).primeFactors := fun h1 =>
+    Nat.not_prime_one (Nat.prime_of_mem_primeFactors h1)
+  have hlt : (Finset.univ : Finset (ZMod n.minFac)).card <
+      (insert 1 (n / n.minFac).primeFactors).card := by
+    rw [Finset.card_univ, ZMod.card, Finset.card_insert_of_notMem hone]
+    omega
+  obtain ⟨x, hx, y, hy, hxy, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to hlt
+    (f := fun x => (a (n.minFac * x) : ZMod n.minFac)) fun _ _ => Finset.mem_univ _
+  have hmem : ∀ z ∈ insert 1 (n / n.minFac).primeFactors,
+      n.minFac * z ∈ n.divisors ∧ 1 < n.minFac * z := by
+    intro z hz
+    have hz' : 0 < z ∧ z ∣ n / n.minFac := by
+      rcases Finset.mem_insert.mp hz with rfl | hz
+      · exact ⟨one_pos, one_dvd _⟩
+      · exact ⟨Nat.pos_of_mem_primeFactors hz, Nat.dvd_of_mem_primeFactors hz⟩
+    exact ⟨Nat.mem_divisors.mpr ⟨(Nat.dvd_div_iff_mul_dvd hpdvd).mp hz'.2, by omega⟩,
+      hp.one_lt.trans_le (Nat.le_mul_of_pos_right _ hz'.1)⟩
+  have hcop : Nat.Coprime x y := by
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact Nat.coprime_one_left y
+    rcases Finset.mem_insert.mp hy with rfl | hy
+    · exact Nat.coprime_one_right x
+    exact (Nat.coprime_primes (Nat.prime_of_mem_primeFactors hx)
+      (Nat.prime_of_mem_primeFactors hy)).mpr hxy
+  have hgcd : (n.minFac * x).gcd (n.minFac * y) = n.minFac := by
+    rw [Nat.gcd_mul_left, hcop.gcd_eq_one, mul_one]
+  refine ha (hmem x hx).1 (hmem y hy).1 (hmem x hx).2 (hmem y hy).2
+    (fun h => hxy (Nat.eq_of_mul_eq_mul_left hp.pos h)) ?_ ?_
+  · rw [Nat.coprime_iff_gcd_eq_one, hgcd]
+    exact hp.ne_one
+  · rw [hgcd]
+    exact (ZMod.intCast_eq_intCast_iff _ _ _).mp heq
 
 /-- At most `N / d` naturals below `N` lie in a given residue class modulo
-`d`, when `d ∣ N`: `x ↦ x / d` maps them injectively into `[0, N / d)`. -/
+`d`, when `0 < d` and `d ∣ N`. -/
 private theorem card_filter_range_modEq_le {d N : ℕ} (hd : 0 < d) (hdN : d ∣ N)
     (v : ℤ) :
     ((Finset.range N).filter fun x : ℕ => (x : ℤ) ≡ v [ZMOD (d : ℤ)]).card ≤ N / d := by
-  calc _ ≤ (Finset.range (N / d)).card := by
-        refine Finset.card_le_card_of_injOn (fun x => x / d) (fun x hx => ?_)
-          fun x hx y hy hxy => ?_
-        · rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hx
-          simp only [Finset.mem_coe, Finset.mem_range]
-          rw [Nat.div_lt_iff_lt_mul hd, Nat.div_mul_cancel hdN]
-          exact hx.1
-        · rw [Finset.mem_coe, Finset.mem_filter] at hx hy
-          have hmod : x % d = y % d := Int.natCast_modEq_iff.mp (hx.2.trans hy.2.symm)
-          have hdiv : x / d = y / d := hxy
-          rw [← Nat.div_add_mod x d, ← Nat.div_add_mod y d, hmod, hdiv]
-    _ = N / d := Finset.card_range _
+  rw [← Nat.count_eq_card_filter_range, Nat.count_intModEq_card hd, Nat.mod_eq_zero_of_dvd hdN,
+    Nat.cast_zero, ite_eq_right (Int.emod_nonneg _ (by exact_mod_cast hd.ne')).not_gt, add_zero]
 
 /-- Twice a partial geometric sum is less than the next power, for ratio
 at least `3`. -/
-private theorem two_mul_sum_pow_lt {q α : ℕ} (hq : 3 ≤ q) (hα : 1 ≤ α) :
+private theorem two_mul_sum_pow_lt {q : ℕ} (hq : 3 ≤ q) (α : ℕ) :
     2 * ∑ j ∈ Finset.range α, q ^ j < q ^ α := by
-  induction α with
-  | zero => omega
-  | succ α ih =>
-    rcases eq_or_ne α 0 with rfl | hα0
-    · simp; omega
-    · have ih' := ih (by omega)
-      rw [Finset.sum_range_succ]
-      have h3 : 3 * q ^ α ≤ q ^ (α + 1) := by
-        rw [pow_succ, mul_comm]
-        gcongr
-      calc 2 * (∑ j ∈ Finset.range α, q ^ j + q ^ α)
-          = 2 * ∑ j ∈ Finset.range α, q ^ j + 2 * q ^ α := by ring
-        _ < q ^ α + 2 * q ^ α := by omega
-        _ = 3 * q ^ α := by ring
-        _ ≤ q ^ (α + 1) := h3
+  obtain ⟨x, rfl⟩ := Nat.exists_eq_add_of_le' (one_le_two.trans (Nat.le_of_succ_le hq))
+  rw [← geom_sum_mul_add, mul_comm, Nat.lt_add_one_iff]
+  exact Nat.mul_le_mul_left _ (Nat.le_of_succ_le_succ hq)
 
 /-- No congruence set of divisor form covers the integers when the integer
-is twice a power of an odd prime: projecting to residues modulo `q ^ α`,
-each residue class modulo a divisor contributes at most two classes modulo
-a power of `q`, whose total size is less than `q ^ α`. -/
+is twice a power of an odd prime (the exponent may be zero): projecting to
+residues modulo `q ^ α`, each residue class modulo a divisor other than `2`
+becomes a class modulo a positive power of `q`, at most two for each power,
+and their total size is less than `q ^ α`. -/
 private theorem not_covering_of_two_mul_prime_pow {q α : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) (hα : 1 ≤ α) (b : ℕ → ℤ)
+    (hq2 : q ≠ 2) (b : ℕ → ℤ)
     (hcov : Int.IsCoveringSystem
       (((2 * q ^ α).divisors.filter (fun d => 1 < d)).image (fun d => (b d, d)))) :
     False := by
-  have hqpos : 0 < q := hq.pos
   have hq3 : 3 ≤ q := by
     have h2 := hq.two_le
     omega
-  set M := q ^ α with hMdef
-  have hMpos : 0 < M := pow_pos hqpos α
-  have h2M : ¬ (2 : ℕ) ∣ M := by
-    intro h
-    have h2q : (2 : ℕ) ∣ q := Nat.prime_two.dvd_of_dvd_pow h
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hq).mp h2q |>.symm)
-  have hqpow_dvd : ∀ i ≤ α, q ^ i ∣ M := fun i hi => pow_dvd_pow q hi
-  have range_subset_projected_classes : Finset.range M ⊆
-      (Finset.range α).biUnion (fun j =>
-        ((Finset.range M).filter (fun y : ℕ =>
-          (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
-        ((Finset.range M).filter (fun y : ℕ =>
-          (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)]))) := by
+  have h2M : ¬ (2 : ℕ) ∣ q ^ α := fun h =>
+    hq2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hq).mp (Nat.prime_two.dvd_of_dvd_pow h)).symm
+  -- The residues modulo `q ^ α` that lie in the class of `r` modulo `q ^ (j + 1)`.
+  let C (r : ℤ) (j : ℕ) : Finset ℕ :=
+    (Finset.range (q ^ α)).filter fun y : ℕ => (y : ℤ) ≡ r [ZMOD ((q ^ (j + 1) : ℕ) : ℤ)]
+  have hC (r : ℤ) {j : ℕ} (hj : j ∈ Finset.range α) : (C r j).card ≤ q ^ (α - 1 - j) := by
+    have hjα : j + 1 ≤ α := Finset.mem_range.mp hj
+    refine (card_filter_range_modEq_le (pow_pos hq.pos _) (pow_dvd_pow q hjα) r).trans_eq ?_
+    rw [Nat.pow_div hjα hq.pos, Nat.sub_sub, add_comm 1 j]
+  have range_subset_projected_classes : Finset.range (q ^ α) ⊆
+      (Finset.range α).biUnion fun j => C (b (q ^ (j + 1))) j ∪ C (b (2 * q ^ (j + 1))) j := by
     intro y hy
-    rw [Finset.mem_range] at hy
-    obtain ⟨z, hzM, hz2⟩ : ∃ z : ℤ, z ≡ (y : ℤ) [ZMOD (M : ℤ)] ∧ ¬ z ≡ b 2 [ZMOD (2 : ℤ)] := by
+    obtain ⟨z, hzM, hz2⟩ : ∃ z : ℤ, z ≡ (y : ℤ) [ZMOD ((q ^ α : ℕ) : ℤ)] ∧
+        ¬ z ≡ b 2 [ZMOD (2 : ℤ)] := by
       by_cases hpar : (y : ℤ) ≡ b 2 [ZMOD (2 : ℤ)]
-      · refine ⟨(y : ℤ) + (M : ℤ), Int.add_modEq_right, ?_⟩
-        intro hz
-        have hMdvd : (2 : ℤ) ∣ (M : ℤ) :=
-          Int.add_modEq_left_iff.mp (hz.trans hpar.symm)
-        exact h2M (by exact_mod_cast hMdvd)
+      · refine ⟨(y : ℤ) + ((q ^ α : ℕ) : ℤ), Int.add_modEq_right, fun hz => h2M ?_⟩
+        exact_mod_cast Int.add_modEq_left_iff.mp (hz.trans hpar.symm)
       · exact ⟨y, Int.ModEq.refl _, hpar⟩
-    have hz := hcov z
-    obtain ⟨c, hc, hcz⟩ := hz
-    rw [Finset.mem_image] at hc
-    obtain ⟨d, hdD, rfl⟩ := hc
+    obtain ⟨c, hc, hcz⟩ := hcov z
+    obtain ⟨d, hdD, rfl⟩ := Finset.mem_image.mp hc
     rw [Finset.mem_filter, Nat.mem_divisors] at hdD
     obtain ⟨⟨hddiv, _⟩, hd1⟩ := hdD
-    rw [hMdef] at hddiv
     have hd2 : d ≠ 2 := by
-      intro hd2eq
-      apply hz2
-      rw [hd2eq] at hcz
-      exact hcz
+      rintro rfl
+      exact hz2 hcz
     obtain ⟨u, v, hu, hv, hd⟩ := exists_dvd_and_dvd_of_dvd_mul hddiv
     obtain ⟨i, hiα, rfl⟩ := (Nat.dvd_prime_pow hq).mp hv
     have hdi : d = q ^ i ∨ d = 2 * q ^ i := by
       rcases (Nat.dvd_prime Nat.prime_two).mp hu with rfl | rfl <;> simp [hd]
-    have hi1 : 1 ≤ i := by
-      by_contra hcon
-      have hi0 : i = 0 := by omega
-      rw [hi0, pow_zero, mul_one] at hdi
-      omega
-    have hqdvd : q ^ i ∣ d := by simp [hd]
-    have hzy : z ≡ (y : ℤ) [ZMOD (q ^ i : ℤ)] :=
-      Int.ModEq.of_dvd (by exact_mod_cast hqpow_dvd i hiα) hzM
-    have hzb : z ≡ b d [ZMOD (q ^ i : ℤ)] :=
-      Int.ModEq.of_dvd (by exact_mod_cast hqdvd) hcz
-    have hyb : (y : ℤ) ≡ b d [ZMOD (q ^ i : ℤ)] := hzy.symm.trans hzb
-    refine Finset.mem_biUnion.mpr ⟨i - 1, Finset.mem_range.mpr (by omega), ?_⟩
-    have hii : i - 1 + 1 = i := by omega
-    rw [Finset.mem_union]
+    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := Nat.exists_eq_succ_of_ne_zero (by
+      rintro rfl
+      rw [pow_zero, mul_one] at hdi
+      omega)
+    have hyb : y ∈ C (b d) j := Finset.mem_filter.mpr ⟨hy,
+      (hzM.of_dvd (by exact_mod_cast pow_dvd_pow q hiα)).symm.trans
+        (hcz.of_dvd (by exact_mod_cast hd ▸ dvd_mul_left _ u))⟩
+    refine Finset.mem_biUnion.mpr ⟨j, Finset.mem_range.mpr hiα, Finset.mem_union.mpr ?_⟩
     rcases hdi with h | h
-    · left
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_range.mpr hy, ?_⟩
-      rw [hii]
-      exact h ▸ hyb
-    · right
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_range.mpr hy, ?_⟩
-      rw [hii]
-      exact h ▸ hyb
-  have hcard : M ≤ ∑ j ∈ Finset.range α,
-      (((Finset.range M).filter (fun y : ℕ =>
-        (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
-      ((Finset.range M).filter (fun y : ℕ =>
-        (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card) := by
-    calc M = (Finset.range M).card := (Finset.card_range M).symm
-      _ ≤ ((Finset.range α).biUnion (fun j =>
-          ((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
-          ((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])))).card :=
-        Finset.card_le_card range_subset_projected_classes
-      _ ≤ ∑ j ∈ Finset.range α, (((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])) ∪
-          ((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)]))).card :=
-        Finset.card_biUnion_le
-      _ ≤ ∑ j ∈ Finset.range α,
-          (((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
-          ((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card) :=
-        Finset.sum_le_sum fun j _ => Finset.card_union_le _ _
-  have hbound : ∑ j ∈ Finset.range α,
-      (((Finset.range M).filter (fun y : ℕ =>
-        (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
-      ((Finset.range M).filter (fun y : ℕ =>
-        (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card) < M := by
-    have hstep : ∀ j ∈ Finset.range α,
-        ((Finset.range M).filter (fun y : ℕ =>
-          (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
-        ((Finset.range M).filter (fun y : ℕ =>
-          (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card ≤
-        2 * q ^ (α - (j + 1)) := by
-      intro j hj
-      have hjα : j + 1 ≤ α := by
-        rw [Finset.mem_range] at hj; omega
-      have h1 := card_filter_range_modEq_le (show 0 < q ^ (j + 1) from pow_pos hqpos _)
-        (hqpow_dvd (j + 1) hjα) (b (q ^ (j + 1)))
-      have h2 := card_filter_range_modEq_le (show 0 < q ^ (j + 1) from pow_pos hqpos _)
-        (hqpow_dvd (j + 1) hjα) (b (2 * q ^ (j + 1)))
-      rw [Nat.cast_pow] at h1 h2
-      have hdiv : M / q ^ (j + 1) = q ^ (α - (j + 1)) := by
-        rw [hMdef, Nat.pow_div hjα hqpos]
-      omega
-    calc ∑ j ∈ Finset.range α,
-          (((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card +
-          ((Finset.range M).filter (fun y : ℕ =>
-            (y : ℤ) ≡ b (2 * q ^ (j + 1)) [ZMOD (q ^ (j + 1) : ℤ)])).card)
-        ≤ ∑ j ∈ Finset.range α, 2 * q ^ (α - (j + 1)) := Finset.sum_le_sum hstep
-      _ = 2 * ∑ j ∈ Finset.range α, q ^ (α - (j + 1)) := by rw [Finset.mul_sum]
-      _ = 2 * ∑ j ∈ Finset.range α, q ^ j := by
-        congr 1
-        have hrew : ∀ j ∈ Finset.range α, q ^ (α - (j + 1)) = q ^ (α - 1 - j) := by
-          intro j hj; rw [Finset.mem_range] at hj; congr 1; omega
-        rw [Finset.sum_congr rfl hrew]
-        exact Finset.sum_range_reflect (fun j => q ^ j) α
-      _ < q ^ α := two_mul_sum_pow_lt hq3 hα
-      _ = M := hMdef.symm
-  omega
+    · exact Or.inl (h ▸ hyb)
+    · exact Or.inr (h ▸ hyb)
+  refine lt_irrefl (q ^ α) ?_
+  calc q ^ α = (Finset.range (q ^ α)).card := (Finset.card_range _).symm
+    _ ≤ _ := Finset.card_le_card range_subset_projected_classes
+    _ ≤ _ := Finset.card_biUnion_le
+    _ ≤ ∑ j ∈ Finset.range α, 2 * q ^ (α - 1 - j) := Finset.sum_le_sum fun j hj =>
+        (Finset.card_union_le _ _).trans ((add_le_add (hC _ hj) (hC _ hj)).trans_eq
+          (two_mul _).symm)
+    _ = 2 * ∑ j ∈ Finset.range α, q ^ j := by
+        rw [← Finset.mul_sum, Finset.sum_range_reflect (fun j => q ^ j)]
+    _ < q ^ α := two_mul_sum_pow_lt hq3 α
 
-/-- If the smallest prime factor of `n` does not divide `n` twice, then the
+/-- For a nonzero `n` with a prime factor `p`, the prime factors of `n` are `p` and
+the prime factors of `n / p`. -/
+private theorem primeFactors_eq_insert_div {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime)
+    (hpn : p ∣ n) : n.primeFactors = insert p (n / p).primeFactors := by
+  obtain ⟨m, rfl⟩ := hpn
+  rw [Nat.mul_div_cancel_left _ hp.pos, Nat.primeFactors_mul hp.ne_zero (right_ne_zero_of_mul hn),
+    hp.primeFactors, Finset.insert_eq]
+
+/-- If the smallest prime factor of `n > 1` does not divide `n` twice, then the
 prime factors of `n / n.minFac` are the prime factors of `n` other than the
 smallest one. -/
 private theorem primeFactors_div_of_not_sq_dvd {n : ℕ} (hn : 1 < n)
     (h2 : ¬ n.minFac ^ 2 ∣ n) :
     (n / n.minFac).primeFactors = n.primeFactors.erase n.minFac := by
-  classical
-  set p := n.minFac with hpdef
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hpdvd : p ∣ n := Nat.minFac_dvd n
-  have hn0 : n ≠ 0 := by omega
-  have hnp0 : n / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (by omega) hpdvd) hp.pos).ne'
-  ext q
-  simp only [Nat.mem_primeFactors, Finset.mem_erase]
-  constructor
-  · rintro ⟨hqprime, hqdiv, -⟩
-    have hqn : q ∣ n := by
-      have h1 : q ∣ p * (n / p) := dvd_mul_of_dvd_right hqdiv p
-      rwa [Nat.mul_div_cancel' hpdvd] at h1
-    refine ⟨?_, hqprime, hqn, hn0⟩
-    intro hqp
-    subst hqp
-    apply h2
-    have h2' : p * p ∣ p * (n / p) := Nat.mul_dvd_mul_left p hqdiv
-    rwa [Nat.mul_div_cancel' hpdvd, ← pow_two] at h2'
-  · rintro ⟨hqne, hqprime, hqdiv, -⟩
-    refine ⟨hqprime, ?_, hnp0⟩
-    have h1 : q ∣ p * (n / p) := by rwa [Nat.mul_div_cancel' hpdvd]
-    rcases (hqprime.dvd_mul.mp h1) with h | h
-    · exact absurd ((Nat.prime_dvd_prime_iff_eq hqprime hp).mp h) hqne
-    · exact h
+  have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
+  rw [primeFactors_eq_insert_div (by omega) (Nat.minFac_prime hn.ne') hpdvd,
+    Finset.erase_insert]
+  intro h
+  rw [pow_two, ← Nat.dvd_div_iff_mul_dvd hpdvd] at h2
+  exact h2 (Nat.dvd_of_mem_primeFactors h)
 
-/-- If the smallest prime factor of `n` divides `n` twice, then dividing
+/-- If the smallest prime factor of `n > 1` divides `n` twice, then dividing
 by it does not change the set of prime factors. -/
 private theorem primeFactors_div_of_sq_dvd {n : ℕ} (hn : 1 < n)
     (h2 : n.minFac ^ 2 ∣ n) :
     (n / n.minFac).primeFactors = n.primeFactors := by
-  classical
-  set p := n.minFac with hpdef
-  have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hpdvd : p ∣ n := Nat.minFac_dvd n
-  have hn0 : n ≠ 0 := by omega
-  have hnp0 : n / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (by omega) hpdvd) hp.pos).ne'
-  ext q
-  simp only [Nat.mem_primeFactors]
-  constructor
-  · rintro ⟨hqprime, hqdiv, -⟩
-    refine ⟨hqprime, ?_, hn0⟩
-    have h1 : q ∣ p * (n / p) := dvd_mul_of_dvd_right hqdiv p
-    rwa [Nat.mul_div_cancel' hpdvd] at h1
-  · rintro ⟨hqprime, hqdiv, -⟩
-    refine ⟨hqprime, ?_, hnp0⟩
-    by_cases hqp : q = p
-    · subst hqp
-      have ht : p ^ 2 * (n / p ^ 2) = n := Nat.mul_div_cancel' h2
-      have hnp : n / p = p * (n / p ^ 2) := by
-        have h1 : n / p = (p ^ 2 * (n / p ^ 2)) / p := by rw [ht]
-        rw [h1, pow_two, mul_assoc]
-        exact Nat.mul_div_cancel_left _ hp.pos
-      rw [hnp]
-      exact dvd_mul_right p _
-    · have h1 : q ∣ p * (n / p) := by rwa [Nat.mul_div_cancel' hpdvd]
-      rcases (hqprime.dvd_mul.mp h1) with h | h
-      · exact absurd ((Nat.prime_dvd_prime_iff_eq hqprime hp).mp h) hqp
-      · exact h
+  have hp : n.minFac.Prime := Nat.minFac_prime hn.ne'
+  have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
+  rw [pow_two, ← Nat.dvd_div_iff_mul_dvd hpdvd] at h2
+  rw [primeFactors_eq_insert_div (by omega) hp hpdvd, Finset.insert_eq_of_mem]
+  exact Nat.mem_primeFactors.mpr ⟨hp, h2, (Nat.div_pos (Nat.minFac_le (by omega)) hp.pos).ne'⟩
 
 /-- **Lemma 2.2** in divisor form: if the residue classes of divisor form
 cover the integers, then the sum of the reciprocals of the divisors
@@ -644,295 +331,102 @@ private theorem one_le_sum_inv_divisors_of_covering {n : ℕ} (b : ℕ → ℤ)
     (hcov : Int.IsCoveringSystem
       ((n.divisors.filter (fun d => 1 < d)).image (fun d => (b d, d)))) :
     (1 : ℚ) ≤ ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d := by
-  classical
-  have hpos : ∀ i : Fin (n.divisors.filter (fun d => 1 < d)).card,
-      0 < (n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i := by
-    intro i
-    have hmem := Finset.orderEmbOfFin_mem _ rfl i
-    rw [Finset.mem_filter, Nat.mem_divisors] at hmem
-    omega
-  have hcov' : Int.IsCoveringSystem
-      (Int.indexedCoveringClasses
-        (fun i => (n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i)
-        (fun i => b ((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i))) := by
-    rw [Int.indexedCoveringClasses_isCoveringSystem_iff]
-    intro z
-    obtain ⟨c, hc, hcz⟩ := hcov z
-    rw [Finset.mem_image] at hc
-    obtain ⟨d, hdD, rfl⟩ := hc
-    have hrange : d ∈
-        Set.range ((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl) := by
-      rw [Finset.range_orderEmbOfFin]
-      exact hdD
-    obtain ⟨i, hi⟩ := hrange
-    exact ⟨i, hi ▸ hcz⟩
-  have hle := MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.one_le_sum_inv_moduli
-    (fun i => (n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i)
-    (fun i => b ((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i)) hpos hcov'
-  have hsum : (∑ i, (1 : ℚ) /
-        (((n.divisors.filter (fun d => 1 < d)).orderEmbOfFin rfl i : ℕ) : ℚ)) =
-      ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d := by
-    conv_rhs => rw [← Finset.map_orderEmbOfFin_univ (n.divisors.filter (fun d => 1 < d)) rfl,
-      Finset.sum_map]
-    rfl
-  rwa [hsum] at hle
+  set S := n.divisors.filter (fun d => 1 < d)
+  have hle := one_le_sum_inv_moduli (S.orderEmbOfFin rfl) (fun i => b (S.orderEmbOfFin rfl i))
+    (fun i => Nat.pos_of_mem_divisors (Finset.mem_of_mem_filter _ (S.orderEmbOfFin_mem rfl i))) (by
+      rw [Int.indexedCoveringClasses_isCoveringSystem_iff]
+      intro z
+      obtain ⟨c, hc, hcz⟩ := hcov z
+      obtain ⟨d, hdD, rfl⟩ := Finset.mem_image.mp hc
+      rw [← Finset.mem_coe, ← S.range_orderEmbOfFin rfl] at hdD
+      obtain ⟨i, rfl⟩ := hdD
+      exact ⟨i, hcz⟩)
+  conv_rhs => rw [← S.map_orderEmbOfFin_univ rfl, Finset.sum_map]
+  exact hle
 
-/-- The sum over divisors greater than `1` is the sum over all divisors
-minus the term `1 / 1`. -/
-private theorem sum_inv_divisors_filter_eq {n : ℕ} (hn : n ≠ 0) :
-    ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d =
-      (∑ d ∈ n.divisors, (1 : ℚ) / d) - 1 := by
-  have h1 : (1 : ℕ) ∈ n.divisors := Nat.one_mem_divisors.mpr hn
-  have herase : n.divisors.filter (fun d => 1 < d) = n.divisors.erase 1 := by
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_erase]
-    constructor
-    · rintro ⟨hd, h1d⟩
-      exact ⟨by omega, hd⟩
-    · rintro ⟨hne, hd⟩
-      refine ⟨hd, ?_⟩
-      have hpos := Nat.pos_of_mem_divisors hd
-      omega
-  have h := Finset.add_sum_erase n.divisors (fun d => (1 : ℚ) / d) h1
-  rw [herase]
-  simp only [Nat.cast_one, div_one] at h
-  linarith
-
-/-- A product with a strict factor is strict, when all factors are
-nonnegative and the other side is positive. -/
-private theorem prod_lt_of_exists_strict {S : Finset ℕ} {f g : ℕ → ℚ}
-    (hf : ∀ q ∈ S, 0 ≤ f q) (hg : ∀ q ∈ S, 0 < g q) (hle : ∀ q ∈ S, f q ≤ g q)
-    (h : ∃ q0 ∈ S, f q0 < g q0) : ∏ q ∈ S, f q < ∏ q ∈ S, g q := by
-  obtain ⟨q0, hq0, hlt⟩ := h
-  rw [← Finset.mul_prod_erase S f hq0, ← Finset.mul_prod_erase S g hq0]
-  have hle' : ∏ q ∈ S.erase q0, f q ≤ ∏ q ∈ S.erase q0, g q :=
-    Finset.prod_le_prod₀ (fun q hq => hf q (Finset.mem_of_mem_erase hq))
-      (fun q hq => hle q (Finset.mem_of_mem_erase hq))
-  have hpos : 0 < ∏ q ∈ S.erase q0, g q :=
-    Finset.prod_pos (fun q hq => hg q (Finset.mem_of_mem_erase hq))
-  exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left hle' (hf q0 hq0))
-    (mul_lt_mul_of_pos_right hlt hpos)
-
-/-- The reciprocal sum over the divisors of a non-intersecting integer is
-less than `2`, except in the case where the smallest prime factor is `2`
-and does not divide the integer twice, which is handled separately. The
-proof is the paper's Theorem 3.2, Cases 1a and 2: the divisor sum factors
-into geometric sums, each less than `q / (q - 1)`, and Lemma 3.1 bounds
-the number of distinct prime factors so that the product of the
-`q / (q - 1)` telescopes to at most `2`. -/
+/-- Let `n > 1` have smallest prime factor `p`, and suppose `n / p` has fewer
+than `p` distinct prime factors, as Lemma 3.1 gives for a non-intersecting `n`.
+Then the reciprocal sum over the divisors of `n` is less than `2`, except in the
+case where `p` is `2` and does not divide `n` twice, which is handled separately.
+The proof is the paper's Theorem 3.2, Cases 1a and 2: the divisor sum factors
+into geometric sums, each less than `q / (q - 1)`, and the product of the
+`q / (q - 1)` over the prime factors `q ≠ p` telescopes. The factor at `p` is
+`1 + 1 / p` when `p` divides `n` only once. -/
 private theorem sum_inv_divisors_lt_two {n : ℕ} (hn : 1 < n)
     (hcard : (n / n.minFac).primeFactors.card < n.minFac)
     (hcase : n.minFac ^ 2 ∣ n ∨ (n.minFac ≠ 2 ∧ ¬ n.minFac ^ 2 ∣ n)) :
     ∑ d ∈ n.divisors, (1 : ℚ) / d < 2 := by
-  classical
   have hn0 : n ≠ 0 := by omega
-  have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
-  have hp2 : 2 ≤ n.minFac := hp.two_le
-  have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
+  have hp : n.minFac.Prime := Nat.minFac_prime hn.ne'
   have hpP : n.minFac ∈ n.primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨hp, hpdvd, hn0⟩
-  have hgeom_pos : ∀ q ∈ n.primeFactors,
-      0 < ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j := by
+    Nat.mem_primeFactors.mpr ⟨hp, Nat.minFac_dvd n, hn0⟩
+  have hsum_eq := add_left_cancel (sum_inv_divisors_one_lt_eq n (by omega)).2
+  rw [← Finset.mul_prod_erase _ _ hpP] at hsum_eq
+  have hcardE := Finset.card_erase_add_one hpP
+  have hp2 : (2 : ℚ) ≤ n.minFac := by exact_mod_cast hp.two_le
+  have hEprime : ∀ q ∈ n.primeFactors.erase n.minFac, q.Prime ∧ n.minFac + 1 ≤ q := by
     intro q hq
-    have hqpos : (0 : ℚ) < q := by
-      exact_mod_cast (Nat.mem_primeFactors.mp hq).1.pos
-    apply Finset.sum_pos
-    · intro j _
-      exact div_pos one_pos (pow_pos hqpos _)
-    · exact ⟨0, Finset.mem_range.mpr (by omega)⟩
-  have hgeom_lt : ∀ q ∈ n.primeFactors,
-      (∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j) <
-        (q : ℚ) / ((q : ℚ) - 1) := fun q hq =>
-    geom_sum_inv_lt (Nat.mem_primeFactors.mp hq).1.two_le _
-  have hsum_eq := sum_inv_divisors_eq n hn0
+    obtain ⟨hqne, hqmem⟩ := Finset.mem_erase.mp hq
+    have hqp := Nat.prime_of_mem_primeFactors hqmem
+    exact ⟨hqp, (Nat.minFac_le_of_dvd hqp.two_le (Nat.dvd_of_mem_primeFactors hqmem)).lt_of_ne
+      hqne.symm⟩
+  have hgeom_pos {q : ℕ} (hq : q.Prime) :
+      0 < ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j := by
+    have hqpos : (0 : ℚ) < q := by exact_mod_cast hq.pos
+    exact Finset.sum_pos (fun j _ => by positivity) Finset.nonempty_range_add_one
+  have hprod_pos : 0 < ∏ q ∈ n.primeFactors.erase n.minFac,
+      ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j :=
+    Finset.prod_pos fun q hq => hgeom_pos (hEprime q hq).1
+  rw [hsum_eq]
   rcases hcase with hsq | ⟨hpne, hnsq⟩
   · -- The smallest prime factor occurs at least twice.
-    have hPeq : (n / n.minFac).primeFactors = n.primeFactors :=
-      primeFactors_div_of_sq_dvd hn hsq
-    have hcardP : n.primeFactors.card < n.minFac := by
-      rw [← hPeq]; exact hcard
-    have hcardE : (n.primeFactors.erase n.minFac).card + 1 = n.primeFactors.card := by
-      have h := Finset.card_erase_of_mem hpP
-      have hpos : 1 ≤ n.primeFactors.card := Finset.card_pos.mpr ⟨n.minFac, hpP⟩
-      omega
-    have hboundE : ∏ q ∈ n.primeFactors.erase n.minFac,
-        (q : ℚ) / ((q : ℚ) - 1) ≤
-          ((n.minFac : ℚ) + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-            (n.minFac : ℚ) := by
-      have h1 := prod_f_le (T := n.primeFactors.erase n.minFac)
-        (L := n.minFac + 1) (by omega) (fun q hq => by
-          have hqmem : q ∈ n.primeFactors := Finset.mem_of_mem_erase hq
-          have hqne : q ≠ n.minFac := (Finset.mem_erase.mp hq).1
-          have hqge : n.minFac ≤ q := Nat.minFac_le_of_dvd
-            (Nat.mem_primeFactors.mp hqmem).1.two_le (Nat.mem_primeFactors.mp hqmem).2.1
-          omega)
-      have h2 := prod_f_range (L := n.minFac + 1) (by omega)
-        ((n.primeFactors.erase n.minFac).card)
-      rw [h2] at h1
-      refine le_trans h1 ?_
-      have heq : (((n.minFac + 1 + (n.primeFactors.erase n.minFac).card : ℕ) : ℚ) - 1) /
-            (((n.minFac + 1 : ℕ) : ℚ) - 1) =
-          ((n.minFac : ℚ) + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-            (n.minFac : ℚ) := by
-        congr 1 <;> push_cast <;> ring
-      exact le_of_eq heq
-    have hboundP : ∏ q ∈ n.primeFactors, (q : ℚ) / ((q : ℚ) - 1) ≤ 2 := by
-      have hsplit := (Finset.mul_prod_erase n.primeFactors
-        (fun q => (q : ℚ) / ((q : ℚ) - 1)) hpP).symm
-      rw [hsplit]
-      have hle := mul_le_mul_of_nonneg_left hboundE (f_nonneg hp2)
-      refine le_trans hle ?_
-      have heq : (n.minFac : ℚ) / ((n.minFac : ℚ) - 1) *
-            (((n.minFac : ℚ) + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-              (n.minFac : ℚ)) =
-          ((n.minFac : ℚ) + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-            ((n.minFac : ℚ) - 1) := by
-        have hp0 : (n.minFac : ℚ) ≠ 0 := by
-          exact_mod_cast (show n.minFac ≠ 0 by omega)
-        have hpm1 : ((n.minFac : ℚ) - 1) ≠ 0 := by
-          have h2 : (2 : ℚ) ≤ n.minFac := by exact_mod_cast hp2
-          linarith
-        field_simp
-      rw [heq]
-      rw [div_le_iff₀ (by
-        have h2 : (2 : ℚ) ≤ n.minFac := by exact_mod_cast hp2
-        linarith)]
-      have hs : ((n.primeFactors.erase n.minFac).card : ℚ) ≤ (n.minFac : ℚ) - 2 := by
-        have hsc : (n.primeFactors.erase n.minFac).card ≤ n.minFac - 2 := by omega
-        exact_mod_cast hsc
-      linarith
-    have hlt : (∏ q ∈ n.primeFactors,
-          ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j) <
-        ∏ q ∈ n.primeFactors, (q : ℚ) / ((q : ℚ) - 1) :=
-      prod_lt_of_exists_strict (fun q hq => (hgeom_pos q hq).le)
-        (fun q hq => f_pos (Nat.mem_primeFactors.mp hq).1.two_le)
-        (fun q hq => (hgeom_lt q hq).le) ⟨n.minFac, hpP, hgeom_lt n.minFac hpP⟩
-    rw [hsum_eq]
-    exact lt_of_lt_of_le hlt hboundP
+    rw [primeFactors_div_of_sq_dvd hn hsq] at hcard
+    have hcardQ : ((n.primeFactors.erase n.minFac).card : ℚ) + 2 ≤ n.minFac := by
+      exact_mod_cast (by omega : (n.primeFactors.erase n.minFac).card + 2 ≤ n.minFac)
+    have hbound := (Finset.prod_le_prod₀ (fun q hq => (hgeom_pos (hEprime q hq).1).le)
+      fun q hq => (geom_sum_inv_lt (hEprime q hq).1.two_le (n.factorization q)).le).trans
+      (Finset.prod_natCast_div_natCast_sub_one_le (K := ℚ) _ _ hp.one_le
+        fun q hq => (hEprime q hq).2)
+    have hlt := geom_sum_inv_lt hp.two_le (n.factorization n.minFac)
+    refine (mul_lt_mul hlt hbound hprod_pos ((hgeom_pos hp).trans hlt).le).trans_le ?_
+    have hpm1 : (0 : ℚ) < n.minFac - 1 := by linarith
+    rw [mul_comm, div_mul_div_cancel₀ (by positivity), div_le_iff₀ hpm1, Nat.cast_add]
+    linarith
   · -- The smallest prime factor occurs once, and is odd.
-    have hPeq : (n / n.minFac).primeFactors = n.primeFactors.erase n.minFac :=
-      primeFactors_div_of_not_sq_dvd hn hnsq
-    have hcardE : (n.primeFactors.erase n.minFac).card < n.minFac := by
-      rw [← hPeq]; exact hcard
-    have hpodd : Odd n.minFac := hp.odd_of_ne_two hpne
+    rw [primeFactors_div_of_not_sq_dvd hn hnsq] at hcard
+    have hcardQ : ((n.primeFactors.erase n.minFac).card : ℚ) + 1 ≤ n.minFac := by
+      exact_mod_cast hcard
     have hfacp : n.factorization n.minFac = 1 := by
-      have hge : 1 ≤ n.factorization n.minFac :=
-        (hp.pow_dvd_iff_le_factorization hn0).mp (by rwa [pow_one])
-      have hlt : n.factorization n.minFac < 2 := by
-        by_contra hcon
-        push Not at hcon
-        exact hnsq ((hp.pow_dvd_iff_le_factorization hn0).mpr hcon)
+      have hge := (hp.dvd_iff_one_le_factorization hn0).mp (Nat.minFac_dvd n)
+      have hlt := mt (hp.pow_dvd_iff_le_factorization hn0).mpr hnsq
       omega
     have hgeomp : (∑ j ∈ Finset.range (n.factorization n.minFac + 1),
           (1 : ℚ) / (n.minFac : ℚ) ^ j) = 1 + 1 / (n.minFac : ℚ) := by
-      rw [hfacp]
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one,
-        div_one, zero_add]
-    have hqge : ∀ q ∈ n.primeFactors.erase n.minFac, n.minFac + 2 ≤ q := by
+      simp [hfacp, Finset.sum_range_succ]
+    have hqge : ∀ q ∈ n.primeFactors.erase n.minFac, n.minFac + 1 + 1 ≤ q := by
       intro q hq
-      have hqmem : q ∈ n.primeFactors := Finset.mem_of_mem_erase hq
-      have hqne : q ≠ n.minFac := (Finset.mem_erase.mp hq).1
-      have hqp := (Nat.mem_primeFactors.mp hqmem).1
-      have hqdiv := (Nat.mem_primeFactors.mp hqmem).2.1
-      have hqge1 : n.minFac ≤ q := Nat.minFac_le_of_dvd hqp.two_le hqdiv
-      have hqodd : Odd q := by
-        rcases Nat.even_or_odd q with h | h
-        · obtain ⟨r, hr⟩ := h
-          have h2n : (2 : ℕ) ∣ n := dvd_trans ⟨r, by omega⟩ hqdiv
-          have hle2 : n.minFac ≤ 2 := Nat.minFac_le_of_dvd (by norm_num) h2n
-          omega
-        · exact h
-      have hqne1 : q ≠ n.minFac + 1 := by
-        intro h
-        rw [h] at hqodd
-        exact (Nat.not_even_iff_odd.mpr hqodd) (hpodd.add_one)
+      obtain ⟨hqp, hlt⟩ := hEprime q hq
+      obtain ⟨r, hr⟩ := hp.odd_of_ne_two hpne
+      obtain ⟨s, hs⟩ := hqp.odd_of_ne_two (by have := hp.two_le; omega)
       omega
-    have hboundE : ∏ q ∈ n.primeFactors.erase n.minFac,
-        (q : ℚ) / ((q : ℚ) - 1) ≤
-          (((n.minFac : ℚ) + 1 +
-            ((n.primeFactors.erase n.minFac).card : ℚ))) / ((n.minFac : ℚ) + 1) := by
-      have h1 := prod_f_le (T := n.primeFactors.erase n.minFac)
-        (L := n.minFac + 2) (by omega) hqge
-      have h2 := prod_f_range (L := n.minFac + 2) (by omega)
-        ((n.primeFactors.erase n.minFac).card)
-      rw [h2] at h1
-      refine le_trans h1 ?_
-      have heq : (((n.minFac + 2 + (n.primeFactors.erase n.minFac).card : ℕ) : ℚ) - 1) /
-            (((n.minFac + 2 : ℕ) : ℚ) - 1) =
-          ((n.minFac : ℚ) + 1 + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-            ((n.minFac : ℚ) + 1) := by
-        congr 1 <;> push_cast <;> ring
-      exact le_of_eq heq
-    have hboundG : (1 + 1 / (n.minFac : ℚ)) *
-        ∏ q ∈ n.primeFactors.erase n.minFac, (q : ℚ) / ((q : ℚ) - 1) ≤ 2 := by
-      have hnonneg : (0 : ℚ) ≤ 1 + 1 / (n.minFac : ℚ) := by
-        have hp0 : (0 : ℚ) < n.minFac := by exact_mod_cast hp.pos
-        exact add_nonneg zero_le_one (div_nonneg zero_le_one hp0.le)
-      have hle : (1 + 1 / (n.minFac : ℚ)) *
-          ∏ q ∈ n.primeFactors.erase n.minFac, (q : ℚ) / ((q : ℚ) - 1) ≤
-          (1 + 1 / (n.minFac : ℚ)) *
-            (((n.minFac : ℚ) + 1 +
-              ((n.primeFactors.erase n.minFac).card : ℚ)) / ((n.minFac : ℚ) + 1)) :=
-        mul_le_mul_of_nonneg_left hboundE hnonneg
-      refine le_trans hle ?_
-      have heq : (1 + 1 / (n.minFac : ℚ)) *
-            (((n.minFac : ℚ) + 1 + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-              ((n.minFac : ℚ) + 1)) =
-          ((n.minFac : ℚ) + 1 + ((n.primeFactors.erase n.minFac).card : ℚ)) /
-            (n.minFac : ℚ) := by
-        have hp0 : (n.minFac : ℚ) ≠ 0 := by
-          exact_mod_cast (show n.minFac ≠ 0 by omega)
-        have hp1 : ((n.minFac : ℚ) + 1) ≠ 0 := by
-          have h2 : (0 : ℚ) < n.minFac := by exact_mod_cast hp.pos
-          linarith
-        field_simp
-      rw [heq]
-      rw [div_le_iff₀ (by exact_mod_cast hp.pos)]
-      have hs : ((n.primeFactors.erase n.minFac).card : ℚ) ≤ (n.minFac : ℚ) - 1 := by
-        have hsc : ((n.primeFactors.erase n.minFac).card : ℚ) ≤
-            ((n.minFac - 1 : ℕ) : ℚ) := by
-          exact_mod_cast (show (n.primeFactors.erase n.minFac).card ≤ n.minFac - 1 by omega)
-        rwa [Nat.cast_sub (show 1 ≤ n.minFac by omega), Nat.cast_one] at hsc
-      have h3 : (2 : ℚ) ≤ n.minFac := by exact_mod_cast hp2
+    rw [hgeomp]
+    rcases (n.primeFactors.erase n.minFac).eq_empty_or_nonempty with hempty | hne
+    · rw [hempty, Finset.prod_empty, mul_one]
+      have hlt1 : (1 : ℚ) / (n.minFac : ℚ) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
       linarith
-    have hsplit := (Finset.mul_prod_erase n.primeFactors
-      (fun q => ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j)
-      hpP).symm
-    rw [hsum_eq, hsplit]
-    by_cases hempty : (n.primeFactors.erase n.minFac) = ∅
-    · rw [hempty, Finset.prod_empty, mul_one, hgeomp]
-      have hlt1 : (1 : ℚ) / (n.minFac : ℚ) < 1 := by
-        rw [div_lt_one (by exact_mod_cast hp.pos)]
-        exact_mod_cast (show 1 < n.minFac by omega)
+    · have hbound := (Finset.prod_lt_prod_of_nonempty₀
+        (fun q hq => hgeom_pos (hEprime q hq).1)
+        (fun q hq => geom_sum_inv_lt (hEprime q hq).1.two_le (n.factorization q)) hne).trans_le
+        (Finset.prod_natCast_div_natCast_sub_one_le (K := ℚ) _ _ (Nat.le_add_left 1 _) hqge)
+      refine (mul_lt_mul_of_pos_left hbound (by positivity)).trans_le ?_
+      rw [one_add_div (by positivity), Nat.cast_add, Nat.cast_add, Nat.cast_one, mul_comm,
+        div_mul_div_cancel₀ (by positivity), div_le_iff₀ (by positivity)]
       linarith
-    · have hne : (n.primeFactors.erase n.minFac).Nonempty :=
-        Finset.nonempty_iff_ne_empty.mpr hempty
-      obtain ⟨q0, hq0⟩ := hne
-      have hlt : (∏ q ∈ n.primeFactors.erase n.minFac,
-            ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j) <
-          ∏ q ∈ n.primeFactors.erase n.minFac, (q : ℚ) / ((q : ℚ) - 1) :=
-        prod_lt_of_exists_strict (fun q hq => (hgeom_pos q (Finset.mem_of_mem_erase hq)).le)
-          (fun q hq => f_pos (Nat.mem_primeFactors.mp
-            (Finset.mem_of_mem_erase hq)).1.two_le)
-          (fun q hq => (hgeom_lt q (Finset.mem_of_mem_erase hq)).le)
-          ⟨q0, hq0, hgeom_lt q0 (Finset.mem_of_mem_erase hq0)⟩
-      calc (∑ j ∈ Finset.range (n.factorization n.minFac + 1),
-              (1 : ℚ) / (n.minFac : ℚ) ^ j) *
-            ∏ q ∈ n.primeFactors.erase n.minFac,
-              ∑ j ∈ Finset.range (n.factorization q + 1), (1 : ℚ) / (q : ℚ) ^ j
-          < (∑ j ∈ Finset.range (n.factorization n.minFac + 1),
-              (1 : ℚ) / (n.minFac : ℚ) ^ j) *
-            ∏ q ∈ n.primeFactors.erase n.minFac, (q : ℚ) / ((q : ℚ) - 1) :=
-          mul_lt_mul_of_pos_left hlt (hgeom_pos n.minFac hpP)
-        _ = (1 + 1 / (n.minFac : ℚ)) *
-            ∏ q ∈ n.primeFactors.erase n.minFac, (q : ℚ) / ((q : ℚ) - 1) := by
-          rw [hgeomp]
-        _ ≤ 2 := hboundG
 
-/-- The remaining case of Theorem 3.2: the smallest prime factor is `2`,
-it occurs once, and Lemma 3.1 leaves at most one other prime factor. Then
-`n` is `2` or twice a prime power, and neither admits a covering system
-of divisor form. -/
+/-- The remaining case of Theorem 3.2: for `n > 1`, the smallest prime factor is `2`,
+it occurs once, and `n / 2` has at most one prime factor (as Lemma 3.1 gives). Then
+`n` is twice a power of an odd prime, with exponent zero when `n = 2`, and admits no
+covering system of divisor form. -/
 private theorem not_covering_of_minFac_two {n : ℕ} (hn : 1 < n)
     (hp2 : n.minFac = 2) (hsq : ¬ n.minFac ^ 2 ∣ n)
     (hcard : (n / n.minFac).primeFactors.card < n.minFac) (b : ℕ → ℤ)
@@ -940,54 +434,17 @@ private theorem not_covering_of_minFac_two {n : ℕ} (hn : 1 < n)
       ((n.divisors.filter (fun d => 1 < d)).image (fun d => (b d, d)))) : False := by
   have hpdvd : n.minFac ∣ n := Nat.minFac_dvd n
   rw [hp2] at hpdvd hsq hcard
-  have hn2 : 2 * (n / 2) = n := Nat.mul_div_cancel' hpdvd
-  set m := n / 2 with hmdef
-  have hmpos : 0 < m := by omega
-  have hm0 : m ≠ 0 := by omega
-  have h2m : ¬ (2 : ℕ) ∣ m := by
-    intro h
-    apply hsq
-    have h4 : (2 : ℕ) * 2 ∣ 2 * m := Nat.mul_dvd_mul_left 2 h
-    rw [hn2, ← pow_two] at h4
-    exact h4
-  have hcardm : m.primeFactors.card < 2 := hcard
-  rcases eq_or_ne m.primeFactors.card 0 with h0 | h0
-  · have hmem : m.primeFactors = ∅ := Finset.card_eq_zero.mp h0
-    have hm1 : m = 1 := by
-      by_contra hcon
-      have hmem2 : m.minFac ∈ m.primeFactors := Nat.mem_primeFactors.mpr
-        ⟨Nat.minFac_prime (by omega), Nat.minFac_dvd m, hm0⟩
-      rw [hmem] at hmem2
-      exact Finset.notMem_empty _ hmem2
-    have hn_eq : n = 2 := by omega
-    rw [hn_eq] at hcov
-    have hD : (2 : ℕ).divisors.filter (fun d => 1 < d) = {2} := by
-      ext d
-      simp only [Nat.Prime.divisors Nat.prime_two, Finset.mem_filter, Finset.mem_insert,
-        Finset.mem_singleton]
-      omega
-    have hge := one_le_sum_inv_divisors_of_covering b hcov
-    rw [hD, Finset.sum_singleton] at hge
-    norm_num at hge
-  · have h1 : m.primeFactors.card = 1 := by omega
-    obtain ⟨q, hqS⟩ := Finset.card_eq_one.mp h1
-    have hqmem : q ∈ m.primeFactors := by rw [hqS]; exact Finset.mem_singleton_self q
-    have hqp : q.Prime := (Nat.mem_primeFactors.mp hqmem).1
-    have hqdiv : q ∣ m := (Nat.mem_primeFactors.mp hqmem).2.1
-    have hq2 : q ≠ 2 := by
-      intro h
-      rw [h] at hqdiv
-      exact h2m hqdiv
-    have hfac : 1 ≤ m.factorization q := (hqp.pow_dvd_iff_le_factorization hm0).mp
-      (by rwa [pow_one])
-    have hm_eq : m = q ^ (m.factorization q) := by
-      have h : (∏ r ∈ m.primeFactors, r ^ m.factorization r) = m :=
-        Nat.prod_factorization_pow_eq_self hm0
-      rw [hqS, Finset.prod_singleton] at h
-      exact h.symm
-    have hn_eq : n = 2 * q ^ (m.factorization q) := by omega
-    rw [hn_eq] at hcov
-    exact not_covering_of_two_mul_prime_pow hqp hq2 hfac b hcov
+  obtain ⟨m, rfl⟩ := hpdvd
+  rw [Nat.mul_div_cancel_left _ two_pos] at hcard
+  rw [pow_two, Nat.mul_dvd_mul_iff_left two_pos] at hsq
+  obtain ⟨q, k, hq, hq2, rfl⟩ : ∃ q k : ℕ, q.Prime ∧ q ≠ 2 ∧ m = q ^ k := by
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hcard with h0 | h1
+    · have h : m = 0 ∨ m = 1 := by simpa using h0
+      exact ⟨3, 0, Nat.prime_three, by norm_num, by omega⟩
+    · obtain ⟨q, k, hq, hk, rfl⟩ :=
+        (isPrimePow_nat_iff _).mp (isPrimePow_iff_card_primeFactors_eq_one.mpr h1)
+      exact ⟨q, k, hq, fun h => hsq (h ▸ dvd_pow_self q hk.ne'), rfl⟩
+  exact not_covering_of_two_mul_prime_pow hq hq2 b hcov
 
 /-- **Theorem 3.2**: there does not exist any `n` such
 that a congruence set of the form
@@ -1018,21 +475,12 @@ theorem not_covering_of_nonintersecting (n : ℕ)
     have hcard := card_primeFactors_div_minFac_lt n hn1 ⟨a, by
       intro d hd d' hd'
       exact ha d d' (Nat.dvd_of_mem_divisors hd) (Nat.dvd_of_mem_divisors hd')⟩
-    by_cases hsq : n.minFac ^ 2 ∣ n
-    · have hsum2 := sum_inv_divisors_lt_two hn1 hcard (Or.inl hsq)
+    by_cases hcase : n.minFac = 2 ∧ ¬ n.minFac ^ 2 ∣ n
+    · exact not_covering_of_minFac_two hn1 hcase.1 hcase.2 hcard b hcov
+    · have hsum2 := sum_inv_divisors_lt_two hn1 hcard (by tauto)
       have hge := one_le_sum_inv_divisors_of_covering b hcov
-      have hlt : ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d < 1 := by
-        rw [sum_inv_divisors_filter_eq (by omega)]
-        linarith
+      have hsum := (sum_inv_divisors_one_lt_eq n (by omega)).1
       linarith
-    · by_cases hp2 : n.minFac = 2
-      · exact not_covering_of_minFac_two hn1 hp2 hsq hcard b hcov
-      · have hsum2 := sum_inv_divisors_lt_two hn1 hcard (Or.inr ⟨hp2, hsq⟩)
-        have hge := one_le_sum_inv_divisors_of_covering b hcov
-        have hlt : ∑ d ∈ n.divisors.filter (fun d => 1 < d), (1 : ℚ) / d < 1 := by
-          rw [sum_inv_divisors_filter_eq (by omega)]
-          linarith
-        linarith
   · obtain ⟨c, hc, -⟩ := hcov 0
     rw [Finset.mem_image] at hc
     obtain ⟨d, hd, -⟩ := hc
