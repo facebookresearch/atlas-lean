@@ -84,6 +84,18 @@ private def p10 : Poly :=
 private lemma p10Deg : p10.natDegree = 0 := by unfold p10; compute_degree!
 private lemma p10Lead : p10.coeff 0 = 1 := by
   norm_num [p10,coeff_add,coeff_mul_X_pow,coeff_mul_X,coeff_X_pow,coeff_C,coeff_X,coeff_neg]
+/-- One Euclidean step for resultants of rational polynomials: if `f = c * r + g * q` with `c`
+rational, `q` of degree at most one, `g` of degree `m + 1` with leading coefficient `b`, `r` of
+degree `m`, and the resultant of `g` and `r`, in degrees `m + 1` and `m`, equal to `v`, then the
+resultant of `f` and `g`, in degrees `m + 2` and `m + 1`, is `c ^ (m + 1) * b ^ 2 * v`. -/
+private lemma resultant_step {f g r q : Poly} {c b v : ℚ} (m : ℕ)
+    (h : f = C c * r + g * q) (hq : q.natDegree ≤ 1) (hg : g.natDegree = m + 1)
+    (hr : r.natDegree = m) (hb : g.coeff (m + 1) = b) (hv : g.resultant r (m + 1) m = v) :
+    f.resultant g (m + 2) (m + 1) = c ^ (m + 1) * b ^ 2 * v := by
+  rw [h, resultant_add_mul_left _ _ _ _ _ (by omega) hg.le, resultant_C_mul_left,
+    resultant_add_left_deg _ _ _ _ _ hr.le, hb, resultant_comm r g m (m + 1), hv,
+    (Nat.even_mul_succ_self m).neg_one_pow, (even_two.mul_left (m + 1)).neg_one_pow]
+  ring
 private lemma pR9 :
     p9.resultant p10 1 0 =
       1 := by
@@ -96,12 +108,8 @@ private lemma pR8 :
   have h : p8 = C (340466018326256795286535469880299384896 / 869673826492963917649225:ℚ) *
     p10 + p9 * pQ8 := by
     apply Polynomial.funext; intro x; norm_num [p8,p9,pQ8,p10,eval_ofNat]; ring
-  have qd0 : pQ8.natDegree≤1 := by unfold pQ8; compute_degree
-  have qd : pQ8.natDegree + 1≤2 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p9Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 2 = 0 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p10Deg),
-    p9Lead,Polynomial.resultant_comm p10 p9 0 1,pR9]; norm_num
+  exact (resultant_step 0 h (by unfold pQ8; compute_degree) p9Deg p10Deg p9Lead pR9).trans
+    (by norm_num)
 private def pQ7 : Poly := C (3205749971751109475124759940993175 /
     501440431364667963648988285123921:ℚ) + C (85953112804612827 / 22392865635390839:ℚ) * X
 private lemma pR7 :
@@ -111,12 +119,8 @@ private lemma pR7 :
   have h : p7 = C (15130496206443514918783077115764590592 /
     501440431364667963648988285123921:ℚ) * p9 + p8 * pQ7 := by
     apply Polynomial.funext; intro x; norm_num [p7,p8,pQ7,p9,eval_ofNat]; ring
-  have qd0 : pQ7.natDegree≤1 := by unfold pQ7; compute_degree
-  have qd : pQ7.natDegree + 2≤3 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p8Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 3 = 1 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p9Deg),
-    p8Lead,Polynomial.resultant_comm p9 p8 1 2,pR8]; norm_num
+  exact (resultant_step 1 h (by unfold pQ7; compute_degree) p8Deg p9Deg p8Lead pR8).trans
+    (by norm_num)
 private def pQ6 : Poly := C (3027207220612025454648238989336160 /
     7387937600802497518937049372931929:ℚ) + C (-5451712550945911 / 85953112804612827:ℚ) * X
 private lemma pR6 :
@@ -127,12 +131,8 @@ private lemma pR6 :
   have h : p6 = C (1902154863241035023402294247674944 / 7387937600802497518937049372931929:ℚ)
     * p8 + p7 * pQ6 := by
     apply Polynomial.funext; intro x; norm_num [p6,p7,pQ6,p8,eval_ofNat]; ring
-  have qd0 : pQ6.natDegree≤1 := by unfold pQ6; compute_degree
-  have qd : pQ6.natDegree + 3≤4 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p7Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 4 = 2 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p8Deg),
-    p7Lead,Polynomial.resultant_comm p8 p7 2 3,pR7]; norm_num
+  exact (resultant_step 2 h (by unfold pQ6; compute_degree) p7Deg p8Deg p7Lead pR7).trans
+    (by norm_num)
 private def pQ5 : Poly := C (-162258273836410527533085947703 /
     29721169738141172240660847619921:ℚ) + C (-31997338618639 / 5451712550945911:ℚ) * X
 private lemma pR5 :
@@ -143,12 +143,8 @@ private lemma pR5 :
   have h : p5 = C (151526792444025318804375423508 / 29721169738141172240660847619921:ℚ) * p7
     + p6 * pQ5 := by
     apply Polynomial.funext; intro x; norm_num [p5,p6,pQ5,p7,eval_ofNat]; ring
-  have qd0 : pQ5.natDegree≤1 := by unfold pQ5; compute_degree
-  have qd : pQ5.natDegree + 4≤5 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p6Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 5 = 3 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p7Deg),
-    p6Lead,Polynomial.resultant_comm p7 p6 3 4,pR6]; norm_num
+  exact (resultant_step 3 h (by unfold pQ5; compute_degree) p6Deg p7Deg p6Lead pR6).trans
+    (by norm_num)
 private def pQ4 : Poly := C (21328965039687987377756613 / 1023829678675846748678212321:ℚ) + C
     (66757558321 / 31997338618639:ℚ) * X
 private lemma pR4 :
@@ -158,12 +154,8 @@ private lemma pR4 :
           66575159014828831629343) * 10^24 + 568624341687444107689984) := by
   have h : p4 = C (64377764662385991468864 / 1023829678675846748678212321:ℚ) * p6 + p5 * pQ4 := by
     apply Polynomial.funext; intro x; norm_num [p4,p5,pQ4,p6,eval_ofNat]; ring
-  have qd0 : pQ4.natDegree≤1 := by unfold pQ4; compute_degree
-  have qd : pQ4.natDegree + 5≤6 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p5Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 6 = 4 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p6Deg),
-    p5Lead,Polynomial.resultant_comm p6 p5 4 5,pR5]; norm_num
+  exact (resultant_step 4 h (by unfold pQ4; compute_degree) p5Deg p6Deg p5Lead pR5).trans
+    (by norm_num)
 private def pQ3 : Poly := C (-1240326979831908740 / 120447880891397738893:ℚ) + C
     (115337349 / 66757558321:ℚ) * X
 private lemma pR3 :
@@ -173,12 +165,8 @@ private lemma pR3 :
           233751970726607372528524) * 10^24 + 755576035060920788975616) := by
   have h : p3 = C (35473877531594136 / 120447880891397738893:ℚ) * p5 + p4 * pQ3 := by
     apply Polynomial.funext; intro x; norm_num [p3,p4,pQ3,p5,eval_ofNat]; ring
-  have qd0 : pQ3.natDegree≤1 := by unfold pQ3; compute_degree
-  have qd : pQ3.natDegree + 6≤7 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p4Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 7 = 5 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p5Deg),
-    p4Lead,Polynomial.resultant_comm p5 p4 5 6,pR4]; norm_num
+  exact (resultant_step 5 h (by unfold pQ3; compute_degree) p4Deg p5Deg p4Lead pR4).trans
+    (by norm_num)
 private def pQ2 : Poly := C (-2766800501095 / 4434234691449267:ℚ) + C (-2747 / 38445783:ℚ) * X
 private lemma pR2 :
     p2.resultant p3 8 7 =
@@ -186,12 +174,8 @@ private lemma pR2 :
         10^24 + 426388749719781513547967) * 10^24 + 606756048661041263935488) := by
   have h : p2 = C (120736144 / 4434234691449267:ℚ) * p4 + p3 * pQ2 := by
     apply Polynomial.funext; intro x; norm_num [p2,p3,pQ2,p4,eval_ofNat]; ring
-  have qd0 : pQ2.natDegree≤1 := by unfold pQ2; compute_degree
-  have qd : pQ2.natDegree + 7≤8 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p3Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 8 = 6 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p4Deg),
-    p3Lead,Polynomial.resultant_comm p4 p3 6 7,pR3]; norm_num
+  exact (resultant_step 6 h (by unfold pQ2; compute_degree) p3Deg p4Deg p3Lead pR3).trans
+    (by norm_num)
 private def pQ1 : Poly := C (852093 / 7546009:ℚ) + C (-80 / 8241:ℚ) * X
 private lemma pR1 :
     p1.resultant p2 9 8 =
@@ -199,24 +183,16 @@ private lemma pR1 :
         10^24 + 96852480000000000000000) := by
   have h : p1 = C (1600 / 22638027:ℚ) * p3 + p2 * pQ1 := by
     apply Polynomial.funext; intro x; norm_num [p1,p2,pQ1,p3,eval_ofNat]; ring
-  have qd0 : pQ1.natDegree≤1 := by unfold pQ1; compute_degree
-  have qd : pQ1.natDegree + 8≤9 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p2Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 9 = 7 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p3Deg),
-    p2Lead,Polynomial.resultant_comm p3 p2 7 8,pR2]; norm_num
+  exact (resultant_step 7 h (by unfold pQ1; compute_degree) p2Deg p3Deg p2Lead pR2).trans
+    (by norm_num)
 private def pQ0 : Poly := C (-13 / 800:ℚ) + C (1 / 10:ℚ) * X
 private lemma pR0 :
     p0.resultant p1 10 9 =
       ((342838796 * 10^24 + 239649592705483521520968) * 10^24 + 59672218302415921741824) := by
   have h : p0 = C (1 / 800:ℚ) * p2 + p1 * pQ0 := by
     apply Polynomial.funext; intro x; norm_num [p0,p1,pQ0,p2,eval_ofNat]; ring
-  have qd0 : pQ0.natDegree≤1 := by unfold pQ0; compute_degree
-  have qd : pQ0.natDegree + 9≤10 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq p1Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 10 = 8 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq p2Deg),
-    p1Lead,Polynomial.resultant_comm p2 p1 8 9,pR1]; norm_num
+  exact (resultant_step 8 h (by unfold pQ0; compute_degree) p1Deg p2Deg p1Lead pR1).trans
+    (by norm_num)
 private lemma pDer : p0.derivative = p1 := by
   simp [p0,p1,derivative_add,derivative_mul,derivative_pow,derivative_ofNat,map_ofNat]; ring
 private lemma pDisc : p0.discr = (-((42854849 * 10^24 + 529956199088185440190121) * 10^24 +
@@ -225,12 +201,6 @@ private lemma pDisc : p0.discr = (-((42854849 * 10^24 + 529956199088185440190121
   have h := Polynomial.resultant_deriv pos
   rw [p0Deg,pDer,show 10 - 1 = 9 by decide,pR0,Polynomial.leadingCoeff,p0Deg,p0Lead] at h
   norm_num at h ⊢; linarith
-private lemma pSep : p0.Separable := by
-  change IsCoprime p0 p0.derivative
-  by_contra h; have z := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl (fun e => by
-      have h := p0Deg; rw [e] at h; simp at h),h⟩
-  change p0.resultant p0.derivative p0.natDegree p0.derivative.natDegree = 0 at z
-  rw [p0Deg,pDer,p1Deg,pR0] at z; norm_num at z
 private def g0 : Poly :=
   4096 + 18224 * X^2 + 28840 * X^4 + 19883 * X^6 + 6646 * X^8 + 733 * X^10 + (-220) * X^12 +
     (-331) * X^14 + (-42) * X^16 + (-13) * X^18 + 8 * X^20
@@ -360,24 +330,16 @@ private lemma gR18 :
       932563041565 := by
   have h : g18 = C 932563041565 * g20 + g19 * gQ18 := by
     apply Polynomial.funext; intro x; norm_num [g18,g19,gQ18,g20,eval_ofNat]; ring
-  have qd0 : gQ18.natDegree≤1 := by unfold gQ18; compute_degree
-  have qd : gQ18.natDegree + 1≤2 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g19Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 2 = 0 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g20Deg),
-    g19Lead,Polynomial.resultant_comm g20 g19 0 1,gR19]; norm_num
+  exact (resultant_step 0 h (by unfold gQ18; compute_degree) g19Deg g20Deg g19Lead gR19).trans
+    (by norm_num)
 private def gQ17 : Poly := C (932563041565 / 1623012163551:ℚ) * X
 private lemma gR17 :
     g17.resultant g18 3 2 =
       ((993930019 * 10^24 + 662231569886071646891837) * 10^24 + 720099234528192192040960) := by
   have h : g17 = C (32646663582627596936128 / 1623012163551:ℚ) * g19 + g18 * gQ17 := by
     apply Polynomial.funext; intro x; norm_num [g17,g18,gQ17,g19,eval_ofNat]; ring
-  have qd0 : gQ17.natDegree≤1 := by unfold gQ17; compute_degree
-  have qd : gQ17.natDegree + 2≤3 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g18Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 3 = 1 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g19Deg),
-    g18Lead,Polynomial.resultant_comm g19 g18 1 2,gR18]; norm_num
+  exact (resultant_step 1 h (by unfold gQ17; compute_degree) g18Deg g19Deg g18Lead gR18).trans
+    (by norm_num)
 private def gQ16 : Poly := C (48082205531016703 / 932563041565:ℚ) * X
 private lemma gR16 :
     g16.resultant g17 4 3 =
@@ -385,12 +347,8 @@ private lemma gR16 :
         658404352846080911013393) * 10^24 + 243049152303012084740096) := by
   have h : g16 = C (22392865635390839 / 932563041565:ℚ) * g18 + g17 * gQ16 := by
     apply Polynomial.funext; intro x; norm_num [g16,g17,gQ16,g18,eval_ofNat]; ring
-  have qd0 : gQ16.natDegree≤1 := by unfold gQ16; compute_degree
-  have qd : gQ16.natDegree + 3≤4 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g17Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 4 = 2 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g18Deg),
-    g17Lead,Polynomial.resultant_comm g18 g17 2 3,gR17]; norm_num
+  exact (resultant_step 2 h (by unfold gQ16; compute_degree) g17Deg g18Deg g17Lead gR17).trans
+    (by norm_num)
 private def gQ15 : Poly := C (-22392865635390839 / 48082205531016703:ℚ) * X
 private lemma gR15 :
     g15.resultant g16 5 4 =
@@ -399,12 +357,8 @@ private lemma gR15 :
           236609155954169594523338) * 10^24 + 72660651723142677397504) := by
   have h : g15 = C (100440111123942606848 / 48082205531016703:ℚ) * g17 + g16 * gQ15 := by
     apply Polynomial.funext; intro x; norm_num [g15,g16,gQ15,g17,eval_ofNat]; ring
-  have qd0 : gQ15.natDegree≤1 := by unfold gQ15; compute_degree
-  have qd : gQ15.natDegree + 4≤5 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g16Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 5 = 3 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g17Deg),
-    g16Lead,Polynomial.resultant_comm g17 g16 3 4,gR16]; norm_num
+  exact (resultant_step 3 h (by unfold gQ15; compute_degree) g16Deg g17Deg g16Lead gR16).trans
+    (by norm_num)
 private def gQ14 : Poly := C (-49043023009737601 / 22392865635390839:ℚ) * X
 private lemma gR14 :
     g14.resultant g15 6 5 =
@@ -414,12 +368,8 @@ private lemma gR14 :
             906289191412081646944015) * 10^24 + 30433699575158131392512) := by
   have h : g14 = C (85953112804612827 / 22392865635390839:ℚ) * g16 + g15 * gQ14 := by
     apply Polynomial.funext; intro x; norm_num [g14,g15,gQ14,g16,eval_ofNat]; ring
-  have qd0 : gQ14.natDegree≤1 := by unfold gQ14; compute_degree
-  have qd : gQ14.natDegree + 5≤6 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g15Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 6 = 4 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g16Deg),
-    g15Lead,Polynomial.resultant_comm g16 g15 4 5,gR15]; norm_num
+  exact (resultant_step 4 h (by unfold gQ14; compute_degree) g15Deg g16Deg g15Lead gR15).trans
+    (by norm_num)
 private def gQ13 : Poly := C (85953112804612827 / 49043023009737601:ℚ) * X
 private lemma gR13 :
     g13.resultant g14 7 6 =
@@ -430,12 +380,8 @@ private lemma gR13 :
             301956962492207488565248) := by
   have h : g13 = C (394879734777622672 / 49043023009737601:ℚ) * g15 + g14 * gQ13 := by
     apply Polynomial.funext; intro x; norm_num [g13,g14,gQ13,g15,eval_ofNat]; ring
-  have qd0 : gQ13.natDegree≤1 := by unfold gQ13; compute_degree
-  have qd : gQ13.natDegree + 6≤7 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g14Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 7 = 5 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g15Deg),
-    g14Lead,Polynomial.resultant_comm g15 g14 5 6,gR14]; norm_num
+  exact (resultant_step 5 h (by unfold gQ13; compute_degree) g14Deg g15Deg g14Lead gR14).trans
+    (by norm_num)
 private def gQ12 : Poly := C (-24679983423601417 / 85953112804612827:ℚ) * X
 private lemma gR12 :
     g12.resultant g13 8 7 =
@@ -446,12 +392,8 @@ private lemma gR12 :
             606869624332809654381223) * 10^24 + 27015445933520842653696) := by
   have h : g12 = C (21806850203783644 / 85953112804612827:ℚ) * g14 + g13 * gQ12 := by
     apply Polynomial.funext; intro x; norm_num [g12,g13,gQ12,g14,eval_ofNat]; ring
-  have qd0 : gQ12.natDegree≤1 := by unfold gQ12; compute_degree
-  have qd : gQ12.natDegree + 7≤8 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g13Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 8 = 6 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g14Deg),
-    g13Lead,Polynomial.resultant_comm g14 g13 6 7,gR13]; norm_num
+  exact (resultant_step 6 h (by unfold gQ12; compute_degree) g13Deg g14Deg g13Lead gR13).trans
+    (by norm_num)
 private def gQ11 : Poly := C (5451712550945911 / 24679983423601417:ℚ) * X
 private lemma gR11 :
     g11.resultant g12 9 8 =
@@ -463,12 +405,8 @@ private lemma gR11 :
             916207926556583511167549) * 10^24 + 83207836644936635121664) := by
   have h : g11 = C (9323435537903484 / 24679983423601417:ℚ) * g13 + g12 * gQ11 := by
     apply Polynomial.funext; intro x; norm_num [g11,g12,gQ11,g13,eval_ofNat]; ring
-  have qd0 : gQ11.natDegree≤1 := by unfold gQ11; compute_degree
-  have qd : gQ11.natDegree + 8≤9 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g12Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 9 = 7 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g13Deg),
-    g12Lead,Polynomial.resultant_comm g13 g12 7 8,gR12]; norm_num
+  exact (resultant_step 7 h (by unfold gQ11; compute_degree) g12Deg g13Deg g12Lead gR12).trans
+    (by norm_num)
 private def gQ10 : Poly := C (2330858884475871 / 5451712550945911:ℚ) * X
 private lemma gR10 :
     g10.resultant g11 10 9 =
@@ -481,12 +419,8 @@ private lemma gR10 :
             597977061263209201139712) := by
   have h : g10 = C (1183901528889643 / 5451712550945911:ℚ) * g12 + g11 * gQ10 := by
     apply Polynomial.funext; intro x; norm_num [g10,g11,gQ10,g12,eval_ofNat]; ring
-  have qd0 : gQ10.natDegree≤1 := by unfold gQ10; compute_degree
-  have qd : gQ10.natDegree + 9≤10 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g11Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 10 = 8 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g12Deg),
-    g11Lead,Polynomial.resultant_comm g12 g11 8 9,gR11]; norm_num
+  exact (resultant_step 8 h (by unfold gQ10; compute_degree) g11Deg g12Deg g11Lead gR11).trans
+    (by norm_num)
 private def gQ9 : Poly := C (-31997338618639 / 2330858884475871:ℚ) * X
 private lemma gR9 :
     g9.resultant g10 11 10 =
@@ -499,12 +433,8 @@ private lemma gR9 :
             318137546494821628116992) := by
   have h : g9 = C (18731380601476 / 2330858884475871:ℚ) * g11 + g10 * gQ9 := by
     apply Polynomial.funext; intro x; norm_num [g9,g10,gQ9,g11,eval_ofNat]; ring
-  have qd0 : gQ9.natDegree≤1 := by unfold gQ9; compute_degree
-  have qd : gQ9.natDegree + 10≤11 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g10Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 11 = 9 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g11Deg),
-    g10Lead,Polynomial.resultant_comm g11 g10 9 10,gR10]; norm_num
+  exact (resultant_step 9 h (by unfold gQ9; compute_degree) g10Deg g11Deg g10Lead gR10).trans
+    (by norm_num)
 private def gQ8 : Poly := C (1682187092851 / 31997338618639:ℚ) * X
 private lemma gR8 :
     g8.resultant g9 12 11 =
@@ -517,12 +447,8 @@ private lemma gR8 :
             825786905463408811835392) := by
   have h : g8 = C (86604399984 / 31997338618639:ℚ) * g10 + g9 * gQ8 := by
     apply Polynomial.funext; intro x; norm_num [g8,g9,gQ8,g10,eval_ofNat]; ring
-  have qd0 : gQ8.natDegree≤1 := by unfold gQ8; compute_degree
-  have qd : gQ8.natDegree + 11≤12 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g9Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 12 = 10 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _
-    (le_of_eq g10Deg),g9Lead,Polynomial.resultant_comm g10 g9 10 11,gR9]; norm_num
+  exact (resultant_step 10 h (by unfold gQ8; compute_degree) g9Deg g10Deg g9Lead gR9).trans
+    (by norm_num)
 private def gQ7 : Poly := C (1804258333 / 45464516023:ℚ) * X
 private lemma gR7 :
     g7.resultant g8 13 12 =
@@ -535,12 +461,8 @@ private lemma gR7 :
             394954605283676576555137) * 10^24 + 743719768413791229837312) := by
   have h : g7 = C (1302876291 / 45464516023:ℚ) * g9 + g8 * gQ7 := by
     apply Polynomial.funext; intro x; norm_num [g7,g8,gQ7,g9,eval_ofNat]; ring
-  have qd0 : gQ7.natDegree≤1 := by unfold gQ7; compute_degree
-  have qd : gQ7.natDegree + 12≤13 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g8Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 13 = 11 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g9Deg),
-    g8Lead,Polynomial.resultant_comm g9 g8 11 12,gR8]; norm_num
+  exact (resultant_step 11 h (by unfold gQ7; compute_degree) g8Deg g9Deg g8Lead gR8).trans
+    (by norm_num)
 private def gQ6 : Poly := C (-434292097 / 66757558321:ℚ) * X
 private lemma gR6 :
     g6.resultant g7 14 13 =
@@ -553,12 +475,8 @@ private lemma gR6 :
             441567244252811483938816) := by
   have h : g6 = C (102522088 / 66757558321:ℚ) * g8 + g7 * gQ6 := by
     apply Polynomial.funext; intro x; norm_num [g6,g7,gQ6,g8,eval_ofNat]; ring
-  have qd0 : gQ6.natDegree≤1 := by unfold gQ6; compute_degree
-  have qd : gQ6.natDegree + 13≤14 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g7Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 14 = 12 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g8Deg),
-    g7Lead,Polynomial.resultant_comm g8 g7 12 13,gR7]; norm_num
+  exact (resultant_step 12 h (by unfold gQ6; compute_degree) g7Deg g8Deg g7Lead gR7).trans
+    (by norm_num)
 private def gQ5 : Poly := C (115337349 / 434292097:ℚ) * X
 private lemma gR5 :
     g5.resultant g6 15 14 =
@@ -570,12 +488,8 @@ private lemma gR5 :
             826004431265474327609344) := by
   have h : g5 = C (8828 / 434292097:ℚ) * g7 + g6 * gQ5 := by
     apply Polynomial.funext; intro x; norm_num [g5,g6,gQ5,g7,eval_ofNat]; ring
-  have qd0 : gQ5.natDegree≤1 := by unfold gQ5; compute_degree
-  have qd : gQ5.natDegree + 14≤15 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g6Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 15 = 13 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g7Deg),
-    g6Lead,Polynomial.resultant_comm g7 g6 13 14,gR6]; norm_num
+  exact (resultant_step 13 h (by unfold gQ5; compute_degree) g6Deg g7Deg g6Lead gR6).trans
+    (by norm_num)
 private def gQ4 : Poly := C (-2207 / 12815261:ℚ) * X
 private lemma gR4 :
     g4.resultant g5 16 15 =
@@ -586,12 +500,8 @@ private lemma gR4 :
             37119560421747990724608) := by
   have h : g4 = C (10988 / 12815261:ℚ) * g6 + g5 * gQ4 := by
     apply Polynomial.funext; intro x; norm_num [g4,g5,gQ4,g6,eval_ofNat]; ring
-  have qd0 : gQ4.natDegree≤1 := by unfold gQ4; compute_degree
-  have qd : gQ4.natDegree + 15≤16 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g5Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 16 = 14 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g6Deg),
-    g5Lead,Polynomial.resultant_comm g6 g5 14 15,gR5]; norm_num
+  exact (resultant_step 14 h (by unfold gQ4; compute_degree) g5Deg g6Deg g5Lead gR5).trans
+    (by norm_num)
 private def gQ3 : Poly := C (-2747 / 6621:ℚ) * X
 private lemma gR3 :
     g3.resultant g4 17 16 =
@@ -601,12 +511,8 @@ private lemma gR3 :
             333303220065615423342932) * 10^24 + 775159920574649799278592) := by
   have h : g3 = C (13 / 6621:ℚ) * g5 + g4 * gQ3 := by
     apply Polynomial.funext; intro x; norm_num [g3,g4,gQ3,g5,eval_ofNat]; ring
-  have qd0 : gQ3.natDegree≤1 := by unfold gQ3; compute_degree
-  have qd : gQ3.natDegree + 16≤17 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g4Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 17 = 15 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g5Deg),
-    g4Lead,Polynomial.resultant_comm g5 g4 15 16,gR4]; norm_num
+  exact (resultant_step 15 h (by unfold gQ3; compute_degree) g4Deg g5Deg g4Lead gR4).trans
+    (by norm_num)
 private def gQ2 : Poly := C (13 / 8241:ℚ) * X
 private lemma gR2 :
     g2.resultant g3 18 17 =
@@ -615,12 +521,8 @@ private lemma gR2 :
           190801452854528522402809) * 10^24 + 669222400000000000000000) := by
   have h : g2 = C (20 / 8241:ℚ) * g4 + g3 * gQ2 := by
     apply Polynomial.funext; intro x; norm_num [g2,g3,gQ2,g4,eval_ofNat]; ring
-  have qd0 : gQ2.natDegree≤1 := by unfold gQ2; compute_degree
-  have qd : gQ2.natDegree + 17≤18 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g3Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 18 = 16 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g4Deg),
-    g3Lead,Polynomial.resultant_comm g4 g3 16 17,gR3]; norm_num
+  exact (resultant_step 16 h (by unfold gQ2; compute_degree) g3Deg g4Deg g3Lead gR3).trans
+    (by norm_num)
 private def gQ1 : Poly := C (-160 / 13:ℚ) * X
 private lemma gR1 :
     g1.resultant g2 19 18 =
@@ -629,12 +531,8 @@ private lemma gR1 :
           413931151068921779826365) * 10^24 + 929881600000000000000000) := by
   have h : g1 = C (2 / 13:ℚ) * g3 + g2 * gQ1 := by
     apply Polynomial.funext; intro x; norm_num [g1,g2,gQ1,g3,eval_ofNat]; ring
-  have qd0 : gQ1.natDegree≤1 := by unfold gQ1; compute_degree
-  have qd : gQ1.natDegree + 18≤19 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g2Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 19 = 17 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g3Deg),
-    g2Lead,Polynomial.resultant_comm g3 g2 17 18,gR2]; norm_num
+  exact (resultant_step 17 h (by unfold gQ1; compute_degree) g2Deg g3Deg g2Lead gR2).trans
+    (by norm_num)
 private def gQ0 : Poly := C (1 / 20:ℚ) * X
 private lemma gR0 :
     g0.resultant g1 20 19 =
@@ -643,12 +541,8 @@ private lemma gR0 :
           736439756355496780496896) := by
   have h : g0 = C (1 / 10:ℚ) * g2 + g1 * gQ0 := by
     apply Polynomial.funext; intro x; norm_num [g0,g1,gQ0,g2,eval_ofNat]; ring
-  have qd0 : gQ0.natDegree≤1 := by unfold gQ0; compute_degree
-  have qd : gQ0.natDegree + 19≤20 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq g1Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 20 = 18 + 2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq g2Deg),
-    g1Lead,Polynomial.resultant_comm g2 g1 18 19,gR1]; norm_num
+  exact (resultant_step 18 h (by unfold gQ0; compute_degree) g1Deg g2Deg g1Lead gR1).trans
+    (by norm_num)
 private lemma gDer : g0.derivative = g1 := by
   simp [g0,g1,derivative_add,derivative_mul,derivative_pow,derivative_ofNat,map_ofNat]; ring
 private lemma gDisc : g0.discr = (((((63 * 10^24 + 102969589017460882008357) * 10^24 +
@@ -673,47 +567,28 @@ private lemma interval (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (one : a + b = 
     0<P (1 + a) ∧
     0<P (2 + a) ∧
     0<P (3 + a) := by
+  have bq : b = 1 - a := by linarith
   have e0 : P (0 + a) = 4096 * b^10 + 59184 * a^1 * b^9 + 377176 * a^2 * b^8 + 1398187 * a^3
     * b^7 + 3344323 * a^4 * b^6 + 5401608 * a^5 * b^5 + 5974224 * a^6 * b^4 + 4472320 * a^7 *
       b^3 + 2170112 * a^8 * b^2 + 616448 * a^9 * b^1 + 77824 * a^10 := by
-    have bq : b = 1 - a := by linarith
     rw [bq]; unfold P; ring
-  have pos0 : 0<P (0 + a) := by
-    rw [e0]; rcases lt_or_eq_of_le ha with h|h
-    · positivity
-    · have h1 : b = 1 := by linarith
-      rw [←h,h1]; norm_num
   have e1 : P (1 + a) = 77824 * b^10 + 940032 * a^1 * b^9 + 5082368 * a^2 * b^8 + 16192000 *
     a^3 * b^7 + 33649872 * a^4 * b^6 + 47637944 * a^5 * b^5 + 46493747 * a^6 * b^4 + 30861613
       * a^7 * b^3 + 13318686 * a^8 * b^2 + 3369996 * a^9 * b^1 + 379096 * a^10 := by
-    have bq : b = 1 - a := by linarith
     rw [bq]; unfold P; ring
-  have pos1 : 0<P (1 + a) := by
-    rw [e1]; rcases lt_or_eq_of_le ha with h|h
-    · positivity
-    · have h1 : b = 1 := by linarith
-      rw [←h,h1]; norm_num
   have e2 : P (2 + a) = 379096 * b^10 + 4211924 * a^1 * b^9 + 20896038 * a^2 * b^8 + 60890099
     * a^3 * b^7 + 115249245 * a^4 * b^6 + 147801064 * a^5 * b^5 + 129798300 * a^6 * b^4 +
       76886832 * a^7 * b^3 + 29316784 * a^8 * b^2 + 6477824 * a^9 * b^1 + 628288 * a^10 := by
-    have bq : b = 1 - a := by linarith
     rw [bq]; unfold P; ring
-  have pos2 : 0<P (2 + a) := by
-    rw [e2]; rcases lt_or_eq_of_le ha with h|h
-    · positivity
-    · have h1 : b = 1 := by linarith
-      rw [←h,h1]; norm_num
   have e3 : P (3 + a) = 628288 * b^10 + 6087936 * a^1 * b^9 + 25807792 * a^2 * b^8 + 62531536
     * a^3 * b^7 + 94812412 * a^4 * b^6 + 92425128 * a^5 * b^5 + 57226077 * a^6 * b^4 +
       21562165 * a^7 * b^3 + 4834796 * a^8 * b^2 + 869504 * a^9 * b^1 + 166912 * a^10 := by
-    have bq : b = 1 - a := by linarith
     rw [bq]; unfold P; ring
-  have pos3 : 0<P (3 + a) := by
-    rw [e3]; rcases lt_or_eq_of_le ha with h|h
-    · positivity
-    · have h1 : b = 1 := by linarith
-      rw [←h,h1]; norm_num
-  exact ⟨pos0,pos1,pos2,pos3⟩
+  rw [e0,e1,e2,e3]
+  rcases ha.eq_or_lt with h|h
+  · have h1 : b = 1 := by linarith
+    rw [←h,h1]; norm_num
+  · refine ⟨?_,?_,?_,?_⟩ <;> positivity
 private lemma positive (u : ℝ) (h : 0 ≤ u) : 0<P u := by
   by_cases a : u≤1
   · simpa using (interval u (1 - u) h (by linarith) (by ring)).1
@@ -855,12 +730,11 @@ private lemma span (gen x : K) (a b : Base) (h : j a + j b * gen = x) :
   let L := IntermediateField.adjoin Base ({gen}:Set K); have m (k : Base) : j k∈L :=
     L.algebraMap_mem k
   rw [←h]; exact L.add_mem (m _) (L.mul_mem (m _) (IntermediateField.mem_adjoin_simple_self _ _))
-private lemma negZero {x : Base} (h : -x = x) : x = 0 := by linear_combination -h / 2
 private lemma fixedR (x : K) : flip false true x = x ↔ x∈IntermediateField.adjoin Base {rGen} := by
   constructor
   · intro h; have p := congrArg (fun v : K => v.im.re) h
     have q := congrArg (fun v : K => v.im.im) h
-    have a := negZero (x:=x.im.re) p; have b := negZero (x:=x.im.im) q
+    have a := (neg_eq_self (a:=x.im.re)).mp p; have b := (neg_eq_self (a:=x.im.im)).mp q
     apply span rGen x x.re.re x.re.im; conv_rhs => rw [←coords x]
     simp only [jr,rr,mult,plus]; apply same4 <;> simp_all
   · exact thin _ _ (by change act _ _ _ = _; simp only [rr,action]; apply same4 <;> simp [scale]) _
@@ -868,7 +742,7 @@ private lemma fixedS (x : K) : flip true false x = x ↔ x∈IntermediateField.a
   constructor
   · intro h; have p := congrArg (fun v : K => v.re.im) h
     have q := congrArg (fun v : K => v.im.im) h
-    have a := negZero (x:=x.re.im) p; have b := negZero (x:=x.im.im) q
+    have a := (neg_eq_self (a:=x.re.im)).mp p; have b := (neg_eq_self (a:=x.im.im)).mp q
     apply span sGen x x.re.re x.im.re; conv_rhs => rw [←coords x]
     simp only [jr,ss,mult,plus]; apply same4 <;> simp_all
   · exact thin _ _ (by change act _ _ _ = _; simp only [ss,action]; apply same4 <;> simp [scale]) _
@@ -877,7 +751,7 @@ private lemma fixedRS (x : K) : flip true true x = x ↔ x∈IntermediateField.a
   constructor
   · intro h; have p := congrArg (fun v : K => v.re.im) h
     have q := congrArg (fun v : K => v.im.re) h
-    have a := negZero (x:=x.re.im) p; have b := negZero (x:=x.im.re) q
+    have a := (neg_eq_self (a:=x.re.im)).mp p; have b := (neg_eq_self (a:=x.im.re)).mp q
     apply span (rGen * sGen) x x.re.re x.im.im; conv_rhs => rw [←coords x]
     simp only [jr,rr,ss,mult,plus]; apply same4 <;> simp_all
   · exact thin _ _ (by change act _ _ _ = _; simp only [rr,ss,mult,action]; apply same4 <;>
