@@ -119,17 +119,21 @@ private theorem posSemidef_diagonal_residual {Plot Environment : Type*} [Decidab
   intro i
   exact NNReal.coe_nonneg _
 
+/-- A row of the design selects the two parent entries and the pair entry. -/
+private theorem sum_hybridDesign_mul {F D : Type*} [finF : Fintype F] [finD : Fintype D]
+    [decF : DecidableEq F] [decD : DecidableEq D] (h : F × D) (x : GeneticEffect F D → ℝ) :
+    ∑ e, hybridDesign h e * x e = x (.inl h.1) + x (.inr (.inl h.2)) + x (.inr (.inr h)) := by
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [hybridDesign_apply_inl, hybridDesign_apply_inr_inl, hybridDesign_apply_inr_inr,
+    ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq, add_assoc]
+
 /-- A hybrid value is the sum of its parents' GCA and its pair SCA. -/
 private theorem hybridValue_apply {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
     [DecidableEq D] (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (h : F × D) (ω : Ω) :
     hybridValue γ h ω = (γ ω).ofLp (.inl h.1) + (γ ω).ofLp (.inr (.inl h.2)) +
       (γ ω).ofLp (.inr (.inr h)) := by
-  have hsum : hybridValue γ h ω = ∑ e, hybridDesign h e * (γ ω).ofLp e := by
-    simp only [hybridValue, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec,
-      dotProduct]
-  rw [hsum, Fintype.sum_sum_type, Fintype.sum_sum_type]
-  simp only [hybridDesign_apply_inl, hybridDesign_apply_inr_inl, hybridDesign_apply_inr_inr,
-    ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq, add_assoc]
+  simp only [hybridValue, Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+  exact sum_hybridDesign_mul h (γ ω).ofLp
 
 /-- The law of hybrid values is the linear image of the Gaussian random effects. -/
 private theorem map_hybridResponse {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
@@ -148,6 +152,16 @@ private theorem map_hybridResponse {F D Ω : Type*} [Fintype F] [DecidableEq F] 
   rw [hcomp, ← Measure.map_map hmeas hγ, hγlaw,
     MetaMathlibExt.map_toEuclideanLin_multivariateGaussian _ _ hG, map_zero]
 
+/-- A Gaussian vector's coordinate covariances are the entries of its covariance matrix. -/
+private theorem cov_coord_gaussian {ι Ω : Type*} [fin : Fintype ι] [dec : DecidableEq ι]
+    [meas : MeasurableSpace Ω] {P : Measure Ω} {V : Ω → EuclideanSpace ℝ ι}
+    {μ : EuclideanSpace ℝ ι} {G : Matrix ι ι ℝ} (hG : G.PosSemidef) (hV : Measurable V)
+    (hlaw : P.map V = multivariateGaussian μ G) (i j : ι) :
+    cov[fun ω => (V ω).ofLp i, fun ω => (V ω).ofLp j; P] = G i j := by
+  have h : HasLaw V (multivariateGaussian μ G) P := ⟨hV.aemeasurable, hlaw⟩
+  exact (h.covariance_fun_comp (f := fun x => x i) (g := fun x => x j)
+    (by fun_prop) (by fun_prop)).trans (covariance_eval_multivariateGaussian hG i j)
+
 /-- Hybrid-value covariance is the zero-residual `phenCov` instance `hybridCovariance`. -/
 private theorem cov_hybridValue {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
     [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
@@ -160,37 +174,14 @@ private theorem cov_hybridValue {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fi
   have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
   have hW : Measurable (fun ω => toEuclideanLin hybridDesign (γ ω)) :=
     (MetaMathlibExt.continuous_toEuclideanLin _).measurable.comp hγ
-  have hci : Measurable (fun x : EuclideanSpace ℝ (F × D) => x.ofLp h) := by
-    rw [← EuclideanSpace.coe_proj]
-    exact (EuclideanSpace.proj _).continuous.measurable
-  have hcj : Measurable (fun x : EuclideanSpace ℝ (F × D) => x.ofLp m) := by
-    rw [← EuclideanSpace.coe_proj]
-    exact (EuclideanSpace.proj _).continuous.measurable
   have hmap := map_hybridResponse P σF2 σD2 σS2 γ hγ hγlaw
   have hZG : (hybridDesign (F := F) (D := D) *
       diagonal (effectVariance (F := F) (D := D) σF2 σD2 σS2) *
       (hybridDesign (F := F) (D := D))ᵀ).PosSemidef := by
     have h := hG.mul_mul_conjTranspose_same hybridDesign
     simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
-  have hcov : cov[fun ω => hybridValue γ h ω, fun ω => hybridValue γ m ω; P] =
-      cov[fun x : EuclideanSpace ℝ (F × D) => x.ofLp h,
-        fun x : EuclideanSpace ℝ (F × D) => x.ofLp m;
-        P.map (fun ω => toEuclideanLin hybridDesign (γ ω))] :=
-    (covariance_map_fun hci.aestronglyMeasurable hcj.aestronglyMeasurable
-      hW.aemeasurable).symm
-  rw [hcov, hmap]
-  have h2 : cov[fun x : EuclideanSpace ℝ (F × D) => x.ofLp h,
-      fun x : EuclideanSpace ℝ (F × D) => x.ofLp m;
-      multivariateGaussian 0
-        (hybridDesign (F := F) (D := D) *
-          diagonal (effectVariance (F := F) (D := D) σF2 σD2 σS2) *
-          (hybridDesign (F := F) (D := D))ᵀ)] =
-      (hybridDesign (F := F) (D := D) *
-        diagonal (effectVariance (F := F) (D := D) σF2 σD2 σS2) *
-        (hybridDesign (F := F) (D := D))ᵀ) h m :=
-    covariance_eval_multivariateGaussian hZG h m
-  rw [h2]
-  simp only [hybridCovariance, phenCov, Matrix.add_apply, Matrix.zero_apply, add_zero]
+  simpa only [hybridValue, hybridCovariance, phenCov, add_zero] using
+    cov_coord_gaussian hZG hW hmap h m
 
 /-- `hybridCovariance` is the sum of variance components for shared indices. -/
 private theorem hybridCovariance_apply {F D : Type*} [Fintype F] [DecidableEq F] [Fintype D]
@@ -198,82 +189,41 @@ private theorem hybridCovariance_apply {F D : Type*} [Fintype F] [DecidableEq F]
     hybridCovariance σF2 σD2 σS2 h m =
       (if h.1 = m.1 then (σF2 : ℝ) else 0) + (if h.2 = m.2 then (σD2 : ℝ) else 0) +
         (if h.1 = m.1 ∧ h.2 = m.2 then (σS2 : ℝ) else 0) := by
-  have hZG : ∀ (h : F × D) (e : GeneticEffect F D),
-      (hybridDesign (F := F) (D := D) *
-        diagonal (effectVariance (F := F) (D := D) σF2 σD2 σS2)) h e =
-      hybridDesign h e * effectVariance σF2 σD2 σS2 e := by
-    intro h e
-    simp only [Matrix.mul_apply, Matrix.diagonal_apply, mul_ite, mul_zero, Fintype.sum_ite_eq']
   have hsum : hybridCovariance σF2 σD2 σS2 h m =
       ∑ e, hybridDesign m e * (hybridDesign h e * effectVariance σF2 σD2 σS2 e) := by
-    simp only [hybridCovariance, phenCov, Matrix.add_apply, Matrix.zero_apply, add_zero,
-      Matrix.mul_apply, Matrix.transpose_apply, hZG]
+    rw [hybridCovariance, phenCov, add_zero, Matrix.mul_apply]
     apply Finset.sum_congr rfl
     intro e _
-    ring
-  rw [hsum, Fintype.sum_sum_type, Fintype.sum_sum_type]
+    rw [Matrix.mul_diagonal, Matrix.transpose_apply, mul_comm]
+  rw [hsum, sum_hybridDesign_mul m (fun e => hybridDesign h e * effectVariance σF2 σD2 σS2 e)]
   simp only [effectVariance_apply_inl, effectVariance_apply_inr_inl, effectVariance_apply_inr_inr,
     hybridDesign_apply_inl, hybridDesign_apply_inr_inl, hybridDesign_apply_inr_inr, ite_mul,
-    one_mul, zero_mul, Fintype.sum_ite_eq, add_assoc]
-  simp only [Prod.ext_iff]
+    one_mul, zero_mul, Prod.ext_iff]
 
-/-- A coordinate of a centred Gaussian vector is a centred real Gaussian. -/
-private theorem map_coord_gaussian {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace Ω]
-    (P : Measure Ω) (V : Ω → EuclideanSpace ℝ ι) (G : Matrix ι ι ℝ)
-    (hG : G.PosSemidef) (hV : Measurable V)
-    (hlaw : P.map V = multivariateGaussian 0 G) (g : ι) :
-    P.map (fun ω => (V ω).ofLp g) = gaussianReal 0 (G g g).toNNReal := by
-  have hme : Measurable (fun x : EuclideanSpace ℝ ι => x.ofLp g) := by
-    rw [← EuclideanSpace.coe_proj]
-    exact (EuclideanSpace.proj _).continuous.measurable
-  have hmp : MeasurePreserving (fun x : EuclideanSpace ℝ ι => x.ofLp g) (P.map V)
-      (gaussianReal 0 (G g g).toNNReal) := by
-    rw [hlaw]
-    exact measurePreserving_eval_multivariateGaussian hG
-  have h2 := hmp.map_eq
-  rw [Measure.map_map hme hV] at h2
-  exact h2
+/-- Each coordinate of a centred diagonal Gaussian has the variance at its index. -/
+private theorem hasLaw_diagonal_coord {ι Ω : Type*} [fin : Fintype ι] [dec : DecidableEq ι]
+    [meas : MeasurableSpace Ω] {P : Measure Ω} {V : Ω → EuclideanSpace ℝ ι} {v : ι → ℝ}
+    (hG : (diagonal v).PosSemidef) (hV : Measurable V)
+    (hlaw : P.map V = multivariateGaussian 0 (diagonal v)) (i : ι) (σ2 : NNReal)
+    (hi : v i = σ2) : HasLaw (fun ω => (V ω).ofLp i) (gaussianReal 0 σ2) P := by
+  have h : HasLaw V (multivariateGaussian 0 (diagonal v)) P := ⟨hV.aemeasurable, hlaw⟩
+  simpa [hi] using
+    (measurePreserving_eval_multivariateGaussian (i := i) hG).fun_comp_hasLaw h
 
-/-- F-parent GCA effects are centred Gaussian with variance `σF2`. -/
-private theorem map_uF {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
-    (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
-    (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
-    (k : F) : P.map (fun ω => (γ ω).ofLp (.inl k)) = gaussianReal 0 σF2 := by
-  have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
-  have h := map_coord_gaussian P γ _ hG hγ hγlaw (.inl k)
-  simpa [Matrix.diagonal_apply_eq, effectVariance_apply_inl, Real.toNNReal_coe] using h
-
-/-- D-parent GCA effects are centred Gaussian with variance `σD2`. -/
-private theorem map_uD {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
-    (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
-    (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
-    (k' : D) : P.map (fun ω => (γ ω).ofLp (.inr (.inl k'))) = gaussianReal 0 σD2 := by
-  have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
-  have h := map_coord_gaussian P γ _ hG hγ hγlaw (.inr (.inl k'))
-  simpa [Matrix.diagonal_apply_eq, effectVariance_apply_inr_inl, Real.toNNReal_coe] using h
-
-/-- Pair SCA effects are centred Gaussian with variance `σS2`. -/
-private theorem map_s {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
-    (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
-    (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
-    (h : F × D) : P.map (fun ω => (γ ω).ofLp (.inr (.inr h))) = gaussianReal 0 σS2 := by
-  have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
-  have h := map_coord_gaussian P γ _ hG hγ hγlaw (.inr (.inr h))
-  simpa [Matrix.diagonal_apply_eq, effectVariance_apply_inr_inr, Real.toNNReal_coe] using h
-
-/-- Plot residuals are centred Gaussian with environment-specific variance. -/
-private theorem map_resid {Plot Environment Ω : Type*} [Fintype Plot] [DecidableEq Plot]
-    [MeasurableSpace Ω] (P : Measure Ω) (σE2 : Environment → NNReal)
-    (environment : Plot → Environment) (ε : Ω → EuclideanSpace ℝ Plot) (hε : Measurable ε)
-    (hεlaw : P.map ε = multivariateGaussian 0 (diagonal (fun i => (σE2 (environment i) : ℝ))))
-    (i : Plot) :
-    P.map (fun ω => (ε ω).ofLp i) = gaussianReal 0 (σE2 (environment i)) := by
-  have hR := posSemidef_diagonal_residual σE2 environment
-  have h := map_coord_gaussian P ε _ hR hε hεlaw i
-  simpa [Matrix.diagonal_apply_eq, Real.toNNReal_coe] using h
+/-- The two parental effects and the pair effect have their respective Gaussian marginals. -/
+private theorem map_effects_gaussian {F D Ω : Type*} [finF : Fintype F] [finD : Fintype D]
+    [decF : DecidableEq F] [decD : DecidableEq D] [meas : MeasurableSpace Ω] {P : Measure Ω}
+    {σF2 σD2 σS2 : NNReal} {γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)}
+    (hG : (diagonal (effectVariance (F := F) (D := D) σF2 σD2 σS2)).PosSemidef)
+    (hγ : Measurable γ)
+    (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2))) :
+    (∀ k, P.map (fun ω => (γ ω).ofLp (.inl k)) = gaussianReal 0 σF2) ∧
+    (∀ k', P.map (fun ω => (γ ω).ofLp (.inr (.inl k'))) = gaussianReal 0 σD2) ∧
+    (∀ h, P.map (fun ω => (γ ω).ofLp (.inr (.inr h))) = gaussianReal 0 σS2) := by
+  have coord := hasLaw_diagonal_coord hG hγ hγlaw
+  exact ⟨fun k => (coord (.inl k) σF2 rfl).map_eq,
+    fun k' => (coord (.inr (.inl k')) σD2 rfl).map_eq,
+    fun h => (coord (.inr (.inr h)) σS2 rfl).map_eq⟩
 
 /-- Coordinates of independent diagonal Gaussian vectors are mutually independent. -/
 private theorem iIndepFun_diagonal_coords {G Plot Ω : Type*} [Fintype G] [DecidableEq G]
@@ -312,23 +262,6 @@ private theorem iIndepFun_diagonal_coords {G Plot Ω : Type*} [Fintype G] [Decid
     exact IsGaussian.hasGaussianLaw hVmeas.aemeasurable
   have hXG : HasGaussianLaw (fun ω (e : G ⊕ Plot) => (V ω).ofLp e) P :=
     hVG.map_equiv_fun (PiLp.continuousLinearEquiv 2 ℝ (fun _ : G ⊕ Plot => ℝ))
-  have hcovV : ∀ e e' : G ⊕ Plot,
-      cov[fun ω => (V ω).ofLp e, fun ω => (V ω).ofLp e'; P] =
-        fromBlocks (diagonal vγ) 0 0 (diagonal vε) e e' := by
-    intro e e'
-    have hci : Measurable (fun x : EuclideanSpace ℝ (G ⊕ Plot) => x.ofLp e) := by
-      rw [← EuclideanSpace.coe_proj]
-      exact (EuclideanSpace.proj _).continuous.measurable
-    have hcj : Measurable (fun x : EuclideanSpace ℝ (G ⊕ Plot) => x.ofLp e') := by
-      rw [← EuclideanSpace.coe_proj]
-      exact (EuclideanSpace.proj _).continuous.measurable
-    have h : cov[fun ω => (V ω).ofLp e, fun ω => (V ω).ofLp e'; P] =
-        cov[fun x : EuclideanSpace ℝ (G ⊕ Plot) => x.ofLp e,
-          fun x : EuclideanSpace ℝ (G ⊕ Plot) => x.ofLp e'; P.map V] :=
-      (covariance_map_fun hci.aestronglyMeasurable hcj.aestronglyMeasurable
-        hVmeas.aemeasurable).symm
-    rw [h, hVlaw]
-    exact covariance_eval_multivariateGaussian hVpsd e e'
   have hfam : Sum.elim (fun g ω => (γ ω).ofLp g) (fun i ω => (ε ω).ofLp i) =
       fun e ω => (V ω).ofLp e := by
     funext e ω
@@ -338,7 +271,7 @@ private theorem iIndepFun_diagonal_coords {G Plot Ω : Type*} [Fintype G] [Decid
   rw [hfam]
   refine HasGaussianLaw.iIndepFun_of_covariance_eq_zero (X := fun e ω => (V ω).ofLp e) hXG ?_
   intro e e' hee
-  rw [hcovV e e']
+  rw [cov_coord_gaussian hVpsd hVmeas hVlaw e e']
   cases e with
   | inl g =>
     cases e' with
@@ -434,19 +367,8 @@ private theorem var_hybridValue_sub {F D Ω : Type*} [Fintype F] [DecidableEq F]
     ring
   rw [hfun]
   have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
-  have hci : Measurable
-      (fun x : EuclideanSpace ℝ (GeneticEffect F D) => x.ofLp (.inr (.inr h))) := by
-    rw [← EuclideanSpace.coe_proj]
-    exact (EuclideanSpace.proj _).continuous.measurable
-  have hvar : Var[fun ω => (γ ω).ofLp (.inr (.inr h)); P] =
-      Var[fun x : EuclideanSpace ℝ (GeneticEffect F D) => x.ofLp (.inr (.inr h)); P.map γ] :=
-    (variance_map hci.aemeasurable hγ.aemeasurable).symm
-  rw [hvar, hγlaw]
-  have h2 : Var[fun x : EuclideanSpace ℝ (GeneticEffect F D) => x.ofLp (.inr (.inr h));
-      multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2))] =
-      diagonal (effectVariance σF2 σD2 σS2) (.inr (.inr h)) (.inr (.inr h)) :=
-    variance_eval_multivariateGaussian hG _
-  rw [h2, Matrix.diagonal_apply_eq, effectVariance_apply_inr_inr]
+  have hs := hasLaw_diagonal_coord hG hγ hγlaw (.inr (.inr h)) σS2 rfl
+  exact hs.variance_eq.trans variance_id_gaussianReal
 
 /-- The SCA share is the residual variance divided by the genetic variance. -/
 private theorem sca_share {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
@@ -508,21 +430,8 @@ private theorem var_hybridValue_star {F D Ω : Type*} [Fintype F] [DecidableEq F
       hybridValue γstar h ω; P] = (σFstar2 : ℝ) + σDstar2 + σSstar2 := by
   have hint : Integrable (fun ω => hybridValue γstar h ω) P :=
     integrable_hybridValue P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw h
-  have hmeasc : AEMeasurable (fun ω => α (familyF h.1) + β (familyD h.2) +
-      interaction (familyF h.1) (familyD h.2) + hybridValue γstar h ω) P :=
-    ((integrable_const _).add hint).aemeasurable
-  have hmeash : AEMeasurable (fun ω => hybridValue γstar h ω) P := hint.aemeasurable
-  calc Var[fun ω => α (familyF h.1) + β (familyD h.2) + interaction (familyF h.1) (familyD h.2) +
-        hybridValue γstar h ω; P]
-      = cov[fun ω => α (familyF h.1) + β (familyD h.2) +
-          interaction (familyF h.1) (familyD h.2) + hybridValue γstar h ω,
-        fun ω => α (familyF h.1) + β (familyD h.2) + interaction (familyF h.1) (familyD h.2) +
-          hybridValue γstar h ω; P] := (covariance_self hmeasc).symm
-    _ = cov[fun ω => hybridValue γstar h ω, fun ω => hybridValue γstar h ω; P] := by
-        rw [covariance_const_add_left hint _, covariance_const_add_right hint _]
-    _ = Var[fun ω => hybridValue γstar h ω; P] := covariance_self hmeash
-    _ = (σFstar2 : ℝ) + σDstar2 + σSstar2 :=
-        var_hybridValue P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw h
+  rw [variance_const_add hint.aestronglyMeasurable]
+  exact var_hybridValue P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw h
 
 -- The refinement statement names its hypotheses as in the main theorem below.
 set_option linter.unusedVariables false in
@@ -566,7 +475,8 @@ private theorem population_refinement {F D Plot Environment Ω : Type*} [Fintype
     hindstar hγstarlaw
   have hGstar := posSemidef_diagonal_effectVariance (F := F) (D := D) σFstar2 σDstar2 σSstar2
   have hR := posSemidef_diagonal_residual σE2 environment
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  obtain ⟨huF, huD, hs⟩ := map_effects_gaussian hGstar hγstar hγstarlaw
+  refine ⟨?_, ?_, huF, huD, hs, ?_, ?_⟩
   · intro h ω
     change α (familyF h.1) + β (familyD h.2) + interaction (familyF h.1) (familyD h.2) +
         hybridValue γstar h ω = α (familyF h.1) + β (familyD h.2) +
@@ -576,9 +486,6 @@ private theorem population_refinement {F D Plot Environment Ω : Type*} [Fintype
     ring
   · exact iIndepFun_diagonal_coords P γstar ε _ _ hγstar hε hindstar hGstar hR hγstarlaw
       hεlaw _ (fun g => rfl) (fun i => rfl)
-  · exact map_uF P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw
-  · exact map_uD P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw
-  · exact map_s P σFstar2 σDstar2 σSstar2 γstar hγstar hγstarlaw
   · intro h m
     exact ⟨cov_hybridValue_star P FamilyF FamilyD familyF familyD α β interaction σFstar2
       σDstar2 σSstar2 γstar hγstar hγstarlaw h m,
@@ -690,11 +597,11 @@ public theorem gca_sca_mixed_model
       (∀ h, Var[Hstar h; P] = (σFstar2 : ℝ) + σDstar2 + σSstar2)) := by
   have hG := posSemidef_diagonal_effectVariance (F := F) (D := D) σF2 σD2 σS2
   have hR := posSemidef_diagonal_residual σE2 environment
+  obtain ⟨huF, huD, hs⟩ := map_effects_gaussian hG hγ hγlaw
   exact ⟨hybridValue_apply γ, fun i ω => rfl,
     iIndepFun_diagonal_coords P γ ε _ _ hγ hε hind hG hR hγlaw hεlaw _ (fun g => rfl)
       (fun i => rfl),
-    map_uF P σF2 σD2 σS2 γ hγ hγlaw, map_uD P σF2 σD2 σS2 γ hγ hγlaw,
-    map_s P σF2 σD2 σS2 γ hγ hγlaw, map_resid P σE2 environment ε hε hεlaw,
+    huF, huD, hs, fun i => (hasLaw_diagonal_coord hR hε hεlaw i (σE2 (environment i)) rfl).map_eq,
     fun h m => ⟨cov_hybridValue P σF2 σD2 σS2 γ hγ hγlaw h m,
       hybridCovariance_apply σF2 σD2 σS2 h m⟩,
     cov_shared_F P σF2 σD2 σS2 γ hγ hγlaw, cov_shared_D P σF2 σD2 σS2 γ hγ hγlaw,
