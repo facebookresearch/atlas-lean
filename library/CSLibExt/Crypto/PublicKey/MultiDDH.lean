@@ -149,23 +149,7 @@ private theorem expect_pi_comp_eq_of_map_eq {Ω Ω' X : Type*} [Fintype Ω] [Non
           expect_comp_eq_of_map_eq h fun x =>
             𝔼 ω : Fin p → Ω', F (Fin.cons x fun j => ψ (ω j))
 
--- Two coordinates of a uniform draw replaced as in `expect_update`, for the real hybrid step.
-private theorem expect_reparam₂ {M₁ M₂ C S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
-    [Nonempty M₂] [Fintype C] [Fintype S'] {s : ℕ} (k : Fin s)
-    (Ψ : (Fin s → M₁) → (Fin s → M₂) → C → S' → ℝ) :
-    (𝔼 x : M₁, 𝔼 r : M₂, 𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂,
-      𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) (Function.update β k r) γ c) =
-      𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂, 𝔼 γ : C, 𝔼 c : S', Ψ α β γ c := by
-  calc _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 r : M₂, 𝔼 β : Fin s → M₂,
-        𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) (Function.update β k r) γ c := by
-        congr 1; funext x; exact Finset.expect_comm _ _ _
-    _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂,
-        𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) β γ c := by
-        congr 1; funext x; congr 1; funext α
-        exact expect_update k fun β => 𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) β γ c
-    _ = _ := expect_update k fun α => 𝔼 β : Fin s → M₂, 𝔼 γ : C, 𝔼 c : S', Ψ α β γ c
-
--- Three coordinates of a uniform draw replaced as in `expect_update`, for the random hybrid step.
+-- Three coordinates of a uniform draw replaced as in `expect_update`, for the hybrid steps.
 private theorem expect_reparam₃ {M₁ M₂ S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
     [Nonempty M₂] [Fintype S'] {s : ℕ} (k : Fin s)
     (Ψ : (Fin s → M₁) → (Fin s → M₂) → (Fin s → M₂) → S' → ℝ) :
@@ -338,6 +322,33 @@ private theorem winProb_multiDDHRand : winProb (multiDDHRand q g D) = hybrid q g
   simp only [multiDDHRand, winProb_map_uniformOfFintype, ← Finset.univ_product_univ,
     Finset.expect_product, hybrid, Fin.is_lt, ite_true]
 
+-- Hybrid `k` with row `k` replaced by `g ^ x` and the pairs `pr j`, as an average over the other
+-- coordinates. The reduction with hybrid index `k` computes this row from its triple.
+private noncomputable def hybridRow (k : ℕ) (x : ZMod q) (pr : Fin p → G × G) : ℝ :=
+  𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+    𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
+      if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
+        (fun i j => if (i : ℕ) = k then (pr j).1 else gpow g (β i j))
+        (fun i j => if (i : ℕ) = k then (pr j).2
+          else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
+
+omit [Nonempty S] in
+-- Drawing row `k` of `hybridRow` as in hybrid `m` gives hybrid `m`, for `m = k` or `m = k + 1`
+-- (the two values that `hm` allows).
+private theorem expect_hybridRow {k m : ℕ} (hk : k < s) (hm : ∀ i, i ≠ k → (i < k ↔ i < m)) :
+    (𝔼 x : ZMod q, 𝔼 b : Fin p → ZMod q, 𝔼 e : Fin p → ZMod q, hybridRow q g D k x fun j =>
+      (gpow g (b j), if k < m then gpow g (e j) else gpow g (x * b j))) = hybrid q g D m := by
+  rw [hybrid, ← expect_reparam₃ ⟨k, hk⟩]
+  iterate 7 refine Finset.expect_congr rfl fun _ _ => ?_
+  congr 3
+  all_goals
+    funext i
+    by_cases hi : i = ⟨k, hk⟩
+    · subst hi
+      simp
+    · have hik : (i : ℕ) ≠ k := fun h => hi (Fin.ext h)
+      simp [hi, hik, hm i hik]
+
 end Experiments
 
 /-! ### The reduction runs the hybrids -/
@@ -359,71 +370,25 @@ private theorem expect_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers 
           if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g (x * y)) (k, στ, α, β, γ, c)
           then 1 else 0) = hybrid q g D k := by
   have hg : g ^ q = 1 := hcard ▸ pow_card_eq_one
-  set k' : Fin s := ⟨k, hk⟩ with hk'def
-  have hk' (i : Fin s) : (i : ℕ) = k ↔ i = k' := by simp [k', Fin.ext_iff]
-  have hkk : (k' : ℕ) = k := rfl
-  let F (x : ZMod q) (pr : Fin p → G × G) : ℝ :=
-    𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
-      𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
-        if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
-          (fun i j => if (i : ℕ) = k then (pr j).1 else gpow g (β i j))
-          (fun i j => if (i : ℕ) = k then (pr j).2
-            else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
-  let Ψ (α : Fin s → ZMod q) (β γ : Fin s → Fin p → ZMod q) (c : S) : ℝ :=
-    if D (fun i => gpow g (α i)) (fun i j => gpow g (β i j))
-      (fun i j => if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
   have step (x y : ZMod q) :
-      (𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
+      (𝔼 στ : Fin p → ZMod q × ZMod q, hybridRow q g D k x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g (x * y)) (στ j).2)) =
-        𝔼 r : Fin p → ZMod q, F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
+        𝔼 r : Fin p → ZMod q, hybridRow q g D k x fun j =>
+          (gpow g (r j), gpow (gpow g x) (r j)) := by
     refine expect_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
       (gpow g st.1 * gpow (gpow g y) st.2, gpow (gpow g x) st.1 * gpow (gpow g (x * y)) st.2))
-      (ψ := fun r : ZMod q => (gpow g r, gpow (gpow g x) r)) ?_ p (F x)
+      (ψ := fun r : ZMod q => (gpow g r, gpow (gpow g x) r)) ?_ p (hybridRow q g D k x)
     have h := congrArg (PMF.map fun t : G × G × G => (t.2.1, t.2.2))
       ((rerandomize_spec hgen hcard).1 (gpow g x) (gpow g y) (gpow g (x * y))
         ⟨x, y, rfl, rfl, rfl⟩)
     rwa [rerandomize, PMF.map_comp, PMF.map_comp, PMF.map_comp] at h
-  have hpt (x : ZMod q) (r : Fin p → ZMod q) (α : Fin s → ZMod q)
-      (β γ : Fin s → Fin p → ZMod q) (c : S) :
-      (if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
-          (fun i j => if (i : ℕ) = k then gpow g (r j) else gpow g (β i j))
-          (fun i j => if (i : ℕ) = k then gpow (gpow g x) (r j)
-            else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c
-        then (1 : ℝ) else 0) = Ψ (Function.update α k' x) (Function.update β k' r) γ c := by
-    have hU : (fun i : Fin s => if (i : ℕ) = k then gpow g x else gpow g (α i)) =
-        fun i => gpow g (Function.update α k' x i) := by
-      funext i
-      by_cases hi : i = k'
-      · subst hi; simp [hkk]
-      · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
-    have hV : (fun (i : Fin s) (j : Fin p) =>
-        if (i : ℕ) = k then gpow g (r j) else gpow g (β i j)) =
-        fun i j => gpow g (Function.update β k' r i j) := by
-      funext i j
-      by_cases hi : i = k'
-      · subst hi; simp [hkk]
-      · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
-    have hW : (fun (i : Fin s) (j : Fin p) => if (i : ℕ) = k then gpow (gpow g x) (r j)
-        else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) =
-        fun (i : Fin s) (j : Fin p) => if (i : ℕ) < k then gpow g (γ i j)
-          else gpow g (Function.update α k' x i * Function.update β k' r i j) := by
-      funext i j
-      by_cases hi : i = k'
-      · subst hi; simp [hkk, gpow_mul hg]
-      · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
-    simp only [Ψ, hU, hV, hW]
-  calc _ = 𝔼 x : ZMod q, 𝔼 _ : ZMod q, 𝔼 r : Fin p → ZMod q,
-        F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
+  calc _ = 𝔼 x : ZMod q, 𝔼 _ : ZMod q, 𝔼 r : Fin p → ZMod q, hybridRow q g D k x fun j =>
+        (gpow g (r j), gpow (gpow g x) (r j)) := by
         congr 1; funext x; congr 1; funext y; exact step x y
-    _ = 𝔼 x : ZMod q, 𝔼 r : Fin p → ZMod q,
-        F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
-        congr 1; funext x; exact Fintype.expect_const _
-    _ = 𝔼 x : ZMod q, 𝔼 r : Fin p → ZMod q, 𝔼 α : Fin s → ZMod q,
-        𝔼 β : Fin s → Fin p → ZMod q, 𝔼 γ : Fin s → Fin p → ZMod q,
-          𝔼 c : S, Ψ (Function.update α k' x) (Function.update β k' r) γ c := by
-        simp only [F, hpt]
-    _ = hybrid q g D k := expect_reparam₂ k' Ψ
+    _ = hybrid q g D k := by
+        simp only [← expect_hybridRow q g D hk fun _ _ => Iff.rfl, lt_irrefl, ite_false,
+          gpow_mul hg, Fintype.expect_const]
 
 -- In the random DDH experiment, the reduction with hybrid index `k < s` runs hybrid `k + 1`,
 -- except when the random triple is a Diffie–Hellman triple, which has probability `1 / q`.
@@ -437,39 +402,18 @@ private theorem abs_expect_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.
           𝔼 c : S,
             if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g z) (k, στ, α, β, γ, c)
             then 1 else 0) - hybrid q g D (k + 1)| ≤ 1 / q := by
-  set k' : Fin s := ⟨k, hk⟩ with hk'def
-  have hk' (i : Fin s) : (i : ℕ) = k ↔ i = k' := by simp [k', Fin.ext_iff]
-  have hkk : (k' : ℕ) = k := rfl
   have hinj : Function.Injective (gpow g : ZMod q → G) := fun a b hab =>
     (gpowEquiv hgen hcard).injective (by simpa only [gpowEquiv_apply] using hab)
-  let F (x : ZMod q) (pr : Fin p → G × G) : ℝ :=
-    𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
-      𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
-        if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
-          (fun i j => if (i : ℕ) = k then (pr j).1 else gpow g (β i j))
-          (fun i j => if (i : ℕ) = k then (pr j).2
-            else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
-  have hF0 (x : ZMod q) (pr : Fin p → G × G) : 0 ≤ F x pr :=
-    expect_nonneg fun _ _ => expect_nonneg fun _ _ => expect_nonneg fun _ _ =>
-      expect_nonneg fun _ _ => ite_nonneg zero_le_one le_rfl
-  have hF1 (x : ZMod q) (pr : Fin p → G × G) : F x pr ≤ 1 :=
-    expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
-      expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
-        ite_le_one le_rfl zero_le_one
-  let K (x : ZMod q) : ℝ :=
-    𝔼 bc : Fin p → ZMod q × ZMod q, F x fun j => (gpow g (bc j).1, gpow g (bc j).2)
-  let Ψ (α : Fin s → ZMod q) (β γ : Fin s → Fin p → ZMod q) (c : S) : ℝ :=
-    if D (fun i => gpow g (α i)) (fun i j => gpow g (β i j))
-      (fun i j => if (i : ℕ) < k + 1 then gpow g (γ i j) else gpow g (α i * β i j)) c
-    then 1 else 0
+  let R (x y z : ZMod q) : ℝ := 𝔼 στ : Fin p → ZMod q × ZMod q, hybridRow q g D k x fun j =>
+    (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
+      gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)
+  let K (x : ZMod q) : ℝ := 𝔼 bc : Fin p → ZMod q × ZMod q, hybridRow q g D k x fun j =>
+    (gpow g (bc j).1, gpow g (bc j).2)
   -- For a triple that is not a Diffie–Hellman triple, the rerandomized pairs are uniform.
-  have step (x y z : ZMod q) (hz : z ≠ x * y) :
-      (𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
-        (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-          gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) = K x := by
+  have step (x y z : ZMod q) (hz : z ≠ x * y) : R x y z = K x := by
     refine expect_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
       (gpow g st.1 * gpow (gpow g y) st.2, gpow (gpow g x) st.1 * gpow (gpow g z) st.2))
-      (ψ := fun bc : ZMod q × ZMod q => (gpow g bc.1, gpow g bc.2)) ?_ p (F x)
+      (ψ := fun bc : ZMod q × ZMod q => (gpow g bc.1, gpow g bc.2)) ?_ p (hybridRow q g D k x)
     have hnot : ¬ IsDHTriple q g (gpow g x) (gpow g y) (gpow g z) := by
       rintro ⟨a, b, ha, hb, hc⟩
       exact hz (by rw [hinj hc, ← hinj ha, ← hinj hb])
@@ -482,82 +426,31 @@ private theorem abs_expect_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.
       ext <;> simp
     rw [hu]
     exact (rerandomize_spec hgen hcard).2.1 _ _ _ hnot
-  have hK0 (x : ZMod q) : 0 ≤ K x := expect_nonneg fun _ _ => hF0 _ _
-  have hK1 (x : ZMod q) : K x ≤ 1 := expect_le univ_nonempty fun _ _ => hF1 _ _
-  have hbound (x y z : ZMod q) :
-      |(𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
-        (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-          gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x| ≤
-        if z = x * y then 1 else 0 := by
-    by_cases hz : z = x * y
-    · have hite : (if z = x * y then (1 : ℝ) else 0) = 1 := by simp [hz]
-      rw [hite]
-      have h0 := expect_nonneg (s := (univ : Finset (Fin p → ZMod q × ZMod q))) fun στ _ =>
-        hF0 x fun j =>
-        (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-          gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)
-      have h1 := expect_le (s := (univ : Finset (Fin p → ZMod q × ZMod q))) univ_nonempty
-        fun στ _ => hF1 x fun j =>
-        (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-          gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)
-      exact abs_sub_le_iff.2 ⟨by linarith [hK0 x], by linarith [hK1 x]⟩
-    · simp only [hz, ite_false, step x y z hz, sub_self, abs_zero, le_refl]
+  have h01 (x : ZMod q) (pr : (Fin p → ZMod q × ZMod q) → Fin p → G × G) :
+      0 ≤ (𝔼 ω, hybridRow q g D k x (pr ω)) ∧ (𝔼 ω, hybridRow q g D k x (pr ω)) ≤ 1 :=
+    ⟨expect_nonneg fun _ _ => expect_nonneg fun _ _ => expect_nonneg fun _ _ =>
+        expect_nonneg fun _ _ => expect_nonneg fun _ _ => ite_nonneg zero_le_one le_rfl,
+      expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
+        expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
+          expect_le univ_nonempty fun _ _ => ite_le_one le_rfl zero_le_one⟩
+  have hbound (x y z : ZMod q) : |R x y z - K x| ≤ if z = x * y then 1 else 0 := by
+    split_ifs with hz
+    · exact abs_sub_le_of_nonneg_of_le (h01 x _).1 (h01 x _).2 (h01 x _).1 (h01 x _).2
+    · rw [step x y z hz, sub_self, abs_zero]
   -- Hybrid `k + 1` is the average of `K`.
-  have hpt (x : ZMod q) (b e : Fin p → ZMod q) (α : Fin s → ZMod q)
-      (β γ : Fin s → Fin p → ZMod q) (c : S) :
-      (if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
-          (fun i j => if (i : ℕ) = k then gpow g (b j) else gpow g (β i j))
-          (fun i j => if (i : ℕ) = k then gpow g (e j)
-            else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c
-        then (1 : ℝ) else 0) =
-        Ψ (Function.update α k' x) (Function.update β k' b) (Function.update γ k' e) c := by
-    have hU : (fun i : Fin s => if (i : ℕ) = k then gpow g x else gpow g (α i)) =
-        fun i => gpow g (Function.update α k' x i) := by
-      funext i
-      by_cases hi : i = k'
-      · subst hi; simp [hkk]
-      · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
-    have hV : (fun (i : Fin s) (j : Fin p) =>
-        if (i : ℕ) = k then gpow g (b j) else gpow g (β i j)) =
-        fun i j => gpow g (Function.update β k' b i j) := by
-      funext i j
-      by_cases hi : i = k'
-      · subst hi; simp [hkk]
-      · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
-    have hW : (fun (i : Fin s) (j : Fin p) => if (i : ℕ) = k then gpow g (e j)
-        else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) =
-        fun (i : Fin s) (j : Fin p) => if (i : ℕ) < k + 1 then gpow g (Function.update γ k' e i j)
-          else gpow g (Function.update α k' x i * Function.update β k' b i j) := by
-      funext i j
-      by_cases hi : i = k'
-      · subst hi; simp [hkk]
-      · have hik : (i : ℕ) ≠ k := (hk' i).not.2 hi
-        simp only [hik, ite_false, Function.update_of_ne hi]
-        by_cases hlt : (i : ℕ) < k
-        · simp [hlt, Nat.lt_succ_of_lt hlt]
-        · have : ¬ (i : ℕ) < k + 1 := by omega
-          simp [hlt, this]
-    simp only [Ψ, hU, hV, hW]
   have hKavg : (𝔼 x : ZMod q, K x) = hybrid q g D (k + 1) := by
-    have hsplit (x : ZMod q) : K x = 𝔼 b : Fin p → ZMod q, 𝔼 e : Fin p → ZMod q,
-        F x fun j => (gpow g (b j), gpow g (e j)) := by
-      rw [← Finset.expect_product' univ univ fun (b e : Fin p → ZMod q) =>
-        F x fun j => (gpow g (b j), gpow g (e j)), Finset.univ_product_univ]
-      exact Fintype.expect_equiv (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ => ZMod q)
-        (fun _ => ZMod q)) _ _ fun _ => rfl
-    simp only [hsplit, F, hpt]
-    exact expect_reparam₃ k' Ψ
-  calc _ = |𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
-        ((𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
-          (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-            gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x)| := by
+    simp only [← expect_hybridRow q g D (m := k + 1) hk fun i hi => by omega, Nat.lt_succ_self,
+      ite_true]
+    refine Finset.expect_congr rfl fun x _ => ?_
+    rw [← Finset.expect_product' univ univ fun (b e : Fin p → ZMod q) =>
+      hybridRow q g D k x fun j => (gpow g (b j), gpow g (e j)), Finset.univ_product_univ]
+    exact Fintype.expect_equiv (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ => ZMod q)
+      (fun _ => ZMod q)) _ _ fun _ => rfl
+  calc _ = |𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q, (R x y z - K x)| := by
         rw [← hKavg]
         simp only [Finset.expect_sub_distrib, Fintype.expect_const]
         rfl
-    _ ≤ 𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
-        |(𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
-          (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-            gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x| :=
+    _ ≤ 𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q, |R x y z - K x| :=
         (abs_expect_le _ _).trans (expect_le_expect fun x _ => (abs_expect_le _ _).trans
           (expect_le_expect fun y _ => abs_expect_le _ _))
     _ ≤ 𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
@@ -647,15 +540,11 @@ theorem multiDDHAdvantage_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     (hcard : Fintype.card G = q)
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool) :
     multiDDHAdvantage q g D ≤ s * ElGamal.ddhAdvantage q g (ddhOfMultiDDH q g D) + s / q := by
-  have h := abs_sub_sub_mul_le hgen hcard D
-  have hadd := abs_add_le ((winProb (multiDDHReal q g D) - winProb (multiDDHRand q g D)) -
-      s * (winProb (ElGamal.ddhReal q g (ddhOfMultiDDH q g D)) -
-        winProb (ElGamal.ddhRand q g (ddhOfMultiDDH q g D))))
-    (s * (winProb (ElGamal.ddhReal q g (ddhOfMultiDDH q g D)) -
-        winProb (ElGamal.ddhRand q g (ddhOfMultiDDH q g D))))
-  rw [sub_add_cancel, abs_mul, Nat.abs_cast] at hadd
+  have h := (abs_sub_abs_le_abs_sub _ _).trans (abs_sub_sub_mul_le hgen hcard D)
+  rw [abs_mul, Nat.abs_cast] at h
   rw [multiDDHAdvantage, ElGamal.ddhAdvantage]
-  exact hadd.trans (by unfold winProb at h ⊢; linarith)
+  unfold winProb at h
+  linarith
 
 end Reduction
 
@@ -740,7 +629,7 @@ private theorem multiDDH_asymptoticallySecure
     ⟨N, fun n hn => ⟨Nat.cast_nonneg _, by exact_mod_cast hsN n hn⟩⟩
   refine (((hDDH _ (hred A hA)).mul_of_poly_bound hpoly).add
     (hb.mul_of_poly_bound hpoly)).mono fun n => ?_
-  have hsig := abs_bind_sub_sub_mul_le (setup n)
+  have hsig := (abs_sub_abs_le_abs_sub _ _).trans <| abs_bind_sub_sub_mul_le (setup n)
     (fun d => multiDDHReal (q n d) (g n d) (A n d)) (fun d => multiDDHRand (q n d) (g n d) (A n d))
     (fun d => ElGamal.ddhReal (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d)))
     (fun d => ElGamal.ddhRand (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d)))
@@ -749,18 +638,7 @@ private theorem multiDDH_asymptoticallySecure
       refine (abs_sub_sub_mul_le (hgroup n d hd).2.2 (hgroup n d hd).2.1 (A n d)).trans ?_
       rw [div_eq_mul_one_div]
       exact mul_le_mul_of_nonneg_left (hq n d hd) (Nat.cast_nonneg _)
-  have hadd := abs_add_le
-    ((winProb ((setup n).bind fun d => multiDDHReal (q n d) (g n d) (A n d)) -
-      winProb ((setup n).bind fun d => multiDDHRand (q n d) (g n d) (A n d))) -
-      s n * (winProb ((setup n).bind fun d =>
-          ElGamal.ddhReal (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d))) -
-        winProb ((setup n).bind fun d =>
-          ElGamal.ddhRand (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d)))))
-    (s n * (winProb ((setup n).bind fun d =>
-          ElGamal.ddhReal (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d))) -
-        winProb ((setup n).bind fun d =>
-          ElGamal.ddhRand (q n d) (g n d) (ddhOfMultiDDH (q n d) (g n d) (A n d)))))
-  rw [sub_add_cancel, abs_mul, Nat.abs_cast] at hadd
+  rw [abs_mul, Nat.abs_cast] at hsig
   simp only [Pi.add_apply, advantage]
   linarith
 
