@@ -14,9 +14,15 @@ with $\bar Y$, $\tilde{\bar Z}$ defined analogously. The indicators are identica
 
 1. $Nw = o(n^2)$ (many pairs relative to the scaled population size, so many long segments are observed);
 2. $n = o(Nw)$ (the sample is small relative to the scaled population size, so covariances between indicators are negligible);
-3. $\mathbb{E}\big[Z_{a,b} Z_{-a,b} \mid Z_{-a,b}\big] \ge 0$ for every pair, where $Z_{-a,b}$ is the sum of all other centred indicators.
+3. $\mathbb{E}\big[Z_{a,b} Z_{-a,b} \mid Z_{-a,b}\big] \ge 0$ for every pair, where $Z_{a,b} = X_{a,b} - \mathbb{E}X_{a,b}$ and $Z_{-a,b}$ is the sum of all other centred indicators.
 
-The same holds for $\tilde{\bar Z}$ (segments overlapping the locus), whose two-, three- and four-haplotype covariances are $O((Nw)^{-1})$, $O((Nw)^{-2})$ and $O((Nw)^{-3})$. If $Nw = C_1 n^{C_2}$ with $1 < C_2 < 2$, the error of the normal approximation is of order $\max(n^{1-C_2}, n^{C_2-2})$, smallest ($n^{-1/2}$) at $C_2 = 3/2$. For $\ell$ disjoint samples of $n$ haplotypes each from the same population (dependent through their shared genealogy), the vector of standardized rates converges to $N_\ell(0, I_\ell)$ under the same conditions, so affine contrasts such as a case–control difference of IBD rates are asymptotically normal.
+For the right-sided indicators $X_{a,b}$, condition 3 [fails whenever $n \ge 3$ and $Nw > 1/(n-1)$](../not-conditional-sign-right.md). As $n \to \infty$ and $Nw \to \infty$ it therefore [fails in all late terms](../eventually-not-conditional-sign-right.md), so the three conditions never hold together for $\bar Z$.
+
+The source states the same theorem for $\tilde{\bar Z}$ (segments overlapping the locus), with $Y_{a,b}$ in place of $X_{a,b}$ in condition 3. The two-, three- and four-haplotype covariances of the $Y_{a,b}$ are $O((Nw)^{-1})$, $O((Nw)^{-2})$ and $O((Nw)^{-3})$. If $Nw = C_1 n^{C_2}$ with $1 < C_2 < 2$, the ratios $n/(Nw)$ and $Nw/n^2$ in conditions 2 and 1 are of order $n^{1-C_2}$ and $n^{C_2-2}$. The larger one is [smallest at $C_2 = 3/2$](../balance-exponents.md), where both are of order $n^{-1/2}$. The source presents this as the best attainable speed of convergence (Proposition 3.2), but the proof of that proposition compares only the two conditions and gives no bound on the distance to the normal law. For $\ell$ disjoint samples of $n$ haplotypes each from the same population (dependent through their shared genealogy), the vector of standardized rates converges to $N_\ell(0, I_\ell)$ under the same conditions, so affine contrasts such as a case–control difference of IBD rates are asymptotically normal. The limits for $\tilde{\bar Z}$ without condition 3, which the source does not prove, are stated [for one sample](../tendsto-standardized-spanning.md) and [for disjoint samples](../tendsto-standardized-spanning-blocks.md).
+
+## Remarks
+
+The source's claims beyond the statement above. Temple and Thompson say in Section 3, without a bound on $Nw$, that condition 3 fails for $n = 3$, and refer to their Lemma A.6 (not read; unverified). From a simulation in their Appendix A.2 (not read; unverified) they conclude in Section 3 that condition 3 probably holds for large $n$. For the right-sided indicators it does not, as said above.
 
 ## Depends on
 
@@ -29,7 +35,7 @@ Its proof is that of the source below, as the Expansion describes.
 
 ## Expansion
 
-The proof applies a central limit theorem for dependent data that requires the total covariance among the summands to be negligible relative to their total variance. Under the coalescent with recombination, two pairs sharing a haplotype are correlated through the shared lineage and disjoint pairs through the tree, and both covariances shrink in $Nw$ fast enough under condition 2, while condition 1 keeps the variance growing. Condition 3 fails for the pathological $n = 3$ but is supported by simulation for larger samples. In real human data the conditions are hard to meet, so the theorem indicates when a Gaussian approximation to IBD-rate statistics (as in IBD-based selection scans) is reasonable rather than guaranteeing it.
+The proof applies a central limit theorem for dependent data that requires the total covariance among the summands to be negligible relative to their total variance. Under the coalescent with recombination, two pairs sharing a haplotype are correlated through the shared lineage and disjoint pairs through the tree, and both covariances shrink in $Nw$ fast enough under condition 2, while condition 1 keeps the variance growing. In real human data the conditions are hard to meet, so the theorem indicates when a Gaussian approximation to IBD-rate statistics (as in IBD-based selection scans) is reasonable rather than guaranteeing it.
 
 ## Sources
 
