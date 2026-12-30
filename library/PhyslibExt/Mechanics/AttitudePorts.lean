@@ -13,6 +13,7 @@ public import MathlibExt.Analysis.QuaternionRotation
 public import Physlib.Mathematics.Modules.CrossProductMatrix
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -133,18 +134,6 @@ private noncomputable def imCoordsCLM : ℍ →L[ℝ] (Fin 3 → ℝ) :=
       map_add' := fun x y => by ext i; fin_cases i <;> simp [imCoords]
       map_smul' := fun c x => by ext i; fin_cases i <;> simp [imCoords] }
 
-/-- Quaternion conjugation as a continuous real-linear map. -/
-private noncomputable def starCLM : ℍ →L[ℝ] ℍ :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun x => star x
-      map_add' := fun x y => star_add x y
-      map_smul' := fun c x => by ext <;> simp }
-
-/-- The conjugate of a quaternion curve has the conjugate derivative. -/
-private lemma hasDerivAt_star' {q : ℝ → ℍ} {q' : ℍ} {t : ℝ} (hq : HasDerivAt q q' t) :
-    HasDerivAt (fun s => star (q s)) (star q') t :=
-  starCLM.hasFDerivAt.comp_hasDerivAt t hq
-
 /-- `R v` is the imaginary part of the conjugate `q (0, v) q⋆`, for every quaternion `q`:
 `QuaternionRotation.rotMatrix_mulVec` at the pure quaternion `(0, v)`. -/
 private lemma rotMatrix_mulVec_eq (q : ℍ) (v : Fin 3 → ℝ) :
@@ -171,11 +160,6 @@ private lemma conj_deriv_identity_left (q : ℍ) (w v : Fin 3 → ℝ) :
       pureQuat (w ⨯₃ imCoords (q * pureQuat v * star q)) := by
   ext <;> simp [pureQuat, imCoords, cross_apply] <;> ring
 
-/-- A matrix applied to the basis vector `e_j` is its column `j`. -/
-private lemma mulVec_single (A : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3) :
-    (A *ᵥ Pi.single j 1) i = A i j := by
-  simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-
 /-- A matrix-valued curve has derivative `A` when each column has the matching column of `A`
 as derivative. -/
 private lemma hasDerivAt_matrix_of_mulVec {f : ℝ → Matrix (Fin 3) (Fin 3) ℝ}
@@ -184,9 +168,7 @@ private lemma hasDerivAt_matrix_of_mulVec {f : ℝ → Matrix (Fin 3) (Fin 3) �
     HasDerivAt f A t := by
   have h' : HasDerivAt (fun s => (f s : Fin 3 → Fin 3 → ℝ)) (A : Fin 3 → Fin 3 → ℝ) t := by
     refine hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr fun j => ?_
-    have hj := hasDerivAt_pi.mp (h j) i
-    simp only [mulVec_single] at hj
-    exact hj
+    simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using hasDerivAt_pi.mp (h j) i
   exact h'
 
 /-! ### A.2. The derivative of the rotation matrix -/
@@ -198,9 +180,10 @@ private lemma hasDerivAt_rotMatrix_mulVec_of_hasDerivAt {q : ℝ → ℍ} {q' : 
     (hq : HasDerivAt q q' t) (v : Fin 3 → ℝ) :
     HasDerivAt (fun s => rotMatrix (q s) *ᵥ v)
       (imCoords (q' * pureQuat v * star (q t) + q t * pureQuat v * star q')) t := by
+  have : StarModule ℝ ℍ := ⟨Quaternion.star_smul⟩
   have hprod : HasDerivAt (fun s => q s * pureQuat v * star (q s))
       (q' * pureQuat v * star (q t) + q t * pureQuat v * star q') t :=
-    (hq.mul_const (pureQuat v)).fun_mul (hasDerivAt_star' hq)
+    (hq.mul_const (pureQuat v)).fun_mul hq.star
   have hfun : (fun s => rotMatrix (q s) *ᵥ v) =
       imCoordsCLM ∘ fun s => q s * pureQuat v * star (q s) := by
     funext s
@@ -404,20 +387,13 @@ lemma wheelAdmissible_of_reserve {umax hmax T : ℝ} {u h : ℝ → ℝ} (hT : 0
 private lemma constCommand_eq {c T : ℝ} {h : ℝ → ℝ}
     (hh : ∀ t ∈ Icc 0 T, HasDerivAt h c t) :
     ∀ t ∈ Icc 0 T, h t = h 0 + c * t := by
-  have haff : ∀ x : ℝ, HasDerivAt (fun s => h 0 + c * s) c x := by
-    intro x
-    have h1 := (hasDerivAt_const x (h 0)).add ((hasDerivAt_id' x).const_mul c)
-    have heq : (0 : ℝ) + c * 1 = c := by ring
-    rw [heq] at h1
-    exact h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y => rfl)
-  have heq := eq_of_has_deriv_right_eq (f := h) (g := fun s => h 0 + c * s) (f' := fun _ => c)
-    (fun x hx => (hh x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
-    (fun x hx => (haff x).hasDerivWithinAt)
-    (HasDerivAt.continuousOn hh)
-    (HasDerivAt.continuousOn (fun x _ => haff x))
-    (show h 0 = h 0 + c * 0 by ring)
+  have hd : ∀ x ∈ Icc 0 T, HasDerivAt (fun s => h s - c * s) 0 x := by
+    intro x hx
+    simpa only [sub_self] using (hh x hx).fun_sub (hasDerivAt_const_mul c)
   intro t ht
-  exact heq t ht
+  have heq := constant_of_has_deriv_right_zero (HasDerivAt.continuousOn hd)
+    (fun x hx => (hd x (Ico_subset_Icc_self hx)).hasDerivWithinAt) t ht
+  simpa using sub_eq_iff_eq_add.mp heq
 
 /-- A constant command `c` on `[0, T]`, `T ≥ 0`: the wheel momentum is `h 0 + c t`, and the command
 is admissible on `[0, T]` exactly when `|c| ≤ umax`, `|h 0| ≤ hmax` and `|h 0 + c T| ≤ hmax`. -/
