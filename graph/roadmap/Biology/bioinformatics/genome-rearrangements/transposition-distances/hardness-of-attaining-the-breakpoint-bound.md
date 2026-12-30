@@ -13,19 +13,16 @@ $$
 - [Breakpoints of a framed permutation](breakpoints-of-a-framed-permutation.md): the breakpoint count.
 - [Transposition of adjacent factors](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/rearrangement-and-tree-distances/transposition.md): the block exchange.
 - [Feasible instances of SORTING BY TRANSPOSITIONS](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/rearrangement-and-tree-distances/sorting-by-transpositions-feasible.md): the feasible budgets defining the distance.
+- [Attaining the breakpoint bound as a decision problem](attaining-the-breakpoint-bound-as-a-decision-problem.md): the list encoding, rejection convention and exact budget.
 - [NP-hardness](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/nphard.md): the complexity property of the equality test.
 
 ## Proof depends on
 
 - [Breakpoint lower bound on transposition distance](breakpoint-lower-bound-on-transposition-distance.md): the exact threshold.
 - [Every NP problem reduces to binary-index CNF-SAT](../../../../TheoryOfComputation/np-completeness/cook-levin/np-hardness-of-binary-index-sat/sat-dec-np-hard.md): hardness of the source problem.
+- [Decoding inverts bitstring encoding](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bit-decode-bit-encode.md): the list and budget recovered by the sorting test.
+- [SAT reduces to sorting at the breakpoint bound](sat-reduces-to-sorting-at-the-breakpoint-bound.md): the polynomial-time reduction to the encoded test.
 - [NP-hardness transfers along reductions](../../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md): hardness of the target problem.
-
-## Expansion
-
-- An encoding of framed permutations and the exact equality test, including a convention for malformed inputs.
-- A correct reduction from satisfiability to the equality test.
-- A polynomial running-time bound for the reduction, including output encoding.
 
 ## Sources
 
