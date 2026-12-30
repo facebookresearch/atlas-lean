@@ -2881,15 +2881,8 @@ private theorem f0_coef_cont (p : Params) (D : ℝ → ℝ → ℝ)
   have h2 := p.Kcm_pos
   positivity
 
-private theorem f0_simplex_compact : IsCompact {q : ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 1} := by
-  refine (isCompact_Icc (a := ((0 : ℝ), (0 : ℝ)))
-    (b := ((1 : ℝ), (1 : ℝ)))).of_isClosed_subset ?_ ?_
-  · exact (isClosed_le continuous_const continuous_fst).inter
-      ((isClosed_le continuous_const continuous_snd).inter
-        (isClosed_le (continuous_fst.add continuous_snd) continuous_const))
-  · rintro ⟨x, y⟩ ⟨h1, h2, h3⟩
-    simp only at h1 h2 h3
-    exact ⟨⟨h1, h2⟩, ⟨by simp only; linarith, by simp only; linarith⟩⟩
+private theorem f0_simplex_compact : IsCompact {q : ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 1} :=
+  a2_K_compact
 
 private theorem f0_dcc (p : Params) : Continuous fun q : ℝ × ℝ => p.Dcc q.1 q.2 := by
   unfold Params.Dcc; fun_prop
@@ -2991,12 +2984,14 @@ private theorem f0_flux_aux {A c x1 x2 pc pm a j P1 P2 : ℝ} (hA : 0 ≤ A) (h1
   have t2 := abs_add_le (x1 * pc) (x2 * pm)
   linarith
 
-/-- On the closed state set, each flux is bounded by a multiple of the gradients and the total
-flux. -/
-private theorem flux_bound (p : Params) (_hK : p.Ordered) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : Fin 3)
-    (a b h da db dh j : ℝ), (a, b, h) ∈ closedState →
+/-- If all four mobility coefficients are bounded in absolute value by a nonnegative `A` on
+`a, b ≥ 0`, `a + b ≤ 1`, each flux on the closed state set is bounded by a nonnegative
+multiple of the sum of the absolute gradients and total flux. -/
+private theorem flux_bound_of_mobility (p : Params) {A : ℝ} (hA : 0 ≤ A)
+    (hAb : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b ≤ 1 →
+      |p.aCC a b| ≤ A ∧ |p.aCM a b| ≤ A ∧ |p.aMC a b| ≤ A ∧ |p.aMM a b| ≤ A) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : Fin 3) (a b h da db dh j : ℝ), (a, b, h) ∈ closedState →
       |Flux p k a b h da db dh j| ≤ C * (|da| + |db| + |dh| + |j|) := by
-  obtain ⟨A, hA, hAb⟩ := f0_coef_bound p
   have hc := p.αc_pos
   have hm := p.αm_pos
   have ht := p.θ_pos
@@ -3044,6 +3039,14 @@ private theorem flux_bound (p : Params) (_hK : p.Ordered) : ∃ C : ℝ, 0 ≤ C
     have r1 : 0 ≤ (C1 + C2 + C3 + C4 + 1) * |dh| := by positivity
     have r2 : 0 ≤ (C1 + C2 + C3 + C4 + 1 + p.Dh) * (|da| + |db| + |j|) := by positivity
     linarith
+
+/-- For ordered drag coefficients, each flux on the closed state set is bounded by a multiple
+of the sum of the absolute gradients and total flux. -/
+private theorem flux_bound (p : Params) (_hK : p.Ordered) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : Fin 3)
+    (a b h da db dh j : ℝ), (a, b, h) ∈ closedState →
+      |Flux p k a b h da db dh j| ≤ C * (|da| + |db| + |dh| + |j|) := by
+  obtain ⟨A, hA, hAb⟩ := f0_coef_bound p
+  exact flux_bound_of_mobility p hA hAb
 
 private theorem f0_reac_lip {fc fm fh : ℝ × ℝ × ℝ → ℝ} (hf : ReactionHypotheses fc fm fh)
     (k : Fin 3) :
@@ -3244,16 +3247,8 @@ private theorem d2a_flux_point {p : Params} (S : Entropy p) {Lam : ℝ}
 
 /-- Pointwise bound of `sp`. -/
 private theorem d2a_sp_le (w : ℝ) : sp w ≤ |w| + 1 := by
-  unfold sp
-  have h1 : 1 + Real.exp w ≤ Real.exp (|w| + 1) := by
-    have h2 : Real.exp w ≤ Real.exp |w| := Real.exp_le_exp.2 (le_abs_self w)
-    have h3 : 1 ≤ Real.exp |w| := Real.one_le_exp (abs_nonneg w)
-    have h4 : 2 ≤ Real.exp 1 := by have := Real.add_one_le_exp 1; linarith
-    rw [Real.exp_add]
-    nlinarith
-  calc Real.log (1 + Real.exp w) ≤ Real.log (Real.exp (|w| + 1)) :=
-        Real.log_le_log (by positivity) h1
-    _ = _ := Real.log_exp _
+  refine le_trans ?_ (b_sp_le |w| (abs_nonneg _))
+  exact Real.log_le_log (by positivity) (add_le_add_right (Real.exp_le_exp.2 (le_abs_self w)) _)
 
 /-- The relative entropy density of the state `w` with respect to `(a, b, h0)`. -/
 private noncomputable def d2aPsi {p : Params} (S : Entropy p) (Lam a b h0 : ℝ) (w : Fin 3 → ℝ)
@@ -3476,144 +3471,14 @@ private theorem d2a_time {p : Params} (S : Entropy p) {Lam lam a b h0 : ℝ} (hL
   simpa using this
 
 private theorem d2a_mob_bound (p : Params) : ∃ M : ℝ, 0 ≤ M ∧ ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b ≤ 1 →
-    |p.aCC a b| ≤ M ∧ |p.aCM a b| ≤ M ∧ |p.aMC a b| ≤ M ∧ |p.aMM a b| ≤ M := by
-  set K : Set (ℝ × ℝ) := {q | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 1} with hK
-  have hKc : IsCompact K := by
-    refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
-    · exact (isClosed_le continuous_const continuous_fst).inter
-        ((isClosed_le continuous_const continuous_snd).inter
-          (isClosed_le (continuous_fst.add continuous_snd) continuous_const))
-    · refine (Metric.isBounded_closedBall (x := (0 : ℝ × ℝ)) (r := 1)).subset ?_
-      rintro ⟨a, b⟩ ⟨h1, h2, h3⟩
-      simp only at h1 h2 h3
-      rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff, Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_le, abs_le]
-      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> simp only <;> linarith
-  have hden : ∀ q ∈ K, p.Kcm ^ 2 * p.S1 q.1 q.2 ≠ 0 := fun q hq =>
-    (mul_pos (pow_pos p.Kcm_pos 2) (p.S1_pos hq.1 hq.2.1 hq.2.2)).ne'
-  have hS1 : Continuous fun q : ℝ × ℝ => p.Kcm ^ 2 * p.S1 q.1 q.2 := by
-    unfold Params.S1; fun_prop
-  have c1 : ContinuousOn (fun q : ℝ × ℝ => p.aCC q.1 q.2) K := by
-    unfold Params.aCC
-    exact ContinuousOn.div (by unfold Params.Dcc; fun_prop) hS1.continuousOn hden
-  have c2 : ContinuousOn (fun q : ℝ × ℝ => p.aCM q.1 q.2) K := by
-    unfold Params.aCM
-    exact ContinuousOn.div (by unfold Params.Dcm; fun_prop) hS1.continuousOn hden
-  have c3 : ContinuousOn (fun q : ℝ × ℝ => p.aMC q.1 q.2) K := by
-    unfold Params.aMC
-    exact ContinuousOn.div (by unfold Params.Dmc; fun_prop) hS1.continuousOn hden
-  have c4 : ContinuousOn (fun q : ℝ × ℝ => p.aMM q.1 q.2) K := by
-    unfold Params.aMM
-    exact ContinuousOn.div (by unfold Params.Dmm; fun_prop) hS1.continuousOn hden
-  obtain ⟨M1, h1⟩ := hKc.exists_bound_of_continuousOn c1
-  obtain ⟨M2, h2⟩ := hKc.exists_bound_of_continuousOn c2
-  obtain ⟨M3, h3⟩ := hKc.exists_bound_of_continuousOn c3
-  obtain ⟨M4, h4⟩ := hKc.exists_bound_of_continuousOn c4
-  refine ⟨|M1| + |M2| + |M3| + |M4|, by positivity, fun a b ha hb hab => ?_⟩
-  have hm : (a, b) ∈ K := ⟨ha, hb, hab⟩
-  have g1 := (h1 _ hm).trans (le_abs_self _)
-  have g2 := (h2 _ hm).trans (le_abs_self _)
-  have g3 := (h3 _ hm).trans (le_abs_self _)
-  have g4 := (h4 _ hm).trans (le_abs_self _)
-  simp only [Real.norm_eq_abs] at g1 g2 g3 g4
-  have := abs_nonneg M1
-  have := abs_nonneg M2
-  have := abs_nonneg M3
-  have := abs_nonneg M4
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+    |p.aCC a b| ≤ M ∧ |p.aCM a b| ≤ M ∧ |p.aMC a b| ≤ M ∧ |p.aMM a b| ≤ M :=
+  f0_coef_bound p
 
 private theorem d2a_flux_bound (p : Params) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : Fin 3)
     (a b h da db dh j : ℝ), (a, b, h) ∈ closedState →
       |Flux p k a b h da db dh j| ≤ C * (|da| + |db| + |dh| + |j|) := by
   obtain ⟨M, hM0, hM⟩ := d2a_mob_bound p
-  have h1 := p.αc_pos
-  have h2 := p.αm_pos
-  have h3 := p.θ_pos
-  have h4 := p.hmax_pos
-  have h5 := p.χ_pos
-  have h6 := p.Dh_pos
-  set P : ℝ := 2 * p.αc + p.χ * p.hmax + p.χ + p.θ * p.αm + 2 * p.αm * (1 + p.θ) with hP
-  have hP0 : 0 ≤ P := by positivity
-  refine ⟨2 * M * P + 1 + p.Dh, by positivity, fun k a b h da db dh j hs => ?_⟩
-  obtain ⟨ha, hb, hab, hh⟩ := hs
-  simp only at ha hb hab hh
-  obtain ⟨m1, m2, m3, m4⟩ := hM a b ha hb hab
-  have ha1 : a ≤ 1 := by linarith
-  have hb1 : b ≤ 1 := by linarith
-  have hden : 1 ≤ 1 + h / p.hmax := le_add_of_nonneg_right (by positivity)
-  have hg0 : 0 ≤ p.g h := by unfold Params.g; positivity
-  have hg1 : p.g h ≤ p.χ * p.hmax := by
-    unfold Params.g
-    rw [div_le_iff₀ (by positivity)]
-    have : p.χ * p.hmax * (1 + h / p.hmax) = p.χ * p.hmax + p.χ * h := by field_simp
-    rw [this]
-    have := mul_pos h5 h4
-    linarith
-  have hd0 : 0 ≤ p.gDeriv h := by unfold Params.gDeriv; positivity
-  have hd1 : p.gDeriv h ≤ p.χ := by
-    unfold Params.gDeriv
-    exact div_le_self h5.le (one_le_pow₀ hden)
-  have gC : |p.gradPressureC a h da dh| ≤ P * (|da| + |db| + |dh| + |j|) := by
-    unfold Params.gradPressureC
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * p.αc * a + p.g h),
-      abs_of_nonneg (by positivity : 0 ≤ a * p.gDeriv h)]
-    have q1 : 2 * p.αc * a + p.g h ≤ P := by
-      have : 2 * p.αc * a ≤ 2 * p.αc := by nlinarith
-      have : 0 ≤ p.χ + p.θ * p.αm + 2 * p.αm * (1 + p.θ) := by positivity
-      linarith
-    have q2 : a * p.gDeriv h ≤ P := by
-      have : a * p.gDeriv h ≤ p.χ := by nlinarith
-      have : 0 ≤ 2 * p.αc + p.χ * p.hmax + p.θ * p.αm + 2 * p.αm * (1 + p.θ) := by positivity
-      linarith
-    calc _ ≤ P * |da| + P * |dh| := by gcongr
-      _ ≤ _ := by nlinarith [mul_nonneg hP0 (abs_nonneg db), mul_nonneg hP0 (abs_nonneg j)]
-  have gM : |p.gradPressureM a b da db| ≤ P * (|da| + |db| + |dh| + |j|) := by
-    unfold Params.gradPressureM
-    refine (abs_add_le _ _).trans ?_
-    rw [abs_mul (p.θ * p.αm * b ^ 2) da, abs_mul (2 * p.αm * (1 + p.θ * a) * b) db,
-      abs_of_nonneg (by positivity : 0 ≤ p.θ * p.αm * b ^ 2),
-      abs_of_nonneg (by positivity : 0 ≤ 2 * p.αm * (1 + p.θ * a) * b)]
-    have q1 : p.θ * p.αm * b ^ 2 ≤ P := by
-      have : p.θ * p.αm * b ^ 2 ≤ p.θ * p.αm * 1 := by gcongr; nlinarith
-      have : 0 ≤ 2 * p.αc + p.χ * p.hmax + p.χ + 2 * p.αm * (1 + p.θ) := by positivity
-      linarith
-    have q2 : 2 * p.αm * (1 + p.θ * a) * b ≤ P := by
-      have : 2 * p.αm * (1 + p.θ * a) * b ≤ 2 * p.αm * (1 + p.θ * 1) * 1 := by gcongr
-      have : 0 ≤ 2 * p.αc + p.χ * p.hmax + p.χ + p.θ * p.αm := by positivity
-      linarith
-    calc _ ≤ P * |da| + P * |db| := by gcongr
-      _ ≤ _ := by nlinarith [mul_nonneg hP0 (abs_nonneg dh), mul_nonneg hP0 (abs_nonneg j)]
-  set Z := |da| + |db| + |dh| + |j| with hZ
-  have hj : |j| ≤ Z := by
-    have := abs_nonneg da
-    have := abs_nonneg db
-    have := abs_nonneg dh
-    linarith
-  have hdh : |dh| ≤ Z := by
-    have := abs_nonneg da
-    have := abs_nonneg db
-    have := abs_nonneg j
-    linarith
-  have hZ0 : 0 ≤ Z := (abs_nonneg _).trans hj
-  have key : ∀ m1 m2 c : ℝ, |m1| ≤ M → |m2| ≤ M → 0 ≤ c → c ≤ 1 →
-      |m1 * p.gradPressureC a h da dh + m2 * p.gradPressureM a b da db - j * c| ≤
-        (2 * M * P + 1 + p.Dh) * Z := by
-    intro x y c hx hy hc0 hc1
-    have e1 : |x * p.gradPressureC a h da dh| ≤ M * (P * Z) := by rw [abs_mul]; gcongr
-    have e2 : |y * p.gradPressureM a b da db| ≤ M * (P * Z) := by rw [abs_mul]; gcongr
-    have e3 : |j * c| ≤ Z * 1 := by rw [abs_mul, abs_of_nonneg hc0]; gcongr
-    have e4 := abs_sub (x * p.gradPressureC a h da dh + y * p.gradPressureM a b da db) (j * c)
-    have e5 := abs_add_le (x * p.gradPressureC a h da dh) (y * p.gradPressureM a b da db)
-    have e6 := mul_nonneg h6.le hZ0
-    linarith
-  fin_cases k
-  · exact key _ _ a m1 m2 ha ha1
-  · exact key _ _ b m3 m4 hb hb1
-  · change |p.Dh * dh| ≤ _
-    rw [abs_mul, abs_of_pos h6]
-    have : 0 ≤ (2 * M * P + 1) * Z := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hdh h6.le]
+  exact flux_bound_of_mobility p hM0 hM
 
 private theorem d2a_flux_meas {α : Type*} [MeasurableSpace α] {μ : Measure α} (p : Params)
     (k : Fin 3)
@@ -3621,18 +3486,9 @@ private theorem d2a_flux_meas {α : Type*} [MeasurableSpace α] {μ : Measure α
     (hh : AEMeasurable h μ) (hda : AEMeasurable da μ) (hdb : AEMeasurable db μ)
     (hdh : AEMeasurable dh μ) (hj : AEMeasurable j μ) :
     AEStronglyMeasurable (fun x => Flux p k (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ := by
-  refine AEMeasurable.aestronglyMeasurable ?_
-  fin_cases k
-  · change AEMeasurable (fun x => p.fluxC (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ
-    unfold Params.fluxC Params.aCC Params.aCM Params.gradPressureC Params.gradPressureM Params.Dcc
-      Params.Dcm Params.S1 Params.g Params.gDeriv
-    fun_prop
-  · change AEMeasurable (fun x => p.fluxM (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ
-    unfold Params.fluxM Params.aMC Params.aMM Params.gradPressureC Params.gradPressureM Params.Dmc
-      Params.Dmm Params.S1 Params.g Params.gDeriv
-    fun_prop
-  · change AEMeasurable (fun x => p.Dh * dh x) μ
-    fun_prop
+  have hq : AEMeasurable (fun x => (a x, b x, h x, da x, db x, dh x, j x)) μ :=
+    ha.prodMk (hb.prodMk (hh.prodMk (hda.prodMk (hdb.prodMk (hdh.prodMk hj)))))
+  exact ((f0_flux_measurable p k).comp_aemeasurable hq).aestronglyMeasurable
 
 private theorem d2a_comb {N n : ℕ} {μ : Measure (E N)} [SFinite μ] {ρ : Measure ℝ}
     [IsFiniteMeasure ρ]
@@ -3684,41 +3540,52 @@ private theorem d2a_dUv_meas {p : Params} (S : Entropy p) (k : Fin 3) :
     refine Continuous.mul (Continuous.div (by fun_prop) (by fun_prop) fun q => ?_) (by fun_prop)
     positivity
 
-private theorem d2a_Uv_bound {p : Params} (S : Entropy p) (k : Fin 3) (w : Fin 3 → ℝ) :
-    ‖S.Uv k w‖ ≤ ‖w 2‖ + 1 := by
+/-- For an entropy map `S`, any `A ≥ 1` bounding `sp (w 2)` bounds the absolute value of
+all three state components at `w`. -/
+private theorem Entropy.abs_Uv_le {p : Params} (S : Entropy p) (k : Fin 3) (w : Fin 3 → ℝ)
+    {A : ℝ} (hA : 1 ≤ A) (hsp : sp (w 2) ≤ A) : |S.Uv k w| ≤ A := by
   have u1 := S.U1_pos (w 0, w 1)
   have u2 := S.U2_pos (w 0, w 1)
   have u3 := S.sum_lt (w 0, w 1)
-  have h := norm_nonneg (w 2)
   fin_cases k
-  · change ‖S.U1 (w 0, w 1)‖ ≤ _
-    rw [Real.norm_eq_abs, abs_of_pos u1]; linarith
-  · change ‖S.U2 (w 0, w 1)‖ ≤ _
-    rw [Real.norm_eq_abs, abs_of_pos u2]; linarith
-  · change ‖sp (w 2)‖ ≤ _
-    rw [Real.norm_eq_abs, abs_of_pos (sp_pos _)]; exact d2a_sp_le _
+  · change |S.U1 (w 0, w 1)| ≤ _
+    rw [abs_of_pos u1]; linarith
+  · change |S.U2 (w 0, w 1)| ≤ _
+    rw [abs_of_pos u2]; linarith
+  · change |sp (w 2)| ≤ _
+    rwa [abs_of_pos (sp_pos _)]
+
+private theorem d2a_Uv_bound {p : Params} (S : Entropy p) (k : Fin 3) (w : Fin 3 → ℝ) :
+    ‖S.Uv k w‖ ≤ ‖w 2‖ + 1 := by
+  rw [Real.norm_eq_abs, Real.norm_eq_abs]
+  exact S.abs_Uv_le k w (le_add_of_nonneg_left (abs_nonneg _)) (d2a_sp_le _)
+
+/-- For an entropy map `S`, the directional derivative of each state component at `w` is
+bounded in norm by `|S.B|` times the product norm of the first two entries of `d`, plus
+the norm of the third. -/
+private theorem Entropy.dUv_norm_le {p : Params} (S : Entropy p) (k : Fin 3) (w d : Fin 3 → ℝ) :
+    ‖S.dUv k w d‖ ≤ |S.B| * ‖(d 0, d 1)‖ + ‖d 2‖ := by
+  fin_cases k
+  · change ‖fderiv ℝ S.U1 (w 0, w 1) (d 0, d 1)‖ ≤ _
+    exact (ContinuousLinearMap.le_of_opNorm_le _ ((S.U1_deriv _).trans (le_abs_self _)) _).trans
+      (le_add_of_nonneg_right (norm_nonneg _))
+  · change ‖fderiv ℝ S.U2 (w 0, w 1) (d 0, d 1)‖ ≤ _
+    exact (ContinuousLinearMap.le_of_opNorm_le _ ((S.U2_deriv _).trans (le_abs_self _)) _).trans
+      (le_add_of_nonneg_right (norm_nonneg _))
+  · change ‖Real.exp (w 2) / (1 + Real.exp (w 2)) * d 2‖ ≤ _
+    have he := Real.exp_pos (w 2)
+    rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    have h1 : Real.exp (w 2) / (1 + Real.exp (w 2)) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith
+    exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans (le_add_of_nonneg_left (by positivity))
 
 private theorem d2a_dUv_bound {p : Params} (S : Entropy p) (k : Fin 3) (w d : Fin 3 → ℝ) :
     ‖S.dUv k w d‖ ≤ |S.B| * (‖d 0‖ + ‖d 1‖) + ‖d 2‖ := by
   have hpr : ‖((d 0, d 1) : ℝ × ℝ)‖ ≤ ‖d 0‖ + ‖d 1‖ := by
     rw [Prod.norm_def]
     exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left (norm_nonneg _))
-  have hB := abs_nonneg S.B
-  fin_cases k
-  · change ‖fderiv ℝ S.U1 (w 0, w 1) (d 0, d 1)‖ ≤ _
-    refine (ContinuousLinearMap.le_of_opNorm_le_of_le _
-      ((S.U1_deriv _).trans (le_abs_self _)) hpr).trans (le_add_of_nonneg_right (norm_nonneg _))
-  · change ‖fderiv ℝ S.U2 (w 0, w 1) (d 0, d 1)‖ ≤ _
-    refine (ContinuousLinearMap.le_of_opNorm_le_of_le _
-      ((S.U2_deriv _).trans (le_abs_self _)) hpr).trans (le_add_of_nonneg_right (norm_nonneg _))
-  · change ‖Real.exp (w 2) / (1 + Real.exp (w 2)) * d 2‖ ≤ _
-    have he := Real.exp_pos (w 2)
-    rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    have h1 : Real.exp (w 2) / (1 + Real.exp (w 2)) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith
-    have h2 : Real.exp (w 2) / (1 + Real.exp (w 2)) * ‖d 2‖ ≤ 1 * ‖d 2‖ := by gcongr
-    have h3 : 0 ≤ |S.B| * (‖d 0‖ + ‖d 1‖) := by positivity
-    linarith
+  exact (S.dUv_norm_le k w d).trans
+    (add_le_add_left (mul_le_mul_of_nonneg_left hpr (abs_nonneg _)) _)
 
 private theorem d2a_state {p : Params} (S : Entropy p) (w : Fin 3 → ℝ) :
     (S.Uv 0 w, S.Uv 1 w, S.Uv 2 w) ∈ closedState :=
@@ -3856,6 +3723,17 @@ private theorem d2a_split_sum {α β ι : Type*} [MeasurableSpace α] [Measurabl
   rw [integral_finsetSum _ fun k _ => h4 k]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [integral_add (h1 k) (h3 k), integral_finsetSum _ fun i _ => h2 k i]
+
+/-- If the coefficients are bounded in absolute value by `A`, each component of the linear
+combination is bounded in absolute value by `A` times the sum of absolute basis values. -/
+private theorem abs_comb_le {N n : ℕ} (e : ℕ → E N → ℝ) (c : Fin n → Fin 3 → ℝ)
+    {A : ℝ} (hc : ∀ i k, |c i k| ≤ A) (k : Fin 3) (x : E N) :
+    |comb e c k x| ≤ A * ∑ i : Fin n, |e i x| := by
+  unfold comb
+  rw [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_right (hc i k) (abs_nonneg _)
 
 private theorem energy_smooth {N : ℕ} {p : Params} (S : Entropy p) {Ω : Set (E N)} (hΩo : IsOpen Ω)
     (hΩb : Bornology.IsBounded Ω) {fc fm fh : ℝ × ℝ × ℝ → ℝ} (hf : ReactionHypotheses fc fm fh)
@@ -4034,22 +3912,8 @@ private theorem energy_smooth {N : ℕ} {p : Params} (S : Entropy p) {Ω : Set (
       exact HasDerivAt.fun_sum fun i _ => (hder t i k).mul_const _
     · simp only [hW', comb]
       fun_prop
-    · intro t k
-      simp only [hW, comb]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [abs_mul]
-      gcongr
-      exact (hKb t i k).1
-    · intro t k
-      simp only [hW', comb]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [abs_mul]
-      gcongr
-      exact (hKb t i k).2
+    · exact fun t k => abs_comb_le e (cpath c0 b t) (fun i l => (hKb t i l).1) k x
+    · exact fun t k => abs_comb_le e (b t) (fun i l => (hKb t i l).2) k x
   rw [hR1', hR2', ← hR1, ← hR2]
   have iJs : Integrable (fun q : ℝ × E N =>
       ∑ i, J q.1 i q.2 * fderiv ℝ S.Hs (W q 0, W q 1) (DW q i 0, DW q i 1)) (ρ.prod μ) :=
@@ -4174,14 +4038,8 @@ private theorem d2c_dct {α : Type*} [MeasurableSpace α] {μ : Measure α} {f :
 
 private theorem d2c_cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) := by
-  have h2 : (ENNReal.ofReal 2) = 2 := by norm_num
-  have h := integral_mul_norm_le_Lp_mul_Lq (μ := μ) (f := f) (g := g)
-    (Real.HolderConjugate.two_two) (by rw [h2]; exact hf) (by rw [h2]; exact hg)
-  simp only [Real.rpow_two, Real.norm_eq_abs, sq_abs, ← Real.sqrt_eq_rpow] at h
-  refine le_trans ?_ h
-  refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
-  simp only [abs_mul]
+    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) :=
+  c2_cs' hf hg
 
 private theorem d2c_pair {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : ℕ → α → ℝ}
     {f0 g0 G : α → ℝ} (hf : ∀ m, MemLp (f m) 2 μ) (hf0 : MemLp f0 2 μ)
@@ -4232,89 +4090,30 @@ private theorem d2c_pos {N : ℕ} {Ω : Set (E N)} : ∀ᵐ q ∂(Qinf Ω), 0 < 
   Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioi)
 
 private theorem d2c_sp_le (w : ℝ) : sp w ≤ 1 + |w| := by
-  unfold sp
-  have h1 : 1 + Real.exp w ≤ Real.exp (1 + |w|) := by
-    rw [Real.exp_add]
-    have h2 : Real.exp w ≤ Real.exp |w| := Real.exp_le_exp.2 (le_abs_self w)
-    have h3 : 1 ≤ Real.exp |w| := Real.one_le_exp (abs_nonneg w)
-    have h4 : (2 : ℝ) ≤ Real.exp 1 := by
-      have := Real.add_one_le_exp (1 : ℝ)
-      linarith
-    nlinarith
-  calc Real.log (1 + Real.exp w) ≤ Real.log (Real.exp (1 + |w|)) :=
-        Real.log_le_log (by positivity) h1
-    _ = _ := Real.log_exp _
+  rw [add_comm]
+  exact d2a_sp_le w
 
-private theorem d2c_Uv_cont {p : Params} (S : Entropy p) (k : Fin 3) : Continuous (S.Uv k) := by
-  have h1 := S.U1_smooth.continuous
-  have h2 := S.U2_smooth.continuous
-  have h3 : Continuous sp := contDiff_sp.continuous
-  fin_cases k
-  · change Continuous fun w : Fin 3 → ℝ => S.U1 (w 0, w 1)
-    fun_prop
-  · change Continuous fun w : Fin 3 → ℝ => S.U2 (w 0, w 1)
-    fun_prop
-  · change Continuous fun w : Fin 3 → ℝ => sp (w 2)
-    fun_prop
+private theorem d2c_Uv_cont {p : Params} (S : Entropy p) (k : Fin 3) : Continuous (S.Uv k) :=
+  d2a_Uv_meas S k
 
 private theorem d2c_dUv_cont {p : Params} (S : Entropy p) (k : Fin 3) :
-    Continuous (fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) => S.dUv k z.1 z.2) := by
-  have h1 := S.U1_smooth.continuous_fderiv one_ne_zero
-  have h2 := S.U2_smooth.continuous_fderiv one_ne_zero
-  fin_cases k
-  · change Continuous fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) =>
-      fderiv ℝ S.U1 (z.1 0, z.1 1) (z.2 0, z.2 1)
-    exact (h1.comp (by fun_prop)).clm_apply (by fun_prop)
-  · change Continuous fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) =>
-      fderiv ℝ S.U2 (z.1 0, z.1 1) (z.2 0, z.2 1)
-    exact (h2.comp (by fun_prop)).clm_apply (by fun_prop)
-  · change Continuous fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) =>
-      Real.exp (z.1 2) / (1 + Real.exp (z.1 2)) * z.2 2
-    refine Continuous.mul (Continuous.div (by fun_prop) (by fun_prop) fun z => ?_) (by fun_prop)
-    positivity
+    Continuous (fun z : (Fin 3 → ℝ) × (Fin 3 → ℝ) => S.dUv k z.1 z.2) :=
+  d2a_dUv_meas S k
 
 private theorem d2c_Uv_state {p : Params} (S : Entropy p) (w : Fin 3 → ℝ) :
     (S.Uv 0 w, S.Uv 1 w, S.Uv 2 w) ∈ closedState :=
-  ⟨(S.U1_pos _).le, (S.U2_pos _).le, (S.sum_lt _).le, (sp_pos _).le⟩
+  d2a_state S w
 
 private theorem d2c_Uv_bound {p : Params} (S : Entropy p) (k : Fin 3) (w : Fin 3 → ℝ) :
-    |S.Uv k w| ≤ 1 + |w 2| := by
-  have h0 := abs_nonneg (w 2)
-  have h1 := S.U1_pos (w 0, w 1)
-  have h2 := S.U2_pos (w 0, w 1)
-  have h3 := S.sum_lt (w 0, w 1)
-  fin_cases k
-  · change |S.U1 (w 0, w 1)| ≤ _
-    rw [abs_of_pos h1]; linarith
-  · change |S.U2 (w 0, w 1)| ≤ _
-    rw [abs_of_pos h2]; linarith
-  · change |sp (w 2)| ≤ _
-    rw [abs_of_pos (sp_pos _)]; exact d2c_sp_le _
+    |S.Uv k w| ≤ 1 + |w 2| :=
+  S.abs_Uv_le k w (le_add_of_nonneg_right (abs_nonneg _)) (d2c_sp_le _)
 
 private theorem d2c_dUv_bound {p : Params} (S : Entropy p) (k : Fin 3) (w d : Fin 3 → ℝ) {A : ℝ}
     (hA : ∀ l, |d l| ≤ A) : |S.dUv k w d| ≤ (1 + |S.B|) * A := by
-  have hA0 : 0 ≤ A := (abs_nonneg _).trans (hA 0)
-  have hB := abs_nonneg S.B
-  have key : ∀ F : ℝ × ℝ → ℝ, (∀ w, ‖fderiv ℝ F w‖ ≤ S.B) →
-      |fderiv ℝ F (w 0, w 1) (d 0, d 1)| ≤ (1 + |S.B|) * A := fun F hF => by
-    have h1 := (fderiv ℝ F (w 0, w 1)).le_opNorm (d 0, d 1)
-    have h2 : ‖((d 0, d 1) : ℝ × ℝ)‖ ≤ A := max_le (hA 0) (hA 1)
-    calc |fderiv ℝ F (w 0, w 1) (d 0, d 1)| ≤ ‖fderiv ℝ F (w 0, w 1)‖ * ‖((d 0, d 1) : ℝ × ℝ)‖ := h1
-      _ ≤ |S.B| * A := by
-          gcongr
-          exact (hF _).trans (le_abs_self _)
-      _ ≤ _ := by nlinarith
-  fin_cases k
-  · exact key S.U1 S.U1_deriv
-  · exact key S.U2 S.U2_deriv
-  · change |Real.exp (w 2) / (1 + Real.exp (w 2)) * d 2| ≤ _
-    have h1 : 0 ≤ Real.exp (w 2) / (1 + Real.exp (w 2)) := by positivity
-    have h2 : Real.exp (w 2) / (1 + Real.exp (w 2)) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith
-    rw [abs_mul, abs_of_nonneg h1]
-    have h3 := hA 2
-    have h4 := abs_nonneg (d 2)
-    nlinarith
+  have hpr : ‖(d 0, d 1)‖ ≤ A := max_le (hA 0) (hA 1)
+  rw [add_mul, one_mul, add_comm]
+  exact (S.dUv_norm_le k w d).trans
+    (add_le_add (mul_le_mul_of_nonneg_left hpr (abs_nonneg _)) (hA 2))
 
 /-- Continuous paths with linear growth converging pointwise. -/
 private structure d2c_Seq {n : ℕ} (L : ℝ) (cm : ℕ → ℝ → Fin n → Fin 3 → ℝ)
@@ -4351,24 +4150,16 @@ private theorem d2c_comb_le {N n : ℕ} {e : ℕ → E N → ℝ} {De : ℕ → 
     {c : Fin n → Fin 3 → ℝ} {A : ℝ} (hA0 : 0 ≤ A) (hA : ∀ i k, |c i k| ≤ A) (k : Fin 3) (x : E N) :
     |comb e c k x| ≤ A * (d2c_Es n e De x - 1) ∧
       ∀ j, |comb (fun m => De m j) c k x| ≤ A * (d2c_Es n e De x - 1) := by
-  unfold comb d2c_Es
-  rw [add_sub_cancel_left, Finset.mul_sum]
+  unfold d2c_Es
+  rw [add_sub_cancel_left]
   constructor
-  · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    rw [abs_mul]
-    have h1 := hA i k
-    have h2 : 0 ≤ ∑ j, |De i j x| := by positivity
-    have h3 := abs_nonneg (e i x)
-    calc |c i k| * |e i x| ≤ A * |e i x| := by gcongr
-      _ ≤ _ := by nlinarith
+  · refine (abs_comb_le e c hA k x).trans (mul_le_mul_of_nonneg_left ?_ hA0)
+    exact Finset.sum_le_sum fun i _ => le_add_of_nonneg_right (by positivity)
   · intro j
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-    rw [abs_mul]
-    have h2 : |De i j x| ≤ ∑ j, |De i j x| :=
-      Finset.single_le_sum (f := fun j => |De i j x|) (fun _ _ => abs_nonneg _) (Finset.mem_univ j)
-    have h3 := abs_nonneg (e i x)
-    calc |c i k| * |De i j x| ≤ A * |De i j x| := by gcongr; exact hA i k
-      _ ≤ A * (|e i x| + ∑ j, |De i j x|) := by gcongr; linarith
+    refine (abs_comb_le (fun m => De m j) c hA k x).trans (mul_le_mul_of_nonneg_left ?_ hA0)
+    refine Finset.sum_le_sum fun i _ => le_add_of_nonneg_of_le (abs_nonneg _) ?_
+    exact Finset.single_le_sum (f := fun j => |De i j x|) (fun _ _ => abs_nonneg _)
+      (Finset.mem_univ j)
 
 private theorem d2c_comb_meas {N n : ℕ} {e : ℕ → E N → ℝ} (hem : ∀ k, Measurable (e k))
     {c : ℝ → Fin n → Fin 3 → ℝ} (hc : Continuous c) (k : Fin 3) :
@@ -4461,18 +4252,8 @@ private theorem d2c_flux_aem {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {a b h da db dh j : α → ℝ} (ha : AEMeasurable a μ) (hb : AEMeasurable b μ)
     (hh : AEMeasurable h μ) (hda : AEMeasurable da μ) (hdb : AEMeasurable db μ)
     (hdh : AEMeasurable dh μ) (hj : AEMeasurable j μ) :
-    AEMeasurable (fun x => Flux p k (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ := by
-  fin_cases k
-  · change AEMeasurable (fun x => p.fluxC (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ
-    unfold Params.fluxC Params.aCC Params.aCM Params.gradPressureC Params.gradPressureM Params.Dcc
-      Params.Dcm Params.S1 Params.g Params.gDeriv
-    fun_prop
-  · change AEMeasurable (fun x => p.fluxM (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ
-    unfold Params.fluxM Params.aMC Params.aMM Params.gradPressureC Params.gradPressureM Params.Dmc
-      Params.Dmm Params.S1 Params.g Params.gDeriv
-    fun_prop
-  · change AEMeasurable (fun x => p.Dh * dh x) μ
-    fun_prop
+    AEMeasurable (fun x => Flux p k (a x) (b x) (h x) (da x) (db x) (dh x) (j x)) μ :=
+  (d2a_flux_meas p k ha hb hh hda hdb hdh hj).aemeasurable
 
 private theorem d2c_reac_meas {α : Type*} [MeasurableSpace α] {fc fm fh : ℝ × ℝ × ℝ → ℝ}
     (hf : ReactionHypotheses fc fm fh) (k : Fin 3) {v : α → ℝ × ℝ × ℝ} (hv : Measurable v)
@@ -6343,18 +6124,8 @@ section
 private theorem e1b_cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ)
     (hg : MemLp g 2 μ) :
-    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) := by
-  have hin {a b : α → ℝ} (ha : MemLp a 2 μ) (hb : MemLp b 2 μ) :
-      inner ℝ ha.toLp hb.toLp = ∫ x, a x * b x ∂μ := by
-    rw [L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [ha.coeFn_toLp, hb.coeFn_toLp] with x h1 h2
-    simp [h1, h2, mul_comm]
-  have hn {a : α → ℝ} (ha : MemLp a 2 μ) : ‖ha.toLp‖ = Real.sqrt (∫ x, a x ^ 2 ∂μ) := by
-    rw [norm_eq_sqrt_real_inner, hin ha ha]
-    simp only [sq]
-  have := abs_real_inner_le_norm hf.toLp hg.toLp
-  rwa [hin, hn, hn] at this
+    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) :=
+  c2_cs' hf hg
 
 private theorem e1b_cs_sq {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ)
@@ -6376,11 +6147,7 @@ private theorem e1b_pair {N : ℕ} {Ω : Set (E N)} {T : ℝ} {F : ℝ × E N �
     hF.aestronglyMeasurable.mul (hg.aestronglyMeasurable.comp_snd)
   have hmG : AEStronglyMeasurable (fun t => ∫ x in Ω, F (t, x) * g x)
       (volume.restrict (Ioo (0 : ℝ) T)) := hm.integral_prod_right'
-  have hs : ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)),
-      MemLp (fun x => F (t, x)) 2 (volume.restrict Ω) := by
-    filter_upwards [hF.integrable_sq.prod_right_ae, hF.aestronglyMeasurable.prodMk_left]
-      with t ht1 ht2
-    exact (memLp_two_iff_integrable_sq ht2).2 ht1
+  have hs := e1a_slice hF
   have hle : ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), (∫ x in Ω, F (t, x) * g x) ^ 2 ≤
       (∫ x in Ω, F (t, x) ^ 2) * ∫ x in Ω, g x ^ 2 := by
     filter_upwards [hs] with t ht
@@ -6516,12 +6283,8 @@ private theorem e1b_gp {N : ℕ} {p : Params} (hK : p.Ordered) {Ω : Set (E N)}
   have hPm (l) : MemLp (P l) 2 (volume.restrict (Ioo (0 : ℝ) T)) := (hP l).1
   have hRm : MemLp R 2 (volume.restrict (Ioo (0 : ℝ) T)) := hR.1
   have hsl : ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), ∀ l,
-      MemLp (fun x => FluxAt p J (un n) (Dun n) k t l x) 2 (volume.restrict Ω) := by
-    rw [ae_all_iff]
-    intro l
-    filter_upwards [(hFl n l).integrable_sq.prod_right_ae,
-      (hFl n l).aestronglyMeasurable.prodMk_left] with t ht1 ht2
-    exact (memLp_two_iff_integrable_sq ht2).2 ht1
+      MemLp (fun x => FluxAt p J (un n) (Dun n) k t l x) 2 (volume.restrict Ω) :=
+    ae_all_iff.2 fun l => e1a_slice (hFl n l)
   have heq : (fun t => -(∑ l, P l t) + R t) =ᵐ[volume.restrict (Ioo (0 : ℝ) T)]
       fun t => gpair p Ω fc fm fh J (un n) (Dun n) k t (e i) (De i) := by
     filter_upwards [hsl] with t ht
@@ -6612,10 +6375,8 @@ private theorem e1b_prim_meas {T1 : ℝ} (hT1 : 0 < T1) {b : ℝ → ℝ}
 
 private theorem e1b_ae_slice {N : ℕ} {Ω : Set (E N)} {T : ℝ} {F : ℝ × E N → ℝ}
     (hF : MemLp F 2 (QT Ω T)) :
-    ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), MemLp (fun x => F (t, x)) 2 (volume.restrict Ω) := by
-  filter_upwards [hF.integrable_sq.prod_right_ae, hF.aestronglyMeasurable.prodMk_left]
-    with t ht1 ht2
-  exact (memLp_two_iff_integrable_sq ht2).2 ht1
+    ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), MemLp (fun x => F (t, x)) 2 (volume.restrict Ω) :=
+  e1a_slice hF
 
 private theorem time_compact {N : ℕ} {p : Params} (hK : p.Ordered) {Ω : Set (E N)} (hΩo : IsOpen Ω)
     (hΩb : Bornology.IsBounded Ω) {fc fm fh : ℝ × ℝ × ℝ → ℝ} (hf : ReactionHypotheses fc fm fh)
@@ -6982,18 +6743,8 @@ section
 private theorem e1c_cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ)
     (hg : MemLp g 2 μ) :
-    (∫ x, f x * g x ∂μ) ^ 2 ≤ (∫ x, f x ^ 2 ∂μ) * (∫ x, g x ^ 2 ∂μ) := by
-  have h := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := μ) (p := 2) (q := 2)
-    Real.HolderConjugate.two_two (f := fun x => |f x|) (g := fun x => |g x|)
-    (Eventually.of_forall fun x => abs_nonneg _) (Eventually.of_forall fun x => abs_nonneg _)
-    (by rw [ENNReal.ofReal_ofNat]; exact hf.abs) (by rw [ENNReal.ofReal_ofNat]; exact hg.abs)
-  have h2 : |∫ x, f x * g x ∂μ| ≤ ∫ x, |f x| * |g x| ∂μ := by
-    simpa only [abs_mul] using abs_integral_le_integral_abs (μ := μ) (f := fun x => f x * g x)
-  have h3 := h2.trans h
-  simp only [Real.rpow_two, sq_abs, ← Real.sqrt_eq_rpow] at h3
-  have h4 := pow_le_pow_left₀ (abs_nonneg _) h3 2
-  rwa [sq_abs, mul_pow, Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _),
-    Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _)] at h4
+    (∫ x, f x * g x ∂μ) ^ 2 ≤ (∫ x, f x ^ 2 ∂μ) * (∫ x, g x ^ 2 ∂μ) :=
+  e1b_cs_sq hf hg
 
 private theorem e1c_sub_sq {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ} {B : ℝ}
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) (hB : ∫ x, f x ^ 2 ∂μ ≤ B) :
@@ -7225,9 +6976,8 @@ private theorem e2_im {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g :
 private theorem e2_cs {α : Type*} [MeasurableSpace α] {μ : Measure α} {f g : α → ℝ}
     (hf : MemLp f 2 μ)
     (hg : MemLp g 2 μ) :
-    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) := by
-  rw [← Real.sqrt_mul (integral_nonneg fun x => sq_nonneg _)]
-  exact Real.abs_le_sqrt (e1c_cs hf hg)
+    |∫ x, f x * g x ∂μ| ≤ Real.sqrt (∫ x, f x ^ 2 ∂μ) * Real.sqrt (∫ x, g x ^ 2 ∂μ) :=
+  c2_cs' hf hg
 
 /-- Products of a.e. convergent bounded sequences and weakly convergent bounded sequences. -/
 private theorem e2_sw {α : Type*} [MeasurableSpace α] {μ : Measure α} {c : ℕ → α → ℝ} {c0 : α → ℝ}
@@ -7788,27 +7538,13 @@ section
 
 private theorem f1_ae_Ioi {P : ℝ → Prop}
     (h : ∀ T : ℝ, 0 < T → ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)), P t) :
-    ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), P t := by
-  have e : Ioi (0 : ℝ) = ⋃ n : ℕ, Ioo (0 : ℝ) ((n : ℝ) + 1) := by
-    ext t
-    simp only [mem_Ioi, mem_iUnion, mem_Ioo]
-    constructor
-    · intro ht
-      obtain ⟨n, hn⟩ := exists_nat_gt t
-      exact ⟨n, ht, by linarith⟩
-    · rintro ⟨n, ht, _⟩
-      exact ht
-  rw [e, ae_restrict_iUnion_iff]
-  exact fun n => h _ (by positivity)
+    ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), P t :=
+  e1a_ae_Ioi fun n => h (n + 1) (by positivity)
 
 private theorem f1_slice {N : ℕ} {Ω : Set (E N)} {f : ℝ → E N → ℝ}
     (h : ∀ T > 0, MemLp (fun q : ℝ × E N => f q.1 q.2) 2 (QT Ω T)) :
-    ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), MemLp (f t) 2 (volume.restrict Ω) := by
-  refine f1_ae_Ioi fun T hT => ?_
-  have h1 := (h T hT).integrable_sq.prod_right_ae
-  have h2 := (h T hT).aestronglyMeasurable.prodMk_left
-  filter_upwards [h1, h2] with t ht1 ht2
-  exact (memLp_two_iff_integrable_sq ht2).2 ht1
+    ∀ᵐ t ∂(volume.restrict (Ioi (0 : ℝ))), MemLp (f t) 2 (volume.restrict Ω) :=
+  f1_ae_Ioi fun T hT => e1a_slice (h T hT)
 
 private theorem f1_swap {T : ℝ} {g θ : ℝ → ℝ} (hg : IntegrableOn g (Ioo 0 T))
     (hθ : IntegrableOn θ (Ioo 0 T)) :
@@ -7828,15 +7564,8 @@ private theorem f1_swap {T : ℝ} {g θ : ℝ → ℝ} (hg : IntegrableOn g (Ioo
       ∫ t in Ioo 0 T, ∫ s in Ioo 0 T, (Ioi t).indicator (fun s => g t * θ s) s := by
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
     rw [setIntegral_indicator measurableSet_Ioi, integral_const_mul]
-    have : Ioo 0 T ∩ Ioi t = Ioo t T := by
-      ext s
-      simp only [mem_inter_iff, mem_Ioo, mem_Ioi]
-      constructor
-      · rintro ⟨⟨_, h2⟩, h3⟩
-        exact ⟨h3, h2⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨ht.1.trans h1, h2⟩, h1⟩
-    rw [this, mul_comm]
+    rw [← Ioi_inter_Iio (a := 0) (b := T), inter_right_comm, Ioi_inter_Ioi, max_eq_right ht.1.le,
+      Ioi_inter_Iio, mul_comm]
   have e2 : ∫ s in Ioo 0 T, θ s * ∫ t in Ioo 0 s, g t =
       ∫ s in Ioo 0 T, ∫ t in Ioo 0 T, (Ioi t).indicator (fun s => g t * θ s) s := by
     refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
@@ -7847,15 +7576,7 @@ private theorem f1_swap {T : ℝ} {g θ : ℝ → ℝ} (hg : IntegrableOn g (Ioo
       · simp [indicator, h]
       · simp [indicator, h]
     rw [h1, setIntegral_indicator measurableSet_Iio, integral_mul_const]
-    have : Ioo 0 T ∩ Iio s = Ioo 0 s := by
-      ext t
-      simp only [mem_inter_iff, mem_Ioo, mem_Iio]
-      constructor
-      · rintro ⟨⟨h1, _⟩, h3⟩
-        exact ⟨h1, h3⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨h1, h2.trans hs.2⟩, h2⟩
-    rw [this, mul_comm]
+    rw [Ioo_inter_Iio, min_eq_right hs.2.le, mul_comm]
   rw [e1, e2, hsw]
 
 private theorem f1_prim_integrable {T : ℝ} {g : ℝ → ℝ} (hg : IntegrableOn g (Ioo 0 T)) :
