@@ -8,6 +8,7 @@ Satisfiability of bimodal formulas in products of the natural numbers $\langle\o
 - [Counter machines given by labelled transitions](counter-machines-given-by-labelled-transitions.md)
 - [Reliable computations of a counter machine](reliable-computations-of-a-counter-machine.md)
 - [The Büchi problem for counter machines](buchi-problem-for-counter-machines.md)
+- [A two-counter program as a counter machine with labelled transitions](labelled-counter-machine-of-a-two-counter-program.md)
 - [The Büchi problem is Σ¹₁-hard even for two counters and at most two transitions per state](buchi-hardness-for-labelled-counter-machines.md)
 - [The forward grid formula](forward-grid-formula.md)
 - [The counter formulas](counter-formulas.md)
