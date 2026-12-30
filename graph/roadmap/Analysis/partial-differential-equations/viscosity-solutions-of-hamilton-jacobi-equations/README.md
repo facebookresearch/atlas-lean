@@ -25,6 +25,7 @@ The pages below give the definitions, consistency with classical solutions, the 
 - [Comparison principle for first-order equations, continuous case](comparison-principle-continuous-case.md)
 - [Comparison principle for first-order equations](comparison-principle-structure-conditions.md)
 - [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md)
+- [Lax–Oleinik formula for continuous periodic Burgers data](lax-oleinik-formula-for-periodic-burgers-data.md)
 
 ## Related topics
 

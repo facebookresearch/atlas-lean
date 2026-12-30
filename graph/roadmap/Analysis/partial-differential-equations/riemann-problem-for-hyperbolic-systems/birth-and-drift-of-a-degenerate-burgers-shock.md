@@ -25,19 +25,27 @@ The constants in the $O$-terms depend only on $f$, and the bounds hold for all $
 
 ## Proof depends on
 
-- [The Hopf–Lax formula](../viscosity-solutions-of-hamilton-jacobi-equations/hopf-lax-is-viscosity-solution.md): the action minimization $\min_y\big(F(y)+(x-y)^2/(2t)\big)$, whose minimizers give the solution.
-- [Kružkov L¹ contraction and uniqueness](scalar-conservation-laws-and-entropy-solutions/kruzkov-l1-contraction-and-uniqueness.md): uniqueness of the entropy solution, so that the solution given by the minimization is the one the statement means.
-- [Rankine–Hugoniot jump condition across a smooth shock curve](scalar-conservation-laws-and-entropy-solutions/rankine-hugoniot-jump-condition.md): the shock found moves with the Burgers Rankine–Hugoniot speed.
+- [Lax–Oleinik formula for continuous periodic Burgers data](../viscosity-solutions-of-hamilton-jacobi-equations/lax-oleinik-formula-for-periodic-burgers-data.md): the entropy solution is represented, at every $t>0$, by $(x-y(x,t))/t$ off the countable set of ties.
+- [A continuous function attains its minimum on a nonempty compact set](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): a margin for $f'$ above its minimum away from $y_0$, and minima of continuous functions on compact sets.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): closed bounded intervals are compact.
+- [Fermat's theorem at a local maximum](../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md): a minimizer of the action maximizes its negative, so it is a critical point.
+- [Strict second-derivative test, maximum version](../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-max-of-deriv-deriv-neg.md): the middle critical point in the fold is a strict local maximum.
+- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): preimages under $y\mapsto y+tf(y)$ on monotone branches.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): derivatives of the action along a branch of critical points.
+- [Derivative of a product of functions with values in a normed algebra](../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): the product rule in the same computation.
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the difference of two actions as the integral of $\Phi_y$.
+- [Taylor expansion from one endpoint of a segment to the other](../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-expansion-with-integral-remainder-along-a/taylor-expansion-from-one-endpoint-of-a-segment.md): the expansion of $f$ at $y_0$ with a smooth remainder.
+- [Smoothness of fixed-interval integrals](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-fixed-interval-integrals.md): smoothness of the integral remainder and of the rescaled area integral over $[0,1]$.
+- [Implicit function theorem](../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the rescaled turning labels and the shift as smooth functions of $s$.
 
 ## Expansion
 
-A good expansion links:
-
-- The Lax–Oleinik formula: for bounded initial data with primitive $F$, the Kružkov entropy solution of Burgers' equation is $u(x,t)=(x-y)/t$ for almost every $x$, with $y$ a minimizer of $F(y)+(x-y)^2/(2t)$.
-- The minimizer structure just after $T$: two turning labels per period and a unique tie of the action per period.
+- Check the characteristics, conservation form, jump speed and entropy inequality against [Victor Ivrii, *Partial Differential Equations* (§12.1, (12.1.1)–(12.1.13), pp. 350–354)][ivrii2021pde].
 
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=360), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §12.1, (12.1.1)–(12.1.3), printed p. 350, for characteristics; (12.1.6)–(12.1.8), printed pp. 351–352, for conservation and jump speed; (12.1.10)–(12.1.13), printed pp. 353–354, for the forward quadratic entropy jump and inequality. The sign check is posed as an exercise in Exercise 12.1.1, printed p. 353.
 
 The main result is derived here.
+
+[ivrii2021pde]: https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=360
