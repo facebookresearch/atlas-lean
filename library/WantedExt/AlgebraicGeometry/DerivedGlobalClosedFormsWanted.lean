@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
+public import MathlibExt.AlgebraicGeometry.DerivedAffineDeRhamSystem
 public import MathlibExt.AlgebraicGeometry.DerivedPrestackEvaluation
 
 /-!
@@ -31,10 +31,6 @@ open MathlibExt.Algebra.Homology.GradedMixedCochainModels
 open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 
 universe u v w
-
-/-- Assemble the actual generator-normalized homotopy-invariant affine DR functor. -/
-def_wanted derived_affine_deRham_system (k : Type u) [CommRing k]
-    (Q : AlgebraReplacementFunctor k) : AffineDRSystem Q
 
 /-- Realize the two actual family diagrams by sized injective space replacements. -/
 def_wanted global_closed_form_realization (k : Type u) [CommRing k]
