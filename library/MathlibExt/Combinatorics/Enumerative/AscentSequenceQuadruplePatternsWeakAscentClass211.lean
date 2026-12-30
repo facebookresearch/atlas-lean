@@ -910,9 +910,6 @@ private theorem Uf_const : ∀ l : List ℕ, PowerSeries.constantCoeff (Uf l) = 
     · simp
     · simp [Uf_const (a :: r)]
 
-private theorem coeff_zero_U_sub_one (P : List ℕ) : PowerSeries.coeff 0 (U P - 1) = 0 := by
-  simp [U, Uf_const]
-
 private theorem incW_one : incW 1 = {[0]} := by
   simp [incW]
 

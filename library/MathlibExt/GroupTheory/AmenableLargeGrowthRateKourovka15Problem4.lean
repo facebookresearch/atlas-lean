@@ -525,15 +525,6 @@ private def lampGen {α G : Type*} [Group G] [DecidableEq α] [DecidableEq G] (s
     (a : α) : Lamp α G :=
   ⟨fun x i => if x = 1 ∧ i = a then toggle else 1, s a⟩
 
-private theorem word_lamp_right {α G : Type*} [Group G] [DecidableEq α] [DecidableEq G]
-    (s : α → G) (w : List (Letter α)) : (word (lampGen s) w).right = word s w := by
-  induction w with
-  | nil => simp [word_nil]
-  | cons a w ih =>
-    rw [word_cons, word_cons, RegularWreathProduct.mul_right, ih]
-    obtain ⟨a, b⟩ := a
-    cases b <;> rfl
-
 private def edgeStart {α G : Type*} [Group G] (s : α → G) (q : G) (a : Letter α) : G :=
   cond a.2 q (q * (s a.1)⁻¹)
 
