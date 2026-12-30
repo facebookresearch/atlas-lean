@@ -34,6 +34,7 @@ public import Mathlib.RingTheory.FinitePresentation
 
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import Mathlib.RingTheory.FiniteStability
+import Mathlib.RingTheory.Finiteness.Ideal
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 import Mathlib.RingTheory.Spectrum.Prime.Chevalley
@@ -86,11 +87,6 @@ private lemma exists_ideal_range_comap [Module.Flat A₀ B₀]
     rw [h𝔞, mem_zeroLocus, SetLike.coe_subset_coe]
   rw [← this, Set.mem_compl_iff, not_not]
 
-private lemma nontrivial_tensor_of_field {k K C : Type*} [Field k] [Field K] [Algebra k K]
-    [CommRing C] [Algebra k C] [Nontrivial C] : Nontrivial (K ⊗[k] C) :=
-  (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right (R := k) (M := K)
-    (N := C)).mpr ‹_›
-
 private lemma faithfullyFlat_baseChange_of_map_eq_top [Module.Flat A₀ B₀] (𝔞 : Ideal A₀)
     (h𝔞 : ∀ p : PrimeSpectrum A₀, ¬ 𝔞 ≤ p.asIdeal →
       p ∈ Set.range (comap (algebraMap A₀ B₀)))
@@ -113,7 +109,7 @@ private lemma faithfullyFlat_baseChange_of_map_eq_top [Module.Flat A₀ B₀] (�
     TensorProduct.AlgebraTensorModule.cancelBaseChange A₀ A' K K B₀
   let e₂ : K ⊗[k] (k ⊗[A₀] B₀) ≃ₗ[K] K ⊗[A₀] B₀ :=
     TensorProduct.AlgebraTensorModule.cancelBaseChange A₀ k K K B₀
-  have : Nontrivial (K ⊗[k] (k ⊗[A₀] B₀)) := nontrivial_tensor_of_field
+  have : Nontrivial (K ⊗[k] (k ⊗[A₀] B₀)) := Module.FaithfullyFlat.lTensor_nontrivial k K _
   exact (e₂.toEquiv.trans e₁.symm.toEquiv).symm.nontrivial
 
 end FF
@@ -122,17 +118,6 @@ section EndGame
 
 variable {A' A B' : Type*} [CommRing A'] [CommRing A] [CommRing B'] [Algebra A' A]
   [Algebra A' B']
-
-private lemma includeRight_surjective_of_surjective (h : Function.Surjective (algebraMap A' A)) :
-    Function.Surjective (Algebra.TensorProduct.includeRight : B' →ₐ[A'] A ⊗[A'] B') := by
-  intro x
-  induction x using TensorProduct.inductionOn with
-  | tmul a b =>
-    obtain ⟨a, rfl⟩ := h a
-    exact ⟨a • b, by rw [Algebra.TensorProduct.includeRight_apply, ← TensorProduct.smul_tmul,
-      Algebra.smul_def, mul_one]⟩
-  | add x y hx hy =>
-    obtain ⟨x, rfl⟩ := hx; obtain ⟨y, rfl⟩ := hy; exact ⟨x + y, map_add _ _ _⟩
 
 private lemma ker_includeRight_le_map (h : Function.Surjective (algebraMap A' A)) :
     RingHom.ker (Algebra.TensorProduct.includeRight : B' →ₐ[A'] A ⊗[A'] B').toRingHom ≤
@@ -209,7 +194,7 @@ private lemma θ_injective (J : Ideal A')
     Function.Injective (θ A B' J hJ) := by
   rw [RingHom.injective_iff_ker_eq_bot, eq_bot_iff]
   intro x hx
-  obtain ⟨b, rfl⟩ := includeRight_surjective_of_surjective (A := A' ⧸ J) (B' := B')
+  obtain ⟨b, rfl⟩ := Algebra.TensorProduct.includeRight_surjective (S := A' ⧸ J) B'
     Ideal.Quotient.mk_surjective x
   rw [RingHom.mem_ker] at hx
   change θ A B' J hJ (Algebra.TensorProduct.includeRight b) = 0 at hx
@@ -244,7 +229,8 @@ private theorem ker_fg_of_faithfullyFlat_baseChange (h : Function.Surjective (al
   set Q := RingHom.ker (algebraMap A' A) with hQdef
   have hkfg : (RingHom.ker
       (Algebra.TensorProduct.includeRight : B' →ₐ[A'] A ⊗[A'] B').toRingHom).FG :=
-    Algebra.FinitePresentation.ker_fG_of_surjective _ (includeRight_surjective_of_surjective h)
+    Algebra.FinitePresentation.ker_fG_of_surjective _
+      (Algebra.TensorProduct.includeRight_surjective B' h)
   obtain ⟨J₁, hJ₁Q, hJ₁fg, hkerJ₁⟩ :=
     exists_fg_le_of_le_map (algebraMap A' B') Q _ hkfg (ker_includeRight_le_map h)
   obtain ⟨𝔞, h𝔞⟩ := exists_ideal_range_comap (A₀ := A') (B₀ := B')
@@ -345,21 +331,6 @@ end Model
 
 section Assembly
 
-private lemma fg_comap_of_surjective {P A' : Type*} [CommRing P] [CommRing A'] (f : P →+* A')
-    (hf : Function.Surjective f) (hk : (RingHom.ker f).FG) (Q : Ideal A') (hQ : Q.FG) :
-    (Q.comap f).FG := by
-  classical
-  obtain ⟨T, rfl⟩ := hQ
-  have hT : (↑T : Set A') ⊆ f '' Set.univ := by
-    rw [Set.image_univ, hf.range_eq]; exact Set.subset_univ _
-  obtain ⟨T', -, rfl⟩ := Finset.subset_set_image_iff.mp hT
-  have : Ideal.comap f (Ideal.span (↑(T'.image f) : Set A')) =
-      Ideal.span (↑T' : Set P) ⊔ RingHom.ker f := by
-    rw [Finset.coe_image, ← Ideal.map_span, Ideal.comap_map_of_surjective f hf,
-      ← RingHom.ker_eq_comap_bot]
-  rw [this]
-  exact Submodule.FG.sup ⟨T', rfl⟩ hk
-
 private theorem ker_fg_of_descent (P : Type*) (A : Type*) (B : Type*) [CommRing P]
     [CommRing A] [CommRing B] [Algebra P A] [Algebra A B] [Algebra P B] [IsScalarTower P A B]
     (hπ : Function.Surjective (algebraMap P A))
@@ -419,11 +390,9 @@ private theorem ker_fg_of_descent (P : Type*) (A : Type*) (B : Type*) [CommRing 
     Algebra.FinitePresentation.equiv (R := A') (A := B) (B := A ⊗[A'] (A' ⊗[A₁] B₁)) Ξ'
   have hQ : (RingHom.ker (algebraMap A' A)).FG :=
     ker_fg_of_faithfullyFlat_baseChange (A' := A') (A := A) (B' := A' ⊗[A₁] B₁) hτ
-  have hker : RingHom.ker (algebraMap P A) =
-      (RingHom.ker (algebraMap A' A)).comap (Ideal.Quotient.mk I₁) := by
-    rw [RingHom.comap_ker, IsScalarTower.algebraMap_eq P A' A]; rfl
-  rw [hker]
-  exact fg_comap_of_surjective _ Ideal.Quotient.mk_surjective (by rwa [Ideal.mk_ker]) _ hQ
+  rw [IsScalarTower.algebraMap_eq P A' A]
+  exact Ideal.fg_ker_comp (Ideal.Quotient.mk I₁) (algebraMap A' A) (by rwa [Ideal.mk_ker]) hQ
+    Ideal.Quotient.mk_surjective
 
 private theorem ker_fg_of_model (P : Type*) (A : Type*) (B : Type*) [CommRing P] [CommRing A]
     [CommRing B] [Algebra P A] [Algebra A B] [Algebra P B] [IsScalarTower P A B]
