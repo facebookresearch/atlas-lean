@@ -98,40 +98,15 @@ Theorem 3.10). -/
 theorem expMechProb_le_exp_mul {ε Δ : ℝ} (hε : 0 ≤ ε) (hΔ : 0 < Δ) {u : X → R → ℝ} {x y : X}
     (hu : ∀ r, |u x r - u y r| ≤ Δ) (r : R) :
     expMechProb ε Δ u x r ≤ Real.exp ε * expMechProb ε Δ u y r := by
-  have hw : ∀ a b : X, (∀ r, |u a r - u b r| ≤ Δ) → ∀ r,
-      expMechWeight ε Δ u a r ≤ Real.exp (ε / 2) * expMechWeight ε Δ u b r := by
-    intro a b hab r
-    rw [expMechWeight, expMechWeight, ← Real.exp_add, Real.exp_le_exp]
-    have h1 : u a r - u b r ≤ Δ := (le_abs_self _).trans (hab r)
-    have h2 : ε * (u a r - u b r) ≤ ε * Δ := mul_le_mul_of_nonneg_left h1 hε
-    have : ε * u a r / (2 * Δ) - ε * u b r / (2 * Δ) ≤ ε / 2 := by
-      rw [← sub_div, div_le_iff₀ (by positivity)]
-      nlinarith
-    linarith
-  have hu' : ∀ r, |u y r - u x r| ≤ Δ := fun r ↦ by rw [abs_sub_comm]; exact hu r
-  have hZ : ∑ r', expMechWeight ε Δ u y r' ≤ Real.exp (ε / 2) * ∑ r', expMechWeight ε Δ u x r' := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun r' _ ↦ hw y x hu' r'
-  have hZx := sum_expMechWeight_pos ε Δ u x
-  have hZy := sum_expMechWeight_pos ε Δ u y
-  rw [expMechProb, expMechProb, div_le_iff₀ hZx]
-  calc expMechWeight ε Δ u x r ≤ Real.exp (ε / 2) * expMechWeight ε Δ u y r := hw x y hu r
-    _ = Real.exp ε * (expMechWeight ε Δ u y r / ∑ r', expMechWeight ε Δ u y r') *
-          (Real.exp (-(ε / 2)) * ∑ r', expMechWeight ε Δ u y r') := by
-        have he : Real.exp ε * Real.exp (-(ε / 2)) = Real.exp (ε / 2) := by
-          rw [← Real.exp_add]; ring_nf
-        rw [show Real.exp ε * (expMechWeight ε Δ u y r / ∑ r', expMechWeight ε Δ u y r') *
-            (Real.exp (-(ε / 2)) * ∑ r', expMechWeight ε Δ u y r') =
-            (Real.exp ε * Real.exp (-(ε / 2))) * expMechWeight ε Δ u y r *
-            ((∑ r', expMechWeight ε Δ u y r') / ∑ r', expMechWeight ε Δ u y r') by ring,
-          div_self hZy.ne', he, mul_one]
-    _ ≤ Real.exp ε * (expMechWeight ε Δ u y r / ∑ r', expMechWeight ε Δ u y r') *
-          ∑ r', expMechWeight ε Δ u x r' := by
-        gcongr
-        · exact mul_nonneg (Real.exp_pos _).le
-            (div_nonneg (Real.exp_pos _).le hZy.le)
-        rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _)]
-        exact hZ
+  -- Cross-multiply the normalisers and compare the paired weights at `r` and `i`.
+  rw [expMechProb, expMechProb, ← mul_div_assoc,
+    div_le_div_iff₀ (sum_expMechWeight_pos ε Δ u x) (sum_expMechWeight_pos ε Δ u y),
+    Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  simp only [expMechWeight, ← Real.exp_add, Real.exp_le_exp]
+  field_simp
+  linarith only [mul_le_mul_of_nonneg_left (abs_le.mp (hu r)).2 hε,
+    mul_le_mul_of_nonneg_left (abs_le.mp (hu i)).1 hε]
 
 /-- **The exponential mechanism is differentially private.** If `Δ > 0`, `ε ≥ 0` and
 `|u(x, r) - u(y, r)| ≤ Δ` for all `r` whenever `Adj x y` (`Δ` bounds the sensitivity of `u`),
@@ -180,36 +155,21 @@ theorem expMechanism_utility {ε Δ : ℝ} (hε : 0 < ε) (hΔ : 0 < Δ) (u : X 
   have hZ := sum_expMechWeight_pos ε Δ u x
   -- lower bound on the normaliser
   have hlow : NO * Real.exp (ε * OPT / (2 * Δ)) ≤ ∑ r, expMechWeight ε Δ u x r := by
-    calc NO * Real.exp (ε * OPT / (2 * Δ))
-        = ∑ r ∈ Finset.univ.filter (fun r ↦ u x r = OPT), expMechWeight ε Δ u x r := by
-          rw [Finset.sum_congr rfl fun r hr ↦ by
-            rw [expMechWeight, (Finset.mem_filter.mp hr).2]]
-          simp [NO, Nat.card_eq_fintype_card, Fintype.card_subtype]
-      _ ≤ ∑ r, expMechWeight ε Δ u x r :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-            fun _ _ _ ↦ (Real.exp_pos _).le
-  -- upper bound on the bad mass
-  have hbad : ∑ r, {r | u x r ≤ c}.indicator (expMechWeight ε Δ u x) r ≤
-      N * Real.exp (ε * c / (2 * Δ)) := by
-    calc ∑ r, {r | u x r ≤ c}.indicator (expMechWeight ε Δ u x) r
-        ≤ ∑ _r : R, Real.exp (ε * c / (2 * Δ)) := by
-          refine Finset.sum_le_sum fun r _ ↦ ?_
-          by_cases hr : u x r ≤ c
-          · rw [Set.indicator_of_mem (show r ∈ {r | u x r ≤ c} from hr), expMechWeight]
-            gcongr
-          · rw [Set.indicator_of_notMem (show r ∉ {r | u x r ≤ c} from hr)]
-            exact (Real.exp_pos _).le
-      _ = N * Real.exp (ε * c / (2 * Δ)) := by simp [N]
-  have hind : ∑ r, {r | u x r ≤ c}.indicator (expMechProb ε Δ u x) r =
-      (∑ r, {r | u x r ≤ c}.indicator (expMechWeight ε Δ u x) r) /
-        ∑ r, expMechWeight ε Δ u x r := by
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun r _ ↦ ?_
-    by_cases hr : r ∈ {r | u x r ≤ c}
-    · simp only [Set.indicator_of_mem hr, expMechProb]
-    · simp only [Set.indicator_of_notMem hr, zero_div]
-  rw [hind, div_le_iff₀ hZ]
-  refine hbad.trans ?_
+    rw [hNOdef, Nat.card_eq_fintype_card, Fintype.card_subtype, ← nsmul_eq_mul]
+    refine (Finset.card_nsmul_le_sum _ (expMechWeight ε Δ u x) _ ?_).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        fun _ _ _ ↦ (Real.exp_pos _).le)
+    intro r hr
+    rw [expMechWeight, (Finset.mem_filter.mp hr).2]
+  -- Bound each bad output's probability before summing.
+  refine (Finset.sum_le_card_nsmul _ _ (Real.exp (ε * c / (2 * Δ)) /
+    ∑ r, expMechWeight ε Δ u x r) ?_).trans ?_
+  · intro r _
+    refine Set.indicator_apply_le' (fun (hr : u x r ≤ c) ↦ ?_)
+      (fun _ ↦ div_nonneg (Real.exp_pos _).le hZ.le)
+    rw [expMechProb, expMechWeight]
+    gcongr
+  rw [nsmul_eq_mul, Finset.card_univ, ← hNdef, ← mul_div_assoc, div_le_iff₀ hZ]
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hlow (Real.exp_pos _).le)
   -- `N exp(ε c / 2Δ) = exp(-t) · NO · exp(ε OPT / 2Δ)`
   have hc : ε * c / (2 * Δ) = ε * OPT / (2 * Δ) - (Real.log (N / NO) + t) := by
