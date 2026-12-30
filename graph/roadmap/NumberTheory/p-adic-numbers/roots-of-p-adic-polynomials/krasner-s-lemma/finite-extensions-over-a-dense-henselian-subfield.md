@@ -12,16 +12,16 @@ For example, $U$ can be the union of the finite unramified extensions of a compl
 ## Depends on
 
 - [Closest conjugate](is-closest-conjugate.md), for the unique extension of the absolute value of $F$ to its algebraic closure
+- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 
 ## Proof depends on
 
-- [Approximation by irreducible separable polynomials over a dense field](exists-monic-and-nat-degree-eq-and-l1-no.md)
-- [Closest conjugate roots of nearby monic polynomials](exists-is-closest-conjugate-root-of-l1-n.md)
-- [Primitive element theorem for finite separable field extensions](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md)
+- [Finite separable descent in a fixed algebraic closure](separable-descent-in-a-fixed-closure.md)
+- [Galois restriction after separable descent](restriction-on-descended-galois-extensions.md)
 
 ## Expansion
 
-A good expansion adds the case of positive characteristic for separable extensions, and states that $M \mapsto M'$ is a bijection between the finite extensions of $F$ and of $U$ in a fixed algebraic closure of $F$.
+Check the comparison with Lemma 7 against the cited edition. In the unramified example, isolate the Henselian property of the algebraic union before passing to its completion.
 
 ## Sources
 
