@@ -9,15 +9,12 @@ Use the word-RAM operations with nondeterministic bit choices. Allow words large
 ## Depends on
 
 - [The word-RAM model](../fine-grained-hypotheses/the-word-ram-model.md)
+- [One word-RAM instruction](../fine-grained-hypotheses/step.md), for register tests and output writes on each branch.
+- [Bitstring encodings](../../complexity-classes/the-classes-p-np-and-conp/bitstring-encoding.md), for the optional reply: the empty string for failure or a zero tag followed by the entire answer code for success (one payload bit for a Boolean).
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-- Encoding of oracle replies and failure.
-- Equivalence of two Boolean deciders and a single certifier with a failure outcome.
 
 ## Sources
 
