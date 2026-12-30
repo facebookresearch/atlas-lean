@@ -16,9 +16,9 @@ import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -282,9 +282,8 @@ private lemma oriented {m a b c i j k : ℕ} (ha : a ≤ m) (hb : b ≤ m) (hc :
 
 open SimpleGraph
 
-private lemma segRev {p a b : ℝ × ℝ} (h : p ∈ Segment a b) : p ∈ Segment b a := by
-  obtain ⟨t, h₀, h₁, hx, hy⟩ := h
-  exact ⟨1 - t, by linarith, by linarith, by linear_combination hx, by linear_combination hy⟩
+private lemma segRev {p a b : ℝ × ℝ} (h : p ∈ Segment a b) : p ∈ Segment b a :=
+  MetaMathlibExt.FiveColor.segment_swap a b ▸ h
 
 private lemma onLine {p a b : ℝ × ℝ} (h : p ∈ Segment a b) : det a b p = 0 := by
   obtain ⟨t, _, _, hx, hy⟩ := h
@@ -919,19 +918,13 @@ private lemma extendClosed {v : V} (hv : v ∈ S) (B : Closed G S X K k)
       exact ((hr hw ha' ne).2 h₀).asymm (byX h')
     exact .inr ⟨c, w, new hc wv, new hw wv, by rwa [keep c hc.1]⟩
 
+open Filter Topology in
 private lemma between (X : V → ℚ) (l : ℚ) :
     ∃ x < l, ∀ a, X a < l → X a < x := by
-  classical
-  let instLocalAuto2 := Fintype.ofFinite V
-  let A := univ.filter fun a ↦ X a < l
-  rcases A.eq_empty_or_nonempty with h | h
-  · obtain ⟨x, hx⟩ := exists_lt l
-    refine ⟨x, hx, fun a ha ↦ ?_⟩
-    have ha' : a ∈ A := mem_filter.mpr ⟨mem_univ _, ha⟩
-    simp [h] at ha'
-  obtain ⟨a, ha, hm⟩ := A.exists_max_image X h
-  obtain ⟨x, h₁, h₂⟩ := exists_between (mem_filter.mp ha).2
-  exact ⟨x, h₂, fun b hb ↦ (hm b (mem_filter.mpr ⟨mem_univ _, hb⟩)).trans_lt h₁⟩
+  have h : ∀ᶠ x in 𝓝[<] l, ∀ a, X a < l → X a < x := by
+    refine eventually_all.mpr fun a ↦ eventually_all.mpr fun ha ↦ ?_
+    exact mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ha)
+  exact ((show ∀ᶠ x in 𝓝[<] l, x < l from self_mem_nhdsWithin).and h).exists
 
 -- Insert one vertex at a time, keeping the cut nonincreasing. Every vertex to
 -- the right of the cut stays to the right of all subsequent insertions.
@@ -990,6 +983,8 @@ private lemma sweep (H : Boundary D S X K F C) (hx : Distinct S X) (B : Closed G
     exact ⟨e.trans (keep a ha), ite_eq_right ha, f⟩
   obtain ⟨uv, tv⟩ := old v (notMem_erase v S)
   have yv : Y v = 1 := by simp [Y, hv, tv]
+  have splitS {a} (ha : a ∈ S) : a = v ∨ a ∈ S.erase v :=
+    mem_insert.mp (by rwa [insert_erase hv])
   have later {a} (ha : a ∈ S.erase v) : 1 < Y a ∧ U a < l := by
     have := rest a ha
     rw [show Y a = T a + 1 from ite_eq_left (mem_of_mem_erase ha)]
@@ -998,81 +993,59 @@ private lemma sweep (H : Boundary D S X K F C) (hx : Distinct S X) (B : Closed G
     intro g
     rw [yv, show Y a = T a + 1 from ite_eq_left g] at ha
     omega
-  have after {a} (ha : Y v < Y a) : a ∈ S.erase v := by
-    by_cases g : a ∈ S
-    · exact mem_erase.mpr ⟨ne_of_apply_ne Y ha.ne', g⟩
-    rw [(past g).2.1] at ha
-    omega
-  have reduce {a b} (hab : Y a < Y b) (ne : b ≠ v) : T a < T b := by
-    by_cases g : b ∈ S
-    · have := (rest b (mem_erase.mpr ⟨ne, g⟩)).1
-      by_cases e : a ∈ S
-      · simpa [Y, e, g] using hab
-      rwa [(past e).2.2]
-    rw [(past g).2.1] at hab
-    omega
+  have future {a b} (hab : Y a < Y b) : b ∈ S := by
+    by_contra g
+    exact (Nat.zero_le _).not_gt (hab.trans_eq (past g).2.1)
+  have after {a b c} (ab : Y a < Y b) (bc : Y b < Y c) : c ∈ S.erase v := by
+    refine mem_erase.mpr ⟨?_, future bc⟩
+    rintro rfl
+    exact before bc (future ab)
+  have reduce {a b} (hab : Y a < Y b) (hb : b ∈ S.erase v) : T a < T b := by
+    by_cases e : a ∈ S
+    · simpa [Y, e, mem_of_mem_erase hb] using hab
+    rw [(past e).2.2]
+    exact (rest b hb).1
   refine ⟨U, Y, inj, fun a ha ↦ ⟨(past ha).1, (past ha).2.1⟩, ?_, ?_, ?_, ?_⟩
   · intro a ha
-    by_cases e : a = v
-    · subst a
-      rw [yv, uv, zv]
+    rcases splitS ha with rfl | ha'
+    · rw [yv, uv, zv]
       exact ⟨by decide, xl.trans_le hl⟩
-    obtain ⟨h₁, h₂⟩ := later (mem_erase.mpr ⟨e, ha⟩)
+    obtain ⟨h₁, h₂⟩ := later ha'
     exact ⟨by omega, h₂.trans_le hl⟩
   · intro a ha b hb e
-    by_cases av : a = v
-    · subst a
-      by_contra ne
-      have := (later (mem_erase.mpr ⟨Ne.symm ne, hb⟩)).1
-      omega
-    have := (later (mem_erase.mpr ⟨av, ha⟩)).1
-    by_cases bv : b = v
-    · subst b; omega
-    exact ti a (mem_erase.mpr ⟨av, ha⟩) b (mem_erase.mpr ⟨bv, hb⟩)
-      (by simpa [Y, ha, hb] using e)
+    rcases splitS ha with rfl | ha' <;> rcases splitS hb with rfl | hb'
+    · rfl
+    · exact ((later hb').1.ne (yv.symm.trans e)).elim
+    · exact ((later ha').1.ne (yv.symm.trans e.symm)).elim
+    exact ti a ha' b hb' (by simpa [Y, ha, hb] using e)
   · intro a b c ab bc ba
-    by_cases e : b = v
-    · subst b
-      have ha := before ab
+    have hc := after ab bc
+    rcases splitS (future ab) with rfl | hb
+    · have ha := before ab
       rw [uv, zv, (past ha).1] at ba
       rw [(past ha).1]
-      exact (later (after bc)).2.trans_le (le_of_not_gt fun g ↦ ba.asymm (tx a g))
-    have bv : Y v < Y b := by
-      have := reduce ab e
-      by_cases g : b ∈ S
-      · rw [yv]; exact (later (mem_erase.mpr ⟨e, g⟩)).1
-      have := (past g).2.2
-      omega
-    exact nest a b c (reduce ab e) (reduce bc (ne_of_apply_ne Y (bv.trans bc).ne')) ba
+      exact (later hc).2.trans_le (le_of_not_gt fun g ↦ ba.asymm (tx a g))
+    exact nest a b c (reduce ab hb) (reduce bc hc) ba
   · intro a b c d hab hcd ab bd cb
-    by_cases e : b = v
-    · subst b
-      have ha := before ab
+    have hd' := after ab bd
+    rcases splitS (future ab) with rfl | hb
+    · have ha := before ab
       have hc := before cb
-      obtain ⟨ne, hd⟩ := mem_erase.mp (after bd)
+      obtain ⟨ne, hd⟩ := mem_erase.mp hd'
       obtain ⟨lo, hi⟩ := r (a := a) (b := c) ⟨ha, hv, hab⟩ ⟨hc, hd, hcd⟩ ne
       rw [(past ha).1, (past hc).1, uv, zv]
       rintro (⟨e, e'⟩ | ⟨e', e⟩)
       · exact e.not_ge (leX (lo (e'.trans xl)).le)
       exact e.not_ge (leX (hi (le_of_not_gt fun g ↦ e'.asymm (tx c g))).le)
-    have dv : d ≠ v := by
-      rintro rfl
-      have := (past (before bd)).2.1
-      omega
-    exact clear a b c d hab hcd (reduce ab e) (reduce bd dv) (reduce cb e)
+    exact clear a b c d hab hcd (reduce ab hb) (reduce bd hd') (reduce cb hb)
 
 omit [Finite V] in
 private lemma reflectOrder {α : Type} [LinearOrder α] {f : V → α} {g : V → ℕ}
     (hf : Function.Injective f) (h : ∀ a b, f a < f b → g a < g b) :
     Function.Injective g ∧ ∀ a b, g a < g b → f a < f b := by
-  have back (a b) (e : g a < g b) : f a < f b := by
-    rcases lt_trichotomy (f a) (f b) with t | t | t
-    · exact t
-    · exact (e.ne (congrArg g (hf t))).elim
-    exact (e.asymm (h b a t)).elim
-  refine ⟨fun a b e ↦ hf ?_, back⟩
-  exact le_antisymm (le_of_not_gt fun t ↦ (h b a t).ne e.symm)
-    (le_of_not_gt fun t ↦ (h a b t).ne e)
+  let _ := LinearOrder.lift' f hf
+  have hg : StrictMono g := fun {a b} ↦ h a b
+  exact ⟨hg.injective, fun _ _ ↦ hg.lt_iff_lt.mp⟩
 
 -- Rank horizontal positions from right to left to put the nesting condition
 -- in the direction required by the interval packing.
@@ -1092,26 +1065,16 @@ private lemma orders (hG : G.IsPlanar) :
     have B : Closed G univ (fun _ ↦ 0) (startKey D) 0 := by
       constructor <;> simp [Cross]
     obtain ⟨U, Y, hu, _, _, hy, nest, clear⟩ := sweep H (by simp [Distinct]) B
-    let upper := fun a ↦ univ.filter fun b ↦ U a < U b
-    let X := fun a ↦ (upper a).card
-    have rev (a b) (h : U b < U a) : X a < X b := by
-      apply card_lt_card
-      refine ⟨fun c hc ↦ mem_filter.mpr ⟨mem_univ _, h.trans (mem_filter.mp hc).2⟩, ?_⟩
-      exact fun e ↦ lt_irrefl _ (mem_filter.mp (e (mem_filter.mpr ⟨mem_univ a, h⟩))).2
-    have back (a b) (e : X a < X b) : U b < U a := by
-      rcases lt_trichotomy (U b) (U a) with t | t | t
-      · exact t
-      · exact (e.ne (congrArg X (hu t.symm))).elim
-      exact (e.asymm (rev b a t)).elim
-    refine ⟨X, Y, ?_, fun a b ↦ hy a (mem_univ _) b (mem_univ _), ?_, ?_⟩
-    · intro a b e
-      exact hu (le_antisymm (le_of_not_gt fun t ↦ (rev a b t).ne e)
-        (le_of_not_gt fun t ↦ (rev b a t).ne e.symm))
-    · exact fun a b c ab bc e ↦ rev a c (nest a b c ab bc (back a b e))
+    let _ := LinearOrder.lift' (OrderDual.toDual ∘ U) (OrderDual.toDual.injective.comp hu)
+    let X : V ↪o ℕ :=
+      (Fintype.orderIsoFinOfCardEq V rfl).symm.toOrderEmbedding.trans (Fin.valOrderEmb _)
+    have rank {a b} : X a < X b ↔ U b < U a := X.lt_iff_lt
+    refine ⟨X, Y, X.injective, fun a b ↦ hy a (mem_univ _) b (mem_univ _), ?_, ?_⟩
+    · exact fun a b c ab bc e ↦ rank.mpr (nest a b c ab bc (rank.mp e))
     intro a b c d hab hcd ab bd cb e
     apply clear a b c d hab hcd ab bd cb
-    exact e.elim (fun h ↦ .inr ⟨back c b h.2, back a c h.1⟩)
-      (fun h ↦ .inl ⟨back c a h.2, back b c h.1⟩)
+    exact e.elim (fun h ↦ .inr ⟨rank.mp h.2, rank.mp h.1⟩)
+      (fun h ↦ .inl ⟨rank.mp h.2, rank.mp h.1⟩)
 
 private lemma place {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G.IsPlanar)
     (s : ℕ) (hs : 0 < s) (hs' : s ≤ n + 1) :
