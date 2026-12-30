@@ -88,7 +88,8 @@ existence of an optimal menu, is the one wanted declaration in
 * `firstBest_of_contractibleEffort` and `firstBest_of_knownAbility`: the theorem of [M. Halac,
   N. Kartik and Q. Liu, *Optimal Contracts for Experimentation* (Theorem 1,
   p. 1049)][halac2016optimal], the first part of the wanted statement, for every admissible
-  environment.
+  environment in which experimentation is efficient; the theorems keep that hypothesis, the
+  source's Assumption 1, although their conclusions hold without it.
 
 ## References
 
@@ -930,18 +931,19 @@ private theorem agentPayoff_sale (θ : Ability) (a : EffortPlan (sale E θ).term
   refine sum_congr rfl fun i _ => ?_
   ring
 
-/-- **First best without moral hazard.** In an admissible environment without moral hazard (effort
-observable and contractible), some optimal menu of the corresponding program implements the first
-best and leaves both abilities a payoff of zero.
+/-- **First best without moral hazard.** In an admissible environment in which experimentation is
+efficient and there is no moral hazard (effort observable and contractible), some optimal menu of
+the corresponding program implements the first best and leaves both abilities a payoff of zero.
+The hypothesis that experimentation is efficient, the source's Assumption 1 (p. 1047) under which
+its Theorem 1 is stated, is kept from the source; the conclusion holds without it.
 
 Source: [M. Halac, N. Kartik and Q. Liu, *Optimal Contracts for Experimentation* (Section 3.2,
 pp. 1048–1049, and Theorem 1, p. 1049)][halac2016optimal]. -/
-theorem firstBest_of_contractibleEffort (hE : E.IsAdmissible) :
+theorem firstBest_of_contractibleEffort (hE : E.IsAdmissible) (_hc : E.ExperimentationIsEfficient) :
     ∃ m, IsOptimalFor E (Menu.IsFeasibleWithContractibleEffort E) m ∧
       m.ImplementsFirstBest E ∧ m.ExtractsAllSurplus E := by
   -- The menu used is that of the two contracts which pay the cost `c` of effort in each period
-  -- until success or the termination date, and last the first-best stopping times; the proof does
-  -- not use `Environment.ExperimentationIsEfficient`.
+  -- until success or the termination date, and last the first-best stopping times.
   have hl0 : ∀ θ, 0 < E.successProb θ := fun θ => by
     cases θ
     · exact hE.successProb_low_pos
@@ -961,18 +963,19 @@ theorem firstBest_of_contractibleEffort (hE : E.IsAdmissible) :
     hE.highPrior_pos.le hE.highPrior_lt_one.le hl0 hl1 hE.cost_pos hE.discount_pos.le
     hE.discount_le_one hm'.1
 
-/-- **First best without adverse selection.** In an admissible environment without adverse selection
-(ability known), some optimal menu of the corresponding program implements the first best and leaves
-both abilities a payoff of zero.
+/-- **First best without adverse selection.** In an admissible environment in which experimentation
+is efficient and there is no adverse selection (ability known), some optimal menu of the
+corresponding program implements the first best and leaves both abilities a payoff of zero. The
+hypothesis that experimentation is efficient, the source's Assumption 1 (p. 1047) under which its
+Theorem 1 is stated, is kept from the source; the conclusion holds without it.
 
 Source: [M. Halac, N. Kartik and Q. Liu, *Optimal Contracts for Experimentation* (Section 3.2,
 pp. 1048–1049, and Theorem 1, p. 1049)][halac2016optimal]. -/
-theorem firstBest_of_knownAbility (hE : E.IsAdmissible) :
+theorem firstBest_of_knownAbility (hE : E.IsAdmissible) (_hc : E.ExperimentationIsEfficient) :
     ∃ m, IsOptimalFor E (Menu.IsFeasibleWithKnownAbility E) m ∧
       m.ImplementsFirstBest E ∧ m.ExtractsAllSurplus E := by
   -- The menu used sells the project to each ability `θ` at its first-best surplus: a bonus of `1`
-  -- on success in each of the periods `1, …, t̄_θ`, no penalty, and the up-front transfer `-S̄_θ`;
-  -- the proof does not use `Environment.ExperimentationIsEfficient`.
+  -- on success in each of the periods `1, …, t̄_θ`, no penalty, and the up-front transfer `-S̄_θ`.
   have hl0 : ∀ θ, 0 < E.successProb θ := fun θ => by
     cases θ
     · exact hE.successProb_low_pos

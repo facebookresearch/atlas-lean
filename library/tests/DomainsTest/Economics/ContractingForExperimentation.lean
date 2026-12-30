@@ -181,7 +181,8 @@ example (m : Menu)
     (hm : IsOptimalFor (testEnv 1) (Menu.IsFeasibleWithContractibleEffort (testEnv 1)) m) :
     m.principalValue (testEnv 1) = 1 / 2 * firstBestSurplus (testEnv 1) .high
       + (1 - 1 / 2) * firstBestSurplus (testEnv 1) .low := by
-  obtain ⟨m₀, hm₀, hfb, hext⟩ := firstBest_of_contractibleEffort testEnv_isAdmissible
+  obtain ⟨m₀, hm₀, hfb, hext⟩ :=
+    firstBest_of_contractibleEffort testEnv_isAdmissible testEnv_experimentationIsEfficient
   have hval := Menu.principalValue_eq_of_implementsFirstBest hfb hext
   have hle := principalValue_le_of_isIndividuallyRational (E := testEnv 1)
     (by norm_num [testEnv]) (by norm_num [testEnv]) (by norm_num [testEnv])
