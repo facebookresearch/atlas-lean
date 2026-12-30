@@ -228,68 +228,27 @@ noncomputable def frozenRawPair (mu : ConfigSpace E → ℝ)
     (sigma : Fin (Fintype.card E) → E) target i
   if independentAt S base (sigma i) then A ×ˢ B else (A ∩ B) ×ˢ Set.univ
 
+/-- For a bijection `sigma` from `Fin (Fintype.card E)` to the finite coordinate set `E`, the labels
+  `U` decode under `mu` to the configuration `x` if and only if every label `U i` lies in the raw
+  interval of labels coding the value of `x` at position `i`. -/
+private lemma codeMap_eq_iff_mem_rawInterval (mu : ConfigSpace E → ℝ)
+    (sigma : Fin (Fintype.card E) ≃ E) (U : Fin (Fintype.card E) → ℝ) (x : ConfigSpace E) :
+    codeMap mu (sigma : Fin (Fintype.card E) → E) U = x ↔
+      ∀ i, U i ∈ GrandCoupling.rawInterval mu (sigma : Fin (Fintype.card E) → E) x i := by
+  simpa [Set.mem_pi] using
+    Set.ext_iff.mp (GrandCoupling.codeMap_fibre_eq_rawbox mu sigma x) U
+
 lemma frozenCodeAtom_eq_rawPairBox (mu : ConfigSpace E → ℝ)
     (S : CausalOrder (Finset.univ : Finset E))
     (base target : ConfigSpace E) :
     frozenCodeAtom mu S base target =
       Set.univ.pi (frozenRawPair mu S base target) := by
-  let sigma := realizedEquiv S base
-  have hsigma : realizedEquiv S base = sigma := rfl
   ext z
-  have hbase :
-      codeMap mu (sigma : Fin (Fintype.card E) → E) (fun i => (z i).1) = base ↔
-        ∀ i, (z i).1 ∈ StatMech.OSSS.GrandCoupling.rawInterval mu
-          (sigma : Fin (Fintype.card E) → E) base i := by
-    have h := Set.ext_iff.mp
-      (StatMech.OSSS.GrandCoupling.codeMap_fibre_eq_rawbox mu sigma base)
-      (fun i => (z i).1)
-    simpa [Set.mem_pi] using h
-  have htarget :
-      codeMap mu (sigma : Fin (Fintype.card E) → E)
-          (causalMixLabels S base (fun i => (z i).1) (fun i => (z i).2)) = target ↔
-        ∀ i, causalMixLabels S base (fun i => (z i).1) (fun i => (z i).2) i ∈
-          StatMech.OSSS.GrandCoupling.rawInterval mu
-            (sigma : Fin (Fintype.card E) → E) target i := by
-    have h := Set.ext_iff.mp
-      (StatMech.OSSS.GrandCoupling.codeMap_fibre_eq_rawbox mu sigma target)
-      (causalMixLabels S base (fun i => (z i).1) (fun i => (z i).2))
-    simpa [Set.mem_pi] using h
-  simp only [frozenCodeAtom, Set.mem_ofPred_eq]
-  change
-    (codeMap mu (sigma : Fin (Fintype.card E) → E) (fun i => (z i).1) = base ∧
-      codeMap mu (sigma : Fin (Fintype.card E) → E)
-        (causalMixLabels S base (fun i => (z i).1) (fun i => (z i).2)) = target) ↔
-      z ∈ Set.univ.pi (frozenRawPair mu S base target)
-  rw [hbase, htarget]
-  simp only [Set.mem_pi, Set.mem_univ, true_implies]
-  constructor
-  · rintro ⟨hb, ht⟩ i
-    specialize hb i
-    specialize ht i
-    simp only [frozenRawPair, hsigma]
-    by_cases hi : independentAt S base (sigma i)
-    · simpa [hi, causalMixLabels, hsigma] using And.intro hb ht
-    · simpa [hi, causalMixLabels, hsigma] using And.intro hb ht
-  · intro h
-    constructor
-    · intro i
-      specialize h i
-      simp only [frozenRawPair, hsigma] at h
-      by_cases hi : independentAt S base (sigma i)
-      · simp only [hi, ite_true, Set.mem_prod] at h
-        exact h.1
-      · simp only [hi, Bool.false_eq_true, ite_false, Set.mem_prod, Set.mem_inter_iff,
-          Set.mem_univ, and_true] at h
-        exact h.1
-    · intro i
-      specialize h i
-      simp only [frozenRawPair, hsigma] at h
-      by_cases hi : independentAt S base (sigma i)
-      · simp only [hi, ite_true, Set.mem_prod] at h
-        simpa [causalMixLabels, hsigma, hi] using h.2
-      · simp only [hi, Bool.false_eq_true, ite_false, Set.mem_prod, Set.mem_inter_iff,
-          Set.mem_univ, and_true] at h
-        simpa [causalMixLabels, hsigma, hi] using h.2
+  simp only [frozenCodeAtom, Set.mem_ofPred_eq, codeMap_eq_iff_mem_rawInterval,
+    Set.mem_univ_pi, ← forall_and]
+  refine forall_congr' fun i => ?_
+  by_cases hi : independentAt S base (realizedEquiv S base i) <;>
+    simp [frozenRawPair, causalMixLabels, hi]
 
 /-- The uniform measure on pairs of labels in `[0, 1]²` for each coordinate. -/
 noncomputable def pairedCube (n : ℕ) : Measure (Fin n → (ℝ × ℝ)) :=
@@ -534,44 +493,13 @@ noncomputable def pairedCausalOutputs (mu : ConfigSpace E → ℝ)
 lemma measurable_pairedCausalOutputs (mu : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E)) (base : ConfigSpace E) :
     Measurable (pairedCausalOutputs mu S base) := by
-  let σ := realizedEquiv S.leftOrder base
-  let split : (Fin (Fintype.card E) → (ℝ × ℝ)) →
-      (Fin (Fintype.card E) → ℝ) × (Fin (Fintype.card E) → ℝ) :=
-    fun z => (fun i => (z i).1, fun i => (z i).2)
-  have hsplit : Measurable split := by
-    have hU : Measurable (fun z : Fin (Fintype.card E) → (ℝ × ℝ) =>
-        fun i => (z i).1) := by
-      apply Measurable.of_eval
-      intro i
-      exact measurable_fst.comp (measurable_pi_apply i)
-    have hV : Measurable (fun z : Fin (Fintype.card E) → (ℝ × ℝ) =>
-        fun i => (z i).2) := by
-      apply Measurable.of_eval
-      intro i
-      exact measurable_snd.comp (measurable_pi_apply i)
-    exact hU.prodMk hV
-  have hbase : Measurable (fun p : (Fin (Fintype.card E) → ℝ) ×
-      (Fin (Fintype.card E) → ℝ) =>
-        codeMap mu (σ : Fin (Fintype.card E) → E) p.1) :=
-    (GrandCoupling.measurable_codeMap mu σ).comp measurable_fst
-  have hleft : Measurable (fun p : (Fin (Fintype.card E) → ℝ) ×
-      (Fin (Fintype.card E) → ℝ) =>
-        codeMap mu (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels S.leftOrder base p.1 p.2)) :=
-    (GrandCoupling.measurable_codeMap mu σ).comp
-      (measurable_causalMixLabels_prod S.leftOrder base)
-  have hright : Measurable (fun p : (Fin (Fintype.card E) → ℝ) ×
-      (Fin (Fintype.card E) → ℝ) =>
-        codeMap mu (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels S.rightOrder base p.1 p.2)) :=
-    (GrandCoupling.measurable_codeMap mu σ).comp
-      (measurable_causalMixLabels_prod S.rightOrder base)
-  change Measurable ((fun p => (codeMap mu (σ : Fin (Fintype.card E) → E) p.1,
-    codeMap mu (σ : Fin (Fintype.card E) → E)
-      (causalMixLabels S.leftOrder base p.1 p.2),
-    codeMap mu (σ : Fin (Fintype.card E) → E)
-      (causalMixLabels S.rightOrder base p.1 p.2))) ∘ split)
-  exact (hbase.prodMk (hleft.prodMk hright)).comp hsplit
+  have hU : Measurable fun z : Fin (Fintype.card E) → (ℝ × ℝ) => fun i => (z i).1 := by fun_prop
+  have hV : Measurable fun z : Fin (Fintype.card E) → (ℝ × ℝ) => fun i => (z i).2 := by fun_prop
+  have hmix (C : CausalOrder (Finset.univ : Finset E)) :=
+    (GrandCoupling.measurable_codeMap mu (realizedEquiv S.leftOrder base)).comp
+      ((measurable_causalMixLabels_prod C base).comp (hU.prodMk hV))
+  exact ((GrandCoupling.measurable_codeMap mu _).comp hU).prodMk
+    ((hmix S.leftOrder).prodMk (hmix S.rightOrder))
 
 lemma pairedCausalOutputs_fibre (mu : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
@@ -993,64 +921,16 @@ lemma sharedEdges_extendDecisionTree (T : DecisionTree E) (known base : ConfigSp
   | node e opened closed iho ihc =>
       rw [extendDecisionTree]
       by_cases he : e ∈ R
-      · rw [dite_eq_left he]
+      · have hins (Q : Finset E) : insert e (Q ∩ R.erase e) = insert e Q ∩ R := by
+          rw [Finset.insert_inter_distrib, Finset.insert_erase he]
         by_cases hb : base e
-        · simp only [sharedEdges, hb, ite_true, Bool.false_eq_true, ite_false,
-            DecisionTree.queried]
-          have hk := update_eq_off_erase hknown hb
-          rw [iho (Function.update known e true) (R.erase e) hk]
-          ext z
-          simp only [Finset.mem_insert, Finset.mem_inter, Finset.mem_erase]
-          constructor
-          · rintro (rfl | ⟨hz, _, hzR⟩)
-            · exact ⟨Or.inl rfl, he⟩
-            · exact ⟨Or.inr hz, hzR⟩
-          · rintro ⟨hz | hz, hzR⟩
-            · exact Or.inl hz
-            · by_cases hze : z = e
-              · exact Or.inl hze
-              · exact Or.inr ⟨hz, hze, hzR⟩
-        · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-          simp only [sharedEdges, hb, Bool.false_eq_true, ite_false,
-            DecisionTree.queried]
-          have hk := update_eq_off_erase hknown hb'
-          rw [ihc (Function.update known e false) (R.erase e) hk]
-          ext z
-          simp only [Finset.mem_insert, Finset.mem_inter, Finset.mem_erase]
-          constructor
-          · rintro (rfl | ⟨hz, _, hzR⟩)
-            · exact ⟨Or.inl rfl, he⟩
-            · exact ⟨Or.inr hz, hzR⟩
-          · rintro ⟨hz | hz, hzR⟩
-            · exact Or.inl hz
-            · by_cases hze : z = e
-              · exact Or.inl hze
-              · exact Or.inr ⟨hz, hze, hzR⟩
-      · rw [dite_eq_right he]
-        have hkb : known e = base e := hknown e he
-        by_cases hb : base e
-        · simp only [hkb, hb, ite_true, DecisionTree.queried]
-          rw [iho known R hknown]
-          ext z
-          simp only [Finset.mem_inter, Finset.mem_insert]
-          constructor
-          · rintro ⟨hz, hzR⟩
-            exact ⟨Or.inr hz, hzR⟩
-          · rintro ⟨hz | hz, hzR⟩
-            · subst z
-              exact (he hzR).elim
-            · exact ⟨hz, hzR⟩
-        · simp only [hkb, hb, Bool.false_eq_true, ite_false, DecisionTree.queried]
-          rw [ihc known R hknown]
-          ext z
-          simp only [Finset.mem_inter, Finset.mem_insert]
-          constructor
-          · rintro ⟨hz, hzR⟩
-            exact ⟨Or.inr hz, hzR⟩
-          · rintro ⟨hz | hz, hzR⟩
-            · subst z
-              exact (he hzR).elim
-            · exact ⟨hz, hzR⟩
+        · simp [he, sharedEdges, DecisionTree.queried, hb,
+            iho _ _ (update_eq_off_erase hknown hb), hins]
+        · simp [he, sharedEdges, DecisionTree.queried, hb,
+            ihc _ _ (update_eq_off_erase hknown (Bool.eq_false_of_not_eq_true hb)), hins]
+      · by_cases hb : base e <;>
+          simp [he, DecisionTree.queried, hknown e he, hb, iho _ _ hknown, ihc _ _ hknown,
+            Finset.insert_inter_of_notMem]
 
 lemma sharedEdges_extendDecisionTree_univ (T : DecisionTree E)
     (base : ConfigSpace E) :
@@ -1123,14 +1003,8 @@ omit [Fintype E] in
 lemma card_insert_inter_sub_one (P R : Finset E) (q : E) (hq : q ∈ R) :
     (insert q P ∩ R).card - 1 = (P ∩ R.erase q).card := by
   have hset : insert q P ∩ R = insert q (P ∩ R.erase q) := by
-    ext z
-    by_cases hzq : z = q
-    · subst z
-      simp [hq]
-    · simp [hzq]
-  rw [hset, Finset.card_insert_of_notMem]
-  · simp
-  · simp
+    rw [Finset.insert_inter_distrib, Finset.insert_erase hq]
+  rw [hset, Finset.card_insert_of_notMem (by simp), Nat.add_sub_cancel]
 
 omit [Fintype E] in
 lemma tripleModeAt_extendDecisionTreeTriple_eq_flip_of_fresh
@@ -1180,16 +1054,6 @@ lemma tripleModeAt_extendDecisionTreeTriple_eq_flip_of_fresh
               dsimp only [k]
               omega
             have heErase : e ∈ R.erase q := Finset.mem_erase.mpr ⟨heq, heR⟩
-            have hknown' (b : Bool) (hbq : b = base q) : ∀ z, z ∉ R.erase q →
-                Function.update known q b z = base z := by
-              intro z hz
-              by_cases hzq : z = q
-              · subst z
-                simp [hbq]
-              · rw [Function.update_of_ne hzq]
-                apply hknown z
-                intro hzR
-                exact hz (Finset.mem_erase.mpr ⟨hzq, hzR⟩)
             rw [hprefix]
             change tripleModeAt
               (extendDecisionTreeTriple (some ((insert q P ∩ R).card))
@@ -1199,28 +1063,20 @@ lemma tripleModeAt_extendDecisionTreeTriple_eq_flip_of_fresh
             by_cases hb : base q
             · simp only [hb, ite_true]
               have hi := iho (Function.update known q true) (R.erase q)
-                (hknown' true (by simp [hb])) t
+                (update_eq_off_erase hknown hb) t
                 (by simpa [B, hb] using hqB)
                 (by simpa [B, hb] using hefreshB) heErase
               simpa [k, P, B, hb] using hi
             · simp only [hb, Bool.false_eq_true, ite_false]
               have hi := ihc (Function.update known q false) (R.erase q)
-                (hknown' false (by simp [hb])) t
+                (update_eq_off_erase hknown (Bool.eq_false_of_not_eq_true hb)) t
                 (by simpa [B, hb] using hqB)
                 (by simpa [B, hb] using hefreshB) heErase
               simpa [k, P, B, hb] using hi
           · have hphase :
                 (insert q (LindebergTree.pathPrefix B base t) ∩ R).card =
                   (LindebergTree.pathPrefix B base t ∩ R).card := by
-              congr 1
-              ext z
-              simp only [Finset.mem_inter, Finset.mem_insert]
-              constructor
-              · rintro ⟨rfl | hz, hzR⟩
-                · exact False.elim (hqR hzR)
-                · exact ⟨hz, hzR⟩
-              · rintro ⟨hz, hzR⟩
-                exact ⟨Or.inr hz, hzR⟩
+              rw [Finset.insert_inter_of_notMem hqR]
             have hknownq : known q = base q := hknown q hqR
             rw [hprefix, hphase]
             rw [extendDecisionTreeTriple, dite_eq_right hqR]
@@ -1290,15 +1146,10 @@ lemma extendDecisionTreeTriple_known_congr (phase : Option ℕ)
       by_cases he : e ∈ R
       · simp only [he, dite_eq_left]
         have hup (b : Bool) : ∀ z, z ∉ R.erase e →
-            Function.update known e b z = Function.update known' e b z := by
-          intro z hz
-          by_cases hze : z = e
-          · subst z
-            simp
-          · rw [Function.update_of_ne hze, Function.update_of_ne hze]
-            apply hknown z
-            intro hzR
-            exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
+            Function.update known e b z = Function.update known' e b z :=
+          update_eq_off_erase (fun z hz => by
+            rw [hknown z hz, Function.update_of_ne (ne_of_mem_of_not_mem he hz).symm])
+            (Function.update_self e b known')
         cases phase with
         | none =>
             simp only
@@ -1631,63 +1482,46 @@ lemma volume_inter_threshold_false_add_true (A : Set ℝ) (hA : MeasurableSet A)
     (hAcube : A ⊆ Set.Ico (0 : ℝ) 1) (q : ℝ) :
     (volume (A ∩ thresholdInterval q false)).toReal +
       (volume (A ∩ thresholdInterval q true)).toReal = (volume A).toReal := by
-  have hd : Disjoint (A ∩ thresholdInterval q false) (A ∩ thresholdInterval q true) := by
-    rw [Set.disjoint_left]
-    intro x hx0 hx1
-    exact (not_lt_of_ge hx1.2.1) hx0.2.2
-  have hu : (A ∩ thresholdInterval q false) ∪ (A ∩ thresholdInterval q true) = A := by
-    ext x
-    constructor
-    · rintro (hx | hx) <;> exact hx.1
-    · intro hx
-      by_cases h : x < q
-      · left
-        exact ⟨hx, by simpa [thresholdInterval] using ⟨hAcube hx |>.1, h⟩⟩
-      · right
-        exact ⟨hx, by simpa [thresholdInterval] using ⟨le_of_not_gt h, hAcube hx |>.2⟩⟩
-  have hIt : MeasurableSet (thresholdInterval q true) := by
-    simp [thresholdInterval]
-  have hm := measure_union (μ := volume) hd (hA.inter hIt)
-  rw [hu] at hm
-  have hAfin : volume A < ⊤ := by
-    calc
-      volume A ≤ volume (Set.Ico (0 : ℝ) 1) := measure_mono hAcube
-      _ < ⊤ := by simp [Real.volume_Ico]
-  have h0 : volume (A ∩ thresholdInterval q false) ≠ ⊤ :=
-    ne_of_lt (lt_of_le_of_lt (measure_mono Set.inter_subset_left) hAfin)
-  have h1 : volume (A ∩ thresholdInterval q true) ≠ ⊤ :=
-    ne_of_lt (lt_of_le_of_lt (measure_mono Set.inter_subset_left) hAfin)
-  rw [← ENNReal.toReal_add h0 h1, ← hm]
+  have hd : Disjoint (A ∩ thresholdInterval q false) (A ∩ thresholdInterval q true) :=
+    Set.disjoint_left.mpr fun x h0 h1 => not_lt_of_ge h1.2.1 h0.2.2
+  have hu : A ∩ thresholdInterval q false ∪ A ∩ thresholdInterval q true = A := by
+    rw [← Set.inter_union_distrib_left, Set.inter_eq_left]
+    intro x hx
+    simpa [thresholdInterval, (hAcube hx).1, (hAcube hx).2] using lt_or_ge x q
+  have hfin (s : Set ℝ) : volume (A ∩ s) ≠ ⊤ :=
+    measure_ne_top_of_subset (Set.inter_subset_left.trans hAcube) (by simp [Real.volume_Ico])
+  rw [← ENNReal.toReal_add (hfin _) (hfin _),
+    ← measure_union hd (hA.inter (by simp [thresholdInterval])), hu]
 
 lemma volume_thresholdInterval_inter (a q : ℝ) (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (base target : Bool) :
     (volume (thresholdInterval a base ∩ thresholdInterval q target)).toReal =
       overlapWeight a q base target := by
-  cases base <;> cases target <;>
-    simp only [thresholdInterval, Bool.false_eq_true, ite_false, ite_true,
-      Set.Ico_inter_Ico, Real.volume_Ico]
-  · rw [max_self, min_def, overlapWeight]
-    by_cases h : a ≤ q
-    · rw [ite_eq_left h, sub_zero, ENNReal.toReal_ofReal ha0, min_eq_left h]
-    · have hqa : q ≤ a := le_of_not_ge h
-      rw [ite_eq_right h, sub_zero, ENNReal.toReal_ofReal hq0, min_eq_right hqa]
-  · rw [max_eq_right hq0, min_eq_left ha1, overlapWeight]
-    by_cases h : a ≤ q
-    · rw [ENNReal.ofReal_of_nonpos (sub_nonpos.mpr h), ENNReal.toReal_zero,
-        max_eq_right (sub_nonpos.mpr h)]
-    · have hqa : q ≤ a := le_of_not_ge h
-      rw [ENNReal.toReal_ofReal (sub_nonneg.mpr hqa), max_eq_left (sub_nonneg.mpr hqa)]
-  · rw [max_eq_left ha0, min_eq_right hq1, overlapWeight]
-    by_cases h : a ≤ q
-    · rw [ENNReal.toReal_ofReal (sub_nonneg.mpr h), max_eq_left (sub_nonneg.mpr h)]
-    · have hqa : q ≤ a := le_of_not_ge h
-      rw [ENNReal.ofReal_of_nonpos (sub_nonpos.mpr hqa), ENNReal.toReal_zero,
-        max_eq_right (sub_nonpos.mpr hqa)]
-  · rw [min_self, overlapWeight]
-    by_cases h : a ≤ q
-    · rw [max_eq_right h, ENNReal.toReal_ofReal (sub_nonneg.mpr hq1)]
-    · have hqa : q ≤ a := le_of_not_ge h
-      rw [max_eq_left hqa, ENNReal.toReal_ofReal (sub_nonneg.mpr ha1)]
+  rcases le_total a q with h | h <;> cases base <;> cases target <;>
+    simp [thresholdInterval, overlapWeight, Set.Ico_inter_Ico, *]
+
+/-- For a finite coordinate set `E`, any `mu`, map `sigma : Fin n → E`, configuration `x` and
+  position `i`, the raw interval of `x` at `i` and the threshold interval with threshold
+  `thr mu sigma x i` and bit `x (sigma i)` agree almost everywhere for Lebesgue measure restricted
+  to `[0, 1]`. -/
+private lemma rawInterval_ae_eq_thresholdInterval (mu : ConfigSpace E → ℝ) {n : ℕ}
+    (sigma : Fin n → E) (x : ConfigSpace E) (i : Fin n) :
+    GrandCoupling.rawInterval mu sigma x i =ᵐ[volume.restrict (Set.Icc (0 : ℝ) 1)]
+      thresholdInterval (thr mu sigma x i) (x (sigma i)) := by
+  rw [Filter.eventuallyEqSet_iff', Filter.EventuallyEq, ae_restrict_iff' measurableSet_Icc]
+  filter_upwards [(Set.countable_singleton (1 : ℝ)).ae_notMem volume] with z hz hz01
+  have hz1 : z < 1 := lt_of_le_of_ne hz01.2 (by simpa using hz)
+  cases hb : x (sigma i) <;> simp [GrandCoupling.rawInterval, thresholdInterval, hb, hz01.1, hz1]
+
+/-- For a threshold `q ∈ [0, 1]`, a bit `b` and any `s : Set ℝ`, restricting Lebesgue measure to
+  `[0, 1]` does not change the measure of `thresholdInterval q b ∩ s`. -/
+private lemma restrict_thresholdInterval_inter {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) (b : Bool)
+    (s : Set ℝ) : volume.restrict (Set.Icc (0 : ℝ) 1) (thresholdInterval q b ∩ s) =
+      volume (thresholdInterval q b ∩ s) := by
+  refine Measure.restrict_eq_self _ fun z hz => ?_
+  obtain ⟨hz, -⟩ := hz
+  cases b <;> simp only [thresholdInterval, Bool.false_eq_true, ite_false, ite_true] at hz
+  exacts [⟨hz.1, hz.2.le.trans hq.2⟩, ⟨hq.1.trans hz.1, hz.2.le⟩]
 
 lemma rawInterval_inter_toReal_eq_overlapWeight (mu : ConfigSpace E → ℝ)
     (hpos : ∀ omega, 0 < mu omega) {n : ℕ} (sigma : Fin n → E)
@@ -1699,36 +1533,9 @@ lemma rawInterval_inter_toReal_eq_overlapWeight (mu : ConfigSpace E → ℝ)
         (base (sigma i)) (target (sigma i)) := by
   have ha := thr_mem_Icc mu hpos sigma base i
   have hq := thr_mem_Icc mu hpos sigma target i
-  rw [Measure.restrict_apply' measurableSet_Icc]
-  have hae :
-      (fun z : ℝ => z ∈
-        (GrandCoupling.rawInterval mu sigma base i ∩
-          GrandCoupling.rawInterval mu sigma target i) ∩ Set.Icc (0 : ℝ) 1)
-        =ᵐ[volume]
-      (fun z : ℝ => z ∈
-        thresholdInterval (thr mu sigma base i) (base (sigma i)) ∩
-          thresholdInterval (thr mu sigma target i) (target (sigma i))) := by
-    filter_upwards [(Set.countable_singleton (1 : ℝ)).ae_notMem volume] with z hz
-    have hz1 : z ≠ 1 := by simpa using hz
-    cases hb : base (sigma i) <;> cases ht : target (sigma i) <;>
-      simp only [GrandCoupling.rawInterval, hb, ht, Bool.false_eq_true, ite_false, ite_true,
-        thresholdInterval, Set.mem_inter_iff, Set.mem_Iio, Set.mem_Ici, Set.mem_Icc,
-        Set.mem_Ico]
-    all_goals
-      apply propext
-      constructor
-      · rintro ⟨⟨hB, hT⟩, h0, h1⟩
-        have hzlt : z < 1 := lt_of_le_of_ne h1 hz1
-        constructor <;> constructor <;> linarith
-      · rintro ⟨⟨hB0, hB1⟩, hT0, hT1⟩
-        exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-  have hm := measure_congr (Filter.eventuallyEqSet_iff'.mpr hae)
-  change volume
-    ((GrandCoupling.rawInterval mu sigma base i ∩
-      GrandCoupling.rawInterval mu sigma target i) ∩ Set.Icc (0 : ℝ) 1) =
-    volume (thresholdInterval (thr mu sigma base i) (base (sigma i)) ∩
-      thresholdInterval (thr mu sigma target i) (target (sigma i))) at hm
-  rw [hm]
+  rw [measure_congr ((rawInterval_ae_eq_thresholdInterval mu sigma base i).inter
+      (rawInterval_ae_eq_thresholdInterval mu sigma target i)),
+    restrict_thresholdInterval_inter ha]
   exact volume_thresholdInterval_inter _ _ ha.1 ha.2 hq.1 hq.2 _ _
 
 lemma rawInterval_tripleInter_toReal_eq_tripleOverlapWeight
@@ -1741,47 +1548,10 @@ lemma rawInterval_tripleInter_toReal_eq_tripleOverlapWeight
       (volume (thresholdInterval (thr mu sigma base i) (base (sigma i)) ∩
         thresholdInterval (thr mu sigma left i) (left (sigma i)) ∩
         thresholdInterval (thr mu sigma right i) (right (sigma i)))).toReal := by
-  rw [Measure.restrict_apply' measurableSet_Icc]
-  have hae :
-      (fun z : ℝ => z ∈
-        (GrandCoupling.rawInterval mu sigma base i ∩
-          GrandCoupling.rawInterval mu sigma left i ∩
-          GrandCoupling.rawInterval mu sigma right i) ∩ Set.Icc (0 : ℝ) 1)
-        =ᵐ[volume]
-      (fun z : ℝ => z ∈
-        thresholdInterval (thr mu sigma base i) (base (sigma i)) ∩
-          thresholdInterval (thr mu sigma left i) (left (sigma i)) ∩
-          thresholdInterval (thr mu sigma right i) (right (sigma i))) := by
-    filter_upwards [(Set.countable_singleton (1 : ℝ)).ae_notMem volume] with z hz
-    have hz1 : z ≠ 1 := by simpa using hz
-    have ha := thr_mem_Icc mu hpos sigma base i
-    have hq := thr_mem_Icc mu hpos sigma left i
-    have hr := thr_mem_Icc mu hpos sigma right i
-    cases hb : base (sigma i) <;> cases hl : left (sigma i) <;>
-      cases hh : right (sigma i) <;>
-      simp only [GrandCoupling.rawInterval, hb, hl, hh, Bool.false_eq_true,
-        ite_false, ite_true, thresholdInterval, Set.mem_inter_iff, Set.mem_Iio,
-        Set.mem_Ici, Set.mem_Icc, Set.mem_Ico]
-    all_goals
-      apply propext
-      constructor
-      · rintro ⟨⟨⟨hB, hL⟩, hR⟩, h0, h1⟩
-        have hzlt : z < 1 := lt_of_le_of_ne h1 hz1
-        constructor
-        · constructor <;> constructor <;> linarith
-        · constructor <;> linarith
-      · rintro ⟨⟨⟨hB0, hB1⟩, hL0, hL1⟩, hR0, hR1⟩
-        exact ⟨⟨⟨by linarith, by linarith⟩, by linarith⟩,
-          by linarith, by linarith⟩
-  have hm := measure_congr (Filter.eventuallyEqSet_iff'.mpr hae)
-  change volume
-    ((GrandCoupling.rawInterval mu sigma base i ∩
-      GrandCoupling.rawInterval mu sigma left i ∩
-      GrandCoupling.rawInterval mu sigma right i) ∩ Set.Icc (0 : ℝ) 1) =
-    volume (thresholdInterval (thr mu sigma base i) (base (sigma i)) ∩
-      thresholdInterval (thr mu sigma left i) (left (sigma i)) ∩
-      thresholdInterval (thr mu sigma right i) (right (sigma i))) at hm
-  rw [hm]
+  rw [measure_congr (((rawInterval_ae_eq_thresholdInterval mu sigma base i).inter
+      (rawInterval_ae_eq_thresholdInterval mu sigma left i)).inter
+      (rawInterval_ae_eq_thresholdInterval mu sigma right i)),
+    Set.inter_assoc, restrict_thresholdInterval_inter (thr_mem_Icc mu hpos sigma base i)]
 
 lemma frozenRawPair_toReal_eq_splitWeight (mu : ConfigSpace E → ℝ)
     (hpos : ∀ omega, 0 < mu omega)
@@ -1825,23 +1595,7 @@ lemma pairedCube_frozenCodeAtom_toReal_eq_prod_splitWeight
 lemma overlapWeight_sum_base (a q : ℝ) (target : Bool) :
     overlapWeight a q false target + overlapWeight a q true target =
       if target then 1 - q else q := by
-  cases target with
-  | false =>
-      simp only [overlapWeight, Bool.false_eq_true, ite_false]
-      by_cases h : a ≤ q
-      · rw [min_eq_left h, max_eq_left (sub_nonneg.mpr h)]
-        ring
-      · have hqa : q ≤ a := le_of_not_ge h
-        rw [min_eq_right hqa, max_eq_right (sub_nonpos.mpr hqa)]
-        ring
-  | true =>
-      simp only [overlapWeight, ite_true]
-      by_cases h : a ≤ q
-      · rw [max_eq_right (sub_nonpos.mpr h), max_eq_right h]
-        ring
-      · have hqa : q ≤ a := le_of_not_ge h
-        rw [max_eq_left (sub_nonneg.mpr hqa), max_eq_left hqa]
-        ring
+  rcases le_total a q with h | h <;> cases target <;> simp [overlapWeight, h]
 
 lemma overlapWeight_same_threshold_ne (q : ℝ) {b c : Bool} (hbc : b ≠ c) :
     overlapWeight q q b c = 0 := by
@@ -1983,62 +1737,32 @@ lemma tripleOverlapWeight_sum_second (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (b z : Bool) :
     tripleOverlapWeight a q r b false z + tripleOverlapWeight a q r b true z =
       overlapWeight a r b z := by
-  unfold tripleOverlapWeight
-  have hcomm : ∀ y : Bool,
-      thresholdInterval a b ∩ thresholdInterval q y ∩ thresholdInterval r z =
-        (thresholdInterval a b ∩ thresholdInterval r z) ∩ thresholdInterval q y := by
-    intro y
-    ext x
-    simp only [Set.mem_inter_iff]
-    tauto
-  rw [hcomm false, hcomm true]
-  have hA : MeasurableSet (thresholdInterval a b ∩ thresholdInterval r z) := by
-    cases b <;> cases z <;> simp [thresholdInterval]
-  have hsub : thresholdInterval a b ∩ thresholdInterval r z ⊆ Set.Ico (0 : ℝ) 1 :=
-    fun _ hx => thresholdInterval_subset_Ico a ha0 ha1 b hx.1
-  rw [volume_inter_threshold_false_add_true _ hA hsub q]
-  exact volume_thresholdInterval_inter a r ha0 ha1 hr0 hr1 b z
+  simpa only [tripleOverlapWeight, Set.inter_right_comm] using
+    tripleOverlapWeight_sum_third a r q ha0 ha1 hr0 hr1 b z
 
 lemma tripleWeight_sum_third (mode : TripleMode) (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (b y : Bool) :
     tripleWeight mode a q r b y false + tripleWeight mode a q r b y true =
       splitWeight mode.leftIndependent a q b y := by
-  cases mode with
-  | before =>
-      simp only [tripleWeight, TripleMode.leftIndependent, splitWeight, ite_true]
-      rw [← mul_add, overlapWeight_comm q r y false, overlapWeight_comm q r y true,
-        overlapWeight_sum_base, bitWeight]
-      rfl
-  | flip =>
-      simp only [tripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      rw [← mul_add, bitWeight_false_add_true, mul_one]
-  | after =>
-      simp only [tripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
+  cases mode
+  · simp only [tripleWeight, ← mul_add, overlapWeight_comm q r y, overlapWeight_sum_base]
+    rfl
+  · simp only [tripleWeight, ← mul_add, bitWeight_false_add_true, mul_one]
+    rfl
+  · exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
 
 lemma tripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (b z : Bool) :
     tripleWeight mode a q r b false z + tripleWeight mode a q r b true z =
       splitWeight mode.rightIndependent a r b z := by
-  cases mode with
-  | before =>
-      simp only [tripleWeight, TripleMode.rightIndependent, splitWeight, ite_true]
-      rw [← mul_add, overlapWeight_sum_base]
-      unfold independentWeight
-      rfl
-  | flip =>
-      simp only [tripleWeight, TripleMode.rightIndependent, splitWeight, ite_true]
-      rw [← add_mul, overlapWeight_comm a q b false, overlapWeight_comm a q b true,
-        overlapWeight_sum_base]
-      rfl
-  | after =>
-      simp only [tripleWeight, TripleMode.rightIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
+  cases mode
+  · simp only [tripleWeight, ← mul_add, overlapWeight_sum_base]
+    rfl
+  · simp only [tripleWeight, ← add_mul, overlapWeight_comm a q b, overlapWeight_sum_base]
+    rfl
+  · exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
 
 /-- The weight of the bits `b`, `y`, `z` of the base, left and right samples at thresholds `a`,
   `q`, `r` in the cross coupling: `bitWeight a b * bitWeight q y * bitWeight r z` in mode `before`
@@ -2092,58 +1816,19 @@ noncomputable def tripleCausalOutputs (μ : ConfigSpace E → ℝ)
 lemma measurable_tripleCausalOutputs (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E)) (base : ConfigSpace E) :
     Measurable (tripleCausalOutputs μ S base) := by
-  let σ := realizedEquiv S.leftOrder base
-  have hU : Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-      fun i => (z i).1.1) := by
-    apply Measurable.of_eval
-    intro i
-    exact measurable_fst.comp (measurable_fst.comp (measurable_pi_apply i))
-  have hV : Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-      fun i => (z i).1.2) := by
-    apply Measurable.of_eval
-    intro i
-    exact measurable_snd.comp (measurable_fst.comp (measurable_pi_apply i))
-  have hV' : Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-      fun i => (z i).2) := by
-    apply Measurable.of_eval
-    intro i
-    exact measurable_snd.comp (measurable_pi_apply i)
+  have hU : Measurable fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) => fun i => (z i).1.1 := by
+    fun_prop
+  have hV : Measurable fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) => fun i => (z i).1.2 := by
+    fun_prop
+  have hV' : Measurable fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) => fun i => (z i).2 := by
+    fun_prop
   have hmix (C : CausalOrder (Finset.univ : Finset E))
-      (hW : Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-        fun i => if independentAt C base (realizedEquiv C base i)
-          then (z i).1.2 else (z i).1.1)) :
-      Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-        codeMap μ (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels C base (fun i => (z i).1.1) (fun i => (z i).1.2))) := by
-    exact (GrandCoupling.measurable_codeMap μ σ).comp hW
-  have hmix' (C : CausalOrder (Finset.univ : Finset E))
-      (hW : Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-        fun i => if independentAt C base (realizedEquiv C base i)
-          then (z i).2 else (z i).1.1)) :
-      Measurable (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) =>
-        codeMap μ (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels C base (fun i => (z i).1.1) (fun i => (z i).2))) := by
-    exact (GrandCoupling.measurable_codeMap μ σ).comp hW
-  have hleftLabels : Measurable
-      (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) => fun i =>
-        if independentAt S.leftOrder base (realizedEquiv S.leftOrder base i)
-          then (z i).1.2 else (z i).1.1) := by
-    apply Measurable.of_eval
-    intro i
-    split
-    · exact measurable_snd.comp (measurable_fst.comp (measurable_pi_apply i))
-    · exact measurable_fst.comp (measurable_fst.comp (measurable_pi_apply i))
-  have hrightLabels : Measurable
-      (fun z : Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ) => fun i =>
-        if independentAt S.rightOrder base (realizedEquiv S.rightOrder base i)
-          then (z i).2 else (z i).1.1) := by
-    apply Measurable.of_eval
-    intro i
-    split
-    · exact measurable_snd.comp (measurable_pi_apply i)
-    · exact measurable_fst.comp (measurable_fst.comp (measurable_pi_apply i))
-  exact ((GrandCoupling.measurable_codeMap μ σ).comp hU).prodMk
-    ((hmix S.leftOrder hleftLabels).prodMk (hmix' S.rightOrder hrightLabels))
+      {W : (Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ)) → Fin (Fintype.card E) → ℝ}
+      (hW : Measurable W) :=
+    (GrandCoupling.measurable_codeMap μ (realizedEquiv S.leftOrder base)).comp
+      ((measurable_causalMixLabels_prod C base).comp (hU.prodMk hW))
+  exact ((GrandCoupling.measurable_codeMap μ _).comp hU).prodMk
+    ((hmix S.leftOrder hV).prodMk (hmix S.rightOrder hV'))
 
 lemma tripleCausalOutputs_fibre (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
@@ -2176,107 +1861,14 @@ lemma frozenCrossCodeAtom_eq_rawTripleBox (μ : ConfigSpace E → ℝ)
     (base left right : ConfigSpace E) :
     frozenCrossCodeAtom μ S base left right =
       Set.univ.pi (crossRawTriple μ S base left right) := by
-  let σ := realizedEquiv S.leftOrder base
-  have hσ : realizedEquiv S.leftOrder base = σ := rfl
-  have hσr : realizedEquiv S.rightOrder base = σ := by
-    rw [← hσ, realizedEquiv_leftOrder_eq_rightOrder]
   ext z
-  have hbase :
-      codeMap μ (σ : Fin (Fintype.card E) → E) (fun i => (z i).1.1) = base ↔
-        ∀ i, (z i).1.1 ∈ GrandCoupling.rawInterval μ
-          (σ : Fin (Fintype.card E) → E) base i := by
-    have h := Set.ext_iff.mp
-      (GrandCoupling.codeMap_fibre_eq_rawbox μ σ base) (fun i => (z i).1.1)
-    simpa [Set.mem_pi] using h
-  have hleft :
-      codeMap μ (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels S.leftOrder base (fun i => (z i).1.1)
-            (fun i => (z i).1.2)) = left ↔
-        ∀ i, causalMixLabels S.leftOrder base (fun i => (z i).1.1)
-            (fun i => (z i).1.2) i ∈
-          GrandCoupling.rawInterval μ (σ : Fin (Fintype.card E) → E) left i := by
-    have h := Set.ext_iff.mp
-      (GrandCoupling.codeMap_fibre_eq_rawbox μ σ left)
-      (causalMixLabels S.leftOrder base (fun i => (z i).1.1) (fun i => (z i).1.2))
-    simpa [Set.mem_pi] using h
-  have hright :
-      codeMap μ (σ : Fin (Fintype.card E) → E)
-          (causalMixLabels S.rightOrder base (fun i => (z i).1.1)
-            (fun i => (z i).2)) = right ↔
-        ∀ i, causalMixLabels S.rightOrder base (fun i => (z i).1.1)
-            (fun i => (z i).2) i ∈
-          GrandCoupling.rawInterval μ (σ : Fin (Fintype.card E) → E) right i := by
-    have h := Set.ext_iff.mp
-      (GrandCoupling.codeMap_fibre_eq_rawbox μ σ right)
-      (causalMixLabels S.rightOrder base (fun i => (z i).1.1) (fun i => (z i).2))
-    simpa [Set.mem_pi] using h
-  simp only [frozenCrossCodeAtom, Set.mem_ofPred_eq]
-  change
-    (codeMap μ (σ : Fin (Fintype.card E) → E) (fun i => (z i).1.1) = base ∧
-      codeMap μ (σ : Fin (Fintype.card E) → E)
-        (causalMixLabels S.leftOrder base (fun i => (z i).1.1)
-          (fun i => (z i).1.2)) = left ∧
-      codeMap μ (σ : Fin (Fintype.card E) → E)
-        (causalMixLabels S.rightOrder base (fun i => (z i).1.1)
-          (fun i => (z i).2)) = right) ↔
-      z ∈ Set.univ.pi (crossRawTriple μ S base left right)
-  rw [hbase, hleft, hright]
-  simp only [Set.mem_pi, Set.mem_univ, true_implies]
-  constructor
-  · rintro ⟨hb, hl, hr⟩ i
-    specialize hb i
-    specialize hl i
-    specialize hr i
-    cases hm : tripleModeAt S base (σ i) with
-    | before =>
-        have hl' : (z i).1.2 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) left i := by
-          simpa [causalMixLabels, hσ, independentAt_leftOrder, hm,
-            TripleMode.leftIndependent] using hl
-        have hr' : (z i).2 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) right i := by
-          simpa [causalMixLabels, hσ, independentAt_rightOrder, hm,
-            TripleMode.rightIndependent, hσr] using hr
-        simpa [crossRawTriple, hσ, hm] using ⟨⟨hb, hl'⟩, hr'⟩
-    | flip =>
-        have hl' : (z i).1.1 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) left i := by
-          simpa [causalMixLabels, hσ, independentAt_leftOrder, hm,
-            TripleMode.leftIndependent] using hl
-        have hr' : (z i).2 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) right i := by
-          simpa [causalMixLabels, hσ, independentAt_rightOrder, hm,
-            TripleMode.rightIndependent, hσr] using hr
-        simpa [crossRawTriple, hσ, hm] using ⟨⟨hb, hl'⟩, hr'⟩
-    | after =>
-        have hl' : (z i).1.1 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) left i := by
-          simpa [causalMixLabels, hσ, independentAt_leftOrder, hm,
-            TripleMode.leftIndependent] using hl
-        have hr' : (z i).1.1 ∈ GrandCoupling.rawInterval μ (σ :
-            Fin (Fintype.card E) → E) right i := by
-          simpa [causalMixLabels, hσ, independentAt_rightOrder, hm,
-            TripleMode.rightIndependent, hσr] using hr
-        simpa [crossRawTriple, hσ, hm] using
-          ⟨⟨hb, hl'⟩, hr'⟩
-  · intro h
-    refine ⟨?_, ?_, ?_⟩ <;> intro i
-    · specialize h i
-      cases hm : tripleModeAt S base (σ i) <;>
-        simp only [crossRawTriple, hσ, hm, Set.mem_prod, Set.mem_inter_iff,
-          Set.mem_univ, and_true] at h <;> exact h.1.1
-    · specialize h i
-      cases hm : tripleModeAt S base (σ i) <;>
-        simp only [crossRawTriple, hσ, hm, Set.mem_prod, Set.mem_inter_iff,
-          Set.mem_univ, and_true] at h <;>
-        simpa [causalMixLabels, hσ, independentAt_leftOrder, hm,
-          TripleMode.leftIndependent] using h.1.2
-    · specialize h i
-      cases hm : tripleModeAt S base (σ i) <;>
-        simp only [crossRawTriple, hσ, hm, Set.mem_prod, Set.mem_inter_iff,
-          Set.mem_univ, and_true] at h <;>
-        simpa [causalMixLabels, hσ, independentAt_rightOrder, hm,
-          TripleMode.rightIndependent, hσr] using h.2
+  simp only [frozenCrossCodeAtom, Set.mem_ofPred_eq, codeMap_eq_iff_mem_rawInterval,
+    Set.mem_univ_pi, ← forall_and]
+  refine forall_congr' fun i => ?_
+  rw [causalMixLabels_leftOrder_apply, causalMixLabels_rightOrder_apply,
+    ← realizedEquiv_leftOrder_eq_rightOrder]
+  cases hm : tripleModeAt S base (realizedEquiv S.leftOrder base i) <;>
+    simp [crossRawTriple, hm, and_assoc]
 
 /-- The uniform measure on label triples for each coordinate. -/
 noncomputable def tripleCube (n : ℕ) : Measure (Fin n → ((ℝ × ℝ) × ℝ)) :=
@@ -2411,19 +2003,12 @@ lemma crossTripleWeight_sum_third (mode : TripleMode) (a q r : ℝ)
     crossTripleWeight mode a q r b y false +
         crossTripleWeight mode a q r b y true =
       splitWeight mode.leftIndependent a q b y := by
-  cases mode with
-  | before =>
-      simp only [crossTripleWeight, TripleMode.leftIndependent, splitWeight, ite_true]
-      rw [← mul_add, bitWeight_false_add_true, mul_one]
-      rfl
-  | flip =>
-      simp only [crossTripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      rw [← mul_add, bitWeight_false_add_true, mul_one]
-  | after =>
-      simp only [crossTripleWeight, TripleMode.leftIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
+  cases mode
+  · simp only [crossTripleWeight, ← mul_add, bitWeight_false_add_true, mul_one]
+    rfl
+  · simp only [crossTripleWeight, ← mul_add, bitWeight_false_add_true, mul_one]
+    rfl
+  · exact tripleOverlapWeight_sum_third a q r ha0 ha1 hq0 hq1 b y
 
 lemma crossTripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
     (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
@@ -2431,22 +2016,12 @@ lemma crossTripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
     crossTripleWeight mode a q r b false z +
         crossTripleWeight mode a q r b true z =
       splitWeight mode.rightIndependent a r b z := by
-  cases mode with
-  | before =>
-      simp only [crossTripleWeight, TripleMode.rightIndependent, splitWeight, ite_true]
-      rw [show bitWeight a b * bitWeight q false * bitWeight r z +
-          bitWeight a b * bitWeight q true * bitWeight r z =
-        bitWeight a b * (bitWeight q false + bitWeight q true) * bitWeight r z by ring]
-      rw [bitWeight_false_add_true, mul_one]
-      rfl
-  | flip =>
-      simp only [crossTripleWeight, TripleMode.rightIndependent, splitWeight, ite_true]
-      rw [← add_mul, overlapWeight_sum_target]
-      rfl
-  | after =>
-      simp only [crossTripleWeight, TripleMode.rightIndependent, Bool.false_eq_true,
-        splitWeight, ite_false]
-      exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
+  cases mode
+  · simp only [crossTripleWeight, ← add_mul, ← mul_add, bitWeight_false_add_true, mul_one]
+    rfl
+  · simp only [crossTripleWeight, ← add_mul, overlapWeight_sum_target]
+    rfl
+  · exact tripleOverlapWeight_sum_second a q r ha0 ha1 hr0 hr1 b z
 
 /-! ## G. Probabilities of realized schedules -/
 
@@ -2512,49 +2087,78 @@ lemma tripleRealizedSchedule_mode {R : Finset E} (S : TripleOrder R)
   induction S with
   | done => simp [tripleRealizedSchedule] at hp
   | @node R e he mode closed opened ihc iho =>
-      by_cases hb : base e
-      · simp only [tripleRealizedSchedule, hb, ite_true, List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · simp [tripleModeAt]
-        · have hz : p.1 ∈ realizedList opened.leftOrder base := by
-            rw [← tripleRealizedSchedule_map_fst opened base]
-            exact List.mem_map_of_mem hp
-          have hne : p.1 ≠ e := by
-            rw [← List.mem_toFinset, realizedList_toFinset] at hz
-            exact (Finset.mem_erase.mp hz).1
-          simp only [tripleModeAt, hne, ite_false, hb, ite_true]
-          exact iho hp
-      · simp only [tripleRealizedSchedule, hb, Bool.false_eq_true, ite_false,
-          List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · simp [tripleModeAt]
-        · have hz : p.1 ∈ realizedList closed.leftOrder base := by
-            rw [← tripleRealizedSchedule_map_fst closed base]
-            exact List.mem_map_of_mem hp
-          have hne : p.1 ≠ e := by
-            rw [← List.mem_toFinset, realizedList_toFinset] at hz
-            exact (Finset.mem_erase.mp hz).1
-          simp only [tripleModeAt, hne, ite_false, hb, Bool.false_eq_true]
-          exact ihc hp
+      have hne {O : TripleOrder (R.erase e)} (h : p ∈ tripleRealizedSchedule O base) :
+          p.1 ≠ e := by
+        have hz := List.mem_map_of_mem (f := Prod.fst) h
+        rw [tripleRealizedSchedule_map_fst, ← List.mem_toFinset, realizedList_toFinset] at hz
+        exact (Finset.mem_erase.mp hz).1
+      rcases List.mem_cons.mp hp with rfl | hp
+      · simp [tripleModeAt]
+      · split at hp <;> simp [tripleModeAt, hne hp, *]
+
+/-- If the first components of the pairs in a list `l` are pairwise distinct and `p ∈ l`, then the
+  index of `p.1` in the list of first components is the index of `p` in `l`. -/
+private lemma idxOf_map_fst {α β : Type*} [DecidableEq α] [DecidableEq β] {l : List (α × β)}
+    (hl : (l.map Prod.fst).Nodup) {p : α × β} (hp : p ∈ l) :
+    (l.map Prod.fst).idxOf p.1 = l.idxOf p := by
+  have hip := List.idxOf_lt_length_iff.mpr hp
+  have h := hl.idxOf_getElem (l.idxOf p) (by simpa using hip)
+  rwa [List.getElem_map, List.getElem_idxOf] at h
+
+omit [Fintype E] in
+/-- Suppose that `P F [] = 1` and `P F (p :: l) = w F p * P (insert p.1 F) l` for all `F`, `p` and
+  `l`. If the first components of the entries of `l` are pairwise distinct, then `P F l` is the
+  product over the entries `p` of `l` of `w G p`, where `G` is `F` together with the first
+  components of the entries before the first occurrence of `p`. -/
+private lemma schedule_rec_eq_prod_prefix {β : Type*} [DecidableEq β]
+    (w : Finset E → E × β → ℝ) (P : Finset E → List (E × β) → ℝ) (hnil : ∀ F, P F [] = 1)
+    (hcons : ∀ F p l, P F (p :: l) = w F p * P (insert p.1 F) l) (F : Finset E)
+    (l : List (E × β)) (hnd : (l.map Prod.fst).Nodup) :
+    P F l = (l.map fun p =>
+      w (F ∪ ((l.take (l.idxOf p)).map Prod.fst).toFinset) p).prod := by
+  induction l generalizing F with
+  | nil => simp [hnil]
+  | cons p l ih =>
+      obtain ⟨hp, hl⟩ := List.nodup_cons.mp hnd
+      rw [hcons, ih _ hl, List.map_cons, List.prod_cons]
+      refine congrArg₂ _ (by simp) (congrArg _ (List.map_congr_left fun q hq => ?_))
+      have hpq : p ≠ q := by
+        rintro rfl
+        exact hp (List.mem_map_of_mem hq)
+      simp [List.idxOf_cons_ne l hpq]
+
+/-- Let `S` be a causal order on the whole finite coordinate set `E`, let `l` be a list of pairs
+  whose first components are, in order, the realized list of `S` on `base`, and suppose that
+  `p.2 = f p.1` for every `p ∈ l`. Then the product over the entries `p` of `l` of `w G p`, where
+  `G` is the set of first components of the entries before the first occurrence of `p`, equals the
+  product over the positions `i` of `w G' (e, f e)`, where `e = realizedEquiv S base i` and `G'` is
+  the set of coordinates at the positions before `i`. -/
+private lemma prod_prefix_eq_prod_realized {β : Type*} [DecidableEq β]
+    (w : Finset E → E × β → ℝ) (S : CausalOrder (Finset.univ : Finset E)) (base : ConfigSpace E)
+    (f : E → β) (l : List (E × β)) (hfst : l.map Prod.fst = realizedList S base)
+    (hf : ∀ p ∈ l, p.2 = f p.1) :
+    (l.map fun p => w (∅ ∪ ((l.take (l.idxOf p)).map Prod.fst).toFinset) p).prod =
+      ∏ i : Fin (Fintype.card E),
+        w (prefixSet (realizedEquiv S base : Fin (Fintype.card E) → E) i)
+          (realizedEquiv S base i, f (realizedEquiv S base i)) := by
+  have hnd := realizedList_nodup S base
+  have h : (l.map fun p => w (∅ ∪ ((l.take (l.idxOf p)).map Prod.fst).toFinset) p) =
+      (realizedList S base).map fun e => w (prefixSet
+        (realizedEquiv S base : Fin (Fintype.card E) → E) ((realizedEquiv S base).symm e))
+        (e, f e) := by
+    rw [← hfst, List.map_map]
+    refine List.map_congr_left fun p hp => ?_
+    rw [Function.comp_apply, prefixSet_realizedEquiv, ← hfst, idxOf_map_fst (hfst ▸ hnd) hp,
+      ← hf p hp, List.map_take, Finset.empty_union]
+  rw [h, ← List.prod_toFinset _ hnd, realizedList_toFinset, ← (realizedEquiv S base).prod_comp]
+  simp
 
 lemma idxOf_fst_tripleRealizedSchedule
     (S : TripleOrder (Finset.univ : Finset E)) (base : ConfigSpace E)
     (p : E × TripleMode) (hp : p ∈ tripleRealizedSchedule S base) :
     (realizedList S.leftOrder base).idxOf p.1 = (tripleRealizedSchedule S base).idxOf p := by
-  let l := tripleRealizedSchedule S base
-  have hip : l.idxOf p < l.length := List.idxOf_lt_length_iff.mpr hp
-  have hget : l.get ⟨l.idxOf p, hip⟩ = p := List.idxOf_get hip
-  have hmap : (l.map Prod.fst).Nodup := by
-    rw [show l.map Prod.fst = realizedList S.leftOrder base from
-      tripleRealizedSchedule_map_fst S base]
-    exact realizedList_nodup S.leftOrder base
-  have hidx := List.get_idxOf hmap
-    (⟨l.idxOf p, by simpa using hip⟩ : Fin (l.map Prod.fst).length)
-  simp only [List.get_eq_getElem, List.getElem_map] at hidx
-  rw [show l[l.idxOf p] = p from by simp] at hidx
-  rw [show l.map Prod.fst = realizedList S.leftOrder base from
-    tripleRealizedSchedule_map_fst S base] at hidx
-  exact hidx
+  have hmap := tripleRealizedSchedule_map_fst S base
+  rw [← hmap, idxOf_map_fst (hmap ▸ realizedList_nodup S.leftOrder base) hp]
 
 /-- The product, over the entries `(e, mode)` of a schedule, of
   `tripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the conditional
@@ -2587,31 +2191,11 @@ lemma tripleScheduleProduct_eq_static (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E)
     (schedule : List (E × TripleMode)) (hnd : (schedule.map Prod.fst).Nodup) :
     tripleScheduleProduct μ F base left right schedule =
-      staticTripleScheduleProduct μ F base left right schedule := by
-  induction schedule generalizing F with
-  | nil => rfl
-  | cons p tail ih =>
-      have hp : p.1 ∉ tail.map Prod.fst := (List.nodup_cons.mp hnd).1
-      have htail : (tail.map Prod.fst).Nodup := (List.nodup_cons.mp hnd).2
-      rw [tripleScheduleProduct, staticTripleScheduleProduct, List.map_cons, List.prod_cons]
-      simp only [List.idxOf_cons_self, List.take_zero, List.map_nil, List.toFinset_nil,
-        Finset.union_empty]
-      rw [ih (insert p.1 F) htail]
-      unfold staticTripleScheduleProduct
-      apply congrArg (fun z =>
-        tripleWeight p.2 (condProbClosed μ F base p.1)
-          (condProbClosed μ F left p.1) (condProbClosed μ F right p.1)
-          (base p.1) (left p.1) (right p.1) * z)
-      apply congrArg List.prod
-      apply List.map_congr_left
-      intro q hq
-      have hpq : p ≠ q := by
-        intro hpq
-        subst q
-        exact hp (List.mem_map_of_mem hq)
-      rw [List.idxOf_cons_ne tail hpq]
-      simp only [List.take_succ_cons, List.map_cons, List.toFinset_cons,
-        Finset.union_insert, Finset.insert_union]
+      staticTripleScheduleProduct μ F base left right schedule :=
+  schedule_rec_eq_prod_prefix (fun F p => tripleWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F left p.1) (condProbClosed μ F right p.1) (base p.1) (left p.1) (right p.1))
+    (fun F => tripleScheduleProduct μ F base left right) (fun _ => rfl) (fun _ _ _ => rfl)
+    F schedule hnd
 
 lemma tripleJointProb_eq_tripleScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E) {R : Finset E}
@@ -2620,21 +2204,9 @@ lemma tripleJointProb_eq_tripleScheduleProduct (μ : ConfigSpace E → ℝ)
       tripleScheduleProduct μ F base left right (tripleRealizedSchedule S base) := by
   induction S generalizing F base with
   | done => rfl
-  | @node R e he mode closed opened ihc iho =>
+  | node e he mode closed opened ihc iho =>
       rw [tripleJointProb, tripleRealizedSchedule, tripleScheduleProduct]
-      by_cases hb : base e
-      · simp only [hb, ite_true]
-        exact congrArg
-          (fun z => tripleWeight mode (condProbClosed μ F base e)
-            (condProbClosed μ F left e) (condProbClosed μ F right e)
-            true (left e) (right e) * z)
-          (iho (insert e F) base)
-      · simp only [hb, Bool.false_eq_true, ite_false]
-        exact congrArg
-          (fun z => tripleWeight mode (condProbClosed μ F base e)
-            (condProbClosed μ F left e) (condProbClosed μ F right e)
-            false (left e) (right e) * z)
-          (ihc (insert e F) base)
+      by_cases hb : base e <;> simp [hb, ihc, iho]
 
 lemma staticTripleScheduleProduct_eq_prod_realized
     (μ : ConfigSpace E → ℝ) (S : TripleOrder (Finset.univ : Finset E))
@@ -2647,46 +2219,11 @@ lemma staticTripleScheduleProduct_eq_prod_realized
           (thr μ (realizedEquiv S.leftOrder base : Fin (Fintype.card E) → E) right i)
           (base (realizedEquiv S.leftOrder base i))
           (left (realizedEquiv S.leftOrder base i))
-          (right (realizedEquiv S.leftOrder base i)) := by
-  let schedule := tripleRealizedSchedule S base
-  let sigma := realizedEquiv S.leftOrder base
-  let g : E → ℝ := fun e =>
-    tripleWeight (tripleModeAt S base e)
-      (thr μ (sigma : Fin (Fintype.card E) → E) base (sigma.symm e))
-      (thr μ (sigma : Fin (Fintype.card E) → E) left (sigma.symm e))
-      (thr μ (sigma : Fin (Fintype.card E) → E) right (sigma.symm e))
-      (base e) (left e) (right e)
-  have hfac : (schedule.map fun p =>
-      let before := ((schedule.take (schedule.idxOf p)).map Prod.fst).toFinset
-      tripleWeight p.2 (condProbClosed μ before base p.1)
-        (condProbClosed μ before left p.1) (condProbClosed μ before right p.1)
-        (base p.1) (left p.1) (right p.1)).prod =
-      (schedule.map fun p => g p.1).prod := by
-    apply congrArg List.prod
-    apply List.map_congr_left
-    intro p hp
-    simp only
-    rw [tripleRealizedSchedule_mode S base p hp]
-    rw [← idxOf_fst_tripleRealizedSchedule S base p hp]
-    rw [List.map_take]
-    rw [show schedule.map Prod.fst = realizedList S.leftOrder base from
-      tripleRealizedSchedule_map_fst S base]
-    rw [← thr_realizedEquiv μ S.leftOrder base base p.1]
-    rw [← thr_realizedEquiv μ S.leftOrder base left p.1]
-    rw [← thr_realizedEquiv μ S.leftOrder base right p.1]
-  unfold staticTripleScheduleProduct
-  simp only [Finset.empty_union]
-  rw [show tripleRealizedSchedule S base = schedule from rfl, hfac]
-  rw [show (schedule.map fun p => g p.1) = (realizedList S.leftOrder base).map g from by
-    change (tripleRealizedSchedule S base).map (g ∘ Prod.fst) =
-      (realizedList S.leftOrder base).map g
-    rw [← List.map_map, tripleRealizedSchedule_map_fst]]
-  rw [← List.prod_toFinset g (realizedList_nodup S.leftOrder base)]
-  rw [realizedList_toFinset]
-  rw [← sigma.prod_comp g]
-  apply Finset.prod_congr rfl
-  intro i _
-  simp [g, sigma]
+          (right (realizedEquiv S.leftOrder base i)) :=
+  prod_prefix_eq_prod_realized (fun F p => tripleWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F left p.1) (condProbClosed μ F right p.1) (base p.1) (left p.1) (right p.1))
+    S.leftOrder base (tripleModeAt S base) _ (tripleRealizedSchedule_map_fst S base)
+    (tripleRealizedSchedule_mode S base)
 
 /-- The marginal weight of `(left, right)` in the cross coupling along `S` from the revealed set
   `F`: the sum over all paths of base bits through `S` of the product of the weights
@@ -2798,10 +2335,7 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   induction S generalizing F base with
   | done => rfl
   | node e he independent closed opened ihc iho =>
-      by_cases hze : z = e
-      · subst z
-        simp [flipTripleProb, TripleOrder.beforeOfCausal]
-      · simp [flipTripleProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
+      by_cases hze : z = e <;> simp [flipTripleProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
 
 @[simp] lemma flipCrossTripleProb_beforeOfCausal
     (μ : ConfigSpace E → ℝ) (F : Finset E)
@@ -2811,10 +2345,8 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   induction S generalizing F base with
   | done => rfl
   | node e he independent closed opened ihc iho =>
-      by_cases hze : z = e
-      · subst z
-        simp [flipCrossTripleProb, TripleOrder.beforeOfCausal]
-      · simp [flipCrossTripleProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
+      by_cases hze : z = e <;>
+        simp [flipCrossTripleProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
 
 @[simp] lemma flipBaseProb_beforeOfCausal
     (μ : ConfigSpace E → ℝ) (F : Finset E)
@@ -2823,10 +2355,7 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   induction S generalizing F base with
   | done => rfl
   | node e he independent closed opened ihc iho =>
-      by_cases hze : z = e
-      · subst z
-        simp [flipBaseProb, TripleOrder.beforeOfCausal]
-      · simp [flipBaseProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
+      by_cases hze : z = e <;> simp [flipBaseProb, TripleOrder.beforeOfCausal, hze, ihc, iho]
 
 @[simp] lemma flipTripleProb_extendDecisionTreeTriple_none
     (μ : ConfigSpace E → ℝ) (F : Finset E) (T : DecisionTree E)
@@ -2837,16 +2366,10 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   | leaf b => simp [extendDecisionTreeTriple]
   | node e opened closed iho ihc =>
       rw [extendDecisionTreeTriple]
-      by_cases he : e ∈ R
-      · rw [dite_eq_left he]
-        by_cases hze : z = e
-        · subst z
-          simp [flipTripleProb]
-        · simp [flipTripleProb, hze, ihc, iho]
-      · rw [dite_eq_right he]
-        by_cases hb : known e
-        · simp [hb, iho]
-        · simp [hb, ihc]
+      split_ifs
+      · by_cases hze : z = e <;> simp [flipTripleProb, hze, ihc, iho]
+      · exact iho F known base R
+      · exact ihc F known base R
 
 @[simp] lemma flipCrossTripleProb_extendDecisionTreeTriple_none
     (μ : ConfigSpace E → ℝ) (F : Finset E) (T : DecisionTree E)
@@ -2857,16 +2380,10 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   | leaf b => simp [extendDecisionTreeTriple]
   | node e opened closed iho ihc =>
       rw [extendDecisionTreeTriple]
-      by_cases he : e ∈ R
-      · rw [dite_eq_left he]
-        by_cases hze : z = e
-        · subst z
-          simp [flipCrossTripleProb]
-        · simp [flipCrossTripleProb, hze, ihc, iho]
-      · rw [dite_eq_right he]
-        by_cases hb : known e
-        · simp [hb, iho]
-        · simp [hb, ihc]
+      split_ifs
+      · by_cases hze : z = e <;> simp [flipCrossTripleProb, hze, ihc, iho]
+      · exact iho F known base R
+      · exact ihc F known base R
 
 @[simp] lemma flipBaseProb_extendDecisionTreeTriple_none
     (μ : ConfigSpace E → ℝ) (F : Finset E) (T : DecisionTree E)
@@ -2876,16 +2393,10 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
   | leaf b => simp [extendDecisionTreeTriple]
   | node e opened closed iho ihc =>
       rw [extendDecisionTreeTriple]
-      by_cases he : e ∈ R
-      · rw [dite_eq_left he]
-        by_cases hze : z = e
-        · subst z
-          simp [flipBaseProb]
-        · simp [flipBaseProb, hze, ihc, iho]
-      · rw [dite_eq_right he]
-        by_cases hb : known e
-        · simp [hb, iho]
-        · simp [hb, ihc]
+      split_ifs
+      · by_cases hze : z = e <;> simp [flipBaseProb, hze, ihc, iho]
+      · exact iho F known base R
+      · exact ihc F known base R
 
 /-- The product, over the entries `(e, mode)` of a schedule, of
   `crossTripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the
@@ -2918,31 +2429,11 @@ lemma crossScheduleProduct_eq_static (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E)
     (schedule : List (E × TripleMode)) (hnd : (schedule.map Prod.fst).Nodup) :
     crossScheduleProduct μ F base left right schedule =
-      staticCrossScheduleProduct μ F base left right schedule := by
-  induction schedule generalizing F with
-  | nil => rfl
-  | cons p tail ih =>
-      have hp : p.1 ∉ tail.map Prod.fst := (List.nodup_cons.mp hnd).1
-      have htail : (tail.map Prod.fst).Nodup := (List.nodup_cons.mp hnd).2
-      rw [crossScheduleProduct, staticCrossScheduleProduct, List.map_cons, List.prod_cons]
-      simp only [List.idxOf_cons_self, List.take_zero, List.map_nil, List.toFinset_nil,
-        Finset.union_empty]
-      rw [ih (insert p.1 F) htail]
-      unfold staticCrossScheduleProduct
-      apply congrArg (fun z =>
-        crossTripleWeight p.2 (condProbClosed μ F base p.1)
-          (condProbClosed μ F left p.1) (condProbClosed μ F right p.1)
-          (base p.1) (left p.1) (right p.1) * z)
-      apply congrArg List.prod
-      apply List.map_congr_left
-      intro q hq
-      have hpq : p ≠ q := by
-        intro hpq
-        subst q
-        exact hp (List.mem_map_of_mem hq)
-      rw [List.idxOf_cons_ne tail hpq]
-      simp only [List.take_succ_cons, List.map_cons, List.toFinset_cons,
-        Finset.union_insert, Finset.insert_union]
+      staticCrossScheduleProduct μ F base left right schedule :=
+  schedule_rec_eq_prod_prefix (fun F p => crossTripleWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F left p.1) (condProbClosed μ F right p.1) (base p.1) (left p.1) (right p.1))
+    (fun F => crossScheduleProduct μ F base left right) (fun _ => rfl) (fun _ _ _ => rfl)
+    F schedule hnd
 
 lemma crossTripleJointProb_eq_crossScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E) {R : Finset E}
@@ -2951,21 +2442,9 @@ lemma crossTripleJointProb_eq_crossScheduleProduct (μ : ConfigSpace E → ℝ)
       crossScheduleProduct μ F base left right (tripleRealizedSchedule S base) := by
   induction S generalizing F base with
   | done => rfl
-  | @node R e he mode closed opened ihc iho =>
+  | node e he mode closed opened ihc iho =>
       rw [crossTripleJointProb, tripleRealizedSchedule, crossScheduleProduct]
-      by_cases hb : base e
-      · simp only [hb, ite_true]
-        exact congrArg
-          (fun z => crossTripleWeight mode (condProbClosed μ F base e)
-            (condProbClosed μ F left e) (condProbClosed μ F right e)
-            true (left e) (right e) * z)
-          (iho (insert e F) base)
-      · simp only [hb, Bool.false_eq_true, ite_false]
-        exact congrArg
-          (fun z => crossTripleWeight mode (condProbClosed μ F base e)
-            (condProbClosed μ F left e) (condProbClosed μ F right e)
-            false (left e) (right e) * z)
-          (ihc (insert e F) base)
+      by_cases hb : base e <;> simp [hb, ihc, iho]
 
 lemma staticCrossScheduleProduct_eq_prod_realized
     (μ : ConfigSpace E → ℝ) (S : TripleOrder (Finset.univ : Finset E))
@@ -2978,46 +2457,11 @@ lemma staticCrossScheduleProduct_eq_prod_realized
           (thr μ (realizedEquiv S.leftOrder base : Fin (Fintype.card E) → E) right i)
           (base (realizedEquiv S.leftOrder base i))
           (left (realizedEquiv S.leftOrder base i))
-          (right (realizedEquiv S.leftOrder base i)) := by
-  let schedule := tripleRealizedSchedule S base
-  let sigma := realizedEquiv S.leftOrder base
-  let g : E → ℝ := fun e =>
-    crossTripleWeight (tripleModeAt S base e)
-      (thr μ (sigma : Fin (Fintype.card E) → E) base (sigma.symm e))
-      (thr μ (sigma : Fin (Fintype.card E) → E) left (sigma.symm e))
-      (thr μ (sigma : Fin (Fintype.card E) → E) right (sigma.symm e))
-      (base e) (left e) (right e)
-  have hfac : (schedule.map fun p =>
-      let before := ((schedule.take (schedule.idxOf p)).map Prod.fst).toFinset
-      crossTripleWeight p.2 (condProbClosed μ before base p.1)
-        (condProbClosed μ before left p.1) (condProbClosed μ before right p.1)
-        (base p.1) (left p.1) (right p.1)).prod =
-      (schedule.map fun p => g p.1).prod := by
-    apply congrArg List.prod
-    apply List.map_congr_left
-    intro p hp
-    simp only
-    rw [tripleRealizedSchedule_mode S base p hp]
-    rw [← idxOf_fst_tripleRealizedSchedule S base p hp]
-    rw [List.map_take]
-    rw [show schedule.map Prod.fst = realizedList S.leftOrder base from
-      tripleRealizedSchedule_map_fst S base]
-    rw [← thr_realizedEquiv μ S.leftOrder base base p.1]
-    rw [← thr_realizedEquiv μ S.leftOrder base left p.1]
-    rw [← thr_realizedEquiv μ S.leftOrder base right p.1]
-  unfold staticCrossScheduleProduct
-  simp only [Finset.empty_union]
-  rw [show tripleRealizedSchedule S base = schedule from rfl, hfac]
-  rw [show (schedule.map fun p => g p.1) = (realizedList S.leftOrder base).map g from by
-    change (tripleRealizedSchedule S base).map (g ∘ Prod.fst) =
-      (realizedList S.leftOrder base).map g
-    rw [← List.map_map, tripleRealizedSchedule_map_fst]]
-  rw [← List.prod_toFinset g (realizedList_nodup S.leftOrder base)]
-  rw [realizedList_toFinset]
-  rw [← sigma.prod_comp g]
-  apply Finset.prod_congr rfl
-  intro i _
-  simp [g, sigma]
+          (right (realizedEquiv S.leftOrder base i)) :=
+  prod_prefix_eq_prod_realized (fun F p => crossTripleWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F left p.1) (condProbClosed μ F right p.1) (base p.1) (left p.1) (right p.1))
+    S.leftOrder base (tripleModeAt S base) _ (tripleRealizedSchedule_map_fst S base)
+    (tripleRealizedSchedule_mode S base)
 
 lemma tripleLabelCube_frozenCrossRawAtom_toReal_eq_crossTripleJointProb
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -3161,45 +2605,19 @@ lemma realizedSchedule_mode {R : Finset E} (S : CausalOrder R)
   induction S with
   | done => simp [realizedSchedule] at hp
   | @node R e he independent closed opened ihc iho =>
-      by_cases hb : base e
-      · simp only [realizedSchedule, hb, ite_true, List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · simp [independentAt]
-        · have hz : p.1 ∈ realizedList opened base := by
-            rw [← realizedSchedule_map_fst opened base]
-            exact List.mem_map_of_mem hp
-          have hne : p.1 ≠ e := by
-            rw [← List.mem_toFinset, realizedList_toFinset] at hz
-            exact (Finset.mem_erase.mp hz).1
-          simp only [independentAt, hne, ite_false, hb, ite_true]
-          exact iho hp
-      · simp only [realizedSchedule, hb, Bool.false_eq_true, ite_false, List.mem_cons] at hp
-        rcases hp with rfl | hp
-        · simp [independentAt]
-        · have hz : p.1 ∈ realizedList closed base := by
-            rw [← realizedSchedule_map_fst closed base]
-            exact List.mem_map_of_mem hp
-          have hne : p.1 ≠ e := by
-            rw [← List.mem_toFinset, realizedList_toFinset] at hz
-            exact (Finset.mem_erase.mp hz).1
-          simp only [independentAt, hne, ite_false, hb, Bool.false_eq_true]
-          exact ihc hp
+      have hne {O : CausalOrder (R.erase e)} (h : p ∈ realizedSchedule O base) : p.1 ≠ e := by
+        have hz := List.mem_map_of_mem (f := Prod.fst) h
+        rw [realizedSchedule_map_fst, ← List.mem_toFinset, realizedList_toFinset] at hz
+        exact (Finset.mem_erase.mp hz).1
+      rcases List.mem_cons.mp hp with rfl | hp
+      · simp [independentAt]
+      · split at hp <;> simp [independentAt, hne hp, *]
 
 lemma idxOf_fst_realizedSchedule (S : CausalOrder (Finset.univ : Finset E))
     (base : ConfigSpace E) (p : E × Bool) (hp : p ∈ realizedSchedule S base) :
     (realizedList S base).idxOf p.1 = (realizedSchedule S base).idxOf p := by
-  let l := realizedSchedule S base
-  have hip : l.idxOf p < l.length := List.idxOf_lt_length_iff.mpr hp
-  have hget : l.get ⟨l.idxOf p, hip⟩ = p := List.idxOf_get hip
-  have hmap : (l.map Prod.fst).Nodup := by
-    rw [show l.map Prod.fst = realizedList S base from realizedSchedule_map_fst S base]
-    exact realizedList_nodup S base
-  have hidx := List.get_idxOf hmap
-    (⟨l.idxOf p, by simpa using hip⟩ : Fin (l.map Prod.fst).length)
-  simp only [List.get_eq_getElem, List.getElem_map] at hidx
-  rw [show l[l.idxOf p] = p from by simp] at hidx
-  rw [show l.map Prod.fst = realizedList S base from realizedSchedule_map_fst S base] at hidx
-  exact hidx
+  have hmap := realizedSchedule_map_fst S base
+  rw [← hmap, idxOf_map_fst (hmap ▸ realizedList_nodup S base) hp]
 
 /-- The product, over the entries `(e, flag)` of a schedule, of
   `splitWeight flag a q (base e) (target e)`, where `a`, `q` are the conditional probabilities that
@@ -3228,36 +2646,10 @@ lemma scheduleProduct_eq_staticScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base target : ConfigSpace E) (schedule : List (E × Bool))
     (hnd : (schedule.map Prod.fst).Nodup) :
     scheduleProduct μ F base target schedule =
-      staticScheduleProduct μ F base target schedule := by
-  induction schedule generalizing F with
-  | nil => rfl
-  | cons p tail ih =>
-      have hp : p.1 ∉ tail.map Prod.fst := (List.nodup_cons.mp hnd).1
-      have htail : (tail.map Prod.fst).Nodup := (List.nodup_cons.mp hnd).2
-      rw [scheduleProduct, staticScheduleProduct, List.map_cons, List.prod_cons]
-      simp only [List.idxOf_cons_self, List.take_zero, List.map_nil, List.toFinset_nil,
-        Finset.union_empty]
-      rw [ih (insert p.1 F) htail]
-      unfold staticScheduleProduct
-      apply congrArg (fun x : ℝ =>
-        splitWeight p.2 (condProbClosed μ F base p.1)
-          (condProbClosed μ F target p.1) (base p.1) (target p.1) * x)
-      apply congrArg List.prod
-      apply List.map_congr_left
-      intro q hq
-      have hpq : p ≠ q := by
-        intro hpq
-        subst q
-        exact hp (List.mem_map_of_mem hq)
-      have hcoord : p.1 ≠ q.1 := by
-        intro heq
-        have hmem : q.1 ∈ tail.map Prod.fst := by
-          rw [List.mem_map]
-          exact ⟨q, hq, rfl⟩
-        exact hp (heq ▸ hmem)
-      rw [List.idxOf_cons_ne tail hpq]
-      simp only [List.take_succ_cons, List.map_cons, List.toFinset_cons,
-        Finset.union_insert, Finset.insert_union]
+      staticScheduleProduct μ F base target schedule :=
+  schedule_rec_eq_prod_prefix (fun F p => splitWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F target p.1) (base p.1) (target p.1))
+    (fun F => scheduleProduct μ F base target) (fun _ => rfl) (fun _ _ _ => rfl) F schedule hnd
 
 lemma staticScheduleProduct_eq_prod_realized (μ : ConfigSpace E → ℝ)
     (S : CausalOrder (Finset.univ : Finset E)) (base target : ConfigSpace E) :
@@ -3266,43 +2658,10 @@ lemma staticScheduleProduct_eq_prod_realized (μ : ConfigSpace E → ℝ)
         splitWeight (independentAt S base (realizedEquiv S base i))
           (thr μ (realizedEquiv S base : Fin (Fintype.card E) → E) base i)
           (thr μ (realizedEquiv S base : Fin (Fintype.card E) → E) target i)
-          (base (realizedEquiv S base i)) (target (realizedEquiv S base i)) := by
-  let schedule := realizedSchedule S base
-  let σ := realizedEquiv S base
-  let g : E → ℝ := fun e =>
-    splitWeight (independentAt S base e)
-      (thr μ (σ : Fin (Fintype.card E) → E) base (σ.symm e))
-      (thr μ (σ : Fin (Fintype.card E) → E) target (σ.symm e))
-      (base e) (target e)
-  have hfac : (schedule.map fun p =>
-      let before := ((schedule.take (schedule.idxOf p)).map Prod.fst).toFinset
-      splitWeight p.2 (condProbClosed μ before base p.1)
-        (condProbClosed μ before target p.1) (base p.1) (target p.1)).prod =
-      (schedule.map fun p => g p.1).prod := by
-    apply congrArg List.prod
-    apply List.map_congr_left
-    intro p hp
-    simp only
-    rw [realizedSchedule_mode S base p hp]
-    rw [← idxOf_fst_realizedSchedule S base p hp]
-    rw [List.map_take]
-    rw [show schedule.map Prod.fst = realizedList S base from
-      realizedSchedule_map_fst S base]
-    rw [← thr_realizedEquiv μ S base base p.1]
-    rw [← thr_realizedEquiv μ S base target p.1]
-  unfold staticScheduleProduct
-  simp only [Finset.empty_union]
-  rw [show realizedSchedule S base = schedule from rfl, hfac]
-  rw [show (schedule.map fun p => g p.1) = (realizedList S base).map g from by
-    change (realizedSchedule S base).map (g ∘ Prod.fst) =
-      (realizedList S base).map g
-    rw [← List.map_map, realizedSchedule_map_fst]]
-  rw [← List.prod_toFinset g (realizedList_nodup S base)]
-  rw [realizedList_toFinset]
-  rw [← σ.prod_comp g]
-  apply Finset.prod_congr rfl
-  intro i _
-  simp [g, σ]
+          (base (realizedEquiv S base i)) (target (realizedEquiv S base i)) :=
+  prod_prefix_eq_prod_realized (fun F p => splitWeight p.2 (condProbClosed μ F base p.1)
+    (condProbClosed μ F target p.1) (base p.1) (target p.1)) S base (independentAt S base) _
+    (realizedSchedule_map_fst S base) (realizedSchedule_mode S base)
 
 lemma jointProb_eq_scheduleProduct (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base target : ConfigSpace E) {R : Finset E} (S : CausalOrder R) :
@@ -3310,19 +2669,9 @@ lemma jointProb_eq_scheduleProduct (μ : ConfigSpace E → ℝ) (F : Finset E)
       scheduleProduct μ F base target (realizedSchedule S base) := by
   induction S generalizing F base with
   | done => rfl
-  | @node R e he independent closed opened ihc iho =>
+  | node e he independent closed opened ihc iho =>
       rw [jointProb, realizedSchedule, scheduleProduct]
-      by_cases hb : base e
-      · simp only [hb, ite_true]
-        exact congrArg
-          (fun z => splitWeight independent (condProbClosed μ F base e)
-            (condProbClosed μ F target e) true (target e) * z)
-          (iho (insert e F) base)
-      · simp only [hb, Bool.false_eq_true, ite_false]
-        exact congrArg
-          (fun z => splitWeight independent (condProbClosed μ F base e)
-            (condProbClosed μ F target e) false (target e) * z)
-          (ihc (insert e F) base)
+      by_cases hb : base e <;> simp [hb, ihc, iho]
 
 lemma pairedCube_frozenCodeAtom_toReal_eq_jointProb
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -3366,6 +2715,23 @@ noncomputable def condObservable (μ : ConfigSpace E → ℝ) (F : Finset E)
     (seed : ConfigSpace E) (g : ConfigSpace E → ℝ) : ℝ :=
   baseSum F seed (fun target => g target * condMass μ F target target)
 
+omit [Fintype E] in
+/-- For `e ∉ F`, a configuration `x` agrees on `insert e F` with `seed` updated to `b` at `e` if and
+  only if `x e = b` and `x` agrees with `seed` on `F`. -/
+private lemma agree_insert_update_iff {F : Finset E} {e : E} (he : e ∉ F)
+    (seed x : ConfigSpace E) (b : Bool) :
+    Agree (insert e F) (Function.update seed e b) x ↔ x e = b ∧ Agree F seed x := by
+  unfold Agree
+  rw [Finset.forall_mem_insert, Function.update_self]
+  refine and_congr_right fun _ => forall₂_congr fun z hz => ?_
+  rw [Function.update_of_ne (ne_of_mem_of_not_mem hz he)]
+
+/-- If `R` is the complement of `F` in the finite coordinate set `E` and `e ∈ R`, then `e ∉ F` and
+  `R.erase e` is the complement of `insert e F`. -/
+private lemma notMem_and_erase_eq {F R : Finset E} {e : E} (hR : R = Finset.univ \ F)
+    (he : e ∈ R) : e ∉ F ∧ R.erase e = Finset.univ \ insert e F :=
+  ⟨by simpa [hR] using he, by rw [hR, Finset.sdiff_insert]⟩
+
 lemma baseSum_split (F : Finset E) (seed : ConfigSpace E)
     (H : ConfigSpace E → ℝ) (e : E) (he : e ∉ F) :
     baseSum F seed H =
@@ -3373,45 +2739,49 @@ lemma baseSum_split (F : Finset E) (seed : ConfigSpace E)
         baseSum (insert e F) (Function.update seed e true) H := by
   unfold baseSum
   rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro base _
-  by_cases hA : Agree F seed base
-  · by_cases hb : base e
-    · have hfalse : ¬ Agree (insert e F) (Function.update seed e false) base := by
-        intro h
-        have := h e (Finset.mem_insert_self e F)
-        simp [hb] at this
-      have htrue : Agree (insert e F) (Function.update seed e true) base := by
-        intro z hz
-        rcases Finset.mem_insert.mp hz with rfl | hz
-        · simp [hb]
-        · have hze : z ≠ e := fun h => he (h ▸ hz)
-          rw [Function.update_of_ne hze]
-          exact hA z hz
-      simp [hA, hfalse, htrue]
-    · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-      have hfalse : Agree (insert e F) (Function.update seed e false) base := by
-        intro z hz
-        rcases Finset.mem_insert.mp hz with rfl | hz
-        · simp [hb']
-        · have hze : z ≠ e := fun h => he (h ▸ hz)
-          rw [Function.update_of_ne hze]
-          exact hA z hz
-      have htrue : ¬ Agree (insert e F) (Function.update seed e true) base := by
-        intro h
-        have := h e (Finset.mem_insert_self e F)
-        simp [hb'] at this
-      simp [hA, hfalse, htrue]
-  · have hchild : ∀ b : Bool,
-        ¬ Agree (insert e F) (Function.update seed e b) base := by
-      intro b h
-      apply hA
-      intro z hz
-      have hze : z ≠ e := fun hze => he (hze ▸ hz)
-      have hz' := h z (Finset.mem_insert_of_mem hz)
-      rw [Function.update_of_ne hze] at hz'
-      exact hz'
-    simp [hA, hchild]
+  refine Finset.sum_congr rfl fun base _ => ?_
+  simp only [agree_insert_update_iff he]
+  by_cases hA : Agree F seed base <;> cases base e <;> simp [hA]
+
+/-- Let `E` be finite and `e ∉ F`, and suppose that `H x = G (x e) x` for every configuration `x`
+  that agrees with `seed` on `F`. Then `baseSum F seed H` is the sum over the two bits `b` of the
+  sum of `G b` over the configurations that agree on `insert e F` with `seed` updated to `b` at
+  `e`. -/
+private lemma baseSum_split_eq {F : Finset E} {seed : ConfigSpace E} {e : E} (he : e ∉ F)
+    {H : ConfigSpace E → ℝ} (G : Bool → ConfigSpace E → ℝ)
+    (h : ∀ x, Agree F seed x → H x = G (x e) x) :
+    baseSum F seed H = baseSum (insert e F) (Function.update seed e false) (G false) +
+      baseSum (insert e F) (Function.update seed e true) (G true) := by
+  rw [baseSum_split F seed H e he]
+  unfold baseSum
+  congr 1 <;> refine Finset.sum_congr rfl fun x _ => ite_congr rfl (fun hx => ?_) fun _ => rfl
+  all_goals
+    rw [agree_insert_update_iff he] at hx
+    rw [h x hx.2, hx.1]
+
+/-- For a finite coordinate set `E`, a constant factor `c` can be taken out of `baseSum F seed`. -/
+private lemma baseSum_mul_left (F : Finset E) (seed : ConfigSpace E) (c : ℝ)
+    (f : ConfigSpace E → ℝ) : baseSum F seed (fun x => c * f x) = c * baseSum F seed f := by
+  simp [baseSum, Finset.mul_sum]
+
+/-- For a finite coordinate set `E`, `baseSum F seed` is additive in the summand. -/
+private lemma baseSum_add (F : Finset E) (seed : ConfigSpace E) (f g : ConfigSpace E → ℝ) :
+    baseSum F seed (fun x => f x + g x) = baseSum F seed f + baseSum F seed g := by
+  simp only [baseSum, ← Finset.sum_add_distrib, ite_add_ite, add_zero]
+
+/-- If the complement of `F` in the finite coordinate set `E` is empty, then
+  `baseSum F seed H = H seed`. -/
+private lemma baseSum_of_empty_eq {F : Finset E} (hF : ∅ = Finset.univ \ F)
+    (seed : ConfigSpace E) (H : ConfigSpace E → ℝ) : baseSum F seed H = H seed := by
+  obtain rfl := Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hF.symm)
+  simp [baseSum, Agree, ← funext_iff]
+
+/-- If `E` is finite and `μ` is everywhere positive, then the conditional probability that `e` is
+  closed given agreement with `x` on `F` is at least `0` and at most `1`. -/
+private lemma condProbClosed_mem_Icc {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (F : Finset E)
+    (x : ConfigSpace E) (e : E) : 0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 :=
+  ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false (condNorm_pos hpos F x),
+    condProbBit_le_one (fun ω => (hpos ω).le) F x e false (condNorm_pos hpos F x)⟩
 
 lemma baseSum_condMass_self_eq_one (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (F : Finset E) (seed : ConfigSpace E) :
@@ -3440,69 +2810,17 @@ lemma baseSum_tripleJointProb_eq_tripleProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun base => tripleJointProb μ F base left right S) =
       tripleProb μ F seed left right S := by
   induction S generalizing F seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum tripleJointProb tripleProb
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro base _ hne
-        have hnA : ¬ Agree Finset.univ seed base := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [tripleProb]
-      rw [baseSum_split F seed (fun base =>
-        tripleJointProb μ F base left right (.node e he mode closed opened)) e heF]
-      have hbranch (b : Bool) :
-          baseSum (insert e F) (Function.update seed e b)
-              (fun base => tripleJointProb μ F base left right
-                (.node e he mode closed opened)) =
-            tripleWeight mode (condProbClosed μ F seed e)
-                (condProbClosed μ F left e) (condProbClosed μ F right e)
-                b (left e) (right e) *
-              baseSum (insert e F) (Function.update seed e b)
-                (fun base => tripleJointProb μ (insert e F) base left right
-                  (if b then opened else closed)) := by
-        unfold baseSum
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro base _
-        by_cases hA : Agree (insert e F) (Function.update seed e b) base
-        · have hbit : base e = b := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed base := by
-            intro z hz
-            have hze : z ≠ e := fun hze => heF (hze ▸ hz)
-            have h := hA z (Finset.mem_insert_of_mem hz)
-            rw [Function.update_of_ne hze] at h
-            exact h
-          have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-            condProbClosed_congr μ F base seed e (fun z hz => hag z hz)
-          simp only [hA, ite_true]
-          rw [tripleJointProb, hbit, hq]
-          cases b <;> rfl
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      simp only [Bool.false_eq_true, ite_false, ite_true]
-      rw [ihc (insert e F) (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update seed e true) hchild]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      rw [tripleProb, baseSum_split_eq heF fun b x =>
+        tripleWeight mode (condProbClosed μ F seed e) (condProbClosed μ F left e)
+            (condProbClosed μ F right e) b (left e) (right e) *
+          tripleJointProb μ (insert e F) x left right (if b then opened else closed)]
+      · simp [baseSum_mul_left, ihc _ _ hchild, iho _ _ hchild]
+      · intro x hx
+        rw [tripleJointProb, condProbClosed_congr μ F x seed e hx]
+        cases x e <;> rfl
 
 lemma baseSum_flip_tripleJointProb_eq_flipTripleProb
     (μ : ConfigSpace E → ℝ) (F : Finset E)
@@ -3515,77 +2833,25 @@ lemma baseSum_flip_tripleJointProb_eq_flipTripleProb
   induction S generalizing F seed with
   | done => simp [baseSum, tripleModeAt, flipTripleProb]
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext x
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
       by_cases hze : z = e
       · subst z
         by_cases hm : mode = .flip
-        · subst mode
-          simp only [tripleModeAt, ite_true, one_mul]
-          rw [baseSum_tripleJointProb_eq_tripleProb μ F seed left right
-            (.node e he .flip closed opened) hR]
-          simp [flipTripleProb]
-        · have hm' : mode ≠ TripleMode.flip := hm
-          simp only [tripleModeAt]
-          simp [baseSum, flipTripleProb, hm']
-      · rw [baseSum_split F seed (fun base =>
-          (if tripleModeAt (.node e he mode closed opened) base z = .flip
-            then 1 else 0) *
-            tripleJointProb μ F base left right
-              (.node e he mode closed opened)) e heF]
-        have hbranch (b : Bool) :
-            baseSum (insert e F) (Function.update seed e b)
-                (fun base =>
-                  (if tripleModeAt (.node e he mode closed opened) base z = .flip
-                    then 1 else 0) *
-                    tripleJointProb μ F base left right
-                      (.node e he mode closed opened)) =
-              tripleWeight mode (condProbClosed μ F seed e)
-                  (condProbClosed μ F left e) (condProbClosed μ F right e)
-                  b (left e) (right e) *
-                baseSum (insert e F) (Function.update seed e b)
-                  (fun base =>
-                    (if tripleModeAt (if b then opened else closed) base z = .flip
-                      then 1 else 0) *
-                      tripleJointProb μ (insert e F) base left right
-                        (if b then opened else closed)) := by
-          unfold baseSum
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro base _
-          by_cases hA : Agree (insert e F) (Function.update seed e b) base
-          · have hbit : base e = b := by
-              have h := hA e (Finset.mem_insert_self e F)
-              simpa using h
-            have hag : Agree F seed base := by
-              intro x hx
-              have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-              have h := hA x (Finset.mem_insert_of_mem hx)
-              rw [Function.update_of_ne hxe] at h
-              exact h
-            have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-              condProbClosed_congr μ F base seed e (fun x hx => hag x hx)
-            simp only [hA, ite_true]
-            rw [tripleJointProb, hbit, hq]
-            cases b
-            · by_cases hm : tripleModeAt closed base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm]
-            · by_cases hm : tripleModeAt opened base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm]
-          · simp [hA]
-        rw [hbranch false, hbranch true]
-        simp only [Bool.false_eq_true, ite_false, ite_true]
-        rw [ihc (insert e F) (Function.update seed e false) hchild]
-        rw [iho (insert e F) (Function.update seed e true) hchild]
-        simp [flipTripleProb, hze]
+        · simp [tripleModeAt, flipTripleProb, hm,
+            baseSum_tripleJointProb_eq_tripleProb μ F seed left right _ hR]
+        · simp [baseSum, tripleModeAt, flipTripleProb, hm]
+      · rw [flipTripleProb, ite_eq_right hze,
+          baseSum_split_eq heF fun b x =>
+            tripleWeight mode (condProbClosed μ F seed e) (condProbClosed μ F left e)
+                (condProbClosed μ F right e) b (left e) (right e) *
+              ((if tripleModeAt (if b then opened else closed) x z = .flip then 1 else 0) *
+                tripleJointProb μ (insert e F) x left right (if b then opened else closed))]
+        · simp only [baseSum_mul_left, Bool.false_eq_true, ite_false, ite_true,
+            ihc _ _ hchild, iho _ _ hchild]
+        · intro x hx
+          rw [tripleJointProb, condProbClosed_congr μ F x seed e hx, tripleModeAt, ite_eq_right hze,
+            mul_left_comm]
+          cases x e <;> simp
 
 lemma baseSum_crossTripleJointProb_eq_crossTripleProb (μ : ConfigSpace E → ℝ)
     (F : Finset E) (seed left right : ConfigSpace E) {R : Finset E}
@@ -3593,69 +2859,17 @@ lemma baseSum_crossTripleJointProb_eq_crossTripleProb (μ : ConfigSpace E → �
     baseSum F seed (fun base => crossTripleJointProb μ F base left right S) =
       crossTripleProb μ F seed left right S := by
   induction S generalizing F seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum crossTripleJointProb crossTripleProb
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro base _ hne
-        have hnA : ¬ Agree Finset.univ seed base := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [crossTripleProb]
-      rw [baseSum_split F seed (fun base =>
-        crossTripleJointProb μ F base left right (.node e he mode closed opened)) e heF]
-      have hbranch (b : Bool) :
-          baseSum (insert e F) (Function.update seed e b)
-              (fun base => crossTripleJointProb μ F base left right
-                (.node e he mode closed opened)) =
-            crossTripleWeight mode (condProbClosed μ F seed e)
-                (condProbClosed μ F left e) (condProbClosed μ F right e)
-                b (left e) (right e) *
-              baseSum (insert e F) (Function.update seed e b)
-                (fun base => crossTripleJointProb μ (insert e F) base left right
-                  (if b then opened else closed)) := by
-        unfold baseSum
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro base _
-        by_cases hA : Agree (insert e F) (Function.update seed e b) base
-        · have hbit : base e = b := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed base := by
-            intro z hz
-            have hze : z ≠ e := fun hze => heF (hze ▸ hz)
-            have h := hA z (Finset.mem_insert_of_mem hz)
-            rw [Function.update_of_ne hze] at h
-            exact h
-          have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-            condProbClosed_congr μ F base seed e (fun z hz => hag z hz)
-          simp only [hA, ite_true]
-          rw [crossTripleJointProb, hbit, hq]
-          cases b <;> rfl
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      simp only [Bool.false_eq_true, ite_false, ite_true]
-      rw [ihc (insert e F) (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update seed e true) hchild]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      rw [crossTripleProb, baseSum_split_eq heF fun b x =>
+        crossTripleWeight mode (condProbClosed μ F seed e) (condProbClosed μ F left e)
+            (condProbClosed μ F right e) b (left e) (right e) *
+          crossTripleJointProb μ (insert e F) x left right (if b then opened else closed)]
+      · simp [baseSum_mul_left, ihc _ _ hchild, iho _ _ hchild]
+      · intro x hx
+        rw [crossTripleJointProb, condProbClosed_congr μ F x seed e hx]
+        cases x e <;> rfl
 
 lemma baseSum_flip_crossTripleJointProb_eq_flipCrossTripleProb
     (μ : ConfigSpace E → ℝ) (F : Finset E)
@@ -3668,77 +2882,25 @@ lemma baseSum_flip_crossTripleJointProb_eq_flipCrossTripleProb
   induction S generalizing F seed with
   | done => simp [baseSum, tripleModeAt, flipCrossTripleProb]
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext x
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
       by_cases hze : z = e
       · subst z
         by_cases hm : mode = .flip
-        · subst mode
-          simp only [tripleModeAt, ite_true, one_mul]
-          rw [baseSum_crossTripleJointProb_eq_crossTripleProb μ F seed left right
-            (.node e he .flip closed opened) hR]
-          simp [flipCrossTripleProb]
-        · have hm' : mode ≠ TripleMode.flip := hm
-          simp only [tripleModeAt]
-          simp [baseSum, flipCrossTripleProb, hm']
-      · rw [baseSum_split F seed (fun base =>
-          (if tripleModeAt (.node e he mode closed opened) base z = .flip
-            then 1 else 0) *
-            crossTripleJointProb μ F base left right
-              (.node e he mode closed opened)) e heF]
-        have hbranch (b : Bool) :
-            baseSum (insert e F) (Function.update seed e b)
-                (fun base =>
-                  (if tripleModeAt (.node e he mode closed opened) base z = .flip
-                    then 1 else 0) *
-                    crossTripleJointProb μ F base left right
-                      (.node e he mode closed opened)) =
-              crossTripleWeight mode (condProbClosed μ F seed e)
-                  (condProbClosed μ F left e) (condProbClosed μ F right e)
-                  b (left e) (right e) *
-                baseSum (insert e F) (Function.update seed e b)
-                  (fun base =>
-                    (if tripleModeAt (if b then opened else closed) base z = .flip
-                      then 1 else 0) *
-                      crossTripleJointProb μ (insert e F) base left right
-                        (if b then opened else closed)) := by
-          unfold baseSum
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro base _
-          by_cases hA : Agree (insert e F) (Function.update seed e b) base
-          · have hbit : base e = b := by
-              have h := hA e (Finset.mem_insert_self e F)
-              simpa using h
-            have hag : Agree F seed base := by
-              intro x hx
-              have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-              have h := hA x (Finset.mem_insert_of_mem hx)
-              rw [Function.update_of_ne hxe] at h
-              exact h
-            have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-              condProbClosed_congr μ F base seed e (fun x hx => hag x hx)
-            simp only [hA, ite_true]
-            rw [crossTripleJointProb, hbit, hq]
-            cases b
-            · by_cases hm : tripleModeAt closed base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm]
-            · by_cases hm : tripleModeAt opened base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm]
-          · simp [hA]
-        rw [hbranch false, hbranch true]
-        simp only [Bool.false_eq_true, ite_false, ite_true]
-        rw [ihc (insert e F) (Function.update seed e false) hchild]
-        rw [iho (insert e F) (Function.update seed e true) hchild]
-        simp [flipCrossTripleProb, hze]
+        · simp [tripleModeAt, flipCrossTripleProb, hm,
+            baseSum_crossTripleJointProb_eq_crossTripleProb μ F seed left right _ hR]
+        · simp [baseSum, tripleModeAt, flipCrossTripleProb, hm]
+      · rw [flipCrossTripleProb, ite_eq_right hze,
+          baseSum_split_eq heF fun b x =>
+            crossTripleWeight mode (condProbClosed μ F seed e) (condProbClosed μ F left e)
+                (condProbClosed μ F right e) b (left e) (right e) *
+              ((if tripleModeAt (if b then opened else closed) x z = .flip then 1 else 0) *
+                crossTripleJointProb μ (insert e F) x left right (if b then opened else closed))]
+        · simp only [baseSum_mul_left, Bool.false_eq_true, ite_false, ite_true,
+            ihc _ _ hchild, iho _ _ hchild]
+        · intro x hx
+          rw [crossTripleJointProb, condProbClosed_congr μ F x seed e hx, tripleModeAt,
+            ite_eq_right hze, mul_left_comm]
+          cases x e <;> simp
 
 lemma sum_tripleJointProb_empty_eq_tripleProb (μ : ConfigSpace E → ℝ)
     (seed left right : ConfigSpace E)
@@ -3839,68 +3001,17 @@ lemma baseSum_jointProb_eq_targetProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun base => jointProb μ F base target S) =
       targetProb μ F seed target S := by
   induction S generalizing F seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum jointProb targetProb
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro base _ hne
-        have hnA : ¬ Agree Finset.univ seed base := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he independent closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [targetProb]
-      rw [baseSum_split F seed (fun base => jointProb μ F base target
-        (.node e he independent closed opened)) e heF]
-      have hbranch (b : Bool) :
-          baseSum (insert e F) (Function.update seed e b)
-              (fun base => jointProb μ F base target
-                (.node e he independent closed opened)) =
-            splitWeight independent (condProbClosed μ F seed e)
-                (condProbClosed μ F target e) b (target e) *
-              baseSum (insert e F) (Function.update seed e b)
-                (fun base => jointProb μ (insert e F) base target
-                  (if b then opened else closed)) := by
-        unfold baseSum
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro base _
-        by_cases hA : Agree (insert e F) (Function.update seed e b) base
-        · have hbit : base e = b := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed base := by
-            intro z hz
-            have hze : z ≠ e := fun hze => heF (hze ▸ hz)
-            have h := hA z (Finset.mem_insert_of_mem hz)
-            rw [Function.update_of_ne hze] at h
-            exact h
-          have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-            condProbClosed_congr μ F base seed e (fun z hz => hag z hz)
-          simp only [hA, ite_true]
-          rw [jointProb, hbit, hq]
-          cases b <;> rfl
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      simp only [Bool.false_eq_true, ite_false, ite_true]
-      rw [ihc (insert e F) (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update seed e true) hchild]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      rw [targetProb, baseSum_split_eq heF fun b x =>
+        splitWeight independent (condProbClosed μ F seed e) (condProbClosed μ F target e)
+            b (target e) *
+          jointProb μ (insert e F) x target (if b then opened else closed)]
+      · simp [baseSum_mul_left, ihc _ _ hchild, iho _ _ hchild]
+      · intro x hx
+        rw [jointProb, condProbClosed_congr μ F x seed e hx]
+        cases x e <;> rfl
 
 lemma sum_jointProb_empty_eq_targetProb (μ : ConfigSpace E → ℝ)
     (seed target : ConfigSpace E)
@@ -3916,92 +3027,22 @@ lemma baseSum_tripleJointProb_right_eq_jointProb
     baseSum F seed (fun right => tripleJointProb μ F base left right S) =
       jointProb μ F base left S.leftOrder := by
   induction S generalizing F seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum tripleJointProb jointProb TripleOrder.leftOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro right _ hne
-        have hnA : ¬ Agree Finset.univ seed right := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F left e
-      let r := condProbClosed μ F seed e
-      rw [baseSum_split F seed (fun right => tripleJointProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      have hbranch (z : Bool) :
-          baseSum (insert e F) (Function.update seed e z)
-              (fun right => tripleJointProb μ F base left right
-                (.node e he mode closed opened)) =
-            tripleWeight mode a q r (base e) (left e) z *
-              baseSum (insert e F) (Function.update seed e z)
-                (fun right => tripleJointProb μ (insert e F) base left right
-                  (if base e then opened else closed)) := by
-        unfold baseSum
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro right _
-        by_cases hA : Agree (insert e F) (Function.update seed e z) right
-        · have hbit : right e = z := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed right := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hr : condProbClosed μ F right e = r := by
-            change condProbClosed μ F right e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F right seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [tripleJointProb, hr, hbit]
-          cases hb : base e <;> rfl
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd left
-      have hr := hbnd seed
-      by_cases hb : base e
-      · simp only [hb, ite_true]
-        rw [iho (insert e F) (Function.update seed e false) hchild]
-        rw [iho (insert e F) (Function.update seed e true) hchild]
-        simp only [TripleOrder.leftOrder, jointProb, hb, ite_true]
-        rw [← add_mul]
-        rw [tripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-          true (left e)]
-      · simp only [hb, Bool.false_eq_true, ite_false]
-        rw [ihc (insert e F) (Function.update seed e false) hchild]
-        rw [ihc (insert e F) (Function.update seed e true) hchild]
-        simp only [TripleOrder.leftOrder, jointProb, hb, Bool.false_eq_true, ite_false]
-        rw [← add_mul]
-        rw [tripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-          false (left e)]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hq := condProbClosed_mem_Icc hpos F left e
+      rw [baseSum_split_eq heF fun b x =>
+        tripleWeight mode (condProbClosed μ F base e) (condProbClosed μ F left e)
+            (condProbClosed μ F seed e) (base e) (left e) b *
+          tripleJointProb μ (insert e F) base left x (if base e then opened else closed)]
+      · rw [TripleOrder.leftOrder, jointProb, baseSum_mul_left, baseSum_mul_left]
+        by_cases hb : base e <;>
+          simp [hb, ihc _ _ hchild, iho _ _ hchild, ← add_mul,
+            tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2]
+      · intro x hx
+        rw [tripleJointProb, condProbClosed_congr μ F x seed e hx]
+        cases base e <;> rfl
 
 lemma baseSum_tripleJointProb_left_eq_jointProb
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -4010,92 +3051,22 @@ lemma baseSum_tripleJointProb_left_eq_jointProb
     baseSum F seed (fun left => tripleJointProb μ F base left right S) =
       jointProb μ F base right S.rightOrder := by
   induction S generalizing F seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum tripleJointProb jointProb TripleOrder.rightOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro left _ hne
-        have hnA : ¬ Agree Finset.univ seed left := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F seed e
-      let r := condProbClosed μ F right e
-      rw [baseSum_split F seed (fun left => tripleJointProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      have hbranch (y : Bool) :
-          baseSum (insert e F) (Function.update seed e y)
-              (fun left => tripleJointProb μ F base left right
-                (.node e he mode closed opened)) =
-            tripleWeight mode a q r (base e) y (right e) *
-              baseSum (insert e F) (Function.update seed e y)
-                (fun left => tripleJointProb μ (insert e F) base left right
-                  (if base e then opened else closed)) := by
-        unfold baseSum
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro left _
-        by_cases hA : Agree (insert e F) (Function.update seed e y) left
-        · have hbit : left e = y := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed left := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hq : condProbClosed μ F left e = q := by
-            change condProbClosed μ F left e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F left seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [tripleJointProb, hq, hbit]
-          cases hb : base e <;> rfl
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd seed
-      have hr := hbnd right
-      by_cases hb : base e
-      · simp only [hb, ite_true]
-        rw [iho (insert e F) (Function.update seed e false) hchild]
-        rw [iho (insert e F) (Function.update seed e true) hchild]
-        simp only [TripleOrder.rightOrder, jointProb, hb, ite_true]
-        rw [← add_mul]
-        rw [tripleWeight_sum_second mode a q r ha.1 ha.2 hr.1 hr.2
-          true (right e)]
-      · simp only [hb, Bool.false_eq_true, ite_false]
-        rw [ihc (insert e F) (Function.update seed e false) hchild]
-        rw [ihc (insert e F) (Function.update seed e true) hchild]
-        simp only [TripleOrder.rightOrder, jointProb, hb, Bool.false_eq_true, ite_false]
-        rw [← add_mul]
-        rw [tripleWeight_sum_second mode a q r ha.1 ha.2 hr.1 hr.2
-          false (right e)]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hr := condProbClosed_mem_Icc hpos F right e
+      rw [baseSum_split_eq heF fun b x =>
+        tripleWeight mode (condProbClosed μ F base e) (condProbClosed μ F seed e)
+            (condProbClosed μ F right e) (base e) b (right e) *
+          tripleJointProb μ (insert e F) base x right (if base e then opened else closed)]
+      · rw [TripleOrder.rightOrder, jointProb, baseSum_mul_left, baseSum_mul_left]
+        by_cases hb : base e <;>
+          simp [hb, ihc _ _ hchild, iho _ _ hchild, ← add_mul,
+            tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2]
+      · intro x hx
+        rw [tripleJointProb, condProbClosed_congr μ F x seed e hx]
+        cases base e <;> rfl
 
 lemma sum_tripleJointProb_right_eq_jointProb
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -4124,110 +3095,23 @@ lemma baseSum_tripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun right => tripleProb μ F base left right S) =
       targetProb μ F base left S.leftOrder := by
   induction S generalizing F base seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum tripleProb targetProb TripleOrder.leftOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro right _ hne
-        have hnA : ¬ Agree Finset.univ seed right := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [TripleOrder.leftOrder, targetProb]
-      rw [baseSum_split F seed (fun right => tripleProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F left e
-      let r := condProbClosed μ F seed e
-      have hbranch (z : Bool) :
-          baseSum (insert e F) (Function.update seed e z)
-              (fun right => tripleProb μ F base left right
-                (.node e he mode closed opened)) =
-            tripleWeight mode a q r false (left e) z *
-                baseSum (insert e F) (Function.update seed e z)
-                  (fun right => tripleProb μ (insert e F)
-                    (Function.update base e false) left right closed) +
-              tripleWeight mode a q r true (left e) z *
-                baseSum (insert e F) (Function.update seed e z)
-                  (fun right => tripleProb μ (insert e F)
-                    (Function.update base e true) left right opened) := by
-        unfold baseSum
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro right _
-        by_cases hA : Agree (insert e F) (Function.update seed e z) right
-        · have hbit : right e = z := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed right := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hr : condProbClosed μ F right e = r := by
-            change condProbClosed μ F right e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F right seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [tripleProb, hr, hbit]
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e false) hchild]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e true) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e true) hchild]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd left
-      have hr := hbnd seed
-      let C := targetProb μ (insert e F) (Function.update base e false) left
-        closed.leftOrder
-      let D := targetProb μ (insert e F) (Function.update base e true) left
-        opened.leftOrder
-      change
-        (tripleWeight mode a q r false (left e) false * C +
-            tripleWeight mode a q r true (left e) false * D) +
-          (tripleWeight mode a q r false (left e) true * C +
-            tripleWeight mode a q r true (left e) true * D) =
-        splitWeight mode.leftIndependent a q false (left e) * C +
-          splitWeight mode.leftIndependent a q true (left e) * D
-      calc
-        _ = (tripleWeight mode a q r false (left e) false +
-              tripleWeight mode a q r false (left e) true) * C +
-            (tripleWeight mode a q r true (left e) false +
-              tripleWeight mode a q r true (left e) true) * D := by ring
-        _ = _ := by
-          rw [tripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-            false (left e)]
-          rw [tripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-            true (left e)]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hq := condProbClosed_mem_Icc hpos F left e
+      let w := fun c b => tripleWeight mode (condProbClosed μ F base e) (condProbClosed μ F left e)
+        (condProbClosed μ F seed e) c (left e) b
+      rw [baseSum_split_eq heF fun b x =>
+        w false b * tripleProb μ (insert e F) (Function.update base e false) left x closed +
+          w true b * tripleProb μ (insert e F) (Function.update base e true) left x opened]
+      · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
+        rw [TripleOrder.leftOrder, targetProb,
+          ← tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
+          ← tripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2]
+        ring
+      · intro x hx
+        rw [tripleProb, condProbClosed_congr μ F x seed e hx]
 
 lemma baseSum_tripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (F : Finset E)
@@ -4236,112 +3120,23 @@ lemma baseSum_tripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun left => tripleProb μ F base left right S) =
       targetProb μ F base right S.rightOrder := by
   induction S generalizing F base seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum tripleProb targetProb TripleOrder.rightOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro left _ hne
-        have hnA : ¬ Agree Finset.univ seed left := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [TripleOrder.rightOrder]
-      rw [targetProb]
-      rw [baseSum_split F seed (fun left => tripleProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F seed e
-      let r := condProbClosed μ F right e
-      have hbranch (y : Bool) :
-          baseSum (insert e F) (Function.update seed e y)
-              (fun left => tripleProb μ F base left right
-                (.node e he mode closed opened)) =
-            tripleWeight mode a q r false y (right e) *
-                baseSum (insert e F) (Function.update seed e y)
-                  (fun left => tripleProb μ (insert e F)
-                    (Function.update base e false) left right closed) +
-              tripleWeight mode a q r true y (right e) *
-                baseSum (insert e F) (Function.update seed e y)
-                  (fun left => tripleProb μ (insert e F)
-                    (Function.update base e true) left right opened) := by
-        unfold baseSum
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro left _
-        by_cases hA : Agree (insert e F) (Function.update seed e y) left
-        · have hbit : left e = y := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed left := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hq : condProbClosed μ F left e = q := by
-            change condProbClosed μ F left e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F left seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [tripleProb, hq, hbit]
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e false) hchild]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e true) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e true) hchild]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd seed
-      have hr := hbnd right
-      let C := targetProb μ (insert e F) (Function.update base e false) right
-        closed.rightOrder
-      let D := targetProb μ (insert e F) (Function.update base e true) right
-        opened.rightOrder
-      change
-        (tripleWeight mode a q r false false (right e) * C +
-            tripleWeight mode a q r true false (right e) * D) +
-          (tripleWeight mode a q r false true (right e) * C +
-            tripleWeight mode a q r true true (right e) * D) =
-        splitWeight mode.rightIndependent a r false (right e) * C +
-          splitWeight mode.rightIndependent a r true (right e) * D
-      calc
-        _ = (tripleWeight mode a q r false false (right e) +
-              tripleWeight mode a q r false true (right e)) * C +
-            (tripleWeight mode a q r true false (right e) +
-              tripleWeight mode a q r true true (right e)) * D := by ring
-        _ = _ := by
-          have h0 := tripleWeight_sum_second mode a q r ha.1 ha.2
-            hr.1 hr.2 false (right e)
-          have h1 := tripleWeight_sum_second mode a q r ha.1 ha.2
-            hr.1 hr.2 true (right e)
-          rw [h0, h1]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hr := condProbClosed_mem_Icc hpos F right e
+      let w := fun c b => tripleWeight mode (condProbClosed μ F base e) (condProbClosed μ F seed e)
+        (condProbClosed μ F right e) c b (right e)
+      rw [baseSum_split_eq heF fun b x =>
+        w false b * tripleProb μ (insert e F) (Function.update base e false) x right closed +
+          w true b * tripleProb μ (insert e F) (Function.update base e true) x right opened]
+      · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
+        rw [TripleOrder.rightOrder, targetProb,
+          ← tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
+          ← tripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2]
+        ring
+      · intro x hx
+        rw [tripleProb, condProbClosed_congr μ F x seed e hx]
 
 lemma baseSum_crossTripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (F : Finset E)
@@ -4350,110 +3145,23 @@ lemma baseSum_crossTripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun right => crossTripleProb μ F base left right S) =
       targetProb μ F base left S.leftOrder := by
   induction S generalizing F base seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum crossTripleProb targetProb TripleOrder.leftOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro right _ hne
-        have hnA : ¬ Agree Finset.univ seed right := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [TripleOrder.leftOrder, targetProb]
-      rw [baseSum_split F seed (fun right => crossTripleProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F left e
-      let r := condProbClosed μ F seed e
-      have hbranch (z : Bool) :
-          baseSum (insert e F) (Function.update seed e z)
-              (fun right => crossTripleProb μ F base left right
-                (.node e he mode closed opened)) =
-            crossTripleWeight mode a q r false (left e) z *
-                baseSum (insert e F) (Function.update seed e z)
-                  (fun right => crossTripleProb μ (insert e F)
-                    (Function.update base e false) left right closed) +
-              crossTripleWeight mode a q r true (left e) z *
-                baseSum (insert e F) (Function.update seed e z)
-                  (fun right => crossTripleProb μ (insert e F)
-                    (Function.update base e true) left right opened) := by
-        unfold baseSum
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro right _
-        by_cases hA : Agree (insert e F) (Function.update seed e z) right
-        · have hbit : right e = z := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed right := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hr : condProbClosed μ F right e = r := by
-            change condProbClosed μ F right e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F right seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [crossTripleProb, hr, hbit]
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e false) hchild]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e true) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e true) hchild]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd left
-      have hr := hbnd seed
-      let C := targetProb μ (insert e F) (Function.update base e false) left
-        closed.leftOrder
-      let D := targetProb μ (insert e F) (Function.update base e true) left
-        opened.leftOrder
-      change
-        (crossTripleWeight mode a q r false (left e) false * C +
-            crossTripleWeight mode a q r true (left e) false * D) +
-          (crossTripleWeight mode a q r false (left e) true * C +
-            crossTripleWeight mode a q r true (left e) true * D) =
-        splitWeight mode.leftIndependent a q false (left e) * C +
-          splitWeight mode.leftIndependent a q true (left e) * D
-      calc
-        _ = (crossTripleWeight mode a q r false (left e) false +
-              crossTripleWeight mode a q r false (left e) true) * C +
-            (crossTripleWeight mode a q r true (left e) false +
-              crossTripleWeight mode a q r true (left e) true) * D := by ring
-        _ = _ := by
-          rw [crossTripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-            false (left e)]
-          rw [crossTripleWeight_sum_third mode a q r ha.1 ha.2 hq.1 hq.2
-            true (left e)]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hq := condProbClosed_mem_Icc hpos F left e
+      let w := fun c b => crossTripleWeight mode (condProbClosed μ F base e)
+        (condProbClosed μ F left e) (condProbClosed μ F seed e) c (left e) b
+      rw [baseSum_split_eq heF fun b x =>
+        w false b * crossTripleProb μ (insert e F) (Function.update base e false) left x closed +
+          w true b * crossTripleProb μ (insert e F) (Function.update base e true) left x opened]
+      · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
+        rw [TripleOrder.leftOrder, targetProb,
+          ← crossTripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2,
+          ← crossTripleWeight_sum_third mode _ _ _ ha.1 ha.2 hq.1 hq.2]
+        ring
+      · intro x hx
+        rw [crossTripleProb, condProbClosed_congr μ F x seed e hx]
 
 lemma baseSum_crossTripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (F : Finset E)
@@ -4462,111 +3170,23 @@ lemma baseSum_crossTripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
     baseSum F seed (fun left => crossTripleProb μ F base left right S) =
       targetProb μ F base right S.rightOrder := by
   induction S generalizing F base seed with
-  | done =>
-      have hF : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold baseSum crossTripleProb targetProb TripleOrder.rightOrder
-      rw [Finset.sum_eq_single seed]
-      · simp [Agree]
-      · intro left _ hne
-        have hnA : ¬ Agree Finset.univ seed left := by
-          intro hA
-          apply hne
-          funext z
-          exact hA z (Finset.mem_univ z)
-        simp [hnA]
-      · simp
+  | done => exact baseSum_of_empty_eq hR seed _
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [TripleOrder.rightOrder]
-      rw [targetProb]
-      rw [baseSum_split F seed (fun left => crossTripleProb μ F base left right
-        (.node e he mode closed opened)) e heF]
-      let a := condProbClosed μ F base e
-      let q := condProbClosed μ F seed e
-      let r := condProbClosed μ F right e
-      have hbranch (y : Bool) :
-          baseSum (insert e F) (Function.update seed e y)
-              (fun left => crossTripleProb μ F base left right
-                (.node e he mode closed opened)) =
-            crossTripleWeight mode a q r false y (right e) *
-                baseSum (insert e F) (Function.update seed e y)
-                  (fun left => crossTripleProb μ (insert e F)
-                    (Function.update base e false) left right closed) +
-              crossTripleWeight mode a q r true y (right e) *
-                baseSum (insert e F) (Function.update seed e y)
-                  (fun left => crossTripleProb μ (insert e F)
-                    (Function.update base e true) left right opened) := by
-        unfold baseSum
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro left _
-        by_cases hA : Agree (insert e F) (Function.update seed e y) left
-        · have hbit : left e = y := by
-            have h := hA e (Finset.mem_insert_self e F)
-            simpa using h
-          have hag : Agree F seed left := by
-            intro x hx
-            have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-            have h := hA x (Finset.mem_insert_of_mem hx)
-            rw [Function.update_of_ne hxe] at h
-            exact h
-          have hq : condProbClosed μ F left e = q := by
-            change condProbClosed μ F left e = condProbClosed μ F seed e
-            exact condProbClosed_congr μ F left seed e (fun x hx => hag x hx)
-          simp only [hA, ite_true]
-          rw [crossTripleProb, hq, hbit]
-        · simp [hA]
-      rw [hbranch false, hbranch true]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e false) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e false) hchild]
-      rw [ihc (insert e F) (Function.update base e false)
-        (Function.update seed e true) hchild]
-      rw [iho (insert e F) (Function.update base e true)
-        (Function.update seed e true) hchild]
-      have hbnd (x : ConfigSpace E) :
-          0 ≤ condProbClosed μ F x e ∧ condProbClosed μ F x e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x),
-          condProbBit_le_one (fun ω => (hpos ω).le) F x e false
-          (condNorm_pos hpos F x)⟩
-      have ha := hbnd base
-      have hq := hbnd seed
-      have hr := hbnd right
-      let C := targetProb μ (insert e F) (Function.update base e false) right
-        closed.rightOrder
-      let D := targetProb μ (insert e F) (Function.update base e true) right
-        opened.rightOrder
-      change
-        (crossTripleWeight mode a q r false false (right e) * C +
-            crossTripleWeight mode a q r true false (right e) * D) +
-          (crossTripleWeight mode a q r false true (right e) * C +
-            crossTripleWeight mode a q r true true (right e) * D) =
-        splitWeight mode.rightIndependent a r false (right e) * C +
-          splitWeight mode.rightIndependent a r true (right e) * D
-      calc
-        _ = (crossTripleWeight mode a q r false false (right e) +
-              crossTripleWeight mode a q r false true (right e)) * C +
-            (crossTripleWeight mode a q r true false (right e) +
-              crossTripleWeight mode a q r true true (right e)) * D := by ring
-        _ = _ := by
-          rw [crossTripleWeight_sum_second mode a q r ha.1 ha.2 hr.1 hr.2
-            false (right e)]
-          rw [crossTripleWeight_sum_second mode a q r ha.1 ha.2 hr.1 hr.2
-            true (right e)]
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hr := condProbClosed_mem_Icc hpos F right e
+      let w := fun c b => crossTripleWeight mode (condProbClosed μ F base e)
+        (condProbClosed μ F seed e) (condProbClosed μ F right e) c b (right e)
+      rw [baseSum_split_eq heF fun b x =>
+        w false b * crossTripleProb μ (insert e F) (Function.update base e false) x right closed +
+          w true b * crossTripleProb μ (insert e F) (Function.update base e true) x right opened]
+      · simp only [baseSum_add, baseSum_mul_left, ihc _ _ _ hchild, iho _ _ _ hchild]
+        rw [TripleOrder.rightOrder, targetProb,
+          ← crossTripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2,
+          ← crossTripleWeight_sum_second mode _ _ _ ha.1 ha.2 hr.1 hr.2]
+        ring
+      · intro x hx
+        rw [crossTripleProb, condProbClosed_congr μ F x seed e hx]
 
 lemma jointProb_zero_support (μ : ConfigSpace E → ℝ) (T : DecisionTree E)
     (F R : Finset E) (known base target : ConfigSpace E)
@@ -4581,87 +3201,30 @@ lemma jointProb_zero_support (μ : ConfigSpace E → ℝ) (T : DecisionTree E)
       rw [extendDecisionTreeAt] at hnz
       by_cases heR : e ∈ R
       · rw [dite_eq_left heR] at hnz
-        have heF : e ∉ F := by
-          intro heF
-          have hmem : e ∈ Finset.univ \ F := by rw [← hR]; exact heR
-          exact (Finset.mem_sdiff.mp hmem).2 heF
-        have hthr : condProbClosed μ F base e = condProbClosed μ F target e :=
-          condProbClosed_congr μ F base target e (fun z hz => (hagree z hz).symm)
-        have hR' : R.erase e = Finset.univ \ insert e F := by
-          rw [hR]
-          ext z
-          simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          tauto
+        have hchild := (notMem_and_erase_eq hR heR).2
+        have hthr := condProbClosed_congr μ F target base e hagree
+        have hbit : target e = base e := by
+          by_contra hne
+          apply hnz
+          have h0 := overlapWeight_same_threshold_ne (condProbClosed μ F base e) (Ne.symm hne)
+          cases hb : base e <;> simp_all [jointProb, splitWeight]
+        have hagree' : Agree (insert e F) base target :=
+          (Finset.forall_mem_insert _ _ _).mpr ⟨hbit, hagree⟩
         by_cases hb : base e
-        · simp only [hb, ite_true, Nat.lt_irrefl, decide_false, jointProb,
-            splitWeight, Bool.false_eq_true, ite_false] at hnz
-          have hbit : target e = true := by
-            by_contra ht
-            have ht' : target e = false := Bool.eq_false_of_not_eq_true ht
-            rw [hthr, ht', overlapWeight_same_threshold_ne _ (by decide)] at hnz
-            simp at hnz
-          have htail : jointProb μ (insert e F) base target
-              (extendDecisionTreeAt 0 opened (Function.update known e true) (R.erase e)) ≠ 0 :=
-            (mul_ne_zero_iff.mp hnz).2
-          have hk' : ∀ z, z ∉ R.erase e → Function.update known e true z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z; simp [hb]
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
-          have ha' : Agree (insert e F) base target := by
-            intro z hz
-            rcases Finset.mem_insert.mp hz with rfl | hz
-            · simpa [hb] using hbit.symm
-            · exact hagree z hz
-          simp only [DecisionTree.eval, hb, hbit, ite_true]
-          exact iho (insert e F) (R.erase e) (Function.update known e true)
-            hR' hk' ha' htail
-        · have hb' : base e = false := Bool.eq_false_of_not_eq_true hb
-          simp only [hb, Bool.false_eq_true, ite_false, Nat.lt_irrefl, decide_false,
-            jointProb, splitWeight] at hnz
-          have hbit : target e = false := by
-            by_contra ht
-            have ht' : target e = true := Bool.eq_true_of_not_eq_false ht
-            rw [hthr, ht', overlapWeight_same_threshold_ne _ (by decide)] at hnz
-            simp at hnz
-          have htail : jointProb μ (insert e F) base target
-              (extendDecisionTreeAt 0 closed (Function.update known e false) (R.erase e)) ≠ 0 :=
-            (mul_ne_zero_iff.mp hnz).2
-          have hk' : ∀ z, z ∉ R.erase e → Function.update known e false z = base z := by
-            intro z hz
-            by_cases hze : z = e
-            · subst z; simp [hb']
-            · rw [Function.update_of_ne hze]
-              apply hknown z
-              intro hzR
-              exact hz (Finset.mem_erase.mpr ⟨hze, hzR⟩)
-          have ha' : Agree (insert e F) base target := by
-            intro z hz
-            rcases Finset.mem_insert.mp hz with rfl | hz
-            · simpa [hb'] using hbit.symm
-            · exact hagree z hz
-          simp only [DecisionTree.eval, hb, hbit, Bool.false_eq_true, ite_false]
-          exact ihc (insert e F) (R.erase e) (Function.update known e false)
-            hR' hk' ha' htail
-      · rw [dite_eq_right heR] at hnz
-        have heF : e ∈ F := by
-          by_contra heF
-          have hmem : e ∈ Finset.univ \ F :=
-            Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, heF⟩
-          rw [← hR] at hmem
-          exact heR hmem
-        have hkb : known e = base e := hknown e heR
-        have htb : target e = base e := hagree e heF
+        · simp only [DecisionTree.eval, hbit, hb, ite_true]
+          simp only [jointProb, hb, ite_true] at hnz
+          exact iho _ _ _ hchild (update_eq_off_erase hknown hb) hagree' (right_ne_zero_of_mul hnz)
+        · simp only [DecisionTree.eval, hbit, hb, Bool.false_eq_true, ite_false]
+          simp only [jointProb, hb, Bool.false_eq_true, ite_false] at hnz
+          exact ihc _ _ _ hchild (update_eq_off_erase hknown (Bool.eq_false_of_not_eq_true hb))
+            hagree' (right_ne_zero_of_mul hnz)
+      · have heF : e ∈ F := by simpa [hR] using heR
+        rw [dite_eq_right heR, hknown e heR] at hnz
+        simp only [DecisionTree.eval, hagree e heF]
         by_cases hb : base e
-        · simp only [hkb, hb, ite_true] at hnz
-          simp only [DecisionTree.eval, hb, htb, ite_true]
+        · simp only [hb, ite_true] at hnz ⊢
           exact iho F R known hR hknown hagree hnz
-        · simp only [hkb, hb, Bool.false_eq_true, ite_false] at hnz
-          simp only [DecisionTree.eval, hb, htb, Bool.false_eq_true, ite_false]
+        · simp only [hb, Bool.false_eq_true, ite_false] at hnz ⊢
           exact ihc F R known hR hknown hagree hnz
 
 lemma jointProb_zero_support_univ (μ : ConfigSpace E → ℝ) (T : DecisionTree E)
@@ -4703,29 +3266,11 @@ lemma targetIntegral_eq_targetProb (μ : ConfigSpace E → ℝ)
   induction S generalizing F base with
   | done => rfl
   | @node R e he active closed opened ihc iho =>
-      rw [targetIntegral, targetProb]
-      have ha : 0 ≤ condProbClosed μ F base e ∧ condProbClosed μ F base e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F base e false
-          (condNorm_pos hpos F base),
-          condProbBit_le_one (fun ω => (hpos ω).le) F base e false
-          (condNorm_pos hpos F base)⟩
-      have hq : 0 ≤ condProbClosed μ F target e ∧ condProbClosed μ F target e ≤ 1 := by
-        unfold condProbClosed
-        exact ⟨condProbBit_nonneg (fun ω => (hpos ω).le) F target e false
-          (condNorm_pos hpos F target),
-          condProbBit_le_one (fun ω => (hpos ω).le) F target e false
-          (condNorm_pos hpos F target)⟩
-      by_cases hactive : active
-      · simp only [hactive, ite_true, splitWeight, independentWeight]
-        rw [volume_thresholdInterval _ ha.1 ha.2 false]
-        rw [volume_thresholdInterval _ ha.1 ha.2 true]
-        rw [volume_thresholdInterval _ hq.1 hq.2 (target e)]
-        rw [ihc, iho]
-      · simp only [hactive, Bool.false_eq_true, ite_false, splitWeight]
-        rw [volume_thresholdInterval_inter _ _ ha.1 ha.2 hq.1 hq.2 false (target e)]
-        rw [volume_thresholdInterval_inter _ _ ha.1 ha.2 hq.1 hq.2 true (target e)]
-        rw [ihc, iho]
+      have ha := condProbClosed_mem_Icc hpos F base e
+      have hq := condProbClosed_mem_Icc hpos F target e
+      cases active <;>
+        simp [targetIntegral, targetProb, ihc, iho, splitWeight, independentWeight,
+          volume_thresholdInterval, volume_thresholdInterval_inter, ha, hq]
 
 lemma sum_pairedCube_frozenCodeAtom_eq_targetIntegral
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -4766,6 +3311,23 @@ lemma condProbBit_eq_closed_or_one_sub (μ : ConfigSpace E → ℝ)
   · simp only [hb, Bool.false_eq_true, ite_false]
     rfl
 
+/-- If `E` is finite and `μ` is everywhere positive, then the conditional mass of `x` given
+  agreement with `x` on `F` is `bitWeight q (x e)` times its conditional mass given agreement with
+  `x` on `insert e F`, where `q = condProbClosed μ F x e` is the conditional probability that `e` is
+  closed given agreement with `x` on `F`. -/
+private lemma condMass_eq_bitWeight_mul {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
+    (F : Finset E) (x : ConfigSpace E) (e : E) :
+    condMass μ F x x =
+      bitWeight (condProbClosed μ F x e) (x e) * condMass μ (insert e F) x x := by
+  rw [condMass_chain_step μ hpos F x e, condProbBit_eq_closed_or_one_sub μ hpos F x e]
+  rfl
+
+/-- If `μ` is everywhere positive and the complement of `F` in the finite coordinate set `E` is
+  empty, then the conditional mass of `x` given agreement with `x` on `F` is `1`. -/
+private lemma condMass_self_of_empty_eq {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
+    {F : Finset E} (hF : ∅ = Finset.univ \ F) (x : ConfigSpace E) : condMass μ F x x = 1 := by
+  rw [← baseSum_of_empty_eq hF x fun x => condMass μ F x x, baseSum_condMass_self_eq_one μ hpos]
+
 lemma condObservable_split (μ : ConfigSpace E → ℝ)
     (hpos : ∀ ω, 0 < μ ω) (F : Finset E) (seed : ConfigSpace E)
     (g : ConfigSpace E → ℝ) (e : E) (he : e ∉ F) :
@@ -4775,37 +3337,10 @@ lemma condObservable_split (μ : ConfigSpace E → ℝ)
         bitWeight (condProbClosed μ F seed e) true *
           condObservable μ (insert e F) (Function.update seed e true) g := by
   unfold condObservable
-  rw [baseSum_split F seed
-    (fun target => g target * condMass μ F target target) e he]
-  have hbranch (b : Bool) :
-      baseSum (insert e F) (Function.update seed e b)
-          (fun target => g target * condMass μ F target target) =
-        bitWeight (condProbClosed μ F seed e) b *
-          baseSum (insert e F) (Function.update seed e b)
-            (fun target => g target *
-              condMass μ (insert e F) target target) := by
-    unfold baseSum
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro target _
-    by_cases hA : Agree (insert e F) (Function.update seed e b) target
-    · have hbit : target e = b := by
-        have h := hA e (Finset.mem_insert_self e F)
-        simpa using h
-      have hag : Agree F seed target := by
-        intro x hx
-        have hxe : x ≠ e := fun hxe => he (hxe ▸ hx)
-        have h := hA x (Finset.mem_insert_of_mem hx)
-        rw [Function.update_of_ne hxe] at h
-        exact h
-      have hq : condProbClosed μ F target e = condProbClosed μ F seed e :=
-        condProbClosed_congr μ F target seed e (fun x hx => hag x hx)
-      simp only [hA, ite_true]
-      rw [condMass_chain_step μ hpos F target e]
-      rw [condProbBit_eq_closed_or_one_sub μ hpos F target e, hbit, hq]
-      cases b <;> simp [bitWeight] <;> ring
-    · simp [hA]
-  rw [hbranch false, hbranch true]
+  rw [baseSum_split_eq he fun b x => bitWeight (condProbClosed μ F seed e) b *
+    (g x * condMass μ (insert e F) x x), baseSum_mul_left, baseSum_mul_left]
+  intro x hx
+  rw [condMass_eq_bitWeight_mul hpos F x e, condProbClosed_congr μ F x seed e hx, mul_left_comm]
 
 lemma condObservable_empty_eq_mean (μ : ConfigSpace E → ℝ)
     (hμ1 : ∑ ω, μ ω = 1) (g : ConfigSpace E → ℝ)
@@ -4826,70 +3361,23 @@ lemma baseSum_flip_condMass_eq_flipBaseProb
   induction S generalizing F seed with
   | done => simp [baseSum, tripleModeAt, flipBaseProb]
   | @node R e he mode closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext x
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
+      obtain ⟨heF, hchild⟩ := notMem_and_erase_eq hR he
       by_cases hze : z = e
       · subst z
         by_cases hm : mode = .flip
-        · subst mode
-          simp only [tripleModeAt, ite_true, one_mul]
-          rw [baseSum_condMass_self_eq_one μ hpos F seed]
-          simp [flipBaseProb]
-        · have hm' : mode ≠ TripleMode.flip := hm
-          simp only [tripleModeAt]
-          simp [baseSum, flipBaseProb, hm']
-      · rw [baseSum_split F seed (fun base =>
-          (if tripleModeAt (.node e he mode closed opened) base z = .flip
-            then 1 else 0) * condMass μ F base base) e heF]
-        have hbranch (b : Bool) :
-            baseSum (insert e F) (Function.update seed e b)
-                (fun base =>
-                  (if tripleModeAt (.node e he mode closed opened) base z = .flip
-                    then 1 else 0) * condMass μ F base base) =
-              bitWeight (condProbClosed μ F seed e) b *
-                baseSum (insert e F) (Function.update seed e b)
-                  (fun base =>
-                    (if tripleModeAt (if b then opened else closed) base z = .flip
-                      then 1 else 0) *
-                      condMass μ (insert e F) base base) := by
-          unfold baseSum
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro base _
-          by_cases hA : Agree (insert e F) (Function.update seed e b) base
-          · have hbit : base e = b := by
-              have h := hA e (Finset.mem_insert_self e F)
-              simpa using h
-            have hag : Agree F seed base := by
-              intro x hx
-              have hxe : x ≠ e := fun hxe => heF (hxe ▸ hx)
-              have h := hA x (Finset.mem_insert_of_mem hx)
-              rw [Function.update_of_ne hxe] at h
-              exact h
-            have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
-              condProbClosed_congr μ F base seed e (fun x hx => hag x hx)
-            simp only [hA, ite_true]
-            rw [condMass_chain_step μ hpos F base e]
-            rw [condProbBit_eq_closed_or_one_sub μ hpos F base e, hbit, hq]
-            cases b
-            · by_cases hm : tripleModeAt closed base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm, bitWeight]
-            · by_cases hm : tripleModeAt opened base z = .flip <;>
-                simp [tripleModeAt, hze, hbit, hm, bitWeight]
-          · simp [hA]
-        rw [hbranch false, hbranch true]
-        simp only [Bool.false_eq_true, ite_false, ite_true]
-        rw [ihc (insert e F) (Function.update seed e false) hchild]
-        rw [iho (insert e F) (Function.update seed e true) hchild]
-        simp [flipBaseProb, hze]
+        · simp [tripleModeAt, flipBaseProb, hm, baseSum_condMass_self_eq_one μ hpos F seed]
+        · simp [baseSum, tripleModeAt, flipBaseProb, hm]
+      · rw [flipBaseProb, ite_eq_right hze,
+          baseSum_split_eq heF fun b x =>
+            bitWeight (condProbClosed μ F seed e) b *
+              ((if tripleModeAt (if b then opened else closed) x z = .flip then 1 else 0) *
+                condMass μ (insert e F) x x)]
+        · simp only [baseSum_mul_left, Bool.false_eq_true, ite_false, ite_true,
+            ihc _ _ hchild, iho _ _ hchild]
+        · intro x hx
+          rw [condMass_eq_bitWeight_mul hpos F x e, condProbClosed_congr μ F x seed e hx,
+            tripleModeAt, ite_eq_right hze, mul_left_comm]
+          cases x e <;> simp
 
 lemma flipBaseProb_empty_eq_mean_flip
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -4927,31 +3415,11 @@ lemma targetProb_eq_condMass_core (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0
     (S : CausalOrder R) (hR : R = Finset.univ \ F) :
     targetProb μ F base target S = condMass μ F target target := by
   induction S generalizing F base with
-  | done =>
-      have hFu : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold targetProb condMass
-      rw [ite_eq_left (agree_self Finset.univ target), condNorm_univ]
-      field_simp [(hpos target).ne']
+  | done => exact (condMass_self_of_empty_eq hpos hR target).symm
   | @node R e he active closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      rw [targetProb]
-      rw [ihc (insert e F) (Function.update base e false) hchild]
-      rw [iho (insert e F) (Function.update base e true) hchild]
-      rw [← add_mul, splitWeight_sum_base]
-      unfold bitWeight
-      rw [← condProbBit_eq_closed_or_one_sub μ hpos F target e]
-      exact (condMass_chain_step μ hpos F target e).symm
+      have hchild := (notMem_and_erase_eq hR he).2
+      rw [targetProb, ihc _ _ hchild, iho _ _ hchild, ← add_mul, splitWeight_sum_base,
+        ← condMass_eq_bitWeight_mul hpos]
 
 lemma flipTripleProb_right_marginal_extendDecisionTreeTriple
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -4970,155 +3438,49 @@ lemma flipTripleProb_right_marginal_extendDecisionTreeTriple
       rw [extendDecisionTreeTriple]
       by_cases hqR : q ∈ R
       · rw [dite_eq_left hqR]
-        have hqF : q ∉ F := by
-          intro hqF
-          have : q ∈ Finset.univ \ F := by rw [← hR]; exact hqR
-          exact (Finset.mem_sdiff.mp this).2 hqF
-        have hchild : R.erase q = Finset.univ \ insert q F := by
-          rw [hR]
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          tauto
+        obtain ⟨hqF, hchild⟩ := notMem_and_erase_eq hR hqR
         cases t with
         | zero =>
             by_cases hzq : z = q
-            · subst z
-              simp only [flipTripleProb, ite_true, flipBaseProb]
-              rw [baseSum_tripleProb_right_eq_targetProb μ hpos F driver left rightSeed
-                (.node q hqR .flip
-                  (extendDecisionTreeTriple none closed
-                    (Function.update known q false) (R.erase q))
-                  (extendDecisionTreeTriple none opened
-                    (Function.update known q true) (R.erase q))) hR]
-              rw [targetProb_eq_condMass_core μ hpos F driver left]
-              · ring
-              · exact hR
+            · simp only [flipTripleProb, flipBaseProb, hzq, ite_true]
+              rw [baseSum_tripleProb_right_eq_targetProb μ hpos F driver left rightSeed _ hR,
+                targetProb_eq_condMass_core μ hpos F driver left _ hR, mul_one]
             · simp [flipTripleProb, flipBaseProb, hzq, baseSum]
         | succ t =>
             by_cases hzq : z = q
             · simp [flipTripleProb, flipBaseProb, hzq, baseSum]
-            · rw [baseSum_split F rightSeed (fun right =>
-                flipTripleProb μ F driver left right z
-                  (.node q hqR .before
-                    (extendDecisionTreeTriple (some t) closed
-                      (Function.update known q false) (R.erase q))
-                    (extendDecisionTreeTriple (some t) opened
-                      (Function.update known q true) (R.erase q)))) q hqF]
-              have hbranch (b : Bool) :
-                  baseSum (insert q F) (Function.update rightSeed q b)
-                    (fun right => flipTripleProb μ F driver left right z
-                      (.node q hqR .before
-                        (extendDecisionTreeTriple (some t) closed
-                          (Function.update known q false) (R.erase q))
-                        (extendDecisionTreeTriple (some t) opened
-                          (Function.update known q true) (R.erase q)))) =
-                    overlapWeight (condProbClosed μ F left q)
-                        (condProbClosed μ F rightSeed q) (left q) b *
-                      (bitWeight (condProbClosed μ F driver q) false *
-                        baseSum (insert q F) (Function.update rightSeed q b)
-                          (fun right => flipTripleProb μ (insert q F)
-                            (Function.update driver q false) left right z
-                            (extendDecisionTreeTriple (some t) closed
-                              (Function.update known q false) (R.erase q))) +
-                       bitWeight (condProbClosed μ F driver q) true *
-                        baseSum (insert q F) (Function.update rightSeed q b)
-                          (fun right => flipTripleProb μ (insert q F)
-                            (Function.update driver q true) left right z
-                            (extendDecisionTreeTriple (some t) opened
-                              (Function.update known q true) (R.erase q)))) := by
-                unfold baseSum
-                rw [mul_add]
-                simp_rw [Finset.mul_sum]
-                rw [← Finset.sum_add_distrib]
-                apply Finset.sum_congr rfl
-                intro right _
-                by_cases hA : Agree (insert q F) (Function.update rightSeed q b) right
-                · have hbit : right q = b := by
-                    have h := hA q (Finset.mem_insert_self q F)
-                    simpa using h
-                  have hag : Agree F rightSeed right := by
-                    intro x hx
-                    have hxq : x ≠ q := fun hxq => hqF (hxq ▸ hx)
-                    have h := hA x (Finset.mem_insert_of_mem hx)
-                    rw [Function.update_of_ne hxq] at h
-                    exact h
-                  have hr : condProbClosed μ F right q =
-                      condProbClosed μ F rightSeed q :=
-                    condProbClosed_congr μ F right rightSeed q (fun x hx => hag x hx)
-                  simp only [hA, ite_true]
-                  rw [flipTripleProb, hr, hbit]
-                  simp [tripleWeight, hzq, mul_assoc]
-                  ring
-                · simp [hA]
-              rw [hbranch false, hbranch true]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update rightSeed q false) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update rightSeed q false) t (Function.update known q true)
-                (R.erase q) hchild]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update rightSeed q true) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update rightSeed q true) t (Function.update known q true)
-                (R.erase q) hchild]
-              have hchain := condMass_chain_step μ hpos F left q
-              rw [condProbBit_eq_closed_or_one_sub μ hpos F left q] at hchain
-              simp only [flipBaseProb, hzq, ite_false, bitWeight]
-              rw [← add_mul]
-              rw [overlapWeight_sum_target]
-              by_cases hlq : left q <;>
-                simp only [hlq, ↓reduceIte, bitWeight, Bool.false_eq_true] at hchain ⊢ <;>
-                rw [hchain] <;> ring
-      · rw [dite_eq_right hqR]
-        by_cases hkq : known q
-        · simp only [hkq, ite_true]
-          exact iho F driver rightSeed t known R hR
-        · simp only [hkq, Bool.false_eq_true, ite_false]
-          exact ihc F driver rightSeed t known R hR
+            · let w := overlapWeight (condProbClosed μ F left q) (condProbClosed μ F rightSeed q)
+                (left q)
+              let v := bitWeight (condProbClosed μ F driver q)
+              rw [baseSum_split_eq hqF fun b x =>
+                w b * (v false * flipTripleProb μ (insert q F) (Function.update driver q false) left
+                    x z (extendDecisionTreeTriple (some t) closed (Function.update known q false)
+                      (R.erase q)) +
+                  v true * flipTripleProb μ (insert q F) (Function.update driver q true) left
+                    x z (extendDecisionTreeTriple (some t) opened (Function.update known q true)
+                      (R.erase q)))]
+              · simp only [baseSum_mul_left, baseSum_add, ihc _ _ _ _ _ _ hchild,
+                  iho _ _ _ _ _ _ hchild, flipBaseProb, hzq, ite_false]
+                rw [← add_mul, overlapWeight_sum_target, condMass_eq_bitWeight_mul hpos F left q]
+                ring
+              · intro x hx
+                simp only [flipTripleProb, hzq, ite_false, tripleWeight,
+                  condProbClosed_congr μ F x rightSeed q hx, w, v]
+                ring
+      · simp only [dite_eq_right hqR]
+        split
+        · exact iho F driver rightSeed t known R hR
+        · exact ihc F driver rightSeed t known R hR
 
 lemma pathProb_eq_condMass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
     (F : Finset E) (driver target : ConfigSpace E) {R : Finset E}
     (S : CausalOrder R) (hR : R = Finset.univ \ F) :
     pathProb μ F driver target S = condMass μ F target target := by
   induction S generalizing F with
-  | done =>
-      have hFu : F = Finset.univ :=
-        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
-      subst F
-      unfold pathProb condMass
-      rw [ite_eq_left (agree_self Finset.univ target), condNorm_univ]
-      field_simp [(hpos target).ne']
+  | done => exact (condMass_self_of_empty_eq hpos hR target).symm
   | @node R e he independent closed opened ihc iho =>
-      have heF : e ∉ F := by
-        intro heMem
-        have : e ∈ Finset.univ \ F := by rw [← hR]; exact he
-        exact (Finset.mem_sdiff.mp this).2 heMem
-      have hchild : R.erase e = Finset.univ \ insert e F := by
-        rw [hR]
-        ext z
-        simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-          true_and, Finset.mem_insert]
-        tauto
-      have hrec :
-          (if driver e then
-              pathProb μ (insert e F) driver target opened
-            else pathProb μ (insert e F) driver target closed) =
-            condMass μ (insert e F) target target := by
-        by_cases hb : driver e
-        · simp only [hb, ite_true]
-          exact iho (insert e F) hchild
-        · simp only [hb, Bool.false_eq_true, ite_false]
-          exact ihc (insert e F) hchild
-      rw [pathProb, hrec]
-      have hw : bitWeight (condProbClosed μ F target e) (target e) =
-          condProbBit μ F target e (target e) := by
-        rw [condProbBit_eq_closed_or_one_sub μ hpos F target e]
-        rfl
-      rw [hw]
-      exact (condMass_chain_step μ hpos F target e).symm
+      have hchild := (notMem_and_erase_eq hR he).2
+      rw [pathProb, ihc _ hchild, iho _ hchild, ite_self, ← condMass_eq_bitWeight_mul hpos]
 
 lemma pathProb_empty_eq_mass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (driver target : ConfigSpace E)
@@ -5179,18 +3541,7 @@ lemma causalPairEnergy_card_eq_two_var
     (hμ1 : ∑ ω, μ ω = 1) (T : DecisionTree E) :
     causalPairEnergy μ T (Fintype.card E) = 2 * Lindeberg.var μ T.evalR := by
   unfold causalPairEnergy
-  simp_rw [jointProb_extendDecisionTreeAt_card_eq_mul_mass μ hpos hμ1 T]
-  have hreorder :
-      (∑ base, ∑ target, (T.evalR base - T.evalR target) ^ 2 *
-          (μ base * μ target)) =
-        ∑ base, ∑ target, μ base * μ target *
-          (T.evalR base - T.evalR target) ^ 2 := by
-    apply Finset.sum_congr rfl
-    intro base _
-    apply Finset.sum_congr rfl
-    intro target _
-    ring
-  rw [hreorder]
+  simp_rw [jointProb_extendDecisionTreeAt_card_eq_mul_mass μ hpos hμ1 T, mul_comm (_ ^ 2)]
   rw [Lindeberg.var_eq_double_sum μ hμ1 T.evalR]
   ring
 
@@ -5202,46 +3553,16 @@ lemma causalPairEnergy_succ_sub (μ : ConfigSpace E → ℝ)
           (T.evalR base - T.evalR left) ^ 2) *
         tripleJointProb μ ∅ base left right
           (extendDecisionTreeTriple (some t) T base (Finset.univ : Finset E)) := by
-  have hleft :
-      (∑ base, ∑ left, ∑ right,
-          (T.evalR base - T.evalR left) ^ 2 *
-            tripleJointProb μ ∅ base left right
-              (extendDecisionTreeTriple (some t) T base (Finset.univ : Finset E))) =
-        causalPairEnergy μ T t := by
-    unfold causalPairEnergy
-    apply Finset.sum_congr rfl
-    intro base _
-    apply Finset.sum_congr rfl
-    intro left _
-    rw [← Finset.mul_sum]
-    rw [sum_tripleJointProb_right_eq_jointProb μ hpos base left base]
-    rw [extendDecisionTreeTriple_leftOrder]
-  have hright :
-      (∑ base, ∑ left, ∑ right,
-          (T.evalR base - T.evalR right) ^ 2 *
-            tripleJointProb μ ∅ base left right
-              (extendDecisionTreeTriple (some t) T base (Finset.univ : Finset E))) =
-        causalPairEnergy μ T (t + 1) := by
-    unfold causalPairEnergy
-    apply Finset.sum_congr rfl
-    intro base _
+  simp only [sub_mul, Finset.sum_sub_distrib]
+  congr 1
+  · refine Finset.sum_congr rfl fun base _ => ?_
     rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro right _
-    rw [← Finset.mul_sum]
-    rw [sum_tripleJointProb_left_eq_jointProb μ hpos base right base]
-    rw [extendDecisionTreeTriple_rightOrder]
-  rw [← hright, ← hleft]
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro base _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro left _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_congr rfl
-  intro right _
-  ring
+    refine Finset.sum_congr rfl fun right _ => ?_
+    rw [← Finset.mul_sum, sum_tripleJointProb_left_eq_jointProb μ hpos base right base,
+      extendDecisionTreeTriple_rightOrder]
+  · refine Finset.sum_congr rfl fun base _ => Finset.sum_congr rfl fun left _ => ?_
+    rw [← Finset.mul_sum, sum_tripleJointProb_right_eq_jointProb μ hpos base left base,
+      extendDecisionTreeTriple_leftOrder]
 
 omit [DecidableEq E] [Fintype E] in
 lemma evalR_sqdiff_sub_sqdiff_le_abs (T : DecisionTree E)
@@ -5288,6 +3609,18 @@ noncomputable def causalAbsJump (μ : ConfigSpace E → ℝ)
     tripleJointProb μ ∅ base left right
       (extendDecisionTreeTriple (some t) T base (Finset.univ : Finset E))
 
+/-- For a finite coordinate set `E`, any `μ` and any decision tree `T`, write `m t e` for
+  `Lindeberg.mean μ (fun base => sharedStepIndicator T base t e)`. The sum over the steps
+  `t < Fintype.card E` of `2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) * m t e` is
+  `2 * ∑ e, LindebergTree.revealmentMu μ T e * Lindeberg.cov μ T.evalR (Lindeberg.coord e)`. -/
+private lemma sum_range_two_mul_cov_sharedStep (μ : ConfigSpace E → ℝ) (T : DecisionTree E) :
+    ∑ t ∈ Finset.range (Fintype.card E),
+        2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) *
+          Lindeberg.mean μ (fun base => sharedStepIndicator T base t e) =
+      2 * ∑ e, LindebergTree.revealmentMu μ T e * Lindeberg.cov μ T.evalR (Lindeberg.coord e) := by
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp only [← Finset.mul_sum, sum_mean_sharedStepIndicator_eq_revealmentMu, mul_comm]
+
 lemma tree_osss_of_causal_step_bound
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (T : DecisionTree E)
@@ -5298,35 +3631,10 @@ lemma tree_osss_of_causal_step_bound
     Lindeberg.var μ T.evalR ≤
       ∑ e, LindebergTree.revealmentMu μ T e *
         Lindeberg.cov μ T.evalR (Lindeberg.coord e) := by
-  have hinc : ∀ t < Fintype.card E,
-      causalPairEnergy μ T (t + 1) - causalPairEnergy μ T t ≤
-        2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) *
-          Lindeberg.mean μ (fun base => sharedStepIndicator T base t e) := by
-    intro t ht
-    exact (causalPairEnergy_succ_sub_le_abs μ hpos T t).trans (hStep t ht)
-  have hsum := Finset.sum_le_sum (fun t ht => hinc t (Finset.mem_range.mp ht))
-  have hleft :
-      ∑ t ∈ Finset.range (Fintype.card E),
-          (causalPairEnergy μ T (t + 1) - causalPairEnergy μ T t) =
-        2 * Lindeberg.var μ T.evalR := by
-    rw [Finset.sum_range_sub]
-    rw [causalPairEnergy_zero, causalPairEnergy_card_eq_two_var μ hpos hμ1]
-    ring
-  have hright :
-      ∑ t ∈ Finset.range (Fintype.card E),
-          2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) *
-            Lindeberg.mean μ (fun base => sharedStepIndicator T base t e) =
-        2 * ∑ e, LindebergTree.revealmentMu μ T e *
-          Lindeberg.cov μ T.evalR (Lindeberg.coord e) := by
-    rw [← Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply congrArg (fun x : ℝ => 2 * x)
-    apply Finset.sum_congr rfl
-    intro e _
-    rw [← Finset.mul_sum]
-    rw [sum_mean_sharedStepIndicator_eq_revealmentMu]
-    ring
-  rw [hleft, hright] at hsum
+  have hsum := Finset.sum_le_sum fun t ht =>
+    (causalPairEnergy_succ_sub_le_abs μ hpos T t).trans (hStep t (Finset.mem_range.mp ht))
+  rw [Finset.sum_range_sub, causalPairEnergy_zero, causalPairEnergy_card_eq_two_var μ hpos hμ1,
+    sum_range_two_mul_cov_sharedStep] at hsum
   linarith
 
 lemma tripleJoint_left_energy_eq_causalPairEnergy
@@ -5339,24 +3647,9 @@ lemma tripleJoint_left_energy_eq_causalPairEnergy
           tripleJointProb μ ∅ base left right S =
       causalPairEnergy μ T t := by
   dsimp only
-  unfold causalPairEnergy
-  apply Finset.sum_congr rfl
-  intro base _
-  apply Finset.sum_congr rfl
-  intro left _
-  rw [← Finset.mul_sum]
-  have hm := baseSum_tripleJointProb_right_eq_jointProb
-    μ hpos ∅ base left seed
-      (extendDecisionTreeTriple (some t) T seed (Finset.univ : Finset E)) (by simp)
-  have hm' : ∑ right, tripleJointProb μ ∅ base left right
-      (extendDecisionTreeTriple (some t) T seed (Finset.univ : Finset E)) =
-        jointProb μ ∅ base left
-          (extendDecisionTreeTriple (some t) T seed
-            (Finset.univ : Finset E)).leftOrder := by
-    simpa [baseSum, Agree] using hm
-  rw [hm']
-  rw [extendDecisionTreeTriple_leftOrder]
-  rw [extendDecisionTreeAt_univ_seed_congr t T seed base]
+  refine Finset.sum_congr rfl fun base _ => Finset.sum_congr rfl fun left _ => ?_
+  rw [← Finset.mul_sum, sum_tripleJointProb_right_eq_jointProb μ hpos base left seed,
+    extendDecisionTreeTriple_leftOrder, extendDecisionTreeAt_univ_seed_congr t T seed base]
 
 lemma tripleJoint_right_energy_eq_causalPairEnergy
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -5368,25 +3661,11 @@ lemma tripleJoint_right_energy_eq_causalPairEnergy
           tripleJointProb μ ∅ base left right S =
       causalPairEnergy μ T (t + 1) := by
   dsimp only
-  unfold causalPairEnergy
-  apply Finset.sum_congr rfl
-  intro base _
+  refine Finset.sum_congr rfl fun base _ => ?_
   rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro right _
-  rw [← Finset.mul_sum]
-  have hm := baseSum_tripleJointProb_left_eq_jointProb
-    μ hpos ∅ base right seed
-      (extendDecisionTreeTriple (some t) T seed (Finset.univ : Finset E)) (by simp)
-  have hm' : ∑ left, tripleJointProb μ ∅ base left right
-      (extendDecisionTreeTriple (some t) T seed (Finset.univ : Finset E)) =
-        jointProb μ ∅ base right
-          (extendDecisionTreeTriple (some t) T seed
-            (Finset.univ : Finset E)).rightOrder := by
-    simpa [baseSum, Agree] using hm
-  rw [hm']
-  rw [extendDecisionTreeTriple_rightOrder]
-  rw [extendDecisionTreeAt_univ_seed_congr (t + 1) T seed base]
+  refine Finset.sum_congr rfl fun right _ => ?_
+  rw [← Finset.mul_sum, sum_tripleJointProb_left_eq_jointProb μ hpos base right seed,
+    extendDecisionTreeTriple_rightOrder, extendDecisionTreeAt_univ_seed_congr (t + 1) T seed base]
 
 /-- The triple jump at step `t`: the sum over all triples `(base, left, right)` of
   `|T.evalR right - T.evalR left|` times `tripleJointProb μ ∅ base left right` along the single
@@ -5425,23 +3704,12 @@ lemma causalPairEnergy_sub_le_causalTripleJump
     (T : DecisionTree E) (t : ℕ) (seed : ConfigSpace E) :
     causalPairEnergy μ T (t + 1) - causalPairEnergy μ T t ≤
       causalTripleJump μ T t seed := by
-  rw [← tripleJoint_right_energy_eq_causalPairEnergy μ hpos T t seed]
-  rw [← tripleJoint_left_energy_eq_causalPairEnergy μ hpos T t seed]
-  unfold causalTripleJump
-  simp only
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_le_sum
-  intro base _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_le_sum
-  intro left _
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.sum_le_sum
-  intro right _
-  rw [← sub_mul]
-  exact mul_le_mul_of_nonneg_right
-    (StatMech.OSSS.AdaptiveCausalKernel.evalR_sqdiff_sub_sqdiff_le_abs T base left right)
-    (tripleJointProb_nonneg μ hpos _ base left right)
+  rw [← tripleJoint_right_energy_eq_causalPairEnergy μ hpos T t seed,
+    ← tripleJoint_left_energy_eq_causalPairEnergy μ hpos T t seed]
+  simp only [causalTripleJump, ← Finset.sum_sub_distrib, ← sub_mul]
+  gcongr with base _ left _ right _
+  · exact tripleJointProb_nonneg μ hpos _ base left right
+  · exact evalR_sqdiff_sub_sqdiff_le_abs T base left right
 
 lemma two_var_le_sum_causalTripleJump
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -5468,28 +3736,9 @@ lemma adaptive_tree_osss_of_causalTripleJump_le
     Lindeberg.var μ T.evalR ≤
       ∑ e, LindebergTree.revealmentMu μ T e *
         Lindeberg.cov μ T.evalR (Lindeberg.coord e) := by
-  have htel := two_var_le_sum_causalTripleJump μ hpos hμ1 T seed
-  have hsteps :
-      (∑ t ∈ Finset.range (Fintype.card E), causalTripleJump μ T t seed) ≤
-        ∑ t ∈ Finset.range (Fintype.card E),
-          2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) *
-            Lindeberg.mean μ (fun base => sharedStepIndicator T base t e) :=
-    Finset.sum_le_sum fun t ht => hjump t (Finset.mem_range.mp ht)
-  have hmain := htel.trans hsteps
-  have hreorder :
-      (∑ t ∈ Finset.range (Fintype.card E),
-          2 * ∑ e, Lindeberg.cov μ T.evalR (Lindeberg.coord e) *
-            Lindeberg.mean μ (fun base => sharedStepIndicator T base t e)) =
-        2 * ∑ e, LindebergTree.revealmentMu μ T e *
-          Lindeberg.cov μ T.evalR (Lindeberg.coord e) := by
-    rw [← Finset.mul_sum, Finset.sum_comm]
-    apply congrArg (fun z : ℝ => 2 * z)
-    apply Finset.sum_congr rfl
-    intro e _
-    rw [← Finset.mul_sum]
-    rw [sum_mean_sharedStepIndicator_eq_revealmentMu]
-    ring
-  rw [hreorder] at hmain
+  have hsum := (two_var_le_sum_causalTripleJump μ hpos hμ1 T seed).trans
+    (Finset.sum_le_sum fun t ht => hjump t (Finset.mem_range.mp ht))
+  rw [sum_range_two_mul_cov_sharedStep] at hsum
   linarith
 
 lemma targetProb_empty_eq_mass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -5680,19 +3929,9 @@ lemma pairedCube_causal_integral_eq_atom_sum (mu : ConfigSpace E → ℝ)
     ⟨by rw [pairedCube, Measure.pi_univ]; simp⟩
   rw [integral_eq_sum_fibre (pairedCube (Fintype.card E))
     (pairedCausalOutputs mu S base) (measurable_pairedCausalOutputs mu S base)
-    (fun y => if y.1 = base then g y.2.1 y.2.2 else 0)]
-  rw [Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single base]
-  · simp only [ite_eq_left]
-    rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro left _
-    apply Finset.sum_congr rfl
-    intro right _
-    rw [pairedCausalOutputs_fibre]
-  · intro b _ hne
-    simp [hne]
-  · simp
+    (fun y => if y.1 = base then g y.2.1 y.2.2 else 0), Fintype.sum_prod_type,
+    Finset.sum_eq_single base (fun b _ hne => by simp [hne]) (by simp), Fintype.sum_prod_type]
+  simp only [ite_true, pairedCausalOutputs_fibre]
 
 lemma pairedCube_causal_integral_eq_tripleJointProb
     (mu : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < mu ω)
@@ -5721,19 +3960,9 @@ lemma tripleCube_causal_integral_eq_atom_sum (μ : ConfigSpace E → ℝ)
     ⟨by rw [tripleCube, Measure.pi_univ]; simp⟩
   rw [integral_eq_sum_fibre (tripleCube (Fintype.card E))
     (tripleCausalOutputs μ S base) (measurable_tripleCausalOutputs μ S base)
-    (fun y => if y.1 = base then g y.2.1 y.2.2 else 0)]
-  rw [Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single base]
-  · simp only [ite_eq_left]
-    rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro left _
-    apply Finset.sum_congr rfl
-    intro right _
-    rw [tripleCausalOutputs_fibre]
-  · intro b _ hne
-    simp [hne]
-  · simp
+    (fun y => if y.1 = base then g y.2.1 y.2.2 else 0), Fintype.sum_prod_type,
+    Finset.sum_eq_single base (fun b _ hne => by simp [hne]) (by simp), Fintype.sum_prod_type]
+  simp only [ite_true, tripleCausalOutputs_fibre]
 
 lemma tripleCube_causal_integral_eq_crossTripleJointProb
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -5765,16 +3994,7 @@ lemma pairedCube_causal_integral_pullback (mu : ConfigSpace E → ℝ)
               (causalMixLabels S.rightOrder base p.1 p.2)) else 0)
       ∂((GrandCoupling.Vcube (Fintype.card E)).prod
         (GrandCoupling.Vcube (Fintype.card E))) := by
-  have hmp := pairedCube_measurePreserving (Fintype.card E)
-  rw [← hmp.integral_comp' (fun p =>
-    if codeMap mu (realizedEquiv S.leftOrder base :
-        Fin (Fintype.card E) → E) p.1 = base then
-      g (codeMap mu (realizedEquiv S.leftOrder base :
-          Fin (Fintype.card E) → E)
-            (causalMixLabels S.leftOrder base p.1 p.2))
-        (codeMap mu (realizedEquiv S.leftOrder base :
-          Fin (Fintype.card E) → E)
-            (causalMixLabels S.rightOrder base p.1 p.2)) else 0)]
+  rw [← pairedCube_integral_equiv]
   rfl
 
 lemma tripleCube_causal_integral_pullback (μ : ConfigSpace E → ℝ)
@@ -5795,19 +4015,8 @@ lemma tripleCube_causal_integral_pullback (μ : ConfigSpace E → ℝ)
       ∂(((GrandCoupling.Vcube (Fintype.card E)).prod
         (GrandCoupling.Vcube (Fintype.card E))).prod
           (GrandCoupling.Vcube (Fintype.card E))) := by
-  let G := fun q : ((Fin (Fintype.card E) → ℝ) ×
-      (Fin (Fintype.card E) → ℝ)) × (Fin (Fintype.card E) → ℝ) =>
-    if codeMap μ (realizedEquiv S.leftOrder base :
-        Fin (Fintype.card E) → E) q.1.1 = base then
-      g (codeMap μ (realizedEquiv S.leftOrder base :
-          Fin (Fintype.card E) → E)
-            (causalMixLabels S.leftOrder base q.1.1 q.1.2))
-        (codeMap μ (realizedEquiv S.leftOrder base :
-          Fin (Fintype.card E) → E)
-            (causalMixLabels S.rightOrder base q.1.1 q.2)) else 0
-  change (∫ z, G (tripleCubeEquiv (Fintype.card E) z)
-      ∂(tripleCube (Fintype.card E))) = _
-  exact tripleCube_integral_equiv (Fintype.card E) G
+  rw [← tripleCube_integral_equiv]
+  rfl
 
 lemma tripleCube_conditional_product {n : ℕ}
     (A : (Fin n → ℝ) → ℝ)
@@ -6077,13 +4286,7 @@ lemma decisionTree_flip_atom_step_le
         (T.evalR left * Lindeberg.coord e right +
           T.evalR right * Lindeberg.coord e left) *
             tripleJointProb mu ∅ base left right S) := by
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro left _
-    rw [← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro right _
-    ring
+    simp only [← Finset.sum_sub_distrib, ← sub_mul, sub_sub]
   rw [hsplitCommon]
   have hcrossSum :
       (∑ left, ∑ right,
