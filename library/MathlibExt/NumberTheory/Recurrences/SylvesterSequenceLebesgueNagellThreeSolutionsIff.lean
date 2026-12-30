@@ -61,13 +61,9 @@ private lemma prod3_mod {n k x q : ℕ} (hk : k ≤ n) (hx : 3 * x ≡ 1 [MOD q]
     exact (hx.add_left _).mul (ih (by omega))
 
 private lemma inv_mod_three {q : ℕ} (hq : ¬3 ∣ q) : ∃ x : ℕ, 3 * x ≡ 1 [MOD q] := by
-  rcases (by omega : q % 3 = 1 ∨ q % 3 = 2) with h | h
-  · refine ⟨(2 * q + 1) / 3, ?_⟩
-    rw [show 3 * ((2 * q + 1) / 3) = q * 2 + 1 by omega]
-    exact Nat.ModEq.modulus_mul_add
-  · refine ⟨(q + 1) / 3, ?_⟩
-    rw [show 3 * ((q + 1) / 3) = q * 1 + 1 by omega]
-    exact Nat.ModEq.modulus_mul_add
+  refine ⟨((3 : ZMod q)⁻¹).val, (ZMod.natCast_eq_natCast_iff _ _ _).mp ?_⟩
+  rw [Nat.cast_mul, Nat.cast_one]
+  exact ZMod.mul_val_inv (prime_three.coprime_iff_not_dvd.mpr hq)
 
 private lemma inv_residue {q x : ℕ} (hq : 1 < q) (hx : 3 * x ≡ 1 [MOD q]) :
     q + 1 ≤ 3 * (x % q) ∧ 3 * (x % q) ≤ 2 * q + 1 := by
@@ -1067,23 +1063,10 @@ private lemma thue_sector {u v : ℤ} (h : u ^ 3 - 3 * u * v ^ 2 + v ^ 3 = 1)
     (hu : |u| ≤ |v|) (hv : |u - v| ≤ |v|) :
     (u = 0 ∧ v = 1) ∨ (u = -1 ∧ v = -1) ∨ (u = 1 ∧ v = 3) := by
   obtain ⟨hu₁, hu₂⟩ := abs_le.mp hu
-  obtain ⟨hv₁, hv₂⟩ := abs_le.mp hv
-  have hv0 : v ≠ 0 := by
-    intro he; subst v; rw [abs_zero] at hu₁ hu₂
-    norm_num [show u = 0 by omega] at h
   have sec : 4 * |v| ≤ |5 * v - u| ∧ 2 * |3 * u - v| ≤ |5 * v - u| := by
-    rcases lt_or_gt_of_ne hv0 with h' | h'
-    · rw [abs_of_neg h'] at *
-      rw [abs_of_neg (show 5 * v - u < 0 by omega)]
-      rcases le_total 0 (3 * u - v) with hh | hh
-      · rw [abs_of_nonneg hh]; omega
-      · rw [abs_of_nonpos hh]; omega
-    · rw [abs_of_pos h'] at *
-      rw [abs_of_pos (show 0 < 5 * v - u by omega)]
-      rcases le_total 0 (3 * u - v) with hh | hh
-      · rw [abs_of_nonneg hh]; omega
-      · rw [abs_of_nonpos hh]; omega
-  obtain ⟨h₁,h₂⟩ := sec
+    simp only [abs_eq_max_neg] at hu hv ⊢
+    omega
+  obtain ⟨h₁, h₂⟩ := sec
   by_cases h10 : 10 ≤ |5 * v - u|
   · have hxy : H (5 * v - u) (3 * u - v) = 2744 := by
       unfold H; linear_combination 2744 * h
@@ -1140,8 +1123,8 @@ private def om : E := ⟨0, 1⟩
 
 private lemma om_cube : om ^ 3 = 1 := by decide
 
-private lemma om_pow_mod (n : ℕ) : om ^ n = om ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, om_cube, one_pow, one_mul]
+private lemma om_pow_mod (n : ℕ) : om ^ n = om ^ (n % 3) :=
+  pow_eq_pow_mod n om_cube
 
 private lemma mk_one_eq (c : ℤ) : (⟨c, 1⟩ : E) = (c : E) + om := by
   ext <;> simp [om]
@@ -1150,10 +1133,7 @@ private lemma im_intCast_mul (r : ℤ) (z : E) : ((r : E) * z).im = r * z.im := 
   simp [QuadraticAlgebra.im_mul]
 
 /-- The second coordinate, as an additive map. -/
-private def imHom : E →+ ℤ where
-  toFun z := z.im
-  map_zero' := QuadraticAlgebra.im_zero
-  map_add' := QuadraticAlgebra.im_add
+private def imHom : E →+ ℤ := (QuadraticAlgebra.imₗ (-1 : ℤ) (-1)).toAddMonoidHom
 
 private lemma im_dvd_im_pow (g : E) (k : ℕ) : g.im ∣ (g ^ k).im := by
   induction k with
@@ -1291,27 +1271,26 @@ private lemma two_pow_dvd_of_dvd_mul {s k X : ℕ} (hk : 3 ≤ k) (h : 2 ^ s ∣
     (Nat.mul_ne_zero (by omega) (by omega))
   have hjk : 2 ^ j ≤ k := by
     have hdvd : 2 ^ j ∣ k * (k - 1) := ⟨o, hjo⟩
-    rcases Nat.even_or_odd k with hke | hko
-    · have hodd : Odd (k - 1) := by
-        obtain ⟨r, hr⟩ := hke; exact ⟨r - 1, by omega⟩
-      have hc : Nat.Coprime (2 ^ j) (k - 1) := (Nat.coprime_two_left.mpr hodd).pow_left j
-      exact Nat.le_of_dvd (by omega) (hc.dvd_of_dvd_mul_right hdvd)
-    · have hc : Nat.Coprime (2 ^ j) k := (Nat.coprime_two_left.mpr hko).pow_left j
-      exact (Nat.le_of_dvd (by omega) (hc.dvd_of_dvd_mul_left hdvd)).trans (by omega)
+    have hp := Nat.prime_two.prime
+    by_cases he : 2 ∣ k
+    · exact Nat.le_of_dvd (by omega) (hp.pow_dvd_of_dvd_mul_right j (by omega) hdvd)
+    · exact (Nat.le_of_dvd (by omega) (hp.pow_dvd_of_dvd_mul_left j he hdvd)).trans (by omega)
   have hj : j ≤ k - 2 := by
-    by_contra hcon
-    have h1 : 2 ^ (k - 1) ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : k - 2 < 2 ^ (k - 2) := Nat.lt_two_pow_self
-    have h3 : 2 ^ (k - 1) = 2 * 2 ^ (k - 2) := by
-      rw [← pow_succ']; congr 1; omega
+    apply Nat.le_of_lt_succ
+    apply (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp
+    rw [pow_succ]
+    have : k - 2 < 2 ^ (k - 2) := Nat.lt_two_pow_self
     omega
-  rw [hjo, mul_assoc] at h
-  have hco : Nat.Coprime (2 ^ s) o := (Nat.coprime_two_left.mpr ho).pow_left s
-  have h' : 2 ^ s ∣ 2 ^ j * X := by
-    have : 2 ^ s ∣ o * (2 ^ j * X) := by
-      rw [show o * (2 ^ j * X) = 2 ^ j * (o * X) by ring]; exact h
-    exact hco.dvd_of_dvd_mul_left this
-  exact h'.trans (by rw [mul_comm]; exact mul_dvd_mul_left X (pow_dvd_pow 2 hj))
+  rw [hjo, mul_right_comm] at h
+  have hco := (Nat.coprime_two_left.mpr ho).pow_left s
+  rw [mul_comm X]
+  exact (hco.dvd_of_dvd_mul_right h).trans (mul_dvd_mul_right (pow_dvd_pow 2 hj) X)
+
+/-- A prime `p ≥ 5` is odd and has residue `1` or `2` modulo `3`. -/
+private lemma prime_residues {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
+    Odd p ∧ (p % 3 = 1 ∨ p % 3 = 2) := by
+  have : ¬3 ∣ p := mt (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp (by omega)
+  exact ⟨hp.odd_of_ne_two (by omega), by omega⟩
 
 /-- For even `c ≠ 0` and a prime `p ≥ 5`, the second coordinate of `(c + ω)ᵖ` differs from
 that of `ωᵖ`. -/
@@ -1325,10 +1304,7 @@ private lemma im_pow_ne_of_even {c : ℤ} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
     rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one] at h
     norm_num at h
     linarith
-  have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h3 : p % 3 ≠ 0 := by
-    intro h0
-    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h1 | h1 <;> omega
+  obtain ⟨hodd, h3⟩ := prime_residues hp hp5
   obtain ⟨c₁, rfl⟩ := hc
   have hcc : c₁ + c₁ = 2 * c₁ := by ring
   rw [hcc] at h' hT hc0
@@ -1339,7 +1315,7 @@ private lemma im_pow_ne_of_even {c : ℤ} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
     refine Finset.dvd_sum fun k hk => ?_
     have hk3 : 3 ≤ k := (Finset.mem_Ico.mp hk).1
     exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (pow_dvd_pow _ (by omega)) _) _
-  rcases (by omega : p % 3 = 1 ∨ p % 3 = 2) with hp3 | hp3
+  rcases h3 with hp3 | hp3
   · -- The linear term vanishes and the quadratic term dominates `2`-adically.
     rw [(im_om_pow_of_mod).1 (by omega), (im_om_pow_of_mod).2.2 (by omega)] at h'
     obtain ⟨s, q, hq, hpq⟩ := Nat.exists_eq_two_pow_mul_odd (n := p - 1) (by omega)
@@ -1364,20 +1340,15 @@ private lemma im_pow_ne_of_even {c : ℤ} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
       exact mul_dvd_mul hX (dvd_mul_right _ _)
     obtain ⟨W, hW⟩ := tail
     have h2 : (2 * (p.choose 2 : ℤ)) = p * (p - 1) := by
-      obtain ⟨n, rfl⟩ : ∃ n, p = n + 2 := ⟨p - 2, by omega⟩
-      have h := choose_two_step n 0
-      simp only [Nat.choose_zero_right, mul_one, zero_add] at h
-      have h' : ((2 * 1 * (n + 2).choose 2 : ℕ) : ℤ) = ((n + 2) * (n + 1) : ℕ) := by rw [h]
-      push_cast at h' ⊢
-      linear_combination h'
+      have h := Nat.descFactorial_eq_factorial_mul_choose p 2
+      rw [Nat.descFactorial_succ, Nat.descFactorial_one, Nat.factorial_two, mul_comm] at h
+      simpa [Nat.cast_sub (show 1 ≤ p by omega)] using congrArg (Nat.cast (R := ℤ)) h.symm
     have hsq : ((2 * c₁) ^ 2 : ℤ) ≠ 0 := pow_ne_zero _ hc0
     have hC : (p.choose 2 : ℤ) = 2 ^ s * W := by
       apply mul_right_cancel₀ hsq
       linear_combination -h' + hW
     have hpq' : (p : ℤ) - 1 = 2 ^ s * q := by
-      have : ((p - 1 : ℕ) : ℤ) = ((2 ^ s * q : ℕ) : ℤ) := by rw [hpq]
-      push_cast [Nat.cast_sub (by omega : 1 ≤ p)] at this
-      exact this
+      simpa [Nat.cast_sub (show 1 ≤ p by omega)] using congrArg (Nat.cast (R := ℤ)) hpq
     have hWq : 2 * W = p * q := by
       apply mul_left_cancel₀ (pow_ne_zero s (by norm_num : (2 : ℤ) ≠ 0))
       linear_combination (-2) * hC + h2 + (p : ℤ) * hpq'
@@ -1402,12 +1373,9 @@ private lemma im_pow_one_sub (c : ℤ) {p : ℕ} (hp : Odd p) :
 /-- For a prime `p ≥ 5`, the second coordinate of `(c + ω)ᵖ` is `±1` only for `c = 0, 1`. -/
 private lemma im_pow_eq_unit {c : ℤ} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : ((⟨c, 1⟩ : E) ^ p).im = 1 ∨ ((⟨c, 1⟩ : E) ^ p).im = -1) : c = 0 ∨ c = 1 := by
-  have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h3 : p % 3 ≠ 0 := by
-    intro h0
-    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h1 | h1 <;> omega
+  obtain ⟨hodd, h3⟩ := prime_residues hp hp5
   have hom : (om ^ p).im = 1 ∨ (om ^ p).im = -1 := by
-    rcases (by omega : p % 3 = 1 ∨ p % 3 = 2) with h1 | h1
+    rcases h3 with h1 | h1
     · exact Or.inl ((im_om_pow_of_mod).2.1 h1)
     · exact Or.inr ((im_om_pow_of_mod).2.2 h1)
   have heq : ((⟨c, 1⟩ : E) ^ p).im = (om ^ p).im := by
@@ -1430,18 +1398,14 @@ private theorem prime_case {a Y : ℤ} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (h : a ^ 2 - a + 1 = Y ^ p) : a = 0 ∨ a = 1 := by
   obtain ⟨u, g, hg⟩ := exists_unit_mul_pow (by omega : 2 ≤ p) h
   have h6 := unit_pow_six u
-  have h2 : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
-  have h3 : p % 3 ≠ 0 := by
-    intro h0
-    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h1 | h1 <;> omega
-  -- Every unit is a `p`-th power, since `p` is prime to `6`.
+  -- Raising a unit to the `p`-th power twice fixes it, since `p² ≡ 1` modulo `6`.
   obtain ⟨v, hv⟩ : ∃ v : E, v ^ p = u := by
-    rcases (by omega : p % 6 = 1 ∨ p % 6 = 5) with h1 | h1
-    · refine ⟨u, ?_⟩
-      rw [← Nat.div_add_mod p 6, h1, pow_add, pow_mul, h6, one_pow, one_mul, pow_one]
-    · refine ⟨(u : E) ^ 5, ?_⟩
-      rw [← pow_mul, show 5 * p = 6 * (5 * (p / 6) + 4) + 1 by omega, pow_add, pow_mul, h6,
-        one_pow, one_mul, pow_one]
+    obtain ⟨hodd, h3⟩ := prime_residues hp hp5
+    have h2 := Nat.odd_iff.mp hodd
+    have hpp : p * p % 6 = 1 := by
+      rw [Nat.mul_mod]
+      rcases (by omega : p % 6 = 1 ∨ p % 6 = 5) with h | h <;> rw [h]
+    exact ⟨(u : E) ^ p, by rw [← pow_mul, pow_eq_pow_mod _ h6, hpp, pow_one]⟩
   have hγ : (v * g) ^ p = ⟨a, 1⟩ := by rw [mul_pow, hv, hg]
   have hdvd : (v * g).im ∣ 1 := by
     have := im_dvd_im_pow (v * g) p
@@ -1475,6 +1439,13 @@ private lemma mk_mul_mk' (x y A B : ℤ) :
     (⟨x, y⟩ * ⟨A, B⟩ : E) = ⟨x * A - y * B, x * B + y * A - y * B⟩ := by
   ext <;> simp <;> ring
 
+/-- If `u³ - 3uv² + v³ = 1` and `b = 3uv(u - v)`, then `b` is `0` or `-18`. -/
+private lemma thue_im (u v b : ℤ) (h : u ^ 3 - 3 * u * v ^ 2 + v ^ 3 = 1)
+    (hb : b = 3 * u * v * (u - v)) : b = 0 ∨ b = -18 := by
+  rw [hb]
+  rcases thue h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    norm_num
+
 /-- The cube case: `a² - a + 1 = Y³`. -/
 private theorem cube_case {a Y : ℤ} (h : a ^ 2 - a + 1 = Y ^ 3) :
     a = 0 ∨ a = 1 ∨ a = -18 ∨ a = 19 := by
@@ -1484,30 +1455,16 @@ private theorem cube_case {a Y : ℤ} (h : a ^ 2 - a + 1 = Y ^ 3) :
   rw [hu, hgd, cube_mk, mk_mul_mk', QuadraticAlgebra.mk.injEq] at hg
   obtain ⟨hre, him⟩ := hg
   rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exfalso
-    have : (3 : ℤ) ∣ 1 := ⟨s * t * (s - t), by linear_combination -him⟩
+  · ring_nf at him; omega
+  · ring_nf at him; omega
+  · have := thue_im t s a (by linear_combination him) (by linear_combination -hre)
     omega
-  · exfalso
-    have : (3 : ℤ) ∣ 1 := ⟨-(s * t * (s - t)), by linear_combination -him⟩
+  · have := thue_im (-t) (-s) a (by linear_combination him) (by linear_combination -hre)
     omega
-  · obtain ⟨U, V, hU, hV, hth⟩ : ∃ U V : ℤ, t = U ∧ s = V ∧ U ^ 3 - 3 * U * V ^ 2 + V ^ 3 = 1 :=
-      ⟨t, s, rfl, rfl, by linear_combination him⟩
-    rcases thue hth with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ <;> subst hU hV <;> norm_num at hre <;> omega
-  · obtain ⟨U, V, hU, hV, hth⟩ : ∃ U V : ℤ, t = -U ∧ s = -V ∧
-        U ^ 3 - 3 * U * V ^ 2 + V ^ 3 = 1 :=
-      ⟨-t, -s, by ring, by ring, by linear_combination him⟩
-    rcases thue hth with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ <;> subst hU hV <;> norm_num at hre <;> omega
-  · obtain ⟨U, V, hU, hV, hth⟩ : ∃ U V : ℤ, s = U ∧ t = V ∧ U ^ 3 - 3 * U * V ^ 2 + V ^ 3 = 1 :=
-      ⟨s, t, rfl, rfl, by linear_combination him⟩
-    rcases thue hth with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ <;> subst hU hV <;> norm_num at hre <;> omega
-  · obtain ⟨U, V, hU, hV, hth⟩ : ∃ U V : ℤ, s = -U ∧ t = -V ∧
-        U ^ 3 - 3 * U * V ^ 2 + V ^ 3 = 1 :=
-      ⟨-s, -t, by ring, by ring, by linear_combination him⟩
-    rcases thue hth with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ <;> subst hU hV <;> norm_num at hre <;> omega
+  · have := thue_im s t (1 - a) (by linear_combination him) (by linear_combination hre - him)
+    omega
+  · have := thue_im (-s) (-t) (1 - a) (by linear_combination him) (by linear_combination hre - him)
+    omega
 
 /-- The square case: `a² - a + 1 = Y²`. -/
 private theorem square_case {a Y : ℤ} (h : a ^ 2 - a + 1 = Y ^ 2) : a = 0 ∨ a = 1 := by
