@@ -26,9 +26,10 @@ At $\lambda=1$ the prediction $\Phi r^*$ is exactly $\Pi J^*$.
 
 ## Expansion
 
-The value-space fixed point and its unique feature coordinates are distinct steps.
-The displacement to estimate for the error bound is that of the true value, not
-that of an arbitrary iterate.
+The steps of the proof have pages, listed below: the fixed point in value space comes
+from Banach's theorem for the projected λ-return, its feature coordinates are unique as
+the columns of $\Phi$ are independent, and the error bound estimates the displacement
+of the true value $J^*$. No further steps need pages.
 
 ## Depends on
 
@@ -39,6 +40,7 @@ that of an arbitrary iterate.
 
 - [The λ-return fixes the discounted value](lambda-return-resolvent.md)
 - [Contraction of the projected λ-return](projected-lambda-return-contraction.md)
+- A finite-dimensional real normed space is complete (Mathlib, `FiniteDimensional.completeSpace`), here $\mathbb R^S$ with the norm $\|\cdot\|_D$, for Banach's theorem
 - [Banach's fixed-point theorem: existence](../../../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-is-fixed-pt.md)
 - [Banach's fixed-point theorem: uniqueness](../../../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-unique.md)
 - [Distance to a fixed point from one displacement](../../../../../../Analysis/fixed-point-theory/banach-contraction-principle/distance-to-a-fixed-point-from-one-displacement.md)
