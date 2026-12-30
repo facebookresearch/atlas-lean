@@ -47,6 +47,10 @@
 - [Regev's LWE public-key cryptosystem](regev-lwe-cryptosystem.md)
 - [Decryption error of Regev's cryptosystem](regev-decryption-error.md)
 - [Regev's parameters make decryption errors negligible](regev-parameters-negligible-decryption-error.md)
+- [Telling encryptions of 0 from uniform pairs suffices](telling-encryptions-of-zero-from-uniform-pairs-suffices.md)
+- [A bounded function with a large mean is often large](a-bounded-function-with-a-large-mean-is-often-large.md)
+- [Random subset sums of uniform group elements are nearly uniform](random-subset-sums-are-nearly-uniform.md)
+- [Encryptions of 0 under a uniform public key are nearly uniform](encryptions-of-zero-under-a-uniform-key-are-nearly-uniform.md)
 - [Semantic security of Regev's cryptosystem from learning with errors](regev-semantic-security.md)
 
 ## Key-indexed trapdoor functions
