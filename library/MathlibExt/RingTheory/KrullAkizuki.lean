@@ -38,6 +38,9 @@ public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 public import Mathlib.RingTheory.Finiteness.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.Algebra.Module.FinitePresentation
+import Mathlib.RingTheory.Localization.Finiteness
+import MathlibExt.RingTheory.Length.FiniteColength
+import MathlibExt.RingTheory.Length.PrincipalAnnihilator
 
 /-!
 # The Krull–Akizuki theorem
@@ -45,9 +48,9 @@ public import Mathlib.Algebra.Module.FinitePresentation
 Let `A` be a Noetherian domain of Krull dimension at most one, `K` its
 fraction field, and `L` a finite extension of `K`. Then every
 `A`-subalgebra `B` of `L` is Noetherian of Krull dimension at most one,
-and every nonzero quotient `B ⧸ J` has finite length as an `A`-module.
-The proof bounds lengths of quotients of finite modules by powers of a
-nonzero element, using the Artinianity of `A ⧸ (d)`.
+and `B ⧸ J` has finite length as an `A`-module for every nonzero ideal `J` of `B`.
+The proof compares the lengths of `M ⧸ a • M` and `E ⧸ a • E` for a finitely generated
+`A`-submodule `M` of `B`, a submodule `E` of finite colength in `M`, and a nonzero `a : A`.
 -/
 
 @[expose] public section
@@ -68,164 +71,9 @@ private theorem smul_mem_smulRange {A : Type*} [CommRing A] (a : A) {M : Type*} 
     [Module A M] (x : M) : a • x ∈ smulRange a M :=
   (mem_smulRange_iff (a := a) (a • x)).mpr ⟨x, rfl⟩
 
-private theorem le_of_forall_mul_le {x y c : ℕ∞} (hy : y ≠ ⊤) (hc : c ≠ ⊤)
-    (h : ∀ k : ℕ, (k : ℕ∞) * x ≤ (k : ℕ∞) * y + c) : x ≤ y := by
-  have hx : x ≠ ⊤ := by
-    intro hx
-    have h1 := h 1
-    rw [hx, Nat.cast_one, one_mul, one_mul] at h1
-    exact (WithTop.add_lt_top.mpr ⟨lt_top_iff_ne_top.mpr hy, lt_top_iff_ne_top.mpr hc⟩).ne
-      (top_le_iff.mp h1)
-  lift x to ℕ using hx
-  lift y to ℕ using hy
-  lift c to ℕ using hc
-  by_contra hxy
-  have hxy' : y + 1 ≤ x := by
-    have : ¬ (x ≤ y) := fun h' => hxy (by exact_mod_cast h')
-    omega
-  have h2 := h (c + 1)
-  have h3 : ((c + 1 : ℕ) : ℕ∞) * (x : ℕ∞) ≤ ((c + 1 : ℕ) : ℕ∞) * (y : ℕ∞) + (c : ℕ∞) := h2
-  have h4 : (c + 1) * x ≤ (c + 1) * y + c := by exact_mod_cast h3
-  have h5 : (c + 1) * (y + 1) ≤ (c + 1) * x := Nat.mul_le_mul_left _ hxy'
-  nlinarith
-
-section Domain
-
-variable {A : Type*} [CommRing A] [IsDomain A] [IsNoetherianRing A] [Ring.KrullDimLE 1 A]
-
-private theorem isArtinianRing_quotient_span_singleton {d : A} (hd : d ≠ 0) :
-    IsArtinianRing (A ⧸ Ideal.span {d}) := by
-  rw [isArtinianRing_iff_isNoetherianRing_krullDimLE_zero]
-  refine ⟨inferInstance, ?_⟩
-  rw [Ring.krullDimLE_zero_iff]
-  intro P hP
-  set Q : Ideal A := P.comap (Ideal.Quotient.mk (Ideal.span {d})) with hQdef
-  have hQ : Q.IsPrime := Ideal.comap_isPrime _ _
-  have hdQ : d ∈ Q := by
-    have h0 : (Ideal.Quotient.mk (Ideal.span {d})) d = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton d))
-    rw [hQdef, Ideal.mem_comap, h0]
-    exact P.zero_mem
-  have hQne : Q ≠ ⊥ := by
-    intro h
-    rw [h] at hdQ
-    exact hd ((Submodule.mem_bot A).mp hdQ)
-  have hQmax : Q.IsMaximal := hQ.isMaximal_of_ne_bot hQne
-  have hPQ : P = Q.map (Ideal.Quotient.mk (Ideal.span {d})) := by
-    rw [hQdef, Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective]
-  rcases Ideal.map_eq_top_or_isMaximal_of_surjective (Ideal.Quotient.mk (Ideal.span {d}))
-      Ideal.Quotient.mk_surjective hQmax with h | h
-  · exact absurd (hPQ ▸ h) hP.ne_top
-  · exact hPQ ▸ h
-
-private theorem length_ne_top_of_isTorsionBy {M : Type*} [AddCommGroup M] [Module A M]
-    [Module.Finite A M] {d : A} (hd : d ≠ 0) (hM : ∀ m : M, d • m = 0) :
-    Module.length A M ≠ ⊤ := by
-  have hI : Module.IsTorsionBySet A M (Ideal.span {d} : Set A) := by
-    rw [Module.isTorsionBySet_span_singleton_iff]
-    intro m
-    exact hM m
-  letI : Module (A ⧸ Ideal.span {d}) M := hI.module
-  haveI : IsScalarTower A (A ⧸ Ideal.span {d}) M :=
-    hI.isScalarTower (S := A)
-  haveI := isArtinianRing_quotient_span_singleton hd
-  haveI : Module.Finite (A ⧸ Ideal.span {d}) M := Module.Finite.of_restrictScalars_finite A _ _
-  haveI : IsArtinian (A ⧸ Ideal.span {d}) M := inferInstance
-  haveI : IsNoetherian (A ⧸ Ideal.span {d}) M := inferInstance
-  rw [Module.length_eq_of_surjective (S := A) (R := A ⧸ Ideal.span {d})
-    Ideal.Quotient.mk_surjective]
-  exact Module.length_ne_top
-
-end Domain
-
 section Filtration
 
 variable {A : Type*} [CommRing A]
-
-private theorem pow_smul_injective {M : Type*} [AddCommGroup M] [Module A M] {a : A}
-    (hinj : ∀ m : M, a • m = 0 → m = 0) (k : ℕ) (m : M) (h : a ^ k • m = 0) : m = 0 := by
-  induction k generalizing m with
-  | zero => simpa using h
-  | succ k ih =>
-      rw [pow_succ, mul_smul] at h
-      exact hinj m (ih (a • m) h)
-
-private theorem smulRange_pow_succ_le {M : Type*} [AddCommGroup M] [Module A M] (a : A) (k : ℕ) :
-    smulRange (a ^ (k + 1)) M ≤ smulRange (a ^ k) M := by
-  rintro x hx
-  obtain ⟨y, rfl⟩ := (mem_smulRange_iff x).mp hx
-  exact (mem_smulRange_iff _).mpr ⟨a • y, by rw [pow_succ, mul_smul]⟩
-
-private theorem length_quot_pow {M : Type*} [AddCommGroup M] [Module A M] (a : A)
-    (hinj : ∀ m : M, a • m = 0 → m = 0) (k : ℕ) :
-    Module.length A (M ⧸ smulRange (a ^ k) M) = k * Module.length A (M ⧸ smulRange a M) := by
-  induction k with
-  | zero =>
-      have htop : smulRange ((a : A) ^ 0) M = ⊤ := by
-        rw [eq_top_iff]
-        rintro x -
-        exact (mem_smulRange_iff x).mpr ⟨x, by simp⟩
-      rw [htop, Nat.cast_zero, zero_mul]
-      exact Module.length_eq_zero
-  | succ k ih =>
-      set q1 : Submodule A M := smulRange a M
-      set qk : Submodule A M := smulRange (a ^ k) M
-      set qk1 : Submodule A M := smulRange (a ^ (k + 1)) M
-      have hf_wd : q1 ≤ LinearMap.ker (qk1.mkQ ∘ₗ DistribSMul.toLinearMap A M (a ^ k)) := by
-        rintro x hx
-        obtain ⟨y, rfl⟩ := (mem_smulRange_iff x).mp hx
-        rw [LinearMap.mem_ker, LinearMap.comp_apply, DistribSMul.toLinearMap_apply,
-          Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact (mem_smulRange_iff _).mpr ⟨y, by rw [← mul_smul, ← pow_succ]⟩
-      set f : (M ⧸ q1) →ₗ[A] (M ⧸ qk1) :=
-        q1.liftQ (qk1.mkQ ∘ₗ DistribSMul.toLinearMap A M (a ^ k)) hf_wd
-      have hf_apply : ∀ m : M, f (Submodule.Quotient.mk m) = Submodule.Quotient.mk (a ^ k • m) := by
-        intro m
-        rfl
-      have hg_wd : qk1 ≤ qk.comap (LinearMap.id : M →ₗ[A] M) := by
-        rw [Submodule.comap_id]
-        exact smulRange_pow_succ_le a k
-      set g : (M ⧸ qk1) →ₗ[A] (M ⧸ qk) := qk1.mapQ qk LinearMap.id hg_wd
-      have hg_apply : ∀ m : M, g (Submodule.Quotient.mk m) = Submodule.Quotient.mk m := by
-        intro m
-        rfl
-      have hf_inj : Function.Injective f := by
-        rw [← LinearMap.ker_eq_bot, eq_bot_iff]
-        intro x hx
-        induction x using Submodule.Quotient.induction_on with
-        | H m =>
-          rw [LinearMap.mem_ker, hf_apply, Submodule.Quotient.mk_eq_zero] at hx
-          obtain ⟨y, hy⟩ := (mem_smulRange_iff _).mp hx
-          rw [Submodule.mem_bot, Submodule.Quotient.mk_eq_zero]
-          have h0 : a ^ k • (m - a • y) = 0 := by
-            rw [smul_sub, ← hy, ← mul_smul, ← pow_succ, sub_self]
-          have := pow_smul_injective hinj k _ h0
-          rw [sub_eq_zero] at this
-          rw [this]
-          exact smul_mem_smulRange a y
-      have hg_surj : Function.Surjective g := by
-        intro x
-        induction x using Submodule.Quotient.induction_on with
-        | H m => exact ⟨Submodule.Quotient.mk m, hg_apply m⟩
-      have hexact : Function.Exact f g := by
-        intro x
-        induction x using Submodule.Quotient.induction_on with
-        | H m =>
-          rw [hg_apply, Submodule.Quotient.mk_eq_zero]
-          constructor
-          · intro hm
-            obtain ⟨y, rfl⟩ := (mem_smulRange_iff _).mp hm
-            exact ⟨Submodule.Quotient.mk y, hf_apply y⟩
-          · rintro ⟨z, hz⟩
-            induction z using Submodule.Quotient.induction_on with
-            | H y =>
-              rw [hf_apply, Submodule.Quotient.eq] at hz
-              have h1 : a ^ k • y - m ∈ qk := smulRange_pow_succ_le a k hz
-              have h2 : a ^ k • y ∈ qk := smul_mem_smulRange _ y
-              have := qk.sub_mem h2 h1
-              rwa [sub_sub_cancel] at this
-      rw [Module.length_eq_add_of_exact f g hf_inj hg_surj hexact, ih, Nat.cast_succ,
-        add_mul, one_mul, add_comm]
 
 /-- Over a commutative ring `A`, the image of a submodule `E` of `M` in `M ⧸ b • M` has length
 at most the length of `E ⧸ b • E`. -/
@@ -240,30 +88,6 @@ private theorem length_map_mkQ_smulRange_le {M : Type*} [AddCommGroup M] [Module
     (smulRange b E).mapQ (smulRange b M) E.subtype hle
   have h := Module.length_le_of_surjective f.rangeRestrict (LinearMap.surjective_rangeRestrict f)
   rwa [Submodule.range_mapQ, Submodule.range_subtype] at h
-
-private theorem length_quot_le {M : Type*} [AddCommGroup M] [Module A M] (E : Submodule A M)
-    (b : A) :
-    Module.length A (M ⧸ smulRange b M) ≤
-      Module.length A (E ⧸ smulRange b E) + Module.length A (M ⧸ E) := by
-  set q : Submodule A M := smulRange b M
-  set N' : Submodule A (M ⧸ q) := E.map q.mkQ
-  have hsplit : Module.length A (M ⧸ q) = Module.length A N' + Module.length A ((M ⧸ q) ⧸ N') :=
-    Module.length_eq_add_of_exact N'.subtype N'.mkQ (Submodule.injective_subtype N')
-      (Submodule.mkQ_surjective N') (LinearMap.exact_subtype_mkQ N')
-  rw [hsplit]
-  refine add_le_add ?_ ?_
-  · exact length_map_mkQ_smulRange_le E b
-  · have hwd : E ≤ LinearMap.ker (N'.mkQ ∘ₗ q.mkQ) := by
-      intro e he
-      rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
-        Submodule.Quotient.mk_eq_zero]
-      exact ⟨e, he, rfl⟩
-    refine Module.length_le_of_surjective (E.liftQ (N'.mkQ ∘ₗ q.mkQ) hwd) ?_
-    intro x
-    induction x using Submodule.Quotient.induction_on with
-    | H y =>
-      induction y using Submodule.Quotient.induction_on with
-      | H m => exact ⟨Submodule.Quotient.mk m, rfl⟩
 
 private theorem length_quot_smulRange_eq_of_equiv {M N : Type*} [AddCommGroup M] [Module A M]
     [AddCommGroup N] [Module A N] (e : M ≃ₗ[A] N) (a : A) :
@@ -287,7 +111,7 @@ variable {A : Type*} [CommRing A] [IsDomain A] [IsNoetherianRing A] [Ring.KrullD
 a nonzero `a : A`, the quotient `M ⧸ a • M` has finite length. -/
 private theorem length_quot_smulRange_ne_top {M : Type*} [AddCommGroup M] [Module A M]
     [Module.Finite A M] {a : A} (ha : a ≠ 0) : Module.length A (M ⧸ smulRange a M) ≠ ⊤ :=
-  length_ne_top_of_isTorsionBy ha
+  Module.length_ne_top_of_isTorsionBy_nonZeroDivisor A _ a (mem_nonZeroDivisors_of_ne_zero ha)
     ((Module.isTorsionBy_quotient_iff (smulRange a M) a).mpr (smul_mem_smulRange a))
 
 private theorem length_quot_le_of_fg {P : Type*} [AddCommGroup P] [Module A P]
@@ -317,7 +141,8 @@ private theorem length_quot_le_of_fg {P : Type*} [AddCommGroup P] [Module A P]
     | add x y _ _ hx hy => rw [smul_add]; exact E.add_mem hx hy
     | smul c x _ hx => rw [smul_comm]; exact E.smul_mem c hx
   have hc : Module.length A (M₁ ⧸ E') ≠ ⊤ := by
-    apply length_ne_top_of_isTorsionBy hd0
+    apply Module.length_ne_top_of_isTorsionBy_nonZeroDivisor A _ d
+      (mem_nonZeroDivisors_of_ne_zero hd0)
     intro x
     induction x using Submodule.Quotient.induction_on with
     | H m =>
@@ -325,26 +150,17 @@ private theorem length_quot_le_of_fg {P : Type*} [AddCommGroup P] [Module A P]
       change (M₁.subtype (d • m)) ∈ E
       rw [map_smul]
       exact hdmem _ m.2
-  haveI : Module.Finite A E := Module.Finite.of_injective eE.symm.toLinearMap eE.symm.injective
-  have hy := length_quot_smulRange_ne_top (M := E) ha
   have hinjM : ∀ m : M₁, a • m = 0 → m = 0 := by
     intro m hm
     apply Subtype.ext
     exact htf a ha m (by exact_mod_cast congrArg Subtype.val hm)
-  have hinjE : ∀ e : E', a • e = 0 → e = 0 := by
-    intro e he
-    apply Subtype.ext
-    exact hinjM e (by exact_mod_cast congrArg Subtype.val he)
-  refine le_of_forall_mul_le hy hc fun k => ?_
-  have hak : a ^ k ≠ 0 := pow_ne_zero k ha
-  calc (k : ℕ∞) * Module.length A (M₁ ⧸ smulRange a M₁)
-        = Module.length A (M₁ ⧸ smulRange (a ^ k) M₁) := (length_quot_pow a hinjM k).symm
-    _ ≤ Module.length A (E' ⧸ smulRange (a ^ k) E') + Module.length A (M₁ ⧸ E') :=
-        length_quot_le E' (a ^ k)
-    _ = (k : ℕ∞) * Module.length A (E' ⧸ smulRange a E') + Module.length A (M₁ ⧸ E') := by
-          rw [length_quot_pow a hinjE k]
-    _ = (k : ℕ∞) * Module.length A (E ⧸ smulRange a E) + Module.length A (M₁ ⧸ E') := by
-          rw [length_quot_smulRange_eq_of_equiv eE a]
+  let f := DistribSMul.toLinearMap A M₁ a
+  have hf : Function.Injective f := (injective_iff_map_eq_zero f).mpr hinjM
+  have hstable : ∀ x ∈ E', f x ∈ E' := fun _ hx => E'.smul_mem a hx
+  have h := E'.length_quotient_map_eq_of_finite_colength (Module.length_ne_top_iff.mp hc)
+    f hf (Submodule.map_le_iff_le_comap.mpr hstable)
+  rw [← LinearMap.range_restrict f hstable] at h
+  exact (h.symm.trans (length_quot_smulRange_eq_of_equiv eE a)).le
 
 private theorem length_le_of_fg_quot {P : Type*} [AddCommGroup P] [Module A P]
     (htf : ∀ a : A, a ≠ 0 → ∀ p : P, a • p = 0 → p = 0)
@@ -437,31 +253,6 @@ section Lattice
 
 variable {A K : Type*} [CommRing A] [IsDomain A] [Field K] [Algebra A K] [IsFractionRing A K]
 
-private theorem exists_smul_mem_span {V : Type*} [AddCommGroup V] [Module K V] [Module A V]
-    [IsScalarTower A K V] (S : Set V) {x : V} (hx : x ∈ Submodule.span K S) :
-    ∃ d : A, d ≠ 0 ∧ d • x ∈ Submodule.span A S := by
-  induction hx using Submodule.span_induction with
-  | mem x hx => exact ⟨1, one_ne_zero, by rw [one_smul]; exact Submodule.subset_span hx⟩
-  | zero => exact ⟨1, one_ne_zero, by rw [smul_zero]; exact Submodule.zero_mem _⟩
-  | add x y _ _ hx hy =>
-      obtain ⟨d₁, hd₁, h₁⟩ := hx
-      obtain ⟨d₂, hd₂, h₂⟩ := hy
-      refine ⟨d₁ * d₂, mul_ne_zero hd₁ hd₂, ?_⟩
-      rw [smul_add, mul_comm d₁ d₂, mul_smul, mul_comm d₂ d₁, mul_smul]
-      exact Submodule.add_mem _ (Submodule.smul_mem _ _ h₁) (Submodule.smul_mem _ _ h₂)
-  | smul c x _ hx =>
-      obtain ⟨d, hd, h⟩ := hx
-      obtain ⟨n, m, hm, rfl⟩ := IsFractionRing.div_surjective (A := A) c
-      have hm0 : m ≠ 0 := nonZeroDivisors.ne_zero hm
-      have hmK : algebraMap A K m ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hm
-      refine ⟨m * d, mul_ne_zero hm0 hd, ?_⟩
-      have : (m * d) • ((algebraMap A K n / algebraMap A K m) • x) = n • (d • x) := by
-        rw [← IsScalarTower.algebraMap_smul K (m * d), smul_smul, map_mul, mul_assoc,
-          mul_comm (algebraMap A K d), ← mul_assoc, mul_div_cancel₀ _ hmK, ← map_mul,
-          IsScalarTower.algebraMap_smul, mul_smul]
-      rw [this]
-      exact Submodule.smul_mem _ _ h
-
 private theorem exists_lattice {V P : Type*} [AddCommGroup V] [Module K V] [Module A V]
     [IsScalarTower A K V] [FiniteDimensional K V] [AddCommGroup P] [Module A P] (f : P →ₗ[A] V)
     (hf : Function.Injective f) :
@@ -471,12 +262,13 @@ private theorem exists_lattice {V P : Type*} [AddCommGroup V] [Module K V] [Modu
   let b := Module.finBasis K W
   have h1 : ∀ i, ∃ p : P, ∃ d : A, d ≠ 0 ∧ f p = d • ((b i : W) : V) := by
     intro i
-    obtain ⟨d, hd, hmem⟩ := exists_smul_mem_span (A := A) (K := K) (Set.range f) (b i).2
+    obtain ⟨⟨d, hd⟩, hmem⟩ :=
+      multiple_mem_span_of_mem_localization_span (nonZeroDivisors A) K (Set.range f) _ (b i).2
     have hrange : Submodule.span A (Set.range f) = LinearMap.range f := by
       rw [← LinearMap.coe_range, Submodule.span_eq]
     rw [hrange] at hmem
     obtain ⟨p, hp⟩ := hmem
-    exact ⟨p, d, hd, hp⟩
+    exact ⟨p, d, nonZeroDivisors.ne_zero hd, hp⟩
   choose p d hd hp using h1
   refine ⟨Submodule.span A (Set.range p), Submodule.fg_span (Set.finite_range p), fun x => ?_⟩
   have hW : W ≤ Submodule.span K (Set.range fun i => f (p i)) := by
@@ -500,15 +292,16 @@ private theorem exists_lattice {V P : Type*} [AddCommGroup V] [Module K V] [Modu
     exact hmap hwmap
   have hx : f x ∈ Submodule.span K (Set.range fun i => f (p i)) :=
     hW (Submodule.subset_span ⟨x, rfl⟩)
-  obtain ⟨d', hd', hmem'⟩ := exists_smul_mem_span (A := A) (K := K) _ hx
+  obtain ⟨⟨d', hd'⟩, hmem'⟩ :=
+    multiple_mem_span_of_mem_localization_span (nonZeroDivisors A) K _ _ hx
   have hspan : Submodule.span A (Set.range fun i => f (p i)) =
       (Submodule.span A (Set.range p)).map f := by
     rw [Submodule.map_span, ← Set.range_comp]
     rfl
   rw [hspan] at hmem'
   obtain ⟨e, he, hfe⟩ := hmem'
-  refine ⟨d', hd', ?_⟩
-  have : f (d' • x) = f e := by rw [map_smul, hfe]
+  refine ⟨d', nonZeroDivisors.ne_zero hd', ?_⟩
+  have : f (d' • x) = f e := by rw [map_smul, hfe]; rfl
   rw [hf this]
   exact he
 
