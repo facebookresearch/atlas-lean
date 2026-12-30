@@ -77,26 +77,12 @@ private lemma stage_level {m n : ℕ} {b : Bool} {p : limit} (h : p ∈ cell m (
 
 private lemma hemi_level {m n : ℕ} {b : Bool} (c : Bool) {p : limit}
     (h : p ∈ cell m (index m b)) : p ∈ hemisphere n c ↔ m < n ∨ m = n ∧ b = c := by
-  have hs := (open_cell_member ..).mp h; rw [← closed_cell, closed_cell_member]
-  constructor
-  · rintro ⟨hn, sg⟩; rcases lt_or_eq_of_le ((stage_level h).mp hn) with l | r
-    · exact .inl l
-    · subst n; right; refine ⟨rfl, ?_⟩
-      cases b <;> cases c <;>
-        first
-        | rfl
-        |
-          exact
-            (not_lt_of_ge (show 0 ≤ coordinates p m from sg)
-                (show coordinates p m < 0 from hs.2)).elim
-        |
-          exact
-            (not_lt_of_ge (show coordinates p m ≤ 0 from sg)
-                (show 0 < coordinates p m from hs.2)).elim
-  · rintro (l | ⟨rfl, rfl⟩)
-    · exact
-        (closed_cell_member ..).mp ((closed_cell ..).symm ▸ lower_hemisphere l c hs.1)
-    · exact ⟨hs.1, by cases b <;> exact le_of_lt hs.2⟩
+  have hs := (open_cell_member ..).mp h
+  rcases lt_trichotomy m n with l | rfl | l
+  · exact iff_of_true (lower_hemisphere l c hs.1) (.inl l)
+  · rw [hemisphere_iff]; cases b <;> cases c <;> grind
+  · refine iff_of_false (fun k ↦ l.not_ge ?_) (by omega)
+    exact (stage_level h).mp ((hemisphere_iff ..).mp k).1
 
 private lemma on_cell (u : Profile) {n : ℕ} {b : Bool} {p : limit}
     (hp : p ∈ cell n (index n b)) : p ∈ u.carrier ↔ allows u n b := by
@@ -150,43 +136,78 @@ private lemma consequence (A : Sub) {m n : ℕ} {c : Bool} (h : m < n)
   apply (occurs_iff _ hp).mpr; apply A.closedCell_subset_of_mem key; rw [closed_cell]
   exact lower_hemisphere h c ((open_cell_member ..).mp hp).1
 
+/-- For subcomplexes `A` and `B` of the hemispherical structure, `A` lies in `B` exactly when every
+cell of `A` is a cell of `B`. -/
+private lemma le_iff_labels {A B : Sub} :
+    A ≤ B ↔ ∀ n b, index n b ∈ A.I n → index n b ∈ B.I n := by
+  constructor
+  · intro h n b
+    obtain ⟨p, hp⟩ :=
+      Topology.RelCWComplex.openCell_nonempty (C := SphereSet) n (index n b)
+    rw [occurs_iff A hp, occurs_iff B hp]; exact @h p
+  · intro h z hz; obtain ⟨n, b, hz'⟩ := all_points z
+    exact (occurs_iff B hz').mp (h n b ((occurs_iff A hz').mpr hz))
+
 private lemma equal_of_labels {A B : Sub}
-    (h : ∀ n b, index n b ∈ A.I n ↔ index n b ∈ B.I n) : A = B := by
-  apply SetLike.ext
-  intro z; obtain ⟨n, b, hz⟩ := all_points z; rw [← occurs_iff A hz, ← occurs_iff B hz]
-  exact h n b
+    (h : ∀ n b, index n b ∈ A.I n ↔ index n b ∈ B.I n) : A = B :=
+  le_antisymm (le_iff_labels.mpr fun n b ↦ (h n b).mp) (le_iff_labels.mpr fun n b ↦ (h n b).mpr)
 
-private lemma patterns {d e : Option Bool} (h : ∀ b, selected d b ↔ selected e b) :
-    d = e := by
-  have t := h true; have f := h false
-  cases d <;> cases e <;> simp_all [selected]
+/-- The containment order on profiles. The empty profile lies below every profile and every profile
+lies below the whole space. Otherwise a smaller last dimension lies below a larger one; at
+equal last dimension a profile lies below itself and below the full sphere. -/
+@[expose]
+def Profile.Below : Profile → Profile → Prop
+  | .empty, _ => True
+  | _, .whole => True
+  | .last n d, .last m e => n < m ∨ n = m ∧ (e = none ∨ d = e)
+  | _, _ => False
 
-private lemma profile_inj {u v : Profile} (h : ∀ n b, allows u n b ↔ allows v n b) :
-    u = v := by
-  have finite_eq {n m : ℕ} {d e : Option Bool}
-    (hh : ∀ a b, allows (.last n d) a b ↔ allows (.last m e) a b) : n = m ∧ d = e := by
-    obtain ⟨i, hi⟩ := some_side d; obtain ⟨j, hj⟩ := some_side e
-    have x : allows (.last m e) n i := (hh n i).mp (.inr ⟨rfl, hi⟩)
-    have y : allows (.last n d) m j := (hh m j).mpr (.inr ⟨rfl, hj⟩)
-    change _ ∨ _ at x y
-    have eq : n = m := by rcases x with x | ⟨x, _⟩ <;> rcases y with y | ⟨y, _⟩ <;> omega
-    subst m; refine ⟨rfl, patterns (fun b ↦ ?_)⟩; simpa [allows] using hh n b
-  have has (n : ℕ) (d : Option Bool) : ∃ b, allows (.last n d) n b := by
-    obtain ⟨b, h⟩ := some_side d; exact ⟨b, .inr ⟨rfl, h⟩⟩
-  cases u <;> cases v
-  · rfl
-  · exact ((h 0 true).mpr trivial).elim
-  · rename_i n d; obtain ⟨b, k⟩ := has n d; exact ((h n b).mpr k).elim
-  · exact ((h 0 true).mp trivial).elim
-  · rfl
-  · rename_i n d; have k := (h (n + 1) true).mp trivial; simp [allows] at k
-  · rename_i n d; obtain ⟨b, k⟩ := has n d; exact ((h n b).mp k).elim
-  · rename_i n d; have k := (h (n + 1) true).mpr trivial; simp [allows] at k
-  · obtain ⟨rfl, rfl⟩ := finite_eq h; rfl
+private lemma selection_mono :
+    ∀ d e : Option Bool, (∀ b, selected d b → selected e b) ↔ e = none ∨ d = e := by
+  unfold selected; decide
+
+private lemma below_test (u v : Profile) :
+    u.Below v ↔ ∀ n b, allows u n b → allows v n b := by
+  cases u with
+  | empty => simp [Profile.Below, allows]
+  | whole =>
+    cases v with
+    | whole => simp [Profile.Below, allows]
+    | empty => simp [Profile.Below, allows]
+    | last m d =>
+      refine iff_of_false id (fun h ↦ ?_); have e := h (m + 1) true trivial
+      simp [allows] at e
+  | last n d =>
+    cases v with
+    | empty =>
+      obtain ⟨b, sel⟩ := some_side d
+      exact iff_of_false id (fun h ↦ h n b (.inr ⟨rfl, sel⟩))
+    | whole => simp [Profile.Below, allows]
+    | last m e =>
+      change (n < m ∨ n = m ∧ (e = none ∨ d = e)) ↔ _; constructor
+      · intro cmp j b hj; rcases hj with lt | ⟨rfl, hb⟩ <;> rcases cmp with l | ⟨rfl, hc⟩
+        · exact .inl (lt_trans lt l)
+        · exact .inl lt
+        · exact .inl l
+        · exact .inr ⟨rfl, (selection_mono d e).mpr hc _ hb⟩
+      · intro h; obtain ⟨b, hb⟩ := some_side d
+        rcases h n b (.inr ⟨rfl, hb⟩) with l | ⟨eq, _⟩
+        · exact .inl l
+        · subst m; right
+          refine ⟨rfl, (selection_mono ..).mp ?_⟩; intro i hi
+          rcases h n i (.inr ⟨rfl, hi⟩) with l | ⟨_, sel⟩
+          · exact (lt_irrefl _ l).elim
+          · exact sel
+
+/-- The subcomplex realizing a profile `u` lies in the one realizing a profile `v` exactly when `u`
+is below `v`. -/
+private lemma realize_le (u v : Profile) : realize u ≤ realize v ↔ u.Below v := by
+  simp_rw [below_test, ← labels]; exact le_iff_labels
 
 private lemma realizes_inj : Injective realize := by
-  intro u v e; apply profile_inj
-  intro n b; rw [← labels, ← labels, e]
+  intro u v e
+  have h := (realize_le u v).mp e.le; have h' := (realize_le v u).mp e.ge
+  cases u <;> cases v <;> grind [Profile.Below]
 
 -- An unbounded family forces every cell. Otherwise choose the largest occupied dimension.
 private lemma realizes_onto : Surjective realize := by
@@ -262,53 +283,6 @@ lemma subcomplex_carriers (A : Set limit) :
     · exact
         ⟨classification (.last n (some b)), classification_carrier (.last n (some b))⟩
 
-/-- The containment order on profiles. The empty profile lies below every profile and every profile
-lies below the whole space. Otherwise a smaller last dimension lies below a larger one; at
-equal last dimension a profile lies below itself and below the full sphere. -/
-@[expose]
-def Profile.Below : Profile → Profile → Prop
-  | .empty, _ => True
-  | _, .whole => True
-  | .last n d, .last m e => n < m ∨ n = m ∧ (e = none ∨ d = e)
-  | _, _ => False
-
-private lemma selection_mono :
-    ∀ d e : Option Bool, (∀ b, selected d b → selected e b) ↔ e = none ∨ d = e := by
-  unfold selected; decide
-
-private lemma below_test (u v : Profile) :
-    u.Below v ↔ ∀ n b, allows u n b → allows v n b := by
-  cases u with
-  | empty => simp [Profile.Below, allows]
-  | whole =>
-    cases v with
-    | whole => simp [Profile.Below, allows]
-    | empty => simp [Profile.Below, allows]
-    | last m d =>
-      refine iff_of_false id (fun h ↦ ?_); have e := h (m + 1) true trivial
-      simp [allows] at e
-  | last n d =>
-    cases v with
-    | empty =>
-      obtain ⟨b, sel⟩ := some_side d
-      exact iff_of_false id (fun h ↦ h n b (.inr ⟨rfl, sel⟩))
-    | whole => simp [Profile.Below, allows]
-    | last m e =>
-      change (n < m ∨ n = m ∧ (e = none ∨ d = e)) ↔ _; constructor
-      · intro cmp j b hj; rcases hj with lt | ⟨rfl, hb⟩ <;> rcases cmp with l | ⟨rfl, hc⟩
-        · exact .inl (lt_trans lt l)
-        · exact .inl lt
-        · exact .inl l
-        · exact .inr ⟨rfl, (selection_mono d e).mpr hc _ hb⟩
-      · intro h; obtain ⟨b, hb⟩ := some_side d
-        rcases h n b (.inr ⟨rfl, hb⟩) with l | ⟨eq, _⟩
-        · exact .inl l
-        · subst m; right
-          refine ⟨rfl, (selection_mono ..).mp ?_⟩; intro i hi
-          rcases h n i (.inr ⟨rfl, hi⟩) with l | ⟨_, sel⟩
-          · exact (lt_irrefl _ l).elim
-          · exact sel
-
 /-- **Inclusion among the subcomplexes of the infinite sphere.**
 
 In the classification by empty set, whole space and nonempty finite profiles, the empty set is
@@ -322,18 +296,8 @@ Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University
 author's online edition, PDF dated 26 October 2022, Chapter 0, Exercise 15, printed p. 19, using the
 hemispherical cells on printed p. 7. -/
 lemma classification_le (u v : Profile) :
-    classification u ≤ classification v ↔ u.Below v := by
-  rw [below_test]; constructor
-  · intro h n b hb
-    obtain ⟨p, hp⟩ :=
-      Topology.RelCWComplex.openCell_nonempty (C := SphereSet) n (index n b)
-    apply (on_cell v hp).mp; rw [← classification_carrier]; apply h
-    change p ∈ (classification u : Set limit); rw [classification_carrier]
-    exact (on_cell u hp).mpr hb
-  · intro h z hz; obtain ⟨n, b, hz'⟩ := all_points z
-    change z ∈ (classification u : Set limit) at hz
-    change z ∈ (classification v : Set limit); rw [classification_carrier] at hz ⊢
-    exact (on_cell v hz').mpr (h n b ((on_cell u hz').mp hz))
+    classification u ≤ classification v ↔ u.Below v :=
+  realize_le u v
 
 lemma sphere_profile (n : ℕ) :
     classification (.last n none) = Topology.CWComplex.skeleton SphereSet n := by
