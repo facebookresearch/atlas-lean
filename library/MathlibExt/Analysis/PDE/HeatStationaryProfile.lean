@@ -16,8 +16,10 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 For $L > 0$, $k \neq 0$, endpoint temperatures $a, b$ and a source $f$ that is continuous on
 $[0, L]$, the function
-$$v(x) = a\left(1 - \frac{x}{L}\right) + \frac{b x}{L}
-  + \frac1k \int_0^L \min(x, y)\left(1 - \frac{\max(x, y)}{L}\right) f(y)\,dy$$
+
+$$v(x) = a\left(1 - \frac{x}{L}\right) + \frac{b x}{L} +
+  \frac1k \int_0^L \min(x, y)\left(1 - \frac{\max(x, y)}{L}\right) f(y)\,dy$$
+
 takes the values $a$ at $0$ and $b$ at $L$ and satisfies $-k v'' = f$ on $(0, L)$. This is the
 stationary profile of the heat flow $u_t = k u_{xx} + f(x)$ on $[0, L]$ with $u(0, t) = a$ and
 $u(L, t) = b$.

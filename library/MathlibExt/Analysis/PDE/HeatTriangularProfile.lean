@@ -88,6 +88,7 @@ theorem triangularProfile_apply (x : ℝ) : triangularProfile x = max (1 - |x|) 
 $s = 4\sqrt t$, $z_+ = (x + 1)/s$, $z_0 = x/s$ and $z_- = (x - 1)/s$, and let
 $\operatorname{erf}(z) = 2\pi^{-1/2}\int_0^z e^{-w^2}\,dw$ be the error function. The closed form
 is
+
 $$u(x, t) = \frac{1 + x}{2}\bigl(\operatorname{erf}(z_+) - \operatorname{erf}(z_0)\bigr) +
 \frac{1 - x}{2}\bigl(\operatorname{erf}(z_0) - \operatorname{erf}(z_-)\bigr) +
 \frac{s}{2\sqrt\pi}\bigl(e^{-z_+^2} + e^{-z_-^2} - 2e^{-z_0^2}\bigr).$$
@@ -152,11 +153,15 @@ private theorem integral_heatKernel_mul_affine {t : ℝ} (ht : 0 < t) (x a b c d
 /-- **Heat-kernel evolution of the triangular profile.** Let $g(x) = \max(1 - |x|, 0)$ be the
 triangular profile and let $t > 0$. For every real $x$, the heat-kernel convolution of $g$ at time
 $4t$,
+
 $$\int_{\mathbb{R}} \frac{1}{s\sqrt\pi} e^{-(x - y)^2/s^2} g(y)\,dy, \qquad s = 4\sqrt t,$$
+
 equals the closed form $u(x, t)$: with $z_+ = (x + 1)/s$, $z_0 = x/s$ and $z_- = (x - 1)/s$,
+
 $$u(x, t) = \frac{1 + x}{2}\bigl(\operatorname{erf}(z_+) - \operatorname{erf}(z_0)\bigr) +
 \frac{1 - x}{2}\bigl(\operatorname{erf}(z_0) - \operatorname{erf}(z_-)\bigr) +
 \frac{s}{2\sqrt\pi}\bigl(e^{-z_+^2} + e^{-z_-^2} - 2e^{-z_0^2}\bigr),$$
+
 where $\operatorname{erf}(z) = 2\pi^{-1/2}\int_0^z e^{-w^2}\,dw$.
 
 Source: [V. Ivrii, *Partial Differential Equations* (§3.1, Example 3.1.1, pp. 103–104, with
@@ -205,9 +210,11 @@ theorem heatSolution_triangularProfile {t : ℝ} (ht : 0 < t) (x : ℝ) :
 /-- **Heat evolution of a triangular initial profile.** Consider the heat equation
 $u_t = 4 u_{xx}$ on the real line with the triangular initial profile $g(x) = \max(1 - |x|, 0)$.
 For $t > 0$ put $s = 4\sqrt t$, $z_+ = (x + 1)/s$, $z_0 = x/s$ and $z_- = (x - 1)/s$, and let
+
 $$u(x, t) = \frac{1 + x}{2}\bigl(\operatorname{erf}(z_+) - \operatorname{erf}(z_0)\bigr) +
 \frac{1 - x}{2}\bigl(\operatorname{erf}(z_0) - \operatorname{erf}(z_-)\bigr) +
 \frac{s}{2\sqrt\pi}\bigl(e^{-z_+^2} + e^{-z_-^2} - 2e^{-z_0^2}\bigr),$$
+
 where $\operatorname{erf}(z) = 2\pi^{-1/2}\int_0^z e^{-w^2}\,dw$. Then $u$ is a bounded solution
 for $t > 0$ with initial trace $g$:
 
@@ -258,9 +265,11 @@ theorem triangularProfileHeat_isBoundedSolution :
 $g(x) = \max(1 - |x|, 0)$ be the triangular profile and let $u(x, t)$ be the closed form of its
 heat evolution under $u_t = 4 u_{xx}$: with $s = 4\sqrt t$, $z_+ = (x + 1)/s$, $z_0 = x/s$ and
 $z_- = (x - 1)/s$,
+
 $$u(x, t) = \frac{1 + x}{2}\bigl(\operatorname{erf}(z_+) - \operatorname{erf}(z_0)\bigr) +
 \frac{1 - x}{2}\bigl(\operatorname{erf}(z_0) - \operatorname{erf}(z_-)\bigr) +
 \frac{s}{2\sqrt\pi}\bigl(e^{-z_+^2} + e^{-z_-^2} - 2e^{-z_0^2}\bigr).$$
+
 For every $t > 0$ and every real $x$, $0 \le u(x, t) \le 1$.
 
 Source: derived here, from `heatSolution_nonneg` and `heatSolution_mono`: $u$ is the heat-kernel

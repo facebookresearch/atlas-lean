@@ -52,7 +52,9 @@ namespace MathlibExt.Analysis.PDE
 
 /-- **Confocal parabolic coordinates in the plane.** The parabolic coordinate map in the
 Euclidean plane is
+
 $$\Phi(\sigma, \tau) = \left(\sigma\tau, \tfrac12(\sigma^2 - \tau^2)\right).$$
+
 For nonzero fixed values of either parameter, the level curves are confocal parabolas: each point
 of such a parabola is equidistant from its focus and its directrix line, and the focus is common to
 both families. The formula is used on a local coordinate patch away from $(\sigma, \tau) = (0, 0)$;

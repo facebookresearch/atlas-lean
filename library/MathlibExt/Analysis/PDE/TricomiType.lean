@@ -41,11 +41,15 @@ namespace MathlibExt.Analysis.PDE.TricomiType
 open Matrix MetaMathlibExt MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence
 
 /-- **Change of type across the Tricomi line.** Consider the Tricomi equation
+
 $$u_{xx} + x\,u_{yy} = 0$$
+
 for a scalar field $u$ on the real $(x, y)$ plane. At the point $(x, y)$ its principal part
 $u_{xx} + x\,u_{yy}$ is $\sum_{i, j} A_{ij}\,\partial_i \partial_j u$ with the symmetric
 coefficient matrix
+
 $$A(x, y) = \begin{pmatrix} 1 & 0 \\ 0 & x \end{pmatrix},$$
+
 frozen at that point. Call the principal form at a point elliptic if the two eigenvalues of
 $A(x, y)$ have the same nonzero sign, hyperbolic if they have opposite signs, and parabolically
 degenerate if exactly one of them is zero. Then the principal form is elliptic in the half-plane

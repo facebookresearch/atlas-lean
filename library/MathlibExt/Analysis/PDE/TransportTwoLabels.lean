@@ -44,11 +44,15 @@ namespace MathlibExt.Analysis.PDE.TransportTwoLabels
 open Set
 
 /-- **Transport with a multiplicative source: two spatial labels.** Consider the equation
+
 $$u_t + 2t\,u_x + x\,u_y = 12xt\,u$$
+
 for a real function $u$ of class $C^1$ on $\mathbb{R}^3$, with points written $(x, y, t)$ and
 partial derivatives $u_x, u_y, u_t$ the values of the Fréchet derivative of $u$ at the coordinate
 vectors $(1, 0, 0)$, $(0, 1, 0)$ and $(0, 0, 1)$. For a function $F$ on $\mathbb{R}^2$ put
+
 $$u_F(x, y, t) = \exp(6xt^2 - 3t^4)\, F\!\left(x - t^2,\ y - xt + \tfrac23 t^3\right).$$
+
 Then the solutions are exactly these functions: for every $F$ of class $C^1$ on $\mathbb{R}^2$,
 the function $u_F$ is of class $C^1$ and solves the equation, and every solution $u$ of class
 $C^1$ equals $u_F$ for some $F$ of class $C^1$. In particular, if $u = u_F$, then

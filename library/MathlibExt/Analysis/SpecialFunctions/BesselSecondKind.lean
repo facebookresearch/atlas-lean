@@ -46,7 +46,9 @@ namespace MathlibExt.Analysis.SpecialFunctions
 
 /-- **Bessel function of the second kind at integer order.** For $n \in \mathbb Z$ and $x > 0$,
 the Bessel function of the second kind of order $n$ is defined by the order limit
+
 $$Y_n(x) = \lim_{p \to n} \frac{\cos(\pi p) J_p(x) - J_{-p}(x)}{\sin(\pi p)}.$$
+
 The argument $x$ stays fixed while the real parameter $p$ approaches $n$ through noninteger
 orders. Both $J$ terms are Bessel functions of the first kind. Here the Bessel function of the
 first kind has complex values, so $Y_n(x)$ is a complex number; the definition takes any real $x$;

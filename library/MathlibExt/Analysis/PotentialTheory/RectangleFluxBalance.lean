@@ -19,8 +19,10 @@ public import MathlibExt.Analysis.PDE.HarmonicDecay
 Let $R = (0, a) \times (0, b)$ with $a, b > 0$, and let $u$ be a real function that is $C^2$ on a
 neighbourhood of the closed rectangle and harmonic on $R$. The signed fluxes of the two pairs of
 opposite sides,
+
 $$X = \int_0^b \bigl(u_x(a, y) - u_x(0, y)\bigr)\,dy, \qquad
   Y = \int_0^a \bigl(u_y(x, b) - u_y(x, 0)\bigr)\,dx,$$
+
 add up to zero, by the divergence theorem applied to the gradient of $u$. They need not vanish
 separately: for the harmonic polynomial $x^2 - y^2$ they are $2ab$ and $-2ab$. Subtracting the
 multiple $X/(2ab)$ of $x^2 - y^2$ from $u$ gives a harmonic function for which both pair fluxes
@@ -199,8 +201,10 @@ $R = (0, a) \times (0, b)$, and let $u$ be a real function on the plane that is 
 set $U$ containing the closed rectangle $[0, a] \times [0, b]$ and harmonic on $R$. Write $u_x$
 and $u_y$ for the derivatives of $u$ in the increasing coordinate directions, and, for a function
 $w$, write
+
 $$X(w) = \int_0^b \bigl(w_x(a, y) - w_x(0, y)\bigr)\,dy, \qquad
   Y(w) = \int_0^a \bigl(w_y(x, b) - w_y(x, 0)\bigr)\,dx$$
+
 for the signed fluxes of the two pairs of opposite sides. Then:
 
 * $X(u) + Y(u) = 0$;

@@ -202,10 +202,14 @@ theorem radialWave_deriv_div {n : ℕ} {c : ℝ} {I : Set ℝ} (hI : IsOpen I) {
 integer, let $c > 0$, and let $I$ be an open interval of times. Suppose that a real profile
 $u(r, t)$ of class $C^3$ for $r > 0$ and $t \in I$ solves the radial wave equation in dimension
 $n$,
+
 $$u_{tt} = c^2 \left(u_{rr} + \frac{n - 1}{r} u_r\right).$$
+
 Then $v(r, t) = u_r(r, t) / r$ solves the radial wave equation in dimension $n + 2$ with the same
 speed,
+
 $$v_{tt} = c^2 \left(v_{rr} + \frac{n + 1}{r} v_r\right) \qquad (r > 0,\ t \in I).$$
+
 Both equations concern the open region away from the center; nothing is asserted at $r = 0$. The
 partial derivatives are the classical derivatives of the slices $s \mapsto u(s, t)$ and
 $\tau \mapsto u(r, \tau)$, and the open interval $I$ is an open set containing every point between
