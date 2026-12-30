@@ -207,40 +207,6 @@ lengths of a superconductor"; the source does not state it. -/
     (A : Space → EuclideanSpace ℝ (Fin 3)) : Space → EuclideanSpace ℝ (Fin 3) :=
   fun x => A x + Space.grad χ x
 
-private theorem norm_gaugePhase (P : Parameters) (χ : Space → ℝ) (x : Space) :
-    ‖gaugePhase P χ x‖ = 1 := by
-  unfold gaugePhase
-  rw [mul_comm]
-  exact Complex.norm_exp_ofReal_mul_I _
-
-private theorem hasFDerivAt_gaugePhase (P : Parameters) (χ : Space → ℝ) (x : Space)
-    (hχ : DifferentiableAt ℝ χ x) :
-    HasFDerivAt (gaugePhase P χ)
-      (gaugePhase P χ x •
-        Complex.I • Complex.ofRealCLM ∘SL ((P.qStar / P.hbar) • fderiv ℝ χ x)) x := by
-  have h1 : HasFDerivAt (fun y => P.qStar / P.hbar * χ y)
-      ((P.qStar / P.hbar) • fderiv ℝ χ x) x := hχ.hasFDerivAt.const_mul _
-  have h2 := Complex.ofRealCLM.hasFDerivAt.comp x h1
-  have h3 := h2.const_mul Complex.I
-  exact h3.cexp
-
-private theorem deriv_gaugePhase (P : Parameters) (χ : Space → ℝ) (x : Space)
-    (hχ : DifferentiableAt ℝ χ x) (i : Fin 3) :
-    Space.deriv i (gaugePhase P χ) x =
-      gaugePhase P χ x * (Complex.I * ((P.qStar / P.hbar * Space.deriv i χ x : ℝ) : ℂ)) := by
-  rw [Space.deriv_eq, (hasFDerivAt_gaugePhase P χ x hχ).fderiv]
-  simp [Space.deriv_eq]
-
-private theorem deriv_gaugeOrderParameter (P : Parameters) (χ : Space → ℝ) (ψ : Space → ℂ)
-    (x : Space) (hψ : DifferentiableAt ℝ ψ x) (hχ : DifferentiableAt ℝ χ x) (i : Fin 3) :
-    Space.deriv i (gaugeOrderParameter P χ ψ) x =
-      gaugePhase P χ x * Space.deriv i ψ x + ψ x * Space.deriv i (gaugePhase P χ) x := by
-  have hg : DifferentiableAt ℝ (gaugePhase P χ) x :=
-    (hasFDerivAt_gaugePhase P χ x hχ).differentiableAt
-  have h : gaugeOrderParameter P χ ψ = gaugePhase P χ * ψ := rfl
-  rw [h, Space.deriv_eq, fderiv_mul hg hψ]
-  simp [Space.deriv_eq]
-
 /-- **The covariant derivative transforms covariantly:** `(-iħ∇ - q*(A + ∇χ))(e^{iq*χ/ħ} ψ) =
 e^{iq*χ/ħ} (-iħ∇ - q*A) ψ`, at every point where `ψ` and `χ` are differentiable.
 
@@ -251,10 +217,16 @@ public theorem covariantDerivative_gauge (P : Parameters) (χ : Space → ℝ)
     covariantDerivative P (gaugePotential χ A) (gaugeOrderParameter P χ ψ) i x =
       gaugePhase P χ x * covariantDerivative P A ψ i x := by
   have hħ : (P.hbar : ℂ) ≠ 0 := by exact_mod_cast P.hbar_pos.ne'
-  unfold covariantDerivative
-  rw [deriv_gaugeOrderParameter P χ ψ x hψ hχ i, deriv_gaugePhase P χ x hχ i]
+  have hg : HasFDerivAt (gaugePhase P χ) (gaugePhase P χ x •
+      Complex.I • Complex.ofRealCLM ∘SL ((P.qStar / P.hbar) • fderiv ℝ χ x)) x :=
+    ((Complex.ofRealCLM.hasFDerivAt.comp x (hχ.hasFDerivAt.const_mul _)).const_mul Complex.I).cexp
   have hgrad : gaugePotential χ A x i = A x i + Space.deriv i χ x := rfl
-  rw [show gaugeOrderParameter P χ ψ x = gaugePhase P χ x * ψ x from rfl, hgrad]
+  unfold covariantDerivative
+  rw [show gaugeOrderParameter P χ ψ = gaugePhase P χ * ψ from rfl, Space.deriv_eq,
+    fderiv_mul hg.differentiableAt hψ, hg.fderiv, Pi.mul_apply, hgrad, Space.deriv_eq,
+    Space.deriv_eq]
+  simp only [add_apply, smul_apply, ContinuousLinearMap.comp_apply, smul_eq_mul,
+    Complex.ofRealCLM_apply]
   push_cast
   field_simp
   ring_nf
@@ -291,7 +263,7 @@ public theorem supercurrent_gauge_invariant (P : Parameters) (χ : Space → ℝ
       covariantDerivative P A ψ i x) =
       starRingEnd ℂ (ψ x) * covariantDerivative P A ψ i x := by
     have hn : starRingEnd ℂ (gaugePhase P χ x) * gaugePhase P χ x = 1 := by
-      rw [Complex.conj_mul', norm_gaugePhase]
+      rw [Complex.conj_mul', gaugePhase, Complex.norm_exp_I_mul_ofReal]
       simp
     change starRingEnd ℂ (gaugePhase P χ x * ψ x) * _ = _
     rw [map_mul]
@@ -319,12 +291,12 @@ public theorem freeEnergyDensity_gauge_invariant (P : Parameters)
     rw [h, Space.curl_add A _ hA hgrad, Space.curl_of_grad_eq_zero χ hχ, add_zero]
   have hnorm : ‖gaugeOrderParameter P χ ψ x‖ = ‖ψ x‖ := by
     change ‖gaugePhase P χ x * ψ x‖ = _
-    rw [norm_mul, norm_gaugePhase, one_mul]
+    rw [norm_mul, gaugePhase, Complex.norm_exp_I_mul_ofReal, one_mul]
   have hsum : ∑ i, ‖covariantDerivative P (gaugePotential χ A) (gaugeOrderParameter P χ ψ) i x‖
       ^ 2 = ∑ i, ‖covariantDerivative P A ψ i x‖ ^ 2 := by
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [covariantDerivative_gauge P χ A ψ x (hψ x) (hχd x) i, norm_mul, norm_gaugePhase,
-      one_mul]
+    rw [covariantDerivative_gauge P χ A ψ x (hψ x) (hχd x) i, norm_mul, gaugePhase,
+      Complex.norm_exp_I_mul_ofReal, one_mul]
   unfold freeEnergyDensity
   rw [hnorm, hsum, hcurl]
 

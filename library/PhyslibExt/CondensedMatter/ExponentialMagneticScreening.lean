@@ -68,20 +68,16 @@ private theorem curl_apply (F : Space → EuclideanSpace ℝ (Fin 3)) (p : Space
       Space.deriv (i + 1) (fun x => F x (i + 2)) p -
         Space.deriv (i + 2) (fun x => F x (i + 1)) p := rfl
 
-private theorem hasFDerivAt_eval0 (p : Space) :
-    HasFDerivAt (fun q : Space => q 0) (Space.coordCLM 0) p := by
-  have h : (fun q : Space => q 0) = ⇑(Space.coordCLM 0) := by
-    funext q
-    simp [Space.coordCLM_apply, Space.coord_apply]
-  rw [h]
-  exact (Space.coordCLM 0).hasFDerivAt
-
 private theorem deriv_comp_eval0 (g : ℝ → ℝ) (g' : ℝ) (p : Space) (x0 : ℝ)
     (hg : HasDerivAt g g' x0) (hp : p 0 = x0) (μ : Fin 3) :
     Space.deriv μ (fun q : Space => g (q 0)) p = g' * (if μ = 0 then (1 : ℝ) else 0) := by
   have hg' : HasFDerivAt g ((1 : ℝ →L[ℝ] ℝ).smulRight g') (p 0) := by
     rw [hp]; exact hg.hasFDerivAt
-  have hc := hg'.comp p (hasFDerivAt_eval0 p)
+  have he : HasFDerivAt (fun q : Space => q 0) (Space.coordCLM 0) p := by
+    convert (Space.coordCLM 0).hasFDerivAt using 1
+    ext q
+    simp [Space.coordCLM_apply, Space.coord_apply]
+  have hc := hg'.comp p he
   have hfd := hc.fderiv
   have hval : fderiv ℝ (fun q : Space => g (q 0)) p (Space.basis μ)
       = g' * (Space.coordCLM 0 (Space.basis μ)) := by
@@ -95,42 +91,22 @@ private theorem eventually_halfspace (p : Space) (hp : 0 < p 0) :
     ∀ᶠ q in 𝓝 p, 0 < q 0 :=
   (Space.eval_continuous 0).continuousAt.eventually (eventually_gt_nhds hp)
 
-private theorem B_comp0_eventually (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
-    (hB : ∀ q : Space, 0 < q 0 → B q = WithLp.toLp 2 ![0, 0, b (q 0)])
-    (p : Space) (hp : 0 < p 0) :
-    (fun q => B q 0) =ᶠ[𝓝 p] fun _ => 0 := by
-  filter_upwards [eventually_halfspace p hp] with q hq
-  rw [hB q hq]
-  simp
-
-private theorem B_comp1_eventually (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
-    (hB : ∀ q : Space, 0 < q 0 → B q = WithLp.toLp 2 ![0, 0, b (q 0)])
-    (p : Space) (hp : 0 < p 0) :
-    (fun q => B q 1) =ᶠ[𝓝 p] fun _ => 0 := by
-  filter_upwards [eventually_halfspace p hp] with q hq
-  rw [hB q hq]
-  simp
-
-private theorem B_comp2_eventually (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
-    (hB : ∀ q : Space, 0 < q 0 → B q = WithLp.toLp 2 ![0, 0, b (q 0)])
-    (p : Space) (hp : 0 < p 0) :
-    (fun q => B q 2) =ᶠ[𝓝 p] (fun q => b (q 0)) := by
-  filter_upwards [eventually_halfspace p hp] with q hq
-  rw [hB q hq]
-  simp
-
 private theorem deriv_B_comp0 (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
     (hB : ∀ q : Space, 0 < q 0 → B q = WithLp.toLp 2 ![0, 0, b (q 0)])
     (p : Space) (hp : 0 < p 0) (μ : Fin 3) :
     Space.deriv μ (fun q => B q 0) p = 0 := by
-  rw [Space.deriv_eq, (B_comp0_eventually B b hB p hp).fderiv_eq]
+  have he : (fun q => B q 0) =ᶠ[𝓝 p] fun _ => 0 :=
+    (eventually_halfspace p hp).mono fun q hq => by simp [hB q hq]
+  rw [Space.deriv_eq, he.fderiv_eq]
   simp
 
 private theorem deriv_B_comp1 (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
     (hB : ∀ q : Space, 0 < q 0 → B q = WithLp.toLp 2 ![0, 0, b (q 0)])
     (p : Space) (hp : 0 < p 0) (μ : Fin 3) :
     Space.deriv μ (fun q => B q 1) p = 0 := by
-  rw [Space.deriv_eq, (B_comp1_eventually B b hB p hp).fderiv_eq]
+  have he : (fun q => B q 1) =ᶠ[𝓝 p] fun _ => 0 :=
+    (eventually_halfspace p hp).mono fun q hq => by simp [hB q hq]
+  rw [Space.deriv_eq, he.fderiv_eq]
   simp
 
 private theorem deriv_B_comp2 (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
@@ -141,7 +117,9 @@ private theorem deriv_B_comp2 (B : Space → EuclideanSpace ℝ (Fin 3)) (b : �
       = deriv b (p 0) * (if μ = 0 then (1 : ℝ) else 0) := by
   have hcomp := deriv_comp_eval0 b (deriv b (p 0)) p (p 0) hb rfl μ
   rw [Space.deriv_eq] at hcomp ⊢
-  rw [(B_comp2_eventually B b hB p hp).fderiv_eq]
+  have he : (fun q => B q 2) =ᶠ[𝓝 p] fun q => b (q 0) :=
+    (eventually_halfspace p hp).mono fun q hq => by simp [hB q hq]
+  rw [he.fderiv_eq]
   exact hcomp
 
 private theorem curlB_comp0 (B : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
@@ -225,11 +203,6 @@ private theorem J_eq_prof (B J : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ 
   · simp [J_comp1 B J b μ₀ hμ₀ hB hAmpere q hq (hb q hq)]
   · simp [J_comp2 B J b μ₀ hμ₀ hB hAmpere q hq]
 
-private theorem hasDerivAt_Jprof (b : ℝ → ℝ) (μ₀ : ℝ) (x0 : ℝ)
-    (hdb : HasDerivAt (deriv b) (deriv (deriv b) x0) x0) :
-    HasDerivAt (fun x => -(deriv b x) / μ₀) (-(deriv (deriv b) x0) / μ₀) x0 :=
-  hdb.neg.div_const μ₀
-
 private theorem curlJ_comp2 (J : Space → EuclideanSpace ℝ (Fin 3)) (b : ℝ → ℝ)
     (μ₀ : ℝ)
     (hJ : ∀ q : Space, 0 < q 0 →
@@ -273,7 +246,7 @@ private theorem second_order_ode (B J : Space → EuclideanSpace ℝ (Fin 3))
     J_eq_prof B J b μ₀ hμ₀ hB hAmpere hb
   have hg : HasDerivAt (fun x => -(deriv b x) / μ₀)
       (-(deriv (deriv b) (p 0)) / μ₀) (p 0) :=
-    hasDerivAt_Jprof b μ₀ (p 0) (by rw [hp0]; exact hdb x hx)
+    (hdb (p 0) hp).neg.div_const μ₀
   have hL := congrArg (fun v => v 2) (hLondon p hp)
   simp only [PiLp.smul_apply, smul_eq_mul] at hL
   rw [curlJ_comp2 J b μ₀ hJ p hp hg] at hL
