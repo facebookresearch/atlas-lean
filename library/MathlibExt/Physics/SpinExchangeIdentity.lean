@@ -56,42 +56,18 @@ private theorem site_mul_entry (N : ℕ) (A B : Matrix (Fin 2) (Fin 2) ℂ)
     (site N A i * site N B j) s t =
       if ∀ k, k ≠ i → k ≠ j → s k = t k then A (s i) (t i) * B (s j) (t j) else 0 := by
   classical
-  rw [Matrix.mul_apply]
-  by_cases h : ∀ k, k ≠ i → k ≠ j → s k = t k
-  · rw [ite_eq_left h]
-    let r := Function.update t j (s j)
-    have hl : ∀ k, k ≠ i → s k = r k := by
-      intro k hki
-      by_cases hkj : k = j
-      · subst k; simp [r]
-      · simpa [r, Function.update_of_ne hkj] using h k hki hkj
-    have hr : ∀ k, k ≠ j → r k = t k := by
-      intro k hkj
-      simp [r, Function.update_of_ne hkj]
-    rw [Finset.sum_eq_single r]
-    · rw [site_entry, site_entry, ite_eq_left hl, ite_eq_left hr]
-      simp [r, Function.update_of_ne hij]
-    · intro u _ hur
-      by_cases hu : ∀ k, k ≠ i → s k = u k
-      · have hv : ¬ ∀ k, k ≠ j → u k = t k := by
-          intro hv
-          apply hur
-          funext k
-          by_cases hkj : k = j
-          · subst k; simpa [r] using (hu j hij.symm).symm
-          · simpa [r, Function.update_of_ne hkj] using hv k hkj
-        simp [site_entry, hv]
-      · simp [site_entry, hu]
-    · exact fun hm => (hm (Finset.mem_univ r)).elim
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro u _
-    by_cases hu : ∀ k, k ≠ i → s k = u k
-    · have hv : ¬ ∀ k, k ≠ j → u k = t k := by
-        intro hv
-        exact h (fun k hki hkj => (hu k hki).trans (hv k hkj))
-      simp [site_entry, hv]
-    · simp [site_entry, hu]
+  rw [Matrix.mul_apply, Finset.sum_eq_single_of_mem (Function.update t j (s j)) (Finset.mem_univ _)]
+  · have h : (∀ k, k ≠ i → s k = Function.update t j (s j) k) ↔
+        ∀ k, k ≠ i → k ≠ j → s k = t k := by
+      rw [Function.forall_update_iff t (fun k v => k ≠ i → s k = v)]
+      simp only [implies_true, true_and]
+      exact forall_congr' fun _ => forall_comm
+    simp +contextual [site_entry, h, hij, ite_mul]
+  · intro u _ hu
+    rw [site_entry, site_entry]
+    split_ifs with hi hj
+    · exact (hu (Function.eq_update_iff.mpr ⟨(hi j hij.symm).symm, hj⟩)).elim
+    all_goals simp
 
 private theorem pauli_entry (a b c d : Fin 2) :
     (∑ q : Fin 3,
@@ -112,40 +88,18 @@ private theorem site_exchange (N : ℕ) (σ : Fin 3 → Matrix (Fin 2) (Fin 2) �
         (fun s => s ∘ Equiv.swap i j) id - 1 := by
   classical
   ext s t
+  have heq (u : Fin N → Fin 2) : u = t ↔
+      (u i = t i ∧ u j = t j) ∧ ∀ k, k ≠ i → k ≠ j → u k = t k := by
+    rw [funext_iff, ← and_forall_ne j, ← and_forall_ne i]
+    simp [hij, and_assoc, and_left_comm]
   have hswap : s ∘ Equiv.swap i j = t ↔
-      s j = t i ∧ s i = t j ∧ ∀ k, k ≠ i → k ≠ j → s k = t k := by
-    constructor
-    · intro h
-      refine ⟨?_, ?_, ?_⟩
-      · simpa using congrFun h i
-      · simpa using congrFun h j
-      · intro k hki hkj
-        simpa [Equiv.swap_apply_of_ne_of_ne hki hkj] using congrFun h k
-    · rintro ⟨hi, hj, h⟩
-      funext k
-      by_cases hki : k = i
-      · subst k; simpa using hi
-      · by_cases hkj : k = j
-        · subst k; simpa using hj
-        · simpa [Equiv.swap_apply_of_ne_of_ne hki hkj] using h k hki hkj
-  have heq : s = t ↔ s i = t i ∧ s j = t j ∧
-      ∀ k, k ≠ i → k ≠ j → s k = t k := by
-    constructor
-    · rintro rfl; simp
-    · rintro ⟨hi, hj, h⟩
-      funext k
-      by_cases hki : k = i
-      · subst k; exact hi
-      · by_cases hkj : k = j
-        · subst k; exact hj
-        · exact h k hki hkj
+      (s j = t i ∧ s i = t j) ∧ ∀ k, k ≠ i → k ≠ j → s k = t k := by
+    simpa +contextual [Equiv.swap_apply_def, hij.symm] using heq (s ∘ Equiv.swap i j)
   simp only [Matrix.sum_apply, site_mul_entry N _ _ i j hij, Finset.sum_ite_irrel,
     Finset.sum_const_zero, hσ, two_smul, Matrix.sub_apply, Matrix.add_apply,
-    Matrix.submatrix_apply, id_eq, Matrix.one_apply, hswap, heq]
+    Matrix.submatrix_apply, id_eq, Matrix.one_apply, hswap, heq s]
   by_cases h : ∀ k, k ≠ i → k ≠ j → s k = t k
-  · have hh : (∀ k, k ≠ i → k ≠ j → s k = t k) = True := propext (iff_true_intro h)
-    simp only [hh, and_true, ite_true]
-    split_ifs <;> ring
+  · simp only [iff_true_intro h, and_true, ite_true, two_mul]
   · simp [h]
 
 private theorem sum_pairs (N : ℕ) (M : Type*) [AddCommMonoid M]
