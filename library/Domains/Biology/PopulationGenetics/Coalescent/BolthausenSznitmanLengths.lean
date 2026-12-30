@@ -406,64 +406,59 @@ private lemma sum_ms_wt {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
   rw [P_const] at this
   simpa using this.symm
 
+private lemma yc_mp {π : SamplePartition n} {K : Finset (Finset (Fin n))}
+    (hK : K ⊆ π.parts) (h2 : 2 ≤ K.card) :
+    yc (mp π K) + ((ib π ∩ K).card : ℝ) = yc π + 1 := by
+  unfold yc
+  exact_mod_cast card_ib_mp hK h2
+
+private lemma bc_mp {π : SamplePartition n} {K : Finset (Finset (Fin n))}
+    (hK : K ⊆ π.parts) (h2 : 2 ≤ K.card) :
+    bc (mp π K) + ((π.parts ∩ K).card : ℝ) = bc π + 1 := by
+  rw [Finset.inter_eq_right.2 hK]
+  unfold bc
+  exact_mod_cast card_mp hK h2
+
+/-- Let `π` have at least two blocks and let `A` be a set of blocks of `π`. If merging any set `K`
+of at least two blocks of `π` takes the statistic `f` to `#A + 1 - #(A ∩ K)`, then the mean of `f`
+after one jump from `π`, and the mean of `(#A - f)²`, are explicit. -/
+private lemma P_count {π : SamplePartition n} (hb : 2 ≤ π.parts.card)
+    {A : Finset (Finset (Fin n))} (hA : A ⊆ π.parts) {f : SamplePartition n → ℝ}
+    (hf : ∀ K ⊆ π.parts, 2 ≤ K.card → f (mp π K) + ((A ∩ K).card : ℝ) = A.card + 1) :
+    P π f = A.card + 1 - A.card * qc π ∧ P π (fun ρ => (A.card - f ρ) ^ 2) =
+      A.card * ((A.card : ℝ) - 1) / (bc π - 1) - A.card * qc π + 1 := by
+  have hf' : ∀ K ∈ ms π, f (mp π K) + ((A ∩ K).card : ℝ) = A.card + 1 := fun K hK =>
+    hf K (mem_powerset.1 (mem_filter.1 hK).1) (mem_filter.1 hK).2
+  have h1 : P π f = A.card + 1 - A.card * qc π := by
+    have h3 : ∀ K ∈ ms π, wt π.parts.card K.card * f (mp π K) =
+        (A.card + 1) * wt π.parts.card K.card - wt π.parts.card K.card * ((A ∩ K).card : ℝ) :=
+      fun K hK => by linear_combination wt π.parts.card K.card * hf' K hK
+    rw [P_eq hb, sum_congr rfl h3, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_ms_card hb hA,
+      sum_ms_wt hb, mul_one]
+    rfl
+  have h2 : P π (fun ρ => (A.card + 1 - f ρ) * (A.card - f ρ)) =
+      A.card * ((A.card : ℝ) - 1) / (bc π - 1) := by
+    rw [P_eq hb]
+    refine (sum_congr rfl fun K hK => ?_).trans (sum_ms_card_sq hb hA)
+    rw [eq_sub_iff_add_eq'.2 (hf' K hK)]
+    ring
+  have h3 : P π (fun ρ => (A.card - f ρ) ^ 2) =
+      P π (fun ρ => (A.card + 1 - f ρ) * (A.card - f ρ) + f ρ) + P π (fun _ => -A.card) := by
+    rw [← P_add]
+    congr 1
+    funext ρ
+    ring
+  refine ⟨h1, ?_⟩
+  rw [h3, P_add, P_const, h2, h1]
+  ring
+
 private lemma P_yc {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π yc = yc π + 1 - yc π * qc π := by
-  have h1 := sum_ms_card hb (A := ib π) (Finset.filter_subset _ _)
-  have h2 := sum_ms_wt hb
-  have h3 : ∀ K ∈ ms π, wt π.parts.card K.card * yc (mp π K) =
-      (yc π + 1) * wt π.parts.card K.card - wt π.parts.card K.card * ((ib π ∩ K).card : ℝ) := by
-    intro K hK
-    obtain ⟨h4, h5⟩ := mem_filter.1 hK
-    have h6 : (yc (mp π K) : ℝ) + ((ib π ∩ K).card : ℝ) = yc π + 1 := by
-      unfold yc
-      exact_mod_cast card_ib_mp (mem_powerset.1 h4) h5
-    linear_combination wt π.parts.card K.card * h6
-  rw [P_eq hb, sum_congr rfl h3, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2, mul_one]
-  rfl
+    P π yc = yc π + 1 - yc π * qc π :=
+  (P_count hb (Finset.filter_subset _ _) fun _ => yc_mp).1
 
 private lemma P_bc {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π bc = bc π + 1 - bc π * qc π := by
-  have h1 := sum_ms_card hb (A := π.parts) subset_rfl
-  have h2 := sum_ms_wt hb
-  have h3 : ∀ K ∈ ms π, wt π.parts.card K.card * bc (mp π K) =
-      (bc π + 1) * wt π.parts.card K.card - wt π.parts.card K.card * ((π.parts ∩ K).card : ℝ) := by
-    intro K hK
-    obtain ⟨h4, h5⟩ := mem_filter.1 hK
-    have h6 : (bc (mp π K) : ℝ) + ((π.parts ∩ K).card : ℝ) = bc π + 1 := by
-      rw [Finset.inter_eq_right.2 (mem_powerset.1 h4)]
-      unfold bc
-      exact_mod_cast card_mp (mem_powerset.1 h4) h5
-    linear_combination wt π.parts.card K.card * h6
-  rw [P_eq hb, sum_congr rfl h3, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2, mul_one]
-  rfl
-
-private lemma P_yc_sq {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π (fun ρ => (yc π + 1 - yc ρ) * (yc π - yc ρ)) = yc π * (yc π - 1) / (bc π - 1) := by
-  have h1 := sum_ms_card_sq hb (A := ib π) (Finset.filter_subset _ _)
-  rw [P_eq hb]
-  refine (sum_congr rfl fun K hK => ?_).trans h1
-  obtain ⟨h4, h5⟩ := mem_filter.1 hK
-  have h6 : (yc (mp π K) : ℝ) + ((ib π ∩ K).card : ℝ) = yc π + 1 := by
-    unfold yc
-    exact_mod_cast card_ib_mp (mem_powerset.1 h4) h5
-  have h7 : ((ib π ∩ K).card : ℝ) = yc π + 1 - yc (mp π K) := by linarith
-  rw [h7]
-  ring
-
-private lemma P_bc_sq {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π (fun ρ => (bc π + 1 - bc ρ) * (bc π - bc ρ)) = bc π := by
-  have h1 := sum_ms_card_sq hb (A := π.parts) subset_rfl
-  have hb' : (2 : ℝ) ≤ π.parts.card := by exact_mod_cast hb
-  rw [mul_div_assoc, div_self (by linarith), mul_one] at h1
-  rw [P_eq hb]
-  refine (sum_congr rfl fun K hK => ?_).trans h1
-  obtain ⟨h4, h5⟩ := mem_filter.1 hK
-  have h6 : (bc (mp π K) : ℝ) + (K.card : ℝ) = bc π + 1 := by
-    unfold bc
-    exact_mod_cast card_mp (mem_powerset.1 h4) h5
-  have h7 : (K.card : ℝ) = bc π + 1 - bc (mp π K) := by linarith
-  rw [Finset.inter_eq_right.2 (mem_powerset.1 h4), h7]
-  ring
+    P π bc = bc π + 1 - bc π * qc π :=
+  (P_count hb subset_rfl fun _ => bc_mp).1
 
 /-- The law of the number of blocks after one jump. -/
 private lemma sum_jp_card {π : SamplePartition n} {c : ℕ} (hc : π.parts.card = c + 1)
@@ -1045,9 +1040,7 @@ private lemma lintegral_len_le (hn : 0 < n) {r : SamplePartition n → ℕ}
     simp
   · have hb : 2 ≤ π.parts.card := h2
     have hb' : (2 : ℝ) ≤ π.parts.card := by exact_mod_cast hb
-    have hm : Measurable fun p : ((SamplePartition n → SamplePartition n) × ℝ) × (Steps n) =>
-        len r (p.1.1 π) p.2 := by
-      exact measurable_len_step r π
+    have hm := measurable_len_step r π
     have e1 : ∀ ω : Steps n, len r π ω = (r π : ℝ≥0∞) *
         ENNReal.ofReal ((ω 0).2 / ((π.parts.card : ℝ) - 1)) +
           len r ((ω 0).1 π) (ctmcShift 1 ω) := fun ω => by
@@ -1160,9 +1153,7 @@ private lemma expFun_step (hn : 0 < n) {z : ℂ} (hz : z.re ≤ 0) {r : SamplePa
   let H : ((SamplePartition n → SamplePartition n) × ℝ) × (Steps n) → ℂ := fun p =>
     Complex.exp ((z * (c : ℂ)) * ((max p.1.2 0 : ℝ) : ℂ)) *
       Complex.exp (z * ((len r (p.1.1 π) p.2).toReal : ℂ))
-  have hm : Measurable fun p : ((SamplePartition n → SamplePartition n) × ℝ) × (Steps n) =>
-      len r (p.1.1 π) p.2 :=
-    measurable_len_step r π
+  have hm := measurable_len_step r π
   have hHm : Measurable H := by
     have := hm.ennreal_toReal
     fun_prop
@@ -1305,6 +1296,10 @@ private lemma state_facts {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
     rw [div_le_one (by linarith)]
     exact h3
 
+private lemma qc_nonneg {π : SamplePartition n} (hb : 2 ≤ π.parts.card) : 0 ≤ qc π := by
+  obtain ⟨h1, -, -, -, -, h2, -⟩ := state_facts hb
+  exact (one_div_nonneg.2 (by linarith)).trans h2
+
 private lemma bc_mp_le {π : SamplePartition n} {K : Finset (Finset (Fin n))}
     (hK : K ⊆ π.parts) (h2 : 2 ≤ K.card) : bc (mp π K) ≤ bc π - 1 := by
   have h1 := card_mp hK h2
@@ -1326,13 +1321,25 @@ private def DriftHyp (m l : ℝ) : Prop := ∀ b : ℕ, 2 ≤ b → m ≤ b → 
 private lemma bq_ge {m l : ℝ} (hd : DriftHyp m l) {π : SamplePartition n}
     (hb : 2 ≤ π.parts.card) (hm : m ≤ bc π) :
     l / 2 ≤ bc π * qc π ∧ l / 2 ≤ (bc π - 1) * qc π := by
-  obtain ⟨h1, -, -, h2, h3, h4, -⟩ := state_facts hb
+  obtain ⟨h1, -, -, h2, h3, -, -⟩ := state_facts hb
   have h5 := hd _ hb hm
-  have h6 : 0 ≤ qc π := le_trans (by have : 0 < bc π - 1 := by linarith
-                                     positivity) h4
+  have h6 := qc_nonneg hb
   rw [h3]
   refine ⟨?_, h5⟩
   nlinarith
+
+/-- Under the drift hypothesis `DriftHyp m l` with `4 ≤ l`, for `0 ≤ a` and a partition with
+`b ≥ 2` blocks and `m ≤ b`, the quotient `a / (b - 1)` is at most `4 / l` times `a` times the mean
+number of merging blocks per block. -/
+private lemma div_le_mul_qc {m l a : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (ha : 0 ≤ a)
+    {π : SamplePartition n} (hb : 2 ≤ π.parts.card) (hm : m ≤ bc π) :
+    a / (bc π - 1) ≤ 4 / l * (a * qc π) := by
+  have h1 := (bq_ge hd hb hm).2
+  have h2 : 1 ≤ 4 / l * ((bc π - 1) * qc π) := by
+    calc (1 : ℝ) ≤ 4 / l * (l / 2) := by field_simp; norm_num
+      _ ≤ _ := by gcongr
+  rw [div_le_iff₀ (by linarith [(state_facts hb).1])]
+  linarith [mul_le_mul_of_nonneg_left h2 ha]
 
 private lemma P_pot {m l N : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
     {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
@@ -1377,6 +1384,11 @@ private lemma pot_nonneg {m l N : ℝ} (hm : 0 ≤ m) (hl : 4 ≤ l) (hN : 0 ≤
   have : 0 ≤ bc π := Nat.cast_nonneg _
   unfold pot
   positivity
+
+private lemma pot_le {m l N : ℝ} (hl : 4 ≤ l) (π : SamplePartition n) :
+    pot m l N π ≤ m + 4 / l * N := by
+  unfold pot
+  gcongr <;> exact min_le_right _ _
 
 /-- Lyapunov potential bounding the reciprocal-block sum over mergers with `M ≤ b`: under the
 hypotheses of `P_lpot` (`DriftHyp`, `4 ≤ l`, `0 < M`, `m ≤ M`), it decreases in expectation by at
@@ -1443,11 +1455,11 @@ private noncomputable def phi2 (m l : ℝ) (π : SamplePartition n) : ℝ :=
 private noncomputable def phi3 (m l : ℝ) (π : SamplePartition n) : ℝ :=
   4 / l * ((yc π ^ 2 + phi2 m l π) + (2 * m + 1) * pot m l n π)
 
-private lemma bc_le (π : SamplePartition n) : bc π ≤ n := by
-  unfold bc
-  have := π.card_parts_le_card
-  simp only [Finset.card_univ, Fintype.card_fin] at this
-  exact_mod_cast this
+private lemma card_parts_le (π : SamplePartition n) : π.parts.card ≤ n := by
+  simpa using π.card_parts_le_card
+
+private lemma bc_le (π : SamplePartition n) : bc π ≤ n :=
+  Nat.cast_le.2 (card_parts_le π)
 
 private lemma P_phi1 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
     {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
@@ -1484,30 +1496,15 @@ private lemma P_phi2 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
 
 /-- The second moment of the change of the number of internal blocks. -/
 private lemma P_yc_diff {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
-    P π (fun ρ => (yc π - yc ρ) ^ 2) = yc π * (yc π - 1) / (bc π - 1) - yc π * qc π + 1 := by
-  have h1 := P_yc_sq hb
-  have h2 := P_yc hb
-  have h3 : P π (fun ρ => (yc π - yc ρ) ^ 2) =
-      P π (fun ρ => (yc π + 1 - yc ρ) * (yc π - yc ρ) + yc ρ) + P π (fun _ => - yc π) := by
-    rw [← P_add]
-    congr 1
-    funext ρ
-    ring
-  rw [h3, P_add, P_const, h1, show P π (fun ρ => yc ρ) = P π yc from rfl, h2]
-  ring
+    P π (fun ρ => (yc π - yc ρ) ^ 2) = yc π * (yc π - 1) / (bc π - 1) - yc π * qc π + 1 :=
+  (P_count hb (Finset.filter_subset _ _) fun _ => yc_mp).2
 
 private lemma P_bc_diff {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
     P π (fun ρ => (bc π - bc ρ) ^ 2) = bc π - bc π * qc π + 1 := by
-  have h1 := P_bc_sq hb
-  have h2 := P_bc hb
-  have h3 : P π (fun ρ => (bc π - bc ρ) ^ 2) =
-      P π (fun ρ => (bc π + 1 - bc ρ) * (bc π - bc ρ) + bc ρ) + P π (fun _ => - bc π) := by
-    rw [← P_add]
-    congr 1
-    funext ρ
-    ring
-  rw [h3, P_add, P_const, h1, show P π (fun ρ => bc ρ) = P π bc from rfl, h2]
-  ring
+  have h1 : bc π - 1 ≠ 0 := by linarith [(state_facts hb).1]
+  refine (P_count hb subset_rfl fun _ => bc_mp).2.trans ?_
+  change bc π * (bc π - 1) / (bc π - 1) - bc π * qc π + 1 = _
+  rw [mul_div_cancel_right₀ _ h1]
 
 private lemma P_yc_pow {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
     P π (fun ρ => yc ρ ^ 2) ≤ yc π ^ 2 - yc π ^ 2 * qc π + 2 * yc π + 1 := by
@@ -1528,11 +1525,7 @@ private lemma P_yc_pow {π : SamplePartition n} (hb : 2 ≤ π.parts.card) :
       have : 0 < bc π - 1 := by linarith
       positivity
     nlinarith [sq_nonneg (yc π)]
-  have h14 : 0 ≤ yc π * qc π := by
-    have : 0 < 1 / (bc π - 1) := by
-      have : 0 < bc π - 1 := by linarith
-      positivity
-    exact mul_nonneg h5 (this.le.trans h9)
+  have h14 : 0 ≤ yc π * qc π := mul_nonneg h5 (qc_nonneg hb)
   nlinarith
 
 private lemma P_phi3 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hm : 0 ≤ m)
@@ -1543,8 +1536,7 @@ private lemma P_phi3 {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hm : 0 ≤ 
   have h2 := P_yc_pow hb
   have h3 := P_phi2 hd hl hb
   obtain ⟨h4, h5, h6, h7, h8, h9, h10⟩ := state_facts hb
-  have hq : 0 ≤ qc π := le_trans (by have : 0 < bc π - 1 := by linarith
-                                     positivity) h9
+  have hq := qc_nonneg hb
   unfold phi3
   rw [P_mul, P_add, P_add, P_mul]
   have h11 : 2 * yc π ≤ 4 / l * (bc π * qc π * yc π) + 2 * m := by
@@ -1605,16 +1597,8 @@ private lemma norm_expFun_total_sub_le (hn : 0 < n) {m l M C₁ C₂ : ℝ} (hd 
     rw [e1] at key
     refine key.trans ?_
     have e2 : bc (⊥ : SamplePartition n) = n := by unfold bc; rw [bot_card n]
-    have e3 : pot m l M (⊥ : SamplePartition n) ≤ m + 4 / l * M := by
-      unfold pot
-      gcongr
-      · exact min_le_right _ _
-      · exact min_le_right _ _
-    have e4 : pot m l n (⊥ : SamplePartition n) ≤ m + 4 / l * n := by
-      unfold pot
-      gcongr
-      · exact min_le_right _ _
-      · exact min_le_right _ _
+    have e3 := pot_le (m := m) (N := M) hl (⊥ : SamplePartition n)
+    have e4 := pot_le (m := m) (N := n) hl (⊥ : SamplePartition n)
     have e5 : lpot l M (⊥ : SamplePartition n) = 4 / l * Real.log (1 + n / M) := by
       unfold lpot
       rw [e2]
@@ -1766,16 +1750,11 @@ private lemma internal_second {l x : ℝ} (hl : 4 ≤ l) {π : SamplePartition n
       (2 / l ^ 2 + 2 * n / l ^ 4)) := by
   have hl0 : 0 < l := by linarith
   obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
-  have hbn : π.parts.card ≤ n := by
-    have h := bc_le π
-    unfold bc at h
-    exact_mod_cast h
   have hc1 : 0 < bc π - 1 := by linarith
   set b := bc π with hbdef
   set y := yc π with hydef
   set k := qc π with hkdef
-  set h := hs (π.parts.card - 1) with hhdef
-  have hk0 : 0 ≤ k := le_trans (by positivity) s6
+  have hk0 : 0 ≤ k := qc_nonneg hb
   have h1 : P π (fun ρ => (x * qI l ρ - x * qI l π) ^ 2) ≤ P π (fun ρ =>
       x ^ 2 * (2 / l ^ 2) * (yc π - yc ρ) ^ 2 + x ^ 2 * (2 / l ^ 4) * (bc π - bc ρ) ^ 2) := by
     refine P_mono hb fun K _ _ => ?_
@@ -1817,16 +1796,12 @@ private lemma internal_defect {l x : ℝ} (hl : 4 ≤ l) (hx : 0 ≤ x) {π : Sa
   have hq0 := fun π : SamplePartition n => qI_nonneg hl π
   refine le_trans ?_ (add_le_add le_rfl (internal_second (x := x) hl hb))
   obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
-  have hbn : π.parts.card ≤ n := by
-    have h := bc_le π
-    unfold bc at h
-    exact_mod_cast h
   have hc1 : 0 < bc π - 1 := by linarith
   set b := bc π with hbdef
   set y := yc π with hydef
   set k := qc π with hkdef
   set h := hs (π.parts.card - 1) with hhdef
-  have hk0 : 0 ≤ k := le_trans (by positivity) s6
+  have hk0 : 0 ≤ k := qc_nonneg hb
   set B : SamplePartition n → ℝ := fun π => Real.exp (-(x * qI l π)) with hB
   -- the second-order expansion
   have hB1 : B π ≤ 1 := Real.exp_le_one_iff.2 (by
@@ -1895,16 +1870,12 @@ private lemma internal_drift {m l M D : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
   obtain ⟨p1, p2⟩ := P_pot (N := M) hd hl hb
   have p3 := (P_pot (N := n) hd hl hb).2 (bc_le π)
   obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
-  have hbn : π.parts.card ≤ n := by
-    have h := bc_le π
-    unfold bc at h
-    exact_mod_cast h
   have hc1 : 0 < bc π - 1 := by linarith
   set b := bc π with hbdef
   set y := yc π with hydef
   set k := qc π with hkdef
   set h := hs (π.parts.card - 1) with hhdef
-  have hk0 : 0 ≤ k := le_trans (by positivity) s6
+  have hk0 : 0 ≤ k := qc_nonneg hb
   set d : ℝ := dI l π with hd0
   have hddef : d = y / (b - 1) * ((l - h) / l) + (l - b * k + 1) / l ^ 2 := rfl
   have hbk : b * k = h + k := by rw [← s5]; ring
@@ -1929,16 +1900,8 @@ private lemma internal_drift {m l M D : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
       abs_of_pos (show 0 < l ^ 2 by positivity)]
     gcongr
   rcases le_or_gt M b with hMb | hMb
-  · have h5 := hD2 _ hb hbn hMb
-    have h6 := (bq_ge hd hb (hmM.trans hMb)).2
-    have h7 : y / (b - 1) ≤ 4 / l * (y * k) := by
-      rw [div_le_iff₀ hc1]
-      have : 1 ≤ 4 / l * ((b - 1) * k) := by
-        calc (1 : ℝ) ≤ 4 / l * (l / 2) := by field_simp; norm_num
-          _ ≤ _ := by gcongr
-      calc y = y * 1 := (mul_one y).symm
-        _ ≤ y * (4 / l * ((b - 1) * k)) := by gcongr
-        _ = _ := by ring
+  · have h5 := hD2 _ hb (card_parts_le π) hMb
+    have h7 : y / (b - 1) ≤ 4 / l * (y * k) := div_le_mul_qc hd hl s2 hb (hmM.trans hMb)
     have h8 : y / (b - 1) * (|l - h| / l) ≤ D / l * (4 / l * (y * k)) := by
       rw [mul_comm]
       gcongr
@@ -1950,7 +1913,7 @@ private lemma internal_drift {m l M D : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l)
     linarith
   · have h5 := p2 hMb.le
     have h6 : |l - h| ≤ l := by
-      have := hu _ hb hbn
+      have := hu _ hb (card_parts_le π)
       rw [abs_le]
       constructor <;> linarith
     have h7 : y / (b - 1) ≤ 2 := by
@@ -1976,30 +1939,17 @@ private lemma internal_square {m l : ℝ} (hd : DriftHyp m l) (hl : 4 ≤ l) (hm
   have p3 := (P_pot (N := n) hd hl hb).2 (bc_le π)
   have p4 := P_phi3 hd hl hm hb
   obtain ⟨s1, s2, s3, s4, s5, s6, s7⟩ := state_facts hb
-  have hbn : π.parts.card ≤ n := by
-    have h := bc_le π
-    unfold bc at h
-    exact_mod_cast h
   have hc1 : 0 < bc π - 1 := by linarith
   set b := bc π with hbdef
   set y := yc π with hydef
   set k := qc π with hkdef
-  set h := hs (π.parts.card - 1) with hhdef
-  have hk0 : 0 ≤ k := le_trans (by positivity) s6
+  have hk0 : 0 ≤ k := qc_nonneg hb
   have h1 : 0 ≤ 4 / l * (y ^ 2 * k) := by positivity
   have h2 : 2 * m * 1 ≤ 2 * m * (pot m l n π - P π (pot m l n)) := by
     gcongr
     linarith
   rcases le_or_gt m b with hmb | hmb
-  · have h6 := (bq_ge hd hb hmb).2
-    have h7 : y ^ 2 / (b - 1) ≤ 4 / l * (y ^ 2 * k) := by
-      rw [div_le_iff₀ hc1]
-      have : 1 ≤ 4 / l * ((b - 1) * k) := by
-        calc (1 : ℝ) ≤ 4 / l * (l / 2) := by field_simp; norm_num
-          _ ≤ _ := by gcongr
-      calc y ^ 2 = y ^ 2 * 1 := (mul_one _).symm
-        _ ≤ y ^ 2 * (4 / l * ((b - 1) * k)) := by gcongr
-        _ = _ := by ring
+  · have h7 : y ^ 2 / (b - 1) ≤ 4 / l * (y ^ 2 * k) := div_le_mul_qc hd hl (sq_nonneg y) hb hmb
     linarith
   · have h7 : y ^ 2 / (b - 1) ≤ 2 * m := by
       rw [div_le_iff₀ hc1]
@@ -2049,16 +1999,8 @@ private lemma norm_expFun_internal_sub_le (hn : 0 < n) {m l M D x : ℝ} (hd : D
       unfold yc
       rw [this]
       simp
-    have e3 : pot m l M (⊥ : SamplePartition n) ≤ m + 4 / l * M := by
-      unfold pot
-      gcongr
-      · exact min_le_right _ _
-      · exact min_le_right _ _
-    have e4 : pot m l n (⊥ : SamplePartition n) ≤ m + 4 / l * n := by
-      unfold pot
-      gcongr
-      · exact min_le_right _ _
-      · exact min_le_right _ _
+    have e3 := pot_le (m := m) (N := M) hl (⊥ : SamplePartition n)
+    have e4 := pot_le (m := m) (N := n) hl (⊥ : SamplePartition n)
     have e5 : qI l (⊥ : SamplePartition n) = n / l ^ 2 := by simp only [qI, e1, e2]; ring
     rw [e5] at key
     refine key.trans ?_
@@ -2166,6 +2108,9 @@ private lemma tendsto_pow_mul_exp_half (k : ℕ) :
   rw [← mul_assoc, ← mul_pow]
   congr 2
   ring
+
+private lemma exp_eq_sq_exp_half (x : ℝ) : Real.exp x = Real.exp (x / 2) ^ 2 := by
+  rw [Real.exp_half, Real.sq_sqrt (Real.exp_pos x).le]
 
 /-- The centering `x + log x + κ`. -/
 private noncomputable def lam (κ x : ℝ) : ℝ := x + Real.log x + κ
@@ -2303,11 +2248,7 @@ private lemma tendsto_errI (r : ℝ) : Tendsto (fun x : ℝ => errI (Real.exp (x
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with x hx
   have hP := Real.exp_pos (x / 2)
-  have e1 : Real.exp x = Real.exp (x / 2) ^ 2 := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
+  have e1 := exp_eq_sq_exp_half x
   have e2 : Real.exp (-(x / 2)) = 1 / Real.exp (x / 2) := by rw [Real.exp_neg, one_div]
   rw [e1, e2]
   unfold errI
@@ -2341,12 +2282,8 @@ private lemma eventually_scale : ∀ᶠ x : ℝ in atTop, 4 ≤ x ∧ 0 ≤ Real
   have hx0 : 0 < x := by linarith
   refine ⟨hx, Real.log_nonneg (by linarith), ?_⟩
   rw [le_div_iff₀ (by positivity)]
-  have h1 : Real.exp x = Real.exp (x / 2) * Real.exp (x / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
   have h2 : Real.exp (-(x / 2)) * Real.exp (x / 2) = 1 := by rw [← Real.exp_add]; simp
-  rw [h1]
+  rw [exp_eq_sq_exp_half x, sq (Real.exp _)]
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
   have h3 := Real.exp_pos (x / 2)
   calc x ^ 2 = x ^ 2 * Real.exp (-(x / 2)) * Real.exp (x / 2) := by rw [mul_assoc, h2, mul_one]
@@ -2463,11 +2400,7 @@ private lemma tendsto_errL (s : ℂ) {τ : ℝ} (hτ : 0 < τ) :
   simp only [add_zero] at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with x hx
-  have e1 : Real.exp x = Real.exp (x / 2) ^ 2 := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
+  have e1 := exp_eq_sq_exp_half x
   have e2 : Real.exp (-(x / 2)) = 1 / Real.exp (x / 2) := by rw [Real.exp_neg, one_div]
   unfold errL
   congr 1
@@ -3022,6 +2955,33 @@ private lemma mutation_close (μ : ℝ≥0) {δ : ℝ} (hδ : 0 < δ)
         gcongr
         exact lintegral_total_le hn
 
+/-- For `δ > 0`, if `D n < δ / 2` with probability tending to `1` under `mutationMeasure`, then
+`D n` plus `μ` times the distance of the rescaled internal length from `1` is below `δ` with
+probability tending to `1`. -/
+private lemma mutation_add_internal (μ : ℝ≥0) {δ : ℝ} (hδ : 0 < δ)
+    {D : ∀ n : ℕ, (Steps n) × (ℕ × ℕ) → ℝ}
+    (hD : Tendsto (fun n : ℕ => mutationMeasure volume n μ {p | δ / 2 ≤ D n p}) atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ => mutationMeasure volume n μ {p | δ ≤ D n p +
+      μ * |cs n * (internalLength volume n p.1).toReal - 1|}) atTop (𝓝 0) := by
+  have h2 := (internal_tendsto (show 0 < δ / (2 * (μ + 1)) by positivity)).congr fun n =>
+    (mutation_fst n μ (S := {ω | δ / (2 * (μ + 1)) ≤
+      |cs n * (internalLength volume n ω).toReal - 1|}) (measurableSet_le measurable_const (by
+        have := (measurable_internalLength volume n).ennreal_toReal
+        fun_prop))).symm
+  have h3 := hD.add h2
+  rw [add_zero] at h3
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun n => zero_le)
+    fun n => (measure_mono fun p hp => ?_).trans (measure_union_le _ _)
+  by_contra hcon
+  simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hcon hp
+  obtain ⟨h4, h5⟩ := hcon
+  have h8 : (μ : ℝ) * |cs n * (internalLength volume n p.1).toReal - 1| ≤ δ / 2 := by
+    calc _ ≤ (μ : ℝ) * (δ / (2 * (μ + 1))) := by gcongr
+      _ ≤ δ / 2 := by
+        rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [μ.coe_nonneg]
+  linarith
+
 /-- **Total, internal and external lengths of the Bolthausen–Sznitman coalescent** (Kersting,
 Pardo and Siri-Jégousse 2014, Theorem 1, Corollary 1 and Proposition 2). For the
 Bolthausen–Sznitman coalescent (`Λ = volume` on `[0, 1]`) of a sample of `n` genes, let `I⁽ⁿ⁾`
@@ -3107,25 +3067,15 @@ public theorem tendsto_internalLength_externalLength (μ : ℝ≥0) :
         ring
       rw [h4, abs_neg]
   · intro ε hε
-    have h1 := mutation_close μ (half_pos hε) Prod.fst measurable_fst
+    have h1 := mutation_add_internal μ hε <|
+      mutation_close μ (half_pos hε) Prod.fst measurable_fst
       (fun n => internalLength volume n) (measurable_internalLength volume)
       (fun n ω => by rw [← internalLength_add_externalLength]; exact le_self_add)
       (fun n ω => by
         rw [mutationKernel, Kernel.prod_apply, Measure.map_fst_prod]
         simp [poissonMeasureKernel_apply])
-    have hδ : 0 < ε / (2 * (μ + 1)) := by positivity
-    have h2 := (hI _ hδ).congr fun n => (mutation_fst n μ (S := {ω | ε / (2 * (μ + 1)) ≤
-      |cs n * (internalLength volume n ω).toReal - 1|}) (measurableSet_le measurable_const (by
-        have := hmI n
-        fun_prop))).symm
-    have h3 := h1.add h2
-    rw [add_zero] at h3
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h3 (fun n => zero_le)
-      fun n => ?_
-    refine (measure_mono fun p hp => ?_).trans (measure_union_le _ _)
-    by_contra hcon
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hcon hp
-    obtain ⟨h4, h5⟩ := hcon
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun n => zero_le)
+      fun n => measure_mono fun p (hp : ε ≤ |_|) => ?_
     have h6 : Real.log n ^ 2 / n * (p.2.1 : ℝ) - μ =
         (cs n * (p.2.1 : ℝ) - cs n * (μ * (internalLength volume n p.1).toReal)) +
           μ * (cs n * (internalLength volume n p.1).toReal - 1) := by
@@ -3133,33 +3083,21 @@ public theorem tendsto_internalLength_externalLength (μ : ℝ≥0) :
       ring
     rw [h6] at hp
     have h7 := hp.trans (abs_add_le _ _)
-    rw [abs_mul, NNReal.abs_eq] at h7
-    have h8 : (μ : ℝ) * |cs n * (internalLength volume n p.1).toReal - 1| ≤ ε / 2 := by
-      calc _ ≤ (μ : ℝ) * (ε / (2 * (μ + 1))) := by gcongr
-        _ ≤ ε / 2 := by
-          rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-          nlinarith [μ.coe_nonneg]
-    linarith
+    rwa [abs_mul, NNReal.abs_eq] at h7
   · refine tendsto_dist_affine (fun n => mutationMeasure volume n μ) (X := fun n p => XL n p.1)
       (fun n => (measurable_XL n).comp measurable_fst) (fun n => ?_) μ (fun δ hδ => ?_) hν
       fun t => ?_
     · have : Measurable fun p : (Steps n) × (ℕ × ℕ) => (p.2.2 : ℝ) :=
         measurable_from_nat.comp (measurable_snd.comp measurable_snd)
       fun_prop
-    · have h1 := mutation_close μ (half_pos hδ) Prod.snd measurable_snd
+    · have h1 := mutation_add_internal μ hδ <|
+        mutation_close μ (half_pos hδ) Prod.snd measurable_snd
         (fun n => externalLength volume n) (measurable_externalLength volume)
         (fun n ω => by rw [← internalLength_add_externalLength]; exact le_add_self)
         (fun n ω => by
           rw [mutationKernel, Kernel.prod_apply, Measure.map_snd_prod]
           simp [poissonMeasureKernel_apply])
-      have hδ' : 0 < δ / (2 * (μ + 1)) := by positivity
-      have h2 := (hI _ hδ').congr fun n => (mutation_fst n μ (S := {ω | δ / (2 * (μ + 1)) ≤
-        |cs n * (internalLength volume n ω).toReal - 1|}) (measurableSet_le measurable_const (by
-          have := hmI n
-          fun_prop))).symm
-      have h3 := h1.add h2
-      rw [add_zero] at h3
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h3
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1
         (Eventually.of_forall fun n => zero_le) ?_
       filter_upwards [hadd] with n hn
       have hn' : ∀ᵐ p ∂mutationMeasure volume n μ, (totalLength volume n p.1).toReal =
@@ -3170,17 +3108,8 @@ public theorem tendsto_internalLength_externalLength (μ : ℝ≥0) :
             ((hmI n).add (hmE n))).compl
         rw [ae_iff]
         exact (mutation_fst n μ hS).trans (ae_iff.1 hn)
-      refine (measure_mono_ae ?_).trans (measure_union_le _ _)
-      filter_upwards [hn'] with p hp hq
-      by_contra hcon
-      have h4 : ¬ δ / 2 ≤
-          |cs n * (p.2.2 : ℝ) - cs n * (μ * (externalLength volume n p.1).toReal)| :=
-        fun h => hcon (Or.inl h)
-      have h5 : ¬ δ / (2 * (μ + 1)) ≤ |cs n * (internalLength volume n p.1).toReal - 1| :=
-        fun h => hcon (Or.inr h)
-      rw [not_le] at h4 h5
-      have hq' : δ ≤ |Real.log n ^ 2 / n * (p.2.2 : ℝ) - μ * Real.log n -
-        μ * Real.log (Real.log n) - μ * XL n p.1 - -μ| := hq
+      refine measure_mono_ae ?_
+      filter_upwards [hn'] with p hp (hq : δ ≤ |_|)
       have h6 : Real.log n ^ 2 / n * (p.2.2 : ℝ) - μ * Real.log n -
           μ * Real.log (Real.log n) - μ * XL n p.1 - -μ =
           (cs n * (p.2.2 : ℝ) - cs n * (μ * (externalLength volume n p.1).toReal)) -
@@ -3188,15 +3117,9 @@ public theorem tendsto_internalLength_externalLength (μ : ℝ≥0) :
         rw [XL, hp]
         unfold cs
         ring
-      rw [h6] at hq'
-      have h7 := hq'.trans (abs_sub _ _)
-      rw [abs_mul, NNReal.abs_eq] at h7
-      have h8 : (μ : ℝ) * |cs n * (internalLength volume n p.1).toReal - 1| ≤ δ / 2 := by
-        calc _ ≤ (μ : ℝ) * (δ / (2 * (μ + 1))) := by gcongr
-          _ ≤ δ / 2 := by
-            rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-            nlinarith [μ.coe_nonneg]
-      linarith
+      rw [h6] at hq
+      have h7 := hq.trans (abs_sub _ _)
+      rwa [abs_mul, NNReal.abs_eq] at h7
     · refine (tendsto_charFun_XL t).congr fun n => ?_
       have h1 := Measure.fst_compProd (inputMeasure volume n) (mutationKernel volume n μ)
       rw [← h1, Measure.fst, Measure.map_map (measurable_XL n) measurable_fst]
