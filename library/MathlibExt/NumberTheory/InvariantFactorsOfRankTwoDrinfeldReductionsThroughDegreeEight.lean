@@ -304,80 +304,6 @@ private lemma basis69 : hasBasis 69 := by decide +kernel
 
 private lemma basis70 : hasBasis 70 := by decide +kernel
 
-private lemma transforms (i : I) : hasBasis i := by
-  fin_cases i
-  · exact basis0
-  · exact basis1
-  · exact basis2
-  · exact basis3
-  · exact basis4
-  · exact basis5
-  · exact basis6
-  · exact basis7
-  · exact basis8
-  · exact basis9
-  · exact basis10
-  · exact basis11
-  · exact basis12
-  · exact basis13
-  · exact basis14
-  · exact basis15
-  · exact basis16
-  · exact basis17
-  · exact basis18
-  · exact basis19
-  · exact basis20
-  · exact basis21
-  · exact basis22
-  · exact basis23
-  · exact basis24
-  · exact basis25
-  · exact basis26
-  · exact basis27
-  · exact basis28
-  · exact basis29
-  · exact basis30
-  · exact basis31
-  · exact basis32
-  · exact basis33
-  · exact basis34
-  · exact basis35
-  · exact basis36
-  · exact basis37
-  · exact basis38
-  · exact basis39
-  · exact basis40
-  · exact basis41
-  · exact basis42
-  · exact basis43
-  · exact basis44
-  · exact basis45
-  · exact basis46
-  · exact basis47
-  · exact basis48
-  · exact basis49
-  · exact basis50
-  · exact basis51
-  · exact basis52
-  · exact basis53
-  · exact basis54
-  · exact basis55
-  · exact basis56
-  · exact basis57
-  · exact basis58
-  · exact basis59
-  · exact basis60
-  · exact basis61
-  · exact basis62
-  · exact basis63
-  · exact basis64
-  · exact basis65
-  · exact basis66
-  · exact basis67
-  · exact basis68
-  · exact basis69
-  · exact basis70
-
 private lemma gc0 : numGen 0 = gens 0 := by decide +kernel
 
 private lemma gc1 : numGen 1 = gens 1 := by decide +kernel
@@ -520,79 +446,87 @@ private lemma gc69 : numGen 69 = gens 69 := by decide +kernel
 
 private lemma gc70 : numGen 70 = gens 70 := by decide +kernel
 
-private lemma genCounts (i : I) : numGen i = gens i := by
+/-- For each of the 71 rows, the basis check holds and the computed generator count
+agrees with the table. -/
+private lemma basisAndGenCount (i : I) : hasBasis i ∧ numGen i = gens i := by
   fin_cases i
-  · exact gc0
-  · exact gc1
-  · exact gc2
-  · exact gc3
-  · exact gc4
-  · exact gc5
-  · exact gc6
-  · exact gc7
-  · exact gc8
-  · exact gc9
-  · exact gc10
-  · exact gc11
-  · exact gc12
-  · exact gc13
-  · exact gc14
-  · exact gc15
-  · exact gc16
-  · exact gc17
-  · exact gc18
-  · exact gc19
-  · exact gc20
-  · exact gc21
-  · exact gc22
-  · exact gc23
-  · exact gc24
-  · exact gc25
-  · exact gc26
-  · exact gc27
-  · exact gc28
-  · exact gc29
-  · exact gc30
-  · exact gc31
-  · exact gc32
-  · exact gc33
-  · exact gc34
-  · exact gc35
-  · exact gc36
-  · exact gc37
-  · exact gc38
-  · exact gc39
-  · exact gc40
-  · exact gc41
-  · exact gc42
-  · exact gc43
-  · exact gc44
-  · exact gc45
-  · exact gc46
-  · exact gc47
-  · exact gc48
-  · exact gc49
-  · exact gc50
-  · exact gc51
-  · exact gc52
-  · exact gc53
-  · exact gc54
-  · exact gc55
-  · exact gc56
-  · exact gc57
-  · exact gc58
-  · exact gc59
-  · exact gc60
-  · exact gc61
-  · exact gc62
-  · exact gc63
-  · exact gc64
-  · exact gc65
-  · exact gc66
-  · exact gc67
-  · exact gc68
-  · exact gc69
-  · exact gc70
+  · exact ⟨basis0, gc0⟩
+  · exact ⟨basis1, gc1⟩
+  · exact ⟨basis2, gc2⟩
+  · exact ⟨basis3, gc3⟩
+  · exact ⟨basis4, gc4⟩
+  · exact ⟨basis5, gc5⟩
+  · exact ⟨basis6, gc6⟩
+  · exact ⟨basis7, gc7⟩
+  · exact ⟨basis8, gc8⟩
+  · exact ⟨basis9, gc9⟩
+  · exact ⟨basis10, gc10⟩
+  · exact ⟨basis11, gc11⟩
+  · exact ⟨basis12, gc12⟩
+  · exact ⟨basis13, gc13⟩
+  · exact ⟨basis14, gc14⟩
+  · exact ⟨basis15, gc15⟩
+  · exact ⟨basis16, gc16⟩
+  · exact ⟨basis17, gc17⟩
+  · exact ⟨basis18, gc18⟩
+  · exact ⟨basis19, gc19⟩
+  · exact ⟨basis20, gc20⟩
+  · exact ⟨basis21, gc21⟩
+  · exact ⟨basis22, gc22⟩
+  · exact ⟨basis23, gc23⟩
+  · exact ⟨basis24, gc24⟩
+  · exact ⟨basis25, gc25⟩
+  · exact ⟨basis26, gc26⟩
+  · exact ⟨basis27, gc27⟩
+  · exact ⟨basis28, gc28⟩
+  · exact ⟨basis29, gc29⟩
+  · exact ⟨basis30, gc30⟩
+  · exact ⟨basis31, gc31⟩
+  · exact ⟨basis32, gc32⟩
+  · exact ⟨basis33, gc33⟩
+  · exact ⟨basis34, gc34⟩
+  · exact ⟨basis35, gc35⟩
+  · exact ⟨basis36, gc36⟩
+  · exact ⟨basis37, gc37⟩
+  · exact ⟨basis38, gc38⟩
+  · exact ⟨basis39, gc39⟩
+  · exact ⟨basis40, gc40⟩
+  · exact ⟨basis41, gc41⟩
+  · exact ⟨basis42, gc42⟩
+  · exact ⟨basis43, gc43⟩
+  · exact ⟨basis44, gc44⟩
+  · exact ⟨basis45, gc45⟩
+  · exact ⟨basis46, gc46⟩
+  · exact ⟨basis47, gc47⟩
+  · exact ⟨basis48, gc48⟩
+  · exact ⟨basis49, gc49⟩
+  · exact ⟨basis50, gc50⟩
+  · exact ⟨basis51, gc51⟩
+  · exact ⟨basis52, gc52⟩
+  · exact ⟨basis53, gc53⟩
+  · exact ⟨basis54, gc54⟩
+  · exact ⟨basis55, gc55⟩
+  · exact ⟨basis56, gc56⟩
+  · exact ⟨basis57, gc57⟩
+  · exact ⟨basis58, gc58⟩
+  · exact ⟨basis59, gc59⟩
+  · exact ⟨basis60, gc60⟩
+  · exact ⟨basis61, gc61⟩
+  · exact ⟨basis62, gc62⟩
+  · exact ⟨basis63, gc63⟩
+  · exact ⟨basis64, gc64⟩
+  · exact ⟨basis65, gc65⟩
+  · exact ⟨basis66, gc66⟩
+  · exact ⟨basis67, gc67⟩
+  · exact ⟨basis68, gc68⟩
+  · exact ⟨basis69, gc69⟩
+  · exact ⟨basis70, gc70⟩
+
+private lemma transforms (i : I) : hasBasis i :=
+  (basisAndGenCount i).1
+
+private lemma genCounts (i : I) : numGen i = gens i :=
+  (basisAndGenCount i).2
 
 private lemma totals :
     (∀ i : I, numGen i = gens i) ∧
