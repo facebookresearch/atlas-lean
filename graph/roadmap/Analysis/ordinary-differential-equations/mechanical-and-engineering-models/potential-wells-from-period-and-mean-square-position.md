@@ -26,14 +26,18 @@ Consequently two wells of the class, on the same interval $|u|<\sqrt{E_*}$, have
 
 ## Proof depends on
 
-- [The beta integral in terms of the gamma function](../../special-functions/gamma-function/gamma-beta-relation.md): the beta integral at $(1/2,1/2)$, which gives ${\cal A}^2h(E)=\pi\int_0^Eh$ and the Abel inversion of the period and time integrals.
+- [Work of a conservative force equals the potential decrease](../../../Physics/classical-mechanics/particles-and-oscillations/work-of-a-conservative-force/conservative-force-work-eq-potential-dec.md): conservation of energy along orbits.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): on each open leg, from time to position and with $x=X(u)$.
+- [Derivative of the inverse on the target](../../calculus-in-normed-spaces/local-inversion/derivative-of-the-inverse.md): the derivative of time as a function of position on an open leg.
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the primitive $X^{j+1}/(j+1)$ of $X^jX'$.
+- [For $h$ integrable on every window $[-\sqrt E,\sqrt E]$, the Abel operator sends $G(e)=\int_{-\sqrt e}^{\sqrt e}h(u)(e-u^2)^{-1/2}\,du$ to $\pi\int_{-\sqrt E}^{\sqrt E}h$](../../real-functions/integration/abel-transform-of-a-symmetric-window-integral.md): for the Abel transforms of the period and of $\oint x^2\,dt$.
+- [Applying the Abel operator $\mathcal Ag(E)=\int_0^Eg(e)(E-e)^{-1/2}\,de$ twice gives $\pi\int_0^Eg$, so $\mathcal A$ is injective on continuous functions](../../real-functions/integration/abel-operator-applied-twice-integrates.md): injectivity of ${\cal A}$, for the converse direction.
+- [Inverse function theorem](../../calculus-in-normed-spaces/inverse-function-theorem.md): in dimension one, for the smooth potential $(\widetilde X^{-1})^2$ of a reconstructed well.
+- On a circuit of energy $E$ the velocity vanishes only at the turning positions, where $V'\ne0$, so the motion is monotone on each open leg with $|\dot x|=\sqrt{2(E-V(x))}$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- The Abel identity for time integrals over a circuit: ${\cal A}\big(\oint x^j\,dt\big)=\pi\sqrt2\,(x_+^{j+1}-x_-^{j+1})/(j+1)$ for $j=0,2$.
-- Injectivity of ${\cal A}$ on continuous functions on $[0,E_*)$.
+- Formalize the recovery of the half-width and squared midpoint of a well from its period and mean-square position.
 
 ## Sources
 

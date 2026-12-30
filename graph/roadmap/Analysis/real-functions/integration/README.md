@@ -20,6 +20,8 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [Elementary derivatives and integrals](elementary-derivatives-and-integrals/README.md)
 
 - [Jordan measure and multiple Riemann integrals](multiple-riemann-integrals/README.md)
+- [Applying the Abel operator $\mathcal Ag(E)=\int_0^Eg(e)(E-e)^{-1/2}\,de$ twice gives $\pi\int_0^Eg$, so $\mathcal A$ is injective on continuous functions](abel-operator-applied-twice-integrates.md)
+- [For $h$ integrable on every window $[-\sqrt E,\sqrt E]$, the Abel operator sends $G(e)=\int_{-\sqrt e}^{\sqrt e}h(u)(e-u^2)^{-1/2}\,du$ to $\pi\int_{-\sqrt E}^{\sqrt E}h$](abel-transform-of-a-symmetric-window-integral.md)
 
 ## Sources
 
