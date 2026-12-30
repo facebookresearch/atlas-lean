@@ -18,14 +18,14 @@ Here the orders are the least positive exponents giving $1$ in $K^\times$. The s
 
 ## Proof depends on
 
-- [The Frobenius power endomorphism](../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md) in characteristic $p$.
-- [The roots of $X^p-X$ are the prime subfield](../roots-of-x-p-minus-x.md), for the product over the $p$ translates.
-- [The integer powers of a group element that equal the identity are the multiples of its order](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md).
-- [A coprime power preserves the order of a monoid element](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-a-coprime-power.md), with exponent $p-1$.
+- [A power of an Artin–Schreier root with parameter in the prime field](../power-of-an-artin-schreier-root-over-the-prime-field.md), with parameter $1$: $c_0\ne0$ and $c_0^{N_0}=1$
+- [The gcd of a geometric sum and its ratio minus one](../../../../../Algebra/big-operators/finite-geometric-sums/gcd-of-a-geometric-sum-and-the-ratio-minus-one.md), with $q=n=p$: $\gcd(N_0,p-1)=1$
+- [The integer powers of a group element that equal the identity are the multiples of its order](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md)
+- [A coprime power preserves the order of a monoid element](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-a-coprime-power.md), with exponent $p-1$
 
 ## Expansion
 
-State the annihilating exponent and the coprimality result separately from the equality of orders, for every prime including $2$.
+The annihilating exponent and the coprimality have their own pages, listed above, for every prime including $2$. No further steps need pages.
 
 ## Sources
 
