@@ -203,24 +203,20 @@ private theorem hollowStar_of_minimal {X : Type*} {H : ConceptClass X Bool}
       have hj := hhagree _ hjW
       exact hj.symm
 
-/-- A minimal inconsistent finite set of `F.card` points bounds the hollow star
-number from below. -/
-private theorem le_hollowStarNumber_of_minimal {X : Type*} {H : ConceptClass X Bool}
-    {W : Set (X × Bool)} {F : Finset (X × Bool)} (hF : ↑F = W)
-    (hW : setVersionSpace H W = ∅)
-    (hmin : ∀ V ⊆ W, V ≠ W → setVersionSpace H V ≠ ∅) :
-    (F.card : ℕ∞) ≤ hollowStarNumber H := by
-  obtain ⟨S, hS⟩ := hollowStar_of_minimal hF hW hmin
-  exact le_sSup ⟨F.card, ⟨S, hS⟩, rfl⟩
-
-/-- An extended natural below `↑m` is at most `↑(m - 1)`. -/
-private theorem encard_le_of_lt_coe {e : ℕ∞} {m : ℕ} (h : e < (m : ℕ∞)) :
-    e ≤ (((m - 1 : ℕ)) : ℕ∞) := by
-  have htop : e ≠ ⊤ := ne_of_lt (lt_of_lt_of_le h le_top)
-  obtain ⟨t, rfl⟩ := ENat.ne_top_iff_exists.mp htop
-  have htm : t < m := ENat.natCast_lt_natCast.mp h
-  have htm1 : t ≤ m - 1 := by omega
-  exact ENat.natCast_le_natCast.mpr htm1
+/-- For a binary concept class, every finite inconsistent set of labelled examples contains
+an inconsistent subset of size at most the hollow star number. -/
+private theorem exists_inconsistent_subset_le_hollowStarNumber {X : Type*} {H : ConceptClass X Bool}
+    {W : Set (X × Bool)} (hfin : W.Finite) (hW : setVersionSpace H W = ∅) :
+    ∃ V ⊆ W, V.encard ≤ hollowStarNumber H ∧ setVersionSpace H V = ∅ := by
+  obtain ⟨V, ⟨hVW, hV⟩, hmin⟩ :=
+    (hfin.finite_subsets.sep fun V => setVersionSpace H V = ∅).exists_minimal
+      ⟨W, Set.Subset.rfl, hW⟩
+  have hVfin := hfin.subset hVW
+  obtain ⟨S, hS⟩ := hollowStar_of_minimal hVfin.coe_toFinset hV fun U hU hne hU0 =>
+    hne (hU.antisymm (hmin ⟨hU.trans hVW, hU0⟩ hU))
+  refine ⟨V, hVW, ?_, hV⟩
+  rw [hVfin.encard_eq_coe_toFinset_card]
+  exact le_sSup ⟨hVfin.toFinset.card, ⟨S, hS⟩, rfl⟩
 
 /-- The hollow star number is at most the dual Helly number. -/
 private theorem hollow_le_dual {X : Type*} (H : ConceptClass X Bool) :
@@ -236,156 +232,27 @@ private theorem hollow_le_dual {X : Type*} (H : ConceptClass X Bool) :
   obtain ⟨W, hsub, hle, hW⟩ := hm _ hVS
   exact le_trans (le_encard_of_hollowStar_subset hS hsub hW) hle
 
-/-- If the dual Helly number is finite, it is bounded by the hollow star number:
-the least valid bound is attained at a minimal inconsistent set. -/
-private theorem dual_le_hollow_of_lt_top {X : Type*} {H : ConceptClass X Bool}
-    (hfin : dualHellyNumber H < ⊤) : dualHellyNumber H ≤ hollowStarNumber H := by
-  classical
-  set T : Set ℕ := {k | ∀ S : Set (X × Bool), setVersionSpace H S = ∅ → ∃ W ⊆ S,
-      W.encard ≤ (k : ℕ∞) ∧ setVersionSpace H W = ∅} with hT_def
-  have hne : T.Nonempty := by
-    by_contra hcon
-    rw [Set.nonempty_iff_ne_empty] at hcon
-    have hTe : T = ∅ := not_not.mp hcon
-    change sInf ((fun k : ℕ => (k : ℕ∞)) '' T) < ⊤ at hfin
-    rw [hTe, Set.image_empty, sInf_empty] at hfin
-    exact lt_irrefl _ hfin
-  have hPstar : sInf T ∈ T := Nat.sInf_mem hne
-  have hkw : dualHellyNumber H = ((sInf T : ℕ) : ℕ∞) := by
-    change sInf ((fun k : ℕ => (k : ℕ∞)) '' T) = ((sInf T : ℕ) : ℕ∞)
-    refine le_antisymm (sInf_le ⟨sInf T, hPstar, rfl⟩) ?_
-    refine le_sInf fun b hb => ?_
-    obtain ⟨k, hk, rfl⟩ := hb
-    exact ENat.natCast_le_natCast.mpr (Nat.sInf_le hk)
-  by_cases hm0 : sInf T = 0
-  · rw [hkw, hm0, Nat.cast_zero]
-    exact zero_le
-  · have hge1 : 1 ≤ sInf T := Nat.one_le_iff_ne_zero.mpr hm0
-    have hnot : sInf T - 1 ∉ T := by
-      intro hcon
-      have hle := Nat.sInf_le hcon
-      omega
-    rw [hT_def, Set.mem_ofPred_eq] at hnot
-    have hne2 : ∃ S₀ : Set (X × Bool), setVersionSpace H S₀ = ∅ ∧
-        ∀ W ⊆ S₀, W.encard ≤ (((sInf T - 1 : ℕ)) : ℕ∞) →
-          setVersionSpace H W ≠ ∅ := by
-      by_contra hcon
-      apply hnot
-      intro S hS
-      by_contra hcon2
-      apply hcon
-      refine ⟨S, hS, fun W hsub hle hW => hcon2 ⟨W, hsub, hle, hW⟩⟩
-    obtain ⟨S₀, hS₀, hlarge⟩ := hne2
-    have hPst : sInf T ∈ T := hPstar
-    rw [hT_def, Set.mem_ofPred_eq] at hPst
-    obtain ⟨W, hWS₀, hWle, hW⟩ := hPst S₀ hS₀
-    have hWfin : W.Finite :=
-      Set.encard_lt_top_iff.mp (lt_of_le_of_lt hWle (ENat.natCast_lt_top _))
-    have hWcard : hWfin.toFinset.card = sInf T := by
-      apply le_antisymm
-      · have hle : ((hWfin.toFinset.card : ℕ) : ℕ∞) ≤ ((sInf T : ℕ) : ℕ∞) := by
-          rw [← Set.Finite.encard_eq_coe_toFinset_card hWfin]
-          exact hWle
-        exact ENat.natCast_le_natCast.mp hle
-      · by_contra hlt
-        rw [not_le] at hlt
-        have hle1 : hWfin.toFinset.card ≤ sInf T - 1 := by omega
-        have hle2 : W.encard ≤ (((sInf T - 1 : ℕ)) : ℕ∞) := by
-          rw [Set.Finite.encard_eq_coe_toFinset_card hWfin]
-          exact ENat.natCast_le_natCast.mpr hle1
-        exact hlarge W hWS₀ hle2 hW
-    have hmin : ∀ V ⊆ W, V ≠ W → setVersionSpace H V ≠ ∅ := by
-      intro V hsub hneV hV
-      have hss : V ⊂ W := Set.ssubset_iff_subset_ne.mpr ⟨hsub, hneV⟩
-      have hlt : V.encard < ((sInf T : ℕ) : ℕ∞) := by
-        have hlt2 := (hWfin.subset hss.subset).encard_lt_encard hss
-        rw [Set.Finite.encard_eq_coe_toFinset_card hWfin, hWcard] at hlt2
-        exact hlt2
-      have hle := encard_le_of_lt_coe hlt
-      exact hlarge V (hsub.trans hWS₀) hle hV
-    have hle := le_hollowStarNumber_of_minimal (Set.Finite.coe_toFinset hWfin) hW hmin
-    rw [hWcard] at hle
-    rw [hkw]
-    exact hle
-
-/-- If the class is Helly-closed, the dual Helly number is bounded by the hollow
-star number: otherwise minimal inconsistent sets of unbounded size exist. -/
+/-- For a Helly-closed binary concept class, the dual Helly number is at most the hollow
+star number. -/
 private theorem dual_le_hollow_of_closed {X : Type*} {H : ConceptClass X Bool}
     (hclosed : IsHellyClosed H) : dualHellyNumber H ≤ hollowStarNumber H := by
-  classical
-  by_cases hfin : dualHellyNumber H < ⊤
-  · exact dual_le_hollow_of_lt_top hfin
-  · have htop : dualHellyNumber H = ⊤ := le_antisymm le_top (not_lt.mp hfin)
-    rw [htop, top_le_iff]
-    have hunb : ∀ m : ℕ, ((m : ℕ) : ℕ∞) ≤ hollowStarNumber H := by
-      intro m
-      cases m with
-      | zero =>
-        rw [Nat.cast_zero]
-        exact zero_le
-      | succ m =>
-        have hnotm : ¬ (∀ S : Set (X × Bool), setVersionSpace H S = ∅ → ∃ W ⊆ S,
-            W.encard ≤ ((m : ℕ) : ℕ∞) ∧ setVersionSpace H W = ∅) := by
-          intro hPm
-          have hle : dualHellyNumber H ≤ ((m : ℕ) : ℕ∞) := by
-            change sInf ((fun k : ℕ => (k : ℕ∞)) '' {k | ∀ S : Set (X × Bool),
-              setVersionSpace H S = ∅ → ∃ W ⊆ S,
-                W.encard ≤ (k : ℕ∞) ∧ setVersionSpace H W = ∅}) ≤ _
-            exact sInf_le ⟨m, hPm, rfl⟩
-          rw [htop] at hle
-          exact lt_irrefl _ (lt_of_le_of_lt hle (ENat.natCast_lt_top _))
-        have hne2 : ∃ S₀ : Set (X × Bool), setVersionSpace H S₀ = ∅ ∧
-            ∀ W ⊆ S₀, W.encard ≤ ((m : ℕ) : ℕ∞) → setVersionSpace H W ≠ ∅ := by
-          by_contra hcon
-          apply hnotm
-          intro S hS
-          by_contra hcon2
-          apply hcon
-          refine ⟨S, hS, fun W hsub hle hW => hcon2 ⟨W, hsub, hle, hW⟩⟩
-        obtain ⟨S₀, hS₀, hlarge⟩ := hne2
-        obtain ⟨Wm, hWmS₀, hWmfin, hWm⟩ := hclosed S₀ hS₀
-        set T : Set ℕ := {t : ℕ | ∃ V ⊆ Wm, setVersionSpace H V = ∅ ∧
-          V.encard = ((t : ℕ) : ℕ∞)} with hT_def
-        have hTne : T.Nonempty := by
-          rw [hT_def]
-          refine ⟨hWmfin.toFinset.card, Wm, Set.Subset.rfl, hWm, ?_⟩
-          exact Set.Finite.encard_eq_coe_toFinset_card hWmfin
-        have hmem : sInf T ∈ T := Nat.sInf_mem hTne
-        obtain ⟨V₀, hV₀Wm, hV₀, hV₀card⟩ := hmem
-        have hV₀fin : V₀.Finite := by
-          rw [← Set.encard_lt_top_iff, hV₀card]
-          exact ENat.natCast_lt_top _
-        have hmin : ∀ V ⊆ V₀, V ≠ V₀ → setVersionSpace H V ≠ ∅ := by
-          intro V hsub hneV hV
-          have hVfin : V.Finite := hV₀fin.subset hsub
-          have hss : V ⊂ V₀ := Set.ssubset_iff_subset_ne.mpr ⟨hsub, hneV⟩
-          have hlt : V.encard < V₀.encard := (hV₀fin.subset hss.subset).encard_lt_encard hss
-          have hcard : V.encard = ((hVfin.toFinset.card : ℕ) : ℕ∞) :=
-            Set.Finite.encard_eq_coe_toFinset_card hVfin
-          have hmemT : hVfin.toFinset.card ∈ T := by
-            rw [hT_def, Set.mem_ofPred_eq]
-            exact ⟨V, hsub.trans hV₀Wm, hV, hcard⟩
-          have hle := Nat.sInf_le hmemT
-          rw [hcard, hV₀card] at hlt
-          have hlt' := ENat.natCast_lt_natCast.mp hlt
-          omega
-        have hgt : m < hV₀fin.toFinset.card := by
-          have hltm : ((m : ℕ) : ℕ∞) < V₀.encard := by
-            by_contra hcon
-            rw [not_lt] at hcon
-            exact hlarge V₀ (hV₀Wm.trans hWmS₀) hcon hV₀
-          rw [Set.Finite.encard_eq_coe_toFinset_card hV₀fin] at hltm
-          exact ENat.natCast_lt_natCast.mp hltm
-        have hle := le_hollowStarNumber_of_minimal (Set.Finite.coe_toFinset hV₀fin) hV₀ hmin
-        refine le_trans ?_ hle
-        exact ENat.natCast_le_natCast.mpr hgt
-    by_contra hne
-    have hne' : hollowStarNumber H ≠ ⊤ := hne
-    obtain ⟨t, ht⟩ := ENat.ne_top_iff_exists.mp hne'
-    have hle := hunb (t + 1)
-    rw [← ht] at hle
-    have hcon := ENat.natCast_le_natCast.mp hle
-    omega
+  rcases eq_or_ne (hollowStarNumber H) ⊤ with htop | hne
+  · rw [htop]
+    exact le_top
+  obtain ⟨t, ht⟩ := ENat.ne_top_iff_exists.mp hne
+  refine sInf_le ⟨t, fun S hS => ?_, ht⟩
+  obtain ⟨W, hWS, hWfin, hW⟩ := hclosed S hS
+  obtain ⟨V, hVW, hle, hV⟩ := exists_inconsistent_subset_le_hollowStarNumber hWfin hW
+  exact ⟨V, hVW.trans hWS, hle.trans_eq ht.symm, hV⟩
+
+/-- For a binary concept class with finite dual Helly number, that number is at most the
+hollow star number: the finite bound implies Helly-closedness. -/
+private theorem dual_le_hollow_of_lt_top {X : Type*} {H : ConceptClass X Bool}
+    (hfin : dualHellyNumber H < ⊤) : dualHellyNumber H ≤ hollowStarNumber H := by
+  obtain ⟨_, ⟨k, hk, rfl⟩, -⟩ := sInf_lt_iff.1 hfin
+  refine dual_le_hollow_of_closed fun S hS => ?_
+  obtain ⟨W, hWS, hWk, hW⟩ := hk S hS
+  exact ⟨W, hWS, Set.encard_lt_top_iff.1 (hWk.trans_lt (ENat.natCast_lt_top _)), hW⟩
 
 /-- An all-false sample is realizable by the singleton class: take a fresh point. -/
 private theorem singleton_realizable_of_all_false {m : ℕ} {T : LabeledSample ℕ Bool m}
@@ -429,71 +296,22 @@ private theorem singleton_hollowStar_two :
     · refine ⟨(fun x => decide (x = 0)), Set.mem_range_self 0, fun i => ?_⟩
       fin_cases i <;> decide
 
-/-- The singleton class has no hollow star of length three or more. Two true
-labels at distinct points survive a flip at a third index. If all true labels
-are at one point, unrealizability forces a false label there, and this
-contradictory pair survives a flip at a third index. An all-false sample is
-realizable outright, contradicting hollow-star unrealizability. -/
+/-- The singleton class on `ℕ` has no hollow star of length at least three. -/
 private theorem singleton_no_hollowStar_of_three_le {k : ℕ} {S : LabeledSample ℕ Bool k}
     (hS : IsHollowStar (Set.range fun (t x : ℕ) => decide (x = t)) S) (hk : 3 ≤ k) : False := by
-  classical
-  by_cases hdiff : ∃ i₁ i₂, i₁ ≠ i₂ ∧ (S i₁).2 = true ∧ (S i₂).2 = true ∧
-      (S i₁).1 ≠ (S i₂).1
-  · obtain ⟨i₁, i₂, hne, h1, h2, hpts⟩ := hdiff
-    obtain ⟨m, hm1, hm2⟩ := Fin.exists_ne_and_ne_of_two_lt i₁ i₂ (by omega)
-    obtain ⟨c, hc, hagree⟩ := hS.2 m
-    obtain ⟨t, rfl⟩ := hc
-    have h1' := hagree i₁
-    have h2' := hagree i₂
-    rw [Function.update_of_ne (Ne.symm hm1)] at h1'
-    rw [Function.update_of_ne (Ne.symm hm2)] at h2'
-    rw [h1] at h1'
-    rw [h2] at h2'
-    change true = decide ((S i₁).1 = t) at h1'
-    change true = decide ((S i₂).1 = t) at h2'
-    have e1 : (S i₁).1 = t := of_decide_eq_true h1'.symm
-    have e2 : (S i₂).1 = t := of_decide_eq_true h2'.symm
-    rw [e1, e2] at hpts
-    exact hpts rfl
-  · by_cases htrue : ∃ i, (S i).2 = true
-    · obtain ⟨i₁, hi₁⟩ := htrue
-      have hall : ∀ i, (S i).2 = true → (S i).1 = (S i₁).1 := by
-        intro i hi
-        by_cases hne : i = i₁
-        · rw [hne]
-        · by_contra hcon
-          apply hdiff
-          exact ⟨i, i₁, hne, hi, hi₁, hcon⟩
-      have hfalse : ∃ l, (S l).2 = false ∧ (S l).1 = (S i₁).1 := by
-        by_contra hcon
-        apply hS.1
-        refine ⟨(fun x => decide (x = (S i₁).1)), Set.mem_range_self _, fun i => ?_⟩
-        by_cases hi : (S i).2 = true
-        · have hpt := hall i hi
-          rw [hi, hpt]
-          exact (decide_eq_true rfl).symm
-        · have hi2 : (S i).2 = false := Bool.eq_false_iff.mpr hi
-          have hne : (S i).1 ≠ (S i₁).1 := fun hpt => hcon ⟨i, hi2, hpt⟩
-          rw [hi2]
-          exact (decide_eq_false hne).symm
-      obtain ⟨l, hl, hptl⟩ := hfalse
-      obtain ⟨m, hm1, hml⟩ := Fin.exists_ne_and_ne_of_two_lt i₁ l (by omega)
-      obtain ⟨c, hc, hagree⟩ := hS.2 m
-      obtain ⟨t, rfl⟩ := hc
-      have h1' := hagree i₁
-      have hl' := hagree l
-      rw [Function.update_of_ne (Ne.symm hm1)] at h1'
-      rw [Function.update_of_ne (Ne.symm hml)] at hl'
-      rw [hi₁] at h1'
-      rw [hl] at hl'
-      change true = decide ((S i₁).1 = t) at h1'
-      change false = decide ((S l).1 = t) at hl'
-      have e1 : (S i₁).1 = t := of_decide_eq_true h1'.symm
-      have en : (S l).1 ≠ t := of_decide_eq_false hl'.symm
-      rw [hptl, e1] at en
-      exact en rfl
-    · have hall : ∀ i, (S i).2 = false := fun i => Bool.eq_false_iff.mpr (fun hi => htrue ⟨i, hi⟩)
-      exact hS.1 (singleton_realizable_of_all_false hall)
+  by_cases htrue : ∃ i, (S i).2 = true
+  · obtain ⟨i, hi⟩ := htrue
+    refine hS.1 ⟨_, Set.mem_range_self (S i).1, fun j => ?_⟩
+    -- Flipping a third label preserves both examples, and the positive one fixes the singleton.
+    obtain ⟨m, hmi, hmj⟩ := Fin.exists_ne_and_ne_of_two_lt i j hk
+    obtain ⟨_, ⟨t, rfl⟩, hagree⟩ := hS.2 m
+    have hit := hagree i
+    rw [Function.update_of_ne hmi.symm, hi] at hit
+    have ht : (S i).1 = t := of_decide_eq_true hit.symm
+    rw [ht]
+    simpa only [Function.update_of_ne hmj.symm] using hagree j
+  · exact hS.1 (singleton_realizable_of_all_false fun i =>
+      Bool.eq_false_iff.mpr fun hi => htrue ⟨i, hi⟩)
 
 /-- The singleton class on `ℕ` has hollow star number `2`. -/
 private theorem singleton_hollowStarNumber :
@@ -592,32 +410,14 @@ private theorem convex_halfspaceConstraint (n k : ℕ)
   · have hset : halfspaceConstraint n k S i =
         {p : (EuclideanSpace ℝ (Fin n) →ₗ[ℝ] ℝ) × ℝ | (0 : ℝ) ≤ p.1 (S i).1 - p.2} := by
       ext p
-      change ((S i).2 = decide (p.2 ≤ p.1 (S i).1)) ↔ ((0 : ℝ) ≤ p.1 (S i).1 - p.2)
-      rw [h]
-      constructor
-      · intro hcon
-        have hle : p.2 ≤ p.1 (S i).1 := of_decide_eq_true hcon.symm
-        exact sub_nonneg.mpr hle
-      · intro hcon
-        have hle : p.2 ≤ p.1 (S i).1 := sub_nonneg.mp hcon
-        exact (decide_eq_true hle).symm
+      simp [halfspaceConstraint, h]
     rw [hset]
     exact convex_halfSpace_ge (isLinearMap_eval_sub n (S i).1) 0
   · have h2 : (S i).2 = false := Bool.eq_false_iff.mpr h
     have hset : halfspaceConstraint n k S i =
         {p : (EuclideanSpace ℝ (Fin n) →ₗ[ℝ] ℝ) × ℝ | p.1 (S i).1 - p.2 < (0 : ℝ)} := by
       ext p
-      change ((S i).2 = decide (p.2 ≤ p.1 (S i).1)) ↔ (p.1 (S i).1 - p.2 < (0 : ℝ))
-      rw [h2]
-      constructor
-      · intro hcon
-        have hnc : ¬ p.2 ≤ p.1 (S i).1 := of_decide_eq_false hcon.symm
-        have hlt : p.1 (S i).1 < p.2 := not_le.mp hnc
-        exact sub_neg.mpr hlt
-      · intro hcon
-        have hlt : p.1 (S i).1 < p.2 := sub_neg.mp hcon
-        have hnc : ¬ p.2 ≤ p.1 (S i).1 := not_le.mpr hlt
-        exact (decide_eq_false hnc).symm
+      simp [halfspaceConstraint, h2]
     rw [hset]
     exact convex_halfSpace_lt (isLinearMap_eval_sub n (S i).1) 0
 
@@ -781,113 +581,42 @@ private theorem halfspaces_hollowStar_exists (n : ℕ) :
       rw [Fin.sum_univ_castSucc]
       simp only [hP_castSucc, hP_last]
       exact add_neg_cancel _
-    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have hne : (n : ℝ) + 1 ≠ 0 := ne_of_gt hpos
-    have hL0 : L 0 = (((n : ℝ) + 1)⁻¹) • ∑ j : Fin (n + 1), L (P j) := by
-      have h0 : (0 : EuclideanSpace ℝ (Fin n)) =
-          (((n : ℝ) + 1)⁻¹) • ∑ j : Fin (n + 1), P j := by
-        rw [hsum0, smul_zero]
-      rw [h0, map_smul, map_sum]
-    have hge : (((n : ℝ) + 1)⁻¹) • ∑ _j : Fin (n + 1), v ≤
-        (((n : ℝ) + 1)⁻¹) • ∑ j : Fin (n + 1), L (P j) := by
-      rw [smul_eq_mul, smul_eq_mul]
-      exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => hLP j)
-        (inv_nonneg.mpr hpos.le)
-    have havg : (((n : ℝ) + 1)⁻¹) • ∑ _j : Fin (n + 1), v = v := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, smul_eq_mul]
-      have hcast : (((n + 1 : ℕ)) : ℝ) = (n : ℝ) + 1 := by norm_cast
-      rw [hcast, ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
-    have havg2 : v ≤ L 0 := by
-      rw [hL0, ← havg]
-      exact hge
-    have hcon : decide (v ≤ L 0) = true := decide_eq_true havg2
-    rw [hcon] at hlast
-    exact absurd hlast (by decide)
-  · intro i
-    by_cases hi : i = Fin.last (n + 1)
-    · subst hi
-      refine realizable_of_separator n _ _ 0 0 fun j => ?_
-      have htrue : ∀ y : EuclideanSpace ℝ (Fin n),
-          true = decide ((0 : ℝ) ≤ (0 : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] ℝ) y) := by
-        intro y
-        rw [LinearMap.zero_apply]
-        exact (decide_eq_true le_rfl).symm
-      by_cases hji : j = Fin.last (n + 1)
-      · rw [hji, Function.update_self, hS_last]
-        exact htrue _
-      · rw [Function.update_of_ne hji]
-        obtain ⟨j', rfl⟩ := Fin.eq_castSucc_of_ne_last hji
-        rw [hS_castSucc]
-        exact htrue _
-    · obtain ⟨i', rfl⟩ := Fin.eq_castSucc_of_ne_last hi
-      by_cases hi' : i' = Fin.last n
-      · subst hi'
-        refine realizable_of_separator n _ _ (halfspaceSum n) (1 / 2) fun j => ?_
-        have hL0 : halfspaceSum n 0 = 0 := map_zero _
-        have hq : halfspaceSum n (-∑ m, EuclideanSpace.single m (1 : ℝ)) < 1 / 2 := by
-          rw [halfspaceSum_neg_sum]
-          have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
-          linarith
-        by_cases hji : j = (Fin.last n).castSucc
-        · rw [hji, Function.update_self, hS_castSucc, hP_last]
-          change false = decide ((1 / 2 : ℝ) ≤
-            halfspaceSum n (-∑ m, EuclideanSpace.single m 1))
-          exact (decide_eq_false (not_le.mpr hq)).symm
-        · rw [Function.update_of_ne hji]
-          by_cases hjl : j = Fin.last (n + 1)
-          · rw [hjl, hS_last]
-            change false = decide ((1 / 2 : ℝ) ≤ halfspaceSum n 0)
-            rw [hL0]
-            exact (decide_eq_false (by norm_num)).symm
-          · obtain ⟨j', rfl⟩ := Fin.eq_castSucc_of_ne_last hjl
-            rw [hS_castSucc]
-            have hj' : j' ≠ Fin.last n := by
-              intro hcon
-              apply hji
-              rw [hcon]
-            obtain ⟨m, rfl⟩ := Fin.eq_castSucc_of_ne_last hj'
-            rw [hP_castSucc, halfspaceSum_apply]
-            exact (decide_eq_true (by norm_num)).symm
-      · obtain ⟨k, rfl⟩ := Fin.eq_castSucc_of_ne_last hi'
-        have hPi' : P k.castSucc = EuclideanSpace.single k 1 := hP_castSucc k
-        have hL0 : halfspaceExcl n k 0 = 0 := map_zero _
-        have hL_excl : halfspaceExcl n k (P k.castSucc) < 1 / 2 := by
-          rw [hPi', halfspaceExcl_apply, ite_eq_left rfl, mul_one]
-          have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
-          linarith
-        have hL_incl : ∀ j' : Fin (n + 1), j' ≠ k.castSucc →
-            (1 / 2 : ℝ) ≤ halfspaceExcl n k (P j') := by
-          intro j' hj'
-          by_cases hjl : j' = Fin.last n
-          · subst hjl
-            rw [hP_last, halfspaceExcl_sum]
+    have hle : ∑ _j : Fin (n + 1), v ≤ ∑ j, L (P j) := Finset.sum_le_sum fun j _ => hLP j
+    rw [← map_sum, hsum0, map_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul] at hle
+    have hv : v ≤ 0 := nonpos_of_mul_nonpos_right hle (by positivity)
+    simp [hv] at hlast
+  · refine fun i => Fin.lastCases ?_ (fun i' => ?_) i
+    · refine realizable_of_separator n _ _ 0 0 (Fin.lastCases ?_ fun j => ?_)
+      · rw [Function.update_self, hS_last]
+        simp
+      · rw [Function.update_of_ne (Fin.castSucc_lt_last j).ne, hS_castSucc]
+        simp
+    · -- A separator that is below `1 / 2` at `P i'` and at no other vertex.
+      obtain ⟨L, hL, hL'⟩ : ∃ L : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] ℝ,
+          L (P i') < 1 / 2 ∧ ∀ j, j ≠ i' → (1 / 2 : ℝ) ≤ L (P j) := by
+        have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+        refine Fin.lastCases ?_ (fun k => ?_) i'
+        · refine ⟨halfspaceSum n, ?_, Fin.lastCases (fun h => absurd rfl h) fun m _ => ?_⟩
+          · rw [hP_last, halfspaceSum_neg_sum]
+            linarith
+          · rw [hP_castSucc, halfspaceSum_apply]
             norm_num
-          · obtain ⟨m, rfl⟩ := Fin.eq_castSucc_of_ne_last hjl
-            have hmk : m ≠ k := by
-              intro hcon
-              apply hj'
-              rw [hcon]
-            rw [hP_castSucc, halfspaceExcl_apply, ite_eq_right (Ne.symm hmk), mul_zero, sub_zero]
+        · refine ⟨halfspaceExcl n k, ?_, Fin.lastCases (fun _ => ?_) fun m hm => ?_⟩
+          · rw [hP_castSucc, halfspaceExcl_apply, ite_eq_left rfl, mul_one]
+            linarith
+          · rw [hP_last, halfspaceExcl_sum]
             norm_num
-        refine realizable_of_separator n _ _ (halfspaceExcl n k) (1 / 2) fun j => ?_
-        by_cases hji : j = (k.castSucc).castSucc
-        · rw [hji, Function.update_self, hS_castSucc]
-          change false = decide ((1 / 2 : ℝ) ≤ halfspaceExcl n k (P k.castSucc))
-          exact (decide_eq_false (not_le.mpr hL_excl)).symm
-        · rw [Function.update_of_ne hji]
-          by_cases hjl : j = Fin.last (n + 1)
-          · rw [hjl, hS_last]
-            change false = decide ((1 / 2 : ℝ) ≤ halfspaceExcl n k 0)
-            rw [hL0]
-            exact (decide_eq_false (by norm_num)).symm
-          · obtain ⟨j', rfl⟩ := Fin.eq_castSucc_of_ne_last hjl
-            rw [hS_castSucc]
-            have hj' : j' ≠ k.castSucc := by
-              intro hcon
-              apply hji
-              rw [hcon]
-            change true = decide ((1 / 2 : ℝ) ≤ halfspaceExcl n k (P j'))
-            exact (decide_eq_true (hL_incl j' hj')).symm
+          · rw [hP_castSucc, halfspaceExcl_apply, ite_eq_right fun h : k = m => hm (h ▸ rfl)]
+            norm_num
+      refine realizable_of_separator n _ _ L (1 / 2) (Fin.lastCases ?_ fun j => ?_)
+      · rw [Function.update_of_ne (Fin.castSucc_lt_last i').ne', hS_last]
+        simp
+      · rcases eq_or_ne j i' with rfl | hj
+        · rw [Function.update_self, hS_castSucc]
+          simpa using hL
+        · rw [Function.update_of_ne fun h => hj (Fin.castSucc_injective _ h), hS_castSucc]
+          simpa using hL' j hj
 
 /-- Affine halfspaces in `ℝⁿ` have hollow star number `n + 2`. -/
 private theorem halfspaces_hollowStarNumber (n : ℕ) :
