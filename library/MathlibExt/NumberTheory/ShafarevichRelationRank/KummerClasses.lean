@@ -176,14 +176,8 @@ public theorem finrank_addMonoidHom_units :
   have hrank : rank F = InfinitePlace.nrRealPlaces F + InfinitePlace.nrComplexPlaces F - 1 := by
     rw [rank, InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces]
   rw [hrank]
-  have hiff := exists_isPrimitiveRoot_iff_dvd_torsionOrder F p
-  by_cases h : p ∣ torsionOrder F
-  · have h' : ∃ ζ : F, IsPrimitiveRoot ζ p := hiff.mpr h
-    simp only [h, h', ↓reduceIte]
-    omega
-  · have h' : ¬ ∃ ζ : F, IsPrimitiveRoot ζ p := mt hiff.mp h
-    simp only [h, h', ↓reduceIte]
-    omega
+  simp only [exists_isPrimitiveRoot_iff_dvd_torsionOrder F p]
+  split_ifs <;> omega
 
 end MathlibExt.NumberTheory.ShafarevichRelationRank
 
@@ -226,6 +220,20 @@ open NumberField
 
 variable {p : ℕ} [Fact p.Prime]
 
+/-- For a prime `p` and a primitive `p`-th root of unity `z` in a commutative monoid, two classes
+modulo `p` are equal when the powers of `z` with their least nonnegative representatives as
+exponents are equal. -/
+private lemma zmod_eq_of_pow_val_eq {R : Type} [CommMonoid R] {z : R} (hz : IsPrimitiveRoot z p)
+    {u v : ZMod p} (h : z ^ u.val = z ^ v.val) : u = v :=
+  ZMod.val_injective p (hz.pow_inj (ZMod.val_lt _) (ZMod.val_lt _) h)
+
+/-- For a prime `p`, a nonempty finite type with an injective map to the units modulo `p` has
+cardinality not divisible by `p`. -/
+private lemma not_dvd_card_of_injective {H : Type} [Fintype H] [Nonempty H] {f : H → (ZMod p)ˣ}
+    (hf : Function.Injective f) : ¬ p ∣ Fintype.card H :=
+  Nat.not_dvd_of_pos_of_lt Fintype.card_pos ((Fintype.card_le_of_injective f hf).trans_lt
+    ((ZMod.card_units p).trans_lt (Nat.sub_lt (Fact.out : p.Prime).pos Nat.one_pos)))
+
 private lemma extend_character {G : Type} [Group G] (ω : G →* (ZMod p)ˣ) (b : G → ZMod p)
     (hb : ∀ x y, ω x = 1 → ω y = 1 → b (x * y) = b x + b y)
     (hi : ∀ x y, ω y = 1 → b (x⁻¹ * y * x) = b y) :
@@ -233,13 +241,8 @@ private lemma extend_character {G : Type} [Group G] (ω : G →* (ZMod p)ˣ) (b 
   classical
   let := Fintype.ofFinite ω.range
   let d := Fintype.card ω.range
-  have hd : (d : ZMod p) ≠ 0 := by
-    have h : d < p := by
-      refine lt_of_le_of_lt (Fintype.card_le_of_injective
-        (fun u : ω.range => (u : (ZMod p)ˣ)) Subtype.val_injective) ?_
-      rw [Fintype.card_units, ZMod.card]
-      exact Nat.sub_lt (Fact.out : p.Prime).pos Nat.one_pos
-    exact (ZMod.natCast_eq_zero_iff d p).not.mpr (Nat.not_dvd_of_pos_of_lt Fintype.card_pos h)
+  have hd : (d : ZMod p) ≠ 0 :=
+    (ZMod.natCast_eq_zero_iff d p).not.mpr (not_dvd_card_of_injective Subtype.val_injective)
   let a := ω.rangeRestrict
   choose t ht using fun u => ω.rangeRestrict_surjective u
   let r (x : G) (u : ω.range) := (t (a x * u))⁻¹ * x * t u
@@ -267,6 +270,15 @@ private lemma extend_character {G : Type} [Group G] (ω : G →* (ZMod p)ˣ) (b 
 
 variable (F : Type) [Field F] (M : Type) [Field M] [Algebra F M]
 
+variable {F M} in
+/-- For a prime `p` and a primitive `p`-th root of unity `z` in an extension of a field, the
+cyclotomic character takes the value one exactly on the automorphisms fixing `z`. -/
+private lemma autToPow_eq_one_iff {z : M} (hz : IsPrimitiveRoot z p) (x : Gal(M/F)) :
+    hz.autToPow F x = 1 ↔ x z = z := by
+  rw [← Units.val_inj, Units.val_one, ← hz.autToPow_spec F x]
+  refine ⟨fun h => by rw [h, ZMod.val_one, pow_one], fun h => zmod_eq_of_pow_val_eq hz ?_⟩
+  rwa [ZMod.val_one, pow_one]
+
 /-- Let p be prime and a field extension contain a primitive p-th root z and a nonzero w. Suppose
 the automorphisms fixing z fix the p-th power of w and every quotient of a conjugate of w by w
 raised to the corresponding cyclotomic exponent. Then the exponents of z describing the action of
@@ -278,22 +290,14 @@ public lemma character_of_eigenradical {z : M} (hz : IsPrimitiveRoot z p) {w : M
     ∃ χ : Additive Gal(M/F) →+ ZMod p, ∀ x : Gal(M/F), x z = z →
       z ^ (χ (Additive.ofMul x)).val = x w / w := by
   let ω := hz.autToPow F
-  have hk (x : Gal(M/F)) : ω x = 1 ↔ x z = z := by
-    rw [← Units.val_inj, Units.val_one, ← hz.autToPow_spec F x]
-    constructor
-    · intro h
-      rw [show hz.autToPow F x = ω x from rfl, h, ZMod.val_one, pow_one]
-    · intro h
-      exact ZMod.val_injective _ (hz.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
-        (by rw [ZMod.val_one, pow_one]; exact h))
+  have hk (x : Gal(M/F)) : ω x = 1 ↔ x z = z := autToPow_eq_one_iff hz x
   obtain ⟨ℓ, hℓ, hadd⟩ := log_pow hz
   let b := fun x : Gal(M/F) => ℓ (x w / w)
   have hb (x : Gal(M/F)) (hx : ω x = 1) : z ^ (b x).val = x w / w := by
     apply hℓ
     rw [div_pow, ← map_pow, hp _ ((hk _).mp hx), div_self (pow_ne_zero _ hw)]
   have add (x y : Gal(M/F)) (hx : ω x = 1) (hy : ω y = 1) : b (x * y) = b x + b y := by
-    apply ZMod.val_injective
-    apply hz.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
+    apply zmod_eq_of_pow_val_eq hz
     have hr : x (y w / w) = y w / w := by rw [← hb y hy, map_pow, (hk x).mp hx]
     rw [hadd, hb x hx, hb y hy, hb _ (by rw [map_mul, hx, hy, one_mul]), ← hr, map_div₀]
     change x (y w) / w = _
@@ -304,8 +308,7 @@ public lemma character_of_eigenradical {z : M} (hz : IsPrimitiveRoot z p) {w : M
     have h := he x y ((hk y).mp hy)
     rw [map_div₀, map_pow, div_eq_div_iff (pow_ne_zero _ ((map_ne_zero y).mpr hw))
       (pow_ne_zero _ hw)] at h
-    apply ZMod.val_injective
-    apply hz.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
+    apply zmod_eq_of_pow_val_eq hz
     apply x.injective
     rw [hb _ ht, map_div₀, map_pow, ← hz.autToPow_spec F x, ← pow_mul, Nat.mul_comm,
       pow_mul, hb y hy, div_pow]
@@ -347,10 +350,19 @@ private lemma autToPow_map {z : K} (hz : IsPrimitiveRoot z p) (x : Gal(M/F)) :
     (hz.map_of_injective (algebraMap K M).injective).autToPow F x =
       hz.autToPow F (x.restrictNormal K) := by
   have hz' := hz.map_of_injective (algebraMap K M).injective
-  apply Units.ext
-  apply ZMod.val_injective
-  apply hz'.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
+  refine Units.ext (zmod_eq_of_pow_val_eq hz' ?_)
   rw [hz'.autToPow_spec F x, ← map_pow, hz.autToPow_spec F, AlgEquiv.restrictNormal_commutes]
+
+variable {F K M} in
+omit [Fact p.Prime] in
+/-- Let `K / F` be a Galois extension inside `M` and let `z` in `K` be such that only the identity
+of `Gal(K/F)` fixes `z`. An automorphism of `M / F` fixing `z` fixes every element of `K`. -/
+private lemma fixes_of_fixes_generator {z : K} (hgen : ∀ x : Gal(K/F), x z = z → x = 1)
+    {x : Gal(M/F)} (hx : x (algebraMap K M z) = algebraMap K M z) (t : K) :
+    x (algebraMap K M t) = algebraMap K M t := by
+  have h : x.restrictNormal K = 1 := hgen _ ((algebraMap K M).injective
+    ((AlgEquiv.restrictNormal_commutes x K z).trans hx))
+  rw [← AlgEquiv.restrictNormal_commutes, h, AlgEquiv.one_apply]
 
 private lemma eigenradical_character {z : K} (hz : IsPrimitiveRoot z p)
     (hgen : ∀ x : Gal(K/F), x z = z → x = 1) {w : M} (hw : w ≠ 0) {a : K}
@@ -360,15 +372,9 @@ private lemma eigenradical_character {z : K} (hz : IsPrimitiveRoot z p)
       x (algebraMap K M z) = algebraMap K M z →
         algebraMap K M z ^ (χ (Additive.ofMul x)).val = x w / w := by
   have hz' := hz.map_of_injective (algebraMap K M).injective
-  have hf (x : Gal(M/F)) (hx : x (algebraMap K M z) = algebraMap K M z) (t : K) :
-      x (algebraMap K M t) = algebraMap K M t := by
-    have h : x.restrictNormal K = 1 := hgen _ ((algebraMap K M).injective
-      ((AlgEquiv.restrictNormal_commutes x K z).trans hx))
-    rw [← AlgEquiv.restrictNormal_commutes, h]
-    rfl
   apply character_of_eigenradical F M hz' hw
   · intro x hx
-    rw [ha, hf x hx]
+    rw [ha, fixes_of_fixes_generator hgen hx]
   · intro x y hy
     obtain ⟨u, hu⟩ := he (x.restrictNormal K)
     let t := x w / w ^ (hz'.autToPow F x : ZMod p).val
@@ -384,7 +390,7 @@ private lemma eigenradical_character {z : K} (hz : IsPrimitiveRoot z p)
     have heq' := (eq_div_iff (show algebraMap K M u ≠ 0 from
       fun h => hu0 (by rw [h, zero_pow (Fact.out : p.Prime).ne_zero]))).mp hi
     change y t = t
-    rw [← heq', map_mul, map_pow, hy, hf y hy]
+    rw [← heq', map_mul, map_pow, hy, fixes_of_fixes_generator hgen hy]
 
 omit [IsGalois F K] [Fact p.Prime] in
 private lemma same_character [FiniteDimensional K M] [IsGalois K M] {z : K} {w w' : M}
@@ -468,12 +474,19 @@ private theorem Eigen.pow {x : X} (hx : Eigen ω B x) (n : ℕ) : Eigen ω B (x 
 private theorem Eigen.mono {C : Subgroup X} {x : X} (hx : Eigen ω B x) (h : B ≤ C) :
     Eigen ω C x := fun g => Subgroup.map_mono h (hx g)
 
-private theorem eq_pow_of_zmod_eq {U : Type} [CommGroup U] (x : U) (hx : x ^ p = 1)
-    {m n : ℕ} (h : (m : ZMod p) = n) : x ^ m = x ^ n := by
-  have hmod : m % p = n % p := by simpa only [ZMod.val_natCast] using congrArg ZMod.val h
-  have per : Function.Periodic (fun t : ℕ => x ^ t) p :=
-      fun t => by simp only [pow_add, hx, mul_one]
-  exact (per.map_mod_nat m).symm.trans ((congrArg (fun t => x ^ t) hmod).trans (per.map_mod_nat n))
+/-- Let `p` be prime, let `ω` be a homomorphism from a group to the units modulo `p`, and let `B` be
+a subgroup of a commutative group on which that group acts. If the members of a finite family lie
+in `B` and are eigenclasses for `ω`, and no quotient of two members with distinct indices is a
+`p`-th power of an element of `B`, then they form a packet with one element for each index. -/
+private theorem exists_packet {I : Type} [Fintype I] {f : I → X} (hB : ∀ i, f i ∈ B)
+    (he : ∀ i, Eigen ω B (f i)) (hs : ∀ i j, f i / f j ∈ pPowers p B → i = j) :
+    ∃ T : Finset X, T.card = Fintype.card I ∧ Packet ω B T ∧ ∀ x ∈ T, ∃ i, f i = x := by
+  classical
+  have hf : Function.Injective f := fun i j h =>
+    hs i j (by rw [h, div_self']; exact Subgroup.one_mem _)
+  refine ⟨Finset.univ.image f, Finset.card_image_of_injective _ hf, ?_, by simp⟩
+  simp only [Packet, Finset.forall_mem_image, Finset.mem_univ, true_imp_iff]
+  exact ⟨hB, he, fun i j h => congrArg f (hs i j h)⟩
 
 variable [Fintype G]
 
@@ -495,11 +508,10 @@ private theorem project_eigen (ω : G →* (ZMod p)ˣ) (hB : Stable G B) {x : X}
   change q (g • ((i • x) ^ (ω i⁻¹ : ZMod p).val)) =
     q ((((g * i) • x) ^ (ω (g * i)⁻¹ : ZMod p).val) ^ (ω g : ZMod p).val)
   rw [smul_pow', ← mul_smul, ← pow_mul, map_pow, map_pow]
-  apply eq_pow_of_zmod_eq (p := p)
-  · rw [← map_pow]
-    exact (QuotientGroup.eq_one_iff _).mpr ⟨_, hB (g * i) x hx, rfl⟩
-  · rw [Nat.cast_mul, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val,
-      ← Units.val_mul, ← map_mul, mul_inv_rev, inv_mul_cancel_right]
+  refine pow_eq_pow_of_modEq ((ZMod.natCast_eq_natCast_iff _ _ p).mp ?_)
+    ((QuotientGroup.eq_one_iff _).mpr ⟨_, hB (g * i) x hx, rfl⟩)
+  rw [Nat.cast_mul, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val,
+    ← Units.val_mul, ← map_mul, mul_inv_rev, inv_mul_cancel_right]
 
 private theorem project_mod (ω : G →* (ZMod p)ˣ) {x : X} (hx : x ^ p ∈ B)
     (he : ∀ g, g • x / x ^ (ω g : ZMod p).val ∈ B) :
@@ -511,7 +523,8 @@ private theorem project_mod (ω : G →* (ZMod p)ˣ) {x : X} (hx : x ^ p ∈ B)
     exact QuotientGroup.eq_iff_div_mem.mpr (he g)
   have ht (g : G) : q ((g • x) ^ (ω g⁻¹ : ZMod p).val) = q x := by
     rw [map_pow, heq, ← pow_mul]
-    refine (eq_pow_of_zmod_eq (q x) hq (n := 1) ?_).trans (pow_one _)
+    refine (pow_eq_pow_of_modEq (b := 1) ((ZMod.natCast_eq_natCast_iff _ _ p).mp ?_) hq).trans
+      (pow_one _)
     rw [Nat.cast_mul, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, Nat.cast_one,
       ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one, Units.val_one]
   unfold project
@@ -602,7 +615,7 @@ private theorem move_packet (hG : ¬ p ∣ Fintype.card G) (hB : Stable G B)
     rw [div_pow, hx', div_mul_eq_div_div]
   choose j hj using hd
   let f (t : T) := t.val * w ^ (j t).val
-  have inj {t u : T} (h : f t / f u ∈ pPowers p C) : t = u := by
+  have inj (t u : T) (h : f t / f u ∈ pPowers p C) : t = u := by
     have hq : q (f t) = q (f u) := QuotientGroup.eq_iff_div_mem.mpr h
     have hπ : π (f t) = π (f u) := QuotientGroup.eq_iff_div_mem.mpr (hsub h)
     simp only [f, map_mul, map_pow,
@@ -616,20 +629,9 @@ private theorem move_packet (hG : ¬ p ∣ Fintype.card G) (hB : Stable G B)
     have h' := (pPowers p B).div_mem (hj t) (hj u)
     rw [hju, hav, div_div_div_cancel_right] at h'
     exact Subtype.ext (hT.2.2 _ t.2 _ u.2 h')
-  have hf : Function.Injective f := fun _ _ h =>
-      inj (by rw [h, div_self']; exact Subgroup.one_mem _)
-  refine ⟨hC, Finset.univ.image f, by rw [Finset.card_image_of_injective _ hf,
-    Finset.card_univ, Fintype.card_coe], ?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hx
-    exact C.mul_mem (hl (hT.1 _ t.2)) (C.pow_mem hw _)
-  · intro x hx
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hx
-    exact ((hT.2.1 _ t.2).mono hl).mul (hw'.pow _)
-  · intro x hx z hz h
-    obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp hz
-    exact congrArg f (inj h)
+  obtain ⟨T', hT', hP, -⟩ := exists_packet (fun t => C.mul_mem (hl (hT.1 _ t.2)) (C.pow_mem hw _))
+    (fun t => ((hT.2.1 _ t.2).mono hl).mul (hw'.pow _)) inj
+  exact ⟨hC, T', hT'.trans (Fintype.card_coe T), hP⟩
 
 private theorem saturate (hG : ¬ p ∣ Fintype.card G) (hB : Stable G B)
     (hμ : ∀ z : X, z ^ p = 1 → z ∈ B) {T : Finset X} (hT : Packet ω B T)
@@ -694,19 +696,25 @@ open NumberField
 variable {K ι : Type} [Field K] [NumberField K] [Fintype ι] (e : ι → Kˣ)
 
 omit [NumberField K] in
+/-- Division with remainder in the exponents: for a positive integer `n`, replacing the exponents
+of a product of integer powers by their remainders modulo `n` divides the product by an `n`-th
+power. -/
+private lemma prod_pow_emod (a : ι → ℤ) {n : ℕ} (hn : 0 < n) :
+    ∏ i, e i ^ (a i % n).toNat = (∏ i, e i ^ a i) / (∏ i, e i ^ (a i / n)) ^ n := by
+  rw [← Finset.prod_pow, ← Finset.prod_div_distrib]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [← zpow_natCast _ (a i % n).toNat, Int.toNat_of_nonneg (Int.emod_nonneg _ (by omega)),
+    Int.emod_def, zpow_sub, zpow_mul', zpow_natCast, div_eq_mul_inv]
+
+omit [NumberField K] in
 private theorem reduce_powers (y : Kˣ) (n : ℕ) (hn : 0 < n) (a : ι → ℤ)
     (h : y ^ n = ∏ i, e i ^ a i) :
     ∃ (b : ι → ℤ) (r : ι → ℕ), (∀ i, r i < n) ∧
       (y / (∏ i, e i ^ b i)) ^ n = ∏ i, e i ^ r i := by
   have hpos : (0 : ℤ) < n := by exact_mod_cast hn
-  have hnon (i) := Int.emod_nonneg (a i) hpos.ne'
-  refine ⟨fun i => a i / n, fun i => (a i % n).toNat,
-    fun i => (Int.toNat_lt (hnon i)).mpr (Int.emod_lt_of_pos _ hpos), ?_⟩
-  rw [div_pow, h, ← Finset.prod_pow, ← Finset.prod_div_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [← zpow_natCast _ (a i % n).toNat, Int.toNat_of_nonneg (hnon i), Int.emod_def,
-    zpow_sub, zpow_mul', zpow_natCast, div_eq_mul_inv]
+  refine ⟨fun i => a i / n, fun i => (a i % n).toNat, fun i => ?_, ?_⟩
+  · exact (Int.toNat_lt (Int.emod_nonneg _ hpos.ne')).mpr (Int.emod_lt_of_pos _ hpos)
+  · rw [div_pow, h, prod_pow_emod e a hn]
 
 omit [NumberField K] in
 private theorem integral_of_product_power (he : ∀ i, IsIntegral ℤ (e i : K))
@@ -715,6 +723,24 @@ private theorem integral_of_product_power (he : ∀ i, IsIntegral ℤ (e i : K))
   apply IsIntegral.of_pow hn
   rw [← Units.val_pow_eq_pow_val, hy, Units.coe_prod]
   exact IsIntegral.prod _ (fun i _ => (he i).pow _)
+
+omit [NumberField K] in
+/-- Let `y` and the members of a finite family `e` be nonzero algebraic integers in a field, and
+for a positive integer `n` let `y ^ n` be a product of natural powers of the `e i`. A prime ideal
+containing no `e i` does not contain `y`. -/
+private theorem notMem_of_product_power (he : ∀ i, IsIntegral ℤ (e i : K)) {I : Ideal (𝓞 K)}
+    (hI : I.IsPrime) (hs : ∀ i, (⟨e i, he i⟩ : 𝓞 K) ∉ I) {y : Kˣ} (hy : IsIntegral ℤ (y : K))
+    {n : ℕ} (hn : 0 < n) (r : ι → ℕ) (h : y ^ n = ∏ i, e i ^ r i) : (⟨y, hy⟩ : 𝓞 K) ∉ I := by
+  let w : 𝓞 K := ⟨y, hy⟩
+  let f (i) : 𝓞 K := ⟨e i, he i⟩
+  intro hmem
+  have hw : w ^ n = ∏ i, f i ^ r i := by
+    apply RingOfIntegers.ext
+    rw [RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap, map_pow, map_prod]
+    simp only [map_pow]
+    exact (congrArg Units.val h).trans (Units.coe_prod _ _)
+  obtain ⟨j, _, hj⟩ := hI.prod_mem_iff.mp (hw ▸ I.pow_mem_of_mem hmem n hn)
+  exact hs j (hI.mem_of_pow_mem _ hj)
 
 omit [NumberField K] in
 private lemma norm_of_product_power {y : Kˣ} {n : ℕ} (hn : 0 < n) (r : ι → ℕ) (hr : ∀ i, r i < n)
@@ -880,26 +906,15 @@ private lemma eigenpacket (ζ : X) (hζ : ∀ g : G, g • ζ ∈ Subgroup.zpowe
         ⟨_, Subgroup.mem_top _, hpow⟩
       simpa only [f, heq, mul_div_mul_right_eq_div] using H
     let q := QuotientGroup.mk' (pPowers p (⊤ : Subgroup X))
-    have hq : q ζ ^ p = 1 := by
-      rw [← map_pow]
-      exact (QuotientGroup.eq_one_iff _).mpr ⟨ζ, Subgroup.mem_top _, rfl⟩
-    have ho := orderOf_eq_prime hq ((QuotientGroup.eq_one_iff _).not.mpr hn)
+    have hq : q ζ ^ p = 1 := (QuotientGroup.eq_one_iff _).mpr ⟨ζ, Subgroup.mem_top _, rfl⟩
+    have ho : IsPrimitiveRoot (q ζ) p := IsPrimitiveRoot.iff_orderOf.mpr
+      (orderOf_eq_prime hq ((QuotientGroup.eq_one_iff _).not.mpr hn))
     have hv : q (ζ ^ i.2.val) = q (ζ ^ j.2.val) := QuotientGroup.eq_iff_div_mem.mpr h'
     rw [map_pow, map_pow] at hv
-    exact Prod.ext heq (ZMod.val_injective p (pow_injOn_Iio_orderOf
-      (by rw [Set.mem_Iio, ho]; exact ZMod.val_lt _)
-        (by rw [Set.mem_Iio, ho]; exact ZMod.val_lt _) hv))
-  have hinj : Function.Injective f := fun _ _ h => hsep _ _ (by
-    rw [h, div_self']; exact (pPowers p B).one_mem)
-  refine ⟨Finset.univ.image f, ?_, ?_, ?_, ?_⟩
-  · rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_prod,
-      Fintype.card_fun, ZMod.card, pow_succ]
-  · intro x hx
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    exact B.mul_mem (B.pow_mem (zeta_mem u ζ) _) (B.prod_mem fun j _ => B.prod_mem fun g _ =>
-      B.zpow_mem (orbit_mem u ζ j g) _)
-  · intro x hx
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
+    exact Prod.ext heq (zmod_eq_of_pow_val_eq ho hv)
+  have hmem (i) : f i ∈ B := B.mul_mem (B.pow_mem (zeta_mem u ζ) _) (B.prod_mem fun j _ =>
+    B.prod_mem fun g _ => B.zpow_mem (orbit_mem u ζ j g) _)
+  have heig (i) : Eigen ω B (f i) := by
     apply (he.pow _).mul
     unfold v
     rw [orbitProd_weights]
@@ -908,10 +923,8 @@ private lemma eigenpacket (ζ : X) (hζ : ∀ g : G, g • ζ ∈ Subgroup.zpowe
     rw [map_prod, ← Finset.prod_pow, ← Finset.prod_div_distrib]
     exact (pPowers p B).prod_mem fun j _ => ((project_eigen ω (orbitGroup_stable u hζ)
       (show u j ∈ B by simpa using orbit_mem u ζ j (1 : G))).pow (i.1 j).val) g
-  · intro x hx y hy h
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hy
-    exact congrArg f (hsep i j h)
+  obtain ⟨T, hT, hP, -⟩ := exists_packet hmem heig hsep
+  exact ⟨T, by rw [hT, Fintype.card_prod, Fintype.card_fun, ZMod.card, pow_succ], hP⟩
 
 end MathlibExt.NumberTheory.ShafarevichRelationRank.Saturation
 
@@ -957,49 +970,16 @@ private theorem integral_representative {ι : Type} [Fintype ι] (e : ι → Kˣ
   obtain ⟨b, r, -, hr⟩ := reduce_powers e x n hn a ha
   let z := ∏ i, e i ^ b i
   let t := ∏ i, e i ^ (b i % p).toNat
-  have ht : IsIntegral ℤ (t : K) := by
-    unfold t
-    rw [Units.coe_prod]
-    exact IsIntegral.prod _ (fun i _ => (he i).pow _)
+  have ht : IsIntegral ℤ (t : K) := integral_of_product_power e he one_pos _ (pow_one _)
   have hh := integral_of_product_power e he hn r hr
-  refine ⟨x / z * t, hh.mul ht, ?_, ?_⟩
-  · let w : 𝓞 K := ⟨((x / z : Kˣ) : K), hh⟩
-    let s : 𝓞 K := ⟨t, ht⟩
-    let f (i) : 𝓞 K := ⟨e i, he i⟩
-    have hw : w ^ n = ∏ i, f i ^ r i := by
-      apply RingOfIntegers.ext
-      rw [RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap, map_pow, map_prod]
-      simp only [map_pow]
-      have h := congrArg Units.val hr
-      rw [Units.val_pow_eq_pow_val, Units.coe_prod] at h
-      exact h
-    have hs' : s = ∏ i, f i ^ (b i % p).toNat := by
-      apply RingOfIntegers.ext
-      rw [RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap, map_prod]
-      simp only [map_pow]
-      exact Units.coe_prod _ _
-    intro I hI h
-    have := hP I hI
-    have hpw (k : ι → ℕ) : (∏ i, f i ^ k i) ∉ I := by
-      intro hmem
-      obtain ⟨j, _, hj⟩ := this.prod_mem_iff.mp hmem
-      exact hs j I hI (this.mem_of_pow_mem _ hj)
-    change w * s ∈ I at h
-    rcases this.mem_or_mem h with h' | h'
-    · exact hpw r (hw ▸ I.pow_mem_of_mem h' n hn)
-    · exact hpw _ (hs' ▸ h')
-  · have htp : t / z = (∏ i, e i ^ (-(b i / p))) ^ p := by
-      unfold t z
-      rw [← Finset.prod_div_distrib, ← Finset.prod_pow]
-      apply Finset.prod_congr rfl
-      intro i _
-      have hnz : (p : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-      rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hnz),
-        Int.emod_def, ← zpow_natCast _ p, ← zpow_mul, div_eq_mul_inv, ← zpow_sub]
-      congr 1
-      ring
-    rw [mul_div_right_comm, div_right_comm, div_self', one_div, inv_mul_eq_div, htp]
-    exact ⟨_, Subgroup.mem_top _, rfl⟩
+  refine ⟨x / z * t, hh.mul ht, fun I hI h => ?_, (∏ i, e i ^ (b i / p))⁻¹, Subgroup.mem_top _, ?_⟩
+  · have hs' (i) := hs i I hI
+    rcases (hP I hI).mem_or_mem (show (⟨_, hh⟩ * ⟨t, ht⟩ : 𝓞 K) ∈ I from h) with h | h
+    · exact notMem_of_product_power e he (hP I hI) hs' hh hn r hr h
+    · exact notMem_of_product_power e he (hP I hI) hs' ht one_pos _ (pow_one _) h
+  · unfold t
+    rw [prod_pow_emod e b (Fact.out : p.Prime).pos, div_mul_div_cancel, div_right_comm, div_self',
+      one_div, powMonoidHom_apply, inv_pow]
 
 omit [NumberField K] [Fintype G] in
 private lemma eigen_of_div {x y : Kˣ} (h : y / x ∈ pPowers p ⊤) (hx : Eigen ω ⊤ x)
@@ -1039,20 +1019,11 @@ private theorem integral_packet (hG : ¬ p ∣ Fintype.card G)
     have hq : q (f x) = q (f y) := QuotientGroup.eq_iff_div_mem.mpr heq
     rw [heq', heq'] at hq
     exact Subtype.ext (hw'.2.2 _ x.2 _ y.2 (QuotientGroup.eq_iff_div_mem.mp hq))
-  have hi' : Function.Injective f := fun x y h =>
-      hinj _ _ (by rw [h, div_self']; exact Subgroup.one_mem _)
-  refine ⟨Finset.univ.image f, ?_, ⟨fun _ _ => Subgroup.mem_top _, ?_, ?_⟩, ?_⟩
-  · rw [Finset.card_image_of_injective _ hi', Finset.card_univ, Fintype.card_coe, hw, hT]
-  · intro x hx
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hx
-    exact eigen_of_div ω (hf x) (hw'.2.1 _ x.2)
-  · intro x hx y hy h
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hy
-    exact congrArg f (hinj _ _ h)
-  · intro x hx
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hx
-    exact ⟨hfi x, hfs x⟩
+  obtain ⟨T', hT', hP', hr⟩ := exists_packet (fun _ => Subgroup.mem_top _)
+    (fun x => eigen_of_div ω (hf x) (hw'.2.1 _ x.2)) hinj
+  refine ⟨T', by rw [hT', Fintype.card_coe, hw, hT], hP', fun x hx => ?_⟩
+  obtain ⟨y, rfl⟩ := hr x hx
+  exact ⟨hfi y, hfs y⟩
 
 end MathlibExt.NumberTheory.ShafarevichRelationRank.Saturation
 
@@ -1070,15 +1041,10 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
 private theorem primitive_lift {z w : K} (hz : IsPrimitiveRoot z p) {n : ℕ} (hw : w ^ (p ^ n) = z) :
     IsPrimitiveRoot w (p ^ (n + 1)) := by
-  have hp : p.Prime := Fact.out
-  have h : w ^ (p ^ (n + 1)) = 1 := by rw [pow_succ, pow_mul, hw, hz.pow_eq_one]
-  obtain ⟨m, hm, he⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one h)
-  have hm' : n < m := by
-    by_contra! hmn
-    exact hz.ne_one hp.one_lt (hw.symm.trans (orderOf_dvd_iff_pow_eq_one.mp
-      (he.symm ▸ Nat.pow_dvd_pow p hmn)))
-  rw [← show m = n + 1 from by omega, ← he]
-  exact IsPrimitiveRoot.orderOf w
+  refine IsPrimitiveRoot.iff_orderOf.mpr (orderOf_eq_prime_pow ?_ ?_)
+  · rw [hw]
+    exact hz.ne_one (Fact.out : p.Prime).one_lt
+  · rw [pow_succ, pow_mul, hw, hz.pow_eq_one]
 
 variable [NumberField K]
 
@@ -1203,10 +1169,7 @@ private lemma no_mixed_sign (hinj : Function.Injective v)
     ¬ ((∃ i, 0 < n i) ∧ (∃ j, n j < 0)) := by
   rintro ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
   let t := ∏ i, u i ^ (n i).toNat
-  have ht' : IsIntegral ℤ (t : K) := by
-    unfold t
-    rw [Units.coe_prod]
-    exact IsIntegral.prod _ fun i _ => (hint i).pow _
+  have ht' : IsIntegral ℤ (t : K) := integral_of_product_power u hint one_pos _ (pow_one _)
   have hsmall (w : InfinitePlace K) : w (t : K) < 1 := by
     by_cases hw : ∀ k, 0 < (n k).toNat → w ≠ v k
     · exact small_prod u v h (fun k => (n k).toNat) ⟨i, by omega⟩ w hw
@@ -1226,23 +1189,16 @@ private lemma zero_if_omitted (hinj : Function.Injective v) (hint : ∀ i, IsInt
     (h : ∀ i, ∀ w : InfinitePlace K, w ≠ v i → w (u i : K) < 1)
     (n : I → ℤ) (ht : IsOfFinOrder (∏ i, u i ^ n i))
     (w : InfinitePlace K) (hw : ∀ i, w ≠ v i) : ∀ i, n i = 0 := by
-  have he := abs_prod_eq u n ht w
-  have hsign := no_mixed_sign u v hinj hint h n ht
-  intro i
-  rcases lt_trichotomy (n i) 0 with hi | hi | hi
-  · have hp : ∀ k, (n k).toNat = 0 := fun k => by
-      have hk : ¬ 0 < n k := fun h' => hsign ⟨⟨k, h'⟩, ⟨i, hi⟩⟩
+  have key (m : I → ℤ) (hm : IsOfFinOrder (∏ i, u i ^ m i)) (i : I) : m i ≤ 0 := by
+    by_contra! hi
+    have hp (k) : (-m k).toNat = 0 := by
+      have hk : ¬ m k < 0 := fun h' => no_mixed_sign u v hinj hint h m hm ⟨⟨i, hi⟩, ⟨k, h'⟩⟩
       omega
-    have hl := small_prod u v h (fun j => (-n j).toNat) ⟨i, by omega⟩ w (fun j _ => hw j)
-    rw [← he] at hl
+    have hl := small_prod u v h (fun j => (m j).toNat) ⟨i, by omega⟩ w (fun j _ => hw j)
+    rw [abs_prod_eq u m hm w] at hl
     simp [hp] at hl
-  · exact hi
-  · have hp : ∀ k, (-n k).toNat = 0 := fun k => by
-      have hk : ¬ n k < 0 := fun h' => hsign ⟨⟨i, hi⟩, ⟨k, h'⟩⟩
-      omega
-    have hl := small_prod u v h (fun j => (n j).toNat) ⟨i, by omega⟩ w (fun j _ => hw j)
-    rw [he] at hl
-    simp [hp] at hl
+  have hneg := key (-n) (by simpa [Finset.prod_inv_distrib] using ht.inv)
+  exact fun i => le_antisymm (key n ht i) (neg_nonpos.mp (hneg i))
 
 variable {F : Type} [Field F] [Algebra F K] [Fintype Gal(K/F)] {J : Type} [Fintype J]
 
@@ -1282,14 +1238,12 @@ private lemma constant_orbit (a : J → Kˣ) (r : J × Gal(K/F) → InfinitePlac
     have e : ∑ t, n j (g * t) = ∑ t, n j t := Equiv.sum_comp (Equiv.mulLeft g) (n j)
     simp only [d, Finset.sum_sub_distrib, e, sub_self]
   have h0 : d j 1 = 0 := by
-    rcases lt_trichotomy (d j 1) 0 with h1 | h1 | h1
-    · have hle (t : Gal(K/F)) : d j t ≤ 0 := le_of_not_gt fun h' =>
-        he ⟨⟨(j,t), h'⟩, ⟨(j,1), h1⟩⟩
-      exact False.elim ((Finset.sum_neg' (fun t _ => hle t) ⟨1, Finset.mem_univ _, h1⟩).ne hz)
-    · exact h1
-    · have hle (t : Gal(K/F)) : 0 ≤ d j t := le_of_not_gt fun h' =>
-        he ⟨⟨(j,1), h1⟩, ⟨(j,t), h'⟩⟩
-      exact False.elim ((Finset.sum_pos' (fun t _ => hle t) ⟨1, Finset.mem_univ _, h1⟩).ne' hz)
+    by_contra h1
+    obtain ⟨s, -, hs⟩ :=
+      Finset.exists_pos_of_sum_zero_of_exists_nonzero _ hz ⟨1, Finset.mem_univ _, h1⟩
+    obtain ⟨t, -, ht⟩ :=
+      Finset.exists_neg_of_sum_zero_of_exists_nonzero _ hz ⟨1, Finset.mem_univ _, h1⟩
+    exact he ⟨⟨(j, s), hs⟩, ⟨(j, t), ht⟩⟩
   simpa [d, sub_eq_zero] using h0
 
 end MathlibExt.NumberTheory.ShafarevichRelationRank.Saturation
@@ -1338,23 +1292,28 @@ private lemma select_places {z : K} (hz : IsPrimitiveRoot z p) :
     exact ⟨w, IsPrimitiveRoot.of_map_of_injective (f := algebraMap F K)
       (hw.symm ▸ hz) (algebraMap F K).injective⟩
 
+/-- Let a group act on a set with an invariant function `π`. If the points `t s` have distinct
+values under `π` and trivial stabilizers, then the translates `g • t s` are distinct for distinct
+pairs `(s, g)`. -/
+private lemma injective_smul_of_invariant {H S Y Z : Type*} [Group H] [MulAction H Y] {t : S → Y}
+    (π : Y → Z) (hπ : ∀ (g : H) y, π (g • y) = π y) (ht : Function.Injective fun s => π (t s))
+    (hfix : ∀ s (g : H), g • t s = t s → g = 1) :
+    Function.Injective fun a : S × H => a.2 • t a.1 := by
+  rintro ⟨a, x⟩ ⟨b, y⟩ h
+  change x • t a = y • t b at h
+  obtain rfl : a = b := ht (by simpa only [hπ] using congrArg π h)
+  rw [inv_mul_eq_one.mp (hfix a (y⁻¹ * x) (by rw [mul_smul, h, inv_smul_smul]))]
+
 omit [NumberField F] [NumberField K] in
 private lemma label_injective {S : Finset (InfinitePlace F)} (hc : ∀ v ∈ S, v.IsComplex)
     (t : InfinitePlace F → InfinitePlace K) (ht : ∀ v, (t v).comap (algebraMap F K) = v) :
     Function.Injective (fun a : S × Gal(K/F) => a.2 • t a.1) := by
-  have he (g : Gal(K/F)) (v : InfinitePlace F) : (g • t v).comap (algebraMap F K) = v :=
-    (InfinitePlace.mem_orbit_iff.mp ⟨g, rfl⟩).symm.trans (ht v)
-  rintro ⟨a, x⟩ ⟨b, y⟩ h
-  change x • t a.val = y • t b.val at h
-  have hab : a = b := Subtype.ext ((he x _).symm.trans
-    ((congrArg (fun w => InfinitePlace.comap w (algebraMap F K)) h).trans (he y _)))
-  subst b
+  refine injective_smul_of_invariant (t := fun a : S => t a) (fun w => w.comap (algebraMap F K))
+    (fun g w => (InfinitePlace.mem_orbit_iff.mp ⟨g, rfl⟩).symm)
+    (fun a b h => Subtype.ext ((ht _).symm.trans (h.trans (ht _)))) fun a g hg => ?_
   have hun : (t a.val).IsUnramified F := isUnramified_iff.mpr
     (Or.inr (by rw [ht]; exact hc _ a.2))
-  have hxy : y⁻¹ * x ∈ MulAction.stabilizer Gal(K/F) (t a.val) := by
-    rw [MulAction.mem_stabilizer_iff, mul_smul, h, inv_smul_smul]
-  rw [hun.stabilizer_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at hxy
-  rw [hxy]
+  rwa [← MulAction.mem_stabilizer_iff, hun.stabilizer_eq_bot, Subgroup.mem_bot] at hg
 
 private lemma arch_orbits {z : K} (hz : IsPrimitiveRoot z p) (ζ : Kˣ) (hζ : IsOfFinOrder ζ) :
     ∃ (J : Type) (_ : Fintype J) (u : J → Kˣ),
@@ -1481,31 +1440,19 @@ private lemma joint_independence (ω : Gal(K/F) →* (ZMod p)ˣ) (ζ : Kˣ) (hζ
       apply (pow_eq_one_iff_left hm.ne').mp
       rw [← map_pow, he, map_one]
     have hH : v H = 1 := by
-      unfold H orbitProd
-      rw [map_prod]
-      apply Finset.prod_eq_one
-      intro j _
-      rw [map_prod]
-      apply Finset.prod_eq_one
-      intro x _
-      obtain ⟨u, hu⟩ := hau j x
-      have h : v (x • a j) = 1 := by
+      have h (j : J) (x : Gal(K/F)) : v (x • a j) = 1 := by
+        obtain ⟨u, hu⟩ := hau j x
         have he : x • a j = Units.map (algebraMap (𝓞 K) K).toMonoidHom u := Units.ext hu.symm
         rw [he]
         exact HeightOneSpectrum.valuation_of_unit_eq _ _
-      rw [map_zpow, h, one_zpow]
+      simp only [H, orbitProd, map_prod, map_zpow, h, one_zpow, Finset.prod_const_one]
     rw [map_mul, hH, one_mul] at hv
-    unfold T orbitProd at hv
-    rw [map_prod, Fintype.prod_eq_single d, map_prod, Fintype.prod_eq_single g, map_zpow,
+    simp only [T, orbitProd, map_prod, map_zpow] at hv
+    rw [← Fintype.prod_prod_type', Fintype.prod_eq_single (d, g),
       IsMulTorsionFree.zpow_eq_one_iff] at hv
     · exact hv.resolve_left (fun h => ((hb d g d g).mp h) rfl)
-    · intro t ht
-      rw [map_zpow, show v (t • b d) = 1 from (hb d g d t).mpr (by simp [ht]), one_zpow]
-    · intro e he
-      rw [map_prod]
-      apply Finset.prod_eq_one
-      intro t _
-      rw [map_zpow, show v (t • b e) = 1 from (hb d g e t).mpr (by simp [he]), one_zpow]
+    · intro i hi
+      rw [(hb d g i.1 i.2).mpr hi, one_zpow]
   have hT : T = 1 := by simp [T, orbitProd, hzero]
   rw [hT, mul_one] at hn
   rintro (j | d)
@@ -1583,14 +1530,10 @@ private theorem auxiliary_orbits (S : Finset (HeightOneSpectrum (𝓞 F)))
       have := hlying i.1 i.2
       Ideal.ne_bot_of_liesOver_of_ne_bot i.1.val.ne_bot _⟩
   have hi : Function.Injective r := by
-    rintro ⟨e, x⟩ ⟨d, y⟩ h
-    have hh : x • P e = y • P d := congrArg HeightOneSpectrum.asIdeal h
-    have he : e = d := Subtype.ext (HeightOneSpectrum.ext ((hlying e x).over.trans
-      ((congrArg (Ideal.under (𝓞 F)) hh).trans (hlying d y).over.symm)))
-    subst d
-    have hxy := hfix e (y⁻¹ * x) (by rw [mul_smul, hh, inv_smul_smul])
-    rw [inv_mul_eq_one] at hxy
-    rw [hxy]
+    refine fun i j h => injective_smul_of_invariant (Ideal.under (𝓞 F))
+      (fun g I => Ideal.under_smul _ I g) (fun d e h => Subtype.ext (HeightOneSpectrum.ext ?_))
+      hfix (congrArg HeightOneSpectrum.asIdeal h)
+    exact (hP d).2.over.trans (h.trans (hP e).2.over.symm)
   choose b hb using fun d => supported_orbit F K (P d) (hne d)
   choose el hel hs using hb
   have hval (d : D) (g : Gal(K/F)) (d' : D) (g' : Gal(K/F)) :
@@ -1615,9 +1558,7 @@ private theorem auxiliary_orbits (S : Finset (HeightOneSpectrum (𝓞 F)))
       · let w : 𝓞 K := ⟨ζ, hζ.isIntegral (pow_pos hp _)⟩
         refine ⟨w, rfl, fun v _ Q hQ h => ?_⟩
         have hw : w ^ (p ^ (n + 1)) = 1 := RingOfIntegers.ext hζ.pow_eq_one
-        have h' := Q.pow_mem_of_mem h _ (pow_pos hp (n+1))
-        rw [hw] at h'
-        exact hQ.1.ne_top ((Ideal.eq_top_iff_one Q).mpr h')
+        exact hQ.1.ne_top (Q.eq_top_of_isUnit_mem h (.of_pow_eq_one hw (pow_pos hp _).ne'))
       · obtain ⟨t, ht⟩ := hau j g
         exact ⟨t, ht.symm, fun _ _ Q hQ h => hQ.1.ne_top (Q.eq_top_of_isUnit_mem h t.isUnit)⟩
       · refine ⟨el d g, hel d g, fun v hv Q hQ h => ?_⟩
@@ -1645,17 +1586,9 @@ private theorem many_eigenunits (S : Finset (HeightOneSpectrum (𝓞 F)))
   classical
   obtain ⟨ζ, n, hζ, hprim, hn⟩ := highest_root hz
   let ω := hz.autToPow F
-  have hω : Function.Injective ω := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    apply hgen
-    rw [← hz.autToPow_spec F x, show hz.autToPow F = ω from rfl, hx,
-      Units.val_one, ZMod.val_one, pow_one]
-  have hG : ¬ p ∣ Fintype.card Gal(K/F) := by
-    apply Nat.not_dvd_of_pos_of_lt Fintype.card_pos
-    apply lt_of_le_of_lt (Fintype.card_le_of_injective _ hω)
-    rw [Fintype.card_units, ZMod.card]
-    exact Nat.sub_lt (Fact.out : p.Prime).pos Nat.one_pos
+  have hω : Function.Injective ω := (injective_iff_map_eq_one ω).mpr fun x hx =>
+    hgen x ((autToPow_eq_one_iff hz x).mp hx)
+  have hG : ¬ p ∣ Fintype.card Gal(K/F) := not_dvd_card_of_injective hω
   obtain ⟨J, _, u, hcard, hi, hint, hs⟩ := auxiliary_orbits F p K S hz hgen hprim
   have hlt : Subgroup.zpowers ζ ≤ orbitGroup (G := Gal(K/F)) u ζ :=
     Subgroup.zpowers_le.mpr (zeta_mem u ζ)
@@ -1675,38 +1608,20 @@ private theorem many_eigenunits (S : Finset (HeightOneSpectrum (𝓞 F)))
   let a (x : T) : 𝓞 K := ⟨x.val, hI x⟩
   have ha : Function.Injective a := fun x y h => Subtype.ext
     (Units.ext (congrArg (algebraMap (𝓞 K) K) h))
-  refine ⟨Finset.univ.image a, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Finset.univ.image a, ?_, ?_⟩
   · rw [Finset.card_image_of_injective _ ha, Finset.card_univ, Fintype.card_coe, hT, ← pow_add]
     exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos hcard
-  · intro b hb
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hb
-    exact x.val.ne_zero
-  · intro b hb v hv I hI
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hb
-    exact hI' x I ⟨v, hv, hI⟩
-  · intro b hb g
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨r, -, hr⟩ := ht.2.1 _ x.2 g
-    refine ⟨(r : K), ?_⟩
-    have h := congrArg Units.val hr.symm
-    rw [div_eq_mul_inv, Units.val_mul, Units.val_inv_eq_inv_val] at h
-    rw [div_eq_mul_inv]
-    exact h
-  · intro b hb c hc h
-    obtain ⟨x, _, rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hc
-    obtain ⟨r, hr⟩ := h
-    have hne : r ≠ 0 := by
-      intro h0
-      rw [h0, zero_pow (Fact.out : p.Prime).ne_zero] at hr
-      exact div_ne_zero x.val.ne_zero y.val.ne_zero hr
-    apply congrArg a
-    apply Subtype.ext
-    apply ht.2.2 _ x.2 _ y.2
-    refine ⟨Units.mk0 r hne, Subgroup.mem_top _, Units.ext ?_⟩
-    rw [div_eq_mul_inv, Units.val_mul, Units.val_inv_eq_inv_val]
-    rw [div_eq_mul_inv] at hr
-    exact hr.symm
+  simp only [Finset.forall_mem_image, Finset.mem_univ, true_imp_iff]
+  refine ⟨fun x => x.val.ne_zero, fun x v hv I hI => hI' x I ⟨v, hv, hI⟩, fun x g => ?_,
+    fun x y ⟨r, hr⟩ => ?_⟩
+  · obtain ⟨r, -, hr⟩ := ht.2.1 _ x.2 g
+    exact ⟨r, (Units.val_div_eq_div_val _ _).symm.trans (congrArg Units.val hr.symm)⟩
+  · have hne : r ≠ 0 := by
+      rintro rfl
+      exact div_ne_zero x.val.ne_zero y.val.ne_zero
+        (hr.trans (zero_pow (Fact.out : p.Prime).ne_zero))
+    exact congrArg a (Subtype.ext (ht.2.2 _ x.2 _ y.2 ⟨Units.mk0 r hne, Subgroup.mem_top _,
+      Units.ext (hr.symm.trans (Units.val_div_eq_div_val _ _).symm)⟩))
 
 omit [IsGalois F M] [NumberField F] [NumberField K] [NumberField M] in
 private theorem unramified_char_of_eigenunit (S : Finset (HeightOneSpectrum (𝓞 F)))
@@ -1728,17 +1643,12 @@ private theorem unramified_char_of_eigenunit (S : Finset (HeightOneSpectrum (�
   have hz' := hz.map_of_injective (algebraMap K M).injective
   let ζ : 𝓞 M := ⟨_, hz'.isIntegral (Fact.out : p.Prime).pos⟩
   have hz1 : ζ ^ p = 1 := RingOfIntegers.ext hz'.pow_eq_one
-  have hζ : ζ ∉ P := by
-    intro h
-    have h' := Ideal.pow_mem_of_mem P h p (Fact.out : p.Prime).pos
-    rw [hz1] at h'
-    exact hP.1.ne_top ((Ideal.eq_top_iff_one P).mpr h')
+  have hζ : ζ ∉ P := fun h => hP.1.ne_top
+    (P.eq_top_of_isUnit_mem h (.of_pow_eq_one hz1 (Fact.out : p.Prime).ne_zero))
   have hfix : x (algebraMap K M z) = algebraMap K M z :=
     inertia_fixes_radical F M P hp hx ζ hζ (by
       change x (algebraMap K M z ^ p) = algebraMap K M z ^ p
       rw [hz'.pow_eq_one, map_one])
-  have hxK := hgen (x.restrictNormal K) ((algebraMap K M).injective
-    ((AlgEquiv.restrictNormal_commutes x K z).trans hfix))
   let u : 𝓞 M := algebraMap (𝓞 K) (𝓞 M) a
   have hw' : w ^ p = (u : M) := hw
   let b : 𝓞 M := ⟨w, IsIntegral.of_pow (Fact.out : p.Prime).pos (by rw [hw']; exact u.2)⟩
@@ -1752,11 +1662,10 @@ private theorem unramified_char_of_eigenunit (S : Finset (HeightOneSpectrum (�
     exact Ideal.pow_mem_of_mem P h p (Fact.out : p.Prime).pos
   have hwfix : x w = w := inertia_fixes_radical F M P hp hx b hb (by
     change x (w ^ p) = w ^ p
-    rw [hw, ← AlgEquiv.restrictNormal_commutes, hxK]; rfl)
+    rw [hw, fixes_of_fixes_generator hgen hfix])
   change χ (Additive.ofMul x) = χ (Additive.ofMul (1 : Gal(M/F)))
   rw [ofMul_one, map_zero]
-  apply ZMod.val_injective
-  apply hz'.pow_inj (ZMod.val_lt _) (ZMod.val_lt _)
+  apply zmod_eq_of_pow_val_eq hz'
   rw [hχ x hfix, hwfix, div_self hw0, ZMod.val_zero, pow_zero]
 
 end Global
