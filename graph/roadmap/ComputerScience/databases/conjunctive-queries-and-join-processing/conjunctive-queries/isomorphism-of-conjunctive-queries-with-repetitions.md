@@ -10,6 +10,8 @@ The queries are isomorphic if such a bijection exists. When both variable sets a
 ## Depends on
 
 - [CQ](conjunctive-queries-and-the-chandra-merlin-theor/cq.md), for conjunctive queries without constants
+- [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
+- [A type of multiset occurrences](../../../../SetTheory/lists-and-multisets/multiplicities-and-repetitions-in-multisets/a-type-of-multiset-occurrences/a-type-of-multiset-occurrences.md)
 
 ## Proof depends on
 
@@ -17,7 +19,7 @@ None.
 
 ## Expansion
 
-A good expansion starts by checking the definition against §5 of the source cited below, p. 65, which uses one-to-one onto containment mappings in both directions, and gives a page to the equivalence with the single bijection used here.
+Compare §5, p. 65 with the [two-way criterion on body occurrences](mutual-surjections-on-query-occurrences.md). The [position matching](matching-body-positions-after-a-variable-map.md) must distinguish copies of the same atom. With head $x$, the bodies $R(x)$ and $R(x),R(x)$ admit inverse variable maps preserving the sets of atoms but are not isomorphic here.
 
 ## Sources
 

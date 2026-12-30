@@ -5,6 +5,8 @@
 - [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md)
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
 - [Bag equivalence of conjunctive queries](bag-equivalence-of-conjunctive-queries.md)
+- [Matching body positions after a variable map](matching-body-positions-after-a-variable-map.md)
+- [Mutual surjections on query occurrences](mutual-surjections-on-query-occurrences.md)
 - [Isomorphism of conjunctive queries with repeated atoms](isomorphism-of-conjunctive-queries-with-repetitions.md)
 - [Bag equivalence is query isomorphism](bag-equivalence-iff-query-isomorphism.md)
 - [Colored incidence graphs for query occurrences](incidence-graphs-for-query-occurrences.md)
