@@ -22,7 +22,6 @@ import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Separation.CompletelyRegular
-import MathlibExt.Analysis.FunctionalAnalysis.CompactOperatorEigenvalues
 import MathlibExt.Analysis.InnerProductSpace.Adjoint.Restrict
 
 @[expose] public section
@@ -349,15 +348,6 @@ theorem compactNormal_hilbertBasis
         have hj_mem : (j : E)
             ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) μj := hyeq_j ▸ yj.2
         exact aux_orth T hT_normal μi μj hμ _ _ hi_mem hj_mem
-  -- Global basis vectors are nonzero.
-  have hne_all : ∀ i : ↥s, (i : E) ≠ 0 := by
-    intro i
-    have h1 : ‖(Subtype.val : ↥s → E) i‖ = 1 := horth.norm_eq_one i
-    have hval : (Subtype.val : ↥s → E) i = (i : E) := rfl
-    rw [hval] at h1
-    intro hcon
-    rw [hcon, norm_zero] at h1
-    exact one_ne_zero h1.symm
   -- Step 4: the closed span is everything.
   have hspan : (Submodule.span ℂ (Set.range (Subtype.val : ↥s → E)))ᗮ = ⊥ := by
     have hle : (⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)
@@ -442,81 +432,31 @@ theorem compactNormal_hilbertBasis
   refine ⟨↥s, b, μf, ?_, ?_⟩
   · -- Vanishing at infinity.
     intro ε hε
-    have hF := FunctionalAnalysis.CompactOperatorEigenvalues.finite_eigenvalues_of_ge
-      (T := T) hT_compact hε
-    have hfib : ∀ μ₀ : ℂ, μ₀ ∈ {μ : ℂ |
-          Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖} →
-        Set.Finite { i : ↥s | μf i = μ₀ } := by
-      intro μ₀ hμ₀
-      obtain ⟨hEig, hle⟩ := hμ₀
-      have hne : μ₀ ≠ 0 := by
-        intro hcon
-        rw [hcon, norm_zero] at hle
-        linarith
-      have hfin_dim : FiniteDimensional ℂ
-          ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) :=
-        ContinuousLinearMap.finite_dimensional_eigenspace hT_compact μ₀ hne
-      have hLI := (B μ₀).orthonormal.linearIndependent
-      rw [hB μ₀] at hLI
-      have hfinW : Finite ↥(W μ₀) := LinearIndependent.finite hLI
-      have htfin : (Set.image
-          (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-          (W μ₀)).Finite := by
-        have h1 : (Set.univ : Set ↥(W μ₀)).Finite := Set.finite_univ
-        have himg := h1.image
-          (fun z : ↥(W μ₀) => ((z : ↥(Module.End.eigenspace
-            (T : E →ₗ[ℂ] E) μ₀)) : E))
-        have heq : (fun z : ↥(W μ₀) => ((z : ↥(Module.End.eigenspace
-              (T : E →ₗ[ℂ] E) μ₀)) : E)) '' Set.univ
-            = Set.image
-              (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-              (W μ₀) := by
-          ext x
-          simp only [Set.mem_image, Set.mem_univ, true_and]
-          constructor
-          · rintro ⟨z, rfl⟩
-            exact ⟨z.1, z.2, rfl⟩
-          · rintro ⟨y, hyW, rfl⟩
-            exact ⟨⟨y, hyW⟩, rfl⟩
-        rwa [heq] at himg
-      have himg_sub : Subtype.val '' { i : ↥s | μf i = μ₀ }
-          ⊆ Set.image
-            (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-            (W μ₀) := by
-        rintro x ⟨i, hi, rfl⟩
-        simp only [Set.mem_ofPred_eq] at hi
-        obtain ⟨μ₁, y, hyW, hyeq⟩ := hmemW i
-        have h1 : (i : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₁ :=
-          hyeq ▸ y.2
-        have h2 : (i : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) (μf i) :=
-          hμf i
-        rw [hi] at h2
-        have hμeq : μ₁ = μ₀ := by
-          have hT1 : T (i : E) = μ₁ • (i : E) :=
-            Module.End.mem_eigenspace_iff.mp h1
-          have hT2 : T (i : E) = μ₀ • (i : E) :=
-            Module.End.mem_eigenspace_iff.mp h2
-          have heq : μ₁ • (i : E) = μ₀ • (i : E) := hT1.symm.trans hT2
-          have hsm : (μ₁ - μ₀) • (i : E) = 0 := by
-            rw [sub_smul, heq, sub_self]
-          rcases smul_eq_zero.mp hsm with h | h
-          · exact sub_eq_zero.mp h
-          · exact absurd h (hne_all i)
-        subst hμeq
-        exact ⟨y, hyW, hyeq⟩
-      have himg_fin : (Subtype.val '' { i : ↥s | μf i = μ₀ }).Finite :=
-        htfin.subset himg_sub
-      exact himg_fin.of_finite_image Subtype.val_injective.injOn
-    have hsub : { i : ↥s | ε ≤ ‖μf i‖ }
-        ⊆ ⋃ μ₀ ∈ {μ : ℂ | Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖},
-          { i : ↥s | μf i = μ₀ } := by
-      intro i hi
-      simp only [Set.mem_ofPred_eq] at hi
-      have hEig : Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) (μf i) :=
-        Module.End.hasEigenvalue_of_hasEigenvector ⟨hμf i, hne_all i⟩
-      simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
-      exact ⟨μf i, ⟨hEig, hi⟩, rfl⟩
-    exact (hF.biUnion hfib).subset hsub
+    have hTs : ∀ i : ↥s, T (i : E) = μf i • (i : E) := fun i =>
+      Module.End.mem_eigenspace_iff.mp (hμf i)
+    -- Finitely many balls of radius `ε / 2` cover the image of the unit ball.
+    obtain ⟨t, ht, hcover⟩ := Metric.totallyBounded_iff.mp
+      (hT_compact.isCompact_closure_image_closedBall 1).totallyBounded (ε / 2) (half_pos hε)
+    have hcenter : ∀ i : ↥s, ∃ y ∈ t, dist (T (i : E)) y < ε / 2 := by
+      intro i
+      have hi : (i : E) ∈ Metric.closedBall (0 : E) 1 :=
+        mem_closedBall_zero_iff.mpr (horth.norm_eq_one i).le
+      simpa using hcover (subset_closure (Set.mem_image_of_mem T hi))
+    choose c hct hcd using hcenter
+    -- Images of distinct basis vectors are `ε`-separated, so each ball contains at most one.
+    refine Set.Finite.of_injOn (f := c) (fun i _ => hct i) (fun i hi j _ hij => ?_) ht
+    by_contra hne
+    have hinner : @inner ℂ E _ (i : E) (T (i : E) - T (j : E)) = μf i := by
+      rw [hTs i, hTs j, inner_sub_right, inner_smul_right, inner_smul_right,
+        orthonormal_iff_ite.mp horth i i, orthonormal_iff_ite.mp horth i j]
+      simp [hne]
+    have hsep : ‖μf i‖ ≤ dist (T (i : E)) (T (j : E)) := by
+      have h := norm_inner_le_norm (𝕜 := ℂ) (i : E) (T (i : E) - T (j : E))
+      rwa [hinner, horth.norm_eq_one i, one_mul, ← dist_eq_norm] at h
+    have hlt := dist_triangle_right (T (i : E)) (T (j : E)) (c i)
+    have hj := hcd j
+    rw [← hij] at hj
+    linarith [hcd i, show ε ≤ ‖μf i‖ from hi]
   · -- Eigen-equation.
     intro i
     have hT : T (i : E) = μf i • (i : E) :=
