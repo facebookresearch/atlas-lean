@@ -18,12 +18,10 @@ $$d(x,y)=\sum_{\sigma\in\mathcal S^+}\beta(\sigma)\,\delta_\sigma(x,y) \qquad (x
 
 - [Compatible splits](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible.md)
 - [Split decomposition of a tree metric](../dist-eq-sum-darts.md)
-
-## Expansion
-
-- Identify the positive-index splits with the positive-length edges of the input tree and establish compatibility after adjoining the trivial splits.
-- Describe how the two labelled trees correspond after contracting zero-length pendant edges, including labels at internal vertices and labels sharing a vertex.
-- Prove the identity from the path sum, including the case of two labels and the possibility of a zero index on a trivial split.
+- [Two sides of a tree edge partition the taxa](../side-swap.md)
+- [Splits of two tree edges are compatible](../side-compat.md)
+- [A leaf in each branch at a vertex of a finite tree](../../../../../GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-leaf-in-neighbor-branch.md)
+- [Separation of distinct neighbours after deletion of the incident edges](../../../../../GraphTheory/paths-cycles-connectivity/trees/tree-tripod/ftt-neighbors-separated.md)
 
 ## Sources
 
