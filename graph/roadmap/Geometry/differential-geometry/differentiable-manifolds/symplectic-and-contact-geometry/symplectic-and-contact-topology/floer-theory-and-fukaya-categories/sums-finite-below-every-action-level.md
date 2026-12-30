@@ -24,9 +24,18 @@ Let $C(X)$ be the vector space of the formal sums $\sum_{x \in X} c_x x$ with $c
 
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md), for the special case
 
+## Proof depends on
+
+- For a nonzero sum, the support elements at or below the level of one support element form a nonempty finite set; its least element (Mathlib, `Finset.min'_mem`, `Finset.min'_le`) is the least value on the whole support.
+- [Reindexing a finite sum by a bijection](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-nbij.md): reindexing a finite sum along a bijection, for the triple sums in associativity.
+- Exchanging two finite sums (Mathlib, `Finset.sum_comm`).
+- A linear equivalence with $\Lambda^r$ gives a basis indexed by $\{1,\ldots,r\}$ (Mathlib, `Module.Basis.ofEquivFun`).
+- [Free module](../../../../../../LinearAlgebra/bases-and-dimension/free-module.md): a module with a basis is free.
+- [Nonzero commutative rings have invariant basis number](../../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/invariant-basis-number-of-nontrivial-of.md): a nonzero commutative ring has invariant basis number, so the rank is well defined.
+
 ## Expansion
 
-A good expansion verifies that all products and sums of coefficients are finite, and then writes a sum over $X$ as one element of $\Lambda$ for each orbit.
+- Formalize the statement, derived here.
 
 ## Sources
 
