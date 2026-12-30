@@ -18,6 +18,7 @@ of `[0, n]²`. The upper bound for stacked horizontal segments is proved in `Mat
 -/
 module
 
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDPermutationPatternLe
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.ContinuousTuranOpenPatterns
 public import MathlibExt.Combinatorics.ContinuousTuranGrid
@@ -192,23 +193,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-thm-5-11`). -/
 public theorem_wanted opxD_isTheta_patternExD {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite) :
     (fun n : ℕ => opxD d n P) =Θ[Filter.atTop] (fun n : ℕ => (patternExD d n P : ℝ))
-
-/-- **Upper bound for higher-dimensional permutation-type patterns.** For every $d$ there is a
-real number $C$ such that for every real $c > 0$ there is a real number $K$ with the following
-property. Let $P \subseteq \mathbb{R}^d$ be a finite set of $k$ points such that, for each
-coordinate $i$, distinct points of $P$ have distinct $i$-th coordinates and consecutive values of
-the $i$-th coordinate on $P$ differ by at most $c$. Then
-$\mathrm{opx}(n, P, d) \le K \cdot 2^{Ck} \cdot n^{d-1}$ for every natural number $n$, where
-$n^{d-1}$ means $1$ when $d = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 5.12
-(`integers-2024-A1-cor-5-12`). -/
-public theorem_wanted opxD_permutation_pattern_le (d : ℕ) :
-    ∃ C : ℝ, ∀ c : ℝ, 0 < c → ∃ K : ℝ, ∀ P : Finset (Fin d → ℝ),
-      (∀ i, Set.InjOn (fun p : Fin d → ℝ => p i) (P : Set (Fin d → ℝ))) →
-      (∀ i, ∀ p ∈ P, ∀ q ∈ P, p i < q i → (∀ r ∈ P, ¬ (p i < r i ∧ r i < q i)) →
-        q i - p i ≤ c) →
-      ∀ n : ℕ, opxD d n P ≤ K * (2 : ℝ) ^ (C * P.card) * (n : ℝ) ^ (d - 1)
 
 /-- **Power saving for continuous Turán numbers of finite patterns in $\mathbb{R}^d$.** Let $d$
 be a natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then there is a real number
