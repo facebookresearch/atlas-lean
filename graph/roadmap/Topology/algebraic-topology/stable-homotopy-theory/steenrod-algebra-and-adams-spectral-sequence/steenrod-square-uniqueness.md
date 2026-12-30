@@ -1,7 +1,7 @@
 # Uniqueness from the mod-2 square axioms
 
 Steenrod and Epstein (Chapter I, §§1–2) and Hatcher (§4.L, pp. 489–495)
-state that if $S$ and $T$ are two families satisfying the [square axioms](steenrod-square-axioms.md)
+state that if $S$ and $T$ are two families satisfying the [square axioms](mod-two-square-family.md)
 on singular cohomology with $\mathbb F_2$ coefficients, then for every CW
 pair $(X,A)$, all integers $n,i\ge 0$ and every $x\in H^n(X,A;\mathbb F_2)$,
 
@@ -13,7 +13,7 @@ Their uniqueness statement does not assume agreement with the Bockstein in degre
 
 ## Depends on
 
-- [Axioms for a family of mod-2 squares](steenrod-square-axioms.md)
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
 - [Relative singular cohomology](../../homology-cohomology/relative-cohomology.md)
 
 ## Proof depends on

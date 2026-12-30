@@ -26,7 +26,7 @@ S^i([a])=\begin{cases}
 \end{cases}
 $$
 
-is well defined and gives a family satisfying the [square axioms](steenrod-square-axioms.md).
+is well defined and gives a family satisfying the [square axioms](mod-two-square-family.md).
 They also state that these operations commute with suspension on reduced
 cohomology and that $S^1$ is the connecting map for the coefficient sequence
 $0\to\mathbb Z/2\xrightarrow{1\mapsto 2}\mathbb Z/4\to\mathbb Z/2\to 0$,
@@ -34,7 +34,7 @@ where the surjection is reduction modulo $2$.
 
 ## Depends on
 
-- [Axioms for a family of mod-2 squares](steenrod-square-axioms.md)
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
 - [Relative singular cohomology](../../homology-cohomology/relative-cohomology.md): relative cochains and coboundaries.
 - [The cup product](../../homology-cohomology/cup-product.md): the product of index zero.
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md): stability under suspension.

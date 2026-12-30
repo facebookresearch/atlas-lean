@@ -4,7 +4,8 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 
 ## Pages
 
-- [Axioms for a family of mod-2 squares](steenrod-square-axioms.md)
+- [Relative cup pairing for an excisive CW triad](relative-cup-pairing-mod-two.md)
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
 - [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md)
 - [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)

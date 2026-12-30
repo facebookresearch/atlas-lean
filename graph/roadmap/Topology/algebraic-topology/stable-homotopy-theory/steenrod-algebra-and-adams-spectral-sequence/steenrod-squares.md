@@ -19,7 +19,7 @@ Moreover, these axioms force $\operatorname{Sq}^1$ to coincide with the mod-$2$ 
 
 ## Depends on
 
-- [Axioms for a family of mod-2 squares](steenrod-square-axioms.md)
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
 - [Relative singular cohomology](../../homology-cohomology/relative-cohomology.md)
 - [Short exactness of coefficient cochains for projective chains](../../../../CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/exact-hom-cochain-sequences-in-both-input-direct/hom-cochain-complex-coefficient-functor-2.md): the cochain sequence for the Bockstein.
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
