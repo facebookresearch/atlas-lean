@@ -8,15 +8,6 @@ For every $i\in N$ there is a resource $r\in R$ that $i$ needs and that the allo
 
 $$d_{ir}>0 \qquad\text{and}\qquad \sum_{j\in N} A_{jr}=1.$$
 
-## Depends on
-
-- [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
-- [Dominant resource fairness mechanism](dominant-resource-fairness-allocation-rule.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Ghodsi, M. Zaharia, B. Hindman, A. Konwinski, S. Shenker and I. Stoica, "Dominant resource fairness: fair allocation of multiple resource types", *8th USENIX Symposium on Networked Systems Design and Implementation (NSDI 11)*, Boston, MA, 2011, <https://www.usenix.org/legacy/event/nsdi11/tech/full_papers/Ghodsi.pdf>, Appendix A.1 and A.2, Lemma 8 (p. 13).
