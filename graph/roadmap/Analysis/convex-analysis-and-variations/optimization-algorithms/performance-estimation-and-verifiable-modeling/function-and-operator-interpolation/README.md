@@ -13,7 +13,7 @@ Exact necessary and sufficient finite-point interpolation conditions for smooth,
 - [Monotone and maximally monotone operators](monotone-and-maximally-monotone-operators.md)
 - [Minty's surjectivity theorem](minty-surjectivity-theorem.md)
 - [Resolvent and Cayley operator of a maximally monotone operator](resolvent-and-cayley-operator.md)
-- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators/README.md)
 - [Minty bijection between maximally monotone and firmly nonexpansive operators](minty-bijection-maximal-monotone-and-firmly-nonexpansive.md)
 - [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
 - [Exact interpolation conditions for maximally monotone operators](monotone-operator-interpolation-conditions.md)

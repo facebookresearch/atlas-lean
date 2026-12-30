@@ -19,7 +19,7 @@ If $z_\star \in \operatorname{Fix}(T_{\text{DR}})$, then $x_\star := J_{\gamma A
 ## Depends on
 
 - [Resolvent and Cayley operator of a maximally monotone operator](../function-and-operator-interpolation/resolvent-and-cayley-operator.md)
-- [Firmly nonexpansive and averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
+- [Averaged operators](../function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators/averaged-operators.md)
 
 ## Proof depends on
 

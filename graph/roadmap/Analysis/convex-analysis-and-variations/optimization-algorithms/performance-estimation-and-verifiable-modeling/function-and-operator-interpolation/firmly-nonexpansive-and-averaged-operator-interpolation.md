@@ -23,12 +23,16 @@ Thus the pairwise inequality is equivalent to $\|w_i - w_j\| \le \|x_i - x_j\|$ 
 
 ## Depends on
 
-- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
+- [Averaged operators](firmly-nonexpansive-and-averaged-operators/averaged-operators.md)
 - [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
 
 ## Proof depends on
 
-- [Firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operators.md)
+- [Averaged operators](firmly-nonexpansive-and-averaged-operators/averaged-operators.md)
+- [Clearing denominators in the averagedness inequality](firmly-nonexpansive-and-averaged-operators/clearing-denominators-in-the-averagedness-inequality.md)
+- [Firmly nonexpansive operators are the 1/2-averaged operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-iff-half-averaged.md)
+- [The 1-averaged operators are the nonexpansive operators](firmly-nonexpansive-and-averaged-operators/one-averaged-iff-nonexpansive.md)
 - [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
 
 ## Sources
