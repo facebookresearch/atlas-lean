@@ -114,59 +114,30 @@ private lemma integral_diff_split {P : Measure Ω} {X Y : Ω → ℝ} (hX : Meas
 private lemma integral_indicator_le {P : Measure Ω} [IsFiniteMeasure P] {S : Set Ω}
     (hS : MeasurableSet S) {f : Ω → ℝ} (hf : Integrable f P) {c : ℝ}
     (h : ∀ᵐ ω ∂P, ω ∈ S → f ω ≤ c) : ∫ ω, S.indicator f ω ∂P ≤ c * P.real S := by
-  have h1 : ∫ ω, S.indicator (fun _ ↦ c) ω ∂P = c * P.real S := by
-    rw [integral_indicator_const c hS, smul_eq_mul, mul_comm]
-  rw [← h1]
-  refine integral_mono_ae (hf.indicator hS) ((integrable_const c).indicator hS) ?_
-  filter_upwards [h] with ω hω
-  by_cases hm : ω ∈ S
-  · simp only [Set.indicator_of_mem hm]
-    exact hω hm
-  · simp only [Set.indicator_of_notMem hm, le_refl]
+  rw [integral_indicator hS, mul_comm, ← smul_eq_mul, ← setIntegral_const]
+  exact setIntegral_mono_on_ae hf.integrableOn integrableOn_const hS h
 
 -- Lower bound for the integral of a function on a set where it is at least `c`.
 private lemma le_integral_indicator {P : Measure Ω} [IsFiniteMeasure P] {S : Set Ω}
     (hS : MeasurableSet S) {f : Ω → ℝ} (hf : Integrable f P) {c : ℝ}
     (h : ∀ᵐ ω ∂P, ω ∈ S → c ≤ f ω) : c * P.real S ≤ ∫ ω, S.indicator f ω ∂P := by
-  have h1 : ∫ ω, S.indicator (fun _ ↦ c) ω ∂P = c * P.real S := by
-    rw [integral_indicator_const c hS, smul_eq_mul, mul_comm]
-  rw [← h1]
-  refine integral_mono_ae ((integrable_const c).indicator hS) (hf.indicator hS) ?_
-  filter_upwards [h] with ω hω
-  by_cases hm : ω ∈ S
-  · simp only [Set.indicator_of_mem hm]
-    exact hω hm
-  · simp only [Set.indicator_of_notMem hm, le_refl]
+  rw [integral_indicator hS, mul_comm, ← smul_eq_mul, ← setIntegral_const]
+  exact setIntegral_mono_on_ae integrableOn_const hf.integrableOn hS h
 
 -- The integral of a function on a set where it equals `c`.
 private lemma integral_indicator_eq {P : Measure Ω} {S : Set Ω} (hS : MeasurableSet S)
     {f : Ω → ℝ} {c : ℝ} (h : ∀ᵐ ω ∂P, ω ∈ S → f ω = c) :
     ∫ ω, S.indicator f ω ∂P = c * P.real S := by
-  rw [mul_comm, ← smul_eq_mul, ← integral_indicator_const c hS]
-  refine integral_congr_ae ?_
-  filter_upwards [h] with ω hω
-  by_cases hm : ω ∈ S
-  · simp only [Set.indicator_of_mem hm]
-    exact hω hm
-  · simp only [Set.indicator_of_notMem hm]
+  rw [integral_indicator hS, setIntegral_congr_ae hS h, setIntegral_const, smul_eq_mul, mul_comm]
 
 -- A function positive on a set of positive mass has a positive integral on this set.
 private lemma integral_indicator_pos {P : Measure Ω} {S : Set Ω}
     (hS : MeasurableSet S) {f : Ω → ℝ} (hf : Integrable f P) (hpos : ∀ ω ∈ S, 0 < f ω)
     (hS0 : 0 < P.real S) : 0 < ∫ ω, S.indicator f ω ∂P := by
-  have hnn : 0 ≤ᵐ[P] S.indicator f := Eventually.of_forall fun ω ↦ by
-    by_cases hm : ω ∈ S
-    · simp only [Set.indicator_of_mem hm, Pi.zero_apply]
-      exact (hpos ω hm).le
-    · simp only [Set.indicator_of_notMem hm, Pi.zero_apply, le_refl]
-  rw [integral_pos_iff_support_of_nonneg_ae hnn (hf.indicator hS)]
-  have hsupp : S ⊆ Function.support (S.indicator f) := fun ω hm ↦ by
-    simp only [Function.mem_support, Set.indicator_of_mem hm]
-    exact (hpos ω hm).ne'
-  have hne : P S ≠ 0 := by
-    intro h0
-    simp [measureReal_def, h0] at hS0
-  exact (pos_iff_ne_zero.2 hne).trans_le (measure_mono hsupp)
+  have hnn : 0 ≤ᵐ[P.restrict S] f := ae_restrict_of_forall_mem hS fun ω hm ↦ (hpos ω hm).le
+  rw [integral_indicator hS, setIntegral_pos_iff_support_of_nonneg_ae hnn hf.integrableOn,
+    Set.inter_eq_right.2 fun ω hm ↦ (hpos ω hm).ne']
+  exact (ENNReal.toReal_pos_iff.1 hS0).1
 
 /-- **Win rate with half credit for ties.** For a measure $P$ and real functions $X$ and $Y$, the
 win rate of $X$ against $Y$ is $\bigl(1 + P(X > Y) - P(X < Y)\bigr)/2$. For measurable $X$ and $Y$
@@ -633,29 +604,13 @@ private lemma ae_tendsto_share {P : Measure Ω} [IsFiniteMeasure P] {D : ℕ →
     ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦
         (((range n).filter fun k ↦ D k ω ∈ s).card : ℝ) / n) atTop
       (𝓝 (P.real {ω | D 0 ω ∈ s})) := by
-  have hf : Measurable (s.indicator fun _ : ℝ ↦ (1 : ℝ)) := measurable_const.indicator hs
-  have hint : Integrable (fun ω ↦ s.indicator (fun _ : ℝ ↦ (1 : ℝ)) (D 0 ω)) P :=
-    Integrable.of_bound (hf.comp (hD 0)).aestronglyMeasurable 1
-      (Eventually.of_forall fun ω ↦ by
-        by_cases h : D 0 ω ∈ s <;> simp [h])
-  have hlaw := strong_law_ae (fun k ω ↦ s.indicator (fun _ : ℝ ↦ (1 : ℝ)) (D k ω)) hint
+  have hf : Measurable (s.indicator (1 : ℝ → ℝ)) := measurable_one.indicator hs
+  have hlaw := strong_law_ae_real (fun k ↦ s.indicator 1 ∘ D k)
+    ((integrable_const (1 : ℝ)).indicator (hD 0 hs))
     (fun j k hjk ↦ (hindep hjk).comp hf hf) (fun k ↦ (hident k).comp hf)
-  have hmean : ∫ ω, s.indicator (fun _ : ℝ ↦ (1 : ℝ)) (D 0 ω) ∂P = P.real {ω | D 0 ω ∈ s} := by
-    have e : (fun ω ↦ s.indicator (fun _ : ℝ ↦ (1 : ℝ)) (D 0 ω)) =
-        {ω | D 0 ω ∈ s}.indicator fun _ ↦ (1 : ℝ) := by
-      funext ω
-      by_cases h : D 0 ω ∈ s <;> simp [h]
-    rw [e, integral_indicator_const _ (show MeasurableSet {ω | D 0 ω ∈ s} from hD 0 hs),
-      smul_eq_mul, mul_one]
-  filter_upwards [hlaw] with ω hω
-  rw [hmean] at hω
-  refine hω.congr fun n ↦ ?_
-  have e : ∑ k ∈ range n, s.indicator (fun _ : ℝ ↦ (1 : ℝ)) (D k ω) =
-      (((range n).filter fun k ↦ D k ω ∈ s).card : ℝ) := by
-    rw [Finset.card_filter, Nat.cast_sum]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    by_cases h : D k ω ∈ s <;> simp [h]
-  rw [e, smul_eq_mul, div_eq_inv_mul]
+  have hmean : P[s.indicator 1 ∘ D 0] = P.real {ω | D 0 ω ∈ s} := integral_indicator_one (hD 0 hs)
+  rw [hmean] at hlaw
+  simpa only [Function.comp_apply, Set.indicator_apply, Pi.one_apply, Finset.sum_boole] using hlaw
 
 /-- **If the differences $X_k - Y_k$ of measurable scores are pairwise independent and identically
 distributed under a finite measure $P$ and $X_0 - Y_0$ is integrable, then almost everywhere the
