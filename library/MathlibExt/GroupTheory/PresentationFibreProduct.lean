@@ -71,21 +71,22 @@ theorem mem_fibreProduct_iff {g : FreeGroup X × FreeGroup X} :
 `FreeGroup.of x`, together with the pairs `(r, 1)` for `r ∈ R`.
 
 Source: the ATLAS roadmap page *Generators of the fibre product of a finite presentation with
-itself*; for a presentation with two generators, M. R. Bridson and C. F. Miller III, *Structure
-and finiteness properties of subdirect products of groups*, Proceedings of the London
-Mathematical Society (3) 98(3) (2009) 631–651 (not read; unverified); read in arXiv:0708.4331v1:
-§2.2, Example 3, p. 8. -/
+itself*, which uses this set for finite `X` and `R`; for a presentation with two generators, M. R.
+Bridson and C. F. Miller III, *Structure and finiteness properties of subdirect products of
+groups*, Proceedings of the London Mathematical Society (3) 98(3) (2009) 631–651 (not read;
+unverified); read in arXiv:0708.4331v1: §2.2, Example 3, p. 8. Here the set is defined for
+arbitrary `X` and `R`. -/
 def generators : Set (FreeGroup X × FreeGroup X) :=
   Set.range (fun x : X => (FreeGroup.of x, FreeGroup.of x)) ∪ (fun r => (r, 1)) '' R
 
 /-- **The first projection is surjective.** Every element of `FreeGroup X` is the first
 coordinate of some element of `fibreProduct R`.
 
-Source: the ATLAS roadmap page *Generators of the fibre product of a finite presentation with
-itself*; M. R. Bridson and C. F. Miller III, *Structure and finiteness properties of subdirect
+Source: M. R. Bridson and C. F. Miller III, *Structure and finiteness properties of subdirect
 products of groups*, Proceedings of the London Mathematical Society (3) 98(3) (2009) 631–651
 (not read; unverified); read in arXiv:0708.4331v1: p. 1 (subdirect products) and §1, p. 4
-(every fibre product is a subdirect product). -/
+(every fibre product is a subdirect product); the ATLAS roadmap page *Generators of the fibre
+product of a finite presentation with itself*, which states it for finite `X` and `R`. -/
 theorem fst_surjective :
     Function.Surjective fun g : fibreProduct R => (g : FreeGroup X × FreeGroup X).1 :=
   fun u => ⟨⟨(u, u), (mem_fibreProduct_iff R).mpr rfl⟩, rfl⟩
@@ -93,11 +94,11 @@ theorem fst_surjective :
 /-- **The second projection is surjective.** Every element of `FreeGroup X` is the second
 coordinate of some element of `fibreProduct R`.
 
-Source: the ATLAS roadmap page *Generators of the fibre product of a finite presentation with
-itself*; M. R. Bridson and C. F. Miller III, *Structure and finiteness properties of subdirect
+Source: M. R. Bridson and C. F. Miller III, *Structure and finiteness properties of subdirect
 products of groups*, Proceedings of the London Mathematical Society (3) 98(3) (2009) 631–651
 (not read; unverified); read in arXiv:0708.4331v1: p. 1 (subdirect products) and §1, p. 4
-(every fibre product is a subdirect product). -/
+(every fibre product is a subdirect product); the ATLAS roadmap page *Generators of the fibre
+product of a finite presentation with itself*, which states it for finite `X` and `R`. -/
 theorem snd_surjective :
     Function.Surjective fun g : fibreProduct R => (g : FreeGroup X × FreeGroup X).2 :=
   fun u => ⟨⟨(u, u), (mem_fibreProduct_iff R).mpr rfl⟩, rfl⟩
@@ -106,7 +107,8 @@ theorem snd_surjective :
 exactly when `u` lies in the normal closure of `R` in `FreeGroup X`.
 
 Source: the ATLAS roadmap page *Generators of the fibre product of a finite presentation with
-itself*. -/
+itself*, which states it for finite `X` and `R`; the case of arbitrary `X` and `R` is derived
+here. -/
 theorem mk_one_mem_fibreProduct_iff (u : FreeGroup X) :
     (u, 1) ∈ fibreProduct R ↔ u ∈ normalClosure R := by
   rw [mem_fibreProduct_iff, map_one, PresentedGroup.mk_eq_one_iff]
