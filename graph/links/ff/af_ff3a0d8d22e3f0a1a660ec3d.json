@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-products/free-product-generator-lower-bound.md"}], "id": "af_ff3a0d8d22e3f0a1a660ec3d", "extensions": {"org.atlas-wiki": {"kind": "lemma"}, "org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-products/free-product-generator-lower-bound.md"}], "id": "af_ff3a0d8d22e3f0a1a660ec3d", "object": [{"location": {"declaration": "Group.rank_add_rank_le_card"}}]}
