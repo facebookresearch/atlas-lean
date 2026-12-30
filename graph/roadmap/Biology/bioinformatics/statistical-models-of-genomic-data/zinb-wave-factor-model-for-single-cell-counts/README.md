@@ -241,6 +241,5 @@ The ZINB-WaVE model treats each entry of a cells-by-genes count matrix as a zero
 - [Cell mass](cell-mass.md)
 - [Cell-type mixture identity](cell-law-real-singleton.md)
 - [Observed-data likelihood](likelihood.md)
-- [Law of the whole count array](data-law.md)
 - [The likelihood is the probability of the data](data-law-real-singleton.md)
 - [The likelihood is positive](likelihood-pos.md)

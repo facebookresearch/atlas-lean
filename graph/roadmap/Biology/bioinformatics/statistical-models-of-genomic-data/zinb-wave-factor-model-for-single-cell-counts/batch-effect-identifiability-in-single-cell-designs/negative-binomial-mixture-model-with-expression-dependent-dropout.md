@@ -1,41 +1,36 @@
 # Negative-binomial mixture model with expression-dependent dropout
 
-**Model (BUSseq).** Cells $i = 1,\dots,n_b$ in batches $b = 1,\dots,B$ are measured on genes $g = 1,\dots,G$. With cell-type indicator $W_{bi}$, true count $X_{big}$, dropout indicator $Z_{big}$ and observed count $Y_{big}$:
+Let there be $B$ batches, with $n_b$ cells in batch $b$, let there be $K$ cell types, and let $G$ genes be measured in every cell. The BUSseq model is the following law of the observed counts $Y_{big}$ of the genes $g = 1,\dots,G$ in the cells $i = 1,\dots,n_b$ of the batches $b = 1,\dots,B$.
 
-$$\Pr(W_{bi} = k) = \pi_{bk}, \qquad X_{big}\mid W_{bi} = k \sim \mathrm{NB}(\mu_{big},\phi_{bg}), \qquad \log\mu_{big} = \alpha_g + \beta_{gk} + \nu_{bg} + \delta_{bi},$$
+**Parameters.** The [parameters](../params.md) $\Theta$ are
+
+- cell-type proportions $\pi_{bk} \ge 0$, with $\sum_k \pi_{bk} = 1$ for every batch $b$;
+- baseline expressions $\alpha_g$, cell-type effects $\beta_{gk}$ ($\beta_{g1} = 0$), location batch effects $\nu_{bg}$ ($\nu_{1g} = 0$) and size factors $\delta_{bi}$ ($\delta_{b1} = 0$);
+- overdispersions $\phi_{bg} > 0$;
+- dropout intercepts $\gamma_{b0}$ and log-odds ratios $\gamma_{b1}$.
+
+All parameters are real. The three baseline equalities apply only when the corresponding first cell type, batch or cell exists; a batch may have no cells.
+
+**Model.** The cells are independent. With cell-type indicator $W_{bi}$, true count $X_{big}$, dropout indicator $Z_{big}$ and observed count $Y_{big}$:
+
+$$\Pr(W_{bi} = k) = \pi_{bk}, \qquad X_{big}\mid W_{bi} = k \sim \mathrm{NB}(\mu_{bigk},\phi_{bg}), \qquad \log\mu_{bigk} = \alpha_g + \beta_{gk} + \nu_{bg} + \delta_{bi},$$
 
 $$Z_{big}\mid X_{big} = x \sim \mathrm{Bernoulli}(p_{big}), \quad \log\frac{p_{big}}{1-p_{big}} = \gamma_{b0} + \gamma_{b1}x, \qquad Y_{big} = X_{big}(1 - Z_{big}),$$
 
-with baseline expression $\alpha_g$, cell-type effects $\beta_{gk}$ ($\beta_{g1} = 0$), location batch effects $\nu_{bg}$ ($\nu_{1g} = 0$), size factors $\delta_{bi}$ ($\delta_{b1} = 0$), overdispersions $\phi_{bg}$, and $f_{\mathrm{NB}}(x;\mu,\phi) = \binom{\phi+x-1}{x}\big(\tfrac{\mu}{\mu+\phi}\big)^x\big(\tfrac{\phi}{\mu+\phi}\big)^\phi$.
+and, given the cell type of a cell, its genes are independent. Here $\mathrm{NB}(\mu,\phi)$ is the negative binomial law with the [mass function](../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real.md) $f_{\mathrm{NB}}(x;\mu,\phi) = \binom{\phi+x-1}{x}\big(\tfrac{\mu}{\mu+\phi}\big)^x\big(\tfrac{\phi}{\mu+\phi}\big)^\phi$.
 
-**Observed-data likelihood.**
+**Law of the observed counts.** Let $\mathcal L_{bigk}$ be the [law of the observed count](../entry.md) $X_{big}(1 - Z_{big})$ of gene $g$ in cell $i$ of batch $b$ given the cell type $k$. The model gives the array $Y = (Y_{big})$ the law
 
-$$L_o(\Theta \mid y) = \prod_{b=1}^B\prod_{i=1}^{n_b}\Big[\sum_{k=1}^K \pi_{bk}\prod_{g=1}^G \Pr(Y_{big} = y_{big} \mid W_{bi} = k, \Theta)\Big],$$
+$$P_\Theta = \bigotimes_{b=1}^B\bigotimes_{i=1}^{n_b}\Big[\sum_{k=1}^K \pi_{bk}\bigotimes_{g=1}^G \mathcal L_{bigk}\Big],$$
 
-where, writing $\mu = e^{\alpha_g+\beta_{gk}+\nu_{bg}+\delta_{bi}}$ and $\sigma(t) = e^t/(1+e^t)$,
-
-$$\Pr(Y_{big} = 0 \mid k) = f_{\mathrm{NB}}(0;\mu,\phi_{bg}) + \sum_{x \ge 1}\sigma(\gamma_{b0} + \gamma_{b1}x)\,f_{\mathrm{NB}}(x;\mu,\phi_{bg}),$$
-
-$$\Pr(Y_{big} = y \mid k) = \big(1 - \sigma(\gamma_{b0}+\gamma_{b1}y)\big)\,f_{\mathrm{NB}}(y;\mu,\phi_{bg}), \quad y > 0.$$
-
-## Depends on
-
-- [Negative binomial mass function with size and mean](../../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real.md)
+a product over the cells of [mixtures over the cell types](../cell-law.md). The probability $P_\Theta(\{y\})$ of an observed array $y$ [is](../data-law-real-singleton.md) the [observed-data likelihood](../likelihood.md) $L_o(\Theta \mid y)$.
 
 ## Related topics
 
-- [BUSseq parameters](../params.md)
-- [Log-linear mean](../log-mean.md)
 - [Mean expression](../mean.md)
-- [Joint mass of the true count and the dropout indicator](../latent-mass.md)
-- [Joint law of the true count and the dropout indicator](../latent-law.md)
 - [Logistic dropout probability](../dropout-prob.md)
+- [Joint law of the true count and the dropout indicator](../latent-law.md)
 - [Observed count](../observe.md)
-- [Dropout mass](../dropout-mass.md)
-- [Observed count mass given the cell type](../observed-mass.md)
-- [Observed count mass in the model](../entry-mass.md)
-- [Cell mass](../cell-mass.md)
-- [Observed-data likelihood](../likelihood.md)
 - [Negative binomial mass in binomial-coefficient form](../neg-binomial-real-eq-choose.md)
 
 ## Sources

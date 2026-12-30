@@ -18,6 +18,8 @@ A completely confounded design (each batch containing a single, batch-specific c
 ## Depends on
 
 - [Negative-binomial mixture model with expression-dependent dropout](negative-binomial-mixture-model-with-expression-dependent-dropout.md)
+- [BUSseq parameters](../params.md)
+- [Observed-data likelihood](../likelihood.md)
 
 ## Expansion
 
