@@ -16,6 +16,8 @@ public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import MathlibExt.AlgebraicGeometry.CoherentCohomologyFinite.Devissage
+import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 
 /-!
 # Quasi-coherent and coherent sheaves through their sections over affine open subsets
@@ -41,6 +43,7 @@ namespace MathlibExt.AlgebraicGeometry.ModulesCohomology
 
 open CoherentCurveLinearSeries SectionExt AffineVanishing
 open CoherentClosure (appLin)
+open CoherentCohomologyFinite (essImage_tilde_iff_isLocalizedModule isLocalizedModule_basicOpen_iff)
 
 universe u
 
@@ -106,63 +109,23 @@ theorem IsQC.mk' {F : X.Modules}
 
 /-! ### Comparison with quasi-coherence -/
 
--- The action of functions on the sections of a sheaf restricted along an open immersion.
-private theorem restrict_smul {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j] {F : X.Modules}
-    (U : Y.Opens) (a : Γ(Y, U)) (s : Γ(F.restrict j, U)) :
-    (show Γ(F, j ''ᵁ U) from a • s) = (j.appIso U).inv a • (show Γ(F, j ''ᵁ U) from s) := rfl
-
 theorem rs_eq_zero_of_eq (F : X.Modules) {U V W : X.Opens} (h : V ≤ U) (h' : W ≤ U)
     (e : W = V) (s : Γ(F, U)) (hs : rs F h s = 0) : rs F h' s = 0 := by
   subst e; exact hs
 
--- Restriction along an open immersion keeps `IsQC`.
-private theorem IsQC.restrict {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j] {F : X.Modules}
-    (hF : IsQC F) : IsQC (F.restrict j) := by
-  refine .mk' (fun U hU f s hs ↦ ?_) (fun U hU f t ↦ ?_)
-  all_goals
-    have hU' : IsAffineOpen (j ''ᵁ U) := hU.image_of_isOpenImmersion j
-    let f' : Γ(X, j ''ᵁ U) := (j.appIso U).inv f
-    have e : j ''ᵁ Y.basicOpen f = X.basicOpen f' := Scheme.image_basicOpen j f
-  · obtain ⟨n, hn⟩ := hF.tors' hU' f' s
-      (rs_eq_zero_of_eq F (j.image_mono (Y.basicOpen_le f)) _ e.symm s hs)
-    refine ⟨n, ?_⟩
-    refine (restrict_smul j U (f ^ n) s).trans ?_
-    rw [map_pow]
-    exact hn
-  · obtain ⟨n, s, hs⟩ := hF.ext' hU' f' (rs F e.ge (show Γ(F, j ''ᵁ Y.basicOpen f) from t))
-    refine ⟨n, s, ?_⟩
-    have h := congrArg (rs F e.le) hs
-    rw [rs_rs, rs_smul, rs_rs, rs_self, ro_pow, ro_ro] at h
-    refine h.trans ?_
-    refine Eq.trans ?_ (restrict_smul j _ _ t).symm
-    rw [map_pow]
-    congr 2
-    exact (ConcreteCategory.congr_hom
-      (j.appIso_inv_naturality (homOfLE (Y.basicOpen_le f)).op) f).symm
-
--- On the spectrum of a ring, a sheaf of modules with `IsQC` is associated to its global sections.
-private theorem IsQC.isIso_fromTildeΓ {R : CommRingCat.{u}} {M : (Spec R).Modules} (hM : IsQC M) :
-    IsIso M.fromTildeΓ := by
-  refine (isIso_fromTildeΓ_iff_isLocalizing _).2 fun f ↦ ?_
-  let a : Γ(Spec R, ⊤) := (Scheme.ΓSpecIso R).inv f
-  let D : (Spec R).Opens := PrimeSpectrum.basicOpen f
-  have e : (Spec R).basicOpen a = D := basicOpen_eq_of_affine f
-  have hsmul (n : ℕ) {U : (Spec R).Opens} (x : Γ(M, U)) :
-      f ^ n • x = ro (le_top : U ≤ ⊤) a ^ n • x := by
-    rw [← ro_pow, ← map_pow]
-    rfl
-  have h₁ (x : Γ(M, D)) : ∃ (n : ℕ) (s : Γ(M, ⊤)), f ^ n • x = rs M le_top s := by
-    obtain ⟨n, s, hs⟩ := hM.ext' (isAffineOpen_top _) a (rs M e.le x)
-    refine ⟨n, s, ?_⟩
-    have h := congrArg (rs M e.ge) hs
-    rw [rs_rs, rs_smul, rs_rs, rs_self, ro_pow, ro_ro] at h
-    exact (hsmul n x).trans h.symm
-  have h₂ (s : Γ(M, ⊤)) (hs : rs M (le_top : D ≤ ⊤) s = 0) : ∃ n : ℕ, f ^ n • s = 0 := by
-    obtain ⟨n, hn⟩ := hM.tors' (isAffineOpen_top _) a s (rs_eq_zero_of_eq M _ _ e s hs)
-    refine ⟨n, (hsmul n s).trans ?_⟩
-    rw [← hn, ← rs_self M le_top (a ^ n • s), rs_smul, rs_self, ro_pow]
-  exact IsLocalizedModule.Away.mk_of_addCommGroup
-    (Scheme.Modules.isUnit_algebraMap_end_of_le_basicOpen f le_rfl) h₁ h₂
+/-- For a sheaf of modules `F` on a scheme `X`, the localization conditions on sections over affine
+opens are equivalent to the restriction of `F` to each affine open being isomorphic to the sheaf
+associated to a module. -/
+private theorem isQC_iff_QC {F : X.Modules} : IsQC F ↔ CoherentClosure.QC F := by
+  constructor
+  · intro h U hU
+    exact (essImage_tilde_iff_isLocalizedModule F hU).2 fun f ↦
+      (isLocalizedModule_basicOpen_iff F f).2 ⟨h.tors hU f, h.ext hU f⟩
+  · intro h
+    have h' (U : X.Opens) (hU : IsAffineOpen U) (f : Γ(X, U)) :=
+      (isLocalizedModule_basicOpen_iff F f).1
+        ((essImage_tilde_iff_isLocalizedModule F hU).1 (h U hU) f)
+    exact ⟨fun U hU f ↦ (h' U hU f).1, fun U hU f ↦ (h' U hU f).2⟩
 
 /-- **Quasi-coherence from the sections over affine open subsets.** Let `F` be a sheaf of modules on
 a scheme `X`. Suppose that, for every affine open subset `U` of `X` and every function `a` on `U`,
@@ -171,8 +134,7 @@ power of `a`, and each section of `F` over `D(a)` has a multiple by a power of `
 restriction of a section over `U` (`IsQC`). Then `F` is quasi-coherent. -/
 theorem IsQC.isQuasicoherent {F : X.Modules} (hF : IsQC F) :
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F :=
-  CoherentClosure.QC.isQuasicoherent fun _ hU ↦
-    isIso_fromTildeΓ_iff.1 (hF.restrict hU.fromSpec).isIso_fromTildeΓ
+  (isQC_iff_QC.1 hF).isQuasicoherent
 
 /-! ### Two out of three -/
 
@@ -185,58 +147,23 @@ theorem IsQC.app_surjective (h₁ : IsQC S.X₁) {U : X.Opens} (hU : IsAffineOpe
     Function.Surjective (S.g.app U) := by
   exact surjective_of_van hS (acy_of_isAffineOpen S.X₁ h₁.isQuasicoherent hU 1 le_rfl)
 
-private theorem app_f_injective (U : X.Opens) : Function.Injective (S.f.app U) := by
-  have := hS.mono_f
-  exact injective_app_of_mono S.f U
-
 private theorem IsQC.of_X₁_X₂ (h₁ : IsQC S.X₁) (h₂ : IsQC S.X₂) : IsQC S.X₃ := by
-  refine .mk' (fun U hU f s hs ↦ ?_) (fun U hU f t ↦ ?_)
-  · obtain ⟨r, rfl⟩ := IsQC.app_surjective hS h₁ hU s
-    rw [← app_rs] at hs
-    obtain ⟨t, ht⟩ := Scheme.Modules.exists_app_eq_of_shortExact hS _ _ hs
-    obtain ⟨n, q, hq⟩ := h₁.ext' hU f t
-    obtain ⟨m, hm⟩ := h₂.tors' hU f (f ^ n • r - S.f.app U q) (by
-      rw [rs_sub, sub_eq_zero, rs_smul, ← app_rs, hq, Scheme.Modules.Hom.app_smul, ht, ro_pow])
-    refine ⟨m + n, ?_⟩
-    have := congrArg (S.g.app U) hm
-    rw [Scheme.Modules.Hom.app_smul, map_sub, app_comp_eq_zero, sub_zero,
-      Scheme.Modules.Hom.app_smul, map_zero, smul_smul, ← pow_add] at this
-    exact this
-  · obtain ⟨r, rfl⟩ := IsQC.app_surjective hS h₁ (hU.basicOpen f) t
-    obtain ⟨n, s, hs⟩ := h₂.ext' hU f r
-    refine ⟨n, S.g.app U s, ?_⟩
-    rw [← app_rs, hs, Scheme.Modules.Hom.app_smul]
+  refine isQC_iff_QC.2 fun U hU ↦ ?_
+  have h := hS.map_of_exact (Scheme.Modules.restrictFunctor hU.fromSpec)
+  exact (tilde.functor _).essImage.prop_of_iso
+    (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel _) h.gIsCokernel)
+    (qc_cokernel (isQC_iff_QC.1 h₁ U hU) (isQC_iff_QC.1 h₂ U hU) _)
 
-private theorem IsQC.of_X₁_X₃ (h₁ : IsQC S.X₁) (h₃ : IsQC S.X₃) : IsQC S.X₂ := by
-  refine .mk' (fun U hU f s hs ↦ ?_) (fun U hU f t ↦ ?_)
-  · obtain ⟨n, hn⟩ := h₃.tors' hU f (S.g.app U s) (by rw [← app_rs, hs, map_zero])
-    rw [← Scheme.Modules.Hom.app_smul] at hn
-    obtain ⟨r, hr⟩ := Scheme.Modules.exists_app_eq_of_shortExact hS U _ hn
-    obtain ⟨m, hm⟩ := h₁.tors' hU f r (app_f_injective hS _ (by
-      rw [app_rs, hr, rs_smul, hs, smul_zero, map_zero]))
-    refine ⟨m + n, ?_⟩
-    rw [pow_add, mul_smul, ← hr, ← Scheme.Modules.Hom.app_smul, hm, map_zero]
-  · obtain ⟨n, s, hs⟩ := h₃.ext' hU f (S.g.app _ t)
-    obtain ⟨r, rfl⟩ := IsQC.app_surjective hS h₁ hU s
-    rw [← app_rs, ← Scheme.Modules.Hom.app_smul, ← sub_eq_zero, ← map_sub] at hs
-    obtain ⟨q, hq⟩ := Scheme.Modules.exists_app_eq_of_shortExact hS _ _ hs
-    obtain ⟨m, p, hp⟩ := h₁.ext' hU f q
-    refine ⟨m + n, f ^ m • r - S.f.app U p, ?_⟩
-    rw [rs_sub, rs_smul, ← app_rs, hp, Scheme.Modules.Hom.app_smul, hq, ro_pow, smul_sub,
-      sub_sub_cancel, smul_smul, pow_add]
+private theorem IsQC.of_X₁_X₃ (h₁ : IsQC S.X₁) (h₃ : IsQC S.X₃) : IsQC S.X₂ :=
+  isQC_iff_QC.2 fun U hU ↦
+    CoherentClosure.qc_ext (hS.map_of_exact (Scheme.Modules.restrictFunctor hU.fromSpec))
+      (isQC_iff_QC.1 h₁ U hU) (isQC_iff_QC.1 h₃ U hU)
 
 end TwoOfThree
 
-private theorem IsQC.of_iso {F G : X.Modules} (e : F ≅ G) (hF : IsQC F) : IsQC G := by
-  refine .mk' (fun U hU f s hs ↦ ?_) (fun U hU f t ↦ ?_)
-  · obtain ⟨n, hn⟩ := hF.tors' hU f (e.inv.app U s) (by rw [← app_rs, hs, map_zero])
-    refine ⟨n, injective_app_of_mono e.inv U ?_⟩
-    rw [Scheme.Modules.Hom.app_smul, hn, map_zero]
-  · obtain ⟨n, s, hs⟩ := hF.ext' hU f (e.inv.app _ t)
-    refine ⟨n, e.hom.app U s, injective_app_of_mono e.inv _ ?_⟩
-    rw [app_rs, ← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, e.hom_inv_id,
-      Scheme.Modules.Hom.app_smul]
-    exact hs
+private theorem IsQC.of_iso {F G : X.Modules} (e : F ≅ G) (hF : IsQC F) : IsQC G :=
+  isQC_iff_QC.2 fun U hU ↦ (tilde.functor _).essImage.prop_of_iso
+    ((Scheme.Modules.restrictFunctor hU.fromSpec).mapIso e) (isQC_iff_QC.1 hF U hU)
 
 /-! ### Locality -/
 
@@ -245,9 +172,6 @@ def QCAt (F : X.Modules) (U : X.Opens) : Prop :=
   (∀ (f : Γ(X, U)) (s : Γ(F, U)), rs F (X.basicOpen_le f) s = 0 → ∃ n : ℕ, f ^ n • s = 0) ∧
   ∀ (f : Γ(X, U)) (t : Γ(F, X.basicOpen f)),
     ∃ (n : ℕ) (s : Γ(F, U)), rs F (X.basicOpen_le f) s = ro (X.basicOpen_le f) f ^ n • t
-
-private theorem isQC_iff {F : X.Modules} : IsQC F ↔ ∀ U : X.Opens, IsAffineOpen U → QCAt F U :=
-  ⟨fun h _ hU ↦ ⟨h.tors' hU, h.ext' hU⟩, fun h ↦ .mk' (fun _ hU ↦ (h _ hU).1) fun _ hU ↦ (h _ hU).2⟩
 
 /-- Two sections of a sheaf of modules that agree on the members of an open cover are equal: this is
 a case of `TopCat.Sheaf.eq_of_locally_eq'`. -/
@@ -267,75 +191,6 @@ theorem exists_glue_cover (F : X.Modules) {ι : Type u} {U : X.Opens} (W : ι �
   (TopCat.Sheaf.existsUnique_gluing' ⟨F.presheaf, F.isSheaf⟩ W U (fun i ↦ homOfLE (hW i)) hU s
     h).exists
 
-private theorem exists_bound {ι : Type*} [Finite ι] (n : ι → ℕ) : ∃ N, ∀ i, n i ≤ N := by
-  obtain ⟨N, hN⟩ := Set.finite_range n |>.bddAbove
-  exact ⟨N, fun i ↦ hN ⟨i, rfl⟩⟩
-
--- The quasi-coherence condition over an affine open subset can be checked on a finite cover by
--- basic open subsets.
-private theorem QCAt.of_cover (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U) {ι : Type u}
-    [Finite ι] (g : ι → Γ(X, U)) (hg : U ≤ ⨆ i, X.basicOpen (g i))
-    (h : ∀ i, ∀ W : X.Opens, IsAffineOpen W → W ≤ X.basicOpen (g i) → QCAt F W) : QCAt F U := by
-  have hW (i : ι) : IsAffineOpen (X.basicOpen (g i)) := hU.basicOpen _
-  have hle (i : ι) : X.basicOpen (g i) ≤ U := X.basicOpen_le _
-  have hb {V : X.Opens} (hV : V ≤ U) (f : Γ(X, U)) :
-      X.basicOpen (ro hV f) = V ⊓ X.basicOpen f := X.basicOpen_res _ _
-  constructor
-  · intro f s hs
-    have key (i : ι) : ∃ n : ℕ, ro (hle i) f ^ n • rs F (hle i) s = 0 := by
-      refine (h i _ (hW i) le_rfl).1 _ _ ?_
-      rw [rs_rs, ← rs_rs F (X.basicOpen_le f) ((hb (hle i) f).le.trans inf_le_right), hs, rs_zero]
-    choose n hn using key
-    obtain ⟨N, hN⟩ := exists_bound n
-    refine ⟨N, eq_of_cover F _ hle hg fun i ↦ ?_⟩
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' (hN i)
-    rw [rs_smul, ro_pow, hk, pow_add, mul_smul, hn, smul_zero, rs_zero]
-  · intro f t
-    have hbf (i : ι) : X.basicOpen (ro (hle i) f) ≤ X.basicOpen f :=
-      (hb (hle i) f).le.trans inf_le_right
-    have key (i : ι) := (h i _ (hW i) le_rfl).2 (ro (hle i) f) (rs F (hbf i) t)
-    choose n s hs using key
-    obtain ⟨N, hN⟩ := exists_bound n
-    choose k hk using fun i ↦ Nat.exists_eq_add_of_le' (hN i)
-    have key₂ (i : ι) : ∃ r : Γ(F, X.basicOpen (g i)), rs F (X.basicOpen_le (ro (hle i) f)) r =
-        ro (X.basicOpen_le (ro (hle i) f)) (ro (hle i) f) ^ N • rs F (hbf i) t :=
-      ⟨ro (hle i) f ^ k i • s i, by rw [rs_smul, hs, smul_smul, ro_pow, ← pow_add, ← hk]⟩
-    choose s' hs' using key₂
-    have key' (p : ι × ι) : ∃ m : ℕ,
-        ro (inf_le_left.trans (hle p.1) : X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ U) f ^ m •
-          (rs F (inf_le_left : X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ _) (s' p.1) -
-            rs F (inf_le_right : X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ _) (s' p.2)) = 0 := by
-      have hij : IsAffineOpen (X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2)) := by
-        rw [← X.basicOpen_mul]; exact hU.basicOpen _
-      refine (h p.1 _ hij inf_le_left).1 _ _ ?_
-      have e := hb (inf_le_left.trans (hle p.1) : X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ U) f
-      have h₁ : X.basicOpen (ro (inf_le_left.trans (hle p.1) :
-          X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ U) f) ≤
-            X.basicOpen (ro (hle p.1) f) := by
-        rw [e, hb]; exact inf_le_inf_right _ inf_le_left
-      have h₂ : X.basicOpen (ro (inf_le_left.trans (hle p.1) :
-          X.basicOpen (g p.1) ⊓ X.basicOpen (g p.2) ≤ U) f) ≤
-            X.basicOpen (ro (hle p.2) f) := by
-        rw [e, hb]; exact inf_le_inf_right _ inf_le_right
-      rw [rs_sub, rs_rs, rs_rs, sub_eq_zero, ← rs_rs F (X.basicOpen_le _) h₁, hs',
-        ← rs_rs F (X.basicOpen_le _) h₂, hs', rs_smul, rs_smul, rs_rs, rs_rs, ro_pow, ro_pow,
-        ro_ro, ro_ro, ro_ro, ro_ro]
-    choose m hm using key'
-    obtain ⟨M, hM⟩ := exists_bound m
-    obtain ⟨r, hr⟩ := exists_glue_cover F _ hle hg (fun i ↦ ro (hle i) f ^ M • s' i) (by
-      intro i j
-      obtain ⟨l, hl⟩ := Nat.exists_eq_add_of_le' (hM (i, j))
-      rw [rs_smul, rs_smul, ro_pow, ro_pow, ro_ro, ro_ro, ← sub_eq_zero, ← smul_sub, hl, pow_add,
-        mul_smul]
-      exact (congrArg _ (hm (i, j))).trans (smul_zero _))
-    refine ⟨M + N, r, ?_⟩
-    refine eq_of_cover F (fun i ↦ X.basicOpen (ro (hle i) f)) hbf ?_ fun i ↦ ?_
-    · intro x hx
-      obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (hg (X.basicOpen_le f hx))
-      exact Opens.mem_iSup.2 ⟨i, by rw [hb]; exact ⟨hi, hx⟩⟩
-    · rw [rs_rs, ← rs_rs F (hle i) (X.basicOpen_le _), hr, rs_smul, hs', smul_smul, rs_smul,
-        ro_pow, ro_pow, ro_ro, ro_ro, ← pow_add]
-
 -- Every open cover of an affine open subset is refined by a finite cover by basic open
 -- subsets.
 theorem exists_basicOpen_cover {U : X.Opens} (hU : IsAffineOpen U) (P : X.Opens → Prop)
@@ -354,13 +209,12 @@ theorem exists_basicOpen_cover {U : X.Opens} (hU : IsAffineOpen U) (P : X.Opens 
 theorem IsQC.of_local {F : X.Modules}
     (h : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ ∀ W : X.Opens, IsAffineOpen W → W ≤ V → QCAt F W) :
     IsQC F := by
-  refine isQC_iff.2 fun U hU ↦ ?_
-  obtain ⟨t, ht, htP⟩ := exists_basicOpen_cover hU
-    (fun V ↦ ∀ W : X.Opens, IsAffineOpen W → W ≤ V → QCAt F W)
-    (fun V W hWV hV W' hW' hle ↦ hV W' hW' (hle.trans hWV)) fun x _ ↦ h x
-  exact QCAt.of_cover F hU (ι := t) (fun g ↦ (g : Γ(X, U)))
-    ((hU.self_le_iSup_basicOpen_iff (s := (t : Set Γ(X, U)))).2 ht)
-    fun i ↦ htP i.1 i.2
+  refine isQC_iff_QC.2 fun U hU ↦ (essImage_tilde_iff_isLocalizedModule F hU).2 fun f ↦ ?_
+  refine Scheme.Modules.isLocalizedModule_basicOpen_of_locally F U f ?_ hU
+  intro x
+  obtain ⟨V, hxV, hV⟩ := h x
+  refine ⟨V, hxV, fun W hW hWV g ↦ ?_⟩
+  exact (isLocalizedModule_basicOpen_iff F g).2 ⟨(hV W hW hWV).1 g, (hV W hW hWV).2 g⟩
 
 /-! ### Kernels, images and cokernels -/
 
@@ -373,28 +227,14 @@ theorem IsQC.of_zero {F : X.Modules} (hF : IsZero F) : IsQC F := by
   exact .mk' (fun U _ f s _ ↦ ⟨0, Subsingleton.elim _ _⟩)
     fun U _ f t ↦ ⟨0, 0, Subsingleton.elim _ _⟩
 
--- The kernel of a morphism of quasi-coherent sheaves is quasi-coherent.
-private theorem IsQC.of_exact {S : ShortComplex X.Modules} (hS : S.Exact) [Mono S.f]
-    (h₂ : IsQC S.X₂) (h₃ : IsQC S.X₃) : IsQC S.X₁ := by
-  refine .mk' (fun U hU f s hs ↦ ?_) (fun U hU f t ↦ ?_)
-  · obtain ⟨n, hn⟩ := h₂.tors' hU f (S.f.app U s) (by rw [← app_rs, hs, map_zero])
-    refine ⟨n, injective_app_of_mono S.f U ?_⟩
-    rw [Scheme.Modules.Hom.app_smul, hn, map_zero]
-  · obtain ⟨n, s, hs⟩ := h₂.ext' hU f (S.f.app _ t)
-    obtain ⟨m, hm⟩ := h₃.tors' hU f (S.g.app U s) (by
-      rw [← app_rs, hs, Scheme.Modules.Hom.app_smul, app_comp_eq_zero, smul_zero])
-    rw [← Scheme.Modules.Hom.app_smul] at hm
-    obtain ⟨r, hr⟩ := exists_app_eq_of_exact hS U _ hm
-    refine ⟨m + n, r, injective_app_of_mono S.f _ ?_⟩
-    rw [app_rs, hr, rs_smul, hs, Scheme.Modules.Hom.app_smul, smul_smul, ro_pow, pow_add]
-
 section Coherent
 
 variable {F G : X.Modules} (φ : F ⟶ G)
 
 theorem IsQC.kernel (hF : IsQC F) (hG : IsQC G) : IsQC (kernel φ) :=
-  IsQC.of_exact (S := ShortComplex.mk (kernel.ι φ) φ (kernel.condition φ))
-    (ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel φ)) hF hG
+  isQC_iff_QC.2 fun U hU ↦ (tilde.functor _).essImage.prop_of_iso
+    (PreservesKernel.iso (Scheme.Modules.restrictFunctor hU.fromSpec) φ).symm
+    (CoherentClosure.qc_kernel (isQC_iff_QC.1 hF U hU) (isQC_iff_QC.1 hG U hU) _)
 
 private theorem IsQC.image (hF : IsQC F) (hG : IsQC G) : IsQC (Abelian.image φ) :=
   IsQC.of_X₁_X₂ (Abelian.kernelImageSES_shortExact φ) (hF.kernel φ hG) hF

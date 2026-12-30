@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.CoherentEuler.Extension
 public import MathlibExt.AlgebraicGeometry.Modules.TensorPowSectionSupport
+import MathlibExt.AlgebraicGeometry.CoherentCohomologyFinite.Devissage
 
 /-!
 # Tensor products with line bundles
@@ -209,69 +210,31 @@ end Exact
 
 section Coherent
 
--- Finite generation is a local property for quasi-coherent sheaves.
+/-- Let `F` be a quasi-coherent sheaf of modules on a scheme `X`. Suppose each point has an open
+neighborhood on whose affine subopens the sections of `F` are finitely generated over the ring of
+functions. Then `F` is quasi-coherent with finitely generated sections over every affine open.
+The restriction of scalars follows `finite_sections_of_isVectorBundle` in
+`ArithmeticCurveClassification`. -/
 private theorem IsCoh.of_local {F : X.Modules} (hF : IsQC F)
     (h : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ ∀ W : X.Opens, IsAffineOpen W → W ≤ V →
       Module.Finite Γ(X, W) Γ(F, W)) : IsCoh F where
   isQC := hF
   finite U hU := by
-    classical
     obtain ⟨t, ht, htP⟩ := exists_basicOpen_cover hU
       (fun V ↦ ∀ W : X.Opens, IsAffineOpen W → W ≤ V → Module.Finite Γ(X, W) Γ(F, W))
       (fun V W hWV hV W' hW' hle ↦ hV W' hW' (hle.trans hWV)) fun x _ ↦ h x
-    have key (g : t) : ∃ T : Finset Γ(F, U), ∀ y : Γ(F, X.basicOpen g.1),
-        y ∈ Submodule.span Γ(X, X.basicOpen g.1) (rs F (X.basicOpen_le g.1) '' T) := by
-      obtain ⟨B, hB⟩ := htP g.1 g.2 _ (hU.basicOpen g.1) le_rfl
-      choose n s hs using fun b : Γ(F, X.basicOpen g.1) ↦ hF.ext' hU g.1 b
-      refine ⟨B.image s, fun y ↦ ?_⟩
-      have hy : y ∈ Submodule.span Γ(X, X.basicOpen g.1) (B : Set Γ(F, X.basicOpen g.1)) :=
-        hB ▸ Submodule.mem_top
-      refine Submodule.span_le.2 (fun b hb ↦ ?_) hy
-      have hu : IsUnit (ro (X.basicOpen_le g.1) g.1 ^ n b) :=
-        (X.toRingedSpace.isUnit_res_basicOpen g.1).pow _
-      obtain ⟨v, hv⟩ := hu.exists_left_inv
-      have h₁ : b = v • rs F (X.basicOpen_le g.1) (s b) := by
-        rw [hs, smul_smul, hv, one_smul]
-      rw [h₁]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span
-        ⟨s b, Finset.mem_coe.2 (Finset.mem_image_of_mem s hb), rfl⟩)
-    choose T hT using key
-    let N : Submodule Γ(X, U) Γ(F, U) :=
-      Submodule.span Γ(X, U) ((Finset.univ.biUnion T : Finset Γ(F, U)) : Set Γ(F, U))
-    refine ⟨⟨Finset.univ.biUnion T, top_le_iff.1 fun x _ ↦ ?_⟩⟩
-    refine Submodule.mem_of_span_eq_top_of_smul_pow_mem N (t : Set Γ(X, U)) ht x fun g ↦ ?_
-    have claim (y : Γ(F, X.basicOpen g.1)) : ∃ (n : ℕ) (x' : Γ(F, U)), x' ∈ N ∧
-        rs F (X.basicOpen_le g.1) x' = ro (X.basicOpen_le g.1) g.1 ^ n • y := by
-      induction hT g y using Submodule.span_induction with
-      | mem y hy =>
-        obtain ⟨s, hs, rfl⟩ := hy
-        exact ⟨0, s, Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_biUnion.2
-          ⟨g, Finset.mem_univ _, hs⟩)), by rw [pow_zero, one_smul]⟩
-      | zero => exact ⟨0, 0, N.zero_mem, by rw [rs_zero, smul_zero]⟩
-      | add y₁ y₂ _ _ h₁ h₂ =>
-        obtain ⟨n, a, ha, ha'⟩ := h₁
-        obtain ⟨m, b, hb, hb'⟩ := h₂
-        refine ⟨n + m, g.1 ^ m • a + g.1 ^ n • b, N.add_mem (N.smul_mem _ ha)
-          (N.smul_mem _ hb), ?_⟩
-        rw [rs_add, rs_smul, rs_smul, ha', hb', ro_pow, ro_pow, smul_smul, smul_smul, smul_add,
-          pow_add, mul_comm (ro _ g.1 ^ m)]
-      | smul c y _ hy =>
-        obtain ⟨n, a, ha, ha'⟩ := hy
-        obtain ⟨m, d, hd⟩ := isQC_structureModule.ext' hU g.1 c
-        refine ⟨m + n, (show Γ(X, U) from d) • a, N.smul_mem _ ha, ?_⟩
-        have hd' : ro (X.basicOpen_le g.1) (show Γ(X, U) from d) =
-          ro (X.basicOpen_le g.1) g.1 ^ m * c := hd
-        rw [rs_smul, hd', ha', smul_smul, smul_smul]
-        congr 1
-        ring
-    obtain ⟨n, x', hx', h⟩ := claim (rs F (X.basicOpen_le g.1) x)
-    have h₁ : rs F (X.basicOpen_le g.1) (x' - g.1 ^ n • x) = 0 := by
-      rw [rs_sub, h, rs_smul, ro_pow, sub_self]
-    obtain ⟨m, hm⟩ := hF.tors' hU g.1 _ h₁
-    refine ⟨m + n, ?_⟩
-    rw [smul_sub, sub_eq_zero, smul_smul, ← pow_add] at hm
-    rw [← hm]
-    exact N.smul_mem _ hx'
+    let (g : t) : Module Γ(X, U) Γ(F, X.basicOpen g.1) :=
+      Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen g.1))
+    have (g : t) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen g.1) Γ(F, X.basicOpen g.1) :=
+      IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+    have (g : t) : IsLocalization.Away g.1 Γ(X, X.basicOpen g.1) := hU.isLocalization_basicOpen g.1
+    let ρ (g : t) : Γ(F, U) →ₗ[Γ(X, U)] Γ(F, X.basicOpen g.1) :=
+      (F.val.map (homOfLE (X.basicOpen_le g.1)).op).hom
+    have (g : t) : IsLocalizedModule.Away g.1 (ρ g) :=
+      (CoherentCohomologyFinite.isLocalizedModule_basicOpen_iff F g.1).2
+        ⟨hF.tors hU g.1, hF.ext hU g.1⟩
+    exact Module.Finite.of_localizationSpan_finite' t ht ρ fun g ↦
+      htP g.1 g.2 _ (hU.basicOpen g.1) le_rfl
 
 variable {L F : X.Modules} (hL : IsLineBundle L)
 include hL
