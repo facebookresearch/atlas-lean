@@ -37,4 +37,7 @@
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
 - [Runge approximation on open plane sets](runge-exhaustions/README.md)
+- [Radial smoothing away from the complement](radial-smoothing-away-from-the-complement.md)
+- [A square-root replacement for the Cauchy kernel](a-square-root-replacement-for-the-cauchy-kernel.md)
+- [Integrating the Cauchy kernel replacements](integrating-the-cauchy-kernel-replacements.md)
 - [Mergelyan’s polynomial approximation theorem](mergelyan-approximation-on-a-compact-plane-set.md)

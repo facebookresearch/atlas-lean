@@ -16,9 +16,15 @@ No extension of $f$ to a neighborhood of $K$ is assumed. When $K$ has empty inte
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the approximant is a polynomial in $z$ alone, with complex coefficients.
 - [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): one polynomial must control the error uniformly throughout $K$.
 
+## Proof depends on
+
+- [Radial smoothing away from the complement](radial-smoothing-away-from-the-complement.md)
+- [Integrating the Cauchy kernel replacements](integrating-the-cauchy-kernel-replacements.md)
+- [Polynomial approximation with connected complement](rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md)
+
 ## Expansion
 
-Lebl states Theorem B.31 without proof (p. 213). Attach the Tietze extension theorem, the Cauchy–Green formula for compactly supported continuously differentiable functions, [polynomial approximation on a compact set with connected complement](rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md) for functions holomorphic on a neighbourhood, a uniform estimate for approximating the Cauchy kernel near a large complementary component, via a distortion bound for univalent maps, and a proof of the theorem from these inputs.
+Combine radial smoothing and the integrated kernel estimate to obtain a neighbourhood-holomorphic approximant with error at most a constant times the modulus of continuity. Check the statement against Theorem B.31. The square-root argument replaces the need for a univalent distortion estimate.
 
 ## Related topics
 
