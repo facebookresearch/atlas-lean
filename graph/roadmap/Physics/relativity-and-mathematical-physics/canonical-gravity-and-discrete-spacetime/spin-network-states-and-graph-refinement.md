@@ -1,6 +1,6 @@
 # Spin-network states on a graph and under refinement
 
-Use the [Ashtekar–Lewandowski measure](ashtekar-lewandowski-measure.md) for $G=SU(2)$. Write $H=L^2(\overline{\mathcal A},\mu_{\mathrm{AL}})$. For a fixed graph $\gamma$ with edge set $E$ and vertex set $V$, let $H_\gamma$ be the pullback to $H$ of $L^2(G^E,\mu_H^{\otimes E})$ by edge evaluation. The vertex group $G^V$ acts by the endpoint gauge transformations.
+Use the [Ashtekar–Lewandowski measure](the-invariant-regular-probability-from-all-finite-holonomy-products.md) for $G=SU(2)$. Write $H=L^2(\overline{\mathcal A},\mu_{\mathrm{AL}})$. For a fixed graph $\gamma$ with edge set $E$ and vertex set $V$, let $H_\gamma$ be the pullback to $H$ of $L^2(G^E,\mu_H^{\otimes E})$ by edge evaluation. The vertex group $G^V$ acts by the endpoint gauge transformations.
 
 **One graph.** Label each edge $e$ by an irreducible unitary representation $V_{j_e}$ of spin $j_e\in\{0,\tfrac12,1,\ldots\}$, one representative per equivalence class. At each vertex $v$, take an intertwiner from the tensor product of the incoming representations to that of the outgoing representations. An empty tensor product is $\mathbb C$. A spin-network state contracts the representation matrices of the edge holonomies with these vertex tensors. Baez gives a Hilbert space decomposition of $H_\gamma^{G^V}$ as the orthogonal sum over edge labels of the tensor products of the vertex intertwiner spaces. In this unitary identification, choosing an orthonormal basis in each intertwiner space gives an orthonormal basis of $H_\gamma^{G^V}$.
 
@@ -12,7 +12,7 @@ Graph presentations do not index an orthogonal family. In Baez's refinement rule
 
 ## Depends on
 
-- [Ashtekar–Lewandowski measure on generalized connections](ashtekar-lewandowski-measure.md)
+- [The invariant regular probability from all finite holonomy products](the-invariant-regular-probability-from-all-finite-holonomy-products.md)
 
 ## Proof depends on
 
