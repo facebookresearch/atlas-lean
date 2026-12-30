@@ -123,43 +123,44 @@ structure IsSolution (r K τ : ℝ) (φ x : ℝ → ℝ) : Prop where
   hasDerivWithinAt : ∀ t, 0 ≤ t →
     HasDerivWithinAt x (r * x t * (1 - x (t - τ) / K)) (Ici t) t
 
+/-- For continuous `g` and every real `r`, `u ↦ exp (r ∫₀ᵘ g)` has derivative
+`exp (r ∫₀ᵗ g) r g(t)` at every `t`. -/
+private theorem hasDerivAt_exp_integral {g : ℝ → ℝ} (hg : Continuous g) (r t : ℝ) :
+    HasDerivAt (fun u => exp (r * ∫ s in (0 : ℝ)..u, g s))
+      (exp (r * ∫ s in (0 : ℝ)..t, g s) * (r * g t)) t :=
+  ((hg.integral_hasStrictDerivAt 0 t).hasDerivAt.const_mul r).exp
+
+/-- For `t ≥ 0`, if `x = y` on `[-τ, t - τ]` then the delayed integrals
+`∫₀ᵗ (1 - x(s - τ) / K) ds` and `∫₀ᵗ (1 - y(s - τ) / K) ds` are equal. -/
+private theorem integral_delay_congr {K τ t : ℝ} {x y : ℝ → ℝ} (ht : 0 ≤ t)
+    (h : ∀ s ∈ Icc (-τ) (t - τ), x s = y s) :
+    ∫ s in (0 : ℝ)..t, (1 - x (s - τ) / K) = ∫ s in (0 : ℝ)..t, (1 - y (s - τ) / K) := by
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  rw [uIcc_of_le ht] at hs
+  rw [h (s - τ) ⟨by linarith [hs.1], by linarith [hs.2]⟩]
+
 /-- **Integral representation**: for `τ ≥ 0`, a solution satisfies
 `x(t) = x(0) exp (r ∫₀ᵗ (1 - x(s - τ) / K) ds)` for every `t ≥ 0`. With `a / 0 = 0`, for `K = 0`
 this reads `x(t) = x(0) e^{r t}`. -/
 theorem IsSolution.eq_mul_exp_integral {r K τ : ℝ} {φ x : ℝ → ℝ} (hτ : 0 ≤ τ)
     (hx : IsSolution r K τ φ x) {t : ℝ} (ht : 0 ≤ t) :
     x t = x 0 * exp (r * ∫ s in (0 : ℝ)..t, (1 - x (s - τ) / K)) := by
-  set g : ℝ → ℝ := fun s => 1 - x (max s 0 - τ) / K with hg
-  have hgc : Continuous g := by
-    have h1 : Continuous fun s : ℝ => max s 0 - τ := by fun_prop
-    have h2 : ContinuousOn (fun y => 1 - x y / K) (Ici (-τ)) :=
-      continuousOn_const.sub (hx.continuousOn.div_const K)
-    exact h2.comp_continuous h1 fun s => by simp
-  have hint : ∀ u, 0 ≤ u →
-      ∫ s in (0 : ℝ)..u, (1 - x (s - τ) / K) = ∫ s in (0 : ℝ)..u, g s := by
-    intro u hu
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le hu] at hs
-    simp [hg, max_eq_left hs.1]
-  set G : ℝ → ℝ := fun u => ∫ s in (0 : ℝ)..u, g s with hGdef
-  have hG : ∀ u, HasDerivAt G (g u) u := fun u => (hgc.integral_hasStrictDerivAt 0 u).hasDerivAt
-  set h : ℝ → ℝ := fun u => x u * exp (-(r * G u)) with hh
-  have hcont : ContinuousOn h (Icc 0 t) := by
-    refine (hx.continuousOn.mono fun u hu => ?_).mul ?_
-    · simp only [mem_Ici, mem_Icc] at hu ⊢; linarith [hu.1]
-    · exact (continuous_iff_continuousAt.2 fun u => ((hG u).const_mul r).neg.exp.continuousAt)
-        |>.continuousOn
-  have hderiv : ∀ u ∈ Ico 0 t, HasDerivWithinAt h 0 (Ici u) u := by
-    intro u hu
-    have h1 := hx.hasDerivWithinAt u hu.1
-    have h2 := ((hG u).const_mul r).neg.exp
-    convert h1.mul h2.hasDerivWithinAt using 1
-    simp only [hg, max_eq_left hu.1]
-    ring
-  have hconst := constant_of_has_deriv_right_zero hcont hderiv t ⟨ht, le_rfl⟩
-  simp only [hh, hGdef, intervalIntegral.integral_same, mul_zero, neg_zero, exp_zero,
-    mul_one] at hconst
-  rw [hint t ht, ← hconst, mul_assoc, ← exp_add]
+  -- `X` agrees with `x` on `[-τ, ∞)` and is continuous on the whole line.
+  set X : ℝ → ℝ := fun u => x (max u (-τ)) with hXdef
+  have hX : Continuous X :=
+    hx.continuousOn.comp_continuous (by fun_prop) fun u => le_max_right _ _
+  have hXx : ∀ s, -τ ≤ s → X s = x s := fun s hs => by simp [hXdef, max_eq_left hs]
+  rw [← integral_delay_congr ht fun s hs => hXx s hs.1]
+  have hE := hasDerivAt_exp_integral (by fun_prop : Continuous fun s => 1 - X (s - τ) / K) (-r)
+  have hconst := constant_of_has_deriv_right_zero
+    ((hx.continuousOn.mono (Icc_subset_Ici_self.trans (Ici_subset_Ici.2 (by linarith)))).mul
+      (continuous_iff_continuousAt.2 fun u => (hE u).continuousAt).continuousOn)
+    (fun u hu => by
+      convert (hx.hasDerivWithinAt u hu.1).mul (hE u).hasDerivWithinAt using 1
+      rw [hXx (u - τ) (by linarith [hu.1])]
+      ring) t ⟨ht, le_rfl⟩
+  simp only [Pi.mul_apply, intervalIntegral.integral_same, mul_zero, exp_zero, mul_one] at hconst
+  rw [← hconst, mul_assoc, ← exp_add]
   simp
 
 /-- **Positivity**: for `τ ≥ 0`, a solution with positive history value `φ 0` stays positive for
@@ -189,12 +190,10 @@ theorem IsSolution.eqOn {r K τ : ℝ} {φ x y : ℝ → ℝ} (hτ : 0 < τ) (hx
       have h0 : (0 : ℝ) ∈ Icc (-τ) 0 := ⟨by linarith, le_rfl⟩
       rw [hx.eq_mul_exp_integral hτ.le ht0, hy.eq_mul_exp_integral hτ.le ht0,
         hx.eqOn_history h0, hy.eqOn_history h0]
-      congr 3
-      refine intervalIntegral.integral_congr fun s hs => ?_
-      rw [uIcc_of_le ht0] at hs
-      have hn : t ≤ (n + 1 : ℕ) * τ := ht.2
+      rw [integral_delay_congr ht0 fun s hs => ih s ⟨hs.1, hs.2.trans ?_⟩]
+      have hn := ht.2
       push_cast at hn
-      rw [ih (s - τ) ⟨by linarith [hs.1], by linarith [hs.2]⟩]
+      linarith
   intro t ht
   obtain ⟨n, hn⟩ := exists_nat_ge (t / τ)
   exact key n t ⟨ht, by rwa [div_le_iff₀ hτ] at hn⟩
@@ -240,29 +239,26 @@ theorem stepMap_congr {r K τ a : ℝ} {ψ x y : ℝ → ℝ} (hxy : ∀ s ≤ a
   by_cases ht0 : t ≤ 0
   · simp [stepMap, ht0]
   push Not at ht0
-  rw [stepMap_of_nonneg ht0.le, stepMap_of_nonneg ht0.le]
-  congr 3
-  refine intervalIntegral.integral_congr fun s hs => ?_
-  rw [uIcc_of_le ht0.le] at hs
-  rw [hxy (s - τ) (by linarith [hs.2])]
+  rw [stepMap_of_nonneg ht0.le, stepMap_of_nonneg ht0.le,
+    integral_delay_congr ht0.le fun s hs => hxy s (by linarith [hs.2])]
+
+/-- The iterate `n + 1` of the step map is the step map applied to the `n`-th iterate. -/
+private theorem stepIter_succ (r K τ : ℝ) (ψ : ℝ → ℝ) (n : ℕ) :
+    stepIter r K τ ψ (n + 1) = stepMap r K τ ψ (stepIter r K τ ψ n) :=
+  Function.iterate_succ_apply' _ n _
 
 theorem stepIter_succ_agree {r K τ : ℝ} {ψ : ℝ → ℝ} (n : ℕ) :
     ∀ s ≤ n * τ, stepIter r K τ ψ (n + 1) s = stepIter r K τ ψ n s := by
   induction n with
   | zero =>
     intro s hs
-    rw [Nat.cast_zero, zero_mul] at hs
-    rw [stepIter, Function.iterate_succ_apply', stepMap_of_le hs]
+    rw [stepIter_succ, stepMap_of_le (by simpa using hs)]
     rfl
   | succ n ih =>
     intro s hs
-    have hs' : s ≤ (n : ℝ) * τ + τ := by
-      have := hs
-      push_cast at this
-      linarith
-    rw [stepIter, Function.iterate_succ_apply']
-    conv_rhs => rw [stepIter, Function.iterate_succ_apply']
-    exact stepMap_congr (a := n * τ) ih hs'
+    rw [stepIter_succ]
+    conv_rhs => rw [stepIter_succ]
+    exact stepMap_congr (a := n * τ) ih (by push_cast at hs; linarith)
 
 theorem stepIter_agree_of_le {r K τ : ℝ} (hτ : 0 ≤ τ) {ψ : ℝ → ℝ} {n m : ℕ} (hnm : n ≤ m) :
     ∀ s ≤ n * τ, stepIter r K τ ψ m s = stepIter r K τ ψ n s := by
@@ -294,7 +290,7 @@ theorem continuous_stepIter {r K τ : ℝ} {ψ : ℝ → ℝ} (hψ : Continuous 
     Continuous (stepIter r K τ ψ n) := by
   induction n with
   | zero => exact hψ
-  | succ n ih => rw [stepIter, Function.iterate_succ_apply']; exact continuous_stepMap hψ ih
+  | succ n ih => rw [stepIter_succ]; exact continuous_stepMap hψ ih
 
 theorem continuous_historyExt {τ : ℝ} (hτ : 0 ≤ τ) {φ : ℝ → ℝ}
     (hφ : ContinuousOn φ (Icc (-τ) 0)) : Continuous (historyExt τ φ) :=
@@ -322,12 +318,8 @@ theorem stepMap_solution {r K τ : ℝ} (hτ : 0 < τ) {φ : ℝ → ℝ} :
   funext t
   obtain ⟨n, hn⟩ := exists_nat_ge (t / τ)
   rw [div_le_iff₀ hτ] at hn
-  have h1 : ∀ s ≤ n * τ, solution r K τ φ s = stepIter r K τ (historyExt τ φ) n s :=
-    fun s hs => solution_eq_stepIter hτ hs
-  rw [stepMap_congr h1 (by linarith : t ≤ n * τ + τ),
-    show stepMap r K τ (historyExt τ φ) (stepIter r K τ (historyExt τ φ) n) t =
-      stepIter r K τ (historyExt τ φ) (n + 1) t from
-      congrFun (Function.iterate_succ_apply' _ n _).symm t,
+  rw [stepMap_congr (fun s hs => solution_eq_stepIter hτ hs) (by linarith : t ≤ n * τ + τ),
+    ← stepIter_succ,
     solution_eq_stepIter hτ (by push_cast; linarith : t ≤ ((n + 1 : ℕ) : ℝ) * τ)]
 
 /-- **Global existence** (method of steps): for `τ > 0` and a history continuous on `[-τ, 0]`,
@@ -341,23 +333,13 @@ theorem isSolution_solution {r K τ : ℝ} (hτ : 0 < τ) {φ : ℝ → ℝ}
   hasDerivWithinAt t ht := by
     set x := solution r K τ φ
     set ψ := historyExt τ φ
-    set g : ℝ → ℝ := fun s => 1 - x (s - τ) / K
-    have hgc : Continuous g := by
-      have := continuous_solution (r := r) (K := K) hτ hφ
-      fun_prop
-    set F : ℝ → ℝ := fun u => ψ 0 * exp (r * ∫ s in (0 : ℝ)..u, g s) with hF
-    have hFd : HasDerivAt F (F t * (r * g t)) t := by
-      have := (((hgc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_mul r).exp).const_mul (ψ 0)
-      convert this using 1
-      simp only [hF]; ring
-    have hxF : EqOn x F (Ici t) := by
-      intro u hu
-      have hu0 : 0 ≤ u := ht.trans hu
-      have hfix := congrFun (stepMap_solution (r := r) (K := K) (φ := φ) hτ) u
-      exact hfix.symm.trans (stepMap_of_nonneg hu0)
-    have hxt : x t = F t := hxF (mem_Ici.2 le_rfl)
-    refine hFd.hasDerivWithinAt.congr hxF hxt |>.congr_deriv ?_
-    rw [hxt]; ring
+    have hxc : Continuous x := continuous_solution hτ hφ
+    have hF := (hasDerivAt_exp_integral
+      (by fun_prop : Continuous fun s => 1 - x (s - τ) / K) r t).const_mul (ψ 0)
+    have hxF : ∀ u ∈ Ici t, x u = ψ 0 * exp (r * ∫ s in (0 : ℝ)..u, (1 - x (s - τ) / K)) :=
+      fun u hu => (congrFun (stepMap_solution hτ) u).symm.trans (stepMap_of_nonneg (ht.trans hu))
+    refine (hF.hasDerivWithinAt.congr hxF (hxF t self_mem_Ici)).congr_deriv ?_
+    rw [hxF t self_mem_Ici]; ring
 
 /-- **Global existence** for a positive delay and continuous history. -/
 theorem exists_isSolution {r K τ : ℝ} (hτ : 0 < τ) {φ : ℝ → ℝ}
@@ -441,6 +423,10 @@ noncomputable def charFun (r τ : ℝ) (z : ℂ) : ℂ := z + r * Complex.exp (-
 `r = 0`, and it is negative for `r < 0`. -/
 noncomputable def criticalDelay (r : ℝ) : ℝ := π / (2 * r)
 
+/-- `r τ_c = π / 2` for `r > 0`. -/
+private theorem mul_criticalDelay {r : ℝ} (hr : 0 < r) : r * criticalDelay r = π / 2 := by
+  rw [criticalDelay]; field_simp
+
 /-- Real and imaginary parts of the characteristic equation: with `z = a + b i`,
 `a + r e^{-a τ} cos (b τ) = 0` and `b - r e^{-a τ} sin (b τ) = 0`. -/
 theorem charFun_eq_zero_iff {r τ : ℝ} {z : ℂ} :
@@ -497,6 +483,14 @@ theorem cos_nonpos_and_abs_im_le {r τ : ℝ} {z : ℂ} (hr : 0 < r) (hτ : 0 �
           exact abs_sin_le_one _
       _ = r := by ring
 
+/-- For `r > 0` and `τ ≥ 0`, a characteristic root with `Re z ≥ 0` has `cos (Im z · τ) ≤ 0` and
+`|Im z · τ| ≤ r τ`. -/
+private theorem cos_nonpos_and_abs_im_mul_le {r τ : ℝ} {z : ℂ} (hr : 0 < r) (hτ : 0 ≤ τ)
+    (hz : charFun r τ z = 0) (hre : 0 ≤ z.re) :
+    cos (z.im * τ) ≤ 0 ∧ |z.im * τ| ≤ r * τ := by
+  obtain ⟨hcos, him⟩ := cos_nonpos_and_abs_im_le hr hτ hz hre
+  exact ⟨hcos, by rw [abs_mul, abs_of_nonneg hτ]; gcongr⟩
+
 /-- **Characteristic roots below the critical delay**: for `r > 0` and
 `0 ≤ τ < τ_c = π / (2 r)`, every root of the characteristic equation `z + r e^{-z τ} = 0` has
 negative real part. -/
@@ -504,15 +498,9 @@ theorem re_neg_of_charFun_eq_zero {r τ : ℝ} {z : ℂ} (hr : 0 < r) (hτ : 0 �
     (hτc : τ < criticalDelay r) (hz : charFun r τ z = 0) : z.re < 0 := by
   by_contra hre
   push Not at hre
-  obtain ⟨hcos, him⟩ := cos_nonpos_and_abs_im_le hr hτ hz hre
-  have hrτ : r * τ < π / 2 := by
-    rw [criticalDelay, lt_div_iff₀ (by positivity)] at hτc; linarith
-  have hb : |z.im * τ| < π / 2 := by
-    rw [abs_mul, abs_of_nonneg hτ]
-    calc |z.im| * τ ≤ r * τ := by gcongr
-      _ < π / 2 := hrτ
-  have := cos_pos_of_mem_Ioo ⟨(abs_lt.1 hb).1, (abs_lt.1 hb).2⟩
-  linarith
+  obtain ⟨hcos, hb⟩ := cos_nonpos_and_abs_im_mul_le hr hτ hz hre
+  have hrτ : r * τ < π / 2 := mul_criticalDelay hr ▸ mul_lt_mul_of_pos_left hτc hr
+  exact hcos.not_gt (cos_pos_of_mem_Ioo (abs_lt.1 (hb.trans_lt hrτ)))
 
 /-- **At and below the critical delay**: for `r > 0` and `0 ≤ τ ≤ τ_c`, every characteristic root
 has nonpositive real part. -/
@@ -520,34 +508,24 @@ theorem re_nonpos_of_charFun_eq_zero {r τ : ℝ} {z : ℂ} (hr : 0 < r) (hτ : 
     (hτc : τ ≤ criticalDelay r) (hz : charFun r τ z = 0) : z.re ≤ 0 := by
   by_contra hre
   push Not at hre
-  obtain ⟨hcos, him⟩ := cos_nonpos_and_abs_im_le hr hτ hz hre.le
-  have hrτ : r * τ ≤ π / 2 := by
-    rw [criticalDelay, le_div_iff₀ (by positivity)] at hτc; linarith
-  have hb : |z.im * τ| ≤ π / 2 := by
-    rw [abs_mul, abs_of_nonneg hτ]
-    calc |z.im| * τ ≤ r * τ := by gcongr
-      _ ≤ π / 2 := hrτ
-  have hcos' := cos_nonneg_of_mem_Icc ⟨(abs_le.1 hb).1, (abs_le.1 hb).2⟩
+  obtain ⟨hcos, hb⟩ := cos_nonpos_and_abs_im_mul_le hr hτ hz hre.le
+  have hrτ : r * τ ≤ π / 2 := mul_criticalDelay hr ▸ mul_le_mul_of_nonneg_left hτc hr.le
   obtain ⟨h1, -⟩ := charFun_eq_zero_iff.1 hz
-  have : r * exp (-(z.re * τ)) * cos (z.im * τ) = 0 := by
-    have : cos (z.im * τ) = 0 := le_antisymm hcos hcos'
-    rw [this, mul_zero]
+  rw [le_antisymm hcos (cos_nonneg_of_mem_Icc (abs_le.1 (hb.trans hrτ)))] at h1
   linarith
 
 /-- **Loss of stability at the critical delay**: at `τ = τ_c` the purely imaginary number
 `i r` is a characteristic root. -/
 theorem charFun_criticalDelay_I_mul {r : ℝ} (hr : 0 < r) :
     charFun r (criticalDelay r) (Complex.I * r) = 0 := by
-  have hrτ : r * criticalDelay r = π / 2 := by rw [criticalDelay]; field_simp
   rw [charFun_eq_zero_iff]
-  simp [hrτ]
+  simp [mul_criticalDelay hr]
 
 /-- The conjugate root `-i r` at the critical delay. -/
 theorem charFun_criticalDelay_neg_I_mul {r : ℝ} (hr : 0 < r) :
     charFun r (criticalDelay r) (-(Complex.I * r)) = 0 := by
-  have hrτ : r * criticalDelay r = π / 2 := by rw [criticalDelay]; field_simp
   rw [charFun_eq_zero_iff]
-  simp [hrτ]
+  simp [mul_criticalDelay hr]
 
 /-- **Linearized instability above the critical delay**: for `r > 0` and `τ > τ_c`, the
 characteristic equation has a root with positive real part (and positive imaginary part
@@ -555,8 +533,7 @@ below `π / τ`). -/
 theorem exists_charFun_eq_zero_re_pos {r τ : ℝ} (hr : 0 < r) (hτc : criticalDelay r < τ) :
     ∃ z : ℂ, charFun r τ z = 0 ∧ 0 < z.re ∧ 0 < z.im ∧ z.im < π / τ := by
   have hτ : 0 < τ := lt_trans (by unfold criticalDelay; positivity) hτc
-  have hrτ : π / 2 < r * τ := by
-    rw [criticalDelay, div_lt_iff₀ (by positivity)] at hτc; linarith
+  have hrτ : π / 2 < r * τ := mul_criticalDelay hr ▸ mul_lt_mul_of_pos_left hτc hr
   -- `f θ = θ e^{-θ cot θ} / sin θ`; a root `θ ∈ (π/2, π)` of `f θ = r τ` gives the eigenvalue.
   set f : ℝ → ℝ := fun θ => θ * exp (-(θ * cos θ / sin θ)) / sin θ with hf
   set δ : ℝ := π / (4 * (r * τ)) with hδ
@@ -611,16 +588,11 @@ theorem exists_charFun_eq_zero_re_pos {r τ : ℝ} (hr : 0 < r) (hτc : critical
     rw [hbτ, haτ]
     -- `f θ = r τ` gives `r e^{θ cot θ} sin θ = θ / τ = b`.
     have hE : r * exp (θ * cos θ / sin θ) * sin θ = b := by
-      have h1 : θ * exp (-(θ * cos θ / sin θ)) / sin θ = r * τ := hfθ
+      have h1 : θ * exp (-(θ * cos θ / sin θ)) = r * τ * sin θ := (div_eq_iff hs.ne').1 hfθ
       have h2 : exp (-(θ * cos θ / sin θ)) * exp (θ * cos θ / sin θ) = 1 := by
         rw [← exp_add]; simp
-      have h1' : θ * exp (-(θ * cos θ / sin θ)) = r * τ * sin θ := by
-        rw [div_eq_iff hs.ne'] at h1; linarith
       rw [hb, eq_div_iff hτ.ne']
-      calc r * exp (θ * cos θ / sin θ) * sin θ * τ
-          = (r * τ * sin θ) * exp (θ * cos θ / sin θ) := by ring
-        _ = θ * exp (-(θ * cos θ / sin θ)) * exp (θ * cos θ / sin θ) := by rw [h1']
-        _ = θ := by rw [mul_assoc, h2, mul_one]
+      linear_combination -exp (θ * cos θ / sin θ) * h1 + θ * h2
     constructor
     · have : r * exp (θ * cos θ / sin θ) * cos θ = b * cos θ / sin θ := by
         rw [← hE]; field_simp
@@ -654,13 +626,10 @@ theorem exists_linearized_oscillation {r τ : ℝ} (hr : 0 < r) (hτc : critical
       rw [ht, le_div_iff₀ him]
       rw [div_le_iff₀ (by positivity)] at hk
       linarith
-    have hT : T ≤ t := le_trans (le_max_left _ _) htge
-    have hM : M ≤ a * t := by
-      have := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) htge
-      rwa [div_le_iff₀ hre, mul_comm] at this
-    have ht0 : 0 ≤ t := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) htge
+    simp only [max_le_iff, div_le_iff₀ hre] at htge
+    obtain ⟨hT, hM, ht0⟩ := htge
     have hbt : b * t = k * (2 * π) := by rw [ht]; field_simp
-    have hexp : M ≤ exp (a * t) := by linarith [add_one_le_exp (a * t)]
+    have hexp : M ≤ exp (a * t) := by linarith [mul_comm t a, add_one_le_exp (a * t)]
     refine ⟨⟨t, hT, ?_⟩, ⟨t + π / b, by linarith [div_pos pi_pos him], ?_⟩⟩
     · beta_reduce
       rw [hbt, cos_nat_mul_two_pi, mul_one]; exact hexp
@@ -698,8 +667,7 @@ noncomputable def contractionFactor (a m : ℝ) : ℝ := |1 - a| + a ^ 2 * (1 + 
 theorem abs_exp_sub_one_le_mul {z M : ℝ} (hz : |z| ≤ M) (hM : M ≤ 1) :
     |exp z - 1| ≤ M * (1 + M) := by
   have h1 := Real.abs_exp_sub_one_sub_id_le (hz.trans hM)
-  have h2 : z ^ 2 ≤ M ^ 2 := by
-    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg z) hz 2
+  have h2 : z ^ 2 ≤ M ^ 2 := sq_le_sq' (abs_le.1 hz).1 (abs_le.1 hz).2
   calc |exp z - 1| = |(exp z - 1 - z) + z| := by ring_nf
     _ ≤ |exp z - 1 - z| + |z| := abs_add_le _ _
     _ ≤ M * (1 + M) := by nlinarith
@@ -761,8 +729,7 @@ theorem IsWrightSolution.abs_le_step {r τ M t : ℝ} {y : ℝ → ℝ} (hy : Is
         hy.abs_sub_le hr hτ hM (by linarith [hs.1]) (by linarith [hs.2])
           (fun σ hσ => hb σ ⟨by linarith [hσ.1, hs.1], by linarith [hσ.2]⟩)
       have hq := Real.abs_exp_sub_one_sub_id_le (hs1.trans hM)
-      have hq' : y (s - τ) ^ 2 ≤ M ^ 2 := by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hs1 2
+      have hq' : y (s - τ) ^ 2 ≤ M ^ 2 := sq_le_sq' (abs_le.1 hs1).1 (abs_le.1 hs1).2
       have heq : -(r * (exp (y (s - τ)) - 1)) + r * y a =
           r * ((y a - y (s - τ)) - (exp (y (s - τ)) - 1 - y (s - τ))) := by ring
       rw [Real.norm_eq_abs, heq, abs_mul, abs_of_nonneg hr]
@@ -793,6 +760,23 @@ theorem contractionFactor_nonneg {a m : ℝ} (ha : 0 ≤ a) (hm : 0 ≤ m) :
     0 ≤ contractionFactor a m := by
   unfold contractionFactor; positivity
 
+/-- **One window forward**: for `r, τ, c ≥ 0`, if `|y| ≤ m ≤ 1` on `[-τ, c]` then
+`|y| ≤ m (1 + 2 r τ)` on `[-τ, c + τ]`. -/
+private theorem IsWrightSolution.abs_le_window {r τ c m : ℝ} {y : ℝ → ℝ}
+    (hy : IsWrightSolution r τ y) (hr : 0 ≤ r) (hτ : 0 ≤ τ) (hc : 0 ≤ c) (hm : m ≤ 1)
+    (hb : ∀ s ∈ Icc (-τ) c, |y s| ≤ m) :
+    ∀ s ∈ Icc (-τ) (c + τ), |y s| ≤ m * (1 + 2 * (r * τ)) := by
+  intro s hs
+  have hyc := hb c ⟨by linarith, le_rfl⟩
+  have hm0 : 0 ≤ m := (abs_nonneg _).trans hyc
+  rcases le_or_gt s c with h | h
+  · exact (hb s ⟨hs.1, h⟩).trans (le_mul_of_one_le_right hm0 (by nlinarith))
+  · have hd := hy.abs_sub_le hr hτ hm hc h.le
+      (fun σ hσ => hb σ ⟨by linarith [hσ.1], by linarith [hσ.2, hs.2]⟩)
+    have : r * (m * (1 + m)) * (s - c) ≤ r * (m * 2) * τ := by
+      gcongr <;> linarith [hs.2]
+    linarith [abs_sub_abs_le_abs_sub (y s) (y c)]
+
 /-- **First two windows**: for `r ≥ 0` and `τ > 0`, a history bound `|y| ≤ δ` on `[-τ, 0]` gives
 `|y| ≤ δ (1 + 2 r τ)²` on `[-τ, 2τ]`, provided the latter is at most `1`. -/
 theorem IsWrightSolution.abs_le_initial {r τ δ : ℝ} {y : ℝ → ℝ} (hy : IsWrightSolution r τ y)
@@ -801,39 +785,13 @@ theorem IsWrightSolution.abs_le_initial {r τ δ : ℝ} {y : ℝ → ℝ} (hy : 
     ∀ s ∈ Icc (-τ) (2 * τ), |y s| ≤ δ * (1 + 2 * (r * τ)) ^ 2 := by
   have hδ0 : 0 ≤ δ := (abs_nonneg _).trans (hδ (-τ) ⟨le_rfl, by linarith⟩)
   have hg : 1 ≤ 1 + 2 * (r * τ) := by nlinarith
-  set δ₁ := δ * (1 + 2 * (r * τ)) with hδ₁
-  have hδδ₁ : δ ≤ δ₁ := le_mul_of_one_le_right hδ0 hg
-  have hδ₁0 : 0 ≤ δ₁ := hδ0.trans hδδ₁
-  have hδ₁1 : δ₁ ≤ 1 := by
-    calc δ₁ ≤ δ₁ * (1 + 2 * (r * τ)) := le_mul_of_one_le_right hδ₁0 hg
-      _ = δ * (1 + 2 * (r * τ)) ^ 2 := by rw [hδ₁]; ring
-      _ ≤ 1 := hδ1
-  have hδ1' : δ ≤ 1 := hδδ₁.trans hδ₁1
-  -- first window `[0, τ]`
-  have h1 : ∀ s ∈ Icc (-τ) τ, |y s| ≤ δ₁ := by
-    intro s hs
-    rcases le_or_gt s 0 with h | h
-    · exact (hδ s ⟨hs.1, h⟩).trans hδδ₁
-    · have hd := hy.abs_sub_le hr hτ.le hδ1' le_rfl h.le
-        (fun σ hσ => hδ σ ⟨by linarith [hσ.1], by linarith [hσ.2, hs.2]⟩)
-      have hy0 := hδ 0 ⟨by linarith, le_rfl⟩
-      have : r * (δ * (1 + δ)) * (s - 0) ≤ r * (δ * 2) * τ := by
-        gcongr <;> linarith [hs.2]
-      calc |y s| = |(y s - y 0) + y 0| := by ring_nf
-        _ ≤ |y s - y 0| + |y 0| := abs_add_le _ _
-        _ ≤ δ₁ := by rw [hδ₁]; nlinarith
-  intro s hs
-  rcases le_or_gt s τ with h | h
-  · exact (h1 s ⟨hs.1, h⟩).trans (le_mul_of_one_le_right hδ₁0 hg |>.trans_eq (by rw [hδ₁]; ring))
-  · have hd := hy.abs_sub_le hr hτ.le hδ₁1 hτ.le h.le
-      (fun σ hσ => h1 σ ⟨by linarith [hσ.1], by linarith [hσ.2, hs.2]⟩)
-    have hyτ := h1 τ ⟨by linarith, le_rfl⟩
-    have : r * (δ₁ * (1 + δ₁)) * (s - τ) ≤ r * (δ₁ * 2) * τ := by
-      gcongr <;> linarith [hs.2]
-    calc |y s| = |(y s - y τ) + y τ| := by ring_nf
-      _ ≤ |y s - y τ| + |y τ| := abs_add_le _ _
-      _ ≤ δ₁ * (1 + 2 * (r * τ)) := by nlinarith
-      _ = δ * (1 + 2 * (r * τ)) ^ 2 := by rw [hδ₁]; ring
+  rw [pow_two, ← mul_assoc] at hδ1 ⊢
+  have hδ₁ : δ * (1 + 2 * (r * τ)) ≤ 1 :=
+    (le_mul_of_one_le_right (by positivity) hg).trans hδ1
+  have h1 := hy.abs_le_window hr hτ.le le_rfl ((le_mul_of_one_le_right hδ0 hg).trans hδ₁) hδ
+  rw [zero_add] at h1
+  rw [two_mul τ]
+  exact hy.abs_le_window hr hτ.le hτ.le hδ₁ h1
 
 /-- **Stability of Wright's equation**: for `r ≥ 0` and `τ > 0`, if `|y| ≤ M ≤ 1` on `[-τ, 2τ]`
 and `ρ(rτ, M) ≤ 1`, then `|y| ≤ M` on all of `[-τ, ∞)`. -/
@@ -852,11 +810,9 @@ theorem IsWrightSolution.abs_le_of_initial {r τ M : ℝ} {y : ℝ → ℝ} (hy 
       · have hn : (0 : ℝ) ≤ n * τ := by positivity
         have ht2 : (t : ℝ) ≤ 2 * τ + n * τ + τ := by
           have := ht.2; push_cast at this; linarith
-        have := hy.abs_le_step hr hτ.le (t := t) (M := M) (by linarith) hM
-          (fun s hs => ih s ⟨by linarith [hs.1], by linarith [hs.2]⟩)
-        calc |y t| ≤ contractionFactor (r * τ) M * M := this
-          _ ≤ 1 * M := by gcongr
-          _ = M := one_mul M
+        exact (hy.abs_le_step hr hτ.le (by linarith) hM
+          fun s hs => ih s ⟨by linarith [hs.1], by linarith [hs.2]⟩).trans
+          (mul_le_of_le_one_left hM0 hρ)
   intro t ht
   obtain ⟨n, hn⟩ := exists_nat_ge (t / τ)
   refine key n t ⟨ht, ?_⟩
@@ -881,11 +837,8 @@ theorem IsWrightSolution.abs_le_pow {r τ M : ℝ} {y : ℝ → ℝ} (hy : IsWri
   | succ n ih =>
     intro t ht
     push_cast at ht
-    have hpn : ρ ^ n ≤ 1 := pow_le_one₀ hρ0 hρ
     have hMn0 : 0 ≤ ρ ^ n * M := by positivity
-    have hMn : ρ ^ n * M ≤ M := by
-      calc ρ ^ n * M ≤ 1 * M := by gcongr
-        _ = M := one_mul M
+    have hMn : ρ ^ n * M ≤ M := mul_le_of_le_one_left hM0 (pow_le_one₀ hρ0 hρ)
     have hn : (0 : ℝ) ≤ 3 * τ * n := by positivity
     have := hy.abs_le_step hr hτ.le (t := t) (M := ρ ^ n * M) (by linarith) (hMn.trans hM)
       (fun s hs => ih s (by linarith [hs.1]))
