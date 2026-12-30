@@ -11,11 +11,8 @@ Some recursively enumerable list $(G_i)_{i \in \mathbb N}$ of [finitely presente
 ## Proof depends on
 
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](../../../../GroupTheory/profinite-and-topological-groups/triviality-problem-for-profinite-completions/proper-finite-index-subgroup-undecidable.md)
+- [A subgroup of finite index contains a normal subgroup of finite index](../../../../GroupTheory/permutation-groups/group-actions/finite-index-subgroup-contains-normal-subgroup-of-finite-index.md)
 - [Malcev's theorem on linear groups](../../../../GroupTheory/linear-groups/malcev-residually-finite.md)
-
-## Expansion
-
-A good expansion adds a page for the regular representation of a finite group as a faithful finite-dimensional unitary representation.
 
 ## Sources
 
