@@ -179,11 +179,9 @@ private lemma card_meetAll_le {ι : Type*} (s : Finset ι) (B : ι → Finset E)
           exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right two_pos (hd j (mem_insert_self _ _)))
     have hcount := card_filter_add_card_filter_not (s := A) fun Γ => Disjoint Γ (B j)
     rw [hsplit, card_insert_of_notMem hj, pow_succ]
-    have hpow : (0 : ℝ) < (1 / 2) ^ d := by positivity
-    have hmul : (2 : ℝ) ^ d * (1 / 2) ^ d = 1 := by rw [← mul_pow]; norm_num
     have h1 : (#A : ℝ) * (1 / 2) ^ d ≤ #{Γ ∈ A | Disjoint Γ (B j)} := by
-      have : (#A : ℝ) ≤ #{Γ ∈ A | Disjoint Γ (B j)} * 2 ^ d := by exact_mod_cast hclear
-      nlinarith [mul_le_mul_of_nonneg_right this hpow.le]
+      rw [one_div, inv_pow, mul_inv_le_iff₀ (by positivity)]
+      exact_mod_cast hclear
     have h2 : (#{Γ ∈ A | ¬ Disjoint Γ (B j)} : ℝ) ≤ (1 - (1 / 2) ^ d) * #A := by
       rify at hcount
       linarith
@@ -329,11 +327,8 @@ private lemma card_mul_card_uniqueIn_le (K : Finset E) :
   · have honce : Γ ∈ onceIn P K := by
       refine (mem_onceIn P).mpr ⟨p₀, hK₀, fun q hq => ?_⟩
       by_contra hne
-      have hmem : p₀⁻¹ * q ∈ ({p : P | p ≠ 1 ∧ p • Γ = Γ} : Finset P) := by
-        simp only [mem_filter, mem_univ, true_and]
-        exact ⟨fun h1 => hne (inv_mul_eq_one.mp h1).symm, stab q hq⟩
-      rw [card_eq_zero.mp h] at hmem
-      simp at hmem
+      exact card_filter_eq_zero_iff.mp h _ (mem_univ _)
+        ⟨fun he => hne (inv_mul_eq_one.mp he).symm, stab q hq⟩
     simp only [honce, ite_true]
     omega
   · omega
@@ -374,22 +369,12 @@ private lemma card_support_mul_le (π : Equiv.Perm V) :
     have h1 : #((univ.erase x).erase (π x)) = Fintype.card V - 2 := by
       rw [card_erase_of_mem (by simp [hx]), card_erase_of_mem (mem_univ _), card_univ]
       omega
-    rw [← h1]
-    refine card_le_card_of_surjOn (fun e : Slot V =>
-      if h : x ∈ (e : Sym2 V) then Sym2.Mem.other h else x) fun y hy => ?_
-    simp only [coe_erase, coe_univ, Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff,
-      true_and] at hy
-    obtain ⟨hyx, hyπ⟩ := hy
-    refine ⟨⟨s(x, y), by simpa using Ne.symm hyx⟩, ?_, ?_⟩
-    · simp only [mem_coe, mem_bipartiteAbove, mem_filter, mem_univ, true_and,
-        Sym2.mem_mk_left, and_true, ne_eq, Subtype.ext_iff, coe_smul_slot, Sym2.map_mk]
-      rw [Sym2.eq_iff]
-      rintro (⟨h, _⟩ | ⟨h, _⟩)
-      · exact hx h
-      · exact hyπ h.symm
-    · have hmem : x ∈ s(x, y) := Sym2.mem_mk_left x y
-      simp only [hmem, dite_true]
-      exact Sym2.congr_right.mp (Sym2.other_spec hmem)
+    rw [← card_map (Function.Embedding.subtype _), ← h1]
+    refine card_le_card_of_injOn (Sym2.mkEmbedding x) (fun y hy => ?_)
+      (Sym2.mkEmbedding x).injective.injOn
+    simp only [mem_coe, mem_erase, mem_univ, and_true] at hy
+    refine mem_map.mpr ⟨⟨s(x, y), by simpa using hy.2.symm⟩, ?_, rfl⟩
+    simp [mem_bipartiteAbove, Subtype.ext_iff, coe_smul_slot, hx, hy.1.symm]
   · calc _ ≤ #(e : Sym2 V).toFinset := card_le_card fun x hx => by
           simpa using ((mem_bipartiteBelow _).mp hx).2
       _ = 2 := Sym2.card_toFinset_of_not_isDiag _ e.2
@@ -427,16 +412,9 @@ private lemma card_fixedPairs_le {q : ℕ} (hq : 6 * q ≤ Fintype.card V - 2) :
       have := Nat.mul_le_mul_left #π.support hq
       have := card_support_mul_le π
       nlinarith
-    have h2 : (#{Γ : Finset (Slot V) | π • Γ = Γ} : ℝ) * 2 ^ #T ≤ 2 ^ Fintype.card (Slot V) := by
-      exact_mod_cast card_fixed_mul_le π hT
-    have hmul : (2 : ℝ) ^ #T * (1 / 2) ^ #T = 1 := by rw [← mul_pow]; norm_num
-    calc _ = (#{Γ : Finset (Slot V) | π • Γ = Γ} : ℝ) * 2 ^ #T * (1 / 2) ^ #T := by
-          rw [mul_assoc, hmul, mul_one]
-      _ ≤ 2 ^ Fintype.card (Slot V) * (1 / 2) ^ #T := by gcongr
-      _ ≤ 2 ^ Fintype.card (Slot V) * (1 / 2) ^ (q * #π.support) := by
-        gcongr ?_ * ?_
-        exact pow_le_pow_of_le_one (by norm_num) (by norm_num) h1
-      _ = _ := by rw [pow_mul]; ring
+    rw [← pow_mul, one_div, inv_pow, le_inv_mul_iff₀' (by positivity)]
+    exact_mod_cast (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right two_pos h1)).trans
+      (card_fixed_mul_le π hT)
   have hcard : #(fixedPairs (Equiv.Perm V) (Slot V)) =
       ∑ π ∈ univ.erase (1 : Equiv.Perm V), #{Γ : Finset (Slot V) | π • Γ = Γ} := by
     simp only [fixedPairs, card_filter, Fintype.sum_prod_type]
@@ -594,34 +572,25 @@ private lemma not_disjoint_swapSlots {H : SimpleGraph V} {Γ : Finset (Slot V)}
   have hH := mem_slots.mp (hπ he)
   rw [not_disjoint_iff]
   refine ⟨e, he, mem_swapSlots.mpr ?_⟩
-  obtain ⟨e, hdiag⟩ := e
-  have key : ∀ a b : V, H.Adj a b → ¬ H.Adj (Equiv.swap u v a) (Equiv.swap u v b) → a = u ∨ a = v →
-      (∃ y, Hᶜ.Adj u y ∧ ¬ Hᶜ.Adj v y ∧ s(a, b) = s(v, y)) ∨
-        ∃ y, Hᶜ.Adj v y ∧ ¬ Hᶜ.Adj u y ∧ s(a, b) = s(u, y) := by
-    rintro a b hab hswap (rfl | rfl)
-    · rw [Equiv.swap_apply_left] at hswap
-      have hbv : b ≠ v := by
-        rintro rfl; rw [Equiv.swap_apply_right] at hswap; exact hswap hab.symm
-      rw [Equiv.swap_apply_of_ne_of_ne hab.ne' hbv] at hswap
-      exact .inr ⟨b, (compl_adj _ _ _).mpr ⟨hbv.symm, hswap⟩,
-        fun h => ((compl_adj _ _ _).mp h).2 hab, rfl⟩
-    · rw [Equiv.swap_apply_right] at hswap
-      have hbu : b ≠ u := by
-        rintro rfl; rw [Equiv.swap_apply_left] at hswap; exact hswap hab.symm
-      rw [Equiv.swap_apply_of_ne_of_ne hbu hab.ne'] at hswap
-      exact .inl ⟨b, (compl_adj _ _ _).mpr ⟨hbu.symm, hswap⟩,
-        fun h => ((compl_adj _ _ _).mp h).2 hab, rfl⟩
-  induction e using Sym2.ind with
-  | _ a b =>
-    rw [mem_edgeSet] at hH
-    rw [Sym2.map_mk, mem_edgeSet] at hnot
-    by_cases ha : a = u ∨ a = v
-    · exact key a b hH hnot ha
-    by_cases hb : b = u ∨ b = v
-    · simpa only [Sym2.eq_swap (a := a) (b := b)] using key b a hH.symm (fun h => hnot h.symm) hb
-    · push Not at ha hb
-      rw [Equiv.swap_apply_of_ne_of_ne ha.1 ha.2, Equiv.swap_apply_of_ne_of_ne hb.1 hb.2] at hnot
-      exact absurd hH hnot
+  have key {a b : V} (hs : Equiv.swap u v = Equiv.swap a b) (ha : a ∈ (e : Sym2 V)) :
+      ∃ y, Hᶜ.Adj b y ∧ ¬ Hᶜ.Adj a y ∧ (e : Sym2 V) = s(a, y) := by
+    obtain ⟨y, hy⟩ := Sym2.mem_iff_exists.mp ha
+    rw [hy, mem_edgeSet] at hH
+    rw [hs, hy, Sym2.map_mk, mem_edgeSet, Equiv.swap_apply_left] at hnot
+    have hyb : y ≠ b := by
+      rintro rfl; rw [Equiv.swap_apply_right] at hnot; exact hnot hH.symm
+    rw [Equiv.swap_apply_of_ne_of_ne hH.ne' hyb] at hnot
+    exact ⟨y, (compl_adj _ _ _).mpr ⟨hyb.symm, hnot⟩,
+      fun h => ((compl_adj _ _ _).mp h).2 hH, hy⟩
+  by_cases hu : u ∈ (e : Sym2 V)
+  · exact .inr (key rfl hu)
+  by_cases hv : v ∈ (e : Sym2 V)
+  · exact .inl (key (Equiv.swap_comm u v) hv)
+  have hfix : (e : Sym2 V).map (Equiv.swap u v) = (e : Sym2 V).map id :=
+    Sym2.map_congr fun x hx => Equiv.swap_apply_of_ne_of_ne (fun h => hu (h ▸ hx))
+      (fun h => hv (h ▸ hx))
+  rw [hfix, Sym2.map_id] at hnot
+  exact absurd hH hnot
 
 private lemma card_swapSlots_le (J : SimpleGraph V) [DecidableRel J.Adj] {u v : V} {D : ℕ}
     (hu : #(J.neighborFinset u) ≤ D) (hv : #(J.neighborFinset v) ≤ D) :
@@ -697,11 +666,8 @@ private lemma card_onceIn_slots_le (H : SimpleGraph V) [DecidableRel H.Adj] {K l
       refine eq_empty_of_forall_notMem fun Γ hΓ => ?_
       obtain ⟨π, hπ, huniq⟩ := (mem_onceIn _).mp hΓ
       refine not_disjoint_swapSlots hπ huniq huv (Finset.disjoint_left.mpr fun e _ he => ?_)
-      have h (y : V) : Hᶜ.Adj u y ↔ Hᶜ.Adj v y := by
-        rw [← mem_neighborFinset, htwin, mem_neighborFinset]
-      rcases mem_swapSlots.mp he with ⟨y, h1, h2, _⟩ | ⟨y, h1, h2, _⟩
-      · exact h2 ((h y).mp h1)
-      · exact h2 ((h y).mpr h1)
+      simp only [mem_swapSlots, ← mem_neighborFinset, htwin] at he
+      rcases he with ⟨y, hy, hn, _⟩ | ⟨y, hy, hn, _⟩ <;> exact hn hy
     rw [h0, card_empty, Nat.cast_zero]
     positivity
   obtain ⟨A₁, hA₁, hcard₁⟩ := exists_subset_card_eq (s := A) (n := l) (by omega)
@@ -810,9 +776,8 @@ private lemma eventually_sparse_le (D : ℕ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ 
   have hρ1 : ρ < 1 := sub_lt_self _ (by positivity)
   -- take `l = L ^ 2`, where `L` is the binary logarithm of `n`, rounded down
   have h1 : Tendsto (fun L : ℕ => (2 * (D + 1) ^ 2 * (D.factorial * 2 ^ D) : ℝ) *
-      ((L : ℝ) ^ (2 * D) * (1 / 2) ^ L)) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_const_mul_const_pow_of_abs_lt_one (2 * D)
-      (r := (1 / 2 : ℝ)) (by norm_num [abs_of_pos])).const_mul _
+      ((L : ℝ) ^ (2 * D) / 2 ^ L)) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_const_div_const_pow_of_one_lt (2 * D) one_lt_two).const_mul _
   have h2 : Tendsto (fun L : ℕ => (2 : ℝ) ^ (4 * (D + 1)) * ρ ^ L) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρ1).const_mul _
   have h3 : Tendsto (fun L : ℕ => (1 / 2 : ℝ) ^ L) atTop (𝓝 0) :=
@@ -830,15 +795,9 @@ private lemma eventually_sparse_le (D : ℕ) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ 
     (Nat.lt_pow_succ_log_self (by norm_num) n).le.trans (Nat.pow_le_pow_right two_pos (by omega))
   refine ⟨L ^ 2, Nat.one_le_pow _ _ hL, ?_, ?_⟩
   · refine lt_of_lt_of_le ?_ hlow
-    have h4 : (2 * (D + 1) ^ 2 * (D.factorial * 2 ^ D) : ℝ) * (L : ℝ) ^ (2 * D) < 2 ^ L := by
-      have hmul : (1 / 2 : ℝ) ^ L * 2 ^ L = 1 := by rw [← mul_pow]; norm_num
-      calc _ = (2 * (D + 1) ^ 2 * (D.factorial * 2 ^ D) : ℝ) *
-          ((L : ℝ) ^ (2 * D) * (1 / 2) ^ L) * 2 ^ L := by
-            rw [mul_assoc _ _ ((2 : ℝ) ^ L), mul_assoc _ _ ((2 : ℝ) ^ L), hmul, mul_one]
-        _ < 1 * 2 ^ L := mul_lt_mul_of_pos_right h1 (by positivity)
-        _ = _ := one_mul _
-    have h5 : 2 * (D + 1) ^ 2 * (D.factorial * 2 ^ D) * L ^ (2 * D) < 2 ^ L := by exact_mod_cast h4
-    refine lt_of_le_of_lt ?_ h5
+    rw [← mul_div_assoc, div_lt_one (by positivity)] at h1
+    have h4 : 2 * (D + 1) ^ 2 * (D.factorial * 2 ^ D) * L ^ (2 * D) < 2 ^ L := by exact_mod_cast h1
+    refine lt_of_le_of_lt ?_ h4
     calc 2 * (D + 1) ^ 2 * (D.factorial * (2 * L ^ 2 - 1) ^ D)
         ≤ 2 * (D + 1) ^ 2 * (D.factorial * (2 * L ^ 2) ^ D) := by gcongr; omega
       _ = _ := by rw [mul_pow, ← pow_mul]; ring
