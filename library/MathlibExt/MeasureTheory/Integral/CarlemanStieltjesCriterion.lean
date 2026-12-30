@@ -945,15 +945,6 @@ private lemma carleman_eq_dirac_zero_of_moment_eq_zero
     _ = σ.map (fun _ : ℝ => 0) := Measure.map_congr hae
     _ = Measure.dirac 0 := by simp [Measure.map_const]
 
-private lemma carleman_memLp_id_nat {σ : Measure ℝ} (n : ℕ)
-    (h : Integrable (fun x : ℝ => |x| ^ n) σ) : MemLp id n σ := by
-  by_cases hn : n = 0
-  · subst n
-    simpa only [Nat.cast_zero] using
-      (memLp_zero_iff_aestronglyMeasurable.mpr (by fun_prop : AEStronglyMeasurable id σ))
-  apply (integrable_norm_rpow_iff (f := id) (by fun_prop) (by exact_mod_cast hn) (by simp)).mp
-  simpa only [id_eq, Real.norm_eq_abs, ENNReal.toReal_natCast, Real.rpow_natCast] using h
-
 private lemma carleman_memLp_sqrt_map (σ : Measure ℝ) [IsProbabilityMeasure σ]
     (hs : σ (Iio 0) = 0)
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (n : ℕ) :
@@ -1006,44 +997,6 @@ private lemma carleman_map_sq_symmetrization (σ : Measure ℝ) (hs : σ (Iio 0)
     simp only [Function.comp_apply, id_eq]
     rw [show (-Real.sqrt x) ^ 2 = (Real.sqrt x) ^ 2 by ring, Real.sq_sqrt hx]
   rw [Measure.map_congr hpos, Measure.map_congr hneg, Measure.map_id]
-
-private lemma carleman_add_self_injective {σ τ : Measure ℝ} (h : σ + σ = τ + τ) : σ = τ := by
-  ext s hs
-  have heq : σ s + σ s = τ s + τ s := by
-    simpa only [add_apply] using congrArg (fun ρ : Measure ℝ => ρ s) h
-  apply le_antisymm
-  · apply le_of_not_gt
-    intro hlt
-    have := ENNReal.add_lt_add hlt hlt
-    rw [← heq] at this
-    exact (lt_irrefl _ this)
-  · apply le_of_not_gt
-    intro hlt
-    have := ENNReal.add_lt_add hlt hlt
-    rw [heq] at this
-    exact (lt_irrefl _ this)
-
-private lemma carleman_memLp_symmetrization (σ : Measure ℝ) [IsProbabilityMeasure σ]
-    (hs : σ (Iio 0) = 0)
-    (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (n : ℕ) :
-    MemLp id n (carlemanSymmetrization σ) := by
-  let _ : IsFiniteMeasure (carlemanSymmetrization σ) := by
-    unfold carlemanSymmetrization
-    infer_instance
-  have hp := (carleman_memLp_sqrt_map σ hs hint n).integrable_norm_pow'
-  have hn := (carleman_memLp_neg_sqrt_map σ hs hint n).integrable_norm_pow'
-  apply carleman_memLp_id_nat n
-  exact hp.add_measure hn
-
-private lemma carleman_integrable_abs_pow_symmetrization
-    (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
-    (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (n : ℕ) :
-    Integrable (fun x : ℝ => |x| ^ n) (carlemanSymmetrization σ) := by
-  let _ : IsFiniteMeasure (carlemanSymmetrization σ) := by
-    unfold carlemanSymmetrization
-    infer_instance
-  simpa only [id_eq, Real.norm_eq_abs] using
-    (carleman_memLp_symmetrization σ hs hint n).integrable_norm_pow'
 
 private lemma carleman_integrable_pow_of_memLp {ρ : Measure ℝ} [IsFiniteMeasure ρ] (n : ℕ)
     (h : MemLp id n ρ) : Integrable (fun x : ℝ => x ^ n) ρ := by
@@ -1111,8 +1064,12 @@ private lemma carleman_integral_abs_pow_add_symmetrizations
       ProbabilityTheory.moment id k σ) (k : ℕ) :
     ∫ x, |x| ^ (2 * k) ∂(carlemanSymmetrization σ + carlemanSymmetrization τ) =
       4 * ProbabilityTheory.moment id k σ := by
-  rw [integral_add_measure (carleman_integrable_abs_pow_symmetrization σ hs his (2 * k))
-    (carleman_integrable_abs_pow_symmetrization τ ht hit (2 * k)),
+  rw [integral_add_measure (μ := carlemanSymmetrization σ) (ν := carlemanSymmetrization τ)
+      (f := fun x : ℝ => |x| ^ (2 * k))
+      ((carleman_memLp_sqrt_map σ hs his _).integrable_norm_pow'.add_measure
+        (carleman_memLp_neg_sqrt_map σ hs his _).integrable_norm_pow')
+      ((carleman_memLp_sqrt_map τ ht hit _).integrable_norm_pow'.add_measure
+        (carleman_memLp_neg_sqrt_map τ ht hit _).integrable_norm_pow'),
     carleman_integral_abs_pow_symmetrization_even σ hs his,
     carleman_integral_abs_pow_symmetrization_even τ ht hit]
   by_cases hk : k = 0
@@ -1311,18 +1268,12 @@ private theorem carleman_measure_eq
   let _ : IsFiniteMeasure ξ := by
     dsimp only [ξ]
     infer_instance
-  have hρLp (n : ℕ) : MemLp id n ρ := by
-    change MemLp id n (carlemanSymmetrization σ)
-    exact carleman_memLp_symmetrization σ hs his n
-  have hυLp (n : ℕ) : MemLp id n υ := by
-    change MemLp id n (carlemanSymmetrization τ)
-    exact carleman_memLp_symmetrization τ ht hit n
-  have hρint (n : ℕ) : Integrable (fun x : ℝ => |x| ^ n) ρ := by
-    change Integrable (fun x : ℝ => |x| ^ n) (carlemanSymmetrization σ)
-    exact carleman_integrable_abs_pow_symmetrization σ hs his n
-  have hυint (n : ℕ) : Integrable (fun x : ℝ => |x| ^ n) υ := by
-    change Integrable (fun x : ℝ => |x| ^ n) (carlemanSymmetrization τ)
-    exact carleman_integrable_abs_pow_symmetrization τ ht hit n
+  have hρLp (n : ℕ) : MemLp id n ρ :=
+    (carleman_memLp_sqrt_map σ hs his n).add_measure (carleman_memLp_neg_sqrt_map σ hs his n)
+  have hυLp (n : ℕ) : MemLp id n υ :=
+    (carleman_memLp_sqrt_map τ ht hit n).add_measure (carleman_memLp_neg_sqrt_map τ ht hit n)
+  have hρint (n : ℕ) : Integrable (fun x : ℝ => |x| ^ n) ρ := (hρLp n).integrable_norm_pow'
+  have hυint (n : ℕ) : Integrable (fun x : ℝ => |x| ^ n) υ := (hυLp n).integrable_norm_pow'
   have hξint (n : ℕ) : Integrable (fun x : ℝ => |x| ^ n) ξ := by
     change Integrable (fun x : ℝ => |x| ^ n) (ρ + υ)
     exact (hρint n).add_measure (hυint n)
@@ -1400,7 +1351,9 @@ private theorem carleman_measure_eq
   change (carlemanSymmetrization σ).map (fun x : ℝ => x ^ 2) =
     (carlemanSymmetrization τ).map (fun x : ℝ => x ^ 2) at hmaps
   rw [carleman_map_sq_symmetrization σ hs, carleman_map_sq_symmetrization τ ht] at hmaps
-  exact (carleman_add_self_injective hmaps).symm
+  ext s
+  apply (ENNReal.mul_right_inj two_ne_zero (by simp)).mp
+  simpa only [two_mul, add_apply] using congrArg (fun μ : Measure ℝ => μ s) hmaps.symm
 
 /-- **Stieltjes moment determinacy.** A measure $\mu$ on $\mathbb{R}$ is Stieltjes moment
 determinate when every probability measure $\nu$ on $\mathbb{R}$ such that $\nu((-\infty, 0)) = 0$,
