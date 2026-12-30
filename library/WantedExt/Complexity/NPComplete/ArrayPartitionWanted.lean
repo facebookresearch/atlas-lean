@@ -21,6 +21,7 @@ MINIMUM ARRAY PARTITION.
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.ArrayPartitionSatDecPolyManyOneRedArrayPartition
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -61,14 +62,5 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 (`Cslib.CookLevin.satDec`). `arrayPartition_mem_NP` is proved in
 `CSLibExt.Complexity.NPComplete.ArrayPartitionMemNP`.
 -/
-
-/-- **SAT reduces to ARRAY PARTITION.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Grigni and Manne (1996), Theorem 2; Crescenzi and Kann,
-MINIMUM ARRAY PARTITION. -/
-public theorem_wanted satDec_polyManyOneRed_arrayPartition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec arrayPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ArrayPartition
