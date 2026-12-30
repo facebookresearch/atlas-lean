@@ -16,9 +16,7 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 /-!
 # PARTITION INTO CLIQUES on planar cubic graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesCubicPlanarWanted` use, moved here so that
-their proofs can import them.
+The NP membership proof and the reduction from SAT use these definitions.
 
 INSTANCE: a planar cubic graph `G = (V, E)` (every vertex has degree exactly 3) and a positive
 integer `K ≤ |V|`.
