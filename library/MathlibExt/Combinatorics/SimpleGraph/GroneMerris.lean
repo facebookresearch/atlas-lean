@@ -277,12 +277,12 @@ private lemma exists_common_ne_zero
   obtain ⟨x, hx, hne⟩ := (S ⊓ U).ne_bot_iff.mp hi
   exact ⟨x, hx.1, hx.2, hne⟩
 
-private lemma value_ge_of_subspace
+private lemma value_pos_of_strict_subspace
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {T : E →ₗ[ℝ] E} {n : ℕ} (r : Resolution T n)
     (hn : Module.finrank ℝ E = n) (S : Submodule ℝ E) (i : Fin n) {a : ℝ}
     (hd : i.val < Module.finrank ℝ S)
-    (hS : ∀ x ∈ S, a * ‖x‖ ^ 2 ≤ quad T x) : a ≤ r.value i := by
+    (hS : ∀ x ∈ S, x ≠ 0 → a * ‖x‖ ^ 2 < quad T x) : a < r.value i := by
   let s : Finset (Fin n) := univ.filter fun j => i.val ≤ j.val
   have hc : s.card = n - i.val := by
     have hs : s = (univ.filter fun j : Fin n => j.val < i.val)ᶜ := by
@@ -295,8 +295,20 @@ private lemma value_ge_of_subspace
     omega)
   have hu := quad_le_on_basisSpan r (s := s) (a := r.value i)
     (fun j hj => r.decreasing ((mem_filter.mp hj).2)) hxU
-  have hh := le_trans (hS x hxS) hu
-  exact (mul_le_mul_iff_left₀ (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx0))).mp hh
+  have hh := lt_of_lt_of_le (hS x hxS hx0) hu
+  exact (mul_lt_mul_iff_left₀ (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx0))).mp hh
+
+private lemma value_ge_of_subspace
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {T : E →ₗ[ℝ] E} {n : ℕ} (r : Resolution T n)
+    (hn : Module.finrank ℝ E = n) (S : Submodule ℝ E) (i : Fin n) {a : ℝ}
+    (hd : i.val < Module.finrank ℝ S)
+    (hS : ∀ x ∈ S, a * ‖x‖ ^ 2 ≤ quad T x) : a ≤ r.value i := by
+  refine le_of_not_gt fun h => lt_irrefl (r.value i) ?_
+  apply value_pos_of_strict_subspace r hn S i hd
+  intro x hx hx0
+  have hpos := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx0)
+  exact (mul_lt_mul_of_pos_right h hpos).trans_le (hS x hx)
 
 private lemma value_le_of_subspace
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -328,27 +340,6 @@ private lemma value_mono {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
     apply le_trans (quad_ge_on_basisSpan r ?_ hx) (h x)
     intro j hj
     exact r.decreasing (Nat.le_of_lt_succ (mem_filter.mp hj).2)
-
-private lemma value_pos_of_strict_subspace
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    {T : E →ₗ[ℝ] E} {n : ℕ} (r : Resolution T n)
-    (hn : Module.finrank ℝ E = n) (S : Submodule ℝ E) (i : Fin n) {a : ℝ}
-    (hd : i.val < Module.finrank ℝ S)
-    (hS : ∀ x ∈ S, x ≠ 0 → a * ‖x‖ ^ 2 < quad T x) : a < r.value i := by
-  let s : Finset (Fin n) := univ.filter fun j => i.val ≤ j.val
-  have hc : s.card = n - i.val := by
-    have hs : s = (univ.filter fun j : Fin n => j.val < i.val)ᶜ := by
-      ext j
-      simp [s, not_lt]
-    rw [hs, card_compl, Fintype.card_fin, Fin.card_filter_val_lt,
-      min_eq_right (Nat.le_of_lt i.isLt)]
-  obtain ⟨x, hxS, hxU, hx0⟩ := exists_common_ne_zero S (basisSpan r.basis s) (by
-    rw [hn, finrank_basisSpan, hc]
-    omega)
-  have hu := quad_le_on_basisSpan r (s := s) (a := r.value i)
-    (fun j hj => r.decreasing ((mem_filter.mp hj).2)) hxU
-  have hh := lt_of_lt_of_le (hS x hxS hx0) hu
-  exact (mul_lt_mul_iff_left₀ (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx0))).mp hh
 
 private lemma resolution_trace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {T : E →ₗ[ℝ] E} {n : ℕ} (r : Resolution T n) :
@@ -388,6 +379,34 @@ private lemma resolution_ext {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
   exact le_antisymm (value_mono r s hn (fun _ => le_rfl) i)
     (value_mono s r hn (fun _ => le_rfl) i)
 
+private lemma exists_resolution_snoc
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    {T : E →ₗ[ℝ] E} {m : ℕ} (hn : Module.finrank ℝ E = m + 1)
+    {z : E} (hz : ‖z‖ = 1) (hTz : T z = 0) (hp : ∀ x, 0 ≤ quad T x)
+    {v : Fin m → E} {f : Fin m → ℝ} (hv : Orthonormal ℝ v) (ho : ∀ i, inner ℝ z (v i) = 0)
+    (hf : Antitone f) (he : ∀ i, T (v i) = f i • v i) :
+    ∃ r : Resolution T (m + 1), ⇑r.basis = Fin.snoc v z ∧ r.value = Fin.snoc f 0 := by
+  have horth : Orthonormal ℝ (Fin.snoc v z : Fin (m + 1) → E) := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last <;>
+      obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
+    · simpa using orthonormal_iff_ite.mp hv i j
+    · simp [real_inner_comm z (v i), ho]
+    · simp [ho, (Fin.castSucc_lt_last j).ne']
+    · simp [hz]
+  have hspan := horth.linearIndependent.span_eq_top_of_card_eq_finrank' (by simp [hn])
+  refine ⟨⟨Fin.snoc f 0, OrthonormalBasis.mk horth hspan.ge, ?_, ?_⟩,
+    OrthonormalBasis.coe_mk horth hspan.ge, rfl⟩
+  · intro i j hij
+    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
+    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
+      · simpa only [Fin.snoc_castSucc] using hf (Fin.castSucc_le_castSucc_iff.mp hij)
+      · simpa [quad, he, inner_smul_right, hv.1] using hp (v i)
+    · rw [le_antisymm j.le_last hij]
+  · intro i
+    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last <;> simp [he, hTz]
+
 private lemma extend_resolution_kernel
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric)
@@ -410,63 +429,14 @@ private lemma extend_resolution_kernel
     rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hx ⊢
     rw [← hT z x, hTz, inner_zero_left]
   let u := Resolution.ofSymmetric (hT.restrict_invariant hi) hs
-  let v : Fin (m + 1) → E := Fin.snoc (fun i : Fin m => (u.basis i : E)) z
-  let f : Fin (m + 1) → ℝ := Fin.snoc u.value 0
-  have hu (i : Fin m) : T (u.basis i : E) = u.value i • (u.basis i : E) := by
-    exact congrArg Subtype.val (u.apply_basis i)
-  have hf0 (i : Fin m) : 0 ≤ u.value i := by
-    have hh := hp (u.basis i : E)
-    have hu1 : ‖(u.basis i : E)‖ = 1 := u.basis.orthonormal.1 i
-    simpa [quad, hu, inner_smul_right, hu1] using hh
-  have horth : Orthonormal ℝ v := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · simpa [v] using (orthonormal_iff_ite.mp u.basis.orthonormal i j)
-      · have hj := (u.basis i).2
-        rw [Submodule.mem_orthogonal_singleton_iff_inner_left] at hj
-        simpa [v] using hj
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · have hj := (u.basis j).2
-        rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hj
-        simpa [v, Fin.ne_of_gt (Fin.castSucc_lt_last j)] using hj
-      · simp [v, hz]
-  have hspan : ⊤ ≤ Submodule.span ℝ (Set.range v) := by
-    apply le_of_eq
-    apply Eq.symm
-    apply Submodule.eq_top_of_finrank_eq
-    rw [finrank_span_eq_card horth.linearIndependent, Fintype.card_fin, hn]
-  let b := OrthonormalBasis.mk horth hspan
-  have hb : ∀ i, b i = v i := fun i => congrFun (OrthonormalBasis.coe_mk horth hspan) i
-  have hf : Antitone f := by
-    intro i j hij
-    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · simpa only [f, Fin.snoc_castSucc] using u.decreasing (by simpa using hij)
-      · simpa only [f, Fin.snoc_last, Fin.snoc_castSucc] using hf0 i
-    · have hj : j = Fin.last m := le_antisymm j.le_last hij
-      subst j
-      exact le_rfl
-  let r : Resolution T (m + 1) :=
-    { value := f
-      basis := b
-      decreasing := hf
-      apply_basis := by
-        intro i
-        rw [hb]
-        obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-        · simpa [v, f] using hu i
-        · simp [v, f, hTz] }
-  refine ⟨r, ?_, ?_, ?_⟩
-  · change b (Fin.last m) = z
-    rw [hb]
-    simp [v]
-  · simp [r, f]
-  · intro i
-    change inner ℝ z (b i.castSucc) = 0
-    rw [hb]
-    simpa [v] using (Submodule.mem_orthogonal_singleton_iff_inner_right.mp (u.basis i).2)
+  have hv : Orthonormal ℝ (fun i => (u.basis i : E)) :=
+    u.basis.orthonormal.comp_linearIsometry S.subtypeₗᵢ
+  have ho (i : Fin m) : inner ℝ z (u.basis i : E) = 0 :=
+    Submodule.mem_orthogonal_singleton_iff_inner_right.mp (u.basis i).2
+  have hu (i : Fin m) : T (u.basis i : E) = u.value i • (u.basis i : E) :=
+    congrArg Subtype.val (u.apply_basis i)
+  obtain ⟨r, hb, hf⟩ := exists_resolution_snoc hn hz hTz hp hv ho u.decreasing hu
+  exact ⟨r, by simp [hb, hf, ho]⟩
 
 private lemma complement_resolution
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -477,54 +447,17 @@ private lemma complement_resolution
     ∃ (r : Resolution T (m + 1)) (s : Resolution U (m + 1)),
       r.value (Fin.last m) = 0 ∧ s.value (Fin.last m) = 0 ∧
       ∀ i : Fin m, s.value i.castSucc = a - r.value i.rev.castSucc := by
-  obtain ⟨r, hrz, hr0, hr⟩ := extend_resolution_kernel hT hz hTz hn hp
-  let v : Fin (m + 1) → E := Fin.snoc (fun i : Fin m => r.basis i.rev.castSucc) z
-  have hv : Orthonormal ℝ v := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · simpa [v] using (orthonormal_iff_ite.mp r.basis.orthonormal i.rev.castSucc j.rev.castSucc)
-      · simp [v, ← hrz]
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · simp [v, ← hrz, Fin.ne_of_gt (Fin.castSucc_lt_last j), Fin.ne_of_gt (Fin.castSucc_lt_last j.rev)]
-      · simp [v, hz]
-  have hspan : ⊤ ≤ Submodule.span ℝ (Set.range v) := by
-    apply le_of_eq
-    apply Eq.symm
-    apply Submodule.eq_top_of_finrank_eq
-    rw [finrank_span_eq_card hv.linearIndependent, Fintype.card_fin, hn]
-  let b := OrthonormalBasis.mk hv hspan
-  have hb : ∀ i, b i = v i := fun i => congrFun (OrthonormalBasis.coe_mk hv hspan) i
+  obtain ⟨r, _, hr0, hr⟩ := extend_resolution_kernel hT hz hTz hn hp
+  have hv : Orthonormal ℝ (fun i : Fin m => r.basis i.rev.castSucc) :=
+    r.basis.orthonormal.comp _ ((Fin.castSucc_injective m).comp Fin.rev_injective)
+  have hf : Antitone (fun i : Fin m => a - r.value i.rev.castSucc) := by
+    intro i j hij
+    exact sub_le_sub_left (r.decreasing (Fin.castSucc_le_castSucc_iff.mpr (Fin.rev_anti hij))) a
   have he (i : Fin m) : U (r.basis i.rev.castSucc) =
       (a - r.value i.rev.castSucc) • r.basis i.rev.castSucc := by
     rw [hcomp _ (hr i.rev), r.apply_basis, sub_smul]
-  have hn0 (i : Fin m) : 0 ≤ a - r.value i.rev.castSucc := by
-    have hh := hq (r.basis i.rev.castSucc)
-    simpa [quad, he, inner_smul_right, r.basis.orthonormal.1] using hh
-  let f : Fin (m + 1) → ℝ := Fin.snoc (fun i : Fin m => a - r.value i.rev.castSucc) 0
-  have hf : Antitone f := by
-    intro i j hij
-    obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-    · obtain ⟨j, rfl⟩ | rfl := j.eq_castSucc_or_eq_last
-      · have hij' : i ≤ j := by simpa using hij
-        simpa only [f, Fin.snoc_castSucc] using
-          sub_le_sub_left (r.decreasing (by simpa using Fin.rev_le_rev.mpr hij')) a
-      · simpa only [f, Fin.snoc_last, Fin.snoc_castSucc] using hn0 i
-    · have hj : j = Fin.last m := le_antisymm j.le_last hij
-      subst j
-      exact le_rfl
-  let s : Resolution U (m + 1) :=
-    { value := f
-      basis := b
-      decreasing := hf
-      apply_basis := by
-        intro i
-        rw [hb]
-        obtain ⟨i, rfl⟩ | rfl := i.eq_castSucc_or_eq_last
-        · simpa [v, f] using he i
-        · simp [v, f, hUz] }
-  exact ⟨r, s, hr0, by simp [s, f], fun i => by simp [s, f]⟩
+  obtain ⟨s, _, hs⟩ := exists_resolution_snoc hn hz hUz hq hv (fun i => hr i.rev) hf he
+  exact ⟨r, s, hr0, by simp [hs]⟩
 
 end Euclidean
 
