@@ -15,6 +15,7 @@ Möbius inversion and the product theorem in algebra form.
 - [Möbius inversion formula](moebius-inversion-iff.md)
 - [Möbius inversion formula, dual form](moebius-inversion-dual-iff.md)
 - [Product theorem for the Möbius function](mu-prod-apply.md)
+- [Möbius values on isomorphic intervals](mobius-values-on-isomorphic-intervals.md)
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
 - [Möbius function of the divisor order](mu-of-divisor-order.md)
 - [Möbius function of the subspace lattice](mu-of-subspace-lattice.md)

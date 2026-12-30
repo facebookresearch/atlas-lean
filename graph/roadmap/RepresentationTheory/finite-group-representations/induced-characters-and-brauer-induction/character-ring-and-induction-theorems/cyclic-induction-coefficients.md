@@ -28,13 +28,16 @@ Both sums count individual subgroups, not conjugacy classes.
 
 ## Proof depends on
 
+- [Cyclic induction as a sum over containing subgroups](cyclic-induction-as-an-upper-sum.md)
+- [Möbius values on isomorphic intervals](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mobius-values-on-isomorphic-intervals.md)
 - [Frobenius formula for induced class functions](../induced-apply.md)
 - [Möbius inversion formula, dual form](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/moebius-inversion-dual-iff.md)
 - [Cyclic groups](../../../../GroupTheory/group-basics/cyclic-groups/README.md), for closure under taking subgroups
 
 ## Expansion
 
-- Invariance of the Möbius function under isomorphisms of intervals.
+Check the comparison of subgroup intervals with cyclic-subgroup intervals and the
+conjugation invariance of the inverted coefficients, including the trivial subgroup.
 
 ## Sources
 
