@@ -13,19 +13,20 @@ Consequently observations on any two **distinct parallel planes**, at all positi
 
 ## Proof depends on
 
-- [Sine and cosine propagators for the free wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/sine-and-cosine-wave-propagators.md)
-- [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Kirchhoff’s formula for the three-dimensional wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/kirchhoff-formula.md)
+- [Finite speed of propagation and domain of dependence for the wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): the difference of two classical solutions with the same data vanishes in every backward cone, so the solution is unique for $t\ge0$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the rescaling $u(x,t)=w(x,ct)/c$ turns the unit-speed solution $w$ into the speed-$c$ one.
+- [Spherical means centred on a plane vanish exactly for odd Schwartz functions](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-means-centred-on-a-plane-vanish-exactly-for-odd-functions.md): applied to the difference of two velocities, about the observation plane.
+- [An isometry preserves the measure of every image](../../../Geometry/euclidean-geometry/area-and-volume/euclidean-hausdorff-measure/measure-of-an-isometric-image.md): an orthogonal change of variables preserves surface measure, so it carries spherical means to spherical means; it moves two parallel planes to $y=0$ and $y=b$ with $b\ne0$.
+- [Schwartz pullback by a linear homeomorphism](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/schwartz-pullback-by-a-linear-homeomorphism.md): the velocity composed with an orthogonal map is Schwartz.
 
 ## Expansion
 
-A good expansion links:
+- Check the setting against Victor Ivrii, *Partial Differential Equations*, §§9.1.1–9.1.2, (9.1.4)–(9.1.8), printed pp. 281–282.
 
-- a page for the uniqueness of classical solutions of the wave Cauchy problem, by finite propagation speed;
-- a page for the Fourier form of spherical means, $\frac1{4\pi}\int_{S^2}e^{i\rho\omega\cdot\zeta}\,d\sigma(\omega)=\sin(\rho|\zeta|)/(\rho|\zeta|)$;
-- a page for the uniqueness theorem for the Fourier transform on $L^1$;
-- a page showing that a Schwartz function has vanishing spherical means at all centres on a plane and all radii exactly when it is odd about that plane;
-- [Wave propagators as spherical means in three dimensions](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/wave-propagators-as-spherical-means-in-three-dimensions.md).
+## Related topics
+
+- [Wave propagators as spherical means in three dimensions](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/wave-propagators-as-spherical-means-in-three-dimensions.md): the same spherical-mean form of the solution, as an identity in $L^2(\mathbb R^3)$.
 
 ## Sources
 
