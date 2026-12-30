@@ -8,15 +8,21 @@ None.
 
 ## Proof depends on
 
-None.
+- A function on $\Omega\times\mathbb N$ that is measurable in $\omega$ for each $n$ is jointly measurable (Mathlib, `measurable_from_prod_countable_left`), and pairing measurable maps is measurable (Mathlib, `Measurable.prodMk`); this gives the $\mathcal G$-measurability of $\xi_\tau$ for a $\mathcal G$-measurable index $\tau$.
+- The lower limit of a sequence of measurable functions with values in $[-\infty,\infty]$ is measurable (Mathlib, `Measurable.liminf`), and so is its real part $\eta\mapsto\eta.\mathrm{toReal}$, which agrees with $\eta$ where $\eta$ is finite (Mathlib, `measurable_ereal_toReal`). In the other direction, a measurable real function stays measurable when viewed in $[-\infty,\infty]$ (Mathlib, `Measurable.coe_real_ereal`), for the finite branch of $\zeta_n$ and for the real norms $|\xi_m|$ before their extended-real lower limit is taken.
+- [Infima of sequences of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-inf.md): countable infima of measurable functions are measurable.
+- [Suprema of sequences of measurable functions are measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/i-sup.md): countable suprema of measurable functions are measurable.
+- [Strict comparison of measurable maps](../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/small-ball-derivatives-of-radon-measures/measurable-strict-comparison.md): the set where one measurable function is below another is measurable; likewise for $\le$ (Mathlib, `measurableSet_le`).
+- The least index satisfying a measurable condition that has a witness at every point is measurable (Mathlib, `measurable_find`); the condition used has both branches, the good-index test on $\Omega_0$ and only $n>\tau_{k-1}$ off $\Omega_0$.
+- If $b>\liminf u$ then $u_n<b$ for infinitely many $n$, and if $b<\liminf u$ then $u_n>b$ for all large $n$ (Mathlib, `Filter.frequently_lt_of_liminf_lt`, `Filter.eventually_lt_of_lt_liminf`); a lower bound for all terms bounds the lower limit below, and a bound for infinitely many terms bounds it above (Mathlib, `Filter.le_liminf_of_le`, `Filter.liminf_le_of_frequently_le'`).
+- A strictly increasing map of $\mathbb N$ tends to infinity, so a subsequence of a convergent sequence converges to the same limit (Mathlib, `StrictMono.tendsto_atTop`).
+- $1/k\to0$ (Mathlib, `tendsto_one_div_atTop_nhds_zero_nat`).
+- Convergence and measurability of vectors in $\mathbb R^d$ are coordinatewise (Mathlib, `tendsto_pi_nhds`, `measurable_pi_iff`); the coordinate maps and the norm are measurable (Mathlib, `measurable_pi_apply`, `measurable_norm`), and $|x_i|\le|x|$ (Mathlib, `PiLp.norm_apply_le`).
+- [Pasting two measurable maps on a measurable set](../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/small-ball-derivatives-of-radon-measures/measurable-piecewise-function.md): pasting two measurable maps along a measurable set gives a measurable map (Mathlib, `Measurable.piecewise`).
 
 ## Expansion
 
-A good expansion states:
-
-- a random index that is $\mathcal G$-measurable gives a $\mathcal G$-measurable vector $\xi_\tau$;
-- for $d=1$, the lower limit along the indices with $|\xi_n|\le1+\liminf_m|\xi_m|$ is $\mathcal G$-measurable, finite, and the limit of a random subsequence;
-- the case of $d$ coordinates, one after the other, along random subsequences of random subsequences.
+- Check the statement against Y. M. Kabanov and C. Stricker, *A teachers' note on no-arbitrage criteria* (2001), Lemma 2.
 
 ## Related results
 
