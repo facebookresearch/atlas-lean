@@ -44,14 +44,24 @@ Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.4, before Example 6.2.3)][lebl2026d
     (s : {z : ℂ // L.val.eval₂ (algebraMap ℝ ℂ) z ≠ 0}) : ℂ :=
   (L.val.eval₂ (algebraMap ℝ ℂ) s.val)⁻¹
 
--- Solving the transformed equation does not require a nonzero input transform. This is
--- `eq_inv_mul_iff_mul_eq₀` for the nonzero value `P(s)`.
+/-- **The output transform is the transfer function times the input transform.** Let $P$ be a real
+polynomial of positive degree, let $s \in \mathbb{C}$ with $P(s) \ne 0$, and let
+$Y, G \in \mathbb{C}$ satisfy $P(s) Y = G$. Then $Y = H(s) G$, where $H(s) = 1/P(s)$ is the
+transfer function. The value $G$ may be zero.
+
+This is `eq_inv_mul_iff_mul_eq₀` for the nonzero value $P(s)$.
+
+Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.4, before Example 6.2.3)][lebl2026diffyqs]. -/
 theorem output_eq_transfer_mul {Y G : ℂ} (s : {z : ℂ // L.val.eval₂ (algebraMap ℝ ℂ) z ≠ 0})
     (h : L.val.eval₂ (algebraMap ℝ ℂ) s.val * Y = G) : Y = L.transferFunction s * G :=
   (eq_inv_mul_iff_mul_eq₀ s.prop).2 h
 
--- Dividing by the input transform is valid only if it is nonzero. This is a corollary of
--- `output_eq_transfer_mul` and `mul_div_cancel_right₀`.
+/-- **The transfer function as the ratio of output to input.** Let $P$ be a real polynomial of
+positive degree, let $s \in \mathbb{C}$ with $P(s) \ne 0$, and let $Y, G \in \mathbb{C}$ satisfy
+$P(s) Y = G$ and $G \ne 0$. Then the transfer function $H(s) = 1/P(s)$ equals $Y/G$. The condition
+$G \ne 0$ is needed for the quotient.
+
+Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.4, before Example 6.2.3)][lebl2026diffyqs]. -/
 theorem transfer_eq_output_div_input {Y G : ℂ}
     (s : {z : ℂ // L.val.eval₂ (algebraMap ℝ ℂ) z ≠ 0})
     (h : L.val.eval₂ (algebraMap ℝ ℂ) s.val * Y = G) (hG : G ≠ 0) :
@@ -74,8 +84,21 @@ private theorem hasLaplace_sum {ι : Type*} (u : Finset ι) (f : ι → ℝ → 
     rw [hj.2, hu.2, hf, ← Finset.sum_insert hju] at hadd
     exact hadd
 
--- The transformed equation follows from the derivative rule on any half-plane supplied by
--- a common exponential bound. The analytic hypotheses are sufficient, not part of `H`'s domain.
+/-- **The transformed equation with zero initial data.** Let $P(x) = \sum_{j=0}^{m} p_j x^j$ be a
+real polynomial of degree $m \ge 1$. Let $y_0, \dots, y_m : \mathbb{R} \to \mathbb{C}$ be
+continuous on $[0, \infty)$, and for $j < m$ let $y_{j+1}$ be the derivative of $y_j$ on
+$[0, \infty)$, one-sided at $0$, and $y_j(0) = 0$. Let $g : \mathbb{R} \to \mathbb{C}$ satisfy
+$\sum_{j=0}^{m} p_j y_j(t) = g(t)$ for all $t \ge 0$. Suppose that for some real $a$ and some
+$M \ge 0$ one has $|y_j(t)| \le M e^{at}$ for all $j \le m$ and $t \ge 0$. Then for every
+$s \in \mathbb{C}$ with $\operatorname{Re} s > a$ the Laplace transforms of $y_0$ and $g$ converge
+at $s$, and $\mathcal{L}g(s) = P(s) \, \mathcal{L}y_0(s)$.
+
+The exponential bound is a sufficient condition for convergence. It is not part of the domain
+$P(s) \ne 0$ of the transfer function, and here $P(s)$ may be zero.
+
+Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.1, Table 6.2, and §6.2.4)][lebl2026diffyqs], for the
+transforms of derivatives and the transformed equation. The statement for every order under these
+hypotheses is derived here. -/
 theorem transformedEquation_of_zeroInitial (y : ℕ → ℝ → ℂ) (g : ℝ → ℂ)
     (hderiv : ∀ j < L.val.natDegree, ∀ t ∈ Ici (0 : ℝ),
       HasDerivWithinAt (y j) (y (j + 1) t) (Ici 0) t)
@@ -123,8 +146,12 @@ theorem transformedEquation_of_zeroInitial (y : ℕ → ℝ → ℂ) (g : ℝ �
   rw [← integral_congr_ae heq]
   exact hsum.2.trans (by rw [Polynomial.eval₂_eq_sum_range, Finset.sum_mul]; rfl)
 
--- At a non-pole the output has the transfer-times-input transform whenever the two transforms
--- converge and satisfy the transformed equation.
+/-- **The Laplace transform of the output.** Let $P$ be a real polynomial of positive degree and let
+$s \in \mathbb{C}$ with $P(s) \ne 0$. Let $g, y : \mathbb{R} \to \mathbb{C}$ have Laplace
+transforms that converge at $s$ and satisfy $\mathcal{L}g(s) = P(s) \, \mathcal{L}y(s)$. Then
+$\mathcal{L}y(s) = H(s) \, \mathcal{L}g(s)$, where $H(s) = 1/P(s)$ is the transfer function.
+
+Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.4, before Example 6.2.3)][lebl2026diffyqs]. -/
 theorem hasLaplace_output_of_transformedEquation {g y : ℝ → ℂ}
     (s : {z : ℂ // L.val.eval₂ (algebraMap ℝ ℂ) z ≠ 0})
     (hy : LaplaceConvergent y s.val)
