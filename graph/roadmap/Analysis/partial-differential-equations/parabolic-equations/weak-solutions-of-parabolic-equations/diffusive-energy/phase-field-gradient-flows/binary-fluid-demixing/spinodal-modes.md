@@ -30,11 +30,12 @@ $$
 
 ## Proof depends on
 
+- [A pressure shift decouples the linearised equations of Model H at rest](pressure-shift-in-the-linearised-model.md)
 - [Differentiation of the complex exponential](../../../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Expansion
 
-Compute the first variation in each model, account for the gradient force by a pressure shift and optimise the composition growth rate over wave-number magnitudes.
+Check the wave-number convention against the source. Separate the plane-wave substitution in the linear composition equation from the maximisation over $q\ge 0$, keeping the magnitude distinct from its square.
 
 ## Sources
 

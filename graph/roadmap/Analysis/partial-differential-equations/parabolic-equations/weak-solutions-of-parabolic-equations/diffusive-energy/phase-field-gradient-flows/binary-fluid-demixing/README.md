@@ -4,6 +4,7 @@ How does a mixture go from small composition fluctuations to droplets or to two 
 
 - [Thermal fluctuations and momentum feedback in Model H](model-h.md)
 - [Coexistence, width and tension of a planar interface](planar-interface.md)
+- [A pressure shift decouples the linearised equations of Model H at rest](pressure-shift-in-the-linearised-model.md)
 - [Spinodal growth and the fastest composition mode](spinodal-modes.md)
 - [From Laplace pressure to Ostwald ripening](ostwald-ripening.md)
 - [Measuring bicontinuous coarsening](bicontinuous-coarsening.md)
