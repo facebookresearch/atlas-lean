@@ -23,14 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarWanted
+public import CSLibExt.Complexity.NPComplete.MonopolarityC4ToC8FreePlanarSubcubicDefs
 
 @[expose] public section
 
@@ -54,7 +47,7 @@ Monopolarity as NP-complete with the 2014 paper as reference. Triangles are allo
 
 The graph is given by a simple edge list on `Fin n` (`Cslib.Complexity.Karp.edgeGraph`).
 Monopolarity is `PartitionIntoCliquesMonopolar.IsMonopolar` from
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarWanted`: a set `A` with
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs`: a set `A` with
 `G.IsIndepSet A` whose complement induces a cluster graph
 (`ClusterDeletion.IsClusterGraph`: every connected component complete). The class goes in
 well-formedness: planarity is the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a
@@ -66,45 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in `MonopolarityC4ToC8FreePlanarSubcubicMemNP`.
+The remaining statement is a polynomial-time many-one reduction from SAT.
 -/
-
-/-- An instance: the vertex count `n` (vertices `0, …, n - 1`) and the edge list. -/
-abbrev MonopolarityInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MonopolarityInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-open Classical in
-/-- Well-formedness of an instance: a simple edge list on `Fin n` (no duplicate edges in either
-orientation, no self-loops, endpoints in range) whose graph is planar, has no vertex of degree
-exceeding `3`, and has no induced cycle of length `4` to `8`. -/
-def WellFormed (i : MonopolarityInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsPlanar ∧ (∀ v, (Graph i).degree v ≤ 3) ∧
-    ∀ k, 4 ≤ k → k ≤ 8 → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)
-
-/-- The graph is monopolar: a stable set whose complement induces a disjoint union of cliques. -/
-def MonopolarityFeasible (i : MonopolarityInstance) : Prop :=
-  PartitionIntoCliquesMonopolar.IsMonopolar (Graph i)
-
-open Classical in
-/-- MONOPOLARITY on `(C₄, …, C₈)`-free planar graphs of maximum degree 3 as a decision problem
-over bitstrings. -/
-noncomputable def monopolarityC4ToC8FreePlanarSubcubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MonopolarityInstance) x with
-  | some i => decide (WellFormed i ∧ MonopolarityFeasible i)
-  | none => false
-
-/-- **MONOPOLARITY on (C₄, …, C₈)-free planar graphs of maximum degree 3 belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted monopolarityC4ToC8FreePlanarSubcubic_mem_NP :
-    monopolarityC4ToC8FreePlanarSubcubicDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MONOPOLARITY on (C₄, …, C₈)-free planar graphs of maximum degree 3.** The
 reduction is polynomial-time and preserves the decision on every bit string.
