@@ -23,14 +23,11 @@ Surjectivity of $\rho_{U_1,U_2}$ is the statement that every $G\in\mathcal{O}(U_
 ## Proof depends on
 
 - [Sato hyperfunctions on an open subset of the real line](sato-hyperfunction-on-interval.md)
-- [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md)
-- [The `∂̄`-equation on a disc](../../complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/exists-cont-diff-bar-deriv-eq-on-ball.md)
-- [Runge's theorem](../../approximation-theory/runge.md)
-- [Cauchy–Riemann criterion for complex differentiability](../../complex-analysis/several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md)
+- [The additive Cousin problem on an open subset of the plane](../../complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/additive-cousin-problem-on-a-plane-open-set.md), for surjectivity, with the cover $\{U_1,U_2\setminus I\}$ of $U_2$; the set $U_2\setminus I$ is open, because $I=U_2\cap\mathbb R$ is closed in $U_2$
 
 ## Expansion
 
-Attach two prerequisites. First, locally finite smooth partitions of unity subordinate to an arbitrary open cover of an open subset of $\mathbb{C}$, here the two-set cover $\{U_1,U_2\setminus I\}$ of $U_2$; the linked page gives only finite partitions summing to $1$ on a compact set. Second, the solvability of $\partial u/\partial\bar z=f$ with $u\in C^\infty(\Omega)$ for every $f\in C^\infty(\Omega)$ on an arbitrary open set $\Omega\subseteq\mathbb{C}$ (Hörmander, *An Introduction to Complex Analysis in Several Variables*, §1.4), obtained from the disc case, Runge approximation and an exhaustion of $\Omega$ by compact sets. With a partition $\varphi_1+\varphi_2=1$ on $U_2$, $\operatorname{supp}\varphi_1\subseteq U_1$ and $\operatorname{supp}\varphi_2\subseteq U_2\setminus I$, the Cousin problem above is solved by $G_2=\varphi_1G-u$ and $H_1=-\varphi_2G-u$, each extended by $0$, where $\partial u/\partial\bar z=G\,\partial\varphi_1/\partial\bar z$ on $U_2$.
+The two prerequisites, locally finite smooth partitions of unity and the solvability of $\partial u/\partial\bar z=f$ on arbitrary open subsets of $\mathbb C$, are used on the page on the [additive Cousin problem](../../complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/additive-cousin-problem-on-a-plane-open-set.md). It remains to compare the statement with §9.1 of *The Analysis of Linear Partial Differential Operators I*, cited below.
 
 ## Sources
 

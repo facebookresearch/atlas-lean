@@ -22,6 +22,7 @@
 
 ## Solving the `∂̄`-equation
 
+- [The additive Cousin problem on an open subset of the plane](additive-cousin-problem-on-a-plane-open-set.md)
 - [The Cauchy–Green transform solves the `∂̄`-equation](bar-deriv-cauchy-green-transform.md)
 - [Differentiable At cauchy Green Transform](differentiable-at-cauchy-green-transform.md)
 - [Differentiable On cauchy Green Transform compl tsupport](differentiable-on-cauchy-green-transform.md)
