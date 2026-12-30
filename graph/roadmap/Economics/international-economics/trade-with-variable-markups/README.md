@@ -11,6 +11,7 @@ The demand system covers additively separable utility, QMOR expenditure function
 - [Monopolistic competition trade model with variable markups and a choke price](variable-markup-trade-model.md)
 - [Aggregate trade flows, profits and entry with variable markups](aggregate-trade-flows-profits-and-entry.md)
 - [The average markup elasticity is common to all country pairs](common-average-markup-elasticity.md)
+- [A uniform margin above a changing productivity cutoff](a-uniform-margin-above-a-changing-productivity-cutoff.md)
 - [Price response at fixed productivity above the cutoff](price-response-at-fixed-productivity.md)
 - [First-order change in expenditure with variable markups](first-order-change-in-expenditure.md)
 - [The aggregate demand shifter with variable markups](aggregate-demand-shifter.md)

@@ -31,10 +31,11 @@ This statement concerns a firm strictly above the cutoff. It gives no derivative
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md) for the strict cutoff inequality near zero.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) for the logarithm of the positive price.
 - The reciprocal rule at a nonzero real value (`HasDerivAt.inv`).
+- [A uniform margin above a changing productivity cutoff](a-uniform-margin-above-a-changing-productivity-cutoff.md) with $z_*=z$ keeps the argument of $\mu$ in its open domain.
 
 ## Expansion
 
-Persistence of the strict cutoff inequality $z>s(t)$ on a neighborhood of $t=0$.
+Check the cutoff convention in the pricing rule. Use the strict margin for the fixed productivity before composing with the markup. Differentiate $v(t)=z/s(t)$ with $z$ constant, then take the logarithmic derivative of the positive price on that neighbourhood.
 
 ## Sources
 
