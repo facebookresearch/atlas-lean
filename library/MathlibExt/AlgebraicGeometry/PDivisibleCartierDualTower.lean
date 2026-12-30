@@ -45,17 +45,30 @@ open scoped _root_.CategoryTheory.MonObj
 variable (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
   (G : PDivisibleGroup (Spec (.of R)) p)
 
+/-- For a prime `p`, a commutative ring `R`, a `p`-divisible group over `Spec R` and natural numbers
+`d` and `n`, the division map from level `d + n` to level `n` is the division map that is part of
+the data of the group. -/
+private theorem divisionBetweenAdd (d n : ℕ) :
+    divisionBetween (G := G) n (d + n) (Nat.le_add_left n d) = G.divide d n := by
+  suffices ∀ (k : ℕ) (e : d + n = k + n),
+      G.levels.map (homOfLE e.le) ≫ G.divide k n = G.divide d n from
+    this _ (Nat.sub_add_cancel (Nat.le_add_left n d)).symm
+  intro k e
+  obtain rfl := Nat.add_right_cancel e
+  exact (congrArg (· ≫ _) (G.levels.map_id _)).trans (Category.id_comp _)
+
+/-- For a prime `p`, a commutative ring `R`, a `p`-divisible group over `Spec R` and natural numbers
+`n ≤ m`, the transition map from level `n` to level `m` is a monomorphism over `Spec R`. -/
+private theorem levelMono {n m : ℕ} (h : n ≤ m) : Mono (G.levels.map (homOfLE h)) :=
+  have : IsClosedImmersion (G.levels.map (homOfLE h)).left := G.closed h
+  Over.mono_of_mono_left _
+
 private theorem divisionFactor {n m : ℕ} (h : n ≤ m) :
     divisionBetween (G := G) n m h ≫ G.levels.map (homOfLE h) =
       (𝟙 (G.levels.obj m)) ^ (p ^ (m - n)) := by
-  suffices ∀ (k : ℕ) (e : m = k + n),
-      (G.levels.map (homOfLE e.le) ≫ G.divide k n) ≫ G.levels.map (homOfLE h) =
-        (𝟙 (G.levels.obj m)) ^ (p ^ k) from this _ (Nat.sub_add_cancel h).symm
-  intro k e
-  subst m
-  change (G.levels.map (𝟙 (k + n)) ≫ G.divide k n) ≫ _ = _
-  rw [G.levels.map_id, Category.id_comp]
-  exact G.factor k n
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' h
+  rw [divisionBetweenAdd, Nat.add_sub_cancel_right]
+  exact G.factor d n
 
 private theorem divisionId (n : ℕ) : divisionBetween (G := G) n n le_rfl = 𝟙 _ := by
   simpa [homOfLE_refl] using divisionFactor p R G (le_refl n)
@@ -63,8 +76,7 @@ private theorem divisionId (n : ℕ) : divisionBetween (G := G) n n le_rfl = �
 private theorem divisionComp {n m k : ℕ} (h : n ≤ m) (j : m ≤ k) :
     divisionBetween (G := G) m k j ≫ divisionBetween (G := G) n m h =
       divisionBetween (G := G) n k (h.trans j) := by
-  have : IsClosedImmersion (G.levels.map (homOfLE (h.trans j))).left := G.closed (h.trans j)
-  have : Mono (G.levels.map (homOfLE (h.trans j))) := Over.mono_of_mono_left _
+  have := levelMono p R G (h.trans j)
   have hi : G.levels.map (homOfLE h) ≫ G.levels.map (homOfLE j) =
       G.levels.map (homOfLE (h.trans j)) := by rw [← G.levels.map_comp]; rfl
   apply (cancel_mono (G.levels.map (homOfLE (h.trans j)))).mp
@@ -125,17 +137,6 @@ private theorem existsRetraction (A B : Type*) [CommRing A] [CommRing B] [Algebr
     simpa only [Ideal.mem_comap, map_one] using h
   rw [I.comap_map_eq_self_of_faithfullyFlat] at h'
   exact h'
-
-private theorem dualRestrictionSurjective (R A B : Type*) [CommRing R] [CommRing A]
-    [CommRing B] [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
-    [Module.FaithfullyFlat A B] [Module.Projective A B] :
-    Function.Surjective (IsScalarTower.toAlgHom R A B).toLinearMap.dualMap := by
-  obtain ⟨s, hs⟩ := existsRetraction A B
-  intro f
-  refine ⟨f.comp (s.restrictScalars R), ?_⟩
-  ext x
-  change f (s (algebraMap A B x)) = f x
-  rw [Algebra.algebraMap_eq_smul_one, map_smul, hs, smul_eq_mul, mul_one]
 
 end Retraction
 
@@ -215,32 +216,55 @@ private abbrev U (R : Type) [CommRing R] := finiteForget R ⋙ Over.forget _
 private abbrev ringMap {R : Type} [CommRing R] {A B : FiniteLocallyFreeBicommutativeHopfAlgCat R}
     (f : A ⟶ B) := (toBialgHom f).toAlgHom.toRingHom
 
-private theorem mapSpecIff (R : Type) [CommRing R] (P : MorphismProperty Scheme.{0}) [P.RespectsIso]
-    {A B : FiniteLocallyFreeBicommutativeHopfAlgCat R} (f : A ⟶ B) :
-    P ((U R).map ((E R).functor.map f.op)) ↔ P (Spec.map (CommRingCat.ofHom (ringMap f))) := by
-  let T := Grp.forget (Over (Spec (.of R))) ⋙ Over.forget _
-  let e := functorCompιIso R
-  apply P.arrow_mk_iso_iff (Arrow.isoMk' _ _ (T.mapIso (e.app (op B))) (T.mapIso (e.app (op A))) ?_)
-  have h := congrArg T.map (e.hom.naturality f.op).symm
-  rw [T.map_comp, T.map_comp] at h
-  exact h
+private abbrev raw (R : Type) [CommRing R] :=
+  (finiteLocallyFreeCommAffineGroupSchemeProperty (.of R)).ι ⋙ (affineGroupSchemeProperty (.of R)).ι
+
+private abbrev specObj {R : Type} [CommRing R] (X : FiniteLocallyFreeCommAffineGroupSchemeCat
+    (.of R)) :=
+  (hopfSpec (.of R)).obj (op (Coordinate R X).obj)
+
+private abbrev specMap {R : Type} [CommRing R] {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat
+    (.of R)}
+    (f : X ⟶ Y) : specObj X ⟶ specObj Y := (hopfSpec (.of R)).map (coordinateMap R X f).hom.op
+
+/-- For a commutative ring `R`, the natural isomorphism from the functor taking a finite locally
+free commutative affine group scheme over `R` to its underlying group scheme, to the functor taking
+it to the Hopf spectrum of its coordinate Hopf algebra. -/
+private abbrev coordNatIso (R : Type) [CommRing R] :=
+  Functor.isoWhiskerRight (E R).counitIso.symm (raw R) ≪≫
+    Functor.isoWhiskerLeft (E R).inverse (functorCompιIso R)
+
+private abbrev coordIso {R : Type} [CommRing R] (X : FiniteLocallyFreeCommAffineGroupSchemeCat
+    (.of R)) :
+    X.obj.obj ≅ specObj X :=
+  (coordNatIso R).app X
+
+private theorem coordNat {R : Type} [CommRing R] {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat
+    (.of R)}
+    (f : X ⟶ Y) : (raw R).map f ≫ (coordIso Y).hom = (coordIso X).hom ≫ specMap f :=
+  (coordNatIso R).hom.naturality f
+
+/-- For a scheme `S`, a property `P` of scheme morphisms that respects isomorphisms, group objects
+`X`, `Y`, `X'`, `Y'` over `S`, isomorphisms `e : X ≅ X'` and `e' : Y ≅ Y'`, and morphisms
+`f : X ⟶ Y` and `g : X' ⟶ Y'` that commute with `e` and `e'`, the scheme map underlying `f`
+satisfies `P` if and only if the one underlying `g` does. -/
+private theorem leftIff {S : Scheme.{0}} (P : MorphismProperty Scheme.{0}) [P.RespectsIso]
+    {X Y X' Y' : Grp (Over S)} (e : X ≅ X') (e' : Y ≅ Y') {f : X ⟶ Y} {g : X' ⟶ Y'}
+    (w : f ≫ e'.hom = e.hom ≫ g) : P f.hom.hom.left ↔ P g.hom.hom.left :=
+  P.arrow_mk_iso_iff
+    ((Grp.forget (Over S) ⋙ Over.forget S).mapArrow.mapIso (Arrow.isoMk' f g e e' w.symm))
 
 private theorem coordIff (R : Type) [CommRing R] (P : MorphismProperty Scheme.{0}) [P.RespectsIso]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y) :
-    P ((U R).map f) ↔ P (Spec.map (CommRingCat.ofHom (ringMap (coordinateMap R X f)))) := by
-  refine Iff.trans ?_ (mapSpecIff R P (coordinateMap R X f))
-  symm
-  let e := (E R).counitIso
-  apply P.arrow_mk_iso_iff (Arrow.isoMk' _ _ ((U R).mapIso (e.app X)) ((U R).mapIso (e.app Y)) ?_)
-  have h := congrArg ((U R).map) (e.hom.naturality f).symm
-  rw [(U R).map_comp, (U R).map_comp] at h
-  exact h
+    P ((U R).map f) ↔ P (Spec.map (CommRingCat.ofHom (ringMap (coordinateMap R X f)))) :=
+  leftIff P (coordIso X) (coordIso Y) (coordNat f)
 
 private theorem dualIff (R : Type) [CommRing R] (P : MorphismProperty Scheme.{0}) [P.RespectsIso]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y) :
     P ((U R).map ((cartierDualFunctor R).map f.op)) ↔
       P (Spec.map (CommRingCat.ofHom (ringMap (dualMap (coordinateMap R X f))))) :=
-  mapSpecIff R P (dualMap (coordinateMap R X f))
+  leftIff P ((functorCompιIso R).app _) ((functorCompιIso R).app _)
+    ((functorCompιIso R).hom.naturality (dualMap (coordinateMap R X f)).op)
 
 end Coordinates
 
@@ -251,89 +275,51 @@ open MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels
 open MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat
 open MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat
 
-private theorem dualMapEval {R : Type} [CommRing R]
-    {A B : FiniteLocallyFreeBicommutativeHopfAlgCat R} (u : A ⟶ B)
-    (φ : ConvolutionDual R B) (a : A) :
-    (ringMap (dualMap u) φ).ofConv a = φ.ofConv (ringMap u a) :=
-  ConvolutionDual.map_apply_apply R (toBialgHom u) φ a
-
 private theorem finiteMorphism (R : Type) [CommRing R]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y) :
         IsFinite ((U R).map f) := by
-  let u := (toBialgHom (coordinateMap R X f)).toAlgHom
-  apply (coordIff R (@IsFinite) f).mpr
-  apply (IsFinite.SpecMap_iff _).mpr
-  apply RingHom.Finite.of_comp_finite (f := algebraMap R (Coordinate R Y))
-  change (u.toRingHom.comp (algebraMap R (Coordinate R Y))).Finite
-  exact (congrArg RingHom.Finite u.comp_algebraMap).mpr (RingHom.finite_algebraMap.mpr
-      inferInstance)
+  have hX : IsFinite X.obj.obj.X.hom := inferInstance
+  have hY : IsFinite Y.obj.obj.X.hom := inferInstance
+  have hs : IsSeparated Y.obj.obj.X.hom := inferInstance
+  exact MorphismProperty.of_postcomp (W := @IsFinite) (W' := @IsSeparated) _
+    ((finiteForget R).obj Y).hom hs ((Over.w ((finiteForget R).map f)).symm ▸ hX)
 
 private theorem finitePresentationMorphism (R : Type) [CommRing R]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y) :
     LocallyOfFinitePresentation ((U R).map f) := by
-  let A := Coordinate R Y
-  let B := Coordinate R X
-  let u : A ⟶ B := coordinateMap R X f
-  let v := ringMap u
-  let : Algebra A B := v.toAlgebra
-  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq fun r =>
-      ((toBialgHom u).toAlgHom.commutes r).symm
-  have : Algebra.FinitePresentation R B := ((moduleProjective_iff_flat_and_finitePresentation R
-      B).mp inferInstance).2
+  let u := (toBialgHom (coordinateMap R X f)).toAlgHom
   apply (coordIff R (@LocallyOfFinitePresentation) f).mpr
   apply (LocallyOfFinitePresentation.SpecMap_iff _).mpr
-  exact Algebra.FinitePresentation.of_restrict_scalars_finitePresentation R A B
+  apply RingHom.FinitePresentation.of_comp_finiteType (algebraMap R (Coordinate R Y))
+  · exact (congrArg RingHom.FinitePresentation u.comp_algebraMap).mpr
+      (RingHom.finitePresentation_algebraMap.mpr
+        ((moduleProjective_iff_flat_and_finitePresentation R _).mp inferInstance).2)
+  · exact RingHom.finiteType_algebraMap.mpr inferInstance
 
-private theorem dualClosed (R : Type) [CommRing R]
+/-- For a commutative ring `R` and a morphism `f` of finite locally free commutative affine group
+schemes over `R` whose underlying scheme map is a closed immersion, the coordinate ring map of `f`
+is surjective. -/
+private theorem coordSurjective (R : Type) [CommRing R]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y)
-    (h1 : Flat ((U R).map f)) (h2 : Surjective ((U R).map f))
-    (h3 : LocallyOfFinitePresentation ((U R).map f)) :
-    IsClosedImmersion ((U R).map ((cartierDualFunctor R).map f.op)) := by
-  let A := Coordinate R Y
-  let B := Coordinate R X
-  let u : A ⟶ B := coordinateMap R X f
-  let v := ringMap u
-  let : Algebra A B := v.toAlgebra
-  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq fun r =>
-      ((toBialgHom u).toAlgHom.commutes r).symm
-  have : Module.Finite A B := (IsFinite.SpecMap_iff _).mp ((coordIff R (@IsFinite) f).mp
-      (finiteMorphism R f))
-  have : Module.FaithfullyFlat A B := (flat_and_surjective_SpecMap_iff (CommRingCat.ofHom v)).mp
-    ⟨(coordIff R (@Flat) f).mp h1, (coordIff R (@Surjective) f).mp h2⟩
-  have : Module.Projective A B := (moduleProjective_iff_flat_and_finitePresentation A B).mpr
-    ⟨inferInstance, (LocallyOfFinitePresentation.SpecMap_iff _).mp ((coordIff R
-        (@LocallyOfFinitePresentation) f).mp h3)⟩
-  apply (dualIff R (@IsClosedImmersion) f).mpr
-  apply IsClosedImmersion.spec_of_surjective
-  intro φ
-  obtain ⟨ψ, hψ⟩ := dualRestrictionSurjective R A B φ.ofConv
-  refine ⟨WithConv.toConv ψ, WithConv.ofConv_injective ?_⟩
-  ext a
-  change (ringMap (dualMap u) (WithConv.toConv ψ)).ofConv a = φ.ofConv a
-  rw [dualMapEval]
-  exact DFunLike.congr_fun hψ a
+    (h : IsClosedImmersion ((U R).map f)) :
+    Function.Surjective (ringMap (coordinateMap R X f)) := by
+  let v := CommRingCat.ofHom (ringMap (coordinateMap R X f))
+  have : IsClosedImmersion (Spec.map v) := (coordIff R (@IsClosedImmersion) f).mp h
+  exact (RingHom.surjective_respectsIso.arrow_mk_iso_iff (arrowIsoΓSpecOfIsAffine v)).mpr
+    (IsClosedImmersion.isAffine_surjective_of_isAffine _).2
 
 private theorem dualSurjective (R : Type) [CommRing R]
     {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)} (f : X ⟶ Y)
     (h : IsClosedImmersion ((U R).map f)) : Surjective ((U R).map ((cartierDualFunctor R).map
         f.op)) := by
-  let u := coordinateMap R X f
-  let v := ringMap u
-  let w := ringMap (dualMap u)
-  have : IsClosedImmersion (Spec.map (CommRingCat.ofHom v)) :=
-      (coordIff R (@IsClosedImmersion) f).mp h
-  have hv : Function.Surjective v :=
-    (RingHom.surjective_respectsIso.arrow_mk_iso_iff (arrowIsoΓSpecOfIsAffine (CommRingCat.ofHom
-        v))).mpr
-      (IsClosedImmersion.isAffine_surjective_of_isAffine _).2
-  have hw : Function.Injective w := by
-    intro x y H
-    apply WithConv.ofConv_injective
-    ext a
-    obtain ⟨b, rfl⟩ := hv a
-    exact (dualMapEval u x b).symm.trans ((congrArg
-      (fun z => (WithConv.ofConv z : Module.Dual R (Coordinate R Y)) b) H).trans (dualMapEval u y
-          b))
+  let u := toBialgHom (coordinateMap R X f)
+  let w := ringMap (dualMap (coordinateMap R X f))
+  have hw : Function.Injective w := fun x y H => WithConv.ofConv_injective
+    (LinearMap.dualMap_injective_of_surjective (f := u.toAlgHom.toLinearMap)
+      (coordSurjective R f h) (LinearMap.ext fun a =>
+        (ConvolutionDual.map_apply_apply R u x a).symm.trans
+          ((congrArg (fun z : ConvolutionDual R _ => z.ofConv a) H).trans
+            (ConvolutionDual.map_apply_apply R u y a))))
   have hfin : w.Finite := (IsFinite.SpecMap_iff _).mp ((dualIff R (@IsFinite) f).mp
     (finiteMorphism R ((cartierDualFunctor R).map f.op)))
   apply (dualIff R (@Surjective) f).mpr
@@ -350,54 +336,22 @@ private theorem betweenProp (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (G : PDivisibleGroup (Spec (.of R)) p) (P : MorphismProperty Scheme.{0})
     (prop : ∀ d n, P (G.divide d n).left) {n m : ℕ} (h : n ≤ m) :
     P (divisionBetween (G := G) n m h).left := by
-  suffices ∀ d (e : m = d + n), P (G.levels.map (homOfLE e.le) ≫ G.divide d n).left
-    from this _ (Nat.sub_add_cancel h).symm
-  intro d e
-  subst m
-  change P (G.levels.map (𝟙 (d + n)) ≫ G.divide d n).left
-  rw [G.levels.map_id, Category.id_comp]
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' h
+  rw [divisionBetweenAdd]
   exact prop _ _
-
-private theorem transitionClosed (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
-    (G : PDivisibleGroup (Spec (.of R)) p) {n m : ℕ} (h : n ≤ m) :
-    IsClosedImmersion ((finiteForget R).map (dualTransition p R G n m h)).left :=
-  dualClosed R (finiteDivisionBetween (G := G) n m h)
-    (betweenProp p R G (@Flat) G.divide_flat h)
-    (betweenProp p R G (@Surjective) (fun d n => ⟨G.divide_surjective d n⟩) h)
-    (betweenProp p R G (@LocallyOfFinitePresentation) G.divide_presentation h)
 
 end Transitions
 
 section PowerPairing
 
 open _root_.Opposite WithConv
-open scoped TensorProduct _root_.Coalgebra _root_.CategoryTheory.MonObj
+open scoped TensorProduct _root_.CategoryTheory.MonObj
 open MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat
 open MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat
 open MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels
 
 private abbrev linPow (R A : Type) [CommRing R] [CommRing A] [Bialgebra R A] (n : ℕ) : A →ₗ[R] A :=
   (toConv (LinearMap.id : A →ₗ[R] A) ^ n).ofConv
-
-private theorem linPowSucc (R A : Type) [CommRing R] [CommRing A] [Bialgebra R A]
-    (n : ℕ) (a : A) : linPow R A (n + 1) a =
-      ∑ i ∈ (ℛ R a).index, linPow R A n ((ℛ R a).left i) * (ℛ R a).right i := by
-  unfold linPow
-  rw [pow_succ]
-  exact (ℛ R a).convMul_apply _ _
-
-private theorem dualReprMul {R A : Type} [CommRing R] [CommRing A] [Bialgebra R A]
-    [Module.Finite R A] [Module.Projective R A] (φ : ConvolutionDual R A) (a b : A) :
-    φ.ofConv (a * b) = ∑ j ∈ (ℛ R φ).index, ((ℛ R φ).left j).ofConv a * ((ℛ R φ).right j).ofConv
-        b := by
-  rw [← ConvolutionDual.dualDistribEquiv_comul_apply R A, ← (ℛ R φ).eq]
-  simp only [map_sum, LinearMap.sum_apply, ConvolutionDual.dualDistribEquiv_tmul_apply]
-
-private theorem sumEval {R A Idx : Type} [CommRing R] [CommRing A] [Algebra R A]
-    (s : Finset Idx) (f : Idx → ConvolutionDual R A) (a : A) :
-    (∑ j ∈ s, f j).ofConv a = ∑ j ∈ s, (f j).ofConv a :=
-  map_sum ((LinearMap.applyₗ a : Module.Dual R A →ₗ[R] R).comp (WithConv.linearEquiv R
-      _).toLinearMap) f s
 
 private theorem powerTranspose (R A : Type) [CommRing R] [CommRing A] [Bialgebra R A]
     [Coalgebra.IsCocomm R A] [Module.Finite R A] [Module.Projective R A] (n : ℕ) :
@@ -415,19 +369,22 @@ private theorem powerTranspose (R A : Type) [CommRing R] [CommRing A] [Bialgebra
     rw [LinearMap.ofConv_one_eq_counit, mul_comm]
   | succ n ih =>
     intro φ a
-    rw [linPowSucc, linPowSucc, sumEval, map_sum]
-    calc
-      _ = ∑ j ∈ (ℛ R φ).index, ∑ i ∈ (ℛ R a).index,
-          ((ℛ R φ).left j).ofConv (linPow R A n ((ℛ R a).left i)) *
-            ((ℛ R φ).right j).ofConv ((ℛ R a).right i) := by
-        apply Finset.sum_congr rfl
-        intro j _
-        exact ((ℛ R a).convMul_apply _ _).trans (Finset.sum_congr rfl fun i _ =>
-          congrArg (· * _) (ih ((ℛ R φ).left j) ((ℛ R a).left i)))
-      _ = ∑ i ∈ (ℛ R a).index, ∑ j ∈ (ℛ R φ).index,
-          ((ℛ R φ).left j).ofConv (linPow R A n ((ℛ R a).left i)) *
-            ((ℛ R φ).right j).ofConv ((ℛ R a).right i) := Finset.sum_comm
-      _ = _ := Finset.sum_congr rfl fun i _ => (dualReprMul φ _ _).symm
+    unfold linPow
+    rw [pow_succ, pow_succ, LinearMap.convMul_def, LinearMap.convMul_def]
+    refine Eq.trans ?_ (DFunLike.congr_fun (ConvolutionDual.dualDistribEquiv_comul R A φ) _)
+    change (LinearMap.mul' R _
+        (TensorProduct.map (linPow R _ n) .id (Coalgebra.comul φ))).ofConv a =
+      ConvolutionDual.dualDistribEquiv R A (Coalgebra.comul φ)
+        (TensorProduct.map (linPow R A n) .id (Coalgebra.comul a))
+    induction (Coalgebra.comul φ : ConvolutionDual R A ⊗[R] ConvolutionDual R A) with
+    | add x y hx hy => simp only [map_add, WithConv.ofConv_add, LinearMap.add_apply, hx, hy]
+    | tmul α β =>
+      change LinearMap.mul' R R (TensorProduct.map (linPow R _ n α).ofConv β.ofConv _) = _
+      induction (Coalgebra.comul a : A ⊗[R] A) with
+      | add x y hx hy => simp only [map_add, hx, hy]
+      | tmul x y =>
+        exact (congrArg (· * β.ofConv y) (ih α x)).trans
+          (ConvolutionDual.dualDistribEquiv_tmul_apply R A α β _ _).symm
 
 private abbrev hopfPower {R : Type} [CommRing R] (A : FiniteLocallyFreeBicommutativeHopfAlgCat R)
     (n : ℕ) : A ⟶ A := ObjectProperty.homMk (_root_.CommHopfAlgCat.ofHom
@@ -457,9 +414,6 @@ open scoped _root_.CategoryTheory.MonObj
 open MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat
 open MathlibExt.FiniteLocallyFreeCommAffineGroupSchemeCat
 open MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels
-
-private abbrev raw (R : Type) [CommRing R] :=
-  (finiteLocallyFreeCommAffineGroupSchemeProperty (.of R)).ι ⋙ (affineGroupSchemeProperty (.of R)).ι
 
 private theorem powConjugate {S : Scheme.{0}} {X Y : Grp (Over S)}
     (e : X ≅ Y) (f : X ⟶ X) (g : Y ⟶ Y) (w : f ≫ e.hom = e.hom ≫ g) (n : ℕ) :
@@ -491,16 +445,15 @@ private theorem specPower {R : Type} [CommRing R]
   have ht := BialgHom.toAlgHom_convPow (toConv (BialgHom.id R A)) n
   exact (congrArg e ht).trans hp
 
-private theorem realizedPower {R : Type} [CommRing R]
+/-- For a commutative ring `R`, a finite locally free bicommutative Hopf algebra `A` over `R`, an
+endomorphism `f` of `A` and a natural number `n`, the map of Hopf spectra induced by `f` is the
+`n`-th power of the identity if and only if `f` is the `n`-th convolution power of the identity. -/
+private theorem specPowerIff {R : Type} [CommRing R]
     (A : FiniteLocallyFreeBicommutativeHopfAlgCat R) (f : A ⟶ A) (n : ℕ) :
-    (finiteForget R).map ((E R).functor.map f.op) =
-        (𝟙 ((E R).functor.obj (op A)).obj.obj.X) ^ n ↔ f = hopfPower A n := by
-  let e := functorCompιIso R
-  have w := powConjugate (e.app (op A)) ((raw R).map ((E R).functor.map f.op))
-    ((hopfSpec (.of R)).map f.hom.op) (e.hom.naturality f.op) n
-  refine w.trans ⟨?_, ?_⟩
-  · intro h
-    have e' : (hopfSpec (.of R)).map f.hom.op = (hopfSpec (.of R)).map (hopfPower A n).hom.op :=
+    ((hopfSpec (.of R)).map f.hom.op).hom.hom =
+      (𝟙 ((hopfSpec (.of R)).obj (op A.obj)).X) ^ n ↔ f = hopfPower A n := by
+  refine ⟨fun h => ?_, ?_⟩
+  · have e' : (hopfSpec (.of R)).map f.hom.op = (hopfSpec (.of R)).map (hopfPower A n).hom.op :=
       Grp.hom_ext _ _ (h.trans (specPower A n).symm)
     have : (hopfSpec (.of R)).Faithful := (hopfSpec.fullyFaithful (R := CommRingCat.of R)).faithful
     apply ObjectProperty.hom_ext
@@ -508,23 +461,18 @@ private theorem realizedPower {R : Type} [CommRing R]
   · rintro rfl
     exact specPower A n
 
-private theorem coordinatePower {R : Type} [CommRing R]
-    (X : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)) (f : X ⟶ X) (n : ℕ) :
-    (finiteForget R).map f = (𝟙 X.obj.obj.X) ^ n ↔ coordinateMap R X f = hopfPower _ n := by
-  let e := (E R).counitIso
-  let c := (raw R).mapIso (e.app X)
-  have h := congrArg (raw R).map (e.hom.naturality f)
-  rw [(raw R).map_comp, (raw R).map_comp] at h
-  have w := powConjugate c ((raw R).map ((E R).functor.map (coordinateMap R X f).op))
-    ((raw R).map f) h n
-  exact w.symm.trans (realizedPower (Coordinate R X) (coordinateMap R X f) n)
-
 private theorem dualPower {R : Type} [CommRing R]
     (X : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)) (f : X ⟶ X) (n : ℕ)
     (h : (finiteForget R).map f = (𝟙 X.obj.obj.X) ^ n) :
-    (finiteForget R).map ((cartierDualFunctor R).map f.op) = (𝟙 (cartierDual R X).obj.obj.X) ^ n :=
-  (realizedPower (dual (Coordinate R X)) (dualMap (coordinateMap R X f)) n).mpr
-    ((congrArg dualMap ((coordinatePower X f n).mp h)).trans (dualHopfPower _ n))
+    (finiteForget R).map ((cartierDualFunctor R).map f.op) =
+      (𝟙 (cartierDual R X).obj.obj.X) ^ n := by
+  let g := dualMap (coordinateMap R X f)
+  let e := functorCompιIso R
+  have hf := (specPowerIff _ _ n).mp
+    ((powConjugate (coordIso X) ((raw R).map f) (specMap f) (coordNat f) n).mp h)
+  exact (powConjugate (e.app (op (dual (Coordinate R X)))) ((raw R).map ((E R).functor.map g.op))
+    ((hopfSpec (.of R)).map g.hom.op) (e.hom.naturality g.op) n).mpr
+      ((specPowerIff _ g n).mpr ((congrArg dualMap hf).trans (dualHopfPower _ n)))
 
 private theorem divisionFactorization (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (G : PDivisibleGroup (Spec (.of R)) p) (n m : ℕ) :
@@ -567,29 +515,10 @@ private theorem sourceKernel (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (G : PDivisibleGroup (Spec (.of R)) p) (n m : ℕ) :
     IsPullback (G.levels.map (homOfLE (Nat.le_add_right n m))) (toUnit (G.levels.obj n))
       (G.divide n m) η[G.levels.obj m] := by
-  let j := G.levels.map (homOfLE (Nat.le_add_left m n))
-  have : IsClosedImmersion j.left := G.closed _
-  have : Mono j := Over.mono_of_mono_left _
-  apply (kernelMono _ _ j).mp
-  rw [show G.divide n m ≫ j = _ from G.factor n m]
+  have := levelMono p R G (Nat.le_add_left m n)
+  apply (kernelMono _ _ (G.levels.map (homOfLE (Nat.le_add_left m n)))).mp
+  rw [G.factor n m]
   exact G.kernel n m
-
-private theorem dualKernelIff (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
-    (G : PDivisibleGroup (Spec (.of R)) p) (n m : ℕ) :
-    IsPullback ((finiteForget R).map (dualTransition p R G n (n + m) (Nat.le_add_right n m)))
-      (toUnit (dualLevel p R G n).obj.obj.X)
-      (multiply (Spec (.of R)) (dualLevel p R G (n + m)).obj.obj.X (p ^ n))
-      η[(dualLevel p R G (n + m)).obj.obj.X] ↔
-    IsPullback ((finiteForget R).map (dualTransition p R G n (n + m) (Nat.le_add_right n m)))
-      (toUnit (dualLevel p R G n).obj.obj.X) ((finiteForget R).map (dualDivision p R G n m))
-      η[(dualLevel p R G m).obj.obj.X] := by
-  let j : (dualLevel p R G m).obj.obj.X ⟶ (dualLevel p R G (n + m)).obj.obj.X :=
-    (finiteForget R).map (dualTransition p R G m (n + m) (Nat.le_add_left m n))
-  have : IsMonHom j := inferInstanceAs (IsMonHom (dualTransition p R G m (n + m) _).hom.hom.hom.hom)
-  have : IsClosedImmersion j.left := transitionClosed p R G _
-  have : Mono j := Over.mono_of_mono_left _
-  rw [← divisionFactorization p R G n m]
-  exact kernelMono _ _ j
 
 end Kernels
 
@@ -600,38 +529,6 @@ open MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels
 open MathlibExt.FiniteLocallyFreeBicommutativeHopfAlgCat
 open _root_.CategoryTheory.CartesianMonoidalCategory _root_.CategoryTheory.MonoidalCategory
 open scoped _root_.CategoryTheory.MonObj
-
-private abbrev specObj {R : Type} [CommRing R] (X : FiniteLocallyFreeCommAffineGroupSchemeCat
-    (.of R)) :=
-  (hopfSpec (.of R)).obj (op (Coordinate R X).obj)
-
-private abbrev specMap {R : Type} [CommRing R] {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat
-    (.of R)}
-    (f : X ⟶ Y) : specObj X ⟶ specObj Y := (hopfSpec (.of R)).map (coordinateMap R X f).hom.op
-
-private abbrev coordIso {R : Type} [CommRing R] (X : FiniteLocallyFreeCommAffineGroupSchemeCat
-    (.of R)) :
-    X.obj.obj ≅ specObj X :=
-  (raw R).mapIso ((E R).counitIso.app X).symm ≪≫
-    (functorCompιIso R).app
-      (op (Coordinate R X))
-
-private theorem coordNat {R : Type} [CommRing R] {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat
-    (.of R)}
-    (f : X ⟶ Y) : (raw R).map f ≫ (coordIso Y).hom = (coordIso X).hom ≫ specMap f := by
-  let t := raw R
-  let e := (E R).counitIso
-  let a := functorCompιIso R
-  have h₁ := congrArg t.map (e.inv.naturality f)
-  rw [t.map_comp, t.map_comp] at h₁
-  have h₂ := a.hom.naturality (coordinateMap R X f).op
-  calc
-    _ = (t.map f ≫ t.map (e.inv.app Y)) ≫ a.hom.app (op (Coordinate R Y)) :=
-        (Category.assoc _ _ _).symm
-    _ = (t.map (e.inv.app X) ≫ t.map ((E R).functor.map (coordinateMap R X f).op)) ≫ _ :=
-      congrArg (fun k => k ≫ _) h₁
-    _ = _ := (Category.assoc _ _ _).trans ((congrArg (fun k => t.map (e.inv.app X) ≫ k) h₂).trans
-      (Category.assoc _ _ _).symm)
 
 private abbrev reg {R : Type} [CommRing R] {X Y : FiniteLocallyFreeCommAffineGroupSchemeCat (.of R)}
     (f : X ⟶ Y) := CommRingCat.ofHom (ringMap (coordinateMap R X f))
@@ -717,12 +614,8 @@ private theorem dualExact {R : Type} [CommRing R]
       (finitePresentationMorphism R q))⟩
   obtain ⟨s, hs⟩ := existsRetraction A B
   let π := toBialgHom (coordinateMap R K i)
-  have : IsClosedImmersion (Spec.map (reg i)) := (coordIff R (@IsClosedImmersion) i).mp closed
-  have hπ : Function.Surjective π :=
-    (RingHom.surjective_respectsIso.arrow_mk_iso_iff (arrowIsoΓSpecOfIsAffine (reg i))).mpr
-      (IsClosedImmersion.isAffine_surjective_of_isAffine _).2
   obtain ⟨h, hflat⟩ := MathlibExt.FiniteCartierDuality.dualFiberAndFlat (toBialgHom u) π
-    ((coordFiberIff i q).mp hf) hπ (fun _ => rfl) s hs
+    ((coordFiberIff i q).mp hf) (coordSurjective R i closed) (fun _ => rfl) s hs
   refine ⟨?_, (dualIff R (@Flat) i).mpr (Flat.SpecMap_iff.mpr hflat)⟩
   apply (coordFiberIff _ _).mpr
   let e := coordinateHopfAlgebraCartierDualNatIso R
@@ -747,14 +640,7 @@ private theorem complementaryFiber (p : ℕ) [Fact p.Prime] (R : Type) [CommRing
     IsPullback (G.levels.map (homOfLE (show m ≤ k by omega))) (toUnit (G.levels.obj m))
       (divisionBetween (G := G) n k (by omega)) η[G.levels.obj n] := by
   subst k
-  let h := Nat.le_add_left n m
-  have : IsClosedImmersion (G.levels.map (homOfLE h)).left := G.closed h
-  have : Mono (G.levels.map (homOfLE h)) := Over.mono_of_mono_left _
-  have eq : divisionBetween (G := G) n (m + n) h = G.divide m n := by
-    apply (cancel_mono (G.levels.map (homOfLE h))).mp
-    exact (divisionFactor p R G h).trans ((by rw [Nat.add_sub_cancel_right] :
-      (𝟙 (G.levels.obj (m + n))) ^ (p ^ (m + n - n)) = (𝟙 _) ^ (p ^ m)).trans (G.factor m n).symm)
-  rw [eq]
+  rw [divisionBetweenAdd]
   exact sourceKernel p R G m n
 
 private theorem dualLevelExact (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
@@ -769,6 +655,35 @@ private theorem dualLevelExact (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (betweenProp p R G (@Flat) G.divide_flat (Nat.le_add_right n m))
     (betweenProp p R G (@Surjective) (fun a b => ⟨G.divide_surjective a b⟩) (Nat.le_add_right n m))
     (G.closed (Nat.le_add_left m n))
+
+private theorem transitionClosed (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
+    (G : PDivisibleGroup (Spec (.of R)) p) {n m : ℕ} (h : n ≤ m) :
+    IsClosedImmersion ((finiteForget R).map (dualTransition p R G n m h)).left := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
+  let Y := (dualLevel p R G k).obj.obj.X
+  have : IsClosedImmersion (η[Y].left ≫ Y.hom) := by
+    rw [Over.w]
+    exact inferInstanceAs (IsClosedImmersion (𝟙 _))
+  exact MorphismProperty.of_isPullback (P := @IsClosedImmersion)
+    ((dualLevelExact p R G n k).1.map (Over.forget _)).flip
+      (IsClosedImmersion.of_comp η[Y].left Y.hom)
+
+private theorem dualKernelIff (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
+    (G : PDivisibleGroup (Spec (.of R)) p) (n m : ℕ) :
+    IsPullback ((finiteForget R).map (dualTransition p R G n (n + m) (Nat.le_add_right n m)))
+      (toUnit (dualLevel p R G n).obj.obj.X)
+      (multiply (Spec (.of R)) (dualLevel p R G (n + m)).obj.obj.X (p ^ n))
+      η[(dualLevel p R G (n + m)).obj.obj.X] ↔
+    IsPullback ((finiteForget R).map (dualTransition p R G n (n + m) (Nat.le_add_right n m)))
+      (toUnit (dualLevel p R G n).obj.obj.X) ((finiteForget R).map (dualDivision p R G n m))
+      η[(dualLevel p R G m).obj.obj.X] := by
+  let j : (dualLevel p R G m).obj.obj.X ⟶ (dualLevel p R G (n + m)).obj.obj.X :=
+    (finiteForget R).map (dualTransition p R G m (n + m) (Nat.le_add_left m n))
+  have : IsMonHom j := inferInstanceAs (IsMonHom (dualTransition p R G m (n + m) _).hom.hom.hom.hom)
+  have : IsClosedImmersion j.left := transitionClosed p R G _
+  have : Mono j := Over.mono_of_mono_left _
+  rw [← divisionFactorization p R G n m]
+  exact kernelMono _ _ j
 
 end DualSequence
 
