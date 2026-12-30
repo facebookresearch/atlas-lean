@@ -250,39 +250,6 @@ private theorem right_valid (hk : 0 < k) (h : Match k a xs b ys) :
     have hpl' := (prev_large (c := b + 1 + k) (by omega) (by omega) _).mp hpl
     simpa [placed, hs, hsk, hlt, not_lt_of_ge hlt.le, hpl'] using hp
 
-private theorem exists_right (hk : 0 < k) (a : ℕ) (xs : List ℕ)
-    (h : leftOK k ((a + 1) :: xs)) : ∃ b ys, Match k a xs b ys := by
-  obtain ⟨ha, hxs⟩ : (a = 0 ∨ k ≤ a) ∧ leftOK k xs := by
-    simpa [leftOK, Nat.lt_succ_iff] using h
-  rcases ha with rfl | hka
-  · cases xs with
-    | nil => exact ⟨_, _, .single⟩
-    | cons x xs =>
-      have hx := hxs x List.mem_cons_self
-      obtain ⟨u, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : x ≠ 0)
-      obtain ⟨_, _, hm⟩ := exists_right hk u xs hxs
-      exact ⟨_, _, .one hm⟩
-  · let s := a - k
-    have he : s + k = a := by dsimp [s]; omega
-    by_cases hs : s = 0 ∨ k ≤ s
-    · have hv : leftOK k ((s + 1) :: xs) := by
-        simpa [leftOK, Nat.lt_succ_iff] using And.intro hs hxs
-      obtain ⟨_, _, hm⟩ := exists_right hk s xs hv
-      exact ⟨_, _, he ▸ hm.shift⟩
-    · have hs₀ : 0 < s := by omega
-      have hsk : s < k := by omega
-      cases xs with
-      | nil => exact ⟨_, _, he ▸ Match.last hs₀ hsk⟩
-      | cons x xs =>
-        have hx := hxs x List.mem_cons_self
-        obtain ⟨u, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : x ≠ 0)
-        obtain ⟨_, _, hm⟩ := exists_right hk u xs hxs
-        exact ⟨_, _, he ▸ Match.mark hs₀ hsk hm⟩
-termination_by a + xs.sum
-decreasing_by
-  all_goals simp_all [List.sum_cons]
-  all_goals omega
-
 private theorem exists_left (hk : 0 < k) (b : ℕ) (ys : List ℕ)
     (hp : ∀ y ∈ ys, 0 < y) (h : placed k (some (b + k)) ys) : ∃ a xs, Match k a xs b ys := by
   cases b with
@@ -345,25 +312,6 @@ private abbrev Target (k m n : ℕ) := {c : Composition (n + k - 1) //
 private def paired (u : Source k m n) (v : Target k m n) : Prop :=
   ∃ a xs b ys, u.val.blocks = (a + 1) :: xs ∧ v.val.blocks = (b + k) :: ys ∧ Match k a xs b ys
 
-private theorem target_partner (hk : 0 < k) (hn : 0 < n) (u : Source k m n) :
-    ∃ v, paired u v := by
-  obtain ⟨⟨l, hp, hsum⟩, hcount, hadm⟩ := u
-  cases l with
-  | nil => simp at hsum; omega
-  | cons x xs =>
-    have hx := hp List.mem_cons_self
-    obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : x ≠ 0)
-    obtain ⟨b, ys, hm⟩ := exists_right hk a xs ((leftOK_iff (fun _ => hp)).mpr hadm)
-    obtain ⟨hpos, hp'⟩ := right_valid hk hm
-    have hw := weight hm
-    simp only [List.sum_cons] at hsum
-    let v : Composition (n + k - 1) :=
-      ⟨(b + k) :: ys, by simpa [hk, Nat.add_pos_right] using hpos, by simp; omega⟩
-    have hc : (v.blocks.filter fun x => x < k).length = m := (statistics hm).symm.trans hcount
-    have hv : IsHuangSmallPartPlacement k v.blocks :=
-      (placement_iff ..).mpr (by simpa [v, placed] using hp')
-    exact ⟨⟨v, hc, hv⟩, a, xs, b, ys, rfl, rfl, hm⟩
-
 private theorem source_partner (hk : 0 < k) (hn : 0 < n) (v : Target k m n) :
     ∃ u, paired u v := by
   obtain ⟨⟨l, hp, hsum⟩, hcount, hpl⟩ := v
@@ -387,52 +335,6 @@ private theorem source_partner (hk : 0 < k) (hn : 0 < n) (v : Target k m n) :
     let u : Composition n := ⟨(a + 1) :: xs, fun h => hpos _ h, by simp; omega⟩
     exact ⟨⟨u, (statistics hm).trans hcount, (leftOK_iff hpos).mp hl⟩,
       a, xs, b, ys, rfl, rfl, hm⟩
-
-private theorem target_eq (hk : 0 < k) {u : Source k m n} {v v' : Target k m n}
-    (h : paired u v) (h' : paired u v') : v = v' := by
-  obtain ⟨a, xs, b, ys, hu, hv, hm⟩ := h
-  obtain ⟨a', xs', b', ys', hu', hv', hm'⟩ := h'
-  have he := List.cons.inj (hu.symm.trans hu')
-  obtain ⟨rfl, rfl⟩ := unique_right hk hm hm' (by omega) he.2
-  exact Subtype.ext (Composition.ext (hv.trans hv'.symm))
-
-private theorem source_eq {v : Target k m n} {u u' : Source k m n}
-    (h : paired u v) (h' : paired u' v) : u = u' := by
-  obtain ⟨a, xs, b, ys, hu, hv, hm⟩ := h
-  obtain ⟨a', xs', b', ys', hu', hv', hm'⟩ := h'
-  have he := List.cons.inj (hv.symm.trans hv')
-  obtain ⟨rfl, rfl⟩ := unique_left hm hm' (by omega) he.2
-  exact Subtype.ext (Composition.ext (hu.trans hu'.symm))
-
-end card_composition_huang_franklin
-
-open card_composition_huang_franklin in
-/-- **Huang's Franklin-type identity for compositions.** Let $k \ge 1$, $m \ge 0$ and $n \ge 1$.
-The number of compositions of $n$ with exactly $m$ parts not congruent to $1$ modulo $k$, all of
-which are greater than $k$, equals the number of compositions of $n + k - 1$ with exactly $m$
-parts less than $k$ in which every part less than $k$ is preceded by a part at least $k$ and is
-followed by a part that is either the last part or greater than $k$.
-
-Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
-of Integer Sequences 27 (2024), Article 24.6.5, Theorem 15 (Huang)
-(`jis-2024-24.6.5-thm-15`). -/
-public theorem card_composition_huang_franklin (k m n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    Nat.card {c : Composition n //
-        (c.blocks.filter fun a => a % k ≠ 1 % k).length = m ∧
-          ∀ a ∈ c.blocks, a % k ≠ 1 % k → k < a}
-      = Nat.card {c : Composition (n + k - 1) //
-        (c.blocks.filter fun a => a < k).length = m ∧ IsHuangSmallPartPlacement k c.blocks} := by
-  choose f hf using target_partner (m := m) hk hn
-  choose g hg using source_partner (m := m) hk hn
-  exact Nat.card_congr
-    { toFun := f
-      invFun := g
-      left_inv := fun u => source_eq (hg (f u)) (hf u)
-      right_inv := fun v => target_eq hk (hf (g v)) (hg v) }
-
-namespace compositionOddMinusEven_huang_eq_sum
-
-open card_composition_huang_franklin
 
 -- Each source part is a terminal action (ordinary or marked), preceded by a run
 -- of shifts. The second coordinate records the excess of a small part over one.
@@ -587,6 +489,28 @@ private theorem codeWord_preimage {k : ℕ} (hk : 0 < k) (xs : List ℕ) (hx : l
   rw [offset_codeOf _ _ hk (by omega)]
   omega
 
+/-- Let `0 < k`. Reading each code as the part it encodes is a bijection from the code words with
+exactly `m` marks whose parts sum to `n` to the compositions of `n` with exactly `m` parts not
+congruent to one modulo `k`, all of which are greater than `k`. -/
+private noncomputable def codeWordSource {k m n : ℕ} (hk : 0 < k) :
+    CodeWord k m n ≃ Source k m n := by
+  refine Equiv.ofBijective (fun w => ⟨⟨w.val.map (codePart k), ?_, w.prop.1⟩,
+    (codeMarks k _).trans w.prop.2, ?_⟩) ⟨fun u v h => ?_, fun u => ?_⟩
+  · intro x hx
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx
+    exact Nat.succ_pos _
+  · intro x hx hmod
+    obtain ⟨⟨q, _ | g⟩, _, rfl⟩ := List.mem_map.mp hx
+    · simp [codePart, offset] at hmod
+    · have : k ≤ (q + 1) * k := Nat.le_mul_of_pos_left k q.succ_pos
+      simp only [codePart, offset]
+      omega
+  · exact Subtype.ext (List.map_injective_iff.mpr (codePart_injective k hk)
+      (congrArg (fun c : Source k m n => c.val.blocks) h))
+  · obtain ⟨ps, he⟩ := codeWord_preimage hk _ ((leftOK_iff fun _ => u.val.blocks_pos).mpr u.prop.2)
+    exact ⟨⟨ps, he ▸ u.val.blocks_sum, (codeMarks k ps).symm.trans (he ▸ u.prop.1)⟩,
+      Subtype.ext (Composition.ext he)⟩
+
 private noncomputable def codeWordTarget {k m n : ℕ} (hk : 0 < k) (hn : 0 < n) :
     CodeWord k m n ≃ Target k m n := by
   classical
@@ -599,14 +523,12 @@ private noncomputable def codeWordTarget {k m n : ℕ} (hk : 0 < k) (hn : 0 < n)
     have he := List.cons.inj (ht.symm.trans ((congrArg (fun t : Target k m n => t.val.blocks)
       huv).trans ht'))
     obtain ⟨rfl, rfl⟩ := unique_left hm hm' (by omega) he.2
-    exact Subtype.ext (List.map_injective_iff.mpr (codePart_injective k hk) (hu.trans hv.symm))
+    exact (codeWordSource hk).injective (Subtype.ext (Composition.ext (hu.trans hv.symm)))
   · intro v
     obtain ⟨u, a, xs, b, ys, hu, hv, hm⟩ := source_partner hk hn v
-    obtain ⟨ps, he⟩ := codeWord_preimage hk u.val.blocks (hu ▸ left_valid hm)
-    let w : CodeWord k m n :=
-      ⟨ps, he ▸ u.val.blocks_sum, (codeMarks k ps).symm.trans (he ▸ u.prop.1)⟩
+    obtain ⟨w, rfl⟩ := (codeWordSource hk).surjective u
     obtain ⟨⟨a', xs', b', ys', hps, hfv, hm'⟩, _⟩ := hf w
-    have h := List.cons.inj (hps.symm.trans (he.trans hu))
+    have h := List.cons.inj (hps.symm.trans hu)
     obtain ⟨rfl, rfl⟩ := unique_right hk hm' hm (by omega) h.2
     exact ⟨w, Subtype.ext (Composition.ext (hfv.trans hv.symm))⟩
 
@@ -614,6 +536,30 @@ private theorem codeWordTarget_length {k m n : ℕ} (hk : 0 < k) (hn : 0 < n)
     (w : CodeWord k m n) :
     (codeWordTarget hk hn w).val.length + 1 = 2 * (m + 1) + shiftCount w.val := by
   exact (exists_target_of_code hk hn w).choose_spec.2
+
+end card_composition_huang_franklin
+
+open card_composition_huang_franklin in
+/-- **Huang's Franklin-type identity for compositions.** Let $k \ge 1$, $m \ge 0$ and $n \ge 1$.
+The number of compositions of $n$ with exactly $m$ parts not congruent to $1$ modulo $k$, all of
+which are greater than $k$, equals the number of compositions of $n + k - 1$ with exactly $m$
+parts less than $k$ in which every part less than $k$ is preceded by a part at least $k$ and is
+followed by a part that is either the last part or greater than $k$.
+
+Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
+of Integer Sequences 27 (2024), Article 24.6.5, Theorem 15 (Huang)
+(`jis-2024-24.6.5-thm-15`). -/
+public theorem card_composition_huang_franklin (k m n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    Nat.card {c : Composition n //
+        (c.blocks.filter fun a => a % k ≠ 1 % k).length = m ∧
+          ∀ a ∈ c.blocks, a % k ≠ 1 % k → k < a}
+      = Nat.card {c : Composition (n + k - 1) //
+        (c.blocks.filter fun a => a < k).length = m ∧ IsHuangSmallPartPlacement k c.blocks} := by
+  exact Nat.card_congr ((codeWordSource hk).symm.trans (codeWordTarget hk hn))
+
+namespace compositionOddMinusEven_huang_eq_sum
+
+open card_composition_huang_franklin
 
 -- Stars and bars give the weak count; inclusion-exclusion bounds the colors.
 private abbrev HuangWeak (m H : ℕ) := {g : Fin m → ℕ // ∑ t, g t = H}
@@ -657,19 +603,13 @@ private def huangShift {r m H : ℕ} (s : Finset (Fin m)) (hs : s.card * r ≤ H
     change g.val i + huangOffset r s i - huangOffset r s i = g.val i
     omega
 
-private def huangGoodEquiv (r m H : ℕ) :
-    {g : HuangWeak m H // ∀ i, g.val i < r} ≃ {g : Fin m → Fin r // ∑ t, (g t : ℕ) = H} where
-  toFun g := ⟨fun i => ⟨g.val.val i, g.property i⟩, g.val.property⟩
-  invFun g := ⟨⟨fun i => (g.val i : ℕ), g.property⟩, fun i => (g.val i).isLt⟩
-  left_inv g := by
-    apply Subtype.ext
-    apply Subtype.ext
-    rfl
-  right_inv g := by
-    apply Subtype.ext
-    funext i
-    apply Fin.ext
-    rfl
+private def huangGoodEquiv (r m a N : ℕ) :
+    {g : Fin m → ℕ // a + (∑ t, g t) = N ∧ ∀ t ∈ Finset.univ, g t < r} ≃
+      {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} where
+  toFun g := ⟨fun i => ⟨g.val i, g.prop.2 i (Finset.mem_univ i)⟩, g.prop.1⟩
+  invFun g := ⟨fun i => g.val i, g.prop, fun i _ => (g.val i).isLt⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 -- Only the coordinates in `A` are bounded; the other coordinates are unrestricted.
 private theorem huangWeak_card_bounded (r i H : ℕ) (A : Finset (Fin i)) :
@@ -713,15 +653,6 @@ private theorem huangWeak_card_bounded (r i H : ℕ) (A : Finset (Fin i)) :
   apply Finset.sum_congr rfl
   intro l _
   split_ifs <;> simp [mul_left_comm, mul_assoc]
-
-private theorem huangBoundedCount (r m H : ℕ) :
-    (Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = H} : ℤ) =
-      ∑ l ∈ Finset.range (m + 1), if l * r ≤ H then
-        (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((m + (H - l * r) - 1).choose (H - l * r) : ℤ)
-        else 0 := by
-  classical
-  rw [← Nat.card_eq_fintype_card, Nat.card_congr (huangGoodEquiv r m H).symm]
-  simpa using huangWeak_card_bounded r m H Finset.univ
 
 -- Separate a word into its marked positions, their colors, and its shift counts.
 private abbrev MarkSet (i m : ℕ) := {s : Finset (Fin i) // s.card = m}
@@ -896,6 +827,35 @@ private lemma sum_range_ite_add_eq (c N B : ℕ) (hNB : N ≤ B) (F : ℕ → �
   · rw [ite_eq_right hc]
     exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
 
+/-- Let `N ≤ B` and let `A` be a set of indices below `i`. The number of `i`-tuples `g` of natural
+numbers with `a + ∑ t, g t = N` and `g t < r` for every `t ∈ A` is the sum of
+`(-1) ^ l * A.card.choose l * (i + j - 1).choose j` over the `l ≤ A.card` and `j ≤ B` with
+`a + l * r + j = N`. -/
+private theorem huangWeak_card_bounded_add {i N B : ℕ} (hNB : N ≤ B) (a r : ℕ)
+    (A : Finset (Fin i)) :
+    (Nat.card {g : Fin i → ℕ // a + (∑ t, g t) = N ∧ ∀ t ∈ A, g t < r} : ℤ) =
+      ∑ l ∈ Finset.range (A.card + 1), ∑ j ∈ Finset.range (B + 1),
+        if a + l * r + j = N then
+          (-1 : ℤ) ^ l * (A.card.choose l : ℤ) * ((i + j - 1).choose j : ℤ)
+        else 0 := by
+  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * r) N B hNB _]
+  by_cases ha : a ≤ N
+  · let e : {g : Fin i → ℕ // a + (∑ t, g t) = N ∧ ∀ t ∈ A, g t < r} ≃
+        {g : HuangWeak i (N - a) // ∀ t ∈ A, g.val t < r} :=
+      { toFun := fun g => ⟨⟨g.val, by have := g.prop.1; omega⟩, g.prop.2⟩
+        invFun := fun g => ⟨g.val.val, by have := g.val.prop; omega, g.prop⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    rw [Nat.card_congr e, huangWeak_card_bounded]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    by_cases hl : l * r ≤ N - a
+    · rw [ite_eq_left hl, ite_eq_left (show a + l * r ≤ N by omega), Nat.sub_sub]
+    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * r ≤ N by omega)]
+  · let : IsEmpty {g : Fin i → ℕ // a + (∑ t, g t) = N ∧ ∀ t ∈ A, g t < r} :=
+      ⟨fun g => ha (g.prop.1 ▸ Nat.le_add_right _ _)⟩
+    simp only [Nat.card_of_isEmpty, Nat.cast_zero]
+    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
+
 private theorem colorCountToSum (r m N a j i : ℕ) :
     (-1 : ℤ) ^ j * (i.choose m : ℤ) * ((i + j - 1).choose j : ℤ) *
         (Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} : ℤ) =
@@ -904,22 +864,11 @@ private theorem colorCountToSum (r m N a j i : ℕ) :
           (-1 : ℤ) ^ (l + j) * (i.choose m : ℤ) * ((i + j - 1).choose j : ℤ) *
             (m.choose l : ℤ) * ((m + h - 1).choose h : ℤ)
         else 0 := by
-  classical
-  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * r) N N le_rfl _]
-  by_cases ha : a ≤ N
-  · have hcard : Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} =
-        Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = N - a} :=
-      Fintype.card_congr (Equiv.subtypeEquivRight fun _ => by omega)
-    rw [hcard, huangBoundedCount, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    by_cases hl : l * r ≤ N - a
-    · rw [ite_eq_left hl, ite_eq_left (show a + l * r ≤ N by omega), Nat.sub_sub, pow_add]
-      ac_rfl
-    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * r ≤ N by omega), mul_zero]
-  · let : IsEmpty {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} :=
-      ⟨fun g => ha (g.prop ▸ Nat.le_add_right _ _)⟩
-    simp only [Fintype.card_eq_zero, Nat.cast_zero, mul_zero]
-    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr (huangGoodEquiv r m a N).symm,
+    huangWeak_card_bounded_add le_rfl, Finset.card_fin]
+  simp only [Finset.mul_sum, mul_ite, mul_zero, pow_add]
+  refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun h _ => ?_
+  ac_rfl
 
 -- At fixed length, compositions are positive tuples summing to N.
 private abbrev SmallPartsFiber (k m N i : ℕ) := {c : Composition N //
@@ -1021,42 +970,6 @@ private noncomputable def smallPartsRemainderEquiv {k : ℕ} (hk : 1 ≤ k) (m N
       rw [smallPartsBaseline_of_mem ht]
       omega
 
--- With a fixed mark set, the formula is independent of which positions carry the marks.
-private theorem smallPartsRemainder_card {i m : ℕ} (k N B : ℕ) (hNB : N ≤ B) (s : MarkSet i m) :
-    (Nat.card (SmallPartsRemainder k N s) : ℤ) =
-      ∑ j ∈ Finset.range (B + 1), ∑ l ∈ Finset.range (m + 1),
-        if i + (i - m) * (k - 1) + l * (k - 1) + j = N then
-          (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ)
-        else 0 := by
-  rw [Finset.sum_comm]
-  let a := i + (i - m) * (k - 1)
-  change _ = ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (B + 1),
-    if a + l * (k - 1) + j = N then
-      (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ) else 0
-  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * (k - 1)) N B hNB _]
-  by_cases ha : a ≤ N
-  · let e : SmallPartsRemainder k N s ≃
-        {g : HuangWeak i (N - a) // ∀ t ∈ s.val, g.val t < k - 1} :=
-      { toFun := fun g => ⟨⟨g.val, by
-          have hg : a + (∑ t, g.val t) = N := g.prop.1
-          omega⟩, g.prop.2⟩
-        invFun := fun g => ⟨g.val.val, by
-          change a + (∑ t, g.val.val t) = N
-          rw [g.val.prop]
-          omega, g.prop⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr e, huangWeak_card_bounded, s.prop]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    by_cases hl : l * (k - 1) ≤ N - a
-    · rw [ite_eq_left hl, ite_eq_left (show a + l * (k - 1) ≤ N by omega), Nat.sub_sub]
-    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * (k - 1) ≤ N by omega)]
-  · let : IsEmpty (SmallPartsRemainder k N s) := ⟨fun g => by
-      have hg : a + (∑ t, g.val t) = N := g.prop.1
-      omega⟩
-    simp only [Nat.card_of_isEmpty, Nat.cast_zero]
-    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
-
 private theorem smallPartsFiber_card {k m N B : ℕ} (hk : 1 ≤ k) (hNB : N ≤ B) (i : ℕ) :
     (Nat.card (SmallPartsFiber k m N i) : ℤ) =
       (i.choose m : ℤ) * ∑ j ∈ Finset.range (B + 1), ∑ l ∈ Finset.range (m + 1),
@@ -1074,8 +987,11 @@ private theorem smallPartsFiber_card {k m N B : ℕ} (hk : 1 ≤ k) (hNB : N ≤
       Subtype.ext (funext fun t => congrArg Fin.val (congrFun h t))
   rw [Nat.card_congr ((smallPartsTupleEquiv k m N i).symm.trans
     (smallPartsRemainderEquiv hk m N i).symm), Nat.card_sigma, Nat.cast_sum]
-  simp_rw [smallPartsRemainder_card k N B hNB]
-  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_finset_len, Fintype.card_fin]
+  have hs (s : MarkSet i m) : s.val.card = m := s.prop
+  -- With a fixed mark set, the formula is independent of which positions carry the marks.
+  simp_rw [huangWeak_card_bounded_add hNB, hs]
+  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_finset_len, Fintype.card_fin,
+    Finset.sum_comm]
 
 end compositionOddMinusEven_huang_eq_sum
 
