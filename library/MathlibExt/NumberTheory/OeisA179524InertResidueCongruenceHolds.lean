@@ -141,6 +141,11 @@ private lemma choose_square_column {p s : ℕ} (hp : p.Prime) (ho : Odd p) (hs :
     ring
   simpa only [heq, dvd_neg] using hd
 
+private lemma choose_double_mul (n k : ℕ) :
+    n.choose (2 * k) * k.centralBinom = n.choose k * (n - k).choose k := by
+  simpa only [Nat.centralBinom_eq_two_mul_choose, show 2 * k - k = k by omega] using
+    Nat.choose_mul (n := n) (k := 2 * k) (s := k) (by omega)
+
 private lemma prime_block_congruence {p : ℕ} (hp : p.Prime) (ho : Odd p) :
     ∑ n ∈ range p, a n ≡ ∑ k ∈ range ((p + 1) / 2),
       (-4 : ℤ) ^ k * ((2 * k).choose k : ℤ) ^ 2 *
@@ -154,16 +159,9 @@ private lemma prime_block_congruence {p : ℕ} (hp : p.Prime) (ho : Odd p) :
       _ = ∑ k ∈ range (n + 1), t n k := by
         apply sum_congr rfl
         intro k _
-        have hchoose := Nat.choose_mul (n := n) (k := 2 * k) (s := k) (by omega)
-        rw [show 2 * k - k = k by omega] at hchoose
         dsimp [t, w]
-        calc
-          _ = (-4 : ℤ) ^ k * ((n.choose k * (n - k).choose k : ℕ) : ℤ) ^ 2 := by
-            push_cast
-            ring
-          _ = _ := by
-            rw [← hchoose, Nat.cast_mul]
-            ring
+        rw [mul_assoc, ← mul_pow, ← Nat.cast_mul, ← choose_double_mul, Nat.cast_mul,
+          Nat.centralBinom_eq_two_mul_choose, mul_pow, mul_comm (_ ^ 2) (_ ^ 2), ← mul_assoc]
       _ = _ := by
         refine sum_subset (range_mono (by omega)) fun k hk hex => ?_
         have hnk : n < 2 * k := by simp only [mem_range] at hex; omega
@@ -181,37 +179,44 @@ private lemma prime_block_congruence {p : ℕ} (hp : p.Prime) (ho : Odd p) :
   have h := choose_square_column hp ho hkp (even_two_mul k)
   simpa only [show 2 * k + 2 * k + 1 = 4 * k + 1 by omega] using h.mul_left (w k)
 
+private lemma small_cast_ne_zero {K : Type*} [AddMonoidWithOne K] {p : ℕ} [CharP K p]
+    (n : ℕ) (hn : 0 < n) (hlt : n < p) : (n : K) ≠ 0 :=
+  (CharP.cast_eq_zero_iff K p n).not.mpr (Nat.not_dvd_of_pos_of_lt hn hlt)
+
+variable {K : Type*} [Field K] in
+private lemma half_row {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p = 2 * h + 1)
+    {k : ℕ} (hk : k < p) : (k.centralBinom : K) = (-4) ^ k * (h.choose k : K) := by
+  have half : 2 * (h : K) + 1 = 0 := by
+    exact_mod_cast (show ((2 * h + 1 : ℕ) : K) = 0 by rw [← hp, CharP.cast_eq_zero K p])
+  by_cases hkh : k ≤ h
+  · induction k with
+    | zero => simp
+    | succ k ih =>
+      have b := congrArg (Nat.cast : ℕ → K) (Nat.succ_mul_centralBinom_succ k)
+      have c := congrArg (Nat.cast : ℕ → K) (Nat.choose_succ_right_eq h k)
+      have e := ih (by omega) (by omega)
+      push_cast [Nat.cast_sub (by omega : k ≤ h)] at b c
+      apply mul_left_cancel₀ (small_cast_ne_zero (K := K) (k + 1) (by omega) hk)
+      rw [Nat.cast_add_one, pow_succ]
+      linear_combination b + 4 * (-4 : K) ^ k * c +
+        2 * (2 * (k : K) + 1) * e + 2 * (-4 : K) ^ k * (h.choose k : K) * half
+  · have hz := (Fact.out : p.Prime).dvd_choose hk (by omega : 2 * k - k < p) (by omega)
+    rw [Nat.choose_eq_zero_of_lt (by omega : h < k), Nat.cast_zero, mul_zero]
+    exact (CharP.cast_eq_zero_iff K p _).mpr hz
+
 private lemma central_reflection {p h : ℕ} [Fact p.Prime] (hp : 2 * h + 1 = p)
     (j : ℕ) (hj : j ≤ h) :
     (16 : ZMod p) ^ j * (h - j).centralBinom = (h.centralBinom : ZMod p) * j.centralBinom := by
-  have hb (n : ℕ) :
-      ((n : ZMod p) + 1) * (n + 1).centralBinom =
-        2 * (2 * (n : ZMod p) + 1) * n.centralBinom := by
-    exact_mod_cast congrArg (Nat.cast : ℕ → ZMod p) (Nat.succ_mul_centralBinom_succ n)
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    let l := h - (j + 1)
-    have hl : l + 1 = h - j := by dsimp [l]; omega
-    have hp' : 2 * (l + j + 1) + 1 = p := by dsimp [l]; omega
-    have hzero : 2 * ((l : ZMod p) + j + 1) + 1 = 0 := by
-      have hz := (congrArg (Nat.cast : ℕ → ZMod p) hp').trans (ZMod.natCast_self p)
-      simpa using hz
-    -- At complementary indices the two central binomial recurrences run in opposite directions.
-    have hlb := hb l
-    have step : 16 * ((j : ZMod p) + 1) * l.centralBinom =
-        2 * (2 * (j : ZMod p) + 1) * (l + 1).centralBinom := by
-      linear_combination 4 * hlb +
-        (8 * (l.centralBinom : ZMod p) - 2 * ((l + 1).centralBinom : ZMod p)) * hzero
-    have hne : ((j + 1 : ℕ) : ZMod p) ≠ 0 := by
-      rw [Ne, ZMod.natCast_eq_zero_iff]
-      exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
-    apply mul_left_cancel₀ hne
-    rw [← hl] at ih
-    change _ * (16 ^ (j + 1) * (l.centralBinom : ZMod p)) = _
-    rw [Nat.cast_add_one, pow_succ]
-    linear_combination 16 ^ j * step - (h.centralBinom : ZMod p) * hb j +
-      (2 * (2 * (j : ZMod p) + 1)) * ih (by omega)
+  rw [half_row hp.symm (by omega : h - j < p), half_row hp.symm (by omega : h < p),
+    half_row hp.symm (by omega : j < p), Nat.choose_symm hj, Nat.choose_self, Nat.cast_one,
+    mul_one, show (16 : ZMod p) = (-4) ^ 2 by norm_num, ← pow_mul, ← mul_assoc, ← pow_add,
+    show 2 * j + (h - j) = h + j by omega, pow_add, mul_assoc]
+
+private lemma central_half_sq {p h : ℕ} (hpr : p.Prime) (hp : 2 * h + 1 = p) :
+    (h.centralBinom : ZMod p) ^ 2 = 1 := by
+  have hc := choose_reflect hpr (i := h) (s := h) (by omega) (by omega)
+  rw [show p - 1 - h = h by omega, Nat.choose_self, Nat.cast_one, mul_one] at hc
+  rw [Nat.centralBinom_eq_two_mul_choose, two_mul, hc, pow_right_comm, neg_one_sq, one_pow]
 
 private lemma reverse_column {p h k j : ℕ} [Fact p.Prime] (hp : 2 * h + 1 = p)
     (hkj : k + j = h) :
@@ -232,24 +237,20 @@ private lemma reverse_column {p h k j : ℕ} [Fact p.Prime] (hp : 2 * h + 1 = p)
   simpa only [show 2 * j + 2 * j = 4 * j by omega, (even_two_mul j).neg_one_pow,
     one_mul, show p - 1 - 2 * j = 2 * k by omega] using hrefl.symm
 
+private lemma denominator_ne_zero {K : Type*} [Ring K] [NoZeroDivisors K]
+    (htwo : (2 : K) ≠ 0) (j : ℕ) :
+    (-1024 : K) ^ j ≠ 0 := by
+  rw [show (-1024 : K) = -(2 ^ 10) by norm_num]
+  exact pow_ne_zero _ (neg_ne_zero.mpr (pow_ne_zero _ htwo))
+
 private lemma prime_block_mod_prime {p h : ℕ} [Fact p.Prime] (hp : 2 * h + 1 = p) :
     (∑ n ∈ range p, (a n : ZMod p)) =
       (-4 : ZMod p) ^ h * ∑ j ∈ range (h + 1),
         (j.centralBinom : ZMod p) ^ 2 * (4 * j).choose (2 * j) / (-1024) ^ j := by
   have hpr : p.Prime := Fact.out
   have ho : Odd p := ⟨h, by omega⟩
-  have htwo : (2 : ZMod p) ≠ 0 := by
-    change ((2 : ℕ) : ZMod p) ≠ 0
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by decide) (by have := hpr.two_le; omega)
-  have hden : (-1024 : ZMod p) ≠ 0 := by
-    rw [show (-1024 : ZMod p) = -(2 ^ 10) by norm_num]
-    exact neg_ne_zero.mpr (pow_ne_zero _ htwo)
-  have hb : (h.centralBinom : ZMod p) ^ 2 = 1 := by
-    have hc := choose_reflect hpr (i := h) (s := h) (by omega) (by omega)
-    rw [show p - 1 - h = h by omega, Nat.choose_self, Nat.cast_one, mul_one] at hc
-    rw [Nat.centralBinom_eq_two_mul_choose, two_mul, hc, ← pow_mul]
-    rw [Nat.mul_comm, (even_two_mul h).neg_one_pow]
+  have htwo : (2 : ZMod p) ≠ 0 :=
+    small_cast_ne_zero (p := p) 2 (by decide) (by have := hpr.two_le; omega)
   have hm := (prime_block_congruence hpr ho).of_dvd (dvd_pow_self (p : ℤ) (by decide : 2 ≠ 0))
   have hsum := (ZMod.intCast_eq_intCast_iff ..).mpr hm
   push_cast at hsum
@@ -263,11 +264,11 @@ private lemma prime_block_mod_prime {p h : ℕ} [Fact p.Prime] (hp : 2 * h + 1 =
   simp only [Nat.add_sub_cancel]
   change (-4 : ZMod p) ^ k * (k.centralBinom : ZMod p) ^ 2 *
       ((p + 2 * k).choose (4 * k + 1) : ZMod p) = _
-  rw [reverse_column hp hkj, ← mul_div_assoc, eq_div_iff (pow_ne_zero j hden)]
+  rw [reverse_column hp hkj, ← mul_div_assoc, eq_div_iff (denominator_ne_zero htwo j)]
   have hc := central_reflection hp j hjh
   change (16 : ZMod p) ^ j * k.centralBinom = h.centralBinom * j.centralBinom at hc
   have hsq : ((16 : ZMod p) ^ j * k.centralBinom) ^ 2 = (j.centralBinom : ZMod p) ^ 2 := by
-    rw [hc, mul_pow, hb, one_mul]
+    rw [hc, mul_pow, central_half_sq hpr hp, one_mul]
   have hd : (-1024 : ZMod p) ^ j = (-4) ^ j * (16 ^ j) ^ 2 := by
     rw [pow_right_comm (16 : ZMod p), ← mul_pow]
     norm_num
@@ -379,12 +380,9 @@ private lemma critical_coeff {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p = 2 
       linear_combination hz
     have hin : (i + 1 : K) ≠ 0 := by
       rw [← Nat.cast_add_one, Ne, CharP.cast_eq_zero_iff K p]
-      rintro ⟨m, hm⟩
-      rcases m with _ | _ | m
-      · simp at hm
-      · simp at hm; omega
-      · have hh := Nat.mul_le_mul_left p (show 2 ≤ m + 1 + 1 by omega)
-        omega
+      intro hdvd
+      have := Nat.eq_of_dvd_of_lt_two_mul (by omega) hdvd (by omega)
+      omega
     have diff : derivative (A ^ (i + 1) * B ^ (j + 1)) =
         C (i + 1 : K) * (D * A ^ i * B ^ j) := by
       rw [derivative_mul, derivative_pow, derivative_pow, Nat.add_sub_cancel,
@@ -471,29 +469,6 @@ private lemma inert_cubic_coeff {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p =
   have hc := critical_coeff hp f A B D hdiff hA hB hD hw
   simpa only [f, mul_pow, show p - 1 = h + h by omega, coeff_X_pow_mul, c] using hc
 
-private lemma half_row {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p = 2 * h + 1)
-    {k : ℕ} (hk : k < p) : (k.centralBinom : K) = (-4) ^ k * (h.choose k : K) := by
-  have half : 2 * (h : K) + 1 = 0 := by
-    exact_mod_cast (show ((2 * h + 1 : ℕ) : K) = 0 by rw [← hp, CharP.cast_eq_zero K p])
-  by_cases hkh : k ≤ h
-  · induction k with
-    | zero => simp
-    | succ k ih =>
-      have b := congrArg (Nat.cast : ℕ → K) (Nat.succ_mul_centralBinom_succ k)
-      have c := congrArg (Nat.cast : ℕ → K) (Nat.choose_succ_right_eq h k)
-      have e := ih (by omega) (by omega)
-      push_cast [Nat.cast_sub (by omega : k ≤ h)] at b c
-      have hu : ((k + 1 : ℕ) : K) ≠ 0 := by
-        rw [Ne, CharP.cast_eq_zero_iff K p]
-        exact Nat.not_dvd_of_pos_of_lt (by omega) hk
-      apply mul_left_cancel₀ hu
-      rw [Nat.cast_add_one, pow_succ]
-      linear_combination b + 4 * (-4 : K) ^ k * c +
-        2 * (2 * (k : K) + 1) * e + 2 * (-4 : K) ^ k * (h.choose k : K) * half
-  · have hz := (Fact.out : p.Prime).dvd_choose hk (by omega : 2 * k - k < p) (by omega)
-    rw [Nat.choose_eq_zero_of_lt (by omega : h < k), Nat.cast_zero, mul_zero]
-    exact (CharP.cast_eq_zero_iff K p _).mpr hz
-
 -- Pair consecutive factors in the falling factorial of length 2j. One of the two factors
 -- in each pair reflects across p, producing the sign in the shifted Legendre coefficient.
 private lemma quarter_row {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p = 2 * h + 1)
@@ -568,10 +543,8 @@ private lemma legendre_vanish {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : p = 2
   · apply sum_congr rfl
     intro j hj
     have hle := mem_range_succ_iff.mp hj
-    have hpair := Nat.choose_mul (n := h) (k := 2 * j) (s := j) (by omega)
-    rw [show 2 * j - j = j by omega] at hpair
     have hc := quarter_row (K := K) hp hle
-    rw [Nat.centralBinom_eq_two_mul_choose, ← Nat.cast_mul, hpair, Nat.cast_mul] at hc
+    rw [← Nat.cast_mul, choose_double_mul, Nat.cast_mul] at hc
     rw [coeff_mul_natCast, mul_pow, ← C_pow, coeff_C_mul, coeff_X_pow_mul',
       ite_eq_left (Nat.sub_le _ _), Nat.sub_sub_self (by omega), coeff_X_add_C_pow]
     change (-4 : K) ^ h * (((shiftedLegendre _).coeff j : K) * (d / 4) ^ j) = _
@@ -596,9 +569,6 @@ private lemma inert_hypergeometric {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : 
       (j.centralBinom : K) ^ 2 * (4 * j).choose (2 * j) / (-1024) ^ j) = 0 := by
   let x : K := (2 - r ^ 2) / 4
   have h4 : (4 : K) ≠ 0 := by rw [show (4 : K) = 2 ^ 2 by norm_num]; exact pow_ne_zero _ htwo
-  have hden : (-1024 : K) ≠ 0 := by
-    rw [show (-1024 : K) = -(2 ^ 10) by norm_num]
-    exact neg_ne_zero.mpr (pow_ne_zero _ htwo)
   have hscale : x * (1 - x) * (-1024) = (4 : K) * 16 := by
     dsimp [x]
     field_simp [h4]
@@ -623,7 +593,7 @@ private lemma inert_hypergeometric {p h : ℕ} [Fact p.Prime] [CharP K p] (hp : 
   have hb := half_row (K := K) hp (k := 2 * j) (by omega)
   rw [Nat.centralBinom_eq_two_mul_choose, show 2 * (2 * j) = 4 * j by omega, pow_mul,
     show (-4 : K) ^ 2 = 16 by norm_num] at hb
-  rw [hb, div_eq_iff (pow_ne_zero _ hden)]
+  rw [hb, div_eq_iff (denominator_ne_zero htwo j)]
   rw [mul_assoc (_ * _) _ ((-1024 : K) ^ j), ← mul_pow, hscale, mul_pow]
   linear_combination -(j.centralBinom : K) * 16 ^ j * hc
 
@@ -634,20 +604,18 @@ private lemma inert_block_mod_prime {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h +
     (∑ n ∈ range p, (a n : ZMod p)) = 0 := by
   let K := AlgebraicClosure (ZMod p)
   have hlarge : 5 < p := by rcases hr with hr | hr | hr | hr <;> omega
-  have hn (n : ℕ) (h0 : 0 < n) (hnp : n < p) : (n : K) ≠ 0 := by
-    rw [Ne, CharP.cast_eq_zero_iff K p]
-    exact Nat.not_dvd_of_pos_of_lt h0 hnp
   obtain ⟨r, hr4⟩ := IsAlgClosed.exists_pow_nat_eq (5 : K) (by decide : 0 < 4)
   have hr0 : r ≠ 0 := by
     rintro rfl
-    exact hn 5 (by decide) hlarge (by simpa using hr4.symm)
+    exact small_cast_ne_zero (K := K) 5 (by decide) hlarge (by simpa using hr4.symm)
   rw [prime_block_mod_prime hp.symm]
   suffices hsum : (∑ j ∈ range (h + 1),
       (j.centralBinom : ZMod p) ^ 2 * (4 * j).choose (2 * j) / (-1024) ^ j) = 0 by
     rw [hsum, mul_zero]
   apply (algebraMap (ZMod p) K).injective
   simpa only [map_sum, map_div₀, map_mul, map_pow, map_natCast, map_neg, map_ofNat, map_zero]
-    using inert_hypergeometric hp hr r hr4 hr0 (hn 2 (by decide) (by omega))
+    using inert_hypergeometric hp hr r hr4 hr0
+      (small_cast_ne_zero (p := p) 2 (by decide) (by omega))
 
 private def column (p k : ℕ) : ℕ := k.centralBinom ^ 2 * (p + 2 * k).choose (4 * k + 1)
 
@@ -712,9 +680,7 @@ private lemma column_rec {p h k : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (hk :
   simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, cast_s] at bc
   have bin := congrArg (Nat.cast : ℕ → R) (Nat.succ_mul_centralBinom_succ k)
   push_cast at bin
-  have sq : (p : R) ^ 2 = 0 := by
-    rw [← Nat.cast_pow]
-    exact ZMod.natCast_self _
+  have sq := ZMod.natCast_pow_eq_zero_of_le p (le_refl 2)
   have cc : ((4 * (k : R) + 2) * (4 * (k : R) + 3) * (4 * (k : R) + 4) * (4 * (k : R) + 5)) *
       ((p + 2 * (k + 1)).choose (4 * (k + 1) + 1) : R) =
       (2 * (k : R) + 1) ^ 2 * (2 * (k : R) + 2) ^ 2 * ((p + 2 * k).choose (4 * k + 1) : R) := by
@@ -746,10 +712,8 @@ private lemma coeff_E (f : R[X]) (i : ℕ) : (E f).coeff i = (2 * i + 1) * f.coe
 
 private lemma half_square {p h : ℕ} (hp : p = 2 * h + 1) :
     (2 * (h : ZMod (p ^ 2)) + 1) ^ 2 = 0 := by
-  have hcast := congrArg (Nat.cast : ℕ → ZMod (p ^ 2)) hp.symm
-  push_cast at hcast
-  rw [hcast, ← Nat.cast_pow]
-  exact ZMod.natCast_self _
+  subst p
+  simpa using ZMod.natCast_pow_eq_zero_of_le (2 * h + 1) (le_refl 2)
 
 private lemma block_ode {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) :
     let f := block (ZMod (p ^ 2)) p h
@@ -828,8 +792,7 @@ private lemma invariant_zero {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (h�
       coeff_ofNat_zero, coeff_E, Nat.cast_zero, mul_zero, zero_add, one_mul, pow_two, f,
       block_coeff, zero_le, ite_true, column, Nat.centralBinom_zero, Nat.add_zero,
       Nat.choose_one_right]
-    have hz : (p : R) ^ 2 = 0 := by rw [← Nat.cast_pow]; exact ZMod.natCast_self _
-    linear_combination hz
+    linear_combination ZMod.natCast_pow_eq_zero_of_le p (le_refl 2)
   have hpcoeff : (invariant f).coeff p = 0 := by
     rw [show invariant f = X * G - G + (8 * (f * E f) - 3 * f ^ 2) by rw [hJ]; ring,
       coeff_add, coeff_sub, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hb (by omega : 2*h < p)),
@@ -891,8 +854,8 @@ private lemma ordinary_point {K : Type*} [Field K] {p h : ℕ} [Fact p.Prime] [C
     change (F (E u)).coeff n = _ * (F u).coeff n + _ * (F u).coeff (n + 1) at hl
     rw [hu, hv, mul_zero, zero_add] at hl
     have hn0 : (n + 1 : K) ≠ 0 := by
-      rw [← Nat.cast_add_one, Ne, CharP.cast_eq_zero_iff K p]
-      exact Nat.not_dvd_of_pos_of_lt (by omega) hn
+      rw [← Nat.cast_add_one]
+      exact small_cast_ne_zero _ (by omega) hn
     exact (mul_eq_zero.mp hl.symm).resolve_left (mul_ne_zero (mul_ne_zero h₂ ha) hn0)
   have vanish (i : ℕ) (hi : i ≤ h) :
       (F f).coeff i = 0 ∧ (F (E f)).coeff i = 0 ∧
@@ -951,11 +914,8 @@ private lemma lift_block {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (hlarge
   simp only [invariant, eval_sub, eval_add, eval_mul, eval_X, eval_one, eval_pow, eval_ofNat,
     eval_zero] at inv
   change (-4 - 1) * (8 * u * w - 4 * v ^ 2) + 8 * u * v - 3 * u ^ 2 = 0 at inv
-  have hsmall (n : ℕ) (hn : 0 < n) (hlt : n < p) : (n : ZMod p) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt hn hlt
-  have h4 : (4 : ZMod p) ≠ 0 := hsmall 4 (by decide) (by omega)
-  have h5 : (5 : ZMod p) ≠ 0 := hsmall 5 (by decide) hlarge
+  have h4 : (4 : ZMod p) ≠ 0 := small_cast_ne_zero (p := p) 4 (by decide) (by omega)
+  have h5 : (5 : ZMod p) ≠ 0 := small_cast_ne_zero 5 (by decide) hlarge
   have hv : σ v = 0 := by
     have hi := congrArg σ inv
     simp only [map_add, map_sub, map_neg, map_mul, map_pow, map_ofNat, map_one, hu, mul_zero,
@@ -969,8 +929,8 @@ private lemma lift_block {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (hlarge
     have eqn : p + 2 * h = 4 * h + 1 := by omega
     simp only [F, f, coeff_map, block_coeff, le_refl, ite_true, column, eqn, Nat.choose_self,
       mul_one, Nat.cast_pow, map_pow, map_natCast, coeff_zero] at ez
-    rw [half_row (K := ZMod p) hp (by omega : h < p), Nat.choose_self, Nat.cast_one, mul_one] at ez
-    exact pow_ne_zero _ (pow_ne_zero h (neg_ne_zero.mpr h4)) ez
+    rw [central_half_sq (Fact.out : p.Prime) hp.symm] at ez
+    exact one_ne_zero ez
   have odeF : 4 * (1 - X) * E (E (E F)) = 12 * E (E F) - 11 * E F + 3 * F := by
     have ho := congrArg (fun g : R[X] => g.map σ) (block_ode hp)
     simpa only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_one, map_X,
@@ -984,7 +944,7 @@ private lemma lift_block {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (hlarge
     have h₁ : (E F).eval (-4) = 0 := by rw [← mE, hmap]; exact hv
     have hn := ordinary_point (by omega : h < p) (-4 : ZMod p) (neg_ne_zero.mpr h4)
       (by simpa only [show (1 - (-4) : ZMod p) = 5 by ring] using h5)
-      (hsmall 2 (by decide) (by omega)) F hd hF odeF h₀ h₁
+      (small_cast_ne_zero (p := p) 2 (by decide) (by omega)) F hd hF odeF h₀ h₁
     rwa [← mE, ← mE, hmap] at hn
   have valcast (t : R) : (t.val : ZMod p) = σ t := by
     rw [← map_natCast σ, ZMod.natCast_zmod_val]
@@ -998,7 +958,7 @@ private lemma lift_block {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (hlarge
     exact ⟨q, by rw [← Nat.cast_mul, ← hq, ZMod.natCast_zmod_val]⟩
   obtain ⟨b,hb⟩ := ker u hu
   obtain ⟨c,hc⟩ := ker v hv
-  have sq : (p : R) ^ 2 = 0 := by rw [← Nat.cast_pow]; exact ZMod.natCast_self _
+  have sq := ZMod.natCast_pow_eq_zero_of_le p (le_refl 2)
   have huu : u ^ 2 = 0 := by rw [hb, mul_pow, sq, zero_mul]
   have hvv : v ^ 2 = 0 := by rw [hc, mul_pow, sq, zero_mul]
   have huv : u * v = 0 := by rw [hb, hc, mul_mul_mul_comm, ← pow_two, sq, zero_mul]
