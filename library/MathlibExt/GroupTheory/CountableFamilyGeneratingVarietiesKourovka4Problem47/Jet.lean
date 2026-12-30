@@ -129,6 +129,11 @@ power of the series variable after adding that integer times the first to the se
 def shift (d : ℤ) (a : A) : A :=
   (t ^ d * a.1, t ^ d * (a.2 + d * a.1))
 
+/-- On the first coordinate, shifting multiplies by an integer power of the series variable. -/
+theorem shift_fst (d : ℤ) (a : A) :
+    (shift d a).1 = (algebraMap (PowerSeries F) K PowerSeries.X) ^ d * a.1 := by
+  simp [shift, t, inc]
+
 /-- Shifting by zero fixes every pair. -/
 @[simp] theorem shift_zero (a : A) : shift 0 a = a := by simp [shift]
 

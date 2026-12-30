@@ -266,6 +266,31 @@ private theorem parity_u (b : ℕ → F) : parity 1 (u (FreeGroup.lift (letters 
 
 end Witness
 
+/-- There is a substitution with translation coordinates zero or `(1,0)` and
+vectors zero or the identity basis vector on generators. The auxiliary bracket
+has parity one at the identity, the commutator of letters four and five has
+translation `H 1 (1,0)`, and the last shift index is one. -/
+theorem exists_calibration (b : ℕ → F) :
+    ∃ φ : FreeGroup ℕ →* Witness b,
+      (∀ i, (φ (.of i)).q.a = 0 ∨ (φ (.of i)).q.a = (1, 0)) ∧
+      (∀ i, (φ (.of i)).v = 0 ∨ (φ (.of i)).v = basis 1) ∧
+      parity 1 ⁅⁅φ (.of 0), φ (.of 1)⁆ ^ 2, ⁅φ (.of 2), φ (.of 3)⁆ ^ 3⁆.v = 1 ∧
+      ⁅(φ (.of 4)).q, (φ (.of 5)).q⁆.a = H 1 (1, 0) ∧ (φ (.of 6)).q.d = 1 := by
+  refine ⟨FreeGroup.lift (Witness.letters b), ?_, ?_, Witness.parity_u b, ?_, ?_⟩
+  · intro i
+    rw [FreeGroup.lift_apply_of]
+    unfold Witness.letters
+    split <;> first | exact Or.inl rfl | exact Or.inr rfl
+  · intro i
+    rw [FreeGroup.lift_apply_of]
+    unfold Witness.letters
+    split <;> first | exact Or.inl rfl | exact Or.inr rfl
+  · have h := comm_translate (Witness.move b).q 1 (1, 0)
+    rw [pow_one, Nat.cast_one, one_mul] at h
+    simp only [FreeGroup.lift_apply_of, Witness.letters, h]
+    rfl
+  · rw [FreeGroup.lift_apply_of]; rfl
+
 /-- For every bit assignment with bit one at three, some evaluation into the
 corresponding witness group sends the reference word to a nonidentity element. -/
 theorem W_not_law {b : ℕ → F} (hb : b 3 = 1) :
