@@ -133,32 +133,6 @@ private theorem lrmin_τₗ {n : ℕ} (σ : Perm (n + 1)) :
   simp [Fin.forall_fin_succ, Fin.succ_lt_succ_iff, Fin.succ_pos, Fin.succAbove_last,
     Fin.castSucc_lt_last, add_comm]
 
-private theorem rlmax_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
-    permRightToLeftMaxCount (τ₀ σ) = permRightToLeftMaxCount σ := by
-  rw [permRightToLeftMaxCount, Finset.card_filter, Fin.sum_univ_succ, permRightToLeftMaxCount,
-    Finset.card_filter]
-  simp [Fin.forall_fin_succ, Fin.succ_lt_succ_iff, Fin.succ_pos]
-
-private theorem rlmax_τₗ {n : ℕ} (σ : Perm (n + 1)) :
-    permRightToLeftMaxCount (τₗ σ) = permRightToLeftMaxCount σ + 1 := by
-  rw [permRightToLeftMaxCount, Finset.card_filter, Fin.sum_univ_succ, permRightToLeftMaxCount,
-    Finset.card_filter]
-  simp [Fin.forall_fin_succ, Fin.succ_lt_succ_iff, Fin.succ_pos, Fin.succAbove_last,
-    Fin.castSucc_lt_last, add_comm]
-
-private theorem rlmin_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
-    permRightToLeftMinCount (τ₀ σ) = permRightToLeftMinCount σ + 1 := by
-  rw [permRightToLeftMinCount, Finset.card_filter, Fin.sum_univ_succ, permRightToLeftMinCount,
-    Finset.card_filter]
-  simp [Fin.forall_fin_succ, Fin.succ_lt_succ_iff, Fin.succ_pos, add_comm]
-
-private theorem rlmin_τₗ {n : ℕ} (σ : Perm (n + 1)) :
-    permRightToLeftMinCount (τₗ σ) = permRightToLeftMinCount σ := by
-  rw [permRightToLeftMinCount, Finset.card_filter, Fin.sum_univ_succ, permRightToLeftMinCount,
-    Finset.card_filter]
-  simp [Fin.forall_fin_succ, Fin.succ_lt_succ_iff, Fin.succAbove_last,
-    not_lt_of_ge (Fin.le_last _)]
-
 private theorem peak_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (i : Fin (n + 1)) :
     IsPeakAt (decomposeFin'Symm p σ) i.succ ↔ IsPeakAt σ i := by
   simp [IsPeakAt, decomposeFin'Symm_mk_succ, Nat.add_one_le_iff]
@@ -215,48 +189,6 @@ private theorem valley_zero_τₗ {n : ℕ} (σ : Perm (n + 1)) : IsValleyAt (τ
         (Fin.last (n + 1)).succAbove (σ ⟨1, by omega⟩)) ↔ ∃ h : 1 < n + 1, _
   simp [Fin.succAbove_last, Fin.castSucc_lt_last]
 
-private theorem dasc_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
-    permDoubleAscents (τ₀ σ) = permDoubleAscents σ + if Up σ then 1 else 0 := by
-  rw [permDoubleAscents, Finset.card_filter, Fin.sum_univ_succ, permDoubleAscents,
-    Finset.card_filter]
-  simp only [isDoubleAscentAt_decomposeFin'Symm_succ, dasc_zero_τ₀, add_comm]
-
-private theorem dasc_τₗ {n : ℕ} (σ : Perm (n + 1)) :
-    permDoubleAscents (τₗ σ) = permDoubleAscents σ := by
-  rw [permDoubleAscents, Finset.card_filter, Fin.sum_univ_succ, permDoubleAscents,
-    Finset.card_filter]
-  simp only [isDoubleAscentAt_decomposeFin'Symm_succ, dasc_zero_τₗ, ite_false, zero_add]
-
-private theorem ddes_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
-    permDoubleDescents (τ₀ σ) = permDoubleDescents σ := by
-  rw [permDoubleDescents, Finset.card_filter, Fin.sum_univ_succ, permDoubleDescents,
-    Finset.card_filter]
-  simp only [isDoubleDescentAt_decomposeFin'Symm_succ, ddes_zero_τ₀, ite_false, zero_add]
-
-private theorem ddes_τₗ {n : ℕ} (σ : Perm (n + 1)) :
-    permDoubleDescents (τₗ σ) = permDoubleDescents σ + if Down σ then 1 else 0 := by
-  rw [permDoubleDescents, Finset.card_filter, Fin.sum_univ_succ, permDoubleDescents,
-    Finset.card_filter]
-  simp only [isDoubleDescentAt_decomposeFin'Symm_succ, ddes_zero_τₗ, add_comm]
-
-private theorem peaks_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
-    permPeaks (τ₀ σ) = permPeaks σ + if Down σ then 1 else 0 := by
-  rw [permPeaks, Finset.card_filter, Fin.sum_univ_succ, permPeaks, Finset.card_filter]
-  simp only [peak_succ, peak_zero_τ₀, add_comm]
-
-private theorem peaks_τₗ {n : ℕ} (σ : Perm (n + 1)) : permPeaks (τₗ σ) = permPeaks σ := by
-  rw [permPeaks, Finset.card_filter, Fin.sum_univ_succ, permPeaks, Finset.card_filter]
-  simp only [peak_succ, peak_zero_τₗ, ite_false, zero_add]
-
-private theorem valleys_τ₀ {n : ℕ} (σ : Perm (n + 1)) : permValleys (τ₀ σ) = permValleys σ := by
-  rw [permValleys, Finset.card_filter, Fin.sum_univ_succ, permValleys, Finset.card_filter]
-  simp only [valley_succ, valley_zero_τ₀, ite_false, zero_add]
-
-private theorem valleys_τₗ {n : ℕ} (σ : Perm (n + 1)) :
-    permValleys (τₗ σ) = permValleys σ + if Up σ then 1 else 0 := by
-  rw [permValleys, Finset.card_filter, Fin.sum_univ_succ, permValleys, Finset.card_filter]
-  simp only [valley_succ, valley_zero_τₗ, add_comm]
-
 /-! ### Weights and their sums over the avoiders -/
 
 private abbrev R := MvPolynomial (Fin 10) ℚ
@@ -280,22 +212,26 @@ private noncomputable def sf (b : Bool) : R := if b then MvPolynomial.X 4 else 1
 private theorem core_τ₀ {n : ℕ} (σ : Perm (n + 1)) :
     core (τ₀ σ) = MvPolynomial.X 0 * MvPolynomial.X 5 * core σ *
       ((if Up σ then MvPolynomial.X 6 else 1) * (if Down σ then MvPolynomial.X 8 else 1)) := by
-  have ha : permAscents (τ₀ σ) = permAscents σ + 1 := by
-    simp [permAscents_decomposeFin'Symm, Fin.succ_pos]
-  have hd : permDescents (τ₀ σ) = permDescents σ := by simp [permDescents_decomposeFin'Symm]
-  simp only [core, ha, hd, rlmax_τ₀, rlmin_τ₀, dasc_τ₀, ddes_τ₀, peaks_τ₀, valleys_τ₀, pow_add,
-    pow_one]
+  rw [core, core, permAscents_decomposeFin'Symm, permDescents_decomposeFin'Symm]
+  simp only [permRightToLeftMaxCount, permRightToLeftMinCount,
+    permDoubleAscents, permDoubleDescents, permPeaks, permValleys,
+    Finset.card_filter, Fin.sum_univ_succ (n := n + 1),
+    isDoubleAscentAt_decomposeFin'Symm_succ, isDoubleDescentAt_decomposeFin'Symm_succ,
+    peak_succ, valley_succ, dasc_zero_τ₀, ddes_zero_τ₀, peak_zero_τ₀, valley_zero_τ₀]
+  simp [Fin.forall_fin_succ (n := n + 1), Fin.succ_lt_succ_iff, Fin.succ_pos, pow_add]
   split_ifs <;> ring
 
 private theorem core_τₗ {n : ℕ} (σ : Perm (n + 1)) :
     core (τₗ σ) = MvPolynomial.X 1 * MvPolynomial.X 3 * core σ *
       ((if Up σ then MvPolynomial.X 9 else 1) * (if Down σ then MvPolynomial.X 7 else 1)) := by
-  have ha : permAscents (τₗ σ) = permAscents σ := by
-    simp [permAscents_decomposeFin'Symm, Fin.succAbove_last, not_lt_of_ge (Fin.le_last _)]
-  have hd : permDescents (τₗ σ) = permDescents σ + 1 := by
-    simp [permDescents_decomposeFin'Symm, Fin.succAbove_last, Fin.castSucc_lt_last]
-  simp only [core, ha, hd, rlmax_τₗ, rlmin_τₗ, dasc_τₗ, ddes_τₗ, peaks_τₗ, valleys_τₗ, pow_add,
-    pow_one]
+  rw [core, core, permAscents_decomposeFin'Symm, permDescents_decomposeFin'Symm]
+  simp only [permRightToLeftMaxCount, permRightToLeftMinCount,
+    permDoubleAscents, permDoubleDescents, permPeaks, permValleys,
+    Finset.card_filter, Fin.sum_univ_succ (n := n + 1),
+    isDoubleAscentAt_decomposeFin'Symm_succ, isDoubleDescentAt_decomposeFin'Symm_succ,
+    peak_succ, valley_succ, dasc_zero_τₗ, ddes_zero_τₗ, peak_zero_τₗ, valley_zero_τₗ]
+  simp [Fin.forall_fin_succ (n := n + 1), Fin.succ_lt_succ_iff, Fin.succ_pos,
+    Fin.succAbove_last, Fin.castSucc_lt_last, not_lt_of_ge (Fin.le_last _), pow_add]
   split_ifs <;> ring
 
 private theorem wt_τ₀ (a b : Bool) {n : ℕ} (σ : Perm (n + 1)) :
