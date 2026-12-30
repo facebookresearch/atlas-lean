@@ -17,6 +17,7 @@ import Mathlib.Analysis.Convex.Strict.Extreme
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Topology.Instances.ZMultiples
 
 /-!
@@ -333,27 +334,9 @@ private theorem pick_triangle_isCompact (u v : Fin 2 → ℤ) (h : pickDet u v �
 private theorem pick_triangle_measurableSet (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0) :
     MeasurableSet (pickTriangle u v h) := (pick_triangle_isCompact u v h).isClosed.measurableSet
 
-private theorem pick_measurePreserving_neg :
-    MeasurePreserving (fun x : Fin 2 → ℝ ↦ -x) volume volume := by
-  have hdet : (-1 : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
-    rw [Matrix.det_neg]
-    norm_num
-  have hmap := Real.map_matrix_volume_pi_eq_smul_volume_pi
-    (M := (-1 : Matrix (Fin 2) (Fin 2) ℝ)) (by simp [hdet])
-  rw [hdet] at hmap
-  norm_num at hmap
-  refine ⟨measurable_neg, ?_⟩
-  convert hmap using 1
-  ext x i
-  rfl
-
 private theorem pick_measurePreserving_reflect (u v : Fin 2 → ℤ) (h : pickDet u v ≠ 0) :
-    MeasurePreserving (pickReflect u v h) volume volume := by
-  change MeasurePreserving
-    ((fun x : Fin 2 → ℝ ↦ pickBasis u v h 0 + pickBasis u v h 1 + x) ∘ fun x ↦ -x)
-      volume volume
-  exact (measurePreserving_add_left volume (pickBasis u v h 0 + pickBasis u v h 1)).comp
-    pick_measurePreserving_neg
+    MeasurePreserving (pickReflect u v h) volume volume :=
+  Measure.measurePreserving_sub_left volume (pickBasis u v h 0 + pickBasis u v h 1)
 
 private theorem pick_reflect_image_eq_preimage (u v : Fin 2 → ℤ)
     (h : pickDet u v ≠ 0) :
@@ -994,23 +977,8 @@ private theorem pick_half_inter_eq_line {a c : Fin 2 → ℝ} (hac : a ≠ c) :
     exact ⟨le_rfl, le_rfl⟩
 
 private theorem pick_line_ne_top {a c : Fin 2 → ℝ} (hac : a ≠ c) : line[ℝ, a, c] ≠ ⊤ := by
-  intro htop
-  have hall : ∀ x : Fin 2 → ℝ, pickSide a c x = 0 := by
-    intro x
-    apply (pick_side_eq_zero_iff_mem_line hac x).2
-    rw [htop]
-    trivial
-  have ha : pickNormal a c a = 0 := by
-    have := hall 0
-    simp [pickSide] at this
-    linarith
-  apply pick_normal_ne_zero hac
-  ext x
-  have hx := hall x
-  change pickNormal a c x = 0
-  change pickNormal a c x - pickNormal a c a = 0 at hx
-  rw [ha, sub_zero] at hx
-  exact hx
+  simpa using affineSpan_image_ne_top_of_encard_le_finrank ℝ (s := {a, c})
+    (by simp [Set.encard_pair hac]) id
 
 private theorem pick_inter_line_eq_segment {P : Set (Fin 2 → ℝ)} (hP : Convex ℝ P)
     {a c : Fin 2 → ℝ} (hac : a ≠ c) (ha : a ∈ P.extremePoints ℝ)
@@ -1044,53 +1012,6 @@ private theorem pick_inter_line_eq_segment {P : Set (Fin 2 → ℝ)} (hP : Conve
     rw [← affineSegment_eq_segment ℝ] at hx
     exact affineSegment_subset_affineSpan ℝ a c hx
 
-private theorem pick_map_eq_of_mem_openSegment_of_eq (f : StrongDual ℝ (Fin 2 → ℝ))
-    {p q x : Fin 2 → ℝ} {r : ℝ} (hx : x ∈ openSegment ℝ p q)
-    (hp : f p = r) (hq : f q = r) : f x = r := by
-  rcases hx with ⟨s, t, hs, ht, hst, rfl⟩
-  rw [map_add, map_smul, map_smul, hp, hq]
-  simp only [smul_eq_mul]
-  rw [← add_mul, hst, one_mul]
-
-private theorem pick_endpoint_eq_of_openSegment_max (f : StrongDual ℝ (Fin 2 → ℝ))
-    {p q x : Fin 2 → ℝ} (hx : x ∈ openSegment ℝ p q)
-    (hp : f p ≤ f x) (hq : f q ≤ f x) : f p = f x ∧ f q = f x := by
-  rcases hx with ⟨s, t, hs, ht, hst, hxeq⟩
-  have hmap := congrArg f hxeq
-  rw [map_add, map_smul, map_smul] at hmap
-  simp only [smul_eq_mul] at hmap
-  have hsum : s * f x + t * f x = f x := by
-    rw [← add_mul, hst, one_mul]
-  constructor
-  · apply le_antisymm hp
-    apply le_of_not_gt
-    intro hlt
-    have hslt : s * f p < s * f x := mul_lt_mul_of_pos_left hlt hs
-    have htle : t * f q ≤ t * f x := mul_le_mul_of_nonneg_left hq ht.le
-    have := add_lt_add_of_lt_of_le hslt htle
-    rw [hmap, hsum] at this
-    exact (lt_irrefl _ this)
-  · apply le_antisymm hq
-    apply le_of_not_gt
-    intro hlt
-    have hsle : s * f p ≤ s * f x := mul_le_mul_of_nonneg_left hp hs.le
-    have htlt : t * f q < t * f x := mul_lt_mul_of_pos_left hlt ht
-    have := add_lt_add_of_le_of_lt hsle htlt
-    rw [hmap, hsum] at this
-    exact (lt_irrefl _ this)
-
-private theorem pick_continuousLinearMap_apply_coordinates
-    (f : StrongDual ℝ (Fin 2 → ℝ)) (x : Fin 2 → ℝ) :
-    f x = x 0 * f ![1, 0] + x 1 * f ![0, 1] := by
-  have hx : x = x 0 • ![1, 0] + x 1 • ![0, 1] := by
-    funext i
-    fin_cases i <;> simp
-  calc
-    f x = f (x 0 • ![1, 0] + x 1 • ![0, 1]) := congrArg f hx
-    _ = x 0 * f ![1, 0] + x 1 * f ![0, 1] := by
-      rw [map_add, map_smul, map_smul]
-      simp only [smul_eq_mul]
-
 private theorem pick_openSegment_subset_interior {P : Set (Fin 2 → ℝ)}
     (hP : Convex ℝ P) (hPint : (interior P).Nonempty) {a b c d y : Fin 2 → ℝ}
     (ha : a ∈ P) (hb : b ∈ P) (hc : c ∈ P) (hd : d ∈ P) (hac : a ≠ c)
@@ -1100,42 +1021,26 @@ private theorem pick_openSegment_subset_interior {P : Set (Fin 2 → ℝ)}
   by_contra hxint
   obtain ⟨f, hfne, hmax⟩ :=
     geometric_hahn_banach_of_nonempty_interior_point hP hxint hPint
-  obtain ⟨hfa, hfc⟩ :=
-    pick_endpoint_eq_of_openSegment_max f hx (hmax a ha) (hmax c hc)
-  have hfy : f y = f x := pick_map_eq_of_mem_openSegment_of_eq f hyac hfa hfc
-  have hfb_le : f b ≤ f y := by rw [hfy]; exact hmax b hb
-  have hfd_le : f d ≤ f y := by rw [hfy]; exact hmax d hd
-  obtain ⟨hfb, -⟩ := pick_endpoint_eq_of_openSegment_max f hybd hfb_le hfd_le
-  have hw : f (c - a) = 0 := by rw [map_sub, hfc, hfa, sub_self]
-  have hq : f (b - a) = 0 := by rw [map_sub, hfb, hfy, hfa, sub_self]
-  have hw' :
-      (c 0 - a 0) * f ![1, 0] + (c 1 - a 1) * f ![0, 1] = 0 := by
-    have hcoord := pick_continuousLinearMap_apply_coordinates f (c - a)
-    rw [hw] at hcoord
-    simpa only [Pi.sub_apply] using hcoord.symm
-  have hq' :
-      (b 0 - a 0) * f ![1, 0] + (b 1 - a 1) * f ![0, 1] = 0 := by
-    have hcoord := pick_continuousLinearMap_apply_coordinates f (b - a)
-    rw [hq] at hcoord
-    simpa only [Pi.sub_apply] using hcoord.symm
-  have hdet :
-      (c 0 - a 0) * (b 1 - a 1) - (c 1 - a 1) * (b 0 - a 0) ≠ 0 := by
-    rw [← pick_side_apply]
-    exact fun hz ↦ hbline ((pick_side_eq_zero_iff_mem_line hac b).1 hz)
-  have hf0prod :
-      ((c 0 - a 0) * (b 1 - a 1) - (c 1 - a 1) * (b 0 - a 0)) *
-        f ![1, 0] = 0 := by
-    linear_combination (b 1 - a 1) * hw' - (c 1 - a 1) * hq'
-  have hf1prod :
-      ((c 0 - a 0) * (b 1 - a 1) - (c 1 - a 1) * (b 0 - a 0)) *
-        f ![0, 1] = 0 := by
-    linear_combination (c 0 - a 0) * hq' - (b 0 - a 0) * hw'
-  have hf0 : f ![1, 0] = 0 := (mul_eq_zero.mp hf0prod).resolve_left hdet
-  have hf1 : f ![0, 1] = 0 := (mul_eq_zero.mp hf1prod).resolve_left hdet
-  apply hfne
-  ext z
-  rw [pick_continuousLinearMap_apply_coordinates, hf0, hf1]
-  simp
+  have hface : IsExposed ℝ P (f.toExposed P) := ContinuousLinearMap.toExposed.isExposed
+  have hx' : x ∈ f.toExposed P := ⟨hP.openSegment_subset ha hc hx, hmax⟩
+  have ha' := hface.isExtreme.left_mem_of_mem_openSegment ha hc hx' hx
+  have hc' := hface.isExtreme.right_mem_of_mem_openSegment ha hc hx' hx
+  have hy' := (hface.convex hP).openSegment_subset ha' hc' hyac
+  have hb' := hface.isExtreme.left_mem_of_mem_openSegment hb hd hy' hybd
+  -- Differences of maximizers lie in a proper subspace of the plane.
+  have hcol : Collinear ℝ (f.toExposed P) := by
+    have hle : vectorSpan ℝ (f.toExposed P) ≤ LinearMap.ker f.toLinearMap := by
+      rw [vectorSpan_def, Submodule.span_le]
+      rintro _ ⟨u, hu, v, hv, rfl⟩
+      change f (u - v) = 0
+      rw [map_sub, sub_eq_zero]
+      exact (hv.2 u hu.1).antisymm (hu.2 v hv.1)
+    have hne : LinearMap.ker f.toLinearMap ≠ ⊤ :=
+      LinearMap.ker_eq_top.not.mpr (ContinuousLinearMap.coe_injective.ne hfne)
+    have hlt := (Submodule.finrank_mono hle).trans_lt (Submodule.finrank_lt hne)
+    rw [Module.finrank_fin_fun] at hlt
+    exact collinear_iff_finrank_le_one.mpr (Nat.le_of_lt_succ hlt)
+  exact hbline (hcol.mem_affineSpan_of_mem_of_ne ha' hc' hb' hac)
 
 private theorem pick_side_combo (a c p q : Fin 2 → ℝ) (s t : ℝ) (hst : s + t = 1) :
     pickSide a c (s • p + t • q) = s * pickSide a c p + t * pickSide a c q := by
