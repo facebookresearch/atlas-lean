@@ -17,7 +17,7 @@ most one word, which is read off by following the second fields from $s(x)$ for 
 
 ## Proof depends on
 
-- [The predicates of a binary Greibach grammar describe the words derived from its nonterminals](greibach-grammar-predicates-describe-derived-words.md),
+- [Heap predicates and Greibach derivation trees](heap-predicates-and-greibach-derivation-trees.md),
   for the heaps that satisfy each side
 - [Heap segment encoding a binary word](heap-segment-encoding-a-binary-word.md),
   for a structure with $s(\hat 0) \ne s(\hat 1)$ that encodes a given nonempty word, which exists as there are infinitely many locations
