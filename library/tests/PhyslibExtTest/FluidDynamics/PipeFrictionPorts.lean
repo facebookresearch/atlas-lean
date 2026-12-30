@@ -263,9 +263,32 @@ example : (haalandDarcy (1 / 1000) ⟨by norm_num, by norm_num⟩).DarcyApplies 
 /-- The duct shape is compared too: the same smooth flow in a noncircular duct gets no factor from
 the circular-tube Blasius record. -/
 example :
-    ¬ blasiusDarcy.DarcyApplies { waterRequest with ductShape := DuctShape.noncircularDuct } := by
-  rintro ⟨-, h, -⟩
-  exact absurd h (by decide)
+    ¬ blasiusDarcy.DarcyApplies { waterRequest with ductShape := .noncircularDuct .square } :=
+  FrictionCorrelation.not_darcyApplies_of_shape_ne (by decide)
+
+/-- A synthetic power law accepts the matching square duct and rejects parallel plates
+at the same Reynolds number, roughness and development. -/
+example :
+    let C := powerLawFriction 1 (-1) "shape guard test" .darcy (.noncircularDuct .square)
+      .fullyDeveloped 0 le_rfl (Set.Ioi 0) (fun _ hr => hr) ⟨1, zero_lt_one⟩
+    let r : FrictionRequest := ⟨1, 0, .noncircularDuct .square, .fullyDeveloped⟩
+    C.DarcyApplies r ∧
+      ¬ C.DarcyApplies { r with ductShape := .noncircularDuct .parallelPlates } := by
+  dsimp only
+  refine ⟨⟨rfl, rfl, rfl, rfl, zero_lt_one⟩, FrictionCorrelation.not_darcyApplies_of_shape_ne ?_⟩
+  change DuctShape.noncircularDuct .parallelPlates ≠ DuctShape.noncircularDuct .square
+  decide
+
+/-- Different aspect ratios encoded in the calibration identifier remain distinct. -/
+example :
+    DuctShape.noncircularDuct (.other ⟨"rectangle 2:1", by decide⟩) ≠
+      DuctShape.noncircularDuct (.other ⟨"rectangle 3:1", by decide⟩) := by
+  decide
+
+/-- Even a shape match cannot admit a nonpositive Reynolds number. -/
+example (C : FrictionCorrelation) (r : FrictionRequest) (hr : r.reynolds ≤ 0) :
+    ¬ C.DarcyApplies r :=
+  fun h => (not_lt.mpr hr) (FrictionCorrelation.reynolds_pos_of_darcyApplies h)
 
 /-- **The stated equation holds on the whole validity set.** For every relative roughness in the
 documented range and every Reynolds number in the box, the recorded factor `f` satisfies
