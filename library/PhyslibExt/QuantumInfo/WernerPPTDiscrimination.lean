@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
@@ -82,17 +81,11 @@ of bipartite quantum states*, Commun. Math. Phys. 285 (2009), no. 1, 161–174,
 def partialTranspose {J : Type*} (M : Matrix (J × J) (J × J) ℂ) : Matrix (J × J) (J × J) ℂ :=
   .of fun x y ↦ M (x.1, y.2) (y.1, x.2)
 
-/-- Involution on two bipartite indices that exchanges their Bob coordinates. -/
-private def exch (J : Type*) : ((J × J) × (J × J)) ≃ ((J × J) × (J × J)) :=
-  ⟨fun x ↦ ((x.1.1, x.2.2), (x.2.1, x.1.2)), fun x ↦ ((x.1.1, x.2.2), (x.2.1, x.1.2)),
-    fun _ ↦ rfl, fun _ ↦ rfl⟩
-
 private lemma pt_trace {J : Type*} [Fintype J] (A B : Q J) :
     (partialTranspose A * partialTranspose B).trace = (A * B).trace := by
-  let f := fun z : (J × J) × (J × J) ↦ A z.1 z.2 * B z.2 z.1
-  have h := Equiv.sum_comp (exch J) f; simp only [Fintype.sum_prod_type] at h
-  simpa only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type, partialTranspose,
-    Matrix.of_apply, f, exch, Equiv.coe_fn_mk] using h
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type, partialTranspose,
+    Matrix.of_apply]
+  exact sum_congr rfl fun _ _ ↦ sum_comm_cycle.trans (sum_congr rfl fun _ _ ↦ sum_comm)
 
 private lemma pt_one {J : Type*} [DecidableEq J] : partialTranspose (1 : Q J) = 1 := by
   ext ⟨a, b⟩ ⟨c, d⟩; simp [partialTranspose, Matrix.one_apply, Prod.mk.injEq, eq_comm]
@@ -105,13 +98,9 @@ private lemma pos_pair {K : Type*} [Fintype K] {A B : Matrix K K ℂ}
   exact (g.mul_mul_conjTranspose_same a).trace_nonneg.1
 
 /-- Separate the first local symbol on each side while retaining the Alice–Bob cut. -/
-private def shift {J : Type*} (n : ℕ) :
-    ((Fin (n + 1) → J) × (Fin (n + 1) → J)) ≃ (((Fin n → J) × (Fin n → J)) × (J × J))
-    where
-  toFun x := ((fun i ↦ x.1 i.succ, fun i ↦ x.2 i.succ), (x.1 0, x.2 0))
-  invFun x := (Fin.cons x.2.1 x.1.1, Fin.cons x.2.2 x.1.2)
-  left_inv x := by ext i <;> refine Fin.cases ?_ (fun _ ↦ ?_) i <;> rfl
-  right_inv x := by rcases x with ⟨⟨a, b⟩, ⟨u, v⟩⟩; simp
+private def shift {J : Type*} {n : ℕ} (x : (Fin (n + 1) → J) × (Fin (n + 1) → J)) :
+    ((Fin n → J) × (Fin n → J)) × (J × J) :=
+  ((Fin.tail x.1, Fin.tail x.2), (x.1 0, x.2 0))
 
 /-- **Copies grouped by party.** The $n$-copy operator has entries given by the product of
 the $n$ single-copy entries. Its row and column labels each consist of Alice's entire word
@@ -126,9 +115,9 @@ def tensorPower {J : Type*} (M : Matrix (J × J) (J × J) ℂ) (n : ℕ) :
   .of fun x y ↦ ∏ i, M (x.1 i, x.2 i) (y.1 i, y.2 i)
 
 private lemma copies_succ {J : Type*} (A : Q J) (n : ℕ) :
-    tensorPower A (n + 1) = (tensorPower A n ⊗ₖ A).submatrix (shift n) (shift n) := by
+    tensorPower A (n + 1) = (tensorPower A n ⊗ₖ A).submatrix shift shift := by
   ext i j
-  simp [tensorPower, shift, Fin.prod_univ_succ, mul_comm]
+  simp [tensorPower, shift, Fin.tail, Fin.prod_univ_succ, mul_comm]
 
 private lemma copies_zero {J : Type*} [DecidableEq J] (A : Q J) : tensorPower A 0 = 1 := by
   ext x y; simp [tensorPower, Matrix.one_apply, Subsingleton.elim x y]
@@ -140,25 +129,16 @@ private lemma copies_psd {J : Type*} {A : Q J} (h : A.PosSemidef) (n : ℕ) :
   | zero => rw [copies_zero]; exact .one
   | succ n ih => rw [copies_succ]; exact (ih.kronecker h).submatrix _
 
-private lemma tr_sub {X Y : Type*} [Fintype X] [Fintype Y] (e : X ≃ Y) (M : Matrix Y Y ℂ) :
-    (M.submatrix e e).trace = M.trace :=
-  Equiv.sum_comp e (fun i ↦ M i i)
-
 private lemma tr_copies {J : Type*} [Fintype J] (A : Q J) (n : ℕ) :
     (tensorPower A n).trace = A.trace ^ n := by
-  classical
-  induction n with
-  | zero => rw [copies_zero]; simp
-  | succ n ih => rw [copies_succ, tr_sub, Matrix.trace_kronecker, ih, pow_succ]
+  rw [Matrix.trace, Matrix.trace, Fintype.sum_pow]
+  exact ((Equiv.arrowProdEquivProdArrow (Fin n) (fun _ ↦ J) fun _ ↦ J).sum_comp _).symm
 
 private lemma paired {J : Type*} [Fintype J] (A B : Q J) (n : ℕ) :
     (tensorPower A n * tensorPower B n).trace = (A * B).trace ^ n := by
-  classical
-  induction n with
-  | zero => rw [copies_zero, copies_zero]; simp
-  | succ n ih =>
-    rw [copies_succ, copies_succ, Matrix.submatrix_mul_equiv, tr_sub, ←
-      Matrix.mul_kronecker_mul, Matrix.trace_kronecker, ih, pow_succ]
+  rw [← tr_copies]; congr 1; ext x y
+  simp only [tensorPower, Matrix.mul_apply, Matrix.of_apply, ← prod_mul_distrib, Fintype.prod_sum]
+  exact ((Equiv.arrowProdEquivProdArrow (Fin n) (fun _ ↦ J) fun _ ↦ J).sum_comp _).symm
 
 private lemma pt_copies {J : Type*} (A : Q J) (n : ℕ) :
     partialTranspose (tensorPower A n) = tensorPower (partialTranspose A) n :=
@@ -169,19 +149,12 @@ private lemma copies_scale {J : Type*} (r : ℝ) (A : Q J) (n : ℕ) :
   ext i j
   simp [tensorPower, Matrix.smul_apply, Complex.real_smul, Finset.prod_mul_distrib]
 
--- Pair the positive sum and difference factors to propagate both order bounds.
+-- Pair the positive sum and difference factors; taking `Y` and `-Y` propagates both order bounds.
 private lemma step {J K : Type*} {A B : Q J} {X Y : Q K} (hA : (A + B).PosSemidef)
     (hB : (A - B).PosSemidef) (hX : (X + Y).PosSemidef) (hY : (X - Y).PosSemidef) :
-    ((A ⊗ₖ X) + (B ⊗ₖ Y)).PosSemidef ∧ ((A ⊗ₖ X) - (B ⊗ₖ Y)).PosSemidef := by
-  constructor
-  · convert
-      ((hA.kronecker hX).add (hB.kronecker hY)).smul (by norm_num : 0 ≤ (1 / 2 : ℝ)) using
-      1
-    ext i j; simp [Matrix.smul_apply, Complex.real_smul]; ring
-  · convert
-      ((hA.kronecker hY).add (hB.kronecker hX)).smul (by norm_num : 0 ≤ (1 / 2 : ℝ)) using
-      1
-    ext i j; simp [Matrix.smul_apply, Complex.real_smul]; ring
+    ((A ⊗ₖ X) + (B ⊗ₖ Y)).PosSemidef := by
+  convert ((hA.kronecker hX).add (hB.kronecker hY)).smul (by norm_num : 0 ≤ (1 / 2 : ℝ)) using 1
+  ext i j; simp [Matrix.smul_apply, Complex.real_smul]; ring
 
 private lemma tensor_cert {J : Type*} {X Y : Q J} (h : (X + Y).PosSemidef)
     (g : (X - Y).PosSemidef) (n : ℕ) :
@@ -196,7 +169,9 @@ private lemma tensor_cert {J : Type*} {X Y : Q J} (h : (X + Y).PosSemidef)
         simpa using (Matrix.PosSemidef.zero : (0 : Q (Fin 0 → J)).PosSemidef)⟩
   | succ n ih =>
     rw [copies_succ, copies_succ]
-    exact ⟨(step ih.1 ih.2 h g).1.submatrix _, (step ih.1 ih.2 h g).2.submatrix _⟩
+    refine ⟨(step ih.1 ih.2 h g).submatrix _, ?_⟩
+    have k := step (Y := -Y) ih.1 ih.2 (by rwa [← sub_eq_add_neg]) (by rwa [sub_neg_eq_add])
+    convert k.submatrix shift using 1; ext i j; simp [sub_eq_add_neg]
 
 /-! ## B. Single-copy Werner states -/
 
@@ -273,25 +248,17 @@ private lemma flipH (d : ℕ) : (swapMatrix d)ᴴ = swapMatrix d := by
   simp [swapMatrix, Matrix.conjTranspose_apply, eq_comm, and_comm, Prod.mk.injEq]
 
 private lemma flip2 (d : ℕ) : swapMatrix d * swapMatrix d = 1 := by
-  ext x y; rw [Matrix.mul_apply, Finset.sum_eq_single x.swap]
-  · simp [swapMatrix, Matrix.one_apply]
-  · intro z _ hz; simp [swapMatrix, Ne.symm hz]
-  · simp
+  ext x y; simp [swapMatrix, Matrix.mul_apply, Matrix.one_apply, -mul_ite]
 
 private lemma flip_pos (d : ℕ) : (plus d).PosSemidef ∧ (minus d).PosSemidef := by
-  have f := flip2 d; constructor
-  · have h : plus d = (1 / 2 : ℝ) • ((plus d)ᴴ * plus d) := by
-      unfold plus
-      simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_one, flipH, Matrix.add_mul,
-        Matrix.mul_add, one_mul, mul_one, f]
-      ext i j; simp [Complex.real_smul]; ring
-    rw [h]; exact (Matrix.posSemidef_conjTranspose_mul_self _).smul (by norm_num)
-  · have h : minus d = (1 / 2 : ℝ) • ((minus d)ᴴ * minus d) := by
-      unfold minus
-      simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, flipH, Matrix.sub_mul,
-        Matrix.mul_sub, one_mul, mul_one, f]
-      ext i j; simp [Complex.real_smul]; ring
-    rw [h]; exact (Matrix.posSemidef_conjTranspose_mul_self _).smul (by norm_num)
+  have key (F : Q (J d)) (hF : Fᴴ = F) (h2 : F * F = 1) : (1 + F).PosSemidef := by
+    convert (Matrix.posSemidef_conjTranspose_mul_self (1 + F)).smul
+      (by norm_num : 0 ≤ (1 / 2 : ℝ)) using 1
+    simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_one, hF, add_mul, mul_add, one_mul,
+      mul_one, h2]
+    module
+  exact ⟨key _ (flipH d) (flip2 d), by
+    simpa [minus, sub_eq_add_neg] using key (-swapMatrix d) (by simp [flipH]) (by simp [flip2])⟩
 
 private lemma trF (d : ℕ) : (swapMatrix d).trace = d := by
   change (∑ p : J d × J d, if p.swap = p then (1 : ℂ) else 0) = _
@@ -312,16 +279,11 @@ private lemma states {d : ℕ} (hd : 2 ≤ d) :
       Complex.ofReal_one]
     field_simp [hdC, show (d : ℂ) ≠ 0 by exact_mod_cast (show d ≠ 0 by omega)]
 
-/-- Unnormalized maximally entangled column, equal to one on matching indices. -/
-private def omegaCol (d : ℕ) : Matrix (J d × J d) Unit ℂ :=
-  .of fun x _ ↦ if x.1 = x.2 then 1 else 0
-
-private lemma flip_pt (d : ℕ) : partialTranspose (swapMatrix d) = omegaCol d * (omegaCol d)ᴴ := by
+private lemma flip_pt (d : ℕ) : (partialTranspose (swapMatrix d)).PosSemidef := by
+  convert Matrix.posSemidef_vecMulVec_self_star fun x : J d × J d ↦ if x.1 = x.2 then (1 : ℂ) else 0
   ext ⟨a, b⟩ ⟨c, e⟩
   by_cases h : a = b <;> by_cases g : c = e <;>
-    simp [partialTranspose, swapMatrix, omegaCol, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      h, g,
-      Prod.mk.injEq, eq_comm]
+    simp [partialTranspose, swapMatrix, Matrix.vecMulVec_apply, h, g, eq_comm]
 
 private lemma base_cert {d : ℕ} (hd : 2 ≤ d) :
     (partialTranspose (symmetricState d) +
@@ -338,8 +300,8 @@ private lemma base_cert {d : ℕ} (hd : 2 ≤ d) :
         (2 * s d) • partialTranspose (swapMatrix d) := by
     rw [he]; ext x y
     simp [partialTranspose, symForm, plus, minus, Complex.real_smul]; ring
-  rw [pp, pm, flip_pt]; have h : 0 ≤ 2 * s d := mul_nonneg (by norm_num) (hs d)
-  exact ⟨Matrix.PosSemidef.one.smul h, (Matrix.posSemidef_self_mul_conjTranspose _).smul h⟩
+  rw [pp, pm]; have h : 0 ≤ 2 * s d := mul_nonneg (by norm_num) (hs d)
+  exact ⟨Matrix.PosSemidef.one.smul h, (flip_pt d).smul h⟩
 
 /-! ## C. Local comparison and the PPT lower bound -/
 
@@ -379,43 +341,18 @@ private lemma pt_diag {K : Type*} [DecidableEq K] (a : K × K → ℂ) :
     simp_all [partialTranspose, Matrix.diagonal_apply, Prod.mk.injEq, eq_comm]
 
 private lemma read_ok (d n : ℕ) : IsPPTTest (comparisonEffect d n) := by
-  let a := fun x : (Fin n → J d) × (Fin n → J d) ↦
-    if ∀ i, x.1 i ≠ x.2 i then (1 : ℂ) else 0
-  have eq : 1 - comparisonEffect d n = Matrix.diagonal (fun x ↦ 1 - a x) := by
-    rw [← Matrix.diagonal_one, ← Matrix.diagonal_sub]; rfl
-  have h : (comparisonEffect d n).PosSemidef :=
-    Matrix.PosSemidef.diagonal fun x ↦ by
-      change 0 ≤ (if ∀ i, x.1 i ≠ x.2 i then (1 : ℂ) else 0); split <;> simp
-  have g : (1 - comparisonEffect d n).PosSemidef := by
-    rw [eq]; apply Matrix.PosSemidef.diagonal
-    intro x; dsimp [a]; split <;> simp
-  exact ⟨h, g, by simpa [comparisonEffect, pt_diag] using h, by simpa [eq, pt_diag] using g⟩
+  rw [IsPPTTest, comparisonEffect, ← Matrix.diagonal_one, Matrix.diagonal_sub, pt_diag, pt_diag]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> refine .diagonal fun x ↦ ?_ <;> dsimp <;> split <;> simp
 
 private lemma read_copy (d n : ℕ) : comparisonEffect d n = tensorPower (G d) n := by
-  ext x y; by_cases h : x = y
-  · subst y; by_cases g : ∀ i, x.1 i ≠ x.2 i
-    · simp [tensorPower, G, comparisonEffect, g]
-    · obtain ⟨i, hi⟩ := not_forall.mp g
-      rw [show comparisonEffect d n x x = 0 by simp [comparisonEffect, g]]; symm
-      apply Finset.prod_eq_zero (mem_univ i); simp [G, hi]
-  · have hi : ∃ i, (x.1 i, x.2 i) ≠ (y.1 i, y.2 i) := by
-      by_contra! ht
-      exact
-        h
-          (Prod.ext (funext fun i ↦ congrArg Prod.fst (ht i))
-            (funext fun i ↦ congrArg Prod.snd (ht i)))
-    obtain ⟨i, hi⟩ := hi; rw [show comparisonEffect d n x y = 0 by simp [comparisonEffect, h]]; symm
-    apply Finset.prod_eq_zero (mem_univ i); simp [G, hi]
+  ext x y
+  simp only [comparisonEffect, tensorPower, G, Matrix.diagonal_apply, Matrix.of_apply,
+    Fintype.prod_ite_zero, prod_const_one, Prod.ext_iff, funext_iff, forall_and]
 
 private lemma trG (d : ℕ) : (G d).trace = (d : ℂ) ^ 2 - d := by
-  have e : (1 - G d).trace = (swapMatrix d).trace := by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.sub_apply, Matrix.one_apply_eq, G,
-      Matrix.diagonal_apply_eq, swapMatrix, Matrix.of_apply]
-    apply Finset.sum_congr rfl; rintro ⟨i, j⟩ _
-    by_cases h : i = j <;> simp [h, Ne.symm, Prod.mk.injEq, eq_comm]
-  rw [Matrix.trace_sub, Matrix.trace_one, trF, Fintype.card_prod, Fintype.card_fin,
-    Nat.cast_mul] at e
-  linear_combination -e
+  have h (i j : Fin d) : (if i ≠ j then (1 : ℂ) else 0) = 1 - if i = j then 1 else 0 := by
+    split_ifs <;> simp_all
+  rw [G, Matrix.trace_diagonal, Fintype.sum_prod_type]; simp [h, pow_two]
 
 private lemma trGF (d : ℕ) : (G d * swapMatrix d).trace = 0 := by
   apply Finset.sum_eq_zero
@@ -475,13 +412,8 @@ private lemma lower {d : ℕ} (hd : 2 ≤ d) (n : ℕ) (p : ℝ) (hp : 0 ≤ p) 
     one_pow, Complex.sub_re, Complex.one_re] at b1
   have l := pos_pair hE.2.2.1 (cert hd n)
   rw [pt_trace, Matrix.mul_sub, Matrix.trace_sub, Matrix.mul_smul, Matrix.trace_smul,
-    Complex.sub_re] at l
-  have ha : ratio d ^ n * β ≤ α := by
-    exact
-      sub_nonneg.mp
-        (by
-          simpa only [Complex.real_smul, Complex.mul_re, Complex.ofReal_re,
-            Complex.ofReal_im, zero_mul, sub_zero] using l)
+    Complex.sub_re, sub_nonneg] at l
+  have ha : ratio d ^ n * β ≤ α := by simpa only [Complex.smul_re, smul_eq_mul] using l
   rw [err_formula hd]; change _ ≤ p * α + (1 - p) * (1 - β)
   let c := min (p * ratio d ^ n) (1 - p); have h1 : c ≤ p * ratio d ^ n := min_le_left ..
   have h2 : c ≤ 1 - p := min_le_right ..
