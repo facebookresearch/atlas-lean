@@ -4,7 +4,9 @@ For every integer $n \ge 1$ and basepoint $s_0 \in S^n$, the $n$-th [homotopy gr
 
 ## Depends on
 
-- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../higher-homotopy-groups/homotopy-group.md)
+- [Unit sphere in Euclidean space](../../../manifolds-geometric-topology/annulus-theorem/sph.md): the points of norm $1$ in $\mathbb R^{n+1}$.
+- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): the topology on $S^n$.
+- [Group law on cubical homotopy classes](../higher-homotopy-groups/homotopy-group-group-structure.md): the classes defining $\pi_n$ and their first-coordinate concatenation.
 - [Integer degree of a sphere self-map](../../../not-yet-classified/integer-degree/sphere-integer-degree.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
@@ -14,12 +16,17 @@ For every integer $n \ge 1$ and basepoint $s_0 \in S^n$, the $n$-th [homotopy gr
 - [The fundamental group of the circle is infinite cyclic](pi1-circle-mul-equiv-int.md)
 - [For $n \ge 1$, $\pi_n(X, x_0)$ is in bijection with based homotopy classes of maps $(S^n, s_0) \to (X, x_0)$, via $I^n/\partial I^n \cong S^n$](../higher-homotopy-groups/homotopy-group-based-sphere-maps.md)
 - [Suspension homomorphism on homotopy groups](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/suspension-homomorphism.md)
-- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-
-## Expansion
-
-- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (Hatcher, 2002, Standard Notations, p. xii).
-- Prove that suspension preserves the integer degree of maps $S^k \to S^k$ for all $k \ge 1$ (Hatcher, 2002, Section 2.2, Proposition 2.33, p. 137).
+- [Complex numbers of absolute value one](../../../topological-groups/circle-group/complex-numbers-of-absolute-value-one.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): the Euclidean norm in the circle model.
+- [Homotopy equivalences induce isomorphisms of homotopy groups](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
+- [Path connectedness of positive-dimensional spheres](../../../not-yet-classified/path-connected-space-sphere.md)
+- [Change-of-basepoint isomorphism](../../../not-yet-classified/basepoint-change/change-basepoint-mul-equiv.md)
+- [Suspension of a self-map of a sphere](../../../not-yet-classified/degree-suspension/sphere-suspension-hom.md): the unreduced suspension model.
+- [Suspension preserves degree](../../../not-yet-classified/degree-suspension/reduced-sphere-degree-endomorphism-spher.md): the equality of endomorphisms with integral coefficients.
+- [Top reduced homology of a sphere](../../../not-yet-classified/homology/reduced-sphere-homology-iso.md)
+- [Natural identification of reduced and ordinary singular homology in positive degrees](../../../not-yet-classified/reduced/reduced-singular-homology-functor-iso.md)
+- [The Hurewicz map is a group homomorphism](../../homology-cohomology/hurewicz-theorem/hurewicz-map-homomorphism.md): additivity of the image of a generator under a sphere map.
+- [Singular homology functor](../../homology-cohomology/singular-homology-functor.md): the action of the identity map.
 
 ## Sources
 
