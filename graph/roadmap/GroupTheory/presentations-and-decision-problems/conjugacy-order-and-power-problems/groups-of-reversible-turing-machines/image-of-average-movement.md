@@ -22,11 +22,11 @@ where $\mathrm{RTM}$ denotes the group of reversible moving-head machines and th
 
 ## Proof depends on
 
-None.
+- [The average movement of a reversible machine lies in the expected subgroup](average-movement-lies-in-the-expected-subgroup.md), for the inclusion of the image in the subgroup and for the generators with $j=0$
 
 ## Expansion
 
-Separate the construction of a reversible machine realizing each coordinate generator from the opposite inclusion, which uses the probabilities of finite windows and states. Treat the one-dimensional construction and its placement in each coordinate separately.
+The inclusion of the image in the subgroup, which uses the probabilities of finite windows and states, and the generators $e_i/k$ have [a page](average-movement-lies-in-the-expected-subgroup.md). What is left is the construction of a reversible machine with average movement $e_i/(kn^j)$ for $j\ge1$: treat the one-dimensional construction and its placement in each coordinate separately.
 
 ## Sources
 
