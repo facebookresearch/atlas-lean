@@ -64,11 +64,20 @@ simultaneous limits of the finite-size spectrum:
 ## Remarks
 
 The source gives two stochastic interpretations beyond the results above.
-Conditional on survival, the skeleton follows a pure-birth process (§3.1, before
-Eq. (6)). The finite system describes absorption probabilities for a Markov chain
-(Appendix B, proof of Proposition 2(2)). The authors also note that variation in
-tumour size at a fixed time can affect the spectrum at the largest frequencies
-(§4.2, final paragraph).
+Conditional on [nonextinction](../../part-02/survival-event.md), the number of
+skeleton cells is a Yule process, that is, a pure-birth process, with birth rate
+$\lambda_0$ per cell and mean $e^{\lambda_0t}$ at time $t$ (§3.1, before Eq. (6)).
+For $p=p_0$ and a target $(r,N-r)$ with $0\le r\le N$, the value
+$h^{(r,N-r)}_{(\ell,m)}$ of the harmonic system's solution at $(\ell,m)\in S_N$ is
+the probability that a Markov chain on $S_N$ started at $(\ell,m)$ is absorbed at
+$(r,N-r)$; its state counts the $\ell$ cells with a given mutation and the $m$ cells
+without it (Appendix B, proof of Proposition 2(2)).
+
+In the source's Figure 7, which has $p_0=0.99$ and $N=10^4$ or $10^5$, the
+fixed-time spectrum of Eq. (20) departs from the $1/j^2$ law when $j$ is of order $N$;
+the authors attribute this to the variation in tumor size at time $t_N$ (§4.2, final
+paragraph). This describes plotted spectra for given $N$, not a limit in which $j$
+and $N$ grow together.
 
 ## Sources
 
