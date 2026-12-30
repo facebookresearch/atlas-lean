@@ -11,15 +11,12 @@ Let a finite group $H$ act faithfully and transitively on a set $\Omega$ of $n \
 
 ## Proof depends on
 
-- [Baer–Suzuki theorem](../../finite-simple-groups/baer-suzuki-theorem/baer-suzuki.md)
-
-## Expansion
-
-A good expansion first compares the statement with the theorem in Lucchini's paper cited below and gives its number. It then states on separate pages:
-
-- for abelian subgroups $A$, $B$ of a finite group $G$, every minimal member of $\{A \cap B^g : g \in G\}$ lies in the Fitting subgroup of $G$ (Zenkov);
-- an element of order $m$ of $\mathrm{GL}_n(p)$ satisfies $m \le p^n - 1$;
-- the induction on $|G|$, which compares $A$ with the core of $AE/E$ in $G/E$ for a minimal normal subgroup $E$ of $G$ inside the Fitting subgroup.
+- [Minimal intersections of conjugates of two abelian subgroups lie in the Fitting subgroup](../../subgroup-embedding/intersections-of-conjugate-nilpotent-subgroups/minimal-intersections-of-conjugates-of-abelian-subgroups.md), its item 2 for the point stabilizer
+- [Bound for a core-free cyclic subgroup $V$ of $G$ by $|E:V\cap E|$ for an abelian minimal normal subgroup $E$](cyclic-supplement-of-a-minimal-normal-subgroup.md)
+- [Existence of minimal normal subgroups inside a normal subgroup](../../soluble-finite-groups/fitting-and-frattini-subgroups/existence-of-minimal-normal-subgroups.md), for a minimal normal subgroup in the Fitting subgroup
+- [A nontrivial normal subgroup of a nilpotent group meets the center nontrivially](../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-nontrivial-normal-subgroup-of-a-nilpotent-group-meets-the-center-nontrivially.md)
+- [The kernel of the action on cosets is the normal core](../group-actions/kernel-of-action-on-cosets-is-normal-core.md), for the induction in a quotient group
+- [Second isomorphism theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/second-isomorphism-theorem.md), for the products of a subgroup with a normal subgroup and their indices
 
 ## Sources
 

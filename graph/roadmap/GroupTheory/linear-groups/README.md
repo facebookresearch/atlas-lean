@@ -19,6 +19,7 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Jordan's theorem on finite linear groups](jordan-linear-groups.md)
 - [Malcev's theorem on linear groups](malcev-residually-finite.md)
 - [Order of the general linear group over a finite field](card-general-linear-group-finite-field.md)
+- [The order of an invertible n × n matrix over a field with q elements is at most qⁿ − 1](order-of-an-invertible-matrix-over-a-finite-field.md)
 - [Selberg's lemma, unique-roots form](selberg-finite-index-has-unique-roots.md)
 - [Selberg's lemma](selberg-finite-index-torsion-free.md)
 - [Stable sets of linear automorphisms](has-stable-series.md)

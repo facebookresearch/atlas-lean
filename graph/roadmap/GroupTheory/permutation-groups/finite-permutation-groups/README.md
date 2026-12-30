@@ -7,6 +7,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
 - [Burnside's lemma](burnside-s-lemma/README.md)
 - [Cyclic point stabilizers are smaller than the degree](cyclic-point-stabilizers-are-smaller-than-the-degree.md)
+- [Bound for a core-free cyclic subgroup $V$ of $G$ by $|E:V\cap E|$ for an abelian minimal normal subgroup $E$](cyclic-supplement-of-a-minimal-normal-subgroup.md)
 - [Derangements in transitive groups](derangements-in-transitive-groups/README.md)
 - [Frobenius groups](frobenius-groups/README.md)
 - [Guralnick–Thompson conjecture](guralnick-thompson-conjecture/README.md)
