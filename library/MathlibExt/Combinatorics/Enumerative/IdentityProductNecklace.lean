@@ -58,73 +58,20 @@ private lemma rotShift_add (G : Type*)
     = x ⟨(((i.val + k.val) % n) + l.val) % n, _⟩
   exact congrArg x (Fin.ext hval)
 
-/-- The rotated tuple, as a list, is `drop ++ take`. -/
+/-- For a tuple `x` over a type `G`, of length `n` with `[NeZero n]`, and `k : ZMod n`, the list of
+the rotated tuple is the list of `x` rotated by `k.val`. -/
 private lemma rotShift_list_eq (G : Type*)
     (n : ℕ) [NeZero n] (k : ZMod n) (x : Fin n → G) :
-    List.ofFn (rotShift G n k x)
-      = (List.ofFn x).drop k.val ++ (List.ofFn x).take k.val := by
-  have hkle : k.val ≤ n := Nat.le_of_lt (ZMod.val_lt k)
-  have hnpos : 0 < n := NeZero.pos n
-  refine List.ext_getElem ?_ ?_
-  · rw [List.length_ofFn, List.length_append, List.length_drop, List.length_take,
-      List.length_ofFn, Nat.min_eq_left hkle, Nat.sub_add_cancel hkle]
-  · intro j h1 h2
-    have h1n : j < n := by simpa [List.length_ofFn] using h1
-    have hLHS : (List.ofFn (rotShift G n k x))[j]'h1
-        = x ⟨(j + k.val) % n, Nat.mod_lt _ hnpos⟩ :=
-      List.getElem_ofFn h1
-    rw [hLHS]
-    by_cases hj : j < ((List.ofFn x).drop k.val).length
-    · have hjlt : j < n - k.val := by
-        simpa [List.length_drop, List.length_ofFn] using hj
-      rw [List.getElem_append_left hj, List.getElem_drop, List.getElem_ofFn]
-      have hlt : j + k.val < n := by omega
-      have hmod : (j + k.val) % n = k.val + j := by
-        rw [Nat.mod_eq_of_lt hlt]; omega
-      change x ⟨(j + k.val) % n, _⟩ = x ⟨k.val + j, _⟩
-      exact congrArg x (Fin.ext hmod)
-    · have hdrop : ((List.ofFn x).drop k.val).length = n - k.val := by
-        rw [List.length_drop, List.length_ofFn]
-      have hle : ((List.ofFn x).drop k.val).length ≤ j := not_lt.mp hj
-      rw [List.getElem_append_right hle, List.getElem_take, List.getElem_ofFn]
-      have hmod : (j + k.val) % n = j - ((List.ofFn x).drop k.val).length := by
-        have h2n : j < n := by
-          have hlen : ((List.ofFn x).drop k.val
-            ++ (List.ofFn x).take k.val).length = n := by
-            rw [List.length_append, hdrop, List.length_take, List.length_ofFn,
-              Nat.min_eq_left hkle, Nat.sub_add_cancel hkle]
-          omega
-        have heq : j + k.val = n + (j - ((List.ofFn x).drop k.val).length) := by
-          omega
-        have hlt2 : j - ((List.ofFn x).drop k.val).length < n := by omega
-        rw [heq, Nat.add_comm n _, Nat.add_mod_right, Nat.mod_eq_of_lt hlt2]
-      change x ⟨(j + k.val) % n, _⟩ = x ⟨j - ((List.ofFn x).drop k.val).length, _⟩
-      exact congrArg x (Fin.ext hmod)
-
-/-- Rotation preserves the identity-product property (rotated product is conjugate). -/
-private lemma rotShift_prod_eq_one (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] (k : ZMod n) (x : Fin n → G) :
-    (List.ofFn (rotShift G n k x)).prod = 1 ↔ (List.ofFn x).prod = 1 := by
-  have hcomm : ∀ a b : G, a * b = 1 ↔ b * a = 1 := by
-    intro a b
-    constructor
-    · intro h
-      have h1 : a = b⁻¹ := eq_inv_of_mul_eq_one_left h
-      rw [h1, mul_inv_cancel]
-    · intro h
-      have h1 : b = a⁻¹ := eq_inv_of_mul_eq_one_left h
-      rw [h1, mul_inv_cancel]
-  have hPx : (List.ofFn x).prod
-      = ((List.ofFn x).take k.val).prod * ((List.ofFn x).drop k.val).prod := by
-    conv_lhs => rw [← List.take_append_drop k.val (List.ofFn x), List.prod_append]
-  rw [rotShift_list_eq G n k x, List.prod_append, hPx]
-  exact hcomm _ _
+    List.ofFn (rotShift G n k x) = (List.ofFn x).rotate k.val :=
+  List.ext_getElem (by simp) fun j _ _ => by simp [rotShift, List.getElem_rotate]
 
 /-- The rotation action as a function on identity-product tuples. -/
 private def rotVAddFun (G : Type*) [Group G] (n : ℕ) [NeZero n]
     (k : ZMod n) (x : {x : Fin n → G // (List.ofFn x).prod = 1}) :
     {x : Fin n → G // (List.ofFn x).prod = 1} :=
-  ⟨rotShift G n k x.val, (rotShift_prod_eq_one G n k x.val).mpr x.prop⟩
+  ⟨rotShift G n k x.val, by
+    rw [rotShift_list_eq]
+    exact List.prod_rotate_eq_one_of_prod_eq_one x.prop k.val⟩
 
 private instance rotVAddInst (G : Type*) [Group G] (n : ℕ)
     [NeZero n] :
@@ -152,11 +99,6 @@ private instance rotFixedByFintype (G : Type*) [Group G] [Fintype G] [DecidableE
   classical
   exact Subtype.fintype _
 
-private instance orbRelSetoid (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] :
-    Setoid {x : Fin n → G // (List.ofFn x).prod = 1} :=
-  AddAction.orbitRel (ZMod n) {x : Fin n → G // (List.ofFn x).prod = 1}
-
 private noncomputable instance rotQuotFintype (G : Type*) [Group G] [Fintype G] [DecidableEq G]
     (n : ℕ) [NeZero n] :
     Fintype (Quotient (AddAction.orbitRel (ZMod n)
@@ -164,121 +106,24 @@ private noncomputable instance rotQuotFintype (G : Type*) [Group G] [Fintype G] 
   classical
   exact Quotient.fintype _
 
-/-- The rotation-orbit set of a tuple, in the form used by the theorem statement. -/
-private def orbSet (G : Type*) (n : ℕ) [NeZero n]
-    (x : Fin n → G) : Set (Fin n → G) :=
-  {y | ∃ m : ℕ, m < n ∧ ∀ i : Fin n, y i = x ⟨(i.val + m) % n, Nat.mod_lt _ (NeZero.pos n)⟩}
-
-/-- Shifting shrinks the orbit set. -/
-private lemma orbSet_mono (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] (k : ZMod n)
-    (x : {x : Fin n → G // (List.ofFn x).prod = 1}) :
-    orbSet G n (k +ᵥ x).val ⊆ orbSet G n x.val := by
-  intro y hy
-  obtain ⟨m, hmn, hm⟩ := hy
-  refine ⟨(m + k.val) % n, Nat.mod_lt _ (NeZero.pos n), fun i => ?_⟩
-  have h1 : y i = (k +ᵥ x).val ⟨(i.val + m) % n, Nat.mod_lt _ (NeZero.pos n)⟩ := hm _
-  have h2 : ∀ j : Fin n, (k +ᵥ x).val j
-      = x.val ⟨(j.val + k.val) % n, Nat.mod_lt _ (NeZero.pos n)⟩ :=
-    fun j => rfl
-  rw [h1, h2]
-  refine congrArg x.val (Fin.ext ?_)
-  exact (mod_add_wrap i.val m k.val n).symm
-
-/-- Shifting preserves the orbit set. -/
-private lemma orbSet_shift_eq (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] (k : ZMod n)
-    (x : {x : Fin n → G // (List.ofFn x).prod = 1}) :
-    orbSet G n (k +ᵥ x).val = orbSet G n x.val := by
-  apply Set.Subset.antisymm (orbSet_mono G n k x)
-  have hback : ((-k) +ᵥ (k +ᵥ x)) = x := by
-    rw [← add_vadd, neg_add_cancel, zero_vadd]
-  have hsub := orbSet_mono G n (-k) (k +ᵥ x)
-  rwa [hback] at hsub
-
-/-- Every tuple lies in its own orbit set. -/
-private lemma orbSet_mem_self (G : Type*) [Group G]
+/-- For a group `G`, a length `n` with `[NeZero n]`, and an identity-product tuple `x`, the explicit
+set of cyclic shifts of `x` used by the theorem statement is the rotation orbit of `x`, viewed in
+`Fin n → G`. -/
+private lemma shifts_eq_image_orbit (G : Type*) [Group G]
     (n : ℕ) [NeZero n]
     (x : {x : Fin n → G // (List.ofFn x).prod = 1}) :
-    x.val ∈ orbSet G n x.val := by
-  refine ⟨0, NeZero.pos n, fun i => ?_⟩
-  have hval : (i.val + 0) % n = i.val := by
-    rw [Nat.add_zero, Nat.mod_eq_of_lt i.isLt]
-  change x.val i = x.val ⟨(i.val + 0) % n, _⟩
-  exact congrArg x.val (Fin.ext hval.symm)
-
-/-- Orbit sets respect the orbit relation. -/
-private lemma orbSet_congr (G : Type*) [Group G]
-    (n : ℕ) [NeZero n]
-    (x y : {x : Fin n → G // (List.ofFn x).prod = 1})
-    (h : x ∈ AddAction.orbit (ZMod n) y) :
-    orbSet G n x.val = orbSet G n y.val := by
-  obtain ⟨g, hg⟩ := AddAction.mem_orbit_iff.mp h
-  subst hg
-  exact orbSet_shift_eq G n g y
-
-/-- The quotient-to-orbit-set map. -/
-private noncomputable def neckQuot (G : Type*) [Group G] (n : ℕ) [NeZero n] :
-    Quotient (AddAction.orbitRel (ZMod n)
-      {x : Fin n → G // (List.ofFn x).prod = 1}) → Set (Fin n → G) :=
-  fun q => orbSet G n q.out.val
-
-private lemma neckQuot_injective (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] : Function.Injective (neckQuot G n) := by
-  intro q1 q2 hq
-  have hq' : orbSet G n (Quotient.out q1).val
-      = orbSet G n (Quotient.out q2).val := hq
-  have hmem : (Quotient.out q2).val ∈ orbSet G n (Quotient.out q1).val := by
-    have hself := orbSet_mem_self G n (Quotient.out q2)
-    rwa [← hq'] at hself
-  obtain ⟨m, hmn, hm⟩ := hmem
-  have hkval : ((m : ZMod n)).val = m := ZMod.val_natCast_of_lt hmn
-  have hact : ((m : ZMod n) +ᵥ (Quotient.out q1)) = Quotient.out q2 := by
-    apply Subtype.ext
-    funext i
-    show ((m : ZMod n) +ᵥ Quotient.out q1).val i = (Quotient.out q2).val i
-    have hL : ((m : ZMod n) +ᵥ (Quotient.out q1)).val i
-        = (Quotient.out q1).val ⟨(i.val + m) % n, Nat.mod_lt _ (NeZero.pos n)⟩ := by
-      change (Quotient.out q1).val ⟨(i.val + ((m : ZMod n)).val) % n, _⟩ = _
-      have hvaleq : (i.val + ((m : ZMod n)).val) % n = (i.val + m) % n := by
-        rw [hkval]
-      exact congrArg (Quotient.out q1).val (Fin.ext hvaleq)
-    rw [hL]
-    exact (hm i).symm
-  have hrel : (AddAction.orbitRel (ZMod n)
-      {x : Fin n → G // (List.ofFn x).prod = 1}).r
-      (Quotient.out q2) (Quotient.out q1) :=
-    AddAction.mem_orbit_iff.mpr ⟨(m : ZMod n), hact⟩
-  have hqq : (⟦Quotient.out q1⟧ : Quotient _) = ⟦Quotient.out q2⟧ :=
-    (Quot.sound hrel).symm
-  have e1 : q1 = (⟦Quotient.out q1⟧ : Quotient _) := (Quotient.out_eq q1).symm
-  have e2 : q2 = (⟦Quotient.out q2⟧ : Quotient _) := (Quotient.out_eq q2).symm
-  rw [e1, e2]
-  exact hqq
-
-/-- The described set of necklaces is the range of `neckQuot`. -/
-private lemma neck_range (G : Type*) [Group G]
-    (n : ℕ) [NeZero n] (S : Set (Set (Fin n → G)))
-    (hS : S = {O : Set (Fin n → G) | ∃ x : Fin n → G, (List.ofFn x).prod = 1 ∧
-      O = orbSet G n x}) :
-    S = neckQuot G n '' Set.univ := by
-  rw [hS]
-  ext O
+    {y : Fin n → G | ∃ m : ℕ, m < n ∧
+        ∀ i : Fin n, y i = x.val ⟨(i.val + m) % n, Nat.mod_lt _ (NeZero.pos n)⟩}
+      = Subtype.val '' AddAction.orbit (ZMod n) x := by
+  ext y
   constructor
-  · rintro ⟨x, hx, hO⟩
-    let q : Quotient (AddAction.orbitRel (ZMod n)
-        {x : Fin n → G // (List.ofFn x).prod = 1}) :=
-      ⟦(⟨x, hx⟩ : {x : Fin n → G // (List.ofFn x).prod = 1})⟧
-    refine ⟨q, Set.mem_univ _, ?_⟩
-    have hex : (Quotient.out q :
-        {x : Fin n → G // (List.ofFn x).prod = 1}) ≈ ⟨x, hx⟩ :=
-      Quotient.exact (Quotient.out_eq _)
-    have heq := orbSet_congr G n _ _ hex
-    change orbSet G n (Quotient.out q).val = O
-    rw [heq]
-    exact hO.symm
-  · rintro ⟨q, _, hO⟩
-    exact ⟨(Quotient.out q).val, (Quotient.out q).prop, hO.symm⟩
+  · rintro ⟨m, hm, h⟩
+    refine ⟨(m : ZMod n) +ᵥ x, ⟨m, rfl⟩, funext fun i => ?_⟩
+    rw [h i]
+    change x.val ⟨(i.val + (m : ZMod n).val) % n, _⟩ = _
+    simp only [ZMod.val_natCast_of_lt hm]
+  · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
+    exact ⟨k.val, ZMod.val_lt k, fun _ => rfl⟩
 
 /-- Shifting by a multiple of `d` preserves the mod-`d` class, through a mod-`n` wrap. -/
 private lemma mod_shift_eq (i k d n : ℕ) (hdvd_n : d ∣ n) (hdvd_k : d ∣ k) :
@@ -389,70 +234,9 @@ private lemma block_prod (G : Type*) [Group G]
     ∀ (n : ℕ) (x : Fin n → G), e * d = n →
     (∀ i, x i = a ⟨i.val % d, Nat.mod_lt _ hd⟩) →
     (List.ofFn x).prod = ((List.ofFn a).prod) ^ e := by
-  induction e with
-  | zero =>
-    intro n x hn h
-    have hn0 : n = 0 := by
-      have h0 : 0 * d = n := hn
-      rw [Nat.zero_mul] at h0
-      exact h0.symm
-    subst hn0
-    rw [pow_zero]
-    have hlen : (List.ofFn x).length = 0 := by rw [List.length_ofFn]
-    rw [List.length_eq_zero_iff.mp hlen, List.prod_nil]
-  | succ e ih =>
-    intro n x hn h
-    have hdecomp : (e + 1) * d = e * d + d := by ring
-    have hn2 : n = e * d + d := hn.symm.trans hdecomp
-    have hle : d ≤ n := by
-      have h1 : d ≤ e * d + d := Nat.le_add_left _ _
-      rwa [← hn2] at h1
-    have htake : (List.ofFn x).take d = List.ofFn a := by
-      refine List.ext_getElem ?_ ?_
-      · rw [List.length_take, List.length_ofFn, List.length_ofFn,
-          Nat.min_eq_left hle]
-      · intro j h1 h2
-        have hj : j < d := by
-          have h1' := h1
-          rwa [List.length_take, List.length_ofFn, Nat.min_eq_left hle] at h1'
-        rw [List.getElem_take, List.getElem_ofFn, List.getElem_ofFn]
-        have hxj := h ⟨j, by omega⟩
-        have hmod : j % d = j := Nat.mod_eq_of_lt hj
-        have hfin : (⟨j % d, Nat.mod_lt _ hd⟩ : Fin d) = ⟨j, by omega⟩ :=
-          Fin.ext hmod
-        rw [hfin] at hxj
-        exact hxj
-    set y : Fin (e * d) → G := fun i => x ⟨i.val + d, by
-      have hbd := i.isLt
-      omega⟩ with hydef
-    have hdrop : (List.ofFn x).drop d = List.ofFn y := by
-      refine List.ext_getElem ?_ ?_
-      · rw [List.length_drop, List.length_ofFn, List.length_ofFn, hn2,
-          Nat.add_sub_cancel]
-      · intro j h1 h2
-        have hj2 : j < e * d := by simpa [List.length_ofFn] using h2
-        rw [List.getElem_drop, List.getElem_ofFn, List.getElem_ofFn]
-        have hdeq : d + j = j + d := by omega
-        change x ⟨d + j, _⟩ = y ⟨j, _⟩
-        change x ⟨d + j, _⟩ = x ⟨j + d, _⟩
-        exact congrArg x (Fin.ext hdeq)
-    have hy : ∀ i, y i = a ⟨i.val % d, Nat.mod_lt _ hd⟩ := by
-      intro i
-      change x ⟨i.val + d, _⟩ = a ⟨i.val % d, _⟩
-      have hxi := h ⟨i.val + d, by
-        have hbd := i.isLt
-        omega⟩
-      have hmodd : (i.val + d) % d = i.val % d := Nat.add_mod_right _ _
-      have hfin : (⟨(i.val + d) % d, Nat.mod_lt _ hd⟩ : Fin d)
-          = ⟨i.val % d, Nat.mod_lt _ hd⟩ := Fin.ext hmodd
-      rw [hfin] at hxi
-      exact hxi
-    have ih' := ih (e * d) y rfl hy
-    have hprod : (List.ofFn x).prod
-        = ((List.ofFn a).prod) * ((List.ofFn y).prod) := by
-      conv_lhs => rw [← List.take_append_drop d (List.ofFn x), List.prod_append,
-        htake, hdrop]
-    rw [hprod, ih', pow_succ']
+  rintro _ x rfl h
+  obtain rfl : x = Fin.repeat e a := funext h
+  simp [List.prod_flatten]
 
 /-- Counting tuples by their product: fibers over roots of unity. -/
 private lemma fiber_count (G : Type*) [Group G] [Fintype G] [DecidableEq G]
@@ -587,12 +371,18 @@ theorem identity_product_necklace_count (G : Type*) [Group G] [Fintype G]
   have hSeq : {O : Set (Fin n → G) | ∃ x : Fin n → G, (List.ofFn x).prod = 1 ∧
         O = {y | ∃ m : ℕ, m < n ∧ ∀ i : Fin n,
           y i = x ⟨(i.val + m) % n, Nat.mod_lt _ hn⟩}}
-      = {O : Set (Fin n → G) | ∃ x : Fin n → G, (List.ofFn x).prod = 1 ∧
-        O = orbSet G n x} := rfl
-  rw [hSeq]
-  have hSr := neck_range G n _ rfl
-  rw [hSr, Set.ncard_image_of_injective _ (neckQuot_injective G n),
-    Set.ncard_univ, Nat.card_eq_fintype_card]
+      = Set.range (Set.image Subtype.val ∘ AddAction.orbitRel.Quotient.orbit (G := ZMod n)
+          (α := {x : Fin n → G // (List.ofFn x).prod = 1})) := by
+    ext O
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨Quotient.mk'' ⟨x, hx⟩, (shifts_eq_image_orbit G n ⟨x, hx⟩).symm⟩
+    · rintro ⟨q, rfl⟩
+      induction q using Quotient.inductionOn' with
+      | h x => exact ⟨x.val, x.prop, (shifts_eq_image_orbit G n x).symm⟩
+  rw [hSeq, Set.ncard_range_of_injective
+    (Subtype.val_injective.image_injective.comp AddAction.orbitRel.Quotient.orbit_injective),
+    Nat.card_eq_fintype_card]
   have hBurn := AddAction.sum_card_fixedBy_eq_card_orbits_mul_card_addGroup
     (ZMod n) {x : Fin n → G // (List.ofFn x).prod = 1}
   rw [ZMod.card n] at hBurn
@@ -633,23 +423,9 @@ theorem identity_product_necklace_count (G : Type*) [Group G] [Fintype G]
         * Fintype.card {g : G // g ^ e = 1} * (Fintype.card G) ^ (n / e - 1))))
       = Finset.sum (Nat.divisors n) (fun d => ((Nat.totient (n / d))
         * Fintype.card {g : G // g ^ (n / d) = 1} * (Fintype.card G) ^ (d - 1))) := by
-    refine Finset.sum_bij (fun e _ => n / e) ?maps ?inj ?surj ?val
-    · intro e he
-      exact Nat.mem_divisors.mpr
-        ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp he).1, hn.ne'⟩
-    · intro a ha b hb hab
-      have ha' : a ∣ n := (Nat.mem_divisors.mp ha).1
-      have hb' : b ∣ n := (Nat.mem_divisors.mp hb).1
-      have e1 : n / (n / a) = a := Nat.div_div_self ha' hn.ne'
-      have e2 : n / (n / b) = b := Nat.div_div_self hb' hn.ne'
-      rw [hab] at e1
-      exact e1.symm.trans e2
-    · intro d hd
-      have hd' : d ∣ n := (Nat.mem_divisors.mp hd).1
-      refine ⟨n / d, Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hd', hn.ne'⟩, ?_⟩
-      exact Nat.div_div_self hd' hn.ne'
-    · intro e he
-      rw [Nat.div_div_self (Nat.mem_divisors.mp he).1 hn.ne']
+    rw [← Nat.sum_div_divisors]
+    refine Finset.sum_congr rfl fun d hd => ?_
+    rw [Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hn.ne']
   have hQcard : Fintype.card (Quotient (AddAction.orbitRel (ZMod n)
         {x : Fin n → G // (List.ofFn x).prod = 1})) * n
       = Finset.sum (Nat.divisors n) (fun d => ((Nat.totient (n / d))
