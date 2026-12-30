@@ -36,9 +36,6 @@ and `ab (b³a³)⁻¹`. The case `n = 15` is proved in the imported module.
 /-- Kourovka 8.10 (D. L. Johnson), case `n = 7`: `⟨a, b | a⁷ = 1, ab = b³a³⟩` is infinite. -/
 def johnsonGroupSevenInfinite : Prop := Infinite (johnsonGroup 7)
 
-/-- Kourovka 8.10 (D. L. Johnson), case `n = 9`: `⟨a, b | a⁹ = 1, ab = b³a³⟩` is infinite. -/
-def johnsonGroupNineInfinite : Prop := Infinite (johnsonGroup 9)
-
 /--
 Resolved true: the Kourovka Archive answers 8.10 "Infinite in all three cases"; for `n = 7` because
 the group contains the Fibonacci group `F(3, 7)` as a subgroup of index `7`, which the Archive says
@@ -54,19 +51,5 @@ Problem 8.10: Infinite in all three cases; for n = 7 the group contains the Fibo
 as a subgroup of index 7, https://arxiv.org/abs/1401.0300v49.
 -/
 public theorem_wanted johnsonGroupSevenInfinite_holds : johnsonGroupSevenInfinite
-
-/--
-Resolved true: the Kourovka Archive answers 8.10 "Infinite in all three cases"; for `n = 9` it cites
-Prishchepov (1995). Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
-Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
-Problem 8.10 (D. L. Johnson); resolution: D. J. Seal, The orders of the Fibonacci groups, Proc. Roy.
-Soc. Edinburgh Sect. A 92 (1982), 181-192 (n = 15); M. I. Prishchepov, Asphericity, atorisity and
-symmetrically presented groups, Comm. Algebra 23 (1995), 5095-5117 (n = 9, 15); C. P. Chalk,
-Fibonacci groups with aspherical presentations, Comm. Algebra 26 (1998), 1511-1546, Theorem 3.0,
-with G. Williams, letter of 6 October 2015 (n = 7), Kourovka Archive, Problem 8.10: Infinite in all
-three cases; for n = 7 the group contains the Fibonacci group F(3, 7) as a subgroup of index 7,
-https://arxiv.org/abs/1401.0300v49.
--/
-public theorem_wanted johnsonGroupNineInfinite_holds : johnsonGroupNineInfinite
 
 end MathlibExt.GroupTheory.JohnsonPresentationsInfiniteKourovka8Problem10Wanted
