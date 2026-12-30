@@ -25,16 +25,18 @@ the empty word, is
   [The reduced grammar has no empty and no unit productions](is-reduced-reduce.md) and
   [Reduction is primitive recursive](primrec-reduce.md), for a grammar without empty and unit productions, on which the elimination of left
   recursion starts
+- [Moving terminals after the first place of a right-hand side to new nonterminals](terminals-after-the-first-place-become-nonterminals.md), for the first step from the reduced grammar
+- [Substituting a nonterminal in a production keeps the language](substituting-a-nonterminal-in-a-production.md), for the last step
 
 ## Expansion
 
 A good expansion checks the statement against a source on the Greibach normal form, with an exact theorem and page, and gives pages to:
 
 - the encoded grammar in which every production begins with a terminal or continues with nonterminals only, computed from the
-  [reduced grammar](reduce.md);
+  [reduced grammar](reduce.md), which has [a page](terminals-after-the-first-place-become-nonterminals.md);
 - the encoded grammar with a further nonterminal $[A, B]$ for each pair of nonterminals, which generates the words that follow $B$ in the
   leftmost derivations from $A$ that keep a nonterminal in the first place, and its language;
-- the substitution of the first nonterminal in the productions that still begin with one.
+- the substitution of the first nonterminal in the productions that still begin with one, whose language step has [a page](substituting-a-nonterminal-in-a-production.md); what is left is its use on the grammar with the nonterminals $[A,B]$.
 
 ## Sources
 

@@ -43,4 +43,6 @@
 
 ## Greibach normal form
 
+- [Moving terminals after the first place of a right-hand side to new nonterminals](terminals-after-the-first-place-become-nonterminals.md)
+- [Substituting a nonterminal in a production keeps the language](substituting-a-nonterminal-in-a-production.md)
 - [Greibach normal form of an encoded grammar is computable](computable-greibach-normal-form.md)
