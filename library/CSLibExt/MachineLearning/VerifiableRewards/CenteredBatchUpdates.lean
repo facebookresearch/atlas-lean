@@ -96,7 +96,7 @@ namespace Cslib.MachineLearning.VerifiableRewards.CenteredBatchUpdates
 
 open Finset Real
 open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleMean_eq_sum_div
-  sum_pi_prod_eq_one expectation_pi_eval expectation_pi_eval_mul_eval)
+  sum_pi_prod_eq_one expectation_pi_eval)
 open Cslib.MachineLearning.GroupRelativeAdvantage (groupAdvantage sum_groupAdvantage)
 
 variable {Y : Type*} {n : ℕ}
@@ -253,12 +253,7 @@ private lemma successRate_eq (θ : Y → ℝ) :
   rfl
 
 private lemma failureOdds_eq (θ : Y → ℝ) : failureOdds R θ = sumWrong R θ / sumRight R θ := by
-  rw [failureOdds, successRate_eq]
-  rcases (sumRight_nonneg (R := R) θ).eq_or_lt with h0 | hpos
-  · rw [← h0]; simp
-  have hZ : 0 < sumRight R θ + sumWrong R θ := by linarith [sumWrong_nonneg (R := R) θ]
-  field_simp
-  ring
+  grind [failureOdds, successRate_eq, sumRight_nonneg, sumWrong_nonneg]
 
 omit [DecidableEq Y] in
 private lemma failureOdds_nonneg (θ : Y → ℝ) : 0 ≤ failureOdds R θ := by
@@ -269,9 +264,7 @@ omit [DecidableEq Y] in
 private lemma successRate_eq_inv (hR : R.Nonempty) (θ : Y → ℝ) :
     successRate R θ = 1 / (1 + failureOdds R θ) := by
   classical
-  rw [successRate_eq, failureOdds_eq]
-  have := sumRight_pos hR θ
-  field_simp
+  grind [successRate_eq, failureOdds_eq, sumRight_pos]
 
 omit [DecidableEq Y] in
 private lemma successRate_nonneg (θ : Y → ℝ) : 0 ≤ successRate R θ := by
@@ -290,11 +283,7 @@ omit [DecidableEq Y] in
 -- `1 - J = J U`.
 private lemma one_sub_successRate (hR : R.Nonempty) (θ : Y → ℝ) :
     1 - successRate R θ = successRate R θ * failureOdds R θ := by
-  classical
-  rw [successRate_eq_inv hR]
-  have := failureOdds_nonneg (R := R) θ
-  field_simp
-  ring
+  grind [successRate_eq_inv, failureOdds_nonneg]
 
 omit [DecidableEq Y] in
 private lemma successRate_le {θ θ' : Y → ℝ} (hr : ∀ y ∈ R, θ y ≤ θ' y)
@@ -352,14 +341,13 @@ private lemma failureOdds_good {θ θ' : Y → ℝ} (hr : ∀ y ∈ R, θ y ≤ 
   have hE : 1 ≤ E := one_le_exp hs
   have hW : 0 ≤ W := sumWrong_nonneg θ
   have hV' : V + (E - 1) * e ≤ sumRight R θ' := by
-    have h1 : sumRight R θ' = exp (θ' y₀) + ∑ y ∈ R.erase y₀, exp (θ' y) :=
-      (add_sum_erase R _ hy₀).symm
-    have h2 : V = e + ∑ y ∈ R.erase y₀, exp (θ y) := (add_sum_erase R _ hy₀).symm
+    have h1 : exp (θ' y₀) + ∑ y ∈ R.erase y₀, exp (θ' y) = sumRight R θ' :=
+      add_sum_erase R (fun y => exp (θ' y)) hy₀
+    have h2 : e + ∑ y ∈ R.erase y₀, exp (θ y) = V := add_sum_erase R (fun y => exp (θ y)) hy₀
     have h3 : ∑ y ∈ R.erase y₀, exp (θ y) ≤ ∑ y ∈ R.erase y₀, exp (θ' y) :=
       sum_le_sum fun y hy => exp_le_exp.2 (hr y (mem_of_mem_erase hy))
     have h4 : E * e ≤ exp (θ' y₀) := by
       rw [← exp_add]; exact exp_le_exp.2 (by linarith)
-    rw [h1, h2]
     linarith
   have hpos : 0 < V + (E - 1) * e := by nlinarith
   rw [failureOdds_eq, failureOdds_eq, exp_neg]
@@ -509,51 +497,47 @@ private lemma pgStep_centered (η m : ℝ) (θ : Y → ℝ) (b : Fin n → Y) (y
     · simp
   rw [pgStep, e1, e2]
 
+-- The logit of a right answer `y` moves by `η m / n · count(y) · (1 - r̄)`.
+private lemma pgStep_right (η m : ℝ) (θ : Y → ℝ) (b : Fin n → Y) {y : Y} (hy : y ∈ R) :
+    pgStep η θ b (fun i => m * centered R b i) y =
+      θ y + η / n * (m * count b y * (1 - meanReward R b)) := by
+  rw [pgStep_centered, reward, ite_eq_left hy]
+
+-- The logit of a wrong answer `y` moves by `-η m / n · count(y) · r̄`.
+private lemma pgStep_wrong (η m : ℝ) (θ : Y → ℝ) (b : Fin n → Y) {y : Y} (hy : y ∉ R) :
+    pgStep η θ b (fun i => m * centered R b i) y =
+      θ y - η / n * (m * count b y * meanReward R b) := by
+  rw [pgStep_centered, reward, ite_eq_right hy]
+  ring
+
 -- The centered step raises the logits of the right answers and lowers those of the wrong ones.
 private lemma step_right {η m : ℝ} (hη : 0 ≤ η) (hm : 0 ≤ m) (θ : Y → ℝ) (b : Fin n → Y) :
     ∀ y ∈ R, θ y ≤ pgStep η θ b (fun i => m * centered R b i) y := by
   intro y hy
-  rw [pgStep_centered]
-  have : reward R y = 1 := by simp [reward, hy]
-  rw [this]
-  have := meanReward_le_one (R := R) b
+  have := sub_nonneg.2 (meanReward_le_one (R := R) b)
   have := count_nonneg b y
-  have : 0 ≤ η / n := div_nonneg hη (Nat.cast_nonneg _)
-  have : 0 ≤ η / n * (m * count b y * (1 - meanReward R b)) := by positivity
-  linarith
+  rw [pgStep_right η m θ b hy]
+  exact le_add_of_nonneg_right (by positivity)
 
 private lemma step_wrong {η m : ℝ} (hη : 0 ≤ η) (hm : 0 ≤ m) (θ : Y → ℝ) (b : Fin n → Y) :
     ∀ y ∉ R, pgStep η θ b (fun i => m * centered R b i) y ≤ θ y := by
   intro y hy
-  rw [pgStep_centered]
-  have : reward R y = 0 := by simp [reward, hy]
-  rw [this]
   have := meanReward_nonneg (R := R) b
   have := count_nonneg b y
-  have : 0 ≤ η / n := div_nonneg hη (Nat.cast_nonneg _)
-  have : 0 ≤ η / n * (m * count b y * meanReward R b) := by positivity
-  nlinarith
+  rw [pgStep_wrong η m θ b hy]
+  exact sub_le_self _ (by positivity)
 
 -- In a batch with the right answer `b i` and a wrong answer, the logit of `b i` rises by at
 -- least `η / n²` when `m ≥ 1`.
 private lemma step_good {η m : ℝ} (hη : 0 ≤ η) (hm : 1 ≤ m) (θ : Y → ℝ) {b : Fin n → Y}
     {i j : Fin n} (hi : b i ∈ R) (hj : b j ∉ R) :
     θ (b i) + η / n ^ 2 ≤ pgStep η θ b (fun i => m * centered R b i) (b i) := by
-  rw [pgStep_centered]
-  have : reward R (b i) = 1 := by simp [reward, hi]
-  rw [this]
-  have h1 := one_sub_meanReward_ge (R := R) hj
-  have h2 : 1 ≤ count b (b i) := one_le_count
   have hn : (0 : ℝ) < n := by exact_mod_cast (Fin.pos j)
-  have h3 : 1 ≤ m * count b (b i) := one_le_mul_of_one_le_of_one_le hm h2
-  have h4 : 1 / (n : ℝ) ≤ m * count b (b i) * (1 - meanReward R b) := by
-    calc 1 / (n : ℝ) = 1 * (1 / n) := (one_mul _).symm
-      _ ≤ m * count b (b i) * (1 - meanReward R b) :=
-          mul_le_mul h3 h1 (by positivity) (by linarith)
-  have h5 : η / n * (1 / n) ≤ η / n * (m * count b (b i) * (1 - meanReward R b)) :=
-    mul_le_mul_of_nonneg_left h4 (div_nonneg hη hn.le)
-  have e : η / n * (1 / n) = η / n ^ 2 := by field_simp
-  linarith
+  have h4 : 1 * (1 / (n : ℝ)) ≤ m * count b (b i) * (1 - meanReward R b) :=
+    mul_le_mul (one_le_mul_of_one_le_of_one_le hm one_le_count) (one_sub_meanReward_ge hj)
+      (by positivity) (by positivity [zero_le_one.trans hm, count_nonneg b (b i)])
+  rw [pgStep_right η m θ b hi, show η / (n : ℝ) ^ 2 = η / n * (1 * (1 / n)) by field_simp]
+  gcongr
 
 end Step
 
@@ -570,8 +554,7 @@ private lemma sum_prod_laws_eq_one (p : Fin n → Y → ℝ) (hp : ∀ i, ∑ y,
   rw [← Fintype.prod_sum (fun i (y : Y) => p i y)]
   simp [hp]
 
--- The joint law of two answers of a batch of independent answers, for laws `p i` that may differ
--- (`expectation_pi_eval_mul_eval` is the case of one law).
+-- The joint law of two answers of a batch of independent answers, for laws `p i` that may differ.
 private lemma sum_prod_laws_mul_mul (p : Fin n → Y → ℝ) (hp : ∀ i, ∑ y, p i y = 1) {i j : Fin n}
     (hij : i ≠ j) (f g : Y → ℝ) : ∑ b : Fin n → Y, (∏ l, p l (b l)) * (f (b i) * g (b j)) =
       (∑ y, p i y * f y) * ∑ y, p j y * g y := by
@@ -585,9 +568,7 @@ private lemma sum_prod_laws_mul_mul (p : Fin n → Y → ℝ) (hp : ∀ i, ∑ y
     ← mul_prod_erase (univ.erase i) _ (mem_erase.2 ⟨hij.symm, mem_univ j⟩),
     prod_eq_one fun l hl => ?_]
   · simp [hij, hij.symm]
-  · obtain ⟨hlj, hl'⟩ := mem_erase.1 hl
-    obtain ⟨hli, -⟩ := mem_erase.1 hl'
-    simp [hli, hlj, hp]
+  simp_all
 
 variable {w : (Y → ℝ) → (Fin n → Y) → ℝ} {step : (Y → ℝ) → (Fin n → Y) → Y → ℝ}
 
@@ -620,6 +601,14 @@ end Expect
 
 /-! ### The tangents of `u / (1 + k u)` and of `1 / (x + a)` -/
 
+-- For weights of sum `1`, the weighted mean of an affine function of `x` is its value `a` at the
+-- weighted mean `M` of `x`.
+private lemma sum_tangent {ι : Type*} [Fintype ι] {w x : ι → ℝ} {M : ℝ} (hw : ∑ i, w i = 1)
+    (hM : ∑ i, w i * x i = M) (a c : ℝ) : ∑ i, w i * (a + (x i - M) / c) = a := by
+  have e : ∀ i, w i * (a + (x i - M) / c) = (a - M / c) * w i + (w i * x i) / c := fun i => by ring
+  rw [sum_congr rfl fun i _ => e i, sum_add_distrib, ← mul_sum, ← sum_div, hw, hM]
+  ring
+
 -- `u ↦ u / (1 + k u)` lies below its tangents on `[0, ∞)`.
 private lemma div_one_add_le {k x m : ℝ} (hk : 0 ≤ k) (hx : 0 ≤ x) (hm : 0 ≤ m) :
     x / (1 + k * x) ≤ m / (1 + k * m) + (x - m) / (1 + k * m) ^ 2 := by
@@ -634,10 +623,10 @@ private lemma div_one_add_le {k x m : ℝ} (hk : 0 ≤ k) (hx : 0 ≤ x) (hm : 0
 
 -- `x ↦ 1 / (x + a)` lies above its tangents on `(0, ∞)`.
 private lemma one_div_add_ge {a x m : ℝ} (ha : 0 ≤ a) (hx : 0 < x) (hm : 0 < m) :
-    1 / (m + a) - (x - m) / (m + a) ^ 2 ≤ 1 / (x + a) := by
+    1 / (m + a) + (x - m) / -(m + a) ^ 2 ≤ 1 / (x + a) := by
   have h1 : 0 < x + a := by linarith
   have h2 : 0 < m + a := by linarith
-  have key : 1 / (x + a) - (1 / (m + a) - (x - m) / (m + a) ^ 2) =
+  have key : 1 / (x + a) - (1 / (m + a) + (x - m) / -(m + a) ^ 2) =
       (x - m) ^ 2 / ((x + a) * (m + a) ^ 2) := by
     field_simp
     ring
@@ -656,9 +645,7 @@ private lemma exp_div_sumRight (hY : Nonempty Y) (θ : Y → ℝ) (y : Y) :
   classical
   have hZ : 0 < sumRight R θ + sumWrong R θ := by rw [← sum_exp_eq]; exact sum_exp_pos θ
   rw [successRate_eq, softmax, sum_exp_eq (R := R)]
-  rcases (sumRight_nonneg (R := R) θ).eq_or_lt with h0 | hpos
-  · rw [← h0]; simp
-  field_simp
+  grind
 
 private lemma sum_softmax_reward (hY : Nonempty Y) (θ : Y → ℝ) :
     ∑ y, softmax θ y * (1 - reward R y) = 1 - successRate R θ := by
@@ -666,151 +653,126 @@ private lemma sum_softmax_reward (hY : Nonempty Y) (θ : Y → ℝ) :
     sum_ite_mem, univ_inter]
   rfl
 
+-- For `η ≥ 0`, `1 - exp (-(η / n²))` lies in `[0, 1]`.
+private lemma one_sub_exp_mem {η : ℝ} (hη : 0 ≤ η) (n : ℕ) :
+    0 ≤ 1 - exp (-(η / n ^ 2)) ∧ 1 - exp (-(η / n ^ 2)) ≤ 1 := by
+  have : 0 ≤ η / n ^ 2 := by positivity
+  exact ⟨sub_nonneg.2 (exp_le_one_iff.2 (by linarith)), by linarith [exp_pos (-(η / n ^ 2))]⟩
+
+omit [DecidableEq Y] in
+private lemma successRate_pos (hR : R.Nonempty) (θ : Y → ℝ) : 0 < successRate R θ := by
+  rw [successRate_eq_inv hR]
+  have := failureOdds_nonneg (R := R) θ
+  positivity
+
+-- Expected failure odds after one step with a batch of independent answers of laws `p l`, where
+-- `p j` is the policy and `i ≠ j`. For `R` not empty, `η ≥ 0`, and `m ≥ 0` with `m ≥ 1` on batches
+-- of both kinds, the step lowers the expected odds from `U` by at least
+-- `U (1 - exp (-(η / n²))) q J / |R|`, with `q` the probability that the `i`-th answer is wrong.
+private lemma mixed_step (hR : R.Nonempty) {m : (Fin n → Y) → ℝ} (hm0 : ∀ b, 0 ≤ m b)
+    (hm1 : ∀ b, (∃ i, b i ∈ R) → (∃ i, b i ∉ R) → 1 ≤ m b) {η : ℝ} (hη : 0 ≤ η) (θ : Y → ℝ)
+    {p : Fin n → Y → ℝ} (hp0 : ∀ i y, 0 ≤ p i y) (hp : ∀ i, ∑ y, p i y = 1) {i j : Fin n}
+    (hij : i ≠ j) (hj : p j = softmax θ) :
+    ∑ b, (∏ l, p l (b l)) * failureOdds R (centeredStep R η m θ b) ≤
+      failureOdds R θ - failureOdds R θ * (1 - exp (-(η / n ^ 2))) *
+        ((∑ y, p i y * (1 - reward R y)) * (successRate R θ / R.card)) := by
+  have hY : Nonempty Y := ⟨hR.choose⟩
+  have hκ0 := (one_sub_exp_mem hη n).1
+  have hJ0 := successRate_pos hR θ
+  have hU0 : 0 ≤ failureOdds R θ := failureOdds_nonneg θ
+  set U := failureOdds R θ
+  set J := successRate R θ
+  set κ := 1 - exp (-(η / n ^ 2)) with hκ
+  set F : Y → ℝ := fun y => reward R y * (softmax θ y / J) with hF
+  set G : Y → ℝ := fun y => 1 - reward R y with hG
+  -- the failure odds after one step, batch by batch
+  have hpt : ∀ b, failureOdds R (centeredStep R η m θ b) ≤ U - U * κ * (G (b i) * F (b j)) := by
+    intro b
+    by_cases h : b i ∉ R ∧ b j ∈ R
+    · have hg := failureOdds_good (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b) h.2
+        (div_nonneg hη (by positivity)) (step_good hη (hm1 b ⟨j, h.2⟩ ⟨i, h.1⟩) θ h.2 h.1)
+      grind [centeredStep, reward, exp_div_sumRight]
+    · rw [show G (b i) * F (b j) = 0 by grind [reward], mul_zero, sub_zero]
+      exact failureOdds_le hR (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b)
+  have hFsum : J / R.card ≤ ∑ y, p j y * F y := by
+    have e : ∑ y, p j y * F y = (∑ y ∈ R, softmax θ y ^ 2) / J := by
+      simp only [hj, hF, reward, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
+      rw [sum_ite_mem, univ_inter, sum_div]
+      exact sum_congr rfl fun y _ => by ring
+    have hCS : J ^ 2 ≤ R.card * ∑ y ∈ R, softmax θ y ^ 2 := sq_sum_le_card_mul_sum_sq
+    rw [e, div_le_div_iff₀ (by exact_mod_cast card_pos.2 hR) hJ0]
+    linarith
+  have hG0 : 0 ≤ ∑ y, p i y * G y := sum_nonneg fun y _ =>
+    mul_nonneg (hp0 i y) (sub_nonneg.2 (reward_le_one y))
+  calc ∑ b, (∏ l, p l (b l)) * failureOdds R (centeredStep R η m θ b)
+      ≤ ∑ b : Fin n → Y, (∏ l, p l (b l)) * (U - U * κ * (G (b i) * F (b j))) :=
+        sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hpt b) (prod_nonneg fun l _ => hp0 l _)
+    _ = U - U * κ * ((∑ y, p i y * G y) * ∑ y, p j y * F y) := by
+        rw [← sum_prod_laws_mul_mul p hp hij G F, mul_sum]
+        simp only [mul_sub, sum_sub_distrib]
+        rw [← sum_mul, sum_prod_laws_eq_one p hp, one_mul]
+        exact congrArg _ (sum_congr rfl fun b _ => by ring)
+    _ ≤ U - U * κ * ((∑ y, p i y * G y) * (J / R.card)) := by gcongr
+
 -- Expected failure odds after one step with a batch of the policy's own answers.
 private lemma own_step (hn : 2 ≤ n) (hR : R.Nonempty) {m : (Fin n → Y) → ℝ}
     (hm0 : ∀ b, 0 ≤ m b) (hm1 : ∀ b, (∃ i, b i ∈ R) → (∃ i, b i ∉ R) → 1 ≤ m b)
     {η : ℝ} (hη : 0 ≤ η) (θ : Y → ℝ) :
     ∑ b, policyWeight θ b * failureOdds R (centeredStep R η m θ b) ≤
       failureOdds R θ - (1 - exp (-(η / n ^ 2))) * (1 - successRate R θ) ^ 2 / R.card := by
-  obtain ⟨y₀, hy₀⟩ := hR
-  have hY : Nonempty Y := ⟨y₀⟩
-  set i0 : Fin n := ⟨0, by omega⟩
-  set i1 : Fin n := ⟨1, by omega⟩
-  have hi : i0 ≠ i1 := by simp [i0, i1, Fin.ext_iff]
-  set U := failureOdds R θ with hU
-  set J := successRate R θ with hJ
-  set κ := 1 - exp (-(η / n ^ 2)) with hκ
-  have hκ0 : 0 ≤ κ := by
-    have : 0 ≤ η / n ^ 2 := by positivity
-    rw [hκ, sub_nonneg]; exact exp_le_one_iff.2 (by linarith)
-  have hJ0 : 0 < J := by
-    rw [hJ, successRate_eq]
-    have := sumRight_pos (R := R) ⟨y₀, hy₀⟩ θ
-    exact div_pos this (by linarith [sumWrong_nonneg (R := R) θ])
-  have hU0 : 0 ≤ U := failureOdds_nonneg θ
-  set F : Y → ℝ := fun y => reward R y * (softmax θ y / J) with hF
-  set G : Y → ℝ := fun y => 1 - reward R y with hG
-  -- the failure odds after one step, batch by batch
-  have hpt : ∀ b, failureOdds R (centeredStep R η m θ b) ≤ U - U * κ * (F (b i0) * G (b i1)) := by
-    intro b
-    by_cases h : b i0 ∈ R ∧ b i1 ∉ R
-    · have hg := failureOdds_good (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b) h.1
-        (div_nonneg hη (by positivity)) (step_good hη (hm1 b ⟨i0, h.1⟩ ⟨i1, h.2⟩) θ h.1 h.2)
-      rw [exp_div_sumRight hY] at hg
-      have : F (b i0) * G (b i1) = softmax θ (b i0) / J := by simp [hF, hG, reward, h.1, h.2]
-      rw [this]
-      unfold centeredStep
-      linarith
-    · have : F (b i0) * G (b i1) = 0 := by
-        by_cases h0 : b i0 ∈ R
-        · have h1 : b i1 ∈ R := by by_contra h1; exact h ⟨h0, h1⟩
-          simp [hG, reward, h1]
-        · simp [hF, reward, h0]
-      rw [this, mul_zero, sub_zero]
-      exact failureOdds_le ⟨y₀, hy₀⟩ (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b)
-  have hw1 : ∑ b : Fin n → Y, policyWeight θ b = 1 := sum_pi_prod_eq_one (sum_softmax θ)
-  have hsum : ∑ b, policyWeight θ b * (U - U * κ * (F (b i0) * G (b i1))) =
-      U - U * κ * ((∑ y, softmax θ y * F y) * ∑ y, softmax θ y * G y) := by
-    rw [show (∑ y, softmax θ y * F y) * ∑ y, softmax θ y * G y =
-      ∑ b : Fin n → Y, (∏ l, softmax θ (b l)) * (F (b i0) * G (b i1)) from
-      (expectation_pi_eval_mul_eval (sum_softmax θ) hi F G).symm]
-    simp only [mul_sub, sum_sub_distrib]
-    rw [← sum_mul, hw1, one_mul, mul_sum]
-    congr 1
-    refine sum_congr rfl fun b _ => ?_
-    simp only [policyWeight]
-    ring
-  have hGsum : ∑ y, softmax θ y * G y = 1 - J := sum_softmax_reward hY θ
-  set S := ∑ y ∈ R, softmax θ y ^ 2 with hS
-  have hFsum : ∑ y, softmax θ y * F y = S / J := by
-    simp only [hF, reward, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
-    rw [sum_ite_mem, univ_inter, hS, sum_div]
-    exact sum_congr rfl fun y _ => by ring
-  have hCS : J ^ 2 ≤ R.card * S := sq_sum_le_card_mul_sum_sq
-  have hcard : (0 : ℝ) < R.card := by exact_mod_cast card_pos.2 ⟨y₀, hy₀⟩
-  have hUJ : 1 - J = J * U := one_sub_successRate ⟨y₀, hy₀⟩ θ
-  have hJ1 : J ≤ 1 := successRate_le_one θ
-  calc ∑ b, policyWeight θ b * failureOdds R (centeredStep R η m θ b)
-      ≤ ∑ b, policyWeight θ b * (U - U * κ * (F (b i0) * G (b i1))) :=
-        sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hpt b) (policyWeight_nonneg θ b)
-    _ = U - U * κ * (S / J * (1 - J)) := by rw [hsum, hFsum, hGsum]
-    _ ≤ U - κ * (1 - J) ^ 2 / R.card := by
-        have h1 : J * U / R.card ≤ U * (S / J) := by
-          rw [div_le_iff₀ hcard]
-          have : J ^ 2 / J ≤ R.card * S / J := div_le_div_of_nonneg_right hCS hJ0.le
-          rw [sq, mul_div_assoc, div_self hJ0.ne', mul_one, mul_div_assoc] at this
-          nlinarith
-        have h2 : κ * (1 - J) ^ 2 / R.card = κ * (1 - J) * (J * U / R.card) := by
-          rw [← hUJ]; ring
-        rw [h2]
-        have h3 : 0 ≤ κ * (1 - J) := mul_nonneg hκ0 (by linarith)
-        nlinarith [mul_le_mul_of_nonneg_left h1 h3]
+  have hY : Nonempty Y := ⟨hR.choose⟩
+  refine (mixed_step hR hm0 hm1 hη θ (p := fun _ => softmax θ) (fun _ y => (softmax_pos θ y).le)
+    (fun _ => sum_softmax θ) (i := ⟨1, by omega⟩) (j := ⟨0, by omega⟩) (by simp) rfl).trans_eq ?_
+  rw [sum_softmax_reward hY, one_sub_successRate hR]
+  ring
+
+omit [Fintype Y] in
+-- The size `η m / n · count(y) · s` of the move of a logit is at most `η / 2` when `η, s ≥ 0`,
+-- `count(y) · s ≤ n r̄ (1 - r̄)` and `m · r̄ (1 - r̄) ≤ 1 / 2`.
+private lemma step_size_le {η m s : ℝ} (hη : 0 ≤ η) (hs : 0 ≤ s) {b : Fin n → Y} {y : Y}
+    (hc : count b y * s ≤ n * (meanReward R b * (1 - meanReward R b)))
+    (hm : m * (meanReward R b * (1 - meanReward R b)) ≤ 1 / 2) :
+    η / n * (m * count b y * s) ≤ η / 2 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp only [Nat.cast_zero, div_zero, zero_mul]
+    linarith
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have key : m * count b y * s ≤ n / 2 := by
+    have := mul_nonneg (count_nonneg b y) hs
+    rcases le_or_gt 0 m with hm0 | hm0
+    · linarith [mul_le_mul_of_nonneg_left hc hm0, mul_le_mul_of_nonneg_left hm hn'.le]
+    · nlinarith
+  calc η / n * (m * count b y * s) ≤ η / n * (n / 2) :=
+        mul_le_mul_of_nonneg_left key (div_nonneg hη hn'.le)
+    _ = η / 2 := by field_simp
 
 -- The centered step with `m · r̄ (1 - r̄) ≤ 1 / 2` moves no logit by more than `η / 2`.
 private lemma step_right_le {η m : ℝ} (hη : 0 ≤ η) (θ : Y → ℝ) (b : Fin n → Y)
     (hm : m * (meanReward R b * (1 - meanReward R b)) ≤ 1 / 2) :
     ∀ y ∈ R, pgStep η θ b (fun i => m * centered R b i) y ≤ θ y + η / 2 := by
   intro y hy
-  rw [pgStep_centered]
-  have : reward R y = 1 := by simp [reward, hy]
-  rw [this]
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn; simp; linarith
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 := sub_nonneg.2 (meanReward_le_one (R := R) b)
   have hc : count b y ≤ n * meanReward R b := by
-    rw [meanReward_eq, mul_div_cancel₀ _ hn'.ne']
-    refine sum_le_sum fun i _ => ?_
-    split_ifs with h
-    · simp [reward, h, hy]
-    · exact reward_nonneg _
-  have h1 := meanReward_le_one (R := R) b
-  have key : m * count b y * (1 - meanReward R b) ≤ n / 2 := by
-    rcases le_or_gt 0 m with hm0 | hm0
-    · calc m * count b y * (1 - meanReward R b) ≤ m * (n * meanReward R b) * (1 - meanReward R b) :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc hm0) (by linarith)
-        _ = n * (m * (meanReward R b * (1 - meanReward R b))) := by ring
-        _ ≤ n * (1 / 2) := mul_le_mul_of_nonneg_left hm hn'.le
-        _ = n / 2 := by ring
-    · have : 0 ≤ count b y * (1 - meanReward R b) :=
-        mul_nonneg (count_nonneg b y) (by linarith)
-      nlinarith
-  have : η / n * (m * count b y * (1 - meanReward R b)) ≤ η / n * (n / 2) :=
-    mul_le_mul_of_nonneg_left key (div_nonneg hη hn'.le)
-  have e : η / n * (n / 2) = η / 2 := by field_simp
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [count]
+    rw [meanReward_eq, mul_div_cancel₀ _ (by exact_mod_cast hn.ne')]
+    exact sum_le_sum fun i _ => by grind [reward]
+  rw [pgStep_right η m θ b hy]
+  have := step_size_le hη h1 (by linarith [mul_le_mul_of_nonneg_right hc h1]) hm
   linarith
 
 private lemma step_wrong_ge {η m : ℝ} (hη : 0 ≤ η) (θ : Y → ℝ) (b : Fin n → Y)
     (hm : m * (meanReward R b * (1 - meanReward R b)) ≤ 1 / 2) :
     ∀ y ∉ R, θ y - η / 2 ≤ pgStep η θ b (fun i => m * centered R b i) y := by
   intro y hy
-  rw [pgStep_centered]
-  have : reward R y = 0 := by simp [reward, hy]
-  rw [this]
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn; simp; linarith
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hc : count b y ≤ n * (1 - meanReward R b) := by
-    rw [one_sub_meanReward_eq hn.ne', mul_div_cancel₀ _ hn'.ne']
-    refine sum_le_sum fun i _ => ?_
-    split_ifs with h
-    · simp [reward, h, hy]
-    · linarith [reward_le_one (R := R) (b i)]
   have h1 := meanReward_nonneg (R := R) b
-  have key : m * count b y * meanReward R b ≤ n / 2 := by
-    rcases le_or_gt 0 m with hm0 | hm0
-    · calc m * count b y * meanReward R b ≤ m * (n * (1 - meanReward R b)) * meanReward R b :=
-            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc hm0) h1
-        _ = n * (m * (meanReward R b * (1 - meanReward R b))) := by ring
-        _ ≤ n * (1 / 2) := mul_le_mul_of_nonneg_left hm hn'.le
-        _ = n / 2 := by ring
-    · have : 0 ≤ count b y * meanReward R b := mul_nonneg (count_nonneg b y) h1
-      nlinarith
-  have : η / n * (m * count b y * meanReward R b) ≤ η / n * (n / 2) :=
-    mul_le_mul_of_nonneg_left key (div_nonneg hη hn'.le)
-  have e : η / n * (n / 2) = η / 2 := by field_simp
-  have e2 : η / n * (m * count b y * (0 - meanReward R b)) =
-      -(η / n * (m * count b y * meanReward R b)) := by ring
-  rw [e2]
+  have hc : count b y ≤ n * (1 - meanReward R b) := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [count]
+    rw [one_sub_meanReward_eq hn.ne', mul_div_cancel₀ _ (by exact_mod_cast hn.ne')]
+    exact sum_le_sum fun i _ => by grind [reward]
+  rw [pgStep_wrong η m θ b hy]
+  have := step_size_le hη h1 (by linarith [mul_le_mul_of_nonneg_right hc h1]) hm
   linarith
 
 -- Expected inverse failure odds after one step with a batch of the policy's own answers.
@@ -850,18 +812,9 @@ private lemma own_step_lower (hR : R.Nonempty) {y₁ : Y} (hy₁ : y₁ ∉ R) {
       have hW0 := sumWrong_pos hy₁ θ
       have hV0 := sumRight_pos hR θ
       have h1 : 1 / failureOdds R (centeredStep R η m θ b) ≤ exp η * (1 / failureOdds R θ) := by
-        rw [failureOdds_eq, failureOdds_eq, one_div_div, one_div_div]
-        have hW' := sumWrong_pos hy₁ (centeredStep R η m θ b)
-        rw [div_le_iff₀ hW']
-        have e : exp η = exp (η / 2) / exp (-(η / 2)) := by rw [← exp_sub]; ring_nf
-        rw [e]
-        have hpos : 0 < exp (-(η / 2)) := exp_pos _
-        calc sumRight R (centeredStep R η m θ b) ≤ exp (η / 2) * sumRight R θ := hV
-          _ = exp (η / 2) / exp (-(η / 2)) * (sumRight R θ / sumWrong R θ) *
-                (exp (-(η / 2)) * sumWrong R θ) := by field_simp
-          _ ≤ exp (η / 2) / exp (-(η / 2)) * (sumRight R θ / sumWrong R θ) *
-                sumWrong R (centeredStep R η m θ b) :=
-              mul_le_mul_of_nonneg_left hW (by positivity)
+        rw [failureOdds_eq, failureOdds_eq, one_div_div, one_div_div,
+          show exp η = exp (η / 2) / exp (-(η / 2)) by rw [← exp_sub]; ring_nf, div_mul_div_comm]
+        exact div_le_div₀ (by positivity) hV (by positivity) hW
       have hU0 : 0 < 1 / failureOdds R θ := one_div_pos.2 (hUpos θ)
       calc 1 / failureOdds R (centeredStep R η m θ b) ≤ exp η * (1 / failureOdds R θ) := h1
         _ = 1 / failureOdds R θ * (1 + (exp η - 1) * 1) := by ring
@@ -871,9 +824,7 @@ private lemma own_step_lower (hR : R.Nonempty) {y₁ : Y} (hy₁ : y₁ ∉ R) {
       have hc : ∀ i, centered R b i = 0 := step_one_kind (Or.inl h)
       have hθ : centeredStep R η m θ b = θ := by
         funext y; simp [centeredStep, pgStep, hc]
-      have hG0 : ∑ i, G (b i) = 0 := sum_eq_zero fun i _ => by simp [hG, reward, h i]
-      rw [hθ, hG0]
-      simp
+      simp_all [reward]
   have hw1 : ∑ b : Fin n → Y, policyWeight θ b = 1 := sum_pi_prod_eq_one (sum_softmax θ)
   have hmarg : ∀ i : Fin n, ∑ b : Fin n → Y, policyWeight θ b * G (b i) =
       1 - successRate R θ := fun i => by
@@ -895,9 +846,7 @@ private lemma own_step_lower (hR : R.Nonempty) {y₁ : Y} (hy₁ : y₁ ∉ R) {
         ring
     _ = 1 / failureOdds R θ + n * (exp η - 1) * successRate R θ := by
         simp only [hmarg, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-        rw [hUJ]
-        have := hUpos θ
-        field_simp
+        grind
 
 end OwnStep
 
@@ -966,9 +915,7 @@ theorem centered_step (θ : Y → ℝ) (b : Fin n → Y) (η m ε : ℝ) :
   · funext y
     simp [pgStep, step_one_kind h]
   · refine successRate_lt (step_right hη.le hm.le θ b) (step_wrong hη.le hm.le θ b) hi ?_ hj
-    rw [pgStep_centered]
-    have : reward R (b i) = 1 := by simp [reward, hi]
-    rw [this]
+    rw [pgStep_right η m θ b hi]
     have h1 := one_sub_meanReward_ge (R := R) hj
     have hn : (0 : ℝ) < n := by exact_mod_cast (Fin.pos j)
     have h2 : 1 ≤ count b (b i) := one_le_count
@@ -987,11 +934,8 @@ theorem centered_step (θ : Y → ℝ) (b : Fin n → Y) (η m ε : ℝ) :
       mul_pos (lt_of_lt_of_le (by positivity) h1) (lt_of_lt_of_le (by positivity) h2)
     have hv1 : meanReward R b * (1 - meanReward R b) ≤ 1 / 4 := by
       nlinarith [sq_nonneg (meanReward R b - 1 / 2)]
-    have hpos : 0 < √(meanReward R b * (1 - meanReward R b) + ε) :=
-      Real.sqrt_pos.2 (by linarith)
-    rw [one_le_inv₀ hpos]
-    calc √(meanReward R b * (1 - meanReward R b) + ε) ≤ √1 := Real.sqrt_le_sqrt (by linarith)
-      _ = 1 := Real.sqrt_one
+    rw [one_le_inv₀ (Real.sqrt_pos.2 (by linarith))]
+    exact Real.sqrt_le_one.2 (by linarith)
   · change (√(sampleVar (fun j => reward R (b j)) + ε))⁻¹ *
       (meanReward R b * (1 - meanReward R b)) ≤ 1 / 2
     rcases Nat.eq_zero_or_pos n with hn | hn
@@ -1002,16 +946,7 @@ theorem centered_step (θ : Y → ℝ) (b : Fin n → Y) (η m ε : ℝ) :
     have hv0 : 0 ≤ v :=
       mul_nonneg (meanReward_nonneg b) (by linarith [meanReward_le_one (R := R) b])
     have hv1 : v ≤ 1 / 4 := by nlinarith [sq_nonneg (meanReward R b - 1 / 2)]
-    have hsv : √v ≤ 1 / 2 := by
-      rw [show (1 / 2 : ℝ) = √(1 / 4) by
-        rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
-      exact Real.sqrt_le_sqrt hv1
-    have hvv : v ≤ 1 / 2 * √(v + ε) := by
-      calc v = √v * √v := (Real.mul_self_sqrt hv0).symm
-        _ ≤ 1 / 2 * √v := mul_le_mul_of_nonneg_right hsv (Real.sqrt_nonneg v)
-        _ ≤ 1 / 2 * √(v + ε) := by
-            gcongr
-            linarith
+    have hvv : 2 * v ≤ √(v + ε) := Real.le_sqrt_of_sq_le (by nlinarith)
     rcases (Real.sqrt_nonneg (v + ε)).eq_or_lt with h0 | hpos
     · rw [← h0, inv_zero, zero_mul]; norm_num
     rw [inv_mul_le_iff₀ hpos]
@@ -1068,11 +1003,7 @@ theorem own_answers_upper (hn : 2 ≤ n) (hR : R.Nonempty) (m : (Fin n → Y) �
   set J₀ := successRate R θ₀ with hJ₀
   set κ := 1 - exp (-(η / n ^ 2)) with hκ
   set c := κ * J₀ ^ 2 / R.card with hc
-  have hκ0 : 0 ≤ κ := by
-    rw [hκ, sub_nonneg]
-    have : 0 ≤ η / n ^ 2 := by positivity
-    exact exp_le_one_iff.2 (by linarith)
-  have hκ1 : κ ≤ 1 := by rw [hκ]; linarith [exp_pos (-(η / n ^ 2))]
+  obtain ⟨hκ0, hκ1⟩ : 0 ≤ κ ∧ κ ≤ 1 := one_sub_exp_mem hη n
   have hcard : (1 : ℝ) ≤ R.card := by exact_mod_cast card_pos.2 ⟨y₀, hy₀⟩
   have hc0 : 0 ≤ c := div_nonneg (mul_nonneg hκ0 (sq_nonneg _)) (by linarith)
   have hJ₀0 : 0 ≤ J₀ := successRate_nonneg θ₀
@@ -1096,14 +1027,9 @@ theorem own_answers_upper (hn : 2 ≤ n) (hR : R.Nonempty) (m : (Fin n → Y) �
       exact one_div_le_one_div_of_le (by linarith [failureOdds_nonneg (R := R) θ])
         (by linarith)
     rw [one_sub_successRate ⟨y₀, hy₀⟩ θ]
-    have e : c * failureOdds R θ ^ 2 = κ * (J₀ ^ 2 * failureOdds R θ ^ 2) / R.card := by
-      rw [hc]; ring
-    rw [e]
-    refine div_le_div_of_nonneg_right ?_ (by linarith)
-    have : J₀ ^ 2 * failureOdds R θ ^ 2 ≤ (successRate R θ * failureOdds R θ) ^ 2 := by
-      rw [mul_pow]
-      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hJ₀0 hJ 2) (sq_nonneg _)
-    exact mul_le_mul_of_nonneg_left this hκ0
+    rw [hc, div_mul_eq_mul_div, mul_assoc, ← mul_pow]
+    have := failureOdds_nonneg (R := R) θ
+    gcongr
   -- the induction
   have claim : ∀ T θ, failureOdds R θ ≤ U₀ →
       expectAfter policyWeight (centeredStep R η m) (failureOdds R) T θ ≤
@@ -1137,15 +1063,7 @@ theorem own_answers_upper (hn : 2 ≤ n) (hR : R.Nonempty) (m : (Fin n → Y) �
               (failureOdds R (centeredStep R η m θ b) - M) / (1 + c * T * M) ^ 2) :=
             sum_le_sum fun b _ => mul_le_mul_of_nonneg_left
               (div_one_add_le hk (failureOdds_nonneg _) hM0) (policyWeight_nonneg θ b)
-        _ = M / (1 + c * T * M) := by
-            have e : ∀ b : Fin n → Y, policyWeight θ b * (M / (1 + c * T * M) +
-                (failureOdds R (centeredStep R η m θ b) - M) / (1 + c * T * M) ^ 2) =
-                M / (1 + c * T * M) * policyWeight θ b +
-                  (policyWeight θ b * failureOdds R (centeredStep R η m θ b) -
-                    M * policyWeight θ b) / (1 + c * T * M) ^ 2 := fun b => by ring
-            rw [sum_congr rfl fun b _ => e b, sum_add_distrib, ← mul_sum, hw1, ← sum_div,
-              sum_sub_distrib, ← mul_sum, hw1, ← hM]
-            ring
+        _ = M / (1 + c * T * M) := sum_tangent hw1 rfl _ _
         _ ≤ (u - c * u ^ 2) / (1 + c * T * (u - c * u ^ 2)) := by
             rw [div_le_div_iff₀ (by positivity) (by nlinarith)]
             nlinarith
@@ -1161,24 +1079,20 @@ theorem own_answers_upper (hn : 2 ≤ n) (hR : R.Nonempty) (m : (Fin n → Y) �
       have := successRate_le_one (R := R) θ
       have := failureOdds_nonneg (R := R) θ
       nlinarith) T θ₀
-  have e : c * T * U₀ = κ * J₀ ^ 2 / R.card * T * U₀ := rfl
   refine ⟨h1, hmono.trans h1, fun hη0 hT => (hmono.trans h1).trans ?_⟩
   have hκpos : 0 < κ := by
     have : 0 < η / n ^ 2 := by
       have : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
       positivity
     rw [hκ, sub_pos]; exact exp_lt_one_iff.2 (by linarith)
-  have hJ₀pos : 0 < J₀ := by
-    rw [hJ₀, hJinv θ₀]; exact one_div_pos.2 (by linarith)
+  have hJ₀pos : 0 < J₀ := successRate_pos ⟨y₀, hy₀⟩ θ₀
   have hT' : (1 : ℝ) ≤ T := by exact_mod_cast hT
   have hcpos : 0 < c := div_pos (mul_pos hκpos (by positivity)) (by linarith)
   have hden : 0 < 1 + c * T * U₀ := by positivity
   rw [div_le_div_iff₀ hden (by positivity)]
   have e : R.card * (1 + c * T * U₀) = R.card + κ * J₀ ^ 2 * T * U₀ := by
     rw [hc]; field_simp
-  rw [e]
-  nlinarith [mul_pos (mul_pos (mul_pos hκpos (pow_pos hJ₀pos 2)) (by linarith : (0 : ℝ) < T))
-    (by linarith : (0 : ℝ) < R.card)]
+  grind
 
 /-- **With batches of $n$ independent answers of the policy, a step size $\eta \ge 0$ and a factor
 $m$ with $m \bar r (1 - \bar r) \le 1/2$, the expected failure odds after $T$ steps are at least
@@ -1220,12 +1134,8 @@ theorem own_answers_lower (m : (Fin n → Y) → ℝ)
   · have h0 : failureOdds R θ₀ = 0 := by
       rw [failureOdds_eq]
       by_cases hR : R.Nonempty
-      · have hW : sumWrong R θ₀ = 0 := by
-          rw [sumWrong]
-          refine sum_eq_zero fun y hy => ?_
-          exact absurd ⟨hR, y, mem_compl.1 hy⟩ hcase
-        rw [hW, zero_div]
-      · rw [not_nonempty_iff_eq_empty.1 hR]; simp [sumRight]
+      · rw [sumWrong, sum_eq_zero fun y hy => absurd ⟨hR, y, mem_compl.1 hy⟩ hcase, zero_div]
+      · simp [sumRight, not_nonempty_iff_eq_empty.1 hR]
     rw [h0, zero_div]
     exact expectAfter_nonneg policyWeight_nonneg failureOdds_nonneg T θ₀
   obtain ⟨hR, y₁, hy₁⟩ := hcase
@@ -1264,14 +1174,8 @@ theorem own_answers_lower (m : (Fin n → Y) → ℝ)
             rw [hform _ _ hu]; push_cast; ring_nf
         _ ≤ 1 / (M + C * T) :=
             one_div_le_one_div_of_le (by positivity) (by linarith)
-        _ = ∑ b, policyWeight θ b * (1 / (M + C * T) - (x b - M) / (M + C * T) ^ 2) := by
-            have e : ∀ b : Fin n → Y, policyWeight θ b * (1 / (M + C * T) -
-                (x b - M) / (M + C * T) ^ 2) = 1 / (M + C * T) * policyWeight θ b -
-                  (policyWeight θ b * x b - M * policyWeight θ b) / (M + C * T) ^ 2 :=
-              fun b => by ring
-            rw [sum_congr rfl fun b _ => e b, sum_sub_distrib, ← mul_sum, hw1, ← sum_div,
-              sum_sub_distrib, ← mul_sum, hw1, ← hM]
-            ring
+        _ = ∑ b, policyWeight θ b * (1 / (M + C * T) + (x b - M) / -(M + C * T) ^ 2) :=
+            (sum_tangent hw1 rfl _ _).symm
         _ ≤ ∑ b, policyWeight θ b * (1 / (x b + C * T)) :=
             sum_le_sum fun b _ => mul_le_mul_of_nonneg_left
               (one_div_add_ge ha (hx0 b) hM0) (hwpos b).le
@@ -1327,18 +1231,13 @@ theorem stored_answers_upper (μ : Y → ℝ) (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 :
         (1 - (∑ b : Fin n → Y, (∏ i, μ (b i)) *
           (if (∃ i, b i = a) ∧ ∃ i, b i ∉ R then 1 else 0)) * (1 - exp (-(η / n ^ 2)))) ^ T := by
   have hY : Nonempty Y := ⟨a⟩
-  have hR : R.Nonempty := ⟨a, ha⟩
   set w : (Y → ℝ) → (Fin n → Y) → ℝ := fun _ b => ∏ i, μ (b i) with hw
   have hw0 : ∀ θ b, 0 ≤ w θ b := fun θ b => prod_nonneg fun i _ => hμ0 _
   have hw1 : ∑ b : Fin n → Y, (∏ i, μ (b i)) = 1 := sum_pi_prod_eq_one hμ1
   set g : (Fin n → Y) → ℝ := fun b => if (∃ i, b i = a) ∧ ∃ i, b i ∉ R then 1 else 0 with hg
   set q := ∑ b : Fin n → Y, (∏ i, μ (b i)) * g b with hq
   set κ := 1 - exp (-(η / n ^ 2)) with hκ
-  have hκ0 : 0 ≤ κ := by
-    rw [hκ, sub_nonneg]
-    have : 0 ≤ η / n ^ 2 := by positivity
-    exact exp_le_one_iff.2 (by linarith)
-  have hκ1 : κ ≤ 1 := by rw [hκ]; linarith [exp_pos (-(η / n ^ 2))]
+  obtain ⟨hκ0, hκ1⟩ : 0 ≤ κ ∧ κ ≤ 1 := one_sub_exp_mem hη n
   have hg0 : ∀ b, 0 ≤ g b := fun b => by simp only [hg]; split_ifs <;> norm_num
   have hg1 : ∀ b, g b ≤ 1 := fun b => by simp only [hg]; split_ifs <;> norm_num
   have hq0 : 0 ≤ q := sum_nonneg fun b _ => mul_nonneg (prod_nonneg fun i _ => hμ0 _) (hg0 b)
@@ -1353,7 +1252,6 @@ theorem stored_answers_upper (μ : Y → ℝ) (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 :
     rw [failureOdds_eq]
     exact div_le_div_of_nonneg_left (sumWrong_nonneg θ) (exp_pos _)
       (single_le_sum (f := fun y => exp (θ y)) (fun _ _ => (exp_pos _).le) ha)
-  have hΦ0 : ∀ θ, 0 ≤ Φ θ := fun θ => div_nonneg (sumWrong_nonneg θ) (exp_pos _).le
   have hΦstep : ∀ θ b, Φ (centeredStep R η m θ b) ≤ Φ θ * (1 - κ * g b) := by
     intro θ b
     have hr := step_right (R := R) hη (hm0 b) θ b
@@ -1361,8 +1259,7 @@ theorem stored_answers_upper (μ : Y → ℝ) (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 :
     have hW := sumWrong_le (R := R) hwr
     by_cases hb : (∃ i, b i = a) ∧ ∃ i, b i ∉ R
     · obtain ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ := hb
-      have hgb : g b = 1 := by
-        simp only [hg]; exact ite_eq_left_iff.2 fun h => absurd ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ h
+      have hgb : g b = 1 := ite_eq_left ⟨⟨i, hi⟩, ⟨j, hj⟩⟩
       have hgood := step_good hη (hm1 b ⟨i, hi ▸ ha⟩ ⟨j, hj⟩) θ (hi ▸ ha : b i ∈ R) hj
       rw [hi] at hgood
       rw [hgb, mul_one, hκ, sub_sub_cancel]
@@ -1374,7 +1271,7 @@ theorem stored_answers_upper (μ : Y → ℝ) (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 :
             div_le_div₀ (sumWrong_nonneg θ) hW (exp_pos _) (exp_le_exp.2 hgood)
         _ = sumWrong R θ / exp (θ a) * exp (-(η / n ^ 2)) := by
             rw [exp_add, exp_neg]; field_simp
-    · have hgb : g b = 0 := by simp only [hg]; exact ite_eq_right_iff.2 fun h => absurd h hb
+    · have hgb : g b = 0 := ite_eq_right hb
       rw [hgb, mul_zero, sub_zero, mul_one]
       simp only [hΦ]
       unfold centeredStep
@@ -1393,20 +1290,14 @@ theorem stored_answers_upper (μ : Y → ℝ) (hμ0 : ∀ y, 0 ≤ μ y) (hμ1 :
         _ = Φ θ * ρ ^ T * (∑ b, w θ b - κ * ∑ b, w θ b * g b) := by
             rw [mul_sum (s := univ) (a := κ), ← sum_sub_distrib, mul_sum]
             exact sum_congr rfl fun b _ => by ring
-        _ = Φ θ * ρ ^ (T + 1) := by
-            simp only [hw]
-            rw [hw1, ← hq, pow_succ, hρ]
-            ring
+        _ = Φ θ * ρ ^ (T + 1) := by grind
   have hΦ₀ : Φ θ₀ = (1 - successRate R θ₀) / softmax θ₀ a := by
     simp only [hΦ]
     have hZ : 0 < sumRight R θ₀ + sumWrong R θ₀ := by rw [← sum_exp_eq]; exact sum_exp_pos θ₀
     rw [successRate_eq, softmax, sum_exp_eq (R := R)]
     field_simp
     ring
-  calc expectAfter (fun _ b => ∏ i, μ (b i)) (centeredStep R η m) (failureOdds R) T θ₀
-      ≤ expectAfter w (centeredStep R η m) Φ T θ₀ := expectAfter_mono hw0 hUΦ T θ₀
-    _ ≤ Φ θ₀ * ρ ^ T := claim T θ₀
-    _ = _ := by rw [hΦ₀]
+  exact (expectAfter_mono hw0 hUΦ T θ₀).trans ((claim T θ₀).trans_eq (by rw [hΦ₀]))
 
 /-- **With $n \ge 2$, a nonempty set of right answers, one stored wrong answer and $n - 1$
 independent answers of the policy in every batch, a step size $\eta \ge 0$ and a factor $m \ge 0$
@@ -1447,16 +1338,10 @@ theorem stored_failure_upper (hn : 2 ≤ n) (hR : R.Nonempty) {z : Y} (hz : z �
       failureOdds R θ₀ * (1 - (1 - exp (-(η / n ^ 2))) * successRate R θ₀ / R.card) ^ T := by
   obtain ⟨y₀, hy₀⟩ := hR
   have hY : Nonempty Y := ⟨y₀⟩
-  set i0 : Fin n := ⟨0, by omega⟩
-  set i1 : Fin n := ⟨1, by omega⟩
-  have hi : i0 ≠ i1 := by simp [i0, i1, Fin.ext_iff]
   set J₀ := successRate R θ₀ with hJ₀
   set κ := 1 - exp (-(η / n ^ 2)) with hκ
   set c := κ * J₀ / R.card with hc
-  have hκ0 : 0 ≤ κ := by
-    have : 0 ≤ η / n ^ 2 := by positivity
-    rw [hκ, sub_nonneg]; exact exp_le_one_iff.2 (by linarith)
-  have hκ1 : κ ≤ 1 := by rw [hκ]; linarith [exp_pos (-(η / n ^ 2))]
+  obtain ⟨hκ0, hκ1⟩ : 0 ≤ κ ∧ κ ≤ 1 := one_sub_exp_mem hη n
   have hcard : (1 : ℝ) ≤ R.card := by exact_mod_cast card_pos.2 ⟨y₀, hy₀⟩
   have hJ₀0 : 0 ≤ J₀ := successRate_nonneg θ₀
   have hJ₀1 : J₀ ≤ 1 := successRate_le_one θ₀
@@ -1467,83 +1352,23 @@ theorem stored_failure_upper (hn : 2 ≤ n) (hR : R.Nonempty) {z : Y} (hz : z �
   set p : (Y → ℝ) → Fin n → Y → ℝ := fun θ i y =>
     if (i : ℕ) = 0 then (if y = z then 1 else 0) else softmax θ y with hpdef
   have hp : ∀ θ i, ∑ y, p θ i y = 1 := fun θ i => by
-    by_cases h : (i : ℕ) = 0
-    · simp [hpdef, h]
-    · simp [hpdef, h, sum_softmax]
+    by_cases h : (i : ℕ) = 0 <;> simp [hpdef, h, sum_softmax]
   have hp0 : ∀ θ i y, 0 ≤ p θ i y := fun θ i y => by
     simp only [hpdef]
-    split_ifs
-    · norm_num
-    · norm_num
-    · exact (softmax_pos θ y).le
-  have hw : ∀ θ (b : Fin n → Y), storedFailureWeight z θ b = ∏ i, p θ i (b i) := fun θ b => rfl
-  have hw0 : ∀ θ b, 0 ≤ storedFailureWeight z θ b := fun θ b => by
-    rw [hw]; exact prod_nonneg fun i _ => hp0 θ i _
+    split_ifs <;> first | exact (softmax_pos θ y).le | norm_num
+  have hw0 : ∀ θ b, 0 ≤ storedFailureWeight z θ b := fun θ b => prod_nonneg fun i _ => hp0 θ i _
   -- one step
   have hone : ∀ θ, J₀ ≤ successRate R θ →
       ∑ b, storedFailureWeight z θ b * failureOdds R (centeredStep R η m θ b) ≤
         failureOdds R θ * (1 - c) := by
     intro θ hJ
-    set U := failureOdds R θ with hU
-    set J := successRate R θ with hJdef
-    have hJ0 : 0 < J := by
-      rw [hJdef, successRate_eq]
-      have := sumRight_pos (R := R) ⟨y₀, hy₀⟩ θ
-      exact div_pos this (by linarith [sumWrong_nonneg (R := R) θ])
-    have hU0 : 0 ≤ U := failureOdds_nonneg θ
-    set F : Y → ℝ := fun y => reward R y * (softmax θ y / J) with hF
-    set H : Y → ℝ := fun y => if y = z then 1 else 0 with hH
-    have hpt : ∀ b, failureOdds R (centeredStep R η m θ b) ≤
-        U - U * κ * (H (b i0) * F (b i1)) := by
-      intro b
-      by_cases h : b i0 = z ∧ b i1 ∈ R
-      · have hz0 : b i0 ∉ R := h.1 ▸ hz
-        have hg := failureOdds_good (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b) h.2
-          (div_nonneg hη (by positivity)) (step_good hη (hm1 b ⟨i1, h.2⟩ ⟨i0, hz0⟩) θ h.2 hz0)
-        rw [exp_div_sumRight hY] at hg
-        have : H (b i0) * F (b i1) = softmax θ (b i1) / J := by
-          simp [hH, hF, reward, h.1, h.2]
-        rw [this]
-        unfold centeredStep
-        linarith
-      · have : H (b i0) * F (b i1) = 0 := by
-          by_cases h0 : b i0 = z
-          · have h1 : b i1 ∉ R := fun h1 => h ⟨h0, h1⟩
-            simp [hF, reward, h1]
-          · simp [hH, h0]
-        rw [this, mul_zero, sub_zero]
-        exact failureOdds_le ⟨y₀, hy₀⟩ (step_right hη (hm0 b) θ b) (step_wrong hη (hm0 b) θ b)
-    have hw1 : ∑ b : Fin n → Y, storedFailureWeight z θ b = 1 := sum_prod_laws_eq_one (p θ) (hp θ)
-    have hsum : ∑ b, storedFailureWeight z θ b * (U - U * κ * (H (b i0) * F (b i1))) =
-        U - U * κ * ((∑ y, p θ i0 y * H y) * ∑ y, p θ i1 y * F y) := by
-      rw [← sum_prod_laws_mul_mul (p θ) (hp θ) hi H F]
-      simp only [mul_sub, sum_sub_distrib]
-      rw [← sum_mul, hw1, one_mul, mul_sum]
-      congr 1
-      refine sum_congr rfl fun b _ => ?_
-      rw [hw]
-      ring
-    have hH1 : ∑ y, p θ i0 y * H y = 1 := by
-      simp [hpdef, hH, i0]
-    set S := ∑ y ∈ R, softmax θ y ^ 2 with hS
-    have hF1 : ∑ y, p θ i1 y * F y = S / J := by
-      have : ∀ y, p θ i1 y = softmax θ y := fun y => by simp [hpdef, i1]
-      simp only [this, hF, reward, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
-      rw [sum_ite_mem, univ_inter, hS, sum_div]
-      exact sum_congr rfl fun y _ => by ring
-    have hCS : J ^ 2 ≤ R.card * S := sq_sum_le_card_mul_sum_sq
-    have hSJ : J / R.card ≤ S / J := by
-      rw [div_le_div_iff₀ (by linarith) hJ0]
-      nlinarith
-    calc ∑ b, storedFailureWeight z θ b * failureOdds R (centeredStep R η m θ b)
-        ≤ ∑ b, storedFailureWeight z θ b * (U - U * κ * (H (b i0) * F (b i1))) :=
-          sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hpt b) (hw0 θ b)
-      _ = U - U * κ * (S / J) := by rw [hsum, hH1, hF1, one_mul]
-      _ ≤ U - U * κ * (J₀ / R.card) := by
-          have : J₀ / R.card ≤ S / J :=
-            (div_le_div_of_nonneg_right hJ (by linarith)).trans hSJ
-          nlinarith [mul_le_mul_of_nonneg_left this (mul_nonneg hU0 hκ0)]
-      _ = U * (1 - c) := by rw [hc]; ring
+    refine (mixed_step ⟨y₀, hy₀⟩ hm0 hm1 hη θ (hp0 θ) (hp θ) (i := ⟨0, by omega⟩)
+      (j := ⟨1, by omega⟩) (by simp) (by simp [hpdef])).trans ?_
+    have hU0 := failureOdds_nonneg (R := R) θ
+    have e : ∑ y, p θ ⟨0, by omega⟩ y * (1 - reward R y) = 1 := by simp [hpdef, reward, hz]
+    rw [e, one_mul, hc, mul_div_assoc, mul_one_sub (failureOdds R θ) (κ * _), ← mul_assoc]
+    exact sub_le_sub_left (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hJ
+      (by positivity)) (mul_nonneg hU0 hκ0)) _
   -- the induction
   have claim : ∀ T θ, J₀ ≤ successRate R θ →
       expectAfter (storedFailureWeight z) (centeredStep R η m) (failureOdds R) T θ ≤
