@@ -28,12 +28,20 @@ $$
 
 ## Depends on
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Pairwise connectivity requirement](survivable-network-design/pairwise-requirement.md)
+- [Skew-supermodular requirement function](survivable-network-design/is-skew-supermodular.md)
+- [Residual requirement of an edge multiset](survivable-network-design/residual-requirement.md)
+- [Solutions of the survivable network design problem](survivable-network-design/is-solution.md)
+- [Optimal value of the survivable network design problem](survivable-network-design/optimal-value.md)
+- [Solutions of the cut-covering linear relaxation](survivable-network-design/is-lp-solution.md)
+- [Optimal value of the cut-covering linear relaxation](survivable-network-design/lp-optimal-value.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
 
 ## Proof depends on
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Symmetric pairwise requirements are skew-supermodular](survivable-network-design/is-skew-supermodular-pairwise-requirement.md)
+- [Residual requirements stay skew-supermodular](survivable-network-design/is-skew-supermodular-residual-requirement.md)
+- [The cut-covering relaxation bounds the survivable network design optimum](survivable-network-design/lp-optimal-value-le-optimal-value.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
 - [A linear program attaining its minimum attains it at a basic point](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/exists-basic-optimal.md)
 

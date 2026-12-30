@@ -2,7 +2,7 @@
 
 Integer programming, semidefinite programming, and approximation paradigms: Jain's iterative rounding for survivable network design, primal–dual covering LPs, Arora–Rao–Vazirani SDP rounding for sparsest cut, the Sherali–Adams, Lovász–Schrijver, and Lasserre / Sum-of-Squares hierarchies, SDP Slater duality, and Lovász theta on perfect graphs.
 
-- [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
+- [Survivable network design and its cut-covering relaxation](survivable-network-design/README.md)
 - [Laminar basis uncrossing lemma for survivable network design](laminar-basis-uncrossing-lemma.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
 - [Jain's iterative rounding 2-approximation for survivable network design](jain-iterative-rounding-sndp-theorem.md)
