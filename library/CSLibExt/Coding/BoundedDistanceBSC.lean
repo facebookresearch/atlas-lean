@@ -56,12 +56,6 @@ private lemma zmod2_eq_one_of_ne_zero (x : ZMod 2) (hx : x ≠ 0) : x = 1 := by
   have h : ∀ y : ZMod 2, y ≠ 0 → y = 1 := by decide
   exact h x hx
 
-/-- The Hamming norm is bounded by the word length. -/
-private lemma hammingNorm_le_n (n : ℕ) (e : Fin n → ZMod 2) :
-    hammingNorm e ≤ n := by
-  calc hammingNorm e ≤ Fintype.card (Fin n) := hammingNorm_le_card_fintype
-    _ = n := Fintype.card_fin n
-
 /-- The `bscMeasure` mass of a singleton error word. -/
 private lemma bsc_real_singleton (n : ℕ) (delta : ℝ) (hdelta0 : 0 ≤ delta)
     (hdelta1 : delta ≤ 1) (e : Fin n → ZMod 2) :
@@ -110,119 +104,16 @@ theorem bsc_real_weight_ge_eq_binomTail (n k : ℕ) (delta : ℝ)
     (bscMeasure n delta hdelta0 hdelta1).real
         {e : Fin n → ZMod 2 | k ≤ hammingNorm e} =
       binomTail n k delta := by
-  have hFS : ((Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)) :
-        Set (Fin n → ZMod 2)) =
-      {e : Fin n → ZMod 2 | k ≤ hammingNorm e} := by
-    apply le_antisymm
-    · intro e he
-      rw [Finset.mem_coe, Finset.mem_filter] at he
-      show k ≤ hammingNorm e
-      exact he.2
-    · intro e he
-      have he' : k ≤ hammingNorm e := he
-      rw [Finset.mem_coe, Finset.mem_filter]
-      exact ⟨Finset.mem_univ e, he'⟩
-  have hdisj : Set.PairwiseDisjoint
-      (↑(Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)))
-      (fun e => ({e} : Set (Fin n → ZMod 2))) := by
-    intro e _ e' _ hne
-    show Disjoint ({e} : Set (Fin n → ZMod 2)) ({e'} : Set (Fin n → ZMod 2))
-    exact Set.disjoint_singleton.mpr hne
-  have hbiU : (⋃ e ∈ ((Finset.univ.filter
-          (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)) :
-          Set (Fin n → ZMod 2)),
-        ({e} : Set (Fin n → ZMod 2))) =
-      ((Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)) :
-        Set (Fin n → ZMod 2)) := by
-    apply le_antisymm
-    · intro e he
-      simp only [Set.mem_iUnion, Set.mem_singleton_iff, exists_prop] at he
-      obtain ⟨e', he', rfl⟩ := he
-      exact he'
-    · intro e he
-      simp only [Set.mem_iUnion, Set.mem_singleton_iff, exists_prop]
-      exact ⟨e, he, rfl⟩
-  have hsum : (bscMeasure n delta hdelta0 hdelta1)
-        {e : Fin n → ZMod 2 | k ≤ hammingNorm e} =
-      ∑ e ∈ Finset.univ.filter (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e),
-        (bscMeasure n delta hdelta0 hdelta1) {e} := by
-    have hbiUmeas : (bscMeasure n delta hdelta0 hdelta1)
-          (⋃ e ∈ ((Finset.univ.filter
-            (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)) :
-            Set (Fin n → ZMod 2)),
-            ({e} : Set (Fin n → ZMod 2))) =
-        ∑ e ∈ Finset.univ.filter (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e),
-          (bscMeasure n delta hdelta0 hdelta1) {e} :=
-      MeasureTheory.measure_biUnion_finset hdisj
-        (fun e _ => measurableSet_singleton e)
-    rw [← hFS, ← hbiU]
-    exact hbiUmeas
-  have hreal_sum : (bscMeasure n delta hdelta0 hdelta1).real
-        {e : Fin n → ZMod 2 | k ≤ hammingNorm e} =
-      ∑ e ∈ Finset.univ.filter (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e),
-        (bscMeasure n delta hdelta0 hdelta1).real {e} := by
-    rw [MeasureTheory.measureReal_def, hsum,
-      ENNReal.toReal_sum (fun e (_ : e ∈ Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)) =>
-        (MeasureTheory.measure_lt_top (bscMeasure n delta hdelta0 hdelta1)
-          {e}).ne)]
-    refine Finset.sum_congr rfl (fun e _ => ?_)
-    rw [MeasureTheory.measureReal_def]
-  have h_mem : ∀ e ∈ Finset.univ.filter
-      (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e),
-      hammingNorm e ∈ Finset.Icc k n := by
-    intro e he
-    have hek : k ≤ hammingNorm e := (Finset.mem_filter.mp he).2
-    have hle : hammingNorm e ≤ n := hammingNorm_le_n n e
-    rw [Finset.mem_Icc]
-    exact ⟨hek, hle⟩
-  have hsplit : (∑ e ∈ Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e),
-        (bscMeasure n delta hdelta0 hdelta1).real {e}) =
-      ∑ j ∈ Finset.Icc k n,
-        ∑ e ∈ (Finset.univ.filter
-          (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)).filter
-          (fun e => hammingNorm e = j),
-        (bscMeasure n delta hdelta0 hdelta1).real {e} :=
-    (Finset.sum_fiberwise_of_maps_to h_mem _).symm
-  have hfib : ∀ j ∈ Finset.Icc k n,
-      (Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)).filter
-        (fun e => hammingNorm e = j) =
-        Finset.univ.filter (fun e : Fin n → ZMod 2 => hammingNorm e = j) := by
-    intro j hj
-    have hkj : k ≤ j := (Finset.mem_Icc.mp hj).1
-    apply le_antisymm
-    · intro e he
-      have he2 := (Finset.mem_filter.mp he).2
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ e, he2⟩
-    · intro e he
-      have he2 : hammingNorm e = j := (Finset.mem_filter.mp he).2
-      have hek : k ≤ hammingNorm e := by omega
-      exact Finset.mem_filter.mpr
-        ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ e, hek⟩, he2⟩
-  have hinner : ∀ j ∈ Finset.Icc k n,
-      (∑ e ∈ (Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => k ≤ hammingNorm e)).filter
-        (fun e => hammingNorm e = j),
-        (bscMeasure n delta hdelta0 hdelta1).real {e}) =
-        ((n.choose j : ℝ) * delta ^ j * (1 - delta) ^ (n - j)) := by
-    intro j hj
-    have hconst : ∀ e ∈ Finset.univ.filter
-        (fun e : Fin n → ZMod 2 => hammingNorm e = j),
-        (bscMeasure n delta hdelta0 hdelta1).real {e} =
-          delta ^ j * (1 - delta) ^ (n - j) := by
-      intro e he
-      have hew : hammingNorm e = j := (Finset.mem_filter.mp he).2
-      rw [bsc_real_singleton n delta hdelta0 hdelta1 e, hew]
-    rw [hfib j hj, Finset.sum_congr rfl hconst, Finset.sum_const,
-      card_filter_weight_eq_choose n j, nsmul_eq_mul, mul_assoc]
-  rw [hreal_sum, hsplit]
-  unfold binomTail
-  exact Finset.sum_congr rfl hinner
+  have hevent : {e : Fin n → ZMod 2 | k ≤ hammingNorm e} =
+      ↑(Finset.univ.filter (fun e : Fin n → ZMod 2 => hammingNorm e ∈ Finset.Icc k n)) := by
+    ext e
+    have hle : hammingNorm e ≤ n := hammingNorm_le_card_fintype.trans_eq (Fintype.card_fin n)
+    simp [hle]
+  rw [hevent, ← MeasureTheory.sum_measureReal_singleton]
+  simp_rw [bsc_real_singleton]
+  rw [← Finset.sum_fiberwise_eq_sum_filter' Finset.univ (Finset.Icc k n)
+    (fun e : Fin n → ZMod 2 => hammingNorm e) (fun j => delta ^ j * (1 - delta) ^ (n - j))]
+  simp only [Finset.sum_const, card_filter_weight_eq_choose, nsmul_eq_mul, binomTail, mul_assoc]
 
 /-- **Bounded-distance BSC block-error bound.** A decoder correcting
 every error of weight at most `t` has block-error probability under
@@ -260,7 +151,7 @@ theorem boundedDistance_bsc_error_eq_zero_of_le (n k t : ℕ)
         {e : Fin n → ZMod 2 | decode (encode m + e) ≠ encode m} = 0 := by
   have hsub : {e : Fin n → ZMod 2 | decode (encode m + e) ≠ encode m} ⊆ ∅ := by
     intro e he
-    exact absurd (hcorrect m e (le_trans (hammingNorm_le_n n e) hnt)) he
+    exact he (hcorrect m e (hammingNorm_le_card_fintype.trans (by simpa using hnt)))
   have hle := MeasureTheory.measureReal_mono hsub
     (MeasureTheory.measure_lt_top (bscMeasure n delta hdelta0 hdelta1) ∅).ne
   rw [MeasureTheory.measureReal_empty] at hle
