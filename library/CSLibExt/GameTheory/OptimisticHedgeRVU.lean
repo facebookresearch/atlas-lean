@@ -200,7 +200,7 @@ private theorem hedge_run (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ �
       · exact sum_congr rfl fun i _ => by ring
   change IsOptimisticFTRLRun (simplex n) entropy η ℓ' x'
   refine ⟨⟨hx'0 ▸ (uniform_mem_posSimplex hn |> posSimplex_subset_simplex),
-    hx'0 ▸ isMinOn_entropy_uniform hn⟩, fun t => ⟨hmemx t, fun y hy => ?_⟩⟩
+    hx'0 ▸ isMinOn_entropy_uniform⟩, fun t => ⟨hmemx t, fun y hy => ?_⟩⟩
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   change η * (∑ s ∈ range t, ℓ' (s + 1) (x' (t + 1)) + ℓ' t (x' (t + 1))) + entropy (x' (t + 1)) ≤
     η * (∑ s ∈ range t, ℓ' (s + 1) y + ℓ' t y) + entropy y
@@ -245,7 +245,7 @@ private theorem hedge_bound (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ 
     simp [ℓ', x', linearForm_apply]
   have hR : (entropy (WithLp.toLp 1 u) - entropy (x' 0)) / η ≤ log n / η := by
     rw [hx'0]
-    exact div_le_div_of_nonneg_right (entropy_sub_entropy_uniform_le hn hu) hη.le
+    exact div_le_div_of_nonneg_right (entropy_sub_entropy_uniform_le hu) hη.le
   have hV : η * ∑ t ∈ range T, ‖ℓ' (t + 1) - ℓ' t‖ ^ 2 ≤
       η * ∑ t ∈ range T, (⨆ i, |ℓ (t + 1) i - ℓ t i|) ^ 2 := by
     refine mul_le_mul_of_nonneg_left (sum_le_sum fun t _ => ?_) hη.le
@@ -748,7 +748,7 @@ lemma rvu_all_actions_and_game :
     exact div_pos (sub_pos.mpr ((lt_add_of_pos_right _ (by positivity)).trans_le
       (hg.trans (hM y hy)))) hη
   · intro n hn
-    refine ⟨strongConvexOn_entropy, entropy_uniform hn, fun _ hu => entropy_nonpos hu,
+    refine ⟨strongConvexOn_entropy, entropy_uniform (n := n), fun _ hu => entropy_nonpos hu,
       fun η hη => ⟨?_, ?_⟩⟩
     · rintro ℓ x ⟨hx0, hx1, hstep⟩
       have h := hhedge n hn η hη ℓ x hx0 hx1 hstep

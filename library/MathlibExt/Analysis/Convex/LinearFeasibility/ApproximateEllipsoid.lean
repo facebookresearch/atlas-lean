@@ -274,11 +274,11 @@ Optimization* (§3.1, (3.1.7), p. 68, and (3.1.10)–(3.1.12), p. 70)][grotschel
 [M. X. Goemans, *Lecture notes on the ellipsoid algorithm* (equations (3)–(5),
 p. 4)][goemans2009ellipsoid]. -/
 theorem BallIn.next (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 ≤ ρ)
-    (hc : c ≠ 0) (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
+    (_hc : c ≠ 0) (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
     BallIn z ρ (nextCenter a A c) (nextMatrix A c) := by
-  rw [ballIn_iff_subset (nextMatrix_posDef hn hA hc) hρ]
+  rw [ballIn_iff_subset (nextMatrix_posDef hn hA (c := c)) hρ]
   intro x hx
-  refine halfEllipsoid_subset_nextEllipsoid hn hA a hc ⟨(ballIn_iff_subset hA hρ).1 h hx, ?_⟩
+  refine halfEllipsoid_subset_nextEllipsoid hA a (c := c) ⟨(ballIn_iff_subset hA hρ).1 h hx, ?_⟩
   simp only [Set.mem_ofPred_eq] at hx ⊢
   have hxz : √((x - z) ⬝ᵥ (x - z)) ≤ ρ := (Real.sqrt_le_left hρ).2 hx
   have hcs := dot_le_sqrt c (x - z)
@@ -484,7 +484,8 @@ theorem det_nextMatrix_le (hn : 2 ≤ n) (hA : A.PosDef) (hc : c ≠ 0) :
       field_simp
       norm_num
     rw [e]
-    exact pow_lt_pow_left₀ (volumeRatio_lt_exp hn) (volumeRatio_pos hn).le two_ne_zero
+    exact pow_lt_pow_left₀ (volumeRatio_lt_exp (n := n)) (volumeRatio_pos (n := n) (by omega)).le
+      two_ne_zero
   exact mul_le_mul_of_nonneg_right hr.le hA.det_pos.le
 
 /-- **Entries of the cut direction.** For a positive definite real $n \times n$ matrix $A$ and a

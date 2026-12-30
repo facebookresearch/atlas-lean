@@ -46,7 +46,7 @@ example {n : ℕ} {z a c : Fin n → ℝ} {A : Matrix (Fin n) (Fin n) ℝ} {ρ :
     (hn : 2 ≤ n) (hA : A.PosDef) (h : BallIn z ρ a A) (hρ : 0 < ρ) (hc : c ≠ 0)
     (hcut : c ⬝ᵥ z + ρ * √(c ⬝ᵥ c) ≤ c ⬝ᵥ a) :
     ρ ^ (2 * n) ≤ Real.exp (-1 / ((n : ℝ) + 1)) * A.det :=
-  ((h.next hn hA hρ.le hc hcut).pow_le_det (nextMatrix_posDef hn hA hc) hρ).trans
+  ((h.next hn hA hρ.le hc hcut).pow_le_det (nextMatrix_posDef hn hA (c := c)) hρ).trans
     (det_nextMatrix_le hn hA hc)
 
 /-- A rounded matrix within `η` of `A` has determinant at most `(1 + n η / ρ²)ⁿ det A`. -/
@@ -59,9 +59,9 @@ example {n : ℕ} {z a : Fin n → ℝ} {A A' : Matrix (Fin n) (Fin n) ℝ} {ρ 
 /-! Size bounds through the trace. -/
 
 example {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {c : Fin n → ℝ} (hn : 2 ≤ n) (hA : A.PosDef)
-    (hc : c ≠ 0) (i j : Fin n) :
+    (_hc : c ≠ 0) (i j : Fin n) :
     |nextMatrix A c i j| ≤ (n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1) * A.trace :=
-  (abs_le_trace_of_posSemidef (nextMatrix_posDef hn hA hc).posSemidef i j).trans
+  (abs_le_trace_of_posSemidef (nextMatrix_posDef hn hA (c := c)).posSemidef i j).trans
     (trace_nextMatrix_le hn A c)
 
 example (i j : Fin 3) :

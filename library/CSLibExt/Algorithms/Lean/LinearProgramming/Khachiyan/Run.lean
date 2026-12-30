@@ -421,7 +421,7 @@ private theorem runInv_succ {A : List (List ℤ)} {b : List ℤ} {d m β : ℕ} 
     linarith
   -- exact step
   have hnext := BallIn.next hd hAmPD hball hρk_pos.le hcv hcut
-  have hAsPD := nextMatrix_posDef hd hAmPD hcv
+  have hAsPD := nextMatrix_posDef hd hAmPD (c := cv)
   -- rounded step
   obtain ⟨hcen_err, hmat_err⟩ := cutStep_close hd s.2.1 c s.2.2 hAmPD one_le_boxR hAmbox
     (by positivity) hquad hcv (two_epsR_le hd) (dirErr_le_one hd)
