@@ -183,6 +183,13 @@ private theorem prod_pairs {m : ℕ} {M : Type*} [CommMonoid M] (h : Fin m × Bo
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [Fintype.prod_bool, mul_comm]
 
+/-- If each factor on `s` has norm at most `M * u i`, the product costs one `M` per factor. -/
+private theorem norm_prod_le_pow_mul_prod {ι : Type*} {s : Finset ι} {f : ι → ℂ} {u : ι → ℝ}
+    {M : ℝ} (hf : ∀ i ∈ s, ‖f i‖ ≤ M * u i) :
+    ‖∏ i ∈ s, f i‖ ≤ M ^ s.card * ∏ i ∈ s, u i := by
+  rw [norm_prod, ← Finset.prod_const, ← Finset.prod_mul_distrib]
+  exact Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) hf
+
 /-- Telescoping bound for the difference of two products. -/
 private theorem norm_prod_sub_prod_le {ι : Type*} (s : Finset ι) (a c : ι → ℂ) (u : ι → ℝ)
     {M δ : ℝ} (hM : 1 ≤ M) (hδ : 0 ≤ δ) (hu : ∀ i ∈ s, 0 ≤ u i)
@@ -199,11 +206,8 @@ private theorem norm_prod_sub_prod_le {ι : Type*} (s : Finset ι) (a c : ι →
       (fun i hi => hc i (hmem i hi)) (fun i hi => hac i (hmem i hi))
     rw [Finset.prod_insert hj, Finset.prod_insert hj, Finset.prod_insert hj,
       Finset.card_insert_of_notMem hj]
-    have hcs : ‖∏ i ∈ s, c i‖ ≤ M ^ s.card * ∏ i ∈ s, u i := by
-      rw [norm_prod]
-      calc ∏ i ∈ s, ‖c i‖ ≤ ∏ i ∈ s, (M * u i) :=
-            Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) (fun i hi => hc i (hmem i hi))
-        _ = M ^ s.card * ∏ i ∈ s, u i := by rw [Finset.prod_mul_distrib, Finset.prod_const]
+    have hcs : ‖∏ i ∈ s, c i‖ ≤ M ^ s.card * ∏ i ∈ s, u i :=
+      norm_prod_le_pow_mul_prod fun i hi => hc i (hmem i hi)
     have huj := hu j hjs
     have hus : 0 ≤ ∏ i ∈ s, u i := Finset.prod_nonneg fun i hi => hu i (hmem i hi)
     have hM0 : 0 ≤ M := by linarith
@@ -240,6 +244,11 @@ private theorem abs_moebius_le_one' (n : ℕ) : |(ArithmeticFunction.moebius n :
 private theorem norm_moebius_le_one (n : ℕ) : ‖(ArithmeticFunction.moebius n : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_intCast]
   exact abs_moebius_le_one' n
+
+/-- Multiplication by `μ(n)` preserves any upper bound `B` on `‖z‖`. -/
+private theorem norm_moebius_mul_le (n : ℕ) {z : ℂ} {B : ℝ} (hz : ‖z‖ ≤ B) :
+    ‖(ArithmeticFunction.moebius n : ℂ) * z‖ ≤ B :=
+  (norm_mul_le_of_le (norm_moebius_le_one n) hz).trans_eq (one_mul B)
 
 private theorem abs_aChi_le_one (R : ℝ) (n : ℕ) : |aChi R n| ≤ 1 := by
   unfold aChi
@@ -474,16 +483,18 @@ private theorem one_le_exp_mul_rpow {R : ℝ} (hR : 0 < Real.log R) {n : ℕ} (h
   rw [mul_neg]
   linarith
 
+/-- For `0 < log R ≤ log n`, the logarithmic cutoff vanishes. -/
+private theorem chi_eq_zero_of_log_le {R n : ℝ} (hR : 0 < Real.log R)
+    (hn : Real.log R ≤ Real.log n) : chi (Real.log n / Real.log R) = 0 :=
+  chi_eq_zero_of_one_le_abs (((one_le_div hR).2 hn).trans (le_abs_self _))
+
 private theorem abs_chi_le {R : ℝ} (hR : 0 < Real.log R) {n : ℕ} (hn : 1 ≤ n) :
     |chi (Real.log n / Real.log R)| ≤ Real.exp 1 * (n : ℝ) ^ (-(1 / Real.log R)) := by
   rw [abs_of_nonneg (chi_nonneg _)]
   by_cases hnR : Real.log n ≤ Real.log R
   · exact (chi_le_one _).trans (one_le_exp_mul_rpow hR hn hnR)
-  · push Not at hnR
-    rw [chi_eq_zero_of_one_le_abs]
-    · positivity
-    · rw [abs_of_nonneg (div_nonneg (Real.log_natCast_nonneg n) hR.le), le_div_iff₀ hR]
-      linarith
+  · rw [chi_eq_zero_of_log_le hR (le_of_not_ge hnR)]
+    positivity
 
 private theorem localDensity_nonneg' {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ)
     (b : Fin m → ℤ) (d : Fin m × Bool → ℕ) : 0 ≤ localDensity W L b d := by
@@ -538,15 +549,30 @@ private theorem sum_box_eq_tsum {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → �
         push Not at hk
         exact hk hk1
       have hRk : R < (d k : ℝ) := Nat.lt_of_floor_lt hkR
-      have hlogR : 0 < Real.log R := Real.log_pos hR
-      have hchi : chi (Real.log (d k : ℝ) / Real.log R) = 0 := by
-        apply chi_eq_zero_of_one_le_abs
-        have hlt : Real.log R < Real.log (d k : ℝ) := Real.log_lt_log (by linarith) hRk
-        rw [abs_of_nonneg (div_nonneg (Real.log_natCast_nonneg _) hlogR.le),
-          le_div_iff₀ hlogR]
-        linarith
+      have hchi := chi_eq_zero_of_log_le (Real.log_pos hR)
+        (Real.log_le_log (zero_lt_one.trans hR) hRk.le)
       rw [Finset.prod_eq_zero (Finset.mem_univ k) (by simp [aChi, hchi]), mul_zero]
     · rfl
+
+/-- The complex form of the main summand uses the same squarefree weight as the Fourier sum. -/
+private theorem ofReal_gTerm {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b : Fin m → ℤ)
+    (R : ℝ) (d : Fin m × Bool → ℕ) :
+    (gTerm W L b R d : ℂ) = wt W L b d * ∏ k, (aChi R (d k) : ℂ) := by
+  unfold gTerm wt
+  split_ifs <;> simp
+
+/-- A bound by `C` times the product of Dirichlet powers for positive tuples gives a bound
+by `C * uTerm` after multiplication by the squarefree weight. -/
+private theorem norm_wt_mul_le {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b : Fin m → ℤ)
+    {R C : ℝ} (d : Fin m × Bool → ℕ) {z : ℂ}
+    (hz : (∀ k, 1 ≤ d k) → ‖z‖ ≤ C * ∏ k, (d k : ℝ) ^ (-(1 / Real.log R))) :
+    ‖wt W L b d * z‖ ≤ C * uTerm W L b R d := by
+  unfold wt uTerm
+  split_ifs with hP
+  · have hρ := localDensity_nonneg' W L b d
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hρ, mul_left_comm C]
+    exact mul_le_mul_of_nonneg_left (hz fun k => (hP k).1) hρ
+  · simp
 
 /-- Replacing each cutoff by its truncated Fourier integral (Conlon–Fox–Zhao, Eq. (29) to
 (32)): the error is `O((log R) ^ (-A))` times the real Dirichlet series. -/
@@ -566,10 +592,7 @@ private theorem norm_tsum_sub_tsum_le {m t : ℕ} (W : ℕ) (L : Fin m → Fin t
           (Real.exp 1 + ∫ ξ, ‖chiFourier ξ‖) ^ Fintype.card (Fin m × Bool) *
           (Real.log R) ^ (-(A : ℝ)) * ∑' d, uTerm W L b R d := by
   classical
-  have hlog : 1 ≤ Real.log R := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) hR
-  have hlog0 : 0 < Real.log R := by linarith
+  have hlog0 : 0 < Real.log R := Real.log_pos ((Real.one_lt_exp_iff.2 zero_lt_one).trans_le hR)
   set M0 : ℝ := ∫ ξ, ‖chiFourier ξ‖ with hM0
   have hM00 : 0 ≤ M0 := integral_nonneg fun ξ => norm_nonneg _
   have he1 : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
@@ -583,106 +606,48 @@ private theorem norm_tsum_sub_tsum_le {m t : ℕ} (W : ℕ) (L : Fin m → Fin t
     Real.rpow_nonneg (Nat.cast_nonneg n) _
   have ha : ∀ n : ℕ, 1 ≤ n → ‖((aChi R n : ℝ) : ℂ)‖ ≤ M * (n : ℝ) ^ (-(1 / Real.log R)) := by
     intro n hn
+    rw [aChi, Complex.ofReal_mul, Complex.ofReal_intCast]
+    apply norm_moebius_mul_le
     rw [Complex.norm_real, Real.norm_eq_abs]
-    unfold aChi
-    rw [abs_mul]
-    calc |(ArithmeticFunction.moebius n : ℝ)| * |chi (Real.log n / Real.log R)|
-        ≤ 1 * (Real.exp 1 * (n : ℝ) ^ (-(1 / Real.log R))) :=
-          mul_le_mul (abs_moebius_le_one' n) (abs_chi_le hlog0 hn) (abs_nonneg _) zero_le_one
-      _ ≤ M * (n : ℝ) ^ (-(1 / Real.log R)) := by
-          rw [one_mul]
-          exact mul_le_mul_of_nonneg_right (by linarith) (hu0 n)
+    exact (abs_chi_le hlog0 hn).trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hM00)
+      (hu0 n))
   have hc : ∀ n : ℕ, 1 ≤ n →
       ‖(ArithmeticFunction.moebius n : ℂ) * trF R n‖ ≤ M * (n : ℝ) ^ (-(1 / Real.log R)) := by
     intro n hn
-    rw [norm_mul]
-    calc ‖(ArithmeticFunction.moebius n : ℂ)‖ * ‖trF R n‖
-        ≤ 1 * ((n : ℝ) ^ (-(1 / Real.log R)) * M0) :=
-          mul_le_mul (norm_moebius_le_one n) (norm_trF_le hn) (norm_nonneg _) zero_le_one
-      _ ≤ M * (n : ℝ) ^ (-(1 / Real.log R)) := by
-          rw [one_mul, mul_comm]
-          exact mul_le_mul_of_nonneg_right (by linarith) (hu0 n)
+    refine (norm_moebius_mul_le n (norm_trF_le hn)).trans ?_
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (Real.exp_pos 1).le) (hu0 n)
   have hac : ∀ n : ℕ, 1 ≤ n →
       ‖((aChi R n : ℝ) : ℂ) - (ArithmeticFunction.moebius n : ℂ) * trF R n‖ ≤
         δ * (n : ℝ) ^ (-(1 / Real.log R)) := by
     intro n hn
-    have e : ((aChi R n : ℝ) : ℂ) - (ArithmeticFunction.moebius n : ℂ) * trF R n =
-        (ArithmeticFunction.moebius n : ℂ) *
-          ((chi (Real.log (n : ℝ) / Real.log R) : ℂ) - trF R n) := by
-      unfold aChi
-      push_cast
-      ring
-    rw [e, norm_mul, trF_eq]
-    calc _ ≤ 1 * (CA * (n : ℝ) ^ (-(1 / Real.log R)) * (Real.log R) ^ (-(A : ℝ))) :=
-          mul_le_mul (norm_moebius_le_one n) (htrunc hn) (norm_nonneg _) zero_le_one
-      _ = δ * (n : ℝ) ^ (-(1 / Real.log R)) := by rw [hδ]; ring
-  -- bounds for whole tuples
-  have hT : ∀ d, ‖wt W L b d * ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))‖ ≤
-      M ^ N2 * uTerm W L b R d := by
-    intro d
-    unfold wt uTerm
-    split_ifs with hP
-    · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (localDensity_nonneg' W L b d),
-        norm_prod]
-      calc localDensity W L b d * ∏ k, ‖(ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k)‖
-          ≤ localDensity W L b d * ∏ k, (M * (d k : ℝ) ^ (-(1 / Real.log R))) := by
-            gcongr with k
-            · exact localDensity_nonneg' W L b d
-            · exact hc (d k) (hP k).1
-        _ = M ^ N2 * (localDensity W L b d *
-            ∏ k : Fin m × Bool, ((d k : ℝ) ^ (-(1 / Real.log R)))) := by
-            rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
-            ring
-    · simp
-  have hg : ∀ d, ‖((gTerm W L b R d : ℝ) : ℂ)‖ ≤ M ^ N2 * uTerm W L b R d := by
-    intro d
-    unfold gTerm uTerm
-    split_ifs with hP
-    · rw [Complex.norm_real, Real.norm_eq_abs, abs_mul,
-        abs_of_nonneg (localDensity_nonneg' W L b d), Finset.abs_prod]
-      calc localDensity W L b d * ∏ k, |aChi R (d k)|
-          ≤ localDensity W L b d * ∏ k, (M * (d k : ℝ) ^ (-(1 / Real.log R))) := by
-            gcongr with k
-            · exact localDensity_nonneg' W L b d
-            · have := ha (d k) (hP k).1
-              rwa [Complex.norm_real, Real.norm_eq_abs] at this
-        _ = M ^ N2 * (localDensity W L b d *
-            ∏ k : Fin m × Bool, ((d k : ℝ) ^ (-(1 / Real.log R)))) := by
-            rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
-            ring
-    · simp
+    rw [aChi, Complex.ofReal_mul, Complex.ofReal_intCast, ← mul_sub, trF_eq]
+    exact (norm_moebius_mul_le n (htrunc hn)).trans_eq (mul_right_comm _ _ _)
+  -- The same summable majorant works before and after Fourier truncation.
+  have summable_weighted_prod (f : ℕ → ℂ)
+      (hf : ∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ M * (n : ℝ) ^ (-(1 / Real.log R))) :
+      Summable fun d => wt W L b d * ∏ k, f (d k) := by
+    refine Summable.of_norm_bounded (hu.mul_left (M ^ N2)) fun d => ?_
+    refine norm_wt_mul_le W L b d fun hd => ?_
+    rw [hN2, ← Finset.card_univ]
+    exact norm_prod_le_pow_mul_prod fun k _ => hf (d k) (hd k)
   have hgT : ∀ d, ‖((gTerm W L b R d : ℝ) : ℂ) -
       wt W L b d * ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))‖ ≤
         N2 * CA * M ^ N2 * (Real.log R) ^ (-(A : ℝ)) * uTerm W L b R d := by
     intro d
-    unfold gTerm wt uTerm
-    split_ifs with hP
-    · have e : ((localDensity W L b d * ∏ k, aChi R (d k) : ℝ) : ℂ) -
-          (localDensity W L b d : ℂ) *
-            ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k)) =
-          (localDensity W L b d : ℂ) * (∏ k, ((aChi R (d k) : ℝ) : ℂ) -
-            ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))) := by
-        push_cast
-        ring
-      rw [e, norm_mul, Complex.norm_real, Real.norm_of_nonneg (localDensity_nonneg' W L b d)]
-      have htel := norm_prod_sub_prod_le Finset.univ (fun k => ((aChi R (d k) : ℝ) : ℂ))
-        (fun k => (ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))
-        (fun k => (d k : ℝ) ^ (-(1 / Real.log R))) hM1 hδ0 (fun k _ => hu0 _)
-        (fun k _ => ha (d k) (hP k).1) (fun k _ => hc (d k) (hP k).1)
-        (fun k _ => hac (d k) (hP k).1)
-      rw [Finset.card_univ] at htel
-      calc localDensity W L b d * ‖∏ k, ((aChi R (d k) : ℝ) : ℂ) -
-            ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))‖
-          ≤ localDensity W L b d * (N2 * δ * M ^ N2 *
-              ∏ k : Fin m × Bool, ((d k : ℝ) ^ (-(1 / Real.log R)))) :=
-            mul_le_mul_of_nonneg_left htel (localDensity_nonneg' W L b d)
-        _ = _ := by rw [hδ]; ring
-    · simp
-  have hsT : Summable
-      (fun d => wt W L b d * ∏ k, ((ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))) :=
-    Summable.of_norm_bounded (hu.mul_left (M ^ N2)) hT
-  have hsg : Summable (fun d => ((gTerm W L b R d : ℝ) : ℂ)) :=
-    Summable.of_norm_bounded (hu.mul_left (M ^ N2)) hg
+    rw [ofReal_gTerm, ← mul_sub]
+    refine norm_wt_mul_le W L b d fun hd => ?_
+    have htel := norm_prod_sub_prod_le Finset.univ (fun k => (aChi R (d k) : ℂ))
+      (fun k => (ArithmeticFunction.moebius (d k) : ℂ) * trF R (d k))
+      (fun k => (d k : ℝ) ^ (-(1 / Real.log R))) hM1 hδ0 (fun k _ => hu0 _)
+      (fun k _ => ha (d k) (hd k)) (fun k _ => hc (d k) (hd k))
+      (fun k _ => hac (d k) (hd k))
+    rw [Finset.card_univ] at htel
+    exact htel.trans_eq (by rw [hδ]; ring)
+  have hsT := summable_weighted_prod (fun n => (ArithmeticFunction.moebius n : ℂ) * trF R n) hc
+  have hsg : Summable (fun d => ((gTerm W L b R d : ℝ) : ℂ)) := by
+    simp_rw [ofReal_gTerm]
+    exact summable_weighted_prod (fun n => (aChi R n : ℂ)) ha
   refine ⟨hsT, ?_⟩
   rw [Complex.ofReal_tsum, ← hsg.tsum_sub hsT]
   exact tsum_of_norm_bounded ((hu.hasSum).mul_left _) hgT
@@ -758,26 +723,18 @@ private theorem norm_phiD_le {m : ℕ} {R : ℝ} {d : Fin m × Bool → ℕ} (hd
   rw [norm_prod, prod_pairs (fun k => (d k : ℝ) ^ (-(1 / Real.log R))),
     ← Finset.prod_mul_distrib]
   refine Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) fun j _ => ?_
-  rw [norm_mul, norm_mul, norm_mul]
-  have h1 := norm_trInt_le (R := R) (hd (j, false)) (η j).1
-  have h2 := norm_trInt_le (R := R) (hd (j, true)) (η j).2
-  calc _ ≤ (1 * ((d (j, false) : ℝ) ^ (-(1 / Real.log R)) * ‖chiFourier (η j).1‖)) *
-        (1 * ((d (j, true) : ℝ) ^ (-(1 / Real.log R)) * ‖chiFourier (η j).2‖)) :=
-        mul_le_mul (mul_le_mul (norm_moebius_le_one _) h1 (norm_nonneg _) zero_le_one)
-          (mul_le_mul (norm_moebius_le_one _) h2 (norm_nonneg _) zero_le_one)
-          (by positivity) (by positivity)
-    _ = _ := by ring
+  conv_rhs => rw [mul_mul_mul_comm]
+  exact norm_mul_le_of_le
+    (norm_moebius_mul_le _ (norm_trInt_le (hd (j, false)) (η j).1))
+    (norm_moebius_mul_le _ (norm_trInt_le (hd (j, true)) (η j).2))
 
 private theorem norm_wt_mul_phiD_le {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ)
     (b : Fin m → ℤ) {R : ℝ} (d : Fin m × Bool → ℕ) (η : Fin m → ℝ × ℝ) :
     ‖wt W L b d * phiD R d η‖ ≤ uTerm W L b R d * gNorm η := by
-  unfold wt uTerm
-  split_ifs with hP
-  · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (localDensity_nonneg' W L b d),
-      mul_assoc]
-    exact mul_le_mul_of_nonneg_left (norm_phiD_le (fun k => (hP k).1) η)
-      (localDensity_nonneg' W L b d)
-  · simp
+  rw [mul_comm (uTerm W L b R d)]
+  refine norm_wt_mul_le W L b d fun hd => ?_
+  rw [mul_comm]
+  exact norm_phiD_le hd η
 
 /-- The summand of the Dirichlet series of `euler_product_dirichlet_asymptotic`. -/
 private noncomputable def eTerm {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b : Fin m → ℤ)
@@ -797,17 +754,11 @@ private theorem eTerm_eq {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b 
 private theorem norm_eTerm_le {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b : Fin m → ℤ)
     {R : ℝ} (ξ : Fin m × Bool → ℝ) (d : Fin m × Bool → ℕ) :
     ‖eTerm W L b R ξ d‖ ≤ uTerm W L b R d := by
-  unfold eTerm wt uTerm
-  split_ifs with hP
-  · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (localDensity_nonneg' W L b d),
-      norm_prod]
-    refine mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ (fun k _ => norm_nonneg _)
-      fun k _ => ?_) (localDensity_nonneg' W L b d)
-    rw [norm_mul, norm_cpow_neg_zParam (hP k).1]
-    calc _ ≤ 1 * (d k : ℝ) ^ (-(1 / Real.log R)) :=
-          mul_le_mul_of_nonneg_right (norm_moebius_le_one _) (by positivity)
-      _ = _ := one_mul _
-  · simp
+  rw [eTerm, ← one_mul (uTerm W L b R d)]
+  refine norm_wt_mul_le W L b d fun hd => ?_
+  rw [one_mul, norm_prod]
+  exact Finset.prod_le_prod₀ (fun k _ => norm_nonneg _) fun k _ =>
+    norm_moebius_mul_le _ (norm_cpow_neg_zParam (hd k) (ξ k)).le
 
 private theorem continuous_tsum_eTerm {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ)
     (b : Fin m → ℤ) {R : ℝ} (hR : 0 < Real.log R) (hu : Summable (uTerm W L b R)) :
@@ -1166,15 +1117,9 @@ public theorem linear_forms_estimate {m t : ℕ}
   have hRe2 : Real.exp (4 * cChi⁻¹ ^ m * Ctel * Ctail / ε) ≤ R :=
     le_trans (le_max_of_le_right (le_max_right _ _)) hR
   have hRe : Real.exp 1 ≤ R := le_trans hR₁e hRR₁
-  have he1 : 1 < Real.exp 1 := by
-    have := Real.add_one_lt_exp (one_ne_zero (α := ℝ))
-    linarith
-  have hR1 : 1 < R := lt_of_lt_of_le he1 hRe
-  have hR0 : 0 < R := by linarith
-  have hlog : 1 ≤ Real.log R := by
-    rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) hRe
-  have hlog0 : 0 < Real.log R := by linarith
+  have hR1 : 1 < R := (Real.one_lt_exp_iff.2 zero_lt_one).trans_le hRe
+  have hR0 : 0 < R := zero_lt_one.trans hR1
+  have hlog0 : 0 < Real.log R := Real.log_pos hR1
   have hW0 : (0 : ℝ) < (primorial w : ℝ) := by exact_mod_cast primorial_pos w
   have hφ0 : (0 : ℝ) < ((primorial w).totient : ℝ) := by
     exact_mod_cast Nat.totient_pos.2 (primorial_pos w)
@@ -1229,9 +1174,7 @@ public theorem linear_forms_estimate {m t : ℕ}
       rw [Real.rpow_neg hlog0.le, Real.rpow_natCast, ← pow_add,
         show K + m + 1 = (m + K) + 1 by ring, pow_succ]
       field_simp
-    have hlogbig : 4 * cChi⁻¹ ^ m * Ctel * Ctail / ε ≤ Real.log R := by
-      rw [← Real.log_exp (4 * cChi⁻¹ ^ m * Ctel * Ctail / ε)]
-      exact Real.log_le_log (Real.exp_pos _) hRe2
+    have hlogbig := (Real.le_log_iff_exp_le hR0).2 hRe2
     rw [div_le_iff₀ hε] at hlogbig
     rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_of_nonneg hPf0]
     calc Pf * ‖((∑' d, gTerm (primorial w) L b R d : ℝ) : ℂ) - T‖
@@ -1300,7 +1243,7 @@ public theorem linear_forms_estimate {m t : ℕ}
   refine hfinal _ ?_
   rw [sum_prod_smoothDivisorSum_eq, ← hPf, mul_div_assoc, ← sum_box_eq_tsum (primorial w) L b hR1,
     ← mul_sub, abs_mul, abs_of_nonneg hPf0]
-  have hℓR : Real.log R ≤ R := (Real.log_le_sub_one_of_pos hR0).trans (by linarith)
+  have hℓR : Real.log R ≤ R := Real.log_le_self hR0.le
   rw [div_le_iff₀ hε] at hRt
   calc Pf * |_| ≤ (cChi⁻¹ ^ m * Real.log R ^ m) * (t / R ^ (6 * m + 1)) :=
         mul_le_mul hPfle (abs_avg_sub_main_le (primorial w) L b hR1.le a S hS) (abs_nonneg _)
