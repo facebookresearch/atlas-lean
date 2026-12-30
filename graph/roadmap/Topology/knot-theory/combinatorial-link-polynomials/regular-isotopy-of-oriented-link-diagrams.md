@@ -6,6 +6,7 @@ Two regular oriented link diagrams are *regularly isotopic* if one can be change
 
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
 - [Oriented Reidemeister moves](oriented-reidemeister-moves.md)
+- [Definition of reflexive transitive closure](../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/reflexive-transitive-closure/definition-of-reflexive-transitive-closure.md), for finite sequences of steps, the empty one included
 
 ## Proof depends on
 
@@ -13,8 +14,7 @@ None.
 
 ## Expansion
 
-- Finite sequences of diagrams with a planar isotopy or an R2 or R3 move between consecutive diagrams.
-- Transport of strand orientations and component labels along such a sequence.
+A good expansion checks the definition against one of the sources below, or against another source that defines regular isotopy.
 
 ## Sources
 
