@@ -15,11 +15,12 @@ Equivalently, if $\mathcal D$ has no solution, then every $\Sigma_{\mathcal D}$-
 
 ## Proof depends on
 
-- [When the defect sentence holds in an extension of a structure](defect-sentence-in-an-extension.md)
+- [When the defect sentence holds in an extension of a structure](defect-sentence-in-an-extension.md), its direction from paths to extensions
+- [Reading a solution of a bordered domino system off a grid model](reading-a-domino-solution-off-a-grid-model.md)
 
 ## Expansion
 
-A good expansion adds a page that reads a solution off such a structure, row by row from an origin on the left and bottom borders.
+The reading of a solution off such a structure has a page, listed above. No further steps need pages. A source check compares the lemma with Lemma 21 of the article cited below.
 
 ## Sources
 

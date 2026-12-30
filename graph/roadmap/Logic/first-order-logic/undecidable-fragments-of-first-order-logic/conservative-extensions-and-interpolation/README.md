@@ -10,6 +10,7 @@ Conservative extensions, Σ-entailment and interpolant existence in decidable fr
 - [Two-variable sentences of a bordered domino system](two-variable-sentences-of-a-bordered-domino-system.md)
 - [When the defect sentence holds in an extension of a structure](defect-sentence-in-an-extension.md)
 - [A solution of a bordered domino system makes the defect sentence non-conservative](domino-solution-gives-a-non-conservative-extension.md)
+- [Reading a solution of a bordered domino system off a grid model](reading-a-domino-solution-off-a-grid-model.md)
 - [A structure that admits no defect gives a solution of a bordered domino system](defect-free-structure-gives-a-domino-solution.md)
 - [Bordered domino systems reduce to conservative extensions in two-variable logic](bordered-dominoes-reduce-to-fo2-conservative-extensions.md)
 - [Expanding every model gives strong Σ-entailment](expanding-models-gives-strong-sigma-entailment.md)
