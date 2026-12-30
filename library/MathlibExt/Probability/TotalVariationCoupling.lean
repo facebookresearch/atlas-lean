@@ -57,59 +57,13 @@ private theorem isCoupling_iff {α : Type*} [Fintype α]
     · ext b
       simpa only [InformationTheory.map_snd_apply] using hr b
 
-private theorem pmf_ne_top {α : Type*} (p : PMF α) (a : α) : p a ≠ ⊤ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (PMF.coe_le_one p a)
-
 private theorem pmf_sum_eq_one {α : Type*} [Fintype α] (p : PMF α) : ∑ a, p a = 1 :=
   (tsum_fintype _).symm.trans (PMF.tsum_coe p)
-
-private theorem abs_sub_le_add_of_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    |x - y| ≤ x + y := by
-  rw [abs_sub_le_iff]
-  constructor <;> linarith
-
-private theorem erase_sum_eq {α : Type*} [Fintype α] [DecidableEq α] (a : α) (g : α → ℝ) :
-    ∑ b ∈ univ.erase a, g b = ∑ b, (if a ≠ b then g b else 0) := by
-  symm
-  have h := Finset.sum_subset (erase_subset a univ)
-    (f := fun b => if a ≠ b then g b else 0)
-    (fun b _ hb => by
-      simp only [mem_erase, mem_univ, and_true] at hb
-      have hba : b = a := not_ne_iff.mp hb
-      simp [hba])
-  rw [← h]
-  apply sum_congr rfl
-  intro b hb
-  simp only [mem_erase, mem_univ, and_true] at hb
-  simp [Ne.symm hb]
 
 private theorem sum_offdiag_eq {α : Type*} [Fintype α] [DecidableEq α] (u : α × α → ℝ) :
     ∑ x ∈ univ.filter (fun x => x.1 ≠ x.2), u x
       = ∑ a, ∑ b ∈ univ.erase a, u (a, b) := by
-  rw [Finset.sum_filter, Fintype.sum_prod_type]
-  apply sum_congr rfl
-  intro a _
-  rw [erase_sum_eq a (fun b => u (a, b))]
-
-private theorem abs_sub_eq_add_sub_two_min {x y : ℝ} :
-    |x - y| = x + y - 2 * min x y := by
-  rcases le_total x y with h | h
-  · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]; ring
-  · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]; ring
-
-private theorem ennreal_eq_sub_of_add_eq {x s : ENNReal} (hx : x ≠ ⊤) (hs : s ≠ ⊤)
-    (hle : s ≤ 1) (h : x + s = 1) : x = 1 - s := by
-  have hts : (1 : ENNReal) - s ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.one_ne_top tsub_le_self
-  have h1 : x.toReal + s.toReal = 1 := by
-    have hcon := congrArg ENNReal.toReal h
-    rwa [ENNReal.toReal_add hx hs, ENNReal.toReal_one] at hcon
-  have h2 : ((1 : ENNReal) - s).toReal = x.toReal := by
-    rw [ENNReal.toReal_sub_of_le hle ENNReal.one_ne_top, ENNReal.toReal_one]
-    linarith
-  apply le_antisymm
-  · exact (ENNReal.toReal_le_toReal hx hts).mp h2.ge
-  · exact (ENNReal.toReal_le_toReal hts hx).mp h2.le
+  simp_rw [← filter_ne, sum_filter, Fintype.sum_prod_type]
 
 /-- The coupling inequality: total variation is at most the
 probability that the coupled samples differ. -/
@@ -126,11 +80,11 @@ theorem tvDist_le_prob_ne {α : Type*} [Fintype α] [MeasurableSpace α] [Discre
   have hrow : ∀ a : α, (p a).toReal = ∑ b, u (a, b) := by
     intro a
     rw [← hleft a]
-    rw [ENNReal.toReal_sum (fun b _ => pmf_ne_top r (a, b))]
+    rw [ENNReal.toReal_sum (fun b _ => PMF.apply_ne_top r (a, b))]
   have hcol : ∀ b : α, (q b).toReal = ∑ a, u (a, b) := by
     intro b
     rw [← hright b]
-    rw [ENNReal.toReal_sum (fun a _ => pmf_ne_top r (a, b))]
+    rw [ENNReal.toReal_sum (fun a _ => PMF.apply_ne_top r (a, b))]
   -- Off-diagonal finset.
   set D : Finset (α × α) := univ.filter (fun x => x.1 ≠ x.2) with hD
   -- Measure of the off-diagonal set as a finset sum.
@@ -140,7 +94,7 @@ theorem tvDist_le_prob_ne {α : Type*} [Fintype α] [MeasurableSpace α] [Discre
       rw [PMF.toMeasure_apply r MeasurableSet.of_discrete, tsum_fintype]
     rw [h1, ENNReal.toReal_sum (fun x _ => by
       by_cases hx : x ∈ {x : α × α | x.1 ≠ x.2}
-      · rw [Set.indicator_of_mem hx]; exact pmf_ne_top r x
+      · rw [Set.indicator_of_mem hx]; exact PMF.apply_ne_top r x
       · rw [Set.indicator_of_notMem hx]; exact ENNReal.zero_ne_top)]
     rw [hD, Finset.sum_filter]
     apply sum_congr rfl
@@ -167,8 +121,7 @@ theorem tvDist_le_prob_ne {α : Type*} [Fintype α] [MeasurableSpace α] [Discre
         = |∑ b ∈ univ.erase a, (u (a, b) - u (b, a))| := by rw [hdiff]
       _ ≤ ∑ b ∈ univ.erase a, |u (a, b) - u (b, a)| := abs_sum_le_sum_abs _ _
       _ ≤ ∑ b ∈ univ.erase a, (u (a, b) + u (b, a)) :=
-          sum_le_sum fun b _ => abs_sub_le_add_of_nonneg
-            ENNReal.toReal_nonneg ENNReal.toReal_nonneg
+          sum_le_sum fun b _ => (abs_sub _ _).trans_eq (by simp only [hu, ENNReal.abs_toReal])
   have hsum : ∑ a, |(p a).toReal - (q a).toReal|
       ≤ ∑ a, ∑ b ∈ univ.erase a, (u (a, b) + u (b, a)) :=
     sum_le_sum fun a _ => hper a
@@ -176,24 +129,10 @@ theorem tvDist_le_prob_ne {α : Type*} [Fintype α] [MeasurableSpace α] [Discre
   have hA : ∑ a, ∑ b ∈ univ.erase a, u (a, b) = ∑ x ∈ D, u x :=
     (sum_offdiag_eq u).symm
   have hB : ∑ a, ∑ b ∈ univ.erase a, u (b, a) = ∑ x ∈ D, u x := by
-    have h1 : ∀ a : α, ∑ b ∈ univ.erase a, u (b, a)
-        = ∑ b, (if a ≠ b then u (b, a) else 0) := fun a => erase_sum_eq a _
-    have hswap : (∑ a, ∑ b, (if a ≠ b then u (b, a) else 0))
-        = ∑ a, ∑ b, (if a ≠ b then u (a, b) else 0) := by
-      rw [Finset.sum_comm]
-      apply sum_congr rfl
-      intro b _
-      apply sum_congr rfl
-      intro a _
-      by_cases h : a ≠ b
-      · simp [h, Ne.symm h]
-      · have h' : ¬ b ≠ a := fun hh => h (Ne.symm hh)
-        simp [h, h']
-    calc ∑ a, ∑ b ∈ univ.erase a, u (b, a)
-        = ∑ a, ∑ b, (if a ≠ b then u (b, a) else 0) := by simp_rw [h1]
-      _ = ∑ a, ∑ b, (if a ≠ b then u (a, b) else 0) := hswap
-      _ = ∑ a, ∑ b ∈ univ.erase a, u (a, b) := by simp_rw [erase_sum_eq]
-      _ = ∑ x ∈ D, u x := (sum_offdiag_eq u).symm
+    rw [hD, sum_offdiag_eq]
+    simp_rw [← filter_ne, sum_filter]
+    rw [sum_comm]
+    simp_rw [ne_comm]
   have hRHS : ∑ a, ∑ b ∈ univ.erase a, (u (a, b) + u (b, a))
       = 2 * ∑ x ∈ D, u x := by
     have h1 : ∀ a : α, ∑ b ∈ univ.erase a, (u (a, b) + u (b, a))
@@ -227,7 +166,7 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
   have hm_le_p : ∀ a, m a ≤ p a := fun a => by rw [hm_eq a]; exact min_le_left _ _
   have hm_le_q : ∀ a, m a ≤ q a := fun a => by rw [hm_eq a]; exact min_le_right _ _
   have hm_ne : ∀ a, m a ≠ ⊤ :=
-    fun a => ne_top_of_le_ne_top (pmf_ne_top p a) (hm_le_p a)
+    fun a => ne_top_of_le_ne_top (PMF.apply_ne_top p a) (hm_le_p a)
   have hs_le : s ≤ 1 := by
     rw [hs_eq]
     calc ∑ a, m a ≤ ∑ a, p a := sum_le_sum fun a _ => hm_le_p a
@@ -237,18 +176,18 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
     intro a
     by_cases hle : p a ≤ q a
     · have hle' : (p a).toReal ≤ (q a).toReal :=
-        (ENNReal.toReal_le_toReal (pmf_ne_top p a) (pmf_ne_top q a)).mpr hle
+        (ENNReal.toReal_le_toReal (PMF.apply_ne_top p a) (PMF.apply_ne_top q a)).mpr hle
       rw [hm_eq a, min_eq_left hle, min_eq_left hle']
     · have hlt : q a < p a := lt_of_not_ge hle
       have hle' : (q a).toReal ≤ (p a).toReal :=
-        (ENNReal.toReal_le_toReal (pmf_ne_top q a) (pmf_ne_top p a)).mpr hlt.le
+        (ENNReal.toReal_le_toReal (PMF.apply_ne_top q a) (PMF.apply_ne_top p a)).mpr hlt.le
       rw [hm_eq a, min_eq_right hlt.le, min_eq_right hle']
   -- Real mass sums.
   have hsum_p : ∑ a, (p a).toReal = 1 := by
-    rw [← ENNReal.toReal_sum (fun a _ => pmf_ne_top p a), pmf_sum_eq_one p,
+    rw [← ENNReal.toReal_sum (fun a _ => PMF.apply_ne_top p a), pmf_sum_eq_one p,
       ENNReal.toReal_one]
   have hsum_q : ∑ a, (q a).toReal = 1 := by
-    rw [← ENNReal.toReal_sum (fun a _ => pmf_ne_top q a), pmf_sum_eq_one q,
+    rw [← ENNReal.toReal_sum (fun a _ => PMF.apply_ne_top q a), pmf_sum_eq_one q,
       ENNReal.toReal_one]
   have hsum_m : ∑ a, (m a).toReal = s.toReal := by
     rw [hs_eq, ← ENNReal.toReal_sum (fun a _ => hm_ne a)]
@@ -260,7 +199,8 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
           = ((p a).toReal + (q a).toReal) - 2 * (m a).toReal := by
         intro a
         rw [hm_toReal a]
-        exact abs_sub_eq_add_sub_two_min
+        linarith [max_sub_min_eq_abs' (p a).toReal (q a).toReal,
+          max_add_min (p a).toReal (q a).toReal]
       simp_rw [e, Finset.sum_sub_distrib, Finset.sum_add_distrib, hsum_p, hsum_q,
         ← Finset.mul_sum, hsum_m]
       ring
@@ -272,13 +212,13 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
     have hpq_toReal : ∀ a, (p a).toReal = (q a).toReal := by
       have hmp : ∀ a, (m a).toReal = (p a).toReal := by
         have hle : ∀ a ∈ univ, (m a).toReal ≤ (p a).toReal := fun a _ =>
-          (ENNReal.toReal_le_toReal (hm_ne a) (pmf_ne_top p a)).mpr (hm_le_p a)
+          (ENNReal.toReal_le_toReal (hm_ne a) (PMF.apply_ne_top p a)).mpr (hm_le_p a)
         have heq : ∑ a, (m a).toReal = ∑ a, (p a).toReal := by
           rw [hsum_m, hsum_p, hs1, ENNReal.toReal_one]
         exact fun a => (Finset.sum_eq_sum_iff_of_le hle).mp heq a (mem_univ a)
       have hmq : ∀ a, (m a).toReal = (q a).toReal := by
         have hle : ∀ a ∈ univ, (m a).toReal ≤ (q a).toReal := fun a _ =>
-          (ENNReal.toReal_le_toReal (hm_ne a) (pmf_ne_top q a)).mpr (hm_le_q a)
+          (ENNReal.toReal_le_toReal (hm_ne a) (PMF.apply_ne_top q a)).mpr (hm_le_q a)
         have heq : ∑ a, (m a).toReal = ∑ a, (q a).toReal := by
           rw [hsum_m, hsum_q, hs1, ENNReal.toReal_one]
         exact fun a => (Finset.sum_eq_sum_iff_of_le hle).mp heq a (mem_univ a)
@@ -287,9 +227,9 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
     have hpq : ∀ a, p a = q a := by
       intro a
       apply le_antisymm
-      · exact (ENNReal.toReal_le_toReal (pmf_ne_top p a) (pmf_ne_top q a)).mp
+      · exact (ENNReal.toReal_le_toReal (PMF.apply_ne_top p a) (PMF.apply_ne_top q a)).mp
           (le_of_eq (hpq_toReal a))
-      · exact (ENNReal.toReal_le_toReal (pmf_ne_top q a) (pmf_ne_top p a)).mp
+      · exact (ENNReal.toReal_le_toReal (PMF.apply_ne_top q a) (PMF.apply_ne_top p a)).mp
           (le_of_eq (hpq_toReal a).symm)
     set f : α × α → ENNReal := fun x => if x.1 = x.2 then p x.1 else 0 with hf_def
     have hdiag : ∀ a : α, ∑ b, f (a, b) = p a := by
@@ -328,7 +268,7 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
           rw [PMF.toMeasure_apply _ MeasurableSet.of_discrete, tsum_fintype]
         rw [h1, ENNReal.toReal_sum (fun x _ => by
           by_cases hxm : x ∈ {x : α × α | x.1 ≠ x.2}
-          · rw [Set.indicator_of_mem hxm]; exact pmf_ne_top _ x
+          · rw [Set.indicator_of_mem hxm]; exact PMF.apply_ne_top _ x
           · rw [Set.indicator_of_notMem hxm]; exact ENNReal.zero_ne_top)]
         apply Finset.sum_eq_zero
         intro x _
@@ -355,9 +295,9 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
     have hg_eq : ∀ a, g a = p a - m a := fun a => rfl
     set h : α → ENNReal := fun b => q b - m b with hh_def
     have hh_eq : ∀ b, h b = q b - m b := fun b => rfl
-    have hg_ne : ∀ a, g a ≠ ⊤ := fun a => ne_top_of_le_ne_top (pmf_ne_top p a)
+    have hg_ne : ∀ a, g a ≠ ⊤ := fun a => ne_top_of_le_ne_top (PMF.apply_ne_top p a)
       (by rw [hg_eq a]; exact tsub_le_self)
-    have hh_ne : ∀ b, h b ≠ ⊤ := fun b => ne_top_of_le_ne_top (pmf_ne_top q b)
+    have hh_ne : ∀ b, h b ≠ ⊤ := fun b => ne_top_of_le_ne_top (PMF.apply_ne_top q b)
       (by rw [hh_eq b]; exact tsub_le_self)
     have hsum_g : ∑ a, g a = t := by
       have hadd : (∑ a, g a) + s = 1 := by
@@ -367,12 +307,8 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
                 rw [hs_eq, Finset.sum_add_distrib]
           _ = ∑ a, p a := sum_congr rfl fun a _ => e a
           _ = 1 := pmf_sum_eq_one p
-      have hne : (∑ a, g a) ≠ ⊤ := by
-        intro hcon
-        rw [hcon, top_add] at hadd
-        exact ENNReal.one_ne_top hadd.symm
       rw [ht_eq]
-      exact ennreal_eq_sub_of_add_eq hne hs_ne hs_le hadd
+      exact ENNReal.eq_sub_of_add_eq hs_ne hadd
     have hsum_h : ∑ b, h b = t := by
       have hadd : (∑ b, h b) + s = 1 := by
         have e : ∀ b, h b + m b = q b := fun b => by
@@ -381,12 +317,8 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
                 rw [hs_eq, Finset.sum_add_distrib]
           _ = ∑ b, q b := sum_congr rfl fun b _ => e b
           _ = 1 := pmf_sum_eq_one q
-      have hne : (∑ b, h b) ≠ ⊤ := by
-        intro hcon
-        rw [hcon, top_add] at hadd
-        exact ENNReal.one_ne_top hadd.symm
       rw [ht_eq]
-      exact ennreal_eq_sub_of_add_eq hne hs_ne hs_le hadd
+      exact ENNReal.eq_sub_of_add_eq hs_ne hadd
     set f : α × α → ENNReal := fun x =>
       (if x.1 = x.2 then m x.1 else 0) + g x.1 * h x.2 / t with hf_def
     have hf_eq : ∀ a b, f (a, b)
@@ -447,9 +379,9 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
       have hGH0 : ∀ a, G a * H a = 0 := by
         intro a
         have hGa : G a = (p a).toReal - (m a).toReal := by
-          rw [hG_eq a, hg_eq a, ENNReal.toReal_sub_of_le (hm_le_p a) (pmf_ne_top p a)]
+          rw [hG_eq a, hg_eq a, ENNReal.toReal_sub_of_le (hm_le_p a) (PMF.apply_ne_top p a)]
         have hHa : H a = (q a).toReal - (m a).toReal := by
-          rw [hH_eq a, hh_eq a, ENNReal.toReal_sub_of_le (hm_le_q a) (pmf_ne_top q a)]
+          rw [hH_eq a, hh_eq a, ENNReal.toReal_sub_of_le (hm_le_q a) (PMF.apply_ne_top q a)]
         rw [hm_toReal a] at hGa hHa
         by_cases hle : (p a).toReal ≤ (q a).toReal
         · rw [min_eq_left hle] at hGa
@@ -485,7 +417,7 @@ theorem exists_maximal_coupling {α : Type*} [Fintype α] [MeasurableSpace α]
           rw [PMF.toMeasure_apply _ MeasurableSet.of_discrete, tsum_fintype]
         rw [h1, ENNReal.toReal_sum (fun x _ => by
           by_cases hxm : x ∈ {x : α × α | x.1 ≠ x.2}
-          · rw [Set.indicator_of_mem hxm]; exact pmf_ne_top _ x
+          · rw [Set.indicator_of_mem hxm]; exact PMF.apply_ne_top _ x
           · rw [Set.indicator_of_notMem hxm]; exact ENNReal.zero_ne_top)]
         rw [Finset.sum_filter]
         apply sum_congr rfl
