@@ -31,6 +31,8 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
 - [A basis over $q$th powers persists under completion](completion-basis.md)
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
+- [Frobenius roots of monomial ideals](frobenius-roots-of-monomial-ideals.md)
+- [Integer generalized Frobenius powers of monomial ideals](integer-generalized-frobenius-powers-of-monomial-ideals.md)
 - [Least critical exponents in height one](least-critical-exponents-in-height-one/README.md)
 - [Frobenius roots commute with localization](localization.md)
 - [Frobenius roots commute with completion of a local ring](completion.md)
