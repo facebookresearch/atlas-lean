@@ -158,6 +158,30 @@ private theorem bitVec_add_toNat_of_pairFits
     omega
   exact BitVec.toNat_add_of_lt hfit64
 
+private theorem MergeAtSafetyPost.logicalCost_and_pendingRunLengths
+    {state : MergeState κ ν} {scanned i : Nat}
+    {execution : TraceResult (MergeAtResult κ ν)} {result : MergeAtResult κ ν}
+    {before after : List PendingRun} {left right : PendingRun}
+    (hmerge : MergeAtSafetyPost state scanned i execution result)
+    (hlayout : PendingLayout state scanned)
+    (hsplit : state.pending.toList = before ++ left :: right :: after)
+    (hi : before.length = i) :
+    PolicyEvent.logicalMergeCost execution.trace.policyEvents =
+        left.len.toNat + right.len.toNat ∧
+      pendingRunLengths result.state = before.map (fun run => run.len.toNat) ++
+        (left.len.toNat + right.len.toNat) :: after.map (fun run => run.len.toNat) := by
+  rcases hmerge.logicalMerge with ⟨x, y, hx, hy, hpending, hevents⟩
+  rw [← Array.getElem?_toList, hsplit, ← hi] at hx hy
+  have hleft : left = x := by simpa using hx
+  have hright : right = y := by simpa using hy
+  subst x
+  subst y
+  constructor
+  · simp [hevents, RunSpan.ofPendingRun]
+  · unfold pendingRunLengths
+    rw [hpending, Array.toList_set_eraseIdx_adjacent hsplit hi]
+    simp [bitVec_add_toNat_of_pairFits hlayout hsplit]
+
 private theorem mergeForceCollapseLoop_cost
     (fuel : Nat) (state : MergeState κ ν) (scanned : Nat)
     (result : MergeForceCollapseResult κ ν)
@@ -216,18 +240,7 @@ private theorem mergeForceCollapseLoop_cost
           rw [TraceResult.policyEvents_bind, hmerged.resultEq]
           simp only
           rw [if_pos hsuccess]
-        rcases hmerged.logicalMerge with
-          ⟨left, right, hleft, hright, hpending, hmergeEvents⟩
-        have hcost :
-            PolicyEvent.logicalMergeCost
-                (mergeForceCollapseLoopTraced? (remaining + 1)
-                  state).trace.policyEvents =
-              left.len.toNat + right.len.toNat +
-                PolicyEvent.logicalMergeCost
-                  (mergeForceCollapseLoopTraced? remaining
-                    merged.state).trace.policyEvents := by
-          rw [hevents, PolicyEvent.logicalMergeCost_append, hmergeEvents]
-          simp [RunSpan.ofPendingRun]
+        rw [hevents, PolicyEvent.logicalMergeCost_append]
         by_cases hthree : 2 < state.pending.size
         · rcases forceCollapseIndexTraced_exact_selector state scanned
               hlayout hthree with ⟨before, a, b, c, hruns, hselector⟩
@@ -235,153 +248,39 @@ private theorem mergeForceCollapseLoop_cost
               (if a.len.toNat < c.len.toNat then
                 before.length else before.length + 1) :=
             Option.some.inj (hindex.symm.trans hselector)
+          have hheadLengths : pendingRunLengths state =
+              before.map (fun run => run.len.toNat) ++
+                [a.len.toNat, b.len.toNat, c.len.toNat] := by
+            simp [pendingRunLengths, hruns]
+          rw [hheadLengths]
           by_cases hselect : a.len.toNat < c.len.toNat
-          · simp only [if_pos hselect] at hi
-            have haGet : state.pending[i]? = some a := by
-              rw [hi, ← Array.getElem?_toList, hruns]
-              simp
-            have hbGet : state.pending[i + 1]? = some b := by
-              rw [hi, ← Array.getElem?_toList, hruns]
-              simp
-            have hleftEq : left = a :=
-              Option.some.inj (hleft.symm.trans haGet)
-            have hrightEq : right = b :=
-              Option.some.inj (hright.symm.trans hbGet)
-            subst left
-            subst right
-            have hsum := bitVec_add_toNat_of_pairFits hlayout
-              (before := before) (after := [c]) hruns
-            have hsplice := Array.toList_set_eraseIdx_adjacent
-              (xs := state.pending) (i := i) (before := before)
-              (after := [c]) (left := a) (right := b)
-              (replacement := ({ a with len := a.len + b.len } : PendingRun))
-              hruns (by omega)
-            have hmergedRuns : merged.state.pending.toList =
-                before ++
-                  [({ a with len := a.len + b.len } : PendingRun), c] := by
-              calc
-                merged.state.pending.toList =
-                    ((state.pending.setIfInBounds i
-                      { a with len := a.len + b.len }).eraseIdxIfInBounds
-                        (i + 1)).toList := congrArg Array.toList hpending
-                _ = before ++
-                    ({ a with len := a.len + b.len } : PendingRun) :: [c] :=
-                      hsplice
-            have htailLengths :
-                pendingRunLengths merged.state =
-                  before.map (fun run => run.len.toNat) ++
-                    [a.len.toNat + b.len.toNat, c.len.toNat] := by
-              simp [pendingRunLengths, hmergedRuns, hsum]
-            rw [htailLengths] at htail
+          · rw [ite_eq_left hselect] at hi
+            obtain ⟨hcost, hlengths⟩ := hmerged.logicalCost_and_pendingRunLengths
+              hlayout (before := before) (after := [c]) hruns hi.symm
             rw [hcost]
-            have hheadLengths : pendingRunLengths state =
-                before.map (fun run => run.len.toNat) ++
-                  [a.len.toNat, b.len.toNat, c.len.toNat] := by
-              simp [pendingRunLengths, hruns]
-            rw [hheadLengths]
-            exact CPythonForceCollapseCost.mergeThirdLast
-              (before.map fun run => run.len.toNat) a.len.toNat b.len.toNat
-              c.len.toNat _ hselect htail
-          · simp only [if_neg hselect] at hi
-            have hbGet : state.pending[i]? = some b := by
-              rw [hi, ← Array.getElem?_toList, hruns]
-              simp
-            have hcGet : state.pending[i + 1]? = some c := by
-              have hindexEq : i + 1 = before.length + 2 := by omega
-              rw [hindexEq, ← Array.getElem?_toList, hruns]
-              simp
-            have hleftEq : left = b :=
-              Option.some.inj (hleft.symm.trans hbGet)
-            have hrightEq : right = c :=
-              Option.some.inj (hright.symm.trans hcGet)
-            subst left
-            subst right
+            rw [hlengths] at htail
+            exact CPythonForceCollapseCost.mergeThirdLast _ _ _ _ _ hselect htail
+          · rw [ite_eq_right hselect] at hi
             have htopSplit : state.pending.toList =
                 (before ++ [a]) ++ b :: c :: [] := by
               simpa [List.append_assoc] using hruns
-            have hsum := bitVec_add_toNat_of_pairFits hlayout htopSplit
-            have hsplice := Array.toList_set_eraseIdx_adjacent
-              (xs := state.pending) (i := i) (before := before ++ [a])
-              (after := []) (left := b) (right := c)
-              (replacement := ({ b with len := b.len + c.len } : PendingRun))
-              htopSplit (by simp [hi])
-            have hmergedRuns : merged.state.pending.toList =
-                before ++
-                  [a, ({ b with len := b.len + c.len } : PendingRun)] := by
-              calc
-                merged.state.pending.toList =
-                    ((state.pending.setIfInBounds i
-                      { b with len := b.len + c.len }).eraseIdxIfInBounds
-                        (i + 1)).toList := congrArg Array.toList hpending
-                _ = (before ++ [a]) ++
-                    [({ b with len := b.len + c.len } : PendingRun)] := hsplice
-                _ = before ++
-                    [a, ({ b with len := b.len + c.len } : PendingRun)] := by
-                      simp [List.append_assoc]
-            have htailLengths :
-                pendingRunLengths merged.state =
-                  before.map (fun run => run.len.toNat) ++
-                    [a.len.toNat, b.len.toNat + c.len.toNat] := by
-              simp [pendingRunLengths, hmergedRuns, hsum]
-            rw [htailLengths] at htail
+            obtain ⟨hcost, hlengths⟩ := hmerged.logicalCost_and_pendingRunLengths
+              hlayout htopSplit (by simp [hi])
             rw [hcost]
-            have hheadLengths : pendingRunLengths state =
-                before.map (fun run => run.len.toNat) ++
-                  [a.len.toNat, b.len.toNat, c.len.toNat] := by
-              simp [pendingRunLengths, hruns]
-            rw [hheadLengths]
-            exact CPythonForceCollapseCost.mergeTop
-              (before.map fun run => run.len.toNat) a.len.toNat b.len.toNat
-              c.len.toNat _ hselect htail
+            apply CPythonForceCollapseCost.mergeTop _ _ _ _ _ hselect
+            simpa [hlengths, List.append_assoc] using htail
         · have hsize : state.pending.size = 2 := by omega
           have hi : i = 0 := by
             rcases hposition with htop | hlower <;> omega
-          have hsplit := Array.exists_pair_split_of_getElem?_eq_some
-            hleft hright
-          rcases hsplit with ⟨before, after, hbeforeLength, hruns⟩
-          have hbefore : before = [] := by
-            apply List.eq_nil_of_length_eq_zero
-            omega
-          subst before
-          have hafter : after = [] := by
-            apply List.eq_nil_of_length_eq_zero
-            have hpendingLength : state.pending.toList.length = 2 := by
-              simpa using hsize
-            rw [hruns] at hpendingLength
-            simp only [List.nil_append, List.length_cons] at hpendingLength
-            omega
-          subst after
-          have hsum := bitVec_add_toNat_of_pairFits hlayout hruns
-          have hsplice := Array.toList_set_eraseIdx_adjacent
-            (xs := state.pending) (i := i) (before := []) (after := [])
-            (left := left) (right := right)
-            (replacement :=
-              ({ left with len := left.len + right.len } : PendingRun))
-            hruns (by simp [hi])
-          have hmergedRuns : merged.state.pending.toList =
-              [({ left with len := left.len + right.len } : PendingRun)] := by
-            calc
-              merged.state.pending.toList =
-                  ((state.pending.setIfInBounds i
-                    { left with len := left.len + right.len }).eraseIdxIfInBounds
-                      (i + 1)).toList := congrArg Array.toList hpending
-              _ = [({ left with len := left.len + right.len } : PendingRun)] :=
-                hsplice
-          have htailLengths : pendingRunLengths merged.state =
-              [left.len.toNat + right.len.toNat] := by
-            simp [pendingRunLengths, hmergedRuns, hsum]
-          rw [htailLengths] at htail
-          have htailCost :
-              PolicyEvent.logicalMergeCost
-                (mergeForceCollapseLoopTraced? remaining
-                  merged.state).trace.policyEvents = 0 := by
-            exact htail.singleton_cost_eq_zero
-          rw [hcost, htailCost]
-          have hheadLengths : pendingRunLengths state =
-              [left.len.toNat, right.len.toNat] := by
-            simp [pendingRunLengths, hruns]
-          rw [hheadLengths]
-          exact CPythonForceCollapseCost.pair _ _
+          have hpendingLength : state.pending.toList.length = 2 := by
+            simpa using hsize
+          obtain ⟨left, right, hruns⟩ := List.length_eq_two.mp hpendingLength
+          obtain ⟨hcost, hlengths⟩ := hmerged.logicalCost_and_pendingRunLengths
+            hlayout (before := []) (after := []) hruns hi.symm
+          rw [hlengths] at htail
+          rw [hcost, htail.singleton_cost_eq_zero]
+          simpa [pendingRunLengths, hruns] using
+            CPythonForceCollapseCost.pair left.len.toNat right.len.toNat
       · have hsmall : state.pending.size ≤ 1 := by omega
         rw [mergeForceCollapseLoop_logicalCost_small (remaining + 1)
           state hsmall]
