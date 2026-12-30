@@ -17,14 +17,18 @@ and the series converges absolutely and uniformly on $[0,1]$.
 
 ## Proof depends on
 
+- [Values and a bound for the Gegenbauer polynomials of index 3/2](values-and-a-bound-for-gegenbauer-polynomials-of-index-three-halves.md), for item 1 and for the values at $\pm1$
 - [Gegenbauer eigenfunctions of the neutral generator without mutation](../../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-mutation/gegenbauer-eigenfunctions-without-mutation.md), for the differential equation $x(1-x)\varphi_i''=-i(i+1)\varphi_i$
 - [Orthonormal normalization of shifted Jacobi polynomials](../../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/transition-densities-of-wright-fisher-diffusions/jacobi-and-gegenbauer-polynomials-on-0-1.md), for the orthogonality and the norms
 - [Uniform polynomial approximation on a closed interval](../../../approximation-theory/polynomial-approximation-and-interpolation/weierstrass-approximation-theorem/uniform-polynomial-approximation-on-a-closed-int.md), the Weierstrass approximation theorem
+- [Convergence of the shifted $p$-series](../../../sequences-and-series/convergence/shifted-p-series.md) and the [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md), for the absolute and uniform convergence
+- The limit $x\log x\to0$ at $0$ (`Real.continuous_mul_log` in Mathlib) and integration by parts on a closed interval (`intervalIntegral.integral_mul_deriv_eq_deriv_mul` in Mathlib), for the integrals over $[\varepsilon,1-\varepsilon]$
 
 ## Expansion
 
-A good expansion proves the bound with the function $\varphi_i^2+x(1-x)(\varphi_i')^2/(i(i+1))$, which is largest at $x=\frac12$, and then compares the integrals of both sides of the second assertion against all polynomials.
+The bound, proved with the function $\varphi_i^2+x(1-x)(\varphi_i')^2/(i(i+1))$, which is largest at $x=\frac12$, and the values of $C_m$ at $\pm1$ have a page of their own, listed first under Proof depends on. The second assertion compares the integrals of both sides against all polynomials. No further steps need pages.
 
 ## Sources
 
+- M. Kimura, "Solution of a process of random genetic drift with a continuous model", *Proceedings of the National Academy of Sciences USA* 41 (1955), 144–150, <https://doi.org/10.1073/pnas.41.3.144>, for the expansions of the neutral diffusion in these polynomials, as background.
 - The statement and its proof are derived here.
