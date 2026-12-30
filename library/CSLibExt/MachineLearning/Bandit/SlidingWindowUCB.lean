@@ -329,19 +329,35 @@ theorem isSlidingWindowUCB_slidingWindowUCB [Fintype ι] [DecidableEq ι] [Nonem
 
 /-! ### The probability model -/
 
--- The weights are nonnegative and add up to `1`.
-private theorem weight_nonneg {q : Fin n → α → ℝ} (hq0 : ∀ t a, 0 ≤ q t a) (ω : Fin n → α) :
+/-- **Under nonnegative laws, the probability of an outcome is nonnegative.** For functions
+$q_t : \alpha \to \mathbb{R}$ with nonnegative values, $t < n$, and an outcome
+$\omega \in \alpha^n$, the product $\prod_t q_t(\omega_t)$ is nonnegative.
+
+Source: derived here. -/
+theorem weight_nonneg {q : Fin n → α → ℝ} (hq0 : ∀ t a, 0 ≤ q t a) (ω : Fin n → α) :
     0 ≤ weight q ω :=
   prod_nonneg fun t _ => hq0 t (ω t)
 
-private theorem sum_weight [Fintype α] {q : Fin n → α → ℝ} (hq1 : ∀ t, ∑ a, q t a = 1) :
+/-- **Under laws that add up to 1, the probabilities of the outcomes add up to 1.** For a finite
+set $\alpha$ and functions $q_t : \alpha \to \mathbb{R}$ with $\sum_a q_t(a) = 1$ for every round
+$t < n$, the products $\prod_t q_t(\omega_t)$ over all outcomes $\omega \in \alpha^n$ add up to
+$1$.
+
+Source: derived here. -/
+theorem sum_weight [Fintype α] {q : Fin n → α → ℝ} (hq1 : ∀ t, ∑ a, q t a = 1) :
     ∑ ω : Fin n → α, weight q ω = 1 := by
   rw [← Fintype.prod_sum (fun t a => q t a)]
   simp [hq1]
 
--- Averaging over the state of one round: a function that depends on the state `ω s` only through
--- its last argument has the mean of its average over the law `q s`.
-private theorem sum_weight_mul_avg [Fintype α] {q : Fin n → α → ℝ} (hq1 : ∀ t, ∑ a, q t a = 1)
+/-- **Averaging over the state of one round, for laws that add up to 1 and a function that sees
+that state only through its last argument.** For a finite set $\alpha$, functions
+$q_t : \alpha \to \mathbb{R}$ with $\sum_a q_t(a) = 1$, a round $s < n$ and a function
+$\varphi(\omega, a)$ that does not change when the state $\omega_s$ changes, the sum over the
+outcomes $\omega$ of $\prod_t q_t(\omega_t)\, \varphi(\omega, \omega_s)$ equals the sum over the
+outcomes of $\prod_t q_t(\omega_t) \sum_a q_s(a)\, \varphi(\omega, a)$.
+
+Source: derived here. -/
+theorem sum_weight_mul_avg [Fintype α] {q : Fin n → α → ℝ} (hq1 : ∀ t, ∑ a, q t a = 1)
     (s : Fin n)
     (φ : (Fin n → α) → α → ℝ) (hφ : ∀ ω a b, φ (Function.update ω s b) a = φ ω a) :
     ∑ ω, weight q ω * φ ω (ω s) = ∑ ω, weight q ω * ∑ a, q s a * φ ω a := by
@@ -377,8 +393,14 @@ private theorem sum_weight_mul_avg [Fintype α] {q : Fin n → α → ℝ} (hq1 
   simp only [Function.Involutive.coe_toPerm, e, Function.update_self, hφ]
   rw [mul_right_comm, hw]
 
--- Hoeffding's lemma for a finite law: `∑ q exp (λ (f - m)) ≤ exp (λ² / 8)` for `f` in `[0, 1]`.
-private theorem sum_mul_exp_le [Fintype α] {q : α → ℝ} (hq0 : ∀ a, 0 ≤ q a) (hq1 : ∑ a, q a = 1)
+/-- **Hoeffding's lemma for a finite law: for a law on a finite set and a function with values in
+[0, 1], the mean of exp(λ(f − m)) is at most exp(λ²/8), with m the mean of f.** For a finite set
+$\alpha$, nonnegative $q : \alpha \to \mathbb{R}$ with $\sum_a q(a) = 1$, $f : \alpha \to [0, 1]$
+and a real number $\lambda$, $\sum_a q(a)\, e^{\lambda (f(a) - m)} \le e^{\lambda^2/8}$ with
+$m = \sum_b q(b) f(b)$; it is Mathlib's Hoeffding lemma written for a finite law.
+
+Source: derived here. -/
+theorem sum_mul_exp_le [Fintype α] {q : α → ℝ} (hq0 : ∀ a, 0 ≤ q a) (hq1 : ∑ a, q a = 1)
     {f : α → ℝ} (hf : ∀ a, f a ∈ Set.Icc (0 : ℝ) 1) (l : ℝ) :
     ∑ a, q a * exp (l * (f a - ∑ b, q b * f b)) ≤ exp (l ^ 2 / 8) := by
   classical
@@ -403,9 +425,15 @@ private theorem sum_mul_exp_le [Fintype α] {q : α → ℝ} (hq0 : ∀ a, 0 ≤
 
 /-! ### Deviations in a window -/
 
--- Changing the state of round `u` changes neither the arms before and at round `u` nor the rewards
--- of the rounds before `u`.
-private theorem update_facts {r : α → ι → ℝ} {A : ℕ → (Fin n → α) → ι}
+/-- **For a policy whose arm in a round depends only on the earlier rounds, changing the state of a
+round u changes neither the arms of the rounds up to u nor the rewards of the rounds before u.**
+Let $A$ be a policy whose arm in round $t$ depends only on the states of the rounds before $t$, let
+$u < n$, $\omega \in \alpha^n$ and $b \in \alpha$, and let $\omega'$ be $\omega$ with the state of
+round $u$ replaced by $b$. Then $A_s(\omega') = A_s(\omega)$ for every $s \le u$, and the rewards
+of every arm in the rounds $s < u$ are the same under $\omega'$ and $\omega$.
+
+Source: derived here. -/
+theorem update_facts {r : α → ι → ℝ} {A : ℕ → (Fin n → α) → ι}
     (hA : ∀ t ω ω', (∀ s : Fin n, (s : ℕ) < t → ω s = ω' s) → A t ω = A t ω') {u : ℕ}
     (hu : u < n) (ω : Fin n → α) (b : α) :
     (∀ s ≤ u, A s (Function.update ω ⟨u, hu⟩ b) = A s ω) ∧
