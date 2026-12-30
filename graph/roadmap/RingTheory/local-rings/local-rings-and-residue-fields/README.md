@@ -3,6 +3,7 @@
 ## Recognizing local rings
 
 - [The nonunit ideal criterion for a local ring](nonunit-ideal-criterion.md)
+- [A local ring is arithmetical exactly when its principal ideals form a chain](arithmetical-local-rings-are-chained.md)
 - [A commutative semiring with a unique maximal ideal is local](unique-maximal-ideal-implies-locality.md)
 - [Testing locality on one plus a maximal ideal](one-plus-maximal-ideal-criterion.md)
 - [A unit test for locality using complementary elements](unit-or-one-minus-unit-test.md)

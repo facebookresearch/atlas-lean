@@ -17,13 +17,10 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 ## Proof depends on
 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
-- [The maximal ideal in the residue-field idealization](maximal-ideal.md)
-- [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md)
+- [The maximal ideal in the residue-field idealization](maximal-ideal.md), for the locality of $R$
+- [A local ring is arithmetical exactly when its principal ideals form a chain](../arithmetical-local-rings-are-chained.md)
+- [A field idealized by a one-dimensional vector space is a principal ideal ring](one-dimensional-field-idealization-is-principal.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-
-## Expansion
-
-The missing proof prerequisites are the two-generator principality test in a local arithmetical ring and the fact that idealizing a field by a one-dimensional vector space gives a principal ideal ring.
 
 ## Sources
 

@@ -11,6 +11,7 @@ Let $(A,\mathfrak m)$ be a commutative local ring and $E$ a nonzero vector space
 
 - [Every nonzerodivisor in the residue-field idealization is a unit](total-ring.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
+- [A field idealized by a one-dimensional vector space is a principal ideal ring](one-dimensional-field-idealization-is-principal.md)
 - [When the residue-field idealization is arithmetical](arithmetical-test.md)
 
 ## Examples from the residue-field construction
