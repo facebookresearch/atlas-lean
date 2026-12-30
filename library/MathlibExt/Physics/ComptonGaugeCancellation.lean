@@ -75,44 +75,15 @@ private theorem slash_square_aux
       ((∑ μ, ∑ ν, c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
         (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
   simp only [Fintype.sum_mul_sum, smul_mul_smul]
-  have hswap : (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))
-      = ∑ μ, ∑ ν, ((c ν * c μ) • (γ ν * γ μ)) := Finset.sum_comm
   have hpair : ∀ μ ν, ((c μ * c ν) • (γ μ * γ ν)) + ((c ν * c μ) • (γ ν * γ μ))
       = (2 : ℂ) • (((c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
         (1 : Matrix (Fin 4) (Fin 4) ℂ)) := fun μ ν => by
     rw [mul_comm (c ν) (c μ), ← smul_add, hClifford μ ν, smul_smul, smul_smul]
     congr 1
     ring
-  have hsum : (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))
-      + (∑ μ, ∑ ν, ((c ν * c μ) • (γ ν * γ μ)))
-      = (2 : ℂ) • (((∑ μ, ∑ ν, c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
-        (1 : Matrix (Fin 4) (Fin 4) ℂ)) := by
-    simp only [← Finset.sum_add_distrib, hpair, ← Finset.smul_sum, ← Finset.sum_smul]
-  have h2 : (2 : ℂ) • (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))
-      = (2 : ℂ) • (((∑ μ, ∑ ν, c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
-        (1 : Matrix (Fin 4) (Fin 4) ℂ)) := by
-    rw [two_smul]
-    nth_rewrite 2 [hswap]
-    exact hsum
-  have h20 : (2 : ℂ) ≠ 0 := two_ne_zero
-  have hcancel : (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))
-      = ((∑ μ, ∑ ν, c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
-        (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-    calc (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))
-        = (((2 : ℂ)⁻¹ * 2) • (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))) := by
-          rw [inv_mul_cancel₀ h20, one_smul]
-      _ = ((2 : ℂ)⁻¹) • ((2 : ℂ) • (∑ μ, ∑ ν, ((c μ * c ν) • (γ μ * γ ν)))) := by
-          rw [smul_smul]
-      _ = ((2 : ℂ)⁻¹) • ((2 : ℂ) • (((∑ μ, ∑ ν, c μ * c ν *
-          (minkowskiMatrix μ ν : ℂ))) • (1 : Matrix (Fin 4) (Fin 4) ℂ))) := by
-          rw [h2]
-      _ = (((2 : ℂ)⁻¹ * 2) • (((∑ μ, ∑ ν, c μ * c ν *
-          (minkowskiMatrix μ ν : ℂ))) • (1 : Matrix (Fin 4) (Fin 4) ℂ))) := by
-          rw [smul_smul]
-      _ = ((∑ μ, ∑ ν, c μ * c ν * (minkowskiMatrix μ ν : ℂ))) •
-          (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-          rw [inv_mul_cancel₀ h20, one_smul]
-  exact hcancel
+  rw [← smul_right_inj (two_ne_zero' ℂ), two_smul]
+  nth_rewrite 2 [Finset.sum_comm]
+  simp only [← Finset.sum_add_distrib, hpair, ← Finset.smul_sum, ← Finset.sum_smul]
 
 private theorem slash_square
     (γ : (Fin 1 ⊕ Fin 3) → Matrix (Fin 4) (Fin 4) ℂ)
@@ -268,81 +239,20 @@ public theorem compton_gauge_cancellation
       dotProduct bar₂ (M e (fun μ => (q₂ μ : ℂ)) *ᵥ u₁) = 0 ∧
         dotProduct bar₂ (M (fun μ => (q₁ μ : ℂ)) e *ᵥ u₁) = 0 := by
   have _ := hm
-  have hcast : ∀ μ, ((p₂ μ : ℝ) : ℂ) = (p₁ μ : ℂ) + (q₁ μ : ℂ) + (q₂ μ : ℂ) := by
-    intro μ
-    have hμ := congrFun hMomentum μ
-    simp only [Pi.add_apply] at hμ
-    rw [← hμ]
-    push_cast
-    ring
-  have hslash2 : comptonSlash γ (fun μ => (p₂ μ : ℂ))
-      = comptonSlash γ (fun μ => (p₁ μ : ℂ)) + comptonSlash γ (fun μ => (q₁ μ : ℂ))
-        + comptonSlash γ (fun μ => (q₂ μ : ℂ)) := by
-    have hfun : (fun μ => ((p₂ μ : ℝ) : ℂ))
-        = fun μ => ((p₁ μ : ℝ) : ℂ) + ((q₁ μ : ℝ) : ℂ) + ((q₂ μ : ℝ) : ℂ) :=
-      funext hcast
-    rw [hfun, slash_add, slash_add]
-  have hD1 : comptonSlash γ (fun μ => (p₁ μ : ℂ))
-      + comptonSlash γ (fun μ => (q₁ μ : ℂ)) - (m : ℂ) • 1
-      = comptonSlash γ (fun μ => ((((p₁ + q₁) μ : ℝ)) : ℂ)) - (m : ℂ) • 1 := by
-    congr 1
-    have hfun : (fun μ => ((((p₁ + q₁) μ : ℝ)) : ℂ))
-        = fun μ => ((p₁ μ : ℝ) : ℂ) + ((q₁ μ : ℝ) : ℂ) := by
-      funext μ
-      rw [Pi.add_apply]
-      push_cast
-      ring
-    rw [hfun]
-    exact (slash_add γ _ _).symm
-  have hD2 : comptonSlash γ (fun μ => (p₁ μ : ℂ))
-      + comptonSlash γ (fun μ => (q₂ μ : ℂ)) - (m : ℂ) • 1
-      = comptonSlash γ (fun μ => ((((p₁ + q₂) μ : ℝ)) : ℂ)) - (m : ℂ) • 1 := by
-    congr 1
-    have hfun : (fun μ => ((((p₁ + q₂) μ : ℝ)) : ℂ))
-        = fun μ => ((p₁ μ : ℝ) : ℂ) + ((q₂ μ : ℝ) : ℂ) := by
-      funext μ
-      rw [Pi.add_apply]
-      push_cast
-      ring
-    rw [hfun]
-    exact (slash_add γ _ _).symm
-  have hA : IsUnit (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-      + comptonSlash γ (fun μ => (q₁ μ : ℂ)) - (m : ℂ) • 1).det := by
-    rw [hD1]
-    exact slash_det γ hClifford (p₁ + q₁) m hOffPole₁
-  have hB : IsUnit (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-      + comptonSlash γ (fun μ => (q₂ μ : ℂ)) - (m : ℂ) • 1).det := by
-    rw [hD2]
-    exact slash_det γ hClifford (p₁ + q₂) m hOffPole₂
+  have hadd (a b : (Fin 1 ⊕ Fin 3) → ℝ) : comptonSlash γ (fun μ => ((a + b) μ : ℂ)) =
+      comptonSlash γ (fun μ => (a μ : ℂ)) + comptonSlash γ (fun μ => (b μ : ℂ)) := by
+    simp only [Pi.add_apply, Complex.ofReal_add, slash_add]
+  have hA := slash_det γ hClifford (p₁ + q₁) m hOffPole₁
+  have hB := slash_det γ hClifford (p₁ + q₂) m hOffPole₂
+  rw [hadd] at hA hB
   have hP : (comptonSlash γ (fun μ => (p₁ μ : ℂ)) - (m : ℂ) • 1) *ᵥ u₁ = 0 := by
     rw [Matrix.sub_mulVec, hDiracIn, Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
   have hQ : (star u₂ ᵥ* γ (Sum.inl 0)) ᵥ*
       (comptonSlash γ (fun μ => (p₂ μ : ℂ)) - (m : ℂ) • 1) = 0 := by
     rw [Matrix.vecMul_sub, hDiracOut, Matrix.vecMul_smul, Matrix.vecMul_one, sub_self]
-  have hq2a : comptonSlash γ (fun μ => (q₂ μ : ℂ))
-      = (comptonSlash γ (fun μ => (p₂ μ : ℂ)) - (m : ℂ) • 1)
-        - (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-          + comptonSlash γ (fun μ => (q₁ μ : ℂ)) - (m : ℂ) • 1) := by
-    rw [hslash2]
-    abel
-  have hq2b : comptonSlash γ (fun μ => (q₂ μ : ℂ))
-      = (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-          + comptonSlash γ (fun μ => (q₂ μ : ℂ)) - (m : ℂ) • 1)
-        - (comptonSlash γ (fun μ => (p₁ μ : ℂ)) - (m : ℂ) • 1) := by
-    abel
-  have hq1a : comptonSlash γ (fun μ => (q₁ μ : ℂ))
-      = (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-          + comptonSlash γ (fun μ => (q₁ μ : ℂ)) - (m : ℂ) • 1)
-        - (comptonSlash γ (fun μ => (p₁ μ : ℂ)) - (m : ℂ) • 1) := by
-    abel
-  have hq1b : comptonSlash γ (fun μ => (q₁ μ : ℂ))
-      = (comptonSlash γ (fun μ => (p₂ μ : ℂ)) - (m : ℂ) • 1)
-        - (comptonSlash γ (fun μ => (p₁ μ : ℂ))
-          + comptonSlash γ (fun μ => (q₂ μ : ℂ)) - (m : ℂ) • 1) := by
-    rw [hslash2]
-    abel
+  rw [← hMomentum, hadd, hadd] at hQ
   refine fun e => And.intro ?_ ?_
-  · exact ward_cancel_first _ _ _ _ _ _ _ _ hA hB hP hQ hq2a hq2b
-  · exact ward_cancel_second _ _ _ _ _ _ _ _ hA hB hP hQ hq1a hq1b
+  · exact ward_cancel_first _ _ _ _ _ _ _ _ hA hB hP hQ (by abel) (by abel)
+  · exact ward_cancel_second _ _ _ _ _ _ _ _ hA hB hP hQ (by abel) (by abel)
 
 end WantedExt.Physics
