@@ -11,9 +11,12 @@ module
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.GroupTheory.PGroup
+public import Mathlib.Algebra.Ring.Action.Submonoid
+import MathlibExt.AlgebraicGeometry.ProEtaleVanishing.SmoothCochains
 import MathlibExt.GroupTheory.PPrimaryModulesFinitePGroup
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Data.ZMod.QuotientGroup
+import Mathlib.Order.OrderIsoNat
 import Mathlib.Tactic
 
 /-!
@@ -24,20 +27,29 @@ by open normal subgroups are `p`-groups. Let `A` be a discrete `G`-module, that 
 on which `G` acts by additive maps with open stabilizers.
 
 * If every element of `A` has `p`-power order, then `A = 0` as soon as `0` is the only `G`-invariant
-  element (`ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero`).
+  element (`ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero`). Hence `A = 0` if and
+  only if `A^G = 0` (`ProPGroup.subsingleton_iff_fixedPoints_eq_bot`).
 * If moreover `A` is simple, that is, nonzero with no `G`-stable subgroups other than `0` and `A`,
   then `G` acts trivially on `A` and `A ≅ ℤ/pℤ`
-  (`ProPGroup.smul_eq_self_and_nonempty_addEquiv_of_simple`).
+  (`ProPGroup.smul_eq_self_and_nonempty_addEquiv_of_simple`). The same holds for every simple
+  subquotient of `A` (`ProPGroup.smul_sub_mem_and_nonempty_addEquiv_of_simple_quotient`).
+* If every element of `A` has `p`-power order and `A` is finite, then `A` has a composition series
+  whose factors are all `ℤ/pℤ` with trivial action (`ProPGroup.exists_compositionSeries`).
 
 For the first assertion, an element `a ≠ 0` is fixed by an open normal subgroup `U`. The finite
 `p`-group `G/U` acts on the `U`-invariants `A^U ∋ a`, which have no nonzero `G/U`-invariant element,
 contradicting `IsPGroup.eq_zero_of_forall_smul_eq_self_imp_eq_zero` for `G/U`. For the second, a
-nonzero invariant element of order `p` generates a `G`-stable subgroup, which is all of `A`.
+nonzero invariant element of order `p` generates a `G`-stable subgroup, which is all of `A`. For
+the third, a maximal chain in the finite lattice of `G`-stable subgroups has simple factors, to
+which the second assertion applies.
 
 ## Main results
 
 * `ProPGroup.discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero`
+* `ProPGroup.subsingleton_iff_fixedPoints_eq_bot`
 * `ProPGroup.smul_eq_self_and_nonempty_addEquiv_of_simple`
+* `ProPGroup.smul_sub_mem_and_nonempty_addEquiv_of_simple_quotient`
+* `ProPGroup.exists_compositionSeries`
 -/
 
 @[expose] public section
@@ -128,6 +140,24 @@ theorem discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero
       exact h
   exact congrArg Subtype.val (hzero ⟨a, haV⟩)
 
+/-- **A `p`-primary discrete module over a pro-`p` group is zero exactly when its invariants are.**
+Let `G` be a pro-`p` group, that is, a compact zero-dimensional topological group whose quotients by
+open normal subgroups are `p`-groups, and let `A` be a discrete `G`-module (the stabilizer of every
+element is open) every element of which has `p`-power order. Then `A = 0` if and only if the
+subgroup `A^G` of `G`-invariant elements is `0`.
+
+Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
+edition, version 2.3 (May 2020), Chapter I, §6, Corollary (1.6.13), p. 71 (not read; unverified). -/
+theorem subsingleton_iff_fixedPoints_eq_bot
+    (hG : ∀ U : OpenNormalSubgroup G, IsPGroup p (G ⧸ (U : Subgroup G)))
+    (hdisc : ∀ a : A, IsOpen (MulAction.stabilizer G a : Set G))
+    (hprim : ∀ a : A, ∃ n : ℕ, p ^ n • a = 0) :
+    Subsingleton A ↔ FixedPoints.addSubgroup G A = ⊥ := by
+  refine ⟨fun _ => Subsingleton.elim _ _, fun h => ?_⟩
+  have h0 := discrete_eq_zero_of_forall_smul_eq_self_imp_eq_zero hG hdisc hprim fun a ha =>
+    (AddSubgroup.mem_bot).1 (h ▸ (FixedPoints.mem_addSubgroup G A a).2 ha)
+  exact ⟨fun a b => (h0 a).trans (h0 b).symm⟩
+
 /-- **Simple `p`-primary discrete modules over a pro-`p` group are `ℤ/pℤ` with trivial action.**
 Let `G` be a pro-`p` group and `A` a discrete `G`-module every element of which has `p`-power order.
 If `A` is simple, that is, nonzero with no `G`-stable subgroups other than `0` and `A`, then `G`
@@ -175,5 +205,102 @@ theorem smul_eq_self_and_nonempty_addEquiv_of_simple
       rw [← AddSubgroup.card_top, ← htop, Nat.card_zmultiples, addOrderOf_eq_prime hpb hb0]
     exact ⟨((zmodAddCyclicAddEquiv (isAddCyclic_of_prime_card hcard)).symm.trans
       (ZMod.ringEquivCongr hcard).toAddEquiv)⟩
+
+/-- **Simple subquotients of a `p`-primary discrete module over a pro-`p` group are `ℤ/pℤ` with
+trivial action.** Let `G` be a pro-`p` group, that is, a compact zero-dimensional topological group
+whose quotients by open normal subgroups are `p`-groups, and let `A` be a discrete `G`-module (the
+stabilizer of every element is open) every element of which has `p`-power order. Let `S ⊂ T` be
+distinct `G`-stable subgroups of `A` such that every `G`-stable subgroup `W` with `S ≤ W ≤ T` is `S`
+or `T`. Then `G` acts trivially on `T / S`, that is, `g • x - x ∈ S` for all `g ∈ G` and `x ∈ T`,
+and `T / S ≃+ ZMod p`. -/
+theorem smul_sub_mem_and_nonempty_addEquiv_of_simple_quotient
+    (hG : ∀ U : OpenNormalSubgroup G, IsPGroup p (G ⧸ (U : Subgroup G)))
+    (hdisc : ∀ a : A, IsOpen (MulAction.stabilizer G a : Set G))
+    (hprim : ∀ a : A, ∃ n : ℕ, p ^ n • a = 0) {S T : AddSubgroup A}
+    (hS : ∀ g : G, ∀ x ∈ S, g • x ∈ S) (hT : ∀ g : G, ∀ x ∈ T, g • x ∈ T) (hST : S < T)
+    (hsimple : ∀ W : AddSubgroup A, (∀ g : G, ∀ x ∈ W, g • x ∈ W) → S ≤ W → W ≤ T →
+      W = S ∨ W = T) :
+    (∀ g : G, ∀ x ∈ T, g • x - x ∈ S) ∧ Nonempty ((T ⧸ S.addSubgroupOf T) ≃+ ZMod p) := by
+  -- `G` acts on the abelian group `T / S`
+  let _ := MathlibExt.AlgebraicGeometry.ProEtaleVanishing.subAction T hT
+  let _ := MathlibExt.AlgebraicGeometry.ProEtaleVanishing.quotientAction
+    (S.addSubgroupOf T) (fun g x hx => hS g x hx)
+  have hmk (g : G) (x : T) : g • (x : T ⧸ S.addSubgroupOf T) = ((g • x : T) : _) := rfl
+  have : Nontrivial (T ⧸ S.addSubgroupOf T) := by
+    rw [QuotientAddGroup.nontrivial_iff, Ne, AddSubgroup.addSubgroupOf_eq_top]
+    exact hST.not_ge
+  have hdisc' (y : T ⧸ S.addSubgroupOf T) : IsOpen (MulAction.stabilizer G y : Set G) := by
+    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
+    refine Subgroup.isOpen_mono (H₁ := MulAction.stabilizer G (x : A)) (fun g hg => ?_) (hdisc x)
+    rw [MulAction.mem_stabilizer_iff, hmk]
+    exact congrArg _ (Subtype.ext hg)
+  have hprim' (y : T ⧸ S.addSubgroupOf T) : ∃ n : ℕ, p ^ n • y = 0 := by
+    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
+    obtain ⟨n, hn⟩ := hprim x
+    exact ⟨n, congrArg (QuotientAddGroup.mk' (S.addSubgroupOf T)) (Subtype.ext hn)⟩
+  -- a stable subgroup `W` of `T / S` is zero or everything, as its preimage in `T` is `S` or `T`
+  have hsimple' (W : AddSubgroup (T ⧸ S.addSubgroupOf T)) (hW : ∀ g : G, ∀ y ∈ W, g • y ∈ W) :
+      W = ⊥ ∨ W = ⊤ := by
+    let V := (W.comap (QuotientAddGroup.mk' _)).map T.subtype
+    have hmem (x : T) : (x : A) ∈ V ↔ (x : T ⧸ S.addSubgroupOf T) ∈ W := by simp [V]
+    have hV (g : G) (x : A) (hx : x ∈ V) : g • x ∈ V := by
+      obtain ⟨x, hx, rfl⟩ := hx
+      exact (hmem (g • x)).2 (hW g _ hx)
+    have hSV : S ≤ V := fun x hx => by
+      refine (hmem ⟨x, hST.le hx⟩).2 ?_
+      rw [(QuotientAddGroup.eq_zero_iff _).2 (AddSubgroup.mem_addSubgroupOf.2 hx)]
+      exact W.zero_mem
+    rcases hsimple V hV hSV (AddSubgroup.map_subtype_le _) with h | h
+    · refine Or.inl ((AddSubgroup.eq_bot_iff_forall _).2 fun y hy => ?_)
+      obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
+      exact (QuotientAddGroup.eq_zero_iff x).2 (h.le ((hmem x).2 hy))
+    · refine Or.inr ((AddSubgroup.eq_top_iff' _).2 fun y => ?_)
+      obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
+      exact (hmem x).1 (h.ge x.2)
+  obtain ⟨htriv, hequiv⟩ :=
+    smul_eq_self_and_nonempty_addEquiv_of_simple hG hdisc' hprim' hsimple'
+  refine ⟨fun g x hx => ?_, hequiv⟩
+  have h := htriv g ((⟨x, hx⟩ : T) : T ⧸ S.addSubgroupOf T)
+  rw [hmk, QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_addSubgroupOf] at h
+  exact h
+
+/-- **Composition series of a finite `p`-primary module over a pro-`p` group.** Let `G` be a pro-`p`
+group, that is, a compact zero-dimensional topological group whose quotients by open normal
+subgroups are `p`-groups, and let `A` be a finite discrete `G`-module (the stabilizer of every
+element is open) every element of which has `p`-power order. Then `A` has a composition series whose
+factors are all isomorphic to `ℤ/pℤ` with the trivial action: there are `n` and `G`-stable subgroups
+`0 = s₀ < s₁ < ⋯ < sₙ = A` such that, for every `i < n`, every `G`-stable subgroup `W` with
+`sᵢ ≤ W ≤ sᵢ₊₁` is `sᵢ` or `sᵢ₊₁`, the group `G` acts trivially on `sᵢ₊₁ / sᵢ`, that is,
+`g • x - x ∈ sᵢ` for all `g ∈ G` and `x ∈ sᵢ₊₁`, and `sᵢ₊₁ / sᵢ ≃+ ZMod p`. For `A = 0` this is the
+series with `n = 0`.
+
+Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
+edition, version 2.3 (May 2020), Chapter I, §6, Corollary (1.6.13), p. 71 (not read; unverified),
+for the simple modules; the composition series is derived here from it. -/
+theorem exists_compositionSeries [Finite A]
+    (hG : ∀ U : OpenNormalSubgroup G, IsPGroup p (G ⧸ (U : Subgroup G)))
+    (hdisc : ∀ a : A, IsOpen (MulAction.stabilizer G a : Set G))
+    (hprim : ∀ a : A, ∃ n : ℕ, p ^ n • a = 0) :
+    ∃ (n : ℕ) (s : Fin (n + 1) → AddSubgroup A), s 0 = ⊥ ∧ s (Fin.last n) = ⊤ ∧
+      (∀ i, ∀ g : G, ∀ x ∈ s i, g • x ∈ s i) ∧
+      ∀ i : Fin n, s i.castSucc < s i.succ ∧
+        (∀ W : AddSubgroup A, (∀ g : G, ∀ x ∈ W, g • x ∈ W) → s i.castSucc ≤ W → W ≤ s i.succ →
+          W = s i.castSucc ∨ W = s i.succ) ∧
+        (∀ g : G, ∀ x ∈ s i.succ, g • x - x ∈ s i.castSucc) ∧
+        Nonempty ((s i.succ ⧸ (s i.castSucc).addSubgroupOf (s i.succ)) ≃+ ZMod p) := by
+  -- the `G`-stable subgroups of `A`, ordered by inclusion
+  let L := {S : AddSubgroup A // ∀ g : G, ∀ x ∈ S, g • x ∈ S}
+  let b : L := ⟨⊥, fun g x hx => by simp [(AddSubgroup.mem_bot).1 hx]⟩
+  let t : L := ⟨⊤, fun _ _ _ => AddSubgroup.mem_top _⟩
+  have hbt : b ≤ t := bot_le (a := (⊤ : AddSubgroup A))
+  obtain ⟨s, h0, n, hn, hcov⟩ := exists_covBy_seq_of_wellFoundedLT_wellFoundedGT_of_le hbt
+  refine ⟨n, fun i => (s i).1, congrArg Subtype.val h0, congrArg Subtype.val hn,
+    fun i => (s i).2, fun i => ?_⟩
+  have hi := hcov i i.2
+  have hsimple (W : AddSubgroup A) (hW : ∀ g : G, ∀ x ∈ W, g • x ∈ W) (h₁ : (s i).1 ≤ W)
+      (h₂ : W ≤ (s (i + 1)).1) : W = (s i).1 ∨ W = (s (i + 1)).1 :=
+    (hi.eq_or_eq (c := ⟨W, hW⟩) h₁ h₂).imp (congrArg Subtype.val) (congrArg Subtype.val)
+  exact ⟨hi.lt, hsimple, smul_sub_mem_and_nonempty_addEquiv_of_simple_quotient hG hdisc hprim
+    (s i).2 (s (i + 1)).2 hi.lt hsimple⟩
 
 end ProPGroup
