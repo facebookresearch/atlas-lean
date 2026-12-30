@@ -17,19 +17,18 @@ $$
 
 ## Expansion
 
-The running-time statement needs the uniform-cost representation of relations and the
-binary join and projection costs of Fact 5, where the size of a relation is its arity times
-its number of tuples. Extending the bound to nullary inputs requires a size measure that
-counts those inputs.
+Check the representation assumptions against Fact 5 and Theorem 6, pp. 8–9. The direct-access implementation uses a quadratic preprocessing allowance rather than assuming linear join and projection costs. For positive input size this cost is absorbed because the cover weight is at least one. Treat empty input separately. A size measure for nullary inputs must also count those inputs.
 
 ## Depends on
 
 - [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
 - [Join plans and join-project plans](join-plans-and-join-project-plans.md)
+- [Cost conventions for full join algorithms](../../../join-processing/full-join-cost-conventions.md)
 
 ## Proof depends on
 
-- [AGM output-size bound for join queries](../../../join-processing/agm-output-size-bound-for-join-queries.md)
+- [One projection per attribute incidence in a join plan](one-projection-per-attribute-incidence.md)
+- [Direct-access evaluation of prefix joins](direct-access-evaluation-of-prefix-joins.md)
 
 ## Sources
 
