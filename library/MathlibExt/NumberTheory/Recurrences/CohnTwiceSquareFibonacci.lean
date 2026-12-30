@@ -16,11 +16,15 @@ import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 
 @[expose] public section
+
+open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
+  (lucasV_eq_two_mul_lucasU_add_one_sub)
 
 namespace MetaMathlibExt
 
@@ -53,121 +57,20 @@ takes `(hn : 0 < n)` to formalize the intended positive-natural-index form.
 repository's canonical Lucas-number sequence; no parallel `Fₙ₋₁ + Fₙ₊₁`
 encoding is used. -/
 
-private theorem lucasNumber_add_fib (n : ℕ) : lucasNumber n + Nat.fib n = 2 * Nat.fib (n + 1) := by
-  induction n using Nat.twoStepInduction with
-  | zero => decide
-  | one => decide
-  | more n ih1 ih2 =>
-      have hL : lucasNumber (n + 2) = lucasNumber (n + 1) + lucasNumber n := rfl
-      rw [hL, Nat.fib_add_two]
-      have h1 : n + 2 + 1 = (n + 1) + 2 := by omega
-      rw [h1, Nat.fib_add_two]
-      omega
-
-private theorem fib_two_mul_eq_fib_mul_lucasNumber (n : ℕ) :
-    Nat.fib (2 * n) = Nat.fib n * lucasNumber n := by
-  have h := Nat.fib_two_mul n
-  have hN1 := lucasNumber_add_fib n
-  have hL : lucasNumber n = 2 * Nat.fib (n + 1) - Nat.fib n := by omega
-  rw [hL, h]
-
-private theorem fib_succ_sq_sub_fib_mul_sub_fib_sq (n : ℕ) :
-    (Nat.fib (n + 1) : ℤ) ^ 2 - (Nat.fib n : ℤ) * (Nat.fib (n + 1) : ℤ) -
-      (Nat.fib n : ℤ) ^ 2 = (-1) ^ n := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-      have hfib : Nat.fib (n + 2) = Nat.fib n + Nat.fib (n + 1) := Nat.fib_add_two
-      have h1 : ((Nat.fib (n + 1 + 1) : ℤ)) = (Nat.fib n : ℤ) + (Nat.fib (n + 1) : ℤ) := by
-        exact_mod_cast hfib
-      rw [h1]
-      linear_combination -ih
-
--- N4
-private theorem fib_add_two_mul_add_neg_one_pow_mul (m k : ℕ) :
-    (Nat.fib (m + 2 * k) : ℤ) + (-1) ^ k * (Nat.fib m : ℤ)
-      = (Nat.fib (m + k) : ℤ) * (lucasNumber k : ℤ) := by
-  induction m using Nat.twoStepInduction with
-  | zero =>
-      have hN2 := fib_two_mul_eq_fib_mul_lucasNumber k
-      have hidx0 : 0 + 2 * k = 2 * k := by omega
-      have hidx1 : 0 + k = k := by omega
-      have hcast : ((Nat.fib (0 + 2 * k) : ℕ) : ℤ) = ((Nat.fib (2 * k) : ℕ) : ℤ) := by
-        rw [hidx0]
-      have hmk : ((Nat.fib (0 + k) : ℕ) : ℤ) = ((Nat.fib k : ℕ) : ℤ) := by
-        rw [hidx1]
-      have hthis :
-          ((Nat.fib (2 * k) : ℕ) : ℤ)
-            = ((Nat.fib k : ℕ) : ℤ) * ((lucasNumber k : ℕ) : ℤ) := by
-        exact_mod_cast hN2
-      simp only [Nat.fib_zero, Nat.cast_zero, mul_zero, add_zero]
-      rw [hcast, hmk]
-      exact hthis
-  | one =>
-      have hfib := Nat.fib_two_mul_add_one k
-      have hN1 := lucasNumber_add_fib k
-      have hN1z : (lucasNumber k : ℤ) = 2 * (Nat.fib (k + 1) : ℤ) - (Nat.fib k : ℤ) := by
-        have h2 : ((lucasNumber k : ℤ) + (Nat.fib k : ℤ) = 2 * (Nat.fib (k + 1) : ℤ)) := by
-          exact_mod_cast hN1
-        linarith
-      have hCass := fib_succ_sq_sub_fib_mul_sub_fib_sq k
-      have idx1 : 1 + 2 * k = 2 * k + 1 := by omega
-      have idx2 : 1 + k = k + 1 := by omega
-      have hcast : ((Nat.fib (1 + 2 * k) : ℕ) : ℤ) = ((Nat.fib (2 * k + 1) : ℕ) : ℤ) := by
-        rw [idx1]
-      have hmk : ((Nat.fib (1 + k) : ℕ) : ℤ) = ((Nat.fib (k + 1) : ℕ) : ℤ) := by
-        rw [idx2]
-      rw [hcast, hfib]
-      push_cast
-      rw [hmk, hN1z]
-      have hF1 : ((Nat.fib 1 : ℕ) : ℤ) = 1 := by decide
-      rw [hF1, mul_one]
-      linear_combination -hCass
-  | more m ih1 ih2 =>
-      have e1 : m + 2 + 2 * k = (m + 2 * k) + 2 := by omega
-      have e3 : m + 2 + k = (m + k) + 2 := by omega
-      have e5 : (m + 2 * k) + 1 = m + 1 + 2 * k := by omega
-      have e6 : (m + k) + 1 = m + 1 + k := by omega
-      have e7 : m + 2 = m + 1 + 1 := by omega
-      have f1 : Nat.fib (m + 2 + 2 * k) = Nat.fib (m + 2 * k) + Nat.fib (m + 1 + 2 * k) := by
-        conv_lhs => rw [e1]
-        rw [Nat.fib_add_two, e5]
-      have f2 : Nat.fib (m + 2 + k) = Nat.fib (m + k) + Nat.fib (m + 1 + k) := by
-        conv_lhs => rw [e3]
-        rw [Nat.fib_add_two, e6]
-      have f3 : Nat.fib (m + 2) = Nat.fib m + Nat.fib (m + 1) := Nat.fib_add_two
-      have g1 : ((Nat.fib (m + 2 + 2 * k) : ℕ) : ℤ)
-          = (Nat.fib (m + 2 * k) : ℤ) + (Nat.fib (m + 1 + 2 * k) : ℤ) := by exact_mod_cast f1
-      have g2 : ((Nat.fib (m + 2 + k) : ℕ) : ℤ)
-          = (Nat.fib (m + k) : ℤ) + (Nat.fib (m + 1 + k) : ℤ) := by exact_mod_cast f2
-      have g3 : ((Nat.fib (m + 2) : ℕ) : ℤ) =
-          (Nat.fib m : ℤ) + (Nat.fib (m + 1) : ℤ) := by
-        exact_mod_cast f3
-      rw [g1, g2, g3]
-      linear_combination ih1 + ih2
-
 -- N5
 private theorem lucasNumber_dvd_fib_add_two_mul_mul_sub (k : ℕ) (hk : Even k) (m j : ℕ) :
     ((lucasNumber k : ℕ) : ℤ) ∣ (Nat.fib (m + 2 * k * j) : ℤ) - (-1) ^ j * (Nat.fib m : ℤ) := by
-  have hk1 : ((-1 : ℤ)) ^ k = 1 := hk.neg_one_pow
   induction j with
   | zero => simp
   | succ j ih =>
-      have hN4 := fib_add_two_mul_add_neg_one_pow_mul (m + 2 * k * j) k
-      have eA : (m + 2 * k * j) + 2 * k = m + 2 * k * (j + 1) := by ring
-      have eB : (m + 2 * k * j) + k = m + 2 * k * j + k := by ring
-      rw [eA, hk1, one_mul] at hN4
-      have hpow : ((-1 : ℤ)) ^ (j + 1) = -((-1) ^ j) := by ring
-      have hmem : ((lucasNumber k : ℕ) : ℤ) ∣
-          ((Nat.fib (m + 2 * k * j + k) : ℤ) * (lucasNumber k : ℤ)) :=
-        dvd_mul_left _ _
-      have key : (Nat.fib (m + 2 * k * (j + 1)) : ℤ) - (-1) ^ (j + 1) * (Nat.fib m : ℤ)
-          = ((Nat.fib (m + 2 * k * j + k) : ℤ) * (lucasNumber k : ℤ))
-          - ((Nat.fib (m + 2 * k * j) : ℤ) - (-1) ^ j * (Nat.fib m : ℤ)) := by
-        rw [hpow]
-        linear_combination hN4
-      rw [key]
-      exact dvd_sub hmem ih
+      have h := (subsequence_secondOrderRecurrence fibonacciLucasParams
+        (lucasU fibonacciLucasParams) (lucasU_add_two _) k (m + 2 * k * j)).1 0
+      simp only [lucasU_fibonacciLucasParams, lucasV_fibonacciLucasParams, mul_zero, zero_add,
+        show fibonacciLucasParams.q ^ k = 1 from hk.neg_one_pow] at h
+      rw [show k * 2 + (m + 2 * k * j) = m + 2 * k * (j + 1) by ring] at h
+      convert dvd_sub (dvd_mul_right (lucasNumber k : ℤ)
+        (Nat.fib (k * 1 + (m + 2 * k * j)))) ih using 1
+      linear_combination h
 
 -- N6
 private theorem lucasNumber_mod_four_of_even_of_not_three_dvd (k : ℕ) (hk : Even k) (h3 : ¬ 3 ∣ k) :
@@ -326,7 +229,11 @@ private theorem fib_odd_ne_two_mul_sq (n x : ℕ) (hodd : Odd n) (hn3 : n ≠ 3)
 -- N12
 private theorem nat_gcd_fib_lucasNumber_dvd_two (m : ℕ) :
     Nat.gcd (Nat.fib m) (lucasNumber m) ∣ 2 := by
-  have hN1 := lucasNumber_add_fib m
+  have hN1 : lucasNumber m + Nat.fib m = 2 * Nat.fib (m + 1) := by
+    have h := lucasV_eq_two_mul_lucasU_add_one_sub fibonacciLucasParams m
+    rw [lucasV_fibonacciLucasParams, lucasU_fibonacciLucasParams, lucasU_fibonacciLucasParams,
+      show fibonacciLucasParams.p = 1 from rfl] at h
+    omega
   have hgl : Nat.gcd (Nat.fib m) (lucasNumber m) ∣ Nat.fib m := Nat.gcd_dvd_left _ _
   have hgr : Nat.gcd (Nat.fib m) (lucasNumber m) ∣ lucasNumber m := Nat.gcd_dvd_right _ _
   have hsum : Nat.gcd (Nat.fib m) (lucasNumber m) ∣ 2 * Nat.fib (m + 1) := by
@@ -382,7 +289,10 @@ private theorem eq_gcd_mul_sq_of_mul_eq_sq (a b y : ℕ) (h : a * b = y ^ 2) :
 -- N14
 private theorem fib_two_mul_eq_two_mul_sq (m x : ℕ) (hm : 0 < m)
     (h : Nat.fib (2 * m) = 2 * x ^ 2) : m = 3 := by
-  have hN2 := fib_two_mul_eq_fib_mul_lucasNumber m
+  have hN2 : Nat.fib (2 * m) = Nat.fib m * lucasNumber m := by
+    have h := lucasU_two_mul_eq_lucasU_mul_lucasV fibonacciLucasParams m
+    simp only [lucasU_fibonacciLucasParams, lucasV_fibonacciLucasParams] at h
+    exact_mod_cast h
   have hmul : (2 * Nat.fib m) * lucasNumber m = (2 * x) ^ 2 := by
     have : Nat.fib m * lucasNumber m = 2 * x ^ 2 := by rw [← hN2]; exact h
     ring_nf
