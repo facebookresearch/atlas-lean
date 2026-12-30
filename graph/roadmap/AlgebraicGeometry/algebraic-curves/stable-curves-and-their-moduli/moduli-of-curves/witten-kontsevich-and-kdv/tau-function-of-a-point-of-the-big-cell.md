@@ -29,11 +29,11 @@ complex coefficients. As $\Lambda$ is the polynomial ring in the power sums $p_1
 
 ## Proof depends on
 
-None.
+- [Power sums freely generate the complex symmetric functions](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/power-sums-generate-the-symmetric-functions.md), applied in each degree of the completion with $p_i$ of weight $i$.
 
 ## Expansion
 
-A good expansion links a page for the fact that the power sums generate the symmetric functions over the complex numbers, and adds the Hirota bilinear equations for $\tau_W$ and the action of the operators of multiplication by powers of $z$.
+Check the correspondence with the big cell against the cited source. State the Hirota bilinear equations for $\tau_W$ and describe the action of multiplication by powers of $z$.
 
 ## Sources
 

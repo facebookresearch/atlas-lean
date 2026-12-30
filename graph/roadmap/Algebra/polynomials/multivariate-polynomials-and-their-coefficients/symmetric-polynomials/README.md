@@ -18,6 +18,7 @@ with quantities that do not depend on the chosen order of the roots.
 - [Viète’s formulas for a product of linear factors](vieta.md)
 - [Power-sum polynomials](power-sums.md)
 - [Newton’s identities for elementary polynomials and power sums](newton-identities.md)
+- [Power sums freely generate the complex symmetric functions](power-sums-generate-the-symmetric-functions.md)
 - [The discriminant as a symmetric function of the roots](discriminant.md)
 
 ## Related statements
