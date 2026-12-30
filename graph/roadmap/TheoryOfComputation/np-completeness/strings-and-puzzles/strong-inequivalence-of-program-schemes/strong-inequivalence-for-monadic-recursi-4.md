@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES belongs to NP](strong-inequivalence-for-monadic-recursi-4-2.md), and [SAT reduces to STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES](sat-dec-poly-many-one-red-strong-inequiv.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES decision problem](strong-inequivalence-for-monadic-recursi-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES belongs to NP](strong-inequivalence-for-monadic-recursi-4-2.md)
-- [SAT reduces to STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES](sat-dec-poly-many-one-red-strong-inequiv.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO17] STRONG INEQUIVALENCE FOR MONADIC RECURSION SCHEMES, p. 277 (reference [Constable, Hunt, and Sahni, 1974]; transformation from STRONG INEQUIVALENCE OF IANOV SCHEMES).
