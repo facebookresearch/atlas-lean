@@ -30,8 +30,8 @@ This combines Mathlib's `Subgroup.sup_normal` (the join $H \sqcup N$ of two norm
 normal) and `Subgroup.mul_normal` (its elements are exactly the products $hn$), with
 $K = H \sqcup N$.
 
-Source: as stated on the repository page [Normality of the product of two normal
-subgroups](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/GroupTheory/group-basics/cosets-index-and-normality/normality-of-the-product-of-normal-subgroups.md),
+Source: as stated on the repository page `normality-of-the-product-of-normal-subgroups.md` under
+`graph/roadmap/GroupTheory/group-basics/cosets-index-and-normality`,
 which credits J. S. Milne, *Group Theory*, version 4.01 (2025) (Chapter 1, Proposition 1.37,
 second assertion and proof, pp. 19–20) (not read; unverified). -/
 public theorem exists_normal_coe_eq_mul {G : Type*} [Group G] (H N : Subgroup G) [hH : H.Normal]

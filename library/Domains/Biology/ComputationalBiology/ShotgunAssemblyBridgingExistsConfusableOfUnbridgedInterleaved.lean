@@ -46,7 +46,10 @@ $t' + L \le |s'|$ for every $t'$ in $T'$, at which the reads of $s'$ are exactly
 at the positions of $T$, in the same order. The read length $L$ is arbitrary, and $A$ may be
 empty.
 
-Source: Derived here; it generalises the result of the [Unbridged interleaved repeats leave the observed reads unchanged (Theorem 1)](https://github.com/facebookresearch/atlas-lean/blob/adf12ef2541ec281ab7806fdd644fb442d57c3ba/graph/roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/exists-confusable-of-unbridged-interleav.md)
+Source: Derived here; it generalises the result on the repository page
+`exists-confusable-of-unbridged-interleav.md` in the folder
+`bidirected-de-bruijn-graph-construction` under
+`graph/roadmap/Biology/bioinformatics/sequencing-and-genome-assembly`
 by allowing any read length $L$ and an empty word $A$. -/
 public theorem exists_confusable_of_unbridged_interleaved_of_ne_nil {α : Type*} {s A B : List α}
     {L t₁ t₂ t₃ t₄ : ℕ} (T : List ℕ) (hT : ∀ t ∈ T, t + L ≤ s.length)

@@ -123,7 +123,9 @@ When $N = 0$, $s$, $q$ and $A$ vanish; when $R_n = 0$ the panel has no rows, so 
 None of $N > 0$, $M > 0$, $V > 0$ and $R_n > 0$, no intercept column in $C$ or
 $C_{\mathrm{val}}$, no model for $Y$ and no bound $0 \le \pi \le 1$ is needed.
 
-Source: Derived here from the repository page [Transfer Learning Update](https://github.com/facebookresearch/atlas-lean/blob/f1298ca5179986123bb3caa7a376fb2369518357/graph/roadmap/Biology/statistical-genetics/polygenic-scores/genomic-prediction-from-summary-statistics/transfer-learning-update.md), which credits
+Source: Derived here from the repository page `transfer-learning-update.md` in the folder
+`genomic-prediction-from-summary-statistics` under
+`graph/roadmap/Biology/statistical-genetics/polygenic-scores`, which credits
 [Z. Zhao et al., *The construction of cross-population polygenic risk scores using transfer
 learning* (Material and methods: "Polygenic risk score construction using single-ancestry GWAS
 summary statistics", "Transfer learning (TL-PRS) using single-ancestry GWAS summary statistics",

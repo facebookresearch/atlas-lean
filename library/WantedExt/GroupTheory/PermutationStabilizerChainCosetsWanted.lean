@@ -45,8 +45,8 @@ by function application, so $a(\alpha)$ is the image of $\alpha$ under $a$, and 
 as functions. Under the statement's right action $\alpha^{gh} = (\alpha^g)^h$, its right coset
 $Hg$ is the left coset $gH$ here, an element of `Equiv.Perm (Fin n) ⧸ H`.
 
-Source: as stated on the repository page [A stabilizer-chain lower bound on the number of cosets
-met by a product set](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/GroupTheory/finite-simple-groups/babai-diameter-conjecture/permutation-stabilizer-chain-coset-count.md),
+Source: as stated on the repository page `permutation-stabilizer-chain-coset-count.md` under
+`graph/roadmap/GroupTheory/finite-simple-groups/babai-diameter-conjecture`,
 which credits [H. A. Helfgott and Á. Seress, *On the diameter of permutation groups* (Section
 3.5, Lemma 3.17)][helfgottSeress2014diameter] (not read; unverified). -/
 public theorem_wanted prod_le_ncard_cosets_pow {n m : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
