@@ -6,4 +6,6 @@ Lin and Barceló state the three clauses of that theorem together for their clas
 
 - [Intersection nonemptiness of finite automata is PSPACE-complete](intersection-nonemptiness-of-finite-automata-is-pspace-complete.md)
 - [Acyclic transducer conjunctions as one alternating transducer](acyclic-conjunctions-as-one-alternating-transducer.md)
+- [String constraint atoms as finite automata on interleavings](atoms-as-automata-on-interleavings.md)
+- [A common interleaving along a forest](common-interleaving-along-a-forest.md)
 - [Synchronizing the transducers of an acyclic conjunction](synchronizing-the-transducers-of-an-acyclic-conjunction.md)

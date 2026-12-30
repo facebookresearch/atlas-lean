@@ -6,19 +6,22 @@ There is a polynomial-time algorithm that turns every acyclic conjunction $\varp
 
 - [Rational relations and transducers](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
 - [String constraints with concatenation and transducers](../string-constraints-with-concatenation-and-transducers.md)
+- [Alternating automata on finite words](../../../omega-automata-and-games/alternating-automata/alternating-automata-on-finite-words.md)
 
 ## Proof depends on
 
-None.
+The proof uses only tuples in which exactly one track has a letter and all others have $\varepsilon$, so that the alphabet has polynomial size. If there are no variables or no letters, the alphabet consists of the one tuple with $\varepsilon$ in every track.
+
+- [String constraint atoms as finite automata on interleavings](atoms-as-automata-on-interleavings.md), for one automaton for each atom
+- [A common interleaving along a forest](common-interleaving-along-a-forest.md), for a word that all these automata accept, from a solution of $\varphi$
+- [An alternating automaton for the intersection of nondeterministic automata](../../../omega-automata-and-games/alternating-automata/intersection-of-nondeterministic-automata.md)
 
 ## Expansion
 
-A good expansion starts by checking the statement against Theorem 5.3 and Corollary 5.4 of the paper cited below, with its Definition 3.1 of acyclic formulae and the way it counts the size of the input. It then gives pages to the steps of the construction in Section 5.1:
-
-- the translation of one atom into an alternating transducer (Lemma 4.3);
-- the alignment of the tracks of two conjuncts on the one variable that they share, with self-loops on $\varepsilon$ symbols that are distinct for the two conjuncts;
-- the intersection of the aligned transducers, and the order in which a forest of atoms is combined.
+The steps of the proof have pages of their own. It remains to compare the statement with Theorem 5.3 and Corollary 5.4 of the paper cited below, with its Definition 3.1 of acyclic formulae and the way it counts the size of the input, and the proof with the construction in its Section 5.1, which aligns the tracks of two conjuncts on their shared variable by self-loops on $\varepsilon$ symbols.
 
 ## Sources
 
 - L. Holík, P. Janků, A. W. Lin, P. Rümmer and T. Vojnar, "String constraints with concatenation and transducers solved efficiently", Proceedings of the ACM on Programming Languages 2 (POPL), Article 4, 2018, doi:[10.1145/3158092](https://doi.org/10.1145/3158092); technical report arXiv:2010.15975v1, <https://arxiv.org/abs/2010.15975v1>: Definition 3.1, Lemma 4.3, Section 5.1 (Example 5.2), Theorem 5.3 and Corollary 5.4 (not read; unverified).
+
+The proof by interleavings is derived here.
