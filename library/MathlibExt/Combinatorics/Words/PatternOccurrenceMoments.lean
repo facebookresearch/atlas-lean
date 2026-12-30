@@ -614,42 +614,17 @@ public theorem variance_occurrences_bernoulli {V : Type*} [Fintype V] [Decidable
       (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, cov i j) =
         (∑ i ∈ Finset.range N, cov i i) +
           2 * ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i < j then cov i j else 0 := by
-    have htri : ∀ i j,
-        cov i j =
-          (if i = j then cov i j else 0) +
-          (if i < j then cov i j else 0) +
-          (if j < i then cov i j else 0) := by
-      intro i j
-      rcases lt_trichotomy i j with hlt | rfl | hgt
-      · have hne : i ≠ j := ne_of_lt hlt
-        have hnot : ¬ j < i := not_lt_of_gt hlt
-        simp [hlt, hne, hnot]
-      · simp
-      · have hne : i ≠ j := ne_of_gt hgt
-        have hnot : ¬ i < j := not_lt_of_gt hgt
-        simp [hgt, hne, hnot]
-    calc
-      (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, cov i j)
-          = (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i = j then cov i j else 0) +
-            (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i < j then cov i j else 0) +
-            (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if j < i then cov i j else 0) := by
-            simp_rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => htri i j
-      _ = (∑ i ∈ Finset.range N, cov i i) +
-            2 * ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i < j then cov i j else 0 := by
-            have hdiag :
-                (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i = j then cov i j else 0) =
-                  ∑ i ∈ Finset.range N, cov i i := by
-              refine Finset.sum_congr rfl fun i hi => ?_
-              simp [Finset.sum_ite_eq, hi]
-            have hlower :
-                (∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if j < i then cov i j else 0) =
-                  ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i < j then cov i j else 0 := by
-              rw [Finset.sum_comm]
-              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-              rw [hcov_comm]
-            rw [hdiag, hlower]
-            ring
+    rw [two_mul]
+    conv_rhs => rhs; rhs; rw [Finset.sum_comm]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [← Finset.sum_ite_eq_of_mem _ i (cov i) hi, ← Finset.sum_add_distrib,
+      ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rcases lt_trichotomy i j with h | rfl | h
+    · simp [h, h.ne, h.not_gt]
+    · simp
+    · simp [h, h.ne', h.not_gt, hcov_comm j i]
   have hdiag_val : (∑ i ∈ Finset.range N, cov i i) = (N : ℝ) * (p - p ^ 2) := by
     have h1 : ∀ i ∈ Finset.range N, cov i i = p - p ^ 2 := by
       intro i hi
@@ -754,47 +729,17 @@ public theorem variance_occurrences_bernoulli {V : Type*} [Fintype V] [Decidable
         (∑ d ∈ Finset.Ico 1 m,
             ((N : ℝ) - (d : ℝ)) * (if m - d ∈ autocorrSet H then tailProb q H (m - d) else 0)) =
           (N : ℝ) * (autocorrAt1 q H - 1) - autocorrDerivAt1 q H := by
-      have hbij :
-          (∑ d ∈ Finset.Ico 1 m,
-              ((N : ℝ) - (d : ℝ)) * (if m - d ∈ autocorrSet H then tailProb q H (m - d) else 0)) =
-            ∑ k ∈ Finset.Ico 1 m,
-              ((N : ℝ) - ((m - k : ℕ) : ℝ)) *
-                (if k ∈ autocorrSet H then tailProb q H k else 0) := by
-        refine Finset.sum_bij (fun d _ => m - d) ?_ ?_ ?_ ?_
-        · intro d hd
-          rw [Finset.mem_Ico] at hd ⊢
-          omega
-        · intro d₁ hd₁ d₂ hd₂ heq
-          rw [Finset.mem_Ico] at hd₁ hd₂
-          omega
-        · intro k hk
-          rw [Finset.mem_Ico] at hk
-          refine ⟨m - k, ?_, by omega⟩
-          rw [Finset.mem_Ico]
-          omega
-        · intro d hd
-          rw [Finset.mem_Ico] at hd
-          have hsub : m - (m - d) = d := by omega
-          rw [hsub]
-      rw [hbij]
-      have hlin :
-          (∑ k ∈ Finset.Ico 1 m,
-              ((N : ℝ) - ((m - k : ℕ) : ℝ)) *
-                (if k ∈ autocorrSet H then tailProb q H k else 0)) =
-            (N : ℝ) * (∑ k ∈ Finset.Ico 1 m, if k ∈ autocorrSet H then tailProb q H k else 0) -
-              ∑ k ∈ Finset.Ico 1 m,
-                if k ∈ autocorrSet H then ((m - k : ℕ) : ℝ) * tailProb q H k else 0 := by
-        have hsub : ∀ k ∈ Finset.Ico 1 m,
-            ((N : ℝ) - ((m - k : ℕ) : ℝ)) *
-              (if k ∈ autocorrSet H then tailProb q H k else 0) =
-            (N : ℝ) * (if k ∈ autocorrSet H then tailProb q H k else 0) -
-              (if k ∈ autocorrSet H then ((m - k : ℕ) : ℝ) * tailProb q H k else 0) := by
-          intro k _
-          split_ifs <;> ring
-        rw [Finset.sum_congr rfl hsub, Finset.sum_sub_distrib, ← Finset.mul_sum]
-      rw [hlin]
-      rw [sum_Ico_autocorrSet hm H (tailProb q H),
-        sum_Ico_autocorrSet hm H (fun k => ((m - k : ℕ) : ℝ) * tailProb q H k)]
+      have hreflect := Finset.sum_Ico_reflect
+        (fun k => ((N : ℝ) - ((m - k : ℕ) : ℝ)) *
+          (if k ∈ autocorrSet H then tailProb q H k else 0)) 1 (Nat.le_succ m)
+      rw [Nat.add_sub_cancel_left, Nat.add_sub_cancel] at hreflect
+      refine Eq.trans ?_ (hreflect.trans ?_)
+      · refine Finset.sum_congr rfl fun d hd => ?_
+        rw [Nat.sub_sub_self (Finset.mem_Ico.mp hd).2.le]
+      simp_rw [sub_mul]
+      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sum_Ico_autocorrSet hm H (tailProb q H)]
+      simp_rw [mul_ite, mul_zero]
+      rw [sum_Ico_autocorrSet hm H (fun k => ((m - k : ℕ) : ℝ) * tailProb q H k)]
       simp [tailProb_self, autocorrAt1, autocorrDerivAt1]
     have hsum_Nd :
         2 * (∑ d ∈ Finset.Ico 1 m, ((N : ℝ) - (d : ℝ))) =
