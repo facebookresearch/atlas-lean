@@ -259,19 +259,12 @@ section specs
 variable {S}
 variable {n : ℕ} {x : X _⦋n + 1⦌} {u v : X _⦋1⦌}
 
-private lemma IsCan.δ_zero_mid (hx : S.IsCan x) (h : X.δ 0 v = initVertex x) :
-    X.δ 0 (S.mid v x) = initVertex x := by
+private lemma IsCan.mid_spec (hx : S.IsCan x) (h : X.δ 0 v = initVertex x) :
+    X.δ 0 (S.mid v x) = initVertex x ∧ S.can (H.pre v x) = H.pre (S.mid v x) x := by
   have := S.can_pre x v h
   rw [show S.can x = x from hx] at this
   rw [mid, dite_eq_left this]
-  exact this.choose_spec.1
-
-private lemma IsCan.can_pre_eq (hx : S.IsCan x) (h : X.δ 0 v = initVertex x) :
-    S.can (H.pre v x) = H.pre (S.mid v x) x := by
-  have := S.can_pre x v h
-  rw [show S.can x = x from hx] at this
-  rw [mid, dite_eq_left this]
-  exact this.choose_spec.2
+  exact this.choose_spec
 
 lemma IsCan.δ_zero_path (hx : S.IsCan x) : X.δ 0 (S.path x) = initVertex x := by
   have := S.exists_path x
@@ -355,33 +348,60 @@ lemma status_nonstrict {z : X _⦋n + 1⦌} (hz : ¬ H.Strict z) (hd : z ∉ X.d
 
 lemma δ_zero_id (x : X _⦋0⦌) : X.δ 0 (X.σ 0 x) = x := δ_comp_σ_self_apply (S := X) (0 : Fin 1) _
 
+/- The status of a simplex `z` of positive dimension which is not strict, in the three possible
+cases: `z` is degenerate, or nondegenerate and canonical, or nondegenerate and not canonical. -/
+private lemma nonstrict_cases {z : X _⦋n + 1⦌} (hz : ¬ H.Strict z) :
+    S.status (n + 1) z = .deg ∨
+      (z ∉ X.degenerate _ ∧ S.can z = z ∧ S.status (n + 1) z = .s0 n z) ∨
+      (z ∉ X.degenerate _ ∧ S.can z ≠ z ∧
+        S.status (n + 1) z = .two n (H.cons (S.res z) (S.can z)) 1) := by
+  by_cases hd : z ∈ X.degenerate _
+  · exact .inl (by rw [status, ite_eq_right hz, ite_eq_left hd])
+  by_cases hc : S.can z = z
+  · exact .inr (.inl ⟨hd, hc, (S.status_nonstrict hz hd).1 hc⟩)
+  · exact .inr (.inr ⟨hd, hc, (S.status_nonstrict hz hd).2 hc⟩)
+
+private lemma strict_of_status_one {z : X _⦋n + 1⦌} {i : ℕ} (h : S.status (n + 1) z = .one i) :
+    H.Strict z := by
+  by_contra hz
+  obtain e | ⟨-, -, e⟩ | ⟨-, -, e⟩ := S.nonstrict_cases hz <;> rw [e] at h <;> cases h
+
+private lemma s0_cases {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌}
+    (h : S.status (n + 1) z = .s0 k x) :
+    (¬ H.Strict z ∧ z ∉ X.degenerate _ ∧ S.IsCan z ∧
+      (Status.s0 k x : Status X (n + 1)) = .s0 n z) ∨
+      ∃ (v : X _⦋1⦌) (z' : X _⦋n⦌) (x' : X _⦋k + 1⦌), X.δ 0 v = initVertex z' ∧
+        z = H.cons v z' ∧ S.status n z' = .s0 k x' ∧ x = H.pre v x' ∧ x ≠ x' ∧
+        S.IsCan x ∧ ¬ H.Strict x := by
+  by_cases hz : H.Strict z
+  · right
+    obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
+    rw [S.status_cons v z hv] at h
+    cases hb : S.status n z with
+    | base | deg | one i | two k y i =>
+      rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
+    | s0 k' x' =>
+      rw [hb] at h; simp only [step] at h
+      split_ifs at h with a b c d
+      cases h
+      exact ⟨v, z, x', hv, rfl, hb, rfl, a, b, c⟩
+  · left
+    obtain e | ⟨hd, hc, e⟩ | ⟨-, -, e⟩ := S.nonstrict_cases hz <;> rw [e] at h
+    · cases h
+    · exact ⟨hz, hd, hc, h.symm⟩
+    · cases h
+
 lemma s0_inv {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status n z = .s0 k x) :
     S.IsCan x ∧ ¬ H.Strict x ∧ initVertex z = initVertex x ∧ k < n := by
   induction n generalizing k with
   | zero => simp [status] at h
   | succ n ih =>
-    by_cases hz : H.Strict z
-    · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-      rw [S.status_cons v z hv] at h
-      cases hb : S.status n z with
-      | base | deg | one i | two k y i =>
-        rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-      | s0 k' x' =>
-        rw [hb] at h; simp only [step] at h
-        obtain ⟨h₁, h₂, h₃, h₄⟩ := ih hb
-        split_ifs at h with a b c d
-        obtain ⟨rfl, hx⟩ := Status.s0.inj h
-        obtain rfl := eq_of_heq hx
-        refine ⟨b, c, ?_, h₄.trans (Nat.lt_succ_self _)⟩
-        rw [H.initVertex_cons _ _ hv, H.initVertex_pre _ _ (hv.trans h₃)]
-    · by_cases hd : z ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can z = z
-      · rw [(S.status_nonstrict hz hd).1 hc] at h
-        obtain ⟨rfl, hx⟩ := Status.s0.inj h
-        obtain rfl := eq_of_heq hx
-        exact ⟨hc, hz, rfl, Nat.lt_succ_self _⟩
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
+    obtain ⟨hz, -, hc, he⟩ | ⟨v, z, x, hv, rfl, hb, rfl, -, hc, hs⟩ := S.s0_cases h
+    · cases he
+      exact ⟨hc, hz, rfl, Nat.lt_succ_self _⟩
+    · obtain ⟨-, -, h₃, h₄⟩ := ih hb
+      refine ⟨hc, hs, ?_, h₄.trans (Nat.lt_succ_self _)⟩
+      rw [H.initVertex_cons _ _ hv, H.initVertex_pre _ _ (hv.trans h₃)]
 
 lemma two_inv {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n z = .two k y i) :
     k < n ∧ 1 ≤ i := by
@@ -402,12 +422,8 @@ lemma two_inv {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n 
         rw [hb] at h; simp only [step] at h; split_ifs at h
         cases h
         exact ⟨(S.s0_inv hb).2.2.2.trans (Nat.lt_succ_self _), le_rfl⟩
-    · by_cases hd : z ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can z = z
-      · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
-        exact ⟨Nat.lt_succ_self _, le_rfl⟩
+    · obtain e | ⟨-, -, e⟩ | ⟨-, -, e⟩ := S.nonstrict_cases hz <;> rw [e] at h <;> cases h
+      exact ⟨Nat.lt_succ_self _, le_rfl⟩
 
 lemma status_of_mem_degenerate {z : X _⦋n⦌} (hz : z ∈ X.degenerate _) :
     S.status n z = .deg ∨ S.status n z = .base := by
@@ -516,32 +532,6 @@ lemma status_path {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status 
   rw [ite_eq_right (fun e => h₂ (by rw [e] at hs; exact hs)), ite_eq_left, ite_eq_left hs]
   rw [S.can_strict _ hs, H.δ_zero_pre _ _ hv, h']
 
-private lemma s0_cases {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌}
-    (h : S.status (n + 1) z = .s0 k x) :
-    (¬ H.Strict z ∧ z ∉ X.degenerate _ ∧ (Status.s0 k x : Status X (n + 1)) = .s0 n z) ∨
-      ∃ (v : X _⦋1⦌) (z' : X _⦋n⦌) (x' : X _⦋k + 1⦌), X.δ 0 v = initVertex z' ∧
-        z = H.cons v z' ∧ S.status n z' = .s0 k x' ∧ x = H.pre v x' ∧ x ≠ x' := by
-  by_cases hz : H.Strict z
-  · right
-    obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-    rw [S.status_cons v z hv] at h
-    cases hb : S.status n z with
-    | base | deg | one i | two k y i =>
-      rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-    | s0 k' x' =>
-      rw [hb] at h; simp only [step] at h
-      split_ifs at h with a b c d
-      obtain ⟨rfl, hx⟩ := Status.s0.inj h
-      obtain rfl := eq_of_heq hx
-      exact ⟨v, z, x', hv, rfl, hb, rfl, a⟩
-  · left
-    by_cases hd : z ∈ X.degenerate _
-    · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-    by_cases hc : S.can z = z
-    · rw [(S.status_nonstrict hz hd).1 hc] at h
-      exact ⟨hz, hd, h.symm⟩
-    · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
-
 private lemma status_s0_cons {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status n z = .s0 k x)
     {v : X _⦋1⦌} (hv : X.δ 0 v = initVertex x) (hc : S.IsCan (H.pre v x))
     (hs : ¬ H.Strict (H.pre v x)) (hne : H.pre v x ≠ x) :
@@ -568,18 +558,16 @@ private lemma s0_face {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S
     have := (S.s0_inv h).2.2.2
     trivial
   | succ n ih =>
-    obtain ⟨hz, hd, he⟩ | ⟨w, z, x₁, hw, rfl, hz, rfl, hne⟩ := S.s0_cases h
-    · obtain ⟨rfl, hx⟩ := Status.s0.inj he
+    obtain ⟨-, -, -, he⟩ | ⟨w, z, x₁, hw, rfl, hz, rfl, hne, h₁, h₂⟩ := S.s0_cases h
+    · cases he
       exact .inr (S.small_status _ _)
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv h
     obtain ⟨k₁, k₂, k₃, k₄⟩ := S.s0_inv hz
     have hw' := hw.trans k₃
     obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
     · change S.status _ (X.δ 1 _) = _ ∨ Small (S.status _ (X.δ 1 _)) _ _
       rw [H.δ_one_cons _ _ hw]
-      obtain ⟨hz', hd', he⟩ | ⟨w₁, z₂, x₂, hw₁, rfl, hz₂, rfl, hne₂⟩ := S.s0_cases hz
-      · obtain ⟨rfl, hx⟩ := Status.s0.inj he
-        obtain rfl := eq_of_heq hx
+      obtain ⟨-, hd', -, he⟩ | ⟨w₁, z₂, x₂, hw₁, rfl, hz₂, rfl, -⟩ := S.s0_cases hz
+      · cases he
         right
         exact S.small_of_mem_degenerate
           (S.mem_degenerate_of_can k₁ k₂ hd' h₁ (H.δ_zero_pre _ _ hw) hne) _ _
@@ -601,10 +589,9 @@ private lemma s0_face {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S
       · right; simpa using S.small_cons w _ hwj hj
 
 private lemma status_one_of {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status n z = .s0 k x)
-    {v : X _⦋1⦌} (hv : X.δ 0 v = initVertex x) (hc : S.can (H.pre v x) = x) (hne : H.pre v x ≠ x) :
+    {v : X _⦋1⦌} (hv : X.δ 0 v = initVertex z) (hc : S.can (H.pre v x) = x) (hne : H.pre v x ≠ x) :
     S.status (n + 1) (H.cons v z) = .one 1 := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv h
-  rw [S.status_cons v z (hv.trans h₃.symm), h]
+  rw [S.status_cons v z hv, h]
   simp only [step]
   rw [ite_eq_right hne, ite_eq_right (fun e => hne (e.symm.trans hc)), ite_eq_left hc]
 
@@ -628,9 +615,8 @@ lemma path_face {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.statu
   obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
   · change Small (S.status _ (X.δ 1 _)) _ _
     rw [H.δ_one_cons _ _ hp]
-    obtain ⟨hz, hd, he⟩ | ⟨w, z, x₁, hw, rfl, hz, rfl, hne⟩ := S.s0_cases h
-    · obtain ⟨rfl, hx⟩ := Status.s0.inj he
-      obtain rfl := eq_of_heq hx
+    obtain ⟨-, -, -, he⟩ | ⟨w, z, x₁, hw, rfl, hz, rfl, -⟩ := S.s0_cases h
+    · cases he
       rw [h₁.pre_path]
       exact S.small_of_mem_degenerate (X.σ_mem_degenerate _ _) _ _
     · obtain ⟨k₁, k₂, k₃, k₄⟩ := S.s0_inv hz
@@ -647,27 +633,75 @@ lemma path_face {z : X _⦋n + 1⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.statu
 
 private lemma status_mid {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status n z = .s0 k x)
     {v : X _⦋1⦌} (hv : X.δ 0 v = initVertex x) (hne : S.can (H.pre v x) ≠ x) :
-    (H.Strict (S.can (H.pre v x)) ∧ S.status (n + 1) (H.cons (S.mid v x) z) = .one 0) ∨
-    (¬ H.Strict (S.can (H.pre v x)) ∧
-      S.status (n + 1) (H.cons (S.mid v x) z) = .s0 k (S.can (H.pre v x))) := by
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv h
+    S.mid v x = S.path x ∨
+      S.status (n + 1) (H.cons (S.mid v x) z) = .s0 k (S.can (H.pre v x)) := by
+  have h₁ := (S.s0_inv h).1
+  obtain ⟨hm, e⟩ := h₁.mid_spec hv
   by_cases hs : H.Strict (S.can (H.pre v x))
-  · refine .inl ⟨hs, S.status_path h (h₁.δ_zero_mid hv) ?_⟩
-    rw [← h₁.can_pre_eq hv, ← S.can_can, S.can_strict _ hs, S.δ_zero_can, H.δ_zero_pre _ _ hv]
-  · refine .inr ⟨hs, ?_⟩
-    have e := h₁.can_pre_eq hv
-    rw [e] at hs hne ⊢
-    refine S.status_s0_cons h (h₁.δ_zero_mid hv) ?_ hs hne
+  · refine .inl (h₁.inj hm h₁.δ_zero_path ?_)
+    rw [← e, ← S.can_can, S.can_strict _ hs, S.δ_zero_can, H.δ_zero_pre _ _ hv, h₁.pre_path]
+  · rw [e] at hs hne ⊢
+    refine .inr (S.status_s0_cons h hm ?_ hs hne)
     rw [IsCan, ← e, S.can_can]
 
 private lemma pre_res_mid {k : ℕ} {x : X _⦋k + 1⦌} (hx : S.IsCan x) {v : X _⦋1⦌}
     (hv : X.δ 0 v = initVertex x) :
     X.δ 0 (S.res (H.pre v x)) = X.δ 1 (S.mid v x) ∧ H.pre (S.res (H.pre v x)) (S.mid v x) = v := by
-  have e := hx.can_pre_eq hv
+  obtain ⟨hm, e⟩ := hx.mid_spec hv
   have h : X.δ 0 (S.res (H.pre v x)) = X.δ 1 (S.mid v x) := by
-    rw [S.δ_zero_res, e, H.initVertex_pre _ _ (hx.δ_zero_mid hv)]
-  refine ⟨h, hx.inj ((H.δ_zero_pre_edge _ _ h).trans (hx.δ_zero_mid hv)) hv ?_⟩
-  rw [← H.pre_pre _ _ _ (hx.δ_zero_mid hv) h, ← e, S.pre_res]
+    rw [S.δ_zero_res, e, H.initVertex_pre _ _ hm]
+  refine ⟨h, hx.inj ((H.δ_zero_pre_edge _ _ h).trans hm) hv ?_⟩
+  rw [← H.pre_pre _ _ _ hm h, ← e, S.pre_res]
+
+/- If a simplex `z` of positive dimension has the status `two k y i`, one of two cases holds.
+In the first, `z = H.cons v z'` and `y = H.cons v y'` for a nondegenerate edge `v` ending at the
+first vertex of `z'`, and `z'` has the status `two k y' i'` with `i = i' + 1`. In the second,
+`i = 1`, `z = H.pre u t` and `y = H.cons u t` for an edge `u` ending at the first vertex of `t`.
+Then either `t` has the status `s0 k c`, and `c` is the canonical form of `H.pre u c` and different
+from it, or `t` has the status `one 0`, the edge `u` is nondegenerate, and
+`t = H.cons (S.path x) z'` for a simplex `z'` with the status `s0 k x`. -/
+private lemma two_cases {z : X _⦋n + 1⦌} {k i : ℕ} {y : X _⦋n + 2⦌}
+    (h : S.status (n + 1) z = .two k y i) :
+    (∃ (v : X _⦋1⦌) (z' : X _⦋n⦌) (y' : X _⦋n + 1⦌) (i' : ℕ), X.δ 0 v = initVertex z' ∧
+      v ≠ X.σ 0 (initVertex z') ∧ z = H.cons v z' ∧ y = H.cons v y' ∧ i = i' + 1 ∧
+      S.status n z' = .two k y' i') ∨
+    ∃ (u : X _⦋1⦌) (t : X _⦋n + 1⦌), X.δ 0 u = initVertex t ∧ z = H.pre u t ∧ y = H.cons u t ∧
+      i = 1 ∧
+      ((∃ c : X _⦋k + 1⦌, S.status (n + 1) t = .s0 k c ∧ S.can (H.pre u c) = c ∧ H.pre u c ≠ c) ∨
+        (S.status (n + 1) t = .one 0 ∧ u ≠ X.σ 0 (initVertex t) ∧
+          ∃ (x : X _⦋k + 1⦌) (z' : X _⦋n⦌),
+            S.status n z' = .s0 k x ∧ t = H.cons (S.path x) z')) := by
+  by_cases hz : H.Strict z
+  · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
+    rw [S.status_cons v z hv] at h
+    cases hb : S.status n z with
+    | base | deg | one i =>
+      rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
+    | two k y i =>
+      rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
+      cases h
+      exact .inl ⟨v, z, y, i, hv, hvne, rfl, rfl, rfl, hb⟩
+    | s0 k x =>
+      rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
+      cases h
+      obtain ⟨h₁, -, h₃, -⟩ := S.s0_inv hb
+      have hv' := hv.trans h₃
+      obtain ⟨e₁, e₂⟩ := S.pre_res_mid h₁ hv'
+      have hm : X.δ 0 (S.mid v x) = initVertex z := (h₁.mid_spec hv').1.trans h₃.symm
+      have hr : X.δ 0 (S.res (H.pre v x)) = initVertex (H.cons (S.mid v x) z) := by
+        rw [H.initVertex_cons _ _ hm, e₁]
+      refine .inr ⟨_, _, hr, by rw [H.pre_cons _ _ _ hm e₁, e₂], rfl, rfl, ?_⟩
+      have hp := S.pre_res (H.pre v x)
+      obtain h₅ | h₅ := S.status_mid hb hv' d
+      · refine .inr ⟨?_, fun e => b ?_, x, z, hb, by rw [h₅]⟩
+        · rw [h₅, S.status_path hb h₁.δ_zero_path h₁.pre_path]
+        · rwa [e, ← hr, S.δ_zero_res, H.pre_id] at hp
+      · exact .inl ⟨_, h₅, by rw [hp], by rw [hp]; exact Ne.symm b⟩
+  · obtain e | ⟨-, -, e⟩ | ⟨hd, hc, e⟩ := S.nonstrict_cases hz <;> rw [e] at h <;> cases h
+    obtain ⟨h₁, h₂⟩ := S.can_nonstrict z hz hd
+    exact .inr ⟨_, _, S.δ_zero_res z, (S.pre_res z).symm, rfl, rfl, .inl ⟨_,
+      (S.status_nonstrict h₁ h₂).1 (S.can_can z), by rw [S.pre_res],
+      by rw [S.pre_res]; exact Ne.symm hc⟩⟩
 
 lemma two_spec {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n z = .two k y i) :
     S.status (n + 1) y = .one i ∧ initVertex y = initVertex z ∧
@@ -675,59 +709,41 @@ lemma two_spec {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n
   induction n generalizing i with
   | zero => simp [status] at h
   | succ n ih =>
-    by_cases hz : H.Strict z
-    · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-      rw [S.status_cons v z hv] at h
-      cases hb : S.status n z with
-      | base | deg | one i =>
-        rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-      | two k y i =>
-        rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
-        cases h
-        obtain ⟨h₁, h₂, hi, h₃⟩ := ih hb
-        have hi1 := (S.two_inv hb).2
-        obtain ⟨i, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
-        have hvy : X.δ 0 v = initVertex y := hv.trans h₂.symm
-        refine ⟨S.status_one_succ h₁ hvy (by rwa [h₂]), ?_, by omega, ?_⟩
-        · rw [H.initVertex_cons _ _ hvy, H.initVertex_cons _ _ hv]
-        · exact (H.δ_succ_succ_cons v y ⟨i, by omega⟩ hvy).trans (congrArg _ h₃)
-      | s0 k' x =>
-        rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
-        obtain ⟨rfl, hy, rfl⟩ := Status.two.inj h
-        obtain rfl := hy
-        obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hb
-        have hv' := hv.trans h₃
-        obtain ⟨e₁, e₂⟩ := S.pre_res_mid h₁ hv'
-        have hm : X.δ 0 (S.mid v x) = initVertex z := (h₁.δ_zero_mid hv').trans h₃.symm
-        have hr : X.δ 0 (S.res (H.pre v x)) = initVertex (H.cons (S.mid v x) z) := by
-          rw [H.initVertex_cons _ _ hm, e₁]
-        refine ⟨?_, ?_, by omega, ?_⟩
-        · obtain ⟨hs, h₅⟩ | ⟨hs, h₅⟩ := S.status_mid hb hv' d
-          · refine S.status_one_succ h₅ hr fun e => b ?_
-            have := S.pre_res (H.pre v x)
-            rw [e, ← hr, S.δ_zero_res, H.pre_id] at this
-            exact this
-          · refine S.status_one_of h₅ (S.δ_zero_res _) ?_ ?_
-            · rw [S.pre_res]
-            · rw [S.pre_res]; exact fun e => b e.symm
-        · rw [H.initVertex_cons _ _ hr, H.initVertex_cons _ _ hv,
-            ← H.initVertex_pre _ _ (S.δ_zero_res (H.pre v x)), S.pre_res,
-            H.initVertex_pre _ _ hv']
-        · change X.δ 1 _ = _
-          rw [H.δ_one_cons _ _ hr, H.pre_cons _ _ _ hm e₁, e₂]
-    · by_cases hd : z ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can z = z
-      · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
-        obtain ⟨h₁, h₂⟩ := S.can_nonstrict z hz hd
-        have ht := (S.status_nonstrict h₁ h₂).1 (S.can_can z)
-        refine ⟨S.status_one_of ht (S.δ_zero_res z) (by rw [S.pre_res])
-          (by rw [S.pre_res]; exact fun e => hc e.symm), ?_, by omega, ?_⟩
-        · rw [H.initVertex_cons _ _ (S.δ_zero_res z), ← H.initVertex_pre _ _ (S.δ_zero_res z),
-            S.pre_res]
-        · change X.δ 1 _ = _
-          rw [H.δ_one_cons _ _ (S.δ_zero_res z), S.pre_res]
+    obtain ⟨v, z, y, i, hv, hne, rfl, rfl, rfl, hb⟩ | ⟨u, t, hu, rfl, rfl, rfl, ht⟩ := S.two_cases h
+    · obtain ⟨h₁, h₂, hi, h₃⟩ := ih hb
+      have hi1 := (S.two_inv hb).2
+      obtain ⟨i, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
+      have hvy : X.δ 0 v = initVertex y := hv.trans h₂.symm
+      refine ⟨S.status_one_succ h₁ hvy (by rwa [h₂]), ?_, by omega, ?_⟩
+      · rw [H.initVertex_cons _ _ hvy, H.initVertex_cons _ _ hv]
+      · exact (H.δ_succ_succ_cons v y ⟨i, by omega⟩ hvy).trans (congrArg _ h₃)
+    · refine ⟨?_, by rw [H.initVertex_cons _ _ hu, H.initVertex_pre _ _ hu], by omega,
+        H.δ_one_cons _ _ hu⟩
+      obtain ⟨c, hs, hc, hne⟩ | ⟨hs, hne, -⟩ := ht
+      · exact S.status_one_of hs hu hc hne
+      · exact S.status_one_succ hs hu hne
+
+/- Let `z` have the status `s0 k x`, let `w` be an edge ending at the first vertex of `x`, and let
+`v` be an edge ending at the source of `w`. If the canonical form of `H.pre v (H.pre w x)` is
+`H.pre w x`, and `H.pre w x` is different from `H.pre v (H.pre w x)` and from `x`, then
+`H.pre v (H.cons w z)` has the status `two k y 1`, where `y = H.cons v (H.cons w z)`. -/
+private lemma status_pre_cons {z : X _⦋n⦌} {k : ℕ} {x : X _⦋k + 1⦌} (h : S.status n z = .s0 k x)
+    {v w : X _⦋1⦌} (hw : X.δ 0 w = initVertex x) (hvw : X.δ 0 v = X.δ 1 w)
+    (hc : S.can (H.pre v (H.pre w x)) = H.pre w x) (hne : H.pre v (H.pre w x) ≠ H.pre w x)
+    (hx : H.pre w x ≠ x) :
+    S.status (n + 1) (H.pre v (H.cons w z)) = .two k (H.cons v (H.cons w z)) 1 := by
+  obtain ⟨h₁, -, h₃, -⟩ := S.s0_inv h
+  have hp : X.δ 0 (H.pre v w) = initVertex x := (H.δ_zero_pre_edge _ _ hvw).trans hw
+  have e : H.pre (H.pre v w) x = H.pre v (H.pre w x) := (H.pre_pre _ _ _ hw hvw).symm
+  have hres : S.res (H.pre v (H.pre w x)) = v := by
+    refine S.pre_inj (H.pre v (H.pre w x)) _ _ (S.δ_zero_res _) ?_ (by rw [S.pre_res, hc])
+    rw [hc, H.initVertex_pre _ _ hw, hvw]
+  have hmid : S.mid (H.pre v w) x = w :=
+    h₁.inj (h₁.mid_spec hp).1 hw (by rw [← (h₁.mid_spec hp).2, e, hc])
+  rw [H.pre_cons _ _ _ (hw.trans h₃.symm) hvw, S.status_cons _ _ (hp.trans h₃.symm), h]
+  simp only [step]
+  rw [e, ite_eq_right (fun h' => hx (by rw [← hc, h']; exact h₁)),
+    ite_eq_right (by rw [hc]; exact hne.symm), ite_eq_right (by rw [hc]; exact hx), hres, hmid]
 
 lemma one_spec {y : X _⦋n + 1⦌} {i : ℕ} (h : S.status (n + 1) y = .one i) :
     (i = 0 ∧ ∃ (k : ℕ) (x : X _⦋k + 1⦌), S.status n (X.δ 0 y) = .s0 k x ∧
@@ -735,285 +751,134 @@ lemma one_spec {y : X _⦋n + 1⦌} {i : ℕ} (h : S.status (n + 1) y = .one i) 
     (1 ≤ i ∧ ∃ (hi : i < n + 2) (k : ℕ), S.status n (X.δ ⟨i, hi⟩ y) = .two k y i) := by
   induction n generalizing i with
   | zero =>
-    exfalso
-    by_cases hz : H.Strict y
-    · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-      rw [S.status_cons v z hv] at h
-      simp [status, step] at h
-    · by_cases hd : y ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can y = y
-      · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
+    obtain ⟨v, z, hv, rfl⟩ := strict_elim (S.strict_of_status_one h)
+    rw [S.status_cons v z hv] at h
+    simp [status, step] at h
   | succ n ih =>
-    by_cases hz : H.Strict y
-    · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-      rw [S.status_cons v z hv] at h
-      cases hb : S.status (n + 1) z with
-      | base | deg | two k y i =>
-        rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-      | one i₁ =>
-        rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
-        cases h
+    obtain ⟨v, z, hv, rfl⟩ := strict_elim (S.strict_of_status_one h)
+    rw [S.status_cons v z hv] at h
+    cases hb : S.status (n + 1) z with
+    | base | deg | two k y i =>
+      rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
+    | one i₁ =>
+      rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
+      cases h
+      right
+      obtain ⟨rfl, k, x, hz₂, hp, hz'⟩ | ⟨hi₁, hi, k, hz₂⟩ := ih hb
+      · generalize X.δ 0 z = z₂ at hz₂ hp hz'
+        subst hz'
+        obtain ⟨h₁, h₂, -, -⟩ := S.s0_inv hz₂
+        have hvp : X.δ 0 v = X.δ 1 (S.path x) := by rw [hv, H.initVertex_cons _ _ hp]
+        have hpx := h₁.δ_zero_path
+        refine ⟨le_rfl, by omega, k, ?_⟩
+        change S.status _ (X.δ 1 _) = _
+        have hv0 : initVertex (X.δ 0 x) = X.δ 1 (S.path x) := by
+          rw [← initVertex_σ 0, ← h₁.pre_path, H.initVertex_pre _ _ hpx]
+        have hvs : X.δ 0 v = initVertex (X.δ 0 x) := hvp.trans hv0.symm
+        rw [H.δ_one_cons _ _ hv]
+        refine S.status_pre_cons hz₂ hpx hvp ?_ ?_ ?_ <;> rw [h₁.pre_path]
+        · exact (S.can_strict _ (H.strict_cons _ _ hvs)).trans (by rw [H.δ_zero_cons _ _ hvs])
+        · refine fun h' => hvne ?_
+          rw [H.initVertex_cons _ _ hp, ← hv0]
+          exact H.cons_injective _ _ hvs (δ_zero_id _) (h'.trans (H.cons_id _).symm)
+        · exact fun h' => h₂ (h' ▸ H.strict_σ_zero _)
+      · obtain ⟨m, rfl⟩ : ∃ m, i₁ = m + 1 := ⟨i₁ - 1, by omega⟩
+        refine ⟨by omega, by omega, k, ?_⟩
+        have hvm : X.δ 0 v = initVertex (X.δ ⟨m + 1, hi⟩ z) :=
+          hv.trans (initVertex_δ_succ (⟨m, by omega⟩ : Fin (n + 1)) z).symm
+        have e : X.δ ⟨m + 1 + 1, by omega⟩ (H.cons v z) = H.cons v (X.δ ⟨m + 1, hi⟩ z) :=
+          H.δ_succ_succ_cons v z ⟨m, by omega⟩ hv
+        rw [e, S.status_cons _ _ hvm, hz₂]
+        simp only [step]
+        rw [ite_eq_right]
+        rwa [← hvm, hv]
+    | s0 k x =>
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hb
+      have hv' := hv.trans h₃
+      rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
+      · cases h
+        left
+        refine ⟨rfl, k, x, by rw [H.δ_zero_cons _ _ hv]; exact hb, ?_, ?_⟩
+        · rw [H.δ_zero_cons _ _ hv, h₁.δ_zero_path, h₃]
+        · rw [H.δ_zero_cons _ _ hv]
+          congr 1
+          refine h₁.inj hv' h₁.δ_zero_path ?_
+          rw [h₁.pre_path, ← b, S.can_strict _ c, H.δ_zero_pre _ _ hv']
+      · cases h
         right
-        obtain ⟨rfl, k, x, hz₂, hp, hz'⟩ | ⟨hi₁, hi, k, hz₂⟩ := ih hb
-        · generalize X.δ 0 z = z₂ at hz₂ hp hz'
-          subst hz'
-          obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hz₂
-          have hvp : X.δ 0 v = X.δ 1 (S.path x) := by rw [hv, H.initVertex_cons _ _ hp]
-          have hpx := h₁.δ_zero_path
-          refine ⟨le_rfl, by omega, k, ?_⟩
-          change S.status _ (X.δ 1 _) = _
-          have hvp' : X.δ 0 (H.pre v (S.path x)) = initVertex x :=
-            (H.δ_zero_pre_edge _ _ hvp).trans hpx
-          rw [H.δ_one_cons _ _ hv, H.pre_cons _ _ _ hp hvp, S.status_cons _ _ (hvp'.trans h₃.symm),
-            hz₂]
-          have hv0 : initVertex (X.δ 0 x) = X.δ 1 (S.path x) := by
-            rw [← initVertex_σ 0, ← h₁.pre_path, H.initVertex_pre _ _ hpx]
-          have hvs : X.δ 0 v = initVertex (X.δ 0 x) := hvp.trans hv0.symm
-          have e : H.pre (H.pre v (S.path x)) x = H.cons v (X.δ 0 x) := by
-            rw [← H.pre_pre _ _ _ hpx hvp, h₁.pre_path]; rfl
-          have hs : H.Strict (H.cons v (X.δ 0 x)) := H.strict_cons _ _ hvs
-          have hC : S.can (H.cons v (X.δ 0 x)) = X.σ 0 (X.δ 0 x) := by
-            rw [S.can_strict _ hs, H.δ_zero_cons _ _ hvs]
-          have hC' : S.can (H.cons v (X.δ 0 x)) ≠ H.cons v (X.δ 0 x) := by
-            rw [hC, ← H.cons_id]
-            intro h'
-            apply hvne
-            rw [H.initVertex_cons _ _ hp, ← hv0]
-            exact (H.cons_injective _ _ (δ_zero_id _) hvs h').symm
-          have hCx : S.can (H.cons v (X.δ 0 x)) ≠ x := by
-            rw [hC]; exact fun h' => h₂ (h' ▸ H.strict_σ_zero _)
-          have hres : S.res (H.cons v (X.δ 0 x)) = v := by
-            refine S.pre_inj (H.cons v (X.δ 0 x)) _ _ (S.δ_zero_res _)
-              (by rw [hC, initVertex_σ]; exact hvs) ?_
-            rw [S.pre_res, hC]; rfl
-          have hmid : S.mid (H.pre v (S.path x)) x = S.path x := by
-            refine h₁.inj (h₁.δ_zero_mid hvp') hpx ?_
-            rw [← h₁.can_pre_eq hvp', e, hC, h₁.pre_path]
-          simp only [step]
-          rw [e, ite_eq_right (fun h' => h₂ (by rw [h'] at hs; exact hs)), ite_eq_right hC',
-            ite_eq_right hCx, hres, hmid]
-        · obtain ⟨m, rfl⟩ : ∃ m, i₁ = m + 1 := ⟨i₁ - 1, by omega⟩
-          refine ⟨by omega, by omega, k, ?_⟩
-          have hvm : X.δ 0 v = initVertex (X.δ ⟨m + 1, hi⟩ z) :=
-            hv.trans (initVertex_δ_succ (⟨m, by omega⟩ : Fin (n + 1)) z).symm
-          have e : X.δ ⟨m + 1 + 1, by omega⟩ (H.cons v z) = H.cons v (X.δ ⟨m + 1, hi⟩ z) :=
-            H.δ_succ_succ_cons v z ⟨m, by omega⟩ hv
-          rw [e, S.status_cons _ _ hvm, hz₂]
-          simp only [step]
-          rw [ite_eq_right]
-          rwa [← hvm, hv]
-      | s0 k x =>
-        obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hb
-        have hv' := hv.trans h₃
-        rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
-        · cases h
-          left
-          refine ⟨rfl, k, x, by rw [H.δ_zero_cons _ _ hv]; exact hb, ?_, ?_⟩
-          · rw [H.δ_zero_cons _ _ hv, h₁.δ_zero_path, h₃]
-          · rw [H.δ_zero_cons _ _ hv]
-            congr 1
-            refine h₁.inj hv' h₁.δ_zero_path ?_
-            rw [h₁.pre_path, ← b, S.can_strict _ c, H.δ_zero_pre _ _ hv']
-        · cases h
-          right
-          refine ⟨le_rfl, by omega, k, ?_⟩
-          change S.status _ (X.δ 1 _) = _
-          rw [H.δ_one_cons _ _ hv]
-          have hres : S.res (H.pre v x) = v := by
-            refine S.pre_inj (H.pre v x) _ _ (S.δ_zero_res _) (by rw [d]; exact hv') ?_
-            rw [S.pre_res, d]
-          obtain ⟨hz, hd, he⟩ | ⟨w, z, x₂, hw, rfl, hz, rfl, hne⟩ := S.s0_cases hb
-          · obtain ⟨rfl, hx⟩ := Status.s0.inj he
-            obtain rfl := eq_of_heq hx
-            have hs' : ¬ H.Strict (H.pre v x) := fun hs' => h₂ (by
-              rw [← d, S.can_strict _ hs']; exact H.strict_σ_zero _)
-            have hd' : H.pre v x ∉ X.degenerate _ := fun hd' => hd (by
-              rw [← d]; exact S.can_mem_degenerate _ hs' hd')
-            rw [(S.status_nonstrict hs' hd').2 b, hres, d]
-          · obtain ⟨k₁, k₂, k₃, k₄⟩ := S.s0_inv hz
-            have hw' := hw.trans k₃
-            have hvw : X.δ 0 v = X.δ 1 w := by rw [hv, H.initVertex_cons _ _ hw]
-            have hvw' : X.δ 0 (H.pre v w) = initVertex x₂ := (H.δ_zero_pre_edge _ _ hvw).trans hw'
-            have e : H.pre (H.pre v w) x₂ = H.pre v (H.pre w x₂) := (H.pre_pre _ _ _ hw' hvw).symm
-            have hmid : S.mid (H.pre v w) x₂ = w := by
-              refine k₁.inj (k₁.δ_zero_mid hvw') hw' ?_
-              rw [← k₁.can_pre_eq hvw', e, d]
-            rw [H.pre_cons _ _ _ hw hvw, S.status_cons _ _ (hvw'.trans k₃.symm), hz]
-            simp only [step]
-            rw [e, ite_eq_right, ite_eq_right b, ite_eq_right (by rw [d]; exact hne), hres, hmid]
-            intro h'
-            apply b
-            rw [h']
-            exact k₁
-    · exfalso
-      by_cases hd : y ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can y = y
-      · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
+        refine ⟨le_rfl, by omega, k, ?_⟩
+        change S.status _ (X.δ 1 _) = _
+        rw [H.δ_one_cons _ _ hv]
+        have hres : S.res (H.pre v x) = v := by
+          refine S.pre_inj (H.pre v x) _ _ (S.δ_zero_res _) (by rw [d]; exact hv') ?_
+          rw [S.pre_res, d]
+        obtain ⟨hz, hd, -, he⟩ | ⟨w, z, x₂, hw, rfl, hz, rfl, hne, -⟩ := S.s0_cases hb
+        · cases he
+          have hs' : ¬ H.Strict (H.pre v z) := fun hs' => h₂ (by
+            rw [← d, S.can_strict _ hs']; exact H.strict_σ_zero _)
+          have hd' : H.pre v z ∉ X.degenerate _ := fun hd' => hd (by
+            rw [← d]; exact S.can_mem_degenerate _ hs' hd')
+          rw [(S.status_nonstrict hs' hd').2 b, hres, d]
+        · have hw' := hw.trans (S.s0_inv hz).2.2.1
+          exact S.status_pre_cons hz hw' (by rw [hv, H.initVertex_cons _ _ hw]) d
+            (fun h' => b (d.trans h'.symm)) hne
 
 private lemma two_pre {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n z = .two k y i)
     {v : X _⦋1⦌} (hv : X.δ 0 v = initVertex y) :
     Small (S.status (n + 1) (H.pre v y)) k (i + 1) := by
   obtain _ | n := n
   · simp [status] at h
-  by_cases hz : H.Strict z
-  · obtain ⟨w, z, hw, rfl⟩ := strict_elim hz
-    rw [S.status_cons w z hw] at h
-    cases hb : S.status n z with
-    | base | deg | one i =>
-      rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-    | two k y i =>
-      rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
-      cases h
-      obtain ⟨h₁, h₂, -⟩ := S.two_spec hb
-      have hwy : X.δ 0 w = initVertex y := hw.trans h₂.symm
-      have hvw : X.δ 0 v = X.δ 1 w := by rw [hv, H.initVertex_cons _ _ hwy]
-      rw [H.pre_cons _ _ _ hwy hvw]
-      exact S.small_one_cons h₁ ((H.δ_zero_pre_edge _ _ hvw).trans hwy) _ _
-    | s0 k' x =>
-      rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
-      obtain ⟨rfl, hy, rfl⟩ := Status.two.inj h
-      obtain rfl := hy
-      obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hb
-      have hw' := hw.trans h₃
-      obtain ⟨e₁, e₂⟩ := S.pre_res_mid h₁ hw'
-      have hm : X.δ 0 (S.mid w x) = initVertex z := (h₁.δ_zero_mid hw').trans h₃.symm
-      have hr : X.δ 0 (S.res (H.pre w x)) = initVertex (H.cons (S.mid w x) z) := by
-        rw [H.initVertex_cons _ _ hm, e₁]
-      have hvw : X.δ 0 v = X.δ 1 (S.res (H.pre w x)) := by rw [hv, H.initVertex_cons _ _ hr]
-      have hvr := (H.δ_zero_pre_edge _ _ hvw).trans hr
-      rw [H.pre_cons _ _ _ hr hvw]
-      obtain ⟨hs, h₅⟩ | ⟨hs, h₅⟩ := S.status_mid hb hw' d
-      · exact S.small_one_cons h₅ hvr _ _
-      · simpa using S.small_cons_s0 _ _ hvr h₅ le_rfl
-  · by_cases hd : z ∈ X.degenerate _
-    · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-    by_cases hc : S.can z = z
-    · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-    · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
-      obtain ⟨h₁, h₂⟩ := S.can_nonstrict z hz hd
-      have ht := (S.status_nonstrict h₁ h₂).1 (S.can_can z)
-      have hr := S.δ_zero_res z
-      have hvw : X.δ 0 v = X.δ 1 (S.res z) := by rw [hv, H.initVertex_cons _ _ hr]
-      rw [H.pre_cons _ _ _ hr hvw]
-      simpa using S.small_cons_s0 _ _ ((H.δ_zero_pre_edge _ _ hvw).trans hr) ht le_rfl
+  obtain ⟨w, z, y, i, hw, -, rfl, rfl, rfl, hb⟩ | ⟨w, t, hw, rfl, rfl, rfl, ht⟩ := S.two_cases h
+  · obtain ⟨h₁, h₂, -⟩ := S.two_spec hb
+    have hwy : X.δ 0 w = initVertex y := hw.trans h₂.symm
+    have hvw : X.δ 0 v = X.δ 1 w := by rw [hv, H.initVertex_cons _ _ hwy]
+    rw [H.pre_cons _ _ _ hwy hvw]
+    exact S.small_one_cons h₁ ((H.δ_zero_pre_edge _ _ hvw).trans hwy) _ _
+  · have hvw : X.δ 0 v = X.δ 1 w := by rw [hv, H.initVertex_cons _ _ hw]
+    have hvt := (H.δ_zero_pre_edge _ _ hvw).trans hw
+    rw [H.pre_cons _ _ _ hw hvw]
+    obtain ⟨c, hs, -⟩ | ⟨hs, -⟩ := ht
+    · simpa using S.small_cons_s0 _ _ hvt hs le_rfl
+    · exact S.small_one_cons hs hvt _ _
 
 lemma two_face {z : X _⦋n⦌} {k i : ℕ} {y : X _⦋n + 1⦌} (h : S.status n z = .two k y i)
     (j : Fin (n + 2)) (hj : j.val ≠ i) : Small (S.status n (X.δ j y)) k i := by
   induction n generalizing i with
   | zero => simp [status] at h
   | succ n ih =>
-    by_cases hz : H.Strict z
-    · obtain ⟨v, z, hv, rfl⟩ := strict_elim hz
-      rw [S.status_cons v z hv] at h
-      cases hb : S.status n z with
-      | base | deg | one i =>
-        rw [hb] at h; simp only [step] at h; first | (split_ifs at h) | (cases h)
-      | two k y i =>
-        rw [hb] at h; simp only [step] at h; split_ifs at h with hvne
-        cases h
-        obtain ⟨h₁, h₂, -⟩ := S.two_spec hb
-        have hi1 := (S.two_inv hb).2
-        have hvy : X.δ 0 v = initVertex y := hv.trans h₂.symm
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · rw [H.δ_zero_cons _ _ hvy, h₁]; trivial
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · change Small (S.status _ (X.δ 1 _)) _ _
-          rw [H.δ_one_cons _ _ hvy]
-          exact S.two_pre hb hvy
-        · rw [H.δ_succ_succ_cons _ _ _ hvy]
-          have := S.small_cons v _ (hvy.trans (initVertex_δ_succ j y).symm)
-            (ih hb j.succ (by simp at hj ⊢; omega))
-          simpa [show i ≠ 0 by omega] using this
-      | s0 k' x =>
-        rw [hb] at h; simp only [step] at h; split_ifs at h with a b c d
-        obtain ⟨rfl, hy, rfl⟩ := Status.two.inj h
-        obtain rfl := hy
-        obtain ⟨h₁, h₂, h₃, h₄⟩ := S.s0_inv hb
-        have hv' := hv.trans h₃
-        obtain ⟨e₁, e₂⟩ := S.pre_res_mid h₁ hv'
-        have hmx := h₁.δ_zero_mid hv'
-        have hm : X.δ 0 (S.mid v x) = initVertex z := hmx.trans h₃.symm
-        have hr : X.δ 0 (S.res (H.pre v x)) = initVertex (H.cons (S.mid v x) z) := by
-          rw [H.initVertex_cons _ _ hm, e₁]
-        have hcc : S.IsCan (S.can (H.pre v x)) := S.can_can _
-        have hce := h₁.can_pre_eq hv'
-        have hrC := S.δ_zero_res (H.pre v x)
-        have hone : ∀ {m : ℕ} {a : X _⦋m⦌}, S.status m a = .s0 k' (S.can (H.pre v x)) →
-            S.status (m + 1) (H.cons (S.res (H.pre v x)) a) = .one 1 := fun ha =>
-          S.status_one_of ha hrC (by rw [S.pre_res]) (by rw [S.pre_res]; exact fun e => b e.symm)
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · rw [H.δ_zero_cons _ _ hr]
-          obtain ⟨hs, h₅⟩ | ⟨hs, h₅⟩ := S.status_mid hb hv' d <;> rw [h₅]
-          · trivial
-          · exact .inr ⟨rfl, Nat.one_pos⟩
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · exact absurd rfl hj
-        rw [H.δ_succ_succ_cons _ _ _ hr]
-        have hrj : X.δ 0 (S.res (H.pre v x)) = initVertex (X.δ j.succ (H.cons (S.mid v x) z)) :=
-          hr.trans (initVertex_δ_succ _ _).symm
-        obtain _ | n := n
-        · exact absurd h₄ (Nat.not_lt_zero _)
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · change Small (S.status _ (H.cons _ (X.δ 1 _))) _ _
-          change _ = initVertex (X.δ 1 _) at hrj
-          rw [H.δ_one_cons _ _ hm] at hrj ⊢
-          obtain ⟨hz', hd', he⟩ | ⟨w, z, x₂, hw, rfl, hz, rfl, hne⟩ := S.s0_cases hb
-          · obtain ⟨rfl, hx⟩ := Status.s0.inj he
-            obtain rfl := eq_of_heq hx
-            refine S.small_of_mem_degenerate (H.cons_mem_degenerate _ _ hrj ?_) _ _
-            rw [← hce]
-            exact S.mem_degenerate_of_can h₁ h₂ hd' hcc
-              (by rw [S.δ_zero_can, H.δ_zero_pre _ _ hv']) d
-          · obtain ⟨k₁, k₂, k₃, k₄⟩ := S.s0_inv hz
-            have hw' := hw.trans k₃
-            have hmw : X.δ 0 (S.mid v (H.pre w x₂)) = X.δ 1 w := by
-              rw [hm, H.initVertex_cons _ _ hw]
-            have hq : X.δ 0 (H.pre (S.mid v (H.pre w x₂)) w) = initVertex x₂ :=
-              (H.δ_zero_pre_edge _ _ hmw).trans hw'
-            have e : H.pre (H.pre (S.mid v (H.pre w x₂)) w) x₂ = S.can (H.pre v (H.pre w x₂)) := by
-              rw [hce]; exact (H.pre_pre _ _ _ hw' hmw).symm
-            rw [H.pre_cons _ _ _ hw hmw] at hrj ⊢
-            by_cases hcx : S.can (H.pre v (H.pre w x₂)) = x₂
-            · refine (S.small_cons (i := 0) _ _ hrj ?_).mono (Nat.zero_le _)
-              rw [S.status_s0_deg hz hq (e.trans hcx)]; trivial
-            by_cases hs : H.Strict (S.can (H.pre v (H.pre w x₂)))
-            · refine S.small_one_cons (S.status_path hz hq ?_) hrj _ _
-              rw [e, ← hcc, S.can_strict _ hs, S.δ_zero_can, H.δ_zero_pre _ _ hv',
-                H.δ_zero_pre _ _ hw']
-            · rw [hone]
-              · trivial
-              · rw [← e] at hcc hs hcx ⊢
-                exact S.status_s0_cons hz hq hcc hs hcx
-        · rw [H.δ_succ_succ_cons _ _ _ hm] at hrj ⊢
-          have hmj : X.δ 0 (S.mid v x) = initVertex (X.δ j.succ z) :=
-            hm.trans (initVertex_δ_succ _ _).symm
-          obtain hj' | hj' := S.s0_face hb j
-          · obtain ⟨hs, h₅⟩ | ⟨hs, h₅⟩ := S.status_mid hj' hv' d
-            · exact S.small_one_cons h₅ hrj _ _
-            · rw [hone h₅]; trivial
-          · have := S.small_cons _ _ hrj (S.small_cons _ _ hmj hj')
-            exact Small.mono (by simpa using this) (Nat.zero_le _)
-    · by_cases hd : z ∈ X.degenerate _
-      · rw [status, ite_eq_right hz, ite_eq_left hd] at h; cases h
-      by_cases hc : S.can z = z
-      · rw [(S.status_nonstrict hz hd).1 hc] at h; cases h
-      · rw [(S.status_nonstrict hz hd).2 hc] at h; cases h
-        obtain ⟨h₁, h₂⟩ := S.can_nonstrict z hz hd
-        have ht := (S.status_nonstrict h₁ h₂).1 (S.can_can z)
-        have hr := S.δ_zero_res z
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · rw [H.δ_zero_cons _ _ hr, ht]
-          exact .inr ⟨rfl, Nat.one_pos⟩
-        obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
-        · exact absurd rfl hj
-        rw [H.δ_succ_succ_cons _ _ _ hr]
-        have := S.small_cons _ _ (hr.trans (initVertex_δ_succ _ _).symm)
-          (S.small_status (X.δ j.succ (S.can z)) 0)
-        exact Small.mono (by simpa using this) (Nat.zero_le _)
+    obtain ⟨v, z, y, i, hv, -, rfl, rfl, rfl, hb⟩ | ⟨u, t, hu, rfl, rfl, rfl, ht⟩ := S.two_cases h
+    · obtain ⟨h₁, h₂, -⟩ := S.two_spec hb
+      have hi1 := (S.two_inv hb).2
+      have hvy : X.δ 0 v = initVertex y := hv.trans h₂.symm
+      obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
+      · rw [H.δ_zero_cons _ _ hvy, h₁]; trivial
+      obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
+      · change Small (S.status _ (X.δ 1 _)) _ _
+        rw [H.δ_one_cons _ _ hvy]
+        exact S.two_pre hb hvy
+      · rw [H.δ_succ_succ_cons _ _ _ hvy]
+        have := S.small_cons v _ (hvy.trans (initVertex_δ_succ j y).symm)
+          (ih hb j.succ (by simp at hj ⊢; omega))
+        simpa [show i ≠ 0 by omega] using this
+    · obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
+      · rw [H.δ_zero_cons _ _ hu]
+        obtain ⟨c, hs, -⟩ | ⟨hs, -⟩ := ht <;> rw [hs]
+        · exact .inr ⟨rfl, Nat.one_pos⟩
+        · trivial
+      obtain rfl | ⟨j, rfl⟩ := j.eq_zero_or_eq_succ
+      · exact absurd rfl hj
+      rw [H.δ_succ_succ_cons _ _ _ hu]
+      have huj : X.δ 0 u = initVertex (X.δ j.succ t) := hu.trans (initVertex_δ_succ _ _).symm
+      have hsmall (hs : Small (S.status _ (X.δ j.succ t)) k 0) :
+          Small (S.status _ (H.cons u (X.δ j.succ t))) k 1 :=
+        Small.mono (by simpa using S.small_cons _ _ huj hs) (Nat.zero_le _)
+      obtain ⟨c, hs, hc, hne⟩ | ⟨-, -, x, z, hs, rfl⟩ := ht
+      · obtain hj' | hj' := S.s0_face hs j
+        · rw [S.status_one_of hj' huj hc hne]; trivial
+        · exact hsmall hj'
+      · obtain _ | n := n
+        · exact absurd (S.s0_inv hs).2.2.2 (Nat.not_lt_zero _)
+        exact hsmall (S.path_face hs j)
 
 end
 end CanSystem
