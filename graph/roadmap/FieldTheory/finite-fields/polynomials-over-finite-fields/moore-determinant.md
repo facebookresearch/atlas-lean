@@ -22,9 +22,13 @@ In particular, if $A$ is an integral domain, the determinant is $0$ if and only 
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 - [The Frobenius power endomorphism](../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
 
+## Related results
+
+- [The polynomial of a finite subspace as a quotient of Moore determinants](subspace-polynomial-by-moore-determinants.md)
+
 ## Expansion
 
-First check the statement against Theorem III of Moore's article cited below. A good expansion adds the polynomial $\prod_a (X - \sum_i a_i x_i)$ of a finite-dimensional $\mathbb F_q$-subspace of $A$ as a quotient of two such determinants.
+Check the statement against Theorem III of Moore's article cited below.
 
 ## Sources
 
