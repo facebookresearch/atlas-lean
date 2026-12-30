@@ -160,19 +160,6 @@ private lemma unit_grams (i j : N) : G (col x) (col y) i j = (1 : M N) i j := by
     norm_num [G, gram, Matrix.mul_apply, Matrix.conjTranspose_apply, col, x, y, localKet,
       scale_form, Fin.sum_univ_three, Matrix.one_apply, cs, cc]
 
-private lemma UU : Uᴴ * U = 1 ∧ U * Uᴴ = 1 := by
-  have he : Uᴴ * U = 1 := by
-    ext i j; rw [← unit_grams]
-    simp only [U, basisMatrix, G, gram, col, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.of_apply, Fintype.sum_prod_type, Finset.mul_sum, Finset.sum_mul, star_mul', x, y]
-    rw [Finset.sum_comm]; apply sum_congr rfl; intro k _; apply sum_congr rfl; intro l _
-    ring
-  exact
-    ⟨he,
-      (Matrix.mul_eq_one_comm_of_equiv
-            (Fintype.equivOfCardEq (by decide : Fintype.card N = Fintype.card (Q × Q)))).mp
-        he⟩
-
 /-- Local matrix element of an effect between two domino factors. -/
 private def form (E : M Q) (f : N → Q → ℂ) (i j : N) :=
   ((col f)ᴴ * E * col f) i j
@@ -188,12 +175,16 @@ private def okB (E : M Q) :=
 private lemma cancelC {a b : ℂ} (h : c * a * c + -(c * b * c) = 0) : a = b := by
   apply mul_left_cancel₀ cn; apply mul_right_cancel₀ cn; linear_combination h
 
+/-- If an entry of a Hermitian qutrit matrix vanishes, so does the transposed entry. -/
+private lemma flip_zero {E : M Q} (h : E.IsHermitian) {i j : Q} (hij : E i j = 0) :
+    E j i = 0 := by rw [← h.apply j i, hij, star_zero]
+
 private lemma scalarm (E : M Q) (h : E.IsHermitian) (h01 : E 0 1 = 0) (h12 : E 1 2 = 0)
     (h02 : E 0 2 = 0) (d1 : E 0 0 = E 1 1) (d2 : E 1 1 = E 2 2) :
     E = (E 0 0) • (1 : M Q) := by
-  have lower (i j : Q) (hij : E i j = 0) : E j i = 0 := by rw [← h.apply j i, hij]; simp
-  have h10 := lower _ _ h01; have h21 := lower _ _ h12; have h20 := lower _ _ h02; ext i j
-  fin_cases i <;> fin_cases j <;> simp [h01, h12, h02, h10, h21, h20, d1, d2]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [h01, h12, h02, flip_zero h h01, flip_zero h h12, flip_zero h h02, d1, d2]
 
 private lemma aliceScalar (E : M Q) (h : E.IsHermitian) (o : okA E) :
     E = E 0 0 • (1 : M Q) := by
@@ -201,11 +192,10 @@ private lemma aliceScalar (E : M Q) (h : E.IsHermitian) (o : okA E) :
   have h02 := o 1 3 (by decide)
   norm_num [form, gram, col, x, y, localKet, scale_form, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Fin.sum_univ_three, cs, cc, cn] at h01 h12 h02
-  have hz (i j : Q) (hij : E i j = 0) : E j i = 0 := by rw [← h.apply j i, hij]; simp
   have d1 := o 7 8 (by decide); have d2 := o 5 6 (by decide)
   norm_num [form, gram, col, x, y, localKet, scale_form, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Fin.sum_univ_three, cs, cc, cn, h01, h12,
-    hz _ _ h01, hz _ _ h12] at d1 d2
+    flip_zero h h01, flip_zero h h12] at d1 d2
   exact scalarm E h h01 h12 h02 (cancelC d1) (cancelC d2)
 
 private lemma bobScalar (E : M Q) (h : E.IsHermitian) (o : okB E) :
@@ -214,12 +204,17 @@ private lemma bobScalar (E : M Q) (h : E.IsHermitian) (o : okB E) :
   have h02 := o 5 7 (by decide)
   norm_num [form, gram, col, x, y, localKet, scale_form, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Fin.sum_univ_three, cs, cc, cn] at h01 h12 h02
-  have hz (i j : Q) (hij : E i j = 0) : E j i = 0 := by rw [← h.apply j i, hij]; simp
   have d1 := o 1 2 (by decide); have d2 := o 3 4 (by decide)
   norm_num [form, gram, col, x, y, localKet, scale_form, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Fin.sum_univ_three, cs, cc, cn, h01, h12,
-    hz _ _ h01, hz _ _ h12] at d1 d2
+    flip_zero h h01, flip_zero h h12] at d1 d2
   exact scalarm E h h01 h12 h02 (cancelC d1) (cancelC d2)
+
+private lemma reScalar (E : M Q) (hp : E.PosSemidef) (he : E = E 0 0 • (1 : M Q)) :
+    ∃ t : ℝ, 0 ≤ t ∧ E = (t : ℂ) • (1 : M Q) := by
+  have h := Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ E 0 0)
+  have e : ((E 0 0).re : ℂ) = E 0 0 := Complex.ext rfl (by simp [h.2])
+  exact ⟨_, h.1, by rw [e]; exact he⟩
 
 /-! ## B. Cumulative local effects and finite measurement trees -/
 
@@ -361,22 +356,16 @@ private lemma exactA {d e k : ℕ} {out : Fin k → ℕ}
     {next : (r : Fin k) → Tree (out r) e} {A : Hist d} {B : Hist e}
     (h : exactAt (.alice K hc next) A B) (r : Fin k) : exactAt (next r) (K r * A) B := by
   intro i j hij
-  exact
-    congrFun
-      ((Fintype.sum_eq_zero_iff_of_nonneg (fun r ↦ probnn (next r) (K r * A) B i j)).mp
-        (h i j hij))
-      r
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun s _ ↦ probnn (next s) (K s * A) B i j).mp
+    (h i j hij) r (mem_univ r)
 
 private lemma exactB {d e k : ℕ} {out : Fin k → ℕ}
     {K : (r : Fin k) → Matrix (Fin (out r)) (Fin e) ℂ} {hc : ∑ r, (K r)ᴴ * K r = 1}
     {next : (r : Fin k) → Tree d (out r)} {A : Hist d} {B : Hist e}
     (h : exactAt (.bob K hc next) A B) (r : Fin k) : exactAt (next r) A (K r * B) := by
   intro i j hij
-  exact
-    congrFun
-      ((Fintype.sum_eq_zero_iff_of_nonneg (fun r ↦ probnn (next r) A (K r * B) i j)).mp
-        (h i j hij))
-      r
+  exact (Finset.sum_eq_zero_iff_of_nonneg fun s _ ↦ probnn (next s) A (K s * B) i j).mp
+    (h i j hij) r (mem_univ r)
 
 -- Perfect terminal guesses annihilate distinct-label cross terms. Completeness propagates
 -- that orthogonality backwards through each local instrument.
@@ -422,48 +411,28 @@ private lemma forward {d e : ℕ} (t : Tree d e) (A : Hist d) (B : Hist e) (a b 
     exact (mul_pos ha hb).ne' hz
   | alice K hc next ih =>
     obtain ⟨r, hr⟩ := positiveChild A K hc hA (by exact_mod_cast ha.ne')
-    let T := pulled (K r * A)
-    have hp : T.PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
-    have hn : 0 ≤ (T 0 0).re := (Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ T 0 0)).1
-    have ht : (((T 0 0).re : ℝ) : ℂ) = T 0 0 :=
-      Complex.ext rfl (by simp [(Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ T 0 0)).2])
-    have ho : okA T := by
+    have ho : okA (pulled (K r * A)) := by
       intro i j hij
       have z := back (next r) (K r * A) B (exactA h r) i j hij
-      rw [crossG, hB, form_smul, form_one] at z
-      apply
-        (mul_eq_zero.mp
-              (show (b : ℂ) * (form T x i j * gram (col y) i j) = 0 by
-                linear_combination z)).resolve_left
-          (by exact_mod_cast hb.ne')
-    have eq := aliceScalar T hp.isHermitian ho
-    exact
-      ih r (K r * A) B (T 0 0).re b (ht.symm ▸ eq) hB
-        (lt_of_le_of_ne hn
-          (by intro he; apply hr; change T 0 0 = 0; rw [← ht, ← he]; simp))
-        hb (exactA h r)
+      rw [crossG, hB, form_smul, form_one, mul_left_comm] at z
+      exact (mul_eq_zero.mp z).resolve_left (by exact_mod_cast hb.ne')
+    have hp : (pulled (K r * A)).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
+    obtain ⟨t, ht, eq⟩ := reScalar _ hp (aliceScalar _ hp.isHermitian ho)
+    refine ih r _ _ t b eq hB (ht.lt_of_ne ?_) hb (exactA h r)
+    rintro rfl
+    simp [eq] at hr
   | bob K hc next ih =>
     obtain ⟨r, hr⟩ := positiveChild B K hc hB (by exact_mod_cast hb.ne')
-    let T := pulled (K r * B)
-    have hp : T.PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
-    have hn : 0 ≤ (T 0 0).re := (Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ T 0 0)).1
-    have ht : (((T 0 0).re : ℝ) : ℂ) = T 0 0 :=
-      Complex.ext rfl (by simp [(Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ T 0 0)).2])
-    have ho : okB T := by
+    have ho : okB (pulled (K r * B)) := by
       intro i j hij
       have z := back (next r) A (K r * B) (exactB h r) i j hij
-      rw [crossG, hA, form_smul, form_one] at z
-      apply
-        (mul_eq_zero.mp
-              (show (a : ℂ) * (gram (col x) i j * form T y i j) = 0 by
-                linear_combination z)).resolve_left
-          (by exact_mod_cast ha.ne')
-    have eq := bobScalar T hp.isHermitian ho
-    exact
-      ih r A (K r * B) a (T 0 0).re hA (ht.symm ▸ eq) ha
-        (lt_of_le_of_ne hn
-          (by intro he; apply hr; change T 0 0 = 0; rw [← ht, ← he]; simp))
-        (exactB h r)
+      rw [crossG, hA, form_smul, form_one, mul_assoc] at z
+      exact (mul_eq_zero.mp z).resolve_left (by exact_mod_cast ha.ne')
+    have hp : (pulled (K r * B)).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
+    obtain ⟨t, ht, eq⟩ := reScalar _ hp (bobScalar _ hp.isHermitian ho)
+    refine ih r _ _ a t hA eq ha (ht.lt_of_ne ?_) (exactB h r)
+    rintro rfl
+    simp [eq] at hr
 
 private lemma pullId : pulled (1 : Hist 3) = 1 := by simp [pulled]
 
@@ -489,12 +458,25 @@ and W. K. Wootters, *Quantum nonlocality without entanglement*, Phys. Rev. A 59 
 def jointEffect (i : Fin 9) : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=
   basisMatrix * Matrix.single i i (1 : ℂ) * basisMatrixᴴ
 
+private lemma sandwich (E F : M Q) (i j : N) :
+    (Uᴴ * (E ⊗ₖ F) * U) i j = form E x i j * form F y i j := by
+  -- Column i of U is column (i, i) of the Kronecker product of the local matrices.
+  change ((col x ⊗ₖ col y)ᴴ * (E ⊗ₖ F) * (col x ⊗ₖ col y)) (i, i) (j, j) = _
+  rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+  rfl
+
+private lemma UU : Uᴴ * U = 1 ∧ U * Uᴴ = 1 := by
+  have he : Uᴴ * U = 1 := by
+    ext i j
+    rw [← unit_grams, G, ← form_one, ← form_one, ← sandwich, Matrix.one_kronecker_one,
+      Matrix.mul_one]
+  exact ⟨he, (Matrix.mul_eq_one_comm_of_equiv
+    (Fintype.equivOfCardEq (by decide : Fintype.card N = Fintype.card (Q × Q)))).mp he⟩
+
 private lemma effsum : ∑ i, jointEffect i = 1 := by
   unfold jointEffect
-  rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-  rw [show (∑ i : N, Matrix.single i i (1 : ℂ)) = 1 by
-      ext i j; by_cases hij : i = j <;> simp [Matrix.single, Matrix.one_apply, hij]]
-  rw [Matrix.mul_one]; exact UU.2
+  rw [← Matrix.sum_mul, ← Matrix.mul_sum, Matrix.sum_single_one, Matrix.mul_one]
+  exact UU.2
 
 private lemma readout (i : N) : Uᴴ * jointEffect i * U = Matrix.single i i 1 := by
   unfold jointEffect
@@ -503,44 +485,8 @@ private lemma readout (i : N) : Uᴴ * jointEffect i * U = Matrix.single i i 1 :
     _ = _ := by rw [UU.1]; simp
 
 private lemma epos (i : N) : (jointEffect i).PosSemidef := by
-  let S : Matrix N Unit ℂ := .of fun j _ ↦ if i = j then 1 else 0
-  have eq : S * Sᴴ = Matrix.single i i (1 : ℂ) := by
-    ext j k
-    by_cases h : i = j <;> by_cases h' : i = k <;>
-      simp [S, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.single, h, h']
-  have hp := Matrix.posSemidef_self_mul_conjTranspose S; rw [eq] at hp
-  exact hp.mul_mul_conjTranspose_same U
-
-private lemma separated {I J : Type*} [Fintype I] [Fintype J] (a : I → ℂ) (b : J → ℂ) :
-    (∑ p : I × J, a p.1 * b p.2) = (∑ i, a i) * (∑ j, b j) := by
-  rw [Fintype.sum_prod_type, Finset.sum_mul]; simp_rw [Finset.mul_sum]
-
-private lemma act (E F : M Q) (p : Q × Q) (i : N) :
-    ((E ⊗ₖ F) * U) p i = (E * col x) p.1 i * (F * col y) p.2 i := by
-  simp only [Matrix.mul_apply, Matrix.kroneckerMap_apply, U, basisMatrix, col, Matrix.of_apply]
-  rw [← separated (fun k ↦ E p.1 k * x i k) (fun l ↦ F p.2 l * y i l)]
-  apply sum_congr rfl; intro j _; ring
-
-private lemma sandwich (E F : M Q) (i j : N) :
-    (Uᴴ * (E ⊗ₖ F) * U) i j = form E x i j * form F y i j := by
-  calc
-    _ =
-        ∑ p : Q × Q,
-          (star (x i p.1) * (E * col x) p.1 j) * (star (y i p.2) * (F * col y) p.2 j) :=
-      by
-      rw [Matrix.mul_assoc, Matrix.mul_apply]; apply sum_congr rfl; intro p _
-      rw [act, Matrix.conjTranspose_apply]; change star (x i p.1 * y i p.2) * _ = _
-      rw [star_mul']; ring
-    _ = _ := by
-      rw [separated (fun k : Q ↦ star (x i k) * (E * col x) k j)
-          (fun l : Q ↦ star (y i l) * (F * col y) l j)]
-      unfold form; rw [Matrix.mul_assoc, Matrix.mul_assoc]; rfl
-
-private lemma reScalar (E : M Q) (hp : E.PosSemidef) (he : E = E 0 0 • (1 : M Q)) :
-    ∃ t : ℝ, 0 ≤ t ∧ E = (t : ℂ) • (1 : M Q) := by
-  have h := Complex.nonneg_iff.mp (hp.diag_nonneg : 0 ≤ E 0 0)
-  have e : ((E 0 0).re : ℂ) = E 0 0 := Complex.ext rfl (by simp [h.2])
-  exact ⟨_, h.1, by rw [e]; exact he⟩
+  refine Matrix.PosSemidef.mul_mul_conjTranspose_same ?_ U
+  simpa using Matrix.posSemidef_self_mul_conjTranspose (Matrix.single i i (1 : ℂ))
 
 private lemma scalesA (E : M Q) (hp : E.PosSemidef) :
     (∀ i j : N, i ≠ j → (Uᴴ * (E ⊗ₖ (1 : M Q)) * U) i j = 0) ↔
