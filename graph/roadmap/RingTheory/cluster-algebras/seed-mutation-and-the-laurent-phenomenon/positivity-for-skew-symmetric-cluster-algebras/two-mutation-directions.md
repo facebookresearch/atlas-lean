@@ -13,7 +13,7 @@ The right side allows finite sums with coefficients in $S$ and integer powers of
 ## Depends on
 
 - [Coefficient semifields and geometric type](coefficient-semifields.md)
-- [Seed patterns with a coefficient tuple](seed-patterns-with-coefficients.md)
+- [Patterns and the coefficient subalgebra of cluster variables](patterns-and-the-coefficient-subalgebra-of-cluster-variables.md)
 - [Laurent polynomials in the initial cluster](../laurent-subalgebra.md), for the Laurent monomials, here with coefficients in the semiring $S$.
 
 ## Proof depends on
