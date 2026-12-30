@@ -93,7 +93,11 @@ private theorem possible_le (n : ℕ) : n ∈ upperBounds (possible_f_values n) 
   exact (Finset.card_filter_le _ _).trans Finset.card_erase_le
 
 open Classical in
-private theorem attained (A : Finset (EuclideanSpace ℝ (Fin 2))) (ha : A.Nonempty)
+/-- **Lower bound for the equidistance number.** If, for some fixed $d$, each point of a nonempty
+finite set $A$ in the plane has at least $k$ other points of $A$ at distance $d$ from it, then
+$k\leq f(|A|)$, where $f(n)$ is the largest number such that some set of $n$ points in the plane has
+at least $f(n)$ of its points equidistant from each of its points. -/
+public theorem attained (A : Finset (EuclideanSpace ℝ (Fin 2))) (ha : A.Nonempty)
     (k : ℕ) (d : ℝ) (hk : ∀ x ∈ A, k ≤ ((A.erase x).filter fun y ↦ dist x y = d).card) :
     k ≤ f A.card := by
   apply le_csSup ⟨A.card, possible_le A.card⟩
