@@ -12,13 +12,6 @@ where $s$ is the unique real $C^1$ solution on $[0,T]$ of
 
 $$s'=\left(k+\frac{P}{rV^2}\right)s+qC_{\mathrm{target}},\qquad s(T)=-q_T C_{\mathrm{target}}.$$
 
-## Expansion
-
-- The state map $u\mapsto C$ from $L^2([0,T];\mathbb R)$ to $C([0,T];\mathbb R)$ and the terminal map $u\mapsto C(T)$ are continuous and affine.
-- The cost $J$ is continuous, strictly convex and coercive on the control space and has a unique minimizer there.
-- The terminal problem for $s$ and the initial value problem for the state under the stated feedback each have a unique $C^1$ solution on $[0,T]$.
-- The resulting feedback control is a $C^1$ representative of the minimizing class, including when $q_T=0$.
-
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the control space has $p=2$ and Lebesgue measure on $[0,T]$.
@@ -28,13 +21,16 @@ $$s'=\left(k+\frac{P}{rV^2}\right)s+qC_{\mathrm{target}},\qquad s(T)=-q_T C_{\ma
 
 ## Proof depends on
 
-- [Drug concentration under a supply schedule](../../one-compartment-linear-pharmacokinetics/drug-concentration.md): the zero-initial response to $u/V$ only.
+- [State and terminal maps for square-integrable inputs](one-compartment-state-and-terminal-maps.md)
+- [Strong convexity of the one-compartment tracking cost](strong-convexity-of-the-tracking-cost.md)
+- [Linear equations for the offset and the feedback state](linear-equations-for-shifted-tracking.md)
+- [Exact cost gap for tracking with a terminal target](cost-gap-for-shifted-tracking.md)
 
-- [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md)
-- [Carathéodory solutions of linear systems with locally integrable inputs](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
-- [Minimisation of a coercive convex functional](../../../../Analysis/hilbert-spaces/weak-lower-semicontinuity-and-minimization/minimum-of-a-coercive-convex-functional.md)
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
-- [Product rule in integral form](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md)
+## Expansion
+
+Check that the cost gap singles out a unique control class rather than a unique pointwise
+function. Compare the terminal offset for the shifted penalty with Theorem 38 of Sontag,
+including the case $q_T=0$.
 
 ## Sources
 
