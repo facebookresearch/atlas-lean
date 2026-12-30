@@ -633,201 +633,32 @@ private theorem risesCount_one (k : ℕ) (π : Fin 1 → Fin k) :
     have h2 : q.2.val = 0 := Nat.lt_one_iff.mp q.2.isLt
     omega
 
-private theorem pred_last_unique (m : ℕ) (a : Fin (m + 2))
-    (h : (Fin.last (m + 1)).val = a.val + 1) :
-    a = (Fin.last m).castSucc := by
-  have hval : a.val = m := by
-    have hlast : (Fin.last (m + 1)).val = m + 1 := Fin.val_last _
-    omega
-  apply Fin.ext
-  change a.val = ((Fin.last m).castSucc).val
-  rw [Fin.val_castSucc, Fin.val_last]
-  exact hval
-
-private theorem ne_last_of_adj (m : ℕ) (a b : Fin (m + 2))
-    (hadj : b.val = a.val + 1) : a ≠ Fin.last (m + 1) := by
-  intro ha
-  subst ha
-  have hlast : (Fin.last (m + 1)).val = m + 1 := Fin.val_last _
-  have hbLt : b.val < m + 2 := b.isLt
-  omega
+/-- The rise count of any word `π` of length `n + 1` on `k` letters is a sum over its `n` adjacent
+pairs of positions: `i : Fin n` contributes `1` if `π i.castSucc < π i.succ`, and `0` otherwise. -/
+private theorem risesCount_succ_eq_sum (n k : ℕ) (π : Fin (n + 1) → Fin k) :
+    risesCount (n + 1) k π = ∑ i : Fin n, if π i.castSucc < π i.succ then 1 else 0 := by
+  unfold risesCount
+  rw [← Finset.card_filter]
+  symm
+  refine Finset.card_nbij (fun i => (i.castSucc, i.succ)) ?_ ?_ ?_
+  · intro i hi
+    simpa using hi
+  · intro i _ j _ hij
+    exact Fin.succ_injective _ (congrArg Prod.snd hij)
+  · rintro ⟨a, b⟩ hab
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hab
+    have ha : a.val < n := by omega
+    have hb : b = (⟨a.val, ha⟩ : Fin n).succ := Fin.ext hab.1
+    subst hb
+    exact ⟨⟨a.val, ha⟩, by simpa using hab.2, rfl⟩
 
 -- One-letter extension adds a rise iff the last step goes up.
 private theorem risesCount_snoc (m k : ℕ) (p : Fin (m + 1) → Fin k)
     (c : Fin k) :
     risesCount (m + 2) k (Fin.snoc (α := fun _ => Fin k) p c) =
       risesCount (m + 1) k p + (if p (Fin.last m) < c then 1 else 0) := by
-  by_cases h : p (Fin.last m) < c
-  · let e : Fin (m + 1) × Fin (m + 1) ↪ Fin (m + 2) × Fin (m + 2) :=
-      ⟨fun q => (q.1.castSucc, q.2.castSucc), by
-        intro q1 q2 hq
-        simp only [Prod.mk.injEq] at hq
-        obtain ⟨h1, h2⟩ := hq
-        have ha : q1.1 = q2.1 := Fin.castSucc_injective _ h1
-        have hb : q1.2 = q2.2 := Fin.castSucc_injective _ h2
-        exact Prod.ext ha hb⟩
-    have hdisj : Disjoint
-        ((Finset.univ.filter fun q : Fin (m + 1) × Fin (m + 1) =>
-          q.2.val = q.1.val + 1 ∧ p q.1 < p q.2).map e)
-        {((Fin.last m).castSucc, Fin.last (m + 1))} := by
-      rw [Finset.disjoint_singleton_right]
-      intro hmem
-      simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hmem
-      obtain ⟨q, _, heq⟩ := hmem
-      have h2 : q.2.castSucc = Fin.last (m + 1) := by
-        have hpair : (q.1.castSucc, q.2.castSucc) =
-            ((Fin.last m).castSucc, Fin.last (m + 1)) := heq
-        have hconj : q.1.castSucc = (Fin.last m).castSucc ∧
-            q.2.castSucc = Fin.last (m + 1) := by
-          simpa only [Prod.mk.injEq] using hpair
-        exact hconj.2
-      exact Fin.castSucc_ne_last q.2 h2
-    have heq : (Finset.univ.filter fun q : Fin (m + 2) × Fin (m + 2) =>
-          q.2.val = q.1.val + 1 ∧
-            (Fin.snoc (α := fun _ => Fin k) p c) q.1 <
-              (Fin.snoc (α := fun _ => Fin k) p c) q.2) =
-        ((Finset.univ.filter fun q : Fin (m + 1) × Fin (m + 1) =>
-            q.2.val = q.1.val + 1 ∧ p q.1 < p q.2).map e) ∪
-          {((Fin.last m).castSucc, Fin.last (m + 1))} := by
-      ext ⟨a, b⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.mem_map, Finset.mem_union, Finset.mem_singleton]
-      constructor
-      · rintro ⟨hadj, hlt⟩
-        by_cases hb : b = Fin.last (m + 1)
-        · subst hb
-          have ha_eq : a = (Fin.last m).castSucc :=
-            pred_last_unique m a hadj
-          right
-          exact Prod.ext ha_eq rfl
-        · have ha_ne : a ≠ Fin.last (m + 1) :=
-            ne_last_of_adj m a b hadj
-          obtain ⟨a', ha'⟩ := Fin.exists_castSucc_eq.mpr ha_ne
-          obtain ⟨b', hb'⟩ := Fin.exists_castSucc_eq.mpr hb
-          left
-          refine ⟨(a', b'), ⟨?_, ?_⟩, ?_⟩
-          · change b'.val = a'.val + 1
-            have ha_val : a'.val = a.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val ha'
-            have hb_val : b'.val = b.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val hb'
-            omega
-          · change p a' < p b'
-            have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a = p a' := by
-              rw [← ha', Fin.snoc_castSucc]
-            have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c) b = p b' := by
-              rw [← hb', Fin.snoc_castSucc]
-            rw [ha_pi, hb_pi] at hlt
-            exact hlt
-          · exact Prod.ext ha' hb'
-      · rintro (hmem | heq_single)
-        · obtain ⟨q, ⟨hadj', hlt'⟩, heq'⟩ := hmem
-          have heq_pair : (q.1.castSucc, q.2.castSucc) = (a, b) := heq'
-          have hpair : q.1.castSucc = a ∧ q.2.castSucc = b := by
-            simpa only [Prod.mk.injEq] using heq_pair
-          obtain ⟨ha_eq, hb_eq⟩ := hpair
-          constructor
-          · have ha_val : q.1.val = a.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val ha_eq
-            have hb_val : q.2.val = b.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val hb_eq
-            omega
-          · have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a = p q.1 := by
-              rw [← ha_eq, Fin.snoc_castSucc]
-            have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c) b = p q.2 := by
-              rw [← hb_eq, Fin.snoc_castSucc]
-            rw [ha_pi, hb_pi]
-            exact hlt'
-        · have hpair : a = (Fin.last m).castSucc ∧
-            b = Fin.last (m + 1) := by
-            simpa only [Prod.mk.injEq] using heq_single
-          obtain ⟨ha_eq, hb_eq⟩ := hpair
-          constructor
-          · have ha_val : a.val = m := by
-              rw [ha_eq, Fin.val_castSucc, Fin.val_last]
-            have hb_val : b.val = m + 1 := by
-              rw [hb_eq, Fin.val_last]
-            omega
-          · have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a =
-                p (Fin.last m) := by
-              rw [ha_eq, Fin.snoc_castSucc]
-            have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c) b = c := by
-              rw [hb_eq, Fin.snoc_last]
-            rw [ha_pi, hb_pi]
-            exact h
-    unfold risesCount
-    rw [heq, Finset.card_union_of_disjoint hdisj, Finset.card_map,
-      Finset.card_singleton, ite_eq_left h]
-  · let e : Fin (m + 1) × Fin (m + 1) ↪ Fin (m + 2) × Fin (m + 2) :=
-      ⟨fun q => (q.1.castSucc, q.2.castSucc), by
-        intro q1 q2 hq
-        simp only [Prod.mk.injEq] at hq
-        obtain ⟨h1, h2⟩ := hq
-        have ha : q1.1 = q2.1 := Fin.castSucc_injective _ h1
-        have hb : q1.2 = q2.2 := Fin.castSucc_injective _ h2
-        exact Prod.ext ha hb⟩
-    have heq : (Finset.univ.filter fun q : Fin (m + 2) × Fin (m + 2) =>
-          q.2.val = q.1.val + 1 ∧
-            (Fin.snoc (α := fun _ => Fin k) p c) q.1 <
-              (Fin.snoc (α := fun _ => Fin k) p c) q.2) =
-        ((Finset.univ.filter fun q : Fin (m + 1) × Fin (m + 1) =>
-            q.2.val = q.1.val + 1 ∧ p q.1 < p q.2).map e) := by
-      ext ⟨a, b⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.mem_map]
-      constructor
-      · rintro ⟨hadj, hlt⟩
-        by_cases hb : b = Fin.last (m + 1)
-        · subst hb
-          have ha_eq : a = (Fin.last m).castSucc :=
-            pred_last_unique m a hadj
-          have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a =
-              p (Fin.last m) := by
-            rw [ha_eq, Fin.snoc_castSucc]
-          have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c)
-              (Fin.last (m + 1)) = c := by
-            rw [Fin.snoc_last]
-          rw [ha_pi, hb_pi] at hlt
-          exact absurd hlt h
-        · have ha_ne : a ≠ Fin.last (m + 1) :=
-            ne_last_of_adj m a b hadj
-          obtain ⟨a', ha'⟩ := Fin.exists_castSucc_eq.mpr ha_ne
-          obtain ⟨b', hb'⟩ := Fin.exists_castSucc_eq.mpr hb
-          refine ⟨(a', b'), ⟨?_, ?_⟩, ?_⟩
-          · change b'.val = a'.val + 1
-            have ha_val : a'.val = a.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val ha'
-            have hb_val : b'.val = b.val := by
-              simpa only [Fin.val_castSucc] using congrArg Fin.val hb'
-            omega
-          · change p a' < p b'
-            have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a = p a' := by
-              rw [← ha', Fin.snoc_castSucc]
-            have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c) b = p b' := by
-              rw [← hb', Fin.snoc_castSucc]
-            rw [ha_pi, hb_pi] at hlt
-            exact hlt
-          · exact Prod.ext ha' hb'
-      · rintro ⟨q, ⟨hadj', hlt'⟩, heq'⟩
-        have heq_pair : (q.1.castSucc, q.2.castSucc) = (a, b) := heq'
-        have hpair : q.1.castSucc = a ∧ q.2.castSucc = b := by
-          simpa only [Prod.mk.injEq] using heq_pair
-        obtain ⟨ha_eq, hb_eq⟩ := hpair
-        constructor
-        · have ha_val : q.1.val = a.val := by
-            simpa only [Fin.val_castSucc] using congrArg Fin.val ha_eq
-          have hb_val : q.2.val = b.val := by
-            simpa only [Fin.val_castSucc] using congrArg Fin.val hb_eq
-          omega
-        · have ha_pi : (Fin.snoc (α := fun _ => Fin k) p c) a = p q.1 := by
-            rw [← ha_eq, Fin.snoc_castSucc]
-          have hb_pi : (Fin.snoc (α := fun _ => Fin k) p c) b = p q.2 := by
-            rw [← hb_eq, Fin.snoc_castSucc]
-          rw [ha_pi, hb_pi]
-          exact hlt'
-    unfold risesCount
-    rw [heq, Finset.card_map, ite_eq_right h, add_zero]
+  rw [risesCount_succ_eq_sum, risesCount_succ_eq_sum, Fin.sum_univ_castSucc]
+  simp only [Fin.succ_castSucc, Fin.succ_last, Fin.snoc_castSucc, Fin.snoc_last]
 
 -- Transport plus top letter always creates a rise.
 private theorem risesCount_snoc_castSucc_top (m k : ℕ)
@@ -1651,6 +1482,37 @@ private theorem aSeries_eq_sum_bSeries (k : ℕ) (hk : 1 ≤ k) :
       countRGF_succ_eq_sum n (d 1) k
     rw [hNat, Nat.cast_sum]
 
+/-- The coefficient, at any exponent `d`, of the sum over letters `c'` that appears in both
+recurrences for `bSeries (k + 2) c` below, for any `k` and any letter `c`. It is `0` when
+`d 0 ≤ 1`. Otherwise it adds over `c'` the number of words of length `d 0 - 1` ending in `c'`
+that `countLast` counts, with `d 1 - 1` rises when `c' < c` (no words when `d 1 = 0`) and with
+`d 1` rises when `c ≤ c'`. -/
+private theorem coeff_sum_X_mul_bSeries (k : ℕ) (c : Fin (k + 2)) (d : Fin 2 →₀ ℕ) :
+    MvPowerSeries.coeff d (∑ c' : Fin (k + 2),
+        (if c' < c then
+          MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
+            bSeries (k + 2) c'
+        else
+          MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) =
+      if d 0 ≤ 1 then 0 else
+        ((∑ c' : Fin (k + 2),
+          (if c' < c then
+            (if 1 ≤ d 1 then countLast (d 0 - 2) (d 1 - 1) (k + 2) c' else 0)
+          else countLast (d 0 - 2) (d 1) (k + 2) c') : ℕ) : ℚ) := by
+  rw [map_sum]
+  by_cases h : d 0 ≤ 1
+  · have h0 : d 0 - 1 = 0 := by omega
+    rw [ite_eq_left h]
+    refine Finset.sum_eq_zero fun c' _ => ?_
+    split_ifs <;> simp [coeff_X0X1_mul, coeff_X0_mul, coeff_bSeries, sub_single0_eval0,
+      sub_add_single_eval0, h0]
+  · have h0 : d 0 - 1 ≠ 0 := by omega
+    have h1 : 1 ≤ d 0 := by omega
+    rw [ite_eq_right h, Nat.cast_sum]
+    refine Finset.sum_congr rfl fun c' _ => ?_
+    split_ifs <;> simp [coeff_X0X1_mul, coeff_X0_mul, coeff_bSeries, sub_single0_eval0,
+      sub_single0_eval1, sub_add_single_eval0, sub_add_single_eval1, Nat.sub_sub, *]
+
 private theorem bSeries_eq_of_ne_top (k : ℕ) (c : Fin (k + 2))
     (hc : c ≠ Fin.last (k + 1)) :
     bSeries (k + 2) c =
@@ -1660,176 +1522,12 @@ private theorem bSeries_eq_of_ne_top (k : ℕ) (c : Fin (k + 2))
             bSeries (k + 2) c'
         else
           MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c') := by
-  apply MvPowerSeries.ext
-  intro d
-  rw [coeff_bSeries, map_sum]
-  simp only [apply_ite]
-  by_cases h0 : d 0 = 0
-  · have hL : (if d 0 = 0 then (0 : ℚ)
-        else (countLast (d 0 - 1) (d 1) (k + 2) c : ℚ)) = 0 := by
-      simp only [h0, ite_true]
-    have hle : ¬ 1 ≤ d 0 := by omega
-    have hle_and : ¬ (1 ≤ d 0 ∧ 1 ≤ d 1) := fun h => hle h.1
-    have hterm : ∀ c' : Fin (k + 2),
-        (if c' < c then
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              bSeries (k + 2) c')
-        else
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) = 0 := by
-      intro c'
-      by_cases hlt : c' < c
-      · simp only [ite_eq_left hlt, coeff_X0X1_mul, ite_eq_right hle_and]
-      · simp only [ite_eq_right hlt, coeff_X0_mul, ite_eq_right hle]
-    have hR : (∑ c' : Fin (k + 2),
-        (if c' < c then
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              bSeries (k + 2) c')
-        else
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) = 0 := by
-      rw [← Finset.sum_const_zero]
-      apply Finset.sum_congr rfl
-      intro c' _
-      exact hterm c'
-    rw [hL, hR]
-  · have hne : ¬ d 0 = 0 := h0
-    obtain ⟨n, hn⟩ : ∃ n, d 0 = n + 1 := ⟨d 0 - 1, by omega⟩
-    by_cases hn0 : n = 0
-    · subst hn0
-      have hd1 : d 0 = 1 := by omega
-      have hsub : d 0 - 1 = 0 := by omega
-      have hL : (if d 0 = 0 then (0 : ℚ)
-          else (countLast (d 0 - 1) (d 1) (k + 2) c : ℚ)) = 0 := by
-        rw [ite_eq_right hne, hsub, countLast_zero_eq_zero,
-          Nat.cast_zero]
-      have he0 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 = 0 := by
-        rw [sub_single0_eval0, hsub]
-      have he0' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = 0 := by
-        rw [sub_add_single_eval0, hsub]
-      have hterm : ∀ c' : Fin (k + 2),
-          (if c' < c then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) = 0 := by
-        intro c'
-        by_cases hlt : c' < c
-        · rw [ite_eq_left hlt, coeff_X0X1_mul]
-          by_cases hle : 1 ≤ d 0 ∧ 1 ≤ d 1
-          · rw [ite_eq_left hle, coeff_bSeries, he0',
-              ite_eq_left rfl]
-          · rw [ite_eq_right hle]
-        · rw [ite_eq_right hlt, coeff_X0_mul]
-          by_cases hle : 1 ≤ d 0
-          · rw [ite_eq_left hle, coeff_bSeries, he0,
-              ite_eq_left rfl]
-          · rw [ite_eq_right hle]
-      have hR : (∑ c' : Fin (k + 2),
-          (if c' < c then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) = 0 := by
-        rw [← Finset.sum_const_zero]
-        apply Finset.sum_congr rfl
-        intro c' _
-        exact hterm c'
-      rw [hL, hR]
-    · obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-      have hd0 : d 0 = m + 1 + 1 := by omega
-      have h1d0 : 1 ≤ d 0 := by omega
-      have hsub : d 0 - 1 = m + 1 := by omega
-      have hL : (if d 0 = 0 then (0 : ℚ)
-          else (countLast (d 0 - 1) (d 1) (k + 2) c : ℚ)) =
-          (countLast (m + 1) (d 1) (k + 2) c : ℚ) := by
-        rw [ite_eq_right hne, hsub]
-      have he0 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 = m + 1 := by
-        rw [sub_single0_eval0, hsub]
-      have he0_ne : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 ≠ 0 := by
-        rw [he0]; omega
-      have he0_sub : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 - 1 = m := by
-        rw [he0]; omega
-      have he1 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 = d 1 := sub_single0_eval1 d
-      have he0' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = m + 1 := by
-        rw [sub_add_single_eval0, hsub]
-      have he0'_ne : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 ≠ 0 := by
-        rw [he0']; omega
-      have he0'_sub : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 - 1 = m := by
-        rw [he0']; omega
-      have he1' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 1 = d 1 - 1 :=
-        sub_add_single_eval1 d
-      have hterm : ∀ c' : Fin (k + 2),
-          (if c' < c then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) =
-          (if c' < c then
-            (if 1 ≤ d 1 then (countLast m (d 1 - 1) (k + 2) c' : ℚ) else 0)
-          else (countLast m (d 1) (k + 2) c' : ℚ)) := by
-        intro c'
-        by_cases hlt : c' < c
-        · rw [ite_eq_left hlt]
-          rw [coeff_X0X1_mul]
-          by_cases hR : 1 ≤ d 1
-          · have hle : 1 ≤ d 0 ∧ 1 ≤ d 1 := ⟨h1d0, hR⟩
-            rw [ite_eq_left hle, coeff_bSeries, ite_eq_right he0'_ne, he0'_sub,
-              he1']
-            rw [ite_eq_left hlt, ite_eq_left hR]
-          · have hle : ¬ (1 ≤ d 0 ∧ 1 ≤ d 1) := fun h => hR h.2
-            rw [ite_eq_right hle]
-            rw [ite_eq_left hlt, ite_eq_right hR]
-        · rw [ite_eq_right hlt]
-          rw [coeff_X0_mul, ite_eq_left h1d0, coeff_bSeries,
-            ite_eq_right he0_ne, he0_sub, he1]
-          rw [ite_eq_right hlt]
-      have hR : (∑ c' : Fin (k + 2),
-          (if c' < c then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) =
-          ∑ c' : Fin (k + 2),
-            (if c' < c then
-              (if 1 ≤ d 1 then (countLast m (d 1 - 1) (k + 2) c' : ℚ) else 0)
-            else (countLast m (d 1) (k + 2) c' : ℚ)) := by
-        apply Finset.sum_congr rfl
-        intro c' _
-        exact hterm c'
-      have hNat : countLast (m + 1) (d 1) (k + 2) c =
-          ∑ c' : Fin (k + 2),
-            (if c' < c then
-              (if 1 ≤ d 1 then countLast m (d 1 - 1) (k + 2) c' else 0)
-            else countLast m (d 1) (k + 2) c') := by
-        rw [countLast_additive_of_ne_top m (d 1) k c hc]
-        apply Finset.sum_congr rfl
-        intro c' _
-        rw [card_prefix_eq m (d 1) (k + 2) c c']
-      rw [hL, hR, hNat, Nat.cast_sum]
-      apply Finset.sum_congr rfl
-      intro c' _
-      by_cases hlt : c' < c
-      · rw [ite_eq_left hlt, ite_eq_left hlt]
-        by_cases hR : 1 ≤ d 1
-        · rw [ite_eq_left hR, ite_eq_left hR]
-        · rw [ite_eq_right hR, ite_eq_right hR, Nat.cast_zero]
-      · rw [ite_eq_right hlt, ite_eq_right hlt]
+  ext d
+  rw [coeff_bSeries, coeff_sum_X_mul_bSeries]
+  rcases d 0 with _ | _ | m
+  · simp
+  · simp [countLast_zero_eq_zero]
+  · simp [countLast_additive_of_ne_top m (d 1) k c hc, card_prefix_eq]
 
 private theorem bSeries_eq_of_eq_top (k : ℕ) :
     bSeries (k + 2) (Fin.last (k + 1)) =
@@ -1841,202 +1539,13 @@ private theorem bSeries_eq_of_eq_top (k : ℕ) :
           MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) +
         MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
           aSeries (k + 1) := by
-  apply MvPowerSeries.ext
-  intro d
-  rw [coeff_bSeries, map_add, map_sum]
-  simp only [apply_ite]
-  by_cases h0 : d 0 = 0
-  · have hL : (if d 0 = 0 then (0 : ℚ)
-        else (countLast (d 0 - 1) (d 1) (k + 2) (Fin.last (k + 1)) : ℚ)) = 0 := by
-      simp only [h0, ite_true]
-    have hle : ¬ 1 ≤ d 0 := by omega
-    have hle_and : ¬ (1 ≤ d 0 ∧ 1 ≤ d 1) := fun h => hle h.1
-    have hterm : ∀ c' : Fin (k + 2),
-        (if c' < Fin.last (k + 1) then
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              bSeries (k + 2) c')
-        else
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) = 0 := by
-      intro c'
-      by_cases hlt : c' < Fin.last (k + 1)
-      · simp only [ite_eq_left hlt, coeff_X0X1_mul, ite_eq_right hle_and]
-      · simp only [ite_eq_right hlt, coeff_X0_mul, ite_eq_right hle]
-    have hR : (∑ c' : Fin (k + 2),
-        (if c' < Fin.last (k + 1) then
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-              bSeries (k + 2) c')
-        else
-          MvPowerSeries.coeff d
-            (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) = 0 := by
-      rw [← Finset.sum_const_zero]
-      apply Finset.sum_congr rfl
-      intro c' _
-      exact hterm c'
-    have hE : MvPowerSeries.coeff d
-        (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-          aSeries (k + 1)) = 0 := by
-      rw [coeff_X0X1_mul, ite_eq_right hle_and]
-    rw [hL, hR, hE, add_zero]
-  · have hne : ¬ d 0 = 0 := h0
-    obtain ⟨n, hn⟩ : ∃ n, d 0 = n + 1 := ⟨d 0 - 1, by omega⟩
-    by_cases hn0 : n = 0
-    · subst hn0
-      have hsub : d 0 - 1 = 0 := by omega
-      have hL : (if d 0 = 0 then (0 : ℚ)
-          else (countLast (d 0 - 1) (d 1) (k + 2) (Fin.last (k + 1)) : ℚ)) = 0 := by
-        rw [ite_eq_right hne, hsub, countLast_zero_eq_zero, Nat.cast_zero]
-      have he0 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 = 0 := by
-        rw [sub_single0_eval0, hsub]
-      have he0' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = 0 := by
-        rw [sub_add_single_eval0, hsub]
-      have hterm : ∀ c' : Fin (k + 2),
-          (if c' < Fin.last (k + 1) then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) = 0 := by
-        intro c'
-        by_cases hlt : c' < Fin.last (k + 1)
-        · rw [ite_eq_left hlt, coeff_X0X1_mul]
-          by_cases hle : 1 ≤ d 0 ∧ 1 ≤ d 1
-          · rw [ite_eq_left hle, coeff_bSeries, he0', ite_eq_left rfl]
-          · rw [ite_eq_right hle]
-        · rw [ite_eq_right hlt, coeff_X0_mul]
-          by_cases hle : 1 ≤ d 0
-          · rw [ite_eq_left hle, coeff_bSeries, he0, ite_eq_left rfl]
-          · rw [ite_eq_right hle]
-      have hR : (∑ c' : Fin (k + 2),
-          (if c' < Fin.last (k + 1) then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) = 0 := by
-        rw [← Finset.sum_const_zero]
-        apply Finset.sum_congr rfl
-        intro c' _
-        exact hterm c'
-      have hE : MvPowerSeries.coeff d
-          (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            aSeries (k + 1)) = 0 := by
-        rw [coeff_X0X1_mul]
-        by_cases hle : 1 ≤ d 0 ∧ 1 ≤ d 1
-        · rw [ite_eq_left hle, coeff_aSeries]
-          have hz : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-              Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = 0 := he0'
-          rw [hz, countRGF_zero_eq_zero _ _ (Nat.succ_le_succ (Nat.zero_le k)),
-            Nat.cast_zero]
-        · rw [ite_eq_right hle]
-      rw [hL, hR, hE, add_zero]
-    · obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-      have h1d0 : 1 ≤ d 0 := by omega
-      have hsub : d 0 - 1 = m + 1 := by omega
-      have hL : (if d 0 = 0 then (0 : ℚ)
-          else (countLast (d 0 - 1) (d 1) (k + 2) (Fin.last (k + 1)) : ℚ)) =
-          (countLast (m + 1) (d 1) (k + 2) (Fin.last (k + 1)) : ℚ) := by
-        rw [ite_eq_right hne, hsub]
-      have he0 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 = m + 1 := by
-        rw [sub_single0_eval0, hsub]
-      have he0_ne : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 ≠ 0 := by
-        rw [he0]; omega
-      have he0_sub : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 0 - 1 = m := by
-        rw [he0]; omega
-      have he1 : (d - Finsupp.single (0 : Fin 2) (1 : ℕ)) 1 = d 1 := sub_single0_eval1 d
-      have he0' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = m + 1 := by
-        rw [sub_add_single_eval0, hsub]
-      have he0'_ne : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 ≠ 0 := by
-        rw [he0']; omega
-      have he0'_sub : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 - 1 = m := by
-        rw [he0']; omega
-      have he1' : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-          Finsupp.single (1 : Fin 2) (1 : ℕ))) 1 = d 1 - 1 :=
-        sub_add_single_eval1 d
-      have hterm : ∀ c' : Fin (k + 2),
-          (if c' < Fin.last (k + 1) then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c')) =
-          (if c' < Fin.last (k + 1) then
-            (if 1 ≤ d 1 then (countLast m (d 1 - 1) (k + 2) c' : ℚ) else 0)
-          else (countLast m (d 1) (k + 2) c' : ℚ)) := by
-        intro c'
-        by_cases hlt : c' < Fin.last (k + 1)
-        · rw [ite_eq_left hlt, coeff_X0X1_mul]
-          by_cases hR : 1 ≤ d 1
-          · have hle : 1 ≤ d 0 ∧ 1 ≤ d 1 := ⟨h1d0, hR⟩
-            rw [ite_eq_left hle, coeff_bSeries, ite_eq_right he0'_ne, he0'_sub,
-              he1', ite_eq_left hlt, ite_eq_left hR]
-          · have hle : ¬ (1 ≤ d 0 ∧ 1 ≤ d 1) := fun h => hR h.2
-            rw [ite_eq_right hle, ite_eq_left hlt, ite_eq_right hR]
-        · rw [ite_eq_right hlt, coeff_X0_mul, ite_eq_left h1d0, coeff_bSeries,
-            ite_eq_right he0_ne, he0_sub, he1, ite_eq_right hlt]
-      have hR : (∑ c' : Fin (k + 2),
-          (if c' < Fin.last (k + 1) then
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-                bSeries (k + 2) c')
-          else
-            MvPowerSeries.coeff d
-              (MvPowerSeries.X (0 : Fin 2) * bSeries (k + 2) c'))) =
-          ∑ c' : Fin (k + 2),
-            (if c' < Fin.last (k + 1) then
-              (if 1 ≤ d 1 then (countLast m (d 1 - 1) (k + 2) c' : ℚ) else 0)
-            else (countLast m (d 1) (k + 2) c' : ℚ)) := by
-        apply Finset.sum_congr rfl
-        intro c' _
-        exact hterm c'
-      have hE : MvPowerSeries.coeff d
-          (MvPowerSeries.X (0 : Fin 2) * MvPowerSeries.X (1 : Fin 2) *
-            aSeries (k + 1)) =
-          (if 1 ≤ d 1 then (countRGF (m + 1) (d 1 - 1) (k + 1) : ℚ) else 0) := by
-        rw [coeff_X0X1_mul]
-        by_cases hR : 1 ≤ d 1
-        · have hle : 1 ≤ d 0 ∧ 1 ≤ d 1 := ⟨h1d0, hR⟩
-          rw [ite_eq_left hle, coeff_aSeries, ite_eq_left hR]
-          have hA0 : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-              Finsupp.single (1 : Fin 2) (1 : ℕ))) 0 = m + 1 := he0'
-          have hA1 : (d - (Finsupp.single (0 : Fin 2) (1 : ℕ) +
-              Finsupp.single (1 : Fin 2) (1 : ℕ))) 1 = d 1 - 1 := he1'
-          rw [hA0, hA1]
-        · have hle : ¬ (1 ≤ d 0 ∧ 1 ≤ d 1) := fun h => hR h.2
-          rw [ite_eq_right hle, ite_eq_right hR]
-      have hNat : countLast (m + 1) (d 1) (k + 2) (Fin.last (k + 1)) =
-          (∑ c' : Fin (k + 2),
-            (if c' < Fin.last (k + 1) then
-              (if 1 ≤ d 1 then countLast m (d 1 - 1) (k + 2) c' else 0)
-            else countLast m (d 1) (k + 2) c')) +
-          (if 1 ≤ d 1 then countRGF (m + 1) (d 1 - 1) (k + 1) else 0) := by
-        rw [countLast_additive_of_eq_top m (d 1) k, card_extra_eq m (d 1) k]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro c' _
-        rw [card_prefix_eq m (d 1) (k + 2) (Fin.last (k + 1)) c']
-      rw [hL, hR, hE, hNat, Nat.cast_add, Nat.cast_sum]
-      congr 1
-      · apply Finset.sum_congr rfl
-        intro c' _
-        by_cases hlt : c' < Fin.last (k + 1)
-        · rw [ite_eq_left hlt, ite_eq_left hlt]
-          by_cases hR : 1 ≤ d 1
-          · rw [ite_eq_left hR, ite_eq_left hR]
-          · rw [ite_eq_right hR, ite_eq_right hR, Nat.cast_zero]
-        · rw [ite_eq_right hlt, ite_eq_right hlt]
-      · by_cases hR : 1 ≤ d 1
-        · rw [ite_eq_left hR, ite_eq_left hR]
-        · rw [ite_eq_right hR, ite_eq_right hR, Nat.cast_zero]
+  ext d
+  rw [coeff_bSeries, map_add, coeff_sum_X_mul_bSeries, coeff_X0X1_mul, coeff_aSeries,
+    sub_add_single_eval0, sub_add_single_eval1]
+  rcases d 0 with _ | _ | m
+  · simp
+  · simp [countLast_zero_eq_zero, countRGF_zero_eq_zero]
+  · simp [countLast_additive_of_eq_top, card_prefix_eq, card_extra_eq]
 
 private theorem bSeries_zero (k : ℕ) :
     bSeries (k + 2) 0 =
