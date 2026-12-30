@@ -71,7 +71,7 @@ open MetaMathlibExt (bernoulliKernel bernoulliKernel_norm_le)
 
 /-- Maximum modulus principle on a closed disc: a bound on the boundary circle holds on the whole
 closed disc. -/
-private lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : ℝ} (hR : 0 < R)
+lemma norm_le_of_forall_mem_sphere {f : ℂ → ℂ} {s0 : ℂ} {R C : ℝ} (hR : 0 < R)
     (hf : DifferentiableOn ℂ f (closedBall s0 R)) (hC : ∀ z ∈ sphere s0 R, ‖f z‖ ≤ C) :
     ∀ z ∈ closedBall s0 R, ‖f z‖ ≤ C := by
   intro z hz
@@ -208,7 +208,7 @@ private lemma differentiableOn_dslope_and_eq {f : ℂ → ℂ} {s0 ρ : ℂ} {R 
     exact this.symm
 
 /-- Logarithmic derivative of `(z - ρ) * f₁ z`. -/
-private lemma deriv_div_eq {f f1 : ℂ → ℂ} {ρ s : ℂ} (hfz : ∀ z, f z = (z - ρ) * f1 z)
+lemma deriv_div_eq {f f1 : ℂ → ℂ} {ρ s : ℂ} (hfz : ∀ z, f z = (z - ρ) * f1 z)
     (hf1 : DifferentiableAt ℂ f1 s) (hsρ : s ≠ ρ) (hf1s : f1 s ≠ 0) :
     deriv f s / f s = 1 / (s - ρ) + deriv f1 s / f1 s := by
   have hfeq : f = fun z => (z - ρ) * f1 z := funext hfz
@@ -229,7 +229,7 @@ private lemma re_one_div_pos {w : ℂ} (hw : 0 < w.re) : 0 < (1 / w).re := by
 
 /-- Removing a zero `ρ` with `‖ρ - s0‖ ≤ R / 3` halves the constant in a bound
 `‖f z‖ ≤ A * ‖f s0‖` on the circle of radius `R` around `s0`. -/
-private lemma norm_dslope_le_half {f f1 : ℂ → ℂ} {s0 ρ : ℂ} {R A : ℝ} (hR : 0 < R)
+lemma norm_dslope_le_half {f f1 : ℂ → ℂ} {s0 ρ : ℂ} {R A : ℝ} (hR : 0 < R)
     (hρ : ρ ∈ closedBall s0 (R / 3)) (hfz : ∀ z, f z = (z - ρ) * f1 z)
     (hB : ∀ z ∈ sphere s0 R, ‖f z‖ ≤ A * ‖f s0‖) (hA : 0 ≤ A) :
     ∀ z ∈ sphere s0 R, ‖f1 z‖ ≤ (A / 2) * ‖f1 s0‖ := by
