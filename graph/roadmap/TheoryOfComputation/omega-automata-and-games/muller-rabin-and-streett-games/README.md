@@ -18,7 +18,7 @@ Parity games, the special case with priorities, are in [parity games](../parity-
 - [The Zielonka tree automaton of a Muller condition](zielonka-tree-automaton.md)
 - [Leaf arena of a Muller condition](muller-leaf-arena.md)
 - [Positional tests for individual leaves in a Muller game](positional-tests-for-muller-leaves.md)
-- [Exact memory in the Muller leaf arena](exact-memory-in-the-muller-leaf-arena.md)
+- [Memory of the Muller leaf arena](memory-of-the-muller-leaf-arena/README.md)
 - [Memory requirements of Muller games](memory-requirements-of-muller-games.md)
 - [Positionally determined Muller conditions are the Rabin conditions](positionally-determined-muller-conditions.md)
 - [Rabin games are positionally determined for the Rabin player](rabin-games-are-positionally-determined.md)
