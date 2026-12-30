@@ -31,11 +31,12 @@ So $\psi_T$ is [satisfiable over metric spaces](../../metric-satisfiable.md) if 
 
 ## Proof depends on
 
-None.
+- [A grid from separated classes of points with near successors](grid-from-separated-classes-with-near-successors.md), for assertion 2
+- [Colour classes of a scaled grid](colour-classes-of-a-scaled-grid.md), with $N=5$ and $s=\frac9{10}$, for assertion 1
 
 ## Expansion
 
-First compare the formula with the idea of a proof in the survey that the page on the [undecidability for punctured discs](punctured-disc-ms-undecidable-over-metric-spaces.md) cites. A good expansion gives a page to assertion 2: points with the same index pair have a distance of at least $4$, so the two ways from a point to its diagonal neighbor end in the same point.
+The geometric steps of both assertions have pages, listed above; the rest is the translation of the conjuncts of $\psi_T$. It remains to compare the formula with the idea of a proof in the survey that the page on the [undecidability for punctured discs](punctured-disc-ms-undecidable-over-metric-spaces.md) cites.
 
 ## Related topics
 
