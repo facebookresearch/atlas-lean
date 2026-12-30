@@ -20,11 +20,12 @@ In particular, if $K_{Q,k-1}$ is a line, then $(k-2)\,E_0(Q,k) \ge (k-1)\,\Delta
 
 ## Proof depends on
 
-- [Canonical anticommutation relations](finite-fermionic-fock-space/canonical-anticommutation-relations.md)
+- [Pair energy after removing one particle](finite-fermionic-fock-space/pair-energy-after-removing-one-particle.md), with the pair annihilators $P_{Qp}$ for the $Q+1$ modes $0,\dots,Q$
+- [Removing one particle and the overlap with a subspace](finite-fermionic-fock-space/removing-one-particle-and-the-overlap-with-a-subspace.md), with $K=K_{Q,k-1}$
 
 ## Expansion
 
-A good expansion gives a page to the identity $\sum_j \mathcal E_Q(a_j x) = (k-2)\,\mathcal E_Q(x)$, as each pair annihilator commutes with every $a_j$, and one to the bound $O(x) \le d$, by the Gram matrix of the vectors $a_j^* \psi$ for a unit vector $\psi$ of the kernel. The first also needs the number identity $\sum_j a_j^* a_j = k$ on $S_{Q,k}$, which follows from the action of the annihilators on the occupation basis, and the second that $V V^*$ and $V^* V$ have the same nonzero eigenvalues, for the matrix $V$ with columns $a_j^* \psi$.
+The two steps have pages, listed above, for every Hamiltonian that is a sum of terms $P^*P$ with pair annihilators $P$, and for every subspace. It remains to compare the statement with Theorem 2.1(I) and Lemma 2.3 of the article cited below.
 
 ## Related topics
 
