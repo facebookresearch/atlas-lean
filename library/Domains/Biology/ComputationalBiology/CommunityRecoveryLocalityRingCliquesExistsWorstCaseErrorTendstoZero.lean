@@ -14,6 +14,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Choose.Sum
@@ -59,11 +60,8 @@ private theorem root_ofReal {x : ℝ} (hx : 0 ≤ x) :
   rw [root, Real.sqrt_eq_rpow, ENNReal.ofReal_rpow_of_nonneg hx (by norm_num)]
 
 private theorem root_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
-    root (∏ i ∈ s, f i) = ∏ i ∈ s, root (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [root]
-  | insert i s hi ih => simp [hi, ih, root_mul]
+    root (∏ i ∈ s, f i) = ∏ i ∈ s, root (f i) :=
+  (ENNReal.prod_rpow_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)).symm
 
 private noncomputable def affinity {α : Type*} (q₀ q₁ : PMF α) : ℝ≥0∞ :=
   ∑' x, root (q₀ x * q₁ x)
@@ -131,21 +129,6 @@ private theorem sqrt_mul_le_average {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   rw [Real.sqrt_mul ha]
   nlinarith [sq_nonneg (√a - √b), Real.sq_sqrt ha, Real.sq_sqrt hb]
 
-private theorem affinity_le_one {α : Type*} [Finite α] (q₀ q₁ : PMF α) :
-    affinity q₀ q₁ ≤ 1 := by
-  let _ := Fintype.ofFinite α
-  have hsum (q : PMF α) : ∑ x, (q x).toReal = 1 := by
-    rw [← ENNReal.toReal_sum (fun x _ => q.apply_ne_top x)]
-    have h : ∑ x, q x = 1 := by simpa only [tsum_fintype] using q.tsum_coe
-    rw [h, ENNReal.toReal_one]
-  rw [affinity_finite, ← ENNReal.ofReal_one]
-  apply ENNReal.ofReal_le_ofReal
-  calc
-    ∑ x, √((q₀ x).toReal * (q₁ x).toReal) ≤
-        ∑ x, ((q₀ x).toReal + (q₁ x).toReal) / 2 :=
-      Finset.sum_le_sum fun _ _ => sqrt_mul_le_average ENNReal.toReal_nonneg ENNReal.toReal_nonneg
-    _ = 1 := by rw [← Finset.sum_div, Finset.sum_add_distrib, hsum, hsum]; norm_num
-
 private theorem affinity_lt_one {α : Type*} [Finite α] (q₀ q₁ : PMF α)
     (hne : q₀ ≠ q₁) : affinity q₀ q₁ < 1 := by
   classical
@@ -174,6 +157,12 @@ private theorem affinity_lt_one {α : Type*} [Finite α] (q₀ q₁ : PMF α)
         (fun _ _ => sqrt_mul_le_average ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
         ⟨x, Finset.mem_univ _, hlt⟩
     _ = 1 := by rw [← Finset.sum_div, Finset.sum_add_distrib, hsum, hsum]; norm_num
+
+private theorem affinity_le_one {α : Type*} [Finite α] (q₀ q₁ : PMF α) :
+    affinity q₀ q₁ ≤ 1 := by
+  rcases eq_or_ne q₀ q₁ with rfl | hne
+  · simp only [affinity, root_sq, PMF.tsum_coe, le_refl]
+  · exact (affinity_lt_one q₀ q₁ hne).le
 
 private theorem measure_le_tsum_root {Ω : Type*} [MeasurableSpace Ω] [Countable Ω]
     [MeasurableSingletonClass Ω] (μ ν : Measure Ω) {A : Set Ω}
@@ -309,6 +298,26 @@ private theorem disagreements_single_flip {L : ℕ} {X Y z : Fin L → Bool} {i 
   · have he : X j = Y j := not_not.mp fun hn => hj ((h j).mp hn)
     simp [disagreements, hj, he]
 
+private def changeLabels {n : ℕ} (D : Finset (Fin n)) (X : Fin n → Bool) : Fin n → Bool :=
+  fun v => if v ∈ D then !X v else X v
+
+private theorem disagreements_changeLabels {n : ℕ} (D : Finset (Fin n)) (X : Fin n → Bool) :
+    disagreements X (changeLabels D X) = D := by
+  ext v
+  by_cases hv : v ∈ D
+  · cases X v <;> simp [disagreements, changeLabels, hv]
+  · simp [disagreements, changeLabels, hv]
+
+private theorem changeLabels_disagreements {n : ℕ} (X Y : Fin n → Bool) (B : Finset (Fin n))
+    {v : Fin n} (hv : v ∈ B) : changeLabels (B ∩ disagreements X Y) X v = Y v := by
+  cases hx : X v <;> cases hy : Y v <;> simp [disagreements, changeLabels, hv, hx, hy]
+
+/-- Flipping `X` at every vertex where the two Boolean labellings differ recovers `Y`. -/
+private theorem changeLabels_all_disagreements {n : ℕ} (X Y : Fin n → Bool) :
+    changeLabels (disagreements X Y) X = Y := by
+  funext v
+  simpa using changeLabels_disagreements X Y Finset.univ (Finset.mem_univ v)
+
 private theorem sum_disagreement_card {L : ℕ} (X : Fin L → Bool) (i : Fin L) (f : ℕ → ℝ) :
     (∑ z ∈ (Finset.univ.filter fun z : Fin L → Bool => z i = X i),
       f (disagreements X z).card) =
@@ -320,28 +329,14 @@ private theorem sum_disagreement_card {L : ℕ} (X : Fin L → Bool) (i : Fin L)
       (∑ z ∈ (Finset.univ.filter fun z : Fin L → Bool => z i = X i),
         f (disagreements X z).card) =
       ∑ S ∈ U.powerset, f S.card := by
-    apply Finset.sum_bij (fun z _ => disagreements X z)
+    refine Finset.sum_nbij' (disagreements X) (fun S => changeLabels S X) ?_ ?_
+      (fun z _ => changeLabels_all_disagreements X z) (fun S _ => disagreements_changeLabels S X)
+      (fun _ _ => rfl)
     · intro z hz
-      refine Finset.mem_powerset.mpr fun j hj => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, disagreements] at hz hj
-      refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩
-      rintro rfl
-      exact hj hz.symm
-    · intro a _ b _ hab
-      funext j
-      have he : X j ≠ a j ↔ X j ≠ b j := by
-        simpa only [disagreements, Finset.mem_filter, Finset.mem_univ, true_and] using
-          Finset.ext_iff.mp hab j
-      cases hx : X j <;> cases ha : a j <;> cases hb : b j <;> simp_all
+      simp [U, Finset.subset_erase, disagreements, (Finset.mem_filter.mp hz).2]
     · intro S hS
-      have hi : i ∉ S := fun hi => (Finset.mem_erase.mp (Finset.mem_powerset.mp hS hi)).1 rfl
-      refine ⟨fun j => if j ∈ S then !X j else X j, by simp [hi], ?_⟩
-      ext j
-      by_cases hj : j ∈ S
-      · cases X j <;> simp [disagreements, hj]
-      · simp [disagreements, hj]
-    · intro z hz
-      rfl
+      have hi := (Finset.subset_erase.mp (Finset.mem_powerset.mp hS)).2
+      simp [changeLabels, hi]
   rw [hsum]
   have hL : L - 1 + 1 = L := by have := i.isLt; omega
   rw [Finset.sum_powerset_apply_card, hU, hL]
@@ -608,20 +603,12 @@ private theorem degree_sum {n r L : ℕ} (v : Fin n) :
   classical
   have h := cards_cliqueSets (n := n) (r := r) (L := L) (fun _ => True)
   simp only [Finset.filter_true] at h
-  rw [h]
-  calc
-    n * (incident r L v).card = ∑ i : Fin n, (incident r L i).card := by
-      simp_rw [incident_card_eq _ v]
-      simp
-    _ = ∑ S ∈ cliqueSets n r L, ∑ i : Fin n, if i ∈ S then 1 else 0 := by
-      simp only [incident, Finset.card_eq_sum_ones, Finset.sum_filter]
-      exact Finset.sum_comm
-    _ = L * (cliqueSets n r L).card := by
-      simp_rw [← Finset.sum_filter, ← Finset.card_eq_sum_ones, Finset.filter_mem_eq_inter,
-        Finset.univ_inter]
-      rw [Finset.sum_congr rfl (g := fun _ => L)
-        (fun S hS => (mem_cliqueSets.mp hS).1)]
-      simp [mul_comm]
+  rw [h, mul_comm L]
+  conv_lhs => lhs; rw [← Fintype.card_fin n, ← Finset.card_univ]
+  refine Finset.card_mul_eq_card_mul (fun i S => i ∈ S) (fun i _ => incident_card_eq i v) ?_
+  intro S hS
+  rw [Finset.bipartiteBelow, Finset.filter_mem_eq_inter, Finset.univ_inter]
+  exact (mem_cliqueSets.mp hS).1
 
 private theorem card_oneIntersection_ge {n r L : ℕ} (hL : 1 ≤ L)
     (B D : Finset (Fin n)) (hB : ∀ i ∈ B, ∀ j ∈ B, i ≠ j → (ringGraph n r).Adj i j) :
@@ -759,6 +746,16 @@ private theorem window_flip_symm {n : ℕ} (B : Finset (Fin n)) (X Y : Fin n →
     simp only [disagreements, ne_comm]
   rw [he]
 
+/-- If `U` lies in both windows and `X` differs from `Y` on at most `k` vertices of `A`
+and from the flip of `Y` on at most `k` vertices of `B`, then `U` has at most `2 * k` vertices. -/
+private theorem overlap_card_le {n k : ℕ} {A B U : Finset (Fin n)} {X Y : Fin n → Bool}
+    (hA : U ⊆ A) (hB : U ⊆ B) (ha : windowDisagreements A X Y ≤ k)
+    (hb : windowDisagreements B X (flipLabels Y) ≤ k) : U.card ≤ 2 * k := by
+  rw [windowDisagreements, window_flip] at hb
+  rw [← Finset.card_sdiff_add_card_inter U (disagreements X Y), two_mul]
+  exact Nat.add_le_add ((Finset.card_le_card (Finset.sdiff_subset_sdiff_left _ hB)).trans hb)
+    ((Finset.card_le_card (Finset.inter_subset_inter hA Finset.Subset.rfl)).trans ha)
+
 private theorem consistent_orientation {n s k : ℕ} (hn : 2 ≤ n) (hs : s < n)
     (hk : 2 * k < s) (X Y : Fin n → Bool)
     (h : ∀ i : Fin n, windowDisagreements (arc i s) X Y ≤ k ∨
@@ -766,36 +763,10 @@ private theorem consistent_orientation {n s k : ℕ} (hn : 2 ≤ n) (hs : s < n)
     (∀ i : Fin n, windowDisagreements (arc i s) X Y ≤ k) ∨
     (∀ i : Fin n, windowDisagreements (arc i s) X (flipLabels Y) ≤ k) := by
   have : NeZero n := ⟨by omega⟩
-  let D := disagreements X Y
   let a : Fin n := ⟨1, hn⟩
-  have hcard (i : Fin n) : ((arc i s).erase i).card = s := by
+  have hcard (i : Fin n) : 2 * k < ((arc i s).erase i).card := by
     have hi : i ∈ arc i s := by simp [mem_arc]
-    rw [Finset.card_erase_of_mem hi, arc_card i hs, Nat.add_sub_cancel]
-  have no_switch (i : Fin n) :
-      ¬ (windowDisagreements (arc i s) X Y ≤ k ∧
-          windowDisagreements (arc (i + a) s) X (flipLabels Y) ≤ k) ∧
-      ¬ (windowDisagreements (arc i s) X (flipLabels Y) ≤ k ∧
-          windowDisagreements (arc (i + a) s) X Y ≤ k) := by
-    let B := (arc i s).erase i
-    have hi : B ⊆ arc i s := Finset.erase_subset _ _
-    have hj : B ⊆ arc (i + a) s := arc_overlap hn i
-    have ht := Finset.card_sdiff_add_card_inter B D
-    change (B \ D).card + (B ∩ D).card = B.card at ht
-    rw [hcard i] at ht
-    simp only [windowDisagreements, window_flip]
-    constructor
-    · rintro ⟨ha, hb⟩
-      have h₁ : (B ∩ D).card ≤ k :=
-        (Finset.card_le_card (Finset.inter_subset_inter hi Finset.Subset.rfl)).trans ha
-      have h₂ : (B \ D).card ≤ k :=
-        (Finset.card_le_card (Finset.sdiff_subset_sdiff_left D hj)).trans hb
-      omega
-    · rintro ⟨ha, hb⟩
-      have h₁ : (B \ D).card ≤ k :=
-        (Finset.card_le_card (Finset.sdiff_subset_sdiff_left D hi)).trans ha
-      have h₂ : (B ∩ D).card ≤ k :=
-        (Finset.card_le_card (Finset.inter_subset_inter hj Finset.Subset.rfl)).trans hb
-      omega
+    rwa [Finset.card_erase_of_mem hi, arc_card i hs, Nat.add_sub_cancel]
   have propagate (Z : Fin n → Bool)
       (h0 : windowDisagreements (arc 0 s) X Z ≤ k)
       (hstep : ∀ i : Fin n, windowDisagreements (arc i s) X Z ≤ k →
@@ -812,10 +783,10 @@ private theorem consistent_orientation {n s k : ℕ} (hn : 2 ≤ n) (hs : s < n)
         exact Nat.mod_eq_of_lt hj
       exact he ▸ hstep ⟨j, hj'⟩ (ih hj')
   rcases h 0 with h0 | h0
-  · exact Or.inl (propagate Y h0 (fun i hi =>
-      (h _).resolve_right (fun hj => (no_switch i).1 ⟨hi, hj⟩)))
-  · exact Or.inr (propagate (flipLabels Y) h0 (fun i hi =>
-      (h _).resolve_left (fun hj => (no_switch i).2 ⟨hi, hj⟩)))
+  · refine Or.inl (propagate Y h0 fun i hi => (h _).resolve_right fun hj => ?_)
+    exact (hcard i).not_ge (overlap_card_le (Finset.erase_subset _ _) (arc_overlap hn i) hi hj)
+  · refine Or.inr (propagate (flipLabels Y) h0 fun i hi => (h _).resolve_left fun hj => ?_)
+    exact (hcard i).not_ge (overlap_card_le (arc_overlap hn i) (Finset.erase_subset _ _) hj hi)
 
 private theorem sparse_single_count {n r L k : ℕ} (D : Finset (Fin n))
     (hD : ∀ i : Fin n, (arc i (min r (n - 1)) ∩ D).card ≤ k) (v : Fin n) :
@@ -828,23 +799,6 @@ private theorem sparse_single_count {n r L k : ℕ} (D : Finset (Fin n))
   let b := (2 * (s + 1)) ^ (L - 2)
   let F := (cliqueSets n r L).filter fun S => (S ∩ D).card = 1
   let G (i : Fin n) := F.filter (i ∈ ·)
-  have hcover : D.biUnion G = F := by
-    ext S
-    simp only [Finset.mem_biUnion, G, Finset.mem_filter]
-    refine ⟨fun ⟨_, _, hS, _⟩ => hS, fun hS => ?_⟩
-    obtain ⟨i, hi⟩ := Finset.card_eq_one.mp (Finset.mem_filter.mp hS).2
-    have hm : i ∈ S ∩ D := hi.symm ▸ Finset.mem_singleton_self i
-    exact ⟨i, (Finset.mem_inter.mp hm).2, hS, (Finset.mem_inter.mp hm).1⟩
-  have hdisj : (D : Set (Fin n)).PairwiseDisjoint G := by
-    intro i hi j hj hne
-    apply Finset.disjoint_left.mpr
-    intro S hSi hSj
-    obtain ⟨w, hw⟩ := Finset.card_eq_one.mp
-      (Finset.mem_filter.mp (Finset.mem_filter.mp hSi).1).2
-    have hiw : i ∈ S ∩ D := Finset.mem_inter.mpr ⟨(Finset.mem_filter.mp hSi).2, hi⟩
-    have hjw : j ∈ S ∩ D := Finset.mem_inter.mpr ⟨(Finset.mem_filter.mp hSj).2, hj⟩
-    rw [hw, Finset.mem_singleton] at hiw hjw
-    exact hne (hiw.trans hjw.symm)
   have hgood (i : Fin n) (hi : i ∈ D) :
       (incident r L v).card - 2 * k * b ≤ (G i).card := by
     let a : Fin n := ⟨s, by dsimp [s]; have := i.isLt; omega⟩
@@ -884,16 +838,16 @@ private theorem sparse_single_count {n r L k : ℕ} (D : Finset (Fin n))
           · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨h, hjD⟩)
         · exact Finset.mem_filter.mpr ⟨hCS, Finset.insert_subset_iff.mpr
             ⟨hiS, Finset.singleton_subset_iff.mpr hjS⟩⟩
-    have hsum : (W.biUnion C).card ≤ 2 * k * b := calc
-      _ ≤ ∑ j ∈ W, (C j).card := Finset.card_biUnion_le
-      _ ≤ ∑ _ ∈ W, b := Finset.sum_le_sum hC
-      _ ≤ _ := by simpa using Nat.mul_le_mul_right b hW
+    have hsum := (W.card_biUnion_le_card_mul C b hC).trans (Nat.mul_le_mul_right b hW)
     have hle := (Finset.card_le_card hbad).trans (Finset.card_union_le _ _)
     rw [incident_card_eq i v] at hle
     omega
   change _ ≤ F.card
-  rw [← hcover, Finset.card_biUnion hdisj]
-  simpa using Finset.sum_le_sum (s := D) hgood
+  rw [← mul_one F.card]
+  refine Finset.card_mul_le_card_mul (fun i S => i ∈ S) hgood ?_
+  intro S hS
+  rw [Finset.bipartiteBelow, Finset.filter_mem_eq_inter, Finset.inter_comm]
+  exact (Finset.mem_filter.mp hS).2.le
 
 private theorem loss_sum_ge {n r L : ℕ} {p : unitInterval}
     (hp₀ : 0 < (p : ℝ)) (hp₁ : (p : ℝ) < 1) {T : Finset (Fin L → Fin n)}
@@ -989,20 +943,6 @@ private theorem compare_localScore {n r L : ℕ} (lam : ℝ≥0) (p : unitInterv
   rw [map_restrictSample]
   exact compare_lwiseLaw T lam p X Y
 
-private def changeLabels {n : ℕ} (D : Finset (Fin n)) (X : Fin n → Bool) : Fin n → Bool :=
-  fun v => if v ∈ D then !X v else X v
-
-private theorem disagreements_changeLabels {n : ℕ} (D : Finset (Fin n)) (X : Fin n → Bool) :
-    disagreements X (changeLabels D X) = D := by
-  ext v
-  by_cases hv : v ∈ D
-  · cases X v <;> simp [disagreements, changeLabels, hv]
-  · simp [disagreements, changeLabels, hv]
-
-private theorem changeLabels_disagreements {n : ℕ} (X Y : Fin n → Bool) (B : Finset (Fin n))
-    {v : Fin n} (hv : v ∈ B) : changeLabels (B ∩ disagreements X Y) X v = Y v := by
-  cases hx : X v <;> cases hy : Y v <;> simp [disagreements, changeLabels, hv, hx, hy]
-
 private def admissible {n r L : ℕ} (s k : ℕ) (lam : ℝ≥0) (p : unitInterval)
     (z : ringCliques n r L → SampleList (Fin L → Bool)) (X : Fin n → Bool) : Prop :=
   ∀ (i : Fin n) (Y : Fin n → Bool),
@@ -1065,9 +1005,7 @@ private theorem local_error {n r L k : ℕ} (hn : 2 ≤ n)
     obtain ⟨i, Y, hXY, hXY', hscore⟩ := hz
     let D := B i ∩ disagreements X Y
     have hD : D ⊆ B i := Finset.inter_subset_left
-    have hDD : B i \ D = B i \ disagreements X Y := by
-      ext v
-      simp [D]
+    have hDD : B i \ D = B i \ disagreements X Y := Finset.sdiff_inter_self_left _ _
     have hS : D ∈ S i := Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hD, hXY,
       by rwa [hDD, ← window_flip]⟩
     have hloc := localScore_congr lam p (B i) z
@@ -1163,9 +1101,7 @@ private theorem error_bound {n r L k : ℕ} (hn : 2 ≤ n) (hk : 2 * k < min r (
           · simpa only [lwiseLaw_flipLabels] using hY.2
       obtain ⟨Y, hY, hne, hcmp⟩ := hcandidate
       let D := disagreements X Y
-      have he : changeLabels D X = Y := by
-        funext v
-        simpa using changeLabels_disagreements X Y Finset.univ (Finset.mem_univ v)
+      have he : changeLabels D X = Y := changeLabels_all_disagreements X Y
       have hD : D ≠ ∅ := by
         intro hd
         apply hne
@@ -1248,14 +1184,8 @@ private theorem window_energy {n r L : ℕ} (hL : 2 ≤ L) {p : unitInterval}
   rcases le_total D.card (B \ D).card with h | h
   · simpa only [min_eq_left h, max_eq_right h] using hsmall D hD
   · rw [min_eq_right h, max_eq_left h]
-    have hsub : B \ (B \ D) = D := by
-      ext v
-      simp only [Finset.mem_sdiff, not_and, not_not]
-      by_cases hv : v ∈ D
-      · simp [hv, hD hv]
-      · simp [hv]
     have hb := hsmall (B \ D) Finset.sdiff_subset
-    rw [hsub] at hb
+    rw [Finset.sdiff_sdiff_eq_self hD] at hb
     apply hb.trans (le_of_eq ?_)
     refine Finset.sum_congr rfl fun e _ => ?_
     have he : changeLabels (B \ D) X ∘ e.1 = flipLabels (changeLabels D X ∘ e.1) := by
