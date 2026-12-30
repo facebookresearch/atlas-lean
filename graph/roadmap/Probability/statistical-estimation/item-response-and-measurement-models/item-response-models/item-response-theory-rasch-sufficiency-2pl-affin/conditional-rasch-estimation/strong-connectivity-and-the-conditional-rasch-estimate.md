@@ -6,9 +6,7 @@ The claim attributed to Fischer (1981) is that a finite maximizing vector exists
 
 ## Expansion
 
-- The conditional log-likelihood is strictly concave on the zero-sum space if at least one person has a score strictly between $0$ and $k$.
-- If the item graph is strongly connected, the conditional log-likelihood attains its maximum on that space.
-- If the item graph is not strongly connected, the conditional log-likelihood has no unique maximizer on that space.
+The strict concavity, the existence of a maximizer on a strongly connected item graph, and the failure of existence or uniqueness on every other item graph have pages of their own, listed below. It remains to compare the criterion with the statement in the article by Fischer cited below, including its treatment of people with score $0$ or $k$.
 
 ## Depends on
 
@@ -17,9 +15,10 @@ The claim attributed to Fischer (1981) is that a finite maximizing vector exists
 
 ## Proof depends on
 
-- [Directional derivative of log-sum-exp](../../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/has-deriv-at-log-sum-exp-line.md)
-- [Derivative of a softmax mean along a line of scores](../../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/has-deriv-at-dot-product-softmax.md)
-- [Minimisation of a coercive convex functional](../../../../../../Analysis/hilbert-spaces/weak-lower-semicontinuity-and-minimization/minimum-of-a-coercive-convex-functional.md)
+- [Strict concavity of the conditional Rasch log-likelihood](strict-concavity-of-the-conditional-rasch-log-likelihood.md)
+- A strictly concave function has at most one maximizer on a convex set (`StrictConcaveOn.eq_of_isMaxOn` in Mathlib).
+- [The conditional Rasch log-likelihood attains its maximum on a strongly connected item graph](conditional-rasch-likelihood-on-a-strongly-connected-item-graph.md)
+- [The conditional Rasch log-likelihood has no unique maximizer on an item graph that is not strongly connected](conditional-rasch-likelihood-on-an-item-graph-that-is-not-strongly-connected.md)
 
 ## Sources
 
