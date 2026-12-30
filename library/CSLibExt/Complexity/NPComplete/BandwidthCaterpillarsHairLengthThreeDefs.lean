@@ -19,7 +19,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 # BANDWIDTH for caterpillars with hairs of length at most 3: definitions
 
 These definitions are used by
-`WantedExt.Complexity.NPComplete.BandwidthCaterpillarsHairLengthThreeWanted` and
+`CSLibExt.Complexity.NPComplete.BandwidthCaterpillarsHairLengthThree` and
 `CSLibExt.Complexity.NPComplete.BandwidthCaterpillarsHairLengthThreeMemNP`.
 
 Encoding: an instance `(n, E, K)` is decoded from a bitstring with the repository's canonical
