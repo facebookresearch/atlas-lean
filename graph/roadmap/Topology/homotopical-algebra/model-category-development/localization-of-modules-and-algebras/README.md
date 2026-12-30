@@ -50,7 +50,11 @@ a separate question.
 
 ## The Bousfield interpretation of coefficient inversion
 
-- [The Bousfield localization map for coefficient inversion](homogeneous-bousfield.md)
+For $E=R[X^{-1}]$, the first two statements give the two conditions for
+$M\to E\wedge_R^{\mathbf L}M$ to be the Bousfield localization of $M$ at $E$.
+
+- [The coefficient inversion map is an equivalence after smashing](coefficient-inversion-equivalence.md)
+- [Locality of the target of coefficient inversion](coefficient-inversion-local-target.md)
 - [Realizing coefficient localization as a cell algebra unit](cell-unit.md)
 
 ## Further scope
