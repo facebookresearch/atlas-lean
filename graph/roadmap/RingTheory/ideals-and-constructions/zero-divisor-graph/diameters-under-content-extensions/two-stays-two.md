@@ -10,9 +10,12 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 ## Depends on
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
-- [Distances in the nonempty zero-divisor graph](diameter-range.md)
+- [Nonzero zero divisors](../vertex.md)
+- [The zero-divisor graph](../zero-divisor-graph.md)
+- [The extended diameter of a simple graph](extended-diameter.md)
 - [Property (A) for ideals contained in the zero divisors](property-a.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Minimal prime ideals of a commutative semiring](minimal-primes.md)
 - [Nilradical of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
@@ -22,13 +25,9 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 - [Two ring-theoretic ways for the zero-divisor graph to have diameter two](diameter-two-test.md)
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
-- [Diameter cannot decrease in a content extension](diameter-monotonicity.md)
+- [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Minimal primes of a content algebra](minimal-primes-extend.md)
 - [The nilradical of a content algebra](nilradical-extends.md)
-
-## Expansion
-
-For the reduced alternative, use the correspondence of minimal primes (Corollary 6, p. 4) and the nilradical upstairs (Lemma 23(1), pp. 8–9). For the primal alternative, use Theorem 22(2) to pass Property (A) upward, Lemma 23(3) for the nonzero square, and Theorem 22(3) with surjectivity of content to recover Property (A) downstairs.
 
 ## Sources
 
