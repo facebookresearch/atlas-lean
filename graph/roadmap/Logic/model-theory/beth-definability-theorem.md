@@ -10,15 +10,6 @@ $$
 
 This is **explicit definability** over $T$. The same formula must work in every model. The displayed equivalence relates two truth judgments; it is not an assertion that $R$ and a formula are identical syntactic objects.
 
-## Depends on
-
-- [Symbols of a formula](../first-order-logic/first-order-syntax/formula-symbols.md)
-
-## Proof depends on
-
-- [Craig interpolation for first-order logic](../proof-theory/craig-interpolation-for-first-order-logic.md)
-- [Compactness theorem for first-order logic](compactness-theorem-for-first-order-logic.md)
-
 ## Expansion
 
 Rename $R$ in a second copy of $T$ but keep the other symbols fixed. Implicit definability rules out a joint model of these theories in which the two predicates disagree on a tuple. Compactness reduces the inconsistency to finite premises. Craig interpolation gives a formula using only the shared vocabulary, so neither copy of $R$ is needed in the definition. Conversely, an isomorphism of the reducts preserves satisfaction of every $R$-free formula, explaining why an explicit definition also gives implicit definability.
