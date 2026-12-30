@@ -50,6 +50,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Tactic.Cases
 public import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 @[expose] public section
 
@@ -1079,79 +1080,10 @@ private lemma bounded_on_compact_piece_of_I {α : ℝ} (hα : HasControlledInteg
 
 /-- `I(α)` is dense in `ℝ` when `α` is irrational. -/
 private lemma I_dense {α : ℝ} (hα : Irrational α) : Dense (I α) := by
-  refine fun x ↦ Metric.mem_closure_iff.2 fun ε εpos ↦ ?_
-  obtain ⟨n, m, hnm⟩ : ∃ n : ℤ, ∃ m : ℤ, |n * α - m| < ε ∧ 0 < n := by
-    obtain ⟨n1, n2, hn1n2, h_interval⟩ :
-        ∃ n1 n2 : ℕ,
-          n1 < n2 ∧ |Int.fract (n1 * α) - Int.fract (n2 * α)| < ε := by
-      have h_pigeonhole :
-          ∃ n1 n2 : ℕ,
-            n1 < n2 ∧
-            ⌊Int.fract (n1 * α) / ε⌋ = ⌊Int.fract (n2 * α) / ε⌋ := by
-        by_contra! h
-        exact absurd
-          (Set.infinite_range_of_injective (fun n m hnm ↦
-            le_antisymm
-              (not_lt.mp fun contra ↦ h _ _ contra hnm.symm)
-              (not_lt.mp fun contra ↦ h _ _ contra hnm)))
-          (Set.not_infinite.mpr <|
-            Set.Finite.subset
-              (Set.finite_Ico (0 : ℤ) (⌈ε⁻¹⌉₊ : ℤ)) <|
-              Set.range_subset_iff.mpr fun n ↦
-                ⟨ Int.floor_nonneg.mpr <|
-                    div_nonneg (Int.fract_nonneg _) εpos.le,
-                  Int.floor_lt.mpr <| by
-                    simpa using (div_lt_iff₀ εpos).2 (by
-                      nlinarith [
-                        Nat.le_ceil (ε⁻¹),
-                        Int.fract_lt_one ((n : ℝ) * α),
-                        mul_inv_cancel₀ εpos.ne']) ⟩)
-      obtain ⟨ n1, n2, h1, h2 ⟩ := h_pigeonhole
-      rw [Int.floor_eq_iff] at h2
-      exact ⟨ n1, n2, h1, abs_lt.mpr ⟨ by
-        nlinarith [
-          Int.floor_le (Int.fract (n2 * α) / ε),
-          Int.lt_floor_add_one (Int.fract (n2 * α) / ε),
-          mul_div_cancel₀ (Int.fract (n1 * α)) εpos.ne',
-          mul_div_cancel₀ (Int.fract (n2 * α)) εpos.ne'], by
-        nlinarith [
-          Int.floor_le (Int.fract (n2 * α) / ε),
-          Int.lt_floor_add_one (Int.fract (n2 * α) / ε),
-          mul_div_cancel₀ (Int.fract (n1 * α)) εpos.ne',
-          mul_div_cancel₀ (Int.fract (n2 * α)) εpos.ne'] ⟩ ⟩
-    exact ⟨ n2 - n1, ⌊ (n2 : ℝ) * α⌋ - ⌊ (n1 : ℝ) * α⌋, by
-      push_cast
-      rw [abs_lt]
-      constructor <;>
-        linarith [
-          abs_lt.mp h_interval,
-          Int.fract_add_floor ((n2 : ℝ) * α),
-          Int.fract_add_floor ((n1 : ℝ) * α)], by linarith ⟩
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, |k * (n * α - m) - x| < ε := by
-    exact ⟨⌊x / (n * α - m)⌋, by
-      have h_nonzero : (n * α - m : ℝ) ≠ 0 :=
-        sub_ne_zero_of_ne <| by
-          intro h
-          exact hα <| ⟨m / n, by
-            push_cast
-            rw [div_eq_iff (by norm_cast; linarith)]
-            linarith⟩
-      rw [abs_lt]
-      constructor <;>
-        nlinarith [
-          Int.floor_le (x / (n * α - m)),
-          Int.lt_floor_add_one (x / (n * α - m)),
-          mul_div_cancel₀ x h_nonzero,
-          abs_lt.mp hnm.1] ⟩
-  refine ⟨(k * n : ℤ) * α + ((-k * m : ℤ) : ℝ), ⟨ k * n, -k * m, rfl ⟩, ?_⟩
-  have h_eq : (k * n : ℤ) * α + ((-k * m : ℤ) : ℝ) = k * (n * α - m) := by
-    push_cast
-    ring
-  rw [Real.dist_eq]
-  have hhk : |x - k * (n * α - m)| < ε := by
-    simpa [abs_sub_comm] using hk
-  convert hhk using 2
-  rw [h_eq]
+  have h : Irrational (α / 1) := by simpa using hα
+  refine (dense_addSubgroupClosure_pair_iff.mpr h).mono fun x hx ↦ ?_
+  obtain ⟨n, k, rfl⟩ := AddSubgroup.mem_closure_pair.mp hx
+  exact ⟨n, k, by simp [zsmul_eq_mul]⟩
 
 /-- Existence of positive `c, d ∈ I(α)` with `Nc + (N+1)d = b - a`. -/
 private lemma choose_positive_c_d_in_I {α : ℝ} (hα : Irrational α)
