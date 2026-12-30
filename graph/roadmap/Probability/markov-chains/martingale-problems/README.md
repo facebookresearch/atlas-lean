@@ -19,3 +19,4 @@
 - [Uniqueness for martingale problems on a metric space by duality](uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md)
 - [The duality identity for two martingale problems with dual generators](duality-identity-from-dual-generators.md)
 - [Well-posed martingale problems give strong Markov families](well-posed-martingale-problems-yield-strong-mark.md)
+- [A core outside the graph does not give the strong Markov property](a-core-outside-the-graph-without-the-strong-markov-property.md)
