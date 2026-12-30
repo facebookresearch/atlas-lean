@@ -138,6 +138,93 @@ private theorem StarPath.mono (h : StarPath φ w L) {M : ℕ} (hM : M ≤ L) : S
   star i hi := h.star i (by omega)
   loc i hi := h.loc i (by omega)
 
+/-- A stretch of a star path. -/
+private theorem StarPath.up (h : StarPath φ x p) (a ℓ : ℕ) (hl : a + ℓ ≤ p) :
+    StarPath φ (fun t => x (a + t)) ℓ where
+  inj i hi j hj e := by have := h.inj _ (by omega) _ (by omega) e; omega
+  star i hi := h.star (a + i) (by omega)
+  loc i hi := h.loc (a + i) (by omega)
+
+/-- A stretch of a star path, read backwards. -/
+private theorem StarPath.down (hs : ∀ a b, φ a b = φ b a) (h : StarPath φ x p) (a ℓ : ℕ)
+    (hl : ℓ ≤ a) (ha : a ≤ p) : StarPath φ (fun t => x (a - t)) ℓ where
+  inj i hi j hj e := by have := h.inj _ (by omega) _ (by omega) e; omega
+  star i hi := h.edge hs
+  loc i hi := h.edge_ne hs
+
+/-- A path with one vertex. -/
+private theorem StarPath.single (v : V) : StarPath φ (fun _ => v) 0 :=
+  ⟨fun i hi j hj _ => by omega, fun i hi => by omega, fun i hi => by omega⟩
+
+/-- Join two vertex-disjoint star paths by a star edge whose colour differs from the adjacent
+edge on each nontrivial side. For `x = id` the indices are the vertices themselves. -/
+private theorem glue_paths {ι : Type*} {x : ι → V} {π π' : ℕ → ι} {L L' : ℕ}
+    (h : StarPath φ (fun t => x (π t)) L)
+    (h' : StarPath φ (fun t => x (π' t)) L') (hd : ∀ i ≤ L, ∀ j ≤ L', x (π i) ≠ x (π' j))
+    (hst : StarEdge φ (x (π L)) (x (π' 0)))
+    (h1 : 1 ≤ L → φ (x (π (L - 1))) (x (π L)) ≠ φ (x (π L)) (x (π' 0)))
+    (h2 : 1 ≤ L' → φ (x (π L)) (x (π' 0)) ≠ φ (x (π' 0)) (x (π' 1))) :
+    StarPath φ (fun t => x (if t ≤ L then π t else π' (t - (L + 1)))) (L + 1 + L') := by
+  constructor
+  · intro i hi j hj e
+    split_ifs at e with h3 h4 h4
+    · exact h.inj _ h3 _ h4 e
+    · exact absurd e (hd _ h3 _ (by omega))
+    · exact absurd e.symm (hd _ h4 _ (by omega))
+    · have := h'.inj _ (by omega) _ (by omega) e; omega
+  · intro i hi
+    rcases lt_trichotomy i L with h3 | rfl | h3
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.star i h3
+    · rw [ite_eq_left (by omega), ite_eq_right (by omega), Nat.sub_self]; exact hst
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+      have := h'.star (i - (L + 1)) (by omega)
+      rwa [show i - (L + 1) + 1 = i + 1 - (L + 1) by omega] at this
+  · intro i hi
+    rcases lt_trichotomy (i + 1) L with h3 | h3 | h3
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.loc i h3
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
+      rw [show i + 2 - (L + 1) = 0 by omega, h3]
+      have := h1 (by omega)
+      rwa [show L - 1 = i by omega] at this
+    · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h3) with h5 | h5
+      · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+        rw [show i + 1 - (L + 1) = 0 by omega, show i + 2 - (L + 1) = 1 by omega, ← h5]
+        exact h2 (by omega)
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+        have := h'.loc (i - (L + 1)) (by omega)
+        rwa [show i - (L + 1) + 1 = i + 1 - (L + 1) by omega,
+          show i - (L + 1) + 2 = i + 2 - (L + 1) by omega] at this
+
+/-- Prepending a fresh vertex by a star edge of a different colour. -/
+private theorem StarPath.cons (h : StarPath φ w L) {v : V} (hv : ∀ i ≤ L, v ≠ w i)
+    (hst : StarEdge φ v (w 0)) (hc : 1 ≤ L → φ v (w 0) ≠ φ (w 0) (w 1)) :
+    StarPath φ (fun i => if i = 0 then v else w (i - 1)) (L + 1) := by
+  simpa [add_comm 1] using glue_paths (x := id) (π := fun _ => v) (π' := w)
+    (StarPath.single _) h (fun _ _ j hj => hv j hj) hst (fun h0 => by omega) hc
+
+/-- Extending a star path by one vertex. -/
+private theorem StarPath.snoc (h : StarPath φ w L) {v : V} (hv : ∀ i ≤ L, w i ≠ v)
+    (hst : StarEdge φ (w L) v) (hc : 1 ≤ L → φ (w (L - 1)) (w L) ≠ φ (w L) v) :
+    StarPath φ (fun i => if i ≤ L then w i else v) (L + 1) :=
+  glue_paths (x := id) (π := w) (π' := fun _ => v) h (StarPath.single _)
+    (fun i hi _ _ => hv i hi) hst hc (fun h0 => by omega)
+
+/-- Rotation of a path at a leaf of its first vertex. -/
+private theorem StarPath.rotate (hs : ∀ a b, φ a b = φ b a) (h : StarPath φ x p) {b : ℕ}
+    (hb : 2 ≤ b) (hbp : b ≤ p) (hc : Centred φ (x 0) (φ (x 0) (x b)))
+    (hne : φ (x 0) (x b) ≠ φ (x 0) (x 1)) :
+    StarPath φ (fun i => x (if i < b then b - 1 - i else i)) p := by
+  have hR := glue_paths (x := x) (π := fun i => b - 1 - i) (π' := fun i => b + i)
+    (h.down hs (b - 1) (b - 1) le_rfl (by omega)) (h.up b (p - b) (by omega))
+    (fun i hi j hj => h.ne) (by rw [Nat.sub_self]; exact Or.inl hc)
+    (fun _ => by
+      rw [Nat.sub_self, show b - 1 - (b - 1 - 1) = 1 by omega, hs (x 1)]
+      exact hne.symm)
+    (fun _ => by rw [Nat.sub_self]; intro e; exact hc.elim e.symm h.ne h.ne h.ne)
+  convert hR using 1
+  · funext i; congr 1; split_ifs <;> omega
+  · omega
+
 /-- If no cycle on `q + 2` vertices is rainbow, the pair of ends of a star path with `q + 1` edges
 has the colour of the first edge, centred at the first vertex, or the colour of the last edge,
 centred at the last vertex. -/
@@ -181,29 +268,19 @@ private theorem close_path_mod (hs : ∀ a b, φ a b = φ b a) (hq : 1 ≤ q) (h
     have hA := close_path hs hN (h.mono (M := q + 1) (by omega))
     let w' : ℕ → V := fun i => w (if i = 0 then 0 else i + q)
     have h' : StarPath φ w' (L - q) := by
-      constructor
-      · intro i hi j hj e
-        have := h.inj _ (by split_ifs <;> omega) _ (by split_ifs <;> omega) e
-        split_ifs at this <;> omega
-      · intro i hi
-        rcases Nat.eq_zero_or_pos i with rfl | h0
-        · simp only [w', ite_true, zero_add, one_ne_zero, ite_false]
-          rw [show 1 + q = q + 1 by omega]
+      have hshort := (h.up (q + 1) (L - q - 1) (by omega)).cons (v := w 0)
+        (fun i hi => h.ne) (by
           rcases hA with ⟨e, hc⟩ | ⟨e, hc⟩
           · left; rw [e]; exact hc
-          · right; rw [e]; exact hc
-        · simp only [w', ite_eq_right (show i ≠ 0 by omega), ite_eq_right (show i + 1 ≠ 0 by omega)]
-          exact h.edge hs
-      · intro i hi
-        rcases Nat.eq_zero_or_pos i with rfl | h0
-        · simp only [w', ite_true, zero_add, one_ne_zero, ite_false, OfNat.ofNat_ne_zero]
-          rw [show 1 + q = q + 1 by omega]
-          rcases hA with ⟨e, hc⟩ | ⟨e, hc⟩ <;> rw [e]
-          · exact h.edge_ne hs
-          · exact h.edge_ne hs
-        · simp only [w', ite_eq_right (show i ≠ 0 by omega), ite_eq_right (show i + 1 ≠ 0 by omega),
-            ite_eq_right (show i + 2 ≠ 0 by omega)]
-          exact h.edge_ne hs
+          · right; rw [e]; exact hc)
+        (fun _ => by rcases hA with ⟨e, -⟩ | ⟨e, -⟩ <;> rw [e] <;> exact h.edge_ne hs)
+      convert hshort using 1
+      · funext i
+        dsimp [w']
+        split_ifs
+        · rfl
+        · congr 1; omega
+      · omega
     have := ih w' (L - q) (by omega) h'
     simp only [w', ite_true, one_ne_zero, ite_false, ite_eq_right (show L - q ≠ 0 by omega),
       ite_eq_right (show L - q - 1 ≠ 0 by omega), show L - q + q = L by omega,
@@ -318,6 +395,13 @@ private theorem CyclicPath.sub (h : CyclicPath φ y m) (a : ℤ) {L : ℕ} (hL :
     have := h.loc (a + i); push_cast
     rwa [← add_assoc, ← add_assoc]
 
+/-- If the colouring `φ` is symmetric and `L + 1 ≤ m`, then the `L + 1` terms of a cyclic sequence
+of period `m` read backwards from index `a` form a star path. Symmetry lets the edges be read in
+reverse, and `L + 1 ≤ m` keeps the vertices distinct. -/
+private theorem CyclicPath.down (hs : ∀ a b, φ a b = φ b a) (h : CyclicPath φ y m) (a : ℤ)
+    {L : ℕ} (hL : L + 1 ≤ m) : StarPath φ (fun t => y (a - t)) L := by
+  simpa only [neg_add, neg_neg, sub_eq_add_neg] using (h.mirror hs).sub (-a) hL
+
 private theorem CyclicPath.add_mul_m (h : CyclicPath φ y m) (i n : ℤ) : y (i + n * m) = y i := by
   induction n using Int.induction_on generalizing i with
   | zero => simp
@@ -416,35 +500,17 @@ private theorem CyclicPath.window {j : ℤ} (hj : FstCentred φ y j) {s : ℕ} (
   have hc := h.fst_chord hs hq hN hm hj
   have hP : StarPath φ (fun t : ℕ => y (if t ≤ s then j - s + t else j + q + s + 2 - t))
     (q + 1) := by
-    constructor
-    · intro a ha b hb e
-      by_contra hne
-      refine h.ne ?_ ?_ ?_ e <;> split_ifs <;> omega
-    · intro a ha
-      rcases lt_trichotomy a s with h4 | rfl | h4
-      · rw [ite_eq_left h4.le, ite_eq_left (by omega)]; exact h.edge hs
-      · rw [ite_eq_left le_rfl, ite_eq_right (by omega)]
-        rw [show j - a + a = j by ring, show j + q + a + 2 - ((a + 1 : ℕ) : ℤ) = j + q + 1 by
-          push_cast; ring]
-        left; rw [hc]; exact hj
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega)]; exact h.edge hs
-    · intro a ha
-      rcases lt_trichotomy (a + 1) s with h4 | h4 | h4
-      · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-        exact h.edge_ne hs
-      · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-        rw [show j - s + ((a + 1 : ℕ) : ℤ) = j by omega,
-          show j + q + s + 2 - ((a + 2 : ℕ) : ℤ) = j + q + 1 by omega, hc]
-        exact h.edge_ne hs
-      · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h4) with h5 | h5
-        · subst h5
-          rw [ite_eq_left le_rfl, ite_eq_right (by omega), ite_eq_right (by omega)]
-          rw [show j - s + (s : ℤ) = j by ring,
-            show j + q + s + 2 - ((s + 1 : ℕ) : ℤ) = j + q + 1 by push_cast; ring, hc]
-          intro e
-          exact hj.elim e.symm h.ne h.ne h.ne
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-          exact h.edge_ne hs
+    have hW := glue_paths (x := y) (π := fun t => j - s + t) (π' := fun t => j + q + 1 - t)
+      (h.sub (j - s) (L := s) (by omega)) (h.down hs (j + q + 1) (L := q - s) (by omega))
+      (fun i hi k hk => h.ne) (by
+        rw [sub_add_cancel, Nat.cast_zero, sub_zero]; left; rw [hc]; exact hj)
+      (fun _ => by rw [sub_add_cancel, Nat.cast_zero, sub_zero, hc]; exact h.edge_ne hs)
+      (fun _ => by
+        rw [sub_add_cancel, Nat.cast_zero, sub_zero, hc]
+        intro e; exact hj.elim e.symm h.ne h.ne h.ne)
+    convert hW using 1
+    · funext i; congr 1; split_ifs <;> omega
+    · omega
   have := close_path hs hN hP
   rw [ite_eq_left (Nat.zero_le _), ite_eq_left h1, ite_eq_right (show ¬ q + 1 ≤ s by omega),
     ite_eq_right (show ¬ q ≤ s by omega)] at this
@@ -651,33 +717,10 @@ private theorem CyclicPath.single (h : CyclicPath φ y m) (hm : q + 3 ≤ m)
     simpa [FstCentred] using hR 1
   · -- the path `y (b - 1), …, y 0, y b, …, y (q + 1)`
     have hP : StarPath φ (fun t : ℕ => y (if t < b then b - 1 - t else t)) (q + 1) := by
-      constructor
-      · intro i hi j hj e
-        by_contra hne
-        refine h.ne ?_ ?_ ?_ e <;> split_ifs <;> omega
-      · intro i hi
-        rcases lt_trichotomy (i + 1) b with h4 | h4 | h4
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.edge hs
-        · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-          rw [show (b : ℤ) - 1 - i = 0 by omega, show ((i + 1 : ℕ) : ℤ) = b by omega]
-          exact Or.inl hc
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]; exact h.edge hs
-      · intro i hi
-        rcases lt_trichotomy (i + 2) b with h4 | h4 | h4
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-          exact h.edge_ne hs
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-          rw [show (b : ℤ) - 1 - ((i + 1 : ℕ) : ℤ) = 0 by omega,
-            show ((i + 2 : ℕ) : ℤ) = b by omega,
-            show (b : ℤ) - 1 - i = 1 by omega, hs (y 1)]
-          exact hne.symm
-        · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h4) with h5 | h5
-          · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-            rw [show (b : ℤ) - 1 - i = 0 by omega, show ((i + 1 : ℕ) : ℤ) = b by omega]
-            intro e
-            exact hc.elim e.symm h.ne h.ne h.ne
-          · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-            exact h.edge_ne hs
+      have hS := h.sub 0 (L := q + 1) (by omega)
+      simp only [zero_add] at hS
+      convert hS.rotate hs hb (by omega) hc hne using 1
+      funext i; congr 1; split_ifs <;> omega
     have h5 := close_path hs hN hP
     rw [show (if 0 < b then (b : ℤ) - 1 - (0 : ℕ) else (0 : ℕ)) = b - 1 by split_ifs <;> omega,
       show (if q + 1 < b then (b : ℤ) - 1 - (q + 1 : ℕ) else (q + 1 : ℕ)) = q + 1 by
@@ -707,23 +750,12 @@ private theorem CyclicPath.odd_leaf (h : CyclicPath φ y m) (hm : q + 3 ≤ m)
   rcases Nat.lt_or_ge (q + 1) b with h1 | h1
   · -- the path `y (q + 1), …, y 1, y b`
     have hP : StarPath φ (fun t : ℕ => y (if t ≤ q then q + 1 - t else b)) (q + 1) := by
-      constructor
-      · intro i hi j hj e
-        by_contra hne
-        refine h.ne ?_ ?_ ?_ e <;> split_ifs <;> omega
-      · intro i hi
-        rcases Nat.lt_or_ge i q with h4 | h4
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.edge hs
-        · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-          rw [show (q : ℤ) + 1 - i = 1 by omega]; exact Or.inl hc
-      · intro i hi
-        rcases Nat.lt_or_ge (i + 1) q with h4 | h4
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-          exact h.edge_ne hs
-        · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-          rw [show (q : ℤ) + 1 - ((i + 1 : ℕ) : ℤ) = 1 by omega, show (q : ℤ) + 1 - i = 2 by omega,
-            hs (y 2)]
-          exact hne1.symm
+      refine glue_paths (x := y) (π := fun t => q + 1 - t) (π' := fun _ => b)
+        (h.down hs (q + 1) (L := q) (by omega)) (StarPath.single _) (fun i hi j hj => h.ne)
+        ?_ (fun _ => ?_) (fun h0 => by omega)
+      · rw [show (q : ℤ) + 1 - q = 1 by omega]; exact Or.inl hc
+      · rw [show (q : ℤ) + 1 - q = 1 by omega, show (q : ℤ) + 1 - (q - 1 : ℕ) = 2 by omega,
+          hs (y 2)]; exact hne1.symm
     have := close_path hs hN hP
     rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
       ite_eq_left (by omega), show (q : ℤ) + 1 - (0 : ℕ) = q + 1 by simp,
@@ -735,23 +767,11 @@ private theorem CyclicPath.odd_leaf (h : CyclicPath φ y m) (hm : q + 3 ≤ m)
   · rcases Nat.lt_or_ge b 4 with h2 | h2
     · -- `b = 3`: the path `y (1 - q), …, y 1, y b`
       have hP : StarPath φ (fun t : ℕ => y (if t ≤ q then 1 - q + t else b)) (q + 1) := by
-        constructor
-        · intro i hi j hj e
-          by_contra hne
-          refine h.ne ?_ ?_ ?_ e <;> split_ifs <;> omega
-        · intro i hi
-          rcases Nat.lt_or_ge i q with h4 | h4
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.edge hs
-          · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-            rw [show 1 - (q : ℤ) + i = 1 by omega]; exact Or.inl hc
-        · intro i hi
-          rcases Nat.lt_or_ge (i + 1) q with h4 | h4
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-            exact h.edge_ne hs
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-            rw [show 1 - (q : ℤ) + ((i + 1 : ℕ) : ℤ) = 1 by omega,
-              show 1 - (q : ℤ) + i = 0 by omega]
-            exact hne0.symm
+        refine glue_paths (x := y) (π := fun t => 1 - q + t) (π' := fun _ => b)
+          (h.sub (1 - q) (L := q) (by omega)) (StarPath.single _) (fun i hi j hj => h.ne)
+          ?_ (fun _ => ?_) (fun h0 => by omega)
+        · rw [sub_add_cancel]; exact Or.inl hc
+        · rw [sub_add_cancel, show 1 - (q : ℤ) + (q - 1 : ℕ) = 0 by omega]; exact hne0.symm
       have := close_path hs hN hP
       rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
         ite_eq_left (by omega), show 1 - (q : ℤ) + (0 : ℕ) = 1 - q by simp,
@@ -761,32 +781,18 @@ private theorem CyclicPath.odd_leaf (h : CyclicPath φ y m) (hm : q + 3 ≤ m)
       · exact hc.elim h3 h.ne h.ne h.ne
     · -- the path `y (b - 2), …, y 1, y b, …, y (q + 3)`
       have hP : StarPath φ (fun t : ℕ => y (if t + 3 ≤ b then b - 2 - t else t + 2)) (q + 1) := by
-        constructor
-        · intro i hi j hj e
-          by_contra hne
-          refine h.ne ?_ ?_ ?_ e <;> split_ifs <;> omega
-        · intro i hi
-          rcases lt_trichotomy (i + 3) b with h4 | h4 | h4
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.edge hs
-          · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-            rw [show (b : ℤ) - 2 - i = 1 by omega, show ((i + 1 : ℕ) : ℤ) + 2 = b by omega]
-            exact Or.inl hc
-          · rw [ite_eq_right (by omega), ite_eq_right (by omega)]; exact h.edge hs
-        · intro i hi
-          rcases lt_trichotomy (i + 4) b with h4 | h4 | h4
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-            exact h.edge_ne hs
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-            rw [show (b : ℤ) - 2 - ((i + 1 : ℕ) : ℤ) = 1 by omega,
-              show ((i + 2 : ℕ) : ℤ) + 2 = b by omega, show (b : ℤ) - 2 - i = 2 by omega, hs (y 2)]
-            exact hne1.symm
-          · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h4) with h5 | h5
-            · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-              rw [show (b : ℤ) - 2 - i = 1 by omega, show ((i + 1 : ℕ) : ℤ) + 2 = b by omega]
-              intro e
-              exact hc.elim e.symm h.ne h.ne h.ne
-            · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-              exact h.edge_ne hs
+        have hlast : (b : ℤ) - 2 - (b - 3 : ℕ) = 1 := by omega
+        have hprev : (b : ℤ) - 2 - (b - 3 - 1 : ℕ) = 2 := by omega
+        have hR := glue_paths (x := y) (π := fun t => b - 2 - t) (π' := fun t => b + t)
+          (h.down hs (b - 2) (L := b - 3) (by omega)) (h.sub b (L := q + 3 - b) (by omega))
+          (fun i hi j hj => h.ne) (by rw [hlast, Nat.cast_zero, add_zero]; exact Or.inl hc)
+          (fun _ => by rw [hlast, hprev, Nat.cast_zero, add_zero, hs (y 2)]; exact hne1.symm)
+          (fun _ => by
+            rw [hlast, Nat.cast_zero, add_zero]
+            intro e; exact hc.elim e.symm h.ne h.ne h.ne)
+        convert hR using 1
+        · funext i; congr 1; split_ifs <;> omega
+        · omega
       have := close_path hs hN hP
       rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
         ite_eq_right (by omega), show (b : ℤ) - 2 - (0 : ℕ) = b - 2 by simp,
@@ -841,24 +847,8 @@ private theorem Longest.mem (hs : ∀ a b, φ a b = φ b a) (h : Longest φ x p)
       · exact hu e.symm
       · exact hne (by rw [e])
     · exact hcon b h2 hb e
-  have hP : StarPath φ (fun i => if i = 0 then u else x (i - 1)) (p + 1) := by
-    constructor
-    · intro i hi j hj e
-      split_ifs at e with h1 h2 h2
-      · omega
-      · exact absurd e.symm (hnot _ (by omega))
-      · exact absurd e (hnot _ (by omega))
-      · have := h.1.inj _ (by omega) _ (by omega) e; omega
-    · intro i hi
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · simpa using hst.symm hs
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact h.1.edge hs
-    · intro i hi
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · simpa [hs u] using hne
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact h.1.edge_ne hs
+  have hP := h.1.cons (v := u) (fun i hi => (hnot i hi).symm) (hst.symm hs)
+    (fun _ => by rw [hs u]; exact hne)
   have := h.2 _ _ hP
   omega
 
@@ -867,20 +857,8 @@ private theorem Longest.one_le (h : Longest φ x p) (hd : 1 ≤ d) (hD : HasStar
     1 ≤ p := by
   obtain ⟨S, hS, hS1, -⟩ := hD
   obtain ⟨u, hu⟩ := Finset.card_pos.1 (lt_of_lt_of_le hd hS)
-  have hP : StarPath φ (fun i => if i = 0 then x 0 else u) 1 := by
-    refine ⟨?_, ?_, fun i hi => by omega⟩
-    · intro i hi j hj e
-      have h1 := (hS1 u hu).1
-      split_ifs at e with h2 h3 h3
-      · omega
-      · exact absurd e.symm h1
-      · exact absurd e h1
-      · omega
-    · intro i hi
-      obtain rfl : i = 0 := by omega
-      rw [ite_eq_left rfl, ite_eq_right (by omega)]
-      exact Or.inl (hS1 u hu).2
-  exact h.2 _ _ hP
+  exact h.2 _ _ ((StarPath.single (x 0)).snoc (v := u) (fun _ _ => (hS1 u hu).1.symm)
+    (Or.inl (hS1 u hu).2) (fun h0 => by omega))
 
 /-- The star colours of the first vertex of a longest star path have leaves on the path. -/
 private theorem Longest.leaves (hs : ∀ a b, φ a b = φ b a) (h : Longest φ x p) (hd : 1 ≤ d)
@@ -916,35 +894,14 @@ private theorem StarPath.leaf_not_modEq (hs : ∀ a b, φ a b = φ b a) (hq : 1 
     (hb' : b' ≤ p) (hc : Centred φ (x 0) (φ (x 0) (x b))) (hc' : Centred φ (x 0) (φ (x 0) (x b')))
     (hne : φ (x 0) (x b) ≠ φ (x 0) (x b')) : ¬ b ≡ b' [MOD q] := by
   intro hm
-  have hC : StarCycle φ (fun i => if i = 0 then x 0 else x (b + i - 1)) (b' - b + 1) := by
-    refine ⟨⟨?_, ?_, ?_⟩, by omega, ?_, ?_, ?_⟩
-    · intro i hi j hj e
-      split_ifs at e with h1 h2 h2
-      · omega
-      · exact absurd e h.ne
-      · exact absurd e h.ne
-      · have := h.inj _ (by omega) _ (by omega) e; omega
-    · intro i hi
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · rw [ite_eq_left rfl, ite_eq_right (by omega), show b + (0 + 1) - 1 = b by omega]
-        exact Or.inl hc
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact h.edge hs
-    · intro i hi
-      rcases Nat.eq_zero_or_pos i with rfl | h0
-      · intro e
-        rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega)] at e
-        rw [show b + (0 + 1) - 1 = b by omega, show b + (0 + 2) - 1 = b + 1 by omega] at e
-        exact hc.elim e.symm h.ne h.ne h.ne
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact h.edge_ne hs
-    · rw [ite_eq_left rfl, ite_eq_right (by omega), show b + (b' - b + 1) - 1 = b' by omega]
-      exact Or.inl hc'
-    · rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega),
-        show b + (b' - b + 1) - 1 = b' by omega, show b + 1 - 1 = b by omega]
-      exact hne.symm
-    · rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega),
-        show b + (b' - b + 1) - 1 = b' by omega, show b + (b' - b + 1 - 1) - 1 = b' - 1 by omega]
+  have hC : StarCycle φ (fun i => if i = 0 then x 0 else x (b + (i - 1))) (b' - b + 1) := by
+    have hlast : b + (b' - b + 1 - 1) = b' := by omega
+    refine ⟨(h.up b (b' - b) (by omega)).cons (fun i hi => h.ne) (Or.inl hc)
+      (fun _ e => hc.elim e.symm h.ne h.ne h.ne), by omega, ?_, ?_, ?_⟩
+    all_goals rw [ite_eq_left rfl, ite_eq_right (show b' - b + 1 ≠ 0 by omega), hlast]
+    · exact Or.inl hc'
+    · rw [ite_eq_right one_ne_zero]; exact hne.symm
+    · rw [ite_eq_right (by omega)]
       intro e
       exact hc'.elim e.symm h.ne h.ne h.ne
   obtain ⟨c, hc1⟩ := (Nat.modEq_iff_dvd' hbb.le).1 hm
@@ -956,39 +913,6 @@ private theorem StarPath.leaf_not_modEq (hs : ∀ a b, φ a b = φ b a) (hq : 1 
   refine hC.mod hs hq hN (by omega) ?_
   rw [hc1]
   exact (Nat.modEq_zero_iff_dvd.2 (dvd_mul_right q c)).add_right 1
-
-/-- Rotation of a path at a leaf of its first vertex. -/
-private theorem StarPath.rotate (hs : ∀ a b, φ a b = φ b a) (h : StarPath φ x p) {b : ℕ}
-    (hb : 2 ≤ b) (hbp : b ≤ p) (hc : Centred φ (x 0) (φ (x 0) (x b)))
-    (hne : φ (x 0) (x b) ≠ φ (x 0) (x 1)) :
-    StarPath φ (fun i => x (if i < b then b - 1 - i else i)) p := by
-  constructor
-  · intro i hi j hj e
-    have := h.inj _ (by split_ifs <;> omega) _ (by split_ifs <;> omega) e
-    split_ifs at this <;> omega
-  · intro i hi
-    rcases lt_trichotomy (i + 1) b with h4 | h4 | h4
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]
-      exact h.edge hs
-    · rw [ite_eq_left (by omega), ite_eq_right (by omega)]
-      rw [show b - 1 - i = 0 by omega, h4]
-      exact Or.inl hc
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      exact h.edge hs
-  · intro i hi
-    rcases lt_trichotomy (i + 2) b with h4 | h4 | h4
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-      exact h.edge_ne hs
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-      rw [show b - 1 - (i + 1) = 0 by omega, h4, show b - 1 - i = 1 by omega, hs (x 1)]
-      exact hne.symm
-    · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h4) with h5 | h5
-      · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        rw [show b - 1 - i = 0 by omega, show i + 1 = b by omega]
-        intro e
-        exact hc.elim e.symm h.ne h.ne h.ne
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        exact h.edge_ne hs
 
 /-- Closing the initial segment of a path at a leaf of its first vertex. -/
 private theorem StarPath.cycle (h : StarPath φ x p) {b : ℕ} (hb : 2 ≤ b) (hbp : b ≤ p)
@@ -1261,57 +1185,6 @@ section
 
 variable {V K : Type*} {φ : V → V → K} {q p d : ℕ} {x : ℕ → V}
 
-/-- A stretch of a star path. -/
-private theorem StarPath.up (h : StarPath φ x p) (a ℓ : ℕ) (hl : a + ℓ ≤ p) :
-    StarPath φ (fun t => x (a + t)) ℓ where
-  inj i hi j hj e := by have := h.inj _ (by omega) _ (by omega) e; omega
-  star i hi := h.star (a + i) (by omega)
-  loc i hi := h.loc (a + i) (by omega)
-
-/-- A stretch of a star path, read backwards. -/
-private theorem StarPath.down (hs : ∀ a b, φ a b = φ b a) (h : StarPath φ x p) (a ℓ : ℕ)
-    (hl : ℓ ≤ a) (ha : a ≤ p) : StarPath φ (fun t => x (a - t)) ℓ where
-  inj i hi j hj e := by have := h.inj _ (by omega) _ (by omega) e; omega
-  star i hi := h.edge hs
-  loc i hi := h.edge_ne hs
-
-/-- Concatenation of two paths of indices. -/
-private theorem glue_paths {π π' : ℕ → ℕ} {L L' : ℕ} (h : StarPath φ (fun t => x (π t)) L)
-    (h' : StarPath φ (fun t => x (π' t)) L') (hd : ∀ i ≤ L, ∀ j ≤ L', x (π i) ≠ x (π' j))
-    (hst : StarEdge φ (x (π L)) (x (π' 0)))
-    (h1 : 1 ≤ L → φ (x (π (L - 1))) (x (π L)) ≠ φ (x (π L)) (x (π' 0)))
-    (h2 : 1 ≤ L' → φ (x (π L)) (x (π' 0)) ≠ φ (x (π' 0)) (x (π' 1))) :
-    StarPath φ (fun t => x (if t ≤ L then π t else π' (t - (L + 1)))) (L + 1 + L') := by
-  constructor
-  · intro i hi j hj e
-    split_ifs at e with h3 h4 h4
-    · exact h.inj _ h3 _ h4 e
-    · exact absurd e (hd _ h3 _ (by omega))
-    · exact absurd e.symm (hd _ h4 _ (by omega))
-    · have := h'.inj _ (by omega) _ (by omega) e; omega
-  · intro i hi
-    rcases lt_trichotomy i L with h3 | rfl | h3
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.star i h3
-    · rw [ite_eq_left (by omega), ite_eq_right (by omega), Nat.sub_self]; exact hst
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      have := h'.star (i - (L + 1)) (by omega)
-      rwa [show i - (L + 1) + 1 = i + 1 - (L + 1) by omega] at this
-  · intro i hi
-    rcases lt_trichotomy (i + 1) L with h3 | h3 | h3
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.loc i h3
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-      rw [show i + 2 - (L + 1) = 0 by omega, h3]
-      have := h1 (by omega)
-      rwa [show L - 1 = i by omega] at this
-    · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h3) with h5 | h5
-      · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        rw [show i + 1 - (L + 1) = 0 by omega, show i + 2 - (L + 1) = 1 by omega, ← h5]
-        exact h2 (by omega)
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-        have := h'.loc (i - (L + 1)) (by omega)
-        rwa [show i - (L + 1) + 1 = i + 1 - (L + 1) by omega,
-          show i - (L + 1) + 2 = i + 2 - (L + 1) by omega] at this
-
 /-- `close_path` for a path given by indices. -/
 private theorem close_index_path (hs : ∀ a b, φ a b = φ b a) (hN : NoRainbow φ (q + 2)) {π : ℕ → ℕ}
     {L : ℕ} (h : StarPath φ (fun t => x (π t)) L) (hL : L = q + 1) {s s' t' t : ℕ} (h0 : π 0 = s)
@@ -1396,43 +1269,16 @@ private theorem Longest.pair (hp : q + 1 ≤ p) (h : Longest φ x p) {A B : Fins
         exact this e
   · have hP : StarPath φ (fun t => x (if t = 0 then 0
         else if t ≤ p - a - b + 1 then b + t - 1 else p)) (p - a - b + 2) := by
-      constructor
-      · intro i hi j hj e
-        have := h.1.inj _ (by split_ifs <;> omega) _ (by split_ifs <;> omega) e
-        split_ifs at this <;> omega
-      · intro i hi
-        rcases Nat.eq_zero_or_pos i with rfl | h0
-        · rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega),
-            show b + (0 + 1) - 1 = b by omega]
-          exact Or.inl hbc
-        · rcases Nat.lt_or_ge i (p - a - b + 1) with h2 | h2
-          · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-              ite_eq_left (by omega)]
-            exact h.1.edge hs
-          · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-              ite_eq_right (by omega), show b + i - 1 = p - a by omega]
-            right; rw [hs]; exact hac
-      · intro i hi
-        rcases Nat.eq_zero_or_pos i with rfl | h0
-        · intro e
-          rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega),
-            show b + (0 + 1) - 1 = b by omega, ite_eq_right (by omega)] at e
-          obtain ⟨k, hk, hk', e'⟩ : ∃ k, b < k ∧ k ≤ p ∧
-              (if 0 + 2 ≤ p - a - b + 1 then b + (0 + 2) - 1 else p) = k := by
-            split_ifs with h9
-            · exact ⟨b + 1, by omega, by omega, by omega⟩
-            · exact ⟨p, by omega, le_rfl, rfl⟩
-          rw [e'] at e
-          exact hbc.elim e.symm h.1.ne h.1.ne h.1.ne
-        · rcases Nat.lt_or_ge (i + 1) (p - a - b + 1) with h2 | h2
-          · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-              ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
-            exact h.1.edge_ne hs
-          · rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-              ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-            intro e
-            rw [show b + (i + 1) - 1 = p - a by omega, hs (x (p - a))] at e
-            exact hac.elim e h.1.ne h.1.ne h.1.ne
+      have hS := (h.1.up b (p - a - b) (by omega)).cons (v := x 0) (fun i hi => h.1.ne)
+        (Or.inl hbc) (fun _ e => hbc.elim e.symm h.1.ne h.1.ne h.1.ne)
+      have he : b + (p - a - b + 1 - 1) = p - a := by omega
+      have hT := hS.snoc (v := x p) (fun i hi => by split_ifs <;> exact h.1.ne)
+        (by rw [ite_eq_right (by omega), he]; right; rw [hs]; exact hac)
+        (fun _ e => by
+          rw [ite_eq_right (show p - a - b + 1 ≠ 0 by omega), he, hs (x (p - a))] at e
+          split_ifs at e <;> exact hac.elim e h.1.ne h.1.ne h.1.ne)
+      convert hT using 1
+      funext i; split_ifs <;> congr 1 <;> omega
     obtain ⟨t, ht⟩ : ∃ t, p - a - b + 2 = q * (t + 1) + 1 := by
       obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' (show a + b ≤ p + 1 by omega)).1 hab
       rcases Nat.eq_zero_or_pos c with rfl | h0
@@ -1715,10 +1561,6 @@ end
 section
 
 variable {V K : Type*} {φ : V → V → K} {q p d : ℕ} {x : ℕ → V}
-
-/-- A path with one vertex. -/
-private theorem StarPath.single (v : V) : StarPath φ (fun _ => v) 0 :=
-  ⟨fun i hi j hj _ => by omega, fun i hi => by omega, fun i hi => by omega⟩
 
 section
 variable (hs : ∀ a b, φ a b = φ b a) (hq : 1 ≤ q) (hN : NoRainbow φ (q + 2)) (hd : 2 ≤ d)
@@ -2177,28 +2019,6 @@ private theorem ForwardPath.pth (h : ForwardPath φ w L) : StarPath φ w L := by
   refine ⟨h.inj, fun i hi => Or.inl (h.ctr i hi), fun i hi e => ?_⟩
   exact (h.ctr i (by omega)).elim e.symm hne hne hne
 
-/-- Extending a star path by one vertex. -/
-private theorem StarPath.snoc (h : StarPath φ w L) {v : V} (hv : ∀ i ≤ L, w i ≠ v)
-    (hst : StarEdge φ (w L) v) (hc : 1 ≤ L → φ (w (L - 1)) (w L) ≠ φ (w L) v) :
-    StarPath φ (fun i => if i ≤ L then w i else v) (L + 1) := by
-  constructor
-  · intro i hi j hj e
-    split_ifs at e with h1 h2 h2
-    · exact h.inj i h1 j h2 e
-    · exact absurd e (hv i h1)
-    · exact absurd e.symm (hv j h2)
-    · omega
-  · intro i hi
-    rcases Nat.lt_or_ge i L with h1 | h1
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.star i h1
-    · rw [ite_eq_left (by omega), ite_eq_right (by omega), show i = L by omega]; exact hst
-  · intro i hi
-    rcases Nat.lt_or_ge (i + 1) L with h1 | h1
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]; exact h.loc i h1
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega)]
-      have := hc (by omega)
-      rwa [show L - 1 = i by omega, show L = i + 1 by omega] at this
-
 /-- Extending such a path by a leaf of its last vertex. -/
 private theorem ForwardPath.snoc (h : ForwardPath φ w L) {v : V} (hv : ∀ i ≤ L, w i ≠ v)
     (hc : Centred φ (w L) (φ (w L) v)) :
@@ -2366,36 +2186,18 @@ private theorem exists_islandPath (hs : ∀ a b, φ a b = φ b a) (hD : ∀ v, H
       have hc' := (hF1' _ hjF').2
       have hwP := hw.pth
       have hR : StarPath φ (fun i => w (if i ≤ j then i else t + j + 1 - i)) t := by
-        constructor
-        · intro a ha b hb e
-          have := hw.inj _ (by split_ifs <;> omega) _ (by split_ifs <;> omega) e
-          split_ifs at this <;> omega
-        · intro i hi
-          rcases lt_trichotomy i j with h2 | rfl | h2
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega)]; exact hwP.star i (by omega)
-          · rw [ite_eq_left (by omega), ite_eq_right (by omega),
-              show t + i + 1 - (i + 1) = t by omega]
-            right; rw [hs]; exact hc
-          · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-            exact hwP.edge hs
-        · intro i hi
-          rcases lt_trichotomy (i + 1) j with h2 | h2 | h2
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left (by omega)]
-            exact hwP.loc i (by omega)
-          · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-              show t + j + 1 - (i + 2) = t by omega, h2, hs (w j) (w t)]
-            exact (hwP.center_ne hc).symm
-          · rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ h2) with h3 | h3
-            · subst h3
-              rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-                show t + j + 1 - (j + 1) = t by omega, show t + j + 1 - (j + 2) = t - 1 by omega]
-              have h4 := hw.ctr (t - 1) (by omega)
-              rw [show t - 1 + 1 = t by omega] at h4
-              intro e
-              rw [hs (w t)] at e
-              exact h4.elim e hw.pth.ne hw.pth.ne hw.pth.ne
-            · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-              exact hwP.edge_ne hs
+        have hG := glue_paths (x := w) (π := fun i => i) (π' := fun i => t - i)
+          (hwP.mono hj.le) (hwP.down hs t (t - j - 1) (by omega) le_rfl)
+          (fun i hi k hk => hwP.ne) (by right; rw [Nat.sub_zero, hs]; exact hc)
+          (fun _ => by rw [Nat.sub_zero, hs (w j) (w t)]; exact (hwP.center_ne hc).symm)
+          (fun _ e => by
+            have h4 := hw.ctr (t - 1) (by omega)
+            rw [show t - 1 + 1 = t by omega] at h4
+            rw [Nat.sub_zero, hs (w t)] at e
+            exact h4.elim e hwP.ne hwP.ne hwP.ne)
+        convert hG using 1
+        · funext i; congr 1; split_ifs <;> omega
+        · omega
       have hend : w (if t ≤ j then t else t + j + 1 - t) = w (j + 1) := by
         rw [ite_eq_right (by omega)]; congr 1; omega
       refine ⟨_, t + 1, hR.snoc (v := u') (fun i hi => (hw1 _ (by split_ifs <;> omega)).2) ?_
