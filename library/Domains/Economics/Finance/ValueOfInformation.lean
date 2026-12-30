@@ -40,29 +40,6 @@ open MathlibExt.Probability.Decision.ValueOfInformation
 open MathlibExt.Probability.FiniteProbability
 open MathlibExt.Economics.Finance.RealOptionValue
 
-private theorem sup'_mul_nonneg {α : Type*} {actions : Finset α} {hne : actions.Nonempty}
-    {c : ℝ} (hc : 0 ≤ c) (f : α → ℝ) :
-    actions.sup' hne (fun a => c * f a) = c * actions.sup' hne f := by
-  apply le_antisymm
-  · apply Finset.sup'_le
-    intro a ha
-    exact mul_le_mul_of_nonneg_left (Finset.le_sup' f ha) hc
-  · obtain ⟨a_star, ha_mem, ha_eq⟩ := Finset.exists_mem_eq_sup' hne f
-    have h_le : c * f a_star ≤ actions.sup' hne (fun a => c * f a) :=
-      Finset.le_sup' (fun a => c * f a) ha_mem
-    rw [ha_eq]
-    exact h_le
-
-private theorem diag_post_eq {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {α : Type*} (p : Ω → ℝ) (U : α → Ω → ℝ) (a : α) (e : Ω) :
-    (∑ ω, (if e = ω then p ω else 0) * U a ω) = p e * U a e := by
-  simp [ite_mul]
-
-private theorem diag_commit_inner {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {α : Type*} (p : Ω → ℝ) (U : α → Ω → ℝ) (a : α) (ω : Ω) :
-    (∑ e : Ω, (if e = ω then p ω else 0) * U a ω) = p ω * U a ω := by
-  simp
-
 /-- With nonnegative state weights `p` and diagonal evidence weights, the gain from information is
 the real option value minus the best commitment. -/
 theorem evii_diagonal_eq_optionValue_sub {α Ω : Type*} [Fintype Ω] [DecidableEq Ω]
@@ -76,21 +53,14 @@ theorem evii_diagonal_eq_optionValue_sub {α Ω : Type*} [Fintype Ω] [Decidable
     intro a
     simp only [commitValue, expectation]
     apply Finset.sum_congr rfl
-    intro ω _
-    exact diag_commit_inner p U a ω
+    simp
   have h_informed : informedValue actions hne (fun ω e => if e = ω then p ω else 0) U =
     optionValue actions hne p U := by
     simp only [informedValue, optionValue, expectation]
     apply Finset.sum_congr rfl
     intro e _
-    have h_sup_congr :
-      actions.sup' hne (fun a => ∑ ω, (if e = ω then p ω else 0) * U a ω) =
-        actions.sup' hne (fun a => p e * U a e) := by
-      apply Finset.sup'_congr hne rfl
-      intro a _
-      exact diag_post_eq p U a e
-    rw [h_sup_congr]
-    rw [sup'_mul_nonneg (hp e) (fun a => U a e)]
+    rw [Finset.mul₀_sup' (hp e)]
+    simp [ite_mul]
   simp only [evii]
   rw [h_informed]
   congr 1
