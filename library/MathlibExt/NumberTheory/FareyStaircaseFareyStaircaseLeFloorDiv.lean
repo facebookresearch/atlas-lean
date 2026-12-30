@@ -30,7 +30,6 @@ import Mathlib.Order.Monotone.Monovary
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
@@ -55,39 +54,16 @@ private noncomputable def fgap (n : ℕ) (x : ℝ) : ℝ :=
 private theorem fgap_add_intCast (n : ℕ) (x : ℝ) (m : ℤ) :
     fgap n (x + m) = fgap n x := by
   unfold fgap
-  have hfloor : ∀ k : ℕ, ⌊(k : ℝ) * (x + m)⌋ = ⌊(k : ℝ) * x⌋ + k * m := by
-    intro k
-    have h1 : (k : ℝ) * (x + m) = (k : ℝ) * x + ((k : ℤ) * m : ℤ) := by
-      push_cast
-      ring
-    rw [h1]
-    rw [Int.floor_add_intCast]
-  have hsum : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * (x + m)⌋ : ℝ) / k
-      = ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k + (n : ℝ) * m := by
-    have hcongr : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * (x + m)⌋ : ℝ) / k
-        = ∑ k ∈ Finset.Icc (1 : ℕ) n, (((⌊(k : ℝ) * x⌋ : ℝ) / k) + ((k : ℝ) * m / k)) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [hfloor k]
-      push_cast
-      rw [add_div]
-    rw [hcongr, Finset.sum_add_distrib]
-    congr 1
-    have h2 : ∀ k ∈ Finset.Icc (1 : ℕ) n, ((k : ℝ) * m / k) = (m : ℝ) := by
-      intro k hk
-      rw [Finset.mem_Icc] at hk
-      have hk0 : (k : ℝ) ≠ 0 := by
-        have : k ≠ 0 := by omega
-        exact_mod_cast this
-      field_simp
-    rw [Finset.sum_congr rfl h2]
-    simp [Finset.sum_const, Nat.card_Icc]
-  have hfloor_n : (⌊(n : ℝ) * (x + m)⌋ : ℝ) = (⌊(n : ℝ) * x⌋ : ℝ) + (n : ℝ) * m := by
-    rw [hfloor n]
-    push_cast
-    ring
-  rw [hsum, hfloor_n]
-  ring
+  have hfloor (k : ℕ) : (⌊(k : ℝ) * (x + m)⌋ : ℝ) = ⌊(k : ℝ) * x⌋ + (k : ℝ) * m := by
+    rw [mul_add, show (k : ℝ) * m = ((k * m : ℤ) : ℝ) by push_cast; ring, Int.floor_add_intCast,
+      Int.cast_add]
+  have hterm : ∀ k ∈ Finset.Icc (1 : ℕ) n,
+      (⌊(k : ℝ) * (x + m)⌋ : ℝ) / k = (⌊(k : ℝ) * x⌋ : ℝ) / k + m := by
+    intro k hk
+    have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by grind)
+    rw [hfloor, add_div, mul_div_cancel_left₀ _ hk0]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, hfloor]
+  simp
 
 private theorem fgap_eq_fgap_fract (n : ℕ) (x : ℝ) : fgap n x = fgap n (Int.fract x) := by
   have hx : x = Int.fract x + ⌊x⌋ := by
@@ -100,40 +76,13 @@ private theorem floor_eq_of_max {n d : ℕ} {x : ℝ} (hd1 : 1 ≤ d)
     (hdmax : ∀ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(d : ℝ) * x⌋ : ℝ) / d)
     {k : ℕ} (hk : k ∈ Finset.Icc (1 : ℕ) n) :
     ⌊(k : ℝ) * ((⌊(d : ℝ) * x⌋ : ℝ) / d)⌋ = ⌊(k : ℝ) * x⌋ := by
-  rw [Finset.mem_Icc] at hk
-  have hk0 : (k : ℝ) ≠ 0 := by
-    have : k ≠ 0 := by omega
-    exact_mod_cast this
-  have hkpos : (0 : ℝ) < k := by
-    have : (0 : ℝ) < (k : ℝ) := by
-      have : (0 : ℕ) < k := by omega
-      exact_mod_cast this
-    exact this
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : d ≠ 0 := by omega
-    exact_mod_cast this
-  have hdpos : (0 : ℝ) < d := by
-    have : (0 : ℕ) < d := by omega
-    exact_mod_cast this
-  have hx_le : (⌊(d : ℝ) * x⌋ : ℝ) / d ≤ x := by
-    have h1 : (⌊(d : ℝ) * x⌋ : ℝ) ≤ (d : ℝ) * x := Int.floor_le _
-    calc (⌊(d : ℝ) * x⌋ : ℝ) / d = ((⌊(d : ℝ) * x⌋ : ℝ)) / d := rfl
-      _ ≤ ((d : ℝ) * x) / d := by gcongr
-      _ = x := by field_simp
-  have hge : (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(d : ℝ) * x⌋ : ℝ) / d :=
-    hdmax k (Finset.mem_Icc.mpr hk)
-  have h1 : (⌊(k : ℝ) * x⌋ : ℝ) ≤ (k : ℝ) * ((⌊(d : ℝ) * x⌋ : ℝ) / d) := by
-    have h2 : (⌊(k : ℝ) * x⌋ : ℝ) / k * k ≤ ((⌊(d : ℝ) * x⌋ : ℝ) / d) * k := by
-      apply mul_le_mul_of_nonneg_right hge (le_of_lt hkpos)
-    rw [div_mul_cancel₀ _ hk0] at h2
-    calc (⌊(k : ℝ) * x⌋ : ℝ) ≤ ((⌊(d : ℝ) * x⌋ : ℝ) / d) * k := h2
-      _ = (k : ℝ) * ((⌊(d : ℝ) * x⌋ : ℝ) / d) := by ring
-  have h2 : (k : ℝ) * ((⌊(d : ℝ) * x⌋ : ℝ) / d) ≤ (k : ℝ) * x := by
-    apply mul_le_mul_of_nonneg_left hx_le (le_of_lt hkpos)
+  have hkpos : (0 : ℝ) < k := Nat.cast_pos.mpr (Finset.mem_Icc.mp hk).1
+  have hdpos : (0 : ℝ) < d := Nat.cast_pos.mpr hd1
   apply le_antisymm
-  · exact Int.floor_le_floor h2
-  · rw [Int.le_floor]
-    exact h1
+  · have hx_le : (⌊(d : ℝ) * x⌋ : ℝ) / d ≤ x := (div_le_iff₀' hdpos).mpr (Int.floor_le _)
+    exact Int.floor_le_floor (by gcongr)
+  · rw [Int.le_floor, ← div_le_iff₀' hkpos]
+    exact hdmax k hk
 
 private theorem fgap_eq_of_floor_eq {n : ℕ} {x x' : ℝ} (hn : 1 ≤ n)
     (h : ∀ k ∈ Finset.Icc (1 : ℕ) n, ⌊(k : ℝ) * x'⌋ = ⌊(k : ℝ) * x⌋) :
@@ -148,29 +97,20 @@ private theorem fgap_eq_of_floor_eq {n : ℕ} {x x' : ℝ} (hn : 1 ≤ n)
     rw [h k hk]
   rw [h_n, h_sum]
 
-/-- For `1 ≤ d` and `0 ≤ x < 1`, the floor `⌊d * x⌋` satisfies `0 ≤ ⌊d * x⌋ < d`. -/
-private theorem floor_mul_nat_bounds {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d) (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    (0 : ℤ) ≤ ⌊(d : ℝ) * x⌋ ∧ (⌊(d : ℝ) * x⌋ : ℝ) < d := by
-  have hdx0 : (0 : ℝ) ≤ (d : ℝ) * x := by positivity
-  have hdx1 : (d : ℝ) * x < d := by
-    calc (d : ℝ) * x < (d : ℝ) * 1 := by gcongr
-      _ = d := by ring
-  constructor
-  · rw [Int.le_floor]
-    simpa using hdx0
-  · calc (⌊(d : ℝ) * x⌋ : ℝ) ≤ (d : ℝ) * x := Int.floor_le _
-      _ < d := hdx1
+/-- For a natural number `n ≥ 1` and a real `x`, some `d` with `1 ≤ d ≤ n` maximises
+`⌊k * x⌋ / k` over all `k` in `Icc 1 n`. -/
+private theorem exists_max_floor_div {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
+    ∃ d : ℕ, 1 ≤ d ∧ d ≤ n ∧
+      ∀ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(d : ℝ) * x⌋ : ℝ) / d := by
+  obtain ⟨d, hd, hmax⟩ := Finset.exists_max_image (Finset.Icc (1 : ℕ) n)
+    (fun k => (⌊(k : ℝ) * x⌋ : ℝ) / k) (Finset.nonempty_Icc.mpr hn)
+  exact ⟨d, (Finset.mem_Icc.mp hd).1, (Finset.mem_Icc.mp hd).2, hmax⟩
 
-private theorem xprime_mem_Ico {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d) (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    0 ≤ (⌊(d : ℝ) * x⌋ : ℝ) / d ∧ (⌊(d : ℝ) * x⌋ : ℝ) / d < 1 := by
-  have hdpos : (0 : ℝ) < d := by
-    have : (0 : ℕ) < d := by omega
-    exact_mod_cast this
-  obtain ⟨hfl0, hfl1⟩ := floor_mul_nat_bounds hd1 hx0 hx1
-  constructor
-  · exact div_nonneg (by exact_mod_cast hfl0) hdpos.le
-  · rw [div_lt_one hdpos]
-    exact hfl1
+/-- For natural numbers `p` and `d` with `d ≥ 1`, the real number `d * (p / d)` equals its own
+floor. -/
+private theorem mul_div_eq_floor {d : ℕ} (hd1 : 1 ≤ d) (p : ℕ) :
+    (d : ℝ) * ((p : ℝ) / d) = (⌊(d : ℝ) * ((p : ℝ) / d)⌋ : ℝ) := by
+  rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (by omega)), Int.floor_natCast, Int.cast_natCast]
 
 /-- For an additive commutative monoid `M`, a function `F : ℕ → M`, and naturals `a`, `m`, and
 `n` with `a ≤ m + 1` and `m ≤ n`, the sum of `F` over `Icc a n` equals its sum over `Icc a m` plus
@@ -186,106 +126,28 @@ private theorem fgap_le_of_int_mul {n m : ℕ} {x : ℝ} (hm1 : 1 ≤ m) (hmn : 
     (hint : (m : ℝ) * x = (⌊(m : ℝ) * x⌋ : ℝ))
     (ih : fgap m x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k) :
     fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
-  have hsplit1 : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-      = ∑ k ∈ Finset.Icc (1 : ℕ) m, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        + ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k :=
-    sum_Icc_split (fun k : ℕ => (⌊(k : ℝ) * x⌋ : ℝ) / k) (by omega) hmn
-  have hsplit2 : ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k
-      = ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k
-        + ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k :=
-    sum_Icc_split (fun k : ℕ => (1 : ℝ) / k) (by omega) hmn
-  have hfloor_eq : ⌊(n : ℝ) * x⌋ = ⌊(m : ℝ) * x⌋ + ⌊(((n - m : ℕ)) : ℝ) * x⌋ := by
-    have hn_eq : (n : ℝ) = (m : ℝ) + (((n - m : ℕ)) : ℝ) := by
-      rw [← Nat.cast_add, Nat.add_sub_cancel' hmn]
-    have hnx : (n : ℝ) * x = (⌊(m : ℝ) * x⌋ : ℝ) + (((n - m : ℕ)) : ℝ) * x := by
-      linear_combination hint + x * hn_eq
-    rw [hnx]
-    rw [Int.floor_intCast_add]
-  have hsecond : (⌊(((n - m : ℕ)) : ℝ) * x⌋ : ℝ)
-      - ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-      ≤ ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k := by
-    have h1 : ∀ k ∈ Finset.Icc (m + 1) n,
-        -((⌊(k : ℝ) * x⌋ : ℝ) / k) ≤ -x + (1 : ℝ) / k := by
-      intro k hk
-      have hk_gt : (0 : ℝ) < k := by
-        rw [Finset.mem_Icc] at hk
-        have : (0 : ℕ) < k := by omega
-        exact_mod_cast this
-      have hfl : (k : ℝ) * x - 1 < (⌊(k : ℝ) * x⌋ : ℝ) := by
-        have h := Int.lt_floor_add_one ((k : ℝ) * x)
-        linarith
-      have h2 : -((⌊(k : ℝ) * x⌋ : ℝ) / k) < -(((k : ℝ) * x - 1) / k) := by
-        gcongr
-      have h3 : -(((k : ℝ) * x - 1) / k) = -x + (1 : ℝ) / k := by
-        field_simp
-        ring
-      linarith
-    have hsum : -∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        ≤ -∑ k ∈ Finset.Icc (m + 1) n, x + ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k := by
-      have hsum0 : ∑ k ∈ Finset.Icc (m + 1) n, (-((⌊(k : ℝ) * x⌋ : ℝ) / k))
-          ≤ ∑ k ∈ Finset.Icc (m + 1) n, (-x + (1 : ℝ) / k) :=
-        Finset.sum_le_sum h1
-      simpa [Finset.sum_neg_distrib, Finset.sum_add_distrib] using hsum0
-    have hcard : (Finset.Icc (m + 1) n).card = n - m := by
-      rw [Nat.card_Icc]
-      omega
-    have hfloor_le : (⌊(((n - m : ℕ)) : ℝ) * x⌋ : ℝ) ≤ (((n - m : ℕ)) : ℝ) * x :=
-      Int.floor_le _
-    have hsum_x : ∑ k ∈ Finset.Icc (m + 1) n, x = (((n - m : ℕ)) : ℝ) * x := by
-      rw [Finset.sum_const, hcard]
-      simp [mul_comm]
-    calc (⌊(((n - m : ℕ)) : ℝ) * x⌋ : ℝ)
-          - ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        ≤ (((n - m : ℕ)) : ℝ) * x
-          - ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k := by linarith
-      _ = (((n - m : ℕ)) : ℝ) * x
-          + (-∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k) := by ring
-      _ ≤ (((n - m : ℕ)) : ℝ) * x
-          + (-∑ k ∈ Finset.Icc (m + 1) n, x + ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k) := by
-            gcongr
-      _ = ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k := by
-            rw [hsum_x]
-            ring
-  unfold fgap
-  rw [hsplit1, hsplit2]
-  have hfloor_cast : (⌊(n : ℝ) * x⌋ : ℝ)
-      = (⌊(m : ℝ) * x⌋ : ℝ) + (⌊(((n - m : ℕ)) : ℝ) * x⌋ : ℝ) := by
-    rw [hfloor_eq]
-    push_cast
-    ring
-  rw [hfloor_cast]
-  have hfgap_m : (⌊(m : ℝ) * x⌋ : ℝ) - ∑ k ∈ Finset.Icc (1 : ℕ) m, (⌊(k : ℝ) * x⌋ : ℝ) / k
-      ≤ ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k := ih
-  linarith
+  have hterm : ∀ k ∈ Finset.Icc (m + 1) n, x - (1 : ℝ) / k ≤ (⌊(k : ℝ) * x⌋ : ℝ) / k := by
+    intro k hk
+    have hk0 : (0 : ℝ) < k := Nat.cast_pos.mpr (by grind)
+    rw [le_div_iff₀ hk0, sub_mul, div_mul_cancel₀ _ hk0.ne', mul_comm x]
+    exact (Int.sub_one_lt_floor _).le
+  have hsum := Finset.sum_le_sum hterm
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Icc, Nat.add_sub_add_right,
+    nsmul_eq_mul, Nat.cast_sub hmn] at hsum
+  unfold fgap at ih ⊢
+  rw [sum_Icc_split _ (by omega) hmn, sum_Icc_split (fun k : ℕ => (1 : ℝ) / k) (by omega) hmn]
+  linarith [Int.floor_le ((n : ℝ) * x)]
 
-private theorem fgap_eq_sum_fract_of_int_mul {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d)
+private theorem fgap_eq_sum_fract_of_int_mul {d : ℕ} {x : ℝ}
     (hint : (d : ℝ) * x = (⌊(d : ℝ) * x⌋ : ℝ)) :
     fgap d x = ∑ k ∈ Finset.Icc (1 : ℕ) d, Int.fract ((k : ℝ) * x) / k := by
-  unfold fgap
-  have hcard : (Finset.Icc (1 : ℕ) d).card = d := by
-    rw [Nat.card_Icc]
-    omega
-  have hsum_eq : ∑ k ∈ Finset.Icc (1 : ℕ) d, (⌊(k : ℝ) * x⌋ : ℝ) / k
-      = (d : ℝ) * x - ∑ k ∈ Finset.Icc (1 : ℕ) d, Int.fract ((k : ℝ) * x) / k := by
-    have hcongr : ∀ k ∈ Finset.Icc (1 : ℕ) d,
-        (⌊(k : ℝ) * x⌋ : ℝ) / k = x - Int.fract ((k : ℝ) * x) / k := by
-      intro k hk
-      have hk0 : (k : ℝ) ≠ 0 := by
-        rw [Finset.mem_Icc] at hk
-        have : k ≠ 0 := by omega
-        exact_mod_cast this
-      have hfl : (⌊(k : ℝ) * x⌋ : ℝ) = (k : ℝ) * x - Int.fract ((k : ℝ) * x) := by
-        have h := Int.floor_add_fract ((k : ℝ) * x)
-        linarith
-      rw [hfl]
-      field_simp
-    rw [Finset.sum_congr rfl hcongr]
-    rw [Finset.sum_sub_distrib]
-    congr 1
-    rw [Finset.sum_const, hcard]
-    simp [mul_comm]
-  rw [hsum_eq, ← hint]
-  ring
+  have hterm : ∀ k ∈ Finset.Icc (1 : ℕ) d,
+      (⌊(k : ℝ) * x⌋ : ℝ) / k = x - Int.fract ((k : ℝ) * x) / k := by
+    intro k hk
+    have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by grind)
+    rw [← Int.self_sub_fract, sub_div, mul_div_cancel_left₀ _ hk0]
+  rw [fgap, Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← hint]
+  simp
 
 private theorem monovary_one_div_succ_sub {d : ℕ} (hd1 : 1 ≤ d) :
     Monovary (fun i : Fin d => (1 : ℝ) / (i.val + 1))
@@ -312,60 +174,22 @@ private theorem monovary_one_div_succ_sub {d : ℕ} (hd1 : 1 ≤ d) :
 private theorem sum_sub_div_eq_harmonic {d : ℕ} (hd1 : 1 ≤ d) :
     ∑ k ∈ Finset.Icc (1 : ℕ) d, (((d - k : ℕ) : ℝ) / d / k)
       = ∑ k ∈ Finset.Icc (2 : ℕ) d, (1 : ℝ) / k := by
-  have hd0 : (d : ℝ) ≠ 0 := by
-    have : d ≠ 0 := by omega
-    exact_mod_cast this
-  have h_eq : ∀ k ∈ Finset.Icc (1 : ℕ) d,
+  have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hterm : ∀ k ∈ Finset.Icc (1 : ℕ) d,
       (((d - k : ℕ) : ℝ) / d / k) = (1 : ℝ) / k - 1 / d := by
     intro k hk
     rw [Finset.mem_Icc] at hk
-    have hk0 : (k : ℝ) ≠ 0 := by
-      have : k ≠ 0 := by omega
-      exact_mod_cast this
-    have hk_le : k ≤ d := hk.2
-    have hcast : ((d - k : ℕ) : ℝ) = (d : ℝ) - (k : ℝ) := by
-      rw [Nat.cast_sub hk_le]
-    rw [hcast]
+    have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    rw [Nat.cast_sub hk.2]
     field_simp
-  rw [Finset.sum_congr rfl h_eq]
-  rw [Finset.sum_sub_distrib]
-  have hcard : (Finset.Icc (1 : ℕ) d).card = d := by
-    rw [Nat.card_Icc]
-    omega
-  have hsum_d : ∑ k ∈ Finset.Icc (1 : ℕ) d, (1 : ℝ) / d = 1 := by
-    rw [Finset.sum_const, hcard]
-    simp [div_eq_mul_inv]
-    field_simp
-  rw [hsum_d]
-  have hsplit : ∑ k ∈ Finset.Icc (1 : ℕ) d, (1 : ℝ) / k
-      = 1 + ∑ k ∈ Finset.Icc (2 : ℕ) d, (1 : ℝ) / k := by
-    have h_eq2 : Finset.Icc (1 : ℕ) d = insert 1 (Finset.Icc (2 : ℕ) d) := by
-      ext k
-      simp only [Finset.mem_Icc, Finset.mem_insert]
-      omega
-    rw [h_eq2]
-    rw [Finset.sum_insert]
-    · simp
-    · simp
-  rw [hsplit]
-  ring
+  rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib,
+    sum_Icc_split (fun k : ℕ => (1 : ℝ) / k) (by decide) hd1]
+  simp [hd0]
 
 private theorem fgap_le_of_coprime {d p : ℕ} (hd1 : 1 ≤ d)
     (hcop : Nat.Coprime p d) :
     fgap d ((p : ℝ) / d) ≤ ∑ k ∈ Finset.Icc (2 : ℕ) d, (1 : ℝ) / k := by
   have hd0 : 0 < d := by omega
-  have hd0' : (d : ℝ) ≠ 0 := by
-    have : d ≠ 0 := by omega
-    exact_mod_cast this
-  set x' : ℝ := (p : ℝ) / d with hx'_def
-  have hdx : (d : ℝ) * x' = (p : ℝ) := by
-    rw [hx'_def]
-    field_simp
-  have hint : (d : ℝ) * x' = (⌊(d : ℝ) * x'⌋ : ℝ) := by
-    rw [hdx]
-    have hfloor : ⌊((p : ℕ) : ℝ)⌋ = ((p : ℕ) : ℤ) := by
-      rw [← Int.cast_natCast, Int.floor_intCast]
-    rw [hfloor, Int.cast_natCast]
   have hshift (F : ℕ → ℝ) : ∑ k ∈ Finset.Icc 1 d, F k = ∑ i : Fin d, F (i.val + 1) := by
     rw [Fin.sum_univ_eq_sum_range (fun i => F (i + 1)) d, Finset.range_eq_Ico,
       Finset.sum_Ico_add' F 0 d 1, Finset.Ico_add_one_right_eq_Icc]
@@ -382,13 +206,13 @@ private theorem fgap_le_of_coprime {d p : ℕ} (hd1 : 1 ≤ d)
   have hmono : Monovary f g := by
     simpa only [f, g, Fin.val_rev, Nat.sub_sub, Nat.add_comm 1] using
       monovary_one_div_succ_sub hd1
-  rw [fgap_eq_sum_fract_of_int_mul hd1 hint, hshift]
+  rw [fgap_eq_sum_fract_of_int_mul (mul_div_eq_floor hd1 p), hshift]
   calc
     _ = ∑ i : Fin d, f i * g (σ i) := by
       apply Fintype.sum_congr
       intro i
       have hrev : (σ i).rev = H i := Fin.rev_rev _
-      rw [hx'_def, ← mul_div_assoc, ← Nat.cast_mul, Int.fract_div_natCast_eq_div_natCast_mod]
+      rw [← mul_div_assoc, ← Nat.cast_mul, Int.fract_div_natCast_eq_div_natCast_mod]
       simp only [f, g, hrev, H, Nat.cast_add, Nat.cast_one]
       ring
     _ ≤ ∑ i : Fin d, f i * g i := hmono.sum_mul_comp_perm_le_sum_mul
@@ -403,172 +227,50 @@ private theorem sum_floor_div_le_floor (n : ℕ) (x : ℝ) :
     ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(n : ℝ) * x⌋ : ℝ) := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-    by_cases hn : n = 0
-    · simp [hn]
-    · by_cases hn1 : n = 1
-      · simp [hn1]
-      · have hn2 : 2 ≤ n := by omega
-        have hne : (Finset.Icc (1 : ℕ) n).Nonempty :=
-          Finset.nonempty_Icc.mpr (by omega)
-        obtain ⟨d, hd_mem, hd_max⟩ :=
-          Finset.exists_max_image (Finset.Icc (1 : ℕ) n)
-            (fun k => (⌊(k : ℝ) * x⌋ : ℝ) / k) hne
-        rw [Finset.mem_Icc] at hd_mem
-        have hd1 : 1 ≤ d := hd_mem.1
-        have hdn : d ≤ n := hd_mem.2
-        have hd0 : d ≠ 0 := by omega
-        have hsplit : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-            = ∑ k ∈ Finset.Icc (1 : ℕ) (n - d), (⌊(k : ℝ) * x⌋ : ℝ) / k
-              + ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k :=
-          sum_Icc_split (fun k : ℕ => (⌊(k : ℝ) * x⌋ : ℝ) / k) (by omega) (by omega)
-        rw [hsplit]
-        have hfirst : ∑ k ∈ Finset.Icc (1 : ℕ) (n - d), (⌊(k : ℝ) * x⌋ : ℝ) / k
-            ≤ (⌊(((n - d : ℕ)) : ℝ) * x⌋ : ℝ) := by
-          by_cases h0 : n - d = 0
-          · simp [h0]
-          · exact ih (n - d) (by omega)
-        have hsecond : ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-            ≤ (⌊(d : ℝ) * x⌋ : ℝ) := by
-          have hcard : (Finset.Icc (n - d + 1) n).card = d := by
-            rw [Nat.card_Icc]
-            omega
-          calc ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-              ≤ ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(d : ℝ) * x⌋ : ℝ) / d := by
-                apply Finset.sum_le_sum
-                intro k hk
-                rw [Finset.mem_Icc] at hk
-                have hk_mem : k ∈ Finset.Icc (1 : ℕ) n :=
-                  Finset.mem_Icc.mpr ⟨by omega, hk.2⟩
-                exact hd_max k hk_mem
-            _ = (⌊(d : ℝ) * x⌋ : ℝ) := by
-                rw [Finset.sum_const, hcard]
-                simp [div_eq_mul_inv]
-                field_simp
-        have hfloor : (⌊(((n - d : ℕ)) : ℝ) * x⌋ : ℝ) + (⌊(d : ℝ) * x⌋ : ℝ)
-            ≤ (⌊(n : ℝ) * x⌋ : ℝ) := by
-          have h1 : ((n : ℝ) * x) = (((n - d : ℕ)) : ℝ) * x + (d : ℝ) * x := by
-            have hn_eq : (n : ℝ) = (((n - d : ℕ)) : ℝ) + (d : ℝ) := by
-              rw [← Nat.cast_add, Nat.sub_add_cancel hdn]
-            rw [hn_eq]
-            ring
-          have h2 : ⌊(((n - d : ℕ)) : ℝ) * x⌋ + ⌊(d : ℝ) * x⌋ ≤ ⌊(n : ℝ) * x⌋ := by
-            rw [h1]
-            exact Int.le_floor_add _ _
-          exact_mod_cast h2
-        linarith
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp
+    · obtain ⟨d, hd1, hdn, hd_max⟩ := exists_max_floor_div hn x
+      have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have hsecond : ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
+          ≤ (⌊(d : ℝ) * x⌋ : ℝ) := by
+        have h := Finset.sum_le_card_nsmul (Finset.Icc (n - d + 1) n) _ _
+          fun k hk => hd_max k (Finset.Icc_subset_Icc_left (by omega) hk)
+        rwa [Nat.card_Icc, show n + 1 - (n - d + 1) = d by omega, nsmul_eq_mul,
+          mul_div_cancel₀ _ hd0] at h
+      have hfloor : (⌊((n - d : ℕ) : ℝ) * x⌋ : ℝ) + (⌊(d : ℝ) * x⌋ : ℝ)
+          ≤ (⌊(n : ℝ) * x⌋ : ℝ) := by
+        have h := Int.le_floor_add (((n - d : ℕ) : ℝ) * x) ((d : ℝ) * x)
+        rw [← add_mul, ← Nat.cast_add, Nat.sub_add_cancel hdn] at h
+        exact_mod_cast h
+      rw [sum_Icc_split _ (by omega) (Nat.sub_le n d)]
+      linarith [ih (n - d) (by omega)]
 
-private theorem fgap_le_harmonic_of_mem_Ico (n : ℕ) :
-    ∀ x : ℝ, 0 ≤ x → x < 1 → fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro x hx0 hx1
-    by_cases hn0 : n = 0
-    · simp [fgap, hn0]
-    · by_cases hn1 : n = 1
-      · simp [fgap, hn1]
-      · have hn2 : 2 ≤ n := by omega
-        have hn1' : 1 ≤ n := by omega
-        have hne : (Finset.Icc (1 : ℕ) n).Nonempty :=
-          Finset.nonempty_Icc.mpr hn1'
-        obtain ⟨d, hd_mem, hd_max⟩ :=
-          Finset.exists_max_image (Finset.Icc (1 : ℕ) n)
-            (fun k => (⌊(k : ℝ) * x⌋ : ℝ) / k) hne
-        rw [Finset.mem_Icc] at hd_mem
-        have hd1 : 1 ≤ d := hd_mem.1
-        have hdn : d ≤ n := hd_mem.2
-        set x' : ℝ := (⌊(d : ℝ) * x⌋ : ℝ) / d with hx'_def
-        have hfloor_eq : ∀ k ∈ Finset.Icc (1 : ℕ) n, ⌊(k : ℝ) * x'⌋ = ⌊(k : ℝ) * x⌋ :=
-          fun k hk => floor_eq_of_max hd1 hd_max hk
-        have hfgap_eq : fgap n x = fgap n x' := by
-          have h := fgap_eq_of_floor_eq hn1' hfloor_eq
-          exact h.symm
-        have hx'_mem := xprime_mem_Ico hd1 hx0 hx1
-        have hd_int : (d : ℝ) * x' = (⌊(d : ℝ) * x'⌋ : ℝ) := by
-          have hd_mem' : d ∈ Finset.Icc (1 : ℕ) n := Finset.mem_Icc.mpr ⟨hd1, hdn⟩
-          have hdd : ⌊(d : ℝ) * x'⌋ = ⌊(d : ℝ) * x⌋ := hfloor_eq d hd_mem'
-          have hdx' : (d : ℝ) * x' = (⌊(d : ℝ) * x⌋ : ℝ) := by
-            rw [hx'_def]
-            have hd0 : (d : ℝ) ≠ 0 := by
-              have : d ≠ 0 := by omega
-              exact_mod_cast this
-            field_simp
-          conv_lhs => rw [hdx']
-          rw [← hdd]
-        rw [hfgap_eq]
-        by_cases hdn_eq : d = n
-        · -- d = n case: rewrite goal to d
-          rw [← hdn_eq]
-          obtain ⟨hp0, hpd⟩ := floor_mul_nat_bounds hd1 hx0 hx1
-          set p : ℕ := (⌊(d : ℝ) * x⌋).toNat with hp_def
-          have hp_eq : (⌊(d : ℝ) * x⌋ : ℝ) = (p : ℝ) := by
-            rw [hp_def]
-            exact_mod_cast (Int.toNat_of_nonneg hp0).symm
-          have hp_lt : p < d := by
-            have : (p : ℝ) < d := by rw [← hp_eq]; exact hpd
-            exact_mod_cast this
-          have hx'_eq : x' = (p : ℝ) / d := by
-            rw [hx'_def]
-            rw [hp_eq]
-          set g : ℕ := Nat.gcd p d with hg_def
-          have hg_pos : 1 ≤ g := by
-            have hg_dvd : g ∣ d := Nat.gcd_dvd_right p d
-            have hd_pos : 0 < d := by omega
-            have hg_ne0 : g ≠ 0 := by
-              intro hg0
-              rw [hg0] at hg_dvd
-              rw [zero_dvd_iff] at hg_dvd
-              omega
-            omega
-          by_cases hg1 : g = 1
-          · have hcop : Nat.Coprime p d := hg_def.symm.trans hg1
-            rw [hx'_eq]
-            exact fgap_le_of_coprime hd1 hcop
-          · have hg_gt : 1 < g := by omega
-            set m : ℕ := d / g with hm_def
-            have hg_dvd_d : g ∣ d := Nat.gcd_dvd_right p d
-            have hg_dvd_p : g ∣ p := Nat.gcd_dvd_left p d
-            have hm_lt : m < d := by
-              rw [hm_def]
-              exact Nat.div_lt_self (by omega) hg_gt
-            have hm1 : 1 ≤ m := by
-              have h1 : g * (d / g) = d := Nat.mul_div_cancel' hg_dvd_d
-              have h2 : d / g ≠ 0 := by
-                intro h0
-                rw [h0, mul_zero] at h1
-                omega
-              rw [hm_def]
-              exact Nat.pos_of_ne_zero h2
-            have hm_le : m ≤ d := by omega
-            have hm_int : (m : ℝ) * x' = (⌊(m : ℝ) * x'⌋ : ℝ) := by
-              have hd0 : (d : ℝ) ≠ 0 := by
-                have : d ≠ 0 := by omega
-                exact_mod_cast this
-              have hg0 : (g : ℝ) ≠ 0 := by
-                have : g ≠ 0 := by omega
-                exact_mod_cast this
-              have hd_nat : g * (d / g) = d := Nat.mul_div_cancel' hg_dvd_d
-              have hp_nat : g * (p / g) = p := Nat.mul_div_cancel' hg_dvd_p
-              have hd_real : (g : ℝ) * (d / g : ℕ) = (d : ℝ) := by exact_mod_cast hd_nat
-              have hp_real : (g : ℝ) * (p / g : ℕ) = (p : ℝ) := by exact_mod_cast hp_nat
-              have h_eq : (m : ℝ) * x' = ((p / g : ℕ) : ℝ) := by
-                rw [hx'_eq, hm_def]
-                field_simp
-                linear_combination (p / g : ℕ) * hd_real - (d / g : ℕ) * hp_real
-              rw [h_eq]
-              have hfloor : ⌊(((p / g : ℕ)) : ℝ)⌋ = ((p / g : ℕ) : ℤ) := by
-                rw [← Int.cast_natCast, Int.floor_intCast]
-              rw [hfloor, Int.cast_natCast]
-            have hm_lt_n : m < n := by omega
-            have ih_m := ih m hm_lt_n x' hx'_mem.1 hx'_mem.2
-            exact fgap_le_of_int_mul hm1 hm_le hm_int ih_m
-        · have hd_lt : d < n := by omega
-          have ih_d := ih d hd_lt x' hx'_mem.1 hx'_mem.2
-          exact fgap_le_of_int_mul hd1 hdn hd_int ih_d
+/-- For a natural number `n` and a real `x ≥ 0`, the difference `fgap n x` is at most
+`∑ 1 / k` over `k` in `Icc 2 n`. -/
+private theorem fgap_le_harmonic_of_nonneg (n : ℕ) {x : ℝ} (hx0 : 0 ≤ x) :
+    fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [fgap]
+  · obtain ⟨d, hd1, hdn, hd_max⟩ := exists_max_floor_div hn x
+    rw [← fgap_eq_of_floor_eq hn fun k hk => floor_eq_of_max hd1 hd_max hk]
+    obtain ⟨p, hp⟩ := Int.eq_ofNat_of_zero_le
+      (Int.floor_nonneg.mpr (by positivity : 0 ≤ (d : ℝ) * x))
+    -- Write the maximal value `p / d` in lowest terms as `q / m`.
+    obtain ⟨q, m, hcop, hq, hm⟩ := Nat.exists_coprime p d
+    have hg : 0 < p.gcd d := Nat.gcd_pos_of_pos_right p hd1
+    have hm1 : 1 ≤ m := Nat.pos_of_ne_zero (by rintro rfl; omega)
+    have hmn : m ≤ n := (Nat.le_of_dvd hd1 ⟨_, hm⟩).trans hdn
+    have hred : (p : ℝ) / d = (q : ℝ) / m := by
+      generalize p.gcd d = g at hq hm hg
+      rw [hq, hm, Nat.cast_mul, Nat.cast_mul,
+        mul_div_mul_right _ _ (Nat.cast_ne_zero.mpr hg.ne')]
+    rw [hp, Int.cast_natCast, hred]
+    exact fgap_le_of_int_mul hm1 hmn (mul_div_eq_floor hm1 q) (fgap_le_of_coprime hm1 hcop)
 
 private theorem fgap_le_harmonic (n : ℕ) (x : ℝ) :
     fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
   rw [fgap_eq_fgap_fract n x]
-  exact fgap_le_harmonic_of_mem_Ico n (Int.fract x) (Int.fract_nonneg _) (Int.fract_lt_one _)
+  exact fgap_le_harmonic_of_nonneg n (Int.fract_nonneg _)
 
 private theorem fgap_le_log {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     fgap n x ≤ Real.log n := by
@@ -588,39 +290,15 @@ Source: David Harry Richman, *Lower Rational Approximations and Farey Staircases
 public theorem fareyStaircase_le_floor_div {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     fareyStaircase n x ≤ ⌊(n : ℝ) * x⌋ / n ∧
       (⌊(n : ℝ) * x⌋ : ℝ) / n ≤ fareyStaircase n x + Real.log n / n := by
-  have hn0 : (n : ℝ) ≠ 0 := by
-    have : n ≠ 0 := by omega
-    exact_mod_cast this
-  have hn_nonneg : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
-  have hsum_le : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k ≤ (⌊(n : ℝ) * x⌋ : ℝ) :=
-    sum_floor_div_le_floor n x
-  have hfgap_le : (⌊(n : ℝ) * x⌋ : ℝ) - ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-      ≤ Real.log n := fgap_le_log hn x
-  have hlower : fareyStaircase n x ≤ ⌊(n : ℝ) * x⌋ / n := by
-    unfold fareyStaircase
-    have h1 : (n : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        ≤ (n : ℝ)⁻¹ * (⌊(n : ℝ) * x⌋ : ℝ) :=
-      mul_le_mul_of_nonneg_left hsum_le hn_nonneg
-    have h2 : (n : ℝ)⁻¹ * (⌊(n : ℝ) * x⌋ : ℝ) = ⌊(n : ℝ) * x⌋ / n := by
-      rw [div_eq_mul_inv, mul_comm]
-    calc (n : ℝ)⁻¹ * ∑ k ∈ Finset.Icc 1 n, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        ≤ (n : ℝ)⁻¹ * (⌊(n : ℝ) * x⌋ : ℝ) := h1
-      _ = ⌊(n : ℝ) * x⌋ / n := h2
-  have hupper : (⌊(n : ℝ) * x⌋ : ℝ) / n ≤ fareyStaircase n x + Real.log n / n := by
-    unfold fareyStaircase
-    have h1 : (⌊(n : ℝ) * x⌋ : ℝ) ≤ ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k + Real.log n := by
-      linarith
-    have h2 : (n : ℝ)⁻¹ * (⌊(n : ℝ) * x⌋ : ℝ)
-        ≤ (n : ℝ)⁻¹ * (∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k + Real.log n) :=
-      mul_le_mul_of_nonneg_left h1 hn_nonneg
-    rw [mul_add] at h2
-    have h3 : (⌊(n : ℝ) * x⌋ : ℝ) / n = (n : ℝ)⁻¹ * (⌊(n : ℝ) * x⌋ : ℝ) := by
-      rw [div_eq_mul_inv, mul_comm]
-    have h4 : Real.log n / n = (n : ℝ)⁻¹ * Real.log n := by
-      rw [div_eq_mul_inv, mul_comm]
-    rw [h3, h4]
-    exact h2
-  exact ⟨hlower, hupper⟩
+  have hfgap := fgap_le_log hn x
+  unfold fgap at hfgap
+  unfold fareyStaircase
+  rw [← div_eq_inv_mul, ← add_div]
+  constructor
+  · gcongr
+    exact sum_floor_div_le_floor n x
+  · gcongr
+    linarith
 
 end
 
