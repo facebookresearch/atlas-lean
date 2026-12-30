@@ -81,6 +81,28 @@ private lemma energy_le_three_mul_cube {W : Finset ℝ} (hsep : Separated W 1) :
 
 /-! ### Exponent algebra -/
 
+/-- If $\tau \ge 1$, $\tau^6 \le N$ and $m \le 6k$, then $\tau^m \le N^k$. -/
+private lemma pow_le_pow_of_pow_six_le {τ N : ℝ} (hτ : 1 ≤ τ) (hN : τ ^ 6 ≤ N) {m k : ℕ}
+    (hm : m ≤ 6 * k) : τ ^ m ≤ N ^ k :=
+  (pow_le_pow_right₀ hτ hm).trans <| by
+    rw [pow_mul]
+    exact pow_le_pow_left₀ (by positivity) hN k
+
+/-- If $x \ge 0$, $\tau \ge 1$, $\tau^6 \le N$ and $x^8 \le 2 \tau^8$, then
+$x^m \tau^n \le 2 N^3$ for every divisor $m$ of $8$ (written $mk = 8$) and every $n$ with
+$m + n \le 18$. -/
+private lemma pow_mul_pow_le_two_mul_cube {x τ N : ℝ} (hx : 0 ≤ x) (hτ : 1 ≤ τ) (hN : τ ^ 6 ≤ N)
+    (hxτ : x ^ 8 ≤ 2 * τ ^ 8) {m k n : ℕ} (hmk : m * k = 8) (hmn : m + n ≤ 18) :
+    x ^ m * τ ^ n ≤ 2 * N ^ 3 := by
+  have hk : k ≠ 0 := by rintro rfl; omega
+  have hxm : x ^ m ≤ 2 * τ ^ m := by
+    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) hk).mp ?_
+    rw [mul_pow, ← pow_mul, ← pow_mul, hmk]
+    exact hxτ.trans (mul_le_mul_of_nonneg_right (le_self_pow₀ one_le_two hk) (by positivity))
+  calc x ^ m * τ ^ n ≤ 2 * τ ^ m * τ ^ n := mul_le_mul_of_nonneg_right hxm (by positivity)
+    _ = 2 * τ ^ (m + n) := by ring
+    _ ≤ 2 * N ^ 3 := by linarith [pow_le_pow_of_pow_six_le hτ hN (k := 3) hmn]
+
 /-- The polynomial form of the exponent algebra of the large gcd terms. -/
 private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ ^ 6 ≤ N)
     (hxτ : x ^ 8 ≤ 2 * τ ^ 8) (hex : x ^ 2 ≤ e) (he : e ^ 8 ≤ 3 * x ^ 24) :
@@ -91,36 +113,13 @@ private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ
   have hτ0 : 0 ≤ τ := by linarith
   have he1 : 1 ≤ e := le_trans (one_le_pow₀ hx) hex
   have he0 : 0 ≤ e := by linarith
-  have hN1 : 1 ≤ N := le_trans (one_le_pow₀ hτ) hN
-  have hN0 : 0 ≤ N := by linarith
-  have hτ4N : τ ^ 4 ≤ N := le_trans (pow_le_pow_right₀ hτ (by norm_num)) hN
-  have hτ16 : τ ^ 16 ≤ N ^ 3 := by
-    calc τ ^ 16 ≤ τ ^ 18 := pow_le_pow_right₀ hτ (by norm_num)
-      _ = (τ ^ 6) ^ 3 := by ring
-      _ ≤ N ^ 3 := pow_le_pow_left₀ (by positivity) hN 3
-  have hτ12 : τ ^ 12 ≤ N ^ 2 := by
-    calc τ ^ 12 = (τ ^ 6) ^ 2 := by ring
-      _ ≤ N ^ 2 := pow_le_pow_left₀ (by positivity) hN 2
-  have hτ14 : τ ^ 14 ≤ N ^ 3 := le_trans (pow_le_pow_right₀ hτ (by norm_num)) hτ16
-  have hτ16' : τ ^ 16 ≤ N ^ 4 := le_trans hτ16 (pow_le_pow_right₀ hN1 (by norm_num))
-  have hx2 : x ^ 2 ≤ 2 * τ ^ 2 := by
-    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (4 : ℕ) ≠ 0)).mp ?_
-    calc (x ^ 2) ^ 4 = x ^ 8 := by ring
-      _ ≤ 2 * τ ^ 8 := hxτ
-      _ ≤ (2 * τ ^ 2) ^ 4 := by nlinarith [pow_nonneg hτ0 8]
-  have hx4 : x ^ 4 ≤ 2 * τ ^ 4 := by
-    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (2 : ℕ) ≠ 0)).mp ?_
-    calc (x ^ 4) ^ 2 = x ^ 8 := by ring
-      _ ≤ 2 * τ ^ 8 := hxτ
-      _ ≤ (2 * τ ^ 4) ^ 2 := by nlinarith [pow_nonneg hτ0 8]
+  have hN0 : 0 ≤ N := le_trans (by positivity) hN
   have he2 : x ^ 4 ≤ e ^ 2 := by
     calc x ^ 4 = (x ^ 2) ^ 2 := by ring
       _ ≤ e ^ 2 := pow_le_pow_left₀ (by positivity) hex 2
   have hF4 : e ^ 2 * τ ^ 4 ≤ 2 * N * x ^ 4 := by
     refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) (by norm_num : (4 : ℕ) ≠ 0)).mp ?_
-    have h24 : τ ^ 24 ≤ N ^ 4 := by
-      calc τ ^ 24 = (τ ^ 6) ^ 4 := by ring
-        _ ≤ N ^ 4 := pow_le_pow_left₀ (by positivity) hN 4
+    have h24 : τ ^ 24 ≤ N ^ 4 := pow_le_pow_of_pow_six_le hτ hN (by norm_num)
     calc (e ^ 2 * τ ^ 4) ^ 4 = e ^ 8 * τ ^ 16 := by ring
       _ ≤ (3 * x ^ 24) * τ ^ 16 := mul_le_mul_of_nonneg_right he (by positivity)
       _ = 3 * x ^ 8 * (x ^ 16 * τ ^ 16) := by ring
@@ -135,15 +134,15 @@ private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ
   have hA0 : 0 ≤ A := by positivity
   have hB0 : 0 ≤ B := by positivity
   have hC0 : 0 ≤ C := by positivity
+  have hstep : ∀ {y : ℝ}, y ≤ 2 * N ^ 3 → y * (x ^ 8 * N * e ^ 8) ≤ 2 * C ^ 2 := fun {y} hy =>
+    calc y * (x ^ 8 * N * e ^ 8) ≤ (2 * N ^ 3) * (x ^ 8 * N * e ^ 8) :=
+          mul_le_mul_of_nonneg_right hy (by positivity)
+      _ = 2 * C ^ 2 := by rw [hC]; ring
   have t1 : x ^ 16 * N * (x ^ 32 * N) = A ^ 2 := by rw [hA]; ring
   have t2 : x ^ 16 * N * (τ ^ 8 * e ^ 8) ≤ 2 * C ^ 2 := by
-    have : x ^ 8 * τ ^ 8 ≤ 2 * N ^ 3 := by
-      calc x ^ 8 * τ ^ 8 ≤ (2 * τ ^ 8) * τ ^ 8 := mul_le_mul_of_nonneg_right hxτ (by positivity)
-        _ = 2 * τ ^ 16 := by ring
-        _ ≤ 2 * N ^ 3 := by linarith
     calc x ^ 16 * N * (τ ^ 8 * e ^ 8) = (x ^ 8 * τ ^ 8) * (x ^ 8 * N * e ^ 8) := by ring
-      _ ≤ (2 * N ^ 3) * (x ^ 8 * N * e ^ 8) := mul_le_mul_of_nonneg_right this (by positivity)
-      _ = 2 * C ^ 2 := by rw [hC]; ring
+      _ ≤ 2 * C ^ 2 := hstep
+          (pow_mul_pow_le_two_mul_cube hx0 hτ hN hxτ (k := 1) (by norm_num) (by norm_num))
   have t3 : x ^ 16 * N * (e ^ 6 * x ^ 8 * τ ^ 4 * N) ≤ 2 * (A * C) := by
     calc x ^ 16 * N * (e ^ 6 * x ^ 8 * τ ^ 4 * N) = (e ^ 2 * τ ^ 4) * (N ^ 2 * x ^ 24 * e ^ 4) := by
           ring
@@ -151,19 +150,19 @@ private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ
           mul_le_mul_of_nonneg_right hF4 (by positivity)
       _ = 2 * (A * C) := by rw [hA, hC]; ring
   have t4 : x ^ 8 * τ ^ 8 * (x ^ 32 * N) ≤ B ^ 2 := by
+    have hτ4N : τ ^ 4 ≤ N := le_trans (pow_le_pow_right₀ hτ (by norm_num)) hN
     have : τ ^ 4 ≤ N * x ^ 2 := le_trans hτ4N (le_mul_of_one_le_right hN0 (one_le_pow₀ hx))
     calc x ^ 8 * τ ^ 8 * (x ^ 32 * N) = τ ^ 4 * (x ^ 40 * τ ^ 4 * N) := by ring
       _ ≤ (N * x ^ 2) * (x ^ 40 * τ ^ 4 * N) := mul_le_mul_of_nonneg_right this (by positivity)
       _ = B ^ 2 := by rw [hB]; ring
   have t5 : x ^ 8 * τ ^ 8 * (τ ^ 8 * e ^ 8) ≤ C ^ 2 := by
     calc x ^ 8 * τ ^ 8 * (τ ^ 8 * e ^ 8) = τ ^ 16 * (x ^ 8 * e ^ 8) := by ring
-      _ ≤ N ^ 4 * (x ^ 8 * e ^ 8) := mul_le_mul_of_nonneg_right hτ16' (by positivity)
+      _ ≤ N ^ 4 * (x ^ 8 * e ^ 8) := mul_le_mul_of_nonneg_right
+          (pow_le_pow_of_pow_six_le hτ hN (by norm_num)) (by positivity)
       _ = C ^ 2 := by rw [hC]; ring
   have t6 : x ^ 8 * τ ^ 8 * (e ^ 6 * x ^ 8 * τ ^ 4 * N) ≤ 2 * C ^ 2 := by
-    have : x ^ 4 * τ ^ 12 ≤ 2 * N ^ 3 := by
-      calc x ^ 4 * τ ^ 12 ≤ (2 * τ ^ 4) * τ ^ 12 := mul_le_mul_of_nonneg_right hx4 (by positivity)
-        _ = 2 * τ ^ 16 := by ring
-        _ ≤ 2 * N ^ 3 := by linarith
+    have : x ^ 4 * τ ^ 12 ≤ 2 * N ^ 3 :=
+      pow_mul_pow_le_two_mul_cube hx0 hτ hN hxτ (k := 2) (by norm_num) (by norm_num)
     calc x ^ 8 * τ ^ 8 * (e ^ 6 * x ^ 8 * τ ^ 4 * N)
         = x ^ 4 * (x ^ 4 * τ ^ 12) * (e ^ 6 * x ^ 8 * N) := by ring
       _ ≤ e ^ 2 * (2 * N ^ 3) * (e ^ 6 * x ^ 8 * N) :=
@@ -172,13 +171,9 @@ private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ
       _ = 2 * C ^ 2 := by rw [hC]; ring
   have t7 : x ^ 10 * τ ^ 4 * N * (x ^ 32 * N) = B ^ 2 := by rw [hB]; ring
   have t8 : x ^ 10 * τ ^ 4 * N * (τ ^ 8 * e ^ 8) ≤ 2 * C ^ 2 := by
-    have : x ^ 2 * τ ^ 12 ≤ 2 * N ^ 3 := by
-      calc x ^ 2 * τ ^ 12 ≤ (2 * τ ^ 2) * τ ^ 12 := mul_le_mul_of_nonneg_right hx2 (by positivity)
-        _ = 2 * τ ^ 14 := by ring
-        _ ≤ 2 * N ^ 3 := by linarith
     calc x ^ 10 * τ ^ 4 * N * (τ ^ 8 * e ^ 8) = (x ^ 2 * τ ^ 12) * (x ^ 8 * N * e ^ 8) := by ring
-      _ ≤ (2 * N ^ 3) * (x ^ 8 * N * e ^ 8) := mul_le_mul_of_nonneg_right this (by positivity)
-      _ = 2 * C ^ 2 := by rw [hC]; ring
+      _ ≤ 2 * C ^ 2 := hstep
+          (pow_mul_pow_le_two_mul_cube hx0 hτ hN hxτ (k := 4) (by norm_num) (by norm_num))
   have t9 : x ^ 10 * τ ^ 4 * N * (e ^ 6 * x ^ 8 * τ ^ 4 * N) ≤ 2 * (A * C) + C ^ 2 := by
     rcases le_total (τ ^ 2) (x ^ 3) with h | h
     · have h' : τ ^ 4 ≤ x ^ 6 := by
@@ -201,7 +196,7 @@ private lemma gcd_poly {x e τ N : ℝ} (hx : 1 ≤ x) (hτ : 1 ≤ τ) (hN : τ
       have h6 : x ^ 6 * τ ^ 8 ≤ N ^ 2 := by
         calc x ^ 6 * τ ^ 8 ≤ τ ^ 4 * τ ^ 8 := mul_le_mul_of_nonneg_right h' (by positivity)
           _ = τ ^ 12 := by ring
-          _ ≤ N ^ 2 := hτ12
+          _ ≤ N ^ 2 := pow_le_pow_of_pow_six_le hτ hN (by norm_num)
       have : x ^ 10 * τ ^ 4 * N * (e ^ 6 * x ^ 8 * τ ^ 4 * N) ≤ C ^ 2 := by
         calc x ^ 10 * τ ^ 4 * N * (e ^ 6 * x ^ 8 * τ ^ 4 * N)
             = x ^ 4 * (x ^ 6 * τ ^ 8) * (x ^ 8 * N ^ 2 * e ^ 6) := by ring
@@ -249,13 +244,8 @@ private lemma gcd_algebra {X E T N : ℝ} (hX : 1 ≤ X) (hT : 1 ≤ T) (hN : T 
     hp hx0 (21 / 8) 21 (by norm_num), hp he0 (1 / 2) 4 (by norm_num),
     hp hx0 (1 / 2) 4 (by norm_num)]
   rw [hp hτ0 (3 / 4) 6 (by norm_num)] at hN
-  have one_le : ∀ {z : ℝ}, 0 ≤ z → 1 ≤ z ^ 8 → 1 ≤ z := by
-    intro z hz h
-    by_contra hlt
-    have : z ^ 8 < 1 := pow_lt_one₀ hz (lt_of_not_ge hlt) (by norm_num)
-    linarith
-  have hx1 := one_le hx0 hX
-  have hτ1 := one_le hτ0 hT
+  have hx1 : 1 ≤ x := (one_le_pow_iff_of_nonneg hx0 (by norm_num)).mp hX
+  have hτ1 : 1 ≤ τ := (one_le_pow_iff_of_nonneg hτ0 (by norm_num)).mp hT
   have hex : x ^ 2 ≤ e := by
     refine (pow_le_pow_iff_left₀ (by positivity) he0 (by norm_num : (8 : ℕ) ≠ 0)).mp ?_
     calc (x ^ 2) ^ 8 = (x ^ 8) ^ 2 := by ring
@@ -348,6 +338,18 @@ private lemma harmonic_sum_le {N : ℕ} {T ε : ℝ} (hN : 1 ≤ N) (hNT : (N : 
     _ ≤ (2 * T) ^ ε + 1 / ε * (2 * T) ^ ε := by rw [div_eq_mul_one_div, mul_comm]; linarith
     _ = (1 + 1 / ε) * (2 * T) ^ ε := by ring
 
+/-- A moment bound with constant $c$ at a natural scale $M$, in terms of $N$, $T$ and $d$: if
+$c \le k$, $k, u, v \ge 0$, $M \le 3N/d$ and $M^2 \le 9T/d$, then
+$c (u M + v M^2) \le k \cdot \frac{9}{d} (u N + v T)$. -/
+private lemma moment_bound_rescale {c k u v N T d : ℝ} {M : ℕ} (hck : c ≤ k) (hk : 0 ≤ k)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hM : (M : ℝ) ≤ 3 * N / d) (hM2 : (M : ℝ) ^ 2 ≤ 9 * T / d) :
+    c * (u * M + v * (M : ℝ) ^ 2) ≤ k * (9 / d * (u * N + v * T)) := by
+  have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+  calc c * (u * M + v * (M : ℝ) ^ 2) ≤ k * (u * M + v * (M : ℝ) ^ 2) :=
+        mul_le_mul_of_nonneg_right hck (by positivity)
+    _ ≤ k * (u * (3 * (3 * N / d)) + v * (9 * T / d)) := by gcongr; linarith
+    _ = k * (9 / d * (u * N + v * T)) := by ring
+
 /-! ### The large gcd terms -/
 
 /-- **Large gcd terms.** The discrete second and fourth moment
@@ -366,6 +368,8 @@ public theorem largeGcdBound_of_discreteMomentBounds (h115 : DiscreteSecondMomen
   obtain ⟨C₄, hC₄⟩ := h116 (η / 3) (by positivity)
   set K := |C₂| + |C₄| with hK
   have hK0 : 0 ≤ K := by positivity
+  have hCK : C₂ ≤ K ∧ C₄ ≤ K := by
+    constructor <;> linarith [le_abs_self C₂, le_abs_self C₄, abs_nonneg C₂, abs_nonneg C₄]
   refine ⟨27 * K * (1 + 1 / (η / 3)) * 2 ^ (η / 3),
     fun N T T₀ W hN hT34 hNT hW hsep => ?_⟩
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
@@ -389,8 +393,8 @@ public theorem largeGcdBound_of_discreteMomentBounds (h115 : DiscreteSecondMomen
     positivity
   have hX1 : 1 ≤ X := by rw [hX]; exact_mod_cast card_pos.mpr hWne
   -- The exponent algebra.
-  set a : ℝ := X ^ 2 * N + X * T + X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * N with ha
-  set b : ℝ := X ^ 4 * N + T * E + E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * N with hb
+  set a : ℝ := X ^ 2 * N + X * T + X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * N
+  set b : ℝ := X ^ 4 * N + T * E + E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * N
   have ha0 : 0 ≤ a := by positivity
   have hb0 : 0 ≤ b := by positivity
   have hab : a * b ≤ 9 * R ^ 2 := by
@@ -432,70 +436,19 @@ public theorem largeGcdBound_of_discreteMomentBounds (h115 : DiscreteSecondMomen
     set Q := Icc M (2 * M) ×ˢ Icc M (2 * M) with hQ
     -- The second moment.
     have hP2 : ∑ q ∈ Q, f q ^ 2 ≤ K * T ^ (η / 3) * (9 / d * a) := by
-      have h := hC₂ M T T₀ W hM1 hT1 hW hsep
-      have hA : X ^ 2 * M + X * (M : ℝ) ^ 2 + X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * M ≤
-          9 / d * a := by
-        have e1 : X ^ 2 * M ≤ X ^ 2 * (3 * N / d) := mul_le_mul_of_nonneg_left hM3 (by positivity)
-        have e2 : X * (M : ℝ) ^ 2 ≤ X * (9 * T / d) := mul_le_mul_of_nonneg_left hM2 hX0
-        have e3 : X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * M ≤
-            X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * (3 * N / d) :=
-          mul_le_mul_of_nonneg_left hM3 (by positivity)
-        have e4 : 0 ≤ X ^ 2 * N / d := by positivity
-        have e5 : 0 ≤ X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * N / d := by positivity
-        have : 9 / d * a = 9 * (X ^ 2 * N / d) + X * (9 * T / d) +
-            9 * (X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * N / d) := by rw [ha]; ring
-        rw [this]
-        have : X ^ 2 * (3 * N / d) = 3 * (X ^ 2 * N / d) := by ring
-        have : X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * (3 * N / d) =
-            3 * (X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * N / d) := by ring
-        linarith
       rw [hQ, sum_product]
-      refine h.trans ?_
-      have hA0 : 0 ≤ X ^ 2 * M + X * (M : ℝ) ^ 2 + X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * M := by
-        positivity
-      calc C₂ * T ^ (η / 3) * (X ^ 2 * M + X * (M : ℝ) ^ 2 +
-            X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * M)
-          ≤ K * T ^ (η / 3) * (X ^ 2 * M + X * (M : ℝ) ^ 2 +
-            X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2) * M) := by
-            refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ hTη) hA0
-            have := le_abs_self C₂
-            have := abs_nonneg C₄
-            linarith
-        _ ≤ K * T ^ (η / 3) * (9 / d * a) :=
-            mul_le_mul_of_nonneg_left hA (mul_nonneg hK0 hTη)
+      refine (hC₂ M T T₀ W hM1 hT1 hW hsep).trans ?_
+      convert moment_bound_rescale (u := X ^ 2 + X ^ ((5 : ℝ) / 4) * T ^ ((1 : ℝ) / 2)) (v := X)
+        (mul_le_mul_of_nonneg_right hCK.1 hTη) (by positivity) (by positivity) hX0 hM3 hM2
+        using 2 <;> ring
     -- The fourth moment.
     have hP4 : ∑ q ∈ Q, f q ^ 4 ≤ K * T ^ (η / 3) * (9 / d * b) := by
-      have h := hC₄ M T T₀ W hM1 hMT hW hsep
-      have hA : X ^ 4 * M + (M : ℝ) ^ 2 * E + E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * M ≤
-          9 / d * b := by
-        have e1 : X ^ 4 * M ≤ X ^ 4 * (3 * N / d) := mul_le_mul_of_nonneg_left hM3 (by positivity)
-        have e2 : (M : ℝ) ^ 2 * E ≤ (9 * T / d) * E := mul_le_mul_of_nonneg_right hM2 hE0
-        have e3 : E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * M ≤
-            E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * (3 * N / d) :=
-          mul_le_mul_of_nonneg_left hM3 (by positivity)
-        have e4 : 0 ≤ X ^ 4 * N / d := by positivity
-        have e5 : 0 ≤ E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * N / d := by positivity
-        have : 9 / d * b = 9 * (X ^ 4 * N / d) + (9 * T / d) * E +
-            9 * (E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * N / d) := by rw [hb]; ring
-        rw [this]
-        have : X ^ 4 * (3 * N / d) = 3 * (X ^ 4 * N / d) := by ring
-        have : E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * (3 * N / d) =
-            3 * (E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * N / d) := by ring
-        linarith
       rw [hQ, sum_product]
-      refine h.trans ?_
-      have hA0 : 0 ≤ X ^ 4 * M + (M : ℝ) ^ 2 * E +
-          E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * M := by positivity
-      calc C₄ * T ^ (η / 3) * (X ^ 4 * M + (M : ℝ) ^ 2 * E +
-            E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * M)
-          ≤ K * T ^ (η / 3) * (X ^ 4 * M + (M : ℝ) ^ 2 * E +
-            E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2) * M) := by
-            refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ hTη) hA0
-            have := le_abs_self C₄
-            have := abs_nonneg C₂
-            linarith
-        _ ≤ K * T ^ (η / 3) * (9 / d * b) :=
-            mul_le_mul_of_nonneg_left hA (mul_nonneg hK0 hTη)
+      refine (hC₄ M T T₀ W hM1 hMT hW hsep).trans ?_
+      convert moment_bound_rescale (v := E)
+        (u := X ^ 4 + E ^ ((3 : ℝ) / 4) * X * T ^ ((1 : ℝ) / 2))
+        (mul_le_mul_of_nonneg_right hCK.2 hTη) (by positivity) (by positivity) hE0 hM3 hM2
+        using 2 <;> ring
     -- Cauchy–Schwarz.
     have hS0 : 0 ≤ ∑ q ∈ Q, f q ^ 3 := sum_nonneg fun q _ => by positivity
     have hsq : (∑ q ∈ Q, f q ^ 3) ^ 2 ≤ (27 * K * T ^ (η / 3) * R / d) ^ 2 := by
