@@ -35,6 +35,14 @@ open CurveAdeles KaehlerDifferential Module Polynomial
 
 namespace MathlibExt.AlgebraicGeometry
 
+/-- For a finite index type and a finite-dimensional subspace `N i` of a vector space `M i` over a
+field `k` for each index, the families with values in the `N i` form a finite-dimensional space. -/
+instance finiteDimensional_pi {k ι : Type*} {M : ι → Type*} [Field k] [Finite ι]
+    [∀ i, AddCommGroup (M i)] [∀ i, Module k (M i)] (N : ∀ i, Submodule k (M i))
+    [∀ i, FiniteDimensional k (N i)] : FiniteDimensional k (Submodule.pi Set.univ N) :=
+  (Submodule.fg_iff_finiteDimensional _).mp <| Submodule.fg_pi fun _ ↦
+    (Submodule.fg_iff_finiteDimensional _).mpr inferInstance
+
 section Graded
 
 variable {k K E ι : Type*} [Field k] [Field K] [Algebra k K] [AddCommGroup E] [Module k E]
@@ -47,6 +55,20 @@ structure IsGradedFinite [Fintype ι] (ξ : ι → K) (P : ℕ → Submodule k E
   smul_mem : ∀ d i, ∀ v ∈ P d, ξ i • v ∈ P (d + 1)
   finite : ∀ d, FiniteDimensional k (P d)
   generated : ∃ e, ∀ d ≥ e, ∀ v ∈ P (d + 1), ∃ w : ι → E, (∀ i, w i ∈ P d) ∧ v = ∑ i, ξ i • w i
+
+/-- For finitely many elements `ξ i` of `K` and a `k`-subspace `N` of a `K`-vector space `E` with
+compatible scalars, the sum of the subspaces `ξ i • N` consists of the sums `∑ i, ξ i • w i` with
+every `w i` in `N`. -/
+theorem mem_iSup_map_lsmul [IsScalarTower k K E] [Fintype ι] (ξ : ι → K) {N : Submodule k E}
+    {v : E} : v ∈ ⨆ i, N.map (Algebra.lsmul k k E (ξ i)) ↔
+      ∃ w : ι → E, (∀ i, w i ∈ N) ∧ v = ∑ i, ξ i • w i := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · obtain ⟨μ, rfl⟩ := (Submodule.mem_iSup_finset_iff_exists_sum (s := Finset.univ) _ v).mp
+      (by simpa using h)
+    choose w hw hμ using fun i ↦ (μ i).2
+    exact ⟨w, hw, Finset.sum_congr rfl fun i _ ↦ (hμ i).symm⟩
+  · rintro ⟨w, hw, rfl⟩
+    exact sum_mem fun i _ ↦ Submodule.mem_iSup_of_mem i ⟨w i, hw i, rfl⟩
 
 namespace IsGradedFinite
 
@@ -121,28 +143,28 @@ theorem single_smul_eq (d : ℕ) (a : k) (v : E) :
     let := gradedModule k E ξ
     PolynomialModule.single K d (a • v) =
       (MvPolynomial.C a : MvPolynomial ι k) • PolynomialModule.single K d v := by
-  refine PolynomialModule.coeff_injective (Finsupp.ext fun d' ↦ ?_)
-  rw [C_smul_coeff]
-  change (Finsupp.single d (a • v)) d' = a • (Finsupp.single d v) d'
-  rw [Finsupp.single_apply, Finsupp.single_apply]
-  split_ifs <;> simp
+  change _ = toPolynomial (k := k) ξ (MvPolynomial.C a) • PolynomialModule.single K d v
+  rw [toPolynomial, MvPolynomial.aeval_C, Polynomial.algebraMap_apply, ← monomial_zero_left,
+    PolynomialModule.monomial_smul_single, zero_add, algebraMap_smul]
 
 omit [Module k E] [IsScalarTower k K E] in
 theorem single_succ_eq (d : ℕ) (i : ι) (v : E) :
     let := gradedModule k E ξ
     PolynomialModule.single K (d + 1) (ξ i • v) =
       (MvPolynomial.X i : MvPolynomial ι k) • PolynomialModule.single K d v := by
-  refine PolynomialModule.coeff_injective (Finsupp.ext fun d' ↦ ?_)
-  cases d' with
-  | zero =>
-    rw [X_smul_coeff_zero]
-    change (Finsupp.single (d + 1) (ξ i • v)) 0 = 0
-    simp
-  | succ d' =>
-    rw [X_smul_coeff]
-    change (Finsupp.single (d + 1) (ξ i • v)) (d' + 1) = ξ i • (Finsupp.single d v) d'
-    simp only [Finsupp.single_apply, Nat.add_right_cancel_iff]
-    split_ifs <;> simp
+  change _ = toPolynomial (k := k) ξ (MvPolynomial.X i) • PolynomialModule.single K d v
+  rw [toPolynomial, MvPolynomial.aeval_X, PolynomialModule.monomial_smul_single, add_comm]
+
+/-- For `k`-subspaces `N d` of a `K`-vector space `E` with compatible scalars, such that `ξ i • N d`
+lies in `N (d + 1)`, an element of `N d` placed in degree `d` lies in the submodule of the graded
+module attached to the `N d`. -/
+theorem single_mem_toSubmodule {N : ℕ → Submodule k E}
+    (hN : ∀ d i, ∀ v ∈ N d, ξ i • v ∈ N (d + 1)) {d : ℕ} {v : E} (hv : v ∈ N d) :
+    PolynomialModule.single K d v ∈ toSubmodule ξ N hN := fun d' ↦ by
+  rw [PolynomialModule.coeff_single, Finsupp.single_apply]
+  split_ifs with h
+  · exact h ▸ hv
+  · exact zero_mem _
 
 theorem fg_toSubmodule [Fintype ι] {P : ℕ → Submodule k E} (hP : IsGradedFinite ξ P) :
     letI := gradedModule k E ξ
@@ -158,12 +180,7 @@ theorem fg_toSubmodule [Fintype ι] {P : ℕ → Submodule k E} (hP : IsGradedFi
   · intro x hx
     simp only [hG, Finset.coe_biUnion, Finset.coe_image, Set.mem_iUnion] at hx
     obtain ⟨d, -, v, hv, rfl⟩ := hx
-    intro d'
-    change (Finsupp.single d v) d' ∈ P d'
-    rw [Finsupp.single_apply]
-    split_ifs with h
-    · subst h; rw [← hs d]; exact Submodule.subset_span hv
-    · exact zero_mem _
+    exact single_mem_toSubmodule ξ hP.smul_mem (hs d ▸ Submodule.subset_span hv)
   · have low : ∀ d ≤ e, ∀ v ∈ P d,
         PolynomialModule.single K d v ∈ Submodule.span (MvPolynomial ι k) (G : Set _) := by
       intro d hd v hv
@@ -173,10 +190,7 @@ theorem fg_toSubmodule [Fintype ι] {P : ℕ → Submodule k E} (hP : IsGradedFi
         refine Submodule.subset_span ?_
         simp only [hG, Finset.coe_biUnion, Finset.coe_image, Set.mem_iUnion]
         exact ⟨d, by simpa using Nat.lt_succ_of_le hd, v, hv, rfl⟩
-      | zero =>
-        have : PolynomialModule.single K d (0 : E) = 0 :=
-          PolynomialModule.coeff_injective (Finsupp.single_zero d)
-        rw [this]; exact zero_mem _
+      | zero => rw [PolynomialModule.single_zero]; exact zero_mem _
       | add v w _ _ hv hw => rw [PolynomialModule.single_add]; exact add_mem hv hw
       | smul a v _ hv => rw [single_smul_eq ξ]; exact Submodule.smul_mem _ _ hv
     have key : ∀ d, ∀ v ∈ P d,
@@ -217,37 +231,21 @@ theorem of_le [Fintype ι] {P N : ℕ → Submodule k E} (hP : IsGradedFinite ξ
   have hNP : toSubmodule ξ N hN ≤ toSubmodule ξ P hP.smul_mem := fun x hx d ↦ hle d (hx d)
   obtain ⟨s, hs⟩ := isNoetherian_submodule.mp hNoeth _ hNP
   let β := s.sup fun x ↦ x.coeff.support.sup id
-  let N' : ℕ → Submodule k E := fun d ↦
-    { carrier := {v | v ∈ N d ∧ ∀ d', d = d' + 1 → β ≤ d' →
-        ∃ w : ι → E, (∀ i, w i ∈ N d') ∧ v = ∑ i, ξ i • w i}
-      add_mem' := by
-        rintro v v' ⟨hv, h⟩ ⟨hv', h'⟩
-        refine ⟨add_mem hv hv', fun d' hd hβ ↦ ?_⟩
-        obtain ⟨w, hw, rfl⟩ := h d' hd hβ
-        obtain ⟨w', hw', rfl⟩ := h' d' hd hβ
-        exact ⟨w + w', fun i ↦ add_mem (hw i) (hw' i), by
-          simp [smul_add, Finset.sum_add_distrib]⟩
-      zero_mem' := ⟨zero_mem _, fun d' _ _ ↦ ⟨0, fun _ ↦ zero_mem _, by simp⟩⟩
-      smul_mem' := by
-        rintro a v ⟨hv, h⟩
-        refine ⟨Submodule.smul_mem _ _ hv, fun d' hd hβ ↦ ?_⟩
-        obtain ⟨w, hw, rfl⟩ := h d' hd hβ
-        exact ⟨a • w, fun i ↦ Submodule.smul_mem _ _ (hw i), by
-          rw [Finset.smul_sum]; exact Finset.sum_congr rfl fun i _ ↦ (smul_comm _ _ _)⟩ }
+  let N' : ℕ → Submodule k E := fun d ↦ N d ⊓ ⨅ d', ⨅ _ : d = d' + 1 ∧ β ≤ d',
+    ⨆ i, (N d').map (Algebra.lsmul k k E (ξ i))
+  have mem_N' : ∀ {d v}, v ∈ N' d ↔ v ∈ N d ∧ ∀ d', d = d' + 1 ∧ β ≤ d' →
+      v ∈ ⨆ i, (N d').map (Algebra.lsmul k k E (ξ i)) := by
+    simp only [N', Submodule.mem_inf, Submodule.mem_iInf, implies_true]
   have hN' : ∀ d i, ∀ v ∈ N' d, ξ i • v ∈ N' (d + 1) := by
-    rintro d i v ⟨hv, -⟩
-    refine ⟨hN d i v hv, fun d' hd _ ↦ ?_⟩
+    intro d i v hv
+    refine mem_N'.mpr ⟨hN d i v (mem_N'.mp hv).1, fun d' hd ↦ ?_⟩
     obtain rfl : d = d' := by omega
-    refine ⟨Pi.single i v, fun j ↦ ?_, ?_⟩
-    · rcases eq_or_ne j i with rfl | h
-      · simpa using hv
-      · simp [h]
-    · rw [Finset.sum_eq_single i] <;> simp +contextual
+    exact Submodule.mem_iSup_of_mem i ⟨v, (mem_N'.mp hv).1, rfl⟩
   have hsN' : toSubmodule ξ N hN ≤ toSubmodule ξ N' hN' := by
     rw [← hs, Submodule.span_le]
     intro x hx d
     have hxN : x ∈ toSubmodule ξ N hN := by rw [← hs]; exact Submodule.subset_span hx
-    refine ⟨hxN d, fun d' hd hβ ↦ ⟨0, fun _ ↦ zero_mem _, ?_⟩⟩
+    refine mem_N'.mpr ⟨hxN d, fun d' hd ↦ ?_⟩
     have : x.coeff d = 0 := by
       by_contra h
       have h1 : d ≤ x.coeff.support.sup id :=
@@ -255,20 +253,26 @@ theorem of_le [Fintype ι] {P N : ℕ → Submodule k E} (hP : IsGradedFinite ξ
       have h2 : x.coeff.support.sup id ≤ β :=
         Finset.le_sup (f := fun x : PolynomialModule K E ↦ x.coeff.support.sup id) hx
       omega
-    simpa using this
+    rw [this]
+    exact zero_mem _
   refine ⟨β, fun d hd v hv ↦ ?_⟩
-  have hx : PolynomialModule.single K (d + 1) v ∈ toSubmodule ξ N hN := by
-    intro d'
-    change (Finsupp.single (d + 1) v) d' ∈ N d'
-    rw [Finsupp.single_apply]
-    split_ifs with h
-    · subst h; exact hv
-    · exact zero_mem _
-  have h := (hsN' hx (d + 1)).2 d rfl hd
-  change ∃ w : ι → E, (∀ i, w i ∈ N d) ∧ (Finsupp.single (d + 1) v) (d + 1) = _ at h
-  simpa using h
+  have h := (mem_N'.mp (hsN' (single_mem_toSubmodule ξ hN hv) (d + 1))).2 d ⟨rfl, hd⟩
+  simpa using (mem_iSup_map_lsmul ξ).mp h
 
 end Noetherian
+
+omit [Algebra k K] in
+/-- If the subspaces `P d`, with finitely many `ξ i`, form a finitely generated graded module, so do
+the spaces of families with values in `P d` indexed by a finite type. -/
+theorem pi {α : Type*} [Finite α] [Fintype ι] {ξ : ι → K} {P : ℕ → Submodule k E}
+    (hP : IsGradedFinite ξ P) :
+    IsGradedFinite ξ fun d ↦ Submodule.pi Set.univ fun _ : α ↦ P d := by
+  have := hP.finite
+  obtain ⟨e, he⟩ := hP.generated
+  refine ⟨fun d i c hc l _ ↦ hP.smul_mem d i _ (hc l trivial), fun d ↦ inferInstance, e,
+    fun d hd c hc ↦ ?_⟩
+  choose w hw h using fun l ↦ he d hd (c l) (hc l trivial)
+  exact ⟨fun i l ↦ w l i, fun i l _ ↦ hw l i, funext fun l ↦ by simp [h l]⟩
 
 /-- Let `Q` and `Z` be graded properties preserved by the products with the `ξ i`, such that in
 degrees at least `β` an element with `Z` has `Q` when all its products with the `ξ i` have `Q`. Then
@@ -315,9 +319,11 @@ section Charts
 
 variable [IsScalarTower k K E] (ξ : ι → K) (P : ℕ → Submodule k E)
 
-/-- The sections over the chart `ξ i ≠ 0` of the `n`-th twist of the sheaf attached to `P`. -/
-def chart (i : ι) (n : ℕ) : Submodule k E where
-  carrier := {v | ∃ d₀, ∀ d ≥ d₀, ξ i ^ d • v ∈ P (n + d)}
+/-- For `k`-subspaces `P n` of a `K`-vector space `E` with compatible scalars, an element `a` of `K`
+and degrees `f d`, the elements `v` of `E` such that `a ^ d • v` lies in `P (f d)` for all
+large `d`. -/
+def powSections (a : K) (f : ℕ → ℕ) : Submodule k E where
+  carrier := {v | ∃ d₀, ∀ d ≥ d₀, a ^ d • v ∈ P (f d)}
   add_mem' := by
     rintro v w ⟨d, hd⟩ ⟨d', hd'⟩
     refine ⟨max d d', fun r hr ↦ ?_⟩
@@ -325,22 +331,15 @@ def chart (i : ι) (n : ℕ) : Submodule k E where
     exact add_mem (hd r (le_trans (le_max_left _ _) hr)) (hd' r (le_trans (le_max_right _ _) hr))
   zero_mem' := ⟨0, fun d _ ↦ by simp⟩
   smul_mem' := by
-    rintro a v ⟨d, hd⟩
-    exact ⟨d, fun r hr ↦ by rw [smul_comm]; exact (P (n + r)).smul_mem a (hd r hr)⟩
+    rintro c v ⟨d, hd⟩
+    exact ⟨d, fun r hr ↦ by rw [smul_comm]; exact (P (f r)).smul_mem c (hd r hr)⟩
+
+/-- The sections over the chart `ξ i ≠ 0` of the `n`-th twist of the sheaf attached to `P`. -/
+def chart (i : ι) (n : ℕ) : Submodule k E := powSections P (ξ i) (n + ·)
 
 /-- The sections over the intersection of the charts `ξ i ≠ 0` and `ξ j ≠ 0` of the `n`-th twist of
 the sheaf attached to `P`. -/
-def overlap (i j : ι) (n : ℕ) : Submodule k E where
-  carrier := {v | ∃ d₀, ∀ d ≥ d₀, (ξ i * ξ j) ^ d • v ∈ P (n + 2 * d)}
-  add_mem' := by
-    rintro v w ⟨d, hd⟩ ⟨d', hd'⟩
-    refine ⟨max d d', fun r hr ↦ ?_⟩
-    rw [smul_add]
-    exact add_mem (hd r (le_trans (le_max_left _ _) hr)) (hd' r (le_trans (le_max_right _ _) hr))
-  zero_mem' := ⟨0, fun d _ ↦ by simp⟩
-  smul_mem' := by
-    rintro a v ⟨d, hd⟩
-    exact ⟨d, fun r hr ↦ by rw [smul_comm]; exact (P (n + 2 * r)).smul_mem a (hd r hr)⟩
+def overlap (i j : ι) (n : ℕ) : Submodule k E := powSections P (ξ i * ξ j) (n + 2 * ·)
 
 /-- The global sections of the `n`-th twist of the sheaf attached to `P`. -/
 def globalSections (n : ℕ) : Submodule k E := ⨅ i, chart ξ P i n
@@ -364,6 +363,7 @@ theorem mem_chart_of_pow_smul_mem {i : ι} {n d : ℕ} {v : E} (h : ξ i ^ d •
     v ∈ chart ξ P i n := by
   refine ⟨d, fun r hr ↦ ?_⟩
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hr
+  beta_reduce
   rw [add_comm d r, pow_add, mul_smul, show n + (r + d) = n + d + r by ring]
   exact hP.pow_smul_mem h i r
 
@@ -374,6 +374,7 @@ theorem mem_overlap_of_pow_smul_mem {i j : ι} {n d : ℕ} {v : E}
     (h : (ξ i * ξ j) ^ d • v ∈ P (n + 2 * d)) : v ∈ overlap ξ P i j n := by
   refine ⟨d, fun r hr ↦ ?_⟩
   obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hr
+  beta_reduce
   rw [add_comm d r, pow_add, mul_smul, mul_pow (ξ i) (ξ j) r, mul_smul,
     show n + 2 * (r + d) = n + 2 * d + r + r by ring]
   exact hP.pow_smul_mem (hP.pow_smul_mem h j r) i r
@@ -468,22 +469,15 @@ theorem IsGradedFinite.finiteDimensional_globalSections (n : ℕ) :
     FiniteDimensional k (globalSections ξ P n) := by
   obtain ⟨β, hβ⟩ := hP.exists_globalSections_le hξ
   obtain ⟨i₀⟩ := ‹Nonempty ι›
-  have h : ∀ j n, β ≤ n + j → FiniteDimensional k (globalSections ξ P n) := by
-    intro j
-    induction j with
-    | zero =>
-      intro n hn
-      have := hP.finite n
-      exact Submodule.finiteDimensional_of_le (hβ n hn)
-    | succ j ih =>
-      intro n hn
-      have := ih (n + 1) (by omega)
-      let f : globalSections ξ P n →ₗ[k] globalSections ξ P (n + 1) :=
-        (Algebra.lsmul k k E (ξ i₀)).restrict fun v hv ↦ mem_globalSections.mpr fun i ↦
-          smul_mem_chart hP (mem_globalSections.mp hv i) i₀
-      refine FiniteDimensional.of_injective f fun v w hvw ↦ Subtype.ext ?_
-      exact smul_right_injective E (hξ i₀) (congrArg Subtype.val hvw)
-  exact h β n (by omega)
+  refine Nat.decreasingInduction (motive := fun n _ ↦ FiniteDimensional k (globalSections ξ P n))
+    (fun n _ _ ↦ ?_) ?_ (le_max_left n β)
+  · let f : globalSections ξ P n →ₗ[k] globalSections ξ P (n + 1) :=
+      (Algebra.lsmul k k E (ξ i₀)).restrict fun v hv ↦ mem_globalSections.mpr fun i ↦
+        smul_mem_chart hP (mem_globalSections.mp hv i) i₀
+    refine FiniteDimensional.of_injective f fun v w hvw ↦ Subtype.ext ?_
+    exact smul_right_injective E (hξ i₀) (congrArg Subtype.val hvw)
+  · have := hP.finite (max n β)
+    exact Submodule.finiteDimensional_of_le (hβ _ (le_max_right n β))
 
 theorem IsGradedFinite.globalSections : IsGradedFinite ξ (globalSections ξ P) := by
   obtain ⟨β, hβ⟩ := hP.exists_globalSections_le hξ
@@ -533,26 +527,17 @@ theorem AlmostLE.finiteDimensional_map_mkQ {Z B : Submodule k W} (h : AlmostLE Z
 of `Z` in the kernel of `f`, then `Z` is contained in `B` up to a finite-dimensional space. -/
 theorem AlmostLE.of_map {Z B : Submodule k W} (f : W →ₗ[k] W') [FiniteDimensional k (Z.map f)]
     (h : ∀ x ∈ Z, f x = 0 → x ∈ B) : AlmostLE Z B := by
+  classical
   obtain ⟨s, hs⟩ := (Submodule.fg_iff_finiteDimensional (Z.map f)).mpr inferInstance
-  have hs' : ∀ y : s, ∃ x ∈ Z, f x = y := fun y ↦ by
-    have : (y : W') ∈ Z.map f := by rw [← hs]; exact Submodule.subset_span y.2
-    simpa using this
-  choose g hgZ hg using hs'
-  refine ⟨Submodule.span k (Set.range g), FiniteDimensional.span_of_finite k (Set.finite_range g),
-    fun x hx ↦ ?_⟩
-  have h1 : f x ∈ (Submodule.span k (Set.range g)).map f := by
-    rw [Submodule.map_span, ← Set.range_comp]
-    have : Set.range (f ∘ g) = (s : Set W') := by
-      ext y
-      constructor
-      · rintro ⟨z, rfl⟩; simp only [Function.comp_apply, hg]; exact z.2
-      · intro hy; exact ⟨⟨y, hy⟩, hg _⟩
-    rw [this, hs]
+  obtain ⟨t, htZ, ht⟩ := Finset.subset_set_image_iff.mp
+    (show (s : Set W') ⊆ f '' Z by rw [← Submodule.map_coe, ← hs]; exact Submodule.subset_span)
+  refine ⟨Submodule.span k t, FiniteDimensional.span_finset k t, fun x hx ↦ ?_⟩
+  obtain ⟨u, hu, hux⟩ : f x ∈ (Submodule.span k (t : Set W)).map f := by
+    rw [Submodule.map_span, ← Finset.coe_image, ht, hs]
     exact Submodule.mem_map_of_mem hx
-  obtain ⟨u, hu, hux⟩ := h1
-  have huZ : u ∈ Z := (Submodule.span_le.mpr (by rintro _ ⟨y, rfl⟩; exact hgZ y)) hu
   rw [← sub_add_cancel x u]
-  exact Submodule.add_mem_sup (h _ (sub_mem hx huZ) (by rw [map_sub, hux, sub_self])) hu
+  exact Submodule.add_mem_sup
+    (h _ (sub_mem hx (Submodule.span_le.mpr htZ hu)) (by rw [map_sub, hux, sub_self])) hu
 
 theorem AlmostLE.comap {Z : Submodule k W} {B' : Submodule k W'} (f : W →ₗ[k] W')
     (h : AlmostLE (Z.map f) B') : AlmostLE Z (B'.comap f) := by
@@ -564,14 +549,9 @@ theorem AlmostLE.iInf {ι : Type*} [Finite ι] {Z : Submodule k W} {B : ι → S
     (h : ∀ i, AlmostLE Z (B i)) : AlmostLE Z (⨅ i, B i) := by
   have h1 := fun i ↦ (h i).finiteDimensional_map_mkQ
   let f : W →ₗ[k] ∀ i, W ⧸ B i := LinearMap.pi fun i ↦ (B i).mkQ
-  have : FiniteDimensional k (Z.map f) := by
-    let g : (Z.map f) →ₗ[k] ∀ i, (Z.map (B i).mkQ) := LinearMap.pi fun i ↦
-      LinearMap.codRestrict _ (LinearMap.proj i ∘ₗ (Z.map f).subtype) (by
-        rintro ⟨_, x, hx, rfl⟩; exact ⟨x, hx, rfl⟩)
-    refine FiniteDimensional.of_injective g ?_
-    rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
-    refine Subtype.ext (funext fun i ↦ ?_)
-    exact congrArg Subtype.val (congrFun hxy i)
+  have : FiniteDimensional k (Z.map f) :=
+    Submodule.finiteDimensional_of_le (S₂ := Submodule.pi Set.univ fun i ↦ Z.map (B i).mkQ)
+      (by rintro _ ⟨x, hx, rfl⟩ i -; exact ⟨x, hx, rfl⟩)
   refine AlmostLE.of_map f fun x _ hx ↦ ?_
   rw [Submodule.mem_iInf]
   intro i
@@ -690,14 +670,10 @@ theorem almostLE_socle (n : ℕ) :
     AlmostLE ((socleData ξ P n).map (LinearMap.fst k _ _)) (boundaries ξ P n) := by
   have hfin := hP.finiteDimensional_globalSections hξ
   let f : (ι → V) × (ι → V) →ₗ[k] (ι → ι → V) := koszul k ξ ∘ₗ LinearMap.snd k _ _
-  have : FiniteDimensional k ((socleData ξ P n).map f) := by
-    let g : (socleData ξ P n).map f →ₗ[k] ι → ι → globalSections ξ P (n + 2) :=
-      LinearMap.pi fun l ↦ LinearMap.pi fun m ↦ LinearMap.codRestrict _
-        (LinearMap.proj m ∘ₗ LinearMap.proj l ∘ₗ ((socleData ξ P n).map f).subtype) (by
-          rintro ⟨_, x, hx, rfl⟩; exact koszul_mem hP hx l m)
-    refine FiniteDimensional.of_injective g fun x y hxy ↦
-      Subtype.ext (funext fun l ↦ funext fun m ↦ ?_)
-    exact congrArg Subtype.val (congrFun (congrFun hxy l) m)
+  have : FiniteDimensional k ((socleData ξ P n).map f) :=
+    Submodule.finiteDimensional_of_le (S₂ := Submodule.pi Set.univ fun _ ↦
+      Submodule.pi Set.univ fun _ ↦ globalSections ξ P (n + 2))
+      (by rintro _ ⟨x, hx, rfl⟩ l - m -; exact koszul_mem hP hx l m)
   have h : AlmostLE (socleData ξ P n) ((boundaries ξ P n).comap (LinearMap.fst k _ _)) := by
     refine AlmostLE.of_map f fun x hx h ↦ ?_
     refine mem_boundaries_of_koszul_eq hP hξ hx (m := 0) (fun _ ↦ zero_mem _) ?_
@@ -723,26 +699,8 @@ theorem exists_socle_le :
         rintro a c ⟨h, h'⟩
         refine ⟨fun l m ↦ Submodule.smul_mem _ a (h l m), fun i l m ↦ ?_⟩
         simp only [Pi.smul_apply, smul_comm _ a, h' i l m, smul_sub] }
-  have hpi : IsGradedFinite ξ fun n ↦
-      (Submodule.pi Set.univ fun _ ↦ Submodule.pi Set.univ fun _ ↦ globalSections ξ P n :
-        Submodule k (ι → ι → V)) := by
-    refine ⟨fun d i c hc l _ m _ ↦ hM.smul_mem d i _ (hc l trivial m trivial), fun d ↦ ?_, ?_⟩
-    · have := hM.finite d
-      let g : (Submodule.pi Set.univ fun _ ↦ Submodule.pi Set.univ fun _ ↦ globalSections ξ P d :
-          Submodule k (ι → ι → V)) →ₗ[k] ι → ι → globalSections ξ P d :=
-        LinearMap.pi fun l ↦ LinearMap.pi fun m ↦ LinearMap.codRestrict _
-          (LinearMap.proj m ∘ₗ LinearMap.proj l ∘ₗ Submodule.subtype _)
-            fun c ↦ c.2 l trivial m trivial
-      refine FiniteDimensional.of_injective g fun x y hxy ↦
-        Subtype.ext (funext fun l ↦ funext fun m ↦ ?_)
-      exact congrArg Subtype.val (congrFun (congrFun hxy l) m)
-    · obtain ⟨e, he⟩ := hM.generated
-      refine ⟨e, fun d hd c hc ↦ ?_⟩
-      choose w hw h using fun l m ↦ he d hd (c l m) (hc l trivial m trivial)
-      refine ⟨fun i l m ↦ w l m i, fun i l _ m _ ↦ hw l m i, funext fun l ↦ funext fun m ↦ ?_⟩
-      simp [h l m, Finset.sum_apply]
   have hC : IsGradedFinite ξ C := by
-    refine hpi.of_le ξ (fun d c hc l _ m _ ↦ hc.1 l m) fun d i c hc ↦
+    refine hM.pi.pi.of_le ξ (fun d c hc l _ m _ ↦ hc.1 l m) fun d i c hc ↦
       ⟨fun l m ↦ hM.smul_mem d i _ (hc.1 l m), fun j l m ↦ ?_⟩
     simp only [Pi.smul_apply, smul_comm _ (ξ i), hc.2 j l m, smul_sub]
   obtain ⟨e, he⟩ := hC.generated
@@ -780,20 +738,16 @@ theorem exists_cocycles_le : ∃ β, ∀ n ≥ β, cocycles ξ P n ≤ boundarie
 /-- The cocycles are boundaries up to a finite-dimensional space. -/
 theorem almostLE_cocycles (n : ℕ) : AlmostLE (cocycles ξ P n) (boundaries ξ P n) := by
   obtain ⟨β, hβ⟩ := exists_cocycles_le hP hξ
-  have h : ∀ j n, β ≤ n + j → AlmostLE (cocycles ξ P n) (boundaries ξ P n) := by
-    intro j
-    induction j with
-    | zero => exact fun n hn ↦ .of_le (hβ n hn)
-    | succ j ih =>
-      intro n hn
-      refine AlmostLE.trans ?_ (almostLE_socle hP hξ n)
-      refine (AlmostLE.iInf fun l ↦ AlmostLE.comap (Algebra.lsmul k k (ι → V) (ξ l))
-        (B' := boundaries ξ P (n + 1)) ?_).trans (.of_le fun p hp ↦ ?_)
-      · refine AlmostLE.trans (.of_le ?_) (ih (n + 1) (by omega))
-        rintro _ ⟨p, hp, rfl⟩
-        exact smul_mem_cocycles hP hp l
-      · exact mem_map_socleData fun l ↦ (Submodule.mem_iInf _).mp hp l
-  exact h β n (by omega)
+  refine Nat.decreasingInduction
+    (motive := fun n _ ↦ AlmostLE (cocycles ξ P n) (boundaries ξ P n)) (fun n _ ih ↦ ?_)
+    (.of_le (hβ _ (le_max_right n β))) (le_max_left n β)
+  refine AlmostLE.trans ?_ (almostLE_socle hP hξ n)
+  refine (AlmostLE.iInf fun l ↦ AlmostLE.comap (Algebra.lsmul k k (ι → V) (ξ l))
+    (B' := boundaries ξ P (n + 1)) ?_).trans (.of_le fun p hp ↦ ?_)
+  · refine AlmostLE.trans (.of_le ?_) ih
+    rintro _ ⟨p, hp, rfl⟩
+    exact smul_mem_cocycles hP hp l
+  · exact mem_map_socleData fun l ↦ (Submodule.mem_iInf _).mp hp l
 
 end Cech
 
@@ -815,15 +769,12 @@ variable (ξ : ι → K)
 /-- The homogeneous pieces form a finitely generated graded module. -/
 theorem isGradedFinite_formsPiece [Fintype ι] :
     IsGradedFinite ξ (formsPiece (k := k) ξ) := by
-  classical
   refine ⟨fun d i v hv ↦ ?_, fun d ↦ ?_, 2, fun d hd v hv ↦ ?_⟩
   · match d with
-    | 0 => rw [(Submodule.mem_bot k).mp hv, smul_zero]; exact zero_mem _
-    | 1 => rw [(Submodule.mem_bot k).mp hv, smul_zero]; exact zero_mem _
+    | 0 | 1 => rw [(Submodule.mem_bot k).mp hv, smul_zero]; exact zero_mem _
     | d + 2 => exact Submodule.mem_iSup_of_mem i ⟨v, hv, rfl⟩
   · match d with
-    | 0 => exact inferInstanceAs (FiniteDimensional k (⊥ : Submodule k Ω[K⁄k]))
-    | 1 => exact inferInstanceAs (FiniteDimensional k (⊥ : Submodule k Ω[K⁄k]))
+    | 0 | 1 => exact inferInstanceAs (FiniteDimensional k (⊥ : Submodule k Ω[K⁄k]))
     | d + 2 =>
       induction d with
       | zero => exact FiniteDimensional.span_of_finite k (Set.finite_range _)
@@ -832,22 +783,7 @@ theorem isGradedFinite_formsPiece [Fintype ι] :
             ((formsPiece ξ (d + 2)).map (Algebra.lsmul k k Ω[K⁄k] (ξ i))) := fun i ↦ inferInstance
         exact Submodule.finiteDimensional_iSup _
   · obtain ⟨d, rfl⟩ : ∃ e, d = e + 2 := ⟨d - 2, by omega⟩
-    have hv' : v ∈ ⨆ i, (formsPiece ξ (d + 2)).map (Algebra.lsmul k k Ω[K⁄k] (ξ i)) := hv
-    clear hv
-    induction hv' using Submodule.iSup_induction' with
-    | mem i v h =>
-      obtain ⟨u, hu, rfl⟩ := h
-      refine ⟨Pi.single i u, fun j ↦ ?_, ?_⟩
-      · rcases eq_or_ne j i with rfl | h
-        · simpa using hu
-        · simp [h]
-      · rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [hj]) (by simp)]
-        simp
-    | zero => exact ⟨0, fun _ ↦ zero_mem _, by simp⟩
-    | add v v' _ _ h h' =>
-      obtain ⟨w, hw, rfl⟩ := h
-      obtain ⟨w', hw', rfl⟩ := h'
-      exact ⟨w + w', fun i ↦ add_mem (hw i) (hw' i), by simp [smul_add, Finset.sum_add_distrib]⟩
+    exact (mem_iSup_map_lsmul ξ).mp hv
 
 variable {ξ} (hξ : ∀ i, ξ i ≠ 0)
 include hξ
@@ -895,54 +831,34 @@ theorem regularForms_adjoin_le_chart [Finite ι] (i : ι) {v : Ω[K⁄k]}
 with respect to every subalgebra that contains the ratios of the coordinates to `ξ i`. -/
 theorem mem_regularForms_of_mem_chart {A : Subalgebra k K} {i : ι} (hA : ∀ j, ξ j / ξ i ∈ A)
     {v : Ω[K⁄k]} (hv : v ∈ chart ξ (formsPiece (k := k) ξ) i 0) : v ∈ regularForms A := by
-  have key : ∀ d, ∀ v ∈ formsPiece (k := k) ξ d, (ξ i ^ d)⁻¹ • v ∈ regularForms A := by
+  have key : ∀ d, formsPiece (k := k) ξ d ≤
+      ((regularForms A).restrictScalars k).comap (Algebra.lsmul k k Ω[K⁄k] (ξ i ^ d)⁻¹) := by
     intro d
+    have hi := hξ i
     match d with
-    | 0 => intro v hv; rw [(Submodule.mem_bot k).mp hv, smul_zero]; exact zero_mem _
-    | 1 => intro v hv; rw [(Submodule.mem_bot k).mp hv, smul_zero]; exact zero_mem _
+    | 0 | 1 => exact bot_le
     | d + 2 =>
       induction d with
       | zero =>
-        intro v hv
-        have hv' : v ∈ Submodule.span k
-          (Set.range fun p : ι × ι ↦ ξ p.1 • D k K (ξ p.2) - ξ p.2 • D k K (ξ p.1)) := hv
-        clear hv
-        induction hv' using Submodule.span_induction with
-        | mem v h =>
-          obtain ⟨⟨j, l⟩, rfl⟩ := h
-          have h1 : (ξ i ^ 2)⁻¹ • (ξ j • D k K (ξ l) - ξ l • D k K (ξ j)) =
-              (ξ j / ξ i) • D k K (ξ l / ξ i) - (ξ l / ξ i) • D k K (ξ j / ξ i) := by
-            simp only [Derivation.leibniz_div, smul_sub, smul_smul]
-            have h2 : ξ j / ξ i * ((ξ i)⁻¹ ^ 2 * ξ l) = ξ l / ξ i * ((ξ i)⁻¹ ^ 2 * ξ j) := by ring
-            have h3 : ξ j / ξ i * ((ξ i)⁻¹ ^ 2 * ξ i) = (ξ i ^ 2)⁻¹ * ξ j := by
-              have := hξ i; field_simp
-            have h4 : ξ l / ξ i * ((ξ i)⁻¹ ^ 2 * ξ i) = (ξ i ^ 2)⁻¹ * ξ l := by
-              have := hξ i; field_simp
-            rw [h2, h3, h4]
-            abel
-          exact h1 ▸ sub_mem (smul_mem_regularForms (hA j) (D_mem_regularForms (hA l)))
+        refine Submodule.span_le.mpr ?_
+        rintro _ ⟨⟨j, l⟩, rfl⟩
+        have h1 : (ξ i ^ 2)⁻¹ • (ξ j • D k K (ξ l) - ξ l • D k K (ξ j)) =
+            (ξ j / ξ i) • D k K (ξ l / ξ i) - (ξ l / ξ i) • D k K (ξ j / ξ i) := by
+          simp only [Derivation.leibniz_div]
+          match_scalars <;> field_simp
+          ring
+        exact (congrArg (· ∈ regularForms A) h1).mpr <|
+          sub_mem (smul_mem_regularForms (hA j) (D_mem_regularForms (hA l)))
             (smul_mem_regularForms (hA l) (D_mem_regularForms (hA j)))
-        | zero => rw [smul_zero]; exact zero_mem _
-        | add v w _ _ h h' => rw [smul_add]; exact add_mem h h'
-        | smul c v _ h => rw [smul_comm]; exact (regularForms A).smul_of_tower_mem c h
       | succ d ih =>
-        intro v hv
-        have hv' : v ∈ ⨆ i, (formsPiece ξ (d + 2)).map (Algebra.lsmul k k Ω[K⁄k] (ξ i)) := hv
-        clear hv
-        induction hv' using Submodule.iSup_induction' with
-        | mem j v h =>
-          obtain ⟨u, hu, rfl⟩ := h
-          have h1 : (ξ i ^ (d + 1 + 2))⁻¹ • ξ j • u = (ξ j / ξ i) • (ξ i ^ (d + 2))⁻¹ • u := by
-            rw [smul_smul, smul_smul]
-            congr 1
-            have := hξ i
-            rw [show d + 1 + 2 = d + 2 + 1 from rfl, pow_succ]
-            field_simp
-          exact (congrArg (· ∈ regularForms A) h1).mpr (smul_mem_regularForms (hA j) (ih u hu))
-        | zero => rw [smul_zero]; exact zero_mem _
-        | add v w _ _ h h' => rw [smul_add]; exact add_mem h h'
+        refine iSup_le fun j ↦ Submodule.map_le_iff_le_comap.mpr fun u hu ↦ ?_
+        have h1 : (ξ i ^ (d + 1 + 2))⁻¹ • ξ j • u = (ξ j / ξ i) • (ξ i ^ (d + 2))⁻¹ • u := by
+          match_scalars
+          field_simp
+          ring
+        exact (congrArg (· ∈ regularForms A) h1).mpr (smul_mem_regularForms (hA j) (ih hu))
   obtain ⟨d, hd⟩ := hv
-  have := key _ _ (hd d le_rfl)
+  have : (ξ i ^ (0 + d))⁻¹ • ξ i ^ d • v ∈ regularForms A := key _ (hd d le_rfl)
   rwa [zero_add, inv_smul_smul₀ (pow_ne_zero d (hξ i))] at this
 
 /-- A differential that becomes a section over the chart `ξ i ≠ 0` after multiplication by a power
