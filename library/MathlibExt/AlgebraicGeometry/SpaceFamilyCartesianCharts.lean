@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations
+import MathlibExt.AlgebraicGeometry.EtaleChartTopology
 import MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies
 import Mathlib.CategoryTheory.Sites.PreservesLimits
 import Mathlib.AlgebraicGeometry.PullbackCarrier
@@ -65,26 +66,12 @@ private instance instPreservesPullbacksRepresented :
   inferInstanceAs (PreservesLimitsOfShape WalkingCospan
     (GrothendieckTopology.uliftYoneda.{u + 1} Scheme.fppfTopology.{u}))
 
-private theorem chart_ext {U V : EtaleChart X} {i j : U ⟶ V}
-    (h : i.schemeMap = j.schemeMap) : i = j := by
-  change ChartHom U V at i j
-  cases i
-  cases j
-  congr
-
-private theorem model_square {F : FppfSheaf.{u}} {A B : Scheme.{u}}
-    {a : represented.obj A ⟶ F} {b : represented.obj B ⟶ F} (S : SchemeFibreModel a b) :
-    IsPullback (represented.map S.fst) (represented.map S.snd) a b := by
-  have := S.comparison_iso
-  exact IsPullback.of_iso_pullback ⟨S.commutes⟩ (asIso S.comparison)
-    (pullback.lift_fst ..) (pullback.lift_snd ..)
-
 private theorem base_etale (V : EtaleChart Y) {A : Scheme.{u}}
     (p : A ⟶ V.scheme) (a : represented.obj A ⟶ X.sheaf)
     (h : IsPullback (represented.map p) a V.map (sheafMap f)) : IsRepresentablyEtale a := by
   intro B b
   obtain ⟨S, e⟩ := V.etale B (b ≫ sheafMap f)
-  have s := model_square S
+  have s := S.isPullback
   let t := h.lift (represented.map S.fst) (represented.map S.snd ≫ b)
     (by rw [Category.assoc]; exact S.commutes)
   let q := represented.preimage t
@@ -150,7 +137,7 @@ public theorem chart_forward (h : T ⟶ T') (e : Etale h.schemeMap)
   obtain ⟨W, p, a, s, hp⟩ := familyRepresented h b
   obtain ⟨A, hA⟩ := U.etale _ a
   have := hp e
-  have sq := (model_square A).paste_vert s.flip
+  have sq := A.isPullback.paste_vert s.flip
   rw [← Functor.map_comp] at sq
   exact ⟨⟨⟨A.scheme, A.fst, A.snd ≫ p, sq.w⟩, sq.isoPullback.isIso_hom⟩, inferInstance⟩
 
@@ -174,43 +161,13 @@ private theorem lift_epi {A B : Scheme.{u}} {F : FppfSheaf.{u}} (a : represented
     (hz.symm.trans (by rfl))
 
 /-- A scheme map over one source space between two of its étale charts is étale. -/
-public theorem arrow_etale {U V : EtaleChart X} (i : U ⟶ V) : Etale i.schemeMap := by
-  obtain ⟨A, hA⟩ := U.etale _ V.map
-  obtain ⟨B, hB⟩ := V.etale _ U.map
-  let e := represented.preimageIso (IsPullback.isoIsPullback _ _ (model_square A)
-    (model_square B).flip)
-  have we : e.hom ≫ B.snd = A.fst := by
-    apply represented.map_injective
-    rw [Functor.map_comp, show e.hom = _ from represented.preimageIso_hom _,
-      Functor.map_preimage, IsPullback.isoIsPullback_hom_fst]
-  have hfst : Etale A.fst := by rw [← we]; infer_instance
-  let s := represented.preimage ((model_square A).lift (𝟙 _) (represented.map i.schemeMap)
-    (by rw [Category.id_comp, i.commutes]))
-  have hs : s ≫ A.fst = 𝟙 _ := by
-    apply represented.map_injective
-    unfold s
-    rw [Functor.map_comp, Functor.map_preimage, IsPullback.lift_fst, represented.map_id]
-  have ht : s ≫ A.snd = i.schemeMap := by
-    apply represented.map_injective
-    unfold s
-    rw [Functor.map_comp, Functor.map_preimage, IsPullback.lift_snd]
-  have : Etale (s ≫ A.fst) := by rw [hs]; infer_instance
-  have := Etale.of_comp s A.fst
-  rw [← ht]
-  infer_instance
+public theorem arrow_etale {U V : EtaleChart X} (i : U ⟶ V) : Etale i.schemeMap :=
+  ChartHom.etale i
 
 /-- Precomposing a chart by an étale scheme morphism gives a representably étale map. -/
 public theorem chart_comp_etale (V : EtaleChart X) {A : Scheme.{u}} (p : A ⟶ V.scheme)
-    [Etale p] : IsRepresentablyEtale (represented.map p ≫ V.map) := by
-  intro B b
-  obtain ⟨S, e⟩ := V.etale B b
-  let l := pullback.fst p S.fst
-  let r := pullback.snd p S.fst
-  have sq := ((IsPullback.of_hasPullback p S.fst).map represented).paste_vert (model_square S)
-  rw [← Functor.map_comp] at sq
-  refine ⟨⟨⟨_, l, r ≫ S.snd, sq.w⟩, sq.isoPullback.isIso_hom⟩, ?_⟩
-  unfold r
-  infer_instance
+    [Etale p] : IsRepresentablyEtale (represented.map p ≫ V.map) :=
+  V.etale_precomp p
 
 private theorem point_chart {K : Type u} [Field K]
     (z : represented.obj (Spec (CommRingCat.of K)) ⟶ (familySpace D T').sheaf) :
@@ -251,7 +208,7 @@ public theorem chart_refinement (h : T ⟶ T') (U : EtaleChart (familySpace D T)
   have w' : represented.map b ≫ V'.map =
       represented.map (a ≫ p) ≫ U.map ≫ sheafMap (familyMap h) := by
     rw [hb, Functor.map_comp, Category.assoc]
-  obtain ⟨d, _, hd⟩ := (model_square B).exists_lift _ _ w'
+  obtain ⟨d, _, hd⟩ := B.isPullback.exists_lift _ _ w'
   let U' : EtaleChart (familySpace D T) :=
     ⟨B.scheme, represented.map B.snd ≫ U.map, chart_comp_etale U _⟩
   let k : U' ⟶ U := ⟨B.snd, rfl⟩
@@ -266,16 +223,9 @@ public theorem chart_refinement (h : T ⟶ T') (U : EtaleChart (familySpace D T)
   rw [← Scheme.Hom.comp_apply, he, Scheme.Hom.comp_apply]
   exact Scheme.fromSpecResidueField_apply x _
 
-private def includeChart (V : EtaleChart X) : V.scheme.Etale ⥤ EtaleChart X where
-  obj Z := ⟨Z.left, represented.map Z.hom ≫ V.map, chart_comp_etale V Z.hom⟩
-  map {Z W} i := ⟨i.left, by rw [← Category.assoc, ← Functor.map_comp,
-    MorphismProperty.Over.w i]⟩
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
 private theorem include_eq {O : ∀ S : Scheme.{u}, EtaleStructureSource S} [SiteSource X]
-    {V : EtaleChart X} (I : ChartRestrictionSource O V) : I.reindex = includeChart V := by
-  have obj (Z : V.scheme.Etale) : I.reindex.obj Z = (includeChart V).obj Z := by
+    {V : EtaleChart X} (I : ChartRestrictionSource O V) : I.reindex = V.reindex := by
+  have obj (Z : V.scheme.Etale) : I.reindex.obj Z = V.reindex.obj Z := by
     have a := I.scheme_eq Z
     have b := I.object_map Z
     generalize I.reindex.obj Z = W at *
@@ -291,7 +241,7 @@ private theorem include_eq {O : ∀ S : Scheme.{u}, EtaleStructureSource S} [Sit
       (t : HEq a.schemeMap b.schemeMap) : a = eqToHom e ≫ b ≫ eqToHom d.symm := by
     subst A' B'
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-    exact chart_ext (eq_of_heq t)
+    exact ChartHom.ext (eq_of_heq t)
   exact aux (obj Z) (obj W) _ _ (I.map_eq Z W i)
 
 private theorem cover_surj {V : EtaleChart X} {S : Sieve V} (hS : S ∈ smallEtaleTopology X V)
@@ -311,7 +261,7 @@ private theorem cover_of_surj {O : ∀ S : Scheme.{u}, EtaleStructureSource S} [
     (h : ∀ x : V.scheme, ∃ (W : EtaleChart X) (i : W ⟶ V), S i ∧ x ∈ Set.range i.schemeMap) :
     S ∈ smallEtaleTopology X V := by
   choose W i hi ht using h
-  have hc : (includeChart V).IsContinuous V.scheme.smallEtaleTopology (smallEtaleTopology X) :=
+  have hc : V.reindex.IsContinuous V.scheme.smallEtaleTopology (smallEtaleTopology X) :=
     (include_eq I) ▸ I.continuous
   let Z : V.scheme.Etale := MorphismProperty.Over.mk ⊤ (𝟙 V.scheme) (by infer_instance)
   let A : V.scheme → V.scheme.Etale := fun x =>
@@ -320,25 +270,25 @@ private theorem cover_of_surj {O : ∀ S : Scheme.{u}, EtaleStructureSource S} [
   have hZ : Sieve.ofArrows A k ∈ V.scheme.smallEtaleTopology Z := by
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff, Set.eq_univ_iff_forall]
     exact fun x => Set.mem_iUnion.mpr ⟨x, ht x⟩
-  have cov := (CoverPreserving.of_isContinuous (includeChart V)
+  have cov := (CoverPreserving.of_isContinuous V.reindex
     V.scheme.smallEtaleTopology (smallEtaleTopology X)).cover_preserve hZ
   rw [Sieve.functorPushforward_ofArrows] at cov
-  let e : (includeChart V).obj Z ≅ V := {
+  let e : V.reindex.obj Z ≅ V := {
     hom := ⟨𝟙 _, rfl⟩
     inv := ⟨𝟙 _, by change represented.map (𝟙 _) ≫ represented.map (𝟙 _) ≫ V.map = _; simp⟩
-    hom_inv_id := chart_ext (Category.id_comp _)
-    inv_hom_id := chart_ext (Category.id_comp _) }
+    hom_inv_id := ChartHom.ext (Category.id_comp _)
+    inv_hom_id := ChartHom.ext (Category.id_comp _) }
   have : IsIso e.hom := e.isIso_hom
   apply (GrothendieckTopology.pullback_mem_iff_of_isIso (i := e.hom)).mp
   refine (smallEtaleTopology X).superset_covering ?_ cov
   rw [Sieve.ofArrows, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
   intro x
-  let j : (includeChart V).obj (A x) ⟶ W x := ⟨𝟙 _, by
+  let j : V.reindex.obj (A x) ⟶ W x := ⟨𝟙 _, by
     change represented.map (𝟙 _) ≫ _ = represented.map (i x).schemeMap ≫ V.map
     rw [(i x).commutes]; simp⟩
-  change S ((includeChart V).map (k x) ≫ e.hom)
-  have w : (includeChart V).map (k x) ≫ e.hom = j ≫ i x :=
-    chart_ext ((Category.comp_id _).trans (Category.id_comp _).symm)
+  change S (V.reindex.map (k x) ≫ e.hom)
+  have w : V.reindex.map (k x) ≫ e.hom = j ≫ i x :=
+    ChartHom.ext ((Category.comp_id _).trans (Category.id_comp _).symm)
   rw [w]
   exact S.downward_closed (hi x) j
 
@@ -371,7 +321,7 @@ private theorem compatible (F : EtaleChart Y ⥤ EtaleChart X)
     rw [← j.commutes, ← i.commutes, ← Category.assoc, ← Category.assoc,
       ← Functor.map_comp, ← Functor.map_comp, show l ≫ i.schemeMap = r ≫ j.schemeMap from
         pullback.condition]⟩
-  have eq : L ≫ i = R ≫ j := chart_ext pullback.condition
+  have eq : L ≫ i = R ≫ j := ChartHom.ext pullback.condition
   have w : (a.schemeMap ≫ p.app U) ≫ i.schemeMap = (b.schemeMap ≫ p.app V) ≫ j.schemeMap := by
     rw [Category.assoc, Category.assoc, ← show (F.map i).schemeMap ≫ p.app Z = p.app U ≫
       i.schemeMap from p.naturality i, ← show (F.map j).schemeMap ≫ p.app Z = p.app V ≫
@@ -383,9 +333,9 @@ private theorem compatible (F : EtaleChart Y ⥤ EtaleChart X)
     (pullback.lift_fst ..).symm
   let d : W ⟶ F.obj B := ⟨c, by
     rw [← (F.map L).commutes, ← Category.assoc, ← Functor.map_comp, hc, a.commutes]⟩
-  have ha : d ≫ F.map L = a := chart_ext hc
+  have ha : d ≫ F.map L = a := ChartHom.ext hc
   have hb : d ≫ F.map R = b := by
-    apply chart_ext
+    apply ChartHom.ext
     apply (natural_square F p s j).hom_ext
     · exact (chartForget X).congr_map (show (d ≫ F.map R) ≫ F.map j = b ≫ F.map j by
         rw [Category.assoc, ← Functor.map_comp, ← eq, Functor.map_comp, ← Category.assoc, ha, he])
@@ -408,7 +358,7 @@ private def familyCharts {O : ∀ S : Scheme.{u}, EtaleStructureSource S} [Sourc
     have hk : represented.map k.schemeMap = t := represented.map_preimage _
     refine ⟨k, represented.map_injective (by rw [Functor.map_comp, hk, ht]), ?_⟩
     intro l hl
-    apply chart_ext
+    apply ChartHom.ext
     apply represented.map_injective
     apply (s W).hom_ext
     · rw [hk, ht, ← Functor.map_comp, hl]
@@ -442,7 +392,7 @@ private def test (V : EtaleChart Y) : PullbackChart f :=
 private theorem ext_proj {U : EtaleChart X} {V : EtaleChart Y}
     {i j : U ⟶ C.base.obj V}
     (h : i.schemeMap ≫ C.proj.app V = j.schemeMap ≫ C.proj.app V) : i = j := by
-  apply chart_ext
+  apply ChartHom.ext
   apply represented.map_injective
   apply (C.square V).hom_ext
   · rw [← Functor.map_comp, ← Functor.map_comp, h]
@@ -601,48 +551,24 @@ section Restriction
 
 variable (U : EtaleChart X)
 
-private theorem inclusion_cocontinuous :
-    (includeChart U).IsCocontinuous U.scheme.smallEtaleTopology (smallEtaleTopology X) := by
-  constructor
-  intro V S hS
-  have lift (x : V.left) : ∃ (W : U.scheme.Etale) (j : W ⟶ V),
-      S ((includeChart U).map j) ∧ x ∈ Set.range j.left := by
-    obtain ⟨A, a, ha, hx⟩ := cover_surj hS x
-    have := arrow_etale a
-    let W : U.scheme.Etale := MorphismProperty.Over.mk ⊤ (a.schemeMap ≫ V.hom) (by infer_instance)
-    let j : W ⟶ V := MorphismProperty.Over.homMk a.schemeMap rfl
-    let b : (includeChart U).obj W ⟶ A := ⟨𝟙 _, by
-      change represented.map (𝟙 _) ≫ A.map = represented.map (a.schemeMap ≫ V.hom) ≫ U.map
-      have w : represented.map a.schemeMap ≫ represented.map V.hom ≫ U.map = A.map := a.commutes
-      rw [Functor.map_comp, Category.assoc, w, represented.map_id, Category.id_comp]⟩
-    refine ⟨W, j, ?_, hx⟩
-    rw [show (includeChart U).map j = b ≫ a from chart_ext (Category.id_comp _).symm]
-    exact S.downward_closed ha b
-  choose W j hj ht using lift
-  refine U.scheme.smallEtaleTopology.superset_covering ?_
-    ((Scheme.ofArrows_mem_smallEtaleTopology_iff j).mpr ?_)
-  · rw [Sieve.ofArrows, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
-    exact hj
-  · exact Set.eq_univ_iff_forall.mpr fun x => Set.mem_iUnion.mpr ⟨x, ht x⟩
-
 /-- Direct image on tests along a single chart, right adjoint to its inclusion. -/
 private structure ChartDirect where
   G : EtaleChart X ⥤ U.scheme.Etale
-  adj : includeChart U ⊣ G
+  adj : U.reindex ⊣ G
   square : ∀ V, IsPullback (represented.map (adj.counit.app V).schemeMap)
     (represented.map (G.obj V).hom) V.map U.map
 
 private def chartDirect : ChartDirect U := by
   choose A hA using fun V : EtaleChart X => V.etale U.scheme U.map
   let G (V : EtaleChart X) : U.scheme.Etale := MorphismProperty.Over.mk ⊤ (A V).snd (hA V)
-  let π (V : EtaleChart X) : (includeChart U).obj (G V) ⟶ V := ⟨(A V).fst, (A V).commutes⟩
-  have lift (Z : U.scheme.Etale) (V : EtaleChart X) (a : (includeChart U).obj Z ⟶ V) :
-      ∃! b : Z ⟶ G V, (includeChart U).map b ≫ π V = a := by
-    obtain ⟨t, e, d⟩ := (model_square (A V)).exists_lift (represented.map a.schemeMap)
+  let π (V : EtaleChart X) : U.reindex.obj (G V) ⟶ V := ⟨(A V).fst, (A V).commutes⟩
+  have lift (Z : U.scheme.Etale) (V : EtaleChart X) (a : U.reindex.obj Z ⟶ V) :
+      ∃! b : Z ⟶ G V, U.reindex.map b ≫ π V = a := by
+    obtain ⟨t, e, d⟩ := (A V).isPullback.exists_lift (represented.map a.schemeMap)
       (represented.map Z.hom) a.commutes
     let b : Z ⟶ G V := MorphismProperty.Over.homMk (represented.preimage t)
       (represented.map_injective (by rw [Functor.map_comp, Functor.map_preimage]; exact d))
-    refine ⟨b, chart_ext (represented.map_injective ?_), ?_⟩
+    refine ⟨b, ChartHom.ext (represented.map_injective ?_), ?_⟩
     · change represented.map (represented.preimage t ≫ (A V).fst) = _
       rw [Functor.map_comp, Functor.map_preimage, e]
     · intro c hc
@@ -650,30 +576,30 @@ private def chartDirect : ChartDirect U := by
       apply represented.map_injective
       change represented.map c.left = represented.map (represented.preimage t)
       rw [Functor.map_preimage]
-      apply (model_square (A V)).hom_ext
+      apply (A V).isPullback.hom_ext
       · rw [e, ← Functor.map_comp]
         exact congrArg represented.map ((chartForget X).congr_map hc)
       · rw [d, ← Functor.map_comp]
         exact congrArg represented.map (MorphismProperty.Over.w c)
   let E (Z : U.scheme.Etale) (V : EtaleChart X) :
-      ((includeChart U).obj Z ⟶ V) ≃ (Z ⟶ G V) := {
+      (U.reindex.obj Z ⟶ V) ≃ (Z ⟶ G V) := {
     toFun a := (lift Z V a).choose
-    invFun b := (includeChart U).map b ≫ π V
+    invFun b := U.reindex.map b ≫ π V
     left_inv a := (lift Z V a).choose_spec.1
     right_inv b := ((lift Z V _).choose_spec.2 b rfl).symm }
-  have natural : ∀ Z' Z V i a, E Z' V ((includeChart U).map i ≫ a) = i ≫ E Z V a := by
+  have natural : ∀ Z' Z V i a, E Z' V (U.reindex.map i ≫ a) = i ≫ E Z V a := by
     intro Z' Z V i a
     apply (E Z' V).symm.injective
     rw [Equiv.symm_apply_apply]
-    change _ = (includeChart U).map (i ≫ E Z V a) ≫ π V
-    rw [Functor.map_comp, Category.assoc, show (includeChart U).map (E Z V a) ≫ π V = a from
+    change _ = U.reindex.map (i ≫ E Z V a) ≫ π V
+    rw [Functor.map_comp, Category.assoc, show U.reindex.map (E Z V a) ≫ π V = a from
       (E Z V).symm_apply_apply a]
   refine ⟨Adjunction.rightAdjointOfEquiv E natural, Adjunction.adjunctionOfEquivRight E natural, ?_⟩
   intro V
-  change IsPullback (represented.map ((includeChart U).map (𝟙 (G V)) ≫ π V).schemeMap)
+  change IsPullback (represented.map (U.reindex.map (𝟙 (G V)) ≫ π V).schemeMap)
     (represented.map (G V).hom) V.map U.map
-  rw [(includeChart U).map_id, Category.id_comp]
-  exact model_square (A V)
+  rw [U.reindex.map_id, Category.id_comp]
+  exact (A V).isPullback
 
 namespace ChartDirect
 
@@ -681,9 +607,8 @@ variable {U} (A : ChartDirect U) [SiteSource X]
     {O : ∀ S : Scheme.{u}, EtaleStructureSource S}
 
 private instance continuous : A.G.IsContinuous (smallEtaleTopology X)
-    U.scheme.smallEtaleTopology := by
-  have := inclusion_cocontinuous U
-  exact A.adj.isContinuous_of_isCocontinuous _ _
+    U.scheme.smallEtaleTopology :=
+  A.adj.isContinuous_of_isCocontinuous _ _
 
 private def ringMap (O : ∀ S : Scheme.{u}, EtaleStructureSource S) : structureRing X ⟶
     (A.G.sheafPushforwardContinuous RingCat.{u} (smallEtaleTopology X)
@@ -697,7 +622,7 @@ private theorem adjunction (I : ChartRestrictionSource O U) :
     Nonempty (chartModuleRestriction I ⊣ A.push O) := by
   have e := include_eq I
   obtain ⟨F, h, oh, mh, φ, hφ⟩ := I
-  change F = includeChart U at e
+  change F = U.reindex at e
   subst F
   have h₁ : φ.hom = 𝟙 (etaleStructurePresheaf U.scheme) := by
     apply NatTrans.ext
@@ -714,7 +639,7 @@ private theorem adjunction (I : ChartRestrictionSource O U) :
     apply NatTrans.ext
     funext Z
     let t := A.adj.unit.app Z.unop
-    let g := A.adj.counit.app ((includeChart U).obj Z.unop)
+    let g := A.adj.counit.app (U.reindex.obj Z.unop)
     have w : t.left ≫ g.schemeMap = 𝟙 Z.unop.left :=
       (chartForget X).congr_map (A.adj.left_triangle_components Z.unop)
     let Γ := Scheme.Γ ⋙ forget₂ CommRingCat RingCat
