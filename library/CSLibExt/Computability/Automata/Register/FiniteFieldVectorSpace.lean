@@ -102,18 +102,12 @@ theorem neg_one_smulFq (v : VecFq K) : smulFq (-1) v = -v :=
   Finsupp.ext fun n => by simp only [smulFq_apply, Finsupp.coe_neg, Pi.neg_apply]; ring
 
 theorem sum_apply_fq {ι : Type*} (s : Finset ι) (f : ι → VecFq K) (n : ℕ) :
-    (∑ i ∈ s, f i) n = ∑ i ∈ s, f i n := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
+    (∑ i ∈ s, f i) n = ∑ i ∈ s, f i n :=
+  Finset.sum_apply' n
 
 theorem smulFq_sum {ι : Type*} (c : K) (s : Finset ι) (f : ι → VecFq K) :
-    smulFq c (∑ i ∈ s, f i) = ∑ i ∈ s, smulFq c (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, smulFq_add, ih]
+    smulFq c (∑ i ∈ s, f i) = ∑ i ∈ s, smulFq c (f i) :=
+  map_sum (AddMonoidHom.mk' (smulFq c) (smulFq_add c)) f s
 
 /-- Standard basis vector `e_k`. -/
 noncomputable def stdFq (k : ℕ) : VecFq K := Finsupp.single k 1
@@ -166,11 +160,8 @@ theorem aut_smulFq (g : VecFqAut K) (c : K) (v : VecFq K) :
   exact (g.map_rel_iff (.smul c) tup).mpr h
 
 theorem aut_sum {ι : Type*} (g : VecFqAut K) (s : Finset ι) (f : ι → VecFq K) :
-    g • (∑ i ∈ s, f i) = ∑ i ∈ s, g • f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using aut_zero g
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, aut_add, ih]
+    g • (∑ i ∈ s, f i) = ∑ i ∈ s, g • f i :=
+  map_sum (AddMonoidHom.mk' (g • ·) (aut_add g)) f s
 
 theorem aut_sub (g : VecFqAut K) (u v : VecFq K) : g • (u - v) = g • u - g • v := by
   have h := aut_add g (u - v) v
@@ -184,14 +175,8 @@ def IsSubspaceFq (W : Finset (VecFq K)) : Prop :=
   (0 : VecFq K) ∈ W ∧ (∀ u ∈ W, ∀ v ∈ W, u + v ∈ W) ∧ ∀ (c : K), ∀ u ∈ W, smulFq c u ∈ W
 
 theorem IsSubspaceFq.sum_mem {ι : Type*} {W : Finset (VecFq K)} (hW : IsSubspaceFq W)
-    (s : Finset ι) (f : ι → VecFq K) (hf : ∀ i ∈ s, f i ∈ W) : (∑ i ∈ s, f i) ∈ W := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hW.1
-  | insert a t ha ih =>
-    rw [Finset.sum_insert ha]
-    exact hW.2.1 _ (hf a (Finset.mem_insert_self a t)) _
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    (s : Finset ι) (f : ι → VecFq K) (hf : ∀ i ∈ s, f i ∈ W) : (∑ i ∈ s, f i) ∈ W :=
+  Finset.sum_induction f (· ∈ W) (fun u v hu hv => hW.2.1 u hu v hv) hW.1 hf
 
 theorem IsSubspaceFq.lincomb_mem {W T : Finset (VecFq K)} (hW : IsSubspaceFq W) (hT : T ⊆ W)
     (c : VecFq K → K) : (∑ v ∈ T, smulFq (c v) v) ∈ W :=
@@ -335,21 +320,11 @@ private theorem exists_sep_functional_fq :
       obtain ⟨j₀, hj₀⟩ := Finsupp.support_nonempty_iff.mpr hu₀_ne0
       have ha : u₀ j₀ ≠ 0 := Finsupp.mem_support_iff.mp hj₀
       let P : VecFq K → VecFq K := fun v => v + smulFq (-(v j₀ * (u₀ j₀)⁻¹)) u₀
-      have hP_add : ∀ x y, P (x + y) = P x + P y := fun x y => by
-        change (x + y) + smulFq (-((x + y) j₀ * (u₀ j₀)⁻¹)) u₀ =
-          (x + smulFq (-(x j₀ * (u₀ j₀)⁻¹)) u₀) + (y + smulFq (-(y j₀ * (u₀ j₀)⁻¹)) u₀)
-        rw [Finsupp.add_apply, show -((x j₀ + y j₀) * (u₀ j₀)⁻¹) =
-          -(x j₀ * (u₀ j₀)⁻¹) + -(y j₀ * (u₀ j₀)⁻¹) by ring, add_smulFq]
-        abel
-      have hP_smul : ∀ (c : K) x, P (smulFq c x) = smulFq c (P x) := fun c x => by
-        change smulFq c x + smulFq (-((smulFq c x) j₀ * (u₀ j₀)⁻¹)) u₀ =
-          smulFq c (x + smulFq (-(x j₀ * (u₀ j₀)⁻¹)) u₀)
-        rw [smulFq_apply, smulFq_add, smulFq_smulFq,
-          show -(c * x j₀ * (u₀ j₀)⁻¹) = c * -(x j₀ * (u₀ j₀)⁻¹) by ring]
-      have hP_j₀ : ∀ v, (P v) j₀ = 0 := fun v => by
-        change (v + smulFq (-(v j₀ * (u₀ j₀)⁻¹)) u₀) j₀ = 0
-        rw [Finsupp.add_apply, smulFq_apply, neg_mul, mul_assoc, inv_mul_cancel₀ ha, mul_one,
-          add_neg_cancel]
+      have hP_add : ∀ x y, P (x + y) = P x + P y := fun x y =>
+        Finsupp.ext fun k => by simp only [P, Finsupp.add_apply, smulFq_apply]; ring
+      have hP_smul : ∀ (c : K) x, P (smulFq c x) = smulFq c (P x) := fun c x =>
+        Finsupp.ext fun k => by simp only [P, Finsupp.add_apply, smulFq_apply]; ring
+      have hP_j₀ : ∀ v, (P v) j₀ = 0 := fun v => by simp [P, ha]
       have hP_mem : ∀ v ∈ W, P v ∈ W := fun v hv => hW.2.1 v hv _ (hW.2.2 _ u₀ hu₀W)
       have hP_zero : P 0 = 0 := by
         have h := hP_smul 0 0
@@ -387,10 +362,7 @@ private theorem exists_sep_functional_fq :
         obtain ⟨y, hy, hky⟩ := Finset.mem_biUnion.mp hk
         obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
         have hk_ne : k ≠ j₀ := fun hEq => (Finsupp.mem_support_iff.mp hky) (hEq ▸ hP_j₀ v)
-        refine Finset.mem_erase.mpr ⟨hk_ne, ?_⟩
-        rcases Finset.mem_union.mp (hsupp_P v hky) with hkv | hku₀
-        · exact Finset.mem_biUnion.mpr ⟨v, hv, hkv⟩
-        · exact Finset.mem_biUnion.mpr ⟨u₀, hu₀W, hku₀⟩
+        grind
       have hcard_lt : (W'.biUnion Finsupp.support).card < n := by
         have hle := Finset.card_le_card hW'_supp
         rw [Finset.card_erase_of_mem hj₀_in] at hle
@@ -412,15 +384,7 @@ private theorem exists_sep_functional_fq :
       apply hφ'_van x
       intro k hk
       obtain ⟨y, hy, hky⟩ := Finset.mem_biUnion.mp hk
-      rcases Finset.mem_union.mp hy with hyW' | hyPw
-      · have hkW := Finset.erase_subset j₀ _
-          (hW'_supp (Finset.mem_biUnion.mpr ⟨y, hyW', hky⟩))
-        obtain ⟨v, hvW, hkv⟩ := Finset.mem_biUnion.mp hkW
-        exact hx k (Finset.mem_biUnion.mpr ⟨v, Finset.mem_union_left _ hvW, hkv⟩)
-      · rw [Finset.mem_singleton.mp hyPw] at hky
-        rcases Finset.mem_union.mp (hsupp_P w hky) with hkw | hku₀
-        · exact hx k (Finset.mem_biUnion.mpr ⟨w, by simp, hkw⟩)
-        · exact hx k (Finset.mem_biUnion.mpr ⟨u₀, Finset.mem_union_left _ hu₀W, hku₀⟩)
+      rcases Finset.mem_union.mp hy with hyW' | hyPw <;> grind
 
 omit [DecidableEq K] in
 /-- Move a vector `w ∉ A₀` to the basis vector `e_k` of a coordinate `k` unused by `A₀ ∪ {w}`,
@@ -431,19 +395,7 @@ theorem exists_aut_move_to_fresh {A₀ : Finset (VecFq K)} (hA₀ : IsSubspaceFq
   classical
   obtain ⟨φ, hφ_add, hφ_smul, hφ_A₀, hφ_w, hφ_van⟩ :=
     exists_sep_functional_fq (A₀.biUnion Finsupp.support).card hA₀ le_rfl hw
-  have hφ_ek : φ (stdFq k) = 0 := by
-    apply hφ_van
-    intro j hj
-    have hjk : j ≠ k := by
-      intro hEq
-      subst hEq
-      obtain ⟨v, hv, hjv⟩ := Finset.mem_biUnion.mp hj
-      have hvj : v j = 0 := by
-        rcases Finset.mem_union.mp hv with hvA₀ | hvw
-        · exact hk_A₀ v hvA₀
-        · rw [Finset.mem_singleton.mp hvw]; exact hk_w
-      exact (Finsupp.mem_support_iff.mp hjv) hvj
-    exact stdFq_ne hjk
+  have hφ_ek : φ (stdFq k) = 0 := by grind [stdFq_ne]
   let ψ : VecFq K → K := fun v => -(v k)
   have hψ_add : ∀ u v, ψ (u + v) = ψ u + ψ v := fun u v => by
     simp only [ψ, Finsupp.add_apply, neg_add]
@@ -466,10 +418,7 @@ theorem exists_aut_move_to_fresh {A₀ : Finset (VecFq K)} (hA₀ : IsSubspaceFq
       rw [hφ_w, one_smulFq]
     rw [h1]
     change (w + stdFq k) + smulFq (ψ (w + stdFq k)) w = stdFq k
-    have hval : ψ (w + stdFq k) = -1 := by
-      simp only [ψ, Finsupp.add_apply, hk_w, stdFq_self, zero_add]
-    rw [hval, neg_one_smulFq]
-    abel
+    grind [stdFq_self, neg_one_smulFq]
 
 omit [DecidableEq K] in
 /-- Any two vectors outside a finite subspace `D` are related by an automorphism fixing `D`
@@ -533,12 +482,7 @@ theorem isSubspaceFq_spanFq (S : Finset (VecFq K)) : IsSubspaceFq (spanFq S) := 
 theorem subset_spanFq (S : Finset (VecFq K)) : S ⊆ spanFq S := by
   intro v hv
   refine mem_spanFq.mpr ⟨fun w => if w = v then 1 else 0, ?_⟩
-  rw [Finset.sum_eq_single v]
-  · simp
-  · intro b _ hbv
-    simp [hbv]
-  · intro hv'
-    exact absurd hv hv'
+  rw [Finset.sum_eq_single v] <;> simp_all
 
 theorem spanFq_subset_of {S W : Finset (VecFq K)} (hW : IsSubspaceFq W) (hSW : S ⊆ W) :
     spanFq S ⊆ W := by
@@ -558,9 +502,7 @@ theorem spanFq_idem (S : Finset (VecFq K)) : spanFq (spanFq S) = spanFq S :=
 
 theorem smul_eq_of_mem_spanFq {g : VecFqAut K} {S : Finset (VecFq K)} {v : VecFq K}
     (hfix : ∀ u ∈ S, g • u = u) (hv : v ∈ spanFq S) : g • v = v := by
-  obtain ⟨c, rfl⟩ := mem_spanFq.mp hv
-  rw [aut_sum]
-  exact Finset.sum_congr rfl fun u hu => by rw [aut_smulFq, hfix u hu]
+  grind [spanFq, aut_sum, aut_smulFq]
 
 theorem spanFq_smul (g : VecFqAut K) (S : Finset (VecFq K)) :
     spanFq (S.image (g • ·)) = (spanFq S).image (g • ·) := by
@@ -605,9 +547,7 @@ theorem mem_spanFq_union_iff {C H : Finset (VecFq K)} (hC : IsSubspaceFq C) (hH 
       (fun c hc => (hmemD c).mpr ⟨c, hc, 0, hH.1, add_zero c⟩)
       (fun h hh => (hmemD h).mpr ⟨0, hC.1, h, hh, zero_add h⟩)
     exact (hmemD x).mp (spanFq_subset_of hD hsub hx)
-  · rintro ⟨c, hc, h, hh, rfl⟩
-    exact (isSubspaceFq_spanFq _).2.1 c (subset_spanFq _ (Finset.mem_union_left _ hc))
-      h (subset_spanFq _ (Finset.mem_union_right _ hh))
+  · grind [IsSubspaceFq, isSubspaceFq_spanFq, subset_spanFq]
 
 theorem modular_drop_spanFq {C C' H : Finset (VecFq K)}
     (hC : spanFq C = C) (hC' : spanFq C' = C') (hH : spanFq H = H) (hCC' : C ⊆ C')
@@ -716,51 +656,24 @@ theorem exists_fixing_eq_of_agree_fq {B A : Finset (VecFq K)} (hB : spanFq B = B
   have hAs := spanFq_eq_self_iff.mp hA
   have hA₁ : IsSubspaceFq (A.image (g₁ • ·)) := hAs.image_smul g₁
   have hdec : ∀ x ∈ spanFq (B ∪ A.image (g₁ • ·)), ∃ b ∈ B, ∃ a ∈ A, b + g₁ • a = x := by
-    intro x hx
-    obtain ⟨b, hb, y, hy, rfl⟩ := (mem_spanFq_union_iff hBs hA₁).mp hx
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hy
-    exact ⟨b, hb, a, ha, rfl⟩
+    grind [mem_spanFq_union_iff]
   have hmem : ∀ b ∈ B, ∀ a ∈ A, b + g₁ • a ∈ spanFq (B ∪ A.image (g₁ • ·)) :=
     fun b hb a ha => (mem_spanFq_union_iff hBs hA₁).mpr ⟨b, hb, g₁ • a,
       Finset.mem_image_of_mem _ ha, rfl⟩
-  have hwd : ∀ b ∈ B, ∀ b' ∈ B, ∀ a ∈ A, ∀ a' ∈ A,
-      b + g₁ • a = b' + g₁ • a' → b + g₂ • a = b' + g₂ • a' := by
-    intro b hb b' hb' a ha a' ha' h
-    have hu : a - a' ∈ A := hAs.sub_mem ha ha'
-    have hg₁u : g₁ • (a - a') = b' - b := by
+  have hwd : ∀ g g' : VecFqAut K, (∀ u ∈ A, g • u ∈ B → g • u = g' • u) →
+      ∀ b ∈ B, ∀ b' ∈ B, ∀ a ∈ A, ∀ a' ∈ A,
+        b + g • a = b' + g • a' → b + g' • a = b' + g' • a' := by
+    intro g g' hgg' b hb b' hb' a ha a' ha' h
+    have hgu : g • (a - a') = b' - b := by
       rw [aut_sub, sub_eq_sub_iff_add_eq_add, add_comm]
       exact h
-    have hmemB : g₁ • (a - a') ∈ B := by rw [hg₁u]; exact hBs.sub_mem hb' hb
-    have heq := (hagree _ hu).2 hmemB
-    have hg₂u : g₂ • a - g₂ • a' = b' - b := by rw [← aut_sub, ← heq, hg₁u]
-    rw [sub_eq_sub_iff_add_eq_add] at hg₂u
-    rw [add_comm]
-    exact hg₂u
-  have hwd' : ∀ b ∈ B, ∀ b' ∈ B, ∀ a ∈ A, ∀ a' ∈ A,
-      b + g₂ • a = b' + g₂ • a' → b + g₁ • a = b' + g₁ • a' := by
-    intro b hb b' hb' a ha a' ha' h
-    have hu : a - a' ∈ A := hAs.sub_mem ha ha'
-    have hg₂u : g₂ • (a - a') = b' - b := by
-      rw [aut_sub, sub_eq_sub_iff_add_eq_add, add_comm]
-      exact h
-    have hmemB : g₁ • (a - a') ∈ B := (hagree _ hu).1.mpr (by rw [hg₂u]; exact hBs.sub_mem hb' hb)
-    have heq := (hagree _ hu).2 hmemB
-    have hg₁u : g₁ • a - g₁ • a' = b' - b := by rw [← aut_sub, heq, hg₂u]
-    rw [sub_eq_sub_iff_add_eq_add] at hg₁u
-    rw [add_comm]
-    exact hg₁u
+    have heq := hgg' _ (hAs.sub_mem ha ha') (by rw [hgu]; exact hBs.sub_mem hb' hb)
+    grind [aut_sub]
   let f : VecFq K → VecFq K := fun x =>
     if hx : x ∈ spanFq (B ∪ A.image (g₁ • ·)) then
       (hdec x hx).choose + g₂ • (hdec x hx).choose_spec.2.choose
     else 0
-  have hf_spec : ∀ b ∈ B, ∀ a ∈ A, f (b + g₁ • a) = b + g₂ • a := by
-    intro b hb a ha
-    have hx := hmem b hb a ha
-    have hb' := (hdec _ hx).choose_spec.1
-    have ha' := (hdec _ hx).choose_spec.2.choose_spec.1
-    have heq := (hdec _ hx).choose_spec.2.choose_spec.2
-    simp only [f, hx, ↓reduceDIte]
-    exact hwd _ hb' b hb _ ha' a ha heq
+  have hf_spec : ∀ b ∈ B, ∀ a ∈ A, f (b + g₁ • a) = b + g₂ • a := by grind
   have hf_add : ∀ x ∈ spanFq (B ∪ A.image (g₁ • ·)), ∀ y ∈ spanFq (B ∪ A.image (g₁ • ·)),
       f (x + y) = f x + f y := by
     intro x hx y hy
@@ -784,12 +697,11 @@ theorem exists_fixing_eq_of_agree_fq {B A : Finset (VecFq K)} (hB : spanFq B = B
     obtain ⟨b₁, hb₁, a₁, ha₁, rfl⟩ := hdec x (Finset.mem_coe.mp hx)
     obtain ⟨b₂, hb₂, a₂, ha₂, rfl⟩ := hdec y (Finset.mem_coe.mp hy)
     rw [hf_spec _ hb₁ _ ha₁, hf_spec _ hb₂ _ ha₂] at hxy
-    exact hwd' _ hb₁ _ hb₂ _ ha₁ _ ha₂ hxy
+    exact hwd g₂ g₁ (fun u hu h => ((hagree u hu).2 ((hagree u hu).1.mpr h)).symm)
+      _ hb₁ _ hb₂ _ ha₁ _ ha₂ hxy
   obtain ⟨σ, hσ⟩ := exists_relAut_extending (isSubspaceFq_spanFq _) hf_add hf_smul hf_inj
   refine ⟨σ, fun b hb => ?_, fun u hu => ?_⟩
-  · have h := hσ _ (hmem b hb 0 hAs.1)
-    rw [hf_spec _ hb _ hAs.1, aut_zero, add_zero, aut_zero, add_zero] at h
-    exact h
+  · grind [IsSubspaceFq, aut_zero]
   · have h := hσ _ (hmem 0 hBs.1 u hu)
     rw [hf_spec _ hBs.1 _ hu, zero_add, zero_add] at h
     exact h
@@ -834,17 +746,11 @@ theorem exists_fresh_fq {C A B : Finset (VecFq K)} (hC : spanFq C = C) (_hA : sp
             hk _ (Finset.mem_insert_of_mem (Finset.mem_union_right _ hxE))
           rw [Finsupp.add_apply, smulFq_apply, stdFq_self, mul_one,
             hk _ (Finset.mem_insert_of_mem (Finset.mem_union_left _ hgu)), add_zero] at hcoord
-          rw [hcoord, zero_smulFq, zero_add] at hxE
-          rw [hcoord, zero_smulFq, zero_add]
-          exact hg₀E u hu hxE
+          simp_all
   obtain ⟨g, hgC, hgE⟩ := hstrong _ (isSubspaceFq_spanFq (C ∪ A))
     (Finset.subset_union_left.trans (subset_spanFq _)) le_rfl
   refine ⟨g, hgC, Finset.disjoint_left.mpr fun y hy1 hy2 => ?_⟩
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy1
-  obtain ⟨hxA, -⟩ := Finset.mem_sdiff.mp hx
-  obtain ⟨hyB, hyC⟩ := Finset.mem_sdiff.mp hy2
-  exact hyC (hgE x (subset_spanFq _ (Finset.mem_union_right _ hxA))
-    (subset_spanFq _ (Finset.mem_union_right _ hyB)))
+  grind [subset_spanFq]
 
 /-- Axiom `exists_universal` for `VecFq K`: every subspace of size at most `N` moves into
 `span {e₀, …, e_{N-1}}`. -/
@@ -871,11 +777,7 @@ theorem exists_universal_fq (N : ℕ) :
         have hw_not : g₀ • a₀ ∉ S₀.image (g₀ • ·) := fun h => by
           obtain ⟨v, hv, hveq⟩ := Finset.mem_image.mp h
           exact ha₀_not (MulAction.injective g₀ hveq ▸ hv)
-        have he_not : (stdFq m₀ : VecFq K) ∉ S₀.image (g₀ • ·) := fun h => by
-          obtain ⟨v, hv, hveq⟩ := Finset.mem_image.mp h
-          have h0 := hg₀ v hv m₀ le_rfl
-          rw [hveq, stdFq_self] at h0
-          exact one_ne_zero h0
+        have he_not : (stdFq m₀ : VecFq K) ∉ S₀.image (g₀ • ·) := by grind [stdFq_self]
         obtain ⟨σ, hσ_fix, hσ⟩ := exists_aut_fix_move hD hw_not he_not
         refine ⟨σ * g₀, m₀ + 1, by omega, fun x hx j hj => ?_⟩
         obtain ⟨c, u, hu, rfl⟩ := hdec x hx
@@ -893,13 +795,7 @@ theorem exists_universal_fq (N : ℕ) :
   obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
   have hrepr : g • x = ∑ j ∈ Finset.range N, smulFq ((g • x) j) (stdFq j) := by
     ext n
-    rw [sum_apply_fq, Finset.sum_eq_single n]
-    · rw [smulFq_apply, stdFq_self, mul_one]
-    · intro j _ hjn
-      rw [smulFq_apply, stdFq_ne (Ne.symm hjn), mul_zero]
-    · intro hn
-      rw [smulFq_apply, stdFq_self, mul_one]
-      exact hg x hx n (by rw [Finset.mem_range] at hn; omega)
+    rw [sum_apply_fq, Finset.sum_eq_single n] <;> grind [smulFq_apply, stdFq_ne, stdFq_self]
   rw [hrepr]
   exact (isSubspaceFq_spanFq E).sum_mem _ _ fun j hj =>
     (isSubspaceFq_spanFq E).2.2 _ _ (subset_spanFq E (Finset.mem_image_of_mem _ hj))
@@ -1010,6 +906,65 @@ theorem exists_palette_config (φ : G →* RelAut M) (sys : ModClosureSystem G I
       rw [he]
       exact hg (Finset.mem_image_of_mem _ (sys.subset_cl _ (Finset.mem_image_of_mem e ha)))
 
+/-- Let `G` act on data words through `φ : G →* RelAut M`, and let `sys` be a modular closure system
+on `(G, Imag)` into which the atoms embed by an injective map `e` with `e (φ g • a) = g • e a`. Let
+`A` be an NRA over `M` with a finite set `Q` of control states and `r ≤ R` registers. Then some
+`G`-invariant family of finitely supported sets of data words has at most
+`modConfigOrbitBound sys.clBound sys.univBound (Nat.card Q) r` orbits, the least closed support of
+each member has at most `sys.clBound R` elements, and every left quotient of `A.language` is a
+finite union of members. -/
+private theorem exists_configLang_family {S Q : Type*} [Finite Q] {r R : ℕ} (hr : r ≤ R)
+    [MulAction G (DataWord S Atom)] (φ : G →* RelAut M)
+    (hφ : ∀ (g : G) (w : DataWord S Atom), g • w = φ g • w) (sys : ModClosureSystem G Imag)
+    (e : Atom → Imag) (he_inj : Function.Injective e)
+    (he : ∀ (g : G) (a : Atom), e (φ g • a) = g • e a) (A : RegisterAutomaton M S Q r) :
+    ∃ ℱ : Set (DclFSSet G Imag (DataWord S Atom)), (∀ g : G, ∀ F ∈ ℱ, g • F ∈ ℱ) ∧
+      HasAtMostOrbits G ℱ (modConfigOrbitBound sys.clBound sys.univBound (Nat.card Q) r) ∧
+      (∀ F ∈ ℱ, (sys.clSupp F).card ≤ sys.clBound R) ∧
+      ∀ v, ∃ 𝒰 : Finset (Set (DataWord S Atom)), (↑𝒰 : Set (Set (DataWord S Atom))) ⊆
+        DclFSSet.carrier '' ℱ ∧ ⋃ F ∈ 𝒰, F = DataWord.ofLang (A.language.leftQuotient v) := by
+  classical
+  have hset : ∀ (g : G) (s : Set (DataWord S Atom)), g • s = φ g • s := fun g s =>
+    Set.image_congr fun w _ => hφ g w
+  have hsup : ∀ c : Config Q Atom r, MulAction.Supports G ((c.atoms.image e : Finset Imag) :
+      Set Imag) (DataWord.ofLang (A.configLang c)) := fun c g hg =>
+    (hset g _).trans <| configLang_fixed_of_fix A c (φ g) fun a ha => he_inj <|
+      (he g a).trans (hg (Finset.mem_coe.mpr (Finset.mem_image_of_mem e ha)))
+  let toFS : Config Q Atom r → DclFSSet G Imag (DataWord S Atom) := fun c =>
+    ⟨DataWord.ofLang (A.configLang c), ⟨_, hsup c⟩⟩
+  have heqv : ∀ (g : G) (c : Config Q Atom r), toFS (φ g • c) = g • toFS c := by
+    intro g c
+    ext w
+    change w ∈ DataWord.ofLang (A.configLang (φ g • c)) ↔
+      w ∈ g • DataWord.ofLang (A.configLang c)
+    rw [A.configLang_smul, hset, DataWord.smul_ofLang]
+  obtain ⟨P, hPcard, hPcov⟩ := exists_palette_config φ sys e he_inj he Q r
+  refine ⟨Set.range toFS, ?_, ⟨P.image toFS, Finset.card_image_le.trans hPcard, ?_, ?_⟩, ?_,
+    fun v => ⟨(A.reachable_finite v).toFinset.image fun c => DataWord.ofLang (A.configLang c),
+      ?_, ?_⟩⟩
+  · rintro g _ ⟨c, rfl⟩
+    exact ⟨_, heqv g c⟩
+  · rw [Finset.coe_image]
+    exact Set.image_subset_range _ _
+  · rintro _ ⟨c, rfl⟩
+    obtain ⟨g, hg⟩ := hPcov c
+    exact ⟨_, Finset.mem_image_of_mem _ hg, g⁻¹, by
+      change g⁻¹ • toFS (φ g • c) = _
+      rw [heqv, inv_smul_smul]⟩
+  · rintro _ ⟨c, rfl⟩
+    exact (Finset.card_le_card (sys.clSupp_subset_cl (DclFSSet.supports_iff_carrier.mpr
+      (hsup c)))).trans ((sys.card_cl_le _).trans (sys.clBound_mono
+        ((Finset.card_image_le.trans c.card_atoms_le).trans hr)))
+  · intro K hK
+    obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
+    exact ⟨toFS c, ⟨c, rfl⟩, rfl⟩
+  · ext w
+    have hq : w.toList ∈ A.language.leftQuotient v ↔
+        ∃ c ∈ A.reachable v, w.toList ∈ A.configLang c :=
+      (Set.ext_iff.mp (A.leftQuotient_language v) w.toList).trans
+        (Set.mem_iUnion₂.trans (by simp only [exists_prop]; rfl))
+    simp [DataWord.mem_ofLang, hq]
+
 /-- **Orbit-finite Myhill–Nerode collapse from a modular closure system.** Let `φ : G →* RelAut M`
 and let `sys` be a modular closure system on `(G, Imag)` into which the atoms embed
 equivariantly (`e (φ g • a) = g • e a`). For every complementary pair of NRAs `A`, `B` over `M`,
@@ -1034,76 +989,17 @@ theorem hasAtMostOrbits_nerodeClass_of_modClosureSystem {S Q₁ Q₂ : Type*} [F
   have : DclNominalSet G Imag X := ⟨fun w => ⟨(wordAtoms w.toList).image e, fun g hg =>
     DataWord.ext (actWord_eq_self_of_fix_wordAtoms fun a ha =>
       hfixAtom g a (hg (Finset.mem_coe.mpr (Finset.mem_image_of_mem e ha))))⟩⟩
-  have hsupA : ∀ c : Config Q₁ Atom r₁, MulAction.Supports G ((c.atoms.image e : Finset Imag) :
-      Set Imag) (DataWord.ofLang (A.configLang c)) := fun c g hg =>
-    configLang_fixed_of_fix A c (φ g) fun a ha =>
-      hfixAtom g a (hg (Finset.mem_coe.mpr (Finset.mem_image_of_mem e ha)))
-  have hsupB : ∀ c : Config Q₂ Atom r₂, MulAction.Supports G ((c.atoms.image e : Finset Imag) :
-      Set Imag) (DataWord.ofLang (B.configLang c)) := fun c g hg =>
-    configLang_fixed_of_fix B c (φ g) fun a ha =>
-      hfixAtom g a (hg (Finset.mem_coe.mpr (Finset.mem_image_of_mem e ha)))
-  let cfgToFS : Config Q₁ Atom r₁ ⊕ Config Q₂ Atom r₂ → DclFSSet G Imag X
-    | .inl c => ⟨DataWord.ofLang (A.configLang c), ⟨_, hsupA c⟩⟩
-    | .inr c => ⟨DataWord.ofLang (B.configLang c), ⟨_, hsupB c⟩⟩
-  have hcfg_eqv : ∀ (g : G) (c : Config Q₁ Atom r₁ ⊕ Config Q₂ Atom r₂),
-      cfgToFS (Sum.map (φ g • ·) (φ g • ·) c) = g • cfgToFS c := by
-    intro g c
-    rcases c with c | c
-    · ext w
-      change w ∈ DataWord.ofLang (A.configLang (φ g • c)) ↔
-        w ∈ φ g • DataWord.ofLang (A.configLang c)
-      rw [A.configLang_smul, DataWord.smul_ofLang]
-    · ext w
-      change w ∈ DataWord.ofLang (B.configLang (φ g • c)) ↔
-        w ∈ φ g • DataWord.ofLang (B.configLang c)
-      rw [B.configLang_smul, DataWord.smul_ofLang]
-  let ℱ : Set (DclFSSet G Imag X) := Set.range cfgToFS
-  have hℱinv : ∀ g : G, ∀ {F}, F ∈ ℱ → g • F ∈ ℱ := by
-    rintro g _ ⟨c, rfl⟩
-    exact ⟨_, hcfg_eqv g c⟩
-  obtain ⟨P₁, hP₁card, hP₁cov⟩ := exists_palette_config φ sys e he_inj he Q₁ r₁
-  obtain ⟨P₂, hP₂card, hP₂cov⟩ := exists_palette_config φ sys e he_inj he Q₂ r₂
-  have hℱorb : HasAtMostOrbits G ℱ
-      (modConfigOrbitBound sys.clBound sys.univBound (Nat.card Q₁) r₁ +
-        modConfigOrbitBound sys.clBound sys.univBound (Nat.card Q₂) r₂) := by
-    refine ⟨(P₁.image fun c => cfgToFS (.inl c)) ∪ (P₂.image fun c => cfgToFS (.inr c)),
-      (Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_image_le.trans hP₁card)
-        (Finset.card_image_le.trans hP₂card)), ?_, ?_⟩
-    · intro F hF
-      rcases Finset.mem_union.mp (Finset.mem_coe.mp hF) with hF | hF
-      · obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp hF
-        exact ⟨Sum.inl c, rfl⟩
-      · obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp hF
-        exact ⟨Sum.inr c, rfl⟩
-    · rintro _ ⟨c, rfl⟩
-      rcases c with c | c
-      · obtain ⟨g, hg⟩ := hP₁cov c
-        refine ⟨cfgToFS (.inl (φ g • c)), Finset.mem_union_left _ (Finset.mem_image_of_mem _ hg),
-          g⁻¹, ?_⟩
-        change g⁻¹ • cfgToFS (Sum.map (φ g • ·) (φ g • ·) (Sum.inl c)) = cfgToFS (.inl c)
-        rw [hcfg_eqv, inv_smul_smul]
-      · obtain ⟨g, hg⟩ := hP₂cov c
-        refine ⟨cfgToFS (.inr (φ g • c)), Finset.mem_union_right _ (Finset.mem_image_of_mem _ hg),
-          g⁻¹, ?_⟩
-        change g⁻¹ • cfgToFS (Sum.map (φ g • ·) (φ g • ·) (Sum.inr c)) = cfgToFS (.inr c)
-        rw [hcfg_eqv, inv_smul_smul]
-  have hℱdim : ∀ F ∈ ℱ, (sys.clSupp F).card ≤ sys.clBound (max r₁ r₂) := by
-    rintro _ ⟨c, rfl⟩
-    rcases c with c | c
-    · have hsup : MulAction.Supports G ((c.atoms.image e : Finset Imag) : Set Imag)
-          (cfgToFS (.inl c)) := DclFSSet.supports_iff_carrier.mpr (hsupA c)
-      exact (Finset.card_le_card (sys.clSupp_subset_cl hsup)).trans ((sys.card_cl_le _).trans
-        (sys.clBound_mono ((Finset.card_image_le.trans c.card_atoms_le).trans
-          (le_max_left r₁ r₂))))
-    · have hsup : MulAction.Supports G ((c.atoms.image e : Finset Imag) : Set Imag)
-          (cfgToFS (.inr c)) := DclFSSet.supports_iff_carrier.mpr (hsupB c)
-      exact (Finset.card_le_card (sys.clSupp_subset_cl hsup)).trans ((sys.card_cl_le _).trans
-        (sys.clBound_mono ((Finset.card_image_le.trans c.card_atoms_le).trans
-          (le_max_right r₁ r₂))))
+  obtain ⟨ℱ₁, hinv₁, horb₁, hdim₁, hcov₁⟩ :=
+    exists_configLang_family (le_max_left r₁ r₂) φ (fun _ _ => rfl) sys e he_inj he A
+  obtain ⟨ℱ₂, hinv₂, horb₂, hdim₂, hcov₂⟩ :=
+    exists_configLang_family (le_max_right r₁ r₂) φ (fun _ _ => rfl) sys e he_inj he B
+  let ℱ : Set (DclFSSet G Imag X) := ℱ₁ ∪ ℱ₂
   have hSplitsG : HasAtMostOrbits (RelAut M)
       {p : Set X × Set X | IsSplit (DclFSSet.carrier '' ℱ) p.1 p.2}
       (modNerodeOrbitBound sys.clBound sys.univBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) :=
-    hasAtMostOrbits_of_monoidHom φ (sys.hasAtMostOrbits_splits hℱinv hℱorb hℱdim)
+    hasAtMostOrbits_of_monoidHom φ (sys.hasAtMostOrbits_splits
+      (fun g F hF => hF.imp (hinv₁ g F) (hinv₂ g F)) (horb₁.union horb₂)
+      fun F hF => hF.elim (hdim₁ F) (hdim₂ F))
   have hwordSplit : ∀ v : List (S × Atom),
       IsSplit (DclFSSet.carrier '' ℱ)
         (DataWord.ofLang (L.leftQuotient v)) (DataWord.ofLang (Lᶜ.leftQuotient v)) := by
@@ -1115,45 +1011,11 @@ theorem hasAtMostOrbits_nerodeClass_of_modClosureSystem {S Q₁ Q₂ : Type*} [F
         Set.univ := by
       ext w; simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
         Set.mem_univ, iff_true]; exact Classical.em _
-    have hAfin := A.reachable_finite v
-    have hBfin := B.reachable_finite v
-    refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨cfgToFS (.inl c), ⟨Sum.inl c, rfl⟩, rfl⟩
-      · ext w
-        rw [DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (A.leftQuotient_language v)
-        change (w.toList ∈ L.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ A.reachable v, (A.configLang c : Set (List (S × Atom)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (A.configLang c),
-              Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (B.configLang c), ?_, ?_⟩
-      · intro K hK
-        obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨cfgToFS (.inr c), ⟨Sum.inr c, rfl⟩, rfl⟩
-      · ext w
-        rw [← hcompl, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (B.leftQuotient_language v)
-        change (w.toList ∈ B.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ B.reachable v, (B.configLang c : Set (List (S × Atom)))) at hq
-        rw [hq]
-        exact ⟨fun hw => by
-            obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
-            obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hK
-            exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩,
-          fun hw => by
-            obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (B.configLang c),
-              Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩⟩
+    obtain ⟨𝒰, h𝒰, h𝒰'⟩ := hcov₁ v
+    obtain ⟨𝒱, h𝒱, h𝒱'⟩ := hcov₂ v
+    rw [hcompl] at h𝒱'
+    exact ⟨hcov, hdisj, ⟨𝒰, h𝒰.trans (Set.image_mono Set.subset_union_left), h𝒰'⟩,
+      ⟨𝒱, h𝒱.trans (Set.image_mono Set.subset_union_right), h𝒱'⟩⟩
   let toSplit : DataNerodeClass L hL_eqv → Set X × Set X := fun q =>
     Quotient.lift (s := nerodeSetoid L)
       (fun v => (DataWord.ofLang (L.leftQuotient v), DataWord.ofLang (Lᶜ.leftQuotient v)))
