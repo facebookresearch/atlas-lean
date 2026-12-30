@@ -23,10 +23,11 @@ where $\frac{1}{1 - \mu_i \psi_i} = \sum_{j \ge 0} \mu_i^j \psi_i^j$ and the int
 - [Virtual localization](../../../../../enumerative-geometry/virtual-classes/virtual-localization-sources/virtual-localization.md)
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/lambda-classes-on-mbar-gn.md)
+- [Tangent weights at the fixed branch divisor](tangent-weights-at-the-fixed-branch-divisor.md)
 
 ## Expansion
 
-The natural morphism $\gamma \colon \overline{\mathcal{M}}_{g,n} \to F_0$ has degree $|\operatorname{Aut}(\mu)| \prod_i \mu_i$; the pullback under $\gamma$ of the inverse Euler class of the virtual normal bundle of $F_0$ (Graber–Pandharipande); and, since $\mathrm{br}$ is constant on $F_0$, the restriction of $\mathrm{br}^*[p]$ to $F_0$ as the product of the weights of $\mathbb{C}^*$ on the tangent space of $\mathbb{P}^b$ at $p$.
+Check the source for the fixed-locus degree and the signs of the weights. Prove that the natural morphism $\gamma\colon\overline{\mathcal M}_{g,n}\to F_0$ has degree $|\operatorname{Aut}(\mu)|\prod_i\mu_i$ and compute the pullback of the inverse Euler class of the virtual normal bundle (Graber–Pandharipande). Verify that the branch morphism on $F_0$ is constant with value $p$. The restriction of $\mathrm{br}^*[p]$ alone uses the tangent weights in $L_\infty$; the normal weights in $\mathbb P^b$ enter through the imposed linear condition in the virtual class. Combine the two factors only once.
 
 ## Sources
 
