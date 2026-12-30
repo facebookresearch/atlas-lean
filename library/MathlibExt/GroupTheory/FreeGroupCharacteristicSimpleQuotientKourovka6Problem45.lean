@@ -843,48 +843,25 @@ private theorem dir_of_ne {v v' h : FreeGroup α} {a b c : α × Bool} (ha : v�
 
 /-- Two half-spaces of the tree are nested. -/
 private theorem cyl_nested (v v' : FreeGroup α) (x x' : α × Bool) :
-    cyl v x ∩ cyl v' x' = ∅ ∨ cyl v x ∩ cocyl v' x' = ∅ ∨ cocyl v x ∩ cyl v' x' = ∅ ∨
-      cocyl v x ∩ cocyl v' x' = ∅ := by
-  by_cases hv : v = v'
-  · subst hv
-    by_cases hx : x = x'
-    · subst hx
-      right; left
-      ext h
-      simp only [cyl, cocyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false]
-      tauto
-    · left
-      ext h
-      simp only [cyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-      exact fun h1 => hx (h1.1.2.unique h1.2.2)
-  have h1 : v⁻¹ * v' ≠ 1 := fun e => hv (inv_mul_eq_one.1 e)
-  have h2 : v'⁻¹ * v ≠ 1 := fun e => hv (inv_mul_eq_one.1 e).symm
-  obtain ⟨a, ha⟩ := exists_startsWith h1
-  obtain ⟨b, hb⟩ := exists_startsWith h2
-  by_cases hx : x = a <;> by_cases hx' : x' = b
+    Disjoint (cyl v x) (cyl v' x') ∨ Disjoint (cyl v x) (cocyl v' x') ∨
+      Disjoint (cocyl v x) (cyl v' x') ∨ Disjoint (cocyl v x) (cocyl v' x') := by
+  simp only [Set.disjoint_left]
+  rcases eq_or_ne v v' with rfl | hv
+  · rcases eq_or_ne x x' with rfl | hx
+    · exact Or.inr (Or.inl fun _ h h' => h'.2 h.2)
+    · exact Or.inl fun _ h h' => hx (h.2.unique h'.2)
+  obtain ⟨a, ha⟩ := exists_startsWith (inv_mul_eq_one.not.mpr hv)
+  obtain ⟨b, hb⟩ := exists_startsWith (inv_mul_eq_one.not.mpr hv.symm)
+  rcases eq_or_ne x a with rfl | hx <;> rcases eq_or_ne x' b with rfl | hx'
   · right; right; right
-    ext h
-    simp only [cocyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨⟨hh, h3⟩, -, h4⟩
+    rintro h ⟨hh, hn⟩ ⟨-, hn'⟩
     obtain ⟨c, hc⟩ := exists_dir v hh
-    exact h4 (hx' ▸ dir_of_ne ha hb hc (fun e => h3 (hx ▸ e ▸ hc)))
+    exact hn' (dir_of_ne ha hb hc (fun e => hn (e ▸ hc)))
   · right; right; left
-    ext h
-    simp only [cyl, cocyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
-      iff_false]
-    rintro ⟨⟨hh, h3⟩, -, h4⟩
-    exact h3 (hx ▸ dir_of_ne hb ha h4 (Ne.symm hx'))
+    exact fun _ h h' => h.2 (dir_of_ne hb ha h'.2 hx'.symm)
   · right; left
-    ext h
-    simp only [cyl, cocyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
-      iff_false]
-    rintro ⟨⟨hh, h3⟩, -, h4⟩
-    exact h4 (hx' ▸ dir_of_ne ha hb h3 (Ne.symm hx))
-  · left
-    ext h
-    simp only [cyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    rintro ⟨⟨hh, h3⟩, -, h4⟩
-    exact hx' ((h4).unique (dir_of_ne ha hb h3 (Ne.symm hx)))
+    exact fun _ h h' => h'.2 (dir_of_ne ha hb h.2 hx.symm)
+  · exact Or.inl fun _ h h' => hx' (h'.2.unique (dir_of_ne ha hb h.2 hx.symm))
 
 /-- `S` cuts both sides of the edge at `v` with label `x`. -/
 private def Cross (S : Set (FreeGroup α)) (v : FreeGroup α) (x : α × Bool) : Prop :=
@@ -920,11 +897,6 @@ private theorem inv_start {v : FreeGroup α} {x : α × Bool} (h : (v * ltr x).n
   have h5 : ltr (bar (bar (bar x))) * v⁻¹ = (v * ltr x)⁻¹ := by simp
   rw [h5, norm_inv_eq, norm_inv_eq] at h4
   omega
-
-omit [DecidableEq α] in
-private theorem not_mem_inter {s t : Set (FreeGroup α)} (h : s ∩ t = ∅)
-    {a : FreeGroup α} (hs : a ∈ s) (ht : a ∈ t) : False :=
-  Set.eq_empty_iff_forall_notMem.1 h a ⟨hs, ht⟩
 
 private theorem cyl_back (v : FreeGroup α) (x : α × Bool) : cyl (v * ltr x) (bar x) =
     cocyl v x := by
@@ -1045,15 +1017,15 @@ private theorem img_nested (ψ : FreeGroup α ≃* FreeGroup α) (v : FreeGroup 
     fun h hh v h3 => ⟨h0 h hh, fun h4 => h3 ⟨h0 h hh, h4⟩⟩
   simp only [h1]
   rcases cyl_nested v ((ψ.symm g)⁻¹ * v) x x with h | h | h | h
-  · exact Or.inl fun k _ hk hk' => not_mem_inter h hk hk'
+  · exact Or.inl fun _ _ hk => h.notMem_of_mem_left hk
   · refine Or.inr (Or.inl fun k hk hk' => ?_)
     by_contra h3
-    exact not_mem_inter h hk' (h2 k hk _ h3)
-  · exact Or.inr (Or.inr (Or.inl fun k hk hk' h3 =>
-      not_mem_inter h (h2 k hk _ hk') h3))
+    exact h.notMem_of_mem_left hk' (h2 k hk _ h3)
+  · right; right; left
+    exact fun k hk hk' => h.notMem_of_mem_left (h2 k hk _ hk')
   · refine Or.inr (Or.inr (Or.inr fun k hk hk' => ?_))
     by_contra h3
-    exact not_mem_inter h (h2 k hk _ hk') (h2 k hk _ h3)
+    exact h.notMem_of_mem_left (h2 k hk _ hk') (h2 k hk _ h3)
 
 private theorem norm_map_le (f : FreeGroup α →* FreeGroup α)
     {C : ℕ} (hC : ∀ y, (f (ltr y)).norm ≤ C) (g : FreeGroup α) : (f g).norm ≤ C * g.norm := by
@@ -2438,7 +2410,6 @@ private theorem junction_fits [Finite α] [Nontrivial α] (hN : Normal τ) :
       rintro ⟨h, hh, hh'⟩
       exact w.Bm_Bp_disjoint ((hBm' _ _).1 hh') (hqB i hik h hh)
   -- the remaining class
-  have himg : ∀ d : α × Bool, img (1 : MulAut (FreeGroup α)) 1 d = cyl 1 d := fun _ => rfl
   have hone : ∀ (y : An α) (g : ℕ → FreeGroup α) (I : Finset ℕ), Set.InjOn g I →
       (∀ i ∈ I, w.Sync (tr (g i) y) 1) → I.card ≤ 1 := by
     intro y g I hg hs
@@ -2501,36 +2472,20 @@ private theorem junction_fits [Finite α] [Nontrivial α] (hN : Normal τ) :
   have hJ₃ : J₃.card ≤ 1 := by
     have key : ∀ i ∈ J₃, ∀ j ∈ J₃, ¬ i < j := by
       intro i hi j hj hij
-      obtain ⟨hi1, hi2, hi3⟩ := Finset.mem_filter.1 hi
-      obtain ⟨hj1, hj2, hj3⟩ := Finset.mem_filter.1 hj
+      obtain ⟨hi1, hi2, -⟩ := Finset.mem_filter.1 hi
+      obtain ⟨hj1, -, hj3⟩ := Finset.mem_filter.1 hj
       obtain ⟨a, ha⟩ := hα i hi1 hi2
-      obtain ⟨a', ha'⟩ := hα j hj1 hj2
-      obtain ⟨b, hb⟩ := hβ i hi1 hi3
-      obtain ⟨b', hb'⟩ := hβ j hj1 hj3
-      have e1 : a = a' := (ha _ (hqB i (hI₃ i hi1) q₀ hq₀)).2.unique
-        (ha' _ (hqB j (hI₃ j hj1) q₀ hq₀)).2
-      obtain ⟨h, h1, h2⟩ := hN a b'
+      obtain ⟨b, hb⟩ := hβ j hj1 hj3
+      obtain ⟨h, h1, h2⟩ := hN a b
       have h3 : τ h ∉ w.Bp (B i) := fun h4 => h2 (ha _ h4)
       have h4 := hc i j hij (hI₃ j hj1) (τ h) (by simpa using h1.1) h3
-      exact h1.2 (hb' h ((hBm' _ _).2 h4)).2
-    refine Finset.card_le_one.2 fun i hi j hj => ?_
-    rcases lt_trichotomy i j with h | h | h
-    · exact absurd h (key i hi j hj)
-    · exact h
-    · exact absurd h (key j hj i hi)
+      exact h1.2 (hb h ((hBm' _ _).2 h4)).2
+    exact Finset.card_le_one.2 fun i hi j hj => le_antisymm
+      (le_of_not_gt (key j hj i hi)) (le_of_not_gt (key i hi j hj))
   have hcover : Finset.range k ⊆ I₁ ∪ I₂ ∪ (J₁ ∪ J₂ ∪ J₃) := by
     intro i hi
-    by_cases h1 : (cocyl 1 (bar e₁) ∩ w.Bm (B i)).Nonempty
-    · by_cases h2 : (cyl 1 x₀ ∩ w.Bm (act τ⁻¹ (B i))).Nonempty
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.2 ⟨hi, h2⟩))
-      · have h3 : i ∈ I₃ := Finset.mem_filter.2 ⟨hi, h1, h2⟩
-        refine Finset.mem_union_right _ ?_
-        by_cases h4 : w.Sync (B i) 1
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨h3, h4⟩))
-        by_cases h5 : w.Sync (act τ⁻¹ (B i)) 1
-        · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.2 ⟨h3, h5⟩))
-        · exact Finset.mem_union_right _ (Finset.mem_filter.2 ⟨h3, h4, h5⟩)
-    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hi, h1⟩))
+    simp only [I₁, I₂, I₃, J₁, J₂, J₃, Finset.mem_union, Finset.mem_filter, hi, true_and]
+    tauto
   have h1 := Finset.card_le_card hcover
   have h2 := Finset.card_union_le (I₁ ∪ I₂) (J₁ ∪ J₂ ∪ J₃)
   have h3 := Finset.card_union_le I₁ I₂
@@ -2674,14 +2629,10 @@ namespace Chain
 variable (X : Chain w)
 
 private theorem ll_lt {c d : ℤ} (h : c < d) : w.Ll (X.A c) (X.A d) := by
-  obtain ⟨n, rfl⟩ : ∃ n : ℕ, d = c + 1 + n := ⟨(d - c - 1).toNat, by omega⟩
-  clear h
-  induction n with
-  | zero => simpa using X.nest c
-  | succ n ih =>
-    have := w.ll_trans ih (X.nest (c + 1 + n))
-    have e : c + 1 + (n : ℤ) + 1 = c + 1 + ((n + 1 : ℕ) : ℤ) := by push_cast; ring
-    rwa [e] at this
+  change c + 1 ≤ d at h
+  induction d, h using Int.leInduction with
+  | base => exact X.nest c
+  | succ d _ ih => exact w.ll_trans ih (X.nest d)
 
 private theorem bm_mono {c d : ℤ} (h : c ≤ d) : w.Bm (X.A c) ⊆ w.Bm (X.A d) := by
   rcases h.eq_or_lt with rfl | h
@@ -2765,25 +2716,14 @@ private theorem common_power (A : ℤ → An α) (lo : ℤ) (hY : FreeGroup α) 
   have hcard := cnt x₀ ((Finset.range (N + 1)).image g) fun g' hg' => by
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hg'
     exact hmem t (by simpa [Nat.lt_succ_iff] using ht)
-  have hni : ¬ Set.InjOn g (Finset.range (N + 1) : Set ℕ) := by
-    intro hinj
-    rw [Finset.card_image_of_injOn hinj, Finset.card_range] at hcard
-    omega
-  simp only [Set.InjOn, not_forall] at hni
-  obtain ⟨t, ht, t', ht', hgg, hne⟩ := hni
-  simp only [Finset.coe_range, Set.mem_Iio] at ht ht'
-  have key : ∀ a b : ℕ, a ≤ N → b ≤ N → g a = g b →
-      hY ^ ((f b : ℤ) - f a) = hX ^ ((b : ℤ) - a) := by
-    intro a b _ _ hab
-    have h1 : hY ^ (f b : ℤ) * g a = hY ^ (f b : ℤ) * g b := by rw [hab]
-    simp only [g, ← mul_assoc, ← zpow_add] at h1
-    rw [show (f b : ℤ) + -(f b : ℤ) = 0 by ring, zpow_zero, one_mul] at h1
-    have h2 : hY ^ ((f b : ℤ) - f a) = hX ^ b * (hX ^ a)⁻¹ := by
-      rw [← h1, mul_inv_cancel_right, sub_eq_add_neg]
-    rw [h2, ← zpow_natCast hX b, ← zpow_natCast hX a, ← zpow_neg, ← zpow_add, sub_eq_add_neg]
+  obtain ⟨t, ht, t', ht', hne, hgg⟩ := Finset.exists_ne_map_eq_of_card_image_lt
+    (hcard.trans_lt (by rwa [Finset.card_range]))
+  have key (a b : ℕ) (hab : g a = g b) : hY ^ ((f b : ℤ) - f a) = hX ^ ((b : ℤ) - a) := by
+    rw [zpow_sub, zpow_sub, eq_mul_inv_iff_mul_eq, mul_assoc, ← eq_inv_mul_iff_mul_eq]
+    simpa only [g, zpow_neg, zpow_natCast] using hab
   rcases lt_or_gt_of_ne hne with h | h
-  · exact ⟨t, t', h, by omega, key t t' (by omega) (by omega) hgg⟩
-  · exact ⟨t', t, h, by omega, key t' t (by omega) (by omega) hgg.symm⟩
+  · exact ⟨t, t', h, Finset.mem_range_succ_iff.mp ht', key t t' hgg⟩
+  · exact ⟨t', t, h, Finset.mem_range_succ_iff.mp ht, key t' t hgg.symm⟩
 
 /-- With the windows in increasing order, the two periods are equal. -/
 private theorem equal_periods (A : ℤ → An α) (lo : ℤ) (hY : FreeGroup α) (L W K : ℕ)
@@ -3275,12 +3215,9 @@ private theorem Slot.move {a b : An α} (h : w.Slot C a b) (g : MulAut (FreeGrou
 /-- Induction starting from an arbitrary integer. -/
 private theorem from_le {a b : ℤ} {p : ℤ → Prop} (h : a ≤ b) (ha : p a)
     (hs : ∀ i, a ≤ i → i < b → p i → p (i + 1)) : p b := by
-  obtain ⟨n, rfl⟩ : ∃ n : ℕ, b = a + n := ⟨(b - a).toNat, by omega⟩
-  induction n with
-  | zero => simpa
-  | succ n ih =>
-    rw [Nat.cast_succ, ← add_assoc]
-    exact hs _ (by omega) (by omega) (ih (by omega) fun i h1 h2 => hs i h1 (by omega))
+  induction b, h using Int.leInduction with
+  | base => exact ha
+  | succ i hi ih => exact hs i hi (by omega) (ih fun j hj hji => hs j hj (by omega))
 
 /-- `major C` bounds how many steps of one line correspond to a step of another. -/
 private def major (C : ℕ) : ℕ := 2 * C + 10
