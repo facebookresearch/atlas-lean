@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/global-norm-on-a-rational-vector-space.md"}], "id": "af_047c44a25df230f3af0aecdd", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/global-norm-on-a-rational-vector-space.md"}], "id": "af_047c44a25df230f3af0aecdd", "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalNorm"}}]}

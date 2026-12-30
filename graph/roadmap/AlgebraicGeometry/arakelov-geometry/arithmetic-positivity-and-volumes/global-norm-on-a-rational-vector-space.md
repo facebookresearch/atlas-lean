@@ -15,17 +15,6 @@ $$\Lambda(V)=\{x\in V:\|x\|_p\le1\text{ for every prime }p\}.$$
 
 The real norm does not enter the membership condition.
 
-## Depends on
-
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
-- [The field of p-adic numbers](../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
-- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
-
-## Proof depends on
-
-None; this is a definition.
-
 ## Sources
 
 - Shouwu Zhang, [*Positive Line Bundles on Arithmetic Varieties*](https://web.math.princeton.edu/~shouwu/publications/plav.pdf), *Journal of the American Mathematical Society* **8** (1995), 187–221, (4.1), p. 202, for the normalization and (4.3), pp. 202–203, for the family and its lattice.
