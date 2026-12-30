@@ -47,24 +47,49 @@ open MathlibExt.AlgebraicGeometry.RationalFunctionModules
 variable {k : Type} [Field k] {n : ℕ}
   (V : NormalVariety k n) (C : CanonicalData V)
 
-/-- A normalized proper birational canonical model, without an R-Cartier base adjoint. -/
+/-- A birational morphism of integral schemes sends the generic point to the generic point: the
+range contains the dense target open of the partial isomorphism. -/
+theorem birational_generic {X Y : Scheme.{0}} [IsIntegral X] [IsIntegral Y] (f : Y ⟶ X)
+    (h : MathlibExt.AlgebraicGeometry.BirationalResolution.IsBirationalMorphism f) :
+    f (genericPoint Y) = genericPoint X := by
+  obtain ⟨e, he⟩ := h
+  have he' : e.iso.hom ≫ e.target.ι ≫ 𝟙 X = e.source.ι ≫ f := he
+  rw [Category.comp_id] at he'
+  have hsub : (e.target : Set X) ⊆ Set.range f := by
+    intro x hx
+    refine ⟨e.source.ι (e.iso.inv ⟨x, hx⟩), ?_⟩
+    rw [← Scheme.Hom.comp_apply, ← he', Scheme.Hom.comp_apply, Scheme.inv_hom_apply]
+    rfl
+  have hd : Dense (Set.range f) := e.dense_target.mono hsub
+  have hg := (genericPoint_spec Y).image f.continuous
+  rw [Set.image_univ, hd.closure_eq] at hg
+  exact hg.eq (genericPoint_spec X)
+
+/-- A normalized proper birational canonical model, without an R-Cartier base adjoint.
+The map sends the generic point to the generic point; this follows from birationality
+(`CanonicalModel.generic`) and is not a field. -/
 structure CanonicalModel where
   variety : NormalVariety k n
   map : variety.X ⟶ V.X
   [proper : IsProper map.left]
   birational : MathlibExt.AlgebraicGeometry.BirationalResolution.IsBirationalMorphism map.left
-  generic : map.left (genericPoint variety.X.left) = genericPoint V.X.left
   fieldIso :
     letI := fractionAlgebra V
     letI := fractionAlgebra variety
     FunctionField V ≃ₐ[k] FunctionField variety
-  fieldNormalized : fieldIso.toRingHom = (genericMap map generic).hom
+  fieldNormalized :
+    fieldIso.toRingHom = (genericMap map (birational_generic map.left birational)).hom
   canonical : CanonicalData variety
   canonicalNormalized :
     letI := fractionAlgebra V
     letI := fractionAlgebra variety
     canonical.form = rationalTopMap fieldIso.toAlgHom C.form
   [dvr : ∀ p : PrimePoint variety, IsDiscreteValuationRing (LocalRing variety p.val)]
+
+/-- The map of a canonical model sends the generic point to the generic point. -/
+theorem CanonicalModel.generic (M : CanonicalModel V C) :
+    M.map.left (genericPoint M.variety.X.left) = genericPoint V.X.left :=
+  birational_generic M.map.left M.birational
 
 variable [∀ p : PrimePoint V, IsDiscreteValuationRing (LocalRing V p.val)]
 
