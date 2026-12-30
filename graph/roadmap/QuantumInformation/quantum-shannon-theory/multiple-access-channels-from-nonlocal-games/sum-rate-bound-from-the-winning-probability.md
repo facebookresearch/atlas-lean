@@ -26,11 +26,14 @@ with $h$ the [binary entropy](../../../InformationTheory/entropy-and-mutual-info
 
 ## Proof depends on
 
+- [Mutual information of a game channel from the losing probability](mutual-information-from-the-losing-probability.md) (Proposition 2)
 - [Data-processing inequality for the Kullback–Leibler divergence](../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
+- [Entropy is at most the logarithm of the alphabet size](../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md)
+- [Entropy in nats and entropy in bits](../../../InformationTheory/entropy-and-mutual-information/method-of-types/entropy-in-nats-and-bits.md)
 
 ## Expansion
 
-A good expansion adds a page for the identity $I(X_1Y_1X_2Y_2;Z)=H(Z)-p_L\log d$, where $p_L$ is the losing probability (Proposition 2 of the source).
+A good expansion adds pages for the bound $(\delta+h(p_L))/(1-p_L)\ge D\bigl(p_L\,\big\|\,1-\omega_U(G)\bigr)$ when $\omega_U(G)>0$, $H(Z)\ge\log d-\delta$ and $0 < p_L\le1-\omega_U(G)$, with $p_L$ the losing probability and $H(Z)$ the entropy of $Z$ (equation (32) of the source); for the facts that $x\mapsto(\delta+h(x))/(1-x)$ is continuous and increases on $(0,1)$ with limit $\delta$ at $0$ and that, when $\omega_U(G)>0$, $x\mapsto D\bigl(x\,\big\|\,1-\omega_U(G)\bigr)$ is continuous and decreases on $(0,1-\omega_U(G)]$ with limit $-\log\omega_U(G)$ at $0$; and for the bound $I(X_1Y_1X_2Y_2;Z)\le\log\bigl(\omega_U(G)\,d\bigr)$ when $p_L=0$.
 
 ## Remarks
 
