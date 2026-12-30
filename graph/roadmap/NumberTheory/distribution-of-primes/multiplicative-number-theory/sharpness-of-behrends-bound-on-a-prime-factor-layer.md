@@ -23,10 +23,10 @@ $$
 ## Proof depends on
 
 - [Converting a weighted sum to an integral of partial sums](../../arithmetic-functions/abel-summation-with-a-differentiable-weight/converting-a-weighted-sum-to-an-integral-of-part.md): partial summation for the reciprocal weights on integers greater than one.
-
-## Expansion
-
-Show that a proper multiple has strictly more prime factors counted with multiplicity. Establish the concentration estimate of Lemma 6 and the reciprocal-mass estimate (5.22) for the window (5.23). Bound the number of layers in that window and select one of maximal reciprocal mass.
+- [The extension from prime values is completely additive](../../arithmetic-functions/multiplicative-functions/completely-additive-height-functions/is-completely-additive-nat-additive-of-p.md): with every prime value $1$, additivity of $\Omega$.
+- [Mean-square bound for the number of distinct prime divisors](../../arithmetic-functions/special-integer-classes/hardy-ramanujan-omega/omega-mean-square.md)
+- [Repeated prime factors on average](../../arithmetic-functions/special-integer-classes/sum-card-factors-le-add-distinct.md)
+- [The Meissel–Mertens constant](../prime-number-theorem/mertens-theorems/meissel-mertens-constant.md): the sum of $1/p$ over the primes $p\le n$ is $\log\log n+O(1)$.
 
 ## Remarks
 
