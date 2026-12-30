@@ -19,9 +19,9 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
+import CSLibExt.Computability.Complexity.PolynomialEncoding.NatFrames
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
@@ -606,156 +606,16 @@ private theorem cycleCubes_iff {m : ℕ} (key : Occ m → ℕ) :
   · rintro ⟨a, ha⟩
     exact ⟨a ∘ key, fun p => congrArg a (rotateOccurrence_key key p), ha⟩
 
-/-! ### Bounded output loops -/
+/-! ### Binary encodings of natural numbers -/
 
 open BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyDecode polyEncode polyLengthLe polySize)
+  (Bits polyConst polyDecode polyEncode)
 
 private theorem polySelf : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
-
-private def discardStep (s : Bits) : Bits :=
-  let counter := afterFrame s
-  let payload := firstFrame s
-  delimit (if counter.isEmpty then payload else payload.tail) ++ counter.tail
-
-private theorem discardStep_iter (a b : Bits) (k : ℕ) (hk : b.length ≤ k) :
-    firstFrame (discardStep^[k] (delimit a ++ b)) = a.drop b.length := by
-  induction b generalizing a k with
-  | nil =>
-    have hf : discardStep (delimit a ++ []) = delimit a ++ [] := by
-      simp only [discardStep, firstFrame_delimit, afterFrame_delimit, List.isEmpty_nil,
-        ite_true, List.tail_nil]
-    rw [Function.iterate_fixed hf, firstFrame_delimit, List.length_nil, List.drop_zero]
-  | cons c b ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      rw [Function.iterate_succ_apply]
-      simp only [discardStep, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-        Bool.false_eq_true, ↓reduceIte, List.tail_cons, List.length_cons]
-      rw [ih _ _ (by simpa using hk), List.drop_tail]
-
-private theorem polyDropLength {src cnt : Bits → Bits}
-    (hs : IsPolyTime src) (hc : IsPolyTime cnt) :
-    IsPolyTime (fun s => (src s).drop (cnt s).length) := by
-  have hp : IsPolyTime discardStep :=
-    polyPack (polyIte (polyAfterFrame.comp polyIsEmpty) polyFirstFrame
-      (polyFirstFrame.comp polyTail)) (polyAfterFrame.comp polyTail)
-  have hi := hp.iterate 3 fun s => by
-    have h := length_frames s
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    simp only [discardStep, List.length_append, length_delimit, List.length_tail]
-    split
-    · omega
-    · rw [List.length_tail]
-      omega
-  convert ((polyPack hs hc).comp hi).comp polyFirstFrame using 2 with s
-  exact (discardStep_iter _ _ _ (by simp [length_bitEncode_bits, length_delimit]; omega)).symm
-
-private def buffer (todo space out ctx : Bits) : Bits :=
-  delimit todo ++ (delimit space ++ (delimit out ++ ctx))
-
-private def bufferNext (write : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let t := afterFrame s
-  let u := afterFrame t
-  let todo := firstFrame s
-  let space := firstFrame t
-  let out := firstFrame u
-  let ctx := afterFrame u
-  let data := write ctx todo.tail.length
-  if todo.isEmpty || !(decide (data.length ≤ space.length)) then s
-  else buffer todo.tail (space.drop data.length) (data ++ out) ctx
-
-private theorem bufferNext_bound (write : Bits → ℕ → Bits) (s : Bits) :
-    (bufferNext write s).length ≤ s.length + 3 := by
-  have h₀ := length_frames s
-  have h₁ := length_frames (afterFrame s)
-  have h₂ := length_frames (afterFrame (afterFrame s))
-  dsimp only [bufferNext]
-  split
-  · omega
-  · rename_i h
-    have hfit : (write (afterFrame (afterFrame (afterFrame s)))
-        (firstFrame s).tail.length).length ≤ (firstFrame (afterFrame s)).length := by
-      simp_all
-    simp only [buffer, List.length_append, length_delimit, List.length_drop, List.length_tail]
-    rw [List.length_tail] at hfit
-    omega
-
-private def bufferOutput (s : Bits) : Bits := firstFrame (afterFrame (afterFrame s))
-
-private theorem buffer_iter (write : Bits → ℕ → Bits) (ctx todo space out : Bits)
-    (k w : ℕ) (hk : todo.length ≤ k) (hw : ∀ i < todo.length, (write ctx i).length ≤ w)
-    (hs : todo.length * w ≤ space.length) :
-    bufferOutput ((bufferNext write)^[k] (buffer todo space out ctx)) =
-      (List.range todo.length).flatMap (write ctx) ++ out := by
-  induction todo generalizing space out k with
-  | nil =>
-    rw [Function.iterate_fixed (f := bufferNext write) (by simp [bufferNext, buffer])]
-    simp [bufferOutput, buffer]
-  | cons b todo ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      have he := hw todo.length (by simp)
-      rw [List.length_cons, Nat.succ_mul] at hs
-      have hfit : (write ctx todo.length).length ≤ space.length := by omega
-      rw [Function.iterate_succ_apply]
-      simp only [bufferNext, buffer, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-        List.tail_cons, Bool.false_or, hfit, decide_true, Bool.not_true, Bool.false_eq_true,
-        ite_false]
-      rw [List.length_cons, List.range_succ, List.flatMap_append]
-      simpa only [buffer, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.append_assoc]
-        using ih (space.drop (write ctx todo.length).length) (write ctx todo.length ++ out) k
-          (by simpa using hk) (fun i hi => hw i (by simp; omega))
-          (by rw [List.length_drop]; omega)
-
--- Each step transfers bits from a polynomial reserve to the result. This also bounds
--- the length change when a step receives a string that does not encode a loop state.
-private theorem polyTabulate {ctx fuel : Bits → Bits}
-    (hc : IsPolyTime ctx) (hf : IsPolyTime fuel) {write : Bits → ℕ → Bits}
-    (hw : ∀ {c i : Bits → Bits}, IsPolyTime c → IsPolyTime i →
-      IsPolyTime (fun s => write (c s) (i s).length)) :
-    IsPolyTime (fun s => (List.range (fuel s).length).flatMap (write (ctx s))) := by
-  let F := polyFirstFrame
-  let A := polyAfterFrame
-  have hp : IsPolyTime (bufferNext write) := by
-    have hspace := A.comp F
-    have hout := (A.comp A).comp F
-    have hctx := (A.comp A).comp A
-    have hdata := hw hctx (F.comp polyTail)
-    have new := polyPack (F.comp polyTail)
-      (polyPack (polyDropLength hspace hdata) (polyPack (polyAppend hdata hout) hctx))
-    have guard := IsPolyTime.combine Bool.or (F.comp polyIsEmpty)
-      (polyNotB ((polyPair hspace hdata).comp polyLengthLe))
-    exact polyIte guard polySelf new
-  have hi := hp.iterate 9 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have := bufferNext_bound write s
-    omega
-  obtain ⟨q, hq⟩ := (hw A F).length_bound
-  let base (s : Bits) := delimit (fuel s) ++ ctx s
-  let reserve (s : Bits) := List.replicate ((Polynomial.X * q).eval (base s).length) false
-  have hr : IsPolyTime reserve := (polyPack hf hc).comp (polySize (Polynomial.X * q))
-  have hb : IsPolyTime (fun s => buffer (fuel s) (reserve s) [] (ctx s)) :=
-    polyPack hf (polyPack hr (polyPack (polyConst []) hc))
-  convert (hb.comp hi).comp ((A.comp A).comp F) using 2 with s
-  have hlen : (fuel s).length ≤ (base s).length := by simp [base, length_delimit]; omega
-  have hout (i : ℕ) (hi : i < (fuel s).length) :
-      (write (ctx s) i).length ≤ q.eval (base s).length := by
-    have h := hq (delimit (List.replicate i false) ++ ctx s)
-    simp only [firstFrame_delimit, afterFrame_delimit, List.length_replicate] at h
-    exact h.trans (TM2Composition.eval_mono q (by simp [base, length_delimit]; omega))
-  have hreserve : (fuel s).length * q.eval (base s).length ≤ (reserve s).length := by
-    simpa [reserve] using Nat.mul_le_mul_right (q.eval (base s).length) hlen
-  have hiter : (fuel s).length ≤ (bitEncode (buffer (fuel s) (reserve s) [] (ctx s))).length + 1 :=
-    by simp [buffer, length_bitEncode_bits, length_delimit]; omega
-  simpa only [Function.comp_apply, List.append_nil, bufferOutput] using
-    (buffer_iter write (ctx s) (fuel s) (reserve s) [] _ _ hiter hout hreserve).symm
 
 open Cslib.Complexity.Karp
 
@@ -765,18 +625,7 @@ private def BinaryTime (f : Bits → ℕ) : Prop :=
 private theorem BinaryTime.const (n : ℕ) : BinaryTime (fun _ => n) := polyConst _
 
 private theorem BinaryTime.length {f : Bits → Bits} (hf : IsPolyTime f) :
-    BinaryTime (fun s => (f s).length) := by
-  let oneFrame (_ : Unit) (_ : Bool) := ((), delimit (encodeNat 1))
-  have ones (s : Bits) : scan oneFrame (fun _ => []) () s =
-      bitEncode (List.replicate s.length (1 : ℕ)) := by
-    induction s with
-    | nil => rfl
-    | cons b s ih =>
-      rw [List.length_cons, List.replicate_succ]
-      exact congrArg (delimit (encodeNat 1) ++ ·) ih
-  have sum := ((hf.comp (polyScan oneFrame (fun _ => []) ())).comp
-    Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp polyFirstFrame
-  simpa [BinaryTime, Function.comp_def, ones, Partition.reduceToSubsetSum, encodeSS] using sum
+    BinaryTime (fun s => (f s).length) := hf.comp polyLength
 
 private theorem BinaryTime.add {f g : Bits → ℕ} (hf : BinaryTime f) (hg : BinaryTime g) :
     BinaryTime (fun s => f s + g s) := by
@@ -1064,18 +913,14 @@ private def graphLabels (s : Bits) : Bits :=
 private theorem polyGraphLabels : IsPolyTime graphLabels := by
   have fields : IsPolyTime fieldTokens := polyScan _ _ _
   exact polyAppend
-    (polyTabulate (polyConst []) (fields.comp polyFirstFrame) (@polyKeysOfVertex))
-    (polyTabulate (fields.comp polyAfterFrame) (polyScan _ _ _) (@polyKeysOfEdge))
+    (polyRange (polyKeysOfVertex polyFirstFrame polyAfterFrame) (polyConst [])
+      (fields.comp polyFirstFrame))
+    (polyRange (polyKeysOfEdge polyFirstFrame polyAfterFrame) (fields.comp polyAfterFrame)
+      (polyScan _ _ _))
 
 private theorem flatMap_range {α : Type} (w : ℕ → List α) (n : ℕ) :
     (List.range n).flatMap w = (List.ofFn fun i : Fin n => w i).flatten := by
-  have hr : List.range n = List.ofFn (fun i : Fin n => i.val) := by
-    apply List.ext_getElem
-    · simp
-    · intros
-      simp
-  rw [hr, List.flatMap_def, List.map_ofFn]
-  rfl
+  rw [← List.map_coe_finRange_eq_range, List.flatMap_map, List.ofFn_eq_map, List.flatMap_def]
 
 private theorem ofFn_sum {α : Type} {m n : ℕ} (f : Fin (m + n) → α) :
     List.ofFn f = (List.ofFn fun i => f (finSumFinEquiv (.inl i))) ++
@@ -1084,16 +929,7 @@ private theorem ofFn_sum {α : Type} {m n : ℕ} (f : Fin (m + n) → α) :
 private theorem ofFn_prod {α : Type} {m n : ℕ} (f : Fin (m * n) → α) :
     List.ofFn f =
       (List.ofFn fun i : Fin m => List.ofFn fun j : Fin n => f (finProdFinEquiv (i, j))).flatten :=
-  by
-    rw [List.ofFn_mul]
-    apply congrArg (fun g => (List.ofFn g).flatten)
-    funext i
-    apply congrArg List.ofFn
-    funext j
-    apply congrArg f
-    apply Fin.ext
-    change i.val * n + j.val = j.val + n * i.val
-    ac_rfl
+  by simpa [finProdFinEquiv, Nat.mul_comm, Nat.add_comm] using List.ofFn_mul f
 
 private theorem flatMap_chunks {α β : Type} {n : ℕ} (f : Fin n → List α) (g : α → List β) :
     ((List.ofFn f).flatten).flatMap g = (List.ofFn fun i => (f i).flatMap g).flatten := by
@@ -1200,19 +1036,10 @@ private theorem frameTally_length (xs : List ℕ) :
   rw [← List.map_map, FrameMap.frameMarks_frames]
   simp
 
-private def labelAt (s : Bits) (i : ℕ) : ℕ := decodeNat (frameAt (encodeNat i) s)
-
-private theorem labelAt_keyList {m : ℕ} (key : Occ m → ℕ) (i : Fin (m * 3)) :
-    labelAt (bitEncode (keyList key)) i.val = key (finProdFinEquiv.symm i) := by
-  have hh : decodeNat (encodeNat i.val) < (keyList key).length := by simp [keyList, i.isLt]
-  have h := frameAt_decode (bitDecode_bitEncode (keyList key)) hh
-  change some (decodeNat (frameAt (encodeNat i.val) (bitEncode (keyList key)))) = _ at h
-  simpa [labelAt, keyList] using h
-
 private def acceptPosition (later : Bool) (ctx : Bits) (i : ℕ) : Bool :=
   let j := decodeNat (firstFrame ctx)
   let labels := afterFrame ctx
-  (!later || decide (j < i)) && decide (labelAt labels i = labelAt labels j)
+  (!later || decide (j < i)) && decide (rankAt labels i = rankAt labels j)
 
 private theorem polyAcceptPosition (later : Bool) {ctx index : Bits → Bits}
     (hc : IsPolyTime ctx) (hi : IsPolyTime index) :
@@ -1223,9 +1050,9 @@ private theorem polyAcceptPosition (later : Bool) {ctx index : Bits → Bits}
   have eq := polyNatEq (polyFrameAt i labels) (polyFrameAt j labels)
   have lt := polyNatLt j i
   cases later
-  · simpa [acceptPosition, labelAt, frameAt, decode_encodeNat, Function.comp_def] using
+  · simpa [acceptPosition, rankAt, frameAt, decode_encodeNat, Function.comp_def] using
       eq.comp isPolyTime_singleton
-  · simpa [acceptPosition, labelAt, frameAt, decode_encodeNat, Function.comp_def] using
+  · simpa [acceptPosition, rankAt, frameAt, decode_encodeNat, Function.comp_def] using
       (IsPolyTime.combine Bool.and lt eq).comp isPolyTime_singleton
 
 private def mask (later : Bool) (s : Bits) (j : ℕ) : Bits :=
@@ -1235,8 +1062,9 @@ private def mask (later : Bool) (s : Bits) (j : ℕ) : Bits :=
 private theorem polyMask (later : Bool) {x : Bits → Bits} {j : Bits → ℕ}
     (hx : IsPolyTime x) (hj : BinaryTime j) :
     IsPolyTime fun s => mask later (x s) (j s) := by
-  exact polyTabulate (write := fun c i => [acceptPosition later c i])
-    (polyPack hj hx) (hx.comp polyFrameTally) (@polyAcceptPosition later)
+  exact polyRange (f := fun c i => [acceptPosition later c i])
+    (polyAcceptPosition later polyFirstFrame polyAfterFrame) (polyPack hj hx)
+    (hx.comp polyFrameTally)
 
 private theorem BinaryTime.findTrue {f : Bits → Bits} (hf : IsPolyTime f) :
     BinaryTime (fun s => (f s).findIdx id) := by
@@ -1285,7 +1113,7 @@ private theorem mask_keyList {m : ℕ} (key : Occ m → ℕ) (j : Fin (m * 3)) (
   apply congrArg (fun f => (List.finRange (m * 3)).map f)
   funext i
   simp only [acceptPosition, firstFrame_delimit, afterFrame_delimit, decode_encodeNat,
-    labelAt_keyList, Fin.lt_def]
+    keyList, rank_ofFn, Function.comp_apply, Fin.lt_def]
 
 private theorem successorIndex_spec {m : ℕ} (key : Occ m → ℕ) (p : Occ m) :
     successorIndex (bitEncode (keyList key)) (finProdFinEquiv p).val =
@@ -1383,11 +1211,10 @@ private def writePuzzle (ctx : Bits) : Bits :=
   delimit (encodeNat (m * 3 + m * 2 + (m * 3 + m * 2))) ++ (cs ++ cs)
 
 private theorem polyWritePuzzle : IsPolyTime writePuzzle := by
-  have hA := polyTabulate polySelf polyFirstFrame (@polyWriteAnchors)
-  have hO := polyTabulate polySelf polyFirstFrame (write := writeOccurrences) (by
-    intro c i hc hi
-    exact polyAppend (polyWriteOccurrence hc hi 0)
-      (polyAppend (polyWriteOccurrence hc hi 1) (polyWriteOccurrence hc hi 2)))
+  have hA := polyRange (polyWriteAnchors polyFirstFrame polyAfterFrame) polySelf polyFirstFrame
+  have write := polyWriteOccurrence polyFirstFrame polyAfterFrame
+  have hO := polyRange (f := writeOccurrences)
+    (polyAppend (write 0) (polyAppend (write 1) (write 2))) polySelf polyFirstFrame
   have cs := polyAppend hO hA
   have m := BinaryTime.length polyFirstFrame
   have side := (m.mul (BinaryTime.const 3)).add (m.mul (BinaryTime.const 2))
