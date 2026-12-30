@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Combinatorics.Colex
 import Mathlib.Data.Fintype.BigOperators
 import MathlibExt.Combinatorics.Enumerative.Partition.ConstantBlockGather
 
@@ -139,96 +140,6 @@ public theorem ncard_constantBlockPartitions_eq_doubleCompositions (n : ℕ) :
 
 namespace GeneralizedEulerBijection
 
-/-- Binary support of a natural number: the finite set of bit positions `r` where `2^r` appears
-in the binary expansion of `m`. -/
-private def binSupp : ℕ → Finset ℕ
-  | 0 => ∅
-  | m + 1 =>
-    let rest := (binSupp ((m + 1) / 2)).image (· + 1)
-    if (m + 1) % 2 = 1 then insert 0 rest else rest
-
-private lemma sum_two_pow_binSupp (m : ℕ) : ∑ r ∈ binSupp m, 2 ^ r = m := by
-  induction m using Nat.strong_induction_on with
-  | ind m ih =>
-    cases m with
-    | zero => simp [binSupp]
-    | succ m =>
-      have hlt : (m + 1) / 2 < m + 1 := Nat.div_lt_self (Nat.succ_pos m) (by decide)
-      have hzero : 0 ∉ (binSupp ((m + 1) / 2)).image (· + 1) := by
-        simp
-      have hsum_img :
-          ∑ r ∈ (binSupp ((m + 1) / 2)).image (· + 1), 2 ^ r = 2 * ((m + 1) / 2) := by
-        rw [Finset.sum_image (fun _ _ _ _ h => Nat.add_right_cancel h)]
-        have : ∑ r ∈ binSupp ((m + 1) / 2), 2 ^ (r + 1) =
-            2 * ∑ r ∈ binSupp ((m + 1) / 2), 2 ^ r := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun r _ => ?_
-          rw [pow_succ, mul_comm]
-        rw [this, ih _ hlt]
-      simp only [binSupp]
-      split_ifs with hodd
-      · rw [Finset.sum_insert hzero, hsum_img]
-        omega
-      · rw [hsum_img]
-        omega
-
-private lemma binSupp_sum_two_pow (s : Finset ℕ) : binSupp (∑ r ∈ s, 2 ^ r) = s := by
-  suffices ∀ m (s : Finset ℕ), ∑ r ∈ s, 2 ^ r = m → binSupp m = s from this _ s rfl
-  intro m
-  induction m using Nat.strong_induction_on with
-  | ind m ih =>
-    intro s hs
-    cases m with
-    | zero =>
-      simp only [binSupp]
-      ext r
-      simp only [Finset.notMem_empty, false_iff]
-      intro hr
-      have hle : 2 ^ r ≤ ∑ k ∈ s, 2 ^ k :=
-        Finset.single_le_sum (fun _ _ => Nat.zero_le _) hr
-      have hpos : 0 < 2 ^ r := Nat.two_pow_pos r
-      omega
-    | succ m =>
-      let s' : Finset ℕ := (s.erase 0).image (· - 1)
-      have hsum_erase : ∑ r ∈ s.erase 0, 2 ^ r = 2 * ∑ r ∈ s', 2 ^ r := by
-        rw [Finset.sum_image]
-        · rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun r hr => ?_
-          have hr0 : r ≠ 0 := (Finset.mem_erase.mp hr).1
-          cases r with
-          | zero => contradiction
-          | succ r => simp [pow_succ, mul_comm]
-        · intro a ha b hb hab
-          dsimp only at hab
-          have ha0 : a ≠ 0 := (Finset.mem_erase.mp ha).1
-          have hb0 : b ≠ 0 := (Finset.mem_erase.mp hb).1
-          omega
-      have hs_split : m + 1 = (if 0 ∈ s then 1 else 0) + 2 * ∑ r ∈ s', 2 ^ r := by
-        rw [← hs, ← hsum_erase]
-        split_ifs with h0
-        · rw [← Finset.add_sum_erase s (fun r => 2 ^ r) h0]; simp
-        · rw [Finset.erase_eq_of_notMem h0]; simp
-      have hdiv : ∑ r ∈ s', 2 ^ r = (m + 1) / 2 := by
-        by_cases h0 : 0 ∈ s <;> simp only [h0, ↓reduceIte] at hs_split <;> omega
-      have hlt : (m + 1) / 2 < m + 1 := Nat.div_lt_self (Nat.succ_pos m) (by decide)
-      have hih : binSupp ((m + 1) / 2) = s' := ih _ hlt s' hdiv
-      have himg : s'.image (· + 1) = s.erase 0 := by
-        ext r
-        simp only [s', Finset.mem_image, Finset.mem_erase]
-        constructor
-        · rintro ⟨a, ⟨b, ⟨hb0, hbs⟩, rfl⟩, rfl⟩
-          exact ⟨by omega, by rwa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hb0)]⟩
-        · rintro ⟨hr0, hrs⟩
-          exact ⟨r - 1, ⟨r, ⟨hr0, hrs⟩, rfl⟩, Nat.sub_add_cancel (Nat.pos_of_ne_zero hr0)⟩
-      simp only [binSupp, hih, himg]
-      by_cases h0 : 0 ∈ s
-      · simp only [h0, ↓reduceIte] at hs_split
-        have hmod : (m + 1) % 2 = 1 := by omega
-        simp [hmod, Finset.insert_erase h0]
-      · simp only [h0, ↓reduceIte] at hs_split
-        have hmod : ¬ (m + 1) % 2 = 1 := by omega
-        simp [hmod, Finset.erase_eq_of_notMem h0]
-
 section Abstract
 
 variable {α : Type*} (w : α → ℕ) (dbl hlf : α → α) (P Red : α → Prop)
@@ -313,21 +224,6 @@ private lemma decomp_iter_dbl
   obtain ⟨hr, hby⟩ := iter_dbl_unique dbl Red hdbl_inj hdbl_red hspec.2.1 hny hspec.2.2
   exact Prod.ext hr hby
 
-private lemma bind_replicate_count [DecidableEq α] (N : Multiset α) :
-    (N.toFinset.val.bind fun y => replicate (N.count y) y) = N := by
-  ext z
-  rw [count_bind]
-  have hmap : (N.toFinset.val.map fun y => (replicate (N.count y) y).count z) =
-      N.toFinset.val.map fun y => if y = z then N.count y else 0 :=
-    map_congr rfl fun y _ => count_replicate ..
-  rw [hmap]
-  change ∑ y ∈ N.toFinset, (if y = z then N.count y else 0) = N.count z
-  by_cases hz : z ∈ N.toFinset
-  · simp [Finset.sum_ite_eq', hz]
-  · simp only [Finset.sum_ite_eq', hz, ↓reduceIte]
-    symm
-    exact count_eq_zero.mpr (by simpa [mem_toFinset] using hz)
-
 /-- Abstract Glaisher bijection: for any doubling/halving system on `α`, distinct `P`-parts
 summing to `n` are equinumerous with arbitrary multisets of irreducible `P`-parts summing to `n`.
 -/
@@ -345,7 +241,7 @@ private theorem ncard_distinct_eq_irreducible
   let toPrim (M : Multiset α) : Multiset α :=
     M.bind fun x => replicate (2 ^ (decomp w hlf Red x).1) (decomp w hlf Red x).2
   let fromPrim (N : Multiset α) : Multiset α :=
-    N.toFinset.val.bind fun y => (binSupp (N.count y)).val.map fun r => dbl^[r] y
+    N.toFinset.val.bind fun y => (N.count y).bitIndices.toFinset.val.map fun r => dbl^[r] y
   have htoPrim : ∀ M ∈ A, toPrim M ∈ B := by
     rintro M ⟨_, hPM, hsum⟩
     refine ⟨?_, ?_⟩
@@ -363,20 +259,12 @@ private theorem ncard_distinct_eq_irreducible
   have hfromPrim : ∀ N ∈ B, fromPrim N ∈ A := by
     rintro N ⟨hPN, hsum⟩
     refine ⟨?_, ?_, ?_⟩
-    · refine nodup_bind.mpr ⟨?_, ?_⟩
-      · intro y hy
-        have hny : ¬ Red y := (hPN y (mem_toFinset.mp hy)).2
-        refine (binSupp (N.count y)).nodup.map_on fun r₁ _ r₂ _ heq => ?_
+    · refine nodup_bind.mpr ⟨fun y hy => ?_, N.toFinset.nodup.pairwise fun y₁ hy₁ y₂ hy₂ hne => ?_⟩
+      · have hny : ¬ Red y := (hPN y (mem_toFinset.mp hy)).2
+        refine (N.count y).bitIndices.toFinset.nodup.map_on fun r₁ _ r₂ _ heq => ?_
         exact (iter_dbl_unique dbl Red hdbl_inj hdbl_red hny hny heq).1
-      · obtain ⟨l, hl⟩ := Quotient.exists_rep N.toFinset.val
-        have hnd_l : l.Nodup := by
-          have := N.toFinset.nodup
-          rwa [← hl] at this
-        refine ⟨l, hl.symm, hnd_l.imp_of_mem fun {y₁ y₂} hy₁ hy₂ hne => ?_⟩
-        have hy₁' : y₁ ∈ N := mem_toFinset.mp (show y₁ ∈ N.toFinset.val by rw [← hl]; exact hy₁)
-        have hy₂' : y₂ ∈ N := mem_toFinset.mp (show y₂ ∈ N.toFinset.val by rw [← hl]; exact hy₂)
-        have hny₁ : ¬ Red y₁ := (hPN y₁ hy₁').2
-        have hny₂ : ¬ Red y₂ := (hPN y₂ hy₂').2
+      · have hny₁ : ¬ Red y₁ := (hPN y₁ (mem_toFinset.mp hy₁)).2
+        have hny₂ : ¬ Red y₂ := (hPN y₂ (mem_toFinset.mp hy₂)).2
         refine disjoint_left.mpr fun {z} hz₁ hz₂ => ?_
         obtain ⟨r₁, _, rfl⟩ := mem_map.mp hz₁
         obtain ⟨r₂, _, heq⟩ := mem_map.mp hz₂
@@ -385,81 +273,39 @@ private theorem ncard_distinct_eq_irreducible
       obtain ⟨y, hy, hx'⟩ := mem_bind.mp hx
       obtain ⟨r, _, rfl⟩ := mem_map.mp hx'
       exact P_iter_dbl dbl P hP_dbl r (hPN y (mem_toFinset.mp hy)).1
-    · rw [← hsum]
+    · rw [← hsum, Finset.sum_multiset_map_count N w]
       simp only [fromPrim, Multiset.map_bind, sum_bind, map_map, Function.comp_apply]
-      have hinner :
-          (N.toFinset.val.map fun y =>
-            ((binSupp (N.count y)).val.map fun r => w (dbl^[r] y)).sum) =
-          N.toFinset.val.map fun y => N.count y * w y := by
-        refine map_congr rfl fun y _ => ?_
-        change ∑ r ∈ binSupp (N.count y), w (dbl^[r] y) = N.count y * w y
-        calc ∑ r ∈ binSupp (N.count y), w (dbl^[r] y)
-            = ∑ r ∈ binSupp (N.count y), 2 ^ r * w y :=
-              Finset.sum_congr rfl fun r _ => w_iter_dbl w dbl hw_dbl r y
-          _ = (∑ r ∈ binSupp (N.count y), 2 ^ r) * w y := (Finset.sum_mul ..).symm
-          _ = N.count y * w y := by rw [sum_two_pow_binSupp]
-      rw [hinner]
-      have hN : N = N.toFinset.val.bind fun y => replicate (N.count y) y :=
-        (bind_replicate_count N).symm
-      conv_rhs => rw [hN]
-      simp [Multiset.map_bind, sum_bind, map_replicate, sum_replicate, smul_eq_mul]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      change ∑ r ∈ (N.count y).bitIndices.toFinset, w (dbl^[r] y) = N.count y • w y
+      simp only [w_iter_dbl w dbl hw_dbl, ← Finset.sum_mul,
+        Finset.sum_toFinset_bitIndices_two_pow, smul_eq_mul]
   have hright : ∀ N ∈ B, toPrim (fromPrim N) = N := by
     rintro N ⟨hPN, _⟩
     dsimp only [toPrim, fromPrim]
     rw [Multiset.bind_assoc]
-    have hinner :
-        (N.toFinset.val.bind fun y =>
-          ((binSupp (N.count y)).val.map fun r => dbl^[r] y).bind fun x =>
-            replicate (2 ^ (decomp w hlf Red x).1) (decomp w hlf Red x).2) =
-        N.toFinset.val.bind fun y => replicate (N.count y) y := by
-      refine bind_congr fun y hy => ?_
-      have hPy := hPN y (mem_toFinset.mp hy)
-      rw [Multiset.bind_map]
-      have hrepl :
-          ((binSupp (N.count y)).val.bind fun r =>
-            replicate (2 ^ (decomp w hlf Red (dbl^[r] y)).1)
-              (decomp w hlf Red (dbl^[r] y)).2) =
-          (binSupp (N.count y)).val.bind fun r => replicate (2 ^ r) y := by
-        refine bind_congr fun r _ => ?_
-        rw [decomp_iter_dbl w dbl hlf P Red hw_pos hw_dbl hdbl_inj hdbl_red hP_dbl hP_hlf
-          hdbl_hlf r hPy.1 hPy.2]
-      rw [hrepl]
-      ext z
-      rw [count_bind, count_replicate]
-      by_cases hzy : z = y
-      · subst hzy
-        simp only [↓reduceIte, count_replicate_self]
-        exact sum_two_pow_binSupp (N.count z)
-      · simp only [Ne.symm hzy, ↓reduceIte]
-        have hzero : ((binSupp (N.count y)).val.map fun r => (replicate (2 ^ r) y).count z) =
-            (binSupp (N.count y)).val.map fun _ => 0 :=
-          map_congr rfl fun r _ => by simp [count_replicate, Ne.symm hzy]
-        rw [hzero, map_const', sum_replicate, smul_eq_mul, mul_zero]
-    rw [hinner, bind_replicate_count]
+    conv_rhs => rw [← toFinset_sum_count_nsmul_eq N]
+    refine bind_congr fun y hy => ?_
+    have hPy := hPN y (mem_toFinset.mp hy)
+    rw [Multiset.bind_map]
+    calc
+      _ = ∑ r ∈ (N.count y).bitIndices.toFinset, 2 ^ r • {y} :=
+        bind_congr fun r _ => by
+          rw [decomp_iter_dbl w dbl hlf P Red hw_pos hw_dbl hdbl_inj hdbl_red hP_dbl hP_hlf
+            hdbl_hlf r hPy.1 hPy.2, nsmul_singleton]
+      _ = N.count y • {y} := by
+        rw [Finset.sum_nsmul_assoc, Finset.sum_toFinset_bitIndices_two_pow]
   have hleft : ∀ M ∈ A, fromPrim (toPrim M) = M := by
     rintro M ⟨hnd, hPM, hsum⟩
     have hnd' : (fromPrim (toPrim M)).Nodup :=
       (hfromPrim (toPrim M) (htoPrim M ⟨hnd, hPM, hsum⟩)).1
     refine (Nodup.ext hnd' hnd).mpr fun x => ?_
-    have hcount : ∀ y, ¬ Red y →
-        (toPrim M).count y =
-          ∑ r ∈ (M.toFinset.filter fun z => (decomp w hlf Red z).2 = y).image
-            (fun z => (decomp w hlf Red z).1), 2 ^ r := by
-      intro y _
-      dsimp only [toPrim]
-      rw [count_bind]
-      have hMval : M = M.toFinset.val := by rw [toFinset_val, hnd.dedup]
-      conv_lhs => rw [hMval]
-      change ∑ z ∈ M.toFinset,
-          (replicate (2 ^ (decomp w hlf Red z).1) (decomp w hlf Red z).2).count y = _
-      have hterm :
-          ∑ z ∈ M.toFinset,
-            (replicate (2 ^ (decomp w hlf Red z).1) (decomp w hlf Red z).2).count y =
-          ∑ z ∈ M.toFinset.filter (fun z => (decomp w hlf Red z).2 = y),
-            2 ^ (decomp w hlf Red z).1 := by
-        rw [Finset.sum_filter]
-        refine Finset.sum_congr rfl fun z _ => count_replicate ..
-      rw [hterm, Finset.sum_image]
+    have hcount : ∀ y, (toPrim M).count y =
+        ∑ r ∈ (M.toFinset.filter fun z => (decomp w hlf Red z).2 = y).image
+          (fun z => (decomp w hlf Red z).1), 2 ^ r := by
+      intro y
+      rw [count_bind, Finset.sum_image, Finset.sum_filter]
+      · change _ = (M.toFinset.val.map _).sum
+        simp only [toFinset_val, hnd.dedup, count_replicate]
       intro z₁ hz₁ z₂ hz₂ heq
       dsimp only at heq
       have hz₁' := Finset.mem_filter.mp hz₁
@@ -473,9 +319,7 @@ private theorem ncard_distinct_eq_irreducible
     · intro hx
       obtain ⟨y, hy, hx'⟩ := mem_bind.mp hx
       obtain ⟨r, hr, rfl⟩ := mem_map.mp hx'
-      have hny : ¬ Red y :=
-        ((htoPrim M ⟨hnd, hPM, hsum⟩).1 y (mem_toFinset.mp hy)).2
-      rw [hcount y hny, binSupp_sum_two_pow] at hr
+      rw [hcount y, Finset.toFinset_bitIndices_sum_two_pow] at hr
       obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hr
       obtain ⟨hzM, hzy⟩ := Finset.mem_filter.mp hz
       have hspec := decomp_spec w dbl hlf P Red hw_pos hw_dbl hP_hlf hdbl_hlf z
@@ -489,53 +333,27 @@ private theorem ncard_distinct_eq_irreducible
       have hy : y ∈ (toPrim M).toFinset := by
         rw [mem_toFinset]
         exact mem_bind.mpr ⟨x, hxM, mem_replicate.mpr ⟨(Nat.two_pow_pos r).ne', rfl⟩⟩
-      have hr : r ∈ binSupp ((toPrim M).count y) := by
-        rw [hcount y hspec.2.1, binSupp_sum_two_pow]
+      have hr : r ∈ ((toPrim M).count y).bitIndices.toFinset := by
+        rw [hcount y, Finset.toFinset_bitIndices_sum_two_pow]
         exact Finset.mem_image.mpr ⟨x, Finset.mem_filter.mpr ⟨mem_toFinset.mpr hxM, rfl⟩, rfl⟩
       exact mem_bind.mpr ⟨y, hy, mem_map.mpr ⟨r, hr, hspec.2.2⟩⟩
-  let e : A ≃ B :=
-    { toFun := fun M => ⟨toPrim M.1, htoPrim M.1 M.2⟩
-      invFun := fun N => ⟨fromPrim N.1, hfromPrim N.1 N.2⟩
-      left_inv := fun M => Subtype.ext (hleft M.1 M.2)
-      right_inv := fun N => Subtype.ext (hright N.1 N.2) }
-  exact Nat.card_congr e
+  exact (Set.InvOn.bijOn ⟨hleft, hright⟩ htoPrim hfromPrim).ncard_eq
 
 end Abstract
 
 private lemma list_sum_map_two_mul (c : List ℕ) : (c.map (2 * ·)).sum = 2 * c.sum := by
-  induction c with
-  | nil => simp
-  | cons a t ih => simp [ih, mul_add]
-
-private lemma list_sum_even (c : List ℕ) (he : ∀ y ∈ c, Even y) : Even c.sum := by
-  induction c with
-  | nil => exact ⟨0, rfl⟩
-  | cons a t ih =>
-    exact (he a (List.mem_cons_self ..)).add
-      (ih fun y hy => he y (List.mem_cons_of_mem a hy))
-
-private lemma list_sum_map_div_two (c : List ℕ) (he : ∀ y ∈ c, Even y) :
-    (c.map (· / 2)).sum = c.sum / 2 := by
-  induction c with
-  | nil => simp
-  | cons a t ih =>
-    have ha : Even a := he a (List.mem_cons_self ..)
-    have ht : ∀ y ∈ t, Even y := fun y hy => he y (List.mem_cons_of_mem a hy)
-    obtain ⟨k, rfl⟩ := ha
-    obtain ⟨m, hm⟩ := list_sum_even t ht
-    simp only [List.map_cons, List.sum_cons, ih ht, hm]
-    omega
+  rw [List.sum_map_mul_left, List.map_id']
 
 private lemma list_map_two_mul_div_two (c : List ℕ) (he : ∀ y ∈ c, Even y) :
     (c.map (· / 2)).map (2 * ·) = c := by
-  induction c with
-  | nil => rfl
-  | cons a t ih =>
-    have ha : Even a := he a (List.mem_cons_self ..)
-    obtain ⟨k, rfl⟩ := ha
-    simp only [List.map_cons, ih (fun y hy => he y (List.mem_cons_of_mem _ hy))]
-    congr 1
-    omega
+  rw [List.map_map]
+  exact (List.map_congr_left fun y hy => Nat.two_mul_div_two_of_even (he y hy)).trans c.map_id
+
+private lemma list_sum_map_div_two (c : List ℕ) (he : ∀ y ∈ c, Even y) :
+    (c.map (· / 2)).sum = c.sum / 2 := by
+  have h := list_sum_map_two_mul (c.map (· / 2))
+  rw [list_map_two_mul_div_two c he] at h
+  omega
 
 private lemma list_map_two_mul_injective : Function.Injective (List.map (2 * ·) : List ℕ → _) :=
   List.map_injective_iff.mpr fun _ _ h => by omega
@@ -699,35 +517,23 @@ public theorem coloredPartitions_differentParts_eq_restrictedColors (n : ℕ) :
     refine map_congr rfl fun x hx => hflip_inv x (hM x hx).1 (hM x hx).2
   have hflip_sum : ∀ M : Multiset (ℕ × ℕ), ((M.map flip).map Prod.fst).sum = (M.map Prod.fst).sum :=
     fun M => by simp [map_map, flip]
+  have hflip_even : ∀ x : ℕ × ℕ, x.2 ≤ x.1 → Even x.1 → (Even (flip x).2 ↔ ¬ Even x.2) := by
+    rintro ⟨a, b⟩ hba ha
+    simp [flip, Nat.even_sub (Nat.le_succ_of_le hba), Nat.even_add_one, ha]
   have hAB : ∀ M ∈ A, M.map flip ∈ B := by
     rintro M ⟨hM, hsum⟩
-    refine ⟨fun y hy => ?_, by rw [hflip_sum, hsum]⟩
-    obtain ⟨⟨a, b⟩, hxM, rfl⟩ := mem_map.mp hy
-    obtain ⟨hb1, hba, hev⟩ := hM (a, b) hxM
-    refine ⟨by dsimp [flip]; omega, by dsimp [flip]; omega, fun ha => ?_⟩
-    have hnb : ¬ Even b := hev ha
-    obtain ⟨k, rfl⟩ := ha
-    rw [Nat.not_even_iff_odd] at hnb
-    obtain ⟨j, rfl⟩ := hnb
-    exact ⟨k - j, by dsimp [flip]; omega⟩
+    refine ⟨forall_mem_map_iff.mpr fun x hx => ?_, by rw [hflip_sum, hsum]⟩
+    obtain ⟨hb1, hba, hev⟩ := hM x hx
+    exact ⟨by dsimp [flip]; omega, by dsimp [flip]; omega,
+      fun ha => (hflip_even x hba ha).mpr (hev ha)⟩
   have hBA : ∀ M ∈ B, M.map flip ∈ A := by
     rintro M ⟨hM, hsum⟩
-    refine ⟨fun y hy => ?_, by rw [hflip_sum, hsum]⟩
-    obtain ⟨⟨a, b⟩, hxM, rfl⟩ := mem_map.mp hy
-    obtain ⟨hb1, hba, hev⟩ := hM (a, b) hxM
-    refine ⟨by dsimp [flip]; omega, by dsimp [flip]; omega, fun ha => ?_⟩
-    have hb : Even b := hev ha
-    obtain ⟨k, rfl⟩ := ha
-    obtain ⟨j, rfl⟩ := hb
-    rw [Nat.not_even_iff_odd]
-    exact ⟨k - j, by dsimp [flip]; omega⟩
-  let e : A ≃ B :=
-    { toFun := fun M => ⟨M.1.map flip, hAB M.1 M.2⟩
-      invFun := fun N => ⟨N.1.map flip, hBA N.1 N.2⟩
-      left_inv := fun M =>
-        Subtype.ext (hflip_map M.1 fun x hx => ⟨(M.2.1 x hx).1, (M.2.1 x hx).2.1⟩)
-      right_inv := fun N =>
-        Subtype.ext (hflip_map N.1 fun x hx => ⟨(N.2.1 x hx).1, (N.2.1 x hx).2.1⟩) }
-  exact Nat.card_congr e
+    refine ⟨forall_mem_map_iff.mpr fun x hx => ?_, by rw [hflip_sum, hsum]⟩
+    obtain ⟨hb1, hba, hev⟩ := hM x hx
+    exact ⟨by dsimp [flip]; omega, by dsimp [flip]; omega,
+      fun ha h => (hflip_even x hba ha).mp h (hev ha)⟩
+  exact (Set.InvOn.bijOn (f' := Multiset.map flip)
+    ⟨fun M hM => hflip_map M fun x hx => ⟨(hM.1 x hx).1, (hM.1 x hx).2.1⟩,
+      fun N hN => hflip_map N fun x hx => ⟨(hN.1 x hx).1, (hN.1 x hx).2.1⟩⟩ hAB hBA).ncard_eq
 
 end MetaMathlibExt
