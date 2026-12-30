@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionDefs
 public import CSLibExt.Complexity.NPComplete.TwoSubdivisionDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -30,7 +31,8 @@ import Mathlib.Tactic.Linarith
 Subdivide one edge at a time. The hereditary leaf criterion for forests lets us transfer
 feedback sets without constructing walks. In the drawing choose a fresh point on the edge:
 even an isolated vertex may occupy its midpoint. Apply the step twice to each edge of a
-well-formed output of the planar bipartite reduction.
+well-formed output of the planar bipartite reduction. The output is planar even on
+no-instances, so the same map also reduces SAT to the problem without the planarity test.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanar
@@ -442,8 +444,9 @@ private theorem singleton_yes : WellFormed (1, [], 1) ∧ FeedbackVertexSetFeasi
 
 private theorem correct (i : FeedbackVertexSetInstance)
     (good : FeedbackVertexSetBipartitePlanar.WellFormed i) (size : i.1 = 8 * i.2.2) :
-    FeedbackVertexSetBipartitePlanar.feedbackVertexSetBipartitePlanarDec (bitEncode i) =
-      feedbackVertexSetTwoSubdivisionPlanarDec (bitEncode (transform i)) := by
+    WellFormed (transform i) ∧
+      FeedbackVertexSetBipartitePlanar.feedbackVertexSetBipartitePlanarDec (bitEncode i) =
+        feedbackVertexSetTwoSubdivisionPlanarDec (bitEncode (transform i)) := by
   rw [Bool.eq_iff_iff]
   simp only [FeedbackVertexSetBipartitePlanar.feedbackVertexSetBipartitePlanarDec,
     feedbackVertexSetTwoSubdivisionPlanarDec, bitDecode_bitEncode, decide_eq_true_eq,
@@ -454,7 +457,7 @@ private theorem correct (i : FeedbackVertexSetInstance)
   · subst k
     have hn : n = 0 := by omega
     subst n
-    exact iff_of_true ⟨∅, by simp, fun x => Fin.elim0 x.val⟩ singleton_yes
+    exact ⟨singleton_yes.1, iff_of_true ⟨∅, by simp, fun x => Fin.elim0 x.val⟩ singleton_yes⟩
   · have h := subdivide_prefix n k es []
     rw [List.append_nil, List.append_nil] at h
     obtain ⟨formed, planar, eq⟩ := h good.1.1 good.2
@@ -462,7 +465,17 @@ private theorem correct (i : FeedbackVertexSetInstance)
     have wf : WellFormed (n + 2 * es.length, twoSubdivisionEdges n es, k) :=
       ⟨formed, Nat.pos_of_ne_zero hk, by dsimp; omega, ⟨n, es, good.1.1, ⟨SimpleGraph.Iso.refl⟩⟩,
         planar⟩
-    exact ((and_iff_right wf).trans eq).symm
+    exact ⟨wf, ((and_iff_right wf).trans eq).symm⟩
+
+private theorem exists_satDec_reduction_wellFormed :
+    ∃ f : List Bool → FeedbackVertexSetInstance, IsPolyTime f ∧ ∀ x,
+      WellFormed (f x) ∧
+        Cslib.CookLevin.satDec x = feedbackVertexSetTwoSubdivisionPlanarDec (bitEncode (f x)) := by
+  obtain ⟨f, hf, spec⟩ := FeedbackVertexSetBipartitePlanar.exists_satDec_reduction_wellFormed
+  refine ⟨transform ∘ f, hf.comp poly_transform, fun x => ?_⟩
+  obtain ⟨good, size, eq⟩ := spec x
+  obtain ⟨wf, h⟩ := correct (f x) good size
+  exact ⟨wf, eq.trans h⟩
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
@@ -474,11 +487,33 @@ planarity). -/
 public theorem satDec_polyManyOneRed_feedbackVertexSetTwoSubdivisionPlanar :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec feedbackVertexSetTwoSubdivisionPlanarDec := by
-  obtain ⟨f, hf, spec⟩ := FeedbackVertexSetBipartitePlanar.exists_satDec_reduction_wellFormed
-  refine ⟨fun x => bitEncode (transform (f x)),
-    (hf.comp poly_transform).comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, ?_⟩
-  intro x
-  obtain ⟨good, size, eq⟩ := spec x
-  exact eq.trans (correct (f x) good size)
+  obtain ⟨f, hf, spec⟩ := exists_satDec_reduction_wellFormed
+  exact ⟨fun x => bitEncode (f x),
+    hf.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun x => (spec x).2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanar
+
+namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision
+
+open FeedbackVertexSetTwoSubdivisionPlanar BitstringEncoding
+
+/-- **SAT reduces to FEEDBACK VERTEX SET on 2-subdivision graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7], comment; ISGCI (`gc_472`,
+note 1648). -/
+public theorem satDec_polyManyOneRed_feedbackVertexSetTwoSubdivision :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackVertexSetTwoSubdivisionDec := by
+  classical
+  obtain ⟨f, hf, spec⟩ := exists_satDec_reduction_wellFormed
+  refine ⟨fun x => bitEncode (f x),
+    hf.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, fun x => ?_⟩
+  obtain ⟨wf, eq⟩ := spec x
+  rw [eq, Bool.eq_iff_iff]
+  simp only [feedbackVertexSetTwoSubdivisionPlanarDec, feedbackVertexSetTwoSubdivisionDec,
+    bitDecode_bitEncode]
+  rw [decide_eq_true_eq, decide_eq_true_eq]
+  simp only [FeedbackVertexSetTwoSubdivisionPlanar.WellFormed, WellFormed, and_iff_left wf.2.2.2.2]
+
+end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision

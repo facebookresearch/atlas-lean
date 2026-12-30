@@ -8,9 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision
 import all CSLibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanarHardness
+import CSLibExt.Computability.Complexity.Basic
+import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
-/-! # Tests for the planar 2-subdivision feedback vertex set reduction -/
+/-! # Tests for the 2-subdivision feedback vertex set reductions -/
 
 open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanar
 open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet (FeedbackVertexSetInstance)
@@ -35,3 +38,9 @@ example : feedbackVertexSetTwoSubdivisionPlanarDec
 example : feedbackVertexSetTwoSubdivisionPlanarDec (bitEncode (transform (0, [], 0))) = true := by
   simp only [feedbackVertexSetTwoSubdivisionPlanarDec, bitDecode_bitEncode, decide_eq_true_eq]
   exact singleton_yes
+
+open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivision in
+example : Cslib.Complexity.NPComplete feedbackVertexSetTwoSubdivisionDec :=
+  .mk feedbackVertexSetTwoSubdivision_mem_NP
+    (.of_polyManyOneRed Cslib.Complexity.CookLevin.Hardness.satDec_npHard
+      satDec_polyManyOneRed_feedbackVertexSetTwoSubdivision)
