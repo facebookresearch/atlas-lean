@@ -131,12 +131,9 @@ lemma abtp_hasDerivAt_characteristic
 private lemma abtp_le_of_forall_pos_add (a J m dh : Real)
     (h : forall epsilon : Real, 0 < epsilon -> a <= J * ((m + epsilon) * dh)) :
     a <= J * (m * dh) := by
-  have hlim : Tendsto (fun epsilon : Real => J * ((m + epsilon) * dh))
-      (𝓝[>] 0) (𝓝 (J * (m * dh))) := by
-    have hcont : Continuous (fun epsilon : Real => J * ((m + epsilon) * dh)) := by
-      fun_prop
-    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
-  exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall h)
+  have hcont : Continuous fun epsilon : Real => J * ((m + epsilon) * dh) := by fun_prop
+  simpa using ge_of_tendsto ((hcont.tendsto 0).mono_left nhdsWithin_le_nhds)
+    (eventually_nhdsWithin_of_forall (s := Ioi 0) h)
 
 /-- Suppose each `f n` has derivative `db n t - c * dh n t` at every `t`, and that for
 `t ∈ Icc 0 d` we have `db n t ≤ J * (C n t * dh n t)`, `0 ≤ dh n t`, `J * C n t ≤ c` and
@@ -431,26 +428,19 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
           (fun n s hs => mul_le_mul_of_nonneg_left (hbound n s hs) hJ)
           (fun s hs => hconv (beta + s) (h + c * (t - s)) (hphysical s hs).1 (hphysical s hs).2)
       simpa [g] using hganti (left_mem_Icc.mpr ht.1) (right_mem_Icc.mpr ht.1) ht.1
-    have hquot : forall t, t ∈ Ioc (0 : Real) d ->
-        (M (beta + t) h - M beta h) / t <=
-          (M beta (h + c * t) - M beta h) / t := by
-      intro t ht
-      exact (div_le_div_iff_of_pos_right ht.1).2
-        (sub_le_sub_right (hendpoint t ⟨ht.1.le, ht.2⟩) _)
     have hevent : ∀ᶠ t in nhdsWithin 0 (Ioi 0),
         (M (beta + t) h - M beta h) / t <=
           (M beta (h + c * t) - M beta h) / t := by
-      filter_upwards [self_mem_nhdsWithin,
-        mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds hd)] with t ht0 htd
-      exact hquot t ⟨ht0, htd⟩
+      filter_upwards [Ioc_mem_nhdsGT hd] with t ht
+      exact (div_le_div_iff_of_pos_right ht.1).2
+        (sub_le_sub_right (hendpoint t ⟨ht.1.le, ht.2⟩) _)
     have hbT : Tendsto
         (fun t => (M (beta + t) h - M beta h) / t)
         (nhdsWithin 0 (Ioi 0)) (nhds (deriv (fun b => M b h) beta)) := by
       simpa [div_eq_inv_mul, mul_comm] using
         hbetaLimit.hasDerivAt.tendsto_slope_zero_right
-    have hinner : HasDerivAt (fun t : Real => h + c * t) c 0 := by
-      convert (hasDerivAt_const (x := (0 : Real)) h).add
-        ((hasDerivAt_id (0 : Real)).const_mul c) using 1 <;> first | rfl | ring
+    have hinner : HasDerivAt (fun t : Real => h + c * t) c 0 :=
+      (hasDerivAt_const_mul c).const_add h
     have hcomp : HasDerivAt (fun t => M beta (h + c * t))
         (c * deriv (fun y => M beta y) h) 0 := by
       have hder := hfieldLimit.hasDerivAt.comp_of_eq 0 hinner (by ring)

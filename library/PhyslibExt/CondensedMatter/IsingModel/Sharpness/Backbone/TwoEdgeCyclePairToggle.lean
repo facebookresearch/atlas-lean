@@ -323,38 +323,10 @@ lemma profile_compl_odd_iff
   rw [profileFlux_compl]
   have hle := profileFlux_le domain.graph superposition T g
   rw [Nat.odd_sub hle]
-  rcases edge_cases g with rfl | rfl | rfl | rfl | rfl
-  · simp only [superposition_head, true_or, ite_true]
-    have hone : Odd (1 : Nat) := by decide
-    constructor
-    · intro h
-      exact Nat.not_odd_iff_even.mpr (h.mp hone)
-    · intro hn
-      exact ⟨fun _ => Nat.not_odd_iff_even.mp hn, fun _ => hone⟩
-  · simp only [superposition_suffix, or_true, ite_true]
-    have hone : Odd (1 : Nat) := by decide
-    constructor
-    · intro h
-      exact Nat.not_odd_iff_even.mpr (h.mp hone)
-    · intro hn
-      exact ⟨fun _ => Nat.not_odd_iff_even.mp hn, fun _ => hone⟩
-  all_goals
-    simp only [superposition_cycle₀, superposition_cycle₁,
-      superposition_cycle₂, headEdge_ne_cycleEdge₀,
-      suffixEdge_ne_cycleEdge₀, headEdge_ne_cycleEdge₁,
-      suffixEdge_ne_cycleEdge₁, headEdge_ne_cycleEdge₂,
-      suffixEdge_ne_cycleEdge₂, false_or, ite_false]
-    have htwo : ¬ Odd (2 : Nat) := by decide
-    constructor
-    · intro h
-      have hn : ¬ Even (profileFlux domain.graph superposition T _) :=
-        fun he => htwo (h.mpr he)
-      exact Nat.not_even_iff_odd.mp hn
-    · intro ho
-      constructor
-      · exact fun h => (htwo h).elim
-      · exact fun he =>
-          ((Nat.not_even_iff_odd.mpr ho) he).elim
+  rcases edge_cases g with rfl | rfl | rfl | rfl | rfl <;>
+    simp [Nat.odd_iff, Nat.even_iff, headEdge_ne_cycleEdge₀, suffixEdge_ne_cycleEdge₀,
+      headEdge_ne_cycleEdge₁, suffixEdge_ne_cycleEdge₁, headEdge_ne_cycleEdge₂,
+      suffixEdge_ne_cycleEdge₂]
 
 private lemma fluxBitConfig_eq_iff_of_parity_flip
     {p q p' q' : domain.graph.edgeFinset → Nat}

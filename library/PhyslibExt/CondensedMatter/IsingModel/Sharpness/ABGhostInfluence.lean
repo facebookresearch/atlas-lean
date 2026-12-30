@@ -237,29 +237,6 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 /-! ## C. Ghost edges and the field derivative -/
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-private lemma abgi_conn_ghost_of_conn_x_open (o x : V)
-    (omega : ConfigSpace (Sym2 (Option V)))
-    (hox : omega ∈ connEvent (withGhost G) Set.univ (some o) {some x})
-    (hxg : omega s(some x, none) = true) :
-    omega ∈ connEvent (withGhost G) Set.univ (some o) {none} := by
-  obtain ⟨ho, z, hzU, hz, hconn⟩ := hox
-  simp only [Set.mem_singleton_iff] at hz
-  subst z
-  have hadj : ((openSub (withGhost G) omega).induce Set.univ).Adj
-      ⟨some x, Set.mem_univ _⟩ ⟨none, Set.mem_univ _⟩ :=
-    ⟨withGhost_adj_some_ghost G x, hxg⟩
-  exact ⟨ho, none, Set.mem_univ _, Set.mem_singleton _, hconn.trans hadj.reachable⟩
-
-omit [Fintype V] [DecidableRel G.Adj] in
-lemma abgi_closedPivotal_ghost_eq (o x : V) :
-    abgiClosedPivotal s(some x, none)
-        (connEvent (withGhost G) Set.univ (some o) {none}) =
-      connEvent (withGhost G) Set.univ (some o) {some x} ∩
-        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ := by
-  exact abgi_closedPivotal_conn_eq_of_open (Set.mem_singleton _)
-    (abgi_conn_ghost_of_conn_x_open G o x)
-
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private lemma abgi_conn_target_of_conn_x_open (o x : V)
     (T : Set (Option V)) (hghost : none ∈ T)
     (omega : ConfigSpace (Sym2 (Option V)))
@@ -273,6 +250,15 @@ private lemma abgi_conn_target_of_conn_x_open (o x : V)
       ⟨some x, Set.mem_univ _⟩ ⟨none, Set.mem_univ _⟩ :=
     ⟨withGhost_adj_some_ghost G x, hxg⟩
   exact ⟨ho, none, Set.mem_univ _, hghost, hconn.trans hadj.reachable⟩
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma abgi_closedPivotal_ghost_eq (o x : V) :
+    abgiClosedPivotal s(some x, none)
+        (connEvent (withGhost G) Set.univ (some o) {none}) =
+      connEvent (withGhost G) Set.univ (some o) {some x} ∩
+        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ := by
+  exact abgi_closedPivotal_conn_eq_of_open (Set.mem_singleton _)
+    (abgi_conn_target_of_conn_x_open G o x _ (Set.mem_singleton _))
 
 omit [Fintype V] [DecidableRel G.Adj] in
 lemma abgi_closedPivotal_ghost_eq_target (o x : V)
@@ -324,10 +310,7 @@ omit [Fintype V] [DecidableEq V] in
 private lemma abgi_ghostEdge_injective :
     Function.Injective (fun x : V => s(some x, none)) := by
   intro x y hxy
-  rw [Sym2.eq_iff] at hxy
-  rcases hxy with hxy | hxy
-  · exact Option.some.inj hxy.1
-  · simp at hxy
+  simpa using hxy
 
 omit [DecidableRel G.Adj] in
 lemma abgi_deriv_field_eq_sum_restricted (p : Sym2 (Option V) → ℝ)
