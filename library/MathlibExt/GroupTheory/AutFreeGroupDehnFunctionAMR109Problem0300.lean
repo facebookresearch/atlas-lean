@@ -220,15 +220,9 @@ private lemma Ar.exists_of_mem {R : Set P} {w : P} (h : w ∈ Subgroup.normalClo
 
 private lemma Ar.exists_uniform {R T : Set P} (hT : T.Finite)
     (h : ∀ t ∈ T, t ∈ Subgroup.normalClosure R) : ∃ A, ∀ t ∈ T, Ar R t A := by
-  induction T, hT using Set.Finite.induction_on with
-  | empty => exact ⟨0, by simp⟩
-  | @insert a s _ _ ih =>
-    obtain ⟨A, hA⟩ := ih fun t ht => h t (Set.mem_insert_of_mem _ ht)
-    obtain ⟨B, hB⟩ := Ar.exists_of_mem (h a (Set.mem_insert _ _))
-    refine ⟨A + B, fun t ht => ?_⟩
-    rcases Set.mem_insert_iff.1 ht with rfl | ht
-    · exact hB.mono (by omega)
-    · exact (hA t ht).mono (by omega)
+  choose! N hN using fun t ht => Ar.exists_of_mem (h t ht)
+  obtain ⟨A, hA⟩ := (hT.image N).bddAbove
+  exact ⟨A, fun t ht => (hN t ht).mono (hA ⟨t, ht, rfl⟩)⟩
 
 /-- `v` and `w` differ by a product of at most `N` conjugates of relators. -/
 private def Eqv (R : Set P) (v w : P) (N : ℕ) : Prop := Ar R (v * w⁻¹) N
@@ -514,9 +508,6 @@ private def mrg (r : Setoid A) (a b : A) : Setoid A where
         · exact Or.inl (r.trans h (r.symm k'))
         · exact Or.inr (Or.inr ⟨h, k'⟩) }
 
-private lemma mrg_iff {r : Setoid A} {a b x y : A} :
-    mrg r a b x y ↔ r x y ∨ (r x a ∧ r y b) ∨ (r x b ∧ r y a) := Iff.rfl
-
 private lemma le_mrg (r : Setoid A) (a b : A) : r ≤ mrg r a b := fun _ _ h => Or.inl h
 
 private lemma mrg_rel (r : Setoid A) (a b : A) : mrg r a b a b :=
@@ -707,77 +698,11 @@ private lemma Gd.fs {n : ℕ} {R R1 : Setoid Γ.E} (hR : Gd Γ n R) (h : Fs Γ R
 
 variable (Γ)
 
-/-- A chain of `M` folds from `R` to `R'` through states with property `P`. -/
-private inductive Chn (P : Setoid Γ.E → Prop) : Setoid Γ.E → Setoid Γ.E → ℕ → Prop
-  | nil {R : Setoid Γ.E} : P R → Chn P R R 0
-  | cons {R R1 R' : Setoid Γ.E} {M : ℕ} : P R → Fs Γ R R1 → Chn P R1 R' M → Chn P R R' (M + 1)
-
 /-- No fold inside the constraint `D` is left. -/
 private def Fold (D R : Setoid Γ.E) : Prop :=
   ∀ e e', D e e' → (vs Γ R (Γ.src e) (Γ.src e') ∨ vs Γ R (Γ.tgt e) (Γ.tgt e')) → R e e'
 
 variable {Γ}
-
-private lemma Chn.imp {P Q : Setoid Γ.E → Prop} (h : ∀ R, P R → Q R) {R R' : Setoid Γ.E} {M : ℕ}
-    (c : Chn Γ P R R' M) : Chn Γ Q R R' M := by
-  induction c with
-  | nil hR => exact .nil (h _ hR)
-  | cons hR hf _ ih => exact .cons (h _ hR) hf ih
-
-private lemma Chn.trans {P : Setoid Γ.E → Prop} {R R' R'' : Setoid Γ.E} {M M' : ℕ}
-    (c : Chn Γ P R R' M) (c' : Chn Γ P R' R'' M') : Chn Γ P R R'' (M + M') := by
-  induction c with
-  | nil hR => simpa using c'
-  | @cons R R1 R' M hR hf _ ih =>
-    have := Chn.cons hR hf (ih c')
-    rwa [show M + 1 + M' = M + M' + 1 by omega]
-
-private lemma Chn.last {P : Setoid Γ.E → Prop} {R R' : Setoid Γ.E} {M : ℕ}
-    (c : Chn Γ P R R' M) : P R' := by
-  induction c with
-  | nil hR => exact hR
-  | cons _ _ _ ih => exact ih
-
-private lemma Chn.fn {P : Setoid Γ.E → Prop} {R R' : Setoid Γ.E} {M : ℕ} (c : Chn Γ P R R' M) :
-    ∃ Q : ℕ → Setoid Γ.E, Q 0 = R ∧ Q M = R' ∧ (∀ j ≤ M, P (Q j)) ∧
-      ∀ j < M, Fs Γ (Q j) (Q (j + 1)) := by
-  induction c with
-  | @nil R hR => exact ⟨fun _ => R, rfl, rfl, fun _ _ => hR, fun j hj => absurd hj (by omega)⟩
-  | @cons R R1 R' M hR hf _ ih =>
-    obtain ⟨Q, h0, hM, hP, hs⟩ := ih
-    refine ⟨fun j => Nat.casesOn j R Q, rfl, hM, ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact hR
-      · exact hP j (by omega)
-    · rintro (_ | j) hj
-      · change Fs Γ R (Q 0)
-        rwa [h0]
-      · exact hs j (by omega)
-
-private lemma exists_fold {D : Setoid Γ.E} (hD : D ≤ Setoid.ker Γ.lab) :
-    ∀ (k : ℕ) (R : Setoid Γ.E), nc R ≤ k → R ≤ D →
-      ∃ R' M, Chn Γ (fun S => R ≤ S ∧ S ≤ D) R R' M ∧ Fold Γ D R' ∧ M + nc R' ≤ nc R := by
-  have := Γ.finE
-  intro k
-  induction k with
-  | zero =>
-    intro R hk hR
-    by_cases h : Fold Γ D R
-    · exact ⟨R, 0, .nil ⟨le_rfl, hR⟩, h, by omega⟩
-    · simp only [Fold, not_forall] at h
-      obtain ⟨e, e', -, -, h3⟩ := h
-      have := nc_mrg_lt h3
-      omega
-  | succ k ih =>
-    intro R hk hR
-    by_cases h : Fold Γ D R
-    · exact ⟨R, 0, .nil ⟨le_rfl, hR⟩, h, by omega⟩
-    · simp only [Fold, not_forall] at h
-      obtain ⟨e, e', h1, h2, h3⟩ := h
-      have h4 := nc_mrg_lt h3
-      obtain ⟨R', M, hc, hf, hM⟩ := ih (mrg R e e') (by omega) (mrg_le hR h1)
-      exact ⟨R', M + 1, .cons ⟨le_rfl, hR⟩ ⟨e, e', hD h1, h2, rfl⟩
-        (hc.imp fun S hS => ⟨(le_mrg _ _ _).trans hS.1, hS.2⟩), hf, by omega⟩
 
 /-! ### Paths -/
 
@@ -1031,18 +956,39 @@ private lemma exists_PT {R : Setoid Γ.E} {o : Γ.V} (hlab : R ≤ Setoid.ker Γ
           · rw [List.mem_singleton.1 hd1]
             exact Finset.mem_insert_self _ _
 
-private lemma ct_mrg (R : Setoid Γ.E) (a b e : Γ.E) (ℓ : List (Γ.E × Bool)) :
-    ct (mrg R a b) e ℓ ≤ ct R e ℓ + (ct R a ℓ + ct R b ℓ) := by
+private lemma ct_mrg_eq {R : Setoid Γ.E} {a b e : Γ.E} (h1 : ¬ R e a) (h2 : ¬ R e b)
+    (ℓ : List (Γ.E × Bool)) : ct (mrg R a b) e ℓ = ct R e ℓ := by
+  classical
+  refine List.countP_congr fun d _ => ?_
+  simp only [decide_eq_true_eq]
+  refine ⟨?_, fun h => Or.inl h⟩
+  rintro (h | ⟨-, h⟩ | ⟨-, h⟩)
+  exacts [h, absurd h h2, absurd h h1]
+
+private lemma ct_mrg_le (R : Setoid Γ.E) (a b e : Γ.E) (h : R e a ∨ R e b) (ℓ : List (Γ.E × Bool)) :
+    ct (mrg R a b) e ℓ ≤ ct R a ℓ + ct R b ℓ := by
   classical
   simp only [ct]
   induction ℓ with
   | nil => simp
   | cons d ℓ ih =>
     simp only [List.countP_cons, decide_eq_true_eq]
-    by_cases h : mrg R a b d.1 e
-    · rcases h with h1 | ⟨h1, -⟩ | ⟨h1, -⟩ <;> simp only [h1, ite_true] <;> split_ifs <;> omega
-    · simp only [h, ite_false]
+    by_cases hd : mrg R a b d.1 e
+    · have h3 : R d.1 a ∨ R d.1 b := by
+        rcases hd with h1 | ⟨h1, -⟩ | ⟨h1, -⟩
+        · exact h.imp (fun h => R.trans h1 h) fun h => R.trans h1 h
+        · exact Or.inl h1
+        · exact Or.inr h1
+      rcases h3 with h3 | h3 <;> simp only [hd, h3, ite_true] <;> split_ifs <;> omega
+    · simp only [hd, ite_false]
       omega
+
+private lemma ct_mrg (R : Setoid Γ.E) (a b e : Γ.E) (ℓ : List (Γ.E × Bool)) :
+    ct (mrg R a b) e ℓ ≤ ct R e ℓ + (ct R a ℓ + ct R b ℓ) := by
+  by_cases h : R e a ∨ R e b
+  · exact (ct_mrg_le R a b e h ℓ).trans (Nat.le_add_left _ _)
+  · rw [ct_mrg_eq (not_or.mp h).1 (not_or.mp h).2]
+    exact Nat.le_add_right _ _
 
 variable [DecidableEq X]
 
@@ -1440,11 +1386,7 @@ private lemma bl_val (l : List (MulAut (FreeGroup X))) : ∀ (Γ : LG X) (e : Γ
 
 private lemma mem_invRev {A : Type*} {d : A × Bool} {ℓ : List (A × Bool)} :
     d ∈ invRev ℓ ↔ (d.1, !d.2) ∈ ℓ := by
-  simp only [invRev, List.mem_reverse, List.mem_map]
-  constructor
-  · rintro ⟨d', h, rfl⟩
-    simpa using h
-  · exact fun h => ⟨_, h, by simp⟩
+  rcases d with ⟨a, _ | _⟩ <;> simp [invRev]
 
 private lemma mem_bld {A B : Type*} {f : A → List (B × Bool)} {d : A × Bool} {d' : B × Bool}
     (h : d' ∈ bld f d) : ∃ b, (d'.1, b) ∈ f d.1 := by
@@ -1480,33 +1422,16 @@ private lemma cc_bld {A B : Type*} (c : B → List ℕ) (z : List ℕ) (f : A �
   · rfl
 
 private lemma cc_flatMap {A B : Type*} (c : B → List ℕ) (z : List ℕ) (f : A → List (B × Bool))
-    (ℓ : List A) : cc c z (ℓ.flatMap f) = (ℓ.map fun a => cc c z (f a)).sum := by
-  induction ℓ with
-  | nil => rfl
-  | cons a ℓ ih =>
-    rw [List.flatMap_cons, List.map_cons, List.sum_cons, ← ih, cc, List.countP_append]
-    rfl
+    (ℓ : List A) : cc c z (ℓ.flatMap f) = (ℓ.map fun a => cc c z (f a)).sum :=
+  List.countP_flatMap
 
 private lemma sum_map_le_one {A : Type*} (f : A → ℕ) (a : A) (h1 : f a ≤ 1)
     (h2 : ∀ b, b ≠ a → f b = 0) :
     ∀ ℓ : List A, ℓ.Nodup → (ℓ.map f).sum ≤ 1 := by
-  intro ℓ
-  induction ℓ with
-  | nil => simp
-  | cons b ℓ ih =>
-    intro h
-    rw [List.nodup_cons] at h
-    rw [List.map_cons, List.sum_cons]
-    by_cases hb : b = a
-    · subst hb
-      have : (ℓ.map f).sum = 0 := by
-        rw [List.sum_eq_zero_iff]
-        intro x hx
-        obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
-        exact h2 y fun h' => h.1 (h' ▸ hy)
-      omega
-    · rw [h2 b hb, zero_add]
-      exact ih h.2
+  classical
+  intro ℓ h
+  rw [List.sum_map_eq_nsmul_single a f fun b hb _ => h2 b hb]
+  exact Nat.mul_le_mul (List.nodup_iff_count_le_one.1 h a) h1
 
 private lemma cc_cons_eq {B : Type*} (r : B → ℕ) (c : B → List ℕ) (k : ℕ) (z : List ℕ)
     (ℓ : List (B × Bool)) (h : ∀ d ∈ ℓ, r d.1 = k) (k0 : ℕ) :
@@ -1717,20 +1642,10 @@ private lemma same_end {D R : Setoid Γ.E} (hF : Fold Γ D R) {ℓ ℓ' : List (
 private lemma forall₂_of_map {A C : Type*} {f : A → C} {p q : A → Prop} : ∀ {ℓ ℓ' : List A},
     ℓ.map f = ℓ'.map f → (∀ d ∈ ℓ, p d) → (∀ d ∈ ℓ', q d) →
       List.Forall₂ (fun d d' => f d = f d' ∧ p d ∧ q d') ℓ ℓ' := by
-  intro ℓ
-  induction ℓ with
-  | nil =>
-    intro ℓ' h _ _
-    rw [List.map_nil, eq_comm, List.map_eq_nil_iff] at h
-    subst h
-    exact .nil
-  | cons d ℓ ih =>
-    rintro (_ | ⟨d', ℓ'⟩) h hp hq
-    · simp at h
-    · simp only [List.map_cons, List.cons.injEq] at h
-      exact .cons ⟨h.1, hp d List.mem_cons_self, hq d' List.mem_cons_self⟩
-        (ih h.2 (fun x hx => hp x (List.mem_cons_of_mem _ hx))
-          fun x hx => hq x (List.mem_cons_of_mem _ hx))
+  intro ℓ ℓ' h hp hq
+  refine List.forall₂_iff_get.2 ⟨by simpa using congrArg List.length h, fun i hi hi' => ?_⟩
+  exact ⟨by simpa [hi, hi'] using congrArg (·[i]?) h,
+    hp _ (List.get_mem _ _), hq _ (List.get_mem _ _)⟩
 
 variable [DecidableEq X]
 
@@ -1908,6 +1823,20 @@ private lemma pch_map {B : Type*} {r : A → A → Prop} {r' : B → B → Prop}
   | nil => trivial
   | cons b L ih => exact ⟨hf _ _ h.1, ih h.2⟩
 
+/-- Suppose that `p a` and `r a b` imply `p b`. Along a chain for `r` that starts at a state with
+`p`, every state has `p`, so every step also starts at a state with `p`. -/
+private lemma pch_inv {r : A → A → Prop} {p : A → Prop} (hp : ∀ a b, p a → r a b → p b)
+    {L : List A} : ∀ {a : A}, p a → pch r a L →
+      pch (fun a b => p a ∧ r a b) a L ∧ ∀ b ∈ a :: L, p b := by
+  induction L with
+  | nil => exact fun h _ => ⟨trivial, by simpa using h⟩
+  | cons b L ih =>
+    intro a h h'
+    obtain ⟨h1, h2⟩ := ih (hp _ _ h h'.1) h'.2
+    refine ⟨⟨⟨h, h'.1⟩, h1⟩, fun c hc => ?_⟩
+    rcases List.mem_cons.1 hc with rfl | hc
+    exacts [h, h2 c hc]
+
 private lemma lst_mem (a : A) (L : List A) : lst a L ∈ a :: L := by
   induction L generalizing a with
   | nil => simp [lst]
@@ -2029,33 +1958,6 @@ private lemma ct_congr {R : Setoid Γ.E} {e e' : Γ.E} (h : R e e') (ℓ : List 
   refine List.countP_congr fun d _ => ?_
   simp only [decide_eq_true_eq]
   exact ⟨fun k => R.trans k h, fun k => R.trans k (R.symm h)⟩
-
-private lemma ct_mrg_eq {R : Setoid Γ.E} {a b e : Γ.E} (h1 : ¬ R e a) (h2 : ¬ R e b)
-    (ℓ : List (Γ.E × Bool)) : ct (mrg R a b) e ℓ = ct R e ℓ := by
-  classical
-  refine List.countP_congr fun d _ => ?_
-  simp only [decide_eq_true_eq]
-  refine ⟨?_, fun h => Or.inl h⟩
-  rintro (h | ⟨-, h⟩ | ⟨-, h⟩)
-  exacts [h, absurd h h2, absurd h h1]
-
-private lemma ct_mrg_le (R : Setoid Γ.E) (a b e : Γ.E) (h : R e a ∨ R e b) (ℓ : List (Γ.E × Bool)) :
-    ct (mrg R a b) e ℓ ≤ ct R a ℓ + ct R b ℓ := by
-  classical
-  simp only [ct]
-  induction ℓ with
-  | nil => simp
-  | cons d ℓ ih =>
-    simp only [List.countP_cons, decide_eq_true_eq]
-    by_cases hd : mrg R a b d.1 e
-    · have h3 : R d.1 a ∨ R d.1 b := by
-        rcases hd with h1 | ⟨h1, -⟩ | ⟨h1, -⟩
-        · exact h.imp (fun h => R.trans h1 h) fun h => R.trans h1 h
-        · exact Or.inl h1
-        · exact Or.inr h1
-      rcases h3 with h3 | h3 <;> simp only [hd, h3, ite_true] <;> split_ifs <;> omega
-    · simp only [hd, ite_false]
-      omega
 
 variable [Fintype X]
 
@@ -2237,15 +2139,25 @@ section Shad
 
 variable {X : Type} {Γ : LG X}
 
-private lemma Chn.list {P : Setoid Γ.E → Prop} {R R' : Setoid Γ.E} {M : ℕ} (c : Chn Γ P R R' M) :
-    ∃ L, pch (Fs Γ) R L ∧ lst R L = R' ∧ L.length = M ∧ ∀ S ∈ R :: L, P S := by
-  induction c with
-  | @nil R hR => exact ⟨[], trivial, rfl, rfl, by simpa using hR⟩
-  | @cons R R1 R' M hR hf _ ih =>
-    obtain ⟨L, h1, h2, h3, h4⟩ := ih
-    refine ⟨R1 :: L, ⟨hf, h1⟩, h2, by simp [h3], fun S hS => ?_⟩
-    rcases List.mem_cons.1 hS with rfl | hS
-    exacts [hR, h4 S hS]
+private lemma exists_fold {D : Setoid Γ.E} (hD : D ≤ Setoid.ker Γ.lab) :
+    ∀ (k : ℕ) (R : Setoid Γ.E), nc R ≤ k → R ≤ D →
+      ∃ R' L, pch (Fs Γ) R L ∧ lst R L = R' ∧ (∀ S ∈ R :: L, R ≤ S ∧ S ≤ D) ∧ Fold Γ D R' ∧
+        L.length + nc R' ≤ nc R := by
+  have := Γ.finE
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro R hk hR
+    by_cases h : Fold Γ D R
+    · exact ⟨R, [], trivial, rfl, by simpa using hR, h, (Nat.zero_add _).le⟩
+    · simp only [Fold, not_forall] at h
+      obtain ⟨e, e', h1, h2, h3⟩ := h
+      have h4 := nc_mrg_lt h3
+      obtain ⟨R', L, k1, k2, k3, k4, k5⟩ := ih _ (by omega) (mrg R e e') le_rfl (mrg_le hR h1)
+      refine ⟨R', mrg R e e' :: L, ⟨⟨e, e', hD h1, h2, rfl⟩, k1⟩, k2, fun S hS => ?_, k4,
+        by rw [List.length_cons]; omega⟩
+      rcases List.mem_cons.1 hS with rfl | hS
+      exacts [⟨le_rfl, hR⟩, ⟨(le_mrg _ _ _).trans (k3 S hS).1, (k3 S hS).2⟩]
 
 /-- Good states: Euler characteristic, labels, and paths of any value from the base point. -/
 private def Gds (Γ : LG X) (o : Γ.V) (n : ℕ) (S : Setoid Γ.E) : Prop :=
@@ -2255,14 +2167,10 @@ private lemma Gds.fs {o : Γ.V} {n : ℕ} {S S' : Setoid Γ.E} (h : Gds Γ o n S
     Gds Γ o n S' :=
   ⟨h.1.fs hf, fun a w => (h.2 a w).imp fun _ h => ⟨h.1.mono (vs_mono hf.le), h.2⟩⟩
 
-private lemma Gds.pch {o : Γ.V} {n : ℕ} {L : List (Setoid Γ.E)} : ∀ {S : Setoid Γ.E}, Gds Γ o n S →
-    pch (Fs Γ) S L → ∀ S' ∈ S :: L, Gds Γ o n S' := by
-  induction L with
-  | nil => intro S h _ S' hS'; rwa [List.mem_singleton.1 hS']
-  | cons b L ih =>
-    intro S h hp S' hS'
-    rcases List.mem_cons.1 hS' with rfl | hS'
-    exacts [h, ih (h.fs hp.1) hp.2 S' hS']
+private lemma Gds.pch {o : Γ.V} {n : ℕ} {L : List (Setoid Γ.E)} {S : Setoid Γ.E}
+    (h : Gds Γ o n S) (hp : pch (Fs Γ) S L) :
+    pch (fun S S' => Gds Γ o n S ∧ Fs Γ S S') S L ∧ ∀ S' ∈ S :: L, Gds Γ o n S' :=
+  pch_inv (p := Gds Γ o n) (fun _ _ => Gds.fs) h hp
 
 variable [DecidableEq X]
 
@@ -2275,6 +2183,24 @@ private lemma near_of_loops {o : Γ.V} {n K : ℕ} {S : Setoid Γ.E} {β φ : Mu
   obtain ⟨ℓ, h1, h2, h3⟩ := hl x
   have h4 := h.near h1 h3
   rwa [h.base, h2, one_mul, inv_one, mul_one] at h4
+
+/-- If `D` contains `π φ` for every `φ` with `φ⁻¹` in `Bl X k`, then it contains `(π φ)⁻¹ * π ψ`
+whenever `ψ⁻¹ * φ` is in `Bl X m` for some `m ≤ k`. -/
+private lemma near_mem {G : Type} [Group G] {D : Set G} {π : MulAut (FreeGroup X) →* G} {m k : ℕ}
+    (hD : ∀ φ : MulAut (FreeGroup X), φ⁻¹ ∈ Bl X k → π φ ∈ D) (hm : m ≤ k)
+    {φ ψ : MulAut (FreeGroup X)} (h : ψ⁻¹ * φ ∈ Bl X m) : (π φ)⁻¹ * π ψ ∈ D := by
+  rw [← map_inv, ← map_mul]
+  refine hD _ fun x => ?_
+  rw [show (φ⁻¹ * ψ)⁻¹ = ψ⁻¹ * φ by group]
+  exact (h x).trans hm
+
+private lemma fold_mem {G : Type} [Group G] {D : Set G} {π : MulAut (FreeGroup X) →* G} {n k : ℕ}
+    (hD : ∀ φ : MulAut (FreeGroup X), φ⁻¹ ∈ Bl X k → π φ ∈ D) (hk : n * 9 ≤ k) {o : Γ.V}
+    {β : Setoid Γ.E → MulAut (FreeGroup X)} (hβ : ∀ S, Gds Γ o n S → ∃ τ, Bd S o n (β S) τ)
+    (S S' : Setoid Γ.E) (h : Gds Γ o n S ∧ Fs Γ S S') : (π (β S))⁻¹ * π (β S') ∈ D := by
+  obtain ⟨τ, h1⟩ := hβ S h.1
+  obtain ⟨τ', h2⟩ := hβ S' (h.1.fs h.2)
+  exact near_mem hD hk fun x => h1.fs h2 h.2 x
 
 /-- For each generator an edge at the base point carries it. -/
 private def Hx (l : List (MulAut (FreeGroup X))) (Γ : LG X) (v : Γ.V) (R : Setoid (twr l Γ).E) :
@@ -2350,40 +2276,18 @@ private lemma shadow {D : Set G} {t : G → P} (π : MulAut (FreeGroup X) →* G
         Eqv (Tri D t) (t ((π (gl l))⁻¹ * π (β R)) * pw t (fun S => π (β S)) R L')
           ((l.map fun σ => (t (π σ))⁻¹).prod * t (π (β (Setoid.ker (twr l Γ).lab))))
           (L'.length + l.length) := by
-  have hnear : ∀ (φ ψ : MulAut (FreeGroup X)) (m : ℕ), m ≤ k → ψ⁻¹ * φ ∈ Bl X m →
-      (π φ)⁻¹ * π ψ ∈ D := by
-    intro φ ψ m hm h
-    rw [← map_inv, ← map_mul]
-    refine hD _ fun x => ?_
-    rw [show (φ⁻¹ * ψ)⁻¹ = ψ⁻¹ * φ by group]
-    exact (h x).trans hm
-  have hstep : ∀ {T : LG X} {o : T.V} {β : Setoid T.E → MulAut (FreeGroup X)},
-      (∀ S, Gds T o n S → ∃ τ, Bd S o n (β S) τ) → ∀ S S', (Gds T o n S ∧ Fs T S S') →
-      (π (β S))⁻¹ * π (β S') ∈ D := by
-    intro T o β hβ S S' h
-    obtain ⟨τ, h1⟩ := hβ S h.1
-    obtain ⟨τ', h2⟩ := hβ S' (h.1.fs h.2)
-    exact hnear _ _ _ hk fun x => h1.fs h2 h.2 x
-  have hpch : ∀ {T : LG X} {o : T.V} {L' : List (Setoid T.E)} {S : Setoid T.E}, Gds T o n S →
-      pch (Fs T) S L' → pch (fun S S' => Gds T o n S ∧ Fs T S S') S L' := by
-    intro T o L'
-    induction L' with
-    | nil => exact fun _ _ => trivial
-    | cons b L' ih => exact fun h h' => ⟨⟨h, h'.1⟩, ih (h.fs h'.1) h'.2⟩
   induction l with
   | nil =>
     intro _ Γ v hQ β hβ R hR hRA hH
     rw [Adr_nil] at hRA
-    obtain ⟨R1, M, hc, hF, hM⟩ := exists_fold (le_refl (Setoid.ker Γ.lab)) _ R le_rfl hRA
-    obtain ⟨L', h1, h2, h3, h4⟩ := hc.list
-    have h5 : R1 = Setoid.ker Γ.lab := eq_ker_of_fold hQ hc.last.2 hF
-    subst h5
-    refine ⟨L', h1, h2, h3.le.trans ((Nat.le_add_right _ _).trans hM),
-      fun S hS => (h4 S hS).1, ?_⟩
-    have h6 := ladder (t := t) (c := fun S => π (β S)) (hstep hβ) (π (gl [])) (hpch hR h1) (by
+    obtain ⟨R1, L', h1, h2, h4, hF, hM⟩ := exists_fold (le_refl (Setoid.ker Γ.lab)) _ R le_rfl hRA
+    obtain rfl := eq_ker_of_fold hQ (h4 R1 (h2 ▸ lst_mem R L')).2 hF
+    refine ⟨L', h1, h2, (Nat.le_add_right _ _).trans hM, fun S hS => (h4 S hS).1, ?_⟩
+    have h6 := ladder (t := t) (c := fun S => π (β S)) (fold_mem hD hk hβ) (π (gl []))
+      (hR.pch h1).1 (by
       intro S hS
-      obtain ⟨τ, hτ⟩ := hβ S (hR.pch h1 S hS)
-      refine hnear _ _ _ hkL (near_of_loops hτ fun x => ?_)
+      obtain ⟨τ, hτ⟩ := hβ S ((hR.pch h1).2 S hS)
+      refine near_mem hD hkL (near_of_loops hτ fun x => ?_)
       obtain ⟨e, -, k1, k2⟩ := hH.loops (h4 S hS).1 x
       exact ⟨_, k1, k2, fun e' => (ct_le_length _ _ _).trans (by simpa [bl] using hL1)⟩)
     have h2' : lst (A := Setoid (twr [] Γ).E) R L' = Setoid.ker (twr [] Γ).lab := h2
@@ -2396,43 +2300,42 @@ private lemma shadow {D : Set G} {t : G → P} (π : MulAut (FreeGroup X) →* G
     intro hl Γ v hQ β hβ R hR hRA hH
     have hQ' : QQ (sub σ Γ) := hQ.subd σ
     have hle : R ≤ Adr l (sub σ Γ) := hRA.trans (Adr_cons σ l Γ)
-    obtain ⟨R1, M, hc, hF, hM⟩ := exists_fold (Adr_le l (sub σ Γ)) _ R le_rfl hle
-    obtain ⟨L1, h1, h2, h3, h4⟩ := hc.list
+    obtain ⟨R1, L1, h1, h2, h4, hF, hM⟩ := exists_fold (Adr_le l (sub σ Γ)) _ R le_rfl hle
+    have hc := h4 R1 (h2 ▸ lst_mem R L1)
     have hR1 : Gds (twr l (sub σ Γ)) (J l (sub σ Γ) (Sum.inl v)) n R1 := by
       rw [← h2]
-      exact hR.pch h1 _ (lst_mem _ _)
+      exact (hR.pch h1).2 _ (lst_mem _ _)
     have hH1 : Hx l (sub σ Γ) (Sum.inl v) R1 := Hx_of_fold _ hQ' hF
     obtain ⟨L2, p1, p2, p3, p4, p5⟩ := ih (fun σ' h => hl σ' (List.mem_cons_of_mem _ h))
-      (sub σ Γ) (Sum.inl v) hQ' β hβ R1 hR1 hc.last.2 hH1
+      (sub σ Γ) (Sum.inl v) hQ' β hβ R1 hR1 hc.2 hH1
     have hnR : ∀ S ∈ R :: L1, (π (gl (σ :: l)))⁻¹ * π (β S) ∈ D := by
       intro S hS
-      obtain ⟨τ, hτ⟩ := hβ S (hR.pch h1 S hS)
-      refine hnear _ _ _ hkL (near_of_loops hτ fun x => ?_)
+      obtain ⟨τ, hτ⟩ := hβ S ((hR.pch h1).2 S hS)
+      refine near_mem hD hkL (near_of_loops hτ fun x => ?_)
       obtain ⟨e, he, k1, k2⟩ := hH.loops (h4 S hS).1 x
       refine ⟨_, k1, k2, fun e' => (ct_mono (h4 S hS).2 _ _).trans ?_⟩
       refine (ct_Adr_flatMap l (sub σ Γ) e' (sp σ Γ e)).trans ?_
       rw [sp_length]
       exact (hl σ List.mem_cons_self).2 _
     have h6 := ladder (t := t) (c := fun S : Setoid (twr l (sub σ Γ)).E => π (β S))
-      (hstep (T := twr l (sub σ Γ)) (o := J l (sub σ Γ) (Sum.inl v)) hβ) (π (gl (σ :: l)))
-      (hpch (T := twr l (sub σ Γ)) hR h1) hnR
+      (fold_mem hD hk (o := J l (sub σ Γ) (Sum.inl v)) hβ) (π (gl (σ :: l)))
+      (hR.pch h1).1 hnR
     rw [h2] at h6
     obtain ⟨g1, g2, g3, g4⟩ := glue (t := t) (c := fun S : Setoid (twr l (sub σ Γ)).E => π (β S))
       h1 h2 p1 p2
     have g5 : (L1 ++ L2).length ≤ nc (A := (twr l (sub σ Γ)).E) R := by
       rw [List.length_append]
-      have hM' : M + nc (A := (twr l (sub σ Γ)).E) R1 ≤ nc (A := (twr l (sub σ Γ)).E) R := hM
-      exact (Nat.add_le_add h3.le p3).trans hM'
+      exact (Nat.add_le_add_left p3 _).trans hM
     refine ⟨L1 ++ L2, g1, g2, g5, ?_, ?_⟩
     · intro S hS
       rcases g4 S hS with hS | hS
       · exact (h4 S hS).1
-      · exact hc.last.1.trans (p4 S (List.mem_cons_of_mem _ hS))
+      · exact hc.1.trans (p4 S (List.mem_cons_of_mem _ hS))
     · obtain ⟨τ, hτ⟩ := hβ R1 hR1
       have h7 : (π (gl l))⁻¹ * π (β R1) ∈ D := by
-        refine hnear _ _ _ hkL (near_of_loops hτ fun x => ?_)
+        refine near_mem hD hkL (near_of_loops hτ fun x => ?_)
         obtain ⟨e, he, k1, k2⟩ := hH1.loops le_rfl x
-        exact ⟨_, k1, k2, fun e' => ((ct_mono hc.last.2 _ _).trans (ct_Adr_bl _ _ _ _)).trans hL1⟩
+        exact ⟨_, k1, k2, fun e' => ((ct_mono hc.2 _ _).trans (ct_Adr_bl _ _ _ _)).trans hL1⟩
       have h8 : (π (gl (σ :: l)))⁻¹ * π (β R1) ∈ D := hnR R1 (by rw [← h2]; exact lst_mem _ _)
       have h9 : π σ * ((π (gl (σ :: l)))⁻¹ * π (β R1)) = (π (gl l))⁻¹ * π (β R1) := by
         rw [gl, map_mul]
@@ -2564,17 +2467,6 @@ private lemma Rc.sup {T : LG X} {S S' : Setoid T.E} (h : Rc T S) (h' : Rc T S') 
   exact ⟨L ++ L'.map (S ⊔ ·), pch_append h1 (by rw [h2]; exact h5),
     by rw [lst_append, h2, h6, h4]⟩
 
-private lemma pch_rc {T : LG X} {L : List (Setoid T.E)} : ∀ {S : Setoid T.E}, Rc T S →
-    pch (Fs T) S L → pch (fun S S' => Rc T S ∧ Fs T S S') S L ∧ ∀ S' ∈ S :: L, Rc T S' := by
-  induction L with
-  | nil => exact fun h _ => ⟨trivial, by simpa using h⟩
-  | cons b L ih =>
-    intro S h h'
-    obtain ⟨h1, h2⟩ := ih (h.fs h'.1) h'.2
-    refine ⟨⟨⟨h, h'.1⟩, h1⟩, fun S' hS' => ?_⟩
-    rcases List.mem_cons.1 hS' with rfl | hS'
-    exacts [h, h2 S' hS']
-
 /-- Exponential Dehn upper bound and finite presentability for `Aut(F)` (trivial kernel) and
 `Out(F)` (inner-automorphism kernel), given a quasi-convex folding chain `QC`. -/
 private lemma fillable_of_QC [Fintype X] (π : MulAut (FreeGroup X) →* G)
@@ -2618,26 +2510,13 @@ private lemma fillable_of_QC [Fintype X] (π : MulAut (FreeGroup X) →* G)
     (((Bl_finite k).preimage inv_injective.injOn).image _)
   have hU1 : (1 : G) ∈ U := Or.inl (Or.inl rfl)
   have hUD : U ⊆ U * U := fun g hg => ⟨g, hg, 1, hU1, by simp⟩
-  have hUπ : ∀ (φ ψ : MulAut (FreeGroup X)) (m : ℕ), m ≤ k → ψ⁻¹ * φ ∈ Bl X m →
-      (π φ)⁻¹ * π ψ ∈ U := by
-    intro φ ψ m hm h
-    refine Or.inr ⟨φ⁻¹ * ψ, fun x => ?_, by rw [map_mul, map_inv]⟩
-    rw [show (φ⁻¹ * ψ)⁻¹ = ψ⁻¹ * φ by group]
-    exact (h x).trans hm
-  have hstep : ∀ (l : List (MulAut (FreeGroup X)))
-      (β : Setoid (twr l (rose X)).E → MulAut (FreeGroup X)),
-      (∀ S, Gds (twr l (rose X)) (J l (rose X) ()) n S →
-        ∃ τ, Bd S (J l (rose X) ()) n (β S) τ) →
-      ∀ S S', Gds (twr l (rose X)) (J l (rose X) ()) n S → Fs _ S S' →
-        (π (β S))⁻¹ * π (β S') ∈ U := by
-    intro l β hβ S S' h h'
-    obtain ⟨τ, h1⟩ := hβ S h
-    obtain ⟨τ', h2⟩ := hβ S' (h.fs h')
-    exact hUπ _ _ (n * 9) (by omega) fun x => h1.fs h2 h' x
+  have hUπ : ∀ φ : MulAut (FreeGroup X), φ⁻¹ ∈ Bl X k → π φ ∈ U :=
+    fun φ hφ => Or.inr ⟨φ, hφ, rfl⟩
+  have hk9 : n * 9 ≤ k := Nat.le_add_right _ _
   have hrc : ∀ (l : List (MulAut (FreeGroup X))) (S : Setoid (twr l (rose X)).E),
       Rc _ S → Gds (twr l (rose X)) (J l (rose X) ()) n S := by
     rintro l S ⟨L, h1, rfl⟩
-    exact (hbot l).pch h1 _ (lst_mem _ _)
+    exact ((hbot l).pch h1).2 _ (lst_mem _ _)
   refine ⟨U * U, hUf.mul hUf, fun s hs => hUD (Or.inl (Or.inr hs)), ?_, ?_⟩
   · refine eq_top_iff.2 fun g _ => ?_
     have hcl : ∀ g ∈ U, g ∈ Subgroup.closure (U * U) := fun g hg =>
@@ -2651,18 +2530,19 @@ private lemma fillable_of_QC [Fintype X] (π : MulAut (FreeGroup X) →* G)
         rw [List.mem_singleton.1 hσ]
         exact (hM ⟨x, Set.mem_univ _, rfl⟩).trans (by omega)⟩)
       (rose X) () rose_QQ β hβ ⊥ (hbot _) bot_le (hHx _)
-    obtain ⟨h3, h4⟩ := pch_rc (S := ⊥) ⟨[], trivial, rfl⟩ h1
+    obtain ⟨h3, h4⟩ := pch_inv (p := Rc _) (a := ⊥) (fun _ _ => Rc.fs) ⟨[], trivial, rfl⟩ h1
     have h5 := pch_closure (c := fun S => π (β S)) (H := Subgroup.closure (U * U))
-      (fun S S' h => hcl _ (hstep _ β hβ S S' (hrc _ _ h.1) h.2)) h3
+      (fun S S' h => hcl _ (fold_mem hUπ hk9 hβ S S' ⟨hrc _ _ h.1, h.2⟩)) h3
     rw [h2] at h5
     obtain ⟨τ, hτ⟩ := hβ _ (hbot [lam g])
     obtain ⟨τ', hτ'⟩ := hβ (Setoid.ker (twr [lam g] (rose X)).lab)
       (h2 ▸ hrc _ _ (h4 _ (lst_mem _ _)))
-    have h6 := hcl _ (hUπ _ _ (n * 1) (by omega) (ker_near (rose_QQ.twrd _) _ hτ'))
-    have h7 := hcl _ (hUπ (gl [lam g]) _ (n * 1) (by omega) (near_of_loops hτ fun x => by
-      obtain ⟨e, -, k1, k2⟩ := (hHx [lam g]).loops le_rfl x
-      exact ⟨_, k1, k2, fun e' => (ct_mono (bot_le : _ ≤ Adr _ (rose X)) _ _).trans
-        (ct_Adr_bl _ _ _ _)⟩))
+    have h6 := hcl _ (near_mem hUπ (m := n * 1) (by omega) (ker_near (rose_QQ.twrd _) _ hτ'))
+    have h7 := hcl _ (near_mem hUπ (φ := gl [lam g]) (m := n * 1) (by omega)
+      (near_of_loops hτ fun x => by
+        obtain ⟨e, -, k1, k2⟩ := (hHx [lam g]).loops le_rfl x
+        exact ⟨_, k1, k2, fun e' => (ct_mono (bot_le : _ ≤ Adr _ (rose X)) _ _).trans
+          (ct_Adr_bl _ _ _ _)⟩))
     have h8 : π (gl [lam g]) = g := by simp [gl, hlam]
     rw [h8] at h7
     rw [map_one, inv_one, one_mul] at h6
@@ -2696,24 +2576,24 @@ private lemma fillable_of_QC [Fintype X] (π : MulAut (FreeGroup X) →* G)
       exact hL s hs
     obtain ⟨L1, h1, h2, h3, -, h4⟩ := shadow (D := U * U) (t := t) π
       (n := n) (L := L) (k := k) (by omega) (by omega) (by omega)
-      (fun φ hφ => hUD (Or.inr ⟨φ, hφ, rfl⟩)) lb (fun σ hσ => by
+      (fun φ hφ => hUD (hUπ φ hφ)) lb (fun σ hσ => by
         obtain ⟨s, hs, rfl⟩ := hlbm σ hσ
         exact ⟨by rw [hlam]; exact hUD (Or.inl (Or.inr hs)), hL s hs⟩)
       (rose X) () rose_QQ β hβ ⊥ (hbot _) bot_le (hHx _)
     obtain ⟨L2, q1, q2, q3, q4⟩ := hqc _ _ u _ (rose_Pt lb hu) hu'
-    obtain ⟨r1, r2⟩ := pch_rc (S := ⊥) ⟨[], trivial, rfl⟩ h1
-    obtain ⟨s1, s2⟩ := pch_rc (S := ⊥) ⟨[], trivial, rfl⟩ q1
+    obtain ⟨r1, r2⟩ := pch_inv (p := Rc _) (a := ⊥) (fun _ _ => Rc.fs) ⟨[], trivial, rfl⟩ h1
+    obtain ⟨s1, s2⟩ := pch_inv (p := Rc _) (a := ⊥) (fun _ _ => Rc.fs) ⟨[], trivial, rfl⟩ q1
     have hNr : ∀ S, Rc (twr lb (rose X)) S → Nr π (J lb (rose X) ()) S → π (β S) ∈ U := by
       intro S h h'
       obtain ⟨τ, hτ⟩ := hβ S (hrc _ _ h)
       obtain ⟨φ, k1, k2⟩ := h'.near hτ
-      have := hUπ _ _ _ (by omega) k2
+      have := near_mem hUπ (by omega) k2
       rwa [k1, inv_one, one_mul] at this
     have h5 := grid_fill (D := U * U) (t := t) (c := fun S => π (β S))
       (r := fun S S' => Rc (twr lb (rose X)) S ∧ Fs _ S S') (hUD hU1)
-      (fun a b h => hUD (hstep _ β hβ a b (hrc _ _ h.1) h.2))
-      (fun a b d h h' => ⟨_, hstep _ β hβ a b (hrc _ _ h.1) h.2, _,
-        hstep _ β hβ b d (hrc _ _ h'.1) h'.2, by simp⟩)
+      (fun a b h => hUD (fold_mem hUπ hk9 hβ a b ⟨hrc _ _ h.1, h.2⟩))
+      (fun a b d h h' => ⟨_, fold_mem hUπ hk9 hβ a b ⟨hrc _ _ h.1, h.2⟩, _,
+        fold_mem hUπ hk9 hβ b d ⟨hrc _ _ h'.1, h'.2⟩, by simp⟩)
       (j := (· ⊔ ·)) (q := Rc (twr lb (rose X))) (fun a b h => ⟨h.1, h.1.fs h.2⟩)
       (fun s a b hs h => ⟨hs.sup h.1, h.2.sup s⟩)
       (fun s a b hs h => ⟨h.1.sup hs, by
@@ -2972,29 +2852,13 @@ private lemma ct_le_one_of_nodup {δ : Γ.E → ℕ} {S : Setoid Γ.E} (hS : ∀
   refine le_trans (List.countP_mono_left fun d _ hd => ?_) h1
   simpa [Function.comp] using hS _ _ (by simpa using hd)
 
-private lemma forall₂_of_maps {A B C : Type*} {f : A → B} {g : A → C} : ∀ {ℓ ℓ' : List A},
-    ℓ.map f = ℓ'.map f → ℓ.map g = ℓ'.map g →
-      List.Forall₂ (fun d d' => f d = f d' ∧ g d = g d') ℓ ℓ' := by
-  intro ℓ
-  induction ℓ with
-  | nil =>
-    intro ℓ' h _
-    rw [List.map_nil, eq_comm, List.map_eq_nil_iff] at h
-    subst h
-    exact .nil
-  | cons d ℓ ih =>
-    rintro (_ | ⟨d', ℓ'⟩) h h'
-    · simp at h
-    · simp only [List.map_cons, List.cons.injEq] at h h'
-      exact .cons ⟨h.1, h'.1⟩ (ih h.2 h'.2)
-
 private lemma forall₂_lbs {δ : Γ.E → ℕ} {ℓ ℓ' : List (Γ.E × Bool)} (h : lbs ℓ = lbs ℓ')
     (h' : ℓ.map (fun d => δ d.1) = ℓ'.map fun d => δ d.1) :
     List.Forall₂ (fun d d' => (Γ.lab d.1 = Γ.lab d'.1 ∧ δ d.1 = δ d'.1) ∧ d.2 = d'.2) ℓ ℓ' := by
-  have h1 : ℓ.map (fun d => (Γ.lab d.1, d.2)) = ℓ'.map fun d => (Γ.lab d.1, d.2) := h
-  refine (forall₂_of_maps h1 h').imp fun d d' k => ?_
-  rw [Prod.mk.injEq] at k
-  exact ⟨⟨k.1.1, k.2⟩, k.1.2⟩
+  refine List.forall₂_iff_get.2 ⟨by simpa using congrArg List.length h', fun i hi hi' => ?_⟩
+  have h1 : Γ.lab ℓ[i].1 = Γ.lab ℓ'[i].1 ∧ ℓ[i].2 = ℓ'[i].2 := by
+    simpa [lbs, hi, hi'] using congrArg (·[i]?) h
+  exact ⟨⟨h1.1, by simpa [hi, hi'] using congrArg (·[i]?) h'⟩, h1.2⟩
 
 private lemma exists_index [Fintype X] {R : Setoid Γ.E} {v : Γ.V} {u : FreeGroup X}
     {ℓ : X → List (Γ.E × Bool)}
@@ -3096,9 +2960,9 @@ private lemma stems [Fintype X] [DecidableEq X] [Nonempty X] {R : Setoid Γ.E} {
       (by rw [hδa]; exact hnod _) e,
       ct_le_one_of_nodup (δ := δ) (fun e e' k => ((hDi e e').1 (hS k)).2)
       (by rw [hδb]; exact hnod _) e⟩
-  obtain ⟨R1, M, hc, hF, hM⟩ := exists_fold (D := D) (fun e e' k => ((hDi e e').1 k).1) _ R
+  obtain ⟨R1, L, h1, h2, h4, hF, hM⟩ := exists_fold (D := D) (fun e e' k => ((hDi e e').1 k).1) _ R
     le_rfl hRD
-  obtain ⟨L, h1, h2, h3, h4⟩ := hc.list
+  have hc := h4 R1 (h2 ▸ lst_mem R L)
   refine ⟨L, h1, by omega, fun S hS => ⟨(h4 S hS).1, fun x e => ?_⟩, ?_⟩
   · obtain ⟨k1, k2⟩ := hct S (h4 S hS).2 x e
     have k3 := ct_le_length S e [(m x, true)]
@@ -3106,7 +2970,7 @@ private lemma stems [Fintype X] [DecidableEq X] [Nonempty X] {R : Setoid Γ.E} {
     simp only [List.length_singleton] at k3
     omega
   · rw [h2]
-    have hRR : vs Γ R ≤ vs Γ R1 := vs_mono hc.last.1
+    have hRR : vs Γ R ≤ vs Γ R1 := vs_mono hc.1
     -- the paths `a x` and `b x` from `v`
     have hp : ∀ x, ∃ p, Pth (vs Γ R1) v (a x) p ∧ vs Γ R1 (Γ.src (m x)) p ∧
         vs Γ R1 (Γ.tgt (m x)) p := by
@@ -3158,7 +3022,7 @@ private lemma stems [Fintype X] [DecidableEq X] [Nonempty X] {R : Setoid Γ.E} {
       · refine hT (Γ.lab d.1, d.2) ?_
         rw [← k3]
         exact List.mem_map_of_mem hd
-      · have k8 := (hct R1 hc.last.2 x1 e).1
+      · have k8 := (hct R1 hc.2 x1 e).1
         rw [k1, ct_append] at k8
         omega
       · by_cases hx : x = x0
@@ -3188,16 +3052,9 @@ private lemma QC_all [Fintype X] [Nonempty X] (π : MulAut (FreeGroup X) →* G)
   have hlab : lst ⊥ L1 ≤ Setoid.ker T.lab ∧ nc (lst ⊥ L1) ≤ Nat.card T.E := by
     have := T.finE
     refine ⟨?_, by rw [← nc_bot (A := T.E)]; exact nc_anti bot_le⟩
-    have key : ∀ (L : List (Setoid T.E)) (S : Setoid T.E), S ≤ Setoid.ker T.lab →
-        pch (Fs T) S L → lst S L ≤ Setoid.ker T.lab := by
-      intro L
-      induction L with
-      | nil => exact fun S hS _ => hS
-      | cons b L ih =>
-        intro S hS hp
-        obtain ⟨⟨e, e', k1, -, rfl⟩, hp2⟩ := hp
-        exact ih _ (mrg_le hS k1) hp2
-    exact key L1 ⊥ bot_le h1
+    refine (pch_inv (p := (· ≤ Setoid.ker T.lab)) ?_ bot_le h1).2 _ (lst_mem _ _)
+    rintro S _ hS ⟨e, e', k1, -, rfl⟩
+    exact mrg_le hS k1
   obtain ⟨L2, k1, k2, k3, x0, c, c', W, m, k4, x, k5⟩ := stems hlab.1 h4 h5
   obtain ⟨L3, q1, q2, q3, q4⟩ := k4.fold hπ o
   have hW : W.length ≤ ∑ x, (ℓ x).length := by
@@ -3303,19 +3160,18 @@ private lemma cr_conj (g : MulAut (FreeGroup X)) (ω : FreeGroup X ⧸ A) (v w :
   rw [cr_mul, cr_mul, h, cr_inv, inv_smul_smul]
   abel
 
-/-- Two bases differing by an inner automorphism cross translated edges. -/
-private lemma cr_inner (g : MulAut (FreeGroup X)) (u : FreeGroup X) (w : FreeGroup X) :
-    ∀ (ω ν : FreeGroup X ⧸ A) (i : X),
-      cr (MulAut.conj u * g) (u • ω) w (u • ν, i) = cr g ω w (ν, i) := by
+/-- Automorphisms acting on the coset graph transport chains. -/
+private lemma cr_equiv (g φ : MulAut (FreeGroup X)) {τ : FreeGroup X ⧸ A → FreeGroup X ⧸ A}
+    (hi : Function.Injective τ) (hτ : ∀ v ω, τ (v • ω) = φ v • τ ω) (w : FreeGroup X) :
+    ∀ (ω ν : FreeGroup X ⧸ A) (i : X), cr (φ * g) (τ ω) w (τ ν, i) = cr g ω w (ν, i) := by
   classical
   have hs : ∀ (ω ν : FreeGroup X ⧸ A) (i j : X),
-      (Finsupp.single (u • ω, j) (1 : ℚ)) (u • ν, i) = (Finsupp.single (ω, j) (1 : ℚ)) (ν, i) := by
+      (Finsupp.single (τ ω, j) (1 : ℚ)) (τ ν, i) = (Finsupp.single (ω, j) (1 : ℚ)) (ν, i) := by
     intro ω ν i j
-    simp [Finsupp.single_apply]
-  have hg : ∀ (w : FreeGroup X) (ω : FreeGroup X ⧸ A),
-      (MulAut.conj u * g) w • u • ω = u • g w • ω := by
+    simp [Finsupp.single_apply, hi.eq_iff]
+  have hg : ∀ (w : FreeGroup X) (ω : FreeGroup X ⧸ A), (φ * g) w • τ ω = τ (g w • ω) := by
     intro w ω
-    simp [MulAut.mul_apply, smul_smul]
+    rw [hτ, MulAut.mul_apply]
   induction w using FreeGroup.induction_on with
   | one => simp [cr_one]
   | of i => intro ω ν j; rw [cr_of, cr_of, hs]
@@ -3325,6 +3181,13 @@ private lemma cr_inner (g : MulAut (FreeGroup X)) (u : FreeGroup X) (w : FreeGro
   | mul x y hx hy =>
     intro ω ν j
     rw [cr_mul, cr_mul, Finsupp.add_apply, Finsupp.add_apply, hy, hg, hx]
+
+/-- Two bases differing by an inner automorphism cross translated edges. -/
+private lemma cr_inner (g : MulAut (FreeGroup X)) (u : FreeGroup X) (w : FreeGroup X) :
+    ∀ (ω ν : FreeGroup X ⧸ A) (i : X),
+      cr (MulAut.conj u * g) (u • ω) w (u • ν, i) = cr g ω w (ν, i) :=
+  cr_equiv g (MulAut.conj u) (τ := (u • ·)) (MulAction.injective u)
+    (fun v ω => by simp [smul_smul]) w
 
 /-- The chain map from the `g * b` coset graph to the `g` coset graph. -/
 private noncomputable def chm (A : Subgroup (FreeGroup X)) (g b : MulAut (FreeGroup X)) :
@@ -3605,19 +3468,12 @@ private lemma Cfg.closed (h : Cfg Sg p lm) (v : FreeGroup α) : ∃ B : ℚ, ∀
 private lemma Cfg.area (h : Cfg Sg p lm) {R : Set (FreeGroup α)} (hR : R.Finite)
     (hR1 : ∀ r ∈ R, π r = 1) : ∃ B : ℚ, 0 ≤ B ∧ ∀ w N, Ar R w N → ∀ g, |arc π p g w| ≤ B * N := by
   have h1 : ∃ B : ℚ, 0 ≤ B ∧ ∀ r ∈ R, ∀ g, |arc π p g r| ≤ B := by
-    induction R, hR using Set.Finite.induction_on with
-    | empty => exact ⟨0, le_rfl, by simp⟩
-    | @insert a s _ _ ih =>
-      obtain ⟨B, hB0, hB⟩ := ih fun r hr => hR1 r (Set.mem_insert_of_mem _ hr)
-      obtain ⟨B', hB'⟩ := h.closed (π := π) a
-      have h2 : ∀ g, |arc π p g a| ≤ B' := fun g => by
-        have := hB' g
-        rwa [hR1 a (Set.mem_insert _ _), inv_one, mul_one, xp_self, add_zero] at this
-      have h3 : 0 ≤ B' := (abs_nonneg _).trans (h2 1)
-      refine ⟨B + B', by linarith, fun r hr g => ?_⟩
-      rcases Set.mem_insert_iff.1 hr with rfl | hr
-      · linarith [h2 g]
-      · linarith [hB r hr g]
+    choose B hB using h.closed (π := π)
+    obtain ⟨C, hC⟩ := (hR.image B).bddAbove
+    refine ⟨|C|, abs_nonneg C, fun r hr g => ?_⟩
+    have h2 := hB r g
+    rw [hR1 r hr, inv_one, mul_one, xp_self, add_zero] at h2
+    exact h2.trans ((hC ⟨r, hr, rfl⟩).trans (le_abs_self C))
   obtain ⟨B, hB0, hB⟩ := h1
   refine ⟨B, hB0, ?_⟩
   rintro w N ⟨l, h2, h3, rfl⟩ g
@@ -3858,7 +3714,9 @@ private lemma exists_short (g : MulAut (FreeGroup X)) (ξ : FreeGroup X →* Mul
   refine ⟨ω, FreeGroup.mk L, h1, h2, ?_⟩
   rintro ⟨ν, i⟩
   obtain ⟨h3, h4⟩ := cr_le_count g ω ν i L
-  have h5 : (vis g ω L).Nodup := by
+  have h5 : ∀ k ≤ 1, ((List.range L.length).map fun j =>
+      g (FreeGroup.mk (L.drop (j + k))) • ω).Nodup := by
+    intro k hk
     refine List.Nodup.map_on ?_ List.nodup_range
     intro a ha b hb hab
     rw [List.mem_range] at ha hb
@@ -3866,18 +3724,10 @@ private lemma exists_short (g : MulAut (FreeGroup X)) (ξ : FreeGroup X →* Mul
     · exact absurd hab (hdist _ _ (by omega) (by omega) (by omega))
     · exact h
     · exact absurd hab.symm (hdist _ _ (by omega) (by omega) (by omega))
-  have h6 : (ens g ω L).Nodup := by
-    refine List.Nodup.map_on ?_ List.nodup_range
-    intro a ha b hb hab
-    rw [List.mem_range] at ha hb
-    rcases lt_trichotomy a b with h | h | h
-    · exact absurd hab (hdist _ _ h (by omega) (by omega))
-    · exact h
-    · exact absurd hab.symm (hdist _ _ h (by omega) (by omega))
   have h7 : ((vis g ω L).count ν : ℚ) ≤ 1 := by
-    exact_mod_cast List.nodup_iff_count_le_one.1 h5 ν
+    exact_mod_cast List.nodup_iff_count_le_one.1 (h5 1 le_rfl) ν
   have h8 : ((ens g ω L).count ν : ℚ) ≤ 1 := by
-    exact_mod_cast List.nodup_iff_count_le_one.1 h6 ν
+    exact_mod_cast List.nodup_iff_count_le_one.1 (h5 0 zero_le_one) ν
   rw [abs_le]
   constructor <;> linarith
 
@@ -3890,10 +3740,6 @@ variable {X : Type} (ι : Fin 3 ↪ X)
 /-- The subgroup generated by three basis elements. -/
 private def Asub (ι : Fin 3 ↪ X) : Subgroup (FreeGroup X) :=
   Subgroup.closure (Set.range fun i => FreeGroup.of (ι i))
-
-private lemma fs_apply {κ : Type*} (f : Fin 3 → κ →₀ ℚ) (e : κ) : (∑ i, f i) e = ∑ i, f i e := by
-  rw [Fin.sum_univ_three, Fin.sum_univ_three]
-  rfl
 
 /-- The base coset. -/
 private abbrev bc (ι : Fin 3 ↪ X) : FreeGroup X ⧸ Asub ι :=
@@ -3920,6 +3766,11 @@ private noncomputable def Cg (g : MulAut (FreeGroup X)) : (Fin 3 → ℚ) →ₗ
 private lemma Cg_apply (g : MulAut (FreeGroup X)) (h : Fin 3 → ℚ) :
     Cg ι g h = ∑ i, h i • lc ι g (FreeGroup.of (ι i)) := by
   simp [Cg, LinearMap.sum_apply]
+
+private lemma Cg_eq_sum (g : MulAut (FreeGroup X)) (h : Fin 3 → ℚ)
+    (e : (FreeGroup X ⧸ Asub ι) × X) :
+    Cg ι g h e = ∑ i, h i * Cg ι g (Pi.single i 1) e := by
+  simp [Cg_apply, Finsupp.finsetSum_apply, Pi.single_apply]
 
 /-- Classes whose chains have coefficients at most `1`. -/
 private def Sx (g : MulAut (FreeGroup X)) : Set (ℚ × ℚ) :=
@@ -4033,7 +3884,7 @@ private lemma Sx_inner (g : MulAut (FreeGroup X)) (u : FreeGroup X) :
   have h2 : ∀ (h : Fin 3 → ℚ) (ν : FreeGroup X ⧸ Asub ι) (x : X),
       Cg ι (MulAut.conj u * g) h (u • ν, x) = Cg ι g h (ν, x) := by
     intro h ν x
-    simp only [Cg_apply, fs_apply, Finsupp.smul_apply, h1]
+    simp only [Cg_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply, h1]
   ext q
   constructor
   · rintro hq ⟨ν, x⟩
@@ -4100,20 +3951,13 @@ private lemma exists_edges (g : MulAut (FreeGroup X)) : ∃ e : Fin 3 → (FreeG
     1 ≤ |Matrix.det (Matrix.of fun i j => Cg ι g (Pi.single i 1) (e j))| := by
   classical
   let r : (FreeGroup X ⧸ Asub ι) × X → (Fin 3 → ℚ) := fun e i => Cg ι g (Pi.single i 1) e
-  have hsum : ∀ (h : Fin 3 → ℚ) e, Cg ι g h e = ∑ i, h i * r e i := by
-    intro h e
-    have h1 : h = ∑ i, h i • (Pi.single i 1 : Fin 3 → ℚ) := by
-      funext j
-      simp [Finset.sum_apply, Pi.single_apply]
-    conv_lhs => rw [h1, map_sum]
-    simp [fs_apply, r]
   have hspan : Submodule.span ℚ (Set.range r) = ⊤ := by
     by_contra hne
     obtain ⟨f, hf0, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hne)
     refine hf0 ?_
     have h1 : (fun i => f (Pi.single i 1)) = 0 := by
       refine Cg_injective ι g (Finsupp.ext fun e => ?_)
-      rw [hsum]
+      rw [Cg_eq_sum]
       have h2 : f (r e) = 0 := hf (Submodule.subset_span ⟨e, rfl⟩)
       have h3 : r e = ∑ i, r e i • (Pi.single i 1 : Fin 3 → ℚ) := by
         funext j
@@ -4173,18 +4017,11 @@ private lemma Sx_thin [Finite X] (a b : MulAut (FreeGroup X)) : ∃ B : ℚ, ∀
     · exact (h0 _).trans (by linarith)
     · exact (Sx_bound ι h1 _).trans (by linarith)
     · exact (Sx_bound ι h2 _).trans (by linarith)
-  have hsum : ∀ (h : Fin 3 → ℚ) e, Cg ι g h e = ∑ i, h i * Cg ι g (Pi.single i 1) e := by
-    intro h e
-    have h1 : h = ∑ i, h i • (Pi.single i 1 : Fin 3 → ℚ) := by
-      funext j
-      simp [Finset.sum_apply, Pi.single_apply]
-    conv_lhs => rw [h1, map_sum]
-    simp [fs_apply]
   set M : Matrix (Fin 3) (Fin 3) ℚ := Matrix.of fun i j => Cg ι g (Pi.single i 1) (e j) with hM
   set N : Matrix (Fin 3) (Fin 3) ℚ := Matrix.of fun i => ![(q i).1, (q i).2, 1] with hN
   have hprod : N * M = Matrix.of fun i j => Cg ι g ![(q i).1, (q i).2, 1] (e j) := by
     ext i j
-    rw [Matrix.mul_apply, Matrix.of_apply, hsum]
+    rw [Matrix.mul_apply, Matrix.of_apply, Cg_eq_sum]
     rfl
   have hNd : N.det = tr q0 q1 q2 := by
     rw [Matrix.det_fin_three]
@@ -4216,28 +4053,6 @@ end Chains
 section Equivariance
 
 variable {X : Type} {A : Subgroup (FreeGroup X)}
-
-/-- Automorphisms acting on the coset graph transport chains. -/
-private lemma cr_equiv (g φ : MulAut (FreeGroup X)) {τ : FreeGroup X ⧸ A → FreeGroup X ⧸ A}
-    (hi : Function.Injective τ) (hτ : ∀ v ω, τ (v • ω) = φ v • τ ω) (w : FreeGroup X) :
-    ∀ (ω ν : FreeGroup X ⧸ A) (i : X), cr (φ * g) (τ ω) w (τ ν, i) = cr g ω w (ν, i) := by
-  classical
-  have hs : ∀ (ω ν : FreeGroup X ⧸ A) (i j : X),
-      (Finsupp.single (τ ω, j) (1 : ℚ)) (τ ν, i) = (Finsupp.single (ω, j) (1 : ℚ)) (ν, i) := by
-    intro ω ν i j
-    simp [Finsupp.single_apply, hi.eq_iff]
-  have hg : ∀ (w : FreeGroup X) (ω : FreeGroup X ⧸ A), (φ * g) w • τ ω = τ (g w • ω) := by
-    intro w ω
-    rw [hτ, MulAut.mul_apply]
-  induction w using FreeGroup.induction_on with
-  | one => simp [cr_one]
-  | of i => intro ω ν j; rw [cr_of, cr_of, hs]
-  | inv_of i _ =>
-    intro ω ν j
-    rw [cr_inv_of, cr_inv_of, Finsupp.neg_apply, Finsupp.neg_apply, ← map_inv, ← map_inv, hg, hs]
-  | mul x y hx hy =>
-    intro ω ν j
-    rw [cr_mul, cr_mul, Finsupp.add_apply, Finsupp.add_apply, hy, hg, hx]
 
 private lemma exists_coset_map (φ : MulAut (FreeGroup X)) (h1 : ∀ a ∈ A, φ a ∈ A)
     (h2 : ∀ a ∈ A, φ⁻¹ a ∈ A) : ∃ τ : FreeGroup X ⧸ A → FreeGroup X ⧸ A,
@@ -4301,12 +4116,9 @@ private lemma Kf_le : Kf ι ≤ Asub ι := by
 private lemma Kf_map {f : FreeGroup X →* FreeGroup X} (h0 : f (gn ι 0) ∈ Kf ι)
     (h1 : f (gn ι 1) ∈ Kf ι)
     {a : FreeGroup X} (ha : a ∈ Kf ι) : f a ∈ Kf ι := by
-  have : Kf ι ≤ (Kf ι).comap f := by
-    conv_lhs => rw [Kf]
-    rw [Subgroup.closure_le]
-    rintro x (rfl | rfl)
-    exacts [h0, h1]
-  exact this ha
+  refine (Subgroup.closure_le ((Kf ι).comap f)).2 ?_ ha
+  rintro x (rfl | rfl)
+  exacts [h0, h1]
 
 private lemma Kf_fix {f : FreeGroup X →* FreeGroup X} (h0 : f (gn ι 0) = gn ι 0)
     (h1 : f (gn ι 1) = gn ι 1) {a : FreeGroup X} (ha : a ∈ Kf ι) : f a = a := by
@@ -4376,17 +4188,11 @@ private def la : MulAut (FreeGroup X) :=
 private lemma th_apply (w : FreeGroup X) : th ι w =
     en3 ι (gn ι 0 * gn ι 1 * gn ι 0) (gn ι 1 * gn ι 0) (gn ι 2) w := rfl
 
-private lemma th_inv_apply (w : FreeGroup X) : (th ι)⁻¹ w =
-    en3 ι (gn ι 0 * (gn ι 1)⁻¹) (gn ι 1 * gn ι 1 * (gn ι 0)⁻¹) (gn ι 2) w := rfl
-
 private lemma rh_apply (w : FreeGroup X) : rh ι w = en3 ι (gn ι 0) (gn ι 1) (gn ι 2 * gn ι 0) w :=
     rfl
 
 private lemma la_apply (w : FreeGroup X) : la ι w = en3 ι (gn ι 0) (gn ι 1) (gn ι 1 * gn ι 2) w :=
     rfl
-
-private lemma la_inv_apply (w : FreeGroup X) :
-    (la ι)⁻¹ w = en3 ι (gn ι 0) (gn ι 1) ((gn ι 1)⁻¹ * gn ι 2) w := rfl
 
 /-- The conjugate `θ ^ m ρ θ ^ (-m)`. -/
 private def al (m : ℕ) : MulAut (FreeGroup X) := th ι ^ m * rh ι * (th ι ^ m)⁻¹
@@ -4501,12 +4307,9 @@ private lemma Sx_shift (g : MulAut (FreeGroup X)) {q : ℚ × ℚ} (hq : q ∈ S
   have hA : ∀ (f : FreeGroup X →* FreeGroup X), (∀ i, f (gn ι i) ∈ Asub ι) →
       ∀ a ∈ Asub ι, f a ∈ Asub ι := by
     intro f hf a ha
-    have : Asub ι ≤ (Asub ι).comap f := by
-      conv_lhs => rw [Asub]
-      rw [Subgroup.closure_le]
-      rintro x ⟨i, rfl⟩
-      exact hf i
-    exact this ha
+    refine (Subgroup.closure_le ((Asub ι).comap f)).2 ?_ ha
+    rintro x ⟨i, rfl⟩
+    exact hf i
   have g0 := gn_mem ι 0
   have g1 := gn_mem ι 1
   have g2 := gn_mem ι 2
