@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.Homology.HomCochainComplexQuasiIso
 public import MathlibExt.AlgebraicTopology.SingularHomology.Excision.Excision
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
+import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 
 /-!
 # Excision for relative singular cohomology
@@ -36,9 +37,6 @@ universe u
 
 namespace AlgebraicTopology
 
-private abbrev simplices (T : TopCat.{u}) (n : ℕ) :=
-  (TopCat.toSSet.obj T).obj (op (SimplexCategory.mk n))
-
 /-- **Singular simplices outside a subspace.** For a pair $(X,A)$ and $n\geq0$, these are the
 singular $n$-simplices of $X$ which do not factor through $A$. A simplex need not avoid $A$:
 it suffices that its entire image does not lie in $A$.
@@ -51,61 +49,14 @@ online edition, §3.1, p. 199, for the description of relative chains and cochai
 
 variable (P : TopPair.{u}) (R : AddCommGrpCat.{u}) (n : ℕ)
 
-private abbrev seq := ((singularPairShortComplexFunctor _ R).obj P).map
-  (eval _ _ n)
+private def isColimitRelative :=
+  ((singularPairShortComplex_shortExact _ R P).map_of_exact (eval _ _ n)).gIsCokernel
 
-private abbrev ambientLeg (σ : simplices P.fst n) : R ⟶ (seq P R n).X₂ :=
-  (TopCat.toSSet.obj P.fst).ιChainComplex σ
-
-private abbrev relativeLeg (σ : relativeSimplexIndex P n) : R ⟶ (seq P R n).X₃ :=
-  ambientLeg P R n σ.val ≫ (seq P R n).g
-
-private def projLeg (σ : simplices P.fst n) : R ⟶ ∐ fun _ : relativeSimplexIndex P n => R := by
-  classical
-  exact if h : σ ∈ range ((TopCat.toSSet.map P.map).app (op (SimplexCategory.mk n))) then 0
-    else Sigma.ι (fun _ : relativeSimplexIndex P n => R) ⟨σ, h⟩
-
-private theorem comp_projection : (seq P R n).f ≫ Sigma.desc (projLeg P R n) = 0 := by
-  apply (TopCat.toSSet.obj P.snd).chainComplex_hom_ext
-  intro σ
-  let i := (TopCat.toSSet.map P.map).app (op (SimplexCategory.mk n))
-  have h : (TopCat.toSSet.obj P.snd).ιChainComplex σ ≫ (seq P R n).f = ambientLeg P R n (i σ) :=
-    SSet.ι_chainComplexMap_f _ _ _ _ _
-  erw [← Category.assoc, h, comp_zero]
-  exact (Sigma.ι_comp_desc (projLeg P R n) (i σ)).trans (dite_eq_left (mem_range_self σ))
-
-private def complementIso : (∐ fun _ : relativeSimplexIndex P n => R) ≅ (seq P R n).X₃ := by
-  classical
-  let S := seq P R n
-  have hs : S.ShortExact := (singularPairShortComplex_shortExact _ R P).map_of_exact (eval _ _ n)
-  have : Epi S.g := hs.epi_g
-  let d := Sigma.desc (projLeg P R n)
-  let e := hs.exact.desc d (comp_projection P R n)
-  have he : S.g ≫ e = d := hs.exact.g_desc _ _
-  let a := Sigma.desc (relativeLeg P R n)
-  refine ⟨a, e, ?_, ?_⟩
-  · apply Sigma.hom_ext
-    intro σ
-    rw [← Category.assoc, show Sigma.ι _ σ ≫ a = relativeLeg P R n σ from Sigma.ι_comp_desc _ _]
-    change (ambientLeg P R n σ.val ≫ S.g) ≫ e = _
-    rw [Category.assoc, he, Category.comp_id]
-    exact (Sigma.ι_comp_desc _ _).trans (dite_eq_right σ.property)
-  · apply (cancel_epi S.g).mp
-    rw [← Category.assoc, he, Category.comp_id]
-    apply (TopCat.toSSet.obj P.fst).chainComplex_hom_ext
-    intro σ
-    change ambientLeg P R n σ ≫ d ≫ a = ambientLeg P R n σ ≫ S.g
-    erw [← Category.assoc, show ambientLeg P R n σ ≫ d = projLeg P R n σ from Sigma.ι_comp_desc _ _]
-    by_cases h : σ ∈ range ((TopCat.toSSet.map P.map).app (op (SimplexCategory.mk n)))
-    · obtain ⟨τ, rfl⟩ := h
-      rw [show projLeg P R n _ = 0 from dite_eq_left (mem_range_self τ), zero_comp]
-      have hτ := SSet.ι_chainComplexMap_f (TopCat.toSSet.obj P.snd) (TopCat.toSSet.obj P.fst)
-        (TopCat.toSSet.map P.map) R τ
-      exact ((congrArg (· ≫ S.g) hτ.symm).trans ((Category.assoc _ S.f S.g).trans
-        ((congrArg (_ ≫ ·) S.zero).trans comp_zero))).symm
-    · rw [show projLeg P R n σ = Sigma.ι (fun _ : relativeSimplexIndex P n => R) ⟨σ, h⟩ from
-        dite_eq_right h]
-      exact Sigma.ι_comp_desc (relativeLeg P R n) _
+private def complementIso : (∐ fun _ : relativeSimplexIndex P n => R) ≅
+    ((relativeSingularChainFunctor _ R).obj P).X n :=
+  (isColimitSigmaConstCokernelCofork R
+    ((TopCat.toSSet.map P.map).app (op (SimplexCategory.mk n)))).coconePointUniqueUpToIso
+      (isColimitRelative P R n)
 
 /-- **Relative chains have one summand for each simplex not in the subspace.** For a pair
 $(X,A)$, an abelian group $R$ and $n\geq0$, the direct sum of copies of $R$ indexed by the
@@ -121,7 +72,10 @@ def relativeSingularChainComplementIso : (∐ fun _ : relativeSimplexIndex P n =
 theorem relativeSingularChainComplementIso_ι (σ : relativeSimplexIndex P n) :
     Sigma.ι _ σ ≫ (relativeSingularChainComplementIso P R n).hom =
       (TopCat.toSSet.obj P.fst).ιChainComplex σ.val ≫ (relativeSingularChainQuotient _ R P).f n :=
-  Sigma.ι_comp_desc (relativeLeg P R n) σ
+  (ι_sigmaConstCokernelCofork_π_assoc R _ σ.val σ.property _).symm.trans <|
+    congrArg ((TopCat.toSSet.obj P.fst).ιChainComplex σ.val ≫ ·) <|
+      (isColimitSigmaConstCokernelCofork R _).comp_coconePointUniqueUpToIso_hom
+        (isColimitRelative P R n) WalkingParallelPair.one
 
 private theorem relativeProjective (n : ℕ) :
     Projective (((relativeSingularChainFunctor _ singularIntegralCoefficients.{u}).obj P).X n) :=

@@ -13,6 +13,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Nondegenerate
 import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import MathlibExt.AlgebraicTopology.SimplicialSet.RelativeCellChains
 import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexContraction
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.HomotopyInvariance
 
@@ -58,16 +59,11 @@ private abbrev topCell (n : ℕ) : Δ[n] _⦋n⦌ := objEquiv.{u}.symm (𝟙 ⦋
 private abbrev inc (n k : ℕ) := (boundary.{u} n).ι.app (op ⦋k⦌)
 private abbrev idx (n k : ℕ) := (Set.range (inc.{u} n k))ᶜ
 
-private def coords (n k : ℕ) :
-    ((boundary.{u} n).pair.chainComplex R).X k ≅ ∐ fun _ : idx n k ↦ R :=
-  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).coconePointUniqueUpToIso
-    (isColimitSigmaConstCokernelCofork R (inc n k))
+private abbrev coords (n k : ℕ) := (P.{u} n).outsideChainIso R k
 
 private lemma quot_coords (n k : ℕ) :
-    ((boundary.{u} n).pair.chainComplexπ R).f k ≫ (coords R n k).hom =
-      (sigmaConstCokernelCofork R (inc n k)).π :=
-  ((boundary n).pair.isColimitCokernelCoforkChainComplexX R k).comp_coconePointUniqueUpToIso_hom
-    (isColimitSigmaConstCokernelCofork R (inc n k)) WalkingParallelPair.one
+    (π R n).f k ≫ (coords R n k).hom = (sigmaConstCokernelCofork R (inc.{u} n k)).π :=
+  (P n).quotient_outsideChainIso R k
 
 private abbrev uniqueTop (n : ℕ) : Unique (idx.{u} n n) := by
   refine { default := ⟨topCell n, ?_⟩, uniq := fun x ↦ ?_ }
@@ -106,13 +102,9 @@ theorem boundaryPairTopChainIso_hom (n : ℕ) : (boundaryPairTopChainIso R n).ho
     (Δ[n] : SSet.{u}).ιChainComplex (objEquiv.symm (𝟙 ⦋n⦌)) ≫
       ((boundary n).pair.chainComplexπ R).f n := by unfold boundaryPairTopChainIso; rfl
 
-private theorem term_zero_lt {k n : ℕ} (hk : k < n) : IsZero ((K R n).X k) := by
-  let _ : IsEmpty (idx.{u} n k) := ⟨fun x => x.property ⟨⟨x.val, by
-    rw [boundary_obj_eq_univ k n hk]; trivial⟩, rfl⟩⟩
-  have hz : IsZero (∐ fun _ : idx n k => R) := by
-    rw [IsZero.iff_id_eq_zero]
-    apply Sigma.hom_ext; intro i; exact isEmptyElim i
-  exact hz.of_iso (coords R n k)
+private theorem term_zero_lt {k n : ℕ} (hk : k < n) : IsZero ((K R n).X k) :=
+  (P n).isZero_chainX_of_surjective R k fun x => ⟨⟨x, by
+    rw [boundary_obj_eq_univ k n hk]; trivial⟩, rfl⟩
 
 private abbrev normalizedTrace (n : ℕ) : ((X.{u} n).normalizedChainComplex R).X n ⟶ R :=
   Cofan.IsColimit.desc ((X n).isColimitCofanNormalizedChainComplex R n) fun _ => 𝟙 R
