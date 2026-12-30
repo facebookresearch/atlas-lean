@@ -13,7 +13,7 @@ No human data; no strain-to-arm mapping is asserted, since indexing terms do not
 
 ## Context
 
-Research level. It completes an arc with [Cathepsin-cleavable conjugation of cyclic dinucleotides to polymer nanoparticles](./cathepsin-cleavable-cdn-nanoparticle-conjugation.md) and [Making the tumor cell produce its own innate-immune agonist](./cancer-cell-cgas-restoration.md): deliver an agonist, make the agonist endogenously, or couple agonism to antigen release from dying tumor cells.
+Research level. It completes an arc with [Cathepsin-cleavable conjugation of cyclic dinucleotides to polymer nanoparticles](./cathepsin-cleavable-cdn-nanoparticle-conjugation.md) and [Delivering cGAS mRNA to cancer cells and the cGAMP it yields](./cgas-mrna-delivery-and-cgamp-production.md): deliver an agonist, make the agonist endogenously, or couple agonism to antigen release from dying tumor cells.
 
 ## Depends on
 

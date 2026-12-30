@@ -13,7 +13,7 @@ Nothing here states what fraction of produced cGAMP leaves a cell, how far it tr
 
 ## Context
 
-Graduate level. The page separates a mechanism from the therapy built on it, so [Making the tumor cell produce its own innate-immune agonist](./cancer-cell-cgas-restoration.md) can be read as an application. It is also the biological precedent for the more general framing in [The paracrine transfer effect as a nanomedicine design concept](./paracrine-transfer-effect.md).
+Graduate level. The page separates a mechanism from the therapy built on it, so the strategy that starts with [Delivering cGAS mRNA to cancer cells and the cGAMP it yields](./cgas-mrna-delivery-and-cgamp-production.md), and its transfer step [Immune activation by transfer from treated cancer cells in culture](./cancer-cell-cgamp-activates-immune-cells-in-culture.md), can be read as an application. It is also the biological precedent for the more general framing in [The paracrine transfer effect as a nanomedicine design concept](./paracrine-transfer-effect.md).
 
 ## Depends on
 
