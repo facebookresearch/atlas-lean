@@ -22,7 +22,7 @@ In the other direction, restriction to nonnegative coordinates is a factor map f
 
 ## Proof depends on
 
-- [Exactness of the one-sided iid shift](exactness-of-the-one-sided-shift.md): its future tail consists only of the null and conull classes.
+- [Independence and triviality of the Bernoulli future](independence-and-triviality-of-the-bernoulli-future.md): its future tail consists only of the null and conull classes.
 - [The obstruction to invertible factors](invertible-factors-in-the-tail.md)
 - [Ergodicity of the shift](../mixing/ergodic-shift.md) and [its entropy](../kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md)
 - [The time-zero entropy rate](../kolmogorov-sinai-entropy/entropy-rel-time-zero.md) and [the one-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)

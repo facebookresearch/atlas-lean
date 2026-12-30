@@ -6,6 +6,7 @@ Which independent processes can be read from the orbit of a measure-preserving t
 - [Invertible observations and the future tail](invertible-observations-and-the-future-tail.md)
 - [The largest subalgebra with invertible pullback](largest-invertible-subalgebra.md)
 - [Invertible factors lie in the future tail](invertible-factors-in-the-tail.md)
-- [Exactness of a one-sided iid shift](exactness-of-the-one-sided-shift.md)
+- [Image of the Bernoulli shift pullback on measure classes](image-of-the-bernoulli-shift-pullback-on-measure-classes.md)
+- [Independence and triviality of the Bernoulli future](independence-and-triviality-of-the-bernoulli-future.md)
 - [Which way do Bernoulli shifts factor?](bernoulli-factor-directions.md)
 - [The one-sided Bernoulli factor criterion](one-sided-bernoulli-factor-criterion.md)

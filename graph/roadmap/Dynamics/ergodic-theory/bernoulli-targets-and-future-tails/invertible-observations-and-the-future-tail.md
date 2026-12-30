@@ -27,7 +27,7 @@ Here $U^{-n}\mathfrak C$ is the preimage under $U^n$, and the join is generated 
 ## Related topics
 
 - [The largest invertible subalgebra](largest-invertible-subalgebra.md) and [the obstruction to invertible factors](invertible-factors-in-the-tail.md)
-- [Exactness of a one-sided iid shift](exactness-of-the-one-sided-shift.md) and [which way Bernoulli shifts factor](bernoulli-factor-directions.md)
+- [Independence and triviality of the Bernoulli future](independence-and-triviality-of-the-bernoulli-future.md) and [which way Bernoulli shifts factor](bernoulli-factor-directions.md)
 - [The one-sided factor criterion for ergodic endomorphisms](one-sided-bernoulli-factor-criterion.md)
 
 ## Depends on
