@@ -289,10 +289,72 @@ private def cTrue (b : Bool) (n : ℕ) :
     | zero => exact Prod.ext (firstZero _ _ e.val).symm e.property.symm
     | succ i => exact Prod.ext rfl (cTrueTail b n e.val e.property i).symm
   right_inv e := rfl
-private def cUp (b : Bool) (x : E) : E :=
-  (if b || !x.2 then x.1 + 1 else x.1, x.2)
-private def cDown (b : Bool) (x : E) : E :=
-  (if b || !x.2 then x.1 - 1 else x.1, x.2)
+
+/-- Removing `(0, s)` and decrementing the tail entries whose signs `shift` selects gives a
+bijection from the words in `A R (n + 1)` satisfying `P` to `A R n`. Assume unselected entries
+in every `A R m` have magnitude zero (`hzero`), and `P` means exactly that the first sign is `s`
+and selected tail entries are positive (`hP`). For entries subject to the same zero restriction,
+incrementing selected magnitudes must give entries related by `R` to `(0, s)` on the left
+(`hhead`) and preserve and reflect `R` on pairs (`hpair`). -/
+private def consShiftEquiv (R : E → E → Prop) (n : ℕ) (s : Bool) (shift : Bool → Bool)
+    {P : A R (n + 1) → Prop}
+    (hzero : ∀ m (e : A R m) i, shift (e.val i).2 = false → (e.val i).1 = 0)
+    (hP : ∀ e, P e ↔ (e.val 0).2 = s ∧ ∀ i : Fin n,
+      shift (e.val i.succ).2 = true → 0 < (e.val i.succ).1)
+    (hhead : ∀ x : E, (shift x.2 = false → x.1 = 0) →
+      R (0, s) (x.1 + (shift x.2).toNat, x.2))
+    (hpair : ∀ x y : E, (shift x.2 = false → x.1 = 0) → (shift y.2 = false → y.1 = 0) →
+      (R (x.1 + (shift x.2).toNat, x.2) (y.1 + (shift y.2).toNat, y.2) ↔ R x y)) :
+    {e : A R (n + 1) // P e} ≃ A R n := by
+  let bump (x : E) : E := (x.1 + (shift x.2).toNat, x.2)
+  let lower (e : {e : A R (n + 1) // P e}) (i : Fin n) : E :=
+    let x := e.val.val i.succ
+    (x.1 - (shift x.2).toNat, x.2)
+  have lowerZero (e : {e : A R (n + 1) // P e}) (i : Fin n)
+      (h : shift (lower e i).2 = false) : (lower e i).1 = 0 :=
+    Nat.sub_eq_zero_of_le ((hzero _ e.val i.succ h).le.trans (Nat.zero_le _))
+  have restore (e : {e : A R (n + 1) // P e}) (i : Fin n) :
+      bump (lower e i) = e.val.val i.succ := by
+    refine Prod.ext (Nat.sub_add_cancel ?_) rfl
+    cases h : shift (e.val.val i.succ).2 with
+    | false => exact Nat.zero_le _
+    | true => exact ((hP _).mp e.property).2 i h
+  refine {
+    toFun := fun e => ⟨lower e, ?_, ?_⟩
+    invFun := fun e => ⟨⟨Fin.cons (α := fun _ => E) (0, s) (fun i => bump (e.val i)),
+      consBound n _ s (fun i => Nat.add_le_add (e.property.1 i) (Bool.toNat_le _)),
+      consPair R n _ s (fun i j hij =>
+        (hpair _ _ (hzero n e i) (hzero n e j)).mpr (e.property.2 i j hij))
+        (fun i => hhead _ (hzero n e i))⟩, ?_⟩
+    left_inv := ?_
+    right_inv := ?_ }
+  · intro i
+    cases h : shift (lower e i).2 with
+    | false => exact (lowerZero e i h).le.trans (Nat.zero_le _)
+    | true =>
+      have hb := e.val.property.1 i.succ
+      rw [← restore e i] at hb
+      simpa [bump, h] using hb
+  · intro i j hij
+    apply (hpair _ _ (lowerZero e i) (lowerZero e j)).mp
+    change R (bump (lower e i)) (bump (lower e j))
+    rw [restore, restore]
+    exact e.val.property.2 _ _ (Fin.succ_lt_succ_iff.mpr hij)
+  · refine (hP _).mpr ⟨rfl, ?_⟩
+    intro i
+    change shift (e.val i).2 = true → 0 < (bump (e.val i)).1
+    intro h
+    simp [bump, h]
+  · intro e
+    apply Subtype.ext
+    apply Subtype.ext
+    funext i
+    induction i using Fin.cases with
+    | zero => exact Prod.ext (firstZero _ _ e.val).symm ((hP _).mp e.property).1.symm
+    | succ i => exact restore e i
+  · intro e
+    exact Subtype.ext (funext fun i => Prod.ext (Nat.add_sub_cancel _ _) rfl)
+
 private theorem cBarZero (n : ℕ) (e : A (RC false) n) (i : Fin n)
     (hi : (e.val i).2 = true) : (e.val i).1 = 0 := by
   let z : Fin n := ⟨0, lt_of_le_of_lt (Nat.zero_le _) i.isLt⟩
@@ -303,75 +365,25 @@ private theorem cBarZero (n : ℕ) (e : A (RC false) n) (i : Fin n)
   · have hp := e.property.2 z i (by change 0 < i.val; omega)
     have hl := hp.1 hi
     omega
-private theorem cUpPair (b : Bool) (x y : E)
-    (hx : b = false → x.2 = true → x.1 = 0)
-    (hy : b = false → y.2 = true → y.1 = 0)
-    (h : RC b x y) : RC b (cUp b x) (cUp b y) := by
-  cases b <;> cases hs : x.2 <;> cases ht : y.2 <;>
-    simp_all [RC, cUp]
-private theorem cDownPair (b : Bool) (x y : E)
-    (hx : (b = true ∨ x.2 = false) → 0 < x.1)
-    (hy : (b = true ∨ y.2 = false) → 0 < y.1)
-    (hxz : b = false → x.2 = true → x.1 = 0)
-    (hyz : b = false → y.2 = true → y.1 = 0)
-    (h : RC b x y) : RC b (cDown b x) (cDown b y) := by
-  cases b <;> cases hs : x.2 <;> cases ht : y.2 <;>
-    simp_all [RC, cDown] <;> omega
 private theorem cFalsePositive (b : Bool) (n : ℕ) (e : A (RC b) (n + 1))
     (h : (e.val 0).2 = false) (i : Fin n) :
     (b = true ∨ (e.val i.succ).2 = false) → 0 < (e.val i.succ).1 := by
   have hp := e.property.2 0 i.succ (Fin.succ_pos i)
   have hz := firstZero _ _ e
   cases b <;> cases hi : (e.val i.succ).2 <;> simp_all [RC] <;> omega
-private theorem cUpDown (b : Bool) (x : E)
-    (h : (b = true ∨ x.2 = false) → 0 < x.1) : cUp b (cDown b x) = x := by
-  rcases x with ⟨v, s⟩
-  cases b <;> cases s <;> simp_all [cUp, cDown] <;> omega
-private theorem cDownUp (b : Bool) (x : E) : cDown b (cUp b x) = x := by
-  rcases x with ⟨v, s⟩
-  cases b <;> cases s <;> simp [cUp, cDown]
 private def cFalse (b : Bool) (n : ℕ) :
-    {e : A (RC b) (n + 1) // (e.val 0).2 = false} ≃ A (RC b) n where
-  toFun e := ⟨fun i => cDown b (e.val.val i.succ),
-    (by
-      intro i
-      have hp := cFalsePositive b n e.val e.property i
-      have hb := e.val.property.1 i.succ
-      have hz : b = false → (e.val.val i.succ).2 = true →
-          (e.val.val i.succ).1 = 0 := by
-        intro h; subst b; exact cBarZero (n + 1) e.val i.succ
-      cases b <;> cases hi : (e.val.val i.succ).2 <;>
-        simp_all [cDown, Fin.val_succ]),
-    fun i j hij => cDownPair b _ _ (cFalsePositive b n e.val e.property i)
-      (cFalsePositive b n e.val e.property j)
-      (by intro h; subst b; exact cBarZero (n + 1) e.val i.succ)
-      (by intro h; subst b; exact cBarZero (n + 1) e.val j.succ)
-      (e.val.property.2 i.succ j.succ (Fin.succ_lt_succ_iff.mpr hij))⟩
-  invFun e := ⟨⟨Fin.cons (α := fun _ => E) (0, false) (fun i => cUp b (e.val i)),
-    consBound n _ false (by
-      intro i
-      have hb := e.property.1 i
-      cases b <;> cases hi : (e.val i).2 <;> simp [cUp, hi] <;> omega),
-    consPair (RC b) n _ false
-      (fun i j hij => cUpPair b _ _
-        (by intro hb; subst b; exact cBarZero n e i)
-        (by intro hb; subst b; exact cBarZero n e j) (e.property.2 i j hij))
-      (by
-        intro i
-        have hz : b = false → (e.val i).2 = true → (e.val i).1 = 0 := by
-          intro hb; subst b; exact cBarZero n e i
-        cases b <;> cases hi : (e.val i).2 <;> simp_all [RC, cUp])⟩, rfl⟩
-  left_inv e := by
-    apply Subtype.ext
-    apply Subtype.ext
-    funext i
-    induction i using Fin.cases with
-    | zero => exact Prod.ext (firstZero _ _ e.val).symm e.property.symm
-    | succ i => exact cUpDown b _ (cFalsePositive b n e.val e.property i)
-  right_inv e := by
-    apply Subtype.ext
-    funext i
-    exact cDownUp b (e.val i)
+    {e : A (RC b) (n + 1) // (e.val 0).2 = false} ≃ A (RC b) n := by
+  refine consShiftEquiv (RC b) n false (fun t => b || !t) ?_ ?_ ?_ ?_
+  · intro m e i h
+    cases b
+    · exact cBarZero m e i (by simpa using h)
+    · simp at h
+  · intro e
+    exact ⟨fun h => ⟨h, fun i hi => cFalsePositive b n e h i (by simpa using hi)⟩, And.left⟩
+  · intro x hx
+    cases b <;> cases hs : x.2 <;> simp_all [RC]
+  · intro x y hx hy
+    cases b <;> cases hs : x.2 <;> cases ht : y.2 <;> simp_all [RC]
 private theorem cCount (b : Bool) (n : ℕ) : signedInvAvoidCount (BC b) n = 2 ^ n := by
   have hc (n : ℕ) := countRel (BC b) (RC b) (cPair b) n
   induction n with
@@ -434,13 +446,6 @@ private def sixFalse (n : ℕ) :
     omega)⟩, e.property⟩
   left_inv e := rfl
   right_inv e := rfl
-private def allUp (x : E) : E := (x.1 + 1, x.2)
-private def allDown (x : E) : E := (x.1 - 1, x.2)
-private theorem sixUpPair (x y : E) (h : R6 x y) : R6 (allUp x) (allUp y) := by
-  simpa [R6, allUp] using h
-private theorem sixDownPair (x y : E) (hx : 0 < x.1) (hy : 0 < y.1)
-    (h : R6 x y) : R6 (allDown x) (allDown y) := by
-  cases hs : x.2 <;> cases ht : y.2 <;> simp_all [R6, allDown] <;> omega
 private theorem sixTruePositive (n : ℕ) (e : A R6 (n + 1))
     (h : (e.val 0).2 = true) (i : Fin n) : 0 < (e.val i.succ).1 := by
   have hp := e.property.2 0 i.succ (Fin.succ_pos i)
@@ -448,31 +453,13 @@ private theorem sixTruePositive (n : ℕ) (e : A R6 (n + 1))
   have hn := hp.1 h
   omega
 private def sixTrue (n : ℕ) :
-    {e : A R6 (n + 1) // (e.val 0).2 = true} ≃ A R6 n where
-  toFun e := ⟨fun i => allDown (e.val.val i.succ),
-    (by intro i; have hb := e.val.property.1 i.succ; simp only [allDown];
-        simp only [Fin.val_succ] at hb; omega),
-    fun i j hij => sixDownPair _ _ (sixTruePositive n e.val e.property i)
-      (sixTruePositive n e.val e.property j)
-      (e.val.property.2 i.succ j.succ (Fin.succ_lt_succ_iff.mpr hij))⟩
-  invFun e := ⟨⟨Fin.cons (α := fun _ => E) (0, true) (fun i => allUp (e.val i)),
-    consBound n _ true (fun i => Nat.add_le_add_right (e.property.1 i) 1),
-    consPair R6 n _ true (fun i j hij => sixUpPair _ _ (e.property.2 i j hij))
-      (by intro i; simp [R6, allUp])⟩, rfl⟩
-  left_inv e := by
-    apply Subtype.ext
-    apply Subtype.ext
-    funext i
-    induction i using Fin.cases with
-    | zero => exact Prod.ext (firstZero _ _ e.val).symm e.property.symm
-    | succ i =>
-      change ((e.val.val i.succ).1 - 1 + 1, (e.val.val i.succ).2) = e.val.val i.succ
-      exact Prod.ext (by have := sixTruePositive n e.val e.property i; omega) rfl
-  right_inv e := by
-    apply Subtype.ext
-    funext i
-    change ((e.val i).1 + 1 - 1, (e.val i).2) = e.val i
-    simp
+    {e : A R6 (n + 1) // (e.val 0).2 = true} ≃ A R6 n := by
+  refine consShiftEquiv R6 n true (fun _ => true) ?_ ?_ ?_ ?_
+  · simp
+  · intro e
+    exact ⟨fun h => ⟨h, fun i _ => sixTruePositive n e h i⟩, And.left⟩
+  · simp [R6]
+  · simp [R6]
 private theorem sixCount (n : ℕ) : signedInvAvoidCount B6 n = 2 ^ n := by
   have hc (n : ℕ) := countRel B6 R6 sixPair n
   induction n with
@@ -575,24 +562,6 @@ private noncomputable def aZero (b : Bool) (n : ℕ) :
     change Fin.snoc (α := fun _ => E) (Fin.init e.val.val)
       (0, aSign b n (Fin.init e.val.val)) = e.val.val
     rw [← aLast b n e, Fin.snoc_init_self]
-private def aUp (b : Bool) (x : E) : E :=
-  (if b || x.2 then x.1 + 1 else x.1, x.2)
-private def aDown (b : Bool) (x : E) : E :=
-  (if b || x.2 then x.1 - 1 else x.1, x.2)
-private theorem aUpPair (b : Bool) (x y : E)
-    (hx : b = false → x.2 = false → x.1 = 0)
-    (hy : b = false → y.2 = false → y.1 = 0)
-    (h : RA b x y) : RA b (aUp b x) (aUp b y) := by
-  cases b <;> cases hs : x.2 <;> cases ht : y.2 <;>
-    simp_all [RA, aUp]
-private theorem aDownPair (b : Bool) (x y : E)
-    (hx : (b = true ∨ x.2 = true) → 0 < x.1)
-    (hy : (b = true ∨ y.2 = true) → 0 < y.1)
-    (hxz : b = false → x.2 = false → x.1 = 0)
-    (hyz : b = false → y.2 = false → y.1 = 0)
-    (h : RA b x y) : RA b (aDown b x) (aDown b y) := by
-  cases b <;> cases hs : x.2 <;> cases ht : y.2 <;>
-    simp_all [RA, aDown] <;> omega
 private theorem aNoZeroFirst (b : Bool) (n : ℕ)
     (e : {e : A (RA b) (n + 1) // ¬ Z (n + 1) e.val}) : (e.val.val 0).2 = false := by
   cases hs : (e.val.val 0).2
@@ -607,61 +576,26 @@ private theorem aNoZeroPositive (b : Bool) (n : ℕ)
   have hf := aNoZeroFirst b n e
   have hz := firstZero _ _ e.val
   cases b <;> cases hs : (e.val.val i.succ).2 <;> simp_all [RA] <;> omega
-private theorem aDownUp (b : Bool) (x : E) : aDown b (aUp b x) = x := by
-  rcases x with ⟨v, s⟩
-  cases b <;> cases s <;> simp [aUp, aDown]
-private theorem aUpDown (b : Bool) (x : E)
-    (h : (b = true ∨ x.2 = true) → 0 < x.1) : aUp b (aDown b x) = x := by
-  rcases x with ⟨v, s⟩
-  cases b <;> cases s <;> simp_all [aUp, aDown] <;> omega
 private def aNoZero (b : Bool) (n : ℕ) :
-    {e : A (RA b) (n + 1) // ¬ Z (n + 1) e.val} ≃ A (RA b) n where
-  toFun e := ⟨fun i => aDown b (e.val.val i.succ),
-    (by
-      intro i
-      have hp := aNoZeroPositive b n e i
-      have hb := e.val.property.1 i.succ
-      have hz : b = false → (e.val.val i.succ).2 = false →
-          (e.val.val i.succ).1 = 0 := by
-        intro h; subst b; exact aPlainZero (n + 1) e.val i.succ
-      cases b <;> cases hi : (e.val.val i.succ).2 <;>
-        simp_all [aDown, Fin.val_succ]),
-    fun i j hij => aDownPair b _ _ (aNoZeroPositive b n e i) (aNoZeroPositive b n e j)
-      (by intro h; subst b; exact aPlainZero (n + 1) e.val i.succ)
-      (by intro h; subst b; exact aPlainZero (n + 1) e.val j.succ)
-      (e.val.property.2 i.succ j.succ (Fin.succ_lt_succ_iff.mpr hij))⟩
-  invFun e := ⟨⟨Fin.cons (α := fun _ => E) (0, false) (fun i => aUp b (e.val i)),
-    consBound n _ false (by
-      intro i
-      have hb := e.property.1 i
-      cases b <;> cases hs : (e.val i).2 <;> simp [aUp, hs] <;> omega),
-    consPair (RA b) n _ false
-      (fun i j hij => aUpPair b _ _
-        (by intro h; subst b; exact aPlainZero n e i)
-        (by intro h; subst b; exact aPlainZero n e j) (e.property.2 i j hij))
-      (by
-        intro i
-        have hz : b = false → (e.val i).2 = false → (e.val i).1 = 0 := by
-          intro h; subst b; exact aPlainZero n e i
-        cases b <;> cases hs : (e.val i).2 <;> simp_all [RA, aUp])⟩, (by
-      rintro ⟨i, hi, hs⟩
+    {e : A (RA b) (n + 1) // ¬ Z (n + 1) e.val} ≃ A (RA b) n := by
+  refine consShiftEquiv (RA b) n false (fun t => b || t) ?_ ?_ ?_ ?_
+  · intro m e i h
+    cases b
+    · exact aPlainZero m e i (by simpa using h)
+    · simp at h
+  · intro e
+    constructor
+    · intro h
+      exact ⟨aNoZeroFirst b n ⟨e, h⟩,
+        fun i hi => aNoZeroPositive b n ⟨e, h⟩ i (by simpa using hi)⟩
+    · rintro ⟨hf, hp⟩ ⟨i, hi, hs⟩
       induction i using Fin.cases with
-      | zero => simp at hs
-      | succ i =>
-        change (aUp b (e.val i)).1 = 0 at hi
-        change (e.val i).2 = true at hs
-        simp [aUp, hs] at hi)⟩
-  left_inv e := by
-    apply Subtype.ext
-    apply Subtype.ext
-    funext i
-    induction i using Fin.cases with
-    | zero => exact Prod.ext (firstZero _ _ e.val).symm (aNoZeroFirst b n e).symm
-    | succ i => exact aUpDown b _ (aNoZeroPositive b n e i)
-  right_inv e := by
-    apply Subtype.ext
-    funext i
-    exact aDownUp b (e.val i)
+      | zero => simp [hf] at hs
+      | succ i => exact (hp i (by simp [hs])).ne' hi
+  · intro x hx
+    cases b <;> cases hs : x.2 <;> simp_all [RA]
+  · intro x y hx hy
+    cases b <;> cases hs : x.2 <;> cases ht : y.2 <;> simp_all [RA]
 private theorem aCount (b : Bool) (n : ℕ) : signedInvAvoidCount (BA b) n = 2 ^ n := by
   have hc (n : ℕ) := countRel (BA b) (RA b) (aPair b) n
   induction n with
