@@ -15,18 +15,23 @@ Let $(X_t)_{0 \le t < \zeta}$ be a regular diffusion on an interval $(A, B)$ wit
 
 ## Depends on
 
+- [Regular diffusions on an interval and their scale functions](../regular-diffusions/regular-diffusion-on-an-interval.md)
 - [Backward generator of a one-dimensional diffusion](../../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/diffusion-generator.md)
 - [Scale function of a one-dimensional diffusion](../../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/scale-function.md)
 
 ## Proof depends on
 
-- [Scale function and exit probabilities for one-dimensional diffusions (process level)](../../../../Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/scale-function-and-exit-probabilities-for-one-di.md)
-- [Strong Markov property of Brownian motion](../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/strong-markov.md)
-- [Three-dimensional Bessel process](three-dimensional-bessel-process.md)
+- [Hitting probabilities and overall minimum of a regular diffusion that drifts upwards](../regular-diffusions/hitting-probabilities-and-overall-minimum.md), for the law of $\gamma$
+- [Conditioning a regular diffusion on hitting or avoiding a lower level](../regular-diffusions/conditioning-on-hitting-or-avoiding-a-lower-level.md), for the two transformed generators
+- [The path of a regular diffusion after its last visit to a level](../regular-diffusions/path-after-the-last-visit-to-a-level.md), for item 3 and for the diffusion started at $\gamma$ in item 2
+- [The paths of a regular diffusion before and after its overall minimum](../regular-diffusions/paths-before-and-after-the-overall-minimum.md), for the uniqueness of $\rho$ and for item 2
+- [Existence of regular conditional distributions (kernel form)](../../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md), for the conditional law of the path after the minimum, on the standard Borel space of paths
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md), for the lifetime as the first hitting time of the added point on the space of continuous paths
+- [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for a countable family of path events that determines a law
 
-## Expansion
+## Related results
 
-The linked pages cover the backward generator and the scale function of a diffusion given by its drift and infinitesimal variance, and its exit probabilities on an interval with finite scale values at both ends. Regular diffusions in the generality of the statement (an interval with $s(A) = -\infty$, generators given by scale and speed) and Doob transforms of a diffusion by a positive harmonic function have no page yet. A full expansion adds pages for these notions, then follows the route the first source describes after its proof (p. 240): Williams's path decomposition of the three-dimensional Bessel process, carried to a general regular diffusion by a change of scale and speed.
+- [Williams's decomposition of Brownian motion killed at zero](williams-decomposition-of-brownian-motion-killed-at-zero.md), the case of a Brownian motion, with the [three-dimensional Bessel process](three-dimensional-bessel-process.md)
 
 ## Sources
 

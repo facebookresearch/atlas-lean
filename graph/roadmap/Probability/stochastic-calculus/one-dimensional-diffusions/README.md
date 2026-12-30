@@ -21,6 +21,7 @@
 - [Moments of first-passage and absorption times](first-passage-moments-and-variances.md)
 - [First exit of a continuous real path from an open interval](first-exit-of-a-continuous-real-path.md)
 - [Threshold passages of a one-dimensional diffusion](threshold-passages-and-overshoot-free-paths.md)
+- [Regular diffusions on an interval](regular-diffusions/README.md)
 - [Brownian local time, Ray–Knight theorems, and Itô excursion theory](brownian-local-time-and-excursions/README.md)
 - [Persistence exponents, Brownian excursions, Airy area, and Feynman–Kac functionals](persistence-and-brownian-functionals/README.md)
 - [Killed transition kernel of the neutral Wright–Fisher diffusion](neutral-wright-fisher-killed-kernel.md)
