@@ -45,8 +45,9 @@ In that window `C₁` emerges `c₂` times, `C₂` emerges `c₁` times, and the
 * for mutual avoidance, `ν = (1, 1, -1, -1)`: coprime periods are global fixed points, and
   infinitely many pairs of periods that are not coprime are `1`-fixed points
   (`mutualAvoidance_fixedPoints`);
-* for the dependence tuples `(-1, 0, 1, 0)`, `(1, -1, 1, 0)` and `(0, -1, 1, 0)`: one period a
-  multiple of the other, or equal periods, give global fixed points (`dependence_fixedPoints`);
+* for the dependence tuples, a sufficient condition on a pair of periods at least `2` to be a
+  global fixed point: `c₂ ∣ c₁` for `(-1, 0, 1, 0)`, `c₁ ∣ c₂` for `(1, -1, 1, 0)`, and
+  `c₁ = c₂` for `(0, -1, 1, 0)` (`dependence_fixedPoints`);
 * for `(1, -1, -1, 0)`: no global fixed point, and a prime first period above the second one plus
   one gives a `1`-fixed point (`competition_fixedPoints`);
 * for the predator-prey tuple `(-1, 1, 1, -1)`: no global fixed point, and a prime second period

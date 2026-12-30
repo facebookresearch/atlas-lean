@@ -29,7 +29,8 @@ example : IsGlobalFixedPoint (fun _ _ => ((1 : ℚ), (-1 : ℚ))) 7 3 :=
 example : ¬ IsPFixedPoint (fun _ _ => ((0 : ℚ), (0 : ℚ))) 5 1 4 := fun h => absurd h.1 (by decide)
 
 /-! If the first species gains from a longer period, a change by `1` helps it, so no pair is a
-`1`-fixed point; but every pair is a `0`-fixed point, since the only change allowed is none. -/
+`1`-fixed point; but every pair of periods at least `2` is a `0`-fixed point, since the only
+change allowed is none. -/
 
 example (c₁ c₂ : ℕ) : ¬ IsPFixedPoint (fun c _ => ((c : ℚ), (0 : ℚ))) 1 c₁ c₂ := by
   rintro ⟨h₁, -, h, -⟩
