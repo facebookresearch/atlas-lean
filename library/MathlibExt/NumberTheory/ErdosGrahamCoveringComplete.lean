@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.NotCoveringOfNonintersecting
 public import MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
 
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -50,68 +51,6 @@ namespace MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
 
 open Filter Finset
 open scoped Topology
-
-private lemma incExc_indicator_real {ι : Type*} (F : Finset ι) (P : ι → Prop)
-    [DecidablePred P] :
-    (∑ S ∈ F.powerset.filter Finset.Nonempty,
-      ((-1 : ℝ) ^ (S.card + 1)) * (if ∀ i ∈ S, P i then (1 : ℝ) else 0)) =
-      if ∃ i ∈ F, P i then 1 else 0 := by
-  classical
-  let G := F.filter P
-  have h1 : (∑ S ∈ F.powerset.filter Finset.Nonempty,
-      ((-1 : ℝ) ^ (S.card + 1)) * (if ∀ i ∈ S, P i then (1 : ℝ) else 0)) =
-      ∑ S ∈ G.powerset.filter Finset.Nonempty, (-1 : ℝ) ^ (S.card + 1) := by
-    simp_rw [mul_ite, mul_one, mul_zero]
-    rw [← Finset.sum_filter]
-    refine Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext S
-    simp only [mem_filter, mem_powerset, Finset.subset_iff, G]
-    constructor
-    · rintro ⟨⟨hSF, hne⟩, hP⟩
-      exact ⟨fun i hi => ⟨hSF hi, hP i hi⟩, hne⟩
-    · rintro ⟨hSG, hne⟩
-      exact ⟨⟨fun i hi => (hSG hi).1, hne⟩, fun i hi => (hSG hi).2⟩
-  rw [h1]
-  have hpow : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card = if G = ∅ then 1 else 0 := by
-    have h : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card =
-        ∑ m ∈ range (G.card + 1), G.card.choose m • (-1 : ℝ) ^ m :=
-      Finset.sum_powerset_apply_card (fun k => (-1 : ℝ) ^ k)
-    rw [h]
-    have hbin : ∑ m ∈ range (G.card + 1), (G.card.choose m : ℝ) * (-1 : ℝ) ^ m =
-        ((-1 : ℝ) + 1) ^ G.card := by
-      rw [add_pow]
-      refine Finset.sum_congr rfl fun m _ => by ring
-    simp only [nsmul_eq_mul]
-    rw [hbin]
-    by_cases hG : G = ∅
-    · rw [hG]; simp
-    · have hpos : 0 < G.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hG)
-      simp [hG, zero_pow hpos.ne']
-  have hsplit : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card =
-      1 + ∑ S ∈ G.powerset.filter Finset.Nonempty, (-1 : ℝ) ^ S.card := by
-    rw [← Finset.add_sum_erase _ _ (Finset.empty_mem_powerset G)]
-    simp only [card_empty, pow_zero]
-    congr 1
-    refine Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext S
-    simp only [mem_erase, mem_powerset, mem_filter, Finset.nonempty_iff_ne_empty]
-    tauto
-  have hneg : ∑ S ∈ G.powerset.filter Finset.Nonempty, (-1 : ℝ) ^ (S.card + 1) =
-      -(∑ S ∈ G.powerset.filter Finset.Nonempty, (-1 : ℝ) ^ S.card) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun S _ => by rw [pow_succ]; ring
-  rw [hneg]
-  have hGne : (∃ i ∈ F, P i) ↔ G ≠ ∅ := by
-    simp [G, Finset.nonempty_iff_ne_empty.symm, Finset.Nonempty]
-  split_ifs with h
-  · have hG : G ≠ ∅ := hGne.mp h
-    have hpow0 : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card = 0 := by simpa [hG] using hpow
-    linarith
-  · have hG : G = ∅ := by
-      by_contra hne
-      exact h (hGne.mpr hne)
-    have hpow1 : ∑ S ∈ G.powerset, (-1 : ℝ) ^ S.card = 1 := by simp [hG]
-    linarith
 
 private lemma exists_crt_finset {ι : Type*} (d : ι → ℕ) (a : ι → ℤ)
     (S : Finset ι) (hd : ∀ i ∈ S, 0 < d i)
@@ -202,32 +141,16 @@ public theorem tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
         ((((Finset.Icc 1 N).filter fun x : ℕ =>
           ∀ i ∈ S, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]).card : ℕ) : ℝ) := by
     intro N
-    have hsum_ind : ((((Finset.Icc 1 N).filter fun x : ℕ =>
-        ∃ i, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]).card : ℕ) : ℝ) =
-        ∑ x ∈ Finset.Icc 1 N,
-          if ∃ i ∈ (Finset.univ : Finset (Fin t)), (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]
-            then (1 : ℝ) else 0 := by
-      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
-      congr 2
-      ext x
-      simp
-    rw [hsum_ind]
-    have hinc : ∀ x ∈ Finset.Icc 1 N,
-        (if ∃ i ∈ (Finset.univ : Finset (Fin t)), (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]
-          then (1 : ℝ) else 0) =
-        ∑ S ∈ (Finset.univ : Finset (Fin t)).powerset.filter Finset.Nonempty,
-          (-1 : ℝ) ^ (S.card + 1) *
-            (if ∀ i ∈ S, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)] then (1 : ℝ) else 0) := fun x _ => by
-      convert (incExc_indicator_real (Finset.univ : Finset (Fin t))
-        (fun i => (x : ℤ) ≡ a i [ZMOD (d i : ℤ)])).symm
-    calc ∑ x ∈ Finset.Icc 1 N,
-            (if ∃ i ∈ (Finset.univ : Finset (Fin t)), (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]
-              then (1 : ℝ) else 0)
-        = ∑ x ∈ Finset.Icc 1 N,
+    simp only [Finset.natCast_card_filter]
+    calc
+      _ = ∑ x ∈ Finset.Icc 1 N,
             ∑ S ∈ (Finset.univ : Finset (Fin t)).powerset.filter Finset.Nonempty,
               (-1 : ℝ) ^ (S.card + 1) *
-                (if ∀ i ∈ S, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)] then (1 : ℝ) else 0) :=
-          Finset.sum_congr rfl hinc
+                (if ∀ i ∈ S, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)] then (1 : ℝ) else 0) := by
+          refine Finset.sum_congr rfl fun x _ => ?_
+          simpa [Set.indicator, zsmul_eq_mul] using
+            Finset.indicator_biUnion_eq_sum_powerset Finset.univ
+              (fun i => {y : ℕ | (y : ℤ) ≡ a i [ZMOD (d i : ℤ)]}) (fun _ => (1 : ℝ)) x
       _ = ∑ S ∈ (Finset.univ : Finset (Fin t)).powerset.filter Finset.Nonempty,
             (-1 : ℝ) ^ (S.card + 1) *
               ∑ x ∈ Finset.Icc 1 N,
@@ -253,12 +176,6 @@ public theorem tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
               intro hall
               exact absurd (hCD i j hij ⟨x, hall i hiS, hall j hjS⟩) hncop
             rw [hzero, mul_zero]
-      _ = ∑ S ∈ good, (-1 : ℝ) ^ (S.card + 1) *
-            ((((Finset.Icc 1 N).filter fun x : ℕ =>
-              ∀ i ∈ S, (x : ℤ) ≡ a i [ZMOD (d i : ℤ)]).card : ℕ) : ℝ) := by
-          refine Finset.sum_congr rfl fun S _ => ?_
-          congr 1
-          rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
   have hterm : ∀ S ∈ good,
       Tendsto (fun N : ℕ => (-1 : ℝ) ^ (S.card + 1) *
         (((((Finset.Icc 1 N).filter fun x : ℕ =>
