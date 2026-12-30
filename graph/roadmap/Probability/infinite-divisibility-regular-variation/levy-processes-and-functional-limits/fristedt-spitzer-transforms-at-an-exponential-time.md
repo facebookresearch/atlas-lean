@@ -44,11 +44,13 @@ and [splitting at the supremum](splitting-at-the-supremum-at-an-exponential-time
 - [Dyadic approximation of Lévy extrema at an exponential time](dyadic-approximation-of-levy-extrema.md)
 - [Weighted Riemann sums for the laws of a Lévy process](weighted-riemann-sums-for-levy-laws.md)
 - [Dominated convergence along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-
-## Expansion
-
-- Continuity of the one-sided test functions for $\operatorname{Re}z\ge 0$.
-- A linear bound at zero for these functions, including purely imaginary $z$.
+- [Value of the complex exponential at zero](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
+- [The composite of two continuous maps is continuous](../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-maps-composite-continuous.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+- [Bounding displacement by elapsed time](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/geometry-and-regularity-of-first-derivatives/mean-value-bound-on-a-segment/bounding-displacement-by-elapsed-time.md)
 
 ## Sources
 
