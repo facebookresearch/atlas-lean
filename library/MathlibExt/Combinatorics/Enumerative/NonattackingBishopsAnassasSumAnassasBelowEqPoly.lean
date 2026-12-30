@@ -99,14 +99,9 @@ private theorem inner_sum_eq (m k j p c : ℕ) (hc : p + k - j ≤ c) (hcp : c �
     rw [hsub2]
     linear_combination
       ((k.choose (j - (k + p - c) - u) : ℚ) * (m.choose c : ℚ)) * htri
-  trans ∑ u ∈ range (j - (k + p - c) + 1),
-    (m.choose c : ℚ) *
-      ((p.choose (k + p - c) : ℚ) *
-        (((p - (k + p - c)).choose u : ℚ) * (k.choose (j - (k + p - c) - u) : ℚ)))
-  · exact sum_congr rfl hterm
-  · rw [← mul_sum, ← mul_sum]
-    have e2 : j - (k + p - c) = c - (p + k - j) := by omega
-    rw [e2, choose_mul_vandermonde_Q p (k + p - c) k (c - (p + k - j)) c (by omega)]
+  rw [sum_congr rfl hterm, ← mul_sum, ← mul_sum]
+  have e2 : j - (k + p - c) = c - (p + k - j) := by omega
+  rw [e2, choose_mul_vandermonde_Q p (k + p - c) k (c - (p + k - j)) c (by omega)]
 
 private theorem choose_mul_choose_eq_sum (m k j p : ℕ) (hjk : j ≤ k) (hkm : k ≤ m) :
     (m.choose (p + k - j) : ℚ) * ((m - k + j).choose j : ℚ)
@@ -184,36 +179,10 @@ private theorem quasi_eq_binomial_sum_Q (x : ℚ) (k : ℕ) (a : ℕ → ℚ) :
       (∑ i ∈ Icc d (2 * k),
         (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i) * x ^ d) =
       ∑ i ∈ range (2 * k + 1), Ring.choose x i * a i := by
-  have hswap :
-      (∑ d ∈ range (2 * k + 1), ∑ i ∈ Icc d (2 * k),
-        (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d) =
-      ∑ i ∈ range (2 * k + 1), ∑ d ∈ range (i + 1),
-        (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d := by
-    have hIcc (d : ℕ) : Icc d (2 * k) = Ico d (2 * k + 1) := by
-      ext y
-      simp only [mem_Icc, mem_Ico]
-      omega
-    have hrange : range (2 * k + 1) = Ico 0 (2 * k + 1) := Finset.range_eq_Ico _
-    have hrange2 (i : ℕ) : range (i + 1) = Ico 0 (i + 1) := Finset.range_eq_Ico _
-    calc (∑ d ∈ range (2 * k + 1), ∑ i ∈ Icc d (2 * k),
-            (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d)
-        = ∑ d ∈ Ico 0 (2 * k + 1), ∑ i ∈ Ico d (2 * k + 1),
-            (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d := by
-          rw [hrange]
-          apply sum_congr rfl
-          intro d _
-          rw [hIcc d]
-      _ = ∑ i ∈ Ico 0 (2 * k + 1), ∑ d ∈ Ico 0 (i + 1),
-            (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d :=
-          Finset.sum_Ico_Ico_comm 0 (2 * k + 1) _
-      _ = ∑ i ∈ range (2 * k + 1), ∑ d ∈ range (i + 1),
-            (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * a i * x ^ d := by
-          rw [← hrange]
-          apply sum_congr rfl
-          intro i _
-          rw [← hrange2 i]
   simp only [sum_mul]
-  rw [hswap]
+  rw [sum_comm' (t' := range (2 * k + 1)) (s' := fun i => range (i + 1)) fun d i => by
+    simp only [mem_range, mem_Icc]
+    omega]
   refine sum_congr rfl fun i _ => ?_
   rw [choose_eq_stirlingFirst_sum_Q, sum_mul]
   refine sum_congr rfl fun d _ => ?_
@@ -274,52 +243,22 @@ private theorem per_piece_eq (m k j : ℕ) (hj : j ≤ k) :
         rw [Nat.cast_add, Nat.cast_sub hkm]
       rw [← hcast]
       exact prod_range_sub_eq_factorial_mul_choose (m - k + j) j
-    rw [hfall]
-    have h3 := choose_mul_choose_eq_sum m k j p hj hkm
-    have hperB : ∀ b ∈ range (j + 1),
-        (∑ i ∈ range (k + p + 1),
-          (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
+    calc
+      _ = (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
             ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) *
             (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-            (p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (b.choose (k + p - i) : ℚ) *
-            (m.choose i : ℚ))
-        = (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-          ((2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-            ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ))) *
-          ((p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (((m + b).choose (k + p) : ℕ) : ℚ)) := by
-      intro b _
-      have hv := vandermonde_Q m b (k + p)
-      rw [hv, mul_sum, mul_sum]
-      apply sum_congr rfl
-      intro i _
-      ring
-    have hperP : (∑ b ∈ range (j + 1), ∑ i ∈ range (k + p + 1),
-          (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-            ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) *
-            (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-            (p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (b.choose (k + p - i) : ℚ) *
-            (m.choose i : ℚ))
-        = ∑ b ∈ range (j + 1),
-          (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-            ((2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-              ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ))) *
-            ((p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (((m + b).choose (k + p) : ℕ) : ℚ)) :=
-      sum_congr rfl hperB
-    rw [hperP]
-    have h3s := congrArg (fun y : ℚ =>
-      (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-        ((2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-          ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) +
-            ((k - j + 1).choose j : ℚ))) * y) h3
-    rw [mul_sum] at h3s
-    rw [← h3s]
-    ring
+            ((m.choose (p + k - j) : ℚ) * ((m - k + j).choose j : ℚ)) := by
+        rw [hfall]
+        ring
+      _ = _ := by
+        rw [choose_mul_choose_eq_sum m k j p hj hkm, mul_sum]
+        refine sum_congr rfl fun b _ => ?_
+        rw [vandermonde_Q m b (k + p), mul_sum, mul_sum]
+        refine sum_congr rfl fun i _ => ?_
+        ring
   · have hgt : m < k := by omega
-    have hLHS0 : (∏ t ∈ range j, ((m : ℚ) - k + j - t)) *
-        (extStirlingSecond m ((m : ℤ) - k + j) : ℚ) *
-        (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-        ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) = 0 := by
-      by_cases hmj : m + j < k
+    trans (0 : ℚ)
+    · by_cases hmj : m + j < k
       · have hneg : (m : ℤ) - k + j < 0 := by omega
         simp [extStirlingSecond, not_le.mpr hneg]
       · have hmj' : k ≤ m + j := by omega
@@ -332,12 +271,7 @@ private theorem per_piece_eq (m k j : ℕ) (hj : j ≤ k) :
         have hfall0 : (∏ t ∈ range j, ((m : ℚ) - k + j - t)) = 0 :=
           prod_eq_zero (mem_range.mpr ht_lt) hfactor
         simp [hfall0]
-    have hRHS0 : (∑ p ∈ range (k - j + 1), ∑ b ∈ range (j + 1), ∑ i ∈ range (k + p + 1),
-        (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-          ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) *
-          (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-          (p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (b.choose (k + p - i) : ℚ) *
-          (m.choose i : ℚ)) = 0 := by
+    · symm
       apply sum_eq_zero
       intro p _
       apply sum_eq_zero
@@ -358,7 +292,6 @@ private theorem per_piece_eq (m k j : ℕ) (hj : j ≤ k) :
       · have hz : (p.choose b : ℚ) = 0 := by
           rw [Nat.choose_eq_zero_of_lt (by omega : p < b), Nat.cast_zero]
         simp [hz]
-    rw [hLHS0, hRHS0]
 
 private def innerCoeff (k i : ℕ) : ℚ :=
   ∑ j ∈ range (min ((k + 1) / 2) (2 * k - i) + 1),
@@ -447,35 +380,9 @@ public theorem sum_anassasBelow_eq_poly (m k : ℕ) :
           (m : ℚ) ^ d
     := by
   rw [sum_anassasBelow_eq]
-  have hfold : (∑ d ∈ range (2 * k + 1),
-        (∑ i ∈ Icc d (2 * k), (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) *
-          ∑ j ∈ range (min ((k + 1) / 2) (2 * k - i) + 1),
-            (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-              ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) *
-              (j.factorial : ℚ) *
-              ∑ p ∈ Icc (i - k) (k - j), (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-                ∑ b ∈ range (j + 1),
-                  (p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (b.choose (k + p - i) : ℚ)) *
-          (m : ℚ) ^ d)
-      = (∑ d ∈ range (2 * k + 1),
-        (∑ i ∈ Icc d (2 * k),
-          (-1) ^ (i - d) / (i.factorial : ℚ) * (Nat.stirlingFirst i d : ℚ) * innerCoeff k i) *
-          (m : ℚ) ^ d) := rfl
-  rw [hfold, middle_eq_target m k]
-  have hPJ : ∀ j ∈ range ((k + 1) / 2 + 1),
-      (∏ t ∈ range j, ((m : ℚ) - k + j - t)) * (extStirlingSecond m ((m : ℤ) - k + j) : ℚ) *
-        (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-        ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) =
-      ∑ p ∈ range (k - j + 1), ∑ b ∈ range (j + 1), ∑ i ∈ range (k + p + 1),
-        (2 : ℚ) ^ ((k : ℤ) - 2 * j) *
-          ((if j = 0 then 0 else ((k - j).choose (j - 1) : ℚ)) + ((k - j + 1).choose j : ℚ)) *
-          (j.factorial : ℚ) * (twoAssocStirlingSecond (p + k - j) p : ℚ) *
-          (p.choose b : ℚ) * (k.choose (j - b) : ℚ) * (b.choose (k + p - i) : ℚ) *
-          (m.choose i : ℚ) := by
-    intro j hj
-    exact per_piece_eq m k j (by have h := mem_range.mp hj; omega)
-  have hflat1 := sum_congr rfl hPJ
-  rw [hflat1, reindex_sums m k]
+  refine Eq.trans ?_ (middle_eq_target m k).symm
+  rw [sum_congr rfl fun j hj => per_piece_eq m k j (by have h := mem_range.mp hj; omega),
+    reindex_sums m k]
   simp only [middleSum, innerCoeff, mul_sum]
   apply sum_congr rfl
   intro i _
