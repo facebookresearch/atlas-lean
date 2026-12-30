@@ -61,12 +61,7 @@ private theorem Cut.mid_rev {n : ℕ} (c : Cut n) (i : Fin n) : c.mid (c.rev i) 
   grind [Cut.mid, Cut.rev_val]
 
 private theorem Cut.rev_rev {n : ℕ} (c : Cut n) (i : Fin n) : c.rev (c.rev i) = i := by
-  apply Fin.ext
-  simp only [Cut.rev_val, Cut.mid_rev]
-  split_ifs with h
-  · obtain ⟨_, _⟩ := h
-    omega
-  · rfl
+  grind [Cut.mid, Cut.rev_val]
 
 private theorem Cut.rev_lt {n : ℕ} (c : Cut n) (i j : Fin n) :
     c.rev i < c.rev j ↔ if c.mid i ∧ c.mid j then j < i else i < j := by
@@ -95,8 +90,7 @@ private def Cut.zone {n : ℕ} (c : Cut n) (i : Fin n) : Fin 3 :=
 
 private theorem Cut.zone_mono {n : ℕ} (c : Cut n) : Monotone c.zone := by
   intro i j hij
-  simp only [Cut.zone, Fin.le_def] at *
-  split_ifs <;> simp_all <;> omega
+  grind [Cut.zone]
 
 private theorem Cut.zone_one {n : ℕ} (c : Cut n) (i : Fin n) : c.zone i = 1 ↔ c.mid i := by
   simp only [Cut.zone, Cut.mid]
@@ -313,54 +307,17 @@ private theorem clean_between_seams {p : Peg} (hs : ∀ i, p.mark i ≠ 0) (c : 
     {a b : ℕ} (hab : a ≠ b) (hl : 0 < c.lo) (hr : c.hi < p.size) (hlr : c.lo < c.hi)
     (h : Seams p fun y => if y = c.lo then some a else if y = c.hi then some b else none) :
     (flip p c).Clean := by
-  apply (clean_iff_tips (signed_flip hs c)).mpr
-  refine fun (i j : Fin p.size) hij => ?_
+  refine (clean_iff_tips (signed_flip hs c)).mpr fun (i j : Fin p.size) hij => ?_
   change i.val + 1 = j.val at hij
+  have hL := h ⟨c.lo - 1, by omega⟩ ⟨c.lo, by omega⟩ (Nat.sub_add_cancel hl)
+  have hR := h ⟨c.hi - 1, by omega⟩ ⟨c.hi, hr⟩ (Nat.sub_add_cancel (by omega))
+  have hij' := h i j hij
+  have hji' := h (c.rev j) (c.rev i)
+  have ht (x y : Fin p.size) (r : Bool) (hxy : x.val = y.val) : tip p x r = tip p y r := by
+    rw [Fin.ext hxy]
   simp only [tip_flip p c hs]
-  have hl₁ : (⟨c.lo - 1, by omega⟩ : Fin p.size).val + 1 = c.lo := by simp only; omega
-  have hL := h ⟨c.lo - 1, by omega⟩ ⟨c.lo, by omega⟩ hl₁
-  have hr₁ : (⟨c.hi - 1, by omega⟩ : Fin p.size).val + 1 = c.hi := by simp only; omega
-  have hR := h ⟨c.hi - 1, by omega⟩ ⟨c.hi, hr⟩ hr₁
-  simp only [ite_true] at hL
-  simp only [show c.hi ≠ c.lo by omega, ite_false, ite_true] at hR
-  by_cases hi : c.mid i <;> by_cases hj : c.mid j
-  · have ei := c.rev_val i
-    have ej := c.rev_val j
-    simp only [hi, hj, ite_true] at ei ej ⊢
-    obtain ⟨_, _⟩ := hi
-    obtain ⟨_, _⟩ := hj
-    have hs' := h (c.rev j) (c.rev i) (by omega)
-    simp only [show (c.rev i).val ≠ c.lo by omega, show (c.rev i).val ≠ c.hi by omega,
-      ite_false] at hs'
-    exact Ne.symm hs'
-  · have ei : c.rev i = ⟨c.lo, by omega⟩ := by
-      apply Fin.ext
-      simp only [Cut.rev_val, hi, ite_true]
-      unfold Cut.mid at hi hj
-      omega
-    have ej : c.rev j = ⟨c.hi, hr⟩ := by
-      apply Fin.ext
-      simp only [Cut.rev_val, hj, ite_false]
-      unfold Cut.mid at hi hj
-      omega
-    simpa only [hi, hj, ite_true, ite_false, Bool.not_true, ei, ej, hL.2, hR.2] using hab
-  · have ei : c.rev i = ⟨c.lo - 1, by omega⟩ := by
-      apply Fin.ext
-      simp only [Cut.rev_val, hi, ite_false]
-      unfold Cut.mid at hi hj
-      omega
-    have ej : c.rev j = ⟨c.hi - 1, by omega⟩ := by
-      apply Fin.ext
-      simp only [Cut.rev_val, hj, ite_true]
-      unfold Cut.mid at hi hj
-      omega
-    simpa only [hi, hj, ite_true, ite_false, Bool.not_false, ei, ej, hL.1, hR.1] using hab
-  · have ei : c.rev i = i := Fin.ext (by simp [Cut.rev_val, hi])
-    have ej : c.rev j = j := Fin.ext (by simp [Cut.rev_val, hj])
-    simp only [hi, hj, ite_false, ei, ej]
-    have hs' := h i j hij
-    unfold Cut.mid at hi hj
-    simpa only [show j.val ≠ c.lo by omega, show j.val ≠ c.hi by omega, ite_false] using hs'
+  -- Split on whether `i` and `j` lie in the reversed block.
+  grind [Cut.mid, Cut.rev_val]
 
 private def inner {p : Peg} (u : Fin p.size) (v : Fin (p.size + 1)) (hvu : v.val ≤ u.val) :
     Cut ((splitPeg p u).size + 1) :=
@@ -374,22 +331,14 @@ private theorem clean_step {p : Peg} (hc : p.Clean) (hs : ∀ i, p.mark i ≠ 0)
   apply clean_between_seams (signed_split (signed_split hs u) v) _
     (Ne.symm (bump_ne ((splitPeg p u).perm v).val ((p.perm u).val + 1)))
   · exact Nat.succ_pos _
-  · change u.val + 2 < p.size + 2
-    have := u.isLt
-    omega
-  · change v.val + 1 < u.val + 2
-    omega
+  · exact Nat.add_lt_add_right u.isLt 2
+  · exact Nat.succ_lt_succ (Nat.lt_succ_of_le hvu)
   · convert h₁ using 1
     funext y
     have he : (if y ≤ v.val then y else y - 1) = u.val + 1 ↔ y = u.val + 2 := by
       split_ifs <;> omega
-    simp only [inner, he, Option.map_none]
-    let a := ((splitPeg p u).perm v).val + 1
-    let b := (p.perm u).val + 1
-    let f := bump ((splitPeg p u).perm v).val
-    change (if y = v.val + 1 then some a else if y = u.val + 2 then some (f b) else none) =
-      if y = v.val + 1 then some a else (if y = u.val + 2 then some b else none).map f
-    split_ifs <;> rfl
+    simp only [inner, he, apply_ite (Option.map _), Option.map_none, Option.map_some]
+    rfl
 
 private structure Generator (k : ℕ) (p : Peg) : Prop where
   size_eq : p.size = 2 * k + 1
