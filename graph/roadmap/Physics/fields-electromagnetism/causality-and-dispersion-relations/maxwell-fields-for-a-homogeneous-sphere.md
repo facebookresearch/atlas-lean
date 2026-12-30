@@ -23,10 +23,13 @@ The range of validity of uniqueness and nonvanishing of both matching denominato
 - [Angular orthogonality in the Mie expansion](angular-orthogonality-in-the-mie-expansion.md): polar projections of the tangential traces.
 - [An entire solution pair for the free radial equation](../../../Analysis/special-functions/bessel-functions/energy-normalized-free-radial-solutions/an-entire-solution-pair-for-the-free-radial-equation.md): radial differential equation and independent solutions.
 - [Poynting's theorem](../electrodynamics/poynting-theorem.md): the energy balance for the uniqueness argument.
+- [Nonvanishing of the Mie denominators for a passive sphere](passive-sphere-matching-denominators.md): both determinants at each degree when $\operatorname{Im}(m^2)\ge0$.
 
 ## Expansion
 
-Specify the material hypotheses for uniqueness and test the original index range for poles. Verify the vector Helmholtz and curl equations, regularity at the origin, completeness of the angular decomposition and the outgoing condition. Construct the interior field, justify traces and termwise operations, and derive both matching systems from continuity at the interface. Establish nonvanishing on the justified domain and handle possible exceptional parameters separately.
+The passive denominator estimate concerns one degree at a time. It does not imply convergence or uniqueness of the full field. For example, $m=-1+i$ has $\operatorname{Im}m>0$ but $m^2=-2i$. Test for exceptional parameters outside the passive range separately.
+
+Check the sources for the incident normalization, material hypotheses and outgoing convention. Verify the curl equations, regularity at the center, angular completeness and radiation condition. Construct the interior field, justify the traces and termwise operations, derive the two matching systems and establish uniqueness for the stated material domain.
 
 ## Sources
 
