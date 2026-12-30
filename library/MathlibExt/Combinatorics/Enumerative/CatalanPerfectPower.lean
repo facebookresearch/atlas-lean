@@ -18,22 +18,12 @@ Authors: Patrick Stevens, Bolton Bailey
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
-import Mathlib.Data.Int.Star
 import Mathlib.Data.Nat.Choose.Dvd
+import Mathlib.NumberTheory.Bertrand
 import Mathlib.NumberTheory.Primorial
-import Mathlib.RingTheory.Etale.Weakly
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -42,91 +32,13 @@ namespace MetaMathlibExt
 /-! # Catalan numbers are never perfect powers
 -/
 
--- A real-analytic inequality, adapting `Bertrand.real_main_inequality` with an
--- extra `2 * x` factor (which the original bound has room to absorb for `x ≥ 512`).
-open Real in
-private theorem my_real_inequality {x : ℝ} (x_large : (512 : ℝ) ≤ x) :
-    x * (2 * x) ^ (√(2 * x) + 1) * 4 ^ (2 * x / 3) ≤ 4 ^ x := by
-  let f : ℝ → ℝ := fun x => log x + √(2 * x) * log (2 * x) + log (2 * x) - log 4 / 3 * x
-  have hf' : ∀ x, 0 < x → 0 < x * (2 * x) ^ (√(2 * x) + 1) / 4 ^ (x / 3) := fun x h =>
-    div_pos (mul_pos h (rpow_pos_of_pos (mul_pos two_pos h) _)) (rpow_pos_of_pos four_pos _)
-  have hf : ∀ x, 0 < x → f x = log (x * (2 * x) ^ (√(2 * x) + 1) / 4 ^ (x / 3)) := by
-    intro x h5
-    have h6 := mul_pos (zero_lt_two' ℝ) h5
-    have h7 := rpow_pos_of_pos h6 (√(2 * x) + 1)
-    rw [log_div (mul_pos h5 h7).ne' (rpow_pos_of_pos four_pos _).ne', log_mul h5.ne' h7.ne',
-      log_rpow h6, log_rpow zero_lt_four, ← mul_div_right_comm, ← mul_div, mul_comm x]
-    change log x + √(2 * x) * log (2 * x) + log (2 * x) - log 4 / 3 * x = _
-    ring
-  have h5 : 0 < x := lt_of_lt_of_le (by norm_num1) x_large
-  rw [← div_le_one (rpow_pos_of_pos four_pos x), ← div_div_eq_mul_div, ← rpow_sub four_pos, ←
-    mul_div 2 x, mul_div_left_comm, ← mul_one_sub, (by norm_num1 : (1 : ℝ) - 2 / 3 = 1 / 3),
-    mul_one_div, ← log_nonpos_iff (hf' x h5).le, ← hf x h5]
-  have h : ConcaveOn ℝ (Set.Ioi 0.5) f := by
-    apply ConcaveOn.sub
-    · apply ConcaveOn.add
-      · apply ConcaveOn.add
-        · exact strictConcaveOn_log_Ioi.concaveOn.subset
-            (Set.Ioi_subset_Ioi (by norm_num)) (convex_Ioi 0.5)
-        · convert!
-            ((strictConcaveOn_sqrt_mul_log_Ioi.concaveOn.comp_linearMap ((2 : ℝ) • LinearMap.id)))
-            using 1
-          ext y
-          simp only [Set.mem_Ioi, Set.mem_preimage, LinearMap.smul_apply,
-            LinearMap.id_coe, id_eq, smul_eq_mul]
-          rw [← mul_lt_mul_iff_right₀ (two_pos)]
-          norm_num1
-          rfl
-      · refine (strictConcaveOn_log_Ioi.concaveOn.comp_linearMap
-          ((2 : ℝ) • LinearMap.id)).subset ?_ (convex_Ioi 0.5)
-        intro y hy
-        simp only [Set.mem_Ioi, Set.mem_preimage, LinearMap.smul_apply,
-          LinearMap.id_coe, id_eq, smul_eq_mul] at *
-        linarith
-    apply ConvexOn.smul
-    · refine div_nonneg (log_nonneg (by norm_num1)) (by norm_num1)
-    · exact convexOn_id (convex_Ioi (0.5 : ℝ))
-  suffices ∃ x1 x2, 0.5 < x1 ∧ x1 < x2 ∧ x2 ≤ x ∧ 0 ≤ f x1 ∧ f x2 ≤ 0 by
-    obtain ⟨x1, x2, h1, h2, h0, h3, h4⟩ := this
-    exact (h.right_le_of_le_left'' h1 ((h1.trans h2).trans_le h0) h2 h0 (h4.trans h3)).trans h4
-  refine ⟨18, 512, by norm_num1, by norm_num1, x_large, ?_, ?_⟩
-  · have h18 : √(2 * 18 : ℝ) = 6 :=
-      (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num1)).mpr (by norm_num1)
-    rw [hf _ (by norm_num1), log_nonneg_iff (by positivity), h18, one_le_div (by norm_num1)]
-    norm_num1
-  · have h512 : √(2 * 512) = 32 :=
-      (sqrt_eq_iff_mul_self_eq_of_pos (by norm_num1)).mpr (by norm_num1)
-    rw [hf _ (by norm_num1), log_nonpos_iff (hf' _ (by norm_num1)).le, h512,
-        div_le_one (by positivity)]
-    rw [show (32 : ℝ) + 1 = ((33 : ℕ) : ℝ) by norm_num1,
-        show (512 : ℝ) = 2 ^ (9 : ℕ) by norm_num1,
-        show (2 : ℝ) * 2 ^ (9 : ℕ) = 2 ^ (10 : ℕ) by norm_num1,
-        rpow_natCast, ← pow_mul, ← pow_add, ← rpow_natCast]
-    rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℝ) by rw [rpow_two]; norm_num1, ← rpow_mul (by norm_num1)]
-    apply rpow_le_rpow_of_exponent_le (by norm_num1)
-    norm_num1
-
--- The Nat analogue of `my_real_inequality`, matching `bertrand_main_inequality`.
-open Nat in
-private theorem my_bertrand_inequality {n : ℕ} (n_large : 512 ≤ n) :
-    n * (2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3) ≤ 4 ^ n := by
-  rw [← @Nat.cast_le ℝ]
-  push_cast [← Real.rpow_natCast]
-  refine _root_.trans ?_ (my_real_inequality (by exact_mod_cast n_large))
-  gcongr
-  · exact_mod_cast (show 1 ≤ 2 * n by omega)
-  · exact_mod_cast Real.nat_sqrt_le_real_sqrt
-  · norm_num1
-  · exact Nat.cast_div_le.trans (le_of_eq (by push_cast; ring))
-
--- An unconditional bound on the contribution of primes `≤ 2 * n / 3` to
+-- For positive `n`, a bound on the contribution of primes `≤ 2 * n / 3` to
 -- `centralBinom n`, extracted from the proof of `centralBinom_le_of_no_bertrand_prime`.
+-- Counting primes in `(1, √(2n)]` instead of `[1, √(2n)]` saves a factor of `2n` for `n + 1`.
 open Nat in
-private theorem prod_small_le (n : ℕ) (n_large : 2 < n) :
+private theorem prod_small_le (n : ℕ) (n2_pos : 0 < 2 * n) :
     ∏ p ∈ Finset.range (2 * n / 3 + 1), p ^ (Nat.centralBinom n).factorization p
-      ≤ (2 * n) ^ Nat.sqrt (2 * n) * 4 ^ (2 * n / 3) := by
-  have n_pos : 0 < n := (Nat.zero_le _).trans_lt n_large
-  have n2_pos : 1 ≤ 2 * n := mul_pos (zero_lt_two' ℕ) n_pos
+      ≤ (2 * n) ^ (Nat.sqrt (2 * n) - 1) * 4 ^ (2 * n / 3) := by
   let S := {p ∈ Finset.range (2 * n / 3 + 1) | Nat.Prime p}
   let f x := x ^ n.centralBinom.factorization x
   have hS : ∏ x ∈ S, f x = ∏ x ∈ Finset.range (2 * n / 3 + 1), f x := by
@@ -134,14 +46,13 @@ private theorem prod_small_le (n : ℕ) (n_large : 2 < n) :
     contrapose h; dsimp only [f]
     rw [factorization_eq_zero_of_not_prime n.centralBinom h, _root_.pow_zero]
   rw [← hS, ← Finset.prod_filter_mul_prod_filter_not S (· ≤ sqrt (2 * n))]
-  apply mul_le_mul'
+  apply Nat.mul_le_mul
   · refine (Finset.prod_le_prod fun p _ => (?_ : f p ≤ 2 * n)).trans ?_
-    · exact pow_factorization_choose_le (mul_pos two_pos n_pos)
-    have : (Finset.Icc 1 (sqrt (2 * n))).card = sqrt (2 * n) := by rw [card_Icc, Nat.add_sub_cancel]
-    rw [Finset.prod_const]
-    refine pow_right_mono₀ n2_pos ((Finset.card_le_card fun x hx => ?_).trans this.le)
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hx
-    exact Finset.mem_Icc.mpr ⟨(Finset.mem_filter.1 h1).2.one_lt.le, h2⟩
+    · exact pow_factorization_choose_le n2_pos
+    rw [Finset.prod_const, ← Nat.card_Ioc]
+    refine Nat.pow_le_pow_right n2_pos (Finset.card_le_card fun p hp => ?_)
+    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hp
+    exact Finset.mem_Ioc.mpr ⟨(Finset.mem_filter.1 h1).2.one_lt, h2⟩
   · refine le_trans ?_ (primorial_le_four_pow (2 * n / 3))
     refine (Finset.prod_le_prod fun p hp => (?_ : f p ≤ p)).trans ?_
     · obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hp
@@ -151,11 +62,11 @@ private theorem prod_small_le (n : ℕ) (n_large : 2 < n) :
     exact fun p hp _ => (Finset.mem_filter.1 hp).2.one_lt.le
 
 -- If no prime lies in `(n + 1, 2 * n]`, then `centralBinom n` is small.
--- The only large prime factor can be `n + 1` (with multiplicity `≤ 1`).
+-- The only possible prime factor above `2 * n / 3` is `n + 1`.
 open Nat in
 private theorem centralBinom_le' (n : ℕ) (n_large : 2 < n)
     (no_prime : ∀ p : ℕ, p.Prime → n + 1 < p → 2 * n < p) :
-    Nat.centralBinom n ≤ (2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3) := by
+    Nat.centralBinom n ≤ (2 * n) ^ Nat.sqrt (2 * n) * 4 ^ (2 * n / 3) := by
   have hIco : ∏ p ∈ Finset.Ico (2 * n / 3 + 1) (2 * n + 1),
       p ^ (Nat.centralBinom n).factorization p
       = (n + 1) ^ (Nat.centralBinom n).factorization (n + 1) := by
@@ -169,25 +80,12 @@ private theorem centralBinom_le' (n : ℕ) (n_large : 2 < n)
         · rw [factorization_centralBinom_of_two_mul_self_lt_three_mul n_large hpn (by omega),
             pow_zero]
       · rw [factorization_eq_zero_of_not_prime _ hpp, pow_zero]
-  have key : Nat.centralBinom n ≤ (n + 1) *
-      ∏ p ∈ Finset.range (2 * n / 3 + 1), p ^ (Nat.centralBinom n).factorization p := by
-    conv_lhs => rw [← prod_pow_factorization_centralBinom n, Finset.range_eq_Ico,
-      ← Finset.prod_Ico_consecutive _ (Nat.zero_le _) (show 2 * n / 3 + 1 ≤ 2 * n + 1 by omega)]
-    rw [← Finset.range_eq_Ico, hIco, mul_comm (n + 1)]
-    apply Nat.mul_le_mul_left
-    calc (n + 1) ^ (Nat.centralBinom n).factorization (n + 1)
-        ≤ (n + 1) ^ 1 := by
-          apply Nat.pow_le_pow_right (by omega)
-          rw [Nat.centralBinom_eq_two_mul_choose]
-          exact Nat.factorization_choose_le_one (by nlinarith)
-      _ = n + 1 := pow_one _
-  calc Nat.centralBinom n
-      ≤ (n + 1) * ∏ p ∈ Finset.range (2 * n / 3 + 1),
-          p ^ (Nat.centralBinom n).factorization p := key
-    _ ≤ (2 * n) * ((2 * n) ^ Nat.sqrt (2 * n) * 4 ^ (2 * n / 3)) :=
-        Nat.mul_le_mul (by omega) (prod_small_le n n_large)
-    _ = (2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3) := by
-        rw [pow_succ]; ring
+  conv_lhs => rw [← prod_pow_factorization_centralBinom n, Finset.range_eq_Ico,
+    ← Finset.prod_Ico_consecutive _ (Nat.zero_le _) (show 2 * n / 3 + 1 ≤ 2 * n + 1 by omega)]
+  rw [← Finset.range_eq_Ico, hIco]
+  have n2_pos : 0 < 2 * n := by omega
+  refine (Nat.mul_le_mul (prod_small_le n n2_pos) (pow_factorization_choose_le n2_pos)).trans_eq ?_
+  rw [mul_right_comm, ← pow_succ, Nat.sub_add_cancel (Nat.sqrt_pos.mpr n2_pos)]
 
 -- For `n ≥ 512` there is a prime `p` with `n + 1 < p ≤ 2 * n`.
 open Nat in
@@ -195,12 +93,9 @@ private theorem exists_prime_eventually (n : ℕ) (n_large : 512 ≤ n) :
     ∃ p : ℕ, p.Prime ∧ n + 1 < p ∧ p ≤ 2 * n := by
   have H : 4 ^ n < n * n.centralBinom := Nat.four_pow_lt_mul_centralBinom n (by omega)
   contrapose! H
-  have hb : Nat.centralBinom n ≤ (2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3) :=
-    centralBinom_le' n (by omega) H
-  calc n * n.centralBinom
-      ≤ n * ((2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3)) := Nat.mul_le_mul_left _ hb
-    _ = n * (2 * n) ^ (Nat.sqrt (2 * n) + 1) * 4 ^ (2 * n / 3) := by ring
-    _ ≤ 4 ^ n := my_bertrand_inequality n_large
+  refine (Nat.mul_le_mul_left n (centralBinom_le' n (by omega) H)).trans ?_
+  rw [← mul_assoc]
+  exact bertrand_main_inequality n_large
 
 /-- For `3 ≤ n` there is a prime `p` with `n + 1 < p ≤ 2 * n`.
 For `n < 512` this is covered by an explicit list of primes; for `n ≥ 512`
