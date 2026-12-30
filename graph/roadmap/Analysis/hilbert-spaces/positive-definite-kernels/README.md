@@ -9,6 +9,7 @@ A real function $k$ on $X \times X$ is a positive-definite kernel when every ker
 - [Inner products of features form a positive-definite kernel](is-pos-def-kernel-of-eq-inner.md)
 - [A positive-definite kernel is a positive semidefinite matrix on the whole set](pos-semidef-of-is-pos-def-kernel.md)
 - [Rank of a Pick matrix from the support of a Herglotz measure](pick-matrix-rank-from-the-herglotz-measure.md)
+- [The Pick matrix of $a+bz+\int(\frac1{t-z}-\frac t{1+t^2})\,d\mu(t)$ is $b+\int\frac{d\mu(t)}{(t-z_j)(t-\overline{z_k})}$](integral-form-of-the-pick-matrix-of-a-herglotz-function.md)
 
 ## Related topics
 
