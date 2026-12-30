@@ -13,11 +13,7 @@ invariant bilinear form on $V_n$ is nondegenerate, symmetric for even $n$ and al
 
 ## Expansion
 
-A good expansion states:
-
-- the actions $Hu_i=(n-2i)u_i$, $Eu_i=iu_{i-1}$ and $Fu_i=(n-i)u_{i+1}$ on the basis;
-- an invariant form pairs $u_i$ with $u_j$ to zero unless $i+j=n$, and the numbers $B(u_i,u_{n-i})$ satisfy a recursion that leaves one free constant;
-- $B_n$ solves this recursion, is nondegenerate and has the stated symmetry.
+- Formalize the statement.
 
 ## Depends on
 
@@ -26,7 +22,12 @@ A good expansion states:
 
 ## Proof depends on
 
-None.
+- [An equality test on a basis](../../../../LinearAlgebra/bilinear-and-quadratic-forms/bilinear-forms-are-determined-on-pairs-of-basis/an-equality-test-on-a-basis.md), for uniqueness of a bilinear form with given values $B(u_i,u_j)$.
+- [The recursive factorial function](../../../../Combinatorics/elementary-enumeration/factorials-and-factorial-powers/the-recursive-factorial-function.md), for solving the recursion as a ratio of factorials.
+- [Binomial coefficients at complementary indices](../../../../Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/sparse-coefficient-bounds-from-mahler-measure/binomial-coefficients-at-complementary-indices.md), for $\binom n{n-i}=\binom ni$ in the symmetry.
+- [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](../finite-dimensional-modules/the-three-operators.md), for $E,F,H$ as the operators representing a basis $e,f,h$ of $\mathfrak{sl}_2$, so that invariance under these three implies invariance under all of $\mathfrak{sl}_2$ by linearity.
+- The monomials $x^{n-i}y^i$ form a basis of the homogeneous polynomials of degree $n$, and the partial derivatives of a monomial are $\partial_x(x^ay^b)=ax^{a-1}y^b$ and $\partial_y(x^ay^b)=bx^ay^{b-1}$, with products of monomials adding exponents (plain text; Mathlib, `MvPolynomial.pderiv_monomial`, `MvPolynomial.monomial_mul_monomial`).
+- A bilinear form with prescribed values on pairs of basis vectors exists (plain text; Mathlib, `Matrix.toBilin`), binomial coefficients $\binom ni$ with $0\le i\le n$ are positive (plain text; Mathlib, `Nat.choose_pos`), $\binom ni\,i!\,(n-i)!=n!$ (plain text; Mathlib, `Nat.choose_mul_factorial_mul_factorial`), and a skew-symmetric form over $\mathbb C$ is alternating (plain text).
 
 ## Sources
 
