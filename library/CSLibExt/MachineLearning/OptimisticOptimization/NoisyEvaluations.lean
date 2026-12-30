@@ -83,9 +83,11 @@ conditioning variables.
 * Restricting the appended history to its first `m ≤ n` rounds forgets the new round,
   and the first marginal of a composition-product with a Markov kernel is the first measure;
   induction on `n` gives the marginal property and the joint law of `(H_t, X_{t+1}, Y_{t+1})`.
-* A joint law `law(U, V) = law(U) ⊗ₘ κ` makes `κ` a regular conditional distribution of `V`
-  given `U`, and gives `𝔼[g(V) | U] = ∫ g dκ_U` for bounded measurable `g`: both sides have the
-  same integral over every set `U⁻¹(B)`, by the integral formula of the composition-product.
+* Let `U` and `V` be measurable maps on a finite measure space and `κ` a Markov kernel. A joint law
+  `law(U, V) = law(U) ⊗ₘ κ` makes `κ` a regular conditional distribution of `V` given `U`, and gives
+  `𝔼[g(V) | U] = ∫ g dκ_U` almost everywhere for bounded measurable real `g`: the law of
+  `(U, g(V))` is `law(U) ⊗ₘ κ.map g`, so Mathlib's conditional distribution of `g(V)` given `U`
+  agrees with `κ.map g` almost everywhere, and `𝔼[g(V) | U]` is the mean of that distribution.
 
 ## References
 
@@ -335,21 +337,6 @@ theorem interaction_succ_apply (t : ℕ) {A : Set (History X t)} {B : Set X} {E 
 
 section Marginals
 
-omit [MeasurableSpace X] in
-/- Restricting a history to its first `m` rounds forgets a round appended after them. -/
-private theorem take_snoc {n m : ℕ} (hm : m ≤ n) (h : History X n) (x : X × I) :
-    Fin.take m (hm.trans n.le_succ) (Fin.snoc h x : History X (n + 1)) = Fin.take m hm h := by
-  rw [← Fin.take_init m hm, Fin.init_snoc]
-
-omit [MeasurableSpace X] in
-private theorem take_self {n : ℕ} : (Fin.take n le_rfl : History X n → History X n) = id :=
-  funext Fin.take_eq_self
-
-private theorem map_fst_compProd {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (μ : Measure α) [SFinite μ] (κ : Kernel α β) [IsMarkovKernel κ] :
-    (μ ⊗ₘ κ).map Prod.fst = μ :=
-  Measure.fst_compProd μ κ
-
 /- The image of the interaction over `n` rounds under the restriction to the first `m ≤ n` rounds
 is the interaction over `m` rounds. -/
 theorem map_take_interaction {n m : ℕ} (hm : m ≤ n) :
@@ -357,19 +344,20 @@ theorem map_take_interaction {n m : ℕ} (hm : m ≤ n) :
   induction n with
   | zero =>
     obtain rfl := Nat.le_zero.1 hm
-    rw [take_self, Measure.map_id]
+    rw [funext Fin.take_eq_self, Measure.map_id']
   | succ n ih =>
     rcases Nat.of_le_succ hm with hm' | rfl
     · have key : (Fin.take m hm ∘ fun p : (History X n × X) × I ↦
           (Fin.snoc p.1.1 (p.1.2, p.2) : History X (n + 1))) =
           Fin.take m hm' ∘ (Prod.fst ∘ Prod.fst) := by
         funext p
-        exact take_snoc hm' _ _
+        simp [← Fin.take_init m hm']
       rw [interaction_succ,
         Measure.map_map (History.measurable_take _ _) (History.measurable_snoc n), key,
         ← Measure.map_map (History.measurable_take _ _) (measurable_fst.comp measurable_fst),
-        ← Measure.map_map measurable_fst measurable_fst, map_fst_compProd, map_fst_compProd, ih]
-    · rw [take_self, Measure.map_id]
+        ← Measure.map_map measurable_fst measurable_fst, ← Measure.fst, ← Measure.fst,
+        Measure.fst_compProd, Measure.fst_compProd, ih]
+    · rw [funext Fin.take_eq_self, Measure.map_id']
 
 /- Under the interaction over `n` rounds, the joint law of the history before round
 `t` (counted from zero), the point evaluated in it and its reward is the composition-product of
@@ -382,12 +370,7 @@ theorem map_take_point_reward_interaction {n : ℕ} (t : Fin n) :
     ((measurable_init t).prodMk (measurable_pi_apply _).fst).prodMk (measurable_pi_apply _).snd
   have key : (fun h : History X n ↦ ((Fin.take t t.isLt.le h, (h t).1), (h t).2)) =
       (fun h : History X (t + 1) ↦ ((Fin.init h, (h (Fin.last t)).1), (h (Fin.last t)).2)) ∘
-        Fin.take (t + 1) t.isLt := by
-    funext h
-    refine Prod.ext (Prod.ext (funext fun i ↦ ?_) ?_) ?_
-    · simp [Fin.take_apply, Fin.init]
-    · rfl
-    · rfl
+        Fin.take (t + 1) t.isLt := rfl
   have key' : (fun h : History X (t + 1) ↦
       ((Fin.init h, (h (Fin.last t)).1), (h (Fin.last t)).2)) ∘
       (fun p : (History X t × X) × I ↦ (Fin.snoc p.1.1 (p.1.2, p.2) : History X (t + 1))) =
@@ -405,7 +388,7 @@ theorem map_take_point_interaction {n : ℕ} (t : Fin n) :
   have key : (fun h : History X n ↦ (Fin.take t t.isLt.le h, (h t).1)) =
       Prod.fst ∘ fun h : History X n ↦ ((Fin.take t t.isLt.le h, (h t).1), (h t).2) := rfl
   rw [key, ← Measure.map_map measurable_fst (History.measurable_take_point_reward t),
-    map_take_point_reward_interaction, map_fst_compProd]
+    map_take_point_reward_interaction, ← Measure.fst, Measure.fst_compProd]
 
 end Marginals
 
@@ -419,36 +402,16 @@ private theorem condExp_ae_eq_integral_of_map_eq_compProd {α β Ω : Type*}
     {κ : Kernel β Ω} [IsMarkovKernel κ] (h : μ.map (fun a ↦ (U a, V a)) = μ.map U ⊗ₘ κ)
     {g : Ω → ℝ} (hg : Measurable g) {C : ℝ} (hgC : ∀ y, ‖g y‖ ≤ C) :
     μ[fun a ↦ g (V a) | mβ.comap U] =ᵐ[μ] fun a ↦ ∫ y, g y ∂κ (U a) := by
-  have hF : StronglyMeasurable (fun b ↦ ∫ y, g y ∂κ b) :=
-    (hg.comp measurable_snd).stronglyMeasurable.integral_kernel_prod_right'
-  have hFC : ∀ b, ‖∫ y, g y ∂κ b‖ ≤ C := fun b ↦ by
-    simpa using norm_integral_le_of_norm_le_const (μ := κ b) (ae_of_all _ hgC)
-  have hint : ∀ ρ : Measure β, IsFiniteMeasure ρ →
-      Integrable (fun p : β × Ω ↦ g p.2) (ρ ⊗ₘ κ) := fun ρ _ ↦
-    (integrable_const C).mono' (hg.comp measurable_snd).aestronglyMeasurable
-      (ae_of_all _ fun p ↦ hgC p.2)
-  refine (ae_eq_condExp_of_forall_setIntegral_eq hU.comap_le ?_ ?_ ?_ ?_).symm
-  · exact (integrable_const C).mono' (hg.comp hV).aestronglyMeasurable
-      (ae_of_all _ fun a ↦ hgC (V a))
-  · intro s _ _
-    exact ((integrable_const C).mono' (hF.comp_measurable hU).aestronglyMeasurable
-      (ae_of_all _ fun a ↦ hFC (U a))).integrableOn
-  · intro s hs _
-    obtain ⟨B, hB, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hs
-    calc ∫ a in U ⁻¹' B, ∫ y, g y ∂κ (U a) ∂μ
-        = ∫ b in B, ∫ y, g y ∂κ b ∂(μ.map U) :=
-          (setIntegral_map hB hF.aestronglyMeasurable hU.aemeasurable).symm
-      _ = ∫ p in B ×ˢ Set.univ, g p.2 ∂(μ.map U ⊗ₘ κ) := by
-          rw [Measure.setIntegral_compProd hB MeasurableSet.univ
-            (hint _ inferInstance).integrableOn]
-          simp only [Measure.restrict_univ]
-      _ = ∫ p in B ×ˢ Set.univ, g p.2 ∂(μ.map fun a ↦ (U a, V a)) := by rw [h]
-      _ = ∫ a in (fun a ↦ (U a, V a)) ⁻¹' (B ×ˢ Set.univ), g (V a) ∂μ :=
-          setIntegral_map (hB.prod MeasurableSet.univ)
-            (hg.comp measurable_snd).aestronglyMeasurable (hU.prodMk hV).aemeasurable
-      _ = ∫ a in U ⁻¹' B, g (V a) ∂μ := by
-          rw [show (fun a ↦ (U a, V a)) ⁻¹' (B ×ˢ Set.univ) = U ⁻¹' B by ext a; simp]
-  · exact (hF.comp_measurable (Measurable.of_comap_le le_rfl)).aestronglyMeasurable
+  have hκ : condDistrib (g ∘ V) U μ =ᵐ[μ.map U] κ.map g :=
+    condDistrib_ae_eq_of_measure_eq_compProd hU.aemeasurable (hg.comp hV).aemeasurable (by
+      rw [Measure.compProd_map hg, ← h, Measure.map_map (by fun_prop) (hU.prodMk hV)]
+      rfl)
+  have hint : Integrable (g ∘ V) μ :=
+    .of_bound (hg.comp hV).aestronglyMeasurable C (ae_of_all _ fun a ↦ hgC (V a))
+  filter_upwards [condExp_ae_eq_integral_condDistrib' hU hint,
+    ae_of_ae_map hU.aemeasurable hκ] with a ha hb
+  rw [hb, Kernel.map_apply _ hg] at ha
+  exact ha.trans (integral_map hg.aemeasurable aestronglyMeasurable_id)
 
 /- If the joint law of `(U, V)` is `law(U) ⊗ₘ κ`, then `κ` is a regular conditional distribution
 of `V` given `U`. -/
@@ -461,17 +424,10 @@ private theorem isRegularConditionalDistribution_of_map_eq_compProd {α β Ω : 
   measurable_target := hV
   isMarkovKernel := inferInstance
   ae_eq_condExp {s} hs := by
-    have hgC : ∀ y, ‖s.indicator (fun _ ↦ (1 : ℝ)) y‖ ≤ 1 := fun y ↦ by
-      by_cases hy : y ∈ s <;> simp [hy]
-    have key := condExp_ae_eq_integral_of_map_eq_compProd (μ := μ) hU hV h
-      (measurable_const.indicator hs) hgC
-    have hind : (fun a ↦ s.indicator (fun _ ↦ (1 : ℝ)) (V a)) =
-        (V ⁻¹' s).indicator fun _ ↦ 1 := by
-      funext a
-      rfl
-    rw [hind] at key
-    refine Filter.EventuallyEq.trans ?_ key.symm
-    exact Filter.Eventually.of_forall fun a ↦ (integral_indicator_one hs).symm
+    filter_upwards [condExp_ae_eq_integral_of_map_eq_compProd hU hV h
+      (measurable_one.indicator hs) (C := 1)
+      fun y ↦ by by_cases hy : y ∈ s <;> simp [hy]] with a ha
+    exact (integral_indicator_one hs).symm.trans ha.symm
 
 variable {ν π}
 
