@@ -14,15 +14,30 @@ if and only if there is a [cyclic isogeny](../isogeny-chains-and-supersingular-g
 
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
 - [Cyclic isogeny](../isogeny-chains-and-supersingular-graphs/cyclic-isogeny.md)
-- [J Function](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/level-nalgebra/j-function.md)
+- [The degree of an isogeny](degree.md)
+- [The algebraic $j$-invariant over a field](../../frey-curves-and-modularity/torsion-and-irreducibility/j-invariant-over-a-field.md)
+- [The modular $j$-function](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/level-nalgebra/j-function.md)
 
 ## Proof depends on
 
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [The separable quotient by a finite subgroup](separable-isogeny-with-prescribed-kernel.md)
+- A change of variables between elliptic Weierstrass models with the same $j$-invariant over a separably closed field (`WeierstrassCurve.exists_variableChange_of_j_eq`)
+- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md), for subgroups of order $\ell$
+- [Complex uniformization of elliptic curves](../../faltings-height-of-elliptic-curves/complex-uniformization.md)
+- [The $j$-invariant of the lattice $\mathbb Z+\mathbb Z\tau$ equals $j(\tau)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/surjectivity-of-the-modular-j-function/j-invariant-of-tau-eq-j-function.md)
+- [The standard lattice model for a complex elliptic curve with a cyclic subgroup of order $N$](../../../../NumberTheory/arithmetic-geometry/heegner-points-on-x0-n/cyclic-pair-isomorphic-to-standard-pair.md)
+- [Invariance of the standard cyclic pair under $\Gamma_0(N)$](../../../../NumberTheory/arithmetic-geometry/heegner-points-on-x0-n/gamma0-preserves-standard-cyclic-pair.md)
+- [Right cosets of $\Gamma_0(N)$ and primitive triangular representatives of determinant $N$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/the-modular-polynomial/gamma0-right-cosets-equiv.md)
+- [The normal form of $j(N\gamma\tau)$](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-functions/exists-j-function-hecke-diag-matrix-smul.md)
+- [The representatives at prime level](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/coset-representatives-for-the-modular-polynomial/modular-polynomial-reps-prime.md)
+- [Existence](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/symmetry/exists-modular-polynomial-data-eval-symm.md) and [uniqueness](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/symmetry/eq-of-prime.md) of prime-level modular polynomial data
+- [The coset product for prime-level modular polynomial data](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-functions/map-eval-j-function-eq-prod.md)
 
 ## Expansion
 
-Over $\mathbb{C}$ (Sutherland, Theorem 20.3, proved there for $N$ prime), curves are complex tori $\mathbb{C}/L$, cyclic $N$-isogenies correspond to cyclic sublattices of index $N$, and for $N$ prime $\Phi_N(j(\tau),Y)=(Y-j(N\tau))\prod_{k=0}^{N-1}\bigl(Y-j((\tau+k)/N)\bigr)$, whose $N+1$ factors correspond to the $N+1$ cyclic sublattices of index $N$. The extension to characteristic zero is the Lefschetz principle, and to characteristic $p\nmid N$ it is Igusa's theorem, as Sutherland states in Theorem 20.4 for curves over arbitrary such fields; over a field that is not algebraically closed one may have to replace a curve by a twist (Sutherland, Remark 20.5), which is why this page states the algebraically closed case. A good expansion adds a page defining $\Phi_N$ through the $j$-function and its coset product, a page for the lattice description of isogenies over $\mathbb{C}$, and a page for Igusa's reduction theorem for $X_0(N)$.
+- The coset product for the classical $\Phi_N$ at general level, including integrality, symmetry and agreement with the $q$-expansion definition at prime level.
+- For fixed $E_\tau=\mathbb C/(\mathbb Z+\mathbb Z\tau)$, the bijection between right cosets $\Gamma_0(N)\gamma$ in $\mathrm{SL}_2(\mathbb Z)$ and cyclic subgroups $C\subset E_\tau$ of order $N$ with $j(E_\tau/C)=j(N\gamma\tau)$, including the algebraic interpretation of the standard torus quotient (`UpperHalfPlane.level_n_cyclic_complex_torus_quotient` in `library/MathlibExt/NumberTheory/LevelNComplexTorusQuotient.lean`).
+- Characteristic-zero transfer by the Lefschetz principle and Igusa's reduction theorem for $X_0(N)$ at $p\nmid N$ (Sutherland, Lecture 20, Theorem 20.4). At prime level the factorisation must count each subgroup once, even when several quotients are isomorphic.
 
 ## Sources
 
