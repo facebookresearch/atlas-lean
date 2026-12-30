@@ -52,54 +52,6 @@ namespace MaximalEtaleSubalgebraAux
 
 open Algebra
 
-section ProdToDomain
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {R : ι → Type*} [∀ i, CommRing (R i)]
-  {S : Type*} [CommRing S] [IsDomain S]
-
-private theorem exists_eq_apply_single (f : (∀ i, R i) →+* S) :
-    ∃ i₀ : ι, f (Pi.single i₀ 1) = 1 ∧ ∀ x, f x = f (Pi.single i₀ (x i₀)) := by
-  classical
-
-  have hidem : ∀ i, f (Pi.single i 1) = 0 ∨ f (Pi.single i 1) = 1 := fun i => by
-    have h : f (Pi.single i 1) * f (Pi.single i 1) = f (Pi.single i 1) := by
-      rw [← map_mul, ← Pi.single_mul, mul_one]
-    rcases mul_eq_zero.mp (by rw [mul_sub, mul_one, h, sub_self] :
-      f (Pi.single i 1) * (f (Pi.single i 1) - 1) = 0) with h0 | h1
-    · exact Or.inl h0
-    · exact Or.inr (sub_eq_zero.mp h1)
-  have hsum : ∑ i, f (Pi.single i (1 : R i)) = 1 := by
-    rw [← map_sum, Finset.univ_sum_single (fun _ => (1 : _))]; exact map_one f
-  obtain ⟨i₀, hi₀⟩ : ∃ i₀, f (Pi.single i₀ 1) = 1 := by
-    by_contra h
-    push Not at h
-    have : ∑ i, f (Pi.single i (1 : R i)) = 0 :=
-      Finset.sum_eq_zero fun i _ => (hidem i).resolve_right (h i)
-    rw [this] at hsum
-    exact zero_ne_one hsum
-  refine ⟨i₀, hi₀, fun x => ?_⟩
-  have hx : x = Pi.single i₀ (x i₀) + x * (1 - Pi.single i₀ 1) := by
-    ext i
-    by_cases hi : i = i₀
-    · subst hi; simp
-    · simp [Pi.single_eq_of_ne hi]
-  conv_lhs => rw [hx]
-  rw [map_add, map_mul, map_sub, map_one, hi₀, sub_self, mul_zero, add_zero]
-
-private noncomputable def factorHom (f : (∀ i, R i) →+* S) :
-    R (exists_eq_apply_single f).choose →+* S where
-  toFun := fun r => f (Pi.single (exists_eq_apply_single f).choose r)
-  map_one' := (exists_eq_apply_single f).choose_spec.1
-  map_mul' := fun a b => by rw [← map_mul, ← Pi.single_mul]
-  map_zero' := by rw [Pi.single_zero, map_zero]
-  map_add' := fun a b => by rw [← map_add, ← Pi.single_add]
-
-private theorem factorHom_apply (f : (∀ i, R i) →+* S) (x : ∀ i, R i) :
-    factorHom f (x (exists_eq_apply_single f).choose) = f x :=
-  ((exists_eq_apply_single f).choose_spec.2 x).symm
-
-end ProdToDomain
-
 section Separable
 
 variable (k : Type u) [Field k]
@@ -107,35 +59,9 @@ variable (k : Type u) [Field k]
 private theorem isSeparable_apply_of_etale {S : Type v} [CommRing S] [Algebra k S]
     [Algebra.Etale k S]
     {F : Type w} [Field F] [Algebra k F] (ψ : S →ₐ[k] F) (s : S) : IsSeparable k (ψ s) := by
-  classical
-  obtain ⟨I, hI, L, hL, hLa, e, hsep⟩ :=
-    (Algebra.Etale.iff_exists_algEquiv_prod k S).mp inferInstance
-  haveI := hI
-  haveI := Fintype.ofFinite I
-
-  let f : (∀ i, L i) →+* F := (ψ.comp (e.symm : (∀ i, L i) →ₐ[k] S)).toRingHom
-  let i₀ := (exists_eq_apply_single f).choose
-  haveI : Algebra.IsSeparable k (L i₀) := (hsep i₀).2
-
-  let g : L i₀ →ₐ[k] F :=
-    { factorHom f with
-      commutes' := fun r => by
-        have h1 : factorHom f ((algebraMap k (∀ i, L i) r) i₀) = f (algebraMap k _ r) :=
-          factorHom_apply f _
-        rw [Pi.algebraMap_apply] at h1
-        show factorHom f (algebraMap k (L i₀) r) = _
-        rw [h1]
-        show ψ (e.symm (algebraMap k _ r)) = _
-        rw [AlgEquiv.commutes, AlgHom.commutes] }
-  have hψ : ψ s = g ((e s) i₀) := by
-    show ψ s = factorHom f ((e s) i₀)
-    rw [factorHom_apply]
-    show ψ s = ψ (e.symm (e s))
-    rw [AlgEquiv.symm_apply_apply]
-  rw [hψ]
-  show (minpoly k (g ((e s) i₀))).Separable
-  rw [minpoly.algHom_eq g g.toRingHom.injective]
-  exact Algebra.IsSeparable.isSeparable k _
+  have : (RingHom.ker ψ).IsPrime := RingHom.ker_isPrime ψ
+  rw [← Ideal.kerLiftAlg_mk]
+  exact (Algebra.IsSeparable.isSeparable k _).map _ (Ideal.kerLiftAlg_injective ψ)
 
 end Separable
 
