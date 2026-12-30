@@ -599,35 +599,28 @@ private theorem progression_surj {n h : ℕ} {a : ℤ}
   let k := ((h : ℤ) + 1 + 2 * a).toNat
   have hk' : (k : ℤ) = h + 1 + 2 * a := Int.toNat_of_nonneg hk.le
   have hprod : h * k = 2 * n := by exact_mod_cast (show (h : ℤ) * k = 2 * n by rw [hk', ← heq])
-  have lift (d : ℕ) (b : Bool) (hd : d ∈ n.divisors.filter Odd)
-      (hl : progressionLength n (d, b) = h) :
-      (progressionLength n (d, b), progressionOffset n (d, b)) = (h, a) := by
-    have hp' := (progression_product (p := (d, b)) hd).2
+  have lift (d : ℕ) (b : Bool) (ho : Odd d) (hd : d ∣ 2 * n)
+      (hl : (if b then 2 * n / d else d) = h) :
+      ∃ p ∈ n.divisors.filter Odd ×ˢ (Finset.univ : Finset Bool),
+        (progressionLength n p, progressionOffset n p) = (h, a) := by
+    have hdvd := (Nat.coprime_two_right.mpr ho).dvd_of_dvd_mul_left hd
+    have hmem : d ∈ n.divisors.filter Odd :=
+      Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdvd, hn.ne'⟩, ho⟩
+    rw [Nat.mul_div_assoc 2 hdvd] at hl
+    change progressionLength n (d, b) = h at hl
+    refine ⟨(d, b), Finset.mem_product.mpr ⟨hmem, Finset.mem_univ _⟩, Prod.ext hl ?_⟩
+    have hp' := (progression_product (p := (d, b)) hmem).2
     rw [hl] at hp'
-    refine Prod.ext hl ?_
     have := mul_left_cancel₀ (by exact_mod_cast (Nat.ne_of_gt hh) : (h : ℤ) ≠ 0)
       (hp'.trans heq)
     change progressionOffset n (d, b) = a
     omega
   by_cases ho : Odd h
-  · have he : 2 * (k / 2) = k := by rw [Nat.odd_iff] at ho; omega
-    have hd : h * (k / 2) = n := by
-      have heq' : 2 * (h * (k / 2)) = 2 * n := by rw [mul_left_comm, he, hprod]
-      omega
-    have hmem : h ∈ n.divisors.filter Odd :=
-      Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨⟨_, hd.symm⟩, hn.ne'⟩, ho⟩
-    exact ⟨(h, false), Finset.mem_product.mpr ⟨hmem, Finset.mem_univ _⟩, lift _ _ hmem rfl⟩
-  · have he : 2 * (h / 2) = h := by rw [Nat.odd_iff] at ho; omega
-    have hodd : Odd k := by rw [Nat.odd_iff] at *; omega
-    have hd : k * (h / 2) = n := by
-      have heq' : 2 * (k * (h / 2)) = 2 * n := by
-        rw [mul_left_comm, he, mul_comm k h, hprod]
-      omega
-    have hmem : k ∈ n.divisors.filter Odd :=
-      Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨⟨_, hd.symm⟩, hn.ne'⟩, hodd⟩
-    refine ⟨(k, true), Finset.mem_product.mpr ⟨hmem, Finset.mem_univ _⟩, lift _ _ hmem ?_⟩
-    change 2 * (n / k) = h
-    rw [← hd, Nat.mul_div_cancel_left _ (by omega : 0 < k), he]
+  · exact lift h false ho ⟨k, hprod.symm⟩ rfl
+  · have hodd : Odd k := by rw [Nat.odd_iff] at *; omega
+    refine lift k true hodd ⟨h, hprod.symm.trans (mul_comm _ _)⟩ ?_
+    change 2 * n / k = h
+    rw [← hprod, Nat.mul_div_cancel _ (by omega : 0 < k)]
 
 private theorem laurent_progression_sum (n : ℕ) (hn : 1 ≤ n) :
     (T 1 - 2 + T (-1)) * aeval (T 1 + T (-1) : LaurentPolynomial ℤ) (kasselReutenauerPoly n) =
@@ -658,6 +651,14 @@ private theorem laurent_progression_sum (n : ℕ) (hn : 1 ≤ n) :
         · simp [progressionLength, ho.neg_one_pow]
         · simp [progressionLength, pow_mul]
 
+/-- For natural $n$ and odd natural $d$, reflecting $\lfloor n/d\rfloor - (d+1)/2$
+by $r \mapsto -r-1$ gives $-\lfloor n/d\rfloor + (d-1)/2$. -/
+private theorem reflected_divisorEndpoint (n : ℕ) {d : ℕ} (hd : Odd d) :
+    -divisorEndpoint n d - 1 = -↑(n / d) + (↑((d - 1) / 2) : ℤ) := by
+  rw [Nat.odd_iff] at hd
+  unfold divisorEndpoint
+  omega
+
 private theorem odd_divisor_terms (n : ℕ) (hn : 1 ≤ n) :
     (T 1 - 2 + T (-1)) * aeval (T 1 + T (-1) : LaurentPolynomial ℤ) (kasselReutenauerPoly n) =
       ∑ d ∈ n.divisors.filter Odd, (T (((n / d : ℕ) : ℤ) - ((d - 1) / 2 : ℕ)) +
@@ -666,17 +667,10 @@ private theorem odd_divisor_terms (n : ℕ) (hn : 1 ≤ n) :
         T (-((n / d : ℕ) : ℤ) + ((d + 1) / 2 : ℕ))) := by
   rw [kasselReutenauerPoly_eq_odd_prefixes n hn, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  have ho := (Finset.mem_filter.mp hd).2
-  rw [Nat.odd_iff] at ho
-  rw [prefix_sub_laurent]
-  simp only [monomialPair, divisorEndpoint]
-  have hv : (↑(n / d) : ℤ) - ((↑d + 1) / 2) = ↑(n / d) - ↑((d + 1) / 2) := by omega
-  rw [hv]
-  have hu : -(↑(n / d) - (↑((d + 1) / 2) : ℤ)) - 1 = -↑(n / d) + ↑((d - 1) / 2) := by omega
-  rw [hu, neg_add, neg_neg, neg_sub,
-    show (↑((d + 1) / 2) : ℤ) - ↑(n / d) = -↑(n / d) + ↑((d + 1) / 2) by omega,
-    ← sub_eq_add_neg]
-  abel
+  rw [prefix_sub_laurent, reflected_divisorEndpoint n (Finset.mem_filter.mp hd).2]
+  simp only [monomialPair, divisorEndpoint, sub_eq_add_neg, neg_add, neg_neg, Int.natCast_ediv,
+    Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  rw [add_comm (T _), ← add_assoc]
 
 private def nonzeroPair (a : ℤ) : Multiset ℤ := ({a, -a} : Multiset ℤ).filter (· ≠ 0)
 
@@ -697,47 +691,32 @@ private def divisorExponents (n d : ℕ) : Multiset ℤ :=
 
 private theorem exponents_nodup (n : ℕ) (hn : 1 ≤ n) (s : Finset ℕ)
     (hs : s ⊆ n.divisors.filter Odd) : (s.val.bind (divisorExponents n)).Nodup := by
-  classical
   have separate {d e : ℕ} {b c : Bool} {x : ℤ} (hd : d ∈ n.divisors.filter Odd)
       (he : e ∈ n.divisors.filter Odd) (hx : x ∈ nonzeroPair (progressionOffset n (d, b)))
       (hy : x ∈ nonzeroPair (progressionOffset n (e, c))) : (d, b) = (e, c) :=
     progressionOffset_injOn hn hd he ((nonzeroPair_abs hx).symm.trans (nonzeroPair_abs hy))
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert d s hds ih =>
-    have hd := hs (Finset.mem_insert_self _ _)
-    have hs' : s ⊆ n.divisors.filter Odd := fun _ ht => hs (Finset.mem_insert_of_mem ht)
-    rw [Finset.insert_val_of_notMem hds, Multiset.cons_bind, Multiset.nodup_add]
-    refine ⟨?_, ih hs', ?_⟩
-    · rw [divisorExponents, Multiset.nodup_add]
-      refine ⟨nonzeroPair_nodup _, nonzeroPair_nodup _, Multiset.disjoint_left.mpr ?_⟩
-      intro x hx hy
-      have eq := separate hd hd hx hy
-      exact Bool.noConfusion (congrArg Prod.snd eq)
-    · apply Multiset.disjoint_left.mpr
-      intro x hx hy
-      obtain ⟨e, he, hy⟩ := Multiset.mem_bind.mp hy
-      have hne : d ≠ e := fun hh => hds (hh ▸ he)
-      rw [divisorExponents, Multiset.mem_add] at hx hy
-      rcases hx with hx | hx <;> rcases hy with hy | hy <;>
-        exact hne (congrArg Prod.fst (separate hd (hs' he) hx hy))
+  refine Multiset.nodup_bind.mpr ⟨?_, s.nodup.pairwise ?_⟩
+  · intro d hd
+    rw [divisorExponents, Multiset.nodup_add]
+    refine ⟨nonzeroPair_nodup _, nonzeroPair_nodup _, Multiset.disjoint_left.mpr ?_⟩
+    intro x hx hy
+    exact Bool.noConfusion (congrArg Prod.snd (separate (hs hd) (hs hd) hx hy))
+  · intro d hd e he hne
+    apply Multiset.disjoint_left.mpr
+    intro x hx hy
+    rw [divisorExponents, Multiset.mem_add] at hx hy
+    rcases hx with hx | hx <;> rcases hy with hy | hy <;>
+      exact hne (congrArg Prod.fst (separate (hs hd) (hs he) hx hy))
 
 private theorem divisor_exponents_eq (n d : ℕ) (hd : d ∈ n.divisors.filter Odd) :
     (Multiset.filter (· ≠ 0) ({((n / d : ℕ) : ℤ) - ((d - 1) / 2 : ℕ),
       -((n / d : ℕ) : ℤ) + ((d - 1) / 2 : ℕ), ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ),
       -((n / d : ℕ) : ℤ) + ((d + 1) / 2 : ℕ)} : Multiset ℤ)) = divisorExponents n d := by
-  have ho := (Finset.mem_filter.mp hd).2
-  rw [Nat.odd_iff] at ho
-  have ha : progressionOffset n (d, true) = -↑(n / d) + (↑((d - 1) / 2) : ℤ) := by
-    dsimp [progressionOffset, divisorEndpoint]
-    omega
-  have hb : progressionOffset n (d, false) = ↑(n / d) - (↑((d + 1) / 2) : ℤ) := by
-    dsimp [progressionOffset, divisorEndpoint]
-  rw [divisorExponents, nonzeroPair, nonzeroPair, ha, hb, ← Multiset.filter_add]
+  simp only [divisorExponents, progressionOffset, Bool.false_eq_true, ↓reduceIte, nonzeroPair,
+    reflected_divisorEndpoint n (Finset.mem_filter.mp hd).2, ← Multiset.filter_add]
   congr 1
-  rw [show -(-↑(n / d) + (↑((d - 1) / 2) : ℤ)) = ↑(n / d) - (↑((d - 1) / 2) : ℤ) by omega,
-    show -(↑(n / d) - (↑((d + 1) / 2) : ℤ)) = -↑(n / d) + (↑((d + 1) / 2) : ℤ) by omega]
-  simp only [Multiset.insert_eq_cons, Multiset.cons_add, Multiset.singleton_add]
+  simp only [divisorEndpoint, sub_eq_add_neg, neg_add, neg_neg, Multiset.insert_eq_cons,
+    Multiset.cons_add, Multiset.singleton_add]
   apply Multiset.cons_swap
 
 /-- **Increasing-sequence and odd-divisor formulas for $C_n(q)/q^n$.** Let $n \ge 1$, let
@@ -822,47 +801,8 @@ private theorem aeval_chebyshevCPartialSum_eq_sum_Icc (r : ℕ) :
   induction r with
   | zero => simp [chebyshevCPartialSum_zero]
   | succ r ih =>
-    have hs : Finset.Icc (-(↑(r + 1) : ℤ)) (↑(r + 1) : ℤ) =
-        insert (↑(r + 1) : ℤ) (insert (-(↑(r + 1) : ℤ)) (Finset.Icc (-(r : ℤ)) r)) := by
-      ext i
-      simp only [Finset.mem_Icc, Finset.mem_insert, Nat.cast_add, Nat.cast_one]
-      omega
-    rw [chebyshevCPartialSum_succ, map_add, ih, hC, hs, Finset.sum_insert, Finset.sum_insert]
-    · abel
-    · simp only [Finset.mem_Icc, Nat.cast_add, Nat.cast_one]; omega
-    · simp only [Finset.mem_Icc, Finset.mem_insert, Nat.cast_add, Nat.cast_one]; omega
-
-private theorem increasingSequences_right_endpoint {n d : ℕ}
-    (hd : d ∈ n.divisors.filter Odd) :
-    -divisorEndpoint n d - 1 + ((2 * n / d : ℕ) : ℤ) = divisorEndpoint n d + d := by
-  obtain ⟨hd, ho⟩ := Finset.mem_filter.mp hd
-  rw [Nat.mul_div_assoc 2 (Nat.dvd_of_mem_divisors hd), Nat.cast_mul, Nat.cast_ofNat]
-  obtain ⟨k, hk⟩ := ho
-  dsimp only [divisorEndpoint]
-  omega
-
-private theorem aeval_prefix_sub_prefix (r b : ℤ) (hb : r < b) (hb' : -r ≤ b) :
-    aeval (T 1 + T (-1) : LaurentPolynomial ℤ)
-        (chebyshevPrefix r - chebyshevPrefix (-r - 1)) =
-      (if 0 ≤ r then ∑ i ∈ Finset.Icc (-r) b \ Finset.Icc (r + 1) b, T i else 0) -
-      (if r < 0 then ∑ i ∈ Finset.Icc (r + 1) b \ Finset.Icc (-r) b, T i else 0) := by
-  rw [map_sub]
-  by_cases hr : 0 ≤ r
-  · have hs : Finset.Icc (-r) b \ Finset.Icc (r + 1) b = Finset.Icc (-r) r := by
-      ext i
-      simp only [Finset.mem_sdiff, Finset.mem_Icc]
-      omega
-    simp only [chebyshevPrefix, ite_eq_left hr, ite_eq_right (not_lt_of_ge hr),
-      ite_eq_right (show ¬ 0 ≤ -r - 1 by omega), map_zero, sub_zero,
-      aeval_chebyshevCPartialSum_eq_sum_Icc, Int.toNat_of_nonneg hr, hs]
-  · have hs : Finset.Icc (r + 1) b \ Finset.Icc (-r) b = Finset.Icc (r + 1) (-r - 1) := by
-      ext i
-      simp only [Finset.mem_sdiff, Finset.mem_Icc]
-      omega
-    have hr' : 0 ≤ -r - 1 := by omega
-    simp only [chebyshevPrefix, ite_eq_right hr, ite_eq_left (lt_of_not_ge hr),
-      ite_eq_left hr', map_zero, aeval_chebyshevCPartialSum_eq_sum_Icc, Int.toNat_of_nonneg hr',
-      show -(-r - 1) = r + 1 by omega, hs]
+    rw [chebyshevCPartialSum_succ, map_add, ih, hC, Nat.cast_succ, Finset.Icc_succ_succ,
+      Finset.sum_union (by simp), Finset.sum_pair (by omega), add_comm (T _)]
 
 /-- **Increasing-sequence formula for the Kassel–Reutenauer polynomials.** Let $n \ge 1$ and
 work in the ring $\mathbb{Z}[q, q^{-1}]$ of Laurent polynomials. For integers $a$ and $h$ let
@@ -895,27 +835,18 @@ public theorem kasselReutenauerPoly_laurent_increasingSequences (n : ℕ) (hn : 
               Finset.Icc (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)))
                 (-(((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)) - 1 + ((2 * n / d : ℕ) : ℤ)),
             LaurentPolynomial.T i := by
-  let r (d : ℕ) := divisorEndpoint n d
-  have hcast (d : ℕ) : r d = ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ) := by
-    simp only [r, divisorEndpoint, Int.natCast_ediv, Int.natCast_add, Nat.cast_one, Nat.cast_ofNat]
-  simp only [← hcast]
-  have hsum : kasselReutenauerPoly n = ∑ d ∈ n.divisors.filter Odd,
-      (chebyshevPrefix (r d) - chebyshevPrefix (-r d - 1)) :=
-    kasselReutenauerPoly_eq_odd_prefixes n hn
-  rw [hsum, map_sum]
-  simp only [← Finset.filter_filter, Finset.sum_filter (s := n.divisors.filter Odd),
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun d hd => ?_
-  have hb := increasingSequences_right_endpoint hd
-  change -r d - 1 + ((2 * n / d : ℕ) : ℤ) = r d + d at hb
-  rw [hb]
-  apply aeval_prefix_sub_prefix
-  · have hd' := Nat.pos_of_mem_divisors (Finset.mem_filter.mp hd).1
-    exact lt_add_of_pos_right _ (by exact_mod_cast hd')
-  · have hp : 0 < 2 * n / d := by
-      have hd' := (Finset.mem_filter.mp hd).1
-      exact Nat.div_pos (by have := Nat.divisor_le hd'; omega) (Nat.pos_of_mem_divisors hd')
-    have hp' : 0 < ((2 * n / d : ℕ) : ℤ) := by exact_mod_cast hp
+  rw [kasselReutenauerPoly_eq_oddDivisor_sum n hn, map_sub, map_sum, map_sum]
+  congr 1 <;> refine Finset.sum_congr rfl fun d hd => ?_
+  all_goals
+    obtain ⟨hd, ho, hr⟩ := Finset.mem_filter.mp hd
+    rw [aeval_chebyshevCPartialSum_eq_sum_Icc, Nat.mul_div_assoc 2 (Nat.dvd_of_mem_divisors hd),
+      Nat.cast_mul, Nat.cast_ofNat]
+    rw [Nat.odd_iff] at ho
+    have hquot := Nat.div_pos (Nat.divisor_le hd) (Nat.pos_of_mem_divisors hd)
+    -- The common right endpoint cancels, leaving a symmetric interval in either sign case.
+    congr 1
+    ext i
+    simp only [Finset.mem_sdiff, Finset.mem_Icc]
     omega
 
 end MetaMathlibExt
