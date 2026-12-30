@@ -75,128 +75,35 @@ noncomputable def intvClass (m : ℕ) (t : ℝ) : IntvClass :=
 open Classical in
 theorem intvClass_atNat (m d : ℕ) (t : ℝ) :
     intvClass m t = .atNat d ↔ t = (d : ℝ) ∧ d ≤ m := by
-  by_cases h : (m : ℝ) < t
-  · have hval : intvClass m t = .above := by
-      unfold intvClass
-      rw [ite_eq_left h]
-    rw [hval]
-    constructor
-    · intro hcon
-      simp at hcon
-    · rintro ⟨hteq, hdm⟩
-      rw [hteq, Nat.cast_lt] at h
-      omega
-  · by_cases h2 : t = (Nat.floor t : ℝ)
-    · have hval : intvClass m t = .atNat (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_left h2]
-      rw [hval]
-      constructor
-      · intro hcon
-        simp only [IntvClass.atNat.injEq] at hcon
-        constructor
-        · rw [h2, hcon]
-        · have hle : t ≤ (m : ℝ) := not_lt.mp h
-          have hcast : (d : ℝ) ≤ (m : ℝ) := by
-            rw [← hcon, ← h2]
-            exact hle
-          exact Nat.cast_le.mp hcast
-      · rintro ⟨hteq, hdm⟩
-        have hfloor : Nat.floor t = d := by
-          rw [hteq, Nat.floor_natCast]
-        rw [hfloor]
-    · have hval : intvClass m t = .openIvl (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_right h2]
-      rw [hval]
-      constructor
-      · intro hcon
-        simp at hcon
-      · rintro ⟨hteq, hdm⟩
-        have hcon : t = (Nat.floor t : ℝ) := by
-          rw [hteq, Nat.floor_natCast]
-        exact (h2 hcon).elim
+  simp only [intvClass, ite_eq_iff, reduceCtorEq, and_false, not_lt, IntvClass.atNat.injEq,
+    or_false, false_or]
+  constructor
+  · rintro ⟨hm, he, rfl⟩
+    exact ⟨he, Nat.floor_le_of_le hm⟩
+  · rintro ⟨rfl, hd⟩
+    simp [hd]
 
 open Classical in
 theorem intvClass_openIvl (m d : ℕ) (t : ℝ) (ht : 0 ≤ t) :
     intvClass m t = .openIvl d ↔
       (d : ℝ) < t ∧ t < (d : ℝ) + 1 ∧ d < m := by
-  by_cases h : (m : ℝ) < t
-  · have hval : intvClass m t = .above := by
-      unfold intvClass
-      rw [ite_eq_left h]
-    rw [hval]
-    constructor
-    · intro hcon
-      simp at hcon
-    · rintro ⟨hlt, hgt, hdm⟩
-      have hdm1 : d + 1 ≤ m := hdm
-      have h2 : ((d + 1 : ℕ) : ℝ) ≤ (m : ℝ) := Nat.cast_le.mpr hdm1
-      rw [Nat.cast_add, Nat.cast_one] at h2
-      have hlt2 : t < t :=
-        lt_of_lt_of_le hgt (le_trans h2 (le_of_lt h))
-      exact (lt_irrefl t hlt2).elim
-  · by_cases h2 : t = (Nat.floor t : ℝ)
-    · have hval : intvClass m t = .atNat (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_left h2]
-      rw [hval]
-      constructor
-      · intro hcon
-        simp at hcon
-      · rintro ⟨hlt, hgt, hdm⟩
-        rw [h2, Nat.cast_lt] at hlt
-        rw [h2, ← Nat.cast_one, ← Nat.cast_add, Nat.cast_lt] at hgt
-        omega
-    · have hval : intvClass m t = .openIvl (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_right h2]
-      rw [hval]
-      constructor
-      · intro hcon
-        simp only [IntvClass.openIvl.injEq] at hcon
-        obtain ⟨hle, hgt⟩ := (Nat.floor_eq_iff ht).mp hcon
-        have hlt : (d : ℝ) < t := by
-          apply lt_of_le_of_ne hle
-          intro heq
-          apply h2
-          rw [heq.symm, Nat.floor_natCast]
-        have hle_m : t ≤ (m : ℝ) := not_lt.mp h
-        have hdm : d < m := by
-          have hdm_le : d ≤ m := Nat.cast_le.mp (le_trans hle hle_m)
-          apply lt_of_le_of_ne hdm_le
-          intro hdm_eq
-          apply h2
-          have hteq : t = (d : ℝ) :=
-            le_antisymm (by rw [hdm_eq]; exact hle_m) hle
-          rw [hteq, Nat.floor_natCast]
-        exact ⟨hlt, hgt, hdm⟩
-      · rintro ⟨hlt, hgt, hdm⟩
-        have hfloor : Nat.floor t = d := by
-          rw [Nat.floor_eq_iff ht]
-          exact ⟨le_of_lt hlt, hgt⟩
-        rw [hfloor]
+  simp only [intvClass, ite_eq_iff, reduceCtorEq, and_false, not_lt, IntvClass.openIvl.injEq,
+    false_or]
+  constructor
+  · rintro ⟨hm, hne, rfl⟩
+    have hlo := lt_of_le_of_ne (Nat.floor_le ht) (Ne.symm hne)
+    exact ⟨hlo, Nat.lt_floor_add_one t, Nat.cast_lt.mp (hlo.trans_le hm)⟩
+  · rintro ⟨hlo, hhi, hdm⟩
+    have hd := (Nat.floor_eq_iff ht).mpr ⟨hlo.le, hhi⟩
+    have hbound : (d : ℝ) + 1 ≤ m := by
+      rw [← Nat.cast_add_one, Nat.cast_le]
+      exact hdm
+    exact ⟨hhi.le.trans hbound, by rw [hd]; exact hlo.ne', hd⟩
 
 open Classical in
 theorem intvClass_above (m : ℕ) (t : ℝ) :
     intvClass m t = .above ↔ (m : ℝ) < t := by
-  by_cases h : (m : ℝ) < t
-  · have hval : intvClass m t = .above := by
-      unfold intvClass
-      rw [ite_eq_left h]
-    rw [hval]
-    exact iff_of_true rfl h
-  · by_cases h2 : t = (Nat.floor t : ℝ)
-    · have hval : intvClass m t = .atNat (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_left h2]
-      rw [hval]
-      exact iff_of_false (by simp) h
-    · have hval : intvClass m t = .openIvl (Nat.floor t) := by
-        unfold intvClass
-        rw [ite_eq_right h, ite_eq_right h2]
-      rw [hval]
-      exact iff_of_false (by simp) h
+  simp [intvClass, ite_eq_iff]
 
 /-- Signature equivalence: same interval class at every clock, with
 fractional-part `≤` comparisons agreeing. Comparisons are recorded
@@ -547,89 +454,31 @@ private def intvClassCode (m : ℕ) : IntvClass → Fin (2 * m + 2)
   | .openIvl d => if h : d < m then ⟨2 * d + 1, by omega⟩ else ⟨2 * m + 1, by omega⟩
   | .above => ⟨2 * m + 1, by omega⟩
 
-private theorem intvClassCode_atNat (m d : ℕ) (h : d ≤ m) :
-    intvClassCode m (.atNat d) = ⟨2 * d, by omega⟩ := by
-  simp [intvClassCode, h]
-
-private theorem intvClassCode_openIvl (m d : ℕ) (h : d < m) :
-    intvClassCode m (.openIvl d) = ⟨2 * d + 1, by omega⟩ := by
-  simp [intvClassCode, h]
-
-private theorem intvClassCode_above (m : ℕ) :
-    intvClassCode m .above = ⟨2 * m + 1, by omega⟩ := by
-  simp [intvClassCode]
-
 /-- Interval code of a clock value against ceiling `m`. -/
 private noncomputable def intvCode (m : ℕ) (t : ℝ) : Fin (2 * m + 2) :=
   intvClassCode m (intvClass m t)
 
 private theorem intvCode_eq_iff (m : ℕ) (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
     intvCode m s = intvCode m t ↔ intvClass m s = intvClass m t := by
-  constructor
-  · intro hcode
-    obtain ⟨Cs, hCs⟩ : ∃ C, intvClass m s = C := ⟨_, rfl⟩
-    obtain ⟨Ct, hCt⟩ : ∃ C, intvClass m t = C := ⟨_, rfl⟩
-    unfold intvCode at hcode
-    rw [hCs, hCt] at hcode
-    rw [hCs, hCt]
-    cases Cs with
-    | atNat d1 =>
-      cases Ct with
-      | atNat d2 =>
-        have e1 := (intvClass_atNat m d1 s).mp hCs
-        have e2 := (intvClass_atNat m d2 t).mp hCt
-        rw [intvClassCode_atNat m d1 e1.2, intvClassCode_atNat m d2 e2.2] at hcode
-        have h2d : 2 * d1 = 2 * d2 := congrArg Fin.val hcode
-        have hd : d1 = d2 := by omega
-        rw [hd]
-      | openIvl d2 =>
-        have e1 := (intvClass_atNat m d1 s).mp hCs
-        have e2 := (intvClass_openIvl m d2 t ht).mp hCt
-        rw [intvClassCode_atNat m d1 e1.2, intvClassCode_openIvl m d2 e2.2.2] at hcode
-        have h2d : 2 * d1 = 2 * d2 + 1 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-      | above =>
-        have e1 := (intvClass_atNat m d1 s).mp hCs
-        rw [intvClassCode_atNat m d1 e1.2, intvClassCode_above m] at hcode
-        have h2d : 2 * d1 = 2 * m + 1 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-    | openIvl d1 =>
-      cases Ct with
-      | atNat d2 =>
-        have e1 := (intvClass_openIvl m d1 s hs).mp hCs
-        have e2 := (intvClass_atNat m d2 t).mp hCt
-        rw [intvClassCode_openIvl m d1 e1.2.2, intvClassCode_atNat m d2 e2.2] at hcode
-        have h2d : 2 * d1 + 1 = 2 * d2 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-      | openIvl d2 =>
-        have e1 := (intvClass_openIvl m d1 s hs).mp hCs
-        have e2 := (intvClass_openIvl m d2 t ht).mp hCt
-        rw [intvClassCode_openIvl m d1 e1.2.2,
-          intvClassCode_openIvl m d2 e2.2.2] at hcode
-        have h2d : 2 * d1 + 1 = 2 * d2 + 1 := congrArg Fin.val hcode
-        have hd : d1 = d2 := by omega
-        rw [hd]
-      | above =>
-        have e1 := (intvClass_openIvl m d1 s hs).mp hCs
-        rw [intvClassCode_openIvl m d1 e1.2.2, intvClassCode_above m] at hcode
-        have h2d : 2 * d1 + 1 = 2 * m + 1 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-    | above =>
-      cases Ct with
-      | atNat d2 =>
-        have e2 := (intvClass_atNat m d2 t).mp hCt
-        rw [intvClassCode_above m, intvClassCode_atNat m d2 e2.2] at hcode
-        have h2d : 2 * m + 1 = 2 * d2 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-      | openIvl d2 =>
-        have e2 := (intvClass_openIvl m d2 t ht).mp hCt
-        rw [intvClassCode_above m, intvClassCode_openIvl m d2 e2.2.2] at hcode
-        have h2d : 2 * m + 1 = 2 * d2 + 1 := congrArg Fin.val hcode
-        exact absurd h2d (by omega)
-      | above => rfl
-  · intro h
+  -- The last odd code represents the region above the ceiling.
+  let decode (n : ℕ) : IntvClass :=
+    if n % 2 = 0 then .atNat (n / 2)
+    else if n / 2 = m then .above else .openIvl (n / 2)
+  have decode_code (u : ℝ) (hu : 0 ≤ u) : decode (intvCode m u).val = intvClass m u := by
     unfold intvCode
-    rw [h]
+    have hdiv := Nat.mul_add_div (by decide : 2 > 0)
+    cases h : intvClass m u with
+    | atNat d =>
+      have hd := ((intvClass_atNat m d u).mp h).2
+      simp [intvClassCode, hd, decode]
+    | openIvl d =>
+      have hd := ((intvClass_openIvl m d u hu).mp h).2.2
+      simp [intvClassCode, hd, decode, hdiv, hd.ne]
+    | above => simp [intvClassCode, decode, hdiv]
+  constructor
+  · intro h
+    rw [← decode_code s hs, ← decode_code t ht, h]
+  · exact fun h => congrArg (intvClassCode m) h
 
 /-- Synthetic fractional value: the actual fractional part, except
 `1` for clocks above their ceiling. -/
