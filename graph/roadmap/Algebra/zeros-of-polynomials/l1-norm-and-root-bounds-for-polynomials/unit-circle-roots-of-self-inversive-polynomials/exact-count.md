@@ -12,7 +12,7 @@ then exactly $n-2\ell$ roots of $P$ lie on $|z|=1$, and all of these roots are s
 
 ## Proof depends on
 
-- [Cohn’s disk count for the reflected derivative](cohn.md)
+- [Cohn’s disk count for the reflected derivative](open-disk-count.md)
 - [A dominant term in the reflected derivative](dominant-coefficient.md)
 - [The symmetry across the unit circle](reciprocal-pairs.md)
 - [The derivative has no zeros on the circle under the strong test](derivative-on-the-circle.md)
