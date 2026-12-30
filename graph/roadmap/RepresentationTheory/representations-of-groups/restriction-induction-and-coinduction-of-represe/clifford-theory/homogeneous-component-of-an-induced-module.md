@@ -20,12 +20,13 @@ Let $N$ be a normal subgroup of a group $G$, let $k$ be a field, and let $W$ be 
 ## Proof depends on
 
 - [Coset decomposition of an induced module](coset-decomposition-of-an-induced-module.md)
+- [Summands of an induced module over a normal subgroup](summands-of-an-induced-module-over-a-normal-subgroup.md), for the twists carried by the summands $g\otimes S$ and the cosets that give isomorphic twists of $W$
 - [A simple inertia-group module restricts to copies of the fixed constituent](restriction-over-the-inertia-group-is-isotypic.md)
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 
 ## Expansion
 
-A good expansion first compares the statement with the proof of Theorem 3.3 of the paper of Szechtman cited below (§3, p. 5). It then states separately that each summand $g \otimes S$ of the coset decomposition is a $k[N]$-submodule isomorphic to a twist of $S$, and that the twists of $W$ by $g^{-1}$ and $g'^{-1}$ are isomorphic exactly when $gT = g'T$.
+A good expansion first compares the statement with the proof of Theorem 3.3 of the paper of Szechtman cited below (§3, p. 5). The two separate steps, the twists carried by the summands $g \otimes S$ and the cosets that give isomorphic twists of $W$, are on the page on [summands of an induced module](summands-of-an-induced-module-over-a-normal-subgroup.md).
 
 ## Sources
 
