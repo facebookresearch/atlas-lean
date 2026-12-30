@@ -10,7 +10,7 @@ The source states the result for real payoff matrices with entries in $[0, 1]$ a
 
 ## Remarks
 
-The source's claims beyond the statement above. The algorithm keeps the descent phase of the [Tsaknakis–Spirakis method](tsaknakis-spirakis-descent-for-approximate-nash-equilibria.md) and replaces the last two cases of its strategy construction, where that method only reaches $0.3393 + \delta$, using best responses to mixtures of the stationary and dual strategies (§1 and §4). Earlier polynomial-time guarantees were $3/4$ (Kontogiannis, Panagopoulou and Spirakis), $1/2$ ([Daskalakis, Mehta and Papadimitriou](daskalakis-mehta-papadimitriou-1-2-approximate-nash-equilibrium.md)), about $0.382$ (the same authors), $0.364$ (Bosse, Byrka and Markakis) and $0.3393 + \delta$ (Tsaknakis and Spirakis) (§1). The source describes finding the smallest constant achievable in polynomial time as a basic question of algorithmic game theory that it leaves unresolved (§1), and points out that this upper bound is far from the quasi-polynomial lower bound for some small constant under the PPAD version of the exponential-time hypothesis (§1 and §5); see [quasi-polynomial time for approximate two-player Nash equilibria](../complexity-of-nash-equilibria-ppad-and-cls/approximate-nash-quasipolynomial-tight.md). Combined with the reduction of Bosse, Byrka and Markakis, the algorithm gives $(0.6 + \delta)$-approximate Nash equilibria of three-player games and $(5/7 + \delta)$-approximate ones of four-player games (§5). Li and Li report a polynomial-time algorithm with guarantee about $0.30954 + \delta$ (§1 and Theorem 1); that source is an unrefereed preprint.
+The source's claims beyond the statement above. The algorithm keeps the descent phase of the [Tsaknakis–Spirakis method](tsaknakis-spirakis-descent-phase.md) and replaces the last two cases of its strategy construction, where that method only reaches $0.3393 + \delta$, using best responses to mixtures of the stationary and dual strategies (§1 and §4). Earlier polynomial-time guarantees were $3/4$ (Kontogiannis, Panagopoulou and Spirakis), $1/2$ ([Daskalakis, Mehta and Papadimitriou](daskalakis-mehta-papadimitriou-1-2-approximate-nash-equilibrium.md)), about $0.382$ (the same authors), $0.364$ (Bosse, Byrka and Markakis) and $0.3393 + \delta$ (Tsaknakis and Spirakis) (§1). The source describes finding the smallest constant achievable in polynomial time as a basic question of algorithmic game theory that it leaves unresolved (§1), and points out that this upper bound is far from the quasi-polynomial lower bound for some small constant under the PPAD version of the exponential-time hypothesis (§1 and §5); see [quasi-polynomial time for approximate two-player Nash equilibria](../complexity-of-nash-equilibria-ppad-and-cls/approximate-nash-quasipolynomial-tight.md). Combined with the reduction of Bosse, Byrka and Markakis, the algorithm gives $(0.6 + \delta)$-approximate Nash equilibria of three-player games and $(5/7 + \delta)$-approximate ones of four-player games (§5). Li and Li report a polynomial-time algorithm with guarantee about $0.30954 + \delta$ (§1 and Theorem 1); that source is an unrefereed preprint.
 
 ## Depends on
 
@@ -20,7 +20,11 @@ The source's claims beyond the statement above. The algorithm keeps the descent 
 
 ## Proof depends on
 
-- [The Tsaknakis–Spirakis descent for approximate Nash equilibria](tsaknakis-spirakis-descent-for-approximate-nash-equilibria.md)
+- [The Tsaknakis–Spirakis descent phase runs in polynomial time](tsaknakis-spirakis-descent-runs-in-polynomial-time.md)
+- [Dual bound on the maximum regret at the output of the Tsaknakis–Spirakis descent](dual-bound-on-the-maximum-regret-after-the-descent.md)
+- [Bound on the maximum regret in terms of the Tsaknakis–Spirakis parameters](regret-bound-in-terms-of-the-dual-parameters.md)
+- [The first three cases of the Tsaknakis–Spirakis construction give (1/3 + δ)-approximate Nash equilibria](first-three-cases-of-the-tsaknakis-spirakis-construction.md)
+- [Strong LP duality over finite index types](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/linear-programming-duality-over-finite-index-typ/strong-linear-programming-duality-of-fin.md), for the dual solutions with $P = 0$ or $P = 1$
 
 ## Sources
 
