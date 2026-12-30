@@ -106,65 +106,30 @@ variable {R' M' : Type u} [CommRing R'] [AddCommGroup M'] [Module R' M'] [Algebr
 
 /-- The map of square-zero extensions induced by a semilinear map. -/
 private def sqMap (φ : R →ₐ[k] R') (f : M →ₗ[k] M') (h : ∀ r m, f (r • m) = φ r • f m) :
-    Sq R M →ₐ[k] Sq R' M' where
-  toFun x := (φ x.1, f x.2)
-  map_one' := by
-    rw [Sq.one_def, Sq.one_def]
-    exact Prod.ext (map_one φ) (map_zero f)
-  map_mul' x y := by
+    Sq R M →ₐ[k] Sq R' M' :=
+  AlgHom.ofLinearMap (φ.toLinearMap.prodMap f) (Prod.ext (map_one φ) (map_zero f)) fun x y => by
     rw [Sq.mul_def, Sq.mul_def]
     refine Prod.ext (map_mul φ _ _) ?_
     change f (x.1 • y.2 + y.1 • x.2) = φ x.1 • f y.2 + φ y.1 • f x.2
     rw [map_add, h, h]
-  map_zero' := by
-    rw [Sq.zero_def, Sq.zero_def]
-    exact Prod.ext (map_zero φ) (map_zero f)
-  map_add' x y := by
-    rw [Sq.add_def, Sq.add_def]
-    exact Prod.ext (map_add φ _ _) (map_add f _ _)
-  commutes' c := by
-    rw [Sq.algebraMap_def, Sq.algebraMap_def]
-    exact Prod.ext (φ.commutes c) (map_zero f)
 
 variable (k R M)
 
 /-- The inclusion of the ring. -/
-private def sqInl : R →ₐ[k] Sq R M where
-  toFun r := (r, 0)
-  map_one' := rfl
-  map_mul' x y := by
+private def sqInl : R →ₐ[k] Sq R M :=
+  AlgHom.ofLinearMap (LinearMap.inl k R M) rfl fun x y => by
     rw [Sq.mul_def]
-    exact Prod.ext rfl (by simp)
-  map_zero' := rfl
-  map_add' x y := by
-    rw [Sq.add_def]
-    exact Prod.ext rfl (by simp)
-  commutes' c := rfl
+    exact Prod.ext rfl (show (0 : M) = x • 0 + y • 0 by simp)
 
 /-- The projection to the ring. -/
-private def sqFst : Sq R M →ₐ[k] R where
-  toFun x := x.1
-  map_one' := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  commutes' _ := rfl
+private def sqFst : Sq R M →ₐ[k] R :=
+  AlgHom.ofLinearMap (LinearMap.fst k R M) rfl fun _ _ => rfl
 
 /-- The inclusion of the module. -/
-private def sqInr : M →ₗ[k] Sq R M where
-  toFun m := (0, m)
-  map_add' x y := by
-    rw [Sq.add_def]
-    exact Prod.ext (by simp) rfl
-  map_smul' c x := by
-    rw [Sq.smul_def]
-    exact Prod.ext (by simp) rfl
+private def sqInr : M →ₗ[k] Sq R M := LinearMap.inr k R M
 
 /-- The projection to the module. -/
-private def sqSnd : Sq R M →ₗ[k] M where
-  toFun x := x.2
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+private def sqSnd : Sq R M →ₗ[k] M := LinearMap.snd k R M
 
 end SquareZero
 
@@ -900,17 +865,23 @@ def tensorP : Pairing P M (tensorS P M) where
 
 variable {M M'}
 
+/-- Let `M` and `M'` be simplicial modules over `A`, and let `u : M_m → M'_m` and `v : M_n → M'_n`
+be linear over `A_m` and `A_n`, with `v ∘ M(f) = M'(f) ∘ u` for the structure maps of `f : m ⟶ n`.
+Then the maps `P ⊗ u` and `P ⊗ v` commute with the structure maps of `f` on the tensor products
+with a simplicial module `P` over `A`. -/
+private theorem lTensor_tmapAdd {m n : SimplexCategoryᵒᵖ} (f : m ⟶ n)
+    (u : M.X.obj m →ₗ[A.obj m] M'.X.obj m) (v : M.X.obj n →ₗ[A.obj n] M'.X.obj n)
+    (h : ∀ x, v (M.X.map f x) = M'.X.map f (u x)) (x : P.X.obj m ⊗[A.obj m] M.X.obj m) :
+    LinearMap.lTensor (P.X.obj n) v (tmapAdd P M f x) =
+      tmapAdd P M' f (LinearMap.lTensor (P.X.obj m) u x) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul p x => rw [tmapAdd_tmul, LinearMap.lTensor_tmul, LinearMap.lTensor_tmul, tmapAdd_tmul, h]
+  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
+
 /-- Functoriality of the tensor product. -/
 private def tensorMap (e : LHom M M') : LHom (tensorS P M) (tensorS P M') :=
-  LHom.mk' (fun n => LinearMap.lTensor (P.X.obj n) (e.lin n)) (fun {m n} g x => by
-    change LinearMap.lTensor (P.X.obj n) (e.lin n) (tmapAdd P M g x) =
-      tmapAdd P M' g (LinearMap.lTensor (P.X.obj m) (e.lin m) x)
-    induction x using TensorProduct.inductionOn with
-    | tmul p x =>
-      rw [tmapAdd_tmul, LinearMap.lTensor_tmul, LinearMap.lTensor_tmul, tmapAdd_tmul]
-      exact congrArg (P.X.map g p ⊗ₜ[A.obj n] ·)
-        (ConcreteCategory.congr_hom (e.map.naturality g) x)
-    | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy])
+  LHom.mk' (fun n => LinearMap.lTensor (P.X.obj n) (e.lin n)) (fun {_ _} g =>
+    lTensor_tmapAdd P g _ _ (ConcreteCategory.congr_hom (e.map.naturality g)))
 
 /-- A simplicial algebra as a module over itself. -/
 private def regS (A : SAlg k) : SMod A where
@@ -944,6 +915,18 @@ private theorem freeMap_smul {W W' : Type u} {R R' : Type u} [CommRing R] [CommR
   | single w b =>
     rw [Finsupp.smul_single, freeMap_single, freeMap_single, Finsupp.smul_single, smul_eq_mul,
       map_mul, smul_eq_mul]
+
+/-- Let `φ : R → R'` be a map of commutative `k`-algebras and let `g : W → W'`, `g' : V → V'`,
+`a : W → V` and `b : W' → V'` be maps of sets with `b ∘ g = g' ∘ a`. Then the linear maps of free
+modules induced by `a` and `b` commute with the maps induced by `φ` together with `g` and `g'`. -/
+private theorem lmapDomain_freeMap {W W' V V' : Type u} {R R' : Type u} [CommRing R] [CommRing R']
+    [Algebra k R] [Algebra k R'] (φ : R →ₐ[k] R') (g : W → W') (g' : V → V') (a : W → V)
+    (b : W' → V') (h : ∀ w, b (g w) = g' (a w)) (x : W →₀ R) :
+    Finsupp.lmapDomain R' R' b (freeMap φ g x) = freeMap φ g' (Finsupp.lmapDomain R R a x) := by
+  change Finsupp.mapDomain b (Finsupp.mapDomain g (Finsupp.mapRange φ (map_zero φ) x)) =
+    Finsupp.mapDomain g' (Finsupp.mapRange φ (map_zero φ) (Finsupp.mapDomain a x))
+  rw [← Finsupp.mapDomain_comp, show b ∘ g = g' ∘ a from funext h, Finsupp.mapDomain_comp,
+    Finsupp.mapDomain_mapRange _ _ _ _ (map_add φ)]
 
 variable (W W' : SSet.{u})
 
@@ -993,17 +976,8 @@ private def freeLift (M : SMod A) (v : ∀ n, W.obj n → M.X.obj n)
 
 /-- Functoriality of free simplicial modules. -/
 private def freeMapS (α : W ⟶ W') : LHom (freeS A W) (freeS A W') :=
-  LHom.mk' (fun n => Finsupp.lmapDomain (A.obj n) (A.obj n) (α.app n)) (fun {m n} g x => by
-    change Finsupp.lmapDomain (A.obj n) (A.obj n) (α.app n) (freeMap (A.map g).hom (W.map g) x) =
-      freeMap (A.map g).hom (W'.map g) (Finsupp.lmapDomain (A.obj m) (A.obj m) (α.app m) x)
-    induction x using Finsupp.induction_linear with
-    | zero => rw [map_zero, map_zero, map_zero, map_zero]
-    | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
-    | single w b =>
-      rw [freeMap_single, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
-        Finsupp.mapDomain_single, Finsupp.mapDomain_single, freeMap_single]
-      exact congrArg (Finsupp.single · (A.map g b))
-        (ConcreteCategory.congr_hom (α.naturality g) w))
+  LHom.mk' (fun n => Finsupp.lmapDomain (A.obj n) (A.obj n) (α.app n)) (fun {_ _} g =>
+    lmapDomain_freeMap _ _ _ _ _ (ConcreteCategory.congr_hom (α.naturality g)))
 
 end Free
 
@@ -1036,13 +1010,7 @@ private def LHtpy.toInterval (H : LHtpy e e') : SimplicialObject.IntervalHomotop
 private def LHtpy.tensor (P : SMod A) (H : LHtpy e e') :
     LHtpy (tensorMap P e) (tensorMap P e') where
   map n τ := LinearMap.lTensor (P.X.obj (op n)) (H.map n τ)
-  naturality {m n} θ τ x := by
-    change LinearMap.lTensor (P.X.obj (op m)) (H.map m (θ ≫ τ)) (tmapAdd P M θ.op x) =
-      tmapAdd P M' θ.op (LinearMap.lTensor (P.X.obj (op n)) (H.map n τ) x)
-    induction x using TensorProduct.inductionOn with
-    | tmul p x =>
-      rw [tmapAdd_tmul, LinearMap.lTensor_tmul, LinearMap.lTensor_tmul, tmapAdd_tmul, H.naturality]
-    | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
+  naturality θ τ := lTensor_tmapAdd P θ.op _ _ (H.naturality θ τ)
   map_zero n := by
     rw [H.map_zero]
     rfl
@@ -1054,19 +1022,8 @@ private def LHtpy.tensor (P : SMod A) (H : LHtpy e e') :
 private def freeHtpy {W W' : SSet.{u}} {α β : W ⟶ W'} (H : SimplicialObject.IntervalHomotopy α β) :
     LHtpy (freeMapS (A := A) α) (freeMapS β) where
   map n τ := Finsupp.lmapDomain (A.obj (op n)) (A.obj (op n)) (H.map n τ)
-  naturality {m n} θ τ x := by
-    change Finsupp.lmapDomain (A.obj (op m)) (A.obj (op m)) (H.map m (θ ≫ τ))
-        (freeMap (A.map θ.op).hom (W.map θ.op) x) =
-      freeMap (A.map θ.op).hom (W'.map θ.op)
-        (Finsupp.lmapDomain (A.obj (op n)) (A.obj (op n)) (H.map n τ) x)
-    induction x using Finsupp.induction_linear with
-    | zero => rw [_root_.map_zero, _root_.map_zero, _root_.map_zero, _root_.map_zero]
-    | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
-    | single w b =>
-      rw [freeMap_single, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
-        Finsupp.mapDomain_single, Finsupp.mapDomain_single, freeMap_single]
-      exact congrArg (Finsupp.single · (A.map θ.op b))
-        (ConcreteCategory.congr_hom (H.naturality θ τ) w)
+  naturality θ τ :=
+    lmapDomain_freeMap _ _ _ _ _ (ConcreteCategory.congr_hom (H.naturality θ τ))
   map_zero n := by
     rw [H.map_zero]
     rfl
@@ -1323,34 +1280,24 @@ private theorem kap_quasiIso_of_covers
       exact ⟨h₂.to_ _, h₁.eq_of_src _ _, h₂.eq_of_src _ _⟩
     | succ m ih =>
       intro n hn M
-      have hepi : ∀ M : SMod A, Epi (HomologicalComplex.homologyMap (kap N c M) n) := by
+      have step : ∀ M : SMod A, Epi (HomologicalComplex.homologyMap (kap N c M) n) ∧
+          ((∀ M : SMod A, Epi (HomologicalComplex.homologyMap (kap N c M) n)) →
+            Mono (HomologicalComplex.homologyMap (kap N c M) n)) := by
         intro M
         obtain ⟨F, e, he, hF⟩ := hcov M
-        have := HomologicalComplex.HomologySequence.epi_homologyMap_τ₃ (kapSES N C c e)
-          (tens_shortExact (dga_comm N A) C hC _ _ _ (ker_shortExact N e he))
-          (ker_tensor_shortExact hP e he) n
-          (by change Epi (HomologicalComplex.homologyMap (kap N c F) n); infer_instance)
-          (fun j hj => by
-            have := ih j (by change n + 1 = j at hj; omega) (kerS e)
-            change Epi (HomologicalComplex.homologyMap (kap N c (kerS e)) j)
-            infer_instance)
-          (fun j hj => by
-            change Mono (HomologicalComplex.homologyMap (kap N c F) j)
-            infer_instance)
-        exact this
-      have hmono : Mono (HomologicalComplex.homologyMap (kap N c M) n) := by
-        obtain ⟨F, e, he, hF⟩ := hcov M
-        have := HomologicalComplex.HomologySequence.mono_homologyMap_τ₃ (kapSES N C c e)
-          (tens_shortExact (dga_comm N A) C hC _ _ _ (ker_shortExact N e he))
-          (ker_tensor_shortExact hP e he) n
-          (hepi (kerS e))
-          (by change Mono (HomologicalComplex.homologyMap (kap N c F) n); infer_instance)
-          (fun j hj => by
-            have := ih j (by change n + 1 = j at hj; omega) (kerS e)
-            change Mono (HomologicalComplex.homologyMap (kap N c (kerS e)) j)
-            infer_instance)
-        exact this
-      have := hepi M
+        have h₁ := tens_shortExact (dga_comm N A) C hC _ _ _ (ker_shortExact N e he)
+        have h₂ := ker_tensor_shortExact hP e he
+        have hF' : ∀ j, IsIso (HomologicalComplex.homologyMap (kapSES N C c e).τ₂ j) := fun j =>
+          inferInstanceAs (IsIso (HomologicalComplex.homologyMap (kap N c F) j))
+        have hK : ∀ j, n + 1 = j →
+            IsIso (HomologicalComplex.homologyMap (kapSES N C c e).τ₁ j) := fun j hj =>
+          ih j (by omega) (kerS e)
+        exact ⟨HomologicalComplex.HomologySequence.epi_homologyMap_τ₃ (kapSES N C c e) h₁ h₂ n
+            inferInstance (fun j hj => have := hK j hj; inferInstance) (fun j _ => inferInstance),
+          fun h => HomologicalComplex.HomologySequence.mono_homologyMap_τ₃ (kapSES N C c e) h₁ h₂ n
+            (h (kerS e)) inferInstance (fun j hj => have := hK j hj; inferInstance)⟩
+      have := (step M).1
+      have := (step M).2 fun M => (step M).1
       exact isIso_of_mono_of_epi _
   rw [quasiIso_iff]
   intro n
@@ -1429,33 +1376,31 @@ private theorem quasiIso_nzF_of_section {X Y : SimplicialObject (ModuleCat.{u} k
 /-- A linear map with a section, whose other composite is linearly homotopic to the identity, is a
 quasi-isomorphism on normalized complexes. -/
 private theorem quasiIso_nzF_of_LHtpy {M M' : SMod A} (f : LHom M M') (g : LHom M' M)
-    (h : ∀ n x, f.lin n (g.lin n x) = x) {e₀ e₁ : LHom M M} (h₀ : ∀ n x, e₀.lin n x = x)
-    (h₁ : ∀ n x, e₁.lin n x = g.lin n (f.lin n x)) (H : LHtpy e₀ e₁) :
+    (h : ∀ n, f.lin n ∘ₗ g.lin n = .id) {e₀ e₁ : LHom M M} (H : LHtpy e₀ e₁)
+    (h₀ : ∀ n, e₀.lin n = .id) (h₁ : ∀ n, e₁.lin n = g.lin n ∘ₗ f.lin n) :
     QuasiIso ((nzF k).map f.map) := by
   have h₀' : e₀.map = 𝟙 _ := by
     ext n x
-    exact h₀ n x
+    exact LinearMap.congr_fun (h₀ n) x
   have h₁' : e₁.map = f.map ≫ g.map := by
     ext n x
-    exact h₁ n x
+    exact LinearMap.congr_fun (h₁ n) x
   have H' := H.toInterval
   rw [h₀', h₁'] at H'
   refine quasiIso_nzF_of_section f.map g.map ?_ H'
   ext n x
-  exact h n x
+  exact LinearMap.congr_fun (h n) x
 
 section Reduction
 
 private theorem freeMapS_lin_comp {W W' W'' : SSet.{u}} (α : W ⟶ W') (β : W' ⟶ W'')
-    (n : SimplexCategoryᵒᵖ) (x : (freeS A W).X.obj n) :
-    (freeMapS (A := A) β).lin n ((freeMapS α).lin n x) = (freeMapS (α ≫ β)).lin n x := by
-  change Finsupp.mapDomain _ (Finsupp.mapDomain _ _) = Finsupp.mapDomain _ _
-  rw [← Finsupp.mapDomain_comp]
-  rfl
+    (n : SimplexCategoryᵒᵖ) :
+    (freeMapS (A := A) β).lin n ∘ₗ (freeMapS α).lin n = (freeMapS (α ≫ β)).lin n :=
+  (Finsupp.lmapDomain_comp _ _ _ _).symm
 
-private theorem freeMapS_lin_id (W : SSet.{u}) (n : SimplexCategoryᵒᵖ) (x : (freeS A W).X.obj n) :
-    (freeMapS (A := A) (𝟙 W)).lin n x = x :=
-  Finsupp.mapDomain_id
+private theorem freeMapS_lin_id (W : SSet.{u}) (n : SimplexCategoryᵒᵖ) :
+    (freeMapS (A := A) (𝟙 W)).lin n = .id :=
+  Finsupp.lmapDomain_id _ _
 
 variable (N : ShuffleAlgebraFunctor k) {P : SMod A}
   (C : RightModule k (algebraCategory (dga N A))) (hC : IsCofibrantModule C)
@@ -1467,31 +1412,21 @@ private theorem kap_cov (M : SMod A) (h : QuasiIso (kap N c (freeS A (cst (covI 
     QuasiIso (kap N c (freeS A (cov M))) := by
   let e : LHom (freeS A (cov M)) (freeS A (cst (covI M))) := freeMapS (covP M)
   let g : LHom (freeS A (cst (covI M))) (freeS A (cov M)) := freeMapS (covS M)
-  have hge : ∀ n x, e.lin n (g.lin n x) = x := by
-    intro n x
+  have hge : ∀ n, e.lin n ∘ₗ g.lin n = .id := fun n => by
     rw [freeMapS_lin_comp, covS_covP, freeMapS_lin_id]
-  have he : ∀ n, Function.Surjective (e.lin n) := fun n x => ⟨g.lin n x, hge n x⟩
+  have he : ∀ n, Function.Surjective (e.lin n) := fun n x =>
+    ⟨g.lin n x, LinearMap.congr_fun (hge n) x⟩
   let H : LHtpy (freeMapS (A := A) (𝟙 (cov M))) (freeMapS (covP M ≫ covS M)) := freeHtpy (covH M)
   have h₁ : QuasiIso ((nzF k).map e.map) :=
-    quasiIso_nzF_of_LHtpy e g hge (fun n x => freeMapS_lin_id _ n x)
-      (fun n x => (freeMapS_lin_comp _ _ n x).symm) H
-  have h₂ : QuasiIso ((nzF k).map (tensorMap P e).map) := by
-    refine quasiIso_nzF_of_LHtpy (tensorMap P e) (tensorMap P g) (fun n x => ?_)
-      (fun n x => ?_) (fun n x => ?_) (H.tensor P)
-    · change LinearMap.lTensor _ (e.lin n) (LinearMap.lTensor _ (g.lin n) x) = x
-      rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp]
-      have : (e.lin n).comp (g.lin n) = LinearMap.id := LinearMap.ext (hge n)
-      rw [this, LinearMap.lTensor_id, LinearMap.id_apply]
-    · change LinearMap.lTensor _ ((freeMapS (A := A) (𝟙 (cov M))).lin n) x = x
-      have : (freeMapS (A := A) (𝟙 (cov M))).lin n = LinearMap.id :=
-        LinearMap.ext (freeMapS_lin_id _ n)
-      rw [this, LinearMap.lTensor_id, LinearMap.id_apply]
-    · change LinearMap.lTensor _ ((freeMapS (A := A) (covP M ≫ covS M)).lin n) x =
-        LinearMap.lTensor _ (g.lin n) (LinearMap.lTensor _ (e.lin n) x)
-      rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp]
-      have : (freeMapS (A := A) (covP M ≫ covS M)).lin n = (g.lin n).comp (e.lin n) :=
-        LinearMap.ext fun x => (freeMapS_lin_comp _ _ n x).symm
-      rw [this]
+    quasiIso_nzF_of_LHtpy e g hge H (freeMapS_lin_id _) fun n => (freeMapS_lin_comp _ _ n).symm
+  have h₂ : QuasiIso ((nzF k).map (tensorMap P e).map) :=
+    quasiIso_nzF_of_LHtpy (tensorMap P e) (tensorMap P g)
+      (fun n => (LinearMap.lTensor_comp _ _ _).symm.trans
+        ((congrArg (LinearMap.lTensor _) (hge n)).trans (LinearMap.lTensor_id _ _))) (H.tensor P)
+      (fun n => (congrArg (LinearMap.lTensor _) (freeMapS_lin_id _ n)).trans
+        (LinearMap.lTensor_id _ _))
+      (fun n => (congrArg (LinearMap.lTensor _) (freeMapS_lin_comp _ _ n).symm).trans
+        (LinearMap.lTensor_comp _ _ _))
   have h₃ : QuasiIso (tensMap (ofRight C) (lnHom N e)) :=
     tensMap_quasiIso (dga_comm N A) C hC _ _ _ (ker_shortExact N e he)
       ((ker_shortExact N e he).acyclic_X₁ h₁)
@@ -1653,11 +1588,7 @@ private theorem kap_regS_bijective (hc : IsIso c.map) (n : ℤ) :
   have h₃ : (kap N c (regS A)).f n ∘ lam N Y n = ((nzF k).map (rhoS P)).f n ∘ c.map.f n :=
     funext fun y => kap_lam N c y
   have h₄ : Function.Bijective ((kap N c (regS A)).f n ∘ lam N Y n) := h₃ ▸ h₂.comp h₁
-  refine ⟨?_, h₄.2.of_comp⟩
-  intro s t hst
-  obtain ⟨x, rfl⟩ := lam_surjective N Y n s
-  obtain ⟨y, rfl⟩ := lam_surjective N Y n t
-  rw [h₄.1 hst]
+  exact ⟨h₄.1.of_comp_right (lam_surjective N Y n), h₄.2.of_comp⟩
 
 end Regular
 
@@ -1674,17 +1605,7 @@ variable {I} in
 private theorem freeMap_apply {R R' : Type u} [CommRing R] [CommRing R'] [Algebra k R]
     [Algebra k R'] (φ : R →ₐ[k] R') (x : I →₀ R) (i : I) :
     freeMap φ (id : I → I) x i = φ (x i) := by
-  classical
-  induction x using Finsupp.induction_linear with
-  | zero => rw [map_zero, Finsupp.zero_apply, Finsupp.zero_apply, map_zero]
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, map_add, hx, hy]
-  | single w b =>
-    rw [freeMap_single, Finsupp.single_apply, Finsupp.single_apply]
-    split_ifs with h₁ h₂ h₂
-    · rfl
-    · exact absurd h₁ h₂
-    · exact absurd h₂ h₁
-    · exact (map_zero φ).symm
+  simp [freeMap]
 
 /-- The projection to a summand of a constant free module. -/
 private def sumP (i : I) : LHom (freeS A (cst I)) (regS A) :=
@@ -1721,19 +1642,22 @@ private def decomp {V : Type*} [AddCommGroup V] [Module k V] (q : I → V →ₗ
 variable (N : ShuffleAlgebraFunctor k) {P : SMod A} {Y : DGMod (dga N A)}
   (c : DGMod.Hom Y (nmod N P))
 
-private theorem nz_decomp {n : ℤ} (x : ((nzF k).obj (freeS A (cst I)).X).X n) :
-    ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s → ∑ i ∈ s, ((nzF k).map (sumI A I i).map).f n
-      (((nzF k).map (sumP A I i).map).f n x) = x := by
+/-- Let `q i : X ⟶ W` and `j i : W ⟶ X` be maps of simplicial `k`-modules, for `i` in a set `I`,
+such that each element `x` of `X` in each degree has a finite set `s₀` with
+`∑ i ∈ s, j i (q i x) = x` for all finite `s` containing `s₀`. Then each normalized cochain of `X`
+in each degree has such an `s₀` for the induced maps of normalized cochains. -/
+private theorem nzF_decomp {X W : SimplicialObject (ModuleCat.{u} k)} (q : I → (X ⟶ W))
+    (j : I → (W ⟶ X)) (h : ∀ n (x : X.obj n), ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s →
+      ∑ i ∈ s, (j i).app n ((q i).app n x) = x) {n : ℤ} (x : ((nzF k).obj X).X n) :
+    ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s →
+      ∑ i ∈ s, ((nzF k).map (j i)).f n (((nzF k).map (q i)).f n x) = x := by
   by_cases hn : 0 < n
-  · have := ModuleCat.subsingleton_of_isZero (isZero_nzF (freeS A (cst I)).X hn)
+  · have := ModuleCat.subsingleton_of_isZero (isZero_nzF X hn)
     exact ⟨∅, fun s _ => Subsingleton.elim _ _⟩
   obtain ⟨p, hp⟩ : ∃ p : ℕ, -(p : ℤ) = n := ⟨n.natAbs, by omega⟩
-  obtain ⟨s₀, hs⟩ := sum_sumI_sumP (op ⦋p⦌) (cf (freeS A (cst I)).X p hp x)
+  obtain ⟨s₀, hs⟩ := h (op ⦋p⦌) (cf X p hp x)
   refine ⟨s₀, fun s hs' => cf_injective _ p hp ?_⟩
-  rw [map_sum]
-  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (hs s hs')
-  rw [cf_map, cf_map]
-  rfl
+  simp only [map_sum, cf_map, hs s hs']
 
 private theorem tens_decomp {n : ℤ} (t : (tens Y (nmod N (freeS A (cst I)))).X n) :
     ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s → ∑ i ∈ s, (tensMap Y (lnHom N (sumI A I i))).f n
@@ -1744,7 +1668,8 @@ private theorem tens_decomp {n : ℤ} (t : (tens Y (nmod N (freeS A (cst I)))).X
     ((tensMap Y (lnHom N (sumP A I i))).f n ≫ (tensMap Y (lnHom N (sumI A I i))).f n).hom
   refine mem_of_tmul ((tensπ Y (nmod N (freeS A (cst I)))).f n) (decomp q) ?_ w
   intro a b hab y x
-  obtain ⟨s₀, hs⟩ := nz_decomp x
+  obtain ⟨s₀, hs⟩ :=
+    nzF_decomp (fun i => (sumP A I i).map) (fun i => (sumI A I i).map) sum_sumI_sumP x
   refine ⟨s₀, fun s hs' => ?_⟩
   have h₁ : ∀ {M M' : SMod A} (e : LHom M M') (x : ((nzF k).obj M.X).X b),
       (tensMap Y (lnHom N e)).f n ((tensπ Y (nmod N M)).f n (tmul hab y x)) =
@@ -1770,34 +1695,16 @@ private theorem tens_decomp {n : ℤ} (t : (tens Y (nmod N (freeS A (cst I)))).X
 private theorem tensor_decomp {n : ℤ} (w : ((nzF k).obj (tensorS P (freeS A (cst I))).X).X n) :
     ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s → ∑ i ∈ s, ((nzF k).map (tensorMap P (sumI A I i)).map).f n
       (((nzF k).map (tensorMap P (sumP A I i)).map).f n w) = w := by
-  by_cases hn : 0 < n
-  · have := ModuleCat.subsingleton_of_isZero (isZero_nzF (tensorS P (freeS A (cst I))).X hn)
-    exact ⟨∅, fun s _ => Subsingleton.elim _ _⟩
-  obtain ⟨p, hp⟩ : ∃ p : ℕ, -(p : ℤ) = n := ⟨n.natAbs, by omega⟩
-  have key : ∀ v : P.X.obj (op ⦋p⦌) ⊗[A.obj (op ⦋p⦌)] (freeS A (cst I)).X.obj (op ⦋p⦌),
-      ∃ s₀ : Finset I, ∀ s, s₀ ⊆ s →
-        ∑ i ∈ s, LinearMap.lTensor (P.X.obj (op ⦋p⦌)) ((sumI A I i).lin (op ⦋p⦌))
-          (LinearMap.lTensor (P.X.obj (op ⦋p⦌)) ((sumP A I i).lin (op ⦋p⦌)) v) = v := by
-    classical
-    intro v
-    induction v using TensorProduct.inductionOn with
-    | tmul a x =>
-      obtain ⟨s₀, hs⟩ := sum_sumI_sumP (op ⦋p⦌) x
-      refine ⟨s₀, fun s hs' => ?_⟩
-      simp only [LinearMap.lTensor_tmul]
-      rw [← TensorProduct.tmul_sum, hs s hs']
-    | add x y hx hy =>
-      obtain ⟨s, hs⟩ := hx
-      obtain ⟨t, ht⟩ := hy
-      refine ⟨s ∪ t, fun u hu => ?_⟩
-      simp only [map_add, Finset.sum_add_distrib]
-      rw [hs u (Finset.union_subset_left hu), ht u (Finset.union_subset_right hu)]
-  obtain ⟨s₀, hs⟩ := key (cf (tensorS P (freeS A (cst I))).X p hp w)
-  refine ⟨s₀, fun s hs' => cf_injective _ p hp ?_⟩
-  rw [map_sum]
-  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (hs s hs')
-  rw [cf_map, cf_map]
-  rfl
+  refine nzF_decomp (fun i => (tensorMap P (sumP A I i)).map)
+    (fun i => (tensorMap P (sumI A I i)).map) (fun n v => ?_) w
+  induction v using TensorProduct.inductionOn with
+  | tmul a x =>
+    obtain ⟨s₀, hs⟩ := sum_sumI_sumP n x
+    exact ⟨s₀, fun s hs' =>
+      (TensorProduct.tmul_sum _ _ _).symm.trans (congrArg (a ⊗ₜ[A.obj n] ·) (hs s hs'))⟩
+  | add x y hx hy =>
+    exact (decomp fun i => ((tensorMap P (sumP A I i)).map.app n ≫
+      (tensorMap P (sumI A I i)).map.app n).hom).add_mem hx hy
 
 private theorem kap_apply {M M' : SMod A} (e : LHom M M') {n : ℤ} (t : (tens Y (nmod N M)).X n) :
     (kap N c M').f n ((tensMap Y (lnHom N e)).f n t) =
