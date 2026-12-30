@@ -10,12 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DensestKSubgraphChordalDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Certificate
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Verifier.Canonical
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.PerfectElimination
@@ -57,10 +56,8 @@ quantification over the decoded lists.
 
 namespace MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal
 
-open SimpleGraph MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
+open SimpleGraph MetaMathlibExt BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph (DensestKSubgraphInstance)
-open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 open Cslib.Complexity.PolyTimeKit
 open Cslib.Complexity.Karp (edgeGraph)
 open Cslib.Complexity.DensestKSubgraph.Internal
@@ -578,19 +575,11 @@ private abbrev Ranking := List (ℕ × ℕ)
 
 /-- Either orientation of an unordered pair occurs in the edge list. -/
 private def listedEdge (es : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
-  es.any fun e =>
-    (decide (e.1 = u) && decide (e.2 = v)) || (decide (e.1 = v) && decide (e.2 = u))
+  decide ((u, v) ∈ es) || decide ((v, u) ∈ es)
 
 private theorem listedEdge_iff (es : List (ℕ × ℕ)) (u v : ℕ) :
     listedEdge es u v = true ↔ (u, v) ∈ es ∨ (v, u) ∈ es := by
-  simp only [listedEdge, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨a, b⟩, hmem, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-    · exact Or.inl hmem
-    · exact Or.inr hmem
-  · rintro (h | h)
-    · exact ⟨(u, v), h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨(v, u), h, Or.inr ⟨rfl, rfl⟩⟩
+  simp [listedEdge]
 
 /-- Every endpoint of every edge in `es` is assigned a rank in `R`. -/
 private def coversEnds (es R : Ranking) : Bool :=
@@ -826,97 +815,69 @@ private theorem peoCheck_complete {n k J : ℕ} {es : List (ℕ × ℕ)}
 
 /-! ### Polynomial-time checks on the decoded mask and ranking -/
 
-private abbrev Cert := Bits × Ranking
+private abbrev Cert := List Bool × Ranking
 
-private def check (i : DensestKSubgraphInstance) (c : Cert) : Prop :=
-  densestCheck (bitEncode i) c.1 = true ∧ 0 < i.2.2.1 ∧ 0 < i.2.2.2 ∧ peoCheck i.2.1 c.2 = true
+private def check (z : DensestKSubgraphInstance × Cert) : Bool :=
+  let (i, w, R) := z
+  let (_, es, k, J) := i
+  densestCheck (bitEncode i) w && (decide (0 < k) && (decide (0 < J) && peoCheck es R))
 
-private theorem peoPoly {α : Type} [enc : BitstringEncoding α] {E R : α → Ranking}
-    (he : Reads E) (hr : Reads R) : Checks (fun z => peoCheck (E z) (R z) = true) := by
-  simp only [peoCheck, coversEnds, rankBij, peoOrder, peoTriple, List.all_eq_true,
-    List.any_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
-    beq_iff_eq, decide_eq_true_eq, decide_eq_decide, iff_iff_implies_and_implies, listedEdge_iff]
-  apply Checks.and
-  · apply Checks.and
-    · apply Checks.all he
-      exact (Checks.any hr.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.fst)).and
-        (Checks.any hr.lift (Checks.eq Reads.self.snd.fst Reads.self.fst.snd.snd))
-    · apply Checks.all hr
-      apply Checks.all hr.lift
-      have h := Reads.self (α := (α × ℕ × ℕ) × ℕ × ℕ)
-      have hu := Checks.eq h.fst.snd.fst h.snd.fst
-      have hv := Checks.eq h.fst.snd.snd h.snd.snd
-      exact (hu.imp hv).and (hv.imp hu)
-  · apply Checks.all hr
-    apply Checks.all hr.lift
-    apply Checks.all hr.lift.lift
-    have h := Reads.self (α := ((α × ℕ × ℕ) × ℕ × ℕ) × ℕ × ℕ)
-    have hp := h.fst.fst.snd
-    have hq := h.fst.snd
-    have ht := h.snd
-    have edge {u v : ((α × ℕ × ℕ) × ℕ × ℕ) × ℕ × ℕ → ℕ} (hu : Reads u) (hv : Reads v) :=
-      (Checks.edge he.lift.lift.lift hu hv).or (Checks.edge he.lift.lift.lift hv hu)
-    exact ((((Checks.lt hp.snd hq.snd).and (Checks.lt hq.snd ht.snd)).and
-      (edge hp.fst hq.fst)).and (edge hp.fst ht.fst)).not.or (edge hq.fst ht.fst)
-
-private theorem checkPoly : Checks (fun z : DensestKSubgraphInstance × Cert => check z.1 z.2) := by
-  have h := Reads.self (α := DensestKSubgraphInstance × Cert)
-  apply Checks.and
-  · -- The parent verifier reads the original instance bits and the decoded mask.
-    obtain ⟨W, hW, hw⟩ := h.snd.fst
-    have hm := hW.comp (polyDecodeThen Cslib.Complexity.isPolyTime_id ([] : Bits))
-    refine ⟨_, (StreamScan.polyPair polyFirstFrame hm).comp
-      Cslib.Complexity.DensestKSubgraph.Internal.VerifierMachine.isPolyTime_check, ?_⟩
-    intro s z hz
-    simp only [Function.comp_apply, hw hz, Option.elim_some, id_eq, densestCheck,
-      (decode_pair_fields hz).1, bitDecode_bitEncode]
-  apply Checks.and (Checks.lt (Reads.const 0) h.fst.snd.snd.fst)
-  exact (Checks.lt (Reads.const 0) h.fst.snd.snd.snd).and (peoPoly h.fst.snd.fst h.snd.snd)
-
-/-! ### Certificate length bound and membership in NP -/
-
-private theorem ranking_length_le {x : Bits} {n k J : ℕ} {es R : Ranking}
-    (hx : bitDecode x = some (n, es, k, J)) (hlen : R.length ≤ 2 * es.length)
-    (hb : ∀ p ∈ R, p.1 < n ∧ p.2 < 2 * es.length) :
-    (bitEncode R).length ≤ 2 * x.length * (12 * x.length + 7) := by
-  obtain ⟨hfits, he⟩ := Cslib.Complexity.DensestKSubgraph.Internal.VerifierSpec.decoded_fits hx
-  have hR := length_bitEncode_list_le (l := R) (m := 6 * x.length + 3) fun p hp => by
-    obtain ⟨h1, h2⟩ := hb p hp
-    have := (Nat.size_le_size h1.le).trans hfits.1
-    have := size_le_self p.2
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  exact hR.trans (Nat.mul_le_mul (by omega) (by omega))
+private theorem checkPoly : PolyRaw check := by
+  unfold check
+  apply PolyRaw.and_comp
+  · have henc : PolyRaw (fun i : DensestKSubgraphInstance => bitEncode i) := by
+      refine ⟨fun x => bitEncode x, PolyRaw.isPolyTime ?_, fun _ => rfl⟩
+      simp only [PolyRaw.encode_list, List.map_map, Function.comp_def, PolyRaw.encode_bool, delimit]
+      fun_prop
+    exact ((PolyRaw.fst.comp henc).pair (PolyRaw.snd.comp PolyRaw.fst)).comp
+      (PolyRaw.of_bitsPair
+        Cslib.Complexity.DensestKSubgraph.Internal.VerifierMachine.isPolyTime_check)
+  · simp only [peoCheck, coversEnds, rankBij, peoOrder, peoTriple, listedEdge,
+      Bool.beq_eq_decide_eq]
+    fun_prop
 
 /-- **K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem densestKSubgraphChordal_mem_NP :
     densestKSubgraphChordalDec ∈ Cslib.Complexity.NP := by
   classical
-  refine mem_NP_of_checks (check := check)
-    (good := fun i => WellFormed i ∧ DensestKSubgraph.DensestKSubgraphFeasible i)
-    (fun _ hg => hg.comp Decodable.isSome) (fun _ hg => hg.comp Decodable.isSome)
-    (Polynomial.C 24 * (Polynomial.X + 1) ^ 2) (fun x => ?_) checkPoly ?_ ?_
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ DensestKSubgraph.DensestKSubgraphFeasible i)
+    Decodable.canon (fun _ hg => hg.comp Decodable.isSome)
+    Decodable.canon (fun _ hg => hg.comp Decodable.isSome)
+    (fun x => ?_) checkPoly ?_ (Polynomial.C 4 * (Polynomial.X + 1) ^ 2) ?_
   · cases hx : bitDecode (α := DensestKSubgraphInstance) x <;>
       simp [densestKSubgraphChordalDec, hx]
-  · rintro i ⟨w, R⟩ ⟨hd, hk, hJ, hpeo⟩
+  · rintro i ⟨w, R⟩ h
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hd, hk, hJ, hpeo⟩ := h
     have hw : w.length ≤ (bitEncode i).length := by
       simp only [densestCheck, bitDecode_bitEncode, Bool.and_eq_true, beq_iff_eq] at hd
       exact hd.1.1.1.2.trans_le (decoded_middle_list_length_le (bitDecode_bitEncode i))
     have hp := (densestKSubgraphDec_iff_marks (bitEncode i)).mpr ⟨w, hw, hd⟩
     simp only [DensestKSubgraph.densestKSubgraphDec, bitDecode_bitEncode, decide_eq_true_eq] at hp
     exact ⟨⟨hp.1, peoCheck_sound hpeo, hk, hJ⟩, hp.2⟩
-  · rintro x ⟨n, es, k, J⟩ hx ⟨⟨hw, hch, hk, hJ⟩, hf⟩
-    have hp : DensestKSubgraph.densestKSubgraphDec x = true := by
-      simp [DensestKSubgraph.densestKSubgraphDec, hx, hw, hf]
-    obtain ⟨w, hwlen, hd⟩ := (densestKSubgraphDec_iff_marks x).mp hp
-    obtain ⟨R, hlen, hb, hpeo⟩ := peoCheck_complete hw hch
-    refine ⟨(w, R), ⟨?_, hk, hJ, hpeo⟩, ?_⟩
-    · simpa only [densestCheck, hx, bitDecode_bitEncode] using hd
-    · have := ranking_length_le hx hlen hb
-      simp only [length_bitEncode_prod, length_bitEncode_bits, Polynomial.eval_mul,
-        Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
-        Polynomial.eval_one]
-      nlinarith
+  · rintro i ⟨⟨hw, hch, hk, hJ⟩, hf⟩
+    have hp : DensestKSubgraph.densestKSubgraphDec (bitEncode i) = true := by
+      simp [DensestKSubgraph.densestKSubgraphDec, hw, hf]
+    obtain ⟨w, hwlen, hd⟩ := (densestKSubgraphDec_iff_marks _).mp hp
+    obtain ⟨R, hlen, hb, hpeo⟩ := peoCheck_complete (es := i.2.1) hw hch
+    refine ⟨(w, R), by simp [check, hd, hk, hJ, hpeo], ?_⟩
+    -- For this ranking, both the entry count and each entry's encoded length are at most N.
+    let N := (bitEncode i).length
+    have hN : 2 * i.1.size + 1 + 2 * i.2.1.length ≤ N := by
+      have := length_le_length_bitEncode i.2.1
+      simp only [N, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    have hR := length_bitEncode_list_le (l := R) (m := N) fun p hp => by
+      obtain ⟨h₁, h₂⟩ := hb p hp
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have := Nat.size_le_size h₁.le
+      have := size_le_self p.2
+      omega
+    rw [length_bitEncode_prod, length_bitEncode_bits]
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith [Nat.mul_le_mul_right (2 * N + 1) (show R.length ≤ N by omega)]
 
 end MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal
