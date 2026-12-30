@@ -32,7 +32,6 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Factorization.Induction
 import Mathlib.Data.Nat.Factors
 import Mathlib.GroupTheory.GroupAction.Quotient
-import MathlibExt.GroupTheory.GroupAction.StabilizerDivides
 
 /-!
 # Generalized Euclid sequences contain every prime
@@ -1501,10 +1500,15 @@ private theorem geneuclid_stable_fibers (q : ℕ) [Fact q.Prime] [NeZero q]
 private theorem geneuclid_two_mul_card_stabilizer_le {G : Type*} [Group G] [Finite G]
     [DecidableEq G] (S : Finset G) (hlt : Nat.card (MulAction.stabilizer G S) < S.card) :
     2 * Nat.card (MulAction.stabilizer G S) ≤ S.card := by
-  let _ : Fintype G := Fintype.ofFinite G
-  have hdvd := (MulAction.stabilizer G S).card_stabilizer_dvd_card S
-    (fun _ hh _ hx => MulAction.mem_stabilizer_finset'.mp hh hx)
-  have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) (Nat.dvd_sub hdvd (dvd_refl _))
+  -- `S⁻¹` is a union of left cosets of the stabilizer, so the stabilizer's order divides `|S|`.
+  have hcoset : ((↑) : G → G ⧸ MulAction.stabilizer G S) ⁻¹' ((↑) '' (S : Set G)⁻¹) =
+      (S : Set G)⁻¹ := by
+    rw [QuotientGroup.preimage_image_mk_eq_mul, ← inv_inj, mul_inv_rev, inv_inv, inv_coe_set,
+      ← MulAction.stabilizer_coe_finset, MulAction.stabilizer_mul_self]
+  have hcard := Nat.card_congr (QuotientGroup.preimageMkEquivSubgroupProdSet
+    (MulAction.stabilizer G S) ((↑) '' (S : Set G)⁻¹))
+  rw [hcoset, Nat.card_prod, Set.natCard_inv, Nat.card_coe_set_eq, Set.ncard_coe_finset] at hcard
+  have := Nat.le_of_dvd (Nat.sub_pos_of_lt hlt) (Nat.dvd_sub ⟨_, hcard⟩ (dvd_refl _))
   omega
 
 private theorem geneuclid_card_mul_index {q : ℕ} [Fact q.Prime] (H : Subgroup (ZMod q)ˣ) :
