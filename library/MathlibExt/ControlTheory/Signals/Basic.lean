@@ -41,9 +41,7 @@ pointwise sum (parallel interconnection). No `Lp`-class predicates and no
 
 Provenance: the classical definitions of delay, causality, and time
 invariance for systems on signals, as displayed above and in the
-declaration docstring formulas below; this file is the control-theory
-roadmap's signals foundation leaf `SSC-U01.T01` (clauses `SSC-U01.c01`,
-`SSC-U01.c02`).
+declaration docstring formulas below.
 -/
 
 @[expose] public section
