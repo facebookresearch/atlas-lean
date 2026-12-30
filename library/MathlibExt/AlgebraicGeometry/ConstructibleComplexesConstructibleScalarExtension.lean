@@ -71,7 +71,8 @@ private def scalarExtensionConstantIso (k l : Type) [Field k] [Field l] [Algebra
       (isTerminalTop (α := Opens Z)))
   exact a.leftAdjointUniq b
 
-private theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
+/-- A sheaf isomorphic to a finite-rank local system is a finite-rank local system. -/
+theorem localSystem_of_iso (k : Type) [Field k] (Z : TopCat.{0})
     (F G : CoefficientSheaf k Z) (e : F ≅ G)
     (hF : ConstructibleComplexes.IsFiniteRankLocalSystem k Z F) :
     ConstructibleComplexes.IsFiniteRankLocalSystem k Z G := by

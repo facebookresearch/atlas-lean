@@ -74,7 +74,8 @@ private theorem localFraction (hU : IsAffineOpen U) (g : Γ(X.left, V))
       ComplexPoints.eval (X.left.presheaf.map (homOfLE (X.left.basicOpen_le b)).op a) q hq at hr
   simpa only [ComplexPoints.eval_map] using hr
 
-private theorem continuousOfEval {T : Type*} [TopologicalSpace T] (hU : IsAffineOpen U)
+/-- A map to `U(ℂ)`, `U` affine, is continuous if its composites with the functions on `U` are. -/
+public theorem continuousOfEval {T : Type*} [TopologicalSpace T] (hU : IsAffineOpen U)
     (f : T → ComplexPoints X.hom) (hfU : ∀ t, (f t).Mem U)
     (hc : ∀ a : Γ(X.left, U), Continuous fun t => ComplexPoints.eval a (f t) (hfU t)) :
     Continuous f := by
@@ -104,7 +105,8 @@ private theorem recoverPoint (hU : IsAffineOpen U) (p : ComplexPoints X.hom) (hp
     IsAffineOpen.SpecMap_appLE_fromSpec p.hom hU (isAffineOpen_top _) hp.ge,
     IsAffineOpen.fromSpec_top, ← Scheme.isoSpec_Spec_hom, Iso.hom_inv_id_assoc]
 
-private def ofCharacter (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ)
+/-- The complex point of an affine open defined by a `ℂ`-linear character of its functions. -/
+public def ofCharacter (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ)
     (hc : ∀ r, c (ComplexPoints.constHom (y := X.hom) U r) = r) : ComplexPoints X.hom := by
   refine ⟨Spec.map (CommRingCat.ofHom c) ≫ hU.fromSpec, ?_⟩
   rw [Category.assoc, ← IsAffineOpen.SpecMap_appLE_fromSpec X.hom
@@ -113,12 +115,14 @@ private def ofCharacter (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ)
   rw [← Spec.map_id]; congr 1
   exact ConcreteCategory.hom_ext _ _ hc
 
-private theorem ofCharacter_mem (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ) (hc) :
+/-- The complex point defined by a character of the functions on an affine open lies in it. -/
+public theorem ofCharacter_mem (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ) (hc) :
     (ofCharacter hU c hc).Mem U := by
   change (Spec.map (CommRingCat.ofHom c) ≫ hU.fromSpec) ⁻¹ᵁ U = ⊤
   rw [Scheme.Hom.comp_preimage, hU.fromSpec_preimage_self, Scheme.Hom.preimage_top]
 
-private theorem ofCharacter_eval (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ) (hc)
+/-- The value of `g` at the complex point defined by a character `c` is `c g`. -/
+public theorem ofCharacter_eval (hU : IsAffineOpen U) (c : Γ(X.left, U) →+* ℂ) (hc)
     (g : Γ(X.left, U)) :
     ComplexPoints.eval g (ofCharacter hU c hc) (ofCharacter_mem hU c hc) = c g := by
   have h := recoverPoint hU (ofCharacter hU c hc) (ofCharacter_mem hU c hc)

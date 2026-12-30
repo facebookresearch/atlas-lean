@@ -57,7 +57,7 @@ section Helpers
 open TopologicalSpace
 
 /-- A smooth complex variety with a locally closed immersion into `X`. -/
-private structure SmoothPiece (X : ComplexScheme) where
+structure SmoothPiece (X : ComplexScheme) where
   /-- The source variety. -/
   T : ComplexScheme
   /-- The source is a complex variety. -/
@@ -69,7 +69,8 @@ private structure SmoothPiece (X : ComplexScheme) where
   /-- The source is smooth over `ℂ`. -/
   smooth : Smooth T.hom
 
-private lemma isNoetherian_left (X : ComplexScheme) [IsComplexVariety X] :
+/-- The scheme underlying a complex variety is Noetherian. -/
+lemma isNoetherian_left (X : ComplexScheme) [IsComplexVariety X] :
     IsNoetherian X.left := by
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
@@ -77,7 +78,7 @@ private lemma isNoetherian_left (X : ComplexScheme) [IsComplexVariety X] :
 
 /-- Every nonempty closed subset `Z` contains a nonempty relatively open subset which is
 the image of a smooth piece. -/
-private lemma exists_smoothPiece (X : ComplexScheme) [IsComplexVariety X]
+lemma exists_smoothPiece (X : ComplexScheme) [IsComplexVariety X]
     (Z : Closeds X.left) (hZ : (Z : Set X.left).Nonempty) :
     ∃ P : SmoothPiece X, (Set.range P.ι.left).Nonempty ∧
       ∃ O : Set X.left, IsOpen O ∧ Set.range P.ι.left = (Z : Set X.left) ∩ O := by
