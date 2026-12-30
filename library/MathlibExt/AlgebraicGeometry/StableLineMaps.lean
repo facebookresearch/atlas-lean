@@ -164,9 +164,15 @@ structure FlagHom (A B : QuotientFlag r T) where
   first : A.first ≫ quotient.hom = B.first
   second : quotient.hom ≫ B.second = A.second ≫ line.hom
 
-@[ext] theorem flagHom_ext {A B : QuotientFlag r T} {a b : FlagHom A B}
-    (hq : a.quotient = b.quotient) (hl : a.line = b.line) : a = b := by
-  cases a; cases b; cases hq; cases hl; rfl
+/-- Flag morphisms are unique: `first` and `second` are epimorphisms, so the compatibility
+squares determine both isomorphisms. -/
+@[ext] theorem flagHom_ext {A B : QuotientFlag r T} {a b : FlagHom A B} : a = b := by
+  obtain ⟨qa, la, fa, sa⟩ := a
+  obtain ⟨qb, lb, fb, sb⟩ := b
+  have hq : qa = qb := Iso.ext (by rw [← cancel_epi A.first, fa, fb])
+  have hl : la = lb := Iso.ext (by rw [← cancel_epi A.second, ← sa, ← sb, hq])
+  subst hq hl
+  rfl
 
 instance flagGroupoid : Groupoid (QuotientFlag r T) where
   Hom A B := FlagHom A B
@@ -178,10 +184,10 @@ instance flagGroupoid : Groupoid (QuotientFlag r T) where
     by rw [← a.first]; simp,
     by simpa [Category.assoc] using
       congrArg (fun f => a.quotient.inv ≫ f ≫ a.line.inv) a.second.symm⟩
-  id_comp a := by apply flagHom_ext <;> ext <;> simp
-  comp_id a := by apply flagHom_ext <;> ext <;> simp
-  assoc a b c := by apply flagHom_ext <;> ext <;> simp
-  inv_comp a := by apply flagHom_ext <;> ext <;> simp
+  id_comp _ := flagHom_ext
+  comp_id _ := flagHom_ext
+  assoc _ _ _ := flagHom_ext
+  inv_comp _ := flagHom_ext
 
 structure StableLineModuliComparison (r : ℕ)
     (X : ProjectiveBundle Point 0 r (targetGenerators r)) (T : ComplexScheme) where

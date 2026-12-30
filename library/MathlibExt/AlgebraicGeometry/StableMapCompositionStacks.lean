@@ -90,13 +90,14 @@ structure DomainBaseChange (D : CompositionDomain q h n m g) where
       (D.stack.toPseudofunctor.mapComp j.op.toLoc f.op.toLoc)).hom.app x) ≫
         map f ((D.pull j).obj x) ≫ map j x
 
-/-- The actual stack composition, fixed on all families and contraction/base-change maps. -/
+/-- The actual stack composition, fixed on all families and contraction/base-change maps.
+As in `Stabilization`, neither `h ≫ r = q` nor injectivity of `a` is assumed; the
+composition after forgetting distinct markings is the special case where both hold. -/
 structure CompositionModel (D : CompositionDomain q h n m g) (B : DomainBaseChange D)
-    (M : VaryingModel r m g) (a : Fin m → Fin n) (injective : Function.Injective a)
-    (over : h ≫ r = q) where
+    (M : VaryingModel r m g) (a : Fin m → Fin n) where
   map : Pseudofunctor.StrongTrans D.stack.toPseudofunctor M.stack.toPseudofunctor
   stabilization : ∀ (T : Over S) (x : D.stack.Fibre T),
-    Stabilization (D.family T x) h over a injective
+    Stabilization (D.family T x) h r a
   family : ∀ (T : Over S) (x : D.stack.Fibre T), (stabilization T x).family =
     M.toVaryingData.family T ((map.app (.mk (op T))).toFunctor.obj x)
   natural : ∀ (T : Over S) (x y : D.stack.Fibre T) (f : x ⟶ y),
