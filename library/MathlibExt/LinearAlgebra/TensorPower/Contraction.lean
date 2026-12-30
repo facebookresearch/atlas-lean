@@ -55,6 +55,23 @@ theorem Submodule.range_rTensor_smul_top (I : Ideal R) :
           rw [LinearMap.rTensor_tmul]
           exact (smul_tmul' ..).symm⟩
 
+/-- **Image of an ideal multiple after tensoring.** Let $R$ be a commutative ring with identity,
+$J$ an ideal of $R$, and $M$ and $N$ any $R$-modules. For an $R$-module $X$ let $JX$ be the
+submodule of the finite sums of products $jx$ with $j \in J$ and $x \in X$. For the inclusion
+$i : JM \to M$, the image of $\mathrm{id} \otimes i : N \otimes_R JM \to N \otimes_R M$ is
+$J(N \otimes_R M)$. A special case is the $I$-adic completion $N = \widehat R$ of $R$ for an
+ideal $I$ of $R$.
+
+See also Allen Altman and Steven Kleiman, A Term of Commutative Algebra, Worldwide Center of
+Mathematics, 1 September 2013 (not read; unverified).
+This formalization makes no claim of independence or priority. -/
+theorem Submodule.range_lTensor_smul_top (J : Ideal R) :
+    LinearMap.range ((J • (⊤ : Submodule R M)).subtype.lTensor N) =
+      J • (⊤ : Submodule R (N ⊗[R] M)) := by
+  rw [← LinearMap.comm_comp_rTensor_comp_comm_eq, LinearMap.range_comp,
+    LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _), range_rTensor_smul_top,
+    map_smul'', map_top, LinearEquiv.range]
+
 namespace TensorPower
 
 open PiTensorProduct
