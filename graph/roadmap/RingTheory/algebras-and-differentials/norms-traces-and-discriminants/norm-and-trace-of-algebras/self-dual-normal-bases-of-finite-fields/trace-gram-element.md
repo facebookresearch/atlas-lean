@@ -19,15 +19,10 @@ Then $C_{R_\alpha}$ is the Gram matrix with entry $\operatorname{Tr}_{L/k}(\phi^
 - [The trace form is invariant under algebra isomorphisms](../../tale-algebras-and-the-trace-form/trace-form-apply-of-alg-equiv.md)
 - [Cyclic coefficient multiplication and transposition](circulants-and-involution.md)
 - [Discriminant and nondegeneracy of the trace form](../../tale-algebras-and-the-trace-form/discr-ne-zero-iff-trace-form-nondegenera.md), for the relation between the trace Gram determinant and nondegeneracy of the trace form.
+- [Separability, a nonzero trace and nondegeneracy of the trace pairing](../separability-and-the-trace-pairing.md), for nondegeneracy of the trace form of a finite separable extension.
+- [Perfection of finite fields](../../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/finite-fields-are-perfect.md)
+- [Separability of algebraic extensions of a perfect field](../../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/algebraic-extensions-of-perfect-fields.md)
 - [Four equivalent characterizations of finite Galois extensions](../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
-
-## Expansion
-
-Apply invariance of the trace form under $\phi^{-i}$ to read the $(j-i)$th coefficient. Use separability of the finite field extension and the nondegenerate trace form in the given basis. The circulant correspondence transfers matrix invertibility to the group algebra.
-
-## Related results
-
-- [Separability, a nonzero trace and nondegeneracy of the trace pairing](../separability-and-the-trace-pairing.md), for the general separable-extension trace-form result.
 
 ## Sources
 
