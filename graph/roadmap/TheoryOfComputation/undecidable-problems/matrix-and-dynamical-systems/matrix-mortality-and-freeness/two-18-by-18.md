@@ -13,10 +13,6 @@ No algorithm decides, given two distinct matrices $X,Y\in\mathbb Z^{18\times18}$
 - [Matrix mortality reduces to two generators](mortality-reduces-to-two-generators.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
-
-A good expansion applies the reduction to two generators with six matrices of dimension $3$.
-
 ## See also
 
 - [Mortality is undecidable for two 21 × 21 integer matrices](two-21-by-21.md)
