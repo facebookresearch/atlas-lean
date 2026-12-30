@@ -6,10 +6,6 @@ $$
 \frac12\sum_{a\in X}|P(a)-U(a)|\le 2m\varepsilon.
 $$
 
-## Expansion
-
-Separate the discrete Gaussian bound modulo a full-rank sublattice (Lemma 2.6) from the product bound for the columns.
-
 ## Depends on
 
 - [Gaussian combining step for Module-SIS](module-sis-combining-step.md)
@@ -19,6 +15,8 @@ Separate the discrete Gaussian bound modulo a full-rank sublattice (Lemma 2.6) f
 
 - [Statistical distance of products and with shared public samples](../../../../../Probability/foundations/statistical-distance-and-couplings/statistical-distance-products-and-shared-samples.md)
 - [Smoothing parameter of a lattice](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/smoothing-parameter.md)
+- [Micciancio–Regev combining step: uniform SIS queries from Gaussian lattice samples](../../lattice-and-code-based-cryptography/lattice-problems/micciancio-regev-combining-step.md): the discrete Gaussian bound modulo the lattice, applied to $q^{-1}M/M$.
+- [Incremental independent vectors at the smoothing parameter](incremental-independent-vectors.md): the promise $\|S\|\ge\gamma\,\eta_\varepsilon(M)$.
 
 ## Sources
 
