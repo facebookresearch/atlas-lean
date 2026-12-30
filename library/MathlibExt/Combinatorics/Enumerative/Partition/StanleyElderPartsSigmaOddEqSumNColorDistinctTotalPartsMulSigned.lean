@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
 # Odd-divisor sum via distinct n-color partitions and signed partition counts
@@ -36,37 +37,20 @@ private theorem mem_colorsUpTo {m : ℕ} {c : ℕ × ℕ} :
     c ∈ colorsUpTo m ↔ 1 ≤ c.2 ∧ c.2 ≤ c.1 ∧ c.1 ≤ m := by
   simp only [colorsUpTo, List.mem_toFinset, mem_nColorPartsUpTo]
 
-private theorem sum_filter_card_comm (D : Finset (Multiset (ℕ × ℕ)))
-    (C : Finset (ℕ × ℕ)) :
-    (∑ s ∈ D, (C.filter fun c => c ∈ s).card) =
-      ∑ c ∈ C, (D.filter fun s => c ∈ s).card := by
-  simp only [card_eq_sum_ones, sum_filter]
-  exact sum_comm
-
 private theorem distinctTotal_eq_sum_colors (k m : ℕ) (hkm : k ≤ m) :
     ∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup), s.card =
       ∑ c ∈ colorsUpTo m,
         (((nColorPartitions k).filter fun s => s.Nodup).filter fun s => c ∈ s).card := by
-  calc
-    _ = ∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup),
-        ((colorsUpTo m).filter fun c => c ∈ s).card := by
-      refine sum_congr rfl fun s hs => ?_
-      obtain ⟨hsmem, hnd⟩ := mem_filter.mp hs
-      obtain ⟨hvalid, hsum⟩ := (mem_nColorPartitions k s).mp hsmem
-      rw [← Multiset.toFinset_card_of_nodup hnd]
-      congr 1
-      ext c
-      simp only [mem_filter, Multiset.mem_toFinset]
-      constructor
-      · intro hc
-        refine ⟨?_, hc⟩
-        rw [mem_colorsUpTo]
-        obtain ⟨hc1, hc2⟩ := hvalid c hc
-        refine ⟨hc1, hc2, ?_⟩
-        have hle := Multiset.le_sum_of_mem (Multiset.mem_map_of_mem Prod.fst hc)
-        exact hle.trans (hsum.le.trans hkm)
-      · exact fun h => h.2
-    _ = _ := sum_filter_card_comm _ _
+  refine (sum_congr rfl fun s hs => ?_).trans
+    (sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow fun s c => c ∈ s)
+  obtain ⟨hsmem, hnd⟩ := mem_filter.mp hs
+  obtain ⟨hvalid, hsum⟩ := (mem_nColorPartitions k s).mp hsmem
+  rw [← Multiset.toFinset_card_of_nodup hnd]
+  congr 1
+  ext c
+  simp only [mem_bipartiteAbove, Multiset.mem_toFinset, mem_colorsUpTo]
+  refine (and_iff_right_of_imp fun hc => ⟨(hvalid c hc).1, (hvalid c hc).2, ?_⟩).symm
+  exact (Multiset.le_sum_of_mem (Multiset.mem_map_of_mem Prod.fst hc)).trans (hsum.le.trans hkm)
 
 private theorem card_mem_distinct_eq_card_not_mem (c : ℕ × ℕ)
     (hc : 1 ≤ c.2 ∧ c.2 ≤ c.1) (k : ℕ) (hk : c.1 ≤ k) :
@@ -96,15 +80,9 @@ private theorem card_mem_distinct_eq_card_not_mem (c : ℕ × ℕ)
 
 private theorem card_mem_distinct_eq_zero (c : ℕ × ℕ) (k : ℕ) (hk : k < c.1) :
     (((nColorPartitions k).filter fun s => s.Nodup).filter fun s => c ∈ s).card = 0 := by
-  rw [card_eq_zero]
-  ext s
-  simp only [mem_filter, notMem_empty]
-  constructor
-  · rintro ⟨⟨hsmem, -⟩, hmem⟩
-    have hsum := ((mem_nColorPartitions k s).mp hsmem).2
-    have hle := Multiset.le_sum_of_mem (Multiset.mem_map_of_mem Prod.fst hmem)
-    omega
-  · exact fun h => h.elim
+  refine card_eq_zero.mpr (filter_eq_empty_iff.mpr fun s hs hmem => hk.not_ge ?_)
+  rw [← ((mem_nColorPartitions k s).mp (mem_filter.mp hs).1).2]
+  exact Multiset.le_sum_of_mem (Multiset.mem_map_of_mem Prod.fst hmem)
 
 private theorem sum_marked_eq_sum_range (c : ℕ × ℕ) (hc : 1 ≤ c.2 ∧ c.2 ≤ c.1)
     (m : ℕ) (hcm : c.1 ≤ m) :
@@ -114,74 +92,13 @@ private theorem sum_marked_eq_sum_range (c : ℕ × ℕ) (hc : 1 ≤ c.2 ∧ c.2
       ∑ j ∈ range (m - c.1 + 1), ((((nColorPartitions j).filter fun s => s.Nodup).filter
         fun s => c ∉ s).card : ℤ) *
         (∑ s ∈ nColorPartitions (m - c.1 - j), (-1 : ℤ) ^ s.card) := by
-  obtain ⟨hc1, hc2⟩ := hc
-  have hsub : ∑ k ∈ (Icc 1 m).filter (fun k => c.1 ≤ k),
-      ((((nColorPartitions k).filter fun s => s.Nodup).filter fun s => c ∈ s).card : ℤ) *
-        (∑ s ∈ nColorPartitions (m - k), (-1 : ℤ) ^ s.card) =
-      ∑ k ∈ Icc 1 m, ((((nColorPartitions k).filter fun s => s.Nodup).filter
-        fun s => c ∈ s).card : ℤ) *
-        (∑ s ∈ nColorPartitions (m - k), (-1 : ℤ) ^ s.card) :=
-    sum_subset (filter_subset _ _) (fun k hkIcc hk => by
-      have hlt : k < c.1 :=
-        lt_of_not_ge (fun h => hk (mem_filter.mpr ⟨hkIcc, h⟩))
-      rw [card_mem_distinct_eq_zero c k hlt, Nat.cast_zero, zero_mul])
-  have hfilter : (Icc 1 m).filter (fun k => c.1 ≤ k) = Icc c.1 m := by
-    ext k
-    simp only [mem_filter, mem_Icc]
-    omega
-  have hIco : Icc c.1 m = Ico c.1 (m + 1) := by
-    ext k
-    simp only [mem_Icc, mem_Ico]
-    omega
-  rw [← hsub, hfilter, hIco, sum_Ico_eq_sum_range]
-  have hlen : m + 1 - c.1 = m - c.1 + 1 := by omega
-  rw [hlen]
+  rw [← sum_subset (Icc_subset_Icc_left (hc.1.trans hc.2)) fun k hk hkc => by
+      rw [card_mem_distinct_eq_zero c k (by simp only [mem_Icc] at hk hkc; omega),
+        Nat.cast_zero, zero_mul],
+    ← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.sub_add_comm hcm]
   refine sum_congr rfl fun j _ => ?_
-  rw [card_mem_distinct_eq_card_not_mem c ⟨hc1, hc2⟩ _ (Nat.le_add_right _ _),
-    Nat.add_sub_cancel_left]
-  have hidx : m - (c.1 + j) = m - c.1 - j := by omega
-  rw [hidx]
-
-private theorem coe_le_of_mem_powerset_erase {u : Multiset (ℕ × ℕ)}
-    {T : Finset (ℕ × ℕ)} {c : ℕ × ℕ}
-    (hT : T ∈ (u.toFinset.erase c).powerset) : T.val ≤ u :=
-  (Multiset.le_iff_subset T.nodup).mpr fun _ hx =>
-    Multiset.mem_toFinset.mp (mem_erase.mp (mem_powerset.mp hT hx)).2
-
-private theorem sum_powerset_neg_one_pow (S : Finset (ℕ × ℕ)) (n : ℕ)
-    (hle : S.card ≤ n) :
-    ∑ T ∈ S.powerset, (-1 : ℤ) ^ (n - T.card) =
-      if S = ∅ then (-1 : ℤ) ^ n else 0 := by
-  have hexp : ∀ T ∈ S.powerset,
-      (-1 : ℤ) ^ (n - T.card) = (-1 : ℤ) ^ n * (-1 : ℤ) ^ T.card := by
-    intro T hT
-    have hTS : T.card ≤ S.card := card_le_card (mem_powerset.mp hT)
-    have hle' : T.card ≤ n := hTS.trans hle
-    have h1 : (-1 : ℤ) ^ (n - T.card) * (-1 : ℤ) ^ T.card = (-1 : ℤ) ^ n := by
-      rw [← pow_add, Nat.sub_add_cancel hle']
-    have hsq : (-1 : ℤ) ^ T.card * (-1 : ℤ) ^ T.card = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]
-      norm_num
-    have h2 : ((-1 : ℤ) ^ n * (-1 : ℤ) ^ T.card) * (-1 : ℤ) ^ T.card =
-        (-1 : ℤ) ^ n := by
-      rw [mul_assoc, hsq, mul_one]
-    exact mul_right_cancel₀ (pow_ne_zero _ (by norm_num)) (h1.trans h2.symm)
-  rw [sum_congr rfl hexp, ← mul_sum, Finset.sum_powerset_neg_one_pow_card]
-  by_cases hS : S = ∅ <;> simp [hS]
-
-private theorem erase_eq_empty_iff_forall_eq (u : Multiset (ℕ × ℕ)) (c : ℕ × ℕ) :
-    (u.toFinset.erase c = ∅) ↔ (∀ x ∈ u, x = c) := by
-  constructor
-  · intro he x hx
-    by_contra hne
-    have hmem : x ∈ u.toFinset.erase c :=
-      mem_erase.mpr ⟨hne, Multiset.mem_toFinset.mpr hx⟩
-    rw [he] at hmem
-    exact absurd hmem (notMem_empty x)
-  · intro h
-    ext x
-    simp only [mem_erase, Multiset.mem_toFinset, notMem_empty]
-    exact iff_false_intro (fun hcon => hcon.1 (h x hcon.2))
+  rw [card_mem_distinct_eq_card_not_mem c hc _ (Nat.le_add_right _ _),
+    Nat.add_sub_cancel_left, Nat.sub_sub]
 
 private theorem sum_signed_cancel (c : ℕ × ℕ) (hc : 1 ≤ c.2 ∧ c.2 ≤ c.1)
     (N : ℕ) :
@@ -189,253 +106,78 @@ private theorem sum_signed_cancel (c : ℕ × ℕ) (hc : 1 ≤ c.2 ∧ c.2 ≤ c
         fun s => c ∉ s).card : ℤ) *
         (∑ s ∈ nColorPartitions (N - j), (-1 : ℤ) ^ s.card) =
       if c.1 ∣ N then (-1 : ℤ) ^ (N / c.1) else 0 := by
-  have hexpand : ∑ j ∈ range (N + 1), ((((nColorPartitions j).filter
-          fun s => s.Nodup).filter fun s => c ∉ s).card : ℤ) *
+  have hpair : ∑ j ∈ range (N + 1), ((((nColorPartitions j).filter fun s => s.Nodup).filter
+        fun s => c ∉ s).card : ℤ) *
         (∑ s ∈ nColorPartitions (N - j), (-1 : ℤ) ^ s.card) =
-      ∑ a ∈ (range (N + 1)).sigma (fun j =>
-        ((((nColorPartitions j).filter fun s => s.Nodup).filter
-          fun s => c ∉ s).sigma fun _ => nColorPartitions (N - j))),
-        (-1 : ℤ) ^ (a.2.2.card) := by
-    simp only [sum_sigma]
-    refine sum_congr rfl fun j _ => ?_
-    simp only [Finset.sum_const, nsmul_eq_mul]
-  have hbij : ∑ a ∈ (range (N + 1)).sigma (fun j =>
-        ((((nColorPartitions j).filter fun s => s.Nodup).filter
-          fun s => c ∉ s).sigma fun _ => nColorPartitions (N - j))),
-        (-1 : ℤ) ^ (a.2.2.card) =
-      ∑ b ∈ (nColorPartitions N).sigma (fun u => (u.toFinset.erase c).powerset),
-        (-1 : ℤ) ^ (b.1.card - b.2.card) := by
+      ∑ u ∈ nColorPartitions N, ∑ T ∈ (u.toFinset.erase c).powerset,
+        (-1 : ℤ) ^ u.card * (-1) ^ T.card := by
+    simp only [← nsmul_eq_mul, ← sum_const, sum_sigma']
     refine sum_nbij' (fun a => ⟨a.2.1 + a.2.2, a.2.1.toFinset⟩)
-      (fun b => ⟨(b.2.val.map Prod.fst).sum, b.2.val, b.1 - b.2.val⟩)
-      ?_ ?_ ?_ ?_ ?_
-    · intro a ha
-      obtain ⟨j, t, s⟩ := a
-      simp only [mem_sigma, mem_filter] at ha ⊢
-      obtain ⟨hj, ⟨⟨⟨htP, hnd⟩, hcnt⟩, hsP⟩⟩ := ha
-      refine ⟨?_, mem_powerset.mpr ?_⟩
-      · refine (mem_nColorPartitions N _).mpr ⟨?_, ?_⟩
-        · intro x hx
-          rcases Multiset.mem_add.mp hx with hxt | hxs
-          · exact ((mem_nColorPartitions j t).mp htP).1 x hxt
-          · exact ((mem_nColorPartitions (N - j) s).mp hsP).1 x hxs
-        · have htsum := ((mem_nColorPartitions j t).mp htP).2
-          have hssum := ((mem_nColorPartitions (N - j) s).mp hsP).2
-          have hjN : j ≤ N := by
-            have hlt := mem_range.mp hj
-            omega
-          rw [Multiset.map_add, Multiset.sum_add, htsum, hssum,
-            Nat.add_sub_cancel' hjN]
-      · intro x hx
-        have hxt : x ∈ t := Multiset.mem_toFinset.mp hx
-        have hsub : x ∈ (t + s).toFinset :=
-          Multiset.mem_toFinset.mpr (Multiset.mem_add.mpr (.inl hxt))
-        refine mem_erase.mpr ⟨?_, hsub⟩
-        intro heq
-        exact hcnt (heq ▸ hxt)
-    · intro b hb
-      obtain ⟨u, T⟩ := b
-      simp only [mem_sigma] at hb ⊢
-      obtain ⟨huP, hT⟩ := hb
-      have husum := ((mem_nColorPartitions N u).mp huP).2
-      have huvalid := ((mem_nColorPartitions N u).mp huP).1
-      have hTle : T.val ≤ u := coe_le_of_mem_powerset_erase hT
-      have hsplit : u - T.val + T.val = u := Multiset.sub_add_cancel hTle
-      have hsize : ((u - T.val).map Prod.fst).sum + (T.val.map Prod.fst).sum = N := by
-        have hcon := congrArg (fun v : Multiset (ℕ × ℕ) => (v.map Prod.fst).sum)
-          hsplit
-        simpa [Multiset.map_add, Multiset.sum_add, husum] using hcon
-      simp only [mem_filter] at ⊢
-      refine ⟨?_, ⟨⟨?_, T.nodup⟩, ?_⟩, ?_⟩
-      · rw [mem_range]
-        omega
-      · refine (mem_nColorPartitions _ _).mpr ⟨?_, rfl⟩
-        intro x hx
-        have hxT : x ∈ T := hx
-        have hxE : x ∈ u.toFinset.erase c := mem_powerset.mp hT hxT
-        have hxu : x ∈ u := Multiset.mem_toFinset.mp (mem_erase.mp hxE).2
-        exact huvalid x hxu
-      · intro hcon
-        have hxT : c ∈ T := hcon
-        have hxE := mem_powerset.mp hT hxT
-        exact (mem_erase.mp hxE).1 rfl
-      · refine (mem_nColorPartitions _ _).mpr ⟨?_, by omega⟩
-        intro x hx
-        exact huvalid x (Multiset.mem_of_le (Multiset.sub_le_self _ _) hx)
-    · intro a ha
-      obtain ⟨j, t, s⟩ := a
+      (fun b => ⟨(b.2.val.map Prod.fst).sum, b.2.val, b.1 - b.2.val⟩) ?_ ?_ ?_ ?_ ?_
+    · rintro ⟨j, t, s⟩ ha
+      simp only [mem_sigma, mem_filter, mem_range, mem_nColorPartitions] at ha
+      obtain ⟨hj, ⟨⟨⟨htv, hts⟩, -⟩, hct⟩, hsv, hss⟩ := ha
+      simp only [mem_sigma, mem_nColorPartitions, mem_powerset, Multiset.map_add,
+        Multiset.sum_add, hts, hss]
+      refine ⟨⟨fun x hx => (Multiset.mem_add.mp hx).elim (htv x) (hsv x), by omega⟩,
+        subset_erase.mpr ⟨Multiset.toFinset_subset.mpr
+          (Multiset.subset_of_le (Multiset.le_add_right t s)), ?_⟩⟩
+      rwa [Multiset.mem_toFinset]
+    · rintro ⟨u, T⟩ hb
+      simp only [mem_sigma, mem_nColorPartitions, mem_powerset, subset_erase] at hb
+      obtain ⟨⟨huv, hus⟩, hTu, hcT⟩ := hb
+      have hTle : T.val ≤ u := Multiset.le_iff_subset T.nodup |>.mpr fun x hx =>
+        Multiset.mem_toFinset.mp (hTu hx)
+      have hsize := congrArg (fun v => (v.map Prod.fst).sum) (add_tsub_cancel_of_le hTle)
+      simp only [Multiset.map_add, Multiset.sum_add, hus] at hsize
+      simp only [mem_sigma, mem_filter, mem_range, mem_nColorPartitions]
+      exact ⟨by omega, ⟨⟨⟨fun x hx => huv x (Multiset.mem_of_le hTle hx), trivial⟩, T.nodup⟩, hcT⟩,
+        fun x hx => huv x (Multiset.mem_of_le tsub_le_self hx), by omega⟩
+    · rintro ⟨j, t, s⟩ ha
+      simp only [mem_sigma, mem_filter, mem_nColorPartitions] at ha
+      simp only [Multiset.toFinset_val, ha.2.1.1.2.dedup, ha.2.1.1.1.2, add_tsub_cancel_left]
+    · rintro ⟨u, T⟩ hb
+      simp only [mem_sigma, mem_powerset, subset_erase] at hb
+      have hTle : T.val ≤ u := Multiset.le_iff_subset T.nodup |>.mpr fun x hx =>
+        Multiset.mem_toFinset.mp (hb.2.1 hx)
+      simp only [add_tsub_cancel_of_le hTle, val_toFinset]
+    · rintro ⟨j, t, s⟩ ha
       simp only [mem_sigma, mem_filter] at ha
-      obtain ⟨hj, ⟨⟨⟨htP, hnd⟩, hcnt⟩, hsP⟩⟩ := ha
-      have htsum := ((mem_nColorPartitions j t).mp htP).2
-      have hcoe : t.toFinset.val = t :=
-        (congrArg Finset.val (Multiset.toFinset_eq hnd)).symm
-      have hsub : t + s - t.toFinset.val = s := by
-        rw [hcoe, add_comm t s, Multiset.add_sub_cancel_right]
-      rw [hsub, hcoe, htsum]
-    · intro b hb
-      obtain ⟨u, T⟩ := b
-      simp only [mem_sigma] at hb
-      obtain ⟨huP, hT⟩ := hb
-      have hTle : T.val ≤ u := coe_le_of_mem_powerset_erase hT
-      have hadd : T.val + (u - T.val) = u := by
-        rw [add_comm]
-        exact Multiset.sub_add_cancel hTle
-      have hfin : (T.val.toFinset) = T := by
-        ext x
-        simp only [Multiset.mem_toFinset, Finset.mem_val]
-      rw [hadd, hfin]
-    · intro a ha
-      obtain ⟨j, t, s⟩ := a
-      simp only [mem_sigma, mem_filter] at ha
-      obtain ⟨hj, ⟨⟨⟨htP, hnd⟩, hcnt⟩, hsP⟩⟩ := ha
-      have hexp : (t + s).card - (t.toFinset).card = s.card := by
-        rw [Multiset.card_add, Multiset.toFinset_card_of_nodup hnd,
-          Nat.add_sub_cancel_left]
-      rw [hexp]
-  have hinner : ∀ u ∈ nColorPartitions N,
-      (∑ T ∈ (u.toFinset.erase c).powerset, (-1 : ℤ) ^ (u.card - T.card)) =
-        (if u.toFinset.erase c = ∅ then (-1 : ℤ) ^ u.card else 0) := by
-    intro u _
-    refine sum_powerset_neg_one_pow _ _ ?_
-    refine (card_le_card (fun x hx => (mem_erase.mp hx).2)).trans
-      (Multiset.toFinset_card_le _)
-  have hfiber : ∑ u ∈ (nColorPartitions N).filter
-        (fun u => u.toFinset.erase c = ∅), (-1 : ℤ) ^ u.card =
-      ∑ i ∈ (range (N + 1)).filter (fun i => i * c.1 = N), (-1 : ℤ) ^ i := by
-    refine sum_bij (fun u _ => u.card) ?_ ?_ ?_ ?_
-    · intro u hu
-      obtain ⟨huP, huE⟩ := mem_filter.mp hu
-      have hall : ∀ x ∈ u, x = c :=
-        (erase_eq_empty_iff_forall_eq u c).mp huE
-      have hrep : u = Multiset.replicate u.card c :=
-        Multiset.eq_replicate_of_mem hall
-      have hsize := ((mem_nColorPartitions N u).mp huP).2
-      have hmul : u.card * c.1 = N := by
-        have hrep' : ((Multiset.replicate u.card c).map Prod.fst).sum =
-            u.card * c.1 := by
-          simp [Multiset.map_replicate, Multiset.sum_replicate]
-        rw [← hrep] at hrep'
-        rw [← hrep', hsize]
-      refine mem_filter.mpr ⟨?_, hmul⟩
-      rw [mem_range]
-      have hle : u.card ≤ N := by
-        rw [← hmul]
-        exact Nat.le_mul_of_pos_right _ (lt_of_lt_of_le hc.1 hc.2)
-      omega
-    · intro u1 hu1 u2 hu2 heq
-      obtain ⟨hu1P, hu1E⟩ := mem_filter.mp hu1
-      obtain ⟨hu2P, hu2E⟩ := mem_filter.mp hu2
-      have h1 : u1 = Multiset.replicate u1.card c :=
-        Multiset.eq_replicate_of_mem
-          ((erase_eq_empty_iff_forall_eq u1 c).mp hu1E)
-      have h2 : u2 = Multiset.replicate u2.card c :=
-        Multiset.eq_replicate_of_mem
-          ((erase_eq_empty_iff_forall_eq u2 c).mp hu2E)
-      rw [h1, h2, heq]
-    · intro i hi
-      obtain ⟨hiR, hii⟩ := mem_filter.mp hi
-      have hP : Multiset.replicate i c ∈ nColorPartitions N := by
-        refine (mem_nColorPartitions N _).mpr ⟨?_, ?_⟩
-        · intro x hx
-          rw [Multiset.eq_of_mem_replicate hx]
-          exact hc
-        · simp [Multiset.map_replicate, Multiset.sum_replicate, hii]
-      refine ⟨Multiset.replicate i c, mem_filter.mpr ⟨hP, ?_⟩, ?_⟩
-      · exact (erase_eq_empty_iff_forall_eq _ c).mpr
-          (fun x hx => Multiset.eq_of_mem_replicate hx)
-      · exact Multiset.card_replicate i c
-    · intro u hu
-      rfl
-  have hfinal : ∑ i ∈ (range (N + 1)).filter (fun i => i * c.1 = N),
-        (-1 : ℤ) ^ i =
-      if c.1 ∣ N then (-1 : ℤ) ^ (N / c.1) else 0 := by
-    have hqpos : 0 < c.1 := lt_of_lt_of_le hc.1 hc.2
-    by_cases hdvd : c.1 ∣ N
-    · rw [ite_eq_left hdvd]
-      have hsing : (range (N + 1)).filter (fun i => i * c.1 = N) = {N / c.1} := by
-        ext i
-        simp only [mem_filter, mem_range, mem_singleton]
-        constructor
-        · rintro ⟨hlt, hii⟩
-          have h1 : i * c.1 / c.1 = i := Nat.mul_div_cancel i hqpos
-          rw [hii] at h1
-          exact h1.symm
-        · rintro rfl
-          refine ⟨?_, Nat.div_mul_cancel hdvd⟩
-          have hle := Nat.div_le_self N c.1
-          omega
-      rw [hsing, sum_singleton]
-    · rw [ite_eq_right hdvd]
-      have hempty : (range (N + 1)).filter (fun i => i * c.1 = N) = ∅ := by
-        ext i
-        simp only [mem_filter, mem_range, notMem_empty]
-        exact iff_false_intro (fun h =>
-          hdvd ⟨i, by rw [mul_comm c.1 i]; exact h.2.symm⟩)
-      rw [hempty, sum_empty]
-  calc
-    _ = ∑ u ∈ nColorPartitions N,
-        ∑ T ∈ (u.toFinset.erase c).powerset, (-1 : ℤ) ^ (u.card - T.card) := by
-      rw [hexpand, hbij, sum_sigma]
-    _ = ∑ u ∈ (nColorPartitions N).filter (fun u => u.toFinset.erase c = ∅),
-        (-1 : ℤ) ^ u.card := by
-      rw [sum_congr rfl hinner, ← Finset.sum_filter]
-    _ = _ := hfiber.trans hfinal
+      rw [Multiset.toFinset_card_of_nodup ha.2.1.1.2, Multiset.card_add, pow_add,
+        mul_right_comm, pow_mul_pow_eq_one _ (by norm_num), one_mul]
+  -- Only the partitions of `N` whose parts all equal `c` survive the powerset cancellation.
+  have hrep (u : Multiset (ℕ × ℕ)) (hu : u ∈ nColorPartitions N) :
+      u.toFinset.erase c = ∅ ↔ c.1 ∣ N ∧ u = Multiset.replicate (N / c.1) c := by
+    have hsum := ((mem_nColorPartitions N u).mp hu).2
+    rw [erase_eq_empty_iff, ← subset_singleton_iff, subset_singleton_iff']
+    simp only [Multiset.mem_toFinset, ← Multiset.eq_replicate_card]
+    constructor
+    · intro h
+      rw [h, Multiset.map_replicate, Multiset.sum_replicate, smul_eq_mul] at hsum
+      rw [← hsum, Nat.mul_div_cancel _ (hc.1.trans hc.2)]
+      exact ⟨dvd_mul_left _ _, h⟩
+    · rintro ⟨-, h⟩
+      rw [h, Multiset.card_replicate]
+  simp only [hpair, ← mul_sum, sum_powerset_neg_one_pow_card, mul_ite, mul_one, mul_zero]
+  rw [sum_congr rfl fun u hu => if_congr (hrep u hu) rfl rfl]
+  by_cases h : c.1 ∣ N
+  · have hmem : Multiset.replicate (N / c.1) c ∈ nColorPartitions N :=
+      (mem_nColorPartitions _ _).mpr ⟨fun x hx => Multiset.eq_of_mem_replicate hx ▸ hc,
+        by simp [Nat.div_mul_cancel h]⟩
+    simp [h, hmem]
+  · simp [h]
 
 private theorem sum_colorsUpTo_eq (m : ℕ) (F : ℕ → ℤ) :
     ∑ c ∈ colorsUpTo m, F c.1 = ∑ q ∈ Icc 1 m, (q : ℤ) * F q := by
-  have hbij : ∑ c ∈ colorsUpTo m, F c.1 =
-      ∑ a ∈ (Icc 1 m).sigma (fun q => Icc 1 q), F a.1 := by
-    refine sum_nbij' (fun c => ⟨c.1, c.2⟩) (fun a => (a.1, a.2)) ?_ ?_ ?_ ?_ ?_
-    · intro c hc
-      rw [mem_colorsUpTo] at hc
-      obtain ⟨hc1, hc2, hcm⟩ := hc
-      exact mem_sigma.mpr ⟨mem_Icc.mpr ⟨hc1.trans hc2, hcm⟩,
-        mem_Icc.mpr ⟨hc1, hc2⟩⟩
-    · intro a ha
-      obtain ⟨q, j⟩ := a
-      simp only [mem_sigma, mem_Icc] at ha
-      obtain ⟨⟨hq1, hqm⟩, hj1, hjq⟩ := ha
-      rw [mem_colorsUpTo]
-      exact ⟨hj1, hjq, hqm⟩
-    · intro c hc
-      rfl
-    · intro a ha
-      obtain ⟨q, j⟩ := a
-      rfl
-    · intro c hc
-      rfl
-  rw [hbij, sum_sigma]
-  refine sum_congr rfl fun q _ => ?_
-  have hred : ∀ s ∈ Icc 1 q, F (⟨q, s⟩ : Sigma fun _ : ℕ => ℕ).1 = F q :=
-    fun s _ => rfl
-  rw [sum_congr rfl hred, sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+  rw [sum_finset_product _ (Icc 1 m) (Icc 1) fun c => by
+    simp only [mem_colorsUpTo, mem_Icc]; omega]
+  simp
 
 private theorem ledger_eq (m q : ℕ) (hq1 : 1 ≤ q) (hqm : q ≤ m) :
     (if q ∣ m - q then (-1 : ℤ) ^ ((m - q) / q) else 0) =
       (if q ∣ m then (-1 : ℤ) ^ (m / q + 1) else 0) := by
-  have hm1 : 1 ≤ m := hq1.trans hqm
-  have hqpos : 0 < q := hq1
-  have hiff : q ∣ m - q ↔ q ∣ m := by
-    constructor
-    · intro h
-      have h2 := Nat.dvd_add h (dvd_refl q)
-      rwa [Nat.sub_add_cancel hqm] at h2
-    · intro h
-      exact Nat.dvd_sub h (dvd_refl q)
-  by_cases hd : q ∣ m
-  · rw [ite_eq_left (hiff.mpr hd), ite_eq_left hd]
-    obtain ⟨b, hb⟩ := hd
-    have hdiv1 : m / q = b := Nat.div_eq_of_eq_mul_right hqpos hb
-    have hsub : m - q = q * (b - 1) := by
-      cases b with
-      | zero => simp [hb]
-      | succ b' => simp [hb, Nat.mul_succ]
-    have hdiv2 : (m - q) / q = b - 1 :=
-      Nat.div_eq_of_eq_mul_right hqpos hsub
-    have hb1 : 1 ≤ b := Nat.pos_of_ne_zero (fun hz => by simp [hz] at hb; omega)
-    have heq : b - 1 + 2 = b + 1 := by omega
-    have h2 : (-1 : ℤ) ^ (2 : ℕ) = 1 := by norm_num
-    rw [hdiv2, hdiv1, ← heq, pow_add, h2, mul_one]
-  · rw [ite_eq_right (fun h => hd (hiff.mp h)), ite_eq_right hd]
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hqm
+  simp [Nat.add_div_left n hq1, pow_succ]
 
 private theorem sum_ledger_eq_sigmaOdd : ∀ (m : ℕ), 1 ≤ m →
     (∑ q ∈ Icc 1 m, (q : ℤ) * (if q ∣ m then (-1 : ℤ) ^ (m / q + 1) else 0)) =
