@@ -65,47 +65,6 @@ def costOfGoodsSold {ι : Type*} [Fintype ι] (kind : ι → InventoryFlow) (amo
     ℝ :=
   flowTotal kind InventoryFlow.costOfSale amount + flowTotal kind InventoryFlow.loss amount
 
-/-- Within the non-purchase movements, the cost-of-sale filter is the global cost-of-sale filter. -/
-private theorem ac02t03_filter_cost {ι : Type*} [Fintype ι] (kind : ι → InventoryFlow) :
-    (Finset.univ.filter fun i => ¬kind i = InventoryFlow.purchase).filter
-      (fun i => kind i = InventoryFlow.costOfSale) =
-    Finset.univ.filter fun i => kind i = InventoryFlow.costOfSale := by
-  ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · intro h
-    exact h.2
-  · intro h
-    constructor
-    · intro hp
-      rw [h] at hp
-      exact absurd hp (by decide)
-    · exact h
-
-/-- Within the non-purchase movements, the non-cost-of-sale filter is the loss filter. -/
-private theorem ac02t03_filter_loss {ι : Type*} [Fintype ι] (kind : ι → InventoryFlow) :
-    (Finset.univ.filter fun i => ¬kind i = InventoryFlow.purchase).filter
-      (fun i => ¬kind i = InventoryFlow.costOfSale) =
-    Finset.univ.filter fun i => kind i = InventoryFlow.loss := by
-  ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨hnp, hnc⟩
-    cases hki : kind i
-    · exfalso
-      exact hnp hki
-    · exfalso
-      exact hnc hki
-    · rfl
-  · intro h
-    constructor
-    · intro hp
-      rw [h] at hp
-      exact absurd hp (by decide)
-    · intro hc
-      rw [h] at hc
-      exact absurd hc (by decide)
-
 /-- Inventory identity: beginning inventory plus purchases equals cost of goods sold, with loss
 adjustments charged to it, plus ending inventory, where each movement is a purchase, a cost of
 sale or a loss adjustment. -/
@@ -126,7 +85,11 @@ theorem beginning_add_purchases {ι : Type*} [Fintype ι] (beginning : ℝ)
     have hsplit := Finset.sum_filter_add_sum_filter_not
       (Finset.univ.filter fun i => ¬kind i = InventoryFlow.purchase)
       (fun i => kind i = InventoryFlow.costOfSale) amount
-    rw [ac02t03_filter_cost, ac02t03_filter_loss] at hsplit
+    have hcost : ∀ i, (¬kind i = .purchase ∧ kind i = .costOfSale) ↔ kind i = .costOfSale :=
+      fun i => by cases kind i <;> simp
+    have hloss : ∀ i, (¬kind i = .purchase ∧ ¬kind i = .costOfSale) ↔ kind i = .loss :=
+      fun i => by cases kind i <;> simp
+    simp only [Finset.filter_filter, hcost, hloss] at hsplit
     linarith
   linarith [hS]
 

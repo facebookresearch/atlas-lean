@@ -74,16 +74,6 @@ noncomputable def totalByBuyer {ι β : Type*} [Fintype ι] [Fintype β] [Decida
     (amount : ι → ℝ) (buyer : ι → β) : ℝ :=
   ∑ b, ∑ t ∈ Finset.univ.filter (fun t => buyer t = b), amount t
 
-/-- A grouped sum over a total classification equals the ungrouped sum, since
-the fibers partition `Finset.univ`. Private: it is a one-line specialization
-of `Finset.sum_fiberwise_of_maps_to` used only by the regrouping identity. -/
-private theorem grouped_sum_eq_ungrouped {ι κ : Type*} [Fintype ι] [Fintype κ]
-    [DecidableEq κ]
-    (amount : ι → ℝ) (g : ι → κ) :
-    (∑ k, ∑ t ∈ Finset.univ.filter (fun t => g t = k), amount t) = ∑ t, amount t :=
-  Finset.sum_fiberwise_of_maps_to (s := Finset.univ) (t := Finset.univ)
-    (fun _ _ => Finset.mem_univ _) amount
-
 /-- **Regrouping one shared amount.** Grouping a single per-transaction `amount` by seller,
 by factor recipient, or by buyer gives the same total, whatever the labels: each grouping
 equals `∑ t, amount t`. Because one amount serves all three groupings, this is bookkeeping,
@@ -95,11 +85,11 @@ theorem totalBySeller_eq_totalByFactor_eq_totalByBuyer {ι α β γ : Type*} [Fi
     totalBySeller amount seller = totalByFactor amount factor ∧
       totalByFactor amount factor = totalByBuyer amount buyer := by
   have hp : totalBySeller amount seller = ∑ t, amount t :=
-    grouped_sum_eq_ungrouped amount seller
+    Finset.sum_fiberwise _ seller amount
   have hi : totalByFactor amount factor = ∑ t, amount t :=
-    grouped_sum_eq_ungrouped amount factor
+    Finset.sum_fiberwise _ factor amount
   have he : totalByBuyer amount buyer = ∑ t, amount t :=
-    grouped_sum_eq_ungrouped amount buyer
+    Finset.sum_fiberwise _ buyer amount
   exact ⟨hp.trans hi.symm, hi.trans he.symm⟩
 
 /-- GDP by the production approach: gross output minus intermediate consumption, summed
