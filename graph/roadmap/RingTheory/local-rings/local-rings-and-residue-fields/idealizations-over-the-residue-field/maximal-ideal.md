@@ -12,15 +12,12 @@ Membership in this ideal imposes no restriction on the second coordinate.
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Proof depends on
 
-- [Trivial square-zero extension and residue-field idealization](construction.md)
-- [Local ring](../local-ring.md)
-
-## Expansion
-
-The required input is the correspondence between maximal ideals of the idealization and those of its base ring.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
+- [A commutative semiring with a unique maximal ideal is local](../unique-maximal-ideal-implies-locality.md)
 
 ## Sources
 
