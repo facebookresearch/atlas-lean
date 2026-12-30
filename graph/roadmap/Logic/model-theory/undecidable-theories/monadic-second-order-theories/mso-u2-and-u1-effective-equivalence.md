@@ -13,7 +13,7 @@ Fix a finite nonempty alphabet and read each of its $\omega$-words as the order 
 
 ## Proof depends on
 
-- [Unbounded dimension of an encoded vector sequence is definable in MSO+U1](unbounded-dimension-definable-in-mso-u1.md): used to define the binary counting predicate from the unbounded gaps predicate.
+- [Unbounded dimension of an encoded vector sequence is definable in MSO+U1](unbounded-dimension-is-definable-in-mso-u1.md): used to define the binary counting predicate from the unbounded gaps predicate.
 
 ## Remarks
 

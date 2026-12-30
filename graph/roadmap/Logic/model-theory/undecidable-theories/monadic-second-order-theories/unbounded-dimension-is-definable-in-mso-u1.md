@@ -13,17 +13,9 @@ Let MSO+$\mathsf U_1$ be full [monadic second-order logic](../../../../TheoryOfC
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-A good expansion adds a page for each of the following.
-
-- A vector sequence has unbounded dimension exactly when it has a sub-extraction that tends to infinity and has unbounded dimension, or an interval-closed sub-extraction whose entries are bounded and whose dimension is unbounded (Lemma 3.2). Here a sub-extraction keeps infinitely many of the vectors and at least one entry of each kept vector; it is interval-closed when the kept entries of each vector are consecutive; a sequence tends to infinity when each number occurs in only finitely many of its vectors.
-- For a vector sequence that tends to infinity, unbounded dimension is definable in MSO+$\mathsf U_1$ (Lemma 3.1).
-
-Lemma 2.4 combines them: Lemma 3.1 handles the first alternative of Lemma 3.2, and the second is expressed directly with the unbounded gaps predicate.
+- [A vector sequence has unbounded dimension exactly when one of two kinds of sub-extraction does](unbounded-dimension-through-sub-extractions.md)
+- [Unbounded dimension of an encoded vector sequence tending to infinity is definable in MSO+U1](unbounded-dimension-tending-to-infinity-in-mso-u1.md)
 
 ## Sources
 
-- M. Bojańczyk, L. Daviaud, B. Guillon, V. Penelle and A. V. Sreejith, *Undecidability of a weak version of MSO+U*, Logical Methods in Computer Science 16(1), 2020, paper 12, [doi:10.23638/LMCS-16(1:12)2020](https://doi.org/10.23638/LMCS-16(1:12)2020); read as [arXiv:1807.08506v5](https://arxiv.org/abs/1807.08506v5): the encoding of Figure 2 and Lemma 2.4, p. 12:6; its proof in Section 3, pp. 12:7–12:12, through Lemmas 3.1, 3.2 and 3.3.
+- M. Bojańczyk, L. Daviaud, B. Guillon, V. Penelle and A. V. Sreejith, *Undecidability of a weak version of MSO+U*, Logical Methods in Computer Science 16(1), 2020, paper 12, [doi:10.23638/LMCS-16(1:12)2020](https://doi.org/10.23638/LMCS-16(1:12)2020); read as [arXiv:1807.08506v5](https://arxiv.org/abs/1807.08506v5): the encoding of Figure 2 and Lemma 2.4, p. 12:6; its proof from Lemmas 3.1 and 3.2 in Section 3.1, pp. 12:8–12:9, with Figures 3 and 4.
