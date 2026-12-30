@@ -59,7 +59,7 @@ about correlated $\varepsilon$-equilibria with $\varepsilon > 0$.
 open Finset
 open MathlibExt.GameTheory.NoRegretDynamics (IsDistribution IsCoarseCorrelatedEq empirical regret
   sum_empirical_mul isCoarseCorrelatedEq_empirical)
-open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq switchGain condRegret
+open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq sum_mul_switchGain condRegret
   isCorrelatedEq_empirical_iff)
 
 namespace MathlibExt.GameTheory.CentipedeLearners
@@ -220,19 +220,11 @@ private theorem end_gain_even {K a b : ℕ} (hK : K % 2 = 0) (hK1 : 1 ≤ K) (ha
       payZ K a ((K - 2) / 2) true - payZ K a b true := by
   simp only [payZ]; split_ifs <;> omega
 
--- Welfare: the mover of node `K` takes at `K`, the other player at `K - 1`.
-private theorem welfare_gain_odd {K a b : ℕ} (hK : K % 2 = 1) (hK2 : 2 ≤ K)
-    (ha : a ≤ (K + 1) / 2) (hb : b ≤ K / 2) :
+-- For `K ≥ 2`, each player deviates to taking at its own last node, one at `K` and one at `K - 1`.
+private theorem welfare_gain {K a b : ℕ} (hK : 2 ≤ K) :
     payZ K a b false + payZ K a b true - (2 * K - 2) ≤
       2 * (payZ K ((K - 1) / 2) b false - payZ K a b false) +
-        2 * (payZ K a ((K - 3) / 2) true - payZ K a b true) := by
-  simp only [payZ]; split_ifs <;> omega
-
-private theorem welfare_gain_even {K a b : ℕ} (hK : K % 2 = 0) (hK2 : 2 ≤ K)
-    (ha : a ≤ (K + 1) / 2) (hb : b ≤ K / 2) :
-    payZ K a b false + payZ K a b true - (2 * K - 2) ≤
-      2 * (payZ K a ((K - 2) / 2) true - payZ K a b true) +
-        2 * (payZ K ((K - 2) / 2) b false - payZ K a b false) := by
+        2 * (payZ K a ((K - 2) / 2) true - payZ K a b true) := by
   simp only [payZ]; split_ifs <;> omega
 
 /-! ### Correlated equilibria -/
@@ -265,68 +257,38 @@ theorem stopNode_eq_one_of_isCorrelatedEq {K : ℕ} (hK : 1 ≤ K) {μ : (∀ j,
     rw [stopNode_eq, stopNode_eq] at h0
     rw [stopNode_eq] at hne
     have hT2 : 2 ≤ min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2) := by omega
+    -- On the recommendation at `s'`, a switch that never loses and gains one at `s'` is impossible.
+    have profitable (i : Bool) (k : Plan K i)
+        (gain : ∀ s, s i = s' i → stopNode K s ≤ stopNode K s' →
+          0 ≤ payoff K i (Function.update s i k) - payoff K i s ∧
+            (s = s' → payoff K i (Function.update s i k) - payoff K i s = 1)) : False := by
+      have hle := hce i (s' i) k
+      rw [sum_mul_switchGain] at hle
+      simp only [neg_sub_neg] at hle
+      refine not_lt_of_ge hle (sum_pos' ?_ ⟨s', by simp, ?_⟩)
+      · intro s hs
+        by_cases hz : μ s = 0
+        · simp [hz]
+        exact mul_nonneg (hpos s) (gain s (mem_filter.mp hs).2 (hmax s hz)).1
+      · rw [(gain s' rfl le_rfl).2 rfl, mul_one]
+        exact lt_of_le_of_ne (hpos s') hs'A.symm
     by_cases hT : 2 ∣ min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2)
     · -- the first player gains by taking one node earlier
       have hkb : (min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2) - 2) / 2 <
           (K + 1 - false.toNat) / 2 + 1 := by simp only [Bool.toNat_false]; omega
-      have hle := hce false (s' false) ⟨_, hkb⟩
-      have hterm : ∀ s, 0 ≤ μ s *
-          switchGain (fun j s => -payoff K j s) false (s' false) ⟨_, hkb⟩ s := by
-        intro s
-        by_cases hs : s false = s' false
-        · by_cases hμs : μ s = 0
-          · simp [hμs]
-          refine mul_nonneg (hpos s) ?_
-          have hs1 := hmax s hμs
-          rw [stopNode_eq, stopNode_eq, hs] at hs1
-          have hbs := plan_bounds K s
-          simp only [switchGain, hs, ↓reduceIte, neg_sub_neg]
-          rw [payoff_eq, payoff_eq, (update_false K s _).1, (update_false K s _).2, hs]
-          exact_mod_cast (ce_gain_false hb'.1 hb'.2 hbs.2 hT hs1).1
-        · simp [switchGain, hs]
-      have hlt : 0 < μ s' *
-          switchGain (fun j s => -payoff K j s) false (s' false) ⟨_, hkb⟩ s' := by
-        refine mul_pos (lt_of_le_of_ne (hpos s') (Ne.symm hs'A)) ?_
-        simp only [switchGain, ↓reduceIte, neg_sub_neg]
-        rw [payoff_eq, payoff_eq, (update_false K s' _).1, (update_false K s' _).2]
-        have := (ce_gain_false hb'.1 hb'.2 hb'.2 hT le_rfl).2 rfl
-        have h' : (0 : ℝ) < (payZ K ((min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2) - 2) / 2)
-            (s' true) false : ℝ) - payZ K (s' false) (s' true) false := by
-          exact_mod_cast (by omega : (0 : ℤ) < _ - _)
-        exact h'
-      have := Finset.sum_pos' (fun s _ => hterm s) ⟨s', mem_univ _, hlt⟩
-      linarith
+      refine profitable false ⟨_, hkb⟩ fun s hs hle => ?_
+      rw [stopNode_eq, stopNode_eq, hs] at hle
+      rw [payoff_eq, payoff_eq, (update_false K s _).1, (update_false K s _).2, hs]
+      obtain ⟨hn, he⟩ := ce_gain_false hb'.1 hb'.2 (plan_bounds K s).2 hT hle
+      exact ⟨by exact_mod_cast hn, fun e => by exact_mod_cast he (by rw [e])⟩
     · -- the second player gains by taking one node earlier
       have hkb : (min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2) - 3) / 2 <
           (K + 1 - true.toNat) / 2 + 1 := by simp only [Bool.toNat_true]; omega
-      have hle := hce true (s' true) ⟨_, hkb⟩
-      have hterm : ∀ s, 0 ≤ μ s *
-          switchGain (fun j s => -payoff K j s) true (s' true) ⟨_, hkb⟩ s := by
-        intro s
-        by_cases hs : s true = s' true
-        · by_cases hμs : μ s = 0
-          · simp [hμs]
-          refine mul_nonneg (hpos s) ?_
-          have hs1 := hmax s hμs
-          rw [stopNode_eq, stopNode_eq, hs] at hs1
-          have hbs := plan_bounds K s
-          simp only [switchGain, hs, ↓reduceIte, neg_sub_neg]
-          rw [payoff_eq, payoff_eq, (update_true K s _).1, (update_true K s _).2, hs]
-          exact_mod_cast (ce_gain_true hb'.1 hb'.2 hbs.1 hT hT2 hs1).1
-        · simp [switchGain, hs]
-      have hlt : 0 < μ s' *
-          switchGain (fun j s => -payoff K j s) true (s' true) ⟨_, hkb⟩ s' := by
-        refine mul_pos (lt_of_le_of_ne (hpos s') (Ne.symm hs'A)) ?_
-        simp only [switchGain, ↓reduceIte, neg_sub_neg]
-        rw [payoff_eq, payoff_eq, (update_true K s' _).1, (update_true K s' _).2]
-        have := (ce_gain_true hb'.1 hb'.2 hb'.1 hT hT2 le_rfl).2 rfl
-        have h' : (0 : ℝ) < (payZ K (s' false)
-            ((min (2 * (s' false : ℕ) + 1) (2 * (s' true : ℕ) + 2) - 3) / 2) true : ℝ) -
-              payZ K (s' false) (s' true) true := by
-          exact_mod_cast (by omega : (0 : ℤ) < _ - _)
-        exact h'
-      have := Finset.sum_pos' (fun s _ => hterm s) ⟨s', mem_univ _, hlt⟩
-      linarith
+      refine profitable true ⟨_, hkb⟩ fun s hs hle => ?_
+      rw [stopNode_eq, stopNode_eq, hs] at hle
+      rw [payoff_eq, payoff_eq, (update_true K s _).1, (update_true K s _).2, hs]
+      obtain ⟨hn, he⟩ := ce_gain_true hb'.1 hb'.2 (plan_bounds K s).1 hT hT2 hle
+      exact ⟨by exact_mod_cast hn, fun e => by exact_mod_cast he (by rw [e])⟩
   refine ⟨hstop, ?_⟩
   have hw : ∀ s, μ s * (payoff K false s + payoff K true s) = μ s * 2 := by
     intro s
@@ -407,44 +369,19 @@ theorem sum_welfare_le {K : ℕ} (hK : 2 ≤ K) {μ : (∀ j, Plan K j) → ℝ}
   have hsum := hμ.1.2
   have hcent : ∑ s, μ s * (payoff K false s + payoff K true s - (2 * K - 2)) =
       ∑ s, μ s * (payoff K false s + payoff K true s) - (2 * K - 2) := by
-    rw [show ∑ s, μ s * (payoff K false s + payoff K true s - (2 * K - 2)) =
-        ∑ s, μ s * (payoff K false s + payoff K true s) - ∑ s, μ s * (2 * K - 2) by
-      rw [← sum_sub_distrib]; exact sum_congr rfl fun s _ => by ring, ← sum_mul, hsum, one_mul]
-  rcases Nat.mod_two_eq_zero_or_one K with h2 | h2
-  · have hkL : (K - 2) / 2 < (K + 1 - true.toNat) / 2 + 1 := by
-      simp only [Bool.toNat_true]; omega
-    have hkO : (K - 2) / 2 < (K + 1 - false.toNat) / 2 + 1 := by
-      simp only [Bool.toNat_false]; omega
-    have hL := sum_gain_le hμ true ⟨_, hkL⟩
-    have hO := sum_gain_le hμ false ⟨_, hkO⟩
-    have hpt : ∀ s, payoff K false s + payoff K true s - (2 * K - 2) ≤
-        2 * (payoff K true (Function.update s true ⟨_, hkL⟩) - payoff K true s) +
-          2 * (payoff K false (Function.update s false ⟨_, hkO⟩) - payoff K false s) := by
-      intro s
-      have hb := plan_bounds K s
-      rw [payoff_eq, payoff_eq, payoff_eq, payoff_eq, (update_true K s _).1,
-        (update_true K s _).2, (update_false K s _).1, (update_false K s _).2]
-      exact_mod_cast welfare_gain_even h2 hK hb.1 hb.2
-    have := sum_le_sum fun s (_ : s ∈ univ) => mul_le_mul_of_nonneg_left (hpt s) (hpos s)
-    simp only [mul_add, sum_add_distrib, mul_left_comm _ (2 : ℝ), ← mul_sum] at this
-    linarith
-  · have hkL : (K - 1) / 2 < (K + 1 - false.toNat) / 2 + 1 := by
-      simp only [Bool.toNat_false]; omega
-    have hkO : (K - 3) / 2 < (K + 1 - true.toNat) / 2 + 1 := by
-      simp only [Bool.toNat_true]; omega
-    have hL := sum_gain_le hμ false ⟨_, hkL⟩
-    have hO := sum_gain_le hμ true ⟨_, hkO⟩
-    have hpt : ∀ s, payoff K false s + payoff K true s - (2 * K - 2) ≤
-        2 * (payoff K false (Function.update s false ⟨_, hkL⟩) - payoff K false s) +
-          2 * (payoff K true (Function.update s true ⟨_, hkO⟩) - payoff K true s) := by
-      intro s
-      have hb := plan_bounds K s
-      rw [payoff_eq, payoff_eq, payoff_eq, payoff_eq, (update_true K s _).1,
-        (update_true K s _).2, (update_false K s _).1, (update_false K s _).2]
-      exact_mod_cast welfare_gain_odd h2 hK hb.1 hb.2
-    have := sum_le_sum fun s (_ : s ∈ univ) => mul_le_mul_of_nonneg_left (hpt s) (hpos s)
-    simp only [mul_add, sum_add_distrib, mul_left_comm _ (2 : ℝ), ← mul_sum] at this
-    linarith
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hsum, one_mul]
+  let a : Plan K false := ⟨(K - 1) / 2, by simp only [Bool.toNat_false]; omega⟩
+  let b : Plan K true := ⟨(K - 2) / 2, by simp only [Bool.toNat_true]; omega⟩
+  have hpt : ∀ s, payoff K false s + payoff K true s - (2 * K - 2) ≤
+      2 * (payoff K false (Function.update s false a) - payoff K false s) +
+        2 * (payoff K true (Function.update s true b) - payoff K true s) := by
+    intro s
+    rw [payoff_eq, payoff_eq, payoff_eq, payoff_eq, (update_false K s a).1,
+      (update_false K s a).2, (update_true K s b).1, (update_true K s b).2]
+    exact_mod_cast welfare_gain (a := s false) (b := s true) hK
+  have h := sum_le_sum fun s (_ : s ∈ univ) => mul_le_mul_of_nonneg_left (hpt s) (hpos s)
+  simp only [mul_add, sum_add_distrib, mul_left_comm _ (2 : ℝ), ← mul_sum] at h
+  linarith only [hcent, h, sum_gain_le hμ false a, sum_gain_le hμ true b]
 
 -- The two profiles of the extremal law, as integers: `a₁, b₁` take at `K - 2` and `K - 1`,
 -- `a₂, b₂` pass at every node.
