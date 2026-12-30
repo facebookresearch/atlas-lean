@@ -18,7 +18,8 @@ import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.LinearAlgebra.Transvection.Basic
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Measure.TightNormed
 import MathlibExt.InformationTheory.DonskerVaradhan
 import MathlibExt.InformationTheory.DonskerVaradhanBoundedContinuous
@@ -549,57 +550,19 @@ private theorem StepData.lip (d : StepData Ψ β h ρ₀ ρ π) {φ : E → ℝ}
     _ = L * ∫ z, ‖z.1 - z.2‖ ∂(π : Measure (E × E)) := integral_const_mul _ _
     _ ≤ _ := by gcongr; exact d.int_norm.2
 
-private theorem sqrt_tri {m' m D : ℝ} (hm : 0 ≤ m) (hD : 0 ≤ D)
-    (h : ∀ s > 0, m' ≤ (1 + s) * m + (1 + s⁻¹) * D) : Real.sqrt m' ≤ Real.sqrt m + Real.sqrt D := by
-  rw [Real.sqrt_le_left (by positivity)]
-  have e : (Real.sqrt m + Real.sqrt D) ^ 2 = m + 2 * Real.sqrt m * Real.sqrt D + D := by
-    rw [add_sq, Real.sq_sqrt hm, Real.sq_sqrt hD]
-  rw [e]
-  refine le_of_forall_pos_le_add fun δ hδ => ?_
-  -- use `s = (√D + a) / (√m + a)` for small `a`
-  set p := Real.sqrt m
-  set q := Real.sqrt D
-  have hp : 0 ≤ p := Real.sqrt_nonneg _
-  have hq : 0 ≤ q := Real.sqrt_nonneg _
-  have hpm : p ^ 2 = m := Real.sq_sqrt hm
-  have hqD : q ^ 2 = D := Real.sq_sqrt hD
-  set a := δ / (p + q + 1) with ha
-  have ha0 : 0 < a := by positivity
-  have h1 := h ((q + a) / (p + a)) (by positivity)
-  have h2 : (q + a) / (p + a) * m ≤ p * (q + a) := by
-    rw [← hpm, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith [mul_nonneg (mul_nonneg hp ha0.le) (add_nonneg hq ha0.le)]
-  have h3 : ((q + a) / (p + a))⁻¹ * D ≤ q * (p + a) := by
-    rw [← hqD, inv_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith [mul_nonneg (mul_nonneg hq ha0.le) (add_nonneg hp ha0.le)]
-  have h4 : a * (p + q) ≤ δ := by
-    rw [ha, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith
-  nlinarith
-
 /-- Second moments grow by at most `√cost` (in root). -/
 private theorem StepData.mom (d : StepData Ψ β h ρ₀ ρ π) :
     Real.sqrt (∫ x, ‖x‖ ^ 2 ∂(ρ : Measure E)) ≤
       Real.sqrt (∫ x, ‖x‖ ^ 2 ∂(ρ₀ : Measure E)) + Real.sqrt (planCost π) := by
   have hφ : Measurable (fun x : E => ‖x‖ ^ 2) := by fun_prop
-  have i1 := (d.int_fst hφ).2.mp d.fin0.mom
-  have i2 := (d.int_snd hφ).2.mp d.fin.mom
-  refine sqrt_tri (integral_nonneg fun x => by positivity) (planCost_nonneg π) fun s hs => ?_
-  rw [(d.int_fst hφ).1, (d.int_snd hφ).1, planCost, ← integral_const_mul, ← integral_const_mul,
-    ← integral_add (i1.const_mul _) (d.int.const_mul _)]
-  refine integral_mono i2 ((i1.const_mul _).add (d.int.const_mul _)) fun z => ?_
-  simp only
-  have h1 : ‖z.2‖ ≤ ‖z.1‖ + ‖z.1 - z.2‖ := by
-    calc ‖z.2‖ = ‖z.1 - (z.1 - z.2)‖ := by congr 1; abel
-      _ ≤ _ := norm_sub_le _ _
-  have h2 : 2 * ‖z.1‖ * ‖z.1 - z.2‖ ≤ s * ‖z.1‖ ^ 2 + s⁻¹ * ‖z.1 - z.2‖ ^ 2 := by
-    have h3 : 0 ≤ s⁻¹ * (s * ‖z.1‖ - ‖z.1 - z.2‖) ^ 2 := by positivity
-    have h4 : s⁻¹ * (s * ‖z.1‖ - ‖z.1 - z.2‖) ^ 2 =
-        s * ‖z.1‖ ^ 2 - 2 * ‖z.1‖ * ‖z.1 - z.2‖ + s⁻¹ * ‖z.1 - z.2‖ ^ 2 := by
-      field_simp
-      ring
-    linarith
-  nlinarith [norm_nonneg z.2, norm_nonneg z.1, norm_nonneg (z.1 - z.2)]
+  have hfst : MemLp Prod.fst 2 (π : Measure (E × E)) :=
+    (memLp_two_iff_integrable_sq_norm measurable_fst.aestronglyMeasurable).2
+      ((d.int_fst hφ).2.mp d.fin0.mom)
+  rw [(d.int_fst hφ).1, (d.int_snd hφ).1, planCost]
+  simpa (disch := fun_prop) only
+    [lpNorm_eq_integral_norm_rpow_toReal two_ne_zero ENNReal.ofNat_ne_top, ENNReal.toReal_ofNat,
+      Real.rpow_two, Real.sqrt_eq_rpow, one_div, Pi.sub_apply] using
+    lpNorm_le_lpNorm_add_lpNorm_sub (f := Prod.snd) hfst one_le_two
 
 end
 
@@ -610,26 +573,6 @@ section
 /-! ### Perturbing a law in one direction -/
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- Determinant of a rank-one perturbation of the identity. -/
-private theorem det_rank_one (L : E →L[ℝ] ℝ) (v : E) :
-    (ContinuousLinearMap.id ℝ E + L.smulRight v).det = 1 + L v := by
-  classical
-  let b := (stdOrthonormalBasis ℝ E).toBasis
-  change LinearMap.det ((ContinuousLinearMap.id ℝ E + L.smulRight v : E →L[ℝ] E) : E →ₗ[ℝ] E) = _
-  rw [← LinearMap.det_toMatrix b]
-  have : LinearMap.toMatrix b b ((ContinuousLinearMap.id ℝ E + L.smulRight v : E →L[ℝ] E) :
-      E →ₗ[ℝ] E) = 1 + Matrix.replicateCol Unit (b.repr v) *
-        Matrix.replicateRow Unit (fun j => L (b j)) := by
-    ext i j
-    simp [LinearMap.toMatrix_apply, Matrix.mul_apply, Matrix.one_apply, Finsupp.single_apply,
-      mul_comm, eq_comm]
-  rw [this, Matrix.det_one_add_replicateCol_mul_replicateRow]
-  congr 1
-  have h2 := congrArg L (b.sum_repr v)
-  rw [map_sum] at h2
-  rw [← h2]
-  exact Finset.sum_congr rfl fun i _ => by simp [mul_comm]
 
 /-- one-directional perturbation of the identity -/
 private def shf (f : E → ℝ) (v : E) (ε : ℝ) (y : E) : E := y + (ε * f y) • v
@@ -716,9 +659,10 @@ private theorem shf_llr {f : E → ℝ} (hf : IsTest f) (v : E) {ε : ℝ}
     congr 1
     refine withDensity_congr_ae (Eventually.of_forall fun y => ?_)
     simp only [J]
-    rw [det_rank_one]
-    have e : (ε • fderiv ℝ f y) v = ε * dd v f y := rfl
-    rw [e, abs_of_nonneg (by linarith [hJ y])]
+    have hdet : (ContinuousLinearMap.id ℝ E + (ε • fderiv ℝ f y).smulRight v).det =
+        1 + ε * dd v f y :=
+      LinearMap.transvection.det (ε • fderiv ℝ f y).toLinearMap v
+    rw [hdet, abs_of_nonneg (by linarith [hJ y])]
   have hsf : SigmaFinite (volume.withDensity J) :=
     SigmaFinite.withDensity_of_ne_top (Eventually.of_forall hJt)
   have hac2 : ρ ≪ volume.withDensity J := hac.trans
@@ -2903,21 +2847,6 @@ private theorem floor_mul_le {h t T : ℝ} (hh : 0 < h) (htT : t ≤ T) (hT : 0 
   · rw [Nat.floor_of_nonpos (div_nonpos_of_nonpos_of_nonneg ht hh.le)]
     simpa using hT
 
-private theorem floor_tendsto {t : ℝ} (ht : 0 ≤ t) :
-    Tendsto (fun h : ℝ => (⌊t / h⌋₊ : ℝ) * h) (𝓝[>] 0) (𝓝 t) := by
-  have h1 : Tendsto (fun h : ℝ => t - h) (𝓝[>] 0) (𝓝 t) := by
-    have : Tendsto (fun h : ℝ => t - h) (𝓝 0) (𝓝 (t - 0)) := tendsto_const_nhds.sub tendsto_id
-    rw [sub_zero] at this
-    exact this.mono_left nhdsWithin_le_nhds
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 tendsto_const_nhds ?_ ?_
-  · filter_upwards [self_mem_nhdsWithin] with h hh
-    have hh : 0 < h := hh
-    have h2 := (Nat.lt_floor_add_one (t / h)).le
-    rw [div_le_iff₀ hh] at h2
-    linarith
-  · filter_upwards [self_mem_nhdsWithin] with h hh
-    exact floor_mul_le hh le_rfl ht
-
 private theorem tight_mom {K : ℝ≥0∞} (hK : K ≠ ⊤) :
     IsTightMeasureSet {((ν : ProbabilityMeasure E) : Measure E) |
       ν ∈ {ν : ProbabilityMeasure E | ∫⁻ x, ‖x‖ₑ ^ 2 ∂(ν : Measure E) ≤ K}} := by
@@ -3034,8 +2963,10 @@ private theorem lim_props (F : Fam Ψ β ρ₀ ρh) (hβ : 0 < β) (hΨ : ContDi
   have hprob := refLaw_prob hc h0 hβ
   obtain ⟨K, hK0, hK⟩ := F.unif hβ h0 hT
   have hpos : ∀ᶠ h in (U : Filter ℝ), 0 < h := hU self_mem_nhdsWithin
-  have hfl : ∀ t, 0 ≤ t → Tendsto (fun h : ℝ => (⌊t / h⌋₊ : ℝ) * h) U (𝓝 t) :=
-    fun t ht => (floor_tendsto ht).mono_left hU
+  have hfl : ∀ t, 0 ≤ t → Tendsto (fun h : ℝ => (⌊t / h⌋₊ : ℝ) * h) U (𝓝 t) := by
+    intro t ht
+    simpa only [Function.comp_def, div_eq_mul_inv, inv_inv] using
+      (tendsto_nat_floor_mul_div_atTop ht).comp (tendsto_inv_nhdsGT_zero.mono_left hU)
   have hid : Tendsto (fun h : ℝ => h) U (𝓝 0) := hU.trans nhdsWithin_le_nhds
   refine ⟨K, hK0, fun t ht => ⟨?_, ?_⟩, fun t ht htT => ?_, fun t ht => ?_,
     fun φ L hL0 hL t ht htT => ?_, fun ζ hζ => ?_⟩
