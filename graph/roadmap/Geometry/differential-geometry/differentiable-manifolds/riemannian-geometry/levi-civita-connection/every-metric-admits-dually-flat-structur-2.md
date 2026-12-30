@@ -1,18 +1,14 @@
 # Not every Riemannian metric admits a dually flat structure
 
-This result refutes the proposition stated as [Amari's question: does every metric admit a dually flat structure?](every-metric-admits-dually-flat-structur.md). The answer is negative: it is not the case that for every $n \in \mathbb{N}$, every open set $U \subseteq \mathbb{R}^n$ and every matrix-valued function $g = (g_{ij})$ on $\mathbb{R}^n$ whose entries are $C^\infty$ on $U$ and with $g(x)$ positive definite for every $x \in U$, there is a $(0,3)$-tensor field $T = (T_{ijk})$ on $\mathbb{R}^n$ such that
+The answer to [Amari's question about existence](every-metric-admits-dually-flat-structur.md) is negative. For some $n \in \mathbb{N}$, there are an open set $U \subseteq \mathbb{R}^n$ and a real $n \times n$ matrix field $g$ on $\mathbb{R}^n$ with smooth entries on $U$ and positive definite at every point of $U$, for which no array $T = (T_{ijk})$ of real functions on $\mathbb{R}^n$ satisfies all three conditions:
 
-- every entry $T_{ijk}$ is $C^\infty$ on $U$;
-- $T$ is totally symmetric at every point: $T_{ijk} = T_{jik} = T_{ikj}$;
-- for every $x \in U$ and all indices, both connections
+- Each $T_{ijk}$ is smooth on $U$.
+- At every point of $\mathbb{R}^n$, $T_{ijk} = T_{jik} = T_{ikj}$ for all indices.
+- For both signs, the connection with coefficients $\Gamma^k_{ij} \pm \tfrac12 \sum_l g^{kl} T_{ijl}$ has zero curvature throughout $U$.
 
-    $$\nabla:\ \Gamma^k_{ij} - \tfrac{1}{2} \sum_l g^{kl} T_{ijl}, \qquad \nabla^*:\ \Gamma^k_{ij} + \tfrac{1}{2} \sum_l g^{kl} T_{ijl}$$
-
-    have vanishing curvature $R^l_{\ kij}(x) = 0$. Here $\Gamma^k_{ij}$ are the Christoffel symbols of the Levi-Civita connection of $g$ and $g^{kl}$ are the entries of $g^{-1}$.
-
-In other words, not every Riemannian metric on an open subset of $\mathbb{R}^n$ admits such a dually flat structure $(g, \nabla, \nabla^*)$ built from a symmetric cubic tensor.
+Here $\Gamma^k_{ij}$ are the Levi-Civita symbols of $g$ and $g^{kl}$ are the entries of $g^{-1}$.
 
 ## Sources
 
-- H. Furuhata, H. Matsuzoe and H. Urakawa, Open problems in affine differential geometry and related topics, Interdiscip. Inform. Sci. 4 (1998), no. 2, item 1(c) (S. Amari).
-- S. Amari and J. Armstrong, Curvature of Hessian manifolds, Differential Geom. Appl. 33 (2014), 1–12, Theorem 1. https://doi.org/10.1016/j.difgeo.2014.01.001
+- Problem provenance: [UnsolvedMath Contributors, *UnsolvedMath: A Curated Collection of Open Mathematics Problems* (ulamai/UnsolvedMath v1.8.0, CC BY 4.0, record UM-06000003, AMR-059-0003) (not read; unverified)](<https://huggingface.co/datasets/ulamai/UnsolvedMath>). Original attribution for this record: S. Amari in H. Furuhata, H. Matsuzoe and H. Urakawa, *Open problems in affine differential geometry and related topics*, Interdiscip. Inform. Sci. 4 (1998), no. 2 (item 1(c)) (not read; unverified).
+- [S. Amari and J. Armstrong, *Curvature of Hessian manifolds*, Differential Geom. Appl. 33 (2014), 1–12 (§1 Problem 1 and §2 Theorem 1) (not read; unverified)](<https://arxiv.org/abs/1312.1103>).
