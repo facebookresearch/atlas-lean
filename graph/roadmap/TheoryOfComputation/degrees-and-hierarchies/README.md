@@ -10,6 +10,8 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Turing reducibility](turing-reducibility/README.md)
 - [Arithmetical hierarchy](arithmetical-hierarchy/README.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)
+- [Arithmetical predicates with a fixed binary witness](arithmetical-predicates-with-a-fixed-binary-witness.md)
+- [Injective reductions to nonhalting on input zero](injective-reductions-to-nonhalting-at-zero.md)
 - [Completeness of the halting set](completeness-of-the-halting-set/README.md)
 - [Turing degrees and the Turing jump](turing-degrees-and-the-turing-jump/README.md)
 - [The Friedberg–Muchnik theorem](friedberg-muchnik.md)
