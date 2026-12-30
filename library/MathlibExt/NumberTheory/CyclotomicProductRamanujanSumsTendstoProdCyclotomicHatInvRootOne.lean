@@ -10,11 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.NumberTheory.LSeries.Nonvanishing
-import Mathlib.NumberTheory.LSeries.Dirichlet
-import Mathlib.NumberTheory.LSeries.Linearity
-import Mathlib.NumberTheory.LSeries.WienerIkehara
-import Mathlib.Analysis.Calculus.Deriv.Slope
+import MathlibExt.NumberTheory.ArithmeticFunction.MoebiusMean
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -40,91 +36,18 @@ open Filter Topology
 
 namespace MetaMathlibExt
 
-/-- At modulus `1`, Mathlib's regularization `(s - 1) * L(1, s)` of the trivial-character
-`L`-function (`DirichletCharacter.LFunctionTrivChar₁`) is `(s - 1) * ζ(s)`, with value `1` at
-`s = 1`. -/
-private lemma LFunctionTrivChar₁_one_eq :
-    DirichletCharacter.LFunctionTrivChar₁ 1 =
-      Function.update (fun s ↦ (s - 1) * riemannZeta s) 1 1 := by
-  simp [DirichletCharacter.LFunctionTrivChar₁, DirichletCharacter.LFunctionTrivChar]
-private noncomputable def regularPartZeta : ℂ → ℂ :=
-  Function.update (fun s ↦ (DirichletCharacter.LFunctionTrivChar₁ 1 s - 1) / (s - 1)) 1
-    (deriv (DirichletCharacter.LFunctionTrivChar₁ 1) 1)
-private lemma regularPartZeta_continuousOn :
-    ContinuousOn regularPartZeta {s : ℂ | 1 ≤ s.re} := by
-  intro s _
-  apply ContinuousAt.continuousWithinAt
-  by_cases hs : s = 1
-  · subst s
-    simpa [regularPartZeta, LFunctionTrivChar₁_one_eq] using
-      (DirichletCharacter.differentiable_LFunctionTrivChar₁ 1 1).hasDerivAt.continuousAt_div
-  · apply ContinuousAt.congr_of_eventuallyEq
-      (((DirichletCharacter.differentiable_LFunctionTrivChar₁ 1 s).continuousAt.sub
-        (continuousAt_const (y := (1 : ℂ)))).div
-        (continuousAt_id.sub continuousAt_const) (sub_ne_zero.mpr hs))
-    filter_upwards [eventually_ne_nhds hs] with u hu
-    simp [regularPartZeta, Function.update_of_ne hu]
-private noncomputable def moebiusExtension (s : ℂ) : ℂ :=
-  regularPartZeta s + (s - 1) / DirichletCharacter.LFunctionTrivChar₁ 1 s
-private lemma moebiusExtension_continuousOn :
-    ContinuousOn moebiusExtension {s : ℂ | 1 ≤ s.re} := by
-  exact regularPartZeta_continuousOn.add
-    ((continuousOn_id.sub continuousOn_const).div
-      (fun s _ ↦
-        (DirichletCharacter.differentiable_LFunctionTrivChar₁ 1 s).continuousAt.continuousWithinAt)
-      (fun s hs ↦ by
-        rcases eq_or_ne s 1 with rfl | h
-        · exact DirichletCharacter.LFunctionTrivChar₁_apply_one_ne_zero 1
-        · rw [LFunctionTrivChar₁_one_eq, Function.update_of_ne h]
-          exact mul_ne_zero (sub_ne_zero.mpr h) (riemannZeta_ne_zero_of_one_le_re hs)))
-private lemma moebiusExtension_eq {s : ℂ} (hs : 1 < s.re) :
-    moebiusExtension s =
-      LSeries (fun n ↦ ((1 + ArithmeticFunction.moebius n : ℝ) : ℂ)) s - 1 / (s - 1) := by
-  have hs1 : s ≠ 1 := by
-    rintro rfl
-    simp at hs
-  have hz : riemannZeta s ≠ 0 := riemannZeta_ne_zero_of_one_le_re hs.le
-  have hm := LSeries_one_mul_Lseries_moebius hs
-  rw [LSeries_one_eq_riemannZeta hs] at hm
-  have hμ : LSeries (fun n ↦ (ArithmeticFunction.moebius n : ℂ)) s = (riemannZeta s)⁻¹ := by
-    apply (mul_left_cancel₀ hz)
-    simpa [hz] using hm
-  have hsum : (fun n ↦ ((1 + ArithmeticFunction.moebius n : ℝ) : ℂ)) =
-      (1 : ℕ → ℂ) + (fun n ↦ (ArithmeticFunction.moebius n : ℂ)) := by
-    ext n
-    simp
-  rw [hsum, LSeries_add (LSeriesSummable_one_iff.mpr hs)
-    (ArithmeticFunction.LSeriesSummable_moebius_iff.mpr hs),
-    LSeries_one_eq_riemannZeta hs, hμ]
-  simp only [moebiusExtension, regularPartZeta, LFunctionTrivChar₁_one_eq,
-    DirichletCharacter.LFunction_modOne_eq, Function.update_of_ne hs1]
-  field_simp [hz, sub_ne_zero.mpr hs1]
-  ring
 private lemma tendsto_moebius_average :
     Tendsto (fun N : ℕ ↦ (∑ n ∈ Finset.range N,
       (ArithmeticFunction.moebius n : ℝ)) / N) atTop (𝓝 0) := by
-  have hbound : ∀ N : ℕ, ∑ n ∈ Finset.range N,
-      (1 + ArithmeticFunction.moebius n : ℝ) ≤ 2 * N := by
-    intro N
-    calc
-      _ ≤ ∑ _n ∈ Finset.range N, (2 : ℝ) := Finset.sum_le_sum fun n _ ↦ by
-        have h : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
-          exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
-        linarith [(le_abs_self (ArithmeticFunction.moebius n : ℝ))]
-      _ = _ := by simp; ring
-  have hpos : 0 ≤ (fun n ↦ (1 + ArithmeticFunction.moebius n : ℝ)) := by
-    intro n
-    change 0 ≤ 1 + (ArithmeticFunction.moebius n : ℝ)
-    have h : |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
-      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
-    linarith [(neg_abs_le (ArithmeticFunction.moebius n : ℝ))]
-  have ht := WienerIkehara.tendsto_sum_range_div (A := 1)
-    hbound moebiusExtension_continuousOn (fun s hs ↦ moebiusExtension_eq hs) hpos
-  have hconst : Tendsto (fun N : ℕ ↦ (N : ℝ) / N) atTop (𝓝 1) := by
-    apply tendsto_const_nhds.congr'
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    simp [(Nat.cast_pos.mpr hN).ne']
-  simpa [Finset.sum_add_distrib, add_div, sub_eq_add_neg, add_assoc] using ht.sub hconst
+  have h := (ElMarraki.isLittleO_mertensSum_id.comp_tendsto tendsto_natCast_atTop_atTop).trans_le
+    (k := fun n : ℕ ↦ ((n + 1 : ℕ) : ℝ)) fun n ↦ by
+      simpa only [Function.comp_apply, id_eq, Real.norm_natCast] using
+        Nat.cast_le.mpr n.le_succ
+  refine (tendsto_add_atTop_iff_nat 1).mp (h.tendsto_div_nhds_zero.congr fun n ↦ ?_)
+  change (∑ k ∈ Finset.Icc 1 ⌊(n : ℝ)⌋₊, (ArithmeticFunction.moebius k : ℝ)) / _ = _
+  rw [Nat.floor_natCast, Nat.range_succ_eq_Icc_zero, Finset.Icc_eq_cons_Ioc n.zero_le,
+    Finset.sum_cons, ArithmeticFunction.map_zero, Int.cast_zero, zero_add]
+  rfl
 private lemma fract_div_eq (N n : ℕ) :
     Int.fract ((N : ℝ) / n) = (N : ℝ) / n - (N / n : ℕ) := by
   rw [Int.fract_div_natCast_eq_div_natCast_mod]
