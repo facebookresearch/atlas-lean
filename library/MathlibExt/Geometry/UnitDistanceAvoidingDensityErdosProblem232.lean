@@ -75,6 +75,12 @@ open Set Finset
 /-- `π J₀(x)`. -/
 private noncomputable def bes (x : ℝ) : ℝ := ∫ θ in (0 : ℝ)..Real.pi, Real.cos (x * Real.sin θ)
 
+/-- `|π J₀(x)| ≤ π` for every real `x`. -/
+private theorem abs_bes_le (x : ℝ) : |bes x| ≤ Real.pi := by
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := Real.pi) (C := 1)
+    (f := fun θ => Real.cos (x * Real.sin θ)) fun θ _ => Real.abs_cos_le_one _
+  simpa [bes, abs_of_pos Real.pi_pos] using this
+
 private noncomputable def cosP (n : ℕ) (y : ℝ) : ℝ :=
   ∑ k ∈ range n, (-1) ^ k * (y ^ (2 * k) / (2 * k).factorial)
 
@@ -162,23 +168,15 @@ private theorem bes_sub_le (n : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     have : ((2 * k).factorial : ℝ) ≠ 0 := by positivity
     rw [div_pow, pow_mul]
     field_simp
-  have hcP (n : ℕ) : Continuous fun θ => cosP n (x * Real.sin θ) := by unfold cosP; fun_prop
-  have hP (n : ℕ) : ∫ θ in (0 : ℝ)..Real.pi, cosP n (x * Real.sin θ) = Real.pi * besP n x := by
-    induction n with
-    | zero => simp [cosP, besP]
-    | succ n ih =>
-      have e : ∀ θ, cosP (n + 1) (x * Real.sin θ) = cosP n (x * Real.sin θ) +
-          (-1) ^ n * ((x * Real.sin θ) ^ (2 * n) / (2 * n).factorial) := fun θ => by
-        simp only [cosP, sum_range_succ]
-      simp only [e]
-      rw [intervalIntegral.integral_add ((hcP n).intervalIntegrable _ _)
-        ((show Continuous fun θ => (-1 : ℝ) ^ n * ((x * Real.sin θ) ^ (2 * n) /
-          (2 * n).factorial) by fun_prop).intervalIntegrable _ _), ih, hint]
-      simp only [besP, sum_range_succ]
-      ring
+  have hcP : Continuous fun θ => cosP n (x * Real.sin θ) := by unfold cosP; fun_prop
+  have hP : ∫ θ in (0 : ℝ)..Real.pi, cosP n (x * Real.sin θ) = Real.pi * besP n x := by
+    simp only [cosP, besP, mul_sum]
+    rw [intervalIntegral.integral_finsetSum]
+    · exact sum_congr rfl fun k _ => hint k _
+    · exact fun k _ => Continuous.intervalIntegrable (by fun_prop) _ _
   have hcc : Continuous fun θ => Real.cos (x * Real.sin θ) := by fun_prop
   rw [← hP, bes, ← intervalIntegral.integral_sub (hcc.intervalIntegrable _ _)
-    ((hcP n).intervalIntegrable _ _), ← one_mul ((x ^ 2 / 4) ^ n), ← hint n 1,
+    (hcP.intervalIntegrable _ _), ← one_mul ((x ^ 2 / 4) ^ n), ← hint n 1,
     ← Real.norm_eq_abs]
   have hg : Continuous fun θ : ℝ => 1 * ((x * Real.sin θ) ^ (2 * n) / (2 * n).factorial) := by
     fun_prop
@@ -271,29 +269,19 @@ private theorem en_two : en 2 ≤ 66 / 100 * Real.pi ^ 2 := by
     norm_num [besP, sum_range_succ, Nat.factorial] at h
     constructor <;> nlinarith [h.1, h.2]
   have h₁ : |bes' 2 - Real.pi * (57672 / 100000)| ≤ Real.pi / 10000 := by
-    have hs (k : ℕ) := integral_sin_pow_two_mul k
     have hc : ∀ n, Continuous (sinP n) := fun n => by unfold sinP; fun_prop
     have hP : ∫ θ in (0 : ℝ)..Real.pi, sinP 6 (2 * Real.sin θ) * Real.sin θ =
         Real.pi * (1 - 1 / 2 + 1 / 12 - 1 / 144 + 1 / 2880 - 1 / 86400) := by
-      have e : ∀ θ, sinP 6 (2 * Real.sin θ) * Real.sin θ = 2 * Real.sin θ ^ (2 * 1) -
-          4 / 3 * Real.sin θ ^ (2 * 2) + 4 / 15 * Real.sin θ ^ (2 * 3) -
-          8 / 315 * Real.sin θ ^ (2 * 4) + 4 / 2835 * Real.sin θ ^ (2 * 5) -
-          8 / 155925 * Real.sin θ ^ (2 * 6) := fun θ => by
-        simp only [sinP, sum_range_succ, sum_range_zero, Nat.factorial]
-        push_cast
-        ring
-      have ii (c : ℝ) (k : ℕ) : IntervalIntegrable (fun θ => c * Real.sin θ ^ (2 * k))
-        MeasureTheory.volume 0 Real.pi := Continuous.intervalIntegrable (by fun_prop) _ _
+      have e (θ : ℝ) : sinP 6 (2 * Real.sin θ) * Real.sin θ = ∑ k ∈ range 6,
+          (-1) ^ k * 2 ^ (2 * k + 1) / (2 * k + 1).factorial * Real.sin θ ^ (2 * (k + 1)) := by
+        rw [sinP, sum_mul]
+        exact sum_congr rfl fun k _ => by ring
       simp only [e]
-      rw [intervalIntegral.integral_sub ((((ii _ 1).sub (ii _ 2)).add (ii _ 3)).sub (ii _ 4)
-          |>.add (ii _ 5)) (ii _ 6),
-        intervalIntegral.integral_add (((ii _ 1).sub (ii _ 2)).add (ii _ 3) |>.sub (ii _ 4))
-          (ii _ 5), intervalIntegral.integral_sub (((ii _ 1).sub (ii _ 2)).add (ii _ 3)) (ii _ 4),
-        intervalIntegral.integral_add ((ii _ 1).sub (ii _ 2)) (ii _ 3),
-        intervalIntegral.integral_sub (ii _ 1) (ii _ 2)]
-      simp only [intervalIntegral.integral_const_mul, hs]
-      norm_num [Nat.factorial]
-      ring
+      rw [intervalIntegral.integral_finsetSum]
+      · simp only [intervalIntegral.integral_const_mul, integral_sin_pow_two_mul]
+        norm_num [sum_range_succ, Nat.factorial]
+        ring
+      · exact fun k _ => Continuous.intervalIntegrable (by fun_prop) _ _
     have hb : |bes' 2 - ∫ θ in (0 : ℝ)..Real.pi, sinP 6 (2 * Real.sin θ) * Real.sin θ| ≤
         2 ^ 13 / 6227020800 * |Real.pi - 0| := by
       rw [bes', ← intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
@@ -447,16 +435,12 @@ private theorem energy {h : ℂ → ℂ} (h₁ : Integrable h) (h₂ : MemLp h 2
           rw [hdist]
           exact integral_congr_ae (.of_forall fun x => by simp [hφ])
   refine ⟨(memLp_congr_ae hae).2 (Lp.memLp _), ?_⟩
-  have hnorm : ∀ F : Lp ℂ 2 (volume : Measure ℂ), ((∫ x, ‖F x‖ ^ 2 : ℝ) : ℂ) = inner ℂ F F := by
-    intro F
+  have hnorm {g : ℂ → ℂ} {F : Lp ℂ 2 (volume : Measure ℂ)} (hg : g =ᵐ[volume] F) :
+      ((∫ x, ‖g x‖ ^ 2 : ℝ) : ℂ) = inner ℂ F F := by
     rw [L2.inner_def, ← integral_complex_ofReal]
-    exact integral_congr_ae (.of_forall fun x => by simp [inner_self_eq_norm_sq_to_K])
-  rw [integral_congr_ae (g := fun x => ‖(𝓕 (h₂.toLp h) : Lp ℂ 2 volume) x‖ ^ 2)
-      (hae.mono fun x hx => by simp only [hx]),
-    integral_congr_ae (f := fun x => ‖h x‖ ^ 2) (g := fun x => ‖(h₂.toLp h) x‖ ^ 2)
-      (h₂.coeFn_toLp.mono fun x hx => by simp only [hx])]
-  apply Complex.ofReal_injective
-  rw [hnorm, hnorm, Lp.inner_fourier_eq]
+    exact integral_congr_ae (hg.mono fun x hx => by simp [hx, inner_self_eq_norm_sq_to_K])
+  exact Complex.ofReal_injective
+    (by rw [hnorm hae, hnorm h₂.coeFn_toLp.symm, Lp.inner_fourier_eq])
 
 /-- `|𝓕 b|²` for a real function `b`. -/
 private noncomputable def spec (b : ℂ → ℝ) (ξ : ℂ) : ℝ := ‖𝓕 (fun u => (b u : ℂ)) ξ‖ ^ 2
@@ -1589,9 +1573,7 @@ private theorem pm_sum (k j : ℕ) :
 
 private theorem snd_sum (l : List (ℕ × ℕ)) :
     (((l.map Prod.snd).sum : ℕ) : ℝ) = psum l fun e => (e : ℝ) ^ 0 := by
-  induction l with
-  | nil => simp [psum]
-  | cons e l ih => simp [psum_cons, ih]
+  simp [psum, Nat.cast_list_sum, Function.comp_def]
 
 /-- The stack holds the coefficients of index less than `k`. -/
 private def OkS : ℕ → Stack → Prop
@@ -1789,9 +1771,7 @@ private theorem psum_series (l : List (ℕ × ℕ)) (z : ℝ) (K : ℕ) :
 
 private theorem psum_mul (l : List (ℕ × ℕ)) (c : ℝ) (φ : ℕ → ℝ) :
     psum l (fun e => c * φ e) = c * psum l φ := by
-  induction l with
-  | nil => simp [psum]
-  | cons e l ih => rw [psum_cons, psum_cons, ih]; ring
+  simp [psum, ← List.sum_map_mul_left, mul_left_comm]
 
 private theorem mass : psum iniP (fun _ => 1) + psum iniN (fun _ => 1) = 2213685 := by
   norm_num [psum, iniP, iniN]
@@ -1851,10 +1831,8 @@ private theorem G_series {K q v v₁ : ℕ} (hq : 0 < q) (hv : v ≤ v₁)
     congr 1
     exact Finset.sum_congr rfl fun j _ => by rw [cf]; ring
   rw [he, G]
-  have hm := mass
   have h₃ : psum iniP (fun _ => 1) * B + psum iniN (fun _ => 1) * B ≤ Real.pi := by
-    rw [← add_mul, hm]
-    exact hB
+    rwa [← add_mul, mass]
   rw [abs_le] at h₁ h₂ ⊢
   constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
 
@@ -1870,9 +1848,7 @@ private theorem psum_chord {s : ℝ} (hs : |s| = 1) {a b t : ℝ} (hab : a < b) 
     have h := bes_chord √((e.1 : ℝ) / 50760) (s * e.2) hab ha hb
     rw [abs_mul, hs, one_mul, Nat.abs_cast, Real.sq_sqrt (by positivity)] at h
     simp only [psum_cons]
-    generalize (b - t) / (b - a) = x at *
-    generalize (t - a) / (b - a) = y at *
-    linarith
+    linear_combination h + ih
 
 private theorem G_chord {a b t : ℝ} (hab : a < b) (ha : a ≤ t) (hb : t ≤ b) :
     (b - t) / (b - a) * G a + (t - a) / (b - a) * G b -
@@ -1882,18 +1858,7 @@ private theorem G_chord {a b t : ℝ} (hab : a < b) (ha : a ≤ t) (hb : t ≤ b
   have hS := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right mass₂
     (mul_nonneg (sub_nonneg.2 ha) (sub_nonneg.2 hb))) Real.pi_pos.le
   simp only [G]
-  generalize (b - t) / (b - a) = x at *
-  generalize (t - a) / (b - a) = y at *
-  generalize (t - a) * (b - t) = z at *
-  generalize psum iniP (fun e => bes (√((e : ℝ) / 50760) * a)) = p₁ at *
-  generalize psum iniP (fun e => bes (√((e : ℝ) / 50760) * b)) = p₂ at *
-  generalize psum iniP (fun e => bes (√((e : ℝ) / 50760) * t)) = p₃ at *
-  generalize psum iniP (fun e => (e : ℝ) / 50760) = p₄ at *
-  generalize psum iniN (fun e => bes (√((e : ℝ) / 50760) * a)) = n₁ at *
-  generalize psum iniN (fun e => bes (√((e : ℝ) / 50760) * b)) = n₂ at *
-  generalize psum iniN (fun e => bes (√((e : ℝ) / 50760) * t)) = n₃ at *
-  generalize psum iniN (fun e => (e : ℝ) / 50760) = n₄ at *
-  linarith
+  linear_combination hP + hN + hS / 4
 
 private theorem interval {q v g : ℕ} (hq : 0 < q) {t : ℝ} (ht : 0 ≤ t)
     (h₁ : 4923163 * (g : ℝ) ^ 2 + 16 * q * (4 * v + g) * 1000040 ≤
@@ -1954,14 +1919,7 @@ private theorem interval {q v g : ℕ} (hq : 0 < q) {t : ℝ} (ht : 0 ≤ t)
   have hfin := mul_le_mul_of_nonneg_left hy' hπ.le
   have hA' := mul_le_mul_of_nonneg_left hA hx
   have hB' := mul_le_mul_of_nonneg_left hB hz
-  generalize G a = Ga at *
-  generalize G b = Gb at *
-  generalize G t = Gt at *
-  generalize (b - t) / (b - a) = x at *
-  generalize (t - a) / (b - a) = z at *
-  have hsum : x * (Real.pi * (y - 109029)) + z * (Real.pi * (y - 109029)) =
-      Real.pi * (y - 109029) := by rw [← add_mul, hxz, one_mul]
-  linarith
+  linear_combination hch + hA' + hB' + hfin - Real.pi * (y - 109029) * hxz
 
 private theorem seg_spec {q n v₀ K : ℕ} {gs : List ℕ} {st : Stack} (hq : 0 < q) (hst : OkS K st)
     (h : seg q n v₀ gs K (K.factorial ^ 2) st = true) {t : ℝ} (ht : 0 ≤ t)
@@ -2003,14 +1961,10 @@ private theorem seg_spec {q n v₀ K : ℕ} {gs : List ℕ} {st : Stack} (hq : 0
     have h₄ := G_series hq hvv hT
     push_cast at h₃
     have h₅ : ∑ j ∈ Finset.range K, (v : ℝ) ^ j ≤ D := by
-      have : ∀ j ∈ Finset.range K, v ^ j ≤ v₁ ^ K := fun j hj =>
-        (Nat.pow_le_pow_left hvv j).trans
-          (Nat.pow_le_pow_right hv₁0 (Finset.mem_range.1 hj).le)
-      have := Finset.sum_le_sum this
-      rw [Finset.sum_const, Finset.card_range, smul_eq_mul] at this
-      have h' : ∑ j ∈ Finset.range K, v ^ j ≤ D :=
-        this.trans (Nat.mul_le_mul_right _ hK)
-      exact_mod_cast h'
+      have := Finset.sum_le_card_nsmul (Finset.range K) (v ^ ·) (v₁ ^ K) fun j hj =>
+        (Nat.pow_le_pow_left hvv j).trans (Nat.pow_le_pow_right hv₁0 (Finset.mem_range.1 hj).le)
+      rw [Finset.card_range, smul_eq_mul] at this
+      exact_mod_cast this.trans (Nat.mul_le_mul_right _ hK)
     set S := ∑ j ∈ Finset.range K, cf j * ((v : ℝ) / (203040 * q)) ^ j
     have h₆ : |S - G √((v : ℝ) / q) / Real.pi| ≤ 1 := by
       have : S - G √((v : ℝ) / q) / Real.pi = -(G √((v : ℝ) / q) - Real.pi * S) / Real.pi := by
@@ -2024,17 +1978,12 @@ private theorem seg_spec {q n v₀ K : ℕ} {gs : List ℕ} {st : Stack} (hq : 0
     rw [abs_le]
     constructor <;> linarith [h₃.1, h₃.2, h₇.1, h₇.2]
   have hGb (x : ℝ) : |G x| ≤ 2213685 * Real.pi := by
-    have hbb (x : ℝ) : |bes x| ≤ Real.pi := by
-      have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := Real.pi) (C := 1)
-        (f := fun θ => Real.cos (x * Real.sin θ)) fun θ _ => Real.abs_cos_le_one _
-      simpa [bes, abs_of_pos Real.pi_pos] using this
-    have h₁ := psum_close (l := iniP) (φ := fun e => bes (√((e : ℝ) / 50760) * x))
-      (ψ := fun _ => 0) (B := Real.pi) fun e _ => by simpa using hbb _
-    have h₂ := psum_close (l := iniN) (φ := fun e => bes (√((e : ℝ) / 50760) * x))
-      (ψ := fun _ => 0) (B := Real.pi) fun e _ => by simpa using hbb _
-    have h0 (l : List (ℕ × ℕ)) : psum l (fun _ => 0) = 0 := by simp [psum]
-    rw [h0, sub_zero] at h₁ h₂
-    refine (abs_sub _ _).trans ((add_le_add h₁ h₂).trans_eq ?_)
+    have hl (l : List (ℕ × ℕ)) : |psum l fun e => bes (√((e : ℝ) / 50760) * x)| ≤
+        psum l (fun _ => 1) * Real.pi := by
+      have h := psum_close (l := l) (φ := fun e => bes (√((e : ℝ) / 50760) * x))
+        (ψ := fun _ => 0) (B := Real.pi) fun e _ => by simpa using abs_bes_le _
+      rwa [show psum l (fun _ => 0) = 0 by simp [psum], sub_zero] at h
+    refine (abs_sub _ _).trans ((add_le_add (hl iniP) (hl iniN)).trans_eq ?_)
     rw [← add_mul, mass]
   have hmod (v : ℕ) (hvv : v ≤ v₁) (hc : A % (X - v) ≤ 3400000 * D) :
       ((A % (X - v) : ℕ) : ℝ) ≤ D * (1109069 + G √((v : ℝ) / q) / Real.pi) := by
@@ -2089,50 +2038,39 @@ private theorem segs_spec (L : List (ℕ × ℕ × ℕ × ℕ × List ℕ)) : �
 
 private theorem G_lower {t : ℝ} (ht : 0 ≤ t) (ht' : t < 240) :
     1000038 * Real.pi ≤ 1109067 * Real.pi + G t := by
+  by_contra hG
   have key {L : List (ℕ × ℕ × ℕ × ℕ × List ℕ)} (h : segs L 0 1 iniP iniN [] = true) (i q v s : ℕ)
       (hi : i < L.length) (e : (L[i].2.1, L[i].2.2.2.1, L[i].2.2.2.2.sum) = (q, v, s))
-      (hq : 0 < q) (h₁ : (v : ℝ) ≤ q * t ^ 2) (h₂ : (q : ℝ) * t ^ 2 < v + s) :
-      1000038 * Real.pi ≤ 1109067 * Real.pi + G t := by
+      (hq : 0 < q) (h₁ : (v : ℝ) ≤ q * t ^ 2) : (v : ℝ) + s ≤ q * t ^ 2 := by
     simp only [Prod.mk.injEq] at e
     obtain ⟨rfl, rfl, rfl⟩ := e
-    exact segs_spec L 0 [] rfl h _ (List.getElem_mem hi) hq t ht h₁ h₂
-  have h₀ : t ^ 2 < 57600 := by nlinarith
-  have h₀' : 0 ≤ t ^ 2 := sq_nonneg t
-  rcases lt_or_ge (t ^ 2) 4 with h₁ | h₁
-  · exact key segs₁ 0 1024 0 4096 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 64 with h₂ | h₂
-  · exact key segs₁ 1 64 256 3840 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 225 with h₃ | h₃
-  · exact key segs₁ 2 4 256 644 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 900 with h₄ | h₄
-  · exact key segs₁ 3 1 225 675 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 3600 with h₅ | h₅
-  · exact key segs₁ 4 1 900 2700 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 8100 with h₆ | h₆
-  · exact key segs₁ 5 1 3600 4500 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 14400 with h₇ | h₇
-  · exact key segs₂ 0 1 8100 6300 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 22500 with h₈ | h₈
-  · exact key segs₂ 1 1 14400 8100 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 32400 with h₉ | h₉
-  · exact key segs₃ 0 1 22500 9900 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 40000 with h₁₀ | h₁₀
-  · exact key segs₃ 1 1 32400 7600 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  rcases lt_or_ge (t ^ 2) 48400 with h₁₁ | h₁₁
-  · exact key segs₄ 0 1 40000 8400 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
-  · exact key segs₄ 1 1 48400 9200 (by decide) (by decide) (by decide)
-      (by push_cast; linarith) (by push_cast; linarith)
+    exact not_lt.1 fun h₂ => hG (segs_spec L 0 [] rfl h _ (List.getElem_mem hi) hq t ht h₁ h₂)
+  have h := key segs₁ 0 1024 0 4096 (by decide) (by decide) (by decide)
+    (by rw [Nat.cast_zero]; positivity)
+  replace h := key segs₁ 1 64 256 3840 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₁ 2 4 256 644 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₁ 3 1 225 675 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₁ 4 1 900 2700 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₁ 5 1 3600 4500 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₂ 0 1 8100 6300 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₂ 1 1 14400 8100 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₃ 0 1 22500 9900 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₃ 1 1 32400 7600 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₄ 0 1 40000 8400 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  replace h := key segs₄ 1 1 48400 9200 (by decide) (by decide) (by decide)
+    (by push_cast at h ⊢; linarith)
+  push_cast at h
+  nlinarith
 
 /-- `50760 d²`, with `48599 / 8460` for `√33`. -/
 private def num (e : ℤ × ℤ × ℤ × ℤ) : ℤ := 8460 * e.1 + 48599 * e.2.1
@@ -2149,16 +2087,10 @@ private theorem split_sum (φ : ℕ → ℝ) :
     | nil => simp [psum]
     | cons e L ih =>
       rw [List.map_cons, List.sum_cons, ih]
-      by_cases h : 0 ≤ e.2.2.1
-      · have h' : ((e.2.2.1.natAbs : ℕ) : ℝ) = e.2.2.1 := by
-          rw [Nat.cast_natAbs, abs_of_nonneg h]
-        rw [List.filter_cons_of_pos (by simpa using h), List.filter_cons_of_neg (by simpa using h)]
-        simp only [List.map_cons, psum_cons, h', num]
+      rcases le_or_gt 0 e.2.2.1 with h | h
+      · simp [psum_cons, num, h, abs_of_nonneg h]
         ring
-      · have h' : ((e.2.2.1.natAbs : ℕ) : ℝ) = -e.2.2.1 := by
-          rw [Nat.cast_natAbs, abs_of_neg (not_le.1 h), Int.cast_neg]
-        rw [List.filter_cons_of_neg (by simpa using h), List.filter_cons_of_pos (by simpa using h)]
-        simp only [List.map_cons, psum_cons, h', num]
+      · simp [psum_cons, num, not_le.2 h, abs_of_neg h]
         ring
   rw [← ini_eq.1, ← ini_eq.2]
   exact key wts
@@ -2189,13 +2121,8 @@ private theorem bes_lipschitz (x y : ℝ) : |bes x - bes y| ≤ Real.pi / 4 * |x
 
 private theorem lsum_le {L : List (ℤ × ℤ × ℤ × ℤ)} {f g B : ℤ × ℤ × ℤ × ℤ → ℝ}
     (h : ∀ e ∈ L, f e - B e ≤ g e) : (L.map f).sum - (L.map B).sum ≤ (L.map g).sum := by
-  induction L with
-  | nil => simp
-  | cons e L ih =>
-    have h₁ := h e List.mem_cons_self
-    have h₂ := ih fun e he => h e (List.mem_cons_of_mem _ he)
-    simp only [List.map_cons, List.sum_cons]
-    linarith
+  rw [sub_le_iff_le_add, ← List.sum_map_add]
+  exact List.sum_le_sum fun e he => sub_le_iff_le_add.1 (h e he)
 
 /-- The fourth entry `z` of a weight bounds `10 ^ 6 |J₀(d t)|` for `t ≥ 240`. -/
 private theorem wts_ok : ∀ e ∈ wts, 4 ≤ num e ∧ |e.2.1| ≤ 7 ∧ 0 ≤ e.2.2.2 ∧
@@ -2343,13 +2270,7 @@ private theorem norm_et : ‖et‖ = 1 := by
   linear_combination (1 / 36) * sq11
 
 private theorem emb_diff (x y : Quad) : emb (diff x y) = emb x - emb y := by
-  apply Complex.ext
-  · simp only [emb, diff, Complex.sub_re]
-    push_cast
-    ring
-  · simp only [emb, diff, Complex.sub_im]
-    push_cast
-    ring
+  apply Complex.ext <;> simp only [emb, diff, Complex.sub_re, Complex.sub_im] <;> push_cast <;> ring
 
 private theorem emb_zero : emb (0, 0, 0, 0) = 0 := by
   apply Complex.ext <;> simp [emb]
@@ -2454,9 +2375,7 @@ private theorem terms_ind_le {B : Set ℂ} {R C : ℝ} (hBR : B ⊆ Metric.ball 
     split_ifs <;> simp_all
   have hsum (L : List Term) : (L.map fun t => ((val σ t : ℤ) : ℝ)).sum =
       (((L.map (val σ)).sum : ℤ) : ℝ) := by
-    induction L with
-    | nil => simp
-    | cons t L ih => simp only [List.map_cons, List.sum_cons, ih, Int.cast_add]
+    rw [Int.cast_list_sum, List.map_map]; rfl
   simp only [hval, hsum]
   by_cases hi : ∃ i, σ i = true
   · obtain ⟨i, hi⟩ := hi
@@ -2500,20 +2419,12 @@ private theorem main_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (B : Set ℂ) (R : ℝ
           · exact absurd huv (hB u hu v hv)
           · simp [hb, hv]
         · simp [hb, hu] }
-  have hu (i j : ℕ) (hij : nsq (diff (pt i) (pt j)) = (6, 0, 0, 0)) :
-      ‖emb (pt i) - emb (pt j)‖ = 1 := by
-    rw [← emb_diff, norm_emb, hij]
-    norm_num
-  have h₁ := sum_avg₁_le hg terms (fun t => (t.2.2.2.1 : ℝ)) (fun t => emb (pt t.1))
-    (fun t => emb (pt t.2.1)) (fun t => emb (pt t.2.2.1)) (add_nonneg hR hC)
-    (terms_ind_le hBR hB (fun i => emb (pt i)) hz hu)
-  have h₂ := sum_avg₁_le hg terms (fun t => (t.2.2.2.1 : ℝ))
-    (fun t => (starRingEnd ℂ) (emb (pt t.1))) (fun t => (starRingEnd ℂ) (emb (pt t.2.1)))
-    (fun t => (starRingEnd ℂ) (emb (pt t.2.2.1))) (add_nonneg hR hC)
-    (terms_ind_le hBR hB (fun i => (starRingEnd ℂ) (emb (pt i)))
-      (fun i => (Complex.norm_conj _).trans_le (hz i)) fun i j hij => by
-        rw [← map_sub, Complex.norm_conj, hu i j hij])
-  have h₃ := add_le_add h₁ h₂
+  have key (c : ℂ →+* ℂ) (hc : ∀ z, ‖c z‖ = ‖z‖) := sum_avg₁_le hg terms
+    (fun t => (t.2.2.2.1 : ℝ)) (fun t => c (emb (pt t.1))) (fun t => c (emb (pt t.2.1)))
+    (fun t => c (emb (pt t.2.2.1))) (add_nonneg hR hC)
+    (terms_ind_le hBR hB (fun i => c (emb (pt i))) (fun i => (hc _).trans_le (hz i))
+      fun i j hij => by rw [← map_sub, hc, ← emb_diff, norm_emb, hij]; norm_num)
+  have h₃ := add_le_add (key (RingHom.id ℂ) fun _ => rfl) (key (starRingEnd ℂ) Complex.norm_conj)
   rw [← List.sum_map_add] at h₃
   simp only [← mul_add, ← map_sub] at h₃
   change (terms.map fun t => (t.2.2.2.1 : ℝ) * avg b (emb (pt t.2.1) - emb (pt t.1))
@@ -2523,24 +2434,18 @@ private theorem main_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (B : Set ℂ) (R : ℝ
   obtain ⟨hi, he⟩ := spec_facts hg.int hg.memLp
   have hbc : Continuous bes :=
     continuous_iff_continuousAt.2 fun x => (hasDerivAt_bes x).continuousAt
-  have hbb (x : ℝ) : ‖bes x‖ ≤ Real.pi := by
-    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := Real.pi) (C := 1)
-      (f := fun θ => Real.cos (x * Real.sin θ)) fun θ _ => Real.abs_cos_le_one _
-    simpa [bes, abs_of_pos Real.pi_pos] using this
   have hint (d : ℝ) : Integrable fun ξ => spec b ξ * bes (d * (2 * Real.pi * ‖ξ‖)) :=
     hi.mul_bdd (c := Real.pi) (Continuous.aestronglyMeasurable (by fun_prop))
-      (.of_forall fun ξ => hbb _)
+      (.of_forall fun ξ => abs_bes_le _)
   let dd (e : ℤ × ℤ × ℤ × ℤ) : ℝ := √(((e.1 : ℝ) + e.2.1 * √33) / 6)
   obtain ⟨hi₂, he₂⟩ := int_list (μ := volume) wts (fun e ξ => (e.2.2.1 : ℝ) *
     (spec b ξ * bes (dd e * (2 * Real.pi * ‖ξ‖)))) fun e => (hint _).const_mul _
+  have hB2 : ∫ ξ, spec b ξ = volume.real B := by
+    rw [he, show (fun u => b u ^ 2) = B.indicator fun _ => 1 by
+      ext u; by_cases hu : u ∈ B <;> simp [hb, hu], integral_indicator hm]
+    simp
   have h₀ : cls b (true, (0, 0, 0, 0), (0, 0, 0, 0)) = 4 * (Real.pi * volume.real B) := by
-    have : ∫ u, b u ^ 2 = volume.real B := by
-      have : (fun u => b u ^ 2) = B.indicator fun _ => 1 := by
-        ext u
-        by_cases hu : u ∈ B <;> simp [hb, hu]
-      rw [this, integral_indicator hm]
-      simp
-    rw [cls, ite_eq_left rfl, ← this, ← he, ← integral_const_mul Real.pi]
+    rw [cls, ite_eq_left rfl, ← hB2, ← integral_const_mul Real.pi]
     congr 2
     ext ξ
     simp [bes, mul_comm]
@@ -2566,25 +2471,9 @@ private theorem main_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ (B : Set ℂ) (R : ℝ
     simp only [hs]
     simp only [dd]
     linarith
-  have hB2 : ∫ ξ, spec b ξ = volume.real B := by
-    have h := h₀
-    rw [cls, ite_eq_left rfl] at h
-    have hπ := Real.pi_pos
-    have h' : ∫ ξ, spec b ξ * bes (√((((0 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * √33) / 6) *
-        (2 * Real.pi * ‖ξ‖)) = Real.pi * ∫ ξ, spec b ξ := by
-      rw [← integral_const_mul]
-      congr 1
-      ext ξ
-      simp [bes, mul_comm]
-    have h'' := mul_left_cancel₀ (by norm_num : (4 : ℝ) ≠ 0) h
-    rw [h'] at h''
-    exact mul_left_cancel₀ hπ.ne' h''
   rw [h₀, hw] at h₃
   rw [hB2] at hlow
-  have hπ := Real.pi_pos
-  have h₄ : Real.pi * volume.real B ≤ Real.pi * (1 / 4 * (Real.pi * (R + C) ^ 2)) := by
-    nlinarith [h₃, hlow]
-  exact le_of_mul_le_mul_left h₄ hπ
+  exact le_of_mul_le_mul_left (by linarith) Real.pi_pos
 
 /-- The transfer from bounded subsets of `ℂ` to the upper density in the plane. -/
 private theorem limsup_le {C : ℝ} (hC : 0 ≤ C) (H : ∀ (B : Set ℂ) (R : ℝ), 0 ≤ R →
@@ -2597,9 +2486,10 @@ private theorem limsup_le {C : ℝ} (hC : 0 ≤ C) (H : ∀ (B : Set ℂ) (R : �
   have hball (R : ℝ) : e ⁻¹' Metric.ball 0 R = Metric.ball 0 R := by
     ext x
     simp
-  have hvol (R : ℝ) : volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) =
-      volume (Metric.ball (0 : ℂ) R) := by
-    rw [← hball, he.measure_preimage measurableSet_ball.nullMeasurableSet]
+  have hvol {R : ℝ} (hR : 0 ≤ R) : volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) =
+      ENNReal.ofReal (Real.pi * R ^ 2) := by
+    rw [EuclideanSpace.volume_ball_fin_two, ENNReal.ofReal_mul Real.pi_pos.le,
+      ENNReal.ofReal_pow hR, mul_comm]
   have hle : ∀ᶠ R : ℝ in Filter.atTop, volume (A ∩ Metric.ball 0 R) /
       volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) ≤
         ENNReal.ofReal (1 / 4 * ((R + C) / R) ^ 2) := by
@@ -2608,16 +2498,10 @@ private theorem limsup_le {C : ℝ} (hC : 0 ≤ C) (H : ∀ (B : Set ℂ) (R : �
     have hb := H (e ⁻¹' (A ∩ Metric.ball 0 R)) R hR.le (he.measurable hm)
       (by rw [Set.preimage_inter, hball]; exact Set.inter_subset_right) fun x hx y hy h =>
         hdist _ hx.1 _ hy.1 (by rw [e.dist_map, dist_eq_norm, h])
-    have hπ := Real.pi_pos
-    have hball' : volume (Metric.ball (0 : ℂ) R) = ENNReal.ofReal (Real.pi * R ^ 2) := by
-      rw [Complex.volume_ball, ENNReal.ofReal_mul hπ.le, ENNReal.ofReal_pow hR.le, mul_comm]
-      congr 1
-      exact (ENNReal.ofReal_coe_nnreal (p := NNReal.pi)).symm
-    have hfin : volume (e ⁻¹' (A ∩ Metric.ball 0 R)) ≠ ⊤ := by
-      refine ((measure_mono ?_).trans_lt (measure_ball_lt_top (x := (0 : ℂ)) (r := R))).ne
-      rw [Set.preimage_inter, hball]
-      exact Set.inter_subset_right
-    rw [hvol, hball', ← he.measure_preimage hm.nullMeasurableSet, ← ENNReal.ofReal_toReal hfin,
+    have hfin : volume (A ∩ Metric.ball 0 R) ≠ ⊤ :=
+      measure_ne_top_of_subset Set.inter_subset_right measure_ball_lt_top.ne
+    rw [measureReal_def, he.measure_preimage hm.nullMeasurableSet] at hb
+    rw [hvol hR.le, ← ENNReal.ofReal_toReal hfin,
       ← ENNReal.ofReal_div_of_pos (by positivity)]
     refine ENNReal.ofReal_le_ofReal ((div_le_iff₀ (by positivity)).2 (hb.trans_eq ?_))
     field_simp
@@ -2662,23 +2546,9 @@ public theorem unitDistanceAvoidingDensityAtMostQuarter_nullMeasurable
       Filter.atTop ≤ (1 / 4 : ENNReal) := by
   obtain ⟨B, hBA, hBm, hBae⟩ := hA.exists_measurable_subset_ae_eq
   have hB1 : ∀ x ∈ B, ∀ y ∈ B, dist x y ≠ 1 := fun x hx y hy => h1 x (hBA hx) y (hBA hy)
-  have hAB : volume (A \ B) = 0 := by
-    refine measure_mono_null ?_ (Filter.EventuallyEqSet.symm hBae)
-    rintro x ⟨hxA, hxB⟩ h
-    exact hxB (h.1 hxA)
-  have heq : ∀ R : ℝ,
-      volume (A ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) =
-        volume (B ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) := fun R => by
-    refine le_antisymm ?_ (measure_mono (Set.inter_subset_inter_left _ hBA))
-    calc volume (A ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R)
-        ≤ volume ((B ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) ∪ (A \ B)) :=
-          measure_mono fun x hx => by
-            by_cases h : x ∈ B
-            · exact Or.inl ⟨h, hx.2⟩
-            · exact Or.inr ⟨hx.1, h⟩
-      _ ≤ volume (B ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) + volume (A \ B) :=
-          measure_union_le _ _
-      _ = volume (B ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) := by rw [hAB, add_zero]
+  have heq (R : ℝ) : volume (A ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) =
+      volume (B ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) R) :=
+    measure_congr (hBae.symm.inter .rfl)
   simpa only [heq] using unitDistanceAvoidingDensityAtMostQuarter_holds B hBm hB1
 
 end MathlibExt.Geometry.UnitDistanceAvoidingDensityErdosProblem232Wanted
