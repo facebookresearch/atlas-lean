@@ -17,9 +17,9 @@ public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
 /-!
 # NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|Σw_iC_i`: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletionWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These definitions are used by
+`CSLibExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletionMemNP` and
+`CSLibExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletionHardness`.
 
 There are two machines `M₁, M₂` in an open shop and `n` jobs. Each job `i` consists of two
 operations `O_i1, O_i2` with unit processing times (`p_ij = 1`); `O_ij` is processed on `M_j`, and
