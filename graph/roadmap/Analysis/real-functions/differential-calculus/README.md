@@ -7,6 +7,7 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Differentiating a pointwise limit with uniformly convergent derivatives](differentiating-a-pointwise-limit-with-uniformly/README.md)
 - [Intermediate derivative values between endpoint slopes](intermediate-derivative-values-between-endpoint/README.md)
 - [Derivative of the absolute value](derivative-of-the-absolute-value/README.md)
+- [Derivative of the real sine](derivative-of-the-real-sine.md)
 - [The right-hand zero-over-zero rule](the-right-hand-zero-over-zero-rule/README.md)
 - [Smooth functions and higher derivatives](smooth-functions-and-higher-derivatives/README.md)
 - [Interchange of limits and derivatives](interchange-of-limits-and-derivatives/README.md)
