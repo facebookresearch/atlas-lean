@@ -1175,13 +1175,6 @@ private theorem lead_runs (ls : List ℕ) : lead (runs ls) = List.replicate (ls.
     rw [h]
     rfl
 
-private theorem headD_drop (ls : List ℕ) (r : ℕ) : (ls.drop r).headD 0 = ls.getD r 0 := by
-  induction r generalizing ls with
-  | zero => cases ls <;> rfl
-  | succ r ih => cases ls with
-    | nil => rfl
-    | cons ℓ ls => simp
-
 private theorem sum_drop (ls : List ℕ) (r : ℕ) : ls.sum - (ls.drop r).sum = (ls.take r).sum := by
   have := congrArg List.sum (List.take_append_drop r ls)
   rw [List.sum_append] at this

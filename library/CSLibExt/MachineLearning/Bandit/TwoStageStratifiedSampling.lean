@@ -190,11 +190,6 @@ variable {K : ℕ} (N : ℕ) (r : ℝ) (w sd : Fin K → ℝ)
 private noncomputable def alloc (i : Fin K) : ℕ :=
   1 + ⌊(N : ℝ) * (w i * (sd i + r)) / ∑ l, w l * (sd l + r)⌋₊
 
--- The allocation of the procedure is this allocation.
-private theorem secondStageAllocation_eq (n : ℕ) :
-    secondStageAllocation K n w sd =
-      alloc (n - K * (pilotSize K n + 1)) (3 * √(2 * Real.log n / pilotSize K n)) w sd := rfl
-
 variable {N r w sd}
 
 -- `Q ≥ r`.

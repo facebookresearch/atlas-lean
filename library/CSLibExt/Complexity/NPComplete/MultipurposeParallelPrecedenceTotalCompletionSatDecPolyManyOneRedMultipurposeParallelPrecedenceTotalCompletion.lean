@@ -1440,9 +1440,6 @@ private theorem encode_append {α : Type} [BitstringEncoding α] (xs ys : List �
 
 private theorem length_unary (i : ℕ) : (unary i).length = i := List.length_replicate
 
-private theorem firstFrame_delimit' (p : Bits) : firstFrame (delimit p) = p := by
-  simpa using firstFrame_delimit p []
-
 private theorem encode_flatMap {α β : Type} [BitstringEncoding β] (l : List α)
     (g : α → List β) : bitEncode (l.flatMap g) = l.flatMap fun a => bitEncode (g a) := by
   induction l with
