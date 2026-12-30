@@ -4,9 +4,10 @@ When polygons are given only through programs approximating their angles and edg
 pentagon tiles the plane is already co-RE-hard.
 
 **Theorem (Demaine and Langerman).** The tiling problem for a single
-[computable](polygon-tilings-and-computable-polygons.md) pentagon is
-[co-RE-hard](polygon-tilings-and-computable-polygons.md), and so [undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), both when reflections are
-allowed and when they are forbidden. Here a pentagon may have a straight angle, an interior angle of $180^\circ$.
+[computable](polygon-tilings-and-computable-polygons.md) pentagon, in the variant in which every isometry is allowed,
+reflections included, is [co-RE-hard](polygon-tilings-and-computable-polygons.md), and so
+[undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md). Here a pentagon may have a
+straight angle, an interior angle of $180^\circ$.
 
 ## Remarks
 
@@ -33,9 +34,9 @@ make tiling undecidable (Section 1, p. 39:2), while [three polygons suffice](thr
 
 A good expansion links a page, from a source that proves it, for a quadrilateral and a side, given explicitly or by a
 precise genericity condition, such that gluing to that side the isosceles triangle with apex angle $180^\circ - r/100$
-gives a pentagon, depending computably on $r \in [0, 1]$, that tiles the plane exactly when $r = 0$, both when reflections
-are allowed and when they are forbidden.
+gives a pentagon, depending computably on $r \in [0, 1]$, that tiles the plane, with every isometry allowed, exactly when
+$r = 0$.
 
 ## Sources
 
-- E. D. Demaine and S. Langerman, "Tiling with three polygons is undecidable", in *41st International Symposium on Computational Geometry (SoCG 2025)*, LIPIcs 332, paper 39, 2025, doi:[10.4230/LIPIcs.SoCG.2025.39](https://doi.org/10.4230/LIPIcs.SoCG.2025.39) (CC BY 4.0, read first-hand): Theorem 4.3 and its proof, with the preceding remark on testing computable numbers for zero (Section 4.1, pp. 39:11–39:12); Section 1 (p. 39:2) for the open cases.
+- E. D. Demaine and S. Langerman, "Tiling with three polygons is undecidable", in *41st International Symposium on Computational Geometry (SoCG 2025)*, LIPIcs 332, paper 39, 2025, doi:[10.4230/LIPIcs.SoCG.2025.39](https://doi.org/10.4230/LIPIcs.SoCG.2025.39) (CC BY 4.0, read first-hand): Theorem 4.3 and its proof, with the preceding remark on testing computable numbers for zero (Section 4.1, pp. 39:11–39:12), and tilings by isometric copies of the prototiles (Section 1, p. 39:1); Section 1 (p. 39:2) for the open cases.
