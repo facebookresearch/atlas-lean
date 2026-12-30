@@ -27,3 +27,4 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Strict Stirling bounds for factorials](strict-stirling-correction/README.md)
 - [Euler's reflection formula for the complex Gamma function](gamma-reflection-formula.md)
 - [The reciprocal Gamma function is entire](reciprocal-gamma-entire.md)
+- [Hankel's loop integral for the reciprocal gamma function](hankel-loop-integral-for-the-reciprocal-gamma-function.md)
