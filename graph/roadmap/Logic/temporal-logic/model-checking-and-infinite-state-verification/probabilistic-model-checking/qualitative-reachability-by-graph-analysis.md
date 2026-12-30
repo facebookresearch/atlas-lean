@@ -12,6 +12,10 @@ Let $M$ be a finite [Markov decision process](markov-decision-processes-and-adve
 - [Extremal reachability probabilities](extremal-reachability-probabilities.md)
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 
+## Proof depends on
+
+- [Memoryless deterministic adversaries attain extremal reachability probabilities](memoryless-deterministic-adversaries-attain-extremal-reachability.md): the fact that the source says it uses throughout its Section 4. The source gives the four algorithms without a proof of correctness and refers to the literature for details.
+
 ## Sources
 
-- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 4.1, Algorithms 1–4.
+- V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 4.1, Algorithms 1–4. Algorithm 2 as printed removes every state with an action that can leave the current set, target states included; the rule for $S^1_{\min}$ stated here keeps the target states, which have minimum reachability probability $1$ by definition, as Example 11 of the source does.
