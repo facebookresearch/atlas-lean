@@ -37,7 +37,6 @@ value `0` of `derivWithin` at a point of non-differentiability.
 ## References
 
 * [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*][lebl2026diffyqs]
-  (not read; unverified)
 -/
 
 @[expose] public section
@@ -57,7 +56,7 @@ $$
 with the derivatives at the ends taken from inside the interval; it contains the zero function.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def neumannEigenspace (a b μ : ℝ) : Set (ℝ → ℝ) :=
   {y | a < b ∧ ContDiffOn ℝ 2 y (Icc a b) ∧
     (∀ x ∈ Ioo a b, deriv (deriv y) x + μ * y x = 0) ∧
@@ -69,7 +68,7 @@ $[a, b]$, with $y'' + \mu y = 0$ in the interior and $y'(a) = y'(b) = 0$, the de
 ends taken from inside the interval.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def IsNeumannEigenfunction (a b μ : ℝ) (y : ℝ → ℝ) : Prop :=
   y ∈ neumannEigenspace a b μ ∧ ∃ x ∈ Icc a b, y x ≠ 0
 
@@ -79,7 +78,7 @@ taken from inside), for $y$ of class $C^2$ on $[a, b]$, has a solution that is n
 zero.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def IsNeumannEigenvalue (a b μ : ℝ) : Prop :=
   ∃ y : ℝ → ℝ, IsNeumannEigenfunction a b μ y
 
@@ -94,7 +93,7 @@ $$
 with the derivatives at the ends taken from inside the interval; it contains the zero function.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def periodicEigenspace (a b μ : ℝ) : Set (ℝ → ℝ) :=
   {y | a < b ∧ ContDiffOn ℝ 2 y (Icc a b) ∧
     (∀ x ∈ Ioo a b, deriv (deriv y) x + μ * y x = 0) ∧
@@ -106,7 +105,7 @@ $[a, b]$, with $y'' + \mu y = 0$ in the interior, $y(a) = y(b)$ and $y'(a) = y'(
 derivatives at the ends taken from inside the interval.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def IsPeriodicEigenfunction (a b μ : ℝ) (y : ℝ → ℝ) : Prop :=
   y ∈ periodicEigenspace a b μ ∧ ∃ x ∈ Icc a b, y x ≠ 0
 
@@ -116,7 +115,7 @@ eigenvalue when the problem $y'' + \mu y = 0$ in the interior, $y(a) = y(b)$, $y
 identically zero.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§4.1.2, (4.2)–(4.3), p. 190) (not read; unverified)][lebl2026diffyqs]. -/
+(§4.1.2, (4.2)–(4.3), p. 190)][lebl2026diffyqs]. -/
 def IsPeriodicEigenvalue (a b μ : ℝ) : Prop :=
   ∃ y : ℝ → ℝ, IsPeriodicEigenfunction a b μ y
 
