@@ -20,6 +20,8 @@ For $\mathcal A = \mathbb C$ and $n = 1$ this is [Wiener's 1/f theorem](wiener-i
 
 ## Proof depends on
 
+- [The Banach algebra of absolutely convergent Fourier series with coefficients in a Banach algebra](banach-algebra-of-absolutely-convergent-vector-fourier-series.md)
+- [Patching local inverses of an absolutely convergent Fourier series](patching-local-inverses-in-the-vector-wiener-algebra.md)
 - [Fourier transform on the Schwartz space](../../fourier-transform/fourier-transform-clm.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md)
@@ -28,9 +30,11 @@ For $\mathcal A = \mathbb C$ and $n = 1$ this is [Wiener's 1/f theorem](wiener-i
 
 A good expansion first compares the statement with the theorem of Bochner and Phillips, then gives pages for:
 
-- the Banach algebra of all series $\sum_k a_k e^{2\pi i \langle k, t \rangle}$ with $\sum_k \|a_k\| < \infty$, normed by $\sum_k \|a_k\|$, in which the scalar smooth functions on the torus are central;
+- the Banach algebra of all series $\sum_k a_k e^{2\pi i \langle k, t \rangle}$ with $\sum_k \|a_k\| < \infty$, normed by $\sum_k \|a_k\|$, in which the scalar smooth functions on the torus are central, which has [a page](banach-algebra-of-absolutely-convergent-vector-fourier-series.md);
 - the localization of a series at a point: after multiplication by a smooth cutoff that shrinks to the point, its difference from its value there has arbitrarily small norm in that algebra;
-- the patching of finitely many local inverses by a smooth partition of unity on the torus.
+- the patching of finitely many local inverses by a smooth partition of unity on the torus, which has [a page](patching-local-inverses-in-the-vector-wiener-algebra.md).
+
+What is left is the localization; with it, the local inverses for the patching are $F(t_0)+\psi(F-F(t_0))$ with a cutoff $\psi$ that equals $1$ near $t_0$, inverted by a Neumann series.
 
 ## Sources
 

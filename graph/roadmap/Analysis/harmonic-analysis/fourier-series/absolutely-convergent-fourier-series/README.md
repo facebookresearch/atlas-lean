@@ -30,4 +30,6 @@
 - [Agreement with the bilateral z-transform on the unit circle](dtft-eq-z-transform.md)
 - [Convolution theorem for the discrete-time Fourier transform](dtft-l1-conv.md)
 - [Lattice sums of a parabolic cap](tsum-max-sub-sq-le.md)
+- [The Banach algebra of absolutely convergent Fourier series with coefficients in a Banach algebra](banach-algebra-of-absolutely-convergent-vector-fourier-series.md)
+- [Patching local inverses of an absolutely convergent Fourier series](patching-local-inverses-in-the-vector-wiener-algebra.md)
 - [Wiener's lemma for Fourier series with coefficients in a Banach algebra](wiener-lemma-with-banach-algebra-coefficients.md)
