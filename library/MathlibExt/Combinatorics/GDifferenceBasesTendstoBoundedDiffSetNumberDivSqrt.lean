@@ -28,60 +28,13 @@ open scoped Combinatorics.Additive Pointwise
 
 @[expose] public section
 
-private theorem addEnergy_eq_sum_subRepCount (A B : Finset ℤ) :
-    A.addEnergy B = ∑ p ∈ B ×ˢ B, subRepCount A (p.2 - p.1) := by
-  let S := ((B ×ˢ B) ×ˢ (A ×ˢ A)).filter fun x =>
-    x.2.1 + x.1.1 = x.2.2 + x.1.2
-  have hfiber (p : ℤ × ℤ) (hp : p ∈ B ×ˢ B) :
-      subRepCount A (p.2 - p.1) = (S.filter fun x => x.1 = p).card := by
-    let e : (ℤ × ℤ) ↪ ((ℤ × ℤ) × (ℤ × ℤ)) :=
-      ⟨fun q => (p, q), fun _ _ h => congrArg Prod.snd h⟩
-    rw [subRepCount, ← Finset.card_map e]
-    congr 1
-    ext x
-    simp only [Finset.mem_map, Finset.mem_filter]
-    constructor
-    · rintro ⟨q, hq, rfl⟩
-      refine ⟨?_, rfl⟩
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_product.mpr ⟨hp, hq.1⟩, ?_⟩
-      change q.1 + p.1 = q.2 + p.2
-      omega
-    · rintro ⟨hxS, hxp⟩
-      have hx := Finset.mem_filter.mp hxS
-      refine ⟨x.2, ⟨(Finset.mem_product.mp hx.1).2, ?_⟩, ?_⟩
-      · rw [← hxp]
-        omega
-      · exact Prod.ext hxp.symm rfl
-  calc
-    A.addEnergy B = S.card := by
-      rw [Finset.addEnergy]
-      exact Finset.card_equiv (Equiv.prodComm (ℤ × ℤ) (ℤ × ℤ)) (fun x => by
-        simp only [Finset.mem_filter, Finset.mem_product, S]
-        constructor
-        · rintro ⟨⟨haa, hbb⟩, heq⟩
-          exact ⟨⟨hbb, haa⟩, by simpa [add_comm] using heq⟩
-        · rintro ⟨⟨hbb, haa⟩, heq⟩
-          exact ⟨⟨haa, hbb⟩, by simpa [add_comm] using heq⟩)
-    _ = ∑ p ∈ B ×ˢ B, subRepCount A (p.2 - p.1) := by
-      symm
-      calc
-        _ = ∑ p ∈ B ×ˢ B, (S.filter fun x => x.1 = p).card := by
-          apply Finset.sum_congr rfl
-          intro p hp
-          exact hfiber p hp
-        _ = (S.filter fun x => x.1 ∈ B ×ˢ B).card :=
-          Finset.sum_card_fiberwise_eq_card_filter S (B ×ˢ B) Prod.fst
-        _ = S.card := by
-          congr 1
-          exact Finset.filter_eq_self.mpr fun x hx =>
-            (Finset.mem_product.mp (Finset.mem_filter.mp hx).1).1
-
 private theorem addEnergy_le_of_subRepCount_le (A B : Finset ℤ) (g : ℕ)
     (hA : ∀ x : ℤ, x ≠ 0 → subRepCount A x ≤ g) :
     A.addEnergy B ≤ B.card ^ 2 * g + B.card * A.card := by
-  rw [addEnergy_eq_sum_subRepCount]
   calc
+    A.addEnergy B = ∑ p ∈ B ×ˢ B, subRepCount A (p.2 - p.1) := by
+      rw [Finset.addEnergy, Finset.card_filter, Finset.sum_product_right]
+      simp only [subRepCount, Finset.card_filter, sub_eq_sub_iff_add_eq_add, add_comm]
     _ ≤ ∑ p ∈ B ×ˢ B, (g + if p.1 = p.2 then A.card else 0) := by
       apply Finset.sum_le_sum
       intro p hp
