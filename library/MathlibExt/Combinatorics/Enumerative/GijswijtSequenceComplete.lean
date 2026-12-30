@@ -334,6 +334,27 @@ private theorem copies_prefix_eq {q H : ℕ} {B : List ℕ} (hq : 1 ≤ q)
   rintro rfl r Y hr0 hr hcurl hdB hHd hrd hdlt
   exact no_square_partial hB hr0 hr hcurl rfl hdB hHd hrd hdlt
 
+-- After a `q`, a gap inside the copies cannot be longer than the terminal gap of `B`.
+private theorem copies_gap_le {q n H i L : ℕ} {B T : List ℕ} (hB : Gijswijt.Block q B H)
+    (hi : i + L < n * B.length) (hiq : (copies n B ++ T)[i]? = some q)
+    (hno : ∀ x, 1 ≤ x → x ≤ L → (copies n B ++ T)[i + x]? ≠ some q) : L ≤ H := by
+  by_contra! hgt
+  rw [get_copies_append (by omega)] at hiq
+  have hg := hB.gap_lt
+  have hdiv := Nat.mod_add_div i B.length
+  rcases lt_trichotomy (i % B.length) (B.length - H - 1) with hlt | heq | htail
+  · obtain ⟨v, hv, hvH, hvq⟩ := hB.earlier _ hlt hiq
+    have hvB := (List.getElem?_eq_some_iff.mp hvq).1
+    apply hno (v - i % B.length) (by omega) (by omega)
+    rw [get_copies_append (by omega),
+      show i + (v - i % B.length) = B.length * (i / B.length) + v by omega,
+      Nat.mul_add_mod, Nat.mod_eq_of_lt hvB, hvq]
+  · apply hno (H + 1) (by omega) (by omega)
+    rw [get_copies_append (by omega),
+      show i + (H + 1) = B.length * (i / B.length) + B.length by omega,
+      Nat.mul_add_mod, Nat.mod_self, hB.head_eq]
+  · exact hB.tail_ne _ htail hiq
+
 private theorem block_extend {q H : ℕ} {B S : List ℕ}
     (hB : Block q B H) (hS : q ∉ S) (hne : S ≠ [])
     (hW : copies (q + 1) B ++ S =
@@ -359,34 +380,8 @@ private theorem block_extend {q H : ℕ} {B S : List ℕ}
     have hrp : r < p := by
       by_contra! hge
       exact hW_tail_ne r (by omega) hWr
-    -- Bound `r - 1 - u ≤ H`:
-    have hL1_le_H : r - 1 - u ≤ H := by
-      by_contra! hgt
-      have hup : u < p := by omega
-      rw [get_copies_append hup] at hWu
-      let ur := u % B.length
-      have hur : ur < B.length := Nat.mod_lt _ (by omega)
-      rcases lt_trichotomy ur (B.length - H - 1) with hlt | heq | hgt'
-      · obtain ⟨v, hv, hvH, hvq⟩ := hB.earlier ur hlt hWu
-        have hvB := (List.getElem?_eq_some_iff.mp hvq).1
-        have hdiv := Nat.mod_add_div u B.length
-        have hshift : u + (v - ur) = B.length * (u / B.length) + v := by
-          change ur + B.length * (u / B.length) = u at hdiv; omega
-        have hvp : u + (v - ur) < p := by
-          have hb : u / B.length < q + 1 := (Nat.div_lt_iff_lt_mul (by omega)).mpr hup
-          have hprod := Nat.mul_le_mul_left B.length (show u / B.length + 1 ≤ q + 1 by omega)
-          rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm B.length (q + 1)] at hprod
-          omega
-        exact hWno (u + (v - ur)) (by omega) (by omega)
-          (by rw [get_copies_append hvp, hshift, Nat.mul_add_mod, Nat.mod_eq_of_lt hvB, hvq])
-      · have hdiv := Nat.mod_add_div u B.length
-        change ur + B.length * (u / B.length) = u at hdiv
-        have hmod : (u + (H + 1)) % B.length = 0 := by
-          rw [show u + (H + 1) = B.length * (u / B.length) + B.length by omega,
-            Nat.mul_add_mod, Nat.mod_self]
-        exact hWno (u + (H + 1)) (by omega) (by omega)
-          (by rw [get_copies_append (by omega), hmod, hB.head_eq])
-      · exact hB.tail_ne _ hgt' hWu
+    have hL1_le_H : r - 1 - u ≤ H :=
+      copies_gap_le hB.toBlock (by omega) hWu (fun x hx hx' => hWno _ (by omega) (by omega))
     have hXpre : X <+: W := ⟨W.take r ++ Z, by simpa only [List.append_assoc] using hWX.symm⟩
     have hWXat : W[X.length]? = some q := by
       rw [hWX, List.append_assoc, List.getElem?_append_right le_rfl, Nat.sub_self,
@@ -576,51 +571,23 @@ private theorem block_extend {q H : ℕ} {B S : List ℕ}
   · -- `gap_prefix`
     rw [hi]
     intro j hj hjq L hno hnext x hx
-    have hjp : j < p := by omega
-    rw [get_copies_append hjp] at hjq
+    have hjL : j + L < p := by
+      by_contra! hge
+      exact hW_tail_ne _ (by omega) hnext
+    have hLH := copies_gap_le hB.toBlock hjL hjq hno
+    rw [get_copies_append (by omega)] at hjq
     let r := j % B.length
-    have hr : r < B.length := Nat.mod_lt _ (by omega)
     have hdiv := Nat.mod_add_div j B.length
     change r + B.length * (j / B.length) = j at hdiv
     have hWdrop : W[W.length - (H + S.length) + x]? = B[B.length - H + x]? := by
       have hidx : W.length - (H + S.length) + x = p - H + x := by omega
-      rw [hidx]
-      by_cases hxH : x < H
-      · rw [get_copies_append (by omega)]
-        have : p - H + x = B.length * q + (B.length - H + x) := by
-          change (q + 1) * B.length - H + x = _
-          rw [Nat.add_mul, one_mul, Nat.mul_comm]; omega
-        rw [this, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
-      · -- Impossible because `L ≤ H` (since `j < p - H - 1`).
-        exfalso
-        rcases lt_trichotomy r (B.length - H - 1) with hlt | heq | hgt
-        · obtain ⟨v, hv, hvH, hvq⟩ := hB.earlier r hlt hjq
-          have hvB := (List.getElem?_eq_some_iff.mp hvq).1
-          have hbound : j / B.length < q + 1 := (Nat.div_lt_iff_lt_mul (by omega)).mpr hjp
-          have hprod := Nat.mul_le_mul_left B.length (show j / B.length + 1 ≤ q + 1 by omega)
-          rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm B.length (q + 1)] at hprod
-          exact hno (v - r) (by omega) (by omega) (by
-            rw [get_copies_append (by omega),
-              show j + (v - r) = B.length * (j / B.length) + v by omega,
-              Nat.mul_add_mod, Nat.mod_eq_of_lt hvB, hvq])
-        · exact hno (H + 1) (by omega) (by omega) (by
-            rw [get_copies_append (by omega),
-              show j + (H + 1) = B.length * (j / B.length) + B.length by omega,
-              Nat.mul_add_mod, Nat.mod_self, hB.head_eq])
-        · exact hB.tail_ne _ hgt hjq
+      have : p - H + x = B.length * q + (B.length - H + x) := by
+        change (q + 1) * B.length - H + x = _
+        rw [Nat.add_mul, one_mul, Nat.mul_comm]; omega
+      rw [hidx, get_copies_append (by omega), this, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
     rw [hWdrop]
     rcases lt_trichotomy r (B.length - H - 1) with hlt | heq | hgt
-    · obtain ⟨v, hv, hvH, hvq⟩ := hB.earlier r hlt hjq
-      have hvB := (List.getElem?_eq_some_iff.mp hvq).1
-      have hbound : j / B.length < q + 1 := (Nat.div_lt_iff_lt_mul (by omega)).mpr hjp
-      have hprod := Nat.mul_le_mul_left B.length (show j / B.length + 1 ≤ q + 1 by omega)
-      rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm B.length (q + 1)] at hprod
-      have hLlt : r + L + 1 < B.length := by
-        by_contra! hge
-        exact hno (v - r) (by omega) (by omega) (by
-          rw [get_copies_append (by omega),
-            show j + (v - r) = B.length * (j / B.length) + v by omega,
-            Nat.mul_add_mod, Nat.mod_eq_of_lt hvB, hvq])
+    · have hLlt : r + L + 1 < B.length := by omega
       have hBno' : ∀ y, 1 ≤ y → y ≤ L → B[r + y]? ≠ some q := by
         intro y hy1 hyL
         have := hno y hy1 hyL
@@ -635,13 +602,7 @@ private theorem block_extend {q H : ℕ} {B S : List ℕ}
         show j + 1 + x = B.length * (j / B.length) + (r + 1 + x) by omega,
         Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
       exact hB.gap_prefix r hlt hjq L hBno' hBnext x hx
-    · have hLH : L ≤ H := by
-        by_contra! hgt
-        exact hno (H + 1) (by omega) (by omega) (by
-          rw [get_copies_append (by omega),
-            show j + (H + 1) = B.length * (j / B.length) + B.length by omega,
-            Nat.mul_add_mod, Nat.mod_self, hB.head_eq])
-      rw [get_copies_append (by omega),
+    · rw [get_copies_append (by omega),
         show j + 1 + x = B.length * (j / B.length) + (B.length - H + x) by omega,
         Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
     · exact (hB.tail_ne _ hgt hjq).elim
@@ -1547,6 +1508,21 @@ private theorem blockWord_inj {q u : ℕ} (hq : 1 ≤ q) (hu : 1 ≤ u) {a b : �
     · rw [hi, htop]
     · exact hih i hi1 (by omega)
 
+private theorem curlingNumber_replicate {a r : ℕ} (hr : 1 ≤ r) :
+    curlingNumber (List.replicate r a) = r := by
+  apply le_antisymm
+  · unfold curlingNumber
+    refine sup_le (Finset.sup_le ?_) hr
+    intro k hk
+    have h := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
+    simpa using Nat.le_of_lt_succ h
+  · have hcp : copies r [a] = List.replicate r a := by
+      clear hr
+      induction r with
+      | zero => rfl
+      | succ k ih => rw [copies_succ, ih, List.replicate_succ]; rfl
+    exact le_curling_of_suffix hr (by simp : [a] ≠ []) ⟨[], by simp [hcp]⟩
+
 /-- For `1 ≤ k ≤ q + 1`, the `k`-th concatenated glue string of order `q` is `k - 1` copies of
 `q + 1`. -/
 private theorem glueConcat_small {q k : ℕ} (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq : k ≤ q + 1) :
@@ -1557,25 +1533,6 @@ private theorem glueConcat_small {q k : ℕ} (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq
   | succ n ih =>
     have hprev := ih (by omega) (by omega)
     simp only [Nat.add_sub_cancel] at hprev ⊢
-    have hrep_curl : ∀ r, 1 ≤ r → curlingNumber (List.replicate r (q + 1)) = r := by
-      intro r hr
-      apply le_antisymm
-      · unfold curlingNumber
-        refine sup_le (Finset.sup_le ?_) hr
-        intro x hx
-        simp only [Finset.mem_filter, Finset.mem_range] at hx
-        obtain ⟨_, l, _, hl1, hxl, _⟩ := hx
-        simp only [List.length_replicate] at hxl
-        have : x ≤ x * l := Nat.le_mul_of_pos_right x (by omega)
-        change x ≤ r
-        omega
-      · have hne : ([q + 1] : List ℕ) ≠ [] := by simp
-        have hcp : copies r [q + 1] = List.replicate r (q + 1) := by
-          clear hprev ih hkq hk1 hq hr
-          induction r with
-          | zero => rfl
-          | succ j ihj => rw [copies_succ, ihj, List.replicate_succ]; rfl
-        exact le_curling_of_suffix (by omega) hne ⟨[], by simp [hcp]⟩
     -- Show `List.replicate (n + 1) (q + 1)` is a prefix of `A^{(q+1)}` with curling number `≤ q`.
     have hpref_prev : List.replicate n (q + 1) = gijswijtPrefix (q + 1) n := by
       have := ((gijswijtGlueConcat_iff_prefix hq _).mpr ⟨n + 1, by omega, hprev.symm⟩).1
@@ -1585,9 +1542,9 @@ private theorem glueConcat_small {q k : ℕ} (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq
       congr 1
       by_cases hn0 : n = 0
       · subst hn0; simp [curlingNumber_nil]
-      · rw [hrep_curl n (by omega), max_eq_left (by omega)]
+      · rw [curlingNumber_replicate (by omega), max_eq_left (by omega)]
     have hcurl_next : curlingNumber (List.replicate (n + 1) (q + 1)) ≤ q := by
-      rw [hrep_curl (n + 1) (by omega)]; omega
+      rw [curlingNumber_replicate (by omega)]; omega
     obtain ⟨t, ht1, ht_eq⟩ := (gijswijtGlueConcat_iff_prefix hq _).mp
       ⟨by simpa [List.length_replicate] using hpref_next, hcurl_next⟩
     have ht_gt : n + 1 < t := by
@@ -1604,6 +1561,44 @@ private theorem glueConcat_small {q k : ℕ} (hq : 1 ≤ q) (hk1 : 1 ≤ k) (hkq
       omega
     have hteq : t = n + 2 := by omega
     rw [← hteq, ht_eq]
+
+-- Read a tuple of exponents at the one-based indices used by block words.
+private def blockExponents (u : ℕ) {b : ℕ} (f : Fin (u - 1) → Fin b) (i : ℕ) : ℕ :=
+  if h : 1 ≤ i ∧ i < u then (f ⟨i - 1, by omega⟩).val else 0
+
+-- Each proper glue prefix gives a distinct word, so it suffices to count any family
+-- of tuples containing all those whose block words have curling number at most `m`.
+private theorem glueConcat_count_le {m u N : ℕ} (hm : 1 ≤ m) (hu : 2 ≤ u)
+    (hproper : ∀ t, 1 ≤ t → t ≤ N → gijswijtGlueConcat m t <+: gijswijtBlock (m + 1) u ∧
+      (gijswijtGlueConcat m t).length < (gijswijtBlock (m + 1) u).length)
+    (F : Finset (Fin (u - 1) → Fin (m + 1)))
+    (hF : ∀ f, curlingNumber (gijswijtBlockWord (m + 1) u (blockExponents u f)) ≤ m → f ∈ F) :
+    N ≤ F.card := by
+  let word (f : Fin (u - 1) → Fin (m + 1)) := gijswijtBlockWord (m + 1) u (blockExponents u f)
+  have hmap : Set.MapsTo (gijswijtGlueConcat m) (Finset.Icc 1 N) (F.image word) := by
+    intro t ht
+    obtain ⟨ht1, htN⟩ := Finset.mem_Icc.mp ht
+    obtain ⟨hpre, hlen⟩ := hproper t ht1 htN
+    obtain ⟨a, ha, heq⟩ := (gijswijtGlueConcat_blockWord hm hu).1 t ht1 hpre hlen
+    let f : Fin (u - 1) → Fin (m + 1) := fun j =>
+      ⟨a (j.val + 1), Nat.lt_succ_of_le (ha (j.val + 1) (by omega) (by omega))⟩
+    have hw : word f = gijswijtGlueConcat m t := by
+      rw [heq]
+      unfold word gijswijtBlockWord
+      congr 1
+      apply List.map_congr_left
+      intro i hi
+      rw [List.mem_reverse, List.mem_range] at hi
+      simp [blockExponents, f, show 1 ≤ i + 1 ∧ i + 1 < u by omega]
+    refine Finset.mem_image.mpr ⟨f, hF f ?_, hw⟩
+    change curlingNumber (word f) ≤ m
+    rw [hw]
+    exact ((gijswijtGlueConcat_iff_prefix hm _).mpr ⟨t, ht1, rfl⟩).2
+  have hmono : StrictMonoOn (List.length ∘ gijswijtGlueConcat m) (Finset.Icc 1 N) :=
+    fun _ hi _ _ hij => glueConcat_length_strictMono hm (Finset.mem_Icc.mp hi).1 hij
+  calc N = (Finset.Icc 1 N).card := by simp
+    _ ≤ (F.image word).card := Finset.card_le_card_of_injOn _ hmap hmono.injOn.of_comp
+    _ ≤ F.card := Finset.card_image_le
 
 /-- **Bounds on the block lengths of order $m+1$.** Let $m \ge 1$ and $u \ge 2$. Write
 $\beta^{(m+1)}(u)$ for the length of the block $B_u^{(m+1)}$ of the $(m+1)$th order Gijswijt
@@ -1670,12 +1665,11 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
       have hge := glueConcat_length_mono hm hM.1 (show M ≤ t by omega)
       omega
   -- Count via finite tuples `Fin (u - 1) → Fin (m + 1)`.
-  let toFun (f : Fin (u - 1) → Fin (m + 1)) : ℕ → ℕ :=
-    fun i => if h : 1 ≤ i ∧ i < u then (f ⟨i - 1, by omega⟩).val else 0
+  let toFun := blockExponents u (b := m + 1)
   have htoFun_le (f : Fin (u - 1) → Fin (m + 1)) :
       ∀ i, 1 ≤ i → i < u → toFun f i ≤ m := by
     intro i hi1 hiu
-    simp only [toFun, hi1, hiu, and_self, ↓reduceDIte]
+    simp only [toFun, blockExponents, hi1, hiu, and_self, ↓reduceDIte]
     exact Nat.lt_succ_iff.mp (f ⟨i - 1, by omega⟩).isLt
   have htoFun_inj : Function.Injective (fun f => gijswijtBlockWord (m + 1) u (toFun f)) := by
     intro f g hfg
@@ -1684,49 +1678,12 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
       (fun i hi1 hiu => (htoFun_le g i hi1 hiu).trans (Nat.le_succ m)) hfg
     funext ⟨j, hj⟩
     have h := heq (j + 1) (by omega) (by omega)
-    simp only [toFun, show 1 ≤ j + 1 ∧ j + 1 < u by omega, Nat.add_sub_cancel] at h
+    simp only [toFun, blockExponents, show 1 ≤ j + 1 ∧ j + 1 < u by omega, Nat.add_sub_cancel] at h
     exact Fin.ext h
+  have hcount := glueConcat_count_le (N := N) hm hu (fun t ht => (hpp_iff t ht).mp)
   -- Upper bound on `N`: `N ≤ (m + 1)^(u - 1)`.
   have hN_le : N ≤ (m + 1) ^ (u - 1) := by
-    let S_t := (Finset.Icc 1 N)
-    have hcard_t : S_t.card = N := by simp [S_t]
-    have hmap : ∀ t ∈ S_t, ∃ f : Fin (u - 1) → Fin (m + 1),
-        gijswijtGlueConcat m t = gijswijtBlockWord (m + 1) u (toFun f) := by
-      intro t ht
-      rw [Finset.mem_Icc] at ht
-      obtain ⟨hpre, hlen⟩ := (hpp_iff t ht.1).mp ht.2
-      obtain ⟨a, ha, heq⟩ := (gijswijtGlueConcat_blockWord hm hu).1 t ht.1 hpre hlen
-      refine ⟨fun j => ⟨a (j.val + 1), Nat.lt_succ_of_le (ha (j.val + 1) (by omega) (by omega))⟩,
-        ?_⟩
-      rw [heq]
-      unfold gijswijtBlockWord
-      congr 1
-      apply List.map_congr_left
-      intro i hi
-      rw [List.mem_reverse, List.mem_range] at hi
-      simp [toFun, show 1 ≤ i + 1 ∧ i + 1 < u by omega]
-    let φ (t : ℕ) : Fin (u - 1) → Fin (m + 1) :=
-      if h : t ∈ S_t then (hmap t h).choose else fun _ => ⟨0, by omega⟩
-    have hφ_inj : Set.InjOn φ S_t := by
-      intro t₁ ht₁ t₂ ht₂ heq
-      have ht₁' : t₁ ∈ S_t := ht₁
-      have ht₂' : t₂ ∈ S_t := ht₂
-      have h1 : gijswijtGlueConcat m t₁ = gijswijtBlockWord (m + 1) u (toFun (φ t₁)) := by
-        simp only [φ, ht₁', ↓reduceDIte]; exact (hmap t₁ ht₁').choose_spec
-      have h2 : gijswijtGlueConcat m t₂ = gijswijtBlockWord (m + 1) u (toFun (φ t₂)) := by
-        simp only [φ, ht₂', ↓reduceDIte]; exact (hmap t₂ ht₂').choose_spec
-      have hlen : (gijswijtGlueConcat m t₁).length = (gijswijtGlueConcat m t₂).length := by
-        rw [h1, h2, heq]
-      have ht₁_mem := Finset.mem_Icc.mp ht₁'
-      have ht₂_mem := Finset.mem_Icc.mp ht₂'
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := glueConcat_length_strictMono hm ht₁_mem.1 hlt; omega
-      · have := glueConcat_length_strictMono hm ht₂_mem.1 hgt; omega
-    calc N = S_t.card := hcard_t.symm
-      _ = (S_t.image φ).card := (Finset.card_image_of_injOn hφ_inj).symm
-      _ ≤ Fintype.card (Fin (u - 1) → Fin (m + 1)) := Finset.card_le_univ _
-      _ = (m + 1) ^ (u - 1) := by simp
+    simpa using hcount Finset.univ (fun f _ => Finset.mem_univ f)
   -- Lower bound on `N`: `m * (m + 1)^(u - 2) ≤ N`.
   have hN_ge : m * (m + 1) ^ (u - 2) ≤ N := by
     let F := Finset.univ.filter (fun f : Fin (u - 1) → Fin (m + 1) => (f ⟨0, by omega⟩).val ≠ 0)
@@ -1758,7 +1715,7 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
       intro f hf
       have hf0 : (f ⟨0, by omega⟩).val ≠ 0 := (Finset.mem_filter.mp hf).2
       have ha1 : toFun f 1 ≠ 0 := by
-        simpa [toFun, show 1 ≤ 1 ∧ 1 < u by omega] using hf0
+        simpa [toFun, blockExponents, show 1 ≤ 1 ∧ 1 < u by omega] using hf0
       obtain ⟨t, ht1, hpre, hlen, heq⟩ :=
         (gijswijtGlueConcat_blockWord hm hu).2 (toFun f) (htoFun_le f) ha1
       exact ⟨t, Finset.mem_Icc.mpr ⟨ht1, (hpp_iff t ht1).mpr ⟨hpre, hlen⟩⟩, heq⟩
@@ -1793,7 +1750,7 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
         fun j => if j.val = m + 1 then ⟨1, by omega⟩ else ⟨0, by omega⟩
       have hf0_word : gijswijtBlockWord (m + 1) u (toFun f0) = gijswijtBlock (m + 1) (m + 2) := by
         rw [hum, show m + 3 = (m + 2) + 1 by omega, blockWord_succ (m + 1) (m + 2) (by omega)]
-        have htop : toFun f0 (m + 2) = 1 := by simp [toFun, f0, hum]
+        have htop : toFun f0 (m + 2) = 1 := by simp [toFun, blockExponents, f0, hum]
         have hrest : gijswijtBlockWord (m + 1) (m + 2) (toFun f0) = [] := by
           unfold gijswijtBlockWord
           suffices ∀ l : List ℕ, (∀ i ∈ l, i < m + 1) →
@@ -1807,7 +1764,7 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
             have hx := hl x (by simp)
             have h0 : toFun f0 (x + 1) = 0 := by
               have hcond : 1 ≤ x + 1 ∧ x + 1 < u := by omega
-              simp only [toFun, hcond, and_self, ↓reduceDIte,
+              simp only [toFun, blockExponents, hcond, and_self, ↓reduceDIte,
                 Nat.add_sub_cancel, f0, show x ≠ m + 1 by omega, ↓reduceIte]
             simp [h0, ih (fun y hy => hl y (by simp [hy]))]
         rw [htop, hrest, List.append_nil]; simp [copies]
@@ -1818,61 +1775,17 @@ public theorem gijswijtBlockLength_estimates {m u : ℕ} (hm : 1 ≤ m) (hu : 2 
         have hsuf : List.replicate (m + 1) (m + 2) <:+ gijswijtBlock (m + 1) (m + 2) := by
           rw [← show m + 2 - 1 = m + 1 by omega, ← hgc, ← hdrop]
           exact List.drop_suffix _ _
-        have hcp : copies (m + 1) [m + 2] = List.replicate (m + 1) (m + 2) := by
-          have : ∀ k, copies k [m + 2] = List.replicate k (m + 2) := fun k => by
-            induction k with
-            | zero => rfl
-            | succ j ihj => rw [copies_succ, ihj, List.replicate_succ]; rfl
-          exact this (m + 1)
-        exact le_curling_of_suffix (by omega) (by simp) (hcp.symm ▸ hsuf)
-      -- Repeat the counting map `φ` and note `f0 ∉ S_t.image φ`.
-      let S_t := Finset.Icc 1 N
-      have hmap : ∀ t ∈ S_t, ∃ f : Fin (u - 1) → Fin (m + 1),
-          gijswijtGlueConcat m t = gijswijtBlockWord (m + 1) u (toFun f) := by
-        intro t ht
-        rw [Finset.mem_Icc] at ht
-        obtain ⟨hpre, hlen⟩ := (hpp_iff t ht.1).mp ht.2
-        obtain ⟨a, ha, heq⟩ := (gijswijtGlueConcat_blockWord hm hu).1 t ht.1 hpre hlen
-        refine ⟨fun j => ⟨a (j.val + 1), Nat.lt_succ_of_le (ha (j.val + 1) (by omega) (by omega))⟩,
-          ?_⟩
-        rw [heq]
-        unfold gijswijtBlockWord
-        congr 1
-        apply List.map_congr_left
-        intro i hi
-        rw [List.mem_reverse, List.mem_range] at hi
-        simp [toFun, show 1 ≤ i + 1 ∧ i + 1 < u by omega]
-      let φ (t : ℕ) : Fin (u - 1) → Fin (m + 1) :=
-        if h : t ∈ S_t then (hmap t h).choose else fun _ => ⟨0, by omega⟩
-      have hφ_inj : Set.InjOn φ S_t := by
-        intro t₁ ht₁ t₂ ht₂ heq
-        have ht₁' : t₁ ∈ S_t := ht₁
-        have ht₂' : t₂ ∈ S_t := ht₂
-        have h1 : gijswijtGlueConcat m t₁ = gijswijtBlockWord (m + 1) u (toFun (φ t₁)) := by
-          simp only [φ, ht₁', ↓reduceDIte]; exact (hmap t₁ ht₁').choose_spec
-        have h2 : gijswijtGlueConcat m t₂ = gijswijtBlockWord (m + 1) u (toFun (φ t₂)) := by
-          simp only [φ, ht₂', ↓reduceDIte]; exact (hmap t₂ ht₂').choose_spec
-        have hlen : (gijswijtGlueConcat m t₁).length = (gijswijtGlueConcat m t₂).length := by
-          rw [h1, h2, heq]
-        have ht₁_mem := Finset.mem_Icc.mp ht₁'
-        have ht₂_mem := Finset.mem_Icc.mp ht₂'
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have := glueConcat_length_strictMono hm ht₁_mem.1 hlt; omega
-        · have := glueConcat_length_strictMono hm ht₂_mem.1 hgt; omega
-      have hf0_not : f0 ∉ S_t.image φ := by
-        intro hmem
-        obtain ⟨t, ht, hft⟩ := Finset.mem_image.mp hmem
-        have h1 : gijswijtGlueConcat m t = gijswijtBlockWord (m + 1) u (toFun f0) := by
-          rw [← hft]; simp only [φ, ht, ↓reduceDIte]; exact (hmap t ht).choose_spec
-        have hle := ((gijswijtGlueConcat_iff_prefix hm _).mpr ⟨t, (Finset.mem_Icc.mp ht).1, rfl⟩).2
-        rw [h1] at hle
-        omega
-      have hss : S_t.image φ ⊂ Finset.univ :=
-        Finset.ssubset_univ_iff.mpr (fun heq => hf0_not (heq ▸ Finset.mem_univ f0))
-      calc N = S_t.card := by simp [S_t]
-        _ = (S_t.image φ).card := (Finset.card_image_of_injOn hφ_inj).symm
-        _ < Fintype.card (Fin (u - 1) → Fin (m + 1)) := Finset.card_lt_card hss
+        have hle := curlingNumber_le_of_suffix hsuf
+        rwa [curlingNumber_replicate (by omega)] at hle
+      -- The tuple `f0` has too large a curling number to represent a glue prefix.
+      calc N ≤ (Finset.univ.erase f0).card := by
+            apply hcount
+            intro f hf
+            refine Finset.mem_erase.mpr ⟨?_, Finset.mem_univ f⟩
+            rintro rfl
+            exact (Nat.not_succ_le_self m) (hcurl_f0.trans hf)
+        _ < Fintype.card (Fin (u - 1) → Fin (m + 1)) :=
+          Finset.card_erase_lt_of_mem (Finset.mem_univ f0)
         _ = (m + 1) ^ (u - 1) := by simp
     exact hM.2.trans_lt (glueConcat_length_strictMono hm hM.1 (by omega))
 
@@ -1910,26 +1823,6 @@ public theorem gijswijtGlueConcat_length_estimates {m t : ℕ} (hm : 1 ≤ m) (h
 /-- For `q ≥ 2`, `T_{q + 2}^{(q)} = replicate (q + 2) (q + 1) ++ [q + 2]`. -/
 private theorem glueConcat_add_two {q : ℕ} (hq : 1 ≤ q) :
     gijswijtGlueConcat q (q + 2) = List.replicate (q + 2) (q + 1) ++ [q + 2] := by
-  have hrep_curl : ∀ r, 1 ≤ r → curlingNumber (List.replicate r (q + 1)) = r := by
-    intro r hr
-    apply le_antisymm
-    · unfold curlingNumber
-      refine sup_le (Finset.sup_le ?_) hr
-      intro x hx
-      simp only [Finset.mem_filter, Finset.mem_range] at hx
-      obtain ⟨_, l, _, hl1, hxl, _⟩ := hx
-      simp only [List.length_replicate] at hxl
-      have : x ≤ x * l := Nat.le_mul_of_pos_right x (by omega)
-      change x ≤ r
-      omega
-    · have hcp : copies r [q + 1] = List.replicate r (q + 1) := by
-        have : ∀ k, copies k [q + 1] = List.replicate k (q + 1) := fun k => by
-          induction k with
-          | zero => rfl
-          | succ j ihj => rw [copies_succ, ihj, List.replicate_succ]; rfl
-        exact this r
-      exact le_curling_of_suffix (by omega) (by simp : ([q + 1] : List ℕ) ≠ [])
-        ⟨[], by simp [hcp]⟩
   have hpref_rep : ∀ r ≤ q + 2, gijswijtPrefix (q + 1) r = List.replicate r (q + 1) := by
     intro r hr
     induction r with
@@ -1939,10 +1832,10 @@ private theorem glueConcat_add_two {q : ℕ} (hq : 1 ≤ q) :
       congr 1
       by_cases hr0 : r = 0
       · subst hr0; simp [curlingNumber_nil]
-      · rw [hrep_curl r (by omega), max_eq_left (by omega)]
+      · rw [curlingNumber_replicate (by omega), max_eq_left (by omega)]
   have hpref_end : gijswijtPrefix (q + 1) (q + 3) =
       List.replicate (q + 2) (q + 1) ++ [q + 2] := by
-    rw [gijswijtPrefix, hpref_rep (q + 2) le_rfl, hrep_curl (q + 2) (by omega),
+    rw [gijswijtPrefix, hpref_rep (q + 2) le_rfl, curlingNumber_replicate (by omega),
       max_eq_right (by omega)]
   have hcurl_end : curlingNumber (List.replicate (q + 2) (q + 1) ++ [q + 2]) ≤ q := by
     by_contra! hgt
@@ -2001,7 +1894,7 @@ private theorem glueConcat_add_two {q : ℕ} (hq : 1 ≤ q) :
     rw [← ht_eq, List.length_append, List.length_replicate, List.length_cons,
       List.length_nil] at hlen2
     have hlen_le : (gijswijtGlueConcat q (q + 2)).length ≤ q + 2 := by omega
-    rw [hpref_q2, hpref_rep _ hlen_le, hrep_curl _ (by omega)] at hcurl_q2
+    rw [hpref_q2, hpref_rep _ hlen_le, curlingNumber_replicate (by omega)] at hcurl_q2
     omega
   have hteq : t = q + 2 := by omega
   rw [hteq] at ht_eq
@@ -2743,50 +2636,18 @@ private theorem firstOccurrence_one_four_lt : gijswijtFirstOccurrence 1 4 < 256 
     have hT_eq : gijswijtGlueConcat 1 (gijswijtBlockIndex 1 4) = gijswijtBlock 2 4 := by
       have h := gijswijtGlueConcat_blockIndex (m := 1) (n := 4) (by omega) (by omega)
       rwa [blockIndex_add_two (m := 1) (by omega)] at h
-    let toFun (f : Fin 3 → Fin 2) : ℕ → ℕ :=
-      fun i => if h : 1 ≤ i ∧ i < 4 then (f ⟨i - 1, by omega⟩).val else 0
-    have htoFun_le (f : Fin 3 → Fin 2) : ∀ i, 1 ≤ i → i < 4 → toFun f i ≤ 1 := by
-      intro i hi1 hiu
-      simp only [toFun, hi1, hiu, and_self, ↓reduceDIte]
-      exact Nat.lt_succ_iff.mp (f ⟨i - 1, by omega⟩).isLt
-    let S_t := Finset.Icc 1 N
-    have hmap : ∀ t ∈ S_t, ∃ f : Fin 3 → Fin 2,
-        gijswijtGlueConcat 1 t = gijswijtBlockWord 2 4 (toFun f) := by
-      intro t ht
-      have ht' := Finset.mem_Icc.mp ht
+    let toFun := blockExponents 4 (b := 2)
+    have hproper (t : ℕ) (ht : 1 ≤ t) (htN : t ≤ N) :
+        gijswijtGlueConcat 1 t <+: gijswijtBlock 2 4 ∧
+        (gijswijtGlueConcat 1 t).length < (gijswijtBlock 2 4).length := by
       have hlt : (gijswijtGlueConcat 1 t).length < (gijswijtBlock 2 4).length := by
         rw [← hT_eq]
-        exact glueConcat_length_strictMono (by omega) ht'.1 (by omega)
-      have hpre : gijswijtGlueConcat 1 t <+: gijswijtBlock 2 4 := by
-        obtain ⟨_, _, _, hpref⟩ := block_and_glue (q := 1) (by omega) ht'.1
-        rw [hpref]
-        exact prefix_mono 2 (by simpa [gijswijtBlock, prefix_length] using hlt.le)
-      obtain ⟨a, ha, heq⟩ := (gijswijtGlueConcat_blockWord (m := 1) (u := 4)
-        (by omega) (by omega)).1 t ht'.1 hpre hlt
-      refine ⟨fun j => ⟨a (j.val + 1), Nat.lt_succ_of_le (ha (j.val + 1) (by omega) (by omega))⟩,
-        ?_⟩
-      rw [heq]
-      unfold gijswijtBlockWord
-      congr 1
-    let φ (t : ℕ) : Fin 3 → Fin 2 :=
-      if h : t ∈ S_t then (hmap t h).choose else fun _ => ⟨0, by omega⟩
-    have hφ_inj : Set.InjOn φ S_t := by
-      intro t₁ ht₁ t₂ ht₂ heq
-      have ht₁' : t₁ ∈ S_t := ht₁
-      have ht₂' : t₂ ∈ S_t := ht₂
-      have h1 : gijswijtGlueConcat 1 t₁ = gijswijtBlockWord 2 4 (toFun (φ t₁)) := by
-        simp only [φ, ht₁', ↓reduceDIte]; exact (hmap t₁ ht₁').choose_spec
-      have h2 : gijswijtGlueConcat 1 t₂ = gijswijtBlockWord 2 4 (toFun (φ t₂)) := by
-        simp only [φ, ht₂', ↓reduceDIte]; exact (hmap t₂ ht₂').choose_spec
-      have hlen : (gijswijtGlueConcat 1 t₁).length = (gijswijtGlueConcat 1 t₂).length := by
-        rw [h1, h2, heq]
-      have ht₁_mem := Finset.mem_Icc.mp ht₁'
-      have ht₂_mem := Finset.mem_Icc.mp ht₂'
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := glueConcat_length_strictMono (by omega : 1 ≤ 1) ht₁_mem.1 hlt; omega
-      · have := glueConcat_length_strictMono (by omega : 1 ≤ 1) ht₂_mem.1 hgt; omega
-    -- Two distinct elements `f0 = (0, 0, 1)` and `f1 = (0, 1, 1)` are not in `S_t.image φ`.
+        exact glueConcat_length_strictMono (by omega) ht (by omega)
+      refine ⟨?_, hlt⟩
+      obtain ⟨_, _, _, hpref⟩ := block_and_glue (q := 1) (by omega) ht
+      rw [hpref]
+      exact prefix_mono 2 (by simpa [gijswijtBlock, prefix_length] using hlt.le)
+    -- Exclude two distinct tuples whose block words have curling number at least two.
     let f0 : Fin 3 → Fin 2 := ![0, 0, 1]
     let f1 : Fin 3 → Fin 2 := ![0, 1, 1]
     have hf01 : f0 ≠ f1 := by
@@ -2795,46 +2656,27 @@ private theorem firstOccurrence_one_four_lt : gijswijtFirstOccurrence 1 4 < 256 
       rw [show (4 : ℕ) = 3 + 1 by rfl, blockWord_succ 2 3 (by omega),
         show (3 : ℕ) = 2 + 1 by rfl, blockWord_succ 2 2 (by omega),
         show (2 : ℕ) = 1 + 1 by rfl, blockWord_succ 2 1 (by omega), gijswijtBlockWord_one]
-      simp [toFun, f0, copies]
+      simp [toFun, blockExponents, f0, copies]
     have hf1_word : gijswijtBlockWord 2 4 (toFun f1) =
         gijswijtBlock 2 3 ++ gijswijtBlock 2 2 := by
       rw [show (4 : ℕ) = 3 + 1 by rfl, blockWord_succ 2 3 (by omega),
         show (3 : ℕ) = 2 + 1 by rfl, blockWord_succ 2 2 (by omega),
         show (2 : ℕ) = 1 + 1 by rfl, blockWord_succ 2 1 (by omega), gijswijtBlockWord_one]
-      simp [toFun, f1, copies]
-    have hf0_not : f0 ∉ S_t.image φ := by
-      intro hmem
-      obtain ⟨t, ht, hft⟩ := Finset.mem_image.mp hmem
-      have h1 : gijswijtGlueConcat 1 t = gijswijtBlock 2 3 := by
-        rw [← hf0_word, ← hft]; simp only [φ, ht, ↓reduceDIte]; exact (hmap t ht).choose_spec
-      have hle := ((gijswijtGlueConcat_iff_prefix (by omega : 1 ≤ 1) _).mpr
-        ⟨t, (Finset.mem_Icc.mp ht).1, rfl⟩).2
-      rw [h1] at hle
-      have h2 : 2 ≤ curlingNumber (gijswijtBlock 2 3) := by
-        have hsuf : copies 2 [3] <:+ gijswijtBlock 2 3 := by
-          rw [hB3_eq, hB2_eq]; refine ⟨[2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], rfl⟩
-        exact le_curling_of_suffix (by omega) (by simp) hsuf
-      omega
-    have hf1_not : f1 ∉ S_t.image φ := by
-      intro hmem
-      obtain ⟨t, ht, hft⟩ := Finset.mem_image.mp hmem
-      have h1 : gijswijtGlueConcat 1 t = gijswijtBlock 2 3 ++ gijswijtBlock 2 2 := by
-        rw [← hf1_word, ← hft]; simp only [φ, ht, ↓reduceDIte]; exact (hmap t ht).choose_spec
-      have hle := ((gijswijtGlueConcat_iff_prefix (by omega : 1 ≤ 1) _).mpr
-        ⟨t, (Finset.mem_Icc.mp ht).1, rfl⟩).2
-      rw [h1] at hle
-      omega
-    have hsub : S_t.image φ ⊆ (Finset.univ : Finset (Fin 3 → Fin 2)) \ {f0, f1} := by
-      intro f hf
-      rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
-      refine ⟨Finset.mem_univ f, ?_⟩
-      rintro (rfl | rfl)
-      · exact hf0_not hf
-      · exact hf1_not hf
+      simp [toFun, blockExponents, f1, copies]
+    have hcurl_3 : 2 ≤ curlingNumber (gijswijtBlock 2 3) := by
+      have hsuf : copies 2 [3] <:+ gijswijtBlock 2 3 := by
+        rw [hB3_eq, hB2_eq]; refine ⟨[2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2], rfl⟩
+      exact le_curling_of_suffix (by omega) (by simp) hsuf
     have hcard : N ≤ 6 := by
-      calc N = S_t.card := by simp [S_t]
-        _ = (S_t.image φ).card := (Finset.card_image_of_injOn hφ_inj).symm
-        _ ≤ ((Finset.univ : Finset (Fin 3 → Fin 2)) \ {f0, f1}).card := Finset.card_le_card hsub
+      calc N ≤ ((Finset.univ : Finset (Fin 3 → Fin 2)) \ {f0, f1}).card := by
+            apply glueConcat_count_le (m := 1) (u := 4) le_rfl (by decide) hproper
+            intro f hf
+            change curlingNumber (gijswijtBlockWord 2 4 (toFun f)) ≤ 1 at hf
+            rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+            refine ⟨Finset.mem_univ f, ?_⟩
+            rintro (rfl | rfl)
+            · rw [hf0_word] at hf; omega
+            · rw [hf1_word] at hf; omega
         _ = 8 - 2 := by
           rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_pair hf01]; simp
         _ = 6 := by norm_num
