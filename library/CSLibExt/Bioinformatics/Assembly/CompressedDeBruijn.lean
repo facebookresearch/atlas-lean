@@ -157,63 +157,24 @@ private theorem exists_isMaxChain_getLast
     (hV : ∀ {a b : β}, M a b → a ∈ V) {u : β} (hu : u ∈ V) (hend : ∀ w, ¬M u w) :
     ∃ P, IsMaxChain M P ∧ (∀ x ∈ P, x ∈ V) ∧ P.getLast? = some u := by
   classical
-  have step : ∀ n : ℕ, (∃ P, IsMaxChain M P ∧ (∀ x ∈ P, x ∈ V) ∧ P.getLast? = some u) ∨
-      ∃ c : List β, c.length = n + 1 ∧ c.Nodup ∧ c.IsChain M ∧ (∀ x ∈ c, x ∈ V) ∧
-        c.getLast? = some u := by
-    intro n
-    induction n with
-    | zero =>
-      exact Or.inr ⟨[u], rfl, List.nodup_singleton u, List.isChain_singleton u,
-        by simpa using hu, rfl⟩
-    | succ n ih =>
-      rcases ih with h | ⟨c, hlen, hnd, hc, hV', hlast⟩
-      · exact Or.inl h
-      · obtain ⟨h, c', rfl⟩ := List.exists_cons_of_ne_nil (List.ne_nil_of_length_eq_add_one hlen)
-        by_cases hp : ∃ p, M p h
-        · obtain ⟨p, hph⟩ := hp
-          refine Or.inr ⟨p :: h :: c', by simp [hlen], ?_, List.IsChain.cons_cons hph hc, ?_,
-            by simpa using hlast⟩
-          · refine List.nodup_cons.mpr ⟨fun hmem => ?_, hnd⟩
-            obtain ⟨s, t, hst⟩ := List.append_of_mem hmem
-            cases t with
-            | nil =>
-              have hl : (h :: c').getLast? = some p := by rw [hst]; simp
-              rw [hlast, Option.some.injEq] at hl
-              subst hl
-              exact hend h hph
-            | cons q t =>
-              rw [hst] at hc
-              have hpq : M p q := (List.isChain_append_cons_cons.mp hc).2.1
-              obtain rfl := hdet hpq hph
-              cases s with
-              | nil =>
-                simp only [List.nil_append, List.cons.injEq] at hst
-                obtain ⟨rfl, rfl⟩ := hst
-                simp at hnd
-              | cons s₀ s =>
-                simp only [List.cons_append, List.cons.injEq] at hst
-                obtain ⟨rfl, rfl⟩ := hst
-                simp [List.nodup_cons, List.mem_append] at hnd
-          · intro x hx
-            rcases List.mem_cons.mp hx with rfl | hx
-            · exact hV hph
-            · exact hV' x hx
-        · refine Or.inl ⟨h :: c', ⟨List.cons_ne_nil _ _, hc, ?_, ?_⟩, hV', hlast⟩
-          · intro x hx u' hu'
-            simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hx
-            subst hx
-            exact hp ⟨u', hu'⟩
-          · intro x hx w hw
-            rw [hlast, Option.mem_def, Option.some.injEq] at hx
-            subst hx
-            exact hend w hw
-  rcases step V.card with h | ⟨c, hlen, hnd, -, hV', -⟩
-  · exact h
-  · exfalso
-    have h1 : c.toFinset.card = c.length := List.toFinset_card_of_nodup hnd
-    have h2 : c.toFinset.card ≤ V.card :=
-      Finset.card_le_card fun x hx => hV' x (List.mem_toFinset.mp hx)
-    omega
+  induction V using Finset.strongInduction generalizing M u with
+  | H V ih =>
+    by_cases hp : ∃ p, M p u
+    · obtain ⟨p, hpu⟩ := hp
+      have hmem : ∀ {a b}, M a b → a ∈ V.erase u := fun h =>
+        Finset.mem_erase.mpr ⟨fun e => hend _ (e ▸ h), hV h⟩
+      -- Without `u` and the steps into it, a maximal chain ends at `p`; append `u` to it.
+      obtain ⟨P, ⟨hP, hc, hh, -⟩, hPV, hl⟩ := ih _ (Finset.erase_ssubset hu)
+        (M := fun a b => M a b ∧ b ≠ u) (fun h₁ h₂ => hdet h₁.1 h₂.1) (fun h => hmem h.1)
+        (hmem hpu) fun w h => h.2 (hdet h.1 hpu)
+      refine ⟨P ++ [u], ⟨by simp, ?_, ?_, by simpa using hend⟩, ?_, by simp⟩
+      · refine List.isChain_append.mpr ⟨hc.imp fun _ _ h => h.1, .singleton u, ?_⟩
+        simpa [hl] using hpu
+      · intro x hx w hw
+        rw [List.head?_append_of_ne_nil _ hP] at hx
+        exact hh x hx w ⟨hw, Finset.ne_of_mem_erase (hPV x (List.mem_of_mem_head? hx))⟩
+      · simpa [hu, or_imp, forall_and] using fun x hx => Finset.mem_of_mem_erase (hPV x hx)
+    · exact ⟨[u], ⟨by simp, .singleton u, by simpa using hp, by simpa using hend⟩, by simpa, rfl⟩
 
 end Chains
 
@@ -280,12 +241,7 @@ Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn 
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph". -/
 theorem mem_preds {k : ℕ} {S u v : List α} : u ∈ preds k S v ↔ Adj k S u v := by
-  simp only [preds, Adj, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨a, b⟩, ⟨h, rfl⟩, rfl⟩
-    exact h
-  · intro h
-    exact ⟨(u, v), ⟨h, rfl⟩, rfl⟩
+  simp [preds, Adj]
 
 /-- **Membership in the successors.** For an order `k`, a finite string `S` over an alphabet with
 decidable equality and words `u` and `v`, `v` is a successor of `u` exactly when `(u, v)` is an
@@ -295,12 +251,7 @@ Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn 
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph". -/
 theorem mem_succs {k : ℕ} {S u v : List α} : v ∈ succs k S u ↔ Adj k S u v := by
-  simp only [succs, Adj, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro ⟨⟨a, b⟩, ⟨h, rfl⟩, rfl⟩
-    exact h
-  · intro h
-    exact ⟨(u, v), ⟨h, rfl⟩, rfl⟩
+  simp [succs, Adj]
 
 /-- **Membership in the nodes.** For an order `k`, a finite string `S` over an alphabet with
 decidable equality and a word `x`, `x` is a node of the de Bruijn graph of order `k` of `S` exactly
@@ -407,6 +358,16 @@ private theorem none_mem_rightChars_iff {S u : List α} : none ∈ rightChars S 
     · simp only [rightChar, List.getElem?_eq_none_iff]
       omega
 
+-- If an injective `f` maps the characters in `C` onto `s` and `C` lacks the virtual character, then
+-- `s` and `C` have the same size.
+omit [DecidableEq α] in
+private theorem card_eq_of_mem_iff {s : Finset (List α)} {C : Finset (Option α)}
+    {f : α → List α} (hf : Function.Injective f) (hnone : none ∉ C)
+    (h : ∀ x, x ∈ s ↔ ∃ c, some c ∈ C ∧ x = f c) : s.card = C.card := by
+  classical
+  rw [show s = C.eraseNone.image f by ext; simp [h, eq_comm], Finset.card_image_of_injective _ hf,
+    Finset.card_eraseNone_of_notMem hnone]
+
 /-- **Predecessors and left characters.** For an order `k ≥ 1`, a finite string `S` over an
 alphabet with decidable equality and a word `v` of length `k` that is not a prefix of `S` (so it
 is not the first `k`-mer of `S`), the number of distinct predecessors of `v` in the de Bruijn graph
@@ -418,24 +379,10 @@ counting step behind Lemma 1. -/
 theorem card_preds_eq {k : ℕ} {S v : List α} (hk : 1 ≤ k) (hv : v.length = k)
     (hstart : ¬v <+: S) : (preds k S v).card = (leftChars S v).card := by
   have hne : v ≠ [] := by rintro rfl; simp at hv; omega
-  have hnone : none ∉ leftChars S v := fun h => hstart (none_mem_leftChars_iff.mp h)
-  have heq : preds k S v = (leftChars S v).image fun o => o.toList ++ v.dropLast := by
-    ext u
-    rw [mem_preds, adj_iff_cons hv, Finset.mem_image]
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨some c, some_mem_leftChars.mpr hc, by simp [List.dropLast_cons_of_ne_nil hne]⟩
-    · rintro ⟨_ | c, ho, rfl⟩
-      · exact absurd ho hnone
-      · exact ⟨c, some_mem_leftChars.mp ho, by simp [List.dropLast_cons_of_ne_nil hne]⟩
-  rw [heq]
-  refine Finset.card_image_of_injOn fun o₁ h₁ o₂ h₂ h => ?_
-  rcases o₁ with _ | c₁
-  · exact absurd h₁ hnone
-  rcases o₂ with _ | c₂
-  · exact absurd h₂ hnone
-  have hc : c₁ = c₂ := by simpa using h
-  rw [hc]
+  refine card_eq_of_mem_iff (f := fun c => (c :: v).dropLast) (fun a b h => ?_)
+    (mt none_mem_leftChars_iff.mp hstart) fun u => ?_
+  · simpa [List.dropLast_cons_of_ne_nil hne] using h
+  · simp only [mem_preds, adj_iff_cons hv, some_mem_leftChars]
 
 /-- **Successors and right characters.** For an order `k ≥ 1`, a finite string `S` over an
 alphabet with decidable equality and a word `u` of length `k` that is not a suffix of `S` (so it is
@@ -448,24 +395,10 @@ counting step behind Lemma 1. -/
 theorem card_succs_eq {k : ℕ} {S u : List α} (hk : 1 ≤ k) (hu : u.length = k)
     (hstop : ¬u <:+ S) : (succs k S u).card = (rightChars S u).card := by
   have hne : u ≠ [] := by rintro rfl; simp at hu; omega
-  have hnone : none ∉ rightChars S u := fun h => hstop (none_mem_rightChars_iff.mp h)
-  have heq : succs k S u = (rightChars S u).image fun o => u.tail ++ o.toList := by
-    ext v
-    rw [mem_succs, adj_iff_concat hu, Finset.mem_image]
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      exact ⟨some c, some_mem_rightChars.mpr hc, by simp [List.tail_append_of_ne_nil hne]⟩
-    · rintro ⟨_ | c, ho, rfl⟩
-      · exact absurd ho hnone
-      · exact ⟨c, some_mem_rightChars.mp ho, by simp [List.tail_append_of_ne_nil hne]⟩
-  rw [heq]
-  refine Finset.card_image_of_injOn fun o₁ h₁ o₂ h₂ h => ?_
-  rcases o₁ with _ | c₁
-  · exact absurd h₁ hnone
-  rcases o₂ with _ | c₂
-  · exact absurd h₂ hnone
-  have hc : c₁ = c₂ := by simpa using h
-  rw [hc]
+  refine card_eq_of_mem_iff (f := fun c => (u ++ [c]).tail) (fun a b h => ?_)
+    (mt none_mem_rightChars_iff.mp hstop) fun v => ?_
+  · simpa [List.tail_append_of_ne_nil hne] using h
+  · simp only [mem_succs, adj_iff_concat hu, some_mem_rightChars]
 
 /-- **Lemma 1 for `k`-mers: two predecessors.** For an order `k ≥ 1`, a finite string `S` over an
 alphabet with decidable equality and a word `v` of length `k` that is not a prefix of `S`, the node
@@ -559,18 +492,6 @@ theorem two_le_card_succs_iff_of_hasEndSentinel {k : ℕ} {S u : List α} (hk : 
   · exact two_le_card_succs_iff hk hu h
 
 end Graph
-
--- A word of length `k` starts `x` exactly when `x` has at least `k` letters and its first `k`
--- letters are that word.
-private theorem prefix_iff_take_eq' {τ : Type*} {u x : List τ} {k : ℕ} (hu : u.length = k) :
-    u <+: x ↔ k ≤ x.length ∧ x.take k = u := by
-  subst hu
-  constructor
-  · intro h
-    exact ⟨h.length_le, (List.prefix_iff_eq_take.mp h).symm⟩
-  · rintro ⟨-, h⟩
-    rw [← h]
-    exact List.take_prefix _ _
 
 /-! ### The compressed de Bruijn graph -/
 
@@ -772,6 +693,30 @@ theorem drop_label {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (List α)}
 
 /-! ### Lemma 1 for the compressed de Bruijn graph -/
 
+-- The common core of both halves of Lemma 1, where `e Q` is the first or the last `k`-mer of `Q`.
+-- Let `e` determine a compressed node and `C Q` say that `e Q` is in `N`. If each element of an `N`
+-- with at least two elements is `e Q` for some node `Q`, then two distinct nodes satisfy `C`
+-- exactly when `N` has at least two elements.
+private theorem exists_two_iff {k : ℕ} {S : List α} {N : Finset (List α)}
+    {e : List (List α) → Option (List α)} {C : List (List α) → Prop}
+    (hC : ∀ Q, C Q ↔ ∃ y ∈ e Q, y ∈ N)
+    (hinj : ∀ {P Q}, IsCompressedNode k S P → IsCompressedNode k S Q → e P = e Q → P = Q)
+    (hex : 2 ≤ N.card → ∀ y ∈ N, ∃ Q, IsCompressedNode k S Q ∧ e Q = some y) :
+    (∃ Q₁ Q₂, IsCompressedNode k S Q₁ ∧ IsCompressedNode k S Q₂ ∧ Q₁ ≠ Q₂ ∧ C Q₁ ∧ C Q₂) ↔
+      2 ≤ N.card := by
+  simp only [hC]
+  constructor
+  · rintro ⟨Q₁, Q₂, h₁, h₂, hne, ⟨y₁, hy₁, hN₁⟩, ⟨y₂, hy₂, hN₂⟩⟩
+    refine Finset.one_lt_card.mpr ⟨y₁, hN₁, y₂, hN₂, ?_⟩
+    rintro rfl
+    exact hne (hinj h₁ h₂ (hy₁.trans hy₂.symm))
+  · intro h2
+    obtain ⟨y₁, hy₁, y₂, hy₂, hy⟩ := Finset.one_lt_card.mp h2
+    obtain ⟨Q₁, h₁, hl₁⟩ := hex h2 y₁ hy₁
+    obtain ⟨Q₂, h₂, hl₂⟩ := hex h2 y₂ hy₂
+    exact ⟨Q₁, Q₂, h₁, h₂, fun h => hy (Option.some.inj (hl₁.symm.trans (h ▸ hl₂))),
+      ⟨y₁, hl₁, hy₁⟩, y₂, hl₂, hy₂⟩
+
 /-- **Lemma 1: two predecessors.** For an order `k ≥ 1`, a finite string `S` over an alphabet with
 decidable equality and a node `P` of the compressed de Bruijn graph of order `k` of `S` other than
 the start node (`P` does not contain the first `k` letters of `S`), `P` has at least two distinct
@@ -786,41 +731,16 @@ theorem exists_two_preds_iff {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (L
         CompressedAdj k S Q₁ P ∧ CompressedAdj k S Q₂ P) ↔
       IsLeftMaximal S ((spell P).take k) := by
   rw [take_label hP]
-  set x := P.head hP.1 with hx_def
-  have hxP : x ∈ P := List.head_mem hP.1
-  have hxlen := (mem_nodes.mp (hP.2.1 x hxP)).1
-  have hxs : ¬x <+: S := by
-    intro h
-    obtain ⟨-, h⟩ := (prefix_iff_take_eq' hxlen).mp h
-    exact hstart (h ▸ hxP)
-  have hPh : P.head? = some x := List.head?_eq_some_head hP.1
-  rw [← two_le_card_preds_iff hk hxlen hxs]
-  constructor
-  · rintro ⟨Q₁, Q₂, h₁, h₂, hne, ⟨y₁, hy₁, x₁, hx₁, ha₁⟩, ⟨y₂, hy₂, x₂, hx₂, ha₂⟩⟩
-    rw [hPh, Option.mem_def, Option.some.injEq] at hx₁ hx₂
-    subst hx₁ hx₂
-    have hy : y₁ ≠ y₂ := by
-      rintro rfl
-      exact hne (h₁.eq_of_getLast h₂ (by rw [Option.mem_def.mp hy₁, Option.mem_def.mp hy₂]))
-    exact Finset.one_lt_card.mpr ⟨y₁, mem_preds.mpr ha₁, y₂, mem_preds.mpr ha₂, hy⟩
-  · intro h2
-    obtain ⟨y₁, hy₁, y₂, hy₂, hy⟩ := Finset.one_lt_card.mp h2
-    have hend : ∀ y ∈ preds k S x, ∀ w, ¬Merges k S y w := by
-      intro y hy w hw
-      have hxw : x = w := by
-        have := hw.2 ▸ mem_succs.mpr (mem_preds.mp hy)
-        exact Finset.mem_singleton.mp this
-      subst hxw
-      rw [hw.1, Finset.card_singleton] at h2
-      omega
-    obtain ⟨Q₁, h₁, hl₁⟩ := exists_isCompressedNode_getLast
-      (mem_nodes_of_adj (mem_preds.mp hy₁)).1 (hend y₁ hy₁)
-    obtain ⟨Q₂, h₂, hl₂⟩ := exists_isCompressedNode_getLast
-      (mem_nodes_of_adj (mem_preds.mp hy₂)).1 (hend y₂ hy₂)
-    refine ⟨Q₁, Q₂, h₁, h₂, fun e => hy ?_, ⟨y₁, hl₁, x, hPh, mem_preds.mp hy₁⟩,
-      ⟨y₂, hl₂, x, hPh, mem_preds.mp hy₂⟩⟩
-    rw [e, hl₂, Option.some.injEq] at hl₁
-    exact hl₁.symm
+  have hxP := List.head_mem hP.1
+  have hxlen := (mem_nodes.mp (hP.2.1 _ hxP)).1
+  rw [← two_le_card_preds_iff hk hxlen fun h => hstart
+    (by rwa [List.prefix_iff_eq_take.mp h, hxlen] at hxP)]
+  refine exists_two_iff (e := List.getLast?)
+    (fun Q => by simp [CompressedAdj, List.head?_eq_some_head hP.1, mem_preds])
+    IsCompressedNode.eq_of_getLast fun h2 y hy => ?_
+  refine exists_isCompressedNode_getLast (mem_nodes_of_adj (mem_preds.mp hy)).1 fun w hw => ?_
+  obtain rfl := Finset.mem_singleton.mp (hw.2 ▸ mem_succs.mpr (mem_preds.mp hy))
+  simp [hw.1] at h2
 
 -- The successor half, for a last `k`-mer that is not a suffix of `S`.
 private theorem exists_two_succs_iff_aux {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (List α)}
@@ -828,37 +748,14 @@ private theorem exists_two_succs_iff_aux {k : ℕ} {S : List α} (hk : 1 ≤ k) 
     (∃ Q₁ Q₂, IsCompressedNode k S Q₁ ∧ IsCompressedNode k S Q₂ ∧ Q₁ ≠ Q₂ ∧
         CompressedAdj k S P Q₁ ∧ CompressedAdj k S P Q₂) ↔
       IsRightMaximal S (P.getLast hP.1) := by
-  set y := P.getLast hP.1 with hy_def
-  have hyP : y ∈ P := List.getLast_mem hP.1
-  have hylen := (mem_nodes.mp (hP.2.1 y hyP)).1
-  have hPl : P.getLast? = some y := List.getLast?_eq_some_getLast hP.1
+  have hylen := (mem_nodes.mp (hP.2.1 _ (List.getLast_mem hP.1))).1
   rw [← two_le_card_succs_iff hk hylen hys]
-  constructor
-  · rintro ⟨Q₁, Q₂, h₁, h₂, hne, ⟨y₁, hy₁, x₁, hx₁, ha₁⟩, ⟨y₂, hy₂, x₂, hx₂, ha₂⟩⟩
-    rw [hPl, Option.mem_def, Option.some.injEq] at hy₁ hy₂
-    subst hy₁ hy₂
-    have hx : x₁ ≠ x₂ := by
-      rintro rfl
-      exact hne (h₁.eq_of_head h₂ (by rw [Option.mem_def.mp hx₁, Option.mem_def.mp hx₂]))
-    exact Finset.one_lt_card.mpr ⟨x₁, mem_succs.mpr ha₁, x₂, mem_succs.mpr ha₂, hx⟩
-  · intro h2
-    obtain ⟨x₁, hx₁, x₂, hx₂, hx⟩ := Finset.one_lt_card.mp h2
-    have hstart : ∀ x ∈ succs k S y, ∀ w, ¬Merges k S w x := by
-      intro x hx w hw
-      have hyw : y = w := by
-        have := hw.1 ▸ mem_preds.mpr (mem_succs.mp hx)
-        exact Finset.mem_singleton.mp this
-      subst hyw
-      rw [hw.2, Finset.card_singleton] at h2
-      omega
-    obtain ⟨Q₁, h₁, hl₁⟩ := exists_isCompressedNode_head
-      (mem_nodes_of_adj (mem_succs.mp hx₁)).2 (hstart x₁ hx₁)
-    obtain ⟨Q₂, h₂, hl₂⟩ := exists_isCompressedNode_head
-      (mem_nodes_of_adj (mem_succs.mp hx₂)).2 (hstart x₂ hx₂)
-    refine ⟨Q₁, Q₂, h₁, h₂, fun e => hx ?_, ⟨y, hPl, x₁, hl₁, mem_succs.mp hx₁⟩,
-      ⟨y, hPl, x₂, hl₂, mem_succs.mp hx₂⟩⟩
-    rw [e, hl₂, Option.some.injEq] at hl₁
-    exact hl₁.symm
+  refine exists_two_iff (e := List.head?)
+    (fun Q => by simp [CompressedAdj, List.getLast?_eq_some_getLast hP.1, mem_succs])
+    IsCompressedNode.eq_of_head fun h2 x hx => ?_
+  refine exists_isCompressedNode_head (mem_nodes_of_adj (mem_succs.mp hx)).2 fun w hw => ?_
+  obtain rfl := Finset.mem_singleton.mp (hw.1 ▸ mem_preds.mpr (mem_succs.mp hx))
+  simp [hw.2] at h2
 
 /-- **Lemma 1: two successors.** For an order `k ≥ 1`, a finite string `S` over an alphabet with
 decidable equality and a node `P` of the compressed de Bruijn graph of order `k` of `S` other than
