@@ -656,19 +656,52 @@ private theorem display_of_permits (v : Fin M.vertexCount ≃ Fin N.vertexCount)
   · exact ⟨ht, hc, U, V, hU, (cont hU).mp hC, rest⟩
   · exact ⟨ht, hc, U, V, hU, (cont hU).mpr hC, rest⟩
 
-private theorem display_of_iso (i : Iso N M) : Indistinguishable N M := by
-  apply display_of_permits i.vertex.symm
-  · exact i.vertex.symm_apply_eq.mpr i.root.symm
-  · exact fun x => i.vertex.symm_apply_eq.mpr (i.leaf x).symm
-  intro a b l
+private def symmIso {A B : WeightedDAG X} (i : Iso A B) : Iso B A where
+  vertex := i.vertex.symm
+  edge := i.edge.symm
+  root := i.vertex.symm_apply_eq.mpr i.root.symm
+  leaf x := i.vertex.symm_apply_eq.mpr (i.leaf x).symm
+  source e := i.vertex.symm_apply_eq.mpr (by simp [i.source])
+  target e := i.vertex.symm_apply_eq.mpr (by simp [i.target])
+  lengths e := by simp [i.lengths]
+
+private theorem permits_iso (i : Iso N M) {a b l} (h : permits N a b l) :
+    permits M (i.vertex a) (i.vertex b) l := by
+  obtain ⟨e, rfl, rfl, h⟩ := h
+  exact ⟨i.edge e, i.source e, i.target e, i.lengths e ▸ h⟩
+
+private theorem display_of_iso (i : Iso N M) : Indistinguishable N M :=
+  display_of_permits (symmIso i).vertex (symmIso i).root (symmIso i).leaf fun _ _ _ =>
+    ⟨permits_iso (symmIso i), fun h => by simpa [symmIso] using permits_iso i h⟩
+
+-- If neither network has parallel edges, a vertex bijection that preserves the root and the
+-- leaf labels and matches all permitted lengths in both directions extends to an isomorphism.
+private theorem iso_of_permits (hN : NoParallel N) (hM : NoParallel M)
+    (v : Fin N.vertexCount ≃ Fin M.vertexCount) (hr : v N.root = M.root)
+    (hl : ∀ x, v (N.leaf x) = M.leaf x)
+    (hp : ∀ a b l, permits N a b l ↔ permits M (v a) (v b) l) : Nonempty (Iso N M) := by
+  choose edge src tgt _ using fun e =>
+    (hp _ _ _).mp ⟨e, rfl, rfl, (N.lengths_nonempty e).choose_spec⟩
+  have backward {f l} (h : l ∈ M.lengths f) : ∃ e, edge e = f ∧ l ∈ N.lengths e := by
+    obtain ⟨e, hs, ht, he⟩ := (hp (v.symm (M.source f)) (v.symm (M.target f)) l).mpr
+      ⟨f, v.apply_symm_apply _, v.apply_symm_apply _, h⟩
+    exact ⟨e, hM (Prod.ext ((src e).symm.trans (v.symm_apply_eq.mp hs).symm)
+      ((tgt e).symm.trans (v.symm_apply_eq.mp ht).symm)), he⟩
+  have einj : Function.Injective edge := fun a b eq => hN (Prod.ext
+    (v.injective ((src a).trans ((congrArg M.source eq).trans (src b).symm)))
+    (v.injective ((tgt a).trans ((congrArg M.target eq).trans (tgt b).symm))))
+  have esur : Function.Surjective edge := fun f =>
+    (backward (M.lengths_nonempty f).choose_spec).imp fun _ => And.left
+  refine ⟨⟨v, Equiv.ofBijective edge ⟨einj, esur⟩, src, tgt, hr, hl, fun e => ?_⟩⟩
+  ext l
   constructor
-  · rintro ⟨e, rfl, rfl, h⟩
-    obtain ⟨f, rfl⟩ := i.edge.surjective e
-    exact ⟨f, i.vertex.symm_apply_eq.mpr (i.source f).symm,
-      i.vertex.symm_apply_eq.mpr (i.target f).symm, i.lengths f ▸ h⟩
-  · rintro ⟨f, hs, ht, h⟩
-    exact ⟨i.edge f, (i.vertex.symm_apply_eq.mp hs).trans (i.source f),
-      (i.vertex.symm_apply_eq.mp ht).trans (i.target f), i.lengths f ▸ h⟩
+  · intro h
+    obtain ⟨f, hs, ht, hf⟩ := (hp _ _ _).mp ⟨e, rfl, rfl, h⟩
+    obtain rfl := hM (Prod.ext (hs.symm.trans (src e)) (ht.symm.trans (tgt e)))
+    exact hf
+  · intro h
+    obtain ⟨e', he, h'⟩ := backward h
+    exact einj he ▸ h'
 
 private theorem display_of_r2 (step : R2 N M) : Indistinguishable N M := by
   obtain ⟨u, w, _, v, hr, hl, edges, spec⟩ := step
@@ -705,15 +738,20 @@ private theorem target_inj_tree (ht : IsTree T) : Function.Injective T.target :=
   obtain ⟨_, _, hp⟩ := ht.1.2.2.1 (T.target e) (T.root_source e)
   exact ht.2.1 (Prod.ext ((hp _ ⟨e, rfl, rfl⟩).trans (hp _ ⟨f, rfl, h.symm⟩).symm) h)
 
+private theorem incoming_iff {v : Fin N.vertexCount} : (∃ e, N.target e = v) ↔ v ≠ N.root := by
+  refine ⟨fun ⟨e, he⟩ => fun h => N.root_source e (he.trans h), fun hr => ?_⟩
+  obtain he | hp := Relation.reflTransGen_iff_eq_or_transGen.mp (N.reachable v)
+  · exact (hr he).elim
+  obtain ⟨_, _, e, _, he⟩ := Relation.TransGen.tail'_iff.mp hp
+  exact ⟨e, he⟩
+
 private theorem tree_of_target_inj (h : Function.Injective T.target)
     (hl : ∀ e, (T.lengths e).Subsingleton) : IsTree T := by
   refine ⟨⟨T.acyclic, ?_, ?_, T.reachable⟩, fun _ _ he => h (Prod.mk.inj he).2, hl⟩
   · rintro _ ⟨e, _, he⟩
     exact T.root_source e he
   · intro v hv
-    obtain he | hp := Relation.reflTransGen_iff_eq_or_transGen.mp (T.reachable v)
-    · exact (hv he).elim
-    obtain ⟨_, _, e, _, ht⟩ := Relation.TransGen.tail'_iff.mp hp
+    obtain ⟨e, ht⟩ := incoming_iff.mpr hv
     exact ⟨T.source e, ⟨e, rfl, ht⟩, fun _ ⟨f, hs, ht'⟩ =>
         hs.symm.trans (congrArg T.source (h (ht'.trans ht.symm)))⟩
 
@@ -831,15 +869,7 @@ private theorem subdivide_contained (htree : IsTree T) (p : Fin T.vertexCount �
       | zero => exact (paths (T.source k)).tail ⟨k.succ, rfl, by simp [t]⟩
       | succ z => exact paths z }
   have hU : IsTree U := tree_of_target_inj targetInj wt1
-  have cont : IsContained U N := by
-    let l e := (wt e).choose
-    have hlen e := (wt e).choose_spec
-    choose dest hs ht hw using fun e => ok e (l e) (hlen e)
-    have inj : Function.Injective dest := by
-      intro e f he
-      exact targetInj (incInj ((ht e).trans ((congrArg N.target he).trans (ht f).symm)))
-    exact ⟨⟨inc, incInj⟩, ⟨dest, inj⟩, hr, hl, fun e => ⟨hs e, ht e,
-      fun _ h => (wt1 e h (hlen e)) ▸ hw e⟩⟩
+  have cont : IsContained U N := (tree_contained_iff hU).mpr ⟨⟨inc, incInj⟩, hr, hl, ok⟩
   let extra : Fin U.vertexCount := (0 : Fin (T.vertexCount + 1))
   have hk : t k.succ = extra := by simp [t, extra]
   have htreduce : R1At U T extra := by
@@ -889,59 +919,56 @@ private theorem subdivide_contained (htree : IsTree T) (p : Fin T.vertexCount �
       · simp [index, U, w, t, s, he]
   exact ⟨U, hU, cont, extra, htreduce, k.succ, hk, fun e he => targetInj (he.trans hk.symm)⟩
 
-private theorem displayed_before_r1 (step : R1 N M) (h : IsDisplayed M T) : IsDisplayed N T := by
-  classical
-  obtain ⟨tTree, tCanon, U, D, tree, ⟨vert, em, root, leaves, edgeSpec⟩, chain, canon, iso⟩ := h
-  obtain ⟨v, _, out, hout, _, i, range, iroot, ileaves, edges, spec⟩ := step
-  let p := vert.trans i
-  have hr : p U.root = N.root := (congrArg i root).trans iroot
-  have hl x : p (U.leaf x) = N.leaf x := (congrArg i (leaves x)).trans (ileaves x)
-  have fresh (z) : p z ≠ v := (range _).mp ⟨vert z, rfl⟩
-  let via e := ∃ f, edges (em e) = Sum.inr f
-  have unchanged e (hv : ¬ via e) : ∀ l ∈ U.lengths e,
-      permits N (p (U.source e)) (p (U.target e)) l := by
-    have sp := spec (em e)
-    obtain ⟨hs, ht, hw⟩ := edgeSpec e
-    cases he : edges (em e) with
-    | inr f => exact (hv ⟨f, he⟩).elim
-    | inl f =>
-      rw [he] at sp
-      exact fun l h => ⟨f.val, (congrArg i hs).trans sp.1, (congrArg i ht).trans sp.2.1,
-        sp.2.2 ▸ hw h⟩
-  by_cases used : ∃ k, via k
-  · obtain ⟨k, f, hfk⟩ := used
-    have sp := spec (em k)
-    rw [hfk] at sp
-    obtain ⟨hs, ht, hw⟩ := edgeSpec k
-    have tailEq : p (U.target k) = N.target out := (congrArg i ht).trans sp.2.1
-    have unused (e) (hne : e ≠ k) : ¬ via e := by
-      rintro ⟨f', he⟩
-      have sp' := spec (em e)
-      rw [he] at sp'
-      exact hne (target_inj_tree tree (p.injective
-        (((congrArg i (edgeSpec e).2.1).trans sp'.2.1).trans tailEq.symm)))
-    obtain ⟨l, hlen⟩ := U.lengths_nonempty k
-    have hlen' := hw hlen
-    rw [sp.2.2] at hlen'
-    obtain ⟨d, hd, d', hd', eq⟩ := hlen'
-    have only : U.lengths k = {d + d'} := by
-      ext x
-      exact ⟨fun hx => (tree.2.2 k hx hlen).trans eq.symm,
-          fun hx => (Set.mem_singleton_iff.mp hx).trans eq ▸ hlen⟩
-    obtain ⟨B, hb, hc, first⟩ := subdivide_contained tree p hr hl v fresh k d d' only
-      ⟨f.val, (congrArg i hs).trans sp.1, f.property.symm, hd⟩ ⟨out, hout.symm, tailEq, hd'⟩
-      (fun e he => unchanged e (unused e he))
-    exact ⟨tTree, tCanon, B, D, hb, hc, chain.head first, canon, iso⟩
-  · exact ⟨tTree, tCanon, U, D, tree,
-      (tree_contained_iff tree).mpr ⟨p, hr, hl, fun e => unchanged e (fun h => used ⟨e, h⟩)⟩,
-      chain, canon, iso⟩
+-- After suppressing `v`, a length is permitted between two surviving vertices exactly when it was
+-- permitted between them before or is a sum of permitted lengths into and out of `v`.
+private theorem Supp.permits_iff {v} (c : Supp N M v) {a b l} : permits M a b l ↔
+    permits N (c.vert a) (c.vert b) l ∨
+      ∃ d d', permits N (c.vert a) v d ∧ permits N v (c.vert b) d' ∧ d + d' = l := by
+  have avoid (z) : c.vert z ≠ v := (c.keep _).mp ⟨z, rfl⟩
+  constructor
+  · rintro ⟨e, rfl, rfl, h⟩
+    rw [c.len] at h
+    rw [c.src, c.dst]
+    by_cases he : N.target (c.edge e) = v
+    · rw [ite_eq_left he] at h ⊢
+      obtain ⟨d, hd, d', hd', rfl⟩ := h
+      exact .inr ⟨d, d', ⟨_, rfl, he.symm, hd⟩, ⟨_, c.outSrc.symm, rfl, hd'⟩, rfl⟩
+    · rw [ite_eq_right he] at h ⊢
+      exact .inl ⟨_, rfl, rfl, h⟩
+  · rintro (⟨e, hs, ht, h⟩ | ⟨d, d', ⟨e, hs, ht, h⟩, ⟨f, hs', ht', h'⟩, rfl⟩) <;>
+      obtain ⟨k, rfl⟩ := c.lookup e (hs ▸ avoid a) <;>
+      refine ⟨k, c.vert.injective (hs.trans (c.src k).symm), c.vert.injective ?_, ?_⟩
+    · rw [c.dst, ite_eq_right (ht ▸ avoid b), ht]
+    · rwa [c.len, ite_eq_right (ht ▸ avoid b)]
+    · rw [c.dst, ite_eq_left ht.symm, ht', c.onlyOut f hs'.symm]
+    · rw [c.len, ite_eq_left ht.symm]
+      exact ⟨d, h, d', c.onlyOut f hs'.symm ▸ h', rfl⟩
 
-private theorem incoming_iff {v : Fin N.vertexCount} : (∃ e, N.target e = v) ↔ v ≠ N.root := by
-  refine ⟨fun ⟨e, he⟩ => fun h => N.root_source e (he.trans h), fun hr => ?_⟩
-  obtain he | hp := Relation.reflTransGen_iff_eq_or_transGen.mp (N.reachable v)
-  · exact (hr he).elim
-  obtain ⟨_, _, e, _, he⟩ := Relation.TransGen.tail'_iff.mp hp
-  exact ⟨e, he⟩
+private theorem displayed_before_r1 (step : R1 N M) (h : IsDisplayed M T) : IsDisplayed N T := by
+  obtain ⟨tTree, tCanon, U, D, tree, cont, chain, canon, iso⟩ := h
+  obtain ⟨vert, root, leaves, ok⟩ := (tree_contained_iff tree).mp cont
+  obtain ⟨v, hs⟩ := step
+  obtain ⟨c⟩ := mkSupp hs
+  let p := vert.trans c.vert
+  have hr : p U.root = N.root := (congrArg c.vert root).trans c.root
+  have hl x : p (U.leaf x) = N.leaf x := (congrArg c.vert (leaves x)).trans (c.leaf x)
+  have fresh (z) : p z ≠ v := (c.keep _).mp ⟨vert z, rfl⟩
+  by_cases old : ∀ e, ∀ l ∈ U.lengths e, permits N (p (U.source e)) (p (U.target e)) l
+  · exact ⟨tTree, tCanon, U, D, tree, (tree_contained_iff tree).mpr ⟨p, hr, hl, old⟩,
+      chain, canon, iso⟩
+  push Not at old
+  obtain ⟨k, l, hk, new⟩ := old
+  obtain ⟨d, d', first, last, rfl⟩ := (c.permits_iff.mp (ok k l hk)).resolve_left new
+  have rest (e) (ne : e ≠ k) (l) (h : l ∈ U.lengths e) :
+      permits N (p (U.source e)) (p (U.target e)) l := by
+    refine (c.permits_iff.mp (ok e l h)).resolve_right ?_
+    rintro ⟨_, _, _, ⟨f, hf, ht, _⟩, _⟩
+    obtain ⟨f', hf', ht', _⟩ := last
+    obtain rfl := (c.onlyOut f hf.symm).trans (c.onlyOut f' hf'.symm).symm
+    exact ne (target_inj_tree tree (p.injective (ht.trans ht'.symm)))
+  obtain ⟨B, hb, hc, sup⟩ := subdivide_contained tree p hr hl v fresh k d d'
+    ((tree.2.2 k).eq_singleton_of_mem hk) first last rest
+  exact ⟨tTree, tCanon, B, D, hb, hc, chain.head sup, canon, iso⟩
 
 private theorem Supp.funnel {v} (c : Supp N M v) (u) : IsFunnel M u ↔ IsFunnel N (c.vert u) := by
   have avoid : c.vert u ≠ v := (c.keep _).mp ⟨u, rfl⟩
@@ -1071,54 +1098,45 @@ private theorem collapse_of_seq (h : Relation.ReflTransGen TreeSuppression N M) 
       important := fun z nh => (c.keep z).mpr (fun he => nh (he ▸ hv)), funnel := c.funnel,
       lookup := fun e ⟨z, hz⟩ => c.lookup e ((c.keep _).mp ⟨z, hz⟩), finish := c.finish hv }⟩
 
-private theorem core_iso {A B C : WeightedDAG X} (t : IsTree A) (cb : IsCanonical B)
-    (cc : IsCanonical C) (f : Collapse A B) (g : Collapse A C) : Nonempty (Iso B C) := by
-  classical
-  have hv (z) := g.important (f.vert z) (fun hh => cb z ((f.funnel z).mpr hh))
-  choose j hj using hv
-  have jInj : Function.Injective j := fun x y h =>
-      f.vert.injective ((hj x).symm.trans ((congrArg g.vert h).trans (hj y)))
-  have jSurj : Function.Surjective j := by
-    intro z
-    obtain ⟨x, hx⟩ := f.important (g.vert z) (fun hh => cc z ((g.funnel z).mpr hh))
-    exact ⟨x, g.vert.injective ((hj x).trans hx)⟩
-  let vertex := Equiv.ofBijective j ⟨jInj, jSurj⟩
-  have hem (e) := g.lookup (f.edge e) ⟨j (B.source e), (hj _).trans (f.src _)⟩
-  choose k hk using hem
-  have kInj : Function.Injective k := fun x y h =>
-      f.edge.injective ((hk x).symm.trans ((congrArg g.edge h).trans (hk y)))
-  have kSurj : Function.Surjective k := by
-    intro y
-    obtain ⟨z, hz⟩ := jSurj (C.source y)
-    obtain ⟨x, hx⟩ := f.lookup (g.edge y)
-        ⟨z, (hj z).symm.trans ((congrArg g.vert hz).trans (g.src y))⟩
-    exact ⟨x, g.edge.injective ((hk x).trans hx)⟩
-  have same (e) {l l'} (h : l ∈ B.lengths e) (h' : l' ∈ C.lengths (k e)) :
-      f.vert (B.target e) = g.vert (C.target (k e)) ∧ l = l' := by
-    have p := f.finish (.stop e (cb _) h)
-    have q := g.finish (.stop (k e) (cc _) h')
-    rw [hk] at q
-    exact p.unique t q
-  refine ⟨⟨vertex, Equiv.ofBijective k ⟨kInj, kSurj⟩, ?_, ?_, ?_, ?_, ?_⟩⟩
-  · intro e
-    exact g.vert.injective (((hj _).trans (f.src _)).trans
-        ((congrArg A.source (hk e).symm).trans (g.src _).symm))
-  · intro e
-    obtain ⟨l, hl⟩ := B.lengths_nonempty e
-    obtain ⟨l', hl'⟩ := C.lengths_nonempty (k e)
-    exact g.vert.injective ((hj _).trans (same e hl hl').1)
-  · exact g.vert.injective (((hj _).trans f.root).trans g.root.symm)
-  · intro x
-    exact g.vert.injective (((hj _).trans (f.leaf x)).trans (g.leaf x).symm)
-  · intro e
-    ext l
-    constructor
-    · intro hl
-      obtain ⟨l', hl'⟩ := C.lengths_nonempty (k e)
-      exact (same e hl hl').2 ▸ hl'
-    · intro hl
-      obtain ⟨l', hl'⟩ := B.lengths_nonempty e
-      exact (same e hl' hl).2 ▸ hl'
+private theorem exists_lift {α β γ : Type*} (i : β ↪ γ) (p : α ↪ γ)
+    (h : ∀ x, p x ∈ Set.range i) : ∃ j : α ↪ β, ∀ x, i (j x) = p x := by
+  obtain ⟨j, hj⟩ := Set.range_subset_range_iff_exists_comp.mp (Set.range_subset_iff.mpr h)
+  exact ⟨⟨j, (hj ▸ p.injective : Function.Injective (i ∘ j)).of_comp⟩,
+    fun x => (congrFun hj x).symm⟩
+
+private theorem Collapse.vertex_mem {A B C : WeightedDAG X} (f : Collapse A B)
+    (g : Collapse A C) (cb : IsCanonical B) (z) : f.vert z ∈ Set.range g.vert :=
+  g.important _ (fun h => cb z ((f.funnel z).mpr h))
+
+-- For two canonical collapses of one tree, every edge of the first with a permitted length has a
+-- counterpart in the second with the same endpoints in the tree and the same permitted length.
+private theorem Collapse.edge_match {A B C : WeightedDAG X} (t : IsTree A) (f : Collapse A B)
+    (g : Collapse A C) (cb : IsCanonical B) (cc : IsCanonical C) {e l} (hl : l ∈ B.lengths e) :
+    ∃ k, f.vert (B.source e) = g.vert (C.source k) ∧
+      f.vert (B.target e) = g.vert (C.target k) ∧ l ∈ C.lengths k := by
+  obtain ⟨k, hk⟩ := g.lookup (f.edge e) (f.src e ▸ f.vertex_mem g cb _)
+  obtain ⟨l', hl'⟩ := C.lengths_nonempty k
+  obtain ⟨ht, rfl⟩ := (f.finish (.stop e (cb _) hl)).unique t
+    (hk ▸ g.finish (.stop k (cc _) hl'))
+  exact ⟨k, (f.src e).trans ((congrArg A.source hk).symm.trans (g.src k).symm), ht, hl'⟩
+
+private theorem core_iso {A B C : WeightedDAG X} (t : IsTree A) (pb : NoParallel B)
+    (pc : NoParallel C) (cb : IsCanonical B) (cc : IsCanonical C) (f : Collapse A B)
+    (g : Collapse A C) : Nonempty (Iso B C) := by
+  obtain ⟨j, hj⟩ := exists_lift g.vert f.vert (f.vertex_mem g cb)
+  have jSurj : Function.Surjective j := fun z =>
+    (g.vertex_mem f cc z).imp fun x hx => g.vert.injective ((hj x).trans hx)
+  refine iso_of_permits pb pc (Equiv.ofBijective j ⟨j.injective, jSurj⟩)
+    (g.vert.injective ((hj _).trans (f.root.trans g.root.symm)))
+    (fun x => g.vert.injective ((hj _).trans ((f.leaf x).trans (g.leaf x).symm)))
+    fun a b l => ⟨?_, ?_⟩
+  · rintro ⟨e, rfl, rfl, hl⟩
+    obtain ⟨k, hs, ht, hk⟩ := f.edge_match t g cb cc hl
+    exact ⟨k, g.vert.injective ((hj _).trans hs), g.vert.injective ((hj _).trans ht), hk⟩
+  · rintro ⟨k, hs, ht, hl⟩
+    obtain ⟨e, hs', ht', he⟩ := g.edge_match t f cc cb hl
+    exact ⟨e, f.vert.injective ((hj _).symm.trans ((congrArg g.vert hs).trans hs')),
+      f.vert.injective ((hj _).symm.trans ((congrArg g.vert ht).trans ht')), he⟩
 
 private theorem Supp.tree {v} (c : Supp N M v) (ht : IsTree N) : IsTree M := by
   have inj := target_inj_tree ht
@@ -1141,6 +1159,15 @@ private theorem Supp.tree {v} (c : Supp N M v) (ht : IsTree N) : IsTree M := by
     exact congrArg₂ (· + ·) (ht.2.2 _ hx hx') (ht.2.2 _ hy hy')
   · exact ht.2.2 _
 
+private theorem tree_seq (tree : IsTree N) (p : Relation.ReflTransGen TreeSuppression N M) :
+    IsTree M := by
+  induction p with
+  | refl => exact tree
+  | tail _ h ih =>
+    obtain ⟨v, hs, _⟩ := h
+    obtain ⟨c⟩ := mkSupp hs
+    exact c.tree ih
+
 private theorem normalize_tree (T : WeightedDAG X) (h : IsTree T) :
     ∃ D, Relation.ReflTransGen TreeSuppression T D ∧ IsCanonical D := by
   induction n : T.edgeCount using Nat.strong_induction_on generalizing T with
@@ -1154,80 +1181,16 @@ private theorem normalize_tree (T : WeightedDAG X) (h : IsTree T) :
       obtain ⟨e, he⟩ := hv.1
       exact ⟨D, path.head ⟨v, hM, e, he, fun f hf => target_inj_tree h (hf.trans he.symm)⟩, canon⟩
 
-private theorem factor_away {v} (c : Supp N M v) {α : Type*} (p : α ↪ Fin N.vertexCount)
-    (avoid : ∀ x, p x ≠ v) : ∃ j : α ↪ Fin M.vertexCount, ∀ x, c.vert (j x) = p x := by
-  choose pre hpre using fun x => (c.keep _).mpr (avoid x)
-  exact ⟨⟨pre, fun x y he => p.injective
-      ((hpre x).symm.trans ((congrArg c.vert he).trans (hpre y)))⟩, hpre⟩
-
-private theorem transfer_away {v} (c : Supp N M v) {U : WeightedDAG X}
-    (p : Fin U.vertexCount ↪ Fin N.vertexCount) (avoid : ∀ x, p x ≠ v)
-    (em : Fin U.edgeCount ↪ Fin N.edgeCount) (hr : p U.root = N.root)
-        (hl : ∀ x, p (U.leaf x) = N.leaf x)
-    (spec : ∀ e, p (U.source e) = N.source (em e) ∧ p (U.target e) = N.target (em e) ∧
-      U.lengths e ⊆ N.lengths (em e)) : IsContained U M := by
-  obtain ⟨j, hj⟩ := factor_away c p avoid
-  choose k hk using fun e => c.lookup (em e) ((spec e).1 ▸ avoid _)
-  refine ⟨j, ⟨k, fun x y he => em.injective
-      ((hk x).symm.trans ((congrArg c.edge he).trans (hk y)))⟩,
-    c.vert.injective (((hj _).trans hr).trans c.root.symm),
-    fun x => c.vert.injective (((hj _).trans (hl x)).trans (c.leaf x).symm), ?_⟩
-  intro e
-  obtain ⟨hs, ht, hw⟩ := spec e
-  have valid : N.target (em e) ≠ v := ht ▸ avoid _
-  have hdst := c.dst (k e)
-  rw [hk, ite_eq_right valid] at hdst
-  exact ⟨c.vert.injective (((hj _).trans hs).trans
-      ((congrArg N.source (hk e).symm).trans (c.src _).symm)),
-    c.vert.injective (((hj _).trans ht).trans hdst.symm), by
-      change U.lengths e ⊆ M.lengths (k e)
-      simpa only [c.len, hk, ite_eq_right valid] using hw⟩
-
-private theorem transfer_through {U B : WeightedDAG X} {z v} (f : Supp U B z) (g : Supp N M v)
-    (p : Fin U.vertexCount ↪ Fin N.vertexCount) (hz : p z = v)
-        (em : Fin U.edgeCount ↪ Fin N.edgeCount)
-    (hr : p U.root = N.root) (hl : ∀ x, p (U.leaf x) = N.leaf x)
-    (spec : ∀ e, p (U.source e) = N.source (em e) ∧ p (U.target e) = N.target (em e) ∧
-      U.lengths e ⊆ N.lengths (em e)) : IsContained B M := by
-  have neq (a) : p (f.vert a) ≠ v := fun he =>
-      (f.keep _).mp ⟨a, rfl⟩ (p.injective (he.trans hz.symm))
-  obtain ⟨j, hj⟩ := factor_away g (f.vert.trans p) neq
-  have hs (e) := (congrArg p (f.src e)).trans (spec (f.edge e)).1
-  choose k hk using fun e => g.lookup (em (f.edge e)) ((hs e) ▸ neq _)
-  have outEq : em f.out = g.out :=
-      g.onlyOut _ ((spec f.out).1.symm.trans ((congrArg p f.outSrc).trans hz))
-  refine ⟨j, ⟨k, fun a b he => f.edge.injective
-      (em.injective ((hk a).symm.trans ((congrArg g.edge he).trans (hk b))))⟩,
-    g.vert.injective ((hj _).trans ((congrArg p f.root).trans (hr.trans g.root.symm))),
-    fun x => g.vert.injective ((hj _).trans
-        ((congrArg p (f.leaf x)).trans ((hl x).trans (g.leaf x).symm))), ?_⟩
-  intro e
-  refine ⟨g.vert.injective ((hj _).trans ((hs e).trans
-      ((congrArg N.source (hk e).symm).trans (g.src _).symm))), ?_⟩
-  have hdst := g.dst (k e)
-  have hlen := g.len (k e)
-  rw [hk] at hdst hlen
-  have ft := f.dst e
-  have fl := f.len e
-  by_cases he : U.target (f.edge e) = z
-  · have he' := (spec _).2.1.symm.trans ((congrArg p he).trans hz)
-    rw [ite_eq_left he'] at hdst hlen
-    rw [ite_eq_left he] at ft fl
-    refine ⟨g.vert.injective ((hj _).trans ((congrArg p ft).trans
-      ((spec f.out).2.1.trans ((congrArg N.target outEq).trans hdst.symm)))), ?_⟩
-    change B.lengths e ⊆ M.lengths (k e)
-    rw [fl, hlen, ← outEq]
-    rintro _ ⟨x, hx, y, hy, rfl⟩
-    exact ⟨x, (spec _).2.2 hx, y, (spec _).2.2 hy, rfl⟩
-  · have he' : N.target (em (f.edge e)) ≠ v :=
-      fun hh => he (p.injective (((spec _).2.1.trans hh).trans hz.symm))
-    rw [ite_eq_right he'] at hdst hlen
-    rw [ite_eq_right he] at ft fl
-    refine ⟨g.vert.injective ((hj _).trans ((congrArg p ft).trans
-        ((spec _).2.1.trans hdst.symm))), ?_⟩
-    change B.lengths e ⊆ M.lengths (k e)
-    rw [fl, hlen]
-    exact (spec _).2.2
+private theorem contained_suppressed {v} (c : Supp N M v) (ht : IsTree T)
+    (p : Fin T.vertexCount ↪ Fin N.vertexCount) (avoid : ∀ x, p x ≠ v)
+    (hr : p T.root = N.root) (hl : ∀ x, p (T.leaf x) = N.leaf x)
+    (ok : ∀ e, ∀ l ∈ T.lengths e, permits N (p (T.source e)) (p (T.target e)) l ∨
+      ∃ d d', permits N (p (T.source e)) v d ∧ permits N v (p (T.target e)) d' ∧ d + d' = l) :
+    IsContained T M := by
+  obtain ⟨j, hj⟩ := exists_lift c.vert p (fun x => (c.keep _).mpr (avoid x))
+  refine (tree_contained_iff ht).mpr ⟨j, c.vert.injective ((hj _).trans (hr.trans c.root.symm)),
+    fun x => c.vert.injective ((hj _).trans ((hl x).trans (c.leaf x).symm)), fun e l h => ?_⟩
+  exact c.permits_iff.mpr (by simpa only [hj] using ok e l h)
 
 private def transIso {A B C : WeightedDAG X} (f : Iso A B) (g : Iso B C) : Iso A C where
   vertex := f.vertex.trans g.vertex
@@ -1243,6 +1206,9 @@ private theorem displayed_after_r1 (step : R1 N M) (h : IsDisplayed N T) : IsDis
   obtain ⟨hc, ht, U, V, hU, ⟨p, em, hr, hl, spec⟩, path, hV, ⟨iV⟩⟩ := h
   obtain ⟨v, hs⟩ := step
   obtain ⟨c⟩ := mkSupp hs
+  have mapped {a b l} (h : permits U a b l) : permits N (p a) (p b) l := by
+    obtain ⟨e, rfl, rfl, h⟩ := h
+    exact ⟨em e, (spec e).1, (spec e).2.1, (spec e).2.2 h⟩
   by_cases used : ∃ z, p z = v
   · obtain ⟨z, hz⟩ := used
     have nonleaf : z ∉ Set.range U.leaf := by
@@ -1260,17 +1226,22 @@ private theorem displayed_after_r1 (step : R1 N M) (h : IsDisplayed N T) : IsDis
     obtain ⟨B, hb⟩ := existsR1At funnel
     obtain ⟨g⟩ := mkSupp hb
     have hB := g.tree hU
-    have inc := transfer_through g c p hz em hr hl spec
+    have inc : IsContained B M := by
+      refine contained_suppressed c hB (g.vert.trans p) (fun a he => (g.keep _).mp ⟨a, rfl⟩
+        (p.injective (he.trans hz.symm))) ((congrArg p g.root).trans hr)
+        (fun x => (congrArg p (g.leaf x)).trans (hl x)) fun e l h => ?_
+      exact (g.permits_iff.mp ⟨e, rfl, rfl, h⟩).imp mapped fun ⟨d, d', h, h', eq⟩ =>
+        ⟨d, d', hz ▸ mapped h, hz ▸ mapped h', eq⟩
     obtain ⟨D, hD, dcanon⟩ := normalize_tree B hB
     obtain ⟨b, htarget⟩ := inz
     have sub : TreeSuppression U B := ⟨z, hb, b, htarget,
         fun e he => target_inj_tree hU (he.trans htarget.symm)⟩
     obtain ⟨f⟩ := collapse_of_seq (hD.head sub)
     obtain ⟨g'⟩ := collapse_of_seq path
-    obtain ⟨d⟩ := core_iso hU dcanon hV f g'
+    obtain ⟨d⟩ := core_iso hU (tree_seq hB hD).2.1 (tree_seq hU path).2.1 dcanon hV f g'
     exact ⟨hc, ht, B, D, hB, inc, hD, dcanon, ⟨transIso d iV⟩⟩
-  · exact ⟨hc, ht, U, V, hU, transfer_away c p (fun z h => used ⟨z, h⟩) em hr hl spec,
-      path, hV, ⟨iV⟩⟩
+  · exact ⟨hc, ht, U, V, hU, contained_suppressed c hU p (fun z h => used ⟨z, h⟩) hr hl
+      (fun e _ h => .inl (mapped ⟨e, rfl, rfl, h⟩)), path, hV, ⟨iV⟩⟩
 
 private theorem display_of_r1 (step : R1 N M) : Indistinguishable N M :=
   fun _ => ⟨displayed_after_r1 step, displayed_before_r1 step⟩
@@ -1292,6 +1263,11 @@ private theorem Switching.usesPick (c : Switching N) (z h) : c.uses (c.pick z h)
   congr 1
   exact c.ends _ _
 
+private theorem Switching.pick_eq (c : Switching N) {e v} (h : c.uses e) (hv : v = N.target e.1)
+    (ne : v ≠ N.root) : c.pick v ne = e := by
+  subst v
+  exact h
+
 private theorem Switching.rooted (c : Switching N) (b) : Relation.ReflTransGen c.adj N.root b := by
   induction b using ((graph N).isAcyclic_iff_wellFounded.mp N.acyclic).induction with
   | h b ih =>
@@ -1300,12 +1276,18 @@ private theorem Switching.rooted (c : Switching N) (b) : Relation.ReflTransGen c
     · let e := c.pick b h
       exact (ih (N.source e.1) ⟨e.1, rfl, c.ends _ _⟩).tail ⟨e, c.usesPick _ _, rfl, c.ends _ _⟩
 
-private theorem exists_taxon (N : WeightedDAG X) : Nonempty X := by
+private theorem has_leaf_below (N : WeightedDAG X) (z : Fin N.vertexCount) :
+    ∃ x, Relation.ReflTransGen (graph N).Adj z (N.leaf x) := by
   classical
-  let _nonempty : Nonempty (Fin N.vertexCount) := ⟨N.root⟩
-  obtain ⟨v, hv⟩ := Digraph.IsAcyclic.leaves_nonempty (G := graph N) N.acyclic
-  obtain ⟨x, _⟩ := (N.leaves v).mpr (fun e hs => (graph N).mem_leaves.mp hv _ ⟨e, hs, rfl⟩)
-  exact ⟨x⟩
+  obtain ⟨rank, hr⟩ := N.acyclic.exists_isTopologicalOrder
+  let reachable := Finset.univ.filter (Relation.ReflTransGen (graph N).Adj z)
+  have mem (v) : v ∈ reachable ↔ Relation.ReflTransGen (graph N).Adj z v := by simp [reachable]
+  obtain ⟨v, hv, maximal⟩ := reachable.exists_max_image rank ⟨z, (mem z).mpr .refl⟩
+  have path := (mem v).mp hv
+  obtain ⟨x, rfl⟩ := (N.leaves v).mpr (fun e he => by
+    have step : (graph N).Adj v (N.target e) := ⟨e, he, rfl⟩
+    exact (hr step).not_ge (maximal _ ((mem _).mpr (path.tail step))))
+  exact ⟨x, path⟩
 
 private def Switching.keep (c : Switching N) (v : Fin N.vertexCount) : Prop :=
   ∃ x : X, Relation.ReflTransGen c.adj v (N.leaf x)
@@ -1343,7 +1325,7 @@ private theorem Switching.realize (c : Switching N) : ∃ (U : WeightedDAG X)
       eid.symm.injective)
   have einj : Function.Injective edge := fun _ _ h =>
     tinj (j.injective ((jt _).trans ((congrArg N.target h).trans (jt _).symm)))
-  obtain ⟨x⟩ := exists_taxon N
+  obtain ⟨x, _⟩ := has_leaf_below N N.root
   let r := vid ⟨N.root, x, c.rooted _⟩
   have jr : j r = N.root := jvid _
   let leaf (x : X) := vid ⟨N.leaf x, c.keepLeaf x⟩
@@ -1502,45 +1484,46 @@ private theorem spectrum_contract {v} (c : Supp N M v) (tree : IsTree N) (x l) :
   have hm := c.potential hd
   rw [potential_spectrum hd, potential_spectrum hm, Function.comp_apply, c.leaf]
 
-private theorem spectrum_seq (tree : IsTree N) (p : Relation.ReflTransGen TreeSuppression N M) :
-    IsTree M ∧ ∀ x l, Spectrum N x l ↔ Spectrum M x l := by
+private theorem spectrum_seq (tree : IsTree N) (p : Relation.ReflTransGen TreeSuppression N M)
+    (x l) : Spectrum N x l ↔ Spectrum M x l := by
   induction p with
-  | refl => exact ⟨tree, fun _ _ => Iff.rfl⟩
-  | tail _ h ih =>
+  | refl => exact Iff.rfl
+  | tail path h ih =>
     obtain ⟨v, hs, _⟩ := h
     obtain ⟨c⟩ := mkSupp hs
-    exact ⟨c.tree ih.1, fun x l => (ih.2 x l).trans (spectrum_contract c ih.1 x l)⟩
+    exact ih.trans (spectrum_contract c (tree_seq tree path) x l)
+
+-- Embeddings of vertices and edges that preserve incidence and permitted lengths carry weighted
+-- paths edge by edge, keeping every chosen length and hence the total.
+private theorem contained_path {U : WeightedDAG X}
+    {j : Fin U.vertexCount ↪ Fin N.vertexCount} {k : Fin U.edgeCount ↪ Fin N.edgeCount}
+    (spec : ∀ e, j (U.source e) = N.source (k e) ∧ j (U.target e) = N.target (k e) ∧
+      U.lengths e ⊆ N.lengths (k e)) {a b} (p : WPath U a b) : ∃ q : WPath N (j a) (j b),
+      total q = total p ∧ word q = (word p).map (fun e => (k e.1, e.2)) := by
+  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
+  induction p with
+  | nil => exact ⟨.nil, by simp [total], rfl⟩
+  | cons p e ih =>
+    obtain ⟨q, hq, hw⟩ := ih
+    let f : WArrow N _ _ := ⟨(k e.val.1, e.val.2),
+      (spec _).1.symm.trans (congrArg j e.property.1),
+      (spec _).2.1.symm.trans (congrArg j e.property.2.1), (spec _).2.2 e.property.2.2⟩
+    refine ⟨q.cons f, ?_, congrArg (f.val :: ·) hw⟩
+    simpa only [total, Quiver.Path.addWeight_cons] using congrArg (· + e.val.2) hq
 
 private theorem spectrum_embed (i : IsContained T N) {x l} : Spectrum T x l → Spectrum N x l := by
-  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
   obtain ⟨j, k, hr, hl, hh⟩ := i
   rintro ⟨p, rfl⟩
-  have liftPath {a b} (q : WPath T a b) : ∃ r : WPath N (j a) (j b), total r = total q := by
-    induction q with
-    | nil => exact ⟨.nil, by simp [total]⟩
-    | cons q e ih =>
-      obtain ⟨r, he⟩ := ih
-      let f : WArrow N _ _ := ⟨(k e.val.1, e.val.2),
-        (hh _).1.symm.trans (congrArg j e.property.1), (hh _).2.1.symm.trans
-            (congrArg j e.property.2.1), (hh _).2.2 e.property.2.2⟩
-      refine ⟨r.cons f, ?_⟩
-      simpa only [total, Quiver.Path.addWeight_cons] using congrArg (· + e.val.2) he
-  have result := liftPath p
+  have result := (contained_path hh p).imp fun _ => And.left
   rwa [hr, hl] at result
 
 private theorem spectrum_displayed (h : IsDisplayed N T) (x l) : Spectrum T x l →
     Spectrum N x l := by
   obtain ⟨_, _, U, V, tree, inc, path, _, ⟨iso⟩⟩ := h
-  have isoInc : IsContained T V := ⟨iso.vertex.symm.toEmbedding, iso.edge.symm.toEmbedding,
-    iso.vertex.symm_apply_eq.mpr iso.root.symm, fun x => iso.vertex.symm_apply_eq.mpr
-        (iso.leaf x).symm, by
-      intro e
-      obtain ⟨f, rfl⟩ := iso.edge.surjective e
-      simp only [Equiv.toEmbedding_apply, Equiv.symm_apply_apply]
-      exact ⟨iso.vertex.symm_apply_eq.mpr (iso.source f).symm, iso.vertex.symm_apply_eq.mpr
-          (iso.target f).symm, (iso.lengths f).symm.subset⟩⟩
-  exact fun hp => spectrum_embed inc ((spectrum_seq tree path).2 _ _ |>.mpr (spectrum_embed isoInc
-      hp))
+  let j := symmIso iso
+  have isoInc : IsContained T V := ⟨j.vertex.toEmbedding, j.edge.toEmbedding, j.root, j.leaf,
+    fun e => ⟨j.source e, j.target e, (j.lengths e).subset⟩⟩
+  exact fun hp => spectrum_embed inc ((spectrum_seq tree path _ _).mpr (spectrum_embed isoInc hp))
 
 private theorem word_reach {a b} (p : WPath N a b) {e} (h : e ∈ word p) :
     Relation.ReflTransGen (graph N).Adj (N.target e.1) b := by
@@ -1603,11 +1586,7 @@ private theorem lift_chosen {U : WeightedDAG X} (c : Switching N)
     have eq := hz.trans e.property.2.1.symm
     have ne : j z ≠ N.root := eq ▸ N.root_source _
     obtain ⟨f, hf, hs, hl⟩ := each z ne
-    have use' : c.pick (j z) ne = e.val := by
-      have used := use e.val (.head _)
-      unfold Switching.uses at used
-      convert used using 1
-      congr 1
+    have use' := c.pick_eq (use e.val (.head _)) eq ne
     rw [use'] at hs hl
     obtain ⟨y, hy, q, hq⟩ := ih (fun f hf => use f (.tail _ hf)) (hs.trans e.property.1)
     let g : WArrow U (U.source f) z := ⟨(f, e.val.2), rfl, hf, hl ▸ rfl⟩
@@ -1626,36 +1605,14 @@ private theorem display_spectrum {x l} (h : Spectrum N x l) : ∃ T, IsDisplayed
   obtain ⟨u, hu, q, hq⟩ := lift_chosen c j each p hc (hl x)
   obtain rfl := j.injective (hu.trans hr.symm)
   obtain ⟨V, path, canon⟩ := normalize_tree U tree
-  obtain ⟨treeV, trans⟩ := spectrum_seq tree path
-  exact ⟨V, ⟨treeV, canon, U, V, tree, inc, path, canon, ⟨identityIso _⟩⟩, (trans x _).mp ⟨q, hq⟩⟩
+  exact ⟨V, ⟨tree_seq tree path, canon, U, V, tree, inc, path, canon, ⟨identityIso _⟩⟩,
+    (spectrum_seq tree path x _).mp ⟨q, hq⟩⟩
 
 private theorem same_spectrum (h : Indistinguishable N M) (x l) : Spectrum N x l ↔
     Spectrum M x l := by
   constructor <;> intro hp <;> obtain ⟨D, hD, hl⟩ := display_spectrum hp
   · exact spectrum_displayed ((h D).mp hD) _ _ hl
   · exact spectrum_displayed ((h D).mpr hD) _ _ hl
-
-private theorem has_leaf_below (N : WeightedDAG X) (z : Fin N.vertexCount) :
-    ∃ x, Relation.ReflTransGen (graph N).Adj z (N.leaf x) := by
-  classical
-  obtain ⟨rank, hr⟩ := N.acyclic.exists_isTopologicalOrder
-  let reachable := Finset.univ.filter (Relation.ReflTransGen (graph N).Adj z)
-  have mem (v) : v ∈ reachable ↔ Relation.ReflTransGen (graph N).Adj z v := by simp [reachable]
-  obtain ⟨v, hv, maximal⟩ := reachable.exists_max_image rank ⟨z, (mem z).mpr .refl⟩
-  have path := (mem v).mp hv
-  obtain ⟨x, rfl⟩ := (N.leaves v).mpr (fun e he => by
-    have step : (graph N).Adj v (N.target e) := ⟨e, he, rfl⟩
-    exact (hr step).not_ge (maximal _ ((mem _).mpr (path.tail step))))
-  exact ⟨x, path⟩
-
-private def symmIso {A B : WeightedDAG X} (i : Iso A B) : Iso B A where
-  vertex := i.vertex.symm
-  edge := i.edge.symm
-  root := i.vertex.symm_apply_eq.mpr i.root.symm
-  leaf x := i.vertex.symm_apply_eq.mpr (i.leaf x).symm
-  source e := i.vertex.symm_apply_eq.mpr (by simp [i.source])
-  target e := i.vertex.symm_apply_eq.mpr (by simp [i.target])
-  lengths e := by simp [i.lengths]
 
 private def Reaches (N : WeightedDAG X) := Relation.ReflTransGen (graph N).Adj
 
@@ -1762,7 +1719,7 @@ private theorem fork_seq (tree : IsTree N) (p : Relation.ReflTransGen TreeSuppre
   | tail path step ih =>
     obtain ⟨v, hs, _⟩ := step
     obtain ⟨c⟩ := mkSupp hs
-    exact ih.trans (fork_contract c (spectrum_seq tree path).1)
+    exact ih.trans (fork_contract c (tree_seq tree path))
 
 private theorem fork_iso (i : Iso N M) {x y u v t} : Fork M x y u v t → Fork N x y u v t := by
   rintro ⟨d, hd, hx, hy, z, hz, e, f, hn, he, hf, hp, hq⟩
@@ -1790,7 +1747,7 @@ private theorem observes_iff {x y u v t} : Observes N x y u v t ↔ ∃ T, IsDis
   constructor
   · rintro ⟨U, tree, inc, hf⟩
     obtain ⟨V, path, hcan⟩ := normalize_tree U tree
-    exact ⟨V, ⟨(spectrum_seq tree path).1, hcan, U, V, tree, inc, path, hcan, ⟨identityIso _⟩⟩,
+    exact ⟨V, ⟨tree_seq tree path, hcan, U, V, tree, inc, path, hcan, ⟨identityIso _⟩⟩,
         (fork_seq tree path).mp hf⟩
   · rintro ⟨D, ⟨_, _, U, V, tree, inc, path, _, ⟨i⟩⟩, hf⟩
     exact ⟨U, tree, inc, (fork_seq tree path).mpr (fork_iso i hf)⟩
@@ -1837,6 +1794,12 @@ private theorem word_comp {a b c} (p : WPath N a b) (q : WPath N b c) :
   | nil => rfl
   | cons q e ih => exact congrArg (e.val :: ·) ih
 
+private theorem extend_word (p : Hist N) {b} (s : WPath N (endOf N p.val) b) : ∃ q : Hist N,
+    q.val = word s ++ p.val ∧ endOf N q.val = b := by
+  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
+  obtain ⟨r, hr⟩ := p.path
+  exact ⟨histOf (r.comp s), (word_comp _ _).trans (congrArg (word s ++ ·) hr), end_word _⟩
+
 private theorem Hist.push_valid (p : Hist N) (e : Token N) (hs : N.source e.1 = endOf N p.val)
     (hl : e.2 ∈ N.lengths e.1) : ∃ q : Hist N, q.val = e :: p.val := by
   let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
@@ -1862,26 +1825,28 @@ private theorem suffixHistory {p : Hist N} {w : List (Token N)} (h : w <:+ p.val
 private theorem dist_append (u v : List (Token N)) : dist (u ++ v) = dist u + dist v := by simp
     [dist]
 
+private theorem Hist.valid (p : Hist N) {e} (he : e ∈ p.val) : e.2 ∈ N.lengths e.1 := by
+  obtain ⟨z, r, hr⟩ := p.property
+  exact word_valid r (hr ▸ he)
+
 private theorem dist_nonneg {p : Hist N} {u : List (Token N)} (hs : ∀ e ∈ u, e ∈ p.val) :
     0 ≤ dist u := by
-  obtain ⟨z, r, hr⟩ := p.property
   induction u with
   | nil => simp [dist]
   | cons a u ih =>
-    exact add_nonneg (N.lengths_positive _ _ (word_valid r (hr ▸ hs a (.head _)))).le
+    exact add_nonneg (N.lengths_positive _ _ (p.valid (hs a (.head _)))).le
       (ih (fun e he => hs e (.tail _ he)))
 
 private theorem dist_suffix_strict {p : Hist N} {u : List (Token N)} (h : u <:+ p.val) (ne :
     u ≠ p.val) : dist u < dist p.val := by
   obtain ⟨v, hv⟩ := h
-  obtain ⟨z, r, hr⟩ := p.property
   cases v with
   | nil => exact (ne (by simpa using hv)).elim
   | cons e v =>
     have he : e ∈ p.val := hv ▸ List.mem_cons_self
     have hn := dist_nonneg (p := p) (u := v) (fun a ha => hv ▸ List.mem_cons_of_mem _
         (List.mem_append_left _ ha))
-    have pos := N.lengths_positive _ _ (word_valid r (hr ▸ he))
+    have pos := N.lengths_positive _ _ (p.valid he)
     rw [← hv, dist_append]
     change dist u < (e.2 + dist v) + dist u
     exact lt_add_of_pos_left _ (add_pos_of_pos_of_nonneg pos hn)
@@ -1902,15 +1867,17 @@ private theorem histKey_unique (hn : NELP N) {k : LKey X} {p q : Hist N} (hp : h
   exact Subtype.ext (ha.symm.trans ((congrArg word (hn _ _ eq)).trans hb))
 
 private theorem extExists (p : Hist N) : ∃ k, Extends p k := by
-  obtain ⟨z, r, hr⟩ := p.property
-  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
-  obtain ⟨x, hx⟩ := has_leaf_below N z
+  obtain ⟨x, hx⟩ := has_leaf_below N (endOf N p.val)
   obtain ⟨s⟩ := nonempty_path (N := N) hx
-  exact ⟨(x, total (r.comp s)), histOf (r.comp s), ⟨end_word _, dist_word _⟩,
-      word s, by simp [histOf, word_comp, hr]⟩
+  obtain ⟨q, hq, ht⟩ := extend_word p s
+  exact ⟨(x, dist q.val), q, ⟨ht, rfl⟩, word s, hq.symm⟩
 
 private def Compatible (p q : Hist N) := ∀ a ∈ p.val, ∀ b ∈ q.val, N.target a.1 = N.target b.1 →
     a = b
+
+private theorem Hist.ok (p : Hist N) : Compatible p p := by
+  obtain ⟨r, hr⟩ := p.path
+  exact fun _ he _ hf => word_targets_unique r (by rwa [hr]) (by rwa [hr])
 
 -- Two compatible leaf histories witness a fork when they split at a common prefix.
 private def Diagram (N : WeightedDAG X) (x y : LKey X) (t : ℝ) :=
@@ -1923,19 +1890,8 @@ private theorem contained_map_hist {U : WeightedDAG X}
     (spec : ∀ e, j (U.source e) = N.source (k e) ∧ j (U.target e) = N.target (k e) ∧
         U.lengths e ⊆ N.lengths (k e))
     (h : Hist U) : ∃ m : Hist N, m.val = h.val.map (fun a => (k a.1, a.2)) := by
-  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
-  have liftPath {a b} (p : WPath U a b) : ∃ q : WPath N (j a) (j b), word q = (word p).map (fun e =>
-      (k e.1, e.2)) := by
-    induction p with
-    | nil => exact ⟨.nil, rfl⟩
-    | cons p e ih =>
-      obtain ⟨q, hq⟩ := ih
-      let f : WArrow N _ _ := ⟨(k e.val.1, e.val.2), (spec _).1.symm.trans
-          (congrArg j e.property.1),
-        (spec _).2.1.symm.trans (congrArg j e.property.2.1), (spec _).2.2 e.property.2.2⟩
-      exact ⟨q.cons f, congrArg (f.val :: ·) hq⟩
   obtain ⟨p, hp⟩ := h.path
-  have res := liftPath p
+  have res := (contained_path spec p).imp fun _ => And.right
   rw [root, hp] at res
   obtain ⟨q, hq⟩ := res
   exact ⟨histOf q, hq⟩
@@ -2022,19 +1978,12 @@ private theorem observes_of_diagram {x y : LKey X} {t} (h : Diagram N x y t) :
   classical
   obtain ⟨base, P, Q, kP, kQ, dh, compat, a, b, ne, ha, hb⟩ := h
   let S : Set (Token N) := {e | e ∈ P.val ∨ e ∈ Q.val}
-  have uniq (w : Hist N) {e f} (he : e ∈ w.val) (hf : f ∈ w.val) : N.target e.1 = N.target f.1 →
-      e = f := by
-    obtain ⟨z, p, hp⟩ := w.property
-    exact word_targets_unique p (hp ▸ he) (hp ▸ hf)
-  have valid (w : Hist N) {e} (he : e ∈ w.val) : e.2 ∈ N.lengths e.1 := by
-    obtain ⟨z, p, hp⟩ := w.property
-    exact word_valid p (hp ▸ he)
-  obtain ⟨c, hc⟩ := switch_prescribe S (fun e h => h.elim (valid P) (valid Q)) (by
+  obtain ⟨c, hc⟩ := switch_prescribe S (fun e h => h.elim P.valid Q.valid) (by
     rintro e (he | he) f (hf | hf) ht
-    · exact uniq P he hf ht
+    · exact P.ok _ he _ hf ht
     · exact compat _ he _ hf ht
     · exact (compat _ hf _ he ht.symm).symm
-    · exact uniq Q he hf ht)
+    · exact Q.ok _ he _ hf ht)
   obtain ⟨U, j, tt, inc, jr, jl, _, each⟩ := c.realize
   obtain ⟨d, hd⟩ := existsPotential tt
   have height {w : Hist N} (hw : ∀ e ∈ w.val, c.uses e) (z) (hz : j z = endOf N w.val) :
@@ -2052,9 +2001,7 @@ private theorem observes_of_diagram {x y : LKey X} {t} (h : Diagram N x y t) :
         ((jl k.1).trans key.1.symm)
     have neRoot : j z ≠ N.root := hz ▸ N.root_source _
     obtain ⟨f, ht, hsf, _⟩ := each z neRoot
-    have used := use e (pre.mem (.head _))
-    unfold Switching.uses at used
-    have eq : c.pick (j z) neRoot = e := by convert used using 1; congr 1
+    have eq := c.pick_eq (use e (pre.mem (.head _))) hz neRoot
     exact ⟨f, hsf.trans ((congrArg (N.source ∘ Prod.fst) eq).trans hs), (congrArg j ht).trans hz,
         ht ▸ path_reach q⟩
   have useP := fun e he => hc e (Or.inl he)
@@ -2157,10 +2104,6 @@ private theorem choose_child (N : Network X) (hc : IsCanonical N.val) {v : Fin N
   exact hc v ⟨incoming_iff.mpr vr, e, he, fun f hf => N.property (Prod.ext (hf.trans he.symm)
       ((no _ hf).trans (no _ he).symm))⟩
 
-private theorem Hist.ok (p : Hist N) : Compatible p p := by
-  obtain ⟨r, hr⟩ := p.path
-  exact fun _ he _ hf => word_targets_unique r (by rwa [hr]) (by rwa [hr])
-
 private theorem Compatible.symm {p q : Hist N} (h : Compatible p q) : Compatible q p :=
   fun _ ha _ hb ht => (h _ hb _ ha ht.symm).symm
 
@@ -2173,6 +2116,46 @@ private def Safe (p q : Hist N) := Compatible p q ∧ endOf N p.val ≠ endOf N 
 private theorem Safe.symm {p q : Hist N} (s : Safe p q) : Safe q p := ⟨s.1.symm, s.2.1.symm,
     s.2.2.2, s.2.2.1⟩
 
+private def Cover (h p : Hist N) (e : Token N) := p.val = e :: h.val
+
+private theorem Cover.tip {h p : Hist N} {e} (c : Cover h p e) :
+    endOf N p.val = N.target e.1 := by rw [c]; rfl
+
+private theorem Cover.src {h p : Hist N} {e} (c : Cover h p e) : N.source e.1 = endOf N h.val :=
+  (cut_after (h := h) (H := p) ⟨[], c.symm⟩).1
+
+private theorem Cover.lt {h p : Hist N} {e} (c : Cover h p e) : Ht N (endOf N p.val) < Ht N
+    (endOf N h.val) :=
+  c.tip ▸ c.src ▸ ht_edge N e.1
+
+private theorem Cover.gt {h p : Hist N} {e} (c : Cover h p e) : dist h.val < dist p.val :=
+  dist_suffix_strict ⟨[e], c.symm⟩ (by intro he; have hh := congrArg List.length (he.trans c); simp
+      at hh)
+
+private theorem Cover.interior {h p : Hist N} {e} (c : Cover h p e) {s} (hs : s ∈ p.val)
+    (ne : N.target s.1 ≠ endOf N p.val) : Ht N (endOf N h.val) ≤ Ht N (N.target s.1) := by
+  rw [c] at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact (ne c.tip.symm).elim
+  · exact ht_mem hs
+
+-- Extend two compatible histories by one edge each. If the new tips differ and each is lower
+-- than the old tip of the other history, the extended histories form a safe pair.
+private theorem safe_covers {p q A B : Hist N} {e f} (pe : Cover p A e) (qf : Cover q B f)
+    (parents : Compatible p q) (la : Ht N (endOf N A.val) < Ht N (endOf N q.val))
+    (lb : Ht N (endOf N B.val) < Ht N (endOf N p.val)) (ne : endOf N A.val ≠ endOf N B.val) :
+    Safe A B := by
+  refine ⟨?_, ne, fun _ hs h => lb.le.trans (pe.interior hs h),
+    fun _ hs h => la.le.trans (qf.interior hs h)⟩
+  intro a ha b hb ht
+  rw [pe] at ha
+  rw [qf] at hb
+  rcases List.mem_cons.mp ha with rfl | ha <;> rcases List.mem_cons.mp hb with rfl | hb
+  · exact (ne (pe.tip.trans (ht.trans qf.tip.symm))).elim
+  · exact (la.not_ge (pe.tip ▸ ht ▸ ht_mem hb)).elim
+  · exact (lb.not_ge (qf.tip ▸ ht.symm ▸ ht_mem ha)).elim
+  · exact parents a ha b hb ht
+
 private theorem safe_next {N : Network X} (hc : IsCanonical N.val) {p q : Hist N.val}
     (s : Safe p q) (ord : Ht N.val (endOf N.val q.val) ≤ Ht N.val (endOf N.val p.val))
     (hp : endOf N.val p.val ≠ N.val.root) (hn : Ht N.val (endOf N.val p.val) ≠ 0) :
@@ -2184,7 +2167,9 @@ private theorem safe_next {N : Network X} (hc : IsCanonical N.val) {p q : Hist N
   obtain ⟨p', hnew⟩ := p.push_valid (e, l) he hl
   have tip : endOf N.val p'.val = N.val.target e := by rw [hnew]; rfl
   have lt : Ht N.val (N.val.target e) < Ht N.val (endOf N.val p.val) := he ▸ ht_edge N.val e
-  refine ⟨p', ⟨[(e, l)], hnew.symm⟩, ⟨?_, tip ▸ away, ?_, ?_⟩, tip ▸ lt, tip ▸ N.val.root_source e⟩
+  refine ⟨p', ⟨[(e, l)], hnew.symm⟩, ⟨?_, tip ▸ away, fun a ha ne =>
+    ord.trans ((show Cover p p' (e, l) from hnew).interior ha ne), ?_⟩, tip ▸ lt,
+    tip ▸ N.val.root_source e⟩
   · intro a ha b hb eq
     rw [hnew] at ha
     rcases List.mem_cons.mp ha with rfl | old
@@ -2192,11 +2177,6 @@ private theorem safe_next {N : Network X} (hc : IsCanonical N.val) {p q : Hist N
       · exact (away (eq.trans eq')).elim
       · exact (lt.not_ge (eq ▸ s.2.2.2 b hb eq')).elim
     · exact s.1 a old b hb eq
-  · intro a ha ne
-    rw [hnew] at ha
-    rcases List.mem_cons.mp ha with rfl | old
-    · exact (ne tip.symm).elim
-    · exact ord.trans (ht_mem old)
   · intro b hb ne
     rw [tip]
     exact lt.le.trans (s.2.2.2 b hb ne)
@@ -2220,45 +2200,10 @@ private theorem safe_complete {N : Network X} (hc : IsCanonical N.val) (p q : Hi
         obtain ⟨P, Q, x, y, hp', hq', hx, hy, hc'⟩ := ih _ (by omega) p q' hp hr hs.symm rfl
         exact ⟨P, Q, x, y, hp', pre.trans hq', hx, hy, hc'⟩
 
-private def Cover (h p : Hist N) (e : Token N) := p.val = e :: h.val
-
-private theorem Cover.tip {h p : Hist N} {e} (c : Cover h p e) :
-    endOf N p.val = N.target e.1 := by rw [c]; rfl
-
-private theorem Cover.src {h p : Hist N} {e} (c : Cover h p e) : N.source e.1 = endOf N h.val :=
-  (cut_after (h := h) (H := p) ⟨[], c.symm⟩).1
-
-private theorem Cover.lt {h p : Hist N} {e} (c : Cover h p e) : Ht N (endOf N p.val) < Ht N
-    (endOf N h.val) :=
-  c.tip ▸ c.src ▸ ht_edge N e.1
-
-private theorem Cover.gt {h p : Hist N} {e} (c : Cover h p e) : dist h.val < dist p.val :=
-  dist_suffix_strict ⟨[e], c.symm⟩ (by intro he; have hh := congrArg List.length (he.trans c); simp
-      at hh)
-
 private theorem fork_children {N : Network X} (canon : IsCanonical N.val) {h p q : Hist N.val} {e f}
     (a : Cover h p e) (b : Cover h q f) (diff : N.val.target e.1 ≠ N.val.target f.1) :
     ∃ x y, Extends p x ∧ Extends q y ∧ Diagram N.val x y (dist h.val) := by
-  have safe : Safe p q := by
-    refine ⟨?_, a.tip ▸ b.tip ▸ diff, ?_, ?_⟩
-    · intro s hs s' ht eq
-      rw [a] at hs
-      rw [b] at ht
-      rcases List.mem_cons.mp hs with rfl | hs <;> rcases List.mem_cons.mp ht with rfl | ht
-      · exact (diff eq).elim
-      · exact (a.lt.not_ge (a.tip ▸ eq ▸ ht_mem ht)).elim
-      · exact (b.lt.not_ge (b.tip ▸ eq.symm ▸ ht_mem hs)).elim
-      · exact h.ok _ hs _ ht eq
-    · intro s hs ne
-      rw [a] at hs
-      rcases List.mem_cons.mp hs with rfl | hs
-      · exact (ne a.tip.symm).elim
-      · exact b.lt.le.trans (ht_mem hs)
-    · intro s hs ne
-      rw [b] at hs
-      rcases List.mem_cons.mp hs with rfl | hs
-      · exact (ne b.tip.symm).elim
-      · exact a.lt.le.trans (ht_mem hs)
+  have safe : Safe p q := safe_covers a b h.ok a.lt b.lt (a.tip ▸ b.tip ▸ diff)
   obtain ⟨P, Q, x, y, hp, hq, kx, ky, comp⟩ := safe_complete canon p q (a.tip ▸ N.val.root_source
       e.1) (b.tip ▸ N.val.root_source f.1) safe
   exact ⟨x, y, ⟨P, kx, hp⟩, ⟨Q, ky, hq⟩, h, P, Q, kx, ky, rfl, comp, e, f, fun eq =>
@@ -2412,13 +2357,15 @@ private theorem nonroot_pos {p : Hist N} (nr : endOf N p.val ≠ N.root) : 0 < d
   apply dist_suffix_strict (u := (rootHist N).val) (p := p) ⟨p.val, List.append_nil _⟩
   exact fun h => nr ((congrArg (endOf N) h).symm)
 
+private theorem root_match (obs : Indistinguishable N M) : Match (rootHist N) (rootHist M) :=
+  ⟨rfl, fun _ => (root_ext _ _).trans ((same_spectrum obs _ _).trans (root_ext _ _).symm)⟩
+
 private theorem exists_match {N M : Network X} (cn : IsCanonical N.val) (cm : IsCanonical M.val)
     (hn : NELP N.val) (hm : NELP M.val) (obs : Indistinguishable N.val M.val) (h : Hist N.val) :
         ∃ g : Hist M.val, Match h g := by
   by_cases root : endOf N.val h.val = N.val.root
   · obtain rfl := h.atRoot root
-    exact ⟨rootHist M.val, rfl, fun k => (root_ext _ _).trans ((same_spectrum obs _ _).trans
-        (root_ext _ _).symm)⟩
+    exact ⟨rootHist M.val, root_match obs⟩
   by_cases z : Ht N.val (endOf N.val h.val) = 0
   · obtain ⟨k, hk⟩ := leaf_of_ht_zero h z
     obtain ⟨g, hg⟩ := key_spectrum.mpr ((same_spectrum obs _ _).mp (key_spectrum.mp ⟨h, hk⟩))
@@ -2475,9 +2422,7 @@ private theorem unfold_network {N M : Network X} (cn : IsCanonical N.val) (cm : 
     · exact common_prefix hb ((fp.2 _).mp ⟨Q, kQ, le.trans pre⟩) ((fq.2 _).mp ⟨Q, kQ, pre⟩)
         (fp.1 ▸ fq.1 ▸ (dist_suffix_strict le eq).le)
   exact ⟨⟨Equiv.ofBijective f ⟨inj, sur⟩, hf, fun p q => ⟨ord hm (hf p) (hf q), ord hn (hf p).symm
-      (hf q).symm⟩,
-    (hf _).unique hm ⟨rfl, fun k => (root_ext _ _).trans ((same_spectrum obs _ _).trans
-        (root_ext _ _).symm)⟩⟩⟩
+      (hf q).symm⟩, (hf _).unique hm (root_match obs)⟩⟩
 
 private theorem lifted_cover {p q : Hist N} {e} (c : Cover p q e) (u : Unfold N M) :
     ∃ f, Cover (u.hist p) (u.hist q) f ∧ f.2 = e.2 := by
@@ -2552,12 +2497,6 @@ private theorem path_of_extension {p q : Hist N} (L : List (Token N)) (eq : L ++
   have eq' : endOf N p.val = v := (congrArg (endOf N) ha).symm.trans (end_word _)
   exact eq' ▸ ⟨b, hb⟩
 
-private theorem extend_word (p : Hist N) {b} (s : WPath N (endOf N p.val) b) : ∃ q : Hist N,
-    q.val = word s ++ p.val ∧ endOf N q.val = b := by
-  let _instN : Quiver (Fin N.vertexCount) := weightedQuiver N
-  obtain ⟨r, hr⟩ := p.path
-  exact ⟨histOf (r.comp s), (word_comp _ _).trans (congrArg (word s ++ ·) hr), end_word _⟩
-
 private theorem u_ht (u : Unfold N M) (h : Hist N) : Ht N (endOf N h.val) = Ht M (endOf M
     (u.hist h).val) := by
   have one {A B : WeightedDAG X} (F : Unfold A B) (p : Hist A) :
@@ -2602,6 +2541,23 @@ private theorem extend_at (p : Hist N) {a b} (h : endOf N p.val = a) (r : WPath 
   subst a
   exact extend_word p r
 
+-- Under an unfolding, one weighted edge followed by a path to a labelled leaf maps to a history
+-- ending at that leaf, which extends the image of the parent history by the same total length.
+private theorem lift_continuation (u : Unfold N M) {p a : Hist N} {e} (pa : Cover p a e) {x}
+    (r : WPath N (N.target e.1) (N.leaf x)) : ∃ f, ∃ A : Hist M, ∃ L,
+      Cover (u.hist p) (u.hist a) f ∧ (L ++ [f]) ++ (u.hist p).val = A.val ∧
+      endOf M A.val = M.leaf x ∧ dist (L ++ [f]) = dist (word r) + e.2 := by
+  obtain ⟨f, hf, _⟩ := lifted_cover pa u
+  obtain ⟨A, hA, ta⟩ := extend_at a pa.tip r
+  obtain ⟨S, hS⟩ := (u.order _ _).mp (show a.val <:+ A.val from ⟨_, hA.symm⟩)
+  have xs : (S ++ [f]) ++ (u.hist p).val = (u.hist A).val := by
+    rw [hf] at hS
+    simpa [List.append_assoc] using hS
+  refine ⟨f, u.hist A, S, hf, xs, ((u_key u A (x, dist A.val)).mp ⟨ta, rfl⟩).1, ?_⟩
+  have eq := congrArg dist xs
+  rw [dist_append, ← (u.match_hist p).1, ← (u.match_hist A).1, hA, dist_append (word r), pa] at eq
+  exact add_right_cancel (eq.trans (add_assoc _ e.2 (dist p.val)).symm)
+
 -- At two occurrences of the same parent vertex, a common weighted outgoing
 -- edge has the same image: append one fixed continuation to a labelled leaf,
 -- then use NELP on the two continuations starting at the image parent.
@@ -2609,33 +2565,12 @@ private theorem rebase_edge (u : Unfold N M) (hm : NELP M) {p q a b : Hist N} {e
     Cover p a e) (qb : Cover q b e)
     (same : endOf M (u.hist p).val = endOf M (u.hist q).val) : endOf M (u.hist a).val = endOf M
         (u.hist b).val := by
-  obtain ⟨f, hf, _⟩ := lifted_cover pa u
-  obtain ⟨g, hg, _⟩ := lifted_cover qb u
   obtain ⟨x, path⟩ := has_leaf_below N (N.target e.1)
   obtain ⟨r⟩ := nonempty_path (N := N) path
-  obtain ⟨A, hA', ta⟩ := extend_at a pa.tip r
-  obtain ⟨B, hB', tb⟩ := extend_at b qb.tip r
-  have kA := (u_key u A (x, dist A.val)).mp ⟨ta, rfl⟩
-  have kB := (u_key u B (x, dist B.val)).mp ⟨tb, rfl⟩
-  obtain ⟨S, hS⟩ := (u.order _ _).mp (show a.val <:+ A.val from ⟨_, hA'.symm⟩)
-  obtain ⟨R, hR⟩ := (u.order _ _).mp (show b.val <:+ B.val from ⟨_, hB'.symm⟩)
-  have xs : (S ++ [f]) ++ (u.hist p).val = (u.hist A).val := by rw [hf] at hS; simpa
-      [List.append_assoc] using hS
-  have ys : (R ++ [g]) ++ (u.hist q).val = (u.hist B).val := by rw [hg] at hR; simpa
-      [List.append_assoc] using hR
-  have weightEq : dist (S ++ [f]) = dist (R ++ [g]) := by
-    have x1 := congrArg dist xs
-    have x2 := congrArg dist ys
-    rw [dist_append, ← (u.match_hist p).1, ← (u.match_hist A).1, hA', dist_append (word r),
-        pa] at x1
-    rw [dist_append, ← (u.match_hist q).1, ← (u.match_hist B).1, hB', dist_append (word r),
-        qb] at x2
-    change _ + dist p.val = dist (word r) + (e.2 + dist p.val) at x1
-    change _ + dist q.val = dist (word r) + (e.2 + dist q.val) at x2
-    rw [← add_assoc] at x1 x2
-    exact (add_right_cancel x1).trans (add_right_cancel x2).symm
-  have hfg := List.append_inj_right' (same_segment hm _ _ xs ys same (kA.1.trans kB.1.symm)
-      weightEq) (by simp)
+  obtain ⟨f, A, S, hf, xs, tA, wA⟩ := lift_continuation u pa r
+  obtain ⟨g, B, R, hg, ys, tB, wB⟩ := lift_continuation u qb r
+  have hfg := List.append_inj_right' (same_segment hm _ _ xs ys same (tA.trans tB.symm)
+    (wA.trans wB.symm)) (by simp)
   exact hf.tip.trans ((congrArg (M.target ∘ Prod.fst) (List.cons.inj hfg).1).trans hg.tip.symm)
 
 private theorem comp_pre {p q a b : Hist N} (h : Compatible p q) (ha : a.val <:+ p.val) (hb :
@@ -2777,27 +2712,7 @@ private theorem together_parents (N : WeightedDAG X) (v w) : ∃ p q : Hist N, e
   obtain ⟨q, hq, qa⟩ := chosen_hist c w
   refine ⟨p, q, hp, hq, ?_⟩
   intro e he f hf eq
-  have p' := pa e he
-  have q' := qa f hf
-  unfold Switching.uses at p' q'
-  have matchPick : c.pick _ (N.root_source e.1) = c.pick _ (N.root_source f.1) := by congr 1
-  exact p'.symm.trans (matchPick.trans q')
-
-private theorem safe_level {p q A B : Hist N} {e f} (pe : Cover p A e) (qf : Cover q B f) (parents :
-    Compatible p q)
-    (eq : Ht N (endOf N A.val) = Ht N (endOf N B.val)) (ne : endOf N A.val ≠ endOf N B.val) :
-        Safe A B := by
-  refine ⟨?_, ne, fun g hg _ => eq ▸ ht_mem hg, fun g hg _ => eq ▸ ht_mem hg⟩
-  intro a ha b hb ht
-  rw [pe] at ha
-  rw [qf] at hb
-  rcases List.mem_cons.mp ha with rfl | ha <;> rcases List.mem_cons.mp hb with rfl | hb
-  · exact (ne (pe.tip.trans (ht.trans qf.tip.symm))).elim
-  · have hh := qf.lt.trans_le (ht_mem hb)
-    exact (lt_irrefl _ ((pe.tip.trans ht) ▸ eq ▸ hh)).elim
-  · have hh := pe.lt.trans_le (ht_mem ha)
-    exact (lt_irrefl _ ((qf.tip.trans ht.symm) ▸ eq ▸ hh)).elim
-  · exact parents a ha b hb ht
+  exact (pa e he).symm.trans (c.pick_eq (qa f hf) eq _)
 
 private theorem fold_level {N M : Network X} (cn : IsCanonical M.val) (hn : NELP N.val) (hm :
     NELP M.val)
@@ -2814,10 +2729,8 @@ private theorem fold_level {N M : Network X} (cn : IsCanonical M.val) (hn : NELP
   have ph : h < Ht N.val (endOf N.val p.val) := hs ▸ cp.lt
   have qh : h < Ht N.val (endOf N.val q.val) := hs ▸ same ▸ cq.lt
   obtain ⟨P, Q, pP, qQ, cmp⟩ := together_parents N.val (endOf N.val p.val) (endOf N.val q.val)
-  obtain ⟨A, pA⟩ := P.push_valid e (cp.src.trans pP.symm) ((cut_after (h := p) (H :=
-      s) ⟨[], cp.symm⟩).2.1)
-  obtain ⟨B, qB⟩ := Q.push_valid f (cq.src.trans qQ.symm) ((cut_after (h := q) (H :=
-      t) ⟨[], cq.symm⟩).2.1)
+  obtain ⟨A, pA⟩ := P.push_valid e (cp.src.trans pP.symm) (s.valid (cp ▸ List.mem_cons_self))
+  obtain ⟨B, qB⟩ := Q.push_valid f (cq.src.trans qQ.symm) (t.valid (cq ▸ List.mem_cons_self))
   have ca : Cover P A e := pA
   have cb : Cover Q B f := qB
   have aa := rebase_edge u hm cp ca ((above p P ph (pP ▸ ph)).mp pP.symm)
@@ -2834,7 +2747,8 @@ private theorem fold_level {N M : Network X} (cn : IsCanonical M.val) (hn : NELP
   obtain ⟨f', qb, _⟩ := lifted_cover cb u
   have heights := (u_ht u A).symm.trans ((congrArg (Ht N.val) (ca.tip.trans
       (ef.trans cb.tip.symm))).trans (u_ht u B))
-  have safe := safe_level pa qb (comp_above above (pP ▸ ph) (qQ ▸ qh) cmp) heights ne
+  have safe := safe_covers pa qb (comp_above above (pP ▸ ph) (qQ ▸ qh) cmp) (heights.trans_lt qb.lt)
+    (heights.symm.trans_lt pa.lt) ne
   obtain ⟨C, D, x, y, hC, hD, kC, kD, co⟩ := safe_complete cn _ _ (pa.tip ▸ M.val.root_source _)
       (qb.tip ▸ M.val.root_source _) safe
   obtain ⟨C, rfl⟩ := u.hist.surjective C
@@ -2896,35 +2810,21 @@ private theorem canonical_rigidity {N M : Network X} (cn : IsCanonical N.val) (c
     apply vertex.symm_apply_eq.mpr
     change endOf M.val p.val = v _
     simpa only [Equiv.apply_symm_apply] using (ends (u.hist.symm p)).symm
-  have correspondence {A B : WeightedDAG X} (F : Unfold A B) (V :
-      Fin A.vertexCount ≃ Fin B.vertexCount)
-      (H : ∀ p : Hist A, V (endOf A p.val) = endOf B (F.hist p).val) (e) (l : ℝ) (hl :
-          l ∈ A.lengths e) :
-      ∃ f, V (A.source e) = B.source f ∧ V (A.target e) = B.target f ∧ l ∈ B.lengths f := by
+  have correspondence {A B : WeightedDAG X} (F : Unfold A B)
+      (V : Fin A.vertexCount ≃ Fin B.vertexCount)
+      (H : ∀ p : Hist A, V (endOf A p.val) = endOf B (F.hist p).val) {a b l}
+      (h : permits A a b l) : permits B (V a) (V b) l := by
+    obtain ⟨e, rfl, rfl, hl⟩ := h
     obtain ⟨p, hp⟩ := hist_arrive A (A.source e)
     obtain ⟨q, hq⟩ := p.push_valid (e, l) hp.symm hl
     have c : Cover p q (e, l) := hq
-    obtain ⟨f, hf, hlen⟩ := lifted_cover c F
+    obtain ⟨f, hf, rfl⟩ := lifted_cover c F
     exact ⟨f.1, (congrArg V hp.symm).trans ((H p).trans hf.src.symm),
-      (congrArg V c.tip.symm).trans ((H q).trans hf.tip), by
-        have valid := (cut_after (h := F.hist p) (H := F.hist q) (e := f) ⟨[], hf.symm⟩).2.1
-        rwa [show f.2 = l from hlen] at valid⟩
-  have forward := correspondence u vertex ends
-  have backward := correspondence u.symm vertex.symm ends'
-  choose edge src tgt w using fun e => forward e (N.val.lengths_nonempty e).choose
-      (N.val.lengths_nonempty e).choose_spec
-  have matchE e f (hs : vertex (N.val.source e) = M.val.source f) (ht :
-      vertex (N.val.target e) = M.val.target f) : edge e = f :=
-    M.property (Prod.ext ((src e).symm.trans hs) ((tgt e).symm.trans ht))
-  have einj : Function.Injective edge := fun a b eq => N.property (Prod.ext
-    (vertex.injective ((src a).trans ((congrArg M.val.source eq).trans (src b).symm)))
-    (vertex.injective ((tgt a).trans ((congrArg M.val.target eq).trans (tgt b).symm))))
-  have esur : Function.Surjective edge := by
-    intro f
-    obtain ⟨l, hl⟩ := M.val.lengths_nonempty f
-    obtain ⟨e, hs, ht, _⟩ := backward _ _ hl
-    exact ⟨e, matchE _ _ (vertex.symm_apply_eq.mp hs).symm (vertex.symm_apply_eq.mp ht).symm⟩
-  refine ⟨⟨vertex, Equiv.ofBijective edge ⟨einj, esur⟩, src, tgt, ?_, ?_, ?_⟩⟩
+      (congrArg V c.tip.symm).trans ((H q).trans hf.tip),
+      (F.hist q).valid (hf ▸ List.mem_cons_self)⟩
+  refine iso_of_permits N.property M.property vertex ?_ ?_ fun a b l =>
+    ⟨correspondence u vertex ends,
+      fun h => by simpa using correspondence u.symm vertex.symm ends' h⟩
   · have eq := ends (rootHist N.val)
     rw [u.root] at eq
     exact eq
@@ -2932,18 +2832,6 @@ private theorem canonical_rigidity {N M : Network X} (cn : IsCanonical N.val) (c
     obtain ⟨p, hp⟩ := hist_arrive N.val (N.val.leaf x)
     have key := (u_key u p (x, dist p.val)).mp ⟨hp, rfl⟩
     exact (congrArg v hp.symm).trans ((ends p).trans key.1)
-  · intro e
-    change N.val.lengths e = M.val.lengths (edge e)
-    ext l
-    constructor
-    · intro hl
-      obtain ⟨f, hs, ht, hf⟩ := forward _ _ hl
-      exact matchE _ _ hs ht ▸ hf
-    · intro hl
-      obtain ⟨e', hs, ht, he⟩ := backward _ _ hl
-      have eq := matchE e' (edge e) (vertex.symm_apply_eq.mp hs).symm (vertex.symm_apply_eq.mp
-          ht).symm
-      exact einj eq ▸ he
 
 /-- Every finite phylogenetic network has an indistinguishable funnel-free canonical form
 obtained by R1 and R2 until neither applies. Every reachable terminal reduction state has
