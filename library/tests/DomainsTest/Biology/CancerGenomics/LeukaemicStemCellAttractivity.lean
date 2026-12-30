@@ -11,12 +11,23 @@ module
 import Domains.Biology.CancerGenomics.LeukaemicStemCellAttractivity
 import DomainsTest.Biology.CancerGenomics.LeukaemicStemCellExtinction
 
-/-! Global attraction for the subcritical and critical parameter choices of the example model. -/
+/-! Lyapunov stability and global attraction at the extinction threshold. -/
 
 open Filter Topology
 open Domains.Biology.CancerGenomics.LeukaemicStemCellExtinction
 open DomainsTest.Biology.CancerGenomics.LeukaemicStemCellExtinction
 open WantedExt.Biology.CancerGenomics.LeukaemicStemCellExtinctionWanted
+
+-- Lyapunov stability includes the critical model. Above threshold it fails.
+example : (exampleModel 1 one_pos).ZeroStable := by
+  apply (Model.zeroStable_iff_no_nonzero_steadyState _).2
+  rw [Model.exists_nonzero_steadyState_iff, example_threshold]
+  exact lt_irrefl _
+
+example : ¬ (exampleModel 2 two_pos).ZeroStable := by
+  rw [Model.zeroStable_iff_no_nonzero_steadyState, Model.exists_nonzero_steadyState_iff,
+    example_threshold, not_not]
+  exact one_lt_two
 
 -- At criticality the linearized eigenvalue vanishes, but both nonlinear populations still die out.
 example {A : ℝ → ℝ} {Ω : ℝ → ℝ → ℝ} (sol : (exampleModel 1 one_pos).IsSolution A Ω) :
