@@ -7,7 +7,7 @@ For every integer $n \ge 2$ and every finite generating set of the Brin–Thomps
 ## Depends on
 
 - [Brin–Thompson group nV](brin-thompson-group.md)
-- [Order problem and torsion problem of a finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/order-problem.md)
+- [Solvable torsion problem](../../../../GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/solvable-torsion-problem.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Solvable word problem](../../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

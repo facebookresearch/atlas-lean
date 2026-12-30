@@ -16,7 +16,7 @@ Conventions: groups of machines and their generators are as in the linked defini
 - [Reversible Machines](reversible-turing-machine-group.md)
 - [Elementary Machines](elementary-turing-machines.md)
 - [Finitely generated group](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-- [Order problem and torsion problem of a finitely generated group](../order-and-power-problems/order-problem.md)
+- [Solvable torsion problem](../order-and-power-problems/solvable-torsion-problem.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
