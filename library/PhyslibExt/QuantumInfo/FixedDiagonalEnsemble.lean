@@ -10,6 +10,7 @@ module
 
 public import QuantumInfo.States.Ensemble
 import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -72,140 +73,70 @@ private lemma combine (ρ σ τ : MState d) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 �
     | inl i => exact (dE i j).trans (congrFun hs j)
     | inr i => exact (dF i j).trans (congrFun ht j)
 
-/-- Positive spectral coordinates, indexed without padding. -/
-private abbrev active (l : d → ℝ) := {i // l i ≠ 0}
-/-- Positive square-root eigenvalues included in the full coordinate space. -/
-private def roots (l : d → ℝ) : Matrix d (active l) ℂ :=
-  of fun i j ↦ if i = j.val then (Real.sqrt (l i) : ℂ) else 0
-private lemma roots_gram (l : d → ℝ) (hl : ∀ i, 0 ≤ l i) :
-    roots l * (roots l)ᴴ = diagonal (fun i ↦ (l i : ℂ)) := by
-  classical
-  ext i j; by_cases hi : l i ≠ 0
-  · let a : active l := ⟨i, hi⟩
-    rw [Matrix.mul_apply, Finset.sum_eq_single a _ (by simp)]
-    · by_cases e : i = j
-      · subst j; simp [roots, a, ← Complex.ofReal_mul, Real.mul_self_sqrt (hl i)]
-      · simp [roots, a, e, Ne.symm e]
-    · intro b _ hn; have ne : i ≠ b.val := fun e ↦ hn (Subtype.ext e.symm); simp [roots, ne]
-  · have z : l i = 0 := not_not.mp hi
-    rw [Matrix.mul_apply, Finset.sum_eq_zero (fun a _ ↦ ?_)]; swap
-    · have ne : i ≠ a.val := by rintro rfl; exact a.property z
-      simp [roots, ne]
-    by_cases e : i = j
-    · subst j; simp [z]
-    · simp [e]
-
 private lemma support_factor (ρ : MState d) :
     ∃ (r : Type) (_ : Fintype r) (_ : DecidableEq r) (V : Matrix r d ℂ),
       Fintype.card r = ρ.m.rank ∧ Vᴴ * V = ρ.m ∧ Function.Surjective V.mulVec := by
   classical
   let l := ρ.Hermitian.eigenvalues; let U := ρ.Hermitian.eigenvectorUnitary.val
-  let V := (U * roots l)ᴴ
-  have cg : Fintype.card (active l) = ρ.m.rank := ρ.Hermitian.rank_eq_card_non_zero_eigs.symm
+  let V : Matrix {i // l i ≠ 0} d ℂ := of fun a j ↦ (Real.sqrt (l a) : ℂ) * star (U j a)
+  have cg : Fintype.card {i // l i ≠ 0} = ρ.m.rank := ρ.Hermitian.rank_eq_card_non_zero_eigs.symm
   have gram : Vᴴ * V = ρ.m := by
-    dsimp only [V]; rw [conjTranspose_conjTranspose, conjTranspose_mul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc (roots l) (roots l)ᴴ, roots_gram l ρ.eigenvalue_nonneg,
-      ← Matrix.mul_assoc]; exact ρ.Hermitian.spectral_theorem.symm
-  refine ⟨active l, inferInstance, inferInstance, V, cg, gram, ?_⟩
-  apply Matrix.mulVec_surjective_iff_rank_eq_card.mpr
-  rw [← Matrix.rank_conjTranspose_mul_self V, gram, cg]
+    have spec : ρ.m = U * diagonal (fun i ↦ (l i : ℂ)) * Uᴴ := ρ.Hermitian.spectral_theorem
+    ext i j; rw [spec, Matrix.mul_apply, Matrix.mul_apply,
+      ← Fintype.sum_subtype_add_sum_subtype (fun a ↦ l a ≠ 0),
+      Fintype.sum_eq_zero (fun a : {a // ¬ l a ≠ 0} ↦ _) (fun a ↦ by simp [not_not.mp a.2]),
+      add_zero]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    have sq := congrArg Complex.ofReal (Real.mul_self_sqrt (ρ.eigenvalue_nonneg a.val))
+    push_cast at sq
+    simp [V, l, ← sq]; ring
+  refine ⟨_, inferInstance, inferInstance, V, cg, gram, ?_⟩
+  rw [Matrix.mulVec_surjective_iff_rank_eq_card, ← Matrix.rank_conjTranspose_mul_self V, gram, cg]
 
-
-/-- Real coordinates for the Hermitian two-by-two block on two support indices. -/
-private def block (u v : r) (x : Fin 4 → ℝ) : Matrix r r ℂ := of fun i j ↦
-  if i = u then
-    (if j = u then (x 0 : ℂ) else if j = v then (x 2 : ℂ) + Complex.I * (x 3 : ℂ) else 0)
-  else if i = v then
-    (if j = u then (x 2 : ℂ) - Complex.I * (x 3 : ℂ) else if j = v then (x 1 : ℂ) else 0)
-  else 0
-omit [Fintype r] in
-private lemma block_herm (u v : r) (x : Fin 4 → ℝ) : (block u v x).IsHermitian := by
-  ext i j; by_cases iu : i = u <;> by_cases iv : i = v <;>
-    by_cases ju : j = u <;> by_cases jv : j = v <;>
-    simp_all [block, conjTranspose_apply, RCLike.star_def]; ring
-omit [Fintype r] in
-private lemma block_ne (u v : r) (ne : u ≠ v) (x : Fin 4 → ℝ) (hx : x ≠ 0) : block u v x ≠ 0 := by
-  intro z; apply hx; funext i
-  have h₀ := congrArg Complex.re (congrFun₂ z u u); have h₁ := congrArg Complex.re (congrFun₂ z v v)
-  have h₂ := congrArg Complex.re (congrFun₂ z u v); have h₃ := congrArg Complex.im (congrFun₂ z u v)
-  simp [block, Ne.symm ne] at h₀ h₁ h₂ h₃; fin_cases i <;> simp_all
-omit [Fintype r] in
-private def blockMap (u v : r) : (Fin 4 → ℝ) →ₗ[ℝ] Matrix r r ℂ where
-  toFun := block u v
-  map_add' x y := by
-    ext i j
-    simp only [block, of_apply, Matrix.add_apply, Pi.add_apply, Complex.ofReal_add]
-    split_ifs <;> (first | rfl | ring)
-  map_smul' a x := by
-    ext i j
-    simp only [block, of_apply, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
-      Complex.real_smul, Complex.ofReal_mul, RingHom.id_apply]
-    split_ifs <;> ring
 omit [DecidableEq d] [DecidableEq r] in
 private lemma invisible (V : Matrix r d ℂ) (hr : 2 ≤ Fintype.card r) (hd : Fintype.card d ≤ 3) :
     ∃ H : Matrix r r ℂ, H.IsHermitian ∧ H ≠ 0 ∧ ∀ i, (Vᴴ * H * V) i i = 0 := by
-  classical
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := Fin 2) (β := r) (by simpa using hr)
-  let u := e 0; let v := e 1; have ne : u ≠ v := e.injective.ne (by decide : (0 : Fin 2) ≠ 1)
-  let L : (Fin 4 → ℝ) →ₗ[ℝ] (d → ℝ) := {
-    toFun := fun x i ↦ ((Vᴴ * blockMap u v x * V) i i).re
-    map_add' := by intro x y; ext i; simp [Matrix.mul_add, Matrix.add_mul]
-    map_smul' := by intro a x; ext i; simp [Matrix.mul_smul, Matrix.smul_mul, Complex.real_smul] }
-  have noninj : ¬ Function.Injective L := by
-    intro hj; have h := LinearMap.finrank_le_finrank_of_injective hj
-    simp only [Module.finrank_pi, Fintype.card_fin] at h; omega
-  obtain ⟨a, b, eq, neab⟩ := Function.not_injective_iff.mp noninj
-  let x := a - b; have hx : x ≠ 0 := sub_ne_zero.mpr neab
-  have z : L x = 0 := by rw [show x = a - b from rfl, map_sub, eq, sub_self]
-  let H := block u v x; have herm := block_herm u v x
-  refine ⟨H, herm, block_ne u v ne x hx, fun i ↦ ?_⟩
-  have h := (isHermitian_conjTranspose_mul_mul V herm).coe_re_apply_self i
-  have dr : ((Vᴴ * H * V) i i).re = 0 := by
-    simpa only [L, H, x, blockMap, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply]
-      using congrFun z i
-  change ((((Vᴴ * H * V) i i).re : ℂ)) = (Vᴴ * H * V) i i at h; rw [← h, dr]; rfl
+  let L : Matrix r r ℂ →ₗ[ℂ] (d → ℂ) :=
+    diagLinearMap d ℂ ℂ ∘ₗ mulRightLinearMap d ℂ V ∘ₗ mulLeftLinearMap r ℂ Vᴴ
+  have dim : Fintype.card d < Fintype.card r * Fintype.card r := by nlinarith
+  obtain ⟨X, hX, nz⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := LinearMap.ker L)
+    (LinearMap.ker_ne_bot_of_finrank_lt (by simpa [Module.finrank_matrix] using dim))
+  have z i : (Vᴴ * X * V) i i = 0 := congrFun hX i
+  have zs i : (Vᴴ * Xᴴ * V) i i = 0 := by
+    rw [show Vᴴ * Xᴴ * V = (Vᴴ * X * V)ᴴ by simp [Matrix.mul_assoc], conjTranspose_apply, z,
+      star_zero]
+  -- One of the two Hermitian parts of a nonzero invisible matrix is nonzero.
+  by_cases h : X + Xᴴ = 0
+  · refine ⟨Complex.I • X, ?_, smul_ne_zero Complex.I_ne_zero nz, fun i ↦ by simp [z]⟩
+    simp [IsHermitian, conjTranspose_smul, eq_neg_of_add_eq_zero_right h]
+  · exact ⟨X + Xᴴ, isHermitian_add_transpose_self X, h, fun i ↦ by
+      simp [Matrix.mul_add, Matrix.add_mul, z, zs]⟩
 
 omit [DecidableEq d] [DecidableEq r] in
 private lemma nonsign (V : Matrix r d ℂ) (sur : Function.Surjective V.mulVec) (H : Matrix r r ℂ)
     (nz : H ≠ 0) (hz : ∀ i, (Vᴴ * H * V) i i = 0) : ¬ H.PosSemidef := by
   classical
-  intro h; have g := h.conjTranspose_mul_mul_same V
-  have z := g.trace_eq_zero_iff.mp
-    (show (Vᴴ * H * V).trace = 0 by simp [Matrix.trace, diag_apply, hz])
-  choose col hc using fun i : r ↦ sur (Pi.single i 1); let R : Matrix d r ℂ := of fun j i ↦ col i j
-  have vr : V * R = 1 := by
-    ext i j; exact (congrFun (hc j) i).trans (by simp [Pi.single_apply, Matrix.one_apply])
+  intro h
+  have z := (h.conjTranspose_mul_mul_same V).trace_eq_zero_iff.mp (by simp [Matrix.trace, hz])
+  obtain ⟨R, vr⟩ := Matrix.mulVec_surjective_iff_exists_right_inverse.mp sur
   have hrv : Rᴴ * Vᴴ = 1 := by rw [← conjTranspose_mul, vr, conjTranspose_one]
-  apply nz; have eq := congrArg (fun Z ↦ Rᴴ * Z * R) z
-  change Rᴴ * (Vᴴ * H * V) * R = Rᴴ * 0 * R at eq
-  rw [← Matrix.mul_assoc Rᴴ (Vᴴ * H) V, ← Matrix.mul_assoc Rᴴ Vᴴ H, hrv,
-    Matrix.one_mul, Matrix.mul_assoc, vr, Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul] at eq
-  exact eq
+  apply nz
+  calc H = Rᴴ * Vᴴ * H * (V * R) := by rw [hrv, vr, Matrix.one_mul, Matrix.mul_one]
+    _ = Rᴴ * (Vᴴ * H * V) * R := by simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [z, Matrix.mul_zero, Matrix.zero_mul]
 
-/-- Diagonal matrix of a real-valued family in spectral coordinates. -/
-private abbrev rd (l : r → ℝ) : Matrix r r ℂ := diagonal fun i ↦ (l i : ℂ)
-private lemma endpoint (H : Matrix r r ℂ) (hh : H.IsHermitian) (k : r) (s : ℝ)
-    (hs : s = hh.eigenvalues k) (nz : s ≠ 0) (le : ∀ j, 0 ≤ 1 - hh.eigenvalues j / s) :
-    let K := (1 : Matrix r r ℂ) - s⁻¹ • H
+private lemma endpoint (H : Matrix r r ℂ) (hh : H.IsHermitian) (k : r)
+    (nz : hh.eigenvalues k ≠ 0) (le : (hh.eigenvalues k)⁻¹ • H ≤ 1) :
+    let K := (1 : Matrix r r ℂ) - (hh.eigenvalues k)⁻¹ • H
     K.PosSemidef ∧ K.rank < Fintype.card r := by
-  intro K; let U := hh.eigenvectorUnitary.val; let l := hh.eigenvalues
-  have dec : H = U * rd l * Uᴴ := hh.spectral_theorem
-  have id : U * (1 : Matrix r r ℂ) * Uᴴ = 1 := by
-    rw [Matrix.mul_one]; exact mem_unitaryGroup_iff.mp hh.eigenvectorUnitary.2
-  let D := rd (fun i ↦ 1 - l i / s)
-  have e : D = 1 - s⁻¹ • rd l := by
-    ext i j; by_cases ij : i = j <;> simp [D, rd, ij, Complex.real_smul, div_eq_inv_mul]
-  have eq : U * D * Uᴴ = K := by
-    rw [e, Matrix.mul_sub, Matrix.sub_mul, id, Matrix.mul_smul, Matrix.smul_mul, ← dec]
-  have pd : D.PosSemidef := PosSemidef.diagonal (fun i ↦ by
-    change (0 : ℂ) ≤ ((1 - l i / s : ℝ) : ℂ); exact_mod_cast le i)
-  have drop : D.rank < Fintype.card r := by
-    change (diagonal (fun i ↦ ((1 - l i / s : ℝ) : ℂ))).rank < _
-    rw [Matrix.rank_diagonal]
-    apply Fintype.card_subtype_lt (x := k)
-    change ¬ ((1 - hh.eigenvalues k / s : ℝ) : ℂ) ≠ 0; rw [← hs]; simp [nz]
-  refine ⟨eq ▸ pd.mul_mul_conjTranspose_same U, ?_⟩
-  rw [← eq]; exact ((rank_mul_le_left _ _).trans (rank_mul_le_right _ _)).trans_lt drop
+  intro K
+  refine ⟨Matrix.le_iff.mp le, K.rank_le_card_width.lt_of_ne fun full ↦ ?_⟩
+  have unit := Matrix.mulVec_surjective_iff_isUnit.mp
+    (Matrix.mulVec_surjective_iff_rank_eq_card.mpr full)
+  have ker : K *ᵥ hh.eigenvectorBasis k = K *ᵥ 0 := by
+    simp [K, Matrix.sub_mulVec, Matrix.smul_mulVec, hh.mulVec_eigenvectorBasis, smul_smul, nz]
+  exact hh.eigenvectorBasis.toBasis.ne_zero k
+    (by simpa using Matrix.mulVec_injective_of_isUnit unit ker)
 
 private lemma split_state (ρ : MState d) (hd : Fintype.card d ≤ 3) (hr : 1 < ρ.m.rank) :
     ∃ (σ τ : MState d) (a b : ℝ), 0 ≤ a ∧ 0 ≤ b ∧ a + b = 1 ∧ ρ.m = a • σ.m + b • τ.m ∧
@@ -218,23 +149,16 @@ private lemma split_state (ρ : MState d) (hd : Fintype.card d ≤ 3) (hr : 1 < 
   -- A semidefinite invisible direction would have a positive sandwich of trace zero.
   have notp := nonsign V sur H nz zero
   have notm := nonsign V sur (-H) (neg_ne_zero.mpr nz) (fun i ↦ by simp [zero])
-  obtain ⟨u, _, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty l
-  obtain ⟨v, _, lo⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty l
-  have max (i) : l i ≤ l u := hi ▸ Finset.le_sup' l (Finset.mem_univ i)
-  have min (i) : l v ≤ l i := lo ▸ Finset.inf'_le l (Finset.mem_univ i)
+  obtain ⟨u, max⟩ := Finite.exists_max l
+  obtain ⟨v, min⟩ := Finite.exists_min l
   have hv : l v < 0 := by
     by_contra! c
     exact notp (hh.posSemidef_iff_eigenvalues_nonneg.mpr (fun i ↦ c.trans (min i)))
+  have top := (PosSemidef.le_smul_one_of_eigenvalues_iff hh (l u)).mp max
   have hu : 0 < l u := by
-    by_contra! c; apply notm
-    let U := hh.eigenvectorUnitary.val
-    have eq : H = U * rd l * Uᴴ := hh.spectral_theorem
-    have dm : (rd (fun i ↦ -l i)).PosSemidef := PosSemidef.diagonal (fun i ↦ by
-      change (0 : ℂ) ≤ ((-l i : ℝ) : ℂ)
-      exact_mod_cast neg_nonneg.mpr ((max i).trans c))
-    have e : rd (fun i ↦ -l i) = -rd l := by ext i j; by_cases h : i = j <;> simp [rd, h]
-    have h := dm.mul_mul_conjTranspose_same U
-    rw [e, Matrix.mul_neg, Matrix.neg_mul, ← eq] at h; exact h
+    by_contra! c
+    have h := (PosSemidef.le_smul_one_of_eigenvalues_iff hh 0).mp fun i ↦ (max i).trans c
+    exact notm (by simpa [Matrix.le_iff] using h)
   -- The two singular endpoints keep the original diagonal and bracket the original state.
   let K (s : ℝ) : Matrix r r ℂ := (1 : Matrix r r ℂ) - s⁻¹ • H; let M (s : ℝ) := Vᴴ * K s * V
   have hg s : M s = ρ.m - s⁻¹ • (Vᴴ * H * V) := by
@@ -246,9 +170,9 @@ private lemma split_state (ρ : MState d) (hd : Fintype.card d ≤ 3) (hr : 1 < 
       have tr : (M s).trace = ρ.m.trace :=
         congrArg (fun w : d → ℂ ↦ ∑ j, w j) (diag s)
       rw [tr, ρ.tr']; rfl⟩
-  have up := endpoint H hh u (l u) rfl hu.ne' (fun j ↦ sub_nonneg.mpr ((div_le_one hu).mpr (max j)))
-  have low := endpoint H hh v (l v) rfl hv.ne
-    (fun j ↦ sub_nonneg.mpr ((div_le_one_of_neg hv).mpr (min j)))
+  have up := endpoint H hh u hu.ne' ((inv_smul_le_iff_of_pos hu).mpr top)
+  have low := endpoint H hh v hv.ne ((inv_smul_le_iff_of_neg hv).mpr
+    ((PosSemidef.smul_one_le_of_eigenvalues_iff hh (l v)).mp min))
   let a := l u / (l u - l v); let b := -l v / (l u - l v); have dpos : 0 < l u - l v := by linarith
   have ab : a + b = 1 := by dsimp [a, b]; field_simp; ring
   have az : a * (l u)⁻¹ + b * (l v)⁻¹ = 0 := by dsimp [a, b]; field_simp [hu.ne', hv.ne]; ring
@@ -275,14 +199,8 @@ public theorem exists_ensemble_of_card_le_three (ρ : MState d) (hd : Fintype.ca
   classical
   induction h : ρ.m.rank using Nat.strong_induction_on generalizing ρ with
   | ind k ih =>
-    have pos : 0 < ρ.m.rank := by
-      by_contra! zero; have cz : Fintype.card (active ρ.Hermitian.eigenvalues) = 0 := by
-        rw [← ρ.Hermitian.rank_eq_card_non_zero_eigs]; omega
-      let : IsEmpty (active ρ.Hermitian.eigenvalues) := Fintype.card_eq_zero_iff.mp cz
-      have allz : ρ.Hermitian.eigenvalues = 0 := funext fun i ↦ by
-        by_contra ne; exact isEmptyElim (⟨i, ne⟩ : active ρ.Hermitian.eigenvalues)
-      have eq := ρ.Hermitian.eigenvalues_eq_zero_iff.mp allz
-      have tr := ρ.tr'; rw [eq, trace_zero] at tr; exact zero_ne_one tr
+    have pos : 0 < ρ.m.rank := Nat.pos_of_ne_zero fun zero ↦ by
+      simpa [zero_rank_eq_zero zero] using ρ.tr'
     by_cases one : ρ.m.rank = 1
     · obtain ⟨ψ, hψ⟩ := (MState.pure_iff_rank_eq_one ρ).mpr one
       rw [hψ]; exact ⟨1, trivial_pEnsemble ψ 0, trivial_pEnsemble_mix ψ _, fun _ _ ↦ rfl⟩
