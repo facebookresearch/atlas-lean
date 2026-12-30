@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Calculus.Deriv.Inv
 
@@ -166,5 +167,45 @@ public def minimalModel
       rw [hzero, zero_add, linearBaroreflex]
       have hc : V_c * R_s ≠ 0 := (mul_pos hV_c hR_s).ne'
       field_simp⟩
+
+/-- **Linear sinusoidally modulated reduction of the heart-period model.** At time $t$ the
+rates of heart period $x=T_L$ and vagal tone $y=C_{VN}$ are $-S_1(x-x_0)+b_1 y$ and
+$-S_2(y-y_0)-b_2 x-d\sin(\omega t)$, respectively. Here $x_0=T_{L0}-S_M/S_1$, $b_1=c_0$,
+$y_0=C_{VN0}+c_2 k_2/S_2-c_3\gamma\delta/(4S_2)$ and $b_2=-c_3\gamma\delta^2/(4V_c R_s)$.
+The pair agrees with the rates using the ungated linear baroreflex and a sinusoid in place of
+the respiratory inputs. The real constants satisfy $S_1,S_2\ne 0$ and $V_c,R_s,\delta>0$;
+$d$ and $\gamma$ have no sign restriction. The model requires a positive frequency $\omega$
+even though the rate formulas make sense at any frequency.
+
+Source: A. Ben-Tal, S. S. Shamailov and J. F. Paton, "Central regulation of heart rate and the
+appearance of respiratory sinus arrhythmia: New insights from mathematical modeling",
+*Mathematical Biosciences* 255 (2014), 71–82, <https://doi.org/10.1016/j.mbs.2014.06.015>;
+accepted author manuscript in PubMed Central (PMC4146737); section and equation numbers are
+those of that manuscript: Section 4.1.4, Equations (6)–(7) (the simplified linear system, the
+definitions of $x$, $y$, $x_0$, $b_1$, $y_0$ and $b_2$, "Note that $\gamma < 0$ and $b_2 > 0$",
+and the description of the sinusoidal term). -/
+noncomputable def sinusoidalReduction
+    (S₁ S₂ c₀ c₂ c₃ k₂ γ δ V_c R_s T_L0 C_VN0 S_M d ω : ℝ)
+    (hS₁ : S₁ ≠ 0) (hS₂ : S₂ ≠ 0) (hV_c : 0 < V_c) (hR_s : 0 < R_s) (hδ : 0 < δ)
+    (_hω : 0 < ω) (t x y : ℝ) :
+    { rates : ℝ × ℝ // rates = (-S₁ * (x - T_L0) + c₀ * y - S_M,
+      -S₂ * (y - C_VN0) + c₂ * k₂ + c₃ * linearBaroreflex γ δ V_c R_s x - d * Real.sin (ω * t)) } :=
+  -- The baroreflex identities in the minimal model are independent of its external inputs.
+  let model := minimalModel S₁ S₂ c₀ 0 c₂ c₃ k₂ 0 γ δ V_c R_s T_L0 C_VN0 S_M
+    hV_c hR_s hδ true 0 0 0 Set.univ
+  let x₀ := T_L0 - S_M / S₁
+  let b₁ := c₀
+  let y₀ := C_VN0 + c₂ * k₂ / S₂ - c₃ * γ * δ / (4 * S₂)
+  let b₂ := -c₃ * γ * δ ^ 2 / (4 * V_c * R_s)
+  ⟨(-S₁ * (x - x₀) + b₁ * y, -S₂ * (y - y₀) - b₂ * x - d * Real.sin (ω * t)), by
+    apply Prod.ext
+    · dsimp [x₀, b₁]
+      field_simp
+      ring
+    · obtain ⟨_, _, _, _, hzero, _, hlinear⟩ := model.property
+      dsimp [y₀, b₂]
+      rw [hlinear, hzero]
+      field_simp
+      ring⟩
 
 end WantedExt.Biology.HeartPeriodVagalToneWanted

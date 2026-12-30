@@ -21,13 +21,6 @@ the simplest form of respiratory modulation of the vagal signal, central and per
 The source's closed-form amplitude of the long-term heart-period oscillation of this system (its Equations (8)–(9)) is
 not stated here.
 
-## Depends on
-
-- [Minimal model of heart period and vagal tone](minimal-model-of-heart-period-and-vagal-tone.md), for the model being
-  reduced and its constants
-
-## Proof depends on
-
 ## Sources
 
 - A. Ben-Tal, S. S. Shamailov and J. F. Paton, "Central regulation of heart rate and the appearance of respiratory sinus arrhythmia: New insights from mathematical modeling", *Mathematical Biosciences* 255 (2014), 71–82, <https://doi.org/10.1016/j.mbs.2014.06.015>; accepted author manuscript in PubMed Central (<https://pmc.ncbi.nlm.nih.gov/articles/PMC4146737/>); section and equation numbers are those of that manuscript: Section 4.1.4, Equations (6)–(7) (the simplified linear system, the definitions of $x$, $y$, $x_0$, $b_1$, $y_0$ and $b_2$, "Note that $\gamma < 0$ and $b_2 > 0$", and the description of the sinusoidal term).
