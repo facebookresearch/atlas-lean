@@ -15,15 +15,15 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import CSLibExt.Logics.Propositional.CookReckhowProperties
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.FinRange
+import Mathlib.Data.List.NodupEquivFin
 import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
@@ -45,10 +45,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.UnrelatedMachinesMakespanTwo
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity (PolyManyOneRed isPolyTime_id)
+open Cslib.Complexity.PolynomialEncoding (PolyCount polyFlatMapRange)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyEncode polyLengthLe polySize)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst)
 
 private abbrev Clause := Cslib.Complexity.DenseSAT.Clause
 private abbrev Copy (m n : ℕ) := Fin (m + 1) × Fin n
@@ -265,12 +265,6 @@ private theorem machineLength (m n : ℕ) : (gadgetMachines m n).length = (m + 1
   change (((List.finRange (m + 1) ×ˢ List.finRange n) ×ˢ [false, true])).length = _
   simp only [List.length_product, List.length_finRange, List.length_cons, List.length_nil]
 
-private noncomputable def getEquiv {α : Type} (xs : List α) (h : xs.Nodup)
-    (hall : ∀ a, a ∈ xs) : Fin xs.length ≃ α :=
-  Equiv.ofBijective xs.get ⟨fun _ _ he => h.get_inj_iff.mp he, fun a => by
-    obtain ⟨i, hi⟩ := List.mem_iff_get.mp (hall a)
-    exact ⟨i, hi⟩⟩
-
 private def literal (φ : List Clause) (n : ℕ) (c : Fin φ.length) (v : Fin n) (b : Bool) : Bool :=
   decide ((φ.get c)[v.val]? = some (some b))
 
@@ -310,9 +304,9 @@ private theorem feasible_instance (φ : List Clause) (n : ℕ) :
     · exact List.mem_append_right _ (List.mem_map.mpr ⟨c, List.mem_finRange c, rfl⟩)
   let eJ : Job (instanceFor φ n) ≃ GadgetJob φ.length n :=
     (Fin.castOrderIso (List.length_map ..)).toEquiv.trans
-      (getEquiv js (jobs_nodup ..) memJobs)
+      ((jobs_nodup ..).getEquivOfForallMemList js memJobs)
   let eK : Machine (instanceFor φ n) ≃ GadgetMachine φ.length n :=
-    getEquiv ks (machines_nodup ..) (fun ⟨p, b⟩ =>
+    (machines_nodup ..).getEquivOfForallMemList ks (fun ⟨p, b⟩ =>
       List.mem_product.mpr ⟨memCopies p, by cases b <;> simp⟩)
   have times (j : Job (instanceFor φ n)) (k : Machine (instanceFor φ n)) :
       processingTime (instanceFor φ n) j k = cost (literal φ n) (eJ j) (eK k) := by
@@ -372,7 +366,7 @@ private theorem feasible_iff_dense (x : Bits) :
 
 /-! ### Preparing the dense clauses for indexed lookup -/
 
-open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap)
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap delimit_eq)
 
 private def slotCode (b : Option Bool) : Bits :=
   match b with
@@ -393,12 +387,6 @@ private def denseStep : Option Bool → Bool → Option Bool × Bits
 -- Only complete clauses are used by the reduction.
 private def denseFrames : Bits → Bits := scan denseStep (fun _ => [false]) none
 
-private theorem wrap_close (a : Bits) :
-    (a.flatMap fun z => [true, z]) ++ [false] = delimit a := by
-  induction a with
-  | nil => rfl
-  | cons x xs ih => simp [delimit, ih]
-
 private theorem denseFrames_aux (x : Bits) (c : Clause) :
     ∃ tail : Clause,
       (clauseCode c.reverse).flatMap (fun z => [true, z]) ++ denseFrames x =
@@ -414,7 +402,7 @@ private theorem denseFrames_aux (x : Bits) (c : Clause) :
     change _ ++ ([false] ++ denseFrames r) = _
     rw [← List.append_assoc]
     have hw : (clauseCode c.reverse).flatMap (fun z => [true, z]) ++ [false] =
-        delimit (clauseCode c.reverse) := wrap_close _
+        delimit (clauseCode c.reverse) := (delimit_eq _).symm
     rw [hw, hr]
     rfl
   | case2 r c ih =>
@@ -426,7 +414,7 @@ private theorem denseFrames_aux (x : Bits) (c : Clause) :
   | case4 r c h₁ h₂ h₃ =>
     refine ⟨c.reverse, ?_⟩
     have hw : (clauseCode c.reverse).flatMap (fun z => [true, z]) ++ [false] =
-        delimit (clauseCode c.reverse) := wrap_close _
+        delimit (clauseCode c.reverse) := (delimit_eq _).symm
     rw [Cslib.Complexity.DenseSAT.decodeAux.eq_4 r c h₁ h₂ h₃]
     rcases r with _ | ⟨a, _ | ⟨b, r⟩⟩
     · simpa [denseFrames, scan, Function.comp_def] using hw
@@ -471,181 +459,18 @@ private theorem slotAt_eq (x : Bits) (i : Fin (Cslib.Complexity.DenseSAT.decodeC
 private theorem polyClauseClock : IsPolyTime clauseClock :=
   ((polyScan denseStep _ _).comp (polyBlocks [] (fun _ => []) (fun _ => [false]))).comp polyTail
 
--- Replace each input frame by the code of one. The first field of the PARTITION
--- reduction then holds their sum, the length of the original word written in binary.
-open MetaMathlibExt.Complexity.NPComplete.Partition in
-private theorem polyEncodeLength {w : Bits → Bits} (hw : IsPolyTime w) :
-    IsPolyTime fun x => encodeNat (w x).length := by
-  let mark := delimit (bitEncode (1 : ℕ))
-  have hm : IsPolyTime (marks mark) := polyBlocks [] (fun _ => []) (fun _ => mark)
-  have ones (s : Bits) :
-      marks mark (bitEncode s) = bitEncode (List.replicate s.length (1 : ℕ)) := by
-    change marks mark ((s.map bitEncode).map delimit).flatten =
-      (((List.replicate s.length (1 : ℕ)).map bitEncode).map delimit).flatten
-    simp only [marks_frames, List.length_map, List.map_replicate, mark]
-  have sumTime := MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
-  convert (((hw.comp polyEncode).comp hm).comp sumTime) using 2 with x
-  simp [Function.comp_def, ones, reduceToSubsetSum, Cslib.Complexity.Karp.encodeSS]
-
 /-! ### Writing the table in polynomial time -/
-
-private def skipStep (s : Bits) : Bits :=
-  if (afterFrame s).isEmpty then s else delimit (firstFrame s).tail ++ (afterFrame s).tail
-
-private theorem skip_run (d c : Bits) (k : ℕ) (hk : c.length ≤ k) :
-    firstFrame (skipStep^[k] (delimit d ++ c)) = d.drop c.length := by
-  induction c generalizing d k with
-  | nil =>
-    have he : skipStep (delimit d ++ []) = delimit d ++ [] := by
-      rw [skipStep, afterFrame_delimit]
-      rfl
-    rw [Function.iterate_fixed he, firstFrame_delimit]
-    rfl
-  | cons b c ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      rw [Function.iterate_succ_apply]
-      simpa [skipStep, List.drop_tail] using ih d.tail k (by simpa using hk)
-
-private theorem polySkip {d c : Bits → Bits} (hd : IsPolyTime d) (hc : IsPolyTime c) :
-    IsPolyTime fun x => (d x).drop (c x).length := by
-  have hs : IsPolyTime skipStep := polyIte (polyAfterFrame.comp polyIsEmpty) isPolyTime_id
-    (polyPack (polyFirstFrame.comp polyTail) (polyAfterFrame.comp polyTail))
-  have hi := hs.iterate 3 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    have hf := length_frames s
-    simp only [skipStep]
-    split
-    · omega
-    · simp only [List.length_append, length_delimit, List.length_tail]
-      omega)
-  have hp := ((polyPack hd hc).comp hi).comp polyFirstFrame
-  convert hp using 2 with x
-  exact (skip_run (d x) (c x) _ (by
-    rw [length_bitEncode_bits, List.length_append]
-    omega)).symm
 
 private def tabulate (f : Bits → Bits → Bits) (c t : Bits) : Bits :=
   (List.range t.length).flatMap fun i => f c (List.replicate i false)
 
-private def state (c t reserve acc : Bits) : Bits :=
-  delimit c ++ (delimit t ++ (delimit reserve ++ acc))
-
--- Each step prepends a chunk and spends the same number of reserve bits.
--- This bounds length growth even for states outside the initialized loop.
-private def visit (f : Bits → Bits → Bits) (s : Bits) : Bits :=
-  let c := firstFrame s
-  let t := firstFrame (afterFrame s)
-  let r := afterFrame (afterFrame s)
-  let chunk := f c t.tail
-  if t.isEmpty then s
-  else if chunk.length ≤ (firstFrame r).length then
-    state c t.tail ((firstFrame r).drop chunk.length) (chunk ++ afterFrame r)
-  else s
-
-private theorem visit_length (f : Bits → Bits → Bits) (s : Bits) :
-    (visit f s).length ≤ s.length + 3 := by
-  have h₁ := length_frames s
-  have h₂ := length_frames (afterFrame s)
-  have h₃ := length_frames (afterFrame (afterFrame s))
-  unfold visit
-  dsimp only
-  split
-  · omega
-  split
-  · rename_i ht hr
-    have ht' : 0 < (firstFrame (afterFrame s)).length := by
-      cases he : firstFrame (afterFrame s) <;> simp_all
-    simp only [state, List.length_append, length_delimit, List.length_tail, List.length_drop]
-    omega
-  · omega
-
-private theorem visit_run (f : Bits → Bits → Bits) (c : Bits) (bound : ℕ)
-    (t : Bits) (ht : t = List.replicate t.length false)
-    (hb : ∀ j < t.length, (f c (List.replicate j false)).length ≤ bound)
-    (r a : Bits) (hr : t.length * bound ≤ r.length) (k : ℕ) (hk : t.length ≤ k) :
-    afterFrame (afterFrame (afterFrame ((visit f)^[k] (state c t r a)))) =
-      tabulate f c t ++ a := by
-  induction t generalizing k r a with
-  | nil =>
-    have he : visit f (state c [] r a) = state c [] r a := by simp [visit, state]
-    rw [Function.iterate_fixed he]
-    simp [state, tabulate]
-  | cons b t ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      have ht' : t = List.replicate t.length false := by
-        have he : b :: t = false :: List.replicate t.length false := ht
-        exact (List.cons.inj he).2
-      let chunk := f c t
-      have hchunk : chunk.length ≤ bound := by
-        have h := hb t.length (by simp)
-        rwa [← ht'] at h
-      have hr' : t.length * bound + bound ≤ r.length := by
-        simpa [Nat.succ_mul] using hr
-      have hcr : chunk.length ≤ r.length := by omega
-      have he : visit f (state c (b :: t) r a) =
-          state c t (r.drop chunk.length) (chunk ++ a) := by simp [visit, state, chunk, hcr]
-      rw [Function.iterate_succ_apply, he, ih ht' (fun j hj => hb j (by simp; omega)) _ _
-        (by simp only [List.length_drop]; omega) k (by simpa using hk)]
-      simp only [tabulate, List.length_cons, List.range_succ, List.flatMap_append,
-        List.flatMap_cons, List.flatMap_nil, List.append_nil, List.append_assoc]
-      congr 1
-      rw [← ht']
-
 private theorem polyTabulate {f : Bits → Bits → Bits}
     (hf : IsPolyTime fun s => f (firstFrame s) (afterFrame s))
     {c t : Bits → Bits} (hc : IsPolyTime c) (ht : IsPolyTime t) :
-    IsPolyTime fun x => tabulate f (c x) (t x) := by
-  let j := polyAfterFrame.comp polyFirstFrame
-  let r := polyAfterFrame.comp polyAfterFrame
-  have htail := j.comp polyTail
-  have hchunk : IsPolyTime fun x => f (firstFrame x) (firstFrame (afterFrame x)).tail := by
-    convert (polyPack polyFirstFrame htail).comp hf using 2 with x
-    simp [Function.comp_apply]
-  have hr := r.comp polyFirstFrame
-  have ha := r.comp polyAfterFrame
-  have hle := (polyPair hr hchunk).comp polyLengthLe
-  have hs : IsPolyTime (visit f) := by
-    have hupdate := polyPack polyFirstFrame
-      (polyPack htail (polyPack (polySkip hr hchunk) (polyAppend hchunk ha)))
-    convert polyIte (j.comp polyIsEmpty) isPolyTime_id
-      (polyIte hle hupdate isPolyTime_id) using 2 with x
-    simp [visit, state, Function.comp_apply]
-  have hiter := hs.iterate 9 (fun x => by
-    simp only [length_bitEncode_bits]
-    have h := visit_length f x
-    omega)
-  obtain ⟨q, hq⟩ := hf.length_bound
-  let input (x : Bits) := delimit (c x) ++ t x
-  let padding (x : Bits) := List.replicate ((Polynomial.X * q).eval (input x).length) false
-  let clock (x : Bits) := List.replicate (t x).length false
-  have hclock : IsPolyTime clock := by
-    have hsize := polySize Polynomial.X
-    simp only [Polynomial.eval_X] at hsize
-    exact ht.comp hsize
-  have hpad : IsPolyTime padding := (polyPack hc ht).comp (polySize (Polynomial.X * q))
-  have hinit : IsPolyTime (fun x => state (c x) (clock x) (padding x) []) :=
-    polyPack hc (polyPack hclock (polyPack hpad (polyConst [])))
-  convert (hinit.comp hiter).comp ha using 2 with x
-  simp only [Function.comp_apply]
-  have hj : ∀ i < (clock x).length,
-      (f (c x) (List.replicate i false)).length ≤ q.eval (input x).length := by
-    intro i hi
-    have h := hq (delimit (c x) ++ List.replicate i false)
-    simp only [firstFrame_delimit, afterFrame_delimit] at h
-    refine h.trans (TM2Composition.eval_mono q ?_)
-    have hi' : i ≤ (t x).length := by simpa [clock] using hi.le
-    simpa [input] using Nat.add_le_add_left hi' (delimit (c x)).length
-  have enough : (clock x).length * q.eval (input x).length ≤ (padding x).length := by
-    simp only [clock, padding, List.length_replicate, Polynomial.eval_mul, Polynomial.eval_X]
-    exact Nat.mul_le_mul_right _ (by simp [input])
-  have hsteps : (clock x).length ≤ (bitEncode (state (c x) (clock x) (padding x) [])).length + 1 :=
-    by simp [state, length_bitEncode_bits, length_delimit]; omega
-  rw [visit_run f (c x) _ _ (by simp [clock]) hj _ [] enough _ hsteps]
-  simp [tabulate, clock]
+    IsPolyTime fun x => tabulate f (c x) (t x) :=
+  polyFlatMapRange (f := fun x i => f (c x) (List.replicate i false)) (.length ht) (by
+    simpa [Function.comp_def] using
+      (polyPack (polyAfterFrame.comp hc) (PolyCount.length polyFirstFrame)).comp hf)
 
 private inductive RowKind | heavy | link | clause
 
@@ -656,11 +481,6 @@ private theorem polyConsFalse {f : Bits → Bits} (hf : IsPolyTime f) :
     IsPolyTime fun x => false :: f x :=
   polyAppend (polyConst [false]) hf
 
-private theorem polySameLength {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun x => decide ((f x).length = (g x).length) := by
-  simpa only [Function.comp_apply, decode_encodeNat] using
-    polyNatEq (polyEncodeLength hf) (polyEncodeLength hg)
-
 private def slotTest (x c v : Bits) (b : Bool) : Bool :=
   decide (decodeNat (slotAt x c.length v.length) = decodeNat (slotCode (some b)))
 
@@ -668,8 +488,8 @@ private theorem polySlotTest {x c v : Bits → Bits}
     (hx : IsPolyTime x) (hc : IsPolyTime c) (hv : IsPolyTime v) (b : Bool) :
     IsPolyTime fun s => slotTest (x s) (c s) (v s) b := by
   have hd : IsPolyTime denseFrames := polyScan denseStep (fun _ => [false]) none
-  have h := polyFrameAt (polyEncodeLength hv)
-    (polyFrameAt (polyEncodeLength hc) (hx.comp hd))
+  have h := polyFrameAt (PolyCount.length hv).binary
+    (polyFrameAt (PolyCount.length hc).binary (hx.comp hd))
   exact polyNatEq h (polyConst (slotCode (some b)))
 
 private def entry (kind : RowKind) (x c v d w : Bits) (b : Bool) : ℕ :=
@@ -685,8 +505,8 @@ private theorem polyEntry (kind : RowKind) {x c v d w : Bits → Bits}
     (hx : IsPolyTime x) (hc : IsPolyTime c) (hv : IsPolyTime v)
     (hd : IsPolyTime d) (hw : IsPolyTime w) (b : Bool) :
     IsPolyTime fun s => delimit (bitEncode (entry kind (x s) (c s) (v s) (d s) (w s) b)) := by
-  have hcd := polySameLength hc hd
-  have hvw := polySameLength hv hw
+  have hcd := PolyCount.eq (.length hc) (.length hd)
+  have hvw := PolyCount.eq (.length hv) (.length hw)
   have hbad := polyConst (delimit (bitEncode (3 : ℕ)))
   have hunit := polyConst (delimit (bitEncode (1 : ℕ)))
   cases kind with
@@ -696,8 +516,8 @@ private theorem polyEntry (kind : RowKind) {x c v d w : Bits → Bits}
   | link =>
     cases b with
     | false =>
-      have hs := polySameLength (polyConsFalse hc) hd
-      have hlast := polySameLength hc (hx.comp polyClauseClock)
+      have hs := PolyCount.eq (.length (polyConsFalse hc)) (.length hd)
+      have hlast := PolyCount.eq (.length hc) (.length (hx.comp polyClauseClock))
       have hzero := hd.comp polyIsEmpty
       have hwrap := IsPolyTime.combine (· && ·) hlast hzero
       have hgood := IsPolyTime.combine (· && ·) hvw (IsPolyTime.combine (· || ·) hs hwrap)
@@ -778,21 +598,6 @@ private def jobCoord {m n : ℕ} (j : GadgetJob m n) : RowKind × ℕ × ℕ :=
   | .inr (.inl p) => (.link, p.1, p.2)
   | .inr (.inr i) => (.clause, i, 0)
 
-private theorem rotate_iff {m : ℕ} (c d : Fin (m + 1)) :
-    d = finRotate (m + 1) c ↔ c.val + 1 = d.val ∨ c.val = m ∧ d.val = 0 := by
-  have hc := c.isLt
-  have hd := d.isLt
-  by_cases h : c.val < m
-  · have hs : finRotate (m + 1) c = ⟨c.val + 1, by omega⟩ := finRotate_of_lt h
-    rw [hs, Fin.ext_iff]
-    change d.val = c.val + 1 ↔ _
-    omega
-  · have he : c = Fin.last m := Fin.ext (by simp; omega)
-    have hs : finRotate (m + 1) c = 0 := he ▸ finRotate_last
-    rw [hs, Fin.ext_iff]
-    change d.val = 0 ↔ _
-    omega
-
 private theorem entry_cost (x : Bits) (j : GadgetJob (formula x).length (x.length + 1))
     (k : GadgetMachine (formula x).length (x.length + 1)) :
     entry (jobCoord j).1 x (List.replicate (jobCoord j).2.1 false)
@@ -806,9 +611,8 @@ private theorem entry_cost (x : Bits) (j : GadgetJob (formula x).length (x.lengt
     · simp only [jobCoord, entry, cost, List.length_replicate, clauseClock_length,
         Bool.false_eq_true, ite_false, Prod.mk.injEq, and_false, false_or, and_true, next]
       apply if_congr ?_ rfl rfl
-      rw [rotate_iff]
-      simp only [Fin.ext_iff]
-      exact ⟨fun ⟨hv, hc⟩ => ⟨hc, hv.symm⟩, fun ⟨hc, hv⟩ => ⟨hv.symm, hc⟩⟩
+      simp only [formula, Fin.ext_iff, coe_finRotate, Fin.val_last]
+      split_ifs <;> omega
     · simp only [jobCoord, entry, cost, List.length_replicate, ite_true, Prod.mk.injEq,
         and_true, Bool.true_eq_false, and_false, or_false, Fin.ext_iff]
       congr 1
@@ -884,14 +688,15 @@ private theorem polyEncodeInstance :
     IsPolyTime fun x => bitEncode (instanceFor (formula x) (x.length + 1)) := by
   have copiesTime : IsPolyTime copyClock := polyConsFalse polyClauseClock
   have varsTime : IsPolyTime variableClock := polyConsFalse isPolyTime_id
-  have pairCount := polyEncodeMul (polyEncodeLength copiesTime) (polyEncodeLength varsTime)
+  have pairCount := polyEncodeMul (PolyCount.length copiesTime).binary
+    (PolyCount.length varsTime).binary
   have machineCount := polyEncodeMul pairCount (polyConst (encodeNat 2))
   have copyRows (kind) := polyTabulate (polyCopiesRows kind) isPolyTime_id copiesTime
   have clauses := polyTabulate (f := fun z c => rowBits .clause z c [])
     (polyRow .clause polyFirstFrame polyAfterFrame (polyConst [])) isPolyTime_id polyClauseClock
   convert polyPack machineCount (polyAppend (copyRows .heavy) (polyAppend (copyRows .link) clauses))
     using 2 with x
-  simpa only [decode_encodeNat, id_eq] using encode_instance x
+  simpa only [BinaryNatEncoding.bitEncode_nat, decode_encodeNat, id_eq] using encode_instance x
 
 open Cslib.Complexity.DenseSAT (denseSatDec) in
 private theorem denseSat_reduction :
