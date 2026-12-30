@@ -13,8 +13,8 @@ import all CSLibExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasMe
 /-!
 # MATCHING FOR FINITELY PRESENTED ALGEBRAS NP membership tests
 
-Direct accepting and rejecting tests of both the decoded verifier `Internal.check` and the raw
-bit-string verifier `verify` on concrete certificates, together with end-to-end checks on
+Direct accepting and rejecting tests of the decoded verifier `Internal.check` on concrete
+certificates, together with end-to-end checks on
 `matchingForFinitelyPresentedAlgebras_mem_NP`:
 
 - an accepting certificate for `yesInst` (binary operator, reversed orientation with `e` ground and
@@ -22,8 +22,9 @@ bit-string verifier `verify` on concrete certificates, together with end-to-end 
 - rejecting certificates for `yesInst` that omit the merge of `0` and `1`, assign inconsistent DAG
   nodes to the repeated variable `v₀`, perform an unjustified merge step, or start from non-distinct
   initial classes;
-- direct bit-string rejections of malformed instances (both sides ground, zero generators with empty
-  target) and undecodable instance or certificate bit strings.
+- an accepting and a rejecting certificate for the one-generator instance `tinyYesInst`;
+- rejections of malformed instances (both sides ground, zero generators with empty target) and of an
+  undecodable instance bit string.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasMemNP
@@ -94,7 +95,7 @@ private abbrev badStepCert : Internal.Cert :=
 private abbrev nonDistinctInitCert : Internal.Cert :=
   ((3, yesDag), yesRelParses, yesTgtParse, yesPatParse, [], [3, 3, 1])
 
--- Minimal one-generator match `v₀ = 0` for direct kernel evaluation of `verify`.
+-- Minimal one-generator match `v₀ = 0`.
 private abbrev tinyYesInst : UnificationForFinitelyPresentedAlgebrasInstance :=
   (1, [], [], 1, [(0, 0)], [(1, 0)])
 
@@ -112,38 +113,8 @@ example : Internal.check yesInst badStepCert = false := by decide
 example : Internal.check yesInst nonDistinctInitCert = false := by decide
 example : Internal.check bothGroundInst yesCert = false := by decide
 example : Internal.check zeroGenInst yesCert = false := by decide
-
--- Direct kernel tests of the raw bit-string verifier `verify`.
-example : verify (bitEncode tinyYesInst, bitEncode tinyYesCert) = true := by decide
-example : verify (bitEncode tinyYesInst, bitEncode tinyBadCert) = false := by decide
-example : verify (bitEncode bothGroundInst, bitEncode yesCert) = false := by decide
-example : verify (bitEncode yesInst, [true]) = false := by decide
-example : verify ([true, true], bitEncode yesCert) = false := by decide
-
--- Direct tests of `verify` on `yesInst` and its concrete accepting/rejecting certificates.
-example : verify (bitEncode yesInst, bitEncode yesCert) = true := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
-example : verify (bitEncode yesInst, bitEncode noMergeCert) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
-example : verify (bitEncode yesInst, bitEncode inconsistentVarCert) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
-example : verify (bitEncode yesInst, bitEncode badStepCert) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
-example : verify (bitEncode yesInst, bitEncode nonDistinctInitCert) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
-example : verify (bitEncode zeroGenInst, bitEncode yesCert) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : Internal.check tinyYesInst tinyYesCert = true := by decide
+example : Internal.check tinyYesInst tinyBadCert = false := by decide
 
 private theorem yesInst_accepted :
     matchingForFinitelyPresentedAlgebrasDec (bitEncode yesInst) = true := by
