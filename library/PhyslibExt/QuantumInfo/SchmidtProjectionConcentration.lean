@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.RingTheory.Polynomial.Bernstein
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -108,20 +108,13 @@ private def prob (p : ℝ) (n : ℕ) (k : K n) :=
 private def mass (p : ℝ) {n : ℕ} (x : W n) :=
   B p n (w x)
 
-private lemma count (n : ℕ) (k : K n) :
-    (univ.filter fun x : W n ↦ w x = k).card = n.choose k := by
-  have eq : (univ.filter fun x : W n ↦ w x = k) = univ.powersetCard k := by
-    ext x
-    simp [w, Fin.ext_iff]
-  rw [eq, card_powersetCard]; simp
-
 private lemma sizePos (n : ℕ) (k : K n) : 0 < size n k := by
   unfold size
   exact_mod_cast Nat.choose_pos (by omega : k.val ≤ n)
 
 private lemma fiber {n : ℕ} (k : K n) (c : ℝ) :
     (∑ x : W n, if w x = k then c else 0) = size n k * c := by
-  rw [← Finset.sum_filter, Finset.sum_const, count]; simp [size, nsmul_eq_mul]
+  simp [← Finset.sum_filter, w, Fin.ext_iff, size]
 
 private lemma group {n : ℕ} (f : K n → ℝ) :
     ∑ x : W n, f (w x) = ∑ k : K n, size n k * f k := by
@@ -129,56 +122,26 @@ private lemma group {n : ℕ} (f : K n → ℝ) :
     _ = ∑ x : W n, ∑ k : K n, if w x = k then f k else 0 := by simp
     _ = _ := by rw [sum_comm]; exact sum_congr rfl fun k _ ↦ fiber k (f k)
 
-/-- Identify a set of occupied sites with its Boolean word. -/
-private def bits (n : ℕ) : W n ≃ (Fin n → Bool)
-    where
-  toFun x i := decide (i ∈ x)
-  invFun f := univ.filter (fun i ↦ f i = true)
-  left_inv x := by ext i; simp
-  right_inv f := by funext i; cases h : f i <;> simp [h]
-
-/-- One-site probability in the Schmidt basis. -/
-private def single (p : ℝ) (b : Bool) : ℝ :=
-  if b then p else 1 - p
-
-/-- Independent product probability of a Boolean word. -/
-private def weightFn (p : ℝ) {n : ℕ} (x : Fin n → Bool) :=
-  ∏ i, single p (x i)
-
-private lemma word_prod (p : ℝ) {n : ℕ} (x : W n) : weightFn p (bits n x) = mass p x := by
-  unfold weightFn single; change (∏ i : Fin n, if decide (i ∈ x) then p else 1 - p) = _
-  simp only [decide_eq_true_eq]; rw [Finset.prod_ite]
-  have hh : (univ.filter fun i : Fin n ↦ i ∉ x) = xᶜ := by ext; simp
-  simp [mass, B, w, hh, Finset.card_compl]
-
-private lemma total_ent (p : ℝ) (n : ℕ) :
-    (∑ x : Fin n → Bool, weightFn p x) = 1 ∧
-      (∑ x : Fin n → Bool, Real.negMulLog (weightFn p x)) = n * Real.binEntropy p := by
-  induction n with
-  | zero => simp [weightFn]
-  | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n + 1) ↦ Bool)
-    have wt (x : Bool × (Fin n → Bool)) :
-      weightFn p (e x) = single p x.1 * weightFn p x.2 := by
-      simp [weightFn, e, Fin.prod_univ_succ]
-    constructor
-    · rw [← Equiv.sum_comp e (weightFn p)]
-      simp only [wt, Fintype.sum_prod_type, ← Finset.mul_sum, ih.1, mul_one]; simp [single]
-    · rw [← Equiv.sum_comp e (fun x ↦ Real.negMulLog (weightFn p x))]
-      simp only [wt, Fintype.sum_prod_type, Real.negMulLog_mul, Finset.sum_add_distrib,
-        ← Finset.sum_mul, ← Finset.mul_sum, ih.1, ih.2, one_mul]
-      simp [single, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub]; ring
+private lemma total (p : ℝ) (n : ℕ) : ∑ k : K n, prob p n k = 1 := by
+  simpa [bernsteinPolynomial, Finset.sum_range, prob, size, B, mul_assoc, Polynomial.eval_finsetSum]
+    using congrArg (Polynomial.eval p) (bernsteinPolynomial.sum ℝ n)
 
 private lemma words_total (p : ℝ) (n : ℕ) :
     (∑ x : W n, mass p x) = 1 ∧
-      (∑ x : W n, Real.negMulLog (mass p x)) = n * Real.binEntropy p :=
-  by
-  obtain ⟨h, e⟩ := total_ent p n; rw [← Equiv.sum_comp (bits n) (weightFn p)] at h
-  rw [← Equiv.sum_comp (bits n) (fun x ↦ Real.negMulLog (weightFn p x))] at e
-  simpa only [word_prod] using And.intro h e
-
-private lemma total (p : ℝ) (n : ℕ) : ∑ k : K n, prob p n k = 1 :=
-  (group (B p n)).symm.trans (words_total p n).1
+      (∑ x : W n, Real.negMulLog (mass p x)) = n * Real.binEntropy p := by
+  have mean : ∑ k : K n, k * prob p n k = n * p := by
+    simpa [bernsteinPolynomial, Finset.sum_range, prob, size, B, mul_assoc,
+      Polynomial.eval_finsetSum] using
+      congrArg (Polynomial.eval p) (bernsteinPolynomial.sum_smul ℝ n)
+  have e (k : K n) : size n k * Real.negMulLog (B p n k) =
+      k * prob p n k * (Real.log (1 - p) - Real.log p) - prob p n k * (n * Real.log (1 - p)) := by
+    rw [prob, B, Real.negMulLog_mul]
+    simp only [Real.negMulLog, Real.log_pow, Nat.cast_sub (by omega : k.val ≤ n)]
+    ring
+  refine ⟨(group (B p n)).trans (total p n), (group fun k ↦ Real.negMulLog (B p n k)).trans ?_⟩
+  simp_rw [e, Finset.sum_sub_distrib, ← Finset.sum_mul, total, mean,
+    Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog]
+  ring
 
 private lemma nn {p : ℝ} (hp : p ∈ Set.Icc 0 1) (n : ℕ) (k : K n) : 0 ≤ B p n k :=
   mul_nonneg (pow_nonneg hp.1 _) (pow_nonneg (sub_nonneg.mpr hp.2) _)
@@ -381,26 +344,10 @@ private lemma copies_entry {p : ℝ} (hp : p ∈ Set.Icc 0 1) (n : ℕ) (x y : W
     inputState n p x y =
       ∏ i : Fin n,
         (if (i ∈ x ↔ i ∈ y) then (Real.sqrt (if i ∈ x then p else 1 - p) : ℂ) else 0) := by
-  by_cases h : x = y
-  · subst y
-    simp only [input_form, D, Matrix.diagonal_apply_eq, iff_self, ite_true,
-      ← Complex.ofReal_prod]
-    rw [← word_prod, weightFn,
-      Real.sqrt_prod _
-        (fun i _ ↦ by
-          unfold single
-          split <;>
-            first
-            | exact hp.1
-            | exact sub_nonneg.mpr hp.2)]
-    simp [single, bits]
-  · obtain ⟨i, hi⟩ : ∃ i, ¬(i ∈ x ↔ i ∈ y) := by by_contra! hh; exact h (Finset.ext hh)
-    rw [show inputState n p x y = 0 by simp [input_form, D, h]]; symm
-    exact Finset.prod_eq_zero (mem_univ i) (ite_eq_right hi)
-
-private lemma bin_law {p : ℝ} (hp : p ∈ Set.Icc 0 1) (n : ℕ) (k : K n) :
-    bornProbability n p k = (ProbabilityTheory.binomial n ⟨p, hp⟩).real { k.val } := by
-  rw [probability hp, ProbabilityTheory.binomial_real_singleton]; unfold prob size B; ring
+  rw [Fintype.prod_ite_zero, ← Complex.ofReal_prod, ← Real.sqrt_prod _ fun i _ ↦ by
+    split_ifs; exacts [hp.1, sub_nonneg.mpr hp.2]]
+  simp [inputState, Matrix.diagonal_apply, Finset.ext_iff, Finset.prod_ite, Finset.filter_not,
+    Finset.card_univ_sdiff]
 
 /-! ## C. Finite-block balance and asymptotic yield -/
 
@@ -482,7 +429,8 @@ theorem outcome_probability {p : ℝ} (hp : p ∈ Set.Icc 0 1) (n : ℕ) (k : Fi
     bornProbability n p k = (n.choose k : ℝ) * p ^ k.val * (1 - p) ^ (n - k.val) ∧
     bornProbability n p k = (ProbabilityTheory.binomial n ⟨p, hp⟩).real {k.val} ∧
     ((outcomeLaw p hp n) k).toReal = bornProbability n p k := by
-  exact ⟨(probability hp n k).trans (by unfold prob size B; ring), bin_law hp n k,
+  exact ⟨(probability hp n k).trans (by unfold prob size B; ring),
+    (probability hp n k).trans (lawval hp n k).symm,
     (lawval hp n k).trans (probability hp n k).symm⟩
 
 /-- **Conditional maximally entangled branch.** For a positive-probability weight $k$, divide
