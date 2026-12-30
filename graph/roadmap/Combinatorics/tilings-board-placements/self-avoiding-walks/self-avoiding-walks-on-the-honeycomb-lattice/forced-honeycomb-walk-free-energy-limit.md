@@ -14,5 +14,4 @@ Relate the endpoint-tilted enumeration to the native honeycomb walk model, handl
 
 ## Sources
 
-- [Claimed statement: `OAI.HoneycombForce.logPartition_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HoneycombFreeEnergy.lean#L64-L67)
-- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/237.md)
+- OpenAI (2026), openai/math.
