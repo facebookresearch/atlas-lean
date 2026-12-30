@@ -10,7 +10,12 @@ module
 
 public import Mathlib.Data.Nat.PrimeFin
 public import MathlibExt.Data.Set.Density
-public import Batteries.Util.ProofWanted
+import MathlibExt.NumberTheory.ErdosProblem851.NearFull
+import MathlibExt.NumberTheory.ErdosProblem851.PrimeCount
+
+/-!
+# Romanoff's theorem and Erdős problem 851
+-/
 
 @[expose] public section
 
@@ -61,6 +66,19 @@ noncomputable def Statement : Prop :=
   0 < Set.lowerDensity {m | PrimeRepresentable m} ∧
     ∀ (ε : ℝ), ε > 0 → ∃ r : ℕ, 1 - ε ≤ Set.lowerDensity {m | Representable r m}
 
+private theorem lowerDensity_of_counts (P : ℕ → Prop) (c : ℝ)
+    (h : ∀ᶠ N : ℕ in Filter.atTop, open Classical in
+      N * c ≤ (((Finset.range N).filter P).card : ℝ)) : c ≤ Set.lowerDensity {m | P m} := by
+  classical
+  apply Filter.le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le _ (fun n ↦
+    Set.partialDensity_le_one {m | P m} Set.univ n))
+  filter_upwards [h, Filter.eventually_ge_atTop 1] with N hN hpos
+  have he : ({m | P m} ∩ Set.Iio N : Set ℕ) = ↑((Finset.range N).filter P) := by
+    ext m; simp [and_comm]
+  simp only [Set.partialDensity, Set.inter_univ, Set.univ_inter, he, Set.ncard_coe_finset,
+    Set.ncard_Iio_nat]
+  exact (le_div_iff₀ (Nat.cast_pos.mpr hpos)).mpr (by linarith only [hN])
+
 /--
 **Erdős Problem 851 on powers of two plus numbers with few prime factors.** The statement that the
 set of natural numbers of the form $2^k + p$, with $k$ a natural number and $p$ prime, has positive
@@ -79,6 +97,11 @@ Source: N. P. Romanoff, Über einige Sätze der additiven Zahlentheorie, Math. A
 668–678, doi:10.1007/BF01449161; T. F. Bloom, Erdős Problems, Problem #851,
 https://www.erdosproblems.com/851 (read via a cached copy of 28 November 2026).
 -/
-public theorem_wanted Statement_holds : Statement
+public theorem Statement_holds : Statement := by
+  obtain ⟨c, hc, hprime⟩ := Romanoff.eventually_prime_count
+  refine ⟨hc.trans_le (lowerDensity_of_counts PrimeRepresentable c hprime), ?_⟩
+  intro ε hε
+  obtain ⟨r, hr⟩ := Romanoff.eventually_almost_count ε hε
+  exact ⟨r, lowerDensity_of_counts (Representable r) (1 - ε) hr⟩
 
 end MathlibExt.NumberTheory.ErdosProblem851Wanted
