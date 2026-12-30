@@ -115,14 +115,16 @@ theorem toSplit_of_ne {x : X} (hx : x ≠ t) :
 theorem toSplit_of_self : toSplit t (FreeGroup.of t) = inr (Multiplicative.ofAdd 1) := by
   simp [toSplit]
 
-private theorem toSplit_rel (r : FreeGroup X) (hr : (toSplit t r).right = 1) :
+-- When the exponent sum vanishes, the split relator lies in the base factor.
+theorem toSplit_rel (r : FreeGroup X) (hr : (toSplit t r).right = 1) :
     toSplit t r = inl (toSplit t r).left := by
   ext
   · simp
   · simp [hr]
 
+-- A generator at a given height is sent to the corresponding conjugate.
 omit [DecidableEq X] in
-private theorem ofSplit_inl_of (a : Other t) (j : ℤ) :
+theorem ofSplit_inl_of (a : Other t) (j : ℤ) :
     ofSplit t (inl (FreeGroup.of (a, j))) =
       FreeGroup.of t ^ j * FreeGroup.of a.1 * (FreeGroup.of t ^ j)⁻¹ := by
   simp [ofSplit]
@@ -397,8 +399,9 @@ include hφ hr hrI in
       splitToHNN_inl_map rI φ hφ h hμ hν, PresentedGroup.one_of_mem (Set.mem_singleton _),
       _root_.map_one])
 
+-- Send each letter of the height interval to the corresponding conjugate.
 include hr hrI in
-private def baseToPresented : Base rI →* PresentedGroup ({r} : Set (FreeGroup X)) :=
+@[expose] def baseToPresented : Base rI →* PresentedGroup ({r} : Set (FreeGroup X)) :=
   PresentedGroup.toGroup
     (f := fun p => PresentedGroup.mk _ (ofSplit t (inl (FreeGroup.of p.1)))) (by
     intro r₀ hr₀
@@ -410,7 +413,8 @@ private def baseToPresented : Base rI →* PresentedGroup ({r} : Set (FreeGroup 
     rw [this, MonoidHom.comp_apply, hrI, MonoidHom.comp_apply, MonoidHom.comp_apply,
       ← toSplit_rel t r hr, ofSplit_toSplit_apply, PresentedGroup.one_of_mem (Set.mem_singleton _)])
 
-private theorem baseToPresented_of (p : Win t μ ν) :
+-- Evaluation of the base homomorphism on a generator of the interval.
+theorem baseToPresented_of (p : Win t μ ν) :
     baseToPresented rI r hr hrI (PresentedGroup.of p) =
       PresentedGroup.mk _ (FreeGroup.of t ^ p.1.2 * FreeGroup.of p.1.1.1 *
         (FreeGroup.of t ^ p.1.2)⁻¹) := by
@@ -451,10 +455,10 @@ private theorem baseToPresented_conj (g : Base rI) (hg : g ∈ lowerSub rI) :
 
 include hφ in
 /-- The map sending the stable letter to the distinguished generator. -/
-def hnnToPresented : HNN →* PresentedGroup ({r} : Set (FreeGroup X)) :=
+@[expose] def hnnToPresented : HNN →* PresentedGroup ({r} : Set (FreeGroup X)) :=
   HNNExtension.lift (baseToPresented rI r hr hrI)
     (PresentedGroup.mk ({r} : Set (FreeGroup X)) (FreeGroup.of t))
-    (fun g => baseToPresented_conj rI φ hφ r hr hrI g.1 g.2)
+    (by exact fun g => baseToPresented_conj rI φ hφ r hr hrI g.1 g.2)
 
 /-- The HNN presentation for a rewritten relator with a compatible shift at exponent sum zero. -/
 @[expose] def magnusHNNEquiv : PresentedGroup ({r} : Set (FreeGroup X)) ≃* HNN where
@@ -583,14 +587,16 @@ private theorem isReduced_rewriteAux (L : List (X × Bool)) (hL : IsReduced L) (
             simpa using this
           exact (isReduced_cons_cons.mp hL).1 hxy
 
-private theorem isCyclicallyReduced_of_isReduced_append_self {α : Type*} {L : List (α × Bool)}
+-- A word whose square is reduced is cyclically reduced.
+theorem isCyclicallyReduced_of_isReduced_append_self {α : Type*} {L : List (α × Bool)}
     (h : IsReduced (L ++ L)) : IsCyclicallyReduced L := by
   unfold FreeGroup.IsReduced at h
   rw [List.isChain_append] at h
   obtain ⟨h1, -, h3⟩ := h
   exact ⟨h1, fun a ha b hb => h3 a ha b hb⟩
 
-private theorem isReduced_append_self {α : Type*} {L : List (α × Bool)}
+-- The square of a cyclically reduced word is reduced.
+theorem isReduced_append_self {α : Type*} {L : List (α × Bool)}
     (h : IsCyclicallyReduced L) :
     IsReduced (L ++ L) := by
   have := (IsCyclicallyReduced.flatten_replicate h 2).isReduced

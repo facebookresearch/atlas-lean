@@ -17,7 +17,7 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.SplitIfs
-import MathlibExt.GroupTheory.Internal.Freiheitssatz.Basic
+public import MathlibExt.GroupTheory.Internal.Freiheitssatz.Basic
 import MathlibExt.GroupTheory.Internal.Freiheitssatz.Unipotent
 
 /-!
@@ -384,7 +384,8 @@ private theorem fs_stable_head (n : ℕ) (IH : FSBelow.{u} n) {X : Type u} [Deci
   rw [key, MonoidHom.coe_comp, MonoidHom.coe_comp]
   exact E.symm.injective.comp (Function.Injective.comp (HNNExtension.of_injective φ) hj)
 
-private theorem toSplit_conj_right {X : Type u} [DecidableEq X] (t : X) (g r : FreeGroup X)
+-- The zero exponent sum condition is invariant under conjugation.
+public theorem toSplit_conj_right {X : Type u} [DecidableEq X] (t : X) (g r : FreeGroup X)
     (hσ : (toSplit t r).right = 1) : (toSplit t (g * r * g⁻¹)).right = 1 := by
   rw [_root_.map_mul, _root_.map_mul, _root_.map_inv, SemidirectProduct.mul_right,
     SemidirectProduct.mul_right, SemidirectProduct.inv_right, hσ, mul_one, mul_inv_cancel]
@@ -417,7 +418,8 @@ private theorem mk_one_injective :
     exact Subgroup.normalClosure_le_normal (by simp)
   rwa [h1, Subgroup.mem_bot] at this
 
-private noncomputable def trivialEquiv : FreeGroup Y ≃* PresentedGroup ({1} : Set (FreeGroup Y)) :=
+-- The free group presented with a trivial relation.
+public noncomputable def trivialEquiv : FreeGroup Y ≃* PresentedGroup ({1} : Set (FreeGroup Y)) :=
   MulEquiv.ofBijective (PresentedGroup.mk _) ⟨mk_one_injective, PresentedGroup.mk_surjective _⟩
 
 private theorem subMap_one_injective (P : Y → Prop) :
@@ -931,7 +933,8 @@ private theorem thetaLetter_injective : Function.Injective (thetaLetter x y) := 
     have := congrArg Subtype.val hab
     simpa using this
 
-private def caseBRho (r : FreeGroup X) :
+-- Map of the presentations induced by the change of letters.
+@[expose] public def caseBRho (r : FreeGroup X) :
     PresentedGroup ({r} : Set (FreeGroup X)) →*
       PresentedGroup ({psi x y α β r} : Set (FreeGroup (Option X))) :=
   PresentedGroup.toGroup (f := fun w => PresentedGroup.mk _ (psiGen x y α β w)) (by

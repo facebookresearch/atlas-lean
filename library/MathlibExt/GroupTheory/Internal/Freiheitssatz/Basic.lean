@@ -77,7 +77,8 @@ theorem fs_of_only {X : Type u} [DecidableEq X] (r : FreeGroup X) (y : X)
     subst hx
     cases b <;> simp [killY, FreeGroup.of]
 
-private def conjEquiv {X : Type u} (r g : FreeGroup X) :
+-- Conjugating the relator does not change the presented group up to isomorphism.
+@[expose] def conjEquiv {X : Type u} (r g : FreeGroup X) :
     PresentedGroup ({r} : Set (FreeGroup X)) ≃*
       PresentedGroup ({g * r * g⁻¹} : Set (FreeGroup X)) :=
   QuotientGroup.quotientMulEquivOfEq (by
@@ -142,8 +143,9 @@ private theorem isCyclicallyReduced_rotate {p : X × Bool} {L : List (X × Bool)
 
 variable [DecidableEq X]
 
+-- Cyclic rotation preserves cyclic reduction and gives a conjugate word.
 omit [DecidableEq X] in
-private theorem rotate_props (L : List (X × Bool)) (hL : IsCyclicallyReduced L) (k : ℕ) :
+theorem rotate_props (L : List (X × Bool)) (hL : IsCyclicallyReduced L) (k : ℕ) :
     IsCyclicallyReduced (L.rotate k) ∧
       ∃ g : FreeGroup X, FreeGroup.mk (L.rotate k) = g * FreeGroup.mk L * g⁻¹ := by
   induction k generalizing L with
@@ -359,8 +361,9 @@ section MapReduced
 
 variable {α β : Type*} (f : α → β) (hf : Function.Injective f)
 
+-- An injective relabelling preserves and reflects reduction of words.
 include hf in
-private theorem isReduced_map_iff (L : List (α × Bool)) :
+theorem isReduced_map_iff (L : List (α × Bool)) :
     IsReduced (L.map fun p => (f p.1, p.2)) ↔ IsReduced L := by
   unfold FreeGroup.IsReduced
   rw [List.isChain_map]
@@ -472,7 +475,9 @@ section PowList
 
 variable {Y : Type*}
 
-private def powList (a : Y) (k : ℤ) : List (Y × Bool) := List.replicate k.natAbs (a, decide (0 < k))
+-- The word for an integral power of a generator, with the sign encoded in each letter.
+@[expose]
+def powList (a : Y) (k : ℤ) : List (Y × Bool) := List.replicate k.natAbs (a, decide (0 < k))
 
 private theorem mk_replicate (p : Y × Bool) (n : ℕ) :
     FreeGroup.mk (List.replicate n p) = (FreeGroup.mk [p]) ^ n := by
@@ -483,7 +488,8 @@ private theorem mk_replicate (p : Y × Bool) (n : ℕ) :
       FreeGroup.mk [p] * FreeGroup.mk (List.replicate n p) from
         (FreeGroup.mul_mk (L₁ := [p]) (L₂ := _)).symm, ih, pow_succ']
 
-private theorem mk_powList (a : Y) (k : ℤ) : FreeGroup.mk (powList a k) = FreeGroup.of a ^ k := by
+-- The power word evaluates to the corresponding integral power.
+theorem mk_powList (a : Y) (k : ℤ) : FreeGroup.mk (powList a k) = FreeGroup.of a ^ k := by
   rw [powList, mk_replicate]
   rcases le_or_gt 0 k with hk | hk
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hk
@@ -611,7 +617,8 @@ section RewritingLength
 
 variable {X : Type u} [DecidableEq X] (x y : X) (α β : ℤ)
 
-private theorem length_rewriteAux_eq_countP {Y : Type*} [DecidableEq Y] (t : Y) (h : ℤ)
+-- Only the nondistinguished letters contribute to the length after rewriting.
+theorem length_rewriteAux_eq_countP {Y : Type*} [DecidableEq Y] (t : Y) (h : ℤ)
     (L : List (Y × Bool)) :
     (rewriteAux t h L).length = L.countP (fun p => p.1 ≠ t) := by
   induction L generalizing h with
@@ -623,7 +630,8 @@ private theorem length_rewriteAux_eq_countP {Y : Type*} [DecidableEq Y] (t : Y) 
       simp [rewriteAux, ih]
     · simp [rewriteAux, hw, ih]
 
-private theorem countP_ne_lt {Y : Type*} [DecidableEq Y] (a : Y) (L : List (Y × Bool))
+-- Omitting a letter that occurs strictly decreases the length.
+theorem countP_ne_lt {Y : Type*} [DecidableEq Y] (a : Y) (L : List (Y × Bool))
     (h : ∃ c, (a, c) ∈ L) : L.countP (fun p => p.1 ≠ a) < L.length := by
   induction L with
   | nil => simp at h

@@ -33,12 +33,14 @@ variable {α : Type*} [DecidableEq α]
 @[expose] def SylDistinct (S : List (α × ℤ)) : Prop :=
   ∀ i (h : i + 1 < S.length), (S[i]'(by omega)).1 ≠ (S[i + 1]'h).1
 
-private def sylMat (S : List (α × ℤ)) (x : α) :
+-- The matrix recording the occurrences of one generator among the syllables.
+def sylMat (S : List (α × ℤ)) (x : α) :
     Matrix (Fin (S.length + 1)) (Fin (S.length + 1)) K :=
   fun i j => if h : (j : ℕ) = i + 1 ∧ (i : ℕ) < S.length then
     (if (S[(i : ℕ)]'h.2).1 = x then 1 else 0) else 0
 
-private theorem sylMat_apply_ne {S : List (α × ℤ)} {x : α} {i j : Fin (S.length + 1)}
+-- Entries outside the first superdiagonal vanish.
+theorem sylMat_apply_ne {S : List (α × ℤ)} {x : α} {i j : Fin (S.length + 1)}
     (h : (j : ℕ) ≠ i + 1) : sylMat (K := K) S x i j = 0 := by
   simp [sylMat, h]
 
@@ -116,7 +118,8 @@ def sylRep (S : List (α × ℤ)) (hS : SylDistinct S) :
     FreeGroup α →* (Matrix (Fin (S.length + 1)) (Fin (S.length + 1)) K)ˣ :=
   FreeGroup.lift fun x => sqUnit (sylMat S x) (sylMat_sq S hS x)
 
-private theorem sylRep_syllable (S : List (α × ℤ)) (hS : SylDistinct S) (x : α) (e : ℤ) :
+-- Matrix formula for the image of a single integral power in the syllable representation.
+theorem sylRep_syllable (S : List (α × ℤ)) (hS : SylDistinct S) (x : α) (e : ℤ) :
     (sylRep (K := K) S hS (FreeGroup.of x ^ e)).val = 1 + (e : K) • sylMat S x := by
   rw [map_zpow, sylRep, FreeGroup.lift_apply_of, sqUnit_zpow]
 
