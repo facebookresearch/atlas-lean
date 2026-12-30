@@ -46,8 +46,8 @@ example : discreteFrechetSimultaneous (twoPoints 10) (twoPoints 10) = 0 := by
     rw [← hw]
     exact Finset.le_sup'_of_le _ (Finset.mem_univ 0) dist_nonneg
 
--- Walks of different lengths: every walk from `(0, 0)` to `(1, 0)` visits `(1, 0)`, so the single
--- point `0` is at distance `10` from `(0, 10)`.
+-- Sequences of different lengths: every walk from `(0, 0)` to `(1, 0)` visits `(1, 0)`, so the
+-- single point `0` is at distance `10` from `(0, 10)`.
 example : discreteFrechetSimultaneous (twoPoints 10) (fun _ : Fin 1 => (0 : ℝ)) = 10 := by
   apply le_antisymm
   · have h := discreteFrechetSimultaneous_le_leash (twoPoints 10) (fun _ : Fin 1 => (0 : ℝ))
