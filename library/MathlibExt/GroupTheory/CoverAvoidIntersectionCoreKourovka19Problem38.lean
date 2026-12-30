@@ -572,15 +572,6 @@ section MinimalNormal
 
 variable {G : Type} [Group G]
 
-private theorem exists_isMinimalNormal [Finite G] (K : Subgroup G) [hK : K.Normal] (hK0 : K ≠ ⊥) :
-    ∃ N ≤ K, IsMinimalNormal N := by
-  obtain ⟨N, hN⟩ := Set.Finite.exists_minimal
-    (s := {N : Subgroup G | N ≤ K ∧ N.Normal ∧ N ≠ ⊥}) (Set.toFinite _) ⟨K, le_rfl, hK, hK0⟩
-  refine ⟨N, hN.prop.1, hN.prop.2.1, hN.prop.2.2, fun L hL hLN => ?_⟩
-  by_cases h : L = ⊥
-  · exact Or.inl h
-  · exact Or.inr (le_antisymm hLN (hN.le_of_le ⟨hLN.trans hN.prop.1, hL, h⟩ hLN))
-
 private theorem comm_of_isMinimalNormal [Group.IsSolvable G] {N : Subgroup G}
     (hN : IsMinimalNormal N) : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
   have _ := hN.1
