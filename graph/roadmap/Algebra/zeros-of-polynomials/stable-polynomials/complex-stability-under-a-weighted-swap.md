@@ -16,11 +16,10 @@ Let $h\in\mathbb C[x,y]$ have degree at most one in each variable. If $h$ is now
 ## Proof depends on
 
 - [A weighted swap with a strictly stable input](strict-input-to-a-weighted-swap.md)
+
+## Informally uses
+
 - [Hurwitz’s nonvanishing alternative in several variables](../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/hurwitz-limit-in-several-variables.md)
-
-## Expansion
-
-Separate translation of both arguments by $i\varepsilon$ for $\varepsilon>0$ from the compact convergence of the averages as $\varepsilon\downarrow0$. Exclude the identically zero limit using the unchanged diagonal.
 
 ## Sources
 
