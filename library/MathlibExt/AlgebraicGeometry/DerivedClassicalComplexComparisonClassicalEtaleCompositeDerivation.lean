@@ -19,7 +19,6 @@ module
 
 public import MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 import Mathlib.Algebra.Homology.GrothendieckAbelian
 import Mathlib.AlgebraicGeometry.Sites.EtalePoint
@@ -27,11 +26,9 @@ import Mathlib.CategoryTheory.Abelian.CommSq
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.OfFunctorialResolutions
-import Mathlib.CategoryTheory.Sites.Point.Skyscraper
-import MathlibExt.Algebra.Category.ModuleCat.RingHomInduction.Adjunction
+import MathlibExt.Algebra.Category.ModuleCat.Sheaf.PointStalk
 import MathlibExt.Algebra.Homology.HomologicalComplex.SplitExact
 import MathlibExt.Algebra.Homology.ShortComplex.KernelSequence
 
@@ -57,6 +54,7 @@ cites:
 -/
 
 open CategoryTheory Limits Opposite HomologicalComplex
+open SheafOfModules (skyscraperModuleFunctor stalkFunctor stalkSkyscraperAdjunction)
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -345,181 +343,45 @@ end Derivability
 
 section Fibers
 
-variable {C : Type*} [Category.{u} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{u})
+variable {C : Type*} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   (Φ : GrothendieckTopology.Point.{u} J)
 
-/-- The fibre at a point of a site of a sheaf of rings. -/
-private abbrev fiberRing : RingCat.{u} := Φ.presheafFiber.obj R.obj
-
-/-- The skyscraper presheaf of abelian groups with value a module over the fibre of a sheaf
-of rings. -/
-private def skyscraperAb (N : ModuleCat.{u} (fiberRing R Φ)) : Cᵒᵖ ⥤ Ab.{u} where
-  obj U := AddCommGrpCat.of (Φ.fiber.obj U.unop → N)
-  map f := AddCommGrpCat.ofHom
-    { toFun s y := s (Φ.fiber.map f.unop y)
-      map_zero' := rfl
-      map_add' _ _ := rfl }
-
-/-- Sections of the sheaf of rings act on the skyscraper presheaf through their germs. -/
-private instance instModuleSkyscraperAb (N : ModuleCat.{u} (fiberRing R Φ)) (U : Cᵒᵖ) :
-    Module (R.obj.obj U) ((skyscraperAb R Φ N).obj U) :=
-  letI (x : Φ.fiber.obj U.unop) : Module (R.obj.obj U) N :=
-    Module.compHom N (Φ.toPresheafFiber U.unop x R.obj).hom
-  inferInstanceAs (Module (R.obj.obj U) (Φ.fiber.obj U.unop → N))
-
-private lemma isSheaf_skyscraperAb (N : ModuleCat.{u} (fiberRing R Φ)) :
-    Presheaf.IsSheaf J (skyscraperAb R Φ N) := by
-  let ev (U : Cᵒᵖ) (x : Φ.fiber.obj U.unop) :
-      (skyscraperAb R Φ N).obj U ⟶ AddCommGrpCat.of N :=
-    AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun _ ↦ N) x)
-  let α : skyscraperAb R Φ N ⟶ Φ.skyscraperPresheaf (AddCommGrpCat.of N) :=
-    { app U := Pi.lift (ev U)
-      naturality U V f := Pi.hom_ext _ _ (fun y ↦ by
-        simp
-        rfl) }
-  have (U : Cᵒᵖ) : IsIso (α.app U) := by
-    let c := AddCommGrpCat.HasLimit.productLimitCone
-      (fun _ : Φ.fiber.obj U.unop ↦ AddCommGrpCat.of N)
-    have : α.app U = (c.isLimit.conePointUniqueUpToIso (limit.isLimit _)).hom :=
-      Pi.hom_ext _ _ (fun x ↦ (limit.lift_π _ _).trans
-        (c.isLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _) ⟨x⟩).symm)
-    rw [this]
-    exact Iso.isIso_hom _
-  have := NatIso.isIso_of_isIso_app α
-  exact (Presheaf.isSheaf_of_iso_iff (asIso α)).2 (Φ.isSheaf_skyscraperPresheaf _)
-
-/-- The skyscraper sheaf of modules with value a module over the fibre of the sheaf of rings. -/
-private def skyscraper : ModuleCat.{u} (fiberRing R Φ) ⥤ SheafOfModules.{u} R where
-  obj N :=
-    { val := PresheafOfModules.ofPresheaf (skyscraperAb R Φ N) (fun U V f r s ↦ by
-        refine funext fun y ↦ ?_
-        exact congr($(Φ.toPresheafFiber_w f.unop y R.obj).hom r • s (Φ.fiber.map f.unop y)).symm)
-      isSheaf := isSheaf_skyscraperAb R Φ N }
-  map g :=
-    { val := { app U := ModuleCat.ofHom
-                { toFun s x := g.hom (s x)
-                  map_add' s t := funext fun x ↦ map_add g.hom (s x) (t x)
-                  map_smul' r s := funext fun x ↦ map_smul g.hom _ (s x) } } }
-
-/-- The fibre functor at a point of a site on sheaves of modules. -/
-private def fiberFunctor : SheafOfModules.{u} R ⥤ ModuleCat.{u} (fiberRing R Φ) :=
-  SheafOfModules.forget R ⋙ PresheafOfModules.pushforward₀ (Functor.Elements.π Φ.fiber) R.obj ⋙
-    PresheafOfModules.colimitFunctor (Φ.isColimitPresheafFiberCocone R.obj)
-
-/-- The fibre of a sheaf of modules is the fibre of the underlying sheaf of abelian groups. -/
-private def fiberFunctorCompForget :
-    fiberFunctor R Φ ⋙ forget₂ (ModuleCat.{u} (fiberRing R Φ)) AddCommGrpCat ≅
-      SheafOfModules.toSheaf R ⋙ Φ.sheafFiber :=
-  NatIso.ofComponents (fun M ↦ Iso.refl _) (fun {M M'} f ↦ by
-    refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
-    refine Φ.presheafFiber_hom_ext (P := M.val.presheaf)
-      (T := Φ.presheafFiber.obj M'.val.presheaf) (fun U x ↦ ?_)
-    ext m
-    let F := PresheafOfModules.pushforward₀ (Functor.Elements.π Φ.fiber) R.obj
-    have h := Φ.toPresheafFiber_naturality ((PresheafOfModules.toPresheaf _).map f.val) U x
-    exact (PresheafOfModules.ModuleColimit.map_apply (Φ.isColimitPresheafFiberCocone R.obj)
-      (colimit.isColimit (F.obj M.val).presheaf) (colimit.isColimit (F.obj M'.val).presheaf)
-      (F.map f.val) (U := op (Φ.fiber.elementsMk U x)) m).trans congr($h m).symm)
-
-/-- Compatible families of maps from the sections of `M` at the neighbourhoods of the point to `N`
-are the morphisms from `M` to the skyscraper sheaf with value `N`. -/
-private def toSkyscraperEquiv (M : SheafOfModules.{u} R) (N : ModuleCat.{u} (fiberRing R Φ)) :
-    ((PresheafOfModules.pushforward₀ (Functor.Elements.π Φ.fiber) R.obj).obj M.val ⟶
-      (PresheafOfModules.constFunctor (Φ.presheafFiberCocone R.obj)).obj N) ≃
-        (M ⟶ (skyscraper R Φ).obj N) where
-  toFun ψ :=
-    { val := PresheafOfModules.homMk
-        { app U := AddCommGrpCat.ofHom
-            { toFun m x := ψ.app (op (Φ.fiber.elementsMk U.unop x)) m
-              map_zero' := funext fun x ↦ map_zero (ψ.app _).hom
-              map_add' m m' := funext fun x ↦ map_add (ψ.app _).hom m m' }
-          naturality U V f := by
-            ext m
-            refine funext fun y ↦ ?_
-            let g : Φ.fiber.elementsMk V.unop y ⟶
-              Φ.fiber.elementsMk U.unop (Φ.fiber.map f.unop y) := Functor.Elements.homMk f.unop rfl
-            exact PresheafOfModules.naturality_apply ψ g.op m }
-        (fun U r m ↦ funext fun x ↦ map_smul (ψ.app (op (Φ.fiber.elementsMk U.unop x))).hom r m) }
-  invFun φ := PresheafOfModules.homMk
-    { app ξ := AddCommGrpCat.ofHom
-        { toFun m := (φ.val.app (op ξ.unop.1) m : Φ.fiber.obj ξ.unop.1 → N) ξ.unop.2
-          map_zero' := congr_fun (map_zero (φ.val.app _).hom) _
-          map_add' m m' := congr_fun (map_add (φ.val.app _).hom m m') _ }
-      naturality ξ ξ' f := by
-        ext m
-        have h := PresheafOfModules.naturality_apply φ.val f.unop.1.op m
-        exact (congr_fun h ξ'.unop.2).trans
-          (congrArg (φ.val.app (op ξ.unop.1) m : Φ.fiber.obj ξ.unop.1 → N) f.unop.2) }
-    (fun ξ r m ↦ congr_fun (map_smul (φ.val.app (op ξ.unop.1)).hom r m) ξ.unop.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- The fibre functor on sheaves of modules is left adjoint to the skyscraper functor. -/
-private def fiberAdjunction : fiberFunctor R Φ ⊣ skyscraper R Φ :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv M N := ((PresheafOfModules.colimitAdjunction
-        (Φ.isColimitPresheafFiberCocone R.obj)).homEquiv _ _).trans (toSkyscraperEquiv R Φ M N)
-      homEquiv_naturality_left_symm f g :=
-        (PresheafOfModules.colimitAdjunction _).homEquiv_naturality_left_symm
-          ((PresheafOfModules.pushforward₀ (Functor.Elements.π Φ.fiber) R.obj).map f.val)
-          ((toSkyscraperEquiv R Φ _ _).symm g)
-      homEquiv_naturality_right f g := congrArg (toSkyscraperEquiv R Φ _ _)
-        ((PresheafOfModules.colimitAdjunction _).homEquiv_naturality_right f g) }
-
-private instance instAdditiveSkyscraper : (skyscraper R Φ).Additive where
-
-private instance instIsLeftAdjointFiberFunctor : (fiberFunctor R Φ).IsLeftAdjoint :=
-  (fiberAdjunction R Φ).isLeftAdjoint
+private instance instAdditiveSkyscraper : (skyscraperModuleFunctor Φ (R := R)).Additive where
 
 variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-private instance instAdditiveFiberFunctor : (fiberFunctor R Φ).Additive :=
-  (fiberAdjunction R Φ).left_adjoint_additive
-
-private instance instPreservesFiniteLimitsFiberFunctor :
-    PreservesFiniteLimits (fiberFunctor R Φ) := by
-  have : PreservesFiniteLimits (fiberFunctor R Φ ⋙ forget₂ (ModuleCat.{u} (fiberRing R Φ))
-      AddCommGrpCat) := by
-    have := comp_preservesFiniteLimits (SheafOfModules.toSheaf R) (Φ.sheafFiber (A := Ab.{u}))
-    exact preservesFiniteLimits_of_natIso (fiberFunctorCompForget R Φ).symm
-  exact preservesFiniteLimits_of_reflects_of_preserves _
-    (forget₂ (ModuleCat.{u} (fiberRing R Φ)) AddCommGrpCat)
-
-variable {R}
 
 omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Isomorphisms of sheaves of modules are detected on the fibres at a conservative family of
 points. -/
-private lemma isIso_of_fiberFunctor {κ : Type*} {Φ : κ → GrothendieckTopology.Point.{u} J}
+private lemma isIso_of_stalkFunctor {κ : Type*} {Φ : κ → GrothendieckTopology.Point.{u} J}
     (hΦ : (ObjectProperty.ofObj Φ).IsConservativeFamilyOfPoints) {M M' : SheafOfModules.{u} R}
-    (f : M ⟶ M') (hf : ∀ i, IsIso ((fiberFunctor R (Φ i)).map f)) : IsIso f := by
+    (f : M ⟶ M') (hf : ∀ i, IsIso ((stalkFunctor (Φ i) (R := R)).map f)) : IsIso f := by
   rw [← isIso_iff_of_reflects_iso _ (SheafOfModules.toSheaf R),
     (hΦ.jointlyReflectIsomorphisms Ab.{u}).isIso_iff]
   rintro ⟨_, ⟨i⟩⟩
   have := hf i
-  exact ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff (((Functor.mapArrowFunctor _ _).mapIso
-    (fiberFunctorCompForget R (Φ i))).app (Arrow.mk f))).1
-      (inferInstanceAs (IsIso ((forget₂ _ AddCommGrpCat).map ((fiberFunctor R (Φ i)).map f))))
+  exact inferInstanceAs
+    (IsIso ((forget₂ _ AddCommGrpCat).map ((stalkFunctor (Φ i) (R := R)).map f)))
 
 /-- Quasi-isomorphisms of complexes of sheaves of modules are detected on the fibres at a
 conservative family of points. -/
-private lemma quasiIso_of_fiberFunctor {κ : Type*} {Φ : κ → GrothendieckTopology.Point.{u} J}
+private lemma quasiIso_of_stalkFunctor {κ : Type*} {Φ : κ → GrothendieckTopology.Point.{u} J}
     (hΦ : (ObjectProperty.ofObj Φ).IsConservativeFamilyOfPoints)
     {K L : CochainComplex (SheafOfModules.{u} R) ℤ} (f : K ⟶ L)
-    (hf : ∀ i, QuasiIso (((fiberFunctor R (Φ i)).mapHomologicalComplex (.up ℤ)).map f)) :
+    (hf : ∀ i, QuasiIso (((stalkFunctor (Φ i) (R := R)).mapHomologicalComplex (.up ℤ)).map f)) :
     QuasiIso f where
   quasiIsoAt n := by
     rw [quasiIsoAt_iff_isIso_homologyMap]
-    refine isIso_of_fiberFunctor hΦ _ (fun i ↦ ?_)
+    refine isIso_of_stalkFunctor hΦ _ (fun i ↦ ?_)
     have := (hf i).quasiIsoAt n
     rw [quasiIsoAt_iff_isIso_homologyMap] at this
     have h := ShortComplex.mapHomologyIso_hom_naturality
-      ((HomologicalComplex.shortComplexFunctor _ _ n).map f) (fiberFunctor R (Φ i))
-    have : IsIso (((K.sc n).mapHomologyIso (fiberFunctor R (Φ i))).hom ≫
-        (fiberFunctor R (Φ i)).map (HomologicalComplex.homologyMap f n)) := by
+      ((HomologicalComplex.shortComplexFunctor _ _ n).map f) (stalkFunctor (Φ i) (R := R))
+    have : IsIso (((K.sc n).mapHomologyIso (stalkFunctor (Φ i) (R := R))).hom ≫
+        (stalkFunctor (Φ i) (R := R)).map (HomologicalComplex.homologyMap f n)) := by
       refine h ▸ ?_
       exact IsIso.comp_isIso' this (Iso.isIso_hom _)
-    exact IsIso.of_isIso_comp_left ((K.sc n).mapHomologyIso (fiberFunctor R (Φ i))).hom _
+    exact IsIso.of_isIso_comp_left ((K.sc n).mapHomologyIso (stalkFunctor (Φ i) (R := R))).hom _
 
 variable (R) in
 /-- The free sheaf of modules generated by an object of the site. -/
@@ -545,10 +407,10 @@ private lemma freeSheafEquiv_comp {U : C} {M M' : SheafOfModules.{u} R} (a : fre
 
 /-- The fibres of the free sheaf of modules generated by an object are projective. -/
 private instance instProjectiveFiberFreeSheaf (U : C) :
-    Projective ((fiberFunctor R Φ).obj (freeSheaf R U)) where
+    Projective ((stalkFunctor Φ).obj (freeSheaf R U)) where
   factors {N N'} f e he := by
     rw [ModuleCat.epi_iff_surjective] at he
-    let adj := fiberAdjunction R Φ
+    let adj := stalkSkyscraperAdjunction Φ (R := R)
     let s : Φ.fiber.obj U → N' := freeSheafEquiv U _ (adj.homEquiv _ _ f)
     let t : Φ.fiber.obj U → N := fun x ↦ (he (s x)).choose
     refine ⟨(adj.homEquiv _ _).symm ((freeSheafEquiv U _).symm t), ?_⟩
@@ -593,67 +455,6 @@ private lemma isGrothendieckAbelian_sheafOfModules {D : Type u} [SmallCategory D
 
 end Fibers
 
-/-! ### Fibres of inverse images -/
-
-section Pullback
-
-variable {C D : Type*} [Category.{u} C] [Category.{u} D] {J : GrothendieckTopology C}
-  {K : GrothendieckTopology D} {F : C ⥤ D} {S : Sheaf J RingCat.{u}} {R : Sheaf K RingCat.{u}}
-  [Functor.IsContinuous F J K] (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{u} J K).obj R)
-  {Φ : GrothendieckTopology.Point.{u} J} {Ψ : GrothendieckTopology.Point.{u} K}
-  (α : Φ.fiber ≅ F ⋙ Ψ.fiber)
-
-/-- The map on fibres induced by a morphism of ringed sites. -/
-private def fiberRingMap : fiberRing S Φ ⟶ fiberRing R Ψ :=
-  Φ.presheafFiberDesc
-    (fun U x ↦ φ.hom.app (op U) ≫ Ψ.toPresheafFiber (F.obj U) (α.hom.app U x) R.obj)
-    (fun U V f x ↦ by
-      have h : Ψ.fiber.map (F.map f) (α.hom.app U x) = α.hom.app V (Φ.fiber.map f x) :=
-        congr($(α.hom.naturality f) x).symm
-      rw [← h, ← Ψ.toPresheafFiber_w (F.map f)]
-      exact φ.hom.naturality_assoc f.op _)
-
-private lemma toPresheafFiber_fiberRingMap (U : C) (x : Φ.fiber.obj U) :
-    Φ.toPresheafFiber U x S.obj ≫ fiberRingMap φ α =
-      φ.hom.app (op U) ≫ Ψ.toPresheafFiber (F.obj U) (α.hom.app U x) R.obj :=
-  Φ.toPresheafFiber_presheafFiberDesc _ _ _ _
-
-/-- The direct image of a skyscraper sheaf of modules is a skyscraper sheaf of modules. -/
-private def skyscraperCompPushforward :
-    skyscraper R Ψ ⋙ SheafOfModules.pushforward.{u} φ ⟶
-      ModuleCat.restrictScalars (fiberRingMap φ α).hom ⋙ skyscraper S Φ where
-  app N := ⟨PresheafOfModules.homMk
-    { app U := AddCommGrpCat.ofHom
-        { toFun (t : Ψ.fiber.obj (F.obj U.unop) → N) := fun x ↦ t (α.hom.app U.unop x)
-          map_zero' := rfl
-          map_add' _ _ := rfl }
-      naturality U V f := by
-        ext t
-        exact funext fun x ↦ congrArg t congr($(α.hom.naturality f.unop) x).symm }
-    (fun U r t ↦ funext fun x ↦ congr($(toPresheafFiber_fiberRingMap φ α U.unop x).hom r •
-      (t : Ψ.fiber.obj (F.obj U.unop) → N) (α.hom.app U.unop x)).symm)⟩
-  naturality _ _ _ := rfl
-
-private instance instIsIsoSkyscraperCompPushforward : IsIso (skyscraperCompPushforward φ α) := by
-  refine (NatTrans.isIso_iff_isIso_app _).2 (fun N ↦ ?_)
-  let G := SheafOfModules.toSheaf S ⋙ sheafToPresheaf _ _
-  have : IsIso (G.map ((skyscraperCompPushforward φ α).app N)) := by
-    refine (NatTrans.isIso_iff_isIso_app _).2 (fun U ↦ ?_)
-    rw [ConcreteCategory.isIso_iff_bijective]
-    exact ((α.app U.unop).toEquiv.arrowCongr (Equiv.refl N)).symm.bijective
-  exact isIso_of_reflects_iso _ G
-
-/-- The fibre of an inverse image of sheaves of modules is an extension of scalars of a fibre. -/
-private def pullbackCompFiberIso [(SheafOfModules.pushforward.{u} φ).IsRightAdjoint] :
-    SheafOfModules.pullback.{u} φ ⋙ fiberFunctor R Ψ ≅
-      fiberFunctor S Φ ⋙ ModuleCat.induceScalars.{u, u, u} (fiberRingMap φ α).hom :=
-  Adjunction.leftAdjointUniq
-    (((SheafOfModules.pullbackPushforwardAdjunction.{u} φ).comp (fiberAdjunction R Ψ)).ofNatIsoRight
-      (asIso (skyscraperCompPushforward φ α)))
-    ((fiberAdjunction S Φ).comp (ModuleCat.induceRestrictScalarsAdj.{u, u, u} _))
-
-end Pullback
-
 /-! ### Derived inverse images of complexes of étale modules -/
 
 section Etale
@@ -685,8 +486,8 @@ private instance instIsGrothendieckAbelianEtaleModules (X : Scheme.{u}) :
 private def fiberwiseKProjective (X : Scheme.{u}) :
     ObjectProperty (CochainComplex (EtaleModules O X) ℤ) := fun P ↦
   ∀ (Ω : Type u) [Field Ω] [IsSepClosed Ω] (x : Spec (.of Ω) ⟶ X),
-    CochainComplex.IsKProjective (((fiberFunctor (etaleStructureRing O X)
-      (Scheme.pointSmallEtale x)).mapHomologicalComplex (.up ℤ)).obj P)
+    CochainComplex.IsKProjective (((stalkFunctor (Scheme.pointSmallEtale x)
+      (R := etaleStructureRing O X)).mapHomologicalComplex (.up ℤ)).obj P)
 
 /-- The inclusion of the complexes of étale modules with K-projective geometric fibres is a left
 derivability structure for the quasi-isomorphisms. -/
@@ -696,7 +497,7 @@ private lemma isLeftDerivabilityStructure_etale (X : Scheme.{u}) :
   obtain ⟨ρ, p, h⟩ := exists_functorial_resolution.{u}
     (isSeparating_freeSheaf (R := etaleStructureRing O X) (smallAffines X))
   exact isLeftDerivabilityStructure_inclusion _ _ ρ p (fun K ↦ (h K).1) (fun K Ω _ _ x ↦
-    isKProjective_of_llp (fiberAdjunction _ _) (fun _ ↦ inferInstance) (h K).2)
+    isKProjective_of_llp (stalkSkyscraperAdjunction _) (fun _ ↦ inferInstance) (h K).2)
 
 variable {O} {X Y : Scheme.{u}} {h : X ⟶ Y} (D : EtaleRingedMapSource O h)
   {Ω : Type u} [Field Ω] [IsSepClosed Ω] (x : Spec (.of Ω) ⟶ X)
@@ -710,20 +511,20 @@ private def pointFiberIso : (Scheme.pointSmallEtale (x ≫ h)).fiber ≅
 
 /-- The map induced by a morphism of schemes on the fibres of the structure sheaves. -/
 private def etaleFiberRingMap :
-    fiberRing (etaleStructureRing O Y) (Scheme.pointSmallEtale (x ≫ h)) ⟶
-      fiberRing (etaleStructureRing O X) (Scheme.pointSmallEtale x) :=
+    SheafOfModules.pointRing (Scheme.pointSmallEtale (x ≫ h)) (etaleStructureRing O Y) ⟶
+      SheafOfModules.pointRing (Scheme.pointSmallEtale x) (etaleStructureRing O X) :=
   letI := D.continuous
-  fiberRingMap D.ringMap (pointFiberIso h x)
+  SheafOfModules.pointRingMap D.ringMap (pointFiberIso h x)
 
 /-- The geometric fibre of an inverse image of étale modules is an extension of scalars of a
 geometric fibre. -/
 private def etalePullbackCompFiberIso :
-    etaleModulePullback D ⋙ fiberFunctor _ (Scheme.pointSmallEtale x) ≅
-      fiberFunctor _ (Scheme.pointSmallEtale (x ≫ h)) ⋙
+    etaleModulePullback D ⋙ stalkFunctor (Scheme.pointSmallEtale x) ≅
+      stalkFunctor (Scheme.pointSmallEtale (x ≫ h)) ⋙
         ModuleCat.induceScalars.{u, u, u} (etaleFiberRingMap D x).hom :=
   letI := D.continuous
   letI := D.rightAdjoint
-  pullbackCompFiberIso D.ringMap (pointFiberIso h x)
+  SheafOfModules.pullbackCompStalkIso D.ringMap (pointFiberIso h x)
 
 /-- Inverse images preserve the complexes with K-projective geometric fibres. -/
 private lemma fiberwiseKProjective_pullback {P : CochainComplex (EtaleModules O Y) ℤ}
@@ -733,8 +534,8 @@ private lemma fiberwiseKProjective_pullback {P : CochainComplex (EtaleModules O 
   have := hP Ω (x ≫ h)
   have := isKProjective_map_of_adjunction
     (ModuleCat.induceRestrictScalarsAdj.{u, u, u} (etaleFiberRingMap D x).hom)
-    (((fiberFunctor (etaleStructureRing O Y)
-      (Scheme.pointSmallEtale (x ≫ h))).mapHomologicalComplex (.up ℤ)).obj P)
+    (((stalkFunctor (Scheme.pointSmallEtale (x ≫ h))
+      (R := etaleStructureRing O Y)).mapHomologicalComplex (.up ℤ)).obj P)
   exact (CochainComplex.isKProjective_iff_of_iso
     ((NatIso.mapHomologicalComplex (etalePullbackCompFiberIso D x) (.up ℤ)).app P)).2 this
 
@@ -743,10 +544,10 @@ quasi-isomorphisms. -/
 private lemma quasiIso_pullback {P P' : CochainComplex (EtaleModules O Y) ℤ}
     (hP : fiberwiseKProjective O Y P) (hP' : fiberwiseKProjective O Y P') (w : P ⟶ P')
     [QuasiIso w] : QuasiIso (((etaleModulePullback D).mapHomologicalComplex (.up ℤ)).map w) := by
-  refine quasiIso_of_fiberFunctor (Scheme.isConservativeFamilyOfPoints_pointSmallEtale' X) _
+  refine quasiIso_of_stalkFunctor (Scheme.isConservativeFamilyOfPoints_pointSmallEtale' X) _
     (fun s ↦ ?_)
   generalize ((Scheme.SpecToEquivOfField (SeparableClosure (X.residueField s)) X).2 _) = x
-  let G := fiberFunctor (etaleStructureRing O Y) (Scheme.pointSmallEtale (x ≫ h))
+  let G := stalkFunctor (Scheme.pointSmallEtale (x ≫ h)) (R := etaleStructureRing O Y)
   let E := ModuleCat.induceScalars.{u, u, u} (etaleFiberRingMap D x).hom
   have h₁ : CochainComplex.IsKProjective ((G.mapHomologicalComplex (.up ℤ)).obj P) := hP _ _
   have h₂ : CochainComplex.IsKProjective ((G.mapHomologicalComplex (.up ℤ)).obj P') := hP' _ _
