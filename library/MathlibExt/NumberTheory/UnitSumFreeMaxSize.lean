@@ -79,31 +79,23 @@ private theorem card_le_maxUnitSumFreeSize {N : ℕ} {A : Finset ℕ} (hA : A �
     (hfree : ∀ S ⊆ A, ∑ n ∈ S, (1 : ℚ) / n ≠ 1) : A.card ≤ maxUnitSumFreeSize N :=
   le_csSup (bddAbove_unitSumFreeSizes N) ⟨A, hA, rfl, hfree⟩
 
-/-- `1 / (n + 1) < log (n + 1) - log n` for `n ≥ 1`. -/
-private theorem one_div_add_one_lt_log_sub {n : ℕ} (hn : 0 < n) :
-    (1 : ℝ) / (n + 1) < Real.log (n + 1) - Real.log n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hne : (n : ℝ) / (n + 1) ≠ 1 := by
-    rw [Ne, div_eq_one_iff_eq (by positivity)]
-    linarith
-  have h := Real.log_lt_sub_one_of_pos (x := (n : ℝ) / (n + 1)) (by positivity) hne
-  rw [Real.log_div hn'.ne' (by positivity)] at h
-  have h' : (n : ℝ) / (n + 1) - 1 = -(1 / (n + 1)) := by field_simp; ring
-  linarith
+/-- For `M ≤ N`, `∑_{M < n ≤ N} 1/n` is the difference of the harmonic numbers of `N` and `M`. -/
+private theorem sum_Ioc_one_div_eq_harmonic_sub {M N : ℕ} (hMN : M ≤ N) :
+    ∑ n ∈ Finset.Ioc M N, (1 : ℝ) / n = harmonic N - harmonic M := by
+  induction N, hMN using Nat.le_induction with
+  | base => simp
+  | succ N hMN ih =>
+    rw [Finset.sum_Ioc_succ_top (by omega), ih, harmonic_succ]
+    push_cast
+    ring
 
 /-- For `0 < M < N`, `∑_{M < n ≤ N} 1/n < log N - log M`. -/
 private theorem sum_Ioc_one_div_lt_log_sub {M N : ℕ} (hM : 0 < M) (hMN : M < N) :
     ∑ n ∈ Finset.Ioc M N, (1 : ℝ) / n < Real.log N - Real.log M := by
-  induction N, hMN using Nat.le_induction with
-  | base =>
-    rw [Finset.sum_Ioc_succ_top le_rfl, Finset.Ioc_self, Finset.sum_empty, zero_add]
-    push_cast
-    exact one_div_add_one_lt_log_sub hM
-  | succ N hMN ih =>
-    rw [Finset.sum_Ioc_succ_top (by omega)]
-    have := one_div_add_one_lt_log_sub (n := N) (by omega)
-    push_cast
-    linarith
+  have h := Real.strictAnti_eulerMascheroniSeq' hMN
+  rw [Real.eulerMascheroniSeq', Real.eulerMascheroniSeq', ite_eq_right hM.ne',
+    ite_eq_right (hM.trans hMN).ne'] at h
+  linarith [sum_Ioc_one_div_eq_harmonic_sub hMN.le]
 
 /-- The integers in `(⌈N/e⌉, N]` have reciprocal sum less than `1`. -/
 private theorem sum_Ioc_ceil_div_exp_lt_one (N : ℕ) :
@@ -145,67 +137,32 @@ private theorem sub_div_exp_sub_one_le_maxUnitSumFreeSize (N : ℕ) :
       exact_mod_cast h
   linarith
 
-/-- `log (n + 1) - log n ≤ 1 / n` for `n ≥ 1`. -/
-private theorem log_add_one_sub_log_le_one_div {n : ℕ} (hn : 0 < n) :
-    Real.log (n + 1) - Real.log n ≤ 1 / n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have h := Real.log_le_sub_one_of_pos (x := ((n : ℝ) + 1) / n) (by positivity)
-  rw [Real.log_div (by positivity) hn'.ne'] at h
-  have h' : ((n : ℝ) + 1) / n - 1 = 1 / n := by field_simp; ring
-  linarith
-
 /-- For `M ≤ N`, `log (N + 1) - log (M + 1) ≤ ∑_{M < n ≤ N} 1/n`. -/
 private theorem log_sub_log_le_sum_Ioc_one_div {M N : ℕ} (hMN : M ≤ N) :
     Real.log (N + 1) - Real.log (M + 1) ≤ ∑ n ∈ Finset.Ioc M N, (1 : ℝ) / n := by
-  induction N, hMN using Nat.le_induction with
-  | base => simp
-  | succ N hMN ih =>
-    rw [Finset.sum_Ioc_succ_top hMN]
-    have := log_add_one_sub_log_le_one_div (n := N + 1) (by omega)
-    push_cast at this ⊢
-    linarith
-
-/-- Shifting an interval up does not increase its reciprocal sum. -/
-private theorem sum_Ioc_add_one_one_div_le (a b : ℕ) :
-    ∑ n ∈ Finset.Ioc (a + 1) (b + 1), (1 : ℝ) / n ≤ ∑ n ∈ Finset.Ioc a b, (1 : ℝ) / n := by
-  rw [← Finset.map_add_right_Ioc a b 1, Finset.sum_map]
-  refine Finset.sum_le_sum fun n hn => ?_
-  have hn0 : (0 : ℝ) < n := by
-    have := (Finset.mem_Ioc.1 hn).1
-    exact_mod_cast (show 0 < n by omega)
-  simp only [addRightEmbedding_apply]
-  push_cast
-  exact one_div_le_one_div_of_le hn0 (by linarith)
+  have h := Real.strictMono_eulerMascheroniSeq.monotone hMN
+  unfold Real.eulerMascheroniSeq at h
+  linarith [sum_Ioc_one_div_eq_harmonic_sub hMN]
 
 /-- Among subsets of `{1, …, N}` of a given size, the top interval has the least reciprocal sum. -/
 private theorem sum_Ioc_sub_card_one_div_le {N : ℕ} {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 N) :
     ∑ n ∈ Finset.Ioc (N - A.card) N, (1 : ℝ) / n ≤ ∑ n ∈ A, (1 : ℝ) / n := by
-  induction N generalizing A with
-  | zero =>
-    have : A = ∅ := Finset.subset_empty.1 (by simpa using hA)
-    subst this
-    simp
-  | succ N ih =>
-    by_cases hN : N + 1 ∈ A
-    · have hA' : A.erase (N + 1) ⊆ Finset.Icc 1 N := by
-        intro n hn
-        obtain ⟨hne, hnA⟩ := Finset.mem_erase.1 hn
-        have := Finset.mem_Icc.1 (hA hnA)
-        exact Finset.mem_Icc.2 ⟨this.1, by omega⟩
-      have hpos : 0 < A.card := Finset.card_pos.2 ⟨_, hN⟩
-      have key := ih hA'
-      rw [Finset.card_erase_of_mem hN, show N - (A.card - 1) = N + 1 - A.card by omega] at key
-      rw [Finset.sum_Ioc_succ_top (by omega), ← Finset.add_sum_erase A _ hN]
-      linarith
-    · have hA' : A ⊆ Finset.Icc 1 N := by
-        intro n hn
-        have := Finset.mem_Icc.1 (hA hn)
-        have hne : n ≠ N + 1 := fun h => hN (h ▸ hn)
-        exact Finset.mem_Icc.2 ⟨this.1, by omega⟩
-      have hcard : A.card ≤ N := (Finset.card_le_card hA').trans (by simp)
-      have key := ih hA'
-      rw [show N + 1 - A.card = N - A.card + 1 by omega]
-      exact (sum_Ioc_add_one_one_div_le _ _).trans key
+  have hcard : (Finset.Ioc (N - A.card) N).card = A.card := by
+    have := Finset.card_le_card hA
+    rw [Nat.card_Icc] at this
+    rw [Nat.card_Ioc]
+    omega
+  -- `1 / (N - |A| + 1)` separates the reciprocals of the two set differences.
+  rw [← Finset.sum_sdiff_le_sum_sdiff]
+  refine (Finset.sum_le_card_nsmul _ _ (1 / ((N - A.card : ℕ) + 1 : ℝ)) fun n hn => ?_).trans
+    (Finset.card_sdiff_comm hcard ▸ Finset.card_nsmul_le_sum _ _ _ fun n hn => ?_)
+  · have := (Finset.mem_Ioc.1 (Finset.mem_sdiff.1 hn).1).1
+    exact one_div_le_one_div_of_le (by positivity) (by exact_mod_cast this)
+  · obtain ⟨hnA, hnI⟩ := Finset.mem_sdiff.1 hn
+    have hn' := Finset.mem_Icc.1 (hA hnA)
+    rw [Finset.mem_Ioc] at hnI
+    exact one_div_le_one_div_of_le (by exact_mod_cast hn'.1)
+      (by exact_mod_cast (show n ≤ N - A.card + 1 by omega))
 
 /-- A subset of `{1, …, N}` with `m` elements has reciprocal sum at least
 `log (N + 1) - log (N - m + 1)`. -/
@@ -251,31 +208,27 @@ private theorem card_filter_exists_prime_dvd_gt_le (N X : ℕ) :
         Finset.card_image_le.trans (Nat.primesLE_card_eq_primeCounting _).le
 
 open Classical in
-/-- The integers `n ≤ N` divisible by `p ^ (log_p X + 1)` for some prime `p ≤ X` number at most
-`π(X) · ⌊N / (X + 1)⌋`. -/
-private theorem card_filter_exists_prime_le_pow_dvd_le (N X : ℕ) :
-    ((Finset.Icc 1 N).filter fun n => ∃ p : ℕ, p.Prime ∧ p ≤ X ∧
+/-- The integers `1 ≤ n ≤ N` divisible by `p ^ (log_p X + 1)` for some prime `p ≤ Y` number at most
+`π(Y) · ⌊N / (X + 1)⌋`. -/
+private theorem card_filter_exists_prime_le_pow_dvd_le (N X Y : ℕ) :
+    ((Finset.Icc 1 N).filter fun n => ∃ p : ℕ, p.Prime ∧ p ≤ Y ∧
       p ^ (Nat.log p X + 1) ∣ n).card ≤
-      Nat.primeCounting X * (N / (X + 1)) := by
+      Nat.primeCounting Y * (N / (X + 1)) := by
   classical
-  calc _ ≤ ((Nat.primesLE X).biUnion fun p =>
+  calc _ ≤ ((Nat.primesLE Y).biUnion fun p =>
         (Finset.Icc 1 N).filter (p ^ (Nat.log p X + 1) ∣ ·)).card := by
         apply Finset.card_le_card
         intro n hn
-        obtain ⟨hnI, p, hp, hpX, hd⟩ := Finset.mem_filter.1 hn
+        obtain ⟨hnI, p, hp, hpY, hd⟩ := Finset.mem_filter.1 hn
         exact Finset.mem_biUnion.2
-          ⟨p, Nat.mem_primesLE.2 ⟨hpX, hp⟩, Finset.mem_filter.2 ⟨hnI, hd⟩⟩
-    _ ≤ ∑ p ∈ Nat.primesLE X, ((Finset.Icc 1 N).filter (p ^ (Nat.log p X + 1) ∣ ·)).card :=
+          ⟨p, Nat.mem_primesLE.2 ⟨hpY, hp⟩, Finset.mem_filter.2 ⟨hnI, hd⟩⟩
+    _ ≤ ∑ p ∈ Nat.primesLE Y, ((Finset.Icc 1 N).filter (p ^ (Nat.log p X + 1) ∣ ·)).card :=
         Finset.card_biUnion_le
-    _ ≤ ∑ p ∈ Nat.primesLE X, N / (X + 1) := by
+    _ ≤ ∑ p ∈ Nat.primesLE Y, N / (X + 1) := by
         refine Finset.sum_le_sum fun p hp => ?_
         have hp' := (Nat.mem_primesLE.1 hp).2
         have hd : X + 1 ≤ p ^ (Nat.log p X + 1) := Nat.lt_pow_succ_log_self hp'.one_lt X
-        have hIcc : Finset.Icc 1 N = Finset.Ioc 0 N := by
-          ext n
-          simp only [Finset.mem_Icc, Finset.mem_Ioc]
-          omega
-        rw [hIcc, Nat.Ioc_filter_dvd_card_eq_div]
+        rw [show Finset.Icc 1 N = Finset.Ioc 0 N from rfl, Nat.Ioc_filter_dvd_card_eq_div]
         exact Nat.div_le_div_left hd (by omega)
     _ = _ := by rw [Finset.sum_const, smul_eq_mul, Nat.primesLE_card_eq_primeCounting]
 
@@ -364,7 +317,7 @@ private theorem exists_eventually_card_large_primePow_dvd_le {η : ℝ} (hη : 0
       card_filter_exists_prime_dvd_gt_le N X
     have h3 : ((Finset.Icc 1 N).filter fun n => ∃ p : ℕ, p.Prime ∧ p ≤ X ∧
         p ^ (Nat.log p X + 1) ∣ n).card ≤ Nat.primeCounting X * M :=
-      card_filter_exists_prime_le_pow_dvd_le N X
+      card_filter_exists_prime_le_pow_dvd_le N X X
     have : ((Finset.Icc 1 N).filter fun n => ∃ q : ℕ, IsPrimePow q ∧ q ∣ n ∧ x < q).card ≤
         (∑ m ∈ Finset.Icc 1 M, Nat.primeCounting (N / m)) + Nat.primeCounting X * M := by
       omega
@@ -433,14 +386,9 @@ private theorem exists_eventually_card_large_primePow_dvd_le {η : ℝ} (hη : 0
     congr 1
     ring
   have hI2 : √x / x = (N : ℝ) ^ (-((1 - δ) / 2)) := by
-    rw [Real.sqrt_eq_rpow]
-    calc x ^ (1 / 2 : ℝ) / x = x ^ ((1 / 2 : ℝ) - 1) := by
-          rw [Real.rpow_sub hxpos, Real.rpow_one]
-      _ = (N : ℝ) ^ ((1 - δ) * ((1 / 2 : ℝ) - 1)) := by
-          rw [hxdef, ← Real.rpow_mul hNpos.le]
-      _ = _ := by
-          congr 1
-          ring
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_sub_one hxpos.ne', hxdef, ← Real.rpow_mul hNpos.le]
+    congr 1
+    ring
   have e3 : (2 * Real.log 4 * x / Real.log x + √x) * (N / x) =
       2 * Real.log 4 * N / Real.log x + N * (√x / x) := by
     field_simp
@@ -647,11 +595,8 @@ private lemma part_pos {n : ℕ} (hn : 0 < n) (Y : ℕ) : 0 < smallPart Y n :=
 private lemma part_mul (Y n : ℕ) : smallPart Y n * restPart Y n = n :=
   Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
 
-private lemma rest_pos {n : ℕ} (hn : 0 < n) (Y : ℕ) : 0 < restPart Y n := by
-  by_contra! h
-  have := part_mul Y n
-  rw [Nat.eq_zero_of_le_zero h, mul_zero] at this
-  omega
+private lemma rest_pos {n : ℕ} (hn : 0 < n) (Y : ℕ) : 0 < restPart Y n :=
+  Nat.div_pos (Nat.le_of_dvd hn (Nat.gcd_dvd_left _ _)) (part_pos hn Y)
 
 private lemma small_log {Y n : ℕ} (hY : 0 < Y) (hn : 0 < n) :
     log (smallPart Y n) = ∑ q ∈ Ioc 0 Y, if q ∣ n then Λ q else 0 := by
@@ -730,27 +675,19 @@ open Classical in
 private lemma card_not_rough {N Y : ℕ} (hY : 0 < Y) :
     (((Ioc 0 N).filter fun n => ¬(restPart (Y ^ 2) n).IsRough Y).card : ℝ) ≤ N / (Y : ℝ) := by
   classical
-  let E (p : ℕ) := (Ioc 0 N).filter (p ^ (Nat.log p (Y ^ 2) + 1) ∣ ·)
   have hsub : (Ioc 0 N).filter (fun n => ¬(restPart (Y ^ 2) n).IsRough Y) ⊆
-      (Nat.primesLE Y).biUnion E := by
+      (Icc 1 N).filter fun n => ∃ p : ℕ, p.Prime ∧ p ≤ Y ∧ p ^ (Nat.log p (Y ^ 2) + 1) ∣ n := by
     intro n hn
     obtain ⟨h1, h2⟩ := mem_filter.mp hn
-    by_contra h
-    apply h2 (rest_rough (mem_Ioc.mp h1).1 ?_)
-    exact fun p hp hle hd => h (mem_biUnion.mpr ⟨p, Nat.mem_primesLE.mpr ⟨hle, hp⟩,
-      mem_filter.mpr ⟨h1, hd⟩⟩)
-  have hcard : (Nat.primesLE Y).card ≤ Y := by
-    have hsub' : Nat.primesLE Y ⊆ Ioc 0 Y := fun p hp => mem_Ioc.mpr
-      ⟨(Nat.prime_of_mem_primesLE hp).pos, Nat.le_of_mem_primesLE hp⟩
-    simpa using card_le_card hsub'
-  have he : ∑ p ∈ Nat.primesLE Y, (E p).card ≤ Y * (N / Y ^ 2) := by
-    calc _ ≤ ∑ _ ∈ Nat.primesLE Y, N / Y ^ 2 := by
-           refine sum_le_sum fun p hp => ?_
-           rw [show (E p).card = _ from Nat.Ioc_filter_dvd_card_eq_div _ _]
-           exact Nat.div_le_div_left (Nat.lt_pow_succ_log_self
-             (Nat.prime_of_mem_primesLE hp).one_lt (Y ^ 2)).le (by positivity)
-      _ ≤ _ := by rw [sum_const, smul_eq_mul]; gcongr
-  have hlt := (card_le_card hsub).trans (card_biUnion_le.trans he)
+    refine mem_filter.mpr ⟨h1, ?_⟩
+    by_contra! h
+    exact h2 (rest_rough (mem_Ioc.mp h1).1 h)
+  have hcard : Nat.primeCounting Y ≤ Y := by
+    rw [← Nat.primesLE_card_eq_primeCounting, Nat.primesLE_eq_filter_Ioc_zero]
+    simpa using card_filter_le (Ioc 0 Y) Nat.Prime
+  have hlt := (card_le_card hsub).trans <|
+    (card_filter_exists_prime_le_pow_dvd_le N (Y ^ 2) Y).trans <| Nat.mul_le_mul
+      hcard (Nat.div_le_div_left (Nat.le_succ _) (by positivity))
   rw [le_div_iff₀ (by positivity)]
   have hle : (((Ioc 0 N).filter fun n => ¬(restPart (Y ^ 2) n).IsRough Y).card) * Y ≤ N := by
     calc _ ≤ Y * (N / Y ^ 2) * Y := Nat.mul_le_mul_right _ hlt
@@ -904,6 +841,13 @@ private theorem close_rich_eq {a ρ : ℝ} (ha : 0 < a) (hρ : 0 < ρ) :
     have h0 : 0 ≤ (p : ℝ)⁻¹ := by positivity
     split <;> split <;> linarith
 
+/-- If every element of the finite set `S` exceeds `t > 0`, then the reciprocal sum of `S` is at
+most `|S| / t`. -/
+private lemma sum_one_div_le_card_mul {S : Finset ℕ} {t : ℝ} (ht : 0 < t) (h : ∀ n ∈ S, t < n) :
+    ∑ n ∈ S, (1 : ℝ) / n ≤ S.card * (1 / t) := by
+  rw [← nsmul_eq_mul]
+  exact sum_le_card_nsmul _ _ _ fun n hn => one_div_le_one_div_of_le ht (h n hn).le
+
 -- A cover by sets of multiples of large divisors, with bounded reciprocal cost.
 
 private theorem rich_blocks {c θ b : ℝ} (hc : 0 < c) (hθ : 0 < θ) (hb : 0 < b) :
@@ -994,10 +938,9 @@ private theorem rich_blocks {c θ b : ℝ} (hc : 0 < c) (hθ : 0 < θ) (hb : 0 <
       exact (mul_le_mul_of_nonneg_right hk hdpos.le).trans (hprod.le.trans (by exact_mod_cast hnN))
   refine ⟨B, hsub, D, ?_, fun d h => (hd d h).2.2, ?_, ?_⟩
   · have hloss : ∑ n ∈ A ∩ E, (1 : ℝ) / n ≤ c / 2 := by
-      calc _ ≤ ∑ _ ∈ A ∩ E, 1 / (θ * N) := sum_le_sum fun n hn =>
-                   one_div_le_one_div_of_le (by positivity) (hlarge n (mem_inter.mp hn).1).le
+      calc _ ≤ ((A ∩ E).card : ℝ) * (1 / (θ * N)) := sum_one_div_le_card_mul (by positivity)
+                   fun n hn => hlarge n (mem_inter.mp hn).1
         _ ≤ (E.card : ℝ) * (1 / (θ * N)) := by
-               rw [sum_const, nsmul_eq_mul]
                gcongr
                exact inter_subset_right
         _ ≤ 3 * η * N * (1 / (θ * N)) := by gcongr
@@ -1223,9 +1166,8 @@ private lemma controlled_subset {N : ℕ} {K L c θ ρ a : ℝ} {A D : Finset �
       rw [card_sdiff_of_subset hB', Nat.cast_sub (card_le_card hB')]
       linarith [mul_nonneg hL h0]
     have hsmall : ∑ n ∈ A \ B, (1 : ℝ) / n ≤ c / 4 := by
-      calc _ ≤ ∑ _ ∈ A \ B, 1 / (θ * N) := sum_le_sum fun n hn =>
-             one_div_le_one_div_of_le (by positivity) (hlarge n (mem_sdiff.mp hn).1).le
-        _ = ((A \ B).card : ℝ) * (1 / (θ * N)) := by rw [sum_const, nsmul_eq_mul]
+      calc _ ≤ ((A \ B).card : ℝ) * (1 / (θ * N)) := sum_one_div_le_card_mul (by positivity)
+             fun n hn => hlarge n (mem_sdiff.mp hn).1
         _ ≤ c * θ * N / 4 * (1 / (θ * N)) := by gcongr
         _ = c / 4 := by field_simp
     linarith [sum_sdiff hB' (f := fun n : ℕ => (1 : ℝ) / n)]
@@ -1374,30 +1316,35 @@ private lemma coin_small {p x : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) : ‖coin p 
   linarith
 
 private lemma abs_int (t : ℤ) : ((t.natAbs : ℕ) : ℝ) = |(t : ℝ)| := by
-  simpa only [Int.cast_natCast, Int.cast_abs] using
-    congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_natAbs t)
+  rw [Nat.cast_natAbs, Int.cast_abs]
+
+/-- If `n ∈ {1, …, N}`, `0 ≤ p ≤ 1`, `0 ≤ K ≤ |a|` and `|a / n| ≤ 1 / 2`, then
+`‖coin p (a / n)‖ ≤ exp (-p (1 - p) (K / N) ^ 2)`. -/
+private lemma coin_norm_div {p K a : ℝ} {n N : ℕ} (hn : n ∈ Icc 1 N) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (hK : 0 ≤ K) (ha : K ≤ |a|) (hx : |a / n| ≤ 1 / 2) :
+    ‖coin p (a / n)‖ ≤ exp (-(p * (1 - p) * (K / N) ^ 2)) := by
+  obtain ⟨hn1, hnN⟩ := mem_Icc.mp hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hlow : K / N ≤ |a / n| := by
+    rw [abs_div, Nat.abs_cast]
+    gcongr
+  refine (coin_norm hp hp' hx).trans (Real.exp_le_exp.mpr (neg_le_neg
+    (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hp (by linarith)))))
+  simpa only [sq_abs] using pow_le_pow_left₀ (by positivity) hlow 2
 
 private lemma coin_miss {p K : ℝ} {h : ℤ} {n N : ℕ} (hn : n ∈ Icc 1 N)
     (hp : 0 ≤ p) (hp' : p ≤ 1) (hK : 0 ≤ K) (hbad : ¬Good K h n) :
     ‖coin p (h / (n : ℝ))‖ ≤ exp (-(p * (1 - p) * (K / N) ^ 2)) := by
-  obtain ⟨hn1, hnN⟩ := mem_Icc.mp hn
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (mem_Icc.mp hn).1
   let k := round ((h : ℝ) / n)
   have hdist : K < |(h : ℝ) - n * (k : ℝ)| := by
     have hh := lt_of_not_ge fun hv => hbad ⟨(n : ℤ) * k, dvd_mul_right _ _, hv⟩
     rw [abs_int] at hh
     push_cast at hh
     exact hh
-  have hlow : K / N ≤ |(h : ℝ) / n - k| := by
-    rw [show (h : ℝ) / n - k = (h - n * (k : ℝ)) / n by field_simp, abs_div, abs_of_pos hn0]
-    exact (div_le_div_of_nonneg_left hK hn0 (by exact_mod_cast hnN)).trans
-      (div_le_div_of_nonneg_right hdist.le hn0.le)
-  have h := coin_norm hp hp' (abs_sub_round ((h : ℝ) / n))
-  unfold coin at h ⊢
-  rw [phase_periodic] at h
-  refine h.trans (Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left ?_
-    (mul_nonneg hp (by linarith)))))
-  simpa only [sq_abs] using pow_le_pow_left₀ (by positivity) hlow 2
+  have he : ((h : ℝ) - n * (k : ℝ)) / n = h / n - k := by field_simp
+  have := coin_norm_div hn hp hp' hK hdist.le (he ▸ abs_sub_round ((h : ℝ) / n))
+  rwa [he, coin, phase_periodic] at this
 
 private lemma wave_misses {A : Finset ℕ} {N : ℕ} {K p : ℝ} (hA : A ⊆ Icc 1 N)
     (hp : 0 ≤ p) (hp' : p ≤ 1) (hK : 0 ≤ K) (h : ℤ) :
@@ -1417,16 +1364,10 @@ private lemma wave_tail {A : Finset ℕ} {N : ℕ} {p T : ℝ} {t : ℤ} (hA : A
     ‖wave A p t‖ ≤ exp (-(p * (1 - p) * (T / N) ^ 2 * A.card)) := by
   rw [wave, norm_prod, ← neg_mul, mul_comm, Real.exp_nat_mul, ← prod_const]
   refine prod_le_prod₀ (fun _ _ => norm_nonneg _) fun n hn => ?_
-  obtain ⟨hn1, hnN⟩ := mem_Icc.mp (hA hn)
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  have he : |(t : ℝ) / n| = (t.natAbs : ℝ) / n := by rw [abs_div, abs_of_pos hn0, abs_int]
-  have hdist : T / N ≤ |(t : ℝ) / n| := he ▸
-    (div_le_div_of_nonneg_left hT hn0 (by exact_mod_cast hnN)).trans
-      (div_le_div_of_nonneg_right ht hn0.le)
-  have hs : |(t : ℝ) / n| ≤ 1 / 2 := by rw [he, div_le_iff₀ hn0]; linarith [hsmall n hn]
-  refine (coin_norm hp hp' hs).trans (Real.exp_le_exp.mpr (neg_le_neg
-    (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hp (by linarith)))))
-  simpa only [sq_abs] using pow_le_pow_left₀ (by positivity) hdist 2
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast (mem_Icc.mp (hA hn)).1
+  refine coin_norm_div (hA hn) hp hp' hT (abs_int t ▸ ht) ?_
+  rw [abs_div, Nat.abs_cast, ← abs_int, div_le_iff₀ hn0]
+  linarith [hsmall n hn]
 
 -- Nonnegative real part at frequencies close to a multiple of Q.
 
@@ -1730,9 +1671,8 @@ private lemma spectral_contradiction {N : ℕ} {A : Finset ℕ} {K L θ T c : �
     have h : c / 2 ≤ 1 - p := by nlinarith [mul_le_mul_of_nonneg_left hR hp0]
     nlinarith
   have hsize : θ * N ≤ A.card := by
-    have hle : R ≤ ∑ _ ∈ A, 1 / (θ * N) := sum_le_sum fun n hn =>
-      one_div_le_one_div_of_le (by linarith) (hlarge n hn).le
-    rw [sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_one, le_div_iff₀ (by linarith)] at hle
+    have hle : R ≤ A.card * (1 / (θ * N)) := sum_one_div_le_card_mul (by linarith) hlarge
+    rw [← mul_div_assoc, mul_one, le_div_iff₀ (by linarith)] at hle
     nlinarith [show 0 ≤ θ * N by linarith]
   have hm1 := hminor.trans (show c / 4 * (K / N) ^ 2 * L ≤ p * (1 - p) * (K / N) ^ 2 * L by
     gcongr)
