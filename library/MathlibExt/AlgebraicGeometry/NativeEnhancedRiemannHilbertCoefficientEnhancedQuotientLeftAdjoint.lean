@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.HolonomicCharacteristicSupportModels
 public import MathlibExt.AlgebraicGeometry.CanonicalOppositeRings
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualClosedBoundaryBounded
+import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualCompactSheafSource
 import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageSource
 import Mathlib.CategoryTheory.Preadditive.LeftExact
 import Mathlib.CategoryTheory.Abelian.Subcategory
@@ -335,9 +336,7 @@ private def ofLke (F : C ⥤ D) (T : Ind C ⥤ Ind D) (u : F ⋙ Ind.yoneda ⟶ 
     [T.IsLeftKanExtension u] : IndLift F T :=
   have := hasPointwiseLeftKanExtension_ind_yoneda (F ⋙ Ind.yoneda)
   have h := Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension T u
-  have h1 : IsIso u := by
-    have : ∀ c, IsIso (u.app c) := fun c => (h (Ind.yoneda.obj c)).isIso_hom_app
-    exact NatIso.isIso_of_isIso_app u
+  have : IsIso u := h.isIso_hom
   { iso := asIso u
     pc := fun I _ _ A => pc_of_lke _ T u h I A }
 
@@ -495,6 +494,7 @@ end
 section
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.TopologicalSpace _root_.Opposite
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
+open WantedExt.AlgebraicGeometry.IndSheafSourceRequests (compactSubobjects compactQuotients)
 
 variable {k : Type} [Field k] {X : TopCat.{0}}
 
@@ -588,11 +588,12 @@ private theorem sh_exact {P Q R : PSh k X} (f : P ⟶ Q) (g : Q ⟶ R) (w : f �
   exact ShortComplex.exact_of_iso ((ShortComplex.mk f g w).mapNatIso (stalkShIso x))
     ((stalk_exact_iff f g w).1 h x)
 
-private theorem lEx_of_exact (S : ShortComplex (OrdinarySheaf k X)) (h : S.Exact) :
-    LEx S.f.hom S.g.hom := by
-  have w : S.f.hom ≫ S.g.hom = 0 := congrArg (·.hom) S.zero
-  rw [stalk_exact_iff _ _ w]
-  exact fun x => (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact S).1 h x
+/-- A complex `S` of sheaves is exact if and only if its underlying presheaf maps are locally
+exact. -/
+private theorem exact_iff_lEx (S : ShortComplex (OrdinarySheaf k X)) :
+    S.Exact ↔ LEx S.f.hom S.g.hom := by
+  rw [stalk_exact_iff _ _ (congrArg (·.hom) S.zero : S.f.hom ≫ S.g.hom = 0)]
+  exact TopCat.Sheaf.exact_iff_stalkFunctor_map_exact S
 
 private theorem LInj.lEx {P Q : PSh k X} {f : P ⟶ Q} (h : LInj f) : LEx (0 : P ⟶ P) f :=
     fun V s hs y hy =>
@@ -624,12 +625,12 @@ private theorem sh_shortExact {P Q R : PSh k X} (f : P ⟶ Q) (g : Q ⟶ R) (w :
   { exact := sh_exact f g w h2, mono_f := sh_mono f h1, epi_g := sh_epi g h3 }
 
 private theorem lInj_of_mono {F G : OrdinarySheaf k X} (f : F ⟶ G) [Mono f] : LInj f.hom := by
-  have := lEx_of_exact (ShortComplex.mk (0 : F ⟶ F) f (by simp))
+  have := (exact_iff_lEx (ShortComplex.mk (0 : F ⟶ F) f (by simp))).1
     ((ShortComplex.exact_iff_mono _ rfl).2 inferInstance)
   exact LEx.lInj this
 
 private theorem lSurj_of_epi {F G : OrdinarySheaf k X} (f : F ⟶ G) [Epi f] : LSurj f.hom := by
-  have := lEx_of_exact (ShortComplex.mk f (0 : G ⟶ G) (by simp))
+  have := (exact_iff_lEx (ShortComplex.mk f (0 : G ⟶ G) (by simp))).1
     ((ShortComplex.exact_iff_epi _ rfl).2 inferInstance)
   exact LEx.lSurj this
 
@@ -645,19 +646,13 @@ private theorem lSurj_toSheafify (P : PSh k X) : LSurj (toSheafify (Opens.grothe
   have := TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x (ModuleCat.{0} k) P
   exact (ShortComplex.exact_iff_epi _ (by simp)).2 (by dsimp; infer_instance)
 
-private theorem exact_of_lEx (S : ShortComplex (OrdinarySheaf k X)) (h : LEx S.f.hom S.g.hom) :
-    S.Exact := by
-  have w : S.f.hom ≫ S.g.hom = 0 := congrArg (·.hom) S.zero
-  rw [stalk_exact_iff _ _ w] at h
-  exact (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact S).2 h
-
 private theorem mono_of_lInj {F G : OrdinarySheaf k X} (f : F ⟶ G) (h : LInj f.hom) : Mono f :=
   (ShortComplex.exact_iff_mono (ShortComplex.mk (0 : F ⟶ F) f (by simp)) rfl).1
-    (exact_of_lEx _ h.lEx)
+    ((exact_iff_lEx _).2 h.lEx)
 
 private theorem epi_of_lSurj {F G : OrdinarySheaf k X} (f : F ⟶ G) (h : LSurj f.hom) : Epi f :=
   (ShortComplex.exact_iff_epi (ShortComplex.mk f (0 : G ⟶ G) (by simp)) rfl).1
-    (exact_of_lEx _ h.lEx)
+    ((exact_iff_lEx _).2 h.lEx)
 
 /-- a section of a sheaf which is locally zero is zero -/
 private theorem eq_zero_of_local (F : OrdinarySheaf k X) {V : Opens X} (s : F.obj.obj (op V))
@@ -709,20 +704,6 @@ private theorem van_of_compact (F : OrdinarySheaf k X) (V : Opens X)
   have := (ModuleCat.isZero_iff_subsingleton).1 this
   exact Subsingleton.elim _ _
 
-private theorem isCompact_of_mono {F G : OrdinarySheaf k X} (f : F ⟶ G) [Mono f]
-    (hG : IsCompactSupported k X G) : IsCompactSupported k X F := by
-  refine IsCompact.of_isClosed_subset hG isClosed_closure
-    ((ordinarySupport_subset_iff k X _ isClosed_closure).2 fun x hx => ?_)
-  exact IsZero.of_mono ((TopCat.Sheaf.forget _ X ⋙ stalkF k x).map f)
-    ((ordinarySupport_subset_iff k X _ isClosed_closure).1 subset_rfl x hx)
-
-private theorem isCompact_of_epi {F G : OrdinarySheaf k X} (f : F ⟶ G) [Epi f]
-    (hF : IsCompactSupported k X F) : IsCompactSupported k X G := by
-  refine IsCompact.of_isClosed_subset hF isClosed_closure
-    ((ordinarySupport_subset_iff k X _ isClosed_closure).2 fun x hx => ?_)
-  exact IsZero.of_epi ((TopCat.Sheaf.forget _ X ⋙ stalkF k x).map f)
-    ((ordinarySupport_subset_iff k X _ isClosed_closure).1 subset_rfl x hx)
-
 private abbrev cι (k : Type) [Field k] (X : TopCat.{0}) : CompactSheaf k X ⥤ OrdinarySheaf k X :=
   (IsCompactSupported k X).ι
 
@@ -730,8 +711,8 @@ section Compact
 variable [CompactSheafSource k X]
 
 private theorem cι_exact : PreservesFiniteLimits (cι k X) ∧ PreservesFiniteColimits (cι k X) := by
-  have : (IsCompactSupported k X).IsClosedUnderSubobjects := ⟨fun f _ h => isCompact_of_mono f h⟩
-  have : (IsCompactSupported k X).IsClosedUnderQuotients := ⟨fun f _ h => isCompact_of_epi f h⟩
+  have := compactSubobjects k X
+  have := compactQuotients k X
   have := (IsCompactSupported k X).preservesKernels_ι
   have := (IsCompactSupported k X).preservesCokernels_ι
   exact ⟨Functor.preservesFiniteLimits_of_preservesKernels _,
@@ -786,6 +767,7 @@ end
 section
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.TopologicalSpace _root_.Opposite
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
+open WantedExt.AlgebraicGeometry.IndSheafSourceRequests (compactSubobjects)
 
 section Ind
 universe w
@@ -894,7 +876,7 @@ private theorem cF_exact [CompactSheafSource k X] [CompactSheafSource k Y] (T : 
   have w : S.f.hom.hom ≫ S.g.hom.hom = 0 := congrArg (·.hom.hom) S.zero
   refine (c_shortExact_iff _).2 (sh_shortExact (T.map S.f.hom.hom) (T.map S.g.hom.hom)
     (by rw [← T.map_comp, w, T.map_zero]) (hT.lInj (lInj_of_mono ((S.map (cι k X)).f)))
-    (hT _ _ w (lEx_of_exact _ hS.exact)) (hT.lSurj (lSurj_of_epi ((S.map (cι k X)).g))))
+    (hT _ _ w ((exact_iff_lEx _).1 hS.exact)) (hT.lSurj (lSurj_of_epi ((S.map (cι k X)).g))))
 
 private theorem isIso_sh {P Q : PSh k X} (f : P ⟶ Q) (h1 : LInj f) (h2 : LSurj f) :
     IsIso ((sh k X).map f) := by
@@ -910,14 +892,15 @@ private theorem keepsC_comp {U : PSh k X ⥤ PSh k Y} {T : PSh k Y ⥤ PSh k Z} 
     (hT : LExact T)
     (hU : KeepsC U) (hT' : KeepsC T) : KeepsC (U ⋙ T) := fun F => by
   have := isIso_sh_map T hT (U.obj F.obj.obj)
-  exact isCompact_of_mono ((sh k Z).map (T.map (toSh (U.obj F.obj.obj)))) (hT' ⟨_, hU F⟩)
+  exact (compactSubobjects k Z).prop_of_mono ((sh k Z).map (T.map (toSh (U.obj F.obj.obj))))
+    (hT' ⟨_, hU F⟩)
 
 /-- the counit of sheafification -/
 private abbrev cou (F : OrdinarySheaf k X) : (sh k X).obj F.obj ⟶ F :=
   (sheafificationAdjunction (Opens.grothendieckTopology X) (ModuleCat.{0} k)).counit.app F
 
 private theorem keepsC_id : KeepsC (𝟭 (PSh k X)) := fun F =>
-  isCompact_of_mono (cou F.obj) F.property
+  (compactSubobjects k X).prop_of_mono (cou F.obj) F.property
 
 private def c1 : cF (𝟭 (PSh k X)) keepsC_id ⟶ 𝟭 (CompactSheaf k X) where
   app F := ObjectProperty.homMk (cou F.obj)
@@ -1424,16 +1407,14 @@ private theorem evenSum {G : Type*} [AddCommMonoid G] (N : ℕ) (g : Fin N → G
   change _ / 2 = _
   omega
 
-private theorem two_pow_pos' (n : ℕ) : 0 < 2 ^ n := Nat.two_pow_pos n
-
 private def half {n : ℕ} (j : Fin (2 ^ (n + 1))) : Fin (2 ^ n) :=
   ⟨j.val / 2, by have := j.isLt; have := pow_succ 2 n; omega⟩
 
-private def lst (n : ℕ) : Fin (2 ^ n) := ⟨2 ^ n - 1, by have := two_pow_pos' n; omega⟩
+private def lst (n : ℕ) : Fin (2 ^ n) := ⟨2 ^ n - 1, by have := Nat.two_pow_pos n; omega⟩
 
 private theorem half_lst (n : ℕ) : half (lst (n + 1)) = lst n := by
   apply Fin.ext
-  have := two_pow_pos' n
+  have := Nat.two_pow_pos n
   have := pow_succ 2 n
   simp only [half, lst]
   omega
@@ -1659,7 +1640,7 @@ private theorem d_r (G : PSh k M) : w.d.app (w.pm.obj G) ≫ w.r.app G = w.ev.ap
   rw [rL_apply]
   let y : Fin (2 ^ n) → G.obj (op (w.im V)) := fun i =>
     res G ((w.imS n i V).trans (w.him (w.le0 n i V))) (x i)
-  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (tele (2 ^ n) (two_pow_pos' n) y)
+  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (tele (2 ^ n) (Nat.two_pow_pos n) y)
   by_cases h : i.val = 0
   · rw [w.dL_zero x h, dite_eq_left h, sub_zero]
     exact res_res G _ _ _
@@ -1765,47 +1746,6 @@ private theorem hmin (a b : I) : c.h (min a b) = min (c.h a) (c.h b) := c.mono.m
 
 variable {M}
 
-/-- the open set of all `(x, min s t)` with `s ∈ J` and `(x, t) ∈ V` -/
-private def mn (J : Set I) (hJ : IsOpen J) (V : Opens (X I M)) : Opens (X I M) where
-  carrier := {p | ∃ s ∈ J, ∃ t, (p.1, t) ∈ V ∧ p.2 = min s t}
-  is_open' := by
-    rw [isOpen_iff_mem_nhds]
-    rintro ⟨x, r⟩ ⟨s, hs, t, ht, e⟩
-    dsimp only at e ht
-    have hc := c.cont
-    have hslice : Continuous fun q : M × I => (q.1, t) := by fun_prop
-    rcases lt_trichotomy s t with hst | hst | hst
-    · rw [min_eq_left hst.le] at e
-      subst e
-      have ho : IsOpen {q : M × I | q.2 ∈ J ∧ c.h q.2 < c.h t ∧ (q.1, t) ∈ (V : Set (M × I))} :=
-        (hJ.preimage continuous_snd).inter ((isOpen_lt (hc.comp continuous_snd)
-          continuous_const).inter
-          (V.isOpen.preimage hslice))
-      refine Filter.mem_of_superset (ho.mem_nhds ⟨hs, c.mono hst, ht⟩) ?_
-      rintro ⟨x', r'⟩ ⟨h1, h2, h3⟩
-      exact ⟨r', h1, t, h3, (min_eq_left (c.mono.lt_iff_lt.1 h2).le).symm⟩
-    · subst hst
-      rw [min_self] at e
-      subst e
-      have ho : IsOpen {q : M × I | q.2 ∈ J ∧ q ∈ (V : Set (M × I))} :=
-        (hJ.preimage continuous_snd).inter V.isOpen
-      refine Filter.mem_of_superset (ho.mem_nhds ⟨hs, ht⟩) ?_
-      rintro ⟨x', r'⟩ ⟨h1, h2⟩
-      exact ⟨r', h1, r', h2, (min_self r').symm⟩
-    · rw [min_eq_right hst.le] at e
-      subst e
-      have ho : IsOpen {q : M × I | c.h q.2 < c.h s ∧ q ∈ (V : Set (M × I))} :=
-        (isOpen_lt (hc.comp continuous_snd) continuous_const).inter V.isOpen
-      refine Filter.mem_of_superset (ho.mem_nhds ⟨c.mono hst, ht⟩) ?_
-      rintro ⟨x', r'⟩ ⟨h1, h2⟩
-      exact ⟨s, hs, r', h2, (min_eq_right (c.mono.lt_iff_lt.1 h1).le).symm⟩
-
-private theorem mn_mono {J J' : Set I} (hJ : IsOpen J) (hJ' : IsOpen J') (h : J ⊆ J')
-    {V V' : Opens (X I M)}
-    (hV : V ≤ V') : c.mn J hJ V ≤ c.mn J' hJ' V' := by
-  rintro p ⟨s, hs, t, ht, e⟩
-  exact ⟨s, h hs, t, hV ht, e⟩
-
 /-- the lower set of an open set -/
 private def dn (V : Opens (X I M)) : Opens (X I M) where
   carrier := {p | ∃ t, p.2 ≤ t ∧ (p.1, t) ∈ V}
@@ -1823,6 +1763,30 @@ private def dn (V : Opens (X I M)) : Opens (X I M) where
       subst hr
       exact Filter.mem_of_superset (V.isOpen.mem_nhds ht) fun q hq => ⟨q.2, le_rfl, hq⟩
 
+/-- the open set of all `(x, min s t)` with `s ∈ J` and `(x, t) ∈ V` -/
+private def mn (J : Set I) (hJ : IsOpen J) (V : Opens (X I M)) : Opens (X I M) where
+  carrier := {p | ∃ s ∈ J, ∃ t, (p.1, t) ∈ V ∧ p.2 = min s t}
+  is_open' := by
+    have hJ := hJ.preimage (continuous_snd (X := M))
+    convert (hJ.inter (c.dn V).isOpen).union (V.isOpen.inter (c.dn ⟨_, hJ⟩).isOpen) using 1
+    ext ⟨x, r⟩
+    constructor
+    · rintro ⟨s, hs, t, ht, e⟩
+      rcases le_total s t with h | h
+      · obtain rfl : r = s := e.trans (min_eq_left h)
+        exact .inl ⟨hs, t, h, ht⟩
+      · obtain rfl : r = t := e.trans (min_eq_right h)
+        exact .inr ⟨ht, s, h, hs⟩
+    · rintro (⟨hr, t, h, ht⟩ | ⟨hr, s, h, hs⟩)
+      · exact ⟨r, hr, t, ht, (min_eq_left h).symm⟩
+      · exact ⟨s, hs, r, hr, (min_eq_right h).symm⟩
+
+private theorem mn_mono {J J' : Set I} (hJ : IsOpen J) (hJ' : IsOpen J') (h : J ⊆ J')
+    {V V' : Opens (X I M)}
+    (hV : V ≤ V') : c.mn J hJ V ≤ c.mn J' hJ' V' := by
+  rintro p ⟨s, hs, t, ht, e⟩
+  exact ⟨s, h hs, t, hV ht, e⟩
+
 private theorem dn_mono {U V : Opens (X I M)} (h : U ≤ V) : c.dn U ≤ c.dn V :=
   fun _ ⟨t, ht, hm⟩ => ⟨t, ht, h hm⟩
 
@@ -1830,6 +1794,29 @@ private theorem dn_dn (V : Opens (X I M)) : c.dn (c.dn V) ≤ c.dn V :=
   fun _ ⟨_, ht, _, ht', hm⟩ => ⟨_, ht.trans ht', hm⟩
 
 private theorem le_dn (V : Opens (X I M)) : V ≤ c.dn V := fun p hp => ⟨p.2, le_rfl, hp⟩
+
+/-- Every point `(x, r)` of an open set `W` has an open neighbourhood `O` of `x` and a radius
+`δ > 0` such that `W` contains all `(x', s)` with `x' ∈ O` for which the values of the chart at `s`
+and `r` differ by less than `δ`. -/
+private theorem exists_box (W : Opens (X I M)) {x : M} {r : I} (h : ((x, r) : M × I) ∈ W) :
+    ∃ O : Opens M, x ∈ O ∧ ∃ δ > 0, ∀ x' ∈ O, ∀ s, |c.h s - c.h r| < δ →
+      ((x', s) : M × I) ∈ W := by
+  obtain ⟨O, B, hO, hB, hx, hr, hOB⟩ := isOpen_prod_iff.1 W.isOpen x r h
+  obtain ⟨B', hB', rfl⟩ := c.ind.isOpen_iff.1 hB
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 hB' _ hr
+  exact ⟨⟨O, hO⟩, hx, δ, hδ, fun x' hx' s hs => hOB ⟨hx', hball hs⟩⟩
+
+/-- If the chart vanishes at `r`, then every open set `W` containing `(x, r)` contains the lower set
+of some open set `W'` containing `(x, r)`. -/
+private theorem exists_dn_le {x : M} {r : I} (hr : c.h r = 0) (W : Opens (X I M))
+    (hW : ((x, r) : M × I) ∈ W) : ∃ W' : Opens (X I M), ((x, r) : M × I) ∈ W' ∧ c.dn W' ≤ W := by
+  obtain ⟨O, hO, δ, hδ, hOW⟩ := c.exists_box W hW
+  refine ⟨⟨(O : Set M) ×ˢ {s | c.h s < δ}, O.isOpen.prod (isOpen_lt c.cont continuous_const)⟩,
+    ⟨hO, hr.trans_lt hδ⟩, ?_⟩
+  rintro ⟨x', s⟩ ⟨t, h1, h2, h3⟩
+  refine hOW x' h2 s ?_
+  rw [hr, sub_zero, abs_of_nonneg (c.h0 _)]
+  exact (c.mono.monotone h1).trans_lt h3
 
 /-- the open image in the base -/
 private def im (V : Opens (X I M)) : Opens M := ⟨Prod.fst '' (V : Set (M × I)),
@@ -1877,10 +1864,7 @@ private theorem J_step {n : ℕ} (j : Fin (2 ^ (n + 1))) : c.J (n + 1) j ⊆ c.J
 
 private theorem Q_step {n : ℕ} (j : Fin (2 ^ (n + 1))) : c.Q (n + 1) j ⊆ c.Q n (half j) := by
   rintro s ⟨h1, h2⟩
-  have h3 : 2 * (half j).val ≤ j.val := by simp only [half]; omega
-  have h4 : j.val + 1 ≤ 2 * (half j).val + 2 := by simp only [half]; omega
-  have h3' : 2 * ((half j).val : ℝ) ≤ j.val := by exact_mod_cast h3
-  have h4' : (j.val : ℝ) + 1 ≤ 2 * ((half j).val : ℝ) + 2 := by exact_mod_cast h4
+  obtain ⟨h3, h4⟩ := half_bounds j
   have e : c.h s * 2 ^ (n + 1) = 2 * (c.h s * 2 ^ n) := by ring
   exact ⟨by linarith, by linarith⟩
 
@@ -1917,18 +1901,11 @@ private theorem unif {K : Set I} (hK : IsCompact K) (x : M) (𝒰 : Set (Opens (
       exact ⟨W, hW, fun x' hx r' hr' => e x' hx.2 r' (hr'.trans_le (min_le_right _ _))⟩
   · intro r hr
     obtain ⟨W, hW, hxr⟩ := h r hr
-    have h1 := W.isOpen.mem_nhds hxr
-    rw [show 𝓝 ((x, r) : M × I) = 𝓝 x ×ˢ 𝓝 r from nhds_prod_eq, Filter.mem_prod_iff] at h1
-    obtain ⟨O, hO, B, hB, hOB⟩ := h1
-    rw [c.ind.nhds_eq_comap, Filter.mem_comap] at hB
-    obtain ⟨B', hB', hBB⟩ := hB
-    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hB'
-    refine ⟨{r' | |c.h r' - c.h r| < δ / 2}, mem_nhdsWithin_of_mem_nhds ?_, O, hO, δ / 2,
-      half_pos hδ, fun r1 hr1 => ⟨W, hW, fun x' hx' r' hr' => hOB ⟨hx', hBB (hball ?_)⟩⟩⟩
+    obtain ⟨O, hO, δ, hδ, hOW⟩ := c.exists_box W hxr
+    refine ⟨{r' | |c.h r' - c.h r| < δ / 2}, mem_nhdsWithin_of_mem_nhds ?_, O, O.isOpen.mem_nhds hO,
+      δ / 2, half_pos hδ, fun r1 hr1 => ⟨W, hW, fun x' hx' r' hr' => hOW x' hx' r' ?_⟩⟩
     · exact (isOpen_lt (by have := c.cont; fun_prop) continuous_const).mem_nhds (by simpa using hδ)
-    · rw [Metric.mem_ball, Real.dist_eq]
-      calc |c.h r' - c.h r| = |(c.h r' - c.h r1) + (c.h r1 - c.h r)| := by ring_nf
-        _ ≤ |c.h r' - c.h r1| + |c.h r1 - c.h r| := abs_add_le _ _
+    · calc |c.h r' - c.h r| ≤ |c.h r' - c.h r1| + |c.h r1 - c.h r| := abs_sub_le _ _ _
         _ < δ := by have : |c.h r1 - c.h r| < δ / 2 := hr1; linarith
 
 /-- the core of a tower with prescribed parameter sets -/
@@ -1988,6 +1965,22 @@ private theorem leb_gen [CompactSpace I] (JJ QQ : ℕ → ℕ → Set I) (hJ : �
   have hcon := not_lt.1 hcon
   nlinarith
 
+/-- For every `n` and every index `j < 2 ^ n` there is a point `s` whose chart value times `2 ^ n`
+is `j`, and the chart values of `s` and of any `s'` whose chart value times `2 ^ n` lies strictly
+between `j - 1` and `j + 2` differ by less than `3 / 2 ^ n`. -/
+private theorem exists_grid (n : ℕ) (j : Fin (2 ^ n)) : ∃ s, c.h s * 2 ^ n = j.val ∧
+    ∀ s', (j.val : ℝ) - 1 < c.h s' * 2 ^ n → c.h s' * 2 ^ n < j.val + 2 →
+      |c.h s' - c.h s| * 2 ^ n < 3 := by
+  have hp : (0 : ℝ) < 2 ^ n := by positivity
+  have hj : (j.val : ℝ) ≤ 2 ^ n := by exact_mod_cast j.isLt.le
+  obtain ⟨s, hs⟩ := c.surj (j.val / 2 ^ n) (by positivity) ((div_le_one hp).2 hj)
+  have hs' : c.h s * 2 ^ n = j.val := by rw [hs]; field_simp
+  refine ⟨s, hs', fun s' h1 h2 => ?_⟩
+  have e : |c.h s' - c.h s| * 2 ^ n = |c.h s' * 2 ^ n - c.h s * 2 ^ n| := by
+    rw [← sub_mul, abs_mul, abs_of_pos hp]
+  rw [e, hs', abs_lt]
+  constructor <;> linarith
+
 /-- the concrete sweep -/
 private def sweep [CompactSpace I] (Z : Set (X I M)) (hZ : ∀ x s, c.h s = 0 →
     ((x, s) : M × I) ∈ Z) :
@@ -2016,16 +2009,8 @@ private def sweep [CompactSpace I] (Z : Set (X I M)) (hZ : ∀ x s, c.h s = 0 �
            rintro _ ⟨s, ⟨h1, h2⟩, rfl⟩
            exact ⟨s, ⟨by linarith, by linarith⟩, y.2, hy, rfl⟩
          leb := c.leb_gen c.J c.Q c.J_open c.Q_closed (fun m j => by
-           have hp : (0 : ℝ) < 2 ^ m := by positivity
-           have hj : (j.val : ℝ) ≤ 2 ^ m := by exact_mod_cast j.isLt.le
-           obtain ⟨s, hs⟩ := c.surj (j.val / 2 ^ m) (by positivity) ((div_le_one hp).2 hj)
-           have hs' : c.h s * 2 ^ m = j.val := by rw [hs]; field_simp
-           refine ⟨s, ⟨hs'.ge, by rw [hs']; linarith⟩, ?_⟩
-           rintro s' ⟨h1, h2⟩
-           have e : |c.h s' - c.h s| * 2 ^ m = |c.h s' * 2 ^ m - c.h s * 2 ^ m| := by
-             rw [← sub_mul, abs_mul, abs_of_pos hp]
-           rw [e, hs', abs_lt]
-           constructor <;> linarith) }
+           obtain ⟨s, hs, h⟩ := c.exists_grid m j
+           exact ⟨s, ⟨hs.ge, by rw [hs]; linarith⟩, fun s' h' => h s' h'.1 h'.2⟩) }
   C' := { core := fun n i y => cr (c.Q' n i) y
           core_step := fun n j i h y => by
             by_cases hj : j.val % 2 = 0
@@ -2037,16 +2022,8 @@ private def sweep [CompactSpace I] (Z : Set (X I M)) (hZ : ∀ x s, c.h s = 0 �
             have h1 : _ = _ := h1
             exact ⟨s, ⟨by rw [h1]; linarith, by rw [h1]; linarith⟩, y.2, hy, rfl⟩
           leb := c.leb_gen c.J' c.Q' c.J'_open c.Q'_closed (fun m j => by
-            have hp : (0 : ℝ) < 2 ^ m := by positivity
-            have hj : (j.val : ℝ) ≤ 2 ^ m := by exact_mod_cast j.isLt.le
-            obtain ⟨s, hs⟩ := c.surj (j.val / 2 ^ m) (by positivity) ((div_le_one hp).2 hj)
-            have hs' : c.h s * 2 ^ m = j.val := by rw [hs]; field_simp
-            refine ⟨s, hs', ?_⟩
-            rintro s' ⟨h1, h2⟩
-            have e : |c.h s' - c.h s| * 2 ^ m = |c.h s' * 2 ^ m - c.h s * 2 ^ m| := by
-              rw [← sub_mul, abs_mul, abs_of_pos hp]
-            rw [e, hs', abs_lt]
-            constructor <;> linarith) }
+            obtain ⟨s, hs, h⟩ := c.exists_grid m j
+            exact ⟨s, hs, fun s' h' => h s' h'.1 (by linarith [h'.2])⟩) }
   le0 n i V := c.mn_mono (c.J'_open n i) (c.J_open n i) (show c.J' n i ⊆ c.J n i from fun s hs =>
     ⟨hs.1, by linarith [hs.2]⟩) le_rfl
   le1 n i hi V := c.mn_mono (c.J'_open n i) (c.J_open n (prv i))
@@ -2059,7 +2036,7 @@ private def sweep [CompactSpace I] (Z : Set (X I M)) (hZ : ∀ x s, c.h s = 0 �
     rintro ⟨x, t⟩ hp
     obtain ⟨u, hu⟩ := c.surj 1 zero_le_one le_rfl
     have h3 : ((lst n).val : ℝ) + 1 = 2 ^ n := by
-      have : (lst n).val + 1 = 2 ^ n := by have := two_pow_pos' n; simp only [lst]; omega
+      have : (lst n).val + 1 = 2 ^ n := by have := Nat.two_pow_pos n; simp only [lst]; omega
       exact_mod_cast this
     refine ⟨u, ⟨by rw [hu]; linarith, by rw [hu]; linarith⟩, t, hp, ?_⟩
     exact (min_eq_right (c.mono.le_iff_le.1 (by rw [hu]; exact c.h1 t))).symm
@@ -2067,10 +2044,7 @@ private def sweep [CompactSpace I] (Z : Set (X I M)) (hZ : ∀ x s, c.h s = 0 �
   him := im_mono
   imS n i V := by
     rintro x ⟨⟨x', t⟩, hp, rfl⟩
-    have hp' : (0 : ℝ) < 2 ^ n := by positivity
-    have hj : (i.val : ℝ) ≤ 2 ^ n := by exact_mod_cast i.isLt.le
-    obtain ⟨s, hs⟩ := c.surj (i.val / 2 ^ n) (by positivity) ((div_le_one hp').2 hj)
-    have hs' : c.h s * 2 ^ n = i.val := by rw [hs]; field_simp
+    obtain ⟨s, hs', -⟩ := c.exists_grid n i
     exact ⟨(x', min s t), ⟨s, ⟨by rw [hs']; linarith, by rw [hs']; linarith⟩, t, hp, rfl⟩, rfl⟩
   dn := c.dn
   hd := c.dn_mono
@@ -2241,6 +2215,15 @@ private abbrev shpf : OrdinarySheaf k Z ⥤ OrdinarySheaf k X :=
 private def etaS (F : OrdinarySheaf k X) : F ⟶ (shpf i).obj ((sh k Z).obj ((pb i).obj F.obj)) :=
   ⟨eta i F.obj⟩
 
+/-- Let `i : Z ⟶ X` be a continuous map and let `f` be a map from the sheafification of a presheaf
+`Q` on `X` to a sheaf `F` such that the image under `f` of every section of `Q` vanishes near every
+point `i z` of its domain. Then the composite of `f` and the unit `etaS i F` is zero. -/
+private theorem comp_etaS_eq_zero {Q : PSh k X} {F : OrdinarySheaf k X} (f : (sh k X).obj Q ⟶ F)
+    (h : ∀ (V : Opens X) (q : Q.obj (op V)) (z : Z), i z ∈ V → ∃ (U : Opens X) (hU : U ≤ V),
+      i z ∈ U ∧ res F.obj hU (f.hom.app _ ((toSh Q).app _ q)) = 0) : f ≫ etaS i F = 0 :=
+  sh_map_eq_zero _ fun V q _ hy => ⟨V, le_rfl, hy, by
+    rw [res_self]; exact eta_zero_of_local i _ V _ (h V q)⟩
+
 /-- the localisation sequence of a closed subspace -/
 private theorem ses_Z (hi : IsClosedEmbedding i) {P Q : PSh k X} (j : Q ⟶ P) (hj : LInj j)
     (h1 : ∀ (V : Opens X) (q : Q.obj (op V)) (z : Z), i z ∈ V →
@@ -2251,19 +2234,12 @@ private theorem ses_Z (hi : IsClosedEmbedding i) {P Q : PSh k X} (j : Q ⟶ P) (
   have nat : j ≫ toSh P = toSh Q ≫ ((sh k X).map j).hom := toSheafify_naturality _ _
   have nat' {V : Opens X} (q : Q.obj (op V)) : ((sh k X).map j).hom.app _ ((toSh Q).app _ q) =
       (toSh P).app _ (j.app _ q) := congrArg (fun t => t.app (op V) q) nat.symm
-  have w : (sh k X).map j ≫ etaS i ((sh k X).obj P) = 0 := by
-    apply sh_map_eq_zero
-    intro V q y hy
-    refine ⟨V, le_rfl, hy, ?_⟩
-    rw [res_self]
-    change (eta i _).app (op V) (((sh k X).map j).hom.app _ ((toSh Q).app _ q)) = 0
-    apply eta_zero_of_local
-    intro z hz
-    obtain ⟨U, hU, hzU, e⟩ := h1 V q z hz
-    refine ⟨U, hU, hzU, ?_⟩
-    rw [nat', ← app_res, e, map_zero]
+  have w : (sh k X).map j ≫ etaS i ((sh k X).obj P) = 0 :=
+    comp_etaS_eq_zero i _ fun V q z hz => by
+      obtain ⟨U, hU, hzU, e⟩ := h1 V q z hz
+      exact ⟨U, hU, hzU, by rw [nat', ← app_res, e, map_zero]⟩
   have ex : (ShortComplex.mk _ _ w).Exact := by
-    apply exact_of_lEx
+    apply (exact_iff_lEx _).2
     intro V s hs y hy
     by_cases h : ∃ z, i z = y
     · obtain ⟨z, rfl⟩ := h
@@ -2309,13 +2285,7 @@ private theorem etaC_zero (F : CompactSheaf k X) (Q : PSh k X) (e : (sh k X).obj
   apply ObjectProperty.hom_ext
   change etaS i F.obj = 0
   rw [← cancel_epi e.hom, comp_zero]
-  apply sh_map_eq_zero
-  intro V q y hy
-  refine ⟨V, le_rfl, hy, ?_⟩
-  rw [res_self]
-  change (eta i _).app (op V) (e.hom.hom.app _ ((toSh Q).app _ q)) = 0
-  apply eta_zero_of_local
-  intro z hz
+  refine comp_etaS_eq_zero i _ fun V q z hz => ?_
   obtain ⟨U, hU, hzU, e'⟩ := h1 V q z hz
   exact ⟨U, hU, hzU, by rw [← app_res, ← app_res, e', map_zero, map_zero]⟩
 
@@ -2441,30 +2411,6 @@ private theorem qq_surj (P : PSh k X) (V : Opens X) (r : (S1.obj P).obj (op V)) 
   have h1 : Epi (qq.app P) := inferInstance
   have h2 : Epi ((qq.app P).app (op V)) := (NatTrans.epi_iff_epi_app (qq.app P)).1 h1 (op V)
   exact (ModuleCat.epi_iff_surjective _).1 h2 r
-
-private theorem jj_qq (P : PSh k X) : jj.app P ≫ qq.app P = 0 := by
-  have := congrArg (fun t => t.app P) (cokernel.condition (jj (k := k) (X := X)))
-  exact this
-
-private theorem qq_ker (P : PSh k X) (V : Opens X) (s : (S0.obj P).obj (op V))
-    (h : (qq.app P).app (op V) s = 0) : ∃ t, (jj.app P).app (op V) t = s := by
-  let T : ShortComplex (PSh k X ⥤ PSh k X) := ShortComplex.mk jj qq (cokernel.condition _)
-  have hT : T.Exact := ShortComplex.exact_cokernel _
-  let E : (PSh k X ⥤ PSh k X) ⥤ ModuleCat.{0} k :=
-    (evaluation (PSh k X) (PSh k X)).obj P ⋙ (evaluation (Opens X)ᵒᵖ (ModuleCat.{0} k)).obj (op V)
-  have i1 : PreservesFiniteLimits E := by
-    have : PreservesFiniteLimits ((evaluation (Opens X)ᵒᵖ (ModuleCat.{0} k)).obj (op V)) :=
-      inferInstance
-    have : PreservesFiniteLimits ((evaluation (PSh k X) (PSh k X)).obj P) := inferInstance
-    exact comp_preservesFiniteLimits _ _
-  have i2 : PreservesFiniteColimits E := by
-    have : PreservesFiniteColimits ((evaluation (Opens X)ᵒᵖ (ModuleCat.{0} k)).obj (op V)) :=
-      inferInstance
-    have : PreservesFiniteColimits ((evaluation (PSh k X) (PSh k X)).obj P) := inferInstance
-    exact comp_preservesFiniteColimits _ _
-  have : E.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
-  have := (ShortComplex.moduleCat_exact_iff _).1 (hT.map E) s h
-  exact this
 
 end Gen
 
@@ -2601,11 +2547,9 @@ private def Flb (Z : Set X) (K : PSh k X) : Prop :=
 
 private theorem isSheaf_sep (K : OrdinarySheaf k X) {U A B : Opens X} (h : U ≤ A ⊔ B) (hA : A ≤ U)
     (hB : B ≤ U) (s : K.obj.obj (op U)) (h1 : res K.obj hA s = 0) (h2 : res K.obj hB s = 0) :
-    s = 0 := by
-  refine eq_zero_of_local K s fun y hy => ?_
-  rcases h hy with hy' | hy'
-  · exact ⟨A, hA, hy', h1⟩
-  · exact ⟨B, hB, hy', h2⟩
+    s = 0 :=
+  K.eq_of_locally_eq₂ (homOfLE hA) (homOfLE hB) h s 0 (h1.trans (map_zero _).symm)
+    (h2.trans (map_zero _).symm)
 
 private theorem isSheaf_glue (K : OrdinarySheaf k X) {A B : Opens X} (s : K.obj.obj (op A))
     (t : K.obj.obj (op B)) (e : res K.obj (inf_le_left : A ⊓ B ≤ A) s = res K.obj inf_le_right t) :
@@ -2631,19 +2575,17 @@ private theorem isSheaf_glue (K : OrdinarySheaf k X) {A B : Opens X} (s : K.obj.
 variable {K : OrdinarySheaf k X} (hZ : ZeroZ Z K.obj)
 
 include hZ in
-private theorem mem_lP {B : Opens X} (hB : ∀ y ∈ B, y ∉ Z) (x : K.obj.obj (op (b.dP B))) :
-    x ∈ b.lP.s K.obj B := by
+/-- Let `dn` be a monotone operation on open sets with `dn (dn V) ≤ dn V` for all `V`. Suppose that
+the sections of the sheaf `K` vanish near the points of `Z` and that every open set containing a
+point of `Z ∩ dn B` contains `dn W'` for some open set `W'` containing that point. Then every
+section of `K` over `dn B` satisfies the vanishing condition of `lowD` along `Z`. -/
+private theorem mem_lowD {dn : Opens X → Opens X} (hd : ∀ {U V}, U ≤ V → dn U ≤ dn V)
+    (hdd : ∀ V, dn (dn V) ≤ dn V) {B : Opens X} (hB : ∀ z ∈ Z, z ∈ dn B → ∀ W : Opens X, z ∈ W →
+      ∃ W' : Opens X, z ∈ W' ∧ dn W' ≤ W) (x : K.obj.obj (op (dn B))) :
+    x ∈ (lowD Z dn hd hdd).s K.obj B := by
   intro z hz hzB
   obtain ⟨W, hW, hzW, e⟩ := hZ _ x z hz hzB
-  obtain ⟨W', hzW', h'⟩ := b.zP B hB z hz hzB W hzW
-  exact ⟨W', h'.trans hW, hzW', by rw [← res_res K.obj h' hW, e, map_zero]⟩
-
-include hZ in
-private theorem mem_lM {B : Opens X} (hB : ∀ y ∈ B, y ∉ Z) (x : K.obj.obj (op (b.dM B))) :
-    x ∈ b.lM.s K.obj B := by
-  intro z hz hzB
-  obtain ⟨W, hW, hzW, e⟩ := hZ _ x z hz hzB
-  obtain ⟨W', hzW', h'⟩ := b.zM B hB z hz hzB W hzW
+  obtain ⟨W', hzW', h'⟩ := hB z hz hzB W hzW
   exact ⟨W', h'.trans hW, hzW', by rw [← res_res K.obj h' hW, e, map_zero]⟩
 
 private theorem bip_ext {F G : PSh k X ⥤ PSh k X} (P : PSh k X) (V : Opens X)
@@ -2729,7 +2671,8 @@ private theorem aa_bb_lEx : LEx (b.aa.app K.obj) (b.bb.app K.obj) := by
       rw [← hx1, res_res]
     have e2 : res K.obj (b.MS B) x' = -res K.obj (b.hM hBV) β.1 := by
       rw [← hx2, res_res]
-    refine ⟨B, hBV, hyB, ⟨x', b.mem_lP hZ hBZ _, b.mem_lM hZ hBZ _⟩, ?_⟩
+    refine ⟨B, hBV, hyB, ⟨x', mem_lowD hZ b.hP b.ddP (b.zP B hBZ) _,
+      mem_lowD hZ b.hM b.ddM (b.zM B hBZ) _⟩, ?_⟩
     apply bip_eq
     · rw [app_res, fst_aa]
       exact Subtype.ext e1
@@ -2748,7 +2691,8 @@ private theorem bb_lSurj (hF : Flb Z K.obj) : LSurj (b.bb.app K.obj) := by
   · obtain ⟨W, hW, t, hyW, e⟩ := hF V s y hy hyZ
     let B : Opens X := W ⊓ ⟨Zᶜ, b.hZ.isOpen_compl⟩
     have hBZ : ∀ y ∈ B, y ∉ Z := fun y hy => hy.2
-    let u : (b.lP.F.obj K.obj).obj (op B) := ⟨res K.obj le_top t, b.mem_lP hZ hBZ _⟩
+    let u : (b.lP.F.obj K.obj).obj (op B) := ⟨res K.obj le_top t,
+      mem_lowD hZ b.hP b.ddP (b.zP B hBZ) _⟩
     refine ⟨B, inf_le_left.trans hW, ⟨hyW, hyZ⟩,
       ((biprod.inl : b.lP.F ⟶ b.PP).app K.obj).app (op B) u, ?_⟩
     have h1 : (biprod.inl : b.lP.F ⟶ b.PP (k := k)) ≫ b.bb = b.rP := biprod.inl_desc _ _
@@ -2876,18 +2820,21 @@ variable [CompactSheafSource k X]
 
 private theorem ses_A (F : CompactSheaf k X) :
     ∃ w : (cMap jj keepsC_id b.k0).app F ≫ (cMap qq b.k0 b.k1).app F = 0,
-      (ShortComplex.mk _ _ w).ShortExact :=
-  cMap_ses jj qq _ _ _ F (jj_qq _)
-    (fun V s hs y hy => ⟨V, le_rfl, hy, by
-      rw [res_self]
-      have := congrFun hs ⟨V, le_rfl⟩
-      exact (res_self F.obj.obj le_rfl s).symm.trans this⟩)
-    (fun V s hs y hy => by
-      obtain ⟨t, ht⟩ := qq_ker _ V s hs
-      exact ⟨V, le_rfl, hy, t, by rw [res_self, ht]⟩)
-    (fun V s y hy => by
-      obtain ⟨t, ht⟩ := qq_surj _ V s
-      exact ⟨V, le_rfl, hy, t, by rw [res_self, ht]⟩)
+      (ShortComplex.mk _ _ w).ShortExact := by
+  have : Mono (jj (k := k) (X := X)) := by
+    have (P : PSh k X) : Mono (jj.app P) := (NatTrans.mono_iff_mono_app _).2 fun V =>
+      (ModuleCat.mono_iff_injective _).2 fun a b h =>
+        (res_self P le_rfl a).symm.trans ((congrFun h ⟨V.unop, le_rfl⟩).trans (res_self P le_rfl b))
+    exact NatTrans.mono_of_mono_app _
+  let S := ShortComplex.mk (jj (k := k) (X := X)) qq (cokernel.condition _)
+  have h : S.ShortExact := { exact := ShortComplex.exact_cokernel _ }
+  let E := (evaluation (PSh k X) (PSh k X)).obj F.obj.obj ⋙ sh k X
+  have : PreservesFiniteLimits (sh k X) := HasSheafify.isLeftExact
+  have : PreservesFiniteColimits (sh k X) := inferInstanceAs (PreservesFiniteColimits
+    (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)))
+  have : PreservesFiniteLimits E := comp_preservesFiniteLimits _ _
+  have : PreservesFiniteColimits E := comp_preservesFiniteColimits _ _
+  exact ⟨ObjectProperty.hom_ext _ (S.map E).zero, (c_shortExact_iff _).2 (h.map_of_exact E)⟩
 
 private theorem ses_C (K : CompactSheaf k X) (hZ : ZeroZ Z K.obj.obj) (hF : Flb Z K.obj.obj) :
     ∃ w : (cMap b.aa b.kN b.kPP).app K ≫ (cMap b.bb b.kPP keepsC_id).app K = 0,
@@ -2899,27 +2846,10 @@ private theorem ses_D (K : CompactSheaf k X) :
     ∃ w : (cMap (biprod.inl : b.lP.F ⟶ b.PP) b.kP b.kPP).app K ≫
         (cMap (biprod.snd : b.PP ⟶ b.lM.F) b.kPP b.kM).app K = 0,
       (ShortComplex.mk _ _ w).ShortExact := by
-  have e1 : (biprod.inl : b.lP.F ⟶ b.PP (k := k)) ≫ biprod.fst = 𝟙 _ := biprod.inl_fst
-  have e2 : (biprod.inr : b.lM.F ⟶ b.PP (k := k)) ≫ biprod.snd = 𝟙 _ := biprod.inr_snd
-  refine cMap_ses _ _ _ _ _ K (by rw [← NatTrans.comp_app, biprod.inl_snd]; rfl) ?_ ?_ ?_
-  · intro V s hs y hy
-    refine ⟨V, le_rfl, hy, ?_⟩
-    rw [res_self]
-    have := congrArg (fun t => (t.app K.obj.obj).app (op V) s) e1
-    have h0 := congrArg (fun t => ((biprod.fst : b.PP ⟶ b.lP.F).app K.obj.obj).app (op V) t) hs
-    dsimp only at h0
-    rw [map_zero] at h0
-    exact this.symm.trans h0
-  · intro V s hs y hy
-    refine ⟨V, le_rfl, hy, ((biprod.fst : b.PP ⟶ b.lP.F).app K.obj.obj).app (op V) s, ?_⟩
-    rw [res_self]
-    have := bip_ext K.obj.obj V s
-    rw [hs, map_zero, add_zero] at this
-    exact this
-  · intro V s y hy
-    refine ⟨V, le_rfl, hy, ((biprod.inr : b.lM.F ⟶ b.PP).app K.obj.obj).app (op V) s, ?_⟩
-    rw [res_self]
-    exact congrArg (fun t => (t.app K.obj.obj).app (op V) s) e2
+  let S := ShortComplex.mk (biprod.inl : b.lP.F ⟶ b.PP (k := k)) biprod.snd biprod.inl_snd
+  have h : S.Splitting := .ofHasBinaryBiproduct _ _
+  let E := (evaluation (PSh k X) (PSh k X)).obj K.obj.obj ⋙ sh k X
+  exact ⟨ObjectProperty.hom_ext _ (S.map E).zero, (c_shortExact_iff _).2 (h.map E).shortExact⟩
 
 section
 variable {Zs : TopCat.{0}} (i : Zs ⟶ X) (hi : IsClosedEmbedding i) (hr : Set.range i = Z)
@@ -2966,8 +2896,8 @@ private theorem ses_E (K : CompactSheaf k X) (hZ : ZeroZ Z K.obj.obj) :
     let U : Opens X := V ⊓ ⟨(Set.range i)ᶜ, hi.isClosed_range.isOpen_compl⟩
     have hU : ∀ y ∈ U, y ∉ Set.range i := fun y hy => hy.2
     exact ⟨U, inf_le_left, ⟨hy, fun ⟨z, hz⟩ => h z hz⟩,
-      ⟨res K.obj.obj (b.hS inf_le_left) p, b.mem_lP (K := K.obj) hZ hU _,
-        b.mem_lM (K := K.obj) hZ hU _⟩, rfl⟩
+      ⟨res K.obj.obj (b.hS inf_le_left) p, mem_lowD (K := K.obj) hZ b.hP b.ddP (b.zP U hU) _,
+        mem_lowD (K := K.obj) hZ b.hM b.ddM (b.zM U hU) _⟩, rfl⟩
 
 end
 end Bi
@@ -3055,31 +2985,17 @@ private instance : (S0 (k := k) (X := X)).Additive where
 
 private instance : (S1 (k := k) (X := X)).Additive where
   map_add {P Q f g} := by
-    refine pext fun V r => ?_
-    obtain ⟨s, rfl⟩ := qq_surj P V r
-    have n (h : P ⟶ Q) : (S1.map h).app (op V) ((qq.app P).app (op V) s) =
-        (qq.app Q).app (op V) ((S0.map h).app (op V) s) :=
-      congrArg (fun t => t.app (op V) s) (qq.naturality h).symm
-    refine (n _).trans (Eq.trans ?_ (congrArg₂ (· + ·) (n f) (n g)).symm)
-    rw [← map_add]
-    rfl
+    rw [← cancel_epi (qq.app P), Preadditive.comp_add, ← qq.naturality, ← qq.naturality,
+      ← qq.naturality, Functor.map_add, Preadditive.add_comp]
 
 private instance bip_additive (F G : PSh k X ⥤ PSh k X) [F.Additive] [G.Additive] :
     (F ⊞ G).Additive where
   map_add {P Q f g} := by
-    refine pext fun V r => ?_
-    have n1 (h : P ⟶ Q) : ((biprod.fst : F ⊞ G ⟶ F).app Q).app (op V)
-      (((F ⊞ G).map h).app (op V) r) =
-        (F.map h).app (op V) (((biprod.fst : F ⊞ G ⟶ F).app P).app (op V) r) :=
-      congrArg (fun t => t.app (op V) r) ((biprod.fst : F ⊞ G ⟶ F).naturality h)
-    have n2 (h : P ⟶ Q) : ((biprod.snd : F ⊞ G ⟶ G).app Q).app (op V)
-      (((F ⊞ G).map h).app (op V) r) =
-        (G.map h).app (op V) (((biprod.snd : F ⊞ G ⟶ G).app P).app (op V) r) :=
-      congrArg (fun t => t.app (op V) r) ((biprod.snd : F ⊞ G ⟶ G).naturality h)
-    change _ = ((F ⊞ G).map f).app (op V) r + ((F ⊞ G).map g).app (op V) r
-    apply Bi.bip_eq
-    · rw [map_add, n1, n1, n1, F.map_add]; rfl
-    · rw [map_add, n2, n2, n2, G.map_add]; rfl
+    have t : (biprod.fst ≫ biprod.inl + biprod.snd ≫ biprod.inr : F ⊞ G ⟶ F ⊞ G).app Q = 𝟙 _ :=
+      congrArg (fun t : F ⊞ G ⟶ F ⊞ G => t.app Q) biprod.total
+    rw [← cancel_mono (𝟙 ((F ⊞ G).obj Q)), ← t]
+    simp only [NatTrans.app_add, NatTrans.comp_app, Preadditive.comp_add, Preadditive.add_comp,
+      NatTrans.naturality_assoc, Functor.map_add]
 end
 
 /-- strictly bounded complexes -/
@@ -3214,20 +3130,14 @@ private def cM : Chart ERealᵒᵈ where
     obtain ⟨x, hx⟩ := cP.surj (1 - r) (sub_nonneg.2 h1) (sub_le_self _ h0)
     exact ⟨OrderDual.toDual x, by simp [hx]⟩
 
-private theorem cP_zero {s : EReal} (h : cP.h s = 0) : s = ⊥ := by
-  have : cP.h ⊥ = 0 := by
-    have := eIso.map_bot
-    exact congrArg Subtype.val this
-  exact cP.mono.injective (h.trans this.symm)
-
-private theorem cP_one {s : EReal} (h : cP.h s = 1) : s = ⊤ := by
-  have : cP.h ⊤ = 1 := by
-    have := eIso.map_top
-    exact congrArg Subtype.val this
-  exact cP.mono.injective (h.trans this.symm)
-
 private theorem cP_bot : cP.h ⊥ = 0 := congrArg Subtype.val eIso.map_bot
 private theorem cP_top : cP.h ⊤ = 1 := congrArg Subtype.val eIso.map_top
+
+private theorem cP_zero {s : EReal} (h : cP.h s = 0) : s = ⊥ :=
+  cP.mono.injective (h.trans cP_bot.symm)
+
+private theorem cP_one {s : EReal} (h : cP.h s = 1) : s = ⊤ :=
+  cP.mono.injective (h.trans cP_top.symm)
 
 variable (M : TopCat.{0})
 
@@ -3263,20 +3173,13 @@ private def biT [T2Space M] : Bi (Tot M) (Ends M) where
   MS V := fun p ⟨t, _, ht⟩ => ⟨_, ht, rfl⟩
   box V := by
     rintro ⟨x, t⟩ hy
-    have h1 := V.isOpen.mem_nhds hy
-    rw [show 𝓝 ((x, t) : M × EReal) = 𝓝 x ×ˢ 𝓝 t from nhds_prod_eq, Filter.mem_prod_iff] at h1
-    obtain ⟨O, hO, B, hB, hOB⟩ := h1
-    rw [cP.ind.nhds_eq_comap, Filter.mem_comap] at hB
-    obtain ⟨B', hB', hBB⟩ := hB
-    obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hB'
-    let A : Opens (Tot M) := ⟨interior O ×ˢ {s | cP.h t - δ < cP.h s ∧ cP.h s < cP.h t + δ},
-      isOpen_interior.prod ((isOpen_lt continuous_const cP.cont).inter
+    obtain ⟨O, hO, δ, hδ, hOV⟩ := cP.exists_box V hy
+    let A : Opens (Tot M) := ⟨(O : Set M) ×ˢ {s | cP.h t - δ < cP.h s ∧ cP.h s < cP.h t + δ},
+      O.isOpen.prod ((isOpen_lt continuous_const cP.cont).inter
         (isOpen_lt cP.cont continuous_const))⟩
-    refine ⟨A, ?_, ⟨mem_interior_iff_mem_nhds.2 hO, by constructor <;> linarith⟩, ?_, ?_⟩
+    refine ⟨A, ?_, ⟨hO, by constructor <;> linarith⟩, ?_, ?_⟩
     · rintro ⟨x', s⟩ ⟨hx', h1, h2⟩
-      exact hOB ⟨interior_subset hx', hBB (hball (by
-        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-        constructor <;> linarith))⟩
+      exact hOV x' hx' s (abs_lt.2 (by constructor <;> linarith))
     · rintro ⟨x', s⟩ ⟨⟨t1, h1, hx1, h2, h3⟩, hq⟩
       obtain ⟨t2, h4, hx2, h5, h6⟩ := (mem_upH M).1 hq
       have e1 : cP.h s ≤ cP.h t1 := cP.mono.monotone h1
@@ -3295,21 +3198,7 @@ private def biT [T2Space M] : Bi (Tot M) (Ends M) where
     rcases hz with hr | hr
     · dsimp only at hr
       subst hr
-      have h1 := W.isOpen.mem_nhds hW
-      rw [show 𝓝 ((x, ⊥) : M × EReal) = 𝓝 x ×ˢ 𝓝 ⊥ from nhds_prod_eq, Filter.mem_prod_iff] at h1
-      obtain ⟨O, hO, B, hB, hOB⟩ := h1
-      rw [cP.ind.nhds_eq_comap, Filter.mem_comap] at hB
-      obtain ⟨B', hB', hBB⟩ := hB
-      obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hB'
-      refine ⟨⟨interior O ×ˢ {s | cP.h s < δ}, isOpen_interior.prod
-        (isOpen_lt cP.cont continuous_const)⟩, ⟨mem_interior_iff_mem_nhds.2 hO, by
-          change cP.h ⊥ < δ; rw [cP_bot]; exact hδ⟩, ?_⟩
-      rintro ⟨x', s⟩ ⟨t', h1, h2, h3⟩
-      refine hOB ⟨interior_subset h2, hBB (hball ?_)⟩
-      have h4 : cP.h s ≤ cP.h t' := cP.mono.monotone h1
-      have h3 : cP.h t' < δ := h3
-      rw [Metric.mem_ball, Real.dist_eq, cP_bot, sub_zero, abs_of_nonneg (cP.h0 _)]
-      exact h4.trans_lt h3
+      exact cP.exists_dn_le cP_bot W hW
     · dsimp only at hr hrt ht
       subst hr
       obtain rfl := top_le_iff.1 hrt
@@ -3324,23 +3213,7 @@ private def biT [T2Space M] : Bi (Tot M) (Ends M) where
       exact (hB _ ht (Or.inl rfl)).elim
     · dsimp only at hr
       subst hr
-      have h1 := W.isOpen.mem_nhds hW
-      rw [show 𝓝 ((x, ⊤) : M × EReal) = 𝓝 x ×ˢ 𝓝 ⊤ from nhds_prod_eq, Filter.mem_prod_iff] at h1
-      obtain ⟨O, hO, B, hB, hOB⟩ := h1
-      rw [cP.ind.nhds_eq_comap, Filter.mem_comap] at hB
-      obtain ⟨B', hB', hBB⟩ := hB
-      obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hB'
-      refine ⟨⟨interior O ×ˢ {s | 1 - δ < cP.h s}, isOpen_interior.prod
-        (isOpen_lt continuous_const cP.cont)⟩, ⟨mem_interior_iff_mem_nhds.2 hO, by
-          change 1 - δ < cP.h ⊤; rw [cP_top]; linarith⟩, ?_⟩
-      rintro ⟨x', s⟩ hq'
-      obtain ⟨t', h1, h2, h3⟩ := (mem_upH M).1 hq'
-      refine hOB ⟨interior_subset h2, hBB (hball ?_)⟩
-      have h4 : cP.h t' ≤ cP.h s := cP.mono.monotone h1
-      have h3 : 1 - δ < cP.h t' := h3
-      have h5 := cP.h1 s
-      rw [Metric.mem_ball, Real.dist_eq, cP_top, abs_lt]
-      constructor <;> linarith
+      exact cM.exists_dn_le (M := M) (sub_eq_zero.2 cP_top.symm) W hW
   cpt K hK := by
     refine ⟨(Prod.fst '' K) ×ˢ Set.univ, fun p hp => ⟨⟨p, hp, rfl⟩, trivial⟩,
       (hK.image continuous_fst).prod isCompact_univ,
@@ -3733,10 +3606,7 @@ private def inverseLift (S : OrdinaryIndSource k X) (D : IndInverseImageSource k
   have := indInverseImage_isLeftKanExtension k f S D
   have h := Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension (indInverseImage k f S D)
     (inverseImageGeneratorUnit k f S D)
-  have h1 : IsIso (inverseImageGeneratorUnit k f S D) := by
-    have : ∀ c, IsIso ((inverseImageGeneratorUnit k f S D).app c) :=
-      fun c => (h (Ind.yoneda.obj c)).isIso_hom_app
-    exact NatIso.isIso_of_isIso_app _
+  have : IsIso (inverseImageGeneratorUnit k f S D) := h.isIso_hom
   { iso := Functor.isoWhiskerLeft φ (ordC k S).symm ≪≫
       Functor.isoWhiskerRight e (ordinaryToInd k X S) ≪≫ asIso (inverseImageGeneratorUnit k f S D)
     pc := fun I _ _ A => pc_of_lke _ _ (inverseImageGeneratorUnit k f S D) h I A }
@@ -3746,11 +3616,6 @@ end Kan
 section Der
 variable (k : Type) [Field k] {X Y : TopCat.{0}} (f : X ⟶ Y)
   [CompactSheafSource k X] [CompactSheafSource k Y]
-
-private theorem isBounded_of_iso {K L : IndDerived k X} (e : K ≅ L) (h : IsBounded k X K) :
-    IsBounded k X L := by
-  obtain ⟨a, b, h⟩ := h
-  exact ⟨a, b, fun n hn => (h n hn).of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e.symm)⟩
 
 private theorem isBounded_eq : IsBounded k X = (DerivedCategory.TStructure.t
     (C := IndSheaf k X)).bounded := by
@@ -3781,10 +3646,8 @@ private theorem exists_SB (K : IndDerived k X) (h : IsBounded k X K) :
 private theorem SB_bounded {F : CochainComplex (IndSheaf k X) ℤ} (h : SB F) :
     IsBounded k X (DerivedCategory.Q.obj F) := by
   obtain ⟨a, b, _, _⟩ := h
-  refine ⟨a, b, fun n hn => ?_⟩
-  rcases hn with hn | hn
-  · exact DerivedCategory.isZero_of_isGE (DerivedCategory.Q.obj F) a n hn
-  · exact DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj F) b n hn
+  rw [isBounded_eq]
+  exact ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩⟩
 
 /-- the derived proper image along a closed embedding is computed termwise -/
 private def properDer (P : CompactPushforwardSource k f) (D : IndPushforwardSource k f P)
@@ -3887,8 +3750,8 @@ private theorem null_le_bounded : enhancedNull k M P D H S I E ≤
     IsBounded k (enhancedSpace M).ambient := by
   refine nullEnvelope_minimal k M _ _ inferInstance inferInstance ?_
   rintro K (⟨F, ⟨e⟩⟩ | ⟨F, ⟨e⟩⟩)
-  · exact isBounded_of_iso k e (hB F)
-  · exact isBounded_of_iso k e (hI F)
+  · exact (IsBounded k _).prop_of_iso e (hB F)
+  · exact (IsBounded k _).prop_of_iso e (hI F)
 
 private theorem approx_bounded (K : BoundedIndDerived k (enhancedSpace M).ambient) :
     (enhancedNull k M P D H S I E).leftOrthogonal.extensionProduct
