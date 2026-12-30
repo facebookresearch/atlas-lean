@@ -666,7 +666,7 @@ public theorem slaterOrderEighteen_modular_relations {q : ℂ} (hq : ‖q‖ < 1
   dsimp only
   simp only [pow_one]
   let f : ℕ → ℂ := fun k => qPochhammerInfRaw (q ^ k) (q ^ k)
-  have hne (k : ℕ) (hk : 0 < k) : f k ≠ 0 := pochhammer_ne_zero hq k hk
+  have hne (k : ℕ) [NeZero k] : f k ≠ 0 := pochhammer_ne_zero hq k (NeZero.pos k)
   dsimp only [f] at hne
   have h1 := theta_direct hq hq0 1 8 (by decide) (by decide) (by decide)
   rw [series_P q 1, series_P q 8, series_Q q 1, series_Q q 8, series_R q 1, series_R q 8] at h1
@@ -743,78 +743,16 @@ public theorem slaterOrderEighteen_modular_relations {q : ℂ} (hq : ‖q‖ < 1
   rw [hP1, hR14, hQ1, hP14, hR1, hQ14] at h7
   rw [he9.2.1, he126.2.1, he2.2.1, he7.1, he1.2.2, he14.2.2] at h7
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · convert congrArg (fun z : ℂ => z / (f 6 * f 48)) h1 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 1 (by decide),
-        hne 4 (by decide),
-        hne 6 (by decide),
-        hne 9 (by decide),
-        hne 16 (by decide),
-        hne 18 (by decide),
-        hne 48 (by decide),
-        hne 72 (by decide),
-        hne 144 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 12 * f 42)) h2 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 1 (by decide),
-        hne 4 (by decide),
-        hne 12 (by decide),
-        hne 18 (by decide),
-        hne 28 (by decide),
-        hne 36 (by decide),
-        hne 42 (by decide),
-        hne 63 (by decide),
-        hne 126 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 18 * f 36)) h3 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 1 (by decide),
-        hne 4 (by decide),
-        hne 18 (by decide),
-        hne 27 (by decide),
-        hne 36 (by decide),
-        hne 54 (by decide),
-        hne 108 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 24 * f 30)) h4 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 1 (by decide),
-        hne 4 (by decide),
-        hne 24 (by decide),
-        hne 30 (by decide),
-        hne 36 (by decide),
-        hne 40 (by decide),
-        hne 45 (by decide),
-        hne 72 (by decide),
-        hne 90 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 6 * f 12)) h5 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 2 (by decide),
-        hne 4 (by decide),
-        hne 6 (by decide),
-        hne 9 (by decide),
-        hne 12 (by decide),
-        hne 36 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 6 * f 120)) h6 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 5 (by decide),
-        hne 6 (by decide),
-        hne 8 (by decide),
-        hne 9 (by decide),
-        hne 18 (by decide),
-        hne 20 (by decide),
-        hne 120 (by decide),
-        hne 180 (by decide),
-        hne 360 (by decide)]
-  · convert congrArg (fun z : ℂ => z / (f 6 * f 84)) h7 using 1 <;>
-      dsimp only [f] <;>
-      field_simp [hq0, hne 4 (by decide),
-        hne 6 (by decide),
-        hne 7 (by decide),
-        hne 9 (by decide),
-        hne 18 (by decide),
-        hne 28 (by decide),
-        hne 84 (by decide),
-        hne 126 (by decide),
-        hne 252 (by decide)]
+  case' refine_1 => convert congrArg (fun z : ℂ => z / (f 6 * f 48)) h1 using 1
+  case' refine_2 => convert congrArg (fun z : ℂ => z / (f 12 * f 42)) h2 using 1
+  case' refine_3 => convert congrArg (fun z : ℂ => z / (f 18 * f 36)) h3 using 1
+  case' refine_4 => convert congrArg (fun z : ℂ => z / (f 24 * f 30)) h4 using 1
+  case' refine_5 => convert congrArg (fun z : ℂ => z / (f 6 * f 12)) h5 using 1
+  case' refine_6 => convert congrArg (fun z : ℂ => z / (f 6 * f 120)) h6 using 1
+  case' refine_7 => convert congrArg (fun z : ℂ => z / (f 6 * f 84)) h7 using 1
+  all_goals
+    dsimp only [f]
+    field_simp [hne]
 
 end
 
