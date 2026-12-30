@@ -15,13 +15,15 @@ The localization is taken at $\mathfrak q$; the denominator is chosen in the *ot
 
 ## Proof depends on
 
+- [A monic equation for a reciprocal](a-monic-equation-for-a-reciprocal.md)
 - [Incomparability for integral extensions](../incomparability.md), to choose an element of one prime outside the other.
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extension.md), for the monic equation that an integral reciprocal would satisfy.
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), since $\mathfrak q'$ is disjoint from the base denominators, so it extends to a proper prime there.
 
 ## Expansion
 
-Supply the reciprocal calculation from the solution to (14.5): a monic equation for $1/y$ would put $1/y$ in $(A\setminus\mathfrak p)^{-1}B$, where the extended ideal from $\mathfrak q'$ remains proper ((11.19)(3)).
+Check the solution to Exercise (14.5) and the prime extension in (11.19)(3), distinguishing
+localization at the base denominators from localization at $\mathfrak q$.
 
 ## Sources
 

@@ -3,6 +3,7 @@
 Given an integral inclusion $A\subseteq B$ and a prime $\mathfrak p$ of $A$, inverting $A\setminus\mathfrak p$ in both rings preserves integrality. Localizing $B$ at a chosen prime above $\mathfrak p$ can invert more elements. The first two results distinguish when there is just one such prime from the obstruction caused by a second prime in an extension of domains. The polynomial example shows both outcomes at $X=1$.
 
 - [Localizing an integral extension with one prime above the base prime](unique-prime-above.md)
+- [A monic equation for a reciprocal](a-monic-equation-for-a-reciprocal.md)
 - [A second prime above the base prime obstructs integrality after localization](two-primes-above.md)
 - [Local integrality for the inclusion of the square-variable polynomial subring](square-subring.md)
 
