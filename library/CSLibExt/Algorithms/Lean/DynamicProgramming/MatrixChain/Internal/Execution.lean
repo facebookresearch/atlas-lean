@@ -143,39 +143,33 @@ def candidateCount : Nat → Nat
   | 0 => 0
   | n + 1 => candidateCount n + triangle n
 
-@[simp] private theorem scanSplits_candidateEvaluations {n : Nat}
-    (dimensions : Vector Nat (n + 1))
+/-- For $i + c \le j$ and any table, scanning the first $c$ splits of the interval $[i, j]$ charges
+$c$ candidate evaluations and no reconstruction node. -/
+private theorem scanSplits_time {n : Nat} (dimensions : Vector Nat (n + 1))
     (table : Table n) (i j : Fin n) (count : Nat) (hCount : i.val + count ≤ j.val) :
-    (matrixChainOrderRaw.scanSplits dimensions tableGet table i j count
-      hCount).time.candidateEvaluations = count := by
+    (matrixChainOrderRaw.scanSplits dimensions tableGet table i j count hCount).time =
+      ⟨count, 0⟩ := by
   induction count with
   | zero => rfl
   | succ count ih =>
-      simp only [matrixChainOrderRaw.scanSplits, TimeM.time_bind,
-        TimeM.time_tick]
-      have hPrevious := ih (by omega)
-      change
-        (matrixChainOrderRaw.scanSplits dimensions tableGet table i j count
-          _).time.candidateEvaluations = count at hPrevious
-      rw [add_candidateEvaluations, hPrevious]
-      simp
+      simp only [matrixChainOrderRaw.scanSplits, TimeM.time_bind, TimeM.time_tick, ih]
+      rfl
 
-@[simp] private theorem scanSplits_reconstructionNodes {n : Nat}
-    (dimensions : Vector Nat (n + 1))
-    (table : Table n) (i j : Fin n) (count : Nat) (hCount : i.val + count ≤ j.val) :
-    (matrixChainOrderRaw.scanSplits dimensions tableGet table i j count
-      hCount).time.reconstructionNodes = 0 := by
+/-- For $n \ge 1$, $2 \le \ell \le n$, $c \le n - \ell + 1$ and any table, filling the first $c$
+intervals of length $\ell$ charges $c(\ell - 1)$ candidate evaluations and no reconstruction
+node. -/
+private theorem fillStarts_time {n : Nat}
+    (dimensions : Vector Nat (n + 1)) (hn : 0 < n) (length : Nat)
+    (hLength : 2 ≤ length) (hLengthN : length ≤ n)
+    (count : Nat) (hCount : count ≤ n - length + 1) (table : Table n) :
+    (matrixChainOrderRaw.fillStarts dimensions hn tableGet tableSet length hLength hLengthN
+      count hCount table).time = ⟨count * (length - 1), 0⟩ := by
   induction count with
-  | zero => rfl
+  | zero => simp only [matrixChainOrderRaw.fillStarts, Nat.zero_mul]; rfl
   | succ count ih =>
-      simp only [matrixChainOrderRaw.scanSplits, TimeM.time_bind,
-        TimeM.time_tick]
-      have hPrevious := ih (by omega)
-      change
-        (matrixChainOrderRaw.scanSplits dimensions tableGet table i j count
-          _).time.reconstructionNodes = 0 at hPrevious
-      rw [add_reconstructionNodes, hPrevious]
-      simp
+      simp only [matrixChainOrderRaw.fillStarts, TimeM.time_bind, TimeM.time_pure, ih,
+        scanSplits_time, Nat.succ_mul]
+      rfl
 
 theorem fillStarts_candidateEvaluations {n : Nat}
     (dimensions : Vector Nat (n + 1)) (hn : 0 < n) (length : Nat)
@@ -183,23 +177,7 @@ theorem fillStarts_candidateEvaluations {n : Nat}
     (count : Nat) (hCount : count ≤ n - length + 1) (table : Table n) :
     (matrixChainOrderRaw.fillStarts dimensions hn tableGet tableSet length hLength hLengthN
       count hCount table).time.candidateEvaluations = count * (length - 1) := by
-  induction count generalizing table with
-  | zero => simp [matrixChainOrderRaw.fillStarts]
-  | succ count ih =>
-      simp only [matrixChainOrderRaw.fillStarts, TimeM.time_bind, TimeM.time_pure]
-      let previous := (matrixChainOrderRaw.fillStarts dimensions hn tableGet tableSet length
-        hLength hLengthN count (by omega) table).ret
-      let i : Fin n := ⟨count, by omega⟩
-      let j : Fin n := ⟨count + length - 1, by omega⟩
-      have hScan : i.val + (length - 1) ≤ j.val := by
-        simp only [i, j]
-        omega
-      have hPrevious := ih (by omega) table
-      rw [add_candidateEvaluations, hPrevious, add_candidateEvaluations,
-        scanSplits_candidateEvaluations dimensions previous i j (length - 1),
-        zero_candidateEvaluations]
-      rw [Nat.succ_mul]
-      simp
+  rw [fillStarts_time]
 
 theorem fillStarts_reconstructionNodes {n : Nat}
     (dimensions : Vector Nat (n + 1)) (hn : 0 < n) (length : Nat)
@@ -207,62 +185,33 @@ theorem fillStarts_reconstructionNodes {n : Nat}
     (count : Nat) (hCount : count ≤ n - length + 1) (table : Table n) :
     (matrixChainOrderRaw.fillStarts dimensions hn tableGet tableSet length hLength hLengthN
       count hCount table).time.reconstructionNodes = 0 := by
-  induction count generalizing table with
-  | zero => simp [matrixChainOrderRaw.fillStarts]
+  rw [fillStarts_time]
+
+/-- For $n \ge 1$ and $c \le n - 1$, filling the intervals of lengths $2, \dots, c + 1$ charges
+$\sum_{k=1}^{c} (n - k)k$ candidate evaluations and no reconstruction node. -/
+private theorem fillLengths_time {n : Nat}
+    (dimensions : Vector Nat (n + 1)) (hn : 0 < n)
+    (count : Nat) (hCount : count ≤ n - 1) :
+    (fillLengths dimensions hn count hCount).time = ⟨candidateCountFor n count, 0⟩ := by
+  induction count with
+  | zero => rfl
   | succ count ih =>
-      simp only [matrixChainOrderRaw.fillStarts, TimeM.time_bind, TimeM.time_pure]
-      let previous := (matrixChainOrderRaw.fillStarts dimensions hn tableGet tableSet length
-        hLength hLengthN count (by omega) table).ret
-      let i : Fin n := ⟨count, by omega⟩
-      let j : Fin n := ⟨count + length - 1, by omega⟩
-      have hScan : i.val + (length - 1) ≤ j.val := by
-        simp only [i, j]
-        omega
-      have hPrevious := ih (by omega) table
-      rw [add_reconstructionNodes, hPrevious, add_reconstructionNodes,
-        scanSplits_reconstructionNodes dimensions previous i j (length - 1),
-        zero_reconstructionNodes]
+      simp only [fillLengths, matrixChainOrderRaw.fillLengths, TimeM.time_bind] at ih ⊢
+      rw [ih (by omega), fillStarts_time]
+      rfl
 
 theorem fillLengths_candidateEvaluations {n : Nat}
     (dimensions : Vector Nat (n + 1)) (hn : 0 < n)
     (count : Nat) (hCount : count ≤ n - 1) :
     (fillLengths dimensions hn count hCount).time.candidateEvaluations =
       candidateCountFor n count := by
-  induction count with
-  | zero => rfl
-  | succ count ih =>
-      simp only [fillLengths, matrixChainOrderRaw.fillLengths, TimeM.time_bind,
-        candidateCountFor]
-      let previous := (fillLengths dimensions hn count (by omega)).ret
-      let length := count + 2
-      have hPrevious := ih (by omega)
-      have hCurrent := fillStarts_candidateEvaluations dimensions hn length (by omega) (by omega)
-        (n - length + 1) (by omega) previous
-      change
-        ((fillLengths dimensions hn count _).time +
-          (fillStarts dimensions length (by omega) (by omega) (n - length + 1) _
-            previous).time).candidateEvaluations = _
-      rw [add_candidateEvaluations, hPrevious, hCurrent]
-      rfl
+  rw [fillLengths_time]
 
 theorem fillLengths_reconstructionNodes {n : Nat}
     (dimensions : Vector Nat (n + 1)) (hn : 0 < n)
     (count : Nat) (hCount : count ≤ n - 1) :
     (fillLengths dimensions hn count hCount).time.reconstructionNodes = 0 := by
-  induction count with
-  | zero => rfl
-  | succ count ih =>
-      simp only [fillLengths, matrixChainOrderRaw.fillLengths, TimeM.time_bind]
-      let previous := (fillLengths dimensions hn count (by omega)).ret
-      let length := count + 2
-      have hPrevious := ih (by omega)
-      have hCurrent := fillStarts_reconstructionNodes dimensions hn length (by omega) (by omega)
-        (n - length + 1) (by omega) previous
-      change
-        ((fillLengths dimensions hn count _).time +
-          (fillStarts dimensions length (by omega) (by omega) (n - length + 1) _
-            previous).time).reconstructionNodes = _
-      rw [add_reconstructionNodes, hPrevious, hCurrent]
+  rw [fillLengths_time]
 
 theorem triangle_eq_choose (n : Nat) : triangle n = Nat.choose (n + 1) 2 := by
   induction n with
