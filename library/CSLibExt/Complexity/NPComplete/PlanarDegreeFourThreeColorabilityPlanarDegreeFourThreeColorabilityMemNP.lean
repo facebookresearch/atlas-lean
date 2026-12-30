@@ -26,11 +26,9 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Planar graph three-colorability with maximum degree four belongs to NP
@@ -38,13 +36,16 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 The planarity certificate records two orders on the edge endpoints. One gives the order of
 vertex deletion and the other gives horizontal positions in a straight-line drawing.
 Ray intersection parities yield the orders from a drawing. Conversely, exponentially
-spaced heights realize the orders as a drawing. Only the ranks of incident vertices
-are needed by the verifier, which also counts neighbors and checks a coloring.
+spaced heights realize the orders as a drawing. The verifier reads the two ranks and a
+color at the first occurrence of each vertex in the endpoint list. It never needs to
+enumerate isolated vertices.
 
 ## Main result
 
 * `planarDegreeFourThreeColorability_mem_NP` proves membership in NP for the bitstring
-  decision problem, with a cubic bound on certificate length.
+  decision problem. For each well-formed, three-colorable instance, `pass_complete` constructs
+  a witness that passes the check and whose encoded length is at most $50(m+1)^2$, where
+  $m$ is the length of the canonical instance encoding.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorability
@@ -701,13 +702,14 @@ private theorem planar [Finite V] {t : V → ℕ} (h : Good G x t) : G.IsPlanar 
   exact separate h f inc pos cd.symm ab.symm (by
     rw [Set.pair_comm d, Set.pair_comm b]; exact ne.symm) dc ba l
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+end
+
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
-open GraphColoring.Verification (ok sound complete witness_length_le)
 
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Input := PlanarDegreeFourThreeColorabilityInstance
-private abbrev Cert := Edges × List ℕ × List ℕ
+private abbrev Cert := List ℕ × List ℕ × List ℕ
 
 private def arcs (E : Edges) := E ++ E.map Prod.swap
 
@@ -716,18 +718,30 @@ private def ends (E : Edges) := (arcs E).map Prod.fst
 private def row (E : Edges) (v : ℕ) :=
   (arcs E).filter fun e => decide (e.1 = v)
 
-private def label (L : List ℕ) (v : ℕ) := (L.filter fun a => decide (a = v)).length
+private def label (E : Edges) (L : List ℕ) (v : ℕ) := L.getD ((ends E).idxOf v) 0
 
-private def Fits (E : Edges) (X T : List ℕ) : Prop :=
-  (∀ v ∈ ends E, (row E v).length < 5) ∧
-  (∀ v ∈ ends E, ∀ w ∈ ends E, v ≠ w →
-    label X v ≠ label X w ∧ label T v ≠ label T w) ∧
-  ∀ e ∈ arcs E, ∀ f ∈ arcs E,
-    label T e.2 < label T e.1 → label T f.1 < label T e.1 →
-    label T e.1 < label T f.2 → f.1 ≠ e.2 → Same (label X) e.1 e.2 f.1
+private abbrev SimpleEdges (n : ℕ) (E : Edges) : Prop :=
+  E.Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E
 
-private def Pass (z : Input × Cert) : Prop :=
-  ok z.1.1 3 z.1.2 z.2.1 = true ∧ Fits z.1.2 z.2.2.1 z.2.2.2
+private def check (z : Input × Cert) : Bool :=
+  let E := z.1.2
+  let c := label E z.2.1
+  let x := label E z.2.2.1
+  let t := label E z.2.2.2
+  decide (SimpleEdges z.1.1 E ∧
+    (∀ v ∈ ends E, c v < 3 ∧ (row E v).length < 5) ∧
+    (∀ e ∈ arcs E, c e.1 ≠ c e.2) ∧
+    (∀ v ∈ ends E, ∀ w ∈ ends E, v ≠ w → x v ≠ x w ∧ t v ≠ t w) ∧
+    ∀ e ∈ arcs E, ∀ f ∈ arcs E, t e.2 < t e.1 → t f.1 < t e.1 → t e.1 < t f.2 →
+      f.1 ≠ e.2 → (x e.1 < x f.1 ↔ x e.2 < x f.1))
+
+private theorem poly_check : PolyRaw check := by
+  unfold check
+  simp only [SimpleEdges, Bool.decide_and, List.decide_forall_mem]
+  simp only [← List.dedup_eq_self, ne_eq, imp_iff_not_or, ← decide_eq_decide, Bool.decide_or,
+    Bool.decide_and, decide_not]
+  unfold row label ends arcs Prod.swap
+  fun_prop
 
 variable {n : ℕ} {E : Edges}
 
@@ -741,7 +755,7 @@ private theorem on_arc {u v : ℕ} (h : (u, v) ∈ arcs E) :
     u ∈ ends E ∧ v ∈ ends E :=
   ⟨List.mem_map.mpr ⟨_, h, rfl⟩, List.mem_map.mpr ⟨(v, u), arc.mpr (arc.mp h).symm, rfl⟩⟩
 
-private theorem valid (hw : GraphColoring.WellFormed (n, E, 3))
+private theorem valid (hw : SimpleEdges n E)
     {u v : ℕ} (h : (u, v) ∈ arcs E) : u < n ∧ v < n ∧ u ≠ v := by
   rcases arc.mp h with h | h
   · obtain ⟨a, b, c,-⟩ := hw.2 _ h
@@ -749,12 +763,12 @@ private theorem valid (hw : GraphColoring.WellFormed (n, E, 3))
   obtain ⟨a, b, c,-⟩ := hw.2 _ h
   exact ⟨b, a, Ne.symm c⟩
 
-private theorem end_lt (hw : GraphColoring.WellFormed (n, E, 3))
+private theorem end_lt (hw : SimpleEdges n E)
     {v : ℕ} (h : v ∈ ends E) : v < n := by
   obtain ⟨⟨a, b⟩, he, rfl⟩ := List.mem_map.mp h
   exact (valid hw he).1
 
-private theorem row_card (hw : GraphColoring.WellFormed (n, E, 3)) (v : Fin n) :
+private theorem row_card (hw : SimpleEdges n E) (v : Fin n) :
     ((Graph (n, E)).neighborSet v).ncard = (row E v).length := by
   have nd : (arcs E).Nodup := by
     refine List.nodup_append.mpr ⟨hw.1, hw.1.map Prod.swap_injective, ?_⟩
@@ -780,10 +794,10 @@ private theorem row_card (hw : GraphColoring.WellFormed (n, E, 3)) (v : Fin n) :
 
 -- Isolated vertices receive distinct odd labels, leaving all edge comparisons intact.
 private def extend (E : Edges) (L : List ℕ) (v : Fin n) :=
-  if v.val ∈ ends E then 2 * label L v.val else 2 * v.val + 1
+  if v.val ∈ ends E then 2 * label E L v.val else 2 * v.val + 1
 
 private theorem extended {L : List ℕ}
-    (h : ∀ v ∈ ends E, ∀ w ∈ ends E, v ≠ w → label L v ≠ label L w) :
+    (h : ∀ v ∈ ends E, ∀ w ∈ ends E, v ≠ w → label E L v ≠ label E L w) :
     Function.Injective (extend (n := n) E L) := by
   intro a b eq
   by_contra ab
@@ -793,12 +807,12 @@ private theorem extended {L : List ℕ}
   · exact h _ ha _ hb ne (by omega)
   all_goals omega
 
-private theorem pass_sound {C : Edges} {X T : List ℕ} (h : Pass ((n, E), C, X, T)) :
+private theorem pass_sound {C X T : List ℕ} (h : check ((n, E), C, X, T) = true) :
     WellFormed (n, E) ∧ PlanarDegreeFourThreeColorabilityFeasible (n, E) := by
-  obtain ⟨hw, col⟩ := sound (n := n) (K := 3) (es := E) (cs := C) h.1
-  obtain ⟨deg, inj, chk⟩ : Fits E X T := h.2
+  simp only [check, decide_eq_true_eq] at h
+  obtain ⟨hw, bounds, col, inj, chk⟩ := h
   refine ⟨⟨hw, planar (x := extend E X) (t := extend E T) ⟨extended ?_, extended ?_, ?_⟩,
-    ?_⟩, col⟩
+    ?_⟩, ?_⟩
   · exact fun v hv w hw ne => (inj v hv w hw ne).1
   · exact fun v hv w hw ne => (inj v hv w hw ne).2
   · intro a b c d ab cd
@@ -811,7 +825,7 @@ private theorem pass_sound {C : Edges} {X T : List ℕ} (h : Pass ((n, E), C, X,
   · intro v
     rw [row_card hw]
     by_cases hv : v.val ∈ ends E
-    · exact Nat.le_of_lt_succ (deg _ hv)
+    · exact Nat.le_of_lt_succ (bounds _ hv).2
     have hr : row E v = [] := by
       apply List.eq_nil_iff_forall_not_mem.mpr
       intro e he
@@ -819,294 +833,122 @@ private theorem pass_sound {C : Edges} {X T : List ℕ} (h : Pass ((n, E), C, X,
       exact hv (List.mem_map.mpr ⟨e, ha, of_decide_eq_true eq⟩)
     rw [hr]
     decide
+  · refine ⟨SimpleGraph.Coloring.mk (fun v => ⟨label E C v.val % 3, Nat.mod_lt _ (by decide)⟩) ?_⟩
+    intro a b ab eq
+    have e : (a.val, b.val) ∈ arcs E := arc.mpr ab.2
+    obtain ⟨ha, hb⟩ := on_arc e
+    apply col _ e
+    simpa only [Nat.mod_eq_of_lt (bounds _ ha).1, Nat.mod_eq_of_lt (bounds _ hb).1] using
+      congrArg Fin.val eq
 
--- Multiplicity encodes the rank of each non-isolated vertex.
-private theorem table (S : Finset ℕ) (f : ℕ → ℕ) :
-    ∃ L : List ℕ, L.length ≤ S.card * S.card ∧ (∀ v ∈ L, v ∈ S) ∧
-    ∀ v ∈ S, ∀ w ∈ S, label L v < label L w ↔ f v < f w := by
-  classical
-  obtain ⟨r, hr, cmp⟩ := rank (fun v : S => f v)
-  let k (v : ℕ) := if h : v ∈ S then r ⟨v, h⟩ else 0
-  have aux (l : List ℕ) (nd : l.Nodup) (sub : ∀ v ∈ l, v ∈ S) :
-      ∃ L : List ℕ, L.length ≤ l.length * S.card ∧ (∀ v ∈ L, v ∈ l) ∧
-        ∀ v ∈ l, label L v = k v := by
-    induction l with
-    | nil => exact ⟨[], by simp⟩
-    | cons u l ih =>
-      obtain ⟨hu, nd⟩ := List.nodup_cons.mp nd
-      obtain ⟨L, len, mem, eq⟩ := ih nd (fun v h => sub v (.tail _ h))
-      refine ⟨List.replicate (k u) u ++ L, ?_, ?_, ?_⟩
-      · have b := sub u (.head _)
-        have ku : k u ≤ S.card := by simpa [k, b] using (hr ⟨u, b⟩).le
-        rw [List.length_append, List.length_replicate, List.length_cons, Nat.add_mul]
-        omega
-      · intro v hv
-        rcases List.mem_append.mp hv with h | h
-        · exact List.mem_cons.mpr (.inl (List.eq_of_mem_replicate h))
-        exact .tail _ (mem v h)
-      · intro v hv
-        rcases List.mem_cons.mp hv with rfl | h
-        · have z : (L.filter fun a => decide (a = v)) = [] := by
-            simp only [List.filter_eq_nil_iff, decide_eq_true_eq]
-            exact fun w hw e => hu (e ▸ mem w hw)
-          simp [label, z]
-        · have ne : u ≠ v := fun e => hu (e.symm ▸ h)
-          simpa [label, List.filter_replicate, ne] using eq v h
-  obtain ⟨L, len, mem, eq⟩ := aux S.toList S.nodup_toList (by simp)
-  refine ⟨L, by simpa using len, fun v h => Finset.mem_toList.mp (mem v h), ?_⟩
-  intro v hv w hw
-  rw [eq v (Finset.mem_toList.mpr hv), eq w (Finset.mem_toList.mpr hw)]
-  simpa [k, hv, hw] using cmp ⟨v, hv⟩ ⟨w, hw⟩
-
-private theorem record {s : List Bool} (hs : bitDecode s = some (n, E))
-    (hw : GraphColoring.WellFormed (n, E, 3)) (f : Fin n → ℕ) (hf : Function.Injective f) :
-    ∃ L : List ℕ, (bitEncode L).length ≤ (2 * s.length) ^ 2 * (2 * s.length + 3) ∧
-      (∀ a ∈ ends E, ∀ b ∈ ends E, a ≠ b → label L a ≠ label L b) ∧
-      ∀ a b : Fin n, a.val ∈ ends E → b.val ∈ ends E →
-        (label L a.val < label L b.val ↔ f a < f b) := by
+-- Store labels in endpoint order. Repeated endpoints always read the same entry.
+private theorem record (hw : SimpleEdges n E) (f : Fin n → ℕ)
+    (hf : ∀ v, (f v).size ≤ n.size + 2) :
+    ∃ L : List ℕ, (bitEncode L).length ≤ 2 * E.length * (2 * n.size + 5) ∧
+      ∀ v : Fin n, v.val ∈ ends E → label E L v.val = f v := by
   let g (v : ℕ) := if h : v < n then f ⟨v, h⟩ else 0
-  obtain ⟨L, len, sub, cmp⟩ := table (ends E).toFinset g
-  have rel (a b : Fin n) (ha : a.val ∈ ends E) (hb : b.val ∈ ends E) :
-      label L a.val < label L b.val ↔ f a < f b := by
-    simpa [g] using cmp _ (List.mem_toFinset.mpr ha) _ (List.mem_toFinset.mpr hb)
-  refine ⟨L, ?_, ?_, rel⟩
-  · have he := decoded_snd_list_length_le hs
-    have card : (ends E).toFinset.card ≤ 2 * s.length := by
-      refine (List.toFinset_card_le _).trans ?_
-      simp only [ends, arcs, List.length_map, List.length_append]
-      omega
-    have size : n.size ≤ s.length + 1 := by
-      obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hs
-      rw [GraphColoring.Verification.Top.decode_nat] at hp
-      have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-      rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-        BinaryNatEncoding.length_encodeNat, Option.some.inj hp] at h
-      rw [List.length_append, length_delimit]
-      omega
-    have bound (a : ℕ) (ha : a ∈ L) : a.size ≤ s.length + 1 :=
-      Nat.size_le.mpr ((end_lt hw (List.mem_toFinset.mp (sub a ha))).trans (Nat.size_le.mp size))
-    refine (list_nat_encode_length_le L _ bound).trans (Nat.mul_le_mul ?_ (by omega))
-    rw [sq]
-    exact len.trans (Nat.mul_le_mul card card)
-  · intro a ha b hb ne
-    let u : Fin n := ⟨a, end_lt hw ha⟩
-    let v : Fin n := ⟨b, end_lt hw hb⟩
-    rcases (hf.ne (show u ≠ v from fun e => ne (congrArg Fin.val e))).lt_or_gt with l | l
-    · exact ((rel u v ha hb).mpr l).ne
-    exact ((rel v u hb ha).mpr l).ne'
-
-private theorem pass_complete {s : List Bool} (hs : bitDecode s = some (n, E))
-    (hw : WellFormed (n, E)) (hc : PlanarDegreeFourThreeColorabilityFeasible (n, E)) :
-    ∃ W : Cert, (bitEncode W).length ≤ 100 * (s.length + 1) ^ 3 ∧ Pass ((n, E), W) := by
-  have wf : GraphColoring.WellFormed (n, E, 3) := hw.1
-  obtain ⟨C, col, len, bnd⟩ := complete wf hc
-  obtain ⟨X, T, ix, it, chk⟩ := orders hw.2.1
-  obtain ⟨A, la, ia, ra⟩ := record hs wf X ix
-  obtain ⟨B, lb, ib, rb⟩ := record hs wf T it
-  refine ⟨(C, A, B), ?_, col, ?_, fun a ha b hb ne => ⟨ia a ha b hb ne, ib a ha b hb ne⟩, ?_⟩
-  · have he := decoded_snd_list_length_le hs
-    have lc : (bitEncode C).length ≤ s.length * (6 * (2 * s.length) + 3) :=
-      (witness_length_le C _ bnd).trans (Nat.mul_le_mul (len.le.trans he) (by omega))
-    simp only [PolyRaw.encode_pair, List.length_append, length_delimit]
-    nlinarith only [la, lb, lc, Nat.zero_le s.length, Nat.zero_le (s.length ^ 2),
-      Nat.zero_le (s.length ^ 3)]
+  refine ⟨(ends E).map g, ?_, ?_⟩
+  · refine (list_nat_encode_length_le _ (n.size + 2) ?_).trans ?_
+    · intro a ha
+      obtain ⟨v, hv, rfl⟩ := List.mem_map.mp ha
+      simpa only [g, dite_eq_left (end_lt hw hv)] using hf ⟨v, end_lt hw hv⟩
+    · simp only [ends, arcs, List.length_map, List.length_append]
+      exact le_of_eq (by ring)
   · intro v hv
-    let u : Fin n := ⟨v, end_lt wf hv⟩
-    exact Nat.lt_succ_of_le ((row_card wf u).symm.le.trans (hw.2.2 u))
-  · rintro ⟨a, b⟩ ab ⟨c, d⟩ cd
-    obtain ⟨ha, hb, nab⟩ := valid wf ab
-    obtain ⟨hc, hd, ncd⟩ := valid wf cd
-    obtain ⟨ea, eb⟩ := on_arc ab
-    obtain ⟨ec, ed⟩ := on_arc cd
-    let u : Fin n := ⟨a, ha⟩
-    let v : Fin n := ⟨b, hb⟩
-    let w : Fin n := ⟨c, hc⟩
-    let z : Fin n := ⟨d, hd⟩
-    intro ba ca ad cb
-    have h := chk u v w z ⟨fun e => nab (congrArg Fin.val e), arc.mp ab⟩
-      ⟨fun e => ncd (congrArg Fin.val e), arc.mp cd⟩ ((rb v u eb ea).mp ba)
-      ((rb w u ec ea).mp ca) ((rb u z ea ed).mp ad) (fun e => cb (congrArg Fin.val e))
-    exact (ra u w ea ec).trans (Iff.trans h (ra v w eb ec).symm)
+    have hi := List.idxOf_lt_length_of_mem hv
+    rw [label, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
+      List.getElem_idxOf hi]
+    simp [g]
 
-open PolyRaw FrameLoop
+private theorem record_order (hw : SimpleEdges n E) (f : Fin n → ℕ) (hf : Function.Injective f) :
+    ∃ L : List ℕ, (bitEncode L).length ≤ 2 * E.length * (2 * n.size + 5) ∧
+      (∀ a ∈ ends E, ∀ b ∈ ends E, a ≠ b → label E L a ≠ label E L b) ∧
+      ∀ a b : Fin n, a.val ∈ ends E → b.val ∈ ends E →
+        (label E L a.val < label E L b.val ↔ f a < f b) := by
+  obtain ⟨r, hr, cmp⟩ := rank f
+  obtain ⟨L, len, eq⟩ := record hw r fun v => by
+    have hv : r v < n := by simpa using hr v
+    exact (Nat.size_le_size hv.le).trans (Nat.le_add_right _ _)
+  have rel (a b : Fin n) (ha : a.val ∈ ends E) (hb : b.val ∈ ends E) :
+      label E L a.val < label E L b.val ↔ f a < f b := by
+    rw [eq a ha, eq b hb, cmp]
+  refine ⟨L, len, ?_, rel⟩
+  intro a ha b hb ne
+  let u : Fin n := ⟨a, end_lt hw ha⟩
+  let v : Fin n := ⟨b, end_lt hw hb⟩
+  rcases (hf.ne (show u ≠ v from fun e => ne (congrArg Fin.val e))).lt_or_gt with l | l
+  · exact ((rel u v ha hb).mpr l).ne
+  exact ((rel v u hb ha).mpr l).ne'
 
-section Checks
+private theorem pass_complete (hw : WellFormed (n, E))
+    (hc : PlanarDegreeFourThreeColorabilityFeasible (n, E)) :
+    ∃ W : Cert, check ((n, E), W) = true ∧
+      (bitEncode W).length ≤ 50 * ((bitEncode (n, E)).length + 1) ^ 2 := by
+  have wf : SimpleEdges n E := hw.1
+  obtain ⟨color⟩ := hc
+  obtain ⟨C, lc, rc⟩ := record wf (fun v => (color v).val) fun v => by
+    exact (Nat.size_le_size (Nat.le_of_lt_succ (color v).isLt)).trans (Nat.le_add_left 2 _)
+  obtain ⟨X, T, ix, it, chk⟩ := orders hw.2.1
+  obtain ⟨A, la, ia, ra⟩ := record_order wf X ix
+  obtain ⟨B, lb, ib, rb⟩ := record_order wf T it
+  refine ⟨(C, A, B), ?_, ?_⟩
+  · simp only [check, decide_eq_true_eq]
+    refine ⟨wf, ?_, ?_, fun a ha b hb ne => ⟨ia a ha b hb ne, ib a ha b hb ne⟩, ?_⟩
+    · intro v hv
+      let u : Fin n := ⟨v, end_lt wf hv⟩
+      exact ⟨(rc u hv).trans_lt (color u).isLt,
+        Nat.lt_succ_of_le ((row_card wf u).symm.le.trans (hw.2.2 u))⟩
+    · rintro ⟨a, b⟩ ab
+      obtain ⟨ha, hb, nab⟩ := valid wf ab
+      obtain ⟨ea, eb⟩ := on_arc ab
+      let u : Fin n := ⟨a, ha⟩
+      let v : Fin n := ⟨b, hb⟩
+      have adj : (Graph (n, E)).Adj u v := ⟨fun e => nab (congrArg Fin.val e), arc.mp ab⟩
+      exact fun e => color.valid adj (Fin.ext ((rc u ea).symm.trans (e.trans (rc v eb))))
+    · rintro ⟨a, b⟩ ab ⟨c, d⟩ cd
+      obtain ⟨ha, hb, nab⟩ := valid wf ab
+      obtain ⟨hc, hd, ncd⟩ := valid wf cd
+      obtain ⟨ea, eb⟩ := on_arc ab
+      obtain ⟨ec, ed⟩ := on_arc cd
+      let u : Fin n := ⟨a, ha⟩
+      let v : Fin n := ⟨b, hb⟩
+      let w : Fin n := ⟨c, hc⟩
+      let z : Fin n := ⟨d, hd⟩
+      intro ba ca ad cb
+      have h := chk u v w z ⟨fun e => nab (congrArg Fin.val e), arc.mp ab⟩
+        ⟨fun e => ncd (congrArg Fin.val e), arc.mp cd⟩ ((rb v u eb ea).mp ba)
+        ((rb w u ec ea).mp ca) ((rb u z ea ed).mp ad) (fun e => cb (congrArg Fin.val e))
+      exact (ra u w ea ec).trans (Iff.trans h (ra v w eb ec).symm)
+  · simp only [PolyRaw.encode_pair, List.length_append, length_delimit,
+      BinaryNatEncoding.length_bitEncode]
+    have h := Nat.mul_le_mul_right (2 * n.size + 5) (PolyRaw.length_le_encode_list E)
+    nlinarith only [la, lb, lc, h, Nat.zero_le n.size, Nat.zero_le (bitEncode E).length,
+      Nat.zero_le (n.size ^ 2), Nat.zero_le ((bitEncode E).length ^ 2),
+      Nat.zero_le (n.size * (bitEncode E).length)]
 
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private def Fast (P : α → Prop) :=
-  ∃ b : α → Bool, PolyRaw b ∧ ∀ a, b a = true ↔ P a
-
-variable {P Q : α → Prop} {f g : α → ℕ}
-
-private theorem bothFast (p : Fast P) (q : Fast Q) : Fast fun a => P a ∧ Q a := by
-  obtain ⟨b, hb, eb⟩ := p
-  obtain ⟨c, hc, ec⟩ := q
-  exact ⟨_, boolOp Bool.and hb hc, fun a => by simp [eb, ec]⟩
-
-private theorem impFast (p : Fast P) (q : Fast Q) : Fast fun a => P a → Q a := by
-  obtain ⟨b, hb, eb⟩ := p
-  obtain ⟨c, hc, ec⟩ := q
-  refine ⟨_, boolOp (fun i j => !i || j) hb hc, fun a => ?_⟩
-  dsimp only
-  rw [← eb, ← ec]
-  cases b a <;> simp
-
-private theorem iffFast (p : Fast P) (q : Fast Q) : Fast fun a => P a ↔ Q a := by
-  obtain ⟨b, hb, eb⟩ := p
-  obtain ⟨c, hc, ec⟩ := q
-  refine ⟨_, boolOp (· == ·) hb hc, fun a => ?_⟩
-  dsimp only
-  rw [← eb, ← ec]
-  cases b a <;> cases c a <;> decide
-
-private theorem ltFast (p : PolyRaw f) (q : PolyRaw g) : Fast fun a => f a < g a :=
-  ⟨_, (p.pair q).comp natLt, fun _ => by simp⟩
-
-private theorem neFast (p : PolyRaw f) (q : PolyRaw g) : Fast fun a => f a ≠ g a :=
-  ⟨_, ((p.pair q).comp natEq).ite (const false) (const true), fun a => by simp⟩
-
-private theorem sublistRaw {L : α → List β} {b : α → β → Bool} (hl : PolyRaw L)
-    (hb : PolyRaw (fun z : α × β => b z.1 z.2)) :
-    PolyRaw fun a => (L a).filter (b a) := by
-  have h := listFlatMap (f := fun a y => if b a y then [y] else []) hl
-    (hb.ite snd.singleton nil)
-  apply h.congr
-  intro a
-  induction L a with
-  | nil => rfl
-  | cons y ys ih => cases hy : b a y <;> simp [hy, ih]
-
-private theorem allFast {L : α → List β} {R : α → β → Prop} (hl : PolyRaw L)
-    (hr : Fast (fun z : α × β => R z.1 z.2)) : Fast fun a => ∀ y ∈ L a, R a y := by
-  obtain ⟨b, hb, eb⟩ := hr
-  have bad := sublistRaw (b := fun a y => !b (a, y)) hl (hb.ite (const false) (const true)
-    |>.congr (by intro z; cases b z <;> simp))
-  refine ⟨_, ((bad.comp PolyRaw.length).pair (const 0)).comp natEq, fun a => ?_⟩
-  simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.filter_eq_nil_iff]
-  exact forall_congr' fun y => forall_congr' fun _ => by
-    rw [← show b (a, y) = true ↔ R a y from eb (a, y)]
-    cases b (a, y) <;> decide
-
-private theorem labelRaw {L : α → List ℕ} (hl : PolyRaw L) (hf : PolyRaw f) :
-    PolyRaw fun z => label (L z) (f z) :=
-  (sublistRaw (b := fun a y => decide (y = f a)) hl
-    ((snd.pair (fst.comp hf)).comp natEq)).comp PolyRaw.length
-
-private theorem arcsRaw {E : α → Edges} (h : PolyRaw E) : PolyRaw fun a => arcs (E a) :=
-  h.append (listMap (f := fun _ e => (e.2, e.1)) h ((snd.comp snd).pair (snd.comp fst)))
-
-private theorem endsRaw {E : α → Edges} (h : PolyRaw E) : PolyRaw fun a => ends (E a) :=
-  listMap (f := fun _ (e : ℕ × ℕ) => e.1) (arcsRaw h) (snd.comp fst)
-
-private theorem rowRaw {E : α → Edges} (h : PolyRaw E) (hf : PolyRaw f) :
-    PolyRaw fun a => (row (E a) (f a)).length :=
-  (sublistRaw (b := fun a (e : ℕ × ℕ) => decide (e.1 = f a)) (arcsRaw h)
-    (((snd.comp fst).pair (fst.comp hf)).comp natEq)).comp PolyRaw.length
-
-end Checks
-
-private abbrev Data := Input × Cert
-
-private theorem fitsFast :
-    Fast fun z : Data => Fits z.1.2 z.2.2.1 z.2.2.2 := by
-  have he : PolyRaw (fun z : Data => z.1.2) := fst.comp snd
-  have hx : PolyRaw (fun z : Data => z.2.2.1) := (snd.comp snd).comp fst
-  have ht : PolyRaw (fun z : Data => z.2.2.2) := (snd.comp snd).comp snd
-  unfold Fits
-  refine bothFast ?_ (bothFast ?_ ?_)
-  · refine allFast (endsRaw he) ?_
-    exact ltFast (rowRaw (fst.comp he) snd) (const 5)
-  · refine allFast (endsRaw he) ?_
-    refine allFast (endsRaw (fst.comp he)) ?_
-    have x : PolyRaw (fun z : (Data × ℕ) × ℕ => z.1.1.2.2.1) :=
-      fst.comp (fst.comp hx)
-    have t : PolyRaw (fun z : (Data × ℕ) × ℕ => z.1.1.2.2.2) :=
-      fst.comp (fst.comp ht)
-    exact impFast (neFast (fst.comp snd) snd) (bothFast
-      (neFast (labelRaw x (fst.comp snd)) (labelRaw x snd))
-      (neFast (labelRaw t (fst.comp snd)) (labelRaw t snd)))
-  · refine allFast (arcsRaw he) ?_
-    refine allFast (arcsRaw (fst.comp he)) ?_
-    let Z := (Data × (ℕ × ℕ)) × (ℕ × ℕ)
-    have x : PolyRaw (fun z : Z => z.1.1.2.2.1) := fst.comp (fst.comp hx)
-    have t : PolyRaw (fun z : Z => z.1.1.2.2.2) := fst.comp (fst.comp ht)
-    have a : PolyRaw (fun z : Z => z.1.2.1) := (fst.comp snd).comp fst
-    have b : PolyRaw (fun z : Z => z.1.2.2) := (fst.comp snd).comp snd
-    have c : PolyRaw (fun z : Z => z.2.1) := snd.comp fst
-    have d : PolyRaw (fun z : Z => z.2.2) := snd.comp snd
-    exact impFast (ltFast (labelRaw t b) (labelRaw t a))
-      (impFast (ltFast (labelRaw t c) (labelRaw t a))
-        (impFast (ltFast (labelRaw t a) (labelRaw t d))
-          (impFast (neFast c b) (iffFast (ltFast (labelRaw x a) (labelRaw x c))
-            (ltFast (labelRaw x b) (labelRaw x c))))))
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode polyFromRaw)
-open GraphColoring.Verification (gcCheck isPolyTime_gcCheck)
-
-private theorem passFast : Fast Pass := by
-  have inst : PolyRaw (fun z : Data => (z.1.1, z.1.2, (3 : ℕ))) :=
-    (fst.comp fst).pair ((fst.comp snd).pair (const 3))
-  have colors : PolyRaw (fun z : Data => z.2.1) := snd.comp fst
-  obtain ⟨F, hf, ef⟩ := inst
-  obtain ⟨C, hc, ec⟩ := colors
-  unfold Pass
-  refine bothFast ?_ fitsFast
-  refine ⟨fun z => ok z.1.1 3 z.1.2 z.2.1, ?_, fun _ => Iff.rfl⟩
-  refine ⟨_, ((StreamScan.polyPair hf hc).comp isPolyTime_gcCheck).comp polyEncode, ?_⟩
-  intro z
-  simp only [Function.comp_apply, ef, ec, gcCheck, bitDecode_bitEncode]
-
-private theorem verifier_exists :
-    ∃ R : List Bool × List Bool → Bool, IsPolyTime R ∧
-      ∀ u w, R (u, w) = true ↔ ∃ i W, bitDecode u = some i ∧ bitDecode w = some W ∧
-        Pass (i, W) := by
-  obtain ⟨b, hb, eb⟩ := passFast
-  have ce := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
-  have cn := polyCanonical_list polyCanonical_nat
-  have de := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have dn := polyDecodable_list polyDecodable_nat
-  have can : PolyCanonical Data := polyCanonical_prod (polyCanonical_prod polyCanonical_nat ce)
-    (polyCanonical_prod ce (polyCanonical_prod cn cn))
-  have dec : PolyDecodable Data := polyDecodable_prod (polyDecodable_prod polyDecodable_nat de)
-    (polyDecodable_prod de (polyDecodable_prod dn dn))
-  let run (s : List Bool) := (bitDecode (α := Data) s).elim false b
-  have hr : IsPolyTime run := decodeElim can dec hb false
-  refine ⟨fun p => run (delimit p.1 ++ p.2), ?_, ?_⟩
-  · have strip : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    have raw := polyPack (polyFirstFrame.comp strip) (polyAfterFrame.comp strip)
-    exact polyFromRaw (raw.comp hr) fun p => by
-      simp only [encode_prod, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-        StreamScan.unframeBits_encode]
-  · intro u w
-    dsimp only [run, Data]
-    rw [GraphColoring.Verification.Top.decode_delimit_append]
-    cases hi : bitDecode (α := Input) u <;> cases hw : bitDecode (α := Cert) w <;>
-      simp [eb]
-
-end
-
-open MetaMathlibExt.BitstringEncoding
+open FrameLoop
 
 /-- **PLANAR GRAPH 3-COLORABILITY (maximum degree 4) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem planarDegreeFourThreeColorability_mem_NP :
     planarDegreeFourThreeColorabilityDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨R, hr, spec⟩ := verifier_exists
-  refine ⟨Polynomial.C 100 * (Polynomial.X + 1) ^ 3, R, hr, fun s => ?_⟩
-  cases hs : bitDecode (α := Input) s with
-  | none => simp [planarDegreeFourThreeColorabilityDec, hs, spec]
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    simp only [planarDegreeFourThreeColorabilityDec, hs, decide_eq_true_eq, spec,
-      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    constructor
-    · rintro ⟨hw, hc⟩
-      obtain ⟨W, len, h⟩ := pass_complete hs hw hc
-      exact ⟨bitEncode W, len, _, W, rfl, bitDecode_bitEncode W, h⟩
-    · rintro ⟨_, -, i, ⟨C, X, T⟩, e, -, h⟩
-      cases Option.some.inj e
-      exact pass_sound h
+  have cn := polyCanonical_list polyCanonical_nat
+  have dn := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (polyCanonical_prod cn (polyCanonical_prod cn cn))
+    (polyDecodable_prod dn (polyDecodable_prod dn dn))
+    (P := fun i => WellFormed i ∧ PlanarDegreeFourThreeColorabilityFeasible i)
+    ?_ poly_check ?_ (Polynomial.C 50 * (Polynomial.X + 1) ^ 2) ?_
+  · intro s
+    cases hs : bitDecode (α := Input) s <;> simp [planarDegreeFourThreeColorabilityDec, hs]
+  · rintro ⟨n, E⟩ ⟨C, X, T⟩ h
+    exact pass_sound h
+  · rintro ⟨n, E⟩ ⟨hw, hc⟩
+    simpa only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one] using pass_complete hw hc
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorability
