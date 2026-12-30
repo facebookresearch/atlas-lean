@@ -353,18 +353,6 @@ private theorem ch8Entry15_remainder_bound {y : ℝ} (hy : 2 ≤ y) :
     _ ≤ 14 * (256 / y ^ 8) := mul_le_mul_of_nonneg_left hpBound (by norm_num)
     _ = 3584 / y ^ 8 := by ring
 
-/-- The centered real digamma expansion through `y⁻⁶`, with remainder `O(y⁻⁸)`. -/
-private theorem ch8Entry15_isBigO_chapter8RealDigamma_add_half_sub_log :
-    (fun y : ℝ => chapter8RealDigamma (y + 1 / 2) - Real.log y - 1 / (24 * y ^ 2) +
-      7 / (960 * y ^ 4) - 31 / (8064 * y ^ 6)) =O[atTop]
-      (fun y : ℝ => 1 / y ^ 8) := by
-  refine IsBigO.of_bound 3584 ?_
-  filter_upwards [eventually_ge_atTop (2 : ℝ)] with y hy
-  change ‖ch8Entry15_remainder y‖ ≤ 3584 * ‖(1 / y ^ 8 : ℝ)‖
-  have hg : 0 ≤ (1 / y ^ 8 : ℝ) := by positivity
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hg]
-  simpa only [div_eq_mul_inv, one_mul] using ch8Entry15_remainder_bound hy
-
 def chapter8Entry15A (x : ℝ) : ℝ :=
   Real.exp (chapter8RealDigamma (x + 1))
 
