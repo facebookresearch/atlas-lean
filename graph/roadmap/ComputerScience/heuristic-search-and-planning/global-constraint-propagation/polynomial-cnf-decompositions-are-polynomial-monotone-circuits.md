@@ -19,7 +19,7 @@ Use the notions of [CNF decompositions of propagators and consistency checkers](
 
 - [A CNF decomposition of a propagator gives one of its induced checker](propagator-decompositions-give-checker-decompositions.md), for item 1 and, with the conversion to 3-CNF in its remark, for item 3
 - [Fan-in two form of monotone flat circuits](fan-in-two-form-of-monotone-flat-circuits.md), to pass to circuits of fan-in at most two
-- [Monotone circuits give CNF decompositions of consistency checkers](monotone-circuits-give-checker-decompositions.md), for circuits to clauses in item 2
+- [False propagation in a monotone checker decomposition](false-propagation-in-a-monotone-checker-decomposition.md), for circuits to clauses in item 2
 - [CNF decompositions of consistency checkers give monotone circuits](checker-decompositions-give-monotone-circuits.md), for clauses to circuits in item 2
 
 ## Sources
