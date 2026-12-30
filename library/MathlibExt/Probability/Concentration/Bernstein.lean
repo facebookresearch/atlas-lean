@@ -157,7 +157,12 @@ private lemma bennett_scalar {lam M x : ℝ} (hlam : 0 ≤ lam) (hM : 0 < M) (hx
   rw [hring] at hle
   linarith
 
-private lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
+/-- **For $\lambda \ge 0$ and a measurable random variable $X$ under a probability measure, with
+$|X| \le M$ almost surely, the
+variable $e^{\lambda X}$ is integrable.**
+
+Source: derived here. -/
+lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} {lam M : ℝ} (hlam0 : 0 ≤ lam)
     (hXm : Measurable X) (hbdd : ∀ᵐ ω ∂P, |X ω| ≤ M) :
@@ -172,7 +177,13 @@ private lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
         mul_le_mul_of_nonneg_left (le_abs_self _) hlam0
     _ ≤ lam * M := mul_le_mul_of_nonneg_left hω hlam0
 
-private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
+/-- **For a centered measurable random variable $X$ under a probability measure, with $|X| \le M$
+almost surely, $M > 0$, and
+$0 \le \lambda$ with $\lambda M < 3$, the moment-generating function satisfies
+$\mathbb E[e^{\lambda X}] \le \exp\bigl(\lambda^2 \mathbb E[X^2] / (2 (1 - \lambda M / 3))\bigr)$.**
+
+Source: derived here. -/
+lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {M : ℝ} {X : Ω → ℝ} {lam : ℝ}
     (hM : 0 < M) (hlam0 : 0 ≤ lam) (hlam3 : lam * M < 3)

@@ -56,9 +56,12 @@ private theorem exp_neg_le_one_sub_add_sq_half {y : ℝ} (hy : 0 ≤ y) :
         have := pow_nonneg hy 4
         linarith
 
--- One factor: for a nonnegative variable with a finite second moment and `l ≥ 0`,
--- `E[exp (-l X)] ≤ exp (-l E[X] + l ^ 2 E[X ^ 2] / 2)`.
-private theorem mgf_neg_le_of_nonneg [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX0 : 0 ≤ᵐ[μ] X)
+/-- **For a random variable $X \ge 0$ almost surely with a finite second moment under a probability
+measure, and $l \ge 0$,
+$\mathbb E[e^{-l X}] \le \exp\bigl(-l\, \mathbb E[X] + l^2\, \mathbb E[X^2] / 2\bigr)$.**
+
+Source: derived here. -/
+theorem mgf_neg_le_of_nonneg [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX0 : 0 ≤ᵐ[μ] X)
     (hX2 : MemLp X 2 μ) {l : ℝ} (hl : 0 ≤ l) :
     mgf X μ (-l) ≤ exp (-l * μ[X] + l ^ 2 * μ[fun ω ↦ X ω ^ 2] / 2) := by
   have hX1 : Integrable X μ := hX2.integrable one_le_two
