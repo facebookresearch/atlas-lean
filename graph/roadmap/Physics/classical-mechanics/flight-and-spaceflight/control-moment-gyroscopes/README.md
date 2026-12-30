@@ -9,4 +9,5 @@ These results relate the directions in which a single-gimbal cluster can generat
 - [Attainable projection deficits of a CMG cluster](attainable-projection-deficits.md)
 - [Zero projection deficit and singular directions of a CMG cluster](zero-deficit-and-singular-directions.md)
 - [Error bound for the projected CMG momentum Hessian](projected-momentum-increments.md)
-- [Torque residual and gimbal-rate limits for damped CMG steering](damped-steering-residual.md)
+- [Modal gains of the damped torque inverse](modal-gains-of-the-damped-torque-inverse.md)
+- [Simultaneous rate and residual damping limits](simultaneous-rate-and-residual-damping-limits.md)

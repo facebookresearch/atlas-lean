@@ -1,6 +1,6 @@
 # CMG singularity classification and singularity-robust steering
 
-An SGCMG configuration $\delta$ is singular if and only if all torque axes $\hat t_i(\delta_i)$ are orthogonal to a unit singular vector $u \in S^2$; the second-order projection Hessian classifies internal singularities into escapable hyperbolic and inescapable elliptic types.
+An SGCMG configuration $\delta$ is singular if and only if all torque axes $\hat t_i(\delta_i)$ are orthogonal to a unit singular vector $u \in S^2$. At rank two, a nondegenerate projected Hessian distinguishes elliptic from hyperbolic singularities.
 
 Let $C(\delta) = h_0[\hat t_1(\delta_1) \;\cdots\; \hat t_m(\delta_m)] \in \mathbb{R}^{3 \times m}$ ($m \ge 4$) be the torque Jacobian of an SGCMG cluster with total momentum $h_{\mathrm{cmg}}(\delta) = h_0 \sum_{i=1}^m \hat h_i(\delta_i)$. A gimbal state $\delta \in \mathbb{T}^m$ is a **singular state** if $\operatorname{rank} C(\delta) < 3$, equivalently if $\det(C(\delta) C(\delta)^\top) = 0$.
 
@@ -11,7 +11,7 @@ $$
 u^\top \hat h_i(\delta_i) = \varepsilon_i \sqrt{1 - (u^\top \hat g_i)^2}, \qquad \varepsilon_i \in \{-1, +1\},
 $$
 
-defining a $2^m$-sheeted family of singular surfaces in momentum space (with $\varepsilon_i = +1$ for all $i$ forming the **external saturation envelope**, and mixed signs yielding **internal singular surfaces**).
+with $2^m$ sign choices, which need not give distinct surfaces in momentum space. Taking all signs positive maximizes the projection along $u$ and gives points on the **external saturation envelope**. Mixed signs need not give interior points.
 2. **Elliptic vs. hyperbolic null-motion escapability.** Suppose $\operatorname{rank} C(\delta) = 2$ with unique (up to sign) singular vector $u \in S^2$, and let $N \in \mathbb{R}^{m \times (m - 2)}$ be a basis for $\ker C(\delta)$. The second-order change of momentum along $u$ under a zero-torque null motion $\dot\delta = N \alpha$ is governed by the symmetric $(m-2)\times(m-2)$ projected Hessian
 
 $$
@@ -25,7 +25,7 @@ $$
 \dot\delta = C(\delta)^\top \bigl(C(\delta) C(\delta)^\top + \lambda(\delta) I_3\bigr)^{-1} \tau_{\mathrm{cmd}}, \qquad \lambda(\delta) > 0,
 $$
 
-is globally well-defined and bounded on $\mathbb{T}^m$, trading bounded directional torque error along $u$ for bounded gimbal rates.
+is well-defined at every configuration, trading bounded directional torque error along $u$ for the pointwise rate bound $\|\dot\delta\|_2 \le \|\tau_{\mathrm{cmd}}\|_2/(2\sqrt{\lambda(\delta)})$.
 
 ## Depends on
 
@@ -39,7 +39,7 @@ is globally well-defined and bounded on $\mathbb{T}^m$, trading bounded directio
 - [Projected momentum Hessian and second variation along initially null curves](../control-moment-gyroscopes/projected-momentum-increments.md)
 - [Implicit function theorem for real maps](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Morse normal form at a nondegenerate critical point](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
-- [Torque residual and gimbal-rate bounds under scalar damping](../control-moment-gyroscopes/damped-steering-residual.md)
+- [Simultaneous rate and residual damping limits](../control-moment-gyroscopes/simultaneous-rate-and-residual-damping-limits.md), for the bounds at a fixed configuration under positive scalar damping.
 
 ## Expansion
 
