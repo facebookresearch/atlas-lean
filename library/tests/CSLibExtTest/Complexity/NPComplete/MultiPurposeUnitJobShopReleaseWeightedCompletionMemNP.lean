@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletionMemNP
-import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopMemNP
 
 /-!
 # Tests for the two-machine multipurpose unit job shop with release dates in NP
@@ -17,11 +16,7 @@ import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletionMemNP
 
-open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletion
-open MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobs (IsMPMJobShopSchedule
-  MPMWellFormed)
-open MetaMathlibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShop (Covers_iff)
 
 example : multiPurposeUnitJobShopReleaseWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   multiPurposeUnitJobShopReleaseWeightedCompletion_mem_NP
@@ -33,72 +28,43 @@ local notation "shop" m:max K:max =>
   (((m, [[(1, [1, 2])], [(1, [1]), (1, [2])]], K), [(0, 1), (1, 2)]) :
     MultiPurposeUnitJobShopReleaseWeightedCompletionInstance)
 
--- The verifier, through `check_iff`, on an encoded certificate: a list of indices, a table of
--- machines and start times, and the rows of the jobs.
-private theorem verify_iff (i : MultiPurposeUnitJobShopReleaseWeightedCompletionInstance)
-    (ns : List ℕ) (T : List (List (ℕ × ℕ))) (js : List (ℕ × ℕ)) :
-    verify (bitEncode i, bitEncode (ns, T, js)) = true ↔ check (bitEncode i)
-      (delimit (bitEncode ns) ++ (delimit (bitEncode T) ++ bitEncode js)) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  rfl
-
-private theorem decode_indices (ns : List ℕ) (T : List (List (ℕ × ℕ))) (js : List (ℕ × ℕ)) :
-    bitDecode (firstFrame (delimit (bitEncode ns) ++ (delimit (bitEncode T) ++ bitEncode js))) =
-      some ns := by
-  simp
-
-private theorem decode_table (ns : List ℕ) (T : List (List (ℕ × ℕ))) (js : List (ℕ × ℕ)) :
-    bitDecode (firstFrame (afterFrame (delimit (bitEncode ns) ++
-      (delimit (bitEncode T) ++ bitEncode js)))) = some T := by
-  simp
+-- Only the table is needed as a certificate. Recompute each sample's indices and rows
+-- (completion times and suffix costs, then a closing zero) from the instance and table.
+private def runSample (i : MultiPurposeUnitJobShopReleaseWeightedCompletionInstance) (T : Table) :
+    Bool × List ℕ × List (ℕ × ℕ) :=
+  let js := List.range i.1.2.1.length
+  let costs := js.map fun j => (i.2.getD j (0, 0)).2 * completion i T j
+  let rows := js.map fun j => (completion i T j, (costs.drop j).sum)
+  (check i T, js ++ [js.length], rows ++ [(0, 0)])
 
 -- Job `0` runs on machine `2` at time `0` and job `1` at times `1` and `2`, so the jobs complete
 -- at `1` and `3` and the total weighted completion time is `1 · 1 + 2 · 3 = 7`.
-example : verify (bitEncode (shop 2 7),
-    bitEncode (([0, 1, 2], [[(2, 0)], [(1, 1), (2, 2)]], [(1, 7), (3, 6), (0, 0)]) :
-      List ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ))) = true := by
-  rw [verify_iff, check_iff (bitDecode_bitEncode _) (decode_indices _ _ _)
-    (decode_table _ _ _)]
-  simp only [afterFrame_delimit, Covers_iff]
-  refine ⟨by unfold WellFormed MPMWellFormed; decide +kernel, by decide +kernel,
-    .cons rfl (.cons rfl .nil), by unfold IsMPMJobShopSchedule; decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
+example : runSample (shop 2 7) [[(2, 0)], [(1, 1), (2, 2)]] =
+    (true, [0, 1, 2], [(1, 7), (3, 6), (0, 0)]) := by decide +kernel
 
 -- The same certificate exceeds the bound `6`.
-example : verify (bitEncode (shop 2 6),
-    bitEncode (([0, 1, 2], [[(2, 0)], [(1, 1), (2, 2)]], [(1, 7), (3, 6), (0, 0)]) :
-      List ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_iff, check_iff (bitDecode_bitEncode _) (decode_indices _ _ _)
-    (decode_table _ _ _)]
-  simp only [afterFrame_delimit]
-  exact fun h => absurd h.2.2.2.2.2.2 (by decide +kernel)
+example : runSample (shop 2 6) [[(2, 0)], [(1, 1), (2, 2)]] =
+    (false, [0, 1, 2], [(1, 7), (3, 6), (0, 0)]) := by decide +kernel
 
 -- Moving job `0` to machine `1` at time `1` overlaps the first operation of job `1`.
-example : verify (bitEncode (shop 2 10),
-    bitEncode (([0, 1, 2], [[(1, 1)], [(1, 1), (2, 2)]], [(2, 8), (3, 6), (0, 0)]) :
-      List ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_iff, check_iff (bitDecode_bitEncode _) (decode_indices _ _ _)
-    (decode_table _ _ _)]
-  exact fun h => absurd h.2.2.2.1 (by unfold IsMPMJobShopSchedule; decide +kernel)
+example : runSample (shop 2 10) [[(1, 1)], [(1, 1), (2, 2)]] =
+    (false, [0, 1, 2], [(2, 8), (3, 6), (0, 0)]) := by decide +kernel
 
 -- Starting job `1` at time `0` violates its release date.
-example : verify (bitEncode (shop 2 7),
-    bitEncode (([0, 1, 2], [[(2, 0)], [(1, 0), (2, 1)]], [(1, 5), (2, 4), (0, 0)]) :
-      List ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_iff, check_iff (bitDecode_bitEncode _) (decode_indices _ _ _)
-    (decode_table _ _ _)]
-  simp only [afterFrame_delimit]
-  exact fun h => absurd h.2.2.2.2.1 (by decide +kernel)
+example : runSample (shop 2 7) [[(2, 0)], [(1, 0), (2, 1)]] =
+    (false, [0, 1, 2], [(1, 5), (2, 4), (0, 0)]) := by decide +kernel
 
 -- An instance with three machines is malformed.
-example : verify (bitEncode (shop 3 7),
-    bitEncode (([0, 1, 2], [[(2, 0)], [(1, 1), (2, 2)]], [(1, 7), (3, 6), (0, 0)]) :
-      List ℕ × List (List (ℕ × ℕ)) × List (ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_iff, check_iff (bitDecode_bitEncode _) (decode_indices _ _ _)
-    (decode_table _ _ _)]
-  exact fun h => absurd h.1 (by unfold WellFormed MPMWellFormed; decide +kernel)
+example : runSample (shop 3 7) [[(2, 0)], [(1, 1), (2, 2)]] =
+    (false, [0, 1, 2], [(1, 7), (3, 6), (0, 0)]) := by decide +kernel
+
+-- Different machines do not allow the two operations of a job to start together.
+example : check (shop 2 7) [[(2, 0)], [(1, 1), (2, 1)]] = false := by decide +kernel
+
+-- A missing entry cannot supply an eligible machine.
+example : check (shop 2 7) [[], [(1, 1), (2, 2)]] = false := by decide +kernel
 
 -- The empty bit string encodes no instance.
-example : verify ([], []) = false := by decide +kernel
+example : multiPurposeUnitJobShopReleaseWeightedCompletionDec [] = false := by rfl
 
 end CSLibExtTest.Complexity.NPComplete.MultiPurposeUnitJobShopReleaseWeightedCompletionMemNP
