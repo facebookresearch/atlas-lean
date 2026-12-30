@@ -4,6 +4,7 @@ Variants of circuit minimization with a fixed oracle, an oracle table given in t
 
 - [Discrete complexity and the problem MDCP](discrete-complexity-and-mdcp.md)
 - [Bounded set cover is NP-hard to approximate within any constant factor](bounded-set-cover-hard-to-approximate.md)
+- [Power-of-two padding preserves bounded set covers](power-of-two-padding-for-bounded-set-cover.md)
 - [The MDCP instance of a bounded set cover instance](mdcp-instance-of-a-set-cover-instance.md)
 - [Few sets have small discrete complexity given the other blocks](few-sets-have-small-discrete-complexity.md)
 - [A random set rarely has small complexity given its other blocks](a-random-set-rarely-has-small-complexity-given-its-other-blocks.md)
