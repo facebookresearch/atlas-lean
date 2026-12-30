@@ -11,13 +11,10 @@ The message reception problem takes as input a FIFO automaton $\mathcal{A}$ and 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that it is undecidable, given a finite set of tiles $T$, an initial tile $t_0\in T$, a final tile $t_F\in T$, and horizontal and vertical compatibility relations $H,V\subseteq T\times T$ such that some tile $\bullet\in T$ satisfies $(t,\bullet)\in H\cap V$ for every $t\in T$, whether there is an integer $n\ge 1$ for which an $n$-tiling exists. Here an $n$-tiling is a function $f:\mathbb{N}\times\{1,\ldots,n\}\to T$, with $\mathbb{N}=\{0,1,\ldots\}$, such that $f(0,1)=t_0$, there exist $i_F\in\mathbb{N}$ and $j_F\in\{1,\ldots,n\}$ with $f(i_F,j_F)=t_F$, $(f(i,j),f(i,j+1))\in H$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n-1\}$, and $(f(i,j),f(i+1,j))\in V$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n\}$ (used without proof in Finkel and Lozes, 2023, arXiv:1702.07213v7, proof of Lemma 3.3, citing Lewis and Papadimitriou, 1998).
+- [The existence of an n-tiling with an initial and a final tile is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/existence-of-n-tilings-is-undecidable.md): an instance becomes a message reception instance for its final tile, through the FIFO automaton of the source's proof
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md): the map from an instance to the FIFO automaton and its final tile is computable
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): a decider for message reception would give one for the n-tiling problem
 
 ## Sources
 
-- Alain Finkel and Etienne Lozes, "Synchronizability of communicating finite state machines is not decidable", *Logical Methods in Computer Science* 19(4), article 33, 2023, <https://doi.org/10.46298/lmcs-19(4:33)2023>; arXiv:1702.07213v7, <https://arxiv.org/abs/1702.07213v7>, the journal version: Section 3.1, Definition 3.1 and Lemma 3.3; Section 3.4, Definition 3.12 and the remark after it.
-- arXiv:1702.07213v7 (2023), read; published as *Logical Methods in Computer Science* 19(4), article 33, 2023.
+- Alain Finkel and Etienne Lozes, "Synchronizability of communicating finite state machines is not decidable", *Logical Methods in Computer Science* 19(4), article 33, 2023, <https://doi.org/10.46298/lmcs-19(4:33)2023>; arXiv:1702.07213v7, <https://arxiv.org/abs/1702.07213v7>, the journal version: Section 3.1, Definition 3.1 and Lemma 3.3 with its proof, pp. 33:7–33:8; Section 3.4, Definition 3.12 and the remark after it, p. 33:14.

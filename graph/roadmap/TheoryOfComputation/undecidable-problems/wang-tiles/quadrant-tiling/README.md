@@ -7,3 +7,4 @@ The unseeded tiling problem on the nonnegative lattice, expressed with horizonta
 - [Quadrant tiling is undecidable](quadrant-tiling-is-undecidable.md)
 - [The recurring tiling problem for the quadrant is Σ¹₁-complete](recurring-quadrant-tiling-is-sigma-1-1-complete.md)
 - [Tilings of the quadrant with an origin tile encode the infinite runs of a Turing machine](seeded-quadrant-tilings-encode-infinite-runs.md)
+- [The existence of an n-tiling with an initial and a final tile is undecidable](existence-of-n-tilings-is-undecidable.md)
