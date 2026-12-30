@@ -142,20 +142,6 @@ lemma abfaLiftCoupling_nonneg (J : Sym2 V → ℝ) (hJ : ∀ e ∈ G.edgeFinset,
         · simp [he, hJ _ he]
         · simp [he]
 
-omit [Fintype V] [DecidableEq V] in
-private lemma abfa_map_some_injective :
-    Function.Injective (Sym2.map (some : V → Option V)) := by
-  intro e₁ e₂ heq
-  induction e₁ using Sym2.ind with
-  | _ a b =>
-      induction e₂ using Sym2.ind with
-      | _ c d =>
-          simp only [Sym2.map_mk] at heq
-          rw [Sym2.eq_iff] at heq ⊢
-          rcases heq with ⟨hac, hbd⟩ | ⟨had, hbc⟩
-          · exact Or.inl ⟨Option.some.inj hac, Option.some.inj hbd⟩
-          · exact Or.inr ⟨Option.some.inj had, Option.some.inj hbc⟩
-
 lemma abfaParams_mem (J : Sym2 V → ℝ) (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e)
     (beta h : ℝ) (hbeta : 0 ≤ beta) (hh : 0 ≤ h) (e : Sym2 (Option V)) :
     0 ≤ abfaParams G J beta h e ∧ abfaParams G J beta h e ≤ 1 := by
@@ -335,7 +321,7 @@ lemma abfa_aizenmanBarsky_target_le_envelope
   have hR : ∀ x, 0 ≤ R x := fun x => abgi_probV_nonneg p hp _
   rw [abfa_deriv_beta_connTarget_eq_origEdges G J o B beta h]
   unfold FieldGhostDict.origEdges
-  rw [Finset.sum_image (fun _ _ _ _ heq => abfa_map_some_injective heq)]
+  rw [Finset.sum_image (fun _ _ _ _ heq => Sym2.map.injective (Option.some_injective _) heq)]
   calc
     (∑ e ∈ G.edgeFinset,
         abfaLiftCoupling G J (Sym2.map some e) *

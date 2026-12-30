@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.RCLike.Lemmas
 public import Mathlib.Topology.GDelta.MetrizableSpace
 public import Mathlib.Topology.Separation.CompletelyRegular
+import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 
 /-!
 
@@ -53,41 +54,19 @@ open BigOperators
 
 /-! ## A. Products of summable families -/
 
-private lemma summable_mul_prod {K : Type*} [RCLike K]
-    {alpha beta : Type*} {f : alpha → K} {g : beta → K}
-    (hf : Summable f) (hg : Summable g) :
-    Summable (fun z : alpha × beta => f z.1 * g z.2) :=
-  summable_mul_of_summable_norm hf.norm hg.norm
-
-/-- For a type `K` with `[RCLike K]` and a summable `wt : alpha → K`, the family
-`p ↦ ∏ i, wt (p i)` over tuples `p : Fin k → alpha` has sum
-`(∑' a, wt a) ^ k`. -/
-private lemma hasSum_tupleProd {K : Type*} [RCLike K]
-    {alpha : Type*} (wt : alpha → K)
-    (hwt : Summable wt) (k : ℕ) :
-    HasSum (fun p : Fin k → alpha => ∏ i, wt (p i)) ((∑' a, wt a) ^ k) := by
-  induction k with
-  | zero =>
-      simp
-  | succ k ih =>
-      let split : (Fin (k + 1) → alpha) ≃ alpha × (Fin k → alpha) :=
-        (Fin.consEquiv (fun _ : Fin (k + 1) => alpha)).symm
-      have hs := summable_mul_prod hwt ih.summable
-      have hp := hwt.hasSum.mul ih hs
-      rw [← split.hasSum_iff, ← pow_succ'] at hp
-      simpa [split, Fin.prod_univ_succ, Function.comp_def, Fin.tail] using hp
-
 lemma ons_summable_tupleProd {K : Type*} [RCLike K]
     {alpha : Type*} (wt : alpha → K)
     (hwt : Summable wt) (k : ℕ) :
     Summable (fun p : Fin k → alpha => ∏ i, wt (p i)) :=
-  (hasSum_tupleProd wt hwt k).summable
+  (MetaMathlibExt.hasSum_prod_pi_of_summable_norm (fun _ => hwt.norm)
+    fun _ => hwt.hasSum).summable
 
 lemma ons_tsum_tupleProd_eq_pow {K : Type*} [RCLike K]
     {alpha : Type*} (wt : alpha → K)
     (hwt : Summable wt) (k : ℕ) :
-    (∑' p : Fin k → alpha, ∏ i, wt (p i)) = (∑' a, wt a) ^ k :=
-  (hasSum_tupleProd wt hwt k).tsum_eq
+    (∑' p : Fin k → alpha, ∏ i, wt (p i)) = (∑' a, wt a) ^ k := by
+  simpa using (MetaMathlibExt.hasSum_prod_pi_of_summable_norm (ι := Fin k)
+    (fun _ => hwt.norm) fun _ => hwt.hasSum).tsum_eq
 
 /-! ## B. The list series -/
 
@@ -95,14 +74,6 @@ lemma ons_tsum_tupleProd_eq_pow {K : Type*} [RCLike K]
 noncomputable def ons_listSeriesTerm {alpha : Type*} (wt : alpha → ℂ)
     (l : List alpha) : ℂ :=
   if _h : l = [] then 0 else (l.map wt).prod / (l.length : ℂ)
-
-private lemma list_norm_prod_nonneg {alpha : Type*} (wt : alpha → ℂ)
-    (l : List alpha) : 0 ≤ (l.map fun a => ‖wt a‖).prod := by
-  apply List.prod_nonneg
-  intro x hx
-  rw [List.mem_map] at hx
-  obtain ⟨a, _, rfl⟩ := hx
-  exact norm_nonneg _
 
 private lemma norm_listSeriesTerm_le {alpha : Type*} (wt : alpha → ℂ)
     (l : List alpha) :
@@ -120,7 +91,7 @@ private lemma norm_listSeriesTerm_le {alpha : Type*} (wt : alpha → ℂ)
           div_le_div_of_nonneg_right hn (norm_nonneg (l.length : ℂ))
       _ ≤ (l.map fun a => ‖wt a‖).prod := by
         apply div_le_self
-        · exact list_norm_prod_nonneg wt l
+        · exact List.prod_nonneg (by simp)
         · rw [norm_natCast]
           exact_mod_cast (List.length_pos_iff.mpr h)
 
@@ -132,7 +103,7 @@ private lemma summable_listNormProd {alpha : Type*} (wt : alpha → ℂ)
   apply equiv.summable_iff.mp
   rw [summable_sigma_of_nonneg (fun x => by
     change 0 ≤ (List.map (fun a => ‖wt a‖) (equiv x)).prod
-    exact list_norm_prod_nonneg wt (equiv x))]
+    exact List.prod_nonneg (by simp))]
   constructor
   · intro k
     simpa [equiv, List.equivSigmaTuple_symm_apply, List.map_ofFn, List.prod_ofFn,

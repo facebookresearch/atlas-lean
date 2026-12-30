@@ -1423,28 +1423,16 @@ lemma kwg_subdivGraph_face_degree {V E : Type*} [Fintype V] [Fintype E]
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
-private lemma kwg_card_filter_eq_sum_ite {E : Type*} [DecidableEq E]
-    (F : Finset E) (p : E → Prop) [DecidablePred p] :
-    (F.filter p).card = ∑ e ∈ F, if p e then 1 else 0 := by
-  classical
-  induction F using Finset.induction with
-  | empty => simp
-  | @insert e F he ih =>
-      by_cases hp : p e <;> simp
-
--- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 lemma kwg_sum_degree_even {V E : Type*} [Fintype V] [DecidableEq V]
     [DecidableEq E] (ends : E → Sym2 V) (F : Finset E) :
     Even (∑ v : V, kwg_degree ends F v) := by
   classical
   unfold kwg_degree
-  simp_rw [kwg_card_filter_eq_sum_ite]
+  simp_rw [Finset.card_filter]
   rw [Finset.sum_comm]
   apply Finset.even_sum
   intro e he
-  rw [← kwg_card_filter_eq_sum_ite (Finset.univ : Finset V)
-    (fun v => kwg_incidentMod2 v (ends e))]
+  rw [← Finset.card_filter (fun v => kwg_incidentMod2 v (ends e)) Finset.univ]
   induction ends e using Sym2.inductionOn with
   | _ x y =>
       by_cases hxy : x = y
@@ -1743,8 +1731,7 @@ lemma kwg_subdivGraph_face_degree_even {V E : Type*} [Fintype V] [Fintype E]
   let L := (Finset.univ : Finset E).filter
     (fun e => (ends e).out.1 = v ∧ (ends e).out.2 = v)
   have hcount : A.card + B.card = I.card + 2 * L.card := by
-    rw [kwg_card_filter_eq_sum_ite, kwg_card_filter_eq_sum_ite,
-      kwg_card_filter_eq_sum_ite, kwg_card_filter_eq_sum_ite]
+    rw [Finset.card_filter, Finset.card_filter, Finset.card_filter, Finset.card_filter]
     rw [← Finset.sum_add_distrib]
     calc
       ∑ e : E, ((if (ends e).out.1 = v then 1 else 0) +
