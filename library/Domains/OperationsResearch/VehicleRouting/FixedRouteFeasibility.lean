@@ -71,52 +71,35 @@ theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
     (∀ (i j : Fin m) (q : ℝ), j < i → 0 ≤ q → q ≤ Q →
       prefixes q (Pi.single i q - Pi.single j q)) := by
   intro service travel earliest timeFeasible deadlines loadFeasible prefixes
-  have he0 (d : ℝ) : earliest d 0 = d := by simp [earliest]
-  have hstep (d : ℝ) (i : Fin (m + 1)) :
-      earliest d i.succ = max (e i.succ) (earliest d i.castSucc + service i + travel i) := by
-    simp only [earliest, Fin.induction_succ]
-  have hmono : Monotone earliest := by
-    intro a b hab k
+  have earliest_le (d : ℝ) (τ : Fin (m + 2) → ℝ) (h0 : d ≤ τ 0)
+      (hstep : ∀ i : Fin (m + 1),
+        max (e i.succ) (τ i.castSucc + service i + travel i) ≤ τ i.succ) : earliest d ≤ τ := by
+    intro k
     induction k using Fin.induction with
-    | zero => simpa only [he0] using hab
+    | zero => exact h0
     | succ i ih =>
-      rw [hstep, hstep]
-      exact max_le_max le_rfl (add_le_add_left (add_le_add_left ih _) _)
+      exact (max_le_max le_rfl (add_le_add_left (add_le_add_left ih _) _)).trans (hstep i)
+  have hmono : Monotone earliest := fun {a b} hab =>
+    earliest_le a (earliest b) hab fun _ => le_rfl
   have htime : timeFeasible ↔ deadlines := by
     constructor
     · rintro ⟨τ, hwin, hleg⟩
-      have hle (k : Fin (m + 2)) : earliest (e 0) k ≤ τ k := by
-        induction k using Fin.induction with
-        | zero => simpa only [he0] using (hwin 0).1
-        | succ i ih =>
-          rw [hstep]
-          exact max_le (hwin i.succ).1
-            ((add_le_add_left (add_le_add_left ih _) _).trans (hleg i))
+      have hle := earliest_le (e 0) τ (hwin 0).1 fun i => max_le (hwin i.succ).1 (hleg i)
       exact fun i => (hle i.succ).trans (hwin i.succ).2
     · intro h
-      refine ⟨earliest (e 0), ?_, ?_⟩
-      · intro k
-        refine Fin.cases ?_ (fun i => ?_) k
-        · simpa only [he0, Set.mem_Icc, le_refl, true_and] using hw 0
-        · exact ⟨by rw [hstep]; exact le_max_left _ _, h i⟩
-      · intro i
-        rw [hstep]
-        exact le_max_right _ _
+      refine ⟨earliest (e 0), ?_, fun i => le_max_right _ _⟩
+      exact Fin.cases ⟨le_rfl, hw 0⟩ fun i => ⟨le_max_left _ _, h i⟩
   have hload (initial : ℝ) (change : Fin m → ℝ) :
       loadFeasible initial change ↔ prefixes initial change := by
     constructor
     · rintro ⟨load, h0, hstep, hcap⟩ k
-      have hdiff (i : Fin m) : -load i.castSucc + load i.succ = change i := by
-        rw [hstep i, ← add_assoc, neg_add_cancel, zero_add]
-      have htrace : load k = initial + Fin.partialSum change k := by
-        simpa [h0, hdiff, vadd_eq_add] using (congrFun (Fin.partialSum_left_neg load) k).symm
-      rw [← htrace]
+      have htrace : initial + Fin.partialSum change k = load k := by
+        simpa [h0, hstep, vadd_eq_add] using congrFun (Fin.partialSum_left_neg load) k
+      rw [htrace]
       exact hcap k
     · intro h
-      refine ⟨fun k => initial + Fin.partialSum change k, by simp, ?_, h⟩
-      intro i
-      dsimp only
-      rw [Fin.partialSum_succ, add_assoc]
+      exact ⟨fun k => initial + Fin.partialSum change k, by simp,
+        fun i => by simp only [Fin.partialSum_succ, add_assoc], h⟩
   have hprec (i j : Fin m) (q : ℝ) (hji : j < i) (hq : 0 ≤ q) (hqQ : q ≤ Q) :
       prefixes q (Pi.single i q - Pi.single j q) := by
     have hji' : j.castSucc < i.castSucc := Fin.castSucc_lt_castSucc_iff.mpr hji
@@ -139,27 +122,12 @@ theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
   · intro h
     let remaining (k : Fin (m + 1)) := (∑ i, q i) + Fin.partialSum (fun i => -q i) k
     have hanti : Antitone remaining := by
-      have hstep' : ∀ i : Fin m, remaining i.succ ≤ remaining i.castSucc := by
-        intro i
-        dsimp [remaining]
-        rw [Fin.partialSum_succ]
-        linarith [hq i]
-      have hlt {i j : Fin (m + 1)} (hij : i < j) : remaining j ≤ remaining i :=
-        (Fin.liftFun_iff_succ (· ≥ ·)).mpr hstep' hij
-      intro i j hij
-      rcases lt_or_eq_of_le hij with hlt' | rfl
-      · exact hlt hlt'
-      · rfl
-    have hzero : remaining 0 = ∑ i, q i := by simp [remaining]
+      refine Fin.antitone_iff_succ_le.mpr fun i => ?_
+      simp [remaining, Fin.partialSum_succ, hq i]
+    have hfirst : remaining 0 ≤ Q := by simpa [remaining] using h
     have hlast : remaining (Fin.last m) = 0 := by
-      have htake : (List.ofFn (fun i => -q i)).take m = List.ofFn (fun i => -q i) :=
-        List.take_of_length_le (by simp)
-      simp [remaining, Fin.partialSum, htake, Fin.sum_ofFn, Finset.sum_neg_distrib]
+      simp [remaining, Fin.partialSum, List.take_of_length_le, Fin.sum_ofFn, Finset.sum_neg_distrib]
     intro k
-    have h1 := hanti (Fin.le_last k)
-    have h2 := hanti (Fin.zero_le k)
-    rw [hlast] at h1
-    rw [hzero] at h2
-    exact ⟨h1, h2.trans h⟩
+    exact ⟨hlast.ge.trans (hanti (Fin.le_last k)), (hanti (Fin.zero_le k)).trans hfirst⟩
 
 end Domains.OperationsResearch.VehicleRouting
