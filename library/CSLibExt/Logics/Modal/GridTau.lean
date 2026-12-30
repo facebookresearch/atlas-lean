@@ -86,9 +86,11 @@ def clauseATau : Formula GridLabel :=
 propositional letters $P_{ij}$, $A_{ij}$ and $E^k_{ij}$, with $i, j, k \in \{0, 1, 2\}$, and
 write $i^+ = (i + 1) \bmod 3$ and $j^+ = (j + 1) \bmod 3$. For letters $P, Q_1, \ldots, Q_m$
 with $m \ge 1$, the formula *$P$ is followed by $Q_1, \ldots, Q_m$* is
+
 $$
 P \to \Big(\bigwedge_{a=1}^{m} \Diamond Q_a \wedge \Box \bigvee_{a=1}^{m} Q_a\Big),
 $$
+
 whose conjunction and disjunction have exactly the $m$ listed members, grouped to the right. It
 holds at every world of a model exactly when every world where $P$ holds has, for each $a$, a
 successor where $Q_a$ holds, and every successor of such a world satisfies
