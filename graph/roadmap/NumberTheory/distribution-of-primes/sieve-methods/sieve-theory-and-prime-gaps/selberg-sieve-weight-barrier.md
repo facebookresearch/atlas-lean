@@ -45,7 +45,7 @@ Euler's constant and $\log$ is natural.
 
 ## Proof depends on
 
-- [Parity supports](liouville-parity-supports.md)
+- [Parity supports](liouville-sign-and-complementary-support-weights.md)
 - [Sifted sums at the square-root cutoff](liouville-sifted-sums.md)
 - [Prime number theorem](../../prime-number-theorem/prime-number-theorem/prime-number-theorem.md)
 - [Explicit Mertens third theorem](../../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)

@@ -35,10 +35,11 @@ with natural logarithms.
 
 ## Depends on
 
-- [The parity weights and the strict prime cutoff](liouville-parity-supports.md)
+- [Liouville sign and complementary support weights](liouville-sign-and-complementary-support-weights.md)
 
 ## Proof depends on
 
+- [Classification of sifted numbers strictly below the cubic cutoff](classification-of-sifted-numbers-strictly-below-the-cubic-cutoff.md)
 - [Prime number theorem](../../prime-number-theorem/prime-number-theorem/prime-number-theorem.md)
 - [Mertens' estimate for reciprocal primes](../../prime-number-theorem/mertens-theorems/dusart-reciprocal-prime-sum.md)
 

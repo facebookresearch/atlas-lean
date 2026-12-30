@@ -33,7 +33,7 @@ where $p$ ranges over primes.
 
 ## Depends on
 
-- [Selberg's parity sequences](liouville-parity-supports.md)
+- [Selberg's parity sequences](liouville-sign-and-complementary-support-weights.md)
 - [The dimension condition in the combinatorial sieve](brun-combinatorial-sieve-fundamental-lemma.md)
 
 ## Proof depends on
