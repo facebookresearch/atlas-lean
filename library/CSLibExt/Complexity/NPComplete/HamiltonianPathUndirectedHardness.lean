@@ -8,10 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPointsDefs
 public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirected.Internal.Paths
+import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -427,4 +430,108 @@ public theorem satDec_polyManyOneRed_hamiltonianPathUndirected :
   simp only [decide_eq_true_eq, hw, true_and]
   exact ⟨fun ⟨_, h⟩ => expand hw h, contract hs hb hw⟩
 
+/-! ### Prescribing the two leaves
+
+For VERTEX COVER we first use Cook–Levin to reach SAT. On the range of `reduceHam`,
+`convert` always produces a graph obtained by splitting vertices, so we can specify its
+leaves 0 and 1 as endpoints.
+-/
+
+open HamiltonianPathUndirected.Internal (leaf_ends)
+open HamiltonianPathBetweenTwoPoints (HamiltonianPathBetweenTwoPointsFeasible
+  HamiltonianPathBetweenTwoPointsInstance hamiltonianPathBetweenTwoPointsDec)
+
+private theorem split_ends {s t n : ℕ} {es : Edges} {p : List ℕ} (hd : p.Nodup)
+    (ha : p.IsChain (near (splitGraph s t n es).2)) (hm : ∀ v < 3 * n + 2, v ∈ p) :
+    (p.head? = some 0 ∧ p.getLast? = some 1) ∨ (p.head? = some 1 ∧ p.getLast? = some 0) := by
+  have h₀ := leaf_ends hd ha (hm 0 (by omega)) (fun _ h => leaf_zero h)
+  have h₁ := leaf_ends hd ha (hm 1 (by omega)) (fun _ h => leaf_one h)
+  rcases h₀ with h₀ | h₀
+  · exact .inl ⟨h₀, h₁.resolve_left (by simp [h₀])⟩
+  · exact .inr ⟨h₁.resolve_right (by simp [h₀]), h₀⟩
+
+-- Read the ends from the spanning list and reverse the walk if the list starts at 1.
+-- In the other direction the support forgets the endpoints.
+open SimpleGraph.Walk in
+private theorem split_between_iff (s t n : ℕ) (es : Edges) :
+    let g := splitGraph s t n es
+    HamiltonianPathUndirectedFeasible g ↔
+      HamiltonianPathBetweenTwoPointsFeasible (g.1, g.2, 0, 1) := by
+  intro g
+  constructor
+  · rintro ⟨p, hd, hl, hm, ha⟩
+    have hn : 1 < g.1 := Nat.succ_lt_succ (Nat.zero_lt_succ _)
+    have hp : p ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hc : p.IsChain (Graph g).Adj := List.isChain_iff_getElem.mpr ha
+    let w := ofSupport p hp hc
+    have hw : w.IsHamiltonian := by
+      rw [isHamiltonian_iff_isPath_and_forall_mem_support, isPath_def, support_ofSupport]
+      exact ⟨hd, hm⟩
+    have hc' : (p.map Fin.val).IsChain (near g.2) := by
+      rw [List.isChain_map]
+      exact hc.imp fun _ _ h => h.2
+    have he := split_ends (hd.map Fin.val_injective) hc' fun v hv =>
+      List.mem_map.mpr ⟨⟨v, hv⟩, hm _, rfl⟩
+    simp only [List.head?_map, List.getLast?_map, List.head?_eq_some_head hp,
+      List.getLast?_eq_some_getLast hp, Option.map_some, Option.some.injEq] at he
+    refine ⟨Nat.zero_lt_of_lt hn, hn, ?_⟩
+    rcases he with ⟨h₀, h₁⟩ | ⟨h₁, h₀⟩
+    · exact ⟨_, hw.copy (Fin.ext h₀) (Fin.ext h₁)⟩
+    · exact ⟨_, hw.reverse.copy (Fin.ext h₀) (Fin.ext h₁)⟩
+  · rintro ⟨hu, hv, w, hw⟩
+    refine ⟨w.support, hw.isPath.support_nodup, ?_, hw.mem_support, ?_⟩
+    · simpa using hw.length_support
+    · exact List.isChain_iff_getElem.mp w.isChain_adj_support
+
+-- In a pair the edge list is the entire tail. Frame it before appending the endpoints.
+private def pin (x : Word) : Word :=
+  delimit (firstFrame x) ++ (delimit (afterFrame x) ++ bitEncode ((0, 1) : ℕ × ℕ))
+
+private theorem pin_poly : IsPolyTime pin :=
+  polyPack polyFirstFrame (polyPack polyAfterFrame (polyConst _))
+
+private theorem pin_encode (g : HamiltonianPathUndirectedInstance) :
+    pin (bitEncode g) = bitEncode ((g.1, g.2, 0, 1) : HamiltonianPathBetweenTwoPointsInstance) := by
+  change pin (delimit (bitEncode g.1) ++ bitEncode g.2) = _
+  rw [pin, firstFrame_delimit, afterFrame_delimit]
+  rfl
+
+private theorem sat_to_between :
+    PolyManyOneRed Cslib.CookLevin.satDec hamiltonianPathBetweenTwoPointsDec := by
+  refine ⟨pin ∘ convert ∘ reduceHam, (isPolyTime_reduceHam.comp convert_poly).comp pin_poly,
+    fun x => ?_⟩
+  obtain ⟨s, t, n, es, hx, hs, ht, hd, hb⟩ := ham_range x
+  have hw := split_wf hs ht hd hb
+  have hw' : HamiltonianPathBetweenTwoPoints.WellFormed
+      ((splitGraph s t n es).1, (splitGraph s t n es).2, 0, 1) :=
+    ⟨hw, hw.1, Nat.succ_lt_succ (Nat.zero_lt_succ _)⟩
+  rw [satDec_eq_hamPathDec_reduceHam, Function.comp_apply, Function.comp_apply, hx,
+    convert_encode, pin_encode, Bool.eq_iff_iff, hamPathDec_encodeP,
+    hamiltonianPathBetweenTwoPointsDec, bitDecode_bitEncode]
+  simp only [decide_eq_true_eq, hw', true_and]
+  refine Iff.trans ?_ (split_between_iff s t n es)
+  exact ⟨fun ⟨_, h⟩ => expand hw h, contract hs hb hw⟩
+
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathUndirected
+
+namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPoints
+
+/- Historical credits from the wanted statement, not used as proof premises:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), [GT39] comment and §3.1.4, p. 60 (not read; unverified);
+R. M. Karp, *Reducibility among combinatorial problems*, in *Complexity of Computer Computations*
+(R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), pp. 85–103,
+doi:10.1007/978-1-4684-2001-2_9 (not read; unverified). -/
+
+/-- **VERTEX COVER reduces to HAMILTONIAN PATH BETWEEN TWO POINTS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT39] and Section 3.1.4; Karp
+(1972). -/
+public theorem vertexCoverDec_polyManyOneRed_hamiltonianPathBetweenTwoPoints :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec hamiltonianPathBetweenTwoPointsDec :=
+  (Cslib.Complexity.CookLevin.Hardness.satDec_npHard _
+    Cslib.Complexity.Karp.vertexCoverDec_mem_NP).trans HamiltonianPathUndirected.sat_to_between
+
+end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPoints

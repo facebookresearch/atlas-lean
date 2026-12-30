@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedHardness
+import CSLibExt.Computability.Complexity.Karp.CliqueCorrect
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathUndirected
 
@@ -48,3 +49,26 @@ example : hamiltonianPathUndirectedDec [] = false := by
   simp [hamiltonianPathUndirectedDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathUndirected
+
+namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPoints
+
+open Cslib.Complexity.Karp
+
+-- The same reduction accepts the empty cover of the empty graph, but rejects size one,
+-- an extra adjacency bit, and a missing header.
+example : ∃ f : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime f ∧
+    hamiltonianPathBetweenTwoPointsDec (f (encodeKG 0 0 [])) = true ∧
+    hamiltonianPathBetweenTwoPointsDec (f noKG) = false ∧
+    hamiltonianPathBetweenTwoPointsDec (f (encodeKG 0 0 [false])) = false ∧
+    hamiltonianPathBetweenTwoPointsDec (f []) = false := by
+  obtain ⟨f, hf, h⟩ := vertexCoverDec_polyManyOneRed_hamiltonianPathBetweenTwoPoints
+  refine ⟨f, hf, ?_⟩
+  simp only [← h, vertexCoverDec_noKG, true_and]
+  unfold vertexCoverDec
+  refine ⟨kgDec_encodeKG_eq_true.mpr ⟨rfl, ∅, rfl, ?_⟩, ?_, kgDec_of_decodeKG_eq_none rfl⟩
+  · intro v
+    exact Fin.elim0 v
+  · rw [Bool.eq_false_iff, ne_eq, kgDec_encodeKG_eq_true]
+    exact fun h => absurd h.1 (by decide)
+
+end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBetweenTwoPoints
