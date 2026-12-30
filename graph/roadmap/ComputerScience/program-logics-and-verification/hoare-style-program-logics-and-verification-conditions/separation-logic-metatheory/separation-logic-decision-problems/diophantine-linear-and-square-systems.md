@@ -18,15 +18,6 @@ Every solution to the product equation extends to a solution of these equations.
 
 Hilbert's tenth problem over $\mathbb N$ is undecidable: the halting set, encoded in $\mathbb N$, is computably enumerable but not decidable. The Davis–Putnam–Robinson–Matiyasevich theorem makes that set Diophantine, so substituting an input code for the parameter of its representing polynomial reduces halting to the existence of a natural-number root. The effective transformation above then reduces that root-existence problem to solvability of linear and squaring systems.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
 ## Sources
 
 - Andrew Reynolds, Radu Iosif and Cristina Serban, *Reasoning in the Bernays-Schönfinkel-Ramsey Fragment of Separation Logic*, VMCAI 2017, [published version](https://doi.org/10.1007/978-3-319-52234-0_25). See [arXiv:1610.04707v2](https://arxiv.org/pdf/1610.04707v2), §3.4, p. 13, the opening of the proof of Theorem 3.
