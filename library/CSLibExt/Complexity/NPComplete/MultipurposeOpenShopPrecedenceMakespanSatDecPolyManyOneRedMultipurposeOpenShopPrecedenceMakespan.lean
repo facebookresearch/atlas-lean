@@ -12,12 +12,10 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ZipXor
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.RangeTabulate
+import CSLibExt.Computability.Complexity.PolyTime.Combinators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -531,179 +529,18 @@ private theorem gadget_correct {m n k d : ℕ} {es : List (ℕ × ℕ)}
 
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open StreamScan FrameLoop Computability
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polySize polyEncode polyDecode)
 open Cslib.Complexity.Karp
-open Partition (reduceToSubsetSum)
-open Partition.MembershipMachine (isPolyTime_reduceToSubsetSum)
-open Cslib.Complexity.Karp.EmitSS (encodeNat_length_le)
 open Cslib.Complexity.DenseSAT.Converter (bitEncode_eq_flatMap)
+
+private abbrev Bits := List Bool
 
 private theorem polyCopies {α : Type} [BitstringEncoding α] (item : α) :
     IsPolyTime (fun x : Bits => bitEncode (List.replicate x.length item)) := by
-  let step (_ : Unit) (_ : Bool) := ((), delimit (bitEncode item))
-  have emits (x : Bits) :
-      scan step (fun _ => []) () x = bitEncode (List.replicate x.length item) := by
-    induction x with
-    | nil => rfl
-    | cons b x ih =>
-      rw [List.length_cons, List.replicate_succ, Cslib.Complexity.DenseSAT.Converter.bitEncode_cons]
-      exact congrArg (delimit (bitEncode item) ++ ·) ih
-  rw [← funext emits]
-  exact polyScan step (fun _ => []) ()
-
--- The target field of the SUBSET SUM instance is the sum of one unit per input bit.
-private theorem polyBinaryLength {f : Bits → Bits} (hf : IsPolyTime f) :
-    IsPolyTime (fun x => encodeNat (f x).length) := by
-  have units := hf.comp (polyCopies (1 : ℕ))
-  have total := (units.comp isPolyTime_reduceToSubsetSum).comp polyFirstFrame
-  convert total using 2 with x
-  simp [Function.comp_apply, reduceToSubsetSum, encodeSS]
-
-private theorem polyIdentity : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
-
-private def packed (c r o : Bits) := delimit c ++ (delimit r ++ o)
-
-private def collectStep (g : Bits → Bits) (s : Bits) : Bits :=
-  let c := firstFrame s
-  let r := firstFrame (afterFrame s)
-  let o := afterFrame (afterFrame s)
-  if r.isEmpty then s else
-    packed c r.tail (g (delimit c ++ encodeNat r.tail.length) ++ o)
-
-private theorem polyCollectStep {g : Bits → Bits} (hg : IsPolyTime g) :
-    IsPolyTime (collectStep g) := by
-  have hr := polyAfterFrame.comp polyFirstFrame
-  have ht := hr.comp polyTail
-  exact polyIte (hr.comp polyIsEmpty) polyIdentity
-    (polyPack polyFirstFrame (polyPack ht
-      (polyAppend ((polyPack polyFirstFrame (polyBinaryLength ht)).comp hg)
-        (polyAfterFrame.comp polyAfterFrame))))
-
-private def fixedBuffer (N : ℕ) (s : Bits) := (delimit s ++ List.replicate N false).take N
-
-private theorem fixedBuffer_size (N : ℕ) (s : Bits) : (fixedBuffer N s).length = N := by
-  simp [fixedBuffer]
-
-private theorem fixedBuffer_read {N : ℕ} {s : Bits} (h : 2 * s.length + 1 ≤ N) :
-    firstFrame (fixedBuffer N s) = s := by
-  have h' : (delimit s).length ≤ N := by rw [length_delimit]; exact h
-  rw [fixedBuffer, List.take_append, List.take_of_length_le h', firstFrame_delimit]
-
-private theorem polyFixedBuffer {b : Bits → ℕ} {f : Bits → Bits}
-    (hb : IsPolyTime (fun x => List.replicate (b x) false)) (hf : IsPolyTime f) :
-    IsPolyTime (fun x => fixedBuffer (b x) (f x)) := by
-  have zip (x : Bits) (n : ℕ) :
-      List.zipWith xor x (List.replicate n false) = x.take n := by
-    induction x generalizing n with
-    | nil => simp
-    | cons a x ih => cases n <;> simp [List.replicate_succ, ih]
-  simpa only [Function.comp_def, zip, fixedBuffer] using
-    (polyPair (polyPack hf hb) hb).comp ZipXor.isPolyTime_zipWith_xor
-
-private def collectBound (x : Bits) := 64 * (x.length + 1) ^ 3
-
-private def collectAdvance (g : Bits → Bits) (s : Bits) :=
-  fixedBuffer s.length (collectStep g (firstFrame s))
-
-private def collect (g : Bits → Bits) (x : Bits) : Bits :=
-  let init := fixedBuffer (collectBound x) (packed (firstFrame x) (afterFrame x) [])
-  let last := (collectAdvance g)^[3 * init.length + 1] init
-  afterFrame (afterFrame (firstFrame last))
-
-private theorem polyCollect {g : Bits → Bits} (hg : IsPolyTime g) : IsPolyTime (collect g) := by
-  have hlength : IsPolyTime (fun x : Bits => List.replicate x.length false) := by
-    simpa using polySize Polynomial.X
-  have ha : IsPolyTime (collectAdvance g) :=
-    polyFixedBuffer hlength (polyFirstFrame.comp (polyCollectStep hg))
-  have hb : IsPolyTime (fun x : Bits => List.replicate (collectBound x) false) := by
-    convert polySize (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) using 1
-    funext x
-    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    rfl
-  have hi : IsPolyTime (fun x =>
-      fixedBuffer (collectBound x) (packed (firstFrame x) (afterFrame x) [])) :=
-    polyFixedBuffer hb (polyPack polyFirstFrame (polyPack polyAfterFrame (polyConst [])))
-  have hl := ha.iterate 0 (by
-    intro x
-    simp only [length_bitEncode_bits, collectAdvance, fixedBuffer_size, Nat.add_zero, le_refl])
-  convert ((((hi.comp hl).comp polyFirstFrame).comp polyAfterFrame).comp polyAfterFrame) using 1
-  funext x
-  simp only [collect, Function.comp_apply, length_bitEncode_bits]
-
-private theorem collect_spec {g : Bits → Bits} {c r : Bits} {B : ℕ}
-    (hG : ∀ i < r.length, (g (delimit c ++ encodeNat i)).length ≤ B)
-    (hB : 2 * (2 * c.length + 2 * r.length + 2 + r.length * B) + 1 ≤
-      collectBound (delimit c ++ r)) :
-    collect g (delimit c ++ r) =
-      (List.range r.length).flatMap (fun i => g (delimit c ++ encodeNat i)) := by
-  let N := collectBound (delimit c ++ r)
-  let output (n : ℕ) := (List.range n).flatMap (fun i => g (delimit c ++ encodeNat i))
-  have fit (v o : Bits) (hr : v.length ≤ r.length)
-      (ho : o.length + v.length * B ≤ r.length * B) :
-      2 * (packed c v o).length + 1 ≤ N := by
-    simp only [packed, List.length_append, length_delimit]
-    omega
-  have key (v o : Bits) (k : ℕ) (hk : v.length ≤ k) (hr : v.length ≤ r.length)
-      (ho : o.length + v.length * B ≤ r.length * B) :
-      firstFrame ((collectAdvance g)^[k] (fixedBuffer N (packed c v o))) =
-        packed c [] (output v.length ++ o) := by
-    induction k generalizing v o with
-    | zero =>
-      cases v with
-      | nil => simpa [output] using (fixedBuffer_read (fit [] o hr ho))
-      | cons a v => simp at hk
-    | succ k ih =>
-      rw [Function.iterate_succ_apply, collectAdvance, fixedBuffer_size,
-        fixedBuffer_read (fit v o hr ho)]
-      cases v with
-      | nil =>
-        simpa [collectStep, packed, output] using ih [] o (by simp) (by simp) ho
-      | cons a v =>
-        simp only [collectStep, packed, firstFrame_delimit, afterFrame_delimit, List.isEmpty_cons,
-          Bool.false_eq_true, ↓reduceIte, List.tail_cons]
-        change firstFrame ((collectAdvance g)^[k]
-          (fixedBuffer N (packed c v (g (delimit c ++ encodeNat v.length) ++ o)))) = _
-        have hr' : v.length < r.length := by simp at hr; omega
-        rw [ih v _ (by simpa using hk) hr'.le (by
-          rw [List.length_append]
-          have h := hG v.length hr'
-          rw [List.length_cons, Nat.succ_mul] at ho
-          omega)]
-        simp [packed, output, List.range_succ, List.flatMap_append, List.append_assoc]
-  have hn : r.length ≤ 3 * N + 1 := by omega
-  unfold collect
-  simp only [firstFrame_delimit, afterFrame_delimit, fixedBuffer_size]
-  rw [key r [] _ hn le_rfl (by simp)]
-  simp [packed, output]
-
-private theorem enumBound (c r : Bits) :
-    2 * (2 * c.length + 2 * r.length + 2 + r.length * (8 * (r.length + 1) ^ 2)) + 1 ≤
-      collectBound (delimit c ++ r) := by
-  simp only [collectBound, List.length_append, length_delimit]
-  have h₀ : r.length ≤ 2 * c.length + 1 + r.length + 1 := by omega
-  have h₁ : 2 * c.length + 2 * r.length + 2 ≤ 2 * (2 * c.length + 1 + r.length + 1) := by omega
-  have h₂ : r.length * (8 * (r.length + 1) ^ 2) ≤
-      8 * (2 * c.length + 1 + r.length + 1) ^ 3 := by
-    calc
-      _ ≤ (2 * c.length + 1 + r.length + 1) * (8 * (2 * c.length + 1 + r.length + 1) ^ 2) := by
-        gcongr
-        omega
-      _ = _ := by ring
-  let L := 2 * c.length + 1 + r.length + 1
-  change _ ≤ 2 * L at h₁
-  change _ ≤ 8 * L ^ 3 at h₂
-  have hp : 1 ≤ L := by dsimp [L]; omega
-  have h₃ : L ≤ L ^ 3 := by
-    calc
-      L = L * 1 * 1 := by simp
-      _ ≤ L * L * L := by gcongr
-      _ = L ^ 3 := by ring
-  have h₄ : 1 ≤ L ^ 3 := hp.trans h₃
-  change 2 * (2 * c.length + 2 * r.length + 2 + r.length * (8 * (r.length + 1) ^ 2)) + 1 ≤
-    64 * L ^ 3
-  omega
+  refine PolyTime.of_eq (polyRange (f := fun _ _ => delimit (bitEncode item))
+    (PolyTime.const _) PolyTime.polyId PolyTime.polyId) ?_
+  intro x
+  simp only [bitEncode_eq_flatMap, List.flatMap_def, List.map_const', List.length_range,
+    List.map_replicate]
 
 private def rawArc (row column : Bits) : Bool :=
   let ctx := firstFrame row
@@ -740,7 +577,7 @@ private theorem polyRawArc : IsPolyTime (fun x => rawArc (firstFrame x) (afterFr
   let k := aft₂.comp polyFirstFrame
   let d := aft₂.comp polyAfterFrame
   let e := (ctx.comp polyAfterFrame).comp polyFirstFrame
-  let m := polyBinaryLength ((ctx.comp polyAfterFrame).comp polyAfterFrame)
+  let m := ((ctx.comp polyAfterFrame).comp polyAfterFrame).comp polyLength
   let p := polyFrameAt j es
   let ne := polyEncodeAdd n e
   let u := polyEncodeAdd ne m
@@ -767,40 +604,38 @@ private def emitArc (x : Bits) : Bits :=
 private theorem polyEmitArc : IsPolyTime emitArc :=
   polyIte polyRawArc
     ((polyPack (polyFirstFrame.comp polyAfterFrame) polyAfterFrame).comp polyDelimit)
-    (polyConst [])
+    (PolyTime.const [])
 
 private def clockOf (ctx : Bits) := afterFrame (afterFrame ctx)
 private def triple (x : Bits) := x ++ (x ++ x)
 
-private theorem polyTriple : IsPolyTime triple :=
-  polyAppend polyIdentity (polyAppend polyIdentity polyIdentity)
-
-private def emitRow (x : Bits) :=
-  collect emitArc (delimit x ++ triple (clockOf (firstFrame x)))
-
-private theorem polyEmitRow : IsPolyTime emitRow :=
-  (polyPack polyIdentity
-    (((polyFirstFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyTriple)).comp
-    (polyCollect polyEmitArc)
-
+private def emitPrecedence (ctx : Bits) (J : ℕ) :=
+  (List.range J).flatMap fun i => (List.range J).flatMap fun j =>
+    emitArc (delimit (delimit ctx ++ encodeNat i) ++ encodeNat j)
 
 private def emitShop (ctx : Bits) :=
   let clock := clockOf ctx
-  let ms := collect (delimit ∘ afterFrame) (delimit [] ++ clock)
-  let js := bitEncode (List.replicate (triple clock).length ([1] : List ℕ))
-  let ps := collect emitRow (delimit ctx ++ triple clock)
+  let J := (triple clock).length
+  let ms := bitEncode (List.range clock.length)
+  let js := bitEncode (List.replicate J ([1] : List ℕ))
   delimit (encodeNat clock.length) ++
-    (delimit (delimit ms) ++ (delimit js ++ (delimit ps ++ encodeNat 3)))
+    (delimit (delimit ms) ++ (delimit js ++ (delimit (emitPrecedence ctx J) ++ encodeNat 3)))
 
 private theorem polyEmitShop : IsPolyTime emitShop := by
-  have hclock := polyAfterFrame.comp polyAfterFrame
-  have htr := hclock.comp polyTriple
-  have hms := (polyPack (polyConst []) hclock).comp
-    (polyCollect (polyAfterFrame.comp polyDelimit))
+  have hclock : IsPolyTime clockOf := polyAfterFrame.comp polyAfterFrame
+  have htr := polyAppend hclock (polyAppend hclock hclock)
+  have hms : IsPolyTime (fun ctx => bitEncode (List.range (clockOf ctx).length)) := by
+    simp only [bitEncode_eq_flatMap, BinaryNatEncoding.bitEncode_nat]
+    exact polyRange (f := fun _ i => delimit (encodeNat i))
+      ((polyAfterFrame.comp polyLength).comp polyDelimit) PolyTime.polyId hclock
   have hjs := htr.comp (polyCopies ([1] : List ℕ))
-  have hps := (polyPack polyIdentity htr).comp (polyCollect polyEmitRow)
-  exact polyPack (polyBinaryLength hclock)
-    (polyPack (hms.comp polyDelimit) (polyPack hjs (polyPack hps (polyConst _))))
+  have hps : IsPolyTime (fun ctx => emitPrecedence ctx (triple (clockOf ctx)).length) := by
+    refine polyGrid htr htr (f := fun c i j =>
+      emitArc (delimit (delimit c ++ encodeNat i) ++ encodeNat j)) ?_
+    intro c i j hc hi hj
+    exact (polyPack (polyPack hc (hi.comp polyLength)) (hj.comp polyLength)).comp polyEmitArc
+  exact polyPack (hclock.comp polyLength)
+    (polyPack (hms.comp polyDelimit) (polyPack hjs (polyPack hps (PolyTime.const _))))
 
 private def context (x : Bits) (n k d : ℕ) (es : List (ℕ × ℕ)) :=
   delimit (bitEncode (n, es, k, d)) ++ (delimit (encodeNat es.length) ++ x)
@@ -851,26 +686,6 @@ private theorem emitArc_spec {x : Bits} {n k d : ℕ} {es : List (ℕ × ℕ)} {
   simp only [emitArc, flag, firstFrame_delimit, afterFrame_delimit, decide_eq_true_eq]
   rfl
 
-private theorem emitArc_length (ctx : Bits) (i j N : ℕ) (hi : i < N) (hj : j < N) :
-    (emitArc (delimit (delimit ctx ++ encodeNat i) ++ encodeNat j)).length ≤ 8 * (N + 1) := by
-  unfold emitArc
-  split
-  · simp only [firstFrame_delimit, afterFrame_delimit, length_delimit, List.length_append]
-    have := encodeNat_length_le i
-    have := encodeNat_length_le j
-    omega
-  · simp
-
-private theorem emitRow_spec (ctx r : Bits) (hclock : r = triple (clockOf ctx)) (i : ℕ)
-    (hi : i < r.length) :
-    emitRow (delimit ctx ++ encodeNat i) = (List.range r.length).flatMap
-      (fun j => emitArc (delimit (delimit ctx ++ encodeNat i) ++ encodeNat j)) := by
-  unfold emitRow
-  rw [firstFrame_delimit, ← hclock]
-  apply collect_spec (B := 8 * (r.length + 1) ^ 2) _ (enumBound _ _)
-  intro j hj
-  exact (emitArc_length ctx i j r.length hi hj).trans (by nlinarith)
-
 open scoped Classical in
 private theorem flatMap_emitArc {x : Bits} {n k d : ℕ} {es : List (ℕ × ℕ)}
     (hm : n + es.length < x.length) (hk : k ≤ n) (hd : d ≤ es.length) (i : ℕ) (l : List ℕ) :
@@ -886,71 +701,25 @@ private theorem flatMap_emitArc {x : Bits} {n k d : ℕ} {es : List (ℕ × ℕ)
     · simp only [h, decide_true, ite_true, List.flatMap_cons]
     · simp only [h, decide_false, Bool.false_eq_true, ite_false, List.nil_append]
 
-private theorem emitRow_length (ctx r : Bits) (hclock : r = triple (clockOf ctx))
-    (i : ℕ) (hi : i < r.length) :
-    (emitRow (delimit ctx ++ encodeNat i)).length ≤ 8 * (r.length + 1) ^ 2 := by
-  rw [emitRow_spec ctx r hclock i hi]
-  have hlen (l : List ℕ) (h : ∀ j ∈ l, j < r.length) :
-      (l.flatMap (fun j => emitArc (delimit (delimit ctx ++ encodeNat i) ++ encodeNat j))).length ≤
-        l.length * (8 * (r.length + 1)) := by
-    induction l with
-    | nil => simp
-    | cons j l ih =>
-      simp only [List.flatMap_cons, List.length_append, List.length_cons]
-      rw [Nat.succ_mul]
-      have hj := emitArc_length ctx i j r.length hi (h j (List.mem_cons_self ..))
-      have hl := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
-      omega
-  have h := hlen (List.range r.length) (fun j hj => List.mem_range.mp hj)
-  rw [List.length_range] at h
-  exact h.trans (by nlinarith)
-
-private theorem emitMachine_spec (x : Bits) :
-    collect (delimit ∘ afterFrame) (delimit [] ++ x) = bitEncode (List.range x.length) := by
-  have bound : ∀ i < x.length, ((delimit ∘ afterFrame) (delimit [] ++ encodeNat i)).length ≤
-      8 * (x.length + 1) ^ 2 := by
-    intro i hi
-    simp only [Function.comp_apply, afterFrame_delimit, length_delimit]
-    have := encodeNat_length_le i
-    nlinarith
-  rw [collect_spec bound (enumBound _ _)]
-  simp [bitEncode_eq_flatMap]
-
 private theorem emitPrecedence_spec {x : Bits} {n k d : ℕ} {es : List (ℕ × ℕ)}
     (hm : n + es.length < x.length) (hk : k ≤ n) (hd : d ≤ es.length) :
-    collect emitRow (delimit (context x n k d es) ++ triple x) =
-      bitEncode (arcs x.length n k d es) := by
-  let ctx := context x n k d es
-  let r := triple x
-  have hc : r = triple (clockOf ctx) := by simp [clockOf, ctx, context, r]
-  have hr : r.length = 3 * x.length := by simp [r, triple]; omega
-  change collect emitRow (delimit ctx ++ r) = _
-  rw [collect_spec (emitRow_length ctx r hc) (enumBound _ _)]
-  simp only [bitEncode_eq_flatMap, arcs, List.flatMap_assoc, ← hr]
+    emitPrecedence (context x n k d es) (3 * x.length) = bitEncode (arcs x.length n k d es) := by
+  simp only [emitPrecedence, bitEncode_eq_flatMap, arcs, List.flatMap_assoc]
   apply List.flatMap_congr
-  intro i hi
-  rw [emitRow_spec ctx r hc i (List.mem_range.mp hi), List.flatMap_map]
-  exact flatMap_emitArc hm hk hd i (List.range r.length)
+  intro i _
+  rw [List.flatMap_map]
+  exact flatMap_emitArc hm hk hd i (List.range (3 * x.length))
 
 private theorem emitShop_spec {x : Bits} {n k d : ℕ} {es : List (ℕ × ℕ)}
     (hm : n + es.length < x.length) (hk : k ≤ n) (hd : d ≤ es.length) :
     emitShop (context x n k d es) =
       bitEncode (shop x.length (3 * x.length) (arcs x.length n k d es)) := by
-  let ctx := context x n k d es
-  have hx : clockOf ctx = x := by simp [clockOf, ctx, context]
+  have hx : clockOf (context x n k d es) = x := by simp [clockOf, context]
   have hr : (triple x).length = 3 * x.length := by simp [triple]; omega
-  change emitShop ctx = _
-  simp only [emitShop, hx]
-  change delimit (encodeNat x.length) ++ (delimit (delimit (collect (delimit ∘ afterFrame)
-    (delimit [] ++ x))) ++
-      (delimit (bitEncode (List.replicate (triple x).length ([1] : List ℕ))) ++
-      (delimit (collect emitRow (delimit ctx ++ triple x)) ++ encodeNat 3))) = _
-  rw [emitMachine_spec, emitPrecedence_spec hm hk hd, hr]
   have hs : bitEncode [List.range x.length] = delimit (bitEncode (List.range x.length)) := by
-    rw [bitEncode_eq_flatMap, List.flatMap_cons, List.flatMap_nil, List.append_nil]
-  have pairEncoding {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β) :
-      bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
-  simp only [shop, pairEncoding, BinaryNatEncoding.bitEncode_nat, hs]
+    rw [bitEncode_eq_flatMap, List.flatMap_singleton]
+  simp only [emitShop, hx, hr, emitPrecedence_spec hm hk hd, shop, PolyTime.bitEncode_pair,
+    BinaryNatEncoding.bitEncode_nat, hs]
 
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction (isPolyTime_cliqueToDensest)
@@ -958,14 +727,14 @@ open Cslib.Complexity.DensestKSubgraph.Internal (markedEdges)
 
 private def graphContext (source graph : Bits) : Bits :=
   let tally := marks [false] (firstFrame (afterFrame graph))
-  packed graph (encodeNat tally.length) (false :: (source ++ tally))
+  delimit graph ++ (delimit (encodeNat tally.length) ++ (false :: (source ++ tally)))
 
 private theorem polyFromCliqueContext :
     IsPolyTime (fun x => graphContext x (cliqueToDensest x)) := by
   have edges := (isPolyTime_cliqueToDensest.comp polyAfterFrame).comp polyFirstFrame
   have tally := edges.comp (polyBlocks [] (fun _ => []) (fun _ => [false]))
-  exact polyPack isPolyTime_cliqueToDensest (polyPack (polyBinaryLength tally)
-    (polyAppend (polyConst [false]) (polyAppend polyIdentity tally)))
+  exact polyPack isPolyTime_cliqueToDensest (polyPack (tally.comp polyLength)
+    (polyAppend (PolyTime.const [false]) (polyAppend PolyTime.polyId tally)))
 
 private def checkedShop (ctx : Bits) : Bits :=
   let graph := firstFrame ctx
@@ -979,8 +748,8 @@ private theorem polyCheckedShop : IsPolyTime checkedShop := by
   have limits := (polyFirstFrame.comp polyAfterFrame).comp polyAfterFrame
   have vertices := polyNatLt (polyFirstFrame.comp polyFirstFrame) (limits.comp polyFirstFrame)
   have edges := polyNatLt (polyAfterFrame.comp polyFirstFrame) (limits.comp polyAfterFrame)
-  exact polyIte (polyFirstFrame.comp polyIsEmpty) (polyConst [])
-    (polyIte (IsPolyTime.combine Bool.or vertices edges) (polyConst []) polyEmitShop)
+  exact polyIte (polyFirstFrame.comp polyIsEmpty) (PolyTime.const [])
+    (polyIte (IsPolyTime.combine Bool.or vertices edges) (PolyTime.const []) polyEmitShop)
 
 private theorem checkedShop_context (x : Bits) (n k d : ℕ) (es : List (ℕ × ℕ)) :
     checkedShop (context x n k d es) =
@@ -1005,11 +774,11 @@ private theorem graphContext_encoded (x : Bits) (n k d : ℕ) (es : List (ℕ ×
     change firstFrame (afterFrame (delimit (encodeNat n) ++
       (delimit (bitEncode es) ++ (delimit (encodeNat k) ++ encodeNat d)))) = _
     simp
-  simp [graphContext, packed, hfield, hmarks, context]
+  simp [graphContext, hfield, hmarks, context]
 
 private theorem fromClique_bad {x : Bits} (h : cliqueToDensest x = []) :
     checkedShop (graphContext x (cliqueToDensest x)) = [] := by
-  simp [checkedShop, graphContext, packed, h]
+  simp [checkedShop, graphContext, h]
 
 private theorem accept_empty : multipurposeOpenShopPrecedenceMakespanDec [] = false := rfl
 
