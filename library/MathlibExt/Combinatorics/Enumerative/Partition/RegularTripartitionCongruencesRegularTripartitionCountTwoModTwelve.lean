@@ -10,14 +10,13 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruences
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Topology.Instances.ZMod
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesTwo
 
 /-!
@@ -37,137 +36,33 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private def Evaluates (F : ℂ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : UpperHalfPlane, HasSum
-    (fun n : ℕ ↦ coeff n F * Function.Periodic.qParam 1 (τ : ℂ) ^ n)
-    (f (Function.Periodic.qParam 1 (τ : ℂ)))
-
-private theorem Evaluates.mul {F G : ℂ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Evaluates F f) (hg : Evaluates G g) :
-    Evaluates (F * G) (fun q ↦ f q * g q) :=
-  ModularCurve.hasSum_qParam_mul 1 one_pos F G _ _ hf hg
-
-private theorem Evaluates.pow {F : ℂ⟦X⟧} {f : ℂ → ℂ}
-    (hf : Evaluates F f) (n : ℕ) : Evaluates (F ^ n) (fun q ↦ f q ^ n) := by
-  induction n with
-  | zero =>
-    intro τ
-    simpa +contextual [coeff_one, ite_mul] using (hasSum_ite_eq (0 : ℕ) (1 : ℂ))
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-private theorem Evaluates.sub {F G : ℂ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Evaluates F f) (hg : Evaluates G g) :
-    Evaluates (F - G) (fun q ↦ f q - g q) := by
-  intro τ
-  simpa [sub_mul] using (hf τ).sub (hg τ)
-
-private theorem evaluates_C (c : ℂ) : Evaluates (C c) (fun _ ↦ c) := by
-  intro τ
-  simpa +contextual [coeff_C, ite_mul] using hasSum_ite_eq (0 : ℕ) c
-
-private theorem evaluates_X : Evaluates (X : ℂ⟦X⟧) id := by
-  intro τ
-  simpa +contextual [coeff_X, ite_mul] using
-    hasSum_ite_eq (1 : ℕ) (Function.Periodic.qParam 1 (τ : ℂ))
-
-/-- If `‖q‖ < 1` and `k ≠ 0`, then `‖q ^ k‖ < 1`. -/
-private theorem norm_pow_lt_one_of_ne_zero {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) :
-    ‖q ^ k‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) hq hk
-
-private theorem evaluates_euler (k : ℕ) (hk : k ≠ 0) :
-    Evaluates (map (Int.castRingHom ℂ) (qEulerProduct k))
-      (fun q ↦ eulerFunction (q ^ k)) := by
-  rw [qEulerProduct_eq_expand k hk]
-  intro τ
-  let q := Function.Periodic.qParam 1 (τ : ℂ)
-  have hq : ‖q ^ k‖ < 1 :=
-    norm_pow_lt_one_of_ne_zero (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hq).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_map, coeff_expand_mul, pow_mul,
-      Int.coe_castRingHom]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-private theorem eq_of_evaluates {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Evaluates (map (Int.castRingHom ℂ) F) f)
-    (hg : Evaluates (map (Int.castRingHom ℂ) G) g)
-    (hfg : ∀ q : ℂ, ‖q‖ < 1 → f q = g q) : F = G := by
-  have hz : UpperHalfPlane.cuspFunction 1 (0 : UpperHalfPlane → ℂ) = 0 := by
-    simp [UpperHalfPlane.cuspFunction, Function.Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (UpperHalfPlane.cuspFunction 1
-      (0 : UpperHalfPlane → ℂ)) 0 := hz ▸ analyticAt_const
-  ext n
-  have h := UpperHalfPlane.qExpansion_coeff_unique
-    (ContinuousMap.const UpperHalfPlane (0 : ℂ)) one_pos han
-    (c := fun m ↦ ((coeff m F : ℤ) : ℂ) - ((coeff m G : ℤ) : ℂ)) (fun τ ↦ by
-      have he := hfg _ (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-      simpa [coeff_map, Int.coe_castRingHom, smul_eq_mul, sub_mul, he] using
-        (hf τ).sub (hg τ)) n
-  simpa [UpperHalfPlane.qExpansion_zero, sub_eq_zero] using h
-
-private theorem euler_nonzero {q : ℂ} (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod hq]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have hp : q ^ (n + 1) = 1 := by linear_combination -he
-    have ht := norm_pow_lt_one_of_ne_zero hq (Nat.succ_ne_zero n)
-    rw [hp, norm_one] at ht
-    exact lt_irrefl _ ht
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
-
+open one_div_f1_pow_four_eight_twelve_two_dissection QPochhammer in
 private theorem product_dissection_cleared :
     (qEulerProduct 1 * qEulerProduct 2 + X * (qEulerProduct 9 * qEulerProduct 18)) *
         (qEulerProduct 3 * qEulerProduct 18 ^ 2 * qEulerProduct 6 * qEulerProduct 9 ^ 2) =
       qEulerProduct 6 ^ 2 * qEulerProduct 9 ^ 6 -
         2 * X ^ 2 * (qEulerProduct 3 ^ 2 * qEulerProduct 18 ^ 6) := by
-  let φ := map (Int.castRingHom ℂ)
-  have h1 := evaluates_euler 1 (by decide)
-  have h2 := evaluates_euler 2 (by decide)
-  have h3 := evaluates_euler 3 (by decide)
-  have h6 := evaluates_euler 6 (by decide)
-  have h9 := evaluates_euler 9 (by decide)
-  have h18 := evaluates_euler 18 (by decide)
-  have hadd : Evaluates (φ (qEulerProduct 1 * qEulerProduct 2 +
-      X * (qEulerProduct 9 * qEulerProduct 18)))
-      (fun q ↦ eulerFunction q * eulerFunction (q ^ 2) +
-        q * (eulerFunction (q ^ 9) * eulerFunction (q ^ 18))) := by
-    intro τ
-    simpa [φ, pow_one, add_mul] using
-      ((h1.mul h2) τ).add ((evaluates_X.mul (h9.mul h18)) τ)
-  have hd := ((h3.mul (h18.pow 2)).mul h6).mul (h9.pow 2)
-  have ha := (h6.pow 2).mul (h9.pow 6)
-  have hb := ((evaluates_C 2).mul (evaluates_X.pow 2)).mul
-    ((h3.pow 2).mul (h18.pow 6))
-  apply eq_of_evaluates (by simpa [φ] using hadd.mul hd)
-    (by simpa [φ, map_ofNat] using ha.sub hb)
-  intro q hq
+  have h1 := represents_euler 1 one_ne_zero
+  have h2 := represents_euler 2 two_ne_zero
+  have h3 := represents_euler 3 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h9 := represents_euler 9 (by decide)
+  have h18 := represents_euler 18 (by decide)
+  have two : Represents 2 (fun _ ↦ 2) := by simpa using represents_const 2
+  have hl := ((h1.mul h2).add (represents_X.mul (h9.mul h18))).mul
+    (((h3.mul (h18.pow 2)).mul h6).mul (h9.pow 2))
+  have hb := (two.mul (represents_X.pow 2)).mul ((h3.pow 2).mul (h18.pow 6))
+  refine eq_sub_of_add_eq ((hl.add hb).eq_of_eval ((h6.pow 2).mul (h9.pow 6)) fun q _ hq ↦ ?_)
+  have small (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hq hk
+  have hp (k : ℕ) (hk : k ≠ 0) := qPochhammerInfRaw_eq_eulerFunction (small k hk)
+  have hn (k : ℕ) (hk : k ≠ 0) := euler_ne (small k hk)
   have h := qPochhammer_three_dissection_product_one_two q hq
-  have hp (k : ℕ) (hk : k ≠ 0) :
-      QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) := by
-    rw [QPochhammer.qPochhammerInfRaw_eq_tprod,
-      eulerFunction_eq_tprod (norm_pow_lt_one_of_ne_zero hq hk)]
-    congr 1
-    funext m
-    rw [← pow_succ']
-  have hn (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 :=
-    euler_nonzero (norm_pow_lt_one_of_ne_zero hq hk)
-  have hp1 : QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
-    simpa only [pow_one] using hp 1 (by decide)
-  rw [hp1, hp 2 (by decide), hp 3 (by decide),
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, hp 2 (by decide), hp 3 (by decide),
     hp 6 (by decide), hp 9 (by decide), hp 18 (by decide)] at h
   field_simp [hn 3 (by decide), hn 6 (by decide), hn 9 (by decide), hn 18 (by decide)] at h
+  simp only [id_eq, pow_one]
   linear_combination h
 
 private theorem product_dissection : ∃ A B : ℤ⟦X⟧,
