@@ -18,18 +18,9 @@ Then:
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that for every subset $E \subseteq X$, there exists a Borel set $B \in \mathcal B_X$ with $E \subseteq B$ and $p(B) = p^*(E)$ (Bertsekas and Shreve, 1978, Section 7.6.2, Equation (87), p. 166).
-- Prove that for an increasing sequence $E_1 \subseteq E_2 \subseteq \cdots$ with Borel covers $B_n \supseteq E_n$ satisfying $p(B_n) = p^*(E_n)$, the increasing sets $C_n = \bigcap_{k=n}^{\infty} B_k$ satisfy $E_n \subseteq C_n$ for every $n$ (Ash, 1972, Lemma 1.3.3(d)).
-- Prove that for the sets $C_n = \bigcap_{k=n}^{\infty} B_k$ above, $p(C_n) = p^*(E_n)$ for every $n$ (Ash, 1972, Lemma 1.3.3(d)).
-- Prove that for the increasing Borel sets $C_n$ above, $p\bigl(\bigcup_{n=1}^{\infty} C_n\bigr) = \lim_{n \to \infty} p^*(E_n)$ (Ash, 1972, Lemma 1.3.3(d)).
-- Prove that $p^*$ is finitely subadditive on subsets of $X$ (Ash, 1972, Section 1.3, p. 18).
-- Prove that $\{E \subseteq X : p^*(E) + p^*(X \setminus E) = 1\}$ is a σ-algebra on $X$ (Ash, 1972, Theorem 1.3.5, p. 18).
-- Prove that $p^*$ restricted to $\{E \subseteq X : p^*(E) + p^*(X \setminus E) = 1\}$ is countably additive (Ash, 1972, Theorem 1.3.5, p. 18).
-- Prove that every set $E \subseteq X$ with $p^*(E) + p^*(X \setminus E) = 1$ differs from a Borel set by a subset of a $p$-null Borel set (Ash, 1972, Theorem 1.3.5, p. 18).
+- [Monotonicity of a measure](../measures-and-countable-additivity/measures/measure-mono.md)
+- [Countable subadditivity of a measure](../measures-and-countable-additivity/measures/measure-i-union-le.md)
+- [Continuity from below for increasing families of sets](../measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md), for item 1.
 
 ## Sources
 
