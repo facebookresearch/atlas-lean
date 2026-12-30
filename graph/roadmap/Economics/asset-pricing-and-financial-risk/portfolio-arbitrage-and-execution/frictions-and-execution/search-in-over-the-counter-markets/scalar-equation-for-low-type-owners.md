@@ -1,6 +1,6 @@
 # Scalar equation for the mass of low-type owners
 
-Fix $0<s<1$ and $\lambda,\rho,\lambda_u,\lambda_d>0$ in the [investor-type mass dynamics](investor-type-mass-dynamics.md). For real $w,z$ put
+Fix $0<s<1$ and $\lambda,\rho,\lambda_u,\lambda_d>0$ in the [investor-type mass dynamics](investor-type-masses.md). For real $w,z$ put
 
 $$
 \begin{aligned}
@@ -27,7 +27,7 @@ Derivatives at zero are from the right. Every solution has this form with $w=\mu
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
 - [Exponential convergence of the low-type investor mass](low-type-investor-mass.md)
 
 ## Proof depends on

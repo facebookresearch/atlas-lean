@@ -9,7 +9,7 @@ $$\begin{aligned}
 (r + \lambda_u + \rho)\, V_{lo} &= 1 - \delta + \lambda_u V_{ho} + \rho\,(V_{ln} + B),
 \end{aligned}$$
 
-where $A = z V_h + (1 - z) M$ and $B = z V_l + (1 - z) M$ with $V_h = V_{ho} - V_{hn}$ and $V_l = V_{lo} - V_{ln}$. These are the stationary value equations of an investor in the [over-the-counter market](investor-type-mass-dynamics.md) who cannot meet other investors, meets marketmakers at intensity $\rho$, buys at the ask $A$ when of type $hn$ and sells at the bid $B$ when of type $lo$. Then
+where $A = z V_h + (1 - z) M$ and $B = z V_l + (1 - z) M$ with $V_h = V_{ho} - V_{hn}$ and $V_l = V_{lo} - V_{ln}$. These are the stationary value equations of an investor in the [over-the-counter market](investor-type-masses.md) who cannot meet other investors, meets marketmakers at intensity $\rho$, buys at the ask $A$ when of type $hn$ and sells at the bid $B$ when of type $lo$. Then
 
 $$V_h - V_l = \frac{\delta}{r + \lambda_u + \lambda_d + \rho(1 - z)}, \qquad A - B = \frac{z\delta}{r + \lambda_u + \lambda_d + \rho(1 - z)} .$$
 
@@ -17,7 +17,7 @@ In particular, for $0 < z < 1$ the spread $A - B$ is strictly decreasing in $\rh
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
 
 ## Proof depends on
 

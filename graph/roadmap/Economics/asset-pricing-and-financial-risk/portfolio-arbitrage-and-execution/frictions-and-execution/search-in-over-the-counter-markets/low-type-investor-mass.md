@@ -1,6 +1,6 @@
 # Exponential convergence of the low-type investor mass
 
-Let $\mu$ solve the [investor-type mass dynamics](investor-type-mass-dynamics.md) with switching rates $\lambda_u,\lambda_d>0$. Allow any meeting rates $\lambda,\rho\ge 0$ and supply $s\in[0,1]$. Write $w=\mu_{lo}+\mu_{ln}$ for the total mass of low-type investors, $k=\lambda_u+\lambda_d$ and $w_*=\lambda_d/k$.
+Let $\mu$ solve the [investor-type mass dynamics](investor-type-masses.md) with switching rates $\lambda_u,\lambda_d>0$. Allow any meeting rates $\lambda,\rho\ge 0$ and supply $s\in[0,1]$. Write $w=\mu_{lo}+\mu_{ln}$ for the total mass of low-type investors, $k=\lambda_u+\lambda_d$ and $w_*=\lambda_d/k$.
 
 For every $t\ge 0$, taking the derivative from the right at zero,
 
@@ -13,7 +13,7 @@ Thus $w(t)$ converges to $w_*$ uniformly over all such solutions with the same s
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
 
 ## Proof depends on
 

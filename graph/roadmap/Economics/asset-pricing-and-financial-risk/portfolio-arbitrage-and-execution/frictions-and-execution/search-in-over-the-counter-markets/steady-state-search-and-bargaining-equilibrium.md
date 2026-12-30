@@ -1,12 +1,12 @@
 # Existence and uniqueness of the steady-state search-and-bargaining equilibrium when high-type investors outnumber the supply
 
-Consider the [investor-type mass dynamics](investor-type-mass-dynamics.md) with
+Consider the [investor-type mass dynamics](investor-type-masses.md) with
 
 $$\lambda > 0, \quad \rho > 0, \quad \lambda_u > 0, \quad \lambda_d > 0, \quad 0 < s < y, \qquad\text{where } y = \frac{\lambda_u}{\lambda_u + \lambda_d},$$
 
 and let $r > 0$ be the discount rate, $\delta > 0$ the holding cost of a low-type owner, $q \in [0, 1]$ the bargaining power of a selling investor against a buying investor, $z \in [0, 1]$ that of a marketmaker against an investor, and $\tilde q \in [0, 1]$ a fixed constant. Call real numbers $\mu_{ho}, \mu_{hn}, \mu_{lo}, \mu_{ln}, V_{ho}, V_{hn}, V_{lo}, V_{ln}, P, A, B, M$ a *steady-state equilibrium* if
 
-1. $(\mu_{ho}, \mu_{hn}, \mu_{lo}, \mu_{ln}) \in [0, 1]^4$ is a steady state of the mass dynamics;
+1. $(\mu_{ho}, \mu_{hn}, \mu_{lo}, \mu_{ln}) \in [0, 1]^4$ is a [steady state](steady-state-investor-type-masses.md) of the mass dynamics;
 2. the values satisfy the stationary value equations
 
     $$\begin{aligned}
@@ -31,7 +31,7 @@ The source's claims beyond the statement above. The source's definition of an eq
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 - [Steady state of the investor-type masses when high-type investors outnumber the asset supply](steady-state-of-investor-type-masses.md)
 
 ## Proof depends on

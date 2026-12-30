@@ -8,7 +8,8 @@ Over-the-counter trades happen bilaterally, after search. Duffie, Gârleanu and 
 
 ## Statements
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 - [Steady state of the investor-type masses when high-type investors outnumber the asset supply](steady-state-of-investor-type-masses.md)
 - [Steady-state reservation values and prices in the over-the-counter market](steady-state-reservation-values-and-prices.md)
 - [Fast search leads to Walrasian prices when high-type investors outnumber the supply](fast-search-leads-to-walrasian-prices.md)

@@ -1,10 +1,11 @@
 # Convergence of the investor-type masses to the steady state
 
-In the [investor-type mass dynamics](investor-type-mass-dynamics.md) with $\lambda, \rho, \lambda_u, \lambda_d > 0$ and $0 < s < 1$, from every initial condition $\mu(0) \in [0, 1]^4$ satisfying the two conservation constraints, the system has a unique solution, and $\mu(t)$ converges as $t \to \infty$ to the unique steady state.
+In the [investor-type mass dynamics](investor-type-masses.md) with $\lambda, \rho, \lambda_u, \lambda_d > 0$ and $0 < s < 1$, from every initial condition $\mu(0) \in [0, 1]^4$ satisfying the two conservation constraints, the system has a unique solution, and $\mu(t)$ converges as $t \to \infty$ to the unique [steady state](steady-state-investor-type-masses.md).
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Investor-type masses in an over-the-counter market with search](investor-type-masses.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 
 ## Proof depends on
 

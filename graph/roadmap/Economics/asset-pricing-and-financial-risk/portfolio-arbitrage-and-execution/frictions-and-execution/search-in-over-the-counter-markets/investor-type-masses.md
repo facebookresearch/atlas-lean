@@ -6,7 +6,7 @@ The *type masses* are functions $\mu_\sigma : [0, \infty) \to [0, 1]$, $\sigma \
 
 $$\mu_{ho}(t) + \mu_{hn}(t) + \mu_{lo}(t) + \mu_{ln}(t) = 1, \qquad \mu_{ho}(t) + \mu_{lo}(t) = s,$$
 
-and, with $\mu_m(t) = \min\{\mu_{lo}(t), \mu_{hn}(t)\}$, are differentiable with
+and, with $\mu_m(t) = \min\{\mu_{lo}(t), \mu_{hn}(t)\}$, are differentiable on $[0, \infty)$, from the right at $t = 0$, with
 
 $$\begin{aligned}
 \dot\mu_{lo}(t) &= -2\lambda \mu_{hn}(t)\mu_{lo}(t) - \rho\mu_m(t) - \lambda_u \mu_{lo}(t) + \lambda_d \mu_{ho}(t),\\
@@ -15,16 +15,8 @@ $$\begin{aligned}
 \dot\mu_{ln}(t) &= 2\lambda \mu_{hn}(t)\mu_{lo}(t) + \rho\mu_m(t) - \lambda_u \mu_{ln}(t) + \lambda_d \mu_{hn}(t).
 \end{aligned}$$
 
-A *steady state* is a constant solution.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-This page gives a definition; there is no proof.
+Only times $t \ge 0$ matter: for functions given on all of $\mathbb R$, nothing is asked at negative times.
 
 ## Sources
 
-- D. Duffie, N. Gârleanu and L. H. Pedersen, "Over-the-counter markets", *Econometrica* 73(6):1815–1847, 2005, <https://doi.org/10.1111/j.1468-0262.2005.00639.x>: Section 1, equations (1)–(6) and the definition of $\mu_m$ after (3); the steady state is the constant solution named in Proposition 1.
+- D. Duffie, N. Gârleanu and L. H. Pedersen, "Over-the-counter markets", *Econometrica* 73(6):1815–1847, 2005, <https://doi.org/10.1111/j.1468-0262.2005.00639.x>: Section 1, equations (1)–(6) and the definition of $\mu_m$ after (3).

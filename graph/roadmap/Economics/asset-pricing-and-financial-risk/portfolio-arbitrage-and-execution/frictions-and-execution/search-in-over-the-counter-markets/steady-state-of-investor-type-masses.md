@@ -1,10 +1,10 @@
 # Steady state of the investor-type masses when high-type investors outnumber the asset supply
 
-Consider the [investor-type mass dynamics](investor-type-mass-dynamics.md) with parameters satisfying
+Consider the [investor-type mass dynamics](investor-type-masses.md) with parameters satisfying
 
 $$\lambda > 0, \quad \rho > 0, \quad \lambda_u > 0, \quad \lambda_d > 0, \quad 0 < s < y, \qquad\text{where } y = \frac{\lambda_u}{\lambda_u + \lambda_d}.$$
 
-Then the system has exactly one steady state $(\mu_{ho}, \mu_{hn}, \mu_{lo}, \mu_{ln}) \in [0, 1]^4$. Its component $\mu_{lo}$ is the unique root in $(0, 1)$ of
+Then the system has exactly one [steady state](steady-state-investor-type-masses.md) $(\mu_{ho}, \mu_{hn}, \mu_{lo}, \mu_{ln}) \in [0, 1]^4$. Its component $\mu_{lo}$ is the unique root in $(0, 1)$ of
 
 $$Q(x) = 2\lambda x^2 + \bigl(2\lambda(y - s) + \rho + \lambda_u + \lambda_d\bigr)x - \lambda_d s,$$
 
@@ -18,7 +18,7 @@ This page states the part of the source's Proposition 1 for positive intensities
 
 ## Depends on
 
-- [Investor-type masses in an over-the-counter market with search](investor-type-mass-dynamics.md)
+- [Steady-state investor-type masses](steady-state-investor-type-masses.md)
 
 ## Proof depends on
 
