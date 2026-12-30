@@ -8,7 +8,7 @@ with $I$ the conditional mutual information and the expectation over sequences $
 
 $$r_t(a_t \mid \omega^t) = \frac{\exp \hat v_t(a_t, \omega^t)}{\sum_{a'_t} \exp \hat v_t(a'_t, \omega^t)}, \qquad \hat v_t(a_t, \omega^t) = v_t(a_t, \omega^t) + \delta_{t+1}\, \mathbb E\big[V_{t+1}(\omega^{t+1}) \mid a_t, \omega^t\big],$$
 
-where the continuation values satisfy $V_t(\omega^t) = \log \sum_{a_t} \exp \hat v_t(a_t, \omega^t)$; and
+where the continuation values are bounded, uniformly in $t$ and $\omega^t$, and satisfy $V_t(\omega^t) = \log \sum_{a_t} \exp \hat v_t(a_t, \omega^t)$; and
 
 $$\mathcal V(v) = \mathbb E_{\theta_1}[V_1(\theta_1, \emptyset, \emptyset)].$$
 
@@ -20,7 +20,9 @@ $$v_t(a_t, \theta^t, a^{t-1}, y^{t-1}) = u_t(a^t, \theta^t) + \log q_t(a_t \mid 
 
 $$p_t(a_t \mid z^{t-1}) = \mathbb E_{\theta^t}[p_t(a_t \mid \theta^t, z^{t-1}) \mid z^{t-1}].$$
 
-**Theorem.** Let $q$ be a default rule maximizing $\mathcal V(u + \log \tilde q)$ over default rules $\tilde q$. Then the dynamic logit rule $p$ under the payoffs $u + \log q$ solves the dynamic rational inattention problem, and $q_t(a_t \mid z^{t-1}) = p_t(a_t \mid z^{t-1})$ at every decision node $z^{t-1}$ reached with positive probability under $p$ and $g$.
+**Theorem.** Let $q$ be a default rule maximizing $\mathcal V(u + \log \tilde q)$ over default rules $\tilde q$. Then the dynamic logit rule $p$ under the payoffs $u + \log q$ solves the dynamic rational inattention problem, and $q_t(a_t \mid z^{t-1}) = p_t(a_t \mid z^{t-1})$ at every decision node $z^{t-1}$ with $\delta(t) > 0$ that is reached with positive probability under $p$ and $g$.
+
+The condition $\delta(t) > 0$ is needed. Let $\delta_1 = 1$ and $\delta_t = 0$ for $t \ge 2$, with one state, two actions and period-$2$ utilities $0$ and $1$. Then period $2$ does not enter $\mathcal V$, so the uniform $q_2$ is optimal, but $p_2$ gives the two actions probabilities in the ratio $1 : e$.
 
 ## Depends on
 
