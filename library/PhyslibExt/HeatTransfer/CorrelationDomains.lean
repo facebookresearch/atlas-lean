@@ -146,14 +146,14 @@ inductive AveragingTag where
   deriving DecidableEq
 
 /-- The fluid temperature at which the properties entering `Re`, `Pr` and `h = Nu k / L`
-(viscosity, heat capacity, conductivity, density) are evaluated: the mean (bulk) temperature of a
-duct flow, the film temperature `(T_s + T_∞) / 2` of an external flow, or the surface
-temperature. A correlation is calibrated with one of them and applies only to requests whose
-properties were evaluated at that temperature. -/
+(viscosity, heat capacity, conductivity, density) are evaluated. The choices are the bulk
+mean temperature, the film temperature `(T_s + T_∞) / 2`, the surface temperature `T_s` and the
+free-stream temperature `T_∞`. The request must match the convention of the correlation. -/
 inductive PropertyTemperature where
   | bulkMean
   | film
   | surface
+  | freeStream
   deriving DecidableEq
 
 /-- The thermal direction of a convection problem: the fluid is heated (the surface is warmer

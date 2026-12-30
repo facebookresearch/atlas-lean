@@ -273,6 +273,16 @@ example :
     norm_num
   · exact absurd h.2.1 (by simp [thermalEntryProbe, powerLawCorrelation])
 
+/-- Every free-stream calibration admits a matching request. Switching that request to
+film-temperature properties alone prevents the match. -/
+example (C : NusseltCorrelation) (hC : C.propertyTemperature = .freeStream) :
+    ∃ r : CorrelationRequest, C.Applies r ∧
+      ¬ C.Applies { r with propertyTemperature := .film } := by
+  obtain ⟨r, hr⟩ := C.exists_applies
+  refine ⟨r, hr, fun h => ?_⟩
+  have heq : PropertyTemperature.film = .freeStream := h.2.2.2.2.2.1.trans hC
+  cases heq
+
 /-- The Sieder-Tate correlation for large property variation,
 `Nu = 0.027 Re ^ (4/5) Pr ^ (1/3) (μ_m / μ_s) ^ 0.14`: the local value for hydrodynamically and
 thermally fully developed turbulent flow in a smooth circular tube, properties at the mean
