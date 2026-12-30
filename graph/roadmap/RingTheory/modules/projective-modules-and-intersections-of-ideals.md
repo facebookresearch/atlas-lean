@@ -15,11 +15,12 @@ Neither the family nor $P$ is assumed to be finite.
 
 ## Proof depends on
 
-None.
+- [Ideal multiples of a direct sum are formed in each summand](ideal-multiples-of-direct-sums.md), for free modules and for their direct summands
+- [Images of ideal multiples under linear maps](../local-rings/adic-and-derived-completion/adic-completion/functoriality-of-adic-completions/images-of-ideal-multiples.md), for passing to an isomorphic module
 
 ## Expansion
 
-A good expansion proves the identity for free modules by coordinates, and then for direct summands.
+The identity is clear for the module $R$, and the page on [ideal multiples of a direct sum](ideal-multiples-of-direct-sums.md) carries it to free modules and to their direct summands. It remains to compare the statement with a published one for arbitrary projective modules. Modules with this property for all families of ideals are called content modules; see J. Ohm and D. E. Rush, *Content modules and algebras*, Math. Scand. 31 (1972), 49–68, §1.
 
 ## Sources
 
