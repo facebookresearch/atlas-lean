@@ -274,55 +274,6 @@ private theorem representation (s : Bool) (n : ℕ) (e : Fin n → Entry) (he : 
         · exact extend_c c x.1 x.2 hb hr
       obtain ⟨d, hd⟩ := hd
       exact ⟨d, hd.trans (by rw [hc]; exact Fin.snoc_init_self e)⟩
-private theorem injective_b (n : ℕ) : Function.Injective (word false : Code n → _) := by
-  intro c d h
-  cases c with
-  | inl u =>
-      cases d with
-      | inl v => rfl
-      | inr p =>
-          obtain ⟨a, b⟩ := p
-          have ht := congrArg Prod.snd (congrFun h a)
-          rw [b_at] at ht
-          simp [word] at ht
-  | inr p =>
-      obtain ⟨a, b⟩ := p
-      cases d with
-      | inl u =>
-          have ht := congrArg Prod.snd (congrFun h a)
-          rw [b_at] at ht
-          simp [word] at ht
-      | inr q =>
-          obtain ⟨a', b'⟩ := q
-          have haa : a = a' := by
-            apply Fin.ext
-            by_contra hn
-            rcases lt_or_gt_of_ne hn with hl | hl
-            · have ht := congrArg Prod.snd (congrFun h a)
-              rw [b_at] at ht
-              simp [word, hl] at ht
-            · have ht := congrArg Prod.snd (congrFun h a')
-              rw [b_at] at ht
-              simp [word, hl] at ht
-          subst a'
-          have hm := congrArg Prod.fst (congrFun h a)
-          simp only [b_at] at hm
-          have hbb : b = b' := by
-            apply Fin.ext
-            by_cases hb : b.val < a.val
-            · omega
-            · by_cases hb' : b'.val < a.val
-              · omega
-              · by_contra hn
-                rcases lt_or_gt_of_ne hn with hl | hl
-                · have ht := congrArg Prod.snd (congrFun h b')
-                  simp only [word, Bool.false_eq_true, ↓reduceIte] at ht
-                  split_ifs at ht <;> simp_all; omega
-                · have ht := congrArg Prod.snd (congrFun h b)
-                  simp only [word, Bool.false_eq_true, ↓reduceIte] at ht
-                  split_ifs at ht <;> simp_all; omega
-          subst b'
-          rfl
 private def pivot {n : ℕ} (a b : Fin n) : Fin n :=
   ⟨if a.val ≤ b.val then a.val else b.val + 1, by split_ifs <;> omega⟩
 private theorem c_at {n : ℕ} (a b : Fin n) :
@@ -338,79 +289,81 @@ private theorem c_final {n : ℕ} (a b i : Fin n)
     (word true (.inr (a, b)) i).1 = min a.val b.val := by
   simp only [word, ↓reduceIte]
   split_ifs <;> simp_all <;> omega
-private theorem injective_c (n : ℕ) : Function.Injective (word true : Code n → _) := by
-  intro c d h
-  cases c with
-  | inl u =>
-      cases d with
-      | inl v => rfl
-      | inr p =>
-          obtain ⟨a, b⟩ := p
-          have ht := congrArg Prod.snd (congrFun h (pivot a b))
-          rw [c_at] at ht
-          simp [word] at ht
-  | inr p =>
-      obtain ⟨a, b⟩ := p
-      cases d with
-      | inl u =>
-          have ht := congrArg Prod.snd (congrFun h (pivot a b))
-          rw [c_at] at ht
-          simp [word] at ht
-      | inr q =>
-          obtain ⟨a', b'⟩ := q
-          have hp : (pivot a b).val = (pivot a' b').val := by
-            by_contra hn
-            rcases lt_or_gt_of_ne hn with hl | hl
-            · have ht := congrArg Prod.snd (congrFun h (pivot a b))
-              rw [c_at, c_before a' b' _ hl] at ht
-              contradiction
-            · have ht := congrArg Prod.snd (congrFun h (pivot a' b'))
-              rw [c_at, c_before a b _ hl] at ht
-              contradiction
-          let i : Fin n := ⟨n - 1, by omega⟩
-          have hm := congrArg Prod.fst (congrFun h i)
-          rw [c_final a b i (by dsimp [i]; omega) (by dsimp [i]; omega),
-            c_final a' b' i (by dsimp [i]; omega) (by dsimp [i]; omega)] at hm
-          have hab : (a.val ≤ b.val) ↔ (a'.val ≤ b'.val) := by
-            simp only [pivot] at hp
-            split_ifs at hp <;> omega
-          by_cases hl : a.val ≤ b.val
-          · have hl' : a'.val ≤ b'.val := hab.mp hl
-            have haa : a = a' := by
-              apply Fin.ext
-              simp only [pivot, ite_eq_left hl, ite_eq_left hl'] at hp
-              exact hp
-            subst a'
-            have hbb : b = b' := by
-              apply Fin.ext
-              by_contra hn
-              rcases lt_or_gt_of_ne hn with hh | hh
-              · have ht := congrArg Prod.snd (congrFun h b')
-                simp only [word, ↓reduceIte] at ht
-                split_ifs at ht <;> simp_all <;> omega
-              · have ht := congrArg Prod.snd (congrFun h b)
-                simp only [word, ↓reduceIte] at ht
-                split_ifs at ht <;> simp_all <;> omega
-            subst b'
-            rfl
-          · have hl' : ¬ a'.val ≤ b'.val := fun hh => hl (hab.mpr hh)
-            have hbb : b = b' := by
-              apply Fin.ext
-              simp only [pivot, ite_eq_right hl, ite_eq_right hl'] at hp
-              omega
-            subst b'
-            have haa : a = a' := by
-              apply Fin.ext
-              by_contra hn
-              rcases lt_or_gt_of_ne hn with hh | hh
-              · have ht := congrArg Prod.fst (congrFun h a)
-                simp only [word, ↓reduceIte] at ht
-                split_ifs at ht <;> simp_all
-              · have ht := congrArg Prod.fst (congrFun h a')
-                simp only [word, ↓reduceIte] at ht
-                split_ifs at ht <;> simp_all
-            subst a'
-            rfl
+/-- For `a b : Fin n`, the first position in the word of `(a, b)` with sign different from `s`
+is `pivot a b` if `s` is `true` and `a` if `s` is `false`. -/
+private theorem word_pivot (s : Bool) {n : ℕ} (a b : Fin n) :
+    IsLeast {i | (word s (.inr (a, b)) i).2 ≠ s} (if s then pivot a b else a) := by
+  constructor
+  · cases s <;> simp [b_at, c_at]
+  · intro i hi
+    apply le_of_not_gt
+    intro h
+    apply hi
+    cases s
+    · have hia : i.val < a.val := h
+      simp [word, hia]
+    · exact c_before a b i h
+
+/-- For `a b b' : Fin n` with `a ≤ b`, equal words for `(a, b)` and `(a, b')` with sign `s`
+imply `b' ≤ b`: otherwise only the second word would have sign `s` at `b'`. -/
+private theorem word_second_le {s : Bool} {n : ℕ} {a b b' : Fin n} (hab : a.val ≤ b.val)
+    (h : word s (.inr (a, b)) = word s (.inr (a, b'))) : b'.val ≤ b.val := by
+  by_contra! hlt
+  have ha := lt_of_le_of_lt hab hlt
+  have ht := congrArg Prod.snd (congrFun h b')
+  rw [word_at_b s ha] at ht
+  cases s <;> simp [word, hab, ha.not_gt, hlt.ne'] at ht
+
+/-- For `a a' b : Fin n` with `b < a`, equal words for `(a, b)` and `(a', b)` with sign `true`
+imply `a' ≤ a`: the magnitude at `a` cannot still be `b.val + 1`. -/
+private theorem c_first_le {n : ℕ} {a a' b : Fin n} (hba : b.val < a.val)
+    (h : word true (.inr (a, b)) = word true (.inr (a', b))) : a'.val ≤ a.val := by
+  by_contra! hlt
+  have ht := congrArg Prod.fst (congrFun h a)
+  simp [word, hba.not_ge, (hba.trans hlt).not_ge, hlt] at ht
+
+/-- For each sign `s` and length `n`, the word determines its code. -/
+private theorem word_injective (s : Bool) (n : ℕ) : Function.Injective (word s : Code n → _) := by
+  have hne (a b : Fin n) : word s (.inr (a, b)) ≠ word s (.inl ()) := by
+    intro h
+    apply (word_pivot s a b).1
+    rw [h]
+    rfl
+  rintro (_ | ⟨a, b⟩) (_ | ⟨a', b'⟩) h
+  · rfl
+  · exact (hne _ _ h.symm).elim
+  · exact (hne _ _ h).elim
+  have hp := word_pivot s a b
+  rw [h] at hp
+  have he := hp.unique (word_pivot s a' b')
+  have hm : min a.val b.val = min a'.val b'.val := by
+    cases s
+    · have haa : a = a' := he
+      subst a'
+      simpa only [b_at] using congrArg Prod.fst (congrFun h a)
+    · let i : Fin n := ⟨n - 1, by omega⟩
+      have hi (j : Fin n) : j.val ≤ i.val := by dsimp [i]; omega
+      rw [← c_final a b i (hi a) (hi b), ← c_final a' b' i (hi a') (hi b'), h]
+  -- The first disagreement is at the minimum exactly when `a ≤ b`.
+  have hab : a.val ≤ b.val ↔ a'.val ≤ b'.val := by
+    have hv := congrArg Fin.val he
+    cases s <;> simp [pivot] at hv
+    · omega
+    · split_ifs at hv <;> omega
+  by_cases hl : a.val ≤ b.val
+  · have hl' := hab.mp hl
+    have haa : a = a' := Fin.ext (by omega)
+    subst a'
+    rw [Fin.ext (le_antisymm (word_second_le hl' h.symm) (word_second_le hl h))]
+  · have hl' := mt hab.mpr hl
+    have hbb : b = b' := Fin.ext (by omega)
+    subst b'
+    have haa : a = a' := by
+      cases s
+      · exact he
+      · exact Fin.ext (le_antisymm (c_first_le (lt_of_not_ge hl') h.symm)
+          (c_first_le (lt_of_not_ge hl) h))
+    rw [haa]
 private theorem count_formula (s : Bool) (n : ℕ) :
     signedInvAvoidCount (patterns s) n = n ^ 2 + 1 := by
   let f : Code n → {e : Fin n → Entry // (∀ i, (e i).1 ≤ i.val) ∧
@@ -419,10 +372,7 @@ private theorem count_formula (s : Bool) (n : ℕ) :
   have hf : Function.Bijective f := by
     constructor
     · intro c d h
-      have hw : word s c = word s d := congrArg Subtype.val h
-      cases s
-      · exact injective_b n hw
-      · exact injective_c n hw
+      exact word_injective s n (congrArg Subtype.val h)
     · intro e
       obtain ⟨c, hc⟩ := representation s n e.val ((valid_iff s _).mpr e.property)
       exact ⟨c, Subtype.ext hc⟩
