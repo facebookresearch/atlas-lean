@@ -24,10 +24,6 @@ cannot both have an exceptional zero follows from Landau's theorem, through the 
 $(1 + \chi(n))(1 + \chi'(n)) \ge 0$; a character and its primitive inducing character have the same
 zeros in $\operatorname{Re} s > 0$.
 
-## Proof depends on
-
-- [Classical zero-free region for the Riemann zeta function](../../../riemann-zeta/zeros-and-the-riemann-hypothesis/zero-free-regions-for-the-riemann-zeta-function/riemann-zeta-ne-zero-of-classical-zero-f.md)
-
 ## Sources
 
 - T. Tao, *254A, Notes 2: Complex-analytic multiplicative number theory* (2014), <https://terrytao.wordpress.com/2014/12/09/254a-notes-2-complex-analytic-multiplicative-number-theory/>: Proposition 51 gives the zero-free region $\sigma > 1 - c / \log(q (2 + |t|))$ for each character $\chi$ modulo $q$ apart from at most one real zero, counted with multiplicity, which can occur only for a non-principal real $\chi$; its proof takes the principal character from Proposition 38 and treats the others with Exercise 45(ii) (the approximate formula for $L'/L$). Theorem 53 (Landau) and Exercise 52 (distinct characters modulo $q$ are induced by distinct primitive characters of conductor at most $q$, whose L-functions have the same zeros in $\operatorname{Re} s > 0$) show that at most one character modulo $q$ has such a zero. The fixed-modulus form is Proposition 6 of T. Tao, *254A, Notes 7: Linnik's theorem on primes in arithmetic progressions* (2015), <https://terrytao.wordpress.com/2015/02/22/254a-notes-7-linniks-theorem-on-primes-in-arithmetic-progressions/>.
