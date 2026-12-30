@@ -3,7 +3,7 @@
 The steps behind [the tame inertia quotient through Kummer theory](../tame-inertia-through-kummer-theory.md),
 following Fontaine–Ouyang's description of the cyclic group $G_0/G_1$ after their Remark 1.65: the image of
 $\theta_0$ is $\mu_N(k_L)$, by the
-[structure of the quotients of the ramification filtration](../../ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md);
+[structure of the quotients of the ramification filtration](../../galois-ramification-quotients/ramification-quotient-structure-of-is-ad.md);
 Kummer theory gives a generator $\alpha$ of $L_1$ over $L_0$ whose $N$-th power is a uniformizer of $L_0$;
 $g \mapsto \varepsilon$ if $g\alpha = [\varepsilon]\alpha$, with $[\varepsilon]$ the Teichmüller representative of
 $\varepsilon$, is an isomorphism $\operatorname{Gal}(L_1/L_0) \to \mu_N(k_L)$; and the conjugation action of
