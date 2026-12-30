@@ -43,8 +43,8 @@ namespace MathlibExt.RingTheory
 identity and an ideal $I$ of $A$. The ideal may be any ideal of the ring, including $0$ and the
 whole ring.
 
-Source: [The Stacks Project, *More on Algebra* (§15.11, Tag 09XD, opening paragraph) (not read;
-unverified)][stacks-project]. -/
+Source: [The Stacks Project, *More on Algebra* (§15.11, Tag 09XD, opening paragraph)
+(not read; unverified)][stacks-project]. -/
 structure RingIdealPair : Type (u + 1) where
   /-- The commutative ring $A$ of the pair. -/
   carrier : Type u
@@ -59,8 +59,8 @@ attribute [instance] RingIdealPair.instCommRing
 $f : A \to B$ with $f(x) \in J$ for every $x \in I$: the image of $I$ is contained in $J$, and
 need not equal it.
 
-Source: [The Stacks Project, *More on Algebra* (§15.11, Tag 09XD, opening paragraph) (not read;
-unverified)][stacks-project]. -/
+Source: [The Stacks Project, *More on Algebra* (§15.11, Tag 09XD, opening paragraph)
+(not read; unverified)][stacks-project]. -/
 structure RingIdealPair.Hom (P : RingIdealPair.{u}) (Q : RingIdealPair.{v}) : Type (max u v) where
   /-- The underlying unital ring homomorphism $f : A \to B$. -/
   toRingHom : P.carrier →+* Q.carrier
