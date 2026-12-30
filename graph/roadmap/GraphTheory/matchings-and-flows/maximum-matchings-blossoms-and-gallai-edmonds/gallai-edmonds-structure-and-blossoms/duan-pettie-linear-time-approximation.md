@@ -21,7 +21,10 @@ The algorithm is a scaling primal-dual method for Edmonds' linear program with o
 - [Edmonds' perfect matching polytope theorem](../../matching-polytope/perfect-matching-polytope-eq.md)
 - [Edmonds' blossom shrinking lemma](edmonds-blossom-shrinking-lemma.md)
 - [Correctness and running time of Edmonds' cardinality blossom algorithm](edmonds-cardinality-blossom-algorithm.md)
-- [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
+- [Alternating forest of a matching](../blossom-contraction/is-matching-forest.md)
+- [Outer and inner vertices of a matching forest](../blossom-contraction/has-forest-parity.md)
+- [Blossom of a matching](../blossom-contraction/is-matching-blossom.md)
+- [Contracted matching of a blossom](../blossom-contraction/blossom-contraction.md)
 - [Matching polytope](../../matching-polytope/matching-polytope.md)
 
 ## Sources

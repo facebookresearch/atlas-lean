@@ -2,7 +2,7 @@
 
 - [Approximate maximum weight matchings in general graphs](approximate-maximum-weight-matching.md)
 - [Hopcroft–Karp phase bound in finite general graphs](phase-bound-shortest-augmenting-paths.md)
-- [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
+- [Blossom contraction in Edmonds' matching algorithm](../blossom-contraction/README.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
 - [Every vertex set bounds the matching number through its odd components](odd-components-bound-matching-number.md)
 - [Edmonds' blossom shrinking lemma](edmonds-blossom-shrinking-lemma.md)

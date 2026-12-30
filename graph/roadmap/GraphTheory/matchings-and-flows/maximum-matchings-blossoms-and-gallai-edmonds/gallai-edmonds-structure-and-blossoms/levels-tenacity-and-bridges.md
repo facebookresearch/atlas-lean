@@ -5,7 +5,7 @@ Fix a matching $M$ of a finite simple graph $G$. For a vertex $v$, $\mathrm{even
 ## Depends on
 
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
-- [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
+- [Alternating path from a missed vertex](../alternating-path-levels/is-free-alternating-path.md)
 
 ## Sources
 
