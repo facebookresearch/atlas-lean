@@ -144,55 +144,6 @@ private theorem inner_eval (α β : ℝ) (r p k' : ℕ) :
               rw [← stirlingSecond_mul_factorial_eq_sum j' p]
               ring
 
-private theorem inner_vanish (α β : ℝ) (r k t : ℕ) (h : k < t) :
-    ∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-      ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)) = 0 := by
-  have hexpR : ∀ j ∈ Finset.range (t + 1),
-      (∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)))
-      = ∑ k' ∈ Finset.range (k + 1), (Nat.stirlingFirst k k' : ℝ) *
-          (α * (r : ℝ) + β * (j : ℝ)) ^ (k') :=
-    fun j _ => rising_eq k _
-  calc (∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-        ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)))
-      = ∑ j ∈ Finset.range (t + 1), ∑ k' ∈ Finset.range (k + 1),
-        ((-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-          ((Nat.stirlingFirst k k' : ℝ) * (α * (r : ℝ) + β * (j : ℝ)) ^ (k'))) := by
-        apply Finset.sum_congr rfl
-        intro j hj
-        rw [hexpR j hj, Finset.mul_sum]
-    _ = ∑ k' ∈ Finset.range (k + 1), ∑ j ∈ Finset.range (t + 1),
-        ((-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-          ((Nat.stirlingFirst k k' : ℝ) * (α * (r : ℝ) + β * (j : ℝ)) ^ (k'))) :=
-        Finset.sum_comm
-    _ = 0 := by
-        apply Finset.sum_eq_zero
-        intro k' hk'
-        have efac : (∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-              ((Nat.stirlingFirst k k' : ℝ) * (α * (r : ℝ) + β * (j : ℝ)) ^ (k')))
-            = (Nat.stirlingFirst k k' : ℝ) *
-              ∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                (α * (r : ℝ) + β * (j : ℝ)) ^ (k') := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro j hj
-          ring
-        have esum : (∑ j' ∈ Finset.range (k' + 1), (Nat.choose k' j' : ℝ) *
-            (α * (r : ℝ)) ^ (k' - j') * β ^ (j') *
-            ((Nat.factorial t : ℝ) * (Nat.stirlingSecond j' t : ℝ))) = 0 := by
-          apply Finset.sum_eq_zero
-          intro j' hj'
-          have hk'k : k' ≤ k := by
-            have := Finset.mem_range.mp hk'
-            omega
-          have hj'k : j' ≤ k := by
-            have := Finset.mem_range.mp hj'
-            omega
-          have hjt : j' < t := by omega
-          have hS : Nat.stirlingSecond j' t = 0 := Nat.stirlingSecond_eq_zero_of_lt hjt
-          rw [hS, Nat.cast_zero]
-          ring
-        rw [efac, inner_eval α β r t k', esum, mul_zero]
-
 private theorem master1 (α β : ℝ) (r n p : ℕ) :
     (∑ j ∈ Finset.range (p + 1), (-1 : ℝ) ^ (p - j) * (Nat.choose p j : ℝ) *
       ∏ i ∈ Finset.range n, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)))
@@ -239,6 +190,15 @@ private theorem master1 (α β : ℝ) (r n p : ℕ) :
           ring
         conv_rhs => rw [Finset.mul_sum]
         exact Finset.sum_congr rfl (fun k' hk' => hstep k' hk')
+
+private theorem inner_vanish (α β : ℝ) (r k t : ℕ) (h : k < t) :
+    ∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
+      ∏ i ∈ Finset.range k, (α * (r : ℝ) + β * (j : ℝ) + (i : ℝ)) = 0 := by
+  rw [master1]
+  refine mul_eq_zero_of_right _
+    (Finset.sum_eq_zero fun k' hk' => Finset.sum_eq_zero fun j' hj' => ?_)
+  rw [Finset.mem_range] at hk' hj'
+  rw [Nat.stirlingSecond_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero]
 
 private theorem master1d (α β : ℝ) (r n p : ℕ) :
     (∑ j ∈ Finset.range (p + 1), (-1 : ℝ) ^ (p - j) * (Nat.choose p j : ℝ) *
@@ -324,34 +284,10 @@ private theorem master2c (α β : ℝ) (r n t : ℕ) :
         intro j hj
         rw [master2 n (α * (r : ℝ) + β * (j : ℝ))]
     _ = _ := by
-        have hstep : ∀ j ∈ Finset.range (t + 1),
-            (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) * (α * (r : ℝ) + β * (j : ℝ)) ^ n
-            = ∑ k' ∈ Finset.range (n + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-              ((Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * (β * (j : ℝ)) ^ (k')) := by
-          intro j hj
-          rw [binom_expand (α * (r : ℝ)) (β * (j : ℝ)) n, Finset.mul_sum]
-        have hfin : ∀ k' ∈ Finset.range (n + 1),
-            (∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-              ((Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * (β * (j : ℝ)) ^ (k')))
-            = (Nat.factorial t : ℝ) * ((Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * β ^ (k') *
-              (Nat.stirlingSecond k' t : ℝ)) := by
-          intro k' hk'
-          calc (∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                ((Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * (β * (j : ℝ)) ^ (k')))
-              = ((Nat.choose n k' : ℝ) * (α * (r : ℝ)) ^ (n - k') * β ^ (k')) *
-                ∑ j ∈ Finset.range (t + 1), (-1 : ℝ) ^ (t - j) * (Nat.choose t j : ℝ) *
-                    (j : ℝ) ^ (k') := by
-                rw [Finset.mul_sum]
-                apply Finset.sum_congr rfl
-                intro j hj
-                rw [mul_pow]
-                ring
-            _ = _ := by
-                rw [← stirlingSecond_mul_factorial_eq_sum k' t]
-                ring
-        rw [Finset.sum_congr rfl (fun j hj => hstep j hj), Finset.sum_comm]
-        conv_rhs => rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun k' hk' => hfin k' hk')
+        rw [inner_eval α β r t n, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro k' hk'
+        ring
 
 private theorem part1_thm (α β x : ℝ) (n r : ℕ) :
     (∑ k ∈ Finset.range (n + 1),
