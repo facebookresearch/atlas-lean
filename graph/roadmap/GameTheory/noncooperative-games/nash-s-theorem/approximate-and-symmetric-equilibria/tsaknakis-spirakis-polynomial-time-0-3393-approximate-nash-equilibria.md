@@ -1,8 +1,8 @@
 # Tsaknakis–Spirakis polynomial-time 0.3393-approximate Nash equilibria
 
-Let $n \ge 1$ and let $(R, C)$ be an $n \times n$ [explicit bimatrix game with rational payoffs](../../explicit-bimatrix.md) whose entries all lie in $[0, 1]$. For every rational $\delta > 0$, the [Tsaknakis–Spirakis algorithm](tsaknakis-spirakis-strategy-construction.md) for $\delta$, started at a pure profile, runs in time polynomial in the [size](../../size-2.md) of $(R, C)$, and every profile it returns is a $(0.3393 + \delta)$-[approximate Nash equilibrium](additive-approximate-nash-equilibrium.md).
+Let $n \ge 1$ and let $(R, C)$ be an $n \times n$ [explicit bimatrix game with rational payoffs](../../explicit-bimatrix.md) whose entries all lie in $[0, 1]$. For every rational $\delta > 0$, the [Tsaknakis–Spirakis algorithm](tsaknakis-spirakis-strategy-construction.md) for $\delta$, started at a pure profile, computes, in time polynomial in the [size](../../size-2.md) of $(R, C)$, a $(0.3393 + \delta)$-[approximate Nash equilibrium](additive-approximate-nash-equilibrium.md).
 
-The source states this for real payoff matrices with entries in $[0, 1]$ and an arbitrary initial profile, without fixing a model of computation; the statement is read for rational payoffs and a pure initial profile, and, like the strategy construction, for dual solutions with $0 < P < 1$.
+This is the source's Theorem 1, stated for real payoff matrices with entries in $[0, 1]$, a constant $\delta$ and an arbitrary initial profile, read here for rational payoffs and a pure initial profile, and, like the strategy construction, for dual solutions with $0 < P < 1$. The source fixes no model of computation and does not say which optimal solutions of the linear programs the algorithm takes; it claims neither the time bound nor the guarantee $0.3393 + \delta$ for every choice of them.
 
 ## Remarks
 

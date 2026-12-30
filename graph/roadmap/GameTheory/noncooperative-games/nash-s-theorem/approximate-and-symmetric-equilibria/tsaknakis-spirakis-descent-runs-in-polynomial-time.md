@@ -1,8 +1,8 @@
 # The Tsaknakis–Spirakis descent phase runs in polynomial time
 
-Let $n \ge 1$ and let $(R, C)$ be an $n \times n$ [explicit bimatrix game with rational payoffs](../../explicit-bimatrix.md) whose entries all lie in $[0, 1]$. For every rational $\delta > 0$, every run of the [descent phase](tsaknakis-spirakis-descent-phase.md) for $\delta$ started at a pure profile $(e_i, e_j)$ stops within time bounded by a polynomial in $1/\delta$ and the [size](../../size-2.md) of $(R, C)$.
+Let $n \ge 1$ and let $(R, C)$ be an $n \times n$ [explicit bimatrix game with rational payoffs](../../explicit-bimatrix.md) whose entries all lie in $[0, 1]$. For every rational $\delta > 0$, the [descent phase](tsaknakis-spirakis-descent-phase.md) for $\delta$, started at a pure profile $(e_i, e_j)$, computes an output in time bounded by a polynomial in $1/\delta$ and the [size](../../size-2.md) of $(R, C)$.
 
-The source states the result for real payoff matrices with entries in $[0, 1]$ and an arbitrary initial profile, without fixing a model of computation; the statement is read for rational payoffs and a pure initial profile.
+This is the source's Lemma 1, stated for real payoff matrices with entries in $[0, 1]$, a constant $\delta$ and an arbitrary initial profile, read here for rational payoffs and a pure initial profile. The source fixes no model of computation and does not say which optimal solutions of the linear programs the phase takes; it does not claim the bound for every choice of them.
 
 ## Remarks
 
