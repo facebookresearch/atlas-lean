@@ -19,15 +19,12 @@ There exists $g\in K(x)$ with $f(x)=g(x+1)-g(x)$ if and only if all these residu
 
 ## Proof depends on
 
-- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), to split the denominator before grouping its partial fractions.
-- [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), to descend the conjugation-invariant certificate from a finite Galois splitting field to $K(x)$.
-- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), since shifting a pole by one keeps it in the same orbit.
+- [Sums of pole coefficients over an orbit of integer translations are unchanged by the shift](pole-coefficient-sums-are-shift-invariant.md), for the necessity of the condition.
+- [Fractions with poles in one orbit and coefficient sum zero form a shift difference](telescoping-within-one-orbit.md), for each orbit and each order.
+- [Every polynomial is a shift difference of a polynomial in characteristic zero](every-polynomial-is-a-shift-difference.md), for the polynomial part.
+- [A shift difference over an algebraic extension is one over the base field](descent-of-a-shift-difference.md), for the step from $\overline K(x)$ to $K(x)$.
 
 Chen–Singer’s Lemma 2.4 treats one orbit at one order: in a difference the coefficient changes telescope, and a zero sum lets one successively remove the endpoint terms. In the proof of Proposition 2.5 the polynomial part has a polynomial antidifference in characteristic zero, and combining the contributions over conjugate roots gives an antidifference over $K$.
-
-## Expansion
-
-Formalize the orbit-by-orbit criterion of Chen–Singer, arXiv:1203.4200v1, Proposition 2.5 (pp. 6–7), using Lemma 2.4.
 
 ## Related results
 
