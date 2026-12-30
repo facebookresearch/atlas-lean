@@ -117,20 +117,7 @@ private theorem oddInd_le_one (k : ℕ) : oddInd k ≤ 1 := by
 /-- Joining two odd classes is the only way a join loses two odd cycles. -/
 theorem oddInd_add (a b : ℕ) :
     oddInd a + oddInd b - oddInd (a + b) = if Odd a ∧ Odd b then 2 else 0 := by
-  unfold oddInd
-  rcases Nat.even_or_odd a with ha | ha <;> rcases Nat.even_or_odd b with hb | hb
-  · have h₁ : ¬ Odd a := Nat.not_odd_iff_even.2 ha
-    have h₂ : ¬ Odd b := Nat.not_odd_iff_even.2 hb
-    have h₃ : ¬ Odd (a + b) := Nat.not_odd_iff_even.2 (ha.add hb)
-    simp only [h₁, h₂, h₃, false_and, ↓reduceIte]; norm_num
-  · have h₁ : ¬ Odd a := Nat.not_odd_iff_even.2 ha
-    have h₃ : Odd (a + b) := ha.add_odd hb
-    simp only [h₁, hb, h₃, false_and, ↓reduceIte]; norm_num
-  · have h₂ : ¬ Odd b := Nat.not_odd_iff_even.2 hb
-    have h₃ : Odd (a + b) := ha.add_even hb
-    simp only [ha, h₂, h₃, and_false, ↓reduceIte]; norm_num
-  · have h₃ : ¬ Odd (a + b) := Nat.not_odd_iff_even.2 (ha.add_odd hb)
-    simp only [ha, hb, h₃, and_self, ↓reduceIte]; norm_num
+  grind [oddInd, Nat.odd_add]
 
 end Weights
 
@@ -526,26 +513,13 @@ theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
 /-- On nonzero positions the permutation computes the black-edge successor. -/
 theorem Framed.cyc_apply_val (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
     (h.cyc k).1 = cycleSucc q k.1 := by
-  have hk1 : 1 ≤ k.1 := by
-    rcases Nat.eq_zero_or_pos k.1 with h0 | h0
-    · exact absurd (Fin.ext h0) hk
-    · exact h0
-  have hk2 := k.2
-  set j : Fin (n + 2) := ⟨k.1 - 1, by omega⟩ with hj
-  have h1 : (finRotate (n + 2))⁻¹ k = j := by
-    rw [Equiv.Perm.inv_eq_iff_eq]
-    ext
-    rw [finRotate_val]
-    simp only [hj]
-    split_ifs <;> omega
+  have hk1 : k.1 ≠ 0 := Fin.val_ne_zero_iff.2 hk
+  have h1 : ((finRotate (n + 2))⁻¹ k).1 = k.1 - 1 := coe_finRotate_symm_of_ne_zero hk
   have hne : q[k.1 - 1]'(by rw [h.length_eq]; omega) ≠ n + 1 := by
-    intro he
-    rw [← h.getElem_last] at he
-    have := (h.nodup.getElem_inj_iff).1 he
+    rw [← h.getElem_last, Ne, h.nodup.getElem_inj_iff]
     omega
-  simp only [Framed.cyc, Perm.mul_apply, h1]
-  rw [h.toPerm_inv_val, finRotate_val, h.toPerm_apply_val]
-  simp only [hj, hne, ↓reduceIte]
+  simp only [Framed.cyc, Perm.mul_apply, h.toPerm_inv_val, finRotate_val, h.toPerm_apply_val, h1,
+    hne, ↓reduceIte]
   rw [cycleSucc, List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)]
 
 private theorem Framed.cyc_pow_apply (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) (t : ℕ) :
@@ -737,36 +711,7 @@ private theorem shiftPos_succ (ha : 0 < a) (hab : a < b) (hbc : b < c) (hc : c �
     (if shiftPos a b c i = n + 1 then 0 else shiftPos a b c i + 1) =
       let v := shiftPos a b c (if i = n + 1 then 0 else i + 1)
       if v = a then c else if v = b then a else if v = c then b else v := by
-  by_cases hi1 : i = n + 1
-  · subst hi1
-    simp only [shiftPos, ↓reduceIte]
-    split_ifs <;> omega
-  · simp only [hi1, ↓reduceIte]
-    unfold shiftPos
-    by_cases h1 : i + 1 < a
-    · simp only [show i < a by omega, h1, ↓reduceIte]; split_ifs <;> omega
-    by_cases h2 : i + 1 = a
-    · simp only [show i < a by omega, show ¬ i + 1 < a by omega, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h3 : i + 1 < a + (c - b)
-    · simp only [show ¬ i < a by omega, show i < a + (c - b) by omega,
-        show ¬ i + 1 < a by omega, h3, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h4 : i + 1 = a + (c - b)
-    · simp only [show ¬ i < a by omega, show i < a + (c - b) by omega,
-        show ¬ i + 1 < a by omega, h3, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h5 : i + 1 < c
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega, show i < c by omega,
-        show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
-    by_cases h6 : i + 1 = c
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega, show i < c by omega,
-        show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
-    · simp only [show ¬ i < a by omega, show ¬ i < a + (c - b) by omega,
-        show ¬ i < c by omega, show ¬ i + 1 < a by omega, h3, h5, ↓reduceIte]
-      split_ifs <;> omega
+  by_cases hi1 : i = n + 1 <;> grind [shiftPos]
 
 -- `r ∘ s = τ ∘ s ∘ r`: the rotation moves the exchange map to the three-cycle.
 private theorem finRotate_mul_shiftPerm (ha : 0 < a) (hab : a < b) (hbc : b < c)
