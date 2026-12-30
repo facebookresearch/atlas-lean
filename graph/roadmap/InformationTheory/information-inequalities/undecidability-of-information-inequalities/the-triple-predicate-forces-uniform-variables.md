@@ -11,11 +11,12 @@ Equivalently, three discrete variables with finite entropies that are pairwise i
 
 ## Proof depends on
 
-None.
+- [The three-variable entropy predicate as independence and functional dependence](the-triple-predicate-as-independence-and-functional-dependence.md)
+- [Pairwise independent variables that determine one another are uniform of one support size](pairwise-independent-mutually-determined-variables-are-uniform.md)
 
 ## Expansion
 
-The page on [affine entropic constraints](affine-entropic-constraints-are-undecidable.md) names this step after Zhang and Yeung. A good expansion first compares the statement with their article, cited below, and separates the translation of the entropy equalities into pairwise independence and functional dependence from the counting argument on the supports.
+The page on [affine entropic constraints](affine-entropic-constraints-are-undecidable.md) names this step after Zhang and Yeung. The translation of the entropy equalities into pairwise independence and functional dependence and the counting argument on the supports have pages, listed above. It remains to compare the statement with the article of Zhang and Yeung, cited below.
 
 ## Related topics
 
