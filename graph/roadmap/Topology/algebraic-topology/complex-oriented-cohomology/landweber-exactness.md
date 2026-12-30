@@ -25,7 +25,8 @@ Under this condition, $X\mapsto MU_*(X)\otimes_{MU_*} R$ is a generalized homolo
 
 ## Proof depends on
 
-- [Complex cobordism cooperations](mu-cooperations.md)
+- [Geometric structure maps for complex cobordism cooperations](complex-cobordism-cooperations/geometric-structure-maps.md)
+- [The Landweber–Novikov theorem on complex cobordism cooperations](complex-cobordism-cooperations/landweber-novikov-theorem.md)
 - [Brown–Peterson cooperations](bp-cooperations.md)
 - [Landweber filtration theorem](formal-group-law-height-and-strict-isomorphisms/landweber-filtration/filtration-theorem.md)
 - [Morava–Landweber invariant prime ideal theorem](formal-group-law-height-and-strict-isomorphisms/landweber-filtration/invariant-prime-ideals.md), for the multiplication sequences.

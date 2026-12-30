@@ -32,6 +32,7 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Lazard ring in cobordism homology](lazard-ring-in-cobordism-homology/README.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)
 - [Complex cobordism cooperations](mu-cooperations.md)
+- [Complex cobordism cooperations](complex-cobordism-cooperations/README.md)
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](bp-cooperations.md)
 - [Cobar resolution and complex](cobar-complex-comodule.md)
