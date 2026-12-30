@@ -96,21 +96,10 @@ private theorem qs_divByMonic_mul_monic
   apply (Polynomial.div_modByMonic_unique (a /ₘ b) (d * (a %ₘ b)) (hd.mul hb) ?_).1
   constructor
   · rw [mul_assoc, ← mul_add, Polynomial.modByMonic_add_div]
-  · by_cases hrem : a %ₘ b = 0
-    · rw [hrem, mul_zero, Polynomial.degree_zero, bot_lt_iff_ne_bot,
-        Ne, Polynomial.degree_eq_bot]
-      exact (hd.mul hb).ne_zero
-    · have hdrem : d * (a %ₘ b) ≠ 0 := fun h ↦
-        hrem (hd.mul_right_eq_zero_iff.mp h)
-      rw [Polynomial.degree_eq_natDegree hdrem,
-        Polynomial.degree_eq_natDegree (hd.mul hb).ne_zero]
-      have hnat : (a %ₘ b).natDegree < b.natDegree := by
-        simpa [Polynomial.degree_eq_natDegree hrem,
-          Polynomial.degree_eq_natDegree hb.ne_zero] using
-            Polynomial.degree_modByMonic_lt a hb
-      norm_cast
-      rw [hd.natDegree_mul' hrem, hd.natDegree_mul hb]
-      exact Nat.add_lt_add_left hnat d.natDegree
+  · rw [hb.degree_mul]
+    exact (Polynomial.degree_mul_le _ _).trans_lt <|
+      WithBot.add_lt_add_left (Polynomial.degree_ne_bot.mpr hd.ne_zero)
+        (Polynomial.degree_modByMonic_lt a hb)
 
 private theorem qs_divByMonic_eq_of_localization_rel
     {R : Type*} [CommRing R]
@@ -197,38 +186,6 @@ private theorem qsPolynomialPart_algebraMap
   change p /ₘ (1 : Polynomial R) = p
   exact Polynomial.divByMonic_one p
 
-private theorem qs_exists_monic_lift
-    {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : Function.Surjective f)
-    {p : Polynomial S} (hp : p.Monic) :
-    ∃ q : Polynomial R, q.Monic ∧ q.map f = p := by
-  rcases subsingleton_or_nontrivial S with hS | hS
-  · exact ⟨1, Polynomial.monic_one, Subsingleton.elim _ _⟩
-  have : Nontrivial R := f.domain_nontrivial
-  let n := p.natDegree
-  have hpdeg : p.degree = ((Polynomial.X : Polynomial S) ^ n).degree := by
-    rw [Polynomial.degree_eq_natDegree hp.ne_zero, Polynomial.degree_X_pow]
-  have hplc : p.leadingCoeff =
-      ((Polynomial.X : Polynomial S) ^ n).leadingCoeff := by
-    simp [hp.leadingCoeff]
-  have hlower : (p - (Polynomial.X : Polynomial S) ^ n).degree < (n : WithBot ℕ) := by
-    simpa [Polynomial.degree_eq_natDegree hp.ne_zero] using
-      Polynomial.degree_sub_lt_left hpdeg hp.ne_zero hplc
-  obtain ⟨q₀, hq₀⟩ := Polynomial.map_surjective f hf
-    (p - (Polynomial.X : Polynomial S) ^ n)
-  let q := (Polynomial.X : Polynomial R) ^ n +
-    q₀ %ₘ (Polynomial.X : Polynomial R) ^ n
-  refine ⟨q, Polynomial.monic_X_pow_add ?_, ?_⟩
-  · simpa only [Polynomial.degree_X_pow] using
-      Polynomial.degree_modByMonic_lt q₀ (Polynomial.monic_X_pow n)
-  · dsimp only [q]
-    rw [Polynomial.map_add,
-      Polynomial.map_modByMonic f (Polynomial.monic_X_pow n), hq₀]
-    simp only [Polynomial.map_pow, Polynomial.map_X]
-    rw [(Polynomial.modByMonic_eq_self_iff (Polynomial.monic_X_pow n)).mpr <| by
-      simpa only [Polynomial.degree_X_pow] using hlower]
-    ring
-
 private theorem qs_map_monicSubmonoid_eq
     {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : Function.Surjective f) :
@@ -238,8 +195,9 @@ private theorem qs_map_monicSubmonoid_eq
   · rintro ⟨q, hq, rfl⟩
     exact hq.map f
   · intro hp
-    obtain ⟨q, hq, rfl⟩ := qs_exists_monic_lift f hf hp
-    exact Submonoid.mem_map_of_mem _ hq
+    obtain ⟨q, hmap, -, hq⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
+      (Polynomial.mem_lifts_of_surjective hf p) hp
+    exact ⟨q, hq, hmap⟩
 
 private theorem qs_monicLocalization_isFractionRing
     (k : Type*) [Field k] :
@@ -263,29 +221,11 @@ private theorem qs_nonzero_polynomial_maps_to_unit
     IsUnit (((algebraMap (Polynomial A)
       (Localization (qsMonicSubmonoid A))).comp
         (Polynomial.mapRingHom f)) p) := by
-  let p' := p * Polynomial.C p.leadingCoeff⁻¹
-  have hp' : p'.Monic := Polynomial.monic_mul_leadingCoeff_inv hp
-  let s : qsMonicSubmonoid A := ⟨p'.map f, hp'.map f⟩
-  have hmonic : IsUnit (algebraMap (Polynomial A)
-      (Localization (qsMonicSubmonoid A)) (s : Polynomial A)) :=
-    IsLocalization.map_units _ s
-  have hlc : IsUnit (f p.leadingCoeff) :=
-    (isUnit_iff_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr hp)).map f
-  have hconstant : IsUnit (algebraMap (Polynomial A)
-      (Localization (qsMonicSubmonoid A))
-        (Polynomial.C (f p.leadingCoeff))) :=
-    (Polynomial.isUnit_C.mpr hlc).map
-      (algebraMap (Polynomial A) (Localization (qsMonicSubmonoid A)))
-  have hpdecomp : p' * Polynomial.C p.leadingCoeff = p := by
-    simp only [p', mul_assoc, ← Polynomial.C_mul]
-    rw [inv_mul_cancel₀ (Polynomial.leadingCoeff_ne_zero.mpr hp), map_one, mul_one]
-  rw [← hpdecomp, map_mul]
-  change IsUnit
-    (algebraMap (Polynomial A) (Localization (qsMonicSubmonoid A))
-        (p'.map f) *
-      algebraMap (Polynomial A) (Localization (qsMonicSubmonoid A))
-        ((Polynomial.C p.leadingCoeff).map f))
-  simpa [s] using hmonic.mul hconstant
+  let g := (algebraMap (Polynomial A) (Localization (qsMonicSubmonoid A))).comp
+    (Polynomial.mapRingHom f)
+  refine isUnit_of_dvd_unit (map_dvd g (dvd_mul_right p (Polynomial.C p.leadingCoeff⁻¹))) ?_
+  exact IsLocalization.map_units _
+    (⟨_, (Polynomial.monic_mul_leadingCoeff_inv hp).map f⟩ : qsMonicSubmonoid A)
 
 private noncomputable def qsFractionToMonicLocalization
     (k A : Type*) [Field k] [CommRing A]
@@ -492,19 +432,12 @@ private theorem qsPolynomialPart_mul_eq_zero
       rw [Localization.mk_mul]
       change (a * c) /ₘ ((b : Polynomial R) * d) = 0
       rw [Polynomial.divByMonic_eq_zero_iff (b.property.mul d.property)]
-      by_cases ha : a = 0
-      · rw [ha, zero_mul, Polynomial.degree_zero, bot_lt_iff_ne_bot,
-          Ne, Polynomial.degree_eq_bot]
-        exact (b.property.mul d.property).ne_zero
-      by_cases hc : c = 0
-      · rw [hc, mul_zero, Polynomial.degree_zero, bot_lt_iff_ne_bot,
-          Ne, Polynomial.degree_eq_bot]
-        exact (b.property.mul d.property).ne_zero
+      rw [d.property.degree_mul]
+      have ha := (Polynomial.divByMonic_eq_zero_iff b.property).mp hx
+      have hc := (Polynomial.divByMonic_eq_zero_iff d.property).mp hy
       exact (Polynomial.degree_mul_le a c).trans_lt <|
-        (WithBot.add_lt_add_of_lt_of_le (Polynomial.degree_ne_bot.mpr hc)
-          ((Polynomial.divByMonic_eq_zero_iff b.property).mp hx)
-          ((Polynomial.divByMonic_eq_zero_iff d.property).mp hy).le).trans_le
-            d.property.degree_mul.ge
+        (add_le_add ha.le le_rfl).trans_lt <|
+          WithBot.add_lt_add_left (Polynomial.degree_ne_bot.mpr b.property.ne_zero) hc
 
 private theorem qs_isUnit_one_add_of_polynomialPart_eq_zero
     {R : Type*} [CommRing R]
@@ -520,27 +453,9 @@ private theorem qs_isUnit_one_add_of_polynomialPart_eq_zero
     change a /ₘ (b : Polynomial R) = 0 at hz
     have hdeg : a.degree < (b : Polynomial R).degree :=
       (Polynomial.divByMonic_eq_zero_iff b.property).mp hz
-    let s : qsMonicSubmonoid R :=
-      ⟨(b : Polynomial R) + a, b.property.add_of_left hdeg⟩
-    refine isUnit_iff_exists_inv.mpr
-      ⟨Localization.mk (b : Polynomial R) s, ?_⟩
-    calc
-      (1 + Localization.mk a b) * Localization.mk (b : Polynomial R) s =
-          (Localization.mk (b : Polynomial R) b + Localization.mk a b) *
-            Localization.mk (b : Polynomial R) s := by
-        rw [Localization.mk_self]
-      _ = Localization.mk ((b : Polynomial R) + a) b *
-            Localization.mk (b : Polynomial R) s := by
-        rw [Localization.add_mk_self]
-      _ = Localization.mk (((b : Polynomial R) + a) * b) (b * s) := by
-        rw [Localization.mk_mul]
-      _ = Localization.mk (↑(b * s) : Polynomial R) (b * s) := by
-        congr 1
-        simp only [Submonoid.coe_mul]
-        change ((b : Polynomial R) + a) * b =
-          (b : Polynomial R) * ((b : Polynomial R) + a)
-        exact mul_comm _ _
-      _ = 1 := Localization.mk_self (b * s)
+    rw [← Localization.mk_self b, Localization.add_mk_self, Localization.mk_eq_mk']
+    exact IsUnit.of_mul_eq_one _
+      (IsLocalization.mk'_mul_mk'_eq_one' _ b (b.property.add_of_left hdeg))
 
 private theorem qsPolynomialPart_C_mul
     {R : Type*} [CommRing R]
@@ -1000,95 +915,51 @@ private theorem qs_lift_invertible_matrix
       exact hXunit.mul hYunit
     · rw [Matrix.map_mul, hXmap, hYmap]
 
+/-- For a commutative local ring $R$, the image of any monic polynomial over its residue field
+in the localization at monic polynomials lifts under reduction to a unit in the corresponding
+localization of $R[X]$. -/
+private theorem qsResidueMonicMap_lifts_monic
+    (R : Type*) [commRing : CommRing R] [localRing : IsLocalRing R]
+    {p : Polynomial (IsLocalRing.ResidueField R)} (hp : p.Monic) :
+    ∃ u : (Localization (qsMonicSubmonoid R))ˣ, qsResidueMonicMap R u =
+      algebraMap (Polynomial (IsLocalRing.ResidueField R))
+        (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) p := by
+  have hmem : p ∈ (qsMonicSubmonoid R).map (Polynomial.mapRingHom (IsLocalRing.residue R)) := by
+    rw [qs_map_monicSubmonoid_eq _ IsLocalRing.residue_surjective]
+    exact hp
+  obtain ⟨q, hq, rfl⟩ := hmem
+  have hu := IsLocalization.map_units (Localization (qsMonicSubmonoid R))
+    (⟨q, hq⟩ : qsMonicSubmonoid R)
+  exact ⟨hu.unit, qsResidueMonicMap_algebraMap R q⟩
+
 private theorem qsResidueMonicMap_lifts_unit
     (R : Type*) [CommRing R] [IsLocalRing R]
     (z : Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R)))
     (hz : z ≠ 0) :
     ∃ u : (Localization (qsMonicSubmonoid R))ˣ,
       qsResidueMonicMap R u = z := by
-  classical
   let k := IsLocalRing.ResidueField R
-  let K := Localization (qsMonicSubmonoid k)
   let Q := Localization (qsMonicSubmonoid R)
-  let _ : IsFractionRing (Polynomial k) K :=
-    qs_monicLocalization_isFractionRing k
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (qsMonicSubmonoid k) z
-  have hb0 : algebraMap (Polynomial k) K (b : Polynomial k) ≠ 0 := by
-    intro hb
-    exact b.property.ne_zero ((IsFractionRing.injective (Polynomial k) K) (by simpa using hb))
+  have hb := IsLocalization.map_units (Localization (qsMonicSubmonoid k)) b
   have ha0 : a ≠ 0 := by
     intro ha
-    rw [ha, map_zero] at hab
-    exact hz ((mul_eq_zero.mp hab).resolve_right hb0)
-  let a' := a * Polynomial.C a.leadingCoeff⁻¹
-  have ha'monic : a'.Monic := Polynomial.monic_mul_leadingCoeff_inv ha0
-  obtain ⟨pa, hpamonic, hpamap⟩ :=
-    qs_exists_monic_lift (IsLocalRing.residue R)
-      IsLocalRing.residue_surjective ha'monic
-  obtain ⟨pb, hpbmonic, hpbmap⟩ :=
-    qs_exists_monic_lift (IsLocalRing.residue R)
-      IsLocalRing.residue_surjective b.property
+    apply hz
+    apply hb.mul_left_inj.mp
+    rw [hab, ha, map_zero, zero_mul]
+  obtain ⟨u, hu⟩ := qsResidueMonicMap_lifts_monic R (Polynomial.monic_mul_leadingCoeff_inv ha0)
+  obtain ⟨v, hv⟩ := qsResidueMonicMap_lifts_monic R b.property
   obtain ⟨r, hr⟩ := IsLocalRing.residue_surjective a.leadingCoeff
   have hlc0 : a.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr ha0
   have hrunit : IsUnit r :=
     (IsLocalRing.residue_ne_zero_iff_isUnit r).mp (by simpa [hr] using hlc0)
   have hscalar : IsUnit (algebraMap (Polynomial R) Q (Polynomial.C r)) :=
     (Polynomial.isUnit_C.mpr hrunit).map (algebraMap (Polynomial R) Q)
-  have hpaunit : IsUnit (algebraMap (Polynomial R) Q pa) :=
-    IsLocalization.map_units Q (⟨pa, hpamonic⟩ : qsMonicSubmonoid R)
-  have hpbunit : IsUnit (algebraMap (Polynomial R) Q pb) :=
-    IsLocalization.map_units Q (⟨pb, hpbmonic⟩ : qsMonicSubmonoid R)
-  let u : Qˣ := hscalar.unit * hpaunit.unit * hpbunit.unit⁻¹
-  refine ⟨u, ?_⟩
-  have hscalarMap : qsResidueMonicMap R
-      (algebraMap (Polynomial R) Q (Polynomial.C r)) =
-      algebraMap (Polynomial k) K (Polynomial.C a.leadingCoeff) := by
-    rw [qsResidueMonicMap_algebraMap, Polynomial.map_C, hr]
-  have hpaMap : qsResidueMonicMap R
-      (algebraMap (Polynomial R) Q pa) = algebraMap (Polynomial k) K a' := by
-    rw [qsResidueMonicMap_algebraMap, hpamap]
-  have hpbMap : qsResidueMonicMap R
-      (algebraMap (Polynomial R) Q pb) =
-      algebraMap (Polynomial k) K (b : Polynomial k) := by
-    rw [qsResidueMonicMap_algebraMap, hpbmap]
-  have hnormalize : Polynomial.C a.leadingCoeff * a' = a := by
-    dsimp only [a']
-    calc
-      Polynomial.C a.leadingCoeff *
-          (a * Polynomial.C a.leadingCoeff⁻¹) =
-          a * (Polynomial.C a.leadingCoeff *
-            Polynomial.C a.leadingCoeff⁻¹) := by ring
-      _ = a := by rw [← Polynomial.C_mul, mul_inv_cancel₀ hlc0]; simp
-  apply mul_right_cancel₀ hb0
-  change qsResidueMonicMap R (↑u : Q) *
-      algebraMap (Polynomial k) K (b : Polynomial k) =
-    z * algebraMap (Polynomial k) K (b : Polynomial k)
-  rw [hab]
-  simp only [u, Units.val_mul, map_mul]
-  rw [hscalar.unit_spec, hpaunit.unit_spec]
-  rw [hscalarMap, hpaMap]
-  have hnormalizeMap :
-      algebraMap (Polynomial k) K (Polynomial.C a.leadingCoeff) *
-        algebraMap (Polynomial k) K a' = algebraMap (Polynomial k) K a := by
-    rw [← map_mul, hnormalize]
-  rw [← hnormalizeMap]
-  have hpbcoe : (↑hpbunit.unit : Q) = algebraMap (Polynomial R) Q pb :=
-    hpbunit.unit_spec
-  have hpbMap' : qsResidueMonicMap R (↑hpbunit.unit : Q) =
-      algebraMap (Polynomial k) K (b : Polynomial k) := by
-    rw [hpbcoe, hpbMap]
-  rw [← hpbMap']
-  have hcancel :
-      qsResidueMonicMap R (↑(hpbunit.unit⁻¹) : Q) *
-        qsResidueMonicMap R (↑hpbunit.unit : Q) = 1 := by
-    rw [← map_mul]
-    simp
-  calc
-    _ = algebraMap (Polynomial k) K (Polynomial.C a.leadingCoeff) *
-        algebraMap (Polynomial k) K a' *
-          (qsResidueMonicMap R (↑(hpbunit.unit⁻¹) : Q) *
-            qsResidueMonicMap R (↑hpbunit.unit : Q)) := by ring
-    _ = _ := by rw [hcancel, mul_one]
+  refine ⟨u * hscalar.unit * v⁻¹, hb.mul_left_inj.mp ?_⟩
+  rw [hab, ← hv, ← map_mul, Units.val_mul, Units.inv_mul_cancel_right]
+  rw [Units.val_mul, map_mul, hu, hscalar.unit_spec, qsResidueMonicMap_algebraMap,
+    Polynomial.map_C, hr, ← map_mul]
+  rw [mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hlc0, map_one, mul_one]
 
 private theorem qs_lift_residue_invertible_matrix
     (R : Type*) [CommRing R] [IsLocalRing R]
