@@ -8,6 +8,8 @@ Two-period General Equilibrium with Incomplete markets (GEI): sequential budget 
 - [Hart's non-existence obstruction for real-asset incomplete markets](hart-non-existence-with-real-assets.md)
 - [Pseudo-equilibrium of a real-asset incomplete-markets economy](real-asset-pseudo-equilibrium.md)
 - [Existence of pseudo-equilibria in real-asset incomplete-markets economies](existence-of-real-asset-pseudo-equilibria.md)
+- [Extended excess demand with a transfer plane](extended-excess-demand-with-a-transfer-plane.md)
+- [Degree one for extended excess demand](degree-one-for-extended-excess-demand.md)
 - [Generic full rank of real-asset pseudo-equilibria](generic-full-rank-of-real-asset-pseudo-equilibria.md)
 - [A full-rank pseudo-equilibrium defines a Radner equilibrium](full-rank-pseudo-equilibrium-is-a-radner-equilibrium.md)
 - [Duffie–Shafer generic existence of real-asset incomplete-markets equilibrium](duffie-shafer-generic-existence-of-radner-equilibrium.md)

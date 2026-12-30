@@ -20,6 +20,7 @@ Smooth manifolds and smooth maps between them: immersions, submersions, transver
 - [A closed simply connected topological 4-manifold with no smooth structure](four-manifold-not-smooth.md)
 - [Collar neighborhood theorem (topological form)](topological-collar-neighborhood-of-smoot.md)
 - [Hadamard–Caccioppoli global inverse theorem](hadamard-caccioppoli-global-inverse.md)
+- [Mod two degree of a proper map to Euclidean space](mod-two-degree-for-a-proper-map-to-euclidean-space.md)
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
 - [Normal bundle of a submanifold of Euclidean space](normal-bundle-of-a-submanifold-of-euclidean-space.md)

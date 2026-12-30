@@ -13,15 +13,17 @@ Consider a [two-period GEI economy](incomplete-asset-market-gei-economy.md) with
 
 ## Proof depends on
 
+- [Extended excess demand with a transfer plane](extended-excess-demand-with-a-transfer-plane.md)
+- [Degree one for extended excess demand](degree-one-for-extended-excess-demand.md): a zero gives a pseudo-equilibrium by market clearing.
+- [Mod two degree of a proper map to Euclidean space](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/mod-two-degree-for-a-proper-map-to-euclidean-space.md): nonzero degree gives a zero even for continuous demand.
 - [Real Grassmannian](../../../../Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/real-grassmannian.md)
 
 ## Expansion
 
-A good expansion adds pages for:
-
-- the mod 2 degree of a proper smooth map between smooth manifolds of the same dimension, and its homotopy invariance;
-- the extended excess-demand map of the economy on $\Delta_{++}^{L(1+|S|) - 1} \times \operatorname{Gr}(J, \mathbb{R}^{|S|})$, as a definition;
-- the mod 2 degree of that map.
+Check the boundary assumptions in Duffie and Shafer, Theorems 1–2. The degree argument
+linked above uses continuity on the entire closed consumption orthant, strict increase
+in each good and strict concavity. If smoothness is required only on the interior,
+verify continuity at boundary bundles separately or supply a replacement argument.
 
 ## Sources
 
