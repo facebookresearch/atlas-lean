@@ -59,17 +59,6 @@ open Finset SimpleGraph
 
 /-! ## A. Uniqueness of cycles with a given edge set -/
 
-/-- For lists `l₁ l₂` over a type with decidable equality, if `e :: l₁` and `e :: l₂` have no
-duplicates and the same underlying finset, then `l₁` and `l₂` have the same underlying finset. -/
-private lemma ons_toFinset_eq_of_cons_toFinset_eq
-    {α : Type*} [DecidableEq α] {e : α} {l₁ l₂ : List α}
-    (hn₁ : (e :: l₁).Nodup) (hn₂ : (e :: l₂).Nodup)
-    (h : (e :: l₁).toFinset = (e :: l₂).toFinset) :
-    l₁.toFinset = l₂.toFinset := by
-  rw [List.toFinset_cons, List.toFinset_cons] at h
-  exact (Finset.insert_right_inj (mt List.mem_toFinset.mp hn₁.notMem)
-    (mt List.mem_toFinset.mp hn₂.notMem)).mp h
-
 lemma ons_isPath_eq_of_edges_toFinset_eq
     {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     {u v : V} (p q : G.Walk u v) (hp : p.IsPath) (hq : q.IsPath)
@@ -104,9 +93,10 @@ lemma ons_isPath_eq_of_edges_toFinset_eq
             simpa using hp.tail
           have hqTail : q.IsPath := by
             simpa using hq.tail
-          have htailEdges : p.edges.toFinset = q.edges.toFinset :=
-            ons_toFinset_eq_of_cons_toFinset_eq hp.isTrail.edges_nodup
-              hq.isTrail.edges_nodup hedges
+          have htailEdges : p.edges.toFinset = q.edges.toFinset := by
+            simp only [SimpleGraph.Walk.edges_cons, List.toFinset_cons] at hedges
+            exact (Finset.insert_right_inj (mt List.mem_toFinset.mp hp.isTrail.edges_nodup.notMem)
+              (mt List.mem_toFinset.mp hq.isTrail.edges_nodup.notMem)).mp hedges
           have hpq : p = q := ih q hpTail hqTail htailEdges
           subst q
           rfl
@@ -129,8 +119,10 @@ lemma ons_rooted_isCycle_eq_of_snd_edges_eq
       rw [← hsnd]
     rw [← p.cons_tail_eq hpne, SimpleGraph.Walk.edges_cons] at hpnodup hedges'
     rw [← q.cons_tail_eq hqne, SimpleGraph.Walk.edges_cons, hedgeSnd] at hqnodup hedges'
+    rw [List.toFinset_cons, List.toFinset_cons] at hedges'
     simpa [qtail, SimpleGraph.Walk.edges_copy] using
-      ons_toFinset_eq_of_cons_toFinset_eq hpnodup hqnodup hedges'
+      (Finset.insert_right_inj (mt List.mem_toFinset.mp hpnodup.notMem)
+        (mt List.mem_toFinset.mp hqnodup.notMem)).mp hedges'
   have hqtailPath : qtail.IsPath := by
     exact (SimpleGraph.Walk.isPath_copy q.tail hsnd.symm rfl).mpr
       hq.isPath_tail

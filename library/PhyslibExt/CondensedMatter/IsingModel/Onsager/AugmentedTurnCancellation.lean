@@ -710,23 +710,6 @@ lemma ons_visits_involutiveLoopRev
     simp only [ons_involutiveLoopRev, neg_neg, hi]
     exact hrev e
 
-/-- For `n ≠ 0` and a function `g : Fin n → Fin n → M` into a commutative monoid `M`, reindexing
-by `k ↦ -(k + 1)` gives `∏ k, g (-(k + 1)) (-k) = ∏ k, g k (k + 1)`. -/
-private lemma ons_prod_cyclicRev
-    {M : Type*} [CommMonoid M] {n : ℕ} [NeZero n] (g : Fin n → Fin n → M) :
-    ∏ k : Fin n, g (-(k + 1)) (-k) = ∏ k : Fin n, g k (k + 1) := by
-  rw [← Equiv.prod_comp
-    ((Equiv.addRight (1 : Fin n)).trans (Equiv.neg (Fin n)))
-    (fun j ↦ g j (j + 1))]
-  apply Finset.prod_congr rfl
-  intro k hk
-  have hrho :
-      ((Equiv.addRight (1 : Fin n)).trans
-        (Equiv.neg (Fin n))) k = -(k + 1) := rfl
-  rw [hrho]
-  have hk1 : (-(k + 1) + 1 : Fin n) = -k := by abel
-  rw [hk1]
-
 lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
     {E : Type*} [Fintype E] [DecidableEq E]
     {n : ℕ} [NeZero n]
@@ -775,7 +758,8 @@ lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
         intro k hk
         exact hq _ _
       _ = ∏ k, q (loop k) (loop (k + 1)) :=
-        ons_prod_cyclicRev (fun a b ↦ q (loop a) (loop b))
+        Fintype.prod_equiv ((Equiv.addRight 1).trans (Equiv.neg _)) _ _
+          fun k ↦ by simp [neg_add_rev, add_comm, add_left_comm]
   have hturn :
       (∏ k, ons_turnW omega
           (dir (ons_involutiveLoopRev rev loop (k + 1)))
@@ -793,8 +777,8 @@ lemma ons_loopWeight_stateWeightedReversibleTurnMatrix_loopRev
         rw [ons_turnW_rev, ons_turnW_omega_inv]
       _ = ∏ k, ons_turnW omega⁻¹
           (dir (loop (k + 1))) (dir (loop k)) :=
-        ons_prod_cyclicRev
-          (fun a b ↦ ons_turnW omega⁻¹ (dir (loop b)) (dir (loop a)))
+        Fintype.prod_equiv ((Equiv.addRight 1).trans (Equiv.neg _)) _ _
+          fun k ↦ by simp [neg_add_rev, add_comm, add_left_comm]
       _ = _ := ons_cyclicTurnProduct_omega_inv omega homega hI
         (fun k ↦ dir (loop k))
   rw [hstate, hqprod, hturn]

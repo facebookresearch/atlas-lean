@@ -51,14 +51,6 @@ open Finset SimpleGraph StatMech.Ising
 
 /-! ## A. Splitting off a cycle -/
 
-private lemma incCount_union_of_disjoint
-    {V : Type*} [DecidableEq V]
-    (A B : Finset (Sym2 V)) (hdisj : Disjoint A B) (v : V) :
-    incCount (A ∪ B) v = incCount A v + incCount B v := by
-  unfold incCount
-  rw [Finset.filter_union, Finset.card_union_of_disjoint]
-  exact hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-
 lemma ons_decorated_split_cycle_at_external
     (L : ℕ) [Fact (2 < L)]
     (D : ons_DecoratedEvenSubgraph L) (d : ons_Dart L)
@@ -165,7 +157,10 @@ lemma ons_decorated_split_cycle_at_external
   have hcountR (v : ons_Dart L)
       (hvend : v = d ∨ v = ons_dartRev L d) :
       incCount Rfin v = 0 := by
-    have hsum := incCount_union_of_disjoint C Rfin hdisj v
+    have hsum : incCount (C ∪ Rfin) v = incCount C v + incCount Rfin v := by
+      rw [incCount, Finset.filter_union, Finset.card_union_of_disjoint
+        (hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _))]
+      rfl
     rw [← hsplit, hcountD v hd hvend, hcountC v hvend] at hsum
     omega
   have hcountRSupport (v : ons_Dart L) (hvq : v ∈ q.support) :

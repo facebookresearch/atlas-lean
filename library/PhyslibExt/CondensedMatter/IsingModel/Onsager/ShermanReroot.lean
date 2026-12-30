@@ -155,28 +155,6 @@ private noncomputable def ons_markedTerm (Lambda : Matrix E E ℂ) (e r : E)
     ons_loopWeight Lambda v / (ons_visitCount e v : ℂ)
   else 0
 
-private lemma ons_markedTerm_eq_rerootTerm (Lambda : Matrix E E ℂ) (e r : E)
-    (k : Fin n) (v : Fin n → E) :
-    ons_markedTerm Lambda e r k v = ons_rerootTerm Lambda e r (ons_rotate k v) := by
-  unfold ons_markedTerm ons_rerootTerm
-  by_cases h : (∀ j, v j ≠ r) ∧ v k = e
-  · rw [ite_eq_left h]
-    have hrot : (∀ j, ons_rotate k v j ≠ r) ∧ ons_rotate k v 0 = e :=
-      ⟨(ons_avoids_rotate r k v).2 h.1, by simpa using h.2⟩
-    rw [ite_eq_left hrot, ons_loopWeight_rotate, ons_visitCount_rotate]
-  · rw [ite_eq_right h]
-    have hrot : ¬ ((∀ j, ons_rotate k v j ≠ r) ∧ ons_rotate k v 0 = e) := by
-      intro hr
-      apply h
-      exact ⟨(ons_avoids_rotate r k v).1 hr.1, by simpa using hr.2⟩
-    rw [ite_eq_right hrot]
-
-private lemma ons_sum_markedTerm (Lambda : Matrix E E ℂ) (e r : E) (k : Fin n) :
-    ∑ v : Fin n → E, ons_markedTerm Lambda e r k v =
-      ∑ v : Fin n → E, ons_rerootTerm Lambda e r v := by
-  simp_rw [ons_markedTerm_eq_rerootTerm]
-  exact Equiv.sum_comp (ons_rotateEquiv k) (ons_rerootTerm Lambda e r)
-
 private lemma ons_sum_marks_recovers_weight (Lambda : Matrix E E ℂ) (e r : E)
     (v : Fin n → E) :
     (∑ k : Fin n, ons_markedTerm Lambda e r k v) =
@@ -232,8 +210,11 @@ lemma ons_loopSum_div_length_eq_rerooted (Lambda : Matrix E E ℂ) (e r : E) :
       (∑ v : Fin n → E, ∑ k : Fin n, ons_markedTerm Lambda e r k v) =
         (n : ℂ) * ∑ v : Fin n → E, ons_rerootTerm Lambda e r v := by
     rw [Finset.sum_comm]
-    simp_rw [ons_sum_markedTerm]
-    simp
+    trans ∑ _k : Fin n, ∑ v : Fin n → E, ons_rerootTerm Lambda e r v
+    · refine Finset.sum_congr rfl fun k _ => Fintype.sum_equiv (ons_rotateEquiv k) _ _ fun v => ?_
+      simp only [ons_markedTerm, ons_rerootTerm, ons_rotateEquiv, Equiv.coe_fn_mk,
+        ons_avoids_rotate, ons_rotate_zero, ons_loopWeight_rotate, ons_visitCount_rotate]
+    · simp
   have hleft :
       (∑ v : Fin n → E, ∑ k : Fin n, ons_markedTerm Lambda e r k v) =
         ∑ v ∈ Finset.univ.filter (fun v : Fin n → E =>
