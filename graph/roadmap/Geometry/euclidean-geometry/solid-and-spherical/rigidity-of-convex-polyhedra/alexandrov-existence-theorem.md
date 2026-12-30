@@ -15,7 +15,7 @@ Abstract polyhedral surfaces, their curvature and intrinsic convexity are define
 ## Proof depends on
 
 - [Alexandrov's uniqueness theorem](alexandrov-intrinsic-rigidity.md): it makes the realization map from convex polytopes with $n$ vertices to intrinsically convex metrics with $n$ cone points injective.
-- [Mapping lemma for proper injections between manifolds](mapping-lemma-for-proper-injections.md)
+- [Mapping lemma for proper injections between manifolds](surjectivity-of-proper-injections.md)
 
 ## Expansion
 
