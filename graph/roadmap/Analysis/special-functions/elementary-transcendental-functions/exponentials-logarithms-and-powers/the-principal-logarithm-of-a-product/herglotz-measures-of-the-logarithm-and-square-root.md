@@ -16,9 +16,11 @@ This Herglotz representation has no linear drift. Its measure is supported on th
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../principal-logarithm-holomorphic.md)
-- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md)
+- [Negative-axis measure of the principal square root](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/negative-axis-measure-of-the-principal-square-root.md): the integral identity, with the integrability of $\sqrt{-t}/(1+t^2)$ on $(-\infty,0)$.
+- [Herglotz–Nevanlinna functions on the upper half-plane](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md): the class to which the square root on the upper half-plane belongs.
+- [Interval inversion and unique representing data](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/boundary-recovery-of-herglotz-measures/interval-inversion-and-unique-representing-data.md): the representing measure and constants are unique.
+- [Two half-plane maps from the principal square root](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/complex-boundary-values-of-half-plane-self-maps/two-half-plane-maps-from-the-principal-square-root.md): holomorphy and positivity of the imaginary part of the square root on the upper half-plane.
+- [Differentiating a Herglotz integral off its support](../../../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/differentiating-a-herglotz-integral-off-its-support.md): local domination of the compensated kernel off the support.
 
 ## Related topics
 
@@ -26,13 +28,7 @@ This Herglotz representation has no linear drift. Its measure is supported on th
 
 ## Expansion
 
-A good expansion links:
-
-- the bound $|K(t,z)|\le C_Q/(1+t^2)$ for $t\le0$ and $z$ in a compact subset $Q$ of $\Omega$;
-- the integrals $\int_0^\infty du/(u^2+w^2)=\pi/(2w)$ for $\operatorname{Re}w>0$, and $\int_0^\infty du/(1+u^4)=\pi/(2\sqrt2)$;
-- the substitution $s=u^2$ by [change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md);
-- uniqueness of the representing data of a Herglotz–Nevanlinna function, through the limit of $\frac1\pi\int_\alpha^\gamma\operatorname{Im}F(x+i\varepsilon)\,dx$ as $\varepsilon\downarrow0$;
-- [Dynkin's π–λ theorem](../../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md), for measures agreeing on bounded open intervals.
+- Check the representation and the normalization of the density against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, the example after Theorem 3.20, p. 122, and Theorem 3.23, (3.104)–(3.105), p. 123.
 
 ## Sources
 
