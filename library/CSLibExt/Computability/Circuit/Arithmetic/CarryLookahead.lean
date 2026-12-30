@@ -400,6 +400,67 @@ theorem rcaInput_eq_b {a i : ℕ} (h : a = n + i) (hi : i < n) (ha : a < 2 * n +
     rcaInput x y c ⟨a, ha⟩ = y.getLsbD i := by
   subst h; exact rcaInput_b x y c hi ha
 
+-- Evaluate the wiring once, before choosing Boolean values or gate depths.
+section GateValues
+
+variable {U : Type} (I : Interpretation arithSignature U) (inp : Fin (2 * n + 1) → U)
+
+private def gateValue (op : ArithGate) (a b : U) : U :=
+  I op fun j => if j.val = 0 then a else b
+
+private theorem eval_binLine {m g : ℕ} (op : ArithGate) (u v : Wire m g) (args : Fin m → U)
+    (gates : Fin g → U) :
+    (binLine op u v).eval I args gates =
+      gateValue I op (Wire.elim args gates u) (Wire.elim args gates v) := by
+  simp only [Line.eval, binLine, gateValue, Function.comp_def, apply_ite (Wire.elim args gates)]
+
+private theorem levels_zero_gates (i : ℕ) (hi : i < n) :
+    (levels n 0).eval I inp ⟨gNum n 0 i, gNum_lt 0 hi⟩ =
+      gateValue I .and (inp ⟨i, by omega⟩) (inp ⟨n + i, by omega⟩) ∧
+    (levels n 0).eval I inp ⟨pNum n 0 i, pNum_lt 0 hi⟩ =
+      gateValue I .xor (inp ⟨i, by omega⟩) (inp ⟨n + i, by omega⟩) := by
+  constructor
+  · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + 2 * i, _⟩ = _
+    rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i) (by omega)]
+    simp only [line0, show 2 * i % 2 = 0 by omega, show 2 * i / 2 = i by omega,
+      ↓reduceIte, eval_binLine, Wire.elim_input]
+  · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + (2 * i + 1), _⟩ = _
+    rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i + 1) (by omega)]
+    simp only [line0, show (2 * i + 1) % 2 ≠ 0 by omega, show (2 * i + 1) / 2 = i by omega,
+      ↓reduceIte, eval_binLine, Wire.elim_input]
+
+private theorem levels_succ_gates (k i : ℕ) (hi : i < n) :
+    let prev := (levels n k).eval I inp
+    (levels n (k + 1)).eval I inp ⟨gNum n (k + 1) i, gNum_lt _ hi⟩ =
+      gateValue I .or (prev ⟨gNum n k i, gNum_lt k hi⟩)
+        (gateValue I .and (prev ⟨pNum n k i, pNum_lt k hi⟩)
+          (prev ⟨gNum n k (partner k i), gNum_lt k (partner_lt hi)⟩)) ∧
+    (levels n (k + 1)).eval I inp ⟨pNum n (k + 1) i, pNum_lt _ hi⟩ =
+      gateValue I .and (prev ⟨pNum n k i, pNum_lt k hi⟩)
+        (prev ⟨pNum n k (partner k i), pNum_lt k (partner_lt hi)⟩) := by
+  have hq := partner_lt (k := k) hi
+  have hT := appendGates_eval_ge (levels n k) I inp (3 * n) (lineK n k) (3 * i) (by omega)
+  simp only [lineK, show 3 * i % 3 = 0 by omega, show 3 * i / 3 = i by omega,
+    ↓reduceDIte, eval_binLine, Wire.elim_gate] at hT
+  rw [appendGates_eval_lt (hk := pNum_lt k hi),
+    appendGates_eval_lt (hk := gNum_lt k hq)] at hT
+  constructor
+  · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
+      ⟨levelBase n k + (3 * i + 1), _⟩ = _
+    rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 1) (by omega)]
+    simp only [lineK, show (3 * i + 1) % 3 = 1 by omega, show (3 * i + 1) / 3 = i by omega,
+      Nat.one_ne_zero, ↓reduceDIte, eval_binLine, Wire.elim_gate, Nat.add_sub_cancel]
+    rw [appendGates_eval_lt (hk := gNum_lt k hi), hT]
+  · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
+      ⟨levelBase n k + (3 * i + 2), _⟩ = _
+    rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 2) (by omega)]
+    simp only [lineK, show (3 * i + 2) % 3 = 2 by omega, show (3 * i + 2) / 3 = i by omega,
+      Nat.reduceEqDiff, ↓reduceDIte, eval_binLine, Wire.elim_gate]
+    rw [appendGates_eval_lt (hk := pNum_lt k hi),
+      appendGates_eval_lt (hk := pNum_lt k hq)]
+
+end GateValues
+
 /-- **Level 0 computes generate and propagate.** Let $x$ and $y$ be $n$-bit vectors and $c$ a carry
 bit, and evaluate level $0$ of the adder on the bits of $x$, the bits of $y$ and $c$. For every
 bit $i < n$, the gate holding the generate signal of bit $i$ carries the generate signal, and the
@@ -410,24 +471,10 @@ theorem levels_zero_eval (i : ℕ) (hi : i < n) :
       (gpSpec x y 0 i).1 ∧
     (levels n 0).eval arithInterpretation (rcaInput x y c) ⟨pNum n 0 i, pNum_lt 0 hi⟩ =
       (gpSpec x y 0 i).2 := by
+  have h := levels_zero_gates arithInterpretation (rcaInput x y c) i hi
+  rw [rcaInput_a x y c hi, rcaInput_b x y c hi] at h
   rw [gpSpec_zero]
-  constructor
-  · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + 2 * i, _⟩ = _
-    rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i) (by omega)]
-    have h2 : 2 * i % 2 = 0 := by omega
-    simp only [line0, h2, ↓reduceIte, binLine_eval, arithInterpretation, Wire.elim_input,
-      Nat.one_ne_zero]
-    rw [rcaInput_eq_a x y c (by omega : 2 * i / 2 = i) hi,
-      rcaInput_eq_b x y c (by omega : n + 2 * i / 2 = n + i) hi]
-    rfl
-  · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + (2 * i + 1), _⟩ = _
-    rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i + 1) (by omega)]
-    have h2 : (2 * i + 1) % 2 = 1 := by omega
-    simp only [line0, h2, Nat.one_ne_zero, ↓reduceIte, binLine_eval, arithInterpretation,
-      Wire.elim_input]
-    rw [rcaInput_eq_a x y c (by omega : (2 * i + 1) / 2 = i) hi,
-      rcaInput_eq_b x y c (by omega : n + (2 * i + 1) / 2 = n + i) hi]
-    rfl
+  exact h
 
 private theorem or_and_self (a b : Bool) : (a || (b && a)) = a := by cases a <;> cases b <;> rfl
 
@@ -444,51 +491,12 @@ theorem levels_eval : ∀ (k i : ℕ) (hi : i < n),
       (gpSpec x y k i).2
   | 0, i, hi => levels_zero_eval x y c i hi
   | k + 1, i, hi => by
-      have ih := levels_eval k
-      have hq := partner_lt (k := k) hi
-      -- level-`k` values seen from inside level `k + 1`
-      have hG : ∀ b (hb : b < n), (appendGates (levels n k) (3 * n) (lineK n k)).eval
-          arithInterpretation (rcaInput x y c) ⟨gNum n k b, by have := gNum_lt k hb; omega⟩ =
-          (gpSpec x y k b).1 := fun b hb => by
-        rw [appendGates_eval_lt _ _ _ _ _ (gNum n k b) (gNum_lt k hb)]; exact (ih b hb).1
-      have hP : ∀ b (hb : b < n), (appendGates (levels n k) (3 * n) (lineK n k)).eval
-          arithInterpretation (rcaInput x y c) ⟨pNum n k b, by have := pNum_lt k hb; omega⟩ =
-          (gpSpec x y k b).2 := fun b hb => by
-        rw [appendGates_eval_lt _ _ _ _ _ (pNum n k b) (pNum_lt k hb)]; exact (ih b hb).2
-      -- role 0: `P_i ∧ G_q`
-      have hT : (appendGates (levels n k) (3 * n) (lineK n k)).eval arithInterpretation
-          (rcaInput x y c) ⟨levelBase n k + 3 * i, by omega⟩ =
-          ((gpSpec x y k i).2 && (gpSpec x y k (partner k i)).1) := by
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i) (by omega)]
-        have e0 : 3 * i % 3 = 0 := by omega
-        have e1 : 3 * i / 3 = i := by omega
-        simp only [lineK, e0, e1, ↓reduceDIte, binLine_eval, arithInterpretation,
-          Wire.elim_gate, Nat.one_ne_zero, ↓reduceIte]
-        rw [hP i hi, hG _ hq]
-      have hS := gpSpec_succ x y k i
-      constructor
-      · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
-          ⟨levelBase n k + (3 * i + 1), _⟩ = _
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 1) (by omega)]
-        have e0 : (3 * i + 1) % 3 = 1 := by omega
-        have e1 : (3 * i + 1) / 3 = i := by omega
-        simp only [lineK, e0, e1, Nat.one_ne_zero, ↓reduceDIte, binLine_eval,
-          arithInterpretation, Wire.elim_gate, ↓reduceIte, Nat.add_sub_cancel]
-        rw [hG i hi, hT, hS]
-        unfold partner
-        split_ifs <;> simp [combine, or_and_self]
-      · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
-          ⟨levelBase n k + (3 * i + 2), _⟩ = _
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 2) (by omega)]
-        have e0 : (3 * i + 2) % 3 = 2 := by omega
-        have e1 : (3 * i + 2) / 3 = i := by omega
-        have n0 : ¬ (2 : ℕ) = 0 := by decide
-        have n1 : ¬ (2 : ℕ) = 1 := by decide
-        simp only [lineK, e0, e1, n0, n1, ↓reduceDIte, binLine_eval, arithInterpretation,
-          Wire.elim_gate, ↓reduceIte, Nat.one_ne_zero]
-        rw [hP i hi, hP _ hq, hS]
-        unfold partner
-        split_ifs <;> simp [combine]
+      have h := levels_succ_gates arithInterpretation (rcaInput x y c) k i hi
+      have ihBit := levels_eval k i hi
+      have ihPartner := levels_eval k (partner k i) (partner_lt hi)
+      rw [h.1, h.2, ihBit.1, ihBit.2, ihPartner.1, ihPartner.2, gpSpec_succ]
+      unfold partner
+      split_ifs <;> simp [gateValue, arithInterpretation, combine, or_and_self]
 
 /-- **Level-0 gates are unchanged by later levels.** For the $n$-bit adder, every interpretation
 of the XOR, AND and OR gates in a type $U$, every assignment of values in $U$ to the $2n + 1$
@@ -505,6 +513,40 @@ theorem levels_eval_base {U : Type} (I : Interpretation arithSignature U)
       rw [appendGates_eval_lt _ _ _ _ _ a (by have := levelBase_mono n K; omega)]
       exact levels_eval_base I inp K a ha
 
+section FinalGates
+
+variable {U : Type} (I : Interpretation arithSignature U) (inp : Fin (2 * n + 1) → U)
+
+private theorem claProgram_carry_gate (K i : ℕ) (hi : i < n) :
+    (claProgram n K).eval I inp ⟨levelBase n K + (3 * i + 1), by omega⟩ =
+      gateValue I .or ((levels n K).eval I inp ⟨gNum n K i, gNum_lt K hi⟩)
+        (gateValue I .and ((levels n K).eval I inp ⟨pNum n K i, pNum_lt K hi⟩)
+          (inp ⟨2 * n, by omega⟩)) := by
+  have hT := appendGates_eval_ge (levels n K) I inp (3 * n) (lineF n K) (3 * i) (by omega)
+  simp only [lineF, show 3 * i % 3 = 0 by omega, show 3 * i / 3 = i by omega,
+    ↓reduceDIte, eval_binLine, Wire.elim_gate, Wire.elim_input] at hT
+  unfold claProgram
+  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 1) (by omega)]
+  simp only [lineF, show (3 * i + 1) % 3 = 1 by omega, show (3 * i + 1) / 3 = i by omega,
+    Nat.one_ne_zero, ↓reduceDIte, eval_binLine, Wire.elim_gate, Nat.add_sub_cancel]
+  rw [hT, appendGates_eval_lt (hk := gNum_lt K hi),
+    appendGates_eval_lt (hk := pNum_lt K hi)]
+
+private theorem claProgram_sum_gate (K i : ℕ) (hi : i < n) :
+    (claProgram n K).eval I inp ⟨levelBase n K + (3 * i + 2), by omega⟩ =
+      gateValue I .xor ((levels n 0).eval I inp ⟨pNum n 0 i, pNum_lt 0 hi⟩)
+        (if i = 0 then inp ⟨2 * n, by omega⟩
+         else (claProgram n K).eval I inp ⟨levelBase n K + (3 * (i - 1) + 1), by omega⟩) := by
+  unfold claProgram
+  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 2) (by omega)]
+  simp only [lineF, show (3 * i + 2) % 3 = 2 by omega, show (3 * i + 2) / 3 = i by omega,
+    Nat.reduceEqDiff, ↓reduceDIte, eval_binLine, Wire.elim_gate]
+  rw [appendGates_eval_lt (hk := lt_of_lt_of_le (pNum_lt 0 hi) (levelBase_mono n K)),
+    levels_eval_base I inp K _ (pNum_lt 0 hi)]
+  split_ifs <;> rfl
+
+end FinalGates
+
 /-- **The carry gates.** Let $x, y$ be $n$-bit vectors, $c$ a carry-in bit and $K$ a natural number
 with $n \le 2^K$. Evaluate the gate program of the $n$-bit adder with $K$ Kogge–Stone levels in
 the Boolean interpretation of the XOR/AND/OR basis, on the input made of the bits of $x$, the bits
@@ -515,23 +557,8 @@ theorem claProgram_carry {K : ℕ} (hK : n ≤ 2 ^ K) (i : ℕ) (hi : i < n) :
     (claProgram n K).eval arithInterpretation (rcaInput x y c)
         ⟨levelBase n K + (3 * i + 1), by omega⟩ = BitVec.carry (i + 1) x y c := by
   have hL := levels_eval x y c K i hi
-  have hU : (claProgram n K).eval arithInterpretation (rcaInput x y c)
-      ⟨levelBase n K + 3 * i, by omega⟩ = ((gpSpec x y K i).2 && c) := by
-    unfold claProgram
-    rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i) (by omega)]
-    have e0 : 3 * i % 3 = 0 := by omega
-    have e1 : 3 * i / 3 = i := by omega
-    simp only [lineF, e0, e1, ↓reduceDIte, binLine_eval, arithInterpretation,
-      Wire.elim_gate, Wire.elim_input, Nat.one_ne_zero, ↓reduceIte]
-    rw [appendGates_eval_lt _ _ _ _ _ (pNum n K i) (pNum_lt K hi), hL.2, rcaInput_c]
-  unfold claProgram at hU ⊢
-  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 1) (by omega)]
-  have e0 : (3 * i + 1) % 3 = 1 := by omega
-  have e1 : (3 * i + 1) / 3 = i := by omega
-  simp only [lineF, e0, e1, Nat.one_ne_zero, ↓reduceDIte, binLine_eval, arithInterpretation,
-    Wire.elim_gate, ↓reduceIte, Nat.add_sub_cancel]
-  rw [appendGates_eval_lt _ _ _ _ _ (gNum n K i) (gNum_lt K hi), hL.1, hU,
-    carry_of_gpSpec x y c hK hi]
+  rw [claProgram_carry_gate _ _ K i hi, hL.1, hL.2, rcaInput_c, carry_of_gpSpec x y c hK hi]
+  rfl
 
 /-- **The sum gates.** Let $x, y$ be $n$-bit vectors with bits $x_i$, $y_i$, $c$ a carry-in bit
 and $K$ a natural number with $n \le 2^K$. Evaluate the gate program of the $n$-bit adder with
@@ -543,31 +570,13 @@ theorem claProgram_sum {K : ℕ} (hK : n ≤ 2 ^ K) (i : ℕ) (hi : i < n) :
     (claProgram n K).eval arithInterpretation (rcaInput x y c)
         ⟨levelBase n K + (3 * i + 2), by omega⟩ =
       ((x.getLsbD i ^^ y.getLsbD i) ^^ BitVec.carry i x y c) := by
-  have hp : (claProgram n K).eval arithInterpretation (rcaInput x y c)
-      ⟨pNum n 0 i, by have := pNum_lt 0 hi; have := levelBase_mono n K; omega⟩ =
-      (x.getLsbD i ^^ y.getLsbD i) := by
-    unfold claProgram
-    rw [appendGates_eval_lt _ _ _ _ _ (pNum n 0 i)
-        (by have := pNum_lt 0 hi; have := levelBase_mono n K; omega),
-      levels_eval_base arithInterpretation (rcaInput x y c) K (pNum n 0 i) (pNum_lt 0 hi),
-      (levels_zero_eval x y c i hi).2,
-      gpSpec_zero]
+  rw [claProgram_sum_gate _ _ K i hi, (levels_zero_eval x y c i hi).2, gpSpec_zero]
+  split_ifs with h
+  · subst i
+    rw [rcaInput_c, BitVec.carry_zero]
     rfl
-  have hC := fun j hj => claProgram_carry x y c hK j hj
-  unfold claProgram at hp hC ⊢
-  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 2) (by omega)]
-  have e0 : (3 * i + 2) % 3 = 2 := by omega
-  have e1 : (3 * i + 2) / 3 = i := by omega
-  have n0 : ¬ (2 : ℕ) = 0 := by decide
-  have n1 : ¬ (2 : ℕ) = 1 := by decide
-  by_cases hi0 : i = 0
-  · subst hi0
-    simp only [lineF, e0, e1, n0, n1, ↓reduceDIte, binLine_eval, arithInterpretation,
-      Wire.elim_gate, Wire.elim_input, ↓reduceIte, Nat.one_ne_zero]
-    rw [hp, rcaInput_c, BitVec.carry_zero]
-  · simp only [lineF, e0, e1, n0, n1, hi0, ↓reduceDIte, binLine_eval, arithInterpretation,
-      Wire.elim_gate, ↓reduceIte, Nat.one_ne_zero]
-    rw [hp, hC (i - 1) (by omega), show i - 1 + 1 = i by omega]
+  · rw [claProgram_carry x y c hK (i - 1) (by omega), show i - 1 + 1 = i by omega]
+    rfl
 
 /-- **Sum bits of the carry-lookahead adder.** Let $x, y$ be $n$-bit vectors, $c$ a carry-in bit
 and $K$ a natural number with $n \le 2^K$. Evaluate the $n$-bit Kogge–Stone carry-lookahead adder
@@ -685,6 +694,10 @@ namespace CarryLookahead
 /-- Depth values: evaluation under `depthInterpretation` with inputs at depth `0`. -/
 local notation "dI" => depthInterpretation arithSignature
 
+private theorem gateValue_depth (op : ArithGate) (a b : ℕ) :
+    gateValue dI op a b = max a b + 1 :=
+  depthInterpretation_arith op (fun j => if j.val = 0 then a else b)
+
 /-- **Depths after each level.** In the program made of level $0$ and the first $k$ Kogge-Stone
 levels of the $n$-bit adder, where inputs have depth $0$ and a gate is one deeper than its deepest
 argument, for every bit $i < n$ the gate holding the generate signal of bit $i$ has depth $2k + 1$
@@ -692,55 +705,14 @@ and the gate holding its propagate signal has depth $k + 1$. -/
 theorem levels_depth {n : ℕ} : ∀ (k i : ℕ) (hi : i < n),
     (levels n k).eval dI (fun _ => 0) ⟨gNum n k i, gNum_lt k hi⟩ = 2 * k + 1 ∧
     (levels n k).eval dI (fun _ => 0) ⟨pNum n k i, pNum_lt k hi⟩ = k + 1
-  | 0, i, hi => by
-      constructor
-      · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + 2 * i, _⟩ = _
-        rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i) (by omega)]
-        have h2 : 2 * i % 2 = 0 := by omega
-        simp only [line0, h2, ↓reduceIte, binLine_eval_depth, Wire.elim_input]
-        rfl
-      · change (appendGates Program.empty (2 * n) (line0 n)).eval _ _ ⟨0 + (2 * i + 1), _⟩ = _
-        rw [appendGates_eval_ge Program.empty _ _ (2 * n) (line0 n) (2 * i + 1) (by omega)]
-        have h2 : (2 * i + 1) % 2 = 1 := by omega
-        simp only [line0, h2, Nat.one_ne_zero, ↓reduceIte, binLine_eval_depth, Wire.elim_input]
-        rfl
+  | 0, i, hi => levels_zero_gates dI (fun _ => 0) i hi
   | k + 1, i, hi => by
-      have ih := levels_depth (n := n) k
-      have hq := partner_lt (k := k) hi
-      have hG : ∀ b (hb : b < n), (appendGates (levels n k) (3 * n) (lineK n k)).eval dI
-          (fun _ => 0) ⟨gNum n k b, by have := gNum_lt k hb; omega⟩ = 2 * k + 1 := fun b hb => by
-        rw [appendGates_eval_lt _ _ _ _ _ (gNum n k b) (gNum_lt k hb)]; exact (ih b hb).1
-      have hP : ∀ b (hb : b < n), (appendGates (levels n k) (3 * n) (lineK n k)).eval dI
-          (fun _ => 0) ⟨pNum n k b, by have := pNum_lt k hb; omega⟩ = k + 1 := fun b hb => by
-        rw [appendGates_eval_lt _ _ _ _ _ (pNum n k b) (pNum_lt k hb)]; exact (ih b hb).2
-      have hT : (appendGates (levels n k) (3 * n) (lineK n k)).eval dI (fun _ => 0)
-          ⟨levelBase n k + 3 * i, by omega⟩ = 2 * k + 2 := by
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i) (by omega)]
-        have e0 : 3 * i % 3 = 0 := by omega
-        have e1 : 3 * i / 3 = i := by omega
-        simp only [lineK, e0, e1, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate]
-        rw [hP i hi, hG _ hq]
-        omega
-      constructor
-      · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
-          ⟨levelBase n k + (3 * i + 1), _⟩ = _
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 1) (by omega)]
-        have e0 : (3 * i + 1) % 3 = 1 := by omega
-        have e1 : (3 * i + 1) / 3 = i := by omega
-        simp only [lineK, e0, e1, Nat.one_ne_zero, ↓reduceDIte, binLine_eval_depth,
-          Wire.elim_gate, Nat.add_sub_cancel]
-        rw [hG i hi, hT]
-        omega
-      · change (appendGates (levels n k) (3 * n) (lineK n k)).eval _ _
-          ⟨levelBase n k + (3 * i + 2), _⟩ = _
-        rw [appendGates_eval_ge _ _ _ (3 * n) (lineK n k) (3 * i + 2) (by omega)]
-        have e0 : (3 * i + 2) % 3 = 2 := by omega
-        have e1 : (3 * i + 2) / 3 = i := by omega
-        have n0 : ¬ (2 : ℕ) = 0 := by decide
-        have n1 : ¬ (2 : ℕ) = 1 := by decide
-        simp only [lineK, e0, e1, n0, n1, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate]
-        rw [hP i hi, hP _ hq]
-        omega
+      have h := levels_succ_gates dI (fun _ => 0) k i hi
+      have ihBit := levels_depth k i hi
+      have ihPartner := levels_depth k (partner k i) (partner_lt hi)
+      rw [h.1, h.2, ihBit.1, ihBit.2, ihPartner.1, ihPartner.2]
+      simp only [gateValue_depth]
+      omega
 
 /-- **Depth of the carry gates.** For all natural numbers $n$, $K$ and $i < n$, in the gate program
 of the $n$-bit adder with $K$ Kogge–Stone levels, the carry gate of bit $i$ in the final level
@@ -750,22 +722,8 @@ theorem claProgram_carry_depth {n K : ℕ} (i : ℕ) (hi : i < n) :
     (claProgram n K).eval dI (fun _ => 0) ⟨levelBase n K + (3 * i + 1), by omega⟩ =
       max (2 * K + 1) (K + 2) + 1 := by
   have hL := levels_depth K i hi
-  have hU : (claProgram n K).eval dI (fun _ => 0) ⟨levelBase n K + 3 * i, by omega⟩ = K + 2 := by
-    unfold claProgram
-    rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i) (by omega)]
-    have e0 : 3 * i % 3 = 0 := by omega
-    have e1 : 3 * i / 3 = i := by omega
-    simp only [lineF, e0, e1, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate,
-      Wire.elim_input]
-    rw [appendGates_eval_lt _ _ _ _ _ (pNum n K i) (pNum_lt K hi), hL.2]
-    omega
-  unfold claProgram at hU ⊢
-  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 1) (by omega)]
-  have e0 : (3 * i + 1) % 3 = 1 := by omega
-  have e1 : (3 * i + 1) / 3 = i := by omega
-  simp only [lineF, e0, e1, Nat.one_ne_zero, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate,
-    Nat.add_sub_cancel]
-  rw [appendGates_eval_lt _ _ _ _ _ (gNum n K i) (gNum_lt K hi), hL.1, hU]
+  rw [claProgram_carry_gate _ _ K i hi, hL.1, hL.2, gateValue_depth, gateValue_depth]
+  omega
 
 /-- **Depth of the sum gates.** For all natural numbers $n$, $K$ and $i < n$, in the gate program
 of the $n$-bit adder with $K$ Kogge–Stone levels, the sum gate of bit $i$ in the final level
@@ -774,28 +732,10 @@ otherwise, where inputs have depth $0$ and each gate is one deeper than its deep
 theorem claProgram_sum_depth {n K : ℕ} (i : ℕ) (hi : i < n) :
     (claProgram n K).eval dI (fun _ => 0) ⟨levelBase n K + (3 * i + 2), by omega⟩ =
       if i = 0 then 2 else max (2 * K + 1) (K + 2) + 2 := by
-  have hp : (claProgram n K).eval dI (fun _ => 0)
-      ⟨pNum n 0 i, by have := pNum_lt 0 hi; have := levelBase_mono n K; omega⟩ = 1 := by
-    unfold claProgram
-    rw [appendGates_eval_lt _ _ _ _ _ (pNum n 0 i)
-        (by have := pNum_lt 0 hi; have := levelBase_mono n K; omega),
-      levels_eval_base dI (fun _ => 0) K (pNum n 0 i) (pNum_lt 0 hi), (levels_depth 0 i hi).2]
-  have hC := fun j hj => claProgram_carry_depth (n := n) (K := K) j hj
-  unfold claProgram at hp hC ⊢
-  rw [appendGates_eval_ge _ _ _ (3 * n) (lineF n K) (3 * i + 2) (by omega)]
-  have e0 : (3 * i + 2) % 3 = 2 := by omega
-  have e1 : (3 * i + 2) / 3 = i := by omega
-  have n0 : ¬ (2 : ℕ) = 0 := by decide
-  have n1 : ¬ (2 : ℕ) = 1 := by decide
-  by_cases hi0 : i = 0
-  · subst hi0
-    simp only [lineF, e0, e1, n0, n1, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate,
-      Wire.elim_input, ↓reduceIte]
-    rw [hp]
-    rfl
-  · simp only [lineF, e0, e1, n0, n1, hi0, ↓reduceDIte, binLine_eval_depth, Wire.elim_gate,
-      ↓reduceIte]
-    rw [hp, hC (i - 1) (by omega)]
+  rw [claProgram_sum_gate _ _ K i hi, (levels_depth 0 i hi).2, gateValue_depth]
+  split_ifs
+  · rfl
+  · rw [claProgram_carry_depth (K := K) (i - 1) (by omega)]
     omega
 
 /-- **Exact depth of the carry-lookahead adder.** For all $K \ge 1$ and $n \ge 2$, the $n$-bit
