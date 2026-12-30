@@ -10,16 +10,19 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ScheduleNotOutputBySafeLockingPolicyDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY belongs to NP
 
-A certificate is a nonempty list `A` of transactions such that, in the subschedule of the
-transactions in `A`, every member of `A` has an outgoing edge (`Out`): it writes an entity that
-another transaction writes later or whose value a live step reads later, or it reads an entity that
-another transaction writes later and itself makes some later write.
+For a well-formed instance, a certificate is a nonempty list `A` of transaction indices such
+that, in the subschedule of the transactions in `A`, every member of `A` has an outgoing edge
+(`Out`): it writes an entity that another transaction writes later or whose value a live step
+reads later, or it reads an entity that another transaction writes later and itself makes some
+later write.
 
 * If there is a certificate, no SSR-safe policy produces the schedule. Some subschedule is not
   serializable (`exists_not_serializable`), and restricting a legal schedule of locked transactions
@@ -32,12 +35,10 @@ another transaction writes later and itself makes some later write.
   the set has a member without outgoing edges. Such a transaction can be moved to the end without
   changing the final values (`peel`), and repeating this gives an equivalent serial schedule
   (`serial_of_sinks`).
-* `outs` computes the transactions with an outgoing edge by a reverse fold from the end of the
-  schedule (querying the accumulated suffix at each step),
-  and `verifier` checks an encoded instance and an encoded certificate in polynomial time. At most
-  one of the pairwise distinct transactions has no step (`card_le`), so a certificate without
-  repetitions is polynomially bounded (`size_certificate_le`), although the number of transactions
-  is encoded in binary.
+* The typed verifier checks well-formedness and uses `outs` to find outgoing edges by scanning
+  the restricted schedule backwards. Every listed transaction with an outgoing edge occurs in
+  the schedule. For a yes-instance, removing repetitions therefore gives a witness whose
+  encoding is no longer than the canonical encoding of the schedule (`size_certificate_le`).
 
 ## Main results
 
@@ -2413,117 +2414,6 @@ private theorem not_safe {n : ℕ} {S : Schedule} (hS : ∀ a ∈ S, a.1 < n)
 
 end Locks
 
-/-! ### Polynomial-time building blocks -/
-
-section Raw
-
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-
-variable {α β δ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding δ]
-
-private theorem rawLeft {f : α → β} (hf : PolyRaw f) : PolyRaw fun q : α × δ => f q.1 :=
-  PolyRaw.fst.comp hf
-
-private theorem rawRight {f : δ → β} (hf : PolyRaw f) : PolyRaw fun q : α × δ => f q.2 :=
-  PolyRaw.snd.comp hf
-
-private theorem rawForall {l : α → List δ} {p : α → δ → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (l a).all (p a) := by
-  have h := PolyRaw.listFlatMap (f := fun a x => if p a x then [] else [false]) hl
-    (.ite hp .nil (.const _))
-  refine (((h.comp .length).pair (.const 0)).comp .natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-    List.all_eq_true]
-  refine forall₂_congr fun x _ => ?_
-  cases p a x <;> simp
-
-private theorem rawNeg {p : α → Bool} (hp : PolyRaw p) : PolyRaw fun a => !p a :=
-  .boolOp (fun b _ => !b) hp hp
-
-private theorem rawExists {l : α → List δ} {p : α → δ → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (l a).any (p a) :=
-  (rawNeg (rawForall (p := fun a x => !p a x) hl (rawNeg hp))).congr fun a => by
-    rw [Bool.eq_iff_iff]
-    simp
-
-private theorem rawSame {x y : α → ℕ} (hx : PolyRaw x) (hy : PolyRaw y) :
-    PolyRaw fun a => decide (x a = y a) := (hx.pair hy).comp .natEq
-
-private theorem rawLess {x y : α → ℕ} (hx : PolyRaw x) (hy : PolyRaw y) :
-    PolyRaw fun a => decide (x a < y a) := (hx.pair hy).comp .natLt
-
-private theorem rawElem {l : α → List ℕ} {x : α → ℕ} (hl : PolyRaw l) (hx : PolyRaw x) :
-    PolyRaw fun a => decide (x a ∈ l a) :=
-  (rawExists (p := fun a y => decide (x a = y)) hl (rawSame (rawLeft hx) .snd)).congr
-    fun a => by
-      rw [Bool.eq_iff_iff]
-      simp
-
-private theorem rawSelect {l : α → List δ} {p : α → δ → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun q : α × δ => p q.1 q.2) : PolyRaw fun a => (l a).filter (p a) := by
-  refine (PolyRaw.listFlatMap (f := fun a x => if p a x then [x] else []) hl
-    (.ite hp (.singleton .snd) .nil)).congr fun a => ?_
-  induction l a with
-  | nil => rfl
-  | cons x m ih => rw [List.flatMap_cons, ih, List.filter_cons]; split <;> rfl
-
-/-- A left fold whose step adds a bounded multiple of the size of the item. -/
-private theorem rawFold {f : β × δ → β} (hf : PolyRaw f) (K : ℕ)
-    (h : ∀ c a, (bitEncode (f (c, a))).length ≤
-      (bitEncode c).length + K * ((bitEncode a).length + 1)) :
-    PolyRaw fun p : β × List δ => p.2.foldl (fun c a => f (c, a)) p.1 := by
-  have hb : ∀ (l : List δ) (c : β), (bitEncode (l.foldl (fun c a => f (c, a)) c)).length ≤
-      (bitEncode c).length + K * (bitEncode l).length := by
-    intro l
-    induction l with
-    | nil => intro c; simp
-    | cons a l ih =>
-      intro c
-      rw [List.foldl_cons, PolyRaw.encode_cons, List.length_append, length_delimit]
-      have h₁ := ih (f (c, a))
-      have h₂ := h c a
-      have h₃ : K * ((bitEncode a).length + 1) + K * (bitEncode l).length ≤
-          K * (2 * (bitEncode a).length + 1 + (bitEncode l).length) := by
-        rw [← Nat.mul_add]
-        exact Nat.mul_le_mul_left K (by omega)
-      omega
-  refine PolyRaw.foldl hf (Polynomial.C (K + 1) * Polynomial.X) fun c l => (hb l c).trans ?_
-  rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, PolyRaw.encode_pair,
-    List.length_append, length_delimit, Nat.add_mul, Nat.one_mul]
-  have : K * (bitEncode l).length ≤ K * (2 * (bitEncode c).length + 1 + (bitEncode l).length) :=
-    Nat.mul_le_mul_left K (by omega)
-  omega
-
-private theorem rawBackwards : PolyRaw fun l : List δ => l.reverse := by
-  have h := rawFold (β := List δ) (δ := δ) (f := fun p => p.2 :: p.1) (.cons .snd .fst) 2
-    fun c a => by
-      simp only [PolyRaw.encode_cons, List.length_append, length_delimit]
-      omega
-  refine ((PolyRaw.const []).pair .id |>.comp h).congr fun l => ?_
-  have : ∀ (l c : List δ), l.foldl (fun c a => a :: c) c = l.reverse ++ c := by
-    intro l
-    induction l with
-    | nil => intro c; rfl
-    | cons a l ih => intro c; rw [List.foldl_cons, ih]; simp
-  exact (this l []).trans (List.append_nil _)
-
-private theorem rawDecode (hc : PolyCanonical α) (hd : PolyDecodable α) :
-    PolyRaw fun x : List Bool => (bitDecode (α := α) x).toList := by
-  have h := PolyRaw.of_bits (PolyRaw.decodeElim hc hd (.singleton .id) ([] : List α))
-  exact h.congr fun x => by cases bitDecode (α := α) x <;> rfl
-
-private theorem size_filter_le (l : List δ) (p : δ → Bool) :
-    (bitEncode (l.filter p)).length ≤ (bitEncode l).length := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.filter_cons]
-    split <;> simp only [PolyRaw.encode_cons, List.length_append] <;> omega
-
-end Raw
-
 /-! ### Computing the outgoing edges -/
 
 /-- The scanned suffix, its live entities, its live transactions, and the transactions with an
@@ -2596,44 +2486,13 @@ private theorem mem_outs (Y : Schedule) (v : ℕ) : v ∈ outs Y ↔ Out Y v := 
   rw [outs, List.foldl_reverse, h]
   exact hO v
 
-section Raw
-
-open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-
-variable {α : Type} [BitstringEncoding α]
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_cons length_bitEncode_sublist)
 
 private theorem rawExtend : PolyRaw fun q : Scan × Ev => extend q.1 q.2 := by
-  have hY : PolyRaw fun q : Scan × Ev => q.1.1 := .comp .fst .fst
-  have hV : PolyRaw fun q : Scan × Ev => q.1.2.1 := .comp (.comp .fst .snd) .fst
-  have hT : PolyRaw fun q : Scan × Ev => q.1.2.2.1 := .comp (.comp (.comp .fst .snd) .snd) .fst
-  have hO : PolyRaw fun q : Scan × Ev => q.1.2.2.2 := .comp (.comp (.comp .fst .snd) .snd) .snd
-  have ht : PolyRaw fun q : Scan × Ev => q.2.1 := .comp .snd .fst
-  have hx : PolyRaw fun q : Scan × Ev => q.2.2.1 := .comp (.comp .snd .snd) .fst
-  have hw : PolyRaw fun q : Scan × Ev => q.2.2.2 := .comp (.comp .snd .snd) .snd
-  have bt : PolyRaw fun r : (Scan × Ev) × Ev => r.2.1 := .comp .snd .fst
-  have bx : PolyRaw fun r : (Scan × Ev) × Ev => r.2.2.1 := .comp (.comp .snd .snd) .fst
-  have bw : PolyRaw fun r : (Scan × Ev) × Ev => r.2.2.2 := .comp (.comp .snd .snd) .snd
-  have same : PolyRaw fun r : (Scan × Ev) × Ev => decide (r.2.1 = r.1.2.1) :=
-    rawSame bt (rawLeft ht)
-  have writes : PolyRaw fun r : (Scan × Ev) × Ev =>
-      decide (r.2.2.1 = r.1.2.2.1) && r.2.2.2 :=
-    .boolOp and (rawSame bx (rawLeft hx)) bw
-  have hlive := rawElem hV hx
-  refine .pair (.cons .snd hY) (.pair ?_ (.pair ?_ ?_))
-  · exact .ite hw
-      (rawSelect (p := fun (q : Scan × Ev) z => !decide (z = q.2.2.1)) hV
-        (rawNeg (rawSame .snd (rawLeft hx))))
-      (.ite (rawElem hT ht) (.cons hx hV) hV)
-  · exact .ite (.boolOp and hw (.boolOp or hlive
-      (rawForall (p := fun (q : Scan × Ev) b => !(decide (b.2.1 = q.2.2.1) && b.2.2)) hY
-        (rawNeg writes)))) (.cons ht hT) hT
-  · exact .ite (.boolOp or (.boolOp and
-      (rawExists (p := fun (q : Scan × Ev) b =>
-        !decide (b.1 = q.2.1) && (decide (b.2.1 = q.2.2.1) && b.2.2)) hY
-          (.boolOp and (rawNeg same) writes))
-      (.boolOp or hw (rawExists (p := fun (q : Scan × Ev) b => decide (b.1 = q.2.1) && b.2.2) hY
-        (.boolOp and same bw)))) (.boolOp and hw hlive)) (.cons ht hO) hO
+  unfold extend
+  fun_prop
 
 private theorem size_extend (s : Scan) (a : Ev) : (bitEncode (extend s a)).length ≤
     (bitEncode s).length + 20 * ((bitEncode a).length + 1) := by
@@ -2649,7 +2508,8 @@ private theorem size_extend (s : Scan) (a : Ev) : (bitEncode (extend s a)).lengt
         (bitEncode V).length + 2 * (bitEncode x).length + 1 := by
     cases w with
     | true =>
-      have := size_filter_le V fun z => !decide (z = x)
+      have : (bitEncode (V.filter fun z => !decide (z = x))).length ≤ (bitEncode V).length :=
+        length_bitEncode_sublist List.filter_sublist
       simp only [ite_true]
       omega
     | false => simpa using h₁ (decide (t ∈ T)) V x
@@ -2661,8 +2521,21 @@ private theorem size_extend (s : Scan) (a : Ev) : (bitEncode (extend s a)).lengt
   omega
 
 private theorem rawOuts : PolyRaw outs := by
-  have h := rawFold (f := fun q : Scan × Ev => extend q.1 q.2) rawExtend 20 size_extend
-  exact (((PolyRaw.const (([], [], [], []) : Scan)).pair rawBackwards).comp h).comp
+  have bound (Y : Schedule) (s : Scan) : (bitEncode (Y.foldl extend s)).length ≤
+      (bitEncode s).length + 20 * (bitEncode Y).length := by
+    induction Y generalizing s with
+    | nil => simp
+    | cons a Y ih =>
+      rw [List.foldl_cons, length_bitEncode_cons]
+      have := ih (extend s a)
+      have := size_extend s a
+      omega
+  have h := PolyRaw.foldl rawExtend (20 * Polynomial.X) fun s Y => by
+    refine (bound Y s).trans ?_
+    simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X,
+      PolyRaw.length_encode_prod (s, Y)]
+    omega
+  exact (((PolyRaw.const (([], [], [], []) : Scan)).pair PolyRaw.reverse).comp h).comp
     ((PolyRaw.snd.comp .snd).comp .snd)
 
 /-- The certificate `A` is a nonempty list of transactions each of which has an outgoing edge in
@@ -2677,104 +2550,31 @@ private theorem certifies_iff (S : Schedule) (A : List ℕ) : certifies S A = tr
   exact and_congr_left fun _ =>
     ⟨fun ⟨_, h⟩ => List.ne_nil_of_mem h, List.exists_mem_of_ne_nil A⟩
 
-private theorem rawCertifies : PolyRaw fun q : Schedule × List ℕ => certifies q.1 q.2 := by
-  have hW : PolyRaw fun q : Schedule × List ℕ => outs (q.1.filter fun a => decide (a.1 ∈ q.2)) :=
-    .comp (rawSelect (p := fun (q : Schedule × List ℕ) a => decide (a.1 ∈ q.2)) .fst
-      (rawElem (rawLeft .snd) (rawRight .fst))) rawOuts
-  exact .boolOp and (rawExists (p := fun _ _ => true) .snd (.const true))
-    (rawForall (p := fun (q : Schedule × List ℕ) v =>
-      decide (v ∈ outs (q.1.filter fun a => decide (a.1 ∈ q.2)))) .snd
-        (rawElem (rawLeft hW) .snd))
-
 /-! ### Checking well-formedness -/
-
-private theorem eq_iff_zip : ∀ l m : List Act,
-    l = m ↔ l.length = m.length ∧ ∀ p ∈ l.zip m, p.1.1 = p.2.1 ∧ p.1.2 = p.2.2 := by
-  intro l
-  induction l with
-  | nil => intro m; cases m <;> simp
-  | cons a l ih =>
-    intro m
-    cases m with
-    | nil => simp
-    | cons b m =>
-      rw [List.cons.injEq, ih, List.zip_cons_cons, List.forall_mem_cons, Prod.ext_iff]
-      simp only [List.length_cons, Nat.add_right_cancel_iff]
-      tauto
-
-/-- Transactions `t` and `u` have the same actions. -/
-private def sameTxn (S : Schedule) (t u : ℕ) : Bool :=
-  decide ((txn S t).length = (txn S u).length) &&
-    ((txn S t).zip (txn S u)).all fun p => decide (p.1.1 = p.2.1) && (p.1.2 == p.2.2)
-
-private theorem sameTxn_iff (S : Schedule) (t u : ℕ) :
-    sameTxn S t u = true ↔ txn S t = txn S u := by
-  rw [eq_iff_zip]
-  simp [sameTxn]
-
-private theorem rawTxn {S : α → Schedule} {t : α → ℕ} (hS : PolyRaw S) (ht : PolyRaw t) :
-    PolyRaw fun a => txn (S a) (t a) :=
-  (PolyRaw.listMap (f := fun _ (b : Ev) => (b.2.1, b.2.2))
-    (rawSelect (p := fun a (b : Ev) => decide (b.1 = t a)) hS
-      (rawSame (rawRight .fst) (rawLeft ht)))
-    (.pair (.comp (.comp .snd .snd) .fst) (.comp (.comp .snd .snd) .snd))).congr fun _ => rfl
-
-private theorem rawSameTxn {S : α → Schedule} {t u : α → ℕ} (hS : PolyRaw S) (ht : PolyRaw t)
-    (hu : PolyRaw u) : PolyRaw fun a => sameTxn (S a) (t a) (u a) := by
-  have h₁ := rawTxn hS ht
-  have h₂ := rawTxn hS hu
-  refine .boolOp and (rawSame (h₁.comp .length) (h₂.comp .length))
-    (rawForall (p := fun _ (p : Act × Act) => decide (p.1.1 = p.2.1) && (p.1.2 == p.2.2))
-      ((h₁.pair h₂).comp .zip) (.boolOp and (rawSame ?_ ?_) (.boolOp (· == ·) ?_ ?_)))
-  · exact .comp (.comp .snd .fst) .fst
-  · exact .comp (.comp .snd .snd) .fst
-  · exact .comp (.comp .snd .fst) .snd
-  · exact .comp (.comp .snd .snd) .snd
 
 /-- No transaction touches an entity after writing it. -/
 private def orderly (S : Schedule) : Bool :=
-  S.zipIdx.all fun p => S.zipIdx.all fun q => !(decide (p.2 < q.2) &&
-    (decide (p.1.1 = q.1.1) && (p.1.2.2 && decide (q.1.2.1 = p.1.2.1))))
+  decide (S.Pairwise fun a b =>
+    (!(decide (a.1 = b.1) && (a.2.2 && decide (b.2.1 = a.2.1)))) = true)
 
 private theorem orderly_iff (S : Schedule) : orderly S = true ↔ Ok S := by
-  unfold Ok
-  rw [List.pairwise_iff_getElem]
-  simp only [orderly, List.all_eq_true, List.mem_zipIdx_iff_getElem?]
-  constructor
-  · intro h i j hi hj hij he hw hx
-    have := h (S[i], i) (by simp [hi]) (S[j], j) (by simp [hj])
-    simp [hij, he, hw, hx] at this
-  · rintro h ⟨a, i⟩ ha ⟨b, j⟩ hb
-    dsimp only at ha hb ⊢
-    obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp ha
-    obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.mp hb
-    have := h i j hi hj
-    simp only [Bool.not_eq_true', Bool.and_eq_false_imp, decide_eq_true_eq, decide_eq_false_iff_not]
-    exact this
+  simp only [orderly, Ok, decide_eq_true_eq, Bool.not_eq_true', Bool.and_eq_false_imp,
+    decide_eq_false_iff_not, ne_eq]
 
 private theorem rawOrderly : PolyRaw orderly := by
-  have hz : PolyRaw fun S : Schedule => S.zipIdx := .zipIdx
-  let R := (Schedule × (Ev × ℕ)) × (Ev × ℕ)
-  have hp : PolyRaw fun r : R => r.1.2 := .comp .fst .snd
-  have hq : PolyRaw fun r : R => r.2 := .snd
-  refine rawForall (p := fun (S : Schedule) p => S.zipIdx.all fun q => !(decide (p.2 < q.2) &&
-    (decide (p.1.1 = q.1.1) && (p.1.2.2 && decide (q.1.2.1 = p.1.2.1))))) hz
-    (rawForall (p := fun (r : Schedule × (Ev × ℕ)) q => !(decide (r.2.2 < q.2) &&
-      (decide (r.2.1.1 = q.1.1) && (r.2.1.2.2 && decide (q.1.2.1 = r.2.1.2.1)))))
-      (rawLeft hz) (rawNeg (.boolOp and (rawLess (hp.comp .snd) (hq.comp .snd))
-        (.boolOp and (rawSame ?_ ?_) (.boolOp and ?_ (rawSame ?_ ?_))))))
-  · exact (hp.comp .fst).comp .fst
-  · exact (hq.comp .fst).comp .fst
-  · exact ((hp.comp .fst).comp .snd).comp .snd
-  · exact ((hq.comp .fst).comp .snd).comp .fst
-  · exact ((hp.comp .fst).comp .snd).comp .fst
+  unfold orderly
+  apply PolyRaw.listPairwise
+  · exact PolyRaw.id
+  · fun_prop
 
-/-- Decides `WellFormed`; the bound on the number of transactions keeps the ranges short. -/
+/-- Check that all steps have in-range transaction indices, that the transaction count is at
+most the number of steps plus one, that no transaction touches an entity after writing it, and
+that the transactions are distinct. -/
 private def wellFormed (i : MultiversionSerializabilityInstance) : Bool :=
-  (i.2.all fun a => decide (a.1 < i.1)) && (decide (i.1 < i.2.length + 2) && (orderly i.2 &&
-    (List.range (0 :: i.2.map Prod.fst).length).all fun t =>
-      (List.range (0 :: i.2.map Prod.fst).length).all fun u =>
-        !(decide (t < i.1) && (decide (u < t) && sameTxn i.2 t u))))
+  let indices := (List.range (i.2.length + 1)).take i.1
+  let transactions := indices.map (txn i.2)
+  (i.2.all fun a => decide (a.1 < i.1)) && (decide (i.1 ≤ i.2.length + 1) &&
+    (decide (transactions.dedup = transactions) && orderly i.2))
 
 private theorem txn_eq_nil {S : Schedule} {t : ℕ} (h : ∀ a ∈ S, a.1 ≠ t) : txn S t = [] := by
   simpa [txn, List.filter_eq_nil_iff] using h
@@ -2816,87 +2616,26 @@ private theorem wellFormed_iff (i : MultiversionSerializabilityInstance) :
     wellFormed i = true ↔ WellFormed i := by
   obtain ⟨n, S⟩ := i
   simp only [wellFormed, WellFormed, Bool.and_eq_true, orderly_iff, List.all_eq_true,
-    decide_eq_true_eq, List.mem_range, List.length_cons, List.length_map, Bool.not_eq_true',
-    Bool.and_eq_false_imp]
+    decide_eq_true_eq, List.take_range, List.dedup_eq_self]
   constructor
-  · rintro ⟨h₁, h₂, h₃, h₄⟩
-    refine ⟨h₁, ?_, fun t _ => txnOK_of_ok h₃ t⟩
-    refine List.Nodup.map_on (fun t ht u hu h => ?_) List.nodup_range
-    rw [List.mem_range] at ht hu
-    have key : ∀ t u, t < n → u < t → txn S t ≠ txn S u := fun t u ht hut h => by
-      have := h₄ t (by omega) u (by omega) ht hut
-      rw [(sameTxn_iff S t u).mpr h] at this
-      cases this
-    rcases lt_trichotomy t u with htu | htu | htu
-    · exact absurd h.symm (key u t hu htu)
-    · exact htu
-    · exact absurd h (key t u ht htu)
+  · rintro ⟨h₁, hn, h₂, hok⟩
+    rw [min_eq_left hn] at h₂
+    exact ⟨h₁, h₂, fun t _ => txnOK_of_ok hok t⟩
   · rintro ⟨h₁, h₂, h₃⟩
-    have := card_le h₂
-    refine ⟨h₁, by omega, ok_of_txnOK fun t => ?_, fun t _ u _ ht hut => ?_⟩
-    · by_cases ht : t < n
-      · exact h₃ t ht
-      · rw [txn_eq_nil fun a ha h => ht (by simpa [h] using h₁ a ha)]
-        exact fun i => i.elim0
-    · by_contra h
-      have := (sameTxn_iff S t u).mp (by simpa using h)
-      exact hut.ne' (List.inj_on_of_nodup_map h₂ (List.mem_range.mpr ht)
-        (List.mem_range.mpr (hut.trans ht)) this)
+    have hn := card_le h₂
+    rw [min_eq_left hn]
+    refine ⟨h₁, hn, h₂, ok_of_txnOK fun t => ?_⟩
+    by_cases ht : t < n
+    · exact h₃ t ht
+    · rw [txn_eq_nil fun a ha h => ht (by simpa [h] using h₁ a ha)]
+      exact fun i => i.elim0
+
+attribute [local fun_prop] PolyRaw.le rawOrderly rawOuts
 
 private theorem rawWellFormed : PolyRaw wellFormed := by
-  let I := MultiversionSerializabilityInstance
-  have hn : PolyRaw fun i : I => i.1 := .fst
-  have hS : PolyRaw fun i : I => i.2 := .snd
-  have hl : PolyRaw fun i : I => 0 :: i.2.map fun a => a.1 :=
-    .cons (.const 0) (PolyRaw.listMap (f := fun _ (a : Ev) => a.1) hS (rawRight .fst))
-  have hr : PolyRaw fun i : I => List.range (0 :: i.2.map Prod.fst).length := by
-    have := hl.comp .rangeLength
-    exact this
-  have hm := ((hS.comp .length).comp .succ).comp .succ
-  refine .boolOp and (rawForall (p := fun (i : I) a => decide (a.1 < i.1)) hS
-    (rawLess (rawRight .fst) (rawLeft hn))) (.boolOp and
-      (rawLess hn hm) (.boolOp and
-        (.comp hS rawOrderly) (rawForall (p := fun (i : I) t =>
-          (List.range (0 :: i.2.map Prod.fst).length).all fun u =>
-            !(decide (t < i.1) && (decide (u < t) && sameTxn i.2 t u))) hr
-          (rawForall (p := fun (r : I × ℕ) u =>
-            !(decide (r.2 < r.1.1) && (decide (u < r.2) && sameTxn r.1.2 r.2 u)))
-            (rawLeft hr) (rawNeg (.boolOp and (rawLess ?_ ?_) (.boolOp and (rawLess .snd ?_)
-              (rawSameTxn ?_ ?_ .snd))))))))
-  · exact rawLeft .snd
-  · exact rawLeft (rawLeft hn)
-  · exact rawLeft .snd
-  · exact rawLeft (rawLeft hS)
-  · exact rawLeft .snd
-
-/-- The verifier: decode the instance and a list of transactions, check that the instance is well
-formed, and check the certificate. -/
-private def verifier (z : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MultiversionSerializabilityInstance) z.1).toList.any fun i =>
-    (bitDecode (α := List ℕ) z.2).toList.any fun A => wellFormed i && certifies i.2 A
-
-private theorem isPolyTime_verifier : IsPolyTime verifier := by
-  let I := MultiversionSerializabilityInstance
-  have cn : PolyCanonical ℕ := polyCanonical_nat
-  have dn : PolyDecodable ℕ := polyDecodable_nat
-  have hi : PolyRaw fun z : List Bool × List Bool => (bitDecode (α := I) z.1).toList :=
-    rawLeft (rawDecode
-      (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn
-        (polyCanonical_prod cn polyCanonical_bool))))
-      (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn
-        (polyDecodable_prod dn polyDecodable_bool)))))
-  have hA : PolyRaw fun z : List Bool × List Bool => (bitDecode (α := List ℕ) z.2).toList :=
-    rawRight (rawDecode (polyCanonical_list cn) (polyDecodable_list dn))
-  refine PolyRaw.isPolyTime (rawExists (p := fun (z : List Bool × List Bool) (i : I) =>
-    (bitDecode (α := List ℕ) z.2).toList.any fun A => wellFormed i && certifies i.2 A) hi
-    (rawExists (p := fun (r : (List Bool × List Bool) × I) A =>
-      wellFormed r.2 && certifies r.2.2 A) (rawLeft hA) (.boolOp and ?_ ?_)))
-  · exact .comp (rawLeft .snd) rawWellFormed
-  · have hS : PolyRaw fun r : ((List Bool × List Bool) × I) × List ℕ => r.1.2.2 :=
-      rawLeft (rawRight .snd)
-    exact (hS.pair .snd).comp rawCertifies
-
-end Raw
+  unfold wellFormed txn
+  simp only [List.range_succ, Bool.beq_eq_decide_eq]
+  fun_prop
 
 /-! ### The certificate -/
 
@@ -2913,53 +2652,60 @@ private theorem feasible_iff {i : MultiversionSerializabilityInstance} (h : Well
   · rintro ⟨A, hA, hout⟩ LV M compat P - hP
     exact not_safe h₁ h₂ h₃ hA hout hP
 
-open MetaMathlibExt BitstringEncoding in
-/-- A certificate without repetitions is polynomially bounded. -/
-private theorem size_certificate_le {x : List Bool} {i : MultiversionSerializabilityInstance}
-    (hx : bitDecode x = some i) (h : WellFormed i) {A : List ℕ}
-    (hout : ∀ v ∈ A, Out (i.2.filter fun a => decide (a.1 ∈ A)) v) :
-    (bitEncode A.dedup).length ≤ (x.length + 1) * (2 * (x.length + 1) + 1) := by
-  have hS : i.2.length ≤ x.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
-  have hn : i.1 ≤ i.2.length + 1 := card_le h.2.1
-  have hlt : ∀ v ∈ A.dedup, v < i.1 := by
+/-- If every index in `A` has an outgoing edge in the subschedule on `A`, the encoding of
+`A.dedup` is no longer than the encoding of the full schedule. -/
+private theorem size_certificate_le {S : Schedule} {A : List ℕ}
+    (hout : ∀ v ∈ A, Out (S.filter fun a => decide (a.1 ∈ A)) v) :
+    (bitEncode A.dedup).length ≤ (bitEncode S).length := by
+  have hsub : A.dedup ⊆ S.map Prod.fst := by
     intro v hv
     obtain ⟨X, y, w, Y, e, -⟩ := (hout v (List.mem_dedup.mp hv)).split
-    have : (v, y, w) ∈ i.2.filter fun a => decide (a.1 ∈ A) := by rw [e]; simp
-    exact h.1 _ (List.mem_filter.mp this).1
-  refine Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le _ _ ?_ fun v hv =>
-    (hlt v hv).trans_le (by omega)
-  have := (A.nodup_dedup.subperm (l₂ := List.range i.1) fun v hv =>
-    List.mem_range.mpr (hlt v hv)).length_le
-  rw [List.length_range] at this
-  omega
+    have : (v, y, w) ∈ S.filter fun a => decide (a.1 ∈ A) := by rw [e]; simp
+    exact List.mem_map.mpr ⟨_, (List.mem_filter.mp this).1, rfl⟩
+  obtain ⟨B, hB, hs⟩ := A.nodup_dedup.subperm hsub
+  have he : (bitEncode B).length = (bitEncode A.dedup).length :=
+    ((hB.map bitEncode).map delimit).flatten.length_eq
+  rw [← he]
+  refine (length_bitEncode_sublist hs).trans ?_
+  clear hout hsub hs
+  induction S with
+  | nil => exact le_rfl
+  | cons a S ih =>
+    rw [List.map_cons, length_bitEncode_cons, length_bitEncode_cons]
+    have := PolyRaw.length_encode_fst_le a
+    omega
 
+open Cslib.Complexity.PolynomialEncoding.FrameLoop in
 /-- **SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem scheduleNotOutputBySafeLockingPolicy_mem_NP :
     scheduleNotOutputBySafeLockingPolicyDec ∈ Cslib.Complexity.NP
     := by
-  refine ⟨(Polynomial.X + 1) * (2 * (Polynomial.X + 1) + 1), verifier, isPolyTime_verifier,
-    fun x => ?_⟩
-  cases hx : MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiversionSerializabilityInstance) x with
-  | none => simp [scheduleNotOutputBySafeLockingPolicyDec, verifier, hx]
-  | some i =>
-    simp only [scheduleNotOutputBySafeLockingPolicyDec, verifier, hx, decide_eq_true_eq,
-      Option.toList_some, List.any_cons, List.any_nil, Bool.or_false]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨A, hA, hout⟩ := (feasible_iff hw).mp hf
-      refine ⟨MetaMathlibExt.BitstringEncoding.bitEncode A.dedup, ?_, ?_⟩
-      · simpa using size_certificate_le hx hw hout
-      · rw [MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
-        simp only [Option.toList_some, List.any_cons, List.any_nil, Bool.or_false,
-          Bool.and_eq_true, wellFormed_iff, certifies_iff, List.mem_dedup]
-        refine ⟨hw, fun h => hA ?_, hout⟩
-        exact (List.dedup_eq_nil A).mp h
-    · rintro ⟨w, -, hv⟩
-      obtain ⟨A, -, hA⟩ := List.any_eq_true.mp hv
-      rw [Bool.and_eq_true, wellFormed_iff, certifies_iff] at hA
-      exact ⟨hA.1, (feasible_iff hA.1).mpr ⟨A, hA.2⟩⟩
+  have hV : PolyRaw fun z : MultiversionSerializabilityInstance × List ℕ =>
+      wellFormed z.1 && certifies z.1.2 z.2 := by
+    refine PolyRaw.and_comp (PolyRaw.fst.comp rawWellFormed) ?_
+    unfold certifies
+    fun_prop
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list (polyCanonical_prod
+      polyCanonical_nat (polyCanonical_prod polyCanonical_nat polyCanonical_bool))))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod
+      polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_bool))))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    (P := fun i => WellFormed i ∧ ScheduleNotOutputBySafeLockingPolicyFeasible i)
+    (fun x => ?_) hV ?_ Polynomial.X ?_
+  · cases hx : bitDecode (α := MultiversionSerializabilityInstance) x <;>
+      simp [scheduleNotOutputBySafeLockingPolicyDec, hx]
+  · intro i A h
+    rw [Bool.and_eq_true, wellFormed_iff, certifies_iff] at h
+    exact ⟨h.1, (feasible_iff h.1).mpr ⟨A, h.2⟩⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨A, hA, hout⟩ := (feasible_iff hw).mp hf
+    refine ⟨A.dedup, ?_, ?_⟩
+    · simp only [Bool.and_eq_true, wellFormed_iff, certifies_iff, List.mem_dedup,
+        ne_eq, List.dedup_eq_nil]
+      exact ⟨hw, hA, hout⟩
+    · rw [Polynomial.eval_X]
+      exact (size_certificate_le hout).trans (PolyRaw.length_encode_snd_le i)
 
 end MetaMathlibExt.Complexity.NPComplete.ScheduleNotOutputBySafeLockingPolicy
