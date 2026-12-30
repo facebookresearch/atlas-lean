@@ -22,9 +22,11 @@ geometric: `dim (X ×_Y X) ≤ d + r`, measured on the actual scheme fiber
 product. Fibers over complex points are actual scheme pullbacks.
 
 Everything here is a complete definition. The decomposition, semisimplicity and
-amplitude statements, and the constructibility of the image, are requested in
-`WantedExt/AlgebraicGeometry/ProperDecompositionWanted.lean`. The relevance
-statement is proved in
+amplitude statements are requested in
+`WantedExt/AlgebraicGeometry/ProperDecompositionWanted.lean`. The
+constructibility of the image is proved in
+`MathlibExt/AlgebraicGeometry/ProperDecompositionProperImage.lean`, and the
+relevance statement in
 `MathlibExt/AlgebraicGeometry/ProperDecompositionSemismallSupportRelevance.lean`.
 
 ## References

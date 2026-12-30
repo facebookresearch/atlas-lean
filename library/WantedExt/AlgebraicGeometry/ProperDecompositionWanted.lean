@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.ProperDecomposition
+public import MathlibExt.AlgebraicGeometry.ProperDecompositionProperImage
 
 /-!
 # Proper-map decomposition, semisimplicity and amplitude
@@ -21,11 +22,9 @@ equality case of the relevance inequality for supports of perverse summands
 (`semismall_support_relevance`) is proved in
 `MathlibExt.AlgebraicGeometry.ProperDecompositionSemismallSupportRelevance`.
 
-The image is placed in the bounded constructible category by a request for
-its constructibility, the special case of
-`ConstructibleComplexesWanted.constructible_proper_pushforward` applied to
-`ConstructibleComplexesWanted.constructible_constantSheaf`, restated here
-because wanted declarations are private to their file. The characterized
+The image is placed in the bounded constructible category by the theorem
+`normalizedDirectImage_constructible` and the definition `properImage` of
+`MathlibExt.AlgebraicGeometry.ProperDecompositionProperImage`. The characterized
 perverse t-structure `PerverseSheafTheory Y` is an explicit input; it is unique
 when it exists.
 
@@ -44,30 +43,15 @@ open ComplexAnalytification PerverseSheaves ProperDecomposition
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The proper direct image `Rf_* ℚ_X[d]` of the constant sheaf is bounded
-constructible: the constant sheaf of a complex variety is constructible, and
-proper direct image preserves bounded constructibility. -/
-public theorem_wanted normalizedDirectImage_constructible (X Y : ComplexScheme)
-    [IsComplexVariety X] [IsComplexVariety Y] (d : ℕ) (f : X ⟶ Y)
-    [IsProper f.left] :
-    boundedConstructible Y (ConstructibleComplexes.normalizedDirectImage ℚ X Y f d)
-
-/-- The image `Rf_* ℚ_X[d]` of a proper map of complex varieties, as an object
-of the bounded constructible category. -/
-public def_wanted properImage (X Y : ComplexScheme) [IsComplexVariety X]
-    [IsComplexVariety Y] (d : ℕ) (f : X ⟶ Y) [IsProper f.left] :
-    (boundedConstructible Y).FullSubcategory :=
-  constructibleImage X Y f d (❰normalizedDirectImage_constructible❱ X Y d f)
-
 /-- BBD decomposition for a proper map from a smooth pure-dimensional complex
 variety. The source need not be projective or proper over `ℂ`. -/
 public theorem_wanted proper_decomposition (X Y : ComplexScheme)
     [IsComplexVariety X] [IsComplexVariety Y] [PerverseSheafTheory Y]
     (d : ℕ) [SmoothOfRelativeDimension d X.hom] (f : X ⟶ Y) [IsProper f.left] :
     ∃ s : Finset ℤ,
-      Nonempty (❰properImage❱ X Y d f ≅
+      Nonempty (properImage X Y d f ≅
         biproduct (fun i : s ↦
-          (perverseCohomology Y (i : ℤ) (❰properImage❱ X Y d f)).obj⟦-(i : ℤ)⟧))
+          (perverseCohomology Y (i : ℤ) (properImage X Y d f)).obj⟦-(i : ℤ)⟧))
 
 /-- Every perverse cohomology object of that proper image is semisimple in
 the actual perverse heart, not in the category of ordinary sheaves. -/
@@ -76,7 +60,7 @@ public theorem_wanted proper_semisimplicity (X Y : ComplexScheme)
     (d : ℕ) [SmoothOfRelativeDimension d X.hom] (f : X ⟶ Y) [IsProper f.left]
     (i : ℤ) :
     IsSemisimplePerverse (perverseTStructure Y)
-      (perverseCohomology Y i (❰properImage❱ X Y d f))
+      (perverseCohomology Y i (properImage X Y d f))
 
 /-- Perverse amplitude of a proper direct image: let $X$ and $Y$ be complex varieties, with the
 given perverse t-structure on $Y$ (`PerverseSheafTheory Y`), $X$ smooth of relative dimension $d$
@@ -86,6 +70,6 @@ public theorem_wanted proper_amplitude (X Y : ComplexScheme)
     [IsComplexVariety X] [IsComplexVariety Y] [PerverseSheafTheory Y]
     (d r : ℕ) [SmoothOfRelativeDimension d X.hom] (f : X ⟶ Y) [IsProper f.left]
     (hdefect : DefectLE f d r) (i : ℤ) (hi : i < -(r : ℤ) ∨ (r : ℤ) < i) :
-    IsZero (perverseCohomology Y i (❰properImage❱ X Y d f)).obj
+    IsZero (perverseCohomology Y i (properImage X Y d f)).obj
 
 end WantedExt.AlgebraicGeometry.ProperDecompositionWanted
