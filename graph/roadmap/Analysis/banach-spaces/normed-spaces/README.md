@@ -24,6 +24,7 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Differentiation under two domain norms](differentiation-under-two-domain-norms.md)
 - [The reciprocal inverse norm is the infimum of the stretches of unit vectors](reciprocal-inverse-norm-as-the-infimum-of-unit-stretches.md)
 - [Dual norm of value and derivative evaluation at one point](dual-norm-of-value-and-derivative-evaluation.md)
+- [Evaluation functionals on continuously differentiable functions](evaluation-functionals-on-c1-functions/README.md)
 - [Two norms on continuous functions](two-norms-on-continuous-functions/README.md)
 - [Lipschitz Directional Growth](exists-unit-direction-growth-of-lt-norm.md)
 - [Sum Zero Nearest](is-least-sum-norm-sub-sq-of-sum-eq-zero.md)
