@@ -12,18 +12,12 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 
-import Mathlib.Algebra.Homology.Double
-import Mathlib.Algebra.Homology.GrothendieckAbelian
 import Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
 import Mathlib.Algebra.Homology.ShortComplex.Ab
-import Mathlib.CategoryTheory.Abelian.CommSq
-import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
-import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Monomorphisms
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.OfFunctorialResolutions
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.PointwiseLeftDerived
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
-import MathlibExt.Algebra.Homology.ShortComplex.KernelSequence
+import MathlibExt.Algebra.Homology.CellularResolution
 
 /-!
 # Complexes that are K-projective relative to a family of objects
@@ -46,7 +40,8 @@ relative to `E` is homotopic to zero.
 
 @[expose] public section
 
-open CategoryTheory Limits HomologicalComplex Opposite
+open CategoryTheory Limits HomologicalComplex Opposite MathlibExt.CellularResolution
+open MathlibExt.RightDerivedKInjective (quasiIso_iff_acyclic_mappingCone)
 
 universe w v u
 
@@ -148,14 +143,6 @@ private lemma isRelativelyKProjective_iff (P : CochainComplex C ℤ) :
   · exact fun hP K f hK ↦ ⟨HomotopyCategory.homotopyOfEq _ _
       ((hP _ ((homAcyclic_quotient_iff E K).2 hK)).trans (Functor.map_zero _ _ _).symm)⟩
 
-private lemma acyclic_mappingCone_iff {K L : CochainComplex C ℤ} (f : K ⟶ L) :
-    (mappingCone f).Acyclic ↔ QuasiIso f := by
-  rw [← HomologicalComplex.mem_quasiIso_iff, ← HomotopyCategory.quotient_map_mem_quasiIso_iff,
-    HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic,
-    ← HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic]
-  exact ((HomotopyCategory.subcategoryAcyclic C).trW_iff_of_distinguished _
-    (HomotopyCategory.mappingCone_triangleh_distinguished f)).symm
-
 variable {E} in
 private lemma IsRelativelyKProjective.mappingCone {P₁ P₂ : CochainComplex C ℤ} (f : P₁ ⟶ P₂)
     (h₁ : IsRelativelyKProjective E P₁) (h₂ : IsRelativelyKProjective E P₂) :
@@ -170,89 +157,12 @@ section Generators
 
 variable {ι : Type w} (E : ι → C)
 
-/-- The inclusion of the complex `X` in degree `n + 1` into the complex `𝟙 : X ⟶ X` in degrees
-`n` and `n + 1`. -/
-private noncomputable def sphereInclusion (X : C) (n : ℤ) :
-    (single C (.up ℤ) (n + 1)).obj X ⟶
-      double (𝟙 X) (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl) :=
-  mkHomFromSingle (doubleXIso₁ (𝟙 X) _ (by simp)).inv (by
-    intro k hk
-    rw [double_d_eq_zero₀ _ _ _ _ (by simp), comp_zero])
-
-private instance instMonoSphereInclusion (X : C) (n : ℤ) : Mono (sphereInclusion X n) := by
-  apply HomologicalComplex.mono_of_mono_f
-  intro i
-  by_cases hi : i = n + 1
-  · subst hi
-    rw [sphereInclusion, mkHomFromSingle_f]
-    infer_instance
-  · exact (isZero_single_obj_X _ _ _ _ hi).mono _
-
-/-- The morphisms `sphereInclusion (E i) n`. -/
-private def generators : MorphismProperty (CochainComplex C ℤ) :=
-  .ofHoms (fun q : ι × ℤ ↦ sphereInclusion (E q.1) q.2)
-
-private lemma generators_rlp_iff {L K : CochainComplex C ℤ} (p : L ⟶ K) :
-    (generators E).rlp p ↔ ∀ (i : ι) (n : ℤ) (z : E i ⟶ L.X (n + 1)) (x : E i ⟶ K.X n),
-      z ≫ L.d (n + 1) (n + 1 + 1) = 0 → x ≫ K.d n (n + 1) = z ≫ p.f (n + 1) →
-        ∃ y : E i ⟶ L.X n, y ≫ L.d n (n + 1) = z ∧ y ≫ p.f n = x := by
-  constructor
-  · intro hp i n z x hz hx
-    have : HasLiftingProperty (sphereInclusion (E i) n) p := hp _ ⟨(i, n)⟩
-    have hz' : ∀ k, (ComplexShape.up ℤ).Rel (n + 1) k → z ≫ L.d (n + 1) k = 0 := by
-      rintro k rfl
-      exact hz
-    have sq : CommSq (mkHomFromSingle z hz') (sphereInclusion (E i) n) p
-        (mkHomFromDouble (f := 𝟙 (E i)) (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl)
-          (by simp) x (z ≫ p.f (n + 1)) (by simpa using hx) (by
-            intro k hk
-            rw [Category.assoc, p.comm, reassoc_of% (hz' k hk), zero_comp])) := ⟨by
-      ext
-      simp [sphereInclusion]⟩
-    refine ⟨(doubleXIso₀ (𝟙 (E i)) _).inv ≫ sq.lift.f n, ?_, ?_⟩
-    · have h := congr_arg (fun g ↦ g.f (n + 1)) sq.fac_left
-      dsimp [sphereInclusion] at h
-      simp only [mkHomFromSingle_f, Category.assoc, Iso.cancel_iso_hom_left] at h
-      refine Eq.trans ?_ h
-      rw [Category.assoc, sq.lift.comm, double_d _ _ (by simp)]
-      simp
-      rfl
-    · have h := congr_arg (fun g ↦ g.f n) sq.fac_right
-      dsimp at h
-      rw [Category.assoc, h]
-      simp
-  · intro hp _ _ _ hf
-    obtain ⟨⟨i, n⟩⟩ := hf
-    constructor
-    intro t b sq
-    have w : t ≫ p = sphereInclusion (E i) n ≫ b := sq.w
-    let z : E i ⟶ L.X (n + 1) := (singleObjXSelf (.up ℤ) (n + 1) (E i)).inv ≫ t.f (n + 1)
-    let x : E i ⟶ K.X n := (doubleXIso₀ (𝟙 (E i)) _).inv ≫ b.f n
-    have hz : z ≫ L.d (n + 1) (n + 1 + 1) = 0 := by
-      dsimp [z]
-      rw [Category.assoc, t.comm, single_obj_d, zero_comp, comp_zero]
-    have hw := congr_arg (fun g ↦ g.f (n + 1)) w
-    dsimp [sphereInclusion] at hw
-    simp only [mkHomFromSingle_f, Category.assoc] at hw
-    obtain ⟨y, hy₁, hy₂⟩ := hp i n z x hz (by
-      dsimp [x, z]
-      rw [Category.assoc, Category.assoc, hw, b.comm, double_d _ _ (by simp)]
-      simp)
-    refine ⟨⟨⟨mkHomFromDouble _ (by simp) y z (by simpa using hy₁) (by rintro k rfl; exact hz),
-      ?_, ?_⟩⟩⟩
-    · ext
-      simp [sphereInclusion, z]
-    · ext
-      · simp [hy₂, x]
-      · simp only [comp_f, mkHomFromDouble_f₁, z, Category.assoc, hw]
-        simp
-
 open HomComplex in
-private lemma generators_rlp_fst {K : CochainComplex C ℤ} (hK : IsHomAcyclic E K) :
-    (generators E).rlp (mappingCocone.fst (𝟙 K)) := by
+private lemma gens_rlp_fst {K : CochainComplex C ℤ} (hK : IsHomAcyclic E K) :
+    (gens E).rlp (mappingCocone.fst (𝟙 K)) := by
   rw [isHomAcyclic_iff] at hK
-  rw [generators_rlp_iff]
-  intro i n z x hz hx
+  refine rlp_of_exists_lift fun i n z x hz hx ↦ ?_
+  rw [show n + 2 = n + 1 + 1 by lia] at hz
   have hinr (p q r : ℤ) (hpq : p + 1 = q) (hqr : q + 1 = r) :
       (mappingCocone.inr (𝟙 K)).1.v p q hpq ≫ (mappingCocone (𝟙 K)).d q r =
         - K.d p q ≫ (mappingCocone.inr (𝟙 K)).1.v q r hqr := by
@@ -262,7 +172,7 @@ private lemma generators_rlp_fst {K : CochainComplex C ℤ} (hK : IsHomAcyclic E
   let w := z - x ≫ (mappingCocone.inl (𝟙 K)).v n n (add_zero n) ≫ (mappingCocone (𝟙 K)).d n (n + 1)
   have hw₁ : w ≫ (mappingCocone.fst (𝟙 K)).f (n + 1) = 0 := by
     dsimp only [w]
-    rw [Preadditive.sub_comp, ← hx]
+    rw [Preadditive.sub_comp, hx]
     simp only [Category.assoc, ← (mappingCocone.fst (𝟙 K)).comm,
       mappingCocone.inl_v_fst_f_assoc, sub_self]
   have hw₂ : w ≫ (mappingCocone (𝟙 K)).d (n + 1) (n + 1 + 1) = 0 := by
@@ -288,11 +198,11 @@ private lemma generators_rlp_fst {K : CochainComplex C ℤ} (hK : IsHomAcyclic E
   · simp
 
 open HomComplex in
-private lemma isRelativelyKProjective_of_llp {Z P : CochainComplex C ℤ} (hZ : IsZero Z)
-    (i : Z ⟶ P) (hi : (generators E).rlp.llp i) : IsRelativelyKProjective E P := by
+private lemma isRelativelyKProjective_of_cell {P : CochainComplex C ℤ} (hP : Cell E P) :
+    IsRelativelyKProjective E P := by
   intro K g hK
-  have := hi _ (generators_rlp_fst E hK)
-  have sq : CommSq 0 i (mappingCocone.fst (𝟙 K)) g := ⟨hZ.eq_of_src _ _⟩
+  have := hP _ (gens_rlp_fst E hK)
+  have sq : CommSq 0 0 (mappingCocone.fst (𝟙 K)) g := ⟨(isZero_zero _).eq_of_src _ _⟩
   have h : Homotopy (mappingCocone.fst (𝟙 K)) 0 := (Cochain.equivHomotopy _ _).symm
     ⟨- mappingCocone.descCochain (𝟙 K) 0 (Cochain.ofHom (𝟙 K)) (by simp), by
       rw [δ_neg, mappingCocone.δ_descCochain _ _ _ _ 1 (by simp)]
@@ -311,87 +221,11 @@ private lemma epi_of_forall_lift {X Y : C} (p : X ⟶ Y)
   obtain ⟨x, rfl⟩ := hp i y
   simp [hg]
 
-include hE in
-private lemma IsHomAcyclic.acyclic {K : CochainComplex C ℤ} (hK : IsHomAcyclic E K) :
-    K.Acyclic := by
-  rw [isHomAcyclic_iff] at hK
-  intro n
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
-  rw [K.exactAt_iff' m (m + 1) (m + 1 + 1) (by simp) (by simp),
-    ShortComplex.exact_iff_epi_toCycles]
-  refine epi_of_forall_lift hE _ fun i y ↦ ?_
-  obtain ⟨x, hx⟩ := hK i m (y ≫ (K.sc' m (m + 1) (m + 1 + 1)).iCycles) (by
-    have := (K.sc' m (m + 1) (m + 1 + 1)).iCycles_g
-    dsimp at this
-    simp [this])
-  refine ⟨x, ?_⟩
-  rw [← cancel_mono (K.sc' m (m + 1) (m + 1 + 1)).iCycles]
-  simpa using hx
-
-include hE in
-private lemma quasiIso_of_generators_rlp {L K : CochainComplex C ℤ} (p : L ⟶ K)
-    (hp : (generators E).rlp p) : QuasiIso p := by
-  rw [generators_rlp_iff] at hp
-  have hp₀ (i : ι) (n : ℤ) (x : E i ⟶ K.X n) : ∃ y, y ≫ p.f n = x := by
-    obtain ⟨z, hz, hz'⟩ := hp i (n + 1) 0 (x ≫ K.d n (n + 1)) (by simp) (by simp)
-    obtain ⟨y, hy, hy'⟩ := hp i n z x hz hz'.symm
-    exact ⟨y, hy'⟩
-  have : Epi p := HomologicalComplex.epi_of_epi_f _ fun n ↦ epi_of_forall_lift hE _ (hp₀ · n)
-  rw [HomologicalComplex.quasiIso_iff_acyclic_kernel]
-  refine IsHomAcyclic.acyclic hE ((isHomAcyclic_iff _ _).2 fun i n z hz ↦ ?_)
-  obtain ⟨y, hy, hy'⟩ := hp i n (z ≫ (kernel.ι p).f (n + 1)) 0 (by
-    rw [Category.assoc, (kernel.ι p).comm, reassoc_of% hz, zero_comp]) (by
-    rw [zero_comp, Category.assoc, ← comp_f, kernel.condition, zero_f, comp_zero])
-  let hk := KernelFork.mapIsLimit _ (kernelIsKernel p) (HomologicalComplex.eval C (.up ℤ) n)
-  obtain ⟨t, ht⟩ := KernelFork.IsLimit.lift' hk y hy'
-  refine ⟨t, ?_⟩
-  have : Mono ((kernel.ι p).f (n + 1)) :=
-    inferInstanceAs (Mono ((HomologicalComplex.eval C (.up ℤ) (n + 1)).map (kernel.ι p)))
-  rw [← cancel_mono ((kernel.ι p).f (n + 1)), ← hy, Category.assoc, ← (kernel.ι p).comm,
-    ← Category.assoc]
-  congr 1
-
 end Generators
 
 section LeftDerived
 
 variable {ι : Type w} (E : ι → C) [IsGrothendieckAbelian.{w} C]
-
-open MorphismProperty in
-private instance instHasSmallObjectArgumentGenerators :
-    HasSmallObjectArgument.{w} (generators E) := by
-  let S (q : ι × ℤ) := Subobject ((single C (.up ℤ) (q.2 + 1)).obj (E q.1))
-  obtain ⟨κ, hκ', hκ⟩ := HasCardinalLT.exists_regular_cardinal_forall.{w} S
-  have : Fact κ.IsRegular := ⟨hκ'⟩
-  have : Nonempty κ.ord.ToType := by simpa using hκ'.ne_zero
-  have := WellFoundedLT.toOrderBot κ.ord.ToType
-  exact ⟨κ, inferInstance, inferInstance,
-    { isSmall := by dsimp only [generators]; infer_instance
-      preservesColimit {A B X Y} i hi f hf := by
-        let hf' : (monomorphisms (CochainComplex C ℤ)).TransfiniteCompositionOfShape
-            κ.ord.ToType f :=
-          { toTransfiniteCompositionOfShape := hf.toTransfiniteCompositionOfShape
-            map_mem j hj := by
-              have := (hf.attachCells j hj).pushouts_coproducts
-              rw [ofHoms_homFamily] at this
-              refine (?_ : _ ≤ monomorphisms _) _ this
-              simp only [pushouts_le_iff, coproducts_le_iff]
-              rintro _ _ _ ⟨q⟩
-              exact inferInstanceAs (Mono (sphereInclusion _ _)) }
-        have (j j' : κ.ord.ToType) (φ : j ⟶ j') : Mono (hf'.F.map φ) := hf'.mem_map φ
-        apply IsGrothendieckAbelian.preservesColimit_coyoneda_obj_of_mono (Y := hf'.F) (κ := κ)
-        obtain ⟨q⟩ := hi
-        exact hκ q }⟩
-
-/-- The functor that sends a complex `K` to the morphism `0 ⟶ K`. -/
-private noncomputable def zeroArrow : CochainComplex C ℤ ⥤ Arrow (CochainComplex C ℤ) where
-  obj K := Arrow.mk (0 : (HasZeroObject.zero' _).zero ⟶ K)
-  map f := Arrow.homMk (𝟙 _) f
-
-/-- The factorization of `0 ⟶ K` given by the small object argument for `generators E`. -/
-private noncomputable def factorization :
-    MorphismProperty.FunctorialFactorizationData (generators E).rlp.llp (generators E).rlp :=
-  MorphismProperty.functorialFactorizationData _ _
 
 /-- The inclusion of the relatively K-projective complexes, with the quasi-isomorphisms. -/
 private def localizerMorphism :
@@ -411,12 +245,9 @@ private lemma isLeftDerivabilityStructure_localizerMorphism :
   have : (localizerMorphism E).op.functor.Faithful :=
     inferInstanceAs (IsRelativelyKProjective E).ι.op.Faithful
   exact (localizerMorphism E).op.isRightDerivabilityStructure_of_functorial_resolutions
-    (ρ := ((IsRelativelyKProjective E).lift (zeroArrow ⋙ (factorization E).Z)
-      fun K ↦ isRelativelyKProjective_of_llp E (isZero_zero _) _
-        ((factorization E).hi (zeroArrow.obj K))).op)
-    (NatTrans.op (Functor.whiskerLeft zeroArrow (factorization E).p :
-      zeroArrow ⋙ (factorization E).Z ⟶ 𝟭 (CochainComplex C ℤ)))
-    (fun K ↦ quasiIso_of_generators_rlp hE _ ((factorization E).hp _)) rfl
+    (ρ := ((IsRelativelyKProjective E).lift (res E)
+      fun K ↦ isRelativelyKProjective_of_cell E (cell_res E K)).op)
+    (NatTrans.op (ρ E)) (fun _ ↦ quasiIso_ρ E (epi_of_forall_lift hE) _) rfl
 
 include hE in
 /-- Let `C` be a Grothendieck abelian category with a small separating family `E`, and let
@@ -436,9 +267,10 @@ theorem hasLeftDerivedFunctor_of_isRelativelyKProjective {D : Type*} [Category* 
       ((localizerMorphism E).functor ⋙ T.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q) := by
     intro P₁ P₂ f hf
     change IsIso (DerivedCategory.Q.map ((T.mapHomologicalComplex (.up ℤ)).map f.hom))
-    rw [DerivedCategory.isIso_Q_map_iff_quasiIso, ← acyclic_mappingCone_iff]
+    rw [DerivedCategory.isIso_Q_map_iff_quasiIso, quasiIso_iff_acyclic_mappingCone]
     exact fun n ↦ (hT _ (P₁.property.mappingCone f.hom P₂.property)
-      ((acyclic_mappingCone_iff _).2 hf) n).of_iso (mappingCone.mapHomologicalComplexIso f.hom T)
+      ((quasiIso_iff_acyclic_mappingCone _).1 hf) n).of_iso
+        (mappingCone.mapHomologicalComplexIso f.hom T)
   have := Functor.hasPointwiseLeftDerivedFunctor_of_inverts _ h
   have := ((localizerMorphism E).hasPointwiseLeftDerivedFunctor_iff_of_isLeftDerivabilityStructure
     (T.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)).2 this
