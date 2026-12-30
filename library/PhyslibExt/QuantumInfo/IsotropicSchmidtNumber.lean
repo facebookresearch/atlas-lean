@@ -14,6 +14,7 @@ import MathlibExt.LinearAlgebra.Matrix.ComplexSVD
 import MathlibExt.QuantumInformation.Finite.QuantumFourierTransform
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
 /-!
 # Schmidt number of isotropic states
@@ -147,51 +148,34 @@ private lemma diag_op {d : ℕ} (A : M d) : diagPop (op A) = ∑ i, A i i * star
 private def mask {d : ℕ} (X : J d) : J d := of fun p q ↦
   if (p.1 = p.2 ∧ q.1 = q.2) ∨ p = q then X p q else 0
 
-/-- The four fourth roots of unity. -/
-private def phase : Fin 4 → ℂ := ![1, Complex.I, -1, -Complex.I]
-/-- The phase contributed at a specified coordinate. -/
-private def loc {ι : Type*} [DecidableEq ι] (u v : ι) (x : Fin 4) := if u = v then phase x else 1
+/-- The additive character of $\mathbb Z/4$ sending $1$ to $i$, with values the fourth roots of
+unity. -/
+private def phase : AddChar (ZMod 4) ℂ := AddChar.zmodChar 4 Complex.I_pow_four
 
 private lemma phase_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (i j k l : ι) :
-    ∑ z : ι → Fin 4, phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l) =
-      if (i = j ∧ k = l) ∨ (i = k ∧ j = l) then (Fintype.card (ι → Fin 4) : ℂ) else 0 := by
+    ∑ z : ι → ZMod 4, phase (z i - z j - z k + z l) =
+      if (i = j ∧ k = l) ∨ (i = k ∧ j = l) then (Fintype.card (ι → ZMod 4) : ℂ) else 0 := by
   classical
-  let f (u : ι) (x : Fin 4) := loc i u x * star (loc j u x) * star (loc k u x) * loc l u x
-  have expand (z : ι → Fin 4) : ∏ u, f u (z u) =
-      phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l) := by
-    have single (a) : ∏ u, loc a u (z u) = phase (z a) := Fintype.prod_ite_eq _ _
-    simp only [f, Finset.prod_mul_distrib, ← star_prod, single]
-  rw [show (∑ z : ι → Fin 4, phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l)) =
-      ∑ z : ι → Fin 4, ∏ u, f u (z u) from Finset.sum_congr rfl fun z _ ↦ (expand z).symm,
-    ← Fintype.prod_sum]
-  let balanced (u : ι) := ((if i = u then 1 else 0 : ℕ) + (if l = u then 1 else 0)) =
-    ((if j = u then 1 else 0) + (if k = u then 1 else 0))
-  have local_sum (u) : ∑ x, f u x = if balanced u then 4 else 0 := by
-    by_cases hi : i = u <;> by_cases hj : j = u <;> by_cases hk : k = u <;> by_cases hl : l = u <;>
-      norm_num [f, loc, phase, balanced, hi, hj, hk, hl, Fin.sum_univ_four, Complex.I_sq]
-  simp_rw [local_sum]
-  by_cases matchPair : (i = j ∧ k = l) ∨ (i = k ∧ j = l)
-  · have all (u) : balanced u := by
-      rcases matchPair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [balanced, add_comm]
-    simp [all, matchPair]
-  · have bad : ∃ u, ¬balanced u := by
-      by_contra! h; have hi := h i; have hl := h l; simp only [balanced] at hi hl
-      apply matchPair; grind
-    obtain ⟨u, hu⟩ := bad; simp only [matchPair, ite_false]
-    apply Finset.prod_eq_zero (Finset.mem_univ u)
-    simp only [hu, ite_false]
+  let e := Pi.evalAddMonoidHom (fun _ : ι ↦ ZMod 4)
+  let χ := phase.compAddMonoidHom (e i - e j - e k + e l)
+  refine (AddChar.sum_eq_ite χ).trans (if_congr ⟨fun h ↦ ?_, ?_⟩ rfl rfl)
+  · have prim := AddChar.zmodChar_primitive_of_primitive_root 4 Complex.isPrimitiveRoot_I
+    have pair (u) := (prim.zmod_char_eq_one_iff 4 _).mp (DFunLike.congr_fun h (Pi.single u 1))
+    grind [pair i, pair l, AddMonoidHom.sub_apply, AddMonoidHom.add_apply,
+      Pi.evalAddMonoidHom_apply]
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> ext z <;> simp [χ]
 
 private lemma mask_mem {d k : ℕ} (A : M d) (h : A.rank ≤ k) : mask (op A) ∈ cone d k := by
-  let D (z : Fin d → Fin 4) := diagonal (fun i ↦ phase (z i))
-  let f (z : Fin d → Fin 4) := D z * A * (D z)ᴴ
+  let D (z : Fin d → ZMod 4) := diagonal (fun i ↦ phase (z i))
+  let f (z : Fin d → ZMod 4) := D z * A * (D z)ᴴ
   have rank (z) : (f z).rank ≤ k := (rank_mul_le_left ..).trans ((rank_mul_le_right ..).trans h)
-  apply (show mask (op A) = (Fintype.card (Fin d → Fin 4) : ℝ)⁻¹ • ∑ z, op (f z) from ?_) ▸
+  apply (show mask (op A) = (Fintype.card (Fin d → ZMod 4) : ℝ)⁻¹ • ∑ z, op (f z) from ?_) ▸
     scale _ (by positivity) ((cone d k).sum_mem fun z _ ↦ generate _ (rank z))
   ext ⟨i, j⟩ ⟨k, l⟩
   have entry (z) : op (f z) (i, j) (k, l) = (A i j * star (A k l)) *
-      (phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l)) := by
-    simp [op, flat, vecMulVec_apply, f, D, diagonal_conjTranspose,
-      Matrix.mul_diagonal, Matrix.diagonal_mul]; ring
+      phase (z i - z j - z k + z l) := by
+    simp [op, flat, vecMulVec_apply, f, D, diagonal_conjTranspose, Matrix.mul_diagonal,
+      Matrix.diagonal_mul, sub_eq_add_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj]; ring
   simp only [Matrix.smul_apply, Matrix.sum_apply, entry, ← Finset.mul_sum, phase_sum,
     Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
   by_cases e : (i = j ∧ k = l) ∨ (i = k ∧ j = l)
@@ -571,14 +555,9 @@ private lemma trace_bound {d : ℕ} (ψ : Ket (B d)) : ‖(coef ψ).trace‖^2 �
   have sqP : ∑ i ∈ P, (s i) ^ 2 = 1 := by simpa [P, Finset.sum_filter_of_ne] using norm
   have tr : ‖A.trace‖ ≤ ∑ i ∈ P, s i := by
     rw [eq, trace_mul_cycle]; change ‖((V.valᴴ * U.val) * D).trace‖ ≤ _
-    calc _ ≤ ∑ i, ‖(V.valᴴ * U.val) i i * (s i : ℂ)‖ := by
-               simpa [D, Matrix.trace, Matrix.mul_diagonal] using
-                 norm_sum_le (s := Finset.univ) (f := fun i ↦ (V.valᴴ * U.val) i i * (s i : ℂ))
-         _ ≤ ∑ i, s i := by
-               apply Finset.sum_le_sum; intro i _
-               rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hs i)]
-               exact mul_le_of_le_one_left (hs _) (entry_norm_bound_of_unitary (star V * U).2 i i)
-         _ = _ := (Finset.sum_filter_ne_zero Finset.univ).symm
+    rw [trace, Finset.sum_filter_ne_zero]; refine norm_sum_le_of_le _ fun i _ ↦ ?_
+    rw [diag_apply, mul_diagonal, norm_mul, Complex.norm_of_nonneg (hs i)]
+    exact mul_le_of_le_one_left (hs _) (entry_norm_bound_of_unitary (star V * U).2 i i)
   have cs := sq_sum_le_card_mul_sum_sq (s := P) (f := s)
   rw [sqP, mul_one, ← card] at cs
   exact (sq_le_sq₀ (norm_nonneg _) (Finset.sum_nonneg fun i _ ↦ hs i)).mpr tr |>.trans cs

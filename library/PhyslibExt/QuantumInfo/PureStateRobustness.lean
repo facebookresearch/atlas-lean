@@ -12,6 +12,7 @@ public import QuantumInfo.States.Mixed.MState
 import QuantumInfo.Channels.CPTP
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
 /-!
 # Generalized robustness of bipartite pure states
@@ -85,11 +86,9 @@ private lemma extract {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [Dec
     ∃ σ : MState (a × b), σ.IsSeparable ∧ A = A.trace.re • σ.m := by
   classical
   obtain ⟨f, hf⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp h
-  let F := f.support
-  let w (i : F) : ℝ := f i.val
-  have hm : ∑ i : F, w i • productMat i.val = A :=
+  have hm : ∑ i : f.support, (f i.val : ℝ) • productMat i.val = A :=
     (Finset.sum_coe_sort f.support (fun i ↦ (f i : ℝ) • productMat i)).trans hf
-  have sum : ∑ i : F, w i = A.trace.re := by
+  have sum : ∑ i : f.support, (f i.val : ℝ) = A.trace.re := by
     simpa only [trace_sum, Complex.re_sum, trace_smul, tr_prod, Complex.real_smul, smul_eq_mul,
       mul_one, Complex.ofReal_re] using congrArg (fun Y : M (a × b) ↦ Y.trace.re) hm
   have p : A.PosSemidef := by
@@ -100,19 +99,13 @@ private lemma extract {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a] [Dec
     refine ⟨_, MState.IsSeparable_prod (MState.uniform (d := a)) (MState.uniform (d := b)), ?_⟩
     simp [az]
   obtain ⟨σ, eq⟩ := rescale p
-  refine ⟨σ, ?_, eq⟩
-  let v : ProbDistribution F := ProbDistribution.mk' (fun i ↦ A.trace.re⁻¹ * w i)
+  let v : ProbDistribution f.support := ProbDistribution.mk' (fun i ↦ A.trace.re⁻¹ * f i.val)
     (fun i ↦ mul_nonneg (inv_nonneg.mpr (Complex.nonneg_iff.mp p.trace_nonneg).1) (f i.val).2)
     (by rw [← Finset.mul_sum, sum, inv_mul_cancel₀ h0])
-  have sigma : σ.m = A.trace.re⁻¹ • A := by
-    simpa only [smul_smul, inv_mul_cancel₀ h0, one_smul] using
-      (congrArg (fun X : M (a × b) ↦ A.trace.re⁻¹ • X) eq).symm
-  refine ⟨F, v, ?_⟩; apply Subtype.ext
-  let g (i : F) : HermitianMat (a × b) ℂ := (v i : ℝ) • i.val.1.M.kronecker i.val.2.M
-  refine Eq.trans ?_ (HermitianMat.mat_finset_sum g Finset.univ).symm
-  change σ.m = ∑ i : F, (A.trace.re⁻¹ * w i) • productMat i.val
-  rw [sigma]; conv_lhs => rhs; rw [← hm]
-  simp only [Finset.smul_sum, smul_smul]
+  refine ⟨σ, ⟨f.support, v, Subtype.ext (Eq.trans ?_ (HermitianMat.mat_finset_sum
+    (fun i ↦ (v i : ℝ) • i.val.1.M.kronecker i.val.2.M) Finset.univ).symm)⟩, eq⟩
+  change σ.m = ∑ i : f.support, (A.trace.re⁻¹ * f i.val) • productMat i.val
+  simp_rw [mul_smul, ← Finset.smul_sum, hm]; exact (eq_inv_smul_iff₀ h0).mpr eq.symm
 
 /-- The vector with amplitudes $s_i$ on the matching pairs and zero elsewhere. -/
 private def diagVec {ι : Type*} [DecidableEq ι] (s : ι → ℝ) (p : ι × ι) : ℂ :=
@@ -122,58 +115,41 @@ private def diagVec {ι : Type*} [DecidableEq ι] (s : ι → ℝ) (p : ι × ι
 private def noise {ι : Type*} [DecidableEq ι] (s : ι → ℝ) : M (ι × ι) :=
   diagonal (fun p ↦ if p.1 = p.2 then 0 else (s p.1 : ℂ) * (s p.2 : ℂ))
 
-/-- The four fourth roots of unity. -/
-private def phase : Fin 4 → ℂ := ![1, Complex.I, -1, -Complex.I]
-/-- Activate one phase factor only at its specified coordinate. -/
-private def loc {ι : Type*} [DecidableEq ι] (u v : ι) (x : Fin 4) := if u = v then phase x else 1
+/-- The additive character of $\mathbb Z/4$ sending $1$ to $i$, with values the fourth roots of
+unity. -/
+private def phase : AddChar (ZMod 4) ℂ := AddChar.zmodChar 4 Complex.I_pow_four
 
 -- Only two index pairings survive the independent fourth-root average.
 private lemma phase_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (i j k l : ι) :
-    ∑ z : ι → Fin 4, phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l) =
-      if (i = j ∧ k = l) ∨ (i = k ∧ j = l) then (Fintype.card (ι → Fin 4) : ℂ) else 0 := by
+    ∑ z : ι → ZMod 4, phase (z i - z j - z k + z l) =
+      if (i = j ∧ k = l) ∨ (i = k ∧ j = l) then (Fintype.card (ι → ZMod 4) : ℂ) else 0 := by
   classical
-  let f (u : ι) (x : Fin 4) := loc i u x * star (loc j u x) * star (loc k u x) * loc l u x
-  have expand (z : ι → Fin 4) : ∏ u, f u (z u) =
-      phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l) := by
-    have single (a) : ∏ u, loc a u (z u) = phase (z a) := Fintype.prod_ite_eq _ _
-    simp only [f, Finset.prod_mul_distrib, ← star_prod, single]
-  rw [show (∑ z : ι → Fin 4, phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l)) =
-      ∑ z : ι → Fin 4, ∏ u, f u (z u) from Finset.sum_congr rfl fun z _ ↦ (expand z).symm,
-    ← Fintype.prod_sum]
-  let balanced (u : ι) := ((if i = u then 1 else 0 : ℕ) + (if l = u then 1 else 0)) =
-    ((if j = u then 1 else 0) + (if k = u then 1 else 0))
-  have local_sum (u) : ∑ x, f u x = if balanced u then 4 else 0 := by
-    by_cases hi : i = u <;> by_cases hj : j = u <;> by_cases hk : k = u <;> by_cases hl : l = u <;>
-      norm_num [f, loc, phase, balanced, hi, hj, hk, hl, Fin.sum_univ_four, Complex.I_sq]
-  simp_rw [local_sum]
-  by_cases matchPair : (i = j ∧ k = l) ∨ (i = k ∧ j = l)
-  · have all (u) : balanced u := by
-      rcases matchPair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [balanced, add_comm]
-    simp [all, matchPair]
-  · have bad : ∃ u, ¬balanced u := by
-      by_contra! h; have hi := h i; have hl := h l; simp only [balanced] at hi hl
-      apply matchPair; grind
-    obtain ⟨u, hu⟩ := bad; simp only [matchPair, ite_false]
-    apply Finset.prod_eq_zero (Finset.mem_univ u)
-    simp only [hu, ite_false]
+  let e := Pi.evalAddMonoidHom (fun _ : ι ↦ ZMod 4)
+  let χ := phase.compAddMonoidHom (e i - e j - e k + e l)
+  refine (AddChar.sum_eq_ite χ).trans (if_congr ⟨fun h ↦ ?_, ?_⟩ rfl rfl)
+  · have prim := AddChar.zmodChar_primitive_of_primitive_root 4 Complex.isPrimitiveRoot_I
+    have pair (u) := (prim.zmod_char_eq_one_iff 4 _).mp (DFunLike.congr_fun h (Pi.single u 1))
+    grind [pair i, pair l, AddMonoidHom.sub_apply, AddMonoidHom.add_apply,
+      Pi.evalAddMonoidHom_apply]
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> ext z <;> simp [χ]
 
 /-- Unnormalized amplitudes on the first factor in the phase average. -/
-private def leftAmp {ι : Type*} (s : ι → ℝ) (z : ι → Fin 4) (i : ι) : ℂ :=
+private def leftAmp {ι : Type*} (s : ι → ℝ) (z : ι → ZMod 4) (i : ι) : ℂ :=
   (Real.sqrt (s i) : ℂ) * phase (z i)
 /-- The other factor uses conjugate phases. -/
-private def rightAmp {ι : Type*} (s : ι → ℝ) (z : ι → Fin 4) (i : ι) : ℂ :=
+private def rightAmp {ι : Type*} (s : ι → ℝ) (z : ι → ZMod 4) (i : ι) : ℂ :=
   (Real.sqrt (s i) : ℂ) * star (phase (z i))
 
 private lemma average {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ι → ℝ) (hs : ∀ i, 0 ≤ s i) :
-    outer (diagVec s) + noise s = (Fintype.card (ι → Fin 4) : ℝ)⁻¹ •
-      ∑ z : ι → Fin 4, outer (leftAmp s z) ⊗ₖ outer (rightAmp s z) := by
+    outer (diagVec s) + noise s = (Fintype.card (ι → ZMod 4) : ℝ)⁻¹ •
+      ∑ z : ι → ZMod 4, outer (leftAmp s z) ⊗ₖ outer (rightAmp s z) := by
   let w (i) : ℂ := Real.sqrt (s i)
   have w2 (i) : w i * w i = (s i : ℂ) := by dsimp [w]; exact_mod_cast Real.mul_self_sqrt (hs i)
   ext ⟨i, j⟩ ⟨k, l⟩
-  have factor (z : ι → Fin 4) : (outer (leftAmp s z) ⊗ₖ outer (rightAmp s z)) (i, j) (k, l) =
-      (w i * w j * w k * w l) *
-        (phase (z i) * star (phase (z j)) * star (phase (z k)) * phase (z l)) := by
-    simp [outer, leftAmp, rightAmp, w, vecMulVec_apply, Matrix.kroneckerMap_apply]; ring
+  have factor (z : ι → ZMod 4) : (outer (leftAmp s z) ⊗ₖ outer (rightAmp s z)) (i, j) (k, l) =
+      (w i * w j * w k * w l) * phase (z i - z j - z k + z l) := by
+    simp [outer, leftAmp, rightAmp, w, vecMulVec_apply, Matrix.kroneckerMap_apply,
+      sub_eq_add_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_conj]; ring
   simp only [Matrix.smul_apply, Matrix.sum_apply, factor, ← Finset.mul_sum, phase_sum,
     Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
   by_cases a : i = j
@@ -253,18 +229,13 @@ private lemma trace_compress {a ι : Type*} [Fintype a] [Fintype ι] [DecidableE
     (U : Matrix a ι ℂ) (h : Uᴴ * U = 1) (A : M a) (p : A.PosSemidef) :
     (Uᴴ * A * U).trace.re ≤ A.trace.re := by
   classical
-  let P := U * Uᴴ
-  let E := 1 - P
-  have sq : P * P = P := by
-    change U * Uᴴ * (U * Uᴴ) = _; rw [Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ, h, Matrix.one_mul]
-  have herm : Eᴴ = E := by simp [E, P, conjTranspose_sub, conjTranspose_mul]
-  have ee : E * E = E := by
-    dsimp [E]; rw [mul_sub, mul_one, sub_mul, one_mul, sq, sub_self, sub_zero]
-  have id : (E * A * Eᴴ).trace = A.trace - (Uᴴ * A * U).trace := by
-    rw [herm, trace_mul_cycle, ee]; dsimp only [E, P]
-    rw [sub_mul, one_mul, trace_sub, trace_mul_cycle Uᴴ A U]
+  let E := 1 - U * Uᴴ
+  have id : Eᴴ * E = E := by
+    simp [E, sub_mul, mul_sub, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, h]
   have pos := (Complex.nonneg_iff.mp (p.mul_mul_conjTranspose_same E).trace_nonneg).1
-  rw [id, Complex.sub_re] at pos; linarith
+  rw [trace_mul_cycle, id, sub_mul, one_mul, trace_sub, ← trace_mul_cycle Uᴴ A U,
+    Complex.sub_re] at pos
+  linarith
 
 /-- Expectation in the unnormalized vector $\sum_i |ii\rangle$ in Schmidt coordinates. -/
 private def test {ι : Type*} [Fintype ι] : M (ι × ι) →ₗ[ℝ] ℝ where
