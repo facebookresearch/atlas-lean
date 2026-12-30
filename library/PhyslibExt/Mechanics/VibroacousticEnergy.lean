@@ -62,30 +62,6 @@ namespace Mechanics.Vibroacoustic
 
 /-! ## A. Port-energy identity -/
 
-private lemma quad_hasDerivAt {n : Type*} [Fintype n]
-    {S : Matrix n n ℝ} (hS : S.IsSymm)
-    {u du : ℝ → n → ℝ} (t : ℝ)
-    (hu : ∀ i, HasDerivAt (fun τ => u τ i) (du t i) t) :
-    HasDerivAt (fun τ => (u τ) ⬝ᵥ (S *ᵥ u τ))
-      (2 * ((u t) ⬝ᵥ (S *ᵥ du t))) t := by
-  have h := QuadraticDerivative.hasDerivAt_quadForm_half S hS u (du t) t hu
-  have h2 := h.const_mul (2 : ℝ)
-  have hfun : (fun τ => (u τ) ⬝ᵥ (S *ᵥ u τ))
-      = fun τ => 2 *
-        (MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.quadForm
-          S (u τ) / 2) := by
-    funext τ
-    simp [MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.quadForm]
-    ring
-  have hval : (2 : ℝ) * (∑ i, ∑ j, du t i * S i j * u t j)
-      = 2 * ((u t) ⬝ᵥ (S *ᵥ du t)) := by
-    have hsum : (∑ i, ∑ j, du t i * S i j * u t j)
-        = (du t) ⬝ᵥ (S *ᵥ u t) := by
-      rw [Matrix.dot_mulVec_eq_sum_sum]
-      exact Finset.sum_comm
-    rw [hsum, hS.dotProduct_mulVec_comm]
-  simpa only [hfun, hval] using h2
-
 /-- Reciprocal-port vibroacoustic quadratic-balance identity at a
 fixed time `t`. For structural displacement `x` differentiable at
 `t`, with velocity value `v t` and derivative value `dv t`, and
@@ -115,12 +91,14 @@ theorem vibroacoustic_port_energy {n m : Type*} [Fintype n]
         * ((v τ) ⬝ᵥ (M *ᵥ v τ) + (x τ) ⬝ᵥ (K *ᵥ x τ)
           + (p τ) ⬝ᵥ (A *ᵥ p τ)))
       (-(((v t) ⬝ᵥ (C *ᵥ v t)) + ((p t) ⬝ᵥ (H *ᵥ p t)))) t := by
-  have hM' : HasDerivAt (fun τ => (v τ) ⬝ᵥ (M *ᵥ v τ))
-      (2 * ((v t) ⬝ᵥ (M *ᵥ dv t))) t := quad_hasDerivAt hM t hv
-  have hK' : HasDerivAt (fun τ => (x τ) ⬝ᵥ (K *ᵥ x τ))
-      (2 * ((x t) ⬝ᵥ (K *ᵥ v t))) t := quad_hasDerivAt hK t hx
-  have hA' : HasDerivAt (fun τ => (p τ) ⬝ᵥ (A *ᵥ p τ))
-      (2 * ((p t) ⬝ᵥ (A *ᵥ dp t))) t := quad_hasDerivAt hA t hp
+  have hM' := (QuadraticDerivative.hasDerivAt_quadForm_half M hM v (dv t) t hv).const_mul (2 : ℝ)
+  have hK' := (QuadraticDerivative.hasDerivAt_quadForm_half K hK x (v t) t hx).const_mul (2 : ℝ)
+  have hA' := (QuadraticDerivative.hasDerivAt_quadForm_half A hA p (dp t) t hp).const_mul (2 : ℝ)
+  simp only [MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.quadForm,
+    mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0)] at hM' hK' hA'
+  rw [Finset.sum_comm, ← Matrix.dot_mulVec_eq_sum_sum, hM.dotProduct_mulVec_comm] at hM'
+  rw [Finset.sum_comm, ← Matrix.dot_mulVec_eq_sum_sum, hK.dotProduct_mulVec_comm] at hK'
+  rw [Finset.sum_comm, ← Matrix.dot_mulVec_eq_sum_sum, hA.dotProduct_mulVec_comm] at hA'
   have hfull := HasDerivAt.const_mul (1 / 2) ((hM'.add hK').add hA')
   have hKt : Kᵀ = K := hK
   have hKsym : (x t) ⬝ᵥ (K *ᵥ v t) = (v t) ⬝ᵥ (K *ᵥ x t) := by

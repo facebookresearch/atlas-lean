@@ -10,6 +10,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+import MathlibExt.Analysis.Calculus.QuadraticDerivative
 import Mathlib.Tactic.FieldSimp
 
 /-!
@@ -55,51 +56,6 @@ namespace Mechanics.Poroelastic
 
 /-! ## A. Port-energy identity -/
 
-private lemma hasDerivAt_dot_mulVec_self {m : Type*} [Fintype m] {A : Matrix m m ℝ}
-    (hA : A.IsSymm) {x dx : ℝ → m → ℝ}
-    (hx : ∀ i t, HasDerivAt (fun τ => x τ i) (dx t i) t) (t : ℝ) :
-    HasDerivAt (fun τ => (x τ) ⬝ᵥ (A *ᵥ x τ)) (2 * ((dx t) ⬝ᵥ (A *ᵥ x t))) t := by
-  have hrow : ∀ i, HasDerivAt (fun τ => (A *ᵥ x τ) i) ((A *ᵥ dx t) i) t := by
-    intro i
-    have hterm : ∀ j ∈ (Finset.univ : Finset m),
-        HasDerivAt (fun τ => A i j * x τ j) (A i j * dx t j) t :=
-      fun j _ => (hx j t).const_mul (A i j)
-    have hsum := HasDerivAt.sum hterm
-    have hfun : (∑ j ∈ (Finset.univ : Finset m), fun τ => A i j * x τ j)
-        = (fun τ => (A *ᵥ x τ) i) := by
-      funext τ
-      simp [Matrix.mulVec_apply, dotProduct, Finset.sum_apply]
-    have hval : (∑ j ∈ (Finset.univ : Finset m), A i j * dx t j)
-        = (A *ᵥ dx t) i := by
-      simp [Matrix.mulVec_apply, dotProduct]
-    rw [hfun, hval] at hsum
-    exact hsum
-  have hprod : ∀ i ∈ (Finset.univ : Finset m),
-      HasDerivAt (fun τ => x τ i * (A *ᵥ x τ) i)
-        (dx t i * (A *ᵥ x t) i + x t i * (A *ᵥ dx t) i) t := by
-    intro i _
-    exact (hx i t).mul (hrow i)
-  have hsum2 := HasDerivAt.sum hprod
-  have hfun2 : (∑ i ∈ (Finset.univ : Finset m), fun τ => x τ i * (A *ᵥ x τ) i)
-      = (fun τ => (x τ) ⬝ᵥ (A *ᵥ x τ)) := by
-    funext τ
-    simp [dotProduct, Finset.sum_apply]
-  have hsymm : (x t) ⬝ᵥ (A *ᵥ dx t) = (dx t) ⬝ᵥ (A *ᵥ x t) := by
-    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.IsSymm.eq hA,
-      dotProduct_comm]
-  have hval2 : (∑ i ∈ (Finset.univ : Finset m),
-        (dx t i * (A *ᵥ x t) i + x t i * (A *ᵥ dx t) i))
-      = 2 * ((dx t) ⬝ᵥ (A *ᵥ x t)) := by
-    rw [Finset.sum_add_distrib]
-    have e1 : (∑ i ∈ (Finset.univ : Finset m), dx t i * (A *ᵥ x t) i)
-        = (dx t) ⬝ᵥ (A *ᵥ x t) := by simp [dotProduct]
-    have e2 : (∑ i ∈ (Finset.univ : Finset m), x t i * (A *ᵥ dx t) i)
-        = (x t) ⬝ᵥ (A *ᵥ dx t) := by simp [dotProduct]
-    rw [e1, e2, hsymm]
-    ring
-  rw [hfun2, hval2] at hsum2
-  exact hsum2
-
 /-- Finite poroelastic port-energy identity, with distinct
 displacement and pressure index types. Along differentiable
 trajectories `u` (displacement, `m` coordinates) and `p`
@@ -127,8 +83,13 @@ theorem poroelastic_port_energy {m n : Type*} [Fintype m]
         * ((u τ) ⬝ᵥ (K *ᵥ u τ) + (p τ) ⬝ᵥ (C *ᵥ p τ)))
       ((du t) ⬝ᵥ (f t) + (p t) ⬝ᵥ (s t)
         - (p t) ⬝ᵥ (H *ᵥ p t)) t := by
-  have hKu := hasDerivAt_dot_mulVec_self hK hu t
-  have hCp := hasDerivAt_dot_mulVec_self hC hp t
+  have hKu := (QuadraticDerivative.hasDerivAt_quadForm_half K hK u (du t) t
+    (fun i => hu i t)).const_mul (2 : ℝ)
+  have hCp := (QuadraticDerivative.hasDerivAt_quadForm_half C hC p (dp t) t
+    (fun i => hp i t)).const_mul (2 : ℝ)
+  simp only [MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.quadForm,
+    mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0)] at hKu hCp
+  rw [Finset.sum_comm, ← Matrix.dot_mulVec_eq_sum_sum] at hKu hCp
   have hE := (hKu.add hCp).const_mul (1 / 2 : ℝ)
   have hcoup : (p t) ⬝ᵥ (Qᵀ *ᵥ du t) = (du t) ⬝ᵥ (Q *ᵥ p t) := by
     rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct_comm]
