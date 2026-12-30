@@ -20,12 +20,12 @@ with multiplication induced by multiplication in $P$, is an integral domain.
 
 ## Proof depends on
 
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+- [Polynomial algebras in arbitrarily many variables are formally smooth](../../../algebras-and-differentials/smooth-and-formally-smooth-algebras/formal-smoothness-and-nilpotent-lifting/polynomial-algebras.md)
+- [Localizations of a smooth algebra over a regular ring at its primes are regular local rings](../../../local-rings/regular-local-rings/smooth-algebras-at-the-generic-points-of-the-spe/is-regular-local-ring-localization.md)
+- [The maximal ideal of a localization at a prime](../../localization-of-rings-and-modules/localization-at-a-prime-ideal/maximal-ideal-of-a-localization-at-a-prime.md)
 - [The associated graded ring of a regular local ring is a polynomial ring](../../../local-rings/regular-local-rings/associated-graded-polynomial.md)
 - [Products of nonzero multivariate polynomials over a semiring without zero divisors](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/no-zero-divisors-in-polynomial-rings.md)
-
-## Expansion
-
-The regular local ring result requires that $P$ be [regular local](../../../local-rings/regular-local-rings/regular-local-ring.md) with maximal ideal $Q$.
 
 ## Sources
 

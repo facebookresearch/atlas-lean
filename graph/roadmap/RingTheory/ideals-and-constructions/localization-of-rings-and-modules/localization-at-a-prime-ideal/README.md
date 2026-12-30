@@ -9,3 +9,4 @@ The phrase “at the prime” names what is kept out of the denominators, not wh
 ## Statements
 
 - [Localization at a prime ideal (`Localization.AtPrime`)](localization-at-a-prime-ideal.md).
+- [The maximal ideal of a localization at a prime (`Localization.AtPrime.map_eq_maximalIdeal`)](maximal-ideal-of-a-localization-at-a-prime.md).
