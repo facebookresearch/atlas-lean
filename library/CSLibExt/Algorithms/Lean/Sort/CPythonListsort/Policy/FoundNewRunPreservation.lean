@@ -30,6 +30,30 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
+/-- A final run in the list view gives the stack size and the top array read. -/
+private theorem pending_top_of_split
+    {state : MergeState κ ν} {before : List PendingRun} {top : PendingRun}
+    (hsplit : state.pending.toList = before ++ [top]) :
+    state.pending.size = before.length + 1 ∧ state.pending.isEmpty = false ∧
+      state.pending[state.pending.size - 1]? = some top := by
+  have hsize : state.pending.size = before.length + 1 := by
+    simpa using congrArg List.length hsplit
+  refine ⟨hsize, ?_, ?_⟩
+  · simp [Array.isEmpty, hsize]
+  · rw [← Array.getElem?_toList, hsplit, hsize]
+    simp
+
+/-- Expose the top pair and its stored boundary power from successive stack splits. -/
+private theorem PoweredPrefix.top_pair_of_split
+    {state : MergeState κ ν} {before older : List PendingRun} {top preceding : PendingRun}
+    (h : PoweredPrefix state) (hsplit : state.pending.toList = before ++ [top])
+    (hbefore : before = older ++ [preceding]) :
+    state.pending.toList = older ++ [preceding, top] ∧
+      preceding.power = some (pendingBoundaryPower state.basekeys state.listlen preceding top) := by
+  have hpair : state.pending.toList = older ++ [preceding, top] := by
+    simpa [hbefore, List.append_assoc] using hsplit
+  exact ⟨hpair, h.boundary_power hpair⟩
+
 /-- `setTopPower?` changes only the final pending-run record. -/
 private theorem setTopPower_pending_frame
     (state state' : MergeState κ ν) (power : Nat)
@@ -41,22 +65,8 @@ private theorem setTopPower_pending_frame
       state'.listlen = state.listlen ∧
       state'.basekeys = state.basekeys ∧
       state'.data.entries.size = state.data.entries.size := by
-  unfold setTopPower? at hset
-  have hnonempty : state.pending.isEmpty = false := by
-    apply Bool.eq_false_of_not_eq_true
-    intro hempty
-    rw [Array.isEmpty_iff] at hempty
-    have hlen := congrArg List.length hsplit
-    rw [hempty] at hlen
-    simp at hlen
-  simp only [hnonempty, Bool.false_eq_true, if_false] at hset
-  have hsize : state.pending.size = before.length + 1 := by
-    have hlen := congrArg List.length hsplit
-    simpa using hlen
-  have hlookup : state.pending[state.pending.size - 1]? = some top := by
-    rw [← Array.getElem?_toList, hsplit, hsize]
-    simp
-  rw [hlookup] at hset
+  obtain ⟨hsize, hnonempty, hlookup⟩ := pending_top_of_split hsplit
+  simp only [setTopPower?, hnonempty, Bool.false_eq_true, ite_false, hlookup] at hset
   injection hset with hstate'
   subst state'
   refine ⟨?_, rfl, rfl, rfl⟩
@@ -92,17 +102,7 @@ private theorem ExactBoundaryPowers.set_last_and_append
       refine ⟨?_, trivial⟩
       simp [hpower, pendingBoundaryPower]
   | cons head before ih =>
-      cases before with
-      | nil =>
-          simp only [List.nil_append, List.cons_append, ExactBoundaryPowers]
-            at hexact ⊢
-          refine ⟨?_, ?_⟩
-          · simpa [pendingBoundaryPower] using hexact.1
-          · refine ⟨?_, trivial⟩
-            simp [hpower, pendingBoundaryPower]
-      | cons next rest =>
-          simp only [List.cons_append, ExactBoundaryPowers] at hexact ⊢
-          exact ⟨hexact.1, ih hexact.2⟩
+      cases before <;> exact ⟨hexact.1, ih hexact.2⟩
 
 /-- Append a newly initialized greatest label to an increasing initialized
 power list. -/
@@ -181,17 +181,11 @@ private theorem setTopPower_establishes_ready
     ReadyToPush state' scanned newRun := by
   rcases setTopPower_pending_frame state state' power before top hsplit hset with
     ⟨hresultPending, hlistlen, hbasekeys, hdataSize⟩
+  have hcover := hlayout.2.2.2
+  rw [hsplit] at hcover
   have hresultLayout : PendingLayout state' scanned := by
-    rcases hlayout with
-      ⟨hlistNonnegative, hdataBound, hscanned, hcover⟩
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · simpa [hlistlen] using hlistNonnegative
-    · rw [hbasekeys, hlistlen, hdataSize]
-      exact hdataBound
-    · simpa [hlistlen] using hscanned
-    · rw [hresultPending, hbasekeys]
-      rw [hsplit] at hcover
-      exact hcover.replace_last_power
+    rw [PendingLayout, hbasekeys, hlistlen, hdataSize, hresultPending]
+    exact ⟨hlayout.1, hlayout.2.1, hlayout.2.2.1, hcover.replace_last_power⟩
   have hincreasingBefore : IncreasingPendingPowers before :=
     hpowered.increasing_of_eq_snoc hsplit
   have hupper : ∀ run ∈ before, ∀ candidate,
@@ -201,22 +195,13 @@ private theorem setTopPower_establishes_ready
           hnotGuard⟩
     · subst before
       simp
-    · have hcover : PendingRunsCover state.basekeys
-          (state.basekeys + scanned) (older ++ [preceding, top]) := by
-        have := hlayout.2.2.2
-        rw [hsplit, hbefore] at this
-        simpa [List.append_assoc] using this
-      have hprecedingSpec := hcover.member_spec
-        (run := preceding) (by simp)
-      have hprecedingTop := hcover.pair_spec
-        (before := older) (after := [])
-        (left := preceding) (right := top)
-      have htopEnd : top.endIndex = state.basekeys + scanned := by
-        apply PendingRunsCover.last_end_eq
-          (before := older ++ [preceding]) (last := top)
-        simpa [List.append_assoc] using hcover
-      have htopNew : top.endIndex = newRun.base := by
-        rw [hnewBase, htopEnd]
+    · obtain ⟨hpair, hstoredExact⟩ := hpowered.top_pair_of_split hsplit hbefore
+      have hpairCover := hlayout.2.2.2
+      rw [hpair] at hpairCover
+      have hprecedingSpec := hpairCover.member_spec (run := preceding) (by simp)
+      have hprecedingTop := hpairCover.pair_spec
+        (before := older) (after := []) (left := preceding) (right := top)
+      have htopNew : top.endIndex = newRun.base := hcover.last_end_eq.trans hnewBase.symm
       have hnewEndFits :
           newRun.endIndex ≤ state.basekeys + state.listlen.toNat := by
         simp only [PendingRun.endIndex, hnewBase]
@@ -226,14 +211,7 @@ private theorem setTopPower_establishes_ready
         hprecedingSpec.1 hprecedingTop.2.2.2.2 htopNew
         hprecedingTop.2.1 hprecedingTop.2.2.2.1 hnewPositive
         hnewEndFits
-      have hstoredExact : preceding.power = some
-          (pendingBoundaryPower state.basekeys state.listlen preceding top) := by
-        apply hpowered.boundary_power (before := older) (after := [])
-        simpa [hbefore, List.append_assoc] using hsplit
-      have hprecedingPowerEq : precedingPower =
-          pendingBoundaryPower state.basekeys state.listlen preceding top := by
-        rw [hprecedingPower] at hstoredExact
-        exact Option.some.inj hstoredExact
+      have hprecedingPowerEq := Option.some.inj (hprecedingPower.symm.trans hstoredExact)
       have hpqNe : precedingPower ≠ power := by
         simpa [hprecedingPowerEq, hpower] using hgeometry.1
       have hpq : precedingPower < power := by omega
@@ -299,120 +277,53 @@ private theorem foundNewRunLoop_preserves_ready
       change true = false at hfuel
       contradiction
   | succ remaining ih =>
-      have hsize : state.pending.size = before.length + 1 := by
-        have := congrArg List.length hsplit
-        simpa using this
-      by_cases hmany : 1 < state.pending.size
-      · rcases List.eq_nil_or_concat' before with hbeforeEmpty |
-          ⟨older, preceding, hbefore⟩
-        · subst before
-          simp at hsize
-          omega
-        · have hlookup :
-              state.pending[state.pending.size - 2]? = some preceding := by
-            rw [← Array.getElem?_toList, hsplit, hbefore, hsize]
-            simp [hbefore]
-          have hprecedingPower : preceding.power = some
-              (pendingBoundaryPower state.basekeys state.listlen preceding top) := by
-            apply hpowered.boundary_power (before := older) (after := [])
-            simpa [hbefore, List.append_assoc] using hsplit
-          let precedingPower :=
-            pendingBoundaryPower state.basekeys state.listlen preceding top
-          by_cases hguard : power < precedingPower
-          · have hloop' := hloop
-            dsimp only [precedingPower] at hguard
-            simp only [foundNewRunLoop?, hmany, if_pos, hlookup,
-              hprecedingPower] at hloop'
-            rw [if_pos hguard] at hloop'
-            cases hmergeOpt : mergeAt? state (state.pending.size - 2) with
-            | none => simp [hmergeOpt] at hloop'
-            | some merged =>
-              simp only [hmergeOpt] at hloop'
-              by_cases hmergeSuccess :
-                  merged.returnCode = 0 ∧ !merged.fuelExhausted
-              · rw [if_pos hmergeSuccess] at hloop'
-                have hmergedFuel : merged.fuelExhausted = false := by
-                  simpa using hmergeSuccess.2
-                have hpolicy := mergeTop_preserves_poweredPrefix
-                  state scanned older preceding top newRun precedingPower power
-                  merged hmax hlayout hpowered
-                  (by simpa [hbefore, List.append_assoc] using hsplit)
-                  hnewBase hnewPositive hnewWithin
-                  hprecedingPower rfl hpower hguard hmergeOpt
-                let mergedTop : PendingRun :=
-                  { preceding with len := preceding.len + top.len }
-                have hmergedSplit : merged.state.pending.toList =
-                    older ++ [mergedTop] := by
-                  simpa [mergedTop] using hpolicy.1
-                have hmergedLayout : PendingLayout merged.state scanned :=
-                  hpolicy.2.2.1
-                have hmergedPowered : PoweredPrefix merged.state :=
-                  hpolicy.2.2.2.1
-                have hmergedPower : power = pendingBoundaryPower
-                    merged.state.basekeys merged.state.listlen mergedTop newRun := by
-                  simpa [mergedTop] using hpolicy.2.2.2.2
-                rcases mergeAt_pending_frame_of_eq_some state
-                    (state.pending.size - 2) merged hmergeOpt with
-                  ⟨_, _, _, _, hmergedListlen, hmergedBasekeys, _, _⟩
-                have hmergedMax :
-                    merged.state.listlen.toNat ≤ PY_LIST_MAX := by
-                  simpa [hmergedListlen] using hmax
-                have hmergedNewBase :
-                    newRun.base = merged.state.basekeys + scanned := by
-                  simpa [hmergedBasekeys] using hnewBase
-                have hmergedNewWithin :
-                    scanned + newRun.len.toNat ≤
-                      merged.state.listlen.toNat := by
-                  simpa [hmergedListlen] using hnewWithin
-                exact ih merged.state older mergedTop result hmergedMax
-                  hmergedLayout hmergedPowered hmergedSplit hmergedNewBase
-                  hmergedNewWithin hmergedPower hloop' hcode hfuel
-              · rw [if_neg hmergeSuccess] at hloop'
-                injection hloop' with hresult
-                subst result
-                change merged.returnCode = 0 at hcode
-                change merged.fuelExhausted = false at hfuel
-                exfalso
-                apply hmergeSuccess
-                constructor
-                · exact hcode
-                · simp [hfuel]
-          · have hloop' := hloop
-            dsimp only [precedingPower] at hguard
-            simp only [foundNewRunLoop?, hmany, if_pos, hlookup,
-              hprecedingPower] at hloop'
-            rw [if_neg hguard] at hloop'
-            cases hsetOpt : setTopPower? state power with
-            | none => simp [hsetOpt] at hloop'
-            | some state' =>
-              rw [hsetOpt] at hloop'
-              injection hloop' with hresult
+      have hsize := (pending_top_of_split hsplit).1
+      have hready := setTopPower_establishes_ready state result.state scanned before top
+        newRun power hmax hlayout hpowered hsplit hnewBase hnewNonnegative hnewPositive
+        hnewWithin hpower hpowerRange
+      have hwrite (hreturn : (match setTopPower? state power with
+          | none => none
+          | some s => some (⟨s, 0, false⟩ : FoundNewRunResult κ ν)) = some result) :
+          setTopPower? state power = some result.state := by
+        split at hreturn
+        · contradiction
+        next s hset =>
+          rw [← Option.some.inj hreturn]
+          exact hset
+      rcases List.eq_nil_or_concat' before with hbefore | ⟨older, preceding, hbefore⟩
+      · have hsingle : ¬ 1 < state.pending.size := by simp [hsize, hbefore]
+        simp only [foundNewRunLoop?, hsingle, ite_false] at hloop
+        exact hready (.inl hbefore) (hwrite hloop)
+      · obtain ⟨hpair, hprecedingPower⟩ := hpowered.top_pair_of_split hsplit hbefore
+        have hmany : 1 < state.pending.size := by simp [hsize, hbefore]
+        have hlookup : state.pending[state.pending.size - 2]? = some preceding := by
+          rw [← Array.getElem?_toList, hpair, hsize, hbefore]
+          simp
+        simp only [foundNewRunLoop?, hmany, ite_true, hlookup, hprecedingPower] at hloop
+        split at hloop
+        next hguard =>
+          split at hloop
+          · contradiction
+          next merged hmerge =>
+            split at hloop
+            · obtain ⟨hmergedSplit, _, hmergedLayout, hmergedPowered, hmergedPower⟩ :=
+                mergeTop_preserves_poweredPrefix state scanned older preceding top newRun
+                  _ power merged hmax hlayout hpowered hpair hnewBase hnewPositive
+                  hnewWithin hprecedingPower rfl hpower hguard hmerge
+              obtain ⟨_, _, _, _, hlistlen, hbasekeys, _, _⟩ :=
+                mergeAt_pending_frame_of_eq_some state (state.pending.size - 2) merged hmerge
+              rw [← hlistlen] at hmax hnewWithin
+              rw [← hbasekeys] at hnewBase
+              exact ih merged.state older _ result hmax hmergedLayout hmergedPowered
+                hmergedSplit hnewBase hnewWithin hmergedPower hloop hcode hfuel
+            next hfailed =>
+              injection hloop with hresult
               subst result
-              change ReadyToPush state' scanned newRun
-              apply setTopPower_establishes_ready state state' scanned before
-                top newRun power hmax hlayout hpowered hsplit hnewBase
-                hnewNonnegative hnewPositive hnewWithin hpower hpowerRange
-              · right
-                exact ⟨older, preceding, precedingPower, hbefore,
-                  hprecedingPower, hguard⟩
-              · exact hsetOpt
-      · have hbeforeEmpty : before = [] := by
-          have hlength : before.length = 0 := by omega
-          exact List.eq_nil_of_length_eq_zero hlength
-        have hloop' := hloop
-        simp only [foundNewRunLoop?, hmany, if_false] at hloop'
-        cases hsetOpt : setTopPower? state power with
-        | none => simp [hsetOpt] at hloop'
-        | some state' =>
-          rw [hsetOpt] at hloop'
-          injection hloop' with hresult
-          subst result
-          change ReadyToPush state' scanned newRun
-          apply setTopPower_establishes_ready state state' scanned before top
-            newRun power hmax hlayout hpowered hsplit hnewBase
-            hnewNonnegative hnewPositive hnewWithin hpower hpowerRange
-          · exact Or.inl hbeforeEmpty
-          · exact hsetOpt
+              change merged.fuelExhausted = false at hfuel
+              exact (hfailed ⟨hcode, by simp [hfuel]⟩).elim
+        next hguard =>
+          exact hready (.inr ⟨older, preceding, _, hbefore, hprecedingPower, hguard⟩)
+            (hwrite hloop)
 
 /-- A successful, non-fuel-exhausted execution of the transcribed
 `found_new_run` establishes exactly the policy facts needed by the caller's
@@ -432,94 +343,38 @@ theorem foundNewRun_preserves_readyToPush
     (hcode : result.returnCode = 0)
     (hfuel : result.fuelExhausted = false) :
     ReadyToPush result.state scanned newRun := by
-  by_cases hempty : state.pending.isEmpty = true
-  · unfold foundNewRun? at hfound
-    simp only [hempty, if_pos] at hfound
+  unfold foundNewRun? at hfound
+  rcases List.eq_nil_or_concat' state.pending.toList with hpending | ⟨before, top, hsplit⟩
+  · have hempty : state.pending.isEmpty = true := by
+      rw [Array.isEmpty_iff_size_eq_zero]
+      simpa using congrArg List.length hpending
+    simp only [hempty, ite_true] at hfound
     injection hfound with hresult
     subst result
     change ReadyToPush state scanned newRun
-    have hpending : state.pending.toList = [] := by
-      rw [Array.isEmpty_iff] at hempty
-      simp [hempty]
     refine ⟨hlayout, ?_, ?_, hnewBase, hnewNonnegative, hnewPositive,
-      hnewWithin, ?_⟩
-    · rw [hpending]
-      exact increasingPendingPowers_nil
-    · simp [hpending]
-    · simp [hpending]
-  · have hnonempty : state.pending.toList ≠ [] := by
-      intro hpending
-      apply hempty
-      rw [Array.isEmpty_iff_size_eq_zero]
-      have hlength := congrArg List.length hpending
-      simpa using hlength
-    rcases List.eq_nil_or_concat' state.pending.toList with hpending |
-        ⟨before, top, hsplit⟩
-    · exact (hnonempty hpending).elim
-    · have htopLookup :
-          state.pending[state.pending.size - 1]? = some top := by
-        have hsize : state.pending.size = before.length + 1 := by
-          have := congrArg List.length hsplit
-          simpa using this
-        rw [← Array.getElem?_toList, hsplit, hsize]
-        simp
-      have hcover : PendingRunsCover state.basekeys
-          (state.basekeys + scanned) (before ++ [top]) := by
-        simpa [hsplit] using hlayout.2.2.2
-      have htopSpec := hcover.member_spec (run := top) (by simp)
-      have htopEnd : top.endIndex = state.basekeys + scanned := by
-        exact PendingRunsCover.last_end_eq hcover
-      have hfits : top.base - state.basekeys + top.len.toNat +
-          newRun.len.toNat ≤ state.listlen.toNat := by
-        simp only [PendingRun.endIndex] at htopEnd
-        omega
-      have hvalidNat := validPowerloopInput_ofNat
-        (s := top.base - state.basekeys) (u := top.len.toNat)
-        (v := newRun.len.toNat) (n := state.listlen.toNat)
-        htopSpec.2.2.1 hnewPositive hfits hmax
-      have htopLen : BitVec.ofNat 64 top.len.toNat = top.len := by
-        simp
-      have hnewLen : BitVec.ofNat 64 newRun.len.toNat = newRun.len := by
-        simp
-      have hlistlen : BitVec.ofNat 64 state.listlen.toNat = state.listlen := by
-        simp
-      have hvalid : ValidPowerloopInput
-          (BitVec.ofNat 64 (top.base - state.basekeys)) top.len newRun.len
-          state.listlen := by
-        simpa [htopLen, hnewLen, hlistlen] using hvalidNat
-      let prospectivePower :=
-        (powerloopTraced
-          (BitVec.ofNat 64 (top.base - state.basekeys)) top.len
-          newRun.len state.listlen).result
-      have hprospectivePower : prospectivePower =
-          pendingBoundaryPower state.basekeys state.listlen top newRun := by
-        rfl
-      have hpowerRangeRaw := powerRange
-        (BitVec.ofNat 64 (top.base - state.basekeys)) top.len newRun.len
-        state.listlen hvalid
-      have hpowerRange :
-          1 ≤ prospectivePower ∧ prospectivePower ≤ 60 := by
-        simpa [prospectivePower, powerloop, POWER_BOUND, hnewLen] using
-          ⟨hpowerRangeRaw.1, hpowerRangeRaw.2.1⟩
-      have hstopped := (powerloopTraceSafety
-        (BitVec.ofNat 64 (top.base - state.basekeys)) top.len newRun.len
-        state.listlen hvalid).2
-      unfold foundNewRun? at hfound
-      have hnotEmptyBool : state.pending.isEmpty = false :=
-        Bool.eq_false_of_not_eq_true hempty
-      simp only [hnotEmptyBool, Bool.false_eq_true, if_false, htopLookup]
-        at hfound
-      split at hfound
-      next hguard =>
-        simp only [hnewLen, hstopped, Bool.not_true, Bool.false_eq_true,
-          if_false] at hfound
-        apply foundNewRunLoop_preserves_ready state.pending.size state scanned
-          before top newRun prospectivePower result hmax hlayout hpowered hsplit
-          hnewBase hnewNonnegative hnewPositive hnewWithin hprospectivePower
-          hpowerRange
-        · simpa [prospectivePower] using hfound
-        · exact hcode
-        · exact hfuel
-      next hguard => simp at hfound
+      hnewWithin, ?_⟩ <;> simp [hpending]
+  · obtain ⟨_, hnonempty, htopLookup⟩ := pending_top_of_split hsplit
+    have hcover := hlayout.2.2.2
+    rw [hsplit] at hcover
+    have htopSpec := hcover.member_spec (run := top) (by simp)
+    have htopEnd := hcover.last_end_eq
+    have hfits : top.base - state.basekeys + top.len.toNat +
+        newRun.len.toNat ≤ state.listlen.toNat := by
+      simp only [PendingRun.endIndex] at htopEnd
+      omega
+    have hvalid : ValidPowerloopInput (BitVec.ofNat 64 (top.base - state.basekeys))
+        top.len newRun.len state.listlen := by
+      simpa using validPowerloopInput_ofNat htopSpec.2.2.1 hnewPositive hfits hmax
+    have hpowerRange := powerRange _ _ _ _ hvalid
+    have hstopped := (powerloopTraceSafety _ _ _ _ hvalid).2
+    simp only [hnonempty, Bool.false_eq_true, ite_false, htopLookup] at hfound
+    split at hfound
+    · simp only [BitVec.ofNat_toNat, BitVec.setWidth_eq, hstopped, Bool.not_true,
+        Bool.false_eq_true, ite_false] at hfound
+      exact foundNewRunLoop_preserves_ready state.pending.size state scanned before top
+        newRun _ result hmax hlayout hpowered hsplit hnewBase hnewNonnegative hnewPositive
+        hnewWithin rfl ⟨hpowerRange.1, hpowerRange.2.1⟩ hfound hcode hfuel
+    · contradiction
 
 end CPythonListsort
