@@ -23,53 +23,6 @@ namespace MathlibExt.Combinatorics.Matroid.MatroidPartitionWanted
 # Edmonds' matroid partition theorem
 -/
 
-/-- Forward direction: a partition into `k` independent sets implies the rank inequality. -/
-private theorem mp_aux {E : Type*} [Finite E]
-    {M : Matroid E}
-    {S : Set E} {k : ℕ} (J : Fin k → Set E)
-    (hJ : ∀ i, M.Indep (J i)) (hS : S = ⋃ i, J i)
-    (X : Set E) (hX : X ⊆ S) :
-    (X.ncard : ℕ∞) ≤ (k : ℕ∞) * M.eRk X := by
-  classical
-  have := Fintype.ofFinite E
-  have hXfin : X.Finite := Set.toFinite X
-  have heRk_ne : M.eRk X ≠ ⊤ := by
-    have h1 : M.eRk X ≤ X.encard := M.eRk_le_encard X
-    have h2 : X.encard < ⊤ := Set.encard_lt_top_iff.mpr hXfin
-    exact ne_of_lt (lt_of_le_of_lt h1 h2)
-  have hpiece : ∀ i, (X ∩ J i).ncard ≤ (M.eRk X).toNat := by
-    intro i
-    have hindep : M.Indep (X ∩ J i) := (hJ i).subset Set.inter_subset_right
-    have hle : (X ∩ J i).encard ≤ M.eRk X :=
-      hindep.encard_le_eRk_of_subset Set.inter_subset_left
-    have hfi : (X ∩ J i).Finite := Set.toFinite _
-    have hne : (X ∩ J i).encard ≠ ⊤ :=
-      ne_of_lt (Set.encard_lt_top_iff.mpr hfi)
-    have hcast : (((X ∩ J i).ncard : ℕ) : ℕ∞) = (X ∩ J i).encard :=
-      Set.coe_ncard_eq_encard _
-    have hle' : ((((X ∩ J i).ncard : ℕ)) : ℕ∞) ≤ M.eRk X := by
-      rw [hcast]; exact hle
-    have h := ENat.toNat_le_toNat hle' heRk_ne
-    rwa [ENat.toNat_natCast] at h
-  have hsub : X ⊆ ⋃ i, X ∩ J i := by
-    intro x hx
-    have hxS : x ∈ S := hX hx
-    rw [hS, Set.mem_iUnion] at hxS
-    obtain ⟨i, hi⟩ := hxS
-    exact Set.mem_iUnion.mpr ⟨i, hx, hi⟩
-  have hunion : X.ncard ≤ ∑ i, (X ∩ J i).ncard :=
-    le_trans (Set.ncard_le_ncard hsub (Set.toFinite _))
-      (Set.ncard_iUnion_le_of_fintype _)
-  have hsum : ∑ i, (X ∩ J i).ncard ≤ k * (M.eRk X).toNat := by
-    calc ∑ i, (X ∩ J i).ncard ≤ ∑ _i : Fin k, (M.eRk X).toNat :=
-          Finset.sum_le_sum (fun i _ => hpiece i)
-      _ = k * (M.eRk X).toNat := by
-          simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  have hcast : ((X.ncard : ℕ) : ℕ∞) ≤ ((k * (M.eRk X).toNat : ℕ) : ℕ∞) :=
-    Nat.cast_le.mpr (le_trans hunion hsum)
-  rw [Nat.cast_mul, ENat.natCast_toNat heRk_ne] at hcast
-  exact hcast
-
 /-- Abstract rank-function form of the partition theorem: a function
 `r : Finset E → ℕ` satisfying the rank axioms whose `k`-fold rank dominates
 cardinality on subsets of `S₀` yields a cover of `S₀` by `k` "independent"
@@ -279,16 +232,17 @@ theorem edmonds_matroid_partition'
   classical
   have := Fintype.ofFinite E
   constructor
-  · rintro ⟨J, hJ, hS⟩ X hX
-    exact mp_aux J hJ hS X hX
+  · rintro ⟨J, hJ, rfl⟩ X hX
+    calc (X.ncard : ℕ∞) ≤ X.encard := X.ncard_le_encard
+      _ = (⋃ i, X ∩ J i).encard := by rw [← Set.inter_iUnion, Set.inter_eq_left.mpr hX]
+      _ ≤ ∑ i, (X ∩ J i).encard := Set.encard_iUnion_le_of_fintype _
+      _ ≤ ∑ _i : Fin k, M.eRk X := Finset.sum_le_sum fun i _ =>
+          ((hJ i).inter_left X).encard_le_eRk_of_subset Set.inter_subset_left
+      _ = (k : ℕ∞) * M.eRk X := by simp
   · intro hcond
     set r : Finset E → ℕ := fun X => (M.eRk (↑X : Set E)).toNat with hr
     have hfin : ∀ X : Finset E, M.eRk (↑X : Set E) ≠ ⊤ := fun X =>
       Matroid.eRk_ne_top_iff.mpr (M.isRkFinite_of_finite X.finite_toSet)
-    have hadd : ∀ (a b : ℕ∞), a ≠ ⊤ → b ≠ ⊤ → a + b ≠ ⊤ := by
-      intro a b ha hb
-      rw [← ENat.natCast_toNat ha, ← ENat.natCast_toNat hb, ← Nat.cast_add]
-      exact ENat.natCast_ne_top _
     have hle : ∀ X : Finset E, r X ≤ X.card := by
       intro X
       simp only [hr]
@@ -306,7 +260,7 @@ theorem edmonds_matroid_partition'
       intro X Y
       have h := M.eRk_inter_add_eRk_union_le (↑X : Set E) (↑Y : Set E)
       rw [← Finset.coe_inter, ← Finset.coe_union] at h
-      have h2 := ENat.toNat_le_toNat h (hadd _ _ (hfin X) (hfin Y))
+      have h2 := ENat.toNat_le_toNat h (WithTop.add_ne_top.mpr ⟨hfin X, hfin Y⟩)
       have eL := ENat.toNat_add (hfin (X ∩ Y)) (hfin (X ∪ Y))
       have eR := ENat.toNat_add (hfin X) (hfin Y)
       rw [eL, eR] at h2
