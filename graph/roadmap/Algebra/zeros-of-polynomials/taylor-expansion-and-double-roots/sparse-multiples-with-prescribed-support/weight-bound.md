@@ -11,13 +11,12 @@ If $a$ has multiplicity at least $k$ in $f$, meaning that $(X-a)^k$ divides $f$ 
 
 ## Proof depends on
 
-- [Coefficients of the formal derivative](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for the coefficient of each power in $f'$.
-- [The product rule for Hasse differentiation](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/product-rule.md), for the product rule in order one.
+- [Removing one term of a polynomial by differentiation](removing-one-term-by-differentiation.md), for an induction on $k$ that treats characteristic zero and degree below the characteristic together
+- [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md), for the first step $k=1$: if $X-a$ divides $f$, then $f(a)=0$
 
-## Expansion
+## Related results
 
-- Brindza's weight bound in characteristic zero (Mattarei, v2, Lemma 1, p. 1).
-- The weight bound in degree below the characteristic (v2, p. 2).
+- [Hajós’s multiplicity bound at a nonzero point](../../../polynomials/squares-of-sparse-polynomials/sparse-rational-compositions/multiplicity-at-a-nonzero-point.md), over an algebraically closed field of characteristic zero: it follows from the bound here for the polynomial $f-f(a)$, whose weight is at most the number of nonconstant terms of $f$ plus one
 
 ## Sources
 

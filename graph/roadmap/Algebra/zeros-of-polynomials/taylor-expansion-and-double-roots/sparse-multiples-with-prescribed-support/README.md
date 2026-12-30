@@ -3,6 +3,7 @@
 Fix the degree and require a root at $-1$ of multiplicity at least $k$. In characteristic zero, prescribing the positions of the $k+1$ nonzero terms determines a monic multiple uniquely. Over a finite field of characteristic larger than the degree, one can also count the multiples with any prescribed support.
 
 - [Weight bound for a nonzero root of high multiplicity](weight-bound.md)
+- [Removing one term of a polynomial by differentiation](removing-one-term-by-differentiation.md)
 - [Complementary minors of the binomial multiplication and Pascal matrices](complementary-pascal-minor.md)
 - [Vandermonde product for a factorial-scaled Pascal minor](factorial-scaled-pascal-minor.md)
 - [Maximal minors of the binomial coefficient matrix for multiplication by $(X+1)^k$](maximal-minors-of-binomial-multiplication.md)
