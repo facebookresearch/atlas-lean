@@ -12,33 +12,33 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNineDefs
 import CSLibExt.Complexity.NPComplete.DominatingSetBipartiteMaxDegreeThreeMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeMemNP
-import MathlibExt.Combinatorics.Graph.FiveColorDrawing
 import CSLibExt.Complexity.NPComplete.ThreeColorabilityGirthNineMemNP
-import Mathlib.Order.FixedPoints
-import Mathlib.Topology.UnitInterval
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.NPClosure
+import CSLibExt.Computability.Complexity.PairedCertificates
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import MathlibExt.Combinatorics.Graph.FiveColorDrawing
+import Mathlib.Order.FixedPoints
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.UnitInterval
 
 /-!
 # NP membership for planar bipartite subcubic DOMINATING SET with girth at least nine
 
 We supplement the bipartite subcubic verifier with a sweep order of the drawing and
 exclude short cycles on the listed vertices. Only endpoints need to be listed.
+
+The sweep order is checked on the decoded instance and certificate, so `mem_NP_of_polyRaw` puts
+planarity of well-formed instances with at least one vertex in NP. The closure theorems
+`and_mem_NP` and `inf_mem_NP_of_mem_P` combine it with the other two parts.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNine
 
-open DominatingSet DominatingSetGirthNineHX85K14Free
-open MetaMathlibExt BitstringEncoding ComplexityTheory FiveColor
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polySize polyLengthLe polyFromRaw)
-open SimpleGraph
+open DominatingSet MetaMathlibExt BitstringEncoding FiveColor SimpleGraph
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 private abbrev Bar := ℕ × ℕ × ℕ
 private def EndPt (e : Bar) (x : ℕ) := x = e.1 ∨ x = e.2.1
@@ -636,12 +636,13 @@ end Sweep
 
 /-! ## Sparse certificates -/
 
+private abbrev Edges := List (ℕ × ℕ)
 private abbrev Layout := Edges × List Bar
 
 private def Consistent (vs : Edges) :=
   ∀ a ∈ vs, ∀ b ∈ vs, (a.1 = b.1 ↔ a.2 = b.2)
 
-private def Accounts (c : Layout) (p : Edge) :=
+private def Accounts (c : Layout) (p : ℕ × ℕ) :=
   ∃ a ∈ c.1, ∃ b ∈ c.1, ∃ e ∈ c.2, a.1 = p.1 ∧ b.1 = p.2 ∧ Joins e a.2 b.2
 
 private def Valid (es : Edges) (c : Layout) :=
@@ -652,7 +653,7 @@ private theorem extendTable {vs : Edges} (h : Consistent vs) :
     ∃ X : ℕ → ℕ, Function.Injective X ∧ ∀ p ∈ vs, X p.1 = p.2 := by
   classical
   let m := vs.toFinset.sup Prod.snd
-  have le (p : Edge) (hp : p ∈ vs) : p.2 ≤ m :=
+  have le (p : ℕ × ℕ) (hp : p ∈ vs) : p.2 ≤ m :=
     Finset.le_sup (f := Prod.snd) (List.mem_toFinset.mpr hp)
   have ex (a : ℕ) : ∃ x, (a, x) ∈ vs ∨ (x = m + 1 + a ∧ ∀ y, (a, y) ∉ vs) := by
     by_cases ha : ∃ x, (a, x) ∈ vs
@@ -694,48 +695,25 @@ private theorem size_layout {c : Layout} {m : ℕ}
     (hp : ∀ p ∈ c.1, p.1.size ≤ m ∧ p.2.size ≤ m)
     (hq : ∀ g ∈ c.2, g.1.size ≤ m ∧ g.2.1.size ≤ m ∧ g.2.2.size ≤ m) :
     (bitEncode c).length ≤ 40 * (m + 1) ^ 2 := by
-  have col : (bitEncode c.1).length ≤ 2 * m * (6 * m + 3) := by
-    rw [GraphColoring.Verification.encoded_pairs_length]
-    refine le_trans (List.sum_le_length_nsmul _ (6 * m + 3) ?_) ?_
-    · intro n hn
-      obtain ⟨p, h, rfl⟩ := List.mem_map.mp hn
-      obtain ⟨ha, hb⟩ := hp _ h
-      omega
-    · rw [List.length_map, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ hv
-  have bars (s : List Bar) (hs : ∀ g ∈ s,
-      g.1.size ≤ m ∧ g.2.1.size ≤ m ∧ g.2.2.size ≤ m) :
-      (bitEncode s).length ≤ s.length * (10 * m + 5) := by
-    induction s with
-    | nil => exact Nat.zero_le _
-    | cons g s ih =>
-      have h := ih fun f hf => hs _ (List.mem_cons_of_mem _ hf)
-      obtain ⟨h₁, h₂, h₃⟩ := hs g List.mem_cons_self
-      change (delimit (delimit (Computability.encodeNat g.1) ++ bitEncode g.2) ++
-        bitEncode s).length ≤ _
-      rw [List.length_append, length_delimit, List.length_append, length_delimit,
-        BinaryNatEncoding.length_encodeNat, BinaryNatEncoding.bitEncode_pair_nat_length,
-        List.length_cons, Nat.add_mul, one_mul]
-      omega
-  have bound := (bars c.2 hq).trans (Nat.mul_le_mul_right _ he)
-  change (delimit (bitEncode c.1) ++ bitEncode c.2).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith
-
-
-open Cslib.Complexity.FramedCNF in
-private theorem planar_layout {x : Bits} {i : DominatingSetInstance} (hd : bitDecode x = some i)
-    (hw : DominatingSet.WellFormed i) (hn : 0 < i.1) (hp : (Graph i).IsPlanar) :
-    ∃ c, Valid i.2.1 c ∧ (bitEncode c).length ≤ 40 * (x.length + 1) ^ 2 := by
-  classical
-  have hlen : i.2.1.length ≤ x.length := decoded_middle_list_length_le hd
-  have hsize : i.1.size ≤ x.length := by
-    obtain ⟨a, b, rfl, ha, -⟩ := decoded_pair_parts hd
-    have h := length_normalizeNat_le a
-    have he : Computability.decodeNat a = i.1 := Option.some.inj ha
-    rw [normalizeNat_eq_encode_decode, he, BinaryNatEncoding.length_encodeNat] at h
-    rw [List.length_append, length_delimit]
+  have h₁ := PolyRaw.length_encode_list_le c.1 (3 * m + 1) fun p h => by
+    have := hp p h
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
+  have h₂ := PolyRaw.length_encode_list_le c.2 (5 * m + 2) fun g h => by
+    have := hq g h
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  rw [PolyRaw.length_encode_prod]
+  nlinarith [Nat.mul_le_mul_right (6 * m + 3) hv, Nat.mul_le_mul_right (10 * m + 5) he]
+
+private theorem planar_layout {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i)
+    (hn : 0 < i.1) (hp : (Graph i).IsPlanar) :
+    ∃ c, Valid i.2.1 c ∧ (bitEncode c).length ≤ 40 * ((bitEncode i).length + 1) ^ 2 := by
+  classical
+  have hlen : i.2.1.length ≤ (bitEncode i).length := (PolyRaw.length_le_encode_list _).trans
+    ((PolyRaw.length_encode_fst_le _).trans (PolyRaw.length_encode_snd_le _))
+  have hsize : i.1.size ≤ (bitEncode i).length := by
+    simpa only [BinaryNatEncoding.length_bitEncode] using PolyRaw.length_encode_fst_le i
   let instVertices : Nonempty (Fin i.1) := ⟨⟨0, hn⟩⟩
   obtain ⟨D⟩ := drawing_of_planar hp
   obtain ⟨X, hX, mono⟩ := numbering (fun a b => D.x a < D.x b) D.x
@@ -768,7 +746,7 @@ private theorem planar_layout {x : Bits} {i : DominatingSetInstance} (hd : bitDe
     intro e he
     obtain ⟨p, -, rfl⟩ := List.mem_map.mp he
     exact (hedge p).1
-  have hm : es.length ≤ x.length := by simpa [es] using hlen
+  have hm : es.length ≤ (bitEncode i).length := by simpa [es] using hlen
   obtain ⟨s, hs₁, hs₂, hls, hget, hback⟩ := listBars D es hs X hi ho
   let vertices := es.map Prod.fst ++ es.map Prod.snd
   let row := fun a : Fin i.1 => (a.val, X a)
@@ -789,7 +767,7 @@ private theorem planar_layout {x : Bits} {i : DominatingSetInstance} (hd : bitDe
     rcases (hedge q).2 with h | h
     · exact ⟨_, ha, _, hb, g, hg, h.1, h.2, .inl ⟨gl.symm, gr.symm⟩⟩
     · exact ⟨_, hb, _, ha, g, hg, h.1, h.2, .inr ⟨gr.symm, gl.symm⟩⟩
-  · have small (v : Fin i.1) : (X v).size ≤ x.length := by
+  · have small (v : Fin i.1) : (X v).size ≤ (bitEncode i).length := by
       have h : X v < i.1 := by simpa using hX v (Finset.mem_univ _)
       exact (Nat.size_le_size h.le).trans hsize
     apply size_layout
@@ -805,120 +783,30 @@ private theorem planar_layout {x : Bits} {i : DominatingSetInstance} (hd : bitDe
       exact ⟨ha ▸ small e.1, hb ▸ small e.2,
         Nat.size_le.mpr ((hr.trans_le hm).trans Nat.lt_two_pow_self)⟩
 
-/-! ## Polynomial-time tests on the two tables -/
+/-! ## Polynomial-time test of the two tables -/
 
-section Tests
-
-variable {A : Type} [BitstringEncoding A]
-
-private theorem testImp {P Q : A → Prop} (hp : Test P) (hq : Test Q) :
-    Test (fun a => P a → Q a) := by
-  simpa only [imp_iff_not_or] using hp.neg.either hq
-
-private theorem testEnds {e f g : A → Bar} (he : Reads e) (hf : Reads f) (hg : Reads g) :
-    Test (fun a => ∀ x, EndPt (f a) x → EndPt (g a) x → Inside (e a) x →
-      ((f a).2.2 < (e a).2.2 ∧ (g a).2.2 < (e a).2.2) ∨
-      ((e a).2.2 < (f a).2.2 ∧ (e a).2.2 < (g a).2.2)) := by
-  have side := ((hf.snd.snd.lt he.snd.snd).both (hg.snd.snd.lt he.snd.snd)).either
-    ((he.snd.snd.lt hf.snd.snd).both (he.snd.snd.lt hg.snd.snd))
-  have atX {x : A → ℕ} (h : Reads x) := testImp
-    ((h.eq hg.fst).either (h.eq hg.snd.fst))
-    (testImp ((he.fst.lt h).both (h.lt he.snd.fst)) side)
-  have ends (b : Bar) (P : ℕ → Prop) : (∀ x, EndPt b x → P x) ↔ P b.1 ∧ P b.2.1 := by
-    simp only [EndPt, or_imp, forall_and, forall_eq]
-  simp only [ends]
-  exact (atX hf.fst).both (atX hf.snd.fst)
-
-private theorem testBars {s : A → List Bar} (hs : Reads s) :
-    Test (fun a => Ordered (s a) ∧ Unique (s a)) := by
-  have e := (readsId (X := A × Bar)).snd
-  have f := (readsId (X := (A × Bar) × Bar)).snd
-  have g := (readsId (X := ((A × Bar) × Bar) × Bar)).snd
-  unfold Ordered Unique
-  refine Test.both (Test.both (hs.allEntries (e.fst.lt e.snd.fst)) ?_) ?_
-  · refine hs.allEntries (hs.weaken.allEntries (hs.weaken.weaken.allEntries ?_))
-    exact testEnds e.weaken.weaken f.weaken g
-  · refine hs.allEntries (hs.weaken.allEntries ?_)
-    exact testImp (e.fst.weaken.eq f.fst) (testImp (e.snd.fst.weaken.eq f.snd.fst)
-      (e.snd.snd.weaken.eq f.snd.snd))
-
-private theorem testTable {vs : A → Edges} (hv : Reads vs) :
-    Test (fun a => Consistent (vs a)) := by
-  have p := (readsId (X := A × Edge)).snd
-  have q := (readsId (X := (A × Edge) × Edge)).snd
-  unfold Consistent
-  refine hv.allEntries (hv.weaken.allEntries ?_)
-  have h := p.fst.weaken.eq q.fst
-  have k := p.snd.weaken.eq q.snd
-  simpa only [iff_iff_implies_and_implies] using (testImp h k).both (testImp k h)
-
-private theorem testAccount {c : A → Layout} {p : A → Edge} (hc : Reads c) (hp : Reads p) :
-    Test (fun a => Accounts (c a) (p a)) := by
-  have a := (readsId (X := A × Edge)).snd
-  have b := (readsId (X := (A × Edge) × Edge)).snd
-  have g := (readsId (X := ((A × Edge) × Edge) × Bar)).snd
-  unfold Accounts
-  refine hc.fst.someEntry (hc.fst.weaken.someEntry (hc.snd.weaken.weaken.someEntry ?_))
-  exact (a.fst.weaken.weaken.eq hp.fst.weaken.weaken.weaken).both
-    ((b.fst.weaken.eq hp.snd.weaken.weaken.weaken).both
-      (((a.snd.weaken.weaken.eq g.fst).both (b.snd.weaken.eq g.snd.fst)).either
-        ((a.snd.weaken.weaken.eq g.snd.fst).both (b.snd.weaken.eq g.fst))))
-
-private theorem testValid : Test (fun q : DominatingSetInstance × Layout =>
-    Valid q.1.2.1 q.2) := by
-  have q := readsId (X := DominatingSetInstance × Layout)
-  unfold Valid
-  simp only [← and_assoc]
-  exact ((testBars q.snd.snd).both (testTable q.snd.fst)).both
-    (q.fst.snd.fst.allEntries (testAccount q.snd.weaken readsId.snd))
-
-end Tests
+open Classical in
+-- Every quantifier becomes a scan of a list. A condition on each endpoint of a bar is a condition
+-- on its two endpoints in turn.
+private theorem polyCheck : PolyRaw fun z : DominatingSetInstance × Layout =>
+    decide (DominatingSet.WellFormed z.1 ∧ 0 < z.1.1 ∧ Valid z.1.2.1 z.2) := by
+  simp only [DominatingSet.WellFormed, Valid, Ordered, Unique, Consistent, Accounts, Joins, EndPt,
+    Inside, or_imp, forall_and, forall_eq, iff_iff_implies_and_implies, ← List.dedup_eq_self,
+    Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem]
+  simp only [imp_iff_not_or, ne_eq, Bool.decide_or, Bool.decide_and, decide_not]
+  fun_prop
 
 /-! ## Combining the certificates -/
 
 open ThreeColorabilityGirthNine (girthTest polyGirthTest edgeFrames_eq shortCycle_iff)
 open DominatingSetBipartiteMaxDegreeThree
   (dominatingSetBipartiteMaxDegreeThreeDec dominatingSetBipartiteMaxDegreeThree_mem_NP)
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 
-private def check (p : Polynomial ℕ) (R : Bits × Bits → Bool) (F : Bits → Bool)
-    (q : Bits × Bits) : Bool :=
-  let w := firstFrame q.2
-  let b := afterFrame q.2
-  decide (w.length ≤ p.eval q.1.length) && R (q.1, w) && girthTest q.1 &&
-    (bitDecode (α := Layout) b).isSome && F (delimit q.1 ++ b)
-
-private theorem polyCheck (p : Polynomial ℕ) {R : Bits × Bits → Bool} {F : Bits → Bool}
-    (hr : IsPolyTime R) (hf : IsPolyTime F) : IsPolyTime (check p R F) := by
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have layout : PolyDecodable Layout := polyDecodable_prod (polyDecodable_list pair)
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat pair))
-  have unpack : IsPolyTime unframeBits := polyBlocks ..
-  have x := polyFirstFrame.comp unpack
-  have cert := polyAfterFrame.comp unpack
-  have w := cert.comp polyFirstFrame
-  have b := cert.comp polyAfterFrame
-  have len := (polyPair (x.comp (polySize p)) w).comp polyLengthLe
-  have base := IsPolyTime.combine Bool.and len ((polyPair x w).comp hr)
-  have short := IsPolyTime.combine Bool.and base (x.comp polyGirthTest)
-  have guard := IsPolyTime.combine Bool.and short (layout _ b)
-  apply polyFromRaw (IsPolyTime.combine Bool.and guard ((polyPack x b).comp hf))
-  rintro ⟨u, v⟩
-  have enc : bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v := rfl
-  simp only [Function.comp_apply, List.length_replicate, enc, firstFrame_delimit,
-    afterFrame_delimit, unframeBits_encode, check]
-
-private theorem girth_iff {x : Bits} {i : DominatingSetInstance} (hd : bitDecode x = some i)
+private theorem girth_iff {x : List Bool} {i : DominatingSetInstance} (hd : bitDecode x = some i)
     (hw : DominatingSet.WellFormed i) : girthTest x = true ↔ 9 ≤ (Graph i).egirth := by
   have he := (decode_pair_fields (decode_pair_fields hd).2).1
   rw [girthTest, edgeFrames_eq he, Bool.not_eq_true']
   exact shortCycle_iff (i := i) hw
-
-private theorem pack_decode {x b : Bits} {i : DominatingSetInstance} {c : Layout}
-    (hi : bitDecode x = some i) (hc : bitDecode b = some c) :
-    bitDecode (delimit x ++ b) = some (i, c) := by
-  rw [bitDecode_prod_eq, undelimit_delimit]
-  simp only [Option.bind_some, hi, hc, Option.map_some]
 
 /-- **DOMINATING SET on planar bipartite graphs of maximum degree 3 and girth at least 9 belongs
 to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
@@ -926,44 +814,41 @@ public theorem dominatingSetPlanarBipartiteSubcubicGirthNine_mem_NP :
     dominatingSetPlanarBipartiteSubcubicGirthNineDec ∈ Cslib.Complexity.NP
     := by
   classical
-  obtain ⟨p, R, hr, base⟩ := dominatingSetBipartiteMaxDegreeThree_mem_NP
-  obtain ⟨F, hf, spec⟩ := testValid
-  refine ⟨p + p + 1 + Polynomial.C 40 * (Polynomial.X + 1) ^ 2,
-    check p R F, polyCheck p hr hf, fun x => ?_⟩
-  have hb := base x
-  unfold dominatingSetBipartiteMaxDegreeThreeDec at hb
-  unfold dominatingSetPlanarBipartiteSubcubicGirthNineDec
+  have cn := polyCanonical_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  have planar := mem_NP_of_polyRaw (α := DominatingSetInstance) (β := Layout)
+    (L := fun x => decide (∃ i : DominatingSetInstance, bitDecode x = some i ∧
+      DominatingSet.WellFormed i ∧ 0 < i.1 ∧ (Graph i).IsPlanar))
+    (polyCanonical_prod cn (polyCanonical_prod ce cn))
+    (polyDecodable_prod dn (polyDecodable_prod de dn))
+    (polyCanonical_prod ce (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn))))
+    (polyDecodable_prod de (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn))))
+    (fun _ => decide_eq_true_iff) polyCheck
+    (fun i c h => by
+      obtain ⟨hw, hn, hc⟩ := of_decide_eq_true h
+      exact ⟨hw, hn, layout_planar hc⟩)
+    (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) fun i ⟨hw, hn, hp⟩ => by
+      obtain ⟨c, hc, hl⟩ := planar_layout hw hn hp
+      exact ⟨c, decide_eq_true ⟨hw, hn, hc⟩, by simpa using hl⟩
+  convert Cslib.Complexity.and_mem_NP (ComplexityTheory.inf_mem_NP_of_mem_P
+    dominatingSetBipartiteMaxDegreeThree_mem_NP polyGirthTest) planar using 1
+  funext x
+  rw [Bool.eq_iff_iff]
   cases hd : bitDecode (α := DominatingSetInstance) x with
   | none =>
-    rw [hd] at hb
-    simp only [check, Bool.and_eq_true, decide_eq_true_eq]
-    constructor
-    · intro h
-      contradiction
-    · rintro ⟨z, -, ⟨⟨⟨hl, ha⟩, -⟩, -⟩, -⟩
-      exact hb.mpr ⟨_, hl, ha⟩
+    simp [dominatingSetPlanarBipartiteSubcubicGirthNineDec,
+      dominatingSetBipartiteMaxDegreeThreeDec, hd]
   | some i =>
-    rw [hd] at hb
-    simp only [decide_eq_true_eq] at hb ⊢
+    have hg := girth_iff hd
+    simp only [dominatingSetPlanarBipartiteSubcubicGirthNineDec,
+      dominatingSetBipartiteMaxDegreeThreeDec, hd, Pi.inf_apply, Bool.min_eq_and,
+      Bool.and_eq_true, decide_eq_true_eq, Option.some.injEq, exists_eq_left']
     constructor
-    · rintro ⟨⟨hw, hk, hle, hp, hbip, hdeg, hg⟩, hdom⟩
-      obtain ⟨w, hl, ha⟩ := hb.mp ⟨⟨hw, hk, hle, hbip, hdeg⟩, hdom⟩
-      obtain ⟨c, hc, hsize⟩ := planar_layout hd hw (hk.trans_le hle) hp
-      refine ⟨delimit w ++ bitEncode c, ?_, ?_⟩
-      · rw [List.length_append, length_delimit]
-        simp only [Polynomial.eval_add, Polynomial.eval_one, Polynomial.eval_mul,
-          Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-        omega
-      · have hF := (spec _ (i, c) (pack_decode hd (bitDecode_bitEncode c))).mpr hc
-        simp only [check, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true,
-          decide_eq_true_eq, bitDecode_bitEncode, Option.isSome_some]
-        exact ⟨⟨⟨⟨hl, ha⟩, (girth_iff hd hw).mpr hg⟩, trivial⟩, hF⟩
-    · rintro ⟨z, -, hz⟩
-      simp only [check, Bool.and_eq_true, decide_eq_true_eq] at hz
-      obtain ⟨⟨⟨⟨hl, ha⟩, hg⟩, hc⟩, hF⟩ := hz
-      obtain ⟨⟨hw, hk, hle, hbip, hdeg⟩, hdom⟩ := hb.mpr ⟨_, hl, ha⟩
-      obtain ⟨c, hdec⟩ := Option.isSome_iff_exists.mp hc
-      have hplan := layout_planar (i := i) ((spec _ (i, c) (pack_decode hd hdec)).mp hF)
-      exact ⟨⟨hw, hk, hle, hplan, hbip, hdeg, (girth_iff hd hw).mp hg⟩, hdom⟩
+    · rintro ⟨⟨hw, hk, hle, hp, hbip, hdeg, hg'⟩, hdom⟩
+      exact ⟨⟨⟨⟨hw, hk, hle, hbip, hdeg⟩, hdom⟩, (hg hw).mpr hg'⟩, hw, hk.trans_le hle, hp⟩
+    · rintro ⟨⟨⟨⟨hw, hk, hle, hbip, hdeg⟩, hdom⟩, hg'⟩, -, -, hp⟩
+      exact ⟨⟨hw, hk, hle, hp, hbip, hdeg, (hg hw).mp hg'⟩, hdom⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNine
