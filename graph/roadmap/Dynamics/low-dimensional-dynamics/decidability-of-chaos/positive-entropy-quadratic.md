@@ -16,11 +16,12 @@ $$
 
 ## Proof depends on
 
+- [Monotonicity of entropy in the quadratic family](../entropy-of-the-quadratic-family/monotonicity-of-entropy-in-the-quadratic-family.md), which makes $\mathrm{ent}^+(Q)$ an interval
 - [Real intervals are Blum–Shub–Smale decidable](real-intervals-are-decidable.md)
 
 ## Expansion
 
-The missing dynamics results are monotonicity of $a \mapsto h_{\mathrm{top}}(Q_a)$ on $(0,2]$ and the interval property of $\mathrm{ent}^+(Q)$.
+The monotonicity of $a \mapsto h_{\mathrm{top}}(Q_a)$ on $(0,2]$ has a page, listed above, and the interval property of $\mathrm{ent}^+(Q)$ follows from it at once. It remains to compare the statement and its proof with the cited article.
 
 ## Sources
 
