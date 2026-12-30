@@ -1,6 +1,6 @@
 # Quasi-hyperbolic discounting axioms
 
-Preferences over consumption streams that are complete, transitive, separable in the first periods, continuous in a finite and a tail sense, and stationary from period 1 on are exactly those represented by $u(x_0) + \sum_{t \ge 1} \delta^t v(x_t)$ with nonconstant continuous $u, v$ and $0 < \delta < 1$. Quasi-hyperbolic discounting is the case $v = \beta u$ with $\beta \in (0, 1]$.
+It is sufficient for a representation by $u(x_0) + \sum_{t \ge 1} \delta^t v(x_t)$, with nonconstant continuous $u, v$ and $0 < \delta < 1$, that a preference over consumption streams is complete, transitive, sensitive to consumption in periods 0 and 1, separable in the first periods, continuous in a finite and a tail sense, and stationary from period 1 on, and that every stream has a constant equivalent. Conversely, a preference with such a representation has these properties when every stream has a constant equivalent and some two consumption levels are ranked strictly and in the same order by $u$ and $v$. Quasi-hyperbolic discounting is the case $v = \beta u$ with $\beta \in (0, 1]$.
 
 ## Idea
 
