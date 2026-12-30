@@ -16,10 +16,6 @@ In other words, the two output multiplicities agree at each tuple on every finit
 
 None.
 
-## Expansion
-
-A good expansion starts by checking the definition against §5 of the source cited below, p. 65, where it precedes Theorem 5.2.
-
 ## Sources
 
-- S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65 (not read; unverified).
+- S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65, as read in the proceedings version. The paper defines bag equivalence as equality of the two answers, as bags, on every database, and notes that it amounts to bag containment in both directions.
