@@ -127,28 +127,6 @@ private theorem edge_vertex_on [DecidableEq A] [DecidableEq I]
     {i : I} {E : Finset A} {a : A} (ha : a ∈ E) :
     edgeRow i E (.inl a) = some (.inl (i, E)) := ite_eq_left ha
 
-private theorem edge_vertex_off [DecidableEq A] [DecidableEq I]
-    {i : I} {E : Finset A} {a : A} (ha : a ∉ E) :
-    edgeRow i E (.inl a) = none := ite_eq_right ha
-
-private theorem edge_index_on [DecidableEq A] [DecidableEq I] (i : I) (E : Finset A) :
-    edgeRow i E (.inr i) = some (.inr true) := ite_eq_left rfl
-
-private theorem edge_index_off [DecidableEq A] [DecidableEq I]
-    {i j : I} {E : Finset A} (h : j ≠ i) : edgeRow i E (.inr j) = none := ite_eq_right h
-
-private theorem bump_vertex_on [DecidableEq A] (a : A) :
-    (bumpRow a : Row A I) (.inl a) = some (.inr false) := ite_eq_left rfl
-
-private theorem bump_vertex_off [DecidableEq A] {a b : A} (h : b ≠ a) :
-    (bumpRow a : Row A I) (.inl b) = none := ite_eq_right h
-
-private theorem bump_zero_off [DecidableEq A] {a : A} {b : Attr A I} (h : b ≠ .inl a) :
-    bumpRow a b = none := by
-  cases b with
-  | inl c => exact bump_vertex_off (fun he => h (congrArg Sum.inl he))
-  | inr _ => rfl
-
 private theorem zero_mem [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     (H : I → Finset (Finset A)) : zeroRow ∈ relationOf H := Finset.mem_insert_self _ _
 
@@ -166,53 +144,30 @@ private theorem edge_mem [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
 private theorem row_cases [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     {H : I → Finset (Finset A)} {t : Row A I} (ht : t ∈ relationOf H) :
     t = zeroRow ∨ (∃ a : A, t = bumpRow a) ∨ ∃ i : I, ∃ E ∈ H i, t = edgeRow i E := by
-  change t ∈ insert zeroRow ((Finset.univ.image bumpRow) ∪
-    (Finset.univ.biUnion fun i => (H i).image (edgeRow i))) at ht
-  rcases Finset.mem_insert.mp ht with hz | hr
-  · exact Or.inl hz
-  · rcases Finset.mem_union.mp hr with hb | he
-    · obtain ⟨a, _, ha⟩ := Finset.mem_image.mp hb
-      exact Or.inr (Or.inl ⟨a, ha.symm⟩)
-    · obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp he
-      obtain ⟨E, hE, h⟩ := Finset.mem_image.mp hi
-      exact Or.inr (Or.inr ⟨i, E, hE, h.symm⟩)
+  simpa [relationOf, eq_comm] using ht
 
 private theorem row_eq_of_tag [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     {H : I → Finset (Finset A)} {t : Row A I} (ht : t ∈ relationOf H)
     {i : I} {E : Finset A} {a : A} (h : t (.inl a) = some (.inl (i, E))) :
     t = edgeRow i E := by
-  rcases row_cases ht with hz | ⟨b, hb⟩ | ⟨j, S, _, he⟩
-  · subst t
-    change (none : Value A I) = some (Sum.inl (i, E)) at h
-    cases h
-  · subst t
-    by_cases hab : a = b
-    · subst b
-      rw [bump_vertex_on] at h
-      cases Option.some.inj h
-    · rw [bump_vertex_off hab] at h
-      cases h
-  · subst t
-    by_cases ha : a ∈ S
-    · rw [edge_vertex_on ha] at h
-      have htag : (j, S) = (i, E) := Sum.inl.inj (Option.some.inj h)
-      exact congrArg (fun p : I × Finset A => edgeRow p.1 p.2) htag
-    · rw [edge_vertex_off ha] at h
-      cases h
+  rcases row_cases ht with rfl | ⟨b, rfl⟩ | ⟨j, S, _, rfl⟩
+  · cases h
+  · by_cases hab : a = b <;> simp [bumpRow, hab] at h
+  · by_cases ha : a ∈ S
+    · obtain ⟨rfl, rfl⟩ : j = i ∧ S = E := by simpa [edgeRow, ha] using h
+      rfl
+    · simp [edgeRow, ha] at h
 
 private theorem index_row_cases [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     {H : I → Finset (Finset A)} {t : Row A I} (ht : t ∈ relationOf H) (i : I) :
     (∃ E ∈ H i, t = edgeRow i E) ∨ t (.inr i) = none := by
-  rcases row_cases ht with hz | ⟨b, hb⟩ | ⟨j, S, hS, he⟩
-  · subst t
-    exact Or.inr rfl
-  · subst t
-    exact Or.inr rfl
-  · by_cases hj : j = i
+  rcases row_cases ht with rfl | ⟨b, rfl⟩ | ⟨j, S, hS, rfl⟩
+  · exact Or.inr rfl
+  · exact Or.inr rfl
+  · by_cases hj : i = j
     · subst j
-      exact Or.inl ⟨S, hS, he⟩
-    · subst t
-      exact Or.inr (edge_index_off (Ne.symm hj))
+      exact Or.inl ⟨S, hS, rfl⟩
+    · exact Or.inr (ite_eq_right hj)
 
 private theorem eq_of_agree_on_hit [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     {H : I → Finset (Finset A)} {X : Finset (Attr A I)} {i : I} {E : Finset A}
@@ -243,32 +198,24 @@ private theorem hits_of_holds_at_index [Fintype A] [Fintype I] [DecidableEq A] [
   intro E hE
   by_contra hmiss
   have hag : ∀ b ∈ X, zeroRow b = edgeRow i E b := by
-    intro b hb
-    cases b with
-    | inl a => exact (edge_vertex_off (fun ha => hmiss ⟨a, ha, hb⟩)).symm
-    | inr j =>
-      have hj : j ≠ i := by
-        intro hji
-        subst j
-        exact hi hb
-      exact (edge_index_off (E := E) hj).symm
+    rintro (a | j) hb
+    · exact (ite_eq_right fun ha => hmiss ⟨a, ha, hb⟩).symm
+    · exact (ite_eq_right fun hji : j = i => hi (hji ▸ hb)).symm
   have he := h zeroRow (Finset.mem_coe.mpr (zero_mem H))
     (edgeRow i E) (Finset.mem_coe.mpr (edge_mem hE)) hag (.inr i) (Finset.mem_singleton_self _)
-  change none = edgeRow i E (.inr i) at he
-  rw [edge_index_on] at he
-  cases he
+  simp [zeroRow, edgeRow] at he
 
 private theorem not_holds_at_vertex [Fintype A] [Fintype I] [DecidableEq A] [DecidableEq I]
     {H : I → Finset (Finset A)} {X : Finset (Attr A I)} {a : A} (ha : Sum.inl a ∉ X) :
     ¬ (⟨X, {Sum.inl a}⟩ : FD (Attr A I)).HoldsIn (relationOf H : Set (Row A I)) := by
   intro h
-  have hag : ∀ b ∈ X, zeroRow b = bumpRow a b :=
-    fun _ hb => (bump_zero_off (fun he => ha (he ▸ hb))).symm
+  have hag : ∀ b ∈ X, zeroRow b = bumpRow a b := by
+    rintro (b | j) hb
+    · exact (ite_eq_right fun hba : b = a => ha (hba ▸ hb)).symm
+    · rfl
   have he := h zeroRow (Finset.mem_coe.mpr (zero_mem H))
     (bumpRow a) (Finset.mem_coe.mpr (bump_mem H a)) hag (.inl a) (Finset.mem_singleton_self _)
-  change none = bumpRow a (Sum.inl a : Attr A I) at he
-  rw [bump_vertex_on] at he
-  cases he
+  simp [zeroRow, bumpRow] at he
 
 /-- **Functional dependencies of the profile relation.** Let $A$ and $I$ be finite sets and, for
 each $i \in I$, let $H_i$ be a hypergraph on $A$. Take the profile relation over the attributes
