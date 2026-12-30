@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleBoundaryRight.Maps
+import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleCoordinates
 
 @[expose] public section
 
@@ -76,28 +77,6 @@ private theorem card_crossings_succAbove_insert {n : ℕ} (r : Fin (n + 1))
   rw [card_inserted_right_crossings, card_crossings_map_succAbove]
   omega
 
-private theorem card_rightPositions_lt_rightPosition (t : Shuffle p q)
-    (b : Fin q) :
-    (t.rightPositions.val.filter fun j =>
-      j.val < (t.perm (Fin.natAdd p b)).val).card = b.val := by
-  rw [rightPositions, Set.powersetCard.val_ofFinEmb]
-  rw [Finset.filter_map, Finset.card_map]
-  change
-    (Finset.univ.filter fun j : Fin q =>
-      (t.perm (Fin.natAdd p j)).val <
-        (t.perm (Fin.natAdd p b)).val).card = b.val
-  have hfilter :
-      (Finset.univ.filter fun j : Fin q =>
-        (t.perm (Fin.natAdd p j)).val <
-          (t.perm (Fin.natAdd p b)).val) =
-        Finset.univ.filter fun j : Fin q => j.val < b.val := by
-    apply Finset.filter_congr
-    intro j hj
-    change t.perm (Fin.natAdd p j) < t.perm (Fin.natAdd p b) ↔ j < b
-    exact t.isShuffle.2.lt_iff_lt
-  rw [hfilter, Fin.card_filter_val_lt]
-  omega
-
 private theorem card_left_filter_rightInsertedPosition_add_index
     (t : Shuffle p q) (b : Fin (q + 2)) :
     (t.leftPositions.val.filter fun i =>
@@ -145,8 +124,8 @@ private theorem card_left_filter_rightInsertedPosition_add_index
           rw [hnotFilter, Set.powersetCard.card_eq] at hsplit
           have htotal :=
             card_left_filter_add_card_right_filter t r.castSucc
-          simp only [Fin.val_castSucc] at htotal
-          rw [card_rightPositions_lt_rightPosition t k] at htotal
+          rw [← rightHom_val_eq_card_filter_rightPositions, t.rightHom_rightPosition k,
+            Fin.val_castSucc] at htotal
           change
             (t.leftPositions.val.filter fun i => r.val < i.val).card +
                 (r.val + 1) = p + (k.val + 1)
