@@ -1,4 +1,4 @@
-# Vanishing derivatives of fixed order force a distribution to be polynomial
+# Polynomial distributions on a bounded interval
 
 Let $I=(a,b)$ with $a,b\in\mathbb R$ and $a<b$. Let $T$ be a distribution on $I$, a continuous complex-linear functional on the smooth compactly supported complex test functions there. Fix an integer $m\ge 1$. The $m$th distributional derivative of $T$ vanishes if and only if $T$ is represented on $I$ by a polynomial of degree at most $m-1$.
 
@@ -17,13 +17,16 @@ $$
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Multi-index monomial](../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md): the one-variable power $x^j$.
 
-## Expansion
+## Proof depends on
 
-Attach the characterization of constant distributions by vanishing first derivative on the same interval (Kunzinger, Theorem 3.4.4(i), pp. 42–43), the input to the induction for part (ii).
+- [Constant distributions on an interval](constant-distributions-on-an-interval.md): the case $m=1$ and the constant of integration in the induction step.
+- [Derivative of an integer power](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-an-integer-power.md), for nonnegative powers of the real variable.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the order-zero bound controls integration against a polynomial on $I$.
+- [The interval integral of the product rule](../../../real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md): all boundary terms vanish because the test and its derivatives vanish near the endpoints.
 
 ## Sources
 
-- Michael Kunzinger, [*Theory of Distributions*](https://www.mat.univie.ac.at/~mike/teaching/ss19/distributions.pdf#page=48), University of Vienna, summer term 2019, §3.4, Theorem 3.4.4(ii), printed p. 42, and proof, p. 43; §3.1, Definition 3.1.1 and the iterated derivative formula, p. 27; §1.2, Theorem 1.2.3(i), p. 5 (distribution represented by a function).
+- Michael Kunzinger, [*Theory of Distributions*](https://www.mat.univie.ac.at/~mike/teaching/ss19/distributions.pdf#page=48), University of Vienna, summer term 2019, §3.4, Theorem 3.4.4(ii), printed p. 42, and proof, p. 43; §3.1, Definition 3.1.1 and the iterated derivative formula, p. 27; §1.2, Theorem 1.2.3(i), p. 5 (distribution represented by a function) (not read; unverified).
 
 ## Related topics
 
