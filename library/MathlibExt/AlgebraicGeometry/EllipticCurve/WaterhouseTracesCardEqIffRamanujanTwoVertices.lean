@@ -12,12 +12,11 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointCount
 import MathlibExt.AlgebraicGeometry.EllipticCurve.HasseBound
 import MathlibExt.AlgebraicGeometry.EllipticCurve.HasseInvariant
 import MathlibExt.AlgebraicGeometry.EllipticCurve.LegendreIntegralModel
+import MathlibExt.AlgebraicGeometry.EllipticCurve.OrdinaryTraces
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.FieldTheory.Finite.GaloisField
-import MathlibExt.AlgebraicGeometry.EllipticCurve.VariableChangePoint
-import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.Tactic.LinearCombination
@@ -39,6 +38,9 @@ The derivative of its integral model controls which coefficients survive reducti
 For the extremal traces over a quadratic field we instead descend a zero of the middle
 coefficient using the multiplication-by-p division polynomials. The constructions and proofs
 are derived here.
+
+For ordinary curves over all odd finite fields, Deuring's theorem realizes the trace
+$2l-m$ once the congruence excludes multiples of the characteristic.
 -/
 
 namespace MetaMathlibExt
@@ -824,49 +826,6 @@ private lemma zero_middle {F : Type*} [Field F] [Finite F] {p : ℕ}
   apply i.injective
   rw [middle_map, show (p - 1) / 2 = d by omega, hz, map_zero]
 
-/-- Quadratic twist: the opposite of a Frobenius trace is again a Frobenius trace. -/
-private lemma exists_isElliptic_frobeniusTrace_eq_neg {F : Type*} [Field F] [Finite F]
-    (hF : ringChar F ≠ 2) (W : WeierstrassCurve F) [W.IsElliptic] :
-    ∃ W' : WeierstrassCurve F, W'.IsElliptic ∧
-      W'.toAffine.frobeniusTrace = -W.toAffine.frobeniusTrace := by
-  classical
-  let _ : Fintype F := Fintype.ofFinite F
-  let _ : Invertible (2 : F) := invertibleOfNonzero (Ring.two_ne_zero hF)
-  obtain ⟨C, hC⟩ := W.exists_variableChange_isCharNeTwoNF
-  obtain ⟨d, hd⟩ := FiniteField.exists_nonsquare hF
-  have hd0 : d ≠ 0 := by
-    rintro rfl
-    exact hd IsSquare.zero
-  have hχ : quadraticChar F d = -1 := quadraticChar_neg_one_iff_not_isSquare.mpr hd
-  have h₁ : (C • W).a₁ = 0 := hC.a₁
-  have h₃ : (C • W).a₃ = 0 := hC.a₃
-  let W' : WeierstrassCurve F :=
-    ⟨0, d * (C • W).a₂, 0, d ^ 2 * (C • W).a₄, d ^ 3 * (C • W).a₆⟩
-  have hΔ : W'.Δ = d ^ 6 * (C • W).Δ := by
-    simp only [W', WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-      WeierstrassCurve.b₆, WeierstrassCurve.b₈, h₁, h₃]
-    ring
-  have hW' : W'.IsElliptic := by
-    rw [WeierstrassCurve.isElliptic_iff, hΔ]
-    exact ((isUnit_iff_ne_zero.mpr hd0).pow 6).mul (C • W).isUnit_Δ
-  refine ⟨W', hW', ?_⟩
-  have hsum : ∑ x : F, quadraticChar F (x ^ 3 + W'.a₂ * x ^ 2 + W'.a₄ * x + W'.a₆) =
-      -∑ x : F, quadraticChar F
-        (x ^ 3 + (C • W).a₂ * x ^ 2 + (C • W).a₄ * x + (C • W).a₆) := by
-    rw [← Equiv.sum_comp (Equiv.mulLeft₀ d hd0), ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    simp only [Equiv.mulLeft₀_apply, W']
-    rw [show (d * x) ^ 3 + d * (C • W).a₂ * (d * x) ^ 2 + d ^ 2 * (C • W).a₄ * (d * x) +
-        d ^ 3 * (C • W).a₆ =
-        d ^ 3 * (x ^ 3 + (C • W).a₂ * x ^ 2 + (C • W).a₄ * x + (C • W).a₆) by ring,
-      map_mul, map_pow, hχ]
-    ring
-  have hV := natCard_point_eq_card_add_one_add_sum_quadraticChar hF (C • W) h₁ h₃
-  have hV' := natCard_point_eq_card_add_one_add_sum_quadraticChar hF W' rfl rfl
-  rw [WeierstrassCurve.VariableChange.natCard_point_eq] at hV
-  rw [frobeniusTrace_eq, frobeniusTrace_eq, hV, hV', hsum, Nat.card_eq_fintype_card]
-  ring
-
 private lemma exists_trace_of_middle {F : Type*} [Field F] [Finite F]
     {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha : a = 1 ∨ a = 2)
     (hq : Nat.card F = p ^ a) (β : ℤ) (hβ : β ^ 2 ≤ 4 * (p : ℤ) ^ a)
@@ -913,8 +872,8 @@ private lemma exists_trace_of_middle {F : Type*} [Field F] [Finite F]
       rw [neg_neg] at h; exact h.symm
   rcases hor with h | h
   · exact ⟨E, he, h⟩
-  · obtain ⟨W, hw, hw'⟩ := exists_isElliptic_frobeniusTrace_eq_neg hF E
-    exact ⟨W, hw, hw'.trans (show -u = β by omega)⟩
+  · simpa only [neg_neg] using
+      exists_isElliptic_frobeniusTrace_eq_neg (F := F) (β := -β) ⟨E, he, h⟩
 
 private lemma exists_isElliptic_frobeniusTrace_eq_neg_two_mul {F : Type*} [Field F] [Finite F]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : Nat.card F = p ^ 2) :
@@ -939,17 +898,10 @@ private lemma exists_isElliptic_frobeniusTrace_eq_two_mul {F : Type*} [Field F] 
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : Nat.card F = p ^ 2) (β : ℤ)
     (hβ : β = 2 * p ∨ β = -(2 * p)) :
     ∃ W : WeierstrassCurve F, W.IsElliptic ∧ W.toAffine.frobeniusTrace = β := by
-  classical
-  let _ : Fintype F := Fintype.ofFinite F
-  obtain ⟨W, hW, htr⟩ := exists_isElliptic_frobeniusTrace_eq_neg_two_mul hp hp2 hq
+  have h := exists_isElliptic_frobeniusTrace_eq_neg_two_mul hp hp2 hq
   rcases hβ with rfl | rfl
-  · have hF : ringChar F ≠ 2 := by
-      have hodd : Odd (p ^ 2) := (hp.odd_of_ne_two hp2).pow
-      rw [Ne, FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, hq]
-      exact Nat.odd_iff.mp hodd ▸ one_ne_zero
-    obtain ⟨W', hW', htr'⟩ := exists_isElliptic_frobeniusTrace_eq_neg hF W
-    exact ⟨W', hW', by rw [htr', htr, neg_neg]⟩
-  · exact ⟨W, hW, htr⟩
+  · simpa only [neg_neg] using exists_isElliptic_frobeniusTrace_eq_neg h
+  · exact h
 
 /-- Trace zero when `#F ≡ 3 (mod 4)`: the curve `y² = x³ + x`. -/
 private lemma exists_isElliptic_frobeniusTrace_eq_zero {F : Type*} [Field F] [Finite F]
@@ -1102,6 +1054,53 @@ public theorem exists_isElliptic_card_eq_iff_ramanujan_two_vertices {F : Type*} 
     push_cast at h
     have : (Nat.card W.toAffine.Point : ℤ) = 2 * m := by linarith
     exact_mod_cast this
+
+/-- **Ordinary elliptic curves with point count divisible by 4 and Ramanujan graphs on two
+vertices.** Let $p$ be an odd prime, let $a \ge 1$, and let $F$ be a finite field with $q = p^a$
+elements. A natural number $N$ is the number $\#E(F)$ of $F$-points (counting the point at
+infinity) of some elliptic curve $E$ over $F$ with $4 \mid N$ whose Frobenius trace
+$q + 1 - \#E(F)$ is coprime to $p$ if and only if there are natural numbers $l$ and $m$ with
+$N = 2m$, $2l + m = q + 1$, $m > 0$, $(2l - m)^2 \le 4q$ and $2m \not\equiv 1 \pmod p$.
+
+A Frobenius trace coprime to $p$ is the paper's criterion for $E$ to be ordinary; since $p \mid q$,
+the trace $q + 1 - 2m$ is coprime to $p$ exactly when $2m \not\equiv 1 \pmod p$. In graph terms,
+$X(l, m)$ is the two-vertex graph with $l$ loops at each vertex and $m$ edges between the two
+vertices; it is $(q + 1)$-regular, connected exactly when $m > 0$, and Ramanujan exactly when
+$(2l - m)^2 \le 4q$. The paper states a bijection from $F$-isogeny classes of such curves to these
+graphs; the statement above is its point-count form, and injectivity on isogeny classes is Tate's
+theorem.
+
+Source: Daniel Vallières, *Elliptic Curves over Finite Fields and Ramanujan Graphs on Two
+Vertices*, INTEGERS 24 (2024), Article A8, Theorem 9 (`integers-2024-A8-thm-9`). -/
+public theorem exists_ordinary_card_eq_iff_ramanujan_two_vertices {F : Type*} [Field F]
+    [Finite F] {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha : 0 < a)
+    (hq : Nat.card F = p ^ a) (N : ℕ) :
+    (∃ W : WeierstrassCurve F, W.IsElliptic ∧ Int.gcd W.toAffine.frobeniusTrace p = 1 ∧
+        Nat.card W.toAffine.Point = N ∧ 4 ∣ N) ↔
+      ∃ l m : ℕ, N = 2 * m ∧ 2 * l + m = p ^ a + 1 ∧ 0 < m ∧
+        ((2 * l : ℤ) - m) ^ 2 ≤ 4 * (p : ℤ) ^ a ∧ ¬ 2 * m ≡ 1 [MOD p] := by
+  have hodd : Odd (p ^ a) := (hp.odd_of_ne_two hp2).pow
+  have hmod (m : ℕ) : ¬ (p : ℤ) ∣ (↑(p ^ a : ℕ) : ℤ) + 1 - 2 * m ↔ ¬ 2 * m ≡ 1 [MOD p] := by
+    have hdvd : (p : ℤ) ∣ (p ^ a : ℕ) := by exact_mod_cast dvd_pow_self p ha.ne'
+    rw [Nat.modEq_iff_dvd, add_sub_assoc, dvd_add_right hdvd]
+    simp
+  have hcop (β : ℤ) : Int.gcd β p = 1 ↔ ¬ (p : ℤ) ∣ β := by
+    rw [← Int.isCoprime_iff_gcd_eq_one, isCoprime_comm,
+      (Nat.prime_iff_prime_int.mp hp).coprime_iff_not_dvd]
+  constructor
+  · rintro ⟨W, hW, ht, rfl, h4⟩
+    obtain ⟨l, m, hn, hlm, hm, hb⟩ := exists_two_vertices_of_isElliptic hodd hq W h4
+    refine ⟨l, m, hn, hlm, hm, hb, (hmod m).mp ?_⟩
+    rw [hcop, frobeniusTrace_eq, hq, hn, Nat.cast_mul, Nat.cast_ofNat] at ht
+    exact ht
+  · rintro ⟨l, m, rfl, hlm, _, hb, hn⟩
+    have he : (2 * l : ℤ) - m = (↑(p ^ a : ℕ) : ℤ) + 1 - 2 * m := by omega
+    have ht : ¬ (p : ℤ) ∣ (2 * l : ℤ) - m := by rwa [he, hmod]
+    obtain ⟨W, hW, htr⟩ := exists_isElliptic_frobeniusTrace_eq_of_not_dvd hp hq hb ht
+    obtain ⟨d, hd⟩ := hodd
+    refine ⟨W, hW, by rwa [hcop, htr], ?_, ⟨d + 1 - l, by omega⟩⟩
+    rw [frobeniusTrace_eq, hq] at htr
+    omega
 
 end
 
