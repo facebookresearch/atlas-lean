@@ -46,55 +46,16 @@ private lemma stdNormalCDF_le_one (w : ℝ) : stdNormalCDF w ≤ 1 := by
   rw [← huniv]
   exact measureReal_mono (Set.subset_univ _) (measure_ne_top _ _)
 
-private lemma stdNormalCDF_sub_eq_integral {a b : ℝ} (h : a ≤ b) :
-    stdNormalCDF b - stdNormalCDF a = ∫ x in a..b, gaussianPDFReal 0 1 x := by
-  have hdisj : Disjoint (Set.Iic a) (Set.Ioc a b) := by
-    rw [Set.disjoint_left]
-    intro x hx1 hx2
-    rw [Set.mem_Iic] at hx1
-    rw [Set.mem_Ioc] at hx2
-    exact absurd (lt_of_le_of_lt hx1 hx2.1) (lt_irrefl _)
-  have h2 : stdNormalCDF b
-      = stdNormalCDF a + (gaussianReal 0 (1 : ℝ≥0)).real (Set.Ioc a b) := by
-    unfold stdNormalCDF
-    rw [← Set.Iic_union_Ioc_eq_Iic h]
-    exact measureReal_union hdisj measurableSet_Ioc (measure_ne_top _ _) (measure_ne_top _ _)
-  have h3 : (gaussianReal 0 (1 : ℝ≥0)).real (Set.Ioc a b)
-      = ∫ x in a..b, gaussianPDFReal 0 1 x := by
-    rw [intervalIntegral.integral_of_le h, Measure.real,
-      gaussianReal_apply_eq_integral 0 one_ne_zero]
-    rw [ENNReal.toReal_ofReal]
-    exact setIntegral_nonneg measurableSet_Ioc
-      (fun x _ => le_of_lt (gaussianPDFReal_pos 0 1 x one_ne_zero))
-  rw [h2, add_sub_cancel_left]
-  exact h3.symm ▸ rfl
-
 private lemma continuous_gaussianPDFReal_std : Continuous (gaussianPDFReal 0 1) := by
   have h := gaussianPDFReal_def (0 : ℝ) (1 : ℝ≥0)
   rw [h]
   exact continuous_const.mul
     (Real.continuous_exp.comp (((continuous_id.sub continuous_const).pow 2).neg.div_const _))
 
-private lemma stdNormalCDF_eq_add (u : ℝ) :
-    stdNormalCDF u = stdNormalCDF 0 + ∫ x in (0 : ℝ)..u, gaussianPDFReal 0 1 x := by
-  rcases le_total 0 u with h | h
-  · have hsub := stdNormalCDF_sub_eq_integral h (a := 0) (b := u)
-    linarith
-  · have hsub := stdNormalCDF_sub_eq_integral h (a := u) (b := 0)
-    rw [intervalIntegral.integral_symm] at hsub
-    linarith
-
 private lemma hasDerivAt_stdNormalCDF (w : ℝ) :
     HasDerivAt stdNormalCDF (gaussianPDFReal 0 1 w) w := by
-  have heq : stdNormalCDF
-      = fun u => (∫ x in (0 : ℝ)..u, gaussianPDFReal 0 1 x) + stdNormalCDF 0 := by
-    funext u
-    rw [stdNormalCDF_eq_add u, add_comm]
-  rw [heq]
-  exact (intervalIntegral.integral_hasDerivAt_right
-    (continuous_gaussianPDFReal_std.intervalIntegrable 0 w)
-    (continuous_gaussianPDFReal_std.stronglyMeasurable.stronglyMeasurableAtFilter)
-    (continuous_gaussianPDFReal_std.continuousAt)).add_const _
+  unfold stdNormalCDF
+  simpa only [cdf_eq_real] using hasDerivAt_stdNormal_cdf w
 
 private lemma continuous_stdNormalCDF : Continuous stdNormalCDF :=
   continuous_iff_continuousAt.mpr fun w => (hasDerivAt_stdNormalCDF w).continuousAt
@@ -585,24 +546,6 @@ private lemma mid_mul_steinEg_le_two (w : ℝ) :
 private lemma steinSolution_le_two (z w : ℝ) : steinSolution z w ≤ 2 :=
   le_trans (steinSolution_le_mid z w) (mid_mul_steinEg_le_two w)
 
-private lemma abs_stdNormalCDF_le_one (z : ℝ) : |stdNormalCDF z| ≤ 1 := by
-  rw [abs_of_nonneg (stdNormalCDF_nonneg z)]
-  exact stdNormalCDF_le_one z
-
-private lemma neg_w_Rminus_le_one {w : ℝ} (hw : w ≤ 0) :
-    (-w) * (stdNormalCDF w * steinEg w) ≤ 1 := by
-  rcases eq_or_lt_of_le hw with rfl | hlt
-  · simp
-  · have h := neg_mul_stdNormalCDF_le hlt
-    have e : (-w) * (stdNormalCDF w * steinEg w)
-        = ((-w) * stdNormalCDF w) * steinEg w := by
-      ring
-    rw [e]
-    calc ((-w) * stdNormalCDF w) * steinEg w
-        ≤ gaussianPDFReal 0 1 w * steinEg w :=
-          mul_le_mul_of_nonneg_right h (le_of_lt (steinEg_pos w))
-      _ = 1 := gaussianPDFReal_mul_steinEg w
-
 private lemma steinDeriv_eq_left {z w : ℝ} (hle : w ≤ z) :
     steinSolutionDeriv z w
       = (1 - stdNormalCDF z) * (1 + w * (stdNormalCDF w * steinEg w)) := by
@@ -675,99 +618,19 @@ private lemma abs_steinDeriv_caseB {z w : ℝ} (hle : w ≤ z) (hw0 : 0 ≤ w) :
   rw [abs_le]
   exact ⟨by linarith, by linarith⟩
 
-private lemma abs_steinDeriv_caseC {z w : ℝ} (hlt : z < w) (hw0 : 0 ≤ w) :
-    |steinSolutionDeriv z w| ≤ 1 := by
-  rw [steinDeriv_eq_right hlt]
-  have hRnn : 0 ≤ w * ((1 - stdNormalCDF w) * steinEg w) :=
-    mul_nonneg hw0
-      (mul_nonneg (by linarith [stdNormalCDF_le_one w]) (steinEg_nonneg w))
-  have hR : w * ((1 - stdNormalCDF w) * steinEg w) ≤ 1 := wRplus_le hw0
-  have hYlo : (-1 : ℝ) ≤ w * ((1 - stdNormalCDF w) * steinEg w) - 1 := by linarith
-  have hYhi : w * ((1 - stdNormalCDF w) * steinEg w) - 1 ≤ 0 := by linarith
-  have hPnn : 0 ≤ stdNormalCDF z := stdNormalCDF_nonneg z
-  have h1 := mul_le_mul_of_nonneg_left hYlo hPnn
-  have h2 : (-1 : ℝ) ≤ stdNormalCDF z * (-1) := by
-    have h3 : (-1 : ℝ) ≤ -stdNormalCDF z := neg_le_neg (stdNormalCDF_le_one z)
-    linarith [h3]
-  have hlo : (-1 : ℝ)
-      ≤ stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1) := by
-    linarith [h1, h2]
-  have hhi : stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1) ≤ 1 := by
-    have h3 := mul_le_mul_of_nonneg_left hYhi hPnn
-    have h4 : stdNormalCDF z * 0 = 0 := mul_zero _
-    linarith [h3, h4]
-  rw [abs_le]
-  exact ⟨hlo, hhi⟩
-
-private lemma abs_steinDeriv_caseD {z w : ℝ} (hlt : z < w) (hw0 : w ≤ 0) :
-    |steinSolutionDeriv z w| ≤ 1 := by
-  rcases eq_or_lt_of_le hw0 with rfl | hneg
-  · rw [steinDeriv_eq_right hlt]
-    have e0 : stdNormalCDF z
-          * ((0 : ℝ) * ((1 - stdNormalCDF 0) * steinEg 0) - 1)
-        = -stdNormalCDF z := by
-      ring
-    rw [e0, abs_neg]
-    exact abs_stdNormalCDF_le_one z
-  · rw [steinDeriv_eq_right hlt]
-    have hR0 : w * ((1 - stdNormalCDF w) * steinEg w) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg hw0
-        (mul_nonneg (by linarith [stdNormalCDF_le_one w]) (steinEg_nonneg w))
-    have hhi : stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1)
-        ≤ 1 := by
-      have h3 : stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1)
-          ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (stdNormalCDF_nonneg z) (by linarith)
-      linarith [h3]
-    have hlo : (-1 : ℝ)
-        ≤ stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1) := by
-      have hzw : stdNormalCDF z ≤ stdNormalCDF w :=
-        stdNormalCDF_mono (le_of_lt hlt)
-      have hSnn : (0 : ℝ)
-          ≤ 1 + (-w) * ((1 - stdNormalCDF w) * steinEg w) :=
-        add_nonneg (by norm_num)
-          (mul_nonneg (by linarith)
-            (mul_nonneg (by linarith [stdNormalCDF_le_one w]) (steinEg_nonneg w)))
-      have e : stdNormalCDF z * (w * ((1 - stdNormalCDF w) * steinEg w) - 1)
-          = -(stdNormalCDF z
-            * (1 + (-w) * ((1 - stdNormalCDF w) * steinEg w))) := by
-        ring
-      have hge : -(stdNormalCDF w
-            * (1 + (-w) * ((1 - stdNormalCDF w) * steinEg w)))
-          ≤ -(stdNormalCDF z
-            * (1 + (-w) * ((1 - stdNormalCDF w) * steinEg w))) :=
-        neg_le_neg (mul_le_mul_of_nonneg_right hzw hSnn)
-      have e2 : -(stdNormalCDF w
-            * (1 + (-w) * ((1 - stdNormalCDF w) * steinEg w)))
-          = -stdNormalCDF w
-            - (1 - stdNormalCDF w) * ((-w) * (stdNormalCDF w * steinEg w)) := by
-        ring
-      have hR1 : (-w) * (stdNormalCDF w * steinEg w) ≤ 1 :=
-        neg_w_Rminus_le_one (le_of_lt hneg)
-      have hfin : (-1 : ℝ) ≤ -stdNormalCDF w
-          - (1 - stdNormalCDF w) * ((-w) * (stdNormalCDF w * steinEg w)) := by
-        have hT : (1 - stdNormalCDF w) * ((-w) * (stdNormalCDF w * steinEg w))
-            ≤ (1 - stdNormalCDF w) * 1 :=
-          mul_le_mul_of_nonneg_left hR1 (by linarith [stdNormalCDF_le_one w])
-        linarith [hT]
-      linarith [e, hge, e2, hfin]
-    rw [abs_le]
-    exact ⟨hlo, hhi⟩
-
 private lemma abs_steinSolutionDeriv_le_one (z w : ℝ) :
     |steinSolutionDeriv z w| ≤ 1 := by
-  rcases le_total w z with hle | hle
-  · rcases le_total w 0 with hw0 | hw0
-    · exact abs_steinDeriv_caseA hle hw0
-    · exact abs_steinDeriv_caseB hle hw0
-  · rcases eq_or_lt_of_le hle with heq | hlt
-    · have hle' : w ≤ z := le_of_eq heq.symm
-      rcases le_total w 0 with hw0 | hw0
-      · exact abs_steinDeriv_caseA hle' hw0
-      · exact abs_steinDeriv_caseB hle' hw0
-    · rcases le_total w 0 with hw0 | hw0
-      · exact abs_steinDeriv_caseD hlt hw0
-      · exact abs_steinDeriv_caseC hlt hw0
+  have hleft {a x : ℝ} (h : x ≤ a) : |steinSolutionDeriv a x| ≤ 1 :=
+    (le_total x 0).elim (abs_steinDeriv_caseA h) (abs_steinDeriv_caseB h)
+  rcases le_or_gt w z with hle | hlt
+  · exact hleft hle
+  have hneg : -w ≤ -z := neg_le_neg hlt.le
+  have hreflect : steinSolutionDeriv z w = -steinSolutionDeriv (-z) (-w) := by
+    rw [steinDeriv_eq_right hlt, steinDeriv_eq_left hneg, stdNormalCDF_neg, stdNormalCDF_neg]
+    simp only [steinEg, neg_sq]
+    ring
+  rw [hreflect, abs_neg]
+  exact hleft hneg
 
 private lemma abs_steinSolution_sub_le_of_mem {z y y' : ℝ} (hyy : y < y')
     (hz : z ∉ Set.Ioo y y') :
@@ -1225,6 +1088,13 @@ private lemma integral_sq_mul_integral_abs_le {Ω : Type*}
       rwa [pow_two] at hC
     exact (mul_le_mul_iff_left₀ hpos).mp hC2
 
+private lemma variance_finsetSum_of_iIndepFun {Ω ι : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {Y : ι → Ω → ℝ} (hindep : iIndepFun Y P)
+    {t : Finset ι} (hmem : ∀ j ∈ t, MemLp (Y j) 2 P) :
+    Var[fun ω => ∑ j ∈ t, Y j ω; P] = ∑ j ∈ t, Var[Y j; P] := by
+  rw [← Finset.sum_fn t Y]
+  exact IndepFun.variance_sum hmem (fun _ _ _ _ hij => hindep.indepFun hij)
+
 /-- N7: second moment of an independent centered sum. -/
 private lemma integral_sq_finsetSum_of_iIndepFun {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -1233,50 +1103,13 @@ private lemma integral_sq_finsetSum_of_iIndepFun {Ω : Type*}
     (hmean : ∀ j ∈ t, P[ξ j] = 0) :
     P[fun ω => (∑ j ∈ t, ξ j ω) ^ 2]
       = ∑ j ∈ t, P[fun ω => (ξ j ω) ^ 2] := by
-  have hpair : Set.Pairwise (↑t : Set ℕ)
-      fun i j => (ξ i) ⟂ᵢ[P] (ξ j) := by
-    intro i _ j _ hij
-    exact hindep.indepFun hij
-  have hvar := IndepFun.variance_sum hmem hpair
-  have hsum_mem : MemLp (∑ i ∈ t, ξ i) 2 P := memLp_finsetSum' t hmem
-  have hint_each : ∀ j ∈ t, Integrable (ξ j) P := fun j hj => by
-    have h1 : MemLp (ξ j) 1 P := (hmem j hj).mono_exponent (by norm_num)
-    exact memLp_one_iff_integrable.mp h1
-  have hmean_sum : P[∑ i ∈ t, ξ i] = 0 := by
-    have e : (∑ i ∈ t, ξ i) = (fun ω => ∑ i ∈ t, ξ i ω) := by
-      funext ω
-      exact Finset.sum_apply _ _ _
-    rw [e, integral_finsetSum t (fun j hj => hint_each j hj)]
-    trans ∑ _j ∈ t, (0 : ℝ)
-    · exact Finset.sum_congr rfl (fun j hj => hmean j hj)
-    · simp
-  have hsub := variance_eq_sub hsum_mem
-  have hsum_sq : P[(∑ i ∈ t, ξ i) ^ 2]
-      = P[fun ω => (∑ j ∈ t, ξ j ω) ^ 2] := by
-    have e2 : ((∑ i ∈ t, ξ i) ^ 2)
-        = (fun ω => (∑ j ∈ t, ξ j ω) ^ 2) := by
-      funext ω
-      simp only [Pi.pow_apply]
-      congr 1
-      exact Finset.sum_apply _ _ _
-    rw [e2]
-  rw [hmean_sum] at hsub
-  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-    sub_zero] at hsub
-  rw [hsum_sq] at hsub
-  have heach : ∀ j ∈ t, Var[ξ j; P] = P[fun ω => (ξ j ω) ^ 2] := by
-    intro j hj
-    have h := variance_eq_sub (hmem j hj)
-    rw [hmean j hj] at h
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      sub_zero] at h
-    have e3 : ((ξ j) ^ 2) = (fun ω => (ξ j ω) ^ 2) := by
-      funext ω
-      simp only [Pi.pow_apply]
-    rw [e3] at h
-    exact h
-  rw [← hsub, hvar]
-  exact Finset.sum_congr rfl heach
+  have hmean_sum : P[fun ω => ∑ j ∈ t, ξ j ω] = 0 := by
+    rw [integral_finsetSum t fun j hj => (hmem j hj).integrable one_le_two]
+    exact Finset.sum_eq_zero hmean
+  rw [← variance_of_integral_eq_zero (memLp_finsetSum t hmem).aemeasurable hmean_sum,
+    variance_finsetSum_of_iIndepFun hindep hmem]
+  exact Finset.sum_congr rfl fun j hj =>
+    variance_of_integral_eq_zero (hmem j hj).aemeasurable (hmean j hj)
 
 private lemma integral_abs_finsetSum_le_one {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ξ : ℕ → Ω → ℝ}
@@ -1832,91 +1665,12 @@ private lemma integral_abs_sum_sub_le_sqrt {Ω : Type*}
     {t : Finset ι} (hmem : ∀ j ∈ t, MemLp (Y j) 2 P) :
     P[fun ω => |(∑ j ∈ t, Y j ω) - P[fun ω => ∑ j ∈ t, Y j ω]|]
       ≤ Real.sqrt (∑ j ∈ t, P[fun ω => (Y j ω) ^ 2]) := by
-  have hpair : Set.Pairwise (↑t : Set ι)
-      fun i j => (Y i) ⟂ᵢ[P] (Y j) := by
-    intro i _ j _ hij
-    exact hindep.indepFun hij
-  have hvar := IndepFun.variance_sum hmem hpair
-  have hHfun : MemLp (∑ j ∈ t, Y j) 2 P := memLp_finsetSum' t hmem
-  have hHpt : MemLp (fun ω => ∑ j ∈ t, Y j ω) 2 P :=
-    memLp_finsetSum t hmem
-  have hfun_eq : (∑ j ∈ t, Y j) = fun ω => ∑ j ∈ t, Y j ω := by
-    funext ω
-    exact Finset.sum_apply _ _ _
-  have hHint : Integrable (fun ω => ∑ j ∈ t, Y j ω) P := by
-    have h1 : MemLp (fun ω => ∑ j ∈ t, Y j ω) 1 P :=
-      hHpt.mono_exponent (by norm_num)
-    exact memLp_one_iff_integrable.mp h1
-  have hHsq : Integrable (fun ω => (∑ j ∈ t, Y j ω) ^ 2) P :=
-    hHpt.integrable_sq
-  have hexpand : P[fun ω => ((∑ j ∈ t, Y j ω)
-        - P[fun ω => ∑ j ∈ t, Y j ω]) ^ 2]
-      = P[fun ω => (∑ j ∈ t, Y j ω) ^ 2]
-        - P[fun ω => ∑ j ∈ t, Y j ω] ^ 2 := by
-    have e : (fun ω => ((∑ j ∈ t, Y j ω)
-          - P[fun ω => ∑ j ∈ t, Y j ω]) ^ 2)
-        = (fun ω => (∑ j ∈ t, Y j ω) ^ 2
-          - 2 * P[fun ω => ∑ j ∈ t, Y j ω] * (∑ j ∈ t, Y j ω)
-          + P[fun ω => ∑ j ∈ t, Y j ω] ^ 2) := by
-      funext ω
-      ring
-    have h2cH : Integrable (fun ω => 2
-        * P[fun ω => ∑ j ∈ t, Y j ω] * (∑ j ∈ t, Y j ω)) P :=
-      hHint.const_mul (2 * P[fun ω => ∑ j ∈ t, Y j ω])
-    have hc2 : Integrable
-        (fun _ : Ω => P[fun ω => ∑ j ∈ t, Y j ω] ^ 2) P :=
-      integrable_const _
-    have hsub' : Integrable (fun ω => (∑ j ∈ t, Y j ω) ^ 2
-        - 2 * P[fun ω => ∑ j ∈ t, Y j ω]
-          * (∑ j ∈ t, Y j ω)) P :=
-      hHsq.sub h2cH
-    rw [e, integral_add hsub' hc2, integral_sub hHsq h2cH,
-      integral_const_mul, integral_const, probReal_univ, one_smul]
-    ring
-  have h1 : P[fun ω => (∑ j ∈ t, Y j ω) ^ 2]
-      = P[(∑ j ∈ t, Y j) ^ 2] := by
-    congr 1
-    funext ω
-    change (∑ j ∈ t, Y j ω) ^ 2 = ((∑ j ∈ t, Y j) ^ 2) ω
-    rw [Pi.pow_apply, Finset.sum_apply]
-  have h2 : P[fun ω => ∑ j ∈ t, Y j ω] = P[∑ j ∈ t, Y j] := by
-    congr 1
-    exact hfun_eq.symm
-  have hsub := variance_eq_sub hHfun
-  have hvar_eq : P[fun ω => ((∑ j ∈ t, Y j ω)
-        - P[fun ω => ∑ j ∈ t, Y j ω]) ^ 2]
-      = Var[∑ j ∈ t, Y j; P] := by
-    rw [hexpand, hsub, h1, h2]
-  have hsq_pt : ∀ j ∈ t, P[(Y j) ^ 2]
-      = P[fun ω => (Y j ω) ^ 2] := by
-    intro j _
-    congr 1
-  have hvar_bound : Var[∑ j ∈ t, Y j; P]
-      ≤ ∑ j ∈ t, P[fun ω => (Y j ω) ^ 2] := by
-    rw [hvar]
-    apply Finset.sum_le_sum
-    intro j hj
-    have h := variance_eq_sub (hmem j hj)
-    have hnn : (0:ℝ) ≤ P[Y j] ^ 2 := sq_nonneg _
-    rw [h, hsq_pt j hj]
-    linarith [hnn]
-  have hmem_sub : MemLp (fun ω => (∑ j ∈ t, Y j ω)
-      - P[fun ω => ∑ j ∈ t, Y j ω]) 2 P :=
-    hHpt.sub (memLp_const _)
-  have hcs := sq_integral_abs_le_integral_sq hmem_sub
-  have hnn1 : (0:ℝ) ≤ P[fun ω => |(∑ j ∈ t, Y j ω)
-      - P[fun ω => ∑ j ∈ t, Y j ω]|] :=
-    integral_nonneg (fun ω => abs_nonneg _)
-  have hnn2 : (0:ℝ) ≤ ∑ j ∈ t, P[fun ω => (Y j ω) ^ 2] :=
-    Finset.sum_nonneg (fun j _ =>
-      integral_nonneg (fun ω => sq_nonneg _))
-  rw [Real.le_sqrt hnn1 hnn2]
-  calc (P[fun ω => |(∑ j ∈ t, Y j ω)
-      - P[fun ω => ∑ j ∈ t, Y j ω]|]) ^ 2
-      ≤ P[fun ω => ((∑ j ∈ t, Y j ω)
-        - P[fun ω => ∑ j ∈ t, Y j ω]) ^ 2] := hcs
-    _ = Var[∑ j ∈ t, Y j; P] := hvar_eq
-    _ ≤ ∑ j ∈ t, P[fun ω => (Y j ω) ^ 2] := hvar_bound
+  have hsum := memLp_finsetSum t hmem
+  refine (integral_abs_le_sqrt_integral_sq (hsum.sub (memLp_const _))).trans
+    (Real.sqrt_le_sqrt ?_)
+  simp only [Pi.sub_apply]
+  rw [← variance_eq_integral hsum.aemeasurable, variance_finsetSum_of_iIndepFun hindep hmem]
+  exact Finset.sum_le_sum fun j hj => variance_le_expectation_sq (hmem j hj).aestronglyMeasurable
 
 /-- N10b(ii): `H` concentrates around its mean. -/
 private lemma integral_abs_concH_sub_le {Ω : Type*}
