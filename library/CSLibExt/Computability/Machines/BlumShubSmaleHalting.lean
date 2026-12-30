@@ -57,8 +57,7 @@ BSS-decidable if some BSS machine halts on every input $\vec x$ with the output 
 $\vec x \in S$ and with the output $(0)$ when $\vec x \notin S$. Reading the report of the machine
 as these two outputs is introduced here.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def IsDecidable (S : Set (List ℝ)) : Prop :=
   ∃ (k c : ℕ) (m : Machine k c), ∀ x, (x ∈ S → m.Computes x [1]) ∧ (x ∉ S → m.Computes x [0])
@@ -67,8 +66,7 @@ def IsDecidable (S : Set (List ℝ)) : Prop :=
 halts exactly on the inputs in $S$: it returns an output on every input in $S$, and on every other
 input it runs forever or gets stuck.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def IsSemidecidable (S : Set (List ℝ)) : Prop :=
   ∃ (k c : ℕ) (m : Machine k c), m.haltingDomain = S
@@ -76,8 +74,7 @@ def IsSemidecidable (S : Set (List ℝ)) : Prop :=
 /-- **BSS-computable total functions.** A function $f$ from real vectors to real vectors is
 BSS-computable if some BSS machine halts on every input $\vec x$ with the output $f(\vec x)$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def IsComputable (f : List ℝ → List ℝ) : Prop :=
   ∃ (k c : ℕ) (m : Machine k c), ∀ x, m.Computes x (f x)
@@ -86,8 +83,7 @@ def IsComputable (f : List ℝ → List ℝ) : Prop :=
 of real vectors, written $S \preceq T$, if $S = f^{-1}(T)$ for some function $f$ from real vectors
 to real vectors computed by a BSS machine that halts on every input with the output $f(\vec x)$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def ManyOneReducible (S T : Set (List ℝ)) : Prop :=
   ∃ f, IsComputable f ∧ S = f ⁻¹' T
@@ -134,8 +130,7 @@ oracle query: given an index register holding a length $n$ and two instruction n
 query asks whether the vector of the first $n$ real registers lies in the oracle set, and
 continues at the first instruction number if it does and at the second otherwise.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 inductive OracleInstruction (k c : ℕ) where
   /-- An instruction of a BSS machine. -/
@@ -148,8 +143,7 @@ machine is a finite program of instructions of an oracle BSS machine, each an in
 BSS machine or an oracle query, together with its $c$ real constants. It runs as a BSS machine,
 and an oracle query asks whether a vector lies in a fixed oracle set.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 structure OracleMachine (k c : ℕ) where
   /-- The program. -/
@@ -173,8 +167,7 @@ the vector of its first $n$ real registers lies in $O$, and at the second otherw
 registers unchanged; if $n < 0$, it gets stuck. At any other instruction, and when the program
 counter is outside the program, it takes the step of a BSS machine.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 noncomputable def step (O : Set (List ℝ)) (m : OracleMachine k c) (s : Configuration k) :
     Result k := by
@@ -191,8 +184,7 @@ started in a configuration and given a fuel $n$ executes at most $n$ steps, each
 oracle machine for the oracle set $O$, stopping at the first halt or the first step that gets
 stuck; with fuel $0$ it is still running in the configuration it started in.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 noncomputable def runFrom (O : Set (List ℝ)) (m : OracleMachine k c) (s : Configuration k)
     (fuel : ℕ) : Result k :=
@@ -209,8 +201,7 @@ machine computes the output $\vec y$ on the input $\vec x$ if, started with $\ve
 tape and the length of $\vec x$ in index register zero, it halts with the output $\vec y$ after
 finitely many steps of the oracle machine for the oracle set $O$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def Computes (O : Set (List ℝ)) (m : OracleMachine k c) (input output : List ℝ) : Prop :=
   ∃ fuel, m.runFrom O (Configuration.init input) fuel = .halted output
@@ -219,8 +210,7 @@ def Computes (O : Set (List ℝ)) (m : OracleMachine k c) (input output : List �
 domain of an oracle BSS machine is the set of inputs on which it returns an output, running with
 the oracle set $O$; an input on which it gets stuck or runs forever is not in it.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def haltingDomain (O : Set (List ℝ)) (m : OracleMachine k c) : Set (List ℝ) :=
   {input | ∃ output, m.Computes O input output}
@@ -342,8 +332,7 @@ end OracleMachine
 vectors is semidecidable by a BSS machine with oracle $O$ if some oracle BSS machine, whose oracle
 queries ask whether a vector lies in $O$, halts exactly on the inputs in $S$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.4 (BSS
 machines and Definition 1.2))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def IsSemidecidableWith (O S : Set (List ℝ)) : Prop :=
   ∃ (k c : ℕ) (m : OracleMachine k c), m.haltingDomain O = S
@@ -435,8 +424,7 @@ real constants and $k + 1$ index registers, is encoded by a natural number, its 
 from $k$ and the numbers of its instructions; distinct machines have distinct codes. The
 numbering is introduced here.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
 halting problem of constant-free machines))][gartnerZieglerRealAnalyticV3] (not read; unverified).
 -/
 def programCode (m : OracleMachine k 0) : ℕ :=
@@ -467,8 +455,7 @@ constants and $k + 1$ index registers, is encoded by a natural number, its code:
 oracle machine with the same instructions and no oracle query. Distinct machines have distinct
 codes. The numbering is introduced here.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
 halting problem of constant-free machines))][gartnerZieglerRealAnalyticV3] (not read; unverified).
 -/
 def programCode (m : Machine k 0) : ℕ :=
@@ -513,8 +500,7 @@ BSS machine $\mathcal{M}$, a natural number, followed by the entries of an input
 $\mathcal{M}$ halts. A constant-free machine has no real constants; real constants can be passed as
 part of the input.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Example 1.5(a) (the
 halting problem of constant-free machines))][gartnerZieglerRealAnalyticV3] (not read; unverified).
 -/
 def haltingProblem : Set (List ℝ) :=
@@ -527,8 +513,7 @@ problem $\mathbb{H}^O$ relative to $O$ is the set of real vectors $(\langle \mat
 $\mathcal{M}$, a natural number, followed by the entries of an input $\vec x$ on which
 $\mathcal{M}$ halts when its oracle queries ask whether a vector lies in $O$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.5 (the
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.5 (the
 arithmetical hierarchy for BSS machines, Fact 1.3, with the iterated halting
 problem))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def haltingProblemWith (O : Set (List ℝ)) : Set (List ℝ) :=
@@ -541,8 +526,7 @@ of constant-free oracle BSS machines whose oracle queries ask about $\mathbb{H}$
 $\mathbb{H}^{\mathbb{H}^{\mathbb{H}}}$ with the oracle $\mathbb{H}^{\mathbb{H}}$, and so on: the
 iterate number $n + 1$ is the halting problem relative to the iterate number $n$.
 
-Source: as defined on the repository page [Blum-Shub-Smale machines and their halting problems](https://github.com/facebookresearch/atlas-lean/blob/696b1189bef69016b9ea711fa068979f635f58c8/graph/roadmap/TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md),
-which credits [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.5 (the
+Source: [T. Gärtner and M. Ziegler, *Real analytic machines and degrees* (Section 1.5 (the
 arithmetical hierarchy for BSS machines, Fact 1.3, with the iterated halting
 problem))][gartnerZieglerRealAnalyticV3] (not read; unverified). -/
 def iteratedHaltingProblem : ℕ → Set (List ℝ)
