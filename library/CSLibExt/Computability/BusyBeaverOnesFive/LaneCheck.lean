@@ -47,7 +47,7 @@ section Kernel
 
 /-- Check a certificate for the table with code `T`. -/
 noncomputable def LaneCert.check (T : ℕ) (c : LaneCert) : Bool :=
-  LaneCert.rec (motive := fun _ => Bool) (blockCheck T 11 1000000 1000000)
+  LaneCert.rec (motive := fun _ => Bool) (blockCheck T 11 1000000 47176866 1000000)
     (fun m N a j n => withTable T fun t t' =>
       cycleCheck (Bool.rec (motive := fun _ => Ten Ins) t t' m) N a j n) c
 
@@ -123,7 +123,7 @@ theorem tabFits_laneCode {t : Tab ℕ} {i : ℕ} {M : Machine 5} (hM : TabFits (
 theorem LaneCert.good {T : ℕ} {c : LaneCert} (h : c.check T = true) {M : Machine 5}
     (hM : TabFits (codeTab T) M) : Good M := by
   cases c with
-  | halt => exact good_of_blockCheck h hM
+  | halt => exact .inl (goodAt_of_blockCheck h hM)
   | cycle m N a j n =>
     unfold check at h
     dsimp only at h

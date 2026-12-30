@@ -34,6 +34,8 @@ set_option Elab.async false
 
 namespace Cslib.BusyBeaverWanted.busyBeaverOnes_five_wanted
 
+open Cslib.BusyBeaver
+
 theorem known_of_halt {T : ℕ} (h : LaneCert.halt.check T = true) : Known T :=
   fun _ hM => LaneCert.good h hM
 
@@ -103,8 +105,22 @@ theorem known.«1RB1RA_1LC1LB_1RA0LD_0RB1LE_---0RB» : Known 361038394707651584 
 theorem known.«1RB0LD_1LC1RD_1LA1LC_---1RE_1RA0RB» : Known 368978962792590336 :=
   known_of_halt (by decide +kernel)
 
-theorem known.«1RB1LC_1RC1RB_1RD0LE_1LA1LD_---0LA» : Known 144719527940631552 :=
-  known_of_halt (by decide +kernel)
+-- The champion needs the last four steps, which `LaneCert.halt` leaves out.
+theorem known.«1RB1LC_1RC1RB_1RD0LE_1LA1LD_---0LA» : Known 144719527940631552 := by
+  intro M hM
+  have hgood : GoodAt 47176870 M (initial 5) := goodAt_of_blockCheck
+    (T := 144719527940631552) (B := 11) (f := 1000000) (k := 1000000) (by decide +kernel) hM
+  by_cases hnext : (M 4 0).2.2 = none
+  · have hfit := table_fits hM
+    refine .inr ⟨fun q => ?_, hgood⟩
+    fin_cases q
+    · exact .inl (congrArg Prod.fst (hfit 0 false true true 1 (by decide +kernel)))
+    · exact .inl (congrArg Prod.fst (hfit 1 false true true 2 (by decide +kernel)))
+    · exact .inl (congrArg Prod.fst (hfit 2 false true true 3 (by decide +kernel)))
+    · exact .inl (congrArg Prod.fst (hfit 3 false true false 0 (by decide +kernel)))
+    · exact .inr hnext
+  · exact .inl (goodAt_of_not_halts (state_ne_none_of_gap (q := 4) (a := false)
+      (by decide +kernel) hM (by decide +kernel) hnext (Option.some_ne_none _)))
 
 /-! ### Machines whose blocks of equal words grow
 

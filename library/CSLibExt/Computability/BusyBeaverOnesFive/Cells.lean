@@ -215,11 +215,15 @@ theorem flip_program {t t' : Ten Ins} (h : t' = t.map Ins.flip) (q : Fin 5) (a :
     t'.program q a = (t.program q a).map fun x => (x.1, !x.2.1, x.2.2) := by
   rw [Ten.program, Ten.program, h, Ten.at_map, act_flip]
 
+theorem Program.After.congr {P : Program} {l l' r r' : List Bool} (q : Fin 5)
+    (hl : ∀ n, l.getD n false = l'.getD n false) (hr : ∀ n, r.getD n false = r'.getD n false) :
+    P.After 0 ⟨l, q, r⟩ ⟨l', q, r'⟩ := fun _ _ _ hC =>
+  ⟨hC.state, fun n => (hC.left n).trans (congrArg sym (hl n)),
+    fun n => (hC.right n).trans (congrArg sym (hr n))⟩
+
 theorem Program.Reach.congr {P : Program} {l l' r r' : List Bool} (q : Fin 5)
     (hl : ∀ n, l.getD n false = l'.getD n false) (hr : ∀ n, r.getD n false = r'.getD n false) :
-    P.Reach ⟨l, q, r⟩ ⟨l', q, r'⟩ := fun _ _ _ hC =>
-  ⟨0, hC.state, fun n => (hC.left n).trans (congrArg sym (hl n)),
-    fun n => (hC.right n).trans (congrArg sym (hr n))⟩
+    P.Reach ⟨l, q, r⟩ ⟨l', q, r'⟩ := (After.congr q hl hr).reach
 
 namespace Program
 
@@ -281,9 +285,9 @@ theorem Describes.flip_iterate {d : Conf} {M : Machine 5} {C : Config 5} {n : �
 
 variable {P P' : Program}
 
-theorem Reach.flip (hP' : ∀ q a w d q', P' q a = some (w, d, q') → P q a = some (w, !d, q'))
-    {c d : Conf} (h : P'.Reach c d) : P.Reach c.flip d.flip := fun _ hM _ hC =>
-  (h _ (hM.mirror hP') _ hC.of_flip).imp fun _ => Describes.flip_iterate
+theorem After.flip (hP' : ∀ q a w d q', P' q a = some (w, d, q') → P q a = some (w, !d, q'))
+    {n : ℕ} {c d : Conf} (h : P'.After n c d) : P.After n c.flip d.flip := fun _ hM _ hC =>
+  (h _ (hM.mirror hP') _ hC.of_flip).flip_iterate
 
 theorem Reach₁.flip (hP' : ∀ q a w d q', P' q a = some (w, d, q') → P q a = some (w, !d, q'))
     {c d : Conf} (h : P'.Reach₁ c d) : P.Reach₁ c.flip d.flip := fun _ hM _ hC =>
@@ -340,51 +344,51 @@ theorem defined_of_gaps {T : ℕ} (h : gaps T = 1) {q : Fin 5} {a : Bool}
   simp only [ite_eq_left hq, ite_eq_left (Nat.lt_of_not_le hlt)] at this
   omega
 
+/-- If the only undefined instruction does not halt, then the machine never halts. -/
+theorem state_ne_none_of_gap {T : ℕ} (hT : gaps T = 1) {M : Machine 5}
+    (hM : TabFits (codeTab T) M) {q : Fin 5} {a : Bool} (hq : digits T (q.val + 1) a.toNat < 4)
+    (hnext : (M q (sym a)).2.2 ≠ none) {C : Config 5} (hC : C.state ≠ none) (t : ℕ) :
+    ((step M)^[t] C).state ≠ none := by
+  have hdef : ∀ q' a', (M q' (sym a')).2.2 ≠ none := by
+    intro q' a'
+    by_cases hne : (q', a') = (q, a)
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hne
+      exact hnext
+    · obtain ⟨q₂, _, h⟩ := (fits_digits hM q' a').resolve_left
+        (Nat.not_lt.mpr (defined_of_gaps hT hq hne))
+      rw [h]
+      simp
+  induction t with
+  | zero => exact hC
+  | succ t ih =>
+    obtain ⟨q', hq'⟩ := Option.ne_none_iff_exists'.mp ih
+    rw [Function.iterate_succ_apply', step_of_state_some M hq']
+    obtain ⟨a', ha'⟩ : ∃ a', ((step M)^[t] C).tape ((step M)^[t] C).head = sym a' := by
+      generalize ((step M)^[t] C).tape ((step M)^[t] C).head = x
+      fin_cases x
+      · exact ⟨false, rfl⟩
+      · exact ⟨true, rfl⟩
+    rw [ha']
+    exact hdef q' a'
+
 /-- When the only undefined instruction is about to be used, the machine halts at once or never. -/
 theorem goodAt_of_gap {T : ℕ} (hT : gaps T = 1) {M : Machine 5} (hM : TabFits (codeTab T) M)
     {q : Fin 5} {a : Bool} (hq : digits T (q.val + 1) a.toNat < 4) {C : Config 5}
     (hstate : C.state = some q) (hscan : C.tape C.head = sym a) (hfew : Few (step M C).tape) :
-    GoodAt M C := by
-  cases hnext : (M q (sym a)).2.2 with
-  | none =>
-    have hstep : (step M C).state = none := by
+    GoodAt 1 M C := by
+  have hC : C.state ≠ none := by simp [hstate]
+  by_cases hnext : (M q (sym a)).2.2 = none
+  · have hstep : (step M C).state = none := by
       rw [step_of_state_some M hstate, hscan]
       exact hnext
-    refine goodAt_of_step (by rw [hstate]; simp) fun t _ => ?_
+    refine goodAt_of_step (n := 0) hC fun t _ => ?_
     rw [iterate_of_state_none hstep]
-    exact hfew
-  | some q₁ =>
-    have hdef : ∀ q' a', (M q' (sym a')).2.2 ≠ none := by
-      intro q' a'
-      by_cases hne : (q', a') = (q, a)
-      · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hne
-        rw [hnext]
-        simp
-      · obtain ⟨q₂, _, h⟩ := (fits_digits hM q' a').resolve_left
-          (Nat.not_lt.mpr (defined_of_gaps hT hq hne))
-        rw [h]
-        simp
-    refine goodAt_of_not_halts fun t => ?_
-    have key : ∀ t, ∃ q', ((step M)^[t] C).state = some q' := by
-      intro t
-      induction t with
-      | zero => exact ⟨q, hstate⟩
-      | succ t ih =>
-        obtain ⟨q', hq'⟩ := ih
-        rw [Function.iterate_succ_apply', step_of_state_some M hq']
-        obtain ⟨a', ha'⟩ : ∃ a', ((step M)^[t] C).tape ((step M)^[t] C).head = sym a' := by
-          generalize ((step M)^[t] C).tape ((step M)^[t] C).head = x
-          fin_cases x
-          · exact ⟨false, rfl⟩
-          · exact ⟨true, rfl⟩
-        rw [ha']
-        exact Option.ne_none_iff_exists'.mp (hdef q' a')
-    obtain ⟨q', hq'⟩ := key t
-    rw [hq']
-    simp
+    exact ⟨hfew, hstep⟩
+  · exact goodAt_of_not_halts (state_ne_none_of_gap hT hM hq hnext hC)
 
-theorem goodAt_of_iterate' {M : Machine 5} {C : Config 5} {n : ℕ} {q : Fin 5}
-    (hq : ((step M)^[n] C).state = some q) (h : GoodAt M ((step M)^[n] C)) : GoodAt M C := by
+theorem goodAt_of_iterate' {M : Machine 5} {C : Config 5} {m n : ℕ} {q : Fin 5}
+    (hq : ((step M)^[n] C).state = some q) (h : GoodAt m M ((step M)^[n] C)) :
+    GoodAt (m + n) M C := by
   refine goodAt_of_iterate n (fun k hk h0 => ?_) h
   have : (step M)^[n] C = (step M)^[k] C := by
     rw [show n = n - k + k by omega, Function.iterate_add_apply]

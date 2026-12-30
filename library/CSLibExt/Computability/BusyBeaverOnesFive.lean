@@ -64,11 +64,13 @@ A machine that does better can be chosen so that its first instruction is `1RB`,
 the states and mirror images. The search defines the other instructions when they are used and runs
 every machine for a fixed number of steps. Of the machines that have not halted by then, some halt
 later, after up to 47,176,870 steps, and their runs are checked to the end; all others have a
-certificate that they never halt.
+certificate that they never halt. So the search also bounds the number of steps, which
+`BusyBeaverStepsFive` uses.
 
 The proof is divided into the modules of the folder `BusyBeaverOnesFive`:
 
-* `Semantics` reduces the upper bound to machines whose first instruction is `1RB`.
+* `Semantics` reduces the upper bounds for the number of ones and the number of steps to machines
+  whose first instruction is `1RB`.
 * `Lanes`, `Batch`, `Loops`, `Packed`, `Search` and `Pipeline` define the search, which runs many
   machines at once. `Level4` divides it into the parts that the modules in `Parts` search.
 * `Labels` and `LaneCheck` define the certificates for the tables that are left. `FindTables` and
@@ -184,6 +186,14 @@ theorem all_parts : Part 0 7324 := by
       known.«1RB1RE_1LC1LB_0RD0LC_1RE---_0RA1RA» known.«1RB1LC_0RC0RB_1LD0LA_1LE---_1LA1RE»)
   exact h₃₂
 
+/-- A machine with five states that halts on the blank tape does so within 47,176,870 steps and
+leaves at most 4098 ones. -/
+theorem goodAt_initial (M : Machine 5) : GoodAt 47176870 M (initial 5) :=
+  goodAt_of_normalized (good_of_root_settled (root_settled hard4_good all_parts)) M
+
+public theorem Internal.haltTime_le_five (M : Machine 5) (h : Halts M) : haltTime M h ≤ 47176870 :=
+  haltTime_le_of_goodAt (goodAt_initial M) h
+
 end busyBeaverOnes_five_wanted
 
 /-- **Five-state Busy Beaver score value.** Rado's score function $\Sigma$ satisfies
@@ -197,7 +207,6 @@ public theorem busyBeaverOnes_five_wanted :
     busyBeaverOnes 5 = 4098 := by
   refine le_antisymm ?_ le_busyBeaverOnes_five
   rw [busyBeaverOnes]
-  exact Finset.sup_le fun M _ => scoreOf_le_of_good (good_of_normalized
-    (good_of_root_settled (root_settled hard4_good all_parts)) M)
+  exact Finset.sup_le fun M _ => scoreOf_le_of_goodAt (goodAt_initial M)
 
 end Cslib.BusyBeaverWanted

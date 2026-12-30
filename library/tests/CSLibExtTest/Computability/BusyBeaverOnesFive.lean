@@ -30,10 +30,10 @@ import all CSLibExt.Computability.BusyBeaverOnesFive.Split
 # Five-state Busy Beaver score tests
 
 Apply the score bound to an arbitrary halting tape and extract a halting machine that attains 4098.
-The run from word to word accepts a machine that halts, and rejects it when fewer ones are allowed
-or when a second instruction is undefined. The check for a cycle only accepts the right number of
-steps. The tactic for the parts of the search proves a small part, and fails when a machine that
-needs a proof of its own has none.
+The run from word to word accepts a machine that halts, and rejects it when fewer steps or fewer
+ones are allowed or when a second instruction is undefined. The check for a cycle only accepts the
+right number of steps. The tactic for the parts of the search proves a small part, and fails when a
+machine that needs a proof of its own has none.
 -/
 
 open Cslib.BusyBeaver Cslib.BusyBeaverWanted
@@ -56,19 +56,24 @@ open Cslib.BusyBeaverWanted.busyBeaverOnes_five_wanted
 -- The code of `1RB1LB_1LA0LC_---1LD_1RD0RA_1RA1RA`, which halts after 107 steps.
 private def halting : ℕ := 260315459957861376
 
-example : blockCheck halting 11 1000 1000 = true := by decide +kernel
+example : blockCheck halting 11 1000 1000 1000 = true := by decide +kernel
 
--- There are 12 ones when the machine reaches its only undefined instruction.
-private def runWithFewerOnesThan (z : ℕ) : Prop :=
-  withTable halting (fun t t' =>
-    blockRun 12 1 1000 z (fun _ _ _ _ _ => false) 1000 false t t' .a 0 [] []) = true
+-- The machine reaches its only undefined instruction after 106 steps, and there are 12 ones. The
+-- cells are read in words of `B + 1`; with short words the head crosses several of them at once.
+private def runWithFewerThan (B steps ones : ℕ) : Prop :=
+  withTable halting (fun t t' => blockRun (B + 1) 1 1000 steps ones (fun _ _ _ _ _ => false) 1000 0
+    false t t' .a 0 [] []) = true
 
-example : runWithFewerOnesThan 13 := by unfold runWithFewerOnesThan; decide +kernel
+example : runWithFewerThan 11 107 13 ∧ runWithFewerThan 2 107 13 := by
+  unfold runWithFewerThan; decide +kernel
 
-example : ¬ runWithFewerOnesThan 12 := by unfold runWithFewerOnesThan; decide +kernel
+example : ¬ runWithFewerThan 11 106 13 ∧ ¬ runWithFewerThan 2 106 13 := by
+  unfold runWithFewerThan; decide +kernel
+
+example : ¬ runWithFewerThan 11 107 12 := by unfold runWithFewerThan; decide +kernel
 
 -- The last instruction of the state `E` is removed: then two instructions are undefined.
-example : blockCheck (halting - 7 * 2 ^ 55) 11 1000 1000 = false := by decide +kernel
+example : blockCheck (halting - 7 * 2 ^ 55) 11 1000 1000 1000 = false := by decide +kernel
 
 -- With `1RB` and `1RA` on blank cells a machine moves right forever, in a cycle of two steps.
 private def moving : ℕ := 11 * 2 ^ 10 + 7 * 2 ^ 20

@@ -159,7 +159,29 @@ def Reach (c d : Conf) : Prop :=
 def Reach₁ (c d : Conf) : Prop :=
   ∀ M : Machine 5, P.Fits M → ∀ C, Describes c C → ∃ n, Describes d ((step M)^[n + 1] C)
 
+/-- From the configuration `c` the machine reaches `d` after `n` steps. -/
+def After (n : ℕ) (c d : Conf) : Prop :=
+  ∀ M : Machine 5, P.Fits M → ∀ C, Describes c C → Describes d ((step M)^[n] C)
+
 variable {P}
+
+theorem After.of {c d : Conf} (n : ℕ) (h : P.go n c = some d) : P.After n c d :=
+  fun _ hM _ hC => hC.go hM h
+
+theorem After.trans {m n : ℕ} {a b c : Conf} (h₁ : P.After m a b) (h₂ : P.After n b c) :
+    P.After (m + n) a c := by
+  intro M hM C hC
+  rw [Nat.add_comm, Function.iterate_add_apply]
+  exact h₂ M hM _ (h₁ M hM C hC)
+
+theorem After.cast {m n : ℕ} {a b : Conf} (h : P.After m a b) (hmn : m = n) : P.After n a b :=
+  hmn ▸ h
+
+theorem After.reach {n : ℕ} {a b : Conf} (h : P.After n a b) : P.Reach a b :=
+  fun M hM C hC => ⟨n, h M hM C hC⟩
+
+theorem After.reach₁ {n : ℕ} {a b : Conf} (h : P.After n a b) (hn : 0 < n) : P.Reach₁ a b :=
+  fun M hM C hC => ⟨n - 1, by rw [Nat.sub_add_cancel hn]; exact h M hM C hC⟩
 
 theorem Reach.of {c d : Conf} (n : ℕ) (h : P.go n c = some d) : P.Reach c d :=
   fun _ hM _ hC => ⟨n, hC.go hM h⟩
@@ -349,6 +371,30 @@ theorem Reach.left {q : Fin 5} {s u v : List Bool}
   | zero => exact .refl _
   | succ n ih =>
     rw [rep_succ, rep_succ, List.append_assoc, List.append_assoc]
+    refine (h _ r).trans ?_
+    rw [← rep_append]
+    exact ih _
+
+/-- The head moves over a block to the right; the cells `b` behind it are carried along. -/
+theorem After.right {s : ℕ} {q : Fin 5} {b u v : List Bool}
+    (h : ∀ l r, P.After s ⟨b ++ l, q, u ++ r⟩ ⟨b ++ (v ++ l), q, r⟩) (n : ℕ) (l r : List Bool) :
+    P.After (n * s) ⟨b ++ l, q, rep n u ++ r⟩ ⟨b ++ (rep n v ++ l), q, r⟩ := by
+  induction n generalizing l with
+  | zero => exact (After.of 0 rfl).cast (Nat.zero_mul s).symm
+  | succ n ih =>
+    rw [rep_succ, rep_succ, List.append_assoc, List.append_assoc, Nat.succ_mul, Nat.add_comm]
+    refine (h l _).trans ?_
+    rw [← rep_append]
+    exact ih _
+
+/-- The head moves over a block to the left; the cells `b` under and behind it are carried along. -/
+theorem After.left {s : ℕ} {q : Fin 5} {b u v : List Bool}
+    (h : ∀ l r, P.After s ⟨u ++ l, q, b ++ r⟩ ⟨l, q, b ++ (v ++ r)⟩) (n : ℕ) (l r : List Bool) :
+    P.After (n * s) ⟨rep n u ++ l, q, b ++ r⟩ ⟨l, q, b ++ (rep n v ++ r)⟩ := by
+  induction n generalizing r with
+  | zero => exact (After.of 0 rfl).cast (Nat.zero_mul s).symm
+  | succ n ih =>
+    rw [rep_succ, rep_succ, List.append_assoc, List.append_assoc, Nat.succ_mul, Nat.add_comm]
     refine (h _ r).trans ?_
     rw [← rep_append]
     exact ih _
