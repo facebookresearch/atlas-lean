@@ -67,17 +67,61 @@ open Finset MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics
 
 namespace Domains.Biology.Omics.MinimumHypergeometric
 
--- The label vectors `Λ` over a ranked list of `N` elements with exactly `B` ones.
+/-- **Label vectors with $B$ ones.** For natural numbers $N$ and $B$, the set
+$\Lambda = \{\lambda \in \{0,1\}^N : \sum_i \lambda_i = B\}$ of binary label vectors over a ranked
+list of $N$ elements with exactly $B$ ones (for example, promoters ranked by a binding signal,
+labelled $1$ when they contain a motif).
+
+In the definition below a label is a boolean, true read as $1$, and entry $i$ of a vector, counted
+from $0$, is the label of the element of rank $i + 1$. Allowing $B > N$, for which the set
+is empty, is introduced here; the page's setting $0 \le B \le N$ is the intended one.
+
+Source: as defined on the repository page `exact-p-value-of-the-minimum-hypergeometric-score.md`
+in the folder `minimum-hypergeometric-enrichment/` of
+`graph/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/`,
+which credits [E. Eden, D. Lipson, S. Yogev and Z. Yakhini, *Discovering motifs in ranked lists of
+DNA sequences*][eden2007discovering] (Materials and Methods: "The minimum hypergeometric score",
+"Calculating the p-value of the mHG score" (Equation 4, Figure 8)) (not read; unverified). -/
 def labelVectors (N B : ℕ) : Finset (Fin N → Bool) :=
   {v | ∑ i, (v i).toNat = B}
 
--- The number `b_n(v)` of ones among the first `n` entries of `v`.
+/-- **Ones among the top $n$ elements.** For a binary label vector $\lambda$ and a natural number
+$n$, $b_n(\lambda) = \sum_{i \le n} \lambda_i$ is the number of ones among the top $n$ elements of
+the ranked list.
+
+In the definition below the vector has any length $m$, its entries are counted from $0$, and the
+top $n$ elements are the entries with index below $n$. Allowing any length and any $n$ is
+introduced here (for $n \ge m$ all the ones are counted); the page's setting, a vector of
+$\Lambda$ over $N$ elements and $1 \le n \le N$, is the intended one.
+
+Source: as defined on the repository page `exact-p-value-of-the-minimum-hypergeometric-score.md`
+in the folder `minimum-hypergeometric-enrichment/` of
+`graph/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/`,
+which credits [E. Eden, D. Lipson, S. Yogev and Z. Yakhini, *Discovering motifs in ranked lists of
+DNA sequences*][eden2007discovering] (Materials and Methods: "The minimum hypergeometric score",
+"Calculating the p-value of the mHG score" (Equation 4, Figure 8)) (not read; unverified). -/
 def onesAmongTop {m : ℕ} (v : Fin m → Bool) (n : ℕ) : ℕ :=
   ∑ i : Fin m with i.val < n, (v i).toNat
 
--- The hypergeometric upper tail `HGT(b; N, B, n)`: the probability of at least `b` marked items in
--- `B` draws without replacement from `N` items of which `n` are marked, when `n ≤ N` and `B ≤ N`,
--- and `0` otherwise.
+/-- **Hypergeometric upper tail.** For natural numbers $N$, $B$, $n$ and $b$ with $n \le N$ and
+$B \le N$, the hypergeometric upper tail is
+
+$$\mathrm{HGT}(b; N, B, n) = \sum_{i = b}^{\min(n, B)}
+\frac{\binom{n}{i}\binom{N - n}{B - i}}{\binom{N}{B}},$$
+
+the probability of at least $b$ marked items in $B$ draws without replacement from $N$ items of
+which $n$ are marked.
+
+In the definition below it is the upper tail at $b$ of the hypergeometric law with $N$ items, $n$
+of them marked, and $B$ draws, which equals the displayed sum. Allowing $n > N$ or $B > N$, with
+value $0$, is introduced here; the page's setting $n \le N$ and $B \le N$ is the intended one.
+
+Source: as defined on the repository page `exact-p-value-of-the-minimum-hypergeometric-score.md`
+in the folder `minimum-hypergeometric-enrichment/` of
+`graph/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/`,
+which credits [E. Eden, D. Lipson, S. Yogev and Z. Yakhini, *Discovering motifs in ranked lists of
+DNA sequences*][eden2007discovering] (Materials and Methods: "The minimum hypergeometric score",
+"Calculating the p-value of the mHG score" (Equation 4, Figure 8)) (not read; unverified). -/
 noncomputable def hypergeometricUpperTail (N B n b : ℕ) : ℝ :=
   if h : n ≤ N ∧ B ≤ N then ExactTests.upperTail (hypergeometric N n B h.1 h.2).toMeasure b else 0
 
@@ -91,8 +135,21 @@ in `B` draws without replacement from `N` items of which `n` are marked, when `h
 noncomputable def mHGScore (N B : ℕ) (v : Fin N → Bool) : WithTop ℝ :=
   (Ico 1 N).inf fun n => (hypergeometricUpperTail N B n (onesAmongTop v n) : WithTop ℝ)
 
--- The rejecting points `R(p)`: the grid points `(n, b)` with `1 ≤ n < N` and
--- `HGT(b; N, B, n) ≤ p`.
+/-- **Rejecting points.** For natural numbers $N$ and $B$ and a real number $p$, a grid point
+$(n, b)$ with $1 \le n < N$ is *rejecting* if $\mathrm{HGT}(b; N, B, n) \le p$, where
+$\mathrm{HGT}(b; N, B, n) = \sum_{i = b}^{\min(n, B)} \binom{n}{i}\binom{N-n}{B-i} / \binom{N}{B}$
+is the hypergeometric upper tail, the probability of at least $b$ marked items in $B$ draws without
+replacement from $N$ items of which $n$ are marked, and $R = R(p)$ is the set of rejecting points.
+
+In the definition below the grid points are pairs of natural numbers. Allowing $B > N$, where the
+tail is read as $0$, is introduced here; the page's setting $B \le N$ is the intended one.
+
+Source: as defined on the repository page `exact-p-value-of-the-minimum-hypergeometric-score.md`
+in the folder `minimum-hypergeometric-enrichment/` of
+`graph/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/`,
+which credits [E. Eden, D. Lipson, S. Yogev and Z. Yakhini, *Discovering motifs in ranked lists of
+DNA sequences*][eden2007discovering] (Materials and Methods: "The minimum hypergeometric score",
+"Calculating the p-value of the mHG score" (Equation 4, Figure 8)) (not read; unverified). -/
 def rejectingSet (N B : ℕ) (p : ℝ) : Set (ℕ × ℕ) :=
   {x | 1 ≤ x.1 ∧ x.1 < N ∧ hypergeometricUpperTail N B x.1 x.2 ≤ p}
 
