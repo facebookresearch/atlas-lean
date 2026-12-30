@@ -13,6 +13,8 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.FramedCNF.Block
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.Host
 
@@ -52,85 +54,16 @@ open Cslib.CookLevin Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 
 /-! ### Exact recognition of bound `K = 3` in canonical bitstring encoding -/
 
+open Computability in
 private theorem decodeNat_eq_three_iff (l : List Bool) :
     Computability.decodeNat l = 3 ↔ l = [true, true] := by
-  constructor
-  · intro h
-    cases l with
-    | nil => simp [Computability.decodeNat, Computability.decodeNum] at h
-    | cons b₁ l₁ =>
-      cases b₁ with
-      | false =>
-        have h' : (Computability.decodePosNum l₁ : ℕ) +
-            (Computability.decodePosNum l₁ : ℕ) = 3 := by
-          simpa [Computability.decodeNat, Computability.decodeNum,
-            Computability.decodePosNum] using h
-        omega
-      | true =>
-        cases l₁ with
-        | nil =>
-          simp [Computability.decodeNat, Computability.decodeNum, Computability.decodePosNum] at h
-        | cons b₂ l₂ =>
-          cases b₂ with
-          | false =>
-            have h' : ((Computability.decodePosNum l₂ : ℕ) +
-                (Computability.decodePosNum l₂ : ℕ)) +
-                ((Computability.decodePosNum l₂ : ℕ) +
-                (Computability.decodePosNum l₂ : ℕ)) + 1 = 3 := by
-              simpa [Computability.decodeNat, Computability.decodeNum,
-                Computability.decodePosNum] using h
-            omega
-          | true =>
-            cases l₂ with
-            | nil => rfl
-            | cons b₃ l₃ =>
-              have hpos : 0 < (Computability.decodePosNum (b₃ :: l₃) : ℕ) :=
-                PosNum.cast_pos _
-              have h' : ((Computability.decodePosNum (b₃ :: l₃) : ℕ) +
-                  (Computability.decodePosNum (b₃ :: l₃) : ℕ) + 1) +
-                  ((Computability.decodePosNum (b₃ :: l₃) : ℕ) +
-                  (Computability.decodePosNum (b₃ :: l₃) : ℕ) + 1) + 1 = 3 := by
-                simpa [Computability.decodeNat, Computability.decodeNum,
-                  Computability.decodePosNum] using h
-              omega
-  · rintro rfl
-    rfl
-
-private theorem bitDecode_instance_eq (x : List Bool) :
-    bitDecode (α := PartitionIntoCliquesInstance) x =
-      match undelimit x with
-      | none => none
-      | some (b₁, r₁) =>
-        match undelimit r₁ with
-        | none => none
-        | some (b₂, r₂) =>
-          match bitDecode (α := List (ℕ × ℕ)) b₂ with
-          | some es => some (Computability.decodeNat b₁, es, Computability.decodeNat r₂)
-          | none => none := by
-  have hnat : ∀ l : List Bool, bitDecode (α := ℕ) l = some (Computability.decodeNat l) :=
-    fun _ => rfl
-  have hpair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (s : List Bool),
-      bitDecode (α := α × β) s =
-        match undelimit s with
-        | none => none
-        | some (p, r) =>
-          match bitDecode (α := α) p, bitDecode (α := β) r with
-          | some a, some b => some (a, b)
-          | _, _ => none := fun _ => rfl
-  rw [hpair]
-  cases undelimit x with
-  | none => rfl
-  | some pr₁ =>
-    rcases pr₁ with ⟨b₁, r₁⟩
-    dsimp only
-    rw [hnat, hpair]
-    cases undelimit r₁ with
-    | none => rfl
-    | some pr₂ =>
-      rcases pr₂ with ⟨b₂, r₂⟩
-      dsimp only
-      rw [hnat]
-      cases bitDecode (α := List (ℕ × ℕ)) b₂ <;> rfl
+  rw [← (LeftInverse.injective decode_encodeNat).eq_iff,
+    ← FramedCNF.normalizeNat_eq_encode_decode, FramedCNF.normalizeNat]
+  split
+  · rename_i hlast
+    rw [show encodeNat 3 = [true] ++ [true] from rfl, List.append_cancel_right_eq]
+    constructor <;> rintro rfl <;> simp at hlast
+  · rfl
 
 private def keepIfThree (x r₂ : List Bool) : List Bool :=
   match r₂ with
@@ -150,59 +83,27 @@ private def filterBound3 (x : List Bool) : List Bool :=
 private theorem fixedK3Dec_eq_dec_filterBound3 (x : List Bool) :
     PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec 3 x =
       partitionIntoCliquesDec (filterBound3 x) := by
-  have hnil : partitionIntoCliquesDec [] = false := by
-    have h : bitDecode (α := PartitionIntoCliquesInstance) [] = none := rfl
-    simp [partitionIntoCliquesDec, h]
-  unfold filterBound3
-  cases h₁ : undelimit x with
-  | none =>
-    simp [PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec, bitDecode_instance_eq, h₁, hnil]
-  | some pr₁ =>
-    obtain ⟨b₁, r₁⟩ := pr₁
-    dsimp only
-    cases h₂ : undelimit r₁ with
-    | none =>
-      simp [PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec, bitDecode_instance_eq, h₁, h₂,
-        hnil]
-    | some pr₂ =>
-      obtain ⟨b₂, r₂⟩ := pr₂
-      dsimp only
-      by_cases hr₂ : r₂ = [true, true]
-      · subst hr₂
-        have hk : Computability.decodeNat [true, true] = 3 := rfl
-        simp only [keepIfThree, PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec,
-          partitionIntoCliquesDec, bitDecode_instance_eq, h₁, h₂, hk]
-        cases bitDecode (α := List (ℕ × ℕ)) b₂ with
-        | none => rfl
-        | some es =>
-          apply Bool.eq_iff_iff.mpr
-          simp only [decide_eq_true_eq]
-          simp [PartitionIntoCliquesFixedK.WellFormed]
-      · have hne : Computability.decodeNat r₂ ≠ 3 :=
-          mt (decodeNat_eq_three_iff r₂).mp hr₂
-        have hkeep : keepIfThree x r₂ = [] := by
-          cases r₂ with
-          | nil => rfl
-          | cons c₁ t₁ =>
-            cases c₁ with
-            | false => rfl
-            | true =>
-              cases t₁ with
-              | nil => rfl
-              | cons c₂ t₂ =>
-                cases c₂ with
-                | false => rfl
-                | true =>
-                  cases t₂ with
-                  | nil => exact absurd rfl hr₂
-                  | cons c₃ t₃ => rfl
-        rw [hkeep, hnil]
-        simp only [PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec,
-          bitDecode_instance_eq, h₁, h₂]
-        cases bitDecode (α := List (ℕ × ℕ)) b₂ with
-        | none => rfl
-        | some es =>
-          simp [PartitionIntoCliquesFixedK.WellFormed, hne]
+  have hnil : partitionIntoCliquesDec [] = false := rfl
+  rcases hd : bitDecode (α := PartitionIntoCliquesInstance) x with _ | ⟨n, es, k⟩
+  · -- Neither possible output of the filter decodes.
+    have hx : partitionIntoCliquesDec x = false := by simp [partitionIntoCliquesDec, hd]
+    simp only [PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec, hd]
+    unfold filterBound3 keepIfThree
+    (repeat' split) <;> first | exact hx.symm | exact hnil.symm
+  · obtain ⟨b₁, r₁, rfl, -, hr⟩ := decoded_pair_parts hd
+    obtain ⟨b₂, r₂, rfl, -, hk⟩ := decoded_pair_parts hr
+    have hbound : Computability.decodeNat r₂ = k := Option.some.inj hk
+    subst k
+    apply Bool.eq_iff_iff.mpr
+    simp only [PartitionIntoCliquesFixedK.partitionIntoCliquesFixedKDec, hd, decide_eq_true_eq,
+      filterBound3, undelimit_delimit]
+    simp only [PartitionIntoCliquesFixedK.WellFormed, decodeNat_eq_three_iff]
+    unfold keepIfThree
+    split
+    · simp [partitionIntoCliquesDec, hd]
+    · rename_i hne
+      change r₂ ≠ [true, true] at hne
+      simp [hne, hnil]
 
 /-! ### Linear-time `TM2` filter for `filterBound3` -/
 
