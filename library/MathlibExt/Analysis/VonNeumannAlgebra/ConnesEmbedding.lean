@@ -27,6 +27,11 @@ This file states the Connes embedding conjecture: every finite von Neumann algeb
 Hilbert space, with a faithful normal tracial state, embeds in a trace-preserving way into the
 ultrapower of the hyperfinite `II₁` factor.
 
+The conjecture is known to be false: it is refuted by Z. Ji, A. Natarajan, T. Vidick, J. Wright and
+H. Yuen, *MIP\* = RE*, arXiv:2001.04383v4, abstract. As of 8 December 2026, the arXiv listing gives
+the paper as accepted to Annals of Mathematics. This file states the conjecture as a proposition,
+`ConnesEmbeddingConjecture`, and proves neither it nor its negation.
+
 The tracial reduced power of a C*-algebra `A` with a tracial state `τ` along a filter `ω` on `ℕ` is
 the quotient of the bounded sequences in `A` by the two-sided star ideal of the sequences `x` with
 `τ (x n* x n) → 0` along `ω`. That these sequences form a two-sided star ideal, on which the trace
@@ -85,9 +90,13 @@ namespace IsTracialState
 
 variable {τ : A →ₗ[ℂ] ℂ} {ω : Filter ℕ}
 
+/-- **Nonnegativity of a tracial state on squares.** Let `τ` be a tracial state of a unital
+C*-algebra `A`. Then `Re τ(x* x) ≥ 0` for every `x ∈ A`. -/
 theorem re_map_star_mul_self_nonneg (hτ : IsTracialState τ) (x : A) : 0 ≤ (τ (star x * x)).re :=
   (Complex.nonneg_iff.1 (hτ.map_star_mul_self_nonneg x)).1
 
+/-- **Cauchy–Schwarz bound for a tracial state.** Let `τ` be a tracial state of a unital C*-algebra
+`A`. Then `|τ(x)|² ≤ Re τ(x* x)` for every `x ∈ A`. -/
 theorem norm_map_sq_le (hτ : IsTracialState τ) (x : A) : ‖τ x‖ ^ 2 ≤ (τ (star x * x)).re := by
   let _ : PartialOrder A := CStarAlgebra.spectralOrder A
   let _ : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
@@ -103,6 +112,8 @@ theorem norm_map_sq_le (hτ : IsTracialState τ) (x : A) : ‖τ x‖ ^ 2 ≤ (�
   rw [h1]
   exact h
 
+/-- **Tracial state on the square of a sum.** Let `τ` be a tracial state of a unital C*-algebra `A`.
+Then `Re τ((x + y)* (x + y)) ≤ 2 Re τ(x* x) + 2 Re τ(y* y)` for all `x, y ∈ A`. -/
 theorem re_map_star_add_mul_add_le (hτ : IsTracialState τ) (x y : A) :
     (τ (star (x + y) * (x + y))).re ≤
       2 * (τ (star x * x)).re + 2 * (τ (star y * y)).re := by
@@ -115,6 +126,8 @@ theorem re_map_star_add_mul_add_le (hτ : IsTracialState τ) (x y : A) :
   have h2 := hτ.re_map_star_mul_self_nonneg (x - y)
   linarith
 
+/-- **Tracial state on the square of a product.** Let `τ` be a tracial state of a unital C*-algebra
+`A`. Then `Re τ((a x)* (a x)) ≤ ‖a‖² Re τ(x* x)` for all `a, x ∈ A`. -/
 theorem re_map_star_mul_mul_le (hτ : IsTracialState τ) (a x : A) :
     (τ (star (a * x) * (a * x))).re ≤ ‖a‖ ^ 2 * (τ (star x * x)).re := by
   let _ : PartialOrder A := CStarAlgebra.spectralOrder A
@@ -130,6 +143,10 @@ theorem re_map_star_mul_mul_le (hτ : IsTracialState τ) (a x : A) :
   rw [h1, sq]
   linarith
 
+/-- **Trace of squares tending to zero, by real parts.** Let `τ` be a tracial state of a unital
+C*-algebra `A`, let `ω` be a filter on `ℕ`, and let `x = (x₀, x₁, …)` be a sequence in `A`, not
+assumed to be bounded. Then `τ(xₙ* xₙ) → 0` along `ω` if and only if `Re τ(xₙ* xₙ) → 0` along
+`ω`. -/
 theorem tendsto_zero_iff_re (hτ : IsTracialState τ) {x : ℕ → A} :
     Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0) ↔
       Tendsto (fun n => (τ (star (x n) * x n)).re) ω (𝓝 0) := by
@@ -146,6 +163,9 @@ theorem tendsto_zero_iff_re (hτ : IsTracialState τ) {x : ℕ → A} :
     · simp
     · simpa using (Complex.nonneg_iff.1 (hτ.map_star_mul_self_nonneg (x n))).2
 
+/-- **The trace tends to zero when the trace of the squares does.** Let `τ` be a tracial state of a
+unital C*-algebra `A`, let `ω` be a filter on `ℕ`, and let `x = (x₀, x₁, …)` be a sequence in `A`,
+not assumed to be bounded. If `τ(xₙ* xₙ) → 0` along `ω`, then `τ(xₙ) → 0` along `ω`. -/
 theorem tendsto_map_zero (hτ : IsTracialState τ) {x : ℕ → A}
     (hx : Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0)) :
     Tendsto (fun n => τ (x n)) ω (𝓝 0) := by
@@ -155,6 +175,10 @@ theorem tendsto_map_zero (hτ : IsTracialState τ) {x : ℕ → A}
   exact squeeze_zero (fun n => norm_nonneg _)
     (fun n => Real.le_sqrt_of_sq_le (hτ.norm_map_sq_le (x n))) h
 
+/-- **Sums of sequences whose squares have trace tending to zero.** Let `τ` be a tracial state of a
+unital C*-algebra `A`, let `ω` be a filter on `ℕ`, and let `x = (x₀, x₁, …)` and `y = (y₀, y₁, …)`
+be sequences in `A`, not assumed to be bounded. If `τ(xₙ* xₙ) → 0` and `τ(yₙ* yₙ) → 0` along `ω`,
+then `τ((xₙ + yₙ)* (xₙ + yₙ)) → 0` along `ω`. -/
 theorem tendsto_add (hτ : IsTracialState τ) {x y : ℕ → A}
     (hx : Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0))
     (hy : Tendsto (fun n => τ (star (y n) * y n)) ω (𝓝 0)) :
@@ -166,6 +190,11 @@ theorem tendsto_add (hτ : IsTracialState τ) {x y : ℕ → A}
     (squeeze_zero (fun n => hτ.re_map_star_mul_self_nonneg _)
       (fun n => hτ.re_map_star_add_mul_add_le (x n) (y n)) hsum)
 
+/-- **Bounded left multiples of sequences whose squares have trace tending to zero.** Let `τ` be a
+tracial state of a unital C*-algebra `A`, let `ω` be a filter on `ℕ`, and let `a = (a₀, a₁, …)` and
+`x = (x₀, x₁, …)` be sequences in `A` such that, for some real number `C`, `‖aₙ‖ ≤ C` for every `n`.
+The sequence `x` is not assumed to be bounded. If `τ(xₙ* xₙ) → 0` along `ω`, then
+`τ((aₙ xₙ)* (aₙ xₙ)) → 0` along `ω`. -/
 theorem tendsto_mul (hτ : IsTracialState τ) {a x : ℕ → A} {C : ℝ} (ha : ∀ n, ‖a n‖ ≤ C)
     (hx : Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0)) :
     Tendsto (fun n => τ (star (a n * x n) * (a n * x n))) ω (𝓝 0) := by
@@ -177,11 +206,18 @@ theorem tendsto_mul (hτ : IsTracialState τ) {a x : ℕ → A} {C : ℝ} (ha : 
     (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (ha n) 2)
       (hτ.re_map_star_mul_self_nonneg _))
 
+/-- **Adjoints of sequences whose squares have trace tending to zero.** Let `τ` be a tracial state
+of a unital C*-algebra `A`, let `ω` be a filter on `ℕ`, and let `x = (x₀, x₁, …)` be a sequence in
+`A`, not assumed to be bounded. If `τ(xₙ* xₙ) → 0` along `ω`, then `τ((xₙ*)* xₙ*) → 0` along `ω`. -/
 theorem tendsto_star (hτ : IsTracialState τ) {x : ℕ → A}
     (hx : Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0)) :
     Tendsto (fun n => τ (star (star (x n)) * star (x n))) ω (𝓝 0) :=
   hx.congr fun n => by rw [star_star, hτ.map_mul_comm]
 
+/-- **Scalar multiples of sequences whose squares have values tending to zero.** Let `A` be a unital
+C*-algebra, `τ : A → ℂ` a complex-linear functional, not assumed to be a tracial state, `ω` a filter
+on `ℕ`, `c` a complex number, and `x = (x₀, x₁, …)` a sequence in `A`, not assumed to be bounded. If
+`τ(xₙ* xₙ) → 0` along `ω`, then `τ((c xₙ)* (c xₙ)) → 0` along `ω`. -/
 theorem tendsto_smul (c : ℂ) {x : ℕ → A}
     (hx : Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0)) :
     Tendsto (fun n => τ (star (c • x n) * (c • x n))) ω (𝓝 0) := by
@@ -206,14 +242,25 @@ def nullSequences (hτ : IsTracialState τ) (ω : Filter ℕ) :
   smul_mem' c _ hx := tendsto_smul c hx
   star_mem' hx := hτ.tendsto_star hx
 
+/-- **Membership in the ideal of trace-null sequences.** Let `τ` be a tracial state of a unital
+C*-algebra `A` and let `ω` be a filter on `ℕ`. A bounded sequence `x = (x₀, x₁, …)` in `A` belongs
+to the ideal of trace-null sequences of `τ` along `ω` if and only if `τ(xₙ* xₙ) → 0` along `ω`. -/
 theorem mem_nullSequences_iff (hτ : IsTracialState τ) {x : lp (fun _ : ℕ => A) ∞} :
     x ∈ hτ.nullSequences ω ↔ Tendsto (fun n => τ (star (x n) * x n)) ω (𝓝 0) :=
   Iff.rfl
 
+/-- **Trace-null sequences absorb left multiplication.** Let `τ` be a tracial state of a unital
+C*-algebra `A` and let `ω` be a filter on `ℕ`. If `a` and `x` are bounded sequences in `A` and
+`τ(xₙ* xₙ) → 0` along `ω`, then the termwise product `a x = (a₀ x₀, a₁ x₁, …)` belongs to the ideal
+of trace-null sequences of `τ` along `ω`. -/
 theorem mul_mem_nullSequences (hτ : IsTracialState τ) (a : lp (fun _ : ℕ => A) ∞)
     {x : lp (fun _ : ℕ => A) ∞} (hx : x ∈ hτ.nullSequences ω) : a * x ∈ hτ.nullSequences ω :=
   hτ.tendsto_mul (lp.norm_apply_le_norm ENNReal.top_ne_zero a) hx
 
+/-- **Trace-null sequences form a two-sided ideal.** Let `τ` be a tracial state of a unital
+C*-algebra `A` and let `ω` be a filter on `ℕ`. If `x` is a bounded sequence in `A` with
+`τ(xₙ* xₙ) → 0` along `ω`, then, for every bounded sequence `a` in `A`, the termwise products `a x`
+and `x a` belong to the ideal of trace-null sequences of `τ` along `ω`. -/
 instance instIsTwoSidedNullSequences (hτ : IsTracialState τ) :
     (hτ.nullSequences ω).IsTwoSided where
   mul_mem_left a _ hx := hτ.mul_mem_nullSequences a hx
