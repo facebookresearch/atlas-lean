@@ -4,16 +4,7 @@ Bekka, de la Harpe and Valette state that every compact Hausdorff group $G$ is a
 there is a positive real linear functional
 $m$ on the bounded continuous real functions on $G$ such that $m(1)=1$ and
 $m(x\mapsto f(g^{-1}x))=m(f)$ for every $g\in G$ and every such function $f$.
-
-## Depends on
-
-- [Topological group](../../../Topology/topological-groups/topological-group.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
-- [Bounded continuous functions](../../../Topology/function-spaces/bounded-continuous-functions/bounded-continuous-functions.md)
-
-## Proof depends on
-
-- [Existence of Haar measure](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-haar-measure-haar-measure.md)
+The Hausdorff hypothesis is not needed.
 
 ## Sources
 
