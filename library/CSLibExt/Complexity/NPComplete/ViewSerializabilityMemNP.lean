@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ViewSerializabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Data.List.Sort
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # VIEW SERIALIZABILITY belongs to NP
@@ -31,35 +25,31 @@ and on the symbolic value obtained by every read.
 
 Because every write at step `k` of transaction `t` produces an uninterpreted function term
 `Value.app t k args` tagged by `(t, k)` and every transaction keeps its steps in order in
-`serial S π`, view equivalence of `S` and `serial S π` holds if and only if they have the same
-reads-from source for every read and the same final write for every variable. In particular, a
-polynomial-time verifier never constructs symbolic value trees or explicitly builds `serial S π`.
+`serial S π`, `S` and `serial S π` agree in this sense if and only if every read has the same source
+in both and every variable has the same final write in both (`agree_iff`, for a list `π` without
+repetition that contains every transaction acting in `S`). In particular, the verifier never
+constructs symbolic value trees or the schedule `serial S π`.
 
-A certificate `(M, C)` consists of a bound `M` and an annotated copy `C` of `S` whose entries
-`(a, p, r)` pair each schedule action `a` with a strictly increasing position tag `p < M` and a
-transaction rank `r < M`. The check `check` asks that:
+A certificate is a list `L` of transactions. The check `check` asks that `L` has no repetition, that
+its entries are below `n`, that every action of `S` belongs to a transaction in `L`, and that, for
+all positions `p` and `q` of `S`,
 
-* the instance is well formed (every action belongs to a transaction below `n`);
-* `C` has the same actions as `S` in order, its position tags strictly increase below `M`, its
-  ranks are below `M`, and two entries share a rank if and only if they belong to the same
-  transaction;
-* under the serial order induced by `(r, p)`, every read that sees the initial value in `S` has no
-  earlier write of its variable in the serial order, every read whose latest earlier write in `S` is
-  `q` still has `q` as its latest earlier write in the serial order, and every final write of a
-  variable in `S` remains the final write of that variable in the serial order.
+* if `p` is a read, then `q` is the last write before `p` of the variable of `p` in the order of `S`
+  if and only if it is so in the serial order, which compares the places in `L` of the transactions
+  first and the positions in `S` second;
+* `q` is the last write of the variable of `p` in the order of `S` if and only if it is so in the
+  serial order.
 
-Transactions with no action in `S` contribute nothing to `serial S π`, so the certificate sizes
-`M = S.length`, `p < S.length`, and `r < S.length` stay bounded by the raw input length even when
-the binary transaction count `n` is exponential in the input length.
+Transactions with no action in `S` contribute nothing to `serial S π`, so the certificate that
+`check_complete` builds lists only transactions acting in `S`, and it has at most `S.length` entries
+even when the transaction count `n`, which is written in binary, is exponential in the input length.
 
-* `check_sound`, `check_complete`: a passing certificate gives a well-formed view-serializable
-  instance, and every well-formed view-serializable instance passes a certificate of length at most
-  `15 (|x| + 1)²` bits on an encoding `x` (`length_certificate_le`).
-* `verify`: the check on bit strings, built from the polynomial-time frame loops of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates it to
-  `check`. The raw-verifier layout follows `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
-  `CSLibExt.Complexity.NPComplete.BoyceCoddNormalFormViolationMemNP`.
-* `viewSerializability_mem_NP`: VIEW SERIALIZABILITY belongs to NP.
+* `check_sound`, `check_complete`: an instance with a certificate that passes the check is well
+  formed and view serializable, and every well-formed view-serializable instance has a certificate
+  that passes the check and has an encoding of at most `ℓ (2 ℓ + 1)` bits, where `ℓ` is the length
+  of the encoding of the instance.
+* `viewSerializability_mem_NP`: VIEW SERIALIZABILITY belongs to NP, by the general theorem
+  `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` for verifiers on decoded values.
 
 The reads-from and final-write certificate and polynomial-time verification are derived here. For
 the problem statement and schedule semantics, see `ViewSerializabilityDefs` and:
@@ -75,130 +65,13 @@ C. H. Papadimitriou, *The serializability of concurrent database updates*, J. AC
 
 namespace MetaMathlibExt.Complexity.NPComplete.ViewSerializability
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+open FrameLoop (PolyDecodable polyDecodable_nat polyDecodable_bool polyDecodable_prod
+  polyDecodable_list)
 open MetaMathlibExt.Complexity.NPComplete.MultiversionSerializability
   (Value Schedule MultiversionSerializabilityInstance WellFormed action standard stepValue values
     finalValue serial)
-
-/-! ### Certificate and decoded check -/
-
--- One annotated schedule entry: `(action, positionTag, txnRank)`.
-private abbrev Entry := (ℕ × ℕ × Bool) × ℕ × ℕ
-
--- A certificate `(M, C)`: upper bound `M` on position tags and ranks, and annotated schedule `C`.
-private abbrev Certificate := ℕ × List Entry
-
--- Serial-order comparison on entries: smaller rank first, breaking ties by position tag.
-private def beforeEntry (e₁ e₂ : Entry) : Bool :=
-  decide (e₁.2.2 < e₂.2.2) || (decide (e₁.2.2 = e₂.2.2) && decide (e₁.2.1 < e₂.2.1))
-
--- Whether entry `e` is a write of variable `x`.
-private def writesVar (e : Entry) (x : ℕ) : Bool :=
-  e.1.2.2 && decide (e.1.2.1 = x)
-
--- Decidable equality of schedule actions.
-private def actEq (a b : ℕ × ℕ × Bool) : Bool :=
-  decide (a.1 = b.1) && decide (a.2.1 = b.2.1) && (a.2.2 == b.2.2)
-
--- Sentinel entry appended to `C.tail` to check strictly increasing position tags below `M`.
-private def sentinel (M : ℕ) : Entry := ((0, 0, false), M, 0)
-
--- Position tags of `C` strictly increase and lie below `M`.
-private def posStrict (M : ℕ) (C : List Entry) : Bool :=
-  C.isEmpty ||
-    (decide (C.length = (C.tail ++ [sentinel M]).length) &&
-      (C.zip (C.tail ++ [sentinel M])).all fun z => decide (z.1.2.1 < z.2.2.1))
-
--- The check of a certificate `(M, C)` against a decoded instance `(n, S)`.
-private def check (i : MultiversionSerializabilityInstance) (c : Certificate) : Bool :=
-  let (n, S) := i
-  let (M, C) := c
-  S.all (fun a => decide (a.1 < n)) &&
-  (decide (S.length = C.length) && (S.zip C).all fun z => actEq z.1 z.2.1) &&
-  posStrict M C &&
-  C.all (fun e => decide (e.2.2 < M)) &&
-  C.all (fun e₁ => C.all fun e₂ => decide (e₁.2.2 = e₂.2.2) == decide (e₁.1.1 = e₂.1.1)) &&
-  C.all (fun p => p.1.2.2 ||
-    C.any (fun q => decide (q.2.1 < p.2.1) && writesVar q p.1.2.1) ||
-    C.all (fun q => !(beforeEntry q p && writesVar q p.1.2.1))) &&
-  C.all (fun p => p.1.2.2 ||
-    C.all fun q => !(decide (q.2.1 < p.2.1) && writesVar q p.1.2.1) ||
-      C.any (fun q' => decide (q.2.1 < q'.2.1) && decide (q'.2.1 < p.2.1) &&
-        writesVar q' p.1.2.1) ||
-      (beforeEntry q p &&
-        C.all fun q' => !(beforeEntry q q' && beforeEntry q' p && writesVar q' p.1.2.1))) &&
-  C.all (fun q => !q.1.2.2 ||
-    C.any (fun q' => decide (q.2.1 < q'.2.1) && writesVar q' q.1.2.1) ||
-    C.all (fun q' => !(beforeEntry q q' && writesVar q' q.1.2.1)))
-
-private theorem actEq_eq_true (a b : ℕ × ℕ × Bool) : actEq a b = true ↔ a = b := by
-  obtain ⟨t₁, x₁, w₁⟩ := a
-  obtain ⟨t₂, x₂, w₂⟩ := b
-  simp [actEq, Prod.mk.injEq, and_assoc]
-
-private theorem beforeEntry_eq_true (e₁ e₂ : Entry) :
-    beforeEntry e₁ e₂ = true ↔ e₁.2.2 < e₂.2.2 ∨ (e₁.2.2 = e₂.2.2 ∧ e₁.2.1 < e₂.2.1) := by
-  simp [beforeEntry]
-
-private theorem writesVar_eq_true (e : Entry) (x : ℕ) :
-    writesVar e x = true ↔ e.1.2.2 = true ∧ e.1.2.1 = x := by
-  simp [writesVar]
-
-private theorem posStrict_lt {M : ℕ} {C : List Entry} (h : posStrict M C = true) :
-    (∀ i j (hi : i < C.length) (hj : j < C.length), i < j → C[i].2.1 < C[j].2.1) ∧
-    (∀ i (hi : i < C.length), C[i].2.1 < M) := by
-  cases C with
-  | nil => simp
-  | cons e es =>
-    simp only [posStrict, List.isEmpty_cons, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq,
-      List.tail_cons, List.all_eq_true] at h
-    have hstep : ∀ k (hk : k < (e :: es).length),
-        (e :: es)[k].2.1 < ((es ++ [sentinel M])[k]'(by simpa using hk)).2.1 := by
-      intro k hk
-      have hmem : ((e :: es)[k], (es ++ [sentinel M])[k]'(by simpa using hk)) ∈
-          (e :: es).zip (es ++ [sentinel M]) := by
-        rw [List.mem_iff_getElem]
-        exact ⟨k, by simpa using hk, by simp⟩
-      simpa using h.2 _ hmem
-    have hmono : ∀ i j (hi : i < (e :: es).length) (hj : j < (e :: es).length),
-        i < j → (e :: es)[i].2.1 < (e :: es)[j].2.1 := by
-      intro i j hi hj hij
-      induction j with
-      | zero => omega
-      | succ j ih =>
-        have hstepj := hstep j (by omega)
-        have hnext : (es ++ [sentinel M])[j]'(by simp at hj ⊢; omega) = (e :: es)[j + 1] := by
-          rw [List.getElem_append_left (by simp at hj; omega)]
-          rfl
-        rw [hnext] at hstepj
-        rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hij) with hlt | rfl
-        · exact (ih (by omega) hlt).trans hstepj
-        · exact hstepj
-    refine ⟨hmono, fun i hi => ?_⟩
-    have hlast := hstep es.length (by simp)
-    have hsent : (es ++ [sentinel M])[es.length]'(by simp) = sentinel M := by
-      simp
-    rw [hsent] at hlast
-    rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp (by simpa using hi : i < es.length + 1)) with
-      hlt | rfl
-    · exact (hmono i es.length hi (by simp) hlt).trans hlast
-    · exact hlast
-
-private theorem posStrict_iff {M : ℕ} {C : List Entry} (h : posStrict M C = true)
-    {i j : ℕ} (hi : i < C.length) (hj : j < C.length) :
-    C[i].2.1 < C[j].2.1 ↔ i < j := by
-  have hm := (posStrict_lt h).1
-  constructor
-  · intro hlt
-    rcases lt_trichotomy i j with h' | rfl | h'
-    · exact h'
-    · exact absurd hlt (lt_irrefl _)
-    · exact absurd (hlt.trans (hm j i hj hi h')) (lt_irrefl _)
-  · exact hm i j hi hj
 
 /-! ### Schedule semantics and serial position bijection -/
 
@@ -318,11 +191,6 @@ private theorem valAt_write {S : Schedule} {p : ℕ} (hp : p < S.length)
     List.getD_eq_getElem _ _ hqS]
 
 -- Characterization of `getLast?` on a filtered range.
-private theorem filter_range_getLast?_none {n : ℕ} {P : ℕ → Bool} :
-    ((List.range n).filter P).getLast? = none ↔ ∀ q < n, P q = false := by
-  rw [List.getLast?_eq_none_iff, List.eq_nil_iff_forall_not_mem]
-  simp only [List.mem_filter, List.mem_range, not_and, Bool.not_eq_true]
-
 private theorem filter_range_getLast?_some {n : ℕ} {P : ℕ → Bool} {q : ℕ} :
     ((List.range n).filter P).getLast? = some q ↔
       q < n ∧ P q = true ∧ ∀ q', q < q' → q' < n → P q' = false := by
@@ -655,168 +523,180 @@ private theorem all_reads_serialPos {S : Schedule} {π : List ℕ} (hnd : π.Nod
       exact ⟨hpr.1, hpr.2.1 ▸ hqt, hpr.2.1 ▸ hqw⟩
   exact hperm.eq_of_pairwise (fun _ _ _ _ hlt hgt => absurd (hlt.trans hgt) (lt_irrefl _)) h1 h2
 
-/-! ### Soundness and completeness of the decoded check -/
+/-! ### Last writes -/
 
--- Build a full transaction permutation `π` of `0, ..., n - 1` whose order on active transactions
--- matches the ranks in `C`.
-private theorem build_perm_of_ranks {n M : ℕ} {S : Schedule} {C : List Entry}
-    (hwf : WellFormed (n, S)) (hlen : S.length = C.length)
-    (hactC : ∀ p (hp : p < S.length), (C[p]'(hlen ▸ hp)).1 = action S p)
-    (hrklt : ∀ p (hp : p < S.length), (C[p]'(hlen ▸ hp)).2.2 < M)
-    (hrkeq : ∀ {p q : ℕ} (hp : p < S.length) (hq : q < S.length),
-      (C[p]'(hlen ▸ hp)).2.2 = (C[q]'(hlen ▸ hq)).2.2 ↔ (action S p).1 = (action S q).1) :
-    ∃ π : List ℕ, π.Perm (List.range n) ∧
-      ∀ {q p : ℕ} (hq : q < S.length) (hp : p < S.length),
-        π.idxOf (action S q).1 < π.idxOf (action S p).1 ↔
-          (C[q]'(hlen ▸ hq)).2.2 < (C[p]'(hlen ▸ hp)).2.2 := by
-  let pickTxn (k : ℕ) : Option ℕ := (C.find? fun e => e.2.2 == k).map fun e => e.1.1
-  let πAct : List ℕ := (List.range M).filterMap pickTxn
-  have hpick_of_mem : ∀ p (hp : p < S.length),
-      pickTxn (C[p]'(hlen ▸ hp)).2.2 = some (action S p).1 := by
-    intro p hp
-    have hex : ∃ e ∈ C, (e.2.2 == (C[p]'(hlen ▸ hp)).2.2) = true :=
-      ⟨C[p]'(hlen ▸ hp), List.getElem_mem (hlen ▸ hp), by simp⟩
-    obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp (List.find?_isSome.mpr hex)
-    have herk : e.2.2 = (C[p]'(hlen ▸ hp)).2.2 := by
-      have hfe := List.find?_some he
-      simpa using hfe
-    obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_find?_eq_some he)
-    have hqS : q < S.length := hlen.symm ▸ hq
-    have hteq : (action S q).1 = (action S p).1 := (hrkeq hqS hp).mp herk
-    simp only [pickTxn, he, Option.map_some, hactC q hqS, hteq]
-  have hpick_some : ∀ {k t : ℕ}, pickTxn k = some t →
-      ∃ p, ∃ hp : p < S.length, (C[p]'(hlen ▸ hp)).2.2 = k ∧ (action S p).1 = t := by
-    intro k t hkt
-    simp only [pickTxn, Option.map_eq_some_iff] at hkt
-    obtain ⟨e, he, rfl⟩ := hkt
-    have herk : e.2.2 = k := by
-      have hfe := List.find?_some he
-      simpa using hfe
-    obtain ⟨p, hp, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_find?_eq_some he)
-    have hpS : p < S.length := hlen.symm ▸ hp
-    exact ⟨p, hpS, herk, by rw [hactC p hpS]⟩
-  have hπAct_nd : πAct.Nodup := by
-    have hgen : ∀ l : List ℕ, l.Nodup → (l.filterMap pickTxn).Nodup := by
-      intro l hl
-      induction l with
-      | nil => simp
-      | cons k l ih =>
-        obtain ⟨hkl, hnd'⟩ := List.nodup_cons.mp hl
-        cases hpk : pickTxn k with
-        | none => simpa [hpk] using ih hnd'
-        | some t =>
-          rw [List.filterMap_cons_some hpk, List.nodup_cons]
-          refine ⟨fun hmem' => ?_, ih hnd'⟩
-          obtain ⟨k', hk', hpk'⟩ := List.mem_filterMap.mp hmem'
-          obtain ⟨p, hp, rfl, rfl⟩ := hpick_some hpk
-          obtain ⟨q, hq, rfl, hteq⟩ := hpick_some hpk'
-          have := (hrkeq hq hp).mpr hteq
-          exact hkl (this ▸ hk')
-    exact hgen (List.range M) List.nodup_range
-  have hπAct_mem : ∀ a ∈ S, a.1 ∈ πAct := by
-    intro a ha
-    obtain ⟨p, hp, rfl⟩ := List.mem_iff_getElem.mp ha
-    refine List.mem_filterMap.mpr ⟨(C[p]'(hlen ▸ hp)).2.2, List.mem_range.mpr (hrklt p hp), ?_⟩
-    have h := hpick_of_mem p hp
-    rwa [action, List.getD_eq_getElem _ _ hp] at h
-  have hπAct_sub : ∀ t ∈ πAct, t < n := by
-    intro t ht
-    obtain ⟨k, -, hpk⟩ := List.mem_filterMap.mp ht
-    obtain ⟨p, hp, -, rfl⟩ := hpick_some hpk
-    exact hwf _ (by rw [action, List.getD_eq_getElem _ _ hp]; exact List.getElem_mem hp)
-  let π : List ℕ := πAct ++ (List.range n).filter fun t => !πAct.contains t
-  have hπ_perm : π.Perm (List.range n) := by
-    apply (List.perm_ext_iff_of_nodup ?_ List.nodup_range).mpr
-    · intro t
-      simp only [π, List.mem_append, List.mem_filter, List.mem_range, Bool.not_eq_true']
-      constructor
-      · rintro (ht | ⟨ht, -⟩)
-        · exact hπAct_sub t ht
-        · exact ht
-      · intro ht
-        by_cases hmem' : t ∈ πAct
-        · exact Or.inl hmem'
-        · refine Or.inr ⟨ht, Bool.eq_false_iff.mpr fun hc => hmem' (List.contains_iff_mem.mp hc)⟩
-    · rw [List.nodup_append]
-      refine ⟨hπAct_nd, List.nodup_range.filter _, fun t ht u hu htu => ?_⟩
-      subst htu
-      have hnc : (!πAct.contains t) = true := (List.mem_filter.mp hu).2
-      rw [Bool.not_eq_true'] at hnc
-      exact Bool.false_ne_true (hnc.symm.trans (List.contains_iff_mem.mpr ht))
-  have hfm_idx : ∀ (l : List ℕ) (t₁ t₂ : ℕ), l.Nodup →
-      ∀ k₁ ∈ l, ∀ k₂ ∈ l, pickTxn k₁ = some t₁ → pickTxn k₂ = some t₂ →
-      l.idxOf k₁ < l.idxOf k₂ →
-        (l.filterMap pickTxn).idxOf t₁ < (l.filterMap pickTxn).idxOf t₂ := by
-    intro l
-    induction l with
-    | nil => intro _ _ _ _ h; simp at h
-    | cons k l ih =>
-      intro t₁ t₂ hl k₁ hk₁ k₂ hk₂ hp₁ hp₂ hlt
-      obtain ⟨hkl, hnd'⟩ := List.nodup_cons.mp hl
-      have hne12 : t₁ ≠ t₂ := by
-        intro heq
-        subst heq
-        obtain ⟨p₁, hp₁', rfl, rfl⟩ := hpick_some hp₁
-        obtain ⟨p₂, hp₂', rfl, hteq⟩ := hpick_some hp₂
-        have hk_eq := (hrkeq hp₂' hp₁').mpr hteq
-        rw [hk_eq] at hlt
-        exact lt_irrefl _ hlt
-      cases hpk : pickTxn k with
-      | none =>
-        have hk₁ne : k ≠ k₁ := fun h => by rw [h, hp₁] at hpk; cases hpk
-        have hk₂ne : k ≠ k₂ := fun h => by rw [h, hp₂] at hpk; cases hpk
-        have hk₁' : k₁ ∈ l := (List.mem_cons.mp hk₁).resolve_left (Ne.symm hk₁ne)
-        have hk₂' : k₂ ∈ l := (List.mem_cons.mp hk₂).resolve_left (Ne.symm hk₂ne)
-        rw [List.idxOf_cons_ne _ hk₁ne, List.idxOf_cons_ne _ hk₂ne, Nat.succ_lt_succ_iff] at hlt
-        simpa [hpk] using ih t₁ t₂ hnd' k₁ hk₁' k₂ hk₂' hp₁ hp₂ hlt
-      | some t =>
-        rw [List.filterMap_cons_some hpk]
-        by_cases hk₁eq : k = k₁
-        · subst hk₁eq
-          have ht₁ : t = t₁ := Option.some.inj (hpk.symm.trans hp₁)
-          subst ht₁
-          simp [List.idxOf_cons_self, List.idxOf_cons_ne _ hne12]
-        · have hk₂ne : k ≠ k₂ := by
-            intro h; subst h
-            simp [List.idxOf_cons_self] at hlt
-          have hk₁' : k₁ ∈ l := (List.mem_cons.mp hk₁).resolve_left (Ne.symm hk₁eq)
-          have hk₂' : k₂ ∈ l := (List.mem_cons.mp hk₂).resolve_left (Ne.symm hk₂ne)
-          have htne1 : t ≠ t₁ := by
-            intro h; subst h
-            obtain ⟨p₁, hp₁', rfl, rfl⟩ := hpick_some hp₁
-            obtain ⟨p, hp', rfl, hteq⟩ := hpick_some hpk
-            exact hk₁eq ((hrkeq hp' hp₁').mpr hteq)
-          have htne2 : t ≠ t₂ := by
-            intro h; subst h
-            obtain ⟨p₂, hp₂', rfl, rfl⟩ := hpick_some hp₂
-            obtain ⟨p, hp', rfl, hteq⟩ := hpick_some hpk
-            exact hk₂ne ((hrkeq hp' hp₂').mpr hteq)
-          rw [List.idxOf_cons_ne _ hk₁eq, List.idxOf_cons_ne _ hk₂ne, Nat.succ_lt_succ_iff] at hlt
-          rw [List.idxOf_cons_ne _ htne1, List.idxOf_cons_ne _ htne2]
-          exact Nat.succ_lt_succ (ih t₁ t₂ hnd' k₁ hk₁' k₂ hk₂' hp₁ hp₂ hlt)
-  have hdir : ∀ {q p : ℕ} (hq : q < S.length) (hp : p < S.length),
-      (C[q]'(hlen ▸ hq)).2.2 < (C[p]'(hlen ▸ hp)).2.2 →
-        π.idxOf (action S q).1 < π.idxOf (action S p).1 := by
-    intro q p hq hp hlt
-    have hqa : (action S q).1 ∈ πAct :=
-      hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hq]; exact List.getElem_mem hq)
-    have hpa : (action S p).1 ∈ πAct :=
-      hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hp]; exact List.getElem_mem hp)
-    rw [List.idxOf_append_of_mem hqa, List.idxOf_append_of_mem hpa]
-    refine hfm_idx (List.range M) _ _ List.nodup_range _ (List.mem_range.mpr (hrklt q hq)) _
-      (List.mem_range.mpr (hrklt p hp)) (hpick_of_mem q hq) (hpick_of_mem p hp) ?_
-    have h1 := List.Nodup.idxOf_getElem (List.nodup_range (n := M)) (C[q]'(hlen ▸ hq)).2.2
-      (by simpa using hrklt q hq)
-    have h2 := List.Nodup.idxOf_getElem (List.nodup_range (n := M)) (C[p]'(hlen ▸ hp)).2.2
-      (by simpa using hrklt p hp)
-    rw [List.getElem_range] at h1 h2
-    rw [h1, h2]
-    exact hlt
-  refine ⟨π, hπ_perm, fun {q p} hq hp => ⟨fun hlt => ?_, hdir hq hp⟩⟩
-  rcases lt_trichotomy (C[q]'(hlen ▸ hq)).2.2 (C[p]'(hlen ▸ hp)).2.2 with h | h | h
-  · exact h
-  · rw [(hrkeq hq hp).mp h] at hlt; exact absurd hlt (lt_irrefl _)
-  · exact absurd (hlt.trans (hdir hp hq h)) (lt_irrefl _)
+-- Whether position `q` of `S` holds a write of variable `x`.
+private def writesAt (S : Schedule) (x q : ℕ) : Bool :=
+  (action S q).2.2 && (action S q).2.1 == x
+
+-- The last write of variable `x` among the first `N` positions of `S`.
+private def lastWrite (S : Schedule) (x N : ℕ) : Option ℕ :=
+  ((List.range N).filter (writesAt S x)).getLast?
+
+-- Compares positions of `S` by the place of the transaction in `L`, then by the position in `S`. If
+-- `L` contains every transaction acting in `S`, this is their order in `serial S L` (`before_iff`).
+private def before (S : Schedule) (L : List ℕ) (q p : ℕ) : Bool :=
+  decide (L.idxOf (action S q).1 < L.idxOf (action S p).1) ||
+    (decide ((action S q).1 = (action S p).1) && decide (q < p))
+
+-- Whether `q` is the last write of variable `x`, in the order `lt`, among the positions of `S` that
+-- satisfy `inside`.
+private def isLast (S : Schedule) (lt : ℕ → ℕ → Bool) (inside : ℕ → Bool) (x q : ℕ) : Bool :=
+  writesAt S x q && inside q &&
+    (List.range S.length).all fun r => !(lt q r && inside r && writesAt S x r)
+
+-- Let `σ` send the positions of `S` to positions of `T` so that it preserves the writes of `x`,
+-- turns the order `lt` into `<`, and reaches each of the first `N` positions of `T`, and let
+-- `inside` hold for the positions that `σ` sends to one of these. Then `σ q` is the last write of
+-- `x` among the first `N` positions of `T` if and only if `q` passes the test `isLast`.
+private theorem lastWrite_eq_some_iff {S T : Schedule} {σ : ℕ → ℕ} {lt : ℕ → ℕ → Bool}
+    {inside : ℕ → Bool} {x N : ℕ} (hw : ∀ q < S.length, writesAt T x (σ q) = writesAt S x q)
+    (hsurj : ∀ q' < N, ∃ q < S.length, σ q = q')
+    (hlt : ∀ q < S.length, ∀ r < S.length, lt q r = true ↔ σ q < σ r)
+    (hin : ∀ q < S.length, inside q = true ↔ σ q < N) {q : ℕ} (hq : q < S.length) :
+    lastWrite T x N = some (σ q) ↔ isLast S lt inside x q = true := by
+  simp only [lastWrite, filter_range_getLast?_some, isLast, Bool.and_eq_true, hw q hq, hin q hq,
+    List.all_eq_true, List.mem_range, Bool.not_eq_true']
+  constructor
+  · rintro ⟨h₁, h₂, h₃⟩
+    refine ⟨⟨h₂, h₁⟩, fun r hr => Bool.eq_false_iff.2 fun h => ?_⟩
+    simp only [Bool.and_eq_true, hlt q hq r hr, hin r hr] at h
+    have := h₃ _ h.1.1 h.1.2
+    rw [hw r hr, h.2] at this
+    cases this
+  · rintro ⟨⟨h₂, h₁⟩, h₃⟩
+    refine ⟨h₁, h₂, fun q' hqq' hq' => ?_⟩
+    obtain ⟨r, hr, rfl⟩ := hsurj q' hq'
+    have := h₃ r hr
+    rw [(hlt q hq r hr).2 hqq', (hin r hr).2 hq'] at this
+    rw [hw r hr]
+    simpa using this
+
+private theorem before_iff {S : Schedule} {L : List ℕ} (hmem : ∀ a ∈ S, a.1 ∈ L) {q p : ℕ}
+    (hq : q < S.length) (hp : p < S.length) :
+    before S L q p = true ↔ serialPos S L q < serialPos S L p := by
+  simp [before, serialPos_lt_iff hmem hq hp]
+
+private theorem serialPos_inj {S : Schedule} {L : List ℕ} (hmem : ∀ a ∈ S, a.1 ∈ L) {q p : ℕ}
+    (hq : q < S.length) (hp : p < S.length) (h : serialPos S L q = serialPos S L p) : q = p := by
+  have h₁ := (serialPos_lt_iff hmem hq hp).not.1 h.not_lt
+  have h₂ := (serialPos_lt_iff hmem hp hq).not.1 h.not_gt
+  have ht : (action S q).1 = (action S p).1 :=
+    (List.idxOf_inj (hmem _ (by
+      rw [action, List.getD_eq_getElem _ _ hq]; exact List.getElem_mem hq))).1 (by omega)
+  simp only [ht, true_and] at h₁ h₂
+  omega
+
+-- Let `L` have no repetition and contain every transaction acting in `S`, and let `inside` and
+-- `inside'` describe the first `N` positions of `S` and the first `N'` positions of `serial S L`,
+-- for `N` and `N'` at most the lengths of these schedules. The last writes of `x` in the two
+-- segments are the same action if and only if the tests `isLast` for the two orders agree on every
+-- position.
+private theorem lastWrite_serial_iff {S : Schedule} {L : List ℕ} (hnd : L.Nodup)
+    (hmem : ∀ a ∈ S, a.1 ∈ L) {N N' : ℕ} {inside inside' : ℕ → Bool} (hN : N ≤ S.length)
+    (hN' : N' ≤ (serial S L).length) (hin : ∀ q < S.length, inside q = true ↔ q < N)
+    (hin' : ∀ q < S.length, inside' q = true ↔ serialPos S L q < N') (x : ℕ) :
+    lastWrite (serial S L) x N' = (lastWrite S x N).map (serialPos S L) ↔
+      ∀ q < S.length, isLast S (fun q r => decide (q < r)) inside x q =
+        isLast S (before S L) inside' x q := by
+  have h₁ {q : ℕ} (hq : q < S.length) : lastWrite S x N = some q ↔
+      isLast S (fun q r => decide (q < r)) inside x q = true :=
+    lastWrite_eq_some_iff (T := S) (σ := id) (x := x) (fun _ _ => rfl)
+      (fun q hq => ⟨q, hq.trans_le hN, rfl⟩) (fun _ _ _ _ => decide_eq_true_iff) hin hq
+  have h₂ {q : ℕ} (hq : q < S.length) : lastWrite (serial S L) x N' = some (serialPos S L q) ↔
+      isLast S (before S L) inside' x q = true :=
+    lastWrite_eq_some_iff (T := serial S L) (x := x)
+      (fun q hq => by simp only [writesAt, (serialPos_props hnd hmem hq).2.1])
+      (fun q' hq' => serialPos_surj hnd hmem (hq'.trans_le hN'))
+      (fun _ hq _ hr => before_iff hmem hq hr) hin' hq
+  constructor
+  · intro h q hq
+    rw [Bool.eq_iff_iff, ← h₁ hq, ← h₂ hq, h]
+    cases hl : lastWrite S x N with
+    | none => simp
+    | some r =>
+      have hr := (filter_range_getLast?_some.1 hl).1.trans_le hN
+      simpa using ⟨congrArg _, serialPos_inj hmem hr hq⟩
+  · intro h
+    cases hl : lastWrite S x N with
+    | some q =>
+      have hq := (filter_range_getLast?_some.1 hl).1.trans_le hN
+      exact (h₂ hq).2 (h q hq ▸ (h₁ hq).1 hl)
+    | none =>
+      cases hl' : lastWrite (serial S L) x N' with
+      | none => rfl
+      | some q' =>
+        obtain ⟨q, hq, rfl⟩ := serialPos_surj hnd hmem
+          ((filter_range_getLast?_some.1 hl').1.trans_le hN')
+        have := (h₁ hq).2 (h q hq ▸ (h₂ hq).1 hl')
+        rw [hl] at this
+        cases this
+
+/-! ### Agreement of a schedule with a serial schedule -/
+
+-- The value of variable `x` after the write at the given position of `S`, or its original value.
+private def valueFrom (S : Schedule) (x : ℕ) : Option ℕ → Value
+  | none => .init x
+  | some q => valAt S q
+
+private theorem finalValue_eq (S : Schedule) (x : ℕ) :
+    finalValue S (standard S) x = valueFrom S x (lastWrite S x S.length) := by
+  change (match lastWrite S x S.length with
+    | none => Value.init x
+    | some q => (values S (standard S)).getD q (.init x)) = _
+  cases h : lastWrite S x S.length with
+  | none => rfl
+  | some q =>
+    have hq : q < (values S (standard S)).length := by
+      rw [values_length]
+      exact (filter_range_getLast?_some.1 h).1
+    simp only [valueFrom, valAt, List.getD_eq_getElem _ _ hq]
+
+private theorem valAt_read_eq {S : Schedule} {p : ℕ} (hp : p < S.length)
+    (hr : (action S p).2.2 = false) :
+    valAt S p = valueFrom S (action S p).2.1 (lastWrite S (action S p).2.1 p) := by
+  rw [valAt_read hp hr]
+  change _ = valueFrom S _ (standard S p)
+  cases standard S p <;> rfl
+
+-- Let `L` have no repetition and contain every transaction acting in `S`, and let `N` and `N'` be
+-- at most the lengths of `S` and `serial S L`. If `x` has the same symbolic value after the first
+-- `N` steps of `S` as after the first `N'` steps of `serial S L`, then its last writes there are
+-- the same action.
+private theorem lastWrite_eq_of_valueFrom_eq {S : Schedule} {L : List ℕ} (hnd : L.Nodup)
+    (hmem : ∀ a ∈ S, a.1 ∈ L) {x N N' : ℕ} (hN : N ≤ S.length) (hN' : N' ≤ (serial S L).length)
+    (h : valueFrom S x (lastWrite S x N) = valueFrom (serial S L) x (lastWrite (serial S L) x N')) :
+    lastWrite (serial S L) x N' = (lastWrite S x N).map (serialPos S L) := by
+  cases hl : lastWrite S x N with
+  | none =>
+    cases hl' : lastWrite (serial S L) x N' with
+    | none => rfl
+    | some q' =>
+      obtain ⟨hq', hw', -⟩ := filter_range_getLast?_some.1 hl'
+      rw [hl, hl', valueFrom, valueFrom,
+        valAt_write (hq'.trans_le hN') (Bool.and_eq_true_iff.1 hw').1] at h
+      cases h
+  | some q =>
+    obtain ⟨hq, hw, -⟩ := filter_range_getLast?_some.1 hl
+    have hq := hq.trans_le hN
+    have hw := (Bool.and_eq_true_iff.1 hw).1
+    cases hl' : lastWrite (serial S L) x N' with
+    | none =>
+      rw [hl, hl', valueFrom, valueFrom, valAt_write hq hw] at h
+      cases h
+    | some q' =>
+      obtain ⟨hq', hw', -⟩ := filter_range_getLast?_some.1 hl'
+      obtain ⟨r, hr, rfl⟩ := serialPos_surj hnd hmem (hq'.trans_le hN')
+      have hpr := serialPos_props hnd hmem hr
+      rw [hl, hl', valueFrom, valueFrom, valAt_write hq hw,
+        valAt_write hpr.1 (Bool.and_eq_true_iff.1 hw').1, hpr.2.1, hpr.2.2] at h
+      obtain ⟨ht, hk, -⟩ := Value.app.inj h
+      have : q = r := by
+        rcases lt_trichotomy q r with h | h | h
+        · exact absurd (stepIdx_strictMono h hr ht) (by omega)
+        · exact h
+        · exact absurd (stepIdx_strictMono h hq ht.symm) (by omega)
+      rw [this, Option.map_some]
 
 -- Matching reads-from sources implies equal symbolic values at every position.
 private theorem valAt_eq_of_standard {S : Schedule} {π : List ℕ} (hnd : π.Nodup)
@@ -844,993 +724,135 @@ private theorem valAt_eq_of_standard {S : Schedule} {π : List ℕ} (hnd : π.No
       have hqp : q < p := List.mem_range.mp (List.mem_filter.mp hq).1
       exact ih q hqp (hqp.trans hp)
 
--- Soundness: a passing certificate witnesses well-formedness and view serializability.
-private theorem check_sound {i : MultiversionSerializabilityInstance} {c : Certificate}
-    (h : check i c = true) : WellFormed i ∧ ViewSerializabilityFeasible i := by
+-- Whether every read of `S` has the same source in the order of `S` as in the order `before S L`,
+-- and the variable of every action of `S` has the same final write in both orders.
+private def agree (S : Schedule) (L : List ℕ) : Bool :=
+  (List.range S.length).all fun p => (List.range S.length).all fun q =>
+    ((action S p).2.2 ||
+      decide (isLast S (fun q r => decide (q < r)) (fun q => decide (q < p)) (action S p).2.1 q =
+        isLast S (before S L) (fun q => before S L q p) (action S p).2.1 q)) &&
+    decide (isLast S (fun q r => decide (q < r)) (fun _ => true) (action S p).2.1 q =
+      isLast S (before S L) (fun _ => true) (action S p).2.1 q)
+
+-- For a list `L` without repetition that contains every transaction acting in `S`, the test `agree`
+-- decides whether `S` and `serial S L` agree on all final values and on all reads.
+private theorem agree_iff {S : Schedule} {L : List ℕ} (hnd : L.Nodup) (hmem : ∀ a ∈ S, a.1 ∈ L) :
+    agree S L = true ↔
+      (∀ x, finalValue S (standard S) x = finalValue (serial S L) (standard (serial S L)) x) ∧
+        ∀ t, readValues S t = readValues (serial S L) t := by
+  have hprops {p : ℕ} (hp : p < S.length) := serialPos_props hnd hmem hp
+  have hread {p : ℕ} (hp : p < S.length) :=
+    lastWrite_serial_iff hnd hmem hp.le (hprops hp).1.le (fun _ _ => decide_eq_true_iff)
+      (fun _ hq => before_iff hmem hq hp) (action S p).2.1
+  have hfin := lastWrite_serial_iff hnd hmem le_rfl le_rfl (inside := fun _ => true)
+    (inside' := fun _ => true) (fun q hq => by simp [hq]) fun q hq => by simp [(hprops hq).1]
+  simp only [agree, List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.or_eq_true,
+    decide_eq_true_eq]
+  constructor
+  · intro h
+    have hval := valAt_eq_of_standard hnd hmem fun p hp hr => by
+      change lastWrite (serial S L) (action (serial S L) (serialPos S L p)).2.1 _ = _
+      rw [(hprops hp).2.1]
+      exact (hread hp).2 fun q hq => (h p hp q hq).1.resolve_left (by simp [hr])
+    refine ⟨fun x => ?_, fun t => ?_⟩
+    · have hx := (hfin x).2 fun q hq => by
+        by_cases hw : writesAt S x q = true
+        · have hx : (action S q).2.1 = x := beq_iff_eq.1 (Bool.and_eq_true_iff.1 hw).2
+          exact hx ▸ (h q hq q hq).2
+        · simp [isLast, hw]
+      rw [finalValue_eq, finalValue_eq, hx]
+      cases hl : lastWrite S x S.length with
+      | none => rfl
+      | some q => exact hval q (filter_range_getLast?_some.1 hl).1
+    · simp only [readValues]
+      rw [all_reads_serialPos hnd hmem t, List.map_map]
+      exact List.map_congr_left fun p hp => hval p (List.mem_range.1 (List.mem_filter.1 hp).1)
+  · rintro ⟨hf, hr⟩ p hp q hq
+    refine ⟨?_, (hfin _).1 (lastWrite_eq_of_valueFrom_eq hnd hmem le_rfl le_rfl ?_) q hq⟩
+    · cases hw : (action S p).2.2 with
+      | true => exact Or.inl rfl
+      | false =>
+        have hv : valAt S p = valAt (serial S L) (serialPos S L p) := by
+          have h := hr (action S p).1
+          simp only [readValues] at h
+          rw [all_reads_serialPos hnd hmem, List.map_map] at h
+          exact List.map_inj_left.1 h p (List.mem_filter.2 ⟨List.mem_range.2 hp, by simp [hw]⟩)
+        rw [valAt_read_eq hp hw, valAt_read_eq (hprops hp).1 ((hprops hp).2.1 ▸ hw),
+          (hprops hp).2.1] at hv
+        exact Or.inr ((hread hp).1
+          (lastWrite_eq_of_valueFrom_eq hnd hmem hp.le (hprops hp).1.le hv) q hq)
+    · rw [← finalValue_eq, ← finalValue_eq]
+      exact hf _
+
+/-! ### The check on decoded values -/
+
+-- The check of a list `L` of transactions against an instance `(n, S)`.
+private def check (c : MultiversionSerializabilityInstance × List ℕ) : Bool :=
+  decide (c.2.dedup = c.2) && c.2.all (fun t => decide (t < c.1.1)) &&
+    c.1.2.all (fun a => decide (a.1 ∈ c.2)) && agree c.1.2 c.2
+
+private theorem check_iff {n : ℕ} {S : Schedule} {L : List ℕ} : check ((n, S), L) = true ↔
+    L.Nodup ∧ (∀ t ∈ L, t < n) ∧ (∀ a ∈ S, a.1 ∈ L) ∧ agree S L = true := by
+  simp [check, List.dedup_eq_self, and_assoc]
+
+-- An instance with a certificate that passes the check is well formed and view serializable: append
+-- the missing transactions to the list.
+private theorem check_sound {i : MultiversionSerializabilityInstance} {L : List ℕ}
+    (h : check (i, L) = true) : WellFormed i ∧ ViewSerializabilityFeasible i := by
   obtain ⟨n, S⟩ := i
-  obtain ⟨M, C⟩ := c
-  simp only [check, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨hwfB, hlenB, hzipB⟩, hposB⟩, hrkltB⟩, hrkeqB⟩, hrfNoneB⟩, hrfSomeB⟩, hfwB⟩ := h
-  have hwf : WellFormed (n, S) := fun a ha => by
-    simpa using List.all_eq_true.mp hwfB a ha
-  have hlen : S.length = C.length := of_decide_eq_true hlenB
-  have hactC : ∀ p (hp : p < S.length), (C[p]'(hlen ▸ hp)).1 = action S p := by
-    intro p hp
-    have hmem : (S[p], C[p]'(hlen ▸ hp)) ∈ S.zip C := by
-      rw [List.mem_iff_getElem]
-      exact ⟨p, by simp [hlen]; omega, by simp⟩
-    have heq := (actEq_eq_true _ _).mp (List.all_eq_true.mp hzipB _ hmem)
-    rw [← heq, action, List.getD_eq_getElem _ _ hp]
-  have hpos_iff : ∀ {p q : ℕ} (hp : p < S.length) (hq : q < S.length),
-      (C[p]'(hlen ▸ hp)).2.1 < (C[q]'(hlen ▸ hq)).2.1 ↔ p < q :=
-    fun hp hq => posStrict_iff hposB (hlen ▸ hp) (hlen ▸ hq)
-  have hrklt : ∀ p (hp : p < S.length), (C[p]'(hlen ▸ hp)).2.2 < M := fun p hp =>
-    of_decide_eq_true (List.all_eq_true.mp hrkltB _ (List.getElem_mem (hlen ▸ hp)))
-  have hrkeq : ∀ {p q : ℕ} (hp : p < S.length) (hq : q < S.length),
-      (C[p]'(hlen ▸ hp)).2.2 = (C[q]'(hlen ▸ hq)).2.2 ↔ (action S p).1 = (action S q).1 := by
-    intro p q hp hq
-    have h1 := List.all_eq_true.mp (List.all_eq_true.mp hrkeqB _ (List.getElem_mem (hlen ▸ hp)))
-      _ (List.getElem_mem (hlen ▸ hq))
-    rw [beq_iff_eq, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, hactC p hp, hactC q hq]
-      at h1
-    exact h1
-  obtain ⟨π, hπ_perm, hidx_lt⟩ := build_perm_of_ranks hwf hlen hactC hrklt hrkeq
-  have hπ_nd : π.Nodup := hπ_perm.nodup_iff.mpr List.nodup_range
-  have hπ_mem : ∀ a ∈ S, a.1 ∈ π := fun a ha =>
-    hπ_perm.mem_iff.mpr (List.mem_range.mpr (hwf a ha))
-  have hbef_iff : ∀ {q p : ℕ} (hq : q < S.length) (hp : p < S.length),
-      beforeEntry (C[q]'(hlen ▸ hq)) (C[p]'(hlen ▸ hp)) = true ↔
-        serialPos S π q < serialPos S π p := by
-    intro q p hq hp
-    rw [beforeEntry_eq_true, serialPos_lt_iff hπ_mem hq hp, hidx_lt hq hp, hrkeq hq hp,
-      hpos_iff hq hp]
-  have hstd : ∀ p, p < S.length → (action S p).2.2 = false →
-      standard (serial S π) (serialPos S π p) = (standard S p).map (serialPos S π) := by
-    intro p hp hread
-    have hactp := (serialPos_props hπ_nd hπ_mem hp).2.1
-    cases hs : standard S p with
-    | none =>
-      simp only [Option.map_none]
-      rw [standard, filter_range_getLast?_none] at hs ⊢
-      intro q' hq'lt
-      have hq'len : q' < (serial S π).length := hq'lt.trans (serialPos_props hπ_nd hπ_mem hp).1
-      obtain ⟨q, hq, rfl⟩ := serialPos_surj hπ_nd hπ_mem hq'len
-      rw [(serialPos_props hπ_nd hπ_mem hq).2.1, hactp]
-      by_contra hne
-      have htrue := Bool.eq_true_of_not_eq_false hne
-      have hwv : writesVar (C[q]'(hlen ▸ hq)) (action S p).2.1 = true := by
-        rw [writesVar_eq_true, hactC q hq]
-        exact ⟨((Bool.and_eq_true _ _).mp htrue).1,
-          beq_iff_eq.mp ((Bool.and_eq_true _ _).mp htrue).2⟩
-      have hcl := List.all_eq_true.mp hrfNoneB _ (List.getElem_mem (hlen ▸ hp))
-      rw [hactC p hp, hread] at hcl
-      simp only [Bool.false_or, Bool.or_eq_true] at hcl
-      rcases hcl with hany | hall
-      · obtain ⟨e, he, hqe⟩ := List.any_eq_true.mp hany
-        obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp he
-        have hrS : r < S.length := hlen.symm ▸ hr
-        simp only [Bool.and_eq_true, decide_eq_true_eq, writesVar_eq_true, hactC r hrS] at hqe
-        have hbad := hs r ((hpos_iff hrS hp).mp hqe.1)
-        simp [hqe.2.1, hqe.2.2] at hbad
-      · have hbad := List.all_eq_true.mp hall _ (List.getElem_mem (hlen ▸ hq))
-        rw [(hbef_iff hq hp).mpr hq'lt, hwv] at hbad
-        simp at hbad
-    | some q =>
-      simp only [Option.map_some]
-      rw [standard, filter_range_getLast?_some] at hs ⊢
-      obtain ⟨hqp, hqprop, hqmax⟩ := hs
-      have hq : q < S.length := hqp.trans hp
-      simp only [Bool.and_eq_true, beq_iff_eq] at hqprop
-      have hcl := List.all_eq_true.mp hrfSomeB _ (List.getElem_mem (hlen ▸ hp))
-      rw [hactC p hp, hread] at hcl
-      simp only [Bool.false_or] at hcl
-      have hclq := List.all_eq_true.mp hcl _ (List.getElem_mem (hlen ▸ hq))
-      have hwvq : writesVar (C[q]'(hlen ▸ hq)) (action S p).2.1 = true := by
-        rw [writesVar_eq_true, hactC q hq]; exact hqprop
-      have hqpPos : (C[q]'(hlen ▸ hq)).2.1 < (C[p]'(hlen ▸ hp)).2.1 := (hpos_iff hq hp).mpr hqp
-      simp only [hqpPos, hwvq, decide_true, Bool.and_self, Bool.not_true, Bool.false_or,
-        Bool.or_eq_true] at hclq
-      rcases hclq with hany | hok
-      · obtain ⟨e, he, hmid⟩ := List.any_eq_true.mp hany
-        obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp he
-        have hrS : r < S.length := hlen.symm ▸ hr
-        simp only [Bool.and_eq_true, decide_eq_true_eq, writesVar_eq_true, hactC r hrS] at hmid
-        have hbad := hqmax r ((hpos_iff hq hrS).mp hmid.1.1) ((hpos_iff hrS hp).mp hmid.1.2)
-        simp [hmid.2.1, hmid.2.2] at hbad
-      · obtain ⟨hbef, hall⟩ := Bool.and_eq_true _ _ |>.mp hok
-        refine ⟨(hbef_iff hq hp).mp hbef, ?_, fun r' hqr' hr'p => ?_⟩
-        · rw [(serialPos_props hπ_nd hπ_mem hq).2.1, hactp]
-          simp [hqprop.1, hqprop.2]
-        · have hr'len : r' < (serial S π).length := hr'p.trans (serialPos_props hπ_nd hπ_mem hp).1
-          obtain ⟨r, hr, rfl⟩ := serialPos_surj hπ_nd hπ_mem hr'len
-          rw [(serialPos_props hπ_nd hπ_mem hr).2.1, hactp]
-          by_contra hne
-          have htrue := Bool.eq_true_of_not_eq_false hne
-          have hwvr : writesVar (C[r]'(hlen ▸ hr)) (action S p).2.1 = true := by
-            rw [writesVar_eq_true, hactC r hr]
-            exact ⟨((Bool.and_eq_true _ _).mp htrue).1,
-              beq_iff_eq.mp ((Bool.and_eq_true _ _).mp htrue).2⟩
-          have hbad := List.all_eq_true.mp hall _ (List.getElem_mem (hlen ▸ hr))
-          rw [(hbef_iff hq hr).mpr hqr', (hbef_iff hr hp).mpr hr'p, hwvr] at hbad
-          simp at hbad
-  have hval := valAt_eq_of_standard hπ_nd hπ_mem hstd
-  refine ⟨hwf, π, hπ_perm, fun x => ?_, fun t => ?_⟩
-  · unfold finalValue
-    cases hf : ((List.range S.length).filter fun q =>
-        (action S q).2.2 && (action S q).2.1 == x).getLast? with
-    | none =>
-      rw [filter_range_getLast?_none] at hf
-      have hf' : ((List.range (serial S π).length).filter fun q' =>
-          (action (serial S π) q').2.2 && (action (serial S π) q').2.1 == x).getLast? = none := by
-        rw [filter_range_getLast?_none]
-        intro q' hq'
-        obtain ⟨q, hq, rfl⟩ := serialPos_surj hπ_nd hπ_mem hq'
-        rw [(serialPos_props hπ_nd hπ_mem hq).2.1]
-        exact hf q hq
-      rw [hf']
-    | some q =>
-      rw [filter_range_getLast?_some] at hf
-      obtain ⟨hq, hqprop, hqmax⟩ := hf
-      simp only [Bool.and_eq_true, beq_iff_eq] at hqprop
-      have hf' : ((List.range (serial S π).length).filter fun q' =>
-          (action (serial S π) q').2.2 && (action (serial S π) q').2.1 == x).getLast? =
-          some (serialPos S π q) := by
-        rw [filter_range_getLast?_some]
-        refine ⟨(serialPos_props hπ_nd hπ_mem hq).1, ?_, fun r' hqr' hr'len => ?_⟩
-        · rw [(serialPos_props hπ_nd hπ_mem hq).2.1]
-          simp [hqprop.1, hqprop.2]
-        · obtain ⟨r, hr, rfl⟩ := serialPos_surj hπ_nd hπ_mem hr'len
-          rw [(serialPos_props hπ_nd hπ_mem hr).2.1]
-          by_contra hne
-          have hcl := List.all_eq_true.mp hfwB _ (List.getElem_mem (hlen ▸ hq))
-          rw [hactC q hq, hqprop.1, hqprop.2] at hcl
-          simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at hcl
-          rcases hcl with hany | hall
-          · obtain ⟨e, he, hgt⟩ := List.any_eq_true.mp hany
-            obtain ⟨u, hu, rfl⟩ := List.mem_iff_getElem.mp he
-            have huS : u < S.length := hlen.symm ▸ hu
-            simp only [Bool.and_eq_true, decide_eq_true_eq, writesVar_eq_true, hactC u huS] at hgt
-            have hbad := hqmax u ((hpos_iff hq huS).mp hgt.1) huS
-            simp [hgt.2.1, hgt.2.2] at hbad
-          · have htrue := Bool.eq_true_of_not_eq_false hne
-            have hwvr : writesVar (C[r]'(hlen ▸ hr)) x = true := by
-              rw [writesVar_eq_true, hactC r hr]
-              exact ⟨((Bool.and_eq_true _ _).mp htrue).1,
-                beq_iff_eq.mp ((Bool.and_eq_true _ _).mp htrue).2⟩
-            have hbad := List.all_eq_true.mp hall _ (List.getElem_mem (hlen ▸ hr))
-            rw [(hbef_iff hq hr).mpr hqr', hwvr] at hbad
-            simp at hbad
-      rw [hf']
-      dsimp only
-      have hqV : q < (values S (standard S)).length := by rw [values_length]; exact hq
-      have hq'V : serialPos S π q < (values (serial S π) (standard (serial S π))).length := by
-        rw [values_length]; exact (serialPos_props hπ_nd hπ_mem hq).1
-      have hv := hval q hq
-      dsimp only [valAt] at hv
-      rw [List.getD_eq_getElem _ _ hqV, List.getD_eq_getElem _ _ hq'V] at hv ⊢
-      exact hv
-  · simp only [readValues]
-    rw [all_reads_serialPos hπ_nd hπ_mem t, List.map_map]
-    apply List.map_congr_left
-    intro p hp
-    exact hval p (List.mem_range.mp (List.mem_filter.mp hp).1)
+  obtain ⟨hnd, hlt, hmem, ha⟩ := check_iff.1 h
+  have hs : serial S (L ++ (List.range n).filter (· ∉ L)) = serial S L := by
+    simp only [serial, List.flatMap_append, List.append_right_eq_self, List.flatMap_eq_nil_iff,
+      List.mem_filter, List.filter_eq_nil_iff, decide_eq_true_eq, beq_iff_eq]
+    exact fun t ht a haS hat => ht.2 (hat ▸ hmem a haS)
+  refine ⟨fun a haS => hlt _ (hmem a haS), L ++ (List.range n).filter (· ∉ L), ?_, ?_⟩
+  · refine (List.perm_ext_iff_of_nodup (List.nodup_append.2 ⟨hnd, List.nodup_range.filter _,
+      fun t ht u hu htu => ?_⟩) List.nodup_range).2 fun t => ?_
+    · simp [← htu, ht] at hu
+    · by_cases ht : t ∈ L <;> simp [ht, hlt]
+  · rw [hs]
+    exact (agree_iff hnd hmem).1 ha
 
--- Position tags `0, ..., m - 1` pass `posStrict m`.
-private theorem posStrict_range (f : ℕ → ℕ × ℕ × Bool) (g : ℕ → ℕ) (m : ℕ) :
-    posStrict m ((List.range m).map fun p => (f p, p, g p)) = true := by
-  cases m with
-  | zero => rfl
-  | succ m =>
-    set C := (List.range (m + 1)).map fun p => (f p, p, g p)
-    have hne : C.isEmpty = false := by
-      simp [C, List.range_succ_eq_map]
-    have hlenC : C.length = m + 1 := by simp [C]
-    have htail : C.tail = (List.range m).map fun p => (f (p + 1), p + 1, g (p + 1)) := by
-      simp [C, List.range_succ_eq_map, List.map_map, Function.comp_def]
-    simp only [posStrict, hne, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨by simp [hlenC, htail], List.all_eq_true.mpr fun z hz => ?_⟩
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hz
-    have hkm : k < m + 1 := by simp [hlenC, htail] at hk; omega
-    rw [List.getElem_zip]
-    have h1 : C[k]'(by omega) = (f k, k, g k) := by simp [C]
-    rw [h1]
-    by_cases hkl : k < m
-    · rw [List.getElem_append_left (by simp [htail, hkl])]
-      simp [htail]
-    · have hkeq : k = m := by omega
-      subst hkeq
-      rw [List.getElem_append_right (by simp [htail])]
-      simp [htail, sentinel]
-
--- Completeness: a well-formed view-serializable instance has a passing certificate with small
--- position tags and ranks.
+-- A well-formed view-serializable instance has a certificate that passes the check and lists only
+-- transactions acting in the schedule: keep these from the serial order. Its encoding has at most
+-- `ℓ (2 ℓ + 1)` bits, where `ℓ` is the length of the encoding of the instance.
 private theorem check_complete {i : MultiversionSerializabilityInstance}
     (hwf : WellFormed i) (hfeas : ViewSerializabilityFeasible i) :
-    ∃ C : List Entry, check i (i.2.length, C) = true ∧ C.length = i.2.length ∧
-      ∀ e ∈ C, e.1 ∈ i.2 ∧ e.2.1 < i.2.length ∧ e.2.2 < i.2.length := by
+    ∃ L : List ℕ, check (i, L) = true ∧
+      (bitEncode L).length ≤ (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
   obtain ⟨n, S⟩ := i
-  obtain ⟨π, hπ_perm, hfin, hreads⟩ := hfeas
-  have hπ_nd : π.Nodup := hπ_perm.nodup_iff.mpr List.nodup_range
-  have hπ_mem : ∀ a ∈ S, a.1 ∈ π := fun a ha =>
-    hπ_perm.mem_iff.mpr (List.mem_range.mpr (hwf a ha))
-  -- Compress `π` to the active transactions so every rank is below `S.length`.
-  let πAct : List ℕ := π.filter fun t => S.any fun a => a.1 == t
-  have hπAct_nd : πAct.Nodup := hπ_nd.filter _
-  have hπAct_len : πAct.length ≤ S.length := by
-    have hsub : πAct ⊆ S.map Prod.fst := by
-      intro t ht
-      simp only [πAct, List.mem_filter, List.any_eq_true, beq_iff_eq] at ht
-      obtain ⟨-, a, ha, rfl⟩ := ht
-      exact List.mem_map.mpr ⟨a, ha, rfl⟩
-    exact (List.subperm_of_subset hπAct_nd hsub).length_le.trans (by simp)
-  have hπAct_mem : ∀ a ∈ S, a.1 ∈ πAct := fun a ha =>
-    List.mem_filter.mpr ⟨hπ_mem a ha, List.any_eq_true.mpr ⟨a, ha, by simp⟩⟩
-  have hπAct_idx_lt : ∀ {t₁ t₂ : ℕ}, t₁ ∈ πAct → t₂ ∈ πAct →
-      (πAct.idxOf t₁ < πAct.idxOf t₂ ↔ π.idxOf t₁ < π.idxOf t₂) := by
-    have hsub : ∀ {l : List ℕ} (P : ℕ → Bool), l.Nodup → ∀ {a b : ℕ},
-        a ∈ l.filter P → b ∈ l.filter P →
-        ((l.filter P).idxOf a < (l.filter P).idxOf b ↔ l.idxOf a < l.idxOf b) := by
-      intro l P hl
-      induction l with
-      | nil => intro _ _ h; simp at h
-      | cons x l ih =>
-        intro a b ha hb
-        obtain ⟨hxl, hnd'⟩ := List.nodup_cons.mp hl
-        by_cases hPx : P x = true
-        · rw [List.filter_cons_of_pos hPx] at ha hb ⊢
-          by_cases hxa : x = a
-          · subst hxa
-            by_cases hxb : x = b
-            · subst hxb; simp
-            · simp [List.idxOf_cons_self, List.idxOf_cons_ne _ hxb]
-          · by_cases hxb : x = b
-            · subst hxb; simp [List.idxOf_cons_self, List.idxOf_cons_ne _ hxa]
-            · simp only [List.idxOf_cons_ne _ hxa, List.idxOf_cons_ne _ hxb,
-                Nat.succ_lt_succ_iff]
-              exact ih hnd' ((List.mem_cons.mp ha).resolve_left (Ne.symm hxa))
-                ((List.mem_cons.mp hb).resolve_left (Ne.symm hxb))
-        · rw [List.filter_cons_of_neg (by simpa using hPx)] at ha hb ⊢
-          have hxa : x ≠ a := fun h => hxl (h ▸ (List.mem_filter.mp ha).1)
-          have hxb : x ≠ b := fun h => hxl (h ▸ (List.mem_filter.mp hb).1)
-          simp only [List.idxOf_cons_ne _ hxa, List.idxOf_cons_ne _ hxb, Nat.succ_lt_succ_iff]
-          exact ih hnd' ha hb
-    intro t₁ t₂ h1 h2
-    exact hsub _ hπ_nd h1 h2
-  let C : List Entry := (List.range S.length).map fun p =>
-    (action S p, p, πAct.idxOf (action S p).1)
-  have hClen : C.length = S.length := by simp [C]
-  have hCmem : ∀ {e : Entry}, e ∈ C ↔
-      ∃ p, p < S.length ∧ e = (action S p, p, πAct.idxOf (action S p).1) := by
-    intro e
-    simp only [C, List.mem_map, List.mem_range, eq_comm]
-  have hCget : ∀ p (hp : p < S.length),
-      C[p]'(by simp [C, hp]) = (action S p, p, πAct.idxOf (action S p).1) := by
-    intro p hp; simp [C]
-  have hbef : ∀ {q p : ℕ} (hq : q < S.length) (hp : p < S.length),
-      beforeEntry (action S q, q, πAct.idxOf (action S q).1)
-        (action S p, p, πAct.idxOf (action S p).1) = true ↔
-        serialPos S π q < serialPos S π p := by
-    intro q p hq hp
-    have hqa : (action S q).1 ∈ πAct :=
-      hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hq]; exact List.getElem_mem hq)
-    have hpa : (action S p).1 ∈ πAct :=
-      hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hp]; exact List.getElem_mem hp)
-    rw [beforeEntry_eq_true, serialPos_lt_iff hπ_mem hq hp, hπAct_idx_lt hqa hpa,
-      List.idxOf_inj hqa]
-  -- Two writes with the same symbolic value must be the same position in `S`.
-  have hwrite_inj : ∀ {q₁ q₂ : ℕ}, q₁ < S.length → q₂ < S.length →
-      (action S q₁).2.2 = true → (action S q₂).2.2 = true →
-      valAt S q₁ = valAt (serial S π) (serialPos S π q₂) → q₁ = q₂ := by
-    intro q₁ q₂ hq₁ hq₂ hw₁ hw₂ hv
-    have hpr₂ := serialPos_props hπ_nd hπ_mem hq₂
-    rw [valAt_write hq₁ hw₁, valAt_write hpr₂.1 (hpr₂.2.1 ▸ hw₂), hpr₂.2.1, hpr₂.2.2] at hv
-    obtain ⟨ht, hk, -⟩ := Value.app.inj hv
-    rcases lt_trichotomy q₁ q₂ with h | h | h
-    · exact absurd (stepIdx_strictMono h hq₂ ht) (by omega)
-    · exact h
-    · exact absurd (stepIdx_strictMono h hq₁ ht.symm) (by omega)
-  -- Every read position has the same symbolic value in `S` and `serial S π`.
-  have hread_val : ∀ p (hp : p < S.length), (action S p).2.2 = false →
-      valAt S p = valAt (serial S π) (serialPos S π p) := by
-    intro p hp hread
-    let t := (action S p).1
-    have hr := hreads t
-    simp only [readValues] at hr
-    rw [all_reads_serialPos hπ_nd hπ_mem t, List.map_map] at hr
-    have hpmem : p ∈ (List.range S.length).filter fun q =>
-        (action S q).1 == t && !(action S q).2.2 :=
-      List.mem_filter.mpr ⟨List.mem_range.mpr hp, by simp [t, hread]⟩
-    obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hpmem
-    have hget := congrArg (fun l => l[k]?) hr
-    rw [List.getElem?_map, List.getElem?_map, List.getElem?_eq_getElem hk, hkeq] at hget
-    simpa [valAt] using hget
-  refine ⟨C, ?_, hClen, fun e he => ?_⟩
-  · simp only [check, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨⟨⟨⟨?_, hClen.symm, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-    · exact List.all_eq_true.mpr fun a ha => decide_eq_true (hwf a ha)
-    · refine List.all_eq_true.mpr fun z hz => ?_
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hz
-      have hkS : k < S.length := by simp only [List.length_zip, hClen, min_self] at hk; exact hk
-      rw [List.getElem_zip, hCget k hkS, actEq_eq_true, action, List.getD_eq_getElem _ _ hkS]
-    · exact posStrict_range (action S) (fun p => πAct.idxOf (action S p).1) S.length
-    · refine List.all_eq_true.mpr fun e he => ?_
-      obtain ⟨p, hp, rfl⟩ := hCmem.mp he
-      have hpa : (action S p).1 ∈ πAct :=
-        hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hp]; exact List.getElem_mem hp)
-      exact decide_eq_true ((List.idxOf_lt_length_iff.mpr hpa).trans_le hπAct_len)
-    · refine List.all_eq_true.mpr fun e₁ he₁ => List.all_eq_true.mpr fun e₂ he₂ => ?_
-      obtain ⟨p₁, hp₁, rfl⟩ := hCmem.mp he₁
-      obtain ⟨p₂, hp₂, rfl⟩ := hCmem.mp he₂
-      have h1 : (action S p₁).1 ∈ πAct :=
-        hπAct_mem _ (by rw [action, List.getD_eq_getElem _ _ hp₁]; exact List.getElem_mem hp₁)
-      rw [beq_iff_eq, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
-      exact List.idxOf_inj h1
-    · -- Clause 6: `RF-none`
-      refine List.all_eq_true.mpr fun e he => ?_
-      obtain ⟨p, hp, rfl⟩ := hCmem.mp he
-      cases hwr : (action S p).2.2 with
-      | true => simp
-      | false =>
-        simp only [Bool.false_or, Bool.or_eq_true]
-        cases hst : standard S p with
-        | some q =>
-          left
-          rw [standard, filter_range_getLast?_some] at hst
-          obtain ⟨hqp, hqprop, -⟩ := hst
-          simp only [Bool.and_eq_true, beq_iff_eq] at hqprop
-          refine List.any_eq_true.mpr ⟨(action S q, q, πAct.idxOf (action S q).1),
-            hCmem.mpr ⟨q, hqp.trans hp, rfl⟩, ?_⟩
-          simp [writesVar, hqp, hqprop.1, hqprop.2]
-        | none =>
-          right
-          have hvalp := hread_val p hp hwr
-          have hpr := serialPos_props hπ_nd hπ_mem hp
-          rw [valAt_read hp hwr, hst, valAt_read hpr.1 (hpr.2.1 ▸ hwr), hpr.2.1] at hvalp
-          have hst' : standard (serial S π) (serialPos S π p) = none := by
-            cases hq' : standard (serial S π) (serialPos S π p) with
-            | none => rfl
-            | some q' =>
-              simp only [hq'] at hvalp
-              rw [standard, filter_range_getLast?_some] at hq'
-              have hq'len : q' < (serial S π).length := hq'.1.trans hpr.1
-              have hq'w : (action (serial S π) q').2.2 = true :=
-                (Bool.and_eq_true _ _).mp hq'.2.1 |>.1
-              rw [valAt_write hq'len hq'w] at hvalp
-              cases hvalp
-          rw [standard, filter_range_getLast?_none] at hst'
-          refine List.all_eq_true.mpr fun e' he' => ?_
-          obtain ⟨q, hq, rfl⟩ := hCmem.mp he'
-          rw [Bool.not_eq_true', Bool.and_eq_false_iff]
-          by_cases hlt : serialPos S π q < serialPos S π p
-          · right
-            have hfalse := hst' (serialPos S π q) hlt
-            rw [(serialPos_props hπ_nd hπ_mem hq).2.1, hpr.2.1] at hfalse
-            simpa [writesVar] using hfalse
-          · left
-            exact Bool.eq_false_iff.mpr fun h => hlt ((hbef hq hp).mp h)
-    · -- Clause 7: `RF-some`
-      refine List.all_eq_true.mpr fun e he => ?_
-      obtain ⟨p, hp, rfl⟩ := hCmem.mp he
-      cases hwr : (action S p).2.2 with
-      | true => simp
-      | false =>
-        simp only [Bool.false_or]
-        refine List.all_eq_true.mpr fun eq heq => ?_
-        obtain ⟨q, hq, rfl⟩ := hCmem.mp heq
-        by_cases hcond : q < p ∧ (action S q).2.2 = true ∧ (action S q).2.1 = (action S p).2.1
-        · obtain ⟨hqp, hqw, hqx⟩ := hcond
-          by_cases hmid : ∃ r, q < r ∧ r < p ∧ (action S r).2.2 = true ∧
-              (action S r).2.1 = (action S p).2.1
-          · obtain ⟨r, hqr, hrp, hrw, hrx⟩ := hmid
-            simp only [Bool.or_eq_true]
-            left; right
-            exact List.any_eq_true.mpr ⟨(action S r, r, πAct.idxOf (action S r).1),
-              hCmem.mpr ⟨r, hrp.trans hp, rfl⟩, by simp [writesVar, hqr, hrp, hrw, hrx]⟩
-          · simp only [Bool.or_eq_true]
-            right
-            have hst : standard S p = some q := by
-              rw [standard, filter_range_getLast?_some]
-              refine ⟨hqp, by simp [hqw, hqx], fun r hqr hrp => ?_⟩
-              by_contra hne
-              have hrt : ((action S r).2.2 && ((action S r).2.1 == (action S p).2.1)) = true := by
-                cases h : ((action S r).2.2 && ((action S r).2.1 == (action S p).2.1)) <;> simp_all
-              simp only [Bool.and_eq_true, beq_iff_eq] at hrt
-              exact hmid ⟨r, hqr, hrp, hrt.1, hrt.2⟩
-            have hvalp := hread_val p hp hwr
-            have hpr := serialPos_props hπ_nd hπ_mem hp
-            rw [valAt_read hp hwr, hst, valAt_read hpr.1 (hpr.2.1 ▸ hwr), hpr.2.1] at hvalp
-            have hst' : standard (serial S π) (serialPos S π p) = some (serialPos S π q) := by
-              cases hq' : standard (serial S π) (serialPos S π p) with
-              | none =>
-                simp only [hq'] at hvalp
-                rw [valAt_write hq hqw] at hvalp
-                cases hvalp
-              | some q' =>
-                simp only [hq'] at hvalp
-                have hq'info := filter_range_getLast?_some.mp hq'
-                have hq'len : q' < (serial S π).length := hq'info.1.trans hpr.1
-                obtain ⟨q₂, hq₂, rfl⟩ := serialPos_surj hπ_nd hπ_mem hq'len
-                have hq₂w : (action S q₂).2.2 = true := by
-                  have h := (Bool.and_eq_true _ _).mp hq'info.2.1 |>.1
-                  rwa [(serialPos_props hπ_nd hπ_mem hq₂).2.1] at h
-                have hqq₂ := hwrite_inj hq hq₂ hqw hq₂w hvalp
-                subst hqq₂
-                rfl
-            rw [standard, filter_range_getLast?_some] at hst'
-            rw [Bool.and_eq_true]
-            refine ⟨(hbef hq hp).mpr hst'.1, List.all_eq_true.mpr fun er her => ?_⟩
-            obtain ⟨r, hr, rfl⟩ := hCmem.mp her
-            rw [Bool.not_eq_true']
-            by_cases h1 : serialPos S π q < serialPos S π r
-            · by_cases h2 : serialPos S π r < serialPos S π p
-              · have hfalse := hst'.2.2 (serialPos S π r) h1 h2
-                rw [(serialPos_props hπ_nd hπ_mem hr).2.1, hpr.2.1] at hfalse
-                simp only [writesVar, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-                right
-                rcases Bool.and_eq_false_iff.mp hfalse with h | h
-                · exact Or.inl h
-                · exact Or.inr (beq_eq_false_iff_ne.mp h)
-              · have hf : beforeEntry (action S r, r, πAct.idxOf (action S r).1)
-                    (action S p, p, πAct.idxOf (action S p).1) = false :=
-                  Bool.eq_false_iff.mpr fun h => h2 ((hbef hr hp).mp h)
-                simp [hf]
-            · have hf : beforeEntry (action S q, q, πAct.idxOf (action S q).1)
-                  (action S r, r, πAct.idxOf (action S r).1) = false :=
-                Bool.eq_false_iff.mpr fun h => h1 ((hbef hq hr).mp h)
-              simp [hf]
-        · have hf : (decide (q < p) && writesVar (action S q, q, πAct.idxOf (action S q).1)
-              (action S p).2.1) = false := by
-            rw [Bool.eq_false_iff]
-            intro h
-            simp only [Bool.and_eq_true, decide_eq_true_eq, writesVar_eq_true] at h
-            exact hcond h
-          simp [hf]
-    · -- Clause 8: `FW`
-      refine List.all_eq_true.mpr fun eq heq => ?_
-      obtain ⟨q, hq, rfl⟩ := hCmem.mp heq
-      cases hqw : (action S q).2.2 with
-      | false => simp
-      | true =>
-        simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-        by_cases hlater : ∃ r < S.length, q < r ∧ (action S r).2.2 = true ∧
-            (action S r).2.1 = (action S q).2.1
-        · obtain ⟨r, hr, hqr, hrw, hrx⟩ := hlater
-          left
-          exact List.any_eq_true.mpr ⟨(action S r, r, πAct.idxOf (action S r).1),
-            hCmem.mpr ⟨r, hr, rfl⟩, by simp [writesVar, hqr, hrw, hrx]⟩
-        · right
-          let x := (action S q).2.1
-          have hfinS : ((List.range S.length).filter fun r =>
-              (action S r).2.2 && (action S r).2.1 == x).getLast? = some q := by
-            rw [filter_range_getLast?_some]
-            refine ⟨hq, by simp [hqw, x], fun r hqr hr => ?_⟩
-            by_contra hne
-            have hrt : ((action S r).2.2 && ((action S r).2.1 == x)) = true := by
-              cases h : ((action S r).2.2 && ((action S r).2.1 == x)) <;> simp_all
-            simp only [Bool.and_eq_true, beq_iff_eq] at hrt
-            exact hlater ⟨r, hr, hqr, hrt.1, hrt.2⟩
-          have hfx := hfin x
-          unfold finalValue at hfx
-          rw [hfinS] at hfx
-          have hfinS' : ((List.range (serial S π).length).filter fun r' =>
-              (action (serial S π) r').2.2 && (action (serial S π) r').2.1 == x).getLast? =
-              some (serialPos S π q) := by
-            cases hq' : ((List.range (serial S π).length).filter fun r' =>
-                (action (serial S π) r').2.2 && (action (serial S π) r').2.1 == x).getLast? with
-            | none =>
-              simp only [hq'] at hfx
-              have hqV : q < (values S (standard S)).length := by rw [values_length]; exact hq
-              have hv : valAt S q = .init x := by
-                rw [valAt, List.getD_eq_getElem _ _ hqV]
-                rwa [List.getD_eq_getElem _ _ hqV] at hfx
-              rw [valAt_write hq hqw] at hv
-              cases hv
-            | some q' =>
-              simp only [hq'] at hfx
-              have hq'info := filter_range_getLast?_some.mp hq'
-              obtain ⟨q₂, hq₂, rfl⟩ := serialPos_surj hπ_nd hπ_mem hq'info.1
-              have hq₂w : (action S q₂).2.2 = true := by
-                have h := (Bool.and_eq_true _ _).mp hq'info.2.1 |>.1
-                rwa [(serialPos_props hπ_nd hπ_mem hq₂).2.1] at h
-              have hqV : q < (values S (standard S)).length := by rw [values_length]; exact hq
-              have hq₂V : serialPos S π q₂ <
-                  (values (serial S π) (standard (serial S π))).length := by
-                rw [values_length]; exact hq'info.1
-              have hv : valAt S q = valAt (serial S π) (serialPos S π q₂) := by
-                rw [valAt, valAt, List.getD_eq_getElem _ _ hqV, List.getD_eq_getElem _ _ hq₂V]
-                rwa [List.getD_eq_getElem _ _ hqV, List.getD_eq_getElem _ _ hq₂V] at hfx
-              have hqq₂ := hwrite_inj hq hq₂ hqw hq₂w hv
-              subst hqq₂
-              rfl
-          rw [filter_range_getLast?_some] at hfinS'
-          refine List.all_eq_true.mpr fun er her => ?_
-          obtain ⟨r, hr, rfl⟩ := hCmem.mp her
-          rw [Bool.not_eq_true', Bool.and_eq_false_iff]
-          by_cases hlt : serialPos S π q < serialPos S π r
-          · right
-            have hfalse := hfinS'.2.2 (serialPos S π r) hlt (serialPos_props hπ_nd hπ_mem hr).1
-            rw [(serialPos_props hπ_nd hπ_mem hr).2.1] at hfalse
-            simpa [writesVar, x] using hfalse
-          · left
-            exact Bool.eq_false_iff.mpr fun h => hlt ((hbef hq hr).mp h)
-  · obtain ⟨p, hp, rfl⟩ := hCmem.mp he
-    have ha : action S p ∈ S := by
-      rw [action, List.getD_eq_getElem _ _ hp]
-      exact List.getElem_mem hp
-    exact ⟨ha, hp, (List.idxOf_lt_length_iff.mpr (hπAct_mem _ ha)).trans_le hπAct_len⟩
+  obtain ⟨π, hπ, hv⟩ := hfeas
+  let L := π.filter fun t => decide (t ∈ S.map Prod.fst)
+  have hnd : L.Nodup := (hπ.nodup_iff.2 List.nodup_range).filter _
+  have hsub : L ⊆ S.map Prod.fst := fun t ht => of_decide_eq_true (List.mem_filter.1 ht).2
+  have hmem : ∀ a ∈ S, a.1 ∈ L := fun a ha => List.mem_filter.2
+    ⟨hπ.mem_iff.2 (List.mem_range.2 (hwf a ha)), decide_eq_true (List.mem_map_of_mem ha)⟩
+  have hs : serial S L = serial S π := by
+    simp only [L, serial]
+    clear * -
+    induction π with
+    | nil => rfl
+    | cons t π ih =>
+      by_cases ht : t ∈ S.map Prod.fst
+      · rw [List.filter_cons_of_pos (by simpa using ht), List.flatMap_cons, ih, List.flatMap_cons]
+      · rw [List.filter_cons_of_neg (by simpa using ht), ih, List.flatMap_cons,
+          List.filter_eq_nil_iff.2 fun a ha hat => ht (List.mem_map.2 ⟨a, ha, by simpa using hat⟩),
+          List.nil_append]
+  refine ⟨L, check_iff.2 ⟨hnd, fun t ht => List.mem_range.1 (hπ.subset (List.mem_of_mem_filter ht)),
+    hmem, (agree_iff hnd hmem).2 (hs ▸ hv)⟩, ?_⟩
+  have hS := PolyRaw.length_encode_snd_le (n, S)
+  refine (PolyRaw.length_encode_list_le L (bitEncode (n, S)).length fun t ht => ?_).trans
+    (Nat.mul_le_mul_right _ ?_)
+  · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 (hsub ht)
+    exact ((PolyRaw.length_encode_fst_le a).trans (PolyRaw.length_encode_mem_le ha)).trans hS
+  · calc L.length ≤ (S.map Prod.fst).length := (List.subperm_of_subset hnd hsub).length_le
+      _ = S.length := List.length_map _
+      _ ≤ _ := (PolyRaw.length_le_encode_list S).trans hS
 
-/-! ### Certificate size bound -/
-
-private theorem length_bitEncode_action_le {b : List Bool} {a : ℕ × ℕ × Bool}
-    (hb : bitDecode b = some a) : (bitEncode a).length ≤ b.length + 5 := by
-  obtain ⟨t, v, w⟩ := a
-  obtain ⟨tp, r, rfl, htp, hr⟩ := decoded_pair_parts hb
-  obtain ⟨vp, wp, rfl, hvp, hwp⟩ := decoded_pair_parts hr
-  have ht : t.size ≤ tp.length + 1 := by
-    rw [← (Option.some.inj htp : decodeNat tp = t), ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le tp
-  have hv : v.size ≤ vp.length + 1 := by
-    rw [← (Option.some.inj hvp : decodeNat vp = v), ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le vp
-  change (delimit (bitEncode t) ++ (delimit (bitEncode v) ++ [w])).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-    List.length_singleton]
-  omega
-
-private theorem length_certificate_le {x : List Bool} {i : MultiversionSerializabilityInstance}
-    (hx : bitDecode x = some i) {C : List Entry} (hClen : C.length = i.2.length)
-    (hC : ∀ e ∈ C, e.1 ∈ i.2 ∧ e.2.1 < i.2.length ∧ e.2.2 < i.2.length) :
-    (bitEncode ((i.2.length, C) : Certificate)).length ≤ 15 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, S⟩ := i
-  obtain ⟨Np, Sp, rfl, -, hSp⟩ := decoded_pair_parts hx
-  have hSlen : S.length ≤ Sp.length := decoded_list_length_le hSp
-  have hL : Sp.length ≤ (delimit Np ++ Sp).length := by simp
-  set L := (delimit Np ++ Sp).length
-  have hS_le_L : S.length ≤ L := hSlen.trans hL
-  have hsum : (S.map fun a => (bitEncode a).length - 5).sum ≤ Sp.length :=
-    sum_le_of_decode (fun a => (bitEncode a).length - 5)
-      (fun _ _ hb => by have := length_bitEncode_action_le hb; omega) hSp
-  have hact_le : ∀ a ∈ S, (bitEncode a).length ≤ L + 5 := by
-    intro a ha
-    have hle : (bitEncode a).length - 5 ≤ (S.map fun a => (bitEncode a).length - 5).sum :=
-      List.le_sum_of_mem (List.mem_map.mpr ⟨a, ha, rfl⟩)
-    omega
-  have hnat_size : ∀ k, k ≤ L → k.size ≤ L := fun k hk =>
-    Nat.size_le.mpr (hk.trans_lt Nat.lt_two_pow_self)
-  have hCenc : ∀ cs : List Entry, (∀ e ∈ cs, e.1 ∈ S ∧ e.2.1 < S.length ∧ e.2.2 < S.length) →
-      (bitEncode cs).length ≤ cs.length * (10 * L + 25) := by
-    intro cs hcs
-    induction cs with
-    | nil => simp; rfl
-    | cons e cs ih =>
-      obtain ⟨ha, hp, hr⟩ := hcs e (by simp)
-      have ha' := hact_le e.1 ha
-      have hp' := hnat_size e.2.1 (by omega)
-      have hr' := hnat_size e.2.2 (by omega)
-      have ht := ih fun e' he' => hcs e' (by simp [he'])
-      change (delimit (delimit (bitEncode e.1) ++ (delimit (bitEncode e.2.1) ++ bitEncode e.2.2)) ++
-        bitEncode cs).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-        List.length_cons, Nat.add_mul] at ht ⊢
-      omega
-  dsimp only at hClen hC
-  have hCbound := hCenc C hC
-  have hMsize := hnat_size S.length hS_le_L
-  change (delimit (bitEncode S.length) ++ bitEncode C).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have hmul : C.length * (10 * L + 25) ≤ L * (10 * L + 25) :=
-    Nat.mul_le_mul_right _ (by omega)
-  nlinarith
-
-/-! ### Raw bitstring verifier -/
-
--- Raw accessors for an action `(t, x, w)` and an entry `(a, p, r)`.
-private def actTxnR (a : List Bool) : List Bool := firstFrame a
-private def actVarR (a : List Bool) : List Bool := firstFrame (afterFrame a)
-private def actWrR (a : List Bool) : Bool := (afterFrame (afterFrame a)).headD false
-
-private def entActR (e : List Bool) : List Bool := firstFrame e
-private def entPosR (e : List Bool) : List Bool := firstFrame (afterFrame e)
-private def entRankR (e : List Bool) : List Bool := afterFrame (afterFrame e)
-
-private def actEqRaw (a b : List Bool) : Bool :=
-  decide (decodeNat (actTxnR a) = decodeNat (actTxnR b)) &&
-    decide (decodeNat (actVarR a) = decodeNat (actVarR b)) &&
-    (actWrR a == actWrR b)
-
-private def beforeRaw (e₁ e₂ : List Bool) : Bool :=
-  decide (decodeNat (entRankR e₁) < decodeNat (entRankR e₂)) ||
-    (decide (decodeNat (entRankR e₁) = decodeNat (entRankR e₂)) &&
-      decide (decodeNat (entPosR e₁) < decodeNat (entPosR e₂)))
-
-private def writesVarRaw (e x : List Bool) : Bool :=
-  actWrR (entActR e) && decide (decodeNat (actVarR (entActR e)) = decodeNat x)
-
-private def sentinelRaw (M : List Bool) : List Bool :=
-  delimit (bitEncode ((0 : ℕ), (0 : ℕ), false)) ++ (delimit M ++ [])
-
-private def posStrictRaw (M C : List Bool) : Bool :=
-  C.isEmpty ||
-    all2 (fun _ e₁ e₂ => decide (decodeNat (entPosR e₁) < decodeNat (entPosR e₂)))
-      [] C (afterFrame C ++ delimit (sentinelRaw M))
-
-private def rankMatchInnerRaw (e₁ e₂ : List Bool) : Bool :=
-  decide (decodeNat (entRankR e₁) = decodeNat (entRankR e₂)) ==
-    decide (decodeNat (actTxnR (entActR e₁)) = decodeNat (actTxnR (entActR e₂)))
-
-private def rankMatchOuterRaw (C e₁ : List Bool) : Bool :=
-  allF rankMatchInnerRaw e₁ C
-
-private def earlierWriteRaw (p q : List Bool) : Bool :=
-  decide (decodeNat (entPosR q) < decodeNat (entPosR p)) &&
-    writesVarRaw q (actVarR (entActR p))
-
-private def beforeWriteRaw (p q : List Bool) : Bool :=
-  !(beforeRaw q p && writesVarRaw q (actVarR (entActR p)))
-
-private def rfNoneRaw (C p : List Bool) : Bool :=
-  actWrR (entActR p) || anyF earlierWriteRaw p C || allF beforeWriteRaw p C
-
--- Context `pq = delimit p ++ q`, element `q'`.
-private def betweenOrigRaw (pq q' : List Bool) : Bool :=
-  decide (decodeNat (entPosR (afterFrame pq)) < decodeNat (entPosR q')) &&
-    decide (decodeNat (entPosR q') < decodeNat (entPosR (firstFrame pq))) &&
-    writesVarRaw q' (actVarR (entActR (firstFrame pq)))
-
--- Context `pq = delimit p ++ q`, element `q'`.
-private def notBetweenSerRaw (pq q' : List Bool) : Bool :=
-  !(beforeRaw (afterFrame pq) q' && beforeRaw q' (firstFrame pq) &&
-    writesVarRaw q' (actVarR (entActR (firstFrame pq))))
-
--- Context `Cp = delimit C ++ p`, element `q`.
-private def rfSomeInnerRaw (Cp q : List Bool) : Bool :=
-  !(decide (decodeNat (entPosR q) < decodeNat (entPosR (afterFrame Cp))) &&
-      writesVarRaw q (actVarR (entActR (afterFrame Cp)))) ||
-    anyF betweenOrigRaw (delimit (afterFrame Cp) ++ q) (firstFrame Cp) ||
-    (beforeRaw q (afterFrame Cp) &&
-      allF notBetweenSerRaw (delimit (afterFrame Cp) ++ q) (firstFrame Cp))
-
-private def rfSomeOuterRaw (C p : List Bool) : Bool :=
-  actWrR (entActR p) || allF rfSomeInnerRaw (delimit C ++ p) C
-
-private def laterWriteRaw (q q' : List Bool) : Bool :=
-  decide (decodeNat (entPosR q) < decodeNat (entPosR q')) &&
-    writesVarRaw q' (actVarR (entActR q))
-
-private def notAfterWriteRaw (q q' : List Bool) : Bool :=
-  !(beforeRaw q q' && writesVarRaw q' (actVarR (entActR q)))
-
-private def fwRaw (C q : List Bool) : Bool :=
-  !actWrR (entActR q) || anyF laterWriteRaw q C || allF notAfterWriteRaw q C
-
-private def checkRaw (x w : List Bool) : Bool :=
-  allF (fun N a => decide (decodeNat (actTxnR a) < decodeNat N)) (firstFrame x) (afterFrame x) &&
-  all2 (fun _ a e => actEqRaw a (entActR e)) [] (afterFrame x) (afterFrame w) &&
-  posStrictRaw (firstFrame w) (afterFrame w) &&
-  allF (fun M e => decide (decodeNat (entRankR e) < decodeNat M)) (firstFrame w) (afterFrame w) &&
-  allF rankMatchOuterRaw (afterFrame w) (afterFrame w) &&
-  allF rfNoneRaw (afterFrame w) (afterFrame w) &&
-  allF rfSomeOuterRaw (afterFrame w) (afterFrame w) &&
-  allF fwRaw (afterFrame w) (afterFrame w)
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MultiversionSerializabilityInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check agrees with the decoded check -/
-
-private theorem decode_action_fields {a_raw : List Bool} {a : ℕ × ℕ × Bool}
-    (h : bitDecode a_raw = some a) :
-    decodeNat (actTxnR a_raw) = a.1 ∧ decodeNat (actVarR a_raw) = a.2.1 ∧
-      actWrR a_raw = a.2.2 := by
-  obtain ⟨t, v, w⟩ := a
-  obtain ⟨h1, hr⟩ := decode_pair_fields h
-  obtain ⟨h2, h3⟩ := decode_pair_fields hr
-  refine ⟨Option.some.inj h1, Option.some.inj h2, ?_⟩
-  simp [actWrR, bool_eq_of_decode h3]
-
-private theorem decode_entry_fields {e_raw : List Bool} {e : Entry}
-    (h : bitDecode e_raw = some e) :
-    bitDecode (entActR e_raw) = some e.1 ∧ decodeNat (entPosR e_raw) = e.2.1 ∧
-      decodeNat (entRankR e_raw) = e.2.2 := by
-  obtain ⟨a, p, r⟩ := e
-  obtain ⟨h1, hr⟩ := decode_pair_fields h
-  obtain ⟨h2, h3⟩ := decode_pair_fields hr
-  exact ⟨h1, Option.some.inj h2, Option.some.inj h3⟩
-
-private theorem beforeRaw_eq {e₁_raw e₂_raw : List Bool} {e₁ e₂ : Entry}
-    (h1 : bitDecode e₁_raw = some e₁) (h2 : bitDecode e₂_raw = some e₂) :
-    beforeRaw e₁_raw e₂_raw = beforeEntry e₁ e₂ := by
-  obtain ⟨-, hp1, hr1⟩ := decode_entry_fields h1
-  obtain ⟨-, hp2, hr2⟩ := decode_entry_fields h2
-  simp [beforeRaw, beforeEntry, hp1, hr1, hp2, hr2]
-
-private theorem writesVarRaw_eq {e_raw : List Bool} {e : Entry} (he : bitDecode e_raw = some e)
-    (x_raw : List Bool) : writesVarRaw e_raw x_raw = writesVar e (decodeNat x_raw) := by
-  obtain ⟨ha, -, -⟩ := decode_entry_fields he
-  obtain ⟨-, hv, hw⟩ := decode_action_fields ha
-  simp [writesVarRaw, writesVar, hv, hw]
-
-private theorem decode_sentinelRaw (M_raw : List Bool) :
-    bitDecode (α := Entry) (sentinelRaw M_raw) = some (sentinel (decodeNat M_raw)) := by
-  have hmk : ∀ {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-      {x y : List Bool} {a : A} {b : B},
-      bitDecode x = some a → bitDecode y = some b → bitDecode (delimit x ++ y) = some (a, b) := by
-    intro A B _ _ x y a b hx hy
-    change (match undelimit (delimit x ++ y) with
-      | none => none
-      | some (u, v) => match bitDecode (α := A) u, bitDecode (α := B) v with
-        | some a, some b => some (a, b)
-        | _, _ => none) = _
-    rw [undelimit_delimit]
-    simp only [hx, hy]
-  exact hmk (bitDecode_bitEncode ((0 : ℕ), (0 : ℕ), false))
-    (hmk (show bitDecode (α := ℕ) M_raw = some (decodeNat M_raw) from rfl)
-      (show bitDecode (α := ℕ) [] = some 0 from rfl))
-
-private theorem posStrictRaw_eq {M_raw C_raw : List Bool} {M : ℕ} {C : List Entry}
-    (hM : bitDecode M_raw = some M) (hC : bitDecode C_raw = some C) :
-    posStrictRaw M_raw C_raw = posStrict M C := by
-  change (undelimitBlocks C_raw).bind (List.mapM bitDecode) = some C at hC
-  obtain ⟨bs, hbs, hmap⟩ := Option.bind_eq_some_iff.mp hC
-  have hfa := List.mapM_eq_some_iff_forall₂.mp hmap
-  have hCr : C_raw = (bs.map delimit).flatten := blocks_decode_sound hbs
-  cases hfa with
-  | nil =>
-    rw [hCr]
-    rfl
-  | @cons b0 e0 bs' es' hb0 hfa' =>
-    have hCne : C_raw.isEmpty = false := by
-      rw [hCr, List.map_cons, List.flatten_cons]
-      cases b0 <;> rfl
-    have hafter : afterFrame C_raw = (bs'.map delimit).flatten := by
-      rw [hCr, List.map_cons, List.flatten_cons, afterFrame_delimit]
-    have htail_dec : bitDecode (α := List Entry)
-        (afterFrame C_raw ++ delimit (sentinelRaw M_raw)) = some (es' ++ [sentinel M]) := by
-      rw [hafter]
-      have hflat : (bs'.map delimit).flatten ++ delimit (sentinelRaw M_raw) =
-          ((bs' ++ [sentinelRaw M_raw]).map delimit).flatten := by
-        simp [List.map_append, List.flatten_append]
-      change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-      rw [hflat, undelimitBlocks_flatten_delimit]
-      change (bs' ++ [sentinelRaw M_raw]).mapM bitDecode = _
-      rw [List.mapM_eq_some_iff_forall₂]
-      have hsent : bitDecode (α := Entry) (sentinelRaw M_raw) = some (sentinel M) := by
-        rw [decode_sentinelRaw, Option.some.inj hM]
-      clear hmap hbs hCr hCne hafter hflat hb0 hC
-      induction hfa' with
-      | nil => exact .cons hsent .nil
-      | cons h _ ih => exact .cons h ih
-    have hC_dec : bitDecode (α := List Entry) C_raw = some (e0 :: es') := by
-      change (undelimitBlocks C_raw).bind (List.mapM bitDecode) = _
-      rw [hbs]
-      exact List.mapM_eq_some_iff_forall₂.mpr (.cons hb0 hfa')
-    simp only [posStrictRaw, posStrict, hCne, List.isEmpty_cons, Bool.false_or, List.tail_cons]
-    refine all2_decode (Q := fun a1 a2 => decide (a1.2.1 < a2.2.1)) hC_dec htail_dec
-      fun x1 x2 a1 a2 hx1 hx2 => ?_
-    obtain ⟨-, hp1, -⟩ := decode_entry_fields hx1
-    obtain ⟨-, hp2, -⟩ := decode_entry_fields hx2
-    simp [hp1, hp2]
-
-private theorem checkRaw_eq {x w : List Bool} {i : MultiversionSerializabilityInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, S⟩ := i
-  obtain ⟨M, C⟩ := c
-  obtain ⟨hN, hS⟩ := decode_pair_fields hx
-  obtain ⟨hM, hC⟩ := decode_pair_fields hw
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have eM : decodeNat (firstFrame w) = M := Option.some.inj hM
-  have h1 : allF (fun N a => decide (decodeNat (actTxnR a) < decodeNat N)) (firstFrame x)
-      (afterFrame x) = S.all fun a => decide (a.1 < n) := by
-    rw [allF_decode hS]
-    intro a_raw a ha
-    rw [(decode_action_fields ha).1, en]
-  have h2 : all2 (fun _ a e => actEqRaw a (entActR e)) [] (afterFrame x) (afterFrame w) =
-      (decide (S.length = C.length) && (S.zip C).all fun z => actEq z.1 z.2.1) := by
-    refine all2_decode (Q := fun a e => actEq a e.1) hS hC fun a_raw e_raw a e ha he => ?_
-    obtain ⟨ht1, hv1, hw1⟩ := decode_action_fields ha
-    obtain ⟨ha2, -, -⟩ := decode_entry_fields he
-    obtain ⟨ht2, hv2, hw2⟩ := decode_action_fields ha2
-    simp [actEqRaw, actEq, ht1, hv1, hw1, ht2, hv2, hw2]
-  have h3 := posStrictRaw_eq hM hC
-  have h4 : allF (fun M e => decide (decodeNat (entRankR e) < decodeNat M)) (firstFrame w)
-      (afterFrame w) = C.all fun e => decide (e.2.2 < M) := by
-    rw [allF_decode hC]
-    intro e_raw e he
-    rw [(decode_entry_fields he).2.2, eM]
-  have h5 : allF rankMatchOuterRaw (afterFrame w) (afterFrame w) =
-      C.all fun e₁ => C.all fun e₂ => decide (e₁.2.2 = e₂.2.2) == decide (e₁.1.1 = e₂.1.1) := by
-    rw [allF_decode hC]
-    intro e₁_raw e₁ he₁
-    rw [rankMatchOuterRaw, allF_decode hC]
-    intro e₂_raw e₂ he₂
-    obtain ⟨ha1, -, hr1⟩ := decode_entry_fields he₁
-    obtain ⟨ha2, -, hr2⟩ := decode_entry_fields he₂
-    rw [rankMatchInnerRaw, hr1, hr2, (decode_action_fields ha1).1, (decode_action_fields ha2).1]
-  have h6 : allF rfNoneRaw (afterFrame w) (afterFrame w) =
-      C.all fun p => p.1.2.2 ||
-        C.any (fun q => decide (q.2.1 < p.2.1) && writesVar q p.1.2.1) ||
-        C.all (fun q => !(beforeEntry q p && writesVar q p.1.2.1)) := by
-    rw [allF_decode hC]
-    intro p_raw p hp
-    obtain ⟨hap, hpp, -⟩ := decode_entry_fields hp
-    obtain ⟨-, hvp, hwp⟩ := decode_action_fields hap
-    rw [rfNoneRaw, hwp, anyF_decode hC, allF_decode hC]
-    · intro q_raw q hq
-      rw [beforeWriteRaw, beforeRaw_eq hq hp, writesVarRaw_eq hq, hvp]
-    · intro q_raw q hq
-      rw [earlierWriteRaw, (decode_entry_fields hq).2.1, hpp, writesVarRaw_eq hq, hvp]
-  have h7 : allF rfSomeOuterRaw (afterFrame w) (afterFrame w) =
-      C.all fun p => p.1.2.2 ||
-        C.all fun q => !(decide (q.2.1 < p.2.1) && writesVar q p.1.2.1) ||
-          C.any (fun q' => decide (q.2.1 < q'.2.1) && decide (q'.2.1 < p.2.1) &&
-            writesVar q' p.1.2.1) ||
-          (beforeEntry q p &&
-            C.all fun q' => !(beforeEntry q q' && beforeEntry q' p && writesVar q' p.1.2.1)) := by
-    rw [allF_decode hC]
-    intro p_raw p hp
-    obtain ⟨hap, hpp, -⟩ := decode_entry_fields hp
-    obtain ⟨-, hvp, hwp⟩ := decode_action_fields hap
-    rw [rfSomeOuterRaw, hwp, allF_decode hC]
-    intro q_raw q hq
-    obtain ⟨-, hpq, -⟩ := decode_entry_fields hq
-    simp only [rfSomeInnerRaw, firstFrame_delimit, afterFrame_delimit]
-    rw [hpq, hpp, writesVarRaw_eq hq, hvp, beforeRaw_eq hq hp, anyF_decode hC, allF_decode hC]
-    · intro r_raw r hr
-      simp only [notBetweenSerRaw, firstFrame_delimit, afterFrame_delimit]
-      rw [beforeRaw_eq hq hr, beforeRaw_eq hr hp, writesVarRaw_eq hr, hvp]
-    · intro r_raw r hr
-      simp only [betweenOrigRaw, firstFrame_delimit, afterFrame_delimit]
-      rw [hpq, (decode_entry_fields hr).2.1, hpp, writesVarRaw_eq hr, hvp]
-  have h8 : allF fwRaw (afterFrame w) (afterFrame w) =
-      C.all fun q => !q.1.2.2 ||
-        C.any (fun q' => decide (q.2.1 < q'.2.1) && writesVar q' q.1.2.1) ||
-        C.all (fun q' => !(beforeEntry q q' && writesVar q' q.1.2.1)) := by
-    rw [allF_decode hC]
-    intro q_raw q hq
-    obtain ⟨haq, hpq, -⟩ := decode_entry_fields hq
-    obtain ⟨-, hvq, hwq⟩ := decode_action_fields haq
-    rw [fwRaw, hwq, anyF_decode hC, allF_decode hC]
-    · intro r_raw r hr
-      rw [notAfterWriteRaw, beforeRaw_eq hq hr, writesVarRaw_eq hr, hvq]
-    · intro r_raw r hr
-      rw [laterWriteRaw, hpq, (decode_entry_fields hr).2.1, writesVarRaw_eq hr, hvq]
-  rw [checkRaw, check, h1, h2, h3, h4, h5, h6, h7, h8]
-
-/-! ### The raw verifier is polynomial-time -/
-
-private theorem polyActTxnR : IsPolyTime actTxnR := polyFirstFrame
-private theorem polyActVarR : IsPolyTime actVarR := polyAfterFrame.comp polyFirstFrame
-private theorem polyActWrR : IsPolyTime actWrR := polyHead (polyAfterFrame.comp polyAfterFrame)
-private theorem polyEntActR : IsPolyTime entActR := polyFirstFrame
-private theorem polyEntPosR : IsPolyTime entPosR := polyAfterFrame.comp polyFirstFrame
-private theorem polyEntRankR : IsPolyTime entRankR := polyAfterFrame.comp polyAfterFrame
-
-private theorem polyBeforeRaw {f g : List Bool → List Bool} (hf : IsPolyTime f)
-    (hg : IsPolyTime g) : IsPolyTime fun s => beforeRaw (f s) (g s) :=
-  combine Bool.or (polyNatLt (hf.comp polyEntRankR) (hg.comp polyEntRankR))
-    (combine Bool.and (polyNatEq (hf.comp polyEntRankR) (hg.comp polyEntRankR))
-      (polyNatLt (hf.comp polyEntPosR) (hg.comp polyEntPosR)))
-
-private theorem polyWritesVarRaw {fe fx : List Bool → List Bool} (he : IsPolyTime fe)
-    (hx : IsPolyTime fx) : IsPolyTime fun s => writesVarRaw (fe s) (fx s) :=
-  combine Bool.and ((he.comp polyEntActR).comp polyActWrR)
-    (polyNatEq ((he.comp polyEntActR).comp polyActVarR) hx)
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  let N (s : List Bool) := firstFrame (X s)
-  let S (s : List Bool) := afterFrame (X s)
-  let M (s : List Bool) := firstFrame (W s)
-  let C (s : List Bool) := afterFrame (W s)
-  have hN : IsPolyTime N := hX.comp hF
-  have hS : IsPolyTime S := hX.comp hA
-  have hM : IsPolyTime M := hW.comp hF
-  have hC : IsPolyTime C := hW.comp hA
-  have h1 : IsPolyTime fun s =>
-      allF (fun n a => decide (decodeNat (actTxnR a) < decodeNat n)) (N s) (S s) :=
-    polyAllF (polyNatLt (hA.comp polyActTxnR) hF) hN hS
-  have h2 : IsPolyTime fun s =>
-      all2 (fun _ a e => actEqRaw a (entActR e)) [] (S s) (C s) := by
-    have ha := hA.comp hF
-    have he := (hA.comp hA).comp polyEntActR
-    have hEq : IsPolyTime fun s => actEqRaw (firstFrame (afterFrame s))
-        (entActR (afterFrame (afterFrame s))) :=
-      combine Bool.and (combine Bool.and
-        (polyNatEq (ha.comp polyActTxnR) (he.comp polyActTxnR))
-        (polyNatEq (ha.comp polyActVarR) (he.comp polyActVarR)))
-        (combine (fun u v => u == v) (ha.comp polyActWrR) (he.comp polyActWrR))
-    exact polyAll2 hEq (polyConst []) hS hC
-  have h3 : IsPolyTime fun s => posStrictRaw (M s) (C s) := by
-    have hSent : IsPolyTime fun s => sentinelRaw (M s) :=
-      polyPack (polyConst (bitEncode ((0 : ℕ), (0 : ℕ), false))) (polyPack hM (polyConst []))
-    have hLt : IsPolyTime fun s => decide (decodeNat (entPosR (firstFrame (afterFrame s))) <
-        decodeNat (entPosR (afterFrame (afterFrame s)))) :=
-      polyNatLt ((hA.comp hF).comp polyEntPosR) ((hA.comp hA).comp polyEntPosR)
-    exact combine Bool.or (hC.comp polyIsEmpty)
-      (polyAll2 hLt (polyConst []) hC (polyAppend (hC.comp hA) (hSent.comp polyDelimit)))
-  have h4 : IsPolyTime fun s =>
-      allF (fun m e => decide (decodeNat (entRankR e) < decodeNat m)) (M s) (C s) :=
-    polyAllF (polyNatLt (hA.comp polyEntRankR) hF) hM hC
-  have h5 : IsPolyTime fun s => allF rankMatchOuterRaw (C s) (C s) := by
-    have hIn : IsPolyTime fun s => rankMatchInnerRaw (firstFrame s) (afterFrame s) :=
-      combine (fun u v => u == v)
-        (polyNatEq (hF.comp polyEntRankR) (hA.comp polyEntRankR))
-        (polyNatEq ((hF.comp polyEntActR).comp polyActTxnR)
-          ((hA.comp polyEntActR).comp polyActTxnR))
-    have hOut : IsPolyTime fun s => rankMatchOuterRaw (firstFrame s) (afterFrame s) :=
-      polyAllF hIn hA hF
-    exact polyAllF hOut hC hC
-  have h6 : IsPolyTime fun s => allF rfNoneRaw (C s) (C s) := by
-    have hEar : IsPolyTime fun s => earlierWriteRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.and (polyNatLt (hA.comp polyEntPosR) (hF.comp polyEntPosR))
-        (polyWritesVarRaw hA ((hF.comp polyEntActR).comp polyActVarR))
-    have hBef : IsPolyTime fun s => beforeWriteRaw (firstFrame s) (afterFrame s) :=
-      polyNotB (combine Bool.and (polyBeforeRaw hA hF)
-        (polyWritesVarRaw hA ((hF.comp polyEntActR).comp polyActVarR)))
-    have hOut : IsPolyTime fun s => rfNoneRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.or (combine Bool.or ((hA.comp polyEntActR).comp polyActWrR)
-        (polyAnyF hEar hA hF)) (polyAllF hBef hA hF)
-    exact polyAllF hOut hC hC
-  have h7 : IsPolyTime fun s => allF rfSomeOuterRaw (C s) (C s) := by
-    have hBetO : IsPolyTime fun s => betweenOrigRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.and (combine Bool.and
-        (polyNatLt ((hF.comp hA).comp polyEntPosR) (hA.comp polyEntPosR))
-        (polyNatLt (hA.comp polyEntPosR) ((hF.comp hF).comp polyEntPosR)))
-        (polyWritesVarRaw hA (((hF.comp hF).comp polyEntActR).comp polyActVarR))
-    have hNotBet : IsPolyTime fun s => notBetweenSerRaw (firstFrame s) (afterFrame s) :=
-      polyNotB (combine Bool.and (combine Bool.and
-        (polyBeforeRaw (hF.comp hA) hA) (polyBeforeRaw hA (hF.comp hF)))
-        (polyWritesVarRaw hA (((hF.comp hF).comp polyEntActR).comp polyActVarR)))
-    have hIn : IsPolyTime fun s => rfSomeInnerRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.or (combine Bool.or
-        (polyNotB (combine Bool.and
-          (polyNatLt (hA.comp polyEntPosR) ((hF.comp hA).comp polyEntPosR))
-          (polyWritesVarRaw hA (((hF.comp hA).comp polyEntActR).comp polyActVarR))))
-        (polyAnyF hBetO (polyPack (hF.comp hA) hA) (hF.comp hF)))
-        (combine Bool.and (polyBeforeRaw hA (hF.comp hA))
-          (polyAllF hNotBet (polyPack (hF.comp hA) hA) (hF.comp hF)))
-    have hOut : IsPolyTime fun s => rfSomeOuterRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.or ((hA.comp polyEntActR).comp polyActWrR)
-        (polyAllF hIn (polyPack hF hA) hF)
-    exact polyAllF hOut hC hC
-  have h8 : IsPolyTime fun s => allF fwRaw (C s) (C s) := by
-    have hLat : IsPolyTime fun s => laterWriteRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.and (polyNatLt (hF.comp polyEntPosR) (hA.comp polyEntPosR))
-        (polyWritesVarRaw hA ((hF.comp polyEntActR).comp polyActVarR))
-    have hNotAft : IsPolyTime fun s => notAfterWriteRaw (firstFrame s) (afterFrame s) :=
-      polyNotB (combine Bool.and (polyBeforeRaw hF hA)
-        (polyWritesVarRaw hA ((hF.comp polyEntActR).comp polyActVarR)))
-    have hOut : IsPolyTime fun s => fwRaw (firstFrame s) (afterFrame s) :=
-      combine Bool.or (combine Bool.or (polyNotB ((hA.comp polyEntActR).comp polyActWrR))
-        (polyAnyF hLat hA hF)) (polyAllF hNotAft hA hF)
-    exact polyAllF hOut hC hC
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and h1 h2) h3) h4) h5) h6) h7) h8
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hact : PolyDecodable (ℕ × ℕ × Bool) :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_bool)
-  have hinst : PolyDecodable MultiversionSerializabilityInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list hact)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod hact (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat)))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check
+  simp only [agree, isLast, before, writesAt, action, beq_eq_decide]
+  fun_prop
 
 /-! ### Membership in NP -/
 
@@ -1838,22 +860,18 @@ private theorem polyVerify : IsPolyTime verify := by
 checkable in polynomial time. -/
 public theorem viewSerializability_mem_NP :
     viewSerializabilityDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 15 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MultiversionSerializabilityInstance) x with
-  | none => simp [viewSerializabilityDec, verify, hx]
-  | some i =>
-    simp only [viewSerializabilityDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hfeas⟩
-      obtain ⟨C, hcheck, hClen, hC⟩ := check_complete hwf hfeas
-      refine ⟨bitEncode ((i.2.length, C) : Certificate), ?_, ?_⟩
-      · simpa using length_certificate_le hx hClen hC
-      · simpa [verify, hx, checkRaw_eq hx (bitDecode_bitEncode _)] using hcheck
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, checkRaw_eq hx hw, Option.isSome_some, Bool.true_and] at hv
-        exact check_sound hv
+  have hn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod hn (polyCanonical_list (polyCanonical_prod hn
+      (polyCanonical_prod hn polyCanonical_bool))))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn
+      (polyDecodable_prod dn polyDecodable_bool))))
+    (polyCanonical_list hn) (polyDecodable_list dn)
+    (P := fun i => WellFormed i ∧ ViewSerializabilityFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ => check_sound) (Polynomial.X * (2 * Polynomial.X + 1)) fun i h => ?_
+  · cases h : bitDecode (α := MultiversionSerializabilityInstance) x <;>
+      simp [viewSerializabilityDec, h]
+  · simpa using check_complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.ViewSerializability
