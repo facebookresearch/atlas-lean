@@ -33,17 +33,6 @@ namespace MathlibExt.NumberTheory.AsymptoticDobrowolski
 
 open Polynomial Finset Matrix
 
-/-- The polynomials of the Newton interpolation basis are monic of the expected degree. -/
-private theorem monic_natDegree_newton {n : ℕ} (v : Fin n → ℂ) (s : Finset (Fin n)) :
-    (∏ j ∈ s, (X - C (v j))).Monic ∧ (∏ j ∈ s, (X - C (v j))).natDegree = s.card := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih =>
-    rw [Finset.prod_insert hj, Finset.card_insert_of_notMem hj]
-    have hm := monic_X_sub_C (v j)
-    exact ⟨hm.mul ih.1, by rw [hm.natDegree_mul ih.1, natDegree_X_sub_C, ih.2, Nat.add_comm]⟩
-
 /-- Changing from monomial columns to a monic polynomial basis preserves the determinant. -/
 private theorem det_taylor_basis {n : ℕ} (v : Fin n → ℂ) (k : Fin n → ℕ)
     (f : Fin n → ℂ[X]) (hf : ∀ j, (f j).Monic) (hd : ∀ j, (f j).natDegree = j) :
@@ -63,11 +52,7 @@ private theorem det_taylor_basis {n : ℕ} (v : Fin n → ℂ) (k : Fin n → �
     ext i j
     have hsum : f j = ∑ l : Fin n, C ((f j).coeff l) * X ^ (l : ℕ) := by
       rw [Fin.sum_univ_eq_sum_range (fun l => C ((f j).coeff l) * X ^ l)]
-      conv_lhs => rw [(f j).as_sum_range_C_mul_X_pow, hd j]
-      apply Finset.sum_subset (Finset.range_mono (by omega))
-      intro l hl hlj
-      rw [mem_range, not_lt] at hlj
-      rw [coeff_eq_zero_of_natDegree_lt (by rw [hd j]; omega), C_0, zero_mul]
+      exact (f j).as_sum_range_C_mul_X_pow' (by rw [hd]; exact j.isLt)
     rw [Matrix.mul_apply]
     change (∑ l : Fin n, (taylor (v i) (X ^ (l : ℕ))).coeff (k i) * (f j).coeff l) =
       (taylor (v i) (f j)).coeff (k i)
@@ -83,14 +68,12 @@ private theorem taylor_newton {n : ℕ} (v : Fin n → ℂ) (z : ℂ) (s : Finse
       X ^ (s.filter fun j => v j = z).card *
         ∏ j ∈ s with v j ≠ z, (X + C (z - v j)) := by
   classical
-  have hfactor (j : Fin n) : taylor z (X - C (v j)) = X + C (z - v j) := by
+  have hfactor (j : Fin n) : taylorAlgHom z (X - C (v j)) = X + C (z - v j) := by
+    change taylor z (X - C (v j)) = _
     rw [map_sub, taylor_X, taylor_C, map_sub, add_sub_assoc]
-  have hprod : taylor z (∏ j ∈ s, (X - C (v j))) =
-      ∏ j ∈ s, (X + C (z - v j)) := by
-    induction s using Finset.induction_on with
-    | empty => simp [taylor_apply]
-    | insert j s hj ih => rw [prod_insert hj, prod_insert hj, taylor_mul, hfactor, ih]
-  rw [hprod, ← Finset.prod_filter_mul_prod_filter_not s (fun j => v j = z)]
+  change taylorAlgHom z (∏ j ∈ s, (X - C (v j))) = _
+  rw [map_prod, ← Finset.prod_filter_mul_prod_filter_not s (fun j => v j = z)]
+  simp_rw [hfactor]
   congr 1
   rw [← Finset.prod_const]
   refine Finset.prod_congr rfl fun j hj => ?_
@@ -105,9 +88,8 @@ private theorem det_confluent {n : ℕ} (v : Fin n → ℂ) :
       ∏ i, ∏ l ∈ Iio i with v l ≠ v i, (v i - v l) := by
   let k (i : Fin n) := ((Iio i).filter fun l => v l = v i).card
   let f (j : Fin n) : ℂ[X] := ∏ l ∈ Iio j, (X - C (v l))
-  have hf (j : Fin n) : (f j).Monic := (monic_natDegree_newton v (Iio j)).1
-  have hd (j : Fin n) : (f j).natDegree = j := by
-    simp [f, (monic_natDegree_newton v (Iio j)).2]
+  have hf (j : Fin n) : (f j).Monic := monic_prod_X_sub_C v (Iio j)
+  have hd (j : Fin n) : (f j).natDegree = j := by simp [f]
   let M : Matrix (Fin n) (Fin n) ℂ := Matrix.of fun i j => (taylor (v i) (f j)).coeff (k i)
   have hM : M.IsLowerTriangular := by
     intro i j hij
@@ -274,12 +256,8 @@ private theorem powers_ne_of_finite_orbit {K : Type*} [Field K] {x : K}
     {p q : ℕ} (hpq : p < q) :
     (σ x) ^ p ≠ x ^ q := by
   intro h
-  have hmem (n : ℕ) : (σ : K → K)^[n] x ∈ S := by
-    induction n with
-    | zero => exact hxS
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      exact hσ _ ih
+  have hmem (n : ℕ) : (σ : K → K)^[n] x ∈ S :=
+    Set.MapsTo.iterate (f := σ) (s := S) (fun y => hσ y) n hxS
   obtain ⟨a, b, hab, heq⟩ := Set.Finite.exists_lt_map_eq_of_forall_mem hmem hS
   let m := b - a
   have hm : 0 < m := by dsimp [m]; omega
@@ -301,57 +279,34 @@ private theorem powers_ne_of_finite_orbit {K : Type*} [Field K] {x : K}
   apply mul_left_cancel₀ (pow_ne_zero (p ^ m) hx)
   rw [← pow_add, Nat.add_sub_of_le hlt.le, mul_one, heq']
 
-open scoped Classical in
-/-- The square of a confluent Vandermonde determinant counts both orders of each pair. -/
-private theorem norm_det_confluent_sq {n : ℕ} (v : Fin n → ℂ) :
-    ‖(Matrix.of fun i (j : Fin n) =>
-      (taylor (v i) (X ^ (j : ℕ))).coeff ((Iio i).filter fun l => v l = v i).card).det‖ ^ 2 =
-      ∏ i, ∏ j, (if v i = v j then 1 else ‖v i - v j‖) := by
-  let D (i j : Fin n) := if v i = v j then 1 else ‖v i - v j‖
-  have hsym (i j : Fin n) : D i j = D j i := by
-    simp only [D, eq_comm (a := v i), norm_sub_rev (v i) (v j)]
-  have hdiag (i : Fin n) : D i i = 1 := by simp [D]
-  have hprod : (∏ i, ∏ j ∈ Iio i with v j ≠ v i, ‖v i - v j‖) =
-      ∏ i, ∏ j ∈ Ioi i, D i j := by
-    have hlo (i : Fin n) : (univ.filter fun j => j < i) = Iio i := by ext j; simp
-    have hhi (i : Fin n) : (univ.filter fun j => i < j) = Ioi i := by ext j; simp
-    calc
-      ∏ i, ∏ j ∈ Iio i with v j ≠ v i, ‖v i - v j‖ =
-          ∏ i, ∏ j, if j < i then D i j else 1 := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        rw [← Finset.prod_filter, hlo, Finset.prod_filter]
-        refine Finset.prod_congr rfl fun j _ => ?_
-        by_cases h : v i = v j
-        · simp [D, h]
-        · simp [D, h, Ne.symm h]
-      _ = ∏ j, ∏ i, if j < i then D j i else 1 := by
-        rw [Finset.prod_comm]
-        refine Finset.prod_congr rfl fun j _ => Finset.prod_congr rfl fun i _ => ?_
-        rw [hsym i j]
-      _ = ∏ j, ∏ i ∈ Ioi j, D j i := by
-        simp_rw [← Finset.prod_filter, hhi]
-  rw [det_confluent v, norm_prod]
-  simp_rw [norm_prod]
-  rw [hprod, ← Finset.prod_pow]
+/-- Let a finite type have natural weights, and enumerate its weighted copies by a
+bijection from `Fin n`. For any symmetric real-valued function on pairs, squaring the
+product over earlier copies and including the diagonal counts each ordered pair with
+multiplicity the product of its two weights. -/
+private theorem prod_weighted_pairs {ι : Type*} [inst : Fintype ι] {n : ℕ} (w : ι → ℕ)
+    (e : Fin n ≃ Σ a, Fin (w a)) (f : ι → ι → ℝ) (hsymm : ∀ a b, f a b = f b a) :
+    (∏ i, (∏ j ∈ Iio i, f (e i).1 (e j).1) ^ 2 * f (e i).1 (e i).1) =
+      ∏ a, ∏ b, f a b ^ (w a * w b) := by
+  let D (i j : Fin n) := f (e i).1 (e j).1
+  have hoff : (∏ i, (∏ j ∈ Iio i, D i j) ^ 2) = ∏ i, ∏ j ∈ {i}ᶜ, D i j := by
+    rw [← Finset.prod_prod_Ioi_mul_eq_prod_prod_off_diag (fun i j => D j i)]
+    simp_rw [← Finset.prod_pow]
+    rw [Finset.prod_comm' (s' := Ioi) (t' := univ) (by simp)]
+    refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
+    rw [sq, show D i j = D j i from hsymm _ _]
   calc
-    ∏ i, (∏ j ∈ Ioi i, D i j) ^ 2 = ∏ i, ∏ j ∈ Ioi i, D j i * D i j := by
-      simp_rw [← Finset.prod_pow, sq, hsym]
-    _ = ∏ i, ∏ j ∈ ({i}ᶜ : Finset (Fin n)), D i j := by
-      rw [Finset.prod_prod_Ioi_mul_eq_prod_prod_off_diag]
-      exact Finset.prod_congr rfl fun i _ =>
-        Finset.prod_congr rfl fun j _ => hsym j i
     _ = ∏ i, ∏ j, D i j := by
-      refine Finset.prod_congr rfl fun i _ => ?_
-      rw [Finset.compl_singleton, ← Finset.mul_prod_erase _ _ (mem_univ i), hdiag, one_mul]
-
-/-- Summing the first odd numbers gives the square of the number of terms. -/
-private theorem sum_odd_fin (n : ℕ) : (∑ j : Fin n, (2 * (j : ℕ) + 1)) = n ^ 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last, ih]
-    ring
+      rw [Finset.prod_mul_distrib, hoff, ← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun i _ => by
+        rw [Finset.compl_singleton, Finset.prod_erase_mul _ _ (mem_univ i)]
+    _ = ∏ x : Σ a, Fin (w a), ∏ y : Σ b, Fin (w b), f x.1 y.1 := by
+      refine Fintype.prod_equiv e _ _ fun i => ?_
+      exact Fintype.prod_equiv e _ _ fun j => rfl
+    _ = _ := by
+      simp only [Fintype.prod_sigma, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      refine Finset.prod_congr rfl fun a _ => ?_
+      rw [← Finset.prod_pow]
+      exact Finset.prod_congr rfl fun b _ => by rw [← pow_mul, mul_comm]
 
 open scoped Classical in
 /-- The confluent Vandermonde estimate with any finite family of distinct nodes and weights. -/
@@ -363,89 +318,28 @@ private theorem prod_sub_pow_le {ι : Type*} [Fintype ι] (u : ι → ℂ)
   let N := ∑ a, w a
   let Row := Σ a : ι, Fin (w a)
   have hN : Fintype.card Row = N := by simp [Row, N]
-  let code (a : Row) : ℕ := ((Fintype.equivFin ι) a.1 : ℕ) * (N + 1) + a.2
-  have hcode (a : Row) : (a.2 : ℕ) < N + 1 := by
-    have hw : w a.1 ≤ N := single_le_sum (fun j _ => Nat.zero_le (w j)) (mem_univ a.1)
-    exact a.2.isLt.trans (Nat.lt_succ_of_le hw)
-  have hcinj : Function.Injective code := by
-    intro a b heq
-    have hdiv (c : Row) : code c / (N + 1) = ((Fintype.equivFin ι) c.1 : ℕ) := by
-      unfold code
-      rw [Nat.mul_comm, Nat.mul_add_div (Nat.succ_pos _), Nat.div_eq_of_lt (hcode c), add_zero]
-    have hab : a.1 = b.1 := (Fintype.equivFin ι).injective
-      (Fin.ext ((hdiv a).symm.trans ((congrArg (· / (N + 1)) heq).trans (hdiv b))))
-    obtain ⟨a, i⟩ := a
-    obtain ⟨b, j⟩ := b
-    dsimp only at hab
-    subst b
-    have hij : (i : ℕ) = (j : ℕ) := by dsimp only [code] at heq; omega
-    rw [Fin.ext hij]
-  let instRowOrder : LinearOrder Row := LinearOrder.lift' code hcinj
-  let e : Fin N ≃o Row := Fintype.orderIsoFinOfCardEq Row hN
+  let e : Fin N ≃ Row := (Fintype.equivFinOfCardEq hN).symm
   let v (i : Fin N) := u (e i).1
   let k (i : Fin N) := ((Iio i).filter fun j => v j = v i).card
-  have hk (i : Fin N) : k i = ((e i).2 : ℕ) := by
-    let emb : Fin (w (e i).1) ↪ Fin N :=
-      ⟨fun j => e.symm ⟨(e i).1, j⟩, fun _ _ h => by
-        have h' := e.symm.injective h
-        exact eq_of_heq (Sigma.ext_iff.mp h').2⟩
-    have heq : (Iio i).filter (fun j => v j = v i) = (Iio (e i).2).map emb := by
-      ext j
-      simp only [mem_filter, mem_Iio, mem_map, v, hu.eq_iff]
-      constructor
-      · rintro ⟨hj, he⟩
-        have h' : e j < e i := e.strictMono hj
-        change code (e j) < code (e i) at h'
-        cases he' : e j with
-        | mk a t =>
-          rw [he'] at he h'
-          dsimp only at he
-          subst a
-          have hlt : (t : ℕ) < ((e i).2 : ℕ) := by dsimp only [code] at h'; omega
-          refine ⟨t, hlt, ?_⟩
-          change e.symm ⟨(e i).1, t⟩ = j
-          rw [← he', e.symm_apply_apply]
-      · rintro ⟨l, hl, rfl⟩
-        have hlt : (l : ℕ) < ((e i).2 : ℕ) := hl
-        have hl' : (⟨(e i).1, l⟩ : Row) < e i := by
-          change code ⟨(e i).1, l⟩ < code (e i)
-          dsimp only [code]
-          omega
-        refine ⟨?_, ?_⟩
-        · change e.symm ⟨(e i).1, l⟩ < i
-          simpa only [e.symm_apply_apply] using e.symm.strictMono hl'
-        · change (e (e.symm ⟨(e i).1, l⟩)).1 = (e i).1
-          rw [e.apply_symm_apply]
-    change ((Iio i).filter (fun j => v j = v i)).card = _
-    rw [heq, Finset.card_map, Fin.card_Iio]
-  have hsum : ∑ i, (2 * k i + 1) = ∑ a, w a ^ 2 := by
-    simp_rw [hk]
-    change (∑ i, (2 * ((e.toEquiv i).2 : ℕ) + 1)) = _
-    rw [e.toEquiv.sum_comp (fun a : Row => 2 * (a.2 : ℕ) + 1)]
-    simp only [Row, Fintype.sum_sigma, sum_odd_fin]
+  -- Equal-node pairs contribute the power of N; unequal-node pairs give the determinant.
+  have hpow : (N : ℝ) ^ (∑ i, (2 * k i + 1)) = (N : ℝ) ^ (∑ a, w a ^ 2) := by
+    have h := prod_weighted_pairs w e (fun a b => if b = a then (N : ℝ) else 1)
+      (fun a b => by rw [eq_comm (a := b)])
+    simp only [↓reduceIte, ite_pow, one_pow, Finset.prod_ite_eq', Finset.mem_univ] at h
+    simp only [← Finset.prod_filter, Finset.prod_const, ← pow_mul, ← pow_succ,
+      Finset.prod_pow_eq_pow_sum] at h
+    simpa only [k, v, hu.eq_iff, mul_comm 2, sq] using h
   have hnorm : ∏ i, max 1 ‖v i‖ = ∏ a, (max 1 ‖u a‖) ^ w a := by
-    change (∏ i, max 1 ‖u (e.toEquiv i).1‖) = _
-    rw [e.toEquiv.prod_comp (fun a : Row => max 1 ‖u a.1‖)]
+    dsimp only [v]
+    rw [e.prod_comp (fun a : Row => max 1 ‖u a.1‖)]
     simp [Row, Fintype.prod_sigma]
-  have hpair : ∏ i, ∏ j, (if v i = v j then 1 else ‖v i - v j‖) =
-      ∏ a, ∏ b, (if a = b then 1 else ‖u a - u b‖) ^ (w a * w b) := by
-    let f (a b : Row) := if a.1 = b.1 then 1 else ‖u a.1 - u b.1‖
-    simp only [v, hu.eq_iff]
-    change (∏ i, ∏ j, f (e i) (e j)) = _
-    calc
-      (∏ i, ∏ j, f (e i) (e j)) = ∏ i, ∏ b, f (e i) b :=
-        Finset.prod_congr rfl fun i _ => e.toEquiv.prod_comp (f (e i))
-      _ = ∏ a, ∏ b, f a b := e.toEquiv.prod_comp (fun a => ∏ b, f a b)
-      _ = _ := by
-        simp only [Row, Fintype.prod_sigma, f, Finset.prod_const, Finset.card_univ,
-          Fintype.card_fin]
-        refine Finset.prod_congr rfl fun a _ => ?_
-        rw [← Finset.prod_pow]
-        refine Finset.prod_congr rfl fun b _ => ?_
-        rw [← pow_mul, mul_comm]
+  have hpair := prod_weighted_pairs w e (fun a b => if a = b then 1 else ‖u a - u b‖)
+    (fun a b => by rw [eq_comm (a := a), norm_sub_rev])
+  rw [← hpair]
   have h := norm_det_taylor_sq_le v k
-  rw [← hpair, ← norm_det_confluent_sq v]
-  simpa only [hsum, hnorm, N] using h
+  rw [hpow, hnorm, det_confluent, norm_prod, ← Finset.prod_pow] at h
+  simp_rw [norm_prod] at h
+  simpa only [Finset.prod_filter, ite_not, v, hu.eq_iff, eq_comm, ↓reduceIte, mul_one] using h
 
 /-- The finite set of conjugates of a complex algebraic number. -/
 private noncomputable def conjugates (α : ℂ) : Finset ℂ :=
@@ -457,10 +351,8 @@ private theorem mem_conjugates {α x : ℂ} (hα : IsIntegral ℚ α) :
 
 private theorem card_conjugates {α : ℂ} (hα : IsIntegral ℚ α) :
     (conjugates α).card = (minpoly ℚ α).natDegree := by
-  have hs := (minpoly.irreducible hα).separable
-  dsimp only [conjugates]
-  rw [aroots_def, Multiset.toFinset_card_of_nodup (nodup_roots hs.map),
-    ← (IsAlgClosed.splits _).natDegree_eq_card_roots, natDegree_map]
+  simpa only [conjugates, rootSet_def, Finset.coe_sort_coe, Fintype.card_coe] using
+    card_rootSet_eq_natDegree (minpoly.irreducible hα).separable (K := ℂ) (IsAlgClosed.splits _)
 
 private theorem conjugates_stable (σ : ℂ ≃ₐ[ℚ] ℂ) {α x : ℂ} (hα : IsIntegral ℚ α)
     (hx : x ∈ conjugates α) : σ x ∈ conjugates α := by
@@ -509,11 +401,8 @@ private theorem conjugate_powers_ne {α x y : ℂ} (hα : IsIntegral ℚ α) (h�
   obtain ⟨ρ, hρ⟩ := conj_orbit hα ((mem_conjugates hα).mpr (minpoly.aeval ℚ α)) hy
   have hy0 : y ≠ 0 := by simpa only [← hρ, ne_eq, map_eq_zero_iff ρ ρ.injective] using hα0
   have hyt : ¬IsOfFinOrder y := by
-    rw [← hρ, isOfFinOrder_iff_pow_eq_one]
-    rintro ⟨n, hn, he⟩
-    apply hαroot
-    refine isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, ρ.injective ?_⟩
-    rwa [map_pow, map_one]
+    rw [← hρ]
+    exact mt (Function.Injective.isOfFinOrder_iff (f := ρ.toMonoidHom) ρ.injective).mp hαroot
   rw [← hσ]
   exact powers_ne_of_finite_orbit hy0 hyt (conjugates α : Set ℂ)
     (conjugates α).finite_toSet hy σ.toRingEquiv (fun _ hz => conjugates_stable σ hα hz) hpq
@@ -602,15 +491,6 @@ private theorem prime_pow_card_le_prod_norm_eval_power {s : Finset ℂ} {P : ℤ
       rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun x hx => by rw [heval x hx, norm_mul, Complex.norm_natCast]
 
-/-- Products of distance factors within a block are the norms of derivative values. -/
-private theorem eval_derivative_eq_prod_erase {s : Finset ℂ} {P : ℂ[X]}
-    (hP : P.Monic) (hs : P.roots = s.val) {x : ℂ} (hx : x ∈ s) :
-    P.derivative.eval x = ∏ y ∈ s.erase x, (x - y) := by
-  have heq : P = ∏ y ∈ s, (X - C y) := by
-    rw [(IsAlgClosed.splits P).eq_prod_roots_of_monic hP, hs, Finset.prod_map_val]
-  rw [heq, ← Finset.mul_prod_erase _ _ hx, derivative_mul]
-  simp [eval_prod]
-
 open scoped Classical in
 /-- Applying the confluent determinant bound to the base and prime-power conjugates. -/
 private theorem weighted_measure_bound {α : ℂ} (ha : IsIntegral ℤ α)
@@ -659,10 +539,8 @@ private theorem weighted_measure_bound {α : ℂ} (ha : IsIntegral ℤ α)
     roots_minpoly_int_power ha p (hinj p)
   let v (p : J) : Z → ℂ := fun z => (z : ℂ) ^ (p : ℕ)
   let A (p : J) : Finset ℂ := R.image (fun z => z ^ (p : ℕ))
-  have hA (p : J) : ((P p).map c).roots = (A p).val := by
-    dsimp only [A]
-    rw [hPr, Finset.image_val, Multiset.dedup_eq_self.mpr]
-    exact Multiset.Nodup.map_on (fun x hx y hy he => hinj p hx hy he) R.nodup
+  have hA (p : J) : ((P p).map c).roots = (A p).val :=
+    (hPr p).trans (Finset.image_val_of_injOn (hinj p)).symm
   have hAv (p : J) (F : ℂ → ℝ) :
       ∏ z : Z, F (v p z) = ∏ a ∈ A p, F a := by
     dsimp only [A]
@@ -697,14 +575,15 @@ private theorem weighted_measure_bound {α : ℂ} (ha : IsIntegral ℤ α)
     obtain ⟨y, hy, he⟩ := Finset.mem_image.mp hm
     exact hpq (congrArg Prod.fst (hu (a₁ := (p, (⟨x, hx⟩ : Z)))
       (a₂ := (q, (⟨y, hy⟩ : Z))) he.symm))
+  have hderiv (p : J) {x : ℂ} (hx : x ∈ A p) :
+      ((P p).map c).derivative.eval x = ∏ y ∈ (A p).erase x, (x - y) := by
+    rw [hpoly, ← Finset.prod_map_val]
+    exact eval_multiset_prod_X_sub_C_derivative (Finset.mem_val.mpr hx)
   have hCdiag (p : J) : Cpq p p = ∏ a ∈ A p, ‖((P p).map c).derivative.eval a‖ := by
     rw [← hAv]
     refine Finset.prod_congr rfl fun z _ => ?_
     have hz : v p z ∈ A p := mem_image_of_mem _ z.2
-    have hfilter : (A p).erase (v p z) = (A p).filter (fun a => a ≠ v p z) := by
-      ext a
-      simp [and_comm]
-    rw [eval_derivative_eq_prod_erase ((hP p).map c) (hA p) hz, norm_prod, hfilter,
+    rw [hderiv p hz, norm_prod, ← Finset.filter_ne',
       Finset.prod_filter, ← hAv p (fun a => if a ≠ v p z then ‖v p z - a‖ else 1)]
     refine Finset.prod_congr rfl fun t _ => ?_
     have he : (p, z) = (p, t) ↔ v p z = v p t :=
@@ -717,7 +596,7 @@ private theorem weighted_measure_bound {α : ℂ} (ha : IsIntegral ℤ α)
     · subst q
       rw [hCdiag, derivative_map]
       refine one_le_prod_norm_eval (hP p) (hA p) fun z hz => ?_
-      rw [← derivative_map, eval_derivative_eq_prod_erase ((hP p).map c) (hA p) hz]
+      rw [← derivative_map, hderiv p hz]
       exact Finset.prod_ne_zero_iff.mpr fun y hy => sub_ne_zero.mpr (mem_erase.mp hy).1.symm
     · rw [hCeval hpq]
       exact one_le_prod_norm_eval (hP p) (hA p) (hCne hpq)
@@ -762,10 +641,7 @@ private theorem weighted_measure_bound {α : ℂ} (ha : IsIntegral ℤ α)
       ← Finset.mul_sum, hsum_subtype (fun p => W p ^ 2), hW1, hsq, Q, Nat.cast_id]
   have hU : ∏ a : J × Z, (max 1 ‖u a‖) ^ W a.1 = V ^ U := by
     have he (z : ℂ) (p : ℕ) : max 1 ‖z ^ p‖ = (max 1 ‖z‖) ^ p := by
-      rw [norm_pow]
-      rcases le_total 1 ‖z‖ with hz | hz
-      · rw [max_eq_right hz, max_eq_right (one_le_pow₀ hz)]
-      · rw [max_eq_left hz, one_pow, max_eq_left (pow_le_one₀ (norm_nonneg _) hz)]
+      rw [norm_pow, max_pow_of_nonneg zero_le_one (norm_nonneg z), one_pow]
     simp only [Fintype.prod_prod_type, u, he, ← pow_mul, Finset.prod_pow]
     have hV' : (∏ z : Z, max 1 ‖(z : ℂ)‖) = V :=
       (Finset.prod_subtype R (fun _ => Iff.rfl) (fun z => max 1 ‖z‖)).symm
@@ -920,13 +796,10 @@ private theorem weight_log_lower (r : ℕ) :
   apply le_trans _ (sum_log_factorials_le r)
   have hir :
       (∑ j ∈ range r, ((j + 1 : ℕ) : ℝ)) = sumWeights r := by
-    induction r with
-    | zero => norm_num [sumWeights]
-    | succ r ih =>
-      rw [Finset.sum_range_succ, ih]
-      push_cast
-      unfold sumWeights
-      ring
+    rw [← Finset.sum_range_reflect, ← (weight_sums r).1]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have := mem_range.mp hj
+    exact congrArg Nat.cast (by omega)
   have hsq : (r : ℝ) ^ 2 = ∑ _j ∈ range r, (r : ℝ) := by
     simp [sq, nsmul_eq_mul]
   rw [← hir, Finset.sum_mul, hsq, ← Finset.sum_sub_distrib]
@@ -1002,12 +875,7 @@ private theorem measure_bound_with_moments {α : ℂ} (ha : IsIntegral ℤ α)
   let s := I.image p
   let bad := E.image p
   let w (n : ℕ) := r - Nat.primeCounting' n
-  have hw (j : ℕ) : w (p j) = r - j := by
-    have h : Nat.count Nat.Prime (p j) = j :=
-      Nat.count_nth fun hf => (Nat.infinite_setOfPred_prime.not_finite hf).elim
-    unfold w
-    change r - Nat.count Nat.Prime (p j) = _
-    rw [h]
+  have hw (j : ℕ) : w (p j) = r - j := by simp [w, p]
   have hbad : (E.card : ℝ) ≤ Real.log d / Real.log 2 := by
     have h := two_pow_card_bad_primes_le ha.tower_top hzero bad
       (fun q hq => by
@@ -1119,39 +987,25 @@ private noncomputable def primeCountParameter (d : ℕ) : ℕ :=
 private noncomputable def baseMultiplicity (d : ℕ) : ℕ :=
   ⌊(4 / 9 : ℝ) * inverseScale d ^ 3⌋₊
 
+/-- As the natural degree $d$ tends to infinity, $\log\log d/\log d$ tends to zero
+from above. -/
+private theorem tendsto_logLog_div_log :
+    Tendsto (fun d : ℕ => logLogDegree d / Real.log d) atTop (𝓝[>] 0) := by
+  have hlog : Tendsto (fun d : ℕ => Real.log d) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  refine tendsto_nhdsWithin_iff.mpr
+    ⟨Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hlog, ?_⟩
+  filter_upwards [hlog.eventually_gt_atTop 1] with d hd
+  exact div_pos (Real.log_pos hd) (zero_lt_one.trans hd)
+
 private theorem tendsto_small_scale :
     Tendsto dobrowolskiScale atTop (𝓝 0) := by
-  have hlog : Tendsto (fun d : ℕ => Real.log d) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have h := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hlog
-  change Tendsto (fun d : ℕ => (Real.log (Real.log d) / Real.log d) ^ 3) atTop (𝓝 0)
-  simpa only [Function.comp_apply, id, zero_pow (by decide : 3 ≠ 0)] using h.pow 3
+  have h := tendsto_logLog_div_log.mono_right nhdsWithin_le_nhds
+  change Tendsto (fun d : ℕ => (logLogDegree d / Real.log d) ^ 3) atTop (𝓝 0)
+  simpa only [zero_pow (by decide : 3 ≠ 0)] using h.pow 3
 
-private theorem tendsto_inverseScale : Tendsto inverseScale atTop atTop := by
-  have hlog : Tendsto (fun d : ℕ => Real.log d) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have h := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hlog
-  have hpos : ∀ᶠ d : ℕ in atTop, 0 < Real.log (Real.log d) / Real.log d := by
-    filter_upwards [hlog.eventually_gt_atTop 1] with d hd
-    exact div_pos (Real.log_pos hd) (by linarith)
-  have h' : Tendsto (fun d : ℕ => Real.log (Real.log d) / Real.log d) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.mpr ⟨h, hpos⟩
-  change Tendsto (fun d : ℕ => Real.log d / Real.log (Real.log d)) atTop atTop
-  exact (h'.inv_tendsto_nhdsGT_zero).congr fun d => inv_div _ _
-
-private theorem floor_parameter {a : ℝ} (ha : 0 < a) {k : ℕ} (hk : k ≠ 0) :
-    Tendsto (fun d : ℕ => (⌊a * inverseScale d ^ k⌋₊ : ℝ) / inverseScale d ^ k)
-      atTop (𝓝 a) := by
-  have hT := ((tendsto_pow_atTop (α := ℝ) hk).comp tendsto_inverseScale).const_mul_atTop ha
-  have heq := Asymptotics.isEquivalent_nat_floor.comp_tendsto hT
-  have hratio := (Asymptotics.isEquivalent_iff_tendsto_one
-    (hT.eventually_ne_atTop 0)).mp heq
-  have hh := hratio.mul_const a
-  rw [one_mul] at hh
-  refine hh.congr' ?_
-  filter_upwards [tendsto_inverseScale.eventually_gt_atTop 0] with d hd
-  change ((⌊a * inverseScale d ^ k⌋₊ : ℝ) / (a * inverseScale d ^ k)) * a = _
-  field_simp
+private theorem tendsto_inverseScale : Tendsto inverseScale atTop atTop :=
+  tendsto_logLog_div_log.inv_tendsto_nhdsGT_zero.congr fun d => inv_div (logLogDegree d) _
 
 /-- With linear multiplicities on the primes, the normalized determinant bound has
 leading numerator `8/81` and leading denominator `(1+δ)*32/729`. -/
@@ -1180,13 +1034,15 @@ private theorem parameters_eventually {b δ : ℝ} (hgap : b * (1 + δ) < 9 / 4)
     ((ht.eventually_gt_atTop 0).and ((hl.eventually_gt_atTop 0).and
       ((hL.eventually_gt_atTop 0).and
         (tendsto_natCast_atTop_atTop.eventually_gt_atTop 0))))
+  have hpow (k : ℕ) (hk : k ≠ 0) : Tendsto (fun d => t d ^ k) atTop atTop :=
+    (tendsto_pow_atTop hk).comp ht
   have hr : Tendsto (fun d => r d / t d ^ 2) atTop (𝓝 (2 / 3)) :=
-    floor_parameter (by norm_num) (by norm_num)
+    (tendsto_nat_floor_mul_div_atTop (by norm_num)).comp (hpow 2 (by norm_num))
   have hm : Tendsto (fun d => m d / t d ^ 3) atTop (𝓝 (4 / 9)) :=
-    floor_parameter (by norm_num) (by norm_num)
+    (tendsto_nat_floor_mul_div_atTop (by norm_num)).comp (hpow 3 (by norm_num))
   have hinv (k : ℕ) (hk : k ≠ 0) :
       Tendsto (fun d => (t d ^ k)⁻¹) atTop (𝓝 0) :=
-    ((tendsto_pow_atTop (α := ℝ) hk).comp ht).inv_tendsto_atTop
+    (hpow k hk).inv_tendsto_atTop
   have hw : Tendsto (fun d => W d / t d ^ 4) atTop (𝓝 (2 / 9)) := by
     refine (show Tendsto (fun d => (r d / t d ^ 2) *
       (r d / t d ^ 2 + (t d ^ 2)⁻¹) / 2) atTop (𝓝 (2 / 9)) by
@@ -1254,7 +1110,7 @@ private theorem parameters_eventually {b δ : ℝ} (hgap : b * (1 + δ) < 9 / 4)
   have hlogN : Tendsto (fun d => Real.log (N d) / l d) atTop (𝓝 4) :=
     hlogNorm (by norm_num) 4 hn
   have hsmall : Tendsto (fun d => l d / L d) atTop (𝓝 0) :=
-    Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hL
+    tendsto_logLog_div_log.mono_right nhdsWithin_le_nhds
   have hdegree : Tendsto (fun d : ℕ => Real.log ((d : ℝ) * N d) / L d) atTop (𝓝 1) := by
     refine (show Tendsto (fun d => 1 + (Real.log (N d) / l d) * (l d / L d))
         atTop (𝓝 1) by simpa using (hlogN.mul hsmall).const_add (1 : ℝ)).congr' ?_
