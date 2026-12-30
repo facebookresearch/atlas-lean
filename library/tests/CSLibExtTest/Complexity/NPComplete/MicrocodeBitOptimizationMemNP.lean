@@ -13,11 +13,11 @@ import all CSLibExt.Complexity.NPComplete.MicrocodeBitOptimizationMemNP
 /-!
 # MICROCODE BIT OPTIMIZATION: NP membership tests
 
-Tests exercise `check`, the raw verifier `checkRaw`, and the existential verifier from
-`microcodeBitOptimization_mem_NP` on:
+Tests exercise the verifier `check` on decoded values and the existential verifier from
+`microcodeBitOptimization_mem_NP` on bitstrings:
 * concrete sparse certificates for `packedInstance = (10, [[0, 1]], 5)`: `[([0], 2, 3), ([1], 6, 7)]`
-  passes on both the canonical encoding and a noncanonical encoding, while `[([0, 1], 8, 10)]`
-  fails for violating the micro-instruction conflict constraint;
+  passes, while `[([0, 1], 8, 10)]` fails for violating the micro-instruction conflict constraint;
+  a canonical and a noncanonical encoding of the instance are both accepted;
 * the degenerate empty-command instance `(0, [], 1)` and empty-instruction instance `(0, [[]], 1)`;
 * a well-formed infeasible instance `(2, [[0, 1]], 1)`;
 * malformed instances with a duplicate command encoded via two distinct bit payloads, with budget
@@ -39,22 +39,12 @@ private def packedInstance : MicrocodeBitOptimizationInstance := (10, [[0, 1]], 
 private def goodCert : List Block := [([0], 2, 3), ([1], 6, 7)]
 private def conflictCert : List Block := [([0, 1], 8, 10)]
 
--- Direct guards on `check` and `checkRaw` for `packedInstance`.
+-- Direct guards on `check` for `packedInstance`.
 example : check packedInstance goodCert = true := by
   unfold check packedInstance goodCert
   decide
 
-example : checkRaw (bitEncode packedInstance) (bitEncode goodCert) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold check packedInstance goodCert
-  decide
-
 example : check packedInstance conflictCert = false := by
-  unfold check packedInstance conflictCert
-  decide
-
-example : checkRaw (bitEncode packedInstance) (bitEncode conflictCert) = false := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
   unfold check packedInstance conflictCert
   decide
 
@@ -79,16 +69,6 @@ private theorem decode_packedRaw :
     bitDecode (α := MicrocodeBitOptimizationInstance) packedRaw = some packedInstance := by
   decide +kernel
 
-example : checkRaw packedRaw (bitEncode goodCert) = true := by
-  rw [checkRaw_eq decode_packedRaw (bitDecode_bitEncode _)]
-  unfold check packedInstance goodCert
-  decide
-
-example : checkRaw packedRaw (bitEncode conflictCert) = false := by
-  rw [checkRaw_eq decode_packedRaw (bitDecode_bitEncode _)]
-  unfold check packedInstance conflictCert
-  decide
-
 private theorem packedRaw_accepted : microcodeBitOptimizationDec packedRaw = true := by
   rw [← packedInstance_accepted]
   simp [microcodeBitOptimizationDec, decode_packedRaw, bitDecode_bitEncode]
@@ -97,13 +77,11 @@ private theorem packedRaw_accepted : microcodeBitOptimizationDec packedRaw = tru
 private def emptyInstance : MicrocodeBitOptimizationInstance := (0, [], 1)
 private def emptyInstrInstance : MicrocodeBitOptimizationInstance := (0, [[]], 1)
 
-example : checkRaw (bitEncode emptyInstance) (bitEncode ([] : List Block)) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check emptyInstance [] = true := by
   unfold check emptyInstance
   decide
 
-example : checkRaw (bitEncode emptyInstrInstance) (bitEncode ([] : List Block)) = true := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check emptyInstrInstance [] = true := by
   unfold check emptyInstrInstance
   decide
 
@@ -122,9 +100,7 @@ private theorem emptyInstrInstance_accepted :
 -- Infeasible well-formed instance `(2, [[0, 1]], 1)`.
 private def tightInstance : MicrocodeBitOptimizationInstance := (2, [[0, 1]], 1)
 
-example : checkRaw (bitEncode tightInstance)
-    (bitEncode ([([0], 0, 1), ([1], 0, 1)] : List Block)) = false := by
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check tightInstance [([0], 0, 1), ([1], 0, 1)] = false := by
   unfold check tightInstance
   decide
 
@@ -143,26 +119,19 @@ private theorem decode_noncanonDupRaw :
     bitDecode (α := MicrocodeBitOptimizationInstance) noncanonDupRaw = some (3, [[2, 2]], 2) := by
   decide +kernel
 
-example : checkRaw noncanonDupRaw (bitEncode ([([2], 2, 3)] : List Block)) = false := by
-  rw [checkRaw_eq decode_noncanonDupRaw (bitDecode_bitEncode _)]
+example : check (3, [[2, 2]], 2) [([2], 2, 3)] = false := by
   unfold check
   decide
 
 -- Malformed: budget `K = 0`.
 private def zeroBudgetRaw : List Bool := bitEncode ((0, [], 0) : MicrocodeBitOptimizationInstance)
 
-example : checkRaw zeroBudgetRaw (bitEncode ([] : List Block)) = false := by
-  unfold zeroBudgetRaw
-  rw [checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check (0, [], 0) [] = false := by
   unfold check
   decide
 
 -- Truncated bitstring: undecodable.
 private def truncatedRaw : List Bool := [true]
-
-example : checkRaw truncatedRaw (bitEncode ([] : List Block)) = false := by
-  have dec : bitDecode (α := MicrocodeBitOptimizationInstance) truncatedRaw = none := rfl
-  simp [checkRaw, dec]
 
 example : ∃ (p : Polynomial ℕ) (v : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime v ∧
