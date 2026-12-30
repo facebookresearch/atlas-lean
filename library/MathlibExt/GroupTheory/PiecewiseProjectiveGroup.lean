@@ -1665,60 +1665,54 @@ private theorem Describes.mul_split :
     rw [mul_assoc, e, ← mul_assoc]
     exact mul_mem h.word hu
 
-private theorem Describes.mul_double : Describes (g * δ L₁.length) (L₁ ++ M.up :: L₂) m where
+-- Let `g` be described by a list containing the piece `M`. Suppose that `P` is good, that `d` maps
+-- the interval of `M` into itself and changes its coordinate as one passes from the map of `M` to
+-- that of `P`, that `d` fixes all points of the other intervals and all points to the right of the
+-- interval of `M`, and that `d` times the reducing word of the list with `P` in place of `M` is the
+-- reducing word of the given list. Then `g * d` is described by the list with `P` in place of `M`.
+private theorem Describes.rescale {d : Grp} {P : Piece} (hP : P.Good)
+    (hchart : ∀ s : ℝ, 0 ≤ s → ∃ r : ℝ, 0 ≤ r ∧
+      act d (chart L₁.length s) = chart L₁.length r ∧ P.val s = M.val r)
+    (hother : ∀ (n : ℕ) (s : ℝ), 0 ≤ s → n ≠ L₁.length → act d (chart n s) = chart n s)
+    (hright : ∀ t : ℝ, (L₁.length : ℝ) + 1 ≤ t → act d t = t)
+    (hword : d * listWord (L₁ ++ P :: L₂) = listWord (L₁ ++ M :: L₂)) :
+    Describes (g * d) (L₁ ++ P :: L₂) m where
   good N hN := by
     simp only [List.mem_append, List.mem_cons] at hN
     rcases hN with hN | rfl | hN
     · exact h.good N (by simp [hN])
-    · exact (h.good M (by simp)).up
+    · exact hP
     · exact h.good N (by simp [hN])
-  le := by have := h.le; simpa using this
+  le := by simpa using h.le
   val n N hn s hs := by
     rw [map_mul, RelIso.mul_apply]
     by_cases hne : n = L₁.length
     · subst hne
-      have hN : N = M.up := by simpa using hn.symm
-      rw [hN, act_double_chart hs, Piece.val_up]
-      exact h.val _ M (by simp) _ (by positivity)
-    · rw [act_double_chart_of_ne hs hne]
+      obtain rfl : N = P := by simpa using hn.symm
+      obtain ⟨r, hr, e, e'⟩ := hchart s hs
+      rw [e, e']
+      exact h.val _ M (by simp) r hr
+    · rw [hother n s hs hne]
       exact h.val n N (getElem?_of_ne hne hn) s hs
   tail t ht := by
     simp only [List.length_append, List.length_cons, Nat.cast_add, Nat.cast_one] at ht
     have := Nat.cast_nonneg (α := ℝ) L₂.length
-    rw [map_mul, RelIso.mul_apply, act_double_of_ge (by linarith), h.tail]
+    rw [map_mul, RelIso.mul_apply, hright t (by linarith), h.tail]
     simp only [List.length_append, List.length_cons, Nat.cast_add, Nat.cast_one]; linarith
-  word := by
-    rw [mul_assoc, listWord_up (h.good M (by simp)) L₁ L₂]
-    exact h.word
+  word := by rw [mul_assoc, hword]; exact h.word
+
+private theorem Describes.mul_double : Describes (g * δ L₁.length) (L₁ ++ M.up :: L₂) m := by
+  have hM := h.good M (by simp)
+  exact h.rescale hM.up (fun s hs => ⟨2 * s, by positivity, act_double_chart hs, M.val_up s⟩)
+    (fun _ _ => act_double_chart_of_ne) (fun _ => act_double_of_ge) (listWord_up hM L₁ L₂)
 
 private theorem Describes.mul_double_inv :
-    Describes (g * (δ L₁.length)⁻¹) (L₁ ++ M.down :: L₂) m where
-  good N hN := by
-    simp only [List.mem_append, List.mem_cons] at hN
-    rcases hN with hN | rfl | hN
-    · exact h.good N (by simp [hN])
-    · exact (h.good M (by simp)).down
-    · exact h.good N (by simp [hN])
-  le := by have := h.le; simpa using this
-  val n N hn s hs := by
-    rw [map_mul, RelIso.mul_apply]
-    by_cases hne : n = L₁.length
-    · subst hne
-      have hN : N = M.down := by simpa using hn.symm
-      have hs2 : 0 ≤ s / 2 := by positivity
-      rw [hN, act_inv_eq (u := chart L₁.length (s / 2))
-        (by rw [act_double_chart hs2, mul_div_cancel₀ _ two_ne_zero]), Piece.val_down]
-      exact h.val _ M (by simp) _ hs2
-    · rw [act_inv_eq (act_double_chart_of_ne hs hne)]
-      exact h.val n N (getElem?_of_ne hne hn) s hs
-  tail t ht := by
-    simp only [List.length_append, List.length_cons, Nat.cast_add, Nat.cast_one] at ht
-    have := Nat.cast_nonneg (α := ℝ) L₂.length
-    rw [map_mul, RelIso.mul_apply, act_inv_eq (act_double_of_ge (by linarith)), h.tail]
-    simp only [List.length_append, List.length_cons, Nat.cast_add, Nat.cast_one]; linarith
-  word := by
-    rw [mul_assoc, listWord_down (h.good M (by simp)) L₁ L₂]
-    exact h.word
+    Describes (g * (δ L₁.length)⁻¹) (L₁ ++ M.down :: L₂) m := by
+  have hM := h.good M (by simp)
+  refine h.rescale hM.down (fun s hs => ⟨s / 2, by positivity, act_inv_eq ?_, M.val_down s⟩)
+    (fun _ _ hs hn => act_inv_eq (act_double_chart_of_ne hs hn))
+    (fun _ ht => act_inv_eq (act_double_of_ge ht)) (listWord_down hM L₁ L₂)
+  rw [act_double_chart (by positivity), mul_div_cancel₀ _ two_ne_zero]
 
 end mul
 
@@ -1727,16 +1721,12 @@ private theorem exists_describes {g : Grp} (hg : g ∈ refinements) : ∃ L m, D
   | one => exact ⟨_, _, Describes.one⟩
   | mul_right g _ u hu ih =>
     obtain ⟨L, m, h⟩ := ih
-    rcases hu with (⟨n, rfl⟩ | ⟨n, rfl⟩) | ⟨n, rfl⟩
-    · obtain ⟨L', hL, h'⟩ := h.exists_long n
+    rcases hu with (⟨n, rfl⟩ | ⟨n, rfl⟩) | ⟨n, rfl⟩ <;>
+      obtain ⟨L', hL, h'⟩ := h.exists_long n <;>
       obtain ⟨L₁, M, L₂, rfl, rfl⟩ := exists_append_cons hL
-      exact ⟨_, _, h'.mul_split⟩
-    · obtain ⟨L', hL, h'⟩ := h.exists_long n
-      obtain ⟨L₁, M, L₂, rfl, rfl⟩ := exists_append_cons hL
-      exact ⟨_, _, h'.mul_double⟩
-    · obtain ⟨L', hL, h'⟩ := h.exists_long n
-      obtain ⟨L₁, M, L₂, rfl, rfl⟩ := exists_append_cons hL
-      exact ⟨_, _, h'.mul_double_inv⟩
+    · exact ⟨_, _, h'.mul_split⟩
+    · exact ⟨_, _, h'.mul_double⟩
+    · exact ⟨_, _, h'.mul_double_inv⟩
 
 /-! ### Products of splittings -/
 
@@ -2090,42 +2080,62 @@ private theorem Smooth.comp {f g : ℝ → ℝ} (hf : Smooth f) (hg : Smooth g) 
   obtain ⟨h1', D', h0', hD'⟩ := hf _ h1
   exact ⟨h1', _, mul_pos h0' h0, hD'.comp t hD⟩
 
-private theorem splitMap_smooth : Smooth splitMap := by
-  intro t ht
-  rcases lt_trichotomy t 0 with h0 | rfl | h0
-  · refine smooth_piece 1 0 0 1 (by norm_num) ht ?_
-    filter_upwards [Iio_mem_nhds h0] with u hu
-    rw [splitMap_nonpos (le_of_lt hu)]; simp
-  · exact absurd ht (by simp)
-  rcases lt_trichotomy t 1 with h1 | rfl | h1
-  · refine smooth_piece 1 0 1 1 (by norm_num) ht ?_
-    filter_upwards [Ioo_mem_nhds h0 h1] with u hu
-    rw [splitMap_first hu.1.le hu.2.le]; push_cast; ring_nf
-  · exact absurd ht (by simp)
-  rcases lt_trichotomy t 2 with h2 | rfl | h2
-  · refine smooth_piece 0 1 (-1) 3 (by norm_num) ht ?_
-    filter_upwards [Ioo_mem_nhds h1 h2] with u hu
-    rw [splitMap_second hu.1.le hu.2.le]; push_cast; ring_nf
-  · exact absurd ht (by simp)
-  · refine smooth_piece 1 (-1) 0 1 (by norm_num) ht ?_
-    filter_upwards [Ioi_mem_nhds h2] with u hu
-    rw [splitMap_last (le_of_lt hu)]; push_cast; ring
+-- For each natural number `n`, either `t ≤ n` eventually along `F` or `n ≤ t` eventually along `F`.
+private def OneSided (F : Filter ℝ) : Prop :=
+  ∀ n : ℕ, (∀ᶠ t in F, t ≤ (n : ℝ)) ∨ ∀ᶠ t in F, (n : ℝ) ≤ t
 
-private theorem doubleMap_smooth : Smooth doubleMap := by
+-- For every filter `F` with `OneSided F` there is a rational matrix `(a, b; c, d)` of positive
+-- determinant such that eventually `c t + d ≠ 0` and `f t = (a t + b) / (c t + d)` along `F`.
+private def PiecewiseMobius (f : ℝ → ℝ) : Prop :=
+  ∀ F : Filter ℝ, OneSided F → ∃ a b c d : ℚ, 0 < a * d - b * c ∧
+    ∀ᶠ t in F, (c : ℝ) * t + d ≠ 0 ∧ f t = (a * t + b) / (c * t + d)
+
+private theorem splitMap_piecewiseMobius : PiecewiseMobius splitMap := by
+  intro F hF
+  rcases hF 0 with h0 | h0
+  · refine ⟨1, 0, 0, 1, by norm_num, ?_⟩
+    filter_upwards [h0] with t h0
+    simp [splitMap_nonpos (by simpa using h0)]
+  rcases hF 1 with h1 | h1
+  · refine ⟨1, 0, 1, 1, by norm_num, ?_⟩
+    filter_upwards [h0, h1] with t h0 h1
+    push_cast at h0 h1 ⊢
+    exact ⟨by linarith, by rw [splitMap_first h0 h1]; ring_nf⟩
+  rcases hF 2 with h2 | h2
+  · refine ⟨0, 1, -1, 3, by norm_num, ?_⟩
+    filter_upwards [h1, h2] with t h1 h2
+    push_cast at h1 h2 ⊢
+    exact ⟨by linarith, by rw [splitMap_second h1 h2]; ring_nf⟩
+  · refine ⟨1, -1, 0, 1, by norm_num, ?_⟩
+    filter_upwards [h2] with t h2
+    simp [splitMap_last (by simpa using h2), sub_eq_add_neg]
+
+private theorem doubleMap_piecewiseMobius : PiecewiseMobius doubleMap := by
+  intro F hF
+  rcases hF 0 with h0 | h0
+  · refine ⟨1, 0, 0, 1, by norm_num, ?_⟩
+    filter_upwards [h0] with t h0
+    simp [doubleMap_nonpos (by simpa using h0)]
+  rcases hF 1 with h1 | h1
+  · refine ⟨2, 0, 1, 1, by norm_num, ?_⟩
+    filter_upwards [h0, h1] with t h0 h1
+    push_cast at h0 h1 ⊢
+    exact ⟨by linarith, by rw [doubleMap_first h0 h1]; ring_nf⟩
+  · refine ⟨1, 0, 0, 1, by norm_num, ?_⟩
+    filter_upwards [h1] with t h1
+    simp [doubleMap_last (by simpa using h1)]
+
+private theorem PiecewiseMobius.smooth {f : ℝ → ℝ} (hf : PiecewiseMobius f) : Smooth f := by
   intro t ht
-  rcases lt_trichotomy t 0 with h0 | rfl | h0
-  · refine smooth_piece 1 0 0 1 (by norm_num) ht ?_
-    filter_upwards [Iio_mem_nhds h0] with u hu
-    rw [doubleMap_nonpos (le_of_lt hu)]; simp
-  · exact absurd ht (by simp)
-  rcases lt_trichotomy t 1 with h1 | rfl | h1
-  · refine smooth_piece 2 0 1 1 (by norm_num) ht ?_
-    filter_upwards [Ioo_mem_nhds h0 h1] with u hu
-    rw [doubleMap_first hu.1.le hu.2.le]; push_cast; ring_nf
-  · exact absurd ht (by simp)
-  · refine smooth_piece 1 0 0 1 (by norm_num) ht ?_
-    filter_upwards [Ioi_mem_nhds h1] with u hu
-    rw [doubleMap_last (le_of_lt hu)]; simp
+  obtain ⟨a, b, c, d, hΔ, h⟩ := hf (𝓝 t) fun n =>
+    (ht.ne_nat n).lt_or_gt.imp eventually_le_nhds eventually_ge_nhds
+  exact smooth_piece a b c d hΔ ht (h.mono fun _ h => h.2)
+
+private theorem PiecewiseMobius.exists_rat {f : ℝ → ℝ} (hf : PiecewiseMobius f) (q : ℚ) :
+    ∃ r : ℚ, f q = r := by
+  obtain ⟨a, b, c, d, -, h⟩ := hf (pure (q : ℝ)) fun n =>
+    (le_total (q : ℝ) n).imp eventually_pure.2 eventually_pure.2
+  exact ⟨(a * q + b) / (c * q + d), by rw [(eventually_pure.1 h).2]; push_cast; rfl⟩
 
 private theorem smooth_add (e : ℚ) : Smooth fun t => t + e := fun t ht =>
   smooth_piece (f := fun t => t + e) 1 e 0 1 (by norm_num) ht
@@ -2141,35 +2151,16 @@ private theorem Smooth.inv {u : ℝ ≃o ℝ} (h : Smooth u)
   refine HasDerivAt.of_local_left_inverse (u⁻¹ : ℝ ≃o ℝ).continuous.continuousAt hD h0.ne' ?_
   exact Eventually.of_forall fun v => RelIso.apply_inv_self u v
 
-private theorem splitMap_rat (q : ℚ) : ∃ r : ℚ, splitMap q = r := by
-  rcases le_total q 0 with h0 | h0
-  · exact ⟨q, splitMap_nonpos (by exact_mod_cast h0)⟩
-  rcases le_total q 1 with h1 | h1
-  · exact ⟨q / (1 + q), by
-      rw [splitMap_first (by exact_mod_cast h0) (by exact_mod_cast h1)]; push_cast; rfl⟩
-  rcases le_total q 2 with h2 | h2
-  · exact ⟨1 / (3 - q), by
-      rw [splitMap_second (by exact_mod_cast h1) (by exact_mod_cast h2)]; push_cast; rfl⟩
-  · exact ⟨q - 1, by rw [splitMap_last (by exact_mod_cast h2)]; push_cast; rfl⟩
-
-private theorem doubleMap_rat (q : ℚ) : ∃ r : ℚ, doubleMap q = r := by
-  rcases le_total q 0 with h0 | h0
-  · exact ⟨q, doubleMap_nonpos (by exact_mod_cast h0)⟩
-  rcases le_total q 1 with h1 | h1
-  · exact ⟨2 * q / (1 + q), by
-      rw [doubleMap_first (by exact_mod_cast h0) (by exact_mod_cast h1)]; push_cast; rfl⟩
-  · exact ⟨q, doubleMap_last (by exact_mod_cast h1)⟩
-
 -- The action is smooth at irrational points and preserves the rational points.
 private theorem act_smooth_rat (g : Grp) : Smooth (act g) ∧ ∀ q : ℚ, ∃ r : ℚ, act g q = r := by
-  have gen (u : ℝ ≃o ℝ) (hu : Smooth u) (hr : ∀ q : ℚ, ∃ r : ℚ, u q = r) (n : ℕ) :
+  have gen {u : ℝ ≃o ℝ} (hu : PiecewiseMobius u) (n : ℕ) :
       Smooth (fun t => u (t - n) + n) ∧ ∀ q : ℚ, ∃ r : ℚ, u (q - n) + n = r := by
     constructor
-    · have := ((smooth_add n).comp hu).comp (smooth_add (-n))
+    · have := ((smooth_add n).comp hu.smooth).comp (smooth_add (-n))
       convert this using 1
       ext t; simp [sub_eq_add_neg]
     · intro q
-      obtain ⟨r, h⟩ := hr (q - n)
+      obtain ⟨r, h⟩ := hu.exists_rat (q - n)
       exact ⟨r + n, by push_cast at h ⊢; rw [h]⟩
   refine induction_on (P := fun g => Smooth (act g) ∧ ∀ q : ℚ, ∃ r : ℚ, act g q = r) g
     ⟨?_, fun q => ⟨q, by simp⟩⟩ (fun n => ?_) (fun n => ?_) (fun x y hx hy => ?_) fun x hx => ?_
@@ -2177,10 +2168,10 @@ private theorem act_smooth_rat (g : Grp) : Smooth (act g) ∧ ∀ q : ℚ, ∃ r
     rw [h]; exact smooth_add 0
   · have h : (act (splitGen n) : ℝ → ℝ) = fun t => splitMap (t - n) + n :=
       funext (act_split_apply n)
-    rw [h]; exact gen splitMap splitMap_smooth splitMap_rat n
+    rw [h]; exact gen splitMap_piecewiseMobius n
   · have h : (act (doubleGen n) : ℝ → ℝ) = fun t => doubleMap (t - n) + n :=
       funext (act_double_apply n)
-    rw [h]; exact gen doubleMap doubleMap_smooth doubleMap_rat n
+    rw [h]; exact gen doubleMap_piecewiseMobius n
   · refine ⟨by rw [map_mul]; exact hx.1.comp hy.1, fun q => ?_⟩
     obtain ⟨r, hr⟩ := hy.2 q
     obtain ⟨r', hr'⟩ := hx.2 r
@@ -3226,63 +3217,22 @@ private theorem germ_of_mobius {g : ℝ ≃o ℝ} {p : ℝ} (a b c d : ℝ) (hS 
   field_simp
   ring
 
-private theorem Ioi_piece {g : ℝ ≃o ℝ} {p q r : ℝ} (a b c d : ℝ) (hpq : q ≤ p) (hpr : p < r)
-    (hΔ : a * d - b * c ≠ 0) (hp : c * p + d ≠ 0)
-    (h : ∀ t, q ≤ t → t ≤ r → g t = (a * t + b) / (c * t + d)) : ProjectiveGerm Ioi g p := by
-  refine germ_of_mobius a b c d (by simp) hΔ hp ?_ (h p hpq hpr.le)
-  filter_upwards [Ioo_mem_nhdsGT hpr] with t ht using h t (hpq.trans ht.1.le) ht.2.le
+private theorem oneSided_Ioi (p : ℝ) : OneSided (𝓝[insert p (Ioi p)] p) := fun n => by
+  rw [insert_Ioi]
+  exact (lt_or_ge p n).imp (fun h => (eventually_le_nhds h).filter_mono nhdsWithin_le_nhds)
+    fun h => eventually_nhdsWithin_of_forall fun _ => h.trans
 
-private theorem Iio_piece {g : ℝ ≃o ℝ} {p q r : ℝ} (a b c d : ℝ) (hpq : q < p) (hpr : p ≤ r)
-    (hΔ : a * d - b * c ≠ 0) (hp : c * p + d ≠ 0)
-    (h : ∀ t, q ≤ t → t ≤ r → g t = (a * t + b) / (c * t + d)) : ProjectiveGerm Iio g p := by
-  refine germ_of_mobius a b c d (by simp) hΔ hp ?_ (h p hpq.le hpr)
-  filter_upwards [Ioo_mem_nhdsLT hpq] with t ht using h t ht.1.le (ht.2.le.trans hpr)
+private theorem oneSided_Iio (p : ℝ) : OneSided (𝓝[insert p (Iio p)] p) := fun n => by
+  rw [insert_Iio]
+  exact (le_or_gt p n).imp (fun h => eventually_nhdsWithin_of_forall fun _ ht => le_trans ht h)
+    fun h => (eventually_ge_nhds h).filter_mono nhdsWithin_le_nhds
 
-private theorem splitMap_Ioi (p : ℝ) : ProjectiveGerm Ioi splitMap p := by
-  rcases lt_or_ge p 0 with h0 | h0
-  · exact Ioi_piece (q := p) 1 0 0 1 le_rfl h0 (by norm_num) (by norm_num)
-      fun t _ ht => by rw [splitMap_nonpos ht]; ring
-  rcases lt_or_ge p 1 with h1 | h1
-  · exact Ioi_piece 1 0 1 1 h0 h1 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [splitMap_first ht ht']; ring_nf
-  rcases lt_or_ge p 2 with h2 | h2
-  · exact Ioi_piece 0 1 (-1) 3 h1 h2 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [splitMap_second ht ht']; ring_nf
-  · exact Ioi_piece (r := p + 1) 1 (-1) 0 1 h2 (by linarith) (by norm_num) (by norm_num)
-      fun t ht _ => by rw [splitMap_last ht]; ring
-
-private theorem splitMap_Iio (p : ℝ) : ProjectiveGerm Iio splitMap p := by
-  rcases le_or_gt p 0 with h0 | h0
-  · exact Iio_piece (q := p - 1) 1 0 0 1 (by linarith) h0 (by norm_num) (by norm_num)
-      fun t _ ht => by rw [splitMap_nonpos ht]; ring
-  rcases le_or_gt p 1 with h1 | h1
-  · exact Iio_piece 1 0 1 1 h0 h1 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [splitMap_first ht ht']; ring_nf
-  rcases le_or_gt p 2 with h2 | h2
-  · exact Iio_piece 0 1 (-1) 3 h1 h2 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [splitMap_second ht ht']; ring_nf
-  · exact Iio_piece (r := p) 1 (-1) 0 1 h2 le_rfl (by norm_num) (by norm_num)
-      fun t ht _ => by rw [splitMap_last ht]; ring
-
-private theorem doubleMap_Ioi (p : ℝ) : ProjectiveGerm Ioi doubleMap p := by
-  rcases lt_or_ge p 0 with h0 | h0
-  · exact Ioi_piece (q := p) 1 0 0 1 le_rfl h0 (by norm_num) (by norm_num)
-      fun t _ ht => by rw [doubleMap_nonpos ht]; ring
-  rcases lt_or_ge p 1 with h1 | h1
-  · exact Ioi_piece 2 0 1 1 h0 h1 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [doubleMap_first ht ht']; ring_nf
-  · exact Ioi_piece (r := p + 1) 1 0 0 1 h1 (by linarith) (by norm_num) (by norm_num)
-      fun t ht _ => by rw [doubleMap_last ht]; ring
-
-private theorem doubleMap_Iio (p : ℝ) : ProjectiveGerm Iio doubleMap p := by
-  rcases le_or_gt p 0 with h0 | h0
-  · exact Iio_piece (q := p - 1) 1 0 0 1 (by linarith) h0 (by norm_num) (by norm_num)
-      fun t _ ht => by rw [doubleMap_nonpos ht]; ring
-  rcases le_or_gt p 1 with h1 | h1
-  · exact Iio_piece 2 0 1 1 h0 h1 (by norm_num) (by linarith)
-      fun t ht ht' => by rw [doubleMap_first ht ht']; ring_nf
-  · exact Iio_piece (r := p) 1 0 0 1 h1 le_rfl (by norm_num) (by norm_num)
-      fun t ht _ => by rw [doubleMap_last ht]; ring
+private theorem PiecewiseMobius.germ {g : ℝ ≃o ℝ} (hg : PiecewiseMobius g) {p : ℝ} (hS : p ∉ S p)
+    (hp : OneSided (𝓝[insert p (S p)] p)) : ProjectiveGerm S g p := by
+  obtain ⟨a, b, c, d, hΔ, h⟩ := hg _ hp
+  obtain ⟨h1, h2⟩ := h.self_of_nhdsWithin (mem_insert p _)
+  exact germ_of_mobius a b c d hS (by exact_mod_cast hΔ.ne') h1
+    ((h.filter_mono (nhdsWithin_mono p (subset_insert p _))).mono fun _ h => h.2) h2
 
 private theorem germ_addRight (hS : ∀ p, p ∉ S p) (x p : ℝ) :
     ProjectiveGerm S (OrderIso.addRight x) p :=
@@ -3290,8 +3240,8 @@ private theorem germ_addRight (hS : ∀ p, p ∉ S p) (x p : ℝ) :
     (Eventually.of_forall fun t => by simp) (by simp)
 
 private theorem germ_act (hT : ∀ (g : ℝ ≃o ℝ) (p : ℝ), Tendsto g (𝓝[S p] p) (𝓝[S (g p)] (g p)))
-    (hS : ∀ p, p ∉ S p) (he : ∀ p, ProjectiveGerm S splitMap p)
-    (hk : ∀ p, ProjectiveGerm S doubleMap p) (g : Grp) : ∀ p, ProjectiveGerm S (act g) p := by
+    (hS : ∀ p, p ∉ S p) (hp : ∀ p, OneSided (𝓝[insert p (S p)] p)) (g : Grp) :
+    ∀ p, ProjectiveGerm S (act g) p := by
   have hs (x : ℝ) (u : ℝ ≃o ℝ) (hu : ∀ p, ProjectiveGerm S u p) (p : ℝ) :
       ProjectiveGerm S (translate x u) p :=
     ((germ_addRight hS x _).mul hT (hu _)).mul hT ((germ_addRight hS x _).inv hT)
@@ -3299,8 +3249,8 @@ private theorem germ_act (hT : ∀ (g : ℝ ≃o ℝ) (p : ℝ), Tendsto g (𝓝
     (fun n p => ?_) (fun n p => ?_) (fun x y hx hy p => ?_) fun x hx p => ?_
   · exact germ_of_mobius 1 0 0 1 (hS p) (by norm_num) (by norm_num)
       (Eventually.of_forall fun t => by simp) (by simp)
-  · rw [act_split]; exact hs _ _ he p
-  · rw [act_double]; exact hs _ _ hk p
+  · rw [act_split]; exact hs _ _ (fun p => splitMap_piecewiseMobius.germ (hS p) (hp p)) p
+  · rw [act_double]; exact hs _ _ (fun p => doubleMap_piecewiseMobius.germ (hS p) (hp p)) p
   · rw [map_mul]; exact (hx _).mul hT (hy p)
   · rw [map_inv]; exact (hx _).inv hT
 
@@ -3310,8 +3260,8 @@ end pieces
 public theorem not_injective_of_freeGroup (φ : FreeGroup (Fin 2) →* Grp) : ¬ Function.Injective φ :=
   fun hφ => not_injective (ρ := act.comp φ) (fun x => act_of_nonpos (φ x))
     (fun x => act_of_large (φ x))
-    (fun x => germ_act tendsto_Ioi (by simp) splitMap_Ioi doubleMap_Ioi (φ x))
-    (fun x => germ_act tendsto_Iio (by simp) splitMap_Iio doubleMap_Iio (φ x))
+    (fun x => germ_act tendsto_Ioi (by simp) oneSided_Ioi (φ x))
+    (fun x => germ_act tendsto_Iio (by simp) oneSided_Iio (φ x))
     (act_injective.comp hφ)
 
 end MathlibExt.GroupTheory.PiecewiseProjectiveGroup
