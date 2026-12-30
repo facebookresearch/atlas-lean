@@ -5,6 +5,8 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 ## Depends on
 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
+- [Local ring](../local-ring.md)
+- [Residue field of a local ring](../residue-field-local-ring.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
 - [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
@@ -15,10 +17,9 @@ Let $(A,\mathfrak m)$ be a commutative local ring with identity, $k=A/\mathfrak 
 
 - [Trivial square-zero extension and residue-field idealization](construction.md)
 - [The maximal ideal in the residue-field idealization](maximal-ideal.md)
-
-## Expansion
-
-The nonzerodivisor test uses the unit criterion for pairs and the fact that the maximal ideal of the base acts by zero on the nonzero vector space.
+- [The nonunit ideal criterion for a local ring](../nonunit-ideal-criterion.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Sources
 
