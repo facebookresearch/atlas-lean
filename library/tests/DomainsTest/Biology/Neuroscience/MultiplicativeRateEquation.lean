@@ -19,8 +19,9 @@ One recurrent unit driven by one Poisson input with coupling $1$. The tests chec
 
 * with self-coupling $\ell = -1$ and input rate $i = 1$, that $y(t) = 1/(1 + e^{-t})$ solves the
   rate equation, which is then the logistic equation $\dot y = y (1 - y)$; that the matrix
-  $\mathcal L_R = (-1)$ is negative definite; and that the theorem gives $y(t) > 0$ and a bound on
-  $y$ for $t \ge 0$;
+  $\mathcal L_R = (-1)$ is negative definite; that the theorem gives $y(t) > 0$ and a bound on
+  $y$ for $t \ge 0$; and that this example meets the source's assumptions and the theorem
+  stated under them gives $y(t) > 0$ too;
 * with self-coupling $\ell = 1$ and input rate $i = 1$, that the equilibrium
   $-\mathcal L_R^{-1} \mathcal L_P i$ is $-1$, which is not positive.
 -/
@@ -65,13 +66,22 @@ private theorem logistic_zero_pos (u : Unit) : 0 < logistic 0 u := by
 
 -- The logistic solution stays positive.
 example (t : ℝ) (ht : 0 ≤ t) (u : Unit) : 0 < logistic t u :=
-  ((rateEquation_cone_equilibria_bounded (-1 : Matrix Unit Unit ℝ) (1 : Matrix Unit Unit ℝ)
+  ((lvField_cone_equilibria_bounded (-1 : Matrix Unit Unit ℝ) (1 : Matrix Unit Unit ℝ)
     fun _ => 1).1 univ logistic convex_univ (mem_univ 0) (fun t _ => hasDerivAt_logistic t)).2
     logistic_zero_pos t (mem_univ t) ht u
 
+-- The logistic example meets the source's assumptions kept by
+-- `rateEquation_cone_equilibria_bounded`: the unit is coupled to the Poisson input, so it is not a
+-- transient input, and it inhibits itself.
+example (t : ℝ) (ht : 0 ≤ t) (u : Unit) : 0 < logistic t u :=
+  ((rateEquation_cone_equilibria_bounded (-1 : Matrix Unit Unit ℝ) (1 : Matrix Unit Unit ℝ)
+    (fun _ => 1) (fun ⟨r, _, hP, _⟩ => by have h := hP (); cases r; simp at h)
+    (fun r => by cases r; simp)).1 univ logistic convex_univ (mem_univ 0)
+    (fun t _ => hasDerivAt_logistic t)).2 logistic_zero_pos t (mem_univ t) ht u
+
 -- The logistic solution is bounded on `[0, ∞)`.
 example : ∃ C, ∀ t, 0 ≤ t → ‖logistic t‖ ≤ C := by
-  obtain ⟨C, hC⟩ := (rateEquation_cone_equilibria_bounded (-1 : Matrix Unit Unit ℝ)
+  obtain ⟨C, hC⟩ := (lvField_cone_equilibria_bounded (-1 : Matrix Unit Unit ℝ)
     (1 : Matrix Unit Unit ℝ) fun _ => 1).2.2.2 negDef (logistic 0)
     fun u => (logistic_zero_pos u).le
   exact ⟨C, fun t ht => hC univ logistic convex_univ (mem_univ 0)
@@ -82,7 +92,7 @@ example :
     -((1 : Matrix Unit Unit ℝ)⁻¹ *ᵥ ((1 : Matrix Unit Unit ℝ) *ᵥ fun _ => 1)) = (fun _ => -1) ∧
       lvField ((1 : Matrix Unit Unit ℝ) *ᵥ fun _ => 1) 1 (fun _ => -1) = 0 := by
   have hdet : IsUnit (1 : Matrix Unit Unit ℝ).det := by simp
-  have h := ((rateEquation_cone_equilibria_bounded (1 : Matrix Unit Unit ℝ)
+  have h := ((lvField_cone_equilibria_bounded (1 : Matrix Unit Unit ℝ)
     (1 : Matrix Unit Unit ℝ) fun _ => 1).2.2.1 hdet).1
   have hstar : -((1 : Matrix Unit Unit ℝ)⁻¹ *ᵥ ((1 : Matrix Unit Unit ℝ) *ᵥ fun _ => 1)) =
       fun _ => -1 := by

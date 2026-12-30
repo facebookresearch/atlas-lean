@@ -35,20 +35,21 @@ where $\mathcal L_R = (\ell_{rs})_{r, s \in R}$ and $\mathcal L_P = (\ell_{rp})_
 Its vector field is the generalized Lotka–Volterra field `lvField (L_P *ᵥ i) L_R`, and with no
 Poisson inputs it is the rate equation of all the units.
 
-`rateEquation_cone_equilibria_bounded` proves the three properties of the rate equation: the
+`lvField_cone_equilibria_bounded` proves the three properties of the rate equation: the
 nonnegative and positive orthants are forward invariant along solutions on any interval of times
 containing $0$; the equilibria are the vectors with $y_r = 0$ or
 $(\mathcal L_R y + \mathcal L_P i)_r = 0$ for every $r$, and for invertible $\mathcal L_R$ the
 vector $-\mathcal L_R^{-1} \mathcal L_P i$ is an equilibrium, and every equilibrium with no zero
 coordinate equals it; and for negative definite $\mathcal L_R$ the solutions with a given
 nonnegative initial value are bounded for $t \ge 0$ by one bound, whatever their interval of
-definition.
+definition. `rateEquation_cone_equilibria_bounded` states them under the source's Assumptions 4.2
+and 4.3, with $\mathcal L_R$ negative definite for the equilibria too, and derives them from it.
 
 ## References
 
 * [S. Cardanobile, S. Rotter, *Multiplicatively interacting point processes and applications to
-  neural modeling* (Definitions 2.5–2.6, §4.1, Propositions 4.4, 4.5 and
-  4.7)][cardanobile2009multiplicatively]
+  neural modeling* (Definitions 2.5–2.6, §4.1, Definition 4.1, Assumptions 4.2 and 4.3,
+  Propositions 4.4, 4.5 and 4.7)][cardanobile2009multiplicatively]
 -/
 
 public section
@@ -164,7 +165,9 @@ private theorem exists_quadratic_le {L : Matrix R R ℝ}
       have h3 : (‖x‖⁻¹ • x) ⬝ᵥ (L *ᵥ (‖x‖⁻¹ • x)) ≤ x₀ ⬝ᵥ (L *ᵥ x₀) := h1
       nlinarith [sq_nonneg ‖x‖]
 
-/-- **Rate equation of multiplicatively interacting point processes** (Cardanobile–Rotter).
+/-- **Cone invariance, equilibria and boundedness for the rate equation.** This is the general form
+of `rateEquation_cone_equilibria_bounded`, without the source's Assumptions 4.2 and 4.3 and, for
+item 2, without the negative definiteness of $\mathcal L_R$.
 Let $\mathcal L_R$ be a real matrix over the recurrent units $R$, $\mathcal L_P$ a real matrix
 from the Poisson inputs $P$ to $R$, and $i$ the input rates, and consider the rate equation
 $\dot y_r = y_r ((\mathcal L_R y)_r + (\mathcal L_P i)_r)$, whose vector field is the
@@ -186,12 +189,15 @@ $\dot y_a = y_a \sum_{a'} \ell_{aa'} y_{a'}$ of all the units.
    interval $I \ni 0$, satisfies $\|y(t)\| \le C$ for all $t \in I$ with $t \ge 0$.
 
 Source: [S. Cardanobile, S. Rotter, *Multiplicatively interacting point processes and
-applications to neural modeling* (Definition 2.6 and equation (2.9); §4.1, equation (4.1) and
-Propositions 4.4, 4.5 and 4.7)][cardanobile2009multiplicatively]. Proposition 4.5 states that
-for invertible $\mathcal L_R$ the equilibria number $2^{|A|}$; item 2 states instead which vectors
-are equilibria. Item 3 is stated for nonnegative initial values, which the source's proof also
+applications to neural modeling* (Definition 2.6 and equation (2.9); §4.1, Definition 4.1,
+Assumptions 4.2 and 4.3, equation (4.1) and Propositions 4.4, 4.5 and
+4.7)][cardanobile2009multiplicatively]. The source states these results under its Assumptions 4.2
+and 4.3, and items 2 and 3 for negative definite $\mathcal L_R$, which it assumes from equation
+(4.1) on; this general form is derived here. Proposition 4.5 states that for invertible
+$\mathcal L_R$ the equilibria number $2^{|A|}$; item 2 states instead which vectors are
+equilibria. Item 3 is stated for nonnegative initial values, which the source's proof also
 covers. -/
-theorem rateEquation_cone_equilibria_bounded [DecidableEq R] (LR : Matrix R R ℝ)
+theorem lvField_cone_equilibria_bounded [DecidableEq R] (LR : Matrix R R ℝ)
     (LP : Matrix R P ℝ) (i : P → ℝ) :
     (∀ (I : Set ℝ) (y : ℝ → R → ℝ), Convex ℝ I → (0 : ℝ) ∈ I →
       (∀ t ∈ I, HasDerivAt y (lvField (LP *ᵥ i) LR (y t)) t) →
@@ -313,5 +319,65 @@ theorem rateEquation_cone_equilibria_bounded [DecidableEq R] (LR : Matrix R R �
             add_le_add (hquad _) (hcy s)
         _ < 0 := by nlinarith
     exact hnorm_le.trans hzM
+
+/-- **Rate equation of multiplicatively interacting point processes** (Cardanobile–Rotter).
+Let $\mathcal L_R$ be a real matrix over the recurrent units $R$, $\mathcal L_P$ a real matrix
+from the Poisson inputs $P$ to $R$, and $i$ the input rates, and consider the rate equation
+$\dot y_r = y_r ((\mathcal L_R y)_r + (\mathcal L_P i)_r)$, whose vector field is the
+generalized Lotka–Volterra field `lvField (L_P *ᵥ i) L_R`. A solution on an interval $I$ (a
+convex set of times, such as $[0, T)$ or $[0, \infty)$) containing $0$ is a function $y$ with this
+derivative at every $t \in I$. With no Poisson inputs the equation is the rate equation
+$\dot y_a = y_a \sum_{a'} \ell_{aa'} y_{a'}$ of all the units.
+
+1. The positive cone is forward invariant: along every solution on an interval $I \ni 0$, if
+   $y(0) \ge 0$ then $y(t) \ge 0$ for all $t \in I$ with $t \ge 0$, and if $y(0) > 0$ then
+   $y(t) > 0$ for all such $t$ (coordinatewise). The source's cone is the closed one,
+   $\{y \ge 0\}$.
+2. A vector $y$ is an equilibrium exactly when, for each $r$, $y_r = 0$ or
+   $(\mathcal L_R y + \mathcal L_P i)_r = 0$. If $\mathcal L_R$ is invertible, then
+   $-\mathcal L_R^{-1} \mathcal L_P i$ is an equilibrium, and every equilibrium with no zero
+   coordinate equals it.
+3. If $\mathcal L_R$ is negative definite ($x \cdot \mathcal L_R x < 0$ for $x \ne 0$), then
+   for every $y_0 \ge 0$ there is a bound $C$ such that every solution with $y(0) = y_0$, on any
+   interval $I \ni 0$, satisfies $\|y(t)\| \le C$ for all $t \in I$ with $t \ge 0$.
+
+As in the source, the network has no transient input (its Assumption 4.2; its Definition 4.1,
+read with $a' \ne a$, calls a transient input a unit $a$ with $\ell_{aa'} = 0$ for every unit
+$a' \ne a$ and $\ell_{aa} \ne 0$): no recurrent unit $r$ has $\ell_{ra'} = 0$ for every recurrent or
+Poisson unit $a' \ne r$ together with $\ell_{rr} \ne 0$. Every recurrent unit inhibits itself,
+$(\mathcal L_R)_{rr} < 0$ for every $r$ (its Assumption 4.3), and items 2 and 3 take
+$\mathcal L_R$ negative definite, as the source assumes from equation (4.1) on. Assumptions 4.2 and
+4.3, and the negative definiteness in item 2, are kept from the source; the proof here does not use
+them.
+
+Source: [S. Cardanobile, S. Rotter, *Multiplicatively interacting point processes and
+applications to neural modeling* (Definition 2.6 and equation (2.9); §4.1, Definition 4.1,
+Assumptions 4.2 and 4.3, equation (4.1) and Propositions 4.4, 4.5 and
+4.7)][cardanobile2009multiplicatively]. The source states these results under its Assumptions 4.2
+and 4.3, and items 2 and 3 for negative definite $\mathcal L_R$, which it assumes from equation
+(4.1) on; the general form, `lvField_cone_equilibria_bounded`, is derived here.
+Proposition 4.5 states that for invertible $\mathcal L_R$ the equilibria number $2^{|A|}$; item 2
+states instead which vectors are equilibria. Item 3 is stated for nonnegative initial values, which
+the source's proof also covers. -/
+theorem rateEquation_cone_equilibria_bounded [DecidableEq R] (LR : Matrix R R ℝ)
+    (LP : Matrix R P ℝ) (i : P → ℝ)
+    (_hnotrans : ¬ ∃ r, (∀ s, s ≠ r → LR r s = 0) ∧ (∀ p, LP r p = 0) ∧ LR r r ≠ 0)
+    (_hself : ∀ r, LR r r < 0) :
+    (∀ (I : Set ℝ) (y : ℝ → R → ℝ), Convex ℝ I → (0 : ℝ) ∈ I →
+      (∀ t ∈ I, HasDerivAt y (lvField (LP *ᵥ i) LR (y t)) t) →
+      ((∀ r, 0 ≤ y 0 r) → ∀ t ∈ I, 0 ≤ t → ∀ r, 0 ≤ y t r) ∧
+        ((∀ r, 0 < y 0 r) → ∀ t ∈ I, 0 ≤ t → ∀ r, 0 < y t r)) ∧
+    ((∀ x : R → ℝ, x ≠ 0 → x ⬝ᵥ (LR *ᵥ x) < 0) →
+      ∀ y : R → ℝ, lvField (LP *ᵥ i) LR y = 0 ↔ ∀ r, y r = 0 ∨ (LR *ᵥ y + LP *ᵥ i) r = 0) ∧
+    ((∀ x : R → ℝ, x ≠ 0 → x ⬝ᵥ (LR *ᵥ x) < 0) →
+      IsUnit LR.det → lvField (LP *ᵥ i) LR (-(LR⁻¹ *ᵥ (LP *ᵥ i))) = 0 ∧
+        ∀ y : R → ℝ, (∀ r, y r ≠ 0) → lvField (LP *ᵥ i) LR y = 0 →
+          y = -(LR⁻¹ *ᵥ (LP *ᵥ i))) ∧
+    ((∀ x : R → ℝ, x ≠ 0 → x ⬝ᵥ (LR *ᵥ x) < 0) →
+      ∀ y₀ : R → ℝ, (∀ r, 0 ≤ y₀ r) → ∃ C, ∀ (I : Set ℝ) (y : ℝ → R → ℝ), Convex ℝ I →
+        (0 : ℝ) ∈ I → (∀ t ∈ I, HasDerivAt y (lvField (LP *ᵥ i) LR (y t)) t) → y 0 = y₀ →
+          ∀ t ∈ I, 0 ≤ t → ‖y t‖ ≤ C) := by
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := lvField_cone_equilibria_bounded LR LP i
+  exact ⟨h₁, fun _ => h₂, fun _ => h₃, h₄⟩
 
 end Domains.Biology.Neuroscience.MultiplicativeRateEquation
