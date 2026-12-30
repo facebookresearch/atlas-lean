@@ -25,6 +25,8 @@ number of cycles plus one.
 * `StatMech.Lattice.jvp_addWalk_faceCount`: adding a path on new vertices keeps the face count.
 * `StatMech.Lattice.jcx_addWalk_faceCount`: the same, even if the path's last vertex has edges.
 * `StatMech.Lattice.jvp_faceCount_deleteCycle`: removing a cycle lowers the face count by one.
+* `StatMech.Lattice.jcx_faceCount_deleteCycle`: the same in any finite graph, for a cycle whose
+  vertices, other than its base vertex, are isolated once it is removed.
 * `StatMech.Lattice.jvp_isCycles_deleteCycle_isCycles`: what remains is again a union of cycles.
 * `StatMech.Lattice.jvp_isCycles_veblenStep`: a nonempty union of cycles has a sub-union of cycles
   with fewer edges and face count one less.
@@ -129,9 +131,10 @@ theorem jvp_addWalk_faceCount {V : Type*} [Finite V] {G : SimpleGraph V} :
         (∀ u ∈ q.support, (H ⊔ q.toSubgraph.spanningCoe).Reachable x u) :=
   fun q H hpath hiso => jcx_addWalk_faceCount q H hpath fun u hu _ => hiso u hu
 
-theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
-    (K : SimpleGraph V) [LocallyFinite K] (hcyc : K.IsCycles)
-    {v : V} (p : K.Walk v v) (hp : p.IsCycle) :
+theorem jcx_faceCount_deleteCycle {V : Type*} [Finite V]
+    (K : SimpleGraph V) {v : V} (p : K.Walk v v) (hp : p.IsCycle)
+    (hiso : ∀ u ∈ p.support, u ≠ v →
+      ∀ w, ¬ (K.deleteEdges p.toSubgraph.edgeSet).Adj u w) :
     faceCount (K.deleteEdges p.toSubgraph.edgeSet) + 1 = faceCount K := by
   classical
   obtain ⟨z, hadj, q, hpeq, hqpath⟩ : ∃ (z : V) (hadj : K.Adj v z) (q : K.Walk z v),
@@ -140,17 +143,11 @@ theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
     | nil => exact absurd Walk.nil_nil hp.not_nil
     | cons hadj q => rw [Walk.cons_isCycle_iff] at hp; exact ⟨_, hadj, q, rfl, hp.1⟩
   set K'' := K.deleteEdges p.toSubgraph.edgeSet with hK''
-  have hisoAll : ∀ u ∈ p.support, ∀ w, ¬ K''.Adj u w := by
-    intro u hu w hadjw
-    rw [hK'', deleteEdges_adj] at hadjw
-    obtain ⟨hKadj, hnotin⟩ := hadjw
-    have huv : u ∈ p.toSubgraph.verts := p.mem_verts_toSubgraph.mpr hu
-    have := (hp.adj_toSubgraph_iff_of_isCycles hcyc huv w).mpr hKadj
-    exact hnotin (by rw [Subgraph.mem_edgeSet]; exact this)
   have hqsub : ∀ u ∈ q.support, u ∈ p.support := by
     intro u hu; rw [hpeq, Walk.support_cons]; exact List.mem_cons_of_mem _ hu
-  have hisoQ : ∀ u ∈ q.support, ∀ w, ¬ K''.Adj u w := fun u hu w => hisoAll u (hqsub u hu) w
-  obtain ⟨hqface, hqreach⟩ := jvp_addWalk_faceCount q K'' hqpath hisoQ
+  have hisoQ : ∀ u ∈ q.support, u ≠ v → ∀ w, ¬ K''.Adj u w :=
+    fun u hu hne w => hiso u (hqsub u hu) hne w
+  obtain ⟨hqface, hqreach⟩ := jcx_addWalk_faceCount q K'' hqpath hisoQ
   have hpspan : p.toSubgraph.spanningCoe = q.toSubgraph.spanningCoe ⊔ edge v z := by
     rw [hpeq]; exact jvp_consSpanningCoe hadj q
   have hKeq : K = K'' ⊔ p.toSubgraph.spanningCoe := by
@@ -169,11 +166,15 @@ theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
   have hzv : Kq.Reachable z v := by rw [hKq]; exact hqreach v (Walk.end_mem_support q)
   have hvz : Kq.Reachable v z := hzv.symm
   have hvzne : v ≠ z := K.ne_of_adj hadj
+  have hvz_in_p : s(v, z) ∈ p.toSubgraph.edgeSet := by
+    rw [hpeq]
+    have : s(v, z) ∈ (Walk.cons hadj q).edges := by
+      rw [Walk.edges_cons]; exact List.mem_cons_self
+    rw [(Walk.cons hadj q).mem_edges_toSubgraph]; exact this
   have hvznadj : ¬ Kq.Adj v z := by
-    intro hh
-    rw [hKq, sup_adj] at hh
-    rcases hh with h | h
-    · exact hisoAll v (by rw [hpeq, Walk.support_cons]; exact List.mem_cons_self) z h
+    rw [hKq, sup_adj]
+    rintro (h | h)
+    · rw [hK'', deleteEdges_adj] at h; exact h.2 hvz_in_p
     · rw [Subgraph.spanningCoe_adj, q.adj_toSubgraph_iff_mem_edges] at h
       have hpc : p.IsCycle := hp
       rw [hpeq, Walk.cons_isCycle_iff] at hpc
@@ -181,6 +182,16 @@ theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
   have hclose : faceCount (Kq ⊔ edge v z) = faceCount Kq + 1 :=
     faceCount_sup_edge_of_reachable Kq hvzne hvznadj hvz
   rw [hKeq2, hclose, hKq, hqface]
+
+theorem jvp_faceCount_deleteCycle {V : Type*} [Finite V]
+    (K : SimpleGraph V) [LocallyFinite K] (hcyc : K.IsCycles)
+    {v : V} (p : K.Walk v v) (hp : p.IsCycle) :
+    faceCount (K.deleteEdges p.toSubgraph.edgeSet) + 1 = faceCount K := by
+  refine jcx_faceCount_deleteCycle K p hp fun u hu _ w hadjw => ?_
+  rw [deleteEdges_adj] at hadjw
+  obtain ⟨hKadj, hnotin⟩ := hadjw
+  have huv : u ∈ p.toSubgraph.verts := p.mem_verts_toSubgraph.mpr hu
+  exact hnotin ((hp.adj_toSubgraph_iff_of_isCycles hcyc huv w).mpr hKadj)
 
 theorem jvp_isCycles_deleteCycle_isCycles {V : Type*}
     {K : SimpleGraph V} [LocallyFinite K] (hcyc : K.IsCycles)
