@@ -26,13 +26,16 @@ with $\operatorname{SS}(H)\cap\Omega=\varnothing$, where $F[1]$ is the shift of 
 
 ## Proof depends on
 
-- [Conic closedness, base support, and triangle inequality for microsupport](microsupport-conic-closedness-and-triangle-inequality.md), for closure under shifts and cones
+- [Microsupport avoidance defines a thick subcategory](microsupport-avoidance-is-thick.md)
+- [Local cohomology tests for microlocal arrows](local-cohomology-tests-for-microlocal-arrows.md)
 
 ## Expansion
 
-Construct the bounded derived category for these sheaves. Verify that the objects to be killed form a full triangulated subcategory closed under isomorphisms. Construct the localization for the indicated class of arrows.
+Construct the bounded derived category of sheaves and its local cohomology functors. In the pinned Mathlib, use `ObjectProperty.trW` for the arrows whose cones lie in $\mathcal N_\Omega$. Use `MorphismProperty.Localization` and `MorphismProperty.Q` for the path localization, with `Localization.Construction.lift`, `Localization.Construction.fac` and `Localization.Construction.uniq` for its universal property.
+
+Once $\mathcal N_\Omega$ is triangulated, its arrow class admits a left calculus of fractions and is compatible with the triangulation. Apply `Triangulated.Localization.pretriangulated` and `Triangulated.Localization.isTriangulated`. Check the quotient and shift conventions against the two references, including the case of a subset that is not open.
 
 ## Sources
 
-- Stéphane Guillermou and Pierre Schapira, [*Microlocal theory of sheaves and Tamarkin’s non displaceability theorem*](https://arxiv.org/pdf/1106.1576v2), arXiv:1106.1576v2 (15 February 2012), introduction, pp. 1–2, and §1, Localization, pp. 14–15.
-- Stéphane Guillermou, Masaki Kashiwara and Pierre Schapira, [*Sheaf quantization of Hamiltonian isotopies and applications to non-displaceability problems*](https://arxiv.org/pdf/1005.1517v4), arXiv:1005.1517v4 (22 June 2011), §§1.2–1.3, pp. 5–6.
+- Stéphane Guillermou and Pierre Schapira, *Microlocal theory of sheaves and Tamarkin’s non displaceability theorem*, arXiv:1106.1576v2 (15 February 2012), introduction, pp. 1–2, and §1, Localization, pp. 14–15.
+- Stéphane Guillermou, Masaki Kashiwara and Pierre Schapira, *Sheaf quantization of Hamiltonian isotopies and applications to non-displaceability problems*, arXiv:1005.1517v4 (22 June 2011), §§1.2–1.3, pp. 5–6.
