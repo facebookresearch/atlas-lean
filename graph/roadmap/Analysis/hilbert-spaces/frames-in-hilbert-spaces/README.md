@@ -27,3 +27,4 @@
 - [Frame operator of the canonical dual frame](frame-operator-dual-frame.md)
 - [The canonical dual frame is a frame](is-frame-dual-frame.md)
 - [Tight frames have scalar frame operator](frame-operator-eq-smul-one-of-is-tight-f.md)
+- [Parseval frames of a finite-dimensional space compute Hilbert–Schmidt norms and traces](parseval-frames-of-a-finite-dimensional-space-compute-hilbert-schmidt-norms-and-traces.md)

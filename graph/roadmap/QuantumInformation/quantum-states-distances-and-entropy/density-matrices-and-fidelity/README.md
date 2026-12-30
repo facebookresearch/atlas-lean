@@ -1,6 +1,7 @@
 # Density Matrices, Fidelity and Purification Alignment
 
 - [Density matrices, pure states and reduced states](density-matrices-and-reduced-states.md)
+- [Pure-state ensembles of a finite-rank density operator correspond to Parseval frames of its range](pure-state-ensembles-of-a-finite-rank-density-operator-and-parseval-frames.md)
 - [Trace norm and trace distance](trace-norm-and-trace-distance.md)
 - [Fidelity of positive semidefinite matrices](root-fidelity.md)
 - [Extremal values and multiplicativity of fidelity](fidelity-extremal-values-and-multiplicativity.md)

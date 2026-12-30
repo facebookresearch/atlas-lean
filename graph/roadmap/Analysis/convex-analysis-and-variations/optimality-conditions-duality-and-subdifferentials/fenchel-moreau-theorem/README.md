@@ -6,6 +6,7 @@
 - [Lower semicontinuous functions have closed epigraphs](is-closed-epi-real.md)
 - [The biconjugate lies below the function](biconj-le.md)
 - [Simultaneous variance extrema of pure-state ensembles](simultaneous-variance-extrema-of-pure-state-ensembles.md)
+- [Ensemble-average variance of a finite-rank state against its two extremes](ensemble-average-variance-against-its-two-extremes.md)
 - [Fenchel–Moreau theorem](fenchel-moreau.md)
 - [Least kinetic energy at fixed density and momentum](least-kinetic-energy-at-fixed-density-and-momentum.md)
 - [Fenchel duality in finite dimensions](fenchel-duality-in-finite-dimensions.md)
