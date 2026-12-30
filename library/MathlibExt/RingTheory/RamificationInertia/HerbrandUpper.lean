@@ -54,16 +54,6 @@ for Herbrand's theorem; its hypotheses are assumed here as there. The infinite c
 
 open IsLocalRing Filter Topology
 
-/-- For a subgroup `K` of a finite group `G` and a homomorphism `π`,
-`|K| = |π(K)| · |K ∩ ker π|`. -/
-private theorem Subgroup.card_eq_card_map_mul_card_inf_ker {G Q : Type*} [Group G] [Group Q]
-    (π : G →* Q) (K : Subgroup G) :
-    Nat.card K = Nat.card (K.map π) * Nat.card (K ⊓ π.ker : Subgroup G) := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (π.domRestrict K).ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange (π.domRestrict K)).toEquiv,
-    MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, inf_comm,
-    ← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective]
-
 namespace IsDiscreteValuationRing
 
 variable {B : Type*} [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
@@ -85,9 +75,9 @@ private theorem card_ramificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker 
       Nat.card (Ideal.ramificationGroup Q (maximalIdeal C)
         ⌈Ideal.herbrandFunction π.ker (maximalIdeal B) t⌉) *
       Nat.card (Ideal.ramificationGroup π.ker (maximalIdeal B) ⌈t⌉) := by
-  rw [Subgroup.card_eq_card_map_mul_card_inf_ker π,
+  rw [← Subgroup.relIndex_mul_card π.ker, Subgroup.relIndex_ker,
     map_ramificationGroup_eq_ramificationGroup_herbrandFunction π hπ hsurj hx hy t,
-    ← Ideal.map_ramificationGroup_subgroup,
+    inf_comm, ← Ideal.map_ramificationGroup_subgroup,
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
 
 omit [Finite Q] [Module.IsTorsionFree C B] in

@@ -44,34 +44,6 @@ attribute [local instance] FractionRing.liftAlgebra
 
 namespace IsDiscreteValuationRing
 
--- In a discrete valuation ring, a nonzero ideal is a power of the maximal ideal, with exponent its
--- multiplicity.
-private theorem exists_eq_maximalIdeal_pow {R : Type*} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] {I : Ideal R} (hI : I ≠ ⊥) :
-    ∃ n : ℕ, I = maximalIdeal R ^ n ∧ emultiplicity (maximalIdeal R) I = n := by
-  obtain ⟨ϖ, hϖ⟩ := exists_irreducible R
-  obtain ⟨n, rfl⟩ := ideal_eq_span_pow_irreducible hI hϖ
-  have hmax : maximalIdeal R = Ideal.span {ϖ} := hϖ.maximalIdeal_eq
-  refine ⟨n, by rw [hmax, Ideal.span_singleton_pow], ?_⟩
-  rw [← Ideal.span_singleton_pow, ← hmax]
-  exact emultiplicity_pow_self (by rw [Ideal.zero_eq_bot]; exact not_a_field R)
-    (by rw [Ideal.isUnit_iff]; exact (maximalIdeal.isMaximal R).ne_top) n
-
--- The multiplicity of `𝔪_B` in the extension of an ideal `J` of `C` is `e_{B/C}` times the
--- multiplicity of `𝔪_C` in `J`.
-private theorem emultiplicity_map {C B : Type*} [CommRing C] [IsDomain C]
-    [IsDiscreteValuationRing C] [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
-    [Algebra C B] [Module.IsTorsionFree C B] [IsLocalHom (algebraMap C B)] {J : Ideal C}
-    (hJ : J ≠ ⊥) :
-    emultiplicity (maximalIdeal B) (J.map (algebraMap C B)) =
-      (maximalIdeal B).ramificationIdx C * emultiplicity (maximalIdeal C) J := by
-  obtain ⟨n, rfl, hn⟩ := exists_eq_maximalIdeal_pow hJ
-  rw [hn, Ideal.map_pow, map_maximalIdeal_eq_pow_ramificationIdx, ← pow_mul]
-  rw [emultiplicity_pow_self (by rw [Ideal.zero_eq_bot]; exact not_a_field B)
-    (by rw [Ideal.isUnit_iff]; exact (maximalIdeal.isMaximal B).ne_top)]
-  push_cast
-  ring
-
 -- The separability of `L / K` gives that of the fraction fields of `B` over `A`, for Mathlib's
 -- transitivity of the different.
 private theorem isSeparable_fractionRing {A K L B : Type*} [CommRing A] [Field K] [CommRing B]
@@ -94,27 +66,6 @@ private theorem isSeparable_fractionRing {A K L B : Type*} [CommRing A] [Field K
   rw [h1, ← IsScalarTower.algebraMap_apply A K L, IsScalarTower.algebraMap_apply A B L, h2,
     ← IsScalarTower.algebraMap_apply A (FractionRing A) (FractionRing B),
     ← IsScalarTower.algebraMap_apply A B (FractionRing B)]
-
--- The ramification index of an extension of discrete valuation rings is nonzero.
-private theorem ramificationIdx_ne_zero_of_isLocalHom {C B : Type*} [CommRing C] [IsDomain C]
-    [IsDiscreteValuationRing C] [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
-    [Algebra C B] [Module.IsTorsionFree C B] [IsLocalHom (algebraMap C B)] :
-    (maximalIdeal B).ramificationIdx C ≠ 0 := by
-  intro h
-  have h1 := map_maximalIdeal_eq_pow_ramificationIdx (A := C) (B := B)
-  rw [h, pow_zero, Ideal.one_eq_top] at h1
-  have h2 : (maximalIdeal C).map (algebraMap C B) ≤ maximalIdeal B :=
-    Ideal.map_le_iff_le_comap.mpr (maximalIdeal_comap (algebraMap C B)).ge
-  rw [h1, top_le_iff] at h2
-  exact (maximalIdeal.isMaximal B).ne_top h2
-
--- The exponent of `𝔪_B` in a nonzero ideal is finite.
-private theorem emultiplicity_ne_top_of_ne_bot {R : Type*} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] {I : Ideal R} (hI : I ≠ ⊥) :
-    emultiplicity (maximalIdeal R) I ≠ ⊤ := by
-  obtain ⟨n, -, hn⟩ := exists_eq_maximalIdeal_pow hI
-  rw [hn]
-  exact ENat.natCast_ne_top n
 
 variable {A C B : Type*} (K M L : Type*) [CommRing A] [CommRing C] [CommRing B] [Field K]
   [Field M] [Field L] [Algebra A K] [Algebra A C] [Algebra A B] [Algebra C B] [Algebra A M]
@@ -181,12 +132,21 @@ theorem toNat_emultiplicity_differentIdeal_tower_div_eq_integral :
     rw [htr, h, Ideal.mul_bot])
   have hprime : Prime (maximalIdeal B) :=
     Ideal.prime_of_isPrime (not_a_field B) (maximalIdeal.isMaximal B).isPrime
+  have hprimeC : Prime (maximalIdeal C) :=
+    Ideal.prime_of_isPrime (not_a_field C) (maximalIdeal.isMaximal C).isPrime
+  have hscale := addVal_algebraMap_eq_ramificationIdx_mul (B := B)
+    (Submodule.IsPrincipal.generator (differentIdeal A C))
+  rw [← emultiplicity_maximalIdeal_span_eq_addVal, ← emultiplicity_maximalIdeal_span_eq_addVal,
+    ← Set.image_singleton, ← Ideal.map_span, Ideal.span_singleton_generator] at hscale
   have hexp := congrArg (emultiplicity (maximalIdeal B)) htr
-  rw [emultiplicity_mul hprime, emultiplicity_map hAC] at hexp
+  rw [emultiplicity_mul hprime, hscale] at hexp
   -- read the exponents as natural numbers
-  obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp (emultiplicity_ne_top_of_ne_bot hAB)
-  obtain ⟨b, hb⟩ := ENat.ne_top_iff_exists.mp (emultiplicity_ne_top_of_ne_bot hCB)
-  obtain ⟨c, hc⟩ := ENat.ne_top_iff_exists.mp (emultiplicity_ne_top_of_ne_bot hAC)
+  obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp
+    (finiteMultiplicity_iff_emultiplicity_ne_top.mp (.of_prime_left hprime hAB))
+  obtain ⟨b, hb⟩ := ENat.ne_top_iff_exists.mp
+    (finiteMultiplicity_iff_emultiplicity_ne_top.mp (.of_prime_left hprime hCB))
+  obtain ⟨c, hc⟩ := ENat.ne_top_iff_exists.mp
+    (finiteMultiplicity_iff_emultiplicity_ne_top.mp (.of_prime_left hprimeC hAC))
   rw [← ha, ← hb, ← hc] at hexp
   have hnat : a = b + (maximalIdeal B).ramificationIdx C * c := by exact_mod_cast hexp
   rw [← ha, ENat.toNat_natCast] at hL
@@ -195,9 +155,9 @@ theorem toNat_emultiplicity_differentIdeal_tower_div_eq_integral :
   -- the ramification indices
   have htower := Ideal.ramificationIdx_tower (R := A) (maximalIdeal C) (maximalIdeal B)
   have heCA : ((maximalIdeal C).ramificationIdx A : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr ramificationIdx_ne_zero_of_isLocalHom
+    Nat.cast_ne_zero.mpr (Ideal.ramificationIdx_pos A (maximalIdeal C)).ne'
   have heBC : ((maximalIdeal B).ramificationIdx C : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr ramificationIdx_ne_zero_of_isLocalHom
+    Nat.cast_ne_zero.mpr (Ideal.ramificationIdx_pos C (maximalIdeal B)).ne'
   -- subtract the two integrals
   have hsub := integral_sub (μ := volume.restrict (Set.Ioi (-1 : ℝ)))
     (integrableOn_one_sub_inv_card_upperRamificationGroup (B := B) G)
